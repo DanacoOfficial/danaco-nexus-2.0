@@ -8,9 +8,15 @@ Scenariusz ``agents`` odtwarza strumień z podagentami (zdarzenia z
 ``parent_tool_use_id``, podagent w tle z ``task_notification``, dwie tury
 i dwa wyniki), a podagent wywołuje narzędzie przez prawdziwy serwer MCP.
 
+Wejście jak w prawdziwym CLI z ``--input-format stream-json``: pierwsza wiadomość to
+treść zadania, kolejne to dopiski z czasu pracy. Atrapa oddaje ich echo
+(``--replay-user-messages``); po wyniku czeka na następne wiadomości aż do końca wejścia
+i każdą obsługuje nową turą. Scenariusz ``dopisek`` w połowie pracy czeka do
+``FAKE_CLAUDE_SLEEP`` sekund na dopisek i wplata go w bieżącą turę.
+
 Sterowanie zmiennymi: ``FAKE_CLAUDE_SCENARIO`` (``tool``, ``agents``, ``text``,
-``sleep``, ``auth``, ``hang``, ``crash``), ``FAKE_CLAUDE_SLEEP`` (sekundy dla
-``sleep``) i ``FAKE_CLAUDE_LOG`` (plik JSONL z argumentami wywołań).
+``sleep``, ``auth``, ``hang``, ``crash``, ``dopisek``), ``FAKE_CLAUDE_SLEEP`` (sekundy dla
+``sleep`` i ``dopisek``) i ``FAKE_CLAUDE_LOG`` (plik JSONL z argumentami wywołań).
 """
 
 from __future__ import annotations
@@ -19,6 +25,7 @@ import asyncio
 import json
 import os
 import re
+import select
 import sys
 import time
 from typing import Any
@@ -216,9 +223,57 @@ async def call_tool(config_path: str, name: str, arguments: dict[str, Any]) -> d
     return {"content": content, "is_error": bool(called.is_error)}
 
 
+class Wejscie:
+    """Wiadomości ze standardowego wejścia (JSON w wierszu), z czekaniem ograniczonym czasem."""
+
+    def __init__(self) -> None:
+        self.bufor = b""
+        self.koniec = False
+
+    def wiersz(self, czas: float | None = None) -> str | None:
+        """Następny wiersz; ``None`` na końcu wejścia albo gdy minął czas."""
+        termin = None if czas is None else time.monotonic() + czas
+        while b"\n" not in self.bufor and not self.koniec:
+            zostalo = None if termin is None else max(0.0, termin - time.monotonic())
+            gotowe, _, _ = select.select([0], [], [], zostalo)
+            if not gotowe:
+                return None
+            dane = os.read(0, 65536)
+            if not dane:
+                self.koniec = True
+            self.bufor += dane
+        if not self.bufor:
+            return None
+        wiersz, _, self.bufor = self.bufor.partition(b"\n")
+        return wiersz.decode("utf-8")
+
+
+def tresc(wiersz: str) -> str:
+    """Tekst wiadomości użytkownika z wiersza stream-json."""
+    content = json.loads(wiersz)["message"]["content"]
+    if isinstance(content, str):
+        return content
+    return "\n".join(block.get("text", "") for block in content if isinstance(block, dict))
+
+
+def echo(args: list[str], session: str, tekst: str) -> None:
+    if "--replay-user-messages" in args:
+        out(
+            {
+                "type": "user",
+                "message": {"role": "user", "content": [{"type": "text", "text": tekst}]},
+                "session_id": session,
+                "parent_tool_use_id": None,
+                "isReplay": True,
+            }
+        )
+
+
 def main() -> int:
     args = sys.argv[1:]
-    prompt = sys.stdin.read()
+    wejscie = Wejscie()
+    pierwszy = wejscie.wiersz()
+    prompt = tresc(pierwszy) if pierwszy else ""
     log = os.environ.get("FAKE_CLAUDE_LOG")
     if log:
         with open(log, "a", encoding="utf-8") as handle:
@@ -251,9 +306,19 @@ def main() -> int:
             "mcp_servers": [{"name": "nexus", "status": "connected"}],
         }
     )
+    echo(args, session, prompt)
     if scenario == "auth":
         result(session, True, "Invalid API key · Please run /login")
         return 1
+    if scenario == "dopisek":
+        text_block(session, 0, "Pracuję…")
+        assistant(session, [{"type": "text", "text": "Pracuję…"}])
+        wiersz = wejscie.wiersz(float(os.environ.get("FAKE_CLAUDE_SLEEP", "10")))
+        if wiersz is not None:
+            dopisek = tresc(wiersz)
+            echo(args, session, dopisek)
+            text_block(session, 1, f"Uwzględniam: {dopisek}")
+            assistant(session, [{"type": "text", "text": f"Uwzględniam: {dopisek}"}])
     if scenario == "sleep":
         time.sleep(float(os.environ.get("FAKE_CLAUDE_SLEEP", "1")))
     if scenario == "agents":
@@ -327,6 +392,13 @@ def main() -> int:
     text_block(session, 0, "Gotowe – plik PNG jest do pobrania.")
     assistant(session, [{"type": "text", "text": "Gotowe – plik PNG jest do pobrania."}])
     result(session)
+    # Jak prawdziwe CLI: po wyniku kolejne wiadomości z wejścia otwierają nowe tury.
+    while (wiersz := wejscie.wiersz()) is not None:
+        tekst = tresc(wiersz)
+        echo(args, session, tekst)
+        text_block(session, 0, f"Po wyniku: {tekst}")
+        assistant(session, [{"type": "text", "text": f"Po wyniku: {tekst}"}])
+        result(session)
     return 0
 
 

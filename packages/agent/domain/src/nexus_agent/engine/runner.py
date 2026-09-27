@@ -39,6 +39,7 @@ from typing import Any
 from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
+from nexus import dopiski
 from nexus.agent import most_mcp, piaskownica
 from nexus.agent.prompt import SUBAGENT_PROMPT, system_prompt
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
@@ -139,6 +140,11 @@ AUTH_PATTERNS = (
 )
 TEXT_FLUSH_SECONDS = 0.15
 CANCEL_POLL_SECONDS = 1.0
+#: Jak często proces roboczy zagląda po dopiski do trwającego zadania.
+DOPISKI_CO_S = 1.0
+#: Po wyniku tury, bez pracy w tle i bez oczekujących dopisków CLI nie zacznie już sam
+#: kolejnej tury; po tylu sekundach ciszy wejście zostaje zamknięte awaryjnie.
+CISZA_PO_WYNIKU_S = 60.0
 TERMINATE_GRACE_SECONDS = 5.0
 STREAM_LINE_LIMIT = 256 * 1024 * 1024
 STDERR_TAIL_LINES = 40
@@ -430,6 +436,11 @@ def build_command(
     command = [
         settings.claude_bin,
         "-p",
+        # Wejście jako strumień wiadomości: pierwsza otwiera zadanie, kolejne to dopiski
+        # z czasu pracy (``nexus.dopiski``); echo mówi, kiedy agent je odebrał.
+        "--input-format",
+        "stream-json",
+        "--replay-user-messages",
         "--output-format",
         "stream-json",
         "--verbose",
@@ -680,6 +691,18 @@ class _RunState:
     voice: bool = False
     init_seen: bool = False
     limit_warned: bool = False
+    # Wejście CLI w trybie stream-json (dopiski z czasu pracy, ``nexus.dopiski``).
+    wejscie: asyncio.StreamWriter | None = None
+    wejscie_zamkniete: bool = False
+    zamek_wejscia: asyncio.Lock = field(default_factory=asyncio.Lock)
+    prompt_potwierdzony: bool = False
+    #: Dopiski wpisane na wejście, na których echo jeszcze czekamy: (id wiadomości, treść).
+    w_drodze: deque[tuple[int, str]] = field(default_factory=deque)
+    #: Czy w tle trwają zadania CLI (podagenci, polecenia w tle) — po nich przyjdzie nowa tura.
+    tlo: bool = False
+    #: Ostatnia tura skończyła się wynikiem, a nowa jeszcze nie ruszyła.
+    po_wyniku: bool = False
+    ostatnie_zdarzenie: float = field(default_factory=time.monotonic)
 
 
 class AgentRunner:
@@ -740,9 +763,21 @@ class AgentRunner:
             if run is None:
                 return
             conversation = await session.get(Conversation, run.conversation_id)
-            prompt_message = await session.scalar(
-                select(Message).where(Message.run_id == run_id, Message.kind == "user").order_by(Message.id)
-            )
+            # Treść zadania to wszystkie jego zwykłe wiadomości: w kolejce może ich przybyć
+            # kilka (dopisane, zanim ruszyło, albo przeniesione z poprzedniego zadania).
+            # Dopiski z czasu pracy idą osobno, na wejście CLI.
+            prompt_messages = [
+                message
+                for message in (
+                    await session.scalars(
+                        select(Message)
+                        .where(Message.run_id == run_id, Message.kind == "user")
+                        .order_by(Message.id)
+                    )
+                ).all()
+                if dopiski.stan(message) is None
+            ]
+        prompt_message = prompt_messages[0] if prompt_messages else None
         state = _RunState(run_id, run.conversation_id)
         state.owner_id = conversation.owner_id if conversation else ADMIN_OWNER
         state.voice = bool(prompt_message is not None and (prompt_message.meta or {}).get("voice"))
@@ -754,7 +789,7 @@ class AgentRunner:
         await self.emit(run_id, "run.started", {"mode": mode} if mode != "chat" else {})
         try:
             options = self._options(mode, meta, state.voice, state.owner_id)
-            prompt = _prompt_text(prompt_message)
+            prompt = "\n\n".join(_prompt_text(message) for message in prompt_messages) or _prompt_text(None)
             await self._run_cli(state, conversation, prompt, options, timeout)
             result = state.result or {}
             usage = _usage_total(state.results or [result])
@@ -788,11 +823,19 @@ class AgentRunner:
             logger.exception("Błąd przebiegu %s", run_id)
         await self._close_open_calls(state, status)
         async with self._db.session() as session:
+            # Ta sama blokada wiersza, którą bierze API, dopisując wiadomość do trwającej
+            # pracy: dopisek zapisany w chwili kończenia trafia do przeniesienia albo — gdy
+            # zadanie jest już zamknięte — API zakłada dla niego nowe zadanie.
+            await session.scalar(select(Run.id).where(Run.id == run_id).with_for_update())
             await session.execute(
                 update(Run)
                 .where(Run.id == run_id)
                 .values(status=status, error=error_text, usage=usage, finished_at=utcnow())
             )
+            nastepne = await dopiski.przenies_nieodebrane(session, run_id, state.conversation_id)
+        if nastepne is not None:
+            logger.info("Przebieg %s: nieodebrane dopiski przechodzą do zadania %s", run_id, nastepne)
+            await self._events.notify_queue()
         # Praca jest już wykonana, więc naliczamy ją także wtedy, gdy przebieg padł:
         # model i narzędzia zużyły czas maszyny niezależnie od wyniku. Anulowanie przez
         # użytkownika też kosztuje tyle, ile zdążyło policzyć.
@@ -973,11 +1016,15 @@ class AgentRunner:
         reader = asyncio.create_task(self._consume(process, state))
         cancel_wait = asyncio.create_task(cancel.wait())
         shutdown_wait = asyncio.create_task(self._shutdown.wait())
+        dostawca: asyncio.Task[None] | None = None
         try:
             assert process.stdin is not None
-            process.stdin.write((digest + prompt).encode("utf-8"))
-            await process.stdin.drain()
-            process.stdin.close()
+            # Wejście zostaje otwarte: zamyka je dopiero wynik tury, po którym nic nie
+            # trwa w tle i nic nie czeka (``_po_wyniku``) — inaczej dopisek nie miałby którędy
+            # dojść, a CLI nie zacząłby tury po zakończeniu pracy w tle.
+            state.wejscie = process.stdin
+            await self._pisz(state, digest + prompt)
+            dostawca = asyncio.create_task(self._dostarczaj_dopiski(state))
             done, _ = await asyncio.wait(
                 {reader, cancel_wait, shutdown_wait},
                 timeout=timeout_minutes * 60,
@@ -1003,6 +1050,10 @@ class AgentRunner:
             watcher.cancel()
             cancel_wait.cancel()
             shutdown_wait.cancel()
+            state.wejscie_zamkniete = True
+            if dostawca is not None:
+                dostawca.cancel()
+                await asyncio.gather(dostawca, return_exceptions=True)
             if process.returncode is None:
                 await _terminate(process)
             if not stderr_task.done():
@@ -1029,6 +1080,124 @@ class AgentRunner:
             if requested:
                 cancel.set()
 
+    # --- wejście CLI i dopiski z czasu pracy (nexus.dopiski) -------------------------------
+
+    async def _pisz(self, state: _RunState, tekst: str) -> bool:
+        """Jedna wiadomość użytkownika na wejście CLI; ``False``, gdy wejścia już nie ma."""
+        if state.wejscie is None or state.wejscie_zamkniete:
+            return False
+        linia = {"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": tekst}]}}
+        try:
+            state.wejscie.write((json.dumps(linia, ensure_ascii=False) + "\n").encode("utf-8"))
+            await state.wejscie.drain()
+        except (BrokenPipeError, ConnectionResetError):
+            state.wejscie_zamkniete = True
+            return False
+        return True
+
+    async def _zamknij_wejscie(self, state: _RunState) -> None:
+        if state.wejscie is None or state.wejscie_zamkniete:
+            return
+        state.wejscie_zamkniete = True
+        with contextlib.suppress(Exception):
+            state.wejscie.close()
+
+    async def _oczekujace_dopiski(self, run_id: uuid.UUID) -> list[Message]:
+        async with self._db.session() as session:
+            wiadomosci = (
+                await session.scalars(
+                    select(Message)
+                    .where(Message.run_id == run_id, Message.kind == "user")
+                    .order_by(Message.id)
+                )
+            ).all()
+        return [wiadomosc for wiadomosc in wiadomosci if dopiski.stan(wiadomosc) == dopiski.OCZEKUJE]
+
+    async def _ustaw_stan_dopisku(self, message_id: int, stan: str) -> None:
+        async with self._db.session() as session:
+            wiadomosc = await session.get(Message, message_id)
+            if wiadomosc is not None and dopiski.stan(wiadomosc) is not None:
+                wiadomosc.meta = dopiski.z_stanem(wiadomosc.meta, stan)
+
+    async def _przekaz(self, state: _RunState, wiadomosci: list[Message]) -> None:
+        """Wpisuje dopiski na wejście CLI; agent dostanie je po bieżącym kroku."""
+        for wiadomosc in wiadomosci:
+            tekst = _prompt_text(wiadomosc)
+            if not await self._pisz(state, tekst):
+                return
+            state.w_drodze.append((wiadomosc.id, tekst))
+            await self._ustaw_stan_dopisku(wiadomosc.id, dopiski.PRZEKAZANA)
+
+    async def _echo(self, state: _RunState, message: dict[str, Any]) -> None:
+        """Echo wiadomości z wejścia: pierwsza to treść zadania, kolejne to odebrane dopiski.
+
+        CLI oddaje echo każdej wiadomości osobno i w kolejności zapisu (sprawdzone dla dwóch
+        dopisków w jednym kroku), więc wystarczy kolejka; treść rozstrzyga, gdyby kiedyś
+        przestało to być prawdą.
+        """
+        state.po_wyniku = False
+        if not state.prompt_potwierdzony:
+            state.prompt_potwierdzony = True
+            return
+        if not state.w_drodze:
+            return
+        content = message.get("content")
+        tekst = (
+            "\n".join(str(block.get("text", "")) for block in content if isinstance(block, dict))
+            if isinstance(content, list)
+            else str(content or "")
+        )
+        message_id = next((id_ for id_, wpisany in state.w_drodze if wpisany == tekst), state.w_drodze[0][0])
+        state.w_drodze = deque(wpis for wpis in state.w_drodze if wpis[0] != message_id)
+        await self._ustaw_stan_dopisku(message_id, dopiski.ODEBRANA)
+        await self.emit(state.run_id, "dopisek.odebrany", {"id": message_id})
+
+    async def _po_wyniku(self, state: _RunState) -> None:
+        """Koniec tury: wejście zostaje otwarte tylko wtedy, gdy praca jeszcze nie jest skończona.
+
+        Zostaje, gdy w tle trwają zadania (CLI zacznie po nich nową turę), gdy agent nie
+        odebrał jeszcze wpisanego dopisku albo gdy dopisek czeka w bazie — ten idzie od razu
+        na wejście i otwiera kolejną turę. W pozostałych przypadkach zamknięte wejście kończy
+        proces CLI.
+        """
+        if state.wejscie is None or state.wejscie_zamkniete or state.tlo or state.w_drodze:
+            return
+        async with state.zamek_wejscia:
+            oczekujace = await self._oczekujace_dopiski(state.run_id)
+            if oczekujace:
+                await self._przekaz(state, oczekujace)
+                return
+            await self._zamknij_wejscie(state)
+
+    async def _dostarczaj_dopiski(self, state: _RunState) -> None:
+        """Pętla przebiegu: dopiski z bazy na wejście CLI i awaryjne zamknięcie wejścia."""
+        while not state.wejscie_zamkniete:
+            await asyncio.sleep(DOPISKI_CO_S)
+            try:
+                async with state.zamek_wejscia:
+                    if state.wejscie_zamkniete:
+                        return
+                    oczekujace = await self._oczekujace_dopiski(state.run_id)
+                    if oczekujace:
+                        await self._przekaz(state, oczekujace)
+                        continue
+                    if (
+                        state.po_wyniku
+                        and not state.tlo
+                        and time.monotonic() - state.ostatnie_zdarzenie > CISZA_PO_WYNIKU_S
+                    ):
+                        # Tura skończona, w tle nic nie trwa, a CLI od minuty milczy: sam już
+                        # nie ruszy. Nieodebrane dopiski przejmie następne zadanie rozmowy.
+                        logger.warning(
+                            "Przebieg %s: CLI milczy po wyniku, zamykam wejście (dopisków w drodze: %d)",
+                            state.run_id,
+                            len(state.w_drodze),
+                        )
+                        await self._zamknij_wejscie(state)
+                        return
+            except Exception:  # noqa: BLE001 - pętla pomocnicza nie może zabić przebiegu
+                logger.exception("Błąd doręczania dopisków w przebiegu %s", state.run_id)
+
     # --- strumień CLI ----------------------------------------------------------------------
 
     async def _consume(self, process: asyncio.subprocess.Process, state: _RunState) -> None:
@@ -1049,6 +1218,13 @@ class AgentRunner:
         """Tłumaczy jedno zdarzenie strumienia CLI (także zdarzenia podagentów)."""
         kind = event.get("type")
         parent = event.get("parent_tool_use_id") or None
+        state.ostatnie_zdarzenie = time.monotonic()
+        if kind == "user" and event.get("isReplay"):
+            # Echo wiadomości z wejścia (``--replay-user-messages``), nie wynik narzędzia.
+            await self._echo(state, event.get("message") or {})
+            return
+        if kind in ("assistant", "stream_event"):
+            state.po_wyniku = False
         if kind == "system":
             await self._system(state, event)
         elif kind == "stream_event":
@@ -1062,13 +1238,19 @@ class AgentRunner:
         elif kind == "result" and parent is None:
             state.results.append(event)
             state.result = event
+            state.po_wyniku = True
+            await self._po_wyniku(state)
         elif kind == "rate_limit_event":
             await self._rate_limit(state, event.get("rate_limit_info") or {})
 
     async def _system(self, state: _RunState, event: dict[str, Any]) -> None:
         subtype = event.get("subtype")
+        if subtype == "background_tasks_changed":
+            state.tlo = bool(event.get("tasks"))
+            return
         if subtype == "init":
             # Po zakończeniu podagentów w tle CLI rozpoczyna kolejną turę z nowym „init”.
+            state.po_wyniku = False
             state.session_id = event.get("session_id", "") or state.session_id
             state.model = event.get("model", "") or state.model
             if state.init_seen:

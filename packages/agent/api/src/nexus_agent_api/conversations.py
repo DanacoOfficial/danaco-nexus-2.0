@@ -10,8 +10,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
 
+from nexus import dopiski
 from nexus.api.auth import require_session, wlasciciel
-from nexus.db import Conversation, Database, Message, Run, StoredFile, ToolCall, utcnow
+from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konta_wspolnego_limitu_zadan, konto_rozliczeniowe
 from nexus.platnosci.uprawnienia import limity_uzytkownika
@@ -178,7 +179,38 @@ def build_turns(
 ) -> list[dict[str, Any]]:
     """Składa historię Messages API w tury do wyświetlenia w czacie."""
     turns: list[dict[str, Any]] = []
+
+    def tura_agenta(message: Message) -> dict[str, Any]:
+        """Tura agenta dla przebiegu wiadomości: ostatnia, jeśli to ten sam przebieg, inaczej nowa."""
+        previous = turns[-1] if turns else None
+        if previous is None or previous["type"] != "assistant" or previous["run_id"] != str(message.run_id):
+            run = runs.get(message.run_id) if message.run_id else None
+            previous = {
+                "type": "assistant",
+                "run_id": str(message.run_id) if message.run_id else None,
+                "items": [],
+                "status": run.status if run else "done",
+                "error": run.error if run else "",
+                "created_at": message.created_at.isoformat(),
+            }
+            turns.append(previous)
+        return previous
+
     for message in messages:
+        if message.kind == "user" and dopiski.stan(message):
+            # Dopisek z czasu pracy należy do tury agenta, w którą wpadł — jako osobna tura
+            # użytkownika rozciąłby ją na dwie z tym samym przebiegiem.
+            meta = message.meta or {}
+            tura_agenta(message)["items"].append(
+                {
+                    "kind": "dopisek",
+                    "id": message.id,
+                    "text": meta.get("text", ""),
+                    "files": [files[fid] for fid in meta.get("file_ids", []) if fid in files],
+                    "stan": dopiski.stan(message),
+                }
+            )
+            continue
         if message.kind == "user":
             meta = message.meta or {}
             turns.append(
@@ -195,18 +227,7 @@ def build_turns(
             continue
         if message.kind == "tool_results":
             continue
-        previous = turns[-1] if turns else None
-        if previous is None or previous["type"] != "assistant" or previous["run_id"] != str(message.run_id):
-            run = runs.get(message.run_id) if message.run_id else None
-            previous = {
-                "type": "assistant",
-                "run_id": str(message.run_id) if message.run_id else None,
-                "items": [],
-                "status": run.status if run else "done",
-                "error": run.error if run else "",
-                "created_at": message.created_at.isoformat(),
-            }
-            turns.append(previous)
+        previous = tura_agenta(message)
         for block in message.content:
             kind = block.get("type")
             if kind == "text" and block.get("text"):
@@ -232,11 +253,13 @@ def build_turns(
     for run_id, run in runs.items():
         if str(run_id) in present or run.status == "done":
             continue
+        # Za ostatnią wiadomością zadania: zadanie w kolejce może mieć ich kilka (dopisane,
+        # zanim ruszyło, albo przeniesione z poprzedniego zadania).
         position = next(
             (
                 index + 1
-                for index, turn in enumerate(turns)
-                if turn["type"] == "user" and turn.get("run_id") == str(run_id)
+                for index in range(len(turns) - 1, -1, -1)
+                if turns[index]["type"] == "user" and turns[index].get("run_id") == str(run_id)
             ),
             len(turns),
         )
@@ -333,16 +356,35 @@ async def send_message(
         await kredyty.sprawdz_przed_zleceniem(database, await konto_rozliczeniowe(database, owner))
     except kredyty.BrakKredytow as blad:
         raise HTTPException(blad.status, str(blad)) from blad
+    async with database.session() as session:
+        records = (
+            (
+                await session.scalars(
+                    select(StoredFile).where(
+                        StoredFile.id.in_(payload.file_ids), StoredFile.owner_id == owner
+                    )
+                )
+            ).all()
+            if payload.file_ids
+            else []
+        )
+    if len(records) != len(set(payload.file_ids)):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono części załączonych plików.")
+    order = {file_id: position for position, file_id in enumerate(payload.file_ids)}
+    records = sorted(records, key=lambda record: order[record.id])
+    body = (text or "Przeanalizuj załączone pliki.") + (_attachment_manifest(records) if records else "")
+    content = [{"type": "text", "text": body}]
+    meta: dict[str, Any] = {"text": text, "file_ids": [str(r.id) for r in records], "voice": payload.voice}
+    # Rozmowa, w której agent pracuje, nie odmawia: wiadomość idzie do trwającej pracy.
+    # Nie liczy się też do limitu „zadania naraz” — ta rozmowa swoje miejsce już zajmuje.
+    dolaczona = await _dolacz_do_trwajacego(database, conversation_id, content, meta, records)
+    if dolaczona is not None:
+        await request.app.state.events.notify(uuid.UUID(dolaczona["run_id"]))
+        await request.app.state.events.notify_queue()
+        return dolaczona
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu_zadan(database, owner)
     async with database.session() as session:
-        busy = await session.scalar(
-            select(func.count())
-            .select_from(Run)
-            .where(Run.conversation_id == conversation_id, Run.status.in_(ACTIVE_STATUSES))
-        )
-        if busy:
-            raise HTTPException(status.HTTP_409_CONFLICT, "Poprzednie zadanie jeszcze trwa.")
         # Zadania równoległe to obietnica z cennika, więc musi być egzekwowana: inaczej
         # plan wyższy sprzedaje coś, czego nie dostarcza, a jeden użytkownik potrafi
         # zająć cały silnik.
@@ -364,30 +406,9 @@ async def send_message(
             f"{'zadanie' if limity.zadania_rownolegle == 1 else 'zadania'} naraz{zakres}. "
             "Poczekaj na zakończenie albo przejdź na wyższy plan.",
         )
-    async with database.session() as session:
-        records = (
-            (
-                await session.scalars(
-                    select(StoredFile).where(
-                        StoredFile.id.in_(payload.file_ids), StoredFile.owner_id == owner
-                    )
-                )
-            ).all()
-            if payload.file_ids
-            else []
-        )
-    if len(records) != len(set(payload.file_ids)):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono części załączonych plików.")
-    order = {file_id: position for position, file_id in enumerate(payload.file_ids)}
-    records = sorted(records, key=lambda record: order[record.id])
-    body = (text or "Przeanalizuj załączone pliki.") + (_attachment_manifest(records) if records else "")
-    content = [{"type": "text", "text": body}]
     run = Run(conversation_id=conversation_id)
     async with database.session() as session:
-        for record in records:
-            if record.conversation_id is None:
-                record.conversation_id = conversation_id
-                session.add(record)
+        _przypnij_pliki(session, records, conversation_id)
         session.add(run)
         await session.flush()
         session.add(
@@ -397,7 +418,7 @@ async def send_message(
                 role="user",
                 kind="user",
                 content=content,
-                meta={"text": text, "file_ids": [str(r.id) for r in records], "voice": payload.voice},
+                meta=meta,
             )
         )
         values: dict[str, Any] = {"updated_at": utcnow()}
@@ -406,6 +427,89 @@ async def send_message(
         await session.execute(update(Conversation).where(Conversation.id == conversation_id).values(**values))
     await request.app.state.events.notify_queue()
     return {"run_id": str(run.id)}
+
+
+def _przypnij_pliki(session: Any, records: list[StoredFile], conversation_id: uuid.UUID) -> None:
+    """Pliki wysłane z wiadomością stają się plikami tej rozmowy."""
+    for record in records:
+        if record.conversation_id is None:
+            record.conversation_id = conversation_id
+            session.add(record)
+
+
+async def _dolacz_do_trwajacego(
+    database: Database,
+    conversation_id: uuid.UUID,
+    content: list[dict[str, Any]],
+    meta: dict[str, Any],
+    records: list[StoredFile],
+) -> dict[str, Any] | None:
+    """Wiadomość do rozmowy z trwającym zadaniem; ``None``, gdy rozmowa jest wolna.
+
+    * zadanie pracuje — wiadomość staje się dopiskiem, który agent dostaje po bieżącym
+      kroku (``nexus.dopiski``); odpowiedź niesie ``dopisek`` z jego identyfikatorem,
+    * zadanie czeka w kolejce — wiadomość dołącza do jego treści (``dolaczona``),
+    * zadanie właśnie się zatrzymuje — wiadomość otwiera następne, które ruszy zaraz po nim.
+    """
+    async with database.session() as session:
+        # Blokada wiersza zadania: proces roboczy bierze ją, zamykając zadanie, więc dopisek
+        # trafia albo do trwającej pracy, albo do przeniesienia — nigdy w próżnię.
+        run = await session.scalar(
+            select(Run)
+            .where(Run.conversation_id == conversation_id, Run.status.in_(ACTIVE_STATUSES))
+            .order_by(Run.created_at.desc())
+            .limit(1)
+            .with_for_update()
+        )
+        if run is None:
+            return None
+        _przypnij_pliki(session, records, conversation_id)
+        wynik: dict[str, Any]
+        if run.status == "running" and not run.cancel_requested:
+            wiadomosc = Message(
+                conversation_id=conversation_id,
+                run_id=run.id,
+                role="user",
+                kind="user",
+                content=content,
+                meta=dopiski.z_stanem(meta, dopiski.OCZEKUJE),
+            )
+            session.add(wiadomosc)
+            await session.flush()
+            session.add(
+                RunEvent(
+                    run_id=run.id,
+                    type="dopisek",
+                    data={
+                        "id": wiadomosc.id,
+                        "text": meta.get("text", ""),
+                        "files": [file_payload(record) for record in records],
+                        "stan": dopiski.OCZEKUJE,
+                    },
+                )
+            )
+            wynik = {"run_id": str(run.id), "dopisek": wiadomosc.id}
+        else:
+            docelowe = run
+            if run.status == "running":
+                docelowe = Run(conversation_id=conversation_id)
+                session.add(docelowe)
+                await session.flush()
+            session.add(
+                Message(
+                    conversation_id=conversation_id,
+                    run_id=docelowe.id,
+                    role="user",
+                    kind="user",
+                    content=content,
+                    meta=meta,
+                )
+            )
+            wynik = {"run_id": str(docelowe.id), "dolaczona": True}
+        await session.execute(
+            update(Conversation).where(Conversation.id == conversation_id).values(updated_at=utcnow())
+        )
+    return wynik
 
 
 def _title_from(text: str, records: list[StoredFile]) -> str:
