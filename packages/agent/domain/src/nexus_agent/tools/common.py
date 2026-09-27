@@ -163,6 +163,23 @@ def with_suffix(name: str, suffix: str, tag: str = "") -> str:
     return f"{stem}{tag}{suffix}"
 
 
+def _otworz_blokade(plik: str) -> int:
+    """Deskryptor pliku blokady; plik powstaje tylko wtedy, gdy go jeszcze nie ma.
+
+    ``/dev/shm`` ma bit sticky, a przy ``fs.protected_regular`` jądro odmawia otwarcia
+    z ``O_CREAT`` pliku innego konta, choć prawa na to pozwalają. Tak kolejka przestała
+    działać dla usługi, gdy plik założyła sesja administratora. Bez ``O_CREAT`` otwarcie
+    istniejącego pliku przechodzi, a nowy dostaje prawa 0666 niezależnie od umask.
+    """
+    try:
+        return os.open(plik, os.O_RDONLY)
+    except FileNotFoundError:
+        uchwyt = os.open(plik, os.O_RDONLY | os.O_CREAT, 0o666)
+        with contextlib.suppress(OSError):
+            os.fchmod(uchwyt, 0o666)
+        return uchwyt
+
+
 @contextlib.contextmanager
 def ciezki_model(ctx: ToolContext, co: str) -> Iterator[None]:
     """Wyłączność na ciężki model: naraz liczy jeden generator obrazu, muzyki albo głosu.
@@ -172,9 +189,9 @@ def ciezki_model(ctx: ToolContext, co: str) -> Iterator[None]:
     procesu, więc następne zlecenie czeka w kolejce i mówi o tym w postępie. Blokada
     ``flock`` znika razem z procesem — awaria nie zostawia jej zajętej.
     """
+    plik = os.environ.get("NEXUS_BLOKADA_MODELI", BLOKADA_MODELI)
     try:
-        plik = os.environ.get("NEXUS_BLOKADA_MODELI", BLOKADA_MODELI)
-        uchwyt = os.open(plik, os.O_RDONLY | os.O_CREAT, 0o666)
+        uchwyt = _otworz_blokade(plik)
     except OSError as blad:
         # Bez wspólnego pliku blokady narzędzie pracuje bez kolejki: wolniej, ale działa.
         logger.warning("Kolejka ciężkich modeli nie działa (%s): %s — liczę bez niej", plik, blad)
