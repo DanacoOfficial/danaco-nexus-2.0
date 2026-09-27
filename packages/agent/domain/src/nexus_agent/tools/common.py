@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
+import logging
+import os
 import re
+import time
 import uuid
+from collections.abc import Iterator
 from pathlib import Path
 
 import pymupdf
@@ -12,6 +18,15 @@ from PIL import Image, ImageOps
 from nexus.tools.base import FileRef, ToolContext, ToolError
 
 Image.MAX_IMAGE_PIXELS = 400_000_000
+
+logger = logging.getLogger(__name__)
+
+#: Plik blokady ciężkich modeli. Procesy robocze produkcji i przedsionka mają prywatny
+#: ``/tmp`` (``PrivateTmp``), a ``/dev/shm`` widzą oba — tylko tam blokada jest wspólna.
+#: Zmienna ``NEXUS_BLOKADA_MODELI`` przestawia go (testy nie mogą czekać na produkcję).
+BLOKADA_MODELI = "/dev/shm/danaco-nexus-modele.lock"
+#: Jak długo narzędzie czeka w kolejce na ciężki model, zanim się podda.
+CZEKANIE_NA_MODEL_S = 20 * 60
 
 IMAGE_SUFFIXES = frozenset({".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp", ".gif"})
 OFFICE_SUFFIXES = frozenset(
@@ -146,3 +161,50 @@ def with_suffix(name: str, suffix: str, tag: str = "") -> str:
     """Nazwa wyniku na podstawie nazwy źródła, np. ``skan.jpg`` → ``skan_OCR.pdf``."""
     stem = Path(name).stem
     return f"{stem}{tag}{suffix}"
+
+
+@contextlib.contextmanager
+def ciezki_model(ctx: ToolContext, co: str) -> Iterator[None]:
+    """Wyłączność na ciężki model: naraz liczy jeden generator obrazu, muzyki albo głosu.
+
+    Jeden model zajmuje 4–17 GB pamięci i wszystkie wątki procesora, a wolnej pamięci
+    serwer ma 23–39 GB. Dwa naraz wypychają usługi z pamięci albo kończą się zabiciem
+    procesu, więc następne zlecenie czeka w kolejce i mówi o tym w postępie. Blokada
+    ``flock`` znika razem z procesem — awaria nie zostawia jej zajętej.
+    """
+    try:
+        plik = os.environ.get("NEXUS_BLOKADA_MODELI", BLOKADA_MODELI)
+        uchwyt = os.open(plik, os.O_RDONLY | os.O_CREAT, 0o666)
+    except OSError as blad:
+        # Bez wspólnego pliku blokady narzędzie pracuje bez kolejki: wolniej, ale działa.
+        logger.warning("Kolejka ciężkich modeli nie działa (%s): %s — liczę bez niej", plik, blad)
+        yield
+        return
+    try:
+        poczatek = time.monotonic()
+        czeka = False
+        while True:
+            try:
+                fcntl.flock(uchwyt, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                ctx.check_cancelled()
+                if not czeka:
+                    ctx.progress(f"{co}: czekam w kolejce — serwer kończy inne zlecenie tego rodzaju…")
+                    czeka = True
+                if time.monotonic() - poczatek > CZEKANIE_NA_MODEL_S:
+                    raise ToolError(
+                        f"{co}: serwer od {CZEKANIE_NA_MODEL_S // 60} minut liczy inne zlecenia "
+                        "tego rodzaju. Spróbuj ponownie za kilka minut."
+                    ) from None
+                time.sleep(2)
+        yield
+    finally:
+        # Zamknięcie deskryptora zwalnia blokadę.
+        os.close(uchwyt)
+
+
+def bezpieczna_nazwa(nazwa: str, domyslna: str) -> str:
+    """Nazwa pliku wynikowego bez ścieżki i znaków spoza nazwy (``../`` odpada)."""
+    czysta = re.sub(r"[^\w\- ]+", "_", nazwa).strip(" ._-")
+    return czysta[:60] or domyslna

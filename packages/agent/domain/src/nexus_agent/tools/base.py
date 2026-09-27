@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import io
 import logging
+import os
 import shutil
+import signal
 import subprocess
 import tempfile
 import threading
@@ -141,10 +143,14 @@ class ToolContext:
         timeout: int = 600,
         cwd: Path | None = None,
         env: dict[str, str] | None = None,
+        accepted_codes: tuple[int, ...] = (0,),
     ) -> subprocess.CompletedProcess[str]:
         """Uruchamia program zewnętrzny (bez powłoki) z limitem czasu.
 
-        Proces jest przerywany także po anulowaniu zadania.
+        Proces jest przerywany także po anulowaniu zadania — razem z procesami, które
+        uruchomił: nakładka ``danaco-*`` to skrypt, a model liczy jej proces potomny
+        (``sd-cli``, ``ace-synth``). ``accepted_codes`` to kody wyjścia, które nie są
+        błędem — programy kontrolne zwracają np. 2, gdy raport ma uwagi, a plik powstał.
         """
         self.check_cancelled()
         executable = shutil.which(arguments[0]) or arguments[0]
@@ -157,6 +163,8 @@ class ToolContext:
             env=env,
             encoding="utf-8",
             errors="replace",
+            # Własna grupa procesów: przerwanie trafia też do potomków programu.
+            start_new_session=True,
         )
         waited = 0.0
         while True:
@@ -166,13 +174,18 @@ class ToolContext:
             except subprocess.TimeoutExpired:
                 waited += 1.0
                 if self.cancel.is_set() or waited >= timeout:
-                    process.kill()
+                    # Sam ``process.kill()`` zostawiał potomka przy życiu: 12 GB modelu liczyło
+                    # dalej, a kolejka ciężkich modeli wpuszczała już następne zlecenie.
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
                     process.communicate()
                     if self.cancel.is_set():
                         raise ToolCancelled from None
                     raise ToolError(f"Program {arguments[0]} przekroczył limit czasu {timeout} s.") from None
         result = subprocess.CompletedProcess(arguments, process.returncode, stdout, stderr)
-        if result.returncode != 0:
+        if result.returncode not in accepted_codes:
             tail = (stderr or stdout or "").strip()[-1500:]
             raise ToolError(f"Program {arguments[0]} zakończył się błędem ({result.returncode}): {tail}")
         return result

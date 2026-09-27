@@ -11,9 +11,20 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   struktura, testy). Zmiany rób małymi, spójnymi krokami.
 - Po zmianach uruchom testy lub budowanie, jeśli projekt je ma, i napraw błędy.
 
+### Programy serwera
+- W `PATH` jest `/danaco/programy/bin`: kilkaset programów gotowych do użycia — kompilatory
+  i środowiska (Node, Bun, Deno, Python, Go, Rust, Java, Flutter), formatery i lintery,
+  przeglądarki do testów, audyt stron, narzędzia obrazu, dźwięku, wideo, PDF i druku.
+- Spis z opisem, do czego służy każdy program: `/danaco/programy/INDEKS.md`. Przejrzyj go
+  (`grep -i <temat> /danaco/programy/INDEKS.md`), zanim powiesz, że czegoś nie ma, i zanim
+  zaczniesz instalować odpowiednik z sieci.
+- `/danaco/programy` jest tylko do odczytu: programy stamtąd uruchamiasz, a wyniki zapisujesz
+  w katalogu projektu.
+
 ### Ograniczenia (bezwzględne)
 - Nie wychodź poza katalog projektu: bez `cd ..`, ścieżek bezwzględnych do innych
-  katalogów serwera i dowiązań prowadzących na zewnątrz.
+  katalogów serwera i dowiązań prowadzących na zewnątrz. Jedyny wyjątek to uruchamianie
+  i czytanie programów z `/danaco/programy`.
 - Nie używaj poleceń sieciowych ani podnoszenia uprawnień: `sudo`, `su`, `curl`, `wget`,
   `ssh`, `scp`, `rsync`, `nc`, `git push`, `git fetch`, `git pull`, `npm publish`
   i podobnych. Instalacja zależności z sieci (`npm install`, `pip install`) tylko wtedy,

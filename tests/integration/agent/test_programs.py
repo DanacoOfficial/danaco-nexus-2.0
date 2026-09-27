@@ -1,0 +1,248 @@
+"""Wszystkie programy serwera w rozmowie: spis (``server_programs``) i piaskownica (``run_program``).
+
+Każdy klient dostaje tu powłokę serwera, więc testy idą na prawdziwej piaskownicy i prawdziwych
+programach. Najważniejsze są testy izolacji: kodu Nexusa, jego sekretów i sieci nie ma
+w zasięgu, a dowiązanie do pliku serwera nie wraca jako wynik — wyniki zbiera proces roboczy
+już poza piaskownicą, więc poszedłby za nim do prawdziwego pliku.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from conftest import ToolHarness, requires_program
+
+from nexus import programy_serwera
+from nexus.agent import piaskownica
+from nexus.doctor import NARZEDZIA_NIEKOMERCYJNE
+from nexus.tools.base import ToolError, registry
+
+REPO = Path(__file__).resolve().parents[2]
+wymaga_piaskownicy = pytest.mark.skipif(not piaskownica.dostepna(), reason="Brak działającego bwrap")
+
+
+def wywolaj(harness: ToolHarness, nazwa: str, /, **argumenty: object):  # type: ignore[no-untyped-def]
+    narzedzie = registry.get(nazwa)
+    return narzedzie.handler(harness.context(), narzedzie.parse(argumenty))
+
+
+@pytest.fixture
+def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Katalog serwera w miniaturze: programy z wywołaniem, bez niego i ukryte."""
+    katalog = tmp_path / "rejestr"
+    katalog.mkdir()
+    program = tmp_path / "program"
+    program.write_text("#!/bin/sh\n", encoding="utf-8")
+    program.chmod(0o755)
+    wpisy = [
+        {
+            "polecenie": "lilypond",
+            "sciezka": str(program),
+            "kategoria": "grafika",
+            "do_czego": "Sklad nut do PDF z zapisu tekstowego.",
+            "kiedy_uzywac": ["partytura"],
+            "wywolanie": "lilypond -o nuty nuty.ly",
+        },
+        {
+            "polecenie": "darktable-cli",
+            "sciezka": str(program),
+            "kategoria": "grafika",
+            "do_czego": "Wywolywanie zdjec RAW wsadowo.",
+            "kiedy_uzywac": ["zdjecia RAW z aparatu"],
+        },
+        {
+            "polecenie": "danaco-muzyka",
+            "sciezka": str(program),
+            "kategoria": "grafika",
+            "do_czego": "Utwor z opisu i tekstu.",
+            "kiedy_uzywac": ["piosenka"],
+        },
+        {
+            "polecenie": "claude",
+            "sciezka": str(program),
+            "kategoria": "inne",
+            "do_czego": "Silnik.",
+            "kiedy_uzywac": ["nigdy"],
+        },
+    ]
+    (katalog / "media.json").write_text(json.dumps({"dzial": "media", "narzedzia": wpisy}), encoding="utf-8")
+    monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
+    return katalog
+
+
+# --- spis ------------------------------------------------------------------------------------------
+
+
+def test_narzedzia_sa_w_rejestrze_i_w_kontroli_licencji() -> None:
+    assert {"server_programs", "run_program"} <= set(registry.names())
+    # Uruchamia też modele niekomercyjne — diagnostyka musi o tym mówić, gdy ruszy sprzedaż.
+    assert "run_program" in NARZEDZIA_NIEKOMERCYJNE
+
+
+def test_narzedzia_dedykowane_istnieja() -> None:
+    brak = sorted(set(programy_serwera.NARZEDZIA_DEDYKOWANE.values()) - set(registry.names()))
+    assert brak == [], f"mapa programów wskazuje narzędzia, których nie ma: {brak}"
+
+
+def test_spis_szuka_mimo_odmiany_i_ogonkow(harness: ToolHarness, rejestr: Path) -> None:
+    wynik = wywolaj(harness, "server_programs", szukaj="nuty")
+    assert [program["polecenie"] for program in wynik.data["programy"]] == ["lilypond"]
+    program = wynik.data["programy"][0]
+    assert program["przyklad"] == "lilypond -o nuty nuty.ly"
+    assert program["dostep"] == "run_program"
+
+    raw = wywolaj(harness, "server_programs", szukaj="zdjęcia RAW")
+    assert raw.data["programy"][0]["polecenie"] == "darktable-cli"
+    assert raw.data["programy"][0]["przyklad"] == "darktable-cli --help (sposób użycia)"
+
+
+def test_spis_kieruje_do_narzedzia_dedykowanego(harness: ToolHarness, rejestr: Path) -> None:
+    wynik = wywolaj(harness, "server_programs", szukaj="danaco-muzyka")
+    assert wynik.data["programy"][0]["dostep"].startswith("narzędzie generate_music")
+
+
+def test_spis_nie_pokazuje_silnika_agenta(harness: ToolHarness, rejestr: Path) -> None:
+    """Nazwa silnika nie wychodzi do użytkownika — także przez spis programów."""
+    assert wywolaj(harness, "server_programs", szukaj="claude").data["programy"] == []
+    przeglad = wywolaj(harness, "server_programs").data
+    assert "claude" not in json.dumps(przeglad)
+    assert przeglad["programow"] == 3
+
+
+# --- uruchomienie ------------------------------------------------------------------------------
+
+
+@wymaga_piaskownicy
+def test_odmowy_mowia_dlaczego(harness: ToolHarness) -> None:
+    with pytest.raises(ToolError, match="niedostępny"):
+        wywolaj(harness, "run_program", polecenie="claude")
+    with pytest.raises(ToolError, match="w tle"):
+        wywolaj(harness, "run_program", polecenie="postgres")
+    with pytest.raises(ToolError, match="w tle"):
+        wywolaj(harness, "run_program", polecenie="llama-server")
+    with pytest.raises(ToolError, match="nie ścieżkę"):
+        wywolaj(harness, "run_program", polecenie="/usr/bin/cat")
+    with pytest.raises(ToolError, match="Nie ma programu"):
+        wywolaj(harness, "run_program", polecenie="nie-ma-takiego-programu")
+
+
+@wymaga_piaskownicy
+def test_nazwy_plikow_tekstowych_bez_sciezek(harness: ToolHarness) -> None:
+    for nazwa in ("../poza.txt", ".bashrc", "a/b.txt"):
+        with pytest.raises(ToolError, match="bez ścieżki"):
+            wywolaj(harness, "run_program", polecenie="true", pliki_tekstowe={nazwa: "x"})
+
+
+def test_ciezkie_programy_ida_przez_kolejke() -> None:
+    from nexus.tools.programy import _ciezki
+
+    assert _ciezki("python-awatar-musetalk") and _ciezki("sd-cpp") and _ciezki("blender")
+    assert not _ciezki("typst") and not _ciezki("bash")
+
+
+@wymaga_piaskownicy
+def test_piaskownica_nie_widzi_kodu_sekretow_ani_sieci(harness: ToolHarness) -> None:
+    """Każdy klient dostaje tu powłokę — kod Nexusa, jego .env i sieć mają być poza zasięgiem."""
+    # Pytest bramki trzyma katalog tymczasowy w repozytorium, więc sama droga do katalogu
+    # roboczego jest w piaskownicy widoczna — sprawdzamy pliki, których widać nie wolno.
+    skrypt = (
+        f"test -e {REPO}/backend/nexus/config.py && echo WIDZE-KOD; "
+        f"test -e {REPO}/.env && echo WIDZE-ENV; "
+        f"test -e {REPO}/deploy/wydania/zbuduj.sh && echo WIDZE-WDROZENIE; "
+        "(exec 3<>/dev/tcp/1.1.1.1/443) 2>/dev/null && echo MAM-SIEC; "
+        "env | grep -q '^NEXUS_' && echo WIDZE-KONFIGURACJE; "
+        "echo koniec"
+    )
+    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
+    assert wynik.data["wyjscie"] == "koniec"
+
+
+@wymaga_piaskownicy
+def test_dowiazanie_do_pliku_serwera_nie_wraca_jako_wynik(harness: ToolHarness) -> None:
+    skrypt = (
+        "ln -s /etc/passwd hasla.txt; "
+        f"ln -s {REPO}/.env sekret.txt; "
+        "mkdir .ukryty && echo x > .ukryty/a.txt; "
+        "echo wynik > wynik.txt"
+    )
+    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
+    assert [plik.name for plik in wynik.files] == ["wynik.txt"]
+
+
+@wymaga_piaskownicy
+def test_wejscie_zrodla_i_wyniki(harness: ToolHarness, tmp_path: Path) -> None:
+    """Plik użytkownika i plik napisany przez model leżą w katalogu roboczym; wraca tylko nowy."""
+    dane = tmp_path / "Dane klientów.csv"
+    dane.write_text("imie;miasto\nAnna;Łódź\nJan;Gdańsk\n", encoding="utf-8")
+    wynik = wywolaj(
+        harness,
+        "run_program",
+        polecenie="bash",
+        argumenty=["zlicz.sh"],
+        pliki=[harness.add(dane)],
+        pliki_tekstowe={"zlicz.sh": "wc -l < 'Dane klientów.csv' > wiersze.txt\n"},
+    )
+    assert [plik.name for plik in wynik.files] == ["wiersze.txt"]
+    assert wynik.files[0].path.read_text(encoding="utf-8").strip() == "3"
+    assert wynik.data["pliki_wejsciowe"] == ["Dane klientów.csv"]
+    assert wynik.data["kod_wyjscia"] == 0
+
+
+def test_nazwa_pliku_zostaje_jak_na_liscie_zalacznikow() -> None:
+    """Model zna nazwę z listy załączników — w katalogu roboczym ma być ta sama."""
+    from nexus.tools.programy import _nazwa_wejscia
+
+    assert _nazwa_wejscia("Raport (final) — wersja 2.pdf") == "Raport (final) — wersja 2.pdf"
+    assert _nazwa_wejscia("../../etc/passwd") == "_.._etc_passwd"
+    assert _nazwa_wejscia(".bashrc") == "bashrc"
+    assert _nazwa_wejscia("a\nb.txt") == "a_b.txt"
+    assert _nazwa_wejscia("...") == "plik"
+
+
+@wymaga_piaskownicy
+def test_kod_bledu_bez_wyniku_to_blad_z_komunikatem(harness: ToolHarness) -> None:
+    with pytest.raises(ToolError, match="kodem 3: nie wyszło"):
+        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", "echo 'nie wyszło' >&2; exit 3"])
+
+
+@wymaga_piaskownicy
+def test_ogromne_wyjscie_nie_trafia_do_pamieci(harness: ToolHarness) -> None:
+    """60 MB na standardowe wyjście: do modelu wraca końcówka, a nie całość w pamięci procesu."""
+    from nexus.tools.programy import MAX_WYJSCIA
+
+    wynik = wywolaj(
+        harness, "run_program", polecenie="bash", argumenty=["-c", "head -c 60000000 /dev/zero | tr '\\0' a"]
+    )
+    assert 0 < len(wynik.data["wyjscie"]) <= MAX_WYJSCIA + 1
+    assert wynik.files == [], "dzienniki programu leżą w ukrytym katalogu domowym i nie wracają"
+
+
+@wymaga_piaskownicy
+def test_limit_czasu_nazywa_program_a_nie_piaskownice(harness: ToolHarness) -> None:
+    with pytest.raises(ToolError, match="bash przekroczył limit czasu"):
+        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", "sleep 30"], limit_s=10)
+
+
+@wymaga_piaskownicy
+def test_wiele_wynikow_jako_archiwum(harness: ToolHarness) -> None:
+    skrypt = "mkdir -p model/sparse; for i in $(seq 1 45); do echo $i > model/sparse/p$i.txt; done"
+    with pytest.raises(ToolError, match="jako_zip"):
+        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
+    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt], jako_zip=True)
+    assert [plik.name for plik in wynik.files] == ["bash-wyniki.zip"]
+
+
+@wymaga_piaskownicy
+@requires_program("openscad")
+def test_prawdziwy_program_openscad_daje_stl(harness: ToolHarness) -> None:
+    wynik = wywolaj(
+        harness,
+        "run_program",
+        polecenie="openscad",
+        argumenty=["-o", "kostka.stl", "kostka.scad"],
+        pliki_tekstowe={"kostka.scad": "cube([10, 20, 30]);\n"},
+    )
+    assert [plik.name for plik in wynik.files] == ["kostka.stl"]
+    assert "facet" in wynik.files[0].path.read_text(encoding="utf-8")

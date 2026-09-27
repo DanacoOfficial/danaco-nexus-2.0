@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 import threading
 import uuid
 from pathlib import Path
@@ -162,6 +163,11 @@ def harness(tmp_path: Path) -> ToolHarness:
 
 def pytest_configure(config: pytest.Config) -> None:
     os.environ.setdefault("NEXUS_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+    # Blokada ciężkich modeli stoi domyślnie w /dev/shm, wspólna z procesami roboczymi
+    # serwera — test nie może czekać w kolejce za prawdziwym zleceniem produkcji.
+    os.environ.setdefault(
+        "NEXUS_BLOKADA_MODELI", str(Path(tempfile.gettempdir()) / f"nexus-test-modele-{os.getpid()}.lock")
+    )
     # Domyślny occ to prawdziwy skrypt Nextcloud serwera — test nie może zakładać ani
     # usuwać kont w produkcyjnej chmurze. Testy podają własną atrapę occ wprost.
     os.environ["NEXUS_CHMURA_OCC"] = "/nie-istnieje/occ.sh"
