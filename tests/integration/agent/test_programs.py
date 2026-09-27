@@ -291,3 +291,72 @@ def test_zapisywalny_plik_przykrywa_lancuch_narzedzi(tmp_path: Path) -> None:
 def test_flutter_startuje_w_piaskownicy(harness: ToolHarness) -> None:
     wynik = wywolaj(harness, "run_program", polecenie="flutter", argumenty=["--version"], limit_s=180)
     assert wynik.data["kod_wyjscia"] == 0 and "Flutter" in wynik.data["wyjscie"]
+
+
+# --- sieć przez pośrednika -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("adres", "wolno"),
+    [
+        ("8.8.8.8", True),
+        ("2606:4700:4700::1111", True),
+        ("127.0.0.1", False),
+        ("::1", False),
+        ("::ffff:127.0.0.1", False),
+        ("10.1.2.3", False),
+        ("192.168.0.10", False),
+        ("172.16.5.5", False),
+        ("169.254.169.254", False),
+        ("100.64.0.1", False),
+        ("fc00::1", False),
+        ("224.0.0.1", False),
+        ("nie-adres", False),
+    ],
+)
+def test_posrednik_wpuszcza_tylko_adresy_publiczne(adres: str, wolno: bool) -> None:
+    from nexus.agent.posrednik_sieci import dozwolony
+
+    assert dozwolony(adres) is wolno
+
+
+@wymaga_piaskownicy
+@requires_program("curl")
+def test_posrednik_odmawia_uslugom_serwera_i_sieciom_prywatnym(harness: ToolHarness) -> None:
+    """Program w piaskownicy nie dosięgnie bazy, Qdranta ani API — ani wprost, ani przez pośrednika."""
+    skrypt = (
+        "curl -sS --noproxy '' -x http://127.0.0.1:3128 -o /dev/null -w '%{http_code}\\n' "
+        "http://127.0.0.1:8930/api/health; "
+        "curl -sS -o /dev/null https://10.1.2.3/ 2>&1 | grep -o 'response 403' || echo przeszlo; "
+        "(exec 3<>/dev/tcp/1.1.1.1/443) 2>/dev/null && echo bezposrednio || echo brak"
+    )
+    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
+    assert wynik.data["wyjscie"].split() == ["403", "response", "403", "brak"]
+
+
+@wymaga_piaskownicy
+@requires_program("curl")
+def test_posrednik_przepuszcza_ruch_do_dozwolonych_adresow(
+    harness: ToolHarness, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Droga przez pośrednika działa — test na lokalnym serwerze, żeby nie zależał od internetu."""
+    import http.server
+    import threading
+
+    from nexus.agent import posrednik_sieci
+
+    (tmp_path / "strona.txt").write_text("z sieci", encoding="utf-8")
+    obsluga = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)  # noqa: E731
+    serwer = http.server.ThreadingHTTPServer(("127.0.0.1", 0), obsluga)
+    threading.Thread(target=serwer.serve_forever, daemon=True).start()
+    monkeypatch.setattr(posrednik_sieci, "dozwolony", lambda adres: adres == "127.0.0.1")
+    port = serwer.server_address[1]
+    try:
+        skrypt = (
+            f"curl -sS --noproxy '' -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt; echo; "
+            f"curl -sS --noproxy '' -p -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt"
+        )
+        wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
+    finally:
+        serwer.shutdown()
+    assert wynik.data["wyjscie"].splitlines() == ["z sieci", "z sieci"], "zwykłe HTTP i tunel CONNECT"
