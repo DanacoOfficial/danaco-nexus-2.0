@@ -268,3 +268,26 @@ def test_prawdziwy_program_openscad_daje_stl(harness: ToolHarness) -> None:
     )
     assert [plik.name for plik in wynik.files] == ["kostka.stl"]
     assert "facet" in wynik.files[0].path.read_text(encoding="utf-8")
+
+
+def test_zapisywalny_plik_przykrywa_lancuch_narzedzi(tmp_path: Path) -> None:
+    """Blokada Fluttera: jeden plik do zapisu w katalogu tylko do odczytu — podpięty po nim."""
+    zrodlo = tmp_path / "blokada"
+    zrodlo.touch()
+    cel = tmp_path / "sdk" / "lockfile"
+    cel.parent.mkdir()
+    cel.touch()
+    polecenie = piaskownica.polecenie(
+        "bwrap", ["true"], cwd=tmp_path, zapis=(tmp_path,), pliki=((zrodlo, cel), (zrodlo, tmp_path / "brak"))
+    )
+    podpiecia = [i for i, czesc in enumerate(polecenie) if czesc == "--bind" and polecenie[i + 2] == str(cel)]
+    assert len(podpiecia) == 1, "cel, którego nie ma, nie jest podpinany"
+    narzedzia = polecenie.index(str(piaskownica.TOOLCHAIN)) if piaskownica.TOOLCHAIN.is_dir() else -1
+    assert podpiecia[0] > narzedzia, "podpięcie pliku musi iść po montowaniu tylko do odczytu"
+
+
+@wymaga_piaskownicy
+@pytest.mark.skipif(not Path("/danaco/programy/flutter/bin/flutter").exists(), reason="Brak Fluttera")
+def test_flutter_startuje_w_piaskownicy(harness: ToolHarness) -> None:
+    wynik = wywolaj(harness, "run_program", polecenie="flutter", argumenty=["--version"], limit_s=180)
+    assert wynik.data["kod_wyjscia"] == 0 and "Flutter" in wynik.data["wyjscie"]

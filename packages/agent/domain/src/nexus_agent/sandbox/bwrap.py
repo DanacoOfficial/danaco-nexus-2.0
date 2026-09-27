@@ -129,6 +129,7 @@ def polecenie(
     odczyt: tuple[Path, ...] = (),
     siec: bool = True,
     srodowisko_procesu: dict[str, str] | None = None,
+    pliki: tuple[tuple[Path, Path], ...] = (),
 ) -> list[str]:
     """Owija polecenie CLI w ``bwrap``.
 
@@ -136,7 +137,9 @@ def polecenie(
     roboczy zadania); ``odczyt`` to dodatkowe katalogi tylko do odczytu; ``siec`` wpuszcza
     proces do sieci (potrzebne procesowi CLI, niepotrzebne programom liczącym na plikach);
     ``srodowisko_procesu`` to komplet zmiennych widocznych w środku — bez niego wchodzi
-    sam wykaz z ``srodowisko()``. Katalogi pojawiają
+    sam wykaz z ``srodowisko()``; ``pliki`` to pary (plik zapisywalny, ścieżka w środku)
+    dla programu, który musi pisać jeden plik w swoim katalogu tylko do odczytu (blokada
+    Fluttera w ``bin/cache``) — cel musi istnieć. Katalogi pojawiają
     się w piaskownicy pod tymi samymi ścieżkami, więc ani polecenie CLI, ani konfiguracja
     MCP nie wymagają tłumaczenia ścieżek.
     """
@@ -179,6 +182,10 @@ def polecenie(
             args += ["--ro-bind", str(pelna), str(pelna)]
     for katalog in _katalogi_zapisu(zapis):
         args += ["--bind", str(katalog), str(katalog)]
+    # Po montowaniach tylko do odczytu: podpięcie pliku przykrywa jego odpowiednik z łańcucha.
+    for zrodlo, cel in pliki:
+        if zrodlo.is_file() and cel.exists():
+            args += ["--bind", str(zrodlo.resolve()), str(cel)]
     # Ścieżki muszą być bezwzględne: w piaskownicy nie ma katalogu bieżącego procesu
     # roboczego, więc ścieżka względna wskazywałaby tam, gdzie nic nie zamontowano.
     for nazwa, wartosc in (srodowisko_procesu or srodowisko()).items():

@@ -101,6 +101,9 @@ SRODOWISKO_SYSTEMU = Path("/etc/environment")
 DO_ZAPISU = {"CARGO_HOME": ".cargo", "UV_CACHE_DIR": ".cache/uv"}
 #: Pamięci podręczne serwera (modele, moduły Go) — do odczytu.
 PAMIEC_PODRECZNA = Path("/danaco/cache")
+#: Flutter przy każdym starcie otwiera do zapisu blokadę we własnym ``bin/cache``; dostaje
+#: własną kopię pliku z katalogu uruchomienia (reszta SDK zostaje tylko do odczytu).
+BLOKADA_FLUTTERA = Path("/danaco/programy/flutter/bin/cache/lockfile")
 MAX_PODGLADOW = 4
 PODGLAD = 1024
 OBRAZY = frozenset({".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"})
@@ -437,10 +440,13 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         "TRANSFORMERS_OFFLINE": "1",
         # Piaskownica Chromium w Electronie wymaga uprawnień, których w bwrap nie ma.
         "ELECTRON_DISABLE_SANDBOX": "1",
+        "PUB_CACHE": str(dom / ".pub-cache"),
     }
     for nazwa, podkatalog in DO_ZAPISU.items():
         if nazwa in system:
             dodatkowe[nazwa] = str(dom / podkatalog)
+    blokada_fluttera = dom / "flutter.lockfile"
+    blokada_fluttera.touch()
     wywolanie = piaskownica.polecenie(
         bwrap,
         [POWLOKA, "-c", PRZEKIERUJ, program, *args.argumenty],
@@ -449,6 +455,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         odczyt=(PAMIEC_PODRECZNA,),
         siec=False,
         srodowisko_procesu=piaskownica.srodowisko(dodatkowe),
+        pliki=((blokada_fluttera, BLOKADA_FLUTTERA),),
     )
     kolejka = ciezki_model(ctx, f"Program {polecenie}") if _ciezki(polecenie) else contextlib.nullcontext()
     poczatek = time.monotonic()
