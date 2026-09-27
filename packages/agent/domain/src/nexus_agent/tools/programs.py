@@ -79,6 +79,7 @@ CIEZKIE = (
     "llama-",
     "diffusers-cli",
     "realesrgan",
+    "comfyui",
 )
 #: Wszystkie kody wyjścia wracają do modelu: wiele programów kończy się kodem różnym od zera
 #: przy samych ostrzeżeniach. Błędem jest dopiero brak wyniku, sygnał albo limit czasu.
@@ -91,6 +92,15 @@ MAX_WYJSCIA = 6000
 #: trzymałby całe wyjście w pamięci procesu roboczego (``cat`` dużego pliku, ``yes``).
 POWLOKA = "/usr/bin/bash"
 PRZEKIERUJ = 'exec "$0" "$@" >"$HOME/wyjscie.log" 2>"$HOME/bledy.log"'
+#: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
+#: Proces roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie m.in. pythona,
+#: javy, blendera i narzędzi Rusta, a ``rustup`` bez ``RUSTUP_HOME`` nie wybierał wersji.
+SRODOWISKO_SYSTEMU = Path("/etc/environment")
+#: Zmienne wskazujące katalogi, do których program pisze; ``/danaco/programy`` jest w piaskownicy
+#: tylko do odczytu, więc idą do katalogu domowego uruchomienia.
+DO_ZAPISU = {"CARGO_HOME": ".cargo", "UV_CACHE_DIR": ".cache/uv"}
+#: Pamięci podręczne serwera (modele, moduły Go) — do odczytu.
+PAMIEC_PODRECZNA = Path("/danaco/cache")
 MAX_PODGLADOW = 4
 PODGLAD = 1024
 OBRAZY = frozenset({".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"})
@@ -250,10 +260,33 @@ def _program(polecenie: str) -> str:
             if wpis["polecenie"] == polecenie and os.path.isfile(wpis["sciezka"]):
                 if os.access(wpis["sciezka"], os.X_OK):
                     return str(wpis["sciezka"])
-    sciezka = shutil.which(polecenie, path=piaskownica.srodowisko()["PATH"])
+    sciezka = shutil.which(polecenie, path=_sciezka_programow())
     if not sciezka:
         raise ToolError(f"Nie ma programu „{polecenie}” — sprawdź nazwę w server_programs.")
     return sciezka
+
+
+def _srodowisko_systemu() -> dict[str, str]:
+    """Zmienne z ``/etc/environment`` bez niczego, co wygląda na sekret."""
+    zmienne: dict[str, str] = {}
+    try:
+        wiersze = SRODOWISKO_SYSTEMU.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return zmienne
+    for wiersz in wiersze:
+        nazwa, znak, wartosc = wiersz.strip().removeprefix("export ").partition("=")
+        nazwa = nazwa.strip()
+        if not znak or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", nazwa):
+            continue
+        if re.search(r"TOKEN|KEY|SECRET|PASS", nazwa):
+            continue
+        zmienne[nazwa] = wartosc.strip().strip("\"'")
+    return zmienne
+
+
+def _sciezka_programow() -> str:
+    """PATH, w którym szuka się programów: systemowy, a bez niego — procesu roboczego."""
+    return _srodowisko_systemu().get("PATH") or piaskownica.srodowisko()["PATH"]
 
 
 def _ciezki(polecenie: str) -> bool:
@@ -374,7 +407,8 @@ python-dzwiek), PDF (mutool, pdfcpu, gs), skład (typst, weasyprint) i dane (pyt
 Działa w piaskownicy bez sieci, jak powłoka: pliki użytkownika (file_id) lądują w katalogu roboczym
 pod nazwami z listy załączników, pliki źródłowe piszesz polem pliki_tekstowe, a nowe pliki z katalogu
 roboczego wracają jako wyniki. Kilka programów po kolei złożysz skryptem bash; program okienkowy uruchom przez
-xvfb-run -a (Krita i Scribus robią to same); opcje sprawdzisz przez --help. Nazwę
+xvfb-run -a (Krita i Scribus robią to same); usługę (postgres, qdrant, valkey-server) uruchom w tle
+w tym samym skrypcie i zatrzymaj przed końcem; opcje sprawdzisz przez --help. Nazwę
 i przykład wywołania podaje server_programs. Gdy zadanie ma narzędzie dedykowane, użyj najpierw jego.""",
     UruchomInput,
 )
@@ -393,17 +427,28 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     przed = _stan(katalog)
 
     bwrap = piaskownica.znajdz_bwrap()
-    srodowisko = piaskownica.srodowisko(
+    system = _srodowisko_systemu()
+    dodatkowe = {
+        **system,
+        "HOME": str(dom),
         # Krótki ``/tmp`` z piaskownicy: gniazda (Chromium, Xvfb) mają limit 108 bajtów ścieżki.
-        {"HOME": str(dom), "TMPDIR": "/tmp", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
-    )
+        "TMPDIR": "/tmp",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        # Piaskownica Chromium w Electronie wymaga uprawnień, których w bwrap nie ma.
+        "ELECTRON_DISABLE_SANDBOX": "1",
+    }
+    for nazwa, podkatalog in DO_ZAPISU.items():
+        if nazwa in system:
+            dodatkowe[nazwa] = str(dom / podkatalog)
     wywolanie = piaskownica.polecenie(
         bwrap,
         [POWLOKA, "-c", PRZEKIERUJ, program, *args.argumenty],
         cwd=katalog,
         zapis=(katalog,),
+        odczyt=(PAMIEC_PODRECZNA,),
         siec=False,
-        srodowisko_procesu=srodowisko,
+        srodowisko_procesu=piaskownica.srodowisko(dodatkowe),
     )
     kolejka = ciezki_model(ctx, f"Program {polecenie}") if _ciezki(polecenie) else contextlib.nullcontext()
     poczatek = time.monotonic()

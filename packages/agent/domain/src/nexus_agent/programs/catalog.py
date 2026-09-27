@@ -95,55 +95,28 @@ NARZEDZIA_DEDYKOWANE: dict[str, str] = {
 #: (jego nazwa nie wychodzi do użytkownika) i obsługa kosza serwera.
 UKRYTE = frozenset({"claude", "danaco-kosz-fuse", "kosz-fuse (zrodlo)"})
 
-#: Programy, których ``run_program`` nie uruchamia, z powodem dla modelu. Usługa w tle
-#: w piaskownicy bez sieci nie ma klientów i wisiałaby do limitu czasu; programy okienkowe
-#: z tej listy nie mają trybu wsadowego.
+#: Programy, których ``run_program`` nie uruchamia, z powodem dla modelu. Usługi (postgres,
+#: qdrant, valkey) są dozwolone — skrypt uruchamia je w tle i używa w tym samym wywołaniu;
+#: tu zostaje obsługa samego serwera i programy wyłącznie okienkowe bez trybu wsadowego.
 NIEURUCHAMIALNE: dict[str, str] = {
     **dict.fromkeys(
-        (
-            "postgres",
-            "pg_ctl",
-            "valkey-server",
-            "qdrant",
-            "comfyui",
-            "gradio",
-            "uvicorn",
-            "caddy",
-            "pandoc-server",
-            "playwright-mcp",
-            "serena",
-            "serena-agent",
-            "serena-hooks",
-            "mcp",
-            "tiny-agents",
-            "chrome-debug",
-            "watchexec",
-            "watchmedo",
-            "docker",
-            "systemctl",
-            "mount",
-            "logrotate",
-        ),
-        "usługa działająca w tle albo obsługa serwera — w piaskownicy bez sieci nie ma czego obsłużyć",
+        ("docker", "systemctl", "mount", "logrotate"),
+        "obsługa samego serwera — w piaskownicy nie ma czego obsłużyć",
     ),
     **dict.fromkeys(
-        ("htop", "top", "lnav", "jconsole", "rust-gdbgui", "audacity", "kdenlive", "shotcut"),
-        "program interaktywny bez trybu wsadowego — użyj programu wsadowego z tej samej dziedziny",
+        ("htop", "jconsole", "rust-gdbgui", "audacity", "kdenlive", "shotcut"),
+        "program wyłącznie interaktywny — użyj wsadowego z tej samej dziedziny "
+        "(top -b, melt dla projektów Kdenlive i Shotcut, sox i python-dzwiek dla dźwięku)",
     ),
     "ssh": "program sieciowy — piaskownica nie ma sieci",
 }
-PRZYROSTKI_USLUG = ("-server", "_server", "-serwer")
 
 
 def uruchamialny(polecenie: str) -> str:
     """Pusty napis, gdy ``run_program`` może uruchomić program; inaczej powód odmowy."""
     if polecenie in UKRYTE:
         return "program niedostępny"
-    if polecenie in NIEURUCHAMIALNE:
-        return NIEURUCHAMIALNE[polecenie]
-    if polecenie.endswith(PRZYROSTKI_USLUG):
-        return NIEURUCHAMIALNE["postgres"]
-    return ""
+    return NIEURUCHAMIALNE.get(polecenie, "")
 
 
 def dostep(polecenie: str) -> str:

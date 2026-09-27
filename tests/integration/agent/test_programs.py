@@ -9,6 +9,7 @@ już poza piaskownicą, więc poszedłby za nim do prawdziwego pliku.
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -118,14 +119,35 @@ def test_spis_nie_pokazuje_silnika_agenta(harness: ToolHarness, rejestr: Path) -
 def test_odmowy_mowia_dlaczego(harness: ToolHarness) -> None:
     with pytest.raises(ToolError, match="niedostępny"):
         wywolaj(harness, "run_program", polecenie="claude")
-    with pytest.raises(ToolError, match="w tle"):
-        wywolaj(harness, "run_program", polecenie="postgres")
-    with pytest.raises(ToolError, match="w tle"):
-        wywolaj(harness, "run_program", polecenie="llama-server")
+    with pytest.raises(ToolError, match="obsługa samego serwera"):
+        wywolaj(harness, "run_program", polecenie="docker")
+    with pytest.raises(ToolError, match="wyłącznie interaktywny"):
+        wywolaj(harness, "run_program", polecenie="kdenlive")
     with pytest.raises(ToolError, match="nie ścieżkę"):
         wywolaj(harness, "run_program", polecenie="/usr/bin/cat")
     with pytest.raises(ToolError, match="Nie ma programu"):
         wywolaj(harness, "run_program", polecenie="nie-ma-takiego-programu")
+
+
+def test_uslugi_w_tle_sa_dozwolone() -> None:
+    """Usługę skrypt uruchamia w tle i używa w tym samym wywołaniu — to nie powód odmowy."""
+    for polecenie in ("postgres", "qdrant", "valkey-server", "llama-server", "top", "lnav"):
+        assert programy_serwera.uruchamialny(polecenie) == "", polecenie
+
+
+@wymaga_piaskownicy
+@pytest.mark.skipif(not Path("/etc/environment").is_file(), reason="Brak /etc/environment")
+def test_skrypt_widzi_programy_serwera_po_nazwie(harness: ToolHarness) -> None:
+    """PATH procesu roboczego jest krótszy niż systemowy — w skrypcie liczy się ten drugi."""
+    from nexus.tools.programy import _srodowisko_systemu
+
+    system = _srodowisko_systemu()
+    oczekiwane = [
+        nazwa for nazwa in ("python", "java", "go", "rustc") if shutil.which(nazwa, path=system.get("PATH"))
+    ]
+    skrypt = "; ".join(f"command -v {nazwa} >/dev/null || echo BRAK-{nazwa}" for nazwa in oczekiwane)
+    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt + "; echo koniec"])
+    assert wynik.data["wyjscie"] == "koniec"
 
 
 @wymaga_piaskownicy
