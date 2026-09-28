@@ -178,6 +178,33 @@ def test_program_podany_pelna_sciezka(harness: ToolHarness) -> None:
         wywolaj(harness, "run_program", polecenie="/danaco/programy/nie-ma-takiego")
 
 
+def test_dowiazanie_do_uslugi_nexusa_niedostepne_sciezka_i_nazwa(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Dowiązanie w katalogu programów do usługi samego Nexusa (``USLUGI``) nie omija odmowy."""
+    from nexus.tools import programy
+
+    katalog, uslugi = tmp_path / "programy", tmp_path / "uslugi"
+    (uslugi / "baza").mkdir(parents=True)
+    katalog.mkdir()
+    for plik in (uslugi / "baza" / "serwer-bazy", katalog / "zwykly-program"):
+        plik.write_text("#!/bin/sh\n", encoding="utf-8")
+        plik.chmod(0o755)
+    (katalog / "serwer-bazy").symlink_to("../uslugi/baza/serwer-bazy")
+    monkeypatch.setattr(programy, "KATALOGI_PROGRAMOW", (f"{katalog}/",))
+    monkeypatch.setattr(programy, "_sciezka_programow", lambda: str(katalog))
+    monkeypatch.setattr(programy_serwera, "USLUGI", uslugi)
+    monkeypatch.setattr(programy_serwera, "REJESTR", tmp_path / "bez-rejestru")
+
+    with pytest.raises(ToolError, match="serwer-bazy: program niedostępny"):
+        programy._program(str(katalog / "serwer-bazy"))
+    with pytest.raises(ToolError, match="serwer-bazy: program niedostępny"):
+        programy._program("serwer-bazy")
+    # Zwykły program z tego samego katalogu przechodzi — odmowę daje tylko cel w USLUGI.
+    assert programy._program(str(katalog / "zwykly-program")) == str(katalog / "zwykly-program")
+    assert programy._program("zwykly-program") == str(katalog / "zwykly-program")
+
+
 @wymaga_piaskownicy
 def test_piaskownica_nie_widzi_kodu_sekretow_ani_sieci(harness: ToolHarness) -> None:
     """Każdy klient dostaje tu powłokę — kod Nexusa, jego .env i sieć mają być poza zasięgiem."""
