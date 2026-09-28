@@ -61,25 +61,13 @@ from nexus.tools.base import (
 from nexus.tools.common import bezpieczna_nazwa, ciezki_model, render_pdf_page, unique_name
 from nexus.tworczy.strony import SiteError, site_store
 
-#: Programy liczące ciężkimi modelami: idą przez kolejkę jednego modelu naraz.
+#: Programy liczące ciężkimi modelami: idą przez kolejkę jednego modelu naraz. Rozpoznawane
+#: w poleceniu, argumentach i skryptach z pliki_tekstowe — ciężki model wołany ze skryptu bash
+#: też zajmuje pamięć serwera.
 CIEZKIE = (
-    "python-awatar-",
-    "python-lektor-",
-    "python-muzyka-",
-    "python-glos-",
-    "python-ocena",
-    "python-3d",
-    "python-obrazy",
-    "python-stable-audio",
-    "python-twarze",
-    "danaco-twarze",
     "sd-cpp",
     "audiocpp-",
     "acestep-",
-    "moss-tts",
-    "wav2lip",
-    "rvm",
-    "rife",
     "sam3",
     "docling",
     "whisperx",
@@ -90,8 +78,28 @@ CIEZKIE = (
     "llama-",
     "diffusers-cli",
     "realesrgan",
+    "danaco-twarze",
+    # Programy bez własnego polecenia: środowisko Pythona albo skrypt w katalogu programu
+    # (serwer zdjął uruchamiacze python-*, moss-tts, comfyui, rife, rvm, wav2lip 28.09.2026).
     "comfyui",
+    "moss_tts",
+    "practical-rife",
+    "robustvideomatting",
+    "wav2lip",
 )
+#: Środowiska Pythona z ciężkimi modelami (``/danaco/programy/srodowiska/<nazwa>/bin/python``).
+SRODOWISKA_CIEZKIE = (
+    "awatar-", "lektor-", "muzyka-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
+)  # fmt: skip
+_WZOR_CIEZKICH = re.compile(
+    r"(?:^|[\s/;&|('\"=])(?:"
+    + "|".join(re.escape(nazwa) for nazwa in CIEZKIE)
+    + r")|/srodowiska/(?:"
+    + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_CIEZKIE)
+    + r")"
+)
+#: Katalogi, z których ``run_program`` przyjmuje program podany pełną ścieżką.
+KATALOGI_PROGRAMOW = ("/danaco/programy/", "/usr/bin/", "/usr/local/bin/")
 #: Wszystkie kody wyjścia wracają do modelu: wiele programów kończy się kodem różnym od zera
 #: przy samych ostrzeżeniach. Błędem jest dopiero brak wyniku, sygnał albo limit czasu.
 WSZYSTKIE_KODY = tuple(range(256))
@@ -243,9 +251,9 @@ def server_programs(ctx: ToolContext, args: SpisInput) -> ToolResult:
 class UruchomInput(ToolInput):
     polecenie: str = Field(
         min_length=1,
-        max_length=80,
+        max_length=200,
         description="Nazwa programu ze spisu (server_programs), np. lilypond, darktable-cli, openscad, "
-        "python-dzwiek, bash.",
+        "bash, albo pełna ścieżka, np. /danaco/programy/srodowiska/dzwiek/bin/python.",
     )
     argumenty: list[str] = Field(
         default_factory=list,
@@ -299,11 +307,20 @@ class UruchomInput(ToolInput):
 
 def _program(polecenie: str) -> str:
     """Ścieżka programu serwera o tej nazwie albo błąd z podpowiedzią dla modelu."""
-    powod = programy_serwera.uruchamialny(polecenie)
+    powod = programy_serwera.uruchamialny(os.path.basename(polecenie))
     if powod:
         raise ToolError(f"{polecenie}: {powod}.")
-    if "/" in polecenie or polecenie.startswith("."):
-        raise ToolError("Podaj nazwę programu ze spisu serwera, nie ścieżkę.")
+    if "/" in polecenie:
+        # Środowiska Pythona i skrypty programów nie mają własnej nazwy w PATH
+        # (np. /danaco/programy/srodowiska/dzwiek/bin/python).
+        sciezka = os.path.normpath(polecenie)
+        if not sciezka.startswith(KATALOGI_PROGRAMOW):
+            raise ToolError("Program podany ścieżką musi leżeć w /danaco/programy albo /usr/bin.")
+        if not (os.path.isfile(sciezka) and os.access(sciezka, os.X_OK)):
+            raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w wykazie.")
+        return sciezka
+    if polecenie.startswith("."):
+        raise ToolError("Podaj nazwę programu ze spisu serwera albo pełną ścieżkę.")
     with contextlib.suppress(FileNotFoundError):
         for wpis in programy_serwera.wpisy_katalogu():
             if wpis["polecenie"] == polecenie and os.path.isfile(wpis["sciezka"]):
@@ -338,8 +355,8 @@ def _sciezka_programow() -> str:
     return _srodowisko_systemu().get("PATH") or piaskownica.srodowisko()["PATH"]
 
 
-def _ciezki(polecenie: str) -> bool:
-    return polecenie.startswith(CIEZKIE)
+def _ciezki(polecenie: str, *teksty: str) -> bool:
+    return any(_WZOR_CIEZKICH.search(tekst) for tekst in (polecenie, *teksty))
 
 
 def _nazwa_wejscia(nazwa: str) -> str:
@@ -573,7 +590,8 @@ def _ogon_pliku(sciezka: Path) -> str:
     """Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI (musescore,
 fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, enfuse), filtry obrazu
 (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame,
-python-dzwiek), PDF (mutool, pdfcpu, gs), skład (typst, weasyprint) i dane (python, jq, sqlite3).
+środowisko /danaco/programy/srodowiska/dzwiek/bin/python), PDF (mutool, pdfcpu, gs), skład (typst,
+weasyprint) i dane (python, jq, sqlite3).
 Działa w piaskownicy jak powłoka, z internetem przez pośrednika: adresy publiczne tak, usługi serwera
 i sieci prywatne nie (przeglądarce podaj --proxy-server=http://127.0.0.1:3128). Pliki użytkownika
 (file_id) lądują w katalogu roboczym pod nazwami z listy załączników, pliki źródłowe piszesz polem
@@ -625,6 +643,13 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     for nazwa, podkatalog in DO_ZAPISU.items():
         if nazwa in system:
             dodatkowe[nazwa] = str(dom / podkatalog)
+    # Pamięci podręczne bibliotek (numba w librosie, matplotlib) — do zapisu tylko u siebie.
+    dodatkowe["NUMBA_CACHE_DIR"] = str(dom / ".cache" / "numba")
+    dodatkowe["MPLCONFIGDIR"] = str(dom / ".cache" / "matplotlib")
+    # Wspólny ekran serwera (Xvfb :99) jest poza piaskownicą i nie może być dzielony między
+    # konta; program okienkowy dostaje własny ekran przez xvfb-run -a.
+    for nazwa in ("DISPLAY", "XAUTHORITY"):
+        dodatkowe.pop(nazwa, None)
     dodatkowe["PATH"] = f"{dom / '.bin'}:{_sciezka_programow()}"
     blokada_fluttera = dom / "flutter.lockfile"
     blokada_fluttera.touch()
@@ -644,7 +669,8 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         pliki=((blokada_fluttera, BLOKADA_FLUTTERA),),
         katalogi_tylko_odczyt=((projekt, katalog / KATALOG_PROJEKTU),) if projekt else (),
     )
-    kolejka = ciezki_model(ctx, f"Program {polecenie}") if _ciezki(polecenie) else contextlib.nullcontext()
+    ciezki = _ciezki(polecenie, *args.argumenty, *args.pliki_tekstowe.values())
+    kolejka = ciezki_model(ctx, f"Program {polecenie}") if ciezki else contextlib.nullcontext()
     poczatek = time.monotonic()
     try:
         with kolejka, posrednik_sieci.PosrednikSieci(gniazdo):
