@@ -85,7 +85,9 @@ def odczytaj_odpowiedz(stdout: str) -> str:
 
 
 def polecenie_cli(settings: Settings, pytanie: str) -> list[str]:
-    """Wywołanie CLI bez narzędzi, bez serwerów MCP i bez zapisu sesji."""
+    """Wywołanie CLI bez narzędzi, bez serwerów MCP, bez ustawień z plików i bez zapisu sesji."""
+    from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW
+
     return [
         settings.claude_bin,
         "-p",
@@ -99,6 +101,7 @@ def polecenie_cli(settings: Settings, pytanie: str) -> list[str]:
         "--tools",
         "",
         "--strict-mcp-config",
+        *BEZ_USTAWIEN_Z_PLIKOW,
         "--no-session-persistence",
     ]
 
