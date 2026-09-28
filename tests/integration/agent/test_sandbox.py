@@ -8,7 +8,10 @@ montowań procesu CLI tamtych katalogów po prostu nie ma.
 
 from __future__ import annotations
 
+import contextlib
+import socket
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -84,6 +87,58 @@ def test_zapis_poza_wskazanym_katalogiem_jest_niemozliwy(tmp_path: Path) -> None
     wyjscie = w_piaskownicy("touch /usr/proba 2>&1; echo koniec", tmp_path)
     assert "koniec" in wyjscie
     assert not Path("/usr/proba").exists()
+
+
+# --- sieć (KR-2) -------------------------------------------------------------------------
+
+
+#: Usługi serwera na pętli zwrotnej: API Nexusa, Qdrant, serwer chmury.
+USLUGI_SERWERA = (8930, 6335, 8940)
+
+
+def _proba(port: int) -> str:
+    return f"(exec 3<>/dev/tcp/127.0.0.1/{port}) 2>/dev/null && echo {port}:polaczenie || echo {port}:brak"
+
+
+@contextlib.contextmanager
+def _nasluch() -> Iterator[int]:
+    """Własny serwer na pętli zwrotnej hosta — usługi serwera nie muszą akurat działać."""
+    with socket.create_server(("127.0.0.1", 0)) as serwer:
+        yield serwer.getsockname()[1]
+
+
+def test_petla_zwrotna_serwera_jest_poza_zasiegiem(tmp_path: Path) -> None:
+    """Domyślna piaskownica nie ma sieci hosta: API, Qdrant i chmura są nieosiągalne."""
+    with _nasluch() as port:
+        with socket.create_connection(("127.0.0.1", port), timeout=5):
+            pass  # z hosta port jest osiągalny — inaczej test niczego by nie dowodził
+        porty = (port, *USLUGI_SERWERA)
+        wyjscie = w_piaskownicy("; ".join(_proba(p) for p in porty), tmp_path)
+    assert wyjscie.split() == [f"{p}:brak" for p in porty]
+
+
+def test_przez_posrednika_tez_nie_ma_drogi_do_uslug_serwera(tmp_path: Path, monkeypatch) -> None:
+    """Łącze pośrednika daje internet, ale pętli zwrotnej serwera nie — nawet na dozwolonym porcie."""
+    from nexus.agent import posrednik_sieci
+
+    with _nasluch() as port:
+        monkeypatch.setattr(posrednik_sieci, "porty_dozwolone", lambda: frozenset({80, 443, port}))
+        skrypt = (
+            f"{_proba(port)}; echo $HTTPS_PROXY; "
+            "exec 3<>/dev/tcp/127.0.0.1/3128; "
+            f"printf 'CONNECT 127.0.0.1:{port} HTTP/1.1\\r\\n\\r\\n' >&3; head -c 12 <&3; echo"
+        )
+        with posrednik_sieci.Lacze() as lacze:
+            args = piaskownica.polecenie(
+                piaskownica.znajdz_bwrap(),
+                ["/usr/bin/bash", "-c", skrypt],
+                cwd=tmp_path,
+                zapis=(tmp_path,),
+                posrednik=lacze,
+            )
+            wynik = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
+    oczekiwane = [f"{port}:brak", "http://127.0.0.1:3128", "HTTP/1.1 403"]
+    assert wynik.stdout.splitlines() == oczekiwane, wynik.stderr
 
 
 def test_ustawienie_wylacza_piaskownice() -> None:
