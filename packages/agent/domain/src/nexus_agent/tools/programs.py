@@ -473,9 +473,16 @@ def _program(polecenie: str) -> str:
         raise ToolError("Podaj nazwę programu ze spisu serwera albo pełną ścieżkę.")
     with contextlib.suppress(FileNotFoundError):
         for wpis in programy_serwera.wpisy_katalogu():
-            if wpis["polecenie"] == polecenie and os.path.isfile(wpis["sciezka"]):
-                if os.access(wpis["sciezka"], os.X_OK):
-                    return str(wpis["sciezka"])
+            if wpis["polecenie"] != polecenie:
+                continue
+            if os.path.isfile(wpis["sciezka"]) and os.access(wpis["sciezka"], os.X_OK):
+                return str(wpis["sciezka"])
+            # Wpis bez własnego polecenia (skrypt albo moduł w katalogu programu, np. ComfyUI,
+            # MOSS-TTS): da się go uruchomić tylko tak, jak podaje wywołanie z wykazu.
+            if wpis.get("wywolanie") and not shutil.which(polecenie, path=_sciezka_programow()):
+                raise ToolError(
+                    f"„{polecenie}” nie ma własnego polecenia — uruchom przez bash -c: {wpis['wywolanie']}"
+                )
     sciezka = shutil.which(polecenie, path=_sciezka_programow())
     if not sciezka:
         raise ToolError(f"Nie ma programu „{polecenie}” — sprawdź nazwę w server_programs.")
@@ -817,7 +824,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         pliki=((blokada_fluttera, BLOKADA_FLUTTERA),),
         katalogi_tylko_odczyt=((projekt, katalog / KATALOG_PROJEKTU),) if projekt else (),
     )
-    ciezki = _ciezki(polecenie, *args.argumenty, *args.pliki_tekstowe.values())
+    ciezki = _ciezki(program, polecenie, *args.argumenty, *args.pliki_tekstowe.values())
     kolejka = ciezki_model(ctx, f"Program {polecenie}") if ciezki else contextlib.nullcontext()
     poczatek = time.monotonic()
     try:
