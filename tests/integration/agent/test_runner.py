@@ -15,6 +15,7 @@ import stat
 import sys
 import uuid
 from collections.abc import Iterator
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -42,12 +43,13 @@ from nexus.db import (
     Setting,
     StoredFile,
     ToolCall,
+    utcnow,
 )
 from nexus.platnosci import kredyty
 from nexus.platnosci.kredyty import RuchKredytow
 from nexus.storage import FileStorage
 from nexus.tools import registry
-from nexus.worker import Worker
+from nexus.worker import Worker, zwolnij_sesje_bez_kredytow
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
 
@@ -330,6 +332,108 @@ async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
         ).all()
     # 80 tys. żetonów wejścia to 80 kredytów, 4 tys. wyjścia — 20.
     assert list(zmiany) == [-100]
+
+
+async def test_przebieg_zatrzymany_gdy_koncza_sie_kredyty(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "zuzycie"
+    )
+    settings = settings.model_copy(update={"run_check_s": 0.2})
+    await kredyty.przydziel(database, ADMIN_OWNER, 50, "test")
+    await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
+    async with database.session() as session:
+        run = await session.get(Run, run_id)
+    assert run is not None and run.status == "failed" and run.powod_konca == "kredyty"
+    assert "Skończyły się kredyty" in run.error and "24 h" in run.error
+    # Koszt (100) przekroczył saldo (50): schodzi tyle, ile było — konto nie ma długu.
+    assert (await kredyty.stan(database, ADMIN_OWNER)).saldo == 0
+
+
+async def test_bezczynny_agent_zatrzymany_razem_z_procesami(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "hang"
+    )
+    settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 1})
+    await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
+    await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
+    async with database.session() as session:
+        run = await session.get(Run, run_id)
+    assert run is not None and run.status == "failed" and run.powod_konca == "bezczynnosc"
+    assert "Agent nie pracował od 1 min" in run.error
+
+
+async def test_bezczynnosc_po_wyniku_konczy_prace_w_tle_bez_bledu(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Odpowiedź gotowa, w tle został tylko np. serwer podglądu: to koniec pracy, nie awaria.
+    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "tlo"
+    )
+    settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 1})
+    await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
+    await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
+    async with database.session() as session:
+        run = await session.get(Run, run_id)
+    assert run is not None and run.status == "done" and run.powod_konca == "bezczynnosc"
+    assert run.error == ""
+
+
+async def test_stan_pracy_skasowany_po_dobie_bez_doladowania(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, _conversation_id, _run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
+    teraz = utcnow()
+
+    async def zatrzymana(wlasciciel: uuid.UUID, sesja: str, godzin_temu: int) -> uuid.UUID:
+        rozmowa = Conversation(id=uuid.uuid4(), owner_id=wlasciciel, claude_session_id=sesja)
+        przebieg = Run(
+            id=uuid.uuid4(),
+            conversation_id=rozmowa.id,
+            status="failed",
+            powod_konca="kredyty",
+            created_at=teraz - timedelta(hours=godzin_temu + 1),
+            finished_at=teraz - timedelta(hours=godzin_temu),
+        )
+        async with database.session() as session:
+            session.add(rozmowa)
+            await session.flush()
+            session.add(przebieg)
+        katalog = settings.claude_profile_dir / "projects" / "p"
+        (katalog / sesja / "subagents").mkdir(parents=True)
+        (katalog / f"{sesja}.jsonl").write_text("{}\n", encoding="utf-8")
+        return przebieg.id
+
+    bez_kredytow = await zatrzymana(uuid.uuid4(), "s-bez", 25)
+    doladowana = await zatrzymana(ADMIN_OWNER, "s-dol", 25)
+    swieza = await zatrzymana(uuid.uuid4(), "s-swieza", 2)
+    kontynuowana = await zatrzymana(uuid.uuid4(), "s-dalej", 25)
+    await kredyty.przydziel(database, ADMIN_OWNER, 100, "test")
+    async with database.session() as session:
+        # Nowa wiadomość po zatrzymaniu: użytkownik doładował konto i pracuje dalej.
+        rozmowa_dalej = await session.scalar(select(Run.conversation_id).where(Run.id == kontynuowana))
+        session.add(Run(conversation_id=rozmowa_dalej, status="done", created_at=teraz))
+
+    assert await zwolnij_sesje_bez_kredytow(settings, database) == 1
+    katalog = settings.claude_profile_dir / "projects" / "p"
+    assert not (katalog / "s-bez.jsonl").exists() and not (katalog / "s-bez").exists()
+    assert all((katalog / f"{sesja}.jsonl").exists() for sesja in ("s-dol", "s-swieza", "s-dalej"))
+    async with database.session() as session:
+        powody = {
+            przebieg: (await session.get(Run, przebieg)).powod_konca  # type: ignore[union-attr]
+            for przebieg in (bez_kredytow, doladowana, swieza, kontynuowana)
+        }
+    assert powody == {
+        bez_kredytow: "kredyty_sesja_usunieta",
+        doladowana: "kredyty_doladowane",
+        swieza: "kredyty",
+        kontynuowana: "kredyty_doladowane",
+    }
 
 
 def test_command_uses_whitelist_and_resume(tmp_path: Path) -> None:

@@ -44,6 +44,14 @@ class Settings(BaseSettings):
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
     run_timeout_minutes: int = 120
+    # Przebieg bez żadnego zdarzenia CLI (odpowiedzi modelu, narzędzia) przez tyle sekund
+    # jest kończony — np. agent zostawił w tle serwer podglądu i już nic nie robi.
+    run_idle_s: int = 6 * 3600
+    # Co ile sekund strażnik przebiegu sprawdza saldo kredytów i bezczynność agenta.
+    run_check_s: float = 30.0
+    # Tyle godzin rozmowa zatrzymana z braku kredytów czeka na doładowanie z pełnym
+    # kontekstem; potem zapis sesji CLI jest kasowany (rozmowa i jej pliki zostają).
+    sesja_po_kredytach_h: int = 24
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 

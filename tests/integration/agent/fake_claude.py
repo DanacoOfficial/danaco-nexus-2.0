@@ -15,8 +15,8 @@ i każdą obsługuje nową turą. Scenariusz ``dopisek`` w połowie pracy czeka 
 ``FAKE_CLAUDE_SLEEP`` sekund na dopisek i wplata go w bieżącą turę.
 
 Sterowanie zmiennymi: ``FAKE_CLAUDE_SCENARIO`` (``tool``, ``agents``, ``text``,
-``sleep``, ``auth``, ``hang``, ``zuzycie``, ``crash``, ``dopisek``), ``FAKE_CLAUDE_SLEEP`` (sekundy dla
-``sleep`` i ``dopisek``) i ``FAKE_CLAUDE_LOG`` (plik JSONL z argumentami wywołań).
+``sleep``, ``auth``, ``hang``, ``zuzycie``, ``tlo``, ``crash``, ``dopisek``), ``FAKE_CLAUDE_SLEEP``
+(sekundy dla ``sleep`` i ``dopisek``) i ``FAKE_CLAUDE_LOG`` (plik JSONL z argumentami wywołań).
 """
 
 from __future__ import annotations
@@ -344,6 +344,20 @@ def main() -> int:
                     "parent_tool_use_id": None,
                 }
             )
+        time.sleep(600)
+        return 0
+    if scenario == "tlo":
+        # Wynik tury, a w tle zostaje zadanie (np. serwer podglądu); potem CLI już nic nie robi.
+        out(
+            {
+                "type": "system",
+                "subtype": "background_tasks_changed",
+                "tasks": [{"id": "tlo_1"}],
+                "session_id": session,
+            }
+        )
+        text_block(session, 0, "Serwer podglądu działa w tle.")
+        result(session, False, "Serwer podglądu działa w tle.")
         time.sleep(600)
         return 0
     if scenario == "hang":

@@ -60,6 +60,8 @@ COLUMNS: list[tuple[str, str, str, str]] = [
     # Sesja, z której założono klucz urządzenia (``sessions.token_hash``). Klucze sprzed
     # tej kolumny mają NULL — ich cofnięcie unieważnia wyłącznie klucz, jak dotąd.
     ("device_tokens", "sesja_hash", "VARCHAR(64)", "VARCHAR(64)"),
+    # Powód zakończenia przebiegu przez serwer (brak kredytów, bezczynny agent).
+    ("runs", "powod_konca", "VARCHAR(30)", "VARCHAR(30)"),
 ]
 
 
@@ -235,6 +237,9 @@ class Run(Base):
     started_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     heartbeat_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    #: Zakończenie przez serwer: „kredyty” (saldo wyczerpane) albo „bezczynnosc” (agent nic
+    #: nie robił). Po sprzątaniu stanu pracy: „kredyty_sesja_usunieta” albo „kredyty_doladowane”.
+    powod_konca: Mapped[str | None] = mapped_column(String(30), nullable=True)
 
 
 class RunEvent(Base):
