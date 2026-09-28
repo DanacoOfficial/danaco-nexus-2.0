@@ -506,6 +506,10 @@ def _wyniki(katalog: Path, przed: dict[str, tuple[int, int]], wzorce: list[str])
         wzgledna = str(sciezka.relative_to(katalog))
         if wzgledna.split("/", 1)[0] in (KATALOG_STRONY, KATALOG_PROJEKTU):
             continue
+        # Baza SQLite „w pamięci” zapisana przez bibliotekę programu jako plik (np. „:memory:.ses”)
+        # — nigdy nie jest wynikiem, a w rozmowie wyglądała na zepsuty plik użytkownika.
+        if sciezka.name.startswith(":memory:"):
+            continue
         opis = sciezka.lstat()
         if przed.get(wzgledna) == (opis.st_size, opis.st_mtime_ns):
             continue

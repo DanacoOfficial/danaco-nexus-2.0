@@ -450,3 +450,11 @@ def test_projekt_modulu_kod_jest_tylko_do_odczytu(harness: ToolHarness) -> None:
 def test_nieznany_projekt_to_blad(harness: ToolHarness) -> None:
     with pytest.raises(ToolError, match="nie istnieje w module Kod"):
         wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", "true"], projekt="nie-ma")
+
+
+@wymaga_piaskownicy
+def test_plik_bazy_w_pamieci_nie_wraca_jako_wynik(harness: ToolHarness) -> None:
+    """Biblioteka programu zapisała „:memory:.ses” obok wyniku — w rozmowie wyglądało to na śmieć."""
+    skrypt = "echo x > ':memory:.ses'; echo wynik > wynik.txt"
+    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
+    assert [plik.name for plik in wynik.files] == ["wynik.txt"]
