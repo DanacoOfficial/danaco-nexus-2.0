@@ -149,7 +149,9 @@ def _kolekcja() -> dict[str, Any]:
             "id": pozycja.get("id"),
             "nazwa": pozycja.get("nazwa"),
             "stos": pozycja.get("stos"),
-            "charakter": pozycja.get("charakter"),
+            "charakter": sorted(set(pozycja.get("charakter") or []))
+            if isinstance(pozycja.get("charakter"), list)
+            else pozycja.get("charakter"),
             "licencja": pozycja.get("licencja"),
             "liczba_stron": pozycja.get("liczba_stron"),
             # Gotowa witryna = da się ją wstawić do szkicu bez budowania (site_from_template).
@@ -165,11 +167,48 @@ def _kolekcja() -> dict[str, Any]:
     }
 
 
+def _szukaj_szablonow(
+    szablony: list[dict[str, Any]], zapytanie: str, tylko_gotowe: bool, limit: int
+) -> list[dict[str, Any]]:
+    """Szablony pasujące do wszystkich słów zapytania; trafienie w nazwie waży więcej niż w opisie."""
+    slowa = [slowo for slowo in re.split(r"[^\w]+", zapytanie.lower()) if slowo]
+    wyniki: list[tuple[int, dict[str, Any]]] = []
+    for szablon in szablony:
+        if tylko_gotowe and not szablon.get("gotowa_witryna"):
+            continue
+        nazwa = f"{szablon.get('id', '')} {szablon.get('nazwa', '')}".lower()
+        reszta = " ".join(
+            str(czesc)
+            for czesc in (szablon.get("opis"), szablon.get("stos"), szablon.get("charakter"))
+            if czesc
+        ).lower()
+        if not all(slowo in nazwa or slowo in reszta for slowo in slowa):
+            continue
+        punkty = sum(3 if slowo in nazwa else 1 for slowo in slowa)
+        punkty += 1 if szablon.get("gotowa_witryna") else 0
+        wyniki.append((punkty, szablon))
+    wyniki.sort(key=lambda para: (-para[0], str(para[1].get("id", "")).lower()))
+    return [szablon for _, szablon in wyniki[:limit]]
+
+
 class KatalogInput(ToolInput):
     szczegoly: bool = Field(
         False,
-        description="Dołącz pełną listę szablonów kolekcji zewnętrznej (kilkadziesiąt pozycji).",
+        description="Dołącz szablony kolekcji (z licencjami) — pasujące do szukaj_szablonu albo pierwsze "
+        "z listy; kolekcja ma ponad tysiąc pozycji, więc wynik ogranicza limit_szablonow.",
     )
+    szukaj_szablonu: str = Field(
+        "",
+        max_length=80,
+        description="Słowa, po których szukasz szablonu w nazwie, opisie, stosie i charakterze "
+        "(np. „restaurant”, „portfolio”, „saas landing”, „astro blog”, „dashboard”). Pusto = bez filtra.",
+    )
+    tylko_gotowe: bool = Field(
+        False,
+        description="true = tylko szablony z gotową, zbudowaną witryną (site_from_template wstawia je od "
+        "ręki); pozostałe mają źródła, które budujesz sam przez run_program.",
+    )
+    limit_szablonow: int = Field(30, ge=1, le=200, description="Ile szablonów zwrócić.")
     szukaj_sekcji: str = Field(
         "",
         max_length=60,
@@ -185,10 +224,11 @@ class KatalogInput(ToolInput):
 
 @registry.register(
     "site_kit_catalog",
-    """Pokazuje, z czego można zbudować witrynę, zanim powstanie pierwsza strona.
-Zestaw Danaco Web Kit ma presety branżowe (gotowa struktura i treści), motywy, kroje nagłówkowe,
-nazwane sekcje z opisami, szablony aplikacji oraz kolekcję szablonów otwartych. Bierz go przed
-budową witryny, żeby nie pisać od zera tego, co jest już gotowe.""",
+    """Katalog tego, z czego można zbudować witrynę: ponad tysiąc szablonów otwartych (z licencjami,
+stosem i opisem; wyszukiwanie polem szukaj_szablonu), biblioteki bloków oraz zestaw Danaco Web Kit
+— presety branżowe, motywy, kroje nagłówkowe, nazwane sekcje z opisami i szablony aplikacji.
+Nic nie jest narzucone: przeglądasz kilka kandydatów i wybierasz to, co najlepiej pasuje do
+zadania i marki użytkownika.""",
     KatalogInput,
 )
 def site_kit_catalog(ctx: ToolContext, args: KatalogInput) -> ToolResult:
@@ -208,8 +248,10 @@ def site_kit_catalog(ctx: ToolContext, args: KatalogInput) -> ToolResult:
         "kolekcja_szablonow": len(kolekcja["szablony"]),
         "biblioteki_blokow": kolekcja["biblioteki_blokow"],
     }
-    if args.szczegoly:
-        dane["kolekcja"] = kolekcja["szablony"]
+    if args.szczegoly or args.szukaj_szablonu.strip() or args.tylko_gotowe:
+        dane["kolekcja"] = _szukaj_szablonow(
+            kolekcja["szablony"], args.szukaj_szablonu, args.tylko_gotowe, args.limit_szablonow
+        )
     podsumowanie = (
         f"Web Kit: {len(dane['presety'])} presetów branżowych, {len(dane['motywy'])} motywów, "
         f"{dane['liczba_sekcji']} sekcji w {len(dane['rodzaje_sekcji'])} rodzinach, "
