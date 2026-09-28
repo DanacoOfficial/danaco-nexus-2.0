@@ -71,6 +71,11 @@ class Settings(BaseSettings):
     worker_concurrency: int = 24
     tool_threads: int = 8
     upload_limit_mb: int = 2048
+    # Pętle procesu roboczego, które zmieniają wspólne dane (ponawianie zdarzeń Stripe,
+    # wycofywanie publikacji), działają wyłącznie tam, gdzie NEXUS_PETLE_PRODUKCYJNE=1 — czyli
+    # w produkcja.env. Przedsionek dzieli z produkcją bazę, więc bez tego ta sama praca szłaby
+    # dwa razy, z dwóch wersji kodu. Domyślnie wyłączone: brak wpisu to brak pętli.
+    petle_produkcyjne: bool = False
 
     redis_url: str = ""
     qdrant_url: str = "http://127.0.0.1:6335"
