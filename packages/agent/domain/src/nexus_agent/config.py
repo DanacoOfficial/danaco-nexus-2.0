@@ -7,10 +7,21 @@ Agent działa przez Claude Code CLI z własnym profilem projektu
 
 from __future__ import annotations
 
+import logging
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from nexus.sciezki_programow import sciezka_programu
+
+logger = logging.getLogger(__name__)
+
+#: Katalog projektu na starym serwerze — tylko wartość domyślna ścieżek occ i kluczy poniżej,
+#: żeby tamta instalacja działała bez zmian. Nowy układ trzyma kod, klucze i dane osobno,
+#: więc podaje te ścieżki w konfiguracji wprost (``.env.example``).
+KATALOG_STAREGO_SERWERA = Path("/danaco/projekty/danaco-nexus")
 
 
 class Settings(BaseSettings):
@@ -21,6 +32,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://nexus@127.0.0.1:5433/nexus"
     data_dir: Path = Path("dane/app")
     static_dir: Path = Path("frontend/dist")
+    # Dzienniki API, procesu roboczego i serwera MCP; bez NEXUS_LOGI_DIR — ``<data_dir>/logs``.
+    logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 
     claude_bin: str = "claude"
     claude_profile_dir: Path = Path("dane/claude-profil")
@@ -41,24 +54,47 @@ class Settings(BaseSettings):
     redis_url: str = ""
     qdrant_url: str = "http://127.0.0.1:6335"
     qdrant_collection: str = "nexus_documents"
+    # Plik z kluczem API Qdranta (sam klucz, prawa 600); brak = połączenie bez klucza.
+    # Qdrant dostaje ten sam klucz w zmiennej QDRANT__SERVICE__API_KEY swojej jednostki.
+    qdrant_api_key_file: Path | None = None
+
+    @field_validator("qdrant_api_key_file", mode="before")
+    @classmethod
+    def _pusta_sciezka_to_brak(cls, wartosc: object) -> object:
+        """Pusta zmienna znaczy „bez klucza”, a nie ścieżkę ``Path("")``, czyli katalog bieżący."""
+        return None if wartosc in ("", None) else wartosc
+
+    @property
+    def qdrant_api_key(self) -> str:
+        """Klucz API Qdranta z pliku ``qdrant_api_key_file`` (pusty = połączenie bez klucza)."""
+        if self.qdrant_api_key_file is None:
+            return ""
+        try:
+            return self.qdrant_api_key_file.read_text(encoding="utf-8").strip()
+        except OSError as blad:
+            logger.warning(
+                "Nie można odczytać klucza API Qdranta z pliku %s: %s", self.qdrant_api_key_file, blad
+            )
+            return ""
+
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     tika_url: str = ""
-    tika_app_jar: Path = Path("/danaco/programy/tika/tika-app-4.0.0.jar")
-    java_bin: str = "/danaco/programy/java/bin/java"
+    tika_app_jar: Path = sciezka_programu("tika", "tika-app-4.0.0.jar")
+    java_bin: str = str(sciezka_programu("java", "bin", "java"))
     languagetool_url: str = "http://127.0.0.1:8010"
     chmura_url: str = "http://127.0.0.1:8940"
     chmura_public_url: str = ""
     chmura_user: str = "admin"
     chmura_token_file: Path = Path("dane/app/chmura-token")
-    chmura_occ: Path = Path("/danaco/projekty/danaco-nexus/deploy/chmura/occ.sh")
-    realesrgan_dir: Path = Path("/danaco/programy/realesrgan")
+    chmura_occ: Path = KATALOG_STAREGO_SERWERA / "deploy/chmura/occ.sh"
+    realesrgan_dir: Path = sciezka_programu("realesrgan")
     voice_stt_model_dir: Path = Path("/danaco/programy/modele/whisper-large-v3-turbo")
     voice_tts_dir: Path = Path("/danaco/programy/modele/piper")
     voice_default: str = ""
-    voice_google_key_file: Path = Path("/danaco/projekty/danaco-nexus/dane/app/google-api-key")
+    voice_google_key_file: Path = KATALOG_STAREGO_SERWERA / "dane/app/google-api-key"
     voice_threads: int = 16
     voice_warm_up: bool = True
-    whisper_python: str = "/danaco/programy/srodowiska/mowa/bin/python"
+    whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
     whisper_model_dir: Path = Path("/danaco/programy/modele/mowa")
 
     session_days: int = 30
@@ -82,9 +118,7 @@ class Settings(BaseSettings):
     research_searxng_url: str = ""
     # Opcjonalny klucz API Semantic Scholar (wyższy limit zapytań); zapisuje go
     # deploy/zapisz-klucz-semantic-scholar.sh. Brak pliku = zapytania bez klucza.
-    research_semantic_scholar_key_file: Path = Path(
-        "/danaco/projekty/danaco-nexus/dane/app/semantic-scholar-key"
-    )
+    research_semantic_scholar_key_file: Path = KATALOG_STAREGO_SERWERA / "dane/app/semantic-scholar-key"
     # --- moduł biuro ---
     # Poczta: plik z loginem, hasłem i serwerami (deploy/zapisz-poczte.sh; ścieżka względna = w data_dir).
     poczta_config_file: Path = Path("poczta.json")
@@ -103,26 +137,79 @@ class Settings(BaseSettings):
     pulpit_timeout_s: int = 90
     pulpit_confirm_timeout_s: int = 300
 
+    # --- katalogi danych ---
+    # Dane kont i katalogi robocze poza data_dir (układ ns341156). Puste = jak dotąd: files, kod,
+    # strony, work, agent, cache i pobieranie w data_dir, konta poczty i chmury klientów obok
+    # plików z kluczami. Podkatalogi: kont — pliki/, kod/, strony/, poczta-konta/, chmura-konta/;
+    # pracy — work/, agent/.
+    uzytkownicy_dir: Path | None = None
+    praca_dir: Path | None = None
+    # NEXUS_CACHE_DIR: nazwę cache_dir nosi katalog wynikowy niżej. Alias równy nazwie pola
+    # jest pełną nazwą zmiennej — przedrostek NEXUS_ nie jest do niego doklejany.
+    nexus_cache_dir: Path | None = Field(None, validation_alias="nexus_cache_dir")
+    pobieranie_dir: Path | None = None
+
+    @field_validator("uzytkownicy_dir", "praca_dir", "nexus_cache_dir", "pobieranie_dir", mode="before")
+    @classmethod
+    def _pusty_katalog_to_brak(cls, wartosc: object) -> object:
+        """Pusta zmienna znaczy „jak dotąd, w data_dir”, a nie katalog bieżący (``Path("")``)."""
+        return None if wartosc in ("", None) else wartosc
+
     @property
     def files_dir(self) -> Path:
         """Katalog przechowywanych plików."""
+        if self.uzytkownicy_dir is not None:
+            return self.uzytkownicy_dir / "pliki"
         return self.data_dir / "files"
 
     @property
     def cache_dir(self) -> Path:
         """Katalog pamięci podręcznej modeli (osadzenia, konwersje)."""
-        return self.data_dir / "cache"
+        return self.nexus_cache_dir or self.data_dir / "cache"
 
     @property
     def work_dir(self) -> Path:
         """Katalog roboczy narzędzi (pliki tymczasowe zadań)."""
-        return self.data_dir / "work"
+        return (self.praca_dir or self.data_dir) / "work"
+
+    @property
+    def agent_dir(self) -> Path:
+        """Katalog bieżący procesu agenta w rozmowie bez przestrzeni projektu."""
+        return (self.praca_dir or self.data_dir) / "agent"
+
+    @property
+    def strony_dir(self) -> Path:
+        """Katalog stron Twórcy stron."""
+        return (self.uzytkownicy_dir or self.data_dir) / "strony"
+
+    @property
+    def poczta_konta_dir(self) -> Path:
+        """Pliki skrzynek kont klientów (``<konto>.json``); właściciel ma ``poczta_config_file``."""
+        if self.uzytkownicy_dir is not None:
+            return self.uzytkownicy_dir / "poczta-konta"
+        return (self.data_dir / self.poczta_config_file).parent / "poczta"
+
+    @property
+    def chmura_konta_dir(self) -> Path:
+        """Hasła kont Nextcloud klientów i znaczniki ich ustawień."""
+        if self.uzytkownicy_dir is not None:
+            return self.uzytkownicy_dir / "chmura-konta"
+        return self.chmura_token_file.parent / "chmura-konta"
 
     # --- moduł agenci ---
     claude_subagents: bool = True
     # Piaskownica procesu CLI (bwrap): agent widzi wyłącznie przestrzeń użytkownika,
     # nie kod Nexusa ani cudze projekty na serwerze. Wyłączać tylko do diagnostyki.
     agent_piaskownica: bool = True
+    # Sieć piaskownicy procesu CLI i terminala modułu Kod: „posrednik” — bez sieci hosta,
+    # internet wyłącznie przez pośrednika sieci; „host” — sieć hosta (--share-net), jak przed
+    # KR-2, tylko jako wyjście awaryjne. Każda inna wartość działa jak „posrednik”.
+    # run_program zawsze idzie przez pośrednika.
+    piaskownica_siec: str = "posrednik"
+    # Reguły pośrednika sieci piaskownicy: porty, na które łączy (po przecinku; pusto = żaden),
+    # i adresy albo sieci samego serwera, do których nie łączy — obok adresów jego interfejsów.
+    posrednik_porty: str = "80,443"
+    posrednik_adresy_wlasne: str = ""
     claude_web_tools: bool = True
     claude_subagent_model: str = ""
     agenci_max_podagentow: int = 15
@@ -136,7 +223,7 @@ class Settings(BaseSettings):
     @property
     def kod_dir(self) -> Path:
         """Katalog przestrzeni projektów modułu Kod."""
-        return self.data_dir / "kod"
+        return (self.uzytkownicy_dir or self.data_dir) / "kod"
 
     # --- moduł start ---
     # Powiadomienia Web Push: klucz VAPID (PEM, plik 600) tworzony przy pierwszym starcie API.
@@ -155,7 +242,7 @@ class Settings(BaseSettings):
     @property
     def downloads_dir(self) -> Path:
         """Katalog instalatorów udostępnianych pod ``/pobierz/<plik>``."""
-        return self.data_dir / "pobieranie"
+        return self.pobieranie_dir or self.data_dir / "pobieranie"
 
     # --- moduł tworczy ---
     # Strony WWW (Twórca stron): limit rozmiaru jednej strony.
@@ -178,6 +265,11 @@ class Settings(BaseSettings):
     # świadomym przyjęciem sprawy, a nie jej zamiataniem. Wykaz sprzeczności zostaje
     # w dokumentach zgodności niezależnie od tego ustawienia.
     licencje_przyjete: str = ""
+    # --- wydania ---
+    # Katalog aplikacji w układzie ns341156 (np. /danaco/nexus/aplikacja: wersje/, przedsionek/,
+    # produkcja/). Pusty = wydania w repozytorium (wydania/wersje), jak na starym serwerze.
+    # Ten sam parametr czytają skrypty deploy/wydania/*.sh.
+    aplikacja_dir: str = ""
 
 
 @lru_cache

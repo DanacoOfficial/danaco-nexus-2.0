@@ -27,6 +27,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from nexus.ocr.models import OcrPageResult
+from nexus.sciezki_programow import sciezka_programu
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +44,7 @@ FONT_CANDIDATES: tuple[Path, ...] = (
 FONT_DIRECTORIES: tuple[Path, ...] = (
     Path("/usr/share/fonts"),
     Path("/usr/local/share/fonts"),
-    Path("/danaco/programy/kroje"),
+    sciezka_programu("kroje"),
 )
 FONT_FILE_NAMES: tuple[str, ...] = (
     "DejaVuSans.ttf",

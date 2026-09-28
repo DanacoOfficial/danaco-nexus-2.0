@@ -18,6 +18,7 @@ from conftest import ToolHarness, requires_program
 from nexus import programy_serwera
 from nexus.agent import piaskownica
 from nexus.doctor import NARZEDZIA_NIEKOMERCYJNE
+from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import ToolError, registry
 
 REPO = Path(__file__).resolve().parents[2]
@@ -70,6 +71,8 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     ]
     (katalog / "media.json").write_text(json.dumps({"dzial": "media", "narzedzia": wpisy}), encoding="utf-8")
     monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
+    # Katalog w miniaturze zostaje miniaturą także tam, gdzie serwer ma instrukcje programów.
+    monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "skille-brak")
     return katalog
 
 
@@ -166,6 +169,28 @@ def test_ciezkie_programy_ida_przez_kolejke() -> None:
     assert not _ciezki("/danaco/programy/srodowiska/dzwiek/bin/python", "glosnosc.py")
 
 
+def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
+    """Rejestr serwera nazywa środowiska opisowo („python (dzwiek)”) — nazwa prowadzi do ścieżki."""
+    from nexus.tools.programy import _program
+
+    srodowisko = tmp_path / "srodowiska" / "dzwiek" / "bin" / "python"
+    srodowisko.parent.mkdir(parents=True)
+    srodowisko.write_text("#!/bin/sh\n", encoding="utf-8")
+    srodowisko.chmod(0o755)
+    wpisy = [
+        {"polecenie": "python (dzwiek)", "sciezka": str(srodowisko), "kategoria": "grafika",
+         "do_czego": "Dźwięk.", "kiedy_uzywac": ["dzwiek"]},
+        {"polecenie": "comfyui (main.py)", "sciezka": str(tmp_path / "main.py"), "kategoria": "grafika",
+         "do_czego": "Przepływy obrazu.", "kiedy_uzywac": ["obraz"],
+         "wywolanie": "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu"},
+    ]  # fmt: skip
+    (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
+    (rejestr / "srodowiska.json").write_text(json.dumps({"dzial": "x", "narzedzia": wpisy}), encoding="utf-8")
+    assert _program("python (dzwiek)") == str(srodowisko)
+    with pytest.raises(ToolError, match="bash -c: cd /danaco/programy/comfyui"):
+        _program("comfyui (main.py)")
+
+
 @wymaga_piaskownicy
 def test_program_podany_pelna_sciezka(harness: ToolHarness) -> None:
     skrypt = ["-c", "echo $DISPLAY. > e.txt"]
@@ -175,6 +200,33 @@ def test_program_podany_pelna_sciezka(harness: ToolHarness) -> None:
         wywolaj(harness, "run_program", polecenie="/danaco/projekty/danaco-nexus/.env")
     with pytest.raises(ToolError, match="Nie ma programu"):
         wywolaj(harness, "run_program", polecenie="/danaco/programy/nie-ma-takiego")
+
+
+def test_dowiazanie_do_uslugi_nexusa_niedostepne_sciezka_i_nazwa(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Dowiązanie w katalogu programów do usługi samego Nexusa (``USLUGI``) nie omija odmowy."""
+    from nexus.tools import programy
+
+    katalog, uslugi = tmp_path / "programy", tmp_path / "uslugi"
+    (uslugi / "baza").mkdir(parents=True)
+    katalog.mkdir()
+    for plik in (uslugi / "baza" / "serwer-bazy", katalog / "zwykly-program"):
+        plik.write_text("#!/bin/sh\n", encoding="utf-8")
+        plik.chmod(0o755)
+    (katalog / "serwer-bazy").symlink_to("../uslugi/baza/serwer-bazy")
+    monkeypatch.setattr(programy, "KATALOGI_PROGRAMOW", (f"{katalog}/",))
+    monkeypatch.setattr(programy, "_sciezka_programow", lambda: str(katalog))
+    monkeypatch.setattr(programy_serwera, "USLUGI", uslugi)
+    monkeypatch.setattr(programy_serwera, "REJESTR", tmp_path / "bez-rejestru")
+
+    with pytest.raises(ToolError, match="serwer-bazy: program niedostępny"):
+        programy._program(str(katalog / "serwer-bazy"))
+    with pytest.raises(ToolError, match="serwer-bazy: program niedostępny"):
+        programy._program("serwer-bazy")
+    # Zwykły program z tego samego katalogu przechodzi — odmowę daje tylko cel w USLUGI.
+    assert programy._program(str(katalog / "zwykly-program")) == str(katalog / "zwykly-program")
+    assert programy._program("zwykly-program") == str(katalog / "zwykly-program")
 
 
 @wymaga_piaskownicy
@@ -310,7 +362,7 @@ def test_zapisywalny_plik_przykrywa_lancuch_narzedzi(tmp_path: Path) -> None:
 
 
 @wymaga_piaskownicy
-@pytest.mark.skipif(not Path("/danaco/programy/flutter/bin/flutter").exists(), reason="Brak Fluttera")
+@pytest.mark.skipif(not sciezka_programu("flutter", "bin", "flutter").exists(), reason="Brak Fluttera")
 def test_flutter_startuje_w_piaskownicy(harness: ToolHarness) -> None:
     wynik = wywolaj(harness, "run_program", polecenie="flutter", argumenty=["--version"], limit_s=180)
     assert wynik.data["kod_wyjscia"] == 0 and "Flutter" in wynik.data["wyjscie"]
@@ -374,6 +426,8 @@ def test_posrednik_przepuszcza_ruch_do_dozwolonych_adresow(
     threading.Thread(target=serwer.serve_forever, daemon=True).start()
     monkeypatch.setattr(posrednik_sieci, "dozwolony", lambda adres: adres == "127.0.0.1")
     port = serwer.server_address[1]
+    # Serwer testowy słucha na porcie losowym, a pośrednik łączy tylko z portami z listy (KR-2).
+    monkeypatch.setattr(posrednik_sieci, "porty_dozwolone", lambda: frozenset({port}))
     try:
         skrypt = (
             f"curl -sS --noproxy '' -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt; echo; "
@@ -383,6 +437,112 @@ def test_posrednik_przepuszcza_ruch_do_dozwolonych_adresow(
     finally:
         serwer.shutdown()
     assert wynik.data["wyjscie"].splitlines() == ["z sieci", "z sieci"], "zwykłe HTTP i tunel CONNECT"
+
+
+# --- reguły pośrednika: porty z listy i adresy samego serwera (KR-2) ---------------------------------
+
+
+ADRESY_SERWERA = "5.39.69.152, 2001:41d0:8:8798::/64"
+
+
+@pytest.mark.parametrize(
+    ("adres", "wolno"),
+    [
+        ("5.39.69.152", False),
+        ("::ffff:5.39.69.152", False),
+        ("2001:41d0:8:8798::1", False),
+        ("2001:41d0:8:8798:ffff::25", False),
+        ("5.39.69.153", True),
+        ("2001:41d0:8:8799::1", True),
+        ("8.8.8.8", True),
+        ("127.0.0.1", False),
+    ],
+)
+def test_posrednik_odmawia_adresom_samego_serwera(
+    adres: str, wolno: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Adres serwera jest publiczny, a słuchają na nim usługi otwarte na wszystkich adresach (poczta)."""
+    from nexus.agent import posrednik_sieci
+
+    monkeypatch.setattr(posrednik_sieci, "adresy_wlasne", lambda: posrednik_sieci.sieci(ADRESY_SERWERA))
+    assert posrednik_sieci.dozwolony(adres) is wolno
+
+
+def test_reguly_z_ustawien_odrzucaja_bledne_wpisy() -> None:
+    from nexus.agent import posrednik_sieci
+    from nexus.config import Settings
+
+    assert posrednik_sieci.porty(Settings().posrednik_porty) == {80, 443}
+    assert posrednik_sieci.porty("443; 8443 0 70000 http") == {443, 8443}
+    assert posrednik_sieci.porty("") == frozenset()
+    assert [str(siec) for siec in posrednik_sieci.sieci(f"{ADRESY_SERWERA}, nie-adres")] == [
+        "5.39.69.152/32",
+        "2001:41d0:8:8798::/64",
+    ]
+
+
+def test_adresy_interfejsow_z_plikow_jadra(tmp_path: Path) -> None:
+    """Adresy hosta czytane z /proc bez programu ``ip``; niepubliczne odpadają."""
+    from nexus.agent import posrednik_sieci
+
+    fib_trie = tmp_path / "fib_trie"
+    fib_trie.write_text(
+        "Main:\n"
+        "  +-- 0.0.0.0/0 3 0 5\n"
+        "     |-- 0.0.0.0\n"
+        "        /0 universe UNICAST\n"
+        "     |-- 5.39.69.152\n"
+        "        /32 host LOCAL\n"
+        "     |-- 5.39.69.255\n"
+        "        /32 link BROADCAST\n"
+        "     |-- 127.0.0.1\n"
+        "        /32 host LOCAL\n",
+        encoding="ascii",
+    )
+    if_inet6 = tmp_path / "if_inet6"
+    if_inet6.write_text(
+        "00000000000000000000000000000001 01 80 10 80       lo\n"
+        "200141d0000887980000000000000001 02 40 00 80     eno1\n"
+        "fe80000000000000021122fffe334455 02 40 20 80     eno1\n",
+        encoding="ascii",
+    )
+    adresy = {str(adres) for adres in posrednik_sieci.adresy_interfejsow(fib_trie, if_inet6)}
+    assert adresy == {"5.39.69.152", "2001:41d0:8:8798::1"}
+    assert posrednik_sieci.adresy_interfejsow(tmp_path / "brak", tmp_path / "brak") == set()
+
+
+def _zapytaj_posrednika(gniazdo: Path, zadanie: bytes) -> str:
+    import socket
+
+    with socket.socket(socket.AF_UNIX) as polaczenie:
+        polaczenie.settimeout(10)
+        polaczenie.connect(str(gniazdo))
+        polaczenie.sendall(zadanie)
+        odpowiedz = b""
+        while chunk := polaczenie.recv(4096):
+            odpowiedz += chunk
+    return odpowiedz.decode("utf-8", "replace")
+
+
+@pytest.mark.parametrize(
+    "zadanie",
+    [
+        b"CONNECT example.com:25 HTTP/1.1\r\nHost: example.com:25\r\n\r\n",
+        b"CONNECT example.com:8443 HTTP/1.1\r\nHost: example.com:8443\r\n\r\n",
+        b"GET http://example.com:8080/ HTTP/1.1\r\nHost: example.com:8080\r\n\r\n",
+    ],
+)
+def test_posrednik_odmawia_portom_spoza_listy(zadanie: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Port sprawdzany jest przed rozwiązaniem nazwy — test nie potrzebuje sieci ani bwrap."""
+    from nexus.agent import posrednik_sieci
+
+    monkeypatch.setattr(posrednik_sieci, "porty_dozwolone", lambda: frozenset({80, 443}))
+    monkeypatch.setattr(posrednik_sieci, "adresy_wlasne", tuple)
+    with posrednik_sieci.Lacze() as lacze:
+        odpowiedz = _zapytaj_posrednika(lacze.gniazdo, zadanie)
+    assert odpowiedz.startswith("HTTP/1.1 403"), odpowiedz
+    assert "jest zablokowany" in odpowiedz and "80, 443" in odpowiedz
+    assert not lacze.katalog.exists(), "zamknięte łącze sprząta swój katalog"
 
 
 # --- pliki strony i projekt modułu Kod ----------------------------------------------------------------

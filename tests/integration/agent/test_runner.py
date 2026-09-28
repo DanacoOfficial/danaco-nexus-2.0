@@ -14,6 +14,7 @@ import re
 import stat
 import sys
 import uuid
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -508,11 +509,176 @@ def test_polecenie_cli_jest_owiniete_w_piaskownice(tmp_path: Path) -> None:
     assert str(projekt) in owiniete
 
 
+def test_piaskownica_domyslnie_bez_sieci_hosta(tmp_path: Path) -> None:
+    """KR-2: bez ``--share-net`` pętla zwrotna serwera (API, Qdrant, chmura) jest poza zasięgiem."""
+    from nexus.agent import piaskownica
+
+    domyslne = piaskownica.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,))
+    assert "--unshare-all" in domyslne and "--share-net" not in domyslne
+    awaryjne = piaskownica.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,), siec=True)
+    assert "--share-net" in awaryjne
+
+
+def test_lacze_daje_procesowi_posrednika_zamiast_sieci_hosta(tmp_path: Path) -> None:
+    """Jedna droga dla CLI, terminala Kod i run_program: katalog łącza, zmienne proxy, przekaźnik."""
+    from nexus.agent import piaskownica, posrednik_sieci
+
+    with posrednik_sieci.Lacze() as lacze:
+        owiniete = piaskownica.polecenie(
+            "bwrap",
+            ["claude", "-p"],
+            cwd=tmp_path,
+            zapis=(tmp_path,),
+            srodowisko_procesu={"PATH": "/usr/bin", "HTTPS_PROXY": "http://obcy:8080"},
+            posrednik=lacze,
+        )
+        with pytest.raises(ValueError, match="wykluczają"):
+            piaskownica.polecenie(
+                "bwrap", ["true"], cwd=tmp_path, zapis=(tmp_path,), siec=True, posrednik=lacze
+            )
+    assert "--share-net" not in owiniete
+    zmienne = {owiniete[i + 1]: owiniete[i + 2] for i, czesc in enumerate(owiniete) if czesc == "--setenv"}
+    assert zmienne["HTTPS_PROXY"] == zmienne["HTTP_PROXY"] == "http://127.0.0.1:3128", "przekaźnik wygrywa"
+    assert zmienne["NO_PROXY"] == "localhost,127.0.0.1,::1"
+    assert str(lacze.katalog) in owiniete, "katalog z gniazdem pośrednika zamontowany do zapisu"
+    # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
+    koniec = owiniete[owiniete.index("--") + 1 :]
+    if koniec[0] == piaskownica.PRLIMIT:
+        # Twardy limit zrzutu pamięci obejmuje przekaźnik i program.
+        assert koniec[1:3] == ["--core=0:0", "--"]
+        koniec = koniec[3:]
+    assert koniec[0] == posrednik_sieci.POWLOKA and "przekaznik.py" in koniec[2]
+    assert koniec[-2:] == ["claude", "-p"]
+
+
+def test_siec_hosta_tylko_na_wyrazne_zadanie() -> None:
+    """``NEXUS_PIASKOWNICA_SIEC=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
+    from nexus.agent.runner import siec_hosta
+
+    assert siec_hosta(Settings()) is False
+    assert siec_hosta(Settings(piaskownica_siec=" Host ")) is True
+    assert siec_hosta(Settings(piaskownica_siec="hosta")) is False
+
+
 def test_ustawienie_wylacza_piaskownice_w_przebiegu() -> None:
     """Wyłącznik jest świadomą decyzją operatora, nie stanem domyślnym."""
     from nexus.agent.runner import piaskownica_wlaczona
 
     assert piaskownica_wlaczona(Settings(agent_piaskownica=False)) is False
+
+
+# --- piaskownica zamknięta przy awarii ----------------------------------------------------
+
+
+@pytest.fixture
+def bwrap_nie_dziala(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+    """Atrapa ``bwrap``, która nie uruchamia procesu — jak przy zablokowanych przestrzeniach nazw.
+
+    Sprawność ``bwrap`` jest zapamiętana w procesie, więc pamięć czyścimy przed testem i po nim,
+    póki atrapa stoi jeszcze w ``PATH`` — inaczej jej wynik widziałyby kolejne testy.
+    """
+    from nexus.agent import piaskownica
+
+    katalog = tmp_path / "atrapa-bwrap"
+    katalog.mkdir()
+    atrapa = katalog / "bwrap"
+    atrapa.write_text(
+        "#!/bin/sh\necho 'bwrap: setting up uid map: Permission denied' >&2\nexit 1\n", encoding="utf-8"
+    )
+    atrapa.chmod(atrapa.stat().st_mode | stat.S_IXUSR)
+    monkeypatch.setenv("PATH", f"{katalog}{os.pathsep}{os.environ.get('PATH', os.defpath)}")
+    piaskownica.dostepna.cache_clear()
+    try:
+        yield atrapa
+    finally:
+        piaskownica.dostepna.cache_clear()
+
+
+async def konto_klienta(database: Database, conversation_id: uuid.UUID) -> uuid.UUID:
+    """Rozmowa przechodzi na nowe konto klienta portalu; zwraca jego identyfikator."""
+    klient = uuid.uuid4()
+    async with database.session() as session:
+        await session.execute(
+            update(Conversation).where(Conversation.id == conversation_id).values(owner_id=klient)
+        )
+    return klient
+
+
+async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_nie_dziala: Path
+) -> None:
+    """Niedziałający ``bwrap`` nie może dać agentowi konta klienta całego dysku serwera.
+
+    Wcześniej proces roboczy zapisywał ostrzeżenie i uruchamiał CLI wprost: agent klienta
+    widział kod Nexusa, cudze projekty i zapisy sesji wszystkich kont. Teraz zadanie kończy
+    się czytelną odmową, zanim cokolwiek ruszy, i nie zdejmuje kredytów.
+    """
+    from nexus.agent import piaskownica
+    from nexus.agent.runner import BrakPiaskownicy
+    from nexus.platnosci import kredyty
+
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+    settings = settings.model_copy(update={"agent_piaskownica": True})
+    assert piaskownica.znajdz_bwrap() == str(bwrap_nie_dziala)
+    assert piaskownica.dostepna() is False
+    klient = await konto_klienta(database, conversation_id)
+    await kredyty.przydziel(database, klient, 10, "plan")
+
+    await AgentRunner(settings, database).execute(run_id)
+
+    odmowa = str(BrakPiaskownicy())
+    async with database.session() as session:
+        run = await session.get(Run, run_id)
+        conversation = await session.get(Conversation, conversation_id)
+        ruchy = (
+            await session.scalars(select(kredyty.RuchKredytow).where(kredyty.RuchKredytow.run_id == run_id))
+        ).all()
+    assert run is not None and run.status == "failed" and run.error == odmowa
+    assert not log.exists(), "CLI konta klienta nie może wystartować bez piaskownicy"
+    # Odmowa przed sesją CLI i katalogiem zadania: po zadaniu nic nie zostaje.
+    assert conversation is not None and conversation.claude_session_id is None
+    assert not (settings.work_dir / f"cli-{run_id}").exists()
+    koniec = [event for event in await events(database, run_id) if event.type == "run.failed"]
+    assert koniec and koniec[-1].data["error"] == odmowa
+    assert (await kredyty.stan(database, klient)).saldo == 10
+    assert not ruchy
+
+
+async def test_niedzialajacy_bwrap_wlasciciel_instalacji_pracuje_jak_dotad(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_nie_dziala: Path
+) -> None:
+    """Właściciel instalacji ma dostęp do serwera tak czy inaczej — jak w terminalu modułu Kod."""
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+    settings = settings.model_copy(update={"agent_piaskownica": True})
+
+    await AgentRunner(settings, database).execute(run_id)
+
+    async with database.session() as session:
+        run = await session.get(Run, run_id)
+    assert run is not None and run.status == "done", run.error
+    # CLI wystartował wprost — przez atrapę bwrap nie wystartowałby wcale.
+    assert len(calls(log)) == 1
+
+
+async def test_wylaczona_piaskownica_konto_klienta_odmawia_pracy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Wyłącznik ``agent_piaskownica`` służy diagnostyce właściciela instalacji, nie kontom klientów.
+
+    Tak samo terminal modułu Kod: bez piaskownicy polecenie konta klienta dostaje odmowę.
+    """
+    from nexus.agent.runner import BrakPiaskownicy
+
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+    assert settings.agent_piaskownica is False
+    await konto_klienta(database, conversation_id)
+
+    await AgentRunner(settings, database).execute(run_id)
+
+    async with database.session() as session:
+        run = await session.get(Run, run_id)
+    assert run is not None and run.status == "failed" and run.error == str(BrakPiaskownicy())
+    assert not log.exists()
 
 
 def test_serwer_mcp_dostaje_kod_z_tego_samego_miejsca_co_proces_roboczy() -> None:

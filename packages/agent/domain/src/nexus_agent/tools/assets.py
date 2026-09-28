@@ -23,15 +23,16 @@ from typing import Any, Literal
 
 from pydantic import Field
 
+from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus.tworczy.strony import SiteError, site_store
 
 #: Działy bibliotek i ich katalogi na serwerze. Ścieżki z otoczenia, żeby instalacja na innym
 #: serwerze nie wymagała zmiany kodu.
 DZIALY: dict[str, Path] = {
-    "grafika": Path(os.environ.get("NEXUS_ZASOBY_GRAFIKA", "/danaco/programy/grafika")),
-    "ruch": Path(os.environ.get("NEXUS_ZASOBY_RUCH", "/danaco/programy/motion-zasoby")),
-    "media": Path(os.environ.get("NEXUS_ZASOBY_MEDIA", "/danaco/programy/media-zasoby")),
+    "grafika": sciezka_programu("grafika", nadpisanie=os.environ.get("NEXUS_ZASOBY_GRAFIKA")),
+    "ruch": sciezka_programu("ruch", nadpisanie=os.environ.get("NEXUS_ZASOBY_RUCH")),
+    "media": sciezka_programu("media", nadpisanie=os.environ.get("NEXUS_ZASOBY_MEDIA")),
 }
 OPISY_DZIALOW = {
     "grafika": "ilustracje SVG, wzory i tekstury teł, gradienty, makiety urządzeń",

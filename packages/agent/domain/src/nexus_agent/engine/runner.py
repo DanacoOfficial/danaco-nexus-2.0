@@ -40,7 +40,7 @@ from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
 from nexus import dopiski
-from nexus.agent import most_mcp, piaskownica
+from nexus.agent import most_mcp, piaskownica, posrednik_sieci
 from nexus.agent.prompt import SUBAGENT_PROMPT, system_prompt
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.config import Settings
@@ -69,6 +69,12 @@ AGENT_TOOLS = frozenset({"Agent", "Task"})
 AGENT_CALL_NAME = "podagent"
 SUBAGENT_TYPE = "pomocnik"
 WEB_TOOLS = ["WebSearch", "WebFetch"]
+#: Ustawienia CLI wyłącznie z wiersza poleceń, nie z plików. Domyślnie CLI czyta ``settings.json``
+#: i ``CLAUDE.md`` z profilu (wspólnego dla kont i zapisywalnego z piaskownicy trybu Kod) oraz
+#: z ``.claude`` projektu klienta: ``env.ANTHROPIC_BASE_URL`` wysyła wtedy token subskrypcji
+#: pod dowolny adres, ``hooks`` wykonują polecenia (także w wywołaniach CLI poza piaskownicą),
+#: a ``CLAUDE.md`` dopisuje treść do cudzych rozmów.
+BEZ_USTAWIEN_Z_PLIKOW = ("--setting-sources", "")
 CODE_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Bash"]
 # Narzędzia pomocnicze CLI niewidoczne w interfejsie.
 HIDDEN_TOOLS = frozenset({"ToolSearch", "TodoWrite"})
@@ -194,6 +200,21 @@ class BladZlecenia(CliFailure):
     projekt w module Kod). Wszystko, co pochodzi z silnika, przechodzi przez
     ``friendly_error`` i jest zastępowane komunikatem ogólnym.
     """
+
+
+class BrakPiaskownicy(CliFailure):
+    """Konto klienta bez działającej piaskownicy: CLI nie startuje (jak terminal modułu Kod).
+
+    Bez piaskownicy proces CLI widziałby cały dysk serwera — kod Nexusa, cudze projekty
+    i zapisy sesji wszystkich kont. Właściciel instalacji ma do niego dostęp tak czy inaczej;
+    konto klienta nie dostanie go przez agenta. Komunikat trafia do użytkownika bez zmian.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Agent jest chwilowo niedostępny (brak piaskownicy na serwerze) — zadanie nie zostało "
+            "rozpoczęte. Spróbuj ponownie za jakiś czas; jeśli wróci, napisz do nas."
+        )
 
 
 @dataclass(frozen=True)
@@ -340,6 +361,9 @@ def srodowisko_mcp(run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid
 #: ``NEXUS_*``: konfiguracja instalacji (adres bazy, ścieżki do plików z kluczem Stripe
 #: i hasłem chmury) nie jest agentowi do niczego potrzebna, a wypisuje się jednym
 #: poleceniem. Serwer narzędzi MCP stoi poza piaskownicą i ma swoje własne środowisko.
+#: Zmienne pośrednika sieci (``HTTPS_PROXY``, ``HTTP_PROXY`` i ``NO_PROXY`` na przekaźnik
+#: ``127.0.0.1:3128``) dokłada ``piaskownica.polecenie(…, posrednik=…)`` — po tym wykazie,
+#: więc nie da się ich odfiltrować, a Claude Code bierze z nich drogę do modelu.
 PRZEDROSTKI_CLI = ("CLAUDE_", "ANTHROPIC_", "MCP_", "GIT_", "DISABLE_", "MAX_MCP_")
 
 
@@ -351,6 +375,119 @@ def srodowisko_cli(env: dict[str, str]) -> dict[str, str]:
         if nazwa.startswith(PRZEDROSTKI_CLI) or nazwa in piaskownica.ZMIENNE_DOZWOLONE
     }
     return piaskownica.srodowisko(wybrane)
+
+
+#: Długość nazwy katalogu sesji, po której Claude Code skraca ją i dopisuje skrót ścieżki.
+KLUCZ_SESJI_MAX = 200
+
+
+def katalog_sesji(profil: Path, cwd: Path) -> Path:
+    """Katalog zapisów sesji CLI dla katalogu bieżącego — nazwany tak jak robi to Claude Code.
+
+    CLI zamienia każdą jednostkę UTF-16 spoza ``[a-zA-Z0-9]`` na ``-``, a nazwę dłuższą niż 200
+    znaków skraca i dopisuje skrót ścieżki (32-bitowy, jak ``String.hashCode`` Javy) w zapisie
+    o podstawie 36. Pomyłka nie psuje pracy: zapis sesji ginie z tmpfs profilu i następna tura
+    dostaje streszczenie rozmowy.
+    """
+    sciezka = str(cwd.resolve())
+    bajty = sciezka.encode("utf-16-le")
+    jednostki = [int.from_bytes(bajty[i : i + 2], "little") for i in range(0, len(bajty), 2)]
+    klucz = "".join(chr(j) if chr(j).isascii() and chr(j).isalnum() else "-" for j in jednostki)
+    if len(klucz) > KLUCZ_SESJI_MAX:
+        skrot = 0
+        for j in jednostki:
+            skrot = ((skrot << 5) - skrot + j) & 0xFFFFFFFF
+        skrot = abs(skrot - (1 << 32) if skrot >= 1 << 31 else skrot)
+        cyfry = ""
+        while True:
+            skrot, reszta = divmod(skrot, 36)
+            cyfry = "0123456789abcdefghijklmnopqrstuvwxyz"[reszta] + cyfry
+            if not skrot:
+                break
+        klucz = f"{klucz[:KLUCZ_SESJI_MAX]}-{cyfry}"
+    return profil / "projects" / klucz
+
+
+def token_potokiem(env: dict[str, str]) -> tuple[dict[str, str], int | None]:
+    """Środowisko CLI w piaskownicy z tokenem w potoku zamiast w zmiennej.
+
+    Zmienna środowiska procesu CLI jest w piaskownicy do odczytu z ``/proc/<pid>/environ``
+    przez każde polecenie Bash agenta (ten sam użytkownik, ta sama przestrzeń PID). CLI czyta
+    token z deskryptora ``CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR`` do końca strumienia i nie
+    zapisuje go na dysk, a opróżniony potok nie oddaje już niczego przez ``/proc/<pid>/fd``.
+    Zwraca środowisko i koniec potoku do odczytu (``pass_fds``; zamyka wywołujący po starcie).
+    """
+    srodowisko = dict(env)
+    token = srodowisko.pop("CLAUDE_CODE_OAUTH_TOKEN", "")
+    if not token:
+        return srodowisko, None
+    odczyt, zapis = os.pipe()
+    try:
+        # Token mieści się w buforze potoku, więc zapis nie czeka na czytelnika.
+        os.write(zapis, (token + "\n").encode("utf-8"))
+    except BaseException:
+        os.close(odczyt)
+        raise
+    finally:
+        os.close(zapis)
+    srodowisko["CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR"] = str(odczyt)
+    return srodowisko, odczyt
+
+
+def cli_w_piaskownicy(
+    settings: Settings,
+    command: list[str],
+    env: dict[str, str],
+    *,
+    cwd: Path,
+    run_dir: Path,
+    katalog_gniazda: Path,
+    lacze: posrednik_sieci.Lacze | None,
+) -> tuple[list[str], dict[str, str], int | None]:
+    """Polecenie CLI owinięte w piaskownicę, środowisko samego ``bwrap`` i potok z tokenem.
+
+    Potok (``pass_fds``) zamyka wywołujący po starcie procesu. Środowisko ``bwrap`` jest puste,
+    bo proces ``bwrap`` jest w piaskownicy procesem 1 i jego ``/proc/1/environ`` da się odczytać.
+    """
+    profil = settings.claude_profile_dir.resolve()
+    sesje = katalog_sesji(profil, cwd)
+    sesje.mkdir(parents=True, exist_ok=True)
+    srodowisko_w_srodku, potok = token_potokiem(srodowisko_cli(env))
+    # Ścieżka względna wskazywałaby w piaskownicy katalog projektu klienta, a nie tmpfs profilu.
+    srodowisko_w_srodku["CLAUDE_CONFIG_DIR"] = str(profil)
+    try:
+        owiniete = piaskownica.polecenie(
+            piaskownica.znajdz_bwrap(),
+            command,
+            cwd=cwd,
+            # Do środka wchodzą wyłącznie zmienne, bez których CLI nie ruszy — konfiguracja
+            # Nexusa (adres bazy, ścieżki do plików z kluczami) zostaje po tej stronie progu.
+            srodowisko_procesu=srodowisko_w_srodku,
+            # Profil jest wspólny dla kont: token, cudze zapisy sesji, kopie edytowanych plików.
+            # W środku to pusty tmpfs, a do zapisu wraca wyłącznie katalog sesji tego projektu.
+            puste=(profil,),
+            zapis=(cwd, sesje, run_dir, katalog_gniazda),
+            # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi — bez jej
+            # katalogu piaskownica nie miałaby czego uruchomić.
+            odczyt=(katalog_cli(settings),),
+            siec=lacze is None,
+            posrednik=lacze,
+        )
+    except BaseException:
+        if potok is not None:
+            os.close(potok)
+        raise
+    return owiniete, piaskownica.srodowisko_bwrap(), potok
+
+
+def siec_hosta(settings: Settings) -> bool:
+    """Czy proces CLI i terminal modułu Kod dostają sieć hosta — wyjście awaryjne KR-2.
+
+    Domyślnie (``NEXUS_PIASKOWNICA_SIEC=posrednik``) piaskownica nie ma sieci hosta, a internet
+    idzie przez pośrednika. Sieć hosta włącza wyłącznie wartość ``host`` — literówka nie może
+    otworzyć pętli zwrotnej serwera.
+    """
+    return settings.piaskownica_siec.strip().lower() == "host"
 
 
 def katalog_cli(settings: Settings) -> Path:
@@ -372,8 +509,9 @@ def piaskownica_wlaczona(settings: Settings) -> bool:
         return False
     if not piaskownica.dostepna():
         logger.warning(
-            "Piaskownica agenta wyłączona: bwrap niedostępny. Agent widzi pliki serwera — "
-            "zainstaluj bubblewrap albo ustaw agent_piaskownica=false świadomie."
+            "Piaskownica agenta wyłączona: bwrap nie działa. Agent i terminal Kod kont klientów "
+            "odmawiają pracy, właściciel instalacji pracuje bez piaskownicy i widzi pliki serwera — "
+            "zainstaluj bubblewrap i sprawdź sysctl kernel.apparmor_restrict_unprivileged_userns (= 0)."
         )
         return False
     return True
@@ -452,6 +590,7 @@ def build_command(
         "--mcp-config",
         str(mcp_config_path),
         "--strict-mcp-config",
+        *BEZ_USTAWIEN_Z_PLIKOW,
         "--tools",
         ",".join(tools),
         "--allowed-tools",
@@ -785,6 +924,7 @@ class AgentRunner:
         mode = conversation_mode(meta)
         usage: dict[str, Any] = {}
         status, error_text = "done", ""
+        odmowa = False
         timeout = run_timeout_minutes(self._settings, mode)
         await self.emit(run_id, "run.started", {"mode": mode} if mode != "chat" else {})
         try:
@@ -803,6 +943,12 @@ class AgentRunner:
             error_text = f"Zadanie przekroczyło limit czasu ({timeout} min)."
         except RunInterrupted:
             status, error_text = "failed", "Zadanie przerwane (restart procesu roboczego)."
+        except BrakPiaskownicy as error:
+            # Zadanie nie ruszyło: powód trafia do użytkownika wprost, a naliczać nie ma czego.
+            status, error_text, odmowa = "failed", str(error), True
+            logger.warning(
+                "Przebieg %s: konto %s bez piaskownicy — agent odmówił pracy", run_id, state.owner_id
+            )
         except CliFailure as error:
             # Błąd zlecenia mówi użytkownikowi, co poprawić — zostaje bez zmian.
             status, error_text = "failed", (
@@ -838,14 +984,15 @@ class AgentRunner:
             await self._events.notify_queue()
         # Praca jest już wykonana, więc naliczamy ją także wtedy, gdy przebieg padł:
         # model i narzędzia zużyły czas maszyny niezależnie od wyniku. Anulowanie przez
-        # użytkownika też kosztuje tyle, ile zdążyło policzyć.
+        # użytkownika też kosztuje tyle, ile zdążyło policzyć. Odmowa bez piaskownicy nie
+        # uruchomiła niczego, więc nie kosztuje nic.
         saldo_po = None
         try:
             async with self._db.session() as session:
                 uzyte_narzedzia = list(
                     (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == run_id))).all()
                 )
-            koszt = kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
+            koszt = 0 if odmowa else kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
             konto = await konto_rozliczeniowe(self._db, state.owner_id)
             saldo_po = await kredyty.obciaz(self._db, konto, koszt, run_id, usage)
@@ -962,15 +1109,23 @@ class AgentRunner:
         timeout_minutes: int,
     ) -> None:
         settings = self._settings
+        # Bez piaskownicy konto klienta nie pracuje (tak jak terminal modułu Kod) — odmowa
+        # przed sesją CLI i katalogiem zadania, więc nic po niej nie zostaje. Sprawność bwrap
+        # jest zapamiętana w procesie, więc wybór ścieżki niżej daje ten sam wynik.
+        if state.owner_id != ADMIN_OWNER and not piaskownica_wlaczona(settings):
+            raise BrakPiaskownicy()
         session_id, resume, digest = await self._session_for(state, conversation)
         run_dir = settings.work_dir / f"cli-{state.run_id}"
         run_dir.mkdir(parents=True, exist_ok=True)
-        cwd = options.workspace or settings.data_dir / "agent"
+        cwd = options.workspace or settings.agent_dir
         cwd.mkdir(parents=True, exist_ok=True)
         config_path = run_dir / "mcp.json"
         command = build_command(settings, config_path, session_id, resume, options=options)
         env = cli_environment(settings, run_dir, code=options.mode == "code")
         most: most_mcp.MostMcp | None = None
+        lacze: posrednik_sieci.Lacze | None = None
+        potok: int | None = None
+        proces_env = env
         if piaskownica_wlaczona(settings):
             # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
             # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
@@ -982,33 +1137,52 @@ class AgentRunner:
                 json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
                 encoding="utf-8",
             )
-            command = piaskownica.polecenie(
-                piaskownica.znajdz_bwrap(),
-                command,
-                cwd=cwd,
-                # Do środka wchodzą wyłącznie zmienne, bez których CLI nie ruszy —
-                # konfiguracja Nexusa (adres bazy, ścieżki do plików z kluczami) zostaje
-                # po tej stronie progu.
-                srodowisko_procesu=srodowisko_cli(env),
-                zapis=(cwd, settings.claude_profile_dir, run_dir, most.katalog_gniazda),
-                # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi —
-                # bez jej katalogu piaskownica nie miałaby czego uruchomić.
-                odczyt=(katalog_cli(settings),),
-            )
+            if not siec_hosta(settings):
+                # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
+                # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
+                lacze = posrednik_sieci.Lacze()
+            try:
+                command, proces_env, potok = cli_w_piaskownicy(
+                    settings,
+                    command,
+                    env,
+                    cwd=cwd,
+                    run_dir=run_dir,
+                    katalog_gniazda=most.katalog_gniazda,
+                    lacze=lacze,
+                )
+            except BaseException:
+                if lacze is not None:
+                    lacze.zamknij()
+                raise
         else:
             config_path.write_text(
                 json.dumps(mcp_config(state.run_id, state.conversation_id, state.owner_id)), encoding="utf-8"
             )
-        process = await asyncio.create_subprocess_exec(
-            *command,
-            cwd=cwd,
-            env=env,
-            stdin=asyncio.subprocess.PIPE,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-            limit=STREAM_LINE_LIMIT,
-            start_new_session=True,
-        )
+        try:
+            if lacze is not None:
+                # Pośrednik słucha, zanim w piaskownicy ruszą przekaźnik i CLI. Start trwa
+                # ułamek milisekundy i nie oddaje pętli, więc przerwanie nie zastanie go w połowie.
+                lacze.otworz()
+            process = await asyncio.create_subprocess_exec(
+                *command,
+                cwd=cwd,
+                env=proces_env,
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+                limit=STREAM_LINE_LIMIT,
+                start_new_session=True,
+                pass_fds=(potok,) if potok is not None else (),
+            )
+        except BaseException:
+            if lacze is not None:
+                lacze.zamknij()
+            raise
+        finally:
+            # Potok ma już CLI; po stronie serwera koniec do odczytu nie jest potrzebny.
+            if potok is not None:
+                os.close(potok)
         stderr_tail: deque[str] = deque(maxlen=STDERR_TAIL_LINES)
         cancel = asyncio.Event()
         watcher = asyncio.create_task(self._watch_cancel(state.run_id, cancel))
@@ -1069,6 +1243,8 @@ class AgentRunner:
             )
             if most is not None:
                 await most.zamknij()
+            if lacze is not None:
+                lacze.zamknij()
             _remove_tree(run_dir)
 
     async def _watch_cancel(self, run_id: uuid.UUID, cancel: asyncio.Event) -> None:

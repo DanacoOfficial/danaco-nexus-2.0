@@ -16,6 +16,8 @@ from typing import Any
 
 from qdrant_client import QdrantClient, models
 
+from nexus.config import get_settings
+
 logger = logging.getLogger(__name__)
 
 CHUNK_CHARS = 1200
@@ -62,7 +64,10 @@ class KnowledgeBase:
     _models: dict[str, Any] = {}
 
     def __init__(self, url: str, collection: str, model_name: str, cache_dir: Path) -> None:
-        self._client = QdrantClient(url=url, timeout=60, check_compatibility=False)
+        # Klucz API pochodzi z ustawień instalacji, więc miejsca tworzące bazę wiedzy go nie
+        # przekazują. Bez ustawienia połączenie idzie jak dotąd, bez klucza.
+        klucz = get_settings().qdrant_api_key
+        self._client = QdrantClient(url=url, timeout=60, check_compatibility=False, api_key=klucz or None)
         self._collection = collection
         self._model_name = model_name
         self._cache_dir = cache_dir

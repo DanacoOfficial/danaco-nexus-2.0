@@ -3,15 +3,19 @@
 Na serwerze stoi ponad 500 programów (``/danaco/programy``), a agent w rozmowie widział tylko
 te, które miały własne narzędzie. Właściciel ustalił 27 września 2026, że Nexus ma mieć
 do użycia wszystkie, a 28 września — że agent nie dostaje gotowców robiących pracę za model:
-pełny wykaz programów ma w instrukcji (``nexus.agent.prompt``) i sam z nich korzysta tutaj.
-Domykają to dwa narzędzia:
+indeks programów ma w instrukcji (``nexus.agent.prompt``) i sam z nich korzysta tutaj.
+Domykają to trzy narzędzia:
 
 * ``server_programs`` — szczegóły z katalogu serwera: do czego służy program, kiedy go używać
   i przykład wywołania;
-* ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy bez
-  sieci, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera i biblioteki systemu.
+* ``program_instrukcja`` — pełna instrukcja programu (skill z ``katalog/skille``: ``SKILL.md``,
+  a na żądanie plik z ``references/``), którą agent dociąga dopiero wtedy, gdy chce programu
+  użyć — w instrukcji systemowej zajmowałaby setki tysięcy znaków;
+* ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy z siecią
+  tylko przez pośrednika, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera
+  i biblioteki systemu.
 
-Granicy pilnuje piaskownica, nie wykaz programów — ``bash`` i ``python`` też są programami
+Granicy pilnuje piaskownica, nie indeks programów — ``bash`` i ``python`` też są programami
 serwera, więc wykaz odmów (``programy_serwera.NIEURUCHAMIALNE``) zatrzymuje tylko to, co
 w piaskownicy nie ma sensu (usługi w tle, programy wyłącznie okienkowe). Katalog domowy
 programu jest ukrytym podkatalogiem katalogu roboczego: wspólny dla kont zbierałby profile,
@@ -29,13 +33,13 @@ wywołane wprost; model uruchomiony ze skryptu ``bash`` omija ją.
 from __future__ import annotations
 
 import contextlib
+import difflib
 import fnmatch
 import hashlib
 import os
 import re
 import shutil
 import stat
-import tempfile
 import time
 import unicodedata
 import zipfile
@@ -49,6 +53,7 @@ from pydantic import Field
 from nexus import programy_serwera
 from nexus.agent import piaskownica, posrednik_sieci
 from nexus.agent.przestrzenie import projekt_konta
+from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import (
     OutputFile,
     ToolContext,
@@ -113,18 +118,9 @@ MAX_TEKSTOW = 200_000
 MAX_WYJSCIA = 6000
 #: Wyjście programu idzie do plików w ukrytym katalogu domowym, a nie do potoku: potok
 #: trzymałby całe wyjście w pamięci procesu roboczego (``cat`` dużego pliku, ``yes``).
+#: Przekaźnik pośrednika sieci startuje wcześniej — w poleceniu z ``posrednik_sieci.Lacze``.
 POWLOKA = "/usr/bin/bash"
-#: Przed programem startuje przekaźnik pośrednika sieci (``127.0.0.1:3128`` w piaskownicy);
-#: program rusza dopiero, gdy przekaźnik słucha.
-PRZEKIERUJ = (
-    '/usr/bin/python3 "$HOME/przekaznik.py" "$POSREDNIK_GNIAZDO" 3128 >/dev/null 2>&1 & '
-    "for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/3128) 2>/dev/null && break; sleep 0.05; done; "
-    'exec "$0" "$@" >"$HOME/wyjscie.log" 2>"$HOME/bledy.log"'
-)
-POSREDNIK = f"http://127.0.0.1:{posrednik_sieci.PORT}"
-#: Gniazdo pośrednika w krótkim katalogu: ścieżka gniazda uniksowego ma limit 108 bajtów,
-#: a katalog zadania leży głęboko.
-KATALOG_GNIAZD_SIECI = Path(tempfile.gettempdir()) / "nexus-siec"
+PRZEKIERUJ = 'exec "$0" "$@" >"$HOME/wyjscie.log" 2>"$HOME/bledy.log"'
 #: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
 #: Proces roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie m.in. pythona,
 #: javy, blendera i narzędzi Rusta, a ``rustup`` bez ``RUSTUP_HOME`` nie wybierał wersji.
@@ -146,7 +142,7 @@ DO_ZAPISU = {
 PAMIEC_PODRECZNA = Path("/danaco/cache")
 #: Flutter przy każdym starcie otwiera do zapisu blokadę we własnym ``bin/cache``; dostaje
 #: własną kopię pliku z katalogu uruchomienia (reszta SDK zostaje tylko do odczytu).
-BLOKADA_FLUTTERA = Path("/danaco/programy/flutter/bin/cache/lockfile")
+BLOKADA_FLUTTERA = sciezka_programu("flutter", "bin", "cache", "lockfile")
 MAX_PODGLADOW = 4
 PODGLAD = 1024
 OBRAZY = frozenset({".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"})
@@ -168,7 +164,7 @@ def _rdzen(slowo: str) -> str:
     return slowo
 
 
-def _opis_wpisu(wpis: dict[str, Any]) -> dict[str, Any]:
+def _opis_wpisu(wpis: dict[str, Any], instrukcje: programy_serwera.Skille | None = None) -> dict[str, Any]:
     polecenie = wpis["polecenie"]
     opis = {
         "polecenie": polecenie,
@@ -180,6 +176,8 @@ def _opis_wpisu(wpis: dict[str, Any]) -> dict[str, Any]:
     if wpis.get("kiedy_NIE_uzywac"):
         opis["kiedy_nie"] = wpis["kiedy_NIE_uzywac"]
     opis["przyklad"] = wpis.get("wywolanie") or f"{polecenie} --help (sposób użycia)"
+    if instrukcje is not None and (id_ := instrukcje.id_programu(polecenie)):
+        opis["instrukcja"] = f"program_instrukcja(nazwa='{id_}')"
     return opis
 
 
@@ -203,7 +201,7 @@ class SpisInput(ToolInput):
     "server_programs",
     """Spis programów serwera — ponad 500 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty
 i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Dla każdego programu podaje, do czego
-służy, kiedy go używać i przykład wywołania. Pełny wykaz masz w instrukcji; tu sprawdzasz szczegóły
+służy, kiedy go używać i przykład wywołania. Indeks masz w instrukcji; tu sprawdzasz szczegóły
 programu albo szukasz po zadaniu, zanim powiesz użytkownikowi, że czegoś nie umiesz.""",
     SpisInput,
 )
@@ -248,11 +246,151 @@ def server_programs(ctx: ToolContext, args: SpisInput) -> ToolResult:
         if punkty:
             trafienia.append((punkty, wpis))
     trafienia.sort(key=lambda para: (-para[0], para[1]["polecenie"].lower()))
-    wynik = [_opis_wpisu(wpis) for _punkty, wpis in trafienia[: args.limit]]
+    instrukcje = programy_serwera.skille()
+    wynik = [_opis_wpisu(wpis, instrukcje) for _punkty, wpis in trafienia[: args.limit]]
     return ToolResult(
         {"szukaj": args.szukaj, "znalezione": len(trafienia), "programy": wynik},
         f"Programy serwera: „{args.szukaj}” — {len(trafienia)} pozycji",
     )
+
+
+# --- instrukcja programu ---------------------------------------------------------------------------
+
+#: Najwięcej znaków instrukcji w jednej odpowiedzi; dłuższą model czyta dalej polem ``od``.
+MAX_INSTRUKCJI = 40_000
+#: Katalogi skilla, których pliki nie są instrukcją (próbki z testów autora skilla).
+POMIJANE_W_SKILLU = frozenset({"proby"})
+MAX_DODATKOWYCH = 50
+
+
+class InstrukcjaInput(ToolInput):
+    nazwa: str = Field(
+        min_length=1,
+        max_length=100,
+        description="Nazwa programu z indeksu (np. magick, darktable-cli, python (dzwiek)) albo id "
+        "instrukcji ze znacznika [s:id] (np. postgresql).",
+    )
+    plik: str = Field(
+        "",
+        max_length=160,
+        description="Plik dodatkowy instrukcji z listy `dodatkowe` (np. references/opcje.md). Puste — główna "
+        "instrukcja (SKILL.md).",
+    )
+    od: int = Field(
+        0, ge=0, le=10_000_000, description="Od którego znaku czytać (dalszy ciąg długiej instrukcji)."
+    )
+
+
+def _ukryte_instrukcje(instrukcje: programy_serwera.Skille) -> set[str]:
+    """Id instrukcji programów ukrytych przed agentem (silnik agenta, kosz, serwer poczty)."""
+    klucze = {programy_serwera.klucz_polecenia(nazwa) for nazwa in programy_serwera.UKRYTE}
+    return klucze | {instrukcje.id_programu(nazwa) for nazwa in programy_serwera.UKRYTE} - {""}
+
+
+def _widoczne_polecenia(instrukcje: programy_serwera.Skille) -> list[str]:
+    """Polecenia z instrukcją, które wolno podpowiedzieć — bez wskazujących instrukcję ukrytą."""
+    ukryte = _ukryte_instrukcje(instrukcje)
+    return sorted(
+        klucz for klucz, id_ in instrukcje.polecenia.items() if klucz not in ukryte and id_ not in ukryte
+    )
+
+
+def _katalog_instrukcji(instrukcje: programy_serwera.Skille, nazwa: str) -> tuple[str, Path]:
+    """Id i katalog skilla dla nazwy programu albo id; nazwa nigdy nie staje się ścieżką wprost."""
+    nazwa = nazwa.strip()
+    if "\x00" in nazwa:
+        raise ToolError("Nazwa programu nie może zawierać znaku NUL.")
+    id_ = instrukcje.id_programu(nazwa)
+    if not id_ and programy_serwera.NAZWA_SKILLA.match(nazwa) and ".." not in nazwa:
+        id_ = nazwa if (instrukcje.katalog / nazwa / "SKILL.md").is_file() else ""
+    if not id_ or id_ in _ukryte_instrukcje(instrukcje):
+        podobne = difflib.get_close_matches(
+            programy_serwera.klucz_polecenia(nazwa), _widoczne_polecenia(instrukcje), n=5
+        )
+        raise ToolError(
+            f"Nie ma instrukcji programu „{nazwa}”."
+            + (f" Podobne: {', '.join(podobne)}." if podobne else "")
+            + " Program bez znacznika [s] w indeksie opisuje server_programs, a jego opcje — `--help`."
+        )
+    katalog = instrukcje.katalog / id_
+    # Katalog skilla będący dowiązaniem nie może prowadzić poza katalog skilli (także id z indeks.json).
+    if not katalog.resolve().is_relative_to(instrukcje.katalog.resolve()):
+        raise ToolError(f"Nie ma instrukcji programu „{nazwa}”.")
+    return id_, katalog
+
+
+def _plik_instrukcji(katalog: Path, id_: str, plik: str) -> Path:
+    """Plik .md wewnątrz katalogu skilla — ścieżka znormalizowana, bez wyjścia poza katalog."""
+    plik = plik.strip()
+    if "\x00" in plik:
+        raise ToolError("Nazwa pliku instrukcji nie może zawierać znaku NUL.")
+    if not plik or plik == "SKILL.md":
+        sciezka = katalog / "SKILL.md"
+    else:
+        czesci = plik.split("/")
+        if "\\" in plik or plik.startswith("/") or any(czesc in ("", ".", "..") for czesc in czesci):
+            raise ToolError(
+                "Plik instrukcji podaj ścieżką względną z listy `dodatkowe`, np. references/opcje.md."
+            )
+        if not plik.lower().endswith(".md"):
+            raise ToolError("Instrukcja udostępnia tylko pliki .md — skrypty uruchamiasz przez run_program.")
+        sciezka = katalog / plik
+        if len(czesci) == 1 and not sciezka.is_file():
+            sciezka = katalog / "references" / plik
+    korzen = katalog.resolve()
+    prawdziwa = sciezka.resolve()
+    if not prawdziwa.is_relative_to(korzen) or not prawdziwa.is_file() or prawdziwa.suffix.lower() != ".md":
+        raise ToolError(f"Nie ma pliku {plik} w instrukcji {id_} — dostępne pliki podaje pole `dodatkowe`.")
+    return prawdziwa
+
+
+def _pliki_skilla(katalog: Path, wzorzec: str) -> list[str]:
+    """Pliki skilla (ścieżki względne) bez ukrytych i bez próbek autora, najwyżej ``MAX_DODATKOWYCH``."""
+    korzen = katalog.resolve()
+    pliki = []
+    for sciezka in sorted(katalog.rglob(wzorzec)):
+        wzgledna = sciezka.relative_to(katalog)
+        if any(czesc.startswith(".") or czesc in POMIJANE_W_SKILLU for czesc in wzgledna.parts):
+            continue
+        if not sciezka.resolve().is_relative_to(korzen):
+            continue
+        if sciezka.is_file() and wzgledna.as_posix() != "SKILL.md":
+            pliki.append(wzgledna.as_posix())
+    return pliki[:MAX_DODATKOWYCH]
+
+
+@registry.register(
+    "program_instrukcja",
+    """Pełna instrukcja programu serwera: jak go wywołać na tym serwerze, gotowe przepisy krok po kroku,
+ustawienia jakości, pułapki i sprawdzanie wyniku. Pobierz ją, zanim użyjesz programu ze znacznikiem [s]
+w indeksie (nazwa programu albo id ze znacznika [s:id]). Pole `dodatkowe` wymienia dłuższe materiały
+(references/…), które czytasz polem plik; skrypty pomocnicze z pola `skrypty` uruchamiasz przez
+run_program pełną ścieżką.""",
+    InstrukcjaInput,
+)
+def program_instrukcja(ctx: ToolContext, args: InstrukcjaInput) -> ToolResult:
+    instrukcje = programy_serwera.skille()
+    if instrukcje is None:
+        raise ToolError(
+            "Instrukcji programów nie ma jeszcze na tym serwerze. Opis i przykład wywołania programu podaje "
+            "server_programs, a wszystkie opcje — sam program (`--help`)."
+        )
+    id_, katalog = _katalog_instrukcji(instrukcje, args.nazwa)
+    sciezka = _plik_instrukcji(katalog, id_, args.plik)
+    tresc = sciezka.read_text(encoding="utf-8", errors="replace")
+    fragment = tresc[args.od : args.od + MAX_INSTRUKCJI]
+    plik = sciezka.relative_to(katalog.resolve()).as_posix()
+    dane: dict[str, Any] = {
+        "instrukcja": id_,
+        "plik": plik,
+        "znakow": len(tresc),
+        "tresc": fragment,
+        "dodatkowe": _pliki_skilla(katalog, "*.md"),
+        "skrypty": [f"{katalog}/{nazwa}" for nazwa in _pliki_skilla(katalog, "scripts/*")],
+    }
+    if args.od + MAX_INSTRUKCJI < len(tresc):
+        dane["ucieto"] = f"dalszy ciąg: program_instrukcja z od = {args.od + MAX_INSTRUKCJI}"
+    return ToolResult(dane, f"Instrukcja programu {id_}: {plik}")
 
 
 # --- uruchomienie ----------------------------------------------------------------------------------
@@ -327,18 +465,29 @@ def _program(polecenie: str) -> str:
         if not sciezka.startswith(KATALOGI_PROGRAMOW):
             raise ToolError("Program podany ścieżką musi leżeć w /danaco/programy albo /usr/bin.")
         if not (os.path.isfile(sciezka) and os.access(sciezka, os.X_OK)):
-            raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w wykazie.")
+            raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w indeksie programów.")
+        if programy_serwera.usluga_nexusa(sciezka):
+            raise ToolError(f"{polecenie}: program niedostępny.")
         return sciezka
     if polecenie.startswith("."):
         raise ToolError("Podaj nazwę programu ze spisu serwera albo pełną ścieżkę.")
     with contextlib.suppress(FileNotFoundError):
         for wpis in programy_serwera.wpisy_katalogu():
-            if wpis["polecenie"] == polecenie and os.path.isfile(wpis["sciezka"]):
-                if os.access(wpis["sciezka"], os.X_OK):
-                    return str(wpis["sciezka"])
+            if wpis["polecenie"] != polecenie:
+                continue
+            if os.path.isfile(wpis["sciezka"]) and os.access(wpis["sciezka"], os.X_OK):
+                return str(wpis["sciezka"])
+            # Wpis bez własnego polecenia (skrypt albo moduł w katalogu programu, np. ComfyUI,
+            # MOSS-TTS): da się go uruchomić tylko tak, jak podaje wywołanie z wykazu.
+            if wpis.get("wywolanie") and not shutil.which(polecenie, path=_sciezka_programow()):
+                raise ToolError(
+                    f"„{polecenie}” nie ma własnego polecenia — uruchom przez bash -c: {wpis['wywolanie']}"
+                )
     sciezka = shutil.which(polecenie, path=_sciezka_programow())
     if not sciezka:
         raise ToolError(f"Nie ma programu „{polecenie}” — sprawdź nazwę w server_programs.")
+    if programy_serwera.usluga_nexusa(sciezka):
+        raise ToolError(f"{polecenie}: program niedostępny.")
     return sciezka
 
 
@@ -609,7 +758,8 @@ pliki_tekstowe, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka pr
 skryptem bash; program okienkowy uruchom przez xvfb-run -a (Krita i Scribus: xvfb-run -a env
 QT_QPA_PLATFORM=xcb …; MuseScore bez ekranu: QT_QPA_PLATFORM=offscreen MU_QT_QPA_PLATFORM=offscreen); usługę
 (postgres, qdrant, valkey-server) uruchom w tle w tym samym skrypcie i zatrzymaj przed końcem; opcje
-sprawdzisz przez --help. Nazwę i przykład wywołania podaje server_programs.""",
+sprawdzisz przez --help. Nazwę i przykład wywołania podaje server_programs, a pełną instrukcję programu
+— program_instrukcja.""",
     UruchomInput,
 )
 def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
@@ -646,10 +796,6 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         # Piaskownica Chromium w Electronie wymaga uprawnień, których w bwrap nie ma.
         "ELECTRON_DISABLE_SANDBOX": "1",
         "PUB_CACHE": str(dom / ".pub-cache"),
-        # Sieć tylko przez pośrednika: adresy publiczne tak, usługi serwera nie.
-        **dict.fromkeys(("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"), POSREDNIK),
-        **dict.fromkeys(("NO_PROXY", "no_proxy"), "localhost,127.0.0.1,::1"),
-        "NODE_USE_ENV_PROXY": "1",
     }
     for nazwa, podkatalog in DO_ZAPISU.items():
         if nazwa in system:
@@ -664,36 +810,40 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     dodatkowe["PATH"] = f"{dom / '.bin'}:{_sciezka_programow()}"
     blokada_fluttera = dom / "flutter.lockfile"
     blokada_fluttera.touch()
-    (dom / "przekaznik.py").write_text(posrednik_sieci.PRZEKAZNIK, encoding="utf-8")
-    KATALOG_GNIAZD_SIECI.mkdir(parents=True, exist_ok=True, mode=0o700)
-    katalog_gniazda = Path(tempfile.mkdtemp(dir=KATALOG_GNIAZD_SIECI))
-    gniazdo = katalog_gniazda / "s.sock"
-    dodatkowe["POSREDNIK_GNIAZDO"] = str(gniazdo)
+    # Sieć tylko przez pośrednika: adresy publiczne na dozwolonych portach tak, usługi i adresy
+    # serwera nie — tą samą drogą, którą idą proces CLI agenta i terminal modułu Kod.
+    lacze = posrednik_sieci.Lacze()
     wywolanie = piaskownica.polecenie(
         bwrap,
         [POWLOKA, "-c", PRZEKIERUJ, program, *args.argumenty],
         cwd=katalog,
-        zapis=(katalog, katalog_gniazda),
+        zapis=(katalog,),
         odczyt=(PAMIEC_PODRECZNA,),
-        siec=False,
+        posrednik=lacze,
         srodowisko_procesu=piaskownica.srodowisko(dodatkowe),
         pliki=((blokada_fluttera, BLOKADA_FLUTTERA),),
         katalogi_tylko_odczyt=((projekt, katalog / KATALOG_PROJEKTU),) if projekt else (),
     )
-    ciezki = _ciezki(polecenie, *args.argumenty, *args.pliki_tekstowe.values())
+    ciezki = _ciezki(program, polecenie, *args.argumenty, *args.pliki_tekstowe.values())
     kolejka = ciezki_model(ctx, f"Program {polecenie}") if ciezki else contextlib.nullcontext()
     poczatek = time.monotonic()
     try:
-        with kolejka, posrednik_sieci.PosrednikSieci(gniazdo):
+        with kolejka, lacze:
             ctx.progress(f"Uruchamiam {polecenie}…")
+            # Środowisko serwera MCP nie wchodzi nawet do procesu bwrap (w środku to ``/proc/1``).
             wynik = ctx.run_command(
-                wywolanie, timeout=args.limit_s, cwd=katalog, accepted_codes=WSZYSTKIE_KODY
+                wywolanie,
+                timeout=args.limit_s,
+                cwd=katalog,
+                env=piaskownica.srodowisko_bwrap(),
+                accepted_codes=WSZYSTKIE_KODY,
             )
     except ToolError as blad:
         # Komunikat nazywa program, a nie piaskownicę, w której działał.
         raise ToolError(str(blad).replace(bwrap, polecenie)) from None
     finally:
-        shutil.rmtree(katalog_gniazda, ignore_errors=True)
+        # Katalog łącza znika także wtedy, gdy kolejka ciężkich modeli nie wpuściła programu.
+        lacze.zamknij()
     czas_s = round(time.monotonic() - poczatek, 1)
 
     wyjscie, bledy = _ogon_pliku(dom / "wyjscie.log"), _ogon_pliku(dom / "bledy.log")
@@ -747,4 +897,4 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     )
 
 
-__all__ = ["run_program", "server_programs"]
+__all__ = ["program_instrukcja", "run_program", "server_programs"]

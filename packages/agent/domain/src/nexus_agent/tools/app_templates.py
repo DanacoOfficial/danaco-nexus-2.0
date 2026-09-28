@@ -1,6 +1,6 @@
 """Szablony aplikacji serwera: wykaz i założenie projektu z gotowego szablonu.
 
-W ``/danaco/programy/web/kit/apps`` leżą kompletne aplikacje webowe z plikiem opisu
+W ``web/kit/apps`` programów serwera leżą kompletne aplikacje webowe z plikiem opisu
 ``danaco-szablon.json`` (marka, tokeny, kroje, polecenia dev/build). Do tej pory nie było
 do nich żadnego narzędzia, więc dla agenta nie istniały: na „zrób mi panel” pisał aplikację
 od zera, zamiast wziąć gotową i przebrać ją w markę użytkownika.
@@ -34,15 +34,16 @@ from nexus.agent.przestrzenie import (
     przypisz_projekt,
     valid_project_name,
 )
+from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
 #: Katalog szablonów aplikacji. Ze zmiennej otoczenia, żeby instalacja na innym serwerze
 #: nie wymagała zmiany kodu.
-SZABLONY = Path(os.environ.get("NEXUS_SZABLONY_APLIKACJI", "/danaco/programy/web/kit/apps"))
+SZABLONY = sciezka_programu("web", "kit", "apps", nadpisanie=os.environ.get("NEXUS_SZABLONY_APLIKACJI"))
 #: Kolekcja szablonów otwartych. Część z nich to nie witryny, tylko gotowe aplikacje
 #: (panele, dashboardy) — leżały tam od początku, ale narzędzie ich nie widziało, więc
 #: agent miał do dyspozycji dwa szablony zamiast kilkudziesięciu.
-KOLEKCJA = Path(os.environ.get("NEXUS_KOLEKCJA_WWW", "/danaco/programy/web/kolekcja"))
+KOLEKCJA = sciezka_programu("web", "kolekcja", nadpisanie=os.environ.get("NEXUS_KOLEKCJA_WWW"))
 #: Po tych określeniach w polu ``charakter`` poznajemy w kolekcji aplikację, a nie witrynę.
 CHARAKTER_APLIKACJI = frozenset({"aplikacja", "panel"})
 OPIS_SZABLONU = "danaco-szablon.json"

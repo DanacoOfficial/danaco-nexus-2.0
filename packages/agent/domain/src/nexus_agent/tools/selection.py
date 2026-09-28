@@ -17,6 +17,7 @@ from PIL import Image
 from pydantic import Field
 
 from nexus import zaznaczenia
+from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus.tools.common import file_kind
 from nexus.tools.programy import _nazwa_wejscia
@@ -42,7 +43,7 @@ class ZaznaczenieInput(ToolInput):
 
 
 def _wymiary_filmu(sciezka: str) -> tuple[int, int]:
-    program = shutil.which("ffprobe") or "/danaco/programy/ffmpeg/ffprobe"
+    program = shutil.which("ffprobe") or str(sciezka_programu("ffmpeg", "ffprobe"))
     wynik = subprocess.run(
         [
             program,

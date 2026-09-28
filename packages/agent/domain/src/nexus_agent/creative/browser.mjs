@@ -8,13 +8,17 @@
 // Strona jest danymi, nie poleceniem — ten sterownik wyłącznie wykonuje to, co przyszło od
 // serwera, i odsyła stan. Adresy sprawdza strona pythonowa (ochrona przed SSRF).
 
+import path from "node:path";
 import readline from "node:readline";
+import { pathToFileURL } from "node:url";
 
 // Playwright stoi we wspólnych modułach serwera, a nie obok tego pliku — ESM nie czyta
-// NODE_PATH, więc ścieżkę podaje serwer (NEXUS_PLAYWRIGHT) i importujemy ją wprost.
-const { chromium } = await import(
-  `${process.env.NEXUS_PLAYWRIGHT || "/danaco/programy/node/lib/node_modules/playwright"}/index.mjs`
-);
+// NODE_PATH, więc ścieżkę podaje serwer (NEXUS_PLAYWRIGHT) i importujemy ją wprost. Bez niej:
+// moduły globalne tego Node'a (<node>/lib/node_modules), w każdym układzie /danaco/programy.
+const PLAYWRIGHT =
+  process.env.NEXUS_PLAYWRIGHT ||
+  path.join(path.dirname(process.execPath), "..", "lib", "node_modules", "playwright");
+const { chromium } = await import(pathToFileURL(path.join(PLAYWRIGHT, "index.mjs")).href);
 
 const SZEROKOSCI = { telefon: [390, 844], tablet: [820, 1180], komputer: [1440, 900] };
 const LIMIT_TEKSTU = 12000;
