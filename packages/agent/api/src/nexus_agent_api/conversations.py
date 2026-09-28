@@ -26,6 +26,15 @@ DEFAULT_TITLE = "Nowa rozmowa"
 ACTIVE_STATUSES = ("queued", "running")
 
 
+def _liczba_zadan(liczba: int) -> str:
+    """„1 zadanie”, „4 zadania”, „8 zadań” — liczebnik w polskiej odmianie."""
+    if liczba == 1:
+        return "1 zadanie"
+    if liczba % 10 in (2, 3, 4) and liczba % 100 not in (12, 13, 14):
+        return f"{liczba} zadania"
+    return f"{liczba} zadań"
+
+
 class CreateConversation(BaseModel):
     title: str | None = Field(None, max_length=200)
 
@@ -402,8 +411,8 @@ async def send_message(
         zakres = " w całej grupie" if len(konta_limitu) > 1 else ""
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            f"Plan {limity.nazwa_planu} pozwala na {limity.zadania_rownolegle} "
-            f"{'zadanie' if limity.zadania_rownolegle == 1 else 'zadania'} naraz{zakres}. "
+            f"Plan {limity.nazwa_planu} pozwala na {_liczba_zadan(limity.zadania_rownolegle)} "
+            f"naraz{zakres}. "
             "Poczekaj na zakończenie albo przejdź na wyższy plan.",
         )
     run = Run(conversation_id=conversation_id)
