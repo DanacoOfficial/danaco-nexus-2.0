@@ -13,7 +13,9 @@ Co widać w środku:
 * z ``/etc`` wyłącznie wykaz ``ETC_DOZWOLONE`` (certyfikaty, kroje, konsolidator, DNS) oraz
   generowane ``passwd``, ``group`` i ``hosts`` — konfiguracji serwera i jego usług nie widać;
 * ``/danaco/programy`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
-  linters), bez którego moduł Kod nie miałby czym budować ani testować;
+  linters), bez którego moduł Kod nie miałby czym budować ani testować; pliki z sekretami
+  w nim (``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestrów) są zasłonięte
+  pustym plikiem (``pliki_sekretow``);
 * katalog projektu użytkownika, profil sesji CLI i katalog roboczy zadania — do zapisu.
 
 Czego nie widać: katalogu z kodem Nexusa, pozostałych projektów na serwerze, katalogu
@@ -35,10 +37,12 @@ import grp
 import logging
 import os
 import pwd
+import re
 import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -130,6 +134,53 @@ SYSTEM_LINKS = (
 )
 # Łańcuch narzędzi serwera: programy, nie dane. Bez tego moduł Kod nie ma czym pracować.
 TOOLCHAIN = Path("/danaco/programy")
+
+# --- pliki z sekretami w łańcuchu narzędzi -------------------------------------------------
+#
+# Łańcuch narzędzi jest montowany w całości, a leżą w nim wydania wzorcowe aplikacji z plikami
+# ``.env`` (hasła baz, klucze aplikacji), tokeny (``gh.env``) i dane logowania do rejestrów —
+# czytelne dla konta usługi, więc i dla agenta. Każdy taki plik jest w piaskownicy zasłonięty
+# pustym zwykłym plikiem (``pusty_plik``). Nie ``/dev/null``: urządzenie podpięte w miejsce pliku
+# daje przy odczycie „Permission denied”, a kopia katalogu wydania (``cp -r``) kończy się
+# błędem. Wzorce są jawne i wąskie, bo za szeroki zasłoniłby plik
+# potrzebny programowi: ``*token*`` trafia w ``tokenizer.json`` modeli, ``*secret*``
+# i ``*credential*`` — w kilkadziesiąt reguł semgrep (``secrets/…-secret.yaml``) i biblioteki
+# ``credentialStore`` serwera języka Kotlin, ``*klucz*`` — w program ``slowa-kluczowe``
+# i tablicę LUT, a większość ``.npmrc`` to ustawienia pnpm (``store-dir``, ``node-linker``),
+# które kopie wydań wzorcowych muszą zachować. Katalogi ``zasoby`` (publiczne szablony
+# i biblioteki kopiowane do projektów — ich ``.env`` pochodzą z otwartych repozytoriów)
+# i ``modele`` (wagi) nie są przeszukiwane.
+
+#: Nazwy plików, które zawsze są danymi logowania.
+SEKRETY_NAZWY = frozenset(
+    {
+        ".git-credentials",
+        ".netrc",
+        ".pypirc",
+        ".htpasswd",
+        "credentials.json",
+        "credentials.yml",
+        "credentials.yaml",
+        "client_secret.json",
+        "client_secrets.json",
+        "secrets.json",
+        "secrets.yml",
+        "secrets.yaml",
+    }
+)
+#: ``*.env`` i ``.env.*`` są konfiguracją z kluczami — poza konfiguracją samego narzędzia go.
+SEKRETY_ENV_WYJATKI = frozenset({"go.env"})
+#: Wzory konfiguracji bez wartości (kopiowane do projektów na start) zostają widoczne.
+SEKRETY_WZORY = (".example", ".sample", ".template", ".dist", ".schema")
+#: ``.npmrc`` zasłaniany tylko z danymi logowania do rejestru.
+NPMRC_LOGOWANIE = re.compile(r"_auth(?:token)?\s*=|_password\s*=|:username\s*=", re.IGNORECASE)
+#: Przeszukiwanie łańcucha: głębokość katalogów, katalogi pomijane, limit czasu i ważność wyniku.
+SEKRETY_GLEBOKOSC = 6
+SEKRETY_POMIJANE = frozenset({"node_modules", ".git", "__pycache__", "site-packages", "dist-packages"})
+#: Katalogi pierwszego poziomu łańcucha bez sekretów do zasłonięcia (patrz wyżej).
+SEKRETY_POMIJANE_KORZEN = frozenset({"zasoby", "modele"})
+SEKRETY_CZAS_S = 30.0
+SEKRETY_WAZNOSC_S = 600.0
 # Katalog z konfiguracją DNS systemd-resolved (``/etc/resolv.conf`` prowadzi do niego).
 DNS_RUNTIME = Path("/run/systemd/resolve")
 
@@ -205,6 +256,123 @@ def dostepna() -> bool:
     if wynik.returncode != 0:
         logger.warning("bwrap nie działa na tym systemie: %s", wynik.stderr.decode("utf-8", "replace")[:200])
     return wynik.returncode == 0
+
+
+def _npmrc_z_logowaniem(sciezka: Path) -> bool:
+    try:
+        tresc = sciezka.read_bytes()[:65_536].decode("utf-8", "replace")
+    except OSError:
+        # Plik, którego konto usługi nie przeczyta, i tak jest dla agenta pusty.
+        return True
+    return bool(NPMRC_LOGOWANIE.search(tresc))
+
+
+def plik_sekretu(sciezka: Path) -> bool:
+    """Czy plik łańcucha narzędzi jest sekretem do zasłonięcia (wzorce wyżej)."""
+    nazwa = sciezka.name.lower()
+    if nazwa in SEKRETY_NAZWY:
+        return True
+    if nazwa.endswith(SEKRETY_WZORY):
+        return False
+    if (nazwa.endswith(".env") and nazwa not in SEKRETY_ENV_WYJATKI) or nazwa.startswith(".env."):
+        return True
+    return nazwa == ".npmrc" and _npmrc_z_logowaniem(sciezka)
+
+
+def _szukaj_sekretow(korzen: Path) -> tuple[Path, ...]:
+    """Zwykłe pliki z sekretami w łańcuchu (bez dowiązań), z limitem głębokości i czasu."""
+    start = time.monotonic()
+    znalezione: list[Path] = []
+    for katalog, podkatalogi, pliki in os.walk(korzen):
+        if time.monotonic() - start > SEKRETY_CZAS_S:
+            logger.warning(
+                "Piaskownica: przeszukiwanie %s przerwane po %.0f s — lista sekretów niepełna.",
+                korzen,
+                SEKRETY_CZAS_S,
+            )
+            break
+        glebokosc = len(Path(katalog).relative_to(korzen).parts)
+        pomijane = SEKRETY_POMIJANE | SEKRETY_POMIJANE_KORZEN if glebokosc == 0 else SEKRETY_POMIJANE
+        podkatalogi[:] = (
+            [] if glebokosc >= SEKRETY_GLEBOKOSC else [n for n in podkatalogi if n not in pomijane]
+        )
+        for nazwa in pliki:
+            sciezka = Path(katalog) / nazwa
+            if not sciezka.is_symlink() and sciezka.is_file() and plik_sekretu(sciezka):
+                znalezione.append(sciezka)
+    logger.info(
+        "Piaskownica: %d plików z sekretami w %s zasłoniętych (przeszukanie %.1f s).",
+        len(znalezione),
+        korzen,
+        time.monotonic() - start,
+    )
+    return tuple(sorted(znalezione))
+
+
+_sekrety: dict[Path, tuple[float, tuple[Path, ...]]] = {}
+_sekrety_odswiezane: set[Path] = set()
+_blokada_sekretow = threading.Lock()
+
+
+def _odswiez_sekrety(korzen: Path) -> tuple[Path, ...]:
+    try:
+        lista = _szukaj_sekretow(korzen)
+    except OSError as blad:
+        logger.warning("Piaskownica: nie udało się przeszukać %s: %s", korzen, blad)
+        lista = ()
+    with _blokada_sekretow:
+        _sekrety[korzen] = (time.monotonic(), lista)
+        _sekrety_odswiezane.discard(korzen)
+    return lista
+
+
+def pliki_sekretow(korzen: Path | None = None) -> tuple[Path, ...]:
+    """Pliki z sekretami w łańcuchu narzędzi do zasłonięcia w piaskownicy.
+
+    Pierwsze wywołanie przeszukuje łańcuch (około sekundy); potem lista żyje
+    ``SEKRETY_WAZNOSC_S`` i odświeża się w tle, a do tego czasu obowiązuje poprzednia —
+    uruchomienie programu nie czeka na przeszukiwanie. Plik usunięty w międzyczasie
+    wypada z listy (``polecenie`` zasłania wyłącznie istniejące).
+    """
+    korzen = korzen or TOOLCHAIN
+    with _blokada_sekretow:
+        zapis = _sekrety.get(korzen)
+        swiezy = zapis is not None and time.monotonic() - zapis[0] < SEKRETY_WAZNOSC_S
+        w_tle = zapis is not None and not swiezy and korzen not in _sekrety_odswiezane
+        if w_tle:
+            _sekrety_odswiezane.add(korzen)
+    if zapis is None:
+        return _odswiez_sekrety(korzen)
+    if w_tle:
+        watek = threading.Thread(
+            target=_odswiez_sekrety, args=(korzen,), name="sekrety-piaskownicy", daemon=True
+        )
+        watek.start()
+    return zapis[1]
+
+
+def zapomnij_sekrety() -> None:
+    """Czyści zapamiętaną listę (następne wywołanie przeszuka łańcuch od nowa)."""
+    with _blokada_sekretow:
+        _sekrety.clear()
+        _sekrety_odswiezane.clear()
+
+
+def maskowanie_wlaczone() -> bool:
+    """Przełącznik ``NEXUS_PIASKOWNICA_MASKUJ_SEKRETY`` (domyślnie włączony; D10)."""
+    from nexus.config import get_settings
+
+    return get_settings().piaskownica_maskuj_sekrety
+
+
+def pusty_plik() -> Path:
+    """Pusty plik tylko do odczytu, którym piaskownica zasłania pliki z sekretami."""
+    plik = katalog_etc() / "pusty"
+    if not plik.is_file() or plik.stat().st_size:
+        plik.unlink(missing_ok=True)
+        plik.write_bytes(b"")
+        plik.chmod(0o444)
+    return plik
 
 
 def _katalogi_zapisu(zapis: tuple[Path, ...]) -> list[Path]:
@@ -359,6 +527,12 @@ def polecenie(
             args += ["--symlink", cel, dowiazanie]
     if TOOLCHAIN.is_dir():
         args += ["--ro-bind", str(TOOLCHAIN), str(TOOLCHAIN)]
+        if maskowanie_wlaczone():
+            # Po montażu łańcucha: pusty plik przykrywa plik z sekretem pod tą samą ścieżką.
+            pusty = str(pusty_plik())
+            for plik in pliki_sekretow(TOOLCHAIN):
+                if plik.is_file() and not plik.is_symlink():
+                    args += ["--ro-bind", pusty, str(plik)]
     for katalog in odczyt:
         if katalog and katalog.is_dir():
             pelna = katalog.resolve()

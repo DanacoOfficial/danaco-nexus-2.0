@@ -262,6 +262,10 @@ class Settings(BaseSettings):
     # Piaskownica procesu CLI (bwrap): agent widzi wyłącznie przestrzeń użytkownika,
     # nie kod Nexusa ani cudze projekty na serwerze. Wyłączać tylko do diagnostyki.
     agent_piaskownica: bool = True
+    # Pliki z sekretami w łańcuchu narzędzi (.env wydań wzorcowych, gh.env, dane logowania do
+    # rejestrów) zasłonięte w piaskownicy pustym plikiem. Wyłączać tylko, gdy maskowanie zabrało
+    # programowi potrzebny plik — do czasu poprawki wzorców (nexus/agent/piaskownica.py).
+    piaskownica_maskuj_sekrety: bool = True
     # Sieć piaskownicy procesu CLI i terminala modułu Kod: „posrednik” — bez sieci hosta,
     # internet wyłącznie przez pośrednika sieci; „host” — sieć hosta (--share-net), jak przed
     # KR-2, tylko jako wyjście awaryjne. Każda inna wartość działa jak „posrednik”.
