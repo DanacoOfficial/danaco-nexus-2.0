@@ -435,4 +435,4 @@ class SiteStore:
 
 def site_store(settings: Any, owner: uuid.UUID | None = None) -> SiteStore:
     """Magazyn stron według ustawień aplikacji, zawężony do konta, gdy podano ``owner``."""
-    return SiteStore(settings.data_dir / "strony", getattr(settings, "tworczy_site_max_mb", 200), owner)
+    return SiteStore(settings.strony_dir, getattr(settings, "tworczy_site_max_mb", 200), owner)

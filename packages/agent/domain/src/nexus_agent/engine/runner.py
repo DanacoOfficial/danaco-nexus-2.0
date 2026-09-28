@@ -965,7 +965,7 @@ class AgentRunner:
         session_id, resume, digest = await self._session_for(state, conversation)
         run_dir = settings.work_dir / f"cli-{state.run_id}"
         run_dir.mkdir(parents=True, exist_ok=True)
-        cwd = options.workspace or settings.data_dir / "agent"
+        cwd = options.workspace or settings.agent_dir
         cwd.mkdir(parents=True, exist_ok=True)
         config_path = run_dir / "mcp.json"
         command = build_command(settings, config_path, session_id, resume, options=options)
