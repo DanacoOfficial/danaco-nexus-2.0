@@ -151,6 +151,9 @@ class Skille:
     polecenia: dict[str, str]
     dziedziny: dict[str, str]
     opisy: dict[str, str]
+    #: Id skilli programów z ``UKRYTE`` — ``id_programu`` ich nie zwraca, więc nie trafiają do
+    #: indeksu ani do opisu programu, nawet przy błędnym mapowaniu w ``indeks.json``.
+    ukryte: frozenset[str] = frozenset()
 
     def id_programu(self, polecenie: str) -> str:
         return self.polecenia.get(klucz_polecenia(polecenie), "")
@@ -197,7 +200,10 @@ def skille(katalog: Path | None = None) -> Skille | None:
             polecenia[klucz_polecenia(polecenie)] = id_
     for id_ in obecne:
         polecenia.setdefault(klucz_polecenia(id_), id_)
-    return Skille(katalog, polecenia, dziedziny, opisy)
+    klucze_ukryte = {klucz_polecenia(nazwa) for nazwa in UKRYTE}
+    ukryte = frozenset(klucze_ukryte | {polecenia[klucz] for klucz in klucze_ukryte if klucz in polecenia})
+    polecenia = {klucz: id_ for klucz, id_ in polecenia.items() if klucz not in ukryte and id_ not in ukryte}
+    return Skille(katalog, polecenia, dziedziny, opisy, ukryte)
 
 
 # --- indeks programów do instrukcji agenta ---------------------------------------------------------
@@ -455,7 +461,9 @@ def indeks_dla_instrukcji(
             return indeks
     # Nawet najkrótsze opisy się nie mieszczą: twarda granica, obcięcie na całym wierszu.
     koniec = "\n" + UCIETY_INDEKS
-    return indeks[: indeks.rfind("\n", 0, max(0, limit_znakow - len(koniec)) + 1)].rstrip() + koniec
+    granica = indeks.rfind("\n", 0, max(0, limit_znakow - len(koniec)) + 1)
+    glowa = indeks[: max(granica, 0)].rstrip()
+    return glowa + koniec if glowa else UCIETY_INDEKS
 
 
 def liczba_programow(rejestr: Path | None = None) -> int:

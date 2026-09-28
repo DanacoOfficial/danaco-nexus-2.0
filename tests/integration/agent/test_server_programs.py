@@ -23,6 +23,7 @@ from nexus import programy_serwera
 from nexus.agent.prompt import system_prompt
 from nexus.doctor import check_programy_serwera
 from nexus.tools import UKRYTE_PRZED_AGENTEM, registry
+from nexus.tools import programy as programy_narzedzia
 
 #: Limit jednego argumentu polecenia w Linuksie (MAX_ARG_STRLEN) — instrukcja idzie w ``--system-prompt``.
 LIMIT_ARGUMENTU = 128 * 1024
@@ -135,6 +136,46 @@ def test_indeks_nie_obiecuje_tego_czego_run_program_nie_uruchomi(rejestr: Path) 
     # Obsługa serwera, silnik agenta i wpis bez programu na dysku nie trafiają do indeksu.
     assert "systemctl" not in indeks and "`claude`" not in indeks and "usuniety" not in indeks
     assert programy_serwera.liczba_programow() == 4
+
+
+def test_serwer_poczty_jest_ukryty_przed_agentem(rejestr: Path) -> None:
+    """Stalwart i stalwart-cli to obsługa serwera poczty (plan W3c pkt 7): poza indeksem i run_program."""
+    assert "stalwart" not in programy_serwera.indeks_dla_instrukcji()
+    assert "stalwart" not in programy_serwera.katalog_serwera()
+    for polecenie in ("stalwart", "stalwart-cli"):
+        assert programy_serwera.uruchamialny(polecenie) == "program niedostępny"
+        assert programy_serwera.dostep(polecenie).startswith("niedostępne")
+
+
+def test_ukryty_skill_nie_przecieka_przez_bledne_mapowanie(
+    rejestr: Path, programy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Mapowanie w indeks.json na skill programu ukrytego (np. node → claude) nie daje znacznika
+    w indeksie ani odsyłacza w opisie programu; sam program zostaje widoczny."""
+    skille = tmp_path / "skille"
+    for id_ in ("claude", "poczta-serwer"):
+        _program(skille / id_ / "SKILL.md", f"---\nname: {id_}\n---\n")
+    (skille / "indeks.json").write_text(
+        json.dumps({"polecenia": {"node": "claude", "stalwart": "poczta-serwer", "wget": "poczta-serwer"}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(programy_serwera, "SKILLE", skille)
+    wpisy = json.loads((rejestr / "media.json").read_text(encoding="utf-8"))
+    for nazwa in ("node", "wget"):
+        sciezka = _program(programy / "kod" / nazwa / "program" / nazwa)
+        wpisy["narzedzia"].append(
+            {"polecenie": nazwa, "sciezka": str(sciezka), "kategoria": "kod", "do_czego": f"Program {nazwa}."}
+        )
+    (rejestr / "media.json").write_text(json.dumps(wpisy), encoding="utf-8")
+
+    instrukcje = programy_serwera.skille()
+    assert instrukcje is not None and {"claude", "poczta-serwer"} <= instrukcje.ukryte
+    indeks = programy_serwera.indeks_dla_instrukcji()
+    assert "`node`" in indeks and "`wget`" in indeks
+    assert "claude" not in indeks and "poczta-serwer" not in indeks and "[s" not in indeks
+    for nazwa in ("node", "wget"):
+        wpis = next(w for w in wpisy["narzedzia"] if w["polecenie"] == nazwa)
+        assert "instrukcja" not in programy_narzedzia._opis_wpisu(wpis, instrukcje)
 
 
 def test_uslugi_nexusa_nie_sa_programami_agenta(
@@ -272,6 +313,23 @@ def test_indeks_ma_twarda_granice(tmp_path: Path, programy: Path, monkeypatch: p
     # Ostatnia pozycja przed dopiskiem jest całym wierszem indeksu z najkrótszymi opisami.
     pelne_wiersze = programy_serwera.indeks_dla_instrukcji(limit_znakow=10**9).splitlines()
     assert indeks.splitlines()[-2] in pelne_wiersze
+
+
+def test_twarda_granica_trzyma_takze_przy_bardzo_malym_limicie(
+    tmp_path: Path, programy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Gdy przed dopiskiem nie mieści się żaden cały wiersz, zostaje sam dopisek, nie cały indeks."""
+    katalog = tmp_path / "rejestr"
+    katalog.mkdir()
+    wpisy = []
+    for numer in range(50):
+        sciezka = _program(programy / "grafika" / f"p{numer}" / "program" / f"program-{numer}")
+        wpisy.append({"polecenie": sciezka.name, "sciezka": str(sciezka), "do_czego": f"Rzecz {numer}."})
+    (katalog / "duzo.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
+
+    indeks = programy_serwera.indeks_dla_instrukcji(limit_znakow=100)
+    assert indeks == programy_serwera.UCIETY_INDEKS
 
 
 def test_krotki_opis_nie_urywa_sie_w_pol_mysli() -> None:
