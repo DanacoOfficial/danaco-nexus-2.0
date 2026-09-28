@@ -7,10 +7,14 @@ Agent działa przez Claude Code CLI z własnym profilem projektu
 
 from __future__ import annotations
 
+import logging
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
@@ -41,6 +45,29 @@ class Settings(BaseSettings):
     redis_url: str = ""
     qdrant_url: str = "http://127.0.0.1:6335"
     qdrant_collection: str = "nexus_documents"
+    # Plik z kluczem API Qdranta (sam klucz, prawa 600); brak = połączenie bez klucza.
+    # Qdrant dostaje ten sam klucz w zmiennej QDRANT__SERVICE__API_KEY swojej jednostki.
+    qdrant_api_key_file: Path | None = None
+
+    @field_validator("qdrant_api_key_file", mode="before")
+    @classmethod
+    def _pusta_sciezka_to_brak(cls, wartosc: object) -> object:
+        """Pusta zmienna znaczy „bez klucza”, a nie ścieżkę ``Path("")``, czyli katalog bieżący."""
+        return None if wartosc in ("", None) else wartosc
+
+    @property
+    def qdrant_api_key(self) -> str:
+        """Klucz API Qdranta z pliku ``qdrant_api_key_file`` (pusty = połączenie bez klucza)."""
+        if self.qdrant_api_key_file is None:
+            return ""
+        try:
+            return self.qdrant_api_key_file.read_text(encoding="utf-8").strip()
+        except OSError as blad:
+            logger.warning(
+                "Nie można odczytać klucza API Qdranta z pliku %s: %s", self.qdrant_api_key_file, blad
+            )
+            return ""
+
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     tika_url: str = ""
     tika_app_jar: Path = Path("/danaco/programy/tika/tika-app-4.0.0.jar")
