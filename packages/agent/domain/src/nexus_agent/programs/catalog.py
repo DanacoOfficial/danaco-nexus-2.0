@@ -47,7 +47,7 @@ NIEURUCHAMIALNE: dict[str, str] = {
     **dict.fromkeys(
         ("htop", "jconsole", "rust-gdbgui", "audacity", "kdenlive", "shotcut"),
         "program wyłącznie interaktywny — użyj wsadowego z tej samej dziedziny "
-        "(top -b, melt dla projektów Kdenlive i Shotcut, sox i python-dzwiek dla dźwięku)",
+        "(top -b, melt dla projektów Kdenlive i Shotcut, sox i środowisko srodowiska/dzwiek dla dźwięku)",
     ),
     "ssh": "program sieciowy — piaskownica nie ma sieci",
 }

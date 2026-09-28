@@ -120,8 +120,9 @@ def test_odmowy_mowia_dlaczego(harness: ToolHarness) -> None:
         wywolaj(harness, "run_program", polecenie="docker")
     with pytest.raises(ToolError, match="wyłącznie interaktywny"):
         wywolaj(harness, "run_program", polecenie="kdenlive")
-    with pytest.raises(ToolError, match="nie ścieżkę"):
-        wywolaj(harness, "run_program", polecenie="/usr/bin/cat")
+    # Pełna ścieżka nie omija odmowy nazwy.
+    with pytest.raises(ToolError, match="obsługa samego serwera"):
+        wywolaj(harness, "run_program", polecenie="/usr/bin/docker")
     with pytest.raises(ToolError, match="Nie ma programu"):
         wywolaj(harness, "run_program", polecenie="nie-ma-takiego-programu")
 
@@ -157,8 +158,24 @@ def test_nazwy_plikow_tekstowych_bez_sciezek(harness: ToolHarness) -> None:
 def test_ciezkie_programy_ida_przez_kolejke() -> None:
     from nexus.tools.programy import _ciezki
 
-    assert _ciezki("python-awatar-musetalk") and _ciezki("sd-cpp") and _ciezki("blender")
-    assert not _ciezki("typst") and not _ciezki("bash")
+    assert _ciezki("sd-cpp") and _ciezki("blender") and _ciezki("/danaco/programy/bin/whisperx")
+    assert _ciezki("/danaco/programy/srodowiska/awatar-musetalk/bin/python")
+    # Ciężki model wołany ze skryptu bash też idzie przez kolejkę.
+    assert _ciezki("bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu")
+    assert _ciezki("/danaco/programy/srodowiska/wideo/bin/python", "/danaco/programy/practical-rife/x.py")
+    assert not _ciezki("typst") and not _ciezki("bash", "echo raport > wynik.txt")
+    assert not _ciezki("/danaco/programy/srodowiska/dzwiek/bin/python", "glosnosc.py")
+
+
+@wymaga_piaskownicy
+def test_program_podany_pelna_sciezka(harness: ToolHarness) -> None:
+    skrypt = ["-c", "echo $DISPLAY. > e.txt"]
+    wynik = wywolaj(harness, "run_program", polecenie="/usr/bin/bash", argumenty=skrypt)
+    assert wynik.files[0].path.read_text(encoding="utf-8").strip() == "."
+    with pytest.raises(ToolError, match="/danaco/programy"):
+        wywolaj(harness, "run_program", polecenie="/danaco/projekty/danaco-nexus/.env")
+    with pytest.raises(ToolError, match="Nie ma programu"):
+        wywolaj(harness, "run_program", polecenie="/danaco/programy/nie-ma-takiego")
 
 
 @wymaga_piaskownicy
