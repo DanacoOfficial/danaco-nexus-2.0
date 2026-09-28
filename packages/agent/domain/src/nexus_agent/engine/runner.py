@@ -453,6 +453,8 @@ def cli_w_piaskownicy(
     sesje = katalog_sesji(profil, cwd)
     sesje.mkdir(parents=True, exist_ok=True)
     srodowisko_w_srodku, potok = token_potokiem(srodowisko_cli(env))
+    # Ścieżka względna wskazywałaby w piaskownicy katalog projektu klienta, a nie tmpfs profilu.
+    srodowisko_w_srodku["CLAUDE_CONFIG_DIR"] = str(profil)
     try:
         owiniete = piaskownica.polecenie(
             piaskownica.znajdz_bwrap(),

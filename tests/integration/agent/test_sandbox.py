@@ -406,7 +406,7 @@ def test_polecenie_agenta_nie_dosiega_tokenu(tmp_path: Path) -> None:
     assert (settings.claude_profile_dir / "oauth-token").read_text(encoding="utf-8").strip() == TOKEN_PROBNY
 
 
-def test_profil_cli_pokazuje_tylko_sesje_tego_projektu(tmp_path: Path) -> None:
+def test_profil_cli_pokazuje_tylko_sesje_tego_projektu(tmp_path: Path, monkeypatch) -> None:
     """Profil CLI jest wspólny dla kont: cudze zapisy rozmów i pliki profilu nie są w zasięgu.
 
     Polecenie agenta widzi w profilu wyłącznie katalog sesji swojego projektu i może w nim pisać
@@ -414,7 +414,9 @@ def test_profil_cli_pokazuje_tylko_sesje_tego_projektu(tmp_path: Path) -> None:
     """
     from nexus.agent.runner import cli_environment, cli_w_piaskownicy, katalog_sesji
 
-    settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
+    # Profil ze ścieżką względną (domyślna ``dane/claude-profil``) też trafia do tmpfs, nie do projektu.
+    monkeypatch.chdir(tmp_path)
+    settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=Path("profil"))
     profil = settings.claude_profile_dir
     projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
     for katalog in (profil / "projects" / "-obce-konto-projekt", projekt, run_dir, gniazda):
@@ -428,7 +430,8 @@ def test_profil_cli_pokazuje_tylko_sesje_tego_projektu(tmp_path: Path) -> None:
     sesje = katalog_sesji(profil.resolve(), projekt)
     skrypt = (
         f"ls -A {profil.resolve()}/projects; cat {profil.resolve()}/.claude.json 2>/dev/null; "
-        f"echo zapis > {sesje}/nowa.jsonl && echo ZAPISANE"
+        f"echo zapis > {sesje}/nowa.jsonl && echo ZAPISANE; "
+        '[ "$CLAUDE_CONFIG_DIR" = "' + str(profil.resolve()) + '" ] && echo PROFIL-BEZWZGLEDNY'
     )
     polecenie, srodowisko, _ = cli_w_piaskownicy(
         settings,
@@ -440,5 +443,5 @@ def test_profil_cli_pokazuje_tylko_sesje_tego_projektu(tmp_path: Path) -> None:
         lacze=None,
     )
     wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
-    assert wynik.stdout.split() == [sesje.name, "ZAPISANE"], wynik.stdout + wynik.stderr
+    assert wynik.stdout.split() == [sesje.name, "ZAPISANE", "PROFIL-BEZWZGLEDNY"], wynik.stdout + wynik.stderr
     assert (sesje / "nowa.jsonl").read_text(encoding="utf-8") == "zapis\n"
