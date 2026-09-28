@@ -27,7 +27,9 @@ def test_narzedzia_przegladarki_sa_w_rejestrze() -> None:
 
 def test_narzedzia_zestawu_stron_sa_w_rejestrze() -> None:
     nazwy = set(registry.names())
-    assert {"site_kit_catalog", "site_from_kit"} <= nazwy
+    assert "site_kit_catalog" in nazwy
+    # Generator stron zniknął 28.09.2026: agent sam wybiera szablon i układa stronę.
+    assert not {"site_from_kit", "site_from_template"} & nazwy
 
 
 def test_opis_przegladarki_mowi_kiedy_jej_uzyc() -> None:

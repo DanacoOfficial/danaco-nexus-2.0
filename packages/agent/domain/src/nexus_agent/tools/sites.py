@@ -10,8 +10,8 @@ from __future__ import annotations
 from pydantic import Field
 
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
-from nexus.tools.kit_www import _uwagi_witryny
 from nexus.tworczy.strony import SiteError, SiteStore, check_file_path, site_store
+from nexus.tworczy.uwagi_witryny import uwagi_witryny as _uwagi_witryny
 
 SITE_FIELD = Field(description="Adres strony (np. 'kawiarnia-pod-lipami') z nagłówka [Strona: …] rozmowy.")
 

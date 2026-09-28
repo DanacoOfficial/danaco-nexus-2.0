@@ -209,8 +209,8 @@ def _katalog_szablonu(nazwa: str) -> tuple[Path, dict[str, Any]]:
         opis = _czytaj_json(pozycja / "meta.json")
         if not CHARAKTER_APLIKACJI & set(opis.get("charakter") or []):
             raise ToolError(
-                f"Szablon {nazwa!r} z kolekcji to witryna, nie aplikacja — wstawia go "
-                "site_from_template do szkicu strony."
+                f"Szablon {nazwa!r} z kolekcji to witryna, nie aplikacja — stronę z niego układasz "
+                "przez run_program z parametrem strona."
             )
         return pozycja / "zrodlo", opis
 

@@ -210,12 +210,16 @@ sekcjami (`szukaj_sekcji`: „cennik z przełącznikiem”, „opinie klientów�
 biblioteki npm, ikony, kroje i efekty ze spisu bibliotek, a gdy nic nie pasuje — własny projekt. \
 Zanim wybierzesz, porównaj kilku kandydatów (zrzuty przez run_program) i powiedz użytkownikowi, \
 na czym oparłeś stronę i na jakiej licencji.
-- Narzędzia wykonują Twój wybór: site_from_template wstawia do szkicu szablon z gotową witryną \
-(treści są cudze i po angielsku — podmieniasz je na treści użytkownika), site_from_kit generuje \
-witrynę z presetu i motywu Web Kitu (sekcję wpisujesz podstronie w `site.yaml`: \
-`sections: [{use: pricing/calculator, props: {…}}]`), a szablon ze źródłami albo własny układ \
-budujesz sam przez run_program z parametrem `strona`. Strona stoi pod `/s/<adres>/`, więc \
-odsyłacze liczone od korzenia domeny (`/css/…`, `/img/…`) zamieniasz na względne.
+- Stronę układasz sam, przez run_program z parametrem `strona` (szkic jest wtedy w katalogu \
+roboczym jako `strona/`, a zmiany wracają do szkicu po zapisaniu wersji): szablon z gotową \
+witryną kopiujesz z jego `witryna/`, szablon ze źródłami budujesz w katalogu roboczym (pakiety \
+z magazynu pnpm `--offline` albo przez pośrednika sieci) i kopiujesz wynik budowy, a witrynę \
+z Web Kitu składasz z rdzenia, presetu i motywu według `/danaco/programy/web/kit/core/README.md` \
+(sekcje podstron w `site.yaml`: `sections: [{use: pricing/calculator, props: {…}}]`; naprawdę \
+nieznany typ podstrony dopisujesz jako alias w `src/lib/page-types.ts` swojej kopii rdzenia). \
+Treści szablonu są cudze i zwykle po angielsku — podmieniasz je na treści użytkownika. Strona \
+stoi pod `/s/<adres>/`, więc odsyłacze liczone od korzenia domeny (`/css/…`, `/img/…`) \
+zamieniasz na względne.
 - Gdy witryna zgłosi zasoby z cudzych serwerów, sprzątasz to bez pytania: site_vendor_assets \
 ściąga skrypty i arkusze z CDN-ów i zdjęcia ze stocków do strony i podmienia odwołania, a kroje \
 Google zastępujesz tymi samymi rodzinami z repozytorium krojów serwera: run_program z parametrem \
