@@ -15,7 +15,7 @@ i każdą obsługuje nową turą. Scenariusz ``dopisek`` w połowie pracy czeka 
 ``FAKE_CLAUDE_SLEEP`` sekund na dopisek i wplata go w bieżącą turę.
 
 Sterowanie zmiennymi: ``FAKE_CLAUDE_SCENARIO`` (``tool``, ``agents``, ``text``,
-``sleep``, ``auth``, ``hang``, ``crash``, ``dopisek``), ``FAKE_CLAUDE_SLEEP`` (sekundy dla
+``sleep``, ``auth``, ``hang``, ``zuzycie``, ``crash``, ``dopisek``), ``FAKE_CLAUDE_SLEEP`` (sekundy dla
 ``sleep`` i ``dopisek``) i ``FAKE_CLAUDE_LOG`` (plik JSONL z argumentami wywołań).
 """
 
@@ -325,6 +325,27 @@ def main() -> int:
         match = re.search(r"file_id: ([0-9a-f-]{36})", prompt)
         assert match, prompt
         agents_scenario(session, option(args, "--mcp-config"), match.group(1))
+    if scenario == "zuzycie":
+        # Tura bez wyniku ze zużyciem w odpowiedziach modelu: ta sama odpowiedź przychodzi
+        # dwa razy (tak robi CLI), potem druga; razem 80 tys. żetonów wejścia i 4 tys. wyjścia.
+        zuzycie = {"input_tokens": 40_000, "output_tokens": 2_000, "cache_read_input_tokens": 0}
+        for ident in ("msg_z1", "msg_z1", "msg_z2"):
+            out(
+                {
+                    "type": "assistant",
+                    "message": {
+                        "id": ident,
+                        "role": "assistant",
+                        "model": "claude-opus-5",
+                        "content": [{"type": "text", "text": "Liczę…"}],
+                        "usage": zuzycie,
+                    },
+                    "session_id": session,
+                    "parent_tool_use_id": None,
+                }
+            )
+        time.sleep(600)
+        return 0
     if scenario == "hang":
         text_block(session, 0, "Pracuję…")
         time.sleep(600)

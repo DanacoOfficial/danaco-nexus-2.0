@@ -842,6 +842,8 @@ class _RunState:
     #: Ostatnia tura skończyła się wynikiem, a nowa jeszcze nie ruszyła.
     po_wyniku: bool = False
     ostatnie_zdarzenie: float = field(default_factory=time.monotonic)
+    #: Zużycie wywołań modelu w trwającej turze (id odpowiedzi → usage); wynik tury je zastępuje.
+    zuzycie_tury: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 class AgentRunner:
@@ -932,7 +934,6 @@ class AgentRunner:
             prompt = "\n\n".join(_prompt_text(message) for message in prompt_messages) or _prompt_text(None)
             await self._run_cli(state, conversation, prompt, options, timeout)
             result = state.result or {}
-            usage = _usage_total(state.results or [result])
             if result.get("is_error") or result.get("subtype", "success") != "success":
                 status = "failed"
                 error_text = _result_error(result)
@@ -967,6 +968,9 @@ class AgentRunner:
                 f"Spróbuj jeszcze raz; jeśli wróci, podaj przy zgłoszeniu numer {str(run_id)[:8]}."
             )
             logger.exception("Błąd przebiegu %s", run_id)
+        # Poza blokiem `try`: anulowany, przerwany albo ucięty limitem przebieg też płaci
+        # za żetony, które zdążył zużyć, łącznie z niedokończoną turą.
+        usage = _zuzycie_przebiegu(state)
         async with self._db.session() as session:
             istnieje = await session.scalar(select(Run.id).where(Run.id == run_id))
         if istnieje is None:
@@ -1421,11 +1425,14 @@ class AgentRunner:
             if parent is None:
                 await self._stream_event(state, event.get("event") or {})
         elif kind == "assistant":
+            if parent is None:
+                _zapamietaj_zuzycie(state, event.get("message") or {})
             await self._assistant(state, event.get("message") or {}, parent)
         elif kind == "user":
             await self._tool_results(state, event.get("message") or {}, parent)
         elif kind == "result" and parent is None:
             state.results.append(event)
+            state.zuzycie_tury.clear()
             state.result = event
             state.po_wyniku = True
             await self._po_wyniku(state)
@@ -1697,6 +1704,26 @@ def _usage_total(results: list[dict[str, Any]]) -> dict[str, Any]:
             elif isinstance(value, int | float):
                 total[name] = total.get(name, 0) + value
     return total
+
+
+def _zapamietaj_zuzycie(state: _RunState, message: dict[str, Any]) -> None:
+    """Zużycie jednego wywołania modelu; tę samą odpowiedź CLI potrafi przysłać kilka razy."""
+    usage = message.get("usage")
+    if isinstance(usage, dict) and message.get("id"):
+        state.zuzycie_tury[str(message["id"])] = usage
+
+
+def _zuzycie_przebiegu(state: _RunState) -> dict[str, Any]:
+    """Zużycie przebiegu razem z bieżącą, niedokończoną turą (przerwanie, zatrzymanie)."""
+    tury = list(state.results)
+    if state.zuzycie_tury:
+        tura: dict[str, Any] = {}
+        for usage in state.zuzycie_tury.values():
+            for name, value in usage.items():
+                if isinstance(value, int | float):
+                    tura[name] = tura.get(name, 0) + value
+        tury.append({"usage": tura})
+    return _usage_total(tury)
 
 
 def _result_error(result: dict[str, Any]) -> str:

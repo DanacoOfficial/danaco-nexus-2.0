@@ -32,7 +32,19 @@ from nexus.agent.runner import (
     tool_display_name,
 )
 from nexus.config import Settings
-from nexus.db import Conversation, Database, Message, Run, RunEvent, Setting, StoredFile, ToolCall
+from nexus.db import (
+    ADMIN_OWNER,
+    Conversation,
+    Database,
+    Message,
+    Run,
+    RunEvent,
+    Setting,
+    StoredFile,
+    ToolCall,
+)
+from nexus.platnosci import kredyty
+from nexus.platnosci.kredyty import RuchKredytow
 from nexus.storage import FileStorage
 from nexus.tools import registry
 from nexus.worker import Worker
@@ -292,6 +304,32 @@ async def test_przebieg_usuniety_z_bazy_zatrzymuje_cli(
         assert await session.get(Run, run_id) is None
     zostale = [zadanie for zadanie in asyncio.all_tasks() - przed if not zadanie.done()]
     assert zostale == [], f"bieg zostawił niedokończone zadania: {zostale}"
+
+
+async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Zużycie znał dopiero wynik tury, więc anulowanie w jej trakcie kosztowało tylko opłatę
+    # minimalną. Odpowiedź modelu przysłana przez CLI dwa razy liczy się raz.
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "zuzycie"
+    )
+    await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
+    task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
+    for _ in range(100):
+        if log.exists():
+            break
+        await asyncio.sleep(0.1)
+    await asyncio.sleep(1.5)
+    async with database.session() as session:
+        await session.execute(update(Run).where(Run.id == run_id).values(cancel_requested=True))
+    await asyncio.wait_for(task, 30)
+    async with database.session() as session:
+        zmiany = (
+            await session.scalars(select(RuchKredytow.zmiana).where(RuchKredytow.run_id == run_id))
+        ).all()
+    # 80 tys. żetonów wejścia to 80 kredytów, 4 tys. wyjścia — 20.
+    assert list(zmiany) == [-100]
 
 
 def test_command_uses_whitelist_and_resume(tmp_path: Path) -> None:
