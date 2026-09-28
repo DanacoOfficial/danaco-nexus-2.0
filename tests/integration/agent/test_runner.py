@@ -508,6 +508,53 @@ def test_polecenie_cli_jest_owiniete_w_piaskownice(tmp_path: Path) -> None:
     assert str(projekt) in owiniete
 
 
+def test_piaskownica_domyslnie_bez_sieci_hosta(tmp_path: Path) -> None:
+    """KR-2: bez ``--share-net`` pętla zwrotna serwera (API, Qdrant, chmura) jest poza zasięgiem."""
+    from nexus.agent import piaskownica
+
+    domyslne = piaskownica.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,))
+    assert "--unshare-all" in domyslne and "--share-net" not in domyslne
+    awaryjne = piaskownica.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,), siec=True)
+    assert "--share-net" in awaryjne
+
+
+def test_lacze_daje_procesowi_posrednika_zamiast_sieci_hosta(tmp_path: Path) -> None:
+    """Jedna droga dla CLI, terminala Kod i run_program: katalog łącza, zmienne proxy, przekaźnik."""
+    from nexus.agent import piaskownica, posrednik_sieci
+
+    with posrednik_sieci.Lacze() as lacze:
+        owiniete = piaskownica.polecenie(
+            "bwrap",
+            ["claude", "-p"],
+            cwd=tmp_path,
+            zapis=(tmp_path,),
+            srodowisko_procesu={"PATH": "/usr/bin", "HTTPS_PROXY": "http://obcy:8080"},
+            posrednik=lacze,
+        )
+        with pytest.raises(ValueError, match="wykluczają"):
+            piaskownica.polecenie(
+                "bwrap", ["true"], cwd=tmp_path, zapis=(tmp_path,), siec=True, posrednik=lacze
+            )
+    assert "--share-net" not in owiniete
+    zmienne = {owiniete[i + 1]: owiniete[i + 2] for i, czesc in enumerate(owiniete) if czesc == "--setenv"}
+    assert zmienne["HTTPS_PROXY"] == zmienne["HTTP_PROXY"] == "http://127.0.0.1:3128", "przekaźnik wygrywa"
+    assert zmienne["NO_PROXY"] == "localhost,127.0.0.1,::1"
+    assert str(lacze.katalog) in owiniete, "katalog z gniazdem pośrednika zamontowany do zapisu"
+    # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
+    koniec = owiniete[owiniete.index("--") + 1 :]
+    assert koniec[0] == posrednik_sieci.POWLOKA and "przekaznik.py" in koniec[2]
+    assert koniec[-2:] == ["claude", "-p"]
+
+
+def test_siec_hosta_tylko_na_wyrazne_zadanie() -> None:
+    """``NEXUS_PIASKOWNICA_SIEC=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
+    from nexus.agent.runner import siec_hosta
+
+    assert siec_hosta(Settings()) is False
+    assert siec_hosta(Settings(piaskownica_siec=" Host ")) is True
+    assert siec_hosta(Settings(piaskownica_siec="hosta")) is False
+
+
 def test_ustawienie_wylacza_piaskownice_w_przebiegu() -> None:
     """Wyłącznik jest świadomą decyzją operatora, nie stanem domyślnym."""
     from nexus.agent.runner import piaskownica_wlaczona
