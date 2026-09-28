@@ -71,6 +71,8 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     ]
     (katalog / "media.json").write_text(json.dumps({"dzial": "media", "narzedzia": wpisy}), encoding="utf-8")
     monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
+    # Katalog w miniaturze zostaje miniaturą także tam, gdzie serwer ma instrukcje programów.
+    monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "skille-brak")
     return katalog
 
 
