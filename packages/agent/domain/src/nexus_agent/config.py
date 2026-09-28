@@ -43,7 +43,9 @@ class Settings(BaseSettings):
     claude_voice_effort: str = "low"
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
-    run_timeout_minutes: int = 120
+    # Doba na jedno zadanie: debugowanie i pisanie dużego kodu trwają nieraz kilkanaście godzin.
+    # Wcześniej kończą je kredyty klienta, bezczynność agenta albo usunięcie rozmowy.
+    run_timeout_minutes: int = 24 * 60
     # Przebieg bez żadnego zdarzenia CLI (odpowiedzi modelu, narzędzia) przez tyle sekund
     # jest kończony — np. agent zostawił w tle serwer podglądu i już nic nie robi.
     run_idle_s: int = 6 * 3600

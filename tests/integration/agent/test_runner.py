@@ -17,6 +17,7 @@ import uuid
 from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from conftest import render_text_image, write_image
@@ -1010,6 +1011,42 @@ def test_diagnostyka_widzi_zadania_stojace_w_kolejce(tmp_path: Path) -> None:
     ok, szczegoly = asyncio.run(sprawdz())
     assert ok is False
     assert "proces roboczy" in szczegoly
+
+
+def test_diagnostyka_kolejki_przy_dlugich_pracach(tmp_path: Path) -> None:
+    """Wznowiony przebieg i komplet zajętych miejsc to zwykła praca, nie martwy proces roboczy."""
+    from nexus.doctor import KOLEJKA_ALARM_MIN, check_kolejka
+
+    ustawienia = Settings(
+        data_dir=tmp_path / "dane",
+        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'kolejka.db').as_posix()}",
+        worker_concurrency=1,
+    )
+
+    async def dodaj(**pola: Any) -> None:
+        baza = Database(ustawienia.database_url)
+        await baza.create_schema()
+        async with baza.session() as sesja:
+            rozmowa = Conversation(title="Próba")
+            sesja.add(rozmowa)
+            await sesja.flush()
+            sesja.add(Run(conversation_id=rozmowa.id, **pola))
+        await baza.close()
+
+    async def sprawdz() -> tuple[bool, str]:
+        wynik = await check_kolejka(ustawienia)
+        return wynik.ok, wynik.detail
+
+    # Wznowiony po wydaniu: założony godziny temu, ale w kolejce dopiero od chwili.
+    dawno = utcnow() - timedelta(hours=5)
+    asyncio.run(dodaj(status="queued", created_at=dawno, heartbeat_at=utcnow(), wznowienia=1))
+    assert asyncio.run(sprawdz())[0] is True
+
+    # Zaległość przy komplecie zajętych miejsc: zadanie czeka na miejsce, nie na proces.
+    asyncio.run(dodaj(status="running", heartbeat_at=utcnow()))
+    asyncio.run(dodaj(status="queued", created_at=utcnow() - timedelta(minutes=KOLEJKA_ALARM_MIN + 10)))
+    ok, szczegoly = asyncio.run(sprawdz())
+    assert ok is True and "wolne miejsce" in szczegoly
 
 
 def test_diagnostyka_nie_przewraca_sie_na_jednej_kontroli(monkeypatch: pytest.MonkeyPatch) -> None:

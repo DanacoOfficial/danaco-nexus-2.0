@@ -84,7 +84,7 @@ async def recover_stale_runs(database: Database, worker_id: str = "", wznowien: 
         wznowione = await session.execute(
             update(Run)
             .where(*stare, Run.wznowienia < wznowien)
-            .values(status="queued", worker_id="", heartbeat_at=None, wznowienia=Run.wznowienia + 1)
+            .values(status="queued", worker_id="", heartbeat_at=utcnow(), wznowienia=Run.wznowienia + 1)
         )
         przerwane = await session.execute(
             update(Run)

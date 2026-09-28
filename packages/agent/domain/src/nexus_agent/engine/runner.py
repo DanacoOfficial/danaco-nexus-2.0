@@ -984,7 +984,7 @@ class AgentRunner:
             status, error_text = "cancelled", "Zadanie anulowane."
         except RunTimedOut:
             status = "failed"
-            error_text = f"Zadanie przekroczyło limit czasu ({timeout} min)."
+            error_text = f"Zadanie przekroczyło limit czasu ({_czas_slownie(timeout * 60)})."
         except RunInterrupted:
             if run.wznowienia < self._settings.run_resume_max:
                 # Restart procesu roboczego (np. wydanie): przebieg wraca do kolejki i po starcie
@@ -1058,8 +1058,9 @@ class AgentRunner:
             }
             if wznowienie:
                 # Dopiski zostają przy przebiegu: wznowiony przebieg dostarczy je na wejście CLI.
+                # `heartbeat_at` to tu chwila powrotu do kolejki (diagnostyka liczy od niej czekanie).
                 wartosci.update(
-                    finished_at=None, worker_id="", heartbeat_at=None, wznowienia=run.wznowienia + 1
+                    finished_at=None, worker_id="", heartbeat_at=utcnow(), wznowienia=run.wznowienia + 1
                 )
             await session.execute(update(Run).where(Run.id == run_id).values(**wartosci))
             nastepne = (
