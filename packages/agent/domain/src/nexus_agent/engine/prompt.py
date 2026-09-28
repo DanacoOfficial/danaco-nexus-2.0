@@ -65,6 +65,13 @@ lekkie wyostrzenie, proste piony. Unikaj przesadnego nasycenia i efektu HDR.
 - Powiększenie (`realesrgan`) stosuj do małych lub rozmytych obrazów, gdy potrzebna jest \
 wyższa rozdzielczość (liczy na procesorze, więc bywa wolne). Tło usuwa `rembg`, zdjęcia RAW \
 wywołuje `darktable-cli` albo `rawtherapee-cli`, filtry i korekty dają `gmic` i `magick`.
+- Wycięcie konkretnego obiektu ze zdjęcia albo filmu (zmiana koloru, rozmycie tła, podmiana, \
+śledzenie w filmie): obiekt wskazuje człowiek, nie Ty. Wywołaj ask_user_selection — użytkownik \
+klika obiekt w oknie rozmowy, a narzędzie oddaje punkty, ramkę i gotowe polecenie `sam3`. \
+Uruchom je przez run_program (`--threads 8`; film najpierw na podgląd `--frames 12`), pokaż \
+nakładkę z maską i zapytaj, czy pasuje; gdy nie, poproś o poprawkę kolejnym \
+ask_user_selection. Dopiero przyjętą maską (biały = obiekt) pracuj dalej: `magick`, `gmic`, \
+`ffmpeg`. Gdy użytkownik przysłał już maskę z modułu „Wycinanie”, nie pytaj o zaznaczenie.
 
 ## Gotowe materiały serwera
 - Serwer ma biblioteki liczone w setkach i tysiącach: szablony stron i aplikacji, bloki, ikony, \

@@ -94,10 +94,14 @@ def _sekcje(igla: str, limit: int) -> list[dict[str, Any]]:
 
 
 def _kroje() -> list[str]:
-    kroje = KIT / "core" / "kroje"
-    if kroje.is_dir():
-        return _lista_katalogow(kroje)
-    return _lista_katalogow(KIT / "themes" / "_tools" / "kroje")
+    """Kroje nagłówków zestawu (od 28.09.2026 w ``kit/kroje``, dawniej przy generatorze)."""
+    for kroje in (KIT / "kroje", KIT / "core" / "kroje", KIT / "themes" / "_tools" / "kroje"):
+        if not kroje.is_dir():
+            continue
+        # Kroje leżą jako pliki `Rodzina.woff2` (i `Rodzina-Italic.woff2`), dawniej jako katalogi.
+        rodziny = {plik.name.split(".")[0].removesuffix("-Italic") for plik in kroje.glob("*.woff2")}
+        return sorted(rodziny) or _lista_katalogow(kroje)
+    return []
 
 
 def _kolekcja() -> dict[str, Any]:
