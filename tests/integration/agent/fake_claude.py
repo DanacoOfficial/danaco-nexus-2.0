@@ -15,8 +15,13 @@ i każdą obsługuje nową turą. Scenariusz ``dopisek`` w połowie pracy czeka 
 ``FAKE_CLAUDE_SLEEP`` sekund na dopisek i wplata go w bieżącą turę.
 
 Sterowanie zmiennymi: ``FAKE_CLAUDE_SCENARIO`` (``tool``, ``agents``, ``text``,
-``sleep``, ``auth``, ``hang``, ``zuzycie``, ``tlo``, ``crash``, ``dopisek``), ``FAKE_CLAUDE_SLEEP``
+``sleep``, ``auth``, ``hang``, ``zuzycie``, ``tlo``, ``crash``, ``dopisek``, ``limit``), ``FAKE_CLAUDE_SLEEP``
 (sekundy dla ``sleep`` i ``dopisek``) i ``FAKE_CLAUDE_LOG`` (plik JSONL z argumentami wywołań).
+
+Scenariusz ``limit``: konto, którego token jest na liście ``FAKE_CLAUDE_LIMIT_TOKENY`` (po
+przecinku), odpowiada jak CLI po wyczerpaniu limitu (syntetyczna odpowiedź i wynik z błędem);
+``FAKE_CLAUDE_ZLE_TOKENY`` — jak po odrzuceniu tokenu. Pozostałe konta pracują jak w ``text``.
+Jak prawdziwe CLI atrapa zapisuje sesję w ``<CLAUDE_CONFIG_DIR>/projects/atrapa/<id>.jsonl``.
 """
 
 from __future__ import annotations
@@ -307,6 +312,33 @@ def main() -> int:
         }
     )
     echo(args, session, prompt)
+    if scenario == "limit":
+        projekty = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR", "."), "projects", "atrapa")
+        os.makedirs(projekty, exist_ok=True)
+        with open(os.path.join(projekty, f"{session}.jsonl"), "a", encoding="utf-8") as zapis:
+            zapis.write(json.dumps({"type": "user", "text": prompt}, ensure_ascii=False) + "\n")
+        token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "")
+        komunikat = ""
+        if token in os.environ.get("FAKE_CLAUDE_LIMIT_TOKENY", "").split(","):
+            komunikat = "You've hit your session limit · resets 7:50pm (UTC)"
+        elif token in os.environ.get("FAKE_CLAUDE_ZLE_TOKENY", "").split(","):
+            komunikat = "Failed to authenticate. API Error: 401 · Please run /login"
+        if komunikat:
+            out(
+                {
+                    "type": "assistant",
+                    "message": {
+                        "id": "msg_limit",
+                        "role": "assistant",
+                        "model": "<synthetic>",
+                        "content": [{"type": "text", "text": komunikat}],
+                    },
+                    "session_id": session,
+                    "parent_tool_use_id": None,
+                }
+            )
+            result(session, True, komunikat)
+            return 1
     if scenario == "auth":
         result(session, True, "Invalid API key · Please run /login")
         return 1
