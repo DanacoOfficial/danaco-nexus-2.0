@@ -127,8 +127,8 @@ def test_indeks_grupuje_programy_po_dziedzinach_nowego_ukladu(rejestr: Path) -> 
     assert sekcje[dziedziny["dokumenty"]] == ["`pandoc` Konwertuje dokumenty"]
     # Katalog serwery/ nowego układu (usługi do użycia w skrypcie agenta) to dziedzina „serwery”.
     assert sekcje[dziedziny["serwery"]] == ["`psql` Konsola SQL"]
-    # Program z pakietu systemu: w indeksie sama nazwa.
-    assert sekcje[dziedziny["system"]] == ["Też: `tar`"]
+    # Program z pakietu systemu też ma opis — w indeksie nie ma samych nazw.
+    assert sekcje[dziedziny["system"]] == ["`tar` Pakuje archiwa"]
     # Kolejność dziedzin z DZIEDZINY.
     assert list(sekcje) == [n for k, n in dziedziny.items() if n in sekcje]
 

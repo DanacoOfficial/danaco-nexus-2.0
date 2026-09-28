@@ -241,9 +241,11 @@ DZIEDZINA_DZIALU = {
 #: Górna granica indeksu w instrukcji (znaki). Opisy skracają się, aż indeks się zmieści.
 # Decyzja właściciela 28.09.2026: granica podniesiona z 14 000, gdy katalog urósł do ok. 1050
 # programów — przy 14 000 nie mieściły się nawet najkrótsze opisy i ok. 40% programów wypadało
-# z instrukcji. Opisów nie usuwa się nigdy; gdy katalog przerośnie granicę, test prawdziwego
-# katalogu zatrzymuje bramkę wydania i granicę trzeba podnieść (daleko do limitu argumentu CLI).
-MAX_INDEKSU = 36_000
+# z instrukcji. Opisów nie usuwa się nigdy (każdy program, także z pakietów systemu i środowisk
+# Pythona, ma w indeksie opis); 42 000 mieści opisy ok. 34 znaków. Gdy katalog przerośnie granicę,
+# test prawdziwego katalogu zatrzymuje bramkę wydania i granicę trzeba podnieść (daleko do limitu
+# argumentu CLI).
+MAX_INDEKSU = 42_000
 #: Ostatni wiersz indeksu obciętego do ``MAX_INDEKSU`` (katalog nie mieści się nawet z najkrótszymi opisami).
 UCIETY_INDEKS = "… (indeks ucięty — pozostałe programy znajdziesz przez server_programs)"
 #: Kolejne długości opisu programu w indeksie, od najdłuższej.
@@ -290,26 +292,6 @@ def _dziedzina_sciezki(sciezka: str) -> str:
     return ""
 
 
-#: Program z pakietu Pythona w środowisku dziedziny (``srodowiska/<nazwa>/bin`` w starym układzie,
-#: ``<dziedzina>/<program>/srodowisko/bin`` w nowym).
-_SRODOWISKO_PYTHONA = re.compile(r"/srodowisk(?:a/[^/]+|o)/bin/[^/]+$")
-
-
-def _tylko_nazwa(wpis: dict[str, Any]) -> bool:
-    """Program powszechnie znany albo pomocniczy: w indeksie wystarczy nazwa.
-
-    To programy z pakietów systemu (``cat``, ``tar``, ``dig``) i polecenia pakietów Pythona
-    ze środowisk dziedzin (``tqdm``, ``spacy``) bez własnej instrukcji — opis każdego z nich
-    podaje server_programs, a w instrukcji zajmowałyby połowę indeksu.
-    """
-    polecenie, sciezka = wpis["polecenie"], str(wpis.get("sciezka") or "")
-    if polecenie.startswith("python"):
-        return False
-    return not Path(os.path.realpath(sciezka)).is_relative_to(os.path.realpath(PROGRAMY)) or bool(
-        _SRODOWISKO_PYTHONA.search(sciezka)
-    )
-
-
 def dziedzina(wpis: dict[str, Any], instrukcje: Skille | None = None) -> str:
     """Dziedzina programu w indeksie: pole rejestru, katalog skilla, ścieżka, a na końcu dział."""
     jawna = str(wpis.get("dziedzina") or "")
@@ -344,11 +326,7 @@ def _krotko(tekst: str, limit: int) -> str:
 
 
 def _grupy(wpisy: list[dict[str, Any]], instrukcje: Skille | None) -> dict[str, list[dict[str, Any]]]:
-    """Programy do indeksu według dziedzin; aliasy (ten sam skill, ten sam opis) w jednej pozycji.
-
-    Programy, przy których wystarczy nazwa (``_tylko_nazwa``), trafiają do jednej pozycji dziedziny
-    bez opisu — na jej końcu.
-    """
+    """Programy do indeksu według dziedzin; aliasy (ten sam skill, ten sam opis) w jednej pozycji."""
     dziedziny: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
     for wpis in wpisy:
         polecenie = wpis["polecenie"]
@@ -358,12 +336,10 @@ def _grupy(wpisy: list[dict[str, Any]], instrukcje: Skille | None) -> dict[str, 
         opis = str(wpis.get("krotko") or wpis.get("do_czego") or "")
         if id_:
             klucz = ("skill", id_)
-        elif _tylko_nazwa(wpis):
-            klucz, opis = ("nazwy", ""), ""
         else:
             klucz = ("opis", _krotko(opis, 200).lower() or polecenie)
         grupa = dziedziny.setdefault(dziedzina(wpis, instrukcje), {}).setdefault(
-            klucz, {"nazwy": [], "skill": id_, "opis": opis, "tylko_nazwy": klucz[0] == "nazwy"}
+            klucz, {"nazwy": [], "skill": id_, "opis": opis}
         )
         grupa["nazwy"].append(polecenie)
         # Opis grupy skilla: program o nazwie skilla (``node`` dla npm i npx), a gdy takiego nie ma,
@@ -379,7 +355,7 @@ def _grupy(wpisy: list[dict[str, Any]], instrukcje: Skille | None) -> dict[str, 
                 )
     return {
         klucz: sorted(
-            grupy.values(), key=lambda g: (g["tylko_nazwy"], min(nazwa.lower() for nazwa in g["nazwy"]))
+            grupy.values(), key=lambda g: min(nazwa.lower() for nazwa in g["nazwy"])
         )
         for klucz, grupy in dziedziny.items()
     }
@@ -392,7 +368,7 @@ _SILNIK = re.compile(r"claude|anthropic|chatgpt|openai|gemini|deepseek|opus 5|so
 
 
 def _zwin(nazwy: list[str]) -> list[str]:
-    """Nazwy do wiersza „Też”: co najmniej trzy o wspólnym początku (3+ znaki) jako `początek*` (liczba)."""
+    """Nazwy grupy bez skilla: co najmniej trzy o wspólnym początku (3+ znaki) jako `początek*` (liczba)."""
     wynik: list[str] = []
     seria: list[str] = []
 
@@ -416,8 +392,6 @@ def _pozycja(grupa: dict[str, Any], limit: int) -> str:
     nazwy = sorted({nazwa for nazwa in grupa["nazwy"] if not _SILNIK.search(nazwa)}, key=str.lower)
     if not nazwy:
         return ""
-    if grupa["tylko_nazwy"]:
-        return "Też: " + " ".join(_zwin(nazwy))
     skill = grupa["skill"]
     if len(nazwy) > 3:
         wspolny = os.path.commonprefix(nazwy)
