@@ -52,6 +52,13 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
             "do_czego": "Usługi systemd.",
         },
         {"polecenie": "claude", "sciezka": str(program), "kategoria": "inne", "do_czego": "Silnik agenta."},
+        {"polecenie": "stalwart", "sciezka": str(program), "kategoria": "devops", "do_czego": "Poczta."},
+        {
+            "polecenie": "stalwart-cli",
+            "sciezka": str(program),
+            "kategoria": "devops",
+            "do_czego": "Konfiguracja serwera poczty.",
+        },
         {
             "polecenie": "usuniety",
             "sciezka": str(tmp_path / "nie-ma"),
@@ -76,6 +83,16 @@ def test_wykaz_nie_obiecuje_tego_czego_run_program_nie_uruchomi(rejestr: Path) -
     # Obsługa serwera, silnik agenta i wpis bez programu na dysku nie trafiają do wykazu.
     assert "systemctl" not in wykaz and "`claude`" not in wykaz and "usuniety" not in wykaz
     assert programy_serwera.liczba_programow() == 2
+
+
+def test_serwer_poczty_jest_ukryty_przed_agentem(rejestr: Path) -> None:
+    """Stalwart i stalwart-cli to obsługa serwera poczty (plan W3c pkt 7): poza wykazem i run_program."""
+    wykaz = programy_serwera.wykaz_dla_instrukcji()
+    assert "stalwart" not in wykaz
+    assert "stalwart" not in programy_serwera.katalog_serwera()
+    for polecenie in ("stalwart", "stalwart-cli"):
+        assert programy_serwera.uruchamialny(polecenie) == "program niedostępny"
+        assert programy_serwera.dostep(polecenie).startswith("niedostępne")
 
 
 def test_program_dopisany_do_katalogu_jest_w_instrukcji_od_razu(rejestr: Path, tmp_path: Path) -> None:

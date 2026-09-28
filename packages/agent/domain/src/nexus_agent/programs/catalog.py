@@ -32,8 +32,9 @@ NAZWY_DZIALOW = {
 }
 
 #: Programy, których agent nie widzi w spisie i nie uruchamia: silnik samego agenta
-#: (jego nazwa nie wychodzi do użytkownika) i obsługa kosza serwera.
-UKRYTE = frozenset({"claude", "danaco-kosz-fuse", "kosz-fuse (zrodlo)"})
+#: (jego nazwa nie wychodzi do użytkownika), obsługa kosza serwera i serwer poczty Stalwart
+#: z jego narzędziem administracyjnym — to obsługa serwera, nie narzędzie do pracy użytkownika.
+UKRYTE = frozenset({"claude", "danaco-kosz-fuse", "kosz-fuse (zrodlo)", "stalwart", "stalwart-cli"})
 
 #: Programy, których ``run_program`` nie uruchamia, z powodem dla modelu. Usługi (postgres,
 #: qdrant, valkey) są dozwolone — skrypt uruchamia je w tle i używa w tym samym wywołaniu;
