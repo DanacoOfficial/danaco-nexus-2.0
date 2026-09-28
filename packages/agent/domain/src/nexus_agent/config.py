@@ -8,6 +8,7 @@ Agent działa przez Claude Code CLI z własnym profilem projektu
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
@@ -126,6 +127,19 @@ class Settings(BaseSettings):
     session_days: int = 30
     cookie_secure: bool = True
     cookie_domain: str = ""
+    # Nazwa ciasteczka sesji aplikacji. Przedsionek dzieli z produkcją bazę sesji, więc pod tą
+    # samą nazwą uznałby ciasteczko produkcji (domena nadrzędna) za własne — ma więc własną
+    # nazwę i ciasteczko tylko dla swojego hosta (pusta NEXUS_COOKIE_DOMAIN).
+    cookie_name: str = "nexus_session"
+
+    @field_validator("cookie_name")
+    @classmethod
+    def _nazwa_ciasteczka(cls, wartosc: str) -> str:
+        """Pusta nazwa to nazwa domyślna; znaki spoza nazwy ciasteczka zatrzymują start usługi."""
+        nazwa = wartosc.strip() or "nexus_session"
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", nazwa):
+            raise ValueError(f"NEXUS_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
+        return nazwa
     public_url: str = ""
     login_attempts_per_15_min: int = 8
     #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
