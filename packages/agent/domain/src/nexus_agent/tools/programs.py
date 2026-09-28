@@ -3,11 +3,14 @@
 Na serwerze stoi ponad 500 programów (``/danaco/programy``), a agent w rozmowie widział tylko
 te, które miały własne narzędzie. Właściciel ustalił 27 września 2026, że Nexus ma mieć
 do użycia wszystkie, a 28 września — że agent nie dostaje gotowców robiących pracę za model:
-pełny wykaz programów ma w instrukcji (``nexus.agent.prompt``) i sam z nich korzysta tutaj.
-Domykają to dwa narzędzia:
+indeks programów ma w instrukcji (``nexus.agent.prompt``) i sam z nich korzysta tutaj.
+Domykają to trzy narzędzia:
 
 * ``server_programs`` — szczegóły z katalogu serwera: do czego służy program, kiedy go używać
   i przykład wywołania;
+* ``program_instrukcja`` — pełna instrukcja programu (skill z ``katalog/skille``: ``SKILL.md``,
+  a na żądanie plik z ``references/``), którą agent dociąga dopiero wtedy, gdy chce programu
+  użyć — w instrukcji systemowej zajmowałaby setki tysięcy znaków;
 * ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy bez
   sieci, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera i biblioteki systemu.
 
@@ -29,6 +32,7 @@ wywołane wprost; model uruchomiony ze skryptu ``bash`` omija ją.
 from __future__ import annotations
 
 import contextlib
+import difflib
 import fnmatch
 import hashlib
 import os
@@ -159,7 +163,7 @@ def _rdzen(slowo: str) -> str:
     return slowo
 
 
-def _opis_wpisu(wpis: dict[str, Any]) -> dict[str, Any]:
+def _opis_wpisu(wpis: dict[str, Any], instrukcje: programy_serwera.Skille | None = None) -> dict[str, Any]:
     polecenie = wpis["polecenie"]
     opis = {
         "polecenie": polecenie,
@@ -171,6 +175,8 @@ def _opis_wpisu(wpis: dict[str, Any]) -> dict[str, Any]:
     if wpis.get("kiedy_NIE_uzywac"):
         opis["kiedy_nie"] = wpis["kiedy_NIE_uzywac"]
     opis["przyklad"] = wpis.get("wywolanie") or f"{polecenie} --help (sposób użycia)"
+    if instrukcje is not None and (id_ := instrukcje.id_programu(polecenie)):
+        opis["instrukcja"] = f"program_instrukcja(nazwa='{id_}')"
     return opis
 
 
@@ -194,7 +200,7 @@ class SpisInput(ToolInput):
     "server_programs",
     """Spis programów serwera — ponad 500 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty
 i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Dla każdego programu podaje, do czego
-służy, kiedy go używać i przykład wywołania. Pełny wykaz masz w instrukcji; tu sprawdzasz szczegóły
+służy, kiedy go używać i przykład wywołania. Indeks masz w instrukcji; tu sprawdzasz szczegóły
 programu albo szukasz po zadaniu, zanim powiesz użytkownikowi, że czegoś nie umiesz.""",
     SpisInput,
 )
@@ -239,11 +245,137 @@ def server_programs(ctx: ToolContext, args: SpisInput) -> ToolResult:
         if punkty:
             trafienia.append((punkty, wpis))
     trafienia.sort(key=lambda para: (-para[0], para[1]["polecenie"].lower()))
-    wynik = [_opis_wpisu(wpis) for _punkty, wpis in trafienia[: args.limit]]
+    instrukcje = programy_serwera.skille()
+    wynik = [_opis_wpisu(wpis, instrukcje) for _punkty, wpis in trafienia[: args.limit]]
     return ToolResult(
         {"szukaj": args.szukaj, "znalezione": len(trafienia), "programy": wynik},
         f"Programy serwera: „{args.szukaj}” — {len(trafienia)} pozycji",
     )
+
+
+# --- instrukcja programu ---------------------------------------------------------------------------
+
+#: Najwięcej znaków instrukcji w jednej odpowiedzi; dłuższą model czyta dalej polem ``od``.
+MAX_INSTRUKCJI = 40_000
+#: Katalogi skilla, których pliki nie są instrukcją (próbki z testów autora skilla).
+POMIJANE_W_SKILLU = frozenset({"proby"})
+MAX_DODATKOWYCH = 50
+
+
+class InstrukcjaInput(ToolInput):
+    nazwa: str = Field(
+        min_length=1,
+        max_length=100,
+        description="Nazwa programu z indeksu (np. magick, darktable-cli, python (dzwiek)) albo id "
+        "instrukcji ze znacznika [s:id] (np. postgresql).",
+    )
+    plik: str = Field(
+        "",
+        max_length=160,
+        description="Plik dodatkowy instrukcji z listy `dodatkowe` (np. references/opcje.md). Puste — główna "
+        "instrukcja (SKILL.md).",
+    )
+    od: int = Field(
+        0, ge=0, le=10_000_000, description="Od którego znaku czytać (dalszy ciąg długiej instrukcji)."
+    )
+
+
+def _ukryte_instrukcje(instrukcje: programy_serwera.Skille) -> set[str]:
+    """Id instrukcji programów ukrytych przed agentem (silnik agenta, kosz, serwer poczty)."""
+    klucze = {programy_serwera.klucz_polecenia(nazwa) for nazwa in programy_serwera.UKRYTE}
+    return klucze | {instrukcje.id_programu(nazwa) for nazwa in programy_serwera.UKRYTE} - {""}
+
+
+def _katalog_instrukcji(instrukcje: programy_serwera.Skille, nazwa: str) -> tuple[str, Path]:
+    """Id i katalog skilla dla nazwy programu albo id; nazwa nigdy nie staje się ścieżką wprost."""
+    nazwa = nazwa.strip()
+    id_ = instrukcje.id_programu(nazwa)
+    if not id_ and programy_serwera.NAZWA_SKILLA.match(nazwa) and ".." not in nazwa:
+        id_ = nazwa if (instrukcje.katalog / nazwa / "SKILL.md").is_file() else ""
+    if not id_ or id_ in _ukryte_instrukcje(instrukcje):
+        podobne = difflib.get_close_matches(
+            programy_serwera.klucz_polecenia(nazwa),
+            sorted(set(instrukcje.polecenia) - _ukryte_instrukcje(instrukcje)),
+            n=5,
+        )
+        raise ToolError(
+            f"Nie ma instrukcji programu „{nazwa}”."
+            + (f" Podobne: {', '.join(podobne)}." if podobne else "")
+            + " Program bez znacznika [s] w indeksie opisuje server_programs, a jego opcje — `--help`."
+        )
+    return id_, instrukcje.katalog / id_
+
+
+def _plik_instrukcji(katalog: Path, id_: str, plik: str) -> Path:
+    """Plik .md wewnątrz katalogu skilla — ścieżka znormalizowana, bez wyjścia poza katalog."""
+    plik = plik.strip()
+    if not plik or plik == "SKILL.md":
+        sciezka = katalog / "SKILL.md"
+    else:
+        czesci = plik.split("/")
+        if "\\" in plik or plik.startswith("/") or any(czesc in ("", ".", "..") for czesc in czesci):
+            raise ToolError(
+                "Plik instrukcji podaj ścieżką względną z listy `dodatkowe`, np. references/opcje.md."
+            )
+        if not plik.lower().endswith(".md"):
+            raise ToolError("Instrukcja udostępnia tylko pliki .md — skrypty uruchamiasz przez run_program.")
+        sciezka = katalog / plik
+        if len(czesci) == 1 and not sciezka.is_file():
+            sciezka = katalog / "references" / plik
+    korzen = katalog.resolve()
+    prawdziwa = sciezka.resolve()
+    if not prawdziwa.is_relative_to(korzen) or not prawdziwa.is_file() or prawdziwa.suffix.lower() != ".md":
+        raise ToolError(f"Nie ma pliku {plik} w instrukcji {id_} — dostępne pliki podaje pole `dodatkowe`.")
+    return prawdziwa
+
+
+def _pliki_skilla(katalog: Path, wzorzec: str) -> list[str]:
+    """Pliki skilla (ścieżki względne) bez ukrytych i bez próbek autora, najwyżej ``MAX_DODATKOWYCH``."""
+    korzen = katalog.resolve()
+    pliki = []
+    for sciezka in sorted(katalog.rglob(wzorzec)):
+        wzgledna = sciezka.relative_to(katalog)
+        if any(czesc.startswith(".") or czesc in POMIJANE_W_SKILLU for czesc in wzgledna.parts):
+            continue
+        if not sciezka.resolve().is_relative_to(korzen):
+            continue
+        if sciezka.is_file() and wzgledna.as_posix() != "SKILL.md":
+            pliki.append(wzgledna.as_posix())
+    return pliki[:MAX_DODATKOWYCH]
+
+
+@registry.register(
+    "program_instrukcja",
+    """Pełna instrukcja programu serwera: jak go wywołać na tym serwerze, gotowe przepisy krok po kroku,
+ustawienia jakości, pułapki i sprawdzanie wyniku. Pobierz ją, zanim użyjesz programu ze znacznikiem [s]
+w indeksie (nazwa programu albo id ze znacznika [s:id]). Pole `dodatkowe` wymienia dłuższe materiały
+(references/…), które czytasz polem plik; skrypty pomocnicze z pola `skrypty` uruchamiasz przez
+run_program pełną ścieżką.""",
+    InstrukcjaInput,
+)
+def program_instrukcja(ctx: ToolContext, args: InstrukcjaInput) -> ToolResult:
+    instrukcje = programy_serwera.skille()
+    if instrukcje is None:
+        raise ToolError(
+            "Instrukcji programów nie ma jeszcze na tym serwerze. Opis i przykład wywołania programu podaje "
+            "server_programs, a wszystkie opcje — sam program (`--help`)."
+        )
+    id_, katalog = _katalog_instrukcji(instrukcje, args.nazwa)
+    sciezka = _plik_instrukcji(katalog, id_, args.plik)
+    tresc = sciezka.read_text(encoding="utf-8", errors="replace")
+    fragment = tresc[args.od : args.od + MAX_INSTRUKCJI]
+    plik = sciezka.relative_to(katalog.resolve()).as_posix()
+    dane: dict[str, Any] = {
+        "instrukcja": id_,
+        "plik": plik,
+        "znakow": len(tresc),
+        "tresc": fragment,
+        "dodatkowe": _pliki_skilla(katalog, "*.md"),
+        "skrypty": [f"{katalog}/{nazwa}" for nazwa in _pliki_skilla(katalog, "scripts/*")],
+    }
+    if args.od + MAX_INSTRUKCJI < len(tresc):
+        dane["ucieto"] = f"dalszy ciąg: program_instrukcja z od = {args.od + MAX_INSTRUKCJI}"
+    return ToolResult(dane, f"Instrukcja programu {id_}: {plik}")
 
 
 # --- uruchomienie ----------------------------------------------------------------------------------
@@ -604,7 +736,8 @@ pliki_tekstowe, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka pr
 skryptem bash; program okienkowy uruchom przez xvfb-run -a (Krita i Scribus: xvfb-run -a env
 QT_QPA_PLATFORM=xcb …; MuseScore bez ekranu: QT_QPA_PLATFORM=offscreen MU_QT_QPA_PLATFORM=offscreen); usługę
 (postgres, qdrant, valkey-server) uruchom w tle w tym samym skrypcie i zatrzymaj przed końcem; opcje
-sprawdzisz przez --help. Nazwę i przykład wywołania podaje server_programs.""",
+sprawdzisz przez --help. Nazwę i przykład wywołania podaje server_programs, a pełną instrukcję programu
+— program_instrukcja.""",
     UruchomInput,
 )
 def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
@@ -737,4 +870,4 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     )
 
 
-__all__ = ["run_program", "server_programs"]
+__all__ = ["program_instrukcja", "run_program", "server_programs"]
