@@ -64,6 +64,15 @@ class Settings(BaseSettings):
     # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
     # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
     run_resume_max: int = 10
+    # Pułap kredytów jednego zadania według planu konta, niezależny od salda: pary
+    # „klucz=kredyty” po przecinku — „gosc” (konto próbne bez rejestracji), „probny” (okres
+    # próbny i konto bez opłaconego planu), kod planu z katalogu i „*” dla pozostałych.
+    # Pusto albo 0 = bez pułapu. Strażnik przebiegu zatrzymuje zadanie z powodem „pulap”.
+    pulap_przebiegu: str = ""
+    # Konto próbne (bez rejestracji): krótszy limit czasu zadania i zadania badawczego w minutach;
+    # 0 = jak dla pozostałych kont (run_timeout_minutes, run_timeout_research_minutes).
+    gosc_run_timeout_minutes: int = 0
+    gosc_run_timeout_research_minutes: int = 0
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 
@@ -146,6 +155,18 @@ class Settings(BaseSettings):
     #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
     #: „Wejdź bez rejestracji” jest główną drogą wejścia ze strony produktu.
     goscie_na_adres: int = 20
+    # Sól skrótu adresu w liczniku kont próbnych w Valkey (adres IP nie leży tam jawnie).
+    # Pusta — sól wyprowadzona z ustawień instalacji; ustawiona — nie da się jej odgadnąć.
+    goscie_sol: str = ""
+
+    @property
+    def sol_gosci(self) -> str:
+        """Sól licznika kont próbnych: ``NEXUS_GOSCIE_SOL`` albo skrót ustawień tej instalacji."""
+        if self.goscie_sol:
+            return self.goscie_sol
+        import hashlib
+
+        return hashlib.sha256(f"{self.database_url}|{self.data_dir}".encode()).hexdigest()
 
     # --- moduł research ---
     # Pobieranie stron (web_fetch_page, zapis strony w bazie wiedzy): limity i czas oczekiwania.
