@@ -18,6 +18,8 @@ import os
 from pathlib import Path
 from typing import Any
 
+from nexus import sciezki_programow
+
 REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr"))
 NAZWY_DZIALOW = {
     "kod": "kod i języki",
@@ -36,6 +38,10 @@ NAZWY_DZIALOW = {
 #: z jego narzędziem administracyjnym — to obsługa serwera, nie narzędzie do pracy użytkownika.
 UKRYTE = frozenset({"claude", "danaco-kosz-fuse", "kosz-fuse (zrodlo)", "stalwart", "stalwart-cli"})
 
+#: Usługi, na których działa sam Nexus (ns341156): nie są narzędziami agenta, więc wpis katalogu
+#: z programem w tym katalogu — wprost albo przez dowiązanie — pomijamy bez względu na nazwę.
+USLUGI = sciezki_programow.USLUGI
+
 #: Programy, których ``run_program`` nie uruchamia, z powodem dla modelu. Usługi (postgres,
 #: qdrant, valkey) są dozwolone — skrypt uruchamia je w tle i używa w tym samym wywołaniu;
 #: tu zostaje obsługa samego serwera i programy wyłącznie okienkowe bez trybu wsadowego.
@@ -53,6 +59,11 @@ NIEURUCHAMIALNE: dict[str, str] = {
 }
 
 
+def usluga_nexusa(sciezka: str | os.PathLike[str]) -> bool:
+    """Program z katalogu usług samego Nexusa (``USLUGI``), także przez dowiązanie symboliczne."""
+    return Path(os.path.realpath(sciezka)).is_relative_to(os.path.realpath(USLUGI))
+
+
 def uruchamialny(polecenie: str) -> str:
     """Pusty napis, gdy ``run_program`` może uruchomić program; inaczej powód odmowy."""
     if polecenie in UKRYTE:
@@ -67,7 +78,8 @@ def dostep(polecenie: str) -> str:
 
 
 def wpisy_katalogu(rejestr: Path | None = None) -> list[dict[str, Any]]:
-    """Wpisy katalogu serwera, których program istnieje na dysku — bez ukrytych i bez powtórzeń.
+    """Wpisy katalogu serwera, których program istnieje na dysku — bez ukrytych, bez usług
+    samego Nexusa (``USLUGI``) i bez powtórzeń.
 
     Wpis bez programu na dysku pomija też generator indeksu serwera — to nieaktualny wpis,
     a nie coś, czego agent mógłby użyć.
@@ -84,6 +96,8 @@ def wpisy_katalogu(rejestr: Path | None = None) -> list[dict[str, Any]]:
         for wpis in dane.get("narzedzia", []) if isinstance(dane, dict) else []:
             polecenie, sciezka = wpis.get("polecenie"), wpis.get("sciezka")
             if not polecenie or not sciezka or polecenie in UKRYTE or not Path(sciezka).exists():
+                continue
+            if usluga_nexusa(sciezka):
                 continue
             # Ta sama nazwa bywa w katalogu dwa razy (uruchamiacz i plik .jar): wygrywa wykonywalny.
             obecny = wpisy.get(polecenie)
