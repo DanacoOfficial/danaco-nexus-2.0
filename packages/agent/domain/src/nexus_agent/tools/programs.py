@@ -35,7 +35,6 @@ import os
 import re
 import shutil
 import stat
-import tempfile
 import time
 import unicodedata
 import zipfile
@@ -105,18 +104,9 @@ MAX_TEKSTOW = 200_000
 MAX_WYJSCIA = 6000
 #: Wyjście programu idzie do plików w ukrytym katalogu domowym, a nie do potoku: potok
 #: trzymałby całe wyjście w pamięci procesu roboczego (``cat`` dużego pliku, ``yes``).
+#: Przekaźnik pośrednika sieci startuje wcześniej — w poleceniu z ``posrednik_sieci.Lacze``.
 POWLOKA = "/usr/bin/bash"
-#: Przed programem startuje przekaźnik pośrednika sieci (``127.0.0.1:3128`` w piaskownicy);
-#: program rusza dopiero, gdy przekaźnik słucha.
-PRZEKIERUJ = (
-    '/usr/bin/python3 "$HOME/przekaznik.py" "$POSREDNIK_GNIAZDO" 3128 >/dev/null 2>&1 & '
-    "for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/3128) 2>/dev/null && break; sleep 0.05; done; "
-    'exec "$0" "$@" >"$HOME/wyjscie.log" 2>"$HOME/bledy.log"'
-)
-POSREDNIK = f"http://127.0.0.1:{posrednik_sieci.PORT}"
-#: Gniazdo pośrednika w krótkim katalogu: ścieżka gniazda uniksowego ma limit 108 bajtów,
-#: a katalog zadania leży głęboko.
-KATALOG_GNIAZD_SIECI = Path(tempfile.gettempdir()) / "nexus-siec"
+PRZEKIERUJ = 'exec "$0" "$@" >"$HOME/wyjscie.log" 2>"$HOME/bledy.log"'
 #: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
 #: Proces roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie m.in. pythona,
 #: javy, blendera i narzędzi Rusta, a ``rustup`` bez ``RUSTUP_HOME`` nie wybierał wersji.
@@ -604,10 +594,6 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         # Piaskownica Chromium w Electronie wymaga uprawnień, których w bwrap nie ma.
         "ELECTRON_DISABLE_SANDBOX": "1",
         "PUB_CACHE": str(dom / ".pub-cache"),
-        # Sieć tylko przez pośrednika: adresy publiczne tak, usługi serwera nie.
-        **dict.fromkeys(("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"), POSREDNIK),
-        **dict.fromkeys(("NO_PROXY", "no_proxy"), "localhost,127.0.0.1,::1"),
-        "NODE_USE_ENV_PROXY": "1",
     }
     for nazwa, podkatalog in DO_ZAPISU.items():
         if nazwa in system:
@@ -615,18 +601,16 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     dodatkowe["PATH"] = f"{dom / '.bin'}:{_sciezka_programow()}"
     blokada_fluttera = dom / "flutter.lockfile"
     blokada_fluttera.touch()
-    (dom / "przekaznik.py").write_text(posrednik_sieci.PRZEKAZNIK, encoding="utf-8")
-    KATALOG_GNIAZD_SIECI.mkdir(parents=True, exist_ok=True, mode=0o700)
-    katalog_gniazda = Path(tempfile.mkdtemp(dir=KATALOG_GNIAZD_SIECI))
-    gniazdo = katalog_gniazda / "s.sock"
-    dodatkowe["POSREDNIK_GNIAZDO"] = str(gniazdo)
+    # Sieć tylko przez pośrednika: adresy publiczne na dozwolonych portach tak, usługi i adresy
+    # serwera nie — tą samą drogą, którą idą proces CLI agenta i terminal modułu Kod.
+    lacze = posrednik_sieci.Lacze()
     wywolanie = piaskownica.polecenie(
         bwrap,
         [POWLOKA, "-c", PRZEKIERUJ, program, *args.argumenty],
         cwd=katalog,
-        zapis=(katalog, katalog_gniazda),
+        zapis=(katalog,),
         odczyt=(PAMIEC_PODRECZNA,),
-        siec=False,
+        posrednik=lacze,
         srodowisko_procesu=piaskownica.srodowisko(dodatkowe),
         pliki=((blokada_fluttera, BLOKADA_FLUTTERA),),
         katalogi_tylko_odczyt=((projekt, katalog / KATALOG_PROJEKTU),) if projekt else (),
@@ -634,7 +618,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     kolejka = ciezki_model(ctx, f"Program {polecenie}") if _ciezki(polecenie) else contextlib.nullcontext()
     poczatek = time.monotonic()
     try:
-        with kolejka, posrednik_sieci.PosrednikSieci(gniazdo):
+        with kolejka, lacze:
             ctx.progress(f"Uruchamiam {polecenie}…")
             wynik = ctx.run_command(
                 wywolanie, timeout=args.limit_s, cwd=katalog, accepted_codes=WSZYSTKIE_KODY
@@ -643,7 +627,8 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         # Komunikat nazywa program, a nie piaskownicę, w której działał.
         raise ToolError(str(blad).replace(bwrap, polecenie)) from None
     finally:
-        shutil.rmtree(katalog_gniazda, ignore_errors=True)
+        # Katalog łącza znika także wtedy, gdy kolejka ciężkich modeli nie wpuściła programu.
+        lacze.zamknij()
     czas_s = round(time.monotonic() - poczatek, 1)
 
     wyjscie, bledy = _ogon_pliku(dom / "wyjscie.log"), _ogon_pliku(dom / "bledy.log")

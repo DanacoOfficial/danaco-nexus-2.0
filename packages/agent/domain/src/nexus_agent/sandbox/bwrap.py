@@ -18,8 +18,12 @@ Czego nie widać: katalogu z kodem Nexusa, pozostałych projektów na serwerze, 
 domowego producenta, kluczy, wydań, kopii i danych innych kont. Tych ścieżek nie da się
 odczytać ani wymienić, bo w tej przestrzeni montowań nie istnieją.
 
-Sieć zostaje włączona (``--share-net``): bez niej nie zadziałałby ani silnik modelu, ani
-narzędzia sieciowe. Ograniczenie poleceń sieciowych w trybie Kod nadal robią reguły CLI.
+Sieci hosta też nie widać (KR-2): proces dostaje własną, pustą przestrzeń sieciową, więc usługi
+na pętli zwrotnej serwera — API, Qdrant, chmura, API Caddy — są poza zasięgiem. Internet idzie
+wyłącznie przez pośrednika sieci (``posrednik_sieci.Lacze``), tą samą drogą dla procesu CLI
+agenta, terminala modułu Kod i ``run_program``. Sieć hosta (``--share-net``) zostaje wyjściem
+awaryjnym dla CLI i terminala (``NEXUS_PIASKOWNICA_SIEC=host``). Polecenia sieciowe w trybie Kod
+ograniczają dodatkowo reguły CLI.
 """
 
 from __future__ import annotations
@@ -30,6 +34,10 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from nexus.agent.posrednik_sieci import Lacze
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +101,8 @@ def dostepna() -> bool:
     if not program:
         return False
     try:
-        sprawdzenie = [program, "--unshare-all", "--share-net", "--ro-bind", "/usr", "/usr"]
+        # Bez ``--share-net``, jak domyślna piaskownica: sprawdzenie obejmuje własną przestrzeń sieciową.
+        sprawdzenie = [program, "--unshare-all", "--ro-bind", "/usr", "/usr"]
         for cel, dowiazanie in SYSTEM_LINKS:
             if Path(dowiazanie).is_symlink():
                 sprawdzenie += ["--symlink", cel, dowiazanie]
@@ -127,7 +136,8 @@ def polecenie(
     cwd: Path,
     zapis: tuple[Path, ...],
     odczyt: tuple[Path, ...] = (),
-    siec: bool = True,
+    siec: bool = False,
+    posrednik: Lacze | None = None,
     srodowisko_procesu: dict[str, str] | None = None,
     pliki: tuple[tuple[Path, Path], ...] = (),
     katalogi_tylko_odczyt: tuple[tuple[Path, Path], ...] = (),
@@ -136,9 +146,11 @@ def polecenie(
 
     ``zapis`` to katalogi, w których agent ma pracować (projekt, profil sesji, katalog
     roboczy zadania); ``odczyt`` to dodatkowe katalogi tylko do odczytu; ``siec`` wpuszcza
-    proces do sieci (potrzebne procesowi CLI, niepotrzebne programom liczącym na plikach);
-    ``srodowisko_procesu`` to komplet zmiennych widocznych w środku — bez niego wchodzi
-    sam wykaz z ``srodowisko()``; ``pliki`` to pary (plik zapisywalny, ścieżka w środku)
+    proces do sieci hosta — wyłącznie wyjście awaryjne, domyślnie przestrzeń sieciowa jest
+    pusta; ``posrednik`` (``posrednik_sieci.Lacze``) daje internet przez pośrednika: katalog
+    łącza do zapisu, zmienne ``HTTP(S)_PROXY`` i start przekaźnika przed poleceniem — nie łączy
+    się z ``siec``; ``srodowisko_procesu`` to komplet zmiennych widocznych w środku — bez niego
+    wchodzi sam wykaz z ``srodowisko()``; ``pliki`` to pary (plik zapisywalny, ścieżka w środku)
     dla programu, który musi pisać jeden plik w swoim katalogu tylko do odczytu (blokada
     Fluttera w ``bin/cache``) — cel musi istnieć; ``katalogi_tylko_odczyt`` to pary (katalog,
     punkt montowania w środku) — projekt modułu Kod widziany w katalogu roboczym ``run_program``,
@@ -146,6 +158,9 @@ def polecenie(
     się w piaskownicy pod tymi samymi ścieżkami, więc ani polecenie CLI, ani konfiguracja
     MCP nie wymagają tłumaczenia ścieżek.
     """
+    if siec and posrednik is not None:
+        # Przekaźnik w sieci hosta zająłby port pętli zwrotnej serwera i niczego by nie chronił.
+        raise ValueError("Sieć hosta i pośrednik sieci wykluczają się.")
     args = [
         program,
         "--unshare-all",
@@ -163,8 +178,8 @@ def polecenie(
         "--tmpfs",
         "/run",
     ]
-    # Sieć zostaje tam, gdzie jest potrzebna (proces CLI rozmawia z silnikiem modelu).
-    # Program, który tylko przelicza pliki, dostaje przestrzeń sieciową bez żadnego łącza.
+    # Domyślnie własna przestrzeń sieciowa bez łącza: pętla zwrotna serwera jest poza zasięgiem,
+    # a internet daje wyłącznie ``posrednik``. Sieć hosta tylko jako wyjście awaryjne.
     if siec:
         args.insert(2, "--share-net")
     # ``/etc/resolv.conf`` jest tu dowiązaniem do ``/run/systemd/resolve``; bez tego katalogu
@@ -183,7 +198,7 @@ def polecenie(
         if katalog and katalog.is_dir():
             pelna = katalog.resolve()
             args += ["--ro-bind", str(pelna), str(pelna)]
-    for katalog in _katalogi_zapisu(zapis):
+    for katalog in _katalogi_zapisu((*zapis, posrednik.katalog) if posrednik is not None else zapis):
         args += ["--bind", str(katalog), str(katalog)]
     # Po montowaniach tylko do odczytu: podpięcie pliku przykrywa jego odpowiednik z łańcucha.
     for zrodlo, cel in pliki:
@@ -195,7 +210,13 @@ def polecenie(
             args += ["--ro-bind", str(zrodlo.resolve()), str(cel)]
     # Ścieżki muszą być bezwzględne: w piaskownicy nie ma katalogu bieżącego procesu
     # roboczego, więc ścieżka względna wskazywałaby tam, gdzie nic nie zamontowano.
-    for nazwa, wartosc in (srodowisko_procesu or srodowisko()).items():
+    zmienne = dict(srodowisko_procesu or srodowisko())
+    if posrednik is not None:
+        # Adres przekaźnika wygrywa z tym, co przyszło z serwera — innego pośrednika w pustej
+        # przestrzeni sieciowej i tak nie widać.
+        zmienne.update(posrednik.zmienne)
+        polecenie_cli = posrednik.polecenie(polecenie_cli)
+    for nazwa, wartosc in zmienne.items():
         args += ["--setenv", nazwa, wartosc]
     args += ["--chdir", str(cwd.resolve()), "--"]
     return [*args, *polecenie_cli]

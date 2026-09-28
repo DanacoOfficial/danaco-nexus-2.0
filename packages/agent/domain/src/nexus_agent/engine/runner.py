@@ -40,7 +40,7 @@ from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
 from nexus import dopiski
-from nexus.agent import most_mcp, piaskownica
+from nexus.agent import most_mcp, piaskownica, posrednik_sieci
 from nexus.agent.prompt import SUBAGENT_PROMPT, system_prompt
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.config import Settings
@@ -340,6 +340,9 @@ def srodowisko_mcp(run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid
 #: ``NEXUS_*``: konfiguracja instalacji (adres bazy, ścieżki do plików z kluczem Stripe
 #: i hasłem chmury) nie jest agentowi do niczego potrzebna, a wypisuje się jednym
 #: poleceniem. Serwer narzędzi MCP stoi poza piaskownicą i ma swoje własne środowisko.
+#: Zmienne pośrednika sieci (``HTTPS_PROXY``, ``HTTP_PROXY`` i ``NO_PROXY`` na przekaźnik
+#: ``127.0.0.1:3128``) dokłada ``piaskownica.polecenie(…, posrednik=…)`` — po tym wykazie,
+#: więc nie da się ich odfiltrować, a Claude Code bierze z nich drogę do modelu.
 PRZEDROSTKI_CLI = ("CLAUDE_", "ANTHROPIC_", "MCP_", "GIT_", "DISABLE_", "MAX_MCP_")
 
 
@@ -351,6 +354,16 @@ def srodowisko_cli(env: dict[str, str]) -> dict[str, str]:
         if nazwa.startswith(PRZEDROSTKI_CLI) or nazwa in piaskownica.ZMIENNE_DOZWOLONE
     }
     return piaskownica.srodowisko(wybrane)
+
+
+def siec_hosta(settings: Settings) -> bool:
+    """Czy proces CLI i terminal modułu Kod dostają sieć hosta — wyjście awaryjne KR-2.
+
+    Domyślnie (``NEXUS_PIASKOWNICA_SIEC=posrednik``) piaskownica nie ma sieci hosta, a internet
+    idzie przez pośrednika. Sieć hosta włącza wyłącznie wartość ``host`` — literówka nie może
+    otworzyć pętli zwrotnej serwera.
+    """
+    return settings.piaskownica_siec.strip().lower() == "host"
 
 
 def katalog_cli(settings: Settings) -> Path:
@@ -971,6 +984,7 @@ class AgentRunner:
         command = build_command(settings, config_path, session_id, resume, options=options)
         env = cli_environment(settings, run_dir, code=options.mode == "code")
         most: most_mcp.MostMcp | None = None
+        lacze: posrednik_sieci.Lacze | None = None
         if piaskownica_wlaczona(settings):
             # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
             # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
@@ -982,33 +996,53 @@ class AgentRunner:
                 json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
                 encoding="utf-8",
             )
-            command = piaskownica.polecenie(
-                piaskownica.znajdz_bwrap(),
-                command,
-                cwd=cwd,
-                # Do środka wchodzą wyłącznie zmienne, bez których CLI nie ruszy —
-                # konfiguracja Nexusa (adres bazy, ścieżki do plików z kluczami) zostaje
-                # po tej stronie progu.
-                srodowisko_procesu=srodowisko_cli(env),
-                zapis=(cwd, settings.claude_profile_dir, run_dir, most.katalog_gniazda),
-                # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi —
-                # bez jej katalogu piaskownica nie miałaby czego uruchomić.
-                odczyt=(katalog_cli(settings),),
-            )
+            if not siec_hosta(settings):
+                # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
+                # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
+                lacze = posrednik_sieci.Lacze()
+            try:
+                command = piaskownica.polecenie(
+                    piaskownica.znajdz_bwrap(),
+                    command,
+                    cwd=cwd,
+                    # Do środka wchodzą wyłącznie zmienne, bez których CLI nie ruszy —
+                    # konfiguracja Nexusa (adres bazy, ścieżki do plików z kluczami) zostaje
+                    # po tej stronie progu.
+                    srodowisko_procesu=srodowisko_cli(env),
+                    zapis=(cwd, settings.claude_profile_dir, run_dir, most.katalog_gniazda),
+                    # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi —
+                    # bez jej katalogu piaskownica nie miałaby czego uruchomić.
+                    odczyt=(katalog_cli(settings),),
+                    siec=lacze is None,
+                    posrednik=lacze,
+                )
+            except BaseException:
+                if lacze is not None:
+                    lacze.zamknij()
+                raise
         else:
             config_path.write_text(
                 json.dumps(mcp_config(state.run_id, state.conversation_id, state.owner_id)), encoding="utf-8"
             )
-        process = await asyncio.create_subprocess_exec(
-            *command,
-            cwd=cwd,
-            env=env,
-            stdin=asyncio.subprocess.PIPE,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-            limit=STREAM_LINE_LIMIT,
-            start_new_session=True,
-        )
+        try:
+            if lacze is not None:
+                # Pośrednik słucha, zanim w piaskownicy ruszą przekaźnik i CLI. Start trwa
+                # ułamek milisekundy i nie oddaje pętli, więc przerwanie nie zastanie go w połowie.
+                lacze.otworz()
+            process = await asyncio.create_subprocess_exec(
+                *command,
+                cwd=cwd,
+                env=env,
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+                limit=STREAM_LINE_LIMIT,
+                start_new_session=True,
+            )
+        except BaseException:
+            if lacze is not None:
+                lacze.zamknij()
+            raise
         stderr_tail: deque[str] = deque(maxlen=STDERR_TAIL_LINES)
         cancel = asyncio.Event()
         watcher = asyncio.create_task(self._watch_cancel(state.run_id, cancel))
@@ -1069,6 +1103,8 @@ class AgentRunner:
             )
             if most is not None:
                 await most.zamknij()
+            if lacze is not None:
+                lacze.zamknij()
             _remove_tree(run_dir)
 
     async def _watch_cancel(self, run_id: uuid.UUID, cancel: asyncio.Event) -> None:

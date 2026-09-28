@@ -123,6 +123,15 @@ class Settings(BaseSettings):
     # Piaskownica procesu CLI (bwrap): agent widzi wyłącznie przestrzeń użytkownika,
     # nie kod Nexusa ani cudze projekty na serwerze. Wyłączać tylko do diagnostyki.
     agent_piaskownica: bool = True
+    # Sieć piaskownicy procesu CLI i terminala modułu Kod: „posrednik” — bez sieci hosta,
+    # internet wyłącznie przez pośrednika sieci; „host” — sieć hosta (--share-net), jak przed
+    # KR-2, tylko jako wyjście awaryjne. Każda inna wartość działa jak „posrednik”.
+    # run_program zawsze idzie przez pośrednika.
+    piaskownica_siec: str = "posrednik"
+    # Reguły pośrednika sieci piaskownicy: porty, na które łączy (po przecinku; pusto = żaden),
+    # i adresy albo sieci samego serwera, do których nie łączy — obok adresów jego interfejsów.
+    posrednik_porty: str = "80,443"
+    posrednik_adresy_wlasne: str = ""
     claude_web_tools: bool = True
     claude_subagent_model: str = ""
     agenci_max_podagentow: int = 15
