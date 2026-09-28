@@ -11,10 +11,11 @@ Domykają to trzy narzędzia:
 * ``program_instrukcja`` — pełna instrukcja programu (skill z ``katalog/skille``: ``SKILL.md``,
   a na żądanie plik z ``references/``), którą agent dociąga dopiero wtedy, gdy chce programu
   użyć — w instrukcji systemowej zajmowałaby setki tysięcy znaków;
-* ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy bez
-  sieci, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera i biblioteki systemu.
+* ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy z siecią
+  tylko przez pośrednika, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera
+  i biblioteki systemu.
 
-Granicy pilnuje piaskownica, nie wykaz programów — ``bash`` i ``python`` też są programami
+Granicy pilnuje piaskownica, nie indeks programów — ``bash`` i ``python`` też są programami
 serwera, więc wykaz odmów (``programy_serwera.NIEURUCHAMIALNE``) zatrzymuje tylko to, co
 w piaskownicy nie ma sensu (usługi w tle, programy wyłącznie okienkowe). Katalog domowy
 programu jest ukrytym podkatalogiem katalogu roboczego: wspólny dla kont zbierałby profile,
@@ -286,29 +287,43 @@ def _ukryte_instrukcje(instrukcje: programy_serwera.Skille) -> set[str]:
     return klucze | {instrukcje.id_programu(nazwa) for nazwa in programy_serwera.UKRYTE} - {""}
 
 
+def _widoczne_polecenia(instrukcje: programy_serwera.Skille) -> list[str]:
+    """Polecenia z instrukcją, które wolno podpowiedzieć — bez wskazujących instrukcję ukrytą."""
+    ukryte = _ukryte_instrukcje(instrukcje)
+    return sorted(
+        klucz for klucz, id_ in instrukcje.polecenia.items() if klucz not in ukryte and id_ not in ukryte
+    )
+
+
 def _katalog_instrukcji(instrukcje: programy_serwera.Skille, nazwa: str) -> tuple[str, Path]:
     """Id i katalog skilla dla nazwy programu albo id; nazwa nigdy nie staje się ścieżką wprost."""
     nazwa = nazwa.strip()
+    if "\x00" in nazwa:
+        raise ToolError("Nazwa programu nie może zawierać znaku NUL.")
     id_ = instrukcje.id_programu(nazwa)
     if not id_ and programy_serwera.NAZWA_SKILLA.match(nazwa) and ".." not in nazwa:
         id_ = nazwa if (instrukcje.katalog / nazwa / "SKILL.md").is_file() else ""
     if not id_ or id_ in _ukryte_instrukcje(instrukcje):
         podobne = difflib.get_close_matches(
-            programy_serwera.klucz_polecenia(nazwa),
-            sorted(set(instrukcje.polecenia) - _ukryte_instrukcje(instrukcje)),
-            n=5,
+            programy_serwera.klucz_polecenia(nazwa), _widoczne_polecenia(instrukcje), n=5
         )
         raise ToolError(
             f"Nie ma instrukcji programu „{nazwa}”."
             + (f" Podobne: {', '.join(podobne)}." if podobne else "")
             + " Program bez znacznika [s] w indeksie opisuje server_programs, a jego opcje — `--help`."
         )
-    return id_, instrukcje.katalog / id_
+    katalog = instrukcje.katalog / id_
+    # Katalog skilla będący dowiązaniem nie może prowadzić poza katalog skilli (także id z indeks.json).
+    if not katalog.resolve().is_relative_to(instrukcje.katalog.resolve()):
+        raise ToolError(f"Nie ma instrukcji programu „{nazwa}”.")
+    return id_, katalog
 
 
 def _plik_instrukcji(katalog: Path, id_: str, plik: str) -> Path:
     """Plik .md wewnątrz katalogu skilla — ścieżka znormalizowana, bez wyjścia poza katalog."""
     plik = plik.strip()
+    if "\x00" in plik:
+        raise ToolError("Nazwa pliku instrukcji nie może zawierać znaku NUL.")
     if not plik or plik == "SKILL.md":
         sciezka = katalog / "SKILL.md"
     else:
@@ -450,7 +465,7 @@ def _program(polecenie: str) -> str:
         if not sciezka.startswith(KATALOGI_PROGRAMOW):
             raise ToolError("Program podany ścieżką musi leżeć w /danaco/programy albo /usr/bin.")
         if not (os.path.isfile(sciezka) and os.access(sciezka, os.X_OK)):
-            raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w wykazie.")
+            raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w indeksie programów.")
         if programy_serwera.usluga_nexusa(sciezka):
             raise ToolError(f"{polecenie}: program niedostępny.")
         return sciezka

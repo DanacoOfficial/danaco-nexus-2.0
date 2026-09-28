@@ -165,10 +165,13 @@ def skille(katalog: Path | None = None) -> Skille | None:
     """
     katalog = katalog or SKILLE
     try:
+        korzen = katalog.resolve()
         obecne = {
             sciezka.name
             for sciezka in katalog.iterdir()
-            if NAZWA_SKILLA.match(sciezka.name) and (sciezka / "SKILL.md").is_file()
+            if NAZWA_SKILLA.match(sciezka.name)
+            and sciezka.resolve().is_relative_to(korzen)
+            and (sciezka / "SKILL.md").is_file()
         }
     except OSError:
         return None
@@ -216,8 +219,6 @@ DZIEDZINY = {
     "danaco": "Narzędzia Danaco",
     "system": "System, powłoka, dane",
 }
-#: Katalogi układu pod inną nazwą niż dziedzina: usługi do użycia w skrypcie to „serwery”.
-KATALOG_DZIEDZINY = {"uslugi": "serwery"}
 #: Dział rejestru → dziedzina, gdy nie zdradza jej ani skill, ani ścieżka programu
 #: (stary układ katalogów, programy z pakietów systemu).
 DZIEDZINA_DZIALU = {
@@ -233,6 +234,8 @@ DZIEDZINA_DZIALU = {
 }
 #: Górna granica indeksu w instrukcji (znaki). Opisy skracają się, aż indeks się zmieści.
 MAX_INDEKSU = 14_000
+#: Ostatni wiersz indeksu obciętego do ``MAX_INDEKSU`` (katalog nie mieści się nawet z najkrótszymi opisami).
+UCIETY_INDEKS = "… (indeks ucięty — pozostałe programy znajdziesz przez server_programs)"
 #: Kolejne długości opisu programu w indeksie, od najdłuższej.
 DLUGOSCI_OPISU = (48, 40, 34, 30, 26, 22, 18)
 #: Słowa, na których skrócony opis nie może się kończyć.
@@ -245,14 +248,12 @@ _ZAWIESZONE = frozenset(
 def _dziedzina_katalogu(wzgledna: str) -> str:
     """Dziedzina ścieżki względem ``PROGRAMY``: nowy układ wprost, stary przez mapę przeprowadzki."""
     pierwszy = wzgledna.split("/", 1)[0]
-    pierwszy = KATALOG_DZIEDZINY.get(pierwszy, pierwszy)
     if pierwszy in DZIEDZINY and pierwszy != "system":
         return pierwszy
     for nowa, stara in sciezki_programow.UKLAD.values():
         if Path(nowa).is_absolute() or not (wzgledna == stara or wzgledna.startswith(stara + "/")):
             continue
         dziedzina = nowa.split("/", 1)[0]
-        dziedzina = KATALOG_DZIEDZINY.get(dziedzina, dziedzina)
         return dziedzina if dziedzina in DZIEDZINY else ""
     return ""
 
@@ -446,8 +447,10 @@ def indeks_dla_instrukcji(
                 czesci.extend(_pozycja(grupa, dlugosc) for grupa in grupy[klucz])
         indeks = "\n".join(czesci)
         if len(indeks) <= limit_znakow:
-            break
-    return indeks
+            return indeks
+    # Nawet najkrótsze opisy się nie mieszczą: twarda granica, obcięcie na całym wierszu.
+    koniec = "\n" + UCIETY_INDEKS
+    return indeks[: indeks.rfind("\n", 0, max(0, limit_znakow - len(koniec)) + 1)].rstrip() + koniec
 
 
 def liczba_programow(rejestr: Path | None = None) -> int:

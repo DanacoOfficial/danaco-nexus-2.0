@@ -237,6 +237,29 @@ def test_indeks_skraca_opisy_az_sie_zmiesci(
             assert not wiersz.endswith((" i", " z", " w", ",", ":")), wiersz
 
 
+def test_indeks_ma_twarda_granice(tmp_path: Path, programy: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Gdy nawet najkrótsze opisy się nie mieszczą, indeks jest obcinany na całym wierszu."""
+    katalog = tmp_path / "rejestr"
+    katalog.mkdir()
+    wpisy = []
+    for numer in range(200):
+        sciezka = _program(
+            programy / "grafika" / f"p{numer}" / "program" / f"bardzo-dluga-nazwa-programu-{numer}"
+        )
+        wpisy.append(
+            {"polecenie": sciezka.name, "sciezka": str(sciezka), "do_czego": f"Rzecz numer {numer}."}
+        )
+    (katalog / "duzo.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
+
+    indeks = programy_serwera.indeks_dla_instrukcji(limit_znakow=2_000)
+    assert len(indeks) <= 2_000
+    assert indeks.endswith(programy_serwera.UCIETY_INDEKS)
+    # Ostatnia pozycja przed dopiskiem jest całym wierszem indeksu z najkrótszymi opisami.
+    pelne_wiersze = programy_serwera.indeks_dla_instrukcji(limit_znakow=10**9).splitlines()
+    assert indeks.splitlines()[-2] in pelne_wiersze
+
+
 def test_krotki_opis_nie_urywa_sie_w_pol_mysli() -> None:
     krotko = programy_serwera._krotko
     assert (
