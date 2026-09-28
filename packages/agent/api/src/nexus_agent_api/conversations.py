@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 import uuid
 from typing import Any
 
@@ -24,6 +25,10 @@ router = APIRouter(
 
 DEFAULT_TITLE = "Nowa rozmowa"
 ACTIVE_STATUSES = ("queued", "running")
+#: Tyle usuwana rozmowa czeka, aż proces roboczy zatrzyma jej zadanie. Zwykle trwa to
+#: kilka sekund: prośba jest odczytywana co sekundę, a CLI ma 5 s na zakończenie.
+ZATRZYMANIE_PRZED_USUNIECIEM_S = 20.0
+ZATRZYMANIE_CO_S = 0.5
 
 
 class CreateConversation(BaseModel):
@@ -143,20 +148,15 @@ async def rename_conversation(
 async def delete_conversation(
     conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
-    """Usuwa rozmowę wraz z jej plikami i wpisami w bazie wiedzy."""
+    """Usuwa rozmowę wraz z jej plikami i wpisami w bazie wiedzy; trwające zadanie zatrzymuje."""
     database = _database(request)
     storage: FileStorage = request.app.state.storage
     await _conversation(database, conversation_id, owner)
-    async with database.session() as session:
-        busy = await session.scalar(
-            select(func.count())
-            .select_from(Run)
-            .where(Run.conversation_id == conversation_id, Run.status.in_(ACTIVE_STATUSES))
+    if not await _zatrzymaj_zadania(database, conversation_id):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Zadanie rozmowy jeszcze się zatrzymuje – usuń ją ponownie za chwilę."
         )
-        if busy:
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "Rozmowa ma trwające zadanie – najpierw je zatrzymaj."
-            )
+    async with database.session() as session:
         files = (
             await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
         ).all()
@@ -169,6 +169,38 @@ async def delete_conversation(
         knowledge = request.app.state.knowledge
         await asyncio.to_thread(lambda: [knowledge.delete(file_id) for file_id in indexed])
     return {"ok": True}
+
+
+async def _zatrzymaj_zadania(database: Database, conversation_id: uuid.UUID) -> bool:
+    """Zatrzymuje zadania usuwanej rozmowy; ``True``, gdy żadne już nie trwa.
+
+    Usunięcie rozmowy znaczy, że wyniku nikt nie odbierze, więc zadanie jest anulowane,
+    zamiast blokować usunięcie. Anulowanie kończy CLI, a z nim piaskownicę ze wszystkim,
+    co agent zostawił w tle. Zadanie z kolejki znika od razu; trwające zamyka proces
+    roboczy, a usunięcie czeka na zapis tego zamknięcia (w tym naliczenie kredytów).
+    """
+    async with database.session() as session:
+        await session.execute(
+            update(Run)
+            .where(Run.conversation_id == conversation_id, Run.status == "queued")
+            .values(status="cancelled", error="Zadanie anulowane.")
+        )
+        await session.execute(
+            update(Run)
+            .where(Run.conversation_id == conversation_id, Run.status == "running")
+            .values(cancel_requested=True)
+        )
+    koniec = time.monotonic() + ZATRZYMANIE_PRZED_USUNIECIEM_S
+    while True:
+        async with database.session() as session:
+            trwajace = await session.scalar(
+                select(func.count())
+                .select_from(Run)
+                .where(Run.conversation_id == conversation_id, Run.status.in_(ACTIVE_STATUSES))
+            )
+        if not trwajace or time.monotonic() >= koniec:
+            return not trwajace
+        await asyncio.sleep(ZATRZYMANIE_CO_S)
 
 
 def build_turns(
