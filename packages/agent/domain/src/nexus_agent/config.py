@@ -228,6 +228,11 @@ class Settings(BaseSettings):
     # świadomym przyjęciem sprawy, a nie jej zamiataniem. Wykaz sprzeczności zostaje
     # w dokumentach zgodności niezależnie od tego ustawienia.
     licencje_przyjete: str = ""
+    # --- wydania ---
+    # Katalog aplikacji w układzie ns341156 (np. /danaco/nexus/aplikacja: wersje/, przedsionek/,
+    # produkcja/). Pusty = wydania w repozytorium (wydania/wersje), jak na starym serwerze.
+    # Ten sam parametr czytają skrypty deploy/wydania/*.sh.
+    aplikacja_dir: str = ""
 
 
 @lru_cache
