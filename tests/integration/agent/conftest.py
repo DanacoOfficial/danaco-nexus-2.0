@@ -174,13 +174,15 @@ def pytest_configure(config: pytest.Config) -> None:
 
 
 # Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji
-# w testach: domena ciasteczka, adresy publiczne, klucze usług zewnętrznych.
+# w testach: domena ciasteczka, adresy publiczne, klucze usług zewnętrznych, katalog
+# dzienników (bez niego dzienniki idą za `data_dir` testu, czyli do katalogu tymczasowego).
 PRODUCTION_ONLY_SETTINGS = (
     "NEXUS_COOKIE_DOMAIN",
     "NEXUS_PUBLIC_URL",
     "NEXUS_CHMURA_PUBLIC_URL",
     "NEXUS_COOKIE_SECURE",
     "NEXUS_VOICE_GOOGLE_KEY_FILE",
+    "NEXUS_LOGI_DIR",
 )
 
 

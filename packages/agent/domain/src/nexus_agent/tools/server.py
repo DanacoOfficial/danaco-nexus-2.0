@@ -179,7 +179,7 @@ class ToolServer:
 def main() -> None:
     """Punkt wejścia serwera MCP."""
     settings = get_settings()
-    configure_logging(settings.data_dir / "logs", "mcp", logging.WARNING, console=False, rotate=False)
+    configure_logging(settings.logi_dir, "mcp", logging.WARNING, console=False, rotate=False)
     asyncio.run(ToolServer().serve())
 
 

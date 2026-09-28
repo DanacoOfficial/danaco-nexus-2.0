@@ -10,7 +10,13 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+#: Katalog projektu na starym serwerze — tylko wartość domyślna ścieżek occ i kluczy poniżej,
+#: żeby tamta instalacja działała bez zmian. Nowy układ trzyma kod, klucze i dane osobno,
+#: więc podaje te ścieżki w konfiguracji wprost (``.env.example``).
+KATALOG_STAREGO_SERWERA = Path("/danaco/projekty/danaco-nexus")
 
 
 class Settings(BaseSettings):
@@ -21,6 +27,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://nexus@127.0.0.1:5433/nexus"
     data_dir: Path = Path("dane/app")
     static_dir: Path = Path("frontend/dist")
+    # Dzienniki API, procesu roboczego i serwera MCP; bez NEXUS_LOGI_DIR — ``<data_dir>/logs``.
+    logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 
     claude_bin: str = "claude"
     claude_profile_dir: Path = Path("dane/claude-profil")
@@ -50,12 +58,12 @@ class Settings(BaseSettings):
     chmura_public_url: str = ""
     chmura_user: str = "admin"
     chmura_token_file: Path = Path("dane/app/chmura-token")
-    chmura_occ: Path = Path("/danaco/projekty/danaco-nexus/deploy/chmura/occ.sh")
+    chmura_occ: Path = KATALOG_STAREGO_SERWERA / "deploy/chmura/occ.sh"
     realesrgan_dir: Path = Path("/danaco/programy/realesrgan")
     voice_stt_model_dir: Path = Path("/danaco/programy/modele/whisper-large-v3-turbo")
     voice_tts_dir: Path = Path("/danaco/programy/modele/piper")
     voice_default: str = ""
-    voice_google_key_file: Path = Path("/danaco/projekty/danaco-nexus/dane/app/google-api-key")
+    voice_google_key_file: Path = KATALOG_STAREGO_SERWERA / "dane/app/google-api-key"
     voice_threads: int = 16
     voice_warm_up: bool = True
     whisper_python: str = "/danaco/programy/srodowiska/mowa/bin/python"
@@ -82,9 +90,7 @@ class Settings(BaseSettings):
     research_searxng_url: str = ""
     # Opcjonalny klucz API Semantic Scholar (wyższy limit zapytań); zapisuje go
     # deploy/zapisz-klucz-semantic-scholar.sh. Brak pliku = zapytania bez klucza.
-    research_semantic_scholar_key_file: Path = Path(
-        "/danaco/projekty/danaco-nexus/dane/app/semantic-scholar-key"
-    )
+    research_semantic_scholar_key_file: Path = KATALOG_STAREGO_SERWERA / "dane/app/semantic-scholar-key"
     # --- moduł biuro ---
     # Poczta: plik z loginem, hasłem i serwerami (deploy/zapisz-poczte.sh; ścieżka względna = w data_dir).
     poczta_config_file: Path = Path("poczta.json")

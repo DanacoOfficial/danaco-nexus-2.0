@@ -209,7 +209,7 @@ class Worker:
 async def main() -> None:
     """Uruchamia proces roboczy z obsługą sygnałów zakończenia."""
     settings = get_settings()
-    configure_logging(settings.data_dir / "logs", "worker")
+    configure_logging(settings.logi_dir, "worker")
     worker = Worker(settings)
     loop = asyncio.get_running_loop()
     for signum in (signal.SIGTERM, signal.SIGINT):
