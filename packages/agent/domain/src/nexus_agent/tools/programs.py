@@ -671,8 +671,13 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     try:
         with kolejka, lacze:
             ctx.progress(f"Uruchamiam {polecenie}…")
+            # Środowisko serwera MCP nie wchodzi nawet do procesu bwrap (w środku to ``/proc/1``).
             wynik = ctx.run_command(
-                wywolanie, timeout=args.limit_s, cwd=katalog, accepted_codes=WSZYSTKIE_KODY
+                wywolanie,
+                timeout=args.limit_s,
+                cwd=katalog,
+                env=piaskownica.srodowisko_bwrap(),
+                accepted_codes=WSZYSTKIE_KODY,
             )
     except ToolError as blad:
         # Komunikat nazywa program, a nie piaskownicę, w której działał.

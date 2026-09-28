@@ -69,6 +69,12 @@ AGENT_TOOLS = frozenset({"Agent", "Task"})
 AGENT_CALL_NAME = "podagent"
 SUBAGENT_TYPE = "pomocnik"
 WEB_TOOLS = ["WebSearch", "WebFetch"]
+#: Ustawienia CLI wyłącznie z wiersza poleceń, nie z plików. Domyślnie CLI czyta ``settings.json``
+#: i ``CLAUDE.md`` z profilu (wspólnego dla kont i zapisywalnego z piaskownicy trybu Kod) oraz
+#: z ``.claude`` projektu klienta: ``env.ANTHROPIC_BASE_URL`` wysyła wtedy token subskrypcji
+#: pod dowolny adres, ``hooks`` wykonują polecenia (także w wywołaniach CLI poza piaskownicą),
+#: a ``CLAUDE.md`` dopisuje treść do cudzych rozmów.
+BEZ_USTAWIEN_Z_PLIKOW = ("--setting-sources", "")
 CODE_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Bash"]
 # Narzędzia pomocnicze CLI niewidoczne w interfejsie.
 HIDDEN_TOOLS = frozenset({"ToolSearch", "TodoWrite"})
@@ -371,6 +377,72 @@ def srodowisko_cli(env: dict[str, str]) -> dict[str, str]:
     return piaskownica.srodowisko(wybrane)
 
 
+def token_potokiem(env: dict[str, str]) -> tuple[dict[str, str], int | None]:
+    """Środowisko CLI w piaskownicy z tokenem w potoku zamiast w zmiennej.
+
+    Zmienna środowiska procesu CLI jest w piaskownicy do odczytu z ``/proc/<pid>/environ``
+    przez każde polecenie Bash agenta (ten sam użytkownik, ta sama przestrzeń PID). CLI czyta
+    token z deskryptora ``CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR`` do końca strumienia i nie
+    zapisuje go na dysk, a opróżniony potok nie oddaje już niczego przez ``/proc/<pid>/fd``.
+    Zwraca środowisko i koniec potoku do odczytu (``pass_fds``; zamyka wywołujący po starcie).
+    """
+    srodowisko = dict(env)
+    token = srodowisko.pop("CLAUDE_CODE_OAUTH_TOKEN", "")
+    if not token:
+        return srodowisko, None
+    odczyt, zapis = os.pipe()
+    try:
+        # Token mieści się w buforze potoku, więc zapis nie czeka na czytelnika.
+        os.write(zapis, (token + "\n").encode("utf-8"))
+    except BaseException:
+        os.close(odczyt)
+        raise
+    finally:
+        os.close(zapis)
+    srodowisko["CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR"] = str(odczyt)
+    return srodowisko, odczyt
+
+
+def cli_w_piaskownicy(
+    settings: Settings,
+    command: list[str],
+    env: dict[str, str],
+    *,
+    cwd: Path,
+    run_dir: Path,
+    katalog_gniazda: Path,
+    lacze: posrednik_sieci.Lacze | None,
+) -> tuple[list[str], dict[str, str], int | None]:
+    """Polecenie CLI owinięte w piaskownicę, środowisko samego ``bwrap`` i potok z tokenem.
+
+    Potok (``pass_fds``) zamyka wywołujący po starcie procesu. Środowisko ``bwrap`` jest puste,
+    bo proces ``bwrap`` jest w piaskownicy procesem 1 i jego ``/proc/1/environ`` da się odczytać.
+    """
+    srodowisko_w_srodku, potok = token_potokiem(srodowisko_cli(env))
+    try:
+        owiniete = piaskownica.polecenie(
+            piaskownica.znajdz_bwrap(),
+            command,
+            cwd=cwd,
+            # Do środka wchodzą wyłącznie zmienne, bez których CLI nie ruszy — konfiguracja
+            # Nexusa (adres bazy, ścieżki do plików z kluczami) zostaje po tej stronie progu.
+            srodowisko_procesu=srodowisko_w_srodku,
+            zapis=(cwd, settings.claude_profile_dir, run_dir, katalog_gniazda),
+            # Token jest w potoku; plik w profilu (zapisywalnym) zasłania pusty ``/dev/null``.
+            ukryte=(settings.claude_profile_dir / "oauth-token",),
+            # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi — bez jej
+            # katalogu piaskownica nie miałaby czego uruchomić.
+            odczyt=(katalog_cli(settings),),
+            siec=lacze is None,
+            posrednik=lacze,
+        )
+    except BaseException:
+        if potok is not None:
+            os.close(potok)
+        raise
+    return owiniete, piaskownica.srodowisko_bwrap(), potok
+
+
 def siec_hosta(settings: Settings) -> bool:
     """Czy proces CLI i terminal modułu Kod dostają sieć hosta — wyjście awaryjne KR-2.
 
@@ -481,6 +553,7 @@ def build_command(
         "--mcp-config",
         str(mcp_config_path),
         "--strict-mcp-config",
+        *BEZ_USTAWIEN_Z_PLIKOW,
         "--tools",
         ",".join(tools),
         "--allowed-tools",
@@ -1014,6 +1087,8 @@ class AgentRunner:
         env = cli_environment(settings, run_dir, code=options.mode == "code")
         most: most_mcp.MostMcp | None = None
         lacze: posrednik_sieci.Lacze | None = None
+        potok: int | None = None
+        proces_env = env
         if piaskownica_wlaczona(settings):
             # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
             # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
@@ -1030,20 +1105,14 @@ class AgentRunner:
                 # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
                 lacze = posrednik_sieci.Lacze()
             try:
-                command = piaskownica.polecenie(
-                    piaskownica.znajdz_bwrap(),
+                command, proces_env, potok = cli_w_piaskownicy(
+                    settings,
                     command,
+                    env,
                     cwd=cwd,
-                    # Do środka wchodzą wyłącznie zmienne, bez których CLI nie ruszy —
-                    # konfiguracja Nexusa (adres bazy, ścieżki do plików z kluczami) zostaje
-                    # po tej stronie progu.
-                    srodowisko_procesu=srodowisko_cli(env),
-                    zapis=(cwd, settings.claude_profile_dir, run_dir, most.katalog_gniazda),
-                    # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi —
-                    # bez jej katalogu piaskownica nie miałaby czego uruchomić.
-                    odczyt=(katalog_cli(settings),),
-                    siec=lacze is None,
-                    posrednik=lacze,
+                    run_dir=run_dir,
+                    katalog_gniazda=most.katalog_gniazda,
+                    lacze=lacze,
                 )
             except BaseException:
                 if lacze is not None:
@@ -1061,17 +1130,22 @@ class AgentRunner:
             process = await asyncio.create_subprocess_exec(
                 *command,
                 cwd=cwd,
-                env=env,
+                env=proces_env,
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
                 limit=STREAM_LINE_LIMIT,
                 start_new_session=True,
+                pass_fds=(potok,) if potok is not None else (),
             )
         except BaseException:
             if lacze is not None:
                 lacze.zamknij()
             raise
+        finally:
+            # Potok ma już CLI; po stronie serwera koniec do odczytu nie jest potrzebny.
+            if potok is not None:
+                os.close(potok)
         stderr_tail: deque[str] = deque(maxlen=STDERR_TAIL_LINES)
         cancel = asyncio.Event()
         watcher = asyncio.create_task(self._watch_cancel(state.run_id, cancel))

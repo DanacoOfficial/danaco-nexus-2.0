@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import shlex
 import socket
 import subprocess
 from collections.abc import Iterator
@@ -219,3 +220,187 @@ def test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli() -> None:
     assert czyste["MCP_TIMEOUT"] == "1000"
     assert czyste["HOME"] == "/dom"
     assert not [nazwa for nazwa in czyste if nazwa.startswith("NEXUS_")]
+
+
+# --- wgląd w system i konfigurację serwera (W2-16) -----------------------------------------
+
+#: Ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług, dane kont,
+#: katalogi domowe i dzienniki. ``/danaco/nexus`` poza przestrzenią zadania też nie.
+NIEWIDOCZNE = (
+    "/etc/danaco",
+    "/etc/caddy/Caddyfile",
+    "/etc/systemd/system",
+    "/etc/ssh/sshd_config",
+    "/etc/sudoers",
+    "/etc/shadow",
+    "/etc/environment",
+    "/etc/ssl/private",
+    "/etc/claude-code",
+    "/danaco/uslugi",
+    "/danaco/nexus",
+    "/danaco/poczta",
+    "/danaco/uzytkownik",
+    "/danaco/kosz",
+    "/root",
+    "/home",
+    "/var/log",
+)
+#: Znacznik zmiennej procesu roboczego — nie może się pojawić nigdzie w piaskownicy.
+ZMIENNA_SERWERA = ("NEXUS_PROBA_W216", "wartosc-serwera-w216")
+
+SKRYPT_WGLADU = (
+    "for p in " + " ".join(NIEWIDOCZNE) + "; do "
+    '[ -e "$p" ] && echo "WIDAC $p: $(ls -A "$p" 2>&1 | tr "\\n" " ")"; done; '
+    "touch /danaco/programy/proba-w216 2>/dev/null && echo ZAPIS-W-PROGRAMACH; "
+    "cat /etc/ssl/certs/ca-certificates.crt >/dev/null && echo CERTYFIKATY; "
+    "grep -l wartosc-serwera-w21[6] /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null; "
+    "echo KONIEC"
+)
+
+
+def _sprawdz_wglad(wyjscie: str, *zamontowane: Path) -> None:
+    """Nic z ``NIEWIDOCZNE`` nie istnieje — poza drogą do katalogu zadania, bez zawartości."""
+    assert "KONIEC" in wyjscie and "CERTYFIKATY" in wyjscie, wyjscie
+    assert "ZAPIS-W-PROGRAMACH" not in wyjscie, "łańcuch narzędzi musi być tylko do odczytu"
+    assert not Path("/danaco/programy/proba-w216").exists()
+    assert "/proc/" not in wyjscie, f"środowisko serwera widać w procesie piaskownicy: {wyjscie}"
+    for wiersz in wyjscie.splitlines():
+        if not wiersz.startswith("WIDAC "):
+            continue
+        sciezka, _, zawartosc = wiersz.removeprefix("WIDAC ").partition(": ")
+        # Droga do zamontowanego katalogu musi istnieć, ale pokazuje wyłącznie swój kolejny człon.
+        drogi = {
+            katalog.resolve().relative_to(sciezka).parts[0]
+            for katalog in zamontowane
+            if katalog.resolve().is_relative_to(sciezka) and katalog.resolve() != Path(sciezka)
+        }
+        assert drogi and set(zawartosc.split()) <= drogi, f"w piaskownicy widać {sciezka}: {zawartosc}"
+
+
+def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
+    """Proces CLI agenta: ta sama piaskownica, którą buduje ``_run_cli``."""
+    from nexus.agent.runner import cli_environment, cli_w_piaskownicy
+
+    monkeypatch.setenv(*ZMIENNA_SERWERA)
+    settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
+    projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
+    for katalog in (settings.claude_profile_dir, projekt, run_dir, gniazda):
+        katalog.mkdir(parents=True)
+    polecenie, srodowisko, potok = cli_w_piaskownicy(
+        settings,
+        ["/usr/bin/bash", "-c", SKRYPT_WGLADU],
+        cli_environment(settings, run_dir, code=True),
+        cwd=projekt,
+        run_dir=run_dir,
+        katalog_gniazda=gniazda,
+        lacze=None,
+    )
+    assert potok is None, "bez pliku z tokenem nie ma czego przekazywać"
+    wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    _sprawdz_wglad(wynik.stdout + wynik.stderr, projekt, run_dir, gniazda, settings.claude_profile_dir)
+
+
+def test_z_terminala_kod_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
+    """Terminal modułu Kod: polecenie i środowisko z ``_w_piaskownicy``."""
+    from nexus.api.modules.kod import _w_piaskownicy
+
+    monkeypatch.setenv(*ZMIENNA_SERWERA)
+    settings = Settings(data_dir=tmp_path / "dane", piaskownica_siec="host")
+    projekt = tmp_path / "projekt"
+    projekt.mkdir()
+    polecenie, srodowisko, lacze = _w_piaskownicy(settings, projekt, ["/usr/bin/bash", "-c", SKRYPT_WGLADU])
+    assert lacze is None
+    wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    _sprawdz_wglad(wynik.stdout + wynik.stderr, projekt, settings.work_dir)
+
+
+def test_z_run_program_nie_widac_systemu(harness, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """``run_program``: prawdziwe narzędzie, z pośrednikiem sieci jak w rozmowie."""
+    from nexus.tools.base import registry
+
+    monkeypatch.setenv(*ZMIENNA_SERWERA)
+    narzedzie = registry.get("run_program")
+    wynik = narzedzie.handler(
+        harness.context(), narzedzie.parse({"polecenie": "bash", "argumenty": ["-c", SKRYPT_WGLADU]})
+    )
+    _sprawdz_wglad(wynik.data["wyjscie"], harness.settings.data_dir)
+
+
+def test_passwd_i_hosts_nie_zdradzaja_serwera(tmp_path: Path) -> None:
+    """``passwd`` zna tylko bieżące konto, ``hosts`` i nazwa hosta nie zdradzają nazw serwera."""
+    import pwd
+
+    wyjscie = w_piaskownicy("cut -d: -f1 /etc/passwd; echo ---; hostname; cat /etc/hosts; id -un", tmp_path)
+    konta, _, reszta = wyjscie.partition("---")
+    biezace = pwd.getpwuid(os.getuid()).pw_name
+    assert set(konta.split()) <= {"root", "nobody", biezace}
+    assert biezace in reszta.split(), "bieżące konto ma nazwę (git, java, ssh jej wymagają)"
+    assert socket.gethostname() not in reszta.split()
+
+
+# --- token subskrypcji Claude --------------------------------------------------------------
+
+TOKEN_PROBNY = "sk-ant-oat01-" + "Q" * 12 + "W216ZNACZNIK"
+#: Wzorzec znajduje token, ale sam go nie zawiera — inaczej trafiałby we własny wiersz polecenia.
+WZORZEC_TOKENU = "Q{12}W216ZNACZNI[K]"
+
+
+def test_polecenie_agenta_nie_dosiega_tokenu(tmp_path: Path) -> None:
+    """Token idzie do CLI potokiem; polecenie Bash agenta nie znajdzie go nigdzie w piaskownicy.
+
+    Zastępca CLI czyta token z deskryptora jak Claude Code, a jego proces potomny (polecenie
+    agenta) przeszukuje zmienne i deskryptory wszystkich procesów, wiersze poleceń (także
+    ``bwrap`` jako procesu 1) i plik tokenu w profilu. Twardy limit zrzutu pamięci jest 0,
+    a ``ptrace`` rodzica blokuje Yama (``ptrace_scope`` ≥ 1).
+    """
+    from nexus.agent.runner import cli_environment, cli_w_piaskownicy
+
+    scope = Path("/proc/sys/kernel/yama/ptrace_scope")
+    assert scope.is_file() and int(scope.read_text()) >= 1, (
+        "kernel.yama.ptrace_scope musi być ≥ 1: inaczej polecenie agenta czyta pamięć procesu CLI"
+    )
+    settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
+    projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
+    for katalog in (settings.claude_profile_dir, projekt, run_dir, gniazda):
+        katalog.mkdir(parents=True)
+    (settings.claude_profile_dir / "oauth-token").write_text(TOKEN_PROBNY + "\n", encoding="utf-8")
+    profil = settings.claude_profile_dir.resolve()
+    agent = (
+        f"grep -lE '{WZORZEC_TOKENU}' /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null; "
+        "for f in /proc/[0-9]*/fd/*; do "
+        f'timeout 1 cat "$f" 2>/dev/null | grep -qaE \'{WZORZEC_TOKENU}\' && echo "FD $f"; done; '
+        f"grep -rlE '{WZORZEC_TOKENU}' {profil} {projekt.resolve()} 2>/dev/null; "
+        f"env | grep -E '{WZORZEC_TOKENU}'; ulimit -Hc; echo KONIEC-AGENTA"
+    )
+    zastepca_cli = (
+        'token=$(cat <&"$CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR"); '
+        f"echo \"$token\" | grep -qE '^sk-ant-oat01-{WZORZEC_TOKENU}$' && echo CLI-MA-TOKEN; "
+        f"/usr/bin/bash -c {shlex.quote(agent)}"
+    )
+    polecenie, srodowisko, potok = cli_w_piaskownicy(
+        settings,
+        ["/usr/bin/bash", "-c", zastepca_cli],
+        cli_environment(settings, run_dir, code=True),
+        cwd=projekt,
+        run_dir=run_dir,
+        katalog_gniazda=gniazda,
+        lacze=None,
+    )
+    assert potok is not None
+    try:
+        wynik = subprocess.run(
+            polecenie,
+            env=srodowisko,
+            pass_fds=(potok,),
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    finally:
+        os.close(potok)
+    assert TOKEN_PROBNY not in " ".join(polecenie) and TOKEN_PROBNY not in str(srodowisko)
+    linie = wynik.stdout.split()
+    assert linie == ["CLI-MA-TOKEN", "0", "KONIEC-AGENTA"], wynik.stdout + wynik.stderr
+    # Plik w profilu zostaje na dysku serwera nietknięty — w piaskownicy zasłania go /dev/null.
+    assert (settings.claude_profile_dir / "oauth-token").read_text(encoding="utf-8").strip() == TOKEN_PROBNY

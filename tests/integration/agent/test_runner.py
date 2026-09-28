@@ -543,6 +543,10 @@ def test_lacze_daje_procesowi_posrednika_zamiast_sieci_hosta(tmp_path: Path) -> 
     assert str(lacze.katalog) in owiniete, "katalog z gniazdem pośrednika zamontowany do zapisu"
     # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
     koniec = owiniete[owiniete.index("--") + 1 :]
+    if koniec[0] == piaskownica.PRLIMIT:
+        # Twardy limit zrzutu pamięci obejmuje przekaźnik i program.
+        assert koniec[1:3] == ["--core=0:0", "--"]
+        koniec = koniec[3:]
     assert koniec[0] == posrednik_sieci.POWLOKA and "przekaznik.py" in koniec[2]
     assert koniec[-2:] == ["claude", "-p"]
 

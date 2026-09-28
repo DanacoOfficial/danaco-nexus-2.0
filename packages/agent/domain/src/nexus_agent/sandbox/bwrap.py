@@ -118,6 +118,7 @@ ETC_DOZWOLONE = (
     "debian_version",
     "mtab",
 )
+PRLIMIT = "/usr/bin/prlimit"
 #: Nazwa hosta w piaskownicy: prawdziwa nazwa serwera zostaje za progiem.
 NAZWA_HOSTA = "nexus"
 # ``/bin``, ``/lib`` itd. są na tym systemie dowiązaniami do ``/usr`` – odtwarzamy je.
@@ -164,6 +165,16 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
         czyste["HOME"] = dom
         czyste["TMPDIR"] = dom
     return {**czyste, **(dodatkowe or {})}
+
+
+def srodowisko_bwrap() -> dict[str, str]:
+    """Środowisko samego procesu ``bwrap``.
+
+    ``--clearenv`` czyści środowisko programu, ale nie procesu ``bwrap``, który w piaskownicy
+    jest procesem 1: jego ``/proc/1/environ`` czyta każde polecenie agenta. Proces roboczy
+    przekazywał tu całe swoje środowisko (adres bazy, ścieżki do kluczy, token CLI).
+    """
+    return {"PATH": "/usr/bin:/bin"}
 
 
 def znajdz_bwrap() -> str:
@@ -286,6 +297,7 @@ def polecenie(
     srodowisko_procesu: dict[str, str] | None = None,
     pliki: tuple[tuple[Path, Path], ...] = (),
     katalogi_tylko_odczyt: tuple[tuple[Path, Path], ...] = (),
+    ukryte: tuple[Path, ...] = (),
 ) -> list[str]:
     """Owija polecenie CLI w ``bwrap``.
 
@@ -301,7 +313,12 @@ def polecenie(
     punkt montowania w środku) — projekt modułu Kod widziany w katalogu roboczym ``run_program``,
     bez prawa zapisu (punkt montowania musi istnieć). Pozostałe katalogi pojawiają
     się w piaskownicy pod tymi samymi ścieżkami, więc ani polecenie CLI, ani konfiguracja
-    MCP nie wymagają tłumaczenia ścieżek.
+    MCP nie wymagają tłumaczenia ścieżek. ``ukryte`` to pliki wewnątrz katalogów zapisu, których
+    w środku ma nie być widać (token w profilu CLI) — w ich miejscu jest pusty ``/dev/null``.
+
+    Całe drzewo procesów ma twardy limit zrzutu pamięci 0: ``core_pattern`` serwera to ``core``,
+    więc zrzut procesu CLI wylądowałby w katalogu projektu razem z tokenem z jego pamięci,
+    a miękki limit polecenie agenta podniesie sobie przez ``prlimit --pid``.
     """
     if siec and posrednik is not None:
         # Przekaźnik w sieci hosta zająłby port pętli zwrotnej serwera i niczego by nie chronił.
@@ -355,6 +372,9 @@ def polecenie(
     for zrodlo, cel in katalogi_tylko_odczyt:
         if zrodlo.is_dir() and cel.is_dir():
             args += ["--ro-bind", str(zrodlo.resolve()), str(cel)]
+    for sciezka in ukryte:
+        if sciezka.is_file():
+            args += ["--ro-bind", "/dev/null", str(sciezka.resolve())]
     # Ścieżki muszą być bezwzględne: w piaskownicy nie ma katalogu bieżącego procesu
     # roboczego, więc ścieżka względna wskazywałaby tam, gdzie nic nie zamontowano.
     zmienne = dict(srodowisko_procesu or srodowisko())
@@ -366,4 +386,6 @@ def polecenie(
     for nazwa, wartosc in zmienne.items():
         args += ["--setenv", nazwa, wartosc]
     args += ["--chdir", str(cwd.resolve()), "--"]
+    if Path(PRLIMIT).is_file():
+        args += [PRLIMIT, "--core=0:0", "--"]
     return [*args, *polecenie_cli]

@@ -211,6 +211,8 @@ class ClaudeTranslator:
         self.detected = ""
 
     def command(self, prompt: str) -> list[str]:
+        from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW
+
         settings = self.settings
         return [
             settings.claude_bin,
@@ -225,6 +227,7 @@ class ClaudeTranslator:
             "--tools",
             "",
             "--strict-mcp-config",
+            *BEZ_USTAWIEN_Z_PLIKOW,
             "--no-session-persistence",
             "--json-schema",
             json.dumps(RESPONSE_SCHEMA),
