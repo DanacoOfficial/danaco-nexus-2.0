@@ -454,12 +454,18 @@ def test_indeks_prawdziwego_katalogu_jest_wielokrotnie_mniejszy_od_pelnego_wykaz
     assert programy_serwera.UCIETY_INDEKS not in indeks
     poczatki = re.findall(r"`([^`]+)\*` \(\d+\)", indeks)
     instrukcje = programy_serwera.skille()
+    pokazane = {programy_serwera.klucz_polecenia(n) for n in re.findall(r"`([^`]+)`", indeks)}
     for wpis in wpisy:
         nazwa = wpis["polecenie"]
         if programy_serwera._SILNIK.search(nazwa):
             continue
         id_ = instrukcje.id_programu(nazwa) if instrukcje else ""
-        zbiorczo = bool(id_) and (f"[s:{id_}]" in indeks or f"`{id_}`" in indeks)
+        # „[s]” znaczy: skill nazywa się jak jeden z pokazanych programów (np. `python (mowa)` →
+        # python-mowa), więc agent dociągnie go po tej nazwie i znajdzie w nim resztę programów.
+        zbiorczo = bool(id_) and (
+            f"[s:{id_}]" in indeks
+            or programy_serwera.klucz_polecenia(id_) in pokazane
+        )
         assert f"`{nazwa}`" in indeks or any(nazwa.startswith(p) for p in poczatki) or zbiorczo, nazwa
     assert indeks.count("### ") >= 5
 
