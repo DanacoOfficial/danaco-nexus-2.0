@@ -967,6 +967,12 @@ class AgentRunner:
                 f"Spróbuj jeszcze raz; jeśli wróci, podaj przy zgłoszeniu numer {str(run_id)[:8]}."
             )
             logger.exception("Błąd przebiegu %s", run_id)
+        async with self._db.session() as session:
+            istnieje = await session.scalar(select(Run.id).where(Run.id == run_id))
+        if istnieje is None:
+            # Przebieg usunięty w trakcie pracy: nie ma czego zamykać, zapisywać ani naliczać.
+            logger.info("Przebieg %s usunięty w trakcie pracy — agent zatrzymany", run_id)
+            return
         await self._close_open_calls(state, status)
         async with self._db.session() as session:
             # Ta sama blokada wiersza, którą bierze API, dopisując wiadomość do trwającej
@@ -1251,9 +1257,13 @@ class AgentRunner:
         while not cancel.is_set():
             await asyncio.sleep(CANCEL_POLL_SECONDS)
             async with self._db.session() as session:
-                requested = await session.scalar(select(Run.cancel_requested).where(Run.id == run_id))
+                wiersz = (
+                    await session.execute(select(Run.id, Run.cancel_requested).where(Run.id == run_id))
+                ).first()
                 await session.execute(update(Run).where(Run.id == run_id).values(heartbeat_at=utcnow()))
-            if requested:
+            # Brak wiersza: przebieg zniknął z rozmową albo kontem. Wyniku nie ma komu oddać,
+            # więc CLI kończy pracę, a z nim piaskownica ze wszystkim, co zostawił w tle.
+            if wiersz is None or wiersz.cancel_requested:
                 cancel.set()
 
     # --- wejście CLI i dopiski z czasu pracy (nexus.dopiski) -------------------------------

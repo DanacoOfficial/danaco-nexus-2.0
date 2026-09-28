@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 from conftest import render_text_image, write_image
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 
 from nexus.agent.runner import (
     ALLOWED_TOOLS,
@@ -266,6 +266,30 @@ async def test_cancel_kills_cli_process_group(tmp_path: Path, monkeypatch: pytes
     # transakcję. Niezebrane zadanie potrafiło zawiesić zamykanie pętli — a że pętlę
     # zamyka fikstura pytest-asyncio zaraz po teście, wieszało to cały przebieg testów
     # i bramkę wydania. Sprawdzamy więc nie tylko wynik biegu, ale i to, co po nim zostało.
+    zostale = [zadanie for zadanie in asyncio.all_tasks() - przed if not zadanie.done()]
+    assert zostale == [], f"bieg zostawił niedokończone zadania: {zostale}"
+
+
+async def test_przebieg_usuniety_z_bazy_zatrzymuje_cli(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Usunięcie konta kasuje rozmowy i przebiegi wprost w bazie. Bez wiersza przebiegu
+    # agent nie widział prośby o anulowanie i pracował (z procesami w tle) do limitu czasu.
+    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "hang"
+    )
+    przed = set(asyncio.all_tasks())
+    task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
+    for _ in range(100):
+        if any(event.type == "text.delta" for event in await events(database, run_id)):
+            break
+        await asyncio.sleep(0.1)
+    async with database.session() as session:
+        await session.execute(delete(RunEvent).where(RunEvent.run_id == run_id))
+        await session.execute(delete(Run).where(Run.id == run_id))
+    await asyncio.wait_for(task, 30)
+    async with database.session() as session:
+        assert await session.get(Run, run_id) is None
     zostale = [zadanie for zadanie in asyncio.all_tasks() - przed if not zadanie.done()]
     assert zostale == [], f"bieg zostawił niedokończone zadania: {zostale}"
 
