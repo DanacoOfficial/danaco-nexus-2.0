@@ -97,6 +97,7 @@ class ToolContext:
         progress: Callable[[str], None],
         mark_indexed: Callable[[uuid.UUID], None] | None = None,
         owner_id: uuid.UUID | None = None,
+        zdarzenie: Callable[[str, dict[str, Any]], None] | None = None,
     ) -> None:
         self.settings = settings
         self.run_id = run_id
@@ -107,6 +108,7 @@ class ToolContext:
         self.cancel = cancel
         self._progress = progress
         self._mark_indexed = mark_indexed
+        self._zdarzenie = zdarzenie
         settings.work_dir.mkdir(parents=True, exist_ok=True)
         self.work_dir = Path(tempfile.mkdtemp(prefix=f"run_{run_id.hex[:8]}_", dir=settings.work_dir))
 
@@ -126,6 +128,13 @@ class ToolContext:
     def progress(self, message: str) -> None:
         """Przekazuje do interfejsu krótki komunikat o postępie."""
         self._progress(message)
+
+    def zglos(self, typ: str, dane: dict[str, Any]) -> bool:
+        """Zdarzenie przebiegu dla okna rozmowy (np. prośba o zaznaczenie); ``False`` poza rozmową."""
+        if self._zdarzenie is None:
+            return False
+        self._zdarzenie(typ, dane)
+        return True
 
     def mark_indexed(self, file_id: uuid.UUID) -> None:
         """Odnotowuje zaindeksowanie pliku w bazie wiedzy."""

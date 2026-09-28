@@ -117,6 +117,9 @@ class ToolServer:
                 self._files.mark_indexed(file_id), loop
             ).result(),
             owner_id=self._owner_id,
+            zdarzenie=lambda typ, dane: asyncio.run_coroutine_threadsafe(
+                self.emit(typ, {**base, **dane}), loop
+            ).result(),
         )
 
     async def call_tool(self, _ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:

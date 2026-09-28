@@ -274,13 +274,19 @@ class UruchomInput(ToolInput):
         False,
         description="true = wszystkie wyniki w jednym archiwum ZIP (np. gdy program tworzy cały katalog).",
     )
+    do_wgladu: bool = Field(
+        False,
+        description="true = wyniki tylko do Twojego wglądu (podglądy obrazów w odpowiedzi narzędzia), "
+        "bez zapisu w rozmowie: próby, kanały, maski pośrednie, mapy różnic.",
+    )
     strona: str = Field(
         "",
         max_length=64,
         description="Adres strony z modułu Strony (site_list). Szkic strony trafia do katalogu roboczego "
-        "jako strona/, a pliki, które program zmieni, doda albo usunie, wracają do szkicu — przed tym "
-        "zapisuje się wersja strony. Tak odchudzasz zdjęcia strony, robisz jej zrzut (chrome), audyt "
-        "(lighthouse, pa11y na serwerze uruchomionym w tym samym skrypcie) i poprawiasz pliki hurtem.",
+        "jako strona/, a pliki, które program zmieni, doda albo usunie, wracają do szkicu, gdy program "
+        "zakończy się kodem 0 — przed tym zapisuje się wersja strony. Tak układasz stronę z szablonu, "
+        "odchudzasz jej zdjęcia, robisz zrzut (chrome), audyt (lighthouse, pa11y na serwerze uruchomionym "
+        "w tym samym skrypcie) i poprawiasz pliki hurtem.",
     )
     projekt: str = Field(
         "",
@@ -415,7 +421,7 @@ def _projekt_konta(ctx: ToolContext, nazwa: str, katalog: Path) -> Path:
 
 
 def _strona_z_katalogu(
-    ctx: ToolContext, adres: str, katalog: Path, przed: dict[str, str], polecenie: str
+    ctx: ToolContext, adres: str, katalog: Path, przed: dict[str, str], polecenie: str, kod: int
 ) -> dict[str, Any]:
     """Zmiany programu w ``strona/`` wracają do szkicu przez magazyn stron.
 
@@ -444,6 +450,11 @@ def _strona_z_katalogu(
     }
     if not (nowe or zmienione or usuniete):
         return wynik
+    if kod != 0:
+        # Skrypt, który wyczyścił strona/ i padł w połowie, zabrałby ze szkicu całą stronę
+        # (próba na przedsionku 28.09.2026: 87 plików). Zmiany wracają tylko po pracy bez błędu.
+        wynik["niezapisane"] = f"program zakończył się kodem {kod} — szkic strony został bez zmian"
+        return wynik
     magazyn = site_store(ctx.settings, ctx.owner_id)
     wynik["wersja_przed"] = magazyn.snapshot(adres, f"przed zmianami programu {polecenie}")["id"]
     for sciezka in [*zmienione, *nowe]:
@@ -464,6 +475,8 @@ def _strona_z_katalogu(
 def _opis_zmian_strony(zmiany: dict[str, Any]) -> str:
     if not (zmiany["nowe"] or zmiany["zmienione"] or zmiany["usuniete"]):
         return f"strona {zmiany['adres']} bez zmian"
+    if zmiany.get("niezapisane"):
+        return f"strona {zmiany['adres']}: {zmiany['niezapisane']}"
     opis = (
         f"strona {zmiany['adres']}: zmienione {len(zmiany['zmienione'])}, nowe {len(zmiany['nowe'])}, "
         f"usunięte {len(zmiany['usuniete'])} (wersja przed zmianą: {zmiany['wersja_przed']})"
@@ -648,7 +661,9 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
 
     wyjscie, bledy = _ogon_pliku(dom / "wyjscie.log"), _ogon_pliku(dom / "bledy.log")
     zmiany_strony = (
-        _strona_z_katalogu(ctx, args.strona, katalog, strona, polecenie) if strona is not None else None
+        _strona_z_katalogu(ctx, args.strona, katalog, strona, polecenie, wynik.returncode)
+        if strona is not None
+        else None
     )
     pliki = _wyniki(katalog, przed, args.zwroc)
     if wynik.returncode != 0 and not pliki and not (zmiany_strony and zmiany_strony["zapisane"]):
@@ -662,7 +677,10 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         raise ToolError("Wyniki przekraczają 1,5 GB — zawęź je polem zwroc albo zmniejsz rozdzielczość.")
 
     uzyte: set[str] = set()
-    if args.jako_zip and pliki:
+    if args.do_wgladu:
+        # Pliki robocze agenta: ogląda je w podglądach, a do rozmowy nie trafiają.
+        pliki_wynikowe = []
+    elif args.jako_zip and pliki:
         archiwum = ctx.output_path(f"{bezpieczna_nazwa(polecenie, 'wyniki')}-wyniki.zip")
         with zipfile.ZipFile(archiwum, "w", compression=zipfile.ZIP_DEFLATED) as zip_:
             for sciezka in pliki:
@@ -680,6 +698,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
             "kod_wyjscia": wynik.returncode,
             "czas_s": czas_s,
             "pliki": [plik.name for plik in pliki_wynikowe],
+            **({"do_wgladu": [str(p.relative_to(katalog)) for p in pliki]} if args.do_wgladu else {}),
             "wyjscie": wyjscie,
             "bledy": bledy or _ogon(wynik.stderr),
             **({"strona": zmiany_strony} if zmiany_strony is not None else {}),
