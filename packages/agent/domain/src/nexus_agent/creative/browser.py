@@ -19,12 +19,14 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from nexus.sciezki_programow import sciezka_programu
+
 logger = logging.getLogger(__name__)
 
 STEROWNIK = Path(__file__).with_name("przegladarka.mjs")
-NODE = "/danaco/programy/node/bin/node"
-MODULY_NODE = "/danaco/programy/node/lib/node_modules"
-PRZEGLADARKI = "/danaco/programy/playwright"
+NODE = str(sciezka_programu("node", "bin", "node"))
+MODULY_NODE = str(sciezka_programu("node", "lib", "node_modules"))
+PRZEGLADARKI = str(sciezka_programu("playwright"))
 # Akcja w przeglądarce (wczytanie strony, kliknięcie z przeładowaniem) potrafi potrwać;
 # powyżej tego czasu uznajemy kartę za zawieszoną i zamykamy sterownik.
 LIMIT_ODPOWIEDZI_S = 90

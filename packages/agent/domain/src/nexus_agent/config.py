@@ -14,6 +14,8 @@ from pathlib import Path
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from nexus.sciezki_programow import sciezka_programu
+
 logger = logging.getLogger(__name__)
 
 #: Katalog projektu na starym serwerze — tylko wartość domyślna ścieżek occ i kluczy poniżej,
@@ -77,22 +79,22 @@ class Settings(BaseSettings):
 
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     tika_url: str = ""
-    tika_app_jar: Path = Path("/danaco/programy/tika/tika-app-4.0.0.jar")
-    java_bin: str = "/danaco/programy/java/bin/java"
+    tika_app_jar: Path = sciezka_programu("tika", "tika-app-4.0.0.jar")
+    java_bin: str = str(sciezka_programu("java", "bin", "java"))
     languagetool_url: str = "http://127.0.0.1:8010"
     chmura_url: str = "http://127.0.0.1:8940"
     chmura_public_url: str = ""
     chmura_user: str = "admin"
     chmura_token_file: Path = Path("dane/app/chmura-token")
     chmura_occ: Path = KATALOG_STAREGO_SERWERA / "deploy/chmura/occ.sh"
-    realesrgan_dir: Path = Path("/danaco/programy/realesrgan")
+    realesrgan_dir: Path = sciezka_programu("realesrgan")
     voice_stt_model_dir: Path = Path("/danaco/programy/modele/whisper-large-v3-turbo")
     voice_tts_dir: Path = Path("/danaco/programy/modele/piper")
     voice_default: str = ""
     voice_google_key_file: Path = KATALOG_STAREGO_SERWERA / "dane/app/google-api-key"
     voice_threads: int = 16
     voice_warm_up: bool = True
-    whisper_python: str = "/danaco/programy/srodowiska/mowa/bin/python"
+    whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
     whisper_model_dir: Path = Path("/danaco/programy/modele/mowa")
 
     session_days: int = 30

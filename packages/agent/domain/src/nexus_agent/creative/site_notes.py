@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from nexus.sciezki_programow import katalog_programu
+
 MEDIA_Z_SIECI = re.compile(
     r"""<(?:script|img|source|iframe|video|audio)\b[^>]*\bsrc\s*=\s*["'](https?://[^"']+)""", re.I
 )
@@ -82,7 +84,7 @@ def _uwagi_witryny(zrodlo: Path) -> list[str]:
                 "Kroje wczytują się z serwerów Google — każde wejście na stronę wysyła tam "
                 "adres IP odwiedzającego, co przy stronie firmowej trzeba wpisać do "
                 "informacji o przetwarzaniu. Przenieś je na serwer: te same rodziny leżą "
-                "w repozytorium krojów serwera (/danaco/programy/kroje, /danaco/programy/web): "
+                f"w repozytorium krojów serwera ({katalog_programu('kroje')}, {katalog_programu('web')}): "
                 "run_program z parametrem strona, podzbiór z polskimi znakami wycina pyftsubset "
                 "wprost do strona/, tam też poprawiasz regułę @font-face i odwołania."
             )

@@ -106,7 +106,7 @@ nagrań, `python-lektor-lekkie` i `piper` gdy liczy się czas), transkrypcja z p
 mówców (`whisperx --diarize`), schemat i proces (`d2`, `mmdc`, `plantuml`, `drawio`).
 - Logo i znak: nie klep krzywych Béziera ręcznie. Wygeneruj kilka konceptów obrazem, wybrany \
 zwektoryzuj (`potrace`, vtracer w `python-druk`), dopracuj w `inkscape`; napis składaj \
-prawdziwym krojem z /danaco/programy/kroje, a nie rysunkiem liter. Grafikę SVG, którą piszesz \
+prawdziwym krojem z {kroje}, a nie rysunkiem liter. Grafikę SVG, którą piszesz \
 sam, podajesz polem pliki_tekstowe i renderujesz `inkscape`.
 - Opis obrazu i styl muzyki piszesz po angielsku, tekst piosenki w języku wokalu ze znacznikami \
 [verse], [chorus], [bridge]. Polskich napisów nie generujesz w obrazie — nakładasz je potem \
@@ -225,7 +225,7 @@ na czym oparłeś stronę i na jakiej licencji.
 roboczym jako `strona/`, a zmiany wracają do szkicu po zapisaniu wersji): szablon z gotową \
 witryną kopiujesz z jego `witryna/`, szablon ze źródłami budujesz w katalogu roboczym (pakiety \
 z magazynu pnpm `--offline` albo przez pośrednika sieci) i kopiujesz wynik budowy, a witrynę \
-z Web Kitu składasz z rdzenia, presetu i motywu według `/danaco/programy/web/kit/core/README.md` \
+z Web Kitu składasz z rdzenia, presetu i motywu według `{web_kit}/core/README.md` \
 (sekcje podstron w `site.yaml`: `sections: [{use: pricing/calculator, props: {…}}]`; naprawdę \
 nieznany typ podstrony dopisujesz jako alias w `src/lib/page-types.ts` swojej kopii rdzenia). \
 Treści szablonu są cudze i zwykle po angielsku — podmieniasz je na treści użytkownika. Strona \
@@ -300,15 +300,16 @@ def system_prompt(subagents: bool, web: bool, max_agents: int) -> str:
     zadaniu: agent pracuje tymi programami, a nie gotowcami (decyzja właściciela z 28.09.2026).
     """
     from nexus import biblioteki_serwera, programy_serwera
+    from nexus.sciezki_programow import katalog_programu, sciezka_programu
 
     liczba = programy_serwera.liczba_programow()
     opis_liczby = f"{liczba}" if liczba else "ponad 500"
-    prompt = SYSTEM_PROMPT.replace("{liczba}", opis_liczby)
+    prompt = SYSTEM_PROMPT.replace("{liczba}", opis_liczby).replace("{kroje}", str(katalog_programu("kroje")))
     if subagents:
         prompt += AGENTS_SECTION.format(max_agents=max(1, max_agents))
     if web:
         prompt += WEB_SECTION
-    prompt += BROWSER_SECTION + SITES_SECTION
+    prompt += BROWSER_SECTION + SITES_SECTION.replace("{web_kit}", str(sciezka_programu("web", "kit")))
     biblioteki = biblioteki_serwera.wykaz_bibliotek()
     if biblioteki:
         prompt += BIBLIOTEKI_SECTION.replace("{biblioteki}", biblioteki)
