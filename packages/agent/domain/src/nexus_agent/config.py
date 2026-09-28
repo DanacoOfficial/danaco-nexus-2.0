@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: Katalog projektu na starym serwerze — tylko wartość domyślna ścieżek occ i kluczy poniżej,
@@ -109,20 +109,64 @@ class Settings(BaseSettings):
     pulpit_timeout_s: int = 90
     pulpit_confirm_timeout_s: int = 300
 
+    # --- katalogi danych ---
+    # Dane kont i katalogi robocze poza data_dir (układ ns341156). Puste = jak dotąd: files, kod,
+    # strony, work, agent, cache i pobieranie w data_dir, konta poczty i chmury klientów obok
+    # plików z kluczami. Podkatalogi: kont — pliki/, kod/, strony/, poczta-konta/, chmura-konta/;
+    # pracy — work/, agent/.
+    uzytkownicy_dir: Path | None = None
+    praca_dir: Path | None = None
+    # NEXUS_CACHE_DIR: nazwę cache_dir nosi katalog wynikowy niżej. Alias równy nazwie pola
+    # jest pełną nazwą zmiennej — przedrostek NEXUS_ nie jest do niego doklejany.
+    nexus_cache_dir: Path | None = Field(None, validation_alias="nexus_cache_dir")
+    pobieranie_dir: Path | None = None
+
+    @field_validator("uzytkownicy_dir", "praca_dir", "nexus_cache_dir", "pobieranie_dir", mode="before")
+    @classmethod
+    def _pusty_katalog_to_brak(cls, wartosc: object) -> object:
+        """Pusta zmienna znaczy „jak dotąd, w data_dir”, a nie katalog bieżący (``Path("")``)."""
+        return None if wartosc in ("", None) else wartosc
+
     @property
     def files_dir(self) -> Path:
         """Katalog przechowywanych plików."""
+        if self.uzytkownicy_dir is not None:
+            return self.uzytkownicy_dir / "pliki"
         return self.data_dir / "files"
 
     @property
     def cache_dir(self) -> Path:
         """Katalog pamięci podręcznej modeli (osadzenia, konwersje)."""
-        return self.data_dir / "cache"
+        return self.nexus_cache_dir or self.data_dir / "cache"
 
     @property
     def work_dir(self) -> Path:
         """Katalog roboczy narzędzi (pliki tymczasowe zadań)."""
-        return self.data_dir / "work"
+        return (self.praca_dir or self.data_dir) / "work"
+
+    @property
+    def agent_dir(self) -> Path:
+        """Katalog bieżący procesu agenta w rozmowie bez przestrzeni projektu."""
+        return (self.praca_dir or self.data_dir) / "agent"
+
+    @property
+    def strony_dir(self) -> Path:
+        """Katalog stron Twórcy stron."""
+        return (self.uzytkownicy_dir or self.data_dir) / "strony"
+
+    @property
+    def poczta_konta_dir(self) -> Path:
+        """Pliki skrzynek kont klientów (``<konto>.json``); właściciel ma ``poczta_config_file``."""
+        if self.uzytkownicy_dir is not None:
+            return self.uzytkownicy_dir / "poczta-konta"
+        return (self.data_dir / self.poczta_config_file).parent / "poczta"
+
+    @property
+    def chmura_konta_dir(self) -> Path:
+        """Hasła kont Nextcloud klientów i znaczniki ich ustawień."""
+        if self.uzytkownicy_dir is not None:
+            return self.uzytkownicy_dir / "chmura-konta"
+        return self.chmura_token_file.parent / "chmura-konta"
 
     # --- moduł agenci ---
     claude_subagents: bool = True
@@ -142,7 +186,7 @@ class Settings(BaseSettings):
     @property
     def kod_dir(self) -> Path:
         """Katalog przestrzeni projektów modułu Kod."""
-        return self.data_dir / "kod"
+        return (self.uzytkownicy_dir or self.data_dir) / "kod"
 
     # --- moduł start ---
     # Powiadomienia Web Push: klucz VAPID (PEM, plik 600) tworzony przy pierwszym starcie API.
@@ -161,7 +205,7 @@ class Settings(BaseSettings):
     @property
     def downloads_dir(self) -> Path:
         """Katalog instalatorów udostępnianych pod ``/pobierz/<plik>``."""
-        return self.data_dir / "pobieranie"
+        return self.pobieranie_dir or self.data_dir / "pobieranie"
 
     # --- moduł tworczy ---
     # Strony WWW (Twórca stron): limit rozmiaru jednej strony.

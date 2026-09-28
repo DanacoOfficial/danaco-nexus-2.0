@@ -183,6 +183,11 @@ PRODUCTION_ONLY_SETTINGS = (
     "NEXUS_COOKIE_SECURE",
     "NEXUS_VOICE_GOOGLE_KEY_FILE",
     "NEXUS_LOGI_DIR",
+    # Katalogi danych z .env serwera skierowałyby pliki testów do danych kont klientów.
+    "NEXUS_UZYTKOWNICY_DIR",
+    "NEXUS_PRACA_DIR",
+    "NEXUS_CACHE_DIR",
+    "NEXUS_POBIERANIE_DIR",
 )
 
 
