@@ -283,8 +283,7 @@ class InstrukcjaInput(ToolInput):
 
 def _ukryte_instrukcje(instrukcje: programy_serwera.Skille) -> set[str]:
     """Id instrukcji programów ukrytych przed agentem (silnik agenta, kosz, serwer poczty)."""
-    klucze = {programy_serwera.klucz_polecenia(nazwa) for nazwa in programy_serwera.UKRYTE}
-    return klucze | {instrukcje.id_programu(nazwa) for nazwa in programy_serwera.UKRYTE} - {""}
+    return {programy_serwera.klucz_polecenia(nazwa) for nazwa in programy_serwera.UKRYTE} | instrukcje.ukryte
 
 
 def _widoczne_polecenia(instrukcje: programy_serwera.Skille) -> list[str]:
