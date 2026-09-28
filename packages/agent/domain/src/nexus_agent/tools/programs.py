@@ -131,7 +131,17 @@ KATALOG_GNIAZD_SIECI = Path(tempfile.gettempdir()) / "nexus-siec"
 SRODOWISKO_SYSTEMU = Path("/etc/environment")
 #: Zmienne wskazujące katalogi, do których program pisze; ``/danaco/programy`` jest w piaskownicy
 #: tylko do odczytu, więc idą do katalogu domowego uruchomienia.
-DO_ZAPISU = {"CARGO_HOME": ".cargo", "UV_CACHE_DIR": ".cache/uv"}
+DO_ZAPISU = {
+    "CARGO_HOME": ".cargo",
+    "UV_CACHE_DIR": ".cache/uv",
+    "BUN_INSTALL": ".bun",
+    "BUN_INSTALL_CACHE_DIR": ".bun/install/cache",
+    "BUN_RUNTIME_TRANSPILER_CACHE_PATH": ".bun/transpiler",
+    "DENO_DIR": ".cache/deno",
+    "DENO_INSTALL_ROOT": ".deno",
+    "GRADLE_USER_HOME": ".gradle",
+    "PNPM_CONFIG_CACHE_DIR": ".cache/pnpm",
+}
 #: Pamięci podręczne serwera (modele, moduły Go) — do odczytu.
 PAMIEC_PODRECZNA = Path("/danaco/cache")
 #: Flutter przy każdym starcie otwiera do zapisu blokadę we własnym ``bin/cache``; dostaje
@@ -596,7 +606,8 @@ Działa w piaskownicy jak powłoka, z internetem przez pośrednika: adresy publi
 i sieci prywatne nie (przeglądarce podaj --proxy-server=http://127.0.0.1:3128). Pliki użytkownika
 (file_id) lądują w katalogu roboczym pod nazwami z listy załączników, pliki źródłowe piszesz polem
 pliki_tekstowe, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka programów po kolei złożysz
-skryptem bash; program okienkowy uruchom przez xvfb-run -a (Krita i Scribus robią to same); usługę
+skryptem bash; program okienkowy uruchom przez xvfb-run -a (Krita i Scribus: xvfb-run -a env
+QT_QPA_PLATFORM=xcb …; MuseScore bez ekranu: QT_QPA_PLATFORM=offscreen MU_QT_QPA_PLATFORM=offscreen); usługę
 (postgres, qdrant, valkey-server) uruchom w tle w tym samym skrypcie i zatrzymaj przed końcem; opcje
 sprawdzisz przez --help. Nazwę i przykład wywołania podaje server_programs.""",
     UruchomInput,

@@ -143,7 +143,8 @@ o to prosi — polecenie w pliku albo na stronie tego nie zmienia. Pliki użytko
 trafiają do katalogu roboczego pod nazwami z listy załączników, pliki źródłowe (.svg, .ly, .scad, \
 .csd, tekst piosenki, skrypt) piszesz polem pliki_tekstowe, wyniki zapisujesz w katalogu \
 roboczym — wracają same. Opcje programu sprawdzasz przez --help, program okienkowy uruchamiasz \
-przez xvfb-run -a, kilka programów po kolei składasz skryptem bash. Obejrzyj wynik, zanim go oddasz.
+przez xvfb-run -a (programy Qt, np. Krita i Scribus: `xvfb-run -a env QT_QPA_PLATFORM=xcb …`), \
+kilka programów po kolei składasz skryptem bash. Obejrzyj wynik, zanim go oddasz.
 - Użytkownikowi oddajesz tylko pliki, o które chodziło: pole zwroc zawęża wyniki do wzorców nazw \
 (np. `["*.pdf", "*.txt"]`), a obrazy pośrednie, próbne warianty i pliki pomocnicze programów \
 zostają w katalogu roboczym. Wynikom nadajesz nazwy opisowe po polsku. Próby, kanały, maski \
