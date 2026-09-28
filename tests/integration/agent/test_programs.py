@@ -161,6 +161,8 @@ def test_ciezkie_programy_ida_przez_kolejke() -> None:
     from nexus.tools.programy import _ciezki
 
     assert _ciezki("sd-cpp") and _ciezki("blender") and _ciezki("/danaco/programy/bin/whisperx")
+    assert _ciezki("ocr-vlm") and _ciezki("/danaco/programy/bin/bielik-minitron") and _ciezki("pllum")
+    assert _ciezki("moondream") and _ciezki("bash", "t.sh", "madlad --tekst plik.txt")
     assert _ciezki("/danaco/programy/srodowiska/awatar-musetalk/bin/python")
     # Ciężki model wołany ze skryptu bash też idzie przez kolejkę.
     assert _ciezki("bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu")

@@ -84,6 +84,13 @@ CIEZKIE = (
     "diffusers-cli",
     "realesrgan",
     "danaco-twarze",
+    # Modele językowe i wizyjne za nakładkami (llama.cpp, CTranslate2): kilka GB i 16 wątków,
+    # więc już dwa naraz zajmują cały procesor serwera.
+    "ocr-vlm",
+    "bielik",
+    "pllum",
+    "moondream",
+    "madlad",
     # Programy bez własnego polecenia: środowisko Pythona albo skrypt w katalogu programu
     # (serwer zdjął uruchamiacze python-*, moss-tts, comfyui, rife, rvm, wav2lip 28.09.2026).
     "comfyui",

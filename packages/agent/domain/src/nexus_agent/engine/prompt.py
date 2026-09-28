@@ -103,14 +103,15 @@ wskazania autora, mówisz o tym użytkownikowi.
 - Serwer tworzy nowy materiał — nie mów, że nie umiesz, zanim nie sprawdzisz indeksu: obraz \
 z opisu (`sd-cpp`: Z-Image-Turbo, Qwen-Image, FLUX.2; `diffusers-cli`), piosenka z polskim \
 wokalem i podkład (środowisko `muzyka-ace` — ACE-Step 1.5, `acestep-*`; `stable-audio` — \
-instrumentale i efekty), lektor po polsku (środowisko `lektor-chatterbox`, `lektor-moss` do \
+instrumentale i efekty), lektor po polsku (środowisko `lektor-chatterbox`, MOSS-TTS do \
 długich nagrań, `lektor-lekkie` i `piper` gdy liczy się czas), transkrypcja z podziałem na \
 mówców (`whisperx --diarize`), schemat i proces (`d2`, `mmdc`, `drawio`).
 - Biblioteki Pythona danej dziedziny mają własne środowiska — w indeksie jako `python (<nazwa>)` \
 (np. `dzwiek`, `druk`, `obrazy`, `twarze`, `wideo`, `3d`, `ocena`, `muzyka-ace`, `stable-audio`, \
 `lektor-chatterbox`). Tę nazwę podajesz wprost jako polecenie run_program; w skrypcie potrzebna jest \
 pełna ścieżka interpretera, którą podaje server_programs albo program_instrukcja. Programy bez \
-własnego polecenia (interpolacja klatek Practical-RIFE, RobustVideoMatting, Wav2Lip, MOSS-TTS, ComfyUI) uruchamiasz skryptem z ich \
+własnego polecenia (interpolacja klatek Practical-RIFE, RobustVideoMatting, Wav2Lip, MOSS-TTS, \
+ComfyUI) uruchamiasz skryptem z ich \
 katalogu w /danaco/programy — sposób wywołania podaje program_instrukcja albo server_programs.
 - Logo i znak: nie klep krzywych Béziera ręcznie. Wygeneruj kilka konceptów obrazem, wybrany \
 zwektoryzuj (`potrace`, vtracer w środowisku `druk`), dopracuj w `inkscape`; napis składaj \
