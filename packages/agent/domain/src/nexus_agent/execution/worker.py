@@ -27,6 +27,7 @@ from nexus.events import QUEUE_CHANNEL, EventBus
 from nexus.logging_setup import configure_logging
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konto_rozliczeniowe
+from nexus.portal import kolejka_poczty
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
 from nexus.usuwanie_konta import sprzataj_przeterminowane, usun_wygasle_konta_probne
@@ -39,6 +40,9 @@ RECOVER_EVERY_SECONDS = 60.0
 # Konta próbne żyją dwa dni; sprzątanie co godzinę wystarcza, żeby „znikają razem
 # z kontem” było prawdą, a nie obciąża bazy.
 SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
+# Kolejka poczty (wiadomości ze zdarzeń Stripe, grupy i dostępu) — osobna pętla, żeby zajęte
+# miejsca na przebiegi agenta nie wstrzymywały wysyłki.
+KOLEJKA_POCZTY_CO_SEKUND = 10.0
 
 _CLAIM_TEMPLATE = """
 UPDATE runs SET status = 'running', worker_id = :worker, started_at = COALESCE(started_at, {now}),
@@ -180,6 +184,7 @@ class Worker:
             ", ".join(registry.agent_names()),
         )
         last_recover = time.monotonic()
+        poczta = asyncio.create_task(self._petla_poczty())
         ostatnie_sprzatanie = 0.0
         sprzatanie: asyncio.Task[None] | None = None
         ostatnie_skrzynki = 0.0
@@ -229,6 +234,10 @@ class Worker:
                 task = asyncio.create_task(self._execute(run_id))
                 self._tasks.add(task)
                 task.add_done_callback(self._tasks.discard)
+        # Wysyłka poczty kończy bieżącą wiadomość (reszta paczki wraca do kolejki) — przerwana
+        # w połowie wyszłaby drugi raz po odzyskaniu zawieszonych wierszy.
+        with contextlib.suppress(TimeoutError, asyncio.CancelledError):
+            await asyncio.wait_for(poczta, max(1, self._settings.worker_stop_grace_s))
         # Sprzątanie przerwane w połowie wraca przy następnym starcie — nic nie ginie, a baza
         # nie może zostać zamknięta pod pracującym zadaniem.
         for zadanie in (sprzatanie, skrzynki):
@@ -254,6 +263,19 @@ class Worker:
                 logger.info("Skasowano stan pracy %d rozmów bez doładowania kredytów", skasowane)
         except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
             logger.exception("Błąd kasowania stanu pracy rozmów bez kredytów")
+
+    async def _petla_poczty(self) -> None:
+        while not self._stopping.is_set():
+            try:
+                wynik = await kolejka_poczty.wyslij_oczekujace(
+                    self._settings, self._database, zatrzymaj=self._stopping
+                )
+                if wynik:
+                    logger.info("Kolejka poczty: %s", wynik)
+            except Exception:  # noqa: BLE001 - awaria poczty nie może zatrzymać procesu roboczego
+                logger.exception("Błąd wysyłki kolejki poczty")
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(self._stopping.wait(), KOLEJKA_POCZTY_CO_SEKUND)
 
     async def _praca_skrzynek(self) -> None:
         try:
