@@ -36,6 +36,12 @@ class BladPrzegladarki(Exception):
     """Sterownik nie wystartował albo nie wykonał polecenia."""
 
 
+#: Zmienne ekranu, których przeglądarka bez okna nie dostaje. Chromium łączy się z podanym
+#: ekranem także w trybie bez okna, a przy zawieszonym wspólnym Xvfb przestaje renderować klatki:
+#: każde kliknięcie czeka wtedy do limitu czasu (28.09.2026, ekran :99 na ns341156).
+ZMIENNE_EKRANU = frozenset({"DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"})
+
+
 class Przegladarka:
     """Uchwyt do procesu sterownika; jeden na proces serwera MCP (czyli na zadanie)."""
 
@@ -45,7 +51,7 @@ class Przegladarka:
 
     def _srodowisko(self) -> dict[str, str]:
         return {
-            **os.environ,
+            **{nazwa: wartosc for nazwa, wartosc in os.environ.items() if nazwa not in ZMIENNE_EKRANU},
             "NODE_PATH": MODULY_NODE,
             "NEXUS_PLAYWRIGHT": f"{MODULY_NODE}/playwright",
             "PLAYWRIGHT_BROWSERS_PATH": PRZEGLADARKI,

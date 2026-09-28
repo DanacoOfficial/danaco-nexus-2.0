@@ -54,6 +54,18 @@ def test_sterownik_jest_na_swoim_miejscu() -> None:
     assert STEROWNIK.is_file()
 
 
+def test_przegladarka_bez_okna_nie_dziedziczy_ekranu(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Zawieszony wspólny ekran (Xvfb) nie może zatrzymać przeglądarki, która okna nie potrzebuje."""
+    from nexus.tworczy.przegladarka import ZMIENNE_EKRANU, Przegladarka
+
+    monkeypatch.setenv("DISPLAY", ":99")
+    monkeypatch.setenv("XAUTHORITY", "/nie/ma/xauth")
+    monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
+    srodowisko = Przegladarka()._srodowisko()
+    assert not ZMIENNE_EKRANU & set(srodowisko)
+    assert srodowisko["PLAYWRIGHT_BROWSERS_PATH"]
+
+
 @pytest.mark.skipif(
     not Path(NODE).exists() or os.environ.get("NEXUS_BEZ_SIECI") == "1",
     reason="brak Node albo test bez sieci",
