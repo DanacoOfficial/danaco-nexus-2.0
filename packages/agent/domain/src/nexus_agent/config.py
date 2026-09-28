@@ -8,8 +8,10 @@ Agent działa przez Claude Code CLI z własnym profilem projektu
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,10 +20,14 @@ from nexus.sciezki_programow import sciezka_programu
 
 logger = logging.getLogger(__name__)
 
-#: Katalog projektu na starym serwerze — tylko wartość domyślna ścieżek occ i kluczy poniżej,
-#: żeby tamta instalacja działała bez zmian. Nowy układ trzyma kod, klucze i dane osobno,
-#: więc podaje te ścieżki w konfiguracji wprost (``.env.example``).
-KATALOG_STAREGO_SERWERA = Path("/danaco/projekty/danaco-nexus")
+#: Produkcja na serwerze (układ ``/danaco/nexus/aplikacja``): ``biezaca`` to dowiązanie do wersji,
+#: na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
+KATALOG_PRODUKCJI = Path("/danaco/nexus/aplikacja/produkcja")
+
+
+def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
+    """Wartość domyślna pliku z kluczem: ``konfiguracja/`` etapu, obok jego danych (``<etap>/dane``)."""
+    return lambda pola: Path(pola["data_dir"]).parent / "konfiguracja" / nazwa
 
 
 class Settings(BaseSettings):
@@ -101,12 +107,12 @@ class Settings(BaseSettings):
     chmura_public_url: str = ""
     chmura_user: str = "admin"
     chmura_token_file: Path = Path("dane/app/chmura-token")
-    chmura_occ: Path = KATALOG_STAREGO_SERWERA / "deploy/chmura/occ.sh"
+    chmura_occ: Path = KATALOG_PRODUKCJI / "biezaca/deploy/chmura/occ.sh"
     realesrgan_dir: Path = sciezka_programu("realesrgan")
     voice_stt_model_dir: Path = Path("/danaco/programy/modele/whisper-large-v3-turbo")
     voice_tts_dir: Path = Path("/danaco/programy/modele/piper")
     voice_default: str = ""
-    voice_google_key_file: Path = KATALOG_STAREGO_SERWERA / "dane/app/google-api-key"
+    voice_google_key_file: Path = Field(default_factory=_w_konfiguracji("google-api-key"))
     voice_threads: int = 16
     voice_warm_up: bool = True
     whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
@@ -133,7 +139,7 @@ class Settings(BaseSettings):
     research_searxng_url: str = ""
     # Opcjonalny klucz API Semantic Scholar (wyższy limit zapytań); zapisuje go
     # deploy/zapisz-klucz-semantic-scholar.sh. Brak pliku = zapytania bez klucza.
-    research_semantic_scholar_key_file: Path = KATALOG_STAREGO_SERWERA / "dane/app/semantic-scholar-key"
+    research_semantic_scholar_key_file: Path = Field(default_factory=_w_konfiguracji("semantic-scholar-key"))
     # --- moduł biuro ---
     # Poczta: plik z loginem, hasłem i serwerami (deploy/zapisz-poczte.sh; ścieżka względna = w data_dir).
     poczta_config_file: Path = Path("poczta.json")
@@ -281,8 +287,8 @@ class Settings(BaseSettings):
     # w dokumentach zgodności niezależnie od tego ustawienia.
     licencje_przyjete: str = ""
     # --- wydania ---
-    # Katalog aplikacji w układzie ns341156 (np. /danaco/nexus/aplikacja: wersje/, przedsionek/,
-    # produkcja/). Pusty = wydania w repozytorium (wydania/wersje), jak na starym serwerze.
+    # Katalog aplikacji (/danaco/nexus/aplikacja: wersje/, przedsionek/, produkcja/). Pusty =
+    # wydania w repozytorium (wydania/wersje) — układ prób lokalnych, nie serwera.
     # Ten sam parametr czytają skrypty deploy/wydania/*.sh.
     aplikacja_dir: str = ""
 

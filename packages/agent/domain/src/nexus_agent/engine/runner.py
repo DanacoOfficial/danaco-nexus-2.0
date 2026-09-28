@@ -40,7 +40,7 @@ from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
 from nexus import dopiski
-from nexus.agent import most_mcp, piaskownica, posrednik_sieci
+from nexus.agent import konta, most_mcp, piaskownica, posrednik_sieci
 from nexus.agent.prompt import SUBAGENT_PROMPT, system_prompt
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.config import Settings
@@ -136,14 +136,8 @@ CODE_BASH_DENY = [
 ]
 MODES = ("chat", "research", "code", "strona")
 MODES_DIR = Path(__file__).with_name("tryby")
-LIMIT_PATTERNS = ("session limit", "usage limit", "weekly limit", "rate limit", '"api_error_status":429')
-AUTH_PATTERNS = (
-    "could not be refreshed",
-    "failed to authenticate",
-    "invalid api key",
-    "not logged in",
-    "/login",
-)
+LIMIT_PATTERNS = konta.LIMIT_PATTERNS
+AUTH_PATTERNS = konta.AUTH_PATTERNS
 TEXT_FLUSH_SECONDS = 0.15
 CANCEL_POLL_SECONDS = 1.0
 #: Jak często proces roboczy zagląda po dopiski do trwającego zadania.
@@ -153,6 +147,14 @@ DOPISKI_CO_S = 1.0
 CISZA_PO_WYNIKU_S = 60.0
 #: Treść dla przebiegu, który wrócił do kolejki po restarcie procesu roboczego: CLI wznawia
 #: tę samą sesję i ma dokończyć pracę, a nie zaczynać zadania od nowa.
+#: Treść dla przebiegu przeniesionego na inne konto Claude po limicie albo błędzie logowania.
+#: Sesja jest ta sama, więc model ma kontekst; polecenie powtarzamy na wypadek, gdyby
+#: poprzednia próba padła, zanim trafiło do zapisu sesji.
+PROMPT_ZMIANY_KONTA = (
+    "Poprzednia próba wykonania tego zadania została przerwana po stronie serwera, zanim "
+    "skończyłeś. Jeśli już zacząłeś pracę, kontynuuj od miejsca, w którym przerwałeś, i nie "
+    "powtarzaj zrobionych kroków. Polecenie, nad którym pracujesz:\n\n"
+)
 PROMPT_WZNOWIENIA = (
     "Twoja praca nad tym zadaniem została przerwana restartem serwera. Kontynuuj od miejsca, "
     "w którym przerwałeś; nie zaczynaj od nowa. Polecenia i procesy uruchomione w tle zostały "
@@ -290,15 +292,18 @@ def usun_zapis_sesji(profile: Path, session_id: str) -> bool:
 
 
 def read_oauth_token(profile: Path) -> str:
-    """Token OAuth konta Claude z pliku ``<profil>/oauth-token`` (pusty, gdy brak)."""
-    try:
-        return (profile / "oauth-token").read_text(encoding="utf-8").strip()
-    except OSError:
-        return ""
+    """Token OAuth konta Claude wybranego teraz do pracy (``nexus.agent.konta``; pusty, gdy brak)."""
+    konto = konta.wybierz(profile)
+    return konto.token if konto else ""
 
 
-def cli_environment(settings: Settings, run_dir: Path, code: bool = False) -> dict[str, str]:
-    """Środowisko procesu CLI: profil projektu, token OAuth, limity MCP."""
+def cli_environment(
+    settings: Settings, run_dir: Path, code: bool = False, konto: konta.Konto | None = None
+) -> dict[str, str]:
+    """Środowisko procesu CLI: profil projektu, token OAuth konta, limity MCP.
+
+    Bez ``konto`` token daje konto wybrane teraz (pierwsze bez przerwy po limicie).
+    """
     profile = settings.claude_profile_dir
     env = dict(os.environ)
     # Agent korzysta z subskrypcji Claude (token OAuth), nigdy z klucza API.
@@ -311,9 +316,10 @@ def cli_environment(settings: Settings, run_dir: Path, code: bool = False) -> di
         env.pop(name, None)
     env["CLAUDE_CONFIG_DIR"] = str(profile)
     env["HOME"] = str(profile.parent)
-    token = read_oauth_token(profile)
-    if token:
-        env["CLAUDE_CODE_OAUTH_TOKEN"] = token
+    if konto is None:
+        konto = konta.wybierz(profile)
+    if konto is not None:
+        env["CLAUDE_CODE_OAUTH_TOKEN"] = konto.token
     env["DISABLE_AUTOUPDATER"] = "1"
     env["MCP_TIMEOUT"] = str(settings.mcp_startup_timeout_s * 1000)
     env["MCP_TOOL_TIMEOUT"] = str(settings.tool_timeout_minutes * 60 * 1000)
@@ -873,6 +879,9 @@ class _RunState:
     konto: uuid.UUID | None = None
     #: Powód zatrzymania przez strażnika („kredyty”, „bezczynnosc”).
     powod_konca: str = ""
+    #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
+    konto_claude: str = ""
+    konta_wyprobowane: set[str] = field(default_factory=set)
 
 
 class AgentRunner:
@@ -975,7 +984,7 @@ class AgentRunner:
                 prompt = (
                     "\n\n".join(_prompt_text(message) for message in prompt_messages) or _prompt_text(None)
                 )
-            await self._run_cli(state, conversation, prompt, options, pozostalo_s)
+            await self._run_cli_na_kontach(state, conversation, prompt, options, pozostalo_s)
             result = state.result or {}
             if result.get("is_error") or result.get("subtype", "success") != "success":
                 status = "failed"
@@ -1199,6 +1208,72 @@ class AgentRunner:
             + "\n[Koniec streszczenia]\n\n"
         )
 
+    async def _run_cli_na_kontach(
+        self,
+        state: _RunState,
+        conversation: Conversation | None,
+        prompt: str,
+        options: RunOptions,
+        limit_s: float,
+    ) -> None:
+        """``_run_cli`` z przeniesieniem na kolejne konto Claude po limicie albo błędzie logowania.
+
+        Konto, które odmówiło, dostaje przerwę (``konta.odsun``), a przebieg wznawia tę samą
+        sesję CLI na następnym koncie. Gdy konta się skończą, zostaje błąd ostatniej próby.
+        """
+        profil = self._settings.claude_profile_dir
+        koniec = time.monotonic() + limit_s
+        prompt_po_zmianie: str | None = None
+        while True:
+            pozostalo = koniec - time.monotonic()
+            if pozostalo <= 0:
+                raise RunTimedOut
+            blad: CliFailure | None = None
+            try:
+                await self._run_cli(state, conversation, prompt, options, pozostalo, prompt_po_zmianie)
+                wynik = state.result or {}
+                tekst = _tekst_bledu(wynik) if wynik.get("is_error") else ""
+            except BladZlecenia:
+                raise
+            except CliFailure as error:
+                blad, tekst = error, str(error)
+            rodzaj = konta.rodzaj_bledu(tekst) if tekst else None
+            if rodzaj is None or not state.konto_claude:
+                if blad is not None:
+                    raise blad
+                return
+            konta.odsun(profil, state.konto_claude, rodzaj)
+            nastepne = konta.wybierz(profil, pomin=state.konta_wyprobowane)
+            if nastepne is None or konta.przerwa_do(profil, nastepne.nazwa):
+                logger.error(
+                    "Przebieg %s: konto Claude %s — %s; brak innego dostępnego konta",
+                    state.run_id,
+                    state.konto_claude,
+                    rodzaj,
+                )
+                if blad is not None:
+                    raise blad
+                return
+            logger.warning(
+                "Przebieg %s: konto Claude %s — %s; przechodzę na konto %s",
+                state.run_id,
+                state.konto_claude,
+                rodzaj,
+                nastepne.nazwa,
+            )
+            # Dopiski wpisane na wejście, których poprzedni proces nie odebrał, idą z poleceniem:
+            # ich stan (przekazana) już się nie cofnie, więc nikt inny ich nie dostarczy.
+            zalegle = [tekst for _, tekst in state.w_drodze]
+            # Narzędzia, których proces nie skończył, kończą się z nim; nowa próba ma własne.
+            await self._close_open_calls(state, "failed")
+            _przed_kolejna_proba(state)
+            async with self._db.session() as session:
+                # Pierwsza próba mogła założyć sesję CLI — kolejna ma ją wznowić.
+                conversation = await session.get(Conversation, state.conversation_id)
+            prompt_po_zmianie = PROMPT_ZMIANY_KONTA + prompt
+            if zalegle:
+                prompt_po_zmianie += "\n\nDopiski użytkownika z czasu pracy:\n\n" + "\n\n".join(zalegle)
+
     async def _run_cli(
         self,
         state: _RunState,
@@ -1206,6 +1281,7 @@ class AgentRunner:
         prompt: str,
         options: RunOptions,
         limit_s: float,
+        prompt_po_zmianie: str | None = None,
     ) -> None:
         settings = self._settings
         # Bez piaskownicy konto klienta nie pracuje (tak jak terminal modułu Kod) — odmowa
@@ -1214,13 +1290,19 @@ class AgentRunner:
         if state.owner_id != ADMIN_OWNER and not piaskownica_wlaczona(settings):
             raise BrakPiaskownicy()
         session_id, resume, digest = await self._session_for(state, conversation)
+        if resume and prompt_po_zmianie:
+            prompt = prompt_po_zmianie
+        konto = konta.wybierz(settings.claude_profile_dir, pomin=state.konta_wyprobowane)
+        state.konto_claude = konto.nazwa if konto else ""
+        if konto is not None:
+            state.konta_wyprobowane.add(konto.nazwa)
         run_dir = settings.work_dir / f"cli-{state.run_id}"
         run_dir.mkdir(parents=True, exist_ok=True)
         cwd = options.workspace or settings.agent_dir
         cwd.mkdir(parents=True, exist_ok=True)
         config_path = run_dir / "mcp.json"
         command = build_command(settings, config_path, session_id, resume, options=options)
-        env = cli_environment(settings, run_dir, code=options.mode == "code")
+        env = cli_environment(settings, run_dir, code=options.mode == "code", konto=konto)
         most: most_mcp.MostMcp | None = None
         lacze: posrednik_sieci.Lacze | None = None
         potok: int | None = None
@@ -1663,6 +1745,10 @@ class AgentRunner:
                 content.append(block)
         if parent is not None:
             return
+        if message.get("model") == "<synthetic>" and konta.rodzaj_bledu(_tekst_tresci(content)):
+            # Komunikat CLI o limicie albo logowaniu konta silnika: sprawa operatora, nie rozmowy.
+            # Przebieg przechodzi na inne konto albo kończy się błędem z ``friendly_error``.
+            return
         if message.get("model"):
             state.model = message["model"]
         if content:
@@ -1791,6 +1877,11 @@ class AgentRunner:
         # Stan limitów kont silnika zostaje po stronie operatora: w ustawieniach i w dzienniku.
         # Użytkownik nie może się z aplikacji dowiedzieć, z jakiego konta korzysta ani ile
         # zostało jego limitu — widzi wyłącznie własne saldo kredytów.
+        if state.konto_claude and not str(info.get("status") or "allowed").startswith("allowed"):
+            # Konto odmówiło: odpoczywa do odnowienia limitu, a kolejne przebiegi biorą inne.
+            konta.odsun(
+                self._settings.claude_profile_dir, state.konto_claude, konta.LIMIT, _odnowienie(info)
+            )
         warning = rate_limit_warning(info)
         if warning and not state.limit_warned:
             state.limit_warned = True
@@ -1876,16 +1967,48 @@ def _zuzycie_przebiegu(state: _RunState) -> dict[str, Any]:
     return _usage_total(tury)
 
 
-def _result_error(result: dict[str, Any]) -> str:
-    subtype = result.get("subtype", "")
-    if subtype == "error_max_turns":
-        return "Osiągnięto limit kroków agenta dla jednego zadania."
-    text = " ".join(
+def _tekst_bledu(result: dict[str, Any]) -> str:
+    """Treść błędu z wyniku CLI: odpowiedź, lista błędów i koniec wyjścia błędów."""
+    return " ".join(
         str(part)
         for part in (result.get("result"), " ".join(result.get("errors") or []), result.get("stderr"))
         if part
     )
-    return friendly_error(text or subtype)
+
+
+def _result_error(result: dict[str, Any]) -> str:
+    subtype = result.get("subtype", "")
+    if subtype == "error_max_turns":
+        return "Osiągnięto limit kroków agenta dla jednego zadania."
+    return friendly_error(_tekst_bledu(result) or subtype)
+
+
+def _tekst_tresci(content: list[dict[str, Any]]) -> str:
+    return " ".join(str(block.get("text") or "") for block in content if block.get("type") == "text")
+
+
+def _odnowienie(info: dict[str, Any]) -> float | None:
+    """Najpóźniejsza chwila odnowienia limitu z ``rate_limit_event`` (sekundy epoki) albo ``None``."""
+    chwile = [info.get("resetsAt")]
+    okna = info.get("unifiedWindows")
+    if isinstance(okna, dict):
+        chwile += [okno.get("resetsAt") for okno in okna.values() if isinstance(okno, dict)]
+    liczby = [float(c) for c in chwile if isinstance(c, int | float) and not isinstance(c, bool)]
+    return max(liczby) if liczby else None
+
+
+def _przed_kolejna_proba(state: _RunState) -> None:
+    """Stan przebiegu gotowy na kolejny proces CLI (zużycie i wywołania zostają)."""
+    state.result = None
+    state.wejscie = None
+    state.wejscie_zamkniete = False
+    state.prompt_potwierdzony = False
+    state.w_drodze.clear()
+    state.tlo = False
+    state.po_wyniku = False
+    state.ostatnie_zdarzenie = time.monotonic()
+    # Nowy proces przysyła własne „init” (stan serwera MCP trzeba zgłosić od nowa).
+    state.init_seen = False
 
 
 async def _collect(stream: asyncio.StreamReader | None, tail: deque[str]) -> None:
