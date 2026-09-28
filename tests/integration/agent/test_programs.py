@@ -190,6 +190,16 @@ def test_dowiazanie_do_pliku_serwera_nie_wraca_jako_wynik(harness: ToolHarness) 
 
 
 @wymaga_piaskownicy
+def test_wyniki_do_wgladu_nie_trafiaja_do_rozmowy(harness: ToolHarness) -> None:
+    """Próby i obrazy pośrednie agent ogląda w podglądach, ale nie zaśmiecają nimi rozmowy."""
+    skrypt = "magick -size 40x30 xc:red kanal_r.png"
+    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt], do_wgladu=True)
+    assert wynik.files == []
+    assert wynik.data["do_wgladu"] == ["kanal_r.png"]
+    assert len(wynik.images) == 1
+
+
+@wymaga_piaskownicy
 def test_wejscie_zrodla_i_wyniki(harness: ToolHarness, tmp_path: Path) -> None:
     """Plik użytkownika i plik napisany przez model leżą w katalogu roboczym; wraca tylko nowy."""
     dane = tmp_path / "Dane klientów.csv"

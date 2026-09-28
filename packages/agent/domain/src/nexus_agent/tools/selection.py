@@ -154,6 +154,9 @@ def ask_user_selection(ctx: ToolContext, args: ZaznaczenieInput) -> ToolResult:
         "pominiete": dane.get("pominiete") or [],
         "ramka": dane.get("ramka"),
         "sam3": _polecenie_sam3(plik.name, film, dane),
+        "dalej": "Uruchom sam3 przez run_program (zwroc: podgląd i maska), pokaż użytkownikowi "
+        "nakładkę i zakończ odpowiedź pytaniem, czy maska pasuje. Obrazu nie zmieniaj przed "
+        "potwierdzeniem.",
     }
     opis = f"Zaznaczenie: punkty {len(wynik['punkty'])}, pominięte {len(wynik['pominiete'])}" + (
         ", ramka" if wynik["ramka"] else ""

@@ -274,6 +274,11 @@ class UruchomInput(ToolInput):
         False,
         description="true = wszystkie wyniki w jednym archiwum ZIP (np. gdy program tworzy cały katalog).",
     )
+    do_wgladu: bool = Field(
+        False,
+        description="true = wyniki tylko do Twojego wglądu (podglądy obrazów w odpowiedzi narzędzia), "
+        "bez zapisu w rozmowie: próby, kanały, maski pośrednie, mapy różnic.",
+    )
     strona: str = Field(
         "",
         max_length=64,
@@ -672,7 +677,10 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         raise ToolError("Wyniki przekraczają 1,5 GB — zawęź je polem zwroc albo zmniejsz rozdzielczość.")
 
     uzyte: set[str] = set()
-    if args.jako_zip and pliki:
+    if args.do_wgladu:
+        # Pliki robocze agenta: ogląda je w podglądach, a do rozmowy nie trafiają.
+        pliki_wynikowe = []
+    elif args.jako_zip and pliki:
         archiwum = ctx.output_path(f"{bezpieczna_nazwa(polecenie, 'wyniki')}-wyniki.zip")
         with zipfile.ZipFile(archiwum, "w", compression=zipfile.ZIP_DEFLATED) as zip_:
             for sciezka in pliki:
@@ -690,6 +698,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
             "kod_wyjscia": wynik.returncode,
             "czas_s": czas_s,
             "pliki": [plik.name for plik in pliki_wynikowe],
+            **({"do_wgladu": [str(p.relative_to(katalog)) for p in pliki]} if args.do_wgladu else {}),
             "wyjscie": wyjscie,
             "bledy": bledy or _ogon(wynik.stderr),
             **({"strona": zmiany_strony} if zmiany_strony is not None else {}),
