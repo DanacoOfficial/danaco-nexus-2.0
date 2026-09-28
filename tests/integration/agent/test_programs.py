@@ -18,6 +18,7 @@ from conftest import ToolHarness, requires_program
 from nexus import programy_serwera
 from nexus.agent import piaskownica
 from nexus.doctor import NARZEDZIA_NIEKOMERCYJNE
+from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import ToolError, registry
 
 REPO = Path(__file__).resolve().parents[2]
@@ -293,7 +294,7 @@ def test_zapisywalny_plik_przykrywa_lancuch_narzedzi(tmp_path: Path) -> None:
 
 
 @wymaga_piaskownicy
-@pytest.mark.skipif(not Path("/danaco/programy/flutter/bin/flutter").exists(), reason="Brak Fluttera")
+@pytest.mark.skipif(not sciezka_programu("flutter", "bin", "flutter").exists(), reason="Brak Fluttera")
 def test_flutter_startuje_w_piaskownicy(harness: ToolHarness) -> None:
     wynik = wywolaj(harness, "run_program", polecenie="flutter", argumenty=["--version"], limit_s=180)
     assert wynik.data["kod_wyjscia"] == 0 and "Flutter" in wynik.data["wyjscie"]
