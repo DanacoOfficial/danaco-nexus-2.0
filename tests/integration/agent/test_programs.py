@@ -166,6 +166,28 @@ def test_ciezkie_programy_ida_przez_kolejke() -> None:
     assert not _ciezki("/danaco/programy/srodowiska/dzwiek/bin/python", "glosnosc.py")
 
 
+def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
+    """Rejestr serwera nazywa środowiska opisowo („python (dzwiek)”) — nazwa prowadzi do ścieżki."""
+    from nexus.tools.programy import _program
+
+    srodowisko = tmp_path / "srodowiska" / "dzwiek" / "bin" / "python"
+    srodowisko.parent.mkdir(parents=True)
+    srodowisko.write_text("#!/bin/sh\n", encoding="utf-8")
+    srodowisko.chmod(0o755)
+    wpisy = [
+        {"polecenie": "python (dzwiek)", "sciezka": str(srodowisko), "kategoria": "grafika",
+         "do_czego": "Dźwięk.", "kiedy_uzywac": ["dzwiek"]},
+        {"polecenie": "comfyui (main.py)", "sciezka": str(tmp_path / "main.py"), "kategoria": "grafika",
+         "do_czego": "Przepływy obrazu.", "kiedy_uzywac": ["obraz"],
+         "wywolanie": "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu"},
+    ]  # fmt: skip
+    (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
+    (rejestr / "srodowiska.json").write_text(json.dumps({"dzial": "x", "narzedzia": wpisy}), encoding="utf-8")
+    assert _program("python (dzwiek)") == str(srodowisko)
+    with pytest.raises(ToolError, match="bash -c: cd /danaco/programy/comfyui"):
+        _program("comfyui (main.py)")
+
+
 @wymaga_piaskownicy
 def test_program_podany_pelna_sciezka(harness: ToolHarness) -> None:
     skrypt = ["-c", "echo $DISPLAY. > e.txt"]
