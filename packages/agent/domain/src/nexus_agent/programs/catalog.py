@@ -375,7 +375,10 @@ def _grupy(wpisy: list[dict[str, Any]], instrukcje: Skille | None) -> dict[str, 
     }
 
 
-_SILNIK = re.compile(r"claude|anthropic", re.IGNORECASE)
+#: Nazwy silników modeli (własnego i obcych), których instrukcja agenta nie wymienia — także
+#: w nazwach poleceń programów (np. klient API innego modelu). Taki program zostaje dostępny
+#: przez server_programs i run_program, ale nie trafia do indeksu w instrukcji.
+_SILNIK = re.compile(r"claude|anthropic|chatgpt|openai|gemini|deepseek|opus 5|sonnet 5", re.IGNORECASE)
 
 
 def _zwin(nazwy: list[str]) -> list[str]:
@@ -400,7 +403,9 @@ def _zwin(nazwy: list[str]) -> list[str]:
 
 def _pozycja(grupa: dict[str, Any], limit: int) -> str:
     """Jeden wiersz indeksu: nazwy (aliasy zwinięte), kilka słów opisu, znacznik instrukcji."""
-    nazwy = sorted(set(grupa["nazwy"]), key=str.lower)
+    nazwy = sorted({nazwa for nazwa in grupa["nazwy"] if not _SILNIK.search(nazwa)}, key=str.lower)
+    if not nazwy:
+        return ""
     if grupa["tylko_nazwy"]:
         return "Też: " + " ".join(_zwin(nazwy))
     skill = grupa["skill"]
@@ -444,7 +449,7 @@ def indeks_dla_instrukcji(
         for klucz, naglowek in DZIEDZINY.items():
             if grupy.get(klucz):
                 czesci.append(f"### {naglowek}")
-                czesci.extend(_pozycja(grupa, dlugosc) for grupa in grupy[klucz])
+                czesci.extend(filter(None, (_pozycja(grupa, dlugosc) for grupa in grupy[klucz])))
         indeks = "\n".join(czesci)
         if len(indeks) <= limit_znakow:
             return indeks

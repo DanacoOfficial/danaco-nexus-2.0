@@ -163,6 +163,20 @@ def test_uslugi_nexusa_nie_sa_programami_agenta(
     assert programy_serwera.liczba_programow() == 4
 
 
+def test_indeks_nie_wymienia_obcych_silnikow_w_nazwach_polecen(
+    rejestr: Path, programy: Path, tmp_path: Path
+) -> None:
+    """Klient API innego modelu (np. `gemini-obraz`) zostaje programem, ale nie trafia do
+    indeksu w instrukcji — test tożsamości zabrania nazw silników w instrukcji agenta."""
+    obraz = _program(programy / "obraz" / "gemini-obraz" / "program" / "gemini-obraz")
+    wpis = {"polecenie": "gemini-obraz", "sciezka": str(obraz), "kategoria": "grafika"}
+    wpisy = [{**wpis, "do_czego": "Gemini 2.5."}]
+    (rejestr / "obce.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    indeks = programy_serwera.indeks_dla_instrukcji()
+    assert "gemini" not in indeks.lower()
+    assert "gemini-obraz" in programy_serwera.katalog_serwera()
+
+
 def test_indeks_bez_katalogu_skilli_nie_ma_znacznikow(rejestr: Path) -> None:
     assert programy_serwera.skille() is None
     assert "[s" not in programy_serwera.indeks_dla_instrukcji()
