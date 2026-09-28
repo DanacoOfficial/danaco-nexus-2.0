@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     # Tyle godzin rozmowa zatrzymana z braku kredytów czeka na doładowanie z pełnym
     # kontekstem; potem zapis sesji CLI jest kasowany (rozmowa i jej pliki zostają).
     sesja_po_kredytach_h: int = 24
+    # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
+    # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
+    run_resume_max: int = 10
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 

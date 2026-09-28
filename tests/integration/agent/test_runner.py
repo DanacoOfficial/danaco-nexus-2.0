@@ -49,7 +49,7 @@ from nexus.platnosci import kredyty
 from nexus.platnosci.kredyty import RuchKredytow
 from nexus.storage import FileStorage
 from nexus.tools import registry
-from nexus.worker import Worker, zwolnij_sesje_bez_kredytow
+from nexus.worker import Worker, recover_stale_runs, zwolnij_sesje_bez_kredytow
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
 
@@ -630,13 +630,57 @@ async def test_worker_runs_sessions_in_parallel(tmp_path: Path, monkeypatch: pyt
     assert max(run.started_at for run in runs) < min(run.finished_at for run in runs)
 
 
-async def test_worker_stop_interrupts_runs_after_grace(
+async def test_restart_procesu_roboczego_wznawia_przebieg(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Wydanie restartuje proces roboczy: przebieg wraca do kolejki, a nowy proces kontynuuje
+    # tę samą rozmowę poleceniem wznowienia, z limitem czasu liczonym od pierwszego startu.
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "hang"
+    )
+    worker = Worker(settings.model_copy(update={"worker_stop_grace_s": 0}), database)
+    loop = asyncio.create_task(worker.run())
+    for _ in range(100):
+        if any(event.type == "text.delta" for event in await events(database, run_id)):
+            break
+        await asyncio.sleep(0.1)
+    worker.stop()
+    await asyncio.wait_for(loop, 30)
+    baza = Database(settings.database_url)
+    async with baza.session() as session:
+        run = await session.get(Run, run_id)
+    assert run is not None and run.status == "queued" and run.wznowienia == 1
+    pierwszy_start = run.started_at
+    assert "run.failed" not in [event.type for event in await events(baza, run_id)]
+
+    monkeypatch.setenv("FAKE_CLAUDE_SCENARIO", "text")
+    nastepny = Worker(settings, baza)
+    petla = asyncio.create_task(nastepny.run())
+    try:
+        for _ in range(200):
+            async with baza.session() as session:
+                if await session.scalar(select(Run.status).where(Run.id == run_id)) == "done":
+                    break
+            await asyncio.sleep(0.1)
+    finally:
+        nastepny.stop()
+        await asyncio.wait_for(petla, 30)
+    check = Database(settings.database_url)
+    async with check.session() as session:
+        run = await session.get(Run, run_id)
+    await check.close()
+    assert run is not None and run.status == "done" and run.started_at == pierwszy_start
+    wywolania = [json.loads(wiersz) for wiersz in log.read_text(encoding="utf-8").splitlines()]
+    assert len(wywolania) == 2 and "przerwana restartem serwera" in wywolania[-1]["prompt"]
+
+
+async def test_wyczerpane_wznowienia_koncza_przebieg_bledem(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "hang"
     )
-    worker = Worker(settings.model_copy(update={"worker_stop_grace_s": 0}), database)
+    worker = Worker(settings.model_copy(update={"worker_stop_grace_s": 0, "run_resume_max": 0}), database)
     loop = asyncio.create_task(worker.run())
     for _ in range(100):
         if any(event.type == "text.delta" for event in await events(database, run_id)):
@@ -653,6 +697,63 @@ async def test_worker_stop_interrupts_runs_after_grace(
     await check.close()
     assert run is not None and run.status == "failed" and "przerwane" in run.error
     assert final == "run.failed"
+
+
+async def test_odzyskiwanie_po_awarii_wznawia_tylko_cudze_przebiegi(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, _conversation_id, _run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
+    dawno = utcnow() - timedelta(minutes=10)
+
+    async def trwajacy(worker_id: str, wznowienia: int) -> uuid.UUID:
+        rozmowa = Conversation(id=uuid.uuid4())
+        wpis = Run(
+            id=uuid.uuid4(),
+            conversation_id=rozmowa.id,
+            status="running",
+            worker_id=worker_id,
+            heartbeat_at=dawno,
+            wznowienia=wznowienia,
+        )
+        async with database.session() as session:
+            session.add(rozmowa)
+            await session.flush()
+            session.add(wpis)
+        return wpis.id
+
+    cudzy = await trwajacy("inny:1", 0)
+    wlasny = await trwajacy("ten:2", 0)
+    wyczerpany = await trwajacy("inny:1", 3)
+    assert await recover_stale_runs(database, "ten:2", 3) == 2
+    stany = {}
+    async with database.session() as session:
+        for przebieg in (cudzy, wlasny, wyczerpany):
+            wpis = await session.get(Run, przebieg)
+            assert wpis is not None
+            stany[przebieg] = (wpis.status, wpis.wznowienia)
+    # Własny przebieg żyje (spóźniony sygnał życia nie może dać drugiego wykonania).
+    assert stany == {cudzy: ("queued", 1), wlasny: ("running", 0), wyczerpany: ("failed", 3)}
+
+
+async def test_limit_czasu_liczony_od_pierwszego_startu(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
+    async with database.session() as session:
+        await session.execute(
+            update(Run)
+            .where(Run.id == run_id)
+            .values(started_at=utcnow() - timedelta(hours=25), wznowienia=1)
+        )
+    await AgentRunner(settings, database).execute(run_id)
+    async with database.session() as session:
+        run = await session.get(Run, run_id)
+    assert run is not None and run.status == "failed" and "limit czasu" in run.error
+    assert not log.exists(), "przebieg po limicie nie może już uruchomić CLI"
 
 
 # --- piaskownica w poleceniu CLI ----------------------------------------------------------

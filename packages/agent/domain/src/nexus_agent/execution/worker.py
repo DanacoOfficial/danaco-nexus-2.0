@@ -41,7 +41,8 @@ RECOVER_EVERY_SECONDS = 60.0
 SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
 
 _CLAIM_TEMPLATE = """
-UPDATE runs SET status = 'running', worker_id = :worker, started_at = {now}, heartbeat_at = {now}
+UPDATE runs SET status = 'running', worker_id = :worker, started_at = COALESCE(started_at, {now}),
+    heartbeat_at = {now}
 WHERE id = (
     SELECT r.id FROM runs r
     WHERE r.status = 'queued'
@@ -68,17 +69,31 @@ async def claim_next(database: Database, worker_id: str) -> uuid.UUID | None:
     return uuid.UUID(str(value))
 
 
-async def recover_stale_runs(database: Database) -> int:
-    """Oznacza jako przerwane zadania, których proces roboczy przestał działać."""
+async def recover_stale_runs(database: Database, worker_id: str = "", wznowien: int = 0) -> int:
+    """Zadania, których proces roboczy przestał działać: wracają do kolejki albo są przerwane.
+
+    Przebieg „running” bez sygnału życia od ``STALE_AFTER`` należał do procesu, który padł.
+    Wraca do kolejki i kontynuuje ten sam zapis sesji CLI — najwyżej ``wznowien`` razy,
+    potem jest oznaczany jako przerwany. Przebiegi procesu ``worker_id`` są pomijane: żyją,
+    a spóźniony sygnał życia nie może skończyć się drugim wykonaniem tego samego przebiegu.
+    """
+    stare = [Run.status == "running", Run.heartbeat_at < utcnow() - STALE_AFTER]
+    if worker_id:
+        stare.append(Run.worker_id != worker_id)
     async with database.session() as session:
-        result = await session.execute(
+        wznowione = await session.execute(
             update(Run)
-            .where(Run.status == "running", Run.heartbeat_at < utcnow() - STALE_AFTER)
+            .where(*stare, Run.wznowienia < wznowien)
+            .values(status="queued", worker_id="", heartbeat_at=None, wznowienia=Run.wznowienia + 1)
+        )
+        przerwane = await session.execute(
+            update(Run)
+            .where(*stare)
             .values(
                 status="failed", error="Zadanie przerwane (restart procesu roboczego).", finished_at=utcnow()
             )
         )
-        return result.rowcount or 0
+        return (wznowione.rowcount or 0) + (przerwane.rowcount or 0)
 
 
 async def zwolnij_sesje_bez_kredytow(settings: Settings, database: Database) -> int:
@@ -148,9 +163,13 @@ class Worker:
     async def run(self) -> None:
         """Główna pętla procesu roboczego."""
         await self._database.create_schema()
-        recovered = await recover_stale_runs(self._database)
+        recovered = await recover_stale_runs(
+            self._database, self._worker_id, self._settings.run_resume_max
+        )
         if recovered:
-            logger.warning("Oznaczono %d przerwanych zadań.", recovered)
+            logger.warning(
+                "Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).", recovered
+            )
         logger.info(
             "Proces roboczy %s gotowy (CLI: %s, model: %s, równoległe przebiegi: %d, narzędzia: %d: %s)",
             self._worker_id,
@@ -173,9 +192,14 @@ class Worker:
                     # Zadania innych (zatrzymanych awaryjnie) procesów roboczych blokowałyby rozmowy.
                     last_recover = time.monotonic()
                     try:
-                        recovered = await recover_stale_runs(self._database)
+                        recovered = await recover_stale_runs(
+                            self._database, self._worker_id, self._settings.run_resume_max
+                        )
                         if recovered:
-                            logger.warning("Oznaczono %d przerwanych zadań.", recovered)
+                            logger.warning(
+                                "Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).",
+                                recovered,
+                            )
                     except Exception:  # noqa: BLE001
                         logger.exception("Błąd odzyskiwania przerwanych zadań")
                 # Sprzątanie idzie obok kolejki: pierwsze po wdrożeniu obejmuje dziesiątki kont

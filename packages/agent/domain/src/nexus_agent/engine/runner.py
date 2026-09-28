@@ -151,6 +151,13 @@ DOPISKI_CO_S = 1.0
 #: Po wyniku tury, bez pracy w tle i bez oczekujących dopisków CLI nie zacznie już sam
 #: kolejnej tury; po tylu sekundach ciszy wejście zostaje zamknięte awaryjnie.
 CISZA_PO_WYNIKU_S = 60.0
+#: Treść dla przebiegu, który wrócił do kolejki po restarcie procesu roboczego: CLI wznawia
+#: tę samą sesję i ma dokończyć pracę, a nie zaczynać zadania od nowa.
+PROMPT_WZNOWIENIA = (
+    "Twoja praca nad tym zadaniem została przerwana restartem serwera. Kontynuuj od miejsca, "
+    "w którym przerwałeś; nie zaczynaj od nowa. Polecenia i procesy uruchomione w tle zostały "
+    "zatrzymane — jeśli są jeszcze potrzebne, uruchom je ponownie."
+)
 TERMINATE_GRACE_SECONDS = 5.0
 STREAM_LINE_LIMIT = 256 * 1024 * 1024
 STDERR_TAIL_LINES = 40
@@ -953,12 +960,22 @@ class AgentRunner:
         status, error_text = "done", ""
         powod_konca = ""
         odmowa = False
+        wznowienie = False
         timeout = run_timeout_minutes(self._settings, mode)
+        # Limit liczy się od pierwszego startu: powrót do kolejki po restarcie go nie odnawia.
+        pozostalo_s = timeout * 60 - _sekundy_od(run.started_at)
         await self.emit(run_id, "run.started", {"mode": mode} if mode != "chat" else {})
         try:
+            if pozostalo_s <= 0:
+                raise RunTimedOut
             options = self._options(mode, meta, state.voice, state.owner_id)
-            prompt = "\n\n".join(_prompt_text(message) for message in prompt_messages) or _prompt_text(None)
-            await self._run_cli(state, conversation, prompt, options, timeout)
+            if run.wznowienia:
+                prompt = PROMPT_WZNOWIENIA
+            else:
+                prompt = (
+                    "\n\n".join(_prompt_text(message) for message in prompt_messages) or _prompt_text(None)
+                )
+            await self._run_cli(state, conversation, prompt, options, pozostalo_s)
             result = state.result or {}
             if result.get("is_error") or result.get("subtype", "success") != "success":
                 status = "failed"
@@ -969,7 +986,13 @@ class AgentRunner:
             status = "failed"
             error_text = f"Zadanie przekroczyło limit czasu ({timeout} min)."
         except RunInterrupted:
-            status, error_text = "failed", "Zadanie przerwane (restart procesu roboczego)."
+            if run.wznowienia < self._settings.run_resume_max:
+                # Restart procesu roboczego (np. wydanie): przebieg wraca do kolejki i po starcie
+                # kontynuuje tę samą sesję CLI, zamiast przepaść w połowie pracy.
+                wznowienie = True
+                status, error_text = "queued", ""
+            else:
+                status, error_text = "failed", "Zadanie przerwane (restart procesu roboczego)."
         except RunZatrzymany as zatrzymanie:
             powod_konca = zatrzymanie.powod
             if zatrzymanie.powod == "kredyty":
@@ -1026,18 +1049,24 @@ class AgentRunner:
             # pracy: dopisek zapisany w chwili kończenia trafia do przeniesienia albo — gdy
             # zadanie jest już zamknięte — API zakłada dla niego nowe zadanie.
             await session.scalar(select(Run.id).where(Run.id == run_id).with_for_update())
-            await session.execute(
-                update(Run)
-                .where(Run.id == run_id)
-                .values(
-                    status=status,
-                    error=error_text,
-                    usage=usage,
-                    finished_at=utcnow(),
-                    powod_konca=powod_konca or None,
+            wartosci: dict[str, Any] = {
+                "status": status,
+                "error": error_text,
+                "usage": usage,
+                "finished_at": utcnow(),
+                "powod_konca": powod_konca or None,
+            }
+            if wznowienie:
+                # Dopiski zostają przy przebiegu: wznowiony przebieg dostarczy je na wejście CLI.
+                wartosci.update(
+                    finished_at=None, worker_id="", heartbeat_at=None, wznowienia=run.wznowienia + 1
                 )
+            await session.execute(update(Run).where(Run.id == run_id).values(**wartosci))
+            nastepne = (
+                None
+                if wznowienie
+                else await dopiski.przenies_nieodebrane(session, run_id, state.conversation_id)
             )
-            nastepne = await dopiski.przenies_nieodebrane(session, run_id, state.conversation_id)
         if nastepne is not None:
             logger.info("Przebieg %s: nieodebrane dopiski przechodzą do zadania %s", run_id, nastepne)
             await self._events.notify_queue()
@@ -1059,7 +1088,15 @@ class AgentRunner:
             logger.exception("Nie udało się naliczyć kredytów za przebieg %s", run_id)
         finally:
             self._zwolnij_koszt(state)
-        final_type ={"done": "run.completed", "cancelled": "run.cancelled"}.get(status, "run.failed")
+        if wznowienie:
+            # Bez zdarzenia końcowego i powiadomienia: praca trwa dalej po starcie procesu.
+            logger.info(
+                "Przebieg %s wraca do kolejki po restarcie procesu roboczego (wznowienie %d)",
+                run_id,
+                run.wznowienia + 1,
+            )
+            return
+        final_type = {"done": "run.completed", "cancelled": "run.cancelled"}.get(status, "run.failed")
         await self.emit(
             run_id,
             final_type,
@@ -1167,7 +1204,7 @@ class AgentRunner:
         conversation: Conversation | None,
         prompt: str,
         options: RunOptions,
-        timeout_minutes: int,
+        limit_s: float,
     ) -> None:
         settings = self._settings
         # Bez piaskownicy konto klienta nie pracuje (tak jak terminal modułu Kod) — odmowa
@@ -1265,7 +1302,7 @@ class AgentRunner:
             dostawca = asyncio.create_task(self._dostarczaj_dopiski(state))
             done, _ = await asyncio.wait(
                 {reader, cancel_wait, shutdown_wait, zatrzymanie_wait},
-                timeout=timeout_minutes * 60,
+                timeout=limit_s,
                 return_when=asyncio.FIRST_COMPLETED,
             )
             if reader not in done:
@@ -1804,6 +1841,11 @@ def _usage_total(results: list[dict[str, Any]]) -> dict[str, Any]:
             elif isinstance(value, int | float):
                 total[name] = total.get(name, 0) + value
     return total
+
+
+def _sekundy_od(chwila: datetime | None) -> float:
+    """Ile sekund minęło od chwili zapisanej w bazie (0, gdy jej nie ma)."""
+    return 0.0 if chwila is None else (utcnow() - chwila).total_seconds()
 
 
 def _czas_slownie(sekundy: int) -> str:

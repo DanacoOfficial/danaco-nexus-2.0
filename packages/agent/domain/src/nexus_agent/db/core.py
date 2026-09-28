@@ -62,6 +62,7 @@ COLUMNS: list[tuple[str, str, str, str]] = [
     ("device_tokens", "sesja_hash", "VARCHAR(64)", "VARCHAR(64)"),
     # Powód zakończenia przebiegu przez serwer (brak kredytów, bezczynny agent).
     ("runs", "powod_konca", "VARCHAR(30)", "VARCHAR(30)"),
+    ("runs", "wznowienia", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
 ]
 
 
@@ -240,6 +241,8 @@ class Run(Base):
     #: Zakończenie przez serwer: „kredyty” (saldo wyczerpane) albo „bezczynnosc” (agent nic
     #: nie robił). Po sprzątaniu stanu pracy: „kredyty_sesja_usunieta” albo „kredyty_doladowane”.
     powod_konca: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    #: Ile razy przebieg wrócił do kolejki po restarcie procesu roboczego (wznowienie sesji).
+    wznowienia: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class RunEvent(Base):
