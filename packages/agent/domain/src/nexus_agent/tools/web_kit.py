@@ -6,7 +6,7 @@ generator stron znika, a szablony nie są modelowi narzucane: agent sam wybiera 
 w kolekcji, ogląda go i układa stronę przez ``run_program`` z parametrem ``strona``. Został
 katalog — z wyszukiwaniem po całej kolekcji, bo ponad tysiąc pozycji nie mieści się w jednym
 wyniku — a materiał (motywy, sekcje, presety jako treść, szablony aplikacji) leży dalej
-w ``/danaco/programy/web``.
+w bibliotece ``web`` programów serwera (``sciezki_programow``).
 """
 
 from __future__ import annotations
@@ -18,10 +18,11 @@ from typing import Any
 
 from pydantic import Field
 
+from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
-KIT = Path("/danaco/programy/web/kit")
-KOLEKCJA = Path("/danaco/programy/web/kolekcja")
+KIT = sciezka_programu("web", "kit")
+KOLEKCJA = sciezka_programu("web", "kolekcja")
 
 
 def _czytaj_json(sciezka: Path) -> Any:

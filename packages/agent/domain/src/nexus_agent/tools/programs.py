@@ -49,6 +49,7 @@ from pydantic import Field
 from nexus import programy_serwera
 from nexus.agent import piaskownica, posrednik_sieci
 from nexus.agent.przestrzenie import projekt_konta
+from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import (
     OutputFile,
     ToolContext,
@@ -128,7 +129,7 @@ DO_ZAPISU = {"CARGO_HOME": ".cargo", "UV_CACHE_DIR": ".cache/uv"}
 PAMIEC_PODRECZNA = Path("/danaco/cache")
 #: Flutter przy każdym starcie otwiera do zapisu blokadę we własnym ``bin/cache``; dostaje
 #: własną kopię pliku z katalogu uruchomienia (reszta SDK zostaje tylko do odczytu).
-BLOKADA_FLUTTERA = Path("/danaco/programy/flutter/bin/cache/lockfile")
+BLOKADA_FLUTTERA = sciezka_programu("flutter", "bin", "cache", "lockfile")
 MAX_PODGLADOW = 4
 PODGLAD = 1024
 OBRAZY = frozenset({".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"})

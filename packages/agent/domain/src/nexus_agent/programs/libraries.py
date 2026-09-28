@@ -14,6 +14,8 @@ import os
 from pathlib import Path
 from typing import Any
 
+from nexus.sciezki_programow import katalog_programu
+
 PROGRAMY = Path(os.environ.get("NEXUS_PROGRAMY_SERWERA", "/danaco/programy"))
 
 
@@ -45,7 +47,7 @@ def _pozycje(manifest: dict[str, Any]) -> int:
 def wykaz_bibliotek(korzen: Path | None = None) -> str:
     """Spis bibliotek do instrukcji agenta; pusty, gdy serwer nie ma żadnej z nich."""
     k = korzen or PROGRAMY
-    web = k / "web"
+    web = katalog_programu("web", k)
     wiersze: list[str] = []
 
     kolekcja = web / "kolekcja"
@@ -87,7 +89,7 @@ def wykaz_bibliotek(korzen: Path | None = None) -> str:
         )
 
     kroje_web = web / "kroje"
-    kroje = k / "kroje"
+    kroje = katalog_programu("kroje", k)
     if kroje_web.is_dir() or kroje.is_dir():
         google = sum(len(_katalogi(kroje_web / "google" / licencja)) for licencja in ("ofl", "apache", "ufl"))
         odlewnie = [p for p in _katalogi(kroje_web) if p.name != "google"]
@@ -98,7 +100,8 @@ def wykaz_bibliotek(korzen: Path | None = None) -> str:
             f"{projektowe.get('rodzin', 0)} (`{kroje}`, `manifest.json`; fontconfig widzi je same)."
         )
 
-    npm = _json(k / "web-biblioteki" / "manifest.json")
+    web_biblioteki = katalog_programu("web-biblioteki", k)
+    npm = _json(web_biblioteki / "manifest.json")
     if npm:
         kategorie = (npm.get("podsumowanie") or {}).get("wedlug_kategorii") or {}
         najwieksze = ", ".join(
@@ -107,44 +110,48 @@ def wykaz_bibliotek(korzen: Path | None = None) -> str:
         wiersze.append(
             f"- **Biblioteki npm do stron i aplikacji** — pakiety offline: {_pozycje(npm)} "
             f"(style i komponenty UI, animacje, 3D, wykresy, mapy, edytory…; najliczniejsze: {najwieksze}): "
-            f"`{k / 'web-biblioteki'}`, opis w `manifest.json`, pakiety z magazynu pnpm bez sieci "
+            f"`{web_biblioteki}`, opis w `manifest.json`, pakiety z magazynu pnpm bez sieci "
             "(`danaco-web-katalog`)."
         )
 
-    grafika = _json(k / "grafika" / "manifest.json")
+    katalog_grafiki = katalog_programu("grafika", k)
+    grafika = _json(katalog_grafiki / "manifest.json")
     if grafika:
         wiersze.append(
             f"- **Grafika** — kolekcje: {grafika.get('liczba_pozycji') or _pozycje(grafika)}, pliki: "
             f"{_liczba(int(grafika.get('suma_plikow') or 0))} — ilustracje, awatary, wzory i tła, "
-            f"palety i gradienty, tekstury, makiety urządzeń: `{k / 'grafika'}` (asset_library)."
+            f"palety i gradienty, tekstury, makiety urządzeń: `{katalog_grafiki}` (asset_library)."
         )
 
-    ruch = _json(k / "motion-zasoby" / "manifest.json")
+    katalog_ruchu = katalog_programu("ruch", k)
+    ruch = _json(katalog_ruchu / "manifest.json")
     lottie = _json(web / "lottie" / "indeks.json")
     if ruch or lottie:
         podsumowanie = ruch.get("podsumowanie") or {}
         wiersze.append(
             f"- **Ruch i efekty** — paczki: {podsumowanie.get('pozycji', _pozycje(ruch))}, pliki: "
             f"{_liczba(int(podsumowanie.get('plikow') or 0))} — animowane tła WebGL i canvas, shadery GLSL, "
-            f"biblioteki animacji CSS i JS, krzywe i efekty (`{k / 'motion-zasoby'}`); animacje Lottie: "
+            f"biblioteki animacji CSS i JS, krzywe i efekty (`{katalog_ruchu}`); animacje Lottie: "
             f"{_liczba(int(lottie.get('pozycji') or 0))} (`{web / 'lottie'}`)."
         )
 
-    media = _json(k / "media-zasoby" / "manifest.json")
+    katalog_mediow = katalog_programu("media", k)
+    media = _json(katalog_mediow / "manifest.json")
     if media:
         wiersze.append(
             f"- **Dźwięk i wideo** — kolekcje: {media.get('pozycji') or _pozycje(media)}, pliki: "
             f"{_liczba(int(media.get('liczba_plikow') or 0))} — dźwięki interfejsu, podkłady "
-            f"muzyczne, przejścia wideo, LUT-y, zasoby Blendera: `{k / 'media-zasoby'}` (asset_library)."
+            f"muzyczne, przejścia wideo, LUT-y, zasoby Blendera: `{katalog_mediow}` (asset_library)."
         )
 
-    trzy_d = _json(k / "zasoby-3d" / "manifest.json")
+    katalog_3d = katalog_programu("zasoby-3d", k)
+    trzy_d = _json(katalog_3d / "manifest.json")
     if trzy_d:
         podsumowanie = trzy_d.get("podsumowanie") or {}
         wiersze.append(
             f"- **3D** — paczki: {podsumowanie.get('pozycji', _pozycje(trzy_d))} "
             f"({podsumowanie.get('rozmiar_gb', '?')} GB) — modele i sceny Kenney, próbki glTF Khronos, "
-            f"modele, tekstury i HDRI Poly Haven, materiały PBR ambientCG: `{k / 'zasoby-3d'}`."
+            f"modele, tekstury i HDRI Poly Haven, materiały PBR ambientCG: `{katalog_3d}`."
         )
 
     if not wiersze:

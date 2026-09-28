@@ -12,12 +12,12 @@ import json
 import os
 import re
 import shutil
-from pathlib import Path
 from typing import Any
 
 from PIL import Image
 from pydantic import Field
 
+from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import (
     ToolContext,
     ToolError,
@@ -28,7 +28,7 @@ from nexus.tools.base import (
 )
 from nexus.tworczy.strony import SiteError, check_path, site_store
 
-IKONY_DIR = Path(os.environ.get("NEXUS_IKONY_DIR", "/danaco/programy/web/ikony"))
+IKONY_DIR = sciezka_programu("web", "ikony", nadpisanie=os.environ.get("NEXUS_IKONY_DIR"))
 IKONY_INDEKS = IKONY_DIR / "indeks-nazw.tsv"
 IKONY_JSON = IKONY_DIR / "iconify" / "node_modules" / "@iconify" / "json" / "json"
 PODGLAD = 1280
