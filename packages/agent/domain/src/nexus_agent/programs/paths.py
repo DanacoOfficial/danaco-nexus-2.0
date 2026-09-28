@@ -27,7 +27,8 @@ USLUGI = Path("/danaco/uslugi")
 
 #: Pozycja → (nowy układ, stary układ). Stary układ zawsze względem ``PROGRAMY``; nowy względem
 #: ``PROGRAMY`` albo bezwzględnie w ``USLUGI`` (mapa przeprowadzki; w starym układzie ``java``
-#: to JDK 17, w nowym zastępuje go JDK 21).
+#: to JDK 17, w nowym zastępuje go JDK 21). ``java`` to JDK agenta i narzędzi (Tika),
+#: ``java-uslugi`` — własny JDK usług Nexusa (LanguageTool); na starym serwerze to ten sam JDK 17.
 UKLAD: dict[str, tuple[str, str]] = {
     "postgresql": ("/danaco/uslugi/postgresql", "postgresql-18"),
     "frankenphp": ("/danaco/uslugi/frankenphp", "frankenphp"),
@@ -37,6 +38,7 @@ UKLAD: dict[str, tuple[str, str]] = {
     "tika": ("serwery/tika", "tika"),
     "node": ("kod/node", "node"),
     "java": ("kod/java/jdk-21", "java"),
+    "java-uslugi": ("/danaco/uslugi/java/jdk-21", "java"),
     "jdk-21": ("kod/java/jdk-21", "jdk-21"),
     "android-sdk": ("kod/android/sdk", "android-sdk"),
     "flutter": ("kod/flutter", "flutter"),
