@@ -1,0 +1,39 @@
+[Unit]
+Description=Danaco Nexus — proces roboczy (agent Claude Code CLI + narzędzia MCP)
+Documentation=file://@NEXUS_KOD@/README.md
+After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service
+Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0007
+# Kod bierze się z wydania wskazanego przez `wydania/produkcja`, tak samo jak w usłudze API.
+# Inaczej proces roboczy — czyli sam agent — chodziłby na stanie roboczym repozytorium:
+# na kodzie, który nie przeszedł bramki, i którego nie cofa `cofnij.sh`.
+WorkingDirectory=@PRODUKCJA_KOD@/backend
+EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
+EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
+Environment=HOME=@PRODUKCJA_DANE@
+Environment=PYTHONUNBUFFERED=1
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=@PRODUKCJA_VENV@/bin/python -m nexus.worker
+# Bieżące zadania są dokańczane po SIGTERM; CLI i narzędzia działają w grupach procesów.
+KillMode=mixed
+TimeoutStopSec=120
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRODUKCJA_DANE@
+@?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
+@?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@
+
+[Install]
+WantedBy=danaco-nexus.target

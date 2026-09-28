@@ -1,0 +1,37 @@
+[Unit]
+Description=Danaco Nexus — proces roboczy przedsionka (test.danaco-nexus.pl)
+Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
+After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service
+Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0007
+# Kod z wydania stojącego w przedsionku — tak samo jak usługa API przedsionka.
+WorkingDirectory=@PRZEDSIONEK_KOD@/backend
+EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
+EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
+Environment=HOME=@PRZEDSIONEK_DANE@
+Environment=PYTHONUNBUFFERED=1
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+# Przedsionek sprawdza wydanie, nie dźwiga ruchu — jedno zadanie naraz wystarczy.
+Environment=NEXUS_WORKER_CONCURRENCY=1
+ExecStart=@PRZEDSIONEK_VENV@/bin/python -m nexus.worker
+KillMode=mixed
+TimeoutStopSec=120
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRZEDSIONEK_DANE@
+@?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
+
+[Install]
+WantedBy=danaco-nexus.target
