@@ -239,7 +239,11 @@ DZIEDZINA_DZIALU = {
     "inne": "system",
 }
 #: Górna granica indeksu w instrukcji (znaki). Opisy skracają się, aż indeks się zmieści.
-MAX_INDEKSU = 14_000
+# Decyzja właściciela 28.09.2026: granica podniesiona z 14 000, gdy katalog urósł do ok. 1050
+# programów — przy 14 000 nie mieściły się nawet najkrótsze opisy i ok. 40% programów wypadało
+# z instrukcji. Opisów nie usuwa się nigdy; gdy katalog przerośnie granicę, test prawdziwego
+# katalogu zatrzymuje bramkę wydania i granicę trzeba podnieść (daleko do limitu argumentu CLI).
+MAX_INDEKSU = 36_000
 #: Ostatni wiersz indeksu obciętego do ``MAX_INDEKSU`` (katalog nie mieści się nawet z najkrótszymi opisami).
 UCIETY_INDEKS = "… (indeks ucięty — pozostałe programy znajdziesz przez server_programs)"
 #: Kolejne długości opisu programu w indeksie, od najdłuższej.
@@ -419,6 +423,10 @@ def _pozycja(grupa: dict[str, Any], limit: int) -> str:
         wspolny = os.path.commonprefix(nazwy)
         if len(wspolny) >= 3:
             pokaz = f"`{wspolny}*` ({len(nazwy)})"
+        elif not skill:
+            # Bez skilla pozostałych nazw nie ma gdzie sprawdzić — w wierszu są wszystkie
+            # (zwinięte po wspólnych początkach), inaczej np. narzędzia JDK znikały za „i N innych”.
+            pokaz = " ".join(_zwin(nazwy))
         else:
             wybrane = sorted(
                 nazwy, key=lambda n: (klucz_polecenia(n) != klucz_polecenia(skill), len(n), n.lower())

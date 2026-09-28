@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import uuid
 from pathlib import Path
 
@@ -27,8 +28,9 @@ from nexus.tools import programy as programy_narzedzia
 
 #: Limit jednego argumentu polecenia w Linuksie (MAX_ARG_STRLEN) — instrukcja idzie w ``--system-prompt``.
 LIMIT_ARGUMENTU = 128 * 1024
-#: Cel właściciela: indeks programów w instrukcji poniżej 15 tys. znaków.
-CEL_INDEKSU = 15_000
+#: Granica indeksu programów w instrukcji: do 28.09.2026 cel właściciela 15 tys. znaków, potem —
+#: przy katalogu ok. 1050 programów — 36 tys. (MAX_INDEKSU), żeby żaden program nie wypadał.
+CEL_INDEKSU = programy_serwera.MAX_INDEKSU + 1
 
 
 def _program(sciezka: Path, tresc: str = "#!/bin/sh\n") -> Path:
@@ -332,6 +334,32 @@ def test_twarda_granica_trzyma_takze_przy_bardzo_malym_limicie(
     assert indeks == programy_serwera.UCIETY_INDEKS
 
 
+def test_grupa_bez_skilla_wymienia_wszystkie_nazwy(
+    tmp_path: Path, programy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Programy o tym samym opisie bez skilla (np. narzędzia JDK) są w jednym wierszu, ale każdy
+    z nazwy — „i N innych” zostaje tylko przy skillu, który wymienia resztę."""
+    katalog = tmp_path / "rejestr"
+    katalog.mkdir()
+    nazwy = ["jar", "java", "javac", "jdeprscan", "jhsdb", "rmiregistry", "serialver"]
+    wpisy = [
+        {
+            "polecenie": nazwa,
+            "sciezka": str(_program(programy / "kod" / "java" / "bin" / nazwa)),
+            "kategoria": "kod",
+            "do_czego": "Narzędzie zestawu Java Development Kit.",
+        }
+        for nazwa in nazwy
+    ]
+    (katalog / "java.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
+
+    indeks = programy_serwera.indeks_dla_instrukcji()
+    assert "innych" not in indeks
+    for nazwa in nazwy:
+        assert f"`{nazwa}`" in indeks
+
+
 def test_krotki_opis_nie_urywa_sie_w_pol_mysli() -> None:
     krotko = programy_serwera._krotko
     assert (
@@ -409,7 +437,8 @@ def test_instrukcja_z_prawdziwym_katalogiem_miesci_sie_w_argumencie() -> None:
     not programy_serwera.REJESTR.is_dir(), reason="katalog programów serwera tylko na serwerze"
 )
 def test_indeks_prawdziwego_katalogu_jest_wielokrotnie_mniejszy_od_pelnego_wykazu() -> None:
-    """Cel właściciela: poniżej 15 tys. znaków; dawny wykaz (opis i przykład) miał ok. 54 tys."""
+    """Cały katalog mieści się w granicy (z opisami, bez obcięcia) i indeks jest kilkakrotnie krótszy
+    od dawnego wykazu (opis i przykład). Obcięty indeks zatrzymuje bramkę wydania."""
     indeks = programy_serwera.indeks_dla_instrukcji()
     wpisy = [
         w for w in programy_serwera.wpisy_katalogu() if not programy_serwera.uruchamialny(w["polecenie"])
@@ -419,10 +448,19 @@ def test_indeks_prawdziwego_katalogu_jest_wielokrotnie_mniejszy_od_pelnego_wykaz
     )
     assert len(indeks) < CEL_INDEKSU
     assert len(indeks) * 3 < pelny_wykaz
-    # Każdy program jest w indeksie z nazwy albo w zwiniętej grupie `początek*`.
-    zwiniete = [wiersz for wiersz in indeks.splitlines() if "*` (" in wiersz]
+    # Każdy program jest w indeksie: z nazwy, w zwiniętej grupie `początek*` pasującej do nazwy albo
+    # w pozycji swojego skilla („… i N innych [s:id]”). Dawny warunek „albo jakakolwiek grupa”
+    # przepuszczał indeks obcięty o ok. 40% programów.
+    assert programy_serwera.UCIETY_INDEKS not in indeks
+    poczatki = re.findall(r"`([^`]+)\*` \(\d+\)", indeks)
+    instrukcje = programy_serwera.skille()
     for wpis in wpisy:
-        assert f"`{wpis['polecenie']}`" in indeks or zwiniete, wpis["polecenie"]
+        nazwa = wpis["polecenie"]
+        if programy_serwera._SILNIK.search(nazwa):
+            continue
+        id_ = instrukcje.id_programu(nazwa) if instrukcje else ""
+        zbiorczo = bool(id_) and (f"[s:{id_}]" in indeks or f"`{id_}`" in indeks)
+        assert f"`{nazwa}`" in indeks or any(nazwa.startswith(p) for p in poczatki) or zbiorczo, nazwa
     assert indeks.count("### ") >= 5
 
 
