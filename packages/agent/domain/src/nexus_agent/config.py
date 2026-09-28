@@ -124,7 +124,7 @@ class Settings(BaseSettings):
     poczta_config_file: Path = Path("poczta.json")
     # Zapasowa przestrzeń konta, gdy plan nie podaje własnej (katalog planów w
     # nexus/platnosci/plany.py rozstrzyga pierwszy: 100 MB w okresie próbnym, 1 GB
-    # w planie Osobistym, 2 GB w Pro, 10 GB w Grupie).
+    # w planie Osobistym, 2 GB w Pro i w Grupie).
     konto_limit_mb: int = 1024
     poczta_timeout_s: int = 30
     poczta_attachments_limit_mb: int = 25
