@@ -95,6 +95,33 @@ def test_serwer_poczty_jest_ukryty_przed_agentem(rejestr: Path) -> None:
         assert programy_serwera.dostep(polecenie).startswith("niedostępne")
 
 
+def test_uslugi_nexusa_nie_sa_programami_agenta(
+    rejestr: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Program w /danaco/uslugi (infrastruktura Nexusa) znika z wykazu bez względu na nazwę —
+    także gdy katalog programów wskazuje go dowiązaniem, np. z bin/."""
+    uslugi = tmp_path / "uslugi"
+    (uslugi / "postgresql" / "bin").mkdir(parents=True)
+    postgres = uslugi / "postgresql" / "bin" / "postgres"
+    postgres.write_text("#!/bin/sh\n", encoding="utf-8")
+    postgres.chmod(0o755)
+    dowiazanie = tmp_path / "bin-pg_dump"
+    dowiazanie.symlink_to(postgres)
+    wpisy = [
+        {"polecenie": "postgres-nexusa", "sciezka": str(postgres), "kategoria": "dane", "do_czego": "Baza."},
+        {"polecenie": "pg_dump", "sciezka": str(dowiazanie), "kategoria": "dane", "do_czego": "Zrzut."},
+    ]
+    (rejestr / "uslugi.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    monkeypatch.setattr(programy_serwera, "USLUGI", uslugi)
+
+    assert programy_serwera.usluga_nexusa(postgres) and programy_serwera.usluga_nexusa(dowiazanie)
+    assert not programy_serwera.usluga_nexusa(tmp_path / "program")
+    assert {"postgres-nexusa", "pg_dump"}.isdisjoint(programy_serwera.katalog_serwera())
+    wykaz = programy_serwera.wykaz_dla_instrukcji()
+    assert "postgres-nexusa" not in wykaz and "pg_dump" not in wykaz
+    assert programy_serwera.liczba_programow() == 2
+
+
 def test_program_dopisany_do_katalogu_jest_w_instrukcji_od_razu(rejestr: Path, tmp_path: Path) -> None:
     program = tmp_path / "nowy"
     program.write_text("#!/bin/sh\n", encoding="utf-8")

@@ -319,6 +319,8 @@ def _program(polecenie: str) -> str:
             raise ToolError("Program podany ścieżką musi leżeć w /danaco/programy albo /usr/bin.")
         if not (os.path.isfile(sciezka) and os.access(sciezka, os.X_OK)):
             raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w wykazie.")
+        if programy_serwera.usluga_nexusa(sciezka):
+            raise ToolError(f"{polecenie}: program niedostępny.")
         return sciezka
     if polecenie.startswith("."):
         raise ToolError("Podaj nazwę programu ze spisu serwera albo pełną ścieżkę.")
@@ -330,6 +332,8 @@ def _program(polecenie: str) -> str:
     sciezka = shutil.which(polecenie, path=_sciezka_programow())
     if not sciezka:
         raise ToolError(f"Nie ma programu „{polecenie}” — sprawdź nazwę w server_programs.")
+    if programy_serwera.usluga_nexusa(sciezka):
+        raise ToolError(f"{polecenie}: program niedostępny.")
     return sciezka
 
 
