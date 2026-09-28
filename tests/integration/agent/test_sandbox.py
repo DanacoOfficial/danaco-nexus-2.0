@@ -4,11 +4,16 @@ Instrukcja trybu Kod mówiła agentowi „nie wychodź poza katalog projektu”,
 Bash tego nie egzekwowały — wystarczyła ścieżka bezwzględna, żeby przeczytać kod Nexusa albo
 cudzy projekt na serwerze. Te testy sprawdzają, że ograniczenie robi teraz jądro: w przestrzeni
 montowań procesu CLI tamtych katalogów po prostu nie ma.
+
+Bez działającego ``bwrap`` testy są pomijane — poza serwerem to normalne. Na serwerze
+koordynator ustawia ``NEXUS_WYMAGAJ_PIASKOWNICY=1``: wtedy brak piaskownicy jest błędem
+każdego testu, bo pominięcie przeszłoby po cichu tam, gdzie agent kont klientów odmawia pracy.
 """
 
 from __future__ import annotations
 
 import contextlib
+import os
 import socket
 import subprocess
 from collections.abc import Iterator
@@ -20,7 +25,26 @@ from nexus.agent import piaskownica
 from nexus.agent.runner import piaskownica_wlaczona
 from nexus.config import Settings
 
-pytestmark = pytest.mark.skipif(not piaskownica.dostepna(), reason="bwrap niedostępny")
+WYMAGANA = os.environ.get("NEXUS_WYMAGAJ_PIASKOWNICY", "") == "1"
+
+pytestmark = pytest.mark.skipif(not WYMAGANA and not piaskownica.dostepna(), reason="bwrap niedostępny")
+
+
+@pytest.fixture(autouse=True)
+def _piaskownica_wymagana() -> None:
+    """Z ``NEXUS_WYMAGAJ_PIASKOWNICY=1`` niedziałający ``bwrap`` to błąd, nie pominięcie.
+
+    Błąd w przygotowaniu testu, a nie przy imporcie modułu: błąd zbierania testów przerwałby
+    cały przebieg pytest i ukrył wyniki pozostałych plików.
+    """
+    if WYMAGANA and not piaskownica.dostepna():
+        pytest.fail(
+            "NEXUS_WYMAGAJ_PIASKOWNICY=1, a bwrap nie działa na tym serwerze — agent kont klientów "
+            "odmawia pracy. Sprawdź pakiet bubblewrap i sysctl "
+            "kernel.apparmor_restrict_unprivileged_userns (ma być 0).",
+            pytrace=False,
+        )
+
 
 KOD_NEXUSA = Path(__file__).resolve().parents[1] / "nexus" / "agent" / "runner.py"
 

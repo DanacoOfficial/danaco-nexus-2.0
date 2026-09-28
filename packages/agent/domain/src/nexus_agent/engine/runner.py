@@ -196,6 +196,21 @@ class BladZlecenia(CliFailure):
     """
 
 
+class BrakPiaskownicy(CliFailure):
+    """Konto klienta bez działającej piaskownicy: CLI nie startuje (jak terminal modułu Kod).
+
+    Bez piaskownicy proces CLI widziałby cały dysk serwera — kod Nexusa, cudze projekty
+    i zapisy sesji wszystkich kont. Właściciel instalacji ma do niego dostęp tak czy inaczej;
+    konto klienta nie dostanie go przez agenta. Komunikat trafia do użytkownika bez zmian.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Agent jest chwilowo niedostępny (brak piaskownicy na serwerze) — zadanie nie zostało "
+            "rozpoczęte. Spróbuj ponownie za jakiś czas; jeśli wróci, napisz do nas."
+        )
+
+
 @dataclass(frozen=True)
 class RunOptions:
     """Ustawienia przebiegu wynikające z rozmowy i wiadomości."""
@@ -385,8 +400,9 @@ def piaskownica_wlaczona(settings: Settings) -> bool:
         return False
     if not piaskownica.dostepna():
         logger.warning(
-            "Piaskownica agenta wyłączona: bwrap niedostępny. Agent widzi pliki serwera — "
-            "zainstaluj bubblewrap albo ustaw agent_piaskownica=false świadomie."
+            "Piaskownica agenta wyłączona: bwrap nie działa. Agent i terminal Kod kont klientów "
+            "odmawiają pracy, właściciel instalacji pracuje bez piaskownicy i widzi pliki serwera — "
+            "zainstaluj bubblewrap i sprawdź sysctl kernel.apparmor_restrict_unprivileged_userns (= 0)."
         )
         return False
     return True
@@ -798,6 +814,7 @@ class AgentRunner:
         mode = conversation_mode(meta)
         usage: dict[str, Any] = {}
         status, error_text = "done", ""
+        odmowa = False
         timeout = run_timeout_minutes(self._settings, mode)
         await self.emit(run_id, "run.started", {"mode": mode} if mode != "chat" else {})
         try:
@@ -816,6 +833,12 @@ class AgentRunner:
             error_text = f"Zadanie przekroczyło limit czasu ({timeout} min)."
         except RunInterrupted:
             status, error_text = "failed", "Zadanie przerwane (restart procesu roboczego)."
+        except BrakPiaskownicy as error:
+            # Zadanie nie ruszyło: powód trafia do użytkownika wprost, a naliczać nie ma czego.
+            status, error_text, odmowa = "failed", str(error), True
+            logger.warning(
+                "Przebieg %s: konto %s bez piaskownicy — agent odmówił pracy", run_id, state.owner_id
+            )
         except CliFailure as error:
             # Błąd zlecenia mówi użytkownikowi, co poprawić — zostaje bez zmian.
             status, error_text = "failed", (
@@ -851,14 +874,15 @@ class AgentRunner:
             await self._events.notify_queue()
         # Praca jest już wykonana, więc naliczamy ją także wtedy, gdy przebieg padł:
         # model i narzędzia zużyły czas maszyny niezależnie od wyniku. Anulowanie przez
-        # użytkownika też kosztuje tyle, ile zdążyło policzyć.
+        # użytkownika też kosztuje tyle, ile zdążyło policzyć. Odmowa bez piaskownicy nie
+        # uruchomiła niczego, więc nie kosztuje nic.
         saldo_po = None
         try:
             async with self._db.session() as session:
                 uzyte_narzedzia = list(
                     (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == run_id))).all()
                 )
-            koszt = kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
+            koszt = 0 if odmowa else kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
             konto = await konto_rozliczeniowe(self._db, state.owner_id)
             saldo_po = await kredyty.obciaz(self._db, konto, koszt, run_id, usage)
@@ -975,6 +999,11 @@ class AgentRunner:
         timeout_minutes: int,
     ) -> None:
         settings = self._settings
+        # Bez piaskownicy konto klienta nie pracuje (tak jak terminal modułu Kod) — odmowa
+        # przed sesją CLI i katalogiem zadania, więc nic po niej nie zostaje. Sprawność bwrap
+        # jest zapamiętana w procesie, więc wybór ścieżki niżej daje ten sam wynik.
+        if state.owner_id != ADMIN_OWNER and not piaskownica_wlaczona(settings):
+            raise BrakPiaskownicy()
         session_id, resume, digest = await self._session_for(state, conversation)
         run_dir = settings.work_dir / f"cli-{state.run_id}"
         run_dir.mkdir(parents=True, exist_ok=True)
