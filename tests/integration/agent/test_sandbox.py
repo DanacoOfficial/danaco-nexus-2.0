@@ -47,27 +47,32 @@ def test_kod_nexusa_jest_niewidoczny(tmp_path: Path) -> None:
 
 
 def test_pozostale_projekty_serwera_sa_niewidoczne(tmp_path: Path) -> None:
-    """Na dysku stoi kilkadziesiąt projektów; agent jednego konta nie ma wstępu do żadnego.
+    """Na dysku stoją inne projekty, kod Nexusa i dane kont; agent jednego konta nie ma wstępu do żadnego.
 
-    Sama ścieżka do katalogu roboczego musi istnieć, więc jej kolejne człony są w piaskownicy
+    Korzeń drzewa serwera wyznacza konfiguracja piaskownicy (katalog nad ``TOOLCHAIN``), a nie
+    ścieżka zapisana w teście: układ katalogów różni się między serwerami, a test ma sprawdzać
+    na każdym, zamiast pomijać się po cichu. Z korzenia widać wyłącznie łańcuch narzędzi i drogę
+    do katalogu roboczego. Sama droga musi istnieć, więc jej kolejne człony są w piaskownicy
     widoczne jako puste katalogi. Liczy się to, że nic poza wskazanym katalogiem nie ma
     zawartości — i to sprawdza ten test.
     """
-    projekty = Path("/danaco/projekty")
-    if not projekty.is_dir():
-        pytest.skip("brak katalogu projektów serwera")
-    wyjscie = w_piaskownicy("ls /danaco/projekty 2>&1", tmp_path)
-    widoczne = {nazwa for nazwa in wyjscie.split() if nazwa}
-    na_dysku = {p.name for p in projekty.iterdir() if p.is_dir()}
-    assert len(na_dysku) > 1, "test nie ma sensu przy jednym projekcie na dysku"
-    # Katalog roboczy leży czasem w projekcie (bramka z sesji agenta ustawia TMPDIR w .tmp
-    # projektu): wtedy jego człon jest widoczny, ale tylko jako droga — bez zawartości.
-    droga = tmp_path.relative_to(projekty).parts if tmp_path.is_relative_to(projekty) else ()
+    if not piaskownica.TOOLCHAIN.is_dir():
+        pytest.skip("brak łańcucha narzędzi serwera")
+    korzen = piaskownica.TOOLCHAIN.parent
+    widoczne = set(w_piaskownicy(f"ls -A {korzen} 2>&1", tmp_path).split())
+    na_dysku = {p.name for p in korzen.iterdir()} - {piaskownica.TOOLCHAIN.name}
+    assert piaskownica.TOOLCHAIN.name in widoczne, f"piaskownica nie pokazała korzenia: {widoczne}"
+    assert na_dysku, "test nie ma sensu, gdy obok łańcucha narzędzi nic nie leży"
+    # Katalog roboczy leży czasem pod korzeniem (bramka z sesji agenta ustawia TMPDIR w .tmp
+    # projektu): wtedy jego człony są widoczne, ale tylko jako droga — bez zawartości.
+    roboczy = tmp_path.resolve()
+    droga = roboczy.relative_to(korzen).parts if roboczy.is_relative_to(korzen) else ()
     obce = (widoczne & na_dysku) - set(droga[:1])
-    assert not obce, f"agent widzi cudze projekty: {obce}"
-    if droga:
-        wnetrze = w_piaskownicy(f"ls -A /danaco/projekty/{droga[0]} 2>&1", tmp_path).split()
-        assert wnetrze == [droga[1]], f"w projekcie z katalogiem roboczym widać więcej niż drogę: {wnetrze}"
+    assert not obce, f"agent widzi cudze katalogi serwera: {obce}"
+    for glebokosc in range(1, len(droga)):
+        poziom = korzen.joinpath(*droga[:glebokosc])
+        wnetrze = w_piaskownicy(f"ls -A {poziom} 2>&1", tmp_path).split()
+        assert wnetrze == [droga[glebokosc]], f"w {poziom} widać więcej niż drogę: {wnetrze}"
 
 
 def test_lancuch_narzedzi_zostaje_dostepny(tmp_path: Path) -> None:
