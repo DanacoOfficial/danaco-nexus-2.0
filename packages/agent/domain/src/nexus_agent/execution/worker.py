@@ -29,6 +29,7 @@ from nexus.events import QUEUE_CHANNEL, EventBus
 from nexus.logging_setup import configure_logging
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konto_rozliczeniowe
+from nexus.platnosci.zdarzenia import PONAWIANIE_CO_SEKUND, ponow_zdarzenia
 from nexus.portal import kolejka_poczty
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
@@ -62,7 +63,10 @@ class PetlaProdukcyjna:
 
 #: Pętle tylko dla produkcji. Dopisuje je zadanie, któremu potrzebna jest praca w tle na
 #: wspólnej bazie; uruchamia je ``petle_produkcyjne`` wyłącznie przy NEXUS_PETLE_PRODUKCYJNE=1.
-PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = ()
+PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
+    # Zdarzenia webhooka Stripe z błędem albo osierocone (proces przerwany w trakcie).
+    PetlaProdukcyjna("ponawianie zdarzeń Stripe", PONAWIANIE_CO_SEKUND, ponow_zdarzenia),
+)
 
 
 def petle_produkcyjne(settings: Settings) -> tuple[PetlaProdukcyjna, ...]:
