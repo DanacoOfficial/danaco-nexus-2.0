@@ -297,7 +297,7 @@ def polecenie(
     srodowisko_procesu: dict[str, str] | None = None,
     pliki: tuple[tuple[Path, Path], ...] = (),
     katalogi_tylko_odczyt: tuple[tuple[Path, Path], ...] = (),
-    ukryte: tuple[Path, ...] = (),
+    puste: tuple[Path, ...] = (),
 ) -> list[str]:
     """Owija polecenie CLI w ``bwrap``.
 
@@ -313,8 +313,9 @@ def polecenie(
     punkt montowania w środku) — projekt modułu Kod widziany w katalogu roboczym ``run_program``,
     bez prawa zapisu (punkt montowania musi istnieć). Pozostałe katalogi pojawiają
     się w piaskownicy pod tymi samymi ścieżkami, więc ani polecenie CLI, ani konfiguracja
-    MCP nie wymagają tłumaczenia ścieżek. ``ukryte`` to pliki wewnątrz katalogów zapisu, których
-    w środku ma nie być widać (token w profilu CLI) — w ich miejscu jest pusty ``/dev/null``.
+    MCP nie wymagają tłumaczenia ścieżek. ``puste`` to katalogi widoczne w środku jako pusty,
+    zapisywalny ``tmpfs`` — przed katalogami zapisu, więc katalog zapisu wewnątrz nich zostaje
+    (profil CLI: zapisy sesji tylko tego projektu, bez tokenu i cudzych rozmów).
 
     Całe drzewo procesów ma twardy limit zrzutu pamięci 0: ``core_pattern`` serwera to ``core``,
     więc zrzut procesu CLI wylądowałby w katalogu projektu razem z tokenem z jego pamięci,
@@ -362,6 +363,8 @@ def polecenie(
         if katalog and katalog.is_dir():
             pelna = katalog.resolve()
             args += ["--ro-bind", str(pelna), str(pelna)]
+    for katalog in puste:
+        args += ["--tmpfs", str(katalog.resolve())]
     for katalog in _katalogi_zapisu((*zapis, posrednik.katalog) if posrednik is not None else zapis):
         args += ["--bind", str(katalog), str(katalog)]
     # Po montowaniach tylko do odczytu: podpięcie pliku przykrywa jego odpowiednik z łańcucha.
@@ -372,9 +375,6 @@ def polecenie(
     for zrodlo, cel in katalogi_tylko_odczyt:
         if zrodlo.is_dir() and cel.is_dir():
             args += ["--ro-bind", str(zrodlo.resolve()), str(cel)]
-    for sciezka in ukryte:
-        if sciezka.is_file():
-            args += ["--ro-bind", "/dev/null", str(sciezka.resolve())]
     # Ścieżki muszą być bezwzględne: w piaskownicy nie ma katalogu bieżącego procesu
     # roboczego, więc ścieżka względna wskazywałaby tam, gdzie nic nie zamontowano.
     zmienne = dict(srodowisko_procesu or srodowisko())

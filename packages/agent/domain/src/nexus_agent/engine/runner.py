@@ -377,6 +377,37 @@ def srodowisko_cli(env: dict[str, str]) -> dict[str, str]:
     return piaskownica.srodowisko(wybrane)
 
 
+#: Długość nazwy katalogu sesji, po której Claude Code skraca ją i dopisuje skrót ścieżki.
+KLUCZ_SESJI_MAX = 200
+
+
+def katalog_sesji(profil: Path, cwd: Path) -> Path:
+    """Katalog zapisów sesji CLI dla katalogu bieżącego — nazwany tak jak robi to Claude Code.
+
+    CLI zamienia każdą jednostkę UTF-16 spoza ``[a-zA-Z0-9]`` na ``-``, a nazwę dłuższą niż 200
+    znaków skraca i dopisuje skrót ścieżki (32-bitowy, jak ``String.hashCode`` Javy) w zapisie
+    o podstawie 36. Pomyłka nie psuje pracy: zapis sesji ginie z tmpfs profilu i następna tura
+    dostaje streszczenie rozmowy.
+    """
+    sciezka = str(cwd.resolve())
+    bajty = sciezka.encode("utf-16-le")
+    jednostki = [int.from_bytes(bajty[i : i + 2], "little") for i in range(0, len(bajty), 2)]
+    klucz = "".join(chr(j) if chr(j).isascii() and chr(j).isalnum() else "-" for j in jednostki)
+    if len(klucz) > KLUCZ_SESJI_MAX:
+        skrot = 0
+        for j in jednostki:
+            skrot = ((skrot << 5) - skrot + j) & 0xFFFFFFFF
+        skrot = abs(skrot - (1 << 32) if skrot >= 1 << 31 else skrot)
+        cyfry = ""
+        while True:
+            skrot, reszta = divmod(skrot, 36)
+            cyfry = "0123456789abcdefghijklmnopqrstuvwxyz"[reszta] + cyfry
+            if not skrot:
+                break
+        klucz = f"{klucz[:KLUCZ_SESJI_MAX]}-{cyfry}"
+    return profil / "projects" / klucz
+
+
 def token_potokiem(env: dict[str, str]) -> tuple[dict[str, str], int | None]:
     """Środowisko CLI w piaskownicy z tokenem w potoku zamiast w zmiennej.
 
@@ -418,6 +449,9 @@ def cli_w_piaskownicy(
     Potok (``pass_fds``) zamyka wywołujący po starcie procesu. Środowisko ``bwrap`` jest puste,
     bo proces ``bwrap`` jest w piaskownicy procesem 1 i jego ``/proc/1/environ`` da się odczytać.
     """
+    profil = settings.claude_profile_dir.resolve()
+    sesje = katalog_sesji(profil, cwd)
+    sesje.mkdir(parents=True, exist_ok=True)
     srodowisko_w_srodku, potok = token_potokiem(srodowisko_cli(env))
     try:
         owiniete = piaskownica.polecenie(
@@ -427,9 +461,10 @@ def cli_w_piaskownicy(
             # Do środka wchodzą wyłącznie zmienne, bez których CLI nie ruszy — konfiguracja
             # Nexusa (adres bazy, ścieżki do plików z kluczami) zostaje po tej stronie progu.
             srodowisko_procesu=srodowisko_w_srodku,
-            zapis=(cwd, settings.claude_profile_dir, run_dir, katalog_gniazda),
-            # Token jest w potoku; plik w profilu (zapisywalnym) zasłania pusty ``/dev/null``.
-            ukryte=(settings.claude_profile_dir / "oauth-token",),
+            # Profil jest wspólny dla kont: token, cudze zapisy sesji, kopie edytowanych plików.
+            # W środku to pusty tmpfs, a do zapisu wraca wyłącznie katalog sesji tego projektu.
+            puste=(profil,),
+            zapis=(cwd, sesje, run_dir, katalog_gniazda),
             # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi — bez jej
             # katalogu piaskownica nie miałaby czego uruchomić.
             odczyt=(katalog_cli(settings),),

@@ -350,7 +350,7 @@ def test_polecenie_agenta_nie_dosiega_tokenu(tmp_path: Path) -> None:
 
     Zastępca CLI czyta token z deskryptora jak Claude Code, a jego proces potomny (polecenie
     agenta) przeszukuje zmienne i deskryptory wszystkich procesów, wiersze poleceń (także
-    ``bwrap`` jako procesu 1) i plik tokenu w profilu. Twardy limit zrzutu pamięci jest 0,
+    ``bwrap`` jako procesu 1) i profil CLI (w środku pusty tmpfs). Twardy limit zrzutu pamięci jest 0,
     a ``ptrace`` rodzica blokuje Yama (``ptrace_scope`` ≥ 1).
     """
     from nexus.agent.runner import cli_environment, cli_w_piaskownicy
@@ -402,5 +402,43 @@ def test_polecenie_agenta_nie_dosiega_tokenu(tmp_path: Path) -> None:
     assert TOKEN_PROBNY not in " ".join(polecenie) and TOKEN_PROBNY not in str(srodowisko)
     linie = wynik.stdout.split()
     assert linie == ["CLI-MA-TOKEN", "0", "KONIEC-AGENTA"], wynik.stdout + wynik.stderr
-    # Plik w profilu zostaje na dysku serwera nietknięty — w piaskownicy zasłania go /dev/null.
+    # Plik w profilu zostaje na dysku serwera nietknięty — w piaskownicy profilu po prostu nie ma.
     assert (settings.claude_profile_dir / "oauth-token").read_text(encoding="utf-8").strip() == TOKEN_PROBNY
+
+
+def test_profil_cli_pokazuje_tylko_sesje_tego_projektu(tmp_path: Path) -> None:
+    """Profil CLI jest wspólny dla kont: cudze zapisy rozmów i pliki profilu nie są w zasięgu.
+
+    Polecenie agenta widzi w profilu wyłącznie katalog sesji swojego projektu i może w nim pisać
+    (tam CLI zapisuje rozmowę, którą następna tura wznawia); zapis ląduje na dysku serwera.
+    """
+    from nexus.agent.runner import cli_environment, cli_w_piaskownicy, katalog_sesji
+
+    settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
+    profil = settings.claude_profile_dir
+    projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
+    for katalog in (profil / "projects" / "-obce-konto-projekt", projekt, run_dir, gniazda):
+        katalog.mkdir(parents=True)
+    (profil / "projects" / "-obce-konto-projekt" / "rozmowa.jsonl").write_text(
+        "cudza rozmowa\n", encoding="utf-8"
+    )
+    (profil / ".claude.json").write_text(
+        '{"oauthAccount": {"emailAddress": "wlasciciel@serwer"}}', encoding="utf-8"
+    )
+    sesje = katalog_sesji(profil.resolve(), projekt)
+    skrypt = (
+        f"ls -A {profil.resolve()}/projects; cat {profil.resolve()}/.claude.json 2>/dev/null; "
+        f"echo zapis > {sesje}/nowa.jsonl && echo ZAPISANE"
+    )
+    polecenie, srodowisko, _ = cli_w_piaskownicy(
+        settings,
+        ["/usr/bin/bash", "-c", skrypt],
+        cli_environment(settings, run_dir, code=True),
+        cwd=projekt,
+        run_dir=run_dir,
+        katalog_gniazda=gniazda,
+        lacze=None,
+    )
+    wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    assert wynik.stdout.split() == [sesje.name, "ZAPISANE"], wynik.stdout + wynik.stderr
+    assert (sesje / "nowa.jsonl").read_text(encoding="utf-8") == "zapis\n"
