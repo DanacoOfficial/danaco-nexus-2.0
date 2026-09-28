@@ -53,6 +53,24 @@ NAZWY_DZIALOW = {
 #: z jego narzędziem administracyjnym — to obsługa serwera, nie narzędzie do pracy użytkownika.
 UKRYTE = frozenset({"claude", "danaco-kosz-fuse", "kosz-fuse (zrodlo)", "stalwart", "stalwart-cli"})
 
+#: Programy, których nazwa zawiera nazwę innego silnika modeli, pod nazwą zastępczą: zasada
+#: tożsamości nie dopuszcza takich nazw do instrukcji agenta, a bez nazwy w indeksie model o programie
+#: nie wiedział. Nazwa zastępcza z opisem bez nazw silników zastępuje prawdziwą w wykazie, indeksie
+#: i u ``program_instrukcja``, a ``run_program`` wystawia ją w piaskownicy jako dowiązanie.
+ZASTEPCZE: dict[str, tuple[str, str]] = {
+    "gemini-obraz": (
+        "obraz-api-google",
+        "Generowanie i edycja obrazu opisem przez API Google (Flash Image, Imagen 4): łączenie zdjęć, "
+        "spójność postaci; wymaga klucza.",
+    ),
+    "openai-obraz": (
+        "obraz-api-gpt-image",
+        "Generowanie i edycja obrazu według polecenia (gpt-image-1): przezroczyste tło, tekst w obrazie; "
+        "wymaga klucza.",
+    ),
+    "ct2-openai-gpt2-converter": ("ct2-gpt2-converter", "Konwertuje model GPT-2 na format CTranslate2."),
+}
+
 #: Usługi, na których działa sam Nexus (ns341156): nie są narzędziami agenta, więc wpis katalogu
 #: z programem w tym katalogu — wprost albo przez dowiązanie — pomijamy bez względu na nazwę.
 USLUGI = sciezki_programow.USLUGI
@@ -118,7 +136,19 @@ def wpisy_katalogu(rejestr: Path | None = None) -> list[dict[str, Any]]:
             obecny = wpisy.get(polecenie)
             if obecny is None or (not os.access(obecny["sciezka"], os.X_OK) and os.access(sciezka, os.X_OK)):
                 wpisy[polecenie] = {**wpis, "kategoria": wpis.get("kategoria") or "inne"}
-    return list(wpisy.values())
+    return [_zastepczy(wpis) for wpis in wpisy.values()]
+
+
+def _zastepczy(wpis: dict[str, Any]) -> dict[str, Any]:
+    """Wpis pod nazwą zastępczą (``ZASTEPCZE``); ``prawdziwe`` zachowuje nazwę z katalogu."""
+    prawdziwe = wpis["polecenie"]
+    if prawdziwe not in ZASTEPCZE:
+        return wpis
+    nazwa, opis = ZASTEPCZE[prawdziwe]
+    zmieniony = {**wpis, "polecenie": nazwa, "prawdziwe": prawdziwe, "do_czego": opis}
+    if wpis.get("wywolanie"):
+        zmieniony["wywolanie"] = str(wpis["wywolanie"]).replace(prawdziwe, nazwa)
+    return zmieniony
 
 
 def katalog_serwera(rejestr: Path | None = None) -> dict[str, str]:
@@ -200,6 +230,9 @@ def skille(katalog: Path | None = None) -> Skille | None:
             polecenia[klucz_polecenia(polecenie)] = id_
     for id_ in obecne:
         polecenia.setdefault(klucz_polecenia(id_), id_)
+    for prawdziwe, (nazwa, _opis) in ZASTEPCZE.items():
+        if klucz_polecenia(prawdziwe) in polecenia:
+            polecenia.setdefault(klucz_polecenia(nazwa), polecenia[klucz_polecenia(prawdziwe)])
     klucze_ukryte = {klucz_polecenia(nazwa) for nazwa in UKRYTE}
     ukryte = frozenset(klucze_ukryte | {polecenia[klucz] for klucz in klucze_ukryte if klucz in polecenia})
     polecenia = {klucz: id_ for klucz, id_ in polecenia.items() if klucz not in ukryte and id_ not in ukryte}
@@ -226,7 +259,7 @@ DZIEDZINY = {
     "system": "System, powłoka, dane",
 }
 #: Dział rejestru → dziedzina, gdy nie zdradza jej ani skill, ani ścieżka programu
-#: (stary układ katalogów, programy z pakietów systemu).
+#: (programy z pakietów systemu i spoza katalogów dziedzin).
 DZIEDZINA_DZIALU = {
     "kod": "kod",
     "testy": "kod",
@@ -258,15 +291,10 @@ _ZAWIESZONE = frozenset(
 
 
 def _dziedzina_katalogu(wzgledna: str) -> str:
-    """Dziedzina ścieżki względem ``PROGRAMY``: nowy układ wprost, stary przez mapę przeprowadzki."""
+    """Dziedzina ścieżki względem ``PROGRAMY``: pierwszy katalog ścieżki."""
     pierwszy = wzgledna.split("/", 1)[0]
     if pierwszy in DZIEDZINY and pierwszy != "system":
         return pierwszy
-    for nowa, stara in sciezki_programow.UKLAD.values():
-        if Path(nowa).is_absolute() or not (wzgledna == stara or wzgledna.startswith(stara + "/")):
-            continue
-        dziedzina = nowa.split("/", 1)[0]
-        return dziedzina if dziedzina in DZIEDZINY else ""
     return ""
 
 
@@ -334,7 +362,11 @@ def _grupy(wpisy: list[dict[str, Any]], instrukcje: Skille | None) -> dict[str, 
             continue
         id_ = instrukcje.id_programu(polecenie) if instrukcje else ""
         opis = str(wpis.get("krotko") or wpis.get("do_czego") or "")
-        if id_:
+        if wpis.get("prawdziwe"):
+            # Nazwa zastępcza stoi we własnym wierszu: w grupie skilla znikałaby za „i N innych”,
+            # a treść skilla zna program tylko pod prawdziwą nazwą.
+            klucz = ("zastepczy", polecenie)
+        elif id_:
             klucz = ("skill", id_)
         else:
             klucz = ("opis", _krotko(opis, 200).lower() or polecenie)
@@ -362,8 +394,8 @@ def _grupy(wpisy: list[dict[str, Any]], instrukcje: Skille | None) -> dict[str, 
 
 
 #: Nazwy silników modeli (własnego i obcych), których instrukcja agenta nie wymienia — także
-#: w nazwach poleceń programów (np. klient API innego modelu). Taki program zostaje dostępny
-#: przez server_programs i run_program, ale nie trafia do indeksu w instrukcji.
+#: w nazwach poleceń programów (np. klient API innego modelu). Znany taki program ma nazwę
+#: zastępczą (``ZASTEPCZE``); nowy, jeszcze bez niej, nie trafia do indeksu w instrukcji.
 _SILNIK = re.compile(r"claude|anthropic|chatgpt|openai|gemini|deepseek|opus 5|sonnet 5", re.IGNORECASE)
 
 

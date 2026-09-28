@@ -92,15 +92,23 @@ CIEZKIE = (
     "robustvideomatting",
     "wav2lip",
 )
-#: Środowiska Pythona z ciężkimi modelami (``/danaco/programy/srodowiska/<nazwa>/bin/python``).
+#: Środowiska Pythona z ciężkimi modelami: nazwy z indeksu (``python (lektor-xtts)``) i ze starego
+#: układu (``/danaco/programy/srodowiska/<nazwa>/bin/python``).
 SRODOWISKA_CIEZKIE = (
     "awatar-", "lektor-", "muzyka-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
+)  # fmt: skip
+#: Te same środowiska w układzie według dziedzin (ns341156): katalog środowiska pod /danaco/programy.
+KATALOGI_CIEZKIE = (
+    "wideo/awatary/", "dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "obraz/ocena/",
+    "3d/python-3d/", "obraz/python-obrazy/", "obraz/twarze/", "wideo/python-wideo/",
 )  # fmt: skip
 _WZOR_CIEZKICH = re.compile(
     r"(?:^|[\s/;&|('\"=])(?:"
     + "|".join(re.escape(nazwa) for nazwa in CIEZKIE)
-    + r")|/srodowiska/(?:"
+    + r")|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_CIEZKIE)
+    + r")|/danaco/programy/(?:"
+    + "|".join(re.escape(katalog) for katalog in KATALOGI_CIEZKIE)
     + r")"
 )
 #: Katalogi, z których ``run_program`` przyjmuje program podany pełną ścieżką.
@@ -400,7 +408,8 @@ class UruchomInput(ToolInput):
         min_length=1,
         max_length=200,
         description="Nazwa programu ze spisu (server_programs), np. lilypond, darktable-cli, openscad, "
-        "bash, albo pełna ścieżka, np. /danaco/programy/srodowiska/dzwiek/bin/python.",
+        "bash, środowisko Pythona z indeksu, np. python (dzwiek), albo pełna ścieżka, np. "
+        "/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python.",
     )
     argumenty: list[str] = Field(
         default_factory=list,
@@ -459,7 +468,7 @@ def _program(polecenie: str) -> str:
         raise ToolError(f"{polecenie}: {powod}.")
     if "/" in polecenie:
         # Środowiska Pythona i skrypty programów nie mają własnej nazwy w PATH
-        # (np. /danaco/programy/srodowiska/dzwiek/bin/python).
+        # (np. /danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python).
         sciezka = os.path.normpath(polecenie)
         if not sciezka.startswith(KATALOGI_PROGRAMOW):
             raise ToolError("Program podany ścieżką musi leżeć w /danaco/programy albo /usr/bin.")
@@ -748,7 +757,7 @@ def _ogon_pliku(sciezka: Path) -> str:
     """Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI (musescore,
 fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, enfuse), filtry obrazu
 (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame,
-środowisko /danaco/programy/srodowiska/dzwiek/bin/python), PDF (mutool, pdfcpu, gs), skład (typst,
+środowisko python (dzwiek)), PDF (mutool, pdfcpu, gs), skład (typst,
 weasyprint) i dane (python, jq, sqlite3).
 Działa w piaskownicy jak powłoka, z internetem przez pośrednika: adresy publiczne tak, usługi serwera
 i sieci prywatne nie (przeglądarce podaj --proxy-server=http://127.0.0.1:3128). Pliki użytkownika
@@ -778,6 +787,11 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     # katalog roboczy i tak znika po zadaniu, więc kasowanie ma być zwykłym kasowaniem.
     (dom / ".bin").mkdir()
     (dom / ".bin" / "rm").symlink_to(PRAWDZIWY_RM)
+    # Programy pod nazwą zastępczą (programy_serwera.ZASTEPCZE) — skrypt woła je tak jak w indeksie.
+    with contextlib.suppress(FileNotFoundError):
+        for wpis in programy_serwera.wpisy_katalogu():
+            if wpis.get("prawdziwe"):
+                (dom / ".bin" / wpis["polecenie"]).symlink_to(wpis["sciezka"])
     wejscie = _przygotuj(ctx, args, katalog)
     strona = _strona_do_katalogu(ctx, args.strona, katalog) if args.strona else None
     projekt = _projekt_konta(ctx, args.projekt, katalog) if args.projekt else None
