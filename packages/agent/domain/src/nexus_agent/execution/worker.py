@@ -18,13 +18,15 @@ import time
 import uuid
 from datetime import timedelta
 
-from sqlalchemy import text, update
+from sqlalchemy import select, text, update
 
-from nexus.agent.runner import AgentRunner
+from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
-from nexus.db import Database, Run, utcnow
+from nexus.db import Conversation, Database, Run, utcnow
 from nexus.events import QUEUE_CHANNEL, EventBus
 from nexus.logging_setup import configure_logging
+from nexus.platnosci import kredyty
+from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
 from nexus.usuwanie_konta import sprzataj_przeterminowane, usun_wygasle_konta_probne
@@ -39,7 +41,8 @@ RECOVER_EVERY_SECONDS = 60.0
 SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
 
 _CLAIM_TEMPLATE = """
-UPDATE runs SET status = 'running', worker_id = :worker, started_at = {now}, heartbeat_at = {now}
+UPDATE runs SET status = 'running', worker_id = :worker, started_at = COALESCE(started_at, {now}),
+    heartbeat_at = {now}
 WHERE id = (
     SELECT r.id FROM runs r
     WHERE r.status = 'queued'
@@ -66,17 +69,70 @@ async def claim_next(database: Database, worker_id: str) -> uuid.UUID | None:
     return uuid.UUID(str(value))
 
 
-async def recover_stale_runs(database: Database) -> int:
-    """Oznacza jako przerwane zadania, których proces roboczy przestał działać."""
+async def recover_stale_runs(database: Database, worker_id: str = "", wznowien: int = 0) -> int:
+    """Zadania, których proces roboczy przestał działać: wracają do kolejki albo są przerwane.
+
+    Przebieg „running” bez sygnału życia od ``STALE_AFTER`` należał do procesu, który padł.
+    Wraca do kolejki i kontynuuje ten sam zapis sesji CLI — najwyżej ``wznowien`` razy,
+    potem jest oznaczany jako przerwany. Przebiegi procesu ``worker_id`` są pomijane: żyją,
+    a spóźniony sygnał życia nie może skończyć się drugim wykonaniem tego samego przebiegu.
+    """
+    stare = [Run.status == "running", Run.heartbeat_at < utcnow() - STALE_AFTER]
+    if worker_id:
+        stare.append(Run.worker_id != worker_id)
     async with database.session() as session:
-        result = await session.execute(
+        wznowione = await session.execute(
             update(Run)
-            .where(Run.status == "running", Run.heartbeat_at < utcnow() - STALE_AFTER)
+            .where(*stare, Run.wznowienia < wznowien)
+            .values(status="queued", worker_id="", heartbeat_at=utcnow(), wznowienia=Run.wznowienia + 1)
+        )
+        przerwane = await session.execute(
+            update(Run)
+            .where(*stare)
             .values(
                 status="failed", error="Zadanie przerwane (restart procesu roboczego).", finished_at=utcnow()
             )
         )
-        return result.rowcount or 0
+        return (wznowione.rowcount or 0) + (przerwane.rowcount or 0)
+
+
+async def zwolnij_sesje_bez_kredytow(settings: Settings, database: Database) -> int:
+    """Kasuje stan pracy rozmów zatrzymanych z braku kredytów, gdy konta nie doładowano.
+
+    Zatrzymana rozmowa czeka ``sesja_po_kredytach_h`` godzin: doładowanie i nowa wiadomość
+    wznawiają pracę z pełnym kontekstem. Potem znika zapis sesji CLI; rozmowa, wiadomości
+    i pliki zostają, a kolejna praca zaczyna się od streszczenia rozmowy. Zwraca liczbę
+    rozmów, którym skasowano zapis.
+    """
+    granica = utcnow() - timedelta(hours=settings.sesja_po_kredytach_h)
+    async with database.session() as session:
+        zatrzymane = (
+            await session.execute(
+                select(Run.id, Run.conversation_id, Run.finished_at).where(
+                    Run.powod_konca == "kredyty", Run.finished_at < granica
+                )
+            )
+        ).all()
+    skasowane = 0
+    for run_id, conversation_id, finished_at in zatrzymane:
+        async with database.session() as session:
+            rozmowa = await session.get(Conversation, conversation_id)
+            kontynuowana = await session.scalar(
+                select(Run.id)
+                .where(Run.conversation_id == conversation_id, Run.created_at > finished_at)
+                .limit(1)
+            )
+        wynik = "kredyty_doladowane"
+        if rozmowa is not None and kontynuowana is None:
+            konto = await konto_rozliczeniowe(database, rozmowa.owner_id)
+            if (await kredyty.stan(database, konto)).saldo < kredyty.PROG_ZLECENIA:
+                if rozmowa.claude_session_id:
+                    usun_zapis_sesji(settings.claude_profile_dir, rozmowa.claude_session_id)
+                wynik = "kredyty_sesja_usunieta"
+                skasowane += 1
+        async with database.session() as session:
+            await session.execute(update(Run).where(Run.id == run_id).values(powod_konca=wynik))
+    return skasowane
 
 
 class Worker:
@@ -107,9 +163,13 @@ class Worker:
     async def run(self) -> None:
         """Główna pętla procesu roboczego."""
         await self._database.create_schema()
-        recovered = await recover_stale_runs(self._database)
+        recovered = await recover_stale_runs(
+            self._database, self._worker_id, self._settings.run_resume_max
+        )
         if recovered:
-            logger.warning("Oznaczono %d przerwanych zadań.", recovered)
+            logger.warning(
+                "Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).", recovered
+            )
         logger.info(
             "Proces roboczy %s gotowy (CLI: %s, model: %s, równoległe przebiegi: %d, narzędzia: %d: %s)",
             self._worker_id,
@@ -132,9 +192,14 @@ class Worker:
                     # Zadania innych (zatrzymanych awaryjnie) procesów roboczych blokowałyby rozmowy.
                     last_recover = time.monotonic()
                     try:
-                        recovered = await recover_stale_runs(self._database)
+                        recovered = await recover_stale_runs(
+                            self._database, self._worker_id, self._settings.run_resume_max
+                        )
                         if recovered:
-                            logger.warning("Oznaczono %d przerwanych zadań.", recovered)
+                            logger.warning(
+                                "Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).",
+                                recovered,
+                            )
                     except Exception:  # noqa: BLE001
                         logger.exception("Błąd odzyskiwania przerwanych zadań")
                 # Sprzątanie idzie obok kolejki: pierwsze po wdrożeniu obejmuje dziesiątki kont
@@ -183,6 +248,12 @@ class Worker:
                 logger.info("Sprzątanie przeterminowanych wpisów: %s", usuniete)
         except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
             logger.exception("Błąd sprzątania wygasłych kont próbnych")
+        try:
+            skasowane = await zwolnij_sesje_bez_kredytow(self._settings, self._database)
+            if skasowane:
+                logger.info("Skasowano stan pracy %d rozmów bez doładowania kredytów", skasowane)
+        except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
+            logger.exception("Błąd kasowania stanu pracy rozmów bez kredytów")
 
     async def _praca_skrzynek(self) -> None:
         try:

@@ -151,6 +151,13 @@ DOPISKI_CO_S = 1.0
 #: Po wyniku tury, bez pracy w tle i bez oczekujących dopisków CLI nie zacznie już sam
 #: kolejnej tury; po tylu sekundach ciszy wejście zostaje zamknięte awaryjnie.
 CISZA_PO_WYNIKU_S = 60.0
+#: Treść dla przebiegu, który wrócił do kolejki po restarcie procesu roboczego: CLI wznawia
+#: tę samą sesję i ma dokończyć pracę, a nie zaczynać zadania od nowa.
+PROMPT_WZNOWIENIA = (
+    "Twoja praca nad tym zadaniem została przerwana restartem serwera. Kontynuuj od miejsca, "
+    "w którym przerwałeś; nie zaczynaj od nowa. Polecenia i procesy uruchomione w tle zostały "
+    "zatrzymane — jeśli są jeszcze potrzebne, uruchom je ponownie."
+)
 TERMINATE_GRACE_SECONDS = 5.0
 STREAM_LINE_LIMIT = 256 * 1024 * 1024
 STDERR_TAIL_LINES = 40
@@ -187,6 +194,14 @@ class RunTimedOut(Exception):
 
 class RunInterrupted(Exception):
     """Przebieg przerwany przez zatrzymanie procesu roboczego."""
+
+
+class RunZatrzymany(Exception):
+    """Przebieg zatrzymany przez strażnika: „kredyty” albo „bezczynnosc”."""
+
+    def __init__(self, powod: str) -> None:
+        super().__init__(powod)
+        self.powod = powod
 
 
 class CliFailure(Exception):
@@ -262,6 +277,16 @@ def find_session_file(profile: Path, session_id: str) -> Path | None:
     if not projects.is_dir():
         return None
     return next(projects.glob(f"*/{session_id}.jsonl"), None)
+
+
+def usun_zapis_sesji(profile: Path, session_id: str) -> bool:
+    """Kasuje zapis sesji CLI wraz z katalogiem zapisów podagentów obok; ``True``, gdy był."""
+    plik = find_session_file(profile, session_id)
+    if plik is None:
+        return False
+    shutil.rmtree(plik.with_suffix(""), ignore_errors=True)
+    plik.unlink(missing_ok=True)
+    return True
 
 
 def read_oauth_token(profile: Path) -> str:
@@ -842,6 +867,12 @@ class _RunState:
     #: Ostatnia tura skończyła się wynikiem, a nowa jeszcze nie ruszyła.
     po_wyniku: bool = False
     ostatnie_zdarzenie: float = field(default_factory=time.monotonic)
+    #: Zużycie wywołań modelu w trwającej turze (id odpowiedzi → usage); wynik tury je zastępuje.
+    zuzycie_tury: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: Konto, z którego schodzą kredyty (w grupie — założyciela); ustala je strażnik.
+    konto: uuid.UUID | None = None
+    #: Powód zatrzymania przez strażnika („kredyty”, „bezczynnosc”).
+    powod_konca: str = ""
 
 
 class AgentRunner:
@@ -852,6 +883,9 @@ class AgentRunner:
         self._db = database
         self._events = events or EventBus(settings.redis_url)
         self._shutdown = asyncio.Event()
+        # Koszt trwających przebiegów na konto rozliczeniowe: saldo schodzi dopiero po
+        # przebiegu, więc strażnik każdego z nich musi widzieć, co zużywają pozostałe.
+        self._w_toku: dict[uuid.UUID, dict[uuid.UUID, int]] = {}
 
     def interrupt_all(self) -> None:
         """Przerywa wszystkie trwające przebiegi (zatrzymanie procesu roboczego)."""
@@ -924,15 +958,25 @@ class AgentRunner:
         mode = conversation_mode(meta)
         usage: dict[str, Any] = {}
         status, error_text = "done", ""
+        powod_konca = ""
         odmowa = False
+        wznowienie = False
         timeout = run_timeout_minutes(self._settings, mode)
+        # Limit liczy się od pierwszego startu: powrót do kolejki po restarcie go nie odnawia.
+        pozostalo_s = timeout * 60 - _sekundy_od(run.started_at)
         await self.emit(run_id, "run.started", {"mode": mode} if mode != "chat" else {})
         try:
+            if pozostalo_s <= 0:
+                raise RunTimedOut
             options = self._options(mode, meta, state.voice, state.owner_id)
-            prompt = "\n\n".join(_prompt_text(message) for message in prompt_messages) or _prompt_text(None)
-            await self._run_cli(state, conversation, prompt, options, timeout)
+            if run.wznowienia:
+                prompt = PROMPT_WZNOWIENIA
+            else:
+                prompt = (
+                    "\n\n".join(_prompt_text(message) for message in prompt_messages) or _prompt_text(None)
+                )
+            await self._run_cli(state, conversation, prompt, options, pozostalo_s)
             result = state.result or {}
-            usage = _usage_total(state.results or [result])
             if result.get("is_error") or result.get("subtype", "success") != "success":
                 status = "failed"
                 error_text = _result_error(result)
@@ -940,9 +984,31 @@ class AgentRunner:
             status, error_text = "cancelled", "Zadanie anulowane."
         except RunTimedOut:
             status = "failed"
-            error_text = f"Zadanie przekroczyło limit czasu ({timeout} min)."
+            error_text = f"Zadanie przekroczyło limit czasu ({_czas_slownie(timeout * 60)})."
         except RunInterrupted:
-            status, error_text = "failed", "Zadanie przerwane (restart procesu roboczego)."
+            if run.wznowienia < self._settings.run_resume_max:
+                # Restart procesu roboczego (np. wydanie): przebieg wraca do kolejki i po starcie
+                # kontynuuje tę samą sesję CLI, zamiast przepaść w połowie pracy.
+                wznowienie = True
+                status, error_text = "queued", ""
+            else:
+                status, error_text = "failed", "Zadanie przerwane (restart procesu roboczego)."
+        except RunZatrzymany as zatrzymanie:
+            powod_konca = zatrzymanie.powod
+            if zatrzymanie.powod == "kredyty":
+                status, error_text = "failed", (
+                    "Skończyły się kredyty – zadanie zatrzymane. Doładuj konto w ciągu "
+                    f"{self._settings.sesja_po_kredytach_h} h i napisz w tej rozmowie, "
+                    "a praca wznowi się z pełnym kontekstem."
+                )
+            elif state.po_wyniku:
+                # Odpowiedź była gotowa, w tle stały już tylko procesy — praca skończona.
+                status, error_text = "done", ""
+            else:
+                status, error_text = "failed", (
+                    f"Agent nie pracował od {_czas_slownie(self._settings.run_idle_s)} – zadanie "
+                    "zatrzymane razem z procesami uruchomionymi w tle."
+                )
         except BrakPiaskownicy as error:
             # Zadanie nie ruszyło: powód trafia do użytkownika wprost, a naliczać nie ma czego.
             status, error_text, odmowa = "failed", str(error), True
@@ -967,11 +1033,15 @@ class AgentRunner:
                 f"Spróbuj jeszcze raz; jeśli wróci, podaj przy zgłoszeniu numer {str(run_id)[:8]}."
             )
             logger.exception("Błąd przebiegu %s", run_id)
+        # Poza blokiem `try`: anulowany, przerwany albo ucięty limitem przebieg też płaci
+        # za żetony, które zdążył zużyć, łącznie z niedokończoną turą.
+        usage = _zuzycie_przebiegu(state)
         async with self._db.session() as session:
             istnieje = await session.scalar(select(Run.id).where(Run.id == run_id))
         if istnieje is None:
             # Przebieg usunięty w trakcie pracy: nie ma czego zamykać, zapisywać ani naliczać.
             logger.info("Przebieg %s usunięty w trakcie pracy — agent zatrzymany", run_id)
+            self._zwolnij_koszt(state)
             return
         await self._close_open_calls(state, status)
         async with self._db.session() as session:
@@ -979,12 +1049,25 @@ class AgentRunner:
             # pracy: dopisek zapisany w chwili kończenia trafia do przeniesienia albo — gdy
             # zadanie jest już zamknięte — API zakłada dla niego nowe zadanie.
             await session.scalar(select(Run.id).where(Run.id == run_id).with_for_update())
-            await session.execute(
-                update(Run)
-                .where(Run.id == run_id)
-                .values(status=status, error=error_text, usage=usage, finished_at=utcnow())
+            wartosci: dict[str, Any] = {
+                "status": status,
+                "error": error_text,
+                "usage": usage,
+                "finished_at": utcnow(),
+                "powod_konca": powod_konca or None,
+            }
+            if wznowienie:
+                # Dopiski zostają przy przebiegu: wznowiony przebieg dostarczy je na wejście CLI.
+                # `heartbeat_at` to tu chwila powrotu do kolejki (diagnostyka liczy od niej czekanie).
+                wartosci.update(
+                    finished_at=None, worker_id="", heartbeat_at=utcnow(), wznowienia=run.wznowienia + 1
+                )
+            await session.execute(update(Run).where(Run.id == run_id).values(**wartosci))
+            nastepne = (
+                None
+                if wznowienie
+                else await dopiski.przenies_nieodebrane(session, run_id, state.conversation_id)
             )
-            nastepne = await dopiski.przenies_nieodebrane(session, run_id, state.conversation_id)
         if nastepne is not None:
             logger.info("Przebieg %s: nieodebrane dopiski przechodzą do zadania %s", run_id, nastepne)
             await self._events.notify_queue()
@@ -1004,6 +1087,16 @@ class AgentRunner:
             saldo_po = await kredyty.obciaz(self._db, konto, koszt, run_id, usage)
         except Exception:  # noqa: BLE001 - brak naliczenia nie może przerwać zamknięcia przebiegu
             logger.exception("Nie udało się naliczyć kredytów za przebieg %s", run_id)
+        finally:
+            self._zwolnij_koszt(state)
+        if wznowienie:
+            # Bez zdarzenia końcowego i powiadomienia: praca trwa dalej po starcie procesu.
+            logger.info(
+                "Przebieg %s wraca do kolejki po restarcie procesu roboczego (wznowienie %d)",
+                run_id,
+                run.wznowienia + 1,
+            )
+            return
         final_type = {"done": "run.completed", "cancelled": "run.cancelled"}.get(status, "run.failed")
         await self.emit(
             run_id,
@@ -1112,7 +1205,7 @@ class AgentRunner:
         conversation: Conversation | None,
         prompt: str,
         options: RunOptions,
-        timeout_minutes: int,
+        limit_s: float,
     ) -> None:
         settings = self._settings
         # Bez piaskownicy konto klienta nie pracuje (tak jak terminal modułu Kod) — odmowa
@@ -1196,6 +1289,9 @@ class AgentRunner:
         reader = asyncio.create_task(self._consume(process, state))
         cancel_wait = asyncio.create_task(cancel.wait())
         shutdown_wait = asyncio.create_task(self._shutdown.wait())
+        zatrzymanie = asyncio.Event()
+        straznik = asyncio.create_task(self._straznik(state, zatrzymanie))
+        zatrzymanie_wait = asyncio.create_task(zatrzymanie.wait())
         dostawca: asyncio.Task[None] | None = None
         try:
             assert process.stdin is not None
@@ -1206,8 +1302,8 @@ class AgentRunner:
             await self._pisz(state, digest + prompt)
             dostawca = asyncio.create_task(self._dostarczaj_dopiski(state))
             done, _ = await asyncio.wait(
-                {reader, cancel_wait, shutdown_wait},
-                timeout=timeout_minutes * 60,
+                {reader, cancel_wait, shutdown_wait, zatrzymanie_wait},
+                timeout=limit_s,
                 return_when=asyncio.FIRST_COMPLETED,
             )
             if reader not in done:
@@ -1217,6 +1313,8 @@ class AgentRunner:
                     await reader
                 if cancel_wait in done:
                     raise RunCancelled
+                if zatrzymanie_wait in done:
+                    raise RunZatrzymany(state.powod_konca)
                 raise RunInterrupted if shutdown_wait in done else RunTimedOut
             reader.result()
             returncode = await process.wait()
@@ -1230,6 +1328,8 @@ class AgentRunner:
             watcher.cancel()
             cancel_wait.cancel()
             shutdown_wait.cancel()
+            straznik.cancel()
+            zatrzymanie_wait.cancel()
             state.wejscie_zamkniete = True
             if dostawca is not None:
                 dostawca.cancel()
@@ -1245,7 +1345,13 @@ class AgentRunner:
             # biegu i `asyncio.runners._cancel_all_tasks` potrafił na takim zadaniu
             # stanąć na zawsze — cała bramka wydania wisiała wtedy do limitu czasu.
             await asyncio.gather(
-                watcher, cancel_wait, shutdown_wait, stderr_task, return_exceptions=True
+                watcher,
+                cancel_wait,
+                shutdown_wait,
+                straznik,
+                zatrzymanie_wait,
+                stderr_task,
+                return_exceptions=True,
             )
             if most is not None:
                 await most.zamknij()
@@ -1265,6 +1371,42 @@ class AgentRunner:
             # więc CLI kończy pracę, a z nim piaskownica ze wszystkim, co zostawił w tle.
             if wiersz is None or wiersz.cancel_requested:
                 cancel.set()
+
+    async def _straznik(self, state: _RunState, zatrzymanie: asyncio.Event) -> None:
+        """Zatrzymuje przebieg, gdy konto nie ma już kredytów albo agent od dawna nic nie robi.
+
+        Klient płaci za pracę, więc przebieg trwa, dopóki starcza kredytów. Saldo schodzi
+        dopiero po przebiegu, dlatego od salda odejmowany jest koszt wszystkich trwających
+        przebiegów tego samego konta rozliczeniowego (``_w_toku``).
+        """
+        state.konto = await konto_rozliczeniowe(self._db, state.owner_id)
+        w_toku = self._w_toku.setdefault(state.konto, {})
+        while True:
+            await asyncio.sleep(self._settings.run_check_s)
+            if time.monotonic() - state.ostatnie_zdarzenie > self._settings.run_idle_s:
+                state.powod_konca = "bezczynnosc"
+                zatrzymanie.set()
+                return
+            w_toku[state.run_id] = await self._koszt_do_tej_pory(state)
+            saldo = (await kredyty.stan(self._db, state.konto)).saldo
+            # Koszt równy saldu jeszcze się w nim mieści; zatrzymuje dopiero jego przekroczenie.
+            if saldo - sum(w_toku.values()) < 0:
+                state.powod_konca = "kredyty"
+                zatrzymanie.set()
+                return
+
+    async def _koszt_do_tej_pory(self, state: _RunState) -> int:
+        """Koszt przebiegu liczony tak samo jak przy rozliczeniu, z bieżącą turą włącznie."""
+        async with self._db.session() as session:
+            narzedzia = list(
+                (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == state.run_id))).all()
+            )
+        return kredyty.koszt_przebiegu(_zuzycie_przebiegu(state), narzedzia)
+
+    def _zwolnij_koszt(self, state: _RunState) -> None:
+        """Usuwa przebieg z kosztów trwających: jego koszt jest już w saldzie albo przepadł."""
+        if state.konto is not None:
+            self._w_toku.get(state.konto, {}).pop(state.run_id, None)
 
     # --- wejście CLI i dopiski z czasu pracy (nexus.dopiski) -------------------------------
 
@@ -1421,11 +1563,14 @@ class AgentRunner:
             if parent is None:
                 await self._stream_event(state, event.get("event") or {})
         elif kind == "assistant":
+            if parent is None:
+                _zapamietaj_zuzycie(state, event.get("message") or {})
             await self._assistant(state, event.get("message") or {}, parent)
         elif kind == "user":
             await self._tool_results(state, event.get("message") or {}, parent)
         elif kind == "result" and parent is None:
             state.results.append(event)
+            state.zuzycie_tury.clear()
             state.result = event
             state.po_wyniku = True
             await self._po_wyniku(state)
@@ -1697,6 +1842,38 @@ def _usage_total(results: list[dict[str, Any]]) -> dict[str, Any]:
             elif isinstance(value, int | float):
                 total[name] = total.get(name, 0) + value
     return total
+
+
+def _sekundy_od(chwila: datetime | None) -> float:
+    """Ile sekund minęło od chwili zapisanej w bazie (0, gdy jej nie ma)."""
+    return 0.0 if chwila is None else (utcnow() - chwila).total_seconds()
+
+
+def _czas_slownie(sekundy: int) -> str:
+    """„6 h” albo „90 min” — do komunikatów dla użytkownika."""
+    if sekundy >= 3600 and sekundy % 3600 == 0:
+        return f"{sekundy // 3600} h"
+    return f"{max(1, sekundy // 60)} min"
+
+
+def _zapamietaj_zuzycie(state: _RunState, message: dict[str, Any]) -> None:
+    """Zużycie jednego wywołania modelu; tę samą odpowiedź CLI potrafi przysłać kilka razy."""
+    usage = message.get("usage")
+    if isinstance(usage, dict) and message.get("id"):
+        state.zuzycie_tury[str(message["id"])] = usage
+
+
+def _zuzycie_przebiegu(state: _RunState) -> dict[str, Any]:
+    """Zużycie przebiegu razem z bieżącą, niedokończoną turą (przerwanie, zatrzymanie)."""
+    tury = list(state.results)
+    if state.zuzycie_tury:
+        tura: dict[str, Any] = {}
+        for usage in state.zuzycie_tury.values():
+            for name, value in usage.items():
+                if isinstance(value, int | float):
+                    tura[name] = tura.get(name, 0) + value
+        tury.append({"usage": tura})
+    return _usage_total(tury)
 
 
 def _result_error(result: dict[str, Any]) -> str:

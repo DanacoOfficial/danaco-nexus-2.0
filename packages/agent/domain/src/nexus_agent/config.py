@@ -43,7 +43,20 @@ class Settings(BaseSettings):
     claude_voice_effort: str = "low"
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
-    run_timeout_minutes: int = 120
+    # Doba na jedno zadanie: debugowanie i pisanie dużego kodu trwają nieraz kilkanaście godzin.
+    # Wcześniej kończą je kredyty klienta, bezczynność agenta albo usunięcie rozmowy.
+    run_timeout_minutes: int = 24 * 60
+    # Przebieg bez żadnego zdarzenia CLI (odpowiedzi modelu, narzędzia) przez tyle sekund
+    # jest kończony — np. agent zostawił w tle serwer podglądu i już nic nie robi.
+    run_idle_s: int = 6 * 3600
+    # Co ile sekund strażnik przebiegu sprawdza saldo kredytów i bezczynność agenta.
+    run_check_s: float = 30.0
+    # Tyle godzin rozmowa zatrzymana z braku kredytów czeka na doładowanie z pełnym
+    # kontekstem; potem zapis sesji CLI jest kasowany (rozmowa i jej pliki zostają).
+    sesja_po_kredytach_h: int = 24
+    # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
+    # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
+    run_resume_max: int = 10
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 
