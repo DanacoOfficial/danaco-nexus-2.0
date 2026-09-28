@@ -6,8 +6,8 @@ nie działa bez internetu, a przeglądarka odwiedzającego łączy się z cudzym
 jego adres IP trafia do jego właściciela (patrz rejestr czynności, CZ-15).
 
 Narzędzie przechodzi szkic strony, pobiera te pliki na serwer i podmienia odwołania na
-własne. Kroje Google mają własną drogę (``site_fonts_local``) — tam zamiast pobierania
-wycinamy podzbiór z repozytorium serwera.
+własne. Kroje Google zostają poza narzędziem: serwer ma te same rodziny w repozytorium krojów,
+więc agent wycina z nich podzbiór (pyftsubset przez ``run_program``) zamiast pobierać z Google.
 
 Bezpieczeństwo: adresy przechodzą przez ``check_url`` (tylko http/https, tylko publiczne
 adresy IP — bez sieci lokalnej), pobieranie ma limit rozmiaru i czasu, a zapis idzie przez
@@ -45,7 +45,7 @@ ADRES_W_ATRYBUCIE = re.compile(
     re.I,
 )
 ADRES_W_STYLU = re.compile(r"""url\(\s*["']?(https?://[^"')]+)""", re.I)
-#: Serwery obsługiwane osobno: kroje bierze site_fonts_local z repozytorium serwera.
+#: Serwery pomijane: kroje Google agent przenosi z repozytorium krojów serwera (pyftsubset).
 KROJE_GOOGLE = ("fonts.googleapis.com", "fonts.gstatic.com")
 
 
@@ -139,8 +139,8 @@ def site_vendor_assets(ctx: ToolContext, args: ZasobyInput) -> ToolResult:
                 kolejka.append(adres)
     if not kolejka:
         raise ToolError(
-            f"Strona „{args.site}” nie wczytuje niczego z cudzych serwerów (poza krojami, "
-            "którymi zajmuje się site_fonts_local)."
+            f"Strona „{args.site}” nie wczytuje niczego z cudzych serwerów (poza krojami Google — "
+            "te przenosisz z repozytorium krojów serwera przez run_program i pyftsubset)."
         )
 
     mapa: dict[str, str] = {}

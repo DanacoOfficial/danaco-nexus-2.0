@@ -1,7 +1,7 @@
 """Narzędzia przeglądarki: agent otwiera stronę, klika i wypełnia pola jak człowiek.
 
 Dotąd sieć była dla agenta jednostronna: ``web_search`` znajdował adresy, ``web_fetch_page``
-czytał treść po HTTP, ``web_screenshot`` robił jednorazowy zrzut. Wszystko, co zaczyna się
+czytał treść po HTTP, a zrzut strony robił program serwera. Wszystko, co zaczyna się
 od kliknięcia — rozwijana lista, zakładka, wyszukiwarka wewnątrz serwisu, formularz, koszyk,
 strona doczytywana skryptem — było poza zasięgiem. Tutaj agent dostaje jedno okno na czas
 zadania i pracuje w nim krok po kroku.
@@ -93,7 +93,7 @@ Kolejne wywołania browser_click, browser_type, browser_scroll i browser_back dz
 samej karcie. Zwraca tytuł, tekst strony i wykaz elementów, w które da się kliknąć albo coś
 wpisać. Używaj, gdy sama treść nie wystarcza: strona doczytuje się skryptem, wymaga kliknięcia,
 przejścia zakładki albo wypełnienia formularza. Do samego odczytu artykułu wystarczy
-web_fetch_page, a do oceny wyglądu strony użytkownika — web_screenshot.""",
+web_fetch_page, a wygląd strony użytkownika oceniasz zrzutem przez run_program (parametr strona).""",
     OtworzInput,
 )
 def browser_open(ctx: ToolContext, args: OtworzInput) -> ToolResult:

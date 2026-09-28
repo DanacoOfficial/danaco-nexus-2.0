@@ -52,7 +52,7 @@ def test_every_tool_has_valid_definition() -> None:
 
 def test_invalid_input_is_rejected() -> None:
     with pytest.raises(ToolError, match="Nieprawidłowe parametry"):
-        registry.get("pdf_split").parse({"file_id": "x"})
+        registry.get("create_archive").parse({"file_ids": []})
     with pytest.raises(ToolError):
         registry.get("inspect_files").parse({"file_ids": ["a"], "nieznane": 1})
 
@@ -129,38 +129,6 @@ def test_retouch_portrait_produces_image(harness: ToolHarness, tmp_path: Path) -
     assert output.std() < noisy.std()
 
 
-def test_pdf_split_merge_and_edit(harness: ToolHarness, tmp_path: Path) -> None:
-    pdf = harness.add(write_text_pdf(tmp_path / "zbior.pdf", [f"Dokument strona {i}" for i in range(1, 6)]))
-    split = call(
-        harness,
-        "pdf_split",
-        file_id=pdf,
-        segments=[{"pages": "1-2", "name": "Faktura FV 1/2026"}, {"pages": "3-5", "name": "Umowa.pdf"}],
-    )
-    assert [output.name for output in split.files] == ["Faktura FV 1_2026.pdf", "Umowa.pdf"]
-    ids = [harness.add(output.path) for output in split.files]
-    merged = call(harness, "pdf_merge", file_ids=list(reversed(ids)), name="Razem")
-    with pymupdf.open(merged.files[0].path) as document:
-        assert document.page_count == 5
-        assert "strona 3" in document[0].get_text().replace(NBSP, " ")
-    edited = call(harness, "pdf_edit_pages", file_id=pdf, keep_pages="5,1", rotate={"1": 90})
-    with pymupdf.open(edited.files[0].path) as document:
-        texts = [page.get_text().replace(NBSP, " ").strip() for page in document]
-        assert texts == ["Dokument strona 5", "Dokument strona 1"]
-        assert document[1].rotation == 90
-
-
-@requires_tesseract
-def test_detect_document_boundaries(harness: ToolHarness, tmp_path: Path) -> None:
-    pages = [
-        "FAKTURA VAT nr 1/2026\nSprzedawca: Żuraw\nStrona 1 z 2",
-        "Pozycje faktury ciąg dalszy\nStrona 2 z 2",
-        "UMOWA NAJMU LOKALU\nzawarta w Gdańsku\nStrona 1 z 1",
-        "WEZWANIE DO ZAPŁATY\nWzywamy do zapłaty kwoty\nStrona 1 z 1",
-    ]
-    pdf = harness.add(write_text_pdf(tmp_path / "wiele.pdf", pages))
-    result = call(harness, "detect_document_boundaries", file_id=pdf)
-    assert [segment["pages"] for segment in result.data["suggested_segments"]] == ["1-2", "3", "4"]
 
 
 def test_archive_roundtrip_and_zip_slip_protection(harness: ToolHarness, tmp_path: Path) -> None:
@@ -221,33 +189,6 @@ def test_convert_documents_docx_to_pdf(harness: ToolHarness) -> None:
     with pymupdf.open(pdf.files[0].path) as document:
         assert "Treść pisma ąęł" in document[0].get_text()
 
-
-@requires_program("ffmpeg")
-def test_media_process_extracts_audio(harness: ToolHarness, tmp_path: Path) -> None:
-    import subprocess
-
-    video = tmp_path / "film.mp4"
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-hide_banner",
-            "-y",
-            "-f",
-            "lavfi",
-            "-i",
-            "testsrc=duration=2:size=320x240:rate=10",
-            "-f",
-            "lavfi",
-            "-i",
-            "sine=frequency=440:duration=2",
-            "-shortest",
-            str(video),
-        ],
-        check=True,
-        capture_output=True,
-    )
-    result = call(harness, "media_process", file_id=harness.add(video), operation="extract_audio")
-    assert result.files[0].name == "film_audio.mp3"
 
 
 @requires_program("unpaper")
@@ -362,13 +303,17 @@ def test_katalog_narzedzi_strony_zgadza_sie_z_rejestrem() -> None:
     # W pliku „id” mają i narzędzia, i dziedziny — te drugie po prostu nie występują
     # w rejestrze, a sprawdzamy wyłącznie różnicę w stronę rejestru, więc nie przeszkadzają.
     nazwy_strony = set(re.findall(r'"id": "([a-z0-9_]+)"', katalog))
-    nazwy_rejestru = set(registry.names())
+    # Katalog pokazuje narzędzia, które widzi agent; ukryte zostały tylko dla modułów okna.
+    nazwy_rejestru = set(registry.agent_names())
 
     brak_na_stronie = sorted(nazwy_rejestru - nazwy_strony)
     assert brak_na_stronie == [], (
         f"narzędzia z rejestru bez wpisu w katalogu strony: {brak_na_stronie} — "
         "uruchom `python frontend/scripts/narzedzia.py`"
     )
-    assert int(zadeklarowana.group(1)) == len(nazwy_rejestru), (
-        f"strona obiecuje {zadeklarowana.group(1)} narzędzi, rejestr ma {len(nazwy_rejestru)}"
+    # Obok narzędzi katalog ma możliwości, które agent wykonuje sam programami serwera.
+    mozliwosci = len(re.findall(r'"id": "program-[a-z0-9-]+"', katalog))
+    assert int(zadeklarowana.group(1)) == len(nazwy_rejestru) + mozliwosci, (
+        f"strona obiecuje {zadeklarowana.group(1)} pozycji, rejestr agenta ma {len(nazwy_rejestru)} "
+        f"narzędzi i {mozliwosci} możliwości programów"
     )

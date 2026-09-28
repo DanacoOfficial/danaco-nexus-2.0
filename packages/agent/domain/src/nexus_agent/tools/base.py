@@ -242,6 +242,25 @@ class ToolRegistry:
 
     def __init__(self) -> None:
         self._tools: dict[str, Tool] = {}
+        self._ukryte: frozenset[str] = frozenset()
+
+    def ukryj_przed_agentem(self, nazwy: frozenset[str]) -> None:
+        """Narzędzia, których agent nie widzi ani nie wywołuje (``nexus.tools.UKRYTE_PRZED_AGENTEM``).
+
+        Zostają w rejestrze dla modułów okna i pokazu dla gości, które wołają je wprost.
+        """
+        nieznane = sorted(nazwy - set(self._tools))
+        if nieznane:
+            raise ValueError(f"Nieznane narzędzia do ukrycia: {', '.join(nieznane)}")
+        self._ukryte = nazwy
+
+    def dla_agenta(self, name: str) -> bool:
+        """Czy agent widzi narzędzie i może je wywołać."""
+        return name in self._tools and name not in self._ukryte
+
+    def agent_names(self) -> list[str]:
+        """Nazwy narzędzi agenta (bez ukrytych)."""
+        return sorted(name for name in self._tools if name not in self._ukryte)
 
     def register(
         self, name: str, description: str, input_model: type[ToolInput]
@@ -267,9 +286,10 @@ class ToolRegistry:
         """Nazwy narzędzi."""
         return sorted(self._tools)
 
-    def definitions(self) -> list[dict[str, Any]]:
-        """Definicje wszystkich narzędzi posortowane po nazwie."""
-        return [self._tools[name].definition() for name in sorted(self._tools)]
+    def definitions(self, dla_agenta: bool = False) -> list[dict[str, Any]]:
+        """Definicje narzędzi posortowane po nazwie; ``dla_agenta`` pomija ukryte."""
+        nazwy = self.agent_names() if dla_agenta else sorted(self._tools)
+        return [self._tools[name].definition() for name in nazwy]
 
 
 registry = ToolRegistry()

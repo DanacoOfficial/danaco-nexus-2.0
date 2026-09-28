@@ -156,11 +156,11 @@ async def test_cli_run_with_mcp_tool(tmp_path: Path, monkeypatch: pytest.MonkeyP
         "tool_results",
         "assistant",
     ]
-    assert messages[3].content[0]["name"] == "convert_images"
+    assert messages[3].content[0]["name"] == "create_archive"
     stored_result = messages[4].content[0]
     assert all(part.get("type") != "image" for part in stored_result["content"])
-    assert call is not None and call.name == "convert_images" and call.status == "done"
-    assert len(results) == 1 and results[0].name.endswith(".png")
+    assert call is not None and call.name == "create_archive" and call.status == "done"
+    assert len(results) == 1 and results[0].name.endswith(".zip")
     assert results[0].conversation_id == conversation_id and results[0].run_id == run_id
     assert call.output_file_ids == [str(results[0].id)]
     assert conversation is not None and conversation.claude_session_id
@@ -177,7 +177,7 @@ async def test_cli_run_with_mcp_tool(tmp_path: Path, monkeypatch: pytest.MonkeyP
     ):
         assert expected in types, expected
     finished = next(e for e in await events(database, run_id) if e.type == "tool.finished")
-    assert finished.data["name"] == "convert_images" and finished.data["files"][0]["id"] == str(results[0].id)
+    assert finished.data["name"] == "create_archive" and finished.data["files"][0]["id"] == str(results[0].id)
 
     (invocation,) = calls(log)
     args = invocation["args"]
@@ -337,7 +337,7 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
     assert run.usage["input_tokens"] == 240 and run.usage["num_turns"] == 4
     assert set(tool_calls) == {"toolu_a1", "toolu_a2", "toolu_s1"}
     first, second, nested = tool_calls["toolu_a1"], tool_calls["toolu_a2"], tool_calls["toolu_s1"]
-    assert first.name == second.name == "podagent" and nested.name == "convert_images"
+    assert first.name == second.name == "podagent" and nested.name == "create_archive"
     assert first.status == "done" and first.summary == "Plik PNG gotowy."
     assert second.status == "done" and second.summary == "Dokument to umowa o świadczenie usług."
     # Plik z narzędzia podagenta trafia też do wywołania podagenta (historia rozmowy).
@@ -375,7 +375,7 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
     args = invocation["args"]
     agents = json.loads(args[args.index("--agents") + 1])
     assert "Agent" not in agents["pomocnik"]["tools"]
-    assert "mcp__nexus__convert_images" in agents["pomocnik"]["tools"]
+    assert "mcp__nexus__create_archive" in agents["pomocnik"]["tools"]
     assert "--forward-subagent-text" in args
     assert args[args.index("--tools") + 1] == "ToolSearch,Agent,WebSearch,WebFetch"
 

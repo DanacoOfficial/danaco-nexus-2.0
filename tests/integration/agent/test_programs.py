@@ -82,11 +82,6 @@ def test_narzedzia_sa_w_rejestrze_i_w_kontroli_licencji() -> None:
     assert "run_program" in NARZEDZIA_NIEKOMERCYJNE
 
 
-def test_narzedzia_dedykowane_istnieja() -> None:
-    brak = sorted(set(programy_serwera.NARZEDZIA_DEDYKOWANE.values()) - set(registry.names()))
-    assert brak == [], f"mapa programów wskazuje narzędzia, których nie ma: {brak}"
-
-
 def test_spis_szuka_mimo_odmiany_i_ogonkow(harness: ToolHarness, rejestr: Path) -> None:
     wynik = wywolaj(harness, "server_programs", szukaj="nuty")
     assert [program["polecenie"] for program in wynik.data["programy"]] == ["lilypond"]
@@ -99,9 +94,10 @@ def test_spis_szuka_mimo_odmiany_i_ogonkow(harness: ToolHarness, rejestr: Path) 
     assert raw.data["programy"][0]["przyklad"] == "darktable-cli --help (sposób użycia)"
 
 
-def test_spis_kieruje_do_narzedzia_dedykowanego(harness: ToolHarness, rejestr: Path) -> None:
+def test_spis_kieruje_zawsze_do_run_program(harness: ToolHarness, rejestr: Path) -> None:
+    """Od 28.09.2026 nie ma gotowców: spis nie odsyła do narzędzia dedykowanego, tylko do programu."""
     wynik = wywolaj(harness, "server_programs", szukaj="danaco-muzyka")
-    assert wynik.data["programy"][0]["dostep"].startswith("narzędzie generate_music")
+    assert wynik.data["programy"][0]["dostep"] == "run_program"
 
 
 def test_spis_nie_pokazuje_silnika_agenta(harness: ToolHarness, rejestr: Path) -> None:
@@ -360,3 +356,97 @@ def test_posrednik_przepuszcza_ruch_do_dozwolonych_adresow(
     finally:
         serwer.shutdown()
     assert wynik.data["wyjscie"].splitlines() == ["z sieci", "z sieci"], "zwykłe HTTP i tunel CONNECT"
+
+
+# --- pliki strony i projekt modułu Kod ----------------------------------------------------------------
+
+
+def _strona(harness: ToolHarness) -> None:
+    from nexus.tworczy.strony import site_store
+
+    magazyn = site_store(harness.settings)
+    magazyn.create("kawiarnia", "Kawiarnia")
+    magazyn.write_text("kawiarnia", "index.html", "<!doctype html><title>Stara</title><h1>Stara</h1>")
+    magazyn.write_text("kawiarnia", "img/logo.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+    magazyn.write_text("kawiarnia", "css/stary.css", "body{color:red}")
+
+
+@wymaga_piaskownicy
+def test_program_pracuje_na_plikach_strony_i_zmiany_wracaja_do_szkicu(harness: ToolHarness) -> None:
+    """Zrzut, audyt i odchudzanie strony robi agent sam programami — szkic przychodzi jako strona/."""
+    from nexus.tworczy.strony import site_store
+
+    _strona(harness)
+    skrypt = (
+        "set -e; test -f strona/img/logo.svg; "
+        "sed -i 's/Stara/Nowa/g' strona/index.html; "
+        "echo 'body{color:navy}' > strona/css/nowy.css; rm strona/css/stary.css; "
+        "echo 'nie wolno' > strona/program.exe; "
+        "ls strona > raport.txt"
+    )
+    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt], strona="kawiarnia")
+
+    # Do rozmowy wraca tylko raport — pliki strony poszły do szkicu, nie jako wyniki.
+    assert [plik.name for plik in wynik.files] == ["raport.txt"], wynik.data["bledy"]
+    zmiany = wynik.data["strona"]
+    assert zmiany["zmienione"] == ["index.html"]
+    assert zmiany["nowe"] == ["css/nowy.css", "program.exe"]
+    assert zmiany["usuniete"] == ["css/stary.css"]
+    assert [pozycja["plik"] for pozycja in zmiany["pominiete"]] == ["program.exe"], "filtr typów strony"
+    magazyn = site_store(harness.settings)
+    assert "Nowa" in magazyn.read_text("kawiarnia", "index.html")
+    assert {plik["path"] for plik in magazyn.list_files("kawiarnia")} == {
+        "index.html",
+        "img/logo.svg",
+        "css/nowy.css",
+    }
+    # Wersja sprzed zmian: jedno przywrócenie cofa całą pracę programu.
+    wersja = zmiany["wersja_przed"]
+    assert wersja and any(pozycja["id"] == wersja for pozycja in magazyn.meta("kawiarnia")["versions"])
+    magazyn.restore("kawiarnia", wersja)
+    assert "Stara" in magazyn.read_text("kawiarnia", "index.html")
+
+
+@wymaga_piaskownicy
+def test_program_bez_zmian_na_stronie_nie_zapisuje_wersji(harness: ToolHarness) -> None:
+    from nexus.tworczy.strony import site_store
+
+    _strona(harness)
+    wynik = wywolaj(
+        harness,
+        "run_program",
+        polecenie="bash",
+        argumenty=["-c", "cat strona/index.html > kopia.html"],
+        strona="kawiarnia",
+    )
+    assert [plik.name for plik in wynik.files] == ["kopia.html"]
+    assert wynik.data["strona"]["wersja_przed"] == ""
+    assert not site_store(harness.settings).meta("kawiarnia").get("versions")
+
+
+def test_cudza_albo_nieistniejaca_strona_to_blad(harness: ToolHarness) -> None:
+    with pytest.raises(ToolError, match="nie istnieje"):
+        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", "true"], strona="nie-ma-takiej")
+
+
+@wymaga_piaskownicy
+def test_projekt_modulu_kod_jest_tylko_do_odczytu(harness: ToolHarness) -> None:
+    """Kontrola jakości kodu idzie programami na projekt/ — ale projektu program nie zmieni."""
+    projekt = harness.settings.kod_dir / "sklep"
+    projekt.mkdir(parents=True)
+    (projekt / "app.py").write_text("print('sklep')\n", encoding="utf-8")
+    skrypt = (
+        "cat projekt/app.py > odczyt.txt; echo zmiana > projekt/app.py 2>/dev/null; echo kod=$? > zapis.txt"
+    )
+    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt], projekt="sklep")
+    nazwy = sorted(plik.name for plik in wynik.files)
+    assert nazwy == ["odczyt.txt", "zapis.txt"]
+    pliki = {plik.name: plik.path.read_text(encoding="utf-8") for plik in wynik.files}
+    assert pliki["odczyt.txt"].strip() == "print('sklep')"
+    assert pliki["zapis.txt"].strip() != "kod=0", "zapis do projektu musi się nie udać"
+    assert (projekt / "app.py").read_text(encoding="utf-8") == "print('sklep')\n"
+
+
+def test_nieznany_projekt_to_blad(harness: ToolHarness) -> None:
+    with pytest.raises(ToolError, match="nie istnieje w module Kod"):
+        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", "true"], projekt="nie-ma")

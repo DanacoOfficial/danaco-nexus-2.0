@@ -2,7 +2,7 @@
 
 Wypisuje zdarzenia w formacie CLI i – w scenariuszu ``tool`` – naprawdę
 uruchamia serwer MCP z ``--mcp-config`` oraz wywołuje przez niego narzędzie
-``convert_images`` dla pierwszego ``file_id`` z treści zadania.
+``create_archive`` dla pierwszego ``file_id`` z treści zadania (narzędzie widoczne dla agenta, oddaje plik).
 
 Scenariusz ``agents`` odtwarza strumień z podagentami (zdarzenia z
 ``parent_tool_use_id``, podagent w tle z ``task_notification``, dwie tury
@@ -134,13 +134,13 @@ def agents_scenario(session: str, config_path: str, file_id: str) -> None:
         },
     )
     assistant(session, [{"type": "text", "text": "Zamieniam skan na PNG."}], parent="toolu_a1")
-    tool_input = {"file_ids": [file_id], "target_format": "png"}
+    tool_input = {"file_ids": [file_id], "name": "skan.zip"}
     assistant(
         session,
-        [{"type": "tool_use", "id": "toolu_s1", "name": f"{MCP_PREFIX}convert_images", "input": tool_input}],
+        [{"type": "tool_use", "id": "toolu_s1", "name": f"{MCP_PREFIX}create_archive", "input": tool_input}],
         parent="toolu_a1",
     )
-    called = asyncio.run(call_tool(config_path, "convert_images", tool_input))
+    called = asyncio.run(call_tool(config_path, "create_archive", tool_input))
     tool_result(session, "toolu_s1", called, parent="toolu_a1")
     assistant(
         session,
@@ -302,7 +302,7 @@ def main() -> int:
             "subtype": "init",
             "session_id": session,
             "model": option(args, "--model"),
-            "tools": [f"{MCP_PREFIX}convert_images", "ToolSearch"],
+            "tools": [f"{MCP_PREFIX}create_archive", "ToolSearch"],
             "mcp_servers": [{"name": "nexus", "status": "connected"}],
         }
     )
@@ -352,7 +352,7 @@ def main() -> int:
         assistant(session, [{"type": "thinking", "thinking": "Konwertuję obraz.", "signature": "sig"}])
         text_block(session, 1, "Zamieniam skan na PNG.")
         assistant(session, [{"type": "text", "text": "Zamieniam skan na PNG."}])
-        tool_input = {"file_ids": [match.group(1)], "target_format": "png"}
+        tool_input = {"file_ids": [match.group(1)], "name": "skan.zip"}
         stream(
             session,
             {
@@ -361,7 +361,7 @@ def main() -> int:
                 "content_block": {
                     "type": "tool_use",
                     "id": "toolu_1",
-                    "name": f"{MCP_PREFIX}convert_images",
+                    "name": f"{MCP_PREFIX}create_archive",
                     "input": {},
                 },
             },
@@ -372,12 +372,12 @@ def main() -> int:
                 {
                     "type": "tool_use",
                     "id": "toolu_1",
-                    "name": f"{MCP_PREFIX}convert_images",
+                    "name": f"{MCP_PREFIX}create_archive",
                     "input": tool_input,
                 }
             ],
         )
-        called = asyncio.run(call_tool(option(args, "--mcp-config"), "convert_images", tool_input))
+        called = asyncio.run(call_tool(option(args, "--mcp-config"), "create_archive", tool_input))
         out(
             {
                 "type": "user",

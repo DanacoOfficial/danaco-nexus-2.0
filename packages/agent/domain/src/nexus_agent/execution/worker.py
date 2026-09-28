@@ -113,8 +113,8 @@ class Worker:
             self._settings.claude_bin,
             self._settings.claude_model,
             self._concurrency,
-            len(registry.names()),
-            ", ".join(registry.names()),
+            len(registry.agent_names()),
+            ", ".join(registry.agent_names()),
         )
         last_recover = time.monotonic()
         ostatnie_sprzatanie = 0.0

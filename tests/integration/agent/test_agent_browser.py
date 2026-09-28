@@ -76,39 +76,3 @@ def test_katalog_zestawu_stron_ma_presety_i_motywy() -> None:
 
     assert len(_presety()) >= 5
     assert len(_lista_katalogow(KIT / "themes")) >= 5
-
-
-# --- animacja wyjaśniająca -------------------------------------------------------------------
-
-
-def test_scena_bez_klasy_konczy_sie_zrozumialym_bledem() -> None:
-    """Komunikat błędu jest jedyną wskazówką, jaką model dostaje — ma mówić, co poprawić."""
-    from nexus.tools.animacja import _klasa_sceny
-    from nexus.tools.base import ToolError
-
-    with pytest.raises(ToolError, match="Scene"):
-        _klasa_sceny("from manim import *\n\nprint('nic')\n")
-    assert _klasa_sceny("from manim import *\n\nclass Wykres(Scene):\n    pass\n") == "Wykres"
-
-
-@pytest.mark.parametrize(
-    "kod",
-    [
-        "import subprocess\nclass A(Scene): pass",
-        "class A(Scene):\n    def construct(self): __import__('os').system('ls')",
-        "import socket\nclass A(Scene): pass",
-    ],
-)
-def test_scena_siegajaca_do_systemu_nie_przechodzi(kod: str) -> None:
-    """Scena i tak renderuje się w piaskownicy; to druga zapora, nie jedyna."""
-    from nexus.tools.animacja import _sprawdz_kod
-    from nexus.tools.base import ToolError
-
-    with pytest.raises(ToolError):
-        _sprawdz_kod(kod)
-
-
-def test_narzedzie_animacji_jest_w_rejestrze() -> None:
-    assert "animate_explainer" in registry.names()
-    opis = registry.get("animate_explainer").description
-    assert "Scene" in opis, "model musi wiedzieć, jak napisać scenę"

@@ -89,7 +89,7 @@ class ToolServer:
                     description=definition["description"],
                     input_schema=definition["input_schema"],
                 )
-                for definition in registry.definitions()
+                for definition in registry.definitions(dla_agenta=True)
             ]
         )
 
@@ -122,6 +122,11 @@ class ToolServer:
     async def call_tool(self, _ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
         loop = asyncio.get_running_loop()
         try:
+            if not registry.dla_agenta(params.name):
+                # Ukryte narzędzia zostały dla modułów okna; agent pracuje programami serwera.
+                raise ToolError(
+                    f"Narzędzie {params.name} nie jest dostępne. Użyj programu serwera przez run_program."
+                )
             tool = registry.get(params.name)
             arguments = tool.parse(params.arguments or {})
         except ToolError as error:

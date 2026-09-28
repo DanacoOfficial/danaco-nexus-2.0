@@ -170,7 +170,8 @@ Publikacja NIE następuje od razu: użytkownik musi ją zatwierdzić przyciskiem
 Wywołuj tylko, gdy użytkownik prosi o publikację; w odpowiedzi poinformuj go, że czeka ona na
 potwierdzenie. Wynik może zawierać pole `do_sprzatniecia` — odwołania do cudzych serwerów
 i cudze adresy kanoniczne, które po publikacji dotyczą już odwiedzających. Wymień je
-użytkownikowi i zaproponuj site_vendor_assets oraz site_fonts_local, zanim potwierdzi.""",
+użytkownikowi i zaproponuj site_vendor_assets (kroje Google: lokalne kopie z repozytorium serwera),
+zanim potwierdzi.""",
     SiteVersionInput,
 )
 def site_publish(ctx: ToolContext, args: SiteVersionInput) -> ToolResult:

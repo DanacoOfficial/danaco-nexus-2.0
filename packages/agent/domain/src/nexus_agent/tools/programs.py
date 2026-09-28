@@ -2,10 +2,12 @@
 
 Na serwerze stoi ponad 500 programów (``/danaco/programy``), a agent w rozmowie widział tylko
 te, które miały własne narzędzie. Właściciel ustalił 27 września 2026, że Nexus ma mieć
-do użycia wszystkie. Domykają to dwa narzędzia:
+do użycia wszystkie, a 28 września — że agent nie dostaje gotowców robiących pracę za model:
+pełny wykaz programów ma w instrukcji (``nexus.agent.prompt``) i sam z nich korzysta tutaj.
+Domykają to dwa narzędzia:
 
-* ``server_programs`` — spis z katalogu serwera: do czego służy program, kiedy go używać,
-  przykład wywołania i droga do niego (narzędzie dedykowane albo ``run_program``);
+* ``server_programs`` — szczegóły z katalogu serwera: do czego służy program, kiedy go używać
+  i przykład wywołania;
 * ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy bez
   sieci, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera i biblioteki systemu.
 
@@ -28,6 +30,7 @@ from __future__ import annotations
 
 import contextlib
 import fnmatch
+import hashlib
 import os
 import re
 import shutil
@@ -45,6 +48,7 @@ from pydantic import Field
 
 from nexus import programy_serwera
 from nexus.agent import piaskownica, posrednik_sieci
+from nexus.agent.przestrzenie import projekt_konta
 from nexus.tools.base import (
     OutputFile,
     ToolContext,
@@ -55,6 +59,7 @@ from nexus.tools.base import (
     registry,
 )
 from nexus.tools.common import bezpieczna_nazwa, ciezki_model, render_pdf_page, unique_name
+from nexus.tworczy.strony import SiteError, site_store
 
 #: Programy liczące ciężkimi modelami: idą przez kolejkę jednego modelu naraz.
 CIEZKIE = (
@@ -64,14 +69,19 @@ CIEZKIE = (
     "python-glos-",
     "python-ocena",
     "python-3d",
+    "python-obrazy",
+    "python-stable-audio",
+    "python-twarze",
+    "danaco-twarze",
     "sd-cpp",
     "audiocpp-",
     "acestep-",
-    "danaco-obraz",
-    "danaco-muzyka",
-    "danaco-lektor",
-    "danaco-transkrypcja",
-    "danaco-rozdziel-audio",
+    "moss-tts",
+    "wav2lip",
+    "rvm",
+    "rife",
+    "sam3",
+    "docling",
     "whisperx",
     "demucs",
     "blender",
@@ -85,6 +95,10 @@ CIEZKIE = (
 #: Wszystkie kody wyjścia wracają do modelu: wiele programów kończy się kodem różnym od zera
 #: przy samych ostrzeżeniach. Błędem jest dopiero brak wyniku, sygnał albo limit czasu.
 WSZYSTKIE_KODY = tuple(range(256))
+#: Szkic strony (``strona``) i projekt modułu Kod (``projekt``) w katalogu roboczym programu.
+KATALOG_STRONY = "strona"
+PRAWDZIWY_RM = "/usr/bin/rm"
+KATALOG_PROJEKTU = "projekt"
 MAX_WYNIKOW = 40
 MAX_ROZMIAR_WYNIKOW = 1536 * 1024 * 1024
 MAX_TEKSTOW = 200_000
@@ -171,8 +185,8 @@ class SpisInput(ToolInput):
     "server_programs",
     """Spis programów serwera — ponad 500 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty
 i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Dla każdego programu podaje, do czego
-służy, kiedy go używać, przykład wywołania i drogę dostępu: narzędzie dedykowane albo
-run_program. Sprawdzaj go, zanim powiesz użytkownikowi, że czegoś nie umiesz.""",
+służy, kiedy go używać i przykład wywołania. Pełny wykaz masz w instrukcji; tu sprawdzasz szczegóły
+programu albo szukasz po zadaniu, zanim powiesz użytkownikowi, że czegoś nie umiesz.""",
     SpisInput,
 )
 def server_programs(ctx: ToolContext, args: SpisInput) -> ToolResult:
@@ -260,6 +274,21 @@ class UruchomInput(ToolInput):
         False,
         description="true = wszystkie wyniki w jednym archiwum ZIP (np. gdy program tworzy cały katalog).",
     )
+    strona: str = Field(
+        "",
+        max_length=64,
+        description="Adres strony z modułu Strony (site_list). Szkic strony trafia do katalogu roboczego "
+        "jako strona/, a pliki, które program zmieni, doda albo usunie, wracają do szkicu — przed tym "
+        "zapisuje się wersja strony. Tak odchudzasz zdjęcia strony, robisz jej zrzut (chrome), audyt "
+        "(lighthouse, pa11y na serwerze uruchomionym w tym samym skrypcie) i poprawiasz pliki hurtem.",
+    )
+    projekt: str = Field(
+        "",
+        max_length=64,
+        description="Nazwa projektu z modułu Kod. Projekt jest widoczny w katalogu roboczym jako projekt/ "
+        "tylko do odczytu — do kontroli jakości (semgrep, gitleaks, osv-scanner, ruff, typos…) "
+        "i budowy do katalogu roboczego. Zmiany w projekcie robi się w trybie Kod.",
+    )
 
 
 def _program(polecenie: str) -> str:
@@ -340,6 +369,110 @@ def _przygotuj(ctx: ToolContext, args: UruchomInput, katalog: Path) -> list[str]
     return nazwy
 
 
+def _bez_acl(katalog: Path) -> None:
+    """Zdejmuje ACL z katalogu roboczego, żeby nowe pliki ich nie dziedziczyły.
+
+    Dysk serwera ma domyślne ACL z grupami, których w przestrzeni użytkownika piaskownicy nie ma.
+    Program, który kopiuje uprawnienia pliku (``sed -i``, ``cp -p``, ``rsync -a``), kończył się
+    wtedy błędem „Invalid argument” — na plikach strony i na każdym innym pliku roboczym.
+    """
+    for nazwa in ("system.posix_acl_default", "system.posix_acl_access"):
+        with contextlib.suppress(OSError):
+            os.removexattr(katalog, nazwa)
+
+
+def _skrot(sciezka: Path) -> str:
+    return hashlib.sha256(sciezka.read_bytes()).hexdigest()
+
+
+def _strona_do_katalogu(ctx: ToolContext, adres: str, katalog: Path) -> dict[str, str]:
+    """Kopia szkicu strony w ``strona/``; zwraca skróty plików, żeby rozpoznać zmiany programu."""
+    magazyn = site_store(ctx.settings, ctx.owner_id)
+    try:
+        magazyn.meta(adres)
+        pliki = magazyn.list_files(adres)
+    except SiteError as blad:
+        raise ToolError(f"{blad} Adresy stron podaje site_list.") from blad
+    cel = katalog / KATALOG_STRONY
+    cel.mkdir()
+    szkic = magazyn.draft_dir(adres)
+    skroty: dict[str, str] = {}
+    for opis in pliki:
+        zrodlo, kopia = szkic / opis["path"], cel / opis["path"]
+        kopia.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(zrodlo, kopia)
+        skroty[opis["path"]] = _skrot(kopia)
+    return skroty
+
+
+def _projekt_konta(ctx: ToolContext, nazwa: str, katalog: Path) -> Path:
+    """Katalog projektu modułu Kod tego konta i pusty punkt montowania ``projekt/``."""
+    sciezka = projekt_konta(ctx.settings, nazwa, ctx.owner_id)
+    if sciezka is None:
+        raise ToolError(f"Projekt „{nazwa}” nie istnieje w module Kod.")
+    (katalog / KATALOG_PROJEKTU).mkdir()
+    return sciezka
+
+
+def _strona_z_katalogu(
+    ctx: ToolContext, adres: str, katalog: Path, przed: dict[str, str], polecenie: str
+) -> dict[str, Any]:
+    """Zmiany programu w ``strona/`` wracają do szkicu przez magazyn stron.
+
+    Magazyn pilnuje typów plików, rozmiaru i limitu strony tak samo jak przy site_write_file;
+    plik, którego nie przyjmie, zostaje pominięty z powodem. Przed pierwszą zmianą zapisuje się
+    wersja strony, więc każdą zmianę programu cofa jedno przywrócenie wersji.
+    """
+    korzen = katalog / KATALOG_STRONY
+    po: dict[str, Path] = {}
+    if korzen.is_dir():
+        for sciezka in _zwykle_pliki(korzen):
+            po[sciezka.relative_to(korzen).as_posix()] = sciezka
+    nowe = sorted(sciezka for sciezka in po if sciezka not in przed)
+    zmienione = sorted(
+        sciezka for sciezka in po if sciezka in przed and _skrot(po[sciezka]) != przed[sciezka]
+    )
+    usuniete = sorted(sciezka for sciezka in przed if sciezka not in po)
+    wynik: dict[str, Any] = {
+        "adres": adres,
+        "nowe": nowe,
+        "zmienione": zmienione,
+        "usuniete": usuniete,
+        "zapisane": [],
+        "pominiete": [],
+        "wersja_przed": "",
+    }
+    if not (nowe or zmienione or usuniete):
+        return wynik
+    magazyn = site_store(ctx.settings, ctx.owner_id)
+    wynik["wersja_przed"] = magazyn.snapshot(adres, f"przed zmianami programu {polecenie}")["id"]
+    for sciezka in [*zmienione, *nowe]:
+        try:
+            magazyn.write_bytes(adres, sciezka, po[sciezka].read_bytes())
+            wynik["zapisane"].append(sciezka)
+        except SiteError as blad:
+            wynik["pominiete"].append({"plik": sciezka, "powod": str(blad)})
+    for sciezka in usuniete:
+        try:
+            magazyn.delete_file(adres, sciezka)
+            wynik["zapisane"].append(sciezka)
+        except SiteError as blad:
+            wynik["pominiete"].append({"plik": sciezka, "powod": str(blad)})
+    return wynik
+
+
+def _opis_zmian_strony(zmiany: dict[str, Any]) -> str:
+    if not (zmiany["nowe"] or zmiany["zmienione"] or zmiany["usuniete"]):
+        return f"strona {zmiany['adres']} bez zmian"
+    opis = (
+        f"strona {zmiany['adres']}: zmienione {len(zmiany['zmienione'])}, nowe {len(zmiany['nowe'])}, "
+        f"usunięte {len(zmiany['usuniete'])} (wersja przed zmianą: {zmiany['wersja_przed']})"
+    )
+    if zmiany["pominiete"]:
+        opis += f", pominięte {len(zmiany['pominiete'])}"
+    return opis
+
+
 def _stan(katalog: Path) -> dict[str, tuple[int, int]]:
     """Rozmiar i czas zmiany każdego zwykłego pliku — do rozpoznania wyników."""
     stan: dict[str, tuple[int, int]] = {}
@@ -363,10 +496,16 @@ def _zwykle_pliki(katalog: Path) -> list[Path]:
 
 
 def _wyniki(katalog: Path, przed: dict[str, tuple[int, int]], wzorce: list[str]) -> list[Path]:
-    """Pliki nowe i zmienione przez program, zawężone wzorcami."""
+    """Pliki nowe i zmienione przez program, zawężone wzorcami.
+
+    Pliki strony (``strona/``) wracają do szkicu strony, a nie do rozmowy; projekt modułu Kod
+    (``projekt/``) jest tylko do odczytu i poza piaskownicą jego punkt montowania jest pusty.
+    """
     wyniki = []
     for sciezka in _zwykle_pliki(katalog):
         wzgledna = str(sciezka.relative_to(katalog))
+        if wzgledna.split("/", 1)[0] in (KATALOG_STRONY, KATALOG_PROJEKTU):
+            continue
         opis = sciezka.lstat()
         if przed.get(wzgledna) == (opis.st_size, opis.st_mtime_ns):
             continue
@@ -424,8 +563,7 @@ i sieci prywatne nie (przeglądarce podaj --proxy-server=http://127.0.0.1:3128).
 pliki_tekstowe, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka programów po kolei złożysz
 skryptem bash; program okienkowy uruchom przez xvfb-run -a (Krita i Scribus robią to same); usługę
 (postgres, qdrant, valkey-server) uruchom w tle w tym samym skrypcie i zatrzymaj przed końcem; opcje
-sprawdzisz przez --help. Nazwę i przykład wywołania podaje server_programs. Gdy zadanie ma narzędzie
-dedykowane, użyj najpierw jego.""",
+sprawdzisz przez --help. Nazwę i przykład wywołania podaje server_programs.""",
     UruchomInput,
 )
 def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
@@ -439,7 +577,15 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     katalog = ctx.output_path("praca").parent / "praca"
     dom = katalog / ".dom"
     dom.mkdir(parents=True)
+    _bez_acl(katalog)
+    _bez_acl(dom)
+    # ``rm`` serwera przenosi pliki do kosza /danaco/kosz, którego w piaskownicy nie ma — tu
+    # katalog roboczy i tak znika po zadaniu, więc kasowanie ma być zwykłym kasowaniem.
+    (dom / ".bin").mkdir()
+    (dom / ".bin" / "rm").symlink_to(PRAWDZIWY_RM)
     wejscie = _przygotuj(ctx, args, katalog)
+    strona = _strona_do_katalogu(ctx, args.strona, katalog) if args.strona else None
+    projekt = _projekt_konta(ctx, args.projekt, katalog) if args.projekt else None
     przed = _stan(katalog)
 
     bwrap = piaskownica.znajdz_bwrap()
@@ -462,6 +608,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     for nazwa, podkatalog in DO_ZAPISU.items():
         if nazwa in system:
             dodatkowe[nazwa] = str(dom / podkatalog)
+    dodatkowe["PATH"] = f"{dom / '.bin'}:{_sciezka_programow()}"
     blokada_fluttera = dom / "flutter.lockfile"
     blokada_fluttera.touch()
     (dom / "przekaznik.py").write_text(posrednik_sieci.PRZEKAZNIK, encoding="utf-8")
@@ -478,6 +625,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         siec=False,
         srodowisko_procesu=piaskownica.srodowisko(dodatkowe),
         pliki=((blokada_fluttera, BLOKADA_FLUTTERA),),
+        katalogi_tylko_odczyt=((projekt, katalog / KATALOG_PROJEKTU),) if projekt else (),
     )
     kolejka = ciezki_model(ctx, f"Program {polecenie}") if _ciezki(polecenie) else contextlib.nullcontext()
     poczatek = time.monotonic()
@@ -495,8 +643,11 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     czas_s = round(time.monotonic() - poczatek, 1)
 
     wyjscie, bledy = _ogon_pliku(dom / "wyjscie.log"), _ogon_pliku(dom / "bledy.log")
+    zmiany_strony = (
+        _strona_z_katalogu(ctx, args.strona, katalog, strona, polecenie) if strona is not None else None
+    )
     pliki = _wyniki(katalog, przed, args.zwroc)
-    if wynik.returncode != 0 and not pliki:
+    if wynik.returncode != 0 and not pliki and not (zmiany_strony and zmiany_strony["zapisane"]):
         tekst = bledy or wyjscie or _ogon(wynik.stderr) or "bez komunikatu"
         raise ToolError(f"{polecenie} zakończył się kodem {wynik.returncode}: {tekst[-1500:]}")
     if len(pliki) > MAX_WYNIKOW and not args.jako_zip:
@@ -527,8 +678,10 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
             "pliki": [plik.name for plik in pliki_wynikowe],
             "wyjscie": wyjscie,
             "bledy": bledy or _ogon(wynik.stderr),
+            **({"strona": zmiany_strony} if zmiany_strony is not None else {}),
         },
-        f"{polecenie}: kod {wynik.returncode}, wyników: {len(pliki)}",
+        f"{polecenie}: kod {wynik.returncode}, wyników: {len(pliki)}"
+        + (f"; {_opis_zmian_strony(zmiany_strony)}" if zmiany_strony is not None else ""),
         images=_podglady(pliki),
         files=pliki_wynikowe,
     )

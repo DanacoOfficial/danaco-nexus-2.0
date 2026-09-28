@@ -235,3 +235,20 @@ async def test_druga_rozmowa_dziala_obok_zajetej(tmp_path: Path, monkeypatch: py
     assert await _dolacz_do_trwajacego(database, druga.id, content, meta, []) is None
     drugi_run = await add_run(database, druga.id, "Porozmawiajmy")
     assert drugi_run != run_id
+
+
+async def test_stan_dopisku_nie_cofa_sie(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Spóźniony zapis „przekazana” nie cofa „odebrana” — inaczej odebrany dopisek wróciłby
+    w następnym zadaniu. Wyścig wyszedł, gdy atrapa CLI oddała echo szybciej niż zapis w bazie."""
+    settings, database, conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "text")
+    await ustaw_status(database, run_id, "running")
+    content, meta = tresc("Szybkie echo")
+    odpowiedz = await _dolacz_do_trwajacego(database, conversation_id, content, meta, [])
+    assert odpowiedz is not None
+    runner = AgentRunner(settings, database)
+    await runner._ustaw_stan_dopisku(odpowiedz["dopisek"], dopiski.ODEBRANA)
+    await runner._ustaw_stan_dopisku(odpowiedz["dopisek"], dopiski.PRZEKAZANA)
+    zapisane = {wiadomosc.id: wiadomosc for wiadomosc in await wiadomosci(database, conversation_id)}
+    assert dopiski.stan(zapisane[odpowiedz["dopisek"]]) == dopiski.ODEBRANA
+    assert dopiski.naprzod(dopiski.OCZEKUJE, dopiski.PRZEKAZANA)
+    assert not dopiski.naprzod(dopiski.ODEBRANA, dopiski.PRZEKAZANA)

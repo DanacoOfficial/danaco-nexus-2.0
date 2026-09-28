@@ -33,8 +33,11 @@ from nexus.tworczy.strony import MAX_FILES, SiteError, site_store
 
 KIT = Path("/danaco/programy/web/kit")
 KOLEKCJA = Path("/danaco/programy/web/kolekcja")
-GENERATOR = "/danaco/programy/bin/danaco-nowa-strona"
-GENERATOR_Z_MAPY = "/danaco/programy/bin/danaco-witryna-z-mapy"
+#: Generator samego Web Kitu. Polecenia ``danaco-nowa-strona`` i ``danaco-witryna-z-mapy``
+#: były tylko uruchamiaczami tych skryptów i zniknęły z serwera 28 września 2026.
+NODE = "/danaco/programy/node/bin/node"
+GENERATOR = str(KIT / "core" / "generator" / "nowa-strona.mjs")
+GENERATOR_Z_MAPY = str(KIT / "core" / "generator" / "witryna-z-mapy.mjs")
 
 # Budowa witryny z presetu to instalacja zależności offline i render kilkudziesięciu
 # podstron — to minuty, nie sekundy.
@@ -330,7 +333,7 @@ def _uzupelnij_aliasy(cel: Path) -> int:
 
 
 def _polecenie_generatora(args: ZKituInput, cel: Path) -> list[str]:
-    polecenie = [GENERATOR, str(cel)]
+    polecenie = [NODE, GENERATOR, str(cel)]
     if args.preset:
         polecenie += ["--preset", args.preset]
     if args.motyw:
@@ -504,9 +507,10 @@ def _uwagi_witryny(zrodlo: Path) -> list[str]:
             uwagi.append(
                 "Kroje wczytują się z serwerów Google — każde wejście na stronę wysyła tam "
                 "adres IP odwiedzającego, co przy stronie firmowej trzeba wpisać do "
-                "informacji o przetwarzaniu. Przenieś je na serwer narzędziem "
-                "site_fonts_local: jedno wywołanie, kroje z repozytorium serwera "
-                "(2050 rodzin) z polskimi znakami i podmienione odsyłacze."
+                "informacji o przetwarzaniu. Przenieś je na serwer: te same rodziny leżą "
+                "w repozytorium krojów serwera (/danaco/programy/kroje, /danaco/programy/web): "
+                "run_program z parametrem strona, podzbiór z polskimi znakami wycina pyftsubset "
+                "wprost do strona/, tam też poprawiasz regułę @font-face i odwołania."
             )
     kanoniczne: dict[str, int] = {}
     for plik in zrodlo.rglob("*.html"):
@@ -538,8 +542,9 @@ def _uwagi_witryny(zrodlo: Path) -> list[str]:
         uwagi.append(
             f"W skryptach witryny jest {w_skrypcie} adresów liczonych od korzenia domeny "
             "(np. przekierowanie na „/login”). Ścieżek w kodzie nie przepisujemy — strona "
-            "stoi pod „/s/<adres>/”, więc takie przejście trafi w pustkę. Sprawdź je "
-            "web_screenshot i popraw ręcznie site_write_file."
+            "stoi pod „/s/<adres>/”, więc takie przejście trafi w pustkę. Sprawdź je zrzutem "
+            "strony (run_program z parametrem strona, chrome --screenshot) i popraw ręcznie "
+            "site_write_file."
         )
     return uwagi
 
@@ -622,12 +627,13 @@ def _wstaw_do_szkicu(ctx: ToolContext, site: str, zrodlo: Path, tytul: str) -> d
 użytkownika. Preset daje strukturę i treści branżowe (podstrony, sekcje, teksty zastępcze),
 motyw wygląd, a kolor i krój dopasowują ją do marki. Witryna jest budowana na serwerze
 offline i trafia do szkicu jako gotowe pliki — dalej poprawiasz ją site_write_file,
-oglądasz web_screenshot, publikuje ją użytkownik przyciskiem w module Strony.
+oglądasz zrzutem przez run_program (parametr strona), publikuje ją użytkownik przyciskiem
+w module Strony.
 Presety i motywy sprawdź wcześniej narzędziem site_kit_catalog.""",
     ZKituInput,
 )
 def site_from_kit(ctx: ToolContext, args: ZKituInput) -> ToolResult:
-    if not Path(GENERATOR).exists():
+    if not (Path(GENERATOR).is_file() and Path(NODE).is_file()):
         raise ToolError("Generator witryn Danaco Web Kit nie jest zainstalowany na tym serwerze.")
     cel = ctx.work_dir / f"kit-{args.site}"
     shutil.rmtree(cel, ignore_errors=True)

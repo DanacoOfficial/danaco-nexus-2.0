@@ -34,6 +34,10 @@ OCZEKUJE = "oczekuje"
 PRZEKAZANA = "przekazana"
 ODEBRANA = "odebrana"
 NIEODEBRANE = (OCZEKUJE, PRZEKAZANA)
+#: Stan dopisku tylko rośnie. Zapis „przekazana” i echo „odebrana” biegną w dwóch zadaniach
+#: procesu roboczego; gdy CLI odpowie echem szybciej, niż zapisze się „przekazana”, spóźniony
+#: zapis cofałby stan, a dopisek odebrany przez agenta przeszedłby do następnego zadania.
+KOLEJNOSC = {OCZEKUJE: 0, PRZEKAZANA: 1, ODEBRANA: 2}
 
 
 def stan(message: Message) -> str | None:
@@ -45,6 +49,11 @@ def stan(message: Message) -> str | None:
 def z_stanem(meta: dict[str, Any] | None, nowy: str) -> dict[str, Any]:
     """Kopia ``meta`` z nowym stanem (nowy słownik — kolumna JSON widzi zmianę)."""
     return {**(meta or {}), W_LOCIE: nowy}
+
+
+def naprzod(obecny: str | None, nowy: str) -> bool:
+    """Czy zmiana stanu idzie naprzód (``oczekuje`` → ``przekazana`` → ``odebrana``)."""
+    return KOLEJNOSC.get(nowy, -1) > KOLEJNOSC.get(obecny or "", -1)
 
 
 async def przenies_nieodebrane(

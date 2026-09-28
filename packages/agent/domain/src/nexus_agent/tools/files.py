@@ -252,7 +252,8 @@ def _tika_text(ctx: ToolContext, file: FileRef) -> str:
     "extract_text",
     """Wyciąga z pliku sam tekst, bez układu i grafiki.
 Czyta warstwę tekstową PDF (strona po stronie) oraz dokumenty DOCX/XLSX/PPTX/ODT/RTF/HTML/TXT
-(Apache Tika). Dla skanów bez warstwy tekstowej i zdjęć użyj najpierw ocr_documents. Długi tekst
+(Apache Tika). Skan bez warstwy tekstowej i zdjęcie pisma najpierw przepuść przez OCR programem serwera
+(run_program: tesseract -l pol; skan PDF: pdftoppm → tesseract … pdf → pdfunite). Długi tekst
 jest skracany – wtedy czytaj kolejne zakresy stron.""",
     ExtractTextInput,
 )
@@ -269,7 +270,9 @@ def extract_text(ctx: ToolContext, args: ExtractTextInput) -> ToolResult:
     elif kind == "text":
         text = file.path.read_text(encoding="utf-8", errors="replace")
     elif kind in {"image"}:
-        raise ToolError("Obraz nie ma warstwy tekstowej – użyj ocr_documents.")
+        raise ToolError(
+            "Obraz nie ma warstwy tekstowej – odczytaj go OCR przez run_program (tesseract -l pol)."
+        )
     else:
         text = _tika_text(ctx, file)
     text, truncated = truncate_text(text.replace(" ", " "))
@@ -279,5 +282,8 @@ def extract_text(ctx: ToolContext, args: ExtractTextInput) -> ToolResult:
             "Tekst skrócony do limitu – odczytaj kolejne strony parametrem pages, aby poznać resztę."
         )
     if kind == "pdf" and len(text.strip()) < 30:
-        data["hint"] = "PDF prawie nie ma tekstu – to prawdopodobnie skan; użyj ocr_documents."
+        data["hint"] = (
+            "PDF prawie nie ma tekstu – to prawdopodobnie skan; zrób OCR przez run_program "
+            "(pdftoppm -r 300 → tesseract -l pol … pdf → pdfunite)."
+        )
     return ToolResult(data, f"Odczytano tekst: {file.name} ({len(text)} znaków)")

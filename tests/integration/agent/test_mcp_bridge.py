@@ -93,7 +93,8 @@ async def test_narzedzia_dochodza_przez_most(tmp_path: Path) -> None:
                 narzedzia = await sesja.list_tools()
         nazwy = {narzedzie.name for narzedzie in narzedzia.tools}
         assert nazwy, "most nie przepuścił wykazu narzędzi"
-        assert "write_document" in nazwy
+        assert "run_program" in nazwy
+        assert "write_document" not in nazwy, "ukryte narzędzia nie przechodzą przez most"
     finally:
         await most.zamknij()
     assert not most.katalog_gniazda.exists()

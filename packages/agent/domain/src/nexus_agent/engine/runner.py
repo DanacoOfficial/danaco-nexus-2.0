@@ -395,7 +395,7 @@ def agent_definitions(settings: Settings, options: RunOptions) -> dict[str, Any]
     """Definicja podagenta ``pomocnik`` (``--agents``): narzędzia sesji bez zlecania dalej."""
     from nexus.tools import registry
 
-    tools = [f"{MCP_PREFIX}{name}" for name in registry.names()]
+    tools = [f"{MCP_PREFIX}{name}" for name in registry.agent_names()]
     tools += [tool for tool in session_tools(settings, options) if tool != "Agent"]
     definition: dict[str, Any] = {
         "description": (
@@ -1117,16 +1117,19 @@ class AgentRunner:
         async with self._db.session() as session:
             wiadomosc = await session.get(Message, message_id)
             if wiadomosc is not None and dopiski.stan(wiadomosc) is not None:
-                wiadomosc.meta = dopiski.z_stanem(wiadomosc.meta, stan)
+                if dopiski.naprzod(dopiski.stan(wiadomosc), stan):
+                    wiadomosc.meta = dopiski.z_stanem(wiadomosc.meta, stan)
 
     async def _przekaz(self, state: _RunState, wiadomosci: list[Message]) -> None:
         """Wpisuje dopiski na wejście CLI; agent dostanie je po bieżącym kroku."""
         for wiadomosc in wiadomosci:
             tekst = _prompt_text(wiadomosc)
-            if not await self._pisz(state, tekst):
-                return
-            state.w_drodze.append((wiadomosc.id, tekst))
+            # Stan przed zapisem na wejście: echo CLI może przyjść, zanim ten zapis by się skończył.
             await self._ustaw_stan_dopisku(wiadomosc.id, dopiski.PRZEKAZANA)
+            state.w_drodze.append((wiadomosc.id, tekst))
+            if not await self._pisz(state, tekst):
+                state.w_drodze = deque(wpis for wpis in state.w_drodze if wpis[0] != wiadomosc.id)
+                return
 
     async def _echo(self, state: _RunState, message: dict[str, Any]) -> None:
         """Echo wiadomości z wejścia: pierwsza to treść zadania, kolejne to odebrane dopiski.
