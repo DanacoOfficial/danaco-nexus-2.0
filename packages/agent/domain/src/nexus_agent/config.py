@@ -47,7 +47,9 @@ class Settings(BaseSettings):
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 
-    worker_concurrency: int = 4
+    # Przebiegi naraz na całą instalację. Plany dają 4–8 zadań naraz każdemu kontu, a przebieg
+    # agenta to głównie czekanie na model, więc 4 miejsca blokowały już dwóch użytkowników.
+    worker_concurrency: int = 24
     tool_threads: int = 8
     upload_limit_mb: int = 2048
 
