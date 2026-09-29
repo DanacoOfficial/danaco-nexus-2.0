@@ -1,0 +1,255 @@
+import { sql } from 'drizzle-orm';
+import {
+  bigint,
+  boolean,
+  customType,
+  index,
+  inet,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+const citext = customType<{ data: string }>({ dataType: () => 'citext' });
+const timestamps = {
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+};
+const time = (name: string) => timestamp(name, { withTimezone: true });
+
+export const users = pgTable('users', {
+  id: uuid('id').primaryKey(),
+  email: citext('email').notNull().unique(),
+  emailVerifiedAt: time('email_verified_at'),
+  username: citext('username').unique(),
+  passwordHash: text('password_hash'),
+  displayName: text('display_name').notNull(),
+  avatarKey: text('avatar_key'),
+  locale: text('locale').notNull().default('pl'),
+  homeRegion: text('home_region').notNull(),
+  status: text('status', { enum: ['active', 'locked', 'pending_deletion'] })
+    .notNull()
+    .default('active'),
+  failedLoginCount: integer('failed_login_count').notNull().default(0),
+  lockedUntil: time('locked_until'),
+  deletionRequestedAt: time('deletion_requested_at'),
+  ...timestamps,
+  updatedAt: time('updated_at').notNull().defaultNow(),
+});
+
+export const userIdentities = pgTable(
+  'user_identities',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    subject: text('subject').notNull(),
+    email: citext('email'),
+    ...timestamps,
+  },
+  (table) => [uniqueIndex('user_identities_provider_subject').on(table.provider, table.subject)],
+);
+
+export const emailTokens = pgTable('email_tokens', {
+  tokenHash: text('token_hash').primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  purpose: text('purpose', { enum: ['verify_email', 'reset_password'] }).notNull(),
+  expiresAt: time('expires_at').notNull(),
+  usedAt: time('used_at'),
+  ...timestamps,
+});
+
+export const totpFactors = pgTable('totp_factors', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  secretEncrypted: bytea('secret_encrypted').notNull(),
+  confirmedAt: time('confirmed_at'),
+  lastUsedStep: bigint('last_used_step', { mode: 'number' }),
+  ...timestamps,
+});
+
+export const recoveryCodes = pgTable(
+  'recovery_codes',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    codeHash: text('code_hash').notNull(),
+    usedAt: time('used_at'),
+    ...timestamps,
+  },
+  (table) => [index('recovery_codes_user').on(table.userId)],
+);
+
+export const passkeys = pgTable(
+  'passkeys',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    credentialId: text('credential_id').notNull().unique(),
+    publicKey: bytea('public_key').notNull(),
+    signCount: bigint('sign_count', { mode: 'number' }).notNull().default(0),
+    transports: text('transports')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    backupEligible: boolean('backup_eligible').notNull(),
+    backupState: boolean('backup_state').notNull(),
+    aaguid: text('aaguid'),
+    name: text('name').notNull(),
+    lastUsedAt: time('last_used_at'),
+    ...timestamps,
+  },
+  (table) => [index('passkeys_user').on(table.userId)],
+);
+
+export const devices = pgTable(
+  'devices',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    platform: text('platform').notNull(),
+    clientVersion: text('client_version'),
+    lastSeenAt: time('last_seen_at').notNull().defaultNow(),
+    ...timestamps,
+  },
+  (table) => [index('devices_user').on(table.userId)],
+);
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    deviceId: uuid('device_id').references(() => devices.id, { onDelete: 'set null' }),
+    authMethods: text('auth_methods').array().notNull(),
+    ip: inet('ip'),
+    userAgent: text('user_agent'),
+    lastSeenAt: time('last_seen_at').notNull().defaultNow(),
+    revokedAt: time('revoked_at'),
+    ...timestamps,
+  },
+  (table) => [index('sessions_user').on(table.userId)],
+);
+
+export const refreshTokens = pgTable(
+  'refresh_tokens',
+  {
+    id: uuid('id').primaryKey(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => sessions.id, { onDelete: 'cascade' }),
+    familyId: uuid('family_id').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    replacedBy: uuid('replaced_by'),
+    expiresAt: time('expires_at').notNull(),
+    usedAt: time('used_at'),
+    ...timestamps,
+  },
+  (table) => [index('refresh_tokens_session').on(table.sessionId)],
+);
+
+export const signingKeys = pgTable('signing_keys', {
+  kid: text('kid').primaryKey(),
+  algorithm: text('algorithm').notNull(),
+  publicJwk: jsonb('public_jwk').notNull(),
+  privateKeyEncrypted: bytea('private_key_encrypted').notNull(),
+  activatedAt: time('activated_at').notNull(),
+  retiredAt: time('retired_at'),
+  ...timestamps,
+});
+
+export const auditEvents = pgTable(
+  'audit_events',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    type: text('type').notNull(),
+    ip: inet('ip'),
+    userAgent: text('user_agent'),
+    details: jsonb('details').notNull().default({}),
+    ...timestamps,
+  },
+  (table) => [index('audit_events_user_created').on(table.userId, table.createdAt)],
+);
+
+export const subscriptions = pgTable('subscriptions', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  plan: text('plan', { enum: ['free', 'plus', 'business'] })
+    .notNull()
+    .default('free'),
+  status: text('status', { enum: ['active', 'past_due', 'canceled'] })
+    .notNull()
+    .default('active'),
+  providerCustomerId: text('provider_customer_id'),
+  providerSubscriptionId: text('provider_subscription_id').unique(),
+  currentPeriodEnd: time('current_period_end'),
+  ...timestamps,
+  updatedAt: time('updated_at').notNull().defaultNow(),
+});
+
+export const organizations = pgTable('organizations', {
+  id: uuid('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  domain: citext('domain').unique(),
+  ...timestamps,
+});
+
+export const organizationMembers = pgTable(
+  'organization_members',
+  {
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: text('role', { enum: ['owner', 'admin', 'member'] }).notNull(),
+    ...timestamps,
+  },
+  (table) => [primaryKey({ columns: [table.organizationId, table.userId] })],
+);
+
+export const ssoConnections = pgTable('sso_connections', {
+  id: uuid('id').primaryKey(),
+  organizationId: uuid('organization_id')
+    .notNull()
+    .references(() => organizations.id, { onDelete: 'cascade' }),
+  protocol: text('protocol', { enum: ['oidc', 'saml'] }).notNull(),
+  /** OIDC: issuer, clientId, clientSecret (zaszyfrowany); SAML: entryPoint, idpCert, entityId. */
+  settingsEncrypted: bytea('settings_encrypted').notNull(),
+  enabled: boolean('enabled').notNull().default(true),
+  ...timestamps,
+});
+
+export const dataExports = pgTable('data_exports', {
+  id: uuid('id').primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  status: text('status', { enum: ['pending', 'ready', 'failed'] }).notNull(),
+  archive: bytea('archive'),
+  expiresAt: time('expires_at').notNull(),
+  ...timestamps,
+});

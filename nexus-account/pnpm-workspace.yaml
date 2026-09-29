@@ -1,0 +1,15 @@
+packages:
+  - service
+  - portal
+  - packages/*
+# pnpm 12 blokuje skrypty instalacyjne domyślnie. Zezwolenia tylko dla pakietów pobierających binaria natywne;
+# @scarf/scarf (telemetria), cpu-features i ssh2 (opcjonalny transport SSH Dockera) — bez uruchamiania skryptów.
+allowBuilds:
+  '@swc/core': true
+  argon2: true
+  esbuild: true
+  protobufjs: true
+  sharp: true
+  '@scarf/scarf': false
+  cpu-features: false
+  ssh2: false
