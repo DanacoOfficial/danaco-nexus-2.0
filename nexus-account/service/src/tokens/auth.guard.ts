@@ -1,0 +1,69 @@
+import {
+  Inject,
+  Injectable,
+  SetMetadata,
+  createParamDecorator,
+  type CanActivate,
+  type ExecutionContext,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import type { FastifyRequest } from 'fastify';
+import type { Redis } from 'ioredis';
+import { REDIS } from '../redis/redis.module.js';
+import { DomainError } from '../common/problem.js';
+import { TokenService, invalidToken, type AccessTokenClaims, type Scope } from './token.service.js';
+
+export const REQUIRED_SCOPE = 'nexus:required-scope';
+/** Wymaga ważnego access tokenu z zakresem; bez dekoratora trasa jest publiczna. */
+export const RequireScope = (scope: Scope) => SetMetadata(REQUIRED_SCOPE, scope);
+
+export type AuthenticatedRequest = FastifyRequest & { auth?: AccessTokenClaims };
+
+export const revokedSessionKey = (sessionId: string) => `revoked-session:${sessionId}`;
+
+@Injectable()
+export class AuthGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly tokens: TokenService,
+    @Inject(REDIS) private readonly redis: Redis,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const scope = this.reflector.getAllAndOverride<Scope | undefined>(REQUIRED_SCOPE, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (scope === undefined) return true;
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const header = request.headers.authorization;
+    if (header === undefined || !header.startsWith('Bearer ')) throw invalidToken();
+    const claims = await this.tokens.verifyAccessToken(header.slice('Bearer '.length));
+    // Unieważnienie sesji działa natychmiast mimo bezstanowych tokenów: znacznik w Redis żyje dłużej niż token.
+    if ((await this.redis.exists(revokedSessionKey(claims.sessionId))) === 1) throw invalidToken();
+    if (!claims.scopes.includes(scope)) {
+      throw new DomainError('insufficient_scope', 403, 'Forbidden', `Wymagany zakres: ${scope}`);
+    }
+    request.auth = claims;
+    return true;
+  }
+}
+
+export const Auth = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): AccessTokenClaims => {
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    if (request.auth === undefined) throw invalidToken();
+    return request.auth;
+  },
+);
+
+export function requestContext(request: FastifyRequest): {
+  ip: string | undefined;
+  userAgent: string | undefined;
+} {
+  return { ip: request.ip, userAgent: request.headers['user-agent'] };
+}
+
+export const RequestInfo = createParamDecorator((_data: unknown, context: ExecutionContext) =>
+  requestContext(context.switchToHttp().getRequest<FastifyRequest>()),
+);

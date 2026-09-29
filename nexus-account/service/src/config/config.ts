@@ -48,6 +48,10 @@ export const configSchema = z.object({
     .transform((value) => value.split(',').map((origin) => origin.trim()))
     .pipe(z.array(z.url()).min(1)),
   CLOUD_INTERNAL_URL: z.url(),
+  /** Adres API Pwned Passwords (zakresy k-anonimowe) albo `disabled`; zapytanie wysyła tylko 5 znaków skrótu SHA-1. */
+  PWNED_PASSWORDS_URL: z
+    .union([z.url(), z.literal('disabled')])
+    .default('https://api.pwnedpasswords.com'),
   OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });

@@ -6,6 +6,23 @@ import { LOGGER } from './common/logger.js';
 import { DatabaseModule } from './database/database.module.js';
 import { RedisModule } from './redis/redis.module.js';
 import { HealthController } from './health/health.controller.js';
+import { AuditService } from './audit/audit.service.js';
+import { RateLimiter } from './rate-limit/rate-limiter.js';
+import { MAIL_TRANSPORT, MailService, createMailTransport } from './mail/mail.service.js';
+import { PasswordService } from './auth/password.js';
+import { MfaChallengeStore } from './auth/mfa-challenge.js';
+import { TotpService } from './auth/totp.service.js';
+import { AccountService } from './auth/account.service.js';
+import { AuthController } from './auth/auth.controller.js';
+import { PasskeyService } from './auth/passkey.service.js';
+import { PasskeyAuthController, PasskeyManagementController } from './auth/passkey.controller.js';
+import { SigningKeyService } from './tokens/signing-keys.service.js';
+import { TokenService } from './tokens/token.service.js';
+import { AuthGuard } from './tokens/auth.guard.js';
+import { JwksController } from './tokens/jwks.controller.js';
+import { SessionService } from './sessions/session.service.js';
+import { ProfileService } from './me/profile.service.js';
+import { MeController } from './me/me.controller.js';
 
 @Module({})
 export class CoreModule {
@@ -29,7 +46,30 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [CoreModule.forRoot(config, logger), DatabaseModule, RedisModule],
-      controllers: [HealthController],
+      controllers: [
+        HealthController,
+        JwksController,
+        AuthController,
+        PasskeyAuthController,
+        MeController,
+        PasskeyManagementController,
+      ],
+      providers: [
+        { provide: MAIL_TRANSPORT, useFactory: () => createMailTransport(config) },
+        AuditService,
+        RateLimiter,
+        MailService,
+        PasswordService,
+        MfaChallengeStore,
+        TotpService,
+        SigningKeyService,
+        TokenService,
+        AuthGuard,
+        SessionService,
+        AccountService,
+        ProfileService,
+        PasskeyService,
+      ],
     };
   }
 }
