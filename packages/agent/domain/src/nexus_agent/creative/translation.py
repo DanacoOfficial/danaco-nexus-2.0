@@ -15,12 +15,20 @@ from __future__ import annotations
 
 import html
 import json
+import logging
 import re
 import subprocess
 from collections import Counter
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
+
+#: Jedyny tekst o awarii silnika tłumaczenia, jaki może trafić do klienta. Treść błędu
+#: (komunikat silnika, stderr, wyjątek systemowy) zostaje w dzienniku: bywa w niej nazwa
+#: narzędzia, ścieżka albo informacja o koncie usługodawcy.
+KOMUNIKAT_AWARII = "Tłumacz chwilowo nie może wykonać zlecenia. Spróbuj ponownie za chwilę."
 
 LANGUAGES: dict[str, str] = {
     "pl": "polski",
@@ -146,7 +154,8 @@ def parse_cli_output(stdout: str, expected: int) -> tuple[list[str], str]:
     except (json.JSONDecodeError, IndexError) as error:
         raise TranslationError("Tłumacz zwrócił nieprawidłową odpowiedź.") from error
     if isinstance(envelope, dict) and envelope.get("is_error"):
-        raise TranslationError(f"Tłumacz zgłosił błąd: {str(envelope.get('result', ''))[:300]}")
+        logger.warning("Tłumacz zgłosił błąd: %s", str(envelope.get("result", ""))[:300])
+        raise TranslationError(KOMUNIKAT_AWARII)
     payload: Any = envelope.get("structured_output") if isinstance(envelope, dict) else None
     if not isinstance(payload, dict):
         text = str(envelope.get("result", "")) if isinstance(envelope, dict) else ""
@@ -180,9 +189,11 @@ def _default_runner(timeout: int) -> CommandRunner:
         except subprocess.TimeoutExpired as error:
             raise TranslationError(f"Tłumaczenie przekroczyło limit czasu {timeout} s.") from error
         except OSError as error:
-            raise TranslationError(f"Nie można uruchomić Claude Code CLI: {error}") from error
+            logger.warning("Nie można uruchomić silnika tłumaczenia: %s", error)
+            raise TranslationError(KOMUNIKAT_AWARII) from error
         if completed.returncode != 0 and not completed.stdout.strip():
-            raise TranslationError(f"Claude Code CLI zakończył się błędem: {completed.stderr.strip()[-500:]}")
+            logger.warning("Silnik tłumaczenia zakończył się błędem: %s", completed.stderr.strip()[-500:])
+            raise TranslationError(KOMUNIKAT_AWARII)
         return completed.stdout
 
     return run
@@ -552,7 +563,7 @@ def translate_pdf(source: Path, target: Path, translate: Translate) -> int:
         segments = [block["text"] for _, blocks in pages for block in blocks]
         if not segments:
             raise TranslationError(
-                "PDF nie zawiera tekstu cyfrowego (to skan?) – najpierw wykonaj OCR (ocr_documents)."
+                "PDF nie zawiera tekstu cyfrowego (to skan?) – najpierw wykonaj OCR."
             )
         translations = iter(translate(segments))
         for page, blocks in pages:
