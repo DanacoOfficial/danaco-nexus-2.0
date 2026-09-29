@@ -1,6 +1,6 @@
 # ADR-0015: Wybór kierunku logo — monogram N na kafelku
 
-- Status: przyjęta
+- Status: zastąpiona przez ADR-0019
 - Data: 2026-09-29
 
 ## Kontekst i problem

@@ -56,7 +56,7 @@ Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
 
 ### nexus-design-system
 - `pnpm install && pnpm build && pnpm test && pnpm lint && pnpm typecheck`
-- Assety marki: `pnpm --filter @nexus/brand build`; makieta kierunków: `node packages/brand/scripts/render-directions.ts`
+- Assety marki (znak, assety platform, makieta kierunków; ADR-0019): `pnpm --filter @nexus/brand build`
 
 ### Bramki dokumentacji
 - F1: `scripts/verify-research-paths.sh`; F2: `scripts/verify-mermaid.sh`

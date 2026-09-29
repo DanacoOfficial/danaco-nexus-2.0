@@ -16,7 +16,8 @@
 | [0012](docs/adr/0012-container-runtime-podman.md) | Na hoście deweloperskim bezrootowy podman z gniazdem zgodnym z Docker API. |
 | [0013](docs/adr/0013-proprietary-media-widevine.md) | Widevine i kodeki własnościowe domyślnie wyłączone; procedura włączenia po licencji. |
 | [0014](docs/adr/0014-sync-custom-passphrase-mandatory.md) | Dane wrażliwe synchronizowane wyłącznie w trybie Custom Passphrase; serwer odrzuca niezaszyfrowane. |
-| [0015](docs/adr/0015-logo-direction.md) | Logo: monogram N na kafelku (20/20 pkt wobec 13, 13, 11 pozostałych kierunków). |
+| [0015](docs/adr/0015-logo-direction.md) | Zastąpiona przez ADR-0019 (monogram N na kafelku). |
 | [0016](docs/adr/0016-license.md) | Kod własny na licencji zastrzeżonej Danaco; noty licencyjne stron trzecich w artefaktach. |
 | [0017](docs/adr/0017-typescript-toolchain.md) | TypeScript 6.0 (limit typescript-eslint), Node ≥ 24 z uruchamianiem .ts, pnpm 12, Vitest 5. |
 | [0018](docs/adr/0018-validation-standard-schema.md) | Walidacja i OpenAPI 3.1 przez Standard Schema (zod 4) natywne w NestJS 12 zamiast nestjs-zod (brak zgodności z v12). |
+| [0019](docs/adr/0019-logo-danaco-nexus-family.md) | Znak w rodzinie Danaco Nexus: superelipsa n = 4,6, Aurora, łuk z „jedynką” (28 pkt wobec 25, 24, 24), logotyp Figtree. |
