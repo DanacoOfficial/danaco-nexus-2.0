@@ -78,4 +78,143 @@ describe("fetchEventStream", () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
+
+  /** Szybkie ponowienia, żeby test nie czekał sekundami. */
+  const SZYBKO = { retryMs: 1, maxRetryMs: 2 };
+
+  it("błędy serwera ponawia z limitem, potem woła onFatal ze statusem ostatniej odpowiedzi", async () => {
+    const fetchImpl = vi.fn(async () => new Response("", { status: 503 }));
+    const status = await new Promise<number>((resolve) => {
+      fetchEventStream("/api/runs/r/events", {
+        headers: {},
+        onMessage: () => {},
+        onFatal: resolve,
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+        maxAttempts: 4,
+        ...SZYBKO,
+      });
+    });
+    expect(status).toBe(503);
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
+  });
+
+  it("zerwane połączenie (bez odpowiedzi) też kończy się onFatal(0) po limicie", async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    const status = await new Promise<number>((resolve) => {
+      fetchEventStream("/api/runs/r/events", {
+        headers: {},
+        onMessage: () => {},
+        onFatal: resolve,
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+        maxAttempts: 3,
+        ...SZYBKO,
+      });
+    });
+    expect(status).toBe(0);
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it("połączenie ze zdarzeniami zeruje licznik nieudanych prób", async () => {
+    const odpowiedzi = [
+      () => streamResponse(["id: 7\nevent: text.delta\ndata: {}\n\n"]),
+      () => new Response("", { status: 502 }),
+      () => streamResponse(["id: 8\nevent: run.completed\ndata: {}\n\n"]),
+    ];
+    const naglowki: (string | undefined)[] = [];
+    const fetchImpl = vi.fn(async (_adres: RequestInfo | URL, init?: RequestInit) => {
+      naglowki.push((init?.headers as Record<string, string>)["Last-Event-ID"]);
+      return (odpowiedzi.shift() ?? (() => new Response("", { status: 500 })))();
+    });
+    const wiadomosci: SseMessage[] = [];
+    const onFatal = vi.fn();
+    await new Promise<void>((koniec) => {
+      const stop = fetchEventStream("/api/runs/r/events", {
+        headers: {},
+        onMessage: (wiadomosc) => {
+          wiadomosci.push(wiadomosc);
+          if (wiadomosc.event === "run.completed") {
+            stop();
+            koniec();
+          }
+        },
+        onFatal,
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+        maxAttempts: 2,
+        ...SZYBKO,
+      });
+    });
+    expect(wiadomosci.map((wiadomosc) => [wiadomosc.id, wiadomosc.event])).toEqual([
+      ["7", "text.delta"],
+      ["8", "run.completed"],
+    ]);
+    expect(naglowki).toEqual([undefined, "7", "7"]);
+    expect(onFatal).not.toHaveBeenCalled();
+  });
+
+  it("zerwanie w połowie zdarzenia: wznawia od ostatniego całego zdarzenia, bez gubienia i sklejania", async () => {
+    // Pierwsze połączenie urywa się w środku zdarzenia 2 (pole id już doszło, dane nie).
+    const odpowiedzi = [
+      () =>
+        streamResponse(['retry: 1\n\nid: 1\nevent: text.delta\ndata: {"text":"a"}\n\nid: 2\nevent: text.delta\ndata: {"te']),
+      () =>
+        streamResponse(['retry: 1\n\nid: 2\nevent: text.delta\ndata: {"text":"b"}\n\nid: 3\nevent: run.completed\ndata: {}\n\n']),
+    ];
+    const naglowki: (string | undefined)[] = [];
+    const fetchImpl = vi.fn(async (_adres: RequestInfo | URL, init?: RequestInit) => {
+      naglowki.push((init?.headers as Record<string, string>)["Last-Event-ID"]);
+      return odpowiedzi.shift()!();
+    });
+    const wiadomosci: SseMessage[] = [];
+    await new Promise<void>((koniec) => {
+      const stop = fetchEventStream("/api/runs/r/events", {
+        headers: {},
+        onMessage: (wiadomosc) => {
+          wiadomosci.push(wiadomosc);
+          if (wiadomosc.event === "run.completed") {
+            stop();
+            koniec();
+          }
+        },
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+        ...SZYBKO,
+      });
+    });
+    // Serwer odtwarza zdarzenia o id większym niż Last-Event-ID — przy „2” zdarzenie 2 by przepadło.
+    expect(naglowki).toEqual([undefined, "1"]);
+    expect(wiadomosci).toEqual([
+      { id: "1", event: "text.delta", data: '{"text":"a"}' },
+      { id: "2", event: "text.delta", data: '{"text":"b"}' },
+      { id: "3", event: "run.completed", data: "{}" },
+    ]);
+    expect(wiadomosci.every((wiadomosc) => JSON.parse(wiadomosc.data))).toBe(true);
+  });
+
+  it("zatrzymanie przez śledzącego nie woła onFatal", async () => {
+    const fetchImpl = vi.fn(async () => new Response("", { status: 503 }));
+    const onFatal = vi.fn();
+    const stop = fetchEventStream("/api/runs/r/events", {
+      headers: {},
+      onMessage: () => {},
+      onFatal,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      maxAttempts: 50,
+      ...SZYBKO,
+    });
+    await new Promise((czekaj) => setTimeout(czekaj, 20));
+    stop();
+    await new Promise((czekaj) => setTimeout(czekaj, 20));
+    expect(onFatal).not.toHaveBeenCalled();
+  });
+});
+
+describe("SseParser — identyfikator zdarzenia", () => {
+  it("Last-Event-ID zmienia dopiero zdarzenie, które doszło w całości", () => {
+    const parser = new SseParser();
+    parser.push("id: 5\nevent: a\ndata: {}\n\nid: 6\nevent: b\n");
+    expect(parser.lastEventId).toBe("5");
+    parser.reset();
+    expect(parser.push("data: x\n\n")).toEqual([{ id: "5", event: "message", data: "x" }]);
+  });
 });
