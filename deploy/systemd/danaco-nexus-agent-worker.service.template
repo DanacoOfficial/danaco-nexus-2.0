@@ -2,8 +2,8 @@
 Description=Danaco Nexus — proces roboczy (agent Claude Code CLI + narzędzia MCP)
 Documentation=file://@NEXUS_KOD@/README.md
 OnFailure=danaco-powiadom@%n.service
-After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service
-Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service
+After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service danaco-nexus-valkey.service
+Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service danaco-nexus-valkey.service
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
