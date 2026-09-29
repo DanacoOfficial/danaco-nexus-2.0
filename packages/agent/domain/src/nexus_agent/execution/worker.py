@@ -16,6 +16,8 @@ import signal
 import socket
 import time
 import uuid
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import timedelta
 
 from sqlalchemy import select, text, update
@@ -27,6 +29,7 @@ from nexus.events import QUEUE_CHANNEL, EventBus
 from nexus.logging_setup import configure_logging
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konto_rozliczeniowe
+from nexus.platnosci.zdarzenia import PONAWIANIE_CO_SEKUND, ponow_zdarzenia
 from nexus.portal import kolejka_poczty
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
@@ -43,6 +46,37 @@ SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
 # Kolejka poczty (wiadomości ze zdarzeń Stripe, grupy i dostępu) — osobna pętla, żeby zajęte
 # miejsca na przebiegi agenta nie wstrzymywały wysyłki.
 KOLEJKA_POCZTY_CO_SEKUND = 10.0
+
+
+@dataclass(frozen=True, slots=True)
+class PetlaProdukcyjna:
+    """Praca w tle procesu roboczego, która zmienia wspólne dane — tylko na produkcji.
+
+    ``krok`` dostaje ustawienia i bazę; wyjątek kroku trafia do dziennika i nie zatrzymuje
+    pętli, a następny krok przychodzi po ``co_sekund``.
+    """
+
+    nazwa: str
+    co_sekund: float
+    krok: Callable[[Settings, Database], Awaitable[object]]
+
+
+#: Pętle tylko dla produkcji. Dopisuje je zadanie, któremu potrzebna jest praca w tle na
+#: wspólnej bazie; uruchamia je ``petle_produkcyjne`` wyłącznie przy NEXUS_PETLE_PRODUKCYJNE=1.
+PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
+    # Zdarzenia webhooka Stripe z błędem albo osierocone (proces przerwany w trakcie).
+    PetlaProdukcyjna("ponawianie zdarzeń Stripe", PONAWIANIE_CO_SEKUND, ponow_zdarzenia),
+)
+
+
+def petle_produkcyjne(settings: Settings) -> tuple[PetlaProdukcyjna, ...]:
+    """Pętle tylko dla produkcji, które ten proces roboczy ma uruchomić — poza produkcją żadna.
+
+    Przedsionek dzieli z produkcją bazę (i Valkey), więc pętla zmieniająca stan — ponawianie
+    zdarzeń Stripe, wycofywanie publikacji — szłaby z dwóch procesów naraz, na dwóch wersjach
+    kodu. Przełącznik jest domyślnie wyłączony: brak wpisu w konfiguracji to brak pętli.
+    """
+    return PETLE_PRODUKCYJNE if settings.petle_produkcyjne else ()
 
 _CLAIM_TEMPLATE = """
 UPDATE runs SET status = 'running', worker_id = :worker, started_at = COALESCE(started_at, {now}),
@@ -185,6 +219,13 @@ class Worker:
         )
         last_recover = time.monotonic()
         poczta = asyncio.create_task(self._petla_poczty())
+        petle = petle_produkcyjne(self._settings)
+        if PETLE_PRODUKCYJNE and not petle:
+            logger.info(
+                "Pętle tylko dla produkcji wyłączone (NEXUS_PETLE_PRODUKCYJNE nie jest ustawione): %s",
+                ", ".join(petla.nazwa for petla in PETLE_PRODUKCYJNE),
+            )
+        produkcyjne = [asyncio.create_task(self._petla_produkcyjna(petla)) for petla in petle]
         ostatnie_sprzatanie = 0.0
         sprzatanie: asyncio.Task[None] | None = None
         ostatnie_skrzynki = 0.0
@@ -238,6 +279,11 @@ class Worker:
         # w połowie wyszłaby drugi raz po odzyskaniu zawieszonych wierszy.
         with contextlib.suppress(TimeoutError, asyncio.CancelledError):
             await asyncio.wait_for(poczta, max(1, self._settings.worker_stop_grace_s))
+        # Pętla produkcyjna kończy bieżący krok tak jak poczta: przerwana w połowie zostawiłaby
+        # wpis w stanie przejściowym, który i tak wróci przy następnym przebiegu.
+        for zadanie in produkcyjne:
+            with contextlib.suppress(TimeoutError, asyncio.CancelledError):
+                await asyncio.wait_for(zadanie, max(1, self._settings.worker_stop_grace_s))
         # Sprzątanie przerwane w połowie wraca przy następnym starcie — nic nie ginie, a baza
         # nie może zostać zamknięta pod pracującym zadaniem.
         for zadanie in (sprzatanie, skrzynki):
@@ -276,6 +322,16 @@ class Worker:
                 logger.exception("Błąd wysyłki kolejki poczty")
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(self._stopping.wait(), KOLEJKA_POCZTY_CO_SEKUND)
+
+    async def _petla_produkcyjna(self, petla: PetlaProdukcyjna) -> None:
+        logger.info("Pętla tylko dla produkcji: %s (co %.0f s)", petla.nazwa, petla.co_sekund)
+        while not self._stopping.is_set():
+            try:
+                await petla.krok(self._settings, self._database)
+            except Exception:  # noqa: BLE001 - błąd pętli nie może zatrzymać procesu roboczego
+                logger.exception("Błąd pętli „%s”", petla.nazwa)
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(self._stopping.wait(), petla.co_sekund)
 
     async def _praca_skrzynek(self) -> None:
         try:

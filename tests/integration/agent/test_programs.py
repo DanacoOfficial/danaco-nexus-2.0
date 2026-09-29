@@ -176,6 +176,16 @@ def test_ciezkie_programy_ida_przez_kolejke() -> None:
     assert _ciezki("bash", "skrypt.sh", "/danaco/programy/obraz/twarze/srodowisko/bin/python napraw.py")
     assert not _ciezki("/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
     assert not _ciezki("python (dzwiek)") and not _ciezki("python (narzedzia)")
+    # Modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja katalogu 28.09.2026).
+    assert _ciezki("florence2") and _ciezki("/danaco/programy/bin/pycaps") and _ciezki("easyocr")
+    assert _ciezki("paddleocr", "pp_structurev3", "-i", "skan.png") and _ciezki("python-paddleocr")
+    assert _ciezki("bash", "ocr.sh", "paddleocr ocr -i strona.png --lang pl")
+    assert _ciezki("pbrt", "scena.pbrt") and _ciezki("python-bpy") and _ciezki("NatronRenderer")
+    assert _ciezki("/danaco/programy/bin/sonarqube", "start")
+    # Bez fałszywych trafień: lekki program o tym samym przedrostku, klient SonarQube, nazwy plików.
+    assert not _ciezki("pbrt-imgtool", "convert", "a.exr") and not _ciezki("sonar-scanner")
+    assert not _ciezki("bash", "skrypt.sh", "cat wynik_easyocr.json raport-pycaps.txt")
+    assert not _ciezki("python (dzwiek)", "florence2_opis.py")
 
 
 def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
