@@ -312,6 +312,8 @@ def _szukaj_sekretow(korzen: Path) -> tuple[Path, ...]:
 _sekrety: dict[Path, tuple[float, tuple[Path, ...]]] = {}
 _sekrety_odswiezane: set[Path] = set()
 _blokada_sekretow = threading.Lock()
+#: Pierwsze przeszukanie łańcucha idzie raz: równoległe wywołania czekają na jego wynik.
+_pierwsze_przeszukanie = threading.Lock()
 
 
 def _odswiez_sekrety(korzen: Path) -> tuple[Path, ...]:
@@ -329,7 +331,9 @@ def _odswiez_sekrety(korzen: Path) -> tuple[Path, ...]:
 def pliki_sekretow(korzen: Path | None = None) -> tuple[Path, ...]:
     """Pliki z sekretami w łańcuchu narzędzi do zasłonięcia w piaskownicy.
 
-    Pierwsze wywołanie przeszukuje łańcuch (około sekundy); potem lista żyje
+    Pierwsze wywołanie przeszukuje łańcuch (do ``SEKRETY_CZAS_S``); równoległe pierwsze
+    wywołania czekają na to jedno przeszukanie. Kod asynchroniczny woła je w wątku
+    (``asyncio.to_thread``), żeby nie zatrzymać pętli zdarzeń. Potem lista żyje
     ``SEKRETY_WAZNOSC_S`` i odświeża się w tle, a do tego czasu obowiązuje poprzednia —
     uruchomienie programu nie czeka na przeszukiwanie. Plik usunięty w międzyczasie
     wypada z listy (``polecenie`` zasłania wyłącznie istniejące).
@@ -342,7 +346,12 @@ def pliki_sekretow(korzen: Path | None = None) -> tuple[Path, ...]:
         if w_tle:
             _sekrety_odswiezane.add(korzen)
     if zapis is None:
-        return _odswiez_sekrety(korzen)
+        with _pierwsze_przeszukanie:
+            with _blokada_sekretow:
+                zapis = _sekrety.get(korzen)
+            if zapis is None:
+                return _odswiez_sekrety(korzen)
+        return zapis[1]
     if w_tle:
         watek = threading.Thread(
             target=_odswiez_sekrety, args=(korzen,), name="sekrety-piaskownicy", daemon=True
