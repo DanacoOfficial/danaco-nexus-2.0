@@ -13,7 +13,6 @@ import re
 import time
 import unicodedata
 import urllib.request
-import xml.etree.ElementTree as ElementTree
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
@@ -21,6 +20,11 @@ from typing import Any
 from urllib.parse import quote, urlencode
 
 import httpx
+
+# Odpowiedzi serwerów (WebDAV, CalDAV, arXiv) rozbiera defusedxml: odrzuca deklaracje encji
+# i odwołania zewnętrzne (XXE, „billion laughs”), których ``xml.etree`` nie odrzuca.
+from defusedxml import DefusedXmlException
+from defusedxml import ElementTree as BezpieczneXML
 
 from nexus.research.web import USER_AGENT
 
@@ -263,8 +267,8 @@ def parse_crossref(item: dict[str, Any]) -> Paper:
 def parse_arxiv(xml_text: str) -> list[Paper]:
     """Prace z odpowiedzi Atom API arXiv."""
     try:
-        root = ElementTree.fromstring(xml_text)
-    except ElementTree.ParseError as error:
+        root = BezpieczneXML.fromstring(xml_text)
+    except (BezpieczneXML.ParseError, DefusedXmlException) as error:
         raise ScholarError(f"Nieprawidłowa odpowiedź arXiv: {error}") from error
     papers = []
     for entry in root.findall(f"{ATOM}entry"):

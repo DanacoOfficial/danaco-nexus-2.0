@@ -174,20 +174,6 @@ class TesseractOcrEngine(OcrEngine):
         return int(rotate.group(1)) % 360
 
 
-def available_languages(executable: str = "") -> list[str]:
-    """Języki zainstalowane w Tesseract (``--list-langs``)."""
-    completed = subprocess.run(
-        [str(find_tesseract(executable)), "--list-langs"],
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-        creationflags=NO_WINDOW,
-    )
-    lines = completed.stdout.splitlines()[1:]
-    return sorted(line.strip() for line in lines if line.strip() and line.strip() != "osd")
-
-
 class OcrEngineFactory:
     """Dostarcza każdemu wątkowi roboczemu własną instancję silnika."""
 
