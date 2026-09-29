@@ -1,0 +1,8 @@
+# Linux x64 — budowa deweloperska: szybka kompilacja do weryfikacji nakładki i testów.
+# Nie jest artefaktem wydania (brak ThinLTO, PGO, CFI).
+import("//nexus/build/args/common.gni")
+target_os = "linux"
+target_cpu = "x64"
+is_official_build = false
+symbol_level = 0
+dcheck_always_on = true
