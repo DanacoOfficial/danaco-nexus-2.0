@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nexus One">
-  <!-- Sam monogram bez kafelka: ikony symboliczne (pasek systemowy Linux, szablon macOS). -->
-  <path fill="currentColor" d="M29 23a4 4 0 0 0-4 4v46a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4V45.5l21.6 30A4 4 0 0 0 64 77h7a4 4 0 0 0 4-4V27a4 4 0 0 0-4-4h-6a4 4 0 0 0-4 4v27.5L39.4 24.6A4 4 0 0 0 36 23z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84" role="img" aria-label="Nexus One"><path fill="currentColor" fill-rule="evenodd" d="M17 63V41A25 25 0 0 1 67 41V63A6 6 0 0 1 55 63V41A13 13 0 0 0 29 41V63A6 6 0 0 1 17 63ZM36 41A6 6 0 0 1 48 41V63A6 6 0 0 1 36 63Z"/></svg>

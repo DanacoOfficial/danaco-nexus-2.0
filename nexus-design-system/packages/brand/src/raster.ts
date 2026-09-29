@@ -1,7 +1,10 @@
 import { Resvg } from '@resvg/resvg-js';
 import { fileURLToPath } from 'node:url';
 
-const FONT_FILE = fileURLToPath(new URL('../fonts/Inter-SemiBold.otf', import.meta.url));
+// Statyczne instancje Figtree (resvg nie obsługuje osi wagi kroju zmiennego).
+const FONT_FILES = ['Figtree-Medium.ttf', 'Figtree-Bold.ttf'].map((name) =>
+  fileURLToPath(new URL(`../fonts/${name}`, import.meta.url)),
+);
 
 /** Rasteryzuje SVG do PNG o zadanej szerokości (wysokość wynika z proporcji viewBox). */
 export function renderPng(svg: string, width: number): Buffer {
@@ -10,7 +13,7 @@ export function renderPng(svg: string, width: number): Buffer {
   }
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: width },
-    font: { fontFiles: [FONT_FILE], loadSystemFonts: false, defaultFontFamily: 'Inter' },
+    font: { fontFiles: FONT_FILES, loadSystemFonts: false, defaultFontFamily: 'Figtree' },
   });
   return resvg.render().asPng();
 }

@@ -9,8 +9,8 @@ import { pngSize } from '../src/raster.ts';
 const logoDir = join(import.meta.dirname, '..', 'src', 'logo', 'final');
 const read = (name: string) => readFileSync(join(logoDir, name), 'utf8');
 const sources = {
-  symbolLight: read('symbol-light.svg'),
-  symbolDark: read('symbol-dark.svg'),
+  symbol: read('symbol.svg'),
+  symbolSmall: read('symbol-16.svg'),
   symbolMono: read('symbol-mono.svg'),
   glyph: read('symbol-monochrome-glyph.svg'),
 };
@@ -78,19 +78,23 @@ describe('buildAssetPlan', () => {
 
 describe('kompozycje', () => {
   it('logo poziome zawiera nazwę z escapowaniem', () => {
-    expect(lockupSvg(sources.symbolLight, 'light', 'A & B')).toContain('A &amp; B');
-    expect(lockupSvg(sources.symbolDark, 'dark')).toContain('fill="#f2f1f8"');
+    expect(lockupSvg(sources.symbol, 'light', 'A & B')).toContain('> &amp; b</tspan>');
+    expect(lockupSvg(sources.symbol, 'light', 'Solo')).not.toContain('font-weight="700"');
+    const dark = lockupSvg(sources.symbol, 'dark');
+    expect(dark).toContain('<tspan font-weight="500" fill="#9A9EA9">nexus</tspan>');
+    expect(dark).toContain('<tspan font-weight="700" fill="#F9FAFE"> one</tspan>');
+    expect(dark).toContain('letter-spacing="-1.4"');
   });
   it('ekran powitalny dodaje hasło tylko gdy podane', () => {
-    expect(splashSvg(sources.symbolLight, 800, 600, 'light')).not.toContain('font-size="32"');
-    expect(splashSvg(sources.symbolLight, 800, 600, 'light', 'Hasło')).toContain('>Hasło</text>');
+    expect(splashSvg(sources.symbol, 800, 600, 'light')).not.toContain('font-size="32"');
+    expect(splashSvg(sources.symbol, 800, 600, 'light', 'Hasło')).toContain('>Hasło</text>');
   });
-  it('ikona macOS mieści kształt 824 px w siatce 1024 px', () => {
-    expect(macosIconSvg(sources.symbolLight)).toContain('translate(100 100) scale(8.24)');
+  it('ikona macOS mieści kafel 84 j. w kształcie 824 px siatki 1024 px', () => {
+    expect(macosIconSvg(sources.symbol)).toContain(`translate(100 100) scale(${824 / 84})`);
   });
   it('makieta kierunków zawiera każdy kierunek w obu motywach', () => {
     const svg = directionsMockupSvg([
-      { name: 'monogram', light: sources.symbolLight, dark: sources.symbolDark },
+      { name: 'monogram', light: sources.symbol, dark: sources.symbol },
     ]);
     expect(svg).toContain('monogram · light');
     expect(svg).toContain('monogram · dark');

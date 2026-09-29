@@ -7,8 +7,8 @@ const packageDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const logoDir = join(packageDir, 'src', 'logo', 'final');
 const read = (name: string) => readFile(join(logoDir, name), 'utf8');
 const plan = buildAssetPlan({
-  symbolLight: await read('symbol-light.svg'),
-  symbolDark: await read('symbol-dark.svg'),
+  symbol: await read('symbol.svg'),
+  symbolSmall: await read('symbol-16.svg'),
   symbolMono: await read('symbol-mono.svg'),
   glyph: await read('symbol-monochrome-glyph.svg'),
 });

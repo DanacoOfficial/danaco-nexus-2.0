@@ -2,10 +2,43 @@ import { embedSvg } from './svg.ts';
 
 export type BrandTheme = 'light' | 'dark';
 
+/**
+ * Barwy układów logo wg znaku Danaco Nexus: `umbrella` — słowo marki parasolowej („nexus”, Medium 500),
+ * `text` — nazwa produktu („one”, Bold 700), `muted` — hasło. Kontrast: `docs/brand.md` pakietu.
+ */
 const PALETTE = {
-  light: { background: '#f7f7fb', text: '#16151f', muted: '#4e4c63' },
-  dark: { background: '#121118', text: '#f2f1f8', muted: '#b9b7cb' },
+  light: {
+    background: '#F9FAFE',
+    text: '#1D1B22',
+    umbrella: '#787B87',
+    muted: '#595D69',
+    surface: '#FFFFFF',
+    dock: '#E4E6EE',
+  },
+  dark: {
+    background: '#0D0F17',
+    text: '#F9FAFE',
+    umbrella: '#9A9EA9',
+    muted: '#9A9EA9',
+    surface: '#1B1E28',
+    dock: '#292C37',
+  },
 } as const;
+
+const FONT = 'font-family="Figtree"';
+/** Światło −25/1000 em jak w logotypie Danaco Nexus. */
+const tracking = (fontSize: number) => `letter-spacing="${-(fontSize * 0.025).toFixed(2)}"`;
+
+/** Napis małymi literami: pierwsze słowo w wadze Medium i barwie marki parasolowej, reszta Bold. */
+function wordmark(name: string, theme: BrandTheme): string {
+  const colors = PALETTE[theme];
+  const [umbrella = '', ...rest] = name.toLowerCase().split(' ');
+  const product =
+    rest.length === 0
+      ? ''
+      : `<tspan font-weight="700" fill="${colors.text}"> ${escapeXml(rest.join(' '))}</tspan>`;
+  return `<tspan font-weight="500" fill="${colors.umbrella}">${escapeXml(umbrella)}</tspan>${product}`;
+}
 
 function escapeXml(text: string): string {
   return text
@@ -16,12 +49,11 @@ function escapeXml(text: string): string {
 }
 
 /** Logo poziome: sygnet + nazwa produktu. Wysokość sygnetu = 1,6 × wysokość wersalików. */
-export function lockupSvg(symbolSvg: string, theme: BrandTheme, name = 'Nexus One'): string {
-  const colors = PALETTE[theme];
-  const width = 120 + name.length * 46;
+export function lockupSvg(symbolSvg: string, theme: BrandTheme, name = 'nexus one'): string {
+  const width = 124 + name.length * 30;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 100">
   ${embedSvg(symbolSvg, 'lockup', 0, 10, 80)}
-  <text x="104" y="68" font-family="Inter" font-weight="600" font-size="56" letter-spacing="-1" fill="${colors.text}">${escapeXml(name)}</text>
+  <text x="104" y="67" ${FONT} font-size="56" ${tracking(56)}>${wordmark(name, theme)}</text>
 </svg>`;
 }
 
@@ -42,11 +74,11 @@ export function splashSvg(
   const taglineText =
     tagline === undefined
       ? ''
-      : `<text x="${width / 2}" y="${titleY + Math.round(fontSize * 1.1)}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${Math.round(fontSize * 0.45)}" fill="${colors.muted}">${escapeXml(tagline)}</text>`;
+      : `<text x="${width / 2}" y="${titleY + Math.round(fontSize * 1.1)}" text-anchor="middle" ${FONT} font-weight="500" font-size="${Math.round(fontSize * 0.45)}" fill="${colors.muted}">${escapeXml(tagline)}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
   <rect width="${width}" height="${height}" fill="${colors.background}"/>
   ${embedSvg(symbolSvg, 'splash', Math.round((width - symbolSize) / 2), symbolY, symbolSize)}
-  <text x="${width / 2}" y="${titleY}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${fontSize}" letter-spacing="-1" fill="${colors.text}">Nexus One</text>
+  <text x="${width / 2}" y="${titleY}" text-anchor="middle" ${FONT} font-size="${fontSize}" ${tracking(fontSize)}>${wordmark('nexus one', theme)}</text>
   ${taglineText}
 </svg>`;
 }
@@ -84,13 +116,13 @@ export function directionsMockupSvg(directions: readonly DirectionPreview[]): st
         return icon;
       });
       const tabX = x + 330;
-      const tab = `<rect x="${tabX}" y="${y + 70}" width="240" height="36" rx="8" fill="${theme === 'light' ? '#ffffff' : '#24232e'}"/>
+      const tab = `<rect x="${tabX}" y="${y + 70}" width="240" height="36" rx="8" fill="${colors.surface}"/>
         ${embedSvg(svg, `${direction.name}-${theme}-tab`, tabX + 12, y + 80, 16)}
-        <text x="${tabX + 38}" y="${y + 93}" font-family="Inter" font-size="13" fill="${colors.text}">Nowa karta</text>`;
-      const dock = `<rect x="${tabX}" y="${y + 126}" width="240" height="64" rx="16" fill="${theme === 'light' ? '#dcdbe7' : '#2c2b38'}"/>
+        <text x="${tabX + 38}" y="${y + 93}" ${FONT} font-weight="500" font-size="13" fill="${colors.text}">Nowa karta</text>`;
+      const dock = `<rect x="${tabX}" y="${y + 126}" width="240" height="64" rx="16" fill="${colors.dock}"/>
         ${embedSvg(svg, `${direction.name}-${theme}-dock`, tabX + 96, y + 134, 48)}`;
       return `<rect x="${x}" y="${y}" width="600" height="${rowHeight}" fill="${colors.background}"/>
-        <text x="${x + 24}" y="${y + 36}" font-family="Inter" font-weight="600" font-size="18" fill="${colors.text}">${escapeXml(direction.name)} · ${theme}</text>
+        <text x="${x + 24}" y="${y + 36}" ${FONT} font-weight="700" font-size="18" fill="${colors.text}">${escapeXml(direction.name)} · ${theme}</text>
         ${icons.join('\n')}${tab}${dock}`;
     });
     return cells.join('\n');

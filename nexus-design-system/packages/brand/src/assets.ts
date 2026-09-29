@@ -6,8 +6,10 @@ import { renderPng } from './raster.ts';
 import { embedSvg } from './svg.ts';
 
 export interface BrandSources {
-  readonly symbolLight: string;
-  readonly symbolDark: string;
+  /** Sygnet pełnobarwny; kafel Aurora nie zależy od motywu (motyw zmienia wyłącznie barwy napisu). */
+  readonly symbol: string;
+  /** Rysunek sygnetu na siatce 16 px — dla rastrów do 24 px włącznie. */
+  readonly symbolSmall: string;
   readonly symbolMono: string;
   readonly glyph: string;
 }
@@ -21,6 +23,7 @@ export const APP_ID = 'pl.danaco.NexusOne';
 export const LINUX_ICON_NAME = 'nexus-one';
 const TAGLINE = 'Przeglądarka, która łączy Twoje urządzenia';
 
+const SMALL_SYMBOL_MAX_SIZE = 24;
 const FAVICON_PNG_SIZES = [16, 32, 48, 64, 96, 128, 180, 192, 256, 384, 512];
 const WINDOWS_ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 256];
 const LINUX_HICOLOR_SIZES = [16, 22, 24, 32, 48, 64, 128, 256, 512];
@@ -79,8 +82,8 @@ function flathubMetainfo(): string {
   <developer id="pl.danaco"><name>Danaco</name></developer>
   <launchable type="desktop-id">${APP_ID}.desktop</launchable>
   <branding>
-    <color type="primary" scheme_preference="light">#eceafe</color>
-    <color type="primary" scheme_preference="dark">#251a78</color>
+    <color type="primary" scheme_preference="light">#fde7ef</color>
+    <color type="primary" scheme_preference="dark">#2a1f5c</color>
   </branding>
   <content_rating type="oars-1.1"/>
   <url type="homepage">https://nexus-one.danaco.pl</url>
@@ -94,34 +97,36 @@ function flathubMetainfo(): string {
 export function buildAssetPlan(sources: BrandSources): Asset[] {
   const assets: Asset[] = [];
   const png = (svg: string, size: number): Buffer => renderPng(svg, size);
+  const icon = (size: number): Buffer =>
+    renderPng(size <= SMALL_SYMBOL_MAX_SIZE ? sources.symbolSmall : sources.symbol, size);
 
   assets.push(
-    { path: 'logo/symbol-light.svg', content: sources.symbolLight },
-    { path: 'logo/symbol-dark.svg', content: sources.symbolDark },
+    { path: 'logo/symbol.svg', content: sources.symbol },
+    { path: 'logo/symbol-16.svg', content: sources.symbolSmall },
     { path: 'logo/symbol-mono.svg', content: sources.symbolMono },
     { path: 'logo/glyph-mono.svg', content: sources.glyph },
   );
   for (const theme of ['light', 'dark'] as const) {
-    const lockup = lockupSvg(theme === 'light' ? sources.symbolLight : sources.symbolDark, theme);
+    const lockup = lockupSvg(sources.symbol, theme);
     assets.push({ path: `logo/lockup-${theme}.svg`, content: lockup });
     assets.push({ path: `logo/lockup-${theme}.png`, content: png(lockup, 1200) });
   }
 
-  assets.push({ path: 'favicon/favicon.svg', content: sources.symbolLight });
+  assets.push({ path: 'favicon/favicon.svg', content: sources.symbol });
   for (const size of FAVICON_PNG_SIZES) {
-    assets.push({ path: `favicon/favicon-${size}.png`, content: png(sources.symbolLight, size) });
+    assets.push({ path: `favicon/favicon-${size}.png`, content: icon(size) });
   }
   assets.push({
     path: 'favicon/favicon.ico',
-    content: encodeIco([16, 32, 48].map((size) => png(sources.symbolLight, size))),
+    content: encodeIco([16, 32, 48].map((size) => icon(size))),
   });
 
   assets.push({
     path: 'windows/app.ico',
-    content: encodeIco(WINDOWS_ICO_SIZES.map((size) => png(sources.symbolLight, size))),
+    content: encodeIco(WINDOWS_ICO_SIZES.map((size) => icon(size))),
   });
 
-  const macSvg = macosIconSvg(sources.symbolLight);
+  const macSvg = macosIconSvg(sources.symbol);
   assets.push({ path: 'macos/AppIcon.svg', content: macSvg });
   assets.push({ path: 'macos/AppIcon-1024.png', content: png(macSvg, 1024) });
   assets.push({
@@ -137,12 +142,12 @@ export function buildAssetPlan(sources: BrandSources): Asset[] {
   for (const size of LINUX_HICOLOR_SIZES) {
     assets.push({
       path: `linux/hicolor/${size}x${size}/apps/${LINUX_ICON_NAME}.png`,
-      content: png(sources.symbolLight, size),
+      content: icon(size),
     });
   }
   assets.push({
     path: `linux/hicolor/scalable/apps/${LINUX_ICON_NAME}.svg`,
-    content: sources.symbolLight,
+    content: sources.symbol,
   });
   assets.push({
     path: `linux/hicolor/symbolic/apps/${LINUX_ICON_NAME}-symbolic.svg`,
@@ -150,8 +155,8 @@ export function buildAssetPlan(sources: BrandSources): Asset[] {
   });
   assets.push({ path: `linux/${LINUX_ICON_NAME}.desktop`, content: desktopEntry() });
 
+  const { symbol } = sources;
   for (const theme of ['light', 'dark'] as const) {
-    const symbol = theme === 'light' ? sources.symbolLight : sources.symbolDark;
     for (const [width, height] of [
       [1920, 1080],
       [1280, 720],
@@ -185,10 +190,7 @@ export function buildAssetPlan(sources: BrandSources): Asset[] {
       const factor = scale / 100;
       assets.push({
         path: `stores/microsoft/${name}.scale-${scale}.png`,
-        content: png(
-          paddedSvg(sources.symbolLight, width, height, ratio),
-          Math.round(width * factor),
-        ),
+        content: png(paddedSvg(sources.symbol, width, height, ratio), Math.round(width * factor)),
       });
     }
   }
@@ -198,10 +200,10 @@ export function buildAssetPlan(sources: BrandSources): Asset[] {
   for (const size of [64, 128, 256]) {
     assets.push({
       path: `stores/flathub/icons/${size}x${size}/${APP_ID}.png`,
-      content: png(sources.symbolLight, size),
+      content: icon(size),
     });
   }
-  assets.push({ path: 'stores/snap/gui/nexus-one.png', content: png(sources.symbolLight, 256) });
+  assets.push({ path: 'stores/snap/gui/nexus-one.png', content: icon(256) });
   assets.push({
     path: 'stores/snap/gui/nexus-one.desktop',
     content: desktopEntry().replace('Icon=nexus-one', 'Icon=${SNAP}/meta/gui/nexus-one.png'),
