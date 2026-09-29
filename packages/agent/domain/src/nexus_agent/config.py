@@ -212,7 +212,7 @@ class Settings(BaseSettings):
     pulpit_confirm_timeout_s: int = 300
 
     # --- katalogi danych ---
-    # Dane kont i katalogi robocze poza data_dir (układ ns341156). Puste = jak dotąd: files, kod,
+    # Dane kont i katalogi robocze poza data_dir (układ serwera produkcyjnego). Puste = files, kod,
     # strony, work, agent, cache i pobieranie w data_dir, konta poczty i chmury klientów obok
     # plików z kluczami. Podkatalogi: kont — pliki/, kod/, strony/, poczta-konta/, chmura-konta/;
     # pracy — work/, agent/.
@@ -283,8 +283,8 @@ class Settings(BaseSettings):
     # programowi potrzebny plik — do czasu poprawki wzorców (nexus/agent/piaskownica.py).
     piaskownica_maskuj_sekrety: bool = True
     # Sieć piaskownicy procesu CLI i terminala modułu Kod: „posrednik” — bez sieci hosta,
-    # internet wyłącznie przez pośrednika sieci; „host” — sieć hosta (--share-net), jak przed
-    # KR-2, tylko jako wyjście awaryjne. Każda inna wartość działa jak „posrednik”.
+    # internet wyłącznie przez pośrednika sieci; „host” — sieć hosta (--share-net), tylko jako
+    # wyjście awaryjne. Każda inna wartość działa jak „posrednik”.
     # run_program zawsze idzie przez pośrednika.
     piaskownica_siec: str = "posrednik"
     # Reguły pośrednika sieci piaskownicy: porty, na które łączy (po przecinku; pusto = żaden),

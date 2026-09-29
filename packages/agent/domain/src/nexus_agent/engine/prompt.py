@@ -340,8 +340,8 @@ def system_prompt(subagents: bool, web: bool, max_agents: int) -> str:
     więc ich sekcje nie zależą od ``web`` — są zawsze. Stała sekcja „Środowisko pracy” mówi,
     co widzi i czego nie widzi piaskownica ``run_program``. Na końcu stoi zwięzły indeks programów
     serwera według dziedzin (``programy_serwera.indeks_dla_instrukcji``), budowany z katalogu przy
-    każdym zadaniu: agent pracuje tymi programami, a nie gotowcami (decyzja właściciela
-    z 28.09.2026), a pełną instrukcję programu dociąga narzędziem ``program_instrukcja``.
+    każdym zadaniu: agent pracuje tymi programami, a nie gotowcami, a pełną instrukcję programu
+    dociąga narzędziem ``program_instrukcja``.
     """
     from nexus import biblioteki_serwera, programy_serwera
     from nexus.sciezki_programow import katalog_programu, sciezka_programu

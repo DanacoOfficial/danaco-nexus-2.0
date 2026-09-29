@@ -38,7 +38,7 @@ class BladPrzegladarki(Exception):
 
 #: Zmienne ekranu, których przeglądarka bez okna nie dostaje. Chromium łączy się z podanym
 #: ekranem także w trybie bez okna, a przy zawieszonym wspólnym Xvfb przestaje renderować klatki:
-#: każde kliknięcie czeka wtedy do limitu czasu (28.09.2026, ekran :99 na ns341156).
+#: każde kliknięcie czeka wtedy do limitu czasu.
 ZMIENNE_EKRANU = frozenset({"DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"})
 
 

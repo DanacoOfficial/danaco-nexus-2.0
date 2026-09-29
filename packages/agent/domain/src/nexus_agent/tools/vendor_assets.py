@@ -1,7 +1,7 @@
 """Zasoby z cudzych serwerów ściągnięte do strony użytkownika.
 
-Gotowe szablony wczytują skrypty, arkusze i zdjęcia z CDN-ów — przegląd kolekcji z 20
-września 2026: 48 z 81 zbudowanych szablonów. Każde takie odwołanie ma dwa skutki: strona
+Gotowe szablony wczytują skrypty, arkusze i zdjęcia z CDN-ów — w przeglądzie kolekcji
+48 z 81 zbudowanych szablonów. Każde takie odwołanie ma dwa skutki: strona
 nie działa bez internetu, a przeglądarka odwiedzającego łączy się z cudzym serwerem, więc
 jego adres IP trafia do jego właściciela (patrz rejestr czynności, CZ-15).
 

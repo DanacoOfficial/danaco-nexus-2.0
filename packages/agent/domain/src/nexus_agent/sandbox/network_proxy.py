@@ -1,11 +1,11 @@
 """Pośrednik HTTP(S) dla programów w piaskownicy: internet tak, usługi serwera nie.
 
-Właściciel ustalił 27 września 2026, że programy uruchamiane przez ``run_program`` mają mieć
-wyjście do sieci. Samo ``--share-net`` wpuściłoby je jednak do przestrzeni sieciowej serwera,
-a tam na pętli zwrotnej słuchają usługi bez uwierzytelnienia: baza, Qdrant, Valkey, API Nexusa
-i sąsiednich projektów. Program jednego klienta dostałby drogę do danych wszystkich.
+Programy uruchamiane przez ``run_program`` mają wyjście do sieci. Samo ``--share-net`` wpuściłoby
+je jednak do przestrzeni sieciowej serwera, a tam na pętli zwrotnej słuchają usługi bez
+uwierzytelnienia: baza, Qdrant, Valkey, API Nexusa i sąsiednich projektów. Program jednego
+klienta dostałby drogę do danych wszystkich.
 
-Dlatego piaskownica zostaje bez sieci, a ruch idzie przez ten pośrednik — od KR-2 tą samą drogą
+Dlatego piaskownica zostaje bez sieci, a ruch idzie przez ten pośrednik — tą samą drogą
 (``Lacze``) także proces CLI agenta i terminal modułu Kod. Pośrednik działa poza piaskownicą na
 gnieździe uniksowym, przyjmuje ``CONNECT`` (HTTPS) i zwykłe żądania HTTP, sam rozwiązuje nazwę
 i łączy się wyłącznie z adresem publicznym (``is_global``) na porcie z listy

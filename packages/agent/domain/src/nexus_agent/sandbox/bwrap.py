@@ -22,7 +22,7 @@ Czego nie widać: katalogu z kodem Nexusa, pozostałych projektów na serwerze, 
 domowego producenta, kluczy, wydań, kopii i danych innych kont. Tych ścieżek nie da się
 odczytać ani wymienić, bo w tej przestrzeni montowań nie istnieją.
 
-Sieci hosta też nie widać (KR-2): proces dostaje własną, pustą przestrzeń sieciową, więc usługi
+Sieci hosta też nie widać: proces dostaje własną, pustą przestrzeń sieciową, więc usługi
 na pętli zwrotnej serwera — API, Qdrant, chmura, API Caddy — są poza zasięgiem. Internet idzie
 wyłącznie przez pośrednika sieci (``posrednik_sieci.Lacze``), tą samą drogą dla procesu CLI
 agenta, terminala modułu Kod i ``run_program``. Sieć hosta (``--share-net``) zostaje wyjściem

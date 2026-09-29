@@ -3,7 +3,7 @@
 To nie gotowiec: narzędzie niczego nie wycina. Pokazuje w oknie rozmowy obraz albo pierwszą
 klatkę filmu, czeka, aż człowiek kliknie obiekt (i obszary do pominięcia) albo narysuje
 ramkę, i oddaje agentowi współrzędne w pikselach oryginału. Maskę liczy potem sam agent
-programem ``sam3`` przez ``run_program`` (decyzja właściciela z 28 września 2026).
+programem ``sam3`` przez ``run_program``.
 """
 
 from __future__ import annotations

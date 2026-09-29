@@ -1,7 +1,6 @@
 """Uwagi o witrynie przed publikacją: zasoby z cudzych serwerów, cudzy adres kanoniczny, ścieżki.
 
-Wydzielone 28 września 2026 z narzędzi Web Kitu, kiedy zniknęły ``site_from_kit``
-i ``site_from_template``. Kontrola nie robi pracy za model — mówi przy publikacji
+Kontrola nie robi pracy za model — mówi przy publikacji
 (``site_publish``), co na stronie wysyła adres IP odwiedzającego do cudzych serwerów albo
 wskazuje wyszukiwarce cudzy adres jako prawdziwy.
 """

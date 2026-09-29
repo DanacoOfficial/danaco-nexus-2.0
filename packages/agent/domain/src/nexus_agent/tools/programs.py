@@ -1,8 +1,7 @@
 """Wszystkie programy serwera w rozmowie: spis i uruchamianie w piaskownicy.
 
-Na serwerze stoi ponad 500 programów (``/danaco/programy``), a agent w rozmowie widział tylko
-te, które miały własne narzędzie. Właściciel ustalił 27 września 2026, że Nexus ma mieć
-do użycia wszystkie, a 28 września — że agent nie dostaje gotowców robiących pracę za model:
+Na serwerze stoi ponad 500 programów (``/danaco/programy``). Nexus ma do użycia wszystkie,
+nie tylko te z własnym narzędziem, a agent nie dostaje gotowców robiących pracę za model:
 indeks programów ma w instrukcji (``nexus.agent.prompt``) i sam z nich korzysta tutaj.
 Domykają to trzy narzędzia:
 
@@ -92,7 +91,7 @@ CIEZKIE = (
     "moondream",
     "madlad",
     # Programy bez własnego polecenia: środowisko Pythona albo skrypt w katalogu programu
-    # (serwer zdjął uruchamiacze python-*, moss-tts, comfyui, rife, rvm, wav2lip 28.09.2026).
+    # (serwer nie ma uruchamiaczy python-*, moss-tts, comfyui, rife, rvm ani wav2lip).
     "comfyui",
     "moss_tts",
     "practical-rife",
@@ -104,7 +103,7 @@ CIEZKIE = (
 SRODOWISKA_CIEZKIE = (
     "awatar-", "lektor-", "muzyka-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
 )  # fmt: skip
-#: Te same środowiska w układzie według dziedzin (ns341156): katalog środowiska pod /danaco/programy.
+#: Te same środowiska w układzie według dziedzin: katalog środowiska pod /danaco/programy.
 KATALOGI_CIEZKIE = (
     "wideo/awatary/", "dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "obraz/ocena/",
     "3d/python-3d/", "obraz/python-obrazy/", "obraz/twarze/", "wideo/python-wideo/",
@@ -664,7 +663,7 @@ def _strona_z_katalogu(
         return wynik
     if kod != 0:
         # Skrypt, który wyczyścił strona/ i padł w połowie, zabrałby ze szkicu całą stronę
-        # (próba na przedsionku 28.09.2026: 87 plików). Zmiany wracają tylko po pracy bez błędu.
+        # (w próbie na przedsionku: 87 plików). Zmiany wracają tylko po pracy bez błędu.
         wynik["niezapisane"] = f"program zakończył się kodem {kod} — szkic strony został bez zmian"
         return wynik
     magazyn = site_store(ctx.settings, ctx.owner_id)

@@ -1,14 +1,13 @@
 """Programy serwera a agent: katalog ``/danaco/programy`` i droga do każdego programu.
 
-Na serwerze stoi ponad 500 programów, a agent w rozmowie widział tylko te, które miały własne
-narzędzie w ``nexus.tools`` — reszta była dla niego niewidoczna. 27 września 2026 wyszło to
-w praktyce: model odpowiadał, że nie umie tworzyć muzyki, choć kompozytor stał na serwerze
-od trzech dni. Właściciel ustalił wtedy, że Nexus ma mieć do użycia wszystkie programy serwera,
-a 28 września — że agent nie dostaje gotowców robiących pracę za model: programy zna
-z instrukcji i sam z nich korzysta przez ``run_program``.
+Na serwerze stoi ponad 500 programów. Agent, który widzi tylko programy z własnym narzędziem
+w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (np. tworzyć muzyki),
+choć program do tego stoi na serwerze. Dlatego Nexus ma do użycia wszystkie programy serwera,
+a agent nie dostaje gotowców robiących pracę za model: programy zna z instrukcji i sam z nich
+korzysta przez ``run_program``.
 
-Pełny wykaz z opisem i przykładem każdego programu zajmował w instrukcji ok. 54 tys. znaków,
-więc od przeprowadzki na ns341156 instrukcja ma zwięzły indeks według dziedzin nowego układu
+Pełny wykaz z opisem i przykładem każdego programu zajmowałby w instrukcji ok. 54 tys. znaków,
+więc instrukcja ma zwięzły indeks według dziedzin układu
 ``/danaco/programy`` (``indeks_dla_instrukcji``): nazwa, kilka słów opisu i znacznik pełnej
 instrukcji programu (skilla z ``katalog/skille``), którą agent dociąga narzędziem
 ``program_instrukcja`` dopiero wtedy, gdy chce programu użyć.
@@ -71,7 +70,7 @@ ZASTEPCZE: dict[str, tuple[str, str]] = {
     "ct2-openai-gpt2-converter": ("ct2-gpt2-converter", "Konwertuje model GPT-2 na format CTranslate2."),
 }
 
-#: Usługi, na których działa sam Nexus (ns341156): nie są narzędziami agenta, więc wpis katalogu
+#: Usługi, na których działa sam Nexus: nie są narzędziami agenta, więc wpis katalogu
 #: z programem w tym katalogu — wprost albo przez dowiązanie — pomijamy bez względu na nazwę.
 USLUGI = sciezki_programow.USLUGI
 
@@ -272,9 +271,9 @@ DZIEDZINA_DZIALU = {
     "inne": "system",
 }
 #: Górna granica indeksu w instrukcji (znaki). Opisy skracają się, aż indeks się zmieści.
-# Decyzja właściciela 28.09.2026: granica podniesiona z 14 000, gdy katalog urósł do ok. 1050
-# programów — przy 14 000 nie mieściły się nawet najkrótsze opisy i ok. 40% programów wypadało
-# z instrukcji. Opisów nie usuwa się nigdy (każdy program, także z pakietów systemu i środowisk
+# Przy katalogu ok. 1050 programów i granicy 14 000 nie mieściły się nawet najkrótsze opisy
+# i ok. 40% programów wypadało z instrukcji, stąd 42 000.
+# Opisów nie usuwa się nigdy (każdy program, także z pakietów systemu i środowisk
 # Pythona, ma w indeksie opis); 42 000 mieści opisy ok. 34 znaków. Gdy katalog przerośnie granicę,
 # test prawdziwego katalogu zatrzymuje bramkę wydania i granicę trzeba podnieść (daleko do limitu
 # argumentu CLI).

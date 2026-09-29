@@ -1,9 +1,8 @@
 """Ikony Iconify dla projektów i stron: ponad 400 tys. znaków jako gotowy SVG.
 
-Wydzielone 28 września 2026 z modułu narzędzi kodu i stron, którego pozostałe narzędzia
-(kontrola kodu, audyt, zrzut i odchudzanie plików strony) zniknęły razem z gotowcami:
-agent robi to sam programami serwera przez ``run_program``, z plikami strony w katalogu
-roboczym. Ikony zostały, bo to katalog zasobów, a nie praca za model.
+Kontrolę kodu, audyt, zrzut i odchudzanie plików strony agent robi sam programami serwera
+przez ``run_program``, z plikami strony w katalogu roboczym. Ikony mają własne narzędzie,
+bo to katalog zasobów, a nie praca za model.
 """
 
 from __future__ import annotations

@@ -1,9 +1,7 @@
 """Katalog stron: ponad tysiąc szablonów otwartych, biblioteki bloków i zestaw Danaco Web Kit.
 
-Do 28 września 2026 były tu też ``site_from_kit`` (witryna generowana skryptem z presetu)
-i ``site_from_template`` (gotowa witryna wstawiana do szkicu). Właściciel zdecydował, że
-generator stron znika, a szablony nie są modelowi narzucane: agent sam wybiera szablon
-w kolekcji, ogląda go i układa stronę przez ``run_program`` z parametrem ``strona``. Został
+Generatora stron tu nie ma, a szablony nie są modelowi narzucane: agent sam wybiera szablon
+w kolekcji, ogląda go i układa stronę przez ``run_program`` z parametrem ``strona``. Moduł daje
 katalog — z wyszukiwaniem po całej kolekcji, bo ponad tysiąc pozycji nie mieści się w jednym
 wyniku — a materiał (motywy, sekcje, presety jako treść, szablony aplikacji) leży dalej
 w bibliotece ``web`` programów serwera (``sciezki_programow``).
@@ -95,7 +93,7 @@ def _sekcje(igla: str, limit: int) -> list[dict[str, Any]]:
 
 
 def _kroje() -> list[str]:
-    """Kroje nagłówków zestawu (od 28.09.2026 w ``kit/kroje``, dawniej przy generatorze)."""
+    """Kroje nagłówków zestawu (``kit/kroje``; pozostałe katalogi to starsze układy zestawu)."""
     for kroje in (KIT / "kroje", KIT / "core" / "kroje", KIT / "themes" / "_tools" / "kroje"):
         if not kroje.is_dir():
             continue

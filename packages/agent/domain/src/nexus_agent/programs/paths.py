@@ -1,4 +1,4 @@
-"""Ścieżki programów serwera ns341156.
+"""Ścieżki programów serwera.
 
 Programy leżą w ``/danaco/programy`` według dziedzin (``serwery/tika``, ``kod/node``,
 ``zasoby/web``…), a usługi, na których działa sam Nexus (PostgreSQL, Valkey, Qdrant, FrankenPHP,

@@ -1,6 +1,6 @@
 """Zaznaczenie obiektu myszką przez człowieka: prośba agenta i odpowiedź z okna rozmowy.
 
-Właściciel 28 września 2026: obiekt do wycięcia wskazuje człowiek, a nie agent. Agent
+Obiekt do wycięcia wskazuje człowiek, a nie agent. Agent
 pokazuje zdjęcie albo pierwszą klatkę filmu i prosi „kliknij, co wyciąć”; człowiek klika
 obiekt, obszary do pominięcia albo rysuje ramkę, a współrzędne wracają do agenta, który
 uruchamia ``sam3`` przez ``run_program``.

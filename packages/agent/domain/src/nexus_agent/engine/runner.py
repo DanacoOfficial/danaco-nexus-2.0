@@ -517,7 +517,7 @@ def cli_w_piaskownicy(
 
 
 def siec_hosta(settings: Settings) -> bool:
-    """Czy proces CLI i terminal modułu Kod dostają sieć hosta — wyjście awaryjne KR-2.
+    """Czy proces CLI i terminal modułu Kod dostają sieć hosta — wyjście awaryjne izolacji sieci.
 
     Domyślnie (``NEXUS_PIASKOWNICA_SIEC=posrednik``) piaskownica nie ma sieci hosta, a internet
     idzie przez pośrednika. Sieć hosta włącza wyłącznie wartość ``host`` — literówka nie może

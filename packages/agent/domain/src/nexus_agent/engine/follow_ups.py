@@ -1,8 +1,8 @@
 """Wiadomości dopisane w trakcie pracy agenta („dopiski”).
 
-Do 27 września 2026 rozmowa przyjmowała jedną wiadomość na zadanie: wszystko, co użytkownik
-napisał w czasie pracy agenta, dostawało odmowę 409, a jedyną drogą, żeby coś agentowi
-powiedzieć, było zatrzymanie całego zadania. Silnik agenta (Claude Code CLI z
+Bez dopisków rozmowa przyjmowałaby jedną wiadomość na zadanie: wszystko, co użytkownik
+napisał w czasie pracy agenta, dostawałoby odmowę 409, a jedyną drogą, żeby coś agentowi
+powiedzieć, byłoby zatrzymanie całego zadania. Silnik agenta (Claude Code CLI z
 ``--input-format stream-json``) przyjmuje jednak kolejne wiadomości na wejściu: wplata je
 w bieżącą pracę przy najbliższej granicy kroku (zaraz po wyniku narzędzia), a gdy tura już
 się skończyła, zaczyna od nich następną — sprawdzone na wersji 2.1.270.

@@ -16,10 +16,10 @@ for _info in sorted(pkgutil.iter_modules(__path__), key=lambda item: item.name):
     if _info.name not in HELPERS and not _info.name.startswith("_"):
         importlib.import_module(f"{__name__}.{_info.name}")
 
-#: Narzędzia, których agent nie widzi i nie wywołuje. Właściciel ustalił 28 września 2026, że
-#: agent nie dostaje gotowców robiących pracę za model: ma w instrukcji indeks programów
-#: serwera i sam z nich korzysta przez ``run_program``, z pełnymi możliwościami każdego programu.
-#: Nakładki, z których korzystał tylko agent, zniknęły z kodu. Te poniżej zostają wyłącznie dla
+#: Narzędzia, których agent nie widzi i nie wywołuje. Agent nie dostaje gotowców robiących pracę
+#: za model: ma w instrukcji indeks programów serwera i sam z nich korzysta przez ``run_program``,
+#: z pełnymi możliwościami każdego programu. Nakładek, z których korzystałby tylko agent, w kodzie
+#: nie ma. Te poniżej zostają wyłącznie dla
 #: tych, którzy wołają je wprost: moduł „Obrazy” (tło, gumka, powiększanie), moduł „Tłumacz”
 #: i pokaz dla gości (``nexus.demo.scenariusze``).
 UKRYTE_PRZED_AGENTEM = frozenset(

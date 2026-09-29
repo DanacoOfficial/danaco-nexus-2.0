@@ -1,9 +1,9 @@
 """Biblioteki materiałów serwera w instrukcji agenta: szablony, bloki, ikony, kroje, style, 3D, ruch.
 
-Właściciel ustalił 28 września 2026, że biblioteki dostępne dla modelu mają iść w setki i tysiące
-(szablony, ikony, kroje, style, efekty 3D, przejścia), a zarazem nie mogą być modelowi narzucane:
-model sam wybiera najlepsze. Moduł składa przy każdym zadaniu spis bibliotek z ich wielkością,
-miejscem na dysku i sposobem przeszukania. Niczego nie wybiera za model i nie ustala kolejności
+Biblioteki dostępne dla modelu idą w setki i tysiące (szablony, ikony, kroje, style, efekty 3D,
+przejścia), a zarazem nie są modelowi narzucane: model sam wybiera najlepsze. Moduł składa przy
+każdym zadaniu spis bibliotek z ich wielkością, miejscem na dysku i sposobem przeszukania.
+Niczego nie wybiera za model i nie ustala kolejności
 „najpierw to, potem tamto” — liczby biorą się z dysku, więc nowa paczka jest w spisie od razu.
 """
 
