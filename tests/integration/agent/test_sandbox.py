@@ -445,3 +445,116 @@ def test_profil_cli_pokazuje_tylko_sesje_tego_projektu(tmp_path: Path, monkeypat
     wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
     assert wynik.stdout.split() == [sesje.name, "ZAPISANE", "PROFIL-BEZWZGLEDNY"], wynik.stdout + wynik.stderr
     assert (sesje / "nowa.jsonl").read_text(encoding="utf-8") == "zapis\n"
+
+
+# --- sekrety łańcucha narzędzi (Z24) ------------------------------------------------------
+
+
+def _lancuch_z_sekretami(katalog: Path) -> dict[str, str]:
+    """Atrapa łańcucha narzędzi: pliki z sekretami i pliki potrzebne programom (ścieżka → treść)."""
+    pliki = {
+        "web/sklep/program/.env": "APP_SECRET=tajne\n",
+        "web/sklep/program/.env.example": "APP_SECRET=\n",
+        "web/sklep/program/config/credentials.yml": "klucz: tajne\n",
+        "web/calcom/program/gh.env": "GH_TOKEN=tajne\n",
+        "web/prywatny/.npmrc": "//registry.npmjs.org/:_authToken=tajne\n",
+        "web/plane/program/.npmrc": "node-linker=hoisted\n",
+        "kod/go/go/go.env": "GOTOOLCHAIN=local\n",
+        "obraz/model/tokenizer.json": '{"model": "bpe"}\n',
+        "bezpieczenstwo/semgrep/reguly/secrets/detected-generic-secret.yaml": "rules: []\n",
+        "zasoby/szablon/zrodlo/.env": "NEXT_PUBLIC_ADRES=http://localhost\n",
+        "bin/slowa-kluczowe": "#!/bin/sh\necho frazy\n",
+    }
+    for sciezka, tresc in pliki.items():
+        plik = katalog / sciezka
+        plik.parent.mkdir(parents=True, exist_ok=True)
+        plik.write_text(tresc, encoding="utf-8")
+    (katalog / "bin" / "slowa-kluczowe").chmod(0o755)
+    # Dowiązanie do sekretu: zasłania się sam plik, a dowiązanie nie psuje startu piaskownicy.
+    (katalog / "web" / "sklep" / "program" / "link.env").symlink_to(".env")
+    return pliki
+
+
+def test_piaskownica_maskuje_sekrety_programow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pliki z sekretami łańcucha narzędzi są w piaskownicy puste; pliki potrzebne programom — nie.
+
+    ``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestru i plik ``credentials.yml``
+    znikają z zasięgu agenta. Zostają: ``go.env``, ``tokenizer.json``, ustawienia pnpm w ``.npmrc``,
+    reguły semgrep z „secret” w nazwie, program z „klucz” w nazwie, wzór ``.env.example``
+    i publiczne szablony z ``zasoby``.
+    """
+    lancuch, projekt = tmp_path / "programy", tmp_path / "projekt"
+    projekt.mkdir()
+    pliki = _lancuch_z_sekretami(lancuch)
+    monkeypatch.setattr(piaskownica, "TOOLCHAIN", lancuch)
+    piaskownica.zapomnij_sekrety()
+    try:
+        skrypt = "; ".join(f"printf '%s %s\\n' {sciezka} $(wc -c < {lancuch / sciezka})" for sciezka in pliki)
+        rozmiary = dict(linia.split() for linia in w_piaskownicy(skrypt, projekt).splitlines())
+        zasloniete = {sciezka for sciezka, rozmiar in rozmiary.items() if rozmiar == "0"}
+        assert zasloniete == {
+            "web/sklep/program/.env",
+            "web/sklep/program/config/credentials.yml",
+            "web/calcom/program/gh.env",
+            "web/prywatny/.npmrc",
+        }, rozmiary
+        assert set(rozmiary) == set(pliki)
+        # Przez dowiązanie też widać pusty plik — i dowiązanie nie przerywa startu piaskownicy.
+        assert w_piaskownicy(f"wc -c < {lancuch}/web/sklep/program/link.env", projekt).strip() == "0"
+
+        # Przełącznik wyłącza maskowanie (wyjście awaryjne, gdy wzorzec zabrał plik programowi).
+        monkeypatch.setattr(piaskownica, "maskowanie_wlaczone", lambda: False)
+        assert w_piaskownicy(f"cat {lancuch}/web/sklep/program/.env", projekt).strip() == "APP_SECRET=tajne"
+    finally:
+        piaskownica.zapomnij_sekrety()
+
+
+def test_lista_sekretow_zapamietana_i_odswiezana_w_tle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Start piaskownicy nie czeka na przeszukiwanie łańcucha: lista żyje kilka minut, potem
+    odświeża się w tle, a do tego czasu obowiązuje poprzednia."""
+    import time
+
+    lancuch = tmp_path / "programy"
+    _lancuch_z_sekretami(lancuch)
+    piaskownica.zapomnij_sekrety()
+    try:
+        pierwsza = piaskownica.pliki_sekretow(lancuch)
+        assert lancuch / "web" / "calcom" / "program" / "gh.env" in pierwsza
+        nowy = lancuch / "web" / "nowy" / ".env"
+        nowy.parent.mkdir(parents=True)
+        nowy.write_text("HASLO=x\n", encoding="utf-8")
+        assert piaskownica.pliki_sekretow(lancuch) == pierwsza, "świeża lista z pamięci"
+        monkeypatch.setattr(piaskownica, "SEKRETY_WAZNOSC_S", 0.0)
+        assert piaskownica.pliki_sekretow(lancuch) == pierwsza, "przeterminowana — odświeżenie w tle"
+        for _ in range(100):
+            if nowy in piaskownica.pliki_sekretow(lancuch):
+                break
+            time.sleep(0.05)
+        assert nowy in piaskownica.pliki_sekretow(lancuch)
+    finally:
+        piaskownica.zapomnij_sekrety()
+
+
+@pytest.mark.skipif(
+    not Path("/danaco/programy/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
+)
+def test_programy_lancucha_dzialaja_z_maskowaniem(tmp_path: Path) -> None:
+    """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,
+    a plik ``tokenizer.json`` modelu i ``go.env`` zostają czytelne."""
+    piaskownica.zapomnij_sekrety()
+    tokenizer = next(Path("/danaco/programy/modele").glob("*/tokenizer.json"), None)
+    polecenia = [
+        "/danaco/programy/kod/go/go/bin/go version",
+        "/danaco/programy/kod/node/bin/node --version",
+        "/danaco/programy/kod/python/srodowiska/narzedzia/bin/python3 --version",
+        "test -s /danaco/programy/kod/go/go/go.env && echo GO-ENV",
+    ]
+    if tokenizer is not None:
+        polecenia.append(f"test -s {tokenizer} && echo TOKENIZER")
+    wyjscie = w_piaskownicy(" && ".join(polecenia), tmp_path)
+    assert "go version go" in wyjscie and "GO-ENV" in wyjscie, wyjscie
+    assert "Python 3" in wyjscie and "\nv" in f"\n{wyjscie}", wyjscie
+    if tokenizer is not None:
+        assert "TOKENIZER" in wyjscie

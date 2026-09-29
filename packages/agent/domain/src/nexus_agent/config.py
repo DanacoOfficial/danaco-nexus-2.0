@@ -8,6 +8,7 @@ Agent działa przez Claude Code CLI z własnym profilem projektu
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
@@ -63,6 +64,15 @@ class Settings(BaseSettings):
     # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
     # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
     run_resume_max: int = 10
+    # Pułap kredytów jednego zadania według planu konta, niezależny od salda: pary
+    # „klucz=kredyty” po przecinku — „gosc” (konto próbne bez rejestracji), „probny” (okres
+    # próbny i konto bez opłaconego planu), kod planu z katalogu i „*” dla pozostałych.
+    # Pusto albo 0 = bez pułapu. Strażnik przebiegu zatrzymuje zadanie z powodem „pulap”.
+    pulap_przebiegu: str = ""
+    # Konto próbne (bez rejestracji): krótszy limit czasu zadania i zadania badawczego w minutach;
+    # 0 = jak dla pozostałych kont (run_timeout_minutes, run_timeout_research_minutes).
+    gosc_run_timeout_minutes: int = 0
+    gosc_run_timeout_research_minutes: int = 0
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 
@@ -71,6 +81,11 @@ class Settings(BaseSettings):
     worker_concurrency: int = 24
     tool_threads: int = 8
     upload_limit_mb: int = 2048
+    # Pętle procesu roboczego, które zmieniają wspólne dane (ponawianie zdarzeń Stripe,
+    # wycofywanie publikacji), działają wyłącznie tam, gdzie NEXUS_PETLE_PRODUKCYJNE=1 — czyli
+    # w produkcja.env. Przedsionek dzieli z produkcją bazę, więc bez tego ta sama praca szłaby
+    # dwa razy, z dwóch wersji kodu. Domyślnie wyłączone: brak wpisu to brak pętli.
+    petle_produkcyjne: bool = False
 
     redis_url: str = ""
     qdrant_url: str = "http://127.0.0.1:6335"
@@ -121,12 +136,37 @@ class Settings(BaseSettings):
     session_days: int = 30
     cookie_secure: bool = True
     cookie_domain: str = ""
+    # Nazwa ciasteczka sesji aplikacji. Przedsionek dzieli z produkcją bazę sesji, więc pod tą
+    # samą nazwą uznałby ciasteczko produkcji (domena nadrzędna) za własne — ma więc własną
+    # nazwę i ciasteczko tylko dla swojego hosta (pusta NEXUS_COOKIE_DOMAIN).
+    cookie_name: str = "nexus_session"
+
+    @field_validator("cookie_name")
+    @classmethod
+    def _nazwa_ciasteczka(cls, wartosc: str) -> str:
+        """Pusta nazwa to nazwa domyślna; znaki spoza nazwy ciasteczka zatrzymują start usługi."""
+        nazwa = wartosc.strip() or "nexus_session"
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", nazwa):
+            raise ValueError(f"NEXUS_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
+        return nazwa
     public_url: str = ""
     login_attempts_per_15_min: int = 8
     #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
     #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
     #: „Wejdź bez rejestracji” jest główną drogą wejścia ze strony produktu.
     goscie_na_adres: int = 20
+    # Sól skrótu adresu w liczniku kont próbnych w Valkey (adres IP nie leży tam jawnie).
+    # Pusta — sól wyprowadzona z ustawień instalacji; ustawiona — nie da się jej odgadnąć.
+    goscie_sol: str = ""
+
+    @property
+    def sol_gosci(self) -> str:
+        """Sól licznika kont próbnych: ``NEXUS_GOSCIE_SOL`` albo skrót ustawień tej instalacji."""
+        if self.goscie_sol:
+            return self.goscie_sol
+        import hashlib
+
+        return hashlib.sha256(f"{self.database_url}|{self.data_dir}".encode()).hexdigest()
 
     # --- moduł research ---
     # Pobieranie stron (web_fetch_page, zapis strony w bazie wiedzy): limity i czas oczekiwania.
@@ -222,6 +262,10 @@ class Settings(BaseSettings):
     # Piaskownica procesu CLI (bwrap): agent widzi wyłącznie przestrzeń użytkownika,
     # nie kod Nexusa ani cudze projekty na serwerze. Wyłączać tylko do diagnostyki.
     agent_piaskownica: bool = True
+    # Pliki z sekretami w łańcuchu narzędzi (.env wydań wzorcowych, gh.env, dane logowania do
+    # rejestrów) zasłonięte w piaskownicy pustym plikiem. Wyłączać tylko, gdy maskowanie zabrało
+    # programowi potrzebny plik — do czasu poprawki wzorców (nexus/agent/piaskownica.py).
+    piaskownica_maskuj_sekrety: bool = True
     # Sieć piaskownicy procesu CLI i terminala modułu Kod: „posrednik” — bez sieci hosta,
     # internet wyłącznie przez pośrednika sieci; „host” — sieć hosta (--share-net), jak przed
     # KR-2, tylko jako wyjście awaryjne. Każda inna wartość działa jak „posrednik”.
