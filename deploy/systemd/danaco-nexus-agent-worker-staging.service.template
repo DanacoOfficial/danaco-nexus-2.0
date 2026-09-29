@@ -2,8 +2,8 @@
 Description=Danaco Nexus — proces roboczy przedsionka (test.danaco-nexus.pl)
 Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
 OnFailure=danaco-powiadom@%n.service
-After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service danaco-nexus-valkey-przedsionek.service
-Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service
+After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service @PRZEDSIONEK_VALKEY@
+Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service @PRZEDSIONEK_VALKEY@
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
