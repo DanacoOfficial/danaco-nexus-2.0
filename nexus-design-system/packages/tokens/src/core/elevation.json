@@ -1,0 +1,16 @@
+{
+  "elevation": {
+    "$type": "shadow",
+    "$description": "Poziomy elewacji — odwołania do cieni motywu. Poziom rośnie z odległością od płaszczyzny okna.",
+    "flat": { "$value": "{shadow.1}", "$description": "Karty w siatce New Tab." },
+    "raised": {
+      "$value": "{shadow.2}",
+      "$description": "Karta aktywna, przycisk wciśnięty w pasku."
+    },
+    "floating": {
+      "$value": "{shadow.3}",
+      "$description": "Menu kontekstowe, popover omniboxa, sidebar odpięty."
+    },
+    "modal": { "$value": "{shadow.4}", "$description": "Dialogi." }
+  }
+}

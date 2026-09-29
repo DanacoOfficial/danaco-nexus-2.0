@@ -1,0 +1,50 @@
+{
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "instant": {
+        "$value": { "value": 0, "unit": "ms" },
+        "$description": "Zmiana bez animacji (np. prefers-reduced-motion)."
+      },
+      "fast": {
+        "$value": { "value": 120, "unit": "ms" },
+        "$description": "Hover, focus, przełączniki."
+      },
+      "moderate": {
+        "$value": { "value": 200, "unit": "ms" },
+        "$description": "Menu kontekstowe, podpowiedzi, rozwijanie."
+      },
+      "slow": {
+        "$value": { "value": 280, "unit": "ms" },
+        "$description": "Panele boczne, sidebar, dialogi."
+      },
+      "page": { "$value": { "value": 360, "unit": "ms" }, "$description": "Przejścia widoków." }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.2, 0, 0, 1], "$description": "Ruch w obrębie ekranu." },
+      "enter": { "$value": [0, 0, 0, 1], "$description": "Element wchodzi na ekran (hamowanie)." },
+      "exit": {
+        "$value": [0.3, 0, 1, 1],
+        "$description": "Element opuszcza ekran (przyspieszanie)."
+      },
+      "emphasized": {
+        "$value": [0.3, 0, 0, 1.15],
+        "$description": "Małe elementy z lekkim przestrzeleniem (przypięcie karty)."
+      }
+    },
+    "distance": {
+      "$type": "dimension",
+      "small": { "$value": { "value": 4, "unit": "px" } },
+      "medium": { "$value": { "value": 12, "unit": "px" } },
+      "large": { "$value": { "value": 24, "unit": "px" } }
+    },
+    "stagger": {
+      "$type": "duration",
+      "item": {
+        "$value": { "value": 24, "unit": "ms" },
+        "$description": "Opóźnienie kolejnego elementu listy; maks. 8 elementów."
+      }
+    }
+  }
+}

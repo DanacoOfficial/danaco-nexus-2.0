@@ -1,0 +1,210 @@
+{
+  "$description": "Motyw light: tokeny semantyczne.",
+  "bg": {
+    "$type": "color",
+    "canvas": {
+      "$value": "#f7f7fb",
+      "$description": "Tło okna i strony."
+    },
+    "surface": {
+      "$value": "#ffffff",
+      "$description": "Karty, panele."
+    },
+    "surface-raised": {
+      "$value": "#ffffff",
+      "$description": "Menu, popovery, elementy nad powierzchnią."
+    },
+    "subtle": {
+      "$value": "#eeeef5",
+      "$description": "Pola, zaznaczenie wiersza, hover."
+    },
+    "overlay": {
+      "$value": "#ffffff",
+      "$description": "Dialogi."
+    },
+    "scrim": {
+      "$value": "#16151f",
+      "$description": "Przyciemnienie pod dialogiem (z przezroczystością 40%)."
+    }
+  },
+  "fg": {
+    "$type": "color",
+    "default": {
+      "$value": "#16151f",
+      "$description": "Tekst podstawowy."
+    },
+    "muted": {
+      "$value": "#4e4c63",
+      "$description": "Tekst drugorzędny."
+    },
+    "faint": {
+      "$value": "#5f5d75",
+      "$description": "Tekst pomocniczy, znaczniki czasu."
+    },
+    "on-accent": {
+      "$value": "#ffffff",
+      "$description": "Tekst na tle akcentu."
+    },
+    "accent": {
+      "$value": "#4232c4",
+      "$description": "Linki i tekst w kolorze akcentu."
+    }
+  },
+  "accent": {
+    "$type": "color",
+    "default": {
+      "$value": "#4f3fe0"
+    },
+    "hover": {
+      "$value": "#4232c4"
+    },
+    "active": {
+      "$value": "#3627a6"
+    },
+    "subtle": {
+      "$value": "#eceafe",
+      "$description": "Tło wybranego elementu."
+    },
+    "on-subtle": {
+      "$value": "#3627a6",
+      "$description": "Tekst na tle accent.subtle."
+    }
+  },
+  "border": {
+    "$type": "color",
+    "default": {
+      "$value": "#dcdbe7",
+      "$description": "Separatory dekoracyjne (bez wymogu kontrastu)."
+    },
+    "strong": {
+      "$value": "#7f7d96",
+      "$description": "Obrysy pól i kontrolek (≥ 3:1)."
+    },
+    "focus": {
+      "$value": "#4f3fe0",
+      "$description": "Pierścień fokusu (≥ 3:1)."
+    }
+  },
+  "status": {
+    "$type": "color",
+    "success": {
+      "fg": {
+        "$value": "#1b7a3e"
+      },
+      "bg": {
+        "$value": "#e6f5eb"
+      }
+    },
+    "warning": {
+      "fg": {
+        "$value": "#8a5a00"
+      },
+      "bg": {
+        "$value": "#fff4db"
+      }
+    },
+    "danger": {
+      "fg": {
+        "$value": "#c0262d"
+      },
+      "bg": {
+        "$value": "#fdecec"
+      }
+    },
+    "info": {
+      "fg": {
+        "$value": "#1f5fbf"
+      },
+      "bg": {
+        "$value": "#e7f0fd"
+      }
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "1": {
+      "$value": {
+        "color": "#16151f0f",
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "2": {
+      "$value": {
+        "color": "#16151f1a",
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 2,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 8,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "3": {
+      "$value": {
+        "color": "#16151f24",
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 8,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 24,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "4": {
+      "$value": {
+        "color": "#16151f33",
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 16,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 48,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    }
+  }
+}
