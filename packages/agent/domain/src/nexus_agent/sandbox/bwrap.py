@@ -32,6 +32,7 @@ ograniczają dodatkowo reguły CLI.
 
 from __future__ import annotations
 
+import asyncio
 import functools
 import grp
 import logging
@@ -174,12 +175,12 @@ SEKRETY_ENV_WYJATKI = frozenset({"go.env"})
 SEKRETY_WZORY = (".example", ".sample", ".template", ".dist", ".schema")
 #: ``.npmrc`` zasłaniany tylko z danymi logowania do rejestru.
 NPMRC_LOGOWANIE = re.compile(r"_auth(?:token)?\s*=|_password\s*=|:username\s*=", re.IGNORECASE)
-#: Przeszukiwanie łańcucha: głębokość katalogów, katalogi pomijane, limit czasu i ważność wyniku.
+#: Przeszukiwanie łańcucha: głębokość katalogów, katalogi pomijane i ważność wyniku. Limitu czasu nie ma:
+#: przeszukanie urwane w połowie zostawiałoby pliki z sekretami bez zasłony (pomiar: ok. 0,3 s).
 SEKRETY_GLEBOKOSC = 6
 SEKRETY_POMIJANE = frozenset({"node_modules", ".git", "__pycache__", "site-packages", "dist-packages"})
 #: Katalogi pierwszego poziomu łańcucha bez sekretów do zasłonięcia (patrz wyżej).
 SEKRETY_POMIJANE_KORZEN = frozenset({"zasoby", "modele"})
-SEKRETY_CZAS_S = 30.0
 SEKRETY_WAZNOSC_S = 600.0
 # Katalog z konfiguracją DNS systemd-resolved (``/etc/resolv.conf`` prowadzi do niego).
 DNS_RUNTIME = Path("/run/systemd/resolve")
@@ -267,39 +268,50 @@ def _npmrc_z_logowaniem(sciezka: Path) -> bool:
     return bool(NPMRC_LOGOWANIE.search(tresc))
 
 
-def plik_sekretu(sciezka: Path) -> bool:
-    """Czy plik łańcucha narzędzi jest sekretem do zasłonięcia (wzorce wyżej)."""
-    nazwa = sciezka.name.lower()
+def _sekret_po_nazwie(nazwa: str) -> bool | None:
+    """Rozstrzygnięcie po samej nazwie pliku; ``None`` — o ``.npmrc`` rozstrzyga treść."""
+    nazwa = nazwa.lower()
     if nazwa in SEKRETY_NAZWY:
         return True
     if nazwa.endswith(SEKRETY_WZORY):
         return False
     if (nazwa.endswith(".env") and nazwa not in SEKRETY_ENV_WYJATKI) or nazwa.startswith(".env."):
         return True
-    return nazwa == ".npmrc" and _npmrc_z_logowaniem(sciezka)
+    return None if nazwa == ".npmrc" else False
+
+
+def plik_sekretu(sciezka: Path) -> bool:
+    """Czy plik łańcucha narzędzi jest sekretem do zasłonięcia (wzorce wyżej)."""
+    po_nazwie = _sekret_po_nazwie(sciezka.name)
+    return _npmrc_z_logowaniem(sciezka) if po_nazwie is None else po_nazwie
 
 
 def _szukaj_sekretow(korzen: Path) -> tuple[Path, ...]:
-    """Zwykłe pliki z sekretami w łańcuchu (bez dowiązań), z limitem głębokości i czasu."""
+    """Zwykłe pliki z sekretami w łańcuchu (bez dowiązań), z limitem głębokości.
+
+    Nazwę sprawdza przed wywołaniami systemowymi: kandydatów jest kilkadziesiąt na ponad sto tysięcy
+    plików, a ``stat`` każdego pliku na zimnej pamięci dysku był głównym kosztem przeszukania.
+    """
     start = time.monotonic()
     znalezione: list[Path] = []
     for katalog, podkatalogi, pliki in os.walk(korzen):
-        if time.monotonic() - start > SEKRETY_CZAS_S:
-            logger.warning(
-                "Piaskownica: przeszukiwanie %s przerwane po %.0f s — lista sekretów niepełna.",
-                korzen,
-                SEKRETY_CZAS_S,
-            )
-            break
-        glebokosc = len(Path(katalog).relative_to(korzen).parts)
+        miejsce = Path(katalog)
+        glebokosc = len(miejsce.relative_to(korzen).parts)
         pomijane = SEKRETY_POMIJANE | SEKRETY_POMIJANE_KORZEN if glebokosc == 0 else SEKRETY_POMIJANE
         podkatalogi[:] = (
             [] if glebokosc >= SEKRETY_GLEBOKOSC else [n for n in podkatalogi if n not in pomijane]
         )
         for nazwa in pliki:
-            sciezka = Path(katalog) / nazwa
-            if not sciezka.is_symlink() and sciezka.is_file() and plik_sekretu(sciezka):
-                znalezione.append(sciezka)
+            if _sekret_po_nazwie(nazwa) is False:
+                continue
+            sciezka = miejsce / nazwa
+            try:
+                if not sciezka.is_symlink() and sciezka.is_file() and plik_sekretu(sciezka):
+                    znalezione.append(sciezka)
+            except OSError:
+                # Pliku, którego konto usługi nie sprawdzi (katalog bez prawa przejścia), nie przeczyta
+                # ono też w piaskownicy — jeden taki plik nie może wywrócić całego przeszukania.
+                continue
     logger.info(
         "Piaskownica: %d plików z sekretami w %s zasłoniętych (przeszukanie %.1f s).",
         len(znalezione),
@@ -312,16 +324,25 @@ def _szukaj_sekretow(korzen: Path) -> tuple[Path, ...]:
 _sekrety: dict[Path, tuple[float, tuple[Path, ...]]] = {}
 _sekrety_odswiezane: set[Path] = set()
 _blokada_sekretow = threading.Lock()
+#: Lista sekretów łańcucha przekazana przez workera serwerowi MCP (nowy proces na każde połączenie
+#: CLI) — bez niej pierwsze ``run_program`` każdej sesji przeszukiwałoby łańcuch od nowa. Zmienna,
+#: a nie plik: katalogi zadania są w piaskownicy CLI do zapisu.
+ZMIENNA_SEKRETOW = "NEXUS_SEKRETY_LANCUCHA"
 #: Pierwsze przeszukanie łańcucha idzie raz: równoległe wywołania czekają na jego wynik.
 _pierwsze_przeszukanie = threading.Lock()
 
 
 def _odswiez_sekrety(korzen: Path) -> tuple[Path, ...]:
+    """Przeszukanie i zapis listy. Błąd przeszukania nie zapisuje niczego (dawniej pusta lista na
+    ``SEKRETY_WAZNOSC_S`` — piaskownica bez zasłon): pierwsze wywołanie zgłasza go dalej, więc
+    polecenie piaskownicy nie powstaje, a odświeżenie w tle zostawia poprzednią, pełną listę."""
     try:
         lista = _szukaj_sekretow(korzen)
-    except OSError as blad:
-        logger.warning("Piaskownica: nie udało się przeszukać %s: %s", korzen, blad)
-        lista = ()
+    except BaseException:
+        with _blokada_sekretow:
+            _sekrety_odswiezane.discard(korzen)
+        logger.exception("Piaskownica: nie udało się przeszukać %s — lista sekretów bez zmian.", korzen)
+        raise
     with _blokada_sekretow:
         _sekrety[korzen] = (time.monotonic(), lista)
         _sekrety_odswiezane.discard(korzen)
@@ -331,15 +352,21 @@ def _odswiez_sekrety(korzen: Path) -> tuple[Path, ...]:
 def pliki_sekretow(korzen: Path | None = None) -> tuple[Path, ...]:
     """Pliki z sekretami w łańcuchu narzędzi do zasłonięcia w piaskownicy.
 
-    Pierwsze wywołanie przeszukuje łańcuch (do ``SEKRETY_CZAS_S``); równoległe pierwsze
-    wywołania czekają na to jedno przeszukanie. Kod asynchroniczny woła je w wątku
-    (``asyncio.to_thread``), żeby nie zatrzymać pętli zdarzeń. Potem lista żyje
-    ``SEKRETY_WAZNOSC_S`` i odświeża się w tle, a do tego czasu obowiązuje poprzednia —
-    uruchomienie programu nie czeka na przeszukiwanie. Plik usunięty w międzyczasie
-    wypada z listy (``polecenie`` zasłania wyłącznie istniejące).
+    Pierwsze wywołanie w procesie przeszukuje łańcuch (pomiar: ok. 0,3 s na ciepłej pamięci dysku);
+    równoległe pierwsze wywołania czekają na to jedno przeszukanie. Kod asynchroniczny przygotowuje
+    listę przez ``przygotuj_sekrety`` (w wątku), a procesy rozgrzewają ją przy starcie
+    (``przygotuj``). Potem lista żyje ``SEKRETY_WAZNOSC_S`` i odświeża się w tle, a do tego czasu
+    obowiązuje poprzednia — uruchomienie programu nie czeka na przeszukiwanie. Plik usunięty
+    w międzyczasie wypada z listy (``polecenie`` zasłania wyłącznie istniejące).
     """
     korzen = korzen or TOOLCHAIN
     with _blokada_sekretow:
+        przekazana = os.environ.get(ZMIENNA_SEKRETOW)
+        if korzen == TOOLCHAIN and korzen not in _sekrety and przekazana is not None:
+            _sekrety[korzen] = (
+                time.monotonic(),
+                tuple(Path(sciezka) for sciezka in przekazana.split(os.pathsep) if sciezka),
+            )
         zapis = _sekrety.get(korzen)
         swiezy = zapis is not None and time.monotonic() - zapis[0] < SEKRETY_WAZNOSC_S
         w_tle = zapis is not None and not swiezy and korzen not in _sekrety_odswiezane
@@ -360,6 +387,15 @@ def pliki_sekretow(korzen: Path | None = None) -> tuple[Path, ...]:
     return zapis[1]
 
 
+def sekrety_dla_procesu_mcp() -> dict[str, str]:
+    """Zmienna z listą sekretów łańcucha dla serwera MCP — tylko gdy lista jest pełna i świeża."""
+    with _blokada_sekretow:
+        zapis = _sekrety.get(TOOLCHAIN)
+    if zapis is None or time.monotonic() - zapis[0] >= SEKRETY_WAZNOSC_S:
+        return {}
+    return {ZMIENNA_SEKRETOW: os.pathsep.join(str(sciezka) for sciezka in zapis[1])}
+
+
 def zapomnij_sekrety() -> None:
     """Czyści zapamiętaną listę (następne wywołanie przeszuka łańcuch od nowa)."""
     with _blokada_sekretow:
@@ -372,6 +408,32 @@ def maskowanie_wlaczone() -> bool:
     from nexus.config import get_settings
 
     return get_settings().piaskownica_maskuj_sekrety
+
+
+def przygotuj() -> None:
+    """Rozgrzewka przy starcie procesu (w wątku): sprawdzenie ``bwrap`` i lista sekretów łańcucha.
+
+    Oba kroki są leniwe i synchroniczne — bez rozgrzewki pierwsze polecenie piaskownicy po starcie
+    API albo workera wykonałoby je w pętli zdarzeń i zatrzymało wszystkie żądania procesu.
+    """
+    if not dostepna():
+        return
+    if TOOLCHAIN.is_dir() and maskowanie_wlaczone():
+        pliki_sekretow(TOOLCHAIN)
+
+
+async def przygotuj_sekrety() -> None:
+    """Lista sekretów gotowa, zanim kod asynchroniczny zbuduje polecenie piaskownicy.
+
+    Pierwsze przeszukanie idzie w wątku; gotowa lista (także przeterminowana, którą odświeża wątek
+    w tle) nie kosztuje skoku do wątku.
+    """
+    if not (TOOLCHAIN.is_dir() and maskowanie_wlaczone()):
+        return
+    with _blokada_sekretow:
+        gotowa = TOOLCHAIN in _sekrety
+    if not gotowa:
+        await asyncio.to_thread(pliki_sekretow, TOOLCHAIN)
 
 
 def pusty_plik() -> Path:

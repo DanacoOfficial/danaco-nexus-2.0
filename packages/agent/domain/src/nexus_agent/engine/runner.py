@@ -384,6 +384,7 @@ def srodowisko_mcp(run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid
     """
     return {
         **os.environ,
+        **piaskownica.sekrety_dla_procesu_mcp(),
         "NEXUS_RUN_ID": str(run_id),
         "NEXUS_CONVERSATION_ID": str(conversation_id),
         "NEXUS_OWNER_ID": str(owner_id),
@@ -1302,6 +1303,10 @@ class AgentRunner:
         # jest zapamiętana w procesie, więc wybór ścieżki niżej daje ten sam wynik.
         if state.owner_id != ADMIN_OWNER and not piaskownica_wlaczona(settings):
             raise BrakPiaskownicy()
+        if piaskownica_wlaczona(settings):
+            # Lista sekretów do zasłonięcia gotowa przed mostem MCP i katalogiem zadania: pierwsze
+            # przeszukanie idzie w wątku, a przerwanie tutaj nie zostawia otwartych zasobów.
+            await piaskownica.przygotuj_sekrety()
         session_id, resume, digest = await self._session_for(state, conversation)
         if resume and prompt_po_zmianie:
             prompt = prompt_po_zmianie
@@ -1331,10 +1336,6 @@ class AgentRunner:
                 json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
                 encoding="utf-8",
             )
-            if piaskownica.maskowanie_wlaczone():
-                # Pierwsze przeszukanie łańcucha narzędzi po starcie workera trwa do kilkudziesięciu
-                # sekund — w wątku, żeby nie stanęła pętla zdarzeń i pozostałe zadania tego procesu.
-                await asyncio.to_thread(piaskownica.pliki_sekretow)
             if not siec_hosta(settings):
                 # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
                 # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.

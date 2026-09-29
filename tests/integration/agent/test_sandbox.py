@@ -554,19 +554,111 @@ def test_pierwsze_przeszukanie_sekretow_raz_dla_rownoleglych_wywolan(
         return (korzen / "gh.env",)
 
     monkeypatch.setattr(piaskownica, "_szukaj_sekretow", wolne_przeszukanie)
-    piaskownica.zapomnij_sekrety()
+    # Świeży stan modułu na czas testu (monkeypatch przywraca poprzedni): przy zakleszczeniu sprzątanie
+    # nie czeka na blokadę, którą trzyma zawieszony wątek.
+    monkeypatch.setattr(piaskownica, "_sekrety", {})
+    monkeypatch.setattr(piaskownica, "_sekrety_odswiezane", set())
+    monkeypatch.setattr(piaskownica, "_blokada_sekretow", threading.Lock())
+    monkeypatch.setattr(piaskownica, "_pierwsze_przeszukanie", threading.Lock())
     wyniki: list[tuple[Path, ...]] = []
+    bledy: list[BaseException] = []
+
+    def wywolaj() -> None:
+        try:
+            wyniki.append(piaskownica.pliki_sekretow(lancuch))
+        except BaseException as blad:  # noqa: BLE001 - błąd z wątku ma wyjść w teście, nie zginąć
+            bledy.append(blad)
+
+    # Wątki demoniczne: zakleszczenie oblewa test, zamiast zawiesić pytest (bramkę wydań).
+    watki = [threading.Thread(target=wywolaj, daemon=True) for _ in range(6)]
+    for watek in watki:
+        watek.start()
+    for watek in watki:
+        watek.join(timeout=10)
+    assert not any(watek.is_alive() for watek in watki), "zakleszczenie przy pierwszym przeszukaniu"
+    assert bledy == []
+    assert przeszukania == [lancuch]
+    assert wyniki == [(lancuch / "gh.env",)] * 6
+
+
+def test_blad_przeszukania_nie_zostawia_pustej_listy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Nieudane przeszukanie zapisywało pustą listę na 10 minut — piaskownica bez żadnej zasłony.
+    Teraz błąd wychodzi do wywołującego (polecenie piaskownicy nie powstaje), a lista nie jest zapisana."""
+    lancuch = tmp_path / "programy"
+    przeszukania: list[int] = []
+
+    def przeszukanie(korzen: Path) -> tuple[Path, ...]:
+        przeszukania.append(1)
+        if len(przeszukania) == 1:
+            raise PermissionError("katalog bez prawa odczytu")
+        return (korzen / "a.env",)
+
+    monkeypatch.setattr(piaskownica, "_szukaj_sekretow", przeszukanie)
+    piaskownica.zapomnij_sekrety()
     try:
-        watki = [
-            threading.Thread(target=lambda: wyniki.append(piaskownica.pliki_sekretow(lancuch)))
-            for _ in range(6)
-        ]
-        for watek in watki:
-            watek.start()
-        for watek in watki:
-            watek.join(timeout=10)
-        assert przeszukania == [lancuch]
-        assert wyniki == [(lancuch / "gh.env",)] * 6
+        with pytest.raises(PermissionError):
+            piaskownica.pliki_sekretow(lancuch)
+        assert piaskownica.pliki_sekretow(lancuch) == (lancuch / "a.env",)
+    finally:
+        piaskownica.zapomnij_sekrety()
+
+
+def test_plik_bez_prawa_sprawdzenia_nie_wywraca_przeszukania(tmp_path: Path) -> None:
+    """Katalog z prawem odczytu, ale bez prawa przejścia: ``stat`` jego plików zgłasza EACCES. Taki plik
+    jest pomijany (konto usługi i tak go nie przeczyta), a reszta łańcucha zostaje przeszukana."""
+    import os
+
+    lancuch = tmp_path / "programy"
+    _lancuch_z_sekretami(lancuch)
+    zamkniety = lancuch / "web" / "zamkniety"
+    zamkniety.mkdir()
+    (zamkniety / ".env").write_text("HASLO=x\n", encoding="utf-8")
+    zamkniety.chmod(0o444)
+    try:
+        if os.geteuid() == 0:
+            pytest.skip("root przechodzi przez każdy katalog")
+        lista = piaskownica._szukaj_sekretow(lancuch)
+        assert lancuch / "web" / "calcom" / "program" / "gh.env" in lista
+    finally:
+        zamkniety.chmod(0o755)
+
+
+def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pierwsze przeszukanie w kodzie asynchronicznym (terminal modułu Kod, przebieg CLI) idzie
+    w wątku: w tym czasie pętla zdarzeń obsługuje inne zadania (przegląd P1, V3)."""
+    import asyncio
+    import time
+
+    lancuch = tmp_path / "programy"
+    lancuch.mkdir()
+    monkeypatch.setattr(piaskownica, "TOOLCHAIN", lancuch)
+    monkeypatch.setattr(piaskownica, "maskowanie_wlaczone", lambda: True)
+
+    def wolne(_korzen: Path) -> tuple[Path, ...]:
+        time.sleep(0.5)
+        return ()
+
+    monkeypatch.setattr(piaskownica, "_szukaj_sekretow", wolne)
+    piaskownica.zapomnij_sekrety()
+
+    async def run() -> int:
+        takty = 0
+
+        async def serce() -> None:
+            nonlocal takty
+            while True:
+                await asyncio.sleep(0.05)
+                takty += 1
+
+        zadanie = asyncio.create_task(serce())
+        await piaskownica.przygotuj_sekrety()
+        zadanie.cancel()
+        return takty
+
+    try:
+        assert asyncio.run(run()) >= 5, "pętla zdarzeń stała w czasie przeszukania"
     finally:
         piaskownica.zapomnij_sekrety()
 

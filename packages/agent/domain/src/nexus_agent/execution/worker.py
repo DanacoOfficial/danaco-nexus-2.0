@@ -22,6 +22,7 @@ from datetime import timedelta
 
 from sqlalchemy import select, text, update
 
+from nexus.agent import piaskownica
 from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
 from nexus.db import Conversation, Database, Run, utcnow
@@ -207,6 +208,8 @@ class Worker:
     async def run(self) -> None:
         """Główna pętla procesu roboczego."""
         await self._database.create_schema()
+        # Sprawdzenie bwrap i lista sekretów łańcucha w tle, zanim ruszą przebiegi (też wznowione).
+        asyncio.get_running_loop().run_in_executor(None, piaskownica.przygotuj)
         recovered = await recover_stale_runs(
             self._database, self._worker_id, self._settings.run_resume_max
         )
