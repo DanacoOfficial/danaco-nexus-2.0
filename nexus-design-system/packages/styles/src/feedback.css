@@ -21,6 +21,8 @@
 }
 .nx-progress {
   position: relative;
+  width: 100%;
+  min-width: 120px;
   height: 4px;
   overflow: hidden;
   border-radius: var(--nx-radius-pill);

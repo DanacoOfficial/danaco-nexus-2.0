@@ -1,5 +1,9 @@
 .nx-switch {
   display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   align-items: center;
   gap: var(--nx-space-3);
   color: var(--nx-fg-default);

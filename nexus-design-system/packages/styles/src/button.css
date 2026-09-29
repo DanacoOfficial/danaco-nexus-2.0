@@ -72,3 +72,10 @@
   height: 16px;
   flex: none;
 }
+/* W @nexus/lit ikona przychodzi przez <slot>; reguły shadow DOM obejmują ją tylko przez ::slotted.
+   Osobny blok: w dokumencie bez shadow DOM (React) nieznany selektor unieważniłby całą listę selektorów. */
+.nx-button ::slotted(svg) {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
