@@ -92,6 +92,29 @@ def test_szukanie_po_opisie_bez_polskich_znakow(katalog: dict[str, str]) -> None
     assert "usuniety" not in uruchom(katalog, "dysku").stdout
 
 
+def test_szukanie_po_wszystkich_slowach_frazy(katalog: dict[str, str]) -> None:
+    """Frazy nie ma w całości w żadnym polu — trafia wpis, w którym jest każde jej słowo."""
+    wynik = uruchom(katalog, "scalenie", "pdf")
+    assert wynik.returncode == 0, wynik.stderr
+    assert [wiersz.split()[0] for wiersz in wynik.stdout.splitlines()] == ["pdftk"]
+    rozdzielone = uruchom(katalog, "scalenie", "av1")
+    assert rozdzielone.returncode == 1, "słowa z dwóch różnych wpisów to brak trafienia"
+
+
+def test_literowka_podpowiada_podobna_nazwe(katalog: dict[str, str]) -> None:
+    pelny = uruchom(katalog, "-p", "pdftc")
+    assert pelny.returncode == 1
+    assert "pdftk" in pelny.stderr
+    szukanie = uruchom(katalog, "pdftc")
+    assert szukanie.returncode == 1
+    assert "Podobne nazwy" in szukanie.stderr and "pdftk" in szukanie.stderr
+
+
+def test_opcja_bez_argumentu_konczy_sie_kodem_2(katalog: dict[str, str]) -> None:
+    assert uruchom(katalog, "-p").returncode == 2
+    assert uruchom(katalog, "-d").returncode == 2
+
+
 def test_pelny_wpis_z_instrukcja_ze_skilla(katalog: dict[str, str]) -> None:
     wynik = uruchom(katalog, "-p", "ffmpeg9")
     assert wynik.returncode == 0, wynik.stderr
