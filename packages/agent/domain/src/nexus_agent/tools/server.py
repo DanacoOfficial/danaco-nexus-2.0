@@ -186,7 +186,11 @@ class ToolServer:
 def main() -> None:
     """Punkt wejścia serwera MCP."""
     settings = get_settings()
-    configure_logging(settings.logi_dir, "mcp", logging.WARNING, console=False, rotate=False)
+    # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
+    # NEXUS_LOGI_MCP_DNI dniach (retencja dzienników — decyzja D18).
+    configure_logging(
+        settings.logi_dir, "mcp", logging.WARNING, console=False, rotate=False, dni=settings.logi_mcp_dni
+    )
     asyncio.run(ToolServer().serve())
 
 
