@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nexus One">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b5acff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="#1b1a23"/>
+  <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="23.25" fill="none" stroke="#34333f" stroke-width="1.5"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#beam)"/>
+</svg>

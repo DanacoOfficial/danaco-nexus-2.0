@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nexus One">
+  <circle cx="50" cy="50" r="48" fill="#1b1a23" stroke="#34333f" stroke-width="1.5"/>
+  <g stroke="#9a8fff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#b5acff"/>
+  <circle cx="72" cy="64" r="9" fill="#b5acff"/>
+</svg>

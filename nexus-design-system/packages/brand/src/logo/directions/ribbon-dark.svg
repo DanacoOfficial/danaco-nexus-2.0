@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nexus One">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#9a8fff"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#6fe3f0" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#7465f5"/>
+</svg>

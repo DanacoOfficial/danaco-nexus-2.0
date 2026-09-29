@@ -1,0 +1,510 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880"><rect x="0" y="0" width="600" height="220" fill="#f7f7fb"/>
+        <text x="24" y="36" font-family="Inter" font-weight="600" font-size="18" fill="#16151f">monogram · light</text>
+        <g transform="translate(24 172) scale(0.16) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-light-0-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#3627a6"/>
+    </linearGradient>
+    <linearGradient id="monogram-light-0-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#monogram-light-0-tile)"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-light-0-beam)"/>
+</g>
+<g transform="translate(60 156) scale(0.32) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-light-1-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#3627a6"/>
+    </linearGradient>
+    <linearGradient id="monogram-light-1-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#monogram-light-1-tile)"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-light-1-beam)"/>
+</g>
+<g transform="translate(112 124) scale(0.64) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-light-2-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#3627a6"/>
+    </linearGradient>
+    <linearGradient id="monogram-light-2-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#monogram-light-2-tile)"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-light-2-beam)"/>
+</g>
+<g transform="translate(196 60) scale(1.28) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-light-3-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#3627a6"/>
+    </linearGradient>
+    <linearGradient id="monogram-light-3-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#monogram-light-3-tile)"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-light-3-beam)"/>
+</g><rect x="330" y="70" width="240" height="36" rx="8" fill="#ffffff"/>
+        <g transform="translate(342 80) scale(0.16) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-light-tab-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#3627a6"/>
+    </linearGradient>
+    <linearGradient id="monogram-light-tab-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#monogram-light-tab-tile)"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-light-tab-beam)"/>
+</g>
+        <text x="368" y="93" font-family="Inter" font-size="13" fill="#16151f">Nowa karta</text><rect x="330" y="126" width="240" height="64" rx="16" fill="#dcdbe7"/>
+        <g transform="translate(426 134) scale(0.48) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-light-dock-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#3627a6"/>
+    </linearGradient>
+    <linearGradient id="monogram-light-dock-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#monogram-light-dock-tile)"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#ffffff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-light-dock-beam)"/>
+</g>
+<rect x="600" y="0" width="600" height="220" fill="#121118"/>
+        <text x="624" y="36" font-family="Inter" font-weight="600" font-size="18" fill="#f2f1f8">monogram · dark</text>
+        <g transform="translate(624 172) scale(0.16) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-dark-0-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b5acff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="#1b1a23"/>
+  <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="23.25" fill="none" stroke="#34333f" stroke-width="1.5"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-dark-0-beam)"/>
+</g>
+<g transform="translate(660 156) scale(0.32) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-dark-1-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b5acff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="#1b1a23"/>
+  <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="23.25" fill="none" stroke="#34333f" stroke-width="1.5"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-dark-1-beam)"/>
+</g>
+<g transform="translate(712 124) scale(0.64) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-dark-2-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b5acff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="#1b1a23"/>
+  <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="23.25" fill="none" stroke="#34333f" stroke-width="1.5"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-dark-2-beam)"/>
+</g>
+<g transform="translate(796 60) scale(1.28) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-dark-3-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b5acff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="#1b1a23"/>
+  <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="23.25" fill="none" stroke="#34333f" stroke-width="1.5"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-dark-3-beam)"/>
+</g><rect x="930" y="70" width="240" height="36" rx="8" fill="#24232e"/>
+        <g transform="translate(942 80) scale(0.16) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-dark-tab-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b5acff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="#1b1a23"/>
+  <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="23.25" fill="none" stroke="#34333f" stroke-width="1.5"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-dark-tab-beam)"/>
+</g>
+        <text x="968" y="93" font-family="Inter" font-size="13" fill="#f2f1f8">Nowa karta</text><rect x="930" y="126" width="240" height="64" rx="16" fill="#2c2b38"/>
+        <g transform="translate(1026 134) scale(0.48) translate(0 0)">
+  <defs>
+    <linearGradient id="monogram-dark-dock-beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b5acff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="#1b1a23"/>
+  <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="23.25" fill="none" stroke="#34333f" stroke-width="1.5"/>
+  <rect x="25" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <rect x="61" y="23" width="14" height="54" rx="4" fill="#9a8fff"/>
+  <path d="M25 27a4 4 0 0 1 4-4h6.5a4 4 0 0 1 3.3 1.8L75 73v0a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-3.3-1.8L25 27z" fill="url(#monogram-dark-dock-beam)"/>
+</g>
+<rect x="0" y="220" width="600" height="220" fill="#f7f7fb"/>
+        <text x="24" y="256" font-family="Inter" font-weight="600" font-size="18" fill="#16151f">node · light</text>
+        <g transform="translate(24 392) scale(0.16) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#4f3fe0"/>
+  <g stroke="#ffffff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#ffffff"/>
+  <circle cx="72" cy="64" r="9" fill="#ffffff"/>
+</g>
+<g transform="translate(60 376) scale(0.32) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#4f3fe0"/>
+  <g stroke="#ffffff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#ffffff"/>
+  <circle cx="72" cy="64" r="9" fill="#ffffff"/>
+</g>
+<g transform="translate(112 344) scale(0.64) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#4f3fe0"/>
+  <g stroke="#ffffff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#ffffff"/>
+  <circle cx="72" cy="64" r="9" fill="#ffffff"/>
+</g>
+<g transform="translate(196 280) scale(1.28) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#4f3fe0"/>
+  <g stroke="#ffffff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#ffffff"/>
+  <circle cx="72" cy="64" r="9" fill="#ffffff"/>
+</g><rect x="330" y="290" width="240" height="36" rx="8" fill="#ffffff"/>
+        <g transform="translate(342 300) scale(0.16) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#4f3fe0"/>
+  <g stroke="#ffffff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#ffffff"/>
+  <circle cx="72" cy="64" r="9" fill="#ffffff"/>
+</g>
+        <text x="368" y="313" font-family="Inter" font-size="13" fill="#16151f">Nowa karta</text><rect x="330" y="346" width="240" height="64" rx="16" fill="#dcdbe7"/>
+        <g transform="translate(426 354) scale(0.48) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#4f3fe0"/>
+  <g stroke="#ffffff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#ffffff"/>
+  <circle cx="72" cy="64" r="9" fill="#ffffff"/>
+</g>
+<rect x="600" y="220" width="600" height="220" fill="#121118"/>
+        <text x="624" y="256" font-family="Inter" font-weight="600" font-size="18" fill="#f2f1f8">node · dark</text>
+        <g transform="translate(624 392) scale(0.16) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#1b1a23" stroke="#34333f" stroke-width="1.5"/>
+  <g stroke="#9a8fff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#b5acff"/>
+  <circle cx="72" cy="64" r="9" fill="#b5acff"/>
+</g>
+<g transform="translate(660 376) scale(0.32) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#1b1a23" stroke="#34333f" stroke-width="1.5"/>
+  <g stroke="#9a8fff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#b5acff"/>
+  <circle cx="72" cy="64" r="9" fill="#b5acff"/>
+</g>
+<g transform="translate(712 344) scale(0.64) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#1b1a23" stroke="#34333f" stroke-width="1.5"/>
+  <g stroke="#9a8fff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#b5acff"/>
+  <circle cx="72" cy="64" r="9" fill="#b5acff"/>
+</g>
+<g transform="translate(796 280) scale(1.28) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#1b1a23" stroke="#34333f" stroke-width="1.5"/>
+  <g stroke="#9a8fff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#b5acff"/>
+  <circle cx="72" cy="64" r="9" fill="#b5acff"/>
+</g><rect x="930" y="290" width="240" height="36" rx="8" fill="#24232e"/>
+        <g transform="translate(942 300) scale(0.16) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#1b1a23" stroke="#34333f" stroke-width="1.5"/>
+  <g stroke="#9a8fff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#b5acff"/>
+  <circle cx="72" cy="64" r="9" fill="#b5acff"/>
+</g>
+        <text x="968" y="313" font-family="Inter" font-size="13" fill="#f2f1f8">Nowa karta</text><rect x="930" y="346" width="240" height="64" rx="16" fill="#2c2b38"/>
+        <g transform="translate(1026 354) scale(0.48) translate(0 0)">
+  <circle cx="50" cy="50" r="48" fill="#1b1a23" stroke="#34333f" stroke-width="1.5"/>
+  <g stroke="#9a8fff" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="26" x2="28" y2="64"/>
+    <line x1="50" y1="26" x2="72" y2="64"/>
+    <line x1="28" y1="64" x2="72" y2="64"/>
+  </g>
+  <circle cx="50" cy="26" r="9" fill="#6fe3f0"/>
+  <circle cx="28" cy="64" r="9" fill="#b5acff"/>
+  <circle cx="72" cy="64" r="9" fill="#b5acff"/>
+</g>
+<rect x="0" y="440" width="600" height="220" fill="#f7f7fb"/>
+        <text x="24" y="476" font-family="Inter" font-weight="600" font-size="18" fill="#16151f">portal · light</text>
+        <g transform="translate(24 612) scale(0.16) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-light-0-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#14b8cc"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-light-0-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#ffffff" stroke-width="9"/>
+</g>
+<g transform="translate(60 596) scale(0.32) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-light-1-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#14b8cc"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-light-1-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#ffffff" stroke-width="9"/>
+</g>
+<g transform="translate(112 564) scale(0.64) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-light-2-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#14b8cc"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-light-2-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#ffffff" stroke-width="9"/>
+</g>
+<g transform="translate(196 500) scale(1.28) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-light-3-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#14b8cc"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-light-3-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#ffffff" stroke-width="9"/>
+</g><rect x="330" y="510" width="240" height="36" rx="8" fill="#ffffff"/>
+        <g transform="translate(342 520) scale(0.16) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-light-tab-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#14b8cc"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-light-tab-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#ffffff" stroke-width="9"/>
+</g>
+        <text x="368" y="533" font-family="Inter" font-size="13" fill="#16151f">Nowa karta</text><rect x="330" y="566" width="240" height="64" rx="16" fill="#dcdbe7"/>
+        <g transform="translate(426 574) scale(0.48) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-light-dock-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7465f5"/>
+      <stop offset="1" stop-color="#14b8cc"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-light-dock-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#ffffff" stroke-width="9"/>
+</g>
+<rect x="600" y="440" width="600" height="220" fill="#121118"/>
+        <text x="624" y="476" font-family="Inter" font-weight="600" font-size="18" fill="#f2f1f8">portal · dark</text>
+        <g transform="translate(624 612) scale(0.16) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-dark-0-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a8fff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-dark-0-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#121118" stroke-width="9"/>
+</g>
+<g transform="translate(660 596) scale(0.32) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-dark-1-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a8fff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-dark-1-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#121118" stroke-width="9"/>
+</g>
+<g transform="translate(712 564) scale(0.64) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-dark-2-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a8fff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-dark-2-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#121118" stroke-width="9"/>
+</g>
+<g transform="translate(796 500) scale(1.28) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-dark-3-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a8fff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-dark-3-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#121118" stroke-width="9"/>
+</g><rect x="930" y="510" width="240" height="36" rx="8" fill="#24232e"/>
+        <g transform="translate(942 520) scale(0.16) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-dark-tab-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a8fff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-dark-tab-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#121118" stroke-width="9"/>
+</g>
+        <text x="968" y="533" font-family="Inter" font-size="13" fill="#f2f1f8">Nowa karta</text><rect x="930" y="566" width="240" height="64" rx="16" fill="#2c2b38"/>
+        <g transform="translate(1026 574) scale(0.48) translate(0 0)">
+  <defs>
+    <linearGradient id="portal-dark-dock-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a8fff"/>
+      <stop offset="1" stop-color="#6fe3f0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#portal-dark-dock-ring)" fill-rule="evenodd" d="M50 4a46 46 0 1 1 0 92a46 46 0 0 1 0-92zm0 20a26 26 0 1 0 0 52a26 26 0 0 0 0-52z"/>
+  <path d="M18 88 L88 18" stroke="#121118" stroke-width="9"/>
+</g>
+<rect x="0" y="660" width="600" height="220" fill="#f7f7fb"/>
+        <text x="24" y="696" font-family="Inter" font-weight="600" font-size="18" fill="#16151f">ribbon · light</text>
+        <g transform="translate(24 832) scale(0.16) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#4f3fe0"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#14b8cc" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#3627a6"/>
+</g>
+<g transform="translate(60 816) scale(0.32) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#4f3fe0"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#14b8cc" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#3627a6"/>
+</g>
+<g transform="translate(112 784) scale(0.64) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#4f3fe0"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#14b8cc" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#3627a6"/>
+</g>
+<g transform="translate(196 720) scale(1.28) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#4f3fe0"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#14b8cc" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#3627a6"/>
+</g><rect x="330" y="730" width="240" height="36" rx="8" fill="#ffffff"/>
+        <g transform="translate(342 740) scale(0.16) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#4f3fe0"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#14b8cc" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#3627a6"/>
+</g>
+        <text x="368" y="753" font-family="Inter" font-size="13" fill="#16151f">Nowa karta</text><rect x="330" y="786" width="240" height="64" rx="16" fill="#dcdbe7"/>
+        <g transform="translate(426 794) scale(0.48) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#4f3fe0"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#14b8cc" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#3627a6"/>
+</g>
+<rect x="600" y="660" width="600" height="220" fill="#121118"/>
+        <text x="624" y="696" font-family="Inter" font-weight="600" font-size="18" fill="#f2f1f8">ribbon · dark</text>
+        <g transform="translate(624 832) scale(0.16) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#9a8fff"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#6fe3f0" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#7465f5"/>
+</g>
+<g transform="translate(660 816) scale(0.32) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#9a8fff"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#6fe3f0" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#7465f5"/>
+</g>
+<g transform="translate(712 784) scale(0.64) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#9a8fff"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#6fe3f0" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#7465f5"/>
+</g>
+<g transform="translate(796 720) scale(1.28) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#9a8fff"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#6fe3f0" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#7465f5"/>
+</g><rect x="930" y="730" width="240" height="36" rx="8" fill="#24232e"/>
+        <g transform="translate(942 740) scale(0.16) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#9a8fff"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#6fe3f0" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#7465f5"/>
+</g>
+        <text x="968" y="753" font-family="Inter" font-size="13" fill="#f2f1f8">Nowa karta</text><rect x="930" y="786" width="240" height="64" rx="16" fill="#2c2b38"/>
+        <g transform="translate(1026 794) scale(0.48) translate(0 0)">
+  <path d="M14 86V22c0-5 6-7 9-3l29 38V14h16v64c0 5-6 7-9 3L30 43v43z" fill="#9a8fff"/>
+  <path d="M30 43l29 38c3 4 9 2 9-3V57L41 22c-3-4-11-2-11 3z" fill="#6fe3f0" opacity="0.9"/>
+  <path d="M68 14h18v64l-18-21z" fill="#7465f5"/>
+</g></svg>
