@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from nexus.platnosci.uprawnienia import LimitPrzekroczony
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus.tworczy.strony import SiteError, SiteStore, check_file_path, site_store
 from nexus.tworczy.uwagi_witryny import uwagi_witryny as _uwagi_witryny
@@ -176,6 +175,10 @@ zanim potwierdzi.""",
     SiteVersionInput,
 )
 def site_publish(ctx: ToolContext, args: SiteVersionInput) -> ToolResult:
+    # Import w funkcji: pakiet narzędzi ładuje się już przy imporcie nexus.api.auth (chmura),
+    # a pakiet płatności importuje auth — import na poziomie modułu zamykał cykl i usługa nie wstawała.
+    from nexus.platnosci.uprawnienia import LimitPrzekroczony
+
     store = _store(ctx)
     try:
         if not (store.draft_dir(args.site) / "index.html").is_file():
