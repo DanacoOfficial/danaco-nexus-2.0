@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
+from nexus.platnosci.uprawnienia import LimitPrzekroczony
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus.tworczy.strony import SiteError, SiteStore, check_file_path, site_store
 from nexus.tworczy.uwagi_witryny import uwagi_witryny as _uwagi_witryny
@@ -179,12 +180,17 @@ def site_publish(ctx: ToolContext, args: SiteVersionInput) -> ToolResult:
     try:
         if not (store.draft_dir(args.site) / "index.html").is_file():
             raise ToolError("Strona nie ma pliku index.html – najpierw go utwórz.")
+        # Plan konta bez miejsca na publikację: agent mówi o tym od razu, zamiast zapowiadać
+        # publikację, której zatwierdzenie w module Strony i tak skończy się odmową.
+        ctx.sprawdz_publikacje(args.site)
         # Publikacja jest chwilą, w której odwołania do cudzych serwerów zaczynają dotyczyć
         # odwiedzających, a nie tylko szkicu. Użytkownik ma to usłyszeć przed kliknięciem.
         uwagi = _uwagi_witryny(store.draft_dir(args.site))
         store.request_publish(args.site, args.note)
     except SiteError as error:
         raise ToolError(str(error)) from error
+    except LimitPrzekroczony as error:
+        raise ToolError(f"{error} Przekaż to użytkownikowi — prośba o publikację nie powstała.") from error
     dane = {"status": "czeka_na_potwierdzenie", "public_url": f"/s/{args.site.strip().lower()}/"}
     if uwagi:
         dane["do_sprzatniecia"] = uwagi

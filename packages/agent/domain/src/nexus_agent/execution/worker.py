@@ -29,6 +29,7 @@ from nexus.events import QUEUE_CHANNEL, EventBus
 from nexus.logging_setup import configure_logging
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konto_rozliczeniowe
+from nexus.platnosci.publikacja import wycofaj_ponad_limit
 from nexus.platnosci.zdarzenia import PONAWIANIE_CO_SEKUND, ponow_zdarzenia
 from nexus.portal import kolejka_poczty
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
@@ -46,6 +47,8 @@ SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
 # Kolejka poczty (wiadomości ze zdarzeń Stripe, grupy i dostępu) — osobna pętla, żeby zajęte
 # miejsca na przebiegi agenta nie wstrzymywały wysyłki.
 KOLEJKA_POCZTY_CO_SEKUND = 10.0
+# Publikacje stron ponad limit planu: karencja liczy się w dniach, godzina wystarcza.
+WYCOFANIE_STRON_CO_SEKUND = 3600.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +69,9 @@ class PetlaProdukcyjna:
 PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
     # Zdarzenia webhooka Stripe z błędem albo osierocone (proces przerwany w trakcie).
     PetlaProdukcyjna("ponawianie zdarzeń Stripe", PONAWIANIE_CO_SEKUND, ponow_zdarzenia),
+    # Publikacje stron ponad limit planu (wygasły albo niższy plan): zapowiedź, po karencji
+    # wycofanie. Bez NEXUS_STRONY_LIMITY krok nic nie robi.
+    PetlaProdukcyjna("wycofanie stron ponad limit planu", WYCOFANIE_STRON_CO_SEKUND, wycofaj_ponad_limit),
 )
 
 

@@ -1,13 +1,55 @@
-"""Konfiguracja dziennika zdarzeń: konsola (journald) i plik z rotacją."""
+"""Konfiguracja dziennika zdarzeń: konsola (journald) i plik z rotacją — bez pełnych adresów e-mail.
+
+Dziennik aplikacji czyta każdy, kto diagnozuje serwer, a pliki i journald żyją dłużej niż
+sprawa, której dotyczą. Adres e-mail klienta nie jest w nim potrzebny: wpis podaje identyfikator
+skrzynki albo konta (wystarcza do odnalezienia rekordu w bazie) i adres w postaci ``j***@firma.pl``
+— domena zostaje, bo pomaga w diagnostyce poczty. Miejsca, które piszą o skrzynkach i poczcie,
+maskują adresy same (``maskuj_adres``, ``bez_adresow``); formatowanie wpisów maskuje dodatkowo
+wszystko, co przeszło inną drogą, także ślad wyjątku (komunikaty serwera SMTP i błędy bazy danych
+powtarzają adresy odbiorców).
+"""
 
 from __future__ import annotations
 
 import logging
+import re
+import traceback
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 NOISY_LOGGERS = ("httpx", "httpcore", "urllib3", "PIL", "multipart", "qdrant_client")
+
+#: Adres e-mail w dowolnym tekście. Ostatni człon domeny z samych liter (albo ``xn--``), żeby
+#: ``pakiet@1.2.3`` nie wyglądał jak adres. Część lokalna zaczyna się literą albo cyfrą i nie ma
+#: znaków adresu URL (``=``, ``/``, ``?``): ``?email=jan@firma.pl`` i ``'jan@firma.pl'`` (zapis
+#: parametrów zapytania w błędzie bazy danych) zachowują nazwę parametru i cudzysłów.
+ADRES_EMAIL = re.compile(r"\w[\w.+'-]*@(?:[\w-]+\.)+(?:[^\W\d_]{2,}|xn--[\w-]+)\b")
+
+
+def maskuj_adres(adres: str) -> str:
+    """``jan.kowalski@firma.pl`` → ``j***@firma.pl``; tekst bez części lokalnej albo domeny → ``***``."""
+    lokalna, malpa, domena = (adres or "").strip().rpartition("@")
+    if not malpa or not lokalna or not domena:
+        return "***"
+    return f"{lokalna[0]}***@{domena}"
+
+
+def bez_adresow(tekst: object) -> str:
+    """Tekst (błąd serwera poczty, wyjątek) z każdym adresem e-mail zamaskowanym."""
+    return ADRES_EMAIL.sub(lambda trafienie: maskuj_adres(trafienie.group(0)), str(tekst))
+
+
+def slad_bez_adresow(blad: BaseException) -> str:
+    """Ślad wyjątku (wpis wieloliniowy) z zamaskowanymi adresami — zamiast ``logger.exception``."""
+    return bez_adresow("".join(traceback.format_exception(blad)).rstrip())
+
+
+class FormatBezAdresow(logging.Formatter):
+    """Wpis dziennika z zamaskowanymi adresami e-mail — także w śladzie wyjątku."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        return bez_adresow(super().format(record))
 
 
 def configure_logging(
@@ -19,7 +61,7 @@ def configure_logging(
     uruchamiane wielokrotnie równolegle (serwer MCP) dopisują bez rotacji.
     """
     directory.mkdir(parents=True, exist_ok=True)
-    formatter = logging.Formatter(LOG_FORMAT)
+    formatter = FormatBezAdresow(LOG_FORMAT)
     root = logging.getLogger()
     root.handlers.clear()
     if console:

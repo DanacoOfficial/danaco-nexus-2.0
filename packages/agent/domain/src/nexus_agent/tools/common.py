@@ -169,14 +169,20 @@ def _otworz_blokade(plik: str) -> int:
     ``/dev/shm`` ma bit sticky, a przy ``fs.protected_regular`` jądro odmawia otwarcia
     z ``O_CREAT`` pliku innego konta, choć prawa na to pozwalają. Tak kolejka przestała
     działać dla usługi, gdy plik założyła sesja administratora. Bez ``O_CREAT`` otwarcie
-    istniejącego pliku przechodzi, a nowy dostaje prawa 0666 niezależnie od umask.
+    istniejącego pliku przechodzi.
+
+    Nowy plik dostaje prawa 0644 niezależnie od umask. ``flock`` działa na deskryptorze
+    otwartym tylko do odczytu, więc pozostałym kontom (produkcja, przedsionek, sesja
+    administratora) wystarcza prawo odczytu. Zapisu do wspólnego pliku w ``/dev/shm`` żadne
+    z nich nie potrzebuje, a prawa 0666 pozwalały na to każdemu kontu serwera. Blokada zostaje
+    w ``/dev/shm``: ``RuntimeDirectory`` albo ``/run`` rozdzieliłyby wspólną kolejkę na osobne.
     """
     try:
         return os.open(plik, os.O_RDONLY)
     except FileNotFoundError:
-        uchwyt = os.open(plik, os.O_RDONLY | os.O_CREAT, 0o666)
+        uchwyt = os.open(plik, os.O_RDONLY | os.O_CREAT, 0o644)
         with contextlib.suppress(OSError):
-            os.fchmod(uchwyt, 0o666)
+            os.fchmod(uchwyt, 0o644)
         return uchwyt
 
 

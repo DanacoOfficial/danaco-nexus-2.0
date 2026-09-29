@@ -98,6 +98,7 @@ class ToolContext:
         mark_indexed: Callable[[uuid.UUID], None] | None = None,
         owner_id: uuid.UUID | None = None,
         zdarzenie: Callable[[str, dict[str, Any]], None] | None = None,
+        sprawdz_publikacje: Callable[[str], None] | None = None,
     ) -> None:
         self.settings = settings
         self.run_id = run_id
@@ -109,6 +110,10 @@ class ToolContext:
         self._progress = progress
         self._mark_indexed = mark_indexed
         self._zdarzenie = zdarzenie
+        # Kontrola limitu publikacji stron planu konta (``platnosci.publikacja``); podaje ją
+        # serwer MCP, który ma bazę danych. Bez niej (testy, moduły okna) kontroli nie ma tutaj —
+        # i tak wykonuje ją trasa publikacji.
+        self._sprawdz_publikacje = sprawdz_publikacje
         settings.work_dir.mkdir(parents=True, exist_ok=True)
         self.work_dir = Path(tempfile.mkdtemp(prefix=f"run_{run_id.hex[:8]}_", dir=settings.work_dir))
 
@@ -135,6 +140,11 @@ class ToolContext:
             return False
         self._zdarzenie(typ, dane)
         return True
+
+    def sprawdz_publikacje(self, adres: str) -> None:
+        """Czy plan konta pozwala opublikować stronę; ponad limit — ``LimitPrzekroczony``."""
+        if self._sprawdz_publikacje is not None:
+            self._sprawdz_publikacje(adres)
 
     def mark_indexed(self, file_id: uuid.UUID) -> None:
         """Odnotowuje zaindeksowanie pliku w bazie wiedzy."""

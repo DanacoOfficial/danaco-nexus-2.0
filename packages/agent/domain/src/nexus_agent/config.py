@@ -312,6 +312,14 @@ class Settings(BaseSettings):
     # --- moduł tworczy ---
     # Strony WWW (Twórca stron): limit rozmiaru jednej strony.
     tworczy_site_max_mb: int = 200
+    # Ile stron konto może mieć opublikowanych naraz według planu (``platnosci.publikacja``):
+    # pary „klucz=liczba” po przecinku — kod planu z katalogu, „probny” (okres próbny, konto
+    # próbne i konto bez opłaconego planu; bez wpisu 0) i „*” dla planów bez własnego wpisu
+    # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja D13).
+    strony_limity: str = ""
+    # Po ilu dniach od wykrycia publikacja ponad limit planu (plan wygasł albo zmienił się na
+    # niższy) jest wycofywana; do tego czasu moduł Strony podaje datę wycofania.
+    strony_karencja_dni: int = 14
     # Usuwanie tła obrazów: uruchamiacz rembg i model (pusty = domyślny model rembg).
     tworczy_rembg_bin: str = "/danaco/programy/bin/rembg"
     tworczy_rembg_model: str = ""

@@ -188,6 +188,48 @@ def test_ciezkie_programy_ida_przez_kolejke() -> None:
     assert not _ciezki("python (dzwiek)", "florence2_opis.py")
 
 
+def test_blokada_modeli_prawa_0644(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Plik blokady ciężkich modeli powstaje z prawami 0644 bez względu na umask.
+
+    ``flock`` działa na deskryptorze tylko do odczytu, więc inne konto (przedsionek, sesja
+    administratora) staje w tej samej kolejce bez prawa zapisu do wspólnego pliku w ``/dev/shm``.
+    """
+    import fcntl
+    import os
+    from types import SimpleNamespace
+
+    from nexus.tools.common import ciezki_model
+
+    plik = tmp_path / "modele.lock"
+    monkeypatch.setenv("NEXUS_BLOKADA_MODELI", str(plik))
+    ctx = SimpleNamespace(check_cancelled=lambda: None, progress=lambda _tekst: None)
+    for umask in (0o000, 0o077):
+        plik.unlink(missing_ok=True)
+        poprzednia = os.umask(umask)
+        try:
+            with ciezki_model(ctx, "próba"):  # type: ignore[arg-type]
+                assert plik.stat().st_mode & 0o777 == 0o644, oct(umask)
+                # Drugie otwarcie tylko do odczytu (tak otwiera plik inne konto) widzi zajętą kolejkę.
+                uchwyt = os.open(plik, os.O_RDONLY)
+                try:
+                    with pytest.raises(BlockingIOError):
+                        fcntl.flock(uchwyt, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                finally:
+                    os.close(uchwyt)
+        finally:
+            os.umask(poprzednia)
+        # Po wyjściu z kolejki blokadę zajmuje deskryptor tylko do odczytu.
+        uchwyt = os.open(plik, os.O_RDONLY)
+        try:
+            fcntl.flock(uchwyt, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        finally:
+            os.close(uchwyt)
+    # Istniejący plik jest otwierany bez O_CREAT i bez zmiany praw (zmienia je operator).
+    plik.chmod(0o640)
+    with ciezki_model(ctx, "próba"):  # type: ignore[arg-type]
+        assert plik.stat().st_mode & 0o777 == 0o640
+
+
 def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
     """Rejestr serwera nazywa środowiska opisowo („python (dzwiek)”) — nazwa prowadzi do ścieżki."""
     from nexus.tools.programy import _program

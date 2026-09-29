@@ -50,7 +50,7 @@ import pymupdf
 from PIL import Image
 from pydantic import Field
 
-from nexus import programy_serwera
+from nexus import pochodzenie, programy_serwera
 from nexus.agent import piaskownica, posrednik_sieci
 from nexus.agent.przestrzenie import projekt_konta
 from nexus.sciezki_programow import sciezka_programu
@@ -150,6 +150,8 @@ MAX_WYNIKOW = 40
 MAX_ROZMIAR_WYNIKOW = 1536 * 1024 * 1024
 MAX_TEKSTOW = 200_000
 MAX_WYJSCIA = 6000
+#: Limit czasu jednego kroku oznaczania wyników jako treści AI (``pochodzenie``).
+OZNACZANIE_S = 120
 #: Wyjście programu idzie do plików w ukrytym katalogu domowym, a nie do potoku: potok
 #: trzymałby całe wyjście w pamięci procesu roboczego (``cat`` dużego pliku, ``yes``).
 #: Przekaźnik pośrednika sieci startuje wcześniej — w poleceniu z ``posrednik_sieci.Lacze``.
@@ -902,6 +904,32 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     if sum(sciezka.stat().st_size for sciezka in pliki) > MAX_ROZMIAR_WYNIKOW:
         raise ToolError("Wyniki przekraczają 1,5 GB — zawęź je polem zwroc albo zmniejsz rozdzielczość.")
 
+    # Obraz, wideo i dźwięk z programu generatywnego wracają ze znacznikiem pochodzenia IPTC
+    # (AI Act, art. 50 ust. 2). Oznaczanie działa w tej samej piaskownicy co program.
+    oznaczone: list[Path] = []
+    if pliki and not args.do_wgladu and pochodzenie.generatywny(
+        program, polecenie, *args.argumenty, *args.pliki_tekstowe.values()
+    ):
+
+        def w_piaskownicy(argumenty: list[str]) -> int:
+            wywolanie_oznaczania = piaskownica.polecenie(
+                bwrap,
+                argumenty,
+                cwd=katalog,
+                zapis=(katalog,),
+                srodowisko_procesu=piaskownica.srodowisko(dodatkowe),
+            )
+            return ctx.run_command(
+                wywolanie_oznaczania,
+                timeout=OZNACZANIE_S,
+                cwd=katalog,
+                env=piaskownica.srodowisko_bwrap(),
+                accepted_codes=WSZYSTKIE_KODY,
+            ).returncode
+
+        ctx.progress("Oznaczam wyniki jako treść wygenerowaną przez AI…")
+        oznaczone = pochodzenie.oznacz(pliki, katalog, w_piaskownicy)
+
     uzyte: set[str] = set()
     if args.do_wgladu:
         # Pliki robocze agenta: ogląda je w podglądach, a do rozmowy nie trafiają.
@@ -924,6 +952,8 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
             "kod_wyjscia": wynik.returncode,
             "czas_s": czas_s,
             "pliki": [plik.name for plik in pliki_wynikowe],
+            # Wyniki z metadanymi „treść wygenerowana przez AI” (IPTC DigitalSourceType).
+            **({"oznaczone_jako_ai": [plik.name for plik in oznaczone]} if oznaczone else {}),
             **({"do_wgladu": [str(p.relative_to(katalog)) for p in pliki]} if args.do_wgladu else {}),
             "wyjscie": wyjscie,
             "bledy": bledy or _ogon(wynik.stderr),
