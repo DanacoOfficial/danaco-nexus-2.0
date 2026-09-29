@@ -427,10 +427,15 @@ class SiteStore:
         )
 
     def unpublish(self, address: str) -> dict[str, Any]:
-        """Wycofuje publikację (strona przestaje być dostępna publicznie)."""
+        """Wycofuje publikację (strona przestaje być dostępna publicznie).
+
+        Razem z publikacją znika zapowiedź jej wycofania ponad limit planu (``wycofanie_po``).
+        """
         self.meta(address)
         shutil.rmtree(self.published_dir(address), ignore_errors=True)
-        return self.update_meta(address, published_at=None, published_version=None, publish_request=None)
+        return self.update_meta(
+            address, published_at=None, published_version=None, publish_request=None, wycofanie_po=None
+        )
 
 
 def site_store(settings: Any, owner: uuid.UUID | None = None) -> SiteStore:

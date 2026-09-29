@@ -28,6 +28,7 @@ from nexus.db import ADMIN_OWNER, Database, RunEvent
 from nexus.events import EventBus
 from nexus.file_service import FileService
 from nexus.logging_setup import configure_logging
+from nexus.platnosci import publikacja
 from nexus.storage import FileStorage
 from nexus.tools import registry
 from nexus.tools.base import ToolCancelled, ToolContext, ToolError
@@ -119,6 +120,9 @@ class ToolServer:
             owner_id=self._owner_id,
             zdarzenie=lambda typ, dane: asyncio.run_coroutine_threadsafe(
                 self.emit(typ, {**base, **dane}), loop
+            ).result(),
+            sprawdz_publikacje=lambda adres: asyncio.run_coroutine_threadsafe(
+                publikacja.sprawdz_publikacje(self._settings, self._database, self._owner_id, adres), loop
             ).result(),
         )
 
