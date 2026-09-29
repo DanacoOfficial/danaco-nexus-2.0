@@ -188,6 +188,8 @@ PRODUCTION_ONLY_SETTINGS = (
     "NEXUS_PRACA_DIR",
     "NEXUS_CACHE_DIR",
     "NEXUS_POBIERANIE_DIR",
+    # /pobierz z klientów wersji (Z53) — test przełącznika włącza go sam.
+    "NEXUS_POBIERANIE_Z_WYDANIA",
 )
 
 

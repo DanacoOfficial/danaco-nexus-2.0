@@ -222,6 +222,9 @@ class Settings(BaseSettings):
     # jest pełną nazwą zmiennej — przedrostek NEXUS_ nie jest do niego doklejany.
     nexus_cache_dir: Path | None = Field(None, validation_alias="nexus_cache_dir")
     pobieranie_dir: Path | None = None
+    # /pobierz z klientów zbudowanych w wersji (<wersja>/pobieranie z MANIFEST.json, Z53) zamiast
+    # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (decyzje D04 i D22).
+    pobieranie_z_wydania: bool = False
 
     @field_validator("uzytkownicy_dir", "praca_dir", "nexus_cache_dir", "pobieranie_dir", mode="before")
     @classmethod
