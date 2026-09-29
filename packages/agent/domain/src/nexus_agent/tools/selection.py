@@ -92,7 +92,7 @@ def _polecenie_sam3(nazwa: str, film: bool, dane: dict) -> str:
 
 @registry.register(
     "ask_user_selection",
-    """Prosi użytkownika, żeby sam zaznaczył obiekt myszką na zdjęciu albo pierwszej klatce filmu:
+    """Prosi użytkownika o zaznaczenie obiektu myszką na zdjęciu albo pierwszej klatce filmu:
 kliknięcia w obiekt, obszary do pominięcia i ramka. Czeka na odpowiedź i oddaje współrzędne
 w pikselach oryginału oraz gotowe polecenie sam3 do run_program. Używaj zawsze, gdy trzeba
 wskazać, co wyciąć, rozmyć, przebarwić albo zostawić — nie zgaduj obiektu sam. Po masce
