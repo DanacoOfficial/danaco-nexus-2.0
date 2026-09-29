@@ -31,7 +31,7 @@ from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.platnosci.publikacja import wycofaj_ponad_limit
 from nexus.platnosci.zdarzenia import PONAWIANIE_CO_SEKUND, ponow_zdarzenia
-from nexus.portal import kolejka_poczty
+from nexus.portal import cykl_zycia, kolejka_poczty
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
 from nexus.usuwanie_konta import sprzataj_przeterminowane, usun_wygasle_konta_probne
@@ -72,6 +72,13 @@ PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
     # Publikacje stron ponad limit planu (wygasły albo niższy plan): zapowiedź, po karencji
     # wycofanie. Bez NEXUS_STRONY_LIMITY krok nic nie robi.
     PetlaProdukcyjna("wycofanie stron ponad limit planu", WYCOFANIE_STRON_CO_SEKUND, wycofaj_ponad_limit),
+    # Przypomnienia 24 h i 72 h po rejestracji dla kont bez zadania (wiadomości aktywacyjne).
+    # Bez NEXUS_PORTAL_POCZTA_AKTYWACYJNA=1 krok nic nie robi.
+    PetlaProdukcyjna(
+        "przypomnienia o pierwszym zadaniu",
+        cykl_zycia.CO_SEKUND,
+        cykl_zycia.przypomnienia_o_pierwszym_zadaniu,
+    ),
 )
 
 
