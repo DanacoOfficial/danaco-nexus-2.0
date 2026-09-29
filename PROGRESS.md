@@ -12,7 +12,7 @@ Ostatnia aktualizacja: 2026-09-29 (nowy znak ADR-0019, budowa linux_x64_dev uko�
 | F5 Sync | nie rozpoczęta | |
 | F6 Cloud | nie rozpoczęta | |
 | F7 Assistant | nie rozpoczęta | |
-| F8 Rdzeń przeglądarki | w toku | drzewo zsynchronizowane; budowa `linux_x64_dev` zakończona sukcesem (2026-09-29) |
+| F8 Rdzeń przeglądarki | w toku | drzewo zsynchronizowane; budowa `linux_x64_dev` OK; smoke headless `--dump-dom` OK; `--version` = „Chromium 154.0.8037.57” — branding nakładki jeszcze niewłączony |
 | F9 WebUI | nie rozpoczęta | |
 | F10 Bezpieczeństwo | nie rozpoczęta | |
 | F11 Wydajność | nie rozpoczęta | |
