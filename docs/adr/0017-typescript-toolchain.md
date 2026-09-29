@@ -1,0 +1,22 @@
+# ADR-0017: Narzędzia TypeScript — TypeScript 6.0, Node.js 24+, pnpm, Vitest
+
+- Status: przyjęta
+- Data: 2026-09-29
+
+## Kontekst
+
+Na 29.09.2026 najnowszy TypeScript to 7.0.2 (kompilator natywny), ale `typescript-eslint` 8.71 obsługuje
+TypeScript `>=4.8.4 <6.1.0`. ESLint z regułami typowanymi jest wymagany (standard kodu, rozdz. 7 zlecenia).
+
+## Wynik decyzji
+
+| Narzędzie | Wersja | Uzasadnienie |
+|---|---|---|
+| TypeScript | `~6.0` | najnowsza wersja wspierana przez typescript-eslint; przejście na 7.x po wsparciu |
+| Node.js | ≥ 24 (host: 26.8) | `node file.ts` uruchamia TypeScript bez kompilacji (usuwanie typów) — skrypty budowy bez dodatkowych narzędzi |
+| pnpm | 12 | workspace'y, deterministyczny lockfile |
+| Vitest | 5 | testy i pokrycie v8 z progami 95% |
+| Prettier / ESLint | 3.9 / 10 | formatowanie i lint (`typescript-eslint` strict) |
+
+Na hoście deweloperskim magazyn pnpm konta: `PNPM_CONFIG_STORE_DIR=/danaco/cache/konta/admin/pnpm-store`
+(wspólny magazyn `/danaco/programy/zasoby/pnpm/store` jest tylko do odczytu dla konta).

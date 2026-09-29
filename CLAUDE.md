@@ -39,7 +39,11 @@ export PATH=/danaco/nexus-one1/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
 . /etc/profile.d/51-danaco-cache.sh   # zmienne pamięci podręcznych Danaco
 # Kontenery: bezrootowy podman z gniazdem zgodnym z Docker API (ADR-0012)
 export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock TESTCONTAINERS_RYUK_DISABLED=true
+# pnpm: wspólny magazyn /danaco/programy/zasoby/pnpm/store jest tylko do odczytu dla konta (ADR-0017)
+export PNPM_CONFIG_STORE_DIR=/danaco/cache/konta/admin/pnpm-store
 ```
+
+Pułapka: `pkill -f <wzorzec>` zabija także własną powłokę, jeśli wzorzec występuje w poleceniu — używaj `pgrep -f '[x]yz'`.
 
 ## Polecenia per repozytorium
 
@@ -47,3 +51,12 @@ Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
 
 ### nexus-one-browser
 - Synchronizacja drzewa: `CHROMIUM_ROOT=/danaco/nexus-one1/chromium nexus-one-browser/scripts/sync.sh`
+- Nałożenie nakładki: `nexus-one-browser/scripts/apply-patches.sh`
+- Budowa: `NEXUS_JOBS=24 nexus-one-browser/scripts/build.sh linux_x64_dev chrome` (warianty w `nexus/build/args/`)
+
+### nexus-design-system
+- `pnpm install && pnpm build && pnpm test && pnpm lint && pnpm typecheck`
+- Assety marki: `pnpm --filter @nexus/brand build`; makieta kierunków: `node packages/brand/scripts/render-directions.ts`
+
+### Bramki dokumentacji
+- F1: `scripts/verify-research-paths.sh`; F2: `scripts/verify-mermaid.sh`
