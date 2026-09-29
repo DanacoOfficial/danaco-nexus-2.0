@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select, update
 
+from nexus import kolejka_zadan
 from nexus.api.auth import require_session, wlasciciel
 from nexus.db import Conversation, Database, Run, RunEvent
 from nexus.events import EventBus, channel
@@ -40,7 +41,7 @@ async def _run(request: Request, run_id: uuid.UUID, owner: uuid.UUID) -> Run:
 async def get_run(
     run_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
-    """Stan zadania."""
+    """Stan zadania; oczekujące podaje miejsce w kolejce, rozpoczęte — czas oczekiwania na start."""
     run = await _run(request, run_id, owner)
     return {
         "id": str(run.id),
@@ -48,6 +49,8 @@ async def get_run(
         "error": run.error,
         "usage": run.usage,
         "conversation_id": str(run.conversation_id),
+        "pozycja": await kolejka_zadan.pozycja(request.app.state.database, run),
+        "oczekiwanie_s": kolejka_zadan.oczekiwanie_s(run),
     }
 
 
