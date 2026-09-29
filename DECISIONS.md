@@ -1,0 +1,18 @@
+# Indeks decyzji architektonicznych
+
+| ADR | Decyzja |
+|---|---|
+| [0001](docs/adr/0001-chromium-overlay-model.md) | Przeglądarka to nakładka (łatki + `src/nexus` + nadpisania) na przypięty tag Chromium, nie fork drzewa. |
+| [0002](docs/adr/0002-browser-ui-views-webui.md) | Rama w Views (C++), strony `nexus://` w WebUI (TypeScript + Lit) z komunikacją Mojo. |
+| [0003](docs/adr/0003-no-electron.md) | Electron nie jest używany — każda funkcja realizowalna w Chromium lub w portalu webowym. |
+| [0004](docs/adr/0004-portals-react-tailwind.md) | Portale w React + Tailwind na wspólnych tokenach; klienci API generowani z OpenAPI. |
+| [0005](docs/adr/0005-sync-server-chromium-protocol.md) | Serwer protokołu Chromium Sync jako moduł `nexus-account`, wydzielalny tym samym obrazem. |
+| [0006](docs/adr/0006-backend-nestjs-stack.md) | NestJS/Fastify, PostgreSQL, Redis, Drizzle, zod, Problem Details, pino, OpenTelemetry; region macierzysty użytkownika. |
+| [0007](docs/adr/0007-updater.md) | `//chrome/updater` z serwerem Omaha 4 na Windows i macOS (nie Sparkle); APT/RPM z GPG i AppImage z zsync na Linux. |
+| [0008](docs/adr/0008-extensions-mv3-cws.md) | Pełny system rozszerzeń MV3 i instalacja z Chrome Web Store (jedyny zachowany kontakt z Google). |
+| [0009](docs/adr/0009-assistant-naming.md) | Ryzyko znaku „Copilot” istotne: identyfikator techniczny `assistant`, nazwa wyświetlana z jednego zasobu. |
+| [0010](docs/adr/0010-no-google-services.md) | Brak kluczy i usług Google: Gaia, Sync, UMA, Variations, podpowiedzi — zastąpione lub wyłączone. |
+| [0011](docs/adr/0011-workspace-repositories.md) | Sześć niezależnych repozytoriów obok repozytorium dokumentacji przekrojowej. |
+| [0012](docs/adr/0012-container-runtime-podman.md) | Na hoście deweloperskim bezrootowy podman z gniazdem zgodnym z Docker API. |
+| [0013](docs/adr/0013-proprietary-media-widevine.md) | Widevine i kodeki własnościowe domyślnie wyłączone; procedura włączenia po licencji. |
+| [0014](docs/adr/0014-sync-custom-passphrase-mandatory.md) | Dane wrażliwe synchronizowane wyłącznie w trybie Custom Passphrase; serwer odrzuca niezaszyfrowane. |

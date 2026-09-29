@@ -1,0 +1,29 @@
+# ADR-0009: Nazwa „Nexus Copilot” — identyfikator techniczny `assistant`
+
+- Status: przyjęta
+- Data: 2026-09-29
+
+## Kontekst i problem
+
+„Copilot” jest zarejestrowanym znakiem towarowym Microsoft (m.in. dla usług AI i oprogramowania,
+klasy 9 i 42) oraz używanym przez GitHub (Microsoft). Nexus One jest przeglądarką bezpośrednio konkurującą z
+Microsoft Edge, w którym asystent nosi nazwę Copilot — ryzyko konfuzji w tej samej klasie produktów jest wysokie.
+
+## Ocena ryzyka
+
+| Czynnik | Ocena |
+|---|---|
+| Identyczność słowa w nazwie | wysoka |
+| Ta sama kategoria produktu (przeglądarka + asystent AI) | wysoka |
+| Siła znaku (znak rozpoznawalny) | wysoka |
+| Łączne ryzyko sprzeciwu / roszczenia | **istotne** |
+
+## Wynik decyzji
+
+- W kodzie, API, bazach, identyfikatorach Mojo, nazwach pakietów i ścieżkach: `assistant`
+  (`nexus-copilot` pozostaje tylko nazwą repozytorium ze zlecenia; pakiet npm `@nexus/assistant-service`,
+  ścieżki API `/v1/assistant/…`, strona `nexus://assistant`).
+- Nazwa wyświetlana pochodzi z jednego zasobu tłumaczeń (`IDS_NEXUS_ASSISTANT_NAME` w GRIT,
+  `assistant.productName` w portalach) — zmiana nazwy marketingowej to zmiana dwóch napisów.
+- Rekomendacja dla produktu: przed publicznym wydaniem przyjąć własną nazwę (badanie znaków EUIPO/USPTO).
+  Do tego czasu nazwą wyświetlaną jest „Nexus Assistant”; „Nexus Copilot” nie jest używane w interfejsie.

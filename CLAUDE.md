@@ -1,0 +1,49 @@
+# Nexus One — obszar roboczy
+
+Ekosystem Nexus One: przeglądarka na Chromium, usługi konta, synchronizacji, chmury i asystenta AI,
+design system i infrastruktura. Zlecenie: pełna realizacja produkcyjna (bez MVP), praca ciągła.
+
+## Zasady stałe
+
+- Po wznowieniu pracy najpierw czytaj `PROGRESS.md`, potem `BLOCKERS.md`.
+- Każda istotna decyzja — ADR w `docs/adr/` (format MADR) i wiersz w `DECISIONS.md`.
+- Brak atrap w kodzie produkcyjnym, brak `TODO`/`FIXME`. Test doubles tylko w testach.
+- Nie deklaruj wyniku bez uruchomienia polecenia, które go potwierdza.
+- Pokrycie testami ≥ 95% linii i gałęzi kodu własnego, egzekwowane w konfiguracji testów od pierwszego commitu.
+- Conventional Commits. Commit po każdej zamkniętej bramce fazy.
+- Pracujesz sam — bez podagentów i workflow.
+- Host to serwer produkcyjny: długie procesy w tle przez `nohup nice -n 19 ionice -c3 … > logs/<nazwa>.log 2>&1 &`,
+  kompilacja Chromium z `-j 24`. Log czytaj przez `tail`, nigdy całego.
+- Kod w językach: identyfikatory po angielsku (konwencja Chromium i ekosystemu TS); dokumentacja po polsku.
+- Identyfikator techniczny asystenta AI w kodzie: `assistant` (ADR-0009); „Nexus Copilot” to wyłącznie nazwa marketingowa.
+
+## Układ
+
+| Katalog | Rola | Repozytorium |
+|---|---|---|
+| `docs/` | research, architektura, ADR, bezpieczeństwo, wydajność (dokumenty przekrojowe) | to repozytorium |
+| `nexus-one-browser/` | nakładka na Chromium: łatki, nadpisania, cele GN, WebUI, pakowanie, klient updatera | osobne |
+| `nexus-account/` | NestJS: konta, auth, MFA, passkeys, sesje, subskrypcje, serwer Sync | osobne |
+| `nexus-cloud/` | NestJS: pliki, kopie, wersje, udostępnianie | osobne |
+| `nexus-copilot/` | NestJS: brama modeli, adaptery, streaming | osobne |
+| `nexus-design-system/` | tokeny, komponenty Lit/React, motywy, branding | osobne |
+| `nexus-infra/` | Compose, Helm, Terraform, Nginx, serwer aktualizacji, monitoring | osobne |
+| `chromium/` | drzewo Chromium (`gclient`), poza gitem | — |
+| `depot_tools/` | narzędzia Chromium, poza gitem | — |
+| `logs/` | logi procesów w tle, poza gitem | — |
+
+## Środowisko
+
+```bash
+export PATH=/danaco/nexus-one1/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
+. /etc/profile.d/51-danaco-cache.sh   # zmienne pamięci podręcznych Danaco
+# Kontenery: bezrootowy podman z gniazdem zgodnym z Docker API (ADR-0012)
+export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock TESTCONTAINERS_RYUK_DISABLED=true
+```
+
+## Polecenia per repozytorium
+
+Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
+
+### nexus-one-browser
+- Synchronizacja drzewa: `CHROMIUM_ROOT=/danaco/nexus-one1/chromium nexus-one-browser/scripts/sync.sh`

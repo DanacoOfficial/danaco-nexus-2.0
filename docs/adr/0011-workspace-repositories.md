@@ -1,0 +1,18 @@
+# ADR-0011: Obszar roboczy — niezależne repozytoria git obok repozytorium przekrojowego
+
+- Status: przyjęta
+- Data: 2026-09-29
+
+## Wynik decyzji
+
+`nexus-one1/` jest repozytorium dokumentacji przekrojowej (research, architektura, ADR, bezpieczeństwo,
+wydajność, pliki stanu pracy). Sześć repozytoriów komponentów to osobne repozytoria git w podkatalogach,
+wykluczone w `.gitignore` obszaru.
+
+| Kryterium | Osobne repozytoria (wykluczone) | Submoduły | Monorepo |
+|---|---|---|---|
+| Zgodność ze zleceniem („własne `git init`” per repozytorium) | tak | tak | nie |
+| Koszt commitu fazy | jeden commit w repozytorium | + commit wskaźnika w nadrzędnym | jeden |
+| Niezależne wersjonowanie i wydania (release-please) | tak | tak | wymaga konfiguracji wielu pakietów |
+
+Wersje zgodnych komponentów zapisuje `docs/architecture/compatibility-matrix.md`.

@@ -1,0 +1,17 @@
+# Blokady zewnętrzne
+
+Elementy, których nie da się ukończyć w środowisku wykonawczym. Każdy wpis: co jest gotowe, czego brakuje,
+jedyny brakujący krok. Stan pozycji „gotowe” aktualizowany wraz z postępem faz.
+
+| # | Element | Brakujący zasób | Stan przygotowania | Jedyny brakujący krok |
+|---|---|---|---|---|
+| B1 | Buildy Windows x64 / ARM64 | host Windows z Visual Studio 2022 i Windows SDK | w przygotowaniu (F8/F12) | rejestracja self-hosted runnera Windows |
+| B2 | Buildy macOS x64 / arm64 | host macOS z Xcode | w przygotowaniu (F8/F12) | rejestracja self-hosted runnera macOS |
+| B3 | Podpis Authenticode | certyfikat EV Authenticode | w przygotowaniu (F12) | wgranie certyfikatu do sekretów CI |
+| B4 | Podpis i notaryzacja macOS | Apple Developer ID, konto notaryzacji | w przygotowaniu (F12) | wgranie certyfikatu i danych `notarytool` do sekretów CI |
+| B5 | Klucze dostawców AI | klucze OpenAI, Anthropic, Google, OpenRouter | w przygotowaniu (F7) | ustawienie zmiennych środowiskowych kluczy |
+| B6 | OAuth / SSO | identyfikatory klientów Google, Microsoft, Apple, GitHub; metadane IdP SAML | w przygotowaniu (F4) | rejestracja aplikacji u dostawców i ustawienie zmiennych |
+| B7 | Widevine, kodeki własnościowe | licencja Widevine, licencje kodeków | build bez nich jest domyślny (ADR-0013) | uzyskanie licencji i przełączenie flag GN |
+| B8 | Domena, DNS, serwery produkcyjne | dostęp do infrastruktury docelowej | w przygotowaniu (nexus-infra) | wskazanie klastra i domeny, `terraform apply` |
+| B9 | Płatności subskrypcji | konto dostawcy płatności (Stripe) | w przygotowaniu (F4) | klucze API dostawcy |
+| B10 | Porównanie RAM z Microsoft Edge | Edge na hoście pomiarowym | do weryfikacji w F11 (Edge ma pakiet deb) | — |
