@@ -191,6 +191,30 @@ PRODUCTION_ONLY_SETTINGS = (
 )
 
 
+# Testy narzędzi, które sprawdzają zachowanie **po** kontroli piaskownicy (bubblewrap).
+# Na runnerze CI (bez bwrap i bez /danaco/programy) narzędzie odmawia wcześniej — „piaskownica
+# nie działa na tym serwerze” — i test nie ma czego sprawdzić. Na serwerze biegną w bramce wydań.
+WYMAGAJA_PIASKOWNICY = frozenset(
+    {
+        "tests/test_programy.py::test_cudza_albo_nieistniejaca_strona_to_blad",
+        "tests/test_programy.py::test_nieznany_projekt_to_blad",
+    }
+)
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    if not any(item.nodeid in WYMAGAJA_PIASKOWNICY for item in items):
+        return
+    from nexus.agent import piaskownica
+
+    if piaskownica.dostepna():
+        return
+    pomin = pytest.mark.skip(reason="Piaskownica (bwrap) niedostępna — test biegnie w bramce wydań")
+    for item in items:
+        if item.nodeid in WYMAGAJA_PIASKOWNICY:
+            item.add_marker(pomin)
+
+
 @pytest.fixture(autouse=True)
 def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie zależą od ustawień produkcyjnych obecnych w środowisku."""
