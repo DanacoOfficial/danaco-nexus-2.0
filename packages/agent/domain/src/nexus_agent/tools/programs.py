@@ -109,10 +109,29 @@ KATALOGI_CIEZKIE = (
     "wideo/awatary/", "dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "obraz/ocena/",
     "3d/python-3d/", "obraz/python-obrazy/", "obraz/twarze/", "wideo/python-wideo/",
 )  # fmt: skip
+#: Ciężkie programy rozpoznawane jako całe słowo, nie przedrostek (``CIEZKIE``): ``pbrt``
+#: renderuje na wszystkich rdzeniach, a ``pbrt-imgtool`` tylko przelicza obraz; plik
+#: ``florence2_opis.py`` w argumentach nie jest wywołaniem modelu.
+CIEZKIE_CALE_NAZWY = (
+    # Modele obrazu, OCR i mowy za nakładkami: florence2 ok. 5 GB, PaddleOCR (także
+    # pp_structurev3) kilka GB na 16 wątkach, pycaps z transkrypcją whisper turbo.
+    "florence2",
+    "easyocr",
+    "paddleocr",
+    "python-paddleocr",
+    "pycaps",
+    # Render i kompozycja na wszystkich rdzeniach oraz SonarQube (JVM ok. 2,9 GB).
+    "pbrt",
+    "python-bpy",
+    "NatronRenderer",
+    "sonarqube",
+)
 _WZOR_CIEZKICH = re.compile(
     r"(?:^|[\s/;&|('\"=])(?:"
     + "|".join(re.escape(nazwa) for nazwa in CIEZKIE)
-    + r")|(?:/srodowiska/|python \()(?:"
+    + r")|(?:^|[\s/;&|('\"=])(?:"
+    + "|".join(re.escape(nazwa) for nazwa in CIEZKIE_CALE_NAZWY)
+    + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_CIEZKIE)
     + r")|/danaco/programy/(?:"
     + "|".join(re.escape(katalog) for katalog in KATALOGI_CIEZKIE)

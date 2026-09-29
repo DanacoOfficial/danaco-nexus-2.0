@@ -56,7 +56,7 @@ from nexus.db import (
     utcnow,
 )
 from nexus.events import EventBus
-from nexus.platnosci import kredyty
+from nexus.platnosci import kredyty, pulapy
 from nexus.platnosci.grupy import konto_rozliczeniowe
 
 logger = logging.getLogger(__name__)
@@ -266,11 +266,15 @@ def mode_instruction(mode: str) -> str:
         return ""
 
 
-def run_timeout_minutes(settings: Settings, mode: str) -> int:
-    """Limit czasu zadania: tryb badań ma dłuższy."""
+def run_timeout_minutes(settings: Settings, mode: str, gosc: bool = False) -> int:
+    """Limit czasu zadania: tryb badań ma dłuższy, konto próbne (``gosc``) — krótszy, gdy ustawiony."""
     if mode == "research":
-        return max(settings.run_timeout_minutes, settings.run_timeout_research_minutes)
-    return settings.run_timeout_minutes
+        ogolny = max(settings.run_timeout_minutes, settings.run_timeout_research_minutes)
+        dla_goscia = settings.gosc_run_timeout_research_minutes
+    else:
+        ogolny = settings.run_timeout_minutes
+        dla_goscia = settings.gosc_run_timeout_minutes
+    return min(ogolny, dla_goscia) if gosc and dla_goscia > 0 else ogolny
 
 
 def find_session_file(profile: Path, session_id: str) -> Path | None:
@@ -877,8 +881,10 @@ class _RunState:
     zuzycie_tury: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: Konto, z którego schodzą kredyty (w grupie — założyciela); ustala je strażnik.
     konto: uuid.UUID | None = None
-    #: Powód zatrzymania przez strażnika („kredyty”, „bezczynnosc”).
+    #: Powód zatrzymania przez strażnika („kredyty”, „pulap”, „bezczynnosc”).
     powod_konca: str = ""
+    #: Ile kredytów może zużyć ten przebieg (``platnosci.pulapy``; 0 = bez pułapu).
+    pulap: int = 0
     #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
     konto_claude: str = ""
     konta_wyprobowane: set[str] = field(default_factory=set)
@@ -970,7 +976,8 @@ class AgentRunner:
         powod_konca = ""
         odmowa = False
         wznowienie = False
-        timeout = run_timeout_minutes(self._settings, mode)
+        # Konto próbne może mieć krótszy limit czasu zadania (NEXUS_GOSC_RUN_TIMEOUT_*).
+        timeout = run_timeout_minutes(self._settings, mode, await pulapy.czy_gosc(self._db, state.owner_id))
         # Limit liczy się od pierwszego startu: powrót do kolejki po restarcie go nie odnawia.
         pozostalo_s = timeout * 60 - _sekundy_od(run.started_at)
         await self.emit(run_id, "run.started", {"mode": mode} if mode != "chat" else {})
@@ -1009,6 +1016,12 @@ class AgentRunner:
                     "Skończyły się kredyty – zadanie zatrzymane. Doładuj konto w ciągu "
                     f"{self._settings.sesja_po_kredytach_h} h i napisz w tej rozmowie, "
                     "a praca wznowi się z pełnym kontekstem."
+                )
+            elif zatrzymanie.powod == "pulap":
+                status, error_text = "failed", (
+                    "Zadanie osiągnęło górną granicę pracy jednego zadania w Twoim planie i zostało "
+                    "zatrzymane. Napisz w tej rozmowie, co dalej — kolejne zadanie zacznie od "
+                    "miejsca, w którym przerwano."
                 )
             elif state.po_wyniku:
                 # Odpowiedź była gotowa, w tle stały już tylko procesy — praca skończona.
@@ -1455,13 +1468,16 @@ class AgentRunner:
                 cancel.set()
 
     async def _straznik(self, state: _RunState, zatrzymanie: asyncio.Event) -> None:
-        """Zatrzymuje przebieg, gdy konto nie ma już kredytów albo agent od dawna nic nie robi.
+        """Zatrzymuje przebieg, gdy konto nie ma już kredytów, zadanie przekroczyło pułap
+        planu albo agent od dawna nic nie robi.
 
         Klient płaci za pracę, więc przebieg trwa, dopóki starcza kredytów. Saldo schodzi
         dopiero po przebiegu, dlatego od salda odejmowany jest koszt wszystkich trwających
-        przebiegów tego samego konta rozliczeniowego (``_w_toku``).
+        przebiegów tego samego konta rozliczeniowego (``_w_toku``). Pułap (``platnosci.pulapy``)
+        dotyczy jednego zadania i nie zależy od salda: duże saldo nie znika w jednym przebiegu.
         """
         state.konto = await konto_rozliczeniowe(self._db, state.owner_id)
+        state.pulap = await pulapy.pulap_przebiegu(self._settings, self._db, state.owner_id)
         w_toku = self._w_toku.setdefault(state.konto, {})
         while True:
             await asyncio.sleep(self._settings.run_check_s)
@@ -1470,6 +1486,10 @@ class AgentRunner:
                 zatrzymanie.set()
                 return
             w_toku[state.run_id] = await self._koszt_do_tej_pory(state)
+            if state.pulap and w_toku[state.run_id] > state.pulap:
+                state.powod_konca = "pulap"
+                zatrzymanie.set()
+                return
             saldo = (await kredyty.stan(self._db, state.konto)).saldo
             # Koszt równy saldu jeszcze się w nim mieści; zatrzymuje dopiero jego przekroczenie.
             if saldo - sum(w_toku.values()) < 0:
