@@ -85,11 +85,6 @@ class OcrPageResult:
         """Treść strony wiersz po wierszu."""
         return "\n".join(line.text for line in self.lines)
 
-    @property
-    def word_count(self) -> int:
-        """Liczba rozpoznanych słów."""
-        return sum(len(line.words) for line in self.lines)
-
 
 @dataclass(slots=True)
 class PageContent:

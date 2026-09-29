@@ -380,8 +380,3 @@ def apply_text_layer(base: Path, layer: Path, instructions: list[OverlayInstruct
             page.contents_add(document.make_stream(b"q\n"), prepend=True)
             page.contents_add(document.make_stream(f"\nQ\nq {operands} cm {name} Do Q\n".encode("ascii")))
         document.save(target, compress_streams=True, object_stream_mode=pikepdf.ObjectStreamMode.generate)
-
-
-def page_size_points(width_px: int, height_px: int, dpi: float) -> tuple[float, float]:
-    """Wymiary w punktach PDF dla obrazu o podanej rozdzielczości."""
-    return width_px * 72.0 / dpi, height_px * 72.0 / dpi
