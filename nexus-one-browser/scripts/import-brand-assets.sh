@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Przenosi assety marki z @nexus/brand (ADR-0019) do overrides/ nakładki: ikony produktu Chromium
+# (chrome/app/theme/chromium) w rozmiarach i formatach oczekiwanych przez drzewo przypiętej wersji.
+# Źródło: nexus-design-system/packages/brand/assets (wynik `pnpm --filter @nexus/brand build`).
+set -euo pipefail
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+brand="${NEXUS_BRAND_ASSETS:-${repo_dir}/../nexus-design-system/packages/brand/assets}"
+theme="${repo_dir}/overrides/src/chrome/app/theme/chromium"
+theme100="${repo_dir}/overrides/src/chrome/app/theme/default_100_percent/chromium"
+theme200="${repo_dir}/overrides/src/chrome/app/theme/default_200_percent/chromium"
+[[ -f "${brand}/favicon/favicon-16.png" ]] || { echo "Brak assetów marki w ${brand}" >&2; exit 1; }
+
+mkdir -p "${theme}/linux" "${theme100}" "${theme200}"
+icon() { cp -- "${brand}/linux/hicolor/${1}x${1}/apps/nexus-one.png" "${2}"; }
+for size in 16 24 48 64 128 256; do icon "${size}" "${theme}/product_logo_${size}.png"; done
+for size in 24 48 64 128 256; do icon "${size}" "${theme}/linux/product_logo_${size}.png"; done
+magick "${brand}/linux/hicolor/32x32/apps/nexus-one.png" "${theme}/linux/product_logo_32.xpm"
+cp -- "${brand}/logo/symbol.svg" "${theme}/product_logo.svg"
+# Ikona jednobarwna 22 px: czarny glif na przezroczystym tle (maska szablonu, kolor nadaje system).
+rsvg-convert -w 22 -h 22 "${brand}/logo/glyph-mono.svg" -o "${theme}/product_logo_22_mono.png"
+icon 16 "${theme100}/product_logo_16.png"
+icon 32 "${theme100}/product_logo_32.png"
+icon 32 "${theme200}/product_logo_16.png"
+icon 64 "${theme200}/product_logo_32.png"
+echo "Assety marki przeniesione do ${repo_dir}/overrides/src/chrome/app/theme"
