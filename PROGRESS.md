@@ -6,7 +6,7 @@ Ostatnia aktualizacja: 2026-09-29.
 |---|---|---|
 | F0 Środowisko | ukończona | `docs/research/environment.md`; Chromium 154.0.8037.57 przypięty; podman zainstalowany |
 | F1 Research Chromium | ukończona | 10 dokumentów w `docs/research/`; bramka `scripts/verify-research-paths.sh`: 98 ścieżek, 0 brakujących |
-| F2 Architektura | w toku | ADR 0001–0014 zapisane; PRD, TAD, modele danych, diagramy — do zrobienia |
+| F2 Architektura | ukończona | PRD, TAD (C4), model danych, kontrakty, 6 sekwencji; ADR 0001–0014; bramka `scripts/verify-mermaid.sh`: 17 diagramów, 0 błędów |
 | F3 Design system | w toku | tokeny + 4 motywy + test kontrastu (23 testy, pokrycie 100%) |
 | F4 Account | nie rozpoczęta | |
 | F5 Sync | nie rozpoczęta | |
