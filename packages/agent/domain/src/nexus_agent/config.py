@@ -73,6 +73,16 @@ class Settings(BaseSettings):
     # 0 = jak dla pozostałych kont (run_timeout_minutes, run_timeout_research_minutes).
     gosc_run_timeout_minutes: int = 0
     gosc_run_timeout_research_minutes: int = 0
+    # Okres próbny z kartą (S26; wielkość zakresu i mechanikę rozstrzyga właściciel po konsultacji
+    # prawnej). ``probny_uzupelnienie``: faktura otwierająca okres próbny uzupełnia saldo do zakresu
+    # próbnego (saldo := max(saldo, zakres)), raz na konto — także po wykorzystanym starcie konta.
+    # Wyłączone: jak dotąd, zakres próbny dostaje tylko konto bez wcześniejszego przydziału.
+    probny_uzupelnienie: bool = False
+    # Zakres próbny w kredytach dla uzupełnienia; 0 = z katalogu planów (``probny_kredyty``).
+    probny_zakres_kredyty: int = 0
+    # Jedna próba na konto i klienta Stripe: kasa bez okresu próbnego, gdy konto albo klient
+    # Stripe miał już subskrypcję; ekran planów mówi wtedy, że okres próbny został wykorzystany.
+    probny_jeden_raz: bool = False
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 
