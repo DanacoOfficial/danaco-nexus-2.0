@@ -139,3 +139,16 @@ def test_dzial_wypisuje_jego_programy(katalog: dict[str, str]) -> None:
     assert wynik.returncode == 0, wynik.stderr
     assert len(wynik.stdout.splitlines()) == 1
     assert wynik.stdout.startswith("ffmpeg9")
+
+
+def test_zasoby_tylko_katalogi_obecne_na_dysku(katalog: dict[str, str], tmp_path: Path) -> None:
+    """Zasoby leżą w ``zasoby/`` (przeniesienie 28.09) — wykaz nie pokazuje katalogów, których nie ma."""
+    programy = tmp_path / "programy"
+    (programy / "modele").mkdir(parents=True)
+    (programy / "zasoby" / "kroje").mkdir(parents=True)
+    wynik = uruchom({**katalog, "DANACO_PROGRAMY": str(programy)}, "-z")
+    assert wynik.returncode == 0, wynik.stderr
+    assert [wiersz.split()[0] for wiersz in wynik.stdout.splitlines()] == [
+        str(programy / "modele"),
+        str(programy / "zasoby" / "kroje"),
+    ]
