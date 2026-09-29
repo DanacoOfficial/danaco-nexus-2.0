@@ -16,7 +16,9 @@ from nexus.api.auth import require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konta_wspolnego_limitu_zadan, konto_rozliczeniowe
-from nexus.platnosci.uprawnienia import limity_uzytkownika
+from nexus.platnosci.konfiguracja import ustawienia_platnosci
+from nexus.platnosci.plany import wyzszy_plan_w_sprzedazy
+from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
 from nexus.storage import FileStorage
 
 router = APIRouter(
@@ -38,6 +40,21 @@ def _liczba_zadan(liczba: int) -> str:
     if liczba % 10 in (2, 3, 4) and liczba % 100 not in (12, 13, 14):
         return f"{liczba} zadania"
     return f"{liczba} zadań"
+
+
+def komunikat_limitu_zadan(trwajace: int, limity: Limity, w_grupie: bool, wyzszy_plan: bool) -> str:
+    """Odmowa przy pełnym limicie zadań naraz: ile trwa, gdzie to zobaczyć i co dalej.
+
+    „Wyższy plan” pada tylko wtedy, gdy taki plan jest w sprzedaży (`wyzszy_plan`) —
+    inaczej odsyłamy klienta do czegoś, czego nie może kupić.
+    """
+    zakres = " w całej grupie" if w_grupie else ""
+    zdanie = (
+        f"Plan {limity.nazwa_planu} pozwala na {_liczba_zadan(limity.zadania_rownolegle)} naraz{zakres}, "
+        f"a w toku jest już {trwajace}. "
+        "Poczekaj, aż któreś się zakończy – lista jest w panelu „Zadania w toku”"
+    )
+    return f"{zdanie} albo przejdź na wyższy plan." if wyzszy_plan else f"{zdanie}."
 
 
 class CreateConversation(BaseModel):
@@ -440,12 +457,14 @@ async def send_message(
         )
     limity = await limity_uzytkownika(database, str(owner))
     if trwajace >= max(1, limity.zadania_rownolegle):
-        zakres = " w całej grupie" if len(konta_limitu) > 1 else ""
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            f"Plan {limity.nazwa_planu} pozwala na {_liczba_zadan(limity.zadania_rownolegle)} "
-            f"naraz{zakres}. "
-            "Poczekaj na zakończenie albo przejdź na wyższy plan.",
+            komunikat_limitu_zadan(
+                trwajace,
+                limity,
+                len(konta_limitu) > 1,
+                wyzszy_plan_w_sprzedazy(limity.zadania_rownolegle, ustawienia_platnosci()),
+            ),
         )
     run = Run(conversation_id=conversation_id)
     async with database.session() as session:
