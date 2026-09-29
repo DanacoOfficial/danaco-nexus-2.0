@@ -5,14 +5,14 @@ Ostatnia aktualizacja: 2026-09-29.
 | Faza | Stan | Uwagi |
 |---|---|---|
 | F0 Środowisko | ukończona | `docs/research/environment.md`; Chromium 154.0.8037.57 przypięty; podman zainstalowany |
-| F1 Research Chromium | w toku | czeka na drzewo źródeł (`logs/chromium-sync.log`) |
+| F1 Research Chromium | ukończona | 10 dokumentów w `docs/research/`; bramka `scripts/verify-research-paths.sh`: 98 ścieżek, 0 brakujących |
 | F2 Architektura | w toku | ADR 0001–0014 zapisane; PRD, TAD, modele danych, diagramy — do zrobienia |
-| F3 Design system | nie rozpoczęta | |
+| F3 Design system | w toku | tokeny + 4 motywy + test kontrastu (23 testy, pokrycie 100%) |
 | F4 Account | nie rozpoczęta | |
 | F5 Sync | nie rozpoczęta | |
 | F6 Cloud | nie rozpoczęta | |
 | F7 Assistant | nie rozpoczęta | |
-| F8 Rdzeń przeglądarki | w toku | `scripts/sync.sh` działa w tle |
+| F8 Rdzeń przeglądarki | w toku | drzewo zsynchronizowane; budowa `linux_x64_dev` w tle (`logs/build-linux-dev.log`) |
 | F9 WebUI | nie rozpoczęta | |
 | F10 Bezpieczeństwo | nie rozpoczęta | |
 | F11 Wydajność | nie rozpoczęta | |
@@ -24,7 +24,7 @@ Ostatnia aktualizacja: 2026-09-29.
 
 | Proces | Log | Uruchomienie |
 |---|---|---|
-| `gclient sync` Chromium 154.0.8037.57 | `logs/chromium-sync.log` | 2026-09-29 12:17 |
+| budowa `chrome` (linux_x64_dev, -j24) | `logs/build-linux-dev.log` | 2026-09-29 12:31 |
 
 ## Następny krok
 

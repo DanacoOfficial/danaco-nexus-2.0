@@ -20,7 +20,7 @@ rozszerzenia i profile. Chromium zawiera kompletny silnik synchronizacji po stro
 ## Rozważone warianty
 
 1. Serwer protokołu Chromium Sync (jak `chromium/components/sync/test/fake_server` i projekty
-   `ungoogled`/`brave sync`) + natywny silnik klienta skierowany adresem `--sync-url`/polityką `SyncServiceURL`.
+   `ungoogled`/`brave sync`) + natywny silnik klienta skierowany na serwer Nexus łatką adresu domyślnego w `components/sync/base/sync_util.cc` (`GetSyncServiceURL`); `--sync-url` pozostaje do testów.
 2. Własny protokół REST i własny silnik klienta w C++.
 3. Wydzielona usługa `nexus-sync` poza `nexus-account`.
 
