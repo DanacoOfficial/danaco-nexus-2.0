@@ -32,7 +32,7 @@ from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.platnosci.publikacja import wycofaj_ponad_limit
 from nexus.platnosci.zdarzenia import PONAWIANIE_CO_SEKUND, ponow_zdarzenia
-from nexus.portal import kolejka_poczty
+from nexus.portal import cykl_zycia, kolejka_poczty
 from nexus.portal.zgloszenia import usun_obsluzone
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
@@ -77,6 +77,13 @@ PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
     # Obsłużone zgłoszenia z formularza kontaktowego po okresie przechowywania (CZ-4, D41);
     # bez NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI krok nic nie robi.
     PetlaProdukcyjna("usuwanie obsłużonych zgłoszeń", WYCOFANIE_STRON_CO_SEKUND, usun_obsluzone),
+    # Przypomnienia 24 h i 72 h po rejestracji dla kont bez zadania (wiadomości aktywacyjne).
+    # Bez NEXUS_PORTAL_POCZTA_AKTYWACYJNA=1 krok nic nie robi.
+    PetlaProdukcyjna(
+        "przypomnienia o pierwszym zadaniu",
+        cykl_zycia.CO_SEKUND,
+        cykl_zycia.przypomnienia_o_pierwszym_zadaniu,
+    ),
 )
 
 
