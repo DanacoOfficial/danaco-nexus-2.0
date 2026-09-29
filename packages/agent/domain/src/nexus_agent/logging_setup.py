@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 import traceback
+from datetime import date
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -52,13 +54,36 @@ class FormatBezAdresow(logging.Formatter):
         return bez_adresow(super().format(record))
 
 
+def plik_dobowy(directory: Path, name: str, dni: int) -> Path:
+    """Plik dziennika bieżącej doby ``<name>-RRRR-MM-DD.log``; starsze niż ``dni`` dni znikają.
+
+    Procesy uruchamiane wielokrotnie równolegle (serwer MCP — jeden na zadanie agenta) nie mogą
+    rotować wspólnego pliku: każdy przenosiłby go spod pozostałych. Plik na dobę rośnie tylko
+    o dopiski, a sprzątanie po czasie zmiany pliku jest odporne na wyścig (brak pliku to nie błąd).
+    """
+    granica = time.time() - dni * 86_400
+    for stary in directory.glob(f"{name}-*.log"):
+        try:
+            if stary.stat().st_mtime < granica:
+                stary.unlink(missing_ok=True)
+        except OSError:
+            continue
+    return directory / f"{name}-{date.today().isoformat()}.log"
+
+
 def configure_logging(
-    directory: Path, name: str, level: int = logging.INFO, console: bool = True, rotate: bool = True
+    directory: Path,
+    name: str,
+    level: int = logging.INFO,
+    console: bool = True,
+    rotate: bool = True,
+    dni: int = 0,
 ) -> None:
     """Kieruje logi na standardowe wyjście błędów i do pliku ``<name>.log``.
 
-    Plik jest rotowany (5 × 10 MB) tylko w procesach długotrwałych; procesy
-    uruchamiane wielokrotnie równolegle (serwer MCP) dopisują bez rotacji.
+    Plik jest rotowany (5 × 10 MB) tylko w procesach długotrwałych. Procesy uruchamiane
+    wielokrotnie równolegle (serwer MCP) dopisują bez rotacji; z ``dni`` > 0 — do pliku dobowego
+    ``<name>-RRRR-MM-DD.log``, a pliki starsze niż ``dni`` dni są usuwane (``plik_dobowy``).
     """
     directory.mkdir(parents=True, exist_ok=True)
     formatter = FormatBezAdresow(LOG_FORMAT)
@@ -73,7 +98,9 @@ def configure_logging(
             directory / f"{name}.log", maxBytes=10 * 1024 * 1024, backupCount=5, encoding="utf-8"
         )
         if rotate
-        else logging.FileHandler(directory / f"{name}.log", encoding="utf-8")
+        else logging.FileHandler(
+            plik_dobowy(directory, name, dni) if dni > 0 else directory / f"{name}.log", encoding="utf-8"
+        )
     )
     file_handler.setFormatter(formatter)
     root.addHandler(file_handler)
