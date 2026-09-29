@@ -19,3 +19,4 @@
 | [0015](docs/adr/0015-logo-direction.md) | Logo: monogram N na kafelku (20/20 pkt wobec 13, 13, 11 pozostałych kierunków). |
 | [0016](docs/adr/0016-license.md) | Kod własny na licencji zastrzeżonej Danaco; noty licencyjne stron trzecich w artefaktach. |
 | [0017](docs/adr/0017-typescript-toolchain.md) | TypeScript 6.0 (limit typescript-eslint), Node ≥ 24 z uruchamianiem .ts, pnpm 12, Vitest 5. |
+| [0018](docs/adr/0018-validation-standard-schema.md) | Walidacja i OpenAPI 3.1 przez Standard Schema (zod 4) natywne w NestJS 12 zamiast nestjs-zod (brak zgodności z v12). |

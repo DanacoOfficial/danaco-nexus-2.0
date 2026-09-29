@@ -24,3 +24,12 @@ Podman 5.7 bezrootowy z `podman.socket` użytkownika. Testcontainers: `DOCKER_HO
 `TESTCONTAINERS_RYUK_DISABLED=true` (Ryuk wymaga uprzywilejowanego gniazda; kontenery sprzątane przez `--rm`
 i hook zakończenia testów). Pliki Compose są zgodne ze specyfikacją Compose — działają identycznie z Docker Engine
 w CI i na serwerach docelowych.
+
+## Uzupełnienie (29.09.2026): AppArmor na Ubuntu 26.04
+
+Profil `usr.bin.pasta` (pakiet `passt`) nie pozwalał procesowi `pasta` odebrać sygnału od procesu z profilem `podman`,
+przez co usuwanie kontenerów kończyło się błędem „rootless netns: kill network process: permission denied”
+(dziennik jądra: `apparmor="DENIED" operation="signal" profile="pasta" peer="podman"`). Poprawka: profil dołącza
+`local/usr.bin.pasta` (konwencja Ubuntu), a tam jedna reguła `signal (receive) set=(term, kill) peer=podman,`.
+Kopia oryginału: `/var/backups/usr.bin.pasta.przed-signal`. Po aktualizacji pakietu `passt` należy sprawdzić,
+czy linia `include if exists <local/usr.bin.pasta>` pozostała w profilu.
