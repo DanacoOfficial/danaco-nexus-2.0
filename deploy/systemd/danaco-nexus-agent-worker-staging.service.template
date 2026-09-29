@@ -31,6 +31,27 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
+# Utwardzenie jak w danaco-nexus-worker (Z51; opis wyłączeń tam). Zasoby mniejsze: jedno zadanie
+# naraz, a przedsionek nie może odebrać pamięci produkcji (125 GB → ok. 15/20 GB).
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+RemoveIPC=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryHigh=12%
+MemoryMax=16%
+MemorySwapMax=0
+OOMPolicy=continue
+TasksMax=2048
+CPUWeight=25
 ReadWritePaths=@PRZEDSIONEK_DANE@
 @?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
 
