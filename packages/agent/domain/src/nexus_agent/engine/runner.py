@@ -1331,6 +1331,10 @@ class AgentRunner:
                 json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
                 encoding="utf-8",
             )
+            if piaskownica.maskowanie_wlaczone():
+                # Pierwsze przeszukanie łańcucha narzędzi po starcie workera trwa do kilkudziesięciu
+                # sekund — w wątku, żeby nie stanęła pętla zdarzeń i pozostałe zadania tego procesu.
+                await asyncio.to_thread(piaskownica.pliki_sekretow)
             if not siec_hosta(settings):
                 # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
                 # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.

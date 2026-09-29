@@ -537,6 +537,40 @@ def test_lista_sekretow_zapamietana_i_odswiezana_w_tle(
         piaskownica.zapomnij_sekrety()
 
 
+def test_pierwsze_przeszukanie_sekretow_raz_dla_rownoleglych_wywolan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Po starcie workera wiele zadań naraz pyta o listę sekretów: łańcuch przeszukuje się raz,
+    a pozostałe wywołania czekają na ten wynik (przegląd P1 — skan idzie w wątku, nie w pętli)."""
+    import threading
+    import time
+
+    lancuch = tmp_path / "programy"
+    przeszukania: list[Path] = []
+
+    def wolne_przeszukanie(korzen: Path) -> tuple[Path, ...]:
+        przeszukania.append(korzen)
+        time.sleep(0.2)
+        return (korzen / "gh.env",)
+
+    monkeypatch.setattr(piaskownica, "_szukaj_sekretow", wolne_przeszukanie)
+    piaskownica.zapomnij_sekrety()
+    wyniki: list[tuple[Path, ...]] = []
+    try:
+        watki = [
+            threading.Thread(target=lambda: wyniki.append(piaskownica.pliki_sekretow(lancuch)))
+            for _ in range(6)
+        ]
+        for watek in watki:
+            watek.start()
+        for watek in watki:
+            watek.join(timeout=10)
+        assert przeszukania == [lancuch]
+        assert wyniki == [(lancuch / "gh.env",)] * 6
+    finally:
+        piaskownica.zapomnij_sekrety()
+
+
 @pytest.mark.skipif(
     not Path("/danaco/programy/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
 )
