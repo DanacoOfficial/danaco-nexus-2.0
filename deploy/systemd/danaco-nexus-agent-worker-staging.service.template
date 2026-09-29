@@ -1,6 +1,7 @@
 [Unit]
 Description=Danaco Nexus — proces roboczy przedsionka (test.danaco-nexus.pl)
 Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
+OnFailure=danaco-powiadom@%n.service
 After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service
 Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service
 Requires=danaco-nexus-postgres.service
