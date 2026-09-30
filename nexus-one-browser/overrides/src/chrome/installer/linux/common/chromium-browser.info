@@ -1,0 +1,41 @@
+# Copyright 2009 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+#
+# Nexus One — tożsamość pakietów Linux (deb, rpm) budowy bez marki Google (ADR-0039).
+
+# Base name of the package.
+PACKAGE="nexus-one"
+
+# Filename of the main executable (for generating launcher scripts, etc.)
+PROGNAME=chrome
+
+# Base directory for package installation.
+INSTALLDIR=/opt/danaco/nexus-one
+
+# Directory for device policy enrollments.
+ENROLLMENTDIR=/etc/chromium/policies/enrollment
+
+# Display string for desktop menu/icon.
+MENUNAME="Nexus One"
+
+# Brief package description.
+SHORTDESC="Nexus One web browser"
+
+# Detailed package description.
+FULLDESC="Nexus One is a web browser built on Chromium with Nexus account sync, cloud storage and an AI assistant."
+
+# Package maintainer information.
+MAINTNAME="Danaco Nexus One Team"
+MAINTMAIL="support@danaco-core.pl"
+PRODUCTURL="https://nexus-one.danaco.pl"
+
+PROJECT_LICENSE="BSD-3-Clause and LGPL-2.1+ and Apache-2.0 and IJG and MIT and GPL-2.0+ and ISC and OpenSSL and (MPL-1.1 or GPL-2.0 or LGPL-2.0)"
+
+DEVELOPER_NAME="Danaco"
+
+BUGTRACKERURL="https://nexus-one.danaco.pl/support"
+
+HELPURL="https://nexus-one.danaco.pl/help"
+
+RDN="pl.danaco.NexusOne"

@@ -1,0 +1,57 @@
+# Nexus One — wydanie Linux x64 (F12, ADR-0039): budowa oficjalna, pakiety deb/rpm, test instalacji w czystym
+# kontenerze i artefakty z sumami SHA-256. Budowa Chromium wymaga hosta z drzewem źródeł i ~200 GB miejsca,
+# dlatego zadanie działa na runnerze własnym z etykietą `nexus-build` (B1 opisuje runnery Windows i macOS).
+name: release-linux
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Kanał wydania
+        type: choice
+        options: [dev, beta, stable]
+        default: dev
+      rollout:
+        description: Odsetek rolloutu 0–100
+        type: number
+        default: 10
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-linux
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux, x64, nexus-build]
+    timeout-minutes: 720
+    env:
+      CHROMIUM_ROOT: ${{ vars.NEXUS_CHROMIUM_ROOT }}
+      DEPOT_TOOLS_METRICS: '0'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Drzewo Chromium w wersji z CHROMIUM_VERSION
+        run: scripts/sync.sh
+      - name: Nakładka (łatki, nadpisania, napisy)
+        run: scripts/apply-patches.sh
+      - name: Budowa oficjalna i pakiety deb/rpm
+        env:
+          NEXUS_GN_ARGS: >-
+            nexus_cup_public_key="${{ secrets.NEXUS_CUP_PUBLIC_KEY }}"
+            nexus_cup_key_version=${{ vars.NEXUS_CUP_KEY_VERSION }}
+        run: scripts/build.sh linux_x64_official chrome chrome/installer/linux:stable
+      - name: Test instalacji w czystym kontenerze Debiana
+        run: scripts/verify-linux-package.sh "${CHROMIUM_ROOT}"/src/out/linux_x64_official/nexus-one-stable_*_amd64.deb
+      - name: Sumy kontrolne
+        working-directory: ${{ vars.NEXUS_CHROMIUM_ROOT }}/src/out/linux_x64_official
+        run: sha256sum nexus-one-stable_*_amd64.deb nexus-one-stable-*.x86_64.rpm | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-one-linux-x64
+          path: |
+            ${{ vars.NEXUS_CHROMIUM_ROOT }}/src/out/linux_x64_official/nexus-one-stable_*_amd64.deb
+            ${{ vars.NEXUS_CHROMIUM_ROOT }}/src/out/linux_x64_official/nexus-one-stable-*.x86_64.rpm
+            ${{ vars.NEXUS_CHROMIUM_ROOT }}/src/out/linux_x64_official/SHA256SUMS
+          if-no-files-found: error

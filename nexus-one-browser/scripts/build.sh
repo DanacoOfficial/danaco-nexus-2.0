@@ -2,7 +2,8 @@
 # Buduje wariant przeglądarki. Użycie: scripts/build.sh <wariant> [cele...]
 #   wariant — nazwa pliku z nexus/build/args bez rozszerzenia .gn (np. linux_x64_dev, linux_x64_official)
 #   cele    — domyślnie: chrome
-# Zmienne: CHROMIUM_ROOT (drzewo), NEXUS_JOBS (równoległość, domyślnie liczba rdzeni).
+# Zmienne: CHROMIUM_ROOT (drzewo), NEXUS_JOBS (równoległość, domyślnie liczba rdzeni),
+#          NEXUS_GN_ARGS (dodatkowe argumenty GN z potoku wydań, np. klucz CUP: nexus_cup_public_key="…").
 set -euo pipefail
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 src="${CHROMIUM_ROOT:-${repo_dir}/../chromium}/src"
@@ -20,5 +21,8 @@ cd "${src}"
 mkdir -p "${out_dir}"
 # args.gn importuje plik wariantu z nakładki, żeby zmiana argumentów w repozytorium działała bez kopiowania.
 printf 'import("//nexus/build/args/%s.gn")\n' "${variant}" > "${out_dir}/args.gn"
+if [[ -n "${NEXUS_GN_ARGS:-}" ]]; then
+  printf '%s\n' "${NEXUS_GN_ARGS}" >> "${out_dir}/args.gn"
+fi
 gn gen "${out_dir}"
 autoninja -C "${out_dir}" -j "${NEXUS_JOBS:-$(nproc)}" "${targets[@]}"
