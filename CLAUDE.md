@@ -56,7 +56,7 @@ Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
 - Tłumaczenia stron Nexus: edycja `nexus/app/translations/nexus_strings_<język>.json`, potem
   `python3 nexus-one-browser/scripts/update-translations.py chromium/src` (generuje `.xtb`, ADR-0035)
 - Testy przeglądarkowe: `cd nexus-one-browser/test/e2e && node <test>.mjs <chrome> …` (sync-two-profiles,
-  assistant-panel, assistant-local, nexus-scheme, workspaces, newtab; pomiary: perf-metrics)
+  assistant-panel, assistant-local, nexus-scheme, workspaces, newtab, search-choice, family-policy; pomiary: perf-metrics)
 - Nowa łatka: `git -C chromium/src diff -- <pliki> > nexus-one-browser/patches/NNNN-opis.patch` + wpis w `patches/series`
 - Bramka F5 (dwa profile): `cd nexus-one-browser/test/e2e && pnpm install && node sync-two-profiles.mjs <chrome> <nexus-account/service>`
   (wymaga zbudowanego `dist` usługi Account i podmana)
