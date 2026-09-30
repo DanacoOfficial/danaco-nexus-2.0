@@ -309,6 +309,7 @@ function wskaz(opis) {
 async function wykonaj(polecenie) {
   if (polecenie.akcja !== "zamknij") {
     ostatniaAktywnosc = Date.now();
+    rozglos({ zd: "@agent", p: {} }); // podgląd wie, że agent pracuje (bezczynność liczy też jego polecenia)
     await czekajNaSterowanie();
     if (polecenie.akcja !== "otworz" && !karta) {
       throw new BladDlaAgenta(
