@@ -67,6 +67,22 @@ jobs:
           sed -i 's#^CUP_PRIVATE_KEY_FILE=$#CUP_PRIVATE_KEY_FILE=/dev/null#; s#^UPDATE_CATALOG_FILE=$#UPDATE_CATALOG_FILE=/dev/null#' .env
           docker compose config --quiet
 
+  terraform:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.13.x
+      - name: Formatowanie, inicjalizacja i walidacja
+        run: |
+          terraform fmt -check -diff
+          terraform init -backend=false -input=false
+          terraform validate
+
   image:
     needs: update-server
     runs-on: ubuntu-24.04
