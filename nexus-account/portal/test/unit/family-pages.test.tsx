@@ -56,7 +56,8 @@ describe('rodzina', () => {
     });
     renderPortal(api, '/family');
     const blocked = await screen.findByLabelText('Zablokowane strony (jedna w wierszu)');
-    expect(blocked).toHaveValue('gry.example');
+    // Wartość pola ustawia efekt po wczytaniu ustawień — asercja czeka na nią.
+    await waitFor(() => expect(blocked).toHaveValue('gry.example'));
 
     await userEvent.click(screen.getByLabelText('Tylko dozwolone strony'));
     const allowed = screen.getByLabelText('Dozwolone strony (jedna w wierszu)');
@@ -165,6 +166,10 @@ describe('zasady przeglądarki organizacji', () => {
           URLBlocklist: ['gry.example'],
           IncognitoModeAvailability: 1,
           PasswordManagerEnabled: false,
+          ExtensionInstallForcelist: [
+            'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;https://clients2.google.com/service/update2/crx',
+            'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;https://updates.example/crx',
+          ],
         },
       },
       [`PUT /v1/organizations/${ORG}/browser-policies`]: (request) => ({ body: request.body }),
@@ -180,6 +185,14 @@ describe('zasady przeglądarki organizacji', () => {
       screen.getByLabelText('Blokowane rozszerzenia (identyfikator albo *, jeden w wierszu)'),
       '*',
     );
+    const forcelist = screen.getByLabelText(
+      'Rozszerzenia instalowane obowiązkowo z Chrome Web Store (identyfikator, jeden w wierszu; albo identyfikator;adres aktualizacji)',
+    );
+    // Wpis z adresem CWS jest pokazany samym identyfikatorem, własny adres aktualizacji — w całości.
+    expect(forcelist).toHaveValue(
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;https://updates.example/crx',
+    );
+    await userEvent.type(forcelist, '{enter}cccccccccccccccccccccccccccccccc');
     await userEvent.selectOptions(screen.getByLabelText('Logowanie w przeglądarce'), '2');
     await userEvent.selectOptions(screen.getByLabelText('Bezpieczne wyszukiwanie'), 'true');
     await userEvent.selectOptions(screen.getByLabelText('Tryb incognito'), '');
@@ -190,6 +203,11 @@ describe('zasady przeglądarki organizacji', () => {
         URLBlocklist: ['gry.example'],
         URLAllowlist: ['docs.example'],
         ExtensionInstallBlocklist: ['*'],
+        ExtensionInstallForcelist: [
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;https://clients2.google.com/service/update2/crx',
+          'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;https://updates.example/crx',
+          'cccccccccccccccccccccccccccccccc;https://clients2.google.com/service/update2/crx',
+        ],
         PasswordManagerEnabled: false,
         ForceGoogleSafeSearch: true,
         BrowserSignin: 2,
@@ -203,6 +221,7 @@ describe('zasady przeglądarki organizacji', () => {
         blocklist: ' \n',
         allowlist: '',
         extensionBlocklist: '',
+        extensionForcelist: '',
         incognito: '',
         passwordManager: 'true',
         safeSearch: '',

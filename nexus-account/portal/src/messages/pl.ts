@@ -263,6 +263,8 @@ export const pl = {
     policyBrowserSignin: 'Logowanie w przeglądarce',
     browserSignin: { 0: 'wyłączone', 1: 'dozwolone', 2: 'wymagane' },
     policyExtensionBlocklist: 'Blokowane rozszerzenia (identyfikator albo *, jeden w wierszu)',
+    policyExtensionForcelist:
+      'Rozszerzenia instalowane obowiązkowo z Chrome Web Store (identyfikator, jeden w wierszu; albo identyfikator;adres aktualizacji)',
     on: 'włączone',
     off: 'wyłączone',
   },

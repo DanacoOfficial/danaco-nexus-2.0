@@ -12,6 +12,7 @@ interface Policies {
   IncognitoModeAvailability?: 0 | 1 | 2;
   PasswordManagerEnabled?: boolean;
   ExtensionInstallBlocklist?: string[];
+  ExtensionInstallForcelist?: string[];
   ForceGoogleSafeSearch?: boolean;
   BrowserSignin?: 0 | 1 | 2;
 }
@@ -20,6 +21,7 @@ interface Form {
   blocklist: string;
   allowlist: string;
   extensionBlocklist: string;
+  extensionForcelist: string;
   incognito: string;
   passwordManager: string;
   safeSearch: string;
@@ -32,10 +34,20 @@ const lines = (text: string) =>
     .map((line) => line.trim())
     .filter((line) => line !== '');
 
+/** Adres aktualizacji Chrome Web Store dla rozszerzeń wymuszonych podanych samym identyfikatorem. */
+export const CWS_UPDATE_URL = 'https://clients2.google.com/service/update2/crx';
+
+/** `id` → `id;adres aktualizacji CWS`; wpis z własnym adresem (`id;https://…`) bez zmian. */
+export const forcedExtension = (line: string) =>
+  line.includes(';') ? line : `${line};${CWS_UPDATE_URL}`;
+
 const toForm = (policies: Policies): Form => ({
   blocklist: (policies.URLBlocklist ?? []).join('\n'),
   allowlist: (policies.URLAllowlist ?? []).join('\n'),
   extensionBlocklist: (policies.ExtensionInstallBlocklist ?? []).join('\n'),
+  extensionForcelist: (policies.ExtensionInstallForcelist ?? [])
+    .map((entry) => (entry.endsWith(`;${CWS_UPDATE_URL}`) ? entry.split(';')[0] : entry))
+    .join('\n'),
   incognito: policies.IncognitoModeAvailability?.toString() ?? '',
   passwordManager: policies.PasswordManagerEnabled?.toString() ?? '',
   safeSearch: policies.ForceGoogleSafeSearch?.toString() ?? '',
@@ -52,6 +64,7 @@ export function toPolicies(form: Form): Policies {
     ['URLBlocklist', list(form.blocklist)],
     ['URLAllowlist', list(form.allowlist)],
     ['ExtensionInstallBlocklist', list(form.extensionBlocklist)],
+    ['ExtensionInstallForcelist', list(form.extensionForcelist)?.map(forcedExtension)],
     ['IncognitoModeAvailability', level(form.incognito)],
     ['PasswordManagerEnabled', flag(form.passwordManager)],
     ['ForceGoogleSafeSearch', flag(form.safeSearch)],
@@ -84,7 +97,10 @@ export function BrowserPoliciesCard({ organizationId }: { organizationId: string
     );
     policies.reload();
   });
-  const text = (name: 'blocklist' | 'allowlist' | 'extensionBlocklist', label: string) => (
+  const text = (
+    name: 'blocklist' | 'allowlist' | 'extensionBlocklist' | 'extensionForcelist',
+    label: string,
+  ) => (
     <label className="flex flex-col gap-1">
       <span>{label}</span>
       <textarea
@@ -147,6 +163,7 @@ export function BrowserPoliciesCard({ organizationId }: { organizationId: string
               ['2', t.organizations.browserSignin[2]],
             ])}
             {text('extensionBlocklist', t.organizations.policyExtensionBlocklist)}
+            {text('extensionForcelist', t.organizations.policyExtensionForcelist)}
             <FormError code={save.error} />
             <div>
               <Button type="submit" variant="primary" disabled={save.pending}>

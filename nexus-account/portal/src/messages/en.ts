@@ -265,6 +265,8 @@ export const en: Messages = {
     policyBrowserSignin: 'Browser sign-in',
     browserSignin: { 0: 'disabled', 1: 'allowed', 2: 'required' },
     policyExtensionBlocklist: 'Blocked extensions (ID or *, one per line)',
+    policyExtensionForcelist:
+      'Force-installed extensions from the Chrome Web Store (ID, one per line; or ID;update URL)',
     on: 'on',
     off: 'off',
   },
