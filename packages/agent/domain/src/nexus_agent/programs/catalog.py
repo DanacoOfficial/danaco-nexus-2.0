@@ -67,7 +67,6 @@ ZASTEPCZE: dict[str, tuple[str, str]] = {
         "Generowanie i edycja obrazu według polecenia (gpt-image-1): przezroczyste tło, tekst w obrazie; "
         "wymaga klucza.",
     ),
-    "ct2-openai-gpt2-converter": ("ct2-gpt2-converter", "Konwertuje model GPT-2 na format CTranslate2."),
 }
 
 #: Usługi, na których działa sam Nexus: nie są narzędziami agenta, więc wpis katalogu
@@ -83,7 +82,7 @@ NIEURUCHAMIALNE: dict[str, str] = {
         "obsługa samego serwera — w piaskownicy nie ma czego obsłużyć",
     ),
     **dict.fromkeys(
-        ("htop", "jconsole", "rust-gdbgui", "audacity", "kdenlive", "shotcut"),
+        ("htop", "jconsole", "audacity", "kdenlive", "shotcut"),
         "program wyłącznie interaktywny — użyj wsadowego z tej samej dziedziny "
         "(top -b, melt dla projektów Kdenlive i Shotcut, sox i środowisko srodowiska/dzwiek dla dźwięku)",
     ),
