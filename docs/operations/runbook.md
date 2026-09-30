@@ -49,7 +49,11 @@ przeglądarki. Szczegóły decyzji są w ADR, a polecenia deweloperskie w `CLAUD
 1. CI buduje warianty `*_official` (ThinLTO, PGO), podpisuje pakiety (Authenticode B3, notaryzacja B4) i liczy
    SHA-256.
 2. Katalog wydań (`catalog.json`, format w `update-server/internal/catalog`) otrzymuje wydanie w kanale
-   `dev` → `beta` → `stable` z `rollout` 1–100.
+   `dev` → `beta` → `stable` z `rollout` 1–100. Zmianę wykonuje polecenie serwera aktualizacji, które waliduje
+   katalog i zapisuje go atomowo:
+   `update-server catalog publish --catalog catalog.json --app <appId> --channel beta --version <wersja>
+   --platform linux --arch x64 --url <adres pakietu> --file <pakiet CRX3> --run-path <instalator> --rollout 10`,
+   a kolejne etapy rolloutu: `update-server catalog rollout … --rollout 100`.
 3. Publikacja: aktualizacja ConfigMap `nexus-update-catalog` (Terraform jej nie nadpisuje). Serwer wczytuje
    zmiany w ciągu `CATALOG_RELOAD_SECONDS`. Błędny katalog nie zastępuje poprawnego (odrzucenie z logiem).
 4. Wycofanie: obniżenie `rollout` do 0 albo wpis z `rollback_allowed` i niższą wersją docelową.
