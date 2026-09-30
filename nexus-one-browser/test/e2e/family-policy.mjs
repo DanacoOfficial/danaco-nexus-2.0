@@ -92,6 +92,15 @@ await new Harness('family').run(async (harness) => {
     const allowedPage = await browser.newPage();
     await allowedPage.goto(`http://127.0.0.1:${allowed.port}/`);
     console.log(`[dziecko] strona dozwolona: ${await allowedPage.title()}`);
+
+    // Rodzaj profilu widoczny na stronie nowej karty (lokator Playwrighta przechodzi przez shadow DOM).
+    const newtab = await browser.newPage();
+    await newtab.goto('chrome://nexus-newtab');
+    const label = (await newtab.locator('.profile-kind').textContent({timeout: 30_000})).trim();
+    if (!label.includes('rodzin')) {
+      throw new Error(`Etykieta profilu na nowej karcie: „${label}”`);
+    }
+    console.log(`[dziecko] nowa karta: ${label}`);
     console.log('WYNIK POZYTYWNY: zasady profilu rodzinnego obowiązują w przeglądarce dziecka');
   } finally {
     allowed.server.close();

@@ -61,5 +61,14 @@ await new Harness('cws').run(async (harness) => {
   }
   console.log(`[przeglądarka] ${extension.name} ${extension.version}: MV3, źródło ${extension.location}, ` +
       `instalacja ${extension.controlledInfo ? 'wymuszona zasadą' : 'użytkownika'}`);
-  console.log('WYNIK POZYTYWNY: rozszerzenie MV3 zainstalowane z Chrome Web Store');
+
+  // Profil firmowy z nazwą organizacji na stronie nowej karty.
+  const newtab = await browser.newPage();
+  await newtab.goto('chrome://nexus-newtab');
+  const label = (await newtab.locator('.profile-kind').textContent({timeout: 30_000})).trim();
+  if (!label.includes(organization.name)) {
+    throw new Error(`Etykieta profilu na nowej karcie: „${label}”, oczekiwano organizacji „${organization.name}”`);
+  }
+  console.log(`[przeglądarka] nowa karta: ${label}`);
+  console.log('WYNIK POZYTYWNY: rozszerzenie MV3 zainstalowane z Chrome Web Store, profil firmowy widoczny');
 });
