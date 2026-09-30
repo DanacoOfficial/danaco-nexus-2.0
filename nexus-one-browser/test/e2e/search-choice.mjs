@@ -28,5 +28,17 @@ await new Harness('search-choice').run(async (harness) => {
   if (/(^|\n)\s*2\s/.test(section) || !/(^|\n)\s*6\s/.test(section)) {
     throw new Error('Profil nie jest kwalifikowany do ekranu wyboru wyszukiwarki');
   }
-  console.log('WYNIK POZYTYWNY: nowy profil kwalifikowany do ekranu wyboru wyszukiwarki');
+  // Domyślne wartości preferencji prywatności nowego profilu (chrome://prefs-internals, JSON).
+  await page.goto('chrome://prefs-internals/');
+  const prefs = JSON.parse(await page.locator('body').innerText());
+  const value = (entry) => (entry !== null && typeof entry === 'object' ? entry.value : entry);
+  const suggest = value(prefs.search?.suggest_enabled);
+  console.log(`[prefs] search.suggest_enabled: ${JSON.stringify(prefs.search?.suggest_enabled)}`);
+  if (suggest !== false) {
+    throw new Error(`Podpowiedzi omniboksu nie są wyłączone domyślnie: ${suggest}`);
+  }
+  if (value(prefs.spellcheck?.use_spelling_service) === true) {
+    throw new Error('Sprawdzanie pisowni online jest włączone domyślnie');
+  }
+  console.log('WYNIK POZYTYWNY: nowy profil kwalifikowany do ekranu wyboru wyszukiwarki, podpowiedzi wyłączone');
 });
