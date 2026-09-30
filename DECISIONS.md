@@ -28,3 +28,4 @@
 | [0024](docs/adr/0024-cloud-storage-encryption-and-scanning.md) | Cloud: SSE-S3 AES-256 wymuszone w kodzie, upload wieloczęściowy wznawialny, SHA-256 i ClamAV w jednym przebiegu (fail-closed), linki jako skróty tokenów. |
 | [0025](docs/adr/0025-assistant-model-gateway.md) | Asystent: własne adaptery na `fetch` (4 formaty strumieni), klucz użytkownika → serwerowy, model zapasowy przed pierwszym fragmentem, limity miesięczne w PostgreSQL, SSE do klienta. |
 | [0026](docs/adr/0026-browser-signin-page.md) | Logowanie przeglądarki: `chrome://nexus-signin` (Lit + Mojo), API Account wołane z procesu przeglądarki (tokeny poza rendererem), konto `kSync` + fraza synchronizacji; adresy usług z argumentów GN. |
+| [0027](docs/adr/0027-updater-client-identity.md) | Updater: tożsamość Nexus One i nowe GUID, serwer aktualizacji Nexus także dla komponentów, klucz CUP z argumentów GN (oficjalne budowy wymagają klucza). |
