@@ -1,0 +1,43 @@
+// Nexus One — strona chrome://nexus-workspaces (nexus://workspaces, BR-5, ADR-0033).
+//
+// Workspace to zapisana grupa kart Chromium (TabGroupSyncService): zapis, odtworzenie i synchronizacja
+// (typ SAVED_TAB_GROUP) należą do mechanizmu Chromium, strona jest widokiem i punktem sterowania.
+
+module nexus_workspaces.mojom;
+
+struct WorkspaceTab {
+  string title;
+  string url;
+};
+
+struct Workspace {
+  // Identyfikator synchronizacji (GUID zapisanej grupy).
+  string id;
+  string title;
+  // Nazwa koloru grupy (grey, blue, red, yellow, green, pink, purple, cyan, orange).
+  string color;
+  array<WorkspaceTab> tabs;
+  // Grupa jest otwarta w którymś oknie tego profilu.
+  bool open;
+  // Czas ostatniej zmiany (ms od epoki Unix).
+  double updated_ms;
+};
+
+interface PageHandlerFactory {
+  CreatePageHandler(pending_remote<Page> page, pending_receiver<PageHandler> handler);
+};
+
+interface PageHandler {
+  GetWorkspaces() => (array<Workspace> workspaces);
+  // Otwiera workspace w bieżącym oknie (albo przełącza do już otwartej grupy).
+  OpenWorkspace(string id);
+  DeleteWorkspace(string id);
+  // Zapisuje niezgrupowane i nieprzypięte karty bieżącego okna (poza tą stroną) jako nowy workspace.
+  // `error`: `no_tabs` — brak kart do zapisania.
+  SaveCurrentWindow(string title) => (string? error);
+};
+
+interface Page {
+  // Zmiana zbioru workspace'ów (lokalna albo z synchronizacji) — strona pobiera listę ponownie.
+  OnWorkspacesChanged();
+};
