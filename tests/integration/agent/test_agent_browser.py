@@ -172,6 +172,9 @@ def test_podpowiedz_dla_goscia_nie_obiecuje_okna_przegladarki() -> None:
     assert "planach z subskrypcją" in gosc
     assert "„Twój plan”" in gosc
     assert "WebFetch" in gosc
+    bez_sieci = system_prompt(True, False, 3, gosc=True)
+    assert "WebFetch" not in bez_sieci and "web_fetch_page" in bez_sieci
+    assert "{odczyt}" not in gosc + bez_sieci
 
 
 def test_runner_przekazuje_flage_goscia_do_serwera_mcp(monkeypatch: pytest.MonkeyPatch) -> None:
