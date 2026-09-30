@@ -55,7 +55,10 @@ export class FieldCipher {
     const key = this.keys.get(kid);
     if (key === undefined) throw new Error(`Brak klucza szyfrowania ${kid}`);
     const offset = 2 + kidLength;
-    const decipher = createDecipheriv('aes-256-gcm', key, envelope.subarray(offset, offset + 12));
+    // Stała długość znacznika: obcięta koperta nie może przejść weryfikacji krótszym znacznikiem.
+    const decipher = createDecipheriv('aes-256-gcm', key, envelope.subarray(offset, offset + 12), {
+      authTagLength: 16,
+    });
     decipher.setAAD(Buffer.from(associatedData));
     decipher.setAuthTag(envelope.subarray(offset + 12, offset + 28));
     return Buffer.concat([decipher.update(envelope.subarray(offset + 28)), decipher.final()]);
