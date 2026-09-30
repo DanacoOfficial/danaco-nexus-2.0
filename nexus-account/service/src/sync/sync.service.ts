@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { APP_CONFIG, type AppConfig } from '../config/config.js';
 import { and, asc, count, eq, gt, inArray, or } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 import { DATABASE, type Database } from '../database/database.module.js';
@@ -73,6 +74,7 @@ export class SyncService {
   constructor(
     @Inject(DATABASE) private readonly db: Database,
     @Inject(FIELD_CIPHER) private readonly cipher: FieldCipher,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async handle(userId: string, message: ClientToServerMessage): Promise<ClientToServerResponse> {
@@ -104,6 +106,8 @@ export class SyncService {
         .set({ version: state.version })
         .where(eq(syncAccounts.userId, userId));
       response.store_birthday = account.storeBirthday;
+      // Bez powiadomień GCM/FCM (ADR-0041) zmiany z innych urządzeń przynosi odpytywanie w tym interwale.
+      response.client_command = { set_sync_poll_interval: this.config.SYNC_POLL_INTERVAL_SECONDS };
       return response;
     });
   }

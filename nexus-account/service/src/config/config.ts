@@ -33,6 +33,12 @@ export const configSchema = z.object({
     return keys;
   }),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(600),
+  /**
+   * Interwał odpytywania serwera Sync przez przeglądarkę (`client_command.set_sync_poll_interval`,
+   * ADR-0041). Nexus One nie używa powiadomień GCM/FCM, więc zmiany z innych urządzeń przychodzą
+   * najpóźniej po tym czasie.
+   */
+  SYNC_POLL_INTERVAL_SECONDS: z.coerce.number().int().min(15).max(86_400).default(120),
   REFRESH_TOKEN_TTL_SECONDS: z.coerce
     .number()
     .int()

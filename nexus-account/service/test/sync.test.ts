@@ -103,6 +103,8 @@ describe('synchronizacja dwóch klientów', () => {
     const phone = new SyncTestClient({ app: testApp.app, token, gzip: true });
 
     const initial = await withCustomPassphrase(laptop);
+    // Bez GCM/FCM (ADR-0041) każda odpowiedź ustawia interwał odpytywania klienta.
+    expect(initial.client_command?.set_sync_poll_interval).toBe(120);
     const entries = initial.get_updates?.entries ?? [];
     expect(entries.map((entry) => entry.server_defined_unique_tag).sort()).toEqual([
       'bookmark_bar',
