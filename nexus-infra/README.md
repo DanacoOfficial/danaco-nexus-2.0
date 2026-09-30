@@ -41,7 +41,15 @@ CATALOG_PATH=catalog.json CUP_PRIVATE_KEY_PATH=cup.pem CUP_KEY_VERSION=1 go run 
   `components/client_update_protocol/cup.cc`. Klucz publiczny (SubjectPublicKeyInfo) i jego wersja trafiają do
   budowy przeglądarki.
 - Katalog wydań (`CATALOG_PATH`) publikuje CI po podpisaniu pakietów. Serwer przeładowuje go bez restartu, a błędny
-  plik nie zastępuje poprawnego.
+  plik nie zastępuje poprawnego. Zmiany katalogu wykonuje to samo polecenie (walidacja i zapis atomowy):
+
+  ```bash
+  update-server catalog publish --catalog catalog.json --app <appId> --channel beta --version 154.0.1 \
+    --platform linux --arch x64 --url https://<pakiety>/nexus-one.crx3 --file nexus-one.crx3 \
+    --run-path installer --rollout 10
+  update-server catalog rollout --catalog catalog.json --app <appId> --channel beta --version 154.0.1 \
+    --platform linux --arch x64 --rollout 100
+  ```
 - `GET /health/live`, `GET /health/ready`, `GET /metrics` (Prometheus).
 
 ## Środowisko lokalne
