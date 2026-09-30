@@ -1,4 +1,4 @@
-# Nexus One — adresy usług Nexus wkompilowane w przeglądarkę (ADR-0023).
+# Nexus One — adresy usług Nexus i tożsamość klienta aktualizacji wkompilowane w przeglądarkę (ADR-0023, ADR-0027).
 # Wartości produkcyjne; budowy deweloperskie i testy nadpisują je w args.gn albo przełącznikami
 # --gaia-config / --sync-url bez ponownej kompilacji.
 
@@ -8,4 +8,12 @@ declare_args() {
 
   # Serwer protokołu Chromium Sync w Nexus Account; Chromium dopisuje `/command/`.
   nexus_sync_url = "https://account.nexus-one.danaco.pl/v1/sync"
+
+  # Serwer aktualizacji Omaha 4 (nexus-infra/update-server): przeglądarka, updater i komponenty.
+  nexus_update_url = "https://updates.nexus-one.danaco.pl/service/update2/json"
+
+  # Klucz publiczny CUP-ECDSA serwera aktualizacji (SubjectPublicKeyInfo DER w base64) i jego wersja.
+  # Klucz prywatny istnieje wyłącznie w menedżerze sekretów wdrożenia; budowy oficjalne wymagają klucza.
+  nexus_cup_public_key = ""
+  nexus_cup_key_version = 1
 }

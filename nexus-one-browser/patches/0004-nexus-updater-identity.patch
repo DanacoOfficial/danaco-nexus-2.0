@@ -1,0 +1,279 @@
+diff --git a/chrome/updater/branding.gni b/chrome/updater/branding.gni
+index 2b6f9e23b2..14173238ae 100644
+--- a/chrome/updater/branding.gni
++++ b/chrome/updater/branding.gni
+@@ -7,104 +7,106 @@ import("//build/config/chrome_build.gni")
+ if (is_chrome_branded) {
+   import("//chrome/updater/internal/branding_google.gni")
+ } else {
+-  browser_name = "Chromium"
+-  browser_product_name = "Chromium"
+-  crash_product_name = "ChromiumUpdater"
+-  crash_upload_url = "https://clients2.google.com/cr/staging_report"
+-  help_center_url = "http://support.google.com/installer/"
+-  app_logo_url = "https://dl.google.com/update2/installers/icons/"
+-  keystone_app_name = "ChromiumSoftwareUpdate"
+-  keystone_bundle_identifier = "org.chromium.Keystone"
+-  mac_browser_bundle_identifier = "org.chromium.Chromium"
+-  mac_updater_bundle_identifier = "org.chromium.ChromiumUpdater"
+-  privileged_helper_bundle_name = "ChromiumUpdaterPrivilegedHelper"
+-  privileged_helper_name = "org.chromium.Chromium.UpdaterPrivilegedHelper"
++  # Nexus One (ADR-0027): marka, identyfikatory i adres serwera aktualizacji Nexus.
++  import("//nexus/build/config.gni")
++  browser_name = "Nexus One"
++  browser_product_name = "Nexus One"
++  crash_product_name = "NexusOneUpdater"
++  crash_upload_url = ""
++  help_center_url = "https://nexus-one.danaco.pl/pomoc/instalacja"
++  app_logo_url = "https://updates.nexus-one.danaco.pl/icons/"
++  keystone_app_name = "NexusOneSoftwareUpdate"
++  keystone_bundle_identifier = "pl.danaco.Keystone"
++  mac_browser_bundle_identifier = "pl.danaco.NexusOne"
++  mac_updater_bundle_identifier = "pl.danaco.NexusOneUpdater"
++  privileged_helper_bundle_name = "NexusOneUpdaterPrivilegedHelper"
++  privileged_helper_name = "pl.danaco.NexusOne.UpdaterPrivilegedHelper"
+   updater_app_icon_path = "//chrome/app/theme/chromium/mac/app.icns"
+-  updater_company_full_name = "Chromium Authors"
+-  updater_company_short_name = "Chromium"
+-  updater_company_short_name_lowercase = "chromium"
+-  updater_company_short_name_uppercase = "CHROMIUM"
++  updater_company_full_name = "Danaco"
++  updater_company_short_name = "Danaco"
++  updater_company_short_name_lowercase = "danaco"
++  updater_company_short_name_uppercase = "DANACO"
+   updater_copyright =
+-      "Copyright 2020 The Chromium Authors. All rights reserved."
+-  updater_product_full_name = "ChromiumUpdater"
+-  updater_product_full_name_dashed_lowercase = "chromium-updater"
+-  updater_product_full_display_name = "Chromium Updater"
+-  updater_metainstaller_name = "Chromium Installer"
++      "Copyright 2026 Danaco. All rights reserved."
++  updater_product_full_name = "NexusOneUpdater"
++  updater_product_full_name_dashed_lowercase = "nexus-one-updater"
++  updater_product_full_display_name = "Nexus One Updater"
++  updater_metainstaller_name = "Nexus One Installer"
+   mac_team_identifier = "PLACEHOLDER"
+-  updater_appid = "{6e8ffa8f-e7e2-4000-9884-589283c27015}"
+-  browser_appid = "{5d8d08af-2df9-4da2-86c1-eac353a0ca32}"
+-  qualification_appid = "{43f3a046-04b3-4443-a770-d67dae90e440}"
+-  platform_experience_helper_appid = "{b84ca560-bb0c-4ec9-a288-df67e15354c7}"
++  updater_appid = "{ffdabf64-58cf-48ec-930d-d13c041aa175}"
++  browser_appid = "{6b36c522-fc7a-4bf2-b999-cc41a972903d}"
++  qualification_appid = "{9965368c-88c2-4620-b481-d3908407c44c}"
++  platform_experience_helper_appid = "{db4c015e-3b25-4775-82f0-78864e556d2b}"
+   crx_pkhash = ""
+-  legacy_service_name_prefix = "cupdate"
+-  prefs_access_mutex = "{A6B9ECD5-772A-4D3F-BFEB-CF9340534A3E}"
+-  setup_mutex_prefix = "{25569F82-3B67-4185-8127-88E4CF803680}"
++  legacy_service_name_prefix = "nxupdate"
++  prefs_access_mutex = "{42C895CD-A7C5-4948-A098-BD4EF821ADB0}"
++  setup_mutex_prefix = "{C34AF551-1E3E-4CF3-9850-35B7791CC1CF}"
+   grdfile_name = "chromium_strings"
+   extra_args_is_chrome_branded = "IS_CHROME_BRANDED=False"
+-  update_check_url = "https://omaha-qa.sandbox.google.com/service/update2/json"
+-  updater_event_logging_url = "https://play.googleapis.com/staging/log/"
++  update_check_url = nexus_update_url
++  updater_event_logging_url = ""
+ 
+-  UpdaterLegacyLibGUID = "4C61BB05-94D1-4BAB-B69C-C34195AF92CA"
+-  GoogleUpdate3WebUserClassGUID = "75828ED1-7BE8-45D0-8950-AA85CBF74510"
+-  GoogleUpdate3WebSystemClassGUID = "283209B7-C761-41CA-BE8D-B5321CD78FD6"
+-  GoogleUpdate3WebServiceClassGUID = "B52C8B56-9541-4B78-9B2F-665366B78A9C"
+-  PolicyStatusUserClassGUID = "4DAC24AB-B340-4B7E-AD01-1504A7F59EEA"
+-  PolicyStatusSystemClassGUID = "83FE19AC-72A6-4A72-B136-724444121586"
+-  ProcessLauncherClassGUID = "811A664F-703E-407C-A323-E6E31D1EFFA0"
++  UpdaterLegacyLibGUID = "F4935452-4F86-46C7-83BE-A1424F131DA7"
++  GoogleUpdate3WebUserClassGUID = "FBA504F4-07FC-4D0E-9119-80C4272D8538"
++  GoogleUpdate3WebSystemClassGUID = "F1945E3B-99A9-4FB2-B7E9-42CDD2CA1931"
++  GoogleUpdate3WebServiceClassGUID = "91278090-FBEB-48D8-9B90-F052E28D145C"
++  PolicyStatusUserClassGUID = "82C76CEF-005E-45BF-BC43-D7E3270020B0"
++  PolicyStatusSystemClassGUID = "D098887A-1CDB-4731-B6C1-2DA138192AEE"
++  ProcessLauncherClassGUID = "174D53CB-1E72-4CAF-9DCF-35D99B114F7F"
+ 
+-  IAppVersionWebGUID = "3057E1F8-2498-4C19-99B5-F7F207DA4DC7"
+-  IAppVersionWebUserGUID = "F4874A57-8C88-4B1D-AAB8-4B06CF98FB29"
+-  IAppVersionWebSystemGUID = "4AF986BF-DD14-45C2-8228-2541622699CD"
++  IAppVersionWebGUID = "5304BDD2-72E2-4686-B552-13C007F8E01D"
++  IAppVersionWebUserGUID = "E61ABD45-EEF8-4AB5-A658-56B95D8DF4A6"
++  IAppVersionWebSystemGUID = "DF215490-DEA2-407C-B024-56EEBFAB9244"
+ 
+-  ICurrentStateGUID = "BE5D3E90-A66C-4A0A-9B7B-1A6B9BF3971E"
+-  ICurrentStateUserGUID = "AE097E2A-7F4B-4248-8698-D6E515E9C638"
+-  ICurrentStateSystemGUID = "E0425C1F-4263-4BA5-9328-423470344FC0"
++  ICurrentStateGUID = "F1C54003-2FB9-4AA7-BB48-551437176B76"
++  ICurrentStateUserGUID = "D7DB253B-4751-4690-BADA-5006F69ABFD5"
++  ICurrentStateSystemGUID = "1235FFEE-490C-49C5-8330-E56BFABB90EB"
+ 
+-  IGoogleUpdate3WebGUID = "027234BD-61BB-4F5C-9386-7FE804171C8C"
+-  IGoogleUpdate3WebUserGUID = "E2C00808-83C7-4CE4-8075-7E185A90AE04"
+-  IGoogleUpdate3WebSystemGUID = "B7DA4837-09FF-4355-BFE1-30598E40F41A"
++  IGoogleUpdate3WebGUID = "44B6D5D7-7E6B-43DB-A714-E083696F6536"
++  IGoogleUpdate3WebUserGUID = "F3B66134-0701-484A-98C3-3C083DC10EF7"
++  IGoogleUpdate3WebSystemGUID = "835AE4A3-147A-429C-9374-3CC0B189FD36"
+ 
+-  IAppBundleWebGUID = "D734C877-21F4-496E-B857-3E5B2E72E4CC"
+-  IAppBundleWebUserGUID = "EA08425E-054B-4564-B0A0-8BAAB76F38E9"
+-  IAppBundleWebSystemGUID = "D45CFCE3-5297-4D0B-925E-1924A32A7452"
++  IAppBundleWebGUID = "F027BC7F-5D39-4878-A0D5-C7BAAC7BEDF6"
++  IAppBundleWebUserGUID = "483A814F-74AA-43E2-8E39-4F1DE159ADB4"
++  IAppBundleWebSystemGUID = "D027A4ED-23CE-444A-BED5-8DDA47AF4A81"
+ 
+-  IAppWebGUID = "2C6218B9-088D-4D25-A4F8-570558124142"
+-  IAppWebUserGUID = "2C320333-21CF-4FC8-BF8F-4287DB3795B7"
+-  IAppWebSystemGUID = "8CA0CD21-6864-4BD8-BF0F-2D69AF3A0FE8"
++  IAppWebGUID = "0F96AB3F-03A0-4508-B43E-D4D77F1EE5FA"
++  IAppWebUserGUID = "AD1784C2-5499-4B08-AA5A-BA4A382FE781"
++  IAppWebSystemGUID = "043A16A5-0E1B-43AE-BFE7-429BC8A3623C"
+ 
+-  IAppCommandWebGUID = "87DBF75E-F590-4802-93FD-F8D07800E2E9"
+-  IAppCommandWebUserGUID = "F8D4B43D-7D22-47FE-B6AD-BAC5ED8A1659"
+-  IAppCommandWebSystemGUID = "DF735BF0-0265-4D65-BABA-E244D428EFC5"
++  IAppCommandWebGUID = "8ED67752-D871-40AD-BFEB-71E771C5DA40"
++  IAppCommandWebUserGUID = "F8188102-1528-46E4-9EC6-9EC108E6B46C"
++  IAppCommandWebSystemGUID = "CBE83059-6250-4CFB-9A81-A46E4A24D681"
+ 
+-  IPolicyStatusGUID = "7D908375-C9D0-44C5-BB98-206F3C24A74C"
+-  IPolicyStatusUserGUID = "19309C09-C93C-45DA-8C02-9A8B8198A5E0"
+-  IPolicyStatusSystemGUID = "F8197F77-DE9C-4BB0-9F63-459A001154C6"
++  IPolicyStatusGUID = "0E75362B-B44E-4592-BA3B-4D8AAF18B9DD"
++  IPolicyStatusUserGUID = "08D4E488-829D-4B37-BAD4-C23DD96551E3"
++  IPolicyStatusSystemGUID = "66D2C075-1DB1-4EA7-9DC0-1D4F4E7B7DAA"
+ 
+-  IPolicyStatus2GUID = "9D31EA63-2E06-4D41-98C7-CB1F307DB597"
+-  IPolicyStatus2UserGUID = "1163C9E6-6391-46E2-96AB-2BCB8907D669"
+-  IPolicyStatus2SystemGUID = "78A85A33-F541-4A52-A1F2-0BCBA1F1A4F0"
++  IPolicyStatus2GUID = "F85E70B0-DF7B-44BA-B355-86B79BCC5B41"
++  IPolicyStatus2UserGUID = "DC6763DA-76CE-490D-9A87-36AB88ACF635"
++  IPolicyStatus2SystemGUID = "A41F516C-7A38-4A46-ADF4-B6417395BCFB"
+ 
+-  IPolicyStatus3GUID = "5C674FC1-80E3-48D2-987B-79D9D286065B"
+-  IPolicyStatus3UserGUID = "847BB70C-47D0-46C2-8C97-9000A1F9AD99"
+-  IPolicyStatus3SystemGUID = "6F7996CA-5531-4299-BD7F-3C7090520090"
++  IPolicyStatus3GUID = "3F05F960-FC64-42FE-83A1-A4BCE23DEA66"
++  IPolicyStatus3UserGUID = "9099CF2E-687F-49D1-AC21-93ADA7D4BA04"
++  IPolicyStatus3SystemGUID = "A9A05E59-1825-4A13-ABBA-5C159FE544B8"
+ 
+-  IPolicyStatus4GUID = "4F08E832-C4AF-4D77-840F-8884083E8324"
+-  IPolicyStatus4UserGUID = "3C0435E1-B19F-4B7A-8481-D7EBAEBFAF47"
+-  IPolicyStatus4SystemGUID = "DD9F76CA-FCFB-4F8E-B65E-F7C0703AAFBD"
++  IPolicyStatus4GUID = "008A1AE1-C44C-48DC-82F6-D5FB971FF482"
++  IPolicyStatus4UserGUID = "325CA229-02FB-44E5-BE2E-25D075D3C9A4"
++  IPolicyStatus4SystemGUID = "8A1330D4-D6EE-4CD9-AA19-93FC8FBD64E0"
+ 
+-  IPolicyStatusValueGUID = "47C8886A-A4B5-4F6C-865A-41A207074DFA"
+-  IPolicyStatusValueUserGUID = "13D172EB-2BFB-4D72-AF10-7D33337B7FC6"
+-  IPolicyStatusValueSystemGUID = "CFF9AE0F-C5C5-4D53-8394-7602758A52BA"
++  IPolicyStatusValueGUID = "14776062-2C58-4CD7-9D4E-2E66BD671428"
++  IPolicyStatusValueUserGUID = "864DB532-5BAC-4B48-B8EF-B094A605118D"
++  IPolicyStatusValueSystemGUID = "7FED4919-2429-499D-A6F8-8D9E909751A9"
+ 
+-  IProcessLauncherGUID = "EED70106-3604-4385-866E-6D540E99CA1A"
+-  IProcessLauncherSystemGUID = "437174A3-B9A5-4835-B896-7DE8C1FE2638"
++  IProcessLauncherGUID = "DB94DF6D-1400-4141-ADC1-E6699248CDD1"
++  IProcessLauncherSystemGUID = "CA5A76FA-9C5F-4972-9FE7-EBBB0527F14B"
+ 
+-  IProcessLauncher2GUID = "BAEE6326-C925-4FA4-AFE9-5FA69902B021"
+-  IProcessLauncher2SystemGUID = "E1C53EEF-2BAB-4420-BDD7-256B91C49D0C"
++  IProcessLauncher2GUID = "BEFA21D3-1661-4D15-91E1-4D14AEA4CEE7"
++  IProcessLauncher2SystemGUID = "7A4D823B-1E4F-463F-B03B-F1D5A7234168"
+ 
+   if (is_mac) {
+     legacy_google_update_appid = keystone_bundle_identifier
+   } else {
+-    legacy_google_update_appid = "{8B2B92A3-1BA2-4154-A89C-DA74C9C505E4}"
++    legacy_google_update_appid = "{C556E137-9D1C-4907-93F5-0F0F2E0AEDC6}"
+   }
+ }
+diff --git a/components/component_updater/BUILD.gn b/components/component_updater/BUILD.gn
+index 31b516cde4..bc79e7e079 100644
+--- a/components/component_updater/BUILD.gn
++++ b/components/component_updater/BUILD.gn
+@@ -62,6 +62,7 @@ static_library("component_updater") {
+     "//ui/base",
+     "//url",
+   ]
++  deps += [ "//nexus/build:nexus_urls" ]
+ }
+ 
+ static_library("test_support") {
+diff --git a/components/component_updater/component_updater_url_constants.cc b/components/component_updater/component_updater_url_constants.cc
+index 95c0d48942..811a0bcd19 100644
+--- a/components/component_updater/component_updater_url_constants.cc
++++ b/components/component_updater/component_updater_url_constants.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "components/component_updater/component_updater_url_constants.h"
+ 
++#include "nexus/build/nexus_urls.h"
++
+ namespace component_updater {
+ 
+ // The default URL for the v3 protocol service endpoint. In some cases, the
+@@ -14,10 +16,9 @@ namespace component_updater {
+ //
+ // The value of |kDefaultUrlSource| can be overridden with
+ // --component-updater=url-source=someurl.
+-const char kUpdaterJSONDefaultUrl[] =
+-    "https://update.googleapis.com/service/update2/json";
++// Nexus One: serwer aktualizacji Nexus (nexus_update_url, ADR-0027); odpowiedzi podpisane CUP.
++const char kUpdaterJSONDefaultUrl[] = BUILDFLAG(NEXUS_UPDATE_URL);
+ 
+-const char kUpdaterJSONFallbackUrl[] =
+-    "http://update.googleapis.com/service/update2/json";
++const char kUpdaterJSONFallbackUrl[] = BUILDFLAG(NEXUS_UPDATE_URL);
+ 
+ }  // namespace component_updater
+diff --git a/components/update_client/BUILD.gn b/components/update_client/BUILD.gn
+index 3b2f387695..5f229a8d23 100644
+--- a/components/update_client/BUILD.gn
++++ b/components/update_client/BUILD.gn
+@@ -203,6 +203,7 @@ static_library("update_client") {
+       "background_downloader_win.h",
+     ]
+   }
++  deps += [ "//nexus/build:nexus_urls" ]
+ }
+ 
+ if (is_mac) {
+diff --git a/components/update_client/request_sender.cc b/components/update_client/request_sender.cc
+index a1a02bde1e..d19870c139 100644
+--- a/components/update_client/request_sender.cc
++++ b/components/update_client/request_sender.cc
+@@ -10,12 +10,14 @@
+ #include <utility>
+ #include <vector>
+ 
++#include "base/base64.h"
+ #include "base/check.h"
+ #include "base/containers/span.h"
+ #include "base/feature_list.h"
+ #include "base/functional/bind.h"
+ #include "base/functional/callback_helpers.h"
+ #include "base/location.h"
++#include "base/no_destructor.h"
+ #include "base/logging.h"
+ #include "base/numerics/safe_conversions.h"
+ #include "base/strings/strcat.h"
+@@ -27,6 +29,7 @@
+ #include "components/update_client/update_client_errors.h"
+ #include "components/update_client/update_client_metrics.h"
+ #include "components/update_client/utils.h"
++#include "nexus/build/nexus_urls.h"
+ #include "url/gurl.h"
+ 
+ namespace update_client {
+@@ -191,6 +194,14 @@ const std::string& SelectCupServerProof(
+ }
+ 
+ client_update_protocol::Cup BuildSigner() {
++  // Nexus One (ADR-0027): odpowiedzi serwera Nexus weryfikowane kluczem z konfiguracji budowy. Bez klucza
++  // (budowy deweloperskie) weryfikacja kluczem Chromium odrzuca odpowiedzi — aktualizacje są wyłączone.
++  static const base::NoDestructor<std::optional<std::vector<uint8_t>>>
++      nexus_key(base::Base64Decode(BUILDFLAG(NEXUS_CUP_PUBLIC_KEY)));
++  if (nexus_key->has_value() && !(*nexus_key)->empty()) {
++    return client_update_protocol::Cup(BUILDFLAG(NEXUS_CUP_KEY_VERSION),
++                                       base::span(**nexus_key));
++  }
+   return base::FeatureList::IsEnabled(
+              client_update_protocol::features::kPqcCupSigning)
+              ? client_update_protocol::Cup(

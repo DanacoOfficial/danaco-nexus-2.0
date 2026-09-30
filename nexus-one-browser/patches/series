@@ -2,3 +2,4 @@
 0001-nexus-service-urls.patch
 0002-nexus-signin-webui.patch
 0003-nexus-signin-without-google-oauth.patch
+0004-nexus-updater-identity.patch

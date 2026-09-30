@@ -18,6 +18,7 @@ Repozytorium nie zawiera kodu Chromium. Zawiera:
 | `0001-nexus-service-urls.patch` | domyślne adresy usług z argumentów GN (`nexus_account_url`, `nexus_sync_url`); punkt tokenów i userinfo w Nexus Account, serwer Sync w Nexus Account (ADR-0023, ADR-0026) |
 | `0002-nexus-signin-webui.patch` | rejestracja `chrome://nexus-signin`: konfiguracja WebUI, powiązanie Mojo, cele GN, pakiet zasobów, identyfikatory GRIT, widoczność Lit dla `//nexus/*` |
 | `0003-nexus-signin-without-google-oauth.patch` | logowanie do przeglądarki dozwolone bez klienta OAuth Google (ADR-0010); brak klienta wyłącza tylko spójność kont DICE z ciasteczkami Gaia |
+| `0004-nexus-updater-identity.patch` | updater z tożsamością Nexus One (nazwy, `pl.danaco.*`, nowe GUID), serwer aktualizacji Nexus także dla component updatera, klucz CUP z `nexus_cup_public_key` (ADR-0027) |
 
 ## Praca
 
