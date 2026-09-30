@@ -48,7 +48,8 @@ w podmanie na tym samym hoście). Wynik k6: `logs/load/account-summary.json`.
 Profil CPU (`--cpu-prof`) wskazał dwa koszty stałe każdego żądania:
 
 - synchroniczny zapis linii logu na stdout (`writev`, ok. 14% czasu CPU) — logger pino pisze teraz przez
-  bufor (`pino.destination({ sync: false })`), opróżniany synchronicznie przy wyjściu procesu;
+  bufor (`pino.destination({ sync: false, periodicFlush: 1000 })`), opróżniany co sekundę i synchronicznie
+  przy wyjściu procesu — przy małym ruchu wpisy trafiają do logów najpóźniej po 1 s;
 - import klucza publicznego JWK przy każdej weryfikacji tokenu (ok. 7%) — `TokenService` trzyma zbiór
   kluczy zbudowany raz na wersję listy z pamięci podręcznej `SigningKeyService`; rotacja klucza tworzy
   nową listę, więc zbiór odświeża się bez opóźnienia (test rotacji w `mfa-and-me.test.ts`).
