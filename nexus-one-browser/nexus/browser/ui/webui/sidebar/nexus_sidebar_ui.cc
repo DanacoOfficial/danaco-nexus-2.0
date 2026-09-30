@@ -2,6 +2,8 @@
 
 #include "nexus/browser/ui/webui/sidebar/nexus_sidebar_ui.h"
 
+#include <string>
+
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -15,15 +17,16 @@
 
 namespace nexus {
 
-NexusSidebarUIConfig::NexusSidebarUIConfig()
-    : DefaultTopChromeWebUIConfig(content::kChromeUIScheme, kNexusSidebarHost) {}
+NexusSidebarUIConfig::NexusSidebarUIConfig(std::string_view host)
+    : DefaultTopChromeWebUIConfig(content::kChromeUIScheme, host) {}
 
 NexusSidebarUIConfig::~NexusSidebarUIConfig() = default;
 
-NexusSidebarUI::NexusSidebarUI(content::WebUI* web_ui)
+NexusSidebarUI::NexusSidebarUI(content::WebUI* web_ui, const GURL& url)
     : TopChromeWebUIController(web_ui) {
+  // Źródło danych pod hostem strony: panel boczny albo pełne strony chmury i kolekcji.
   content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
-      web_ui->GetWebContents()->GetBrowserContext(), kNexusSidebarHost);
+      web_ui->GetWebContents()->GetBrowserContext(), std::string(url.host()));
   webui::SetupWebUIDataSource(source, kNexusSidebarResources,
                               IDR_NEXUS_SIDEBAR_NEXUS_SIDEBAR_HTML);
   static constexpr webui::LocalizedString kStrings[] = {
@@ -79,6 +82,8 @@ NexusSidebarUI::NexusSidebarUI(content::WebUI* web_ui)
       {"errorBusy", IDS_NEXUS_SIDEBAR_ERROR_BUSY},
       {"errorInvalidBackup", IDS_NEXUS_SIDEBAR_ERROR_INVALID_BACKUP},
       {"errorNotFound", IDS_NEXUS_SIDEBAR_ERROR_NOT_FOUND},
+      {"errorInfected", IDS_NEXUS_SIDEBAR_ERROR_INFECTED},
+      {"errorScanUnavailable", IDS_NEXUS_SIDEBAR_ERROR_SCAN_UNAVAILABLE},
   };
   source->AddLocalizedStrings(kStrings);
   source->UseStringsJs();

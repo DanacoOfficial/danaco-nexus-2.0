@@ -25,10 +25,17 @@ const ERRORS: Record<string, string> = {
   busy: 'errorBusy',
   invalid_backup: 'errorInvalidBackup',
   not_found: 'errorNotFound',
+  file_infected: 'errorInfected',
+  scan_unavailable: 'errorScanUnavailable',
 };
 
 // Ostatnio otwarta sekcja jest preferencją urządzenia (localStorage profilu), nie synchronizowanym ustawieniem.
 const SECTION_KEY = 'nexus.sidebar.section';
+
+const PAGE_SECTIONS: Record<string, Section> = {
+  'cloud': 'cloud',
+  'collections': 'collections',
+};
 
 export interface FolderCrumb {
   id: string|null;
@@ -107,8 +114,10 @@ export class NexusSidebarAppElement extends NexusSidebarAppElementBase {
 
   override async connectedCallback() {
     super.connectedCallback();
+    // Pełne strony nexus://cloud i nexus://collections otwierają swoją sekcję; panel boczny — ostatnio używaną.
+    const pageSection = PAGE_SECTIONS[window.location.host];
     try {
-      const saved = window.localStorage.getItem(SECTION_KEY);
+      const saved = pageSection ?? window.localStorage.getItem(SECTION_KEY);
       if (saved === 'history' || saved === 'cloud' || saved === 'notes' ||
           saved === 'collections') {
         this.section_ = saved;

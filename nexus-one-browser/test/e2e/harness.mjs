@@ -209,10 +209,13 @@ export class Harness {
   }
 
   // Instancja przeglądarki z adresami usług Nexus wskazującymi środowisko testowe (ADR-0026).
-  async launch(chromeBinary, profile, extraArgs = [], {allowExtensions = false} = {}) {
+  async launch(chromeBinary, profile, extraArgs = [], {allowExtensions = false, headless = true} = {}) {
     const context = await chromium.launchPersistentContext(join(this.workDir, profile), {
       executablePath: chromeBinary,
-      headless: true,
+      // Okno na serwerze X (Xvfb) potrzebne tylko testom zdarzeń systemowych, np. skrótów klawiszowych.
+      headless,
+      // Okno bez emulacji rozmiaru strony: układ strony odpowiada rzeczywistemu oknu (np. z otwartym panelem bocznym).
+      ...(headless ? {} : {viewport: null}),
       // Playwright domyślnie wyłącza synchronizację i ruch w tle — testy sprawdzają właśnie usługi Nexus.
       // Ekran wyboru wyszukiwarki i tak wyłącza --no-first-run; test search-choice przywraca go przełącznikiem.
       ignoreDefaultArgs: [

@@ -179,7 +179,7 @@ index 42543f4ea8..9852cd42a4 100644
    }
  
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 2f79c4b7f0..d534538695 100644
+index 2f79c4b7f0..2ed6cb84dd 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -224,6 +224,7 @@
@@ -190,11 +190,15 @@ index 2f79c4b7f0..d534538695 100644
  #include "nexus/browser/ui/webui/workspaces/nexus_workspaces_ui.h"
  #include "chrome/browser/ui/webui/on_device_translation_internals/on_device_translation_internals_ui.h"
  #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-@@ -441,6 +442,7 @@ void RegisterChromeWebUIConfigs() {
+@@ -441,6 +442,11 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(std::make_unique<nexus::NexusWorkspacesUIConfig>());
    map.AddWebUIConfig(std::make_unique<nexus::NexusNewTabUIConfig>());
    map.AddWebUIConfig(std::make_unique<nexus::NexusAssistantUIConfig>());
 +  map.AddWebUIConfig(std::make_unique<nexus::NexusSidebarUIConfig>());
++  map.AddWebUIConfig(std::make_unique<nexus::NexusSidebarUIConfig>(
++      nexus::kNexusCloudPageHost));
++  map.AddWebUIConfig(std::make_unique<nexus::NexusSidebarUIConfig>(
++      nexus::kNexusCollectionsPageHost));
    map.AddWebUIConfig(std::make_unique<OnDeviceTranslationInternalsUIConfig>());
    map.AddWebUIConfig(std::make_unique<WebAppSettingsUIConfig>());
    map.AddWebUIConfig(std::make_unique<WhatsNewUIConfig>());

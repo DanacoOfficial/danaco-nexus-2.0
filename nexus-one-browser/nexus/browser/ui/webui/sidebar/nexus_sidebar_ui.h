@@ -11,25 +11,29 @@
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "nexus/browser/ui/webui/sidebar/nexus_sidebar.mojom.h"
+#include "url/gurl.h"
 
 namespace nexus {
 
 inline constexpr char kNexusSidebarHost[] = "nexus-sidebar.top-chrome";
 inline constexpr char kNexusSidebarUrl[] = "chrome://nexus-sidebar.top-chrome/";
+// Ten sam interfejs jako pełne strony `nexus://cloud` i `nexus://collections` (BR-2, alias ADR-0029).
+inline constexpr char kNexusCloudPageHost[] = "cloud";
+inline constexpr char kNexusCollectionsPageHost[] = "collections";
 
 class NexusSidebarPageHandler;
 class NexusSidebarUI;
 
 class NexusSidebarUIConfig : public DefaultTopChromeWebUIConfig<NexusSidebarUI> {
  public:
-  NexusSidebarUIConfig();
+  explicit NexusSidebarUIConfig(std::string_view host = kNexusSidebarHost);
   ~NexusSidebarUIConfig() override;
 };
 
 class NexusSidebarUI : public TopChromeWebUIController,
                        public nexus_sidebar::mojom::PageHandlerFactory {
  public:
-  explicit NexusSidebarUI(content::WebUI* web_ui);
+  NexusSidebarUI(content::WebUI* web_ui, const GURL& url);
   ~NexusSidebarUI() override;
 
   NexusSidebarUI(const NexusSidebarUI&) = delete;

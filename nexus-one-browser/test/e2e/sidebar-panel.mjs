@@ -110,6 +110,16 @@ await new Harness('sidebar').run(async (harness) => {
       throw new Error(`Dokument kolekcji w chmurze: ${JSON.stringify(collection)}`);
     }
     console.log('[panel] kolekcja zapisana w chmurze: Nexus/Kolekcje/Lektury.json z bieżącą kartą');
+    // BR-2: nexus://collections i nexus://cloud — ten sam interfejs jako pełne strony, z własną sekcją.
+    const collectionsPage = await browser.newPage();
+    await collectionsPage.goto('chrome://collections/');
+    const collectionsApp = collectionsPage.locator('nexus-sidebar-app');
+    await collectionsApp.locator('nav button[data-section="collections"][aria-selected="true"]').waitFor({timeout: 30_000});
+    await collectionsApp.locator('select[name=collection] option', {hasText: 'Lektury'}).waitFor({state: 'attached', timeout: 30_000});
+    const cloudPage = await browser.newPage();
+    await cloudPage.goto('chrome://cloud/');
+    await cloudPage.locator('nexus-sidebar-app .cloud .title', {hasText: 'raport.txt'}).waitFor({timeout: 30_000});
+    console.log('[strony] nexus://collections i nexus://cloud otwierają swoje sekcje');
     console.log('WYNIK POZYTYWNY: panel Nexus — historia, chmura, notatki i kolekcje działają');
   } finally {
     site.close();

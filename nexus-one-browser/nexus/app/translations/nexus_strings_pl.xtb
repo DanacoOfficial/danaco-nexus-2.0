@@ -52,6 +52,7 @@
 <translation id="3748661574704201801">Asystent Nexus</translation>
 <translation id="3752721594170703536">Otwórz historię, chmurę, notatki i kolekcje</translation>
 <translation id="3789841737615482174">Zainstaluj</translation>
+<translation id="3847639962358323453">Skan antywirusowy jest teraz niedostępny, więc plik nie został zapisany. Spróbuj później.</translation>
 <translation id="386252707171315444">Sekcje</translation>
 <translation id="394598937003808691">Logowanie…</translation>
 <translation id="3950820424414687140">Zaloguj się</translation>
@@ -112,6 +113,7 @@
 <translation id="8166874796624037469">Ten element jest za duży, aby go zapisać.</translation>
 <translation id="824077237673439526">Element o tej nazwie już jest w chmurze.</translation>
 <translation id="8261506727792406068">Usuń</translation>
+<translation id="8319215776447093173">Nexus Cloud odrzucił plik, bo skan antywirusowy wykrył zagrożenie.</translation>
 <translation id="8403543858905140035">Pobrany plik już nie istnieje.</translation>
 <translation id="8414685983518053656">Notatki</translation>
 <translation id="8426931713201065159">Asystent działa na koncie Nexus: rozmowy, limity planu i własne klucze dostawców. W trybie lokalnym działa bez konta, a dane nie opuszczają urządzenia.</translation>

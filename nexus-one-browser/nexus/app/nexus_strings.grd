@@ -529,6 +529,12 @@
       <message name="IDS_NEXUS_SIDEBAR_ERROR_NOT_FOUND" desc="Error when a downloaded file no longer exists.">
         The downloaded file no longer exists.
       </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_INFECTED" desc="Error when the Nexus Cloud virus scan rejects a saved file.">
+        Nexus Cloud rejected the file because the virus scan found a threat.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_SCAN_UNAVAILABLE" desc="Error when the Nexus Cloud virus scan is temporarily unavailable, so the file is not saved.">
+        The virus scan is unavailable right now, so the file was not saved. Try again later.
+      </message>
     </messages>
   </release>
 </grit>

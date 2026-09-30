@@ -55,6 +55,13 @@ export function getCss() {
     textarea {
       resize: vertical;
     }
+    /* W kolumnie sekcji pole zachowuje naturalną wysokość; miejsce zajmuje lista. */
+    section > input, section > select {
+      flex: none;
+    }
+    section > .list {
+      flex: 1;
+    }
     button {
       font: inherit;
       border: 0;

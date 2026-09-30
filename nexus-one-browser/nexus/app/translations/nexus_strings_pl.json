@@ -137,5 +137,7 @@
   "IDS_NEXUS_SIDEBAR_ERROR_NAME_TAKEN": "Element o tej nazwie już jest w chmurze.",
   "IDS_NEXUS_SIDEBAR_ERROR_BUSY": "Poprzednia operacja kopii jeszcze trwa.",
   "IDS_NEXUS_SIDEBAR_ERROR_INVALID_BACKUP": "Plik kopii jest uszkodzony.",
-  "IDS_NEXUS_SIDEBAR_ERROR_NOT_FOUND": "Pobrany plik już nie istnieje."
+  "IDS_NEXUS_SIDEBAR_ERROR_NOT_FOUND": "Pobrany plik już nie istnieje.",
+  "IDS_NEXUS_SIDEBAR_ERROR_INFECTED": "Nexus Cloud odrzucił plik, bo skan antywirusowy wykrył zagrożenie.",
+  "IDS_NEXUS_SIDEBAR_ERROR_SCAN_UNAVAILABLE": "Skan antywirusowy jest teraz niedostępny, więc plik nie został zapisany. Spróbuj później."
 }
