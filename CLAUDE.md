@@ -53,6 +53,10 @@ Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
 - Synchronizacja drzewa: `CHROMIUM_ROOT=/danaco/nexus-one1/chromium nexus-one-browser/scripts/sync.sh`
 - Nałożenie nakładki: `nexus-one-browser/scripts/apply-patches.sh`
 - Budowa: `NEXUS_JOBS=24 nexus-one-browser/scripts/build.sh linux_x64_dev chrome` (warianty w `nexus/build/args/`)
+- Nowa łatka: `git -C chromium/src diff -- <pliki> > nexus-one-browser/patches/NNNN-opis.patch` + wpis w `patches/series`
+- Bramka F5 (dwa profile): `cd nexus-one-browser/test/e2e && pnpm install && node sync-two-profiles.mjs <chrome> <nexus-account/service>`
+  (wymaga zbudowanego `dist` usługi Account i podmana)
+- WebUI z Mojo nie ma dostępu do sieci — wywołania usług Nexus wykonuje handler C++ w procesie przeglądarki (ADR-0026)
 
 ### nexus-design-system
 - `pnpm install && pnpm build && pnpm test && pnpm lint && pnpm typecheck`
@@ -63,6 +67,15 @@ Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
 - Portal: `pnpm --filter @nexus/account-portal test`; E2E: zbuduj usługę i portal, potem `cd portal && npx playwright test`
   (`. /etc/profile.d/51-danaco-cache.sh` — przeglądarki Playwright w `/danaco/cache/playwright`)
 - Kontrakt OpenAPI: `cd service && pnpm build && node dist/openapi.js ../packages/api-client/openapi.json`
+
+### nexus-cloud, nexus-copilot
+- `pnpm install && pnpm build && pnpm lint && pnpm typecheck && pnpm test` (Testcontainers; Cloud: MinIO z KMS i ClamAV)
+- Kontrakt: `node service/dist/openapi.js packages/api-client/openapi.json`
+
+### nexus-infra
+- Serwer aktualizacji: `cd update-server && go test -coverpkg=./internal/... ./...` (`GOPATH`/`GOCACHE` w `/danaco/cache/konta/admin`)
+- Helm bez klastra: `podman run --rm -v $PWD/helm:/charts:ro docker.io/alpine/helm:3.19.0 lint /charts/nexus-platform`
+- Nginx: `nginx -t` w kontenerze `nginx:1.29-alpine` z `--add-host` dla upstreamów
 
 ### Bramki dokumentacji
 - F1: `scripts/verify-research-paths.sh`; F2: `scripts/verify-mermaid.sh`

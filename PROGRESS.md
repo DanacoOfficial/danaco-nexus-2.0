@@ -1,6 +1,6 @@
 # Postęp realizacji
 
-Ostatnia aktualizacja: 2026-09-30 (F7 Assistant zamknięta; F5 serwer gotowy, test dwóch profili czeka na F8).
+Ostatnia aktualizacja: 2026-09-30 (F5 zamknięta testem dwóch profili; F6, F7 zamknięte; F8 w toku; nexus-infra: serwer aktualizacji, Compose, Helm).
 
 | Faza | Stan | Uwagi |
 |---|---|---|
@@ -9,10 +9,10 @@ Ostatnia aktualizacja: 2026-09-30 (F7 Assistant zamknięta; F5 serwer gotowy, te
 | F2 Architektura | ukończona | PRD, TAD (C4), model danych, kontrakty, 6 sekwencji; ADR 0001–0014; bramka `scripts/verify-mermaid.sh`: 17 diagramów, 0 błędów |
 | F3 Design system | ukończona | tokeny W3C + 4 motywy; nowy znak w rodzinie Danaco Nexus (ADR-0019, zastępuje 0015), 66 assetów; 16 komponentów Lit+React; 108 testów jedn. (pokrycie ≥ 99% gałęzi), 16 testów Playwright (36 zrzutów, parytet Lit=React, axe); Storybook |
 | F4 Account | ukończona | usługa: rejestracja, e-mail, Argon2id, TOTP, kody zapasowe, passkeys, OAuth (Google, Microsoft, Apple, GitHub), SSO organizacji OIDC/SAML z weryfikacją domeny, sesje i urządzenia, JWKS, awatar (Cloud), subskrypcje Stripe, RODO; 83 testy (Testcontainers PostgreSQL, Redis, Mailpit), pokrycie gałęzi 95,36%; portal React: 44 testy (98,98% gałęzi), E2E Playwright 4/4 z axe; OpenAPI 3.1 i generowany klient; ADR-0020, ADR-0021 |
-| F5 Sync | w toku | serwer protokołu Chromium Sync w `nexus-account` (`POST /v1/sync/command`, ADR-0022), poświadczenia przeglądarki i `/oauth2/v4/token` (ADR-0023), testy klienta protobuf; pozostaje bramka: test dwóch profili przeglądarki (wymaga łatek F8) |
+| F5 Sync | ukończona | serwer protokołu Chromium Sync w `nexus-account` (`POST /v1/sync/command`, ADR-0022), poświadczenia przeglądarki i `/oauth2/v4/token` (ADR-0023); bramka: `nexus-one-browser/test/e2e/sync-two-profiles.mjs` — dwa profile `linux_x64_dev` logują się na `chrome://nexus-signin`, zakładka z profilu A pojawia się w profilu B (WYNIK POZYTYWNY, 2026-09-30) |
 | F6 Cloud | ukończona | `nexus-cloud`: foldery, upload wieloczęściowy wznawialny, Range, wersje, kosz, linki (hasło, wygaśnięcie), kopie profilu, awatary (API wewnętrzne); SSE-S3 + ClamAV fail-closed (ADR-0024); 32 testy (PostgreSQL, MinIO z KMS, ClamAV — EICAR), pokrycie gałęzi 96,6%; OpenAPI 3.1, klient, obraz, CI |
 | F7 Assistant | ukończona | `nexus-copilot` (`@nexus/assistant-service`): brama modeli OpenAI, Anthropic, Gemini, OpenRouter, Ollama (własne adaptery SSE/NDJSON), model zapasowy, klucze użytkownika AES-256-GCM, limity miesięczne z planów, SSE z zapisem odpowiedzi przerwanych, podsumowanie i tłumaczenie, dokumenty PDF/DOCX/HTML; ADR-0025; 35 testów (PostgreSQL + atrapy formatów przewodowych dostawców), pokrycie gałęzi 98,3%; OpenAPI 3.1, klient, obraz, CI |
-| F8 Rdzeń przeglądarki | w toku | `linux_x64_dev` zbudowany; branding nakładki (BRANDING, ikony ADR-0019) — `--version` = „Nexus One 154.0.8037.57” |
+| F8 Rdzeń przeglądarki | w toku | `linux_x64_dev` zbudowany; branding nakładki (BRANDING, ikony ADR-0019) — `--version` = „Nexus One 154.0.8037.57”; łatki 0001 (adresy usług z GN) i 0002 (`chrome://nexus-signin`: Lit + Mojo, zasilenie konta `kSync`, fraza synchronizacji, ADR-0026); test bramki F5 `test/e2e/sync-two-profiles.mjs`; alias `nexus://` i logowanie passkey/OAuth — F9 |
 | F9 WebUI | nie rozpoczęta | |
 | F10 Bezpieczeństwo | nie rozpoczęta | |
 | F11 Wydajność | nie rozpoczęta | |
@@ -41,7 +41,15 @@ Ostatnia aktualizacja: 2026-09-30 (F7 Assistant zamknięta; F5 serwer gotowy, te
 - `cd nexus-cloud && pnpm install && pnpm build && pnpm lint && pnpm typecheck && pnpm test` (podman jak wyżej)
 - Kontrakt: `node service/dist/openapi.js packages/api-client/openapi.json`
 
+## Do przeglądu w F10 (bezpieczeństwo)
+
+- Nexus Cloud: hasło linku udostępniania bez limitu prób (Argon2 na każdą próbę, Cloud bez Redisa) — limit per
+  token linku i adres IP.
+- Asystent: dostawcy zapasowi dotyczą tylko modeli serwerowych (ADR-0025) — potwierdzić w modelu zagrożeń.
+- Strona `chrome://nexus-signin`: renderer bez sieci, tokeny wyłącznie w procesie przeglądarki (ADR-0026) — przegląd interfejsu Mojo (walidacja wejścia, limity prób logowania).
+
 ## Następny krok
 
-1. F8: łatki adresu sync, `oauth2_token_url` i `nexus://signin` (ADR-0023), potem test dwóch profili (bramka F5).
-2. F8: sidebar asystenta i Workspaces, profile, updater, warianty GN.
+1. F8: sidebar asystenta i Workspaces, profile, klient updatera (branding `chrome/updater`, klucz CUP), warianty GN.
+2. F9: alias `nexus://`, strony WebUI (New Tab, Settings, Assistant, Cloud), logowanie passkey/OAuth przez portal.
+3. F12: Terraform (klaster, bazy, S3, DNS), publikacja katalogu wydań z CI do serwera aktualizacji.

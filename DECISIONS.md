@@ -27,3 +27,4 @@
 | [0019](docs/adr/0019-logo-danaco-nexus-family.md) | Znak w rodzinie Danaco Nexus: superelipsa n = 4,6, Aurora, łuk z „jedynką” (28 pkt wobec 25, 24, 24), logotyp Figtree. |
 | [0024](docs/adr/0024-cloud-storage-encryption-and-scanning.md) | Cloud: SSE-S3 AES-256 wymuszone w kodzie, upload wieloczęściowy wznawialny, SHA-256 i ClamAV w jednym przebiegu (fail-closed), linki jako skróty tokenów. |
 | [0025](docs/adr/0025-assistant-model-gateway.md) | Asystent: własne adaptery na `fetch` (4 formaty strumieni), klucz użytkownika → serwerowy, model zapasowy przed pierwszym fragmentem, limity miesięczne w PostgreSQL, SSE do klienta. |
+| [0026](docs/adr/0026-browser-signin-page.md) | Logowanie przeglądarki: `chrome://nexus-signin` (Lit + Mojo), API Account wołane z procesu przeglądarki (tokeny poza rendererem), konto `kSync` + fraza synchronizacji; adresy usług z argumentów GN. |
