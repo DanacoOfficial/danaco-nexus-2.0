@@ -250,7 +250,7 @@ def _tika_text(ctx: ToolContext, file: FileRef) -> str:
 
 @registry.register(
     "extract_text",
-    """Wyciąga z pliku sam tekst, bez układu i grafiki.
+    """Wyciąga z pliku wyłącznie tekst, bez układu i grafiki.
 Czyta warstwę tekstową PDF (strona po stronie) oraz dokumenty DOCX/XLSX/PPTX/ODT/RTF/HTML/TXT
 (Apache Tika). Skan bez warstwy tekstowej i zdjęcie pisma najpierw przepuść przez OCR programem serwera
 (run_program: tesseract -l pol; skan PDF: pdftoppm → tesseract … pdf → pdfunite). Długi tekst
