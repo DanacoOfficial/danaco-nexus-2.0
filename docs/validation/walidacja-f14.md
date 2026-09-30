@@ -11,7 +11,7 @@ Każde wymaganie PRD ma polecenie, które potwierdza jego spełnienie, albo wska
 | BR-4 profile | `family-policy.mjs` (łatka 0010, ADR-0037); testy Account `families.test.ts` | spełnione: zasady rodzica blokują strony spoza listy w przeglądarce dziecka |
 | BR-5 Workspaces | `workspaces.mjs`; synchronizacja typu `SAVED_TAB_GROUP` przez serwer Sync | spełnione |
 | BR-6 rozszerzenia MV3, CWS | Chromium bez zmian w rozszerzeniach (ADR-0008) | do weryfikacji testem instalacji z CWS |
-| BR-7 hasła, passkeys E2E | fraza synchronizacji obowiązkowa (ADR-0014); `sync-two-profiles.mjs` | zakładki spełnione; hasła — test do dodania |
+| BR-7 hasła, passkeys E2E | fraza synchronizacji obowiązkowa (ADR-0014); `sync-two-profiles.mjs` (zakładki i hasła) | spełnione: zakładka i hasło z profilu A pojawiają się w profilu B (fraza synchronizacji) |
 | BR-8 aktualizacje | serwer aktualizacji (97% pokrycia), `update-server` testy CUP; klient z kluczem CUP | walidacja end-to-end z budową oficjalną — B11 |
 | AC-1..AC-4 | testy usługi Account (99 testów, ≥ 95% gałęzi), portal (51 testów), E2E portalu | spełnione; OAuth dostawców i Stripe na atrapach — B6, B9 |
 | SY-1, SY-2 | `sync-two-profiles.mjs` | zakładki i zapisane grupy; pozostałe typy — test rozszerzony |
@@ -23,5 +23,5 @@ Każde wymaganie PRD ma polecenie, które potwierdza jego spełnienie, albo wska
 | NF-4 WCAG 2.2 AA | testy axe design systemu i portalu; `a11y-webui.mjs` (strony WebUI, motyw jasny i ciemny) | spełnione: 0 naruszeń serious/critical |
 | NF-5 ASVS L2, zero High/Critical | `scripts/security-scan.sh`, `scripts/dast/run-zap.mjs` | spełnione po poprawkach S1–S11 (DAST uwierzytelniony Account i Assistant) |
 | NF-6 dostępność, RPO/RTO | `docs/operations/runbook.md` | procedura; weryfikacja na infrastrukturze — B8 |
-| NF-7 API p95 < 200 ms | test obciążeniowy | do dodania (F11) |
+| NF-7 API p95 < 200 ms | `scripts/load/run-account-load.mjs` (k6, 1000 żądań/s, 60 s) | spełnione: p95 9,3 ms, 0% błędów (`docs/performance/pomiary-f11.md`) |
 | NF-8 pl/en | ADR-0035; portal pl/en; strony WebUI pl/en | spełnione |
