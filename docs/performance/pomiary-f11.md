@@ -79,6 +79,7 @@ w podmanie na tym samym hoście). Wynik k6: `logs/load/account-summary.json`.
 |---|---|---|---|---|---|
 | przed optymalizacją | 980 | 367 ms | 1,33 s | 0% | niespełniony |
 | po optymalizacji | 999 | 9,3 ms | 34,7 ms | 0% | spełniony |
+| powtórzenie 2026-09-30, host bez obciążenia (load 5) | 998 | 6,4 ms | 58,8 ms | 0% (59 940 żądań) | spełniony |
 
 Profil CPU (`--cpu-prof`) wskazał dwa koszty stałe każdego żądania:
 
