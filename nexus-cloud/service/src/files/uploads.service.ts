@@ -201,12 +201,15 @@ export class UploadsService {
     try {
       scan = await this.scanner.scan(forScanner);
     } catch {
+      // Skaner nie czyta już strumienia — odpięcie, inaczej zapełniony bufor wstrzyma odczyt z magazynu.
       scan = undefined;
+      body.unpipe(forScanner);
+      forScanner.destroy();
       body.resume();
     }
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
       if (body.readableEnded) resolve();
-      else body.on('end', () => resolve());
+      else body.on('end', () => resolve()).on('error', reject);
     });
     return { sha256: hash.digest('hex'), scan };
   }
@@ -227,8 +230,24 @@ export class UploadsService {
       });
     }
     await this.db.update(uploads).set({ status: 'completing' }).where(eq(uploads.id, id));
-    await this.storage.completeMultipart(upload.objectKey, upload.s3UploadId, parts);
-    const { sha256, scan } = await this.hashAndScan(upload.objectKey);
+    let assembled = false;
+    let sha256: string;
+    let scan: ScanResult | undefined;
+    try {
+      await this.storage.completeMultipart(upload.objectKey, upload.s3UploadId, parts);
+      assembled = true;
+      ({ sha256, scan } = await this.hashAndScan(upload.objectKey));
+    } catch (error) {
+      // Błąd magazynu przy składaniu albo odczycie: upload nie może zostać w stanie „completing”.
+      // Sprzątanie najlepszym wysiłkiem — pierwotny błąd jest ważniejszy niż błąd sprzątania.
+      await (
+        assembled
+          ? this.storage.delete(upload.objectKey)
+          : this.storage.abortMultipart(upload.objectKey, upload.s3UploadId)
+      ).catch(() => undefined);
+      await this.db.update(uploads).set({ status: 'aborted' }).where(eq(uploads.id, id));
+      throw error;
+    }
     if (scan?.status !== 'clean') {
       // Treść zainfekowana albo brak werdyktu skanera (fail-closed): obiekt nie zostaje w magazynie.
       await this.storage.delete(upload.objectKey);

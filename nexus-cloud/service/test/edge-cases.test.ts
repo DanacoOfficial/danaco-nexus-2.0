@@ -2,8 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer, type Server } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { Readable } from 'node:stream';
-import { randomUUID } from 'node:crypto';
-import { startTestApp, uploadFile, type TestApp } from './app.js';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { AbortMultipartUploadCommand } from '@aws-sdk/client-s3';
+import { PART_SIZE, s3Client, startTestApp, uploadFile, type TestApp } from './app.js';
+import { DATABASE, type Database } from '../src/database/database.module.js';
+import { uploads } from '../src/database/schema.js';
 import { ClamAvScanner } from '../src/scanning/clamav.js';
 import { PlansService } from '../src/plans/plans.service.js';
 import { loadConfig, ConfigError, type AppConfig } from '../src/config/config.js';
@@ -77,6 +81,35 @@ describe('upload przy niedostępnym skanerze (fail-closed)', () => {
     expect(response.statusCode).toBe(503);
     expect(response.json()).toMatchObject({ code: 'scan_unavailable' });
     expect((await test.request('GET', '/v1/nodes', { token })).json()).toEqual({ items: [] });
+    // Plik większy niż bufor strumienia: odczyt z magazynu nie może się zawiesić bez skanera.
+    const large = await uploadFile(test, token, randomBytes(PART_SIZE), { name: 'duży.bin' });
+    expect(large.json()).toMatchObject({ code: 'scan_unavailable' });
+  });
+
+  it('błąd magazynu przy składaniu uploadu kończy upload jako przerwany', async () => {
+    const token = await test.account.token(randomUUID());
+    const created = (
+      await test.request('POST', '/v1/uploads', { token, body: { name: 'x.bin', size: 3 } })
+    ).json<{ id: string }>();
+    await test.request('PUT', `/v1/uploads/${created.id}/parts/1`, {
+      token,
+      raw: Buffer.from('abc'),
+    });
+    const db = test.app.get<Database>(DATABASE);
+    const [row] = await db.select().from(uploads).where(eq(uploads.id, created.id));
+    const s3 = s3Client();
+    await s3.send(
+      new AbortMultipartUploadCommand({
+        Bucket: test.config.S3_BUCKET,
+        Key: row?.objectKey,
+        UploadId: row?.s3UploadId,
+      }),
+    );
+    s3.destroy();
+    const failed = await test.request('POST', `/v1/uploads/${created.id}/complete`, { token });
+    expect(failed.statusCode).toBe(500);
+    const [after] = await db.select().from(uploads).where(eq(uploads.id, created.id));
+    expect(after?.status).toBe('aborted');
   });
 
   it('limity planów: pamięć podręczna przy awarii Account, 503 bez żadnych danych', async () => {
