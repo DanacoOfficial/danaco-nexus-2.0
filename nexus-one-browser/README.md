@@ -85,6 +85,6 @@ Wszystkie testy przyjmują ścieżkę binarki jako pierwszy argument; usługi ur
 
 Pakiet deb sprawdza `scripts/verify-linux-package.sh <pakiet .deb>` (instalacja w czystym kontenerze Debiana).
 
-Testy jednostkowe kodu `//nexus` bez przeglądarki (format kopii NXBK1):
-`scripts/build.sh linux_x64_dev nexus/browser/cloud:nexus_unittests`, potem
+Testy jednostkowe kodu `//nexus` bez przeglądarki (format kopii NXBK1, model panelu Nexus):
+`scripts/build.sh linux_x64_dev nexus:nexus_unittests`, potem
 `chromium/src/out/linux_x64_dev/nexus_unittests`.

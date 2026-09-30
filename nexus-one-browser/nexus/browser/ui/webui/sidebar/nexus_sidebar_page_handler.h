@@ -42,11 +42,6 @@ class ProfileBackup;
 // Adres usługi Cloud: przełącznik `--nexus-cloud-url` (testy) albo wartość z budowy.
 GURL CloudServiceUrl();
 
-// Treść dokumentu kolekcji (`{"title", "items": [...]}`) i jej odczyt; nullptr — dokument niepoprawny.
-std::string SerializeCollection(const nexus_sidebar::mojom::Collection& collection);
-nexus_sidebar::mojom::CollectionPtr ParseCollection(const std::string& id,
-                                                    const std::string& json);
-
 class NexusSidebarPageHandler : public nexus_sidebar::mojom::PageHandler {
  public:
   NexusSidebarPageHandler(

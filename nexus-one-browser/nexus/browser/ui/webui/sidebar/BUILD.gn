@@ -10,6 +10,19 @@ mojom("mojo_bindings") {
   webui_module_path = "/"
 }
 
+# Model danych panelu bez zależności od przeglądarki — testowany w //nexus:nexus_unittests.
+source_set("model") {
+  sources = [
+    "sidebar_model.cc",
+    "sidebar_model.h",
+  ]
+  public_deps = [
+    ":mojo_bindings",
+    "//base",
+  ]
+  deps = [ "//url" ]
+}
+
 source_set("sidebar") {
   sources = [ "nexus_sidebar_ui.h" ]
   public_deps = [
@@ -30,6 +43,7 @@ source_set("impl") {
   public_deps = [ "//chrome/browser:browser_public_dependencies" ]
   deps = [
     ":mojo_bindings",
+    ":model",
     ":sidebar",
     "//base",
     "//base:i18n",
@@ -56,4 +70,10 @@ source_set("impl") {
     "//ui/webui",
     "//url",
   ]
+}
+
+# Wczytuje //nexus/BUILD.gn do grafu GN, żeby cel nexus_unittests był dostępny do budowy.
+group("tests") {
+  testonly = true
+  deps = [ "//nexus:nexus_unittests" ]
 }
