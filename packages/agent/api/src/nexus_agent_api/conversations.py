@@ -49,12 +49,17 @@ def komunikat_limitu_zadan(trwajace: int, limity: Limity, w_grupie: bool, wyzszy
     inaczej odsyłamy klienta do czegoś, czego nie może kupić.
     """
     zakres = " w całej grupie" if w_grupie else ""
-    zdanie = (
+    poczatek = (
         f"Plan {limity.nazwa_planu} pozwala na {_liczba_zadan(limity.zadania_rownolegle)} naraz{zakres}, "
         f"a w toku jest już {trwajace}. "
-        "Poczekaj, aż któreś się zakończy – lista jest w panelu „Zadania w toku”"
     )
-    return f"{zdanie} albo przejdź na wyższy plan." if wyzszy_plan else f"{zdanie}."
+    if wyzszy_plan:
+        return (
+            poczatek
+            + "Poczekaj, aż któreś się zakończy (lista jest w panelu „Zadania w toku”), "
+            + "albo przejdź na wyższy plan."
+        )
+    return poczatek + "Poczekaj, aż któreś się zakończy – lista jest w panelu „Zadania w toku”."
 
 
 class CreateConversation(BaseModel):
