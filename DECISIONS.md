@@ -22,4 +22,6 @@
 | [0018](docs/adr/0018-validation-standard-schema.md) | Walidacja i OpenAPI 3.1 przez Standard Schema (zod 4) natywne w NestJS 12 zamiast nestjs-zod (brak zgodności z v12). |
 | [0020](docs/adr/0020-identity-federation.md) | OAuth/OIDC i SSO organizacji: jednorazowy kod we fragmencie adresu, wiązanie kont tylko po potwierdzonym adresie, domena SSO potwierdzana TXT. |
 | [0021](docs/adr/0021-billing-and-privacy.md) | Stripe Checkout + Portal przez REST z podpisanymi webhookami; eksport RODO jako gzip JSON, usunięcie konta po 30 dniach karencji. |
+| [0022](docs/adr/0022-sync-server-semantics.md) | Sync: specifics jako nieprzezroczyste bajty, semantyka LoopbackServer z wykrywaniem konfliktów, dane wrażliwe tylko z frazą użytkownika. |
+| [0023](docs/adr/0023-browser-account-token-bridge.md) | Przeglądarka: poświadczenia urządzenia i punkt `/oauth2/v4/token` zgodny z Google; konto zasilane przez AccountsMutator. |
 | [0019](docs/adr/0019-logo-danaco-nexus-family.md) | Znak w rodzinie Danaco Nexus: superelipsa n = 4,6, Aurora, łuk z „jedynką” (28 pkt wobec 25, 24, 24), logotyp Figtree. |

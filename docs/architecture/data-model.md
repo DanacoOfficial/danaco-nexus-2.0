@@ -124,35 +124,39 @@ erDiagram
 ```mermaid
 erDiagram
   sync_accounts ||--o{ sync_entities : ""
-  sync_accounts ||--o{ sync_clients : ""
+  sessions ||--o{ browser_credentials : "przeglądarka (ADR-0023)"
   sync_accounts {
     uuid user_id PK
-    text store_birthday
-    bigint next_version
-    boolean e2e_required
+    text store_birthday "zmieniany przez CLEAR_SERVER_DATA"
+    bigint version "licznik wersji encji konta"
+    bytea keystore_key_encrypted "AES-256-GCM"
   }
   sync_entities {
     uuid user_id PK
-    text id_string PK
-    int data_type
-    text parent_id_string
-    text client_tag_hash
-    text server_defined_unique_tag
+    text id PK "<numer_pola>_<id>"
+    int data_type_id "numer pola EntitySpecifics"
     bigint version
+    text parent_id
     text name
-    bytea specifics "EntitySpecifics (dla typów wrażliwych tylko encrypted)"
-    bytea unique_position
-    boolean folder
-    boolean deleted
+    text server_tag "encje stałe"
+    text client_tag_hash
     text originator_cache_guid
     text originator_client_item_id
-    timestamptz ctime
-    timestamptz mtime
+    bigint ctime
+    bigint mtime
+    boolean deleted
+    boolean folder
+    boolean permanent
+    boolean encrypted
+    bytea specifics "nieprzezroczyste bajty; typy wrażliwe wyłącznie zaszyfrowane (ADR-0022)"
+    bytea unique_position
+    bytea collaboration
   }
-  sync_clients {
-    uuid user_id PK
-    text cache_guid PK
-    timestamptz last_seen_at
+  browser_credentials {
+    uuid id PK
+    uuid session_id FK
+    text token_hash UK "SHA-256"
+    timestamptz last_used_at
   }
 ```
 
