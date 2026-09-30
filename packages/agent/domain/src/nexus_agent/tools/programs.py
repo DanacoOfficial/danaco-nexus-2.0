@@ -234,7 +234,7 @@ class SpisInput(ToolInput):
 
 @registry.register(
     "server_programs",
-    """Spis programów serwera — ponad 500 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty
+    """Spis programów serwera – ponad 500 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty
 i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Dla każdego programu podaje, do czego
 służy, kiedy go używać i przykład wywołania. Indeks masz w instrukcji; tu sprawdzasz szczegóły
 programu albo szukasz po zadaniu, zanim powiesz użytkownikowi, że czegoś nie umiesz.""",

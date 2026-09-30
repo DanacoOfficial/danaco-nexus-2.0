@@ -31,7 +31,7 @@ class SiteListInput(ToolInput):
 
 @registry.register(
     "site_list",
-    """Pokazuje Twoje strony, a dla wskazanego adresu — pliki jej szkicu.
+    """Pokazuje Twoje strony, a dla wskazanego adresu – pliki jej szkicu.
 Zwraca ścieżki, rozmiary, stan publikacji i wersje.""",
     SiteListInput,
 )
@@ -92,7 +92,7 @@ class SiteWriteInput(ToolInput):
 
 @registry.register(
     "site_write_file",
-    """Zapisuje plik szkicu strony — tworzy nowy albo zastępuje istniejący w całości.
+    """Zapisuje plik szkicu strony – tworzy nowy albo zastępuje istniejący w całości.
 Obsługuje HTML, CSS, JS, JSON, SVG, TXT, MD i XML. Podgląd strony u użytkownika odświeża się
 na żywo po każdym zapisie.""",
     SiteWriteInput,
