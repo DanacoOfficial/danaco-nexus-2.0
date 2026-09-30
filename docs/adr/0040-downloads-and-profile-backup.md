@@ -42,7 +42,8 @@ zna haseł ani danych szyfrowanych frazą.
   przy tworzeniu i przywracaniu kopii. Przeglądarka jej nie zapisuje.
 - Wysyłka przez `POST /v1/backups` (urządzenie: nazwa hosta, profil: nazwa profilu), części i commit.
 - Przywracanie z listy `GET /v1/backups` po podaniu frazy:
-  - zakładki trafiają do nowego folderu „Kopia z <data>” przez importer plików HTML przeglądarki;
+  - zakładki trafiają do osobnego folderu importu (importer plików HTML przeglądarki), więc nie nadpisują
+    bieżących zakładek;
   - ustawienia z listy są stosowane ponownie;
   - rozszerzenia z kopii panel wyświetla z odnośnikiem „Zainstaluj” do Chrome Web Store.
 - Logika archiwum, szyfrowania i przywracania jest w osobnej klasie `nexus/browser/cloud/profile_backup`.
