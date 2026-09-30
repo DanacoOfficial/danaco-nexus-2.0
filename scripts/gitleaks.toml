@@ -1,0 +1,10 @@
+# Reguły gitleaks obszaru Nexus One: domyślny zestaw z wyłączeniem danych testowych
+# (hasła kont testowych, klucze fikstur SAML generowane wyłącznie na potrzeby testów).
+title = "nexus-one"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Dane testowe i fikstury"
+paths = ['''(^|/)test/''', '''\.test\.ts$''', '''\.spec\.ts$''']

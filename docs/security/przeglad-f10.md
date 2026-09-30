@@ -1,0 +1,33 @@
+# Przegląd bezpieczeństwa F10
+
+Zakres: repozytoria `nexus-account`, `nexus-cloud`, `nexus-copilot`, `nexus-design-system`, `nexus-infra`,
+`nexus-one-browser` (nakładka, bez drzewa Chromium) oraz obrazy kontenerów usług.
+
+## Skany automatyczne
+
+Polecenie: `scripts/security-scan.sh` (wyniki w `logs/security/`, kod wyjścia 1 przy zgłoszeniu o wadze
+wysokiej lub krytycznej).
+
+| Narzędzie | Zakres | Próg |
+|---|---|---|
+| gitleaks | historia git każdego repozytorium; reguły `scripts/gitleaks.toml` (bez danych testowych) | każde wykrycie |
+| osv-scanner | `pnpm-lock.yaml` | każda znana podatność |
+| govulncheck | serwer aktualizacji (Go), analiza osiągalności | każda osiągalna podatność |
+| semgrep | reguły `p/ci`, `p/owasp-top-ten`, `p/typescript`, `p/nodejs`, `p/golang` | ERROR |
+| hadolint | wszystkie `Dockerfile` | error |
+| checkov | Helm i Dockerfile w `nexus-infra` | każda niespełniona kontrola |
+| trivy | obrazy `nexus-cloud`, `nexus-assistant` | HIGH, CRITICAL (z dostępną poprawką) |
+
+## Ustalenia i działania
+
+| # | Ustalenie | Działanie |
+|---|---|---|
+| S1 | trivy: 7 × HIGH w obrazach usług (`brace-expansion`, `tar`, `undici`, `ip-address`) — wszystkie w npm dołączonym do obrazu bazowego `node` | npm i corepack usunięte z etapu końcowego obrazów Account, Cloud i Assistant (usługi ich nie używają) |
+| S2 | osv: `esbuild` 0.18.20 (GHSA-67mh-4wv8-2f99) przez `@esbuild-kit/core-utils` (drizzle-kit, tylko narzędzia deweloperskie) | nadpisanie pnpm `@esbuild-kit/core-utils>esbuild: ^0.25.0` w trzech repozytoriach usług |
+| S3 | checkov CKV_DOCKER_2: brak HEALTHCHECK w obrazie serwera aktualizacji (distroless, bez powłoki) | polecenie `update-server healthcheck` sprawdzające `/health/live`, użyte w `HEALTHCHECK` |
+| S4 | gitleaks: hasła kont testowych i klucz fikstury SAML w katalogach testów | fałszywe alarmy — dane wyłącznie testowe; wyłączone regułą ścieżek w `scripts/gitleaks.toml` |
+| S8 | semgrep `gcm-no-tag-length`: deszyfrowanie AES-256-GCM bez stałej długości znacznika (Account, Assistant) — obcięta koperta mogłaby zostać zweryfikowana krótszym znacznikiem | `authTagLength: 16` w `createDecipheriv` obu usług |
+| S9 | govulncheck: 18 osiągalnych podatności biblioteki standardowej Go 1.26.0 (m.in. `net/url`, `crypto/x509`) w lokalnym toolchainie; obraz budowany na `golang:1.26` miał już 1.26.8 | `toolchain go1.26.8` w `go.mod` — budowa lokalna i CI używają co najmniej wersji z poprawkami |
+| S5 | Przegląd ręczny: hasło linku udostępniania Cloud bez limitu prób (Argon2 przy każdej próbie) | licznik błędnych prób w bazie (atomowy, działa przy wielu replikach); od 5. porażki blokada 1 min podwajana do 24 h; blokada sprawdzana przed Argon2 (`429 share_password_locked` z `retryAfter`); poprawne hasło zeruje licznik |
+| S6 | Przegląd ręczny: logowanie przeglądarki (`chrome://nexus-signin`) — limity prób | limity egzekwuje Account (`rate-limit/rate-limiter.ts`, użyty w kontrolerze poświadczeń przeglądarki); renderer strony nie ma dostępu do sieci ani tokenów (ADR-0026) |
+| S7 | Przegląd ręczny: dostawcy zapasowi asystenta | fallback wyłącznie na modele z kluczem serwerowym, nigdy z kluczem użytkownika (ADR-0025) — dane użytkownika nie trafiają do dostawcy, którego nie wybrał |

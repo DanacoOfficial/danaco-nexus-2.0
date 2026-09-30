@@ -79,3 +79,4 @@ Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
 
 ### Bramki dokumentacji
 - F1: `scripts/verify-research-paths.sh`; F2: `scripts/verify-mermaid.sh`
+- F10: `. /etc/profile.d/51-danaco-cache.sh && scripts/security-scan.sh` (w tle; wyniki `logs/security/`, ustalenia `docs/security/przeglad-f10.md`)

@@ -12,9 +12,9 @@ Ostatnia aktualizacja: 2026-09-30 (F5 zamknięta testem dwóch profili; F6, F7 z
 | F5 Sync | ukończona | serwer protokołu Chromium Sync w `nexus-account` (`POST /v1/sync/command`, ADR-0022), poświadczenia przeglądarki i `/oauth2/v4/token` (ADR-0023); bramka: `nexus-one-browser/test/e2e/sync-two-profiles.mjs` — dwa profile `linux_x64_dev` logują się na `chrome://nexus-signin`, zakładka z profilu A pojawia się w profilu B (WYNIK POZYTYWNY, 2026-09-30) |
 | F6 Cloud | ukończona | `nexus-cloud`: foldery, upload wieloczęściowy wznawialny, Range, wersje, kosz, linki (hasło, wygaśnięcie), kopie profilu, awatary (API wewnętrzne); SSE-S3 + ClamAV fail-closed (ADR-0024); 32 testy (PostgreSQL, MinIO z KMS, ClamAV — EICAR), pokrycie gałęzi 96,6%; OpenAPI 3.1, klient, obraz, CI |
 | F7 Assistant | ukończona | `nexus-copilot` (`@nexus/assistant-service`): brama modeli OpenAI, Anthropic, Gemini, OpenRouter, Ollama (własne adaptery SSE/NDJSON), model zapasowy, klucze użytkownika AES-256-GCM, limity miesięczne z planów, SSE z zapisem odpowiedzi przerwanych, podsumowanie i tłumaczenie, dokumenty PDF/DOCX/HTML; ADR-0025; 35 testów (PostgreSQL + atrapy formatów przewodowych dostawców), pokrycie gałęzi 98,3%; OpenAPI 3.1, klient, obraz, CI |
-| F8 Rdzeń przeglądarki | w toku | `linux_x64_dev` zbudowany; branding nakładki (BRANDING, ikony ADR-0019) — `--version` = „Nexus One 154.0.8037.57”; łatki 0001 (adresy usług z GN) i 0002 (`chrome://nexus-signin`: Lit + Mojo, zasilenie konta `kSync`, fraza synchronizacji, ADR-0026); test bramki F5 `test/e2e/sync-two-profiles.mjs`; alias `nexus://` i logowanie passkey/OAuth — F9 |
+| F8 Rdzeń przeglądarki | w toku | `linux_x64_dev` zbudowany; łatka 0005 — panel boczny asystenta (ADR-0028, test `test/e2e/assistant-panel.mjs`); łatka 0004 — tożsamość updatera (ADR-0027); branding nakładki (BRANDING, ikony ADR-0019) — `--version` = „Nexus One 154.0.8037.57”; łatki 0001 (adresy usług z GN) i 0002 (`chrome://nexus-signin`: Lit + Mojo, zasilenie konta `kSync`, fraza synchronizacji, ADR-0026); test bramki F5 `test/e2e/sync-two-profiles.mjs`; alias `nexus://` i logowanie passkey/OAuth — F9 |
 | F9 WebUI | nie rozpoczęta | |
-| F10 Bezpieczeństwo | nie rozpoczęta | |
+| F10 Bezpieczeństwo | w toku | `scripts/security-scan.sh` (gitleaks, osv-scanner, govulncheck, semgrep, hadolint, checkov, trivy); ustalenia S1–S7 i poprawki w `docs/security/przeglad-f10.md`: obrazy bez npm, esbuild ≥ 0.25, HEALTHCHECK serwera aktualizacji, blokada prób hasła linków Cloud |
 | F11 Wydajność | nie rozpoczęta | |
 | F12 CI/CD | nie rozpoczęta | |
 | F13 Dokumentacja | nie rozpoczęta | |
@@ -43,10 +43,7 @@ Ostatnia aktualizacja: 2026-09-30 (F5 zamknięta testem dwóch profili; F6, F7 z
 
 ## Do przeglądu w F10 (bezpieczeństwo)
 
-- Nexus Cloud: hasło linku udostępniania bez limitu prób (Argon2 na każdą próbę, Cloud bez Redisa) — limit per
-  token linku i adres IP.
-- Asystent: dostawcy zapasowi dotyczą tylko modeli serwerowych (ADR-0025) — potwierdzić w modelu zagrożeń.
-- Strona `chrome://nexus-signin`: renderer bez sieci, tokeny wyłącznie w procesie przeglądarki (ADR-0026) — przegląd interfejsu Mojo (walidacja wejścia, limity prób logowania).
+Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 
 ## Następny krok
 
