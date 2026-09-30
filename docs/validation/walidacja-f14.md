@@ -15,7 +15,7 @@ Każde wymaganie PRD ma polecenie, które potwierdza jego spełnienie, albo wska
 | BR-8 aktualizacje | serwer aktualizacji (97% pokrycia), `update-server` testy CUP; klient z kluczem CUP | walidacja end-to-end z budową oficjalną — B11 |
 | AC-1..AC-4 | testy usługi Account (99 testów, ≥ 95% gałęzi), portal (51 testów), E2E portalu | spełnione; OAuth dostawców i Stripe na atrapach — B6, B9 |
 | SY-1, SY-2 | `sync-two-profiles.mjs` | zakładki i zapisane grupy; pozostałe typy — test rozszerzony |
-| CL-1..CL-3 | testy Cloud (35), ClamAV EICAR, SSE-KMS | spełnione |
+| CL-1..CL-3 | testy Cloud (35), ClamAV EICAR, SSE-KMS | CL-1, CL-2 spełnione; CL-3 — API kopii profilu gotowe w usłudze, integracja w przeglądarce (zapis pobrań, kopia profilu) do zrobienia |
 | AS-1..AS-4 | testy Assistant (36), `assistant-panel.mjs`, `assistant-local.mjs` | spełnione; prawdziwi dostawcy — B5 |
 | NF-1 zimny start | `perf-metrics.mjs` | 1282 ms (budżet 2000 ms) |
 | NF-2 nowa karta | `newtab.mjs` (FCP) | 44–52 ms (budżet 300 ms) |

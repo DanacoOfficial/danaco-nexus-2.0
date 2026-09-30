@@ -145,3 +145,31 @@ sequenceDiagram
     US-->>UP: noupdate
   end
 ```
+
+## Notatka w panelu Nexus (ADR-0038)
+
+```mermaid
+sequenceDiagram
+  participant U as Użytkownik
+  participant W as chrome://nexus-sidebar (renderer)
+  participant BP as NexusSidebarPageHandler (proces przeglądarki)
+  participant IM as IdentityManager
+  participant C as nexus-cloud
+  participant AV as ClamAV
+  U->>W: tytuł i treść, „Zapisz”
+  W->>BP: Mojo SaveNote(noteId?, title, text)
+  BP->>IM: token konta, konsument kNexusCloud (zakres cloud)
+  IM-->>BP: access token
+  BP->>C: GET /v1/nodes (folder Nexus, potem Notatki, brakujące przez POST /v1/folders)
+  BP->>C: POST /v1/uploads { parentId, name: tytuł.md, size, targetNodeId? }
+  BP->>C: PUT /v1/uploads/{id}/parts/1 (treść Markdown)
+  BP->>C: POST /v1/uploads/{id}/complete
+  C->>AV: skan INSTREAM
+  AV-->>C: clean
+  C-->>BP: węzeł pliku (nowa wersja bieżąca)
+  opt zmieniony tytuł istniejącej notatki
+    BP->>C: PATCH /v1/nodes/{id} { name }
+  end
+  BP-->>W: CloudNode albo Failure(kod)
+  W-->>U: „Zapisano” i odświeżona lista notatek
+```

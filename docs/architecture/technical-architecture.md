@@ -149,9 +149,9 @@ flowchart TB
   subgraph browserproc[Proces przeglądarki]
     identity[NexusAccountService<br/>logowanie, tokeny, dostawca tożsamości]
     syncsvc[SyncService Chromium<br/>adres Nexus, token Nexus]
-    sidebar[NexusSidePanel<br/>moduły, szerokość, przypięcie]
+    sidebar["Panele boczne Chromium<br/>asystent, Nexus, zakładki, lista czytelnicza<br/>szerokość, przypięcie, skróty"]
     ws[WorkspaceService<br/>grupy kart, sesje]
-    cloudc[NexusCloudService<br/>upload, zapis pobrań, backup]
+    cloudc["NexusSidebarPageHandler<br/>historia lokalna, chmura, notatki, kolekcje, ADR-0038"]
     asst[AssistantPageContext<br/>ekstrakcja treści na żądanie]
     upd[Updater Chromium<br/>serwer Omaha Nexus]
   end
@@ -159,11 +159,13 @@ flowchart TB
     ntp[New Tab / Home]
     settings[Settings / Profile / Accounts]
     asstui[Assistant]
-    cloudui[Cloud]
+    cloudui[Panel Nexus<br/>historia, chmura, notatki, kolekcje]
     lists[History / Bookmarks / Downloads / Passwords / Collections / Workspaces / Extensions]
   end
   asstui -- Mojo --> asst
   cloudui -- Mojo --> cloudc
+  sidebar --> cloudui
+  sidebar --> asstui
   settings -- Mojo --> identity
   lists -- Mojo --> ws
   identity --> syncsvc
