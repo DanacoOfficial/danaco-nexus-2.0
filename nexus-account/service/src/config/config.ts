@@ -52,6 +52,32 @@ export const configSchema = z.object({
   PWNED_PASSWORDS_URL: z
     .union([z.url(), z.literal('disabled')])
     .default('https://api.pwnedpasswords.com'),
+  /**
+   * Logowanie kontem zewnętrznym (OAuth 2.1 / OIDC). Dostawca jest włączony, gdy ma identyfikator klienta
+   * i sekret (Apple: identyfikator zespołu, klucza i klucz prywatny ES256 w PEM). Adresy wydawców
+   * nadpisuje się wyłącznie w testach i środowiskach z własnym IdP.
+   */
+  OAUTH_GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  OAUTH_GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  OAUTH_GOOGLE_ISSUER: z.url().default('https://accounts.google.com'),
+  OAUTH_MICROSOFT_CLIENT_ID: z.string().min(1).optional(),
+  OAUTH_MICROSOFT_CLIENT_SECRET: z.string().min(1).optional(),
+  /** Wydawca `common` przyjmuje konta osobiste i firmowe; `tid` z tokenu trafia do weryfikacji wydawcy. */
+  OAUTH_MICROSOFT_ISSUER: z.url().default('https://login.microsoftonline.com/common/v2.0'),
+  OAUTH_APPLE_CLIENT_ID: z.string().min(1).optional(),
+  OAUTH_APPLE_TEAM_ID: z.string().min(1).optional(),
+  OAUTH_APPLE_KEY_ID: z.string().min(1).optional(),
+  OAUTH_APPLE_PRIVATE_KEY: z.string().min(1).optional(),
+  OAUTH_APPLE_ISSUER: z.url().default('https://appleid.apple.com'),
+  OAUTH_GITHUB_CLIENT_ID: z.string().min(1).optional(),
+  OAUTH_GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
+  OAUTH_GITHUB_WEB_URL: z.url().default('https://github.com'),
+  OAUTH_GITHUB_API_URL: z.url().default('https://api.github.com'),
+  /** Tylko poza produkcją: IdP testowy po HTTP. */
+  OAUTH_ALLOW_INSECURE_ISSUERS: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
   OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
@@ -67,6 +93,11 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
       .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
       .join('; ');
     throw new ConfigError(`Nieprawidłowa konfiguracja: ${details}`);
+  }
+  if (result.data.NODE_ENV === 'production' && result.data.OAUTH_ALLOW_INSECURE_ISSUERS) {
+    throw new ConfigError(
+      'Nieprawidłowa konfiguracja: OAUTH_ALLOW_INSECURE_ISSUERS niedozwolone w produkcji',
+    );
   }
   return result.data;
 }

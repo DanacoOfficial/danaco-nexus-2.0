@@ -23,6 +23,8 @@ import { JwksController } from './tokens/jwks.controller.js';
 import { SessionService } from './sessions/session.service.js';
 import { ProfileService } from './me/profile.service.js';
 import { MeController } from './me/me.controller.js';
+import { OAuthService, oauthProvidersFactory } from './oauth/oauth.service.js';
+import { OAuthController } from './oauth/oauth.controller.js';
 
 @Module({})
 export class CoreModule {
@@ -53,6 +55,7 @@ export class AppModule {
         PasskeyAuthController,
         MeController,
         PasskeyManagementController,
+        OAuthController,
       ],
       providers: [
         { provide: MAIL_TRANSPORT, useFactory: () => createMailTransport(config) },
@@ -69,6 +72,8 @@ export class AppModule {
         AccountService,
         ProfileService,
         PasskeyService,
+        oauthProvidersFactory,
+        OAuthService,
       ],
     };
   }

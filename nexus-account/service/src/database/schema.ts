@@ -213,6 +213,9 @@ export const organizations = pgTable('organizations', {
   slug: text('slug').notNull().unique(),
   name: text('name').notNull(),
   domain: citext('domain').unique(),
+  /** Token rekordu TXT `_nexus-verification.<domena>` — domenę SSO przypisuje się po weryfikacji DNS. */
+  domainVerificationToken: text('domain_verification_token'),
+  domainVerifiedAt: time('domain_verified_at'),
   ...timestamps,
 });
 
