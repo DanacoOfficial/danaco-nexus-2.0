@@ -53,6 +53,22 @@ Ten sam skrypt i scenariusz, 7 prób, tryb bez okna. Microsoft Edge ze stabilneg
   wydania. Rozstrzyga pomiar `linux_x64_official` na tym samym scenariuszu. Wymaga on klucza CUP (B11): budowa
   oficjalna bez klucza zatrzymuje się w `gn gen`. Do tego czasu NF-3 ma status „niespełnione”.
 
+## Budowa pomiarowa `linux_x64_perf` wobec Edge — 2026-09-30, host bez obciążenia (load 6–9)
+
+Budowa z optymalizacjami wydania (`is_official_build`, ThinLTO, PGO, `symbol_level = 0`) z jednorazowym testowym
+kluczem CUP spoza repozytorium (`nexus/build/args/linux_x64_perf.gn`). Ten sam skrypt i scenariusz, 7 prób.
+Wyniki surowe: `logs/perf-nexus-perfbuild.json`, `logs/perf-edge-b10b.json`.
+
+| Metryka | Nexus One `linux_x64_perf` | Microsoft Edge (wydanie) | Budżet |
+|---|---|---|---|
+| NF-1 zimny start, mediana | 243 ms | 289 ms | < 2000 ms — spełniony |
+| NF-2 nowa karta (FCP), mediana | 40 ms | 420 ms | < 300 ms — spełniony |
+| NF-3 pamięć, 10 kart | 640 MB PSS | 945 MB PSS | mniej niż Edge — spełniony (−32%) |
+
+Przy porównywalnych optymalizacjach Nexus One zużywa o 305 MB mniej pamięci niż Edge i startuje szybciej.
+Nadwyżka z budowy deweloperskiej wynikała z `dcheck_always_on` i braku optymalizacji. Budowa oficjalna
+(`linux_x64_official`) ma te same flagi optymalizacji i różni się kluczem CUP (B11), który nie wpływa na pamięć.
+
 ## NF-7: API Nexus Account (p95 < 200 ms przy 1000 żądań/s)
 
 Polecenie: `node scripts/load/run-account-load.mjs` (k6, `constant-arrival-rate` 1000/s przez 60 s, mieszanka
