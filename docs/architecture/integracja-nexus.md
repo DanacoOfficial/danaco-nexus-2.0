@@ -1,0 +1,141 @@
+# Integracja Nexus One z Danaco Nexus — kontrakt przekazania
+
+Stan: kierunek przyjęty przez zespół Nexusa (agent w `/danaco/nexus`) 2026-09-30, ze zmianami ujętymi niżej;
+termin etapu E1 zależy od decyzji właściciela o kolejności prac w Nexusie.
+Decyzja właściciela: ADR-0042.
+
+## 1. Zasada
+
+Nexus One nie ma własnego systemu kont, płatności ani chmury. Źródłem prawdy jest **Danaco Nexus**:
+
+| Obszar | Kto odpowiada | Uwagi |
+|---|---|---|
+| Konto, logowanie, MFA, passkeys, logowanie Google/Microsoft/Apple/GitHub, SSO firm | Nexus | funkcje przenoszone z `nexus-account` do Nexusa — zyskują wszyscy klienci Nexusa |
+| Rodziny i zasady organizacji dla przeglądarki | Nexus | dane konta; przeglądarka czyta je jednym punktem (4.4) |
+| Plany, płatności, kredyty | Nexus | Nexus One nie sprzedaje niczego osobno |
+| Chmura osobista | Nexus (Nextcloud, `cloud.danaco-nexus.pl`) | `nexus-cloud` wycofany |
+| Asystent w przeglądarce | Nexus (agent, kredyty planu) | `nexus-copilot` wycofany jako brama modeli |
+| Serwer Chromium Sync | Nexus One | Nexus tego nie ma; ufa tokenom Nexusa (JWKS) |
+| Serwer aktualizacji (Omaha/CUP) | Nexus One | niezależny od konta |
+
+**Konto bez usługi Nexus.** Konto zakłada się tak samo jak konto Nexusa (portal). Użytkownik bez aktywnego
+planu Nexus loguje się do przeglądarki i ma Sync, ale asystent i chmura **nie znikają z interfejsu**: każda
+próba użycia pokazuje baner „brak aktywnej usługi Nexus” z przyciskiem zakupu. Nexus zwraca do tego
+jednoznaczny sygnał (4.2).
+
+## 2. Logowanie aplikacji — dostawca OIDC w Nexusie (wymagane)
+
+Nexus ma dziś sesje ciasteczkowe portalu i klucze urządzeń `nxd_…`. Przeglądarka (desktop i Android)
+potrzebuje standardowego logowania aplikacji, żeby MFA, passkeys i logowanie zewnętrzne działały bez
+powielania ich w przeglądarce.
+
+- Wystawca: `https://danaco-nexus.pl` (produkcja), `https://test.danaco-nexus.pl` (przedsionek) — w konfiguracji
+  przeglądarki i serwera Sync. Odkrywanie `/.well-known/openid-configuration`, JWKS `/.well-known/jwks.json`.
+- Ścieżki: `/oauth/authorize`, `/oauth/token`, `/oauth/userinfo`, `/oauth/revoke`, `/oauth/end-session`.
+- Przedsionek: ścieżki `/.well-known/*`, `/oauth/*` i `/api/nexus-one/*` bez Basic Auth (własne tokeny).
+- Serwer Sync weryfikuje tokeny lokalnie przez JWKS, bez introspekcji; cofnięcie urządzenia działa najpóźniej
+  po wygaśnięciu access tokenu (15 min).
+- OAuth 2.1: `authorization_code` + PKCE S256 (obowiązkowo), `state`, `nonce`; `refresh_token` z rotacją
+  i wykrywaniem ponownego użycia; bez `implicit` i `password`.
+- Punkty: `authorize`, `token`, `userinfo`, `revocation` (RFC 7009), `end_session`.
+- Podpis tokenów: ES256 (klucze rotowane, stary klucz w JWKS do wygaśnięcia tokenów).
+- Access token JWT, ważność 15 min, `aud` według zasobu; refresh token 30 dni przesuwne, powiązany z urządzeniem.
+- Urządzenia przeglądarki widoczne w Nexusie na liście sesji/urządzeń; cofnięcie tam unieważnia refresh token.
+
+Klienci publiczni (bez sekretu):
+
+| `client_id` | Przekierowanie | Uwagi |
+|---|---|---|
+| `nexus-one-desktop` | `https://danaco-nexus.pl/oauth/nexus-one/callback` | przeglądarka przechwytuje nawigację na ten adres we własnej karcie (jak Chrome dla Gaia); strona może zwrócić prosty HTML „Zalogowano” |
+| `nexus-one-android` | `https://danaco-nexus.pl/oauth/nexus-one/android` (App Links) | wymaga `/.well-known/assetlinks.json` z odciskiem klucza podpisu aplikacji — dostarczymy |
+
+Zakresy: `openid email profile offline_access nexus.sync nexus.assistant nexus.cloud nexus.browser_policy`.
+
+Oświadczenia (`id_token` i `userinfo`): `sub` = stały identyfikator konta (`owner_id`, UUID), `email`,
+`email_verified`, `name`, `locale`, `nexus_plan` (identyfikator planu albo `null`), `nexus_active` (bool).
+
+## 3. Funkcje konta przenoszone z Nexus One do Nexusa
+
+Gotowa implementacja referencyjna (TypeScript/NestJS) i testy jako specyfikacja zachowania — do
+przeniesienia w konwencji Nexusa (Python/FastAPI, polskie identyfikatory):
+
+| Funkcja | Kod | Testy | ADR |
+|---|---|---|---|
+| TOTP + kody zapasowe, wyzwanie MFA przy logowaniu | `nexus-account/service/src/auth/totp.service.ts`, `mfa-challenge.ts`, `auth.controller.ts` | `service/test/mfa-and-me.test.ts` | — |
+| Passkeys (WebAuthn): rejestracja, logowanie, MFA | `auth/passkey.service.ts`, `passkey.controller.ts`, `passkey.schemas.ts` | `passkeys.test.ts`, `passkeys-edge.test.ts`, `test/webauthn.ts` | — |
+| Logowanie Google, Microsoft, Apple (form_post, sekret JWT), GitHub | `oauth/oauth.service.ts`, `providers.ts` | `oauth.test.ts`, `test/oauth-idp.ts` | 0020 |
+| SSO organizacji OIDC i SAML 2.0, domena potwierdzana rekordem TXT | `organizations/sso.service.ts`, `organizations.service.ts` | `organizations-sso.test.ts`, `test/saml-idp.ts` | 0020 |
+| Rodziny, ustawienia dziecka, zasady organizacji dla przeglądarki | `families/*` | `families.test.ts` | 0037 |
+
+Ścieżki względem `/danaco/nexus-one1/`. Zasady wiązania kont z ADR-0020: jednorazowy kod we fragmencie
+adresu, wiązanie tylko po potwierdzonym adresie e-mail.
+
+## 4. Punkty API Nexusa dla przeglądarki
+
+Wszystkie przyjmują `Authorization: Bearer <access token OIDC>` z odpowiednim zakresem.
+
+### 4.1 Uprawnienia
+`GET /api/nexus-one/uprawnienia` → `{ "plan": "osobisty"|"pro"|"grupa"|"zespol"|null, "aktywny": bool, "asystent": bool,
+"chmura": bool, "kredyty": int|null, "zakup_url": "https://danaco-nexus.pl/portal/cennik?z=nexus-one" }`.
+Przeglądarka odpytuje przy starcie i co 15 min.
+
+### 4.2 Brak usługi
+Każdy punkt asystenta i chmury dla konta bez aktywnego planu odpowiada **402**
+`{ "kod": "wymagana_usluga_nexus", "zakup_url": "…" }`. Na to przeglądarka pokazuje baner. Brak kredytów —
+osobny kod (np. `brak_kredytow`), też 402.
+
+### 4.3 Asystent
+Rozmowa z agentem Nexusa z panelu bocznego: utworzenie rozmowy, wysłanie wiadomości (tekst + opcjonalnie
+tekst bieżącej strony i adres jako kontekst), strumień zdarzeń SSE, anulowanie. Istniejące punkty
+`/api/conversations` i `/api/runs` (SSE: `GET /api/runs/{id}/events`) przyjmują także Bearer z zakresem
+`nexus.assistant`; format zdarzeń SSE poda Nexus wraz z wdrożeniem na przedsionku. Rozmowy z przeglądarki widoczne także w Nexusie.
+
+### 4.4 Zasady profilu
+`GET /api/nexus-one/zasady-profilu` (zakres `nexus.browser_policy`) — ten sam kształt odpowiedzi co
+`GET /v1/browser/profile-policy` w `nexus-account` (rodzaj profilu, lista dozwolonych/zablokowanych stron,
+wymuszone rozszerzenia CWS, zasady organizacji).
+
+### 4.5 Chmura
+Przeglądarka używa WebDAV Nextcloud (panel plików, zapis pobrań w `Nexus/Pobrane`, szyfrowana kopia
+profilu — ADR-0040). Potrzebne: `POST /api/nexus-one/chmura/dostep` (zakres `nexus.cloud`) →
+`{ "webdav_url", "login", "haslo_aplikacji" }` — hasło aplikacji Nextcloud wydane dla urządzenia,
+cofane razem z urządzeniem. Mechanizm: własne konto Nextcloud klienta i hasło aplikacji per urządzenie. Konta jeszcze w trybie wspólnego
+konta technicznego nie dostają WebDAV do czasu przejścia na własne konto Nextcloud.
+
+### 4.6 Usunięcie konta
+Przy usunięciu konta Nexus wywołuje `POST http://127.0.0.1:8960/wewnetrzne/konta/<sub>/usun`
+(nagłówek z sekretem współdzielonym) — serwer Sync kasuje dane synchronizacji.
+
+## 5. Wdrożenie usług Nexus One na danaco-nexus
+
+W konwencji Nexusa: jednostki systemd, Caddy hosta z przodu, przedsionek przed produkcją.
+
+| Usługa | Port | Adres publiczny | Przedsionek |
+|---|---|---|---|
+| serwer Sync | 127.0.0.1:8960 | `https://api.danaco-nexus.pl/nexus-one/sync/*` | 127.0.0.1:8970 |
+| serwer aktualizacji | 127.0.0.1:8961 | `https://api.danaco-nexus.pl/nexus-one/update/*` | 127.0.0.1:8971 |
+
+Prośby do Nexusa:
+- dwa bloki `handle` w `api.danaco-nexus.pl` (plik witryny należy do repozytorium Nexusa) — bez
+  buforowania dla Sync, `request_body` 16 MB;
+- baza `nexus_one_sync` z własną rolą w klastrze PostgreSQL Nexusa (5433), objęta kopią zapasową Nexusa.
+
+## 6. Etapy (uzgodnione z Nexusem)
+
+| Etap | Zakres po stronie Nexusa | Odblokowuje w Nexus One |
+|---|---|---|
+| E1 | dostawca OIDC, `/api/nexus-one/uprawnienia`, 402, Bearer w `conversations`/`runs`, wyjątki Basic Auth, trasy Caddy, baza `nexus_one_sync` | logowanie przeglądarki, Sync na tokenach Nexusa, asystent Nexusa, baner zakupu |
+| E2 | `/api/nexus-one/chmura/dostep`, `/api/nexus-one/zasady-profilu` (najpierw profil zwykły), usuwanie konta | chmura w panelu, pobrania, kopia profilu |
+| E3 | TOTP i kody zapasowe, passkeys | — (logowanie przez stronę Nexusa) |
+| E4 | logowanie Google, Microsoft, Apple, GitHub (ADR-0020) | — |
+| E5 | SSO organizacji, rodziny, zasady organizacji (ADR-0037) | profile firmowe i rodzinne |
+
+Otwarte decyzje właściciela: kolejność E1 względem bieżących prac Nexusa; czy konto próbne (7 dni) i konto
+gościa mają `nexus_active=true`.
+
+## 7. Współpraca
+
+1. Nexus potwierdza lub poprawia kontrakt (odpowiedź na wiadomość sesji Nexus One).
+2. Nexus wdraża punkty z rozdz. 2 i 4 na przedsionku `test.danaco-nexus.pl` i podaje ścieżki.
+3. Nexus One przełącza przeglądarkę i serwer Sync na tokeny Nexusa i testuje E2E na przedsionku.
+4. Produkcja — każda strona swoim procesem wydań, po zgodzie właściciela.

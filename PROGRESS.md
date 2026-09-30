@@ -1,6 +1,8 @@
 # Postęp realizacji
 
-Ostatnia aktualizacja: 2026-09-30 (profile rodzinne w przeglądarce potwierdzone E2E; synchronizacja haseł; audyt axe stron WebUI; DAST uwierzytelniony; F14 w toku).
+Ostatnia aktualizacja: 2026-09-30 (decyzje właściciela: integracja z Danaco Nexus — ADR-0042, Android — ADR-0043, ochrona WWW — ADR-0044, klucze CUP i repozytoriów — ADR-0045).
+
+**Zmiana kierunku (ADR-0042):** konto, płatności, chmura i asystent pochodzą z Danaco Nexus. Rejestracja/logowanie/Stripe w `nexus-account`, `nexus-cloud` i brama `nexus-copilot` przestają być kodem produkcyjnym; funkcje konta przechodzą do Nexusa (etapy E1–E5, `docs/architecture/integracja-nexus.md`). Stan faz F4, F6, F7 poniżej opisuje zbudowaną implementację referencyjną.
 
 | Faza | Stan | Uwagi |
 |---|---|---|
@@ -19,6 +21,7 @@ Ostatnia aktualizacja: 2026-09-30 (profile rodzinne w przeglądarce potwierdzone
 | F12 CI/CD | w toku | CI repozytoriów usług i `nexus-infra`; Terraform — warstwa wdrożenia na klaster (ADR-0032, `terraform validate` w CI); publikacja wydań w katalogu aktualizacji: `update-server catalog publish/rollout` (walidacja, zapis atomowy); moduł dostawcy chmury po wskazaniu infrastruktury (B8); pakiety deb i rpm `nexus-one` (ADR-0039, łatka 0012; deb zainstalowany w czystym kontenerze Debiana) i potok `release-linux` (runner własny); CRX3 updatera dla Windows i macOS — B1/B2 |
 | F13 Dokumentacja | w toku | podręcznik operacyjny `docs/operations/runbook.md` (wdrożenie, sekrety i rotacja kluczy, wydania, kopie zapasowe, monitorowanie); przewodnik użytkownika `docs/user/przewodnik.md`; przewodnik dewelopera `docs/development/przewodnik-dewelopera.md` (nakładka i łatki, WebUI, napisy, budowa, testy) |
 | F14 Walidacja | w toku | macierz `docs/validation/walidacja-f14.md`; regresja E2E 2026-09-30 po zmianach panelu Nexus (`newtab`, `workspaces`, `native-side-panels`, `assistant-panel`, `cloud-backup`, `sidebar-panel`, `sidebar-shortcuts`, `nexus-scheme`, `a11y-webui`): wszystkie WYNIK POZYTYWNY; na budowie `linux_x64_perf` (optymalizacje wydania): `newtab`, `workspaces`, `nexus-scheme`, `a11y-webui`, `sidebar-panel`, `sync-two-profiles`, `cloud-backup`, `assistant-panel`, `sidebar-shortcuts` — WYNIK POZYTYWNY; audyt axe stron WebUI (`test/e2e/a11y-webui.mjs`, oba motywy: 0 naruszeń); NF-7 — `scripts/load/run-account-load.mjs`: 999 żądań/s, p95 9,3 ms po optymalizacji logów i weryfikacji tokenów |
+| F15 Android | nierozpoczęta | rdzeń + usługi, Google Play i własny APK (ADR-0043); po domknięciu desktopu |
 
 ## Procesy w tle
 
@@ -47,8 +50,11 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 
 ## Następny krok
 
-1. ADR-0010 — ekran wyboru wyszukiwarki we wszystkich regionach: łatka 0009 (ADR-0036, test `search-choice.mjs`);
-   podpowiedzi omniboksu domyślnie wyłączone (0009); do zrobienia: lista blokad Nexus zamiast Safe Browsing Google, sprawdzanie pisowni online, UMA i Variations.
-2. F8: rodzaj profilu widoczny w interfejsie przeglądarki (menu profilu, strona ustawień).
-3. F9: pozostałe strony (Settings z sekcjami Nexus, Cloud), logowanie passkey/OAuth przez portal.
-4. F12: moduł dostawcy chmury (po wskazaniu infrastruktury, B8), publikacja katalogu wydań z CI.
+1. Integracja z Nexusem (ADR-0042): po etapie E1 Nexusa (B14) — logowanie przeglądarki przez OIDC Nexusa
+   (`/oauth/nexus-one/callback`), serwer Sync na JWKS Nexusa (wydzielony z `nexus-account`), asystent na
+   `/api/conversations`/`/api/runs`, baner 402 z `zakup_url`, jednostki systemd Sync i serwera aktualizacji.
+2. Niezależnie od Nexusa: lista blokad z otwartych źródeł + opcja Google Safe Browsing (ADR-0044),
+   sprawdzanie pisowni online, UMA i Variations (ADR-0010).
+3. BR-8: budowa oficjalna `linux_x64_official` z kluczem CUP v1 (ADR-0045) i walidacja end-to-end aktualizacji.
+4. F8: rodzaj profilu w interfejsie; F9: strony Settings z sekcjami Nexus.
+5. F15 Android po desktopie.

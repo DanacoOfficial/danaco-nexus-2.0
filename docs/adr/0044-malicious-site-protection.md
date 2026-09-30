@@ -1,0 +1,24 @@
+# ADR-0044: Ochrona przed złośliwymi stronami — otwarte listy Nexus z opcjonalnym Google Safe Browsing
+
+- Status: przyjęta
+- Data: 2026-09-30
+- Uzupełnia: ADR-0010
+
+## Kontekst
+
+ADR-0010 wyłącza domyślnie zapytania do Google, w tym Safe Browsing. Bez zamiennika przeglądarka nie ostrzega
+przed phishingiem i złośliwym oprogramowaniem.
+
+## Decyzja (właściciel, 2026-09-30)
+
+- Domyślnie: lista blokad dystrybuowana przez serwer Nexus One, budowana z otwartych źródeł (URLhaus,
+  OpenPhish Community, PhishTank) z zachowaniem ich licencji; przeglądarka sprawdza adresy lokalnie, żaden
+  adres strony nie opuszcza urządzenia.
+- Użytkownik może w ustawieniach włączyć dodatkowo Google Safe Browsing (świadoma zgoda, opis skutków
+  dla prywatności).
+
+## Konsekwencje
+
+- Serwer aktualizacji albo osobne zadanie pobiera i scala listy, publikuje je w formacie lokalnej bazy
+  `components/safe_browsing`; przeglądarka odświeża listę okresowo.
+- Wykrywalność niższa niż Google Safe Browsing w trybie domyślnym — kompromis na rzecz prywatności.
