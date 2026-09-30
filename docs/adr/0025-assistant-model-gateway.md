@@ -54,6 +54,10 @@ format).
   - przekroczony limit czasu;
   - zdarzenie błędu w strumieniu.
 
+  Przełączenie działa wyłącznie między modelami serwerowymi Nexus. Rozmowa prowadzona na własnym kluczu
+  użytkownika nie trafia do innego dostawcy, a model zapasowy dostępny tylko przez klucz użytkownika jest
+  pomijany — wybór dostawcy przez użytkownika jest wiążący (prywatność).
+
   Po wysłaniu treści do klienta nie następuje przełączenie: odpowiedź kończy się zdarzeniem `error`
   i zostaje zapisana z `finish_reason = error` (bez udziału w kontekście kolejnych pytań).
 - **Streaming do klienta.** SSE ze zdarzeniami `start`, `delta`, `done` i `error`. Zamknięcie połączenia przez
