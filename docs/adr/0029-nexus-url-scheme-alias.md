@@ -40,4 +40,5 @@ Stałe schematu są w `nexus/common/nexus_url_constants.h`.
 - Rzeczywisty schemat w historii, zakładkach i polityce bezpieczeństwa to nadal `chrome://`. Rozszerzenia
   i polityki przedsiębiorstwa (URLBlocklist) używają `chrome://`.
 - Test przeglądarkowy `test/e2e/nexus-scheme.mjs`: adres startowy `nexus://version` otwiera stronę wersji
-  z marką Nexus One. Omniboks używa tego samego poprawiacza adresów.
+  z marką Nexus One, a `nexus://collections` pełną stronę kolekcji panelu Nexus (ADR-0038). Omniboks używa
+  tego samego poprawiacza adresów.
