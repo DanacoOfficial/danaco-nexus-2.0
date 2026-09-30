@@ -155,6 +155,7 @@ class Przegladarka:
             raise BladPrzegladarki("Brak sterownika przeglądarki na serwerze.")
         if not Path(NODE).exists():
             raise BladPrzegladarki("Brak środowiska Node do uruchomienia przeglądarki.")
+        self._zwolnij_posrednika()  # po padzie poprzedniego sterownika stary pośrednik nie może zostać
         self._uruchom_posrednika()
         try:
             return subprocess.Popen(  # noqa: S603 - stała ścieżka, bez powłoki
@@ -216,6 +217,7 @@ class Przegladarka:
     def _zakoncz(self, lagodnie: bool = False) -> None:
         proces, self._proces = self._proces, None
         if proces is None:
+            self._zwolnij_posrednika()
             return
         if lagodnie and proces.stdin is not None:
             # Koniec wejścia: sterownik sam zamyka Chromium, gniazdo sesji i kończy pracę.
