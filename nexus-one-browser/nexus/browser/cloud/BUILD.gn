@@ -1,0 +1,49 @@
+# Nexus One — kopia zapasowa profilu szyfrowana frazą synchronizacji (CL-3, ADR-0040).
+
+import("//testing/test.gni")
+
+assert(!is_android && !is_chromeos)
+
+# Format NXBK1 bez zależności od przeglądarki — testowany w nexus_unittests.
+source_set("backup_crypto") {
+  sources = [
+    "backup_crypto.cc",
+    "backup_crypto.h",
+  ]
+  deps = [
+    "//base",
+    "//crypto",
+    "//third_party/boringssl",
+  ]
+}
+
+source_set("cloud") {
+  sources = [
+    "profile_backup.cc",
+    "profile_backup.h",
+  ]
+  public_deps = [ "//chrome/browser:browser_public_dependencies" ]
+  deps = [
+    ":backup_crypto",
+    "//base",
+    "//base:i18n",
+    "//chrome/browser/profiles:profile",
+    "//components/prefs",
+    "//components/user_data_importer/common",
+    "//components/version_info",
+    "//extensions/browser",
+    "//extensions/common",
+    "//net",
+    "//third_party/zlib/google:zip",
+  ]
+}
+
+test("nexus_unittests") {
+  sources = [ "backup_crypto_unittest.cc" ]
+  deps = [
+    ":backup_crypto",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//testing/gtest",
+  ]
+}

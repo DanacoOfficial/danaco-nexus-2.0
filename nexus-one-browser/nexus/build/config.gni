@@ -12,6 +12,9 @@ declare_args() {
   # Usługa asystenta AI (nexus-copilot, identyfikator techniczny `assistant`, ADR-0009).
   nexus_assistant_url = "https://assistant.nexus-one.danaco.pl"
 
+  # Nexus Cloud: pliki oraz notatki i kolekcje panelu bocznego (ADR-0038).
+  nexus_cloud_url = "https://cloud.nexus-one.danaco.pl"
+
   # Serwer aktualizacji Omaha 4 (nexus-infra/update-server): przeglądarka, updater i komponenty.
   nexus_update_url = "https://updates.nexus-one.danaco.pl/service/update2/json"
 

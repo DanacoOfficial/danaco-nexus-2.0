@@ -367,6 +367,168 @@
       <message name="IDS_NEXUS_PROFILE_KIND_FAMILY" desc="Badge of a child's family profile on the new tab page.">
         Family profile — browsing settings managed by a parent
       </message>
+      <message name="IDS_NEXUS_SIDEBAR_TITLE" desc="Title of the Nexus side panel (history, cloud, notes, collections).">
+        Nexus
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_SIDE_PANEL_TOOLTIP" desc="Tooltip of the toolbar button that opens the Nexus side panel.">
+        Open history, cloud, notes and collections
+      </message>
+      <message name="IDS_NEXUS_TASK_MANAGER_SIDEBAR" desc="Task manager entry of the Nexus side panel.">
+        Nexus side panel
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_SECTIONS" desc="Accessible name of the section tabs of the Nexus side panel.">
+        Sections
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_HISTORY" desc="Tab of the Nexus side panel with browsing history.">
+        History
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_CLOUD" desc="Tab of the Nexus side panel with Nexus Cloud files.">
+        Cloud
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_NOTES" desc="Tab of the Nexus side panel with notes.">
+        Notes
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_COLLECTIONS" desc="Tab of the Nexus side panel with collections of saved pages.">
+        Collections
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_SEARCH_HISTORY" desc="Placeholder of the history search field.">
+        Search history
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_HISTORY_EMPTY" desc="Shown when no history entries match.">
+        No pages in history
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_SIGNIN_INTRO" desc="Shown in the cloud, notes and collections tabs when the browser is not signed in.">
+        Sign in to your Nexus account to use cloud, notes and collections.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_SIGNIN" desc="Button that opens the Nexus sign-in page.">
+        Sign in
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_CLOUD_ROOT" desc="Name of the root folder of Nexus Cloud.">
+        My files
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_FOLDER_UP" desc="Button that opens the parent folder.">
+        Parent folder
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_FOLDER_EMPTY" desc="Shown for an empty cloud folder.">
+        This folder is empty
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_DOWNLOAD" desc="Label of downloading a cloud file; also shown after the download starts.">
+        Download
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_NEW_NOTE" desc="Button that starts a new note.">
+        New note
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_NOTE_TITLE" desc="Label of the note title field.">
+        Note title
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_NOTE_TEXT" desc="Label of the note text field (Markdown).">
+        Note text
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_SAVE" desc="Button that saves a note.">
+        Save
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_SAVED" desc="Shown after a note is saved.">
+        Saved
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_NOTES_EMPTY" desc="Shown when the user has no notes.">
+        No notes yet
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_NEW_COLLECTION" desc="Placeholder of the new collection title field.">
+        New collection
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_COLLECTION_TITLE" desc="Label of the new collection title field.">
+        Collection name
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_CREATE" desc="Button that creates a collection.">
+        Create
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ADD_ACTIVE_TAB" desc="Button that adds the current tab to the selected collection.">
+        Add current tab
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_COLLECTIONS_EMPTY" desc="Shown when the user has no collections.">
+        No collections yet
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_COLLECTION_EMPTY" desc="Shown for a collection without pages.">
+        This collection has no pages
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_NOT_SIGNED_IN" desc="Error when the browser is not signed in to a Nexus account.">
+        Sign in to your Nexus account.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_NETWORK" desc="Error when Nexus Cloud cannot be reached.">
+        Cannot connect to Nexus Cloud. Try again later.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_NO_PAGE" desc="Error when the current tab is not a web page that can be added to a collection.">
+        The current tab is not a web page.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_TOO_LARGE" desc="Error when a note or collection is too large to save.">
+        This item is too large to save.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_QUOTA" desc="Error when the Nexus Cloud storage limit is reached.">
+        Your cloud storage is full.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_GENERIC" desc="Generic error of the Nexus side panel.">
+        Something went wrong. Try again.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_DOWNLOADS" desc="Heading of recent downloads in the cloud tab.">
+        Downloads
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_DOWNLOADS_EMPTY" desc="Shown when there are no completed downloads.">
+        No completed downloads
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_SAVE_TO_CLOUD" desc="Button that saves a downloaded file in Nexus Cloud.">
+        Save to cloud
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_SAVED_TO_CLOUD" desc="Shown after a downloaded file is saved in the Nexus/Downloads folder.">
+        Saved in the Nexus/Downloads folder
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_BACKUP" desc="Heading of the profile backup section.">
+        Profile backup
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_BACKUP_INTRO" desc="Explains what the profile backup contains.">
+        The backup contains bookmarks, selected settings and the list of extensions. It is encrypted with your sync passphrase, without passwords, cookies or history.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_PASSPHRASE" desc="Label of the sync passphrase field for backups.">
+        Sync passphrase
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_CREATE_BACKUP" desc="Button that creates a profile backup.">
+        Create backup
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_BACKUP_CREATED" desc="Shown after a backup is created.">
+        Backup saved in Nexus Cloud
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_BACKUPS_EMPTY" desc="Shown when there are no backups.">
+        No backups yet
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_RESTORE" desc="Button that restores a profile backup.">
+        Restore
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_RESTORED" desc="Shown after a backup is restored; $1 is the number of restored settings.">
+        Bookmarks restored, settings restored: <ph name="COUNT">$1<ex>5</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_BACKUP_EXTENSIONS" desc="Heading of extensions listed in a restored backup.">
+        Extensions from the backup
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_INSTALL" desc="Button that opens an extension page in the Chrome Web Store.">
+        Install
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_WRONG_PASSPHRASE" desc="Error when a backup cannot be decrypted.">
+        Wrong sync passphrase: the backup cannot be decrypted.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_PASSPHRASE_TOO_SHORT" desc="Error when the passphrase is too short.">
+        The sync passphrase has at least 12 characters.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_NAME_TAKEN" desc="Error when an item with this name already exists in the cloud folder.">
+        An item with this name already exists in the cloud.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_BUSY" desc="Error when a backup operation is still running.">
+        The previous backup operation is still running.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_INVALID_BACKUP" desc="Error when a backup file is damaged.">
+        The backup file is damaged.
+      </message>
+      <message name="IDS_NEXUS_SIDEBAR_ERROR_NOT_FOUND" desc="Error when a downloaded file no longer exists.">
+        The downloaded file no longer exists.
+      </message>
     </messages>
   </release>
 </grit>

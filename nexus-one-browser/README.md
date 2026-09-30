@@ -25,6 +25,8 @@ Repozytorium nie zawiera kodu Chromium. Zawiera:
 | `0008-nexus-new-tab-page.patch` | strona nowej karty `chrome://nexus-newtab` dla profili zwykłych (`search.cc`), rejestracja WebUI i zasobów (ADR-0034) |
 | `0009-nexus-privacy-defaults.patch` | ekran wyboru wyszukiwarki przy pierwszym uruchomieniu we wszystkich regionach, bez wstępnie wybranego Google; podpowiedzi omniboksu domyślnie wyłączone (ADR-0010, ADR-0036) |
 | `0010-nexus-profile-policy.patch` | zasady profilu z konta Nexus (organizacja, rodzina): dostawca zasad w `ProfilePolicyConnector`, usługa profilu `NexusPolicyService`, konsument OAuth `kNexusPolicy` (ADR-0037) |
+| `0011-nexus-sidebar-panel.patch` | panel boczny Nexus `chrome://nexus-sidebar.top-chrome` (historia, chmura, notatki, kolekcje): wpis `kNexusSidebar`, akcja paska narzędzi, konsument OAuth `kNexusCloud`, skróty Alt+Shift+K i Alt+Shift+S (ADR-0038) |
+| `0012-nexus-linux-packages.patch` | nazwa pakietów deb i rpm `nexus-one` w `chrome/installer/linux/BUILD.gn`; tożsamość pakietu w `overrides/…/chromium-browser.info`, test `scripts/verify-linux-package.sh` (ADR-0039) |
 
 ## Praca
 
@@ -59,3 +61,29 @@ Skrypt przygotowuje środowisko i sprawdza synchronizację:
 2. Zakłada konto z potwierdzonym adresem e-mail.
 3. Loguje dwa profile przez `chrome://nexus-signin` z tą samą frazą synchronizacji.
 4. Sprawdza, że zakładka dodana w profilu A pojawia się w profilu B.
+
+## Pozostałe testy E2E
+
+Wszystkie testy przyjmują ścieżkę binarki jako pierwszy argument; usługi uruchamiają z katalogów `dist`.
+
+| Test | Sprawdza | Dodatkowe argumenty |
+|---|---|---|
+| `newtab.mjs` | strona nowej karty, FCP w budżecie NF-2, wyszukiwanie | — |
+| `workspaces.mjs` | zapisane grupy kart | — |
+| `nexus-scheme.mjs` | alias `nexus://` | — |
+| `assistant-panel.mjs` | panel asystenta z usługą `nexus-copilot` | `nexus-account/service`, `nexus-copilot/service` |
+| `assistant-local.mjs` | tryb lokalny asystenta (Ollama na pętli zwrotnej) | — |
+| `search-choice.mjs` | ekran wyboru wyszukiwarki | — |
+| `family-policy.mjs` | zasady profilu rodzinnego i etykieta na nowej karcie | `nexus-account/service` |
+| `extension-cws.mjs` | rozszerzenie MV3 z Chrome Web Store przez zasadę organizacji | `nexus-account/service` |
+| `native-side-panels.mjs` | panele zakładek i listy czytelniczej | — |
+| `sidebar-panel.mjs` | panel Nexus: historia, chmura, notatki, kolekcje | `nexus-account/service`, `nexus-cloud/service` |
+| `cloud-backup.mjs` | zapis pobrań w chmurze, szyfrowana kopia profilu i przywracanie (CL-3) | `nexus-account/service`, `nexus-cloud/service` |
+| `a11y-webui.mjs` | axe na stronach Nexus w motywie jasnym i ciemnym | — |
+| `perf-metrics.mjs` | NF-1..NF-3 (zimny start, FCP nowej karty, pamięć 10 kart) | liczba prób |
+
+Pakiet deb sprawdza `scripts/verify-linux-package.sh <pakiet .deb>` (instalacja w czystym kontenerze Debiana).
+
+Testy jednostkowe kodu `//nexus` bez przeglądarki (format kopii NXBK1):
+`scripts/build.sh linux_x64_dev nexus/browser/cloud:nexus_unittests`, potem
+`chromium/src/out/linux_x64_dev/nexus_unittests`.
