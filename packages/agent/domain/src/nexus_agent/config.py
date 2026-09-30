@@ -300,6 +300,16 @@ class Settings(BaseSettings):
     kod_git_email: str = "nexus@danaco-nexus.pl"
     kod_clone_timeout_s: int = 600
     kod_file_preview_kb: int = 1024
+    # Terminal powłoki (nexus/api/modules/terminal.py, WebSocket + PTY w piaskownicy): bezczynność
+    # w sekundach (brak wejścia), liczba terminali na konto (plan Pro – osobny limit), czas życia
+    # powłoki po zerwaniu połączenia oraz limity zasobów zakresu systemd (`systemd-run --user --scope`).
+    terminal_bezczynnosc_s: int = 900
+    terminal_terminale: int = 2
+    terminal_terminale_pro: int = 4
+    terminal_wznowienie_s: int = 60
+    terminal_pamiec: str = "2G"
+    terminal_cpu: str = "100%"
+    terminal_procesy: int = 256
 
     @property
     def kod_dir(self) -> Path:
