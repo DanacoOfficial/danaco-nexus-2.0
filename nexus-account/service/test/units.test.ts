@@ -19,7 +19,7 @@ describe('PasswordService — hasła z wycieków', () => {
   const digest = createHash('sha1').update(breached).digest('hex').toUpperCase();
   let server: Server;
   let baseUrl: string;
-  let mode: 'ok' | 'error' | 'slow' = 'ok';
+  let mode: 'ok' | 'padding' | 'error' | 'slow' = 'ok';
 
   beforeAll(async () => {
     server = createServer((request, response) => {
@@ -30,7 +30,9 @@ describe('PasswordService — hasła z wycieków', () => {
       if (mode === 'slow') return;
       expect(request.url).toBe(`/range/${digest.slice(0, 5)}`);
       expect(request.headers['add-padding']).toBe('true');
-      response.end(`0000000000000000000000000000000000A:0\r\n${digest.slice(5)}:42\r\n`);
+      // Tryb `padding`: skrót występuje wyłącznie jako wpis wypełniający (licznik 0) — hasło nie wyciekło.
+      const count = mode === 'padding' ? 0 : 42;
+      response.end(`0000000000000000000000000000000000A:0\r\n${digest.slice(5)}:${count}\r\n`);
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -47,6 +49,9 @@ describe('PasswordService — hasła z wycieków', () => {
     await expect(service().assertNotBreached(breached)).rejects.toMatchObject({
       code: 'password_breached',
     });
+    mode = 'padding';
+    await expect(service().assertNotBreached(breached)).resolves.toBeUndefined();
+    mode = 'ok';
   });
 
   it('nie blokuje przy awarii usługi, przekroczeniu czasu ani wyłączeniu', async () => {

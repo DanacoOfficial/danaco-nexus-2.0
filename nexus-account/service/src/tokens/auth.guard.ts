@@ -31,11 +31,12 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const scope = this.reflector.getAllAndOverride<Scope | undefined>(REQUIRED_SCOPE, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
-    if (scope === undefined) return true;
+    // Brak @RequireScope nie otwiera trasy: domyślnie wymagany jest zakres konta (fail closed).
+    const scope =
+      this.reflector.getAllAndOverride<Scope | undefined>(REQUIRED_SCOPE, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? 'account';
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const header = request.headers.authorization;
     if (header === undefined || !header.startsWith('Bearer ')) throw invalidToken();

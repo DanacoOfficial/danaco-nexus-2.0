@@ -110,12 +110,18 @@ export class OrganizationsService {
   }
 
   async get(userId: string, organizationId: string) {
-    const role = await this.role(userId, organizationId);
-    const [organization] = await this.db
-      .select()
-      .from(organizations)
-      .where(eq(organizations.id, organizationId));
-    if (organization === undefined) throw notFound();
+    const [row] = await this.db
+      .select({ organization: organizations, role: organizationMembers.role })
+      .from(organizationMembers)
+      .innerJoin(organizations, eq(organizations.id, organizationMembers.organizationId))
+      .where(
+        and(
+          eq(organizationMembers.organizationId, organizationId),
+          eq(organizationMembers.userId, userId),
+        ),
+      );
+    if (row === undefined) throw notFound();
+    const { organization, role } = row;
     return {
       id: organization.id,
       slug: organization.slug,

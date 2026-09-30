@@ -55,6 +55,13 @@ export class BillingService {
     );
   }
 
+  private credentials(): { secretKey: string; webhookSecret: string } {
+    const secretKey = this.config.STRIPE_SECRET_KEY;
+    const webhookSecret = this.config.STRIPE_WEBHOOK_SECRET;
+    if (secretKey === undefined || webhookSecret === undefined) throw billingDisabled();
+    return { secretKey, webhookSecret };
+  }
+
   private priceFor(plan: Exclude<PlanId, 'free'>): string {
     const price =
       plan === 'plus' ? this.config.STRIPE_PRICE_PLUS : this.config.STRIPE_PRICE_BUSINESS;
@@ -70,11 +77,11 @@ export class BillingService {
   }
 
   private async stripe(path: string, parameters: Record<string, string>): Promise<{ url: string }> {
-    if (!this.enabled) throw billingDisabled();
+    const { secretKey } = this.credentials();
     const response = await fetch(new URL(path, this.config.STRIPE_API_URL), {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${this.config.STRIPE_SECRET_KEY ?? ''}`,
+        authorization: `Bearer ${secretKey}`,
         'content-type': 'application/x-www-form-urlencoded',
       },
       body: new URLSearchParams(parameters),
@@ -96,14 +103,16 @@ export class BillingService {
       .select()
       .from(subscriptions)
       .where(eq(subscriptions.userId, userId));
-    const plan = row?.plan ?? 'free';
+    if (row === undefined) {
+      throw new DomainError('user_not_found', 404, 'Not Found', 'Konto nie istnieje');
+    }
     return {
-      plan,
-      status: row?.status ?? 'active',
-      currentPeriodEnd: row?.currentPeriodEnd?.toISOString() ?? null,
-      limits: PLANS[plan],
+      plan: row.plan,
+      status: row.status,
+      currentPeriodEnd: row.currentPeriodEnd?.toISOString() ?? null,
+      limits: PLANS[row.plan],
       billingEnabled: this.enabled,
-      manageable: row?.providerCustomerId != null,
+      manageable: row.providerCustomerId !== null,
     };
   }
 
@@ -149,7 +158,7 @@ export class BillingService {
 
   /** Nagłówek `Stripe-Signature: t=<czas>,v1=<hmac>[,v1=…]`; podpis liczony z `<czas>.<treść>`. */
   verifySignature(payload: string, header: string | undefined, now = Date.now()): StripeEvent {
-    if (!this.enabled) throw billingDisabled();
+    const { webhookSecret } = this.credentials();
     const parts = (header ?? '').split(',').map((part) => part.split('=', 2) as [string, string]);
     const timestamp = Number(parts.find(([key]) => key === 't')?.[1]);
     const signatures = parts.filter(([key]) => key === 'v1').map(([, value]) => value);
@@ -159,7 +168,7 @@ export class BillingService {
     ) {
       throw invalidSignature();
     }
-    const expected = createHmac('sha256', this.config.STRIPE_WEBHOOK_SECRET ?? '')
+    const expected = createHmac('sha256', webhookSecret)
       .update(`${timestamp}.${payload}`)
       .digest('hex');
     if (!signatures.some((signature) => safeEqual(signature, expected))) throw invalidSignature();

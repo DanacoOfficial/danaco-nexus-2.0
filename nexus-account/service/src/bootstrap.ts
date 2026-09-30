@@ -10,6 +10,7 @@ import { AppModule } from './app.module.js';
 import type { AppConfig } from './config/config.js';
 import { PinoNestLogger } from './common/logger.js';
 import { ProblemDetailsFilter } from './common/problem.js';
+import { AVATAR_MAX_BYTES } from './me/avatar.service.js';
 
 export async function createApp(
   config: AppConfig,
@@ -44,6 +45,17 @@ export async function createApp(
     crossOriginResourcePolicy: { policy: 'same-site' },
     referrerPolicy: { policy: 'no-referrer' },
   });
+  // Obrazy (awatar) jako surowe bajty; limit wyższy niż ogólny limit treści JSON.
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addContentTypeParser(
+      /^image\/[a-z0-9.+-]+$/,
+      { parseAs: 'buffer', bodyLimit: AVATAR_MAX_BYTES },
+      (_request, body, done) => {
+        done(null, body);
+      },
+    );
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.useGlobalFilters(new ProblemDetailsFilter(logger));
   app.enableShutdownHooks();

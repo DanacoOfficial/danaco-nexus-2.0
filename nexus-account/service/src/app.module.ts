@@ -23,6 +23,7 @@ import { JwksController } from './tokens/jwks.controller.js';
 import { SessionService } from './sessions/session.service.js';
 import { ProfileService } from './me/profile.service.js';
 import { MeController } from './me/me.controller.js';
+import { AvatarService } from './me/avatar.service.js';
 import { OAuthService, oauthProvidersFactory } from './oauth/oauth.service.js';
 import { OAuthController } from './oauth/oauth.controller.js';
 import { DnsTxtResolver, OrganizationsService } from './organizations/organizations.service.js';
@@ -93,6 +94,7 @@ export class AppModule {
         SsoService,
         PrivacyService,
         BillingService,
+        AvatarService,
       ],
     };
   }

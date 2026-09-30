@@ -19,7 +19,7 @@ import { newId } from '../common/ids.js';
 import { randomToken } from '../common/crypto.js';
 import { DomainError } from '../common/problem.js';
 import { AuditService, type RequestContext } from '../audit/audit.service.js';
-import { RATE_LIMITS, RateLimiter } from '../rate-limit/rate-limiter.js';
+import { RATE_LIMITS, RateLimiter, clientKey } from '../rate-limit/rate-limiter.js';
 import { SessionService, type DeviceInfo, type TokenPair } from '../sessions/session.service.js';
 import { MfaChallengeStore } from './mfa-challenge.js';
 
@@ -183,7 +183,7 @@ export class PasskeyService {
   async loginOptions(
     context: RequestContext,
   ): Promise<{ ceremonyId: string; options: PublicKeyCredentialRequestOptionsJSON }> {
-    await this.limiter.consume(RATE_LIMITS.login, context.ip ?? 'unknown');
+    await this.limiter.consume(RATE_LIMITS.login, clientKey(context));
     const options = await generateAuthenticationOptions({
       rpID: this.config.WEBAUTHN_RP_ID,
       userVerification: 'required',

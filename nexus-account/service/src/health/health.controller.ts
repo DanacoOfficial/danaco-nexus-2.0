@@ -1,7 +1,7 @@
 import { Controller, Get, HttpCode, Inject, ServiceUnavailableException } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { Redis } from 'ioredis';
-import type pg from 'pg';
+import type { Pool } from 'pg';
 import { z } from 'zod';
 import { PG_POOL } from '../database/database.module.js';
 import { REDIS } from '../redis/redis.module.js';
@@ -12,7 +12,7 @@ const healthSchema = z.object({ status: z.literal('ok') });
 @Controller('health')
 export class HealthController {
   constructor(
-    @Inject(PG_POOL) private readonly pool: pg.Pool,
+    @Inject(PG_POOL) private readonly pool: Pool,
     @Inject(REDIS) private readonly redis: Redis,
   ) {}
 

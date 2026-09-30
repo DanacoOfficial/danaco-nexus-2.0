@@ -9,16 +9,22 @@ import {
   Post,
   Put,
   Query,
+  Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiConsumes,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
+import { AvatarService } from './avatar.service.js';
 import { Auth, AuthGuard, RequestInfo, RequireScope } from '../tokens/auth.guard.js';
 import type { AccessTokenClaims } from '../tokens/token.service.js';
 import type { RequestContext } from '../audit/audit.service.js';
@@ -57,6 +63,7 @@ export class MeController {
     private readonly totp: TotpService,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
+    private readonly avatars: AvatarService,
   ) {}
 
   @Get()
@@ -72,6 +79,37 @@ export class MeController {
     @Body({ schema: updateProfileRequest }) body: z.infer<typeof updateProfileRequest>,
   ) {
     return this.profiles.update(auth.userId, body);
+  }
+
+  /** Obraz jako surowa treść żądania (`image/*`), maks. 5 MiB; zapis w Nexus Cloud. */
+  @Put('avatar')
+  @HttpCode(204)
+  @ApiConsumes('image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/heif')
+  @ApiNoContentResponse()
+  async uploadAvatar(
+    @Auth() auth: AccessTokenClaims,
+    @Req() request: FastifyRequest,
+  ): Promise<void> {
+    const body = Buffer.isBuffer(request.body) ? request.body : Buffer.alloc(0);
+    await this.avatars.upload(auth.userId, body);
+  }
+
+  @Get('avatar')
+  @ApiProduces('image/webp')
+  @ApiOkResponse({ description: 'Awatar 512×512 WebP' })
+  async avatar(@Auth() auth: AccessTokenClaims, @Res() reply: FastifyReply): Promise<void> {
+    const image = await this.avatars.download(auth.userId);
+    await reply
+      .header('content-type', 'image/webp')
+      .header('cache-control', 'private, max-age=300')
+      .send(image);
+  }
+
+  @Delete('avatar')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async removeAvatar(@Auth() auth: AccessTokenClaims): Promise<void> {
+    await this.avatars.remove(auth.userId);
   }
 
   @Put('password')

@@ -41,6 +41,11 @@ export const RATE_LIMITS = {
   dataExport: { name: 'data-export', limit: 3, windowSeconds: 24 * 3600 },
 } as const satisfies Record<string, RateLimitRule>;
 
+/** Klucz limitu per klient; żądania bez rozpoznanego adresu dzielą jeden wspólny limit. */
+export function clientKey(context: { readonly ip: string | undefined }): string {
+  return context.ip ?? 'unknown';
+}
+
 @Injectable()
 export class RateLimiter {
   private sequence = 0;

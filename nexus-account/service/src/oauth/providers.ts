@@ -187,12 +187,17 @@ class GithubProvider implements OAuthProvider {
 }
 
 /** Sekret klienta Apple: JWT ES256 podpisany kluczem zespołu, ważny 5 minut (limit Apple: 6 miesięcy). */
-async function appleClientSecret(config: AppConfig): Promise<string> {
-  const key = await importPKCS8(config.OAUTH_APPLE_PRIVATE_KEY ?? '', 'ES256');
+export async function appleClientSecret(apple: {
+  clientId: string;
+  teamId: string;
+  keyId: string;
+  privateKey: string;
+}): Promise<string> {
+  const key = await importPKCS8(apple.privateKey, 'ES256');
   return new SignJWT({})
-    .setProtectedHeader({ alg: 'ES256', kid: config.OAUTH_APPLE_KEY_ID ?? '' })
-    .setIssuer(config.OAUTH_APPLE_TEAM_ID ?? '')
-    .setSubject(config.OAUTH_APPLE_CLIENT_ID ?? '')
+    .setProtectedHeader({ alg: 'ES256', kid: apple.keyId })
+    .setIssuer(apple.teamId)
+    .setSubject(apple.clientId)
     .setAudience('https://appleid.apple.com')
     .setIssuedAt()
     .setExpirationTime('5m')
@@ -234,13 +239,19 @@ export function createOAuthProviders(config: AppConfig): Map<OAuthProviderId, OA
     config.OAUTH_APPLE_KEY_ID &&
     config.OAUTH_APPLE_PRIVATE_KEY
   ) {
+    const apple = {
+      clientId: config.OAUTH_APPLE_CLIENT_ID,
+      teamId: config.OAUTH_APPLE_TEAM_ID,
+      keyId: config.OAUTH_APPLE_KEY_ID,
+      privateKey: config.OAUTH_APPLE_PRIVATE_KEY,
+    };
     providers.set(
       'apple',
       new OidcProvider(
         'apple',
         config.OAUTH_APPLE_ISSUER,
-        config.OAUTH_APPLE_CLIENT_ID,
-        async () => client.ClientSecretPost(await appleClientSecret(config)),
+        apple.clientId,
+        async () => client.ClientSecretPost(await appleClientSecret(apple)),
         insecure,
         // Apple zwraca adres i imię tylko przy response_mode=form_post.
         { response_mode: 'form_post' },

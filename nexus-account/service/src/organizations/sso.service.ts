@@ -74,8 +74,8 @@ export class SsoService {
   ) {}
 
   async discover(email: string): Promise<{ connectionId: string; protocol: string } | null> {
-    const domain = email.split('@')[1]?.toLowerCase();
-    if (domain === undefined) return null;
+    // Adres jest już zwalidowany schematem żądania — zawiera '@'.
+    const domain = email.slice(email.lastIndexOf('@') + 1).toLowerCase();
     const connection = await this.organizations.connectionForDomain(domain);
     return connection === undefined
       ? null
@@ -198,9 +198,9 @@ export class SsoService {
           email: text(claims.email),
           displayName: text(claims.name),
         };
-      } catch (error) {
+      } catch {
         await this.audit.record('login.failed', null, context, { reason: 'sso', connectionId });
-        throw error instanceof DomainError ? error : ssoFailed();
+        throw ssoFailed();
       }
       return this.resolveUser(connection, identity, context);
     });
@@ -232,9 +232,9 @@ export class SsoService {
             text(attributes.displayName) ??
             text(attributes['http://schemas.microsoft.com/identity/claims/displayname']),
         };
-      } catch (error) {
+      } catch {
         await this.audit.record('login.failed', null, context, { reason: 'sso', connectionId });
-        throw error instanceof DomainError ? error : ssoFailed();
+        throw ssoFailed();
       }
       return this.resolveUser(connection, identity, context);
     });

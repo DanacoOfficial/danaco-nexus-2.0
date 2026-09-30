@@ -5,7 +5,7 @@ import type { z } from 'zod';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
 import { RequestInfo } from '../tokens/auth.guard.js';
 import type { RequestContext } from '../audit/audit.service.js';
-import { RATE_LIMITS, RateLimiter } from '../rate-limit/rate-limiter.js';
+import { RATE_LIMITS, RateLimiter, clientKey } from '../rate-limit/rate-limiter.js';
 import { SessionService } from '../sessions/session.service.js';
 import { AccountService } from './account.service.js';
 import {
@@ -139,7 +139,7 @@ export class AuthController {
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<z.infer<typeof tokenResponse>> {
-    await this.limiter.consume(RATE_LIMITS.refresh, context.ip ?? 'unknown');
+    await this.limiter.consume(RATE_LIMITS.refresh, clientKey(context));
     const pair = await this.sessions.refresh(readRefreshToken(request, body.refreshToken), context);
     return deliverTokens(request, reply, pair, this.config.REFRESH_TOKEN_TTL_SECONDS);
   }

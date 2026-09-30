@@ -9,7 +9,7 @@ import { randomToken, sha256 } from '../common/crypto.js';
 import { DomainError } from '../common/problem.js';
 import { AuditService, type RequestContext } from '../audit/audit.service.js';
 import { MailService } from '../mail/mail.service.js';
-import { RATE_LIMITS, RateLimiter } from '../rate-limit/rate-limiter.js';
+import { RATE_LIMITS, RateLimiter, clientKey } from '../rate-limit/rate-limiter.js';
 import { SessionService, type DeviceInfo, type TokenPair } from '../sessions/session.service.js';
 import { MfaChallengeStore, type MfaMethod } from './mfa-challenge.js';
 import { PasswordService } from './password.js';
@@ -47,7 +47,7 @@ export class AccountService {
    * a właściciel adresu dostaje link resetu hasła zamiast weryfikacji.
    */
   async register(input: z.infer<typeof registerRequest>, context: RequestContext): Promise<void> {
-    await this.limiter.consume(RATE_LIMITS.register, context.ip ?? 'unknown');
+    await this.limiter.consume(RATE_LIMITS.register, clientKey(context));
     await this.passwords.assertNotBreached(input.password);
     if (input.username !== undefined) {
       const [taken] = await this.db
@@ -210,7 +210,7 @@ export class AccountService {
     device: DeviceInfo,
     context: RequestContext,
   ): Promise<LoginOutcome> {
-    await this.limiter.consume(RATE_LIMITS.login, context.ip ?? 'unknown');
+    await this.limiter.consume(RATE_LIMITS.login, clientKey(context));
     await this.limiter.consume(RATE_LIMITS.loginPerAccount, identifier.toLowerCase());
     const [user] = await this.db
       .select()

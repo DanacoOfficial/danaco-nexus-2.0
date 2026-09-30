@@ -12,7 +12,7 @@ import { DomainError } from '../common/problem.js';
 import { AuditService, type RequestContext } from '../audit/audit.service.js';
 import { AccountService, type LoginOutcome } from '../auth/account.service.js';
 import { MfaChallengeStore } from '../auth/mfa-challenge.js';
-import { RATE_LIMITS, RateLimiter } from '../rate-limit/rate-limiter.js';
+import { RATE_LIMITS, RateLimiter, clientKey } from '../rate-limit/rate-limiter.js';
 import { SessionService, type DeviceInfo } from '../sessions/session.service.js';
 import {
   createOAuthProviders,
@@ -82,7 +82,7 @@ export class OAuthService {
 
   async start(id: OAuthProviderId, context: RequestContext): Promise<URL> {
     const provider = this.provider(id);
-    await this.limiter.consume(RATE_LIMITS.login, context.ip ?? 'unknown');
+    await this.limiter.consume(RATE_LIMITS.login, clientKey(context));
     const state = client.randomState();
     const pending: PendingAuthorization = {
       provider: id,
@@ -137,9 +137,8 @@ export class OAuthService {
     let profile: ExternalProfile;
     try {
       profile = await provider.complete(callbackUrl, { ...pending, state });
-    } catch (error) {
+    } catch {
       await this.audit.record('login.failed', null, context, { reason: 'oauth', provider: id });
-      if (error instanceof DomainError) throw error;
       throw oauthFailed();
     }
     return this.findOrCreateUser(id, profile, context);
@@ -162,7 +161,8 @@ export class OAuthService {
         and(eq(userIdentities.provider, provider), eq(userIdentities.subject, profile.subject)),
       );
     if (identity !== undefined) return identity.userId;
-    if (profile.email === undefined) {
+    const { email } = profile;
+    if (email === undefined) {
       throw new DomainError(
         'oauth_email_missing',
         400,
@@ -173,7 +173,7 @@ export class OAuthService {
     const [existing] = await this.db
       .select({ id: users.id })
       .from(users)
-      .where(eq(users.email, profile.email));
+      .where(eq(users.email, email));
     if (existing !== undefined) {
       if (!profile.emailVerified) {
         throw new DomainError(
@@ -183,41 +183,36 @@ export class OAuthService {
           'Konto z tym adresem istnieje — zaloguj się i powiąż dostawcę w ustawieniach',
         );
       }
-      await this.link(existing.id, provider, profile, context);
+      await this.link(existing.id, provider, profile.subject, email, context);
       return existing.id;
     }
     const userId = newId();
     await this.db.transaction(async (tx) => {
       await tx.insert(users).values({
         id: userId,
-        email: profile.email ?? '',
+        email,
         emailVerifiedAt: profile.emailVerified ? new Date() : null,
         passwordHash: null,
-        displayName: (profile.displayName ?? profile.email ?? '').slice(0, 80),
+        displayName: (profile.displayName ?? email).slice(0, 80),
         homeRegion: this.config.NEXUS_REGION,
       });
       await tx.insert(subscriptions).values({ userId });
     });
     await this.audit.record('account.registered', userId, context, { provider });
-    await this.link(userId, provider, profile, context);
+    await this.link(userId, provider, profile.subject, email, context);
     // Adres niepotwierdzony przez dostawcę potwierdza się linkiem Nexus przed pierwszym logowaniem.
-    if (!profile.emailVerified) await this.accounts.resendVerification(profile.email, context);
+    if (!profile.emailVerified) await this.accounts.resendVerification(email, context);
     return userId;
   }
 
   private async link(
     userId: string,
     provider: OAuthProviderId,
-    profile: ExternalProfile,
+    subject: string,
+    email: string,
     context: RequestContext,
   ): Promise<void> {
-    await this.db.insert(userIdentities).values({
-      id: newId(),
-      userId,
-      provider,
-      subject: profile.subject,
-      email: profile.email ?? null,
-    });
+    await this.db.insert(userIdentities).values({ id: newId(), userId, provider, subject, email });
     await this.audit.record('sso.linked', userId, context, { provider });
   }
 

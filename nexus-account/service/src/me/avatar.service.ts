@@ -53,15 +53,18 @@ export class AvatarService {
   private async cloud(userId: string, method: 'PUT' | 'GET' | 'DELETE', body?: Buffer) {
     const token = await this.tokens.issueServiceToken(userId, 'cloud:avatar');
     try {
-      return await fetch(new URL(`/internal/v1/avatars/${userId}`, this.config.CLOUD_INTERNAL_URL), {
-        method,
-        headers: {
-          authorization: `Bearer ${token}`,
-          ...(body === undefined ? {} : { 'content-type': 'image/webp' }),
+      return await fetch(
+        new URL(`/internal/v1/avatars/${userId}`, this.config.CLOUD_INTERNAL_URL),
+        {
+          method,
+          headers: {
+            authorization: `Bearer ${token}`,
+            ...(body === undefined ? {} : { 'content-type': 'image/webp' }),
+          },
+          ...(body === undefined ? {} : { body: new Uint8Array(body) }),
+          signal: AbortSignal.timeout(10_000),
         },
-        ...(body === undefined ? {} : { body }),
-        signal: AbortSignal.timeout(10_000),
-      });
+      );
     } catch {
       throw cloudUnavailable();
     }
@@ -72,11 +75,17 @@ export class AvatarService {
     const response = await this.cloud(userId, 'PUT', image);
     if (!response.ok) throw cloudUnavailable();
     const { key } = (await response.json()) as { key: string };
-    await this.db.update(users).set({ avatarKey: key, updatedAt: new Date() }).where(eq(users.id, userId));
+    await this.db
+      .update(users)
+      .set({ avatarKey: key, updatedAt: new Date() })
+      .where(eq(users.id, userId));
   }
 
   async download(userId: string): Promise<Buffer> {
-    const [user] = await this.db.select({ avatarKey: users.avatarKey }).from(users).where(eq(users.id, userId));
+    const [user] = await this.db
+      .select({ avatarKey: users.avatarKey })
+      .from(users)
+      .where(eq(users.id, userId));
     if (user?.avatarKey == null) {
       throw new DomainError('avatar_not_found', 404, 'Not Found', 'Konto nie ma awatara');
     }
@@ -88,6 +97,9 @@ export class AvatarService {
   async remove(userId: string): Promise<void> {
     const response = await this.cloud(userId, 'DELETE');
     if (!response.ok && response.status !== 404) throw cloudUnavailable();
-    await this.db.update(users).set({ avatarKey: null, updatedAt: new Date() }).where(eq(users.id, userId));
+    await this.db
+      .update(users)
+      .set({ avatarKey: null, updatedAt: new Date() })
+      .where(eq(users.id, userId));
   }
 }
