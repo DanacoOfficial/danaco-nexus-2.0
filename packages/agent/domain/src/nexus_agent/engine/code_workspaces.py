@@ -105,12 +105,16 @@ def _katalog_nowego(settings: Settings, name: str, owner: uuid.UUID) -> Path:
 
 
 def klucz_projektu(settings: Settings, katalog: Path) -> str:
-    """Nazwa do kluczowania danych roboczych projektu; różni projekty o tej samej nazwie."""
+    """Nazwa do kluczowania danych roboczych projektu; różni projekty o tej samej nazwie.
+
+    Klucz projektu z katalogu konta zawiera „@”, którego nie dopuszcza ``PROJECT_NAME`` – projekt
+    z płaskiej przestrzeni nie może więc nazwać się tak jak klucz cudzego projektu.
+    """
     try:
         wzgledna = katalog.resolve().relative_to((settings.kod_dir / KATALOG_KONT).resolve())
     except ValueError:
         return katalog.name
-    return "-".join(wzgledna.parts)
+    return "@".join(wzgledna.parts)
 
 
 class WykazNieczytelny(WorkspaceError):
