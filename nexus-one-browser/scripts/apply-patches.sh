@@ -2,7 +2,8 @@
 # Nakłada nakładkę Nexus na drzewo Chromium:
 #   1) montuje katalog nexus/ jako src/nexus (dowiązanie — kod Nexus edytowany w repozytorium nakładki),
 #   2) kopiuje pliki z overrides/ do src/ (ścieżki 1:1),
-#   3) nakłada łatki z patches/series w podanej kolejności.
+#   3) nakłada łatki z patches/series w podanej kolejności,
+#   4) zmienia nazwę produktu w napisach GRIT i przenosi ich tłumaczenia (scripts/rebrand-strings.py).
 # Skrypt jest idempotentny: przed nałożeniem przywraca stan drzewa do przypiętego tagu.
 set -euo pipefail
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -44,4 +45,6 @@ if [[ -f "${repo_dir}/patches/series" ]]; then
     applied=$((applied + 1))
   done < "${repo_dir}/patches/series"
 fi
+# Nazwa produktu w napisach interfejsu i ich tłumaczeniach (ADR-0031).
+python3 "${repo_dir}/scripts/rebrand-strings.py" "${src}"
 echo "Nakładka Nexus nałożona na Chromium ${version}: łatek ${applied}"

@@ -1,5 +1,5 @@
 // Nexus One — test aliasu nexus:// (ADR-0029): adres `nexus://version` z wiersza poleceń przechodzi przez
-// poprawiacz adresów i otwiera stronę `chrome://version`. Przeglądarka jest uruchamiana
+// poprawiacz adresów i otwiera stronę `chrome://version` z nazwą Nexus One (ADR-0031). Przeglądarka jest uruchamiana
 // bezpośrednio (Playwright nie pozwala podać adresu startowego), a test łączy się z nią przez CDP.
 //
 // Użycie: node nexus-scheme.mjs <binarka chrome>
@@ -45,8 +45,9 @@ await new Harness('scheme').run(async (harness) => {
     });
     await page.waitForLoadState('domcontentloaded');
     const text = await page.locator('body').innerText();
-    if (!text.includes('154.')) {
-      throw new Error(`Strona wersji bez numeru wersji: ${text.slice(0, 200)}`);
+    // Nazwa produktu i autorzy z napisów GRIT po zmianie nazwy (ADR-0031), w języku interfejsu.
+    if (!text.includes('Nexus One') || !text.includes('Danaco') || text.includes('Chromium')) {
+      throw new Error(`Strona wersji bez nazwy Nexus One: ${text.slice(0, 200)}`);
     }
     console.log(`nexus://version → ${page.url()}`);
     console.log('WYNIK POZYTYWNY: alias nexus:// otwiera stronę wewnętrzną');
