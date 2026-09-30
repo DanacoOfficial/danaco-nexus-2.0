@@ -17,9 +17,9 @@ Każde wymaganie PRD ma polecenie, które potwierdza jego spełnienie, albo wska
 | SY-1, SY-2 | `sync-two-profiles.mjs` | spełnione: zakładka, hasło, ustawienie, otwarta karta i workspace z profilu A w profilu B; dane szyfrowane frazą (ADR-0014); bez GCM — odpytywanie z interwałem z serwera (ADR-0041) |
 | CL-1..CL-3 | testy Cloud (35), ClamAV EICAR, SSE-KMS | spełnione; CL-3 w przeglądarce: `cloud-backup.mjs` — zapis pobranego pliku w `Nexus/Pobrane`, kopia profilu szyfrowana frazą synchronizacji (NXBK1), odrzucenie błędnej frazy, przywrócenie zakładek i ustawień (ADR-0040); `nexus_unittests` — format NXBK1 |
 | AS-1..AS-4 | testy Assistant (36), `assistant-panel.mjs`, `assistant-local.mjs` | spełnione; prawdziwi dostawcy — B5 |
-| NF-1 zimny start | `perf-metrics.mjs` | 1282 ms (budżet 2000 ms) |
+| NF-1 zimny start | `perf-metrics.mjs` | spełnione: 520 ms na nieobciążonym hoście (budżet 2000 ms) |
 | NF-2 nowa karta | `newtab.mjs` (FCP) | 44–52 ms (budżet 300 ms) |
-| NF-3 pamięć | `perf-metrics.mjs` | pomiar bazowy 1080 MB/10 kart; porównanie z Edge — B10 |
+| NF-3 pamięć | `perf-metrics.mjs` na Nexus One i Microsoft Edge 1:1 | niespełnione w budowie deweloperskiej: 1004 MB wobec 952 MB Edge (+5,5%); rozstrzyga pomiar budowy wydania — B10 |
 | NF-4 WCAG 2.2 AA | testy axe design systemu i portalu; `a11y-webui.mjs` (strony WebUI, motyw jasny i ciemny) | spełnione: 0 naruszeń serious/critical |
 | NF-5 ASVS L2, zero High/Critical | `scripts/security-scan.sh`, `scripts/dast/run-zap.mjs` | spełnione po poprawkach S1–S11 (DAST uwierzytelniony Account i Assistant) |
 | NF-6 dostępność, RPO/RTO | `docs/operations/runbook.md` | procedura; weryfikacja na infrastrukturze — B8 |

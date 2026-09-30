@@ -34,6 +34,25 @@ z inną kompilacją Chromium.
      wydajności w teście.
 - NF-3: wynik bazowy do porównania z Microsoft Edge na tym samym scenariuszu (B10).
 
+## Porównanie z Microsoft Edge — 2026-09-30, host bez obciążenia (load 8–9)
+
+Ten sam skrypt i scenariusz, 7 prób, tryb bez okna. Microsoft Edge ze stabilnego pakietu deb, rozpakowany do
+`logs/edge` (bez instalacji w systemie). Wyniki surowe: `logs/perf-nexus-b10.json`, `logs/perf-edge-b10.json`.
+
+| Metryka | Nexus One `linux_x64_dev` | Microsoft Edge (wydanie) |
+|---|---|---|
+| NF-1 zimny start, mediana | 520 ms (483–559) | 295 ms (289–446) |
+| NF-2 nowa karta (FCP), mediana | 80 ms (72–92) | 420 ms (392–556) |
+| NF-3 pamięć, 10 kart | 1004 MB PSS | 952 MB PSS |
+
+- NF-1 i NF-2 są spełnione. Nowa karta Nexus (ADR-0034) renderuje się ok. 5 razy szybciej niż strona Edge.
+  Wcześniejsze 708 ms dotyczyło strony Chromium mierzonej na obciążonym hoście.
+- NF-3 nie jest spełnione w tej konfiguracji: Nexus One zużywa o 52 MB (5,5%) więcej pamięci. Porównanie nie
+  jest jednak równoprawne. Budowa deweloperska ma `dcheck_always_on` (dodatkowe struktury kontrolne w każdym
+  procesie), nie ma ThinLTO ani PGO i ma większe sekcje kodu współdzielone między procesami. Edge jest budową
+  wydania. Rozstrzyga pomiar `linux_x64_official` na tym samym scenariuszu. Wymaga on klucza CUP (B11): budowa
+  oficjalna bez klucza zatrzymuje się w `gn gen`. Do tego czasu NF-3 ma status „niespełnione”.
+
 ## NF-7: API Nexus Account (p95 < 200 ms przy 1000 żądań/s)
 
 Polecenie: `node scripts/load/run-account-load.mjs` (k6, `constant-arrival-rate` 1000/s przez 60 s, mieszanka
