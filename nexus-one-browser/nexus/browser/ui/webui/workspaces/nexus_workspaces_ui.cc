@@ -9,6 +9,7 @@
 #include "content/public/browser/web_ui_data_source.h"
 #include "content/public/common/url_constants.h"
 #include "nexus/browser/ui/webui/workspaces/nexus_workspaces_page_handler.h"
+#include "nexus/grit/nexus_strings.h"
 #include "nexus/grit/nexus_workspaces_resources.h"
 #include "nexus/grit/nexus_workspaces_resources_map.h"
 #include "ui/webui/webui_util.h"
@@ -26,6 +27,22 @@ NexusWorkspacesUI::NexusWorkspacesUI(content::WebUI* web_ui)
       web_ui->GetWebContents()->GetBrowserContext(), kNexusWorkspacesHost);
   webui::SetupWebUIDataSource(source, kNexusWorkspacesResources,
                               IDR_NEXUS_WORKSPACES_NEXUS_WORKSPACES_HTML);
+  static constexpr webui::LocalizedString kStrings[] = {
+      {"title", IDS_NEXUS_WORKSPACES_TITLE},
+      {"intro", IDS_NEXUS_WORKSPACES_INTRO},
+      {"nameLabel", IDS_NEXUS_WORKSPACES_NAME_LABEL},
+      {"defaultName", IDS_NEXUS_WORKSPACES_DEFAULT_NAME},
+      {"save", IDS_NEXUS_WORKSPACES_SAVE},
+      {"empty", IDS_NEXUS_WORKSPACES_EMPTY},
+      {"untitled", IDS_NEXUS_WORKSPACES_UNTITLED},
+      {"openState", IDS_NEXUS_WORKSPACES_OPEN_STATE},
+      {"open", IDS_NEXUS_WORKSPACES_OPEN},
+      {"switch", IDS_NEXUS_WORKSPACES_SWITCH},
+      {"delete", IDS_NEXUS_WORKSPACES_DELETE},
+      {"errorNoTabs", IDS_NEXUS_WORKSPACES_ERROR_NO_TABS},
+  };
+  source->AddLocalizedStrings(kStrings);
+  source->UseStringsJs();
 }
 
 NexusWorkspacesUI::~NexusWorkspacesUI() = default;

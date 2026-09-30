@@ -127,6 +127,240 @@
       <message name="IDS_NEXUS_TASK_MANAGER_SIGNIN" desc="Task manager entry of the Nexus sign-in page.">
         Nexus One sign-in
       </message>
+      <message name="IDS_NEXUS_NEWTAB_TITLE" desc="Title of the Nexus new tab page.">
+        New tab
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SEARCH_PLACEHOLDER" desc="Placeholder of the new tab search box; ENGINE is the default search engine name.">
+        Search <ph name="ENGINE">$1<ex>DuckDuckGo</ex></ph> or type a URL
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SEARCH_DISABLED" desc="Placeholder of the new tab search box when no search engine is set.">
+        Type a URL in the address bar
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_MOST_VISITED" desc="Accessible name of the most visited sites tiles.">
+        Most visited
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUTS" desc="Accessible name of the Nexus shortcuts on the new tab page.">
+        Nexus shortcuts
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_HISTORY" desc="New tab shortcut to the history page.">
+        History
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_BOOKMARKS" desc="New tab shortcut to the bookmarks page.">
+        Bookmarks
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_DOWNLOADS" desc="New tab shortcut to the downloads page.">
+        Downloads
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SETTINGS" desc="New tab shortcut to the settings page.">
+        Settings
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_TITLE" desc="Title of the Workspaces page and its new tab shortcut.">
+        Workspaces
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_INTRO" desc="Introduction on the Workspaces page.">
+        Saved tab groups you can reopen in one click, synced with your Nexus account.
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_NAME_LABEL" desc="Label of the new workspace name field.">
+        Workspace name
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_DEFAULT_NAME" desc="Name of a workspace saved without a name.">
+        Workspace
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_SAVE" desc="Button saving the current window's tabs as a workspace.">
+        Save this window's tabs
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_EMPTY" desc="Shown when there are no saved workspaces.">
+        No saved workspaces.
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_UNTITLED" desc="Name shown for a workspace without a title.">
+        Untitled
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_TAB_COUNT" desc="Number of tabs in a workspace.">
+        {COUNT, plural, =1 {1 tab} other {# tabs}}
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_OPEN_STATE" desc="Marks a workspace that is open in a window.">
+        open
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_OPEN" desc="Button opening a workspace.">
+        Open
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_SWITCH" desc="Button switching to an open workspace.">
+        Go to
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_DELETE" desc="Button deleting a workspace.">
+        Delete
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_ERROR_NO_TABS" desc="Error when the window has no tabs to save.">
+        This window has no tabs to save (pinned and already grouped tabs are skipped).
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_PAGE_TITLE" desc="Title of the Nexus sign-in page.">
+        Sign in — Nexus One
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_HEADING" desc="Heading of the sign-in form.">
+        Sign in to Nexus One
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_INTRO" desc="Explanation on the sign-in form.">
+        Your Nexus account syncs bookmarks, passwords, history and tabs across devices.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_EMAIL" desc="Email field label.">
+        Email
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_PASSWORD" desc="Password field label.">
+        Password
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_NEXT" desc="Button continuing the sign-in.">
+        Next
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_MFA_HEADING" desc="Heading of the two-step verification form.">
+        Two-step verification
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_MFA_HINT_TOTP" desc="Hint when an authenticator app is set up.">
+        Enter the code from your authenticator app or a backup code.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_MFA_HINT_BACKUP" desc="Hint when only backup codes are available.">
+        Enter a backup code.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_CODE" desc="Verification code field label.">
+        Code
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_CONFIRM" desc="Button confirming the verification code.">
+        Confirm
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_PASSPHRASE_HEADING" desc="Heading of the sync passphrase form.">
+        Sync passphrase
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_PASSPHRASE_INTRO" desc="Explanation of the sync passphrase.">
+        Sync data is encrypted with a passphrase only you know. Enter the same passphrase on your other devices.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_PASSPHRASE" desc="Sync passphrase field label.">
+        Passphrase
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_TURN_ON_SYNC" desc="Button turning on sync.">
+        Turn on sync
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_WORKING" desc="Shown while signing in.">
+        Signing in…
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_DONE_HEADING" desc="Heading after a successful sign-in.">
+        Signed in
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_DONE_ACCOUNT" desc="Account used by the profile; EMAIL is the account email.">
+        This profile uses the account <ph name="EMAIL">$1<ex>ala@example.com</ex></ph>. Sync is on.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_INVALID_CREDENTIALS" desc="Sign-in error.">
+        Incorrect email or password.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_EMAIL_NOT_VERIFIED" desc="Sign-in error.">
+        Confirm your email address with the link from the message.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_INVALID_CODE" desc="Sign-in error.">
+        Incorrect code.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_CODE_EXPIRED" desc="Sign-in error.">
+        The time to enter the code has passed. Sign in again.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_RATE_LIMITED" desc="Sign-in error.">
+        Too many attempts. Try again in a moment.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_NETWORK" desc="Sign-in error.">
+        Cannot connect to Nexus Account.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_ALREADY_SIGNED_IN" desc="Sign-in error.">
+        This profile is already signed in.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_ACCOUNT_REJECTED" desc="Sign-in error.">
+        The browser rejected the account (profile policy).
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_PASSPHRASE_TOO_SHORT" desc="Sign-in error.">
+        The sync passphrase must be at least 12 characters long.
+      </message>
+      <message name="IDS_NEXUS_SIGNIN_ERROR_GENERIC" desc="Sign-in error with an error code; CODE is a technical code.">
+        Sign-in failed (<ph name="CODE">$1<ex>server_error</ex></ph>).
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_LOADING" desc="Shown while the assistant panel loads.">
+        Loading…
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_LOCAL_MODE" desc="Local mode switch label.">
+        Local mode (Ollama on this device)
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SIGNIN_INTRO" desc="Explanation shown when the profile is not signed in.">
+        The assistant works with your Nexus account: conversations, plan limits and your own provider keys. Local mode works without an account and your data stays on the device.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SIGNIN" desc="Button opening the sign-in page.">
+        Sign in
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_LOCAL_MODEL" desc="Local model selector label.">
+        Local model
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_NEW_CONVERSATION" desc="Starts a new conversation.">
+        New conversation
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_CONVERSATION" desc="Conversation selector label.">
+        Conversation
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SUMMARIZE" desc="Button summarizing the current page.">
+        Summarize page
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_TRANSLATE" desc="Button translating the current page.">
+        Translate page
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SUMMARIZE_REQUEST" desc="User message for a page summary.">
+        Summarize this page.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_TRANSLATE_REQUEST" desc="User message for a page translation; LANGUAGE is the target language code.">
+        Translate this page (<ph name="LANGUAGE">$1<ex>pl</ex></ph>).
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_PROMPT" desc="Message field placeholder.">
+        Ask the assistant…
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_MESSAGE" desc="Message field accessible name.">
+        Message
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_STOP" desc="Button stopping the answer.">
+        Stop
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SEND" desc="Button sending the message.">
+        Send
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_NOT_SIGNED_IN" desc="Assistant error.">
+        Sign in with your Nexus account to use the assistant.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_QUOTA" desc="Assistant error.">
+        You've used your plan's monthly assistant limit.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_PROVIDER_UNAVAILABLE" desc="Assistant error.">
+        The selected model is temporarily unavailable.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_PROVIDER" desc="Assistant error.">
+        The model provider returned an error. Try again.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_PAGE_UNREADABLE" desc="Assistant error.">
+        Couldn't read the content of this page.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_NO_PAGE" desc="Assistant error.">
+        There is no open tab to summarize.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_NETWORK" desc="Assistant error.">
+        Cannot connect to the assistant service.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_BUSY" desc="Assistant error.">
+        Wait for the current answer to finish.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_LOCAL_UNAVAILABLE" desc="Assistant error.">
+        Ollama is not responding on this device. Start it (ollama serve) and download a model.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_LOCAL" desc="Assistant error.">
+        The local model returned an error. Check that the model is downloaded.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_LOCAL_MODEL_REQUIRED" desc="Assistant error.">
+        Choose a local model.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_LOCAL_NO_MODELS" desc="Assistant error.">
+        Ollama has no downloaded models (ollama pull).
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ERROR_GENERIC" desc="Assistant error with a technical code; CODE is the code.">
+        The assistant reported an error (<ph name="CODE">$1<ex>server_error</ex></ph>).
+      </message>
     </messages>
   </release>
 </grit>

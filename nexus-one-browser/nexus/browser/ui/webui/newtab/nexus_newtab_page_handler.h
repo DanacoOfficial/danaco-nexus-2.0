@@ -1,0 +1,51 @@
+// Nexus One — obsługa strony nowej karty: kafelki z historii i wyszukiwanie domyślną wyszukiwarką (ADR-0034).
+
+#ifndef NEXUS_BROWSER_UI_WEBUI_NEWTAB_NEXUS_NEWTAB_PAGE_HANDLER_H_
+#define NEXUS_BROWSER_UI_WEBUI_NEWTAB_NEXUS_NEWTAB_PAGE_HANDLER_H_
+
+#include <string>
+
+#include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
+#include "components/history/core/browser/history_types.h"
+#include "mojo/public/cpp/bindings/pending_receiver.h"
+#include "mojo/public/cpp/bindings/receiver.h"
+#include "nexus/browser/ui/webui/newtab/nexus_newtab.mojom.h"
+
+class Profile;
+
+namespace content {
+class WebContents;
+}
+
+namespace nexus {
+
+class NexusNewTabPageHandler : public nexus_newtab::mojom::PageHandler {
+ public:
+  NexusNewTabPageHandler(
+      mojo::PendingReceiver<nexus_newtab::mojom::PageHandler> receiver,
+      Profile* profile,
+      content::WebContents* web_contents);
+  ~NexusNewTabPageHandler() override;
+
+  NexusNewTabPageHandler(const NexusNewTabPageHandler&) = delete;
+  NexusNewTabPageHandler& operator=(const NexusNewTabPageHandler&) = delete;
+
+  // nexus_newtab::mojom::PageHandler:
+  void GetTiles(GetTilesCallback callback) override;
+  void GetSearchEngineName(GetSearchEngineNameCallback callback) override;
+  void Search(const std::string& query) override;
+
+ private:
+  void OnMostVisited(GetTilesCallback callback,
+                     const history::MostVisitedURLList& urls);
+
+  mojo::Receiver<nexus_newtab::mojom::PageHandler> receiver_;
+  raw_ptr<Profile> profile_;
+  raw_ptr<content::WebContents> web_contents_;
+  base::WeakPtrFactory<NexusNewTabPageHandler> weak_factory_{this};
+};
+
+}  // namespace nexus
+
+#endif  // NEXUS_BROWSER_UI_WEBUI_NEWTAB_NEXUS_NEWTAB_PAGE_HANDLER_H_

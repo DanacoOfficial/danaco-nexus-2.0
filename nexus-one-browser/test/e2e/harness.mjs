@@ -142,6 +142,8 @@ export class Harness {
         `--sync-url=${this.accountUrl}/v1/sync`,
         '--password-store=basic',
         '--no-first-run',
+        // Język interfejsu niezależny od hosta: asercje na polskich tekstach stron Nexus (ADR-0035).
+        '--lang=pl',
         '--enable-logging',
         `--log-file=${join(this.workDir, `${profile}.chrome.log`)}`,
         '--v=0',

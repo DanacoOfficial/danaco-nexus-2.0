@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl">
+<html dir="$i18n{textdirection}" lang="$i18n{language}">
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
-  <title>Asystent — Nexus One</title>
+  <title>$i18n{assistantName}</title>
   <style>
     html, body {
       margin: 0;
@@ -13,6 +13,7 @@
 </head>
 <body>
   <nexus-assistant-app></nexus-assistant-app>
+  <script type="module" src="strings.m.js"></script>
   <script type="module" src="assistant_app.js"></script>
 </body>
 </html>

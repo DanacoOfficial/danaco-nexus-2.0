@@ -1,0 +1,187 @@
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index 7f30f8f988..4f57dc2a43 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -2648,6 +2648,8 @@ source_set("browser") {
+       "//nexus/browser/ui/webui/signin:impl",
+       "//nexus/browser/ui/webui/workspaces",
+       "//nexus/browser/ui/webui/workspaces:impl",
++      "//nexus/browser/ui/webui/newtab",
++      "//nexus/browser/ui/webui/newtab:impl",
+       "//chrome/browser/ui/webui/top_chrome",
+       "//chrome/browser/ui/webui/top_chrome:impl",
+       "//chrome/browser/ui/webui/user_education",
+diff --git a/chrome/browser/chrome_browser_interface_binders_webui.cc b/chrome/browser/chrome_browser_interface_binders_webui.cc
+index 808332cbff..1b2ca4955c 100644
+--- a/chrome/browser/chrome_browser_interface_binders_webui.cc
++++ b/chrome/browser/chrome_browser_interface_binders_webui.cc
+@@ -72,6 +72,7 @@
+ #include "chrome/browser/ui/webui/signin/profile_picker_ui.h"
+ #include "nexus/browser/ui/webui/assistant/nexus_assistant_ui.h"
+ #include "nexus/browser/ui/webui/signin/nexus_signin_ui.h"
++#include "nexus/browser/ui/webui/newtab/nexus_newtab_ui.h"
+ #include "nexus/browser/ui/webui/workspaces/nexus_workspaces_ui.h"
+ #endif
+ #endif
+@@ -210,6 +211,8 @@ void PopulateChromeWebUIFrameBindersPartsAllPlatforms(
+   RegisterWebUIControllerInterfaceBinder<
+       nexus_workspaces::mojom::PageHandlerFactory, nexus::NexusWorkspacesUI>(
+       map);
++  RegisterWebUIControllerInterfaceBinder<
++      nexus_newtab::mojom::PageHandlerFactory, nexus::NexusNewTabUI>(map);
+ #endif
+ #endif
+   RegisterWebUIControllerInterfaceBinder<::mojom::OmniboxPageHandler,
+diff --git a/chrome/browser/search/BUILD.gn b/chrome/browser/search/BUILD.gn
+index 81fb954031..3ae54426da 100644
+--- a/chrome/browser/search/BUILD.gn
++++ b/chrome/browser/search/BUILD.gn
+@@ -30,6 +30,10 @@ source_set("search") {
+     "//content/public/browser",
+     "//url",
+   ]
++  if (!is_android) {
++    # Nexus One: strona nowej karty (ADR-0034) — nagłówek z adresem i hostem strony.
++    deps += [ "//nexus/browser/ui/webui/newtab" ]
++  }
+   if (is_android) {
+     sources += [
+       "contextual_search_policy_handler_android.cc",
+diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
+index 621d90a741..fa1979da37 100644
+--- a/chrome/browser/search/search.cc
++++ b/chrome/browser/search/search.cc
+@@ -43,6 +43,7 @@
+ #include "chrome/browser/search/instant_service_factory.h"
+ #include "chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h"
+ #include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.h"
++#include "nexus/browser/ui/webui/newtab/nexus_newtab_ui.h"
+ #endif
+ 
+ namespace search {
+@@ -96,7 +97,8 @@ enum NewTabURLState {
+   NEW_TAB_URL_MAX
+ };
+ 
+-const TemplateURL* GetDefaultSearchProviderTemplateURL(Profile* profile) {
++// Nexus One: używane tylko na Androidzie po zmianie strony nowej karty (ADR-0034).
++[[maybe_unused]] const TemplateURL* GetDefaultSearchProviderTemplateURL(Profile* profile) {
+   if (profile) {
+     TemplateURLService* template_url_service =
+         TemplateURLServiceFactory::GetForProfile(profile);
+@@ -143,7 +145,8 @@ bool IsNTPOrRelatedURLHelper(const GURL& url, Profile* profile) {
+                                     IsMatchingServiceWorker(url, new_tab_url));
+ }
+ 
+-bool IsURLAllowedForSupervisedUser(const GURL& url, Profile& profile) {
++// Nexus One: używane tylko na Androidzie po zmianie strony nowej karty (ADR-0034).
++[[maybe_unused]] bool IsURLAllowedForSupervisedUser(const GURL& url, Profile& profile) {
+   if (!profile.IsChild()) {
+     return true;
+   }
+@@ -172,17 +175,11 @@ struct NewTabURLDetails {
+       return NewTabURLDetails(GURL(), NEW_TAB_URL_INCOGNITO);
+     }
+ 
+-#if BUILDFLAG(IS_ANDROID)
+-    const GURL local_url;
++#if !BUILDFLAG(IS_ANDROID)
++    // Nexus One: własna strona nowej karty niezależnie od wyszukiwarki (ADR-0034).
++    return NewTabURLDetails(GURL(nexus::kNexusNewTabURL), NEW_TAB_URL_VALID);
+ #else
+-    const bool default_is_google = DefaultSearchProviderIsGoogle(profile);
+-    const GURL local_url(default_is_google
+-                             ? chrome::ChromeUINewTabPageURLAsGURL()
+-                             : GURL(chrome::kChromeUINewTabPageThirdPartyURL));
+-    if (default_is_google) {
+-      return NewTabURLDetails(local_url, NEW_TAB_URL_VALID);
+-    }
+-#endif
++    const GURL local_url;
+ 
+     const TemplateURL* template_url =
+         GetDefaultSearchProviderTemplateURL(profile);
+@@ -206,6 +203,7 @@ struct NewTabURLDetails {
+     }
+ 
+     return NewTabURLDetails(search_provider_url, NEW_TAB_URL_VALID);
++#endif
+   }
+ 
+   const GURL url;
+@@ -262,7 +260,9 @@ bool IsNTPURL(const GURL& url) {
+           url.host() == chrome::kChromeUINewTabHost);
+ #else
+   return NewTabPageUI::IsNewTabPageOrigin(url) ||
+-         NewTabPageThirdPartyUI::IsNewTabPageOrigin(url);
++         NewTabPageThirdPartyUI::IsNewTabPageOrigin(url) ||
++         (url.SchemeIs(content::kChromeUIScheme) &&
++          url.host() == nexus::kNexusNewTabHost);
+ #endif
+ }
+ 
+diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+index 6382315393..42543f4ea8 100644
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -50,6 +50,7 @@ source_set("configs") {
+       "//nexus/browser/ui/webui/assistant",
+       "//nexus/browser/ui/webui/signin",
+       "//nexus/browser/ui/webui/workspaces",
++      "//nexus/browser/ui/webui/newtab",
+     ]
+   }
+ 
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+index a961784e80..2f79c4b7f0 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+@@ -223,6 +223,7 @@
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+ #include "nexus/browser/ui/webui/assistant/nexus_assistant_ui.h"
+ #include "nexus/browser/ui/webui/signin/nexus_signin_ui.h"
++#include "nexus/browser/ui/webui/newtab/nexus_newtab_ui.h"
+ #include "nexus/browser/ui/webui/workspaces/nexus_workspaces_ui.h"
+ #include "chrome/browser/ui/webui/on_device_translation_internals/on_device_translation_internals_ui.h"
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+@@ -438,6 +439,7 @@ void RegisterChromeWebUIConfigs() {
+   map.AddWebUIConfig(std::make_unique<HistorySyncOptinUIConfig>());
+   map.AddWebUIConfig(std::make_unique<nexus::NexusSigninUIConfig>());
+   map.AddWebUIConfig(std::make_unique<nexus::NexusWorkspacesUIConfig>());
++  map.AddWebUIConfig(std::make_unique<nexus::NexusNewTabUIConfig>());
+   map.AddWebUIConfig(std::make_unique<nexus::NexusAssistantUIConfig>());
+   map.AddWebUIConfig(std::make_unique<OnDeviceTranslationInternalsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<WebAppSettingsUIConfig>());
+diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
+index 5451050521..e7399c78f4 100644
+--- a/chrome/chrome_paks.gni
++++ b/chrome/chrome_paks.gni
+@@ -195,11 +195,13 @@ template("chrome_extra_paks") {
+         "$root_gen_dir/nexus/nexus_assistant_resources.pak",
+         "$root_gen_dir/nexus/nexus_signin_resources.pak",
+         "$root_gen_dir/nexus/nexus_workspaces_resources.pak",
++        "$root_gen_dir/nexus/nexus_newtab_resources.pak",
+       ]
+       deps += [
+         "//nexus/browser/resources/assistant:resources",
+         "//nexus/browser/resources/signin:resources",
+         "//nexus/browser/resources/workspaces:resources",
++        "//nexus/browser/resources/newtab:resources",
+       ]
+     }
+ 
+diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
+index ff078d8c04..198088c82e 100644
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -1812,6 +1812,10 @@
+     "META": {"sizes": {"includes": [20]}},
+     "includes": [10440],
+   },
++  "<(SHARED_INTERMEDIATE_DIR)/nexus/browser/resources/newtab/resources.grd": {
++    "META": {"sizes": {"includes": [20]}},
++    "includes": [10460],
++  },
+ 
+   "<(SHARED_INTERMEDIATE_DIR)/THIS_IS_A_PLACEHOLDER.grd": {
+     "META": {"sizes": {"includes": [800]}},

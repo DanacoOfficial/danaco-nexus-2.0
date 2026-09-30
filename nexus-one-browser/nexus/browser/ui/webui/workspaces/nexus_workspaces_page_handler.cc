@@ -19,6 +19,8 @@
 #include "components/tab_groups/tab_group_color.h"
 #include "components/tab_groups/tab_group_visual_data.h"
 #include "content/public/browser/web_contents.h"
+#include "nexus/grit/nexus_strings.h"
+#include "ui/base/l10n/l10n_util.h"
 
 namespace nexus {
 
@@ -77,6 +79,8 @@ void NexusWorkspacesPageHandler::GetWorkspaces(GetWorkspacesCallback callback) {
     workspace->color = ColorName(group.color());
     workspace->open = group.local_group_id().has_value();
     workspace->updated_ms = group.update_time().InMillisecondsFSinceUnixEpoch();
+    workspace->tab_count_label = base::UTF16ToUTF8(l10n_util::GetPluralStringFUTF16(
+        IDS_NEXUS_WORKSPACES_TAB_COUNT, group.saved_tabs().size()));
     for (const tab_groups::SavedTabGroupTab& tab : group.saved_tabs()) {
       workspace->tabs.push_back(nexus_workspaces::mojom::WorkspaceTab::New(
           base::UTF16ToUTF8(tab.title()), tab.url().spec()));

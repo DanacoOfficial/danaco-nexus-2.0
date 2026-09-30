@@ -38,7 +38,9 @@ source_set("impl") {
     "//components/tab_groups",
     "//content/public/browser",
     "//content/public/common",
+    "//nexus/app:nexus_strings",
     "//nexus/browser/resources/workspaces:resources",
+    "//ui/base",
     "//ui/webui",
   ]
 }

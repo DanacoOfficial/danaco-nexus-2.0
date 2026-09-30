@@ -9,35 +9,35 @@ export function getHtml(this: NexusSigninAppElement) {
   return html`<!--_html_template_start_-->
 ${this.step_ === 'credentials' ? html`
   <form @submit="${this.onCredentialsSubmit_}">
-    <h1>Zaloguj się do Nexus One</h1>
-    <p>Konto Nexus synchronizuje zakładki, hasła, historię i karty między urządzeniami.</p>
-    <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
-    <label>Hasło<input name="password" type="password" autocomplete="current-password" required></label>
+    <h1>${this.i18n('heading')}</h1>
+    <p>${this.i18n('intro')}</p>
+    <label>${this.i18n('email')}<input name="email" type="email" autocomplete="username" required></label>
+    <label>${this.i18n('password')}<input name="password" type="password" autocomplete="current-password" required></label>
     ${this.error_ ? html`<p role="alert">${this.error_}</p>` : ''}
-    <button type="submit">Dalej</button>
+    <button type="submit">${this.i18n('next')}</button>
   </form>` : ''}
 ${this.step_ === 'mfa' ? html`
   <form @submit="${this.onMfaSubmit_}">
-    <h1>Weryfikacja dwuetapowa</h1>
+    <h1>${this.i18n('mfaHeading')}</h1>
     <p>${this.mfaHint_()}</p>
-    <label>Kod<input name="code" autocomplete="one-time-code" required></label>
+    <label>${this.i18n('code')}<input name="code" autocomplete="one-time-code" required></label>
     ${this.error_ ? html`<p role="alert">${this.error_}</p>` : ''}
-    <button type="submit">Potwierdź</button>
+    <button type="submit">${this.i18n('confirm')}</button>
   </form>` : ''}
 ${this.step_ === 'passphrase' ? html`
   <form @submit="${this.onPassphraseSubmit_}">
-    <h1>Fraza synchronizacji</h1>
-    <p>Dane synchronizacji są szyfrowane frazą znaną tylko Tobie. Na kolejnych urządzeniach podaj tę samą frazę.</p>
-    <label>Fraza<input name="passphrase" type="password" autocomplete="new-password" minlength="12" required></label>
+    <h1>${this.i18n('passphraseHeading')}</h1>
+    <p>${this.i18n('passphraseIntro')}</p>
+    <label>${this.i18n('passphrase')}<input name="passphrase" type="password" autocomplete="new-password" minlength="12" required></label>
     ${this.error_ ? html`<p role="alert">${this.error_}</p>` : ''}
-    <button type="submit">Włącz synchronizację</button>
+    <button type="submit">${this.i18n('turnOnSync')}</button>
   </form>` : ''}
 ${this.step_ === 'working' ? html`
-  <form><button disabled>Logowanie…</button></form>` : ''}
+  <form><button disabled>${this.i18n('working')}</button></form>` : ''}
 ${this.step_ === 'done' ? html`
   <form>
-    <h1>Zalogowano</h1>
-    <p>Profil korzysta z konta <strong>${this.signedInEmail_}</strong>. Synchronizacja jest włączona.</p>
+    <h1>${this.i18n('doneHeading')}</h1>
+    <p>${this.i18n('doneAccount', this.signedInEmail_)}</p>
   </form>` : ''}
 <!--_html_template_end_-->`;
   // clang-format on

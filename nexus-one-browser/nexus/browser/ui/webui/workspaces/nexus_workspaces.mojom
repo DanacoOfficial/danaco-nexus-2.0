@@ -21,6 +21,8 @@ struct Workspace {
   bool open;
   // Czas ostatniej zmiany (ms od epoki Unix).
   double updated_ms;
+  // Liczba kart w języku interfejsu (formy liczby mnogiej ICU).
+  string tab_count_label;
 };
 
 interface PageHandlerFactory {

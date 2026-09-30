@@ -1,6 +1,7 @@
 // Nexus One — panel boczny asystenta: rozmowy, odpowiedzi strumieniowe, podsumowanie i tłumaczenie bieżącej
 // strony na jawne żądanie (AS-1, AS-3, ADR-0028); tryb lokalny z Ollamą na urządzeniu (AS-4, ADR-0030).
 
+import {I18nMixinLit} from '//resources/cr_elements/i18n_mixin_lit.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {AssistantBrowserProxy} from './browser_proxy.js';
@@ -9,20 +10,20 @@ import {getHtml} from './assistant_app.html.js';
 import {Task} from './nexus_assistant.mojom-webui.js';
 import type {ChatMessage, Conversation} from './nexus_assistant.mojom-webui.js';
 
+// Kod błędu z przeglądarki albo usługi → klucz napisu (loadTimeData).
 const ERRORS: Record<string, string> = {
-  not_signed_in: 'Zaloguj się kontem Nexus, aby korzystać z asystenta.',
-  quota_exceeded: 'Wyczerpano miesięczny limit asystenta w Twoim planie.',
-  provider_unavailable: 'Wybrany model jest chwilowo niedostępny.',
-  provider_error: 'Dostawca modelu zwrócił błąd. Spróbuj ponownie.',
-  page_unreadable: 'Nie udało się odczytać treści tej strony.',
-  no_page: 'Brak otwartej karty do podsumowania.',
-  network: 'Brak połączenia z usługą asystenta.',
-  busy: 'Poczekaj na zakończenie bieżącej odpowiedzi.',
-  local_unavailable:
-      'Ollama nie odpowiada na tym urządzeniu. Uruchom ją (ollama serve) i pobierz model.',
-  local_error: 'Lokalny model zwrócił błąd. Sprawdź, czy model jest pobrany.',
-  local_model_required: 'Wybierz model lokalny.',
-  local_no_models: 'Ollama nie ma pobranych modeli (ollama pull <model>).',
+  not_signed_in: 'errorNotSignedIn',
+  quota_exceeded: 'errorQuota',
+  provider_unavailable: 'errorProviderUnavailable',
+  provider_error: 'errorProvider',
+  page_unreadable: 'errorPageUnreadable',
+  no_page: 'errorNoPage',
+  network: 'errorNetwork',
+  busy: 'errorBusy',
+  local_unavailable: 'errorLocalUnavailable',
+  local_error: 'errorLocal',
+  local_model_required: 'errorLocalModelRequired',
+  local_no_models: 'errorLocalNoModels',
 };
 
 // Preferencje trybu lokalnego dotyczą urządzenia, więc zostają w pamięci strony panelu (localStorage profilu),
@@ -30,10 +31,10 @@ const ERRORS: Record<string, string> = {
 const LOCAL_MODE_KEY = 'nexus.assistant.localMode';
 const LOCAL_MODEL_KEY = 'nexus.assistant.localModel';
 
-const errorText = (code: string) =>
-    ERRORS[code] ?? `Asystent zgłosił błąd (${code}).`;
 
-export class NexusAssistantAppElement extends CrLitElement {
+const NexusAssistantAppElementBase = I18nMixinLit(CrLitElement);
+
+export class NexusAssistantAppElement extends NexusAssistantAppElementBase {
   static get is() {
     return 'nexus-assistant-app';
   }
@@ -93,7 +94,7 @@ export class NexusAssistantAppElement extends CrLitElement {
     });
     router.onStreamError.addListener((code: string) => {
       this.streaming_ = false;
-      this.error_ = errorText(code);
+      this.error_ = this.errorText_(code);
     });
     await this.refresh_();
     this.proxy_.showUi();
@@ -110,8 +111,8 @@ export class NexusAssistantAppElement extends CrLitElement {
       const saved = window.localStorage.getItem(LOCAL_MODEL_KEY) ?? '';
       this.localModel_ =
           result.models.includes(saved) ? saved : (result.models[0] ?? '');
-      this.error_ = result.error ? errorText(result.error) :
-          result.models.length === 0 ? errorText('local_no_models') :
+      this.error_ = result.error ? this.errorText_(result.error) :
+          result.models.length === 0 ? this.errorText_('local_no_models') :
                                        '';
       this.loading_ = false;
       return;
@@ -119,8 +120,13 @@ export class NexusAssistantAppElement extends CrLitElement {
     const state = await this.proxy_.getState();
     this.accountEmail_ = state.accountEmail ?? '';
     this.conversations_ = state.conversations;
-    this.error_ = state.error ? errorText(state.error) : '';
+    this.error_ = state.error ? this.errorText_(state.error) : '';
     this.loading_ = false;
+  }
+
+  private errorText_(code: string): string {
+    const key = ERRORS[code];
+    return key ? this.i18n(key) : this.i18n('errorGeneric', code);
   }
 
   protected isChatVisible_(): boolean {
@@ -152,7 +158,7 @@ export class NexusAssistantAppElement extends CrLitElement {
     }
     const result = await this.proxy_.openConversation(id);
     this.messages_ = result.messages;
-    this.error_ = result.error ? errorText(result.error) : '';
+    this.error_ = result.error ? this.errorText_(result.error) : '';
   }
 
   protected async onNewConversationClick_() {
@@ -168,7 +174,7 @@ export class NexusAssistantAppElement extends CrLitElement {
       this.activeId_ = result.conversation.id;
       this.messages_ = [];
     } else {
-      this.error_ = errorText(result.error ?? 'error');
+      this.error_ = this.errorText_(result.error ?? 'error');
     }
   }
 
@@ -186,10 +192,11 @@ export class NexusAssistantAppElement extends CrLitElement {
     if (this.streaming_) {
       return;
     }
-    const label = task === Task.kSummarize ? 'Podsumuj tę stronę.' :
+    const label = task === Task.kSummarize ?
+        this.i18n('summarizeRequest') :
         task === Task.kTranslate ?
-                                             `Przetłumacz tę stronę (${targetLanguage}).` :
-                                             content;
+        this.i18n('translateRequest', targetLanguage ?? '') :
+        content;
     if (this.localMode_) {
       const history = this.messages_;
       this.error_ = '';

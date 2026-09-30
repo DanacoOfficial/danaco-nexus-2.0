@@ -1,0 +1,24 @@
+<!doctype html>
+<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>$i18n{title}</title>
+  <style>
+    html, body {
+      margin: 0;
+      background: #f6f7fb;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background: #16181d;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nexus-newtab-app></nexus-newtab-app>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="newtab_app.js"></script>
+</body>
+</html>

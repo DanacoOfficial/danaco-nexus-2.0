@@ -22,6 +22,7 @@ Repozytorium nie zawiera kodu Chromium. Zawiera:
 | `0005-nexus-assistant-side-panel.patch` | panel boczny asystenta: rejestracja wpisu i akcji panelu, WebUI `chrome://nexus-assistant.top-chrome`, konsument OAuth `kNexusAssistant` (zakres `assistant`), zasoby i napisy `nexus_strings`, nazwa WebUI w metrykach (ADR-0028) |
 | `0006-nexus-url-scheme-alias.patch` | alias `nexus://`: poprawiacz adresów i klasyfikator omniboksu przepisują `nexus://` na `chrome://`, pasek adresu wyświetla strony wewnętrzne jako `nexus://` (ADR-0029) |
 | `0007-nexus-workspaces-webui.patch` | strona `chrome://nexus-workspaces` (`nexus://workspaces`) na zapisanych grupach kart: konfiguracja WebUI, binder Mojo, zasoby (ADR-0033) |
+| `0008-nexus-new-tab-page.patch` | strona nowej karty `chrome://nexus-newtab` dla profili zwykłych (`search.cc`), rejestracja WebUI i zasobów (ADR-0034) |
 
 ## Praca
 

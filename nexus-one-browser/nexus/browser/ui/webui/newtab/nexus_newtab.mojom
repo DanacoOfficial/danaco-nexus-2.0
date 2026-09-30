@@ -1,0 +1,24 @@
+// Nexus One — strona nowej karty chrome://nexus-newtab (nexus://newtab, BR-2, NF-2, ADR-0034).
+//
+// Strona nie wykonuje wywołań sieciowych: kafelki pochodzą z lokalnej historii (TopSites), a zapytanie
+// z pola wyszukiwania zamienia na adres proces przeglądarki (domyślna wyszukiwarka profilu).
+
+module nexus_newtab.mojom;
+
+struct Tile {
+  string title;
+  string url;
+};
+
+interface PageHandlerFactory {
+  CreatePageHandler(pending_receiver<PageHandler> handler);
+};
+
+interface PageHandler {
+  // Najczęściej odwiedzane strony (do 8).
+  GetTiles() => (array<Tile> tiles);
+  // Nazwa domyślnej wyszukiwarki (podpis pola wyszukiwania); pusta, gdy wyszukiwarka jest wyłączona.
+  GetSearchEngineName() => (string name);
+  // Przechodzi w tej karcie do wyników wyszukiwania domyślnej wyszukiwarki.
+  Search(string query);
+};
