@@ -9,6 +9,7 @@
 //	CATALOG_RELOAD_SECONDS okres sprawdzania zmian katalogu (domyślnie 30)
 //
 // Argument `healthcheck` sprawdza /health/live działającej instancji (HEALTHCHECK obrazu bez powłoki).
+// Argument `catalog` (publish, rollout) zmienia katalog wydań w potoku CI.
 package main
 
 import (
@@ -30,6 +31,13 @@ import (
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})).
 		With("service", "nexus-update-server")
+	if len(os.Args) > 1 && os.Args[1] == "catalog" {
+		if err := catalogCommand(os.Args[2:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
 		if err := probe("http://127.0.0.1:" + env("PORT", "8080") + "/health/live"); err != nil {
 			logger.Error("healthcheck", "error", err)
