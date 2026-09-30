@@ -24,7 +24,7 @@ Ostatnia aktualizacja: 2026-09-30 (profile rodzinne w przeglądarce potwierdzone
 
 | Proces | Log | Uruchomienie |
 |---|---|---|
-| — | — | — |
+| budowa `linux_x64_dev` (strony `nexus://cloud` i `nexus://collections`) | `logs/build-pages2.log` | `scripts/build.sh linux_x64_dev chrome nexus:nexus_unittests` |
 
 ## Polecenia Nexus Account
 

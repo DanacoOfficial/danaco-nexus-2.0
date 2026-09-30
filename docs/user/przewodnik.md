@@ -40,6 +40,9 @@
   - **Kolekcje** — listy stron zapisywane w folderze `Nexus/Kolekcje`; „Dodaj bieżącą kartę” dopisuje otwartą
     stronę do wybranej kolekcji.
 - Chmura, notatki i kolekcje wymagają zalogowania do konta Nexus. Historia działa bez konta.
+- Chmurę i kolekcje można też otworzyć na całej karcie pod adresami `nexus://cloud` i `nexus://collections`.
+- Każdy zapis w chmurze przechodzi skan antywirusowy. Plik z wykrytym zagrożeniem nie zostaje zapisany. Gdy skaner
+  jest chwilowo niedostępny, zapis się nie udaje, a treść notatki zostaje w formularzu do ponownej próby.
 - W sekcji **Chmura** lista „Pobrane” pokazuje ostatnio pobrane pliki. „Zapisz w chmurze” wysyła plik do folderu
   `Nexus/Pobrane`.
 - **Kopia zapasowa profilu** (sekcja Chmura) zawiera zakładki, wybrane ustawienia (strona startowa, wygląd, język,
