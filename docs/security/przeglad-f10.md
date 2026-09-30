@@ -17,6 +17,7 @@ wysokiej lub krytycznej).
 | hadolint | wszystkie `Dockerfile` | error |
 | checkov | Helm i Dockerfile w `nexus-infra` | każda niespełniona kontrola |
 | trivy | obrazy `nexus-cloud`, `nexus-assistant` | HIGH, CRITICAL (z dostępną poprawką) |
+| OWASP ZAP (DAST) | `node scripts/dast/run-zap.mjs <usługa>`: usługa uruchomiona lokalnie jak w testach E2E, skan wg kontraktu OpenAPI | ryzyko wysokie |
 
 ## Ustalenia i działania
 
@@ -28,6 +29,7 @@ wysokiej lub krytycznej).
 | S4 | gitleaks: hasła kont testowych i klucz fikstury SAML w katalogach testów | fałszywe alarmy — dane wyłącznie testowe; wyłączone regułą ścieżek w `scripts/gitleaks.toml` |
 | S8 | semgrep `gcm-no-tag-length`: deszyfrowanie AES-256-GCM bez stałej długości znacznika (Account, Assistant) — obcięta koperta mogłaby zostać zweryfikowana krótszym znacznikiem | `authTagLength: 16` w `createDecipheriv` obu usług |
 | S9 | govulncheck: 18 osiągalnych podatności biblioteki standardowej Go 1.26.0 (m.in. `net/url`, `crypto/x509`) w lokalnym toolchainie; obraz budowany na `golang:1.26` miał już 1.26.8 | `toolchain go1.26.8` w `go.mod` — budowa lokalna i CI używają co najmniej wersji z poprawkami |
+| S10 | DAST: OWASP ZAP 2.17 (`scripts/dast/run-zap.mjs account`) — import kontraktu OpenAPI (76 adresów), skan pasywny i aktywny lokalnej instancji Account | 0 alertów; raport `logs/security/zap-account.{html,json}` |
 | S5 | Przegląd ręczny: hasło linku udostępniania Cloud bez limitu prób (Argon2 przy każdej próbie) | licznik błędnych prób w bazie (atomowy, działa przy wielu replikach); od 5. porażki blokada 1 min podwajana do 24 h; blokada sprawdzana przed Argon2 (`429 share_password_locked` z `retryAfter`); poprawne hasło zeruje licznik |
 | S6 | Przegląd ręczny: logowanie przeglądarki (`chrome://nexus-signin`) — limity prób | limity egzekwuje Account (`rate-limit/rate-limiter.ts`, użyty w kontrolerze poświadczeń przeglądarki); renderer strony nie ma dostępu do sieci ani tokenów (ADR-0026) |
 | S7 | Przegląd ręczny: dostawcy zapasowi asystenta | fallback wyłącznie na modele z kluczem serwerowym, nigdy z kluczem użytkownika (ADR-0025) — dane użytkownika nie trafiają do dostawcy, którego nie wybrał |
