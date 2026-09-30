@@ -79,7 +79,9 @@ Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
 ### nexus-infra
 - Serwer aktualizacji: `cd update-server && go test -coverpkg=./internal/... ./...` (`GOPATH`/`GOCACHE` w `/danaco/cache/konta/admin`)
 - Helm bez klastra: `podman run --rm -v $PWD/helm:/charts:ro docker.io/alpine/helm:3.19.0 lint /charts/nexus-platform`
-- Nginx: `nginx -t` w kontenerze `nginx:1.29-alpine` z `--add-host` dla upstreamów
+- Nginx: `nginx -t` w kontenerze `nginx:1.29-alpine` z `--add-host` dla upstreamów (`account`, `cloud`, `assistant`,
+  `update-server`); `nginx/nexus.conf` montowany do `/etc/nginx/conf.d/`, `nginx/security-headers.conf` do
+  `/etc/nginx/snippets/`
 
 ### Bramki dokumentacji
 - F1: `scripts/verify-research-paths.sh`; F2: `scripts/verify-mermaid.sh`
