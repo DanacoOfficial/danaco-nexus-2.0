@@ -1,0 +1,189 @@
+{{- $root := . -}}
+{{- range $key, $service := .Values.services }}
+{{- if $service.enabled }}
+{{- $ctx := dict "root" $root "key" $key "service" $service }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "nexus.name" $key }}
+  labels: {{- include "nexus.labels" $ctx | nindent 4 }}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "nexus.name" $key }}
+  labels: {{- include "nexus.labels" $ctx | nindent 4 }}
+spec:
+  selector: {{- include "nexus.selector" $ctx | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $service.port }}
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "nexus.name" $key }}
+  labels: {{- include "nexus.labels" $ctx | nindent 4 }}
+spec:
+  replicas: {{ $service.autoscaling.minReplicas }}
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 25%, maxUnavailable: 0}
+  selector:
+    matchLabels: {{- include "nexus.selector" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "nexus.labels" $ctx | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "nexus.name" $key }}
+      securityContext: {{- toYaml $root.Values.podSecurityContext | nindent 8 }}
+      {{- with $root.Values.global.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {{- include "nexus.selector" $ctx | nindent 14 }}
+      containers:
+        - name: service
+          image: {{ include "nexus.image" $ctx }}
+          imagePullPolicy: IfNotPresent
+          securityContext: {{- toYaml $root.Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ $service.port }}
+          env:
+            - name: NEXUS_REGION
+              value: {{ $root.Values.global.region | quote }}
+            - name: PORT
+              value: {{ $service.port | quote }}
+            {{- range $name := default (list) $service.publicUrlEnv }}
+            - name: {{ $name }}
+              value: {{ include "nexus.publicUrl" (dict "root" $root "host" $service.host) | quote }}
+            {{- end }}
+            {{- if $service.accountIssuerEnv }}
+            - name: ACCOUNT_ISSUER
+              value: {{ include "nexus.publicUrl" (dict "root" $root "host" $root.Values.services.account.host) | quote }}
+            {{- end }}
+            {{- if eq $key "account" }}
+            - name: WEBAUTHN_RP_ID
+              value: {{ $root.Values.global.baseDomain | quote }}
+            {{- end }}
+            {{- range $name, $value := $service.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+          {{- if ne $key "updateServer" }}
+          # Sekrety usługi (DATABASE_URL, klucze szyfrowania, klucze dostawców…) z istniejącego Secret.
+          envFrom:
+            - secretRef:
+                name: {{ $service.existingSecret }}
+          {{- end }}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          startupProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 5
+            failureThreshold: 30
+          resources: {{- toYaml $service.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if eq $key "updateServer" }}
+            - name: catalog
+              mountPath: /etc/nexus/catalog
+              readOnly: true
+            - name: cup
+              mountPath: /etc/nexus/cup
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        {{- if eq $key "updateServer" }}
+        - name: catalog
+          configMap:
+            name: {{ $service.catalogConfigMap }}
+        - name: cup
+          secret:
+            secretName: {{ $service.existingSecret }}
+            items:
+              - key: cup.pem
+                path: cup.pem
+        {{- end }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "nexus.name" $key }}
+  labels: {{- include "nexus.labels" $ctx | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "nexus.name" $key }}
+  minReplicas: {{ $service.autoscaling.minReplicas }}
+  maxReplicas: {{ $service.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: {{ $service.autoscaling.targetCPU }}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "nexus.name" $key }}
+  labels: {{- include "nexus.labels" $ctx | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {{- include "nexus.selector" $ctx | nindent 6 }}
+{{- if $root.Values.ingress.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "nexus.name" $key }}
+  labels: {{- include "nexus.labels" $ctx | nindent 4 }}
+  annotations:
+    {{- with $root.Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    nginx.ingress.kubernetes.io/proxy-body-size: {{ $service.bodyLimit | quote }}
+    {{- if $service.streaming }}
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    {{- end }}
+spec:
+  ingressClassName: {{ $root.Values.ingress.className }}
+  tls:
+    - hosts: [{{ printf "%s.%s" $service.host $root.Values.global.baseDomain | quote }}]
+      secretName: {{ $root.Values.ingress.tlsSecretName }}
+  rules:
+    - host: {{ printf "%s.%s" $service.host $root.Values.global.baseDomain | quote }}
+      http:
+        paths:
+          {{- range $path := $service.publicPaths }}
+          - path: {{ $path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "nexus.name" $key }}
+                port: {name: http}
+          {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

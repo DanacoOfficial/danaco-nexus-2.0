@@ -1,0 +1,157 @@
+# Nexus — pełne środowisko lokalne (podman compose / docker compose). Usługi budowane z sąsiednich repozytoriów
+# obszaru roboczego; sekrety z pliku .env (wzór: .env.example). Brzeg: Nginx na http://localhost:8080.
+name: nexus
+
+x-service-env: &service-env
+  NODE_ENV: production
+  NEXUS_REGION: local
+  LOG_LEVEL: info
+
+services:
+  postgres:
+    image: docker.io/library/postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ustaw POSTGRES_PASSWORD w .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:?ustaw S3_ACCESS_KEY_ID}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:?ustaw S3_SECRET_ACCESS_KEY}
+      # Klucz KMS — SSE-S3 dla wszystkich obiektów (ADR-0024).
+      MINIO_KMS_SECRET_KEY: ${MINIO_KMS_SECRET_KEY:?ustaw MINIO_KMS_SECRET_KEY}
+    volumes:
+      - minio:/data
+
+  minio-init:
+    image: docker.io/minio/mc:latest
+    depends_on: [minio]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        until mc alias set nexus http://minio:9000 "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY"; do sleep 1; done &&
+        mc mb --ignore-existing nexus/nexus-cloud &&
+        mc encrypt set sse-s3 nexus/nexus-cloud
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+
+  clamav:
+    image: docker.io/clamav/clamav:stable
+    volumes:
+      - clamav:/var/lib/clamav
+
+  mailpit:
+    image: docker.io/axllent/mailpit:v1.31.3
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  account:
+    build:
+      context: ../../nexus-account
+      dockerfile: service/Dockerfile
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      <<: *service-env
+      PUBLIC_URL: http://localhost:8080/api/account
+      PORTAL_ORIGIN: http://localhost:8080
+      DATABASE_URL: postgres://nexus_account:${POSTGRES_PASSWORD}@postgres:5432/nexus_account
+      REDIS_URL: redis://redis:6379/0
+      NEXUS_DATA_ENCRYPTION_KEYS: ${NEXUS_DATA_ENCRYPTION_KEYS:?ustaw NEXUS_DATA_ENCRYPTION_KEYS}
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: Nexus <no-reply@nexus.local>
+      WEBAUTHN_RP_ID: localhost
+      WEBAUTHN_ORIGINS: http://localhost:8080
+      CLOUD_INTERNAL_URL: http://cloud:8080
+
+  cloud:
+    build:
+      context: ../../nexus-cloud
+      dockerfile: service/Dockerfile
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio-init: {condition: service_completed_successfully}
+    environment:
+      <<: *service-env
+      PUBLIC_URL: http://localhost:8080/api/cloud
+      DATABASE_URL: postgres://nexus_cloud:${POSTGRES_PASSWORD}@postgres:5432/nexus_cloud
+      ACCOUNT_ISSUER: http://localhost:8080/api/account
+      ACCOUNT_JWKS_URL: http://account:8080/.well-known/jwks.json
+      ACCOUNT_INTERNAL_URL: http://account:8080
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: nexus-cloud
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      CLAMAV_HOST: clamav
+
+  assistant:
+    build:
+      context: ../../nexus-copilot
+      dockerfile: service/Dockerfile
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      <<: *service-env
+      PUBLIC_URL: http://localhost:8080/api/assistant
+      DATABASE_URL: postgres://nexus_assistant:${POSTGRES_PASSWORD}@postgres:5432/nexus_assistant
+      ACCOUNT_ISSUER: http://localhost:8080/api/account
+      ACCOUNT_JWKS_URL: http://account:8080/.well-known/jwks.json
+      ACCOUNT_INTERNAL_URL: http://account:8080
+      NEXUS_DATA_ENCRYPTION_KEYS: ${NEXUS_DATA_ENCRYPTION_KEYS}
+      ASSISTANT_DEFAULT_MODEL: ${ASSISTANT_DEFAULT_MODEL:-ollama:llama4}
+      ASSISTANT_FALLBACK_MODELS: ${ASSISTANT_FALLBACK_MODELS:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.containers.internal:11434}
+
+  update-server:
+    build:
+      context: ../update-server
+    environment:
+      CATALOG_PATH: /etc/nexus/catalog.json
+      CUP_PRIVATE_KEY_PATH: /run/secrets/cup_key
+      CUP_KEY_VERSION: ${CUP_KEY_VERSION:-1}
+    volumes:
+      - ${UPDATE_CATALOG_FILE:?ustaw UPDATE_CATALOG_FILE (katalog wydań z CI)}:/etc/nexus/catalog.json:ro
+    secrets:
+      - cup_key
+
+  edge:
+    image: docker.io/library/nginx:1.29-alpine
+    depends_on: [account, cloud, assistant, update-server]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../nginx/nexus.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../nginx/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro
+
+secrets:
+  cup_key:
+    file: ${CUP_PRIVATE_KEY_FILE:?ustaw CUP_PRIVATE_KEY_FILE}
+
+volumes:
+  postgres:
+  redis:
+  minio:
+  clamav:
