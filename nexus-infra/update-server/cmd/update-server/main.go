@@ -7,11 +7,14 @@
 //	CUP_PRIVATE_KEY_PATH   klucz prywatny EC P-256 w PEM (wymagany)
 //	CUP_KEY_VERSION        wersja klucza wkompilowana w klienta (wymagana, > 0)
 //	CATALOG_RELOAD_SECONDS okres sprawdzania zmian katalogu (domyślnie 30)
+//
+// Argument `healthcheck` sprawdza /health/live działającej instancji (HEALTHCHECK obrazu bez powłoki).
 package main
 
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -27,6 +30,13 @@ import (
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})).
 		With("service", "nexus-update-server")
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		if err := probe("http://127.0.0.1:" + env("PORT", "8080") + "/health/live"); err != nil {
+			logger.Error("healthcheck", "error", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(logger); err != nil {
 		logger.Error("zatrzymanie", "error", err)
 		os.Exit(1)
@@ -38,6 +48,20 @@ func env(name, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+// probe zwraca błąd, gdy punkt zdrowia nie odpowiada kodem 200 w ciągu 3 sekund.
+func probe(url string) error {
+	client := &http.Client{Timeout: 3 * time.Second}
+	response, err := client.Get(url)
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return fmt.Errorf("status %d", response.StatusCode)
+	}
+	return nil
 }
 
 func run(logger *slog.Logger) error {

@@ -10,4 +10,5 @@ FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/update-server /usr/local/bin/update-server
 USER nonroot
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s CMD ["/usr/local/bin/update-server", "healthcheck"]
 ENTRYPOINT ["/usr/local/bin/update-server"]
