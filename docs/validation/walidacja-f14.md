@@ -20,7 +20,7 @@ Każde wymaganie PRD ma polecenie, które potwierdza jego spełnienie, albo wska
 | NF-1 zimny start | `perf-metrics.mjs` | spełnione: 520 ms na nieobciążonym hoście (budżet 2000 ms) |
 | NF-2 nowa karta | `newtab.mjs` (FCP) | 44–52 ms (budżet 300 ms) |
 | NF-3 pamięć | `perf-metrics.mjs` na Nexus One i Microsoft Edge 1:1 | niespełnione w budowie deweloperskiej: 1004 MB wobec 952 MB Edge (+5,5%); rozstrzyga pomiar budowy wydania — B10 |
-| NF-4 WCAG 2.2 AA | testy axe design systemu i portalu; `a11y-webui.mjs` (strony WebUI, motyw jasny i ciemny) | spełnione: 0 naruszeń serious/critical |
+| NF-4 WCAG 2.2 AA | testy axe design systemu i portalu; `a11y-webui.mjs` (strony WebUI z panelem Nexus i stronami Cloud i Collections, motyw jasny i ciemny) | spełnione: 0 naruszeń serious/critical |
 | NF-5 ASVS L2, zero High/Critical | `scripts/security-scan.sh`, `scripts/dast/run-zap.mjs` | spełnione po poprawkach S1–S11 (DAST uwierzytelniony Account i Assistant) |
 | NF-6 dostępność, RPO/RTO | `docs/operations/runbook.md` | procedura; weryfikacja na infrastrukturze — B8 |
 | NF-7 API p95 < 200 ms | `scripts/load/run-account-load.mjs` (k6, 1000 żądań/s, 60 s) | spełnione: p95 9,3 ms, 0% błędów (`docs/performance/pomiary-f11.md`) |
