@@ -17,4 +17,4 @@ jedyny brakujący krok. Stan pozycji „gotowe” aktualizowany wraz z postępem
 | B12 | Repozytorium apt/yum Nexus One | hosting pakietów | klucz podpisu wygenerowany (ADR-0045, odcisk `7C4451FF…999B16F0`); pakiety deb/rpm i potok `release-linux` gotowe | wskazanie hostingu pakietów (po E1: danaco-nexus) |
 | B11 | Klucz CUP serwera aktualizacji | — | ROZWIĄZANE 2026-09-30 (ADR-0045): klucz v1 wygenerowany, publiczny w `config.gni` | walidacja BR-8 z budową oficjalną |
 | B13 | Android w Google Play | konto Google Play Console (weryfikacja firmy) | decyzja: rdzeń + usługi, Google Play i własny APK (ADR-0043) | założenie konta Play Console |
-| B14 | Dostawca OIDC i API Nexusa | wdrożenie etapu E1 w Danaco Nexus | kontrakt `docs/architecture/integracja-nexus.md` przyjęty przez zespół Nexusa | decyzja właściciela o kolejności E1 względem bieżących prac Nexusa |
+| B14 | Dostawca OIDC i API Nexusa | wdrożenie etapu E1 w Danaco Nexus | kontrakt `docs/architecture/integracja-nexus.md` przyjęty przez zespół Nexusa | E1 w toku w Nexusie (gałąź `nexus-one/e1-oidc`); wypchnięcie na przedsionek `test.danaco-nexus.pl` po wydaniu produkcyjnym rundy 4 Nexusa |

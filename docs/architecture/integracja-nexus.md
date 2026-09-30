@@ -52,7 +52,7 @@ Klienci publiczni (bez sekretu):
 Zakresy: `openid email profile offline_access nexus.sync nexus.assistant nexus.cloud nexus.browser_policy`.
 
 Oświadczenia (`id_token` i `userinfo`): `sub` = stały identyfikator konta (`owner_id`, UUID), `email`,
-`email_verified`, `name`, `locale`, `nexus_plan` (identyfikator planu albo `null`), `nexus_active` (bool).
+`email_verified`, `name`, `locale`, `nexus_plan` (`osobisty`, `pro`, `zespol`, `bez_limitu` albo `null`), `nexus_active` (bool).
 
 ## 3. Funkcje konta przenoszone z Nexus One do Nexusa
 
@@ -75,7 +75,7 @@ adresu, wiązanie tylko po potwierdzonym adresie e-mail.
 Wszystkie przyjmują `Authorization: Bearer <access token OIDC>` z odpowiednim zakresem.
 
 ### 4.1 Uprawnienia
-`GET /api/nexus-one/uprawnienia` → `{ "plan": "osobisty"|"pro"|"grupa"|"zespol"|null, "aktywny": bool, "asystent": bool,
+`GET /api/nexus-one/uprawnienia` → `{ "plan": "osobisty"|"pro"|"zespol"|"bez_limitu"|null, "aktywny": bool, "asystent": bool,
 "chmura": bool, "kredyty": int|null, "zakup_url": "https://danaco-nexus.pl/portal/cennik?z=nexus-one" }`.
 Przeglądarka odpytuje przy starcie i co 15 min.
 
@@ -130,8 +130,11 @@ Prośby do Nexusa:
 | E4 | logowanie Google, Microsoft, Apple, GitHub (ADR-0020) | — |
 | E5 | SSO organizacji, rodziny, zasady organizacji (ADR-0037) | profile firmowe i rodzinne |
 
-Otwarte decyzje właściciela: kolejność E1 względem bieżących prac Nexusa; czy konto próbne (7 dni) i konto
-gościa mają `nexus_active=true`.
+Decyzje właściciela (2026-09-30): E1 idzie równolegle z bieżącymi pracami Nexusa i trafia na przedsionek po
+jego wydaniu produkcyjnym. `nexus_active=true` wyłącznie dla aktywnych planów płatnych (`osobisty`, `pro`,
+`zespol` — nazwa handlowa „Grupa”) i wewnętrznego `bez_limitu`; konto próbne i gość mają `nexus_active=false`
+(próba działa tylko na stronie Nexusa), więc asystent i chmura zwracają im 402 `wymagana_usluga_nexus`.
+Połączenie serwera Sync z bazą: `/etc/danaco/nexus-one/sync-db.env`.
 
 ## 7. Współpraca
 
