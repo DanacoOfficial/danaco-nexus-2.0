@@ -47,9 +47,8 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 
 ## Następny krok
 
-1. ADR-0010 — wdrożyć domyślne ustawienia bez usług Google (test strony nowej karty pokazał Google jako domyślną
-   wyszukiwarkę): ekran wyboru wyszukiwarki przy pierwszym uruchomieniu we wszystkich regionach, wyłączone
-   podpowiedzi omniboksu, Safe Browsing Google, sprawdzanie pisowni online, UMA i Variations.
+1. ADR-0010 — ekran wyboru wyszukiwarki we wszystkich regionach: łatka 0009 (ADR-0036, test `search-choice.mjs`);
+   do zrobienia: wyłączone domyślnie podpowiedzi omniboksu, Safe Browsing Google, sprawdzanie pisowni online, UMA i Variations.
 2. F8: profile (prywatny, firmowy, rodzinny).
 3. F9: pozostałe strony (Settings z sekcjami Nexus, Cloud), logowanie passkey/OAuth przez portal.
 4. F12: moduł dostawcy chmury (po wskazaniu infrastruktury, B8), publikacja katalogu wydań z CI.

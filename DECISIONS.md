@@ -37,3 +37,4 @@
 | [0033](docs/adr/0033-workspaces-saved-tab-groups.md) | Workspaces to zapisane grupy kart Chromium (`TabGroupSyncService`, sync `SAVED_TAB_GROUP`); strona `nexus://workspaces` do otwierania, usuwania i zapisu okna jako workspace. |
 | [0034](docs/adr/0034-nexus-new-tab-page.md) | Własna strona nowej karty `chrome://nexus-newtab` dla profili zwykłych (wyszukiwanie przez proces przeglądarki, kafelki z TopSites, bez sieci przy otwarciu); budżet NF-2 w teście. |
 | [0035](docs/adr/0035-webui-localization.md) | Lokalizacja stron Nexus: napisy w `nexus_strings.grd` (en źródłowy), `loadTimeData`/`I18nMixinLit`, tłumaczenia w JSON → `.xtb` przez `scripts/update-translations.py` z kontrolą pokrycia. |
+| [0036](docs/adr/0036-privacy-defaults.md) | Ekran wyboru wyszukiwarki przy pierwszym uruchomieniu we wszystkich regionach (bez wstępnie wybranego Google); kolejne domyślne ustawienia prywatności z ADR-0010 w łatce 0009. |
