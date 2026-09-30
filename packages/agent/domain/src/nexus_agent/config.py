@@ -163,6 +163,11 @@ class Settings(BaseSettings):
             raise ValueError(f"NEXUS_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
         return nazwa
     public_url: str = ""
+    # --- dostawca OIDC (nexus/oidc) ---
+    # Wystawca tokenów; pusty — ``public_url`` etapu (produkcja i przedsionek mają własny).
+    oidc_wystawca: str = ""
+    # Klucze podpisu ES256 (``<kid>.pem``, 0600); zakłada je pierwsze użycie albo ``nexus-cli oidc-klucze``.
+    oidc_klucze_dir: Path = Field(default_factory=_w_konfiguracji("oidc-klucze"))
     login_attempts_per_15_min: int = 8
     #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
     #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
