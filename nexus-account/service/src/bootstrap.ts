@@ -11,6 +11,7 @@ import type { AppConfig } from './config/config.js';
 import { PinoNestLogger } from './common/logger.js';
 import { ProblemDetailsFilter } from './common/problem.js';
 import { AVATAR_MAX_BYTES } from './me/avatar.service.js';
+import { SYNC_MAX_BODY_BYTES } from './sync/sync.controller.js';
 
 export async function createApp(
   config: AppConfig,
@@ -20,6 +21,8 @@ export async function createApp(
     // Za Nginx/ingress: adres klienta z X-Forwarded-For (limity zapytań, audyt).
     trustProxy: true,
     bodyLimit: 1024 * 1024,
+    // Klient Chromium Sync wysyła żądania na `<sync_url>/command/` (z ukośnikiem).
+    routerOptions: { ignoreTrailingSlash: true },
     genReqId: (request: IncomingMessage) => {
       const incoming = request.headers['x-request-id'];
       return typeof incoming === 'string' && /^[\w-]{8,64}$/.test(incoming)
@@ -52,6 +55,17 @@ export async function createApp(
     .addContentTypeParser(
       /^image\/[a-z0-9.+-]+$/,
       { parseAs: 'buffer', bodyLimit: AVATAR_MAX_BYTES },
+      (_request, body, done) => {
+        done(null, body);
+      },
+    );
+  // Protokół Chromium Sync: surowe bajty protobuf.
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addContentTypeParser(
+      ['application/octet-stream', 'application/x-protobuf'],
+      { parseAs: 'buffer', bodyLimit: SYNC_MAX_BODY_BYTES },
       (_request, body, done) => {
         done(null, body);
       },

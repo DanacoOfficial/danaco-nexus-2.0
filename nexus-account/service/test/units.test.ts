@@ -112,8 +112,10 @@ describe('schemat bazy', () => {
       'organization_members.organization_id->organizations': 'cascade',
       'sso_connections.organization_id->organizations': 'cascade',
       'data_exports.user_id->users': 'cascade',
+      'sync_accounts.user_id->users': 'cascade',
+      'sync_entities.user_id->users': 'cascade',
     });
-    expect(Object.keys(policies)).toHaveLength(15);
+    expect(Object.keys(policies)).toHaveLength(17);
   });
 });
 

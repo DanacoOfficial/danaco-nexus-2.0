@@ -24,6 +24,8 @@ import { SessionService } from './sessions/session.service.js';
 import { ProfileService } from './me/profile.service.js';
 import { MeController } from './me/me.controller.js';
 import { AvatarService } from './me/avatar.service.js';
+import { SyncService } from './sync/sync.service.js';
+import { SyncController } from './sync/sync.controller.js';
 import { OAuthService, oauthProvidersFactory } from './oauth/oauth.service.js';
 import { OAuthController } from './oauth/oauth.controller.js';
 import { DnsTxtResolver, OrganizationsService } from './organizations/organizations.service.js';
@@ -71,6 +73,7 @@ export class AppModule {
         SsoController,
         PrivacyController,
         SubscriptionsController,
+        SyncController,
       ],
       providers: [
         { provide: MAIL_TRANSPORT, useFactory: () => createMailTransport(config) },
@@ -95,6 +98,7 @@ export class AppModule {
         PrivacyService,
         BillingService,
         AvatarService,
+        SyncService,
       ],
     };
   }

@@ -15,6 +15,13 @@
       "when": 1790726410185,
       "tag": "0001_organization_domain_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790728661231,
+      "tag": "0002_sync_protocol",
+      "breakpoints": true
     }
   ]
 }

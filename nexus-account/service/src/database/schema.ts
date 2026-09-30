@@ -167,6 +167,20 @@ export const refreshTokens = pgTable(
   (table) => [index('refresh_tokens_session').on(table.sessionId)],
 );
 
+/**
+ * Poświadczenia przeglądarki Nexus One (ADR-0023): nierotowany token odświeżania wymieniany przez
+ * silnik tokenów Chromium w punkcie `/oauth2/v4/token`. Ważny tak długo, jak sesja urządzenia.
+ */
+export const browserCredentials = pgTable('browser_credentials', {
+  id: uuid('id').primaryKey(),
+  sessionId: uuid('session_id')
+    .notNull()
+    .references(() => sessions.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  lastUsedAt: time('last_used_at'),
+  ...timestamps,
+});
+
 export const signingKeys = pgTable('signing_keys', {
   kid: text('kid').primaryKey(),
   algorithm: text('algorithm').notNull(),
@@ -245,6 +259,52 @@ export const ssoConnections = pgTable('sso_connections', {
   enabled: boolean('enabled').notNull().default(true),
   ...timestamps,
 });
+
+/** Stan synchronizacji konta: „urodziny” magazynu, licznik wersji encji i klucz Keystore (zaszyfrowany). */
+export const syncAccounts = pgTable('sync_accounts', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  storeBirthday: text('store_birthday').notNull(),
+  version: bigint('version', { mode: 'number' }).notNull().default(0),
+  keystoreKeyEncrypted: bytea('keystore_key_encrypted').notNull(),
+  ...timestamps,
+});
+
+/**
+ * Encje protokołu Chromium Sync. `specifics` i `unique_position` to nieprzezroczyste bajty protobuf —
+ * dla typów zaszyfrowanych (hasła) serwer nie ma klucza do ich treści.
+ */
+export const syncEntities = pgTable(
+  'sync_entities',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    id: text('id').notNull(),
+    dataTypeId: integer('data_type_id').notNull(),
+    version: bigint('version', { mode: 'number' }).notNull(),
+    parentId: text('parent_id'),
+    name: text('name').notNull().default(''),
+    serverTag: text('server_tag'),
+    clientTagHash: text('client_tag_hash'),
+    originatorCacheGuid: text('originator_cache_guid'),
+    originatorClientItemId: text('originator_client_item_id'),
+    ctime: bigint('ctime', { mode: 'number' }),
+    mtime: bigint('mtime', { mode: 'number' }),
+    deleted: boolean('deleted').notNull().default(false),
+    folder: boolean('folder').notNull().default(false),
+    permanent: boolean('permanent').notNull().default(false),
+    encrypted: boolean('encrypted').notNull().default(false),
+    specifics: bytea('specifics').notNull(),
+    uniquePosition: bytea('unique_position'),
+    collaboration: bytea('collaboration'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.id] }),
+    index('sync_entities_user_type_version').on(table.userId, table.dataTypeId, table.version),
+  ],
+);
 
 export const dataExports = pgTable('data_exports', {
   id: uuid('id').primaryKey(),
