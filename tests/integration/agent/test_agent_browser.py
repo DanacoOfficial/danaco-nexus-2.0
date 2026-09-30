@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from nexus.tools import registry
-from nexus.tools.base import ToolContext, ToolResult
+from nexus.tools.base import ToolResult
 from nexus.tools.kit_www import KIT
 from nexus.tools.przegladarka import CEL_PLANOW, KOMUNIKAT_GOSC
 from nexus.tworczy.przegladarka import NODE, STEROWNIK, Przegladarka
@@ -118,7 +118,7 @@ def sterownik(monkeypatch: pytest.MonkeyPatch) -> _SterownikPodstawiony:
     return okno
 
 
-def _wywolania(ctx: ToolContext) -> list[tuple[str, dict]]:
+def _wywolania() -> list[tuple[str, dict]]:
     return [
         ("browser_open", {"adres": "https://example.com"}),
         ("browser_click", {"co": "Cennik"}),
@@ -134,7 +134,7 @@ def test_gosc_dostaje_odmowe_bez_uruchamiania_przegladarki(
 ) -> None:
     ctx = harness.context()
     ctx.gosc = True
-    argumenty = dict(_wywolania(ctx))[nazwa]
+    argumenty = dict(_wywolania())[nazwa]
     narzedzie = registry.get(nazwa)
     wynik: ToolResult = narzedzie.handler(ctx, narzedzie.parse(argumenty))
     assert wynik.data == {"kod": "gosc", "blad": KOMUNIKAT_GOSC, "plany": CEL_PLANOW}
@@ -154,7 +154,7 @@ def test_komunikat_gosca_wzywa_do_planow_i_nie_zdradza_dostawcy() -> None:
 def test_uzytkownik_z_planem_dziala_jak_dotad(harness, sterownik: _SterownikPodstawiony, nazwa: str) -> None:
     ctx = harness.context()
     assert ctx.gosc is False
-    argumenty = dict(_wywolania(ctx))[nazwa]
+    argumenty = dict(_wywolania())[nazwa]
     narzedzie = registry.get(nazwa)
     wynik = narzedzie.handler(ctx, narzedzie.parse(argumenty))
     assert len(sterownik.polecenia) == 1
@@ -175,8 +175,6 @@ def test_podpowiedz_dla_goscia_nie_obiecuje_okna_przegladarki() -> None:
 
 
 def test_runner_przekazuje_flage_goscia_do_serwera_mcp(monkeypatch: pytest.MonkeyPatch) -> None:
-    import uuid
-
     from nexus.agent.runner import RunOptions, build_command, mcp_config, srodowisko_mcp
     from nexus.config import Settings
 
@@ -200,7 +198,6 @@ def test_serwer_mcp_wypelnia_kontekst_narzedzia_flaga_goscia(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, wartosc: str, oczekiwane: bool
 ) -> None:
     import asyncio
-    import uuid
 
     from nexus import mcp_server
 

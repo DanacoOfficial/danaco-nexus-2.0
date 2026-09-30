@@ -38,10 +38,10 @@ logger = logging.getLogger("nexus.mcp")
 
 SERVER_NAME = "nexus"
 PROGRESS_MIN_INTERVAL = 0.7
-# Claude Code przekazuje identyfikator wywołania narzędzia w ``_meta`` żądania MCP – dzięki
-# niemu postęp równoległych wywołań (np. kilku podagentów) trafia do właściwego elementu.
 #: Zmienna środowiska serwera MCP: „1” = konto próbne (gość). Ustawia ją runner.
 ZMIENNA_KONTO_PROBNE = "NEXUS_KONTO_PROBNE"
+# Claude Code przekazuje identyfikator wywołania narzędzia w ``_meta`` żądania MCP – dzięki
+# niemu postęp równoległych wywołań (np. kilku podagentów) trafia do właściwego elementu.
 TOOL_USE_ID_META = "claudecode/toolUseId"
 
 
