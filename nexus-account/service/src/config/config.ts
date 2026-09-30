@@ -12,11 +12,6 @@ export const configSchema = z.object({
   NEXUS_REGION: z.string().min(2),
   PUBLIC_URL: z.url(),
   PORTAL_ORIGIN: z.url(),
-  /** Pochodzenie strony logowania przeglądarki Nexus One (WebUI) — jedyne z dostępem CORS do API logowania. */
-  BROWSER_SIGNIN_ORIGIN: z
-    .string()
-    .regex(/^[a-z][a-z0-9+.-]*:\/\/[a-z0-9.-]+$/)
-    .default('chrome://nexus-signin'),
   DATABASE_URL: z.url(),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(200).default(20),
   REDIS_URL: z.url(),

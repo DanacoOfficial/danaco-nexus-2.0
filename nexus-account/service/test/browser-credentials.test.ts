@@ -110,32 +110,4 @@ describe('poświadczenia przeglądarki (ADR-0023)', () => {
       error: 'invalid_grant',
     });
   });
-
-  it('CORS wyłącznie dla strony chrome://nexus-signin i tras logowania', async () => {
-    const preflight = await testApp.app.inject({
-      method: 'OPTIONS',
-      url: '/v1/auth/login',
-      headers: { origin: 'chrome://nexus-signin', 'access-control-request-method': 'POST' },
-    });
-    expect(preflight.statusCode).toBe(204);
-    expect(preflight.headers['access-control-allow-origin']).toBe('chrome://nexus-signin');
-    expect(preflight.headers['access-control-allow-headers']).toBe('content-type, authorization');
-
-    const http = client(testApp.app);
-    const email = await registerVerified(http);
-    const login = await http.request('POST', '/v1/auth/login?x=1', {
-      headers: { origin: 'chrome://nexus-signin' },
-      body: { identifier: email, password: 'Poprawne-Haslo-2026!', device: DEVICE },
-    });
-    expect(login.headers['access-control-allow-origin']).toBe('chrome://nexus-signin');
-    expect(login.json<{ tokens: { refreshToken: string } }>().tokens.refreshToken).toBeDefined();
-
-    for (const [origin, url] of [
-      ['https://zla-strona.example', '/v1/auth/login'],
-      ['chrome://nexus-signin', '/v1/me'],
-    ] as const) {
-      const response = await testApp.app.inject({ method: 'OPTIONS', url, headers: { origin } });
-      expect(response.headers['access-control-allow-origin']).toBeUndefined();
-    }
-  });
 });
