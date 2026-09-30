@@ -1,5 +1,5 @@
 // Nexus One — panel boczny asystenta: rozmowy, odpowiedzi strumieniowe, podsumowanie i tłumaczenie bieżącej
-// strony na jawne żądanie (AS-1, AS-3, ADR-0028).
+// strony na jawne żądanie (AS-1, AS-3, ADR-0028); tryb lokalny z Ollamą na urządzeniu (AS-4, ADR-0030).
 
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 
@@ -18,7 +18,17 @@ const ERRORS: Record<string, string> = {
   no_page: 'Brak otwartej karty do podsumowania.',
   network: 'Brak połączenia z usługą asystenta.',
   busy: 'Poczekaj na zakończenie bieżącej odpowiedzi.',
+  local_unavailable:
+      'Ollama nie odpowiada na tym urządzeniu. Uruchom ją (ollama serve) i pobierz model.',
+  local_error: 'Lokalny model zwrócił błąd. Sprawdź, czy model jest pobrany.',
+  local_model_required: 'Wybierz model lokalny.',
+  local_no_models: 'Ollama nie ma pobranych modeli (ollama pull <model>).',
 };
+
+// Preferencje trybu lokalnego dotyczą urządzenia, więc zostają w pamięci strony panelu (localStorage profilu),
+// a nie w synchronizowanych ustawieniach.
+const LOCAL_MODE_KEY = 'nexus.assistant.localMode';
+const LOCAL_MODEL_KEY = 'nexus.assistant.localModel';
 
 const errorText = (code: string) =>
     ERRORS[code] ?? `Asystent zgłosił błąd (${code}).`;
@@ -45,6 +55,9 @@ export class NexusAssistantAppElement extends CrLitElement {
       messages_: {type: Array},
       streaming_: {type: Boolean},
       error_: {type: String},
+      localMode_: {type: Boolean},
+      localModels_: {type: Array},
+      localModel_: {type: String},
     };
   }
 
@@ -55,6 +68,9 @@ export class NexusAssistantAppElement extends CrLitElement {
   protected accessor messages_: ChatMessage[] = [];
   protected accessor streaming_: boolean = false;
   protected accessor error_: string = '';
+  protected accessor localMode_: boolean = false;
+  protected accessor localModels_: string[] = [];
+  protected accessor localModel_: string = '';
   private readonly proxy_ = AssistantBrowserProxy.getInstance();
 
   override async connectedCallback() {
@@ -85,11 +101,42 @@ export class NexusAssistantAppElement extends CrLitElement {
 
   private async refresh_() {
     this.loading_ = true;
+    this.localMode_ = window.localStorage.getItem(LOCAL_MODE_KEY) === 'true';
+    this.messages_ = [];
+    this.activeId_ = '';
+    if (this.localMode_) {
+      const result = await this.proxy_.getLocalModels();
+      this.localModels_ = result.models;
+      const saved = window.localStorage.getItem(LOCAL_MODEL_KEY) ?? '';
+      this.localModel_ =
+          result.models.includes(saved) ? saved : (result.models[0] ?? '');
+      this.error_ = result.error ? errorText(result.error) :
+          result.models.length === 0 ? errorText('local_no_models') :
+                                       '';
+      this.loading_ = false;
+      return;
+    }
     const state = await this.proxy_.getState();
     this.accountEmail_ = state.accountEmail ?? '';
     this.conversations_ = state.conversations;
     this.error_ = state.error ? errorText(state.error) : '';
     this.loading_ = false;
+  }
+
+  protected isChatVisible_(): boolean {
+    return !this.loading_ && (this.localMode_ || this.accountEmail_ !== '');
+  }
+
+  protected async onLocalModeChange_(event: Event) {
+    const enabled = (event.target as HTMLInputElement).checked;
+    window.localStorage.setItem(LOCAL_MODE_KEY, String(enabled));
+    await this.refresh_();
+  }
+
+  protected onLocalModelChange_(event: Event) {
+    this.localModel_ = (event.target as HTMLSelectElement).value;
+    window.localStorage.setItem(LOCAL_MODEL_KEY, this.localModel_);
+    this.messages_ = [];
   }
 
   protected onSignInClick_() {
@@ -109,6 +156,12 @@ export class NexusAssistantAppElement extends CrLitElement {
   }
 
   protected async onNewConversationClick_() {
+    if (this.localMode_) {
+      // Rozmowa lokalna istnieje tylko w pamięci panelu.
+      this.messages_ = [];
+      this.error_ = '';
+      return;
+    }
     const result = await this.proxy_.newConversation(null);
     if (result.conversation) {
       this.conversations_ = [result.conversation, ...this.conversations_];
@@ -133,16 +186,25 @@ export class NexusAssistantAppElement extends CrLitElement {
     if (this.streaming_) {
       return;
     }
+    const label = task === Task.kSummarize ? 'Podsumuj tę stronę.' :
+        task === Task.kTranslate ?
+                                             `Przetłumacz tę stronę (${targetLanguage}).` :
+                                             content;
+    if (this.localMode_) {
+      const history = this.messages_;
+      this.error_ = '';
+      this.streaming_ = true;
+      this.messages_ = [...history, {role: 'user', content: label}];
+      this.proxy_.sendLocalMessage(
+          this.localModel_, history, label, task, includePage, targetLanguage);
+      return;
+    }
     const id = await this.ensureConversation_();
     if (id === null) {
       return;
     }
     this.error_ = '';
     this.streaming_ = true;
-    const label = task === Task.kSummarize ? 'Podsumuj tę stronę.' :
-        task === Task.kTranslate ?
-                                             `Przetłumacz tę stronę (${targetLanguage}).` :
-                                             content;
     this.messages_ = [...this.messages_, {role: 'user', content: label}];
     this.proxy_.sendMessage(id, content, task, includePage, targetLanguage);
   }

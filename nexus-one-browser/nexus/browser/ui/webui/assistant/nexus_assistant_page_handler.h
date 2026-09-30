@@ -9,11 +9,13 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/values.h"
+#include "net/traffic_annotation/network_traffic_annotation.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
@@ -33,6 +35,7 @@ class WebContents;
 
 namespace network {
 class SimpleURLLoader;
+struct ResourceRequest;
 }
 
 namespace signin {
@@ -44,6 +47,10 @@ namespace nexus {
 
 // Adres usługi asystenta: przełącznik `--nexus-assistant-url` (testy) albo wartość z budowy.
 GURL AssistantServiceUrl();
+
+// Adres Ollamy trybu lokalnego (ADR-0030): `http://127.0.0.1:11434` albo przełącznik `--nexus-ollama-url`,
+// przyjmowany wyłącznie dla adresów pętli zwrotnej — tryb lokalny nie może wysłać danych poza urządzenie.
+GURL OllamaUrl();
 
 class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
                                   public network::SimpleURLLoaderStreamConsumer {
@@ -72,6 +79,14 @@ class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
                    const std::optional<std::string>& target_language) override;
   void CancelMessage() override;
   void OpenSignIn() override;
+  void GetLocalModels(GetLocalModelsCallback callback) override;
+  void SendLocalMessage(
+      const std::string& model,
+      std::vector<nexus_assistant::mojom::ChatMessagePtr> history,
+      const std::string& content,
+      nexus_assistant::mojom::Task task,
+      bool include_page,
+      const std::optional<std::string>& target_language) override;
 
   // network::SimpleURLLoaderStreamConsumer (strumień SSE odpowiedzi):
   void OnDataReceived(std::string_view data, base::OnceClosure resume) override;
@@ -120,6 +135,14 @@ class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
                        nexus_assistant::mojom::PanelStatePtr state,
                        ApiResponse response);
 
+  // Format strumienia odpowiedzi: SSE usługi asystenta albo NDJSON Ollamy (tryb lokalny).
+  enum class StreamFormat { kSse, kNdjson };
+
+  // Tekst bieżącej karty (AS-3); `callback` dostaje tytuł, adres i tekst albo nullopt.
+  using PageTextCallback = base::OnceCallback<
+      void(std::string title, std::string url, std::optional<std::string> text)>;
+  void ReadActiveTabText(PageTextCallback callback);
+
   void StartStream(base::DictValue body,
                    const std::string& conversation_id,
                    std::optional<std::string> token);
@@ -128,6 +151,18 @@ class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
                   std::string title,
                   std::string url,
                   std::optional<std::string> text);
+  void OnLocalPageText(base::DictValue request,
+                       nexus_assistant::mojom::Task task,
+                       std::optional<std::string> target_language,
+                       std::string title,
+                       std::string url,
+                       std::optional<std::string> text);
+  void StartLocalStream(base::DictValue request);
+  void BeginStream(std::unique_ptr<network::ResourceRequest> request,
+                   const std::string& body,
+                   StreamFormat format,
+                   const net::NetworkTrafficAnnotationTag& annotation);
+  void DispatchNdjsonLine(std::string_view line);
   void OnStreamResponseStarted(const GURL& final_url,
                                const network::mojom::URLResponseHead& head);
   void DispatchSseEvent();
@@ -144,7 +179,10 @@ class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
 
   // Strumień odpowiedzi w toku (co najwyżej jeden).
   std::unique_ptr<network::SimpleURLLoader> stream_loader_;
-  bool stream_is_sse_ = false;
+  StreamFormat stream_format_ = StreamFormat::kSse;
+  // Odpowiedź 200 w oczekiwanym formacie; inaczej treść jest błędem (problem+json albo `{"error"}` Ollamy).
+  bool stream_ok_ = false;
+  std::string local_model_;
   bool stream_finished_ = false;
   std::string stream_buffer_;
   std::string sse_event_;

@@ -57,6 +57,12 @@ interface PageHandler {
 
   // Otwiera chrome://nexus-signin w nowej karcie.
   OpenSignIn();
+
+  // Tryb lokalny (ADR-0030): Ollama na urządzeniu, bez konta i bez usług Nexus. Historia rozmowy jest
+  // w pamięci strony i wraca w każdym wywołaniu (`history`), więc nic nie jest zapisywane poza urządzeniem.
+  GetLocalModels() => (array<string> models, string? error);
+  SendLocalMessage(string model, array<ChatMessage> history, string content, Task task,
+                   bool include_page, string? target_language);
 };
 
 interface Page {

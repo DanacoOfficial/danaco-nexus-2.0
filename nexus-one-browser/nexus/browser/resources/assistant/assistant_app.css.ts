@@ -95,5 +95,11 @@ export function getCss() {
     .status {
       margin: auto;
     }
+    .mode {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
   `;
 }

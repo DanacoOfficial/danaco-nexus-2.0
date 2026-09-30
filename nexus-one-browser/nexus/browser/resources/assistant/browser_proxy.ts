@@ -46,6 +46,18 @@ export class AssistantBrowserProxy {
     this.handler.openSignIn();
   }
 
+  // Tryb lokalny (ADR-0030): modele i rozmowa z Ollamą na urządzeniu, bez konta Nexus.
+  async getLocalModels(): Promise<{models: string[], error: string|null}> {
+    return await this.handler.getLocalModels();
+  }
+
+  sendLocalMessage(
+      model: string, history: ChatMessage[], content: string, task: Task,
+      includePage: boolean, targetLanguage: string|null) {
+    this.handler.sendLocalMessage(
+        model, history, content, task, includePage, targetLanguage);
+  }
+
   private static instance: AssistantBrowserProxy|null = null;
 
   static getInstance(): AssistantBrowserProxy {

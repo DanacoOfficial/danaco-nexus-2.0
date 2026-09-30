@@ -25,6 +25,7 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "google_apis/gaia/google_service_auth_error.h"
+#include "net/base/url_util.h"
 #include "net/http/http_request_headers.h"
 #include "net/http/http_response_headers.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
@@ -40,6 +41,8 @@ namespace nexus {
 namespace {
 
 constexpr char kAssistantUrlSwitch[] = "nexus-assistant-url";
+constexpr char kOllamaUrlSwitch[] = "nexus-ollama-url";
+constexpr char kDefaultOllamaUrl[] = "http://127.0.0.1:11434";
 constexpr size_t kMaxJsonBytes = 1024 * 1024;
 // Limit tekstu strony wysyłanego jako materiał źródłowy (zgodny z limitem usługi, 400 tys. znaków).
 constexpr size_t kMaxPageTextChars = 400000;
@@ -64,6 +67,35 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
         policy_exception_justification: "User-initiated."
       })");
 
+constexpr net::NetworkTrafficAnnotationTag kLocalTrafficAnnotation =
+    net::DefineNetworkTrafficAnnotation("nexus_assistant_local", R"(
+      semantics {
+        sender: "Nexus One assistant side panel, local mode"
+        description:
+          "Sends chat messages to the Ollama server running on this device "
+          "and streams the answer back. Nothing leaves the device."
+        trigger: "The user sends a message with local mode enabled."
+        data:
+          "The conversation; the current page text only when the user asks to "
+          "summarize or translate the page."
+        destination: LOCAL
+      }
+      policy {
+        cookies_allowed: NO
+        setting: "Local mode is enabled in the assistant panel."
+        policy_exception_justification: "User-initiated, loopback only."
+      })");
+
+// Instrukcje zadań trybu lokalnego (w trybie chmurowym buduje je usługa asystenta).
+constexpr char kSummarizeInstruction[] =
+    "Summarize the page provided below. Answer in the language of the user's "
+    "request. Use a short introduction and bullet points with the key facts.";
+constexpr char kTranslateInstruction[] =
+    "Translate the page text provided below into the requested language. "
+    "Keep the structure and do not add comments.";
+constexpr char kPageContextInstruction[] =
+    "Use the page provided below as the source material for your answer.";
+
 const char* TaskName(nexus_assistant::mojom::Task task) {
   switch (task) {
     case nexus_assistant::mojom::Task::kSummarize:
@@ -81,6 +113,19 @@ const std::string* FindString(const std::optional<base::Value>& body,
 }
 
 }  // namespace
+
+GURL OllamaUrl() {
+  const base::CommandLine* command_line =
+      base::CommandLine::ForCurrentProcess();
+  if (command_line->HasSwitch(kOllamaUrlSwitch)) {
+    GURL url(command_line->GetSwitchValueASCII(kOllamaUrlSwitch));
+    // Tylko pętla zwrotna: tryb lokalny nie może wysłać danych poza urządzenie.
+    if (url.is_valid() && url.SchemeIsHTTPOrHTTPS() && net::IsLocalhost(url)) {
+      return url;
+    }
+  }
+  return GURL(kDefaultOllamaUrl);
+}
 
 GURL AssistantServiceUrl() {
   const base::CommandLine* command_line =
@@ -372,37 +417,37 @@ void NexusAssistantPageHandler::SendMessage(
   if (target_language && !target_language->empty()) {
     body.Set("targetLanguage", *target_language);
   }
-  content::WebContents* tab = include_page ? ActiveTab() : nullptr;
-  if (include_page && !tab) {
-    page_->OnStreamError("no_page");
-    return;
-  }
-  if (tab) {
-    // Tekst strony tylko na jawne żądanie użytkownika (AS-3) i tylko z bieżącej karty.
-    const std::string title = base::UTF16ToUTF8(tab->GetTitle());
-    const std::string url = tab->GetLastCommittedURL().spec();
-    content_extraction::GetInnerText(
-        *tab->GetPrimaryMainFrame(), std::nullopt,
-        base::BindOnce(
-            [](base::WeakPtr<NexusAssistantPageHandler> handler,
-               base::DictValue body, std::string conversation_id,
-               std::string title, std::string url,
-               std::unique_ptr<content_extraction::InnerTextResult> result) {
-              if (handler) {
-                handler->OnPageText(
-                    std::move(body), std::move(conversation_id),
-                    std::move(title), std::move(url),
-                    result ? std::optional<std::string>(result->inner_text)
-                           : std::nullopt);
-              }
-            },
-            weak_factory_.GetWeakPtr(), std::move(body), conversation_id,
-            title, url));
+  if (include_page) {
+    ReadActiveTabText(base::BindOnce(&NexusAssistantPageHandler::OnPageText,
+                                     weak_factory_.GetWeakPtr(),
+                                     std::move(body), conversation_id));
     return;
   }
   FetchToken(base::BindOnce(&NexusAssistantPageHandler::StartStream,
                             weak_factory_.GetWeakPtr(), std::move(body),
                             conversation_id));
+}
+
+void NexusAssistantPageHandler::ReadActiveTabText(PageTextCallback callback) {
+  content::WebContents* tab = ActiveTab();
+  if (!tab) {
+    page_->OnStreamError("no_page");
+    return;
+  }
+  // Tekst strony tylko na jawne żądanie użytkownika (AS-3) i tylko z bieżącej karty.
+  std::string title = base::UTF16ToUTF8(tab->GetTitle());
+  std::string url = tab->GetLastCommittedURL().spec();
+  content_extraction::GetInnerText(
+      *tab->GetPrimaryMainFrame(), std::nullopt,
+      base::BindOnce(
+          [](PageTextCallback callback, std::string title, std::string url,
+             std::unique_ptr<content_extraction::InnerTextResult> result) {
+            std::move(callback).Run(
+                std::move(title), std::move(url),
+                result ? std::optional<std::string>(result->inner_text)
+                       : std::nullopt);
+          },
+          std::move(callback), std::move(title), std::move(url)));
 }
 
 void NexusAssistantPageHandler::OnPageText(base::DictValue body,
@@ -440,21 +485,30 @@ void NexusAssistantPageHandler::StartStream(base::DictValue body,
   auto request = std::make_unique<network::ResourceRequest>();
   request->url = service_url_.Resolve("/v1/assistant/conversations/" +
                                       conversation_id + "/messages");
-  request->method = net::HttpRequestHeaders::kPostMethod;
-  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
   request->headers.SetHeader(net::HttpRequestHeaders::kAccept,
                              "text/event-stream");
   request->headers.SetHeader(net::HttpRequestHeaders::kAuthorization,
                              "Bearer " + *token);
+  BeginStream(std::move(request), base::WriteJson(body).value_or("{}"),
+              StreamFormat::kSse, kTrafficAnnotation);
+}
+
+void NexusAssistantPageHandler::BeginStream(
+    std::unique_ptr<network::ResourceRequest> request,
+    const std::string& body,
+    StreamFormat format,
+    const net::NetworkTrafficAnnotationTag& annotation) {
+  request->method = net::HttpRequestHeaders::kPostMethod;
+  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
   stream_loader_ =
-      network::SimpleURLLoader::Create(std::move(request), kTrafficAnnotation);
-  stream_loader_->AttachStringForUpload(base::WriteJson(body).value_or("{}"),
-                                        "application/json");
+      network::SimpleURLLoader::Create(std::move(request), annotation);
+  stream_loader_->AttachStringForUpload(body, "application/json");
   stream_loader_->SetAllowHttpErrorResults(true);
   stream_loader_->SetOnResponseStartedCallback(
       base::BindOnce(&NexusAssistantPageHandler::OnStreamResponseStarted,
                      weak_factory_.GetWeakPtr()));
-  stream_is_sse_ = false;
+  stream_format_ = format;
+  stream_ok_ = false;
   stream_finished_ = false;
   stream_buffer_.clear();
   sse_event_.clear();
@@ -466,14 +520,27 @@ void NexusAssistantPageHandler::StartStream(base::DictValue body,
 void NexusAssistantPageHandler::OnStreamResponseStarted(
     const GURL& final_url,
     const network::mojom::URLResponseHead& head) {
-  stream_is_sse_ = head.headers && head.headers->response_code() == 200 &&
-                   head.mime_type == "text/event-stream";
+  const bool status_ok =
+      head.headers && head.headers->response_code() == 200;
+  // Ollama odpowiada `application/x-ndjson`; usługa asystenta — `text/event-stream`.
+  stream_ok_ = status_ok && (stream_format_ == StreamFormat::kNdjson ||
+                             head.mime_type == "text/event-stream");
+  if (stream_ok_ && stream_format_ == StreamFormat::kNdjson) {
+    page_->OnStreamStart(std::string(), "ollama:" + local_model_);
+  }
 }
 
 void NexusAssistantPageHandler::OnDataReceived(std::string_view data,
                                                base::OnceClosure resume) {
   stream_buffer_.append(data);
-  if (stream_is_sse_) {
+  if (stream_ok_ && stream_format_ == StreamFormat::kNdjson) {
+    size_t newline;
+    while ((newline = stream_buffer_.find('\n')) != std::string::npos) {
+      const std::string line = stream_buffer_.substr(0, newline);
+      stream_buffer_.erase(0, newline + 1);
+      DispatchNdjsonLine(line);
+    }
+  } else if (stream_ok_) {
     // Zdarzenia SSE rozdzielone pustym wierszem: `event: <typ>` i `data: <JSON>`.
     size_t newline;
     while ((newline = stream_buffer_.find('\n')) != std::string::npos) {
@@ -497,6 +564,31 @@ void NexusAssistantPageHandler::OnDataReceived(std::string_view data,
     stream_buffer_.resize(kMaxJsonBytes);
   }
   std::move(resume).Run();
+}
+
+void NexusAssistantPageHandler::DispatchNdjsonLine(std::string_view line) {
+  const std::optional<base::Value> data =
+      base::JSONReader::Read(line, base::JSON_PARSE_RFC);
+  if (!data || !data->is_dict() || stream_finished_) {
+    return;
+  }
+  const base::DictValue& dict = data->GetDict();
+  if (dict.FindString("error")) {
+    stream_finished_ = true;
+    page_->OnStreamError("local_error");
+    return;
+  }
+  if (const std::string* text = dict.FindStringByDottedPath("message.content");
+      text && !text->empty()) {
+    page_->OnStreamDelta(*text);
+  }
+  if (dict.FindBool("done").value_or(false)) {
+    stream_finished_ = true;
+    const std::string* reason = dict.FindString("done_reason");
+    page_->OnStreamDone(dict.FindInt("prompt_eval_count").value_or(0),
+                        dict.FindInt("eval_count").value_or(0),
+                        reason ? *reason : "stop");
+  }
 }
 
 void NexusAssistantPageHandler::DispatchSseEvent() {
@@ -534,12 +626,22 @@ void NexusAssistantPageHandler::DispatchSseEvent() {
 }
 
 void NexusAssistantPageHandler::OnComplete(bool success) {
-  if (!stream_is_sse_) {
+  if (!stream_ok_ && stream_format_ == StreamFormat::kNdjson) {
+    // Brak połączenia z Ollamą albo błąd modelu (np. model nie jest pobrany).
+    page_->OnStreamError(success ? "local_error" : "local_unavailable");
+  } else if (!stream_ok_) {
     // Błąd przed strumieniem (np. 429 quota_exceeded) — problem+json w treści.
     const std::optional<base::Value> problem =
         base::JSONReader::Read(stream_buffer_, base::JSON_PARSE_RFC);
     const std::string* code = FindString(problem, "code");
     page_->OnStreamError(code ? *code : (success ? "error" : "network"));
+  } else if (stream_format_ == StreamFormat::kNdjson && !stream_finished_ &&
+             !stream_buffer_.empty()) {
+    // Ostatni wiersz NDJSON bez końcowego znaku nowej linii.
+    DispatchNdjsonLine(stream_buffer_);
+    if (!stream_finished_) {
+      page_->OnStreamError(success ? "incomplete_response" : "network");
+    }
   } else if (!stream_finished_) {
     page_->OnStreamError(success ? "incomplete_response" : "network");
   }
@@ -558,6 +660,134 @@ void NexusAssistantPageHandler::CancelMessage() {
     stream_buffer_.clear();
     page_->OnStreamDone(0, 0, "cancelled");
   }
+}
+
+void NexusAssistantPageHandler::GetLocalModels(
+    GetLocalModelsCallback callback) {
+  auto request = std::make_unique<network::ResourceRequest>();
+  request->url = OllamaUrl().Resolve("/api/tags");
+  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
+  auto loader = network::SimpleURLLoader::Create(std::move(request),
+                                                 kLocalTrafficAnnotation);
+  loaders_.push_front(std::move(loader));
+  auto it = loaders_.begin();
+  (*it)->DownloadToString(
+      profile_->GetURLLoaderFactory().get(),
+      base::BindOnce(
+          [](base::WeakPtr<NexusAssistantPageHandler> handler,
+             PendingLoaders::iterator it, GetLocalModelsCallback callback,
+             std::optional<std::string> response_body) {
+            if (handler) {
+              handler->loaders_.erase(it);
+            }
+            std::vector<std::string> models;
+            const std::optional<base::Value> tags =
+                response_body ? base::JSONReader::Read(*response_body,
+                                                       base::JSON_PARSE_RFC)
+                              : std::nullopt;
+            const base::ListValue* items =
+                tags && tags->is_dict() ? tags->GetDict().FindList("models")
+                                        : nullptr;
+            if (!items) {
+              std::move(callback).Run(std::move(models), "local_unavailable");
+              return;
+            }
+            for (const base::Value& item : *items) {
+              const std::string* name =
+                  item.is_dict() ? item.GetDict().FindString("name") : nullptr;
+              if (name) {
+                models.push_back(*name);
+              }
+            }
+            std::move(callback).Run(std::move(models), std::nullopt);
+          },
+          weak_factory_.GetWeakPtr(), it, std::move(callback)),
+      kMaxJsonBytes);
+}
+
+void NexusAssistantPageHandler::SendLocalMessage(
+    const std::string& model,
+    std::vector<nexus_assistant::mojom::ChatMessagePtr> history,
+    const std::string& content,
+    nexus_assistant::mojom::Task task,
+    bool include_page,
+    const std::optional<std::string>& target_language) {
+  if (stream_loader_) {
+    page_->OnStreamError("busy");
+    return;
+  }
+  if (model.empty()) {
+    page_->OnStreamError("local_model_required");
+    return;
+  }
+  local_model_ = model;
+  base::ListValue messages;
+  for (const auto& message : history) {
+    // Strona przekazuje wyłącznie role rozmowy; instrukcje systemowe dodaje proces przeglądarki.
+    if (message->role != "user" && message->role != "assistant") {
+      continue;
+    }
+    messages.Append(base::DictValue()
+                        .Set("role", message->role)
+                        .Set("content", message->content));
+  }
+  messages.Append(base::DictValue().Set("role", "user").Set("content", content));
+  base::DictValue request;
+  request.Set("model", model);
+  request.Set("stream", true);
+  request.Set("messages", std::move(messages));
+  if (include_page || task != nexus_assistant::mojom::Task::kChat) {
+    ReadActiveTabText(base::BindOnce(
+        &NexusAssistantPageHandler::OnLocalPageText, weak_factory_.GetWeakPtr(),
+        std::move(request), task, target_language));
+    return;
+  }
+  StartLocalStream(std::move(request));
+}
+
+void NexusAssistantPageHandler::OnLocalPageText(
+    base::DictValue request,
+    nexus_assistant::mojom::Task task,
+    std::optional<std::string> target_language,
+    std::string title,
+    std::string url,
+    std::optional<std::string> text) {
+  if (!text || base::TrimWhitespaceASCII(*text, base::TRIM_ALL).empty()) {
+    page_->OnStreamError("page_unreadable");
+    return;
+  }
+  if (text->size() > kMaxPageTextChars) {
+    text->resize(kMaxPageTextChars);
+  }
+  std::string instruction =
+      task == nexus_assistant::mojom::Task::kSummarize ? kSummarizeInstruction
+      : task == nexus_assistant::mojom::Task::kTranslate
+          ? kTranslateInstruction
+          : kPageContextInstruction;
+  if (task == nexus_assistant::mojom::Task::kTranslate && target_language &&
+      !target_language->empty()) {
+    instruction += " Target language: " + *target_language + ".";
+  }
+  const std::string system = instruction + "\n\n# " +
+                             (title.empty() ? url : title) + "\n\n" + *text;
+  base::ListValue* messages = request.FindList("messages");
+  base::ListValue with_system;
+  with_system.Append(
+      base::DictValue().Set("role", "system").Set("content", system));
+  for (base::Value& message : *messages) {
+    with_system.Append(std::move(message));
+  }
+  request.Set("messages", std::move(with_system));
+  StartLocalStream(std::move(request));
+}
+
+void NexusAssistantPageHandler::StartLocalStream(base::DictValue request) {
+  auto resource = std::make_unique<network::ResourceRequest>();
+  resource->url = OllamaUrl().Resolve("/api/chat");
+  resource->headers.SetHeader(net::HttpRequestHeaders::kAccept,
+                              "application/x-ndjson");
+  BeginStream(std::move(resource), base::WriteJson(request).value_or("{}"),
+              StreamFormat::kNdjson, kLocalTrafficAnnotation);
 }
 
 void NexusAssistantPageHandler::OpenSignIn() {
