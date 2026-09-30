@@ -13,10 +13,10 @@ Ostatnia aktualizacja: 2026-09-30 (F5 zamknięta testem dwóch profili; F6, F7 z
 | F6 Cloud | ukończona | `nexus-cloud`: foldery, upload wieloczęściowy wznawialny, Range, wersje, kosz, linki (hasło, wygaśnięcie), kopie profilu, awatary (API wewnętrzne); SSE-S3 + ClamAV fail-closed (ADR-0024); 32 testy (PostgreSQL, MinIO z KMS, ClamAV — EICAR), pokrycie gałęzi 96,6%; OpenAPI 3.1, klient, obraz, CI |
 | F7 Assistant | ukończona | `nexus-copilot` (`@nexus/assistant-service`): brama modeli OpenAI, Anthropic, Gemini, OpenRouter, Ollama (własne adaptery SSE/NDJSON), model zapasowy, klucze użytkownika AES-256-GCM, limity miesięczne z planów, SSE z zapisem odpowiedzi przerwanych, podsumowanie i tłumaczenie, dokumenty PDF/DOCX/HTML; ADR-0025; 35 testów (PostgreSQL + atrapy formatów przewodowych dostawców), pokrycie gałęzi 98,3%; OpenAPI 3.1, klient, obraz, CI |
 | F8 Rdzeń przeglądarki | w toku | `linux_x64_dev` zbudowany; łatka 0005 — panel boczny asystenta (ADR-0028, test `test/e2e/assistant-panel.mjs`); łatka 0004 — tożsamość updatera (ADR-0027); branding nakładki (BRANDING, ikony ADR-0019) — `--version` = „Nexus One 154.0.8037.57”; łatki 0001 (adresy usług z GN) i 0002 (`chrome://nexus-signin`: Lit + Mojo, zasilenie konta `kSync`, fraza synchronizacji, ADR-0026); test bramki F5 `test/e2e/sync-two-profiles.mjs`; alias `nexus://` i logowanie passkey/OAuth — F9 |
-| F9 WebUI | nie rozpoczęta | |
+| F9 WebUI | w toku | alias `nexus://` (łatka 0006, ADR-0029, test `test/e2e/nexus-scheme.mjs`); tryb lokalny asystenta z Ollamą na pętli zwrotnej, bez konta (AS-4, ADR-0030, test `test/e2e/assistant-local.mjs`) |
 | F10 Bezpieczeństwo | w toku | `scripts/security-scan.sh` (gitleaks, osv-scanner, govulncheck, semgrep, hadolint, checkov, trivy); ustalenia S1–S7 i poprawki w `docs/security/przeglad-f10.md`: obrazy bez npm, esbuild ≥ 0.25, HEALTHCHECK serwera aktualizacji, blokada prób hasła linków Cloud |
 | F11 Wydajność | nie rozpoczęta | |
-| F12 CI/CD | nie rozpoczęta | |
+| F12 CI/CD | w toku | CI repozytoriów usług i `nexus-infra`; Terraform — warstwa wdrożenia na klaster (ADR-0032, `terraform validate` w CI); moduł dostawcy chmury po wskazaniu infrastruktury (B8) |
 | F13 Dokumentacja | nie rozpoczęta | |
 | F14 Walidacja | nie rozpoczęta | |
 
@@ -47,6 +47,8 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 
 ## Następny krok
 
-1. F8: sidebar asystenta i Workspaces, profile, klient updatera (branding `chrome/updater`, klucz CUP), warianty GN.
+1. F8: nazwa produktu w napisach interfejsu — `chrome://version` i okna dialogowe pokazują „Chromium”, bo
+   `IDS_PRODUCT_NAME` i pokrewne pochodzą z `chrome/app/chromium_strings.grd` (BRANDING zmienia tylko metadane
+   binarki); nadpisanie napisów z tłumaczeniami. Dalej: Workspaces, profile (prywatny, firmowy, rodzinny).
 2. F9: alias `nexus://`, strony WebUI (New Tab, Settings, Assistant, Cloud), logowanie passkey/OAuth przez portal.
 3. F12: Terraform (klaster, bazy, S3, DNS), publikacja katalogu wydań z CI do serwera aktualizacji.
