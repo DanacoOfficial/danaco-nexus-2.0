@@ -27,6 +27,29 @@
   (`ollama serve`, model pobrany poleceniem `ollama pull`). Rozmowa nie opuszcza urządzenia, nie wymaga konta
   i nie jest zapisywana po zamknięciu panelu.
 
+## Panel boczny
+
+- Na pasku narzędzi są przyciski paneli: zakładki, lista czytelnicza, asystent i panel Nexus. Każdy przycisk można
+  przypiąć albo odpiąć, a szerokość panelu zmienia się przez przeciągnięcie jego krawędzi.
+- Skróty: `Alt+Shift+K` otwiera i zamyka panel asystenta, `Alt+Shift+S` panel Nexus.
+- Panel Nexus ma cztery sekcje:
+  - **Historia** — ostatnio odwiedzone strony i wyszukiwanie w historii tego urządzenia;
+  - **Chmura** — foldery i pliki Nexus Cloud; kliknięcie pliku pobiera go do folderu pobranych;
+  - **Notatki** — notatki w formacie Markdown zapisywane w chmurze w folderze `Nexus/Notatki`; każdy zapis
+    tworzy nową wersję pliku, więc poprzednią treść można przywrócić w portalu;
+  - **Kolekcje** — listy stron zapisywane w folderze `Nexus/Kolekcje`; „Dodaj bieżącą kartę” dopisuje otwartą
+    stronę do wybranej kolekcji.
+- Chmura, notatki i kolekcje wymagają zalogowania do konta Nexus. Historia działa bez konta.
+- W sekcji **Chmura** lista „Pobrane” pokazuje ostatnio pobrane pliki. „Zapisz w chmurze” wysyła plik do folderu
+  `Nexus/Pobrane`.
+- **Kopia zapasowa profilu** (sekcja Chmura) zawiera zakładki, wybrane ustawienia (strona startowa, wygląd, język,
+  prywatność) i listę rozszerzeń. Nie zawiera haseł, ciasteczek ani historii — te dane przenosi synchronizacja.
+  - Kopia jest szyfrowana frazą synchronizacji. Frazę trzeba wpisać przy tworzeniu i przywracaniu kopii.
+    Bez frazy kopii nie da się odczytać, także obsłudze Nexus.
+  - „Przywróć” dodaje zakładki z kopii do osobnego folderu i ustawia zapisane ustawienia. Rozszerzenia z kopii
+    są wymienione z przyciskiem „Zainstaluj” (Chrome Web Store).
+  - Nexus Cloud przechowuje 5 ostatnich kopii dla każdej pary urządzenie — profil.
+
 ## Workspaces
 
 - `nexus://workspaces` pokazuje zapisane grupy kart. „Zapisz karty tego okna” tworzy workspace z kart okna,
@@ -36,7 +59,8 @@
 ## Profile: prywatny, firmowy, rodzinny
 
 - **Firmowy**: konto należy do organizacji. Organizacja może ustawić zasady przeglądarki, np. blokowane
-  adresy, tryb incognito czy menedżer haseł. Strona nowej karty pokazuje „Profil firmowy” i nazwę organizacji.
+  adresy, tryb incognito, menedżer haseł albo rozszerzenia instalowane obowiązkowo z Chrome Web Store
+  (portal: Organizacje → Zasady przeglądarki). Strona nowej karty pokazuje „Profil firmowy” i nazwę organizacji.
 - **Rodzinny**: rodzic tworzy rodzinę w portalu (sekcja Rodzina) i zaprasza dziecko e-mailem. Dziecko przyjmuje
   zaproszenie na swoim koncie. Rodzic wybiera tryb „Tylko dozwolone strony” albo „Wszystkie strony poza
   zablokowanymi” i bezpieczne wyszukiwanie. W przeglądarce zalogowanej kontem dziecka zasady obowiązują od
