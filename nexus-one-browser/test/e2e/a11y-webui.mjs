@@ -1,5 +1,6 @@
 // Nexus One — audyt dostępności stron Nexus (NF-4: WCAG 2.2 AA, brak naruszeń axe o wadze serious/critical).
-// Strony: nowa karta, Workspaces, logowanie, panel asystenta — w motywie jasnym i ciemnym.
+// Strony: nowa karta, Workspaces, logowanie, panel asystenta, panel Nexus oraz jego pełne strony nexus://cloud
+// i nexus://collections — w motywie jasnym i ciemnym.
 //
 // Użycie: node a11y-webui.mjs <binarka chrome>
 
@@ -18,6 +19,9 @@ const PAGES = [
   'chrome://nexus-workspaces/',
   'chrome://nexus-signin/',
   'chrome://nexus-assistant.top-chrome/',
+  'chrome://nexus-sidebar.top-chrome/',
+  'chrome://cloud/',
+  'chrome://collections/',
 ];
 
 // Audyt w cieniu komponentów Lit: axe obsługuje shadow DOM, reguły WCAG 2.x A/AA oraz 2.2 AA.
