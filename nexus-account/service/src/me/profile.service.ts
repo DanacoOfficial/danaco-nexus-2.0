@@ -4,6 +4,7 @@ import { DATABASE, type Database } from '../database/database.module.js';
 import { passkeys, subscriptions, users } from '../database/schema.js';
 import { DomainError } from '../common/problem.js';
 import { TotpService } from '../auth/totp.service.js';
+import { DELETION_GRACE_DAYS } from '../privacy/privacy.service.js';
 
 @Injectable()
 export class ProfileService {
@@ -37,7 +38,12 @@ export class ProfileService {
       plan: row.plan ?? 'free',
       hasPassword: user.passwordHash !== null,
       mfa: { totp: await this.totp.isEnabled(userId), passkeys: Number(passkeyCount?.value ?? 0) },
-      deletionScheduledAt: user.deletionRequestedAt?.toISOString() ?? null,
+      deletionScheduledAt:
+        user.deletionRequestedAt === null
+          ? null
+          : new Date(
+              user.deletionRequestedAt.getTime() + DELETION_GRACE_DAYS * 24 * 3600 * 1000,
+            ).toISOString(),
       createdAt: user.createdAt.toISOString(),
     };
   }
