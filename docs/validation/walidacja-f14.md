@@ -18,7 +18,7 @@ Każde wymaganie PRD ma polecenie, które potwierdza jego spełnienie, albo wska
 | CL-1..CL-3 | testy Cloud (35), ClamAV EICAR, SSE-KMS | spełnione; CL-3 w przeglądarce: `cloud-backup.mjs` — zapis pobranego pliku w `Nexus/Pobrane`, kopia profilu szyfrowana frazą synchronizacji (NXBK1), odrzucenie błędnej frazy, przywrócenie zakładek i ustawień (ADR-0040); `nexus_unittests` — format NXBK1 |
 | AS-1..AS-4 | testy Assistant (36), `assistant-panel.mjs`, `assistant-local.mjs` | spełnione; prawdziwi dostawcy — B5 |
 | NF-1 zimny start | `perf-metrics.mjs` | spełnione: 243 ms w budowie `linux_x64_perf` (Edge 289 ms; budżet 2000 ms) |
-| NF-2 nowa karta | `newtab.mjs` (FCP) | 44–52 ms (budżet 300 ms) |
+| NF-2 nowa karta | `newtab.mjs`, `perf-metrics.mjs` (FCP) | spełnione: 40 ms w budowie `linux_x64_perf` (Edge 420 ms), 44–80 ms w budowie deweloperskiej (budżet 300 ms) |
 | NF-3 pamięć | `perf-metrics.mjs` na Nexus One i Microsoft Edge 1:1 | spełnione: 640 MB PSS w budowie `linux_x64_perf` (optymalizacje wydania) wobec 945 MB Edge (−32%); budowa deweloperska 1004 MB (`docs/performance/pomiary-f11.md`) |
 | NF-4 WCAG 2.2 AA | testy axe design systemu i portalu; `a11y-webui.mjs` (strony WebUI z panelem Nexus i stronami Cloud i Collections, motyw jasny i ciemny) | spełnione: 0 naruszeń serious/critical |
 | NF-5 ASVS L2, zero High/Critical | `scripts/security-scan.sh`, `scripts/dast/run-zap.mjs` | spełnione po poprawkach S1–S11 (DAST uwierzytelniony Account i Assistant) |
