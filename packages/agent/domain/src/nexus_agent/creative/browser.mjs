@@ -225,7 +225,8 @@ async function zapewnijKarte(urzadzenie = "komputer") {
   await zajmijGniazdo();
   try {
     przegladarka = await chromium.launch({
-      args: ["--no-sandbox"],
+      // Pośrednik obejmuje tylko TCP: WebRTC nie może wysyłać UDP (STUN) z pominięciem pośrednika.
+      args: ["--no-sandbox", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"],
       // Cały ruch przez pośrednika sieci z kontrolą adresu; <-loopback> zabiera domyślne
       // omijanie pośrednika dla localhost i 127.0.0.1, więc adresy własne serwera też są odrzucane.
       ...(PROXY ? { proxy: { server: PROXY, bypass: "<-loopback>" } } : {}),
