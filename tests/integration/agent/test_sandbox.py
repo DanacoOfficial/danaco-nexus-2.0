@@ -279,7 +279,7 @@ def _sprawdz_wglad(wyjscie: str, *zamontowane: Path) -> None:
 
 def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
     """Proces CLI agenta: ta sama piaskownica, którą buduje ``_run_cli``."""
-    from nexus.agent.runner import cli_environment, cli_w_piaskownicy
+    from nexus.agent.runner import cli_environment, cli_w_piaskownicy, katalog_cli
 
     monkeypatch.setenv(*ZMIENNA_SERWERA)
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
@@ -297,7 +297,62 @@ def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> Non
     )
     assert potok is None, "bez pliku z tokenem nie ma czego przekazywać"
     wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
-    _sprawdz_wglad(wynik.stdout + wynik.stderr, projekt, run_dir, gniazda, settings.claude_profile_dir)
+    # Katalog wersji CLI wchodzi do piaskownicy tylko do odczytu, pod swoją ścieżką: jego droga
+    # (/danaco/uslugi/claude/wersje) jest widoczna, ale nic poza nim.
+    _sprawdz_wglad(
+        wynik.stdout + wynik.stderr,
+        projekt,
+        run_dir,
+        gniazda,
+        settings.claude_profile_dir,
+        katalog_cli(settings),
+    )
+
+
+def test_z_piaskownicy_cli_widac_z_uslug_tylko_katalog_wersji_cli(tmp_path: Path) -> None:
+    """Z ``/danaco/uslugi`` widać wyłącznie drogę do katalogu wersji CLI, a w nim to, co leży na serwerze.
+
+    Rodzeństwo (inna wersja, skrypty aktualizacji, wtyczki, ``bin``) i pozostałe usługi
+    (PostgreSQL, Qdrant, Caddy…) nie istnieją; sam katalog wersji jest tylko do odczytu.
+    """
+    from nexus.agent.runner import cli_environment, cli_w_piaskownicy, katalog_cli
+
+    settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
+    katalog = katalog_cli(settings)
+    uslugi = Path("/danaco/uslugi")
+    if not katalog.is_relative_to(uslugi) or not katalog.is_dir():
+        pytest.skip("CLI nie leży w /danaco/uslugi na tym systemie")
+    projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
+    for dir_ in (settings.claude_profile_dir, projekt, run_dir, gniazda):
+        dir_.mkdir(parents=True)
+    droga = katalog.relative_to(uslugi).parts
+    katalogi = " ".join(str(uslugi.joinpath(*droga[:i])) for i in range(1, len(droga) + 1))
+    skrypt = (
+        f'for d in /danaco/uslugi {katalogi}; do echo "LS $d: $(ls -A "$d" | tr "\\n" " ")"; done; '
+        f'touch "{katalog}/proba-zapisu" 2>/dev/null && echo ZAPIS-W-CLI; echo KONIEC'
+    )
+    polecenie, srodowisko, _ = cli_w_piaskownicy(
+        settings,
+        ["/usr/bin/bash", "-c", skrypt],
+        cli_environment(settings, run_dir, code=True),
+        cwd=projekt,
+        run_dir=run_dir,
+        katalog_gniazda=gniazda,
+        lacze=None,
+    )
+    wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    wyjscie = wynik.stdout + wynik.stderr
+    assert "KONIEC" in wyjscie and "ZAPIS-W-CLI" not in wyjscie, wyjscie
+    widoczne = {
+        wiersz.removeprefix("LS ").partition(": ")[0]: set(wiersz.partition(": ")[2].split())
+        for wiersz in wyjscie.splitlines()
+        if wiersz.startswith("LS ")
+    }
+    oczekiwane = {"/danaco/uslugi": {droga[0]}}
+    for i in range(1, len(droga)):
+        oczekiwane[str(uslugi.joinpath(*droga[:i]))] = {droga[i]}
+    oczekiwane[str(katalog)] = {wpis.name for wpis in katalog.iterdir()}
+    assert widoczne == oczekiwane, wyjscie
 
 
 def test_z_terminala_kod_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
