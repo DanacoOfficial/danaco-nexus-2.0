@@ -45,7 +45,7 @@ const METODY_CDP = new Set([
   "Runtime.enable", "Runtime.disable", "Runtime.callFunctionOn",
   "Network.enable", "Network.disable",
   "DOM.enable", "DOM.disable", "DOM.getDocument", "DOM.querySelector", "DOM.pushNodesByBackendIdsToFrontend",
-  "DOM.describeNode", "DOM.getOuterHTML", "DOM.getBoxModel", "DOM.resolveNode",
+  "DOM.describeNode", "DOM.getOuterHTML", "DOM.getBoxModel", "DOM.resolveNode", "DOM.getNodeForLocation",
   "Overlay.enable", "Overlay.disable", "Overlay.setInspectMode", "Overlay.hideHighlight",
   "CSS.enable", "CSS.disable", "CSS.getComputedStyleForNode",
 ]);
