@@ -21,6 +21,35 @@ erDiagram
   organizations ||--o{ sso_connections : ""
   users ||--o{ email_tokens : "weryfikacja, reset"
   users ||--o{ data_exports : "RODO"
+  families ||--o{ family_members : "ADR-0037"
+  users ||--o| family_members : "co najwyżej jedna rodzina"
+  families ||--o{ family_invitations : ""
+  users ||--o| child_settings : "ustawienia dziecka"
+  organizations ||--o| organization_browser_policies : "zasady Chromium"
+  family_members {
+    uuid family_id FK
+    uuid user_id PK
+    text role "parent, child"
+  }
+  family_invitations {
+    text token_hash PK
+    uuid family_id FK
+    citext email
+    text role
+    timestamptz expires_at
+    timestamptz accepted_at
+  }
+  child_settings {
+    uuid user_id PK
+    text mode "allowlist, blocklist"
+    text_array allowed_sites
+    text_array blocked_sites
+    boolean safe_search
+  }
+  organization_browser_policies {
+    uuid organization_id PK
+    jsonb policies "podzbiór zasad Chromium"
+  }
   users {
     uuid id PK
     citext email UK
