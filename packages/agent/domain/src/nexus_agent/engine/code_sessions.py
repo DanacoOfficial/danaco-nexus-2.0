@@ -145,13 +145,15 @@ async def galaz_projektu(settings: Settings, root: Path) -> str:
 
 
 def _wyklucz_katalog_sesji(root: Path) -> None:
-    """Dopisuje ``.nexus-sesje/`` do lokalnych wykluczeń repozytorium (poza historią i poza ``git status``)."""
+    """Dopisuje ``.nexus-sesje/`` do lokalnych wykluczeń repozytorium (poza historią i ``git status``)."""
     plik = root / ".git" / "info" / "exclude"
     plik.parent.mkdir(parents=True, exist_ok=True)
     tresc = plik.read_text(encoding="utf-8") if plik.is_file() else ""
     wpis = f"{KATALOG_SESJI}/"
     if wpis not in tresc.splitlines():
-        plik.write_text(tresc + ("" if not tresc or tresc.endswith("\n") else "\n") + wpis + "\n", encoding="utf-8")
+        plik.write_text(
+            tresc + ("" if not tresc or tresc.endswith("\n") else "\n") + wpis + "\n", encoding="utf-8"
+        )
 
 
 async def utworz_drzewo(settings: Settings, root: Path, identyfikator: uuid.UUID) -> dict[str, str]:
@@ -193,9 +195,7 @@ async def usun_drzewo(settings: Settings, root: Path, meta: Mapping[str, Any] | 
                 await git(settings, root, "branch", "-D", galaz)
 
 
-async def scal(
-    settings: Settings, root: Path, meta: Mapping[str, Any], tytul: str
-) -> dict[str, Any]:
+async def scal(settings: Settings, root: Path, meta: Mapping[str, Any], tytul: str) -> dict[str, Any]:
     """Scala gałąź sesji do gałęzi projektu (``merge --no-ff``); przy konflikcie przerywa i podaje pliki.
 
     Niezatwierdzone zmiany w drzewie sesji są najpierw zatwierdzane, żeby scalenie objęło
@@ -219,15 +219,18 @@ async def scal(
             kod, _, blad = await git(settings, cel, "commit", "-q", "-m", f"Zmiany sesji „{tytul}”")
             if kod != 0:
                 raise SesjaError(f"Nie udało się zatwierdzić zmian sesji: {blad[-200:] or 'błąd git'}")
-        kod, _, blad = await git(
-            settings, root, "merge", "--no-ff", "-m", f"Scalenie sesji „{tytul}”", galaz
-        )
+        kod, _, blad = await git(settings, root, "merge", "--no-ff", "-m", f"Scalenie sesji „{tytul}”", galaz)
         if kod == 0:
             return {"scalono": True, "konflikty": [], "galaz": galaz, "galaz_bazowa": baza}
         _, lista, _ = await git(settings, root, "diff", "--name-only", "--diff-filter=U", "-z")
         konflikty = [sciezka for sciezka in lista.split("\x00") if sciezka]
         await git(settings, root, "merge", "--abort")
-        wynik: dict[str, Any] = {"scalono": False, "konflikty": konflikty, "galaz": galaz, "galaz_bazowa": baza}
+        wynik: dict[str, Any] = {
+            "scalono": False,
+            "konflikty": konflikty,
+            "galaz": galaz,
+            "galaz_bazowa": baza,
+        }
         if not konflikty:
             wynik["komunikat"] = (
                 "Scalenie się nie powiodło – zmiany w katalogu projektu kolidują ze scalanymi plikami. "

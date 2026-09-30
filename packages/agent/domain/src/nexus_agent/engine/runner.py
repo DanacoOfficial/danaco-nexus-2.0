@@ -40,9 +40,8 @@ from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
 from nexus import dopiski
-from nexus.agent import konta, most_mcp, piaskownica, posrednik_sieci
+from nexus.agent import konta, most_mcp, piaskownica, posrednik_sieci, sesje_kodu
 from nexus.agent.prompt import SUBAGENT_PROMPT, system_prompt
-from nexus.agent import sesje_kodu
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.config import Settings
 from nexus.db import (

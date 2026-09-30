@@ -441,7 +441,11 @@ async def send_message(
         return dolaczona
     # Kod: druga sesja we wspólnym drzewie projektu nie pisze, gdy inna właśnie pracuje (7.6).
     meta_rozmowy = conversation.meta or {}
-    if meta_rozmowy.get("mode") == "code" and meta_rozmowy.get("workspace") and not meta_rozmowy.get("drzewo"):
+    if (
+        meta_rozmowy.get("mode") == "code"
+        and meta_rozmowy.get("workspace")
+        and not meta_rozmowy.get("drzewo")
+    ):
         pracujaca = await sesje_kodu.blokujaca_sesja(
             database, owner, str(meta_rozmowy["workspace"]), pomin=conversation_id
         )
