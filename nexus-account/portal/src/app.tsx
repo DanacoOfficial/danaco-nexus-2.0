@@ -20,6 +20,7 @@ import { SessionsPage } from './pages/account/sessions.tsx';
 import { SubscriptionPage } from './pages/account/subscription.tsx';
 import { PrivacyPage } from './pages/account/privacy.tsx';
 import { OrganizationPage, OrganizationsPage } from './pages/account/organizations.tsx';
+import { FamilyAcceptPage, FamilyPage } from './pages/account/family.tsx';
 
 function Restoring() {
   const { t } = useI18n();
@@ -82,6 +83,7 @@ export function PortalRoutes() {
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/oauth/complete" element={<OAuthCompletePage />} />
+      <Route path="/family/accept" element={<FamilyAcceptPage />} />
       <Route
         element={
           <RequireSession>
@@ -96,6 +98,7 @@ export function PortalRoutes() {
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="organizations" element={<OrganizationsPage />} />
         <Route path="organizations/:id" element={<OrganizationPage />} />
+        <Route path="family" element={<FamilyPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

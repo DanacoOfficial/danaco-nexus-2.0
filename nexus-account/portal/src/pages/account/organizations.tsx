@@ -6,6 +6,7 @@ import { FormError, ResourceView } from '../../components.tsx';
 import { useAction, useResource } from '../../hooks.ts';
 import { useI18n } from '../../i18n.tsx';
 import { useSession } from '../../session.tsx';
+import { BrowserPoliciesCard } from './browser-policies.tsx';
 
 export function OrganizationsPage() {
   const { t } = useI18n();
@@ -326,6 +327,7 @@ export function OrganizationPage() {
               />
             </Card>
           ) : null}
+          {isAdmin ? <BrowserPoliciesCard organizationId={id} /> : null}
         </>
       )}
     </ResourceView>

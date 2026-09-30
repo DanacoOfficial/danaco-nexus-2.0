@@ -11,6 +11,7 @@ const SECTIONS = [
   'subscription',
   'privacy',
   'organizations',
+  'family',
 ] as const;
 
 export function AccountLayout() {
