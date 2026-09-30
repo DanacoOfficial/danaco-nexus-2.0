@@ -40,6 +40,8 @@ SERVER_NAME = "nexus"
 PROGRESS_MIN_INTERVAL = 0.7
 # Claude Code przekazuje identyfikator wywołania narzędzia w ``_meta`` żądania MCP – dzięki
 # niemu postęp równoległych wywołań (np. kilku podagentów) trafia do właściwego elementu.
+#: Zmienna środowiska serwera MCP: „1” = konto próbne (gość). Ustawia ją runner.
+ZMIENNA_KONTO_PROBNE = "NEXUS_KONTO_PROBNE"
 TOOL_USE_ID_META = "claudecode/toolUseId"
 
 
@@ -73,6 +75,8 @@ class ToolServer:
         self._conversation_id = uuid.UUID(conversation) if conversation else None
         wlasciciel = os.environ.get("NEXUS_OWNER_ID", "")
         self._owner_id = uuid.UUID(wlasciciel) if wlasciciel else ADMIN_OWNER
+        # Runner ustalił raz na przebieg, czy to konto próbne (``pulapy.czy_gosc``).
+        self._gosc = os.environ.get(ZMIENNA_KONTO_PROBNE, "") == "1"
         self._files = FileService(self._database, FileStorage(self._settings.files_dir), self._owner_id)
         self._cancel = threading.Event()
         self._events = EventBus(self._settings.redis_url)
@@ -118,6 +122,7 @@ class ToolServer:
                 self._files.mark_indexed(file_id), loop
             ).result(),
             owner_id=self._owner_id,
+            gosc=self._gosc,
             zdarzenie=lambda typ, dane: asyncio.run_coroutine_threadsafe(
                 self.emit(typ, {**base, **dane}), loop
             ).result(),

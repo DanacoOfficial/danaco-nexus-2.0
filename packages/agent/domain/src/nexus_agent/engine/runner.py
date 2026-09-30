@@ -244,6 +244,8 @@ class RunOptions:
     #: Katalog ``.git`` projektu, gdy sesja pracuje w osobnym drzewie roboczym (``git worktree``):
     #: drzewo trzyma w nim tylko wskaźnik, a obiekty i gałęzie leżą w repozytorium projektu.
     git_projektu: Path | None = None
+    #: Konto próbne (gość) — ustalone raz na przebieg; steruje podpowiedzią systemową i serwerem MCP.
+    gosc: bool = False
 
 
 def tool_display_name(name: str) -> str:
@@ -354,11 +356,14 @@ def _korzen_kodu() -> str:
     return str(Path(nexus_pakiet.__file__).resolve().parents[1])
 
 
-def mcp_config(run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid.UUID) -> dict[str, Any]:
+def mcp_config(
+    run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid.UUID, gosc: bool = False
+) -> dict[str, Any]:
     """Konfiguracja serwera MCP narzędzi dla jednego zadania.
 
     ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
-    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera.
+    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``NEXUS_KONTO_PROBNE=1``
+    mówi narzędziom, że konto jest kontem próbnym (gość) — runner ustala to raz na przebieg.
     """
     korzen = _korzen_kodu()
     biezaca_sciezka = os.environ.get("PYTHONPATH", "")
@@ -373,25 +378,35 @@ def mcp_config(run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid.UUI
                     "NEXUS_RUN_ID": str(run_id),
                     "NEXUS_CONVERSATION_ID": str(conversation_id),
                     "NEXUS_OWNER_ID": str(owner_id),
+                    **({"NEXUS_KONTO_PROBNE": "1"} if gosc else {}),
                 },
             }
         }
     }
 
 
-def srodowisko_mcp(run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid.UUID) -> dict[str, str]:
+def srodowisko_mcp(
+    run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid.UUID, gosc: bool = False
+) -> dict[str, str]:
     """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
     To środowisko serwera, a nie procesu CLI: narzędzia potrzebują bazy danych i magazynu
-    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują.
+    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują; ``NEXUS_KONTO_PROBNE``
+    ustawione na „1” oznacza konto próbne (gościa). Wartość dziedziczona z procesu serwera nie
+    może podnieść uprawnień, więc bez gościa zmienna jest zawsze usuwana.
     """
-    return {
+    srodowisko = {
         **os.environ,
         **piaskownica.sekrety_dla_procesu_mcp(),
         "NEXUS_RUN_ID": str(run_id),
         "NEXUS_CONVERSATION_ID": str(conversation_id),
         "NEXUS_OWNER_ID": str(owner_id),
     }
+    if gosc:
+        srodowisko["NEXUS_KONTO_PROBNE"] = "1"
+    else:
+        srodowisko.pop("NEXUS_KONTO_PROBNE", None)
+    return srodowisko
 
 
 #: Zmienne, których proces CLI naprawdę potrzebuje w piaskownicy.
@@ -626,7 +641,12 @@ def build_command(
         "--model",
         settings.claude_model,
         "--system-prompt",
-        system_prompt(settings.claude_subagents, settings.claude_web_tools, settings.agenci_max_podagentow),
+        system_prompt(
+            settings.claude_subagents,
+            settings.claude_web_tools,
+            settings.agenci_max_podagentow,
+            gosc=options.gosc,
+        ),
         "--mcp-config",
         str(mcp_config_path),
         "--strict-mcp-config",
@@ -982,14 +1002,16 @@ class AgentRunner:
         odmowa = False
         wznowienie = False
         # Konto próbne może mieć krótszy limit czasu zadania (NEXUS_GOSC_RUN_TIMEOUT_*).
-        timeout = run_timeout_minutes(self._settings, mode, await pulapy.czy_gosc(self._db, state.owner_id))
+        # Wynik „gość” liczy się raz na przebieg: limit czasu, podpowiedź systemowa i serwer MCP.
+        gosc = await pulapy.czy_gosc(self._db, state.owner_id)
+        timeout = run_timeout_minutes(self._settings, mode, gosc)
         # Limit liczy się od pierwszego startu: powrót do kolejki po restarcie go nie odnawia.
         pozostalo_s = timeout * 60 - _sekundy_od(run.started_at)
         await self.emit(run_id, "run.started", {"mode": mode} if mode != "chat" else {})
         try:
             if pozostalo_s <= 0:
                 raise RunTimedOut
-            options = self._options(mode, meta, state.voice, state.owner_id)
+            options = self._options(mode, meta, state.voice, state.owner_id, gosc)
             if run.wznowienia:
                 prompt = PROMPT_WZNOWIENIA
             else:
@@ -1147,7 +1169,9 @@ class AgentRunner:
             usage.get("output_tokens", "-"),
         )
 
-    def _options(self, mode: str, meta: dict[str, Any], voice: bool, owner: uuid.UUID) -> RunOptions:
+    def _options(
+        self, mode: str, meta: dict[str, Any], voice: bool, owner: uuid.UUID, gosc: bool = False
+    ) -> RunOptions:
         workspace = None
         if mode == "code":
             # Projekt musi należeć do konta rozmowy — API to sprawdza, ale tu agent dostaje
@@ -1167,9 +1191,13 @@ class AgentRunner:
                 raise BladZlecenia(str(blad)) from blad
             if drzewo is not None:
                 return RunOptions(
-                    mode=mode, workspace=drzewo, voice=voice, git_projektu=workspace.resolve() / ".git"
+                    mode=mode,
+                    workspace=drzewo,
+                    voice=voice,
+                    git_projektu=workspace.resolve() / ".git",
+                    gosc=gosc,
                 )
-        return RunOptions(mode=mode, workspace=workspace, voice=voice)
+        return RunOptions(mode=mode, workspace=workspace, voice=voice, gosc=gosc)
 
     async def _session_for(
         self, state: _RunState, conversation: Conversation | None
@@ -1343,7 +1371,7 @@ class AgentRunner:
             # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
             # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
             most = most_mcp.MostMcp(
-                run_dir, srodowisko_mcp(state.run_id, state.conversation_id, state.owner_id)
+                run_dir, srodowisko_mcp(state.run_id, state.conversation_id, state.owner_id, options.gosc)
             )
             await most.start()
             config_path.write_text(
@@ -1371,7 +1399,8 @@ class AgentRunner:
                 raise
         else:
             config_path.write_text(
-                json.dumps(mcp_config(state.run_id, state.conversation_id, state.owner_id)), encoding="utf-8"
+                json.dumps(mcp_config(state.run_id, state.conversation_id, state.owner_id, options.gosc)),
+                encoding="utf-8",
             )
         try:
             if lacze is not None:
