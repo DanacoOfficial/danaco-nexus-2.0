@@ -140,6 +140,15 @@ def test_indeks_nie_obiecuje_tego_czego_run_program_nie_uruchomi(rejestr: Path) 
     assert programy_serwera.liczba_programow() == 4
 
 
+def test_program_bez_dzialajacego_trybu_ma_powod_odmowy_a_usuniete_wpisy_nie_zostaja_w_wykazach() -> None:
+    """linkicc nie buduje device linku w tej kompilacji — odmowa z powodem; wpisy usunięte z rejestru
+    (rust-gdbgui, ct2-openai-gpt2-converter) nie zostawiają śladu w wykazach odmów i nazw zastępczych."""
+    assert "Transform creation failed" in programy_serwera.uruchamialny("linkicc")
+    assert programy_serwera.dostep("linkicc").startswith("niedostępne:")
+    assert "rust-gdbgui" not in programy_serwera.NIEURUCHAMIALNE
+    assert "ct2-openai-gpt2-converter" not in programy_serwera.ZASTEPCZE
+
+
 def test_serwer_poczty_jest_ukryty_przed_agentem(rejestr: Path) -> None:
     """Stalwart i stalwart-cli to obsługa serwera poczty (plan W3c pkt 7): poza indeksem i run_program."""
     assert "stalwart" not in programy_serwera.indeks_dla_instrukcji()
