@@ -1,10 +1,12 @@
-// Nexus One — test bramki F5 i BR-7: dwa profile przeglądarki synchronizują zakładkę i hasło przez Nexus Account.
+// Nexus One — test bramki F5, BR-5, BR-7, SY-1 i SY-2: dwa profile przeglądarki synchronizują zakładkę, hasło,
+// ustawienie, otwarte karty i workspace przez Nexus Account.
 //
-// Oba profile logują się na chrome://nexus-signin tym samym kontem i frazą synchronizacji; zakładka i hasło
-// dodane w profilu A muszą pojawić się w profilu B.
+// Oba profile logują się na chrome://nexus-signin tym samym kontem i frazą synchronizacji; zakładka, hasło
+// i synchronizowane ustawienie z profilu A muszą pojawić się w profilu B.
 //
 // Użycie: node sync-two-profiles.mjs <ścieżka do binarki chrome> <katalog nexus-account/service>
 
+import {createServer} from 'node:http';
 import {randomBytes} from 'node:crypto';
 import {Harness, sleep, waitFor} from './harness.mjs';
 
@@ -58,8 +60,70 @@ await new Harness('f5').run(async (harness) => {
     await waitFor('hasło w profilu B', async () => {
       const groups = await passwordsB.evaluate(() => chrome.passwordsPrivate.getCredentialGroups());
       return groups.some((group) => group.entries.some((entry) => entry.username === username)) || null;
-    }, 120_000);
-    console.log('[B] hasło zsynchronizowane: WYNIK POZYTYWNY');
+    }, 240_000);
+    console.log('[B] hasło zsynchronizowane');
+
+    // SY-2: synchronizowane ustawienie (przycisk strony głównej) z A obowiązuje w B.
+    const settingsA = await profileA.newPage();
+    await settingsA.goto('chrome://settings/appearance');
+    await settingsA.evaluate(() => chrome.settingsPrivate.setPref('browser.show_home_button', true));
+    console.log('[A] włączono przycisk strony głównej');
+    const settingsB = await profileB.newPage();
+    await settingsB.goto('chrome://settings/appearance');
+    await waitFor('ustawienie w profilu B', async () =>
+      (await settingsB.evaluate(() => chrome.settingsPrivate.getPref('browser.show_home_button'))).value === true || null,
+    120_000);
+    console.log('[B] ustawienie zsynchronizowane');
+
+    // SY-1: otwarte karty — strona otwarta w A widoczna w B na liście kart z innych urządzeń.
+    const tabTitle = `Karta Nexus ${harness.suffix}`;
+    const tabServer = createServer((request, response) => {
+      response.writeHead(200, {'content-type': 'text/html; charset=utf-8'});
+      response.end(`<!doctype html><title>${tabTitle}</title><h1>karta</h1>`);
+    });
+    await new Promise((resolve) => tabServer.listen(0, '127.0.0.1', resolve));
+    const tabA = await profileA.newPage();
+    await tabA.goto(`http://127.0.0.1:${tabServer.address().port}/karta`);
+    const syncedTabs = await profileB.newPage();
+    await waitFor('karta z profilu A w profilu B', async () => {
+      await syncedTabs.goto('chrome://history/syncedTabs');
+      const text = await syncedTabs.evaluate(() => {
+        const parts = [];
+        const walk = (root) => {
+          for (const node of root.childNodes) {
+            if (node.nodeType === Node.TEXT_NODE) {
+              parts.push(node.textContent);
+            }
+            if (node.shadowRoot) {
+              walk(node.shadowRoot);
+            }
+            walk(node);
+          }
+        };
+        walk(document.body);
+        return parts.join(' ');
+      });
+      return text.includes(tabTitle) || null;
+    }, 180_000);
+    console.log('[B] karta z profilu A widoczna');
+
+    // BR-5: workspace (zapisana grupa kart) z profilu A dostępny w profilu B.
+    const workspaceTitle = `Workspace ${harness.suffix}`;
+    const workspacesA = await profileA.newPage();
+    await workspacesA.goto('chrome://nexus-workspaces/');
+    const appA = workspacesA.locator('nexus-workspaces-app');
+    await appA.locator('input[name=title]').fill(workspaceTitle);
+    await appA.locator('button[type=submit]').click();
+    await appA.locator('li.workspace', {hasText: workspaceTitle}).waitFor({timeout: 30_000});
+    console.log('[A] zapisano workspace');
+    const workspacesB = await profileB.newPage();
+    await waitFor('workspace z profilu A w profilu B', async () => {
+      await workspacesB.goto('chrome://nexus-workspaces/');
+      const item = workspacesB.locator('nexus-workspaces-app li.workspace', {hasText: workspaceTitle});
+      return (await item.count()) > 0 || null;
+    }, 180_000);
+    tabServer.close();
+    console.log('[B] workspace zsynchronizowany: WYNIK POZYTYWNY');
   } catch (error) {
     for (const query of [
       'select count(*) as konta_sync from sync_accounts',

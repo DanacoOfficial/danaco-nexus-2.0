@@ -3,6 +3,7 @@
 
 import {spawn, execFileSync} from 'node:child_process';
 import {mkdtempSync, rmSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomBytes} from 'node:crypto';
@@ -41,9 +42,9 @@ export class Harness {
     this.keepWorkDir = false;
   }
 
-  container(image, args) {
+  container(image, args, command = []) {
     const name = `nexus-${this.label}-${this.suffix}-${this.containers.length}`;
-    run('podman', ['run', '-d', '--rm', '--name', name, ...args, image]);
+    run('podman', ['run', '-d', '--rm', '--name', name, ...args, image, ...command]);
     this.containers.push(name);
     return name;
   }
@@ -96,6 +97,81 @@ export class Harness {
   database(name) {
     run('podman', ['exec', this.postgres, 'psql', '-U', 'postgres', '-c', `create database ${name}`]);
     return `postgres://postgres:nexus@127.0.0.1:${this.postgresPort}/${name}`;
+  }
+
+  // Nexus Cloud jak w produkcji: MinIO z kluczem KMS (SSE-S3), ClamAV i baza PostgreSQL z `startAccount`.
+  async startCloud(cloudService) {
+    const minioUser = 'nexus-e2e';
+    const minioPassword = `nexus-${randomBytes(12).toString('hex')}`;
+    const bucket = 'nexus-e2e';
+    const minio = this.container('cgr.dev/chainguard/minio:latest', [
+      '-e', `MINIO_ROOT_USER=${minioUser}`, '-e', `MINIO_ROOT_PASSWORD=${minioPassword}`,
+      '-e', `MINIO_KMS_SECRET_KEY=nexus-e2e-key:${randomBytes(32).toString('base64')}`, '-p', '127.0.0.1::9000',
+    ], ['server', '/tmp/data']);
+    const clamav = this.container('docker.io/clamav/clamav:stable', [
+      '-e', 'CLAMAV_NO_FRESHCLAMD=true', '-e', 'CLAMAV_NO_MILTERD=true', '-p', '127.0.0.1::3310',
+    ]);
+    const s3Endpoint = `http://127.0.0.1:${this.port(minio, 9000)}`;
+    await waitFor('MinIO', async () => (await fetch(`${s3Endpoint}/minio/health/ready`)).ok);
+    // Zasobnik tworzy klient S3 z zależności usługi Cloud (w produkcji zasobnik zakłada infrastruktura).
+    const {S3Client, CreateBucketCommand} = createRequire(join(cloudService, 'package.json'))('@aws-sdk/client-s3');
+    const s3 = new S3Client({
+      endpoint: s3Endpoint, region: 'us-east-1', forcePathStyle: true,
+      credentials: {accessKeyId: minioUser, secretAccessKey: minioPassword},
+    });
+    await s3.send(new CreateBucketCommand({Bucket: bucket}));
+    s3.destroy();
+    await waitFor('ClamAV', () => run('podman', ['exec', clamav, 'clamdscan', '--ping', '1']).includes('PONG'), 300_000);
+    this.cloudUrl = await this.service('nexus-cloud', cloudService, (url) => ({
+      PUBLIC_URL: url,
+      DATABASE_URL: this.database('nexus_cloud'),
+      ACCOUNT_ISSUER: this.accountUrl,
+      ACCOUNT_JWKS_URL: `${this.accountUrl}/.well-known/jwks.json`,
+      ACCOUNT_INTERNAL_URL: this.accountUrl,
+      S3_ENDPOINT: s3Endpoint,
+      S3_BUCKET: bucket,
+      S3_ACCESS_KEY_ID: minioUser,
+      S3_SECRET_ACCESS_KEY: minioPassword,
+      CLAMAV_HOST: '127.0.0.1',
+      CLAMAV_PORT: String(this.port(clamav, 3310)),
+    }));
+    return this.cloudUrl;
+  }
+
+  // Token dostępu bieżącego konta testowego (API usług bez przeglądarki).
+  async accessToken() {
+    const response = await fetch(`${this.accountUrl}/v1/auth/login`, {
+      method: 'POST',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({identifier: this.email, password: this.password, device: {name: 'E2E', platform: 'linux'}}),
+    });
+    if (!response.ok) {
+      throw new Error(`Logowanie API: HTTP ${response.status} ${await response.text()}`);
+    }
+    return (await response.json()).tokens.accessToken;
+  }
+
+  // Żądanie do API Nexus Cloud z tokenem konta testowego; odpowiedź JSON albo treść pliku jako tekst.
+  async cloudApi(method, path, body, contentType = 'application/json') {
+    this.cloudToken ??= await this.accessToken();
+    const response = await fetch(`${this.cloudUrl}${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${this.cloudToken}`,
+        ...(body === undefined ? {} : {'content-type': contentType}),
+      },
+      body: body === undefined ? undefined : (contentType === 'application/json' ? JSON.stringify(body) : body),
+    });
+    if (!response.ok) {
+      throw new Error(`${method} ${path}: HTTP ${response.status} ${await response.text()}`);
+    }
+    return response.headers.get('content-type')?.includes('json') ? response.json() : response.text();
+  }
+
+  // Węzeł `name` w folderze `parentId` Nexus Cloud (null — folder główny).
+  async cloudChild(parentId, name) {
+    const list = await this.cloudApi('GET', `/v1/nodes${parentId ? `?parentId=${parentId}` : ''}`);
+    return list.items.find((node) => node.name === name);
   }
 
   // Konto testowe z potwierdzonym adresem e-mail (`name` rozróżnia kilka kont w jednym teście).
