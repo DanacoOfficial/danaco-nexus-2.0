@@ -19,7 +19,7 @@ declare_args() {
   nexus_update_url = "https://updates.nexus-one.danaco.pl/service/update2/json"
 
   # Klucz publiczny CUP-ECDSA serwera aktualizacji (SubjectPublicKeyInfo DER w base64) i jego wersja.
-  # Klucz prywatny istnieje wyłącznie w menedżerze sekretów wdrożenia; budowy oficjalne wymagają klucza.
-  nexus_cup_public_key = ""
+  # Klucz prywatny (wersja 1) leży wyłącznie w sekretach konta wdrożenia na danaco-nexus (ADR-0045).
+  nexus_cup_public_key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEOhui1sywf0Bb4i6/FVXrRBxxkI+HJLd8IvTdNrMonmwl8H/WLHwGLfLSmnlAwCJPVNEdUV6eEY22X/btlWpCEA=="
   nexus_cup_key_version = 1
 }
