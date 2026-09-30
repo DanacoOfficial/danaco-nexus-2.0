@@ -1,0 +1,27 @@
+# Walidacja F14 — macierz wymagań i dowodów
+
+Każde wymaganie PRD ma polecenie, które potwierdza jego spełnienie, albo wskazanie blokady zewnętrznej
+(`BLOCKERS.md`). Kolumna „Stan” odnosi się do ostatniego uruchomienia zapisanego w `PROGRESS.md`.
+
+| Wymaganie | Dowód (polecenie / test) | Stan |
+|---|---|---|
+| BR-1 standardy, Site Isolation, sandbox | budowa na niezmienionym silniku Chromium 154; łatki nie dotykają `content/` ani sandboxa (przegląd `patches/`) | spełnione |
+| BR-2 strony `nexus://` | `test/e2e/nexus-scheme.mjs`, `newtab.mjs`, `workspaces.mjs`, `assistant-panel.mjs` | spełnione dla New Tab, Workspaces, Assistant, logowania; Settings, History, Bookmarks, Downloads, Passwords — strony Chromium pod aliasem |
+| BR-3 sidebar | `assistant-panel.mjs` (panel asystenta) | asystent spełniony; moduły zakładek, historii i notatek w panelu — do zrobienia |
+| BR-4 profile | `family-policy.mjs`; testy Account `families.test.ts` | w toku (test przeglądarkowy) |
+| BR-5 Workspaces | `workspaces.mjs`; synchronizacja typu `SAVED_TAB_GROUP` przez serwer Sync | spełnione |
+| BR-6 rozszerzenia MV3, CWS | Chromium bez zmian w rozszerzeniach (ADR-0008) | do weryfikacji testem instalacji z CWS |
+| BR-7 hasła, passkeys E2E | fraza synchronizacji obowiązkowa (ADR-0014); `sync-two-profiles.mjs` | zakładki spełnione; hasła — test do dodania |
+| BR-8 aktualizacje | serwer aktualizacji (97% pokrycia), `update-server` testy CUP; klient z kluczem CUP | walidacja end-to-end z budową oficjalną — B11 |
+| AC-1..AC-4 | testy usługi Account (99 testów, ≥ 95% gałęzi), portal (51 testów), E2E portalu | spełnione; OAuth dostawców i Stripe na atrapach — B6, B9 |
+| SY-1, SY-2 | `sync-two-profiles.mjs` | zakładki i zapisane grupy; pozostałe typy — test rozszerzony |
+| CL-1..CL-3 | testy Cloud (35), ClamAV EICAR, SSE-KMS | spełnione |
+| AS-1..AS-4 | testy Assistant (36), `assistant-panel.mjs`, `assistant-local.mjs` | spełnione; prawdziwi dostawcy — B5 |
+| NF-1 zimny start | `perf-metrics.mjs` | 1282 ms (budżet 2000 ms) |
+| NF-2 nowa karta | `newtab.mjs` (FCP) | 44–52 ms (budżet 300 ms) |
+| NF-3 pamięć | `perf-metrics.mjs` | pomiar bazowy 1080 MB/10 kart; porównanie z Edge — B10 |
+| NF-4 WCAG 2.2 AA | testy axe design systemu i portalu | spełnione dla DS i portalu; strony WebUI — audyt axe do dodania |
+| NF-5 ASVS L2, zero High/Critical | `scripts/security-scan.sh`, `scripts/dast/run-zap.mjs` | spełnione po poprawkach S1–S10 |
+| NF-6 dostępność, RPO/RTO | `docs/operations/runbook.md` | procedura; weryfikacja na infrastrukturze — B8 |
+| NF-7 API p95 < 200 ms | test obciążeniowy | do dodania (F11) |
+| NF-8 pl/en | ADR-0035; portal pl/en; strony WebUI pl/en | spełnione |
