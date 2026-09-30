@@ -264,4 +264,4 @@ async def blokujaca_sesja(
 
 
 def komunikat_blokady(rozmowa: Conversation) -> str:
-    return f"W projekcie pracuje sesja „{rozmowa.title}”. Poczekaj na koniec jej przebiegu."
+    return f"W projekcie pracuje sesja „{rozmowa.title}”. Zmiany będą możliwe po zakończeniu jej przebiegu."

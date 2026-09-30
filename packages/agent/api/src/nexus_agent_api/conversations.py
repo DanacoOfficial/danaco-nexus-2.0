@@ -453,7 +453,7 @@ async def send_message(
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
                 sesje_kodu.komunikat_blokady(pracujaca)
-                + " Ta sesja działa w trybie przeglądu – możesz założyć osobne drzewo robocze.",
+                + " Ta sesja działa w trybie przeglądu – do równoległej pracy służy osobne drzewo robocze.",
             )
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu_zadan(database, owner)
