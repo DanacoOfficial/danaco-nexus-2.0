@@ -32,6 +32,8 @@ export async function createApp(
     {
       logger: new PinoNestLogger(logger),
       bufferLogs: false,
+      // Surowa treść żądania do weryfikacji podpisu webhooka płatności.
+      rawBody: true,
     },
   );
   await app.register(fastifyCookie);

@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { FastifyRequest } from 'fastify';
+import { isIP } from 'node:net';
 import type { Redis } from 'ioredis';
 import { REDIS } from '../redis/redis.module.js';
 import { DomainError } from '../common/problem.js';
@@ -61,7 +62,11 @@ export function requestContext(request: FastifyRequest): {
   ip: string | undefined;
   userAgent: string | undefined;
 } {
-  return { ip: request.ip, userAgent: request.headers['user-agent'] };
+  // Adres z X-Forwarded-For pochodzi od klienta — niepoprawny nie trafia do kolumny `inet` ani limitów.
+  return {
+    ip: isIP(request.ip) === 0 ? undefined : request.ip,
+    userAgent: request.headers['user-agent'],
+  };
 }
 
 export const RequestInfo = createParamDecorator((_data: unknown, context: ExecutionContext) =>

@@ -17,7 +17,8 @@ export function uniqueEmail(prefix = 'user'): string {
 
 /** Każde żądanie z innego adresu IP — limity per IP nie łączą niezależnych testów. */
 export function clientIp(): string {
-  return `10.${randomBytes(1)[0]}.${randomBytes(1)[0]}.${(randomBytes(1)[0] ?? 0) + 1}`;
+  // Ostatni oktet 1–254: wartość 256 nie jest poprawnym adresem i kolumna `inet` odrzuciłaby zapis.
+  return `10.${randomBytes(1)[0]}.${randomBytes(1)[0]}.${((randomBytes(1)[0] ?? 0) % 254) + 1}`;
 }
 
 export interface Client {

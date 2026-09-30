@@ -2,7 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
 
-export type MailTemplate = 'verify_email' | 'reset_password' | 'deletion_scheduled';
+export type MailTemplate =
+  'verify_email' | 'reset_password' | 'deletion_scheduled' | 'export_ready';
 
 interface TemplateText {
   subject: string;
@@ -26,6 +27,11 @@ const TEMPLATES: Record<'pl' | 'en', Record<MailTemplate, TemplateText>> = {
       body: (link) =>
         `Zaplanowano usunięcie konta za 30 dni. Aby anulować, zaloguj się:\n\n${link}`,
     },
+    export_ready: {
+      subject: 'Kopia Twoich danych jest gotowa — Nexus One',
+      body: (link) =>
+        `Archiwum danych konta można pobrać przez 7 dni po zalogowaniu:\n\n${link}\n\nJeśli to nie Ty zamawiałeś kopię, zmień hasło i sprawdź aktywne sesje.`,
+    },
   },
   en: {
     verify_email: {
@@ -42,6 +48,11 @@ const TEMPLATES: Record<'pl' | 'en', Record<MailTemplate, TemplateText>> = {
       subject: 'Your account will be deleted — Nexus One',
       body: (link) =>
         `Your account is scheduled for deletion in 30 days. To cancel, sign in:\n\n${link}`,
+    },
+    export_ready: {
+      subject: 'Your data export is ready — Nexus One',
+      body: (link) =>
+        `Your account data archive can be downloaded for 7 days after signing in:\n\n${link}\n\nIf you did not request it, change your password and review active sessions.`,
     },
   },
 };

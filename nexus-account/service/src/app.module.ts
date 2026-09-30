@@ -27,6 +27,10 @@ import { OAuthService, oauthProvidersFactory } from './oauth/oauth.service.js';
 import { OAuthController } from './oauth/oauth.controller.js';
 import { DnsTxtResolver, OrganizationsService } from './organizations/organizations.service.js';
 import { SsoService } from './organizations/sso.service.js';
+import { PrivacyService } from './privacy/privacy.service.js';
+import { PrivacyController } from './privacy/privacy.controller.js';
+import { BillingService } from './subscriptions/billing.service.js';
+import { SubscriptionsController } from './subscriptions/subscriptions.controller.js';
 import {
   OrganizationsController,
   SsoController,
@@ -64,6 +68,8 @@ export class AppModule {
         OAuthController,
         OrganizationsController,
         SsoController,
+        PrivacyController,
+        SubscriptionsController,
       ],
       providers: [
         { provide: MAIL_TRANSPORT, useFactory: () => createMailTransport(config) },
@@ -85,6 +91,8 @@ export class AppModule {
         DnsTxtResolver,
         OrganizationsService,
         SsoService,
+        PrivacyService,
+        BillingService,
       ],
     };
   }

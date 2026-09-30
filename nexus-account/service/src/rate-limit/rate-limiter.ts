@@ -38,6 +38,7 @@ export const RATE_LIMITS = {
   emailSend: { name: 'email', limit: 3, windowSeconds: 900 },
   refresh: { name: 'refresh', limit: 60, windowSeconds: 60 },
   sync: { name: 'sync', limit: 600, windowSeconds: 60 },
+  dataExport: { name: 'data-export', limit: 3, windowSeconds: 24 * 3600 },
 } as const satisfies Record<string, RateLimitRule>;
 
 @Injectable()

@@ -73,6 +73,15 @@ export const configSchema = z.object({
   OAUTH_GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
   OAUTH_GITHUB_WEB_URL: z.url().default('https://github.com'),
   OAUTH_GITHUB_API_URL: z.url().default('https://api.github.com'),
+  /**
+   * Płatności (Stripe). Bez klucza płatności są wyłączone: konta działają w planie przypisanym
+   * ręcznie lub przez SSO (BLOCKERS.md B9). Adres API nadpisywany wyłącznie w testach.
+   */
+  STRIPE_SECRET_KEY: z.string().startsWith('sk_').optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
+  STRIPE_PRICE_PLUS: z.string().startsWith('price_').optional(),
+  STRIPE_PRICE_BUSINESS: z.string().startsWith('price_').optional(),
+  STRIPE_API_URL: z.url().default('https://api.stripe.com'),
   /** Tylko poza produkcją: IdP testowy po HTTP. */
   OAUTH_ALLOW_INSECURE_ISSUERS: z
     .enum(['true', 'false'])

@@ -37,7 +37,11 @@ export interface TestApp {
 export async function startTestApp(overrides: Record<string, string> = {}): Promise<TestApp> {
   const databaseUrl = await createTestDatabase();
   const config = testConfig({ DATABASE_URL: databaseUrl, ...overrides });
-  const app = await createApp(config, createLogger('fatal'));
+  // TEST_LOG_LEVEL=error pokazuje błędy 500 podczas diagnozy testów.
+  const app = await createApp(
+    config,
+    createLogger((process.env.TEST_LOG_LEVEL as AppConfig['LOG_LEVEL'] | undefined) ?? 'fatal'),
+  );
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   return { app, config, close: () => app.close() };
