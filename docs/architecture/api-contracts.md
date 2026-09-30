@@ -12,9 +12,9 @@ Tabela poniżej jest przeglądem — szczegóły schematów wyłącznie w OpenAP
 | nexus-account | `/sync/command/` | protokół Chromium Sync (protobuf, `application/octet-stream`) |
 | nexus-cloud | `/v1/nodes` | drzewo plików, wersje, kosz, przywracanie |
 | nexus-cloud | `/v1/uploads` | upload wieloczęściowy |
-| nexus-cloud | `/v1/shares`, `/s/{token}` | udostępnianie |
+| nexus-cloud | `/v1/shares`, `/v1/public/shares/{token}` | udostępnianie (hasło linku w nagłówku `X-Share-Password`) |
 | nexus-cloud | `/v1/backups` | kopie profilu |
-| nexus-copilot | `/v1/assistant` | `conversations`, `messages` (SSE), `providers`, `keys`, `documents` |
+| nexus-copilot | `/v1/assistant` | `conversations`, `messages` (SSE), `providers`, `keys`, `usage`, `documents` |
 | update-server | `/service/update2/json` | Omaha 4 |
 
 ## Wspólne zasady

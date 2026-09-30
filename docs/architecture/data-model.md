@@ -237,6 +237,8 @@ erDiagram
     text title
     text provider
     text model
+    text system_prompt
+    timestamptz created_at
     timestamptz updated_at
     timestamptz deleted_at
   }

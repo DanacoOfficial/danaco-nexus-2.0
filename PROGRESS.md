@@ -1,6 +1,6 @@
 # Postęp realizacji
 
-Ostatnia aktualizacja: 2026-09-30 (F6 Cloud zamknięta; F5 serwer gotowy, test dwóch profili czeka na F8).
+Ostatnia aktualizacja: 2026-09-30 (F7 Assistant zamknięta; F5 serwer gotowy, test dwóch profili czeka na F8).
 
 | Faza | Stan | Uwagi |
 |---|---|---|
@@ -11,7 +11,7 @@ Ostatnia aktualizacja: 2026-09-30 (F6 Cloud zamknięta; F5 serwer gotowy, test d
 | F4 Account | ukończona | usługa: rejestracja, e-mail, Argon2id, TOTP, kody zapasowe, passkeys, OAuth (Google, Microsoft, Apple, GitHub), SSO organizacji OIDC/SAML z weryfikacją domeny, sesje i urządzenia, JWKS, awatar (Cloud), subskrypcje Stripe, RODO; 83 testy (Testcontainers PostgreSQL, Redis, Mailpit), pokrycie gałęzi 95,36%; portal React: 44 testy (98,98% gałęzi), E2E Playwright 4/4 z axe; OpenAPI 3.1 i generowany klient; ADR-0020, ADR-0021 |
 | F5 Sync | w toku | serwer protokołu Chromium Sync w `nexus-account` (`POST /v1/sync/command`, ADR-0022), poświadczenia przeglądarki i `/oauth2/v4/token` (ADR-0023), testy klienta protobuf; pozostaje bramka: test dwóch profili przeglądarki (wymaga łatek F8) |
 | F6 Cloud | ukończona | `nexus-cloud`: foldery, upload wieloczęściowy wznawialny, Range, wersje, kosz, linki (hasło, wygaśnięcie), kopie profilu, awatary (API wewnętrzne); SSE-S3 + ClamAV fail-closed (ADR-0024); 32 testy (PostgreSQL, MinIO z KMS, ClamAV — EICAR), pokrycie gałęzi 96,6%; OpenAPI 3.1, klient, obraz, CI |
-| F7 Assistant | nie rozpoczęta | |
+| F7 Assistant | ukończona | `nexus-copilot` (`@nexus/assistant-service`): brama modeli OpenAI, Anthropic, Gemini, OpenRouter, Ollama (własne adaptery SSE/NDJSON), model zapasowy, klucze użytkownika AES-256-GCM, limity miesięczne z planów, SSE z zapisem odpowiedzi przerwanych, podsumowanie i tłumaczenie, dokumenty PDF/DOCX/HTML; ADR-0025; 35 testów (PostgreSQL + atrapy formatów przewodowych dostawców), pokrycie gałęzi 98,3%; OpenAPI 3.1, klient, obraz, CI |
 | F8 Rdzeń przeglądarki | w toku | `linux_x64_dev` zbudowany; branding nakładki (BRANDING, ikony ADR-0019) — `--version` = „Nexus One 154.0.8037.57” |
 | F9 WebUI | nie rozpoczęta | |
 | F10 Bezpieczeństwo | nie rozpoczęta | |
@@ -32,6 +32,10 @@ Ostatnia aktualizacja: 2026-09-30 (F6 Cloud zamknięta; F5 serwer gotowy, test d
 - Portal: `pnpm --filter @nexus/account-portal test`; E2E: `pnpm --filter @nexus/account-service build && cd portal && pnpm build && npx playwright test`
 - Kontrakt: `cd service && pnpm build && node dist/openapi.js ../packages/api-client/openapi.json`
 
+## Polecenia Nexus Assistant
+
+- `cd nexus-copilot && pnpm install && pnpm build && pnpm lint && pnpm typecheck && pnpm test` (podman jak wyżej)
+
 ## Polecenia Nexus Cloud
 
 - `cd nexus-cloud && pnpm install && pnpm build && pnpm lint && pnpm typecheck && pnpm test` (podman jak wyżej)
@@ -39,5 +43,5 @@ Ostatnia aktualizacja: 2026-09-30 (F6 Cloud zamknięta; F5 serwer gotowy, test d
 
 ## Następny krok
 
-1. F7 Assistant: `nexus-copilot` — brama modeli, adaptery dostawców, streaming SSE, limity z planów.
-2. F8: łatki adresu sync, `oauth2_token_url` i `nexus://signin` (ADR-0023), potem test dwóch profili (bramka F5).
+1. F8: łatki adresu sync, `oauth2_token_url` i `nexus://signin` (ADR-0023), potem test dwóch profili (bramka F5).
+2. F8: sidebar asystenta i Workspaces, profile, updater, warianty GN.
