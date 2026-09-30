@@ -12,6 +12,7 @@ import { PinoNestLogger } from './common/logger.js';
 import { ProblemDetailsFilter } from './common/problem.js';
 import { AVATAR_MAX_BYTES } from './me/avatar.service.js';
 import { SYNC_MAX_BODY_BYTES } from './sync/sync.controller.js';
+import { registerBrowserSigninCors } from './browser/browser-signin-cors.js';
 
 export async function createApp(
   config: AppConfig,
@@ -70,6 +71,7 @@ export async function createApp(
         done(null, body);
       },
     );
+  registerBrowserSigninCors(app.getHttpAdapter().getInstance(), config.BROWSER_SIGNIN_ORIGIN);
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.useGlobalFilters(new ProblemDetailsFilter(logger));
   app.enableShutdownHooks();
