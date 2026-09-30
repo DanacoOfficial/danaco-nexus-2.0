@@ -38,9 +38,10 @@ export class AuthGuard implements CanActivate {
         context.getClass(),
       ]) ?? 'account';
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const header = request.headers.authorization;
-    if (header === undefined || !header.startsWith('Bearer ')) throw invalidToken();
-    const claims = await this.tokens.verifyAccessToken(header.slice('Bearer '.length));
+    // Schemat `OAuth` to alias `Bearer` używany przez klienta Gaia Chromium (np. `/oauth2/v1/userinfo`, ADR-0023).
+    const match = /^(?:Bearer|OAuth) (\S+)$/.exec(request.headers.authorization ?? '');
+    if (match?.[1] === undefined) throw invalidToken();
+    const claims = await this.tokens.verifyAccessToken(match[1]);
     // Unieważnienie sesji działa natychmiast mimo bezstanowych tokenów: znacznik w Redis żyje dłużej niż token.
     if ((await this.redis.exists(revokedSessionKey(claims.sessionId))) === 1) throw invalidToken();
     if (!claims.scopes.includes(scope)) {

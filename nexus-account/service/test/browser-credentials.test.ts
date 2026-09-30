@@ -55,6 +55,15 @@ describe('poświadczenia przeglądarki (ADR-0023)', () => {
 
     const info = await http.request('GET', '/oauth2/v1/userinfo', { token: body.access_token });
     expect(info.json()).toMatchObject({ id: accountId, email, verified_email: true });
+    // Klient Gaia Chromium (GaiaOAuthClient::GetUserInfo) używa schematu `OAuth` zamiast `Bearer`.
+    const gaiaStyle = await http.request('GET', '/oauth2/v1/userinfo', {
+      headers: { authorization: `OAuth ${body.access_token}` },
+    });
+    expect(gaiaStyle.json()).toMatchObject({ id: accountId });
+    const unknownScheme = await http.request('GET', '/oauth2/v1/userinfo', {
+      headers: { authorization: `Basic ${body.access_token}` },
+    });
+    expect(unknownScheme.statusCode).toBe(401);
 
     const sync = new SyncTestClient({ app: testApp.app, token: body.access_token });
     expect((await sync.getUpdates([DataTypeId.BOOKMARKS])).error_code).toBe(0);
