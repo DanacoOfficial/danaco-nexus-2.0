@@ -23,6 +23,20 @@ const shareNotFound = () =>
 const passwordRequired = () =>
   new DomainError('share_password_required', 401, 'Unauthorized', 'Link jest chroniony hasłem');
 
+/** Po tylu kolejnych błędnych hasłach link jest blokowany; każda następna porażka podwaja blokadę. */
+export const SHARE_PASSWORD_MAX_ATTEMPTS = 5;
+const SHARE_LOCK_BASE_MS = 60_000;
+const SHARE_LOCK_MAX_MS = 24 * 60 * 60_000;
+
+/** Czas blokady po `attempts` kolejnych porażkach (0 poniżej progu). */
+export function shareLockDuration(attempts: number): number {
+  if (attempts < SHARE_PASSWORD_MAX_ATTEMPTS) return 0;
+  return Math.min(
+    SHARE_LOCK_BASE_MS * 2 ** (attempts - SHARE_PASSWORD_MAX_ATTEMPTS),
+    SHARE_LOCK_MAX_MS,
+  );
+}
+
 /** Token linku trafia do bazy wyłącznie jako skrót SHA-256 — wyciek bazy nie ujawnia linków. */
 const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
 
@@ -113,7 +127,19 @@ export class SharesService {
     }
     if (found.share.passwordHash !== null) {
       if (password === undefined) throw passwordRequired();
+      const lockedUntil = found.share.passwordLockedUntil;
+      // Blokada sprawdzana przed Argon2: zablokowany link nie kosztuje serwera obliczeń.
+      if (lockedUntil !== null && lockedUntil.getTime() > Date.now()) {
+        throw new DomainError(
+          'share_password_locked',
+          429,
+          'Too Many Requests',
+          'Zbyt wiele nieudanych prób hasła — spróbuj później',
+          { retryAfter: Math.ceil((lockedUntil.getTime() - Date.now()) / 1000) },
+        );
+      }
       if (!(await verify(found.share.passwordHash, password))) {
+        await this.recordFailure(found.share.id);
         throw new DomainError(
           'share_password_invalid',
           403,
@@ -121,8 +147,30 @@ export class SharesService {
           'Nieprawidłowe hasło linku',
         );
       }
+      if (found.share.failedPasswordAttempts > 0) {
+        await this.db
+          .update(shares)
+          .set({ failedPasswordAttempts: 0, passwordLockedUntil: null })
+          .where(eq(shares.id, found.share.id));
+      }
     }
     return found;
+  }
+
+  /** Licznik zwiększany atomowo w bazie — działa przy wielu replikach bez współdzielonej pamięci. */
+  private async recordFailure(id: string): Promise<void> {
+    const [row] = await this.db
+      .update(shares)
+      .set({ failedPasswordAttempts: sql`${shares.failedPasswordAttempts} + 1` })
+      .where(eq(shares.id, id))
+      .returning({ attempts: shares.failedPasswordAttempts });
+    const lock = shareLockDuration(row?.attempts ?? 0);
+    if (lock > 0) {
+      await this.db
+        .update(shares)
+        .set({ passwordLockedUntil: new Date(Date.now() + lock) })
+        .where(eq(shares.id, id));
+    }
   }
 
   async describe(token: string, password: string | undefined) {

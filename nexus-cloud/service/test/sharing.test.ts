@@ -8,6 +8,7 @@ import { NodesService } from '../src/files/nodes.service.js';
 import { UploadsService } from '../src/files/uploads.service.js';
 import { VersionsService } from '../src/files/versions.service.js';
 import { BACKUPS_KEPT, BACKUP_FOLDER } from '../src/backups/backups.service.js';
+import { SHARE_PASSWORD_MAX_ATTEMPTS, shareLockDuration } from '../src/shares/shares.service.js';
 
 let test: TestApp;
 let user: string;
@@ -160,6 +161,52 @@ describe('udostępnianie', () => {
     expect(
       (await test.request('GET', `/v1/shares?nodeId=${folder.id}`, { token: other })).statusCode,
     ).toBe(404);
+  });
+
+  it('blokada hasła po serii błędnych prób, zerowanie licznika po poprawnym haśle', async () => {
+    const file = (await uploadFile(test, token, Buffer.from('chronione'), { name: 'c.txt' })).json<{
+      id: string;
+    }>();
+    const share = (
+      await test.request('POST', '/v1/shares', {
+        token,
+        body: { nodeId: file.id, password: 'poprawne-haslo' },
+      })
+    ).json<{ id: string; token: string }>();
+    const url = `/v1/public/shares/${share.token}`;
+    const attempt = (password: string) =>
+      test.request('GET', url, { headers: { 'x-share-password': password } });
+    const db = test.app.get<Database>(DATABASE);
+
+    // Poprawne hasło przed progiem zeruje licznik.
+    expect((await attempt('złe')).statusCode).toBe(403);
+    expect((await attempt('poprawne-haslo')).statusCode).toBe(200);
+    const [reset] = await db.select().from(shares).where(eq(shares.id, share.id));
+    expect(reset?.failedPasswordAttempts).toBe(0);
+
+    for (let index = 0; index < SHARE_PASSWORD_MAX_ATTEMPTS; index += 1) {
+      expect((await attempt('złe')).statusCode).toBe(403);
+    }
+    // Zablokowany link odrzuca nawet poprawne hasło, bez weryfikacji Argon2.
+    const locked = await attempt('poprawne-haslo');
+    expect(locked.statusCode).toBe(429);
+    expect(locked.json()).toMatchObject({ code: 'share_password_locked' });
+    expect(locked.json<{ retryAfter: number }>().retryAfter).toBeGreaterThan(0);
+
+    await db
+      .update(shares)
+      .set({ passwordLockedUntil: new Date(Date.now() - 1) })
+      .where(eq(shares.id, share.id));
+    expect((await attempt('poprawne-haslo')).statusCode).toBe(200);
+    const [unlocked] = await db.select().from(shares).where(eq(shares.id, share.id));
+    expect(unlocked).toMatchObject({ failedPasswordAttempts: 0, passwordLockedUntil: null });
+  });
+
+  it('czas blokady rośnie wykładniczo do limitu doby', () => {
+    expect(shareLockDuration(SHARE_PASSWORD_MAX_ATTEMPTS - 1)).toBe(0);
+    expect(shareLockDuration(SHARE_PASSWORD_MAX_ATTEMPTS)).toBe(60_000);
+    expect(shareLockDuration(SHARE_PASSWORD_MAX_ATTEMPTS + 2)).toBe(240_000);
+    expect(shareLockDuration(SHARE_PASSWORD_MAX_ATTEMPTS + 40)).toBe(86_400_000);
   });
 });
 

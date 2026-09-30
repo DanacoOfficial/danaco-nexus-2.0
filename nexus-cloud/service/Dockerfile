@@ -19,6 +19,10 @@ FROM base AS production-dependencies
 RUN pnpm install --frozen-lockfile --prod --filter @nexus/cloud-service...
 
 FROM docker.io/library/node:24-bookworm-slim
+# Środowisko uruchomieniowe nie potrzebuje menedżerów pakietów: usunięcie npm i corepack zmniejsza obraz
+# i eliminuje ich zależności z powierzchni ataku.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app/service
 COPY --from=production-dependencies /workspace/node_modules /app/node_modules

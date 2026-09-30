@@ -10,3 +10,6 @@ allowBuilds:
   ssh2: false
   argon2: true
   protobufjs: true
+# esbuild < 0.25 (GHSA-67mh-4wv8-2f99) trafia przez @esbuild-kit/core-utils (drizzle-kit, tylko narzędzia deweloperskie).
+overrides:
+  '@esbuild-kit/core-utils>esbuild': ^0.25.0

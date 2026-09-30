@@ -112,6 +112,8 @@ export const shares = pgTable(
     expiresAt: time('expires_at'),
     revokedAt: time('revoked_at'),
     downloadCount: integer('download_count').notNull().default(0),
+    failedPasswordAttempts: integer('failed_password_attempts').notNull().default(0),
+    passwordLockedUntil: time('password_locked_until'),
     createdAt,
   },
   (table) => [index('shares_node').on(table.nodeId)],
