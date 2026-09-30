@@ -131,13 +131,17 @@ export class Harness {
   }
 
   // Instancja przeglądarki z adresami usług Nexus wskazującymi środowisko testowe (ADR-0026).
-  async launch(chromeBinary, profile, extraArgs = []) {
+  async launch(chromeBinary, profile, extraArgs = [], {allowExtensions = false} = {}) {
     const context = await chromium.launchPersistentContext(join(this.workDir, profile), {
       executablePath: chromeBinary,
       headless: true,
       // Playwright domyślnie wyłącza synchronizację i ruch w tle — testy sprawdzają właśnie usługi Nexus.
       // Ekran wyboru wyszukiwarki i tak wyłącza --no-first-run; test search-choice przywraca go przełącznikiem.
-      ignoreDefaultArgs: ['--disable-sync', '--disable-background-networking', '--disable-search-engine-choice-screen'],
+      ignoreDefaultArgs: [
+        '--disable-sync', '--disable-background-networking', '--disable-search-engine-choice-screen',
+        // Test rozszerzeń (BR-6) potrzebuje instalacji z Chrome Web Store.
+        ...(allowExtensions ? ['--disable-extensions', '--disable-component-update'] : []),
+      ],
       args: [
         `--google-apis-url=${this.accountUrl}`,
         `--sync-url=${this.accountUrl}/v1/sync`,
