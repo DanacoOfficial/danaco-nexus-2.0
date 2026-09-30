@@ -13,7 +13,7 @@ Ostatnia aktualizacja: 2026-09-30 (F5 zamknięta testem dwóch profili; F6, F7 z
 | F6 Cloud | ukończona | `nexus-cloud`: foldery, upload wieloczęściowy wznawialny, Range, wersje, kosz, linki (hasło, wygaśnięcie), kopie profilu, awatary (API wewnętrzne); SSE-S3 + ClamAV fail-closed (ADR-0024); 32 testy (PostgreSQL, MinIO z KMS, ClamAV — EICAR), pokrycie gałęzi 96,6%; OpenAPI 3.1, klient, obraz, CI |
 | F7 Assistant | ukończona | `nexus-copilot` (`@nexus/assistant-service`): brama modeli OpenAI, Anthropic, Gemini, OpenRouter, Ollama (własne adaptery SSE/NDJSON), model zapasowy, klucze użytkownika AES-256-GCM, limity miesięczne z planów, SSE z zapisem odpowiedzi przerwanych, podsumowanie i tłumaczenie, dokumenty PDF/DOCX/HTML; ADR-0025; 35 testów (PostgreSQL + atrapy formatów przewodowych dostawców), pokrycie gałęzi 98,3%; OpenAPI 3.1, klient, obraz, CI |
 | F8 Rdzeń przeglądarki | w toku | `linux_x64_dev` zbudowany; nazwa „Nexus One” w napisach interfejsu wszystkich języków (`scripts/rebrand-strings.py`, ADR-0031); łatka 0005 — panel boczny asystenta (ADR-0028, test `test/e2e/assistant-panel.mjs`); łatka 0004 — tożsamość updatera (ADR-0027); branding nakładki (BRANDING, ikony ADR-0019) — `--version` = „Nexus One 154.0.8037.57”; łatki 0001 (adresy usług z GN) i 0002 (`chrome://nexus-signin`: Lit + Mojo, zasilenie konta `kSync`, fraza synchronizacji, ADR-0026); test bramki F5 `test/e2e/sync-two-profiles.mjs`; alias `nexus://` i logowanie passkey/OAuth — F9 |
-| F9 WebUI | w toku | alias `nexus://` (łatka 0006, ADR-0029, test `test/e2e/nexus-scheme.mjs`); tryb lokalny asystenta z Ollamą na pętli zwrotnej, bez konta (AS-4, ADR-0030, test `test/e2e/assistant-local.mjs`) |
+| F9 WebUI | w toku | strona nowej karty `nexus://newtab` (łatka 0008, ADR-0034, FCP 44 ms przy budżecie 300 ms, test `test/e2e/newtab.mjs`); Workspaces (0007); lokalizacja pl/en wszystkich stron Nexus (ADR-0035); alias `nexus://` (łatka 0006, ADR-0029, test `test/e2e/nexus-scheme.mjs`); tryb lokalny asystenta z Ollamą na pętli zwrotnej, bez konta (AS-4, ADR-0030, test `test/e2e/assistant-local.mjs`) |
 | F10 Bezpieczeństwo | w toku | `scripts/security-scan.sh` (gitleaks, osv-scanner, govulncheck, semgrep, hadolint, checkov, trivy); ustalenia S1–S7 i poprawki w `docs/security/przeglad-f10.md`: obrazy bez npm, esbuild ≥ 0.25, HEALTHCHECK serwera aktualizacji, blokada prób hasła linków Cloud |
 | F11 Wydajność | w toku | `test/e2e/perf-metrics.mjs` (NF-1..NF-3); wyniki `docs/performance/pomiary-f11.md`: zimny start 1282 ms (budżet spełniony), FCP nowej karty 708 ms w budowie deweloperskiej (pomiar na budowie wydania i własna strona nowej karty — F9/F14), 10 kart 1080 MB PSS |
 | F12 CI/CD | w toku | CI repozytoriów usług i `nexus-infra`; Terraform — warstwa wdrożenia na klaster (ADR-0032, `terraform validate` w CI); moduł dostawcy chmury po wskazaniu infrastruktury (B8) |
@@ -47,6 +47,9 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 
 ## Następny krok
 
-1. F8: Workspaces, profile (prywatny, firmowy, rodzinny).
-2. F9: alias `nexus://`, strony WebUI (New Tab, Settings, Assistant, Cloud), logowanie passkey/OAuth przez portal.
-3. F12: Terraform (klaster, bazy, S3, DNS), publikacja katalogu wydań z CI do serwera aktualizacji.
+1. ADR-0010 — wdrożyć domyślne ustawienia bez usług Google (test strony nowej karty pokazał Google jako domyślną
+   wyszukiwarkę): ekran wyboru wyszukiwarki przy pierwszym uruchomieniu we wszystkich regionach, wyłączone
+   podpowiedzi omniboksu, Safe Browsing Google, sprawdzanie pisowni online, UMA i Variations.
+2. F8: profile (prywatny, firmowy, rodzinny).
+3. F9: pozostałe strony (Settings z sekcjami Nexus, Cloud), logowanie passkey/OAuth przez portal.
+4. F12: moduł dostawcy chmury (po wskazaniu infrastruktury, B8), publikacja katalogu wydań z CI.
