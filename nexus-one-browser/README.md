@@ -71,16 +71,17 @@ Wszystkie testy przyjmują ścieżkę binarki jako pierwszy argument; usługi ur
 |---|---|---|
 | `newtab.mjs` | strona nowej karty, FCP w budżecie NF-2, wyszukiwanie | — |
 | `workspaces.mjs` | zapisane grupy kart | — |
-| `nexus-scheme.mjs` | alias `nexus://` | — |
+| `nexus-scheme.mjs` | alias `nexus://`: `nexus://version` i pełna strona `nexus://collections` | — |
 | `assistant-panel.mjs` | panel asystenta z usługą `nexus-copilot` | `nexus-account/service`, `nexus-copilot/service` |
 | `assistant-local.mjs` | tryb lokalny asystenta (Ollama na pętli zwrotnej) | — |
 | `search-choice.mjs` | ekran wyboru wyszukiwarki | — |
 | `family-policy.mjs` | zasady profilu rodzinnego i etykieta na nowej karcie | `nexus-account/service` |
 | `extension-cws.mjs` | rozszerzenie MV3 z Chrome Web Store przez zasadę organizacji | `nexus-account/service` |
 | `native-side-panels.mjs` | panele zakładek i listy czytelniczej | — |
-| `sidebar-panel.mjs` | panel Nexus: historia, chmura, notatki, kolekcje | `nexus-account/service`, `nexus-cloud/service` |
+| `sidebar-panel.mjs` | panel Nexus: historia, chmura, notatki, kolekcje; pełne strony `nexus://cloud` i `nexus://collections` | `nexus-account/service`, `nexus-cloud/service` |
+| `sidebar-shortcuts.mjs` | skróty Alt+Shift+S i Alt+Shift+K (okno na Xvfb, klawisze z xdotool, stan z histogramów `SidePanel.*`) | uruchamiać przez `xvfb-run -a -s "-screen 0 1600x1000x24"` |
 | `cloud-backup.mjs` | zapis pobrań w chmurze, szyfrowana kopia profilu i przywracanie (CL-3) | `nexus-account/service`, `nexus-cloud/service` |
-| `a11y-webui.mjs` | axe na stronach Nexus w motywie jasnym i ciemnym | — |
+| `a11y-webui.mjs` | axe na stronach Nexus (w tym panel Nexus, Cloud, Collections) w motywie jasnym i ciemnym | — |
 | `perf-metrics.mjs` | NF-1..NF-3 (zimny start, FCP nowej karty, pamięć 10 kart) | liczba prób |
 
 Pakiet deb sprawdza `scripts/verify-linux-package.sh <pakiet .deb>` (instalacja w czystym kontenerze Debiana).
