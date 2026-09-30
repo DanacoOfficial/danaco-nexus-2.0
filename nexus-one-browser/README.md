@@ -27,6 +27,7 @@ Repozytorium nie zawiera kodu Chromium. Zawiera:
 | `0010-nexus-profile-policy.patch` | zasady profilu z konta Nexus (organizacja, rodzina): dostawca zasad w `ProfilePolicyConnector`, usługa profilu `NexusPolicyService`, konsument OAuth `kNexusPolicy` (ADR-0037) |
 | `0011-nexus-sidebar-panel.patch` | panel boczny Nexus `chrome://nexus-sidebar.top-chrome` (historia, chmura, notatki, kolekcje): wpis `kNexusSidebar`, akcja paska narzędzi, konsument OAuth `kNexusCloud`, skróty Alt+Shift+K i Alt+Shift+S (ADR-0038) |
 | `0012-nexus-linux-packages.patch` | nazwa pakietów deb i rpm `nexus-one` w `chrome/installer/linux/BUILD.gn`; tożsamość pakietu w `overrides/…/chromium-browser.info`, test `scripts/verify-linux-package.sh` (ADR-0039) |
+| `0013-nexus-disable-gcm.patch` | klient GCM nie startuje (funkcja `NexusGcmClient` wyłączona domyślnie): bez połączeń z serwerami Google; Sync przez odpytywanie (ADR-0041) |
 
 ## Praca
 

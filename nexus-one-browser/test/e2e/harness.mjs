@@ -89,6 +89,8 @@ export class Harness {
       WEBAUTHN_ORIGINS: url,
       CLOUD_INTERNAL_URL: 'http://127.0.0.1:9',
       PWNED_PASSWORDS_URL: 'disabled',
+      // Krótki interwał odpytywania Sync (ADR-0041): zmiany z drugiego profilu przychodzą w ciągu kilkunastu sekund.
+      SYNC_POLL_INTERVAL_SECONDS: '20',
     }));
     return this.accountUrl;
   }

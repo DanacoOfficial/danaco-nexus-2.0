@@ -3,7 +3,9 @@
 //
 // Użycie: node native-side-panels.mjs <chrome>
 
+import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
+import {join} from 'node:path';
 import {Harness, waitFor} from './harness.mjs';
 
 const [chromeBinary] = process.argv.slice(2);
@@ -69,7 +71,14 @@ await new Harness('panels').run(async (harness) => {
       }
       console.log(`[panel] ${name}: działa${expected ? `, widoczne „${expected}”` : ''}`);
     }
-    console.log('WYNIK POZYTYWNY: panele boczne zakładek i listy czytelniczej działają');
+    // S14 (ADR-0041): klient GCM nie łączy się z serwerami Google — w logu przeglądarki brak wpisów silnika GCM.
+    const chromeLog = readFileSync(join(harness.workDir, 'profile.chrome.log'), 'utf8');
+    const gcmLines = chromeLog.split('\n').filter((line) => line.includes('google_apis/gcm/engine'));
+    if (gcmLines.length > 0) {
+      throw new Error(`Klient GCM aktywny: ${gcmLines.slice(0, 3).join(' | ')}`);
+    }
+    console.log('[przeglądarka] brak ruchu klienta GCM');
+    console.log('WYNIK POZYTYWNY: panele boczne zakładek i listy czytelniczej działają, bez GCM');
   } finally {
     server.close();
   }
