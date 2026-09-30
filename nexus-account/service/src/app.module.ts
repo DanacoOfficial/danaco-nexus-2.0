@@ -25,6 +25,12 @@ import { ProfileService } from './me/profile.service.js';
 import { MeController } from './me/me.controller.js';
 import { OAuthService, oauthProvidersFactory } from './oauth/oauth.service.js';
 import { OAuthController } from './oauth/oauth.controller.js';
+import { DnsTxtResolver, OrganizationsService } from './organizations/organizations.service.js';
+import { SsoService } from './organizations/sso.service.js';
+import {
+  OrganizationsController,
+  SsoController,
+} from './organizations/organizations.controller.js';
 
 @Module({})
 export class CoreModule {
@@ -56,6 +62,8 @@ export class AppModule {
         MeController,
         PasskeyManagementController,
         OAuthController,
+        OrganizationsController,
+        SsoController,
       ],
       providers: [
         { provide: MAIL_TRANSPORT, useFactory: () => createMailTransport(config) },
@@ -74,6 +82,9 @@ export class AppModule {
         PasskeyService,
         oauthProvidersFactory,
         OAuthService,
+        DnsTxtResolver,
+        OrganizationsService,
+        SsoService,
       ],
     };
   }

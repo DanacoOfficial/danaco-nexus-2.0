@@ -28,6 +28,10 @@ export type AuditEventType =
   | 'session.revoked'
   | 'refresh.reuse_detected'
   | 'sso.linked'
+  | 'organization.domain_set'
+  | 'organization.domain_verified'
+  | 'organization.member_changed'
+  | 'organization.sso_changed'
   | 'subscription.changed';
 
 export interface RequestContext {

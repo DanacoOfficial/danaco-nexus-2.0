@@ -99,9 +99,17 @@ export class OAuthService {
     parameters: Record<string, string>,
     context: RequestContext,
   ): Promise<URL> {
+    return this.handoff(() => this.resolveUser(id, parameters, context));
+  }
+
+  /**
+   * Przekazanie wyniku logowania zewnętrznego (OAuth i SSO organizacji) do portalu: jednorazowy kod
+   * ważny 2 minuty albo kod błędu we fragmencie adresu `/oauth/complete`.
+   */
+  async handoff(resolveUserId: () => Promise<string>): Promise<URL> {
     const target = new URL('/oauth/complete', this.config.PORTAL_ORIGIN);
     try {
-      const userId = await this.resolveUser(id, parameters, context);
+      const userId = await resolveUserId();
       const code = randomToken();
       await this.redis.set(resultKey(code), userId, 'EX', RESULT_TTL_SECONDS);
       target.hash = new URLSearchParams({ code }).toString();
