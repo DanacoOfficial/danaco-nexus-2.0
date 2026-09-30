@@ -22,6 +22,7 @@ from datetime import timedelta
 
 from sqlalchemy import select, text, update
 
+from nexus import nexus_one_sync
 from nexus.agent import piaskownica
 from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
@@ -323,6 +324,12 @@ class Worker:
                 logger.info("Sprzątanie przeterminowanych wpisów: %s", usuniete)
         except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
             logger.exception("Błąd sprzątania wygasłych kont próbnych")
+        try:
+            ponowione = await nexus_one_sync.ponow_oczekujace(self._settings, self._database)
+            if ponowione["wykonane"]:
+                logger.info("Usuwanie danych synchronizacji Nexus One: %s", ponowione)
+        except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
+            logger.exception("Błąd ponawiania usunięć danych synchronizacji Nexus One")
         try:
             skasowane = await zwolnij_sesje_bez_kredytow(self._settings, self._database)
             if skasowane:

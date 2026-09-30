@@ -168,6 +168,10 @@ class Settings(BaseSettings):
     oidc_wystawca: str = ""
     # Klucze podpisu ES256 (``<kid>.pem``, 0600); zakłada je pierwsze użycie albo ``nexus-cli oidc-klucze``.
     oidc_klucze_dir: Path = Field(default_factory=_w_konfiguracji("oidc-klucze"))
+    # Serwer Sync Nexus One: adres wewnętrzny (przedsionek: 127.0.0.1:8970) i sekret współdzielony
+    # dla ``/wewnetrzne/…``. Bez pliku sekretu usuwanie konta nie wywołuje serwera Sync.
+    sync_nexus_one_url: str = "http://127.0.0.1:8960"
+    sync_nexus_one_sekret_file: Path = Field(default_factory=_w_konfiguracji("nexus-one-sync-sekret"))
     login_attempts_per_15_min: int = 8
     #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
     #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
