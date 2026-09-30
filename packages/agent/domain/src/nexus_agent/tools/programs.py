@@ -858,7 +858,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         [POWLOKA, "-c", PRZEKIERUJ, program, *args.argumenty],
         cwd=katalog,
         zapis=(katalog,),
-        odczyt=(PAMIEC_PODRECZNA,),
+        odczyt=(PAMIEC_PODRECZNA, Path(programy_serwera.USLUGI) / programy_serwera.JDK_AGENTA),
         posrednik=lacze,
         srodowisko_procesu=piaskownica.srodowisko(dodatkowe),
         pliki=((blokada_fluttera, BLOKADA_FLUTTERA),),

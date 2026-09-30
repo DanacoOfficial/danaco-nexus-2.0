@@ -72,6 +72,8 @@ ZASTEPCZE: dict[str, tuple[str, str]] = {
 #: Usługi, na których działa sam Nexus: nie są narzędziami agenta, więc wpis katalogu
 #: z programem w tym katalogu — wprost albo przez dowiązanie — pomijamy bez względu na nazwę.
 USLUGI = sciezki_programow.USLUGI
+#: Jedyny katalog z ``USLUGI``, który jest narzędziem agenta (względem ``USLUGI``).
+JDK_AGENTA = "java"
 
 #: Programy, których ``run_program`` nie uruchamia, z powodem dla modelu. Usługi (postgres,
 #: qdrant, valkey) są dozwolone — skrypt uruchamia je w tle i używa w tym samym wywołaniu;
@@ -86,14 +88,6 @@ NIEURUCHAMIALNE: dict[str, str] = {
         "program wyłącznie interaktywny — użyj wsadowego z tej samej dziedziny "
         "(top -b, melt dla projektów Kdenlive i Shotcut, sox i środowisko srodowiska/dzwiek dla dźwięku)",
     ),
-    # jconsole działa na serwerze: nakładka bin/jconsole sama zakłada wirtualny ekran (xvfb-run -a),
-    # a próba w rejestrze czeka na prawdziwe okno. W piaskownicy run_program Xvfb działa, ale JDK 21
-    # leży w /danaco/uslugi, którego piaskownica nie montuje (dowiązanie kod/java/jdk-21 jest tam
-    # zerwane, jcmd też nie istnieje) — dlatego odmowa dotyczy JDK, nie ekranu.
-    "jconsole": (
-        "okno JMX działa na serwerze przez nakładkę bin/jconsole na wirtualnym ekranie, ale JDK 21 "
-        "leży w /danaco/uslugi, którego piaskownica run_program nie montuje"
-    ),
     "ssh": "program sieciowy — piaskownica nie ma sieci",
     "linkicc": (
         "budowa device linku kończy się błędem „Transform creation failed” (także przykład z pomocy) — "
@@ -103,8 +97,15 @@ NIEURUCHAMIALNE: dict[str, str] = {
 
 
 def usluga_nexusa(sciezka: str | os.PathLike[str]) -> bool:
-    """Program z katalogu usług samego Nexusa (``USLUGI``), także przez dowiązanie symboliczne."""
-    return Path(os.path.realpath(sciezka)).is_relative_to(os.path.realpath(USLUGI))
+    """Program z katalogu usług samego Nexusa (``USLUGI``), także przez dowiązanie symboliczne.
+
+    JDK 21 (``USLUGI/java``) leży tam fizycznie, ale jest też narzędziem agenta: katalog programów
+    wskazuje go dowiązaniem ``kod/java/jdk-21``, a piaskownica ``run_program`` montuje go do odczytu.
+    """
+    rzeczywista = Path(os.path.realpath(sciezka))
+    if rzeczywista.is_relative_to(os.path.realpath(Path(USLUGI) / JDK_AGENTA)):
+        return False
+    return rzeczywista.is_relative_to(os.path.realpath(USLUGI))
 
 
 def uruchamialny(polecenie: str) -> str:
