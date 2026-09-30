@@ -10,8 +10,8 @@ jedyny brakujący krok. Stan pozycji „gotowe” aktualizowany wraz z postępem
 | B3 | Podpis Authenticode | certyfikat EV Authenticode | w przygotowaniu (F12) | wgranie certyfikatu do sekretów CI |
 | B4 | Podpis i notaryzacja macOS | Apple Developer ID, konto notaryzacji | w przygotowaniu (F12) | wgranie certyfikatu i danych `notarytool` do sekretów CI |
 | B5 | Klucze dostawców AI | klucze OpenAI, Anthropic, Google, OpenRouter | w przygotowaniu (F7) | ustawienie zmiennych środowiskowych kluczy |
-| B6 | OAuth / SSO | identyfikatory klientów Google, Microsoft, Apple, GitHub; metadane IdP SAML | w przygotowaniu (F4) | rejestracja aplikacji u dostawców i ustawienie zmiennych |
+| B6 | OAuth / SSO | identyfikatory klientów Google, Microsoft, Apple, GitHub | gotowe: przepływy OAuth 2.1/OIDC (PKCE, state, nonce, Apple form_post z sekretem JWT, GitHub API), SSO organizacji OIDC i SAML 2.0 z weryfikacją domeny TXT; testy na lokalnym IdP OIDC i SAML (ADR-0020). SSO organizacji nie wymaga zasobów zewnętrznych — konfiguruje je administrator organizacji | rejestracja aplikacji u dostawców i ustawienie `OAUTH_<DOSTAWCA>_*` |
 | B7 | Widevine, kodeki własnościowe | licencja Widevine, licencje kodeków | build bez nich jest domyślny (ADR-0013) | uzyskanie licencji i przełączenie flag GN |
 | B8 | Domena, DNS, serwery produkcyjne | dostęp do infrastruktury docelowej | w przygotowaniu (nexus-infra) | wskazanie klastra i domeny, `terraform apply` |
-| B9 | Płatności subskrypcji | konto dostawcy płatności (Stripe) | w przygotowaniu (F4) | klucze API dostawcy |
+| B9 | Płatności subskrypcji | konto dostawcy płatności (Stripe) | gotowe: Checkout, Customer Portal, podpisane i idempotentne webhooki, plany i limity; testy na atrapie API Stripe (ADR-0021) | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PLUS`, `STRIPE_PRICE_BUSINESS` i rejestracja adresu webhooka `/v1/billing/stripe/webhook` |
 | B10 | Porównanie RAM z Microsoft Edge | Edge na hoście pomiarowym | do weryfikacji w F11 (Edge ma pakiet deb) | — |

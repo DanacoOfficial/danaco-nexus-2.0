@@ -58,5 +58,11 @@ Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
 - `pnpm install && pnpm build && pnpm test && pnpm lint && pnpm typecheck`
 - Assety marki (znak, assety platform, makieta kierunków; ADR-0019): `pnpm --filter @nexus/brand build`
 
+### nexus-account
+- Usługa: `pnpm --filter @nexus/account-service test` (Testcontainers na podmanie — zmienne ze „Środowisko”)
+- Portal: `pnpm --filter @nexus/account-portal test`; E2E: zbuduj usługę i portal, potem `cd portal && npx playwright test`
+  (`. /etc/profile.d/51-danaco-cache.sh` — przeglądarki Playwright w `/danaco/cache/playwright`)
+- Kontrakt OpenAPI: `cd service && pnpm build && node dist/openapi.js ../packages/api-client/openapi.json`
+
 ### Bramki dokumentacji
 - F1: `scripts/verify-research-paths.sh`; F2: `scripts/verify-mermaid.sh`
