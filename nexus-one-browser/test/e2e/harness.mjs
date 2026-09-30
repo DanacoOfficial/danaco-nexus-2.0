@@ -136,7 +136,8 @@ export class Harness {
       executablePath: chromeBinary,
       headless: true,
       // Playwright domyślnie wyłącza synchronizację i ruch w tle — testy sprawdzają właśnie usługi Nexus.
-      ignoreDefaultArgs: ['--disable-sync', '--disable-background-networking'],
+      // Ekran wyboru wyszukiwarki i tak wyłącza --no-first-run; test search-choice przywraca go przełącznikiem.
+      ignoreDefaultArgs: ['--disable-sync', '--disable-background-networking', '--disable-search-engine-choice-screen'],
       args: [
         `--google-apis-url=${this.accountUrl}`,
         `--sync-url=${this.accountUrl}/v1/sync`,

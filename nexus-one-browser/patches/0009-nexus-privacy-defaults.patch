@@ -1,0 +1,36 @@
+diff --git a/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc b/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc
+index 818c42cebf..6a0c11d492 100644
+--- a/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc
++++ b/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc
+@@ -36,13 +36,8 @@ namespace {
+ using ::regional_capabilities::SearchEngineChoiceScreenConditions;
+ 
+ // Stores whether this is a Google Chrome-branded build.
+-bool g_is_chrome_build =
+-#if BUILDFLAG(GOOGLE_CHROME_BRANDING) || \
+-    BUILDFLAG(GOOGLE_CHROME_FOR_TESTING_BRANDING)
+-    true;
+-#else
+-    false;
+-#endif
++// Nexus One: ekran wyboru wyszukiwarki jak w budowach Google Chrome (ADR-0036).
++bool g_is_chrome_build = true;
+ 
+ bool IsSupportedProfileType(Profile& profile) {
+ #if BUILDFLAG(IS_CHROMEOS)
+diff --git a/components/search_engines/search_engine_choice/search_engine_choice_service.cc b/components/search_engines/search_engine_choice/search_engine_choice_service.cc
+index bedc35bd76..4c8a5bec6e 100644
+--- a/components/search_engines/search_engine_choice/search_engine_choice_service.cc
++++ b/components/search_engines/search_engine_choice/search_engine_choice_service.cc
+@@ -591,9 +591,8 @@ SearchEngineChoiceService::GetStaticChoiceScreenConditions(
+     return SearchEngineChoiceScreenConditions::kFeatureSuppressed;
+   }
+ 
+-  if (!regional_capabilities_service_->IsInSearchEngineChoiceScreenRegion()) {
+-    return SearchEngineChoiceScreenConditions::kNotInRegionalScope;
+-  }
++  // Nexus One: ekran wyboru wyszukiwarki we wszystkich regionach — bez wstępnie wybranej wyszukiwarki
++  // (ADR-0010, ADR-0036).
+ 
+   ChoiceStatus status = EvaluateSearchProviderChoice(template_url_service);
+   if (status == ChoiceStatus::kValid) {
