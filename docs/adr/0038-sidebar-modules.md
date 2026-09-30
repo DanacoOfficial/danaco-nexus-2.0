@@ -41,15 +41,18 @@ Nexus Cloud udostępnia foldery, pliki z wersjami, kosz, udostępnianie, skan an
 - Token z zakresem `cloud` pobiera proces przeglądarki przez nowego konsumenta
   `OAuthConsumerId::kNexusCloud`. Adres usługi daje argument GN `nexus_cloud_url`, a w testach przełącznik
   `--nexus-cloud-url`.
-- Skróty klawiszowe: `Alt+Shift+A` otwiera panel asystenta, `Alt+Shift+N` panel Nexus. Obie kombinacje są
-  wolne w tabeli skrótów Chromium 154 na Linuksie i Windows.
+- Skróty klawiszowe: `Alt+Shift+K` przełącza panel asystenta, `Alt+Shift+S` panel Nexus (komendy
+  `IDC_NEXUS_TOGGLE_ASSISTANT_PANEL` i `IDC_NEXUS_TOGGLE_SIDEBAR`). W `chrome/browser/ui/accelerator_table.cc`
+  Chromium 154 kombinacje Alt+Shift zajmują litery A, B, C, I, N, P, R, T, W, X i Z, więc K i S są wolne.
 
 ## Konsekwencje
 
 - Notatki i kolekcje korzystają z wersjonowania, kosza, udostępniania, skanu ClamAV i szyfrowania Cloud.
   Przegląd bezpieczeństwa F10 obejmuje je bez dodatkowego zakresu.
-- Plik zapisany przed zakończeniem skanu ma stan `pending`. Panel pokazuje wtedy ostatnią treść z pamięci
-  strony, a po odświeżeniu czeka na wynik skanu.
+- Zapis notatki albo kolekcji kończy się dopiero po skanie ClamAV (Cloud skanuje przy zakończeniu wysyłki,
+  fail-closed). Gdy skaner jest niedostępny, zapis się nie udaje (`scan_unavailable`), a panel pokazuje błąd i
+  zachowuje treść w formularzu.
+- Zmiana tytułu istniejącej notatki zapisuje nową wersję pliku i zmienia jego nazwę (`PATCH /v1/nodes/:id`).
 - Użytkownik widzi pliki notatek i kolekcji w zwykłym widoku chmury (np. w portalu). Nazwy folderów są stałe
   i opisane w przewodniku użytkownika.
 - Test E2E panelu Nexus uruchamia Account i Cloud (PostgreSQL, MinIO z KMS, ClamAV) jak testy usługi Cloud.
