@@ -1,0 +1,54 @@
+// Nexus One — kontroler WebUI chrome://nexus-signin (ADR-0023).
+
+#ifndef NEXUS_BROWSER_UI_WEBUI_SIGNIN_NEXUS_SIGNIN_UI_H_
+#define NEXUS_BROWSER_UI_WEBUI_SIGNIN_NEXUS_SIGNIN_UI_H_
+
+#include <memory>
+
+#include "content/public/browser/webui_config.h"
+#include "mojo/public/cpp/bindings/pending_receiver.h"
+#include "mojo/public/cpp/bindings/receiver.h"
+#include "nexus/browser/ui/webui/signin/nexus_signin.mojom.h"
+#include "ui/webui/mojo_web_ui_controller.h"
+
+namespace nexus {
+
+inline constexpr char kNexusSigninHost[] = "nexus-signin";
+
+class NexusSigninPageHandler;
+class NexusSigninUI;
+
+class NexusSigninUIConfig : public content::DefaultWebUIConfig<NexusSigninUI> {
+ public:
+  NexusSigninUIConfig();
+  ~NexusSigninUIConfig() override;
+};
+
+class NexusSigninUI : public ui::MojoWebUIController,
+                      public nexus_signin::mojom::PageHandlerFactory {
+ public:
+  explicit NexusSigninUI(content::WebUI* web_ui);
+  ~NexusSigninUI() override;
+
+  NexusSigninUI(const NexusSigninUI&) = delete;
+  NexusSigninUI& operator=(const NexusSigninUI&) = delete;
+
+  void BindInterface(
+      mojo::PendingReceiver<nexus_signin::mojom::PageHandlerFactory> receiver);
+
+ private:
+  // nexus_signin::mojom::PageHandlerFactory:
+  void CreatePageHandler(
+      mojo::PendingReceiver<nexus_signin::mojom::PageHandler> receiver)
+      override;
+
+  std::unique_ptr<NexusSigninPageHandler> page_handler_;
+  mojo::Receiver<nexus_signin::mojom::PageHandlerFactory> factory_receiver_{
+      this};
+
+  WEB_UI_CONTROLLER_TYPE_DECL();
+};
+
+}  // namespace nexus
+
+#endif  // NEXUS_BROWSER_UI_WEBUI_SIGNIN_NEXUS_SIGNIN_UI_H_

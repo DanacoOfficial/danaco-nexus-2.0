@@ -1,0 +1,11 @@
+# Nexus One — adresy usług Nexus wkompilowane w przeglądarkę (ADR-0023).
+# Wartości produkcyjne; budowy deweloperskie i testy nadpisują je w args.gn albo przełącznikami
+# --gaia-config / --sync-url bez ponownej kompilacji.
+
+declare_args() {
+  # Nexus Account: punkt wymiany tokenów (`/oauth2/v4/token`), `/oauth2/v1/userinfo`, API logowania.
+  nexus_account_url = "https://account.nexus-one.danaco.pl"
+
+  # Serwer protokołu Chromium Sync w Nexus Account; Chromium dopisuje `/command/`.
+  nexus_sync_url = "https://account.nexus-one.danaco.pl/v1/sync"
+}

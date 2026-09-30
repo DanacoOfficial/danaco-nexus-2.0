@@ -1,0 +1,13 @@
+# Nexus One — nagłówek z adresami usług Nexus (`#include "nexus/build/nexus_urls.h"`,
+# użycie: `BUILDFLAG(NEXUS_ACCOUNT_URL)` — literał napisu).
+
+import("//build/buildflag_header.gni")
+import("//nexus/build/config.gni")
+
+buildflag_header("nexus_urls") {
+  header = "nexus_urls.h"
+  flags = [
+    "NEXUS_ACCOUNT_URL=\"$nexus_account_url\"",
+    "NEXUS_SYNC_URL=\"$nexus_sync_url\"",
+  ]
+}

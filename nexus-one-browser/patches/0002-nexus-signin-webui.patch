@@ -1,0 +1,118 @@
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index f261c72029..0e8f4eab5b 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -2642,6 +2642,8 @@ source_set("browser") {
+       "//chrome/browser/ui/webui/signin:login_ui_service_impl",
+       "//chrome/browser/ui/webui/signin:signin_impl",
+       "//chrome/browser/ui/webui/signin:signin_utils_impl",
++      "//nexus/browser/ui/webui/signin",
++      "//nexus/browser/ui/webui/signin:impl",
+       "//chrome/browser/ui/webui/top_chrome",
+       "//chrome/browser/ui/webui/top_chrome:impl",
+       "//chrome/browser/ui/webui/user_education",
+diff --git a/chrome/browser/chrome_browser_interface_binders_webui.cc b/chrome/browser/chrome_browser_interface_binders_webui.cc
+index 3764b624c4..fd4ac8e6d7 100644
+--- a/chrome/browser/chrome_browser_interface_binders_webui.cc
++++ b/chrome/browser/chrome_browser_interface_binders_webui.cc
+@@ -70,6 +70,7 @@
+ #include "chrome/browser/ui/webui/webnn_internals/webnn_internals_ui.h"
+ #if !BUILDFLAG(IS_CHROMEOS)
+ #include "chrome/browser/ui/webui/signin/profile_picker_ui.h"
++#include "nexus/browser/ui/webui/signin/nexus_signin_ui.h"
+ #endif
+ #endif
+ 
+@@ -198,6 +199,10 @@ void PopulateChromeWebUIFrameBindersPartsAllPlatforms(
+       indigo_internals::mojom::PageHandlerFactory, IndigoInternalsUI>(map);
+   RegisterWebUIControllerInterfaceBinder<
+       webnn_internals::mojom::PageHandlerFactory, WebNNInternalsUI>(map);
++#if !BUILDFLAG(IS_CHROMEOS)
++  RegisterWebUIControllerInterfaceBinder<
++      nexus_signin::mojom::PageHandlerFactory, nexus::NexusSigninUI>(map);
++#endif
+ #endif
+   RegisterWebUIControllerInterfaceBinder<::mojom::OmniboxPageHandler,
+                                          OmniboxUI>(map);
+diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+index 914c97f1a4..eba8f09b5a 100644
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -45,6 +45,9 @@ source_set("configs") {
+       "//chrome/browser/ui/webui/drive_picker_host",
+     ]
+   }
++  if (is_win || is_mac || is_linux) {
++    public_deps += [ "//nexus/browser/ui/webui/signin" ]
++  }
+ 
+   deps = [
+     ":gcm_internals_ui",
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+index f949b9ea7c..8bd9803b46 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+@@ -221,6 +221,7 @@
+ #endif  //  !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+ 
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
++#include "nexus/browser/ui/webui/signin/nexus_signin_ui.h"
+ #include "chrome/browser/ui/webui/on_device_translation_internals/on_device_translation_internals_ui.h"
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+ 
+@@ -433,6 +434,7 @@ void RegisterChromeWebUIConfigs() {
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+   map.AddWebUIConfig(std::make_unique<BrowserSwitchUIConfig>());
+   map.AddWebUIConfig(std::make_unique<HistorySyncOptinUIConfig>());
++  map.AddWebUIConfig(std::make_unique<nexus::NexusSigninUIConfig>());
+   map.AddWebUIConfig(std::make_unique<OnDeviceTranslationInternalsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<WebAppSettingsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<WhatsNewUIConfig>());
+diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
+index 6008e03a89..b279a5cbb8 100644
+--- a/chrome/chrome_paks.gni
++++ b/chrome/chrome_paks.gni
+@@ -189,6 +189,12 @@ template("chrome_extra_paks") {
+       sources += invoker.additional_paks
+     }
+ 
++    # Nexus One — chrome://nexus-signin.
++    if (is_win || is_mac || is_linux) {
++      sources += [ "$root_gen_dir/nexus/nexus_signin_resources.pak" ]
++      deps += [ "//nexus/browser/resources/signin:resources" ]
++    }
++
+     if (enable_extensions_core) {
+       sources += [
+         "$root_gen_dir/chrome/component_extension_resources.pak",
+diff --git a/third_party/lit/v3_0/BUILD.gn b/third_party/lit/v3_0/BUILD.gn
+index 087c776b3a..4390e409f9 100644
+--- a/third_party/lit/v3_0/BUILD.gn
++++ b/third_party/lit/v3_0/BUILD.gn
+@@ -13,6 +13,9 @@ ts_library("build_ts") {
+   visibility = [
+     ":build_bundle",
+ 
++    # Nexus One — strony WebUI nakładki (ADR-0002).
++    "//nexus/*",
++
+     # Lit has officially being declared as the preferred framework (over
+     # Polymer) for new WebUI code, see [1] and [2]
+     #
+diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
+index d55db4f82a..025219f4cb 100644
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -1795,6 +1795,12 @@
+     "includes": [10140],
+   },
+ 
++  # Nexus One — chrome://nexus-signin.
++  "<(SHARED_INTERMEDIATE_DIR)/nexus/browser/resources/signin/resources.grd": {
++    "META": {"sizes": {"includes": [20]}},
++    "includes": [10300],
++  },
++
+   "<(SHARED_INTERMEDIATE_DIR)/THIS_IS_A_PLACEHOLDER.grd": {
+     "META": {"sizes": {"includes": [800]}},
+     "includes": [12000],

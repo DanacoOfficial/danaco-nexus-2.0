@@ -1,0 +1,4 @@
+# Łatki nakładki Nexus One na Chromium — kolejność nakładania (scripts/apply-patches.sh).
+0001-nexus-service-urls.patch
+0002-nexus-signin-webui.patch
+0003-nexus-signin-without-google-oauth.patch

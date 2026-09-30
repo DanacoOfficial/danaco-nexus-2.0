@@ -1,0 +1,12 @@
+{
+  "name": "@nexus/browser-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Testy E2E przeglądarki Nexus One na zbudowanej binarce (Playwright przez CDP).",
+  "scripts": {
+    "sync-two-profiles": "node sync-two-profiles.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.58.0"
+  }
+}

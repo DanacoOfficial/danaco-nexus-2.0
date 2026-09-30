@@ -1,0 +1,43 @@
+// Nexus One — strona logowania kontem Nexus w przeglądarce (chrome://nexus-signin, ADR-0023, ADR-0026).
+//
+// Strona WebUI nie ma dostępu do sieci: rozmowę z Nexus Account prowadzi proces przeglądarki, a tokeny
+// (dostępowy i poświadczenie urządzenia) nigdy nie trafiają do renderera.
+
+module nexus_signin.mojom;
+
+// Stan strony: e-mail konta, jeżeli profil jest już zalogowany.
+struct SigninState {
+  string? signed_in_email;
+};
+
+// Wynik logowania hasłem: wymagane MFA (z listą metod) albo błąd o stabilnym kodzie.
+struct LoginResult {
+  bool success;
+  bool mfa_required;
+  array<string> mfa_methods;
+  string? error;
+};
+
+// Wynik kroku zakończonego sukcesem albo kodem błędu do komunikatu na stronie.
+struct StepResult {
+  bool success;
+  string? error;
+};
+
+interface PageHandlerFactory {
+  CreatePageHandler(pending_receiver<PageHandler> handler);
+};
+
+interface PageHandler {
+  GetState() => (SigninState state);
+
+  // Logowanie e-mailem (albo nazwą użytkownika) i hasłem w Nexus Account.
+  Login(string identifier, string password) => (LoginResult result);
+
+  // Drugi etap: kod TOTP (6 cyfr) albo kod zapasowy.
+  SubmitMfaCode(string code) => (StepResult result);
+
+  // Wydanie poświadczenia urządzenia, zasilenie profilu kontem z synchronizacją i ustawienie frazy
+  // synchronizacji (ADR-0014: pierwsze urządzenie ją ustawia, kolejne odszyfrowują).
+  CompleteSignIn(string sync_passphrase) => (StepResult result);
+};

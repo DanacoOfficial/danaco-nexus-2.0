@@ -1,0 +1,76 @@
+diff --git a/components/sync/base/BUILD.gn b/components/sync/base/BUILD.gn
+index 3dcc8f723e..5aabb4cf4c 100644
+--- a/components/sync/base/BUILD.gn
++++ b/components/sync/base/BUILD.gn
+@@ -72,6 +72,7 @@ static_library("base") {
+     ":features",
+     "//base",
+     "//components/sync/protocol",
++    "//nexus/build:nexus_urls",
+     "//url",
+   ]
+   deps = [
+diff --git a/components/sync/base/sync_util.h b/components/sync/base/sync_util.h
+index 7fadea3345..942d3a4b78 100644
+--- a/components/sync/base/sync_util.h
++++ b/components/sync/base/sync_util.h
+@@ -5,6 +5,7 @@
+ #ifndef COMPONENTS_SYNC_BASE_SYNC_UTIL_H_
+ #define COMPONENTS_SYNC_BASE_SYNC_UTIL_H_
+ 
++#include "nexus/build/nexus_urls.h"
+ #include <string>
+ 
+ #include "components/version_info/channel.h"
+@@ -18,13 +19,11 @@ class CommandLine;
+ namespace syncer {
+ namespace internal {
+ 
+-// Default sync server URL. Visible for testing.
+-inline constexpr char kSyncServerUrl[] =
+-    "https://clients4.google.com/chrome-sync";
++// Default sync server URL: Nexus Account (nexus_sync_url, ADR-0023).
++inline constexpr char kSyncServerUrl[] = BUILDFLAG(NEXUS_SYNC_URL);
+ 
+-// Sync server URL for dev channel users. Visible for testing.
+-inline constexpr char kSyncDevServerUrl[] =
+-    "https://clients4.google.com/chrome-sync/dev";
++// Sync server URL for dev channel users — the same Nexus server.
++inline constexpr char kSyncDevServerUrl[] = BUILDFLAG(NEXUS_SYNC_URL);
+ 
+ // Formats user agent string from system string and channel. Visible for
+ // testing.
+diff --git a/google_apis/BUILD.gn b/google_apis/BUILD.gn
+index 6a84ddfc0f..7030c67758 100644
+--- a/google_apis/BUILD.gn
++++ b/google_apis/BUILD.gn
+@@ -182,6 +182,7 @@ component("google_apis") {
+     "//crypto",
+     "//mojo/public/cpp/bindings:struct_traits",
+     "//net",
++    "//nexus/build:nexus_urls",
+     "//services/network/public/mojom",
+   ]
+ 
+diff --git a/google_apis/gaia/gaia_urls.cc b/google_apis/gaia/gaia_urls.cc
+index c7a68b1e2b..6f23d1822e 100644
+--- a/google_apis/gaia/gaia_urls.cc
++++ b/google_apis/gaia/gaia_urls.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "google_apis/gaia/gaia_urls.h"
+ 
++#include "nexus/build/nexus_urls.h"
++
+ #include <string_view>
+ 
+ #include "base/command_line.h"
+@@ -28,7 +30,7 @@ namespace {
+ // Gaia service constants
+ const char kDefaultGoogleUrl[] = "http://google.com";
+ const char kDefaultGaiaUrl[] = "https://accounts.google.com";
+-const char kDefaultGoogleApisBaseUrl[] = "https://www.googleapis.com";
++const char kDefaultGoogleApisBaseUrl[] = BUILDFLAG(NEXUS_ACCOUNT_URL);
+ const char kDefaultOAuth2MtlsBaseUrl[] = "https://oauth2.mtls.googleapis.com";
+ const char kDefaultOAuthAccountManagerBaseUrl[] =
+     "https://oauthaccountmanager.googleapis.com";
