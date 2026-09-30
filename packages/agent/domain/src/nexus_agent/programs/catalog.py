@@ -82,9 +82,17 @@ NIEURUCHAMIALNE: dict[str, str] = {
         "obsługa samego serwera — w piaskownicy nie ma czego obsłużyć",
     ),
     **dict.fromkeys(
-        ("htop", "jconsole", "audacity", "kdenlive", "shotcut"),
+        ("htop", "audacity", "kdenlive", "shotcut"),
         "program wyłącznie interaktywny — użyj wsadowego z tej samej dziedziny "
         "(top -b, melt dla projektów Kdenlive i Shotcut, sox i środowisko srodowiska/dzwiek dla dźwięku)",
+    ),
+    # jconsole działa na serwerze: nakładka bin/jconsole sama zakłada wirtualny ekran (xvfb-run -a),
+    # a próba w rejestrze czeka na prawdziwe okno. W piaskownicy run_program Xvfb działa, ale JDK 21
+    # leży w /danaco/uslugi, którego piaskownica nie montuje (dowiązanie kod/java/jdk-21 jest tam
+    # zerwane, jcmd też nie istnieje) — dlatego odmowa dotyczy JDK, nie ekranu.
+    "jconsole": (
+        "okno JMX działa na serwerze przez nakładkę bin/jconsole na wirtualnym ekranie, ale JDK 21 "
+        "leży w /danaco/uslugi, którego piaskownica run_program nie montuje"
     ),
     "ssh": "program sieciowy — piaskownica nie ma sieci",
     "linkicc": (
