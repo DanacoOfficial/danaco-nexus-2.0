@@ -10,7 +10,7 @@ Każde wymaganie PRD ma polecenie, które potwierdza jego spełnienie, albo wska
 | BR-3 sidebar | `assistant-panel.mjs` (panel asystenta) | asystent spełniony; moduły zakładek, historii i notatek w panelu — do zrobienia |
 | BR-4 profile | `family-policy.mjs` (łatka 0010, ADR-0037); testy Account `families.test.ts` | spełnione: zasady rodzica blokują strony spoza listy w przeglądarce dziecka |
 | BR-5 Workspaces | `workspaces.mjs`; synchronizacja typu `SAVED_TAB_GROUP` przez serwer Sync | spełnione |
-| BR-6 rozszerzenia MV3, CWS | Chromium bez zmian w rozszerzeniach (ADR-0008) | do weryfikacji testem instalacji z CWS |
+| BR-6 rozszerzenia MV3, CWS | Chromium bez zmian w rozszerzeniach (ADR-0008); `extension-cws.mjs` | spełnione: uBlock Origin Lite (MV3) pobrane z Chrome Web Store i włączone — instalacja wymuszona zasadą organizacji |
 | BR-7 hasła, passkeys E2E | fraza synchronizacji obowiązkowa (ADR-0014); `sync-two-profiles.mjs` (zakładki i hasła) | spełnione: zakładka i hasło z profilu A pojawiają się w profilu B (fraza synchronizacji) |
 | BR-8 aktualizacje | serwer aktualizacji (97% pokrycia), `update-server` testy CUP; klient z kluczem CUP | walidacja end-to-end z budową oficjalną — B11 |
 | AC-1..AC-4 | testy usługi Account (99 testów, ≥ 95% gałęzi), portal (51 testów), E2E portalu | spełnione; OAuth dostawców i Stripe na atrapach — B6, B9 |
