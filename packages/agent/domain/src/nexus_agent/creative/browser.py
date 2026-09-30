@@ -49,10 +49,32 @@ class BladPrzegladarki(Exception):
     """Sterownik nie wystartował albo nie wykonał polecenia."""
 
 
+#: Najdłuższa ścieżka gniazda uniksowego (``sun_path`` ma 108 bajtów razem z zerem końcowym).
+LIMIT_SCIEZKI_GNIAZDA = 107
+#: Nazwa gniazda konta: 32 znaki szesnastkowe identyfikatora i rozszerzenie.
+DLUGOSC_NAZWY_GNIAZDA = 32 + len(".sock")
+
+_ostrzezono_o_tmp = False
+
+
 def katalog_sesji() -> Path:
-    """Krótki katalog gniazd sesji przeglądarki (ścieżka gniazda uniksowego ma limit ~108 bajtów)."""
+    """Katalog gniazd sesji przeglądarki, wspólny dla procesu API i serwera MCP zadania.
+
+    Oba procesy muszą widzieć ten sam katalog: sterownik zakłada gniazdo w procesie serwera MCP
+    (usługa robocza), a podgląd łączy się z nim z procesu API. Usługi mają ``PrivateTmp=true``,
+    więc wspólny jest tylko ``TMPDIR`` z konfiguracji (katalog danych), a nie ``/tmp``.
+    ``/tmp`` zostaje wyłącznie wtedy, gdy pełna ścieżka gniazda w ``TMPDIR`` przekroczyłaby limit.
+    """
+    global _ostrzezono_o_tmp
     baza = Path(tempfile.gettempdir()) / "nexus-przegladarka"
-    if len(str(baza)) > 60:
+    if len(str(baza)) + 1 + DLUGOSC_NAZWY_GNIAZDA > LIMIT_SCIEZKI_GNIAZDA:
+        if not _ostrzezono_o_tmp:
+            _ostrzezono_o_tmp = True
+            logger.warning(
+                "Katalog tymczasowy %s jest za długi na gniazdo sesji przeglądarki; używam /tmp. "
+                "Przy PrivateTmp podgląd na żywo nie zobaczy przeglądarki agenta.",
+                tempfile.gettempdir(),
+            )
         baza = Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
     baza.mkdir(parents=True, exist_ok=True, mode=0o700)
     return baza
