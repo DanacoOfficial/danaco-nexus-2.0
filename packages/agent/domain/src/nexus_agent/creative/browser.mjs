@@ -25,7 +25,9 @@ const { chromium } = await import(pathToFileURL(path.join(PLAYWRIGHT, "index.mjs
 const SZEROKOSCI = { telefon: [390, 844], tablet: [820, 1180], komputer: [1440, 900] };
 const LIMIT_TEKSTU = 12000;
 const LIMIT_ELEMENTOW = 60;
-const CZAS_AKCJI_MS = 20000;
+// Pod obciążeniem (testy równoległe, zajęty host) start Chromium i ładowanie strony trwają dłużej:
+// limit można podnieść zmienną NEXUS_CZAS_AKCJI_MS; domyślnie 20 s.
+const CZAS_AKCJI_MS = Number(process.env.NEXUS_CZAS_AKCJI_MS) > 0 ? Number(process.env.NEXUS_CZAS_AKCJI_MS) : 20000;
 
 // Podgląd na żywo: ta sama karta, którą steruje agent, jest widoczna dla użytkownika przez sesję
 // CDP (Playwright newCDPSession — rura, bez otwartego portu debugowania). Gniazdo uniksowe

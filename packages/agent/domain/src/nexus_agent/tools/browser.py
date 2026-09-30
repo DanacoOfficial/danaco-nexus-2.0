@@ -34,6 +34,11 @@ from nexus.tools.base import (
 )
 from nexus.tworczy.przegladarka import BladPrzegladarki, przegladarka
 
+#: Odmowa dla konta próbnego (decyzja właściciela 5). Ten sam tekst pokazuje panel przeglądarki na żywo.
+KOMUNIKAT_GOSC = "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”."
+KOD_GOSC = "gosc"
+CEL_PLANOW = "/m/plan"
+
 PODGLAD = 1280
 # Wykaz elementów bywa długi; model potrzebuje z niego orientacji, nie pełnego drzewa.
 ELEMENTY_W_WYNIKU = 40
@@ -65,7 +70,19 @@ def _wynik(ctx: ToolContext, odpowiedz: dict[str, Any], opis: str, zrzut: str) -
     return ToolResult(dane, naglowek, images=[podglad])
 
 
+def _blokada_gosc(ctx: ToolContext) -> ToolResult | None:
+    """Odmowa dla konta próbnego, zanim ruszy sterownik i Chromium."""
+    if not ctx.gosc:
+        return None
+    return ToolResult(
+        data={"kod": KOD_GOSC, "blad": KOMUNIKAT_GOSC, "plany": CEL_PLANOW},
+        summary=KOMUNIKAT_GOSC,
+    )
+
+
 def _wykonaj(ctx: ToolContext, polecenie: dict[str, Any], opis: str, zrzut: bool) -> ToolResult:
+    if (odmowa := _blokada_gosc(ctx)) is not None:
+        return odmowa
     sciezka = str(ctx.output_path("widok-strony.png")) if zrzut else ""
     if sciezka:
         polecenie["zrzut"] = sciezka
@@ -97,6 +114,8 @@ web_fetch_page, a wygląd strony użytkownika oceniasz zrzutem przez run_program
     OtworzInput,
 )
 def browser_open(ctx: ToolContext, args: OtworzInput) -> ToolResult:
+    if (odmowa := _blokada_gosc(ctx)) is not None:
+        return odmowa
     try:
         adres = check_url(args.adres)
     except Exception as blad:  # noqa: BLE001 - komunikat idzie do modelu
