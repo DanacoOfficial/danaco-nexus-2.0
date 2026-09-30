@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nexus One — napisy interfejsu przeglądarki (GRIT). Język źródłowy: angielski; tłumaczenia w translations/.
+     Nazwa marketingowa asystenta pochodzi wyłącznie z IDS_NEXUS_ASSISTANT_NAME (ADR-0009). -->
+<grit base_dir="." latest_public_release="0" current_release="1"
+      source_lang_id="en">
+  <outputs>
+    <output filename="grit/nexus_strings.h" type="rc_header">
+      <emit emit_type='prepend'></emit>
+    </output>
+    <output filename="nexus_strings_af.pak" type="data_package" lang="af" />
+    <output filename="nexus_strings_am.pak" type="data_package" lang="am" />
+    <output filename="nexus_strings_ar.pak" type="data_package" lang="ar" />
+    <output filename="nexus_strings_as.pak" type="data_package" lang="as" />
+    <output filename="nexus_strings_az.pak" type="data_package" lang="az" />
+    <output filename="nexus_strings_be.pak" type="data_package" lang="be" />
+    <output filename="nexus_strings_bg.pak" type="data_package" lang="bg" />
+    <output filename="nexus_strings_bn.pak" type="data_package" lang="bn" />
+    <output filename="nexus_strings_bs.pak" type="data_package" lang="bs" />
+    <output filename="nexus_strings_ca.pak" type="data_package" lang="ca" />
+    <output filename="nexus_strings_cs.pak" type="data_package" lang="cs" />
+    <output filename="nexus_strings_cy.pak" type="data_package" lang="cy" />
+    <output filename="nexus_strings_da.pak" type="data_package" lang="da" />
+    <output filename="nexus_strings_de.pak" type="data_package" lang="de" />
+    <output filename="nexus_strings_el.pak" type="data_package" lang="el" />
+    <output filename="nexus_strings_en-GB.pak" type="data_package" lang="en-GB" />
+    <output filename="nexus_strings_en-US.pak" type="data_package" lang="en" />
+    <output filename="nexus_strings_es.pak" type="data_package" lang="es" />
+    <if expr="is_ios">
+      <!-- iOS uses es-MX for es-419 -->
+      <output filename="nexus_strings_es-MX.pak" type="data_package" lang="es-419" />
+    </if>
+    <if expr="not is_ios">
+      <output filename="nexus_strings_es-419.pak" type="data_package" lang="es-419" />
+    </if>
+    <output filename="nexus_strings_et.pak" type="data_package" lang="et" />
+    <output filename="nexus_strings_eu.pak" type="data_package" lang="eu" />
+    <output filename="nexus_strings_fa.pak" type="data_package" lang="fa" />
+    <output filename="nexus_strings_fi.pak" type="data_package" lang="fi" />
+    <output filename="nexus_strings_fil.pak" type="data_package" lang="fil" />
+    <output filename="nexus_strings_fr-CA.pak" type="data_package" lang="fr-CA" />
+    <output filename="nexus_strings_fr.pak" type="data_package" lang="fr" />
+    <output filename="nexus_strings_gl.pak" type="data_package" lang="gl" />
+    <output filename="nexus_strings_gu.pak" type="data_package" lang="gu" />
+    <output filename="nexus_strings_he.pak" type="data_package" lang="he" />
+    <output filename="nexus_strings_hi.pak" type="data_package" lang="hi" />
+    <output filename="nexus_strings_hr.pak" type="data_package" lang="hr" />
+    <output filename="nexus_strings_hu.pak" type="data_package" lang="hu" />
+    <output filename="nexus_strings_hy.pak" type="data_package" lang="hy" />
+    <output filename="nexus_strings_id.pak" type="data_package" lang="id" />
+    <output filename="nexus_strings_is.pak" type="data_package" lang="is" />
+    <output filename="nexus_strings_it.pak" type="data_package" lang="it" />
+    <output filename="nexus_strings_ja.pak" type="data_package" lang="ja" />
+    <output filename="nexus_strings_ka.pak" type="data_package" lang="ka" />
+    <output filename="nexus_strings_kk.pak" type="data_package" lang="kk" />
+    <output filename="nexus_strings_km.pak" type="data_package" lang="km" />
+    <output filename="nexus_strings_kn.pak" type="data_package" lang="kn" />
+    <output filename="nexus_strings_ko.pak" type="data_package" lang="ko" />
+    <output filename="nexus_strings_ky.pak" type="data_package" lang="ky" />
+    <output filename="nexus_strings_lo.pak" type="data_package" lang="lo" />
+    <output filename="nexus_strings_lt.pak" type="data_package" lang="lt" />
+    <output filename="nexus_strings_lv.pak" type="data_package" lang="lv" />
+    <output filename="nexus_strings_mk.pak" type="data_package" lang="mk" />
+    <output filename="nexus_strings_ml.pak" type="data_package" lang="ml" />
+    <output filename="nexus_strings_mn.pak" type="data_package" lang="mn" />
+    <output filename="nexus_strings_mr.pak" type="data_package" lang="mr" />
+    <output filename="nexus_strings_ms.pak" type="data_package" lang="ms" />
+    <output filename="nexus_strings_my.pak" type="data_package" lang="my" />
+    <output filename="nexus_strings_ne.pak" type="data_package" lang="ne" />
+    <output filename="nexus_strings_nl.pak" type="data_package" lang="nl" />
+    <!-- The translation console uses 'no' for Norwegian Bokmål. It should
+         be 'nb'. -->
+    <output filename="nexus_strings_nb.pak" type="data_package" lang="no" />
+    <output filename="nexus_strings_pa.pak" type="data_package" lang="pa" />
+    <output filename="nexus_strings_pl.pak" type="data_package" lang="pl" />
+    <if expr="is_ios">
+      <!-- iOS uses pt for pt-BR -->
+      <output filename="nexus_strings_pt.pak" type="data_package" lang="pt-BR" />
+    </if>
+    <if expr="not is_ios">
+      <output filename="nexus_strings_pt-BR.pak" type="data_package" lang="pt-BR" />
+    </if>
+    <output filename="nexus_strings_pt-PT.pak" type="data_package" lang="pt-PT" />
+    <output filename="nexus_strings_or.pak" type="data_package" lang="or" />
+    <output filename="nexus_strings_ro.pak" type="data_package" lang="ro" />
+    <output filename="nexus_strings_ru.pak" type="data_package" lang="ru" />
+    <output filename="nexus_strings_si.pak" type="data_package" lang="si" />
+    <output filename="nexus_strings_sk.pak" type="data_package" lang="sk" />
+    <output filename="nexus_strings_sl.pak" type="data_package" lang="sl" />
+    <output filename="nexus_strings_sq.pak" type="data_package" lang="sq" />
+    <output filename="nexus_strings_sr-Latn.pak" type="data_package" lang="sr-Latn" />
+    <output filename="nexus_strings_sr.pak" type="data_package" lang="sr" />
+    <output filename="nexus_strings_sv.pak" type="data_package" lang="sv" />
+    <output filename="nexus_strings_sw.pak" type="data_package" lang="sw" />
+    <output filename="nexus_strings_ta.pak" type="data_package" lang="ta" />
+    <output filename="nexus_strings_te.pak" type="data_package" lang="te" />
+    <output filename="nexus_strings_th.pak" type="data_package" lang="th" />
+    <output filename="nexus_strings_tr.pak" type="data_package" lang="tr" />
+    <output filename="nexus_strings_uk.pak" type="data_package" lang="uk" />
+    <output filename="nexus_strings_ur.pak" type="data_package" lang="ur" />
+    <output filename="nexus_strings_uz.pak" type="data_package" lang="uz" />
+    <output filename="nexus_strings_vi.pak" type="data_package" lang="vi" />
+    <output filename="nexus_strings_zh-CN.pak" type="data_package" lang="zh-CN" />
+    <output filename="nexus_strings_zh-HK.pak" type="data_package" lang="zh-HK" />
+    <output filename="nexus_strings_zh-TW.pak" type="data_package" lang="zh-TW" />
+    <output filename="nexus_strings_zu.pak" type="data_package" lang="zu" />
+    <!-- Pseudolocales -->
+    <output filename="nexus_strings_ar-XB.pak" type="data_package" lang="ar-XB" />
+    <output filename="nexus_strings_en-XA.pak" type="data_package" lang="en-XA" />
+  </outputs>
+  <translations>
+    <file path="translations/nexus_strings_pl.xtb" lang="pl" />
+  </translations>
+  <release seq="1">
+    <messages fallback_to_english="true">
+      <message name="IDS_NEXUS_ASSISTANT_NAME" desc="Product name of the Nexus One AI assistant (marketing name, ADR-0009).">
+        Nexus Assistant
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SIDE_PANEL_TITLE" desc="Title of the assistant side panel and its toolbar button.">
+        Assistant
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SIDE_PANEL_TOOLTIP" desc="Tooltip of the toolbar button that opens the assistant side panel.">
+        Open Nexus Assistant
+      </message>
+      <message name="IDS_NEXUS_TASK_MANAGER_ASSISTANT" desc="Task manager entry of the assistant side panel page.">
+        Nexus Assistant
+      </message>
+      <message name="IDS_NEXUS_TASK_MANAGER_SIGNIN" desc="Task manager entry of the Nexus sign-in page.">
+        Nexus One sign-in
+      </message>
+    </messages>
+  </release>
+</grit>

@@ -1,0 +1,216 @@
+// Nexus One — wspólne środowisko testów E2E na zbudowanej binarce: kontenery (podman), usługi Nexus z katalogów
+// `dist`, konto testowe z potwierdzonym e-mailem, instancje przeglądarki i logowanie na chrome://nexus-signin.
+
+import {spawn, execFileSync} from 'node:child_process';
+import {mkdtempSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {randomBytes} from 'node:crypto';
+import {chromium} from 'playwright-core';
+
+export const run = (command, args) => execFileSync(command, args, {encoding: 'utf8'}).trim();
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function waitFor(description, probe, timeoutMs = 60_000) {
+  const deadline = Date.now() + timeoutMs;
+  let lastError;
+  while (Date.now() < deadline) {
+    try {
+      const value = await probe();
+      if (value) {
+        return value;
+      }
+    } catch (error) {
+      lastError = error;
+    }
+    await sleep(500);
+  }
+  throw new Error(`Przekroczono czas: ${description}${lastError ? ` (${lastError})` : ''}`);
+}
+
+const freePort = () => 18000 + Math.floor(Math.random() * 2000);
+
+export class Harness {
+  constructor(label) {
+    this.label = label;
+    this.suffix = randomBytes(4).toString('hex');
+    this.containers = [];
+    this.processes = [];
+    this.contexts = [];
+    this.workDir = mkdtempSync(join(tmpdir(), `nexus-${label}-`));
+    this.keepWorkDir = false;
+  }
+
+  container(image, args) {
+    const name = `nexus-${this.label}-${this.suffix}-${this.containers.length}`;
+    run('podman', ['run', '-d', '--rm', '--name', name, ...args, image]);
+    this.containers.push(name);
+    return name;
+  }
+
+  port(name, inner) {
+    return Number(run('podman', ['port', name, `${inner}/tcp`]).split(':').pop());
+  }
+
+  async service(description, cwd, env) {
+    const port = freePort();
+    const url = `http://127.0.0.1:${port}`;
+    const child = spawn('node', ['dist/main.js'], {
+      cwd,
+      env: {...process.env, NODE_ENV: 'production', NEXUS_REGION: 'local', LOG_LEVEL: 'warn', PORT: String(port), ...env(url)},
+      stdio: ['ignore', 'inherit', 'inherit'],
+    });
+    this.processes.push(child);
+    await waitFor(description, async () => (await fetch(`${url}/health/ready`)).ok);
+    return url;
+  }
+
+  // PostgreSQL (baza na usługę), Redis, Mailpit i Nexus Account; zwraca adresy i dane dostępowe.
+  async startAccount(accountService) {
+    this.postgres = this.container('docker.io/library/postgres:17-alpine', [
+      '-e', 'POSTGRES_PASSWORD=nexus', '-e', 'POSTGRES_DB=nexus', '-p', '127.0.0.1::5432',
+    ]);
+    const redis = this.container('docker.io/library/redis:7-alpine', ['-p', '127.0.0.1::6379']);
+    const mailpit = this.container('docker.io/axllent/mailpit:v1.31.3', ['-p', '127.0.0.1::1025', '-p', '127.0.0.1::8025']);
+    this.mailApi = `http://127.0.0.1:${this.port(mailpit, 8025)}/api/v1`;
+    await waitFor('PostgreSQL', () => run('podman', ['exec', this.postgres, 'pg_isready', '-U', 'postgres']).includes('accepting'));
+    await waitFor('Mailpit', async () => (await fetch(`${this.mailApi}/info`)).ok);
+    this.postgresPort = this.port(this.postgres, 5432);
+    this.accountUrl = await this.service('nexus-account', accountService, (url) => ({
+      PUBLIC_URL: url,
+      PORTAL_ORIGIN: url,
+      DATABASE_URL: `postgres://postgres:nexus@127.0.0.1:${this.postgresPort}/nexus`,
+      REDIS_URL: `redis://127.0.0.1:${this.port(redis, 6379)}`,
+      NEXUS_DATA_ENCRYPTION_KEYS: `local:${randomBytes(32).toString('base64')}`,
+      SMTP_URL: `smtp://127.0.0.1:${this.port(mailpit, 1025)}`,
+      MAIL_FROM: 'Nexus <no-reply@nexus.local>',
+      WEBAUTHN_RP_ID: '127.0.0.1',
+      WEBAUTHN_ORIGINS: url,
+      CLOUD_INTERNAL_URL: 'http://127.0.0.1:9',
+      PWNED_PASSWORDS_URL: 'disabled',
+    }));
+    return this.accountUrl;
+  }
+
+  // Osobna baza PostgreSQL dla kolejnej usługi Nexus.
+  database(name) {
+    run('podman', ['exec', this.postgres, 'psql', '-U', 'postgres', '-c', `create database ${name}`]);
+    return `postgres://postgres:nexus@127.0.0.1:${this.postgresPort}/${name}`;
+  }
+
+  // Konto testowe z potwierdzonym adresem e-mail.
+  async createAccount() {
+    this.email = `${this.label}-${this.suffix}@nexus.local`;
+    this.password = `Haslo-Testowe-${this.suffix}!`;
+    const registered = await fetch(`${this.accountUrl}/v1/auth/register`, {
+      method: 'POST',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({email: this.email, password: this.password, displayName: 'Test', locale: 'pl'}),
+    });
+    if (!registered.ok) {
+      throw new Error(`Rejestracja: HTTP ${registered.status} ${await registered.text()}`);
+    }
+    const token = await waitFor('e-mail weryfikacyjny', async () => {
+      const query = encodeURIComponent(`to:"${this.email}"`);
+      const search = await (await fetch(`${this.mailApi}/search?query=${query}&limit=1`)).json();
+      const latest = search.messages?.[0];
+      if (!latest) {
+        return null;
+      }
+      const detail = await (await fetch(`${this.mailApi}/message/${latest.ID}`)).json();
+      return /#token=([\w-]+)/.exec(detail.Text)?.[1] ?? null;
+    });
+    const verified = await fetch(`${this.accountUrl}/v1/auth/verify-email`, {
+      method: 'POST',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({token}),
+    });
+    if (!verified.ok) {
+      throw new Error(`Weryfikacja e-mail: HTTP ${verified.status}`);
+    }
+  }
+
+  // Instancja przeglądarki z adresami usług Nexus wskazującymi środowisko testowe (ADR-0026).
+  async launch(chromeBinary, profile, extraArgs = []) {
+    const context = await chromium.launchPersistentContext(join(this.workDir, profile), {
+      executablePath: chromeBinary,
+      headless: true,
+      // Playwright domyślnie wyłącza synchronizację i ruch w tle — testy sprawdzają właśnie usługi Nexus.
+      ignoreDefaultArgs: ['--disable-sync', '--disable-background-networking'],
+      args: [
+        `--google-apis-url=${this.accountUrl}`,
+        `--sync-url=${this.accountUrl}/v1/sync`,
+        '--password-store=basic',
+        '--no-first-run',
+        '--enable-logging',
+        `--log-file=${join(this.workDir, `${profile}.chrome.log`)}`,
+        '--v=0',
+        ...extraArgs,
+      ],
+    });
+    this.contexts.push(context);
+    return context;
+  }
+
+  async signIn(context, profile, passphrase) {
+    const page = await context.newPage();
+    await page.goto('chrome://nexus-signin');
+    await page.locator('nexus-signin-app input[name=email]').fill(this.email);
+    await page.locator('nexus-signin-app input[name=password]').fill(this.password);
+    await page.locator('nexus-signin-app button[type=submit]').click();
+    const passphraseInput = page.locator('nexus-signin-app input[name=passphrase]');
+    const loginAlert = page.locator('nexus-signin-app [role=alert]');
+    await passphraseInput.or(loginAlert).first().waitFor({timeout: 30_000});
+    if (await loginAlert.count()) {
+      throw new Error(`[${profile}] logowanie odrzucone: ${await loginAlert.innerText()}`);
+    }
+    await passphraseInput.fill(passphrase);
+    await page.locator('nexus-signin-app button[type=submit]').click();
+    const done = page.locator('nexus-signin-app h1', {hasText: 'Zalogowano'});
+    const alert = page.locator('nexus-signin-app [role=alert]');
+    await done.or(alert).first().waitFor({timeout: 30_000});
+    if (await alert.count()) {
+      throw new Error(`[${profile}] strona logowania zgłosiła błąd: ${await alert.innerText()}`);
+    }
+    console.log(`[${profile}] zalogowano na chrome://nexus-signin`);
+    return page;
+  }
+
+  sql(query) {
+    return run('podman', ['exec', this.postgres, 'psql', '-U', 'postgres', '-d', 'nexus', '-c', query]);
+  }
+
+  async cleanup() {
+    for (const context of this.contexts) {
+      await context.close().catch(() => undefined);
+    }
+    for (const child of this.processes) {
+      child.kill('SIGTERM');
+    }
+    for (const name of this.containers) {
+      try {
+        run('podman', ['stop', '-t', '2', name]);
+      } catch {
+        // Kontener mógł już zakończyć pracę.
+      }
+    }
+    if (this.keepWorkDir) {
+      console.error(`Katalog diagnostyczny (profile, logi przeglądarki): ${this.workDir}`);
+    } else {
+      rmSync(this.workDir, {recursive: true, force: true});
+    }
+  }
+
+  // Uruchamia test: sukces kończy się kodem 0, błąd — diagnostyką, zachowanym katalogiem i kodem 1.
+  async run(body) {
+    try {
+      await body(this);
+      await this.cleanup();
+    } catch (error) {
+      console.error(`WYNIK NEGATYWNY: ${error.stack ?? error}`);
+      this.keepWorkDir = true;
+      await this.cleanup();
+      process.exit(1);
+    }
+  }
+}

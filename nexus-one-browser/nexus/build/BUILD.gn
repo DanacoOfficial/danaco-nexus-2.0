@@ -14,6 +14,7 @@ buildflag_header("nexus_urls") {
   flags = [
     "NEXUS_ACCOUNT_URL=\"$nexus_account_url\"",
     "NEXUS_SYNC_URL=\"$nexus_sync_url\"",
+    "NEXUS_ASSISTANT_URL=\"$nexus_assistant_url\"",
     "NEXUS_UPDATE_URL=\"$nexus_update_url\"",
     "NEXUS_CUP_PUBLIC_KEY=\"$nexus_cup_public_key\"",
     "NEXUS_CUP_KEY_VERSION=$nexus_cup_key_version",

@@ -1,0 +1,13 @@
+# Nexus One — źródła panelu bocznego asystenta kompilowane w celu //chrome/browser/ui/views/side_panel:side_panel
+# (łatka 0006): rejestracja wpisu wywoływana jest z SidePanelHelper w tym samym celu, więc bez zależności cyklicznej.
+
+nexus_side_panel_sources = [
+  "//nexus/browser/ui/views/side_panel/nexus_assistant_side_panel.cc",
+  "//nexus/browser/ui/views/side_panel/nexus_assistant_side_panel.h",
+]
+
+nexus_side_panel_deps = [
+  "//components/vector_icons",
+  "//nexus/app:nexus_strings",
+  "//nexus/browser/ui/webui/assistant",
+]

@@ -9,6 +9,9 @@ declare_args() {
   # Serwer protokołu Chromium Sync w Nexus Account; Chromium dopisuje `/command/`.
   nexus_sync_url = "https://account.nexus-one.danaco.pl/v1/sync"
 
+  # Usługa asystenta AI (nexus-copilot, identyfikator techniczny `assistant`, ADR-0009).
+  nexus_assistant_url = "https://assistant.nexus-one.danaco.pl"
+
   # Serwer aktualizacji Omaha 4 (nexus-infra/update-server): przeglądarka, updater i komponenty.
   nexus_update_url = "https://updates.nexus-one.danaco.pl/service/update2/json"
 
