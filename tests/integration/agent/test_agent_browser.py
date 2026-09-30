@@ -9,6 +9,7 @@ adresy sieci wewnętrznej nie przechodzą i że sterownik naprawdę otwiera stro
 from __future__ import annotations
 
 import os
+import uuid
 from pathlib import Path
 
 import pytest
@@ -17,7 +18,7 @@ from nexus.tools import registry
 from nexus.tools.base import ToolContext, ToolResult
 from nexus.tools.kit_www import KIT
 from nexus.tools.przegladarka import CEL_PLANOW, KOMUNIKAT_GOSC
-from nexus.tworczy.przegladarka import NODE, STEROWNIK, przegladarka
+from nexus.tworczy.przegladarka import NODE, STEROWNIK, Przegladarka
 
 NARZEDZIA_PRZEGLADARKI = ("browser_open", "browser_click", "browser_type", "browser_scroll", "browser_back")
 
@@ -72,8 +73,13 @@ def test_przegladarka_bez_okna_nie_dziedziczy_ekranu(monkeypatch: pytest.MonkeyP
     not Path(NODE).exists() or os.environ.get("NEXUS_BEZ_SIECI") == "1",
     reason="brak Node albo test bez sieci",
 )
-def test_sterownik_otwiera_strone_i_klika() -> None:
-    okno = przegladarka()
+def test_sterownik_otwiera_strone_i_klika(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Własne okno z własnym kontem: gniazdo sesji konta administratora jest wspólne dla wszystkich
+    # procesów tego użytkownika (inne pliki testów, praca agenta), więc pod równoległym
+    # uruchomieniem „na koncie działa już przeglądarka” kończyło test. Luźniejsze limity czasu
+    # sterownika – start Chromium i ładowanie strony pod obciążeniem trwają dłużej niż 20 s.
+    monkeypatch.setenv("NEXUS_CZAS_AKCJI_MS", "60000")
+    okno = Przegladarka(uuid.uuid4())
     try:
         stan = okno.polecenie({"akcja": "otworz", "adres": "https://example.com"})
         assert stan["tytul"]
