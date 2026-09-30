@@ -7,7 +7,7 @@ Każde wymaganie PRD ma polecenie, które potwierdza jego spełnienie, albo wska
 |---|---|---|
 | BR-1 standardy, Site Isolation, sandbox | budowa na niezmienionym silniku Chromium 154; łatki nie dotykają `content/` ani sandboxa (przegląd `patches/`) | spełnione |
 | BR-2 strony `nexus://` | `test/e2e/nexus-scheme.mjs`, `newtab.mjs`, `workspaces.mjs`, `assistant-panel.mjs` | spełnione dla New Tab, Workspaces, Assistant, logowania; Settings, History, Bookmarks, Downloads, Passwords — strony Chromium pod aliasem |
-| BR-3 sidebar | `assistant-panel.mjs` (panel asystenta) | asystent spełniony; moduły zakładek, historii i notatek w panelu — do zrobienia |
+| BR-3 sidebar | `assistant-panel.mjs`, `native-side-panels.mjs`, `sidebar-panel.mjs` (łatka 0011, ADR-0038) | spełnione: asystent; zakładki i lista czytelnicza (panele Chromium); historia, chmura, notatki i kolekcje (panel Nexus z danymi w Nexus Cloud); zmiana szerokości i przypinanie z Chromium; skróty Alt+Shift+K/S |
 | BR-4 profile | `family-policy.mjs` (łatka 0010, ADR-0037); testy Account `families.test.ts` | spełnione: zasady rodzica blokują strony spoza listy w przeglądarce dziecka |
 | BR-5 Workspaces | `workspaces.mjs`; synchronizacja typu `SAVED_TAB_GROUP` przez serwer Sync | spełnione |
 | BR-6 rozszerzenia MV3, CWS | Chromium bez zmian w rozszerzeniach (ADR-0008); `extension-cws.mjs` | spełnione: uBlock Origin Lite (MV3) pobrane z Chrome Web Store i włączone — instalacja wymuszona zasadą organizacji |
