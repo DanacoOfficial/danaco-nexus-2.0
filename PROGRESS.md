@@ -48,7 +48,7 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 ## Następny krok
 
 1. ADR-0010 — ekran wyboru wyszukiwarki we wszystkich regionach: łatka 0009 (ADR-0036, test `search-choice.mjs`);
-   do zrobienia: wyłączone domyślnie podpowiedzi omniboksu, Safe Browsing Google, sprawdzanie pisowni online, UMA i Variations.
+   podpowiedzi omniboksu domyślnie wyłączone (0009); do zrobienia: lista blokad Nexus zamiast Safe Browsing Google, sprawdzanie pisowni online, UMA i Variations.
 2. F8: profile (prywatny, firmowy, rodzinny).
 3. F9: pozostałe strony (Settings z sekcjami Nexus, Cloud), logowanie passkey/OAuth przez portal.
 4. F12: moduł dostawcy chmury (po wskazaniu infrastruktury, B8), publikacja katalogu wydań z CI.

@@ -16,9 +16,12 @@ Google, a Chromium pokazuje ekran wyboru wyszukiwarki tylko w budowach Google Ch
   - `SearchEngineChoiceService::GetStaticChoiceScreenConditions`: bez warunku regionu, więc ekran wyboru
     działa we wszystkich krajach. Lista wyszukiwarek pochodzi z listy regionalnej Chromium, a wybór należy
     do użytkownika.
-- Pozostałe ustawienia z ADR-0010 (podpowiedzi omniboksu, Safe Browsing Google, sprawdzanie pisowni online,
-  UMA, Variations) będą wyłączane zmianą wartości domyślnych preferencji w kolejnych częściach tej łatki.
-  Każda zmiana z testem przeglądarkowym.
+  - `Profile::RegisterProfilePrefs`: `search.suggest_enabled` domyślnie `false`, czyli bez wysyłania wpisywanego
+    tekstu do wyszukiwarki podczas pisania. Użytkownik może włączyć podpowiedzi w ustawieniach.
+- Sprawdzanie pisowni online (`spellcheck.use_spelling_service`) jest w Chromium domyślnie wyłączone, a UMA
+  wymaga zgody (budowy bez marki Google jej nie pytają i nie wysyłają raportów), więc nie wymagają zmian.
+- Safe Browsing zostaje włączone. Chromium sprawdza adresy według list pobieranych lokalnie. Wyłączenie
+  ochrony przed zastąpieniem jej listą Nexus (F10) obniżyłoby bezpieczeństwo użytkowników (NF-5).
 
 ## Konsekwencje
 
