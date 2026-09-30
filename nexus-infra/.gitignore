@@ -1,0 +1,4 @@
+*.cover
+/update-server/update-server
+.terraform/
+*.tfstate*
