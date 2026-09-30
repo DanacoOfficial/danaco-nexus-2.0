@@ -13,11 +13,16 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select, update
 
 from nexus import kolejka_zadan
-from nexus.api.auth import require_session, wlasciciel
+from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Run, RunEvent
 from nexus.events import EventBus, channel
+from nexus.oidc.usluga import wymagaj_uslugi
 
-router = APIRouter(prefix="/api/runs", tags=["runs"], dependencies=[Depends(require_session)])
+router = APIRouter(
+    prefix="/api/runs",
+    tags=["runs"],
+    dependencies=[Depends(oidc_zakres("nexus.assistant")), Depends(require_session), Depends(wymagaj_uslugi)],
+)
 
 FINAL_EVENTS = frozenset({"run.completed", "run.failed", "run.cancelled"})
 # Z Redisem strumień czeka na powiadomienie; baza jest i tak odczytywana co kilka sekund.
