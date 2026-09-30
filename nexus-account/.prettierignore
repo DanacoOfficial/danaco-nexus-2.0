@@ -4,3 +4,4 @@ pnpm-lock.yaml
 packages/api-client/src/schema.ts
 service/src/sync/protocol/generated/
 service/drizzle/meta/
+packages/api-client/openapi.json

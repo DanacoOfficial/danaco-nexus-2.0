@@ -10,7 +10,7 @@ import { randomToken, sha256 } from '../common/crypto.js';
 import { DomainError } from '../common/problem.js';
 import { AuditService, type RequestContext } from '../audit/audit.service.js';
 import { revokedSessionKey } from '../tokens/auth.guard.js';
-import { TokenService, USER_SCOPES, type AuthMethod } from '../tokens/token.service.js';
+import { TokenService, USER_SCOPES, type AuthMethod, type Scope } from '../tokens/token.service.js';
 
 export interface DeviceInfo {
   readonly name: string;
@@ -80,6 +80,37 @@ export class SessionService {
     await this.audit.record('login.succeeded', userId, context, { sessionId, authMethods });
     const access = await this.issueAccess(userId, sessionId, authMethods);
     return { accessToken: access.token, refreshToken, expiresIn: access.expiresIn, sessionId };
+  }
+
+  /**
+   * Token dostępu dla aktywnej sesji o zawężonych zakresach (poświadczenia przeglądarki, ADR-0023).
+   * Zwraca `undefined`, gdy sesja nie istnieje lub została zakończona.
+   */
+  async accessTokenForSession(sessionId: string, scopes: readonly Scope[]) {
+    const [session] = await this.db
+      .select({
+        userId: sessions.userId,
+        authMethods: sessions.authMethods,
+        revokedAt: sessions.revokedAt,
+      })
+      .from(sessions)
+      .where(eq(sessions.id, sessionId));
+    if (session === undefined || session.revokedAt !== null) return undefined;
+    const [subscription] = await this.db
+      .select({ plan: subscriptions.plan })
+      .from(subscriptions)
+      .where(eq(subscriptions.userId, session.userId));
+    await this.db
+      .update(sessions)
+      .set({ lastSeenAt: new Date() })
+      .where(eq(sessions.id, sessionId));
+    return this.tokens.issueAccessToken({
+      userId: session.userId,
+      sessionId,
+      scopes,
+      plan: subscription?.plan ?? 'free',
+      authMethods: session.authMethods as AuthMethod[],
+    });
   }
 
   private async issueAccess(userId: string, sessionId: string, authMethods: readonly AuthMethod[]) {

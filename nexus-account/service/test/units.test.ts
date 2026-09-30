@@ -114,8 +114,9 @@ describe('schemat bazy', () => {
       'data_exports.user_id->users': 'cascade',
       'sync_accounts.user_id->users': 'cascade',
       'sync_entities.user_id->users': 'cascade',
+      'browser_credentials.session_id->sessions': 'cascade',
     });
-    expect(Object.keys(policies)).toHaveLength(17);
+    expect(Object.keys(policies)).toHaveLength(18);
   });
 });
 
