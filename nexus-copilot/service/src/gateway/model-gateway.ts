@@ -141,11 +141,15 @@ export class ModelGateway {
     messages: readonly ChatMessage[],
     signal: AbortSignal,
   ): AsyncGenerator<GatewayEvent> {
-    const fallbacks = this.config.ASSISTANT_FALLBACK_MODELS.map(parseModelRef).filter(
-      (candidate, index, all) =>
-        formatModelRef(candidate) !== formatModelRef(primary.ref) &&
-        all.findIndex((other) => formatModelRef(other) === formatModelRef(candidate)) === index,
-    );
+    // Treść rozmowy trafia do innego dostawcy tylko w ramach modeli serwerowych Nexus: wybór dostawcy z własnym
+    // kluczem użytkownika jest wiążący, a model zapasowy z kluczem użytkownika nie jest używany.
+    const fallbacks = primary.resolved.billedToPlan
+      ? this.config.ASSISTANT_FALLBACK_MODELS.map(parseModelRef).filter(
+          (candidate, index, all) =>
+            formatModelRef(candidate) !== formatModelRef(primary.ref) &&
+            all.findIndex((other) => formatModelRef(other) === formatModelRef(candidate)) === index,
+        )
+      : [];
     let lastError: ProviderError | undefined;
     for (const candidate of [primary.ref, ...fallbacks]) {
       let resolved = primary.resolved;
@@ -155,6 +159,7 @@ export class ModelGateway {
         } catch {
           continue;
         }
+        if (!resolved.billedToPlan) continue;
       }
       let started = false;
       try {

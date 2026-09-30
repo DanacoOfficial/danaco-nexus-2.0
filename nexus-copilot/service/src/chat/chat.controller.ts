@@ -157,12 +157,13 @@ export class ChatController {
     const cancel = new AbortController();
     const events = this.chat.send(principal, id, body, cancel.signal);
     // Pierwsze zdarzenie przed wysłaniem nagłówków: błędy wstępne (rozmowa, limit, dostawca) jako problem+json.
-    const first = await events.next();
-    reply.hijack();
     const raw = reply.raw;
+    // Rozłączenie klienta także podczas oczekiwania na pierwszy fragment przerywa żądanie do dostawcy.
     raw.on('close', () => {
       if (!raw.writableFinished) cancel.abort(new Error('Klient zamknął połączenie'));
     });
+    const first = await events.next();
+    reply.hijack();
     raw.writeHead(200, {
       'content-type': 'text/event-stream; charset=utf-8',
       'cache-control': 'no-store',

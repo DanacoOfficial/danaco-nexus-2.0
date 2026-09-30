@@ -370,6 +370,44 @@ describe('awarie dostawców i model zapasowy', () => {
     expect(history.map((message) => message.content)).toEqual(['a', 'b']);
   });
 
+  it('model zapasowy tylko serwerowy: bez przełączania z klucza użytkownika ani na klucz użytkownika', async () => {
+    const owner = await test.account.token(randomUUID(), { scope: 'assistant', plan: 'plus' });
+    await test.request('PUT', '/v1/assistant/keys/openai', {
+      token: owner,
+      body: { apiKey: 'sk-wlasny-openai-1' },
+    });
+    test.providers.anthropic.scenario = { status: 529 };
+    const openaiCalls = test.providers.openai.requests.length;
+    let events = parseSse(
+      (
+        await send(
+          await conversationFor(owner, 'anthropic:claude-sonnet-5-5'),
+          { content: 'a' },
+          owner,
+        )
+      ).payload,
+    );
+    // openai (klucz użytkownika) pominięty — odpowiada ollama (serwer Nexus).
+    expect(events[0]?.data).toMatchObject({ provider: 'ollama' });
+    expect(test.providers.openai.requests.length).toBe(openaiCalls);
+
+    await test.request('PUT', '/v1/assistant/keys/anthropic', {
+      token: owner,
+      body: { apiKey: 'sk-ant-wlasny-2' },
+    });
+    events = parseSse(
+      (
+        await send(
+          await conversationFor(owner, 'anthropic:claude-sonnet-5-5'),
+          { content: 'a' },
+          owner,
+        )
+      ).payload,
+    );
+    expect(events.map((event) => event.event)).toEqual(['error']);
+    expect(test.providers.openai.requests.length).toBe(openaiCalls);
+  });
+
   it('wszystkie modele zawodzą → error; błąd niepowtarzalny (401) bez przełączenia', async () => {
     test.providers.anthropic.scenario = { status: 503 };
     test.providers.openai.scenario = { status: 500 };
