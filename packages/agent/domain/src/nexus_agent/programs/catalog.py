@@ -87,6 +87,10 @@ NIEURUCHAMIALNE: dict[str, str] = {
         "(top -b, melt dla projektów Kdenlive i Shotcut, sox i środowisko srodowiska/dzwiek dla dźwięku)",
     ),
     "ssh": "program sieciowy — piaskownica nie ma sieci",
+    "linkicc": (
+        "budowa device linku kończy się błędem „Transform creation failed” (także przykład z pomocy) — "
+        "do konwersji kolorów użyj transicc, tificc lub jpgicc"
+    ),
 }
 
 
