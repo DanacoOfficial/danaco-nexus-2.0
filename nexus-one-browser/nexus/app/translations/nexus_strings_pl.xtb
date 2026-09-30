@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="pl">
+<translation id="1131146609579990502">Profil firmowy: <ph name="ORGANIZATION"/></translation>
 <translation id="1201402288615127009">Dalej</translation>
 <translation id="1232569758102978740">Bez nazwy</translation>
 <translation id="1272079795634619415">Zatrzymaj</translation>
@@ -49,6 +50,7 @@
 <translation id="607325499875992493">Brak połączenia z Nexus Account.</translation>
 <translation id="6122434117076363706">Lokalny model zwrócił błąd. Sprawdź, czy model jest pobrany.</translation>
 <translation id="6190520986372214623">Workspaces</translation>
+<translation id="6259193143285058334">Profil rodzinny — ustawienia przeglądania ustala rodzic</translation>
 <translation id="6287023598025162715">Nowa rozmowa</translation>
 <translation id="6503077044568424649">Najczęściej odwiedzane</translation>
 <translation id="6657585470893396449">Hasło</translation>

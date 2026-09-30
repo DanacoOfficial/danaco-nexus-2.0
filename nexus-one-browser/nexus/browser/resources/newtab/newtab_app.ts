@@ -29,11 +29,13 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
     return {
       tiles_: {type: Array},
       engineName_: {type: String},
+      profileLabel_: {type: String},
     };
   }
 
   protected accessor tiles_: Tile[] = [];
   protected accessor engineName_: string = '';
+  protected accessor profileLabel_: string = '';
   private readonly proxy_ = NewTabBrowserProxy.getInstance();
 
   override connectedCallback() {
@@ -43,6 +45,11 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
     });
     void this.proxy_.getTiles().then((tiles) => {
       this.tiles_ = tiles;
+    });
+    void this.proxy_.getProfileKind().then(({kind, organization}) => {
+      this.profileLabel_ = kind === 'business' ?
+          this.i18n('profileBusiness', organization) :
+          kind === 'family' ? this.i18n('profileFamily') : '';
     });
   }
 

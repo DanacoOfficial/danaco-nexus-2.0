@@ -39,6 +39,8 @@
   "IDS_NEXUS_NEWTAB_SETTINGS": "Ustawienia",
   "IDS_NEXUS_NEWTAB_SHORTCUTS": "Skróty Nexus",
   "IDS_NEXUS_NEWTAB_TITLE": "Nowa karta",
+  "IDS_NEXUS_PROFILE_KIND_BUSINESS": "Profil firmowy: $ORGANIZATION",
+  "IDS_NEXUS_PROFILE_KIND_FAMILY": "Profil rodzinny — ustawienia przeglądania ustala rodzic",
   "IDS_NEXUS_SIGNIN_CODE": "Kod",
   "IDS_NEXUS_SIGNIN_CONFIRM": "Potwierdź",
   "IDS_NEXUS_SIGNIN_DONE_ACCOUNT": "Profil korzysta z konta $EMAIL. Synchronizacja jest włączona.",

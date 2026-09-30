@@ -8,11 +8,18 @@ importers:
 
   .:
     dependencies:
+      axe-core:
+        specifier: ^4.13.0
+        version: 4.13.0
       playwright-core:
         specifier: ^1.58.0
         version: 1.63.0
 
 packages:
+
+  axe-core@4.13.0:
+    resolution: {integrity: sha512-UzGt8zg7Ny8djbYMhxl2zuEevVa7r2gJjYY5Lwr1xM7+XU2nd6CkIWFTVcCIbAP63vSz71NaVyyuSk9lHKcy0A==}
+    engines: {node: '>=4'}
 
   playwright-core@1.63.0:
     resolution: {integrity: sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg==}
@@ -20,5 +27,7 @@ packages:
     hasBin: true
 
 snapshots:
+
+  axe-core@4.13.0: {}
 
   playwright-core@1.63.0: {}

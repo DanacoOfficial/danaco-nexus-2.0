@@ -42,6 +42,8 @@ NexusNewTabUI::NexusNewTabUI(content::WebUI* web_ui)
       {"bookmarks", IDS_NEXUS_NEWTAB_BOOKMARKS},
       {"downloads", IDS_NEXUS_NEWTAB_DOWNLOADS},
       {"settings", IDS_NEXUS_NEWTAB_SETTINGS},
+      {"profileBusiness", IDS_NEXUS_PROFILE_KIND_BUSINESS},
+      {"profileFamily", IDS_NEXUS_PROFILE_KIND_FAMILY},
   };
   source->AddLocalizedStrings(kStrings);
   source->UseStringsJs();

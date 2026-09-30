@@ -15,6 +15,8 @@
 #include "components/search_engines/template_url_service.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
+#include "nexus/browser/policy/nexus_policy_service.h"
+#include "nexus/browser/policy/nexus_policy_service_factory.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
 
@@ -95,6 +97,16 @@ void NexusNewTabPageHandler::Search(const std::string& query) {
   }
   web_contents_->GetController().LoadURL(
       url, content::Referrer(), ui::PAGE_TRANSITION_GENERATED, std::string());
+}
+
+void NexusNewTabPageHandler::GetProfileKind(GetProfileKindCallback callback) {
+  NexusPolicyService* service =
+      NexusPolicyServiceFactory::GetForProfile(profile_);
+  if (!service) {
+    std::move(callback).Run(std::string(), std::string());
+    return;
+  }
+  std::move(callback).Run(service->kind(), service->organization_name());
 }
 
 }  // namespace nexus

@@ -19,6 +19,10 @@ export class NewTabBrowserProxy {
     return (await this.handler.getSearchEngineName()).name;
   }
 
+  async getProfileKind(): Promise<{kind: string, organization: string}> {
+    return await this.handler.getProfileKind();
+  }
+
   search(query: string) {
     this.handler.search(query);
   }

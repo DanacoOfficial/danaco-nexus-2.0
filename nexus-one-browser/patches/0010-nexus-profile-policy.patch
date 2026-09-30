@@ -1,0 +1,172 @@
+diff --git a/chrome/browser/policy/BUILD.gn b/chrome/browser/policy/BUILD.gn
+index 14a3dd2b3b..7458f5de11 100644
+--- a/chrome/browser/policy/BUILD.gn
++++ b/chrome/browser/policy/BUILD.gn
+@@ -1224,6 +1224,7 @@ source_set("impl") {
+   ]
+ 
+   deps = [
++    "//nexus/browser/policy:provider",
+     ":path_parser",
+     ":policy_util",
+     "//chrome/browser:browser_features",
+diff --git a/chrome/browser/policy/profile_policy_connector.cc b/chrome/browser/policy/profile_policy_connector.cc
+index d33ff08377..65af2baf62 100644
+--- a/chrome/browser/policy/profile_policy_connector.cc
++++ b/chrome/browser/policy/profile_policy_connector.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/policy/profile_policy_connector.h"
+ 
++#include "nexus/browser/policy/nexus_policy_provider.h"
++
+ #include <algorithm>
+ #include <memory>
+ #include <optional>
+@@ -547,6 +549,13 @@ void ProfilePolicyConnector::Init(
+     policy_providers_.push_back(configuration_policy_provider);
+   }
+ 
++#if !BUILDFLAG(IS_CHROMEOS)
++  // Nexus One: zasady konta Nexus; treść ustawia NexusPolicyService profilu (ADR-0037).
++  nexus_policy_provider_ = std::make_unique<nexus::NexusPolicyProvider>();
++  nexus_policy_provider_->Init(schema_registry);
++  policy_providers_.push_back(nexus_policy_provider_.get());
++#endif
++
+ #if BUILDFLAG(IS_CHROMEOS)
+   if (!user) {
+     DCHECK(schema_registry);
+@@ -649,6 +658,9 @@ void ProfilePolicyConnector::OverrideIsManagedForTesting(bool is_managed) {
+ }
+ 
+ void ProfilePolicyConnector::Shutdown() {
++  if (nexus_policy_provider_) {
++    nexus_policy_provider_->Shutdown();
++  }
+ #if BUILDFLAG(IS_CHROMEOS)
+   if (is_primary_user_)
+     GetProxyPolicyProvider()->SetUnownedDelegate(nullptr);
+diff --git a/chrome/browser/policy/profile_policy_connector.h b/chrome/browser/policy/profile_policy_connector.h
+index 7639969c52..2b99f9ae3a 100644
+--- a/chrome/browser/policy/profile_policy_connector.h
++++ b/chrome/browser/policy/profile_policy_connector.h
+@@ -32,6 +32,10 @@ namespace user_manager {
+ class User;
+ }
+ 
++namespace nexus {
++class NexusPolicyProvider;
++}
++
+ namespace policy {
+ namespace internal {
+ #if BUILDFLAG(IS_CHROMEOS)
+@@ -78,6 +82,11 @@ class ProfilePolicyConnector final : public PolicyService::Observer {
+   // This is never NULL.
+   PolicyService* policy_service() const { return policy_service_.get(); }
+ 
++  // Nexus One: dostawca zasad konta Nexus profilu (nullptr na ChromeOS i przed Init()).
++  nexus::NexusPolicyProvider* nexus_policy_provider() const {
++    return nexus_policy_provider_.get();
++  }
++
+   // Returns true if this Profile is under any kind of policy management. You
+   // must call this method only when the policies system is fully initialized.
+   //
+@@ -223,6 +232,9 @@ class ProfilePolicyConnector final : public PolicyService::Observer {
+   std::vector<raw_ptr<ConfigurationPolicyProvider, VectorExperimental>>
+       policy_providers_;
+ 
++  // Nexus One: zasady z konta Nexus (organizacja albo rodzina, ADR-0037). Zadeklarowany
++  // przed policy_service_, aby usługa zasad (obserwator dostawcy) została zniszczona wcześniej.
++  std::unique_ptr<nexus::NexusPolicyProvider> nexus_policy_provider_;
+   std::unique_ptr<PolicyService> policy_service_;
+ 
+   std::unique_ptr<bool> is_managed_override_;
+diff --git a/chrome/browser/profiles/BUILD.gn b/chrome/browser/profiles/BUILD.gn
+index 648db49247..c059f38220 100644
+--- a/chrome/browser/profiles/BUILD.gn
++++ b/chrome/browser/profiles/BUILD.gn
+@@ -714,6 +714,7 @@ source_set("profiles_extra_parts_impl") {
+     ":renderer_updater",
+     "//base",
+     "//chrome/browser:browser_process",
++    "//nexus/browser/policy:service",
+     "//chrome/browser:chrome_browser_main",
+     "//chrome/browser:font_pref",
+     "//chrome/browser/accessibility",
+diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
+index c76f4b73ad..776db85c91 100644
+--- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
++++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.h"
+ 
++#include "nexus/browser/policy/nexus_policy_service_factory.h"
++
+ #include <memory>
+ #include <utility>
+ 
+@@ -690,6 +692,10 @@ ChromeBrowserMainExtraPartsProfiles::~ChromeBrowserMainExtraPartsProfiles() =
+ // static
+ void ChromeBrowserMainExtraPartsProfiles::
+     EnsureBrowserContextKeyedServiceFactoriesBuilt() {
++#if !BUILDFLAG(IS_CHROMEOS)
++  // Nexus One: zasady profilu z konta Nexus (ADR-0037).
++  nexus::NexusPolicyServiceFactory::GetInstance();
++#endif
+   // ---------------------------------------------------------------------------
+   // Redirect to those lists for factories that are part of those modules.
+   // Module specific registration functions:
+diff --git a/components/signin/public/base/oauth_consumer_id.h b/components/signin/public/base/oauth_consumer_id.h
+index 5775a5f151..4e1f839889 100644
+--- a/components/signin/public/base/oauth_consumer_id.h
++++ b/components/signin/public/base/oauth_consumer_id.h
+@@ -137,7 +137,8 @@ enum class OAuthConsumerId {
+   kDeviceAuthorizationRequest = 109,
+   // Nexus One: panel asystenta (usługa nexus-copilot, zakres `assistant`, ADR-0028).
+   kNexusAssistant = 110,
+-  kMaxValue = kNexusAssistant,
++  kNexusPolicy = 111,
++  kMaxValue = kNexusPolicy,
+ };
+ // LINT.ThenChange(//tools/metrics/histograms/metadata/signin/enums.xml:OAuthConsumerId)
+ 
+diff --git a/components/signin/public/base/oauth_consumer_registry.cc b/components/signin/public/base/oauth_consumer_registry.cc
+index df518d729c..2805ca11f2 100644
+--- a/components/signin/public/base/oauth_consumer_registry.cc
++++ b/components/signin/public/base/oauth_consumer_registry.cc
+@@ -335,6 +335,8 @@ constexpr char kRemoteActorLoginCredentialsServiceName[] =
+ // Nexus One: zakres tokenu usługi asystenta w Nexus Account (ADR-0028).
+ constexpr char kNexusAssistantName[] = "nexus_assistant";
+ constexpr char kNexusAssistantOAuth2Scope[] = "assistant";
++constexpr char kNexusPolicyName[] = "nexus_policy";
++constexpr char kNexusPolicyOAuth2Scope[] = "account";
+ constexpr char kDeviceAuthorizationRequestName[] =
+     "device_authorization_request";
+ }  // namespace
+@@ -806,6 +808,10 @@ OAuthConsumer OAuthConsumerRegistry::GetOAuthConsumerFromId(
+       return OAuthConsumer(
+           /*name=*/kNexusAssistantName,
+           /*scopes=*/{kNexusAssistantOAuth2Scope});
++    case OAuthConsumerId::kNexusPolicy:
++      return OAuthConsumer(
++          /*name=*/kNexusPolicyName,
++          /*scopes=*/{kNexusPolicyOAuth2Scope});
+   }
+ }
+ 
+diff --git a/tools/metrics/histograms/metadata/signin/enums.xml b/tools/metrics/histograms/metadata/signin/enums.xml
+index e917d99082..bd11759c53 100644
+--- a/tools/metrics/histograms/metadata/signin/enums.xml
++++ b/tools/metrics/histograms/metadata/signin/enums.xml
+@@ -962,6 +962,7 @@ chromium-metrics-reviews@google.com.
+   <int value="108" label="Site Token Provider"/>
+   <int value="109" label="Device Authorization Request"/>
+   <int value="110" label="NexusAssistant"/>
++  <int value="111" label="NexusPolicy"/>
+ </enum>
+ 
+ <!-- LINT.ThenChange(//components/signin/public/base/oauth_consumer_id.h:OAuthConsumerId) -->

@@ -39,6 +39,7 @@ source_set("impl") {
     "//content/public/browser",
     "//content/public/common",
     "//nexus/app:nexus_strings",
+    "//nexus/browser/policy:service",
     "//nexus/browser/resources/newtab:resources",
     "//services/network/public/mojom",
     "//ui/base",

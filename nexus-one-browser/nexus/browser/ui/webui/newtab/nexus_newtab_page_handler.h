@@ -35,6 +35,7 @@ class NexusNewTabPageHandler : public nexus_newtab::mojom::PageHandler {
   void GetTiles(GetTilesCallback callback) override;
   void GetSearchEngineName(GetSearchEngineNameCallback callback) override;
   void Search(const std::string& query) override;
+  void GetProfileKind(GetProfileKindCallback callback) override;
 
  private:
   void OnMostVisited(GetTilesCallback callback,

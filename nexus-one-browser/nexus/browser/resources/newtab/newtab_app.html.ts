@@ -9,6 +9,8 @@ export function getHtml(this: NexusNewtabAppElement) {
   return html`<!--_html_template_start_-->
 <main>
   <h1 class="brand"><span class="mark" aria-hidden="true"></span>Nexus One</h1>
+  ${this.profileLabel_ ? html`
+    <p class="profile-kind" role="status">${this.profileLabel_}</p>` : ''}
   <form class="search" role="search" @submit="${this.onSearchSubmit_}">
     <input name="q" type="search" autocomplete="off" autofocus
         ?disabled="${this.engineName_ === ''}"

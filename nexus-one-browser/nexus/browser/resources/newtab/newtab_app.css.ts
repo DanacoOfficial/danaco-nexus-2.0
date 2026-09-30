@@ -43,6 +43,13 @@ export function getCss() {
     .search {
       width: 100%;
     }
+    .profile-kind {
+      margin: -16px 0 0;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      background: rgba(79, 91, 213, 0.12);
+    }
     .search input {
       box-sizing: border-box;
       width: 100%;

@@ -98,9 +98,9 @@ export class Harness {
     return `postgres://postgres:nexus@127.0.0.1:${this.postgresPort}/${name}`;
   }
 
-  // Konto testowe z potwierdzonym adresem e-mail.
-  async createAccount() {
-    this.email = `${this.label}-${this.suffix}@nexus.local`;
+  // Konto testowe z potwierdzonym adresem e-mail (`name` rozróżnia kilka kont w jednym teście).
+  async createAccount(name = this.label) {
+    this.email = `${name}-${this.suffix}@nexus.local`;
     this.password = `Haslo-Testowe-${this.suffix}!`;
     const registered = await fetch(`${this.accountUrl}/v1/auth/register`, {
       method: 'POST',

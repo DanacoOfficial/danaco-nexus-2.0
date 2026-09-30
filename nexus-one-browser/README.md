@@ -24,6 +24,7 @@ Repozytorium nie zawiera kodu Chromium. Zawiera:
 | `0007-nexus-workspaces-webui.patch` | strona `chrome://nexus-workspaces` (`nexus://workspaces`) na zapisanych grupach kart: konfiguracja WebUI, binder Mojo, zasoby (ADR-0033) |
 | `0008-nexus-new-tab-page.patch` | strona nowej karty `chrome://nexus-newtab` dla profili zwykłych (`search.cc`), rejestracja WebUI i zasobów (ADR-0034) |
 | `0009-nexus-privacy-defaults.patch` | ekran wyboru wyszukiwarki przy pierwszym uruchomieniu we wszystkich regionach, bez wstępnie wybranego Google; podpowiedzi omniboksu domyślnie wyłączone (ADR-0010, ADR-0036) |
+| `0010-nexus-profile-policy.patch` | zasady profilu z konta Nexus (organizacja, rodzina): dostawca zasad w `ProfilePolicyConnector`, usługa profilu `NexusPolicyService`, konsument OAuth `kNexusPolicy` (ADR-0037) |
 
 ## Praca
 

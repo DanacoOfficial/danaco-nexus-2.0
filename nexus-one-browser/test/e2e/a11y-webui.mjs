@@ -1,0 +1,60 @@
+// Nexus One — audyt dostępności stron Nexus (NF-4: WCAG 2.2 AA, brak naruszeń axe o wadze serious/critical).
+// Strony: nowa karta, Workspaces, logowanie, panel asystenta — w motywie jasnym i ciemnym.
+//
+// Użycie: node a11y-webui.mjs <binarka chrome>
+
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {Harness} from './harness.mjs';
+
+const [chromeBinary] = process.argv.slice(2);
+if (!chromeBinary) {
+  console.error('Użycie: node a11y-webui.mjs <chrome>');
+  process.exit(2);
+}
+const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const PAGES = [
+  'chrome://nexus-newtab/',
+  'chrome://nexus-workspaces/',
+  'chrome://nexus-signin/',
+  'chrome://nexus-assistant.top-chrome/',
+];
+
+// Audyt w cieniu komponentów Lit: axe obsługuje shadow DOM, reguły WCAG 2.x A/AA oraz 2.2 AA.
+async function audit(page) {
+  await page.evaluate(axeSource);
+  return page.evaluate(async () => {
+    const result = await globalThis.axe.run(document, {
+      runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
+    });
+    return result.violations
+        .filter((violation) => ['serious', 'critical'].includes(violation.impact))
+        .map((violation) => `${violation.id} (${violation.nodes.length})`);
+  });
+}
+
+await new Harness('a11y').run(async (harness) => {
+  harness.accountUrl = 'http://127.0.0.1:9';
+  const browser = await harness.launch(chromeBinary, 'profile');
+  const failures = [];
+  for (const scheme of ['light', 'dark']) {
+    const page = await browser.newPage();
+    await page.emulateMedia({colorScheme: scheme});
+    for (const url of PAGES) {
+      await page.goto(url);
+      await page.waitForLoadState('load');
+      // Komponenty renderują się asynchronicznie (Mojo) — chwila na pierwsze dane.
+      await page.waitForTimeout(500);
+      const violations = await audit(page);
+      console.log(`[${scheme}] ${url}: ${violations.length === 0 ? 'bez naruszeń' : violations.join(', ')}`);
+      if (violations.length > 0) {
+        failures.push(`${scheme} ${url}: ${violations.join(', ')}`);
+      }
+    }
+    await page.close();
+  }
+  if (failures.length > 0) {
+    throw new Error(`Naruszenia WCAG (serious/critical):\n${failures.join('\n')}`);
+  }
+  console.log('WYNIK POZYTYWNY: strony Nexus bez naruszeń axe serious/critical w obu motywach');
+});

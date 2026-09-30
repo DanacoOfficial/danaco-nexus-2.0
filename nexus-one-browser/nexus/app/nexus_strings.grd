@@ -361,6 +361,12 @@
       <message name="IDS_NEXUS_ASSISTANT_ERROR_GENERIC" desc="Assistant error with a technical code; CODE is the code.">
         The assistant reported an error (<ph name="CODE">$1<ex>server_error</ex></ph>).
       </message>
+      <message name="IDS_NEXUS_PROFILE_KIND_BUSINESS" desc="Badge of a work profile on the new tab page; ORGANIZATION is the organization name.">
+        Work profile: <ph name="ORGANIZATION">$1<ex>Danaco</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_PROFILE_KIND_FAMILY" desc="Badge of a child's family profile on the new tab page.">
+        Family profile — browsing settings managed by a parent
+      </message>
     </messages>
   </release>
 </grit>

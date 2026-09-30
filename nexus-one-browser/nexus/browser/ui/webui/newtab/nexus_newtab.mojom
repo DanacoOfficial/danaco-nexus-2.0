@@ -21,4 +21,7 @@ interface PageHandler {
   GetSearchEngineName() => (string name);
   // Przechodzi w tej karcie do wyników wyszukiwania domyślnej wyszukiwarki.
   Search(string query);
+  // Rodzaj profilu z konta Nexus (ADR-0037): `personal`, `business`, `family` albo pusty (bez konta);
+  // `organization` — nazwa organizacji profilu firmowego.
+  GetProfileKind() => (string kind, string organization);
 };
