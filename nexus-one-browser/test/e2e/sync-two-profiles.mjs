@@ -1,7 +1,7 @@
-// Nexus One — test bramki F5: dwa profile przeglądarki synchronizują zakładkę przez Nexus Account.
+// Nexus One — test bramki F5 i BR-7: dwa profile przeglądarki synchronizują zakładkę i hasło przez Nexus Account.
 //
-// Oba profile logują się na chrome://nexus-signin tym samym kontem i frazą synchronizacji; zakładka dodana
-// w profilu A musi pojawić się w profilu B.
+// Oba profile logują się na chrome://nexus-signin tym samym kontem i frazą synchronizacji; zakładka i hasło
+// dodane w profilu A muszą pojawić się w profilu B.
 //
 // Użycie: node sync-two-profiles.mjs <ścieżka do binarki chrome> <katalog nexus-account/service>
 
@@ -41,7 +41,25 @@ await new Harness('f5').run(async (harness) => {
     if (found.title !== title) {
       throw new Error(`Zakładka w B ma tytuł „${found.title}”, oczekiwano „${title}”`);
     }
-    console.log('[B] zakładka zsynchronizowana: WYNIK POZYTYWNY');
+    console.log('[B] zakładka zsynchronizowana');
+
+    // BR-7: hasło zapisane w A trafia do B zaszyfrowane frazą synchronizacji.
+    const username = `uzytkownik-${harness.suffix}`;
+    const passwordsA = await profileA.newPage();
+    await passwordsA.goto('chrome://password-manager/passwords');
+    await passwordsA.evaluate(
+        (username) => chrome.passwordsPrivate.addPassword({
+          url: 'https://konto.nexus-one.test/', username, password: 'Haslo-Testowe-1!', note: '', useAccountStore: false,
+        }), username);
+    console.log('[A] zapisano hasło');
+
+    const passwordsB = await profileB.newPage();
+    await passwordsB.goto('chrome://password-manager/passwords');
+    await waitFor('hasło w profilu B', async () => {
+      const groups = await passwordsB.evaluate(() => chrome.passwordsPrivate.getCredentialGroups());
+      return groups.some((group) => group.entries.some((entry) => entry.username === username)) || null;
+    }, 120_000);
+    console.log('[B] hasło zsynchronizowane: WYNIK POZYTYWNY');
   } catch (error) {
     for (const query of [
       'select count(*) as konta_sync from sync_accounts',
