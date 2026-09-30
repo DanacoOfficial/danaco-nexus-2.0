@@ -1,9 +1,9 @@
 // Nexus One — test skrótów paneli bocznych (BR-3, ADR-0038): Alt+Shift+S przełącza panel Nexus, Alt+Shift+K panel
-// asystenta. Otwarty panel to osobna zawartość WebUI widoczna jako cel DevTools z adresem strony panelu.
-// Skróty przeglądarki reagują wyłącznie na zdarzenia systemowe (zdarzenia z DevTools ich nie wyzwalają), dlatego
-// przeglądarka działa z oknem na serwerze Xvfb, a klawisze wysyła xdotool.
+// asystenta. Skróty przeglądarki reagują wyłącznie na zdarzenia systemowe (zdarzenia z DevTools ich nie wyzwalają),
+// dlatego przeglądarka działa z oknem na serwerze Xvfb, a klawisze wysyła xdotool. Zrzuty ekranu po każdym kroku
+// trafiają do katalogu diagnostycznego testu.
 //
-// Użycie: xvfb-run -a node sidebar-shortcuts.mjs <chrome>
+// Użycie: xvfb-run -a -s "-screen 0 1600x1000x24" node sidebar-shortcuts.mjs <chrome>
 
 import {execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
@@ -51,10 +51,10 @@ await new Harness('shortcuts').run(async (harness) => {
       console.log(`[skróty] ${description}`);
     };
 
-    // Otwarcie i zamknięcie panelu potwierdzają histogramy przeglądarki: SidePanel.OpenOrChangeEntryTrigger przy każdym
-    // otwarciu i przełączeniu panelu (SidePanel.OpenTrigger liczy tylko otwarcia), SidePanel.Assistant.ShownDuration przy
-    // ukryciu panelu asystenta. Cel DevTools panelu nie wystarcza, bo zawartość WebUI górnego paska bywa wczytana z wyprzedzeniem
-    // i zostaje w pamięci po zamknięciu.
+    // Otwarcie i zamknięcie panelu potwierdzają histogramy przeglądarki: SidePanel.OpenOrChangeEntryTrigger przy
+    // każdym otwarciu i przełączeniu panelu (SidePanel.OpenTrigger liczy tylko otwarcia),
+    // SidePanel.Assistant.ShownDuration przy ukryciu panelu asystenta. Cel DevTools panelu nie wystarcza, bo zawartość
+    // WebUI górnego paska bywa wczytana z wyprzedzeniem i zostaje w pamięci po zamknięciu.
     const histogramCount = async (name) => {
       const {histograms} = await cdp.send('Browser.getHistograms', {query: name});
       return histograms.filter((histogram) => histogram.name === name).reduce((sum, histogram) => sum + histogram.count, 0);
