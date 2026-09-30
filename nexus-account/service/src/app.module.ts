@@ -40,6 +40,13 @@ import {
   OrganizationsController,
   SsoController,
 } from './organizations/organizations.controller.js';
+import { FamiliesService } from './families/families.service.js';
+import { ProfilePolicyService } from './families/profile-policy.service.js';
+import {
+  FamiliesController,
+  OrganizationPoliciesController,
+  ProfilePolicyController,
+} from './families/families.controller.js';
 
 @Module({})
 export class CoreModule {
@@ -77,6 +84,9 @@ export class AppModule {
         SubscriptionsController,
         SyncController,
         BrowserCredentialsController,
+        FamiliesController,
+        OrganizationPoliciesController,
+        ProfilePolicyController,
       ],
       providers: [
         { provide: MAIL_TRANSPORT, useFactory: () => createMailTransport(config) },
@@ -103,6 +113,8 @@ export class AppModule {
         AvatarService,
         SyncService,
         BrowserCredentialsService,
+        FamiliesService,
+        ProfilePolicyService,
       ],
     };
   }

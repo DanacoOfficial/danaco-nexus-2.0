@@ -3,7 +3,7 @@ import nodemailer, { type Transporter } from 'nodemailer';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
 
 export type MailTemplate =
-  'verify_email' | 'reset_password' | 'deletion_scheduled' | 'export_ready';
+  'verify_email' | 'reset_password' | 'deletion_scheduled' | 'export_ready' | 'family_invitation';
 
 interface TemplateText {
   subject: string;
@@ -32,6 +32,11 @@ const TEMPLATES: Record<'pl' | 'en', Record<MailTemplate, TemplateText>> = {
       body: (link) =>
         `Archiwum danych konta można pobrać przez 7 dni po zalogowaniu:\n\n${link}\n\nJeśli to nie Ty zamawiałeś kopię, zmień hasło i sprawdź aktywne sesje.`,
     },
+    family_invitation: {
+      subject: 'Zaproszenie do rodziny — Nexus One',
+      body: (link) =>
+        `Zaproszono Cię do rodziny w Nexus One. Zaloguj się kontem Nexus na ten adres e-mail i przyjmij zaproszenie (ważne 7 dni):\n\n${link}\n\nJeśli nie spodziewasz się zaproszenia, zignoruj tę wiadomość.`,
+    },
   },
   en: {
     verify_email: {
@@ -53,6 +58,11 @@ const TEMPLATES: Record<'pl' | 'en', Record<MailTemplate, TemplateText>> = {
       subject: 'Your data export is ready — Nexus One',
       body: (link) =>
         `Your account data archive can be downloaded for 7 days after signing in:\n\n${link}\n\nIf you did not request it, change your password and review active sessions.`,
+    },
+    family_invitation: {
+      subject: 'Family invitation — Nexus One',
+      body: (link) =>
+        `You have been invited to a family in Nexus One. Sign in with the Nexus account for this email address and accept the invitation (valid for 7 days):\n\n${link}\n\nIf you were not expecting it, ignore this message.`,
     },
   },
 };

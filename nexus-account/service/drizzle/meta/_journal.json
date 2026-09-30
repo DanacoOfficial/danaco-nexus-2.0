@@ -29,6 +29,13 @@
       "when": 1790729134903,
       "tag": "0003_browser_credentials",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790754579818,
+      "tag": "0004_profile_policies",
+      "breakpoints": true
     }
   ]
 }

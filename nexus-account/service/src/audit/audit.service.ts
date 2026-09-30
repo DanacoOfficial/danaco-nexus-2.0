@@ -32,6 +32,12 @@ export type AuditEventType =
   | 'organization.domain_verified'
   | 'organization.member_changed'
   | 'organization.sso_changed'
+  | 'organization.browser_policies_changed'
+  | 'family.created'
+  | 'family.invited'
+  | 'family.joined'
+  | 'family.member_removed'
+  | 'family.child_settings_changed'
   | 'subscription.changed';
 
 export interface RequestContext {

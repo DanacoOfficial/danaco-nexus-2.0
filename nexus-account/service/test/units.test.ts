@@ -115,8 +115,13 @@ describe('schemat bazy', () => {
       'sync_accounts.user_id->users': 'cascade',
       'sync_entities.user_id->users': 'cascade',
       'browser_credentials.session_id->sessions': 'cascade',
+      'family_members.user_id->users': 'cascade',
+      'family_members.family_id->families': 'cascade',
+      'family_invitations.invited_by->users': 'set null',
+      'child_settings.user_id->users': 'cascade',
+      'organization_browser_policies.organization_id->organizations': 'cascade',
     });
-    expect(Object.keys(policies)).toHaveLength(18);
+    expect(Object.keys(policies)).toHaveLength(26);
   });
 });
 

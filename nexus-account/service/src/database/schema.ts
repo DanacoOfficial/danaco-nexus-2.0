@@ -316,3 +316,74 @@ export const dataExports = pgTable('data_exports', {
   expiresAt: time('expires_at').notNull(),
   ...timestamps,
 });
+
+/** Rodziny (profile rodzinne, ADR-0037): rodzic zarządza ustawieniami przeglądania dzieci. */
+export const families = pgTable('families', {
+  id: uuid('id').primaryKey(),
+  ...timestamps,
+});
+
+export const familyMembers = pgTable(
+  'family_members',
+  {
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    /** Konto należy do co najwyżej jednej rodziny. */
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: text('role', { enum: ['parent', 'child'] }).notNull(),
+    ...timestamps,
+  },
+  (table) => [index('family_members_family').on(table.familyId)],
+);
+
+export const familyInvitations = pgTable(
+  'family_invitations',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    email: citext('email').notNull(),
+    role: text('role', { enum: ['parent', 'child'] }).notNull(),
+    invitedBy: uuid('invited_by').references(() => users.id, { onDelete: 'set null' }),
+    expiresAt: time('expires_at').notNull(),
+    acceptedAt: time('accepted_at'),
+    ...timestamps,
+  },
+  (table) => [index('family_invitations_family').on(table.familyId)],
+);
+
+/** Ustawienia przeglądania dziecka, edytowane przez rodzica; przeglądarka stosuje je jako zasady Chromium. */
+export const childSettings = pgTable('child_settings', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** `allowlist` — tylko strony z listy dozwolonych; `blocklist` — wszystko poza listą blokowanych. */
+  mode: text('mode', { enum: ['allowlist', 'blocklist'] })
+    .notNull()
+    .default('blocklist'),
+  allowedSites: text('allowed_sites')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  blockedSites: text('blocked_sites')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  safeSearch: boolean('safe_search').notNull().default(true),
+  updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
+  updatedAt: time('updated_at').notNull().defaultNow(),
+});
+
+/** Zasady przeglądarki organizacji (profile firmowe): podzbiór zasad Chromium o nazwach 1:1. */
+export const organizationBrowserPolicies = pgTable('organization_browser_policies', {
+  organizationId: uuid('organization_id')
+    .primaryKey()
+    .references(() => organizations.id, { onDelete: 'cascade' }),
+  policies: jsonb('policies').notNull().default({}),
+  updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
+  updatedAt: time('updated_at').notNull().defaultNow(),
+});
