@@ -45,7 +45,9 @@ Nexus Cloud udostępnia foldery, pliki z wersjami, kosz, udostępnianie, skan an
   `IDC_NEXUS_TOGGLE_ASSISTANT_PANEL` i `IDC_NEXUS_TOGGLE_SIDEBAR`). W `chrome/browser/ui/accelerator_table.cc`
   Chromium 154 kombinacje Alt+Shift zajmują litery A, B, C, I, N, P, R, T, W, X i Z, więc K i S są wolne.
   Skróty sprawdza test `sidebar-shortcuts.mjs`. Przeglądarka działa w nim z oknem na serwerze Xvfb, a klawisze
-  wysyła xdotool, bo zdarzenia klawiatury z DevTools nie docierają do tabeli skrótów przeglądarki.
+  wysyła xdotool, bo zdarzenia klawiatury z DevTools nie docierają do tabeli skrótów przeglądarki. Otwarcie,
+  przełączenie i zamknięcie panelu test odczytuje z histogramów `SidePanel.*`. Stan widoczności dokumentu i cel
+  DevTools nie nadają się do tego, bo zawartość WebUI panelu zostaje w pamięci podręcznej po zamknięciu.
 - Pełne strony `nexus://cloud` i `nexus://collections` (alias ADR-0029 dla `chrome://cloud` i
   `chrome://collections`) używają tego samego kontrolera WebUI co panel. Kontroler rejestruje źródło danych
   pod hostem adresu, a interfejs otwiera sekcję wynikającą z hosta.
