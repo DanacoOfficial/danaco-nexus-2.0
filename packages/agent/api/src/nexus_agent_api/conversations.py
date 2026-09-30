@@ -12,11 +12,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
 
 from nexus import dopiski
+from nexus.agent import sesje_kodu
+from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.api.auth import require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konta_wspolnego_limitu_zadan, konto_rozliczeniowe
-from nexus.platnosci.uprawnienia import limity_uzytkownika
+from nexus.platnosci.konfiguracja import ustawienia_platnosci
+from nexus.platnosci.plany import wyzszy_plan_w_sprzedazy
+from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
 from nexus.storage import FileStorage
 
 router = APIRouter(
@@ -38,6 +42,26 @@ def _liczba_zadan(liczba: int) -> str:
     if liczba % 10 in (2, 3, 4) and liczba % 100 not in (12, 13, 14):
         return f"{liczba} zadania"
     return f"{liczba} zadań"
+
+
+def komunikat_limitu_zadan(trwajace: int, limity: Limity, w_grupie: bool, wyzszy_plan: bool) -> str:
+    """Odmowa przy pełnym limicie zadań naraz: ile trwa, gdzie to zobaczyć i co dalej.
+
+    „Wyższy plan” pada tylko wtedy, gdy taki plan jest w sprzedaży (`wyzszy_plan`) —
+    inaczej odsyłamy klienta do czegoś, czego nie może kupić.
+    """
+    zakres = " w całej grupie" if w_grupie else ""
+    poczatek = (
+        f"Plan {limity.nazwa_planu} pozwala na {_liczba_zadan(limity.zadania_rownolegle)} naraz{zakres}, "
+        f"a w toku jest już {trwajace}. "
+    )
+    if wyzszy_plan:
+        return (
+            poczatek
+            + "Poczekaj, aż któreś się zakończy (lista jest w panelu „Zadania w toku”), "
+            + "albo przejdź na wyższy plan."
+        )
+    return poczatek + "Poczekaj, aż któreś się zakończy – lista jest w panelu „Zadania w toku”."
 
 
 class CreateConversation(BaseModel):
@@ -160,11 +184,12 @@ async def delete_conversation(
     """Usuwa rozmowę wraz z jej plikami i wpisami w bazie wiedzy; trwające zadanie zatrzymuje."""
     database = _database(request)
     storage: FileStorage = request.app.state.storage
-    await _conversation(database, conversation_id, owner)
+    rozmowa = await _conversation(database, conversation_id, owner)
     if not await _zatrzymaj_zadania(database, conversation_id):
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Zadanie rozmowy jeszcze się zatrzymuje – usuń ją ponownie za chwilę."
         )
+    await _usun_drzewo_sesji(request, rozmowa, owner)
     async with database.session() as session:
         files = (
             await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
@@ -178,6 +203,19 @@ async def delete_conversation(
         knowledge = request.app.state.knowledge
         await asyncio.to_thread(lambda: [knowledge.delete(file_id) for file_id in indexed])
     return {"ok": True}
+
+
+async def _usun_drzewo_sesji(request: Request, rozmowa: Conversation, owner: uuid.UUID) -> None:
+    """Usunięcie sesji Kodu z osobnym drzewem usuwa też drzewo robocze i gałąź sesji."""
+    meta = rozmowa.meta or {}
+    if meta.get("mode") != "code" or not meta.get("drzewo"):
+        return
+    try:
+        root = projekt_konta(request.app.state.settings, str(meta.get("workspace") or ""), owner)
+    except WorkspaceError:
+        return
+    if root is not None:
+        await sesje_kodu.usun_drzewo(request.app.state.settings, root, meta)
 
 
 async def _zatrzymaj_zadania(database: Database, conversation_id: uuid.UUID) -> bool:
@@ -423,6 +461,22 @@ async def send_message(
         await request.app.state.events.notify(uuid.UUID(dolaczona["run_id"]))
         await request.app.state.events.notify_queue()
         return dolaczona
+    # Kod: druga sesja we wspólnym drzewie projektu nie pisze, gdy inna właśnie pracuje (7.6).
+    meta_rozmowy = conversation.meta or {}
+    if (
+        meta_rozmowy.get("mode") == "code"
+        and meta_rozmowy.get("workspace")
+        and not meta_rozmowy.get("drzewo")
+    ):
+        pracujaca = await sesje_kodu.blokujaca_sesja(
+            database, owner, str(meta_rozmowy["workspace"]), pomin=conversation_id
+        )
+        if pracujaca is not None:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                sesje_kodu.komunikat_blokady(pracujaca)
+                + " Ta sesja działa w trybie przeglądu – do równoległej pracy służy osobne drzewo robocze.",
+            )
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu_zadan(database, owner)
     async with database.session() as session:
@@ -440,12 +494,14 @@ async def send_message(
         )
     limity = await limity_uzytkownika(database, str(owner))
     if trwajace >= max(1, limity.zadania_rownolegle):
-        zakres = " w całej grupie" if len(konta_limitu) > 1 else ""
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            f"Plan {limity.nazwa_planu} pozwala na {_liczba_zadan(limity.zadania_rownolegle)} "
-            f"naraz{zakres}. "
-            "Poczekaj na zakończenie albo przejdź na wyższy plan.",
+            komunikat_limitu_zadan(
+                trwajace,
+                limity,
+                len(konta_limitu) > 1,
+                wyzszy_plan_w_sprzedazy(limity.zadania_rownolegle, ustawienia_platnosci()),
+            ),
         )
     run = Run(conversation_id=conversation_id)
     async with database.session() as session:

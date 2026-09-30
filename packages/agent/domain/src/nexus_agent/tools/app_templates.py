@@ -240,10 +240,10 @@ def app_from_template(ctx: ToolContext, args: ZSzablonuAplikacjiInput) -> ToolRe
 
     if not valid_project_name(args.projekt):
         raise ToolError("Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik).")
-    if existing_project(ctx.settings, args.projekt) is not None:
+    if existing_project(ctx.settings, args.projekt, ctx.owner_id) is not None:
         raise ToolError(f"Projekt „{args.projekt}” już istnieje — wybierz inną nazwę.")
     try:
-        cel = project_dir(ctx.settings, args.projekt)
+        cel = project_dir(ctx.settings, args.projekt, ctx.owner_id)
     except WorkspaceError as blad:
         raise ToolError(str(blad)) from blad
 
