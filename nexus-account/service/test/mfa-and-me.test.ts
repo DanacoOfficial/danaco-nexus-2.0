@@ -352,6 +352,10 @@ describe('klucze podpisu i zakresy', () => {
     const http = client(testApp.app);
     const tokens = await login(http, await registerVerified(http));
     const keys = testApp.app.get(SigningKeyService);
+    // Weryfikacja przed rotacją buduje zbiór kluczy w pamięci podręcznej TokenService.
+    expect((await http.request('GET', '/v1/me', { token: tokens.accessToken })).statusCode).toBe(
+      200,
+    );
     expect(await keys.rotateIfNeeded()).toBe(false);
     expect(await keys.rotateIfNeeded(new Date(Date.now() + 31 * 24 * 3600 * 1000))).toBe(true);
     keys.invalidate();
@@ -362,6 +366,12 @@ describe('klucze podpisu i zakresy', () => {
     expect((await http.request('GET', '/v1/me', { token: tokens.accessToken })).statusCode).toBe(
       200,
     );
+    // Token podpisany nowym kluczem przechodzi — zbiór kluczy odświeża się po rotacji.
+    const tokenService = testApp.app.get(TokenService);
+    const fresh = await tokenService.issueAccessToken(
+      await tokenService.verifyAccessToken(tokens.accessToken),
+    );
+    expect((await http.request('GET', '/v1/me', { token: fresh.token })).statusCode).toBe(200);
   });
 
   it('odrzuca token bez wymaganego zakresu (403)', async () => {

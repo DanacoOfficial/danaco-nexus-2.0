@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { SignJWT, createLocalJWKSet, jwtVerify, type JWTPayload } from 'jose';
+import { SignJWT, createLocalJWKSet, jwtVerify, type JWK, type JWTPayload } from 'jose';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
 import { DomainError } from '../common/problem.js';
 import { newId } from '../common/ids.js';
@@ -69,8 +69,14 @@ export class TokenService {
       .sign(key.privateKey);
   }
 
+  // Zbiór kluczy budowany raz na wersję listy z pamięci podręcznej SigningKeyService — import klucza przy
+  // każdym żądaniu zajmował ok. 7% czasu CPU w teście obciążeniowym NF-7.
+  private jwks?: { source: JWK[]; set: ReturnType<typeof createLocalJWKSet> };
+
   async verifyAccessToken(token: string): Promise<AccessTokenClaims & { expiresAt: number }> {
-    const jwks = createLocalJWKSet({ keys: await this.keys.publicJwks() });
+    const keys = await this.keys.publicJwks();
+    if (this.jwks?.source !== keys) this.jwks = { source: keys, set: createLocalJWKSet({ keys }) };
+    const jwks = this.jwks.set;
     try {
       const { payload } = await jwtVerify<NexusPayload>(token, jwks, {
         issuer: this.config.PUBLIC_URL,

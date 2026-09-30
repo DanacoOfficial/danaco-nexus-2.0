@@ -20,7 +20,9 @@ export function createLogger(level: string, destination?: DestinationStream): Lo
       censor: '[ukryte]',
     },
   };
-  return destination === undefined ? pino(options) : pino(options, destination);
+  // Domyślnie zapis buforowany: synchroniczny zapis każdej linii na stdout zajmował ok. 14% czasu CPU
+  // w teście obciążeniowym NF-7. pino opróżnia bufor synchronicznie przy wyjściu procesu.
+  return pino(options, destination ?? pino.destination({ dest: 1, sync: false, minLength: 4096 }));
 }
 
 /** Adapter logów frameworka Nest na pino (logi startu modułów i tras w tym samym formacie JSON). */
