@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
 
 from nexus import dopiski
+from nexus.agent import sesje_kodu
+from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.api.auth import require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
 from nexus.platnosci import kredyty
@@ -160,11 +162,12 @@ async def delete_conversation(
     """Usuwa rozmowę wraz z jej plikami i wpisami w bazie wiedzy; trwające zadanie zatrzymuje."""
     database = _database(request)
     storage: FileStorage = request.app.state.storage
-    await _conversation(database, conversation_id, owner)
+    rozmowa = await _conversation(database, conversation_id, owner)
     if not await _zatrzymaj_zadania(database, conversation_id):
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Zadanie rozmowy jeszcze się zatrzymuje – usuń ją ponownie za chwilę."
         )
+    await _usun_drzewo_sesji(request, rozmowa, owner)
     async with database.session() as session:
         files = (
             await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
@@ -178,6 +181,19 @@ async def delete_conversation(
         knowledge = request.app.state.knowledge
         await asyncio.to_thread(lambda: [knowledge.delete(file_id) for file_id in indexed])
     return {"ok": True}
+
+
+async def _usun_drzewo_sesji(request: Request, rozmowa: Conversation, owner: uuid.UUID) -> None:
+    """Usunięcie sesji Kodu z osobnym drzewem usuwa też drzewo robocze i gałąź sesji."""
+    meta = rozmowa.meta or {}
+    if meta.get("mode") != "code" or not meta.get("drzewo"):
+        return
+    try:
+        root = projekt_konta(request.app.state.settings, str(meta.get("workspace") or ""), owner)
+    except WorkspaceError:
+        return
+    if root is not None:
+        await sesje_kodu.usun_drzewo(request.app.state.settings, root, meta)
 
 
 async def _zatrzymaj_zadania(database: Database, conversation_id: uuid.UUID) -> bool:
@@ -423,6 +439,18 @@ async def send_message(
         await request.app.state.events.notify(uuid.UUID(dolaczona["run_id"]))
         await request.app.state.events.notify_queue()
         return dolaczona
+    # Kod: druga sesja we wspólnym drzewie projektu nie pisze, gdy inna właśnie pracuje (7.6).
+    meta_rozmowy = conversation.meta or {}
+    if meta_rozmowy.get("mode") == "code" and meta_rozmowy.get("workspace") and not meta_rozmowy.get("drzewo"):
+        pracujaca = await sesje_kodu.blokujaca_sesja(
+            database, owner, str(meta_rozmowy["workspace"]), pomin=conversation_id
+        )
+        if pracujaca is not None:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                sesje_kodu.komunikat_blokady(pracujaca)
+                + " Ta sesja działa w trybie przeglądu – możesz założyć osobne drzewo robocze.",
+            )
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu_zadan(database, owner)
     async with database.session() as session:

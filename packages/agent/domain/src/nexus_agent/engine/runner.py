@@ -42,6 +42,7 @@ import nexus as nexus_pakiet
 from nexus import dopiski
 from nexus.agent import konta, most_mcp, piaskownica, posrednik_sieci
 from nexus.agent.prompt import SUBAGENT_PROMPT, system_prompt
+from nexus.agent import sesje_kodu
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.config import Settings
 from nexus.db import (
@@ -241,6 +242,9 @@ class RunOptions:
     mode: str = "chat"
     workspace: Path | None = None
     voice: bool = False
+    #: Katalog ``.git`` projektu, gdy sesja pracuje w osobnym drzewie roboczym (``git worktree``):
+    #: drzewo trzyma w nim tylko wskaźnik, a obiekty i gałęzie leżą w repozytorium projektu.
+    git_projektu: Path | None = None
 
 
 def tool_display_name(name: str) -> str:
@@ -479,6 +483,7 @@ def cli_w_piaskownicy(
     run_dir: Path,
     katalog_gniazda: Path,
     lacze: posrednik_sieci.Lacze | None,
+    dodatkowy_zapis: tuple[Path, ...] = (),
 ) -> tuple[list[str], dict[str, str], int | None]:
     """Polecenie CLI owinięte w piaskownicę, środowisko samego ``bwrap`` i potok z tokenem.
 
@@ -502,7 +507,7 @@ def cli_w_piaskownicy(
             # Profil jest wspólny dla kont: token, cudze zapisy sesji, kopie edytowanych plików.
             # W środku to pusty tmpfs, a do zapisu wraca wyłącznie katalog sesji tego projektu.
             puste=(profil,),
-            zapis=(cwd, sesje, run_dir, katalog_gniazda),
+            zapis=(cwd, sesje, run_dir, katalog_gniazda, *dodatkowy_zapis),
             # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi — bez jej
             # katalogu piaskownica nie miałaby czego uruchomić.
             odczyt=(katalog_cli(settings),),
@@ -1155,6 +1160,16 @@ class AgentRunner:
                 raise BladZlecenia(str(blad)) from blad
             if workspace is None:
                 raise BladZlecenia(f"projekt „{name}” nie istnieje w module Kod")
+            # Sesja z osobnym drzewem roboczym (7.6) pracuje w nim, nie w katalogu projektu –
+            # dwie sesje w jednym projekcie nie dzielą wtedy katalogu roboczego.
+            try:
+                drzewo = sesje_kodu.sciezka_drzewa(workspace, meta)
+            except sesje_kodu.SesjaError as blad:
+                raise BladZlecenia(str(blad)) from blad
+            if drzewo is not None:
+                return RunOptions(
+                    mode=mode, workspace=drzewo, voice=voice, git_projektu=workspace.resolve() / ".git"
+                )
         return RunOptions(mode=mode, workspace=workspace, voice=voice)
 
     async def _session_for(
@@ -1349,6 +1364,7 @@ class AgentRunner:
                     run_dir=run_dir,
                     katalog_gniazda=most.katalog_gniazda,
                     lacze=lacze,
+                    dodatkowy_zapis=(options.git_projektu,) if options.git_projektu else (),
                 )
             except BaseException:
                 if lacze is not None:
