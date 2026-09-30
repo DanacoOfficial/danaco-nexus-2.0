@@ -1,0 +1,6 @@
+# Copyright 2026 Danaco. All rights reserved.
+
+# Stałe wspólne dla warstw przeglądarki i komponentów (bez zależności, tylko nagłówki).
+source_set("url_constants") {
+  sources = [ "nexus_url_constants.h" ]
+}

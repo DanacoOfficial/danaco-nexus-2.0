@@ -19,6 +19,8 @@ Repozytorium nie zawiera kodu Chromium. Zawiera:
 | `0002-nexus-signin-webui.patch` | rejestracja `chrome://nexus-signin`: konfiguracja WebUI, powiązanie Mojo, cele GN, pakiet zasobów, identyfikatory GRIT, widoczność Lit dla `//nexus/*` |
 | `0003-nexus-signin-without-google-oauth.patch` | logowanie do przeglądarki dozwolone bez klienta OAuth Google (ADR-0010); brak klienta wyłącza tylko spójność kont DICE z ciasteczkami Gaia |
 | `0004-nexus-updater-identity.patch` | updater z tożsamością Nexus One (nazwy, `pl.danaco.*`, nowe GUID), serwer aktualizacji Nexus także dla component updatera, klucz CUP z `nexus_cup_public_key` (ADR-0027) |
+| `0005-nexus-assistant-side-panel.patch` | panel boczny asystenta: rejestracja wpisu i akcji panelu, WebUI `chrome://nexus-assistant.top-chrome`, konsument OAuth `kNexusAssistant` (zakres `assistant`), zasoby i napisy `nexus_strings`, nazwa WebUI w metrykach (ADR-0028) |
+| `0006-nexus-url-scheme-alias.patch` | alias `nexus://`: poprawiacz adresów i klasyfikator omniboksu przepisują `nexus://` na `chrome://`, pasek adresu wyświetla strony wewnętrzne jako `nexus://` (ADR-0029) |
 
 ## Praca
 
