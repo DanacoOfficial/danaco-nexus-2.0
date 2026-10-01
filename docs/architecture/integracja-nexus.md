@@ -136,7 +136,30 @@ jego wydaniu produkcyjnym. `nexus_active=true` wyłącznie dla aktywnych planów
 (próba działa tylko na stronie Nexusa), więc asystent i chmura zwracają im 402 `wymagana_usluga_nexus`.
 Połączenie serwera Sync z bazą: `/etc/danaco/nexus-one/sync-db.env`.
 
-## 7. Współpraca
+## 7. Etap E1 po stronie Nexusa (gotowy, niewdrożony)
+
+PR `DanacoGroup/danaco-nexus#54`, gałąź `nexus-one/e1-oidc`. Dokumentacja wiążąca: `docs/integracje/nexus-one.md`
+i `docs/architektura/NEXUS-ONE-OIDC.md` w repozytorium Nexusa
+(`git -C /danaco/nexus/repozytorium show origin/nexus-one/e1-oidc:<ścieżka>`). Ustalenia wpływające na Nexus One:
+
+- Access token `at+jwt`, `aud` = `nexus-api` (asystent, chmura, zasady) albo `nexus-one-sync` (Sync); parametr
+  `resource` (RFC 8707) przy odświeżaniu wybiera odbiorcę. Serwer Sync sprawdza `aud=nexus-one-sync`, `iss` etapu
+  i podpis ES256 z JWKS.
+- `/oauth/authorize` przyjmuje `device_id` (identyfikator instalacji) i `device_name`; urządzenia w module Sprzęt
+  Nexusa (`kind="nexus-one"`). Odpowiedź z `iss` (RFC 9207) — klient sprawdza zgodność.
+- Kod autoryzacji ważny 60 s; po `invalid_grant` klient przestaje odświeżać i wymaga ponownego logowania;
+  429 z `Retry-After: 900` po 30 nieudanych wymianach z jednego IP w 15 min.
+- Asystent: `POST /api/conversations/{id}/messages` z `kontekst_strony` (`adres`, `tytul`, `tekst` ≤ 60 000)
+  → `202 {"run_id"}`; SSE `GET /api/runs/{id}/events` (`text.delta`, `tool.*`, `run.completed|failed|cancelled`),
+  wznowienie `Last-Event-ID`. 402 bez pola `kod` = limit planu (pokazać `detail`).
+- Sync: prefiks `/nexus-one/sync` zdejmowany przez Caddy; usuwanie konta `POST /wewnetrzne/konta/<sub>/usun`
+  z `X-Nexus-One-Sekret` (idempotentne, 200/202/204/404); jednostka Sync z `SupplementaryGroups=danaco-nexus`,
+  `EnvironmentFile=/etc/danaco/nexus-one/sync-db.env` (gniazdo PostgreSQL 5433).
+- Przedsionek: Sync 127.0.0.1:8970 — **bez bazy** (do założenia); baza produkcyjna `nexus_one_sync` **bez kopii
+  zapasowej** (klaster Nexusa nie ma procedury kopii — decyzja właściciela).
+- Ograniczenia: `prompt=login` i `max_age` ignorowane; otwarty strumień SSE nie wygasa z tokenem.
+
+## 8. Współpraca
 
 1. Nexus potwierdza lub poprawia kontrakt (odpowiedź na wiadomość sesji Nexus One).
 2. Nexus wdraża punkty z rozdz. 2 i 4 na przedsionku `test.danaco-nexus.pl` i podaje ścieżki.
