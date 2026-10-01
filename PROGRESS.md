@@ -51,6 +51,11 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 
 ## Następny krok
 
+Prace nad funkcjami wstrzymane decyzją właściciela 01.10.2026 (po scaleniu repozytorium i naprawie CI). Punkty
+poniżej opisują stan w chwili wstrzymania. Nexus wdrożył E1, E2 i E6 na przedsionku i produkcji (01.10); działający
+`nexus-one-sync-przedsionek` to wydanie 20261001-073038-c063a4f — bez warstwy `o/oauth2/revoke` (kod w repozytorium,
+wdrożenie: `nexus-infra/sync/README.md`).
+
 1. Integracja z Nexusem (ADR-0042), E1 jest na przedsionku `test.danaco-nexus.pl`; serwer Sync działa na 127.0.0.1:8970
    (`nexus-one-sync-przedsionek`, 01.10). Logowanie przeglądarki kontem Nexus (ADR-0050, łatki 0015–0017) gotowe:
    `nexus_unittests` 32/32, E2E `sync-two-profiles.mjs` na dublecie OIDC — WYNIK POZYTYWNY 01.10 (odmowa zgody, dwa
