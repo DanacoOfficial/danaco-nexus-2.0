@@ -14,7 +14,7 @@ export const PG_POOL = Symbol('PG_POOL');
     {
       provide: PG_POOL,
       inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) =>
+      useFactory: (config: Pick<AppConfig, 'DATABASE_URL' | 'DATABASE_POOL_MAX'>) =>
         new pg.Pool({ connectionString: config.DATABASE_URL, max: config.DATABASE_POOL_MAX }),
     },
     {

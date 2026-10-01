@@ -17,6 +17,7 @@ export default defineConfig({
         'src/**/*.test.ts',
         // Punkty wejścia procesów (serwer, CronJob) — logika w usługach objętych testami.
         'src/main.ts',
+        'src/sync-main.ts',
         'src/purge-deleted-accounts.ts',
         'src/openapi.ts',
         'src/sync/protocol/generated/**',

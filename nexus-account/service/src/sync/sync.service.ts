@@ -74,8 +74,16 @@ export class SyncService {
   constructor(
     @Inject(DATABASE) private readonly db: Database,
     @Inject(FIELD_CIPHER) private readonly cipher: FieldCipher,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, 'SYNC_POLL_INTERVAL_SECONDS'>,
   ) {}
+
+  /** Usuwa dane Sync konta (usunięcie konta w Danaco Nexus, ADR-0042); konto bez danych — bez zmian. */
+  async deleteAccount(userId: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(syncEntities).where(eq(syncEntities.userId, userId));
+      await tx.delete(syncAccounts).where(eq(syncAccounts.userId, userId));
+    });
+  }
 
   async handle(userId: string, message: ClientToServerMessage): Promise<ClientToServerResponse> {
     return this.db.transaction(async (tx) => {
