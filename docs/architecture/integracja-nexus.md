@@ -129,6 +129,7 @@ Prośby do Nexusa:
 | E3 | TOTP i kody zapasowe, passkeys | — (logowanie przez stronę Nexusa) |
 | E4 | logowanie Google, Microsoft, Apple, GitHub (ADR-0020) | — |
 | E5 | SSO organizacji, rodziny, zasady organizacji (ADR-0037) | profile firmowe i rodzinne |
+| E6 | `GET /api/nexus-one/kalendarz/nastepne` (zakres `nexus.calendar`): najbliższe wydarzenia dnia (tytuł, początek, koniec, miejsce), liczba pozostałych dziś | karta „Następne” na nowej karcie (ADR-0047) |
 
 Decyzje właściciela (2026-09-30): E1 idzie równolegle z bieżącymi pracami Nexusa i trafia na przedsionek po
 jego wydaniu produkcyjnym. `nexus_active=true` wyłącznie dla aktywnych planów płatnych (`osobisty`, `pro`,
