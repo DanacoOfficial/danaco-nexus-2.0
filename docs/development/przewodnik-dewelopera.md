@@ -1,9 +1,12 @@
 # Nexus One — przewodnik dewelopera
 
-Dokument opisuje pracę z kodem wszystkich repozytoriów. Decyzje stoją w `docs/adr/`, stan prac w `PROGRESS.md`,
+Dokument opisuje pracę z kodem wszystkich komponentów. Decyzje stoją w `docs/adr/`, stan prac w `PROGRESS.md`,
 blokady zewnętrzne w `BLOCKERS.md`.
 
-## Repozytoria
+## Komponenty
+
+Wszystkie komponenty są katalogami jednego repozytorium `https://github.com/DanacoGroup/nexus-one` (ADR-0052);
+CI każdego komponentu: `.github/workflows/<katalog>.yml`.
 
 | Katalog | Zawartość | Stos |
 |---|---|---|
@@ -28,7 +31,7 @@ Kontenery testów uruchamia bezrootowy podman przez gniazdo zgodne z Docker API 
 
 ### Model nakładki (ADR-0001)
 
-Drzewo Chromium (`chromium/src`) nie jest wersjonowane w repozytorium nakładki. Nakładka ma trzy warstwy:
+Drzewo Chromium (`chromium/src`) nie jest wersjonowane w repozytorium projektu. Nakładka ma trzy warstwy:
 
 1. **Kod `//nexus`** — katalog `nexus-one-browser/nexus` dowiązany jako `chromium/src/nexus`: strony WebUI,
    panele, usługi profilu, zasoby i napisy (`nexus/app/nexus_strings.grd`).
