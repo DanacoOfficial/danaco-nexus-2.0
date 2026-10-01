@@ -378,7 +378,7 @@ def test_z_run_program_nie_widac_systemu(harness, monkeypatch) -> None:  # type:
     wynik = narzedzie.handler(
         harness.context(), narzedzie.parse({"polecenie": "bash", "argumenty": ["-c", SKRYPT_WGLADU]})
     )
-    _sprawdz_wglad(wynik.data["wyjscie"], harness.settings.data_dir, Path("/danaco/uslugi/java"))
+    _sprawdz_wglad(wynik.data["wyjscie"], harness.settings.data_dir)
 
 
 def test_passwd_i_hosts_nie_zdradzaja_serwera(tmp_path: Path) -> None:

@@ -97,6 +97,8 @@ ETC_DOZWOLONE = (
     "libreoffice",
     "java-17-openjdk",
     "java-21-openjdk",
+    # Maven z pakietu systemowego: ``/usr/share/maven/conf`` i ``bin/m2.conf`` prowadzą tu.
+    "maven",
     # Pozostałe pliki czytane przez programy.
     "alternatives",
     "mime.types",
