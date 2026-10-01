@@ -10,7 +10,8 @@ wydanie, jednostka systemd z szablonu, przedsionek przed produkcją.
 
 Pliki serwera (poza repozytorium): `/etc/danaco/nexus-one/sync-db*.env` (baza, zakłada Nexus),
 `sync-test.env` (`NEXUS_DATA_ENCRYPTION_KEYS`, root 0640), `sync-sekret-test` (sekret `X-Nexus-One-Sekret`,
-root:nexus-one-sync 0640; kopię przy rotacji zapisuje Nexus). Konto systemowe `nexus-one-sync` (grupa
+root:nexus-one-sync 0640; kopię zapisuje Nexus: `deploy/nexus-one/sekret-sync.sh [--przedsionek] zaloz|rotuj|kopiuj`;
+serwer czyta sekret przy starcie — po rotacji `sudo systemctl restart nexus-one-sync-przedsionek`). Konto systemowe `nexus-one-sync` (grupa
 `danaco-nexus` — gniazdo PostgreSQL 5433).
 
 ```bash
