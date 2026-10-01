@@ -1,4 +1,0 @@
-# Etykiety runnerów własnych Nexus One (budowa Chromium, B1/B2).
-self-hosted-runner:
-  labels:
-    - nexus-build

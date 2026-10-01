@@ -12,7 +12,7 @@
 | [0008](docs/adr/0008-extensions-mv3-cws.md) | Pełny system rozszerzeń MV3 i instalacja z Chrome Web Store (jedyny zachowany kontakt z Google). |
 | [0009](docs/adr/0009-assistant-naming.md) | Ryzyko znaku „Copilot” istotne: identyfikator techniczny `assistant`, nazwa wyświetlana z jednego zasobu. |
 | [0010](docs/adr/0010-no-google-services.md) | Brak kluczy i usług Google: Gaia, Sync, UMA, Variations, podpowiedzi — zastąpione lub wyłączone. |
-| [0011](docs/adr/0011-workspace-repositories.md) | Sześć niezależnych repozytoriów obok repozytorium dokumentacji przekrojowej. |
+| [0011](docs/adr/0011-workspace-repositories.md) | Zastąpiona przez ADR-0052. Sześć niezależnych repozytoriów obok repozytorium dokumentacji przekrojowej. |
 | [0012](docs/adr/0012-container-runtime-podman.md) | Na hoście deweloperskim bezrootowy podman z gniazdem zgodnym z Docker API. |
 | [0013](docs/adr/0013-proprietary-media-widevine.md) | Widevine i kodeki własnościowe domyślnie wyłączone; procedura włączenia po licencji. |
 | [0014](docs/adr/0014-sync-custom-passphrase-mandatory.md) | Dane wrażliwe synchronizowane wyłącznie w trybie Custom Passphrase; serwer odrzuca niezaszyfrowane. |
@@ -53,3 +53,4 @@
 | [0049](docs/adr/0049-nexus-agentic-ai.md) | Nexus (w Nexusie i w Nexus One) pełni rolę agentowej AI: wykonuje zadania, w przeglądarce także czynności na stronach, z dziennikiem kroków, przerwaniem i potwierdzeniem czynności wrażliwych. |
 | [0050](docs/adr/0050-browser-signin-nexus-oidc.md) | Logowanie przeglądarki kontem Danaco Nexus: OIDC z PKCE w zwykłej karcie, powrót przejmowany przez throttle; tokeny Chromium przez warstwę zgodności w serwerze Sync (łączenie odświeżeń) i łatkę zapisującą zrotowany token odświeżania. |
 | [0051](docs/adr/0051-windows-build-and-install-identity.md) | Windows budowany z Linuksa (MSVC + SDK z `/danaco/programy/kod/msvc`), wariant `win_x64_dev`; tożsamość instalacji Danaco Group\Nexus One z własnymi GUID/CLSID (łatka 0018), odrębna od innych kompilacji. |
+| [0052](docs/adr/0052-single-repository.md) | Jedno repozytorium git całego projektu z historią komponentów w podkatalogach, zdalne na GitHubie (DanacoGroup, prywatne); CI w `.github/workflows/` na komponent; zastępuje ADR-0011. |

@@ -1,6 +1,6 @@
 # ADR-0011: Obszar roboczy — niezależne repozytoria git obok repozytorium przekrojowego
 
-- Status: przyjęta
+- Status: zastąpiona przez ADR-0052
 - Data: 2026-09-29
 
 ## Wynik decyzji

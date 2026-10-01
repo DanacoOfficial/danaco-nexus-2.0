@@ -19,15 +19,18 @@ design system i infrastruktura. Zlecenie: pełna realizacja produkcyjna (bez MVP
 
 ## Układ
 
-| Katalog | Rola | Repozytorium |
+Jedno repozytorium git całego projektu (ADR-0052), zdalne: GitHub `DanacoGroup`. CI: `.github/workflows/`
+(potok na komponent, uruchamiany zmianami w jego katalogu).
+
+| Katalog | Rola | Git |
 |---|---|---|
 | `docs/` | research, architektura, ADR, bezpieczeństwo, wydajność (dokumenty przekrojowe) | to repozytorium |
-| `nexus-one-browser/` | nakładka na Chromium: łatki, nadpisania, cele GN, WebUI, pakowanie, klient updatera | osobne |
-| `nexus-account/` | NestJS: konta, auth, MFA, passkeys, sesje, subskrypcje, serwer Sync | osobne |
-| `nexus-cloud/` | NestJS: pliki, kopie, wersje, udostępnianie | osobne |
-| `nexus-copilot/` | NestJS: brama modeli, adaptery, streaming | osobne |
-| `nexus-design-system/` | tokeny, komponenty Lit/React, motywy, branding | osobne |
-| `nexus-infra/` | Compose, Helm, Terraform, Nginx, serwer aktualizacji, monitoring | osobne |
+| `nexus-one-browser/` | nakładka na Chromium: łatki, nadpisania, cele GN, WebUI, pakowanie, klient updatera | to repozytorium |
+| `nexus-account/` | NestJS: konta, auth, MFA, passkeys, sesje, subskrypcje, serwer Sync | to repozytorium |
+| `nexus-cloud/` | NestJS: pliki, kopie, wersje, udostępnianie | to repozytorium |
+| `nexus-copilot/` | NestJS: brama modeli, adaptery, streaming | to repozytorium |
+| `nexus-design-system/` | tokeny, komponenty Lit/React, motywy, branding | to repozytorium |
+| `nexus-infra/` | Compose, Helm, Terraform, Nginx, serwer aktualizacji, monitoring | to repozytorium |
 | `chromium/` | drzewo Chromium (`gclient`), poza gitem | — |
 | `depot_tools/` | narzędzia Chromium, poza gitem | — |
 | `logs/` | logi procesów w tle, poza gitem | — |
@@ -47,7 +50,7 @@ Pułapka: `pkill -f <wzorzec>` zabija także własną powłokę, jeśli wzorzec 
 
 ## Polecenia per repozytorium
 
-Uzupełniane przy zakładaniu każdego repozytorium (sekcje poniżej).
+Polecenia uruchamia się w katalogu komponentu (sekcje poniżej).
 
 ### nexus-one-browser
 - Synchronizacja drzewa: `CHROMIUM_ROOT=/danaco/nexus-one1/chromium nexus-one-browser/scripts/sync.sh`
