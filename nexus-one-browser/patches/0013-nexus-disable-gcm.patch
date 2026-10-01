@@ -1,0 +1,39 @@
+diff --git a/components/gcm_driver/gcm_driver_desktop.cc b/components/gcm_driver/gcm_driver_desktop.cc
+index 16e142aed3..13e4256130 100644
+--- a/components/gcm_driver/gcm_driver_desktop.cc
++++ b/components/gcm_driver/gcm_driver_desktop.cc
+@@ -7,6 +7,7 @@
+ #include <memory>
+ #include <utility>
+ 
++#include "base/feature_list.h"
+ #include "base/files/file_path.h"
+ #include "base/functional/bind.h"
+ #include "base/functional/callback_helpers.h"
+@@ -35,6 +36,13 @@
+ 
+ namespace gcm {
+ 
++namespace {
++
++// Nexus One: klient GCM (połączenia z serwerami Google) wyłączony domyślnie (ADR-0041).
++BASE_FEATURE(kNexusGcmClient, base::FEATURE_DISABLED_BY_DEFAULT);
++
++}  // namespace
++
+ class GCMDriverDesktop::IOWorker : public GCMClient::Delegate {
+  public:
+   // Called on UI thread.
+@@ -1192,6 +1200,12 @@ GCMClient::Result GCMDriverDesktop::EnsureStarted(
+   if (gcm_started_)
+     return GCMClient::SUCCESS;
+ 
++  // Nexus One: klient GCM nie startuje — bez połączeń z serwerami Google (ADR-0041). Sync używa odpytywania
++  // z interwałem ustalanym przez serwer Nexus, a Push API zgłasza niedostępność usługi.
++  if (!base::FeatureList::IsEnabled(kNexusGcmClient)) {
++    return GCMClient::GCM_DISABLED;
++  }
++
+   // Have any app requested the service?
+   if (app_handlers().empty())
+     return GCMClient::UNKNOWN_ERROR;

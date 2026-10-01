@@ -1,0 +1,78 @@
+// Nexus One — panel boczny asystenta (chrome://nexus-assistant.top-chrome, ADR-0028).
+//
+// Strona nie ma dostępu do sieci ani tokenów: rozmowę z usługą asystenta (nexus-copilot) prowadzi proces
+// przeglądarki z tokenem konta Nexus (zakres `assistant`). Treść bieżącej karty trafia do modelu wyłącznie po
+// jawnym działaniu użytkownika (AS-3).
+
+module nexus_assistant.mojom;
+
+struct Conversation {
+  string id;
+  string title;
+  string model;
+};
+
+struct ChatMessage {
+  string role;
+  string content;
+};
+
+struct Provider {
+  string id;
+  bool available;
+  bool local;
+};
+
+struct PanelState {
+  // E-mail konta Nexus; brak — profil nie jest zalogowany (panel proponuje chrome://nexus-signin).
+  string? account_email;
+  array<Provider> providers;
+  array<Conversation> conversations;
+  string? error;
+};
+
+enum Task {
+  kChat,
+  kSummarize,
+  kTranslate,
+};
+
+interface PageHandlerFactory {
+  CreatePageHandler(pending_remote<Page> page, pending_receiver<PageHandler> handler);
+};
+
+interface PageHandler {
+  // Strona gotowa do pokazania (panel boczny czeka na pierwsze wyrenderowanie).
+  ShowUI();
+
+  GetState() => (PanelState state);
+  OpenConversation(string conversation_id) => (array<ChatMessage> messages, string? error);
+  NewConversation(string? model) => (Conversation? conversation, string? error);
+
+  // Wiadomość i odpowiedź strumieniowa (zdarzenia w interfejsie Page). `include_page` dołącza tekst bieżącej
+  // karty jako materiał źródłowy.
+  SendMessage(string conversation_id, string content, Task task, bool include_page,
+              string? target_language);
+  CancelMessage();
+
+  // Otwiera chrome://nexus-signin w nowej karcie.
+  OpenSignIn();
+
+  // Pytanie odłożone przez stronę nowej karty („Zapytaj Nexus”, ADR-0047); odebrane znika z kolejki.
+  TakePendingPrompt() => (string? prompt);
+
+  // Tryb lokalny (ADR-0030): Ollama na urządzeniu, bez konta i bez usług Nexus. Historia rozmowy jest
+  // w pamięci strony i wraca w każdym wywołaniu (`history`), więc nic nie jest zapisywane poza urządzeniem.
+  GetLocalModels() => (array<string> models, string? error);
+  SendLocalMessage(string model, array<ChatMessage> history, string content, Task task,
+                   bool include_page, string? target_language);
+};
+
+interface Page {
+  OnStreamStart(string message_id, string model);
+  OnStreamDelta(string text);
+  OnStreamDone(int32 input_tokens, int32 output_tokens, string finish_reason);
+  OnStreamError(string code);
+  // Strona nowej karty odłożyła pytanie, gdy panel był już otwarty — panel odbiera je przez TakePendingPrompt.
+  OnPromptQueued();
+};

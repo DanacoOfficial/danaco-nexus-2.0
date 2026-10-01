@@ -1,0 +1,40 @@
+// Nexus One — strona chrome://nexus-signin (nexus://signin): logowanie kontem Danaco Nexus przez stronę
+// autoryzacji Nexusa (OIDC + PKCE, ADR-0050) i fraza synchronizacji (ADR-0014). Tokeny zostają w procesie
+// przeglądarki — strona widzi wyłącznie adres e-mail i plan konta.
+
+module nexus_signin.mojom;
+
+struct SigninState {
+  // Konto zalogowane w profilu.
+  string? signed_in_email;
+  // Konto po autoryzacji czekające na frazę synchronizacji.
+  string? authorized_email;
+};
+
+struct StepResult {
+  bool success;
+  string? error;
+};
+
+interface PageHandlerFactory {
+  CreatePageHandler(pending_remote<Page> page, pending_receiver<PageHandler> handler);
+};
+
+interface PageHandler {
+  GetState() => (SigninState state);
+
+  // Otwiera w nowej karcie stronę logowania Nexusa (hasło, MFA, passkey, logowanie zewnętrzne — po stronie
+  // Nexusa). Wynik przychodzi przez Page.
+  StartSignIn();
+
+  // Zasilenie profilu kontem Nexusa z synchronizacją i ustawienie frazy synchronizacji (ADR-0014: pierwsze
+  // urządzenie ją ustawia, kolejne odszyfrowują).
+  CompleteSignIn(string sync_passphrase) => (StepResult result);
+};
+
+interface Page {
+  // Autoryzacja w Nexusie udana — strona prosi o frazę synchronizacji.
+  OnAuthorized(string email);
+  // Autoryzacja nieudana albo przerwana; `code` — kod błędu do pokazania.
+  OnAuthorizationFailed(string code);
+};

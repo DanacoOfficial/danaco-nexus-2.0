@@ -1,0 +1,68 @@
+diff --git a/chrome/browser/ui/signin/signin_view_controller.cc b/chrome/browser/ui/signin/signin_view_controller.cc
+index 059d7abf90..f5a1f26abd 100644
+--- a/chrome/browser/ui/signin/signin_view_controller.cc
++++ b/chrome/browser/ui/signin/signin_view_controller.cc
+@@ -290,24 +290,12 @@ void HandleSignoutConfirmationChoice(
+               uninstall_account_extensions_on_signout);
+ #endif  // BUILDFLAG(ENABLE_EXTENSIONS)
+ 
+-      signin::IdentityManager* identity_manager =
+-          IdentityManagerFactory::GetForProfile(profile);
+-      // Sign out from all accounts on the web if needed.
+-      signin::AccountsInCookieJarInfo accounts_in_cookies =
+-          identity_manager->GetAccountsInCookieJar();
+-      if (!accounts_in_cookies.AreAccountsFresh() ||
+-          !accounts_in_cookies.GetPotentiallyInvalidSignedInAccounts()
+-               .empty()) {
+-        browser->GetFeatures().signin_view_controller()->ShowGaiaLogoutTab(
+-            token_signout_source);
+-      }
+-
+-      // In Uno, Gaia logout tab invalidating the account will lead to a sign
+-      // in paused state. Unset the primary account to ensure it is removed
+-      // from chrome. The `AccountReconcilor` will revoke refresh tokens for
+-      // accounts not in the Gaia cookie on next reconciliation.
+-      identity_manager->GetPrimaryAccountMutator()
+-          ->RemovePrimaryAccountButKeepTokens(profile_signout_source);
++      // Nexus One: konto Danaco Nexus nie ma sesji Gaia ani uzgadniania kont
++      // (ADR-0050) — bez karty wylogowania Google; wylogowanie usuwa konto
++      // i unieważnia token odświeżania w Nexusie.
++      IdentityManagerFactory::GetForProfile(profile)
++          ->GetPrimaryAccountMutator()
++          ->ClearPrimaryAccount(profile_signout_source);
+ 
+       return;
+     }
+diff --git a/chrome/browser/ui/webui/settings/people_handler.cc b/chrome/browser/ui/webui/settings/people_handler.cc
+index 62a56d7328..6dafbb1924 100644
+--- a/chrome/browser/ui/webui/settings/people_handler.cc
++++ b/chrome/browser/ui/webui/settings/people_handler.cc
+@@ -896,23 +896,11 @@ void PeopleHandler::HandleTurnOffSync(bool delete_profile,
+     identity_manager->GetPrimaryAccountMutator()->RevokeSyncConsent(
+         signin_metrics::ProfileSignout::kRevokeSyncFromSettings);
+   } else {
+-    BrowserWindowInterface* browser =
+-        GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
+-            web_ui()->GetWebContents());
+-    if (browser) {
+-      // Clearing the primary account isn't sufficient to signout SAML accounts,
+-      // see http://crbug.com/40710922.
+-      browser->GetFeatures().signin_view_controller()->ShowGaiaLogoutTab(
+-          signin_metrics::SourceForRefreshTokenOperation::kSettings_Signout);
+-    }
+-
+-    // In Uno, Gaia logout tab invalidating the account will lead to a sign in
+-    // paused state. Unset the primary account to ensure it is removed from
+-    // chrome. The `AccountReconcilor` will revoke refresh tokens for accounts
+-    // not in the Gaia cookie on next reconciliation.
+-    identity_manager->GetPrimaryAccountMutator()
+-        ->RemovePrimaryAccountButKeepTokens(
+-            signin_metrics::ProfileSignout::kUserClickedSignoutSettings);
++    // Nexus One: konto Danaco Nexus nie ma sesji Gaia ani uzgadniania kont
++    // (ADR-0050) — bez karty wylogowania Google; wylogowanie usuwa konto
++    // i unieważnia token odświeżania w Nexusie.
++    identity_manager->GetPrimaryAccountMutator()->ClearPrimaryAccount(
++        signin_metrics::ProfileSignout::kUserClickedSignoutSettings);
+   }
+ 
+   // CAUTION: |this| may be deleted at this point.

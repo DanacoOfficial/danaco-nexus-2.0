@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Nexus One — test pakietu deb w czystym kontenerze Debiana (ADR-0039): instalacja przez apt z zależnościami,
+# polecenie w /usr/bin, wersja z marką Nexus One, plik .desktop i katalog instalacji.
+#
+# Użycie: scripts/verify-linux-package.sh <pakiet .deb> [obraz, domyślnie docker.io/library/debian:trixie]
+set -euo pipefail
+
+package=${1:?Użycie: verify-linux-package.sh <pakiet .deb> [obraz]}
+image=${2:-docker.io/library/debian:trixie}
+package=$(realpath "${package}")
+
+podman run --rm -v "${package}:/tmp/nexus-one.deb:ro,Z" "${image}" bash -euo pipefail -c '
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  apt-get install -y -qq /tmp/nexus-one.deb > /dev/null
+  version=$(nexus-one-stable --version)
+  echo "wersja: ${version}"
+  [[ "${version}" == "Nexus One "* ]]
+  desktop=/usr/share/applications/nexus-one.desktop
+  grep -q "^Name=Nexus One$" "${desktop}"
+  grep -q "^Exec=/usr/bin/nexus-one-stable" "${desktop}"
+  test -x /opt/danaco/nexus-one/chrome
+  dpkg -s nexus-one-stable | grep -E "^(Package|Version|Maintainer):"
+  echo "PAKIET POPRAWNY"
+'

@@ -1,0 +1,31 @@
+# Nexus One — zasoby strony chrome://nexus-newtab (TypeScript + Lit, ADR-0002).
+
+import("//ui/webui/resources/tools/build_webui.gni")
+
+build_webui("build") {
+  grd_prefix = "nexus_newtab"
+  static_files = [
+    "danaco_nexus_symbol.svg",
+    "figtree_bold.woff2",
+    "figtree_medium.woff2",
+    "nexus_newtab.html",
+    "nexus_symbol.svg",
+  ]
+  ts_files = [
+    "browser_proxy.ts",
+    "newtab_app.css.ts",
+    "newtab_app.html.ts",
+    "newtab_app.ts",
+  ]
+  mojo_files_deps =
+      [ "//nexus/browser/ui/webui/newtab:mojo_bindings_ts__generator" ]
+  mojo_files = [ "$root_gen_dir/nexus/browser/ui/webui/newtab/nexus_newtab.mojom-webui.ts" ]
+  ts_deps = [
+    "//third_party/lit/v3_0:build_ts",
+    "//ui/webui/resources/cr_elements:build_ts",
+    "//ui/webui/resources/js:build_ts",
+    "//ui/webui/resources/mojo:build_ts",
+  ]
+  webui_context_type = "trusted"
+  grit_output_dir = "$root_gen_dir/nexus"
+}

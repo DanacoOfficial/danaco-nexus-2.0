@@ -1,0 +1,30 @@
+# Nexus One — adresy usług Nexus i tożsamość klienta aktualizacji wkompilowane w przeglądarkę (ADR-0023, ADR-0027).
+# Wartości produkcyjne; budowy deweloperskie i testy nadpisują je w args.gn albo przełącznikami
+# --gaia-config / --sync-url bez ponownej kompilacji.
+
+declare_args() {
+  # Dostawca OIDC Danaco Nexus (ADR-0042, ADR-0050): logowanie przeglądarki kontem Nexusa (`/oauth/authorize`,
+  # wymiana kodu w `/oauth/token`). Przedsionek: przełącznik `--nexus-oidc-issuer=https://test.danaco-nexus.pl`.
+  nexus_oidc_issuer = "https://danaco-nexus.pl"
+
+  # Baza adresów Google API silnika tokenów Chromium (`oauth2/v4/token`, `oauth2/v1/userinfo`): warstwa zgodności
+  # tokenów Chromium z OIDC Nexusa w serwerze Sync Nexus One (ADR-0050). Ukośnik na końcu jest wymagany.
+  nexus_account_url = "https://api.danaco-nexus.pl/nexus-one/sync/"
+
+  # Serwer protokołu Chromium Sync Nexus One (tryb Sync nexus-account na danaco-nexus); Chromium dopisuje `/command/`.
+  nexus_sync_url = "https://api.danaco-nexus.pl/nexus-one/sync/v1/sync"
+
+  # Usługa asystenta AI (nexus-copilot, identyfikator techniczny `assistant`, ADR-0009).
+  nexus_assistant_url = "https://assistant.nexus-one.danaco.pl"
+
+  # Nexus Cloud: pliki oraz notatki i kolekcje panelu bocznego (ADR-0038).
+  nexus_cloud_url = "https://cloud.nexus-one.danaco.pl"
+
+  # Serwer aktualizacji Omaha 4 (nexus-infra/update-server): przeglądarka, updater i komponenty.
+  nexus_update_url = "https://api.danaco-nexus.pl/nexus-one/update/service/update2/json"
+
+  # Klucz publiczny CUP-ECDSA serwera aktualizacji (SubjectPublicKeyInfo DER w base64) i jego wersja.
+  # Klucz prywatny (wersja 1) leży wyłącznie w sekretach konta wdrożenia na danaco-nexus (ADR-0045).
+  nexus_cup_public_key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEOhui1sywf0Bb4i6/FVXrRBxxkI+HJLd8IvTdNrMonmwl8H/WLHwGLfLSmnlAwCJPVNEdUV6eEY22X/btlWpCEA=="
+  nexus_cup_key_version = 1
+}

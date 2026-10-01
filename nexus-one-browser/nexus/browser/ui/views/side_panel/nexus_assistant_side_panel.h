@@ -1,0 +1,27 @@
+// Nexus One — wpis panelu bocznego asystenta i jego akcja paska narzędzi (ADR-0028).
+
+#ifndef NEXUS_BROWSER_UI_VIEWS_SIDE_PANEL_NEXUS_ASSISTANT_SIDE_PANEL_H_
+#define NEXUS_BROWSER_UI_VIEWS_SIDE_PANEL_NEXUS_ASSISTANT_SIDE_PANEL_H_
+
+#include <memory>
+
+namespace actions {
+class ActionItem;
+}
+
+class BrowserWindowInterface;
+class SidePanelRegistry;
+
+namespace nexus {
+
+// Rejestruje wpis `SidePanelEntryId::kAssistant` w rejestrze okna (wywołanie z SidePanelHelper).
+void RegisterAssistantSidePanel(BrowserWindowInterface* browser,
+                                SidePanelRegistry* window_registry);
+
+// Akcja `kActionSidePanelShowAssistant` (przycisk paska narzędzi i menu), dodawana w BrowserActions.
+std::unique_ptr<actions::ActionItem> CreateAssistantSidePanelAction(
+    BrowserWindowInterface* browser);
+
+}  // namespace nexus
+
+#endif  // NEXUS_BROWSER_UI_VIEWS_SIDE_PANEL_NEXUS_ASSISTANT_SIDE_PANEL_H_

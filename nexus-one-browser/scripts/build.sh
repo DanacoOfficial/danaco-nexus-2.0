@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Buduje wariant przeglądarki. Użycie: scripts/build.sh <wariant> [cele...]
+#   wariant — nazwa pliku z nexus/build/args bez rozszerzenia .gn (np. linux_x64_dev, linux_x64_official)
+#   cele    — domyślnie: chrome
+# Zmienne: CHROMIUM_ROOT (drzewo), NEXUS_JOBS (równoległość, domyślnie liczba rdzeni),
+#          NEXUS_GN_ARGS (dodatkowe argumenty GN z potoku wydań, np. klucz CUP: nexus_cup_public_key="…").
+set -euo pipefail
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+src="${CHROMIUM_ROOT:-${repo_dir}/../chromium}/src"
+variant="${1:?Podaj wariant, np. linux_x64_dev}"
+shift
+targets=("${@:-chrome}")
+args_file="${repo_dir}/nexus/build/args/${variant}.gn"
+[[ -f "${args_file}" ]] || { echo "Brak pliku ${args_file}" >&2; exit 1; }
+
+out_dir="out/${variant}"
+# Chromium uruchamia własne toolchainy z drzewa (np. Go w third_party/dawn/tools/golang).
+# GOROOT hosta wskazywałby im narzędzia innej wersji ("compile: version ... does not match").
+unset GOROOT GOTOOLCHAIN
+cd "${src}"
+mkdir -p "${out_dir}"
+# args.gn importuje plik wariantu z nakładki, żeby zmiana argumentów w repozytorium działała bez kopiowania.
+printf 'import("//nexus/build/args/%s.gn")\n' "${variant}" > "${out_dir}/args.gn"
+if [[ -n "${NEXUS_GN_ARGS:-}" ]]; then
+  printf '%s\n' "${NEXUS_GN_ARGS}" >> "${out_dir}/args.gn"
+fi
+gn gen "${out_dir}"
+autoninja -C "${out_dir}" -j "${NEXUS_JOBS:-$(nproc)}" "${targets[@]}"

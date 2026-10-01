@@ -1,0 +1,10 @@
+# Nexus One — napisy interfejsu (GRIT): nagłówek `nexus/grit/nexus_strings.h`, pakiety językowe
+# `nexus_strings_<język>.pak` dołączane do pakietów lokalizacji przeglądarki.
+
+import("//tools/grit/grit_rule.gni")
+
+grit_strings("nexus_strings") {
+  source = "nexus_strings.grd"
+  outputs = [ "grit/nexus_strings.h" ]
+  output_dir = "$root_gen_dir/nexus"
+}

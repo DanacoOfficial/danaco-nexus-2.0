@@ -1,0 +1,42 @@
+# Nexus One — logowanie przeglądarki kontem Danaco Nexus (OIDC + PKCE, ADR-0050).
+
+assert(!is_android && !is_chromeos)
+
+source_set("oidc_tokens") {
+  sources = [
+    "oidc_tokens.cc",
+    "oidc_tokens.h",
+  ]
+  public_deps = [
+    "//base",
+    "//url",
+  ]
+  deps = [
+    "//crypto",
+    "//net",
+  ]
+}
+
+source_set("signin") {
+  sources = [
+    "nexus_oidc_signin.cc",
+    "nexus_oidc_signin.h",
+    "oidc_callback_throttle.cc",
+    "oidc_callback_throttle.h",
+  ]
+  public_deps = [
+    ":oidc_tokens",
+    "//chrome/browser:browser_public_dependencies",
+    "//content/public/browser",
+  ]
+  deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//net",
+    "//nexus/build:nexus_urls",
+    "//services/network/public/cpp",
+    "//ui/base",
+    "//url",
+  ]
+}

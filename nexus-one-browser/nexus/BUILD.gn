@@ -1,0 +1,29 @@
+# Nexus One — testy jednostkowe kodu //nexus bez przeglądarki (format kopii NXBK1, model panelu Nexus, odczyt
+# odpowiedzi Open-Meteo, PKCE i tokeny OIDC Nexusa, odbiorcy tokenów dostępu).
+#
+# Budowa i uruchomienie: scripts/build.sh linux_x64_dev nexus:nexus_unittests && out/linux_x64_dev/nexus_unittests
+
+import("//testing/test.gni")
+
+test("nexus_unittests") {
+  sources = [
+    "browser/cloud/backup_crypto_unittest.cc",
+    "browser/signin/oauth_tokens_unittest.cc",
+    "browser/signin/oidc_tokens_unittest.cc",
+    "browser/ui/webui/sidebar/sidebar_model_unittest.cc",
+    "browser/weather/weather_parser_unittest.cc",
+  ]
+  deps = [
+    "//base",
+    "//mojo/core/test:run_all_unittests",
+    "//google_apis:google_apis",
+    "//google_apis:test_support",
+    "//net",
+    "//nexus/browser/cloud:backup_crypto",
+    "//nexus/browser/signin:oidc_tokens",
+    "//nexus/browser/ui/webui/sidebar:model",
+    "//nexus/browser/weather:parser",
+    "//testing/gtest",
+    "//url",
+  ]
+}

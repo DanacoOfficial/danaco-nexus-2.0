@@ -1,0 +1,69 @@
+<!doctype html>
+<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>$i18n{title}</title>
+  <style>
+    /* Figtree znaku słownego (@nexus/brand, licencja SIL OFL 1.1 — figtree_OFL.txt); @font-face działa
+       wyłącznie w dokumencie, nie w stylach shadow DOM. */
+    @font-face {
+      font-family: 'Figtree';
+      font-weight: 700;
+      font-display: swap;
+      src: url('figtree_bold.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Figtree';
+      font-weight: 500;
+      font-display: swap;
+      src: url('figtree_medium.woff2') format('woff2');
+    }
+    html, body {
+      margin: 0;
+      background: #f7f7fb;
+    }
+    /* Znak i napis są w dokumencie, nie w komponencie: pierwsze wyrenderowanie nie czeka na skrypt (NF-2). */
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 0;
+      padding: 104px 24px 26px;
+      font: 46px/1 'Figtree', system-ui, sans-serif;
+      letter-spacing: -0.025em;
+      color: #16151f;
+    }
+    .brand img {
+      width: 64px;
+      height: 64px;
+    }
+    .brand b {
+      font-weight: 700;
+    }
+    .brand .product {
+      font-weight: 500;
+      color: #5f5d75;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background: #121118;
+      }
+      .brand {
+        color: #f2f1f8;
+      }
+      .brand .product {
+        color: #a3a1b8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="brand"><img src="nexus_symbol.svg" alt="">
+    <span><b>nexus</b><span class="product"> one</span></span></h1>
+  <nexus-newtab-app></nexus-newtab-app>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="newtab_app.js"></script>
+</body>
+</html>
