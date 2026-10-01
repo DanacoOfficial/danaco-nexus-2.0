@@ -47,13 +47,23 @@ Element bez źródła danych nie jest wyświetlany (brak atrap).
   asystenta to jednobarwny sygnet — kafel z wyciętym „o” i punktem, bo sam pierścień z punktem przy 20 dp
   czytał się jak przycisk „Odśwież”. Przycisk rozszerzeń widoczny także bez rozszerzeń (okno przeglądarki).
 - Workspaces: przycisk menu zapisanych grup kart Chromium (STG „everything menu”) włączony także w poziomym
-  pasku kart — ikona zamiast etykiety z nazwą workspace'u z makiety.
+  pasku kart, z etykietą = nazwa grupy aktywnej karty (bieżący workspace); karta poza grupą — sama ikona.
+- Ikona asystenta: kafel z wyciętym znakiem — potwierdzone przez właściciela 01.10.
 - Nowa karta: „Zapytaj Nexus” odkłada pytanie dla panelu asystenta (`AssistantPromptQueue`) i otwiera panel;
   odpowiedź w polu po E1. Podpowiedzi wstawiają początek pytania do pola: „Streść tekst”, „Przetłumacz”,
   „Napisz e-mail”, „Zaplanuj dzień” (zamiast „Streść kartę” i „Nowa notatka” z makiety — na nowej karcie nie ma
-  strony do streszczenia, a notatki przechodzą na chmurę Nexusa w E2). „Szukaj w Cloud”, karty Notatka, Cloud
-  i „Następne” oraz pogoda — nie są wyświetlane do czasu źródeł danych (tabela wyżej). Fokus startowy ma pole
-  strony, nie omniboks. Znak słowny Figtree (WOFF2) z `@nexus/brand`.
+  strony do streszczenia, a notatki przechodzą na chmurę Nexusa w E2). Pogoda z Open-Meteo po wyborze miasta
+  w „Dostosuj” (ADR-0048). Skróty: wbudowany „Nexus”, własne skróty („Dodaj”, usuwanie), potem najczęściej
+  odwiedzane z krótką nazwą serwisu i faviconą. „Szukaj w Cloud”, karty Notatka, Cloud i „Następne” — nie są
+  wyświetlane do czasu E2/E6. Fokus startowy ma pole strony, nie omniboks. Znak i napis w statycznym HTML
+  (pierwsze wyrenderowanie bez czekania na skrypt).
+- Panele: asystent (dymki, pole wiadomości z „Streść stronę”/„Przetłumacz stronę” i przyciskiem Laguna, karta
+  logowania, tryb lokalny jako przełącznik pod polem) i Panel Nexus (segmenty sekcji, wiersze z ikonami)
+  na barwach tokenów; tytuły „Asystent Nexus” i „Panel Nexus”.
+- Do zrobienia wraz z E1: awatar z inicjałami w obwódce Laguna (Nexus nie przekazuje zdjęcia konta), kredyty
+  planu w panelu, baner 402, załączniki w polu Nexusa; mikrofon — po wyborze usługi rozpoznawania mowy (Web
+  Speech API Chromium wysyła dźwięk do Google, ADR-0010). Skrót „Nexus Mail” — gdy poczta będzie miała
+  publiczny adres.
 
 ## Konsekwencje
 
