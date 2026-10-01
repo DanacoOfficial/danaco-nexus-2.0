@@ -107,3 +107,26 @@ def configure_logging(
     root.setLevel(level)
     for noisy in NOISY_LOGGERS:
         logging.getLogger(noisy).setLevel(logging.WARNING)
+
+
+#: Wartości parametrów zapytania, które są poświadczeniami (kod autoryzacji, tokeny OIDC).
+_TOKEN_W_ADRESIE = re.compile(r"([?&](?:code|id_token_hint|refresh_token|access_token|token)=)[^&\s]*")
+
+
+class FiltrTokenowWAdresach(logging.Filter):
+    """Maskuje poświadczenia w adresach dziennika dostępu serwera (``uvicorn.access``)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(
+                _TOKEN_W_ADRESIE.sub(r"\1***", wartosc) if isinstance(wartosc, str) else wartosc
+                for wartosc in record.args
+            )
+        return True
+
+
+def maskuj_tokeny_w_dzienniku_dostepu() -> None:
+    """Dodaje ``FiltrTokenowWAdresach`` do dziennika dostępu uvicorn (raz na proces)."""
+    dziennik = logging.getLogger("uvicorn.access")
+    if not any(isinstance(filtr, FiltrTokenowWAdresach) for filtr in dziennik.filters):
+        dziennik.addFilter(FiltrTokenowWAdresach())

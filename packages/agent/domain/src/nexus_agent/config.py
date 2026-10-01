@@ -61,6 +61,9 @@ class Settings(BaseSettings):
     # Tyle godzin rozmowa zatrzymana z braku kredytów czeka na doładowanie z pełnym
     # kontekstem; potem zapis sesji CLI jest kasowany (rozmowa i jej pliki zostają).
     sesja_po_kredytach_h: int = 24
+    # Rozmowa incognito bez wiadomości i bez trwającego zadania przez tyle minut znika razem
+    # z plikami i zapisem sesji CLI (NEXUS_INCOGNITO_BEZCZYNNOSC_MIN, nexus.incognito).
+    incognito_bezczynnosc_min: int = 120
     # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
     # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
     run_resume_max: int = 10
@@ -163,6 +166,15 @@ class Settings(BaseSettings):
             raise ValueError(f"NEXUS_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
         return nazwa
     public_url: str = ""
+    # --- dostawca OIDC (nexus/oidc) ---
+    # Wystawca tokenów; pusty — ``public_url`` etapu (produkcja i przedsionek mają własny).
+    oidc_wystawca: str = ""
+    # Klucze podpisu ES256 (``<kid>.pem``, 0600); zakłada je pierwsze użycie albo ``nexus-cli oidc-klucze``.
+    oidc_klucze_dir: Path = Field(default_factory=_w_konfiguracji("oidc-klucze"))
+    # Serwer Sync Nexus One: adres wewnętrzny (przedsionek: 127.0.0.1:8970) i sekret współdzielony
+    # dla ``/wewnetrzne/…``. Bez pliku sekretu usuwanie konta nie wywołuje serwera Sync.
+    sync_nexus_one_url: str = "http://127.0.0.1:8960"
+    sync_nexus_one_sekret_file: Path = Field(default_factory=_w_konfiguracji("nexus-one-sync-sekret"))
     login_attempts_per_15_min: int = 8
     #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
     #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a

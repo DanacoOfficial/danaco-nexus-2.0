@@ -24,9 +24,10 @@ from mcp.server.stdio import stdio_server
 
 from nexus import __version__
 from nexus.config import get_settings
-from nexus.db import ADMIN_OWNER, Database, RunEvent
+from nexus.db import ADMIN_OWNER, Conversation, Database, RunEvent
 from nexus.events import EventBus
 from nexus.file_service import FileService
+from nexus.incognito import ODMOWA_WIEDZY, zapis_do_wiedzy
 from nexus.logging_setup import configure_logging
 from nexus.platnosci import publikacja
 from nexus.storage import FileStorage
@@ -80,6 +81,17 @@ class ToolServer:
         self._files = FileService(self._database, FileStorage(self._settings.files_dir), self._owner_id)
         self._cancel = threading.Event()
         self._events = EventBus(self._settings.redis_url)
+        self._incognito: bool | None = None
+
+    async def incognito(self) -> bool:
+        """Czy zadanie pracuje w rozmowie incognito (odczyt raz na proces serwera narzędzi)."""
+        if self._incognito is None:
+            rozmowa = None
+            if self._conversation_id is not None:
+                async with self._database.session() as session:
+                    rozmowa = await session.get(Conversation, self._conversation_id)
+            self._incognito = bool(rozmowa is not None and rozmowa.incognito)
+        return self._incognito
 
     async def emit(self, event_type: str, data: dict[str, Any]) -> None:
         async with self._database.session() as session:
@@ -141,6 +153,8 @@ class ToolServer:
                 )
             tool = registry.get(params.name)
             arguments = tool.parse(params.arguments or {})
+            if zapis_do_wiedzy(params.name, params.arguments) and await self.incognito():
+                raise ToolError(ODMOWA_WIEDZY)
         except ToolError as error:
             return _error(str(error))
         context = self._context(loop, params.name, _tool_use_id(params))
