@@ -27,6 +27,7 @@ COPY --from=production-dependencies /workspace/service/node_modules ./node_modul
 COPY --from=build /workspace/service/dist ./dist
 COPY --from=build /workspace/service/drizzle ./drizzle
 COPY service/package.json ./package.json
+USER 65532:65532
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:8080/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 # Punkt wejścia obrazu to /nodejs/bin/node.
