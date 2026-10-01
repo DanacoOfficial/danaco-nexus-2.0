@@ -47,3 +47,4 @@
 | [0043](docs/adr/0043-platforms-and-android.md) | Pierwsze wydanie: Linux, Windows, macOS i Android (rdzeń + usługi; Google Play i własny APK) — Android jako faza F15. |
 | [0044](docs/adr/0044-malicious-site-protection.md) | Ochrona przed złośliwymi stronami: domyślnie otwarte listy dystrybuowane przez Nexus (sprawdzanie lokalne), Google Safe Browsing do włączenia przez użytkownika. |
 | [0045](docs/adr/0045-release-signing-keys.md) | Klucze CUP (ECDSA P-256, v1) i OpenPGP repozytoriów (RSA 4096) wygenerowane na danaco-nexus; publiczne w repozytorium, prywatne w `~/.sekrety/nexus-one`. |
+| [0046](docs/adr/0046-logo-satellite-laguna.md) | Znak Nexus One: „satelita” — „o” z punktem Nexusa w przerwie, gradient Laguna (przyciemniony); napis „**nexus** one” jak Nexus Mail; zastępuje znak z ADR-0019. |
