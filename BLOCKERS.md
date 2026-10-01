@@ -5,7 +5,7 @@ jedyny brakujący krok. Stan pozycji „gotowe” aktualizowany wraz z postępem
 
 | # | Element | Brakujący zasób | Stan przygotowania | Jedyny brakujący krok |
 |---|---|---|---|---|
-| B1 | Buildy Windows x64 / ARM64 | — (budowa krzyżowa na danaco-nexus) | przygotowane na serwerze 30.09: MSVC 14.51 + Windows SDK 10.0.28000.2270 z pakietem dla Chromium (`/danaco/programy/kod/msvc`, README) i maszyna testowa Windows 11 (`/danaco/programy/kod/maszyna-windows`) | `target_os = ["linux", "win"]` w `.gclient`, `gclient sync`, wariant `win_x64_*` z łatkami i tożsamością instalacji odrębną od `nexus-one2`; podpis — B3 |
+| B1 | Buildy Windows x64 / ARM64 | — (budowa krzyżowa na danaco-nexus) | przygotowane na serwerze 30.09: MSVC 14.51 + Windows SDK 10.0.28000.2270 z pakietem dla Chromium (`/danaco/programy/kod/msvc`, README) i maszyna testowa Windows 11 (`/danaco/programy/kod/maszyna-windows`); 01.10: drzewo z `target_os = ["linux", "win"]` zsynchronizowane (`NEXUS_TARGET_OS="linux win" scripts/sync.sh`), narzędzia MSVC rozpakowane, wariant `win_x64_dev`, tożsamość instalacji Danaco Group\Nexus One (łatka 0018, ADR-0051), ikony Windows; `gn gen` przechodzi | budowa `win_x64_dev` (`chrome mini_installer`, przerwana 01.10 decyzją właściciela) i test na maszynie Windows; podpis — B3 |
 | B2 | Buildy macOS x64 / arm64 | host macOS z Xcode | w przygotowaniu (F8/F12) | rejestracja self-hosted runnera macOS |
 | B3 | Podpis Authenticode | certyfikat EV Authenticode | w przygotowaniu (F12) | wgranie certyfikatu do sekretów CI |
 | B4 | Podpis i notaryzacja macOS | Apple Developer ID, konto notaryzacji | w przygotowaniu (F12) | wgranie certyfikatu i danych `notarytool` do sekretów CI |
