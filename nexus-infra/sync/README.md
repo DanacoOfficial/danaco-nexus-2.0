@@ -17,7 +17,7 @@ Sync — `nexus-one-sync` albo z `--przedsionek` `nexus-one-sync-przedsionek`; i
 
 ```bash
 sync/wydanie.sh przedsionek                     # wydanie z zatwierdzonego kodu nexus-account → etap
-sync/renderuj.sh przedsionek | sudo install -m 0644 /dev/stdin /etc/systemd/system/nexus-one-sync-przedsionek.service
+sync/renderuj.sh przedsionek | sudo tee /etc/systemd/system/nexus-one-sync-przedsionek.service >/dev/null
 sudo systemctl daemon-reload && sudo systemctl restart nexus-one-sync-przedsionek
 curl -s https://test.danaco-nexus.pl/nexus-one/sync/health/ready
 ```
