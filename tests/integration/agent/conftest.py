@@ -204,7 +204,24 @@ WYMAGAJA_PIASKOWNICY = frozenset(
 )
 
 
+# Pliki, których testy dzielą zasoby systemu (zakresy systemd terminala konta, gniazda przeglądarki):
+# przy `--dist loadgroup` każdy z nich idzie w całości do jednego procesu, reszta testów dzieli się
+# pojedynczo między wszystkie procesy.
+WSPOLNE_ZASOBY = frozenset(
+    {
+        "test_terminal_ws.py",
+        "test_kod_terminal.py",
+        "test_przegladarka_agenta.py",
+        "test_przegladarka_na_zywo.py",
+        "test_przegladarka_na_zywo_gosc.py",
+    }
+)
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    for item in items:
+        if item.path.name in WSPOLNE_ZASOBY:
+            item.add_marker(pytest.mark.xdist_group(item.path.stem))
     if not any(item.nodeid in WYMAGAJA_PIASKOWNICY for item in items):
         return
     from nexus.agent import piaskownica
