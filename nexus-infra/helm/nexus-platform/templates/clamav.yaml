@@ -1,0 +1,45 @@
+{{- if .Values.clamav.enabled }}
+{{- $ctx := dict "root" . "key" "clamav" }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-clamav
+  labels: {{- include "nexus.labels" $ctx | nindent 4 }}
+spec:
+  selector: {{- include "nexus.selector" $ctx | nindent 4 }}
+  ports:
+    - name: clamd
+      port: 3310
+      targetPort: clamd
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-clamav
+  labels: {{- include "nexus.labels" $ctx | nindent 4 }}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {{- include "nexus.selector" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "nexus.labels" $ctx | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: clamav
+          image: {{ .Values.clamav.image }}
+          ports:
+            - name: clamd
+              containerPort: 3310
+          # Baza sygnatur ładuje się do kilku minut — ruch dopiero po odpowiedzi clamd.
+          readinessProbe:
+            tcpSocket: {port: clamd}
+            periodSeconds: 10
+          startupProbe:
+            tcpSocket: {port: clamd}
+            periodSeconds: 10
+            failureThreshold: 60
+          resources: {{- toYaml .Values.clamav.resources | nindent 12 }}
+{{- end }}

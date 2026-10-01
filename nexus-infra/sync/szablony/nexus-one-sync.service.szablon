@@ -1,0 +1,60 @@
+[Unit]
+Description=Nexus One — serwer Sync (@ETAP@, 127.0.0.1:@PORT@)
+Documentation=file:///danaco/nexus-one1/docs/architecture/integracja-nexus.md
+After=network.target danaco-nexus-postgres.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=/danaco
+
+[Service]
+Type=simple
+User=nexus-one-sync
+Group=nexus-one-sync
+# Gniazdo PostgreSQL Nexusa (katalog 0750 danaco-nexus).
+SupplementaryGroups=danaco-nexus
+UMask=0077
+# Kod z niezmiennego wydania (sync/wydanie.sh), nie z repozytorium.
+WorkingDirectory=/danaco/uslugi/nexus-one/sync/@ETAP@
+EnvironmentFile=@ENV_BAZY@
+EnvironmentFile=@ENV_KLUCZY@
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=@PORT@
+Environment=NEXUS_ISSUER=@WYSTAWCA@
+Environment=NEXUS_JWKS_URL=@JWKS@
+Environment=NEXUS_TOKEN_URL=@TOKEN@
+Environment=NEXUS_USERINFO_URL=@USERINFO@
+Environment=NEXUS_REVOKE_URL=@REVOKE@
+Environment=NEXUS_ONE_SYNC_SEKRET_FILE=@SEKRET@
+Environment=LOG_LEVEL=info
+ExecStart=/danaco/programy/kod/node/bin/node dist/sync-main.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+RemoveIPC=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @mount @clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryHigh=768M
+MemoryMax=1G
+# Połączenie z gniazdem bazy wymaga zapisu w katalogu gniazda (jak przedsionek Nexusa).
+ReadWritePaths=@GNIAZDA@
+
+[Install]
+WantedBy=multi-user.target
