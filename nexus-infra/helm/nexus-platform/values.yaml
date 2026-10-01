@@ -3,7 +3,7 @@
 # tworzonego przez menedżer sekretów (External Secrets / Vault). Zadania cykliczne: templates/cronjobs.yaml.
 
 global:
-  imageRegistry: ghcr.io/danaco
+  imageRegistry: ghcr.io/danacogroup
   imageTag: ""            # domyślnie appVersion wykresu
   imagePullSecrets: []
   region: eu-central

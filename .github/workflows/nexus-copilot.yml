@@ -77,12 +77,12 @@ jobs:
           context: nexus-copilot
           file: nexus-copilot/service/Dockerfile
           load: true
-          tags: ghcr.io/danacogroup/nexus-copilot:${{ github.sha }}
+          tags: ghcr.io/danacogroup/nexus-assistant:${{ github.sha }}
       - name: Skan obrazu (Trivy)
         run: >-
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore.yaml:/.trivyignore.yaml:ro"
           aquasec/trivy:0.74.0 image --severity HIGH,CRITICAL --exit-code 1 --no-progress --ignorefile /.trivyignore.yaml
-          ghcr.io/danacogroup/nexus-copilot:${{ github.sha }}
+          ghcr.io/danacogroup/nexus-assistant:${{ github.sha }}
       - uses: docker/login-action@v3
         if: github.ref == 'refs/heads/main'
         with:
@@ -91,4 +91,4 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publikacja obrazu
         if: github.ref == 'refs/heads/main'
-        run: docker push ghcr.io/danacogroup/nexus-copilot:${{ github.sha }}
+        run: docker push ghcr.io/danacogroup/nexus-assistant:${{ github.sha }}
