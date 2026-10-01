@@ -48,3 +48,4 @@
 | [0044](docs/adr/0044-malicious-site-protection.md) | Ochrona przed złośliwymi stronami: domyślnie otwarte listy dystrybuowane przez Nexus (sprawdzanie lokalne), Google Safe Browsing do włączenia przez użytkownika. |
 | [0045](docs/adr/0045-release-signing-keys.md) | Klucze CUP (ECDSA P-256, v1) i OpenPGP repozytoriów (RSA 4096) wygenerowane na danaco-nexus; publiczne w repozytorium, prywatne w `~/.sekrety/nexus-one`. |
 | [0046](docs/adr/0046-logo-satellite-laguna.md) | Znak Nexus One: „satelita” — „o” z punktem Nexusa w przerwie, gradient Laguna (przyciemniony); napis „**nexus** one” jak Nexus Mail; zastępuje znak z ADR-0019. |
+| [0047](docs/adr/0047-browser-window-and-new-tab.md) | Okno według zatwierdzonego projektu: rama w barwach tokenów, przypięte Asystent/Panel Nexus/Rozszerzenia, Workspaces w pasku kart; nowa karta z trybami Zapytaj Nexus / Szukaj w sieci / Szukaj w Cloud, skrótami z ikonami stron i 4 kartami; elementy bez źródła danych ukryte. |
