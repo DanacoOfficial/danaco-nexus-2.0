@@ -1,0 +1,6 @@
+dist/
+coverage/
+pnpm-lock.yaml
+packages/api-client/src/schema.ts
+packages/api-client/openapi.json
+service/drizzle/meta/
