@@ -1,7 +1,7 @@
 # Nexus One Browser — nakładka na Chromium
 
 Przeglądarka Nexus One powstaje jako nakładka na przypięte wydanie Chromium (`CHROMIUM_VERSION`, ADR-0001).
-Repozytorium nie zawiera kodu Chromium. Zawiera:
+Katalog repozytorium projektu (ADR-0052); nie zawiera kodu Chromium. Zawiera:
 
 | Katalog | Zawartość |
 |---|---|
@@ -28,6 +28,11 @@ Repozytorium nie zawiera kodu Chromium. Zawiera:
 | `0011-nexus-sidebar-panel.patch` | panel boczny Nexus `chrome://nexus-sidebar.top-chrome` (historia, chmura, notatki, kolekcje): wpis `kNexusSidebar`, akcja paska narzędzi, konsument OAuth `kNexusCloud`, skróty Alt+Shift+K i Alt+Shift+S (ADR-0038) |
 | `0012-nexus-linux-packages.patch` | nazwa pakietów deb i rpm `nexus-one` w `chrome/installer/linux/BUILD.gn`; tożsamość pakietu w `overrides/…/chromium-browser.info`, test `scripts/verify-linux-package.sh` (ADR-0039) |
 | `0013-nexus-disable-gcm.patch` | klient GCM nie startuje (funkcja `NexusGcmClient` wyłączona domyślnie): bez połączeń z serwerami Google; Sync przez odpytywanie (ADR-0041) |
+| `0014-nexus-window-frame-and-toolbar.patch` | rama okna w barwach tokenów, przypięte akcje paska narzędzi, rozszerzenia zawsze widoczne, przycisk Workspaces w pasku kart, fokus nowej karty (ADR-0047) |
+| `0015-nexus-oauth-tokens.patch` | zapis zrotowanego tokenu odświeżania Nexusa; tokeny dostępu wyłącznie dla konsumentów usług Nexusa; unieważnienie tokenu przez warstwę zgodności zamiast `accounts.google.com` (ADR-0050) |
+| `0016-nexus-oidc-callback-throttle.patch` | rejestracja `OidcCallbackThrottle` przejmującego powrót z logowania OIDC Nexusa (ADR-0050) |
+| `0017-nexus-signout-revokes-tokens.patch` | wylogowanie usuwa konto i unieważnia token w Nexusie, bez karty wylogowania Google (ADR-0050) |
+| `0018-nexus-windows-install-identity.patch` | tożsamość instalacji Windows Danaco Group\Nexus One z własnymi GUID/CLSID (ADR-0051) |
 
 ## Praca
 
@@ -45,27 +50,42 @@ Nowa łatka powstaje z różnicy w drzewie po nałożeniu nakładki:
 
 `nexus/build/config.gni` zawiera wartości produkcyjne. Budowy i testy mogą je nadpisać bez ponownej kompilacji:
 
-- `--google-apis-url=<Account>` — punkt tokenów `/oauth2/v4/token` i `/oauth2/v1/userinfo`;
-- `--sync-url=<Account>/v1/sync` — serwer Sync;
-- `--gaia-config=<plik JSON>` — wszystkie adresy naraz.
+- `--nexus-oidc-issuer=<wystawca>` — dostawca OIDC Danaco Nexus (logowanie, ADR-0050);
+- `--google-apis-url=<serwer Sync>/` — warstwa zgodności tokenów Chromium (`oauth2/v4/token`,
+  `oauth2/v1/userinfo`, `o/oauth2/revoke`) w serwerze Sync;
+- `--sync-url=<serwer Sync>/v1/sync` — serwer Sync;
+- `--gaia-config=<plik JSON>` — wszystkie adresy Gaia naraz.
 
-## Test bramki F5 (dwa profile)
+Przedsionek Nexusa: `--nexus-oidc-issuer=https://test.danaco-nexus.pl`,
+`--google-apis-url=https://test.danaco-nexus.pl/nexus-one/sync/`,
+`--sync-url=https://test.danaco-nexus.pl/nexus-one/sync/v1/sync`.
+
+## Test bramki F5 (dwa profile, logowanie kontem Nexus)
 
 ```bash
 cd test/e2e && pnpm install
 node sync-two-profiles.mjs ../../../chromium/src/out/linux_x64_dev/chrome ../../../nexus-account/service
 ```
 
-Skrypt przygotowuje środowisko i sprawdza synchronizację:
+Skrypt przygotowuje środowisko i sprawdza logowanie oraz synchronizację:
 
-1. Uruchamia PostgreSQL, Redis i Mailpit (podman) oraz usługę `nexus-account` z katalogu `dist`.
-2. Zakłada konto z potwierdzonym adresem e-mail.
-3. Loguje dwa profile przez `chrome://nexus-signin` z tą samą frazą synchronizacji.
-4. Sprawdza, że zakładka dodana w profilu A pojawia się w profilu B.
+1. Uruchamia PostgreSQL (podman), dublet dostawcy OIDC Nexusa (`nexus-oidc.mjs`) i serwer Sync
+   (`nexus-account/service/dist/sync-main.js`).
+2. Profil A odmawia zgody u Nexusa; oba profile logują się przez `chrome://nexus-signin` (OIDC z PKCE) tą samą
+   frazą synchronizacji.
+3. Zakładka, hasło, ustawienie, otwarta karta i workspace z profilu A pojawiają się w profilu B.
+4. Profil B startuje ponownie — Sync działa na zrotowanym tokenie odświeżania (0 ponownych użyć u dostawcy).
+5. Wylogowanie profilu A unieważnia jego token u dostawcy.
+
+`staging-signin.mjs <chrome> <plik kont testowych>` — ten sam przepływ na żywo na przedsionku Nexusa
+(budowa bez `dcheck_always_on`: strona logowania Nexusa wywołuje DCHECK Blink w `linux_x64_dev`).
 
 ## Pozostałe testy E2E
 
 Wszystkie testy przyjmują ścieżkę binarki jako pierwszy argument; usługi uruchamiają z katalogów `dist`.
+Testy `assistant-panel`, `family-policy`, `extension-cws`, `sidebar-panel` i `cloud-backup` korzystają
+z implementacji referencyjnych Nexus One (konto, chmura, brama modeli) i logowania sprzed ADR-0050 — do przepisania
+na API Nexusa razem z etapami E2–E6 (`docs/architecture/integracja-nexus.md`).
 
 | Test | Sprawdza | Dodatkowe argumenty |
 |---|---|---|
@@ -86,6 +106,7 @@ Wszystkie testy przyjmują ścieżkę binarki jako pierwszy argument; usługi ur
 
 Pakiet deb sprawdza `scripts/verify-linux-package.sh <pakiet .deb>` (instalacja w czystym kontenerze Debiana).
 
-Testy jednostkowe kodu `//nexus` bez przeglądarki (format kopii NXBK1, model panelu Nexus):
+Testy jednostkowe kodu `//nexus` bez przeglądarki (format kopii NXBK1, model panelu Nexus, pogoda, PKCE i tokeny
+OIDC, odbiorcy tokenów dostępu):
 `scripts/build.sh linux_x64_dev nexus:nexus_unittests`, potem
 `chromium/src/out/linux_x64_dev/nexus_unittests`.
