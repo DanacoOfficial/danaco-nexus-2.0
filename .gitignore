@@ -1,11 +1,6 @@
-# Repozytoria komponentów są osobnymi repozytoriami git (ADR-0011).
-/nexus-one-browser/
-/nexus-account/
-/nexus-cloud/
-/nexus-copilot/
-/nexus-design-system/
-/nexus-infra/
 # Drzewo Chromium i narzędzia pobierane skryptami.
 /chromium/
 /depot_tools/
 /logs/
+# Pliki systemowe Danaco w katalogu projektu.
+/.danaco/
