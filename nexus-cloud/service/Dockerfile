@@ -18,11 +18,9 @@ RUN pnpm --filter @nexus/cloud-service build
 FROM base AS production-dependencies
 RUN pnpm install --frozen-lockfile --prod --filter @nexus/cloud-service...
 
-FROM docker.io/library/node:24-bookworm-slim
-# Środowisko uruchomieniowe nie potrzebuje menedżerów pakietów: usunięcie npm i corepack zmniejsza obraz
-# i eliminuje ich zależności z powierzchni ataku.
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
-      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+# Środowisko uruchomieniowe distroless: sam Node.js bez powłoki, menedżera pakietów i narzędzi systemu
+# (bez podatności pakietów Debiana, których usługa nie używa); użytkownik nonroot (65532).
+FROM gcr.io/distroless/nodejs24-debian13:nonroot
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app/service
 COPY --from=production-dependencies /workspace/node_modules /app/node_modules
@@ -30,7 +28,7 @@ COPY --from=production-dependencies /workspace/service/node_modules ./node_modul
 COPY --from=build /workspace/service/dist ./dist
 COPY --from=build /workspace/service/drizzle ./drizzle
 COPY service/package.json ./package.json
-USER node
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s CMD ["node", "-e", "fetch('http://127.0.0.1:8080/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
-CMD ["node", "dist/main.js"]
+HEALTHCHECK --interval=30s --timeout=3s CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:8080/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+# Punkt wejścia obrazu to /nodejs/bin/node.
+CMD ["dist/main.js"]

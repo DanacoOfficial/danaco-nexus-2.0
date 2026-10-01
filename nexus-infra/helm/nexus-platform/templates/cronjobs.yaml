@@ -37,7 +37,8 @@ spec:
           containers:
             - name: job
               image: {{ include "nexus.image" $ctx }}
-              command: ["node", {{ $job.script | quote }}]
+              # Punkt wejścia obrazu distroless to Node.js: zadanie podaje tylko skrypt.
+              args: [{{ $job.script | quote }}]
               securityContext: {{- toYaml $root.Values.containerSecurityContext | nindent 16 }}
               env:
                 - name: NEXUS_REGION

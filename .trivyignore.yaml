@@ -1,0 +1,12 @@
+# Wyjątki skanu obrazów Trivy (potoki usług w .github/workflows). Każdy wyjątek ma uzasadnienie i datę
+# wygaśnięcia — po niej skan znów przerywa potok.
+vulnerabilities:
+  # libssl3t64 obrazu distroless nodejs24-debian13: Node.js 24 ma wbudowany OpenSSL (3.5.8) i nie ładuje
+  # bibliotek systemowych (sprawdzone `ldd` 01.10.2026); poprawka Debiana (3.5.7-1~deb13u3) czeka na nowy
+  # obraz distroless.
+  - id: CVE-2026-75804
+    expired_at: 2026-11-01
+    statement: libssl3t64 nieużywany przez Node.js (wbudowany OpenSSL); czeka na obraz distroless
+  - id: CVE-2026-84782
+    expired_at: 2026-11-01
+    statement: libssl3t64 nieużywany przez Node.js (wbudowany OpenSSL); czeka na obraz distroless
