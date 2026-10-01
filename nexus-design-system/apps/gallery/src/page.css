@@ -1,0 +1,39 @@
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('../../../packages/brand/fonts/InterVariable.ttf') format('truetype');
+  font-weight: 100 900;
+}
+html,
+body {
+  margin: 0;
+  background: var(--nx-bg-canvas);
+  color: var(--nx-fg-default);
+  font-family: var(--nx-font-family-sans);
+}
+main {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  max-width: 960px;
+}
+.specimen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--nx-bg-surface);
+}
+.specimen > h2 {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--nx-fg-muted);
+}
+.toast-stage {
+  /* transform tworzy blok zawierający dla position: fixed — region powiadomień zostaje w obrębie sekcji. */
+  position: relative;
+  height: 140px;
+  transform: translate(0);
+}

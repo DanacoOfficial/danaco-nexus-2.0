@@ -1,0 +1,49 @@
+.nx-switch {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  align-items: center;
+  gap: var(--nx-space-3);
+  color: var(--nx-fg-default);
+  cursor: pointer;
+}
+.nx-switch__track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex: none;
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-pill);
+  background: var(--nx-bg-subtle);
+}
+.nx-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--nx-fg-muted);
+  transition: transform var(--nx-motion-duration-fast) var(--nx-motion-easing-emphasized);
+}
+.nx-switch[aria-checked='true'] .nx-switch__track {
+  background: var(--nx-accent-default);
+  border-color: var(--nx-accent-default);
+}
+.nx-switch[aria-checked='true'] .nx-switch__thumb {
+  background: var(--nx-fg-on-accent);
+  transform: translateX(16px);
+}
+.nx-switch[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.nx-switch:focus-visible {
+  outline: none;
+}
+.nx-switch:focus-visible .nx-switch__track {
+  outline: 2px solid var(--nx-border-focus);
+  outline-offset: 2px;
+}

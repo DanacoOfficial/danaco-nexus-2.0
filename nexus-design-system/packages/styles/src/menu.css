@@ -1,0 +1,68 @@
+/* Menu kontekstowe w popoverze (top layer). Wejście: przesunięcie 4 px + skala 0,98 + przezroczystość. */
+.nx-menu {
+  min-width: 200px;
+  margin: 0;
+  padding: var(--nx-space-2);
+  border: 1px solid var(--nx-border-default);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-bg-surface-raised);
+  color: var(--nx-fg-default);
+  box-shadow: var(--nx-elevation-floating);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top left;
+  transition:
+    opacity var(--nx-motion-duration-moderate) var(--nx-motion-easing-exit),
+    transform var(--nx-motion-duration-moderate) var(--nx-motion-easing-exit),
+    overlay var(--nx-motion-duration-moderate) allow-discrete,
+    display var(--nx-motion-duration-moderate) allow-discrete;
+}
+.nx-menu:popover-open {
+  opacity: 1;
+  transform: none;
+  transition-timing-function: var(--nx-motion-easing-enter);
+}
+@starting-style {
+  .nx-menu:popover-open {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.nx-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-3);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--nx-space-4);
+  border: 0;
+  border-radius: var(--nx-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.nx-menu__item:hover,
+.nx-menu__item:focus-visible {
+  background: var(--nx-bg-subtle);
+  outline: none;
+}
+.nx-menu__item[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.nx-menu__item[data-danger] {
+  color: var(--nx-status-danger-fg);
+}
+.nx-menu__shortcut {
+  margin-inline-start: auto;
+  color: var(--nx-fg-faint);
+  font-size: var(--nx-font-size-caption);
+}
+.nx-menu__separator {
+  height: 1px;
+  margin: var(--nx-space-2) 0;
+  border: 0;
+  background: var(--nx-border-default);
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@nexus/brand",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Nexus One — logo, sygnet, ikony aplikacji i assety sklepów generowane ze źródeł SVG.",
+  "files": [
+    "assets",
+    "src/logo"
+  ],
+  "scripts": {
+    "build": "node scripts/generate-logo.ts && node scripts/generate-assets.ts && node scripts/render-directions.ts",
+    "test": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

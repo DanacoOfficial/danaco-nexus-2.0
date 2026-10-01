@@ -1,0 +1,81 @@
+.nx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nx-space-3);
+  min-height: 32px;
+  padding: 0 var(--nx-space-5);
+  border: 1px solid transparent;
+  border-radius: var(--nx-radius-md);
+  font-weight: var(--nx-font-weight-semibold);
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--nx-motion-duration-fast) var(--nx-motion-easing-standard);
+}
+.nx-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.nx-button[data-size='small'] {
+  min-height: 28px;
+  padding: 0 var(--nx-space-4);
+  font-size: var(--nx-font-size-body-sm);
+}
+.nx-button[data-size='large'] {
+  min-height: 40px;
+  padding: 0 var(--nx-space-7);
+  font-size: var(--nx-font-size-body-lg);
+}
+.nx-button[data-variant='primary'] {
+  background: var(--nx-accent-default);
+  color: var(--nx-fg-on-accent);
+}
+.nx-button[data-variant='primary']:hover:not(:disabled) {
+  background: var(--nx-accent-hover);
+}
+.nx-button[data-variant='primary']:active:not(:disabled) {
+  background: var(--nx-accent-active);
+}
+.nx-button[data-variant='secondary'] {
+  background: var(--nx-bg-surface);
+  color: var(--nx-fg-default);
+  border-color: var(--nx-border-strong);
+}
+.nx-button[data-variant='secondary']:hover:not(:disabled),
+.nx-button[data-variant='ghost']:hover:not(:disabled) {
+  background: var(--nx-bg-subtle);
+}
+.nx-button[data-variant='ghost'] {
+  background: transparent;
+  color: var(--nx-fg-accent);
+}
+.nx-button[data-variant='danger'] {
+  background: var(--nx-status-danger-bg);
+  color: var(--nx-status-danger-fg);
+  border-color: var(--nx-status-danger-fg);
+}
+.nx-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.nx-button[data-icon-only] {
+  width: 32px;
+  padding: 0;
+}
+.nx-button[data-icon-only][data-size='small'] {
+  width: 28px;
+}
+.nx-button[data-icon-only][data-size='large'] {
+  width: 40px;
+}
+.nx-button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+/* W @nexus/lit ikona przychodzi przez <slot>; reguły shadow DOM obejmują ją tylko przez ::slotted.
+   Osobny blok: w dokumencie bez shadow DOM (React) nieznany selektor unieważniłby całą listę selektorów. */
+.nx-button ::slotted(svg) {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}

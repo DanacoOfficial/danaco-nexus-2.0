@@ -1,0 +1,39 @@
+.nx-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-2);
+  color: var(--nx-fg-default);
+}
+.nx-field__label {
+  font-weight: var(--nx-font-weight-medium);
+}
+.nx-field__input {
+  min-height: 32px;
+  padding: 0 var(--nx-space-4);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-bg-surface);
+  color: var(--nx-fg-default);
+  font: inherit;
+}
+.nx-field__input::placeholder {
+  color: var(--nx-fg-faint);
+}
+.nx-field__input:hover:not(:disabled) {
+  border-color: var(--nx-fg-muted);
+}
+.nx-field__input:focus-visible {
+  outline: 2px solid var(--nx-border-focus);
+  outline-offset: 1px;
+}
+.nx-field__input[aria-invalid='true'] {
+  border-color: var(--nx-status-danger-fg);
+}
+.nx-field__hint {
+  color: var(--nx-fg-muted);
+  font-size: var(--nx-font-size-body-sm);
+}
+.nx-field__error {
+  color: var(--nx-status-danger-fg);
+  font-size: var(--nx-font-size-body-sm);
+}

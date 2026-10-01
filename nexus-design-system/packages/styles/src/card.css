@@ -1,0 +1,41 @@
+.nx-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-4);
+  padding: var(--nx-space-6);
+  border: 1px solid var(--nx-border-default);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-bg-surface);
+  color: var(--nx-fg-default);
+  box-shadow: var(--nx-elevation-flat);
+}
+.nx-card[data-interactive] {
+  position: relative;
+  cursor: pointer;
+  transition: transform var(--nx-motion-duration-fast) var(--nx-motion-easing-standard);
+}
+/* Cień podniesienia jako osobna warstwa: animowana jest tylko jej przezroczystość, nie box-shadow. */
+.nx-card[data-interactive]::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: var(--nx-elevation-raised);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--nx-motion-duration-fast) var(--nx-motion-easing-standard);
+}
+.nx-card[data-interactive]:hover {
+  transform: translateY(-2px);
+}
+.nx-card[data-interactive]:hover::after {
+  opacity: 1;
+}
+.nx-card__title {
+  margin: 0;
+  font-size: var(--nx-font-size-title-sm);
+  font-weight: var(--nx-font-weight-semibold);
+}
+.nx-card__body {
+  color: var(--nx-fg-muted);
+}

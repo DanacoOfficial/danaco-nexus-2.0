@@ -1,0 +1,66 @@
+/* Natywny <dialog> (top layer, pułapka fokusu, Esc). Animacja wejścia: @starting-style; wyjścia: allow-discrete. */
+.nx-dialog {
+  width: min(480px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--nx-border-default);
+  border-radius: var(--nx-radius-xl);
+  background: var(--nx-bg-overlay);
+  color: var(--nx-fg-default);
+  box-shadow: var(--nx-elevation-modal);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--nx-motion-duration-moderate) var(--nx-motion-easing-exit),
+    transform var(--nx-motion-duration-moderate) var(--nx-motion-easing-exit),
+    overlay var(--nx-motion-duration-moderate) allow-discrete,
+    display var(--nx-motion-duration-moderate) allow-discrete;
+}
+.nx-dialog[open] {
+  opacity: 1;
+  transform: scale(1);
+  transition-timing-function: var(--nx-motion-easing-enter);
+}
+@starting-style {
+  .nx-dialog[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.nx-dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+  opacity: 0;
+  transition:
+    opacity var(--nx-motion-duration-moderate) var(--nx-motion-easing-standard),
+    overlay var(--nx-motion-duration-moderate) allow-discrete,
+    display var(--nx-motion-duration-moderate) allow-discrete;
+}
+.nx-dialog[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .nx-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+.nx-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-space-4);
+  padding: var(--nx-space-6) var(--nx-space-6) 0;
+}
+.nx-dialog__title {
+  margin: 0;
+  font-size: var(--nx-font-size-title);
+  font-weight: var(--nx-font-weight-semibold);
+}
+.nx-dialog__body {
+  padding: var(--nx-space-5) var(--nx-space-6);
+  color: var(--nx-fg-muted);
+}
+.nx-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--nx-space-3);
+  padding: 0 var(--nx-space-6) var(--nx-space-6);
+}
