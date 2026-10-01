@@ -5,7 +5,7 @@ jedyny brakujący krok. Stan pozycji „gotowe” aktualizowany wraz z postępem
 
 | # | Element | Brakujący zasób | Stan przygotowania | Jedyny brakujący krok |
 |---|---|---|---|---|
-| B1 | Buildy Windows x64 / ARM64 | host Windows z Visual Studio 2022 i Windows SDK | w przygotowaniu (F8/F12) | rejestracja self-hosted runnera Windows |
+| B1 | Buildy Windows x64 / ARM64 | — (budowa krzyżowa na danaco-nexus) | przygotowane na serwerze 30.09: MSVC 14.51 + Windows SDK 10.0.28000.2270 z pakietem dla Chromium (`/danaco/programy/kod/msvc`, README) i maszyna testowa Windows 11 (`/danaco/programy/kod/maszyna-windows`) | `target_os = ["linux", "win"]` w `.gclient`, `gclient sync`, wariant `win_x64_*` z łatkami i tożsamością instalacji odrębną od `nexus-one2`; podpis — B3 |
 | B2 | Buildy macOS x64 / arm64 | host macOS z Xcode | w przygotowaniu (F8/F12) | rejestracja self-hosted runnera macOS |
 | B3 | Podpis Authenticode | certyfikat EV Authenticode | w przygotowaniu (F12) | wgranie certyfikatu do sekretów CI |
 | B4 | Podpis i notaryzacja macOS | Apple Developer ID, konto notaryzacji | w przygotowaniu (F12) | wgranie certyfikatu i danych `notarytool` do sekretów CI |

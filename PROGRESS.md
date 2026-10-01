@@ -55,7 +55,8 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
    (`nexus-one-sync-przedsionek`, 01.10). Dalej: logowanie
    przeglądarki przez `/oauth/authorize` (PKCE, `device_id`), asystent na `/api/conversations` + SSE z odpowiedzią
    w polu nowej karty i banerem 402.
-2. Pomiar NF-2 (FCP nowej karty) na `linux_x64_perf` przy wolnym hoście.
+2. Windows (B1 rozwiązywalne na serwerze: MSVC + SDK w `/danaco/programy/kod/msvc`, maszyna testowa Windows 11): `gclient sync` z `target_os win`, wariant `win_x64_dev`, tożsamość instalacji odrębna od `nexus-one2`, test na maszynie Windows.
+3. Pomiar NF-2 (FCP nowej karty) na `linux_x64_perf` przy wolnym hoście.
 3. Lista blokad z otwartych źródeł + opcja Google Safe Browsing (ADR-0044); BR-8 z kluczem CUP v1 (ADR-0045).
 4. Po E2: „Szukaj w Cloud”, karty Notatka i Cloud; po E6: karta „Następne”; pogoda po decyzji o źródle.
 5. F16 — makiety grup funkcji rozszerzonych do akceptacji (najpierw te bez zależności od E1: karty i okna, ustawienia, blokowanie reklam, „Tryb AI” Google w omniboksie do wyłączenia).
