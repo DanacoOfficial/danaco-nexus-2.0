@@ -137,11 +137,15 @@ jego wydaniu produkcyjnym. `nexus_active=true` wyłącznie dla aktywnych planów
 (próba działa tylko na stronie Nexusa), więc asystent i chmura zwracają im 402 `wymagana_usluga_nexus`.
 Połączenie serwera Sync z bazą: `/etc/danaco/nexus-one/sync-db.env`.
 
-## 7. Etap E1 po stronie Nexusa (gotowy, niewdrożony)
+## 7. Etapy E1, E2 i E6 po stronie Nexusa (wdrożone 01.10.2026)
 
-PR `DanacoGroup/danaco-nexus#54`, gałąź `nexus-one/e1-oidc`. Dokumentacja wiążąca: `docs/integracje/nexus-one.md`
-i `docs/architektura/NEXUS-ONE-OIDC.md` w repozytorium Nexusa
-(`git -C /danaco/nexus/repozytorium show origin/nexus-one/e1-oidc:<ścieżka>`). Ustalenia wpływające na Nexus One:
+PR `DanacoGroup/danaco-nexus#54` scalony do `main` (b2dbf7e6); wydanie 20261001-093713-b2dbf7e6 na przedsionku
+(`https://test.danaco-nexus.pl`) i produkcji (wystawca `https://danaco-nexus.pl`). Obejmuje E1, E2 (dostęp WebDAV
+urządzenia, zasady profilu), E6 (kalendarz, zakres `nexus.calendar`), rozmowy incognito i link chmury z edycją.
+Dokumentacja wiążąca: `docs/integracje/nexus-one.md` i `docs/architektura/NEXUS-ONE-OIDC.md` w repozytorium Nexusa
+(`git -C /danaco/nexus/repozytorium show origin/main:<ścieżka>`). `invalid_scope`/`invalid_target` w `/oauth/token`
+nie zużywają już kodu ani tokenu odświeżania; niepusty `client_secret` klienta publicznego → 401 `invalid_client`.
+Ustalenia wpływające na Nexus One:
 
 - Access token `at+jwt`, `aud` = `nexus-api` (asystent, chmura, zasady) albo `nexus-one-sync` (Sync); parametr
   `resource` (RFC 8707) przy odświeżaniu wybiera odbiorcę. Serwer Sync sprawdza `aud=nexus-one-sync`, `iss` etapu

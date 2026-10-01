@@ -6,7 +6,7 @@ wydanie, jednostka systemd z szablonu, przedsionek przed produkcją.
 | Etap | Jednostka | Port | Adres publiczny | Wystawca tokenów |
 |---|---|---|---|---|
 | przedsionek | `nexus-one-sync-przedsionek` | 127.0.0.1:8970 | `https://test.danaco-nexus.pl/nexus-one/sync/` | `https://test.danaco-nexus.pl` |
-| produkcja | `nexus-one-sync` (po wdrożeniu E1 Nexusa na produkcję) | 127.0.0.1:8960 | `https://api.danaco-nexus.pl/nexus-one/sync/` | `https://danaco-nexus.pl` |
+| produkcja | `nexus-one-sync` (niezałożona; E1 Nexusa na produkcji od 01.10.2026, sekret `/etc/danaco/nexus-one/sync-sekret`) | 127.0.0.1:8960 | `https://api.danaco-nexus.pl/nexus-one/sync/` | `https://danaco-nexus.pl` |
 
 Pliki serwera (poza repozytorium): `/etc/danaco/nexus-one/sync-db*.env` (baza, zakłada Nexus),
 `sync-test.env` (`NEXUS_DATA_ENCRYPTION_KEYS`, root 0640), `sync-sekret-test` (sekret `X-Nexus-One-Sekret`,
