@@ -22,6 +22,12 @@ icon 16 "${theme100}/product_logo_16.png"
 icon 32 "${theme100}/product_logo_32.png"
 icon 32 "${theme200}/product_logo_16.png"
 icon 64 "${theme200}/product_logo_32.png"
+# Windows (ADR-0051): ikona programu, skojarzonych dokumentów HTML/PDF i listy aplikacji z jednego pliku .ico marki
+# (16–256 px); kafelki menu Start w rozmiarach drzewa Chromium (600 i 176 px).
+mkdir -p "${theme}/win/tiles"
+for name in chromium chromium_doc chromium_pdf app_list; do cp -- "${brand}/windows/app.ico" "${theme}/win/${name}.ico"; done
+rsvg-convert -w 600 -h 600 "${brand}/logo/symbol.svg" -o "${theme}/win/tiles/Logo.png"
+rsvg-convert -w 176 -h 176 "${brand}/logo/symbol.svg" -o "${theme}/win/tiles/SmallLogo.png"
 # Strona nowej karty (ADR-0047): sygnet i Figtree znaku słownego w WOFF2 (format obsługiwany przez źródła WebUI).
 newtab="${repo_dir}/nexus/browser/resources/newtab"
 fonttools="${NEXUS_FONTTOOLS_PYTHON:-/danaco/cache/konta/admin/venv-fonttools/bin/python}"

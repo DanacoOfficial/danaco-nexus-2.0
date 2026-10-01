@@ -5,7 +5,11 @@ set -euo pipefail
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 version="$(tr -d '[:space:]' < "${repo_dir}/CHROMIUM_VERSION")"
 chromium_root="${CHROMIUM_ROOT:-${repo_dir}/../chromium}"
-target_os="${NEXUS_TARGET_OS:-linux}"
+# Systemy docelowe oddzielone spacją, np. NEXUS_TARGET_OS="linux win" (budowa Windows z Linuksa: narzędzia MSVC
+# z /danaco/programy/kod/msvc, zmienne z pakiet-chromium/chromium.env wczytane przed uruchomieniem skryptu).
+read -r -a target_os_list <<< "${NEXUS_TARGET_OS:-linux}"
+target_os="$(printf '"%s", ' "${target_os_list[@]}")"
+target_os="${target_os%, }"
 
 command -v gclient >/dev/null || { echo "depot_tools nie jest w PATH" >&2; exit 1; }
 mkdir -p "${chromium_root}"
@@ -23,7 +27,7 @@ solutions = [
     },
   },
 ]
-target_os = ["${target_os}"]
+target_os = [${target_os}]
 GCLIENT
 
 gclient sync --no-history --shallow -D --force --reset --nohooks --jobs 16

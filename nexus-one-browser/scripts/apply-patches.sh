@@ -20,7 +20,9 @@ if [[ "${current}" != "${version}" ]]; then
 fi
 
 # Przywrócenie plików zmienionych poprzednim nałożeniem; pliki nieśledzone (out/, zależności gclient) zostają.
-git checkout -q -- .
+# `reset --hard`, nie `checkout -- .`: `git apply --3way` zapisuje łatki także w indeksie, a `checkout` przywracałby
+# pliki z indeksu (z łatkami poprzedniego nałożenia) i kolejne nałożenie kończyłoby się konfliktami.
+git reset -q --hard HEAD
 if [[ -f "${repo_dir}/overrides/.created" ]]; then
   while IFS= read -r created; do rm -f -- "${src}/${created}"; done < "${repo_dir}/overrides/.created"
 fi
