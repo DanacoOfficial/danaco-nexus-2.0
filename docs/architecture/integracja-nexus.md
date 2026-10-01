@@ -155,7 +155,7 @@ i `docs/architektura/NEXUS-ONE-OIDC.md` w repozytorium Nexusa
 - Sync: prefiks `/nexus-one/sync` zdejmowany przez Caddy; usuwanie konta `POST /wewnetrzne/konta/<sub>/usun`
   z `X-Nexus-One-Sekret` (idempotentne, 200/202/204/404); jednostka Sync z `SupplementaryGroups=danaco-nexus`,
   `EnvironmentFile=/etc/danaco/nexus-one/sync-db.env` (gniazdo PostgreSQL 5433).
-- Przedsionek: Sync 127.0.0.1:8970 — **bez bazy** (do założenia); baza produkcyjna `nexus_one_sync` **bez kopii
+- Przedsionek: Sync 127.0.0.1:8970 z bazą `nexus_one_sync_test` (`/etc/danaco/nexus-one/sync-db-test.env`); baza produkcyjna `nexus_one_sync` **bez kopii
   zapasowej** (klaster Nexusa nie ma procedury kopii — decyzja właściciela).
 - Ograniczenia: `prompt=login` i `max_age` ignorowane; otwarty strumień SSE nie wygasa z tokenem.
 
