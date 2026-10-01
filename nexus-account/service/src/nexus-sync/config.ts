@@ -24,6 +24,7 @@ export const syncConfigSchema = z.object({
   /** Punkt tokenów i profil OIDC Nexusa dla warstwy zgodności z Chromium; domyślnie `<NEXUS_ISSUER>/oauth/…`. */
   NEXUS_TOKEN_URL: z.url().optional(),
   NEXUS_USERINFO_URL: z.url().optional(),
+  NEXUS_REVOKE_URL: z.url().optional(),
   /** Identyfikator klienta publicznego przeglądarki u dostawcy OIDC Nexusa. */
   NEXUS_CLIENT_ID: z.string().min(1).default('nexus-one-desktop'),
   /** Plik ze współdzielonym sekretem nagłówka `X-Nexus-One-Sekret` (wywołania Nexusa, np. usunięcie konta). */
@@ -33,13 +34,18 @@ export const syncConfigSchema = z.object({
 
 export type SyncConfig = Omit<
   z.infer<typeof syncConfigSchema>,
-  'NEXUS_ONE_SYNC_DATABASE_URL' | 'NEXUS_JWKS_URL' | 'NEXUS_TOKEN_URL' | 'NEXUS_USERINFO_URL'
+  | 'NEXUS_ONE_SYNC_DATABASE_URL'
+  | 'NEXUS_JWKS_URL'
+  | 'NEXUS_TOKEN_URL'
+  | 'NEXUS_USERINFO_URL'
+  | 'NEXUS_REVOKE_URL'
 > & {
   /** Nazwy pól wspólne z `AppConfig` — `DatabaseModule` i `SyncService` działają w obu trybach. */
   DATABASE_URL: string;
   NEXUS_JWKS_URL: string;
   NEXUS_TOKEN_URL: string;
   NEXUS_USERINFO_URL: string;
+  NEXUS_REVOKE_URL: string;
   /** Treść pliku sekretu bez końcowych białych znaków. */
   NEXUS_ONE_SYNC_SEKRET: string;
 };
@@ -59,6 +65,7 @@ export function loadSyncConfig(env: Record<string, string | undefined>): SyncCon
     NEXUS_JWKS_URL,
     NEXUS_TOKEN_URL,
     NEXUS_USERINFO_URL,
+    NEXUS_REVOKE_URL,
     ...rest
   } = result.data;
   let secret: string;
@@ -82,6 +89,7 @@ export function loadSyncConfig(env: Record<string, string | undefined>): SyncCon
     NEXUS_TOKEN_URL: NEXUS_TOKEN_URL ?? new URL('/oauth/token', rest.NEXUS_ISSUER).toString(),
     NEXUS_USERINFO_URL:
       NEXUS_USERINFO_URL ?? new URL('/oauth/userinfo', rest.NEXUS_ISSUER).toString(),
+    NEXUS_REVOKE_URL: NEXUS_REVOKE_URL ?? new URL('/oauth/revoke', rest.NEXUS_ISSUER).toString(),
     NEXUS_ONE_SYNC_SEKRET: secret,
   };
 }

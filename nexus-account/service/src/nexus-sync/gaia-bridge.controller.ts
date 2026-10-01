@@ -23,7 +23,7 @@ const oauthError = (error: string, description: string): Upstream => ({
 /**
  * Warstwa zgodności silnika tokenów Chromium z dostawcą OIDC Danaco Nexus (ADR-0050). Chromium wymienia token
  * odświeżania pod `<google_apis>/oauth2/v4/token` w formacie Google (zakresy Google, pusty `client_secret`)
- * i pobiera profil konta z `oauth2/v1/userinfo`; warstwa przekazuje do Nexusa zwykłe żądanie klienta
+ * pobiera profil konta z `oauth2/v1/userinfo` i przy wylogowaniu unieważnia token przez `o/oauth2/revoke`; warstwa przekazuje do Nexusa zwykłe żądanie klienta
  * `nexus-one-desktop` (pełny przyznany zakres). Równoległe odświeżenia tym samym tokenem (Sync, profil,
  * asystent, chmura) łączy w jedno wywołanie, bo Nexus rotuje tokeny i unieważnia rodzinę przy ponownym użyciu;
  * nowy token odświeżania z odpowiedzi zapisuje przeglądarka (łatka 0015). Tokenów nie zapisuje — wynik
@@ -51,6 +51,37 @@ export class GaiaBridgeController {
       result = oauthError('invalid_request', 'Brak refresh_token');
     } else {
       result = await this.refresh(refreshToken, request.ip);
+    }
+    await reply
+      .status(result.status)
+      .header('cache-control', 'no-store')
+      .header('content-type', 'application/json')
+      .send(JSON.stringify(result.body));
+  }
+
+  /** Wylogowanie z przeglądarki: unieważnienie tokenu odświeżania (i rodziny urządzenia) w Nexusie (RFC 7009). */
+  @Post('o/oauth2/revoke')
+  async revoke(
+    @Body() body: Record<string, unknown> | undefined,
+    @Req() request: FastifyRequest,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    const token = body?.['token'];
+    let result: Upstream;
+    if (typeof token !== 'string' || token === '') {
+      result = oauthError('invalid_request', 'Brak token');
+    } else {
+      // Unieważniony token nie może dostać zapamiętanego wyniku połączonego odświeżenia.
+      this.refreshes.delete(createHash('sha256').update(token).digest('base64url'));
+      result = await this.call(this.config.NEXUS_REVOKE_URL, request.ip, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          token,
+          token_type_hint: 'refresh_token',
+          client_id: this.config.NEXUS_CLIENT_ID,
+        }).toString(),
+      });
     }
     await reply
       .status(result.status)
@@ -110,7 +141,8 @@ export class GaiaBridgeController {
       });
       const text = await response.text();
       try {
-        return { status: response.status, body: JSON.parse(text) as unknown };
+        // Punkt unieważnienia może odpowiedzieć 200 bez treści (RFC 7009).
+        return { status: response.status, body: text === '' ? {} : (JSON.parse(text) as unknown) };
       } catch {
         return {
           status: 502,

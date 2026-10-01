@@ -33,6 +33,7 @@ let otherKey: CryptoKey;
 let env: Record<string, string>;
 let secretDir: string;
 const tokenCalls: { body: URLSearchParams; forwardedFor: string | string[] | undefined }[] = [];
+const revokeCalls: URLSearchParams[] = [];
 
 interface TokenOptions {
   sub?: string;
@@ -91,6 +92,11 @@ beforeAll(async () => {
           50,
         );
       }
+      if (request.url === '/oauth/revoke') {
+        revokeCalls.push(new URLSearchParams(raw));
+        response.writeHead(200);
+        return response.end();
+      }
       if (request.url === '/oauth/userinfo') {
         return request.headers.authorization === 'Bearer dostep-1'
           ? send(200, { sub: 'konto', email: 'anna@nexus.test', name: 'Anna' })
@@ -112,6 +118,7 @@ beforeAll(async () => {
     NEXUS_JWKS_URL: `http://127.0.0.1:${port}/.well-known/jwks.json`,
     NEXUS_TOKEN_URL: `http://127.0.0.1:${port}/oauth/token`,
     NEXUS_USERINFO_URL: `http://127.0.0.1:${port}/oauth/userinfo`,
+    NEXUS_REVOKE_URL: `http://127.0.0.1:${port}/oauth/revoke`,
     NEXUS_ONE_SYNC_SEKRET_FILE: join(secretDir, 'sekret'),
     LOG_LEVEL: 'fatal',
   };
@@ -303,6 +310,33 @@ describe('warstwa zgodności tokenów Chromium', () => {
     await offline.close();
   });
 
+  it('unieważnia token w Nexusie przy wylogowaniu i zapomina połączone odświeżenie', async () => {
+    tokenCalls.length = 0;
+    revokeCalls.length = 0;
+    await refresh('rodzina-b');
+    const revoke = (payload?: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/o/oauth2/revoke',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        ...(payload === undefined ? {} : { payload }),
+      });
+    const revoked = await revoke('token=rodzina-b');
+    expect(revoked.statusCode).toBe(200);
+    expect(revoked.json()).toEqual({});
+    expect(Object.fromEntries(revokeCalls[0] ?? [])).toEqual({
+      token: 'rodzina-b',
+      token_type_hint: 'refresh_token',
+      client_id: 'nexus-one-desktop',
+    });
+    // Odświeżenie unieważnionym tokenem trafia do Nexusa zamiast do zapamiętanego wyniku.
+    await refresh('rodzina-b');
+    expect(tokenCalls).toHaveLength(2);
+    expect((await revoke('token=')).json()).toMatchObject({ error: 'invalid_request' });
+    expect((await revoke()).statusCode).toBe(400);
+    expect(revokeCalls).toHaveLength(1);
+  });
+
   it('przekazuje profil konta z userinfo Nexusa', async () => {
     const ok = await app.inject({
       method: 'GET',
@@ -383,12 +417,18 @@ describe('sondy zdrowia', () => {
 
 describe('konfiguracja trybu Sync', () => {
   it('wylicza adres JWKS z wystawcy i czyta sekret bez końca wiersza', () => {
-    const urls = new Set(['NEXUS_JWKS_URL', 'NEXUS_TOKEN_URL', 'NEXUS_USERINFO_URL']);
+    const urls = new Set([
+      'NEXUS_JWKS_URL',
+      'NEXUS_TOKEN_URL',
+      'NEXUS_USERINFO_URL',
+      'NEXUS_REVOKE_URL',
+    ]);
     const withoutUrls = Object.fromEntries(Object.entries(env).filter(([name]) => !urls.has(name)));
     const config: SyncConfig = loadSyncConfig(withoutUrls);
     expect(config.NEXUS_JWKS_URL).toBe('https://nexus.test/.well-known/jwks.json');
     expect(config.NEXUS_TOKEN_URL).toBe('https://nexus.test/oauth/token');
     expect(config.NEXUS_USERINFO_URL).toBe('https://nexus.test/oauth/userinfo');
+    expect(config.NEXUS_REVOKE_URL).toBe('https://nexus.test/oauth/revoke');
     expect(config.NEXUS_CLIENT_ID).toBe('nexus-one-desktop');
     expect(config.NEXUS_ONE_SYNC_SEKRET).toBe(SECRET);
     expect(config.HOST).toBe('127.0.0.1');
