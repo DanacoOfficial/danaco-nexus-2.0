@@ -22,6 +22,7 @@ Ostatnia aktualizacja: 2026-10-01 (znak „satelita” — ADR-0046; okno i nowa
 | F13 Dokumentacja | w toku | podręcznik operacyjny `docs/operations/runbook.md` (wdrożenie, sekrety i rotacja kluczy, wydania, kopie zapasowe, monitorowanie); przewodnik użytkownika `docs/user/przewodnik.md`; przewodnik dewelopera `docs/development/przewodnik-dewelopera.md` (nakładka i łatki, WebUI, napisy, budowa, testy) |
 | F14 Walidacja | w toku | macierz `docs/validation/walidacja-f14.md`; regresja E2E 2026-09-30 po zmianach panelu Nexus (`newtab`, `workspaces`, `native-side-panels`, `assistant-panel`, `cloud-backup`, `sidebar-panel`, `sidebar-shortcuts`, `nexus-scheme`, `a11y-webui`): wszystkie WYNIK POZYTYWNY; na budowie `linux_x64_perf` (optymalizacje wydania): `newtab`, `workspaces`, `nexus-scheme`, `a11y-webui`, `sidebar-panel`, `sync-two-profiles`, `cloud-backup`, `assistant-panel`, `sidebar-shortcuts` — WYNIK POZYTYWNY; audyt axe stron WebUI (`test/e2e/a11y-webui.mjs`, oba motywy: 0 naruszeń); NF-7 — `scripts/load/run-account-load.mjs`: 999 żądań/s, p95 9,3 ms po optymalizacji logów i weryfikacji tokenów |
 | F15 Android | nierozpoczęta | rdzeń + usługi, Google Play i własny APK (ADR-0043); po domknięciu desktopu |
+| F16 Funkcje rozszerzone | nierozpoczęta | zakres właściciela z 01.10 (`docs/architecture/funkcje-rozszerzone.md`): karty i okna, AI w menu kontekstowym i przy kursorze, Nexus w wynikach wyszukiwania, agent sterujący przeglądarką (czynności na stronach, głos, automatyzacje, pobieranie i instalacja po potwierdzeniu, porównanie ofert), narzędzia, blokowanie reklam, rozbudowane ustawienia; każda grupa z makietą do akceptacji |
 
 ## Procesy w tle
 
@@ -57,4 +58,5 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 2. Pomiar NF-2 (FCP nowej karty) na `linux_x64_perf` przy wolnym hoście.
 3. Lista blokad z otwartych źródeł + opcja Google Safe Browsing (ADR-0044); BR-8 z kluczem CUP v1 (ADR-0045).
 4. Po E2: „Szukaj w Cloud”, karty Notatka i Cloud; po E6: karta „Następne”; pogoda po decyzji o źródle.
-5. F15 Android po desktopie.
+5. F16 — makiety grup funkcji rozszerzonych do akceptacji (najpierw te bez zależności od E1: karty i okna, ustawienia, blokowanie reklam, „Tryb AI” Google w omniboksie do wyłączenia).
+6. F15 Android po desktopie.
