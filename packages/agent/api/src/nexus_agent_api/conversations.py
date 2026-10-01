@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
 
-from nexus import dopiski
+from nexus import dopiski, incognito
 from nexus.agent import sesje_kodu
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
@@ -71,6 +71,9 @@ def komunikat_limitu_zadan(trwajace: int, limity: Limity, w_grupie: bool, wyzszy
 
 class CreateConversation(BaseModel):
     title: str | None = Field(None, max_length=200)
+    incognito: bool = Field(
+        False, description="Poza listą, eksportem i bazą wiedzy; znika po zakończeniu lub bezczynności."
+    )
 
 
 class RenameConversation(BaseModel):
@@ -110,6 +113,18 @@ def _database(request: Request) -> Database:
     return request.app.state.database
 
 
+def _opis_rozmowy(rozmowa: Conversation, active: bool) -> dict[str, Any]:
+    """Pozycja rozmowy na liście i w odpowiedzi na jej utworzenie."""
+    return {
+        "id": str(rozmowa.id),
+        "title": rozmowa.title,
+        "updated_at": rozmowa.updated_at.isoformat(),
+        "active": active,
+        "zrodlo": (rozmowa.meta or {}).get("zrodlo", ""),
+        "incognito": bool(rozmowa.incognito),
+    }
+
+
 async def _conversation(database: Database, conversation_id: uuid.UUID, owner: uuid.UUID) -> Conversation:
     """Rozmowa należąca do ``owner``.
 
@@ -127,12 +142,12 @@ async def _conversation(database: Database, conversation_id: uuid.UUID, owner: u
 async def list_conversations(
     request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> list[dict[str, Any]]:
-    """Rozmowy konta od najnowszej, z informacją o trwającym zadaniu."""
+    """Rozmowy konta od najnowszej, z informacją o trwającym zadaniu (bez rozmów incognito)."""
     async with _database(request).session() as session:
         rows = (
             await session.scalars(
                 select(Conversation)
-                .where(Conversation.owner_id == owner)
+                .where(Conversation.owner_id == owner, Conversation.incognito.is_(False))
                 .order_by(Conversation.updated_at.desc())
                 .limit(500)
             )
@@ -146,16 +161,7 @@ async def list_conversations(
                 )
             ).all()
         )
-    return [
-        {
-            "id": str(row.id),
-            "title": row.title,
-            "updated_at": row.updated_at.isoformat(),
-            "active": row.id in active,
-            "zrodlo": (row.meta or {}).get("zrodlo", ""),
-        }
-        for row in rows
-    ]
+    return [_opis_rozmowy(row, row.id in active) for row in rows]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -168,16 +174,11 @@ async def create_conversation(
         owner_id=owner,
         title=(payload.title or DEFAULT_TITLE).strip() or DEFAULT_TITLE,
         meta={"zrodlo": ZRODLO_NEXUS_ONE, "klient": token.klient} if token else {},
+        incognito=payload.incognito,
     )
     async with _database(request).session() as session:
         session.add(conversation)
-    return {
-        "id": str(conversation.id),
-        "title": conversation.title,
-        "updated_at": conversation.updated_at.isoformat(),
-        "active": False,
-        "zrodlo": (conversation.meta or {}).get("zrodlo", ""),
-    }
+    return _opis_rozmowy(conversation, False)
 
 
 @router.patch("/{conversation_id}")
@@ -200,7 +201,10 @@ async def rename_conversation(
 async def delete_conversation(
     conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
-    """Usuwa rozmowę wraz z jej plikami i wpisami w bazie wiedzy; trwające zadanie zatrzymuje."""
+    """Usuwa rozmowę wraz z jej plikami i wpisami w bazie wiedzy; trwające zadanie zatrzymuje.
+
+    Rozmowa incognito traci też zapis sesji CLI — to jej zakończenie, po którym nic z niej nie zostaje.
+    """
     database = _database(request)
     storage: FileStorage = request.app.state.storage
     rozmowa = await _conversation(database, conversation_id, owner)
@@ -209,14 +213,15 @@ async def delete_conversation(
             status.HTTP_409_CONFLICT, "Zadanie rozmowy jeszcze się zatrzymuje – usuń ją ponownie za chwilę."
         )
     await _usun_drzewo_sesji(request, rozmowa, owner)
+    indexed = await incognito.usun_pliki_rozmowy(database, storage, conversation_id)
+    if rozmowa.incognito:
+        # Identyfikator sesji CLI zapisuje przebieg, więc czytamy go dopiero po zatrzymaniu zadań.
+        async with database.session() as session:
+            sesja_cli = await session.scalar(
+                select(Conversation.claude_session_id).where(Conversation.id == conversation_id)
+            )
+        await asyncio.to_thread(incognito.usun_zapis_sesji_cli, request.app.state.settings, sesja_cli)
     async with database.session() as session:
-        files = (
-            await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
-        ).all()
-        indexed = [record.id for record in files if record.indexed]
-        for record in files:
-            storage.delete(record)
-        await session.execute(delete(StoredFile).where(StoredFile.conversation_id == conversation_id))
         await session.execute(delete(Conversation).where(Conversation.id == conversation_id))
     if indexed:
         knowledge = request.app.state.knowledge
@@ -414,12 +419,28 @@ async def get_conversation(
             else {}
         )
     files = {str(record.id): file_payload(record) for record in records}
+    zalaczniki = dict(files)
+    if conversation.incognito:
+        # Rozmowa incognito nie przypina plików konta (``send_message``), a wypowiedź ma je pokazać.
+        obce = {
+            uuid.UUID(fid)
+            for message in messages
+            for fid in (message.meta or {}).get("file_ids", [])
+            if fid not in files
+        }
+        if obce:
+            async with database.session() as session:
+                for record in await session.scalars(
+                    select(StoredFile).where(StoredFile.id.in_(obce), StoredFile.owner_id == owner)
+                ):
+                    zalaczniki[str(record.id)] = file_payload(record)
     active = next((run for run in runs.values() if run.status in ACTIVE_STATUSES), None)
     return {
         "id": str(conversation.id),
         "title": conversation.title,
         "zrodlo": (conversation.meta or {}).get("zrodlo", ""),
-        "turns": build_turns(list(messages), files, calls, runs),
+        "incognito": bool(conversation.incognito),
+        "turns": build_turns(list(messages), zalaczniki, calls, runs),
         "files": list(files.values()),
         "active_run": {"id": str(active.id), "status": active.status} if active else None,
     }
@@ -496,7 +517,10 @@ async def send_message(
         meta["zrodlo"] = ZRODLO_NEXUS_ONE
     # Rozmowa, w której agent pracuje, nie odmawia: wiadomość idzie do trwającej pracy.
     # Nie liczy się też do limitu „zadania naraz” — ta rozmowa swoje miejsce już zajmuje.
-    dolaczona = await _dolacz_do_trwajacego(database, conversation_id, content, meta, records)
+    # Rozmowa incognito nie przejmuje plików spoza siebie: przypięty plik z modułu Pliki zniknąłby
+    # razem z nią. Pliki wysłane prosto do niej (``conversation_id`` przy wysyłce) już są jej.
+    przypinane = [] if conversation.incognito else records
+    dolaczona = await _dolacz_do_trwajacego(database, conversation_id, content, meta, records, przypinane)
     if dolaczona is not None:
         await request.app.state.events.notify(uuid.UUID(dolaczona["run_id"]))
         await request.app.state.events.notify_queue()
@@ -545,7 +569,7 @@ async def send_message(
         )
     run = Run(conversation_id=conversation_id)
     async with database.session() as session:
-        _przypnij_pliki(session, records, conversation_id)
+        _przypnij_pliki(session, przypinane, conversation_id)
         session.add(run)
         await session.flush()
         session.add(
@@ -580,6 +604,7 @@ async def _dolacz_do_trwajacego(
     content: list[dict[str, Any]],
     meta: dict[str, Any],
     records: list[StoredFile],
+    przypinane: list[StoredFile] | None = None,
 ) -> dict[str, Any] | None:
     """Wiadomość do rozmowy z trwającym zadaniem; ``None``, gdy rozmowa jest wolna.
 
@@ -600,7 +625,7 @@ async def _dolacz_do_trwajacego(
         )
         if run is None:
             return None
-        _przypnij_pliki(session, records, conversation_id)
+        _przypnij_pliki(session, records if przypinane is None else przypinane, conversation_id)
         wynik: dict[str, Any]
         if run.status == "running" and not run.cancel_requested:
             wiadomosc = Message(

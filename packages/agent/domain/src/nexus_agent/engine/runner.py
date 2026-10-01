@@ -39,7 +39,7 @@ from typing import Any
 from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
-from nexus import dopiski
+from nexus import dopiski, incognito
 from nexus.agent import konta, most_mcp, piaskownica, posrednik_sieci, sesje_kodu
 from nexus.agent.prompt import SUBAGENT_PROMPT, system_prompt
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
@@ -1153,10 +1153,10 @@ class AgentRunner:
             {"error": error_text, "usage": usage, **({"saldo": saldo_po} if saldo_po is not None else {})},
         )
         async with self._db.session() as session:
-            title = await session.scalar(
-                select(Conversation.title).where(Conversation.id == run.conversation_id)
-            )
-        await self._events.notify_finished(run_id, run.conversation_id, status, title or "")
+            rozmowa = await session.get(Conversation, run.conversation_id)
+        # Powiadomienie push pokazuje tytuł na ekranie blokady — rozmowa incognito go nie ujawnia.
+        title = incognito.tytul(rozmowa) if rozmowa is not None else ""
+        await self._events.notify_finished(run_id, run.conversation_id, status, title)
         logger.info(
             "Przebieg %s (%s): %s | model: %s | tury: %s | tokeny wej.: %s (cache: %s) | wyj.: %s",
             run_id,

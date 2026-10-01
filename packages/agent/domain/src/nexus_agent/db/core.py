@@ -63,6 +63,8 @@ COLUMNS: list[tuple[str, str, str, str]] = [
     # Powód zakończenia przebiegu przez serwer (brak kredytów, bezczynny agent).
     ("runs", "powod_konca", "VARCHAR(30)", "VARCHAR(30)"),
     ("runs", "wznowienia", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+    # Rozmowa incognito (nexus.incognito): poza listą, eksportem i bazą wiedzy, kasowana po końcu.
+    ("conversations", "incognito", "BOOLEAN NOT NULL DEFAULT false", "BOOLEAN NOT NULL DEFAULT 0"),
 ]
 
 
@@ -168,6 +170,9 @@ class Conversation(Base):
     claude_session_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     # Ustawienia rozmowy zależne od modułu, np. {"mode": "code", "workspace": "sklep"}.
     meta: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    #: Rozmowa incognito: nie trafia na listę, do eksportu konta ani do bazy wiedzy, a po jawnym
+    #: zakończeniu albo bezczynności znika razem z plikami (``nexus.incognito``).
+    incognito: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
 

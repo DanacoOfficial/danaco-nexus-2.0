@@ -61,6 +61,9 @@ class Settings(BaseSettings):
     # Tyle godzin rozmowa zatrzymana z braku kredytów czeka na doładowanie z pełnym
     # kontekstem; potem zapis sesji CLI jest kasowany (rozmowa i jej pliki zostają).
     sesja_po_kredytach_h: int = 24
+    # Rozmowa incognito bez wiadomości i bez trwającego zadania przez tyle minut znika razem
+    # z plikami i zapisem sesji CLI (NEXUS_INCOGNITO_BEZCZYNNOSC_MIN, nexus.incognito).
+    incognito_bezczynnosc_min: int = 120
     # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
     # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
     run_resume_max: int = 10
