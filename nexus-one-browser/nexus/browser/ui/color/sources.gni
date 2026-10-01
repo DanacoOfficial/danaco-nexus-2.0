@@ -1,0 +1,8 @@
+# Nexus One — mikser barw ramy okna (ADR-0047) kompilowany w celu //chrome/browser/ui/color:mixers (łatka 0014):
+# AddChromeColorMixers wywołuje go w tym samym celu, więc bez zależności cyklicznej.
+
+nexus_color_mixer_sources = [
+  "//nexus/browser/ui/color/nexus_color_mixer.cc",
+  "//nexus/browser/ui/color/nexus_color_mixer.h",
+  "//nexus/browser/ui/color/nexus_theme_tokens.h",
+]

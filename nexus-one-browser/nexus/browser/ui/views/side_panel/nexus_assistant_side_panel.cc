@@ -15,7 +15,7 @@
 #include "chrome/browser/ui/side_panel/side_panel_entry_key.h"
 #include "chrome/browser/ui/side_panel/side_panel_registry.h"
 #include "chrome/browser/ui/views/side_panel/side_panel_web_ui_view.h"
-#include "components/vector_icons/vector_icons.h"
+#include "nexus/browser/ui/vector_icons/vector_icons.h"
 #include "nexus/browser/ui/webui/assistant/nexus_assistant_ui.h"
 #include "nexus/grit/nexus_strings.h"
 #include "ui/actions/actions.h"
@@ -90,7 +90,7 @@ std::unique_ptr<actions::ActionItem> CreateAssistantSidePanelAction(
       .SetText(l10n_util::GetStringUTF16(IDS_NEXUS_ASSISTANT_SIDE_PANEL_TITLE))
       .SetTooltipText(
           l10n_util::GetStringUTF16(IDS_NEXUS_ASSISTANT_SIDE_PANEL_TOOLTIP))
-      .SetImage(ui::ImageModel::FromVectorIcon(vector_icons::kChatSparkIcon,
+      .SetImage(ui::ImageModel::FromVectorIcon(kNexusSatelliteIcon,
                                                ui::kColorIcon))
       .SetProperty(actions::kActionItemPinnableKey,
                    std::underlying_type_t<actions::ActionPinnableState>(

@@ -139,20 +139,68 @@
       <message name="IDS_NEXUS_NEWTAB_MOST_VISITED" desc="Accessible name of the most visited sites tiles.">
         Most visited
       </message>
-      <message name="IDS_NEXUS_NEWTAB_SHORTCUTS" desc="Accessible name of the Nexus shortcuts on the new tab page.">
-        Nexus shortcuts
+      <message name="IDS_NEXUS_NEWTAB_MODES" desc="Accessible name of the input modes of the new tab page.">
+        Input modes
       </message>
-      <message name="IDS_NEXUS_NEWTAB_HISTORY" desc="New tab shortcut to the history page.">
-        History
+      <message name="IDS_NEXUS_NEWTAB_MODE_ASK" desc="New tab input mode that sends the question to the Nexus assistant.">
+        Ask Nexus
       </message>
-      <message name="IDS_NEXUS_NEWTAB_BOOKMARKS" desc="New tab shortcut to the bookmarks page.">
-        Bookmarks
+      <message name="IDS_NEXUS_NEWTAB_MODE_WEB" desc="New tab input mode that searches the web with the default search engine.">
+        Search the web
       </message>
-      <message name="IDS_NEXUS_NEWTAB_DOWNLOADS" desc="New tab shortcut to the downloads page.">
-        Downloads
+      <message name="IDS_NEXUS_NEWTAB_ASK_PLACEHOLDER" desc="Placeholder of the new tab input in the Ask Nexus mode.">
+        Ask Nexus anything
       </message>
-      <message name="IDS_NEXUS_NEWTAB_SETTINGS" desc="New tab shortcut to the settings page.">
-        Settings
+      <message name="IDS_NEXUS_NEWTAB_SUBMIT" desc="Accessible name of the new tab input submit button.">
+        Send
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_STARTERS" desc="Accessible name of the question ideas under the new tab input.">
+        Question ideas
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_STARTER_SUMMARIZE" desc="Question idea button: summarize a text.">
+        Summarize text
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_STARTER_SUMMARIZE_PROMPT" desc="Text put into the new tab input by the summarize idea; ends with a space.">
+        '''Summarize this text: '''
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_STARTER_TRANSLATE" desc="Question idea button: translate a text.">
+        Translate
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_STARTER_TRANSLATE_PROMPT" desc="Text put into the new tab input by the translate idea; ends with a space.">
+        '''Translate into English: '''
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_STARTER_EMAIL" desc="Question idea button: write an email.">
+        Write an email
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_STARTER_EMAIL_PROMPT" desc="Text put into the new tab input by the email idea; ends with a space.">
+        '''Write an email to '''
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_STARTER_PLAN" desc="Question idea button: plan the day.">
+        Plan my day
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_STARTER_PLAN_PROMPT" desc="Text put into the new tab input by the planning idea; ends with a space.">
+        '''Help me plan my day: '''
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_CARDS" desc="Accessible name of the cards row of the new tab page.">
+        Continue
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WORKSPACE_CARD" desc="Label of the new tab card with the most recent workspace.">
+        Workspace
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WORKSPACE_UNTITLED" desc="Name shown for a workspace without a title.">
+        Untitled workspace
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_CUSTOMIZE" desc="Button and panel title for showing or hiding new tab sections.">
+        Customize
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHOW_CLOCK" desc="Checkbox in the Customize panel: show time and date.">
+        Time and date
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHOW_TILES" desc="Checkbox in the Customize panel: show site shortcuts.">
+        Shortcuts
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHOW_CARDS" desc="Checkbox in the Customize panel: show cards.">
+        Cards
       </message>
       <message name="IDS_NEXUS_WORKSPACES_TITLE" desc="Title of the Workspaces page and its new tab shortcut.">
         Workspaces

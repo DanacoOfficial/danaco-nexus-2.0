@@ -1,7 +1,7 @@
 // Nexus One — most strony nowej karty do przeglądarki (Mojo, ADR-0034).
 
 import {PageHandlerFactory, PageHandlerRemote} from './nexus_newtab.mojom-webui.js';
-import type {Tile} from './nexus_newtab.mojom-webui.js';
+import type {Tile, Workspace} from './nexus_newtab.mojom-webui.js';
 
 export class NewTabBrowserProxy {
   private readonly handler: PageHandlerRemote = new PageHandlerRemote();
@@ -25,6 +25,19 @@ export class NewTabBrowserProxy {
 
   search(query: string) {
     this.handler.search(query);
+  }
+
+  // „Zapytaj Nexus”: pytanie trafia do panelu asystenta w tym oknie (ADR-0047).
+  askAssistant(prompt: string) {
+    this.handler.askAssistant(prompt);
+  }
+
+  async getWorkspace(): Promise<Workspace|null> {
+    return (await this.handler.getWorkspace()).workspace ?? null;
+  }
+
+  openWorkspace(id: string) {
+    this.handler.openWorkspace(id);
   }
 
   private static instance: NewTabBrowserProxy|null = null;

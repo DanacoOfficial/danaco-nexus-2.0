@@ -154,7 +154,9 @@ NexusAssistantPageHandler::NexusAssistantPageHandler(
       page_(std::move(page)),
       controller_(controller),
       profile_(profile),
-      service_url_(AssistantServiceUrl()) {}
+      service_url_(AssistantServiceUrl()) {
+  prompt_observation_.Observe(AssistantPromptQueue::GetForProfile(profile_));
+}
 
 NexusAssistantPageHandler::~NexusAssistantPageHandler() = default;
 
@@ -796,6 +798,16 @@ void NexusAssistantPageHandler::OpenSignIn() {
     browser->OpenGURL(GURL("chrome://nexus-signin"),
                       WindowOpenDisposition::NEW_FOREGROUND_TAB);
   }
+}
+
+void NexusAssistantPageHandler::TakePendingPrompt(
+    TakePendingPromptCallback callback) {
+  std::move(callback).Run(
+      AssistantPromptQueue::GetForProfile(profile_)->Take());
+}
+
+void NexusAssistantPageHandler::OnPromptQueued() {
+  page_->OnPromptQueued();
 }
 
 }  // namespace nexus

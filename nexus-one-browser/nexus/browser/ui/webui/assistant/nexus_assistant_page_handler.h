@@ -14,12 +14,14 @@
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/scoped_observation.h"
 #include "base/values.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
+#include "nexus/browser/ui/webui/assistant/assistant_prompt_queue.h"
 #include "nexus/browser/ui/webui/assistant/nexus_assistant.mojom.h"
 #include "services/network/public/cpp/simple_url_loader_stream_consumer.h"
 #include "services/network/public/mojom/url_response_head.mojom-forward.h"
@@ -53,7 +55,8 @@ GURL AssistantServiceUrl();
 GURL OllamaUrl();
 
 class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
-                                  public network::SimpleURLLoaderStreamConsumer {
+                                  public network::SimpleURLLoaderStreamConsumer,
+                                  public AssistantPromptQueue::Observer {
  public:
   NexusAssistantPageHandler(
       mojo::PendingReceiver<nexus_assistant::mojom::PageHandler> receiver,
@@ -79,6 +82,10 @@ class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
                    const std::optional<std::string>& target_language) override;
   void CancelMessage() override;
   void OpenSignIn() override;
+  void TakePendingPrompt(TakePendingPromptCallback callback) override;
+
+  // AssistantPromptQueue::Observer:
+  void OnPromptQueued() override;
   void GetLocalModels(GetLocalModelsCallback callback) override;
   void SendLocalMessage(
       const std::string& model,
@@ -188,6 +195,8 @@ class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
   std::string sse_event_;
   std::string sse_data_;
 
+  base::ScopedObservation<AssistantPromptQueue, AssistantPromptQueue::Observer>
+      prompt_observation_{this};
   base::WeakPtrFactory<NexusAssistantPageHandler> weak_factory_{this};
 };
 

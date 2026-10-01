@@ -1,15 +1,31 @@
-// Nexus One — obsługa strony nowej karty: kafelki z historii i wyszukiwanie domyślną wyszukiwarką (ADR-0034).
+// Nexus One — obsługa strony nowej karty: kafelki z historii, wyszukiwanie domyślną wyszukiwarką (ADR-0034),
+// pytanie do asystenta i ostatni workspace (ADR-0047).
 
 #include "nexus/browser/ui/webui/newtab/nexus_newtab_page_handler.h"
 
+#include <algorithm>
+#include <memory>
 #include <utility>
 #include <vector>
 
-#include "base/strings/utf_string_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
+#include "base/uuid.h"
 #include "chrome/browser/history/top_sites_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
+#include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
+#include "chrome/browser/ui/side_panel/side_panel_enums.h"
+#include "chrome/browser/ui/side_panel/side_panel_ui.h"
+#include "chrome/browser/ui/tabs/saved_tab_groups/tab_group_action_context_desktop.h"
+#include "chrome/browser/ui/webui/webui_embedding_context.h"
+#include "components/saved_tab_groups/public/saved_tab_group.h"
+#include "components/saved_tab_groups/public/saved_tab_group_tab.h"
+#include "components/saved_tab_groups/public/tab_group_sync_service.h"
+#include "components/saved_tab_groups/public/types.h"
+#include "components/tab_groups/tab_group_color.h"
 #include "components/history/core/browser/top_sites.h"
 #include "components/search_engines/template_url.h"
 #include "components/search_engines/template_url_service.h"
@@ -17,6 +33,9 @@
 #include "content/public/browser/web_contents.h"
 #include "nexus/browser/policy/nexus_policy_service.h"
 #include "nexus/browser/policy/nexus_policy_service_factory.h"
+#include "nexus/browser/ui/webui/assistant/assistant_prompt_queue.h"
+#include "nexus/grit/nexus_strings.h"
+#include "ui/base/l10n/l10n_util.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
 
@@ -26,6 +45,32 @@ namespace {
 
 constexpr size_t kMaxTiles = 8;
 constexpr size_t kMaxQueryLength = 2048;
+constexpr size_t kMaxPromptLength = 8000;
+constexpr size_t kWorkspaceTabTitles = 3;
+
+const char* ColorName(tab_groups::TabGroupColorId color) {
+  switch (color) {
+    case tab_groups::TabGroupColorId::kBlue:
+      return "blue";
+    case tab_groups::TabGroupColorId::kRed:
+      return "red";
+    case tab_groups::TabGroupColorId::kYellow:
+      return "yellow";
+    case tab_groups::TabGroupColorId::kGreen:
+      return "green";
+    case tab_groups::TabGroupColorId::kPink:
+      return "pink";
+    case tab_groups::TabGroupColorId::kPurple:
+      return "purple";
+    case tab_groups::TabGroupColorId::kCyan:
+      return "cyan";
+    case tab_groups::TabGroupColorId::kOrange:
+      return "orange";
+    case tab_groups::TabGroupColorId::kGrey:
+    case tab_groups::TabGroupColorId::kNumEntries:
+      return "grey";
+  }
+}
 
 }  // namespace
 
@@ -107,6 +152,65 @@ void NexusNewTabPageHandler::GetProfileKind(GetProfileKindCallback callback) {
     return;
   }
   std::move(callback).Run(service->kind(), service->organization_name());
+}
+
+void NexusNewTabPageHandler::AskAssistant(const std::string& prompt) {
+  const std::string text(base::TrimWhitespaceASCII(prompt, base::TRIM_ALL));
+  BrowserWindowInterface* browser =
+      webui::GetBrowserWindowInterface(web_contents_);
+  SidePanelUI* side_panel = browser ? SidePanelUI::From(browser) : nullptr;
+  if (text.empty() || text.size() > kMaxPromptLength || !side_panel) {
+    return;
+  }
+  AssistantPromptQueue::GetForProfile(profile_)->Push(text);
+  side_panel->Show(SidePanelEntryId::kAssistant,
+                   SidePanelOpenTrigger::kNewTabPage);
+}
+
+void NexusNewTabPageHandler::GetWorkspace(GetWorkspaceCallback callback) {
+  tab_groups::TabGroupSyncService* service =
+      tab_groups::TabGroupSyncServiceFactory::GetForProfile(profile_);
+  if (!service) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+  const std::vector<tab_groups::SavedTabGroup> groups = service->GetAllGroups();
+  const auto latest = std::ranges::max_element(
+      groups, {}, [](const tab_groups::SavedTabGroup& group) {
+        return group.update_time();
+      });
+  if (latest == groups.end()) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+  auto workspace = nexus_newtab::mojom::Workspace::New();
+  workspace->id = latest->saved_guid().AsLowercaseString();
+  workspace->title = base::UTF16ToUTF8(latest->title());
+  workspace->color = ColorName(latest->color());
+  workspace->tab_count_label =
+      base::UTF16ToUTF8(l10n_util::GetPluralStringFUTF16(
+          IDS_NEXUS_WORKSPACES_TAB_COUNT, latest->saved_tabs().size()));
+  for (const tab_groups::SavedTabGroupTab& tab : latest->saved_tabs()) {
+    if (workspace->tab_titles.size() == kWorkspaceTabTitles) {
+      break;
+    }
+    workspace->tab_titles.push_back(base::UTF16ToUTF8(tab.title()));
+  }
+  std::move(callback).Run(std::move(workspace));
+}
+
+void NexusNewTabPageHandler::OpenWorkspace(const std::string& id) {
+  const base::Uuid uuid = base::Uuid::ParseLowercase(id);
+  BrowserWindowInterface* browser =
+      webui::GetBrowserWindowInterface(web_contents_);
+  tab_groups::TabGroupSyncService* service =
+      tab_groups::TabGroupSyncServiceFactory::GetForProfile(profile_);
+  if (!uuid.is_valid() || !browser || !service) {
+    return;
+  }
+  service->OpenTabGroup(
+      uuid, std::make_unique<tab_groups::TabGroupActionContextDesktop>(
+                browser, tab_groups::OpeningSource::kOpenedFromRevisitUi));
 }
 
 }  // namespace nexus

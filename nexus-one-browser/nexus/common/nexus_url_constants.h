@@ -13,6 +13,10 @@ inline constexpr std::string_view kNexusScheme = "nexus";
 inline constexpr std::u16string_view kNexusSchemePrefix16 = u"nexus://";
 inline constexpr std::u16string_view kChromeSchemePrefix16 = u"chrome://";
 
+// Host strony nowej karty Nexus (chrome://nexus-newtab, ADR-0034); fokus startowy ma jej pole, nie omniboks
+// (ADR-0047).
+inline constexpr char kNexusNewTabHost[] = "nexus-newtab";
+
 }  // namespace nexus
 
 #endif  // NEXUS_COMMON_NEXUS_URL_CONSTANTS_H_

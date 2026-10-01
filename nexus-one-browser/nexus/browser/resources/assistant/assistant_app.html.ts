@@ -61,6 +61,7 @@ ${!this.loading_ && this.error_ ? html`
 ${this.isChatVisible_() ? html`
   <form @submit="${this.onPromptSubmit_}">
     <textarea name="prompt" rows="3" placeholder="${this.i18n('prompt')}"
+        .value="${this.draft_}"
         aria-label="${this.i18n('message')}"></textarea>
     ${this.streaming_ ? html`
       <button type="button" @click="${this.onStopClick_}">${this.i18n('stop')}</button>` :

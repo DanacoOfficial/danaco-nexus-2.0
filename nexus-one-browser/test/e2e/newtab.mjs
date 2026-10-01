@@ -1,6 +1,7 @@
-// Nexus One — test strony nowej karty (ADR-0034): `chrome://newtab` otwiera stronę Nexus, pierwsze
-// wyrenderowanie mieści się w budżecie NF-2 (300 ms od startu nawigacji), a zapytanie z pola wyszukiwania
-// prowadzi do wyników domyślnej wyszukiwarki profilu.
+// Nexus One — test strony nowej karty (ADR-0034, projekt okna ADR-0047): `chrome://newtab` otwiera stronę Nexus,
+// pierwsze wyrenderowanie mieści się w budżecie NF-2 (300 ms od startu nawigacji), strona pokazuje znak, godzinę
+// i tryby pola; „Zapytaj Nexus” otwiera panel asystenta (wyzwalacz kNewTabPage), a „Szukaj w sieci” prowadzi
+// do wyników domyślnej wyszukiwarki profilu.
 //
 // Użycie: node newtab.mjs <binarka chrome>
 
@@ -42,10 +43,47 @@ await new Harness('newtab').run(async (harness) => {
   console.log(`[newtab] FCP: mediana ${median} ms (próbki: ${paints.map(Math.round).join(', ')})`);
 
   const page = browser.pages().at(-1);
-  const input = page.locator('nexus-newtab-app input[name=q]');
+  const app = page.locator('nexus-newtab-app');
+  const input = app.locator('input[name=q]');
   await input.waitFor({timeout: 30_000});
+
+  // Znak i godzina: sygnet wczytany z zasobów strony, godzina w formacie hh:mm.
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.brand img');
+    return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+  }, null, {timeout: 30_000});
+  const time = (await app.locator('.when time').textContent()).trim();
+  if (!/^\d{1,2}:\d{2}/.test(time)) {
+    throw new Error(`godzina na stronie: „${time}”`);
+  }
+  console.log(`[newtab] znak wczytany, godzina ${time}`);
+
+  // „Zapytaj Nexus” (tryb domyślny) otwiera panel asystenta z wyzwalaczem strony nowej karty (kNewTabPage = 19).
+  const cdp = await browser.newCDPSession(page);
+  const newTabPageOpens = async () => {
+    const {histogram} = await cdp.send('Browser.getHistogram', {name: 'SidePanel.OpenTrigger'}).catch(() => ({}));
+    return histogram?.buckets.filter((bucket) => bucket.low === 19).reduce((sum, bucket) => sum + bucket.count, 0) ?? 0;
+  };
+  if ((await app.locator('.mode-ask').getAttribute('aria-pressed')) !== 'true') {
+    throw new Error('tryb „Zapytaj Nexus” nie jest domyślny');
+  }
+  const opensBefore = await newTabPageOpens();
+  await input.fill('Przywitaj się.');
+  await input.press('Enter');
+  await page.waitForFunction(() => document.querySelector('nexus-newtab-app')?.shadowRoot
+      ?.querySelector('input[name=q]')?.value === '', null, {timeout: 30_000});
+  const deadline = Date.now() + 30_000;
+  while ((await newTabPageOpens()) <= opensBefore) {
+    if (Date.now() > deadline) {
+      throw new Error('„Zapytaj Nexus” nie otworzył panelu asystenta');
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  console.log('[newtab] „Zapytaj Nexus” otworzył panel asystenta');
+
+  await app.locator('.mode-web').click();
   await page.waitForFunction(
-      () => !document.querySelector('nexus-newtab-app')?.shadowRoot?.querySelector('input[name=q]')?.disabled);
+      () => !document.querySelector('nexus-newtab-app')?.shadowRoot?.querySelector('.mode-web')?.disabled);
   // Żądanie do wyszukiwarki obsługuje test (bez ruchu do sieci): liczy się adres zbudowany z szablonu.
   const query = 'nexus one przeglądarka';
   await page.route((url) => url.protocol === 'https:', (route) =>
@@ -61,5 +99,5 @@ await new Harness('newtab').run(async (harness) => {
   if (median > NF2_BUDGET_MS) {
     throw new Error(`FCP nowej karty ${median} ms przekracza budżet NF-2 (${NF2_BUDGET_MS} ms)`);
   }
-  console.log('WYNIK POZYTYWNY: strona nowej karty Nexus, FCP w budżecie NF-2, wyszukiwanie działa');
+  console.log('WYNIK POZYTYWNY: strona nowej karty Nexus, FCP w budżecie NF-2, znak i godzina, „Zapytaj Nexus” otwiera panel, wyszukiwanie działa');
 });

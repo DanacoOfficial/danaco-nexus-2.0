@@ -10,6 +10,18 @@ struct Tile {
   string url;
 };
 
+// Ostatnio zmieniany workspace (zapisana grupa kart, ADR-0033) — karta „Workspace” strony.
+struct Workspace {
+  string id;
+  string title;
+  // Nazwa koloru grupy (grey, blue, red, yellow, green, pink, purple, cyan, orange).
+  string color;
+  // Liczba kart w języku interfejsu (formy liczby mnogiej ICU).
+  string tab_count_label;
+  // Tytuły pierwszych kart (do 3).
+  array<string> tab_titles;
+};
+
 interface PageHandlerFactory {
   CreatePageHandler(pending_receiver<PageHandler> handler);
 };
@@ -24,4 +36,11 @@ interface PageHandler {
   // Rodzaj profilu z konta Nexus (ADR-0037): `personal`, `business`, `family` albo pusty (bez konta);
   // `organization` — nazwa organizacji profilu firmowego.
   GetProfileKind() => (string kind, string organization);
+
+  // „Zapytaj Nexus” (ADR-0047): odkłada pytanie dla panelu asystenta i otwiera panel w tym oknie.
+  AskAssistant(string prompt);
+  // Ostatnio zmieniany workspace; brak — profil nie ma zapisanych workspace'ów.
+  GetWorkspace() => (Workspace? workspace);
+  // Otwiera workspace w tym oknie (albo przełącza do już otwartej grupy).
+  OpenWorkspace(string id);
 };

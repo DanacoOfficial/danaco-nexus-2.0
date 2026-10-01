@@ -6,6 +6,7 @@
 
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
+#include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -15,7 +16,6 @@
 #include "chrome/browser/ui/side_panel/side_panel_entry_key.h"
 #include "chrome/browser/ui/side_panel/side_panel_registry.h"
 #include "chrome/browser/ui/views/side_panel/side_panel_web_ui_view.h"
-#include "components/vector_icons/vector_icons.h"
 #include "nexus/browser/ui/webui/sidebar/nexus_sidebar_ui.h"
 #include "nexus/grit/nexus_strings.h"
 #include "ui/actions/actions.h"
@@ -87,7 +87,7 @@ std::unique_ptr<actions::ActionItem> CreateNexusSidebarSidePanelAction(
       .SetText(l10n_util::GetStringUTF16(IDS_NEXUS_SIDEBAR_TITLE))
       .SetTooltipText(
           l10n_util::GetStringUTF16(IDS_NEXUS_SIDEBAR_SIDE_PANEL_TOOLTIP))
-      .SetImage(ui::ImageModel::FromVectorIcon(vector_icons::kFolderOpenIcon,
+      .SetImage(ui::ImageModel::FromVectorIcon(kDockToRightIcon,
                                                ui::kColorIcon))
       .SetProperty(actions::kActionItemPinnableKey,
                    std::underlying_type_t<actions::ActionPinnableState>(

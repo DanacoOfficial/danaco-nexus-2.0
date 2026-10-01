@@ -36,6 +36,9 @@ class NexusNewTabPageHandler : public nexus_newtab::mojom::PageHandler {
   void GetSearchEngineName(GetSearchEngineNameCallback callback) override;
   void Search(const std::string& query) override;
   void GetProfileKind(GetProfileKindCallback callback) override;
+  void AskAssistant(const std::string& prompt) override;
+  void GetWorkspace(GetWorkspaceCallback callback) override;
+  void OpenWorkspace(const std::string& id) override;
 
  private:
   void OnMostVisited(GetTilesCallback callback,

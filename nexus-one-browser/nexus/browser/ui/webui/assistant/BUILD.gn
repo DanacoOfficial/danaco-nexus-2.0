@@ -20,6 +20,16 @@ source_set("assistant") {
   ]
 }
 
+# Pytanie z nowej karty czekające na panel (ADR-0047); używa go także //nexus/browser/ui/webui/newtab:impl.
+source_set("prompt_queue") {
+  sources = [
+    "assistant_prompt_queue.cc",
+    "assistant_prompt_queue.h",
+  ]
+  public_deps = [ "//base" ]
+  deps = [ "//chrome/browser/profiles:profile" ]
+}
+
 source_set("impl") {
   sources = [
     "nexus_assistant_page_handler.cc",
@@ -30,6 +40,7 @@ source_set("impl") {
   deps = [
     ":assistant",
     ":mojo_bindings",
+    ":prompt_queue",
     "//base",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/ui/browser_window",

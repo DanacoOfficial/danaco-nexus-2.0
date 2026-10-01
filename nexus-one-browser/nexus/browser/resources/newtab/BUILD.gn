@@ -4,7 +4,12 @@ import("//ui/webui/resources/tools/build_webui.gni")
 
 build_webui("build") {
   grd_prefix = "nexus_newtab"
-  static_files = [ "nexus_newtab.html" ]
+  static_files = [
+    "figtree_bold.woff2",
+    "figtree_medium.woff2",
+    "nexus_newtab.html",
+    "nexus_symbol.svg",
+  ]
   ts_files = [
     "browser_proxy.ts",
     "newtab_app.css.ts",

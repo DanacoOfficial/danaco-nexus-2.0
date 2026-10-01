@@ -36,12 +36,27 @@ NexusNewTabUI::NexusNewTabUI(content::WebUI* web_ui)
       {"searchPlaceholder", IDS_NEXUS_NEWTAB_SEARCH_PLACEHOLDER},
       {"searchDisabled", IDS_NEXUS_NEWTAB_SEARCH_DISABLED},
       {"mostVisited", IDS_NEXUS_NEWTAB_MOST_VISITED},
-      {"shortcuts", IDS_NEXUS_NEWTAB_SHORTCUTS},
-      {"workspaces", IDS_NEXUS_WORKSPACES_TITLE},
-      {"history", IDS_NEXUS_NEWTAB_HISTORY},
-      {"bookmarks", IDS_NEXUS_NEWTAB_BOOKMARKS},
-      {"downloads", IDS_NEXUS_NEWTAB_DOWNLOADS},
-      {"settings", IDS_NEXUS_NEWTAB_SETTINGS},
+      {"modes", IDS_NEXUS_NEWTAB_MODES},
+      {"modeAsk", IDS_NEXUS_NEWTAB_MODE_ASK},
+      {"modeWeb", IDS_NEXUS_NEWTAB_MODE_WEB},
+      {"askPlaceholder", IDS_NEXUS_NEWTAB_ASK_PLACEHOLDER},
+      {"submit", IDS_NEXUS_NEWTAB_SUBMIT},
+      {"starters", IDS_NEXUS_NEWTAB_STARTERS},
+      {"starterSummarize", IDS_NEXUS_NEWTAB_STARTER_SUMMARIZE},
+      {"starterSummarizePrompt", IDS_NEXUS_NEWTAB_STARTER_SUMMARIZE_PROMPT},
+      {"starterTranslate", IDS_NEXUS_NEWTAB_STARTER_TRANSLATE},
+      {"starterTranslatePrompt", IDS_NEXUS_NEWTAB_STARTER_TRANSLATE_PROMPT},
+      {"starterEmail", IDS_NEXUS_NEWTAB_STARTER_EMAIL},
+      {"starterEmailPrompt", IDS_NEXUS_NEWTAB_STARTER_EMAIL_PROMPT},
+      {"starterPlan", IDS_NEXUS_NEWTAB_STARTER_PLAN},
+      {"starterPlanPrompt", IDS_NEXUS_NEWTAB_STARTER_PLAN_PROMPT},
+      {"cards", IDS_NEXUS_NEWTAB_CARDS},
+      {"workspaceCard", IDS_NEXUS_NEWTAB_WORKSPACE_CARD},
+      {"workspaceUntitled", IDS_NEXUS_NEWTAB_WORKSPACE_UNTITLED},
+      {"customize", IDS_NEXUS_NEWTAB_CUSTOMIZE},
+      {"showClock", IDS_NEXUS_NEWTAB_SHOW_CLOCK},
+      {"showTiles", IDS_NEXUS_NEWTAB_SHOW_TILES},
+      {"showCards", IDS_NEXUS_NEWTAB_SHOW_CARDS},
       {"profileBusiness", IDS_NEXUS_PROFILE_KIND_BUSINESS},
       {"profileFamily", IDS_NEXUS_PROFILE_KIND_FAMILY},
   };
@@ -51,6 +66,9 @@ NexusNewTabUI::NexusNewTabUI(content::WebUI* web_ui)
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ImgSrc,
       "img-src chrome://favicon2 chrome://resources 'self' data:;");
+  // Figtree znaku słownego z zasobów strony (ADR-0047).
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::FontSrc, "font-src 'self';");
   content::URLDataSource::Add(
       profile, std::make_unique<FaviconSource>(
                    profile, chrome::FaviconUrlFormat::kFavicon2));

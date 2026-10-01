@@ -9,7 +9,8 @@ nexus_side_panel_sources = [
 ]
 
 nexus_side_panel_deps = [
-  "//components/vector_icons",
+  "//chrome/app/vector_icons",
+  "//nexus/browser/ui/vector_icons",
   "//nexus/app:nexus_strings",
   "//nexus/browser/ui/webui/assistant",
   "//nexus/browser/ui/webui/sidebar",

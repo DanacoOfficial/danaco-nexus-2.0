@@ -8,12 +8,12 @@
 #include "content/public/browser/webui_config.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/receiver.h"
+#include "nexus/common/nexus_url_constants.h"
 #include "nexus/browser/ui/webui/newtab/nexus_newtab.mojom.h"
 #include "ui/webui/mojo_web_ui_controller.h"
 
 namespace nexus {
 
-inline constexpr char kNexusNewTabHost[] = "nexus-newtab";
 inline constexpr char kNexusNewTabURL[] = "chrome://nexus-newtab/";
 
 class NexusNewTabPageHandler;

@@ -59,6 +59,7 @@ export class NexusAssistantAppElement extends NexusAssistantAppElementBase {
       localMode_: {type: Boolean},
       localModels_: {type: Array},
       localModel_: {type: String},
+      draft_: {type: String},
     };
   }
 
@@ -72,6 +73,8 @@ export class NexusAssistantAppElement extends NexusAssistantAppElementBase {
   protected accessor localMode_: boolean = false;
   protected accessor localModels_: string[] = [];
   protected accessor localModel_: string = '';
+  // Treść pola wiadomości przekazana z nowej karty, zanim rozmowa była możliwa.
+  protected accessor draft_: string = '';
   private readonly proxy_ = AssistantBrowserProxy.getInstance();
 
   override async connectedCallback() {
@@ -96,8 +99,26 @@ export class NexusAssistantAppElement extends NexusAssistantAppElementBase {
       this.streaming_ = false;
       this.error_ = this.errorText_(code);
     });
+    router.onPromptQueued.addListener(() => {
+      void this.takePendingPrompt_();
+    });
     await this.refresh_();
     this.proxy_.showUi();
+    await this.takePendingPrompt_();
+  }
+
+  // Pytanie z nowej karty: wysyłane od razu, gdy rozmowa jest możliwa; bez konta i bez trybu lokalnego
+  // trafia do pola wiadomości, żeby nie zginęło po zalogowaniu.
+  private async takePendingPrompt_() {
+    const prompt = await this.proxy_.takePendingPrompt();
+    if (prompt === null) {
+      return;
+    }
+    if (this.isChatVisible_() && !this.streaming_) {
+      await this.send_(prompt, Task.kChat, false, null);
+      return;
+    }
+    this.draft_ = prompt;
   }
 
   private async refresh_() {
@@ -225,6 +246,7 @@ export class NexusAssistantAppElement extends NexusAssistantAppElementBase {
       return;
     }
     input.value = '';
+    this.draft_ = '';
     void this.send_(content, Task.kChat, false, null);
   }
 

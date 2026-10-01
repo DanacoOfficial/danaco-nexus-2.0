@@ -1,0 +1,148 @@
+diff --git a/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn b/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
+index d69f5af470..b6792ccfa7 100644
+--- a/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
++++ b/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
+@@ -38,6 +38,7 @@ if (!is_android) {
+       "//components/headless/console_message_logger",
+       "//components/javascript_dialogs",
+       "//components/page_load_metrics/browser",
++      "//nexus/common:url_constants",
+       "//components/printing/browser",
+       "//content/public/browser",
+       "//ui/base",
+diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
+index 9e27bdcb53..48642b7341 100644
+--- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
++++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
+@@ -92,6 +92,7 @@
+ #include "extensions/common/extension.h"
+ #include "extensions/common/extension_features.h"
+ #include "extensions/common/manifest_handlers/background_info.h"
++#include "nexus/common/nexus_url_constants.h"
+ #include "third_party/blink/public/common/manifest/manifest.h"
+ #include "third_party/blink/public/common/page/drag_operation.h"
+ #include "third_party/blink/public/common/security/protocol_handler_security_level.h"
+@@ -895,6 +896,14 @@ bool BrowserWebContentsDelegate::ShouldFocusLocationBarByDefault(
+       return false;
+     }
+ 
++    // Nexus One: strona nowej karty Nexus (chrome://newtab przepisane na
++    // chrome://nexus-newtab) sama ustawia fokus w polu „Zapytaj Nexus” /
++    // „Szukaj w sieci” (ADR-0047).
++    if (url.SchemeIs(content::kChromeUIScheme) &&
++        url.host() == nexus::kNexusNewTabHost) {
++      return false;
++    }
++
+     if ((url.SchemeIs(content::kChromeUIScheme) &&
+          url.host() == chrome::kChromeUINewTabHost) ||
+         (virtual_url.SchemeIs(content::kChromeUIScheme) &&
+diff --git a/chrome/browser/ui/color/BUILD.gn b/chrome/browser/ui/color/BUILD.gn
+index f3f7ea8c06..036b370ada 100644
+--- a/chrome/browser/ui/color/BUILD.gn
++++ b/chrome/browser/ui/color/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("//components/compose/features.gni")
+ import("//ui/base/ui_features.gni")
++import("//nexus/browser/ui/color/sources.gni")
+ 
+ assert(!is_ios, "Chromium/iOS shouldn't use anything in //chrome")
+ 
+@@ -46,6 +47,7 @@ source_set("mixers") {
+     "tab_strip_color_mixer.cc",
+     "tab_strip_color_mixer.h",
+   ]
++  sources += nexus_color_mixer_sources
+ 
+   configs += [ "//build/config/compiler:wexit_time_destructors" ]
+ 
+diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
+index 9698e807b1..36733163fe 100644
+--- a/chrome/browser/ui/color/chrome_color_mixers.cc
++++ b/chrome/browser/ui/color/chrome_color_mixers.cc
+@@ -22,6 +22,7 @@
+ #include "chrome/browser/ui/color/omnibox_color_mixer.h"
+ #include "chrome/browser/ui/color/product_specifications_color_mixer.h"
+ #include "chrome/browser/ui/color/tab_strip_color_mixer.h"
++#include "nexus/browser/ui/color/nexus_color_mixer.h"
+ #include "ui/color/color_provider_utils.h"
+ 
+ namespace {
+@@ -71,6 +72,9 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+   AddMaterialSidePanelColorMixer(provider, key);
+   AddMaterialTabStripColorMixer(provider, key);
+ 
++  // Nexus One: rama w barwach @nexus/tokens dla motywu domyślnego (ADR-0047).
++  nexus::AddNexusColorMixer(provider, key);
++
+   // Must be the last one in order to override other mixer colors.
+   AddNativeChromeColorMixer(provider, key);
+ 
+diff --git a/chrome/browser/ui/toolbar/toolbar_pref_names.cc b/chrome/browser/ui/toolbar/toolbar_pref_names.cc
+index d93b933b81..7e98cd0f30 100644
+--- a/chrome/browser/ui/toolbar/toolbar_pref_names.cc
++++ b/chrome/browser/ui/toolbar/toolbar_pref_names.cc
+@@ -33,6 +33,16 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+     }
+   }
+ 
++  // Nexus One: Panel Nexus i asystent przypięte domyślnie (ADR-0047).
++  for (actions::ActionId nexus_action :
++       {kActionSidePanelShowNexusSidebar, kActionSidePanelShowAssistant}) {
++    const std::optional<std::string>& nexus_action_name =
++        actions::ActionIdMap::ActionIdToString(nexus_action);
++    if (nexus_action_name.has_value()) {
++      default_pinned_actions.Append(nexus_action_name.value());
++    }
++  }
++
+   registry->RegisterListPref(prefs::kPinnedActions,
+                              std::move(default_pinned_actions),
+                              user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
+index 8c352a529d..76f387fc59 100644
+--- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
++++ b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
+@@ -1107,9 +1107,10 @@ void ExtensionsToolbarDesktop::UpdateContainerVisibility() {
+ }
+ 
+ bool ExtensionsToolbarDesktop::ShouldContainerBeVisible() const {
+-  // The container (and extensions-menu button) should not be visible if we have
+-  // no extensions.
+-  if (!toolbar_view_model_->HasAnyExtensions()) {
++  // Nexus One: w oknie przeglądarki przycisk rozszerzeń jest zawsze widoczny,
++  // także bez rozszerzeń (ADR-0047); w oknach aplikacji zostaje reguła Chromium.
++  if (!toolbar_view_model_->HasAnyExtensions() &&
++      display_mode_ != DisplayMode::kNormal) {
+     return false;
+   }
+ 
+diff --git a/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.cc b/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.cc
+index ffb1fdda20..0056b4adb6 100644
+--- a/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.cc
++++ b/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.cc
+@@ -68,7 +68,8 @@ TabStripComboButton::TabStripComboButton(BrowserWindowInterface* browser,
+           LayoutConstant::kVerticalTabStripFlatEdgeButtonPadding)));
+ 
+   std::unique_ptr<TabStripFlatEdgeButton> start_button;
+-  if (context_ == Context::kVerticalTabStrip) {
++  // Nexus One: menu zapisanych grup kart (Workspaces, ADR-0033) także w poziomym pasku kart (ADR-0047).
++  {
+     if (tab_groups::SavedTabGroupUtils::IsEnabledForProfile(
+             browser_->GetProfile())) {
+       start_button = CreateFlatEdgeButtonFor(kActionTabGroupsMenu,
+diff --git a/ui/webui/resources/tools/build_webui.gni b/ui/webui/resources/tools/build_webui.gni
+index 341c2953d0..ce6cdd0349 100644
+--- a/ui/webui/resources/tools/build_webui.gni
++++ b/ui/webui/resources/tools/build_webui.gni
+@@ -168,6 +168,9 @@ template("build_webui") {
+       "*.jpg",
+       "*.png",
+       "*.svg",
++
++      # Nexus One: kroje WOFF2 stron WebUI (ADR-0047) — pliki binarne, bez preprocesora.
++      "*.woff2",
+     ]
+     static_non_preprocessed_files =
+         filter_include(invoker.static_files, non_preprocessed_files_filter)

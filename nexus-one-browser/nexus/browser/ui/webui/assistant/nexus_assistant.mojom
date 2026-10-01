@@ -58,6 +58,9 @@ interface PageHandler {
   // Otwiera chrome://nexus-signin w nowej karcie.
   OpenSignIn();
 
+  // Pytanie odłożone przez stronę nowej karty („Zapytaj Nexus”, ADR-0047); odebrane znika z kolejki.
+  TakePendingPrompt() => (string? prompt);
+
   // Tryb lokalny (ADR-0030): Ollama na urządzeniu, bez konta i bez usług Nexus. Historia rozmowy jest
   // w pamięci strony i wraca w każdym wywołaniu (`history`), więc nic nie jest zapisywane poza urządzeniem.
   GetLocalModels() => (array<string> models, string? error);
@@ -70,4 +73,6 @@ interface Page {
   OnStreamDelta(string text);
   OnStreamDone(int32 input_tokens, int32 output_tokens, string finish_reason);
   OnStreamError(string code);
+  // Strona nowej karty odłożyła pytanie, gdy panel był już otwarty — panel odbiera je przez TakePendingPrompt.
+  OnPromptQueued();
 };
