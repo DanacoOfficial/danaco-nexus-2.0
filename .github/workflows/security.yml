@@ -1,4 +1,4 @@
-# Nexus One — bezpieczeństwo całego repozytorium: CodeQL (TypeScript, Go), sekrety w historii (gitleaks).
+# Nexus One — bezpieczeństwo całego repozytorium: analiza statyczna (semgrep), sekrety w historii (gitleaks).
 name: security
 
 on:
@@ -12,22 +12,20 @@ permissions:
   contents: read
 
 jobs:
-  codeql:
+  # CodeQL wymaga licencji GitHub Code Security dla repozytoriów prywatnych; analiza statyczna tymi samymi
+  # regułami semgrep co lokalny skan F10 (scripts/security-scan.sh), wyniki ERROR przerywają potok.
+  semgrep:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      security-events: write
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [javascript-typescript, go]
+    container:
+      image: semgrep/semgrep:1.177.0
     steps:
       - uses: actions/checkout@v5
-      - uses: github/codeql-action/init@v3
-        with:
-          languages: ${{ matrix.language }}
-          build-mode: none
-      - uses: github/codeql-action/analyze@v3
+      - name: Semgrep (ERROR)
+        run: >-
+          semgrep scan --config p/ci --config p/owasp-top-ten --config p/typescript --config p/nodejs
+          --config p/golang --severity ERROR --metrics off --error
+          --exclude chromium --exclude depot_tools --exclude node_modules --exclude dist --exclude coverage
+          --exclude '*.test.ts' --exclude test .
 
   gitleaks:
     runs-on: ubuntu-24.04

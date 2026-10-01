@@ -84,7 +84,7 @@ jobs:
           push: ${{ github.ref == 'refs/heads/main' }}
           tags: ghcr.io/danacogroup/nexus-assistant:${{ github.sha }}
       - name: Skan obrazu (Trivy)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.33.1
         with:
           image-ref: ghcr.io/danacogroup/nexus-assistant:${{ github.sha }}
           severity: HIGH,CRITICAL
