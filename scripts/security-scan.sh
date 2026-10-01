@@ -16,14 +16,15 @@ mkdir -p "$(dirname "${SEMGREP_SETTINGS_FILE}")"
 step() { printf '== %s\n' "$*"; }
 fail() { printf '!! %s\n' "$*"; status=1; }
 
+# Jedno repozytorium projektu (ADR-0052): sekrety w całej historii sprawdzane raz.
+step "gitleaks (historia repozytorium)"
+gitleaks git --config "${root}/scripts/gitleaks.toml" --no-banner --redact --report-format json \
+  --report-path "${out}/gitleaks.json" "${root}" > "${out}/gitleaks.log" 2>&1 \
+  || fail "gitleaks: wykryto sekrety w historii repozytorium"
+
 for repo in "${repos[@]}"; do
   dir="${root}/${repo}"
   [[ -d "${dir}" ]] || continue
-
-  step "gitleaks ${repo}"
-  gitleaks detect --source "${dir}" --config "${root}/scripts/gitleaks.toml" --no-banner --redact --report-format json \
-    --report-path "${out}/gitleaks-${repo}.json" > "${out}/gitleaks-${repo}.log" 2>&1 \
-    || fail "gitleaks: wykryto sekrety w ${repo}"
 
   if [[ -f "${dir}/pnpm-lock.yaml" ]]; then
     step "osv-scanner ${repo}"
@@ -64,6 +65,7 @@ for image in localhost/nexus-cloud:dev localhost/nexus-assistant:dev; do
     step "trivy ${image}"
     podman save "${image}" -o "${out}/${name}.tar" && \
       trivy image --input "${out}/${name}.tar" --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+        --ignorefile "${root}/.trivyignore.yaml" \
         > "${out}/trivy-${name}.log" 2>&1 || fail "trivy: podatności HIGH/CRITICAL w ${image}"
     rm -f "${out}/${name}.tar"
   fi
