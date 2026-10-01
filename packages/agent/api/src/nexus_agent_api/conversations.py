@@ -14,6 +14,7 @@ from sqlalchemy import delete, func, select, update
 from nexus import dopiski
 from nexus.agent import sesje_kodu
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
+from nexus.agent.runner import dane_odmowy
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
 from nexus.oidc.usluga import brak_kredytow, wymagaj_uslugi
@@ -277,6 +278,15 @@ def build_turns(
 ) -> list[dict[str, Any]]:
     """Składa historię Messages API w tury do wyświetlenia w czacie."""
     turns: list[dict[str, Any]] = []
+    # Odmowy dla konta próbnego (``browser_*``): po odświeżeniu czatu krok znów dostaje „Zobacz plany”.
+    odmowy: dict[str, dict[str, str]] = {}
+    for message in messages:
+        if message.kind != "tool_results":
+            continue
+        for block in message.content:
+            dane = None if block.get("is_error") else dane_odmowy(block)
+            if dane:
+                odmowy[str(block.get("tool_use_id", ""))] = dane
 
     def tura_agenta(message: Message) -> dict[str, Any]:
         """Tura agenta dla przebiegu wiadomości: ostatnia, jeśli to ten sam przebieg, inaczej nowa."""
@@ -334,19 +344,18 @@ def build_turns(
                 previous["items"].append({"kind": "thinking", "text": block["thinking"]})
             elif kind == "tool_use":
                 call = calls.get(block.get("id", ""))
-                previous["items"].append(
-                    {
-                        "kind": "tool",
-                        "tool_use_id": block.get("id"),
-                        "name": block.get("name"),
-                        "status": call.status if call else "done",
-                        "summary": call.summary if call else "",
-                        "duration_ms": call.duration_ms if call else 0,
-                        "files": [
-                            files[fid] for fid in (call.output_file_ids if call else []) if fid in files
-                        ],
-                    }
-                )
+                krok: dict[str, Any] = {
+                    "kind": "tool",
+                    "tool_use_id": block.get("id"),
+                    "name": block.get("name"),
+                    "status": call.status if call else "done",
+                    "summary": call.summary if call else "",
+                    "duration_ms": call.duration_ms if call else 0,
+                    "files": [files[fid] for fid in (call.output_file_ids if call else []) if fid in files],
+                }
+                if dane := odmowy.get(str(block.get("id", ""))):
+                    krok["data"] = dane
+                previous["items"].append(krok)
     present = {turn["run_id"] for turn in turns if turn["type"] == "assistant"}
     for run_id, run in runs.items():
         if str(run_id) in present or run.status == "done":

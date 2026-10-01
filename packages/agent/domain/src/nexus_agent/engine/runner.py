@@ -725,6 +725,26 @@ def result_text(block: dict[str, Any]) -> str:
     )
 
 
+#: Pola wyniku narzędzia, które trafiają do czatu obok podsumowania (kod odmowy i cel przejścia do planów).
+POLA_ODMOWY = ("kod", "plany")
+KOD_ODMOWY_GOSCIA = "gosc"
+
+
+def dane_odmowy(block: dict[str, Any]) -> dict[str, str] | None:
+    """Kod i cel przejścia z wyniku odmowy dla konta próbnego (``browser_*``), inaczej ``None``.
+
+    Czat pokazuje przy takim kroku przycisk „Zobacz plany”; reszta wyniku zostaje po stronie serwera.
+    """
+    try:
+        payload = json.loads(result_text(block))
+    except (json.JSONDecodeError, TypeError):
+        return None
+    wynik = payload.get("result") if isinstance(payload, dict) else None
+    if not isinstance(wynik, dict) or wynik.get("kod") != KOD_ODMOWY_GOSCIA:
+        return None
+    return {pole: str(wynik[pole]) for pole in POLA_ODMOWY if isinstance(wynik.get(pole), str)}
+
+
 def parse_tool_result(block: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
     """Podsumowanie i pliki wynikowe z bloku ``tool_result`` narzędzia Nexusa."""
     content = block.get("content")
@@ -1866,6 +1886,7 @@ class AgentRunner:
                 continue
             status = "error" if block.get("is_error") else "done"
             files: list[dict[str, Any]] = []
+            dane: dict[str, str] | None = None
             if call.agent:
                 text = result_text(block)
                 if not block.get("is_error") and BACKGROUND_AGENT_MARKER in text.lower():
@@ -1879,9 +1900,10 @@ class AgentRunner:
                 summary = agent_output(text) or _status_text(status)
             elif call.mcp:
                 summary, files = parse_tool_result(block)
+                dane = None if block.get("is_error") else dane_odmowy(block)
             else:
                 summary = builtin_summary(call.name, block)
-            await self._finish_call(state, tool_use_id, status, summary, files)
+            await self._finish_call(state, tool_use_id, status, summary, files, dane)
             if call.mcp:
                 stored.append({**block, "content": strip_images(block.get("content"))})
             else:
@@ -1890,7 +1912,13 @@ class AgentRunner:
             await self._append(state, "user", "tool_results", stored, {})
 
     async def _finish_call(
-        self, state: _RunState, tool_use_id: str, status: str, summary: str, files: list[dict[str, Any]]
+        self,
+        state: _RunState,
+        tool_use_id: str,
+        status: str,
+        summary: str,
+        files: list[dict[str, Any]],
+        dane: dict[str, str] | None = None,
     ) -> None:
         call = state.calls.pop(tool_use_id)
         duration = int((time.monotonic() - call.started) * 1000)
@@ -1920,6 +1948,8 @@ class AgentRunner:
             "files": files,
             "duration_ms": duration,
         }
+        if dane:
+            data["data"] = dane
         if call.parent is not None:
             data["parent_tool_use_id"] = call.parent
         await self.emit(state.run_id, "tool.finished", data)
