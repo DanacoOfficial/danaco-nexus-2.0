@@ -160,7 +160,14 @@ i `docs/architektura/NEXUS-ONE-OIDC.md` w repozytorium Nexusa
   zapasowej** (klaster Nexusa nie ma procedury kopii — decyzja właściciela).
 - Ograniczenia: `prompt=login` i `max_age` ignorowane; otwarty strumień SSE nie wygasa z tokenem.
 
-## 8. Współpraca
+## 8. Serwer Sync Nexus One (przedsionek działa)
+
+Od 01.10.2026: `nexus-one-sync-przedsionek` na 127.0.0.1:8970 (`nexus-infra/sync/README.md`), tryb Sync
+`nexus-account` — tokeny weryfikowane lokalnie przez JWKS przedsionka, `aud=nexus-one-sync`, zakres `nexus.sync`,
+`sub` jako identyfikator danych; `POST /wewnetrzne/konta/<sub>/usun` z `X-Nexus-One-Sekret` (idempotentne, 204).
+Sprawdzone przez Caddy: `/nexus-one/sync/health/ready` 200, `/v1/sync/command` bez tokenu 401, `/wewnetrzne/*` 404.
+
+## 9. Współpraca
 
 1. Nexus potwierdza lub poprawia kontrakt (odpowiedź na wiadomość sesji Nexus One).
 2. Nexus wdraża punkty z rozdz. 2 i 4 na przedsionku `test.danaco-nexus.pl` i podaje ścieżki.

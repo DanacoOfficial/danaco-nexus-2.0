@@ -51,8 +51,8 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 
 ## Następny krok
 
-1. Integracja z Nexusem (ADR-0042), E1 jest na przedsionku `test.danaco-nexus.pl`: serwer Sync na 127.0.0.1:8970
-   (JWKS przedsionka, `aud=nexus-one-sync`, baza `nexus_one_sync_test`, `X-Nexus-One-Sekret`), logowanie
+1. Integracja z Nexusem (ADR-0042), E1 jest na przedsionku `test.danaco-nexus.pl`; serwer Sync działa na 127.0.0.1:8970
+   (`nexus-one-sync-przedsionek`, 01.10). Dalej: logowanie
    przeglądarki przez `/oauth/authorize` (PKCE, `device_id`), asystent na `/api/conversations` + SSE z odpowiedzią
    w polu nowej karty i banerem 402.
 2. Pomiar NF-2 (FCP nowej karty) na `linux_x64_perf` przy wolnym hoście.
