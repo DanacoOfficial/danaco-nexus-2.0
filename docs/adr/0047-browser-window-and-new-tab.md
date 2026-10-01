@@ -38,6 +38,23 @@ wariant „centrum dowodzenia” z siatką widżetów jako przeładowany.
 
 Element bez źródła danych nie jest wyświetlany (brak atrap).
 
+## Wdrożenie (01.10.2026)
+
+- Rama: `nexus/browser/ui/color/nexus_color_mixer.cc` (łatka 0014) na `nexus_theme_tokens.h`
+  (`scripts/import-design-tokens.sh`); tylko motyw domyślny — motyw, kolor użytkownika, GTK/Qt, wysoki kontrast
+  i incognito zostają przy barwach Chromium.
+- Pasek narzędzi: Panel Nexus (`kDockToRightIcon`) i asystent przypięte domyślnie (`kPinnedActions`); ikona
+  asystenta to jednobarwny sygnet — kafel z wyciętym „o” i punktem, bo sam pierścień z punktem przy 20 dp
+  czytał się jak przycisk „Odśwież”. Przycisk rozszerzeń widoczny także bez rozszerzeń (okno przeglądarki).
+- Workspaces: przycisk menu zapisanych grup kart Chromium (STG „everything menu”) włączony także w poziomym
+  pasku kart — ikona zamiast etykiety z nazwą workspace'u z makiety.
+- Nowa karta: „Zapytaj Nexus” odkłada pytanie dla panelu asystenta (`AssistantPromptQueue`) i otwiera panel;
+  odpowiedź w polu po E1. Podpowiedzi wstawiają początek pytania do pola: „Streść tekst”, „Przetłumacz”,
+  „Napisz e-mail”, „Zaplanuj dzień” (zamiast „Streść kartę” i „Nowa notatka” z makiety — na nowej karcie nie ma
+  strony do streszczenia, a notatki przechodzą na chmurę Nexusa w E2). „Szukaj w Cloud”, karty Notatka, Cloud
+  i „Następne” oraz pogoda — nie są wyświetlane do czasu źródeł danych (tabela wyżej). Fokus startowy ma pole
+  strony, nie omniboks. Znak słowny Figtree (WOFF2) z `@nexus/brand`.
+
 ## Konsekwencje
 
 - Nowe łatki: mikser kolorów ramy, domyślne przypięcia i akcja asystenta, przełącznik Workspaces w pasku kart.
