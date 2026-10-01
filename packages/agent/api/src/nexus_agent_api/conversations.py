@@ -113,6 +113,13 @@ def _database(request: Request) -> Database:
     return request.app.state.database
 
 
+def _czas_incognito(request: Request, rozmowa: Conversation) -> dict[str, int]:
+    """Po ilu minutach bez aktywności rozmowa incognito znika (dla oznaczenia trybu w kliencie)."""
+    if not rozmowa.incognito:
+        return {}
+    return {"incognito_bezczynnosc_min": max(1, request.app.state.settings.incognito_bezczynnosc_min)}
+
+
 def _opis_rozmowy(rozmowa: Conversation, active: bool) -> dict[str, Any]:
     """Pozycja rozmowy na liście i w odpowiedzi na jej utworzenie."""
     return {
@@ -178,7 +185,7 @@ async def create_conversation(
     )
     async with _database(request).session() as session:
         session.add(conversation)
-    return _opis_rozmowy(conversation, False)
+    return _opis_rozmowy(conversation, False) | _czas_incognito(request, conversation)
 
 
 @router.patch("/{conversation_id}")
@@ -443,7 +450,7 @@ async def get_conversation(
         "turns": build_turns(list(messages), zalaczniki, calls, runs),
         "files": list(files.values()),
         "active_run": {"id": str(active.id), "status": active.status} if active else None,
-    }
+    } | _czas_incognito(request, conversation)
 
 
 def _attachment_manifest(records: list[StoredFile]) -> str:
