@@ -1,0 +1,91 @@
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+  timingSafeEqual,
+} from 'node:crypto';
+
+/**
+ * Koperta szyfrowania pól wrażliwych: [wersja 1 B][długość kid 1 B][kid][IV 12 B][tag 16 B][szyfrogram].
+ * Identyfikator klucza w kopercie pozwala dodać nowy klucz (szyfruje on nowe dane) i deszyfrować stare,
+ * dopóki re-szyfrowanie nie zakończy rotacji.
+ */
+const ENVELOPE_VERSION = 1;
+
+export interface DataKey {
+  readonly id: string;
+  readonly key: Buffer;
+}
+
+export class FieldCipher {
+  private readonly keys: Map<string, Buffer>;
+  private readonly active: DataKey;
+
+  constructor(keys: readonly DataKey[]) {
+    const [first] = keys;
+    if (first === undefined) throw new Error('Wymagany co najmniej jeden klucz szyfrowania danych');
+    for (const key of keys) {
+      if (key.key.length !== 32) throw new Error(`Klucz ${key.id} musi mieć 32 bajty`);
+    }
+    this.active = first;
+    this.keys = new Map(keys.map((key) => [key.id, key.key]));
+  }
+
+  encrypt(plaintext: Buffer, associatedData: string): Buffer {
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', this.active.key, iv);
+    cipher.setAAD(Buffer.from(associatedData));
+    const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
+    const kid = Buffer.from(this.active.id);
+    return Buffer.concat([
+      Buffer.from([ENVELOPE_VERSION, kid.length]),
+      kid,
+      iv,
+      cipher.getAuthTag(),
+      ciphertext,
+    ]);
+  }
+
+  /** `associatedData` wiąże szyfrogram z właścicielem (np. `totp:<userId>`) — przeniesienie wartości do innego rekordu nie przejdzie weryfikacji. */
+  decrypt(envelope: Buffer, associatedData: string): Buffer {
+    if (envelope[0] !== ENVELOPE_VERSION) throw new Error('Nieznana wersja koperty szyfrowania');
+    const kidLength = envelope[1] ?? 0;
+    const kid = envelope.subarray(2, 2 + kidLength).toString();
+    const key = this.keys.get(kid);
+    if (key === undefined) throw new Error(`Brak klucza szyfrowania ${kid}`);
+    const offset = 2 + kidLength;
+    // Stała długość znacznika: obcięta koperta nie może przejść weryfikacji krótszym znacznikiem.
+    const decipher = createDecipheriv('aes-256-gcm', key, envelope.subarray(offset, offset + 12), {
+      authTagLength: 16,
+    });
+    decipher.setAAD(Buffer.from(associatedData));
+    decipher.setAuthTag(envelope.subarray(offset + 12, offset + 28));
+    return Buffer.concat([decipher.update(envelope.subarray(offset + 28)), decipher.final()]);
+  }
+
+  keyIdOf(envelope: Buffer): string {
+    return envelope.subarray(2, 2 + (envelope[1] ?? 0)).toString();
+  }
+
+  get activeKeyId(): string {
+    return this.active.id;
+  }
+}
+
+/** Tokeny jednorazowe (e-mail, refresh, kody zapasowe) przechowujemy jako SHA-256 — kradzież bazy nie ujawnia tokenów. */
+export function sha256(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+export function randomToken(bytes = 32): string {
+  return randomBytes(bytes).toString('base64url');
+}
+
+export function safeEqual(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+export const FIELD_CIPHER = Symbol('FIELD_CIPHER');
