@@ -23,6 +23,7 @@ Environment=NEXUS_ISSUER=@WYSTAWCA@
 Environment=NEXUS_JWKS_URL=@JWKS@
 Environment=NEXUS_TOKEN_URL=@TOKEN@
 Environment=NEXUS_USERINFO_URL=@USERINFO@
+Environment=NEXUS_REVOKE_URL=@REVOKE@
 Environment=NEXUS_ONE_SYNC_SEKRET_FILE=@SEKRET@
 Environment=LOG_LEVEL=info
 ExecStart=/danaco/programy/kod/node/bin/node dist/sync-main.js
