@@ -1,6 +1,0 @@
-* @danaco/nexus-backend
-/service/src/auth/ @danaco/nexus-backend @danaco/nexus-security
-/service/src/scanning/ @danaco/nexus-backend @danaco/nexus-security
-/service/src/shares/ @danaco/nexus-backend @danaco/nexus-security
-/service/src/backups/ @danaco/nexus-backend @danaco/nexus-browser
-/.github/ @danaco/nexus-devops

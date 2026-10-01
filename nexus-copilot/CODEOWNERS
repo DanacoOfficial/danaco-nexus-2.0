@@ -1,6 +1,0 @@
-* @danaco/nexus-backend
-/service/src/providers/ @danaco/nexus-backend @danaco/nexus-ai
-/service/src/gateway/ @danaco/nexus-backend @danaco/nexus-ai
-/service/src/keys/ @danaco/nexus-backend @danaco/nexus-security
-/service/src/auth/ @danaco/nexus-backend @danaco/nexus-security
-/.github/ @danaco/nexus-devops
