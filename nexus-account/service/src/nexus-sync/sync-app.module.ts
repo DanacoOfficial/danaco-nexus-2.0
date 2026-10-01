@@ -7,6 +7,7 @@ import { DatabaseModule } from '../database/database.module.js';
 import { RateLimiter } from '../rate-limit/rate-limiter.js';
 import { SyncService } from '../sync/sync.service.js';
 import type { SyncConfig } from './config.js';
+import { GaiaBridgeController } from './gaia-bridge.controller.js';
 import { InternalController } from './internal.controller.js';
 import { MemoryRateLimiter } from './memory-rate-limiter.js';
 import { NexusSyncController } from './nexus-sync.controller.js';
@@ -31,7 +32,7 @@ export class SyncCoreModule {
 
 /**
  * Tryb serwera Sync Nexus One (ADR-0042): wyłącznie protokół Chromium Sync na tokenach Danaco Nexus,
- * wywołania wewnętrzne Nexusa i sondy zdrowia. Konta, płatności i pozostałe moduły Nexus Account
+ * warstwa zgodności tokenów Chromium z OIDC Nexusa (ADR-0050), wywołania wewnętrzne Nexusa i sondy zdrowia. Konta, płatności i pozostałe moduły Nexus Account
  * w tym trybie się nie uruchamiają.
  */
 @Module({})
@@ -40,7 +41,12 @@ export class SyncAppModule {
     return {
       module: SyncAppModule,
       imports: [SyncCoreModule.forRoot(config, logger), DatabaseModule],
-      controllers: [SyncHealthController, NexusSyncController, InternalController],
+      controllers: [
+        SyncHealthController,
+        NexusSyncController,
+        InternalController,
+        GaiaBridgeController,
+      ],
       providers: [
         { provide: RateLimiter, useValue: new MemoryRateLimiter() },
         nexusJwksFactory,
