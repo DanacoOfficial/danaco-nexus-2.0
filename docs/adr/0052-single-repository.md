@@ -15,7 +15,7 @@ repozytorium na GitHubie.
 - Repozytorium `nexus-one1` obejmuje wszystkie komponenty. Historia każdego komponentu jest zachowana:
   przepisana do jego podkatalogu (`git filter-repo --to-subdirectory-filter`) i scalona
   (`--allow-unrelated-histories`); pliki komponentów pozostały w tych samych ścieżkach.
-- Zdalne repozytorium: prywatne repozytorium organizacji `DanacoGroup` na GitHubie, gałąź `main`.
+- Zdalne repozytorium: prywatne `https://github.com/DanacoGroup/nexus-one`, gałąź `main`.
 - CI w `.github/workflows/`: potok na komponent, uruchamiany zmianami w jego katalogu; `security.yml`
   (CodeQL, gitleaks) dla całego repozytorium; `release-linux.yml` uruchamiany ręcznie.
 - Skrypt wydań serwera Sync (`nexus-infra/sync/wydanie.sh`) klonuje całe repozytorium.

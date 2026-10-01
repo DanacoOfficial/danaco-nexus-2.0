@@ -19,7 +19,8 @@ design system i infrastruktura. Zlecenie: pełna realizacja produkcyjna (bez MVP
 
 ## Układ
 
-Jedno repozytorium git całego projektu (ADR-0052), zdalne: GitHub `DanacoGroup`. CI: `.github/workflows/`
+Jedno repozytorium git całego projektu (ADR-0052), zdalne: `https://github.com/DanacoGroup/nexus-one`
+(push przez `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push`). CI: `.github/workflows/`
 (potok na komponent, uruchamiany zmianami w jego katalogu).
 
 | Katalog | Rola | Git |
