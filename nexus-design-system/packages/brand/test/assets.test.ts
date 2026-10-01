@@ -79,10 +79,10 @@ describe('buildAssetPlan', () => {
 describe('kompozycje', () => {
   it('logo poziome zawiera nazwę z escapowaniem', () => {
     expect(lockupSvg(sources.symbol, 'light', 'A & B')).toContain('> &amp; b</tspan>');
-    expect(lockupSvg(sources.symbol, 'light', 'Solo')).not.toContain('font-weight="700"');
+    expect(lockupSvg(sources.symbol, 'light', 'Solo')).not.toContain('font-weight="500"');
     const dark = lockupSvg(sources.symbol, 'dark');
-    expect(dark).toContain('<tspan font-weight="500" fill="#9A9EA9">nexus</tspan>');
-    expect(dark).toContain('<tspan font-weight="700" fill="#F9FAFE"> one</tspan>');
+    expect(dark).toContain('<tspan font-weight="700" fill="#F9FAFE">nexus</tspan>');
+    expect(dark).toContain('<tspan font-weight="500" fill="#9A9EA9"> one</tspan>');
     expect(dark).toContain('letter-spacing="-1.4"');
   });
   it('ekran powitalny dodaje hasło tylko gdy podane', () => {

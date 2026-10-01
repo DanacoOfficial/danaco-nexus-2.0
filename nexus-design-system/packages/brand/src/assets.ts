@@ -6,7 +6,7 @@ import { renderPng } from './raster.ts';
 import { embedSvg } from './svg.ts';
 
 export interface BrandSources {
-  /** Sygnet pełnobarwny; kafel Aurora nie zależy od motywu (motyw zmienia wyłącznie barwy napisu). */
+  /** Sygnet pełnobarwny; kafel Laguna nie zależy od motywu (motyw zmienia wyłącznie barwy napisu). */
   readonly symbol: string;
   /** Rysunek sygnetu na siatce 16 px — dla rastrów do 24 px włącznie. */
   readonly symbolSmall: string;

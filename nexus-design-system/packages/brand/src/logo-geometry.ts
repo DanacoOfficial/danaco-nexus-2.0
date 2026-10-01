@@ -1,6 +1,6 @@
 /**
- * Geometria sygnetu Nexus One w systemie znaku Danaco Nexus (ADR-0019): kafel-superelipsa n = 4,6
- * wypełniony gradientem Aurora 135° z blaskiem, biały glif o grubości 12 j. z półkolistymi zakończeniami
+ * Geometria sygnetu Nexus One w systemie znaku Danaco Nexus (ADR-0046): kafel-superelipsa n = 4,6
+ * wypełniony gradientem Laguna 135° z blaskiem, biały glif o grubości 12 j. z półkolistymi zakończeniami
  * i punkt r 6,5 j. Pole `viewBox="0 0 84 84"` = kafel od krawędzi do krawędzi (siatka 96 j. minus margines 6).
  * Pliki w `logo/final` i `logo/directions` generuje `scripts/generate-logo.ts`; ręczna edycja jest zabroniona.
  */
@@ -16,7 +16,15 @@ export const AURORA_STOPS = [
   [1, '#3BA7FF'],
 ] as const;
 
-export type DirectionName = 'arch-one' | 'tab' | 'orbit' | 'monogram';
+/** Przystanki gradientu Laguna — własny gradient Nexus One; Iris na końcu wiąże go z Aurorą rodziny. */
+export const LAGUNA_STOPS = [
+  [0, '#16DDAB'],
+  [0.4, '#12A4C9'],
+  [0.75, '#1761FF'],
+  [1, '#5932FF'],
+] as const;
+
+export type DirectionName = 'satellite' | 'arch-one' | 'tab' | 'orbit' | 'monogram';
 
 export interface Glyph {
   /** Kontury glifu (wszystkie zgodnie z ruchem wskazówek zegara). */
@@ -51,11 +59,53 @@ export function superellipsePath(
 
 const DOT = 'M35.5 41A6.5 6.5 0 1 0 48.5 41A6.5 6.5 0 1 0 35.5 41Z';
 
+const polar = (cx: number, cy: number, radius: number, degrees: number) => {
+  const angle = (degrees * Math.PI) / 180;
+  return { x: round(cx + radius * Math.cos(angle)), y: round(cy + radius * Math.sin(angle)) };
+};
+const point = (cx: number, cy: number, radius: number, degrees: number) => {
+  const { x, y } = polar(cx, cy, radius, degrees);
+  return `${x} ${y}`;
+};
+
 /**
- * Glify kierunków. Środek łuku (42; 41) — 1 j. nad środkiem kafla, jak w znaku Danaco Nexus;
+ * Pierścień „o” z przerwą i punktem w przerwie. Oś R `axis`, grubość `2 × cap` (półkoliste zakończenia r `cap`),
+ * punkt r `dot` na osi pod kątem `gapAngle` (0° = godz. 3, kąty rosną zgodnie z ruchem wskazówek zegara),
+ * odstęp `clearance` między zakończeniem a punktem. Kontury zgodnie z ruchem wskazówek zegara, bez nakładania.
+ */
+export function satellitePath(
+  cx: number,
+  cy: number,
+  axis: number,
+  cap: number,
+  dot: number,
+  clearance: number,
+  gapAngle: number,
+): string {
+  const half = (2 * Math.asin((cap + clearance + dot) / (2 * axis)) * 180) / Math.PI;
+  const start = gapAngle + half;
+  const end = gapAngle + 360 - half;
+  const outer = axis + cap;
+  const inner = axis - cap;
+  const ring =
+    `M${point(cx, cy, outer, start)}A${outer} ${outer} 0 1 1 ${point(cx, cy, outer, end)}` +
+    `A${cap} ${cap} 0 0 1 ${point(cx, cy, inner, end)}` +
+    `A${inner} ${inner} 0 1 0 ${point(cx, cy, inner, start)}` +
+    `A${cap} ${cap} 0 0 1 ${point(cx, cy, outer, start)}Z`;
+  const { x, y } = polar(cx, cy, axis, gapAngle);
+  const circle = `M${round(x - dot)} ${y}A${dot} ${dot} 0 1 1 ${round(x + dot)} ${y}A${dot} ${dot} 0 1 1 ${round(x - dot)} ${y}Z`;
+  return ring + circle;
+}
+
+/**
+ * Glify kierunków. `satellite` (wybrany, ADR-0046): „o” na osi R 19 jak łuk znaku macierzystego (krawędzie R 25
+ * i R 13), przerwa na 45° (godz. 1:30) z punktem r 6,5 rodziny, odstęp 3,5 j. Pozostałe — kierunki z ADR-0019.
+ * Środek łuku (42; 41) — 1 j. nad środkiem kafla, jak w znaku Danaco Nexus;
  * oś łuku R 19, krawędzie R 25 i R 13, nogi 17–29 i 55–67.
  */
 export const GLYPHS: Record<DirectionName, Glyph> = {
+  // „o” przeglądarki jako orbita, punkt Nexusa (AI) jako satelita w jej przerwie.
+  satellite: { path: satellitePath(42, 42, 19, 6, 6.5, 3.5, -45), fillRule: 'evenodd' },
   // Łuk znaku Danaco Nexus, punkt wydłużony w pionową „jedynkę” do linii stóp: n + 1 = nexus one.
   'arch-one': {
     path:
@@ -91,19 +141,17 @@ export const GLYPHS: Record<DirectionName, Glyph> = {
 
 /**
  * Rysunek sygnetu dla 16 px (favicon, najmniejsze ikony systemowe) na siatce pikseli, jak favicon znaku
- * Danaco Nexus: kafel n = 3,6, łuk i „jedynka” po 2 px, odstępy po 2 px, środek łuku (8; 8).
- * Zmniejszony sygnet wzorcowy rozmywa odstępy 7 j. do ułamków piksela.
+ * Danaco Nexus: kafel n = 3,6, pierścień grubości 2 px na osi R 4 (krawędzie 5 i 3 px) ze środkiem przesuniętym
+ * w lewo w dół, punkt r 1,35 px w przerwie z odstępem 1,4 px. Zmniejszony sygnet wzorcowy zlewa punkt z pierścieniem.
  */
 export function smallSymbolSvg(): string {
   const tile = superellipsePath(16, 3.6);
-  const glyph =
-    'M3 12V8A5 5 0 0 1 13 8V12A1 1 0 0 1 11 12V8A3 3 0 0 0 5 8V12A1 1 0 0 1 3 12Z' +
-    'M7 8A1 1 0 0 1 9 8V12A1 1 0 0 1 7 12Z';
+  const glyph = satellitePath(7.25, 8.75, 4, 1, 1.35, 1.4, -45);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Nexus One">${defs('n16')}<path fill="url(#n16a)" d="${tile}"/><path fill="url(#n16b)" d="${tile}"/><path fill="#FFFFFF" fill-rule="evenodd" d="${glyph}"/></svg>\n`;
 }
 
 function defs(prefix: string): string {
-  const stops = AURORA_STOPS.map(
+  const stops = LAGUNA_STOPS.map(
     ([offset, color]) => `<stop offset="${offset}" stop-color="${color}"/>`,
   ).join('');
   return `<defs><linearGradient id="${prefix}a" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient><radialGradient id="${prefix}b" cx="0.25" cy="0.12" r="0.75"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>`;
@@ -111,7 +159,7 @@ function defs(prefix: string): string {
 
 const OPEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TILE_SIZE} ${TILE_SIZE}" role="img" aria-label="Nexus One">`;
 
-/** Sygnet pełnobarwny: kafel Aurora z blaskiem i białym glifem. Kafel nie zależy od motywu. */
+/** Sygnet pełnobarwny: kafel Laguna z blaskiem i białym glifem. Kafel nie zależy od motywu. */
 export function colorSymbolSvg(glyph: Glyph): string {
   const tile = superellipsePath();
   return `${OPEN}${defs('n1')}<path fill="url(#n1a)" d="${tile}"/><path fill="url(#n1b)" d="${tile}"/><path fill="#FFFFFF" fill-rule="${glyph.fillRule}" d="${glyph.path}"/></svg>\n`;

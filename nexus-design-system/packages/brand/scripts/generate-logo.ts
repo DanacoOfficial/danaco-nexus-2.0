@@ -10,8 +10,8 @@ import {
   type DirectionName,
 } from '../src/logo-geometry.ts';
 
-/** Kierunek wybrany w ADR-0019. */
-const CHOSEN: DirectionName = 'arch-one';
+/** Kierunek wybrany w ADR-0046 (zastępuje arch-one z ADR-0019). */
+const CHOSEN: DirectionName = 'satellite';
 
 const logoDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'logo');
 const directionsDir = join(logoDir, 'directions');

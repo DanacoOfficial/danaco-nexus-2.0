@@ -3,8 +3,8 @@ import { embedSvg } from './svg.ts';
 export type BrandTheme = 'light' | 'dark';
 
 /**
- * Barwy układów logo wg znaku Danaco Nexus: `umbrella` — słowo marki parasolowej („nexus”, Medium 500),
- * `text` — nazwa produktu („one”, Bold 700), `muted` — hasło. Kontrast: `docs/brand.md` pakietu.
+ * Barwy układów logo wg rodziny Danaco Nexus (jak Nexus Mail, ADR-0046): `text` — słowo marki „nexus” (Bold 700),
+ * `umbrella` — nazwa produktu („one”, Medium 500, rola słowa „danaco” w znaku macierzystym), `muted` — hasło.
  */
 const PALETTE = {
   light: {
@@ -29,15 +29,15 @@ const FONT = 'font-family="Figtree"';
 /** Światło −25/1000 em jak w logotypie Danaco Nexus. */
 const tracking = (fontSize: number) => `letter-spacing="${-(fontSize * 0.025).toFixed(2)}"`;
 
-/** Napis małymi literami: pierwsze słowo w wadze Medium i barwie marki parasolowej, reszta Bold. */
+/** Napis małymi literami: słowo marki „nexus” Bold w barwie tekstu, nazwa produktu Medium w barwie drugorzędnej. */
 function wordmark(name: string, theme: BrandTheme): string {
   const colors = PALETTE[theme];
-  const [umbrella = '', ...rest] = name.toLowerCase().split(' ');
+  const [brand = '', ...rest] = name.toLowerCase().split(' ');
   const product =
     rest.length === 0
       ? ''
-      : `<tspan font-weight="700" fill="${colors.text}"> ${escapeXml(rest.join(' '))}</tspan>`;
-  return `<tspan font-weight="500" fill="${colors.umbrella}">${escapeXml(umbrella)}</tspan>${product}`;
+      : `<tspan font-weight="500" fill="${colors.umbrella}"> ${escapeXml(rest.join(' '))}</tspan>`;
+  return `<tspan font-weight="700" fill="${colors.text}">${escapeXml(brand)}</tspan>${product}`;
 }
 
 function escapeXml(text: string): string {
