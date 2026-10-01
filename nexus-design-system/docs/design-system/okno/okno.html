@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Nexus One — makieta okna</title>
+<link rel="stylesheet" href="file:///danaco/nexus-one1/nexus-design-system/packages/tokens/dist/css/tokens.css">
+<style>
+@font-face { font-family: 'Inter Variable'; src: url('file:///danaco/nexus-one1/nexus-design-system/packages/brand/fonts/InterVariable.ttf'); font-weight: 100 900; }
+@font-face { font-family: 'Figtree'; src: url('file:///danaco/nexus-one1/nexus-design-system/packages/brand/fonts/Figtree-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Figtree'; src: url('file:///danaco/nexus-one1/nexus-design-system/packages/brand/fonts/Figtree-Medium.ttf'); font-weight: 500; }
+:root { --laguna: linear-gradient(135deg, #16DDAB 0%, #12A4C9 40%, #1761FF 75%, #5932FF 100%); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1440px; height: 900px; overflow: hidden; }
+body { font-family: var(--nx-font-family-sans); font-size: 13px; color: var(--nx-fg-default); background: var(--nx-bg-canvas); }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Rama: pasek kart 40 px + pasek narzędzi 46 px = 86 px (zasada 1: ≤ 88 px) */
+.frame { background: var(--nx-bg-canvas); }
+.tabstrip { height: 40px; display: flex; align-items: flex-end; gap: 4px; padding: 0 8px 0 8px; }
+.ws { height: 30px; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 8px; border-radius: var(--nx-radius-md); color: var(--nx-fg-muted); font-weight: 500; font-size: 12px; }
+.ws .dot { width: 8px; height: 8px; border-radius: 50%; background: #12A4C9; }
+.ws:hover, .ws.on { background: var(--nx-bg-subtle); }
+.sep { width: 1px; height: 18px; background: var(--nx-border-default); margin: 0 4px 11px; }
+.tab { width: 220px; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 10px 10px 0 0; color: var(--nx-fg-muted); position: relative; }
+.tab.active { background: var(--nx-bg-surface); color: var(--nx-fg-default); box-shadow: 0 -1px 0 var(--nx-border-default); }
+.tab .t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab .x { opacity: .6; width: 14px; height: 14px; }
+.tab:not(.active):not(:last-of-type)::after { content: ''; position: absolute; right: -2px; top: 10px; height: 14px; width: 1px; background: var(--nx-border-default); }
+.fav { width: 16px; height: 16px; border-radius: 4px; flex: none; }
+.newtab { width: 30px; height: 30px; margin-bottom: 4px; display: grid; place-items: center; color: var(--nx-fg-muted); border-radius: 8px; }
+.toolbar { height: 46px; background: var(--nx-bg-surface); display: flex; align-items: center; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--nx-border-default); }
+.btn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--nx-fg-muted); position: relative; }
+.btn.dim { opacity: .4; }
+.btn.on { background: var(--nx-accent-subtle); color: var(--nx-accent-on-subtle); }
+.omni { flex: 1; height: 34px; margin: 0 8px; border-radius: var(--nx-radius-pill); background: var(--nx-bg-subtle); display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--nx-fg-muted); }
+.omni .url { color: var(--nx-fg-default); }
+.omni .url b { font-weight: 400; color: var(--nx-fg-muted); }
+.omni .right { margin-left: auto; display: flex; gap: 6px; }
+.chipsec { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--nx-bg-surface); color: var(--nx-fg-muted); font-size: 12px; }
+.tsep { width: 1px; height: 20px; background: var(--nx-border-default); margin: 0 6px; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--laguna); color: #fff; font-weight: 600; font-size: 12px; display: grid; place-items: center; margin: 0 4px; box-shadow: 0 0 0 2px var(--nx-bg-surface), 0 0 0 3.5px #12A4C9; }
+
+/* Treść i panel */
+.body { display: flex; height: calc(900px - 86px); }
+.page { flex: 1; background: var(--nx-bg-surface); position: relative; overflow: hidden; }
+.side { width: 360px; background: var(--nx-bg-surface); border-left: 1px solid var(--nx-border-default); display: flex; flex-direction: column; }
+.sidehead { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--nx-border-default); }
+.sidehead .title { font-weight: 600; font-size: 14px; flex: 1; display: flex; align-items: center; gap: 8px; }
+.sidehead .btn { width: 30px; height: 30px; }
+
+/* Nowa karta */
+.ntp { height: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 150px; background: var(--nx-bg-canvas); }
+.brand { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+.brand .word { font-family: 'Figtree'; font-size: 46px; letter-spacing: -1.1px; }
+.brand .word b { font-weight: 700; color: var(--nx-fg-default); }
+.brand .word span { font-weight: 500; color: var(--nx-fg-faint); }
+.search { width: 620px; height: 52px; border-radius: 26px; background: var(--nx-bg-surface); box-shadow: var(--nx-shadow-2); border: 1px solid var(--nx-border-default); display: flex; align-items: center; gap: 12px; padding: 0 18px; color: var(--nx-fg-faint); font-size: 15px; }
+.search .ai { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--nx-accent-subtle); color: var(--nx-accent-on-subtle); font-size: 12px; font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(6, 92px); gap: 14px; margin-top: 40px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px 10px; border-radius: 14px; color: var(--nx-fg-muted); font-size: 12px; }
+.tile:hover { background: var(--nx-bg-subtle); }
+.tile .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--nx-bg-surface); box-shadow: var(--nx-shadow-1); border: 1px solid var(--nx-border-default); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
+.cards { display: flex; gap: 14px; margin-top: 36px; }
+.card { width: 200px; padding: 14px; border-radius: 14px; background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); }
+.card .k { font-size: 11px; letter-spacing: .4px; text-transform: uppercase; color: var(--nx-fg-faint); font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.card .v { font-size: 13px; color: var(--nx-fg-default); line-height: 1.4; }
+
+/* Asystent */
+.chat { flex: 1; padding: 16px 14px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.ctx { align-self: flex-end; display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--nx-fg-faint); }
+.msg-u { align-self: flex-end; max-width: 85%; background: var(--nx-accent-subtle); color: var(--nx-accent-on-subtle); padding: 9px 12px; border-radius: 14px 14px 4px 14px; line-height: 1.45; }
+.msg-a { line-height: 1.55; color: var(--nx-fg-default); }
+.msg-a ul { margin: 6px 0 0 18px; }
+.msg-a li { margin: 3px 0; }
+.tool { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--nx-fg-faint); padding: 6px 10px; border-radius: 8px; background: var(--nx-bg-subtle); align-self: flex-start; }
+.ok { color: var(--nx-status-success-fg); }
+.compose { margin: 0 12px 12px; border: 1px solid var(--nx-border-default); border-radius: 16px; padding: 10px 12px; background: var(--nx-bg-surface-raised); box-shadow: var(--nx-shadow-1); }
+.compose .ph { color: var(--nx-fg-faint); margin-bottom: 10px; }
+.compose .row { display: flex; align-items: center; gap: 8px; }
+.pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--nx-bg-subtle); color: var(--nx-fg-muted); display: flex; align-items: center; gap: 4px; }
+.send { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; background: var(--laguna); display: grid; place-items: center; color: #fff; }
+.credits { font-size: 11px; color: var(--nx-fg-faint); margin: -4px 14px 10px; display: flex; justify-content: space-between; }
+
+/* Strona WWW */
+.web { height: 100%; background: #fff; color: #1d1d1f; font-family: Georgia, serif; }
+.web .nav { height: 56px; border-bottom: 1px solid #e5e5ea; display: flex; align-items: center; padding: 0 48px; gap: 26px; font-family: 'Inter Variable'; font-size: 14px; color: #444; }
+.web .nav b { font-family: Georgia, serif; font-size: 22px; color: #111; margin-right: auto; }
+.web .art { max-width: 720px; margin: 46px auto 0; padding: 0 30px; }
+.web h1 { font-size: 40px; line-height: 1.15; letter-spacing: -.5px; margin-bottom: 14px; }
+.web .lead { font-size: 19px; color: #555; line-height: 1.5; margin-bottom: 22px; font-family: 'Inter Variable'; }
+.web .hero { height: 250px; border-radius: 10px; background: linear-gradient(120deg, #c9d6ff, #e2e2e2 50%, #ffe7c7); margin-bottom: 22px; }
+.web p { font-size: 18px; line-height: 1.65; color: #2b2b2b; margin-bottom: 14px; }
+
+/* Panel Nexus */
+.seg { display: flex; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--nx-border-default); }
+.seg div { flex: 1; text-align: center; padding: 6px 0; border-radius: 8px; font-size: 12px; color: var(--nx-fg-muted); font-weight: 500; }
+.seg .on { background: var(--nx-accent-subtle); color: var(--nx-accent-on-subtle); }
+.list { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; }
+.li:hover, .li.on { background: var(--nx-bg-subtle); }
+.li .fi { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--nx-bg-subtle); color: var(--nx-fg-muted); }
+.li .n { flex: 1; }
+.li .n div:first-child { font-weight: 500; }
+.li .n div:last-child { font-size: 11px; color: var(--nx-fg-faint); margin-top: 2px; }
+.quota { margin: auto 12px 12px; padding: 12px; border-radius: 12px; background: var(--nx-bg-subtle); font-size: 12px; color: var(--nx-fg-muted); }
+.bar { height: 6px; border-radius: 3px; background: var(--nx-border-default); margin-top: 8px; overflow: hidden; }
+.bar div { height: 100%; width: 38%; background: var(--laguna); }
+
+/* Baner zakupu (402 wymagana_usluga_nexus) */
+.upsell { margin: 18px 14px; padding: 20px 18px; border-radius: 16px; background: var(--nx-bg-surface-raised); border: 1px solid var(--nx-border-default); box-shadow: var(--nx-shadow-2); text-align: center; }
+.upsell .badge { width: 52px; height: 52px; margin: 0 auto 12px; }
+.upsell h3 { font-size: 16px; margin-bottom: 6px; }
+.upsell p { color: var(--nx-fg-muted); line-height: 1.5; margin-bottom: 14px; }
+.upsell .cta { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; background: var(--laguna); color: #fff; font-weight: 600; }
+.upsell .sec { display: block; margin-top: 10px; font-size: 12px; color: var(--nx-fg-accent); }
+.upsell ul { text-align: left; margin: 0 6px 16px 22px; color: var(--nx-fg-default); line-height: 1.6; }
+.toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 12px; background: var(--nx-bg-overlay); border: 1px solid var(--nx-border-default); box-shadow: var(--nx-shadow-3); font-family: var(--nx-font-family-sans); font-size: 13px; color: var(--nx-fg-default); }
+.toast .a { padding: 5px 10px; border-radius: 999px; background: var(--nx-accent-subtle); color: var(--nx-accent-on-subtle); font-weight: 600; }
+
+/* Centrum startowe */
+body.long, body.long html { height: auto; }
+body.long .body { height: auto; }
+body.long .page { overflow: visible; }
+.cc { background: var(--nx-bg-canvas); padding: 26px 40px 40px; min-height: 100%; }
+.cc-top { display: grid; grid-template-columns: 1fr 1fr 420px; gap: 16px; align-items: stretch; margin-bottom: 18px; }
+.hello { display: flex; flex-direction: column; justify-content: center; }
+.hello .g { font-family: 'Figtree'; font-weight: 700; font-size: 30px; letter-spacing: -.6px; }
+.hello .d { color: var(--nx-fg-muted); font-size: 14px; margin-top: 4px; }
+.hello .s { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); color: var(--nx-fg-muted); }
+.tag .ok { width: 7px; height: 7px; border-radius: 50%; background: var(--nx-status-success-fg); }
+.clock { display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.clock .h { font-family: 'Figtree'; font-weight: 700; font-size: 64px; letter-spacing: -2px; line-height: 1; background: var(--laguna); -webkit-background-clip: text; color: transparent; }
+.clock .z { font-size: 12px; color: var(--nx-fg-faint); margin-top: 6px; }
+.wx { border-radius: 18px; padding: 16px 18px; color: #fff; background: linear-gradient(135deg, #12A4C9, #1761FF 70%, #5932FF); box-shadow: var(--nx-shadow-2); display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+.wx .t { font-family: 'Figtree'; font-size: 44px; font-weight: 700; line-height: 1; }
+.wx .loc { font-size: 13px; opacity: .9; display: flex; align-items: center; gap: 4px; }
+.wx .desc { font-size: 12px; opacity: .85; }
+.wx .days { grid-column: 1 / -1; display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid #ffffff33; font-size: 11px; text-align: center; }
+.wx .days div b { display: block; font-size: 13px; margin-top: 2px; }
+.cc-search { display: flex; gap: 10px; align-items: center; }
+.cc-search .search { width: auto; flex: 1; }
+.engine { height: 52px; padding: 0 14px; border-radius: 26px; background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); display: flex; align-items: center; gap: 6px; color: var(--nx-fg-muted); font-size: 12px; }
+.actions { display: flex; gap: 8px; margin: 12px 0 20px; flex-wrap: wrap; }
+.act { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); font-size: 12px; color: var(--nx-fg-default); }
+.act svg { color: #12A4C9; }
+.sc-head { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 8px; }
+.sc-head h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--nx-fg-faint); font-weight: 600; }
+.sc-head a { font-size: 12px; color: var(--nx-fg-accent); }
+.shortcuts { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; margin-bottom: 20px; }
+.sc { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px 8px; border-radius: 12px; background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); font-size: 11px; color: var(--nx-fg-muted); white-space: nowrap; overflow: hidden; }
+.sc .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #fff; }
+.sc.folder .ic { background: var(--nx-bg-subtle); color: var(--nx-fg-muted); }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.w { background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); border-radius: 16px; padding: 14px 16px; box-shadow: var(--nx-shadow-1); display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.w.span2 { grid-column: span 2; }
+.wh { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
+.wh .src { margin-left: auto; font-weight: 500; font-size: 11px; color: var(--nx-fg-faint); }
+.wh .ico { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: #fff; }
+.row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; padding: 3px 0; }
+.row .m { color: var(--nx-fg-faint); font-size: 11px; }
+.row .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.time { width: 44px; font-variant-numeric: tabular-nums; color: var(--nx-fg-muted); font-size: 12px; }
+.ev { border-left: 3px solid #12A4C9; padding-left: 8px; }
+.ev.v { border-color: #5932FF; } .ev.g { border-color: #16DDAB; }
+.unread { width: 7px; height: 7px; border-radius: 50%; background: #1761FF; flex: none; }
+.badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--nx-accent-subtle); color: var(--nx-accent-on-subtle); font-weight: 600; }
+.prog { height: 5px; border-radius: 3px; background: var(--nx-bg-subtle); overflow: hidden; width: 70px; }
+.prog div { height: 100%; background: var(--laguna); }
+.news { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.news .n { display: flex; gap: 10px; }
+.news .th { width: 64px; height: 48px; border-radius: 8px; flex: none; }
+.news .tt { font-size: 12.5px; line-height: 1.35; }
+.news .tt .m { display: block; margin-top: 3px; }
+.mkt { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.up { color: var(--nx-status-success-fg); } .down { color: var(--nx-status-danger-fg); }
+.add { border: 1.5px dashed var(--nx-border-strong); background: transparent; box-shadow: none; align-items: center; justify-content: center; color: var(--nx-fg-muted); text-align: center; font-size: 12px; }
+.ask { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--nx-bg-subtle); color: var(--nx-fg-faint); font-size: 12px; margin-top: auto; }
+.cust { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.cust span { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--nx-bg-overlay); border: 1px solid var(--nx-border-default); box-shadow: var(--nx-shadow-3); font-size: 12px; font-weight: 600; }
+
+
+.ntp-bar { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: center; }
+.when { display: flex; align-items: baseline; gap: 8px; color: var(--nx-fg-muted); font-size: 13px; }
+.when b { font-family: 'Figtree'; font-size: 22px; color: var(--nx-fg-default); letter-spacing: -.4px; }
+.wxchip { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border-radius: 999px; background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); font-size: 12px; color: var(--nx-fg-muted); }
+.wxchip b { font-size: 14px; color: var(--nx-fg-default); }
+.quick { display: flex; gap: 8px; margin-top: 14px; }
+.quick span { font-size: 12px; padding: 5px 11px; border-radius: 999px; color: var(--nx-fg-muted); border: 1px solid var(--nx-border-default); background: var(--nx-bg-surface); }
+.custom { position: absolute; right: 24px; bottom: 20px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--nx-fg-muted); padding: 6px 12px; border-radius: 999px; background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); }
+.ntp .card { width: 180px; }
+
+.ask3 { width: 660px; }
+.modes { display: flex; gap: 4px; margin-bottom: 10px; justify-content: center; }
+.modes span { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; font-size: 13px; color: var(--nx-fg-muted); }
+.modes span.on { background: var(--nx-bg-subtle); color: var(--nx-fg-default); font-weight: 500; }
+.modes span.on svg { color: #12A4C9; }
+.inp { display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 16px; border-radius: 18px; background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); box-shadow: var(--nx-shadow-1); color: var(--nx-fg-faint); height: 52px; font-size: 15px; }
+.inp .ph { flex: 1; }
+.inp .go { width: 40px; height: 40px; border-radius: 12px; background: var(--laguna); color: #fff; display: grid; place-items: center; }
+.convo { display: flex; flex-direction: column; gap: 10px; padding: 4px 4px 12px; }
+.convo .msg-u { background: linear-gradient(135deg, #1761FF, #5932FF); color: #fff; }
+.ans { align-self: flex-start; max-width: 88%; padding: 10px 14px; border-radius: 14px; background: var(--nx-bg-subtle); line-height: 1.5; font-size: 13.5px; }
+.ans .who { font-size: 11px; font-weight: 700; color: #12A4C9; margin-bottom: 2px; }
+.ansact { display: flex; gap: 6px; margin-top: 8px; }
+.ansact span { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--nx-bg-surface); border: 1px solid var(--nx-border-default); }
+.ntp .tile .ic img { display: block; }
+.hide { display: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16DDAB"/><stop offset="0.4" stop-color="#12A4C9"/><stop offset="0.75" stop-color="#1761FF"/><stop offset="1" stop-color="#5932FF"/></linearGradient>
+    <radialGradient id="lb" cx="0.25" cy="0.12" r="0.75"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <symbol id="sym" viewBox="0 0 84 84"><path id="tile" fill="url(#lg)"/><path id="tile2" fill="url(#lb)"/><path id="glyph" fill="#fff" fill-rule="evenodd"/></symbol>
+    <!-- Ikona asystenta na pasku: sam glif „satelita” w kolorze tekstu -->
+    <symbol id="sat" viewBox="0 0 84 84"><path id="glyph2" fill="currentColor" fill-rule="evenodd"/></symbol>
+  </defs>
+</svg>
+
+<div class="frame">
+  <div class="tabstrip">
+    <div class="ws on" title="Workspaces"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg><span class="dot"></span>Praca<svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="m6 9 6 6 6-6"/></svg></div>
+    <div class="sep"></div>
+    <div id="tabs" style="display:flex;align-items:flex-end;gap:2px"></div>
+    <div class="newtab"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+  </div>
+  <div class="toolbar">
+    <div class="btn"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></div>
+    <div class="btn dim"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="btn"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></div>
+    <div class="omni" id="omni"></div>
+    <div class="btn" title="Rozszerzenia"><svg class="i" viewBox="0 0 24 24"><path d="M9 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h3z"/></svg></div>
+    <div class="tsep"></div>
+    <div class="btn" id="b-panel" title="Panel Nexus (Alt+Shift+S)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M18 8h0M18 11h0"/></svg></div>
+    <div class="btn" id="b-asst" title="Asystent Nexus (Alt+Shift+K)"><svg style="width:18px;height:18px"><use href="#sat"/></svg></div>
+    <div class="avatar" id="avatar">AK</div>
+    <div class="btn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+  </div>
+</div>
+
+<div class="body">
+  <div class="page" id="page"></div>
+  <div class="side" id="side"></div>
+</div>
+
+<template id="t-ntp">
+  <div class="ntp">
+    <div class="brand"><svg width="64" height="64"><use href="#sym"/></svg><div class="word"><b>nexus</b><span> one</span></div></div>
+    <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Szukaj w DuckDuckGo lub wpisz adres<div class="ai"><svg style="width:14px;height:14px"><use href="#sat"/></svg>Zapytaj asystenta</div></div>
+    <div class="tiles">
+      <div class="tile"><div class="ic" style="color:#1761FF">D</div>Danaco Nexus</div>
+      <div class="tile"><div class="ic" style="color:#c0262d">Y</div>YouTube</div>
+      <div class="tile"><div class="ic" style="color:#0a66c2">in</div>LinkedIn</div>
+      <div class="tile"><div class="ic" style="color:#12A4C9">☁</div>Chmura</div>
+      <div class="tile"><div class="ic" style="color:#1b7a3e">G</div>GitHub</div>
+      <div class="tile"><div class="ic" style="color:var(--nx-fg-faint)">+</div>Dodaj</div>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg>Workspace</div><div class="v">Praca · 6 kart<br><span style="color:var(--nx-fg-faint)">Raport Q3, CRM, poczta</span></div></div>
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M4 6h16M4 12h10M4 18h7"/></svg>Notatka</div><div class="v">Plan wyjazdu do Gdańska<br><span style="color:var(--nx-fg-faint)">zmieniona 2 godz. temu</span></div></div>
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M7 18a4 4 0 0 1-.6-8 6 6 0 0 1 11.6 1.5A3.5 3.5 0 0 1 17.5 18z"/></svg>Chmura</div><div class="v">Faktura_09.pdf<br><span style="color:var(--nx-fg-faint)">Nexus/Pobrane · przed chwilą</span></div></div>
+    </div>
+  </div>
+</template>
+
+<template id="t-web">
+  <div class="web">
+    <div class="nav"><b>Przegląd Technologii</b><span>Nauka</span><span>Biznes</span><span>Kultura</span><span>Prenumerata</span></div>
+    <div class="art">
+      <h1>Jak sztuczna inteligencja zmienia codzienną pracę biur</h1>
+      <div class="lead">Firmy, które wdrożyły asystentów AI, skróciły obsługę dokumentów średnio o 40%. Sprawdzamy, co działa, a co jest tylko obietnicą.</div>
+      <div class="hero"></div>
+      <p>W ciągu ostatniego roku liczba przedsiębiorstw korzystających z narzędzi opartych na modelach językowych wzrosła ponad dwukrotnie. Najczęściej automatyzowane są obieg faktur, odpowiedzi na typowe zapytania klientów oraz przygotowanie raportów.</p>
+      <p>Badani wskazują jednak, że największą barierą pozostaje zaufanie do danych: gdzie trafiają dokumenty i kto ma do nich dostęp.</p>
+    </div>
+  </div>
+</template>
+
+<template id="t-asst">
+  <div class="sidehead"><div class="title"><svg style="width:18px;height:18px;color:#12A4C9"><use href="#sat"/></svg>Asystent Nexus</div>
+    <div class="btn"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg></div>
+    <div class="btn"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6 6 18"/></svg></div></div>
+  <div class="chat">
+    <div class="ctx"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M14 3h7v7M10 14 21 3M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>z kontekstem: Jak sztuczna inteligencja zmienia…</div>
+    <div class="msg-u">Streść ten artykuł w 3 punktach i zapisz w notatkach.</div>
+    <div class="tool"><svg class="i ok" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m5 12 5 5L20 7"/></svg>Przeczytano stronę · 1 840 słów</div>
+    <div class="msg-a">Najważniejsze tezy artykułu:
+      <ul><li>Wdrożenia asystentów AI skróciły obsługę dokumentów średnio o <b>40%</b>.</li>
+      <li>Najczęściej automatyzuje się obieg faktur, odpowiedzi klientom i raporty.</li>
+      <li>Główną barierą jest zaufanie: gdzie trafiają dane i kto ma do nich dostęp.</li></ul></div>
+    <div class="tool"><svg class="i ok" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m5 12 5 5L20 7"/></svg>Zapisano w Notatkach · „AI w biurach — streszczenie”</div>
+  </div>
+  <div class="credits"><span>Plan Pro · 418 kredytów</span><span>Alt+Shift+K</span></div>
+  <div class="compose"><div class="ph">Zapytaj o tę stronę lub cokolwiek…</div>
+    <div class="row"><span class="pill"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>Ta strona</span><span class="pill">+ Plik z chmury</span><div class="send"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div>
+</template>
+
+<template id="t-panel">
+  <div class="sidehead"><div class="title"><svg class="i" viewBox="0 0 24 24" style="color:#12A4C9"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>Panel Nexus</div>
+    <div class="btn"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+    <div class="btn"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6 6 18"/></svg></div></div>
+  <div class="seg"><div>Historia</div><div class="on">Chmura</div><div>Notatki</div><div>Kolekcje</div></div>
+  <div class="list">
+    <div class="li"><div class="fi"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="n"><div>Pobrane</div><div>14 plików · zapis automatyczny</div></div></div>
+    <div class="li"><div class="fi"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="n"><div>Faktury 2026</div><div>32 pliki</div></div></div>
+    <div class="li on"><div class="fi" style="color:#c0262d"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><div class="n"><div>Faktura_09.pdf</div><div>Pobrane · 248 KB · przed chwilą</div></div></div>
+    <div class="li"><div class="fi" style="color:#1761FF"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="n"><div>Umowa_najmu_v3.docx</div><div>wersja 3 · wczoraj</div></div></div>
+    <div class="li"><div class="fi" style="color:#1b7a3e"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg></div><div class="n"><div>Zdjęcia z Gdańska</div><div>86 zdjęć · udostępnione</div></div></div>
+    <div class="li"><div class="fi"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="n"><div>Kopia profilu</div><div>zaszyfrowana · dziś 08:12</div></div></div>
+  </div>
+  <div class="quota">Chmura osobista · cloud.danaco-nexus.pl<div class="bar"><div></div></div><div style="margin-top:6px">38 GB z 100 GB</div></div>
+</template>
+
+<template id="t-upsell">
+  <div class="sidehead"><div class="title"><svg style="width:18px;height:18px;color:#12A4C9"><use href="#sat"/></svg>Asystent Nexus</div>
+    <div class="btn"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6 6 18"/></svg></div></div>
+  <div class="upsell">
+    <svg class="badge"><use href="#sym"/></svg>
+    <h3>Asystent wymaga usługi Nexus</h3>
+    <p>Twoje konto Nexus One nie ma aktywnego planu Nexus. Z planem asystent czyta strony, streszcza, tłumaczy i pracuje na plikach z Twojej chmury.</p>
+    <ul><li>Asystent AI w każdej karcie</li><li>Chmura osobista Nexus w panelu</li><li>Te same dane w Nexusie i w przeglądarce</li></ul>
+    <span class="cta">Wybierz plan Nexus<svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <span class="sec">Masz już plan? Zaloguj się ponownie</span>
+  </div>
+  <div style="margin:auto 14px 14px;font-size:11px;color:var(--nx-fg-faint);text-align:center">Synchronizacja zakładek, haseł i kart działa bez planu.</div>
+</template>
+
+<template id="t-cc">
+<div class="cc">
+  <div class="cc-top">
+    <div class="hello">
+      <div class="g">Dzień dobry, Anno</div>
+      <div class="d">Środa, 1 października 2026 · 274. dzień roku · imieniny: Danuty, Remigiusza</div>
+      <div class="s"><span class="tag"><span class="ok"></span>Zsynchronizowano · 3 urządzenia</span><span class="tag">Plan Pro · 418 kredytów</span><span class="tag">Profil: Praca</span></div>
+    </div>
+    <div class="clock"><div class="h">09:42</div><div class="z">Gdańsk (CEST) · Nowy Jork 03:42 · Tokio 16:42</div></div>
+    <div class="wx">
+      <svg viewBox="0 0 48 48" width="52" height="52" style="grid-row: span 3"><circle cx="20" cy="18" r="9" fill="#FFD25E"/><path d="M14 38h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0-1 13z" fill="#fff" opacity=".95"/></svg>
+      <div style="display:flex;align-items:baseline;gap:10px"><span class="t">14°</span><span class="desc">odczuwalna 12° · wiatr 18 km/h · wilgotność 71%</span></div>
+      <div class="loc"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Gdańsk · przejściowe zachmurzenie</div>
+      <div class="desc">Wschód 6:58 · zachód 18:32 · jakość powietrza: dobra · deszcz od 16:00</div>
+      <div class="days"><div>Czw<b>☁ 13°</b></div><div>Pt<b>🌧 11°</b></div><div>Sob<b>⛅ 12°</b></div><div>Nd<b>☀ 15°</b></div><div>Pon<b>☀ 16°</b></div><div>Wt<b>⛅ 14°</b></div></div>
+    </div>
+  </div>
+
+  <div class="cc-search">
+    <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Szukaj w sieci, w chmurze, w historii i notatkach albo wpisz adres<div class="ai"><svg style="width:14px;height:14px"><use href="#sat"/></svg>Zapytaj asystenta</div></div>
+    <div class="engine">DuckDuckGo<svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="m6 9 6 6 6-6"/></svg></div>
+  </div>
+  <div class="actions">
+    <span class="act"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 6h16M4 12h10M4 18h7"/></svg>Streść kartę</span>
+    <span class="act"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 5h8M8 3v2M5 11c2 3 5 5 8 6M11 5c-1 5-4 8-7 10M13 21l4-9 4 9M14.5 18h5"/></svg>Przetłumacz</span>
+    <span class="act"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Napisz e-mail</span>
+    <span class="act"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>OCR dokumentu z chmury</span>
+    <span class="act"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Zaplanuj spotkanie</span>
+    <span class="act"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg>Nowa notatka</span>
+    <span class="act"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg>Nowy workspace</span>
+    <span class="act" style="color:var(--nx-fg-faint)">+ własna akcja</span>
+  </div>
+
+  <div class="sc-head"><h4>Skróty</h4><a>Edytuj · foldery · import</a></div>
+  <div class="shortcuts">
+    <div class="sc"><div class="ic" style="background:var(--laguna)">N</div>Nexus</div>
+    <div class="sc"><div class="ic" style="background:#1761FF">@</div>Poczta</div>
+    <div class="sc"><div class="ic" style="background:#12A4C9">☁</div>Chmura</div>
+    <div class="sc"><div class="ic" style="background:#5932FF">31</div>Kalendarz</div>
+    <div class="sc"><div class="ic" style="background:#0a66c2">in</div>LinkedIn</div>
+    <div class="sc"><div class="ic" style="background:#c0262d">▶</div>YouTube</div>
+    <div class="sc"><div class="ic" style="background:#24292f">G</div>GitHub</div>
+    <div class="sc"><div class="ic" style="background:#1b7a3e">B</div>Bank</div>
+    <div class="sc"><div class="ic" style="background:#8a5a00">P</div>Prasa</div>
+    <div class="sc folder"><div class="ic">▦</div>Firma (8)</div>
+    <div class="sc folder"><div class="ic">▦</div>Zakupy (5)</div>
+    <div class="sc folder"><div class="ic" style="font-size:18px">+</div>Dodaj</div>
+  </div>
+
+  <div class="grid">
+    <div class="w"><div class="wh"><span class="ico" style="background:#5932FF"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/></svg></span>Dzisiaj<span class="src">Kalendarz Nexus</span></div>
+      <div class="row ev"><span class="time">10:00</span><span class="grow">Zarząd — przegląd Q3</span><span class="m">Teams</span></div>
+      <div class="row ev v"><span class="time">12:30</span><span class="grow">Lunch z klientem (Wrzeszcz)</span><span class="m">22 min</span></div>
+      <div class="row ev g"><span class="time">15:00</span><span class="grow">Odbiór auta z serwisu</span></div>
+      <div class="row ev"><span class="time">18:00</span><span class="grow">Basen — Ola</span></div>
+      <div class="row m">Jutro: 3 wydarzenia · pierwsze o 8:30</div></div>
+
+    <div class="w"><div class="wh"><span class="ico" style="background:#1761FF">@</span>Poczta<span class="badge">7 nowych</span><span class="src">Nexus Mail</span></div>
+      <div class="row"><span class="unread"></span><span class="grow"><b>Biuro rachunkowe</b> — Rozliczenie VAT 09</span><span class="m">9:31</span></div>
+      <div class="row"><span class="unread"></span><span class="grow"><b>M. Kowalski</b> — Oferta: odpowiedź do piątku</span><span class="m">8:55</span></div>
+      <div class="row"><span class="unread"></span><span class="grow"><b>Allegro</b> — Paczka w drodze</span><span class="m">8:12</span></div>
+      <div class="row"><span style="width:7px"></span><span class="grow">Newsletter Nexus — Co nowego</span><span class="m">wczoraj</span></div>
+      <div class="ask"><svg style="width:14px;height:14px;color:#12A4C9"><use href="#sat"/></svg>Asystent: 2 maile wymagają odpowiedzi dziś</div></div>
+
+    <div class="w"><div class="wh"><span class="ico" style="background:var(--laguna)"><svg style="width:14px;height:14px;color:#fff"><use href="#sat"/></svg></span>Asystent<span class="src">ostatnie rozmowy</span></div>
+      <div class="row"><span class="grow">AI w biurach — streszczenie</span><span class="m">9:20</span></div>
+      <div class="row"><span class="grow">Umowa najmu — ryzyka w § 7</span><span class="m">wczoraj</span></div>
+      <div class="row"><span class="grow">Plan wyjazdu do Gdańska</span><span class="m">pon.</span></div>
+      <div class="ask">Zapytaj o cokolwiek… <span style="margin-left:auto">Alt+Shift+K</span></div></div>
+
+    <div class="w"><div class="wh"><span class="ico" style="background:#12A4C9"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1"/></svg></span>Zadania agenta<span class="src">w tle</span></div>
+      <div class="row"><span class="grow">OCR 32 faktur → Faktury 2026/OCR</span><div class="prog"><div style="width:64%"></div></div></div>
+      <div class="row"><span class="grow">Raport sprzedaży Q3 (XLSX → PDF)</span><div class="prog"><div style="width:20%"></div></div></div>
+      <div class="row"><span class="grow">Tłumaczenie oferty EN</span><span class="m ok" style="color:var(--nx-status-success-fg)">gotowe</span></div>
+      <div class="row m">Zaplanowane: kopia profilu 22:00 · podsumowanie poczty 17:00</div></div>
+
+    <div class="w"><div class="wh"><span class="ico" style="background:#16DDAB"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg></span>Workspaces</div>
+      <div class="row"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:#12A4C9"></span><span class="grow">Praca · aktywny</span><span class="m">6 kart</span></div>
+      <div class="row"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:#5932FF"></span><span class="grow">Projekt „Mieszkanie”</span><span class="m">11 kart</span></div>
+      <div class="row"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:#16DDAB"></span><span class="grow">Wakacje 2027</span><span class="m">4 karty</span></div>
+      <div class="row m">+ zapisz bieżące okno jako workspace</div></div>
+
+    <div class="w"><div class="wh"><span class="ico" style="background:#1761FF"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>Kontynuuj<span class="src">z innych urządzeń</span></div>
+      <div class="row"><span class="grow">📱 Telefon · Bilety PKP — Gdańsk</span><span class="m">8 min</span></div>
+      <div class="row"><span class="grow">💻 Laptop · Arkusz budżetu 2027</span><span class="m">wczoraj</span></div>
+      <div class="row"><span class="grow">📱 Telefon · Przepis: pierogi ruskie</span><span class="m">wczoraj</span></div>
+      <div class="row m">Ostatnio zamknięte: 5 kart · przywróć</div></div>
+
+    <div class="w"><div class="wh"><span class="ico" style="background:#12A4C9">☁</span>Chmura<span class="src">cloud.danaco-nexus.pl</span></div>
+      <div class="row"><span class="grow">📄 Faktura_09.pdf</span><span class="m">Pobrane · teraz</span></div>
+      <div class="row"><span class="grow">📝 Umowa_najmu_v3.docx</span><span class="m">wczoraj</span></div>
+      <div class="row"><span class="grow">🖼 Zdjęcia z Gdańska (86)</span><span class="m">udostępnione</span></div>
+      <div class="row m" style="display:flex;gap:8px;align-items:center">38 GB z 100 GB<div class="prog" style="flex:1"><div style="width:38%"></div></div></div></div>
+
+    <div class="w"><div class="wh"><span class="ico" style="background:#8a5a00"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>Notatki i zadania</div>
+      <div class="row"><input type="checkbox" checked disabled><span class="grow" style="text-decoration:line-through;color:var(--nx-fg-faint)">Zapłacić ZUS</span></div>
+      <div class="row"><input type="checkbox" disabled><span class="grow">Odpisać Kowalskiemu (do pt.)</span></div>
+      <div class="row"><input type="checkbox" disabled><span class="grow">Zarezerwować hotel w Gdańsku</span></div>
+      <div class="row m">📌 Plan wyjazdu do Gdańska · AI w biurach — streszczenie</div></div>
+
+    <div class="w span2"><div class="wh"><span class="ico" style="background:#c0262d"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 4h12v16H6a2 2 0 0 1-2-2zM16 8h4v10a2 2 0 0 1-2 2"/></svg></span>Wiadomości<span class="src">Twoje źródła · Technologie, Biznes, Gdańsk</span></div>
+      <div class="news">
+        <div class="n"><div class="th" style="background:linear-gradient(120deg,#c9d6ff,#ffe7c7)"></div><div class="tt">Jak sztuczna inteligencja zmienia codzienną pracę biur<span class="m">Przegląd Technologii · 1 godz.</span></div></div>
+        <div class="n"><div class="th" style="background:linear-gradient(120deg,#d4f5e9,#b9d9ff)"></div><div class="tt">Nowa linia tramwajowa na Morenę gotowa przed terminem<span class="m">Trojmiasto.pl · 2 godz.</span></div></div>
+        <div class="n"><div class="th" style="background:linear-gradient(120deg,#ffe0e0,#f5e6ff)"></div><div class="tt">RPP pozostawia stopy bez zmian — co dalej z kredytami?<span class="m">Bankier · 3 godz.</span></div></div>
+        <div class="n"><div class="th" style="background:linear-gradient(120deg,#fff3c4,#d7f0ff)"></div><div class="tt">Europejskie przepisy o AI: co zmienia się od stycznia<span class="m">Rzeczpospolita · 5 godz.</span></div></div>
+      </div></div>
+
+    <div class="w"><div class="wh"><span class="ico" style="background:#1b7a3e">₿</span>Rynki<span class="src">obserwowane</span></div>
+      <div class="mkt"><span>EUR/PLN</span><b>4,2715</b><span class="down">−0,12%</span><span>USD/PLN</span><b>3,9102</b><span class="up">+0,08%</span><span>WIG20</span><b>2 614</b><span class="up">+0,64%</span><span>Bitcoin</span><b>412 300</b><span class="down">−1,3%</span><span>Paliwo Pb95</span><b>6,19 zł</b><span class="m">Gdańsk</span></div></div>
+
+    <div class="w add"><svg class="i" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M12 5v14M5 12h14"/></svg><b>Dodaj widżet</b>Lista czytelnicza · Pobrane · Kolekcje · Dojazd · Przesyłki · RSS · Strona WWW · Własny (API/JSON)</div>
+  </div>
+<div class="cust"><span>✎ Układ</span><span>🖼 Tło i motyw</span><span>⚙ Dostosuj centrum</span></div>
+</div>
+</template>
+
+<template id="t-ntp2">
+  <div class="ntp" style="padding-top:120px;position:relative">
+    <div class="ntp-bar">
+      <div class="when"><b>09:42</b><span>środa, 1 października</span></div>
+      <div class="wxchip"><svg viewBox="0 0 48 48" width="22" height="22"><circle cx="20" cy="18" r="9" fill="#FFC23D"/><path d="M14 38h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0-1 13z" fill="#9FB7D9"/></svg><b>14°</b><span>Gdańsk · deszcz od 16:00</span></div>
+    </div>
+    <div class="brand"><svg width="64" height="64"><use href="#sym"/></svg><div class="word"><b>nexus</b><span> one</span></div></div>
+    <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Szukaj w DuckDuckGo lub wpisz adres<div class="ai"><svg style="width:14px;height:14px"><use href="#sat"/></svg>Zapytaj asystenta</div></div>
+    <div class="quick">
+      <span>Streść kartę</span><span>Przetłumacz</span><span>Napisz e-mail</span><span>Nowa notatka</span>
+    </div>
+    <div class="tiles" style="grid-template-columns:repeat(8, 88px);margin-top:30px">
+      <div class="tile"><div class="ic" style="color:#1761FF">D</div>Nexus</div>
+      <div class="tile"><div class="ic" style="color:#1761FF">@</div>Poczta</div>
+      <div class="tile"><div class="ic" style="color:#12A4C9">☁</div>Chmura</div>
+      <div class="tile"><div class="ic" style="color:#c0262d">Y</div>YouTube</div>
+      <div class="tile"><div class="ic" style="color:#0a66c2">in</div>LinkedIn</div>
+      <div class="tile"><div class="ic" style="color:#1b7a3e">G</div>GitHub</div>
+      <div class="tile"><div class="ic" style="color:#8a5a00">P</div>Prasa</div>
+      <div class="tile"><div class="ic" style="color:var(--nx-fg-faint)">+</div>Dodaj</div>
+    </div>
+    <div class="cards" style="margin-top:28px">
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/></svg>Następne</div><div class="v">10:00 · Zarząd — przegląd Q3<br><span style="color:var(--nx-fg-faint)">za 18 min · jeszcze 3 dziś</span></div></div>
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg>Workspace</div><div class="v">Praca · 6 kart<br><span style="color:var(--nx-fg-faint)">Raport Q3, CRM, poczta</span></div></div>
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M4 6h16M4 12h10M4 18h7"/></svg>Notatka</div><div class="v">Plan wyjazdu do Gdańska<br><span style="color:var(--nx-fg-faint)">zmieniona 2 godz. temu</span></div></div>
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M7 18a4 4 0 0 1-.6-8 6 6 0 0 1 11.6 1.5A3.5 3.5 0 0 1 17.5 18z"/></svg>Chmura</div><div class="v">Faktura_09.pdf<br><span style="color:var(--nx-fg-faint)">Nexus/Pobrane · przed chwilą</span></div></div>
+    </div>
+    <div class="custom"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Dostosuj</div>
+  </div>
+</template>
+
+<template id="t-ntp3">
+  <div class="ntp" style="padding-top:104px;position:relative">
+    <div class="ntp-bar">
+      <div class="when"><b>09:42</b><span>środa, 1 października</span></div>
+      <div class="wxchip"><svg viewBox="0 0 48 48" width="22" height="22"><circle cx="20" cy="18" r="9" fill="#FFC23D"/><path d="M14 38h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0-1 13z" fill="#9FB7D9"/></svg><b>14°</b><span>Gdańsk · deszcz od 16:00</span></div>
+    </div>
+    <div class="brand" style="margin-bottom:26px"><svg width="64" height="64"><use href="#sym"/></svg><div class="word"><b>nexus</b><span> one</span></div></div>
+    <div class="ask3">
+      <div class="modes">
+        <span class="on"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Zapytaj Nexus</span>
+        <span><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Szukaj w sieci</span>
+        <span><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M7 18a4 4 0 0 1-.6-8 6 6 0 0 1 11.6 1.5A3.5 3.5 0 0 1 17.5 18z"/></svg>Szukaj w Cloud</span>
+      </div>
+      <div class="convo hide" id="convo">
+        <div class="msg-u">Znajdź fakturę z września w Cloud</div>
+        <div class="ans"><div class="who">Nexus</div>Znalazłem „Faktura_09_2026.pdf” w Cloud → Dokumenty/Faktury (dodana dziś, 09:12). Otworzyć obok?
+          <div class="ansact"><span>Otwórz obok</span><span>Pobierz</span><span>Udostępnij</span></div></div>
+      </div>
+      <div class="inp"><span class="ph">Zapytaj o cokolwiek — Nexus zna Twoje karty, pliki i kolekcje</span>
+        <svg class="i" viewBox="0 0 24 24"><path d="m21 12-8.5 8.5a6 6 0 0 1-8.5-8.5L12.5 3.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a2 2 0 0 1-2.8-2.8L15 7"/></svg>
+        <svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span class="go"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <div class="quick">
+      <span>Streść kartę</span><span>Przetłumacz</span><span>Napisz e-mail</span><span>Nowa notatka</span>
+    </div>
+    <div class="tiles" style="grid-template-columns:repeat(8, 88px);margin-top:26px">
+      <div class="tile"><div class="ic"><img src="ikony/nexus.svg" width="28" height="28"></div>Nexus</div>
+      <div class="tile"><div class="ic"><img src="ikony/nexus-mail.svg" width="28" height="28"></div>Nexus Mail</div>
+      <div class="tile"><div class="ic"><img src="ikony/youtube.com.png" width="24" height="24"></div>YouTube</div>
+      <div class="tile"><div class="ic"><img src="ikony/linkedin.com.png" width="24" height="24"></div>LinkedIn</div>
+      <div class="tile"><div class="ic"><img src="ikony/github.com.png" width="24" height="24"></div>GitHub</div>
+      <div class="tile"><div class="ic"><img src="ikony/allegro.pl.png" width="24" height="24"></div>Allegro</div>
+      <div class="tile"><div class="ic"><img src="ikony/wikipedia.org.png" width="24" height="24"></div>Wikipedia</div>
+      <div class="tile"><div class="ic" style="color:var(--nx-fg-faint)">+</div>Dodaj</div>
+    </div>
+    <div class="cards" style="margin-top:24px">
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/></svg>Następne</div><div class="v">10:00 · Zarząd — przegląd Q3<br><span style="color:var(--nx-fg-faint)">za 18 min · jeszcze 3 dziś</span></div></div>
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg>Workspace</div><div class="v">Praca · 6 kart<br><span style="color:var(--nx-fg-faint)">Raport Q3, CRM, poczta</span></div></div>
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M4 6h16M4 12h10M4 18h7"/></svg>Notatka</div><div class="v">Plan wyjazdu do Gdańska<br><span style="color:var(--nx-fg-faint)">zmieniona 2 godz. temu</span></div></div>
+      <div class="card"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M7 18a4 4 0 0 1-.6-8 6 6 0 0 1 11.6 1.5A3.5 3.5 0 0 1 17.5 18z"/></svg>Cloud</div><div class="v">Faktura_09_2026.pdf<br><span style="color:var(--nx-fg-faint)">Dokumenty/Faktury · 09:12</span></div></div>
+    </div>
+    <div class="custom"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Dostosuj</div>
+  </div>
+</template>
+
+<script>
+// Geometria znaku jak w @nexus/brand (superelipsa n = 4,6, satelita ADR-0046)
+function superellipse(size, n) { const h = size / 2, p = []; for (let i = 0; i < 192; i++) { const a = 2 * Math.PI * i / 192, c = Math.cos(a), s = Math.sin(a); p.push(`${(h + h * Math.sign(c) * Math.abs(c) ** (2 / n)).toFixed(2)} ${(h + h * Math.sign(s) * Math.abs(s) ** (2 / n)).toFixed(2)}`); } return `M${p.join('L')}Z`; }
+const SAT = 'M66.91 44.09A25 25 0 1 1 39.91 17.09A6 6 0 0 1 40.91 29.05A13 13 0 1 0 54.95 43.09A6 6 0 0 1 66.91 44.09ZM48.94 28.56A6.5 6.5 0 1 1 61.94 28.56A6.5 6.5 0 1 1 48.94 28.56Z';
+const T = superellipse(84, 4.6);
+['tile', 'tile2'].forEach(id => document.getElementById(id).setAttribute('d', T));
+['glyph', 'glyph2'].forEach(id => document.getElementById(id).setAttribute('d', SAT));
+
+const q = new URLSearchParams(location.search);
+const scene = q.get('scena') || 'nowa-karta';
+document.documentElement.setAttribute('data-theme', q.get('motyw') || 'light');
+const favNexus = '<svg class="fav" viewBox="0 0 84 84"><use href="#sym"/></svg>';
+const favLetter = (l, c) => `<span class="fav" style="background:${c};color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center">${l}</span>`;
+const tabs = {
+  'nowa-karta': [[favNexus, 'Nowa karta', true], [favLetter('P', '#8a5a00'), 'Przegląd Technologii — AI w biurach'], [favLetter('D', '#1761FF'), 'Danaco Nexus']],
+  'strona': [[favNexus, 'Nowa karta'], [favLetter('P', '#8a5a00'), 'Przegląd Technologii — AI w biurach', true], [favLetter('D', '#1761FF'), 'Danaco Nexus']],
+};
+const ntpLike = scene === 'nowa-karta' || scene === 'centrum' || scene === 'nowa-karta-2' || scene === 'nowa-karta-3';
+const list = tabs[ntpLike ? 'nowa-karta' : 'strona'];
+document.getElementById('tabs').innerHTML = list.map(([f, t, a]) => `<div class="tab${a ? ' active' : ''}">${f}<span class="t">${t}</span><svg class="i x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></div>`).join('');
+const lock = '<svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+document.getElementById('omni').innerHTML = ntpLike
+  ? `<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Szukaj w DuckDuckGo lub wpisz adres</span>`
+  : `<span class="chipsec">${lock}</span><span class="url">przeglad-technologii.pl<b>/ai-w-biurach</b></span><span class="right"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></span>`;
+const fill = (id, tpl) => { document.getElementById(id).innerHTML = document.getElementById(tpl).innerHTML; };
+if (scene === 'nowa-karta') { fill('page', 't-ntp'); fill('side', 't-asst'); document.getElementById('b-asst').classList.add('on'); }
+if (scene === 'panel') { fill('page', 't-web'); fill('side', 't-panel'); document.getElementById('b-panel').classList.add('on'); }
+if (scene === 'bez-planu') { fill('page', 't-web'); fill('side', 't-upsell'); document.getElementById('b-asst').classList.add('on'); document.getElementById('avatar').textContent = 'JN'; }
+if (scene === 'nowa-karta-2') { fill('page', 't-ntp2'); fill('side', 't-asst'); document.getElementById('b-asst').classList.add('on'); }
+if (scene === 'nowa-karta-3') { fill('page', 't-ntp3');
+  if (q.get('odp')) { document.getElementById('convo').classList.remove('hide'); document.getElementById('side').classList.add('hide'); document.querySelector('.ntp .ph').textContent = 'Odpowiedz albo zapytaj o coś innego…'; }
+  else { fill('side', 't-asst'); document.getElementById('b-asst').classList.add('on'); } }
+if (scene === 'centrum') { fill('page', 't-cc'); document.getElementById('side').classList.add('hide'); document.body.classList.add('long'); }
+if (scene === 'strona') { fill('page', 't-web'); document.getElementById('side').classList.add('hide'); }
+</script>
+</body>
+</html>
