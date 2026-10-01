@@ -1,13 +1,16 @@
 // Nexus One — wspólne środowisko testów E2E na zbudowanej binarce: kontenery (podman), usługi Nexus z katalogów
 // `dist`, konto testowe z potwierdzonym e-mailem, instancje przeglądarki i logowanie na chrome://nexus-signin.
+// `startNexusSync` uruchamia układ docelowy (ADR-0042, ADR-0050): dostawca OIDC Danaco Nexus (dublet z
+// `nexus-oidc.mjs`) i serwer Sync Nexus One (`dist/sync-main.js`); logowanie przeglądarki idzie przez OIDC.
 
 import {spawn, execFileSync} from 'node:child_process';
-import {mkdtempSync, rmSync} from 'node:fs';
+import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {chromium} from 'playwright-core';
+import {NexusOidcProvider} from './nexus-oidc.mjs';
 
 export const run = (command, args) => execFileSync(command, args, {encoding: 'utf8'}).trim();
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -53,10 +56,10 @@ export class Harness {
     return Number(run('podman', ['port', name, `${inner}/tcp`]).split(':').pop());
   }
 
-  async service(description, cwd, env) {
+  async service(description, cwd, env, entry = 'dist/main.js') {
     const port = freePort();
     const url = `http://127.0.0.1:${port}`;
-    const child = spawn('node', ['dist/main.js'], {
+    const child = spawn('node', [entry], {
       cwd,
       env: {...process.env, NODE_ENV: 'production', NEXUS_REGION: 'local', LOG_LEVEL: 'warn', PORT: String(port), ...env(url)},
       stdio: ['ignore', 'inherit', 'inherit'],
@@ -66,17 +69,45 @@ export class Harness {
     return url;
   }
 
-  // PostgreSQL (baza na usługę), Redis, Mailpit i Nexus Account; zwraca adresy i dane dostępowe.
-  async startAccount(accountService) {
+  async startPostgres() {
     this.postgres = this.container('docker.io/library/postgres:17-alpine', [
       '-e', 'POSTGRES_PASSWORD=nexus', '-e', 'POSTGRES_DB=nexus', '-p', '127.0.0.1::5432',
     ]);
+    await waitFor('PostgreSQL', () => run('podman', ['exec', this.postgres, 'pg_isready', '-U', 'postgres']).includes('accepting'));
+    this.postgresPort = this.port(this.postgres, 5432);
+  }
+
+  // Dostawca OIDC Danaco Nexus (dublet testowy) i serwer Sync Nexus One z `nexus-account/service` w trybie Sync.
+  async startNexusSync(accountService) {
+    await this.startPostgres();
+    this.oidc = new NexusOidcProvider();
+    this.issuer = await this.oidc.start();
+    const secretFile = join(this.workDir, 'sync-sekret');
+    writeFileSync(secretFile, randomBytes(32).toString('hex'), {mode: 0o600});
+    this.syncServerUrl = await this.service('nexus-one-sync', accountService, () => ({
+      NEXUS_ONE_SYNC_DATABASE_URL: `postgres://postgres:nexus@127.0.0.1:${this.postgresPort}/nexus`,
+      NEXUS_DATA_ENCRYPTION_KEYS: `local:${randomBytes(32).toString('base64')}`,
+      NEXUS_ISSUER: this.issuer,
+      NEXUS_ONE_SYNC_SEKRET_FILE: secretFile,
+      // Krótki interwał odpytywania Sync (ADR-0041): zmiany z drugiego profilu przychodzą w ciągu kilkunastu sekund.
+      SYNC_POLL_INTERVAL_SECONDS: '20',
+    }), 'dist/sync-main.js');
+    return this.syncServerUrl;
+  }
+
+  // Konto Nexusa u dostawcy OIDC; logowanie przeglądarki przez `signIn`.
+  createNexusAccount(name = this.label, plan = 'pro') {
+    this.email = `${name}-${this.suffix}@nexus.local`;
+    return this.oidc.addAccount({email: this.email, plan});
+  }
+
+  // PostgreSQL (baza na usługę), Redis, Mailpit i Nexus Account; zwraca adresy i dane dostępowe.
+  async startAccount(accountService) {
+    await this.startPostgres();
     const redis = this.container('docker.io/library/redis:7-alpine', ['-p', '127.0.0.1::6379']);
     const mailpit = this.container('docker.io/axllent/mailpit:v1.31.3', ['-p', '127.0.0.1::1025', '-p', '127.0.0.1::8025']);
     this.mailApi = `http://127.0.0.1:${this.port(mailpit, 8025)}/api/v1`;
-    await waitFor('PostgreSQL', () => run('podman', ['exec', this.postgres, 'pg_isready', '-U', 'postgres']).includes('accepting'));
     await waitFor('Mailpit', async () => (await fetch(`${this.mailApi}/info`)).ok);
-    this.postgresPort = this.port(this.postgres, 5432);
     this.accountUrl = await this.service('nexus-account', accountService, (url) => ({
       PUBLIC_URL: url,
       PORTAL_ORIGIN: url,
@@ -224,8 +255,15 @@ export class Harness {
         ...(allowExtensions ? ['--disable-extensions', '--disable-component-update'] : []),
       ],
       args: [
-        `--google-apis-url=${this.accountUrl}`,
-        `--sync-url=${this.accountUrl}/v1/sync`,
+        // Warstwa zgodności tokenów Chromium (`oauth2/v4/token`) leży w serwerze Sync (ADR-0050).
+        ...(this.oidc ? [
+          `--google-apis-url=${this.syncServerUrl}/`,
+          `--sync-url=${this.syncServerUrl}/v1/sync`,
+          `--nexus-oidc-issuer=${this.issuer}`,
+        ] : [
+          `--google-apis-url=${this.accountUrl}`,
+          `--sync-url=${this.accountUrl}/v1/sync`,
+        ]),
         '--password-store=basic',
         '--no-first-run',
         // Język interfejsu niezależny od hosta: asercje na polskich tekstach stron Nexus (ADR-0035).
@@ -240,12 +278,28 @@ export class Harness {
     return context;
   }
 
+  // Strona logowania Nexusa otwarta przez „Zaloguj kontem Nexus” na chrome://nexus-signin (OIDC, ADR-0050).
+  async authorizeInNexus(context, page, decision, email = this.email) {
+    // Zdarzenie `page` przychodzi, zanim karta przejdzie pod adres Nexusa.
+    const nexusPage = context.waitForEvent('page', {timeout: 30_000});
+    await page.locator('nexus-signin-app button.start').click();
+    const login = await nexusPage;
+    await login.waitForURL((url) => url.href.startsWith(`${this.issuer}/oauth/authorize`), {timeout: 30_000});
+    await login.locator('input[name=email]').fill(email);
+    const closed = login.waitForEvent('close', {timeout: 30_000});
+    await login.locator(`button[value=${decision}]`).click();
+    // Przeglądarka przejmuje powrót z kodem i zamyka kartę logowania Nexusa.
+    await closed;
+  }
+
   async signIn(context, profile, passphrase) {
+    if (!this.oidc) {
+      throw new Error('Logowanie przeglądarki idzie przez OIDC Danaco Nexus (ADR-0050) — uruchom startNexusSync. ' +
+          'Testy na usługach Nexus Account/Cloud/Copilot czekają na przepisanie na API Nexusa (E2–E6).');
+    }
     const page = await context.newPage();
     await page.goto('chrome://nexus-signin');
-    await page.locator('nexus-signin-app input[name=email]').fill(this.email);
-    await page.locator('nexus-signin-app input[name=password]').fill(this.password);
-    await page.locator('nexus-signin-app button[type=submit]').click();
+    await this.authorizeInNexus(context, page, 'allow');
     const passphraseInput = page.locator('nexus-signin-app input[name=passphrase]');
     const loginAlert = page.locator('nexus-signin-app [role=alert]');
     await passphraseInput.or(loginAlert).first().waitFor({timeout: 30_000});
@@ -272,6 +326,7 @@ export class Harness {
     for (const context of this.contexts) {
       await context.close().catch(() => undefined);
     }
+    this.oidc?.stop();
     for (const child of this.processes) {
       child.kill('SIGTERM');
     }

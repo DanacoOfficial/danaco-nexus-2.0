@@ -13,3 +13,6 @@
 0012-nexus-linux-packages.patch
 0013-nexus-disable-gcm.patch
 0014-nexus-window-frame-and-toolbar.patch
+0015-nexus-oauth-tokens.patch
+0016-nexus-oidc-callback-throttle.patch
+0017-nexus-signout-revokes-tokens.patch

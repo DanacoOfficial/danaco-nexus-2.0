@@ -30,14 +30,14 @@ NexusSigninUI::NexusSigninUI(content::WebUI* web_ui)
       {"pageTitle", IDS_NEXUS_SIGNIN_PAGE_TITLE},
       {"heading", IDS_NEXUS_SIGNIN_HEADING},
       {"intro", IDS_NEXUS_SIGNIN_INTRO},
-      {"email", IDS_NEXUS_SIGNIN_EMAIL},
-      {"password", IDS_NEXUS_SIGNIN_PASSWORD},
-      {"next", IDS_NEXUS_SIGNIN_NEXT},
-      {"mfaHeading", IDS_NEXUS_SIGNIN_MFA_HEADING},
-      {"mfaHintTotp", IDS_NEXUS_SIGNIN_MFA_HINT_TOTP},
-      {"mfaHintBackup", IDS_NEXUS_SIGNIN_MFA_HINT_BACKUP},
-      {"code", IDS_NEXUS_SIGNIN_CODE},
-      {"confirm", IDS_NEXUS_SIGNIN_CONFIRM},
+      {"start", IDS_NEXUS_SIGNIN_START},
+      {"waiting", IDS_NEXUS_SIGNIN_WAITING},
+      {"authorized", IDS_NEXUS_SIGNIN_AUTHORIZED},
+      {"errorAccessDenied", IDS_NEXUS_SIGNIN_ERROR_ACCESS_DENIED},
+      {"errorVerification", IDS_NEXUS_SIGNIN_ERROR_VERIFICATION},
+      {"errorExpired", IDS_NEXUS_SIGNIN_ERROR_EXPIRED},
+      {"errorNoEmail", IDS_NEXUS_SIGNIN_ERROR_NO_EMAIL},
+      {"errorNotAuthorized", IDS_NEXUS_SIGNIN_ERROR_NOT_AUTHORIZED},
       {"passphraseHeading", IDS_NEXUS_SIGNIN_PASSPHRASE_HEADING},
       {"passphraseIntro", IDS_NEXUS_SIGNIN_PASSPHRASE_INTRO},
       {"passphrase", IDS_NEXUS_SIGNIN_PASSPHRASE},
@@ -45,10 +45,6 @@ NexusSigninUI::NexusSigninUI(content::WebUI* web_ui)
       {"working", IDS_NEXUS_SIGNIN_WORKING},
       {"doneHeading", IDS_NEXUS_SIGNIN_DONE_HEADING},
       {"doneAccount", IDS_NEXUS_SIGNIN_DONE_ACCOUNT},
-      {"errorInvalidCredentials", IDS_NEXUS_SIGNIN_ERROR_INVALID_CREDENTIALS},
-      {"errorEmailNotVerified", IDS_NEXUS_SIGNIN_ERROR_EMAIL_NOT_VERIFIED},
-      {"errorInvalidCode", IDS_NEXUS_SIGNIN_ERROR_INVALID_CODE},
-      {"errorCodeExpired", IDS_NEXUS_SIGNIN_ERROR_CODE_EXPIRED},
       {"errorRateLimited", IDS_NEXUS_SIGNIN_ERROR_RATE_LIMITED},
       {"errorNetwork", IDS_NEXUS_SIGNIN_ERROR_NETWORK},
       {"errorAlreadySignedIn", IDS_NEXUS_SIGNIN_ERROR_ALREADY_SIGNED_IN},
@@ -69,9 +65,11 @@ void NexusSigninUI::BindInterface(
 }
 
 void NexusSigninUI::CreatePageHandler(
+    mojo::PendingRemote<nexus_signin::mojom::Page> page,
     mojo::PendingReceiver<nexus_signin::mojom::PageHandler> receiver) {
   page_handler_ = std::make_unique<NexusSigninPageHandler>(
-      std::move(receiver), Profile::FromWebUI(web_ui()));
+      std::move(receiver), std::move(page), Profile::FromWebUI(web_ui()),
+      web_ui()->GetWebContents());
 }
 
 WEB_UI_CONTROLLER_TYPE_IMPL(NexusSigninUI)

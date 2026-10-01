@@ -12,6 +12,7 @@ assert(!is_official_build || nexus_cup_public_key != "",
 buildflag_header("nexus_urls") {
   header = "nexus_urls.h"
   flags = [
+    "NEXUS_OIDC_ISSUER=\"$nexus_oidc_issuer\"",
     "NEXUS_ACCOUNT_URL=\"$nexus_account_url\"",
     "NEXUS_SYNC_URL=\"$nexus_sync_url\"",
     "NEXUS_ASSISTANT_URL=\"$nexus_assistant_url\"",

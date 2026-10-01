@@ -1,43 +1,40 @@
-// Nexus One — strona logowania kontem Nexus w przeglądarce (chrome://nexus-signin, ADR-0023, ADR-0026).
-//
-// Strona WebUI nie ma dostępu do sieci: rozmowę z Nexus Account prowadzi proces przeglądarki, a tokeny
-// (dostępowy i poświadczenie urządzenia) nigdy nie trafiają do renderera.
+// Nexus One — strona chrome://nexus-signin (nexus://signin): logowanie kontem Danaco Nexus przez stronę
+// autoryzacji Nexusa (OIDC + PKCE, ADR-0050) i fraza synchronizacji (ADR-0014). Tokeny zostają w procesie
+// przeglądarki — strona widzi wyłącznie adres e-mail i plan konta.
 
 module nexus_signin.mojom;
 
-// Stan strony: e-mail konta, jeżeli profil jest już zalogowany.
 struct SigninState {
+  // Konto zalogowane w profilu.
   string? signed_in_email;
+  // Konto po autoryzacji czekające na frazę synchronizacji.
+  string? authorized_email;
 };
 
-// Wynik logowania hasłem: wymagane MFA (z listą metod) albo błąd o stabilnym kodzie.
-struct LoginResult {
-  bool success;
-  bool mfa_required;
-  array<string> mfa_methods;
-  string? error;
-};
-
-// Wynik kroku zakończonego sukcesem albo kodem błędu do komunikatu na stronie.
 struct StepResult {
   bool success;
   string? error;
 };
 
 interface PageHandlerFactory {
-  CreatePageHandler(pending_receiver<PageHandler> handler);
+  CreatePageHandler(pending_remote<Page> page, pending_receiver<PageHandler> handler);
 };
 
 interface PageHandler {
   GetState() => (SigninState state);
 
-  // Logowanie e-mailem (albo nazwą użytkownika) i hasłem w Nexus Account.
-  Login(string identifier, string password) => (LoginResult result);
+  // Otwiera w nowej karcie stronę logowania Nexusa (hasło, MFA, passkey, logowanie zewnętrzne — po stronie
+  // Nexusa). Wynik przychodzi przez Page.
+  StartSignIn();
 
-  // Drugi etap: kod TOTP (6 cyfr) albo kod zapasowy.
-  SubmitMfaCode(string code) => (StepResult result);
-
-  // Wydanie poświadczenia urządzenia, zasilenie profilu kontem z synchronizacją i ustawienie frazy
-  // synchronizacji (ADR-0014: pierwsze urządzenie ją ustawia, kolejne odszyfrowują).
+  // Zasilenie profilu kontem Nexusa z synchronizacją i ustawienie frazy synchronizacji (ADR-0014: pierwsze
+  // urządzenie ją ustawia, kolejne odszyfrowują).
   CompleteSignIn(string sync_passphrase) => (StepResult result);
+};
+
+interface Page {
+  // Autoryzacja w Nexusie udana — strona prosi o frazę synchronizacji.
+  OnAuthorized(string email);
+  // Autoryzacja nieudana albo przerwana; `code` — kod błędu do pokazania.
+  OnAuthorizationFailed(string code);
 };

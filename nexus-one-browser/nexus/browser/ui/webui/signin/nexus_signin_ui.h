@@ -7,6 +7,7 @@
 
 #include "content/public/browser/webui_config.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
+#include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "nexus/browser/ui/webui/signin/nexus_signin.mojom.h"
 #include "ui/webui/mojo_web_ui_controller.h"
@@ -39,6 +40,7 @@ class NexusSigninUI : public ui::MojoWebUIController,
  private:
   // nexus_signin::mojom::PageHandlerFactory:
   void CreatePageHandler(
+      mojo::PendingRemote<nexus_signin::mojom::Page> page,
       mojo::PendingReceiver<nexus_signin::mojom::PageHandler> receiver)
       override;
 

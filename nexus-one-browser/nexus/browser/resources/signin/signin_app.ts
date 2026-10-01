@@ -1,5 +1,6 @@
-// Nexus One — strona chrome://nexus-signin: logowanie kontem Nexus i włączenie synchronizacji (ADR-0023,
-// ADR-0026). Strona zbiera dane formularza; logowanie w Nexus Account wykonuje proces przeglądarki.
+// Nexus One — strona chrome://nexus-signin: logowanie kontem Danaco Nexus na stronie Nexusa (OIDC + PKCE,
+// ADR-0050) i włączenie synchronizacji z frazą (ADR-0014, ADR-0023). Strona otwiera autoryzację w nowej karcie,
+// czeka na wynik od przeglądarki i prosi o frazę synchronizacji.
 
 import {I18nMixinLit} from '//resources/cr_elements/i18n_mixin_lit.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
@@ -9,15 +10,21 @@ import type {SigninBrowserProxy} from './browser_proxy.js';
 import {getCss} from './signin_app.css.js';
 import {getHtml} from './signin_app.html.js';
 
-export type Step = 'loading'|'credentials'|'mfa'|'passphrase'|'working'|'done';
+export type Step = 'loading'|'start'|'waiting'|'passphrase'|'working'|'done';
 
 // Kod błędu z przeglądarki → klucz napisu (loadTimeData).
 const MESSAGES: Record<string, string> = {
-  invalid_credentials: 'errorInvalidCredentials',
-  email_not_verified: 'errorEmailNotVerified',
-  invalid_mfa_code: 'errorInvalidCode',
-  mfa_challenge_expired: 'errorCodeExpired',
-  rate_limited: 'errorRateLimited',
+  access_denied: 'errorAccessDenied',
+  authorization_failed: 'errorVerification',
+  state_mismatch: 'errorVerification',
+  issuer_mismatch: 'errorVerification',
+  invalid_id_token: 'errorVerification',
+  invalid_response: 'errorVerification',
+  invalid_grant: 'errorVerification',
+  authorization_expired: 'errorExpired',
+  no_email: 'errorNoEmail',
+  not_logged_in: 'errorNotAuthorized',
+  temporarily_unavailable: 'errorRateLimited',
   network: 'errorNetwork',
   already_signed_in: 'errorAlreadySignedIn',
   primary_account_rejected: 'errorAccountRejected',
@@ -43,25 +50,38 @@ export class NexusSigninAppElement extends NexusSigninAppElementBase {
     return {
       step_: {type: String},
       error_: {type: String},
-      signedInEmail_: {type: String},
+      email_: {type: String},
     };
   }
 
   protected accessor step_: Step = 'loading';
   protected accessor error_: string = '';
-  protected accessor signedInEmail_: string = '';
-  protected mfaMethods_: string[] = [];
+  // Konto po autoryzacji (krok frazy) albo konto zalogowane (krok końcowy).
+  protected accessor email_: string = '';
   private readonly proxy_: SigninBrowserProxy =
       SigninBrowserProxyImpl.getInstance();
 
   override async connectedCallback() {
     super.connectedCallback();
+    const router = this.proxy_.callbackRouter;
+    router.onAuthorized.addListener((email: string) => {
+      this.error_ = '';
+      this.email_ = email;
+      this.step_ = 'passphrase';
+    });
+    router.onAuthorizationFailed.addListener((code: string) => {
+      this.error_ = this.message_(code);
+      this.step_ = 'start';
+    });
     const state = await this.proxy_.getState();
     if (state.signedInEmail) {
-      this.signedInEmail_ = state.signedInEmail;
+      this.email_ = state.signedInEmail;
       this.step_ = 'done';
+    } else if (state.authorizedEmail) {
+      this.email_ = state.authorizedEmail;
+      this.step_ = 'passphrase';
     } else {
-      this.step_ = 'credentials';
+      this.step_ = 'start';
     }
   }
 
@@ -70,78 +90,33 @@ export class NexusSigninAppElement extends NexusSigninAppElementBase {
     return key ? this.i18n(key) : this.i18n('errorGeneric', code);
   }
 
-  protected mfaHint_(): string {
-    return this.mfaMethods_.includes('totp') ? this.i18n('mfaHintTotp') :
-                                               this.i18n('mfaHintBackup');
-  }
-
-  private field_(form: HTMLFormElement, name: string): string {
-    return (form.elements.namedItem(name) as HTMLInputElement).value;
-  }
-
-  // Wykonuje krok; przy błędzie wraca do `back` z komunikatem dla kodu błędu.
-  private async run_(
-      action: () => Promise<{error: string|null}|null>, back: Step) {
+  protected onStartClick_() {
     this.error_ = '';
-    this.step_ = 'working';
-    const failure = await action();
-    if (failure !== null) {
-      this.error_ = this.message_(failure.error ?? 'error');
-      this.step_ = back;
-    }
-  }
-
-  protected onCredentialsSubmit_(event: SubmitEvent) {
-    event.preventDefault();
-    const form = event.target as HTMLFormElement;
-    void this.run_(async () => {
-      const result = await this.proxy_.login(
-          this.field_(form, 'email'), this.field_(form, 'password'));
-      if (!result.success) {
-        return result;
-      }
-      if (result.mfaRequired) {
-        this.mfaMethods_ = result.mfaMethods;
-        this.step_ = 'mfa';
-      } else {
-        this.step_ = 'passphrase';
-      }
-      return null;
-    }, 'credentials');
-  }
-
-  protected onMfaSubmit_(event: SubmitEvent) {
-    event.preventDefault();
-    const form = event.target as HTMLFormElement;
-    void this.run_(async () => {
-      const result =
-          await this.proxy_.submitMfaCode(this.field_(form, 'code').trim());
-      if (!result.success) {
-        return result;
-      }
-      this.step_ = 'passphrase';
-      return null;
-    }, 'mfa');
+    this.step_ = 'waiting';
+    this.proxy_.startSignIn();
   }
 
   protected onPassphraseSubmit_(event: SubmitEvent) {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
-    const passphrase = this.field_(form, 'passphrase');
+    const passphrase =
+        (form.elements.namedItem('passphrase') as HTMLInputElement).value;
     if (passphrase.length < 12) {
       this.error_ = this.message_('passphrase_too_short');
       return;
     }
-    void this.run_(async () => {
-      const result = await this.proxy_.completeSignIn(passphrase);
+    this.error_ = '';
+    this.step_ = 'working';
+    void this.proxy_.completeSignIn(passphrase).then(async (result) => {
       if (!result.success) {
-        return result;
+        this.error_ = this.message_(result.error ?? 'error');
+        this.step_ = result.error === 'not_logged_in' ? 'start' : 'passphrase';
+        return;
       }
       const state = await this.proxy_.getState();
-      this.signedInEmail_ = state.signedInEmail ?? '';
+      this.email_ = state.signedInEmail ?? this.email_;
       this.step_ = 'done';
-      return null;
-    }, 'passphrase');
+    });
   }
 }
 

@@ -1,8 +1,11 @@
-// Nexus One — test bramki F5, BR-5, BR-7, SY-1 i SY-2: dwa profile przeglądarki synchronizują zakładkę, hasło,
-// ustawienie, otwarte karty i workspace przez Nexus Account.
+// Nexus One — test bramki F5, BR-5, BR-7, SY-1 i SY-2 oraz logowania kontem Danaco Nexus (ADR-0042, ADR-0050):
+// dwa profile przeglądarki synchronizują zakładkę, hasło, ustawienie, otwarte karty i workspace przez serwer Sync
+// Nexus One z tokenami dostawcy OIDC Nexusa.
 //
-// Oba profile logują się na chrome://nexus-signin tym samym kontem i frazą synchronizacji; zakładka, hasło
-// i synchronizowane ustawienie z profilu A muszą pojawić się w profilu B.
+// Oba profile logują się na chrome://nexus-signin tym samym kontem Nexusa (OIDC z PKCE) i frazą synchronizacji;
+// profil A najpierw odmawia zgody. Na końcu profil B startuje ponownie: dalsza synchronizacja wymaga zapisanego
+// zrotowanego tokenu odświeżania (łatka 0015), a dostawca nie może odnotować ponownego użycia tokenu. Wylogowanie
+// profilu A unieważnia jego token u dostawcy (warstwa zgodności `o/oauth2/revoke`).
 //
 // Użycie: node sync-two-profiles.mjs <ścieżka do binarki chrome> <katalog nexus-account/service>
 
@@ -17,12 +20,21 @@ if (!chromeBinary || !accountService) {
 }
 
 await new Harness('f5').run(async (harness) => {
-  await harness.startAccount(accountService);
-  await harness.createAccount();
+  await harness.startNexusSync(accountService);
+  harness.createNexusAccount();
   const passphrase = `fraza-${randomBytes(8).toString('hex')}`;
   const profileA = await harness.launch(chromeBinary, 'profile-a');
-  const profileB = await harness.launch(chromeBinary, 'profile-b');
+  let profileB = await harness.launch(chromeBinary, 'profile-b');
   try {
+    // Odmowa zgody u Nexusa: strona logowania pokazuje komunikat i pozwala spróbować ponownie.
+    const denied = await profileA.newPage();
+    await denied.goto('chrome://nexus-signin');
+    await harness.authorizeInNexus(profileA, denied, 'deny');
+    const deniedAlert = denied.locator('nexus-signin-app [role=alert]');
+    await deniedAlert.waitFor({timeout: 30_000});
+    console.log(`[A] odmowa zgody: ${await deniedAlert.innerText()}`);
+    await denied.close();
+
     await harness.signIn(profileA, 'A', passphrase);
     await harness.signIn(profileB, 'B', passphrase);
 
@@ -123,12 +135,44 @@ await new Harness('f5').run(async (harness) => {
       return (await item.count()) > 0 || null;
     }, 180_000);
     tabServer.close();
-    console.log('[B] workspace zsynchronizowany: WYNIK POZYTYWNY');
+    console.log('[B] workspace zsynchronizowany');
+
+    // Ponowne uruchomienie profilu B: tokeny dostępu są tylko w pamięci, więc przeglądarka odświeża je zapisanym
+    // tokenem odświeżania — musi to być token po rotacji, inaczej Nexus unieważni urządzenie.
+    const refreshesBefore = harness.oidc.stats.refreshes;
+    await profileB.close();
+    harness.contexts.splice(harness.contexts.indexOf(profileB), 1);
+    profileB = await harness.launch(chromeBinary, 'profile-b');
+    const afterRestart = `Po restarcie ${harness.suffix}`;
+    await bookmarksA.evaluate(
+        ({title, url}) => chrome.bookmarks.create({parentId: '1', title, url}), {title: afterRestart, url: `${url}/restart`});
+    const bookmarksB2 = await profileB.newPage();
+    await bookmarksB2.goto('chrome://bookmarks');
+    await waitFor('zakładka po restarcie profilu B', async () =>
+      (await bookmarksB2.evaluate((query) => chrome.bookmarks.search(query), afterRestart)).length > 0 || null,
+    120_000);
+    const {stats} = harness.oidc;
+    console.log(`[OIDC] autoryzacje ${stats.authorizations}, wymiany kodu ${stats.exchanges}, ` +
+        `odświeżenia ${stats.refreshes} (po restarcie +${stats.refreshes - refreshesBefore}), ponowne użycia ${stats.reuses}`);
+    if (stats.reuses !== 0 || stats.exchanges !== 2 || stats.refreshes <= refreshesBefore) {
+      throw new Error('Rotacja tokenów odświeżania: oczekiwano 2 wymian kodu, odświeżeń po restarcie i 0 ponownych użyć');
+    }
+    console.log('[B] synchronizacja po restarcie');
+
+    // „Wyłącz” w ustawieniach profilu A usuwa konto z przeglądarki i unieważnia jego token w Nexusie (bez karty
+    // wylogowania Google, ADR-0050).
+    const settingsPeople = await profileA.newPage();
+    await settingsPeople.goto('chrome://settings/people');
+    await settingsPeople.evaluate(() => chrome.send('SyncSetupSignout', [false]));
+    await waitFor('unieważnienie tokenu profilu A w Nexusie', () => harness.oidc.stats.revocations > 0 || null, 30_000);
+    if (profileA.pages().some((page) => page.url().includes('accounts.google.com'))) {
+      throw new Error('Wylogowanie otworzyło kartę Google');
+    }
+    console.log('[A] wylogowano, token unieważniony w Nexusie: WYNIK POZYTYWNY');
   } catch (error) {
     for (const query of [
       'select count(*) as konta_sync from sync_accounts',
       'select count(*) as encje, count(distinct data_type) as typy from sync_entities',
-      'select last_used_at from browser_credentials',
     ]) {
       try {
         console.error(harness.sql(query));

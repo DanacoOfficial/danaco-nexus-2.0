@@ -319,29 +319,29 @@
       <message name="IDS_NEXUS_SIGNIN_INTRO" desc="Explanation on the sign-in form.">
         Your Nexus account syncs bookmarks, passwords, history and tabs across devices.
       </message>
-      <message name="IDS_NEXUS_SIGNIN_EMAIL" desc="Email field label.">
-        Email
+      <message name="IDS_NEXUS_SIGNIN_START" desc="Button opening the Danaco Nexus sign-in page in a new tab.">
+        Sign in with a Nexus account
       </message>
-      <message name="IDS_NEXUS_SIGNIN_PASSWORD" desc="Password field label.">
-        Password
+      <message name="IDS_NEXUS_SIGNIN_WAITING" desc="Shown while the user signs in on the Nexus page in another tab.">
+        Finish signing in on the Nexus page that opened in a new tab.
       </message>
-      <message name="IDS_NEXUS_SIGNIN_NEXT" desc="Button continuing the sign-in.">
-        Next
+      <message name="IDS_NEXUS_SIGNIN_AUTHORIZED" desc="Shown after authorization; EMAIL is the Nexus account email.">
+        Signed in to Nexus as <ph name="EMAIL">$1<ex>anna@example.com</ex></ph>.
       </message>
-      <message name="IDS_NEXUS_SIGNIN_MFA_HEADING" desc="Heading of the two-step verification form.">
-        Two-step verification
+      <message name="IDS_NEXUS_SIGNIN_ERROR_ACCESS_DENIED" desc="Sign-in error: the user cancelled on the Nexus page.">
+        Sign-in was cancelled.
       </message>
-      <message name="IDS_NEXUS_SIGNIN_MFA_HINT_TOTP" desc="Hint when an authenticator app is set up.">
-        Enter the code from your authenticator app or a backup code.
+      <message name="IDS_NEXUS_SIGNIN_ERROR_VERIFICATION" desc="Sign-in error: the response from Nexus could not be verified.">
+        The sign-in could not be confirmed. Try again.
       </message>
-      <message name="IDS_NEXUS_SIGNIN_MFA_HINT_BACKUP" desc="Hint when only backup codes are available.">
-        Enter a backup code.
+      <message name="IDS_NEXUS_SIGNIN_ERROR_EXPIRED" desc="Sign-in error: too much time passed on the Nexus page.">
+        Sign-in expired. Try again.
       </message>
-      <message name="IDS_NEXUS_SIGNIN_CODE" desc="Verification code field label.">
-        Code
+      <message name="IDS_NEXUS_SIGNIN_ERROR_NO_EMAIL" desc="Sign-in error: the Nexus account has no email address.">
+        This Nexus account has no email address and cannot sign in to the browser.
       </message>
-      <message name="IDS_NEXUS_SIGNIN_CONFIRM" desc="Button confirming the verification code.">
-        Confirm
+      <message name="IDS_NEXUS_SIGNIN_ERROR_NOT_AUTHORIZED" desc="Sign-in error: the passphrase step without a Nexus sign-in.">
+        Sign in with a Nexus account first.
       </message>
       <message name="IDS_NEXUS_SIGNIN_PASSPHRASE_HEADING" desc="Heading of the sync passphrase form.">
         Sync passphrase
@@ -363,18 +363,6 @@
       </message>
       <message name="IDS_NEXUS_SIGNIN_DONE_ACCOUNT" desc="Account used by the profile; EMAIL is the account email.">
         This profile uses the account <ph name="EMAIL">$1<ex>ala@example.com</ex></ph>. Sync is on.
-      </message>
-      <message name="IDS_NEXUS_SIGNIN_ERROR_INVALID_CREDENTIALS" desc="Sign-in error.">
-        Incorrect email or password.
-      </message>
-      <message name="IDS_NEXUS_SIGNIN_ERROR_EMAIL_NOT_VERIFIED" desc="Sign-in error.">
-        Confirm your email address with the link from the message.
-      </message>
-      <message name="IDS_NEXUS_SIGNIN_ERROR_INVALID_CODE" desc="Sign-in error.">
-        Incorrect code.
-      </message>
-      <message name="IDS_NEXUS_SIGNIN_ERROR_CODE_EXPIRED" desc="Sign-in error.">
-        The time to enter the code has passed. Sign in again.
       </message>
       <message name="IDS_NEXUS_SIGNIN_ERROR_RATE_LIMITED" desc="Sign-in error.">
         Too many attempts. Try again in a moment.

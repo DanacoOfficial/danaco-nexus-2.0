@@ -1,0 +1,194 @@
+diff --git a/components/signin/internal/identity_manager/mutable_profile_oauth2_token_service_delegate.cc b/components/signin/internal/identity_manager/mutable_profile_oauth2_token_service_delegate.cc
+index 6a383b679e..d5061031f6 100644
+--- a/components/signin/internal/identity_manager/mutable_profile_oauth2_token_service_delegate.cc
++++ b/components/signin/internal/identity_manager/mutable_profile_oauth2_token_service_delegate.cc
+@@ -834,6 +834,24 @@ void MutableProfileOAuth2TokenServiceDelegate::UpdateCredentialsInternal(
+   }
+ }
+ 
++void MutableProfileOAuth2TokenServiceDelegate::ReplaceRotatedRefreshToken(
++    const CoreAccountId& account_id,
++    const std::string& refresh_token) {
++  DCHECK_CALLED_ON_VALID_THREAD(thread_checker_);
++  // Tylko konto z ważnym tokenem: odpowiedź z rotacją nie może przywrócić
++  // konta wylogowanego w trakcie żądania.
++  if (account_id.empty() || refresh_token.empty() ||
++      refresh_token == GaiaConstants::kInvalidRefreshToken ||
++      !RefreshTokenIsAvailable(account_id) ||
++      GetRefreshToken(account_id) == GaiaConstants::kInvalidRefreshToken ||
++      GetRefreshToken(account_id) == refresh_token) {
++    return;
++  }
++  const signin::TokenBindingInfo no_binding;
++  UpdateCredentialsInMemory(account_id, refresh_token, no_binding);
++  PersistCredentials(account_id, refresh_token, no_binding);
++}
++
+ void MutableProfileOAuth2TokenServiceDelegate::UpdateCredentialsInMemory(
+     const CoreAccountId& account_id,
+     const std::string& refresh_token,
+diff --git a/components/signin/internal/identity_manager/mutable_profile_oauth2_token_service_delegate.h b/components/signin/internal/identity_manager/mutable_profile_oauth2_token_service_delegate.h
+index 9c29d69a29..9c5f4208d7 100644
+--- a/components/signin/internal/identity_manager/mutable_profile_oauth2_token_service_delegate.h
++++ b/components/signin/internal/identity_manager/mutable_profile_oauth2_token_service_delegate.h
+@@ -129,6 +129,8 @@ class MutableProfileOAuth2TokenServiceDelegate
+   std::string GetTokenForMultilogin(
+       const CoreAccountId& account_id) const override;
+   bool RefreshTokenIsAvailable(const CoreAccountId& account_id) const override;
++  void ReplaceRotatedRefreshToken(const CoreAccountId& account_id,
++                                  const std::string& refresh_token) override;
+   bool GenerateBindingKeyRegistrationToken(
+       base::span<const crypto::SignatureVerifier::SignatureAlgorithm>
+           supported_algorithms,
+diff --git a/components/signin/internal/identity_manager/profile_oauth2_token_service.cc b/components/signin/internal/identity_manager/profile_oauth2_token_service.cc
+index 4b7703135b..0bea7874ad 100644
+--- a/components/signin/internal/identity_manager/profile_oauth2_token_service.cc
++++ b/components/signin/internal/identity_manager/profile_oauth2_token_service.cc
+@@ -284,6 +284,12 @@ void ProfileOAuth2TokenService::UpdateCredentials(
+                                    token_binding_info);
+ }
+ 
++void ProfileOAuth2TokenService::OnRefreshTokenRotated(
++    const CoreAccountId& account_id,
++    const std::string& refresh_token) {
++  GetDelegate()->ReplaceRotatedRefreshToken(account_id, refresh_token);
++}
++
+ void ProfileOAuth2TokenService::RevokeCredentials(
+     const CoreAccountId& account_id,
+     signin_metrics::SourceForRefreshTokenOperation source) {
+diff --git a/components/signin/internal/identity_manager/profile_oauth2_token_service.h b/components/signin/internal/identity_manager/profile_oauth2_token_service.h
+index 78fe45bb07..188fea307c 100644
+--- a/components/signin/internal/identity_manager/profile_oauth2_token_service.h
++++ b/components/signin/internal/identity_manager/profile_oauth2_token_service.h
+@@ -104,6 +104,8 @@ class ProfileOAuth2TokenService : public OAuth2AccessTokenManager::Delegate,
+       const std::string& client_id,
+       const OAuth2AccessTokenManager::ScopeSet& scopes,
+       const std::string& access_token) override;
++  void OnRefreshTokenRotated(const CoreAccountId& account_id,
++                             const std::string& refresh_token) override;
+   void OnAccessTokenFetched(const CoreAccountId& account_id,
+                             const GoogleServiceAuthError& error) override;
+ 
+diff --git a/components/signin/internal/identity_manager/profile_oauth2_token_service_delegate.h b/components/signin/internal/identity_manager/profile_oauth2_token_service_delegate.h
+index e38ed12765..5ccd47da77 100644
+--- a/components/signin/internal/identity_manager/profile_oauth2_token_service_delegate.h
++++ b/components/signin/internal/identity_manager/profile_oauth2_token_service_delegate.h
+@@ -232,6 +232,12 @@ class ProfileOAuth2TokenServiceDelegate {
+   // Methods that are only used by ProfileOAuth2TokenService.
+   // -----------------------------------------------------------------------
+ 
++  // Nexus One: podmienia zapisany token odświeżania po rotacji przez punkt
++  // tokenów (ADR-0050) bez powiadamiania obserwatorów, aby trwające żądania
++  // i zapamiętane tokeny dostępu konta pozostały ważne.
++  virtual void ReplaceRotatedRefreshToken(const CoreAccountId& account_id,
++                                          const std::string& refresh_token) {}
++
+   // Redirects to `UpdateCredentialsInternal()` which can be overridden by
+   // subclasses. Sets the source for the refresh token operation.
+   void UpdateCredentials(
+diff --git a/google_apis/gaia/oauth2_access_token_manager.cc b/google_apis/gaia/oauth2_access_token_manager.cc
+index 0da69da988..c3fef55027 100644
+--- a/google_apis/gaia/oauth2_access_token_manager.cc
++++ b/google_apis/gaia/oauth2_access_token_manager.cc
+@@ -4,7 +4,9 @@
+ 
+ #include "google_apis/gaia/oauth2_access_token_manager.h"
+ 
++#include <algorithm>
+ #include <memory>
++#include <string_view>
+ 
+ #include "base/functional/bind.h"
+ #include "base/memory/ptr_util.h"
+@@ -23,6 +25,25 @@
+ #include "services/network/public/cpp/shared_url_loader_factory.h"
+ 
+ namespace {
++
++// Nexus One: token odświeżania konta pochodzi od dostawcy OIDC Danaco Nexus
++// (ADR-0050), więc tokeny dostępu dostają wyłącznie konsumenci, którzy wysyłają
++// je do usług Nexusa: Sync, profil konta (`oauth2/v1/userinfo` warstwy
++// zgodności), weryfikacja wymuszonego logowania oraz asystent, chmura i zasady
++// Nexus. Pozostali konsumenci (usługi Google, interfejs `chrome.identity`,
++// ciasteczka Gaia) wysłaliby token do serwerów Google.
++bool IsNexusTokenConsumer(std::string_view consumer_id) {
++  static constexpr std::string_view kAllowed[] = {
++      "sync",
++      "gaia_account_tracker",
++      "force_signin_verifier",
++      "nexus_assistant",
++      "nexus_cloud",
++      "nexus_policy",
++  };
++  return std::ranges::find(kAllowed, consumer_id) != std::end(kAllowed);
++}
++
+ void RecordOAuth2TokenFetchResult(GoogleServiceAuthError::State state) {
+   UMA_HISTOGRAM_ENUMERATION("Signin.OAuth2TokenGetResult", state,
+                             GoogleServiceAuthError::NUM_STATES);
+@@ -288,6 +309,12 @@ void OAuth2AccessTokenManager::Fetcher::OnGetTokenSuccess(
+       token_response;
+   fetcher_.reset();
+ 
++  // Nexus One: zapis zrotowanego tokenu odświeżania (ADR-0050).
++  if (!fetcher_token_response.refresh_token.empty()) {
++    oauth2_access_token_manager_->delegate_->OnRefreshTokenRotated(
++        account_id_, fetcher_token_response.refresh_token);
++  }
++
+   RecordOAuth2TokenFetchResult(GoogleServiceAuthError::NONE);
+ 
+   // Delegates may override this method to skip caching in some cases, but
+@@ -604,9 +631,14 @@ OAuth2AccessTokenManager::StartRequestForClientWithContext(
+     observer.OnAccessTokenRequested(account_id, consumer->id(), scopes);
+   }
+ 
+-  if (!delegate_->HasRefreshToken(account_id)) {
++  const bool nexus_consumer = IsNexusTokenConsumer(consumer->id());
++  if (!nexus_consumer || !delegate_->HasRefreshToken(account_id)) {
+     GoogleServiceAuthError error =
+-        GoogleServiceAuthError::CreateAccountNotFound();
++        nexus_consumer
++            ? GoogleServiceAuthError::CreateAccountNotFound()
++            : GoogleServiceAuthError::FromScopeLimitedUnrecoverableErrorReason(
++                  GoogleServiceAuthError::ScopeLimitedUnrecoverableErrorReason::
++                      kRestrictedClient);
+ 
+     for (auto& observer : diagnostics_observer_list_) {
+       observer.OnFetchAccessTokenComplete(account_id, consumer->id(), scopes,
+diff --git a/google_apis/gaia/oauth2_access_token_manager.h b/google_apis/gaia/oauth2_access_token_manager.h
+index 21eabb8d81..c296eb677b 100644
+--- a/google_apis/gaia/oauth2_access_token_manager.h
++++ b/google_apis/gaia/oauth2_access_token_manager.h
+@@ -80,6 +80,12 @@ class COMPONENT_EXPORT(GOOGLE_APIS) OAuth2AccessTokenManager {
+     // Called when an access token is fetched.
+     virtual void OnAccessTokenFetched(const CoreAccountId& account_id,
+                                       const GoogleServiceAuthError& error) {}
++
++    // Nexus One: odpowiedź punktu tokenów zawiera nowy token odświeżania
++    // (rotacja OAuth 2.1 u dostawcy OIDC Danaco Nexus, ADR-0050). Delegat
++    // zapisuje go w miejsce poprzedniego.
++    virtual void OnRefreshTokenRotated(const CoreAccountId& account_id,
++                                       const std::string& refresh_token) {}
+   };
+ 
+   // Class representing a request that fetches an OAuth2 access token.
+diff --git a/google_apis/gaia/gaia_urls.cc b/google_apis/gaia/gaia_urls.cc
+index 6f23d1822e..4c75c1c5d3 100644
+--- a/google_apis/gaia/gaia_urls.cc
++++ b/google_apis/gaia/gaia_urls.cc
+@@ -446,9 +446,12 @@ void GaiaUrls::InitializeDefault() {
+   SetDefaultURLIfInvalid(&google_url_, switches::kGoogleUrl, kDefaultGoogleUrl);
+   SetDefaultOriginIfOpaqueOrInvalidScheme(&gaia_origin_, switches::kGaiaUrl,
+                                           kDefaultGaiaUrl);
+-  SetDefaultURLIfInvalid(&lso_origin_url_, switches::kLsoUrl, kDefaultGaiaUrl);
+   SetDefaultURLIfInvalid(&google_apis_origin_url_, switches::kGoogleApisUrl,
+                          kDefaultGoogleApisBaseUrl);
++  // Nexus One: unieważnienie tokenu przy wylogowaniu trafia do warstwy
++  // zgodności tokenów Nexusa (ADR-0050), nie do accounts.google.com.
++  SetDefaultURLIfInvalid(&lso_origin_url_, switches::kLsoUrl,
++                         google_apis_origin_url_.spec());
+   if (!oauth2_mtls_origin_url_.is_valid()) {
+     oauth2_mtls_origin_url_ = GURL(kDefaultOAuth2MtlsBaseUrl);
+   }

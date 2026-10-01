@@ -1,22 +1,24 @@
 // Nexus One — most strony chrome://nexus-signin do przeglądarki (Mojo, ADR-0026). Strona nie ma dostępu do sieci:
-// logowanie w Nexus Account wykonuje proces przeglądarki.
+// autoryzację w Nexusie (OIDC, ADR-0050) i zasilenie konta wykonuje proces przeglądarki.
 
-import {PageHandlerFactory, PageHandlerRemote} from './nexus_signin.mojom-webui.js';
-import type {LoginResult, SigninState, StepResult} from './nexus_signin.mojom-webui.js';
+import {PageCallbackRouter, PageHandlerFactory, PageHandlerRemote} from './nexus_signin.mojom-webui.js';
+import type {SigninState, StepResult} from './nexus_signin.mojom-webui.js';
 
 export interface SigninBrowserProxy {
+  readonly callbackRouter: PageCallbackRouter;
   getState(): Promise<SigninState>;
-  login(identifier: string, password: string): Promise<LoginResult>;
-  submitMfaCode(code: string): Promise<StepResult>;
+  startSignIn(): void;
   completeSignIn(syncPassphrase: string): Promise<StepResult>;
 }
 
 export class SigninBrowserProxyImpl implements SigninBrowserProxy {
+  readonly callbackRouter: PageCallbackRouter = new PageCallbackRouter();
   private readonly handler: PageHandlerRemote;
 
   constructor() {
     this.handler = new PageHandlerRemote();
     PageHandlerFactory.getRemote().createPageHandler(
+        this.callbackRouter.$.bindNewPipeAndPassRemote(),
         this.handler.$.bindNewPipeAndPassReceiver());
   }
 
@@ -24,12 +26,8 @@ export class SigninBrowserProxyImpl implements SigninBrowserProxy {
     return (await this.handler.getState()).state;
   }
 
-  async login(identifier: string, password: string): Promise<LoginResult> {
-    return (await this.handler.login(identifier, password)).result;
-  }
-
-  async submitMfaCode(code: string): Promise<StepResult> {
-    return (await this.handler.submitMfaCode(code)).result;
+  startSignIn() {
+    this.handler.startSignIn();
   }
 
   async completeSignIn(syncPassphrase: string): Promise<StepResult> {

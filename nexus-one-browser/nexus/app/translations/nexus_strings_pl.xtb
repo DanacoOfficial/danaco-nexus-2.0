@@ -5,7 +5,6 @@
 <translation id="1133418583142946603">Dodaj bieżącą kartę</translation>
 <translation id="113679817654532548">Rozszerzenia z kopii</translation>
 <translation id="1177534919556634457">Utwórz kopię</translation>
-<translation id="1201402288615127009">Dalej</translation>
 <translation id="1232569758102978740">Bez nazwy</translation>
 <translation id="1270228078035806266">Fraza synchronizacji ma co najmniej 12 znaków.</translation>
 <translation id="1272079795634619415">Zatrzymaj</translation>
@@ -14,7 +13,6 @@
 <translation id="1459693405370120464">Pogoda</translation>
 <translation id="1483493594462132177">Wyślij</translation>
 <translation id="1485093866744333423">Zaloguj się do konta Nexus, aby korzystać z chmury, notatek i kolekcji.</translation>
-<translation id="1498594644567163891">Podaj kod zapasowy.</translation>
 <translation id="1536390784834419204">Przetłumacz stronę</translation>
 <translation id="1544259823467361731">Przywrócono zakładki, przywrócone ustawienia: <ph name="COUNT"/></translation>
 <translation id="1544653821167545205">Podsumuj stronę</translation>
@@ -33,10 +31,10 @@
 <translation id="2148178330392753412">Częściowe zachmurzenie</translation>
 <translation id="2293302474007179017">Streść tekst</translation>
 <translation id="2359808026110333948">Kontynuuj</translation>
+<translation id="241760812700218061">To konto Nexus nie ma adresu e-mail i nie może zalogować się w przeglądarce.</translation>
 <translation id="2447262864796231339">Nazwa workspace'u</translation>
 <translation id="2449766676031941388">Panel boczny Nexus</translation>
 <translation id="2513445165913234384">Otwórz Asystenta Nexus</translation>
-<translation id="257399955070051018">Nieprawidłowy e-mail albo hasło.</translation>
 <translation id="261799307673205052">Workspace</translation>
 <translation id="2631006050119455616">Zapisano</translation>
 <translation id="2647227689582212260">Plik kopii jest uszkodzony.</translation>
@@ -56,7 +54,6 @@
 <translation id="3410264011056806437">Adres strony</translation>
 <translation id="3577473026931028326">Coś poszło nie tak. Spróbuj ponownie.</translation>
 <translation id="3704404779286699782">Nazwa kolekcji</translation>
-<translation id="3719522975798200594">Potwierdź adres e-mail linkiem z wiadomości.</translation>
 <translation id="3729193340627515727">Kopia zawiera zakładki, wybrane ustawienia i listę rozszerzeń. Jest szyfrowana frazą synchronizacji i nie zawiera haseł, ciasteczek ani historii.</translation>
 <translation id="3748661574704201801">Asystent Nexus</translation>
 <translation id="3752721594170703536">Otwórz historię, chmurę, notatki i kolekcje</translation>
@@ -68,16 +65,18 @@
 <translation id="3950820424414687140">Zaloguj się</translation>
 <translation id="4031745125275773639">Panel Nexus</translation>
 <translation id="4037258640476420083">Zapytaj Nexus o cokolwiek</translation>
+<translation id="410030752399796057">Logowanie wygasło. Spróbuj ponownie.</translation>
 <translation id="4103432569065546479">Fraza synchronizacji musi mieć co najmniej 12 znaków.</translation>
 <translation id="4116735848731892533">deszcz od <ph name="HOUR"/></translation>
 <translation id="4334943046721733483">Kopia zapasowa profilu</translation>
 <translation id="4348390610710892753">Ollama nie odpowiada na tym urządzeniu. Uruchom ją (ollama serve) i pobierz model.</translation>
-<translation id="4409985982534387759">Nieprawidłowy kod.</translation>
 <translation id="4443498832923825372">Brak miejsca w chmurze.</translation>
 <translation id="4463124470145906138">Nie znaleziono miasta</translation>
 <translation id="4477707261710694009">Przetłumacz tę stronę (<ph name="LANGUAGE"/>).</translation>
 <translation id="4499750804338644240">Nie masz jeszcze kolekcji</translation>
+<translation id="4563642714042049595">Dokończ logowanie na stronie Nexusa otwartej w nowej karcie.</translation>
 <translation id="4649884047780452161">Ta kolekcja nie ma stron</translation>
+<translation id="4687144503090761464">Logowanie zostało anulowane.</translation>
 <translation id="4737118185582054988">Dostawca modelu zwrócił błąd. Spróbuj ponownie.</translation>
 <translation id="4759238208242260848">Pobrane</translation>
 <translation id="4790702029991481630">Nowa kolekcja</translation>
@@ -92,18 +91,17 @@
 <translation id="505048584501761808">Fraza synchronizacji</translation>
 <translation id="511366335902991530">Workspace bez nazwy</translation>
 <translation id="5208996125480470214">Nie masz jeszcze notatek</translation>
+<translation id="5226971500913589379">Najpierw zaloguj się kontem Nexus.</translation>
 <translation id="5233638681132016545">Nowa karta</translation>
 <translation id="5251803541071282808">Chmura</translation>
 <translation id="5305530138015181674">Logowanie do Nexus One</translation>
 <translation id="5317780077021120954">Zapisz</translation>
 <translation id="5327248766486351172">Nazwa</translation>
-<translation id="5336126575388085039">Kod</translation>
 <translation id="5346476807980795619">Tryby pola</translation>
 <translation id="5446638767114817641">Bezchmurnie</translation>
 <translation id="5488357322146334497">Wiadomość</translation>
 <translation id="5572828259138888963">Mgła</translation>
 <translation id="5585019845078534178">Karty</translation>
-<translation id="5659593005791499971">E-mail</translation>
 <translation id="5672858512533726654">Podpowiedzi pytań</translation>
 <translation id="5804465070888603424">Nie można połączyć się z Nexus Cloud. Spróbuj ponownie później.</translation>
 <translation id="58109080393838313">Brak otwartej karty do podsumowania.</translation>
@@ -121,7 +119,6 @@
 <translation id="6413247059245978965">Brak stron w historii</translation>
 <translation id="6503077044568424649">Najczęściej odwiedzane</translation>
 <translation id="6628246206111225647">Mżawka</translation>
-<translation id="6657585470893396449">Hasło</translation>
 <translation id="6759513238678011003">Zaplanuj dzień</translation>
 <translation id="6795608933270157177">Deszcz</translation>
 <translation id="6814079488136682754">Tryb lokalny (Ollama na tym urządzeniu)</translation>
@@ -135,6 +132,7 @@
 <translation id="7179205372318236382">Pochmurno</translation>
 <translation id="7180865173735832675">Dostosuj</translation>
 <translation id="7223425852288154590">Przejdź</translation>
+<translation id="7242658422597463638">Zalogowano w Nexusie jako <ph name="EMAIL"/>.</translation>
 <translation id="7323575148839778848">Brak połączenia z usługą asystenta.</translation>
 <translation id="7514365320538308">Pobierz</translation>
 <translation id="7525067979554623046">Utwórz</translation>
@@ -142,10 +140,10 @@
 <translation id="7584514163037895970">Zapisano w folderze Nexus/Pobrane</translation>
 <translation id="7652190740209881435">Zapisane grupy kart odtwarzane jednym kliknięciem i synchronizowane z kontem Nexus.</translation>
 <translation id="7658239707568436148">Anuluj</translation>
+<translation id="7672519051784394824">Nie udało się potwierdzić logowania. Spróbuj ponownie.</translation>
 <translation id="7791543448312431591">Dodaj</translation>
-<translation id="7861088680825790025">Czas na podanie kodu minął — zaloguj się ponownie.</translation>
+<translation id="7881608874402957034">Zaloguj się kontem Nexus</translation>
 <translation id="7957196121287601423">W tym oknie nie ma kart do zapisania (karty przypięte i już zgrupowane są pomijane).</translation>
-<translation id="8131740175452115882">Potwierdź</translation>
 <translation id="8145204771157486787">Ollama nie ma pobranych modeli (ollama pull).</translation>
 <translation id="8166874796624037469">Ten element jest za duży, aby go zapisać.</translation>
 <translation id="824077237673439526">Element o tej nazwie już jest w chmurze.</translation>
@@ -161,10 +159,8 @@
 <translation id="8588805614946502822">Napisz e-mail do </translation>
 <translation id="8626791250356849361">Zapisz karty tego okna</translation>
 <translation id="8695934287679355845">Logowanie — Nexus One</translation>
-<translation id="876713494859720410">Weryfikacja dwuetapowa</translation>
 <translation id="8770764440726088105">Nie udało się odczytać treści tej strony.</translation>
 <translation id="8831648733376924415">Wyczerpano miesięczny limit asystenta w Twoim planie.</translation>
-<translation id="8874859976494731730">Podaj kod z aplikacji uwierzytelniającej albo kod zapasowy.</translation>
 <translation id="8889447809467488359">Nie masz jeszcze kopii</translation>
 <translation id="8978183351067404128">Brak zapisanych workspace'ów.</translation>
 <translation id="9002566407876343676">otwarty</translation>
