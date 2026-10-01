@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Przenosi assety marki z @nexus/brand (ADR-0019) do overrides/ nakładki: ikony produktu Chromium
+# Przenosi assety marki z @nexus/brand (ADR-0019, znak z ADR-0046) do overrides/ nakładki: ikony produktu Chromium
 # (chrome/app/theme/chromium) w rozmiarach i formatach oczekiwanych przez drzewo przypiętej wersji.
 # Źródło: nexus-design-system/packages/brand/assets (wynik `pnpm --filter @nexus/brand build`).
 set -euo pipefail
@@ -22,4 +22,13 @@ icon 16 "${theme100}/product_logo_16.png"
 icon 32 "${theme100}/product_logo_32.png"
 icon 32 "${theme200}/product_logo_16.png"
 icon 64 "${theme200}/product_logo_32.png"
-echo "Assety marki przeniesione do ${repo_dir}/overrides/src/chrome/app/theme"
+# Strona nowej karty (ADR-0047): sygnet i Figtree znaku słownego w WOFF2 (format obsługiwany przez źródła WebUI).
+newtab="${repo_dir}/nexus/browser/resources/newtab"
+fonttools="${NEXUS_FONTTOOLS_PYTHON:-/danaco/cache/konta/admin/venv-fonttools/bin/python}"
+cp -- "${brand}/logo/symbol.svg" "${newtab}/nexus_symbol.svg"
+fonts="$(dirname "${brand}")/fonts"
+for weight in bold medium; do
+  "${fonttools}" -m fontTools.ttLib.woff2 compress -o "${newtab}/figtree_${weight}.woff2" \
+    "${fonts}/Figtree-${weight^}.ttf"
+done
+echo "Assety marki przeniesione do ${repo_dir}/overrides/src/chrome/app/theme i ${newtab}"
