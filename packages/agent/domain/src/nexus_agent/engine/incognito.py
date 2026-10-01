@@ -13,10 +13,10 @@ import asyncio
 import logging
 import uuid
 from collections.abc import Mapping
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import delete, exists, func, select
+from sqlalchemy import delete, exists, select
 
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, StoredFile, utcnow
@@ -84,19 +84,35 @@ async def usun_pliki_rozmowy(
 async def usun_rozmowe(settings: Settings, database: Database, conversation_id: uuid.UUID) -> bool:
     """Kasuje bezczynną rozmowę incognito: pliki, zapis sesji CLI i samą rozmowę.
 
-    Zwraca ``False``, gdy rozmowy już nie ma, nie jest incognito albo właśnie ruszyło w niej zadanie.
+    Warunek bezczynności sprawdza sam ``DELETE`` w tej samej transakcji co usunięcie wierszy plików:
+    wiadomość wysłana tuż przed sprzątaniem cofa całość i rozmowa zostaje. Pliki z dysku i zapis
+    sesji CLI znikają dopiero po zatwierdzeniu. Zwraca ``False``, gdy rozmowy nie skasowano.
     """
-    async with database.session() as session:
+    granica = _granica(settings)
+    async with database.sessions() as session:
         rozmowa = await session.get(Conversation, conversation_id)
-        trwa = await session.scalar(
-            select(Run.id).where(Run.conversation_id == conversation_id, Run.status.in_(AKTYWNE)).limit(1)
+        if rozmowa is None or not rozmowa.incognito:
+            return False
+        pliki = (
+            await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
+        ).all()
+        await session.execute(delete(StoredFile).where(StoredFile.conversation_id == conversation_id))
+        wynik = await session.execute(
+            delete(Conversation).where(
+                Conversation.id == conversation_id,
+                Conversation.incognito.is_(True),
+                *_bez_aktywnosci(granica),
+            )
         )
-    if rozmowa is None or not rozmowa.incognito or trwa is not None:
-        return False
-    indeksowane = await usun_pliki_rozmowy(database, FileStorage(settings.files_dir), conversation_id)
+        if not wynik.rowcount:
+            await session.rollback()
+            return False
+        await session.commit()
+    magazyn = FileStorage(settings.files_dir)
+    for plik in pliki:
+        magazyn.delete(plik)
     await asyncio.to_thread(usun_zapis_sesji_cli, settings, rozmowa.claude_session_id)
-    async with database.session() as session:
-        await session.execute(delete(Conversation).where(Conversation.id == conversation_id))
+    indeksowane = [plik.id for plik in pliki if plik.indexed]
     if indeksowane:
         await asyncio.to_thread(_usun_z_wiedzy, settings, indeksowane)
     return True
@@ -119,35 +135,34 @@ def _usun_z_wiedzy(settings: Settings, pliki: list[uuid.UUID]) -> None:
         logger.exception("Nie udało się usunąć z bazy wiedzy plików rozmowy incognito")
 
 
-async def bezczynne(settings: Settings, database: Database) -> list[uuid.UUID]:
-    """Rozmowy incognito bez wiadomości i bez trwającego albo świeżo zakończonego zadania.
+def _granica(settings: Settings) -> datetime:
+    return utcnow() - timedelta(minutes=max(1, settings.incognito_bezczynnosc_min))
+
+
+def _bez_aktywnosci(granica: datetime) -> list[Any]:
+    """Warunki SQL bezczynnej rozmowy: bez wiadomości, bez zadania w toku i bez świeżo zakończonego.
 
     Ostatnia aktywność to późniejsza z chwil: ostatnia wiadomość (``updated_at``) i koniec
     ostatniego zadania — długie zadanie nie przesuwa ``updated_at``, a jego wynik nie może
     zniknąć w chwili, gdy przyszedł.
     """
-    granica = utcnow() - timedelta(minutes=max(1, settings.incognito_bezczynnosc_min))
-    koniec_zadan = (
-        select(Run.conversation_id, func.max(Run.finished_at).label("koniec"))
-        .group_by(Run.conversation_id)
-        .subquery()
-    )
-    trwajace = select(Run.id).where(Run.conversation_id == Conversation.id, Run.status.in_(AKTYWNE))
+    zadania = select(Run.id).where(Run.conversation_id == Conversation.id)
+    return [
+        Conversation.updated_at < granica,
+        ~zadania.where(Run.status.in_(AKTYWNE)).exists(),
+        ~zadania.where(Run.finished_at >= granica).exists(),
+    ]
+
+
+async def bezczynne(settings: Settings, database: Database) -> list[uuid.UUID]:
+    """Bezczynne rozmowy incognito wszystkich kont (najwyżej 500 na krok)."""
     async with database.session() as session:
-        wiersze = (
-            await session.execute(
-                select(Conversation.id)
-                .outerjoin(koniec_zadan, koniec_zadan.c.conversation_id == Conversation.id)
-                .where(
-                    Conversation.incognito.is_(True),
-                    Conversation.updated_at < granica,
-                    (koniec_zadan.c.koniec.is_(None)) | (koniec_zadan.c.koniec < granica),
-                    ~trwajace.exists(),
-                )
-                .limit(500)
-            )
-        ).all()
-    return [wiersz[0] for wiersz in wiersze]
+        wiersze = await session.scalars(
+            select(Conversation.id)
+            .where(Conversation.incognito.is_(True), *_bez_aktywnosci(_granica(settings)))
+            .limit(500)
+        )
+        return list(wiersze.all())
 
 
 async def sprzataj_bezczynne(settings: Settings, database: Database) -> int:
