@@ -22,6 +22,25 @@ struct Workspace {
   array<string> tab_titles;
 };
 
+// Miasto plakietki pogody (geokodowanie Open-Meteo, ADR-0048).
+struct City {
+  string name;
+  // Region i kraj do rozróżnienia miast o tej samej nazwie (mogą być puste).
+  string region;
+  string country;
+  double latitude;
+  double longitude;
+};
+
+// Bieżąca pogoda w wybranym mieście.
+struct Weather {
+  int32 temperature;
+  // Kod pogody WMO (0 — bezchmurnie, 61 — deszcz, 95 — burza…).
+  int32 code;
+  // Pierwsza dzisiejsza godzina z prawdopodobieństwem opadu ≥ 50% (np. „16:00”); pusta — bez opadów.
+  string rain_from;
+};
+
 interface PageHandlerFactory {
   CreatePageHandler(pending_receiver<PageHandler> handler);
 };
@@ -43,4 +62,8 @@ interface PageHandler {
   GetWorkspace() => (Workspace? workspace);
   // Otwiera workspace w tym oknie (albo przełącza do już otwartej grupy).
   OpenWorkspace(string id);
+
+  // Pogoda (ADR-0048): wyszukanie miasta w języku interfejsu i bieżąca pogoda; brak — błąd sieci lub usługi.
+  SearchCities(string query) => (array<City> cities);
+  GetWeather(double latitude, double longitude) => (Weather? weather);
 };

@@ -26,6 +26,9 @@ icon 64 "${theme200}/product_logo_32.png"
 newtab="${repo_dir}/nexus/browser/resources/newtab"
 fonttools="${NEXUS_FONTTOOLS_PYTHON:-/danaco/cache/konta/admin/venv-fonttools/bin/python}"
 cp -- "${brand}/logo/symbol.svg" "${newtab}/nexus_symbol.svg"
+cp -- "${brand}/logo/symbol.svg" "${repo_dir}/nexus/browser/resources/assistant/nexus_symbol.svg"
+# Skrót wbudowany „Nexus” (ADR-0047): znak macierzysty Danaco Nexus (kopia wzorca w @nexus/brand).
+cp -- "$(dirname "${brand}")/src/logo/reference/danaco-nexus-symbol.svg" "${newtab}/danaco_nexus_symbol.svg"
 fonts="$(dirname "${brand}")/fonts"
 for weight in bold medium; do
   "${fonttools}" -m fontTools.ttLib.woff2 compress -o "${newtab}/figtree_${weight}.woff2" \

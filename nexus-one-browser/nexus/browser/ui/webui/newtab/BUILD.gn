@@ -48,6 +48,7 @@ source_set("impl") {
     "//nexus/app:nexus_strings",
     "//nexus/browser/policy:service",
     "//nexus/browser/ui/webui/assistant:prompt_queue",
+    "//nexus/browser/weather",
     "//nexus/browser/resources/newtab:resources",
     "//services/network/public/mojom",
     "//ui/base",

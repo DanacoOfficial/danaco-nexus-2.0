@@ -5,6 +5,7 @@ import("//ui/webui/resources/tools/build_webui.gni")
 build_webui("build") {
   grd_prefix = "nexus_newtab"
   static_files = [
+    "danaco_nexus_symbol.svg",
     "figtree_bold.woff2",
     "figtree_medium.woff2",
     "nexus_newtab.html",

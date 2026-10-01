@@ -1,30 +1,52 @@
-// Nexus One — style panelu Nexus (kolory Nexus Design System jako zmienne z wartościami domyślnymi).
+// Nexus One — style panelu Nexus według projektu okna (ADR-0047): barwy z @nexus/tokens w motywie jasnym i ciemnym,
+// zakładki sekcji jako segmenty, wiersze list z ikoną, przyciski główne w gradiencie Laguna (ADR-0046).
 
 import {css} from '//resources/lit/v3_0/lit.rollup.js';
 
 export function getCss() {
   return css`
     :host {
+      --canvas: #f7f7fb;
+      --surface: #ffffff;
+      --subtle: #eeeef5;
+      --border: #dcdbe7;
+      --text: #16151f;
+      --muted: #4e4c63;
+      --faint: #5f5d75;
+      --accent-subtle: #eceafe;
+      --on-accent-subtle: #3627a6;
+      --danger: #c0262d;
+      --laguna: linear-gradient(135deg, #16ddab 0%, #12a4c9 40%, #1761ff 75%, #5932ff 100%);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       height: 100%;
       box-sizing: border-box;
-      padding: 12px;
-      font: 14px/1.5 system-ui, sans-serif;
-      color: var(--nexus-text, #1b1d23);
-      background: var(--nexus-surface, #ffffff);
+      padding: 10px 12px 12px;
+      font: 13px/1.45 system-ui, sans-serif;
+      color: var(--text);
+      background: var(--surface);
     }
     @media (prefers-color-scheme: dark) {
       :host {
-        color: var(--nexus-text, #eceef4);
-        background: var(--nexus-surface, #16181d);
+        --canvas: #121118;
+        --surface: #1b1a23;
+        --subtle: #2c2b38;
+        --border: #34333f;
+        --text: #f2f1f8;
+        --muted: #b9b7cb;
+        --faint: #a3a1b8;
+        --accent-subtle: #2a2550;
+        --on-accent-subtle: #d6d1ff;
+        --danger: #ff8a8f;
       }
     }
     nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
     section {
       display: flex;
@@ -48,9 +70,10 @@ export function getCss() {
       font: inherit;
       color: inherit;
       background: transparent;
-      border: 1px solid rgba(127, 127, 127, 0.4);
-      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 6px 8px;
+      background: var(--canvas);
     }
     textarea {
       resize: vertical;
@@ -65,25 +88,32 @@ export function getCss() {
     button {
       font: inherit;
       border: 0;
-      border-radius: 8px;
-      padding: 6px 10px;
-      color: inherit;
-      background: rgba(127, 127, 127, 0.14);
+      border-radius: 999px;
+      padding: 6px 12px;
+      color: var(--text);
+      background: var(--subtle);
       cursor: pointer;
     }
     button.primary {
       font-weight: 600;
       color: #fff;
-      background: var(--nexus-accent, #4f5bd5);
+      background: var(--laguna);
     }
     button[disabled] {
       opacity: 0.5;
       cursor: default;
     }
+    nav button {
+      border-radius: 8px;
+      padding: 6px 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+    }
     nav button[aria-selected='true'] {
-      font-weight: 600;
-      color: #fff;
-      background: var(--nexus-accent, #4f5bd5);
+      color: var(--on-accent-subtle);
+      background: var(--accent-subtle);
     }
     .list {
       list-style: none;
@@ -95,43 +125,68 @@ export function getCss() {
       gap: 2px;
     }
     .row {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 10px;
+      align-items: center;
       width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
       text-align: start;
       background: transparent;
     }
+    .row > :not(.glyph) {
+      grid-column: 2;
+    }
     .row:hover, .row:focus-visible, .row[aria-current='true'] {
-      background: rgba(127, 127, 127, 0.14);
+      background: var(--subtle);
+    }
+    .glyph {
+      grid-row: span 2;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--muted);
+      background: var(--subtle);
+    }
+    .glyph svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .title {
+      font-weight: 500;
       overflow-wrap: anywhere;
     }
     .meta {
-      font-size: 12px;
-      opacity: 0.75;
+      font-size: 11px;
+      color: var(--faint);
       overflow-wrap: anywhere;
     }
     .path {
       overflow-wrap: anywhere;
     }
     .error {
-      color: #c2263b;
+      color: var(--danger);
       margin: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      .error {
-        color: #ff8a9a;
-      }
     }
     .status, .empty {
       margin: 0;
-      opacity: 0.8;
+      color: var(--faint);
     }
     h2, h3 {
       margin: 8px 0 0;
-      font-size: 14px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--faint);
     }
     .signin {
       display: grid;

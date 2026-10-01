@@ -1,0 +1,26 @@
+# Nexus One — pogoda na nowej karcie z Open-Meteo (ADR-0048).
+
+source_set("parser") {
+  sources = [
+    "weather_parser.cc",
+    "weather_parser.h",
+  ]
+  public_deps = [ "//base" ]
+}
+
+source_set("weather") {
+  sources = [
+    "weather_client.cc",
+    "weather_client.h",
+  ]
+  public_deps = [
+    ":parser",
+    "//base",
+  ]
+  deps = [
+    "//chrome/browser/profiles:profile",
+    "//net",
+    "//services/network/public/cpp",
+    "//url",
+  ]
+}

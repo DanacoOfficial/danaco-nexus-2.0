@@ -116,7 +116,7 @@
         Nexus Assistant
       </message>
       <message name="IDS_NEXUS_ASSISTANT_SIDE_PANEL_TITLE" desc="Title of the assistant side panel and its toolbar button.">
-        Assistant
+        Nexus Assistant
       </message>
       <message name="IDS_NEXUS_ASSISTANT_SIDE_PANEL_TOOLTIP" desc="Tooltip of the toolbar button that opens the assistant side panel.">
         Open Nexus Assistant
@@ -201,6 +201,75 @@
       </message>
       <message name="IDS_NEXUS_NEWTAB_SHOW_CARDS" desc="Checkbox in the Customize panel: show cards.">
         Cards
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_CLEAR" desc="Weather description for WMO code 0.">
+        Clear sky
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_PARTLY" desc="Weather description for WMO codes 1-2.">
+        Partly cloudy
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_CLOUDY" desc="Weather description for WMO code 3.">
+        Cloudy
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_FOG" desc="Weather description for WMO codes 45-48.">
+        Fog
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_DRIZZLE" desc="Weather description for WMO codes 51-57.">
+        Drizzle
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_RAIN" desc="Weather description for WMO rain codes.">
+        Rain
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_SNOW" desc="Weather description for WMO snow codes.">
+        Snow
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_STORM" desc="Weather description for WMO codes 95-99.">
+        Thunderstorm
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_RAIN_FROM" desc="Weather badge warning; HOUR is the first rainy hour today.">
+        rain from <ph name="HOUR">$1<ex>16:00</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_SET" desc="Weather badge button shown before the user picks a city.">
+        Set up weather
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_CITY" desc="Label of the weather city search in the Customize panel.">
+        Weather city
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_CITY_PLACEHOLDER" desc="Placeholder of the weather city search.">
+        Type a city name
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_CITY_SEARCH" desc="Button that searches for the weather city.">
+        Search
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_NO_CITIES" desc="Message when the weather city search finds nothing.">
+        No city found
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEATHER_ATTRIBUTION" desc="Required attribution of the weather data source.">
+        Weather data: Open-Meteo.com
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHOW_WEATHER" desc="Checkbox in the Customize panel: show the weather badge.">
+        Weather
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_ADD_SHORTCUT" desc="Tile that adds a site shortcut.">
+        Add
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_NAME" desc="Label of the shortcut name field.">
+        Name
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_URL" desc="Label of the shortcut address field.">
+        Site address
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_SAVE" desc="Button that saves a new shortcut.">
+        Save
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_CANCEL" desc="Button that closes the new shortcut form.">
+        Cancel
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_REMOVE" desc="Accessible name of the button removing a shortcut; NAME is the shortcut name.">
+        Remove shortcut <ph name="NAME">$1<ex>Wikipedia</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_INVALID" desc="Error shown when the shortcut address is not a web address.">
+        Enter an address starting with https:// or http://
       </message>
       <message name="IDS_NEXUS_WORKSPACES_TITLE" desc="Title of the Workspaces page and its new tab shortcut.">
         Workspaces
@@ -416,7 +485,7 @@
         Family profile — browsing settings managed by a parent
       </message>
       <message name="IDS_NEXUS_SIDEBAR_TITLE" desc="Title of the Nexus side panel (history, cloud, notes, collections).">
-        Nexus
+        Nexus panel
       </message>
       <message name="IDS_NEXUS_SIDEBAR_SIDE_PANEL_TOOLTIP" desc="Tooltip of the toolbar button that opens the Nexus side panel.">
         Open history, cloud, notes and collections

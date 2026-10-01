@@ -9,7 +9,9 @@
 <translation id="1232569758102978740">Bez nazwy</translation>
 <translation id="1270228078035806266">Fraza synchronizacji ma co najmniej 12 znaków.</translation>
 <translation id="1272079795634619415">Zatrzymaj</translation>
+<translation id="1383876407941801731">Szukaj</translation>
 <translation id="1447935687417612915">Treść notatki</translation>
+<translation id="1459693405370120464">Pogoda</translation>
 <translation id="1483493594462132177">Wyślij</translation>
 <translation id="1485093866744333423">Zaloguj się do konta Nexus, aby korzystać z chmury, notatek i kolekcji.</translation>
 <translation id="1498594644567163891">Podaj kod zapasowy.</translation>
@@ -17,6 +19,7 @@
 <translation id="1544259823467361731">Przywrócono zakładki, przywrócone ustawienia: <ph name="COUNT"/></translation>
 <translation id="1544653821167545205">Podsumuj stronę</translation>
 <translation id="1556638541250897645">Godzina i data</translation>
+<translation id="1619318790228112766">Dane pogodowe: Open-Meteo.com</translation>
 <translation id="1629390138158333592">Szukaj w sieci</translation>
 <translation id="1644574205037202324">Historia</translation>
 <translation id="164527716186311604">{COUNT, plural, =1 {1 karta} few {# karty} many {# kart} other {# karty}}</translation>
@@ -24,9 +27,10 @@
 <translation id="1752233276496758679">Ten profil jest już zalogowany.</translation>
 <translation id="1809161415704906711">Brak ukończonych pobrań</translation>
 <translation id="1861262398884155592">Ten folder jest pusty</translation>
-<translation id="1951012854035635156">Asystent</translation>
 <translation id="1969910037885456461">Zaloguj się do konta Nexus.</translation>
+<translation id="2044411535598110896">Wpisz adres zaczynający się od https:// lub http://</translation>
 <translation id="2055016614992422886">Rozmowa</translation>
+<translation id="2148178330392753412">Częściowe zachmurzenie</translation>
 <translation id="2293302474007179017">Streść tekst</translation>
 <translation id="2359808026110333948">Kontynuuj</translation>
 <translation id="2447262864796231339">Nazwa workspace'u</translation>
@@ -49,35 +53,42 @@
 <translation id="3188257591659621405">Moje pliki</translation>
 <translation id="3200832221373491509">Zapytaj asystenta…</translation>
 <translation id="3335772982573114336">Nowa notatka</translation>
+<translation id="3410264011056806437">Adres strony</translation>
 <translation id="3577473026931028326">Coś poszło nie tak. Spróbuj ponownie.</translation>
 <translation id="3704404779286699782">Nazwa kolekcji</translation>
 <translation id="3719522975798200594">Potwierdź adres e-mail linkiem z wiadomości.</translation>
 <translation id="3729193340627515727">Kopia zawiera zakładki, wybrane ustawienia i listę rozszerzeń. Jest szyfrowana frazą synchronizacji i nie zawiera haseł, ciasteczek ani historii.</translation>
 <translation id="3748661574704201801">Asystent Nexus</translation>
 <translation id="3752721594170703536">Otwórz historię, chmurę, notatki i kolekcje</translation>
+<translation id="3777742246909257041">Śnieg</translation>
 <translation id="3789841737615482174">Zainstaluj</translation>
 <translation id="3847639962358323453">Skan antywirusowy jest teraz niedostępny, więc plik nie został zapisany. Spróbuj później.</translation>
 <translation id="386252707171315444">Sekcje</translation>
 <translation id="394598937003808691">Logowanie…</translation>
 <translation id="3950820424414687140">Zaloguj się</translation>
+<translation id="4031745125275773639">Panel Nexus</translation>
 <translation id="4037258640476420083">Zapytaj Nexus o cokolwiek</translation>
 <translation id="4103432569065546479">Fraza synchronizacji musi mieć co najmniej 12 znaków.</translation>
+<translation id="4116735848731892533">deszcz od <ph name="HOUR"/></translation>
 <translation id="4334943046721733483">Kopia zapasowa profilu</translation>
 <translation id="4348390610710892753">Ollama nie odpowiada na tym urządzeniu. Uruchom ją (ollama serve) i pobierz model.</translation>
 <translation id="4409985982534387759">Nieprawidłowy kod.</translation>
 <translation id="4443498832923825372">Brak miejsca w chmurze.</translation>
+<translation id="4463124470145906138">Nie znaleziono miasta</translation>
 <translation id="4477707261710694009">Przetłumacz tę stronę (<ph name="LANGUAGE"/>).</translation>
 <translation id="4499750804338644240">Nie masz jeszcze kolekcji</translation>
 <translation id="4649884047780452161">Ta kolekcja nie ma stron</translation>
 <translation id="4737118185582054988">Dostawca modelu zwrócił błąd. Spróbuj ponownie.</translation>
 <translation id="4759238208242260848">Pobrane</translation>
 <translation id="4790702029991481630">Nowa kolekcja</translation>
+<translation id="4856798066334948847">Burza</translation>
 <translation id="4860850738389855689">Profil korzysta z konta <ph name="EMAIL"/>. Synchronizacja jest włączona.</translation>
 <translation id="4864723960191561928">Podsumuj tę stronę.</translation>
 <translation id="4880827082731008257">Szukaj w historii</translation>
 <translation id="4881695831933465202">Otwórz</translation>
 <translation id="4960209314006464759">Napisz e-mail</translation>
 <translation id="4996658190036982119">Zapytaj Nexus</translation>
+<translation id="5005990828719001778">Usuń skrót <ph name="NAME"/></translation>
 <translation id="505048584501761808">Fraza synchronizacji</translation>
 <translation id="511366335902991530">Workspace bez nazwy</translation>
 <translation id="5208996125480470214">Nie masz jeszcze notatek</translation>
@@ -85,9 +96,12 @@
 <translation id="5251803541071282808">Chmura</translation>
 <translation id="5305530138015181674">Logowanie do Nexus One</translation>
 <translation id="5317780077021120954">Zapisz</translation>
+<translation id="5327248766486351172">Nazwa</translation>
 <translation id="5336126575388085039">Kod</translation>
 <translation id="5346476807980795619">Tryby pola</translation>
+<translation id="5446638767114817641">Bezchmurnie</translation>
 <translation id="5488357322146334497">Wiadomość</translation>
+<translation id="5572828259138888963">Mgła</translation>
 <translation id="5585019845078534178">Karty</translation>
 <translation id="5659593005791499971">E-mail</translation>
 <translation id="5672858512533726654">Podpowiedzi pytań</translation>
@@ -106,14 +120,19 @@
 <translation id="6316010681815093258">Nieprawidłowa fraza synchronizacji: nie można odszyfrować kopii.</translation>
 <translation id="6413247059245978965">Brak stron w historii</translation>
 <translation id="6503077044568424649">Najczęściej odwiedzane</translation>
+<translation id="6628246206111225647">Mżawka</translation>
 <translation id="6657585470893396449">Hasło</translation>
 <translation id="6759513238678011003">Zaplanuj dzień</translation>
+<translation id="6795608933270157177">Deszcz</translation>
 <translation id="6814079488136682754">Tryb lokalny (Ollama na tym urządzeniu)</translation>
+<translation id="6830641111910970573">Ustaw pogodę</translation>
 <translation id="6831043979455480757">Przetłumacz</translation>
 <translation id="6846298663435243399">Ładowanie…</translation>
 <translation id="6903907808598579934">Włącz synchronizację</translation>
+<translation id="7004056209578513329">Wpisz nazwę miasta</translation>
 <translation id="7011720234183943729">Wybierz model lokalny.</translation>
 <translation id="7097460288577589626">Dane synchronizacji są szyfrowane frazą znaną tylko Tobie. Na kolejnych urządzeniach podaj tę samą frazę.</translation>
+<translation id="7179205372318236382">Pochmurno</translation>
 <translation id="7180865173735832675">Dostosuj</translation>
 <translation id="7223425852288154590">Przejdź</translation>
 <translation id="7323575148839778848">Brak połączenia z usługą asystenta.</translation>
@@ -122,6 +141,8 @@
 <translation id="757941033127302446">Zalogowano</translation>
 <translation id="7584514163037895970">Zapisano w folderze Nexus/Pobrane</translation>
 <translation id="7652190740209881435">Zapisane grupy kart odtwarzane jednym kliknięciem i synchronizowane z kontem Nexus.</translation>
+<translation id="7658239707568436148">Anuluj</translation>
+<translation id="7791543448312431591">Dodaj</translation>
 <translation id="7861088680825790025">Czas na podanie kodu minął — zaloguj się ponownie.</translation>
 <translation id="7957196121287601423">W tym oknie nie ma kart do zapisania (karty przypięte i już zgrupowane są pomijane).</translation>
 <translation id="8131740175452115882">Potwierdź</translation>
@@ -145,12 +166,12 @@
 <translation id="8831648733376924415">Wyczerpano miesięczny limit asystenta w Twoim planie.</translation>
 <translation id="8874859976494731730">Podaj kod z aplikacji uwierzytelniającej albo kod zapasowy.</translation>
 <translation id="8889447809467488359">Nie masz jeszcze kopii</translation>
-<translation id="894289027958330779">Nexus</translation>
 <translation id="8978183351067404128">Brak zapisanych workspace'ów.</translation>
 <translation id="9002566407876343676">otwarty</translation>
 <translation id="9002598646306022497">Szukaj w <ph name="ENGINE"/> lub wpisz adres</translation>
 <translation id="9013299191581133669">Zaloguj się kontem Nexus, aby korzystać z asystenta.</translation>
 <translation id="9050666287014529139">Fraza</translation>
+<translation id="9063761585820451208">Miasto do pogody</translation>
 <translation id="954805726855244482">Poprzednia operacja kopii jeszcze trwa.</translation>
 <translation id="993298641752316101">Logowanie nie powiodło się (<ph name="CODE"/>).</translation>
 </translationbundle>

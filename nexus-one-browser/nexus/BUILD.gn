@@ -1,4 +1,5 @@
-# Nexus One — testy jednostkowe kodu //nexus bez przeglądarki (format kopii NXBK1, model panelu Nexus).
+# Nexus One — testy jednostkowe kodu //nexus bez przeglądarki (format kopii NXBK1, model panelu Nexus, odczyt
+# odpowiedzi Open-Meteo).
 #
 # Budowa i uruchomienie: scripts/build.sh linux_x64_dev nexus:nexus_unittests && out/linux_x64_dev/nexus_unittests
 
@@ -8,12 +9,14 @@ test("nexus_unittests") {
   sources = [
     "browser/cloud/backup_crypto_unittest.cc",
     "browser/ui/webui/sidebar/sidebar_model_unittest.cc",
+    "browser/weather/weather_parser_unittest.cc",
   ]
   deps = [
     "//base",
     "//base/test:run_all_unittests",
     "//nexus/browser/cloud:backup_crypto",
     "//nexus/browser/ui/webui/sidebar:model",
+    "//nexus/browser/weather:parser",
     "//testing/gtest",
     "//url",
   ]

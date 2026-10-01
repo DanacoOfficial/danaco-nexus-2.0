@@ -1,5 +1,5 @@
 // Nexus One — obsługa strony nowej karty: kafelki z historii, wyszukiwanie domyślną wyszukiwarką (ADR-0034),
-// pytanie do asystenta i ostatni workspace (ADR-0047).
+// pytanie do asystenta i ostatni workspace (ADR-0047), pogoda z Open-Meteo (ADR-0048).
 
 #include "nexus/browser/ui/webui/newtab/nexus_newtab_page_handler.h"
 
@@ -11,6 +11,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/uuid.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/history/top_sites_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
@@ -34,6 +35,7 @@
 #include "nexus/browser/policy/nexus_policy_service.h"
 #include "nexus/browser/policy/nexus_policy_service_factory.h"
 #include "nexus/browser/ui/webui/assistant/assistant_prompt_queue.h"
+#include "nexus/browser/weather/weather_client.h"
 #include "nexus/grit/nexus_strings.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/page_transition_types.h"
@@ -211,6 +213,36 @@ void NexusNewTabPageHandler::OpenWorkspace(const std::string& id) {
   service->OpenTabGroup(
       uuid, std::make_unique<tab_groups::TabGroupActionContextDesktop>(
                 browser, tab_groups::OpeningSource::kOpenedFromRevisitUi));
+}
+
+void NexusNewTabPageHandler::SearchCities(const std::string& query,
+                                          SearchCitiesCallback callback) {
+  // Język nazw miast: kod języka interfejsu bez regionu („pl-PL” → „pl”).
+  const std::string& locale = g_browser_process->GetApplicationLocale();
+  weather::WeatherClient::GetForProfile(profile_)->SearchCities(
+      query, locale.substr(0, locale.find('-')),
+      base::BindOnce([](std::vector<weather::City> cities) {
+        std::vector<nexus_newtab::mojom::CityPtr> result;
+        for (weather::City& city : cities) {
+          result.push_back(nexus_newtab::mojom::City::New(
+              std::move(city.name), std::move(city.region),
+              std::move(city.country), city.latitude, city.longitude));
+        }
+        return result;
+      }).Then(std::move(callback)));
+}
+
+void NexusNewTabPageHandler::GetWeather(double latitude,
+                                        double longitude,
+                                        GetWeatherCallback callback) {
+  weather::WeatherClient::GetForProfile(profile_)->GetConditions(
+      latitude, longitude,
+      base::BindOnce([](std::optional<weather::Conditions> conditions) {
+        return conditions ? nexus_newtab::mojom::Weather::New(
+                                conditions->temperature, conditions->code,
+                                std::move(conditions->rain_from))
+                          : nullptr;
+      }).Then(std::move(callback)));
 }
 
 }  // namespace nexus

@@ -1,17 +1,27 @@
 // Nexus One — strona nowej karty (BR-2, NF-2, ADR-0034, projekt okna ADR-0047). Pierwsze wyrenderowanie nie
 // czeka na dane: znak, pole i tryby są w szablonie, kafelki i karta workspace'u dochodzą po odpowiedzi
-// przeglądarki. Elementy bez źródła danych (pogoda, kalendarz, Cloud) nie są wyświetlane.
+// przeglądarki. Pogoda z Open-Meteo dopiero po wyborze miasta (ADR-0048); elementy bez źródła danych
+// (kalendarz, Cloud) nie są wyświetlane.
 
 import {I18nMixinLit} from '//resources/cr_elements/i18n_mixin_lit.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {NewTabBrowserProxy} from './browser_proxy.js';
-import type {Tile, Workspace} from './nexus_newtab.mojom-webui.js';
+import type {City, Tile, Weather, Workspace} from './nexus_newtab.mojom-webui.js';
 import {getCss} from './newtab_app.css.js';
 import {getHtml} from './newtab_app.html.js';
 
 type Mode = 'ask'|'web';
-type Section = 'clock'|'tiles'|'cards';
+type Section = 'clock'|'weather'|'tiles'|'cards';
+export type WeatherKind = 'clear'|'partly'|'cloudy'|'fog'|'drizzle'|'rain'|'snow'|'storm';
+
+interface Shortcut {
+  title: string;
+  url: string;
+  // Ikona z zasobów strony (skrót wbudowany); brak — favicon strony z lokalnej bazy przeglądarki.
+  icon?: string;
+  custom?: boolean;
+}
 
 interface Starter {
   label: string;
@@ -21,6 +31,16 @@ interface Starter {
 // Ustawienia „Dostosuj” są wygodą tego profilu przeglądarki (localStorage strony), nie danymi konta.
 const MODE_KEY = 'nexus-newtab-mode';
 const HIDDEN_KEY = 'nexus-newtab-hidden';
+const CITY_KEY = 'nexus-newtab-city';
+const SHORTCUTS_KEY = 'nexus-newtab-shortcuts';
+const MAX_TILES = 8;
+
+// Skrót wbudowany: konto i usługi Nexusa (ADR-0042).
+const NEXUS_SHORTCUT: Shortcut = {
+  title: 'Nexus',
+  url: 'https://danaco-nexus.pl/',
+  icon: 'danaco_nexus_symbol.svg',
+};
 
 // Barwy grup kart Chromium (tab_groups::TabGroupColorId) dla kropki karty workspace'u.
 const GROUP_COLORS: Record<string, string> = {
@@ -34,6 +54,44 @@ const GROUP_COLORS: Record<string, string> = {
   cyan: '#007b83',
   orange: '#fa903e',
 };
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    return JSON.parse(window.localStorage.getItem(key) ?? 'null') ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+// Kategorie kodów pogody WMO (https://open-meteo.com/en/docs, „WMO Weather interpretation codes”).
+function weatherKind(code: number): WeatherKind {
+  if (code === 0) {
+    return 'clear';
+  }
+  if (code <= 2) {
+    return 'partly';
+  }
+  if (code === 3) {
+    return 'cloudy';
+  }
+  if (code <= 48) {
+    return 'fog';
+  }
+  if (code <= 57) {
+    return 'drizzle';
+  }
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    return 'snow';
+  }
+  return code >= 95 ? 'storm' : 'rain';
+}
+
+// Krótka nazwa serwisu z tytułu strony: część przed separatorem („GitHub · Change is constant” → „GitHub”,
+// „LinkedIn: Zaloguj się” → „LinkedIn”); bez tytułu — host bez „www.”.
+function siteName(title: string, host: string): string {
+  const name = title.split(/\s[·|–—-]\s|:\s|,\s/)[0]!.trim();
+  return name || host.replace(/^www\./, '');
+}
 
 function readHidden(): Set<Section> {
   try {
@@ -71,6 +129,14 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
       showTiles_: {type: Boolean},
       showCards_: {type: Boolean},
       customizeOpen_: {type: Boolean},
+      showWeather_: {type: Boolean},
+      city_: {type: Object},
+      weather_: {type: Object},
+      cityResults_: {type: Array},
+      citySearched_: {type: Boolean},
+      customShortcuts_: {type: Array},
+      addingShortcut_: {type: Boolean},
+      shortcutError_: {type: String},
     };
   }
 
@@ -86,6 +152,14 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
   protected accessor showTiles_: boolean = !readHidden().has('tiles');
   protected accessor showCards_: boolean = !readHidden().has('cards');
   protected accessor customizeOpen_: boolean = false;
+  protected accessor showWeather_: boolean = !readHidden().has('weather');
+  protected accessor city_: City|null = readJson<City|null>(CITY_KEY, null);
+  protected accessor weather_: Weather|null = null;
+  protected accessor cityResults_: City[] = [];
+  protected accessor citySearched_: boolean = false;
+  protected accessor customShortcuts_: Shortcut[] = readJson<Shortcut[]>(SHORTCUTS_KEY, []);
+  protected accessor addingShortcut_: boolean = false;
+  protected accessor shortcutError_: string = '';
   protected readonly starters_: Starter[] = [
     {label: this.i18n('starterSummarize'), prompt: this.i18n('starterSummarizePrompt')},
     {label: this.i18n('starterTranslate'), prompt: this.i18n('starterTranslatePrompt')},
@@ -107,6 +181,7 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
     void this.proxy_.getTiles().then((tiles) => {
       this.tiles_ = tiles;
     });
+    this.refreshWeather_();
     void this.proxy_.getWorkspace().then((workspace) => {
       this.workspace_ = workspace;
     });
@@ -142,13 +217,75 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
                               this.i18n('searchDisabled');
   }
 
-  protected faviconUrl_(tile: Tile): string {
-    return `chrome://favicon2/?size=24&scaleFactor=2x&pageUrl=${
-        encodeURIComponent(tile.url)}&allowGoogleServerFallback=0`;
+  // Skróty: wbudowany Nexus, własne skróty użytkownika, potem najczęściej odwiedzane (bez powtórzeń hostów).
+  protected shortcuts_(): Shortcut[] {
+    const list: Shortcut[] = [NEXUS_SHORTCUT, ...this.customShortcuts_];
+    const hosts = new Set(list.map(shortcut => new URL(shortcut.url).host));
+    for (const tile of this.tiles_) {
+      const host = new URL(tile.url).host;
+      if (!hosts.has(host)) {
+        hosts.add(host);
+        list.push({title: siteName(tile.title, host), url: tile.url});
+      }
+    }
+    return list.slice(0, MAX_TILES);
   }
 
-  protected tileLabel_(tile: Tile): string {
-    return tile.title || new URL(tile.url).hostname;
+  protected iconUrl_(shortcut: Shortcut): string {
+    return shortcut.icon ??
+        `chrome://favicon2/?size=24&scaleFactor=2x&pageUrl=${
+               encodeURIComponent(shortcut.url)}&allowGoogleServerFallback=0`;
+  }
+
+  protected removeLabel_(shortcut: Shortcut): string {
+    return this.i18n('shortcutRemove', shortcut.title);
+  }
+
+  private refreshWeather_() {
+    this.weather_ = null;
+    if (!this.showWeather_ || !this.city_) {
+      return;
+    }
+    void this.proxy_.getWeather(this.city_.latitude, this.city_.longitude)
+        .then((weather) => {
+          this.weather_ = weather;
+        });
+  }
+
+  protected weatherText_(): string {
+    if (!this.weather_) {
+      return '';
+    }
+    if (this.weather_.rainFrom) {
+      return this.i18n('weatherRainFrom', this.weather_.rainFrom);
+    }
+    const kind = weatherKind(this.weather_.code);
+    return this.i18n(`weather${kind[0]!.toUpperCase()}${kind.slice(1)}`);
+  }
+
+  // Kategoria kodu WMO dla ikony plakietki (szablon rysuje słońce, chmurę, opad, śnieg, błyskawicę).
+  protected weatherKind_(): WeatherKind {
+    return weatherKind(this.weather_?.code ?? 0);
+  }
+
+  // Widoczność elementu ikony pogody (atrybut SVG `visibility`).
+  protected weatherShows_(part: 'sun'|'cloud'|'rain'|'snow'|'storm'): string {
+    const kind = this.weatherKind_();
+    let shown: boolean;
+    if (part === 'sun') {
+      shown = kind === 'clear' || kind === 'partly';
+    } else if (part === 'cloud') {
+      shown = kind !== 'clear';
+    } else if (part === 'rain') {
+      shown = kind === 'rain' || kind === 'drizzle';
+    } else {
+      shown = kind === part;
+    }
+    return shown ? 'visible' : 'hidden';
+  }
+
+  protected cityLabel_(city: City): string {
+    return [city.name, city.region, city.country].filter(part => part !== '').join(', ');
   }
 
   protected workspaceColor_(): string {
@@ -206,6 +343,69 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
     this.customizeOpen_ = !this.customizeOpen_;
   }
 
+  protected async onSetWeatherClick_() {
+    this.customizeOpen_ = true;
+    await this.updateComplete;
+    this.shadowRoot?.querySelector<HTMLInputElement>('input[name=city]')?.focus();
+  }
+
+  protected async onCitySubmit_(event: SubmitEvent) {
+    event.preventDefault();
+    const input = (event.target as HTMLFormElement).elements.namedItem('city') as HTMLInputElement;
+    this.cityResults_ = await this.proxy_.searchCities(input.value);
+    this.citySearched_ = true;
+  }
+
+  protected onCityClick_(event: Event) {
+    const index = Number((event.currentTarget as HTMLElement).dataset['index']);
+    const city = this.cityResults_[index];
+    if (!city) {
+      return;
+    }
+    this.city_ = city;
+    window.localStorage.setItem(CITY_KEY, JSON.stringify(city));
+    this.cityResults_ = [];
+    this.citySearched_ = false;
+    this.refreshWeather_();
+  }
+
+  protected onAddShortcutClick_() {
+    this.addingShortcut_ = true;
+    this.shortcutError_ = '';
+  }
+
+  protected onShortcutCancelClick_() {
+    this.addingShortcut_ = false;
+  }
+
+  protected onShortcutSubmit_(event: SubmitEvent) {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    const title = (form.elements.namedItem('title') as HTMLInputElement).value.trim();
+    const address = (form.elements.namedItem('url') as HTMLInputElement).value.trim();
+    let url: URL;
+    try {
+      url = new URL(address);
+    } catch {
+      this.shortcutError_ = this.i18n('shortcutInvalid');
+      return;
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+      this.shortcutError_ = this.i18n('shortcutInvalid');
+      return;
+    }
+    this.customShortcuts_ =
+        [...this.customShortcuts_, {title: title || url.host, url: url.href, custom: true}];
+    window.localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(this.customShortcuts_));
+    this.addingShortcut_ = false;
+  }
+
+  protected onShortcutRemoveClick_(event: Event) {
+    const url = (event.currentTarget as HTMLElement).dataset['url'];
+    this.customShortcuts_ = this.customShortcuts_.filter(shortcut => shortcut.url !== url);
+    window.localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(this.customShortcuts_));
+  }
+
   protected onSectionChange_(event: Event) {
     const checkbox = event.target as HTMLInputElement;
     const section = checkbox.dataset['section'] as Section;
@@ -220,6 +420,10 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
     this.showClock_ = !hidden.has('clock');
     this.showTiles_ = !hidden.has('tiles');
     this.showCards_ = !hidden.has('cards');
+    if (section === 'weather') {
+      this.showWeather_ = visible;
+      this.refreshWeather_();
+    }
   }
 }
 

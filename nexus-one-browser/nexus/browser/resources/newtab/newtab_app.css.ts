@@ -60,6 +60,32 @@ export function getCss() {
       color: var(--text);
       letter-spacing: -0.02em;
     }
+    .top-end {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .weather {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 5px 12px 5px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font: inherit;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+    }
+    button.weather {
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+    .weather b {
+      font-size: 14px;
+      color: var(--text);
+    }
     .profile-kind {
       margin: 0;
       padding: 5px 12px;
@@ -209,6 +235,100 @@ export function getCss() {
     .tile:focus-visible {
       background: var(--subtle);
     }
+    .tile-wrap {
+      position: relative;
+    }
+    button.tile {
+      border: 0;
+      font: inherit;
+      font-size: 12px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .tile.add .icon {
+      font-size: 18px;
+      color: var(--faint);
+    }
+    .tile-wrap .remove {
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 50%;
+      font-size: 14px;
+      line-height: 1;
+      color: var(--muted);
+      background: var(--surface);
+      opacity: 0;
+      cursor: pointer;
+    }
+    .tile-wrap:hover .remove,
+    .tile-wrap:focus-within .remove {
+      opacity: 1;
+    }
+    .add-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: center;
+      gap: 8px;
+      height: auto;
+      margin-top: 12px;
+      padding: 12px 14px;
+    }
+    .add-form label,
+    .city label {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .add-form input,
+    .city input {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: var(--canvas);
+    }
+    .add-form button,
+    .city button,
+    .city-result {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font: inherit;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .city {
+      display: flex;
+      align-items: end;
+      gap: 8px;
+      height: auto;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    .city-result {
+      text-align: start;
+    }
+    .error {
+      flex-basis: 100%;
+      margin: 0;
+      font-size: 12px;
+      color: #c0262d;
+    }
+    .hint {
+      margin: 0;
+      font-size: 11px;
+      color: var(--faint);
+    }
     .tile .icon {
       width: 44px;
       height: 44px;
@@ -260,11 +380,16 @@ export function getCss() {
       border-radius: 50%;
     }
     .card .title {
+      display: block;
       font-size: 13px;
     }
     .card .detail {
+      display: block;
       font-size: 13px;
       color: var(--faint);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .customize {
       position: fixed;

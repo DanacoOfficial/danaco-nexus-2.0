@@ -39,6 +39,11 @@ class NexusNewTabPageHandler : public nexus_newtab::mojom::PageHandler {
   void AskAssistant(const std::string& prompt) override;
   void GetWorkspace(GetWorkspaceCallback callback) override;
   void OpenWorkspace(const std::string& id) override;
+  void SearchCities(const std::string& query,
+                    SearchCitiesCallback callback) override;
+  void GetWeather(double latitude,
+                  double longitude,
+                  GetWeatherCallback callback) override;
 
  private:
   void OnMostVisited(GetTilesCallback callback,

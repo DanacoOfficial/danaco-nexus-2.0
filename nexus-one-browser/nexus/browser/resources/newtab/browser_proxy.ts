@@ -1,7 +1,7 @@
 // Nexus One — most strony nowej karty do przeglądarki (Mojo, ADR-0034).
 
 import {PageHandlerFactory, PageHandlerRemote} from './nexus_newtab.mojom-webui.js';
-import type {Tile, Workspace} from './nexus_newtab.mojom-webui.js';
+import type {City, Tile, Weather, Workspace} from './nexus_newtab.mojom-webui.js';
 
 export class NewTabBrowserProxy {
   private readonly handler: PageHandlerRemote = new PageHandlerRemote();
@@ -38,6 +38,15 @@ export class NewTabBrowserProxy {
 
   openWorkspace(id: string) {
     this.handler.openWorkspace(id);
+  }
+
+  // Pogoda z Open-Meteo pobierana przez przeglądarkę (ADR-0048).
+  async searchCities(query: string): Promise<City[]> {
+    return (await this.handler.searchCities(query)).cities;
+  }
+
+  async getWeather(latitude: number, longitude: number): Promise<Weather|null> {
+    return (await this.handler.getWeather(latitude, longitude)).weather ?? null;
   }
 
   private static instance: NewTabBrowserProxy|null = null;

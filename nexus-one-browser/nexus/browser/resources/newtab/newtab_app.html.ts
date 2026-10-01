@@ -12,8 +12,30 @@ export function getHtml(this: NexusNewtabAppElement) {
 <div class="top">
   ${this.showClock_ ? html`
     <div class="when"><time>${this.time_}</time><span>${this.date_}</span></div>` : html`<span></span>`}
-  ${this.profileLabel_ ? html`
-    <p class="profile-kind" role="status">${this.profileLabel_}</p>` : ''}
+  <div class="top-end">
+    ${this.profileLabel_ ? html`
+      <p class="profile-kind" role="status">${this.profileLabel_}</p>` : ''}
+    ${this.showWeather_ && this.city_ && this.weather_ ? html`
+      <p class="weather" title="${this.i18n('weatherAttribution')}">
+        <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true">
+          <circle cx="${this.weatherKind_() === 'clear' ? 24 : 20}"
+              cy="${this.weatherKind_() === 'clear' ? 24 : 18}" r="9" fill="#ffc23d"
+              visibility="${this.weatherShows_('sun')}"></circle>
+          <path d="M14 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0-1 13z" fill="#9fb7d9"
+              visibility="${this.weatherShows_('cloud')}"></path>
+          <path d="M18 40l-2 4M26 40l-2 4M34 40l-2 4" stroke="#1761ff" stroke-width="2.5"
+              stroke-linecap="round" visibility="${this.weatherShows_('rain')}"></path>
+          <path d="M18 42h.01M26 42h.01M34 42h.01" stroke="#9fb7d9" stroke-width="4"
+              stroke-linecap="round" visibility="${this.weatherShows_('snow')}"></path>
+          <path d="M25 37l-4 7h5l-3 4" fill="none" stroke="#f9ab00" stroke-width="2.5"
+              stroke-linejoin="round" visibility="${this.weatherShows_('storm')}"></path>
+        </svg>
+        <b>${this.weather_.temperature}°</b>
+        <span>${this.city_.name} · ${this.weatherText_()}</span></p>` : ''}
+    ${this.showWeather_ && !this.city_ ? html`
+      <button type="button" class="weather" @click="${this.onSetWeatherClick_}">
+        ${this.i18n('weatherSet')}</button>` : ''}
+  </div>
 </div>
 <main>
   <div class="ask">
@@ -38,14 +60,33 @@ export function getHtml(this: NexusNewtabAppElement) {
             ${starter.label}</button>`)}
       </div>` : ''}
   </div>
-  ${this.showTiles_ && this.tiles_.length > 0 ? html`
+  ${this.showTiles_ ? html`
     <nav class="tiles" aria-label="${this.i18n('mostVisited')}">
-      ${this.tiles_.map(tile => html`
-        <a class="tile" href="${tile.url}" title="${tile.url}">
-          <span class="icon"><img src="${this.faviconUrl_(tile)}" alt="" width="24" height="24"></span>
-          <span>${this.tileLabel_(tile)}</span>
-        </a>`)}
-    </nav>` : ''}
+      ${this.shortcuts_().map(shortcut => html`
+        <div class="tile-wrap">
+          <a class="tile" href="${shortcut.url}" title="${shortcut.url}">
+            <span class="icon"><img src="${this.iconUrl_(shortcut)}" alt="" width="24" height="24"></span>
+            <span class="label">${shortcut.title}</span>
+          </a>
+          ${shortcut.custom ? html`
+            <button type="button" class="remove" data-url="${shortcut.url}"
+                aria-label="${this.removeLabel_(shortcut)}"
+                @click="${this.onShortcutRemoveClick_}">×</button>` : ''}
+        </div>`)}
+      <button type="button" class="tile add" @click="${this.onAddShortcutClick_}">
+        <span class="icon" aria-hidden="true">+</span>
+        <span class="label">${this.i18n('addShortcut')}</span>
+      </button>
+    </nav>
+    ${this.addingShortcut_ ? html`
+      <form class="add-form" @submit="${this.onShortcutSubmit_}">
+        <label>${this.i18n('shortcutName')} <input name="title" autocomplete="off"></label>
+        <label>${this.i18n('shortcutUrl')}
+          <input name="url" type="url" required autocomplete="off" placeholder="https://"></label>
+        <button type="submit">${this.i18n('shortcutSave')}</button>
+        <button type="button" @click="${this.onShortcutCancelClick_}">${this.i18n('shortcutCancel')}</button>
+        ${this.shortcutError_ ? html`<p class="error" role="alert">${this.shortcutError_}</p>` : ''}
+      </form>` : ''}` : ''}
   ${this.showCards_ && this.workspace_ ? html`
     <section class="cards" aria-label="${this.i18n('cards')}">
       <button type="button" class="card workspace" @click="${this.onWorkspaceClick_}">
@@ -65,10 +106,26 @@ export function getHtml(this: NexusNewtabAppElement) {
       <legend>${this.i18n('customize')}</legend>
       <label><input type="checkbox" .checked="${this.showClock_}"
           data-section="clock" @change="${this.onSectionChange_}"> ${this.i18n('showClock')}</label>
+      <label><input type="checkbox" .checked="${this.showWeather_}"
+          data-section="weather" @change="${this.onSectionChange_}"> ${this.i18n('showWeather')}</label>
       <label><input type="checkbox" .checked="${this.showTiles_}"
           data-section="tiles" @change="${this.onSectionChange_}"> ${this.i18n('showTiles')}</label>
       <label><input type="checkbox" .checked="${this.showCards_}"
           data-section="cards" @change="${this.onSectionChange_}"> ${this.i18n('showCards')}</label>
+      ${this.showWeather_ ? html`
+        <form class="city" @submit="${this.onCitySubmit_}">
+          <label>${this.i18n('weatherCity')}
+            <input name="city" type="search" autocomplete="off"
+                placeholder="${this.i18n('weatherCityPlaceholder')}"
+                .value="${this.city_?.name ?? ''}"></label>
+          <button type="submit">${this.i18n('weatherCitySearch')}</button>
+        </form>
+        ${this.cityResults_.map((city, index) => html`
+          <button type="button" class="city-result" data-index="${index}"
+              @click="${this.onCityClick_}">${this.cityLabel_(city)}</button>`)}
+        ${this.citySearched_ && this.cityResults_.length === 0 ? html`
+          <p class="hint" role="status">${this.i18n('weatherNoCities')}</p>` : ''}
+        <p class="hint">${this.i18n('weatherAttribution')}</p>` : ''}
     </fieldset>` : ''}
 </div>
 <!--_html_template_end_-->`;

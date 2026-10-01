@@ -30,6 +30,7 @@ ${this.section_ === 'history' ? html`
     <ul class="list history">
       ${this.history_.map((entry, index) => html`
         <li><button class="row" data-index="${index}" @click="${this.onHistoryClick_}">
+          <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></span>
           <span class="title">${entry.title || entry.url}</span>
           <span class="meta">${this.formatTime_(entry.visitTime)}</span>
         </button></li>`)}
@@ -50,7 +51,8 @@ ${this.section_ === 'cloud' && !this.needsAccount_ ? html`
       ${this.nodes_.map((node, index) => html`
         <li><button class="row" data-index="${index}" @click="${this.onNodeClick_}"
             aria-label="${node.isFolder ? node.name : `${this.i18n('download')}: ${node.name}`}">
-          <span class="title">${node.isFolder ? '📁 ' : ''}${node.name}</span>
+          ${node.isFolder ? html`<span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span>` : html`<span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg></span>`}
+          <span class="title">${node.name}</span>
           ${node.isFolder ? '' : html`<span class="meta">${this.formatSize_(node.size)}</span>`}
         </button></li>`)}
     </ul>
@@ -121,6 +123,7 @@ ${this.section_ === 'notes' && !this.needsAccount_ ? html`
       ${this.notes_.map((note, index) => html`
         <li><button class="row" data-index="${index}" aria-current="${note.id === this.noteId_}"
             @click="${this.onNoteClick_}">
+          <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h7"></path></svg></span>
           <span class="title">${note.name}</span>
         </button></li>`)}
     </ul>
@@ -150,6 +153,7 @@ ${this.section_ === 'collections' && !this.needsAccount_ ? html`
       <ul class="list collection">
         ${this.activeItems_.map((item, index) => html`
           <li><button class="row" data-index="${index}" @click="${this.onCollectionItemClick_}">
+            <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg></span>
             <span class="title">${item.title}</span>
             <span class="meta">${item.url}</span>
           </button></li>`)}
