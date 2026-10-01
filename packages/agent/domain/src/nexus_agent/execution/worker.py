@@ -29,6 +29,7 @@ from nexus.config import Settings, get_settings
 from nexus.db import Conversation, Database, Run, utcnow
 from nexus.events import QUEUE_CHANNEL, EventBus
 from nexus.logging_setup import configure_logging
+from nexus.oidc import chmura as oidc_chmura
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.platnosci.publikacja import wycofaj_ponad_limit
@@ -330,6 +331,12 @@ class Worker:
                 logger.info("Usuwanie danych synchronizacji Nexus One: %s", ponowione)
         except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
             logger.exception("Błąd ponawiania usunięć danych synchronizacji Nexus One")
+        try:
+            hasla = await oidc_chmura.cofnij_oznaczone(self._settings, self._database)
+            if any(hasla.values()):
+                logger.info("Hasła aplikacji chmury Nexus One: %s", hasla)
+        except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
+            logger.exception("Błąd usuwania haseł aplikacji chmury Nexus One")
         try:
             skasowane = await zwolnij_sesje_bez_kredytow(self._settings, self._database)
             if skasowane:
