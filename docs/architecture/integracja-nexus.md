@@ -167,6 +167,21 @@ Od 01.10.2026: `nexus-one-sync-przedsionek` na 127.0.0.1:8970 (`nexus-infra/sync
 `sub` jako identyfikator danych; `POST /wewnetrzne/konta/<sub>/usun` z `X-Nexus-One-Sekret` (idempotentne, 204).
 Sprawdzone przez Caddy: `/nexus-one/sync/health/ready` 200, `/v1/sync/command` bez tokenu 401, `/wewnetrzne/*` 404.
 
+Warstwa zgodności tokenów Chromium (ADR-0050) w tym samym procesie: `POST oauth2/v4/token` (odświeżenie przez
+`/oauth/token` Nexusa, łączenie równoległych odświeżeń tym samym tokenem), `GET oauth2/v1/userinfo`
+(`/oauth/userinfo`), `POST o/oauth2/revoke` (wylogowanie, `/oauth/revoke`). Adresy Nexusa w jednostce przez
+pętlę zwrotną 127.0.0.1:8950 (`NEXUS_TOKEN_URL`, `NEXUS_USERINFO_URL`, `NEXUS_REVOKE_URL`).
+
+## 8a. Logowanie przeglądarki (ADR-0050)
+
+chrome://nexus-signin → „Zaloguj kontem Nexus” → karta `/oauth/authorize` (PKCE S256, `state`, `nonce`,
+`device_id` profilu, `device_name` „Nexus One · <system>”) → przeglądarka przejmuje powrót
+`/oauth/nexus-one/callback`, sprawdza `state` i `iss`, wymienia kod, sprawdza ID token (`iss`, `aud`, `nonce`,
+`exp`) → fraza synchronizacji → konto główne z Sync. Tokeny dostępu dostają wyłącznie konsumenci usług Nexusa.
+Wystawca w budowie: `nexus_oidc_issuer`; na przedsionku `--nexus-oidc-issuer=https://test.danaco-nexus.pl`
+z `--google-apis-url=https://test.danaco-nexus.pl/nexus-one/sync/` i
+`--sync-url=https://test.danaco-nexus.pl/nexus-one/sync/v1/sync`.
+
 ## 9. Współpraca
 
 1. Nexus potwierdza lub poprawia kontrakt (odpowiedź na wiadomość sesji Nexus One).

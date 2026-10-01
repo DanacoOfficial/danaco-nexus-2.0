@@ -1,6 +1,6 @@
 # Postęp realizacji
 
-Ostatnia aktualizacja: 2026-10-01 (znak „satelita” — ADR-0046; okno i nowa karta według projektu — ADR-0047; E1 Nexusa na przedsionku; wcześniej decyzje właściciela: integracja z Danaco Nexus — ADR-0042, Android — ADR-0043, ochrona WWW — ADR-0044, klucze CUP i repozytoriów — ADR-0045).
+Ostatnia aktualizacja: 2026-10-01 (logowanie przeglądarki kontem Danaco Nexus przez OIDC — ADR-0050; znak „satelita” — ADR-0046; okno i nowa karta według projektu — ADR-0047; E1 Nexusa na przedsionku; wcześniej decyzje właściciela: integracja z Danaco Nexus — ADR-0042, Android — ADR-0043, ochrona WWW — ADR-0044, klucze CUP i repozytoriów — ADR-0045).
 
 **Zmiana kierunku (ADR-0042):** konto, płatności, chmura i asystent pochodzą z Danaco Nexus. Rejestracja/logowanie/Stripe w `nexus-account`, `nexus-cloud` i brama `nexus-copilot` przestają być kodem produkcyjnym; funkcje konta przechodzą do Nexusa (etapy E1–E5, `docs/architecture/integracja-nexus.md`). Stan faz F4, F6, F7 poniżej opisuje zbudowaną implementację referencyjną.
 
@@ -52,9 +52,14 @@ Punkty przeniesione do `docs/security/przeglad-f10.md` (S5–S7).
 ## Następny krok
 
 1. Integracja z Nexusem (ADR-0042), E1 jest na przedsionku `test.danaco-nexus.pl`; serwer Sync działa na 127.0.0.1:8970
-   (`nexus-one-sync-przedsionek`, 01.10). Dalej: logowanie
-   przeglądarki przez `/oauth/authorize` (PKCE, `device_id`), asystent na `/api/conversations` + SSE z odpowiedzią
-   w polu nowej karty i banerem 402.
+   (`nexus-one-sync-przedsionek`, 01.10). Logowanie przeglądarki kontem Nexus (ADR-0050, łatki 0015–0017) gotowe:
+   `nexus_unittests` 32/32, E2E `sync-two-profiles.mjs` na dublecie OIDC — WYNIK POZYTYWNY 01.10 (odmowa zgody, dwa
+   profile, restart ze zrotowanym tokenem bez ponownego użycia, unieważnienie przy wylogowaniu). Test na żywo
+   `staging-signin.mjs` na koncie testowym przedsionka: na budowie `linux_x64_dev` strona logowania Nexusa wywołuje
+   DCHECK Blink (`compositor_animations.cc:561`, upstream, tylko `dcheck_always_on`) — powtórka na `linux_x64_perf`.
+   Testy E2E `assistant-panel`, `cloud-backup`, `family-policy`, `sidebar-panel`, `extension-cws` opierają się na
+   wycofywanych usługach Nexus One — do przepisania na API Nexusa razem z E2–E6.
+   Dalej: asystent na `/api/conversations` + SSE z odpowiedzią w polu nowej karty i banerem 402, awatar, kredyty.
 2. Windows (B1 rozwiązywalne na serwerze: MSVC + SDK w `/danaco/programy/kod/msvc`, maszyna testowa Windows 11): `gclient sync` z `target_os win`, wariant `win_x64_dev`, tożsamość instalacji odrębna od `nexus-one2`, test na maszynie Windows.
 3. Pomiar NF-2 (FCP nowej karty) na `linux_x64_perf` przy wolnym hoście.
 3. Lista blokad z otwartych źródeł + opcja Google Safe Browsing (ADR-0044); BR-8 z kluczem CUP v1 (ADR-0045).
