@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/danaco/nexus-infra/update-server/internal/catalog"
+	"github.com/DanacoGroup/nexus-one/nexus-infra/update-server/internal/catalog"
 )
 
 func release(version string, rollout int) catalog.Release {

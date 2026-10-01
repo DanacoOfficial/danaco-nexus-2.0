@@ -1,4 +1,4 @@
-module github.com/danaco/nexus-infra/update-server
+module github.com/DanacoGroup/nexus-one/nexus-infra/update-server
 
 go 1.26
 

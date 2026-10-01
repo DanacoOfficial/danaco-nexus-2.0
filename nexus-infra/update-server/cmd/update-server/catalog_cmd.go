@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/danaco/nexus-infra/update-server/internal/catalog"
+	"github.com/DanacoGroup/nexus-one/nexus-infra/update-server/internal/catalog"
 )
 
 const catalogUsage = `update-server catalog publish  --catalog <plik> --app <appId> --channel <kanał> --version <wersja>

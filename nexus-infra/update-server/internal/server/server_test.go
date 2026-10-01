@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/danaco/nexus-infra/update-server/internal/cup"
-	"github.com/danaco/nexus-infra/update-server/internal/server"
+	"github.com/DanacoGroup/nexus-one/nexus-infra/update-server/internal/cup"
+	"github.com/DanacoGroup/nexus-one/nexus-infra/update-server/internal/server"
 )
 
 func catalogJSON(version string) string {
