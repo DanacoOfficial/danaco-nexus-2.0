@@ -22,7 +22,7 @@ from datetime import timedelta
 
 from sqlalchemy import select, text, update
 
-from nexus import nexus_one_sync
+from nexus import incognito, nexus_one_sync
 from nexus.agent import piaskownica
 from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
@@ -53,6 +53,8 @@ SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
 KOLEJKA_POCZTY_CO_SEKUND = 10.0
 # Publikacje stron ponad limit planu: karencja liczy się w dniach, godzina wystarcza.
 WYCOFANIE_STRON_CO_SEKUND = 3600.0
+# Rozmowy incognito po bezczynności: przy kroku co godzinę rozmowa z limitem 2 h żyłaby do 3 h.
+SPRZATANIE_INCOGNITO_CO_SEKUND = 300.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -252,6 +254,8 @@ class Worker:
         sprzatanie: asyncio.Task[None] | None = None
         ostatnie_skrzynki = 0.0
         skrzynki: asyncio.Task[None] | None = None
+        ostatnie_incognito = 0.0
+        sprzatanie_incognito: asyncio.Task[None] | None = None
         # Powiadomienie o nowym zadaniu (Redis) budzi pętlę od razu; baza jest i tak
         # odpytywana co POLL_SECONDS (zadania z innych źródeł, brak Redisa).
         async with self._events.listener(QUEUE_CHANNEL) as wait:
@@ -283,6 +287,11 @@ class Worker:
                 ):
                     ostatnie_skrzynki = time.monotonic()
                     skrzynki = asyncio.create_task(self._praca_skrzynek())
+                if time.monotonic() - ostatnie_incognito >= SPRZATANIE_INCOGNITO_CO_SEKUND and (
+                    sprzatanie_incognito is None or sprzatanie_incognito.done()
+                ):
+                    ostatnie_incognito = time.monotonic()
+                    sprzatanie_incognito = asyncio.create_task(self._sprzataj_incognito())
                 if not await self._acquire_slot():
                     continue
                 run_id = None
@@ -308,7 +317,7 @@ class Worker:
                 await asyncio.wait_for(zadanie, max(1, self._settings.worker_stop_grace_s))
         # Sprzątanie przerwane w połowie wraca przy następnym starcie — nic nie ginie, a baza
         # nie może zostać zamknięta pod pracującym zadaniem.
-        for zadanie in (sprzatanie, skrzynki):
+        for zadanie in (sprzatanie, skrzynki, sprzatanie_incognito):
             if zadanie is not None and not zadanie.done():
                 zadanie.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
@@ -343,6 +352,14 @@ class Worker:
                 logger.info("Skasowano stan pracy %d rozmów bez doładowania kredytów", skasowane)
         except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
             logger.exception("Błąd kasowania stanu pracy rozmów bez kredytów")
+
+    async def _sprzataj_incognito(self) -> None:
+        try:
+            usuniete = await incognito.sprzataj_bezczynne(self._settings, self._database)
+            if usuniete:
+                logger.info("Usunięto bezczynne rozmowy incognito: %d", usuniete)
+        except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
+            logger.exception("Błąd sprzątania rozmów incognito")
 
     async def _petla_poczty(self) -> None:
         while not self._stopping.is_set():
