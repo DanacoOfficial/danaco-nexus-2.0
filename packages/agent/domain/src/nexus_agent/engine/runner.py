@@ -597,8 +597,13 @@ def kopiuj_hooki(settings: Settings, run_dir: Path) -> Path:
     poleceniem agenta. Znika razem z katalogiem zadania.
     """
     hooki = run_dir.with_name(f"{run_dir.name}-hooki")
-    shutil.rmtree(hooki, ignore_errors=True)
-    shutil.copytree(katalog_konfiguracji_cli(settings) / "hooki", hooki)
+    _remove_tree(hooki)
+    hooki.mkdir(parents=True, exist_ok=True)
+    # Same treści, bez praw: pliki wydania są tylko do odczytu, a kopia ma dać się usunąć po
+    # przebiegu (także przy kolejnej próbie na innym koncie Claude w tym samym przebiegu).
+    for plik in sorted((katalog_konfiguracji_cli(settings) / "hooki").iterdir()):
+        if plik.is_file():
+            shutil.copyfile(plik, hooki / plik.name)
     return hooki
 
 
