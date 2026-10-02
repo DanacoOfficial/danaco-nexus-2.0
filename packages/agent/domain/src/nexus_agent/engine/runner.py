@@ -770,6 +770,11 @@ def cli_w_piaskownicy(
     bo proces ``bwrap`` jest w piaskownicy procesem 1 i jego ``/proc/1/environ`` da się odczytać.
     """
     profil = settings.claude_profile_dir.resolve()
+    if command and command[0] == settings.claude_bin:
+        # Dowiązanie (np. /danaco/uslugi/claude/bin/claude-uslugi) prowadzi do katalogu wersji, a do
+        # piaskownicy wchodzi tylko ten katalog (katalog_cli) — w środku CLI startuje spod ścieżki
+        # docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
+        command = [str(sciezka_cli(settings)), *command[1:]]
     # Katalog konfiguracji konta leży w profilu (w środku pusty tmpfs); do zapisu wraca wyłącznie
     # katalog sesji tego konta (CLAUDE_CODE_PROJECT_DIR_NAME) — cudzych rozmów w nim nie ma.
     konfiguracja = Path(env.get("CLAUDE_CONFIG_DIR") or profil).resolve()
@@ -824,9 +829,14 @@ def siec_hosta(settings: Settings) -> bool:
     return settings.piaskownica_siec.strip().lower() == "host"
 
 
+def sciezka_cli(settings: Settings) -> Path:
+    """Binarka Claude Code CLI po rozwiązaniu dowiązań (``NEXUS_CLAUDE_BIN`` bywa dowiązaniem)."""
+    return Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve()
+
+
 def katalog_cli(settings: Settings) -> Path:
     """Katalog z binarką Claude Code CLI (wpuszczany do piaskownicy do odczytu)."""
-    return Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve().parent
+    return sciezka_cli(settings).parent
 
 
 def node_bin(settings: Settings) -> str:

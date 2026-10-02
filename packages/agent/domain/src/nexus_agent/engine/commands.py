@@ -584,10 +584,8 @@ async def _zuzycie(database: Database, conversation_id: uuid.UUID) -> str:
                 )
                 or 0
             )
-    # Zadania, w których pracował agent (odpowiedzi Nexusa na polecenia nie zużywają niczego).
-    runy = [
-        run for run in runy if (run.usage or {}).get("input_tokens") or (run.usage or {}).get("output_tokens")
-    ]
+    # Zadania, w których pracował agent — także nieudane; odpowiedzi Nexusa na polecenia mają puste zużycie.
+    runy = [run for run in runy if run.usage]
     suma: dict[str, int] = {}
     for run in runy:
         for klucz in (
