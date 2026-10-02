@@ -36,7 +36,7 @@ UKLAD: dict[str, str] = {
     "android-sdk": "kod/android/sdk",
     "flutter": "kod/flutter",
     "uv-pythony": "kod/python/interpretery",
-    "ffmpeg": "wideo/ffmpeg/program",
+    "ffmpeg": "wideo/ffmpeg-9/program/bin",
     "realesrgan": "obraz/realesrgan/program",
     "playwright": "web/playwright",
     "mowa": "dzwiek/mowa/srodowisko",

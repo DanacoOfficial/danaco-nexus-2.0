@@ -58,24 +58,12 @@ GENERATYWNE = (
     "moss_tts",
     "wav2lip",
 )
-#: Programy generatywne rozpoznawane jako całe słowo: klienci API modeli obrazu, wideo i mowy
-#: oraz lokalna synteza mowy.
-GENERATYWNE_CALE_NAZWY = (
-    "bfl",
-    "fal",
-    "replicate",
-    "ideogram",
-    "recraft",
-    "openai-obraz",
-    "gemini-obraz",
-    "firefly",
-    "elevenlabs",
-    "wideo-api",
-    "piper",
-)
-#: Środowiska Pythona z modelami generatywnymi: nazwy z indeksu (``python (lektor-xtts)``)
+#: Programy generatywne rozpoznawane jako całe słowo: lokalna synteza mowy. Klientów płatnych
+#: API modeli obrazu, wideo i mowy usunięto z katalogu serwera 02.10.2026.
+GENERATYWNE_CALE_NAZWY = ("piper",)
+#: Środowiska Pythona z modelami generatywnymi: nazwy z indeksu (``python (lektor-chatterbox)``)
 #: i katalogi środowisk w układzie według dziedzin.
-SRODOWISKA_GENERATYWNE = ("lektor-", "muzyka-", "stable-audio", "awatar-", "glos-konwersja")
+SRODOWISKA_GENERATYWNE = ("lektor-", "stable-audio", "awatar-", "glos-konwersja")
 KATALOGI_GENERATYWNE = ("dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "wideo/awatary/")
 _WZOR_GENERATYWNYCH = re.compile(
     r"(?:^|[\s/;&|('\"=])(?:"

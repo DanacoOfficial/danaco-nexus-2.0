@@ -24,7 +24,7 @@ Wyniki zbiera proces roboczy, już poza piaskownicą, więc bierze wyłącznie z
 dowiązanie symboliczne utworzone przez program wskazywałoby na pliki serwera widziane
 stąd, a nie z piaskownicy.
 
-Narzędzie może uruchomić modele o licencji niekomercyjnej (m.in. XTTS-v2, F5-TTS, InsightFace),
+Narzędzie może uruchomić modele o licencji niekomercyjnej (m.in. F5-TTS, InsightFace, Wav2Lip),
 dlatego stoi w ``doctor.NARZEDZIA_NIEKOMERCYJNE``. Kolejka ciężkich modeli widzi tylko programy
 wywołane wprost; model uruchomiony ze skryptu ``bash`` omija ją.
 """
@@ -98,10 +98,10 @@ CIEZKIE = (
     "robustvideomatting",
     "wav2lip",
 )
-#: Środowiska Pythona z ciężkimi modelami: nazwy z indeksu (``python (lektor-xtts)``) i ze starego
+#: Środowiska Pythona z ciężkimi modelami: nazwy z indeksu (``python (lektor-chatterbox)``) i ze starego
 #: układu (``/danaco/programy/srodowiska/<nazwa>/bin/python``).
 SRODOWISKA_CIEZKIE = (
-    "awatar-", "lektor-", "muzyka-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
+    "awatar-", "lektor-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
 )  # fmt: skip
 #: Te same środowiska w układzie według dziedzin: katalog środowiska pod /danaco/programy.
 KATALOGI_CIEZKIE = (

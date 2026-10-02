@@ -171,7 +171,9 @@ def test_ciezkie_programy_ida_przez_kolejke() -> None:
     assert not _ciezki("/danaco/programy/srodowiska/dzwiek/bin/python", "glosnosc.py")
     # Układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
     assert _ciezki("/danaco/programy/wideo/awatary/musetalk/srodowisko/bin/python")
-    assert _ciezki("/danaco/programy/dzwiek/lektor/xtts/srodowisko/bin/python")
+    assert _ciezki("/danaco/programy/dzwiek/lektor/f5/srodowisko/bin/python")
+    assert _ciezki("acestep-ace-lm", "--request", "podklad.json")
+    assert _ciezki("/danaco/programy/bin/acestep-ace-synth")
     assert _ciezki("python (lektor-chatterbox)") and _ciezki("python (obrazy)")
     assert _ciezki("bash", "skrypt.sh", "/danaco/programy/obraz/twarze/srodowisko/bin/python napraw.py")
     assert not _ciezki("/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")

@@ -245,6 +245,10 @@ NIEWIDOCZNE = (
     "/home",
     "/var/log",
 )
+#: Jedyny katalog z ``/etc/danaco`` widoczny w piaskownicy: klucze darmowych API (decyzja
+#: właściciela z 02.10.2026). Wchodzi do ``_sprawdz_wglad`` jak katalog zamontowany, więc
+#: ``/etc/danaco`` może pokazać wyłącznie ten podkatalog.
+KLUCZE_API = Path("/etc/danaco/klucze")
 #: Znacznik zmiennej procesu roboczego — nie może się pojawić nigdzie w piaskownicy.
 ZMIENNA_SERWERA = ("NEXUS_PROBA_W216", "wartosc-serwera-w216")
 
@@ -260,6 +264,7 @@ SKRYPT_WGLADU = (
 
 def _sprawdz_wglad(wyjscie: str, *zamontowane: Path) -> None:
     """Nic z ``NIEWIDOCZNE`` nie istnieje — poza drogą do katalogu zadania, bez zawartości."""
+    zamontowane = (*zamontowane, KLUCZE_API)
     assert "KONIEC" in wyjscie and "CERTYFIKATY" in wyjscie, wyjscie
     assert "ZAPIS-W-PROGRAMACH" not in wyjscie, "łańcuch narzędzi musi być tylko do odczytu"
     assert not Path("/danaco/programy/proba-w216").exists()
@@ -275,6 +280,37 @@ def _sprawdz_wglad(wyjscie: str, *zamontowane: Path) -> None:
             if katalog.resolve().is_relative_to(sciezka) and katalog.resolve() != Path(sciezka)
         }
         assert drogi and set(zawartosc.split()) <= drogi, f"w piaskownicy widać {sciezka}: {zawartosc}"
+
+
+def test_z_etc_danaco_montowany_jest_tylko_katalog_kluczy_api(tmp_path: Path) -> None:
+    """Z ``/etc/danaco`` do piaskownicy wchodzi wyłącznie ``klucze`` — tylko do odczytu."""
+    z_danaco = [wpis for wpis in piaskownica.ETC_DOZWOLONE if wpis.split("/")[0] == "danaco"]
+    assert z_danaco == ["danaco/klucze"]
+    args = piaskownica.polecenie(
+        piaskownica.znajdz_bwrap(), ["/usr/bin/true"], cwd=tmp_path, zapis=(tmp_path,)
+    )
+    etc_danaco = {arg for arg in args if arg == "/etc/danaco" or arg.startswith("/etc/danaco/")}
+    if not KLUCZE_API.is_dir():
+        assert not etc_danaco, etc_danaco
+        pytest.skip("na tym serwerze nie ma /etc/danaco/klucze")
+    assert etc_danaco == {str(KLUCZE_API)}, etc_danaco
+    trojki = [args[i : i + 3] for i in range(len(args) - 2)]
+    assert ["--ro-bind", str(KLUCZE_API), str(KLUCZE_API)] in trojki
+    assert not [t for t in trojki if t[0] == "--bind" and str(KLUCZE_API) in t[1:]], "klucze tylko do odczytu"
+    pliki = sorted(plik.name for plik in KLUCZE_API.iterdir() if plik.is_file())
+    # Treści kluczy nie wypisujemy — tylko to, czy da się je odczytać.
+    wyjscie = w_piaskownicy(
+        "ls -A /etc/danaco; echo ---; ls -A /etc/danaco/klucze; echo ---; "
+        'for p in /etc/danaco/klucze/*; do cat "$p" >/dev/null && echo CZYTELNY; done; '
+        "touch /etc/danaco/klucze/proba 2>/dev/null && echo ZAPIS; echo KONIEC",
+        tmp_path,
+    )
+    danaco, klucze, reszta = wyjscie.split("---\n")
+    assert danaco.split() == ["klucze"], wyjscie
+    assert sorted(klucze.split()) == pliki, wyjscie
+    assert reszta.split().count("CZYTELNY") == len(pliki), wyjscie
+    assert "ZAPIS" not in reszta and "KONIEC" in reszta, wyjscie
+    assert not (KLUCZE_API / "proba").exists()
 
 
 def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:

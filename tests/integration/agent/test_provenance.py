@@ -61,10 +61,11 @@ def _znaczniki_dzwieku(plik: Path) -> dict[str, str]:
 def test_rozpoznaje_programy_generatywne() -> None:
     generatywny = pochodzenie.generatywny
     assert generatywny("sd-cpp") and generatywny("/danaco/programy/bin/acestep-ace-synth")
-    assert generatywny("bash", "gen.sh", "fal run fal-ai/flux-pro --prompt kot")
-    assert generatywny("python (lektor-xtts)")
+    assert generatywny("bash", "gen.sh", "acestep-ace-lm --models m --request podklad.json")
+    assert generatywny("python (lektor-chatterbox)") and generatywny("python (stable-audio)")
     assert generatywny("/danaco/programy/dzwiek/lektor/f5/srodowisko/bin/python")
-    assert generatywny("elevenlabs", "tts") and generatywny("piper", "--model", "pl.onnx")
+    assert generatywny("/danaco/programy/dzwiek/muzyka/acestep-cpp/program/src/build/ace-synth")
+    assert generatywny("piper", "--model", "pl.onnx")
     assert generatywny("bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu")
     # Bez fałszywych trafień: obróbka bez modelu, słowa zawierające nazwę programu.
     assert not generatywny("magick", "a.png", "b.jpg") and not generatywny("bash", "echo false > wynik.txt")

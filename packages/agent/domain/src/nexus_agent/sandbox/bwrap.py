@@ -10,8 +10,9 @@ czego czytać.
 Co widać w środku:
 
 * ``/usr`` tylko do odczytu — biblioteki systemowe;
-* z ``/etc`` wyłącznie wykaz ``ETC_DOZWOLONE`` (certyfikaty, kroje, konsolidator, DNS) oraz
-  generowane ``passwd``, ``group`` i ``hosts`` — konfiguracji serwera i jego usług nie widać;
+* z ``/etc`` wyłącznie wykaz ``ETC_DOZWOLONE`` (certyfikaty, kroje, konsolidator, DNS, klucze
+  darmowych API w ``/etc/danaco/klucze``) oraz generowane ``passwd``, ``group`` i ``hosts`` —
+  konfiguracji serwera i jego usług nie widać;
 * ``/danaco/programy`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
   linters), bez którego moduł Kod nie miałby czym budować ani testować; pliki z sekretami
   w nim (``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestrów) są zasłonięte
@@ -19,8 +20,8 @@ Co widać w środku:
 * katalog projektu użytkownika, profil sesji CLI i katalog roboczy zadania — do zapisu.
 
 Czego nie widać: katalogu z kodem Nexusa, pozostałych projektów na serwerze, katalogu
-domowego producenta, kluczy, wydań, kopii i danych innych kont. Tych ścieżek nie da się
-odczytać ani wymienić, bo w tej przestrzeni montowań nie istnieją.
+domowego producenta, kluczy serwera (poza kluczami darmowych API), wydań, kopii i danych innych
+kont. Tych ścieżek nie da się odczytać ani wymienić, bo w tej przestrzeni montowań nie istnieją.
 
 Sieci hosta też nie widać: proces dostaje własną, pustą przestrzeń sieciową, więc usługi
 na pętli zwrotnej serwera — API, Qdrant, chmura, API Caddy — są poza zasięgiem. Internet idzie
@@ -55,10 +56,10 @@ logger = logging.getLogger(__name__)
 # Katalogi systemowe montowane tylko do odczytu. ``/etc`` wchodzi wyłącznie wykazem ``ETC_DOZWOLONE``.
 SYSTEM_RO = ("/usr",)
 ETC = Path("/etc")
-#: Wpisy ``/etc``, bez których programy serwera nie działają — reszta (``danaco``, ``caddy``,
-#: ``systemd``, ``ssh``, ``sudoers``, ``cron*``, ``postgresql``, ``environment``…) w piaskownicy
-#: nie istnieje. Wykaz dozwolonych, nie zasłanianych: nowy katalog konfiguracji usługi na
-#: serwerze nie wycieka sam z siebie. Nieobecne wpisy są pomijane.
+#: Wpisy ``/etc``, bez których programy serwera nie działają — reszta (``caddy``, ``systemd``,
+#: ``ssh``, ``sudoers``, ``cron*``, ``postgresql``, ``environment``…) w piaskownicy nie istnieje.
+#: Z ``danaco`` wchodzi wyłącznie podkatalog ``klucze``. Wykaz dozwolonych, nie zasłanianych: nowy
+#: katalog konfiguracji usługi na serwerze nie wycieka sam z siebie. Nieobecne wpisy są pomijane.
 ETC_DOZWOLONE = (
     # Konsolidator i rozwiązywanie nazw.
     "ld.so.cache",
@@ -124,6 +125,11 @@ ETC_DOZWOLONE = (
     "lsb-release",
     "debian_version",
     "mtab",
+    # Klucze darmowych API (pixabay, freesound, smithsonian): programy ``pixabay``, ``freesound``
+    # i ``muzea-cc0`` czytają ``/etc/danaco/klucze/<nazwa>``. Decyzja właściciela z 02.10.2026:
+    # program w piaskownicy może je odczytać. Tylko ten podkatalog — reszta ``/etc/danaco``
+    # (hasła usług, klucze repozytoriów, konfiguracja Caddy) zostaje za progiem.
+    "danaco/klucze",
 )
 PRLIMIT = "/usr/bin/prlimit"
 #: Nazwa hosta w piaskownicy: prawdziwa nazwa serwera zostaje za progiem.

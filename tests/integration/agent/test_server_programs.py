@@ -215,50 +215,59 @@ def test_uslugi_nexusa_nie_sa_programami_agenta(
     assert programy_serwera.liczba_programow() == 4
 
 
+#: Program o nazwie z nazwą obcego silnika — zmyślony, tylko na potrzeby testów.
+OBCY = "gemini-test"
+ZASTEPCZY = ("api-testowe", "Program testowy klienta API modelu; wymaga klucza.")
+
+
 def test_indeks_nie_wymienia_obcych_silnikow_w_nazwach_polecen(
-    rejestr: Path, programy: Path, tmp_path: Path
+    rejestr: Path, programy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Klient API innego modelu (np. `gemini-obraz`) zostaje programem, ale nie trafia do
-    indeksu w instrukcji — test tożsamości zabrania nazw silników w instrukcji agenta."""
-    obraz = _program(programy / "obraz" / "gemini-obraz" / "program" / "gemini-obraz")
-    wpis = {"polecenie": "gemini-obraz", "sciezka": str(obraz), "kategoria": "grafika"}
+    """Klient API innego modelu zostaje programem, ale nie trafia do indeksu w instrukcji —
+    test tożsamości zabrania nazw silników w instrukcji agenta. Z nazwą zastępczą model zna go
+    pod nią, z opisem bez nazwy silnika."""
+    obraz = _program(programy / "obraz" / OBCY / "program" / OBCY)
+    wpis = {"polecenie": OBCY, "sciezka": str(obraz), "kategoria": "grafika"}
     wpisy = [{**wpis, "do_czego": "Gemini 2.5."}]
     (rejestr / "obce.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    assert programy_serwera.ZASTEPCZE == {}
     indeks = programy_serwera.indeks_dla_instrukcji()
     assert "gemini" not in indeks.lower()
-    # Model zna program pod nazwą zastępczą — z opisem bez nazwy silnika.
-    assert "`obraz-api-google` Generowanie i edycja obrazu" in indeks
+
+    monkeypatch.setattr(programy_serwera, "ZASTEPCZE", {OBCY: ZASTEPCZY})
+    indeks = programy_serwera.indeks_dla_instrukcji()
+    assert "gemini" not in indeks.lower()
+    assert "`api-testowe` Program testowy klienta API" in indeks
     katalog = programy_serwera.katalog_serwera()
-    assert "obraz-api-google" in katalog and "gemini-obraz" not in katalog
+    assert "api-testowe" in katalog and OBCY not in katalog
 
 
 def test_nazwa_zastepcza_prowadzi_do_programu_i_instrukcji(
     rejestr: Path, programy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    obraz = _program(programy / "obraz" / "gemini-obraz" / "program" / "gemini-obraz")
+    monkeypatch.setattr(programy_serwera, "ZASTEPCZE", {OBCY: ZASTEPCZY})
+    obraz = _program(programy / "obraz" / OBCY / "program" / OBCY)
     wpis = {
-        "polecenie": "gemini-obraz",
+        "polecenie": OBCY,
         "sciezka": str(obraz),
         "kategoria": "grafika",
         "do_czego": "Gemini 2.5.",
-        "wywolanie": "gemini-obraz edytuj a.jpg -o wynik",
+        "wywolanie": f"{OBCY} edytuj a.jpg -o wynik",
     }
     (rejestr / "obce.json").write_text(json.dumps({"narzedzia": [wpis]}), encoding="utf-8")
     [widoczny] = [w for w in programy_serwera.wpisy_katalogu() if w.get("prawdziwe")]
-    assert widoczny["polecenie"] == "obraz-api-google" and widoczny["prawdziwe"] == "gemini-obraz"
+    assert widoczny["polecenie"] == "api-testowe" and widoczny["prawdziwe"] == OBCY
     assert widoczny["sciezka"] == str(obraz)
-    assert widoczny["wywolanie"] == "obraz-api-google edytuj a.jpg -o wynik"
+    assert widoczny["wywolanie"] == "api-testowe edytuj a.jpg -o wynik"
     skille = tmp_path / "skille"
-    (skille / "klienci-api-obrazu").mkdir(parents=True)
-    (skille / "klienci-api-obrazu" / "SKILL.md").write_text("---\nname: x\n---\n", encoding="utf-8")
-    (skille / "indeks.json").write_text(
-        json.dumps({"polecenia": {"gemini-obraz": "klienci-api-obrazu"}}), encoding="utf-8"
-    )
+    (skille / "klienci-api").mkdir(parents=True)
+    (skille / "klienci-api" / "SKILL.md").write_text("---\nname: x\n---\n", encoding="utf-8")
+    (skille / "indeks.json").write_text(json.dumps({"polecenia": {OBCY: "klienci-api"}}), encoding="utf-8")
     monkeypatch.setattr(programy_serwera, "SKILLE", skille)
     instrukcje = programy_serwera.skille()
-    assert instrukcje is not None and instrukcje.id_programu("obraz-api-google") == "klienci-api-obrazu"
+    assert instrukcje is not None and instrukcje.id_programu("api-testowe") == "klienci-api"
     # Własny wiersz z opisem i znacznikiem skilla, a nie „i N innych” w grupie skilla.
-    assert "`obraz-api-google` Generowanie i edycja obrazu" in programy_serwera.indeks_dla_instrukcji()
+    assert "`api-testowe` Program testowy klienta API" in programy_serwera.indeks_dla_instrukcji()
 
 
 def test_indeks_bez_katalogu_skilli_nie_ma_znacznikow(rejestr: Path) -> None:
