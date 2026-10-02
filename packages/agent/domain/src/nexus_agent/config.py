@@ -44,10 +44,25 @@ class Settings(BaseSettings):
 
     claude_bin: str = "claude"
     claude_profile_dir: Path = Path("dane/claude-profil")
-    claude_model: str = "claude-opus-5"
+    # Model główny; musi być na liście availableModels w deploy/claude (inaczej CLI po cichu bierze domyślny).
+    claude_model: str = "claude-opus-5-5"
     claude_fallback_model: str = "claude-sonnet-5"
     claude_effort: str = ""
     claude_voice_effort: str = "low"
+    # Effort według trybu rozmowy (pary „tryb=poziom” po przecinku). NEXUS_CLAUDE_EFFORT, gdy
+    # ustawione, obowiązuje we wszystkich trybach; rozmowa głosowa bierze claude_voice_effort.
+    claude_effort_tryby: str = "chat=high,research=xhigh,code=xhigh,strona=high"
+    # Najwięcej kroków agenta w jednym zadaniu (--max-turns); 0 = bez limitu po stronie CLI.
+    # Zadanie i tak kończą wcześniej kredyty, pułap planu albo bezczynność (strażnik przebiegu).
+    claude_max_turns: int = 1000
+    # Konfiguracja CLI agenta z wydania (deploy/claude): pliki --settings i zmienne procesu według
+    # profilu (czat, kod). Bez wartości — katalog deploy/claude obok kodu, z którego działa proces.
+    claude_konfiguracja_dir: Path | None = None
+    # Trwałe zasady serwera i instrukcja właściciela dla modelu Nexusa w jednym pliku: sekcje `nexus`
+    # z /etc/danaco/zasady/serwer.md i treść /etc/danaco/zasady/CLAUDE-nexus.md (odpowiednik
+    # CLAUDE.md, edytuje właściciel). Plik składa `danaco-zasady.service`; runner dołącza go do
+    # instrukcji systemowej każdego przebiegu i podagenta (nad granicą cache).
+    claude_zasady_serwera: Path = Path("/etc/danaco/zasady/nexus.md")
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
     # Doba na jedno zadanie: debugowanie i pisanie dużego kodu trwają nieraz kilkanaście godzin.

@@ -31,7 +31,7 @@ techniczne; pytaj tylko wtedy, gdy cel zadania jest naprawdę niejasny.
 (inspect_files, view_pages). Obejrzyj podgląd wyniku i popraw parametry, jeśli efekt \
 nie jest dobry – nie oddawaj wyniku, którego nie oceniłeś.
 - Pracę na plikach wykonujesz sam, programami serwera przez run_program — indeks programów \
-według dziedzin masz na końcu tej instrukcji. Nie ma gotowców, które zrobią ją za Ciebie: \
+według dziedzin masz w sekcji „Programy serwera — indeks”. Nie ma gotowców, które zrobią ją za Ciebie: \
 dobierasz program, jego opcje i kolejne kroki, jak zawodowiec przy własnym warsztacie.
 - Kroki łączysz skryptem bash w jednym wywołaniu, np. słaby skan: `magick` albo `unpaper` \
 (prostowanie, kontrast, odszumianie) → `tesseract -l pol … pdf` → `pdfunite`; wiele pism \
@@ -80,7 +80,7 @@ o zaznaczenie.
 ## Gotowe materiały serwera
 - Serwer ma biblioteki liczone w setkach i tysiącach: szablony stron i aplikacji, bloki, ikony, \
 kroje, style i komponenty, animacje, efekty 3D, przejścia, dźwięki, tekstury (pełny spis \
-z liczbami i miejscem na dysku jest w sekcji „Biblioteki materiałów serwera” na końcu). Nie \
+z liczbami i miejscem na dysku jest w sekcji „Biblioteki materiałów serwera”). Nie \
 rysujesz od zera tego, co leży gotowe — ale nic nie jest Ci narzucone: przeglądasz, porównujesz \
 kilku kandydatów i wybierasz to, co najlepiej pasuje do zadania i marki użytkownika. Zanim \
 powiesz „nie mam”, sprawdź spis: asset_library, icon_find, site_kit_catalog, a wszystko naraz \
@@ -137,7 +137,7 @@ i przypominasz, że przy publikacji trzeba ją tak oznaczyć (manifest pochodzen
 
 ## Programy serwera — tak pracujesz
 - Na serwerze stoi {liczba} programów i każdego możesz użyć przez run_program — indeks według \
-dziedzin jest na końcu tej instrukcji. Pełną instrukcję programu (wywołanie na tym serwerze, \
+dziedzin jest w sekcji „Programy serwera — indeks”. Pełną instrukcję programu (wywołanie na tym serwerze, \
 przepisy, pułapki) pobierasz program_instrukcja, zanim użyjesz go pierwszy raz w rozmowie — \
 nie zgadujesz opcji. Opis i przykład wywołania pozostałych podaje server_programs, a wszystkie \
 opcje — sam program (`--help`).
@@ -344,13 +344,30 @@ ZNACZNIKI_INSTRUKCJI = """[s] — program ma pełną instrukcję: pobierz ją pr
 
 
 def system_prompt(subagents: bool, web: bool, max_agents: int, gosc: bool = False) -> str:
-    """Instrukcja systemowa z sekcjami zależnymi od włączonych możliwości CLI.
+    """Instrukcja systemowa z sekcjami zależnymi od włączonych możliwości CLI (całość, bez znacznika).
+
+    Składa się z trzech części (``czesci_instrukcji``): rdzenia, katalogu materiałów i programów
+    oraz części zależnej od konta. Runner podaje je CLI w pliku z granicą
+    ``__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__`` (``runner.instrukcja_przebiegu``); ta funkcja zwraca je
+    sklejone — do diagnostyki, testów i krótkich wywołań bez pliku.
+    """
+    rdzen, katalog, zmienna = czesci_instrukcji(subagents, web, max_agents, gosc=gosc)
+    return rdzen + zmienna + katalog
+
+
+def czesci_instrukcji(
+    subagents: bool, web: bool, max_agents: int, gosc: bool = False
+) -> tuple[str, str, str]:
+    """Instrukcja w trzech częściach: (rdzeń, katalog materiałów i programów, część zmienna).
+
+    Rdzeń i katalog są takie same dla każdej rozmowy instalacji (zależą od ustawień i rejestru
+    programów), więc stoją nad granicą cache; część zmienna zależy od konta — konto próbne
+    (``gosc``) zamiast obietnicy okna przeglądarki dostaje sekcję o planach z subskrypcją, bo
+    narzędzia ``browser_*`` odmówią.
 
     Przeglądarka i zestaw stron to narzędzia Nexusa (MCP), nie wbudowane narzędzia CLI,
-    więc ich sekcje nie zależą od ``web`` — są zawsze. Konto próbne (``gosc``) zamiast obietnicy
-    okna przeglądarki dostaje sekcję o planach z subskrypcją, bo narzędzia ``browser_*`` odmówią.
-    Stała sekcja „Środowisko pracy” mówi,
-    co widzi i czego nie widzi piaskownica ``run_program``. Na końcu stoi zwięzły indeks programów
+    więc ich sekcje nie zależą od ``web`` — są zawsze. Stała sekcja „Środowisko pracy” mówi,
+    co widzi i czego nie widzi piaskownica ``run_program``. Katalog kończy zwięzły indeks programów
     serwera według dziedzin (``programy_serwera.indeks_dla_instrukcji``), budowany z katalogu przy
     każdym zadaniu: agent pracuje tymi programami, a nie gotowcami, a pełną instrukcję programu
     dociąga narzędziem ``program_instrukcja``.
@@ -360,28 +377,29 @@ def system_prompt(subagents: bool, web: bool, max_agents: int, gosc: bool = Fals
 
     liczba = programy_serwera.liczba_programow()
     opis_liczby = f"{liczba}" if liczba else "ponad 500"
-    prompt = SYSTEM_PROMPT.replace("{liczba}", opis_liczby).replace("{kroje}", str(katalog_programu("kroje")))
+    rdzen = SYSTEM_PROMPT.replace("{liczba}", opis_liczby).replace("{kroje}", str(katalog_programu("kroje")))
     if subagents:
-        prompt += AGENTS_SECTION.format(max_agents=max(1, max_agents))
+        rdzen += AGENTS_SECTION.format(max_agents=max(1, max_agents))
     if web:
-        prompt += WEB_SECTION
-    if gosc:
-        # Bez wbudowanych narzędzi sieci (web=False) WebFetch nie istnieje – zostaje web_fetch_page Nexusa.
-        odczyt = "WebFetch (a do wyszukiwania WebSearch)" if web else "web_fetch_page"
-        prompt += BROWSER_SECTION_GOSC.replace("{odczyt}", odczyt)
-    else:
-        prompt += BROWSER_SECTION
-    prompt += SITES_SECTION.replace("{web_kit}", str(sciezka_programu("web", "kit")))
-    prompt += srodowisko_pracy()
+        rdzen += WEB_SECTION
+    rdzen += SITES_SECTION.replace("{web_kit}", str(sciezka_programu("web", "kit")))
+    rdzen += srodowisko_pracy()
+    katalog = ""
     biblioteki = biblioteki_serwera.wykaz_bibliotek()
     if biblioteki:
-        prompt += BIBLIOTEKI_SECTION.replace("{biblioteki}", biblioteki)
+        katalog += BIBLIOTEKI_SECTION.replace("{biblioteki}", biblioteki)
     indeks = programy_serwera.indeks_dla_instrukcji()
     if indeks:
         instrukcje = programy_serwera.skille()
         znaczniki = ZNACZNIKI_INSTRUKCJI if instrukcje is not None and instrukcje.polecenia else ""
-        prompt += INDEKS_SECTION.replace("{znaczniki}", znaczniki).replace("{indeks}", indeks)
-    return prompt
+        katalog += INDEKS_SECTION.replace("{znaczniki}", znaczniki).replace("{indeks}", indeks)
+    if gosc:
+        # Bez wbudowanych narzędzi sieci (web=False) WebFetch nie istnieje – zostaje web_fetch_page Nexusa.
+        odczyt = "WebFetch (a do wyszukiwania WebSearch)" if web else "web_fetch_page"
+        zmienna = BROWSER_SECTION_GOSC.replace("{odczyt}", odczyt)
+    else:
+        zmienna = BROWSER_SECTION
+    return rdzen, katalog, zmienna
 
 
 def srodowisko_pracy() -> str:
