@@ -833,34 +833,42 @@ def test_pamiec_budow_osobna_dla_konta_i_czyszczona_po_limicie(tmp_path: Path, m
     assert Path("/usr/bin").is_dir()
 
 
-def test_kopie_sdk_daja_zapis_bez_zmiany_lancucha(tmp_path: Path) -> None:
-    """Blokada i wtyczka Gradle Fluttera są w piaskownicy zapisywalne — w kopii zadania."""
-    [(blokada, _), (wtyczka, _)] = piaskownica.KOPIE_SDK
-    if not (blokada.is_file() and wtyczka.is_dir()):
-        pytest.skip("brak SDK Fluttera na tej maszynie")
+def test_zapis_sdk_przekierowuje_bez_kopii_programu(tmp_path: Path) -> None:
+    """Blokada i katalogi robocze wtyczki Gradle Fluttera są w piaskownicy zapisywalne — w katalogu
+    zadania, bez kopii programu: źródła wtyczki zostają z łańcucha, tylko do odczytu."""
+    blokada = piaskownica.ZAPIS_SDK[0][0]
+    wtyczka = piaskownica._WTYCZKA_GRADLE
+    if not (blokada.is_file() and (wtyczka / "build").is_dir()):
+        pytest.skip("brak SDK Fluttera z katalogami roboczymi wtyczki na tej maszynie")
     katalog = tmp_path / "zadanie"
     katalog.mkdir()
-    kopie = piaskownica.kopie_sdk(Path(tempfile.mkdtemp(dir=tmp_path)))
-    assert [cel for _, cel in kopie] == [blokada, wtyczka]
-    # Katalogi robocze wtyczki nie są kopiowane — Gradle zakłada je sam.
-    assert not any((kopia / nazwa).exists() for kopia, _ in kopie[1:] for nazwa in ("build", ".gradle"))
-    przed = sorted(p.name for p in wtyczka.iterdir())
+    miejsca = piaskownica.zapis_sdk(Path(tempfile.mkdtemp(dir=tmp_path)))
+    assert [cel for _, cel in miejsca][:2] == [blokada, wtyczka / ".gradle"]
+    # Nic nie jest kopiowane: blokada pusta, katalogi robocze puste.
+    for miejsce, _ in miejsca:
+        pusty_plik = miejsce.is_file() and miejsce.stat().st_size == 0
+        assert pusty_plik or (miejsce.is_dir() and not any(miejsce.iterdir()))
+    przed = sorted(p.name for p in (wtyczka / "build").iterdir())
     args = piaskownica.polecenie(
         piaskownica.znajdz_bwrap(),
         [
             "/usr/bin/sh",
             "-c",
             f"touch {blokada} && echo BLOKADA; mkdir -p {wtyczka}/build/proba && echo WTYCZKA; "
-            f"test -f {wtyczka}/settings.gradle.kts && echo SKRYPTY",
+            f"test -f {wtyczka}/settings.gradle.kts && echo SKRYPTY; "
+            f"touch {wtyczka}/settings.gradle.kts 2>/dev/null || echo ZRODLA_TYLKO_ODCZYT",
         ],
         cwd=katalog,
         zapis=(katalog,),
-        pliki=kopie,
+        pliki=miejsca,
     )
     wynik = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
-    assert wynik.stdout.split() == ["BLOKADA", "WTYCZKA", "SKRYPTY"], wynik.stdout + wynik.stderr
-    assert sorted(p.name for p in wtyczka.iterdir()) == przed
+    oczekiwane = ["BLOKADA", "WTYCZKA", "SKRYPTY", "ZRODLA_TYLKO_ODCZYT"]
+    assert wynik.stdout.split() == oczekiwane, wynik.stdout + wynik.stderr
+    assert sorted(p.name for p in (wtyczka / "build").iterdir()) == przed
     assert not (wtyczka / "build" / "proba").exists()
+    zapis_budowy = dict((cel, miejsce) for miejsce, cel in miejsca)[wtyczka / "build"]
+    assert (zapis_budowy / "proba").is_dir()
 
 
 def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:

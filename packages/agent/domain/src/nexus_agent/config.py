@@ -303,6 +303,9 @@ class Settings(BaseSettings):
     # i adresy albo sieci samego serwera, do których nie łączy — obok adresów jego interfejsów.
     posrednik_porty: str = "80,443"
     posrednik_adresy_wlasne: str = ""
+    # Strefy środowisk (maszyny Windows i kolejne): gniazdo usługi danaco-srodowiska, z którym
+    # łączy się narzędzie ``srodowisko`` (serwer MCP poza piaskownicą). Pusty = narzędzie wyłączone.
+    srodowiska_gniazdo: str = "/run/danaco-srodowiska/api.sock"
     claude_web_tools: bool = True
     claude_subagent_model: str = ""
     agenci_max_podagentow: int = 15
