@@ -1,0 +1,270 @@
+"""Narzędzie ``srodowisko`` (strefy środowisk: Windows) z atrapą usługi ``danaco-srodowiska``."""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import socket
+import tarfile
+import tempfile
+import threading
+import uuid
+from pathlib import Path
+from typing import Any
+
+import pytest
+from PIL import Image
+
+from nexus.agent import runner
+from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU
+from nexus.tools import registry
+from nexus.tools.base import ToolContext, ToolError
+from tests.conftest import ToolHarness
+
+
+def _tar(pliki: dict[str, bytes], dowiazanie: str = "") -> bytes:
+    bufor = io.BytesIO()
+    with tarfile.open(fileobj=bufor, mode="w:gz") as tar:
+        for nazwa, dane in pliki.items():
+            info = tarfile.TarInfo(nazwa)
+            info.size = len(dane)
+            tar.addfile(info, io.BytesIO(dane))
+        if dowiazanie:
+            info = tarfile.TarInfo(dowiazanie)
+            info.type = tarfile.SYMTYPE
+            info.linkname = "/etc/passwd"
+            tar.addfile(info)
+    return bufor.getvalue()
+
+
+def _png() -> bytes:
+    bufor = io.BytesIO()
+    Image.new("RGB", (1280, 800), (30, 90, 200)).save(bufor, format="PNG")
+    return bufor.getvalue()
+
+
+class AtrapaUslugi:
+    """Gniazdo uniksowe z protokołem usługi: zapisuje żądania, odpowiada według ``odpowiedzi``."""
+
+    def __init__(self) -> None:
+        self.katalog = Path(tempfile.mkdtemp(prefix="srod-"))
+        self.sciezka = str(self.katalog / "api.sock")
+        self.zadania: list[dict[str, Any]] = []
+        self.dane: list[bytes] = []
+        self.odpowiedzi: dict[str, Any] = {}
+        self.serwer = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.serwer.bind(self.sciezka)
+        self.serwer.listen(8)
+        self.watek = threading.Thread(target=self._petla, daemon=True)
+        self.watek.start()
+
+    def _petla(self) -> None:
+        while True:
+            try:
+                polaczenie, _ = self.serwer.accept()
+            except OSError:
+                return
+            with polaczenie:
+                plik = polaczenie.makefile("rb")
+                naglowek = json.loads(plik.readline())
+                self.zadania.append(naglowek)
+                rozmiar = int(naglowek.get("rozmiar", 0))
+                if rozmiar:
+                    self.dane.append(plik.read(rozmiar))
+                odpowiedz = self.odpowiedzi.get(naglowek["op"], {"ok": True, "wynik": {}})
+                for ramka in odpowiedz.get("ramki", []):
+                    polaczenie.sendall((json.dumps(ramka) + "\n").encode())
+                if "dane" in odpowiedz:
+                    polaczenie.sendall(
+                        (json.dumps({"typ": "dane", "rozmiar": len(odpowiedz["dane"])}) + "\n").encode()
+                    )
+                    polaczenie.sendall(odpowiedz["dane"])
+                koniec = {"typ": "koniec", "ok": odpowiedz.get("ok", True)}
+                koniec["wynik" if koniec["ok"] else "blad"] = odpowiedz.get("wynik", odpowiedz.get("blad"))
+                polaczenie.sendall((json.dumps(koniec) + "\n").encode())
+
+    def zamknij(self) -> None:
+        self.serwer.close()
+
+
+@pytest.fixture
+def usluga() -> AtrapaUslugi:
+    atrapa = AtrapaUslugi()
+    yield atrapa
+    atrapa.zamknij()
+
+
+@pytest.fixture
+def kontekst(
+    harness: ToolHarness, usluga: AtrapaUslugi, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> ToolContext:
+    harness.settings = harness.settings.model_copy(update={"srodowiska_gniazdo": usluga.sciezka})
+    projekt = tmp_path / "projekt"
+    projekt.mkdir()
+    monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, str(projekt))
+    monkeypatch.setenv("NEXUS_CONVERSATION_ID", "11111111-2222-3333-4444-555555555555")
+    return harness.context()
+
+
+def _wywolaj(kontekst: ToolContext, **argumenty: Any):
+    narzedzie = registry.get("srodowisko")
+    return narzedzie.handler(kontekst, narzedzie.parse(argumenty))
+
+
+def test_narzedzie_widoczne_dla_agenta_i_mowi_ze_windows_jest() -> None:
+    assert registry.dla_agenta("srodowisko")
+    opis = registry.get("srodowisko").definition()["description"]
+    assert "nigdy nie mów, że brak" in opis and "Windows" in opis
+
+
+def test_przeslij_pakuje_projekt_bez_dowiazan_zaleznosci_i_wynikow(
+    kontekst: ToolContext, usluga: AtrapaUslugi
+) -> None:
+    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
+    (projekt / "src").mkdir()
+    (projekt / "src" / "Program.cs").write_text("Console.WriteLine(1);")
+    (projekt / "Witaj.csproj").write_text("<Project/>")
+    (projekt / "node_modules" / "x").mkdir(parents=True)
+    (projekt / "node_modules" / "x" / "a.js").write_text("1")
+    (projekt / ".git").mkdir()
+    (projekt / ".git" / "HEAD").write_text("ref")
+    (projekt / "wyniki-windows").mkdir()
+    (projekt / "wyniki-windows" / "stary.exe").write_bytes(b"MZ")
+    (projekt / "haslo").symlink_to("/etc/passwd")
+    usluga.odpowiedzi["przeslij"] = {"ok": True, "wynik": {"plikow": 2}}
+    _wywolaj(kontekst, operacja="przeslij")
+    naglowek = usluga.zadania[-1]
+    assert naglowek["op"] == "przeslij" and naglowek["strefa"] == "windows"
+    # Tożsamość zadania pochodzi z serwera MCP (konto i rozmowa), nie z argumentów modelu.
+    assert naglowek["zadanie"] == f"nexus:{kontekst.owner_id}:11111111-2222-3333-4444-555555555555"
+    with tarfile.open(fileobj=io.BytesIO(usluga.dane[-1]), mode="r:gz") as tar:
+        nazwy = sorted(tar.getnames())
+    assert nazwy == ["Witaj.csproj", "src/Program.cs"]
+
+
+def test_zadanie_nie_przyjmuje_tozsamosci_od_modelu(kontekst: ToolContext) -> None:
+    with pytest.raises(ToolError):
+        _wywolaj(kontekst, operacja="stan", zadanie="cudze")
+
+
+def test_pobierz_rozpakowuje_wyniki_do_projektu(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    usluga.odpowiedzi["pobierz"] = {
+        "ok": True,
+        "wynik": {"plikow": 2},
+        "dane": _tar({"out/Witaj.exe": b"MZ\x90", "TestResults/wynik.trx": b"<xml/>"}),
+    }
+    wynik = _wywolaj(kontekst, operacja="pobierz", sciezki=["out", "TestResults"])
+    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
+    assert (projekt / "wyniki-windows" / "out" / "Witaj.exe").read_bytes() == b"MZ\x90"
+    assert sorted(wynik.data["pliki"]) == ["TestResults/wynik.trx", "out/Witaj.exe"]
+    assert usluga.zadania[-1]["sciezki"] == ["out", "TestResults"]
+
+
+@pytest.mark.parametrize(
+    ("pliki", "dowiazanie"),
+    [({"../poza.txt": b"x"}, ""), ({"/etc/cron.d/x": b"x"}, ""), ({"ok.txt": b"x"}, "link")],
+)
+def test_pobierz_odrzuca_ucieczke_i_dowiazania(
+    kontekst: ToolContext, usluga: AtrapaUslugi, pliki: dict[str, bytes], dowiazanie: str
+) -> None:
+    usluga.odpowiedzi["pobierz"] = {"ok": True, "wynik": {}, "dane": _tar(pliki, dowiazanie)}
+    with pytest.raises(ToolError):
+        _wywolaj(kontekst, operacja="pobierz", sciezki=["*"])
+    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
+    assert not (projekt.parent / "poza.txt").exists()
+
+
+def test_pobierz_nie_idzie_za_dowiazaniem_katalogu_wynikow(
+    kontekst: ToolContext, usluga: AtrapaUslugi, tmp_path: Path
+) -> None:
+    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
+    cel = tmp_path / "cudzy"
+    cel.mkdir()
+    (projekt / "wyniki-windows").symlink_to(cel)
+    usluga.odpowiedzi["pobierz"] = {"ok": True, "wynik": {}, "dane": _tar({"a.exe": b"MZ"})}
+    with pytest.raises(ToolError):
+        _wywolaj(kontekst, operacja="pobierz", sciezki=["a.exe"])
+    assert not any(cel.iterdir())
+
+
+def test_polecenie_zbiera_wyjscie_i_zapisuje_dziennik(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    usluga.odpowiedzi["polecenie"] = {
+        "ok": True,
+        "ramki": [
+            {"typ": "wyjscie", "tekst": "Kompilacja...\n"},
+            {"typ": "wyjscie", "tekst": "Witaj z Windows\n"},
+        ],
+        "wynik": {"kod": 0, "czas_s": 3.2},
+    }
+    wynik = _wywolaj(kontekst, operacja="polecenie", polecenie="dotnet run", czas_s=600)
+    assert wynik.data["kod"] == 0 and "Witaj z Windows" in wynik.data["wyjscie"]
+    assert usluga.zadania[-1]["czas_s"] == 600
+    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
+    assert "Witaj z Windows" in (projekt / wynik.data["dziennik_w_projekcie"]).read_text()
+
+
+def test_ekran_zwraca_obraz_i_zapisuje_zrzut(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    usluga.odpowiedzi["ekran"] = {"ok": True, "wynik": {"bajtow": 1}, "dane": _png()}
+    wynik = _wywolaj(kontekst, operacja="ekran")
+    assert wynik.images and wynik.data["ekran"] == {"szerokosc": 1280, "wysokosc": 800}
+    assert wynik.data["zrzut_w_projekcie"].startswith("wyniki-windows/ekrany/")
+
+
+def test_odmowa_uslugi_wraca_jako_blad(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    usluga.odpowiedzi["start"] = {"ok": False, "blad": "strefa windows jest zajęta"}
+    with pytest.raises(ToolError, match="zajęta"):
+        _wywolaj(kontekst, operacja="start", czekaj_s=0)
+
+
+def test_stan_bez_sciezek_serwera_i_cudzych_zadan(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    usluga.odpowiedzi["stan"] = {
+        "ok": True,
+        "wynik": {
+            "katalog": "/danaco/srodowiska/windows",
+            "maszyna": "działa",
+            "sesja": {"konto": "danaco-nexus", "zadanie": "nexus:inne:konto"},
+            "kolejka": [{"zadanie": "x"}],
+            "migawki": ["a"],
+        },
+    }
+    wynik = _wywolaj(kontekst, operacja="stan")
+    tekst = json.dumps(wynik.data)
+    assert "/danaco" not in tekst and "nexus:inne" not in tekst and wynik.data["kolejka"] == 1
+
+
+def test_brak_uslugi_to_awaria_a_nie_brak_windows(harness: ToolHarness) -> None:
+    harness.settings = harness.settings.model_copy(update={"srodowiska_gniazdo": "/nie-istnieje/api.sock"})
+    with pytest.raises(ToolError, match="nie brak Windows"):
+        _wywolaj(harness.context(), operacja="stan")
+
+
+def test_konto_probne_bez_maszyny(harness: ToolHarness) -> None:
+    kontekst = ToolContext(
+        harness.settings,
+        uuid.uuid4(),
+        resolve_file=lambda _: None,
+        cancel=threading.Event(),
+        progress=lambda _: None,
+        gosc=True,
+    )
+    with pytest.raises(ToolError, match="próbnym"):
+        _wywolaj(kontekst, operacja="stan")
+
+
+def test_katalog_projektu_do_serwera_mcp_tylko_od_runnera(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    ids = (uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
+    monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, "/podlozony")
+    assert ZMIENNA_KATALOG_PROJEKTU not in runner.srodowisko_mcp(*ids)
+    assert runner.srodowisko_mcp(*ids, projekt=tmp_path)[ZMIENNA_KATALOG_PROJEKTU] == str(tmp_path)
+    env = next(iter(runner.mcp_config(*ids, projekt=tmp_path)["mcpServers"].values()))["env"]
+    assert env[ZMIENNA_KATALOG_PROJEKTU] == str(tmp_path)
+
+
+def test_instrukcja_trybu_kod_mowi_o_windows() -> None:
+    tryb = (Path(runner.__file__).with_name("tryby") / "code.md").read_text(encoding="utf-8")
+    assert "Nigdy nie twierdź, że brak" in tryb and "srodowisko" in tryb
+    for haslo in ("WinUI", "MAUI", "Flutter", "Electron", "Tauri", "Go i Rust"):
+        assert haslo in tryb

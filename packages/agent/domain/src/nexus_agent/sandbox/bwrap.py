@@ -414,43 +414,42 @@ def bazelrc(pamiec: Path | None) -> str:
 # tylko do odczytu: blokadę ``bin/cache/lockfile`` otwiera przy każdym starcie, a w katalogu
 # wtyczki Gradle ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build”) budowa
 # Androida zakłada ``.gradle``, ``build`` i ``.kotlin`` — bez zapisu kończy się komunikatem „The
-# settings are not yet available for build.” (audyt zapisu programów, N2). Każde
-# uruchomienie dostaje własne, zapisywalne kopie podpięte w ich miejsce (``polecenie(pliki=…)``),
-# więc ani zapis do SDK, ani zmiana skryptów budowy nie przechodzi na inne konta.
+# settings are not yet available for build.” (audyt zapisu programów, N2). Programu się nie kopiuje
+# (zasada właściciela: ``/danaco/programy`` bez zapisu przy pracy i bez kopii programów w zadaniach):
+# każde uruchomienie dostaje pusty plik blokady i puste, zapisywalne katalogi robocze wtyczki,
+# podpięte na miejsce tamtych (``polecenie(pliki=…)``). Źródła wtyczki zostają z łańcucha, tylko do
+# odczytu, a zapis budowy ląduje w katalogu zadania i nie przechodzi na inne konta.
 
-#: Plik albo katalog SDK → nazwa kopii. Katalogi robocze wtyczki nie są kopiowane — Gradle zakłada je sam.
-KOPIE_SDK = (
+#: Plik albo katalog roboczy SDK → nazwa przekierowania w katalogu zadania. Punkty montowania (pusty
+#: plik blokady, katalogi robocze wtyczki) muszą istnieć w SDK — zakłada je instalacja Fluttera.
+_WTYCZKA_GRADLE = sciezka_programu("flutter", "packages", "flutter_tools", "gradle")
+ZAPIS_SDK = (
     (sciezka_programu("flutter", "bin", "cache", "lockfile"), "flutter.lockfile"),
-    (sciezka_programu("flutter", "packages", "flutter_tools", "gradle"), "flutter-gradle"),
+    (_WTYCZKA_GRADLE / ".gradle", "flutter-gradle.gradle"),
+    (_WTYCZKA_GRADLE / "build", "flutter-gradle.build"),
+    (_WTYCZKA_GRADLE / ".kotlin", "flutter-gradle.kotlin"),
 )
-KATALOGI_ROBOCZE_WTYCZKI = frozenset({".gradle", "build", ".kotlin"})
 
 
-def kopie_sdk(katalog: Path) -> tuple[tuple[Path, Path], ...]:
-    """Zapisywalne kopie plików i katalogów SDK w ``katalog`` — pary dla ``polecenie(pliki=…)``.
+def zapis_sdk(katalog: Path) -> tuple[tuple[Path, Path], ...]:
+    """Puste, zapisywalne miejsca na zapis SDK w ``katalog`` — pary dla ``polecenie(pliki=…)``.
 
-    ``katalog`` ma być świeży i niewidoczny dla żadnej działającej piaskownicy (``tempfile.mkdtemp``
-    w katalogu, którego piaskownica nie montuje, albo nowy katalog zadania): kopie zapisuje proces
-    roboczy poza piaskownicą, a dowiązanie podłożone w katalogu z prawem zapisu skierowałoby zapis
-    poza niego. Brakujące źródła są pomijane (serwer bez Fluttera, CI).
+    Nic nie jest kopiowane: plik blokady jest pusty, a katalogi robocze wtyczki puste — Gradle
+    zapełnia je sam. ``katalog`` ma być świeży i niewidoczny dla żadnej działającej piaskownicy
+    (``tempfile.mkdtemp`` w katalogu, którego piaskownica nie montuje, albo nowy katalog zadania):
+    zakłada je proces roboczy poza piaskownicą, a dowiązanie podłożone w katalogu z prawem zapisu
+    skierowałoby zapis poza niego. Cele, których w SDK nie ma (serwer bez Fluttera, CI), są pomijane.
     """
     pary: list[tuple[Path, Path]] = []
-    for zrodlo, nazwa in KOPIE_SDK:
-        kopia = katalog / nazwa
-        if zrodlo.is_file():
-            kopia.touch()
-        elif zrodlo.is_dir():
-            shutil.copytree(
-                zrodlo,
-                kopia,
-                symlinks=True,
-                ignore=lambda sciezka, nazwy, korzen=zrodlo: (
-                    [n for n in nazwy if n in KATALOGI_ROBOCZE_WTYCZKI] if Path(sciezka) == korzen else []
-                ),
-            )
+    for cel, nazwa in ZAPIS_SDK:
+        miejsce = katalog / nazwa
+        if cel.is_file():
+            miejsce.touch()
+        elif cel.is_dir():
+            miejsce.mkdir()
         else:
             continue
-        pary.append((kopia, zrodlo))
+        pary.append((miejsce, cel))
     return tuple(pary)
 
 
@@ -467,7 +466,7 @@ def nakladka_chrome(katalog: Path) -> dict[str, str]:
     """Zakłada ``katalog/chrome`` (Chrome z ``--no-sandbox``) i zwraca zmienne, które go wskazują.
 
     ``katalog`` musi być widoczny w piaskownicy pod tą samą ścieżką i świeży (zasady jak w
-    ``kopie_sdk``). Bez Chrome na serwerze — nic.
+    ``zapis_sdk``). Bez Chrome na serwerze — nic.
     """
     if not CHROME.exists():
         return {}
@@ -807,7 +806,8 @@ def polecenie(
     się z ``siec``; ``srodowisko_procesu`` to komplet zmiennych widocznych w środku — bez niego
     wchodzi sam wykaz z ``srodowisko()``; ``pliki`` to pary (plik albo katalog zapisywalny,
     ścieżka w środku) dla programu, który pisze w swoim katalogu tylko do odczytu (blokada
-    i wtyczka Gradle Fluttera, ``kopie_sdk``) — cel musi istnieć; ``katalogi_tylko_odczyt`` to pary (katalog,
+    i katalogi robocze wtyczki Gradle Fluttera, ``zapis_sdk``) — cel musi istnieć;
+    ``katalogi_tylko_odczyt`` to pary (katalog,
     punkt montowania w środku) — projekt modułu Kod widziany w katalogu roboczym ``run_program``,
     bez prawa zapisu (punkt montowania musi istnieć). Pozostałe katalogi pojawiają
     się w piaskownicy pod tymi samymi ścieżkami, więc ani polecenie CLI, ani konfiguracja
@@ -880,7 +880,7 @@ def polecenie(
     for katalog in _katalogi_zapisu((*zapis, posrednik.katalog) if posrednik is not None else zapis):
         args += ["--bind", str(katalog), str(katalog)]
     # Po montowaniach tylko do odczytu: podpięcie pliku albo katalogu przykrywa jego odpowiednik
-    # z łańcucha (``kopie_sdk``).
+    # z łańcucha (``zapis_sdk``).
     for zrodlo, cel in pliki:
         if (zrodlo.is_file() or zrodlo.is_dir()) and cel.exists():
             args += ["--bind", str(zrodlo.resolve()), str(cel)]

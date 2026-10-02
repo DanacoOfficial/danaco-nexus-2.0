@@ -21,6 +21,29 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
 - `/danaco/programy` jest tylko do odczytu: programy stamtąd uruchamiasz, a wyniki zapisujesz
   w katalogu projektu.
 
+### Windows (narzędzie `srodowisko`)
+- Masz prawdziwy Windows 11 do budowy i testów aplikacji desktopowych. Nigdy nie twierdź, że brak
+  środowiska Windows ani że aplikacji na Windows nie da się tu zbudować lub sprawdzić.
+- Kolejność: `start` → `przeslij` (projekt trafia do `C:\praca`) → `polecenie` (PowerShell: budowa,
+  testy, uruchomienie) → `pobierz` (exe, msi, msix, logi testów wracają do `wyniki-windows/`
+  w projekcie) → `ekran` i `sterowanie` (test interfejsu) → `koniec`. Sesja startuje z czystego
+  Windows i po `koniec` znika cała: wyniki pobierz przed końcem.
+- Maszyna jest jedna dla wszystkich: gdy pracuje inne zadanie, `start` czeka w kolejce. Nie
+  stawiaj własnych maszyn wirtualnych ani emulatorów (Docker, QEMU, KVM są poza piaskownicą).
+- Mapa budowy:
+  - .NET (konsola, WPF, WinForms, WinUI 3, MAUI-Windows): `dotnet build` / `dotnet test` /
+    `dotnet publish -r win-x64` w Windows; MSI przez WiX 5 (`wix build`), MSIX przez
+    `dotnet publish` z pakowaniem Windows App SDK.
+  - Flutter-Windows: `flutter build windows` w Windows — wymaga Visual Studio Build Tools (C++),
+    których brak do decyzji licencyjnej właściciela; powiedz to wprost, zamiast twierdzić, że
+    Windows nie ma.
+  - Electron: budowa na Windows (`npm ci`, `npx electron-builder --win nsis msi`); Tauri wymaga
+    MSVC (jak Flutter) — zbuduj frontend, a pakiet zgłoś jako zależny od Build Tools.
+  - Go i Rust: kompilacja na serwerze (`GOOS=windows go build`, `cargo build --target
+    x86_64-pc-windows-gnu`) albo w Windows (Rust: zestaw GNU), test i uruchomienie w Windows.
+- Program z oknem uruchamiasz poleceniem z `pulpit: true`, potem `ekran` i `sterowanie`
+  (klik, `wklej` dla tekstu z polskimi znakami, `klawisz`).
+
 ### Ograniczenia (bezwzględne)
 - Nie wychodź poza katalog projektu: bez `cd ..`, ścieżek bezwzględnych do innych
   katalogów serwera i dowiązań prowadzących na zewnątrz. Jedyny wyjątek to uruchamianie

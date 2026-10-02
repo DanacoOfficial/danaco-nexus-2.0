@@ -812,8 +812,8 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     dodatkowe["PATH"] = f"{dom / '.bin'}:{_sciezka_programow()}"
     # Gradle bierze przekaźnik sieci z gradle.properties (posrednik_sieci.WLASCIWOSCI_JAVY).
     piaskownica.ustawienia_gradle(Path(dodatkowe["GRADLE_USER_HOME"]))
-    # Zapisywalne kopie blokady i wtyczki Gradle Fluttera — katalog zadania jest świeży.
-    kopie = piaskownica.kopie_sdk(dom)
+    # Zapis Fluttera (blokada, katalogi robocze wtyczki Gradle) do katalogu zadania — bez kopii programu.
+    kopie = piaskownica.zapis_sdk(dom)
     # Sieć tylko przez pośrednika: adresy publiczne na dozwolonych portach tak, usługi i adresy
     # serwera nie — tą samą drogą, którą idą proces CLI agenta i terminal modułu Kod.
     lacze = posrednik_sieci.Lacze()

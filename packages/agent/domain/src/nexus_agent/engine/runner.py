@@ -45,7 +45,7 @@ import nexus as nexus_pakiet
 from nexus import dopiski, incognito
 from nexus.agent import konta, most_mcp, piaskownica, polecenia, posrednik_sieci, sesje_kodu
 from nexus.agent.prompt import SUBAGENT_PROMPT, czesci_instrukcji
-from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
+from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU, WorkspaceError, projekt_konta
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -647,13 +647,19 @@ def _korzen_kodu() -> str:
 
 
 def mcp_config(
-    run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid.UUID, gosc: bool = False
+    run_id: uuid.UUID,
+    conversation_id: uuid.UUID,
+    owner_id: uuid.UUID,
+    gosc: bool = False,
+    projekt: Path | None = None,
 ) -> dict[str, Any]:
     """Konfiguracja serwera MCP narzędzi dla jednego zadania.
 
     ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
     pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``NEXUS_KONTO_PROBNE=1``
     mówi narzędziom, że konto jest kontem próbnym (gość) — runner ustala to raz na przebieg.
+    ``NEXUS_KATALOG_PROJEKTU`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie ``srodowisko``
+    przesyła go do maszyny strefy i tam zwraca wyniki.
     """
     korzen = _korzen_kodu()
     biezaca_sciezka = os.environ.get("PYTHONPATH", "")
@@ -669,6 +675,7 @@ def mcp_config(
                     "NEXUS_CONVERSATION_ID": str(conversation_id),
                     "NEXUS_OWNER_ID": str(owner_id),
                     **({"NEXUS_KONTO_PROBNE": "1"} if gosc else {}),
+                    **({ZMIENNA_KATALOG_PROJEKTU: str(projekt)} if projekt is not None else {}),
                 },
             }
         }
@@ -676,7 +683,11 @@ def mcp_config(
 
 
 def srodowisko_mcp(
-    run_id: uuid.UUID, conversation_id: uuid.UUID, owner_id: uuid.UUID, gosc: bool = False
+    run_id: uuid.UUID,
+    conversation_id: uuid.UUID,
+    owner_id: uuid.UUID,
+    gosc: bool = False,
+    projekt: Path | None = None,
 ) -> dict[str, str]:
     """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
@@ -696,6 +707,10 @@ def srodowisko_mcp(
         srodowisko["NEXUS_KONTO_PROBNE"] = "1"
     else:
         srodowisko.pop("NEXUS_KONTO_PROBNE", None)
+    # Katalog projektu podaje wyłącznie runner (sesja Kod); odziedziczonej wartości nie ma.
+    srodowisko.pop(ZMIENNA_KATALOG_PROJEKTU, None)
+    if projekt is not None:
+        srodowisko[ZMIENNA_KATALOG_PROJEKTU] = str(projekt)
     return srodowisko
 
 
@@ -781,7 +796,7 @@ def cli_w_piaskownicy(
         # Blokada i wtyczka Gradle Fluttera do zapisu (``flutter build`` w trybie Kod) — w nowym
         # katalogu zadania, sprzątanym razem z ``run_dir``.
         katalog_sdk = Path(tempfile.mkdtemp(prefix="sdk-", dir=run_dir))
-        kopie = piaskownica.kopie_sdk(katalog_sdk)
+        kopie = piaskownica.zapis_sdk(katalog_sdk)
         srodowisko_w_srodku.update(piaskownica.nakladka_chrome(katalog_sdk / "bin"))
         owiniete = piaskownica.polecenie(
             piaskownica.znajdz_bwrap(),
@@ -1752,6 +1767,7 @@ class AgentRunner:
         env = cli_environment(
             settings, run_dir, code=options.mode == "code", konto=konto, wlasciciel=state.owner_id
         )
+        projekt_sesji = options.workspace if options.mode == "code" else None
         most: most_mcp.MostMcp | None = None
         lacze: posrednik_sieci.Lacze | None = None
         potok: int | None = None
@@ -1760,7 +1776,10 @@ class AgentRunner:
             # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
             # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
             most = most_mcp.MostMcp(
-                run_dir, srodowisko_mcp(state.run_id, state.conversation_id, state.owner_id, options.gosc)
+                run_dir,
+                srodowisko_mcp(
+                    state.run_id, state.conversation_id, state.owner_id, options.gosc, projekt=projekt_sesji
+                ),
             )
             await most.start()
             config_path.write_text(
@@ -1789,7 +1808,15 @@ class AgentRunner:
                 raise
         else:
             config_path.write_text(
-                json.dumps(mcp_config(state.run_id, state.conversation_id, state.owner_id, options.gosc)),
+                json.dumps(
+                    mcp_config(
+                        state.run_id,
+                        state.conversation_id,
+                        state.owner_id,
+                        options.gosc,
+                        projekt=projekt_sesji,
+                    )
+                ),
                 encoding="utf-8",
             )
         try:

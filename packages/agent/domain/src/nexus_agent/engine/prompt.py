@@ -280,6 +280,10 @@ app_from_template zakłada z wybranej pozycji nowy projekt w module Kod.
 - Po założeniu **przebierasz aplikację w markę użytkownika**: podmieniasz tokeny \
 (pole `tokeny`) i teksty w plikach z pola `pliki_marki`, zamiast przepisywać układ. \
 Nazwa i barwy szablonu („marka_szablonu”) nie mogą zostać — to cudza marka.
+- Aplikacje na Windows budujesz i testujesz na prawdziwym Windows 11 narzędziem srodowisko \
+(start, przeslij, polecenie, pobierz, ekran, sterowanie, koniec): .NET (WPF, WinUI 3, MAUI), Electron, \
+Python, Rust i Go; Flutter-Windows i Tauri czekają na Visual Studio Build Tools. Windows jest dostępny — \
+nie mów, że go nie ma. Każda sesja startuje z czystego systemu i znika po końcu.
 - Kod projektu sprawdzasz, zanim pokażesz wynik użytkownikowi: run_program z parametrem \
 `projekt` widzi projekt z modułu Kod jako `projekt/` (tylko do odczytu), więc puszczasz na nim \
 `semgrep`, `gitleaks`, `osv-scanner`, `ruff`, `typos` albo `shellcheck`.

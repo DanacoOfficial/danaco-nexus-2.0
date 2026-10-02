@@ -39,6 +39,10 @@ KATALOG_KONT = ".konta"
 class WorkspaceError(ValueError):
     """Niepoprawna nazwa projektu lub ścieżka spoza projektu."""
 
+#: Zmienna środowiska serwera MCP z katalogiem roboczym sesji modułu Kod. Ustawia ją wyłącznie runner
+#: (``mcp_config``, ``srodowisko_mcp``); narzędzie ``srodowisko`` bierze z niej projekt sesji.
+ZMIENNA_KATALOG_PROJEKTU = "NEXUS_KATALOG_PROJEKTU"
+
 
 def valid_project_name(name: str) -> bool:
     """Nazwa katalogu projektu: litery, cyfry, ``._-``, bez ``..`` i ukrytych katalogów."""
