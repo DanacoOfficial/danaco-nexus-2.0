@@ -893,3 +893,45 @@ def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:
         else set()
     )
     assert set(wynik.stdout.split("KONTA")[-1].split()) <= droga, "pamięci kont serwera mają być niewidoczne"
+
+
+def test_java_dostaje_przekaznik_sieci(tmp_path: Path) -> None:
+    """Java nie czyta ``HTTPS_PROXY``: Maven dostaje przekaźnik w ``MAVEN_OPTS`` (transport
+    ``wagon``), Gradle — w ``gradle.properties``, zakładanym bez podążania za dowiązaniami."""
+    from nexus.agent import posrednik_sieci
+
+    lacze = posrednik_sieci.Lacze()
+    try:
+        args = piaskownica.polecenie(
+            piaskownica.znajdz_bwrap(),
+            ["/usr/bin/true"],
+            cwd=tmp_path,
+            zapis=(tmp_path,),
+            posrednik=lacze,
+            srodowisko_procesu={"PATH": "/usr/bin", "MAVEN_OPTS": "-Dmaven.repo.local=/r"},
+        )
+    finally:
+        lacze.zamknij()
+    maven = args[args.index("MAVEN_OPTS") + 1]
+    assert maven.startswith("-Dmaven.repo.local=/r ") and "-Dhttps.proxyPort=3128" in maven
+    assert "-Dmaven.resolver.transport=wagon" in maven
+
+    gradle = tmp_path / "pamiec" / "gradle"
+    piaskownica.ustawienia_gradle(gradle)
+    tresc = (gradle / "gradle.properties").read_text(encoding="utf-8")
+    assert "systemProp.https.proxyHost=127.0.0.1" in tresc and "systemProp.https.proxyPort=3128" in tresc
+    (gradle / "gradle.properties").write_text("org.gradle.jvmargs=-Xmx1g\n", encoding="utf-8")
+    piaskownica.ustawienia_gradle(gradle)  # plik użytkownika zostaje
+    assert (gradle / "gradle.properties").read_text(encoding="utf-8") == "org.gradle.jvmargs=-Xmx1g\n"
+    # Dowiązanie podłożone w miejscu katalogu (albo pliku) nie kieruje zapisu poza pamięć.
+    cel = tmp_path / "poza"
+    cel.mkdir()
+    podlozony = tmp_path / "inna" / "gradle"
+    podlozony.parent.mkdir()
+    podlozony.symlink_to(cel)
+    piaskownica.ustawienia_gradle(podlozony)
+    assert not (cel / "gradle.properties").exists()
+    (gradle / "gradle.properties").unlink()
+    (gradle / "gradle.properties").symlink_to(cel / "plik")
+    piaskownica.ustawienia_gradle(gradle)
+    assert not (cel / "plik").exists()

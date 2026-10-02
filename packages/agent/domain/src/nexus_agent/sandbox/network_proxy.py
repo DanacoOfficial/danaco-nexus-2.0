@@ -45,6 +45,25 @@ CZAS_NAGLOWKOW_S = 30
 MAX_NAGLOWKI = 64 * 1024
 #: Adres przekaźnika w piaskownicy — wartość zmiennych ``HTTP(S)_PROXY``.
 ADRES = f"http://127.0.0.1:{PORT}"
+#: Java zmiennych ``*_PROXY`` nie czyta: przekaźnik dostaje z właściwości systemowych. Maven — z tych
+#: właściwości w ``MAVEN_OPTS`` i w transporcie ``wagon`` (domyślny transport Mavena 3.9 ich nie czyta),
+#: Gradle — z ``systemProp.*`` w ``gradle.properties`` katalogu ``GRADLE_USER_HOME`` (wrapper i demon;
+#: ``piaskownica.ustawienia_gradle``). Bez tego ``flutter build appbundle`` kończył się
+#: ``UnknownHostException: services.gradle.org``. Nie przez ``JDK_JAVA_OPTIONS``: launcher wypisuje
+#: wtedy przy każdym uruchomieniu uwagę na standardowe wyjście błędów (``java -version``).
+WLASCIWOSCI_JAVY = {
+    "http.proxyHost": "127.0.0.1",
+    "http.proxyPort": str(PORT),
+    "https.proxyHost": "127.0.0.1",
+    "https.proxyPort": str(PORT),
+    "http.nonProxyHosts": "localhost|127.0.0.1",
+}
+MAVEN_PRZEZ_POSREDNIKA = " ".join(
+    [
+        *(f"-D{nazwa}={wartosc}" for nazwa, wartosc in WLASCIWOSCI_JAVY.items()),
+        "-Dmaven.resolver.transport=wagon",
+    ]
+)
 #: Zmienne, z których programy w piaskownicy biorą przekaźnik: Claude Code, curl, git, pip, npm
 #: i Node od wersji 24 (``NODE_USE_ENV_PROXY``). Pętla zwrotna piaskownicy idzie wprost.
 ZMIENNE = {

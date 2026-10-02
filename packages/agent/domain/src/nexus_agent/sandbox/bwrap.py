@@ -363,6 +363,41 @@ def _rozmiar(katalog: Path) -> int:
     return razem
 
 
+def ustawienia_gradle(katalog: Path) -> None:
+    """``gradle.properties`` z przekaźnikiem sieci w ``GRADLE_USER_HOME`` (wrapper i demon Gradle).
+
+    Zakłada plik tylko wtedy, gdy go nie ma — zmiany użytkownika zostają. Katalog bywa trwały
+    i zapisywalny z piaskownicy (pamięć budów konta), więc zapis idzie przez deskryptory
+    z ``O_NOFOLLOW``: podłożone dowiązanie nie skieruje go poza katalog. Rodzic katalogu
+    (pamięć konta albo katalog domowy zadania) zakłada serwer.
+    """
+    from nexus.agent.posrednik_sieci import WLASCIWOSCI_JAVY
+
+    katalog.parent.mkdir(parents=True, exist_ok=True)
+    rodzic = os.open(katalog.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        try:
+            os.mkdir(katalog.name, 0o700, dir_fd=rodzic)
+        except FileExistsError:
+            pass
+        try:
+            gradle = os.open(katalog.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=rodzic)
+        except OSError:
+            return  # dowiązanie albo plik w miejscu katalogu — nic nie zapisujemy
+        try:
+            flagi = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+            plik = os.open("gradle.properties", flagi, 0o644, dir_fd=gradle)
+        except OSError:
+            return
+        finally:
+            os.close(gradle)
+    finally:
+        os.close(rodzic)
+    with os.fdopen(plik, "w", encoding="utf-8") as strumien:
+        strumien.write("# Przekaźnik sieci piaskownicy Nexusa (wrapper i demon Gradle).\n")
+        strumien.writelines(f"systemProp.{nazwa}={wartosc}\n" for nazwa, wartosc in WLASCIWOSCI_JAVY.items())
+
+
 def bazelrc(pamiec: Path | None) -> str:
     """Treść ``~/.bazelrc`` uruchomienia: katalog wyjściowy Bazela poza projektem.
 
@@ -860,6 +895,10 @@ def polecenie(
         # Adres przekaźnika wygrywa z tym, co przyszło z serwera — innego pośrednika w pustej
         # przestrzeni sieciowej i tak nie widać.
         zmienne.update(posrednik.zmienne)
+        if "MAVEN_OPTS" in zmienne:
+            from nexus.agent.posrednik_sieci import MAVEN_PRZEZ_POSREDNIKA
+
+            zmienne["MAVEN_OPTS"] = f"{zmienne['MAVEN_OPTS']} {MAVEN_PRZEZ_POSREDNIKA}".strip()
         polecenie_cli = posrednik.polecenie(polecenie_cli)
     for nazwa, wartosc in zmienne.items():
         args += ["--setenv", nazwa, wartosc]
