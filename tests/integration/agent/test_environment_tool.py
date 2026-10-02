@@ -268,3 +268,84 @@ def test_instrukcja_trybu_kod_mowi_o_windows() -> None:
     assert "Nigdy nie twierdź, że brak" in tryb and "srodowisko" in tryb
     for haslo in ("WinUI", "MAUI", "Flutter", "Electron", "Tauri", "Go i Rust"):
         assert haslo in tryb
+
+
+def test_opis_mowi_o_androidzie_linuksie_i_przerobkach_programow() -> None:
+    opis = registry.get("srodowisko").definition()["description"]
+    hasla = ("Android 15", "Debian 13", "przeslij_program", "nigdy nie zmieniasz na miejscu", "bundletool")
+    for haslo in hasla:
+        assert haslo in opis
+
+
+def test_przeslij_wybrane_sciezki_projektu(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
+    apk = projekt / "build" / "app" / "outputs" / "flutter-apk"
+    apk.mkdir(parents=True)
+    (apk / "app-release.apk").write_bytes(b"PK\x03\x04")
+    (projekt / "build" / "duzy.bin").write_bytes(b"0" * 1000)
+    (projekt / "lib").mkdir()
+    (projekt / "lib" / "main.dart").write_text("void main() {}")
+    usluga.odpowiedzi["przeslij"] = {"ok": True, "wynik": {"plikow": 1, "pakiety_do_instalacji": ["x.apk"]}}
+    apk_w_projekcie = "build/app/outputs/flutter-apk/app-release.apk"
+    _wywolaj(kontekst, operacja="przeslij", strefa="android", sciezki=[apk_w_projekcie])
+    assert usluga.zadania[-1]["strefa"] == "android"
+    with tarfile.open(fileobj=io.BytesIO(usluga.dane[-1]), mode="r:gz") as tar:
+        assert tar.getnames() == ["build/app/outputs/flutter-apk/app-release.apk"]
+
+
+@pytest.mark.parametrize("sciezka", ["../poza", "/etc/passwd", "nie-ma.apk"])
+def test_przeslij_wybrane_odrzuca_ucieczke_i_brak(kontekst: ToolContext, sciezka: str) -> None:
+    with pytest.raises(ToolError):
+        _wywolaj(kontekst, operacja="przeslij", strefa="android", sciezki=[sciezka])
+
+
+def test_android_instaluj_uruchom_i_profil(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    usluga.odpowiedzi["start"] = {"ok": True, "wynik": {"start_s": 11.7, "profil": "tablet"}}
+    _wywolaj(kontekst, operacja="start", strefa="android", profil="tablet")
+    assert usluga.zadania[-1]["profil"] == "tablet"
+    usluga.odpowiedzi["instaluj"] = {"ok": True, "wynik": {"pakiet": "pl.danaco.proba"}}
+    wynik = _wywolaj(kontekst, operacja="instaluj", strefa="android", plik="app-release.apk")
+    assert wynik.data["pakiet"] == "pl.danaco.proba" and usluga.zadania[-1]["plik"] == "app-release.apk"
+    usluga.odpowiedzi["uruchom"] = {"ok": True, "wynik": {"uruchomiono": "pl.danaco.proba/.MainActivity"}}
+    usluga.odpowiedzi["ekran"] = {"ok": True, "wynik": {"bajtow": 1}, "dane": _png()}
+    wynik = _wywolaj(kontekst, operacja="uruchom", strefa="android", pakiet="pl.danaco.proba")
+    assert wynik.images and [z["op"] for z in usluga.zadania[-2:]] == ["uruchom", "ekran"]
+    assert wynik.data["zrzut_w_projekcie"].startswith("wyniki-android/ekrany/")
+
+
+def test_operacje_androida_tylko_w_strefie_android(kontekst: ToolContext) -> None:
+    with pytest.raises(ToolError, match="android"):
+        _wywolaj(kontekst, operacja="instaluj", strefa="windows", plik="a.apk")
+
+
+def test_dziennik_zapisuje_logcat_w_projekcie(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    usluga.odpowiedzi["dziennik"] = {"ok": True, "wynik": {"dziennik": "I flutter: gotowe\n", "linii": 1}}
+    wynik = _wywolaj(kontekst, operacja="dziennik", strefa="android", pakiet="pl.danaco.proba")
+    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
+    assert "flutter: gotowe" in (projekt / wynik.data["dziennik_w_projekcie"]).read_text()
+
+
+def test_przeslij_program_do_maszyny(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    usluga.odpowiedzi["przeslij-program"] = {
+        "ok": True,
+        "wynik": {"program": "kod/scrcpy", "w_maszynie": "/home/danaco/programy/scrcpy"},
+    }
+    wynik = _wywolaj(kontekst, operacja="przeslij_program", strefa="linux", program="scrcpy")
+    assert usluga.zadania[-1]["op"] == "przeslij-program" and usluga.zadania[-1]["program"] == "scrcpy"
+    assert "/home/danaco/programy/scrcpy" in wynik.summary
+    with pytest.raises(ToolError):
+        _wywolaj(kontekst, operacja="przeslij_program", strefa="linux")
+
+
+def test_stan_wielu_gniazd_bez_cudzych_kont(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
+    usluga.odpowiedzi["stan"] = {
+        "ok": True,
+        "wynik": {
+            "gniazda": 2,
+            "sesje": [{"konto": "admin", "zadanie": "admin-cli", "rola": "admin", "gniazdo": 1}],
+            "kolejka": [],
+        },
+    }
+    wynik = _wywolaj(kontekst, operacja="stan", strefa="android")
+    tekst = json.dumps(wynik.data)
+    assert "admin-cli" not in tekst and '"konto"' not in tekst and wynik.data["sesje"][0]["gniazdo"] == 1

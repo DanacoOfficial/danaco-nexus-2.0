@@ -834,41 +834,54 @@ def test_pamiec_budow_osobna_dla_konta_i_czyszczona_po_limicie(tmp_path: Path, m
 
 
 def test_zapis_sdk_przekierowuje_bez_kopii_programu(tmp_path: Path) -> None:
-    """Blokada i katalogi robocze wtyczki Gradle Fluttera są w piaskownicy zapisywalne — w katalogu
-    zadania, bez kopii programu: źródła wtyczki zostają z łańcucha, tylko do odczytu."""
+    """Blokada Fluttera (podpięty pusty plik) i warstwy overlay nad wtyczką Gradle Fluttera
+    i ``lighthouse/.tmp``: program dopisuje w swoim katalogu, zapis ląduje w katalogu zadania,
+    źródła zostają tylko do odczytu, a program w łańcuchu się nie zmienia — bez kopii programu."""
     blokada = piaskownica.ZAPIS_SDK[0][0]
     wtyczka = piaskownica._WTYCZKA_GRADLE
-    if not (blokada.is_file() and (wtyczka / "build").is_dir()):
-        pytest.skip("brak SDK Fluttera z katalogami roboczymi wtyczki na tej maszynie")
+    lighthouse = piaskownica._LIGHTHOUSE_TMP
+    if not (blokada.is_file() and wtyczka.is_dir() and lighthouse.is_dir()):
+        pytest.skip("brak Fluttera i Lighthouse w łańcuchu narzędzi tej maszyny")
     katalog = tmp_path / "zadanie"
     katalog.mkdir()
     miejsca = piaskownica.zapis_sdk(Path(tempfile.mkdtemp(dir=tmp_path)))
-    assert [cel for _, cel in miejsca][:2] == [blokada, wtyczka / ".gradle"]
-    # Nic nie jest kopiowane: blokada pusta, katalogi robocze puste.
-    for miejsce, _ in miejsca:
-        pusty_plik = miejsce.is_file() and miejsce.stat().st_size == 0
-        assert pusty_plik or (miejsce.is_dir() and not any(miejsce.iterdir()))
-    przed = sorted(p.name for p in (wtyczka / "build").iterdir())
+    nakladki = {m.cel: m for m in miejsca if isinstance(m, piaskownica.Nakladka)}
+    pliki = [m for m in miejsca if not isinstance(m, piaskownica.Nakladka)]
+    assert [cel for _, cel in pliki] == [blokada]
+    assert set(nakladki) == {wtyczka, lighthouse}
+    # Nic nie jest kopiowane: blokada pusta, warstwy puste.
+    assert pliki[0][0].stat().st_size == 0
+    assert all(not any(n.gora.iterdir()) and not any(n.praca.iterdir()) for n in nakladki.values())
+    przed = sorted(p.name for p in wtyczka.iterdir())
+    przed_lh = sorted(p.name for p in lighthouse.iterdir())
     args = piaskownica.polecenie(
         piaskownica.znajdz_bwrap(),
         [
             "/usr/bin/sh",
             "-c",
-            f"touch {blokada} && echo BLOKADA; mkdir -p {wtyczka}/build/proba && echo WTYCZKA; "
+            f"touch {blokada} && echo BLOKADA; "
+            f"mkdir -p {wtyczka}/build/proba {wtyczka}/.gradle && echo WTYCZKA; "
             f"test -f {wtyczka}/settings.gradle.kts && echo SKRYPTY; "
-            f"touch {wtyczka}/settings.gradle.kts 2>/dev/null || echo ZRODLA_TYLKO_ODCZYT",
+            f"touch {wtyczka}/settings.gradle.kts 2>/dev/null || echo ZRODLA_TYLKO_ODCZYT; "
+            f"echo raport > {lighthouse}/raport.json && echo LIGHTHOUSE",
         ],
         cwd=katalog,
         zapis=(katalog,),
         pliki=miejsca,
     )
+    assert "--overlay-src" in args
     wynik = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
-    oczekiwane = ["BLOKADA", "WTYCZKA", "SKRYPTY", "ZRODLA_TYLKO_ODCZYT"]
+    oczekiwane = ["BLOKADA", "WTYCZKA", "SKRYPTY", "ZRODLA_TYLKO_ODCZYT", "LIGHTHOUSE"]
     assert wynik.stdout.split() == oczekiwane, wynik.stdout + wynik.stderr
-    assert sorted(p.name for p in (wtyczka / "build").iterdir()) == przed
-    assert not (wtyczka / "build" / "proba").exists()
-    zapis_budowy = dict((cel, miejsce) for miejsce, cel in miejsca)[wtyczka / "build"]
-    assert (zapis_budowy / "proba").is_dir()
+    # Program w łańcuchu bez zmian, zapis w górnych warstwach zadania.
+    assert sorted(p.name for p in wtyczka.iterdir()) == przed
+    assert sorted(p.name for p in lighthouse.iterdir()) == przed_lh
+    assert (nakladki[wtyczka].gora / "build" / "proba").is_dir()
+    assert (nakladki[lighthouse].gora / "raport.json").read_text() == "raport\n"
+    # Katalog roboczy overlay (jądro zakłada w nim ``work`` z prawami 000) też da się usunąć.
+    zadanie = next(iter(nakladki.values())).gora.parent.parent
+    piaskownica.usun_drzewo(zadanie)
+    assert not zadanie.exists()
 
 
 def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:

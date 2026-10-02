@@ -2169,4 +2169,5 @@ async def _terminate(process: asyncio.subprocess.Process) -> None:
 
 
 def _remove_tree(path: Path) -> None:
-    shutil.rmtree(path, ignore_errors=True)
+    # Także katalogi robocze warstw overlay (prawa 000) — inaczej katalog zadania zostałby.
+    piaskownica.usun_drzewo(path)

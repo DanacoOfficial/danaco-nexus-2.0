@@ -34,6 +34,7 @@ ograniczają dodatkowo reguły CLI.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import functools
 import grp
 import logging
@@ -45,6 +46,7 @@ import subprocess
 import tempfile
 import threading
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -410,47 +412,83 @@ def bazelrc(pamiec: Path | None) -> str:
 
 # --- programy piszące we własnej instalacji ------------------------------------------------
 #
-# Flutter pisze przy pracy w dwóch miejscach swojego SDK, a łańcuch narzędzi jest w piaskownicy
-# tylko do odczytu: blokadę ``bin/cache/lockfile`` otwiera przy każdym starcie, a w katalogu
-# wtyczki Gradle ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build”) budowa
-# Androida zakłada ``.gradle``, ``build`` i ``.kotlin`` — bez zapisu kończy się komunikatem „The
-# settings are not yet available for build.” (audyt zapisu programów, N2). Programu się nie kopiuje
-# (zasada właściciela: ``/danaco/programy`` bez zapisu przy pracy i bez kopii programów w zadaniach):
-# każde uruchomienie dostaje pusty plik blokady i puste, zapisywalne katalogi robocze wtyczki,
-# podpięte na miejsce tamtych (``polecenie(pliki=…)``). Źródła wtyczki zostają z łańcucha, tylko do
-# odczytu, a zapis budowy ląduje w katalogu zadania i nie przechodzi na inne konta.
+# Łańcuch narzędzi jest w piaskownicy tylko do odczytu, a kilka programów pisze przy pracy we
+# własnej instalacji, czego nie da się przekierować zmienną (audyt programów tylko do odczytu,
+# rozdz. 6): Flutter otwiera blokadę ``bin/cache/lockfile`` przy każdym starcie, a budowa Androida
+# zakłada ``.gradle``, ``build`` i ``.kotlin`` w katalogu wtyczki Gradle
+# ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build” i wymaga zapisywalnego
+# katalogu — bez tego „The settings are not yet available for build.”); Lighthouse (``smokehouse``)
+# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: ``/danaco/programy``
+# bez zapisu i bez kopii programów w zadaniach):
+#
+# * plik zmieniany w miejscu (blokada) — pusty plik zadania podpięty na jego miejsce;
+# * katalog, w którym program zakłada nowe wpisy — warstwa overlay ``bwrap`` (``--overlay-src``):
+#   dolna warstwa to katalog programu tylko do odczytu, górna i robocza leżą w katalogu zadania.
+#   Program widzi swoje źródła i dopisuje obok nich; zapis ląduje w górnej warstwie zadania
+#   i znika razem z nim. Overlay bez roota nie skopiuje w górę wpisu należącego do roota
+#   (EOVERFLOW), dlatego punktem jest katalog, w którym program tylko dopisuje.
+#
+# Warstwę zakłada zewnętrzny ``bwrap`` uruchamiany przez Nexusa: w piaskownicy zagnieżdżony
+# ``bwrap`` jest zabroniony (AppArmor ``unpriv_bwrap``), więc nakładki ``bin/`` widzą punkt już
+# zapisywalny i uruchamiają program wprost.
 
-#: Plik albo katalog roboczy SDK → nazwa przekierowania w katalogu zadania. Punkty montowania (pusty
-#: plik blokady, katalogi robocze wtyczki) muszą istnieć w SDK — zakłada je instalacja Fluttera.
-_WTYCZKA_GRADLE = sciezka_programu("flutter", "packages", "flutter_tools", "gradle")
+_FLUTTER = sciezka_programu("flutter")
+_WTYCZKA_GRADLE = _FLUTTER / "packages" / "flutter_tools" / "gradle"
+_LIGHTHOUSE_TMP = sciezka_programu("node", "lib", "node_modules", "lighthouse", ".tmp")
+#: Plik albo katalog programu → nazwa miejsca zapisu w katalogu zadania. Plik: podpięcie pustego
+#: pliku; katalog: warstwa overlay. Punkty muszą istnieć w programie (zakłada je instalacja).
 ZAPIS_SDK = (
-    (sciezka_programu("flutter", "bin", "cache", "lockfile"), "flutter.lockfile"),
-    (_WTYCZKA_GRADLE / ".gradle", "flutter-gradle.gradle"),
-    (_WTYCZKA_GRADLE / "build", "flutter-gradle.build"),
-    (_WTYCZKA_GRADLE / ".kotlin", "flutter-gradle.kotlin"),
+    (_FLUTTER / "bin" / "cache" / "lockfile", "flutter.lockfile"),
+    (_WTYCZKA_GRADLE, "flutter-gradle"),
+    (_LIGHTHOUSE_TMP, "lighthouse-tmp"),
 )
 
 
-def zapis_sdk(katalog: Path) -> tuple[tuple[Path, Path], ...]:
-    """Puste, zapisywalne miejsca na zapis SDK w ``katalog`` — pary dla ``polecenie(pliki=…)``.
+@dataclass(frozen=True)
+class Nakladka:
+    """Warstwa overlay nad katalogiem programu: ``cel`` (dolna, tylko do odczytu), ``gora`` i ``praca``."""
 
-    Nic nie jest kopiowane: plik blokady jest pusty, a katalogi robocze wtyczki puste — Gradle
-    zapełnia je sam. ``katalog`` ma być świeży i niewidoczny dla żadnej działającej piaskownicy
-    (``tempfile.mkdtemp`` w katalogu, którego piaskownica nie montuje, albo nowy katalog zadania):
-    zakłada je proces roboczy poza piaskownicą, a dowiązanie podłożone w katalogu z prawem zapisu
-    skierowałoby zapis poza niego. Cele, których w SDK nie ma (serwer bez Fluttera, CI), są pomijane.
+    cel: Path
+    gora: Path
+    praca: Path
+
+
+def zapis_sdk(katalog: Path) -> tuple[tuple[Path, Path] | Nakladka, ...]:
+    """Miejsca zapisu programów w ``katalog`` — dla ``polecenie(pliki=…)``.
+
+    Nic nie jest kopiowane: plik blokady jest pusty, a warstwy overlay mają puste katalogi ``gora``
+    i ``praca`` (ten sam system plików — wymóg overlay). ``katalog`` ma być świeży i niewidoczny dla
+    żadnej działającej piaskownicy (``tempfile.mkdtemp`` w katalogu zadania): zakłada go proces
+    roboczy poza piaskownicą, a dowiązanie podłożone w katalogu z prawem zapisu skierowałoby zapis
+    poza niego. Punkty, których w łańcuchu nie ma (serwer bez Fluttera, CI), są pomijane.
     """
-    pary: list[tuple[Path, Path]] = []
+    miejsca: list[tuple[Path, Path] | Nakladka] = []
     for cel, nazwa in ZAPIS_SDK:
         miejsce = katalog / nazwa
         if cel.is_file():
             miejsce.touch()
+            miejsca.append((miejsce, cel))
         elif cel.is_dir():
-            miejsce.mkdir()
-        else:
-            continue
-        pary.append((miejsce, cel))
-    return tuple(pary)
+            (miejsce / "gora").mkdir(parents=True)
+            (miejsce / "praca").mkdir()
+            miejsca.append(Nakladka(cel=cel, gora=miejsce / "gora", praca=miejsce / "praca"))
+    return tuple(miejsca)
+
+
+def usun_drzewo(sciezka: Path) -> None:
+    """``shutil.rmtree`` także dla katalogu roboczego warstwy overlay.
+
+    Jądro zakłada w katalogu roboczym overlay (``Nakladka.praca``) podkatalog ``work`` z prawami
+    000; ``rmtree`` nie wejdzie do niego i zostawiłby całe drzewo zadania. Katalogi bez prawa
+    odczytu (własne konta) dostają je przed usunięciem.
+    """
+    for korzen, katalogi, _pliki in os.walk(sciezka):
+        for nazwa in katalogi:
+            pelna = os.path.join(korzen, nazwa)
+            if not os.path.islink(pelna) and not os.access(pelna, os.R_OK | os.W_OK | os.X_OK):
+                with contextlib.suppress(OSError):
+                    os.chmod(pelna, 0o700)
+    shutil.rmtree(sciezka, ignore_errors=True)
 
 
 #: Chrome nie uruchamia w piaskownicy własnej piaskownicy: wewnątrz ``bwrap`` jądro nie pozwala
@@ -792,7 +830,7 @@ def polecenie(
     siec: bool = False,
     posrednik: Lacze | None = None,
     srodowisko_procesu: dict[str, str] | None = None,
-    pliki: tuple[tuple[Path, Path], ...] = (),
+    pliki: tuple[tuple[Path, Path] | Nakladka, ...] = (),
     katalogi_tylko_odczyt: tuple[tuple[Path, Path], ...] = (),
     puste: tuple[Path, ...] = (),
 ) -> list[str]:
@@ -805,8 +843,8 @@ def polecenie(
     łącza do zapisu, zmienne ``HTTP(S)_PROXY`` i start przekaźnika przed poleceniem — nie łączy
     się z ``siec``; ``srodowisko_procesu`` to komplet zmiennych widocznych w środku — bez niego
     wchodzi sam wykaz z ``srodowisko()``; ``pliki`` to pary (plik albo katalog zapisywalny,
-    ścieżka w środku) dla programu, który pisze w swoim katalogu tylko do odczytu (blokada
-    i katalogi robocze wtyczki Gradle Fluttera, ``zapis_sdk``) — cel musi istnieć;
+    ścieżka w środku) i warstwy ``Nakladka`` dla programów, które piszą w swoim katalogu tylko do
+    odczytu (blokada i wtyczka Gradle Fluttera, ``lighthouse/.tmp`` — ``zapis_sdk``) — cel musi istnieć;
     ``katalogi_tylko_odczyt`` to pary (katalog,
     punkt montowania w środku) — projekt modułu Kod widziany w katalogu roboczym ``run_program``,
     bez prawa zapisu (punkt montowania musi istnieć). Pozostałe katalogi pojawiają
@@ -880,8 +918,20 @@ def polecenie(
     for katalog in _katalogi_zapisu((*zapis, posrednik.katalog) if posrednik is not None else zapis):
         args += ["--bind", str(katalog), str(katalog)]
     # Po montowaniach tylko do odczytu: podpięcie pliku albo katalogu przykrywa jego odpowiednik
-    # z łańcucha (``zapis_sdk``).
-    for zrodlo, cel in pliki:
+    # z łańcucha, a warstwa overlay daje zapis nad katalogiem programu (``zapis_sdk``).
+    for miejsce in pliki:
+        if isinstance(miejsce, Nakladka):
+            if miejsce.cel.is_dir() and miejsce.gora.is_dir() and miejsce.praca.is_dir():
+                args += [
+                    "--overlay-src",
+                    str(miejsce.cel),
+                    "--overlay",
+                    str(miejsce.gora.resolve()),
+                    str(miejsce.praca.resolve()),
+                    str(miejsce.cel),
+                ]
+            continue
+        zrodlo, cel = miejsce
         if (zrodlo.is_file() or zrodlo.is_dir()) and cel.exists():
             args += ["--bind", str(zrodlo.resolve()), str(cel)]
     # Po katalogach zapisu: katalog tylko do odczytu przykrywa pusty punkt montowania w nich.
