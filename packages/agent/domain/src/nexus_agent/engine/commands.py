@@ -475,9 +475,17 @@ def _tys(liczba: int | float) -> str:
 
 
 async def odpowiedz_lokalna(
-    database: Database, decyzja: Decyzja, conversation_id: uuid.UUID, owner_id: uuid.UUID, tryb: str
+    database: Database,
+    decyzja: Decyzja,
+    conversation_id: uuid.UUID,
+    owner_id: uuid.UUID,
+    tryb: str,
+    biezacy: uuid.UUID | None = None,
 ) -> str:
-    """Odpowiedź Nexusa na polecenie zastąpione (Markdown po polsku)."""
+    """Odpowiedź Nexusa na polecenie zastąpione (Markdown po polsku).
+
+    ``biezacy`` to przebieg, który odpowiada na polecenie — nie liczy się do zadań w toku.
+    """
     pol = decyzja.polecenie
     assert pol is not None
     if pol.nazwa == "help":
@@ -495,11 +503,11 @@ async def odpowiedz_lokalna(
     if pol.nazwa == "usage":
         return await _zuzycie(database, conversation_id)
     if pol.nazwa == "status":
-        return await _stan(database, conversation_id, owner_id)
+        return await _stan(database, conversation_id, owner_id, biezacy)
     if pol.nazwa == "agents":
         return await _agenci(database, conversation_id, owner_id)
     if pol.nazwa == "tasks":
-        return await _zadania(database, conversation_id, owner_id)
+        return await _zadania(database, conversation_id, owner_id, biezacy)
     if pol.nazwa == "insights":
         return await _podsumowanie_konta(database, owner_id)
     return NIE_W_USLUDZE
@@ -607,7 +615,9 @@ async def _zuzycie(database: Database, conversation_id: uuid.UUID) -> str:
     )
 
 
-async def _w_toku(database: Database, owner_id: uuid.UUID) -> list[tuple[Run, Conversation]]:
+async def _w_toku(
+    database: Database, owner_id: uuid.UUID, biezacy: uuid.UUID | None = None
+) -> list[tuple[Run, Conversation]]:
     async with database.session() as session:
         return [
             (run, rozmowa)
@@ -615,7 +625,11 @@ async def _w_toku(database: Database, owner_id: uuid.UUID) -> list[tuple[Run, Co
                 await session.execute(
                     select(Run, Conversation)
                     .join(Conversation, Conversation.id == Run.conversation_id)
-                    .where(Conversation.owner_id == owner_id, Run.status.in_(("queued", "running")))
+                    .where(
+                        Conversation.owner_id == owner_id,
+                        Run.status.in_(("queued", "running")),
+                        Run.id != (biezacy or uuid.UUID(int=0)),
+                    )
                     .order_by(Run.created_at)
                 )
             ).all()
@@ -644,7 +658,9 @@ def _tytul(rozmowa: Conversation) -> str:
     return "rozmowa incognito" if rozmowa.incognito else (rozmowa.title or "Nowa rozmowa")
 
 
-async def _stan(database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID) -> str:
+async def _stan(
+    database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, biezacy: uuid.UUID | None = None
+) -> str:
     from nexus.agent.runner import conversation_mode
 
     nazwy_trybow = {"chat": "rozmowa", "research": "Research", "code": "Kod", "strona": "Strony"}
@@ -661,7 +677,9 @@ async def _stan(database: Database, conversation_id: uuid.UUID, owner_id: uuid.U
     if tryb == "code" and meta.get("workspace"):
         wiersze.append(f"- projekt: {meta['workspace']}")
     wiersze.append(f"- wpisy w historii: {wiadomosci or 0}")
-    trwajace = [run for run, _ in await _w_toku(database, owner_id) if run.conversation_id == conversation_id]
+    trwajace = [
+        run for run, _ in await _w_toku(database, owner_id, biezacy) if run.conversation_id == conversation_id
+    ]
     wiersze.append(f"- zadania w toku w tej rozmowie: {len(trwajace)}")
     ostatnie = await _ostatnie_zadania(database, conversation_id, 1)
     if ostatnie:
@@ -704,8 +722,10 @@ async def _agenci(database: Database, conversation_id: uuid.UUID, owner_id: uuid
     return "\n".join(wiersze)
 
 
-async def _zadania(database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID) -> str:
-    trwajace = await _w_toku(database, owner_id)
+async def _zadania(
+    database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, biezacy: uuid.UUID | None = None
+) -> str:
+    trwajace = await _w_toku(database, owner_id, biezacy)
     wiersze = [
         "**Zadania w toku na Twoim koncie:**" if trwajace else "Na Twoim koncie nie trwa żadne zadanie."
     ]

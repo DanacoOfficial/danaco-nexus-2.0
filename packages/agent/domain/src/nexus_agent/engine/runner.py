@@ -1523,7 +1523,7 @@ class AgentRunner:
         nazwa = decyzja.polecenie.nazwa if decyzja.polecenie is not None else decyzja.nazwa
         if decyzja.lokalne:
             tekst = await polecenia.odpowiedz_lokalna(
-                self._db, decyzja, state.conversation_id, state.owner_id, state.tryb
+                self._db, decyzja, state.conversation_id, state.owner_id, state.tryb, biezacy=state.run_id
             )
         else:
             tekst = decyzja.odpowiedz
