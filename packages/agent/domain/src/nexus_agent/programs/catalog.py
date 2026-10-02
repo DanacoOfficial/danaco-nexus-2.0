@@ -56,8 +56,8 @@ UKRYTE = frozenset({"claude", "danaco-kosz-fuse", "kosz-fuse (zrodlo)", "stalwar
 #: tożsamości nie dopuszcza takich nazw do instrukcji agenta, a bez nazwy w indeksie model o programie
 #: nie wiedział. Nazwa zastępcza z opisem bez nazw silników zastępuje prawdziwą w wykazie, indeksie
 #: i u ``program_instrukcja``, a ``run_program`` wystawia ją w piaskownicy jako dowiązanie.
-#: Wykaz jest pusty od 02.10.2026: obu klientów API obrazu, którzy go wymagali, usunięto z katalogu
-#: serwera. Program o takiej nazwie bez wpisu tutaj nie trafia do indeksu (``_SILNIK``).
+#: Katalog serwera nie ma dziś takich programów, więc wykaz jest pusty. Program o takiej nazwie
+#: bez wpisu tutaj nie trafia do indeksu (``_SILNIK``).
 ZASTEPCZE: dict[str, tuple[str, str]] = {}
 
 #: Usługi, na których działa sam Nexus: nie są narzędziami agenta, więc wpis katalogu

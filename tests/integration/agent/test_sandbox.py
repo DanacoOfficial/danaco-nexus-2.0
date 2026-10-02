@@ -17,6 +17,7 @@ import os
 import shlex
 import socket
 import subprocess
+import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -246,7 +247,7 @@ NIEWIDOCZNE = (
     "/var/log",
 )
 #: Jedyny katalog z ``/etc/danaco`` widoczny w piaskownicy: klucze darmowych API (decyzja
-#: właściciela z 02.10.2026). Wchodzi do ``_sprawdz_wglad`` jak katalog zamontowany, więc
+#: właściciela). Wchodzi do ``_sprawdz_wglad`` jak katalog zamontowany, więc
 #: ``/etc/danaco`` może pokazać wyłącznie ten podkatalog.
 KLUCZE_API = Path("/etc/danaco/klucze")
 #: Znacznik zmiennej procesu roboczego — nie może się pojawić nigdzie w piaskownicy.
@@ -775,3 +776,120 @@ def test_programy_lancucha_dzialaja_z_maskowaniem(tmp_path: Path) -> None:
     assert "Python 3" in wyjscie and "\nv" in f"\n{wyjscie}", wyjscie
     if tokenizer is not None:
         assert "TOKENIZER" in wyjscie
+
+
+# --- zapis programów w piaskownicy (audyt zapisu programów) ----------------------------------
+
+
+def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path, monkeypatch) -> None:
+    """Zmienne /etc/environment wskazujące katalogi do zapisu dostają katalog uruchomienia,
+    zależności budów — pamięć konta; sekrety nie wchodzą wcale."""
+    system = tmp_path / "environment"
+    system.write_text(
+        'PATH="/danaco/programy/bin:/usr/bin"\n'
+        "CARGO_HOME=/danaco/programy/kod/rust/cargo\n"
+        "PNPM_CONFIG_STORE_DIR=/danaco/programy/zasoby/pnpm/store\n"
+        "GRADLE_USER_HOME=/danaco/cache/gradle\n"
+        "GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches\n"
+        "JAVA_HOME=/danaco/programy/kod/java/jdk-21\n"
+        "STRIPE_API_KEY=sk_live_nie\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(piaskownica, "SRODOWISKO_SYSTEMU", system)
+    dom, pamiec = tmp_path / "dom", tmp_path / "pamiec"
+
+    zmienne = piaskownica.srodowisko_programow(dom, pamiec=pamiec)
+    assert zmienne["PATH"] == "/danaco/programy/bin:/usr/bin"
+    assert zmienne["CARGO_HOME"] == str(dom / ".cargo")
+    assert zmienne["GRADLE_USER_HOME"] == str(pamiec / "gradle")
+    assert zmienne["PNPM_CONFIG_STORE_DIR"] == str(pamiec / "pnpm" / "store")
+    assert zmienne["npm_config_cache"] == str(pamiec / "npm")
+    maven = f"-Dmaven.repo.local={pamiec / 'maven'} -Dmaven.repo.local.tail=/danaco/cache/maven"
+    assert zmienne["MAVEN_OPTS"] == maven
+    # Wspólne pamięci tylko do odczytu i położenia SDK zostają.
+    assert zmienne["GRADLE_RO_DEP_CACHE"] == "/danaco/cache/gradle/caches"
+    assert zmienne["JAVA_HOME"] == "/danaco/programy/kod/java/jdk-21"
+    assert "STRIPE_API_KEY" not in zmienne
+    # Bez pamięci konta (konto próbne) zależności zostają w katalogu uruchomienia.
+    bez_pamieci = piaskownica.srodowisko_programow(dom)
+    assert bez_pamieci["GRADLE_USER_HOME"].startswith(f"{dom}/")
+    assert all(not wartosc.startswith(str(pamiec)) for wartosc in bez_pamieci.values())
+
+
+def test_pamiec_budow_osobna_dla_konta_i_czyszczona_po_limicie(tmp_path: Path, monkeypatch) -> None:
+    jedno, drugie = (piaskownica.pamiec_budow(tmp_path, konto) for konto in ("konto-a", "konto-b"))
+    assert jedno != drugie and jedno.parent == drugie.parent
+    assert (jedno.stat().st_mode & 0o777) == 0o700
+    (jedno / "gradle").mkdir()
+    (jedno / "gradle" / "duzy.bin").write_bytes(b"x" * 4096)
+    (jedno / "dowiazanie").symlink_to("/usr/bin")  # nie liczone, nie śledzone
+    # W limicie albo przed upływem okna sprawdzania — pamięć zostaje.
+    monkeypatch.setattr(piaskownica, "PAMIEC_BUDOW_LIMIT_B", 1024)
+    assert (piaskownica.pamiec_budow(tmp_path, "konto-a") / "gradle" / "duzy.bin").is_file()
+    monkeypatch.setattr(piaskownica, "PAMIEC_BUDOW_SPRAWDZENIE_S", 0.0)
+    po_limicie = piaskownica.pamiec_budow(tmp_path, "konto-a")
+    assert po_limicie == jedno and po_limicie.is_dir() and not (po_limicie / "gradle").exists()
+    assert drugie.is_dir()
+    assert Path("/usr/bin").is_dir()
+
+
+def test_kopie_sdk_daja_zapis_bez_zmiany_lancucha(tmp_path: Path) -> None:
+    """Blokada i wtyczka Gradle Fluttera są w piaskownicy zapisywalne — w kopii zadania."""
+    [(blokada, _), (wtyczka, _)] = piaskownica.KOPIE_SDK
+    if not (blokada.is_file() and wtyczka.is_dir()):
+        pytest.skip("brak SDK Fluttera na tej maszynie")
+    katalog = tmp_path / "zadanie"
+    katalog.mkdir()
+    kopie = piaskownica.kopie_sdk(Path(tempfile.mkdtemp(dir=tmp_path)))
+    assert [cel for _, cel in kopie] == [blokada, wtyczka]
+    # Katalogi robocze wtyczki nie są kopiowane — Gradle zakłada je sam.
+    assert not any((kopia / nazwa).exists() for kopia, _ in kopie[1:] for nazwa in ("build", ".gradle"))
+    przed = sorted(p.name for p in wtyczka.iterdir())
+    args = piaskownica.polecenie(
+        piaskownica.znajdz_bwrap(),
+        [
+            "/usr/bin/sh",
+            "-c",
+            f"touch {blokada} && echo BLOKADA; mkdir -p {wtyczka}/build/proba && echo WTYCZKA; "
+            f"test -f {wtyczka}/settings.gradle.kts && echo SKRYPTY",
+        ],
+        cwd=katalog,
+        zapis=(katalog,),
+        pliki=kopie,
+    )
+    wynik = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
+    assert wynik.stdout.split() == ["BLOKADA", "WTYCZKA", "SKRYPTY"], wynik.stdout + wynik.stderr
+    assert sorted(p.name for p in wtyczka.iterdir()) == przed
+    assert not (wtyczka / "build" / "proba").exists()
+
+
+def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:
+    """Chrome działa z nakładki (bez własnej piaskownicy), gpg-agent ma katalog gniazd,
+    a pamięci kont serwera w /danaco/cache są puste."""
+    dom = tmp_path / "dom"
+    zmienne = piaskownica.nakladka_chrome(dom / ".bin")
+    if not zmienne:
+        pytest.skip("brak Chrome na tej maszynie")
+    assert {zmienne[nazwa] for nazwa in piaskownica.ZMIENNE_CHROME} == {str(dom / ".bin" / "chrome")}
+    skrypt = (
+        '"$CHROME_PATH" --headless=new --dump-dom "data:text/html,<p>strona-ok</p>" 2>/dev/null; '
+        'test -d "/run/user/$(id -u)" && echo GNIAZDA; '
+        f"echo KONTA; ls -A {piaskownica.PAMIEC_KONT}"
+    )
+    args = piaskownica.polecenie(
+        piaskownica.znajdz_bwrap(),
+        ["/usr/bin/sh", "-c", skrypt],
+        cwd=tmp_path,
+        zapis=(tmp_path,),
+        odczyt=(piaskownica.PAMIEC_SERWERA,),
+        srodowisko_procesu=piaskownica.srodowisko({**zmienne, "HOME": str(dom)}),
+    )
+    wynik = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
+    assert "strona-ok" in wynik.stdout and "GNIAZDA" in wynik.stdout, wynik.stdout + wynik.stderr
+    # Widać najwyżej drogę do katalogu zadania, gdy test biegnie w pamięci konta (TMPDIR serwera).
+    droga = (
+        {tmp_path.resolve().relative_to(piaskownica.PAMIEC_KONT).parts[0]}
+        if tmp_path.resolve().is_relative_to(piaskownica.PAMIEC_KONT)
+        else set()
+    )
+    assert set(wynik.stdout.split("KONTA")[-1].split()) <= droga, "pamięci kont serwera mają być niewidoczne"

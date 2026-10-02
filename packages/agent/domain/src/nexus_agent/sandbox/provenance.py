@@ -59,7 +59,7 @@ GENERATYWNE = (
     "wav2lip",
 )
 #: Programy generatywne rozpoznawane jako całe słowo: lokalna synteza mowy. Klientów płatnych
-#: API modeli obrazu, wideo i mowy usunięto z katalogu serwera 02.10.2026.
+#: API modeli obrazu, wideo i mowy katalog serwera nie ma.
 GENERATYWNE_CALE_NAZWY = ("piper",)
 #: Środowiska Pythona z modelami generatywnymi: nazwy z indeksu (``python (lektor-chatterbox)``)
 #: i katalogi środowisk w układzie według dziedzin.

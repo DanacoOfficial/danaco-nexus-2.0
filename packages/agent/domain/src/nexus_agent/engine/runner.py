@@ -28,6 +28,7 @@ import re
 import shutil
 import signal
 import sys
+import tempfile
 import time
 import uuid
 from collections import deque
@@ -511,6 +512,11 @@ def cli_w_piaskownicy(
     # Ścieżka względna wskazywałaby w piaskownicy katalog projektu klienta, a nie tmpfs profilu.
     srodowisko_w_srodku["CLAUDE_CONFIG_DIR"] = str(profil)
     try:
+        # Blokada i wtyczka Gradle Fluttera do zapisu (``flutter build`` w trybie Kod) — w nowym
+        # katalogu zadania, sprzątanym razem z ``run_dir``.
+        katalog_sdk = Path(tempfile.mkdtemp(prefix="sdk-", dir=run_dir))
+        kopie = piaskownica.kopie_sdk(katalog_sdk)
+        srodowisko_w_srodku.update(piaskownica.nakladka_chrome(katalog_sdk / "bin"))
         owiniete = piaskownica.polecenie(
             piaskownica.znajdz_bwrap(),
             command,
@@ -527,6 +533,7 @@ def cli_w_piaskownicy(
             odczyt=(katalog_cli(settings),),
             siec=lacze is None,
             posrednik=lacze,
+            pliki=kopie,
         )
     except BaseException:
         if potok is not None:

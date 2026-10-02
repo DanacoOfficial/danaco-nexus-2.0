@@ -52,7 +52,6 @@ from pydantic import Field
 from nexus import pochodzenie, programy_serwera
 from nexus.agent import piaskownica, posrednik_sieci
 from nexus.agent.przestrzenie import projekt_konta
-from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import (
     OutputFile,
     ToolContext,
@@ -156,28 +155,12 @@ OZNACZANIE_S = 120
 #: Przekaźnik pośrednika sieci startuje wcześniej — w poleceniu z ``posrednik_sieci.Lacze``.
 POWLOKA = "/usr/bin/bash"
 PRZEKIERUJ = 'exec "$0" "$@" >"$HOME/wyjscie.log" 2>"$HOME/bledy.log"'
-#: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
-#: Proces roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie m.in. pythona,
-#: javy, blendera i narzędzi Rusta, a ``rustup`` bez ``RUSTUP_HOME`` nie wybierał wersji.
-SRODOWISKO_SYSTEMU = Path("/etc/environment")
-#: Zmienne wskazujące katalogi, do których program pisze; ``/danaco/programy`` jest w piaskownicy
-#: tylko do odczytu, więc idą do katalogu domowego uruchomienia.
-DO_ZAPISU = {
-    "CARGO_HOME": ".cargo",
-    "UV_CACHE_DIR": ".cache/uv",
-    "BUN_INSTALL": ".bun",
-    "BUN_INSTALL_CACHE_DIR": ".bun/install/cache",
-    "BUN_RUNTIME_TRANSPILER_CACHE_PATH": ".bun/transpiler",
-    "DENO_DIR": ".cache/deno",
-    "DENO_INSTALL_ROOT": ".deno",
-    "GRADLE_USER_HOME": ".gradle",
-    "PNPM_CONFIG_CACHE_DIR": ".cache/pnpm",
-}
-#: Pamięci podręczne serwera (modele, moduły Go) — do odczytu.
-PAMIEC_PODRECZNA = Path("/danaco/cache")
-#: Flutter przy każdym starcie otwiera do zapisu blokadę we własnym ``bin/cache``; dostaje
-#: własną kopię pliku z katalogu uruchomienia (reszta SDK zostaje tylko do odczytu).
-BLOKADA_FLUTTERA = sciezka_programu("flutter", "bin", "cache", "lockfile")
+#: Środowisko systemu (``piaskownica.srodowisko_programow``): pełny PATH i położenia SDK. Proces
+#: roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie m.in. pythona, javy, blendera
+#: i narzędzi Rusta, a ``rustup`` bez ``RUSTUP_HOME`` nie wybierał wersji.
+_srodowisko_systemu = piaskownica.srodowisko_systemu
+#: Pamięci podręczne serwera (modele, moduły Go, wspólne zależności Gradle i Mavena) — do odczytu.
+PAMIEC_PODRECZNA = piaskownica.PAMIEC_SERWERA
 MAX_PODGLADOW = 4
 PODGLAD = 1024
 OBRAZY = frozenset({".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"})
@@ -526,24 +509,6 @@ def _program(polecenie: str) -> str:
     return sciezka
 
 
-def _srodowisko_systemu() -> dict[str, str]:
-    """Zmienne z ``/etc/environment`` bez niczego, co wygląda na sekret."""
-    zmienne: dict[str, str] = {}
-    try:
-        wiersze = SRODOWISKO_SYSTEMU.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return zmienne
-    for wiersz in wiersze:
-        nazwa, znak, wartosc = wiersz.strip().removeprefix("export ").partition("=")
-        nazwa = nazwa.strip()
-        if not znak or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", nazwa):
-            continue
-        if re.search(r"TOKEN|KEY|SECRET|PASS", nazwa):
-            continue
-        zmienne[nazwa] = wartosc.strip().strip("\"'")
-    return zmienne
-
-
 def _sciezka_programow() -> str:
     """PATH, w którym szuka się programów: systemowy, a bez niego — procesu roboczego."""
     return _srodowisko_systemu().get("PATH") or piaskownica.srodowisko()["PATH"]
@@ -825,9 +790,11 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     przed = _stan(katalog)
 
     bwrap = piaskownica.znajdz_bwrap()
-    system = _srodowisko_systemu()
+    # Konto próbne bez trwałej pamięci budów: zależności w katalogu zadania.
+    pamiec = None if ctx.gosc else piaskownica.pamiec_budow(ctx.settings.cache_dir, ctx.owner_id)
+    (dom / ".bazelrc").write_text(piaskownica.bazelrc(pamiec), encoding="utf-8")
     dodatkowe = {
-        **system,
+        **piaskownica.srodowisko_programow(dom, pamiec=pamiec),
         "HOME": str(dom),
         # Krótki ``/tmp`` z piaskownicy: gniazda (Chromium, Xvfb) mają limit 108 bajtów ścieżki.
         "TMPDIR": "/tmp",
@@ -835,21 +802,16 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         "TRANSFORMERS_OFFLINE": "1",
         # Piaskownica Chromium w Electronie wymaga uprawnień, których w bwrap nie ma.
         "ELECTRON_DISABLE_SANDBOX": "1",
-        "PUB_CACHE": str(dom / ".pub-cache"),
+        # Chrome z --no-sandbox, także wołany po nazwie (``.bin`` stoi pierwszy w PATH).
+        **piaskownica.nakladka_chrome(dom / ".bin"),
     }
-    for nazwa, podkatalog in DO_ZAPISU.items():
-        if nazwa in system:
-            dodatkowe[nazwa] = str(dom / podkatalog)
-    # Pamięci podręczne bibliotek (numba w librosie, matplotlib) — do zapisu tylko u siebie.
-    dodatkowe["NUMBA_CACHE_DIR"] = str(dom / ".cache" / "numba")
-    dodatkowe["MPLCONFIGDIR"] = str(dom / ".cache" / "matplotlib")
     # Wspólny ekran serwera (Xvfb :99) jest poza piaskownicą i nie może być dzielony między
     # konta; program okienkowy dostaje własny ekran przez xvfb-run -a.
     for nazwa in ("DISPLAY", "XAUTHORITY"):
         dodatkowe.pop(nazwa, None)
     dodatkowe["PATH"] = f"{dom / '.bin'}:{_sciezka_programow()}"
-    blokada_fluttera = dom / "flutter.lockfile"
-    blokada_fluttera.touch()
+    # Zapisywalne kopie blokady i wtyczki Gradle Fluttera — katalog zadania jest świeży.
+    kopie = piaskownica.kopie_sdk(dom)
     # Sieć tylko przez pośrednika: adresy publiczne na dozwolonych portach tak, usługi i adresy
     # serwera nie — tą samą drogą, którą idą proces CLI agenta i terminal modułu Kod.
     lacze = posrednik_sieci.Lacze()
@@ -857,11 +819,11 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         bwrap,
         [POWLOKA, "-c", PRZEKIERUJ, program, *args.argumenty],
         cwd=katalog,
-        zapis=(katalog,),
+        zapis=(katalog, *((pamiec,) if pamiec else ())),
         odczyt=(PAMIEC_PODRECZNA,),
         posrednik=lacze,
         srodowisko_procesu=piaskownica.srodowisko(dodatkowe),
-        pliki=((blokada_fluttera, BLOKADA_FLUTTERA),),
+        pliki=kopie,
         katalogi_tylko_odczyt=((projekt, katalog / KATALOG_PROJEKTU),) if projekt else (),
     )
     ciezki = _ciezki(program, polecenie, *args.argumenty, *args.pliki_tekstowe.values())

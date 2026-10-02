@@ -48,6 +48,8 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from nexus.sciezki_programow import sciezka_programu
+
 if TYPE_CHECKING:
     from nexus.agent.posrednik_sieci import Lacze
 
@@ -126,7 +128,7 @@ ETC_DOZWOLONE = (
     "debian_version",
     "mtab",
     # Klucze darmowych API (pixabay, freesound, smithsonian): programy ``pixabay``, ``freesound``
-    # i ``muzea-cc0`` czytają ``/etc/danaco/klucze/<nazwa>``. Decyzja właściciela z 02.10.2026:
+    # i ``muzea-cc0`` czytają ``/etc/danaco/klucze/<nazwa>``. Decyzja właściciela:
     # program w piaskownicy może je odczytać. Tylko ten podkatalog — reszta ``/etc/danaco``
     # (hasła usług, klucze repozytoriów, konfiguracja Caddy) zostaje za progiem.
     "danaco/klucze",
@@ -225,6 +227,220 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
         czyste["HOME"] = dom
         czyste["TMPDIR"] = dom
     return {**czyste, **(dodatkowe or {})}
+
+
+# --- środowisko programów serwera ----------------------------------------------------------
+#
+# Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
+# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco/programy`` i ``/danaco/cache``
+# są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
+# katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
+# file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
+
+#: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
+SRODOWISKO_SYSTEMU = Path("/etc/environment")
+#: Zmienne ``/etc/environment`` wskazujące katalogi, do których program pisze → podkatalog
+#: katalogu domowego uruchomienia. Podmieniane tylko wtedy, gdy ``/etc/environment`` je ustawia.
+DO_ZAPISU = {
+    "CARGO_HOME": ".cargo",
+    "UV_CACHE_DIR": ".cache/uv",
+    "BUN_INSTALL": ".bun",
+    "BUN_INSTALL_CACHE_DIR": ".bun/install/cache",
+    "BUN_RUNTIME_TRANSPILER_CACHE_PATH": ".bun/transpiler",
+    "DENO_DIR": ".cache/deno",
+    "DENO_INSTALL_ROOT": ".deno",
+    "PUB_CACHE": ".pub-cache",
+}
+#: Zależności budów → podkatalog pamięci budów (``srodowisko_programow(pamiec=…)``), a bez niej
+#: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
+#: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``, ``/danaco/cache/gradle``).
+ZALEZNOSCI_BUDOW = {
+    "GRADLE_USER_HOME": "gradle",
+    "PNPM_CONFIG_STORE_DIR": "pnpm/store",
+    "PNPM_CONFIG_CACHE_DIR": "pnpm/cache",
+    "npm_config_cache": "npm",
+}
+#: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
+PAMIEC_SERWERA = Path("/danaco/cache")
+#: Pamięci kont serwera (``admin``, ``agent``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
+#: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
+#: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą.
+PAMIEC_KONT = PAMIEC_SERWERA / "konta"
+#: Wspólne repozytorium Mavena: ogon tylko do odczytu (``maven.repo.local.tail``, Maven 3.9) —
+#: zależność, która tam jest, nie jest pobierana drugi raz; nowa trafia do repozytorium prywatnego.
+MAVEN_OGON = PAMIEC_SERWERA / "maven"
+#: Pamięci bibliotek (numba w librosie, matplotlib) — zawsze u siebie.
+PAMIECI_BIBLIOTEK = {"NUMBA_CACHE_DIR": ".cache/numba", "MPLCONFIGDIR": ".cache/matplotlib"}
+
+
+def srodowisko_systemu() -> dict[str, str]:
+    """Zmienne z ``/etc/environment`` bez niczego, co wygląda na sekret."""
+    zmienne: dict[str, str] = {}
+    try:
+        wiersze = SRODOWISKO_SYSTEMU.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return zmienne
+    for wiersz in wiersze:
+        nazwa, znak, wartosc = wiersz.strip().removeprefix("export ").partition("=")
+        nazwa = nazwa.strip()
+        if not znak or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", nazwa):
+            continue
+        if re.search(r"TOKEN|KEY|SECRET|PASS", nazwa):
+            continue
+        zmienne[nazwa] = wartosc.strip().strip("\"'")
+    return zmienne
+
+
+def srodowisko_programow(dom: Path, *, pamiec: Path | None = None) -> dict[str, str]:
+    """Zmienne ``/etc/environment`` dla programów w piaskownicy, z zapisem poza łańcuchem narzędzi.
+
+    ``dom`` to katalog domowy uruchomienia (zapisywalny w piaskownicy); ``pamiec`` — trwała
+    pamięć zależności budów konta (Gradle, pnpm, npm, Maven), także zapisywalna. Bez niej
+    zależności lądują w ``dom``. ``PATH`` zostaje z ``/etc/environment``; wywołujący, który
+    składa własną ścieżkę programów, nadpisuje ją.
+    """
+    zmienne = srodowisko_systemu()
+    for nazwa, podkatalog in DO_ZAPISU.items():
+        if nazwa in zmienne:
+            zmienne[nazwa] = str(dom / podkatalog)
+    baza = pamiec or dom / ".cache" / "budowy"
+    for nazwa, podkatalog in ZALEZNOSCI_BUDOW.items():
+        zmienne[nazwa] = str(baza / podkatalog)
+    zmienne["MAVEN_OPTS"] = f"-Dmaven.repo.local={baza / 'maven'} -Dmaven.repo.local.tail={MAVEN_OGON}"
+    for nazwa, podkatalog in PAMIECI_BIBLIOTEK.items():
+        zmienne[nazwa] = str(dom / podkatalog)
+    return zmienne
+
+
+#: Trwała pamięć zależności budów (Gradle, pnpm, npm, Maven), osobna dla każdego konta, w katalogu
+#: pamięci Nexusa (``Settings.cache_dir``). Budowa aplikacji Android pobiera ok. 1,4 GB, a katalog
+#: zadania znika razem z nim; bez tej pamięci każda budowa pobierałaby wszystko od nowa (audyt zapisu
+#: programów, N3). Wspólnej między kontami nie ma: zależność podłożona przez jedno konto trafiałaby
+#: do budów innych. Znika z danymi konta (``usuwanie_konta``).
+PAMIEC_BUDOW = "budowy-kont"
+#: Pamięć konta większa niż limit jest czyszczona w całości przed uruchomieniem; rozmiar liczony
+#: najwyżej raz na ``PAMIEC_BUDOW_SPRAWDZENIE_S``.
+PAMIEC_BUDOW_LIMIT_B = 6 * 1024**3
+PAMIEC_BUDOW_SPRAWDZENIE_S = 3600.0
+ZNACZNIK_ROZMIARU = ".rozmiar-sprawdzony"
+
+
+def katalog_pamieci_budow(pamiec_nexusa: Path, konto: object) -> Path:
+    """Katalog trwałej pamięci budów konta (bez zakładania)."""
+    return pamiec_nexusa / PAMIEC_BUDOW / str(konto)
+
+
+def pamiec_budow(pamiec_nexusa: Path, konto: object) -> Path:
+    """Trwała pamięć zależności budów konta: zakłada ją (``0700``) i pilnuje limitu rozmiaru.
+
+    Rozmiar liczony bez wchodzenia w dowiązania (program w piaskownicy mógł je założyć); po
+    przekroczeniu ``PAMIEC_BUDOW_LIMIT_B`` pamięć znika w całości — następna budowa pobiera
+    zależności od nowa.
+    """
+    katalog = katalog_pamieci_budow(pamiec_nexusa, konto)
+    znacznik = katalog / ZNACZNIK_ROZMIARU
+    try:
+        if time.time() - znacznik.stat().st_mtime < PAMIEC_BUDOW_SPRAWDZENIE_S:
+            return katalog
+    except OSError:
+        pass
+    if katalog.is_dir() and _rozmiar(katalog) > PAMIEC_BUDOW_LIMIT_B:
+        shutil.rmtree(katalog, ignore_errors=True)
+    katalog.mkdir(mode=0o700, parents=True, exist_ok=True)
+    znacznik.touch()
+    return katalog
+
+
+def _rozmiar(katalog: Path) -> int:
+    """Suma rozmiarów plików w drzewie, bez wchodzenia w dowiązania."""
+    razem = 0
+    for sciezka, _katalogi, pliki in os.walk(katalog):
+        for nazwa in pliki:
+            try:
+                razem += os.lstat(os.path.join(sciezka, nazwa)).st_size
+            except OSError:
+                continue
+    return razem
+
+
+def bazelrc(pamiec: Path | None) -> str:
+    """Treść ``~/.bazelrc`` uruchomienia: katalog wyjściowy Bazela poza projektem.
+
+    Domyślny (``~/.cache/bazel``) leży w katalogu domowym uruchomienia, a ten — wewnątrz katalogu
+    roboczego albo projektu, i Bazel odmawia budowy („The repo contents cache … is inside the main
+    repo”). W pamięci budów konta, a bez niej w ``/tmp`` piaskownicy.
+    """
+    return f"startup --output_user_root={pamiec / 'bazel' if pamiec else '/tmp/bazel'}\n"
+
+
+# --- programy piszące we własnej instalacji ------------------------------------------------
+#
+# Flutter pisze przy pracy w dwóch miejscach swojego SDK, a łańcuch narzędzi jest w piaskownicy
+# tylko do odczytu: blokadę ``bin/cache/lockfile`` otwiera przy każdym starcie, a w katalogu
+# wtyczki Gradle ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build”) budowa
+# Androida zakłada ``.gradle``, ``build`` i ``.kotlin`` — bez zapisu kończy się komunikatem „The
+# settings are not yet available for build.” (audyt zapisu programów, N2). Każde
+# uruchomienie dostaje własne, zapisywalne kopie podpięte w ich miejsce (``polecenie(pliki=…)``),
+# więc ani zapis do SDK, ani zmiana skryptów budowy nie przechodzi na inne konta.
+
+#: Plik albo katalog SDK → nazwa kopii. Katalogi robocze wtyczki nie są kopiowane — Gradle zakłada je sam.
+KOPIE_SDK = (
+    (sciezka_programu("flutter", "bin", "cache", "lockfile"), "flutter.lockfile"),
+    (sciezka_programu("flutter", "packages", "flutter_tools", "gradle"), "flutter-gradle"),
+)
+KATALOGI_ROBOCZE_WTYCZKI = frozenset({".gradle", "build", ".kotlin"})
+
+
+def kopie_sdk(katalog: Path) -> tuple[tuple[Path, Path], ...]:
+    """Zapisywalne kopie plików i katalogów SDK w ``katalog`` — pary dla ``polecenie(pliki=…)``.
+
+    ``katalog`` ma być świeży i niewidoczny dla żadnej działającej piaskownicy (``tempfile.mkdtemp``
+    w katalogu, którego piaskownica nie montuje, albo nowy katalog zadania): kopie zapisuje proces
+    roboczy poza piaskownicą, a dowiązanie podłożone w katalogu z prawem zapisu skierowałoby zapis
+    poza niego. Brakujące źródła są pomijane (serwer bez Fluttera, CI).
+    """
+    pary: list[tuple[Path, Path]] = []
+    for zrodlo, nazwa in KOPIE_SDK:
+        kopia = katalog / nazwa
+        if zrodlo.is_file():
+            kopia.touch()
+        elif zrodlo.is_dir():
+            shutil.copytree(
+                zrodlo,
+                kopia,
+                symlinks=True,
+                ignore=lambda sciezka, nazwy, korzen=zrodlo: (
+                    [n for n in nazwy if n in KATALOGI_ROBOCZE_WTYCZKI] if Path(sciezka) == korzen else []
+                ),
+            )
+        else:
+            continue
+        pary.append((kopia, zrodlo))
+    return tuple(pary)
+
+
+#: Chrome nie uruchamia w piaskownicy własnej piaskownicy: wewnątrz ``bwrap`` jądro nie pozwala
+#: założyć zagnieżdżonej przestrzeni użytkownika, więc ``mmdc``, ``marp`` i ``lighthouse`` kończyły
+#: się „No usable sandbox!”. Izolację zapewnia ``bwrap`` (Playwright i tak uruchamia Chromium
+#: z ``--no-sandbox``), a Chrome dostaje tę flagę z nakładki w katalogu uruchomienia, wskazanej
+#: zmiennymi, z których biorą przeglądarkę puppeteer, marp, lighthouse i Flutter.
+CHROME = TOOLCHAIN / "bin" / "chrome"
+ZMIENNE_CHROME = ("PUPPETEER_EXECUTABLE_PATH", "CHROME_PATH", "CHROME_EXECUTABLE", "CHROME_BIN")
+
+
+def nakladka_chrome(katalog: Path) -> dict[str, str]:
+    """Zakłada ``katalog/chrome`` (Chrome z ``--no-sandbox``) i zwraca zmienne, które go wskazują.
+
+    ``katalog`` musi być widoczny w piaskownicy pod tą samą ścieżką i świeży (zasady jak w
+    ``kopie_sdk``). Bez Chrome na serwerze — nic.
+    """
+    if not CHROME.exists():
+        return {}
+    katalog.mkdir(parents=True, exist_ok=True)
+    nakladka = katalog / "chrome"
+    nakladka.write_text(f'#!/bin/sh\nexec {CHROME} --no-sandbox "$@"\n', encoding="utf-8")
+    nakladka.chmod(0o755)
+    return dict.fromkeys(ZMIENNE_CHROME, str(nakladka))
 
 
 def srodowisko_bwrap() -> dict[str, str]:
@@ -554,9 +770,9 @@ def polecenie(
     pusta; ``posrednik`` (``posrednik_sieci.Lacze``) daje internet przez pośrednika: katalog
     łącza do zapisu, zmienne ``HTTP(S)_PROXY`` i start przekaźnika przed poleceniem — nie łączy
     się z ``siec``; ``srodowisko_procesu`` to komplet zmiennych widocznych w środku — bez niego
-    wchodzi sam wykaz z ``srodowisko()``; ``pliki`` to pary (plik zapisywalny, ścieżka w środku)
-    dla programu, który musi pisać jeden plik w swoim katalogu tylko do odczytu (blokada
-    Fluttera w ``bin/cache``) — cel musi istnieć; ``katalogi_tylko_odczyt`` to pary (katalog,
+    wchodzi sam wykaz z ``srodowisko()``; ``pliki`` to pary (plik albo katalog zapisywalny,
+    ścieżka w środku) dla programu, który pisze w swoim katalogu tylko do odczytu (blokada
+    i wtyczka Gradle Fluttera, ``kopie_sdk``) — cel musi istnieć; ``katalogi_tylko_odczyt`` to pary (katalog,
     punkt montowania w środku) — projekt modułu Kod widziany w katalogu roboczym ``run_program``,
     bez prawa zapisu (punkt montowania musi istnieć). Pozostałe katalogi pojawiają
     się w piaskownicy pod tymi samymi ścieżkami, więc ani polecenie CLI, ani konfiguracja
@@ -587,6 +803,12 @@ def polecenie(
         "/tmp",
         "--tmpfs",
         "/run",
+        # Katalog gniazd użytkownika: gpg-agent zakłada w nim gniazda, a bez niego — w katalogu
+        # GNUPGHOME, którego ścieżka w katalogu zadania przekracza 108 bajtów gniazda.
+        "--perms",
+        "0700",
+        "--dir",
+        f"/run/user/{os.getuid()}",
     ]
     # Domyślnie własna przestrzeń sieciowa bez łącza: pętla zwrotna serwera jest poza zasięgiem,
     # a internet daje wyłącznie ``posrednik``. Sieć hosta tylko jako wyjście awaryjne.
@@ -616,13 +838,16 @@ def polecenie(
         if katalog and katalog.is_dir():
             pelna = katalog.resolve()
             args += ["--ro-bind", str(pelna), str(pelna)]
+            if pelna == PAMIEC_SERWERA and PAMIEC_KONT.is_dir():
+                args += ["--tmpfs", str(PAMIEC_KONT)]
     for katalog in puste:
         args += ["--tmpfs", str(katalog.resolve())]
     for katalog in _katalogi_zapisu((*zapis, posrednik.katalog) if posrednik is not None else zapis):
         args += ["--bind", str(katalog), str(katalog)]
-    # Po montowaniach tylko do odczytu: podpięcie pliku przykrywa jego odpowiednik z łańcucha.
+    # Po montowaniach tylko do odczytu: podpięcie pliku albo katalogu przykrywa jego odpowiednik
+    # z łańcucha (``kopie_sdk``).
     for zrodlo, cel in pliki:
-        if zrodlo.is_file() and cel.exists():
+        if (zrodlo.is_file() or zrodlo.is_dir()) and cel.exists():
             args += ["--bind", str(zrodlo.resolve()), str(cel)]
     # Po katalogach zapisu: katalog tylko do odczytu przykrywa pusty punkt montowania w nich.
     for zrodlo, cel in katalogi_tylko_odczyt:
