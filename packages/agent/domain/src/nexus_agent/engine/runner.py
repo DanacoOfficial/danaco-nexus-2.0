@@ -412,6 +412,7 @@ def cli_environment(
     env["CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS"] = str(max(1, settings.agenci_max_podagentow))
     env["CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"] = "1"
     env["MCP_TIMEOUT"] = str(settings.mcp_startup_timeout_s * 1000)
+    env["CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH"] = str(LIMIT_OPISOW_MCP)
     env["MCP_TOOL_TIMEOUT"] = str(settings.tool_timeout_minutes * 60 * 1000)
     env["MAX_MCP_OUTPUT_TOKENS"] = str(settings.max_tool_output_tokens)
     if settings.max_output_tokens:
@@ -598,6 +599,11 @@ def ustawienia_przebiegu(
         wynik.setdefault("hooks", {}).setdefault("SubagentStart", []).append({"hooks": [hook]})
     return wynik
 
+
+#: Granica długości opisów narzędzi i instrukcji serwerów MCP w CLI (domyślnie 2048 znaków). Instrukcja
+#: serwera narzędzi niesie drzewo dziedzin programów; ucięta na domyślnej granicy gubiła dziedziny
+#: z końca listy (model widział 8 z 15).
+LIMIT_OPISOW_MCP = 16_000
 
 #: Plik z odpowiedzią hooka ``SubagentStart`` (dziedziny programów dla podagenta) w katalogu hooków.
 DZIEDZINY_PODAGENTA = "dziedziny-podagenta.json"
