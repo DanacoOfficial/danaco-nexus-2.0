@@ -210,10 +210,12 @@ def _pozycja(wpis: dict[str, Any]) -> dict[str, str]:
 
 @registry.register(
     "server_programs",
-    """Katalog programów serwera według dziedzin. Z polem dziedzina otwiera dziedzinę: wszystkie jej
-programy z krótkim opisem. Z polem szukaj wyszukuje programy po nazwie albo zadaniu we wszystkich
-dziedzinach. Bez pól podaje drzewo dziedzin z opisem zawartości. Opis szczegółowy programu i sposób
-wywołania daje program_instrukcja — obowiązkowo przed pierwszym użyciem programu w zadaniu.""",
+    """Katalog programów serwera – ponad 500 pozycji w dziedzinach: grafika i zdjęcia, dźwięk i muzyka,
+nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Z polem dziedzina otwiera dziedzinę:
+wszystkie jej programy z krótkim opisem. Z polem szukaj wyszukuje programy po nazwie albo zadaniu
+we wszystkich dziedzinach. Bez pól podaje drzewo dziedzin z opisem zawartości. Opis szczegółowy
+programu i sposób wywołania daje program_instrukcja — obowiązkowo przed pierwszym użyciem programu
+w zadaniu.""",
     SpisInput,
 )
 def server_programs(ctx: ToolContext, args: SpisInput) -> ToolResult:

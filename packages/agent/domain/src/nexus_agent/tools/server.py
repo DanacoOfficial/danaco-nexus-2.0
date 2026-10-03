@@ -98,6 +98,16 @@ class ToolServer:
             session.add(RunEvent(run_id=self._run_id, type=event_type, data=data))
         await self._events.notify(self._run_id)
 
+    @staticmethod
+    def instrukcje() -> str:
+        """Instrukcja serwera narzędzi: drzewo dziedzin programów serwera, bez wykazu programów.
+
+        Trafia do modelu kanałem instrukcji serwera MCP, nie do instrukcji systemowej; wykaz
+        programów dziedziny daje dopiero ``server_programs``. Powstaje przy starcie procesu, czyli
+        dla każdego zadania od nowa — program dopisany do katalogu widać od następnego zadania.
+        """
+        return programy_serwera.dziedziny_dla_instrukcji()
+
     async def list_tools(self, _ctx: Any, _params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(
             tools=[
@@ -187,9 +197,7 @@ class ToolServer:
         server = Server(
             SERVER_NAME,
             version=__version__,
-            # Drzewo dziedzin programów trafia do modelu jako instrukcja serwera narzędzi, nie
-            # do instrukcji systemowej; wykaz programów dziedziny daje dopiero server_programs.
-            instructions=programy_serwera.dziedziny_dla_instrukcji() or None,
+            instructions=self.instrukcje() or None,
             on_list_tools=self.list_tools,
             on_call_tool=self.call_tool,
         )
