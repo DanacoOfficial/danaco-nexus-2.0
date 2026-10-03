@@ -348,6 +348,128 @@ def programy_agenta(rejestr: Path | None = None) -> dict[str, dict[str, Any]]:
     return wynik
 
 
+def wiedza_dla_instrukcji(rejestr: Path | None = None) -> str:
+    """Instrukcja serwera narzędzi: drzewo dziedzin programów i wykaz maszyn (strefy środowisk)."""
+    return "\n\n".join(
+        czesc for czesc in (dziedziny_dla_instrukcji(rejestr), maszyny_dla_instrukcji()) if czesc
+    )
+
+
+# --- maszyny (strefy środowisk) --------------------------------------------------------------------
+
+#: Wykaz maszyn stref środowisk generowany przez ``zbuduj_indeks.py`` katalogu serwera z konfiguracji
+#: usługi stref, ``WZORZEC-NARZEDZIA.md`` i frontmattera skilli maszyn — jedno źródło prawdy dla sesji
+#: kont serwera (serwer MCP ``danaco-programy``) i dla Nexusa.
+MASZYNY = Path(os.environ.get("NEXUS_MASZYNY", "/danaco/programy/katalog/maszyny.json"))
+#: Role usługi stref, w których pracuje Nexus (produkcja i przedsionek) — tylko ich limity widzi agent.
+ROLE_NEXUSA = {"nexus": "produkcja", "przedsionek": "przedsionek"}
+
+WSTEP_MASZYN = """Maszyny (narzędzie srodowisko): prawdziwe systemy do budowy i testów aplikacji. Każda \
+sesja startuje z czystego systemu i po operacji koniec znika cała — wyniki pobierasz wcześniej \
+(pobierz). Szczegóły maszyny (programy w systemie i czego brakuje, dostęp, limity) daje srodowisko \
+z operacją wykaz. Przed wejściem na maszynę (start i każda operacja poza stan, wykaz i instrukcja) \
+obowiązkowo pobierz w tym zadaniu jej instrukcję: srodowisko z operacją instrukcja — bez niej \
+srodowisko odrzuca operację."""
+
+
+def maszyny(plik: Path | None = None) -> dict[str, dict[str, Any]]:
+    """Maszyny z ``maszyny.json``: strefa → opis; pusty słownik, gdy wykazu nie ma albo jest nieczytelny."""
+    try:
+        dane = json.loads((plik or MASZYNY).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    wykaz = dane.get("maszyny") if isinstance(dane, dict) else None
+    if not isinstance(wykaz, dict):
+        return {}
+    return {str(s): m for s, m in wykaz.items() if isinstance(m, dict) and not _SILNIK.search(json.dumps(m))}
+
+
+def maszyny_dla_instrukcji(plik: Path | None = None) -> str:
+    """Wykaz maszyn dla agenta: zasady wejścia i każda maszyna z jednym zdaniem opisu."""
+    wykaz = maszyny(plik)
+    if not wykaz:
+        return ""
+    wiersze = [WSTEP_MASZYN, "", f"Maszyny ({len(wykaz)}):"]
+    wiersze += [
+        f"- {strefa} — {m.get('system', '')}, {m.get('gniazda', '?')} maszyny: {m.get('opis', '')}".rstrip(
+            ": "
+        )
+        for strefa, m in wykaz.items()
+    ]
+    return "\n".join(wiersze)
+
+
+def _czas(sekundy: Any) -> str:
+    if not isinstance(sekundy, int) or isinstance(sekundy, bool):
+        return "?"
+    if sekundy % 3600 == 0:
+        return f"{sekundy // 3600} h"
+    return f"{sekundy // 60} min" if sekundy % 60 == 0 else f"{sekundy} s"
+
+
+def wykaz_maszyny(strefa: str, plik: Path | None = None) -> dict[str, Any] | None:
+    """Szczegóły maszyny dla agenta: system, opis, dostęp, uprawnienia, limity Nexusa, programy i braki.
+
+    Z opisu wzorca agent dostaje tabele (programy i ich stan), bez notatek administratora o odtwarzaniu
+    wzorca. ``None``, gdy maszyny nie ma w wykazie.
+    """
+    m = maszyny(plik).get(strefa)
+    if m is None:
+        return None
+    limity = m.get("limity") if isinstance(m.get("limity"), dict) else {}
+    role = m.get("limity_rol") if isinstance(m.get("limity_rol"), dict) else {}
+    wzorzec = m.get("wzorzec") if isinstance(m.get("wzorzec"), dict) else {}
+    tabele = "\n".join(
+        w for w in str(wzorzec.get("narzedzia") or "").splitlines() if w.lstrip().startswith("|")
+    )
+    return {
+        "strefa": strefa,
+        "system": m.get("system", ""),
+        "opis": m.get("opis", ""),
+        "dostep": f"narzędzie srodowisko ze strefą {strefa}; przed wejściem srodowisko z operacją instrukcja",
+        "maszyn": m.get("gniazda"),
+        "pamiec": (m.get("zasoby") or {}).get("ram") if isinstance(m.get("zasoby"), dict) else None,
+        "uprawnienia": m.get("uprawnienia") or "",
+        "limity": {
+            "polecenie": _czas(limity.get("polecenie_maks_s")),
+            "przeslanie_mb": limity.get("przeslanie_maks_mb"),
+            "wyniki_mb": limity.get("wyniki_maks_mb"),
+            "program_mb": limity.get("program_maks_mb"),
+            **{
+                f"sesja_{nazwa}": (
+                    f"{_czas(r.get('sesja_maks_s'))}, bezczynność {_czas(r.get('bezczynnosc_s'))}"
+                )
+                for rola, nazwa in ROLE_NEXUSA.items()
+                if isinstance(r := role.get(rola), dict)
+            },
+        },
+        "programy_w_systemie": tabele,
+    }
+
+
+def instrukcja_maszyny(
+    strefa: str, plik: Path | None = None, skille_katalog: Path | None = None
+) -> tuple[str, str]:
+    """(id skilla, treść ``SKILL.md``) maszyny; pusty id, gdy maszyny albo instrukcji nie ma."""
+    m = maszyny(plik).get(strefa)
+    id_ = str((m or {}).get("skill") or "")
+    if not id_ or not NAZWA_SKILLA.match(id_):
+        return "", ""
+    katalog = skille_katalog or SKILLE
+    sciezka = katalog / id_ / "SKILL.md"
+    try:
+        if not sciezka.resolve().is_relative_to(katalog.resolve()):
+            return "", ""
+        return id_, sciezka.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return "", ""
+
+
+def strefa_instrukcji(id_skilla: str, plik: Path | None = None) -> str:
+    """Strefa, której instrukcją jest skill ``id_skilla`` — ``program_instrukcja`` też zalicza maszynę."""
+    return next((s for s, m in maszyny(plik).items() if m.get("skill") == id_skilla), "")
+
+
 def liczba_programow(rejestr: Path | None = None) -> int:
     """Ile programów agent ma w dziedzinach (0, gdy katalogu serwera nie ma)."""
     try:

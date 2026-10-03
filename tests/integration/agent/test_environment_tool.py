@@ -16,9 +16,11 @@ from typing import Any
 import pytest
 from PIL import Image
 
+from nexus import programy_serwera
 from nexus.agent import runner
 from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU
 from nexus.tools import registry
+from nexus.tools import srodowisko as narzedzie_srodowisko
 from nexus.tools.base import ToolContext, ToolError
 from tests.conftest import ToolHarness
 
@@ -104,7 +106,11 @@ def kontekst(
     projekt.mkdir()
     monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, str(projekt))
     monkeypatch.setenv("NEXUS_CONVERSATION_ID", "11111111-2222-3333-4444-555555555555")
-    return harness.context()
+    ctx = harness.context()
+    # Instrukcje maszyn pobrane — testy operacji sprawdzają protokół, obowiązek instrukcji ma własne testy.
+    for strefa in ("windows", "android", "linux"):
+        narzedzie_srodowisko.oznacz_poznana(ctx.run_id, strefa)
+    return ctx
 
 
 def _wywolaj(kontekst: ToolContext, **argumenty: Any):
@@ -349,3 +355,125 @@ def test_stan_wielu_gniazd_bez_cudzych_kont(kontekst: ToolContext, usluga: Atrap
     wynik = _wywolaj(kontekst, operacja="stan", strefa="android")
     tekst = json.dumps(wynik.data)
     assert "admin-cli" not in tekst and '"konto"' not in tekst and wynik.data["sesje"][0]["gniazdo"] == 1
+
+
+MASZYNY = {
+    "polecenie": "danaco-srodowisko",
+    "maszyny": {
+        "linux": {
+            "system": "Debian 13",
+            "opis": "Debian 13 bez grafiki, z sudo.",
+            "skill": "maszyna-linux",
+            "gniazda": 2,
+            "uprawnienia": "konto `danaco` w grupie `sudo`, `NOPASSWD: ALL`",
+            "zasoby": {"ram": "16G"},
+            "limity": {
+                "polecenie_maks_s": 7200,
+                "przeslanie_maks_mb": 2048,
+                "wyniki_maks_mb": 2048,
+                "program_maks_mb": 4096,
+            },
+            "limity_rol": {
+                "nexus": {"sesja_maks_s": 7200, "bezczynnosc_s": 900},
+                "admin": {"sesja_maks_s": 14400, "bezczynnosc_s": 1800},
+            },
+            "wzorzec": {
+                "narzedzia": "Notatka administratora o odtworzeniu wzorca.\n| Narzędzie | Stan |\n"
+                "|---|---|\n| gcc | jest |\n| Go | **brak** |"
+            },
+        },
+        "windows": {
+            "system": "Windows 11",
+            "opis": "Windows do .NET.",
+            "skill": "maszyna-windows",
+            "gniazda": 2,
+        },
+    },
+}
+
+
+@pytest.fixture
+def wykaz_maszyn(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    plik = tmp_path / "maszyny.json"
+    plik.write_text(json.dumps(MASZYNY), encoding="utf-8")
+    skille = tmp_path / "skille"
+    (skille / "maszyna-linux").mkdir(parents=True)
+    (skille / "maszyna-linux" / "SKILL.md").write_text(
+        "---\nname: maszyna-linux\n---\n# Linux: start, pobierz\n"
+    )
+    monkeypatch.setattr(programy_serwera, "MASZYNY", plik)
+    monkeypatch.setattr(programy_serwera, "SKILLE", skille)
+    return plik
+
+
+def _swiezy(harness: ToolHarness, usluga: AtrapaUslugi) -> ToolContext:
+    harness.settings = harness.settings.model_copy(update={"srodowiska_gniazdo": usluga.sciezka})
+    return harness.context()
+
+
+@pytest.mark.usefixtures("wykaz_maszyn")
+def test_instrukcje_serwera_wymieniaja_wszystkie_maszyny() -> None:
+    tekst = programy_serwera.maszyny_dla_instrukcji()
+    assert "Maszyny (2):" in tekst
+    assert "- linux — Debian 13, 2 maszyny: Debian 13 bez grafiki, z sudo." in tekst
+    assert "operacją instrukcja" in tekst
+
+
+@pytest.mark.usefixtures("wykaz_maszyn")
+def test_start_bez_instrukcji_maszyny_odrzucony(harness: ToolHarness, usluga: AtrapaUslugi) -> None:
+    ctx = _swiezy(harness, usluga)
+    with pytest.raises(ToolError, match="operacja='instrukcja', strefa='linux'"):
+        _wywolaj(ctx, operacja="start", strefa="linux")
+    assert not usluga.zadania
+    _wywolaj(ctx, operacja="stan", strefa="linux")
+    assert [z["op"] for z in usluga.zadania] == ["stan"]
+
+
+@pytest.mark.usefixtures("wykaz_maszyn")
+def test_po_instrukcji_start_przechodzi_tylko_dla_tej_strefy(
+    harness: ToolHarness, usluga: AtrapaUslugi
+) -> None:
+    ctx = _swiezy(harness, usluga)
+    wynik = _wywolaj(ctx, operacja="instrukcja", strefa="linux")
+    assert wynik.data["instrukcja"] == "maszyna-linux" and "start, pobierz" in wynik.data["tresc"]
+    _wywolaj(ctx, operacja="start", strefa="linux")
+    assert usluga.zadania[-1]["op"] == "start"
+    with pytest.raises(ToolError, match="strefa='windows'"):
+        _wywolaj(ctx, operacja="start", strefa="windows")
+
+
+@pytest.mark.usefixtures("wykaz_maszyn")
+def test_instrukcja_programu_maszyny_zalicza_maszyne(harness: ToolHarness, usluga: AtrapaUslugi) -> None:
+    ctx = _swiezy(harness, usluga)
+    instrukcja = registry.get("program_instrukcja")
+    instrukcja.handler(ctx, instrukcja.parse({"nazwa": "maszyna-linux"}))
+    _wywolaj(ctx, operacja="start", strefa="linux")
+    assert usluga.zadania[-1]["op"] == "start"
+
+
+@pytest.mark.usefixtures("wykaz_maszyn")
+def test_wykaz_maszyny_bez_notatek_administratora(harness: ToolHarness, usluga: AtrapaUslugi) -> None:
+    wynik = _wywolaj(_swiezy(harness, usluga), operacja="wykaz", strefa="linux")
+    assert "| Go | **brak** |" in wynik.data["programy_w_systemie"]
+    assert "Notatka administratora" not in wynik.data["programy_w_systemie"]
+    assert wynik.data["limity"]["sesja_produkcja"] == "2 h, bezczynność 15 min"
+    assert "admin" not in json.dumps(wynik.data["limity"])
+    assert "NOPASSWD" in wynik.data["uprawnienia"]
+    assert not usluga.zadania
+
+
+def test_brak_wykazu_maszyn(
+    harness: ToolHarness, usluga: AtrapaUslugi, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(programy_serwera, "MASZYNY", tmp_path / "nie-ma.json")
+    assert programy_serwera.maszyny_dla_instrukcji() == ""
+    with pytest.raises(ToolError, match="Nie ma instrukcji maszyny"):
+        _wywolaj(_swiezy(harness, usluga), operacja="instrukcja", strefa="linux")
+
+
+@pytest.mark.skipif(not programy_serwera.MASZYNY.is_file(), reason="wykaz maszyn tylko na serwerze")
+def test_wykaz_maszyn_serwera() -> None:
+    tekst = programy_serwera.wiedza_dla_instrukcji()
+    for strefa in ("windows", "android", "linux"):
+        assert f"- {strefa} — " in tekst
+    assert len(tekst) * 2 < runner.LIMIT_OPISOW_MCP

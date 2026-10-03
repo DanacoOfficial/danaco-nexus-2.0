@@ -451,6 +451,11 @@ def program_instrukcja(ctx: ToolContext, args: InstrukcjaInput) -> ToolResult:
         dane["instrukcja"] = ""
         return ToolResult(dane, f"Opis programu {wpis['polecenie']}")
     id_, katalog = skill
+    strefa = programy_serwera.strefa_instrukcji(id_)
+    if strefa and ctx is not None and not args.plik.strip():
+        from nexus.tools import srodowisko
+
+        srodowisko.oznacz_poznana(ctx.run_id, strefa)
     sciezka = _plik_instrukcji(katalog, id_, args.plik)
     tresc = sciezka.read_text(encoding="utf-8", errors="replace")
     plik = sciezka.relative_to(katalog.resolve()).as_posix()
