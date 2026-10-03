@@ -581,13 +581,40 @@ class PlikiPrzebiegu:
 
 
 def ustawienia_przebiegu(
-    settings: Settings, options: RunOptions, hooki: Path | None = None
+    settings: Settings, options: RunOptions, hooki: Path | None = None, dziedziny: Path | None = None
 ) -> dict[str, Any]:
-    """Plik ``--settings`` profilu ze ścieżką skryptów hooków (``hooki``; bez niej — z wydania)."""
+    """Plik ``--settings`` profilu ze ścieżką skryptów hooków (``hooki``; bez niej — z wydania).
+
+    ``dziedziny`` — gotowa odpowiedź hooka ``SubagentStart`` z drzewem dziedzin programów
+    (``kontekst_podagenta``): podagent nie widzi instrukcji serwera narzędzi, a dziedziny ma znać
+    od startu tak jak agent główny, bez wpisywania ich do instrukcji systemowej.
+    """
     dane = ustawienia_cli(settings, profil_konfiguracji(options))
     katalog = str((hooki or katalog_konfiguracji_cli(settings) / "hooki").resolve())
     tekst = json.dumps(dane, ensure_ascii=False).replace("<katalog-konfiguracji>/hooki", katalog)
-    return json.loads(tekst)
+    wynik: dict[str, Any] = json.loads(tekst)
+    if dziedziny is not None:
+        hook = {"type": "command", "command": f"/usr/bin/cat {dziedziny.resolve()}", "timeout": 10}
+        wynik.setdefault("hooks", {}).setdefault("SubagentStart", []).append({"hooks": [hook]})
+    return wynik
+
+
+#: Plik z odpowiedzią hooka ``SubagentStart`` (dziedziny programów dla podagenta) w katalogu hooków.
+DZIEDZINY_PODAGENTA = "dziedziny-podagenta.json"
+
+
+def kontekst_podagenta() -> str:
+    """Odpowiedź hooka ``SubagentStart``: drzewo dziedzin programów jako dodatkowy kontekst podagenta.
+
+    Pusty napis, gdy katalogu programów nie ma — hooka wtedy nie ma.
+    """
+    from nexus import programy_serwera
+
+    dziedziny = programy_serwera.dziedziny_dla_instrukcji()
+    if not dziedziny:
+        return ""
+    wyjscie = {"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": dziedziny}}
+    return json.dumps(wyjscie, ensure_ascii=False)
 
 
 def kopiuj_hooki(settings: Settings, run_dir: Path) -> Path:
@@ -624,8 +651,15 @@ def przygotuj_pliki(
         pliki.tryb.write_text(tryb + "\n", encoding="utf-8")
     if settings.claude_subagents and instrukcja.podagent:
         pliki.podagent.write_text(instrukcja.podagent, encoding="utf-8")
+    dziedziny: Path | None = None
+    kontekst = kontekst_podagenta() if settings.claude_subagents else ""
+    if kontekst:
+        # W katalogu hooków, montowanym w piaskownicy tylko do odczytu: agent nie podmieni podagentom
+        # kontekstu. Bez kopii hooków (wywołanie bez piaskownicy) — w katalogu przebiegu.
+        dziedziny = (hooki or katalog) / DZIEDZINY_PODAGENTA
+        dziedziny.write_text(kontekst, encoding="utf-8")
     pliki.ustawienia.write_text(
-        json.dumps(ustawienia_przebiegu(settings, options, hooki), ensure_ascii=False, indent=1),
+        json.dumps(ustawienia_przebiegu(settings, options, hooki, dziedziny), ensure_ascii=False, indent=1),
         encoding="utf-8",
     )
     if settings.claude_subagents:
