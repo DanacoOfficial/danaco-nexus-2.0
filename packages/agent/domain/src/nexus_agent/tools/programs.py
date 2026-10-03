@@ -401,7 +401,7 @@ def _opis_szczegolowy(wpis: dict[str, Any]) -> str:
 @registry.register(
     "program_instrukcja",
     """Opis programu serwera: opis szczegółowy (do czego, kiedy używać, wywołanie z przykładem,
-pułapki) i pełna instrukcja (skill: przepisy krok po kroku, ustawienia jakości, sprawdzanie wyniku).
+pułapki) i pełna instrukcja (przepisy krok po kroku, ustawienia jakości, sprawdzanie wyniku).
 Obowiązkowo przed pierwszym użyciem programu w zadaniu — run_program odrzuca program, którego opisu
 w tym zadaniu nie pobrano. Podaj nazwę programu z dziedziny. Pole `dodatkowe` wymienia dłuższe
 materiały (references/…), które czytasz polem plik; skrypty pomocnicze z pola `skrypty` uruchamiasz
