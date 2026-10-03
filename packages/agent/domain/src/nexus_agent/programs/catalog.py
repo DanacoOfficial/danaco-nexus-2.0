@@ -1,19 +1,22 @@
 """Programy serwera a agent: katalog ``/danaco/programy`` i droga do każdego programu.
 
-Na serwerze stoi ponad 500 programów. Agent, który widzi tylko programy z własnym narzędziem
+Na serwerze stoi ponad tysiąc programów. Agent, który widzi tylko programy z własnym narzędziem
 w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (np. tworzyć muzyki),
 choć program do tego stoi na serwerze. Dlatego Nexus ma do użycia wszystkie programy serwera,
-a agent nie dostaje gotowców robiących pracę za model: programy zna z instrukcji i sam z nich
-korzysta przez ``run_program``.
+a agent nie dostaje gotowców robiących pracę za model: sam z nich korzysta przez ``run_program``.
 
-Pełny wykaz z opisem i przykładem każdego programu zajmowałby w instrukcji ok. 54 tys. znaków,
-więc instrukcja ma zwięzły indeks według dziedzin układu
-``/danaco/programy`` (``indeks_dla_instrukcji``): nazwa, kilka słów opisu i znacznik pełnej
-instrukcji programu (skilla z ``katalog/skille``), którą agent dociąga narzędziem
-``program_instrukcja`` dopiero wtedy, gdy chce programu użyć.
+Wiedza o programach przychodzi warstwami, jak w sesjach serwera (serwer MCP ``danaco-programy``):
 
-Indeks powstaje z katalogu serwera (``katalog/rejestr/*.json``) przy każdym zadaniu, więc program
-dopisany do katalogu agent widzi od razu — bez przeglądu i bez zmian w kodzie Nexusa.
+1. na starcie — drzewo dziedzin katalogu z opisem zawartości każdej (``dziedziny_dla_instrukcji``),
+   w instrukcji serwera narzędzi, a nie w instrukcji systemowej; wykazu programów na starcie nie ma;
+2. na żądanie — wszystkie programy otwartej dziedziny z krótkim opisem (``programy_dziedziny``,
+   narzędzie ``server_programs``);
+3. przed pierwszym użyciem w zadaniu — opis szczegółowy i instrukcja programu (skill z
+   ``katalog/skille``, narzędzie ``program_instrukcja``); ``run_program`` odrzuca program,
+   którego opisu agent w tym zadaniu nie pobrał.
+
+Wszystko powstaje z katalogu serwera (``katalog/rejestr/*.json``, ``katalog/dzialy.json``) przy
+każdym zadaniu, więc program dopisany do katalogu agent widzi od razu — bez zmian w kodzie Nexusa.
 """
 
 from __future__ import annotations
@@ -35,17 +38,6 @@ SKILLE = Path(os.environ.get("NEXUS_SKILLE_PROGRAMOW", "/danaco/programy/katalog
 INDEKS_SKILLI = "indeks.json"
 #: Katalog programów serwera — rozpoznawanie dziedziny programu po jego ścieżce.
 PROGRAMY = sciezki_programow.PROGRAMY
-NAZWY_DZIALOW = {
-    "kod": "kod i języki",
-    "web": "strony i aplikacje",
-    "tresci": "treści i język",
-    "grafika": "grafika, dźwięk, wideo, 3D",
-    "testy": "testy i przeglądarki",
-    "bezpieczenstwo": "bezpieczeństwo",
-    "dane": "dane i dokumenty",
-    "devops": "system",
-    "inne": "inne",
-}
 
 #: Programy, których agent nie widzi w spisie i nie uruchamia: silnik samego agenta
 #: (jego nazwa nie wychodzi do użytkownika), obsługa kosza serwera i serwer poczty Stalwart
@@ -53,11 +45,11 @@ NAZWY_DZIALOW = {
 UKRYTE = frozenset({"claude", "danaco-kosz-fuse", "kosz-fuse (zrodlo)", "stalwart", "stalwart-cli"})
 
 #: Programy, których nazwa zawiera nazwę innego silnika modeli, pod nazwą zastępczą: zasada
-#: tożsamości nie dopuszcza takich nazw do instrukcji agenta, a bez nazwy w indeksie model o programie
-#: nie wiedział. Nazwa zastępcza z opisem bez nazw silników zastępuje prawdziwą w wykazie, indeksie
+#: tożsamości nie dopuszcza takich nazw do tego, co czyta agent, a bez nazwy w wykazie model o programie
+#: nie wiedział. Nazwa zastępcza z opisem bez nazw silników zastępuje prawdziwą w wykazie dziedziny
 #: i u ``program_instrukcja``, a ``run_program`` wystawia ją w piaskownicy jako dowiązanie.
 #: Katalog serwera nie ma dziś takich programów, więc wykaz jest pusty. Program o takiej nazwie
-#: bez wpisu tutaj nie trafia do indeksu (``_SILNIK``).
+#: bez wpisu tutaj nie trafia do wykazu dziedziny (``_SILNIK``).
 ZASTEPCZE: dict[str, tuple[str, str]] = {}
 
 #: Usługi, na których działa sam Nexus: nie są narzędziami agenta, więc wpis katalogu
@@ -119,7 +111,9 @@ def wpisy_katalogu(rejestr: Path | None = None) -> list[dict[str, Any]]:
             dane = json.loads(plik.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        for wpis in dane.get("narzedzia", []) if isinstance(dane, dict) else []:
+        if not isinstance(dane, dict):
+            continue
+        for wpis in dane.get("narzedzia", []):
             polecenie, sciezka = wpis.get("polecenie"), wpis.get("sciezka")
             if not polecenie or not sciezka or polecenie in UKRYTE or not Path(sciezka).exists():
                 continue
@@ -128,7 +122,7 @@ def wpisy_katalogu(rejestr: Path | None = None) -> list[dict[str, Any]]:
             # Ta sama nazwa bywa w katalogu dwa razy (uruchamiacz i plik .jar): wygrywa wykonywalny.
             obecny = wpisy.get(polecenie)
             if obecny is None or (not os.access(obecny["sciezka"], os.X_OK) and os.access(sciezka, os.X_OK)):
-                wpisy[polecenie] = {**wpis, "kategoria": wpis.get("kategoria") or "inne"}
+                wpisy[polecenie] = {**wpis, "dzial": str(wpis.get("dzial") or dane.get("dzial") or "inne")}
     return [_zastepczy(wpis) for wpis in wpisy.values()]
 
 
@@ -138,15 +132,17 @@ def _zastepczy(wpis: dict[str, Any]) -> dict[str, Any]:
     if prawdziwe not in ZASTEPCZE:
         return wpis
     nazwa, opis = ZASTEPCZE[prawdziwe]
-    zmieniony = {**wpis, "polecenie": nazwa, "prawdziwe": prawdziwe, "do_czego": opis}
+    # Opisy z rejestru mogą wymieniać silnik — wszystkie zastępuje opis bez jego nazwy.
+    zmieniony = {**wpis, "polecenie": nazwa, "prawdziwe": prawdziwe, "do_czego": opis, "krotki_opis": opis}
+    zmieniony.pop("opis_szczegolowy", None)
     if wpis.get("wywolanie"):
         zmieniony["wywolanie"] = str(wpis["wywolanie"]).replace(prawdziwe, nazwa)
     return zmieniony
 
 
 def katalog_serwera(rejestr: Path | None = None) -> dict[str, str]:
-    """Polecenia katalogu serwera z programem na dysku: polecenie → kategoria."""
-    return {wpis["polecenie"]: wpis["kategoria"] for wpis in wpisy_katalogu(rejestr)}
+    """Polecenia katalogu serwera z programem na dysku: polecenie → dziedzina."""
+    return {wpis["polecenie"]: wpis["dzial"] for wpis in wpisy_katalogu(rejestr)}
 
 
 # --- instrukcje programów (skille) -----------------------------------------------------------------
@@ -168,14 +164,12 @@ def klucz_polecenia(nazwa: str) -> str:
 
 @dataclass(frozen=True)
 class Skille:
-    """Instrukcje programów na dysku: polecenie (``klucz_polecenia``) → id, id → dziedzina i opis."""
+    """Instrukcje programów na dysku: polecenie (``klucz_polecenia``) → id katalogu skilla."""
 
     katalog: Path
     polecenia: dict[str, str]
-    dziedziny: dict[str, str]
-    opisy: dict[str, str]
-    #: Id skilli programów z ``UKRYTE`` — ``id_programu`` ich nie zwraca, więc nie trafiają do
-    #: indeksu ani do opisu programu, nawet przy błędnym mapowaniu w ``indeks.json``.
+    #: Id skilli programów z ``UKRYTE`` — ``id_programu`` ich nie zwraca, więc nie trafiają
+    #: do opisu programu, nawet przy błędnym mapowaniu w ``indeks.json``.
     ukryte: frozenset[str] = frozenset()
 
     def id_programu(self, polecenie: str) -> str:
@@ -185,8 +179,8 @@ class Skille:
 def skille(katalog: Path | None = None) -> Skille | None:
     """Instrukcje programów z ``indeks.json`` i nazw katalogów; ``None``, gdy katalogu nie ma.
 
-    Czyta tylko indeks i nazwy katalogów z ``SKILL.md`` — instrukcja agenta powstaje przy każdym
-    zadaniu, a treść skilla dociąga dopiero narzędzie ``program_instrukcja``. Katalog skilla
+    Czyta tylko indeks i nazwy katalogów z ``SKILL.md`` — treść skilla dociąga dopiero narzędzie
+    ``program_instrukcja``. Katalog skilla
     bez wpisu w indeksie odpowiada programowi o tej samej nazwie.
     """
     katalog = katalog or SKILLE
@@ -207,15 +201,6 @@ def skille(katalog: Path | None = None) -> Skille | None:
         dane = {}
     if not isinstance(dane, dict):
         dane = {}
-    dziedziny: dict[str, str] = {}
-    opisy: dict[str, str] = {}
-    wpisy = dane.get("skille")
-    for id_, opis in (wpisy if isinstance(wpisy, dict) else {}).items():
-        if id_ not in obecne or not isinstance(opis, dict):
-            continue
-        if str(opis.get("dziedzina")) in DZIEDZINY:
-            dziedziny[id_] = str(opis["dziedzina"])
-        opisy[id_] = str(opis.get("opis") or "")
     polecenia: dict[str, str] = {}
     mapa = dane.get("polecenia")
     for polecenie, id_ in (mapa if isinstance(mapa, dict) else {}).items():
@@ -229,253 +214,143 @@ def skille(katalog: Path | None = None) -> Skille | None:
     klucze_ukryte = {klucz_polecenia(nazwa) for nazwa in UKRYTE}
     ukryte = frozenset(klucze_ukryte | {polecenia[klucz] for klucz in klucze_ukryte if klucz in polecenia})
     polecenia = {klucz: id_ for klucz, id_ in polecenia.items() if klucz not in ukryte and id_ not in ukryte}
-    return Skille(katalog, polecenia, dziedziny, opisy, ukryte)
+    return Skille(katalog, polecenia, ukryte)
 
 
-# --- indeks programów do instrukcji agenta ---------------------------------------------------------
+# --- dziedziny i programy dziedziny ----------------------------------------------------------------
 
-#: Dziedziny indeksu w kolejności wyświetlania — najpierw to, o co użytkownicy proszą najczęściej.
-#: Klucze to katalogi nowego układu ``/danaco/programy``; ``system`` zbiera programy z pakietów
-#: systemu (powłoka, archiwa, sieć, dane tekstowe), które w tym układzie nie mają katalogu.
-DZIEDZINY = {
-    "obraz": "Obraz z AI: generowanie, tło, powiększanie, twarze",
-    "grafika": "Grafika, zdjęcia, skład, kroje, diagramy",
-    "wideo": "Wideo",
-    "dzwiek": "Dźwięk, muzyka, lektor, transkrypcja",
-    "3d": "3D i CAD",
-    "dokumenty": "Dokumenty, PDF, OCR, język",
-    "web": "Strony, przeglądarki, aplikacje",
-    "kod": "Kod i języki",
-    "bezpieczenstwo": "Bezpieczeństwo kodu",
-    "serwery": "Serwery i bazy — uruchamiasz w tle w tym samym skrypcie",
-    "danaco": "Narzędzia Danaco",
-    "system": "System, powłoka, dane",
-}
-#: Dział rejestru → dziedzina, gdy nie zdradza jej ani skill, ani ścieżka programu
-#: (programy z pakietów systemu i spoza katalogów dziedzin).
-DZIEDZINA_DZIALU = {
-    "kod": "kod",
-    "testy": "kod",
-    "web": "web",
-    "bezpieczenstwo": "bezpieczenstwo",
-    "tresci": "dokumenty",
-    "grafika": "grafika",
-    "dane": "system",
-    "devops": "system",
-    "inne": "system",
-}
-#: Górna granica indeksu w instrukcji (znaki). Opisy skracają się, aż indeks się zmieści.
-# Przy katalogu ok. 1050 programów i granicy 14 000 nie mieściły się nawet najkrótsze opisy
-# i ok. 40% programów wypadało z instrukcji, stąd 42 000.
-# Opisów nie usuwa się nigdy (każdy program, także z pakietów systemu i środowisk
-# Pythona, ma w indeksie opis); 42 000 mieści opisy ok. 34 znaków. Gdy katalog przerośnie granicę,
-# test prawdziwego katalogu zatrzymuje bramkę wydania i granicę trzeba podnieść (daleko do limitu
-# argumentu CLI).
-MAX_INDEKSU = 42_000
-#: Ostatni wiersz indeksu obciętego do ``MAX_INDEKSU`` (katalog nie mieści się nawet z najkrótszymi opisami).
-UCIETY_INDEKS = "… (indeks ucięty — pozostałe programy znajdziesz przez server_programs)"
-#: Kolejne długości opisu programu w indeksie, od najdłuższej.
-DLUGOSCI_OPISU = (48, 40, 34, 30, 26, 22, 18)
-#: Słowa, na których skrócony opis nie może się kończyć.
-_ZAWIESZONE = frozenset(
-    "i z ze w we do na o od po pod nad za u dla bez przez przy obok poza miedzy między wedlug według "
-    "jako czy oraz albo lub a nie takze także - – — +".split()
-)
-
-
-def _dziedzina_katalogu(wzgledna: str) -> str:
-    """Dziedzina ścieżki względem ``PROGRAMY``: pierwszy katalog ścieżki."""
-    pierwszy = wzgledna.split("/", 1)[0]
-    if pierwszy in DZIEDZINY and pierwszy != "system":
-        return pierwszy
-    return ""
-
-
-def _dziedzina_sciezki(sciezka: str) -> str:
-    """Dziedzina programu po jego prawdziwej ścieżce; nakładkę z ``bin/`` zdradza jej treść."""
-    korzen = os.path.realpath(PROGRAMY)
-    prawdziwa = Path(os.path.realpath(sciezka))
-    if not prawdziwa.is_relative_to(korzen):
-        return ""
-    wzgledna = prawdziwa.relative_to(korzen).as_posix()
-    dziedzina = _dziedzina_katalogu(wzgledna)
-    if dziedzina or not wzgledna.startswith("bin/"):
-        return dziedzina
-    try:
-        with prawdziwa.open("rb") as plik:
-            poczatek = plik.read(4096).decode("utf-8", errors="ignore")
-    except OSError:
-        return ""
-    wzor = re.compile(re.escape(str(PROGRAMY)) + r"/([\w.+-]+(?:/[\w.+-]+)*)")
-    for trafienie in wzor.finditer(poczatek):
-        if dziedzina := _dziedzina_katalogu(trafienie.group(1)):
-            return dziedzina
-    return ""
-
-
-def dziedzina(wpis: dict[str, Any], instrukcje: Skille | None = None) -> str:
-    """Dziedzina programu w indeksie: pole rejestru, katalog skilla, ścieżka, a na końcu dział."""
-    jawna = str(wpis.get("dziedzina") or "")
-    if jawna in DZIEDZINY:
-        return jawna
-    if instrukcje is not None:
-        id_ = instrukcje.id_programu(wpis["polecenie"])
-        if id_ in instrukcje.dziedziny:
-            return instrukcje.dziedziny[id_]
-    return _dziedzina_sciezki(str(wpis.get("sciezka") or "")) or DZIEDZINA_DZIALU.get(
-        str(wpis.get("kategoria")), "system"
-    )
-
-
-def _krotko(tekst: str, limit: int) -> str:
-    """Kilka pierwszych słów opisu: pierwsze zdanie, bez nawiasów i nazwy produktu przed „:”."""
-    tekst = " ".join(str(tekst or "").split())
-    while (bez_nawiasow := re.sub(r"\s*\([^()]*\)", "", tekst)) != tekst:
-        tekst = bez_nawiasow
-    tekst = re.split(r"(?<=\w)\.\s|;", tekst, maxsplit=1)[0].rstrip(" .")
-    glowa = re.match(r"^([^:]{1,30}?)(?::| - | — | – )\s*(\S.*)$", tekst)
-    if glowa and len(glowa.group(1).split()) <= 4:
-        tekst = glowa.group(2)
-    if len(tekst) > limit:
-        slowa = tekst[: limit + 1].split()
-        if len(tekst) > limit and not tekst[limit].isspace():
-            slowa = slowa[:-1] or [tekst[:limit]]
-        while len(slowa) > 1 and (slowa[-1].lower() in _ZAWIESZONE or slowa[-1].endswith(("(", ":"))):
-            slowa.pop()
-        tekst = " ".join(slowa).rstrip(",;:—–- ")
-    return tekst
-
-
-def _grupy(wpisy: list[dict[str, Any]], instrukcje: Skille | None) -> dict[str, list[dict[str, Any]]]:
-    """Programy do indeksu według dziedzin; aliasy (ten sam skill, ten sam opis) w jednej pozycji."""
-    dziedziny: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
-    for wpis in wpisy:
-        polecenie = wpis["polecenie"]
-        if uruchamialny(polecenie):
-            continue
-        id_ = instrukcje.id_programu(polecenie) if instrukcje else ""
-        opis = str(wpis.get("krotko") or wpis.get("do_czego") or "")
-        if wpis.get("prawdziwe"):
-            # Nazwa zastępcza stoi we własnym wierszu: w grupie skilla znikałaby za „i N innych”,
-            # a treść skilla zna program tylko pod prawdziwą nazwą.
-            klucz = ("zastepczy", polecenie)
-        elif id_:
-            klucz = ("skill", id_)
-        else:
-            klucz = ("opis", _krotko(opis, 200).lower() or polecenie)
-        grupa = dziedziny.setdefault(dziedzina(wpis, instrukcje), {}).setdefault(
-            klucz, {"nazwy": [], "skill": id_, "opis": opis}
-        )
-        grupa["nazwy"].append(polecenie)
-        # Opis grupy skilla: program o nazwie skilla (``node`` dla npm i npx), a gdy takiego nie ma,
-        # a programów jest kilka — opis samego skilla (jeden program opisuje się sam).
-        if id_ and klucz_polecenia(polecenie) == klucz_polecenia(id_):
-            grupa["wlasny"] = opis
-    for grupy in dziedziny.values():
-        for grupa in grupy.values():
-            if grupa["skill"]:
-                zapasowy = instrukcje.opisy.get(grupa["skill"], "") if instrukcje else ""
-                grupa["opis"] = (
-                    grupa.get("wlasny") or (grupa["opis"] if len(grupa["nazwy"]) == 1 else "") or zapasowy
-                )
-    return {
-        klucz: sorted(
-            grupy.values(), key=lambda g: min(nazwa.lower() for nazwa in g["nazwy"])
-        )
-        for klucz, grupy in dziedziny.items()
-    }
-
+#: Opisy dziedzin katalogu (klucz = pole ``dzial`` rejestru) — obok katalogu ``rejestr``.
+OPISY_DZIALOW = "dzialy.json"
 
 #: Nazwy silników modeli (własnego i obcych), których instrukcja agenta nie wymienia — także
 #: w nazwach poleceń programów (np. klient API innego modelu). Znany taki program ma nazwę
-#: zastępczą (``ZASTEPCZE``); nowy, jeszcze bez niej, nie trafia do indeksu w instrukcji.
+#: zastępczą (``ZASTEPCZE``); nowy, jeszcze bez niej, nie trafia do wykazu dziedziny.
 _SILNIK = re.compile(r"claude|anthropic|chatgpt|openai|gemini|deepseek|opus 5|sonnet 5", re.IGNORECASE)
 
+WSTEP_DZIEDZIN = """Programy serwera tworzą drzewo dziedzin. Poniżej są wszystkie dziedziny z opisem \
+zawartości (w nawiasie liczba programów). Gdy zadanie dotyczy dziedziny, otwórz ją: \
+server_programs z polem dziedzina podaje wszystkie jej programy z krótkim opisem. Przed pierwszym \
+użyciem programu w zadaniu obowiązkowo pobierz program_instrukcja (opis szczegółowy, wywołanie \
+i instrukcja programu) — run_program odrzuca program, którego opisu w tym zadaniu nie pobrano. \
+Zanim powiesz, że czegoś nie umiesz, otwórz właściwą dziedzinę."""
 
-def _zwin(nazwy: list[str]) -> list[str]:
-    """Nazwy grupy bez skilla: co najmniej trzy o wspólnym początku (3+ znaki) jako `początek*` (liczba)."""
-    wynik: list[str] = []
-    seria: list[str] = []
 
-    def zamknij() -> None:
-        if len(seria) >= 3:
-            wynik.append(f"`{os.path.commonprefix(seria)}*` ({len(seria)})")
-        else:
-            wynik.extend(f"`{nazwa}`" for nazwa in seria)
+def widoczny(polecenie: str) -> bool:
+    """Czy program trafia do wykazów agenta: ``run_program`` go uruchomi, a nazwa nie zdradza silnika."""
+    return not uruchamialny(polecenie) and not _SILNIK.search(polecenie)
 
-    for nazwa in sorted(nazwy, key=str.lower):
-        if seria and len(os.path.commonprefix([*seria, nazwa])) < 3:
-            zamknij()
-            seria = []
-        seria.append(nazwa)
-    zamknij()
+
+def krotki_opis(wpis: dict[str, Any]) -> str:
+    """Jedno zdanie o programie z rejestru (``krotki_opis``); opis z nazwą silnika agenta jest pusty."""
+    opis = " ".join(str(wpis.get("krotki_opis") or wpis.get("do_czego") or "").split())
+    return "" if _SILNIK.search(opis) else opis
+
+
+def _bez_silnika(opis: str) -> str:
+    """Opis dziedziny bez pozycji wyliczenia z nazwą silnika agenta.
+
+    Opisy dziedzin to wyliczenia („…, Hugging Face, Claude Code i serwery MCP.”), więc odpada sama
+    pozycja z nazwą, a reszta zdania zostaje. Przecinki w nawiasach nie dzielą pozycji.
+    """
+    czesci: list[str] = []
+    glebokosc = 0
+    poczatek = 0
+    for numer, znak in enumerate(opis):
+        glebokosc += (znak == "(") - (znak == ")")
+        if glebokosc:
+            continue
+        if znak == "," or opis.startswith((" i ", " oraz "), numer):
+            czesci.append(opis[poczatek:numer])
+            poczatek = numer
+    czesci.append(opis[poczatek:])
+    zostaja = [czesc for czesc in czesci if not _SILNIK.search(czesc)]
+    if zostaja and zostaja[0] is not czesci[0]:
+        # Odpadł początek zdania: separator następnej pozycji nie może otwierać opisu.
+        zostaja[0] = re.sub(r"^(?:,| i | oraz )\s*", "", zostaja[0])
+    wynik = "".join(zostaja).strip()
+    # Odpadła ostatnia pozycja: kropka kończąca opis zostaje.
+    if opis.rstrip().endswith(".") and wynik and not wynik.endswith("."):
+        wynik += "."
     return wynik
 
 
-def _pozycja(grupa: dict[str, Any], limit: int) -> str:
-    """Jeden wiersz indeksu: nazwy (aliasy zwinięte), kilka słów opisu, znacznik instrukcji."""
-    nazwy = sorted({nazwa for nazwa in grupa["nazwy"] if not _SILNIK.search(nazwa)}, key=str.lower)
-    if not nazwy:
-        return ""
-    skill = grupa["skill"]
-    if len(nazwy) > 3:
-        wspolny = os.path.commonprefix(nazwy)
-        if len(wspolny) >= 3:
-            pokaz = f"`{wspolny}*` ({len(nazwy)})"
-        elif not skill:
-            # Bez skilla pozostałych nazw nie ma gdzie sprawdzić — w wierszu są wszystkie
-            # (zwinięte po wspólnych początkach), inaczej np. narzędzia JDK znikały za „i N innych”.
-            pokaz = " ".join(_zwin(nazwy))
-        else:
-            wybrane = sorted(
-                nazwy, key=lambda n: (klucz_polecenia(n) != klucz_polecenia(skill), len(n), n.lower())
-            )
-            pokaz = " ".join(f"`{nazwa}`" for nazwa in wybrane[:3]) + f" i {len(nazwy) - 3} innych"
-    else:
-        pokaz = " ".join(f"`{nazwa}`" for nazwa in nazwy)
-    opis = _krotko(grupa["opis"], limit)
-    # Nazwa silnika agenta nie trafia do instrukcji, nawet z opisu programu albo skilla.
-    wiersz = f"{pokaz} {'' if _SILNIK.search(opis) else opis}".rstrip()
-    if skill:
-        wlasny = any(klucz_polecenia(nazwa) == klucz_polecenia(skill) for nazwa in nazwy)
-        wiersz += " [s]" if wlasny else f" [s:{skill}]"
-    return wiersz
+def opisy_dzialow(rejestr: Path | None = None) -> dict[str, str]:
+    """Opisy dziedzin z ``dzialy.json`` obok rejestru; pusty słownik, gdy pliku nie ma."""
+    try:
+        dane = json.loads(((rejestr or REJESTR).parent / OPISY_DZIALOW).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {str(klucz): str(opis) for klucz, opis in dane.items()} if isinstance(dane, dict) else {}
 
 
-def indeks_dla_instrukcji(
-    rejestr: Path | None = None, katalog_skilli: Path | None = None, limit_znakow: int = MAX_INDEKSU
-) -> str:
-    """Zwięzły indeks programów do instrukcji agenta: dziedzina, nazwa, kilka słów, znacznik skilla.
+def dziedziny(rejestr: Path | None = None) -> dict[str, tuple[str, int]]:
+    """Dziedziny z programami dla agenta: klucz → (opis bez nazw silników, liczba programów).
 
-    Pomija programy, których ``run_program`` nie uruchamia (``NIEURUCHAMIALNE``) — w indeksie
-    byłyby obietnicą bez pokrycia. Opisy skracają się, aż indeks zmieści się w ``limit_znakow``.
-    Pusty napis, gdy katalogu serwera nie ma.
+    Kolejność z ``dzialy.json``; dziedzina z rejestru bez opisu stoi na końcu. Dziedziny bez
+    żadnego programu, który ``run_program`` uruchomi, nie ma.
+    """
+    liczby: dict[str, int] = {}
+    for wpis in wpisy_katalogu(rejestr):
+        if widoczny(wpis["polecenie"]):
+            liczby[wpis["dzial"]] = liczby.get(wpis["dzial"], 0) + 1
+    opisy = opisy_dzialow(rejestr)
+    kolejnosc = [klucz for klucz in opisy if klucz in liczby] + sorted(set(liczby) - set(opisy))
+    return {klucz: (_bez_silnika(opisy.get(klucz, "")), liczby[klucz]) for klucz in kolejnosc}
+
+
+def programy_dziedziny(dzial: str, rejestr: Path | None = None) -> list[tuple[str, str]]:
+    """Wszystkie programy dziedziny dla agenta: (polecenie, krótki opis), według nazwy."""
+    return sorted(
+        (
+            (wpis["polecenie"], krotki_opis(wpis))
+            for wpis in wpisy_katalogu(rejestr)
+            if wpis["dzial"] == dzial and widoczny(wpis["polecenie"])
+        ),
+        key=lambda para: para[0].lower(),
+    )
+
+
+def dziedziny_dla_instrukcji(rejestr: Path | None = None) -> str:
+    """Drzewo dziedzin dla agenta: zasady i każda dziedzina z opisem zawartości, bez nazw programów.
+
+    Trafia do instrukcji serwera narzędzi (``nexus.mcp_server``), nie do instrukcji systemowej:
+    wykazu programów nie ma na starcie wcale — dziedzinę otwiera ``server_programs``. Pusty napis,
+    gdy katalogu serwera nie ma.
     """
     try:
-        wpisy = wpisy_katalogu(rejestr)
+        wykaz = dziedziny(rejestr)
     except FileNotFoundError:
         return ""
-    grupy = _grupy(wpisy, skille(katalog_skilli))
-    indeks = ""
-    for dlugosc in DLUGOSCI_OPISU:
-        czesci: list[str] = []
-        for klucz, naglowek in DZIEDZINY.items():
-            if grupy.get(klucz):
-                czesci.append(f"### {naglowek}")
-                czesci.extend(filter(None, (_pozycja(grupa, dlugosc) for grupa in grupy[klucz])))
-        indeks = "\n".join(czesci)
-        if len(indeks) <= limit_znakow:
-            return indeks
-    # Nawet najkrótsze opisy się nie mieszczą: twarda granica, obcięcie na całym wierszu.
-    koniec = "\n" + UCIETY_INDEKS
-    granica = indeks.rfind("\n", 0, max(0, limit_znakow - len(koniec)) + 1)
-    glowa = indeks[: max(granica, 0)].rstrip()
-    return glowa + koniec if glowa else UCIETY_INDEKS
+    if not wykaz:
+        return ""
+    razem = sum(liczba for _opis, liczba in wykaz.values())
+    wiersze = [WSTEP_DZIEDZIN, "", f"Dziedziny ({len(wykaz)}, razem {razem} programów):"]
+    wiersze += [f"- {klucz} ({liczba}): {opis}".rstrip(": ") for klucz, (opis, liczba) in wykaz.items()]
+    return "\n".join(wiersze)
+
+
+def programy_agenta(rejestr: Path | None = None) -> dict[str, dict[str, Any]]:
+    """Programy z wykazów agenta pod nazwą i pod każdym aliasem z rejestru (``python3.13`` → ``python3``).
+
+    Nazwa główna wygrywa z aliasem innego programu. Pusty słownik, gdy katalogu serwera nie ma.
+    """
+    try:
+        wpisy = [wpis for wpis in wpisy_katalogu(rejestr) if widoczny(wpis["polecenie"])]
+    except FileNotFoundError:
+        return {}
+    wynik: dict[str, dict[str, Any]] = {}
+    for wpis in wpisy:
+        aliasy = wpis.get("aliasy")
+        for alias in aliasy if isinstance(aliasy, list) else []:
+            if isinstance(alias, str) and alias and not _SILNIK.search(alias):
+                wynik.setdefault(alias, wpis)
+    wynik.update({wpis["polecenie"]: wpis for wpis in wpisy})
+    return wynik
 
 
 def liczba_programow(rejestr: Path | None = None) -> int:
-    """Ile programów agent ma w wykazie (0, gdy katalogu serwera nie ma)."""
+    """Ile programów agent ma w dziedzinach (0, gdy katalogu serwera nie ma)."""
     try:
-        return sum(1 for wpis in wpisy_katalogu(rejestr) if not uruchamialny(wpis["polecenie"]))
+        return sum(1 for wpis in wpisy_katalogu(rejestr) if widoczny(wpis["polecenie"]))
     except FileNotFoundError:
         return 0

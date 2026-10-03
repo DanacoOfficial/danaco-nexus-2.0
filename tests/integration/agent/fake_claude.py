@@ -22,7 +22,12 @@ i ``FAKE_CLAUDE_LOG`` (plik JSONL z argumentami wywołań).
 Scenariusz ``limit``: konto, którego token jest na liście ``FAKE_CLAUDE_LIMIT_TOKENY`` (po
 przecinku), odpowiada jak CLI po wyczerpaniu limitu (syntetyczna odpowiedź i wynik z błędem);
 ``FAKE_CLAUDE_ZLE_TOKENY`` — jak po odrzuceniu tokenu. Pozostałe konta pracują jak w ``text``.
-Jak prawdziwe CLI atrapa zapisuje sesję w ``<CLAUDE_CONFIG_DIR>/projects/atrapa/<id>.jsonl``.
+Jak prawdziwe CLI atrapa zapisuje sesję w
+``<CLAUDE_CONFIG_DIR>/projects/<CLAUDE_CODE_PROJECT_DIR_NAME>/<id>.jsonl``.
+
+Scenariusz ``hang`` obsługuje żądanie sterujące ``interrupt`` na wejściu jak prawdziwe CLI:
+odpowiada ``control_response``, kończy turę wynikiem ``error_during_execution`` i wychodzi po
+zamknięciu wejścia (``FAKE_CLAUDE_BEZ_INTERRUPT=1`` — ignoruje żądanie, jak stare CLI).
 """
 
 from __future__ import annotations
@@ -46,6 +51,23 @@ def out(event: dict[str, Any]) -> None:
 
 def option(args: list[str], name: str) -> str:
     return args[args.index(name) + 1] if name in args else ""
+
+
+PLIKI_FLAG = (
+    "--system-prompt-file",
+    "--append-system-prompt-file",
+    "--append-subagent-system-prompt-file",
+    "--settings",
+    "--agents",
+)
+
+
+def czytaj(sciezka: str) -> str:
+    try:
+        with open(sciezka, encoding="utf-8") as plik:
+            return plik.read()
+    except OSError:
+        return ""
 
 
 def stream(session: str, event: dict[str, Any]) -> None:
@@ -293,6 +315,16 @@ def main() -> int:
                         "config_dir": os.environ.get("CLAUDE_CONFIG_DIR", ""),
                         "cwd": os.getcwd(),
                         "git_author": os.environ.get("GIT_AUTHOR_NAME", ""),
+                        "project_dir_name": os.environ.get("CLAUDE_CODE_PROJECT_DIR_NAME", ""),
+                        "srodowisko": {
+                            k: v
+                            for k, v in os.environ.items()
+                            if k.startswith(("CLAUDE_", "DISABLE_")) and k != "CLAUDE_CODE_OAUTH_TOKEN"
+                        },
+                        # Treść plików z flag runnera — katalog zadania znika po przebiegu.
+                        "pliki": {
+                            flaga: czytaj(option(args, flaga)) for flaga in PLIKI_FLAG if flaga in args
+                        },
                     }
                 )
                 + "\n"
@@ -314,7 +346,11 @@ def main() -> int:
     )
     echo(args, session, prompt)
     if scenario == "limit":
-        projekty = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR", "."), "projects", "atrapa")
+        projekty = os.path.join(
+            os.environ.get("CLAUDE_CONFIG_DIR", "."),
+            "projects",
+            os.environ.get("CLAUDE_CODE_PROJECT_DIR_NAME", "atrapa"),
+        )
         os.makedirs(projekty, exist_ok=True)
         with open(os.path.join(projekty, f"{session}.jsonl"), "a", encoding="utf-8") as zapis:
             zapis.write(json.dumps({"type": "user", "text": prompt}, ensure_ascii=False) + "\n")
@@ -395,7 +431,32 @@ def main() -> int:
         return 0
     if scenario == "hang":
         text_block(session, 0, "Pracuję…")
-        time.sleep(600)
+        if os.environ.get("FAKE_CLAUDE_BEZ_INTERRUPT") == "1":
+            time.sleep(600)
+            return 0
+        while (wiersz := wejscie.wiersz()) is not None:
+            dane = json.loads(wiersz)
+            if dane.get("type") == "control_request" and dane["request"].get("subtype") == "interrupt":
+                out(
+                    {
+                        "type": "control_response",
+                        "response": {"subtype": "success", "request_id": dane["request_id"], "response": {}},
+                    }
+                )
+                out(
+                    {
+                        "type": "result",
+                        "subtype": "error_during_execution",
+                        "is_error": True,
+                        "num_turns": 1,
+                        "session_id": session,
+                        "usage": {"input_tokens": 10, "output_tokens": 5},
+                    }
+                )
+                log = os.environ.get("FAKE_CLAUDE_LOG")
+                if log:
+                    with open(log + ".przerwania", "a", encoding="utf-8") as handle:
+                        handle.write(json.dumps({"przerwanie": dane["request_id"]}) + "\n")
         return 0
     if scenario == "przegladarka-gosc":
         # Krok browser_open odrzucony dla konta próbnego: ta sama postać wyniku, którą oddaje serwer MCP.

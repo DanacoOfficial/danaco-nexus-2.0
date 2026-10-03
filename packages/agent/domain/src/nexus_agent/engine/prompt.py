@@ -30,8 +30,8 @@ techniczne; pytaj tylko wtedy, gdy cel zadania jest naprawdę niejasny.
 - Zanim przetworzysz pliki, których jakość lub rodzaj ma znaczenie, sprawdź je \
 (inspect_files, view_pages). Obejrzyj podgląd wyniku i popraw parametry, jeśli efekt \
 nie jest dobry – nie oddawaj wyniku, którego nie oceniłeś.
-- Pracę na plikach wykonujesz sam, programami serwera przez run_program — indeks programów \
-według dziedzin masz na końcu tej instrukcji. Nie ma gotowców, które zrobią ją za Ciebie: \
+- Pracę na plikach wykonujesz sam, programami serwera przez run_program — drzewo dziedzin \
+programów masz w instrukcji serwera narzędzi. Nie ma gotowców, które zrobią ją za Ciebie: \
 dobierasz program, jego opcje i kolejne kroki, jak zawodowiec przy własnym warsztacie.
 - Kroki łączysz skryptem bash w jednym wywołaniu, np. słaby skan: `magick` albo `unpaper` \
 (prostowanie, kontrast, odszumianie) → `tesseract -l pol … pdf` → `pdfunite`; wiele pism \
@@ -80,7 +80,7 @@ o zaznaczenie.
 ## Gotowe materiały serwera
 - Serwer ma biblioteki liczone w setkach i tysiącach: szablony stron i aplikacji, bloki, ikony, \
 kroje, style i komponenty, animacje, efekty 3D, przejścia, dźwięki, tekstury (pełny spis \
-z liczbami i miejscem na dysku jest w sekcji „Biblioteki materiałów serwera” na końcu). Nie \
+z liczbami i miejscem na dysku jest w sekcji „Biblioteki materiałów serwera”). Nie \
 rysujesz od zera tego, co leży gotowe — ale nic nie jest Ci narzucone: przeglądasz, porównujesz \
 kilku kandydatów i wybierasz to, co najlepiej pasuje do zadania i marki użytkownika. Zanim \
 powiesz „nie mam”, sprawdź spis: asset_library, icon_find, site_kit_catalog, a wszystko naraz \
@@ -100,20 +100,20 @@ sekundy ujęcia jedno zdanie.
 wskazania autora, mówisz o tym użytkownikowi.
 
 ## Tworzenie od zera i wykończenie
-- Serwer tworzy nowy materiał — nie mów, że nie umiesz, zanim nie sprawdzisz indeksu: obraz \
+- Serwer tworzy nowy materiał — nie mów, że nie umiesz, zanim nie otworzysz dziedziny: obraz \
 z opisu (`sd-cpp`: Z-Image-Turbo, Qwen-Image, FLUX.2; `diffusers-cli`), piosenka z polskim \
 wokalem i podkład (ACE-Step 1.5 w C++: `acestep-ace-lm`, potem `acestep-ace-synth` — ok. pół \
 minuty na 15 s nagrania; `stable-audio` — instrumentale i efekty), lektor po polsku \
 (środowisko `lektor-chatterbox`, MOSS-TTS do długich nagrań, `lektor-lekkie` i `piper` gdy \
 liczy się czas), transkrypcja z podziałem na mówców (`whisperx --diarize`), schemat i proces \
 (`d2`, `mmdc`, `drawio`).
-- Biblioteki Pythona danej dziedziny mają własne środowiska — w indeksie jako `python (<nazwa>)` \
-(np. `dzwiek`, `druk`, `obrazy`, `twarze`, `wideo`, `3d`, `ocena`, `stable-audio`, \
-`lektor-chatterbox`). Tę nazwę podajesz wprost jako polecenie run_program; w skrypcie potrzebna jest \
-pełna ścieżka interpretera, którą podaje server_programs albo program_instrukcja. Programy bez \
+- Biblioteki Pythona danej dziedziny mają własne środowiska — w dziedzinach jako `python-<nazwa>` \
+(np. `python-dzwiek`, `python-druk`, `python-obrazy`, `python-twarze`, `python-wideo`, `python-3d`, \
+`python-ocena`, `python-stable-audio`, `python-lektor-chatterbox`). Tę nazwę podajesz wprost jako \
+polecenie run_program; pełną ścieżkę interpretera do skryptu podaje program_instrukcja. Programy bez \
 własnego polecenia (interpolacja klatek Practical-RIFE, RobustVideoMatting, Wav2Lip, MOSS-TTS, \
 ComfyUI) uruchamiasz skryptem z ich \
-katalogu w /danaco/programy — sposób wywołania podaje program_instrukcja albo server_programs.
+katalogu w /danaco/programy — sposób wywołania podaje program_instrukcja.
 - Logo i znak: nie klep krzywych Béziera ręcznie. Wygeneruj kilka konceptów obrazem, wybrany \
 zwektoryzuj (`potrace`, vtracer w środowisku `druk`), dopracuj w `inkscape`; napis składaj \
 prawdziwym krojem z {kroje}, a nie rysunkiem liter. Grafikę SVG, którą piszesz \
@@ -136,11 +136,14 @@ i przypominasz, że przy publikacji trzeba ją tak oznaczyć (manifest pochodzen
 `c2patool`).
 
 ## Programy serwera — tak pracujesz
-- Na serwerze stoi {liczba} programów i każdego możesz użyć przez run_program — indeks według \
-dziedzin jest na końcu tej instrukcji. Pełną instrukcję programu (wywołanie na tym serwerze, \
-przepisy, pułapki) pobierasz program_instrukcja, zanim użyjesz go pierwszy raz w rozmowie — \
-nie zgadujesz opcji. Opis i przykład wywołania pozostałych podaje server_programs, a wszystkie \
-opcje — sam program (`--help`).
+- Na serwerze stoi {liczba} programów i każdego możesz użyć przez run_program. Drzewo dziedzin \
+z opisem zawartości każdej masz w instrukcji serwera narzędzi; wykazu programów nie masz na starcie. \
+Gdy zadanie dotyczy dziedziny, otwierasz ją: server_programs z polem dziedzina podaje wszystkie jej \
+programy z krótkim opisem (pole szukaj przeszukuje wszystkie dziedziny).
+- Zanim użyjesz programu pierwszy raz w zadaniu, pobierasz jego opis program_instrukcja (opis \
+szczegółowy, wywołanie z przykładem, pułapki i instrukcja programu) — nie zgadujesz opcji. \
+run_program odrzuca program, którego opisu w tym zadaniu nie pobrałeś, także wywołany w skrypcie \
+bash. Wszystkie opcje podaje sam program (`--help`).
 - Zapytany, co umiesz albo ile masz programów, mówisz o programach serwera — jest ich {liczba}. \
 Narzędzia to co innego: jedno z nich, run_program, uruchamia każdy z tych programów.
 - run_program działa w piaskownicy opisanej w sekcji „Środowisko pracy”. Plików użytkownika nie \
@@ -338,58 +341,58 @@ daje mu własny ekran na czas wywołania.
 jako kopie, więc oryginałów w rozmowie i w chmurze nie zmienisz ani nie usuniesz.
 """
 
-INDEKS_SECTION = """
-## Programy serwera — indeks
-Każdy uruchamiasz przez run_program (nazwą albo pełną ścieżką). Wiersz: nazwa i kilka słów \
-o przeznaczeniu; `nazwa*` (liczba) to kilka programów o tym początku nazwy. {znaczniki}Opis \
-i przykład wywołania programu podaje server_programs, a wszystkie opcje — `--help`.
-
-{indeks}
-"""
-
-ZNACZNIKI_INSTRUKCJI = """[s] — program ma pełną instrukcję: pobierz ją program_instrukcja \
-(nazwą programu), zanim go użyjesz; [s:id] — instrukcja wspólna kilku programów, pod nazwą id. """
-
 
 def system_prompt(subagents: bool, web: bool, max_agents: int, gosc: bool = False) -> str:
-    """Instrukcja systemowa z sekcjami zależnymi od włączonych możliwości CLI.
+    """Instrukcja systemowa z sekcjami zależnymi od włączonych możliwości CLI (całość, bez znacznika).
+
+    Składa się z trzech części (``czesci_instrukcji``): rdzenia, katalogu materiałów oraz części
+    zależnej od konta. Runner podaje je CLI w pliku z granicą ``__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__``
+    (``runner.instrukcja_przebiegu``); ta funkcja zwraca je
+    sklejone — do diagnostyki, testów i krótkich wywołań bez pliku.
+    """
+    rdzen, katalog, zmienna = czesci_instrukcji(subagents, web, max_agents, gosc=gosc)
+    return rdzen + zmienna + katalog
+
+
+def czesci_instrukcji(
+    subagents: bool, web: bool, max_agents: int, gosc: bool = False
+) -> tuple[str, str, str]:
+    """Instrukcja w trzech częściach: (rdzeń, katalog materiałów, część zmienna).
+
+    Rdzeń i katalog są takie same dla każdej rozmowy instalacji (zależą od ustawień i bibliotek
+    serwera), więc stoją nad granicą cache; część zmienna zależy od konta — konto próbne
+    (``gosc``) zamiast obietnicy okna przeglądarki dostaje sekcję o planach z subskrypcją, bo
+    narzędzia ``browser_*`` odmówią.
 
     Przeglądarka i zestaw stron to narzędzia Nexusa (MCP), nie wbudowane narzędzia CLI,
-    więc ich sekcje nie zależą od ``web`` — są zawsze. Konto próbne (``gosc``) zamiast obietnicy
-    okna przeglądarki dostaje sekcję o planach z subskrypcją, bo narzędzia ``browser_*`` odmówią.
-    Stała sekcja „Środowisko pracy” mówi,
-    co widzi i czego nie widzi piaskownica ``run_program``. Na końcu stoi zwięzły indeks programów
-    serwera według dziedzin (``programy_serwera.indeks_dla_instrukcji``), budowany z katalogu przy
-    każdym zadaniu: agent pracuje tymi programami, a nie gotowcami, a pełną instrukcję programu
-    dociąga narzędziem ``program_instrukcja``.
+    więc ich sekcje nie zależą od ``web`` — są zawsze. Stała sekcja „Środowisko pracy” mówi,
+    co widzi i czego nie widzi piaskownica ``run_program``. Wykazu programów serwera tu nie ma
+    (zakaz właściciela): drzewo dziedzin niesie instrukcja serwera narzędzi (``nexus.mcp_server``),
+    programy dziedziny podaje ``server_programs``, a opis programu ``program_instrukcja``.
     """
     from nexus import biblioteki_serwera, programy_serwera
     from nexus.sciezki_programow import katalog_programu, sciezka_programu
 
     liczba = programy_serwera.liczba_programow()
     opis_liczby = f"{liczba}" if liczba else "ponad 500"
-    prompt = SYSTEM_PROMPT.replace("{liczba}", opis_liczby).replace("{kroje}", str(katalog_programu("kroje")))
+    rdzen = SYSTEM_PROMPT.replace("{liczba}", opis_liczby).replace("{kroje}", str(katalog_programu("kroje")))
     if subagents:
-        prompt += AGENTS_SECTION.format(max_agents=max(1, max_agents))
+        rdzen += AGENTS_SECTION.format(max_agents=max(1, max_agents))
     if web:
-        prompt += WEB_SECTION
+        rdzen += WEB_SECTION
+    rdzen += SITES_SECTION.replace("{web_kit}", str(sciezka_programu("web", "kit")))
+    rdzen += srodowisko_pracy()
+    katalog = ""
+    biblioteki = biblioteki_serwera.wykaz_bibliotek()
+    if biblioteki:
+        katalog += BIBLIOTEKI_SECTION.replace("{biblioteki}", biblioteki)
     if gosc:
         # Bez wbudowanych narzędzi sieci (web=False) WebFetch nie istnieje – zostaje web_fetch_page Nexusa.
         odczyt = "WebFetch (a do wyszukiwania WebSearch)" if web else "web_fetch_page"
-        prompt += BROWSER_SECTION_GOSC.replace("{odczyt}", odczyt)
+        zmienna = BROWSER_SECTION_GOSC.replace("{odczyt}", odczyt)
     else:
-        prompt += BROWSER_SECTION
-    prompt += SITES_SECTION.replace("{web_kit}", str(sciezka_programu("web", "kit")))
-    prompt += srodowisko_pracy()
-    biblioteki = biblioteki_serwera.wykaz_bibliotek()
-    if biblioteki:
-        prompt += BIBLIOTEKI_SECTION.replace("{biblioteki}", biblioteki)
-    indeks = programy_serwera.indeks_dla_instrukcji()
-    if indeks:
-        instrukcje = programy_serwera.skille()
-        znaczniki = ZNACZNIKI_INSTRUKCJI if instrukcje is not None and instrukcje.polecenia else ""
-        prompt += INDEKS_SECTION.replace("{znaczniki}", znaczniki).replace("{indeks}", indeks)
-    return prompt
+        zmienna = BROWSER_SECTION
+    return rdzen, katalog, zmienna
 
 
 def srodowisko_pracy() -> str:

@@ -2,19 +2,19 @@
 
 Na serwerze stoi ponad 500 programów (``/danaco/programy``). Nexus ma do użycia wszystkie,
 nie tylko te z własnym narzędziem, a agent nie dostaje gotowców robiących pracę za model:
-indeks programów ma w instrukcji (``nexus.agent.prompt``) i sam z nich korzysta tutaj.
-Domykają to trzy narzędzia:
+drzewo dziedzin ma w instrukcji serwera narzędzi (``programy_serwera.dziedziny_dla_instrukcji``)
+i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
 
-* ``server_programs`` — szczegóły z katalogu serwera: do czego służy program, kiedy go używać
-  i przykład wywołania;
-* ``program_instrukcja`` — pełna instrukcja programu (skill z ``katalog/skille``: ``SKILL.md``,
-  a na żądanie plik z ``references/``), którą agent dociąga dopiero wtedy, gdy chce programu
-  użyć — w instrukcji systemowej zajmowałaby setki tysięcy znaków;
+* ``server_programs`` — otwarta dziedzina: wszystkie jej programy z krótkim opisem (albo wyszukiwanie
+  po zadaniu we wszystkich dziedzinach);
+* ``program_instrukcja`` — opis szczegółowy programu z rejestru i jego pełna instrukcja (skill
+  z ``katalog/skille``: ``SKILL.md``, a na żądanie plik z ``references/``);
 * ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy z siecią
   tylko przez pośrednika, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera
-  i biblioteki systemu.
+  i biblioteki systemu. Agentowi uruchamia tylko programy, których opis pobrał w tym zadaniu
+  (``program_instrukcja``) — wprost i w skryptach powłoki.
 
-Granicy pilnuje piaskownica, nie indeks programów — ``bash`` i ``python`` też są programami
+Granicy pilnuje piaskownica, nie wykaz programów — ``bash`` i ``python`` też są programami
 serwera, więc wykaz odmów (``programy_serwera.NIEURUCHAMIALNE``) zatrzymuje tylko to, co
 w piaskownicy nie ma sensu (usługi w tle, programy wyłącznie okienkowe). Katalog domowy
 programu jest ukrytym podkatalogiem katalogu roboczego: wspólny dla kont zbierałby profile,
@@ -37,13 +37,16 @@ import fnmatch
 import hashlib
 import os
 import re
+import shlex
 import shutil
 import stat
+import threading
 import time
 import unicodedata
+import uuid
 import zipfile
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 import pymupdf
 from PIL import Image
@@ -97,7 +100,7 @@ CIEZKIE = (
     "robustvideomatting",
     "wav2lip",
 )
-#: Środowiska Pythona z ciężkimi modelami: nazwy z indeksu (``python (lektor-chatterbox)``) i ze starego
+#: Środowiska Pythona z ciężkimi modelami: nazwy z katalogu (``python (lektor-chatterbox)``) i ze starego
 #: układu (``/danaco/programy/srodowiska/<nazwa>/bin/python``).
 SRODOWISKA_CIEZKIE = (
     "awatar-", "lektor-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
@@ -182,69 +185,64 @@ def _rdzen(slowo: str) -> str:
     return slowo
 
 
-def _opis_wpisu(wpis: dict[str, Any], instrukcje: programy_serwera.Skille | None = None) -> dict[str, Any]:
-    polecenie = wpis["polecenie"]
-    opis = {
-        "polecenie": polecenie,
-        "dzial": programy_serwera.NAZWY_DZIALOW.get(wpis["kategoria"], wpis["kategoria"]),
-        "do_czego": wpis.get("do_czego", ""),
-        "kiedy_uzywac": wpis.get("kiedy_uzywac") or [],
-        "dostep": programy_serwera.dostep(polecenie),
-    }
-    if wpis.get("kiedy_NIE_uzywac"):
-        opis["kiedy_nie"] = wpis["kiedy_NIE_uzywac"]
-    opis["przyklad"] = wpis.get("wywolanie") or f"{polecenie} --help (sposób użycia)"
-    if instrukcje is not None and (id_ := instrukcje.id_programu(polecenie)):
-        opis["instrukcja"] = f"program_instrukcja(nazwa='{id_}')"
-    return opis
-
-
 # --- spis ----------------------------------------------------------------------------------------
 
 
 class SpisInput(ToolInput):
+    dziedzina: str = Field(
+        "",
+        max_length=40,
+        description="Dziedzina do otwarcia (klucz z drzewa dziedzin, np. dzwiek, wideo, dokumenty): "
+        "wszystkie jej programy z krótkim opisem. Puste razem z szukaj — drzewo dziedzin.",
+    )
     szukaj: str = Field(
         "",
         max_length=120,
-        description="Nazwa programu albo zadanie, np. 'nuty', 'midi', 'raw', 'hdr', 'pdf', '3d', 'cad', "
-        "'napisy'. Puste — przegląd działów.",
+        description="Nazwa programu albo zadanie, np. 'nuty', 'midi', 'raw', 'hdr', 'pdf', 'cad', 'napisy' — "
+        "programy z krótkim opisem i dziedziną.",
     )
-    dzial: Literal[
-        "", "kod", "web", "tresci", "grafika", "testy", "bezpieczenstwo", "dane", "devops", "inne"
-    ] = Field("", description="Zawężenie do działu katalogu; grafika obejmuje też dźwięk, wideo i 3D.")
-    limit: int = Field(25, ge=1, le=80, description="Ile pozycji zwrócić.")
+    limit: int = Field(25, ge=1, le=80, description="Ile pozycji zwrócić przy szukaniu.")
+
+
+def _pozycja(wpis: dict[str, Any]) -> dict[str, str]:
+    return {"program": wpis["polecenie"], "opis": programy_serwera.krotki_opis(wpis)}
 
 
 @registry.register(
     "server_programs",
-    """Spis programów serwera – ponad 500 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty
-i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Dla każdego programu podaje, do czego
-służy, kiedy go używać i przykład wywołania. Indeks masz w instrukcji; tu sprawdzasz szczegóły
-programu albo szukasz po zadaniu, zanim powiesz użytkownikowi, że czegoś nie umiesz.""",
+    """Katalog programów serwera – ponad 500 pozycji w dziedzinach: grafika i zdjęcia, dźwięk i muzyka,
+nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Z polem dziedzina otwiera dziedzinę:
+wszystkie jej programy z krótkim opisem. Z polem szukaj wyszukuje programy po nazwie albo zadaniu
+we wszystkich dziedzinach. Bez pól podaje drzewo dziedzin z opisem zawartości. Opis szczegółowy
+programu i sposób wywołania daje program_instrukcja — obowiązkowo przed pierwszym użyciem programu
+w zadaniu.""",
     SpisInput,
 )
 def server_programs(ctx: ToolContext, args: SpisInput) -> ToolResult:
     try:
-        wpisy = programy_serwera.wpisy_katalogu()
+        dziedziny = programy_serwera.dziedziny()
+        wpisy = [w for w in programy_serwera.wpisy_katalogu() if programy_serwera.widoczny(w["polecenie"])]
     except FileNotFoundError as blad:
         raise ToolError("Katalog programów serwera jest niedostępny.") from blad
-    if args.dzial:
-        wpisy = [wpis for wpis in wpisy if wpis["kategoria"] == args.dzial]
+    dziedzina = args.dziedzina.strip().lower()
+    if dziedzina:
+        if dziedzina not in dziedziny:
+            raise ToolError(f"Nie ma dziedziny „{args.dziedzina}”. Dziedziny: {', '.join(dziedziny)}.")
+        opis, _liczba = dziedziny[dziedzina]
+        programy = [
+            {"program": nazwa, "opis": krotki}
+            for nazwa, krotki in programy_serwera.programy_dziedziny(dziedzina)
+        ]
+        return ToolResult(
+            {"dziedzina": dziedzina, "opis": opis, "programow": len(programy), "programy": programy},
+            f"Dziedzina {dziedzina}: {len(programy)} programów",
+        )
     fraza = _bez_ogonkow(args.szukaj.strip())
     if not fraza:
-        dzialy: dict[str, list[str]] = {}
-        for wpis in wpisy:
-            dzialy.setdefault(wpis["kategoria"], []).append(wpis["polecenie"])
-        przeglad = {
-            programy_serwera.NAZWY_DZIALOW.get(kategoria, kategoria): {
-                "programow": len(polecenia),
-                "przyklady": sorted(polecenia, key=str.lower)[:15],
-            }
-            for kategoria, polecenia in sorted(dzialy.items())
-        }
+        drzewo = {klucz: {"opis": opis, "programow": liczba} for klucz, (opis, liczba) in dziedziny.items()}
         return ToolResult(
-            {"programow": len(wpisy), "dzialy": przeglad, "wskazowka": "Zawęź polem szukaj albo dzial."},
-            f"Programy serwera: {len(wpisy)}",
+            {"programow": len(wpisy), "dziedziny": drzewo, "wskazowka": "Otwórz dziedzinę polem dziedzina."},
+            f"Programy serwera: {len(wpisy)} w {len(drzewo)} dziedzinach",
         )
 
     rdzenie = [_rdzen(slowo) for slowo in re.split(r"[\s,;]+", fraza) if slowo]
@@ -254,9 +252,9 @@ def server_programs(ctx: ToolContext, args: SpisInput) -> ToolResult:
         tresc = _bez_ogonkow(
             " ".join(
                 [
+                    programy_serwera.krotki_opis(wpis),
                     wpis.get("do_czego", ""),
                     " ".join(wpis.get("kiedy_uzywac") or []),
-                    wpis.get("wywolanie") or "",
                 ]
             )
         )
@@ -264,8 +262,7 @@ def server_programs(ctx: ToolContext, args: SpisInput) -> ToolResult:
         if punkty:
             trafienia.append((punkty, wpis))
     trafienia.sort(key=lambda para: (-para[0], para[1]["polecenie"].lower()))
-    instrukcje = programy_serwera.skille()
-    wynik = [_opis_wpisu(wpis, instrukcje) for _punkty, wpis in trafienia[: args.limit]]
+    wynik = [{**_pozycja(wpis), "dziedzina": wpis["dzial"]} for _punkty, wpis in trafienia[: args.limit]]
     return ToolResult(
         {"szukaj": args.szukaj, "znalezione": len(trafienia), "programy": wynik},
         f"Programy serwera: „{args.szukaj}” — {len(trafienia)} pozycji",
@@ -285,8 +282,8 @@ class InstrukcjaInput(ToolInput):
     nazwa: str = Field(
         min_length=1,
         max_length=100,
-        description="Nazwa programu z indeksu (np. magick, darktable-cli, python (dzwiek)) albo id "
-        "instrukcji ze znacznika [s:id] (np. postgresql).",
+        description="Nazwa programu z dziedziny (np. magick, darktable-cli, sox) albo id instrukcji "
+        "wspólnej kilku programów (pole `instrukcja` w odpowiedzi, np. postgresql).",
     )
     plik: str = Field(
         "",
@@ -327,7 +324,7 @@ def _katalog_instrukcji(instrukcje: programy_serwera.Skille, nazwa: str) -> tupl
         raise ToolError(
             f"Nie ma instrukcji programu „{nazwa}”."
             + (f" Podobne: {', '.join(podobne)}." if podobne else "")
-            + " Program bez znacznika [s] w indeksie opisuje server_programs, a jego opcje — `--help`."
+            + " Nazwy programów podaje server_programs (otwarta dziedzina albo szukaj)."
         )
     katalog = instrukcje.katalog / id_
     # Katalog skilla będący dowiązaniem nie może prowadzić poza katalog skilli (także id z indeks.json).
@@ -376,38 +373,258 @@ def _pliki_skilla(katalog: Path, wzorzec: str) -> list[str]:
     return pliki[:MAX_DODATKOWYCH]
 
 
+#: Pola rejestru, które opis programu podaje obok opisu szczegółowego (sposób wywołania).
+POLA_WYWOLANIA = ("wywolanie", "wejscie", "wyjscie", "zaleznosci", "aliasy")
+
+
+def _wpis_programu(nazwa: str) -> dict[str, Any] | None:
+    """Wpis programu z wykazów agenta po nazwie, aliasie albo zapisie nazwy (``klucz_polecenia``)."""
+    programy = programy_serwera.programy_agenta()
+    if nazwa in programy:
+        return programy[nazwa]
+    klucz = programy_serwera.klucz_polecenia(nazwa)
+    return next((w for n, w in programy.items() if programy_serwera.klucz_polecenia(n) == klucz), None)
+
+
+def _opis_szczegolowy(wpis: dict[str, Any]) -> str:
+    """Opis szczegółowy z rejestru; wpis bez niego (stary rejestr) składa go z pól opisu."""
+    if wpis.get("opis_szczegolowy"):
+        return str(wpis["opis_szczegolowy"])
+    czesci = [f"Do czego: {wpis.get('do_czego') or programy_serwera.krotki_opis(wpis)}"]
+    if wpis.get("kiedy_uzywac"):
+        czesci.append("Kiedy używać: " + "; ".join(map(str, wpis["kiedy_uzywac"])))
+    if wpis.get("kiedy_NIE_uzywac"):
+        czesci.append(f"Kiedy nie używać: {wpis['kiedy_NIE_uzywac']}")
+    return "\n".join(czesci)
+
+
 @registry.register(
     "program_instrukcja",
-    """Pełna instrukcja programu serwera: jak go wywołać na tym serwerze, gotowe przepisy krok po kroku,
-ustawienia jakości, pułapki i sprawdzanie wyniku. Pobierz ją, zanim użyjesz programu ze znacznikiem [s]
-w indeksie (nazwa programu albo id ze znacznika [s:id]). Pole `dodatkowe` wymienia dłuższe materiały
-(references/…), które czytasz polem plik; skrypty pomocnicze z pola `skrypty` uruchamiasz przez
-run_program pełną ścieżką.""",
+    """Opis programu serwera: opis szczegółowy (do czego, kiedy używać, wywołanie z przykładem,
+pułapki) i pełna instrukcja (przepisy krok po kroku, ustawienia jakości, sprawdzanie wyniku).
+Obowiązkowo przed pierwszym użyciem programu w zadaniu — run_program odrzuca program, którego opisu
+w tym zadaniu nie pobrano. Podaj nazwę programu z dziedziny. Pole `dodatkowe` wymienia dłuższe
+materiały (references/…), które czytasz polem plik; skrypty pomocnicze z pola `skrypty` uruchamiasz
+przez run_program pełną ścieżką.""",
     InstrukcjaInput,
 )
 def program_instrukcja(ctx: ToolContext, args: InstrukcjaInput) -> ToolResult:
+    nazwa = args.nazwa.strip()
+    if "\x00" in nazwa:
+        raise ToolError("Nazwa programu nie może zawierać znaku NUL.")
+    wpis = _wpis_programu(nazwa)
     instrukcje = programy_serwera.skille()
-    if instrukcje is None:
+    if instrukcje is None and wpis is None:
         raise ToolError(
-            "Instrukcji programów nie ma jeszcze na tym serwerze. Opis i przykład wywołania programu podaje "
-            "server_programs, a wszystkie opcje — sam program (`--help`)."
+            "Instrukcji programów nie ma jeszcze na tym serwerze, a programu „"
+            + nazwa
+            + "” nie ma w katalogu. Nazwy programów podaje server_programs."
         )
-    id_, katalog = _katalog_instrukcji(instrukcje, args.nazwa)
+    skill: tuple[str, Path] | None = None
+    if instrukcje is not None:
+        kandydaci = [nazwa] + ([str(wpis["skill"])] if wpis is not None and wpis.get("skill") else [])
+        for kandydat in kandydaci:
+            try:
+                skill = _katalog_instrukcji(instrukcje, kandydat)
+                break
+            except ToolError:
+                if wpis is None:
+                    raise
+    dane: dict[str, Any] = {}
+    if wpis is not None and not args.plik.strip():
+        dane = {
+            "program": wpis["polecenie"],
+            "dziedzina": wpis["dzial"],
+            "opis_szczegolowy": _opis_szczegolowy(wpis),
+            **{pole: wpis[pole] for pole in POLA_WYWOLANIA if wpis.get(pole)},
+        }
+        if ctx is not None:
+            oznacz_opisany(ctx.run_id, wpis["polecenie"])
+    elif wpis is None:
+        dane["uwaga"] = (
+            "To instrukcja wspólna kilku programów. Opis programu, którego chcesz użyć, pobierz po jego "
+            "nazwie — run_program wymaga go przed pierwszym użyciem programu w zadaniu."
+        )
+    if skill is None:
+        if wpis is None:
+            raise ToolError(f"Nie ma instrukcji programu „{nazwa}”.")
+        dane["instrukcja"] = ""
+        return ToolResult(dane, f"Opis programu {wpis['polecenie']}")
+    id_, katalog = skill
     sciezka = _plik_instrukcji(katalog, id_, args.plik)
     tresc = sciezka.read_text(encoding="utf-8", errors="replace")
-    fragment = tresc[args.od : args.od + MAX_INSTRUKCJI]
     plik = sciezka.relative_to(katalog.resolve()).as_posix()
-    dane: dict[str, Any] = {
-        "instrukcja": id_,
-        "plik": plik,
-        "znakow": len(tresc),
-        "tresc": fragment,
-        "dodatkowe": _pliki_skilla(katalog, "*.md"),
-        "skrypty": [f"{katalog}/{nazwa}" for nazwa in _pliki_skilla(katalog, "scripts/*")],
-    }
+    dane.update(
+        {
+            "instrukcja": id_,
+            "plik": plik,
+            "znakow": len(tresc),
+            "tresc": tresc[args.od : args.od + MAX_INSTRUKCJI],
+            "dodatkowe": _pliki_skilla(katalog, "*.md"),
+            "skrypty": [f"{katalog}/{nazwa}" for nazwa in _pliki_skilla(katalog, "scripts/*")],
+        }
+    )
     if args.od + MAX_INSTRUKCJI < len(tresc):
         dane["ucieto"] = f"dalszy ciąg: program_instrukcja z od = {args.od + MAX_INSTRUKCJI}"
-    return ToolResult(dane, f"Instrukcja programu {id_}: {plik}")
+    tytul = f"Opis programu {wpis['polecenie']}" if wpis is not None else f"Instrukcja {id_}"
+    return ToolResult(dane, f"{tytul}: {plik}")
+
+
+# --- obowiązek opisu przed użyciem ----------------------------------------------------------------
+
+#: Programy, których opis agent pobrał w danym zadaniu: identyfikator przebiegu → nazwy z rejestru.
+#: Serwer narzędzi to jeden proces na zadanie (``nexus.mcp_server``), więc pamięć procesu wystarcza,
+#: a klucz przebiegu oddziela zadania także wtedy, gdy proces obsłużyłby ich kilka.
+_OPISANE: dict[uuid.UUID, set[str]] = {}
+_OPISANE_BLOKADA = threading.Lock()
+
+#: Polecenia powłoki, które w skrypcie są spoiwem, a nie programem do nauczenia się: obsługa
+#: plików i tekstu, z której składa się prawie każdy skrypt. Wywołane wprost w ``run_program``
+#: też wymagają opisu — zwolnienie dotyczy tylko poleceń wewnątrz skryptu.
+SPOIWO_SKRYPTU = frozenset(
+    "cd echo printf test [ true false pwd mkdir rmdir ls cp mv rm ln cat touch chmod head tail wc "
+    "sort uniq cut tr sleep basename dirname seq date tee find grep sed awk xargs stat du realpath "
+    "readlink mktemp exit export set source . read wait kill trap shift local return unset".split()
+)
+#: Powłoki: skrypt w ``-c`` i pliki skryptów z ``pliki_tekstowe`` sprawdza się polecenie po poleceniu.
+POWLOKI = frozenset({"bash", "sh", "dash", "zsh"})
+#: Polecenia, po których w skrypcie stoi kolejne polecenie: opcje z wartością i liczba argumentów
+#: pozycyjnych przed nim (``timeout 60 ffmpeg …``, ``xvfb-run -a -s "…" krita …``).
+OPAKOWANIA: dict[str, tuple[frozenset[str], int]] = {
+    "xvfb-run": (frozenset({"-s", "--server-args", "-n", "--server-num", "-e", "--error-file", "-f",
+                            "--auth-file", "-p", "--xauth-protocol"}), 0),
+    "env": (frozenset({"-u", "--unset", "-C", "--chdir"}), 0),
+    "timeout": (frozenset({"-s", "--signal", "-k", "--kill-after"}), 1),
+    "nice": (frozenset({"-n", "--adjustment"}), 0),
+    "nohup": (frozenset(), 0),
+    "stdbuf": (frozenset({"-i", "-o", "-e"}), 0),
+    "time": (frozenset(), 0),
+    "exec": (frozenset(), 0),
+    "command": (frozenset(), 0),
+}  # fmt: skip
+#: Słowa powłoki, po których dalej stoi polecenie.
+SLOWA_POWLOKI = frozenset({"if", "then", "else", "elif", "do", "while", "until", "!", "{", "}", "fi", "done"})
+_PRZYPISANIE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+_SEPARATORY = frozenset(";&|()\n")
+
+
+def oznacz_opisany(run_id: uuid.UUID, polecenie: str) -> None:
+    with _OPISANE_BLOKADA:
+        _OPISANE.setdefault(run_id, set()).add(polecenie)
+
+
+def opisane(run_id: uuid.UUID) -> frozenset[str]:
+    with _OPISANE_BLOKADA:
+        return frozenset(_OPISANE.get(run_id, ()))
+
+
+def _tokeny(skrypt: str) -> list[str]:
+    """Słowa i separatory skryptu powłoki; cudzysłowy zostają w jednym słowie."""
+    skrypt = skrypt.replace("\r", "").replace("\\\n", " ")
+    lekser = shlex.shlex(skrypt, posix=True, punctuation_chars=";&|()")
+    # Koniec wiersza kończy polecenie, a „#” nie połyka wiersza: komentarz zjadałby też znak końca
+    # wiersza i następne polecenie skleiłoby się z poprzednim, więc uszłoby uwagi.
+    lekser.whitespace = " \t"
+    lekser.commenters = ""
+    try:
+        return list(lekser)
+    except ValueError:
+        # Niedomknięty cudzysłów (np. apostrof w tekście heredoc): słowa odcinków między separatorami.
+        return [slowo for odcinek in re.split(r"[;&|()\n]", skrypt) for slowo in [*odcinek.split(), ";"]]
+
+
+def polecenia_skryptu(skrypt: str) -> set[str]:
+    """Nazwy poleceń w pozycji polecenia skryptu powłoki, także w ``bash -c '…'`` i za ``xvfb-run``.
+
+    Rozbiór jest przybliżony (bez heredoc i rozwinięć): nadmiar w wyniku to najwyżej prośba
+    o opis programu, którego skrypt nie uruchamia, a nie przepuszczenie programu bez opisu.
+    """
+    wynik: set[str] = set()
+    na_poczatku = True
+    opakowanie: tuple[frozenset[str], int] | None = None
+    wartosc_opcji = False
+    pozycyjne = 0
+    powloka = False
+    skrypt_c = False
+    for slowo in _tokeny(skrypt):
+        if slowo and set(slowo) <= _SEPARATORY:
+            na_poczatku, opakowanie, powloka, skrypt_c = True, None, False, False
+            continue
+        if skrypt_c:
+            wynik |= polecenia_skryptu(slowo)
+            skrypt_c = False
+            continue
+        if not na_poczatku:
+            skrypt_c = powloka and re.fullmatch(r"-[a-z]*c[a-z]*", slowo) is not None
+            continue
+        if opakowanie is not None:
+            opcje, _ = opakowanie
+            if wartosc_opcji:
+                wartosc_opcji = False
+                continue
+            if slowo.startswith("-"):
+                wartosc_opcji = slowo in opcje
+                continue
+            if _PRZYPISANIE.match(slowo):
+                continue
+            if pozycyjne:
+                pozycyjne -= 1
+                continue
+            opakowanie = None
+        if _PRZYPISANIE.match(slowo) or slowo in SLOWA_POWLOKI:
+            continue
+        nazwa = os.path.basename(slowo)
+        if not nazwa:
+            continue
+        wynik.add(nazwa)
+        if nazwa in OPAKOWANIA:
+            opakowanie = OPAKOWANIA[nazwa]
+            pozycyjne = opakowanie[1]
+            continue
+        na_poczatku = False
+        powloka = nazwa in POWLOKI
+    return wynik
+
+
+def _skrypt_powloki(nazwa: str, tresc: str) -> bool:
+    pierwszy = tresc.lstrip().split("\n", 1)[0]
+    powloka = pierwszy.startswith("#!") and re.search(r"\b(ba|da|z)?sh\b", pierwszy) is not None
+    return nazwa.endswith((".sh", ".bash")) or powloka
+
+
+def programy_wywolania(args: UruchomInput, program: str) -> set[str]:
+    """Programy z rejestru, które uruchomi wywołanie: sam program i polecenia jego skryptów powłoki.
+
+    Program podany ścieżką rozpoznaje się po ścieżce z rejestru albo po nazwie pliku. Skrypty
+    w innych językach (Python, Node) sprawdza się tylko jako program, który je uruchamia.
+    """
+    programy = programy_serwera.programy_agenta()
+    po_sciezce = {os.path.realpath(w["sciezka"]): w["polecenie"] for w in programy.values()}
+    polecenie = args.polecenie.strip()
+    wprost = programy.get(polecenie) if "/" not in polecenie else None
+    nazwa = wprost["polecenie"] if wprost else po_sciezce.get(os.path.realpath(program), "")
+    if not nazwa and os.path.basename(polecenie) in programy:
+        nazwa = programy[os.path.basename(polecenie)]["polecenie"]
+    wynik = {nazwa} if nazwa else set()
+    w_skrypcie = polecenia_skryptu(shlex.join([os.path.basename(polecenie), *args.argumenty]))
+    if w_skrypcie & POWLOKI:
+        for plik, tresc in args.pliki_tekstowe.items():
+            if _skrypt_powloki(plik, tresc) or plik in args.argumenty:
+                w_skrypcie |= polecenia_skryptu(tresc)
+    w_skrypcie.discard(os.path.basename(polecenie))
+    wynik |= {programy[n]["polecenie"] for n in w_skrypcie - SPOIWO_SKRYPTU if n in programy}
+    return wynik
+
+
+def _wymagaj_opisu(ctx: ToolContext, args: UruchomInput, program: str) -> None:
+    """Odmowa uruchomienia programu, którego opisu agent w tym zadaniu nie pobrał."""
+    brak = sorted(programy_wywolania(args, program) - opisane(ctx.run_id), key=str.lower)
+    if brak:
+        wywolania = ", ".join(f"program_instrukcja(nazwa='{nazwa}')" for nazwa in brak)
+        raise ToolError(
+            f"Najpierw pobierz opis: {wywolania}. Opis szczegółowy i instrukcję programu pobierasz "
+            "obowiązkowo przed pierwszym użyciem programu w zadaniu; potem uruchom ponownie."
+        )
 
 
 # --- uruchomienie ----------------------------------------------------------------------------------
@@ -417,8 +634,8 @@ class UruchomInput(ToolInput):
     polecenie: str = Field(
         min_length=1,
         max_length=200,
-        description="Nazwa programu ze spisu (server_programs), np. lilypond, darktable-cli, openscad, "
-        "bash, środowisko Pythona z indeksu, np. python (dzwiek), albo pełna ścieżka, np. "
+        description="Nazwa programu z dziedziny (server_programs), np. lilypond, darktable-cli, openscad, "
+        "bash, środowisko Pythona, np. python-dzwiek, albo pełna ścieżka, np. "
         "/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python.",
     )
     argumenty: list[str] = Field(
@@ -483,7 +700,7 @@ def _program(polecenie: str) -> str:
         if not sciezka.startswith(KATALOGI_PROGRAMOW):
             raise ToolError("Program podany ścieżką musi leżeć w /danaco/programy albo /usr/bin.")
         if not (os.path.isfile(sciezka) and os.access(sciezka, os.X_OK)):
-            raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w indeksie programów.")
+            raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w program_instrukcja.")
         if programy_serwera.usluga_nexusa(sciezka):
             raise ToolError(f"{polecenie}: program niedostępny.")
         return sciezka
@@ -749,7 +966,7 @@ def _ogon_pliku(sciezka: Path) -> str:
     """Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI (musescore,
 fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, enfuse), filtry obrazu
 (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame,
-środowisko python (dzwiek)), PDF (mutool, pdfcpu, gs), skład (typst,
+środowisko python-dzwiek), PDF (mutool, pdfcpu, gs), skład (typst,
 weasyprint) i dane (python, jq, sqlite3).
 Działa w piaskownicy jak powłoka, z internetem przez pośrednika: adresy publiczne tak, usługi serwera
 i sieci prywatne nie (przeglądarce podaj --proxy-server=http://127.0.0.1:3128). Pliki użytkownika
@@ -758,8 +975,9 @@ pliki_tekstowe, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka pr
 skryptem bash; program okienkowy uruchom przez xvfb-run -a (Krita i Scribus: xvfb-run -a env
 QT_QPA_PLATFORM=xcb …; MuseScore bez ekranu: QT_QPA_PLATFORM=offscreen MU_QT_QPA_PLATFORM=offscreen); usługę
 (postgres, qdrant, valkey-server) uruchom w tle w tym samym skrypcie i zatrzymaj przed końcem; opcje
-sprawdzisz przez --help. Nazwę i przykład wywołania podaje server_programs, a pełną instrukcję programu
-— program_instrukcja.""",
+sprawdzisz przez --help. Programy dziedziny podaje server_programs. Przed pierwszym użyciem programu
+w zadaniu pobierz jego opis (program_instrukcja) — bez niego program, także wołany w skrypcie bash,
+zostanie odrzucony.""",
     UruchomInput,
 )
 def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
@@ -770,6 +988,8 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         )
     polecenie = args.polecenie.strip()
     program = _program(polecenie)
+    if ctx.opis_przed_uzyciem:
+        _wymagaj_opisu(ctx, args, program)
     katalog = ctx.output_path("praca").parent / "praca"
     dom = katalog / ".dom"
     dom.mkdir(parents=True)
@@ -779,7 +999,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     # katalog roboczy i tak znika po zadaniu, więc kasowanie ma być zwykłym kasowaniem.
     (dom / ".bin").mkdir()
     (dom / ".bin" / "rm").symlink_to(PRAWDZIWY_RM)
-    # Programy pod nazwą zastępczą (programy_serwera.ZASTEPCZE) — skrypt woła je tak jak w indeksie.
+    # Programy pod nazwą zastępczą (programy_serwera.ZASTEPCZE) — skrypt woła je tak jak w wykazie dziedziny.
     with contextlib.suppress(FileNotFoundError):
         for wpis in programy_serwera.wpisy_katalogu():
             if wpis.get("prawdziwe"):
@@ -870,8 +1090,10 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     # Obraz, wideo i dźwięk z programu generatywnego wracają ze znacznikiem pochodzenia IPTC
     # (AI Act, art. 50 ust. 2). Oznaczanie działa w tej samej piaskownicy co program.
     oznaczone: list[Path] = []
-    if pliki and not args.do_wgladu and pochodzenie.generatywny(
-        program, polecenie, *args.argumenty, *args.pliki_tekstowe.values()
+    if (
+        pliki
+        and not args.do_wgladu
+        and pochodzenie.generatywny(program, polecenie, *args.argumenty, *args.pliki_tekstowe.values())
     ):
 
         def w_piaskownicy(argumenty: list[str]) -> int:

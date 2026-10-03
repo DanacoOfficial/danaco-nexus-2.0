@@ -498,44 +498,58 @@ def test_polecenie_agenta_nie_dosiega_tokenu(tmp_path: Path) -> None:
     assert (settings.claude_profile_dir / "oauth-token").read_text(encoding="utf-8").strip() == TOKEN_PROBNY
 
 
-def test_profil_cli_pokazuje_tylko_sesje_tego_projektu(tmp_path: Path, monkeypatch) -> None:
+def test_profil_cli_pokazuje_tylko_sesje_tego_konta(tmp_path: Path, monkeypatch) -> None:
     """Profil CLI jest wspólny dla kont: cudze zapisy rozmów i pliki profilu nie są w zasięgu.
 
-    Polecenie agenta widzi w profilu wyłącznie katalog sesji swojego projektu i może w nim pisać
-    (tam CLI zapisuje rozmowę, którą następna tura wznawia); zapis ląduje na dysku serwera.
+    Konto ma własny katalog konfiguracji CLI (``<profil>/konta/k<id>``) i katalog sesji
+    (``CLAUDE_CODE_PROJECT_DIR_NAME``). Polecenie agenta widzi w profilu wyłącznie katalog sesji
+    swojego konta i może w nim pisać (tam CLI zapisuje rozmowę, którą następna tura wznawia);
+    zapis ląduje na dysku serwera. Rozmowy innego konta i stary wspólny katalog ``projects`` znikają.
     """
-    from nexus.agent.runner import cli_environment, cli_w_piaskownicy, katalog_sesji
+    import uuid
+
+    from nexus.agent.runner import cli_environment, cli_w_piaskownicy, katalog_sesji_konta, klucz_konta
 
     # Profil ze ścieżką względną (domyślna ``dane/claude-profil``) też trafia do tmpfs, nie do projektu.
     monkeypatch.chdir(tmp_path)
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=Path("profil"))
     profil = settings.claude_profile_dir
+    moje, obce = uuid.uuid4(), uuid.uuid4()
     projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
-    for katalog in (profil / "projects" / "-obce-konto-projekt", projekt, run_dir, gniazda):
+    for katalog in (
+        profil / "projects" / "-stary-wspolny",
+        katalog_sesji_konta(profil, obce),
+        projekt,
+        run_dir,
+        gniazda,
+    ):
         katalog.mkdir(parents=True)
-    (profil / "projects" / "-obce-konto-projekt" / "rozmowa.jsonl").write_text(
-        "cudza rozmowa\n", encoding="utf-8"
-    )
+    (katalog_sesji_konta(profil, obce) / "rozmowa.jsonl").write_text("cudza rozmowa\n", encoding="utf-8")
+    (profil / "projects" / "-stary-wspolny" / "rozmowa.jsonl").write_text("stara rozmowa\n", encoding="utf-8")
     (profil / ".claude.json").write_text(
         '{"oauthAccount": {"emailAddress": "wlasciciel@serwer"}}', encoding="utf-8"
     )
-    sesje = katalog_sesji(profil.resolve(), projekt)
+    sesje = katalog_sesji_konta(profil.resolve(), moje)
+    konfiguracja = profil.resolve() / "konta" / klucz_konta(moje)
     skrypt = (
-        f"ls -A {profil.resolve()}/projects; cat {profil.resolve()}/.claude.json 2>/dev/null; "
+        f"ls -A {profil.resolve()}; ls -A {profil.resolve()}/konta; "
+        f"cat {profil.resolve()}/.claude.json 2>/dev/null; "
         f"echo zapis > {sesje}/nowa.jsonl && echo ZAPISANE; "
-        '[ "$CLAUDE_CONFIG_DIR" = "' + str(profil.resolve()) + '" ] && echo PROFIL-BEZWZGLEDNY'
+        '[ "$CLAUDE_CONFIG_DIR" = "' + str(konfiguracja) + '" ] && echo KONFIGURACJA-KONTA'
     )
     polecenie, srodowisko, _ = cli_w_piaskownicy(
         settings,
         ["/usr/bin/bash", "-c", skrypt],
-        cli_environment(settings, run_dir, code=True),
+        cli_environment(settings, run_dir, code=True, wlasciciel=moje),
         cwd=projekt,
         run_dir=run_dir,
         katalog_gniazda=gniazda,
         lacze=None,
     )
     wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
-    assert wynik.stdout.split() == [sesje.name, "ZAPISANE", "PROFIL-BEZWZGLEDNY"], wynik.stdout + wynik.stderr
+    assert wynik.stdout.split() == ["konta", klucz_konta(moje), "ZAPISANE", "KONFIGURACJA-KONTA"], (
+        wynik.stdout + wynik.stderr
+    )
     assert (sesje / "nowa.jsonl").read_text(encoding="utf-8") == "zapis\n"
 
 

@@ -177,7 +177,9 @@ def test_podpowiedz_dla_goscia_nie_obiecuje_okna_przegladarki() -> None:
     assert "{odczyt}" not in gosc + bez_sieci
 
 
-def test_runner_przekazuje_flage_goscia_do_serwera_mcp(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_runner_przekazuje_flage_goscia_do_serwera_mcp(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     from nexus.agent.runner import RunOptions, build_command, mcp_config, srodowisko_mcp
     from nexus.config import Settings
 
@@ -192,8 +194,9 @@ def test_runner_przekazuje_flage_goscia_do_serwera_mcp(monkeypatch: pytest.Monke
     monkeypatch.setenv("NEXUS_KONTO_PROBNE", "1")
     assert "NEXUS_KONTO_PROBNE" not in srodowisko_mcp(*ids)
     # Podpowiedź systemowa w poleceniu CLI też zależy od gościa.
-    polecenie = build_command(Settings(), Path("mcp.json"), "abc", False, options=RunOptions(gosc=True))
-    assert "Masz otwarte okno przeglądarki" not in polecenie[polecenie.index("--system-prompt") + 1]
+    polecenie = build_command(Settings(), tmp_path / "mcp.json", "abc", False, options=RunOptions(gosc=True))
+    instrukcja = Path(polecenie[polecenie.index("--system-prompt-file") + 1]).read_text(encoding="utf-8")
+    assert "Masz otwarte okno przeglądarki" not in instrukcja
 
 
 @pytest.mark.parametrize(("wartosc", "oczekiwane"), [("1", True), ("", False), ("0", False)])

@@ -100,14 +100,24 @@ def przerwa_do(profil: Path, nazwa: str) -> float:
     return koniec if koniec > time.time() else 0.0
 
 
-def wybierz(profil: Path, pomin: set[str] | frozenset[str] = frozenset()) -> Konto | None:
-    """Pierwsze konto bez przerwy; gdy odpoczywają wszystkie — najwcześniej wracające.
+def wybierz(
+    profil: Path, pomin: set[str] | frozenset[str] = frozenset(), preferowane: str | None = None
+) -> Konto | None:
+    """Konto do pracy: ``preferowane``, gdy dostępne; inaczej pierwsze bez przerwy, a gdy
+    odpoczywają wszystkie — najwcześniej wracające.
 
-    ``pomin`` to konta już wypróbowane w tym przebiegu; ``None``, gdy nie zostało żadne.
+    ``preferowane`` to konto, na którym rozmowa pracowała dotąd (przyklejanie: cache promptu
+    jest w obrębie konta, więc przeniesienie rozmowy kosztuje pełny odczyt historii). Nie wygrywa,
+    gdy odpoczywa po limicie albo błędzie logowania. ``pomin`` to konta już wypróbowane w tym
+    przebiegu; ``None``, gdy nie zostało żadne.
     """
     kandydaci = [konto for konto in konta(profil) if konto.nazwa not in pomin]
     if not kandydaci:
         return None
+    if preferowane:
+        wybrane = next((konto for konto in kandydaci if konto.nazwa == preferowane), None)
+        if wybrane is not None and not przerwa_do(profil, wybrane.nazwa):
+            return wybrane
     przerwy = {konto.nazwa: przerwa_do(profil, konto.nazwa) for konto in kandydaci}
     wolne = [konto for konto in kandydaci if not przerwy[konto.nazwa]]
     if wolne:

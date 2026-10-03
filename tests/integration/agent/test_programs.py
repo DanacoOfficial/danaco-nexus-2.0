@@ -42,7 +42,7 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         {
             "polecenie": "lilypond",
             "sciezka": str(program),
-            "kategoria": "grafika",
+            "dzial": "grafika",
             "do_czego": "Sklad nut do PDF z zapisu tekstowego.",
             "kiedy_uzywac": ["partytura"],
             "wywolanie": "lilypond -o nuty nuty.ly",
@@ -50,21 +50,21 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         {
             "polecenie": "darktable-cli",
             "sciezka": str(program),
-            "kategoria": "grafika",
+            "dzial": "grafika",
             "do_czego": "Wywolywanie zdjec RAW wsadowo.",
             "kiedy_uzywac": ["zdjecia RAW z aparatu"],
         },
         {
             "polecenie": "danaco-muzyka",
             "sciezka": str(program),
-            "kategoria": "grafika",
+            "dzial": "grafika",
             "do_czego": "Utwor z opisu i tekstu.",
             "kiedy_uzywac": ["piosenka"],
         },
         {
             "polecenie": "claude",
             "sciezka": str(program),
-            "kategoria": "inne",
+            "dzial": "inne",
             "do_czego": "Silnik.",
             "kiedy_uzywac": ["nigdy"],
         },
@@ -87,20 +87,22 @@ def test_narzedzia_sa_w_rejestrze_i_w_kontroli_licencji() -> None:
 
 def test_spis_szuka_mimo_odmiany_i_ogonkow(harness: ToolHarness, rejestr: Path) -> None:
     wynik = wywolaj(harness, "server_programs", szukaj="nuty")
-    assert [program["polecenie"] for program in wynik.data["programy"]] == ["lilypond"]
-    program = wynik.data["programy"][0]
-    assert program["przyklad"] == "lilypond -o nuty nuty.ly"
-    assert program["dostep"] == "run_program"
-
+    assert wynik.data["programy"] == [
+        {"program": "lilypond", "opis": "Sklad nut do PDF z zapisu tekstowego.", "dziedzina": "grafika"}
+    ]
     raw = wywolaj(harness, "server_programs", szukaj="zdjęcia RAW")
-    assert raw.data["programy"][0]["polecenie"] == "darktable-cli"
-    assert raw.data["programy"][0]["przyklad"] == "darktable-cli --help (sposób użycia)"
+    assert raw.data["programy"][0]["program"] == "darktable-cli"
 
 
-def test_spis_kieruje_zawsze_do_run_program(harness: ToolHarness, rejestr: Path) -> None:
-    """Od 28.09.2026 nie ma gotowców: spis nie odsyła do narzędzia dedykowanego, tylko do programu."""
-    wynik = wywolaj(harness, "server_programs", szukaj="danaco-muzyka")
-    assert wynik.data["programy"][0]["dostep"] == "run_program"
+def test_spis_otwiera_dziedzine_i_podaje_drzewo(harness: ToolHarness, rejestr: Path) -> None:
+    (rejestr.parent / "dzialy.json").write_text(json.dumps({"grafika": "Grafika i nuty."}), encoding="utf-8")
+    drzewo = wywolaj(harness, "server_programs").data
+    assert drzewo["dziedziny"] == {"grafika": {"opis": "Grafika i nuty.", "programow": 3}}
+    dziedzina = wywolaj(harness, "server_programs", dziedzina="grafika").data
+    assert [p["program"] for p in dziedzina["programy"]] == ["danaco-muzyka", "darktable-cli", "lilypond"]
+    assert dziedzina["opis"] == "Grafika i nuty."
+    with pytest.raises(ToolError, match="Nie ma dziedziny „nie-ma”. Dziedziny: grafika"):
+        wywolaj(harness, "server_programs", dziedzina="nie-ma")
 
 
 def test_spis_nie_pokazuje_silnika_agenta(harness: ToolHarness, rejestr: Path) -> None:
@@ -109,6 +111,7 @@ def test_spis_nie_pokazuje_silnika_agenta(harness: ToolHarness, rejestr: Path) -
     przeglad = wywolaj(harness, "server_programs").data
     assert "claude" not in json.dumps(przeglad)
     assert przeglad["programow"] == 3
+    assert "claude" not in json.dumps(wywolaj(harness, "server_programs", dziedzina="grafika").data)
 
 
 # --- uruchomienie ------------------------------------------------------------------------------
@@ -241,9 +244,9 @@ def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
     srodowisko.write_text("#!/bin/sh\n", encoding="utf-8")
     srodowisko.chmod(0o755)
     wpisy = [
-        {"polecenie": "python (dzwiek)", "sciezka": str(srodowisko), "kategoria": "grafika",
+        {"polecenie": "python (dzwiek)", "sciezka": str(srodowisko), "dzial": "grafika",
          "do_czego": "Dźwięk.", "kiedy_uzywac": ["dzwiek"]},
-        {"polecenie": "comfyui (main.py)", "sciezka": str(tmp_path / "main.py"), "kategoria": "grafika",
+        {"polecenie": "comfyui (main.py)", "sciezka": str(tmp_path / "main.py"), "dzial": "grafika",
          "do_czego": "Przepływy obrazu.", "kiedy_uzywac": ["obraz"],
          "wywolanie": "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu"},
     ]  # fmt: skip
