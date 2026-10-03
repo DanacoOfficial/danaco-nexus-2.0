@@ -100,13 +100,13 @@ class ToolServer:
 
     @staticmethod
     def instrukcje() -> str:
-        """Instrukcja serwera narzędzi: drzewo dziedzin programów serwera, bez wykazu programów.
+        """Instrukcja serwera narzędzi: drzewo dziedzin programów i wykaz maszyn, bez wykazu programów.
 
         Trafia do modelu kanałem instrukcji serwera MCP, nie do instrukcji systemowej; wykaz
-        programów dziedziny daje dopiero ``server_programs``. Powstaje przy starcie procesu, czyli
-        dla każdego zadania od nowa — program dopisany do katalogu widać od następnego zadania.
+        programów dziedziny daje dopiero ``server_programs``, szczegóły maszyny ``srodowisko``
+        z operacją ``wykaz``. Powstaje przy starcie procesu, czyli dla każdego zadania od nowa.
         """
-        return programy_serwera.dziedziny_dla_instrukcji()
+        return programy_serwera.wiedza_dla_instrukcji()
 
     async def list_tools(self, _ctx: Any, _params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(

@@ -27,13 +27,16 @@ import socket
 import stat
 import tarfile
 import tempfile
+import threading
 import time
+import uuid
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 from PIL import Image
 from pydantic import Field
 
+from nexus import programy_serwera
 from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU, projekt_konta
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, image_preview, registry
 
@@ -286,9 +289,31 @@ KATALOG_PRACY = {"windows": "C:\\praca", "linux": "/home/danaco/praca", "android
 NAZWA_SYSTEMU = {"windows": "Windows", "android": "Android", "linux": "Linux"}
 
 
+#: Operacje, które nie wchodzą na maszynę — dozwolone przed pobraniem instrukcji maszyny.
+BEZ_WEJSCIA = frozenset({"stan", "wykaz", "instrukcja"})
+MAX_INSTRUKCJI = 40_000
+
+#: Maszyny, których instrukcję agent pobrał w danym zadaniu: identyfikator przebiegu → strefy. Serwer
+#: narzędzi to jeden proces na zadanie, jak przy obowiązku opisu programów (``tools.programy``).
+_POZNANE: dict[uuid.UUID, set[str]] = {}
+_POZNANE_BLOKADA = threading.Lock()
+
+
+def oznacz_poznana(run_id: uuid.UUID, strefa: str) -> None:
+    with _POZNANE_BLOKADA:
+        _POZNANE.setdefault(run_id, set()).add(strefa)
+
+
+def poznane(run_id: uuid.UUID) -> frozenset[str]:
+    with _POZNANE_BLOKADA:
+        return frozenset(_POZNANE.get(run_id, ()))
+
+
 class SrodowiskoInput(ToolInput):
     operacja: Literal[
         "stan",
+        "wykaz",
+        "instrukcja",
         "start",
         "przeslij",
         "przeslij_program",
@@ -302,7 +327,10 @@ class SrodowiskoInput(ToolInput):
         "ui",
         "koniec",
     ] = Field(
-        description="stan — strefa, gniazda, kolejka; start — sesja z czystego systemu (czeka w kolejce, "
+        description="stan — strefa, gniazda, kolejka; wykaz — programy w systemie maszyny i czego brakuje, "
+        "dostęp i limity; instrukcja — instrukcja pracy w maszynie (obowiązkowa w zadaniu przed start "
+        "i każdą "
+        "operacją poza stan, wykaz, instrukcja); start — sesja z czystego systemu (czeka w kolejce, "
         "gdy zajęte); przeslij — projekt (albo wskazane `sciezki` projektu) do maszyny; przeslij_program — "
         "program z katalogu programów serwera do maszyny (przeróbki programów tylko tam); polecenie — "
         "PowerShell (windows), bash (linux) albo powłoka urządzenia (android); pobierz — wyniki do "
@@ -373,23 +401,24 @@ class SrodowiskoInput(ToolInput):
     )
 
 
-OPIS = """Prawdziwe systemy do budowy i testów aplikacji, każdy jako jednorazowa maszyna:
-• windows — Windows 11: .NET 8/10 (konsola, WPF, WinForms, WinUI 3, MAUI-Windows), Node LTS (Electron,
-NSIS), Python 3.13, Rust (zestaw GNU), Flutter, git, WiX 5 (MSI), NSIS. Windows jest dostępny —
-nigdy nie mów, że brak środowiska Windows.
+OPIS = """Prawdziwe systemy do budowy i testów aplikacji, każdy jako jednorazowa maszyna (wykaz maszyn
+z jednym zdaniem opisu jest w instrukcji serwera narzędzi):
+• windows — Windows 11 do aplikacji .NET (WPF, WinForms, WinUI 3, MAUI-Windows), Electron, Python, Rust
+i instalatorów MSI/NSIS. Windows jest dostępny — nigdy nie mów, że brak środowiska Windows.
 • android — emulator Android 15 (API 35, Google APIs, bez Sklepu Play), profil telefon albo tablet:
 instaluj APK/AAB (bundletool), uruchom, ekran, sterowanie (dotyk, przesunięcie, tekst, klawisze),
 ui (drzewo interfejsu z punktami do kliknięcia), dziennik (logcat), polecenie (powłoka urządzenia,
 np. am instrument). APK budujesz na serwerze (run_program: flutter build apk, gradle), przesyłasz
 operacją przeslij ze `sciezki`, potem instaluj.
 • linux — Debian 13 z narzędziami budowy, sudo bez hasła i internetem, bez grafiki.
-Kolejność: start → przeslij → polecenie / instaluj / uruchom → ekran / sterowanie → pobierz → koniec.
+Co dokładnie jest w systemie maszyny i czego brakuje: operacja wykaz. Przed wejściem na maszynę
+obowiązkowo operacja instrukcja dla tej strefy (raz w zadaniu) — bez niej start i dalsze operacje
+są odrzucane. Kolejność: instrukcja → start → przeslij → polecenie / instaluj / uruchom → ekran /
+sterowanie → pobierz → koniec.
 Każda sesja startuje z czystego systemu (Android i Linux ok. 10 s, Windows ok. 20 s) i po końcu znika
 cała — czego nie pobierzesz, przepada. Strefa ma dwie maszyny i kolejkę: gdy obie pracują, start czeka.
 Programu z katalogu programów serwera nigdy nie zmieniasz na miejscu: gdy projekt wymaga przeróbki
-programu (łatka, przebudowa, inna wersja), przeslij_program kopiuje go do maszyny i tam go zmieniasz.
-Bez Visual Studio Build Tools (MSVC): Flutter-Windows, Tauri i C++ czekają na decyzję licencyjną
-właściciela — Rust buduje zestawem GNU, a Go/Rust możesz skompilować na serwerze i tylko przetestować."""
+programu (łatka, przebudowa, inna wersja), przeslij_program kopiuje go do maszyny i tam go zmieniasz."""
 
 
 def spakuj_wybrane(katalog: Path, sciezki: list[str], archiwum: Path) -> tuple[int, int]:
@@ -460,6 +489,26 @@ def srodowisko(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:  # noqa: 
     baza = {"strefa": args.strefa}
     op = args.operacja
     system = NAZWA_SYSTEMU[args.strefa]
+    if op == "wykaz":
+        wykaz = programy_serwera.wykaz_maszyny(args.strefa)
+        if wykaz is None:
+            raise ToolError(f"Nie ma wykazu maszyny {args.strefa} na tym serwerze.")
+        return ToolResult(data=wykaz, summary=f"Wykaz maszyny {system} ({wykaz['system']})")
+    if op == "instrukcja":
+        id_, tresc = programy_serwera.instrukcja_maszyny(args.strefa)
+        if not id_:
+            raise ToolError(f"Nie ma instrukcji maszyny {args.strefa} na tym serwerze.")
+        oznacz_poznana(ctx.run_id, args.strefa)
+        dane = {"strefa": args.strefa, "instrukcja": id_, "tresc": tresc[:MAX_INSTRUKCJI]}
+        if len(tresc) > MAX_INSTRUKCJI:
+            dane["ucieto"] = f"instrukcja ma {len(tresc)} znaków; pokazano pierwsze {MAX_INSTRUKCJI}"
+        return ToolResult(data=dane, summary=f"Instrukcja maszyny {system}")
+    if op not in BEZ_WEJSCIA and args.strefa not in poznane(ctx.run_id):
+        raise ToolError(
+            "Najpierw pobierz instrukcję maszyny: "
+            f"srodowisko(operacja='instrukcja', strefa='{args.strefa}'). "
+            "Instrukcję maszyny pobierasz obowiązkowo w zadaniu przed wejściem na nią; potem ponów operację."
+        )
     if op in ("instaluj", "uruchom", "dziennik", "ui") and args.strefa != "android":
         raise ToolError(f"Operacja {op} dotyczy strefy android.")
     if op == "stan":

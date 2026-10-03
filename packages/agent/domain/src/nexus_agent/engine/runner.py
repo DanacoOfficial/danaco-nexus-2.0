@@ -610,13 +610,14 @@ DZIEDZINY_PODAGENTA = "dziedziny-podagenta.json"
 
 
 def kontekst_podagenta() -> str:
-    """Odpowiedź hooka ``SubagentStart``: drzewo dziedzin programów jako dodatkowy kontekst podagenta.
+    """Odpowiedź hooka ``SubagentStart``: drzewo dziedzin programów i wykaz maszyn jako dodatkowy kontekst
+    podagenta.
 
     Pusty napis, gdy katalogu programów nie ma — hooka wtedy nie ma.
     """
     from nexus import programy_serwera
 
-    dziedziny = programy_serwera.dziedziny_dla_instrukcji()
+    dziedziny = programy_serwera.wiedza_dla_instrukcji()
     if not dziedziny:
         return ""
     wyjscie = {"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": dziedziny}}
