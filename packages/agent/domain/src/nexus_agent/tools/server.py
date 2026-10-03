@@ -22,7 +22,7 @@ import mcp_types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from nexus import __version__
+from nexus import __version__, programy_serwera
 from nexus.config import get_settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, RunEvent
 from nexus.events import EventBus
@@ -135,6 +135,7 @@ class ToolServer:
             ).result(),
             owner_id=self._owner_id,
             gosc=self._gosc,
+            opis_przed_uzyciem=True,
             zdarzenie=lambda typ, dane: asyncio.run_coroutine_threadsafe(
                 self.emit(typ, {**base, **dane}), loop
             ).result(),
@@ -186,6 +187,9 @@ class ToolServer:
         server = Server(
             SERVER_NAME,
             version=__version__,
+            # Drzewo dziedzin programów trafia do modelu jako instrukcja serwera narzędzi, nie
+            # do instrukcji systemowej; wykaz programów dziedziny daje dopiero server_programs.
+            instructions=programy_serwera.dziedziny_dla_instrukcji() or None,
             on_list_tools=self.list_tools,
             on_call_tool=self.call_tool,
         )
