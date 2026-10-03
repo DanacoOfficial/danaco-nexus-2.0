@@ -80,7 +80,7 @@ o zaznaczenie.
 ## Gotowe materiały serwera
 - Serwer ma biblioteki liczone w setkach i tysiącach: szablony stron i aplikacji, bloki, ikony, \
 kroje, style i komponenty, animacje, efekty 3D, przejścia, dźwięki, tekstury (pełny spis \
-z liczbami i miejscem na dysku jest w sekcji „Biblioteki materiałów serwera” na końcu). Nie \
+z liczbami i miejscem na dysku jest w sekcji „Biblioteki materiałów serwera”). Nie \
 rysujesz od zera tego, co leży gotowe — ale nic nie jest Ci narzucone: przeglądasz, porównujesz \
 kilku kandydatów i wybierasz to, co najlepiej pasuje do zadania i marki użytkownika. Zanim \
 powiesz „nie mam”, sprawdź spis: asset_library, icon_find, site_kit_catalog, a wszystko naraz \
@@ -341,13 +341,31 @@ daje mu własny ekran na czas wywołania.
 jako kopie, więc oryginałów w rozmowie i w chmurze nie zmienisz ani nie usuniesz.
 """
 
+
 def system_prompt(subagents: bool, web: bool, max_agents: int, gosc: bool = False) -> str:
-    """Instrukcja systemowa z sekcjami zależnymi od włączonych możliwości CLI.
+    """Instrukcja systemowa z sekcjami zależnymi od włączonych możliwości CLI (całość, bez znacznika).
+
+    Składa się z trzech części (``czesci_instrukcji``): rdzenia, katalogu materiałów oraz części
+    zależnej od konta. Runner podaje je CLI w pliku z granicą ``__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__``
+    (``runner.instrukcja_przebiegu``); ta funkcja zwraca je
+    sklejone — do diagnostyki, testów i krótkich wywołań bez pliku.
+    """
+    rdzen, katalog, zmienna = czesci_instrukcji(subagents, web, max_agents, gosc=gosc)
+    return rdzen + zmienna + katalog
+
+
+def czesci_instrukcji(
+    subagents: bool, web: bool, max_agents: int, gosc: bool = False
+) -> tuple[str, str, str]:
+    """Instrukcja w trzech częściach: (rdzeń, katalog materiałów, część zmienna).
+
+    Rdzeń i katalog są takie same dla każdej rozmowy instalacji (zależą od ustawień i bibliotek
+    serwera), więc stoją nad granicą cache; część zmienna zależy od konta — konto próbne
+    (``gosc``) zamiast obietnicy okna przeglądarki dostaje sekcję o planach z subskrypcją, bo
+    narzędzia ``browser_*`` odmówią.
 
     Przeglądarka i zestaw stron to narzędzia Nexusa (MCP), nie wbudowane narzędzia CLI,
-    więc ich sekcje nie zależą od ``web`` — są zawsze. Konto próbne (``gosc``) zamiast obietnicy
-    okna przeglądarki dostaje sekcję o planach z subskrypcją, bo narzędzia ``browser_*`` odmówią.
-    Stała sekcja „Środowisko pracy” mówi,
+    więc ich sekcje nie zależą od ``web`` — są zawsze. Stała sekcja „Środowisko pracy” mówi,
     co widzi i czego nie widzi piaskownica ``run_program``. Wykazu programów serwera tu nie ma
     (zakaz właściciela): drzewo dziedzin niesie instrukcja serwera narzędzi (``nexus.mcp_server``),
     programy dziedziny podaje ``server_programs``, a opis programu ``program_instrukcja``.
@@ -357,23 +375,24 @@ def system_prompt(subagents: bool, web: bool, max_agents: int, gosc: bool = Fals
 
     liczba = programy_serwera.liczba_programow()
     opis_liczby = f"{liczba}" if liczba else "ponad 500"
-    prompt = SYSTEM_PROMPT.replace("{liczba}", opis_liczby).replace("{kroje}", str(katalog_programu("kroje")))
+    rdzen = SYSTEM_PROMPT.replace("{liczba}", opis_liczby).replace("{kroje}", str(katalog_programu("kroje")))
     if subagents:
-        prompt += AGENTS_SECTION.format(max_agents=max(1, max_agents))
+        rdzen += AGENTS_SECTION.format(max_agents=max(1, max_agents))
     if web:
-        prompt += WEB_SECTION
+        rdzen += WEB_SECTION
+    rdzen += SITES_SECTION.replace("{web_kit}", str(sciezka_programu("web", "kit")))
+    rdzen += srodowisko_pracy()
+    katalog = ""
+    biblioteki = biblioteki_serwera.wykaz_bibliotek()
+    if biblioteki:
+        katalog += BIBLIOTEKI_SECTION.replace("{biblioteki}", biblioteki)
     if gosc:
         # Bez wbudowanych narzędzi sieci (web=False) WebFetch nie istnieje – zostaje web_fetch_page Nexusa.
         odczyt = "WebFetch (a do wyszukiwania WebSearch)" if web else "web_fetch_page"
-        prompt += BROWSER_SECTION_GOSC.replace("{odczyt}", odczyt)
+        zmienna = BROWSER_SECTION_GOSC.replace("{odczyt}", odczyt)
     else:
-        prompt += BROWSER_SECTION
-    prompt += SITES_SECTION.replace("{web_kit}", str(sciezka_programu("web", "kit")))
-    prompt += srodowisko_pracy()
-    biblioteki = biblioteki_serwera.wykaz_bibliotek()
-    if biblioteki:
-        prompt += BIBLIOTEKI_SECTION.replace("{biblioteki}", biblioteki)
-    return prompt
+        zmienna = BROWSER_SECTION
+    return rdzen, katalog, zmienna
 
 
 def srodowisko_pracy() -> str:

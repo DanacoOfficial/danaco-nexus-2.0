@@ -198,7 +198,10 @@ async def test_cli_run_with_mcp_tool(tmp_path: Path, monkeypatch: pytest.MonkeyP
     (invocation,) = calls(log)
     args = invocation["args"]
     assert invocation["token"] == "token-testowy" and not invocation["api_key_present"]
-    assert invocation["config_dir"] == str(settings.claude_profile_dir)
+    # Każde konto Nexusa ma własny katalog konfiguracji CLI i katalog sesji (G16).
+    konto = f"k{ADMIN_OWNER.hex}"
+    assert invocation["config_dir"] == str(settings.claude_profile_dir / "konta" / konto)
+    assert invocation["project_dir_name"] == konto
     assert args[args.index("--session-id") + 1] == conversation.claude_session_id
     assert "--resume" not in args and "--strict-mcp-config" in args
     assert f"file_id: {file_id}" in invocation["prompt"]
@@ -541,7 +544,7 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
 
     (invocation,) = calls(log)
     args = invocation["args"]
-    agents = json.loads(args[args.index("--agents") + 1])
+    agents = json.loads(invocation["pliki"]["--agents"])
     assert "Agent" not in agents["pomocnik"]["tools"]
     assert "mcp__nexus__create_archive" in agents["pomocnik"]["tools"]
     assert "--forward-subagent-text" in args
@@ -567,8 +570,8 @@ async def test_code_mode_runs_in_project_directory(tmp_path: Path, monkeypatch: 
     assert Path(invocation["cwd"]).resolve() == project.resolve()
     assert invocation["git_author"] == settings.kod_git_name
     assert args[args.index("--permission-mode") + 1] == "acceptEdits"
-    assert args[args.index("--add-dir") + 1] == str(project)
-    assert "sesja programistyczna" in args[args.index("--append-system-prompt") + 1]
+    assert "--add-dir" not in args
+    assert "sesja programistyczna" in invocation["pliki"]["--append-system-prompt-file"]
     assert "Bash" in args[args.index("--tools") + 1].split(",")
 
     # Usunięty projekt: zadanie kończy się czytelnym błędem.
