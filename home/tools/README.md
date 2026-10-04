@@ -1,7 +1,7 @@
-# nexus-home/foundation/home/openapi
+# nexus-home/home/tools
 
 ## Cel
-Opis API Nexus Home generowany z kodu (`architektura-nexus.md` zał. A.1.1).
+Skrypty deweloperskie, budowy i pakowania, bez logiki produkcyjnej.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

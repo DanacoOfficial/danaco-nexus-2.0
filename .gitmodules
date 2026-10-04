@@ -1,79 +1,79 @@
 [submodule "apps/identity"]
-	path = foundation/identity
+	path = identity
 	url = https://github.com/DanacoGroup/nexus-identity.git
 [submodule "apps/platform"]
-	path = foundation/platform
+	path = platform
 	url = https://github.com/DanacoGroup/nexus-platform.git
 [submodule "apps/billing"]
-	path = foundation/billing
+	path = billing
 	url = https://github.com/DanacoGroup/nexus-billing.git
 [submodule "packages/design"]
-	path = foundation/design
+	path = design
 	url = https://github.com/DanacoGroup/nexus-design.git
 [submodule "apps/website"]
-	path = foundation/website
+	path = website
 	url = https://github.com/DanacoGroup/nexus-website.git
 [submodule "apps/mail"]
-	path = free/mail
+	path = mail
 	url = https://github.com/DanacoGroup/nexus-mail.git
 [submodule "apps/one"]
-	path = free/one
+	path = one
 	url = https://github.com/DanacoGroup/nexus-one.git
 	branch = nexus-2
 [submodule "apps/cloud"]
-	path = free/cloud
+	path = cloud
 	url = https://github.com/DanacoGroup/nexus-cloud.git
 [submodule "apps/photos"]
-	path = free/photos
+	path = photos
 	url = https://github.com/DanacoGroup/nexus-photos.git
 [submodule "apps/calendar"]
-	path = free/calendar
+	path = calendar
 	url = https://github.com/DanacoGroup/nexus-calendar.git
 [submodule "apps/contacts"]
-	path = free/contacts
+	path = contacts
 	url = https://github.com/DanacoGroup/nexus-contacts.git
 [submodule "apps/password"]
-	path = free/password
+	path = password
 	url = https://github.com/DanacoGroup/nexus-password.git
 [submodule "apps/wallet"]
-	path = free/wallet
+	path = wallet
 	url = https://github.com/DanacoGroup/nexus-wallet.git
 [submodule "apps/chat"]
-	path = free/chat
+	path = chat
 	url = https://github.com/DanacoGroup/nexus-chat.git
 [submodule "apps/search"]
-	path = free/search
+	path = search
 	url = https://github.com/DanacoGroup/nexus-search.git
 [submodule "apps/agent"]
-	path = premium/agent
+	path = agent
 	url = https://github.com/DanacoGroup/nexus-agent.git
 [submodule "apps/ai"]
-	path = premium/ai
+	path = ai
 	url = https://github.com/DanacoGroup/nexus-ai.git
 [submodule "apps/memory"]
-	path = premium/memory
+	path = memory
 	url = https://github.com/DanacoGroup/nexus-memory.git
 [submodule "apps/workspace"]
-	path = premium/workspace
+	path = workspace
 	url = https://github.com/DanacoGroup/nexus-workspace.git
 [submodule "apps/agents"]
-	path = premium/agents
+	path = agents
 	url = https://github.com/DanacoGroup/nexus-agents.git
 [submodule "apps/builder"]
-	path = premium/builder
+	path = builder
 	url = https://github.com/DanacoGroup/nexus-builder.git
 [submodule "apps/studio"]
-	path = premium/studio
+	path = studio
 	url = https://github.com/DanacoGroup/nexus-studio.git
 [submodule "apps/video"]
-	path = premium/video
+	path = video
 	url = https://github.com/DanacoGroup/nexus-video.git
 [submodule "apps/audio"]
-	path = premium/audio
+	path = audio
 	url = https://github.com/DanacoGroup/nexus-audio.git
 [submodule "apps/mobile"]
-	path = clients/mobile
+	path = mobile
 	url = https://github.com/DanacoGroup/nexus-mobile.git
 [submodule "apps/desktop"]
-	path = clients/desktop
+	path = desktop
 	url = https://github.com/DanacoGroup/nexus-desktop.git

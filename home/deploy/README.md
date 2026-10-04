@@ -1,4 +1,4 @@
-# nexus-home/foundation/home/deploy
+# nexus-home/home/deploy
 
 ## Cel
 Szablony jednostek systemd i wpis rejestru składników (renderuje `nexus-platform`).

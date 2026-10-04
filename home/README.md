@@ -1,4 +1,4 @@
-# nexus-home/foundation/home
+# nexus-home/home
 
 ## Cel
 Własny kod Nexus Home: panel konta, logowanie, plan, powłoka i rejestr aplikacji (`architektura-home.md`). Układ według zał. A.13: `apps/home-web`, `apps/home-login`, `apps/home-api`, `packages/`, `openapi/`, `contracts/`, `migrations/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`.

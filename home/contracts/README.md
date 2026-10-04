@@ -1,7 +1,7 @@
-# nexus-home/foundation/home/docs
+# nexus-home/home/contracts
 
 ## Cel
-Dokumentacja: `adr/`, `pomoc/`, runbook.
+Kontrakty zdarzeń i oczekiwań Nexus Home (`rozwiazania/11-r11.md` R2).
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

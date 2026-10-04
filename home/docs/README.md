@@ -1,7 +1,7 @@
-# nexus-home/foundation/home/tools
+# nexus-home/home/docs
 
 ## Cel
-Skrypty deweloperskie, budowy i pakowania, bez logiki produkcyjnej.
+Dokumentacja: `adr/`, `pomoc/`, runbook.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

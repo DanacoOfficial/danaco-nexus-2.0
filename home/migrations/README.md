@@ -1,7 +1,7 @@
-# nexus-home/foundation/home/packages
+# nexus-home/home/migrations
 
 ## Cel
-Biblioteki Nexus Home (system projektowy jest w `foundation/design`).
+Migracje bazy Nexus Home z fazą `expand` / `contract` / `data`.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

@@ -1,7 +1,7 @@
-# nexus-home/foundation/home/config
+# nexus-home/home/packages
 
 ## Cel
-Dane deklaratywne bez kodu, walidowane schematem w bramce.
+Biblioteki Nexus Home (system projektowy jest w `design/`).
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

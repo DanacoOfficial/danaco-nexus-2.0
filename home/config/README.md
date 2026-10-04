@@ -1,7 +1,7 @@
-# nexus-home/foundation/home/apps
+# nexus-home/home/config
 
 ## Cel
-Programy Nexus Home: `home-web`, `home-login`, `home-api`.
+Dane deklaratywne bez kodu, walidowane schematem w bramce.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.
