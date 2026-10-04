@@ -1,7 +1,7 @@
-# nexus-home/home/apps
+# nexus-home/nexus-home-app/migrations
 
 ## Cel
-Programy Nexus Home: `home-web`, `home-login`, `home-api`.
+Migracje bazy Nexus Home z fazą `expand` / `contract` / `data`.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

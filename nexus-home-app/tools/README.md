@@ -1,7 +1,7 @@
-# nexus-home/home/deploy
+# nexus-home/nexus-home-app/tools
 
 ## Cel
-Szablony jednostek systemd i wpis rejestru składników (renderuje `nexus-platform`).
+Skrypty deweloperskie, budowy i pakowania, bez logiki produkcyjnej.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

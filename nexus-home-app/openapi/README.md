@@ -1,7 +1,7 @@
-# nexus-home/home/tests
+# nexus-home/nexus-home-app/openapi
 
 ## Cel
-Testy przekrojowe: `contract/`, `e2e/`, `integration/`, `vectors/`.
+Opis API Nexus Home generowany z kodu (`architektura-nexus.md` zał. A.1.1).
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

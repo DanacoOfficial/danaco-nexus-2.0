@@ -1,7 +1,7 @@
-# nexus-home/home/docs
+# nexus-home/nexus-home-app/apps
 
 ## Cel
-Dokumentacja: `adr/`, `pomoc/`, runbook.
+Programy Nexus Home: `home-web`, `home-login`, `home-api`.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

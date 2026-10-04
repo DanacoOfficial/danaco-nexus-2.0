@@ -1,7 +1,7 @@
-# nexus-home/home/packages
+# nexus-home/nexus-home-app/deploy
 
 ## Cel
-Biblioteki Nexus Home (system projektowy jest w `design/`).
+Szablony jednostek systemd i wpis rejestru składników (renderuje `nexus-platform`).
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

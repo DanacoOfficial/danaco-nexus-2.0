@@ -1,7 +1,7 @@
-# nexus-home/home/tools
+# nexus-home/nexus-home-app/config
 
 ## Cel
-Skrypty deweloperskie, budowy i pakowania, bez logiki produkcyjnej.
+Dane deklaratywne bez kodu, walidowane schematem w bramce.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

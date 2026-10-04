@@ -1,7 +1,7 @@
-# nexus-home/home/openapi
+# nexus-home/nexus-home-app/contracts
 
 ## Cel
-Opis API Nexus Home generowany z kodu (`architektura-nexus.md` zał. A.1.1).
+Kontrakty zdarzeń i oczekiwań Nexus Home (`rozwiazania/11-r11.md` R2).
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

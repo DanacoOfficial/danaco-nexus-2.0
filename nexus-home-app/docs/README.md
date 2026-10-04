@@ -1,7 +1,7 @@
-# nexus-home/home/migrations
+# nexus-home/nexus-home-app/docs
 
 ## Cel
-Migracje bazy Nexus Home z fazą `expand` / `contract` / `data`.
+Dokumentacja: `adr/`, `pomoc/`, runbook.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

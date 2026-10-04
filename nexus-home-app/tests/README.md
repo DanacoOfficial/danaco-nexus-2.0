@@ -1,7 +1,7 @@
-# nexus-home/home/config
+# nexus-home/nexus-home-app/tests
 
 ## Cel
-Dane deklaratywne bez kodu, walidowane schematem w bramce.
+Testy przekrojowe: `contract/`, `e2e/`, `integration/`, `vectors/`.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.
