@@ -1,6 +1,6 @@
 # nexus-desktop
 
-Aplikacja „Nexus” na komputer (Tauri 2). Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `desktop/`.
+Aplikacja „Nexus” na komputer (Tauri 2). Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `nexus-desktop/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/rozwiazania/09-r09.md` i kroków planu `/danaco/nexus/materialy/nexus-2/rozwiazania/09-r09.md`.
