@@ -922,7 +922,7 @@ def session_tools(settings: Settings, options: RunOptions) -> list[str]:
     """Wbudowane narzędzia CLI dostępne w sesji (``--tools``); podagenci dziedziczą ten zestaw."""
     tools = ["ToolSearch"]
     if settings.claude_subagents:
-        tools.append("Agent")
+        tools += ["Agent", "Workflow"]
     if settings.claude_web_tools:
         tools += WEB_TOOLS
     if options.mode == "code" and options.workspace is not None:
@@ -935,7 +935,7 @@ def agent_definitions(settings: Settings, options: RunOptions) -> dict[str, Any]
     from nexus.tools import registry
 
     tools = [f"{MCP_PREFIX}{name}" for name in registry.agent_names()]
-    tools += [tool for tool in session_tools(settings, options) if tool != "Agent"]
+    tools += [tool for tool in session_tools(settings, options) if tool not in ("Agent", "Workflow")]
     definition: dict[str, Any] = {
         "description": (
             "Podagent Danaco Nexus do wydzielonej części zadania: praca na plikach narzędziami "
@@ -975,7 +975,7 @@ def build_command(
         pliki = przygotuj_pliki(settings, options, mcp_config_path.parent)
     tools = session_tools(settings, options)
     code = "Bash" in tools
-    allowed = [*ALLOWED_TOOLS, *(tool for tool in tools if tool in ("Agent", *WEB_TOOLS))]
+    allowed = [*ALLOWED_TOOLS, *(tool for tool in tools if tool in ("Agent", "Workflow", *WEB_TOOLS))]
     enabled = set(tools) | (AGENT_TOOLS if "Agent" in tools else set())
     disallowed = [tool for tool in DISALLOWED_TOOLS if tool not in enabled]
     if "Agent" in tools:

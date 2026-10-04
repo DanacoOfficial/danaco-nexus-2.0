@@ -548,7 +548,7 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
     assert "Agent" not in agents["pomocnik"]["tools"]
     assert "mcp__nexus__create_archive" in agents["pomocnik"]["tools"]
     assert "--forward-subagent-text" in args
-    assert args[args.index("--tools") + 1] == "ToolSearch,Agent,WebSearch,WebFetch"
+    assert args[args.index("--tools") + 1] == "ToolSearch,Agent,Workflow,WebSearch,WebFetch"
 
 
 async def test_code_mode_runs_in_project_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
