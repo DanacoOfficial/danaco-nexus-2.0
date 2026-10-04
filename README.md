@@ -1,6 +1,6 @@
 # nexus-photos
 
-Nexus Photos: zdjęcia, albumy, miniatury. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `free/photos/`.
+Nexus Photos: zdjęcia, albumy, miniatury. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `photos/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-photos.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-photos.md`.
