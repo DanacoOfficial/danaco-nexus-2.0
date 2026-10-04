@@ -1,6 +1,6 @@
 # nexus-mobile
 
-Aplikacja „Nexus” na Androida i iOS (Capacitor), zakup w aplikacji. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `mobile/`.
+Aplikacja „Nexus” na Androida i iOS (Capacitor), zakup w aplikacji. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `nexus-mobile/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/rozwiazania/09-r09.md` i kroków planu `/danaco/nexus/materialy/nexus-2/rozwiazania/09-r09.md`.
