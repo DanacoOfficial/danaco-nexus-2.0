@@ -1,6 +1,6 @@
 # nexus-calendar
 
-Nexus Calendar: kalendarze, zadania, notatki. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `apps/calendar/`.
+Nexus Calendar: kalendarze, zadania, notatki. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `free/calendar/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-calendar.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-calendar.md`.
