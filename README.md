@@ -1,6 +1,6 @@
 # nexus-mail
 
-Nexus Mail: poczta, webmail, Stalwart. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `free/mail/`.
+Nexus Mail: poczta, webmail, Stalwart. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `mail/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-mail.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-mail.md`.
