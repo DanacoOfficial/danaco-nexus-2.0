@@ -1,6 +1,6 @@
 # nexus-cloud
 
-Nexus Cloud: pliki, udostępnianie, dysk z gośćmi. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `free/cloud/`.
+Nexus Cloud: pliki, udostępnianie, dysk z gośćmi. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `cloud/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-cloud.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-cloud.md`.
