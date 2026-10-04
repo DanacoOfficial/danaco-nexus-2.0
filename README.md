@@ -1,6 +1,6 @@
 # nexus-design
 
-System projektowy: tokeny, komponenty, powłoka aplikacji, znaki. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `packages/design/`.
+System projektowy: tokeny, komponenty, powłoka aplikacji, znaki. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `foundation/design/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-design.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-design.md`.
