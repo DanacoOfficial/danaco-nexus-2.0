@@ -1,6 +1,6 @@
 # nexus-ai
 
-Nexus AI: czat, głos, analiza plików, OCR, tłumaczenie. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `premium/ai/`.
+Nexus AI: czat, głos, analiza plików, OCR, tłumaczenie. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `ai/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-ai.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-ai.md`.
