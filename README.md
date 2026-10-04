@@ -1,6 +1,6 @@
 # nexus-chat
 
-Nexus Chat: rozmowy, pokoje, przekaz plików. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `chat/`.
+Nexus Chat: rozmowy, pokoje, przekaz plików. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `nexus-chat/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-chat.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-chat.md`.
