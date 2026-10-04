@@ -1,4 +1,4 @@
-# nexus-home/tests
+# nexus-home/foundation/home/tests
 
 ## Cel
 Testy przekrojowe: `contract/`, `e2e/`, `integration/`, `vectors/`.

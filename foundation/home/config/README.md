@@ -1,7 +1,7 @@
-# nexus-home/packages
+# nexus-home/foundation/home/config
 
 ## Cel
-Biblioteki Nexus Home i podmoduł `design` (repozytorium `nexus-design`).
+Dane deklaratywne bez kodu, walidowane schematem w bramce.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

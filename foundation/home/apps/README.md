@@ -1,7 +1,7 @@
-# nexus-home/tools
+# nexus-home/foundation/home/apps
 
 ## Cel
-Skrypty deweloperskie, budowy i pakowania, bez logiki produkcyjnej.
+Programy Nexus Home: `home-web`, `home-login`, `home-api`.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

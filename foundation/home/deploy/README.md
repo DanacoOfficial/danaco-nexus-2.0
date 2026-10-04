@@ -1,7 +1,7 @@
-# nexus-home/openapi
+# nexus-home/foundation/home/deploy
 
 ## Cel
-Opis API Nexus Home generowany z kodu (`architektura-nexus.md` zał. A.1.1).
+Szablony jednostek systemd i wpis rejestru składników (renderuje `nexus-platform`).
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

@@ -1,7 +1,7 @@
-# nexus-home/contracts
+# nexus-home/foundation/home/packages
 
 ## Cel
-Kontrakty zdarzeń i oczekiwań Nexus Home (`rozwiazania/11-r11.md` R2).
+Biblioteki Nexus Home (system projektowy jest w `foundation/design`).
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

@@ -1,7 +1,7 @@
-# nexus-home/docs
+# nexus-home/foundation/home/openapi
 
 ## Cel
-Dokumentacja: `adr/`, `pomoc/`, runbook.
+Opis API Nexus Home generowany z kodu (`architektura-nexus.md` zał. A.1.1).
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.

@@ -1,7 +1,7 @@
-# nexus-home/apps
+# nexus-home/foundation/home/docs
 
 ## Cel
-Programy Nexus Home (`home-web`, `home-login`, `home-api`) i podmoduły repozytoriów składników (`<id>` = nazwa repozytorium bez `nexus-`).
+Dokumentacja: `adr/`, `pomoc/`, runbook.
 
 ## Kto korzysta
 Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.
