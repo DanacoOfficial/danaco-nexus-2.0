@@ -1,6 +1,6 @@
 # nexus-identity
 
-Tożsamość: konta, logowanie OIDC, sesje, urządzenia, MFA, organizacje. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `identity/`.
+Tożsamość: konta, logowanie OIDC, sesje, urządzenia, MFA, organizacje. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `nexus-identity/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-tozsamosc.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-tozsamosc.md`.
