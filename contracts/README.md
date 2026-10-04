@@ -1,4 +1,4 @@
-# nexus-home/kontrakty
+# nexus-home/contracts
 
 ## Cel
 Kontrakty zdarzeń i oczekiwań Nexus Home (`rozwiazania/11-r11.md` R2).

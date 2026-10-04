@@ -15,7 +15,7 @@ Agenci orkiestracji Nexus 2.0, potok `nexus-platform`, właściciel.
 | `.gitmodules` | lista podmodułów | git | tak |
 | `apps/` | programy Nexus Home i podmoduły składników | kroki planu | tak |
 | `packages/` | biblioteki Nexus Home i podmoduł `design` | kroki planu | tak |
-| `openapi/`, `kontrakty/`, `migracje/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/` | części repozytorium według zał. A.13 (opis w `README.md` każdego katalogu) | kroki planu | tak |
+| `openapi/`, `contracts/`, `migrations/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/` | części repozytorium według zał. A.13 (opis w `README.md` każdego katalogu) | kroki planu | tak |
 | `apps/identity/` | Tożsamość: konta, logowanie OIDC, sesje, urządzenia, MFA, organizacje (repozytorium `nexus-identity`) | podmoduł git | tak |
 | `apps/platform/` | Platforma: potok wydań, bramka, rejestr artefaktów, środowiska, kontrakty wspólne, panel operatora (repozytorium `nexus-platform`) | podmoduł git | tak |
 | `apps/billing/` | Płatności i uprawnienia: plany, Stripe, Google Play, App Store, kredyty, limity (repozytorium `nexus-billing`) | podmoduł git | tak |

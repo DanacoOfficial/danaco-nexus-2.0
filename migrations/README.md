@@ -1,4 +1,4 @@
-# nexus-home/migracje
+# nexus-home/migrations
 
 ## Cel
 Migracje bazy Nexus Home z fazą `expand` / `contract` / `data`.
