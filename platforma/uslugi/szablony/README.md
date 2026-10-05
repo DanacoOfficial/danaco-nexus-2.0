@@ -14,6 +14,7 @@ Szablony jednostek systemd serwera ns341156 (monolit Nexus AI i usługi wspólne
 | `danaco-nexus-*.timer.szablon` | zegary chmury, kontroli cyklicznej i raportu marży | krok `platforma.E10` | tak |
 | `danaco-nexus.target.szablon` | cel uruchamiający usługi Nexusa | krok `platforma.E10` | tak |
 | `danaco-powiadom@.service.szablon` | powiadomienie e-mail o awarii jednostki | krok `platforma.E10` | tak |
+| `valkey-ekosystem/` | szablon konfiguracji instancji Valkey z plikiem ACL (ekosystem Nexus 2.0) | krok `platforma.E13` | tak |
 | `konfiguracje/` | szablony plików usług (symbole `{{NAZWA}}`) | krok `platforma.E10` | tak |
 
 ## Sprzątanie

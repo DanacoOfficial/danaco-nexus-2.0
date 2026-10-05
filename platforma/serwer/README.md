@@ -26,6 +26,10 @@ Renderery z `uslugi/`, instalator serwera, `doctor` (kontrole `sekrety` i `sumy 
 | `sumy_programow.py` | `python -m serwer.sumy_programow`: sumy zainstalowanych plików względem znacznika i blokady | krok `platforma.E11` | tak |
 | `konta.py` | plan kont i grup z rejestru, rozbieżności, polecenia `groupadd`, `useradd`, `usermod` | krok `platforma.E11` | tak |
 | `ustawienia.py` | render `tmpfiles.d` gniazd i `sysctl` (`90-danaco-nexus.conf`) | krok `platforma.E11` | tak |
+| `valkey_acl.py` | `python -m serwer.valkey_acl hasla\|render\|kontrola\|zaladuj`: hasła użytkowników Valkey, `users.acl` ze skrótów haseł, kontrola `valkey acl`, `ACL LOAD` | krok `platforma.E13` | tak |
+| `valkey_acl_kontrola.py` | kontrola `valkey acl`: `default` wyłączony, prefiksy kluczy i kanałów, skróty haseł, prawa gniazda, `NOAUTH` na `PING` | krok `platforma.E13` | tak |
+| `valkey_klient.py` | minimalny klient RESP2 przez gniazdo uniksowe (hasło tylko przez AUTH) | krok `platforma.E13` | tak |
+| `wartosci-valkey-produkcja.env`, `wartosci-valkey-przedsionki.env` | wartości szablonu `uslugi/szablony/valkey-ekosystem/valkey.conf.szablon` instancji wspólnych | krok `platforma.E13` | tak |
 | `potok/` | konta potoku i runnerów, sudoers, tabela nftables (opis w `potok/README.md`) | krok `platforma.E29` | tak |
 | `bledy.py` | wyjątki i kody wyjścia (1 błąd, 2 argumenty i blokada, 3 suma) | krok `platforma.E11` | tak |
 
@@ -35,6 +39,12 @@ Renderery z `uslugi/`, instalator serwera, `doctor` (kontrole `sekrety` i `sumy 
 - `python -m serwer.instaluj potok [--wykonaj]` zakłada konta potoku (UID 1400–1405), sudoers `danaco-nexus-potok` i tabelę nftables runnerów (root).
 - `python -m serwer.instaluj ustawienia [--katalog-etc /etc] [--aktywuj]` zapisuje `tmpfiles.d/danaco-nexus-gniazda.conf` i `sysctl.d/90-danaco-nexus.conf`.
 - `python -m serwer.sumy_programow` kończy się kodem 1 przy rozbieżności; niezainstalowane programy są tylko wymienione.
+
+- `python -m serwer.valkey_acl hasla INSTANCJA [--wykonaj]` zakłada brakujące hasła (48 znaków szesnastkowych): użytkowników z `<srod>/<id>/sekrety/valkey-haslo` i administratora instancji z `wspolne/sekrety/valkey-admin-<instancja>`; istniejących nie zmienia. Instancje: `produkcja` (środowisko `produkcja`) i `przedsionki` (`test` i `przedsionek`).
+- `python -m serwer.valkey_acl render INSTANCJA [-o PLIK] [--sprawdz] [--grupa GRUPA]` zapisuje `wspolne/<instancja>/valkey/users.acl` (0640): `user default off`, administrator `nexus_admin` bez kluczy i kanałów (tylko `ACL LOAD`), użytkownik składnika z `~<prefiks><id>:*`, `&<prefiks><id>.*` i poleceniami `+@all -@admin -@dangerous`. W pliku są wyłącznie skróty SHA-256; plik nie może zawierać komentarzy (Valkey odrzuca taki plik przy starcie).
+- `python -m serwer.valkey_acl kontrola INSTANCJA [--plik PLIK] [--gniazdo GNIAZDO]` to kontrola `valkey acl` (kod 1 przy problemie); z `--gniazdo` sprawdza też prawa gniazda (najwyżej 0770) i `NOAUTH` na `PING`.
+- `python -m serwer.valkey_acl zaladuj INSTANCJA --gniazdo GNIAZDO` wykonuje `ACL LOAD` jako administrator. Rotacja hasła składnika: `serwer.sekrety rotuj <id> valkey-haslo --srodowisko <srod>`, `render`, `zaladuj`, restart `target` składnika.
+- Konfiguracja instancji: `python -m uslugi.renderuj konfiguracja uslugi/szablony/valkey-ekosystem/valkey.conf.szablon -w serwer/wartosci-valkey-<instancja>.env -o <valkey.conf>`. Jednostki instancji (`danaco-nexus-valkey-przedsionki` w kroku `platforma.E14`) przekazują hasła przez `LoadCredential`; serwer czyta tylko skróty z `users.acl`.
 
 ## Wymiana wersji programu
 Zmiana wersji to zmiana wpisu w `programy.lock.json` przez PR: nowy adres, rozmiar i SHA-256 obliczone z pobranego archiwum (przy sumie wydawcy — porównane z nią). Programu bez sumy wydawcy (`languagetool`) nie wolno przypiąć bez własnego obliczenia sumy.

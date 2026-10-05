@@ -27,6 +27,9 @@ Bramka repozytorium, agenci budowy Nexus 2.0.
 | `test_sumy_programow.py` | kontrola sum zainstalowanych programów | krok `platforma.E11` | tak |
 | `test_konta.py` | plan kont i grup z rejestru, polecenia, rozbieżności | krok `platforma.E11` | tak |
 | `test_ustawienia.py` | tmpfiles.d gniazd, sysctl, polecenia `konta` i `ustawienia` | krok `platforma.E11` | tak |
+| `test_valkey_acl.py` | użytkownicy ACL z rejestru, prefiksy, skróty haseł, kontrola `valkey acl` | krok `platforma.E13` | tak |
+| `test_valkey_acl_polecenie.py` | polecenie `python -m serwer.valkey_acl` i konfiguracja instancji z plików wartości | krok `platforma.E13` | tak |
+| `test_valkey_instancja.py` | prawdziwy `valkey-server` z `users.acl`: `NOAUTH`, `NOPERM`, `ACL LOAD` (pomijany bez `valkey-server` w PATH) | krok `platforma.E13` | tak |
 | `wzorce/` | wzorce renderu serwera ns341156 | krok `platforma.E10` | tak |
 
 ## Sprzątanie
