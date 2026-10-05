@@ -33,6 +33,13 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `test_valkey_acl.py` | użytkownicy ACL z rejestru, prefiksy, skróty haseł, kontrola `valkey acl` | krok `platforma.E13` | tak |
 | `test_valkey_acl_command.py` | polecenie `python -m server.valkey_acl` i konfiguracja instancji z plików wartości | krok `platforma.E13` | tak |
 | `test_valkey_instance.py` | prawdziwy `valkey-server` z `users.acl`: `NOAUTH`, `NOPERM`, `ACL LOAD` (pomijany bez `valkey-server` w PATH) | krok `platforma.E13` | tak |
+| `sandbox_cluster.py` | prawdziwy klaster PostgreSQL 18 na gnieździe w katalogu tymczasowym (pomijany bez programów PostgreSQL) | krok `platforma.E12` | tak |
+| `test_database_access.py` | klastry, nazwy ról i baz z rejestru (tabela 5.1.1), `pg_hba` i `pg_ident` | krok `platforma.E12` | tak |
+| `test_database_sql.py` | zakładanie ról i baz na klastrze próbnym: odmowy `pg_hba`, prawa DML i DDL | krok `platforma.E12` | tak |
+| `test_database_check.py` | kontrola `rola bazy` na klastrze próbnym | krok `platforma.E12` | tak |
+| `test_database_command.py` | polecenie `python -m server.database` | krok `platforma.E12` | tak |
+| `test_database_transfer.py` | przeniesienie baz monolitu między dwoma klastrami próbnymi | krok `platforma.E12` | tak |
+| `test_staging_cluster_unit.py` | jednostka klastra PostgreSQL przedsionków: konto, gniazda, ścieżki i limity | krok `platforma.E12` | tak |
 | `test_pipeline_accounts.py` | konta i grupy potoku, sudoers `danaco-nexus-pipeline`, tabela nftables runnerów, polecenie `potok` instalatora | krok `platforma.E29` | tak |
 | `reference/` | wzorce renderu serwera ns341156 | krok `platforma.E10` | tak |
 

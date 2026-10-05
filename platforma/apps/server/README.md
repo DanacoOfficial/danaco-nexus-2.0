@@ -30,6 +30,14 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `valkey_acl_check.py` | kontrola `valkey acl`: `default` wyłączony, prefiksy kluczy i kanałów, skróty haseł, prawa gniazda, `NOAUTH` na `PING` | krok `platforma.E13` | tak |
 | `valkey_client.py` | minimalny klient RESP2 przez gniazdo uniksowe (hasło tylko przez AUTH) | krok `platforma.E13` | tak |
 | `values-valkey-production.env`, `values-valkey-staging.env` | wartości szablonu `apps/services/templates/valkey-ecosystem/valkey.conf.template` instancji wspólnych | krok `platforma.E13` | tak |
+| `database.py` | `python -m server.database render\|create\|check\|transfer`: `pg_hba.conf` i `pg_ident.conf` z rejestru, role i bazy składnika, kontrola `rola bazy`, przeniesienie baz przedsionka monolitu (domyślnie sam plan) | krok `platforma.E12` | tak |
+| `database_clusters.py` | klastry PostgreSQL 5433 i 5434, bazy składników z rejestru, bazy monolitu przenoszone do klastra przedsionków | krok `platforma.E12` | tak |
+| `database_access.py` | render `pg_hba.conf` i `pg_ident.conf` (mapa konto → rola, brak wpisu = odmowa) | krok `platforma.E12` | tak |
+| `database_sql.py` | zakładanie ról i baz bez superużytkownika, schemat `app`, prawa DML dla roli aplikacji i DDL dla roli migracji | krok `platforma.E12` | tak |
+| `database_psql.py` | wywołania `psql` przez gniazdo uniksowe | krok `platforma.E12` | tak |
+| `database_check.py` | kontrola `rola bazy`: superużytkownicy, uprawnienia, role i bazy poza rejestrem, reguły `pg_hba` | krok `platforma.E12` | tak |
+| `database_transfer.py` | przeniesienie baz `nexus_przedsionek` i `nextcloud_test` między klastrami (`pg_dump`, `pg_restore`, porównanie liczby wierszy) | krok `platforma.E12` | tak |
+| `values-postgres-staging.env` | wartości szablonu jednostki klastra PostgreSQL przedsionków (bez sekretów) | krok `platforma.E12` | tak |
 | `apps/pipeline/` | konta potoku i runnerów, sudoers, tabela nftables (opis w `apps/pipeline/README.md`) | krok `platforma.E29` | tak |
 | `errors.py` | wyjątki i kody wyjścia (1 błąd, 2 argumenty i blokada, 3 suma) | krok `platforma.E11` | tak |
 
@@ -40,6 +48,11 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 - `python -m server.install registry [--wykonaj]` zakłada katalogi rejestru wydań i skrzynki przyjęć pod `/danaco-projects/nexus-home`, dziennik zdarzeń tylko do dopisywania i jednostki przyjęcia `danaco-nexus-releases-intake*` (root).
 - `python -m server.install ustawienia [--katalog-etc /etc] [--aktywuj]` zapisuje `tmpfiles.d/danaco-nexus-sockets.conf` i `sysctl.d/90-danaco-nexus.conf`.
 - `python -m server.program_checksums` kończy się kodem 1 przy rozbieżności; niezainstalowane programy są tylko wymienione.
+
+- `python -m server.database render [--cluster production|staging] --to KATALOG [--check]` zapisuje `pg_hba.conf` i `pg_ident.conf` (0640) z rejestru; z `--check` niczego nie zapisuje i kończy się kodem 1 przy różnicy.
+- `python -m server.database create ID --environment ŚRODOWISKO [--no-sudo]` zakłada role (`LOGIN NOSUPERUSER`, bez `CREATEDB`, `CREATEROLE`, `REPLICATION`, `BYPASSRLS`), bazę, prawa połączenia i schemat `app`; ponowne wywołanie niczego nie psuje.
+- `python -m server.database check [--cluster …] [--no-sudo]` to kontrola `rola bazy` (kod 1 przy problemie).
+- `python -m server.database transfer --source-socket-dir KATALOG --source-port PORT --source-role ROLA [--source-account KONTO] [--execute]` bez `--execute` wypisuje sam plan; z `--execute` odtwarza `nexus_przedsionek` i `nextcloud_test` w klastrze przedsionków i porównuje liczby wierszy. Źródło jest tylko czytane.
 
 - `python -m server.valkey_acl hasla INSTANCJA [--wykonaj]` zakłada brakujące hasła (48 znaków szesnastkowych): użytkowników z `environments/<środowisko>/<id>/secrets/valkey-haslo` i administratora instancji z `environments/<production|staging>/shared/secrets/valkey-admin`; istniejących nie zmienia. Instancje: `produkcja` (środowisko `produkcja`) i `przedsionki` (`test` i `przedsionek`).
 - `python -m server.valkey_acl render INSTANCJA [-o PLIK] [--sprawdz] [--grupa GRUPA]` zapisuje `environments/<production|staging>/shared/valkey/users.acl` (0640): `user default off`, administrator `nexus_admin` bez kluczy i kanałów (tylko `ACL LOAD`), użytkownik składnika z `~<prefiks><id>:*`, `&<prefiks><id>.*` i poleceniami `+@all -@admin -@dangerous`. W pliku są wyłącznie skróty SHA-256; plik nie może zawierać komentarzy (Valkey odrzuca taki plik przy starcie).
