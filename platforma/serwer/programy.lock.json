@@ -1,0 +1,193 @@
+{
+  "schemat": 1,
+  "programy": [
+    {
+      "nazwa": "valkey",
+      "wersja": "9.1.2",
+      "adres": "https://download.valkey.io/releases/valkey-9.1.2-noble-x86_64.tar.gz",
+      "sha256": "0d2a79936cbafa5f527a5175536bb17bd3f767f95f53529e59dddfacf762eec0",
+      "rozmiar": 39989361,
+      "format": "tar.gz",
+      "pomin_poziomy": 1,
+      "katalog": "/danaco/uslugi/valkey/9.1.2",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "nextcloud",
+      "wersja": "34.0.4",
+      "adres": "https://download.nextcloud.com/server/releases/nextcloud-34.0.4.tar.bz2",
+      "sha256": "00f226e6364f96e0918ab06157158f66601b8cedc25af777f5ee5a3056f42b83",
+      "rozmiar": 245790982,
+      "format": "tar.bz2",
+      "pomin_poziomy": 1,
+      "katalog": "/danaco/uslugi/nextcloud/34.0.4",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "qdrant",
+      "wersja": "v1.19.1",
+      "adres": "https://github.com/qdrant/qdrant/releases/download/v1.19.1/qdrant-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "eef986e769d4d3e806dd2d546e1b4ecdd416211e54d34b4ed764fac7c58e1085",
+      "rozmiar": 32172790,
+      "format": "tar.gz",
+      "pomin_poziomy": 0,
+      "katalog": "/danaco/uslugi/qdrant/v1.19.1",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "frankenphp",
+      "wersja": "v1.12.7",
+      "adres": "https://github.com/php/frankenphp/releases/download/v1.12.7/frankenphp-linux-x86_64",
+      "sha256": "82c2bb1576c8e472d28e8c03e2bed37dccb626e231c382330e677d7d165979ae",
+      "rozmiar": 174588224,
+      "format": "plik",
+      "pomin_poziomy": 0,
+      "katalog": "/danaco/uslugi/frankenphp/v1.12.7",
+      "nazwa_pliku": "frankenphp",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "stalwart",
+      "wersja": "v0.16.24",
+      "adres": "https://github.com/stalwartlabs/stalwart/releases/download/v0.16.24/stalwart-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "51392691d4ab67864e84af5215277dbd4a069ffaf9a0ceb94a07462e22487843",
+      "rozmiar": 42044201,
+      "format": "tar.gz",
+      "pomin_poziomy": 0,
+      "katalog": "/danaco/uslugi/stalwart/v0.16.24",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "caddy",
+      "wersja": "v2.11.4",
+      "adres": "https://github.com/caddyserver/caddy/releases/download/v2.11.4/caddy_2.11.4_linux_amd64.tar.gz",
+      "sha256": "527fbf917c39189a1e3b31d34fa955601680b2d5c8055d2a87b8b9588dec7bb9",
+      "rozmiar": 17238873,
+      "format": "tar.gz",
+      "pomin_poziomy": 0,
+      "katalog": "/danaco/uslugi/caddy/v2.11.4",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "grafana",
+      "wersja": "13.2.2",
+      "adres": "https://dl.grafana.com/oss/release/grafana-13.2.2.linux-amd64.tar.gz",
+      "sha256": "9662c838a09824fdb072e5f6fbdd45b62cf541b20f3d609ea5011e6e5f544c8f",
+      "rozmiar": 457508545,
+      "format": "tar.gz",
+      "pomin_poziomy": 1,
+      "katalog": "/danaco/uslugi/grafana/13.2.2",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "prometheus",
+      "wersja": "v3.15.0",
+      "adres": "https://github.com/prometheus/prometheus/releases/download/v3.15.0/prometheus-3.15.0.linux-amd64.tar.gz",
+      "sha256": "2a542df32eac02ee17b9d844fb2aa1de00dafa5476579ba8a3ba862e9d572ea0",
+      "rozmiar": 111651578,
+      "format": "tar.gz",
+      "pomin_poziomy": 1,
+      "katalog": "/danaco/uslugi/prometheus/v3.15.0",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "alertmanager",
+      "wersja": "v0.34.1",
+      "adres": "https://github.com/prometheus/alertmanager/releases/download/v0.34.1/alertmanager-0.34.1.linux-amd64.tar.gz",
+      "sha256": "265b9d1e55ef0d5306a436018af6d2b686c2ce051f03d968f7464ecb1372a7e8",
+      "rozmiar": 39222281,
+      "format": "tar.gz",
+      "pomin_poziomy": 1,
+      "katalog": "/danaco/uslugi/alertmanager/v0.34.1",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "blackbox-exporter",
+      "wersja": "v0.28.0",
+      "adres": "https://github.com/prometheus/blackbox_exporter/releases/download/v0.28.0/blackbox_exporter-0.28.0.linux-amd64.tar.gz",
+      "sha256": "caf5d242fb1cf6d5cb678f3f799f22703d4fafea26b03dcbbd7e1f1825e06329",
+      "rozmiar": 16148437,
+      "format": "tar.gz",
+      "pomin_poziomy": 1,
+      "katalog": "/danaco/uslugi/blackbox-exporter/v0.28.0",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "loki",
+      "wersja": "v3.7.8",
+      "adres": "https://github.com/grafana/loki/releases/download/v3.7.8/loki-linux-amd64.zip",
+      "sha256": "62aea42c9cba52cd1642b3666ab37019a0ce4c24ab50b07e85dccc8d812f7d61",
+      "rozmiar": 46214710,
+      "format": "zip",
+      "pomin_poziomy": 0,
+      "katalog": "/danaco/uslugi/loki/v3.7.8",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "alloy",
+      "wersja": "v1.20.1",
+      "adres": "https://github.com/grafana/alloy/releases/download/v1.20.1/alloy-linux-amd64.zip",
+      "sha256": "451fe650e8277d22d69cb8db50bba809f581fe78decba7fce4027ef185457be9",
+      "rozmiar": 167053453,
+      "format": "zip",
+      "pomin_poziomy": 0,
+      "katalog": "/danaco/uslugi/alloy/v1.20.1",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "tempo",
+      "wersja": "v3.1.0",
+      "adres": "https://github.com/grafana/tempo/releases/download/v3.1.0/tempo_3.1.0_linux_amd64.tar.gz",
+      "sha256": "9604ab46348270a42954801bba91cd65335e16568ef886bdf71b988fdcb7ac4e",
+      "rozmiar": 72855328,
+      "format": "tar.gz",
+      "pomin_poziomy": 0,
+      "katalog": "/danaco/uslugi/tempo/v3.1.0",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "github-runner",
+      "wersja": "v2.337.0",
+      "adres": "https://github.com/actions/runner/releases/download/v2.337.0/actions-runner-linux-x64-2.337.0.tar.gz",
+      "sha256": "70920811a4f8ad4328818682bca5c6469c1c942fab52448868071d0063816613",
+      "rozmiar": 226430031,
+      "format": "tar.gz",
+      "pomin_poziomy": 0,
+      "katalog": "/danaco/uslugi/github-runner/v2.337.0",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "node",
+      "wersja": "v26.8.2",
+      "adres": "https://nodejs.org/dist/v26.8.2/node-v26.8.2-linux-x64.tar.xz",
+      "sha256": "40e1d3225c1c9ae9a2671c98ecb9857e4d5555026394f348645676798840d5c5",
+      "rozmiar": 33720236,
+      "format": "tar.xz",
+      "pomin_poziomy": 1,
+      "katalog": "/danaco/uslugi/node/v26.8.2",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    },
+    {
+      "nazwa": "languagetool",
+      "wersja": "6.6",
+      "adres": "https://languagetool.org/download/LanguageTool-6.6.zip",
+      "sha256": "53600506b399bb5ffe1e4c8dec794fd378212f14aaf38ccef9b6f89314d11631",
+      "rozmiar": 251998221,
+      "format": "zip",
+      "pomin_poziomy": 1,
+      "katalog": "/danaco/uslugi/languagetool/6.6",
+      "zrodlo_sumy": "wydawca nie publikuje sumy; obliczona przy przypięciu"
+    },
+    {
+      "nazwa": "jdk",
+      "wersja": "21.0.12.1+1",
+      "adres": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1/OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz",
+      "sha256": "ce79869e1307ed8ee1e2baa86a412b1eb5b75d10a01006d788a6f968bcfaee94",
+      "rozmiar": 207473347,
+      "format": "tar.gz",
+      "pomin_poziomy": 1,
+      "katalog": "/danaco/uslugi/jdk/21.0.12.1+1",
+      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
+    }
+  ]
+}

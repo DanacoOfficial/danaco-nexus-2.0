@@ -31,7 +31,7 @@ addopts = "-ra --strict-markers"
 
 [tool.coverage.run]
 branch = true
-source = ["nexus_wydania", "uslugi", "nexus_api_contracts"]
+source = ["nexus_wydania", "serwer", "uslugi", "nexus_api_contracts"]
 
 [tool.coverage.report]
 show_missing = true

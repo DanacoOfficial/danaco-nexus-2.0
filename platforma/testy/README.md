@@ -1,7 +1,7 @@
 # nexus-platform/testy
 
 ## Cel
-Testy rejestru składników, rendererów z `uslugi/`, wzorców renderu serwera ns341156 i sekretów z `serwer/`.
+Testy rejestru składników, rendererów z `uslugi/`, wzorców renderu serwera ns341156 oraz sekretów i instalatora serwera z `serwer/`.
 
 ## Kto korzysta
 Bramka repozytorium, agenci budowy Nexus 2.0.
@@ -20,6 +20,13 @@ Bramka repozytorium, agenci budowy Nexus 2.0.
 | `test_konfiguracje_renderer.py`, `test_konfiguracje_wzorce.py` | renderer plików usług i ich wzorce | krok `platforma.E10` | tak |
 | `test_sekrety.py` | zapis atomowy, `umask 077`, filtr znaków, `zaloz`, `rotuj`, `--generuj` | krok `platforma.E16` | tak |
 | `test_sekrety_manifest.py`, `test_sekrety_kontrola.py`, `test_sekrety_przenies.py`, `test_sekrety_poswiadczenia.py` | manifest, kontrola `sekrety`, przeniesienie z `produkcja/konfiguracja`, `LoadCredential` | krok `platforma.E16` | tak |
+| `archiwa.py` | składanie archiwów i pliku blokady w testach instalatora | krok `platforma.E11` | tak |
+| `test_programy_lock.py` | `programy.lock.json`: 64-znakowe sumy, adresy HTTPS, walidacja wpisów, odmowa przed rozpakowaniem | krok `platforma.E11` | tak |
+| `test_instaluj.py` | instalator programów: suma przed rozpakowaniem, instalacja atomowa, pobieranie | krok `platforma.E11` | tak |
+| `test_archiwum.py` | rozpakowanie tar i zip, odmowa ścieżek i dowiązań spoza celu | krok `platforma.E11` | tak |
+| `test_sumy_programow.py` | kontrola sum zainstalowanych programów | krok `platforma.E11` | tak |
+| `test_konta.py` | plan kont i grup z rejestru, polecenia, rozbieżności | krok `platforma.E11` | tak |
+| `test_ustawienia.py` | tmpfiles.d gniazd, sysctl, polecenia `konta` i `ustawienia` | krok `platforma.E11` | tak |
 | `wzorce/` | wzorce renderu serwera ns341156 | krok `platforma.E10` | tak |
 
 ## Sprzątanie
