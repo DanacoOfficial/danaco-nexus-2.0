@@ -1,0 +1,35 @@
+[Unit]
+Description=Danaco Nexus — chmura osobista Nextcloud (FrankenPHP, 127.0.0.1:8940)
+Documentation=file://@NEXUS_KOD@/README.md
+OnFailure=danaco-powiadom@%n.service
+After=network.target danaco-nexus-postgres.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0007
+WorkingDirectory=@PRODUKCJA_DANE@/nextcloud/nextcloud
+Environment=HOME=@PRODUKCJA_DANE@/nextcloud
+Environment=XDG_CONFIG_HOME=@PRODUKCJA_DANE@/nextcloud/caddy
+Environment=XDG_DATA_HOME=@PRODUKCJA_DANE@/nextcloud/caddy
+Environment=PHP_INI_SCAN_DIR=@KONFIGURACJA_USLUG@/chmura/php
+Environment=TMPDIR=@PRODUKCJA_DANE@/tmp
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=@PROGRAMY_FRANKENPHP@/frankenphp run \
+    --config @KONFIGURACJA_USLUG@/chmura/Caddyfile --adapter caddyfile
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRODUKCJA_DANE@/nextcloud @PRODUKCJA_DANE@/tmp
+@?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@/chmura
+
+[Install]
+WantedBy=danaco-nexus.target

@@ -1,0 +1,37 @@
+[Unit]
+Description=Danaco Nexus — chmura testowa przedsionka Nextcloud (FrankenPHP, 127.0.0.1:8945)
+Documentation=file:///danaco/nexus/aplikacja/produkcja/biezaca/deploy/chmura/README.md
+OnFailure=danaco-powiadom@%n.service
+After=network.target danaco-nexus-postgres.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=/danaco
+PartOf=danaco-nexus.target
+
+# Osobna instancja (deploy/chmura/przedsionek.sh): kod, dane i konfiguracja przedsionka, baza
+# nextcloud_test, bez Valkey. Z produkcji tylko programy i klaster PostgreSQL.
+[Service]
+Type=simple
+User=danaco-nexus
+Group=danaco-nexus
+UMask=0007
+WorkingDirectory=/danaco/nexus/aplikacja/przedsionek/dane/nextcloud/nextcloud
+Environment=HOME=/danaco/nexus/aplikacja/przedsionek/dane/nextcloud
+Environment=XDG_CONFIG_HOME=/danaco/nexus/aplikacja/przedsionek/dane/nextcloud/caddy
+Environment=XDG_DATA_HOME=/danaco/nexus/aplikacja/przedsionek/dane/nextcloud/caddy
+Environment=PHP_INI_SCAN_DIR=/danaco/nexus/aplikacja/przedsionek/konfiguracja/chmura/php
+Environment=TMPDIR=/danaco/nexus/aplikacja/przedsionek/dane/tmp
+Environment=LANG=C.UTF-8
+ExecStart=/danaco/uslugi/frankenphp/frankenphp run \
+    --config /danaco/nexus/aplikacja/przedsionek/konfiguracja/chmura/Caddyfile --adapter caddyfile
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=2G
+ReadWritePaths=/danaco/nexus/aplikacja/przedsionek/dane/nextcloud /danaco/nexus/aplikacja/przedsionek/dane/tmp
+
+[Install]
+WantedBy=danaco-nexus.target

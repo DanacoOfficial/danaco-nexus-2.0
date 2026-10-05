@@ -1,0 +1,28 @@
+[Unit]
+Description=Danaco Nexus — Valkey/Redis (zdarzenia zadań, pamięć podręczna i blokady chmury; gniazdo dane/run)
+Documentation=file://@NEXUS_KOD@/README.md
+OnFailure=danaco-powiadom@%n.service
+After=network.target
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=notify
+# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — Z51.
+CPUWeight=200
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0007
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=@PROGRAMY_VALKEY@/bin/valkey-server @KONFIGURACJA_USLUG@/valkey/valkey.conf
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRODUKCJA_DANE@/valkey @PRODUKCJA_DANE@/run
+
+[Install]
+WantedBy=danaco-nexus.target

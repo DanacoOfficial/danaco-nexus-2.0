@@ -1,0 +1,23 @@
+[Unit]
+Description=Danaco Nexus — kontrola cykliczna (nexus-cli doctor --cykliczny, bez zapytań online)
+Documentation=file:///danaco/nexus/aplikacja/produkcja/biezaca/deploy/serwer/POWIADOMIENIA.md
+After=danaco-nexus-postgres.service
+OnFailure=danaco-powiadom@%n.service
+
+[Service]
+Type=oneshot
+User=danaco-nexus
+Group=danaco-nexus
+UMask=0077
+WorkingDirectory=/danaco/nexus/aplikacja/produkcja/biezaca
+Environment=LANG=C.UTF-8
+# Tylko lekkie kontrole offline (Z08): bez zapytań do kont silnika, poniżej 30 s. Czerwona
+# kontrola kończy przebieg kodem 1, a OnFailure= wysyła powiadomienie (najwyżej raz na godzinę).
+ExecStart=/danaco/nexus/aplikacja/produkcja/biezaca/deploy/nexus-cli.sh doctor --cykliczny
+TimeoutStartSec=2min
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/danaco/nexus/aplikacja/produkcja/dane

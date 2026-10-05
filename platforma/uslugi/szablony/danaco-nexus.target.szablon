@@ -1,0 +1,8 @@
+[Unit]
+Description=Danaco Nexus — prywatny asystent AI (wszystkie usługi)
+Documentation=file://@NEXUS_KOD@/README.md
+Wants=danaco-nexus-postgres.service danaco-nexus-valkey.service danaco-nexus-qdrant.service danaco-nexus-languagetool.service danaco-nexus-api.service danaco-nexus-worker.service danaco-nexus-chmura.service danaco-nexus-chmura-cron.timer
+@?PRZEDSIONEK_W_TARGET@Wants=danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service danaco-nexus-chmura-przedsionek.service danaco-nexus-chmura-cron-przedsionek.timer
+
+[Install]
+WantedBy=multi-user.target

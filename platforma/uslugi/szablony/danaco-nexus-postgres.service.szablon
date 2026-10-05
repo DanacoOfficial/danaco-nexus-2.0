@@ -1,0 +1,44 @@
+[Unit]
+Description=Danaco Nexus — PostgreSQL 18 (klaster projektu, gniazdo dane/run, port 5433)
+Documentation=file://@NEXUS_KOD@/README.md
+OnFailure=danaco-powiadom@%n.service
+After=network.target
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=notify
+# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — Z51.
+CPUWeight=200
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+Environment=PGDATA=@PRODUKCJA_DANE@/postgres
+Environment=LD_LIBRARY_PATH=@PROGRAMY_POSTGRESQL@/usr/lib/x86_64-linux-gnu
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=@PROGRAMY_POSTGRESQL@/usr/lib/postgresql/18/bin/postgres -D ${PGDATA} \
+    -c port=5433 -c listen_addresses= -c unix_socket_directories=@PRODUKCJA_DANE@/run \
+    -c hba_file=@KONFIGURACJA_USLUG@/postgres/pg_hba.conf \
+    -c ident_file=@KONFIGURACJA_USLUG@/postgres/pg_ident.conf \
+@?GNIAZDA_WSPOLNE@    -c unix_socket_directories=@PRODUKCJA_DANE@/run,@GNIAZDA_WSPOLNE@ \
+    -c shared_buffers=512MB -c max_connections=80
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGINT
+TimeoutStartSec=300
+TimeoutStopSec=300
+Restart=on-failure
+RestartSec=5
+OOMPolicy=continue
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRODUKCJA_DANE@/postgres @PRODUKCJA_DANE@/run
+@?GNIAZDA_WSPOLNE@# Drugi katalog gniazd (Z30): przedsionek na własnym koncie sięga bazy przez grupę gniazd, bez dostępu
+@?GNIAZDA_WSPOLNE@# do katalogu danych produkcji. Katalog zakłada tmpfiles.d (0750 danaco-nexus:danaco-nexus-gniazda).
+@?GNIAZDA_WSPOLNE@# „-”: bez tego katalogu baza produkcji wstaje dalej (PostgreSQL ostrzega o braku drugiego gniazda),
+@?GNIAZDA_WSPOLNE@# zamiast paść na przestrzeni nazw (226/NAMESPACE) — bez gniazda traci dostęp tylko przedsionek.
+@?GNIAZDA_WSPOLNE@ReadWritePaths=-@GNIAZDA_WSPOLNE@
+
+[Install]
+WantedBy=danaco-nexus.target

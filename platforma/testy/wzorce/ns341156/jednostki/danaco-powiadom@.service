@@ -1,0 +1,11 @@
+[Unit]
+Description=Danaco — powiadomienie e-mail o awarii %i
+Documentation=file:///danaco/nexus/aplikacja/produkcja/biezaca/deploy/serwer/POWIADOMIENIA.md
+
+[Service]
+Type=oneshot
+Environment=LANG=C.UTF-8
+# Konto root: sendmail (msmtp) czyta hasło konta pocztowego z pliku roota, a stan i dziennik widać
+# dla każdej jednostki. Dlatego program leży w /usr/local/sbin (root), a nie w wydaniu aplikacji.
+ExecStart=/usr/local/sbin/danaco-powiadom %i
+TimeoutStartSec=2min

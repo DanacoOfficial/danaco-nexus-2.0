@@ -1,0 +1,38 @@
+[Unit]
+Description=Danaco Nexus — PostgreSQL 18 (klaster projektu, gniazdo dane/run, port 5433)
+Documentation=file:///danaco/nexus/aplikacja/produkcja/biezaca/README.md
+OnFailure=danaco-powiadom@%n.service
+After=network.target
+RequiresMountsFor=/danaco
+PartOf=danaco-nexus.target
+
+[Service]
+Type=notify
+# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — Z51.
+CPUWeight=200
+User=danaco-nexus
+Group=danaco-nexus
+Environment=PGDATA=/danaco/nexus/aplikacja/produkcja/dane/postgres
+Environment=LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
+Environment=LANG=C.UTF-8
+ExecStart=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin/postgres -D ${PGDATA} \
+    -c port=5433 -c listen_addresses= -c unix_socket_directories=/danaco/nexus/aplikacja/produkcja/dane/run \
+    -c hba_file=/danaco/nexus/aplikacja/produkcja/konfiguracja/postgres/pg_hba.conf \
+    -c ident_file=/danaco/nexus/aplikacja/produkcja/konfiguracja/postgres/pg_ident.conf \
+    -c shared_buffers=512MB -c max_connections=80
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGINT
+TimeoutStartSec=300
+TimeoutStopSec=300
+Restart=on-failure
+RestartSec=5
+OOMPolicy=continue
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/danaco/nexus/aplikacja/produkcja/dane/postgres /danaco/nexus/aplikacja/produkcja/dane/run
+
+[Install]
+WantedBy=danaco-nexus.target

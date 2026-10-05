@@ -1,0 +1,57 @@
+[Unit]
+Description=Danaco Nexus — przedsionek (test.danaco-nexus.pl, 127.0.0.1:8950)
+Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
+OnFailure=danaco-powiadom@%n.service
+After=network.target danaco-nexus-postgres.service @PRZEDSIONEK_VALKEY@
+Wants=@PRZEDSIONEK_VALKEY@
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@PRZEDSIONEK_UZYTKOWNIK@
+Group=@PRZEDSIONEK_GRUPA@
+UMask=0007
+# Kod bierze się z wydania, nie ze strefy roboczej — edycja pliku w repozytorium
+# niczego tu nie zmienia, dopóki nie powstanie i nie zostanie wypchnięte nowe wydanie.
+WorkingDirectory=@PRZEDSIONEK_KOD@/backend
+EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
+EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
+Environment=HOME=@PRZEDSIONEK_DANE@
+# Terminal modułu Kod: jak w danaco-nexus-api.
+Environment=XDG_RUNTIME_DIR=/run/user/@PRZEDSIONEK_UID@
+Environment=PYTHONUNBUFFERED=1
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=@PRZEDSIONEK_VENV@/bin/python -m uvicorn nexus.api.app:app --host 127.0.0.1 --port 8950 --proxy-headers --forwarded-allow-ips 127.0.0.1 --timeout-keep-alive 75 --no-server-header
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=-/run/user/@PRZEDSIONEK_UID@
+# Utwardzenie i zasoby jak w danaco-nexus-api (Z51; opis wyłączeń tam).
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryHigh=3G
+MemoryMax=4G
+OOMPolicy=continue
+ReadWritePaths=@PRZEDSIONEK_DANE@
+@?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
+# Katalog gniazd bazy: run/ produkcji albo, od oddzielenia przedsionka (Z30), wspólny katalog gniazd
+# dostępny tylko dla grupy gniazd. Samo połączenie z gniazdem działa i bez zapisu (proces roboczy).
+ReadWritePaths=@PRZEDSIONEK_GNIAZDA@
+
+[Install]
+WantedBy=danaco-nexus.target

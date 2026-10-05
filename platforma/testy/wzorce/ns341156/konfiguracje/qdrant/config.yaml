@@ -1,0 +1,17 @@
+# Qdrant projektu Danaco Nexus (tylko pętla zwrotna, porty 6335/6336).
+log_level: WARN
+
+storage:
+  storage_path: /danaco/nexus/aplikacja/produkcja/dane/qdrant/storage
+  snapshots_path: /danaco/nexus/aplikacja/produkcja/dane/qdrant/snapshots
+  temp_path: /danaco/nexus/aplikacja/produkcja/dane/qdrant/tmp
+
+service:
+  host: 127.0.0.1
+  http_port: 6335
+  grpc_port: 6336
+  enable_cors: false
+  # Tokeny JWT podpisane kluczem API z dostępem do wybranych kolekcji (przedsionek, Z30).
+  jwt_rbac: false
+
+telemetry_disabled: true

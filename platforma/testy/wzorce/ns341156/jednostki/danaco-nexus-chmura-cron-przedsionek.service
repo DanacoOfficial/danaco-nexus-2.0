@@ -1,0 +1,25 @@
+[Unit]
+Description=Danaco Nexus — zadania w tle chmury testowej przedsionka (cron.php)
+OnFailure=danaco-powiadom@%n.service
+After=danaco-nexus-chmura-przedsionek.service
+Requires=danaco-nexus-postgres.service
+
+[Service]
+Type=oneshot
+User=danaco-nexus
+Group=danaco-nexus
+UMask=0007
+WorkingDirectory=/danaco/nexus/aplikacja/przedsionek/dane/nextcloud/nextcloud
+Environment=HOME=/danaco/nexus/aplikacja/przedsionek/dane/nextcloud
+Environment=PHP_INI_SCAN_DIR=/danaco/nexus/aplikacja/przedsionek/konfiguracja/chmura/php
+Environment=TMPDIR=/danaco/nexus/aplikacja/przedsionek/dane/tmp
+Environment=LANG=C.UTF-8
+ExecStart=/danaco/uslugi/frankenphp/frankenphp php-cli \
+    /danaco/nexus/aplikacja/przedsionek/dane/nextcloud/nextcloud/cron.php
+TimeoutStartSec=30min
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/danaco/nexus/aplikacja/przedsionek/dane/nextcloud /danaco/nexus/aplikacja/przedsionek/dane/tmp

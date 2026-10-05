@@ -1,0 +1,10 @@
+[Unit]
+Description=Danaco Nexus — zadania w tle chmury testowej przedsionka co 15 minut
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=15min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

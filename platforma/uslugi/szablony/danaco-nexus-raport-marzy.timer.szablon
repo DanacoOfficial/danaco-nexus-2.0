@@ -1,0 +1,11 @@
+[Unit]
+Description=Danaco Nexus — raport marży planów w poniedziałek rano (włącza właściciel, S36)
+Documentation=file://@NEXUS_KOD@/deploy/lejek/README.md
+
+[Timer]
+OnCalendar=Mon *-*-* 07:00:00 Europe/Warsaw
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

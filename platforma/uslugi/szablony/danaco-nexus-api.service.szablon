@@ -1,0 +1,64 @@
+[Unit]
+Description=Danaco Nexus — API i interfejs WWW (127.0.0.1:8930)
+Documentation=file://@NEXUS_KOD@/README.md
+OnFailure=danaco-powiadom@%n.service
+After=network.target danaco-nexus-postgres.service danaco-nexus-valkey.service
+Wants=danaco-nexus-valkey.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0007
+# Produkcja serwuje wydanie, nie strefę roboczą: plik zmieniony w repozytorium
+# trafia do użytkownika dopiero przez deploy/wydania/zbuduj.sh i wypchnij.sh.
+WorkingDirectory=@PRODUKCJA_KOD@/backend
+EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
+EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
+Environment=HOME=@PRODUKCJA_DANE@
+# Terminal modułu Kod zakłada zakres `systemd-run --user`: potrzebuje menedżera sesji konta (linger).
+Environment=XDG_RUNTIME_DIR=/run/user/@NEXUS_UID@
+Environment=PYTHONUNBUFFERED=1
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=@PRODUKCJA_VENV@/bin/python -m uvicorn nexus.api.app:app --host 127.0.0.1 --port 8930     --proxy-headers --forwarded-allow-ips 127.0.0.1 --timeout-keep-alive 75 --no-server-header
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+# ProtectHome=true zakrywa też /run/user i `systemd-run --user` kończy się „Operation not permitted”;
+# tmpfs daje to samo zakrycie, a jeden katalog konta wraca przez BindReadOnlyPaths (gniazda działają tylko do odczytu).
+ProtectHome=tmpfs
+BindReadOnlyPaths=-/run/user/@NEXUS_UID@
+# Utwardzenie (Z51). Bez ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= i RestrictNamespaces=:
+# terminal modułu Kod uruchamia polecenia w piaskownicy bwrap, która montuje własny /proc w nowych
+# przestrzeniach nazw, a trzy pierwsze zakrywają części /proc (próba Z51: „Can't mount proc … Operation
+# not permitted”). Zestaw poniżej sprawdzony z bwrap, Pythonem, ffmpeg, Chrome, strace i Node.
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+# Bez RemoveIPC=: to samo konto co PostgreSQL (segmenty pamięci dzielonej bazy) — PostgreSQL ostrzega przed tym wprost.
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# Zasoby (Z51): samo API zajmuje do ok. 1,8 GB, ale w tej jednostce działają też polecenia terminala
+# modułu Kod (npm, budowanie, skrypty) — stąd więcej niż 4 GB z planu. OOMPolicy=continue: polecenie
+# ponad limit ginie samo (jądro wybiera największy proces), a API i strumienie innych sesji zostają.
+MemoryHigh=6G
+MemoryMax=8G
+OOMPolicy=continue
+ReadWritePaths=@PRODUKCJA_DANE@
+@?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
+@?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@
+
+[Install]
+WantedBy=danaco-nexus.target

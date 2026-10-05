@@ -1,0 +1,31 @@
+[Unit]
+Description=Danaco Nexus — Qdrant (baza wiedzy, 127.0.0.1:6335)
+Documentation=file:///danaco/nexus/aplikacja/produkcja/biezaca/README.md
+OnFailure=danaco-powiadom@%n.service
+After=network.target
+RequiresMountsFor=/danaco
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — Z51.
+CPUWeight=200
+User=danaco-nexus
+Group=danaco-nexus
+WorkingDirectory=/danaco/nexus/aplikacja/produkcja/dane/qdrant
+Environment=LANG=C.UTF-8
+# Klucz API (QDRANT__SERVICE__API_KEY) — ten sam, który aplikacja czyta z NEXUS_QDRANT_API_KEY_FILE;
+# zakłada go deploy/zapisz-klucz-qdrant.sh. Bez pliku usługa nie wstaje, zamiast ruszyć bez klucza.
+EnvironmentFile=/danaco/nexus/aplikacja/produkcja/konfiguracja/qdrant.env
+ExecStart=/danaco/uslugi/qdrant/qdrant --config-path /danaco/nexus/aplikacja/produkcja/konfiguracja/qdrant/config.yaml
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/danaco/nexus/aplikacja/produkcja/dane/qdrant
+
+[Install]
+WantedBy=danaco-nexus.target

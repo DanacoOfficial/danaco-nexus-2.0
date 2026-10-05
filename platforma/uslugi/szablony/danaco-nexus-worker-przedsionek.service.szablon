@@ -1,0 +1,58 @@
+[Unit]
+Description=Danaco Nexus — proces roboczy przedsionka (test.danaco-nexus.pl)
+Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
+OnFailure=danaco-powiadom@%n.service
+After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service @PRZEDSIONEK_VALKEY@
+Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service @PRZEDSIONEK_VALKEY@
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@PRZEDSIONEK_UZYTKOWNIK@
+Group=@PRZEDSIONEK_GRUPA@
+UMask=0007
+# Kod z wydania stojącego w przedsionku — tak samo jak usługa API przedsionka.
+WorkingDirectory=@PRZEDSIONEK_KOD@/backend
+EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
+EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
+Environment=HOME=@PRZEDSIONEK_DANE@
+Environment=PYTHONUNBUFFERED=1
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+# Przedsionek sprawdza wydanie, nie dźwiga ruchu — jedno zadanie naraz wystarczy.
+Environment=NEXUS_WORKER_CONCURRENCY=1
+ExecStart=@PRZEDSIONEK_VENV@/bin/python -m nexus.worker
+KillMode=mixed
+TimeoutStopSec=120
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# Utwardzenie jak w danaco-nexus-worker (Z51; opis wyłączeń tam). Zasoby mniejsze: jedno zadanie
+# naraz, a przedsionek nie może odebrać pamięci produkcji (125 GB → ok. 15/20 GB).
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryHigh=12%
+MemoryMax=16%
+MemorySwapMax=0
+OOMPolicy=continue
+TasksMax=2048
+CPUWeight=25
+ReadWritePaths=@PRZEDSIONEK_DANE@
+@?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
+
+[Install]
+WantedBy=danaco-nexus.target
