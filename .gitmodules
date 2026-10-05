@@ -1,79 +1,82 @@
 [submodule "apps/identity"]
-	path = nexus-identity
+	path = platform/nexus-identity
 	url = https://github.com/DanacoGroup/nexus-identity.git
 [submodule "apps/platform"]
-	path = nexus-platform
+	path = platform/nexus-platform
 	url = https://github.com/DanacoGroup/nexus-platform.git
 [submodule "apps/billing"]
-	path = nexus-billing
+	path = platform/nexus-billing
 	url = https://github.com/DanacoGroup/nexus-billing.git
 [submodule "packages/design"]
-	path = nexus-design
+	path = design/nexus-design
 	url = https://github.com/DanacoGroup/nexus-design.git
 [submodule "apps/website"]
-	path = nexus-website
+	path = products/sites/nexus-website
 	url = https://github.com/DanacoGroup/nexus-website.git
 [submodule "apps/mail"]
-	path = nexus-mail
+	path = products/apps/nexus-mail
 	url = https://github.com/DanacoGroup/nexus-mail.git
 [submodule "apps/one"]
-	path = nexus-one
+	path = products/apps/nexus-one
 	url = https://github.com/DanacoGroup/nexus-one.git
 	branch = nexus-2
 [submodule "apps/cloud"]
-	path = nexus-cloud
+	path = products/apps/nexus-cloud
 	url = https://github.com/DanacoGroup/nexus-cloud.git
 [submodule "apps/photos"]
-	path = nexus-photos
+	path = products/apps/nexus-photos
 	url = https://github.com/DanacoGroup/nexus-photos.git
 [submodule "apps/calendar"]
-	path = nexus-calendar
+	path = products/apps/nexus-calendar
 	url = https://github.com/DanacoGroup/nexus-calendar.git
 [submodule "apps/contacts"]
-	path = nexus-contacts
+	path = products/apps/nexus-contacts
 	url = https://github.com/DanacoGroup/nexus-contacts.git
 [submodule "apps/password"]
-	path = nexus-password
+	path = products/apps/nexus-password
 	url = https://github.com/DanacoGroup/nexus-password.git
 [submodule "apps/wallet"]
-	path = nexus-wallet
+	path = products/apps/nexus-wallet
 	url = https://github.com/DanacoGroup/nexus-wallet.git
 [submodule "apps/chat"]
-	path = nexus-chat
+	path = products/apps/nexus-chat
 	url = https://github.com/DanacoGroup/nexus-chat.git
 [submodule "apps/search"]
-	path = nexus-search
+	path = products/apps/nexus-search
 	url = https://github.com/DanacoGroup/nexus-search.git
-[submodule "apps/agent"]
-	path = nexus-agent
-	url = https://github.com/DanacoGroup/nexus-agent.git
 [submodule "apps/ai"]
-	path = nexus-ai
+	path = products/apps/nexus-ai
 	url = https://github.com/DanacoGroup/nexus-ai.git
-[submodule "apps/memory"]
-	path = nexus-memory
-	url = https://github.com/DanacoGroup/nexus-memory.git
-[submodule "apps/workspace"]
-	path = nexus-workspace
-	url = https://github.com/DanacoGroup/nexus-workspace.git
-[submodule "apps/agents"]
-	path = nexus-agents
-	url = https://github.com/DanacoGroup/nexus-agents.git
-[submodule "apps/builder"]
-	path = nexus-builder
-	url = https://github.com/DanacoGroup/nexus-builder.git
-[submodule "apps/studio"]
-	path = nexus-studio
-	url = https://github.com/DanacoGroup/nexus-studio.git
-[submodule "apps/video"]
-	path = nexus-video
-	url = https://github.com/DanacoGroup/nexus-video.git
-[submodule "apps/audio"]
-	path = nexus-audio
-	url = https://github.com/DanacoGroup/nexus-audio.git
 [submodule "apps/mobile"]
-	path = nexus-mobile
+	path = products/native/nexus-mobile
 	url = https://github.com/DanacoGroup/nexus-mobile.git
 [submodule "apps/desktop"]
-	path = nexus-desktop
+	path = products/native/nexus-desktop
 	url = https://github.com/DanacoGroup/nexus-desktop.git
+[submodule "products/apps/nexus-home-app"]
+	path = products/apps/nexus-home-app
+	url = https://github.com/DanacoGroup/nexus-home-app.git
+[submodule "design/nexus-brand"]
+	path = design/nexus-brand
+	url = https://github.com/DanacoGroup/nexus-brand.git
+[submodule "content/nexus-content"]
+	path = content/nexus-content
+	url = https://github.com/DanacoGroup/nexus-content.git
+[submodule "marketing/nexus-marketing"]
+	path = marketing/nexus-marketing
+	url = https://github.com/DanacoGroup/nexus-marketing.git
+[submodule "delivery/nexus-environments"]
+	path = delivery/nexus-environments
+	url = https://github.com/DanacoGroup/nexus-environments.git
+[submodule "quality/nexus-quality"]
+	path = quality/nexus-quality
+	url = https://github.com/DanacoGroup/nexus-quality.git
+[submodule "operations/nexus-operations"]
+	path = operations/nexus-operations
+	url = https://github.com/DanacoGroup/nexus-operations.git
+[submodule "models/nexus-models"]
+	path = models/nexus-models
+	url = https://github.com/DanacoGroup/nexus-models.git
+[submodule "documentation/nexus-docs"]
+	path = documentation/nexus-docs
+	url = https://github.com/DanacoGroup/nexus-docs.git

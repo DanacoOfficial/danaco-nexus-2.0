@@ -1,0 +1,10 @@
+/environments/*
+!/environments/README.md
+/releases/*
+!/releases/README.md
+/registries/*
+!/registries/README.md
+/pipeline/*
+!/pipeline/README.md
+/build/*
+!/build/README.md

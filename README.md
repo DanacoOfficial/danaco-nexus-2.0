@@ -1,9 +1,15 @@
 # nexus-home — repozytorium główne Nexus 2.0
 
 ## Cel
-Główne drzewo ekosystemu Nexus 2.0. Każdy katalog `nexus-<nazwa>/` to osobna aplikacja albo usługa z własnym repozytorium o tej samej nazwie (podmoduł git); `nexus-home-app/` to kod samej aplikacji Nexus Home (panel konta), który należy do tego repozytorium. Repozytorium główne skleja z nich jedno wydanie ekosystemu (zamek wersji `components.lock.json`, budowa główna). Pełny kod pobiera jedno polecenie: `git clone --recurse-submodules https://github.com/DanacoGroup/nexus-home.git`.
+Cały projekt Nexus 2.0 w jednym drzewie (decyzja właściciela 05.10.2026: wszystko, co dotyczy projektu, leży w katalogu projektu). Repozytorium główne skleja wydanie całości: zamek wersji `components.lock.json` i podmoduły wszystkich repozytoriów.
 
-Obecny system (`danaco-nexus.pl`, repozytorium `danaco-nexus`) działa dalej bez zmian i nie jest częścią tego drzewa.
+Zasady układu:
+- drabinka: korzeń → obszar → (podobszar) → folder, w którym są wyłącznie repozytoria (obszary z kodem) albo katalogi aplikacji (obszary działające);
+- obszary według rodzaju pracy, nie ceny ani dziedziny; nazwy angielskie: zbiór w liczbie mnogiej (`products`, `models`), dziedzina pracy w pojedynczej (`platform`, `design`, `delivery`, `quality`);
+- obszary działające (`environments`, `releases`, `registries`, `pipeline`, `build`) nie są w git;
+- nazwa katalogu repozytorium = nazwa repozytorium na GitHubie; kod nie zawiera ścieżek bezwzględnych.
+
+Pełny kod: `git clone --recurse-submodules https://github.com/DanacoGroup/nexus-home.git`. Obecny system (`danaco-nexus.pl`) działa dalej bez zmian i nie jest częścią tego drzewa.
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
@@ -11,38 +17,24 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis repozytorium | orkiestracja Nexus 2.0 | tak |
-| `.gitmodules` | lista repozytoriów aplikacji | git | tak |
-| `nexus-home-app/` | Nexus Home: konto, logowanie, plan, panel aplikacji (kod w tym repozytorium) — fundament; część tego repozytorium | orkiestracja Nexus 2.0 | tak |
-| `nexus-identity/` | tożsamość: konta, OIDC, sesje, urządzenia — fundament; repozytorium `nexus-identity` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-platform/` | platforma: potok wydań, środowiska, kontrakty wspólne — fundament; repozytorium `nexus-platform` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-billing/` | płatności i uprawnienia: Stripe, Google Play, App Store, kredyty — fundament; repozytorium `nexus-billing` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-design/` | system projektowy: tokeny, komponenty, powłoka — fundament; repozytorium `nexus-design` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-website/` | witryna produktu — fundament; repozytorium `nexus-website` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-mail/` | Nexus Mail — Free; repozytorium `nexus-mail` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-one/` | Nexus One — przeglądarka (gałąź `nexus-2` istniejącego repozytorium `nexus-one`) — Free; repozytorium `nexus-one` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-cloud/` | Nexus Cloud — Free; repozytorium `nexus-cloud` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-photos/` | Nexus Photos — Free; repozytorium `nexus-photos` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-calendar/` | Nexus Calendar — Free; repozytorium `nexus-calendar` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-contacts/` | Nexus Contacts — Free; repozytorium `nexus-contacts` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-password/` | Nexus Password — Free; repozytorium `nexus-password` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-wallet/` | Nexus Wallet — Free; repozytorium `nexus-wallet` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-chat/` | Nexus Chat — Free; repozytorium `nexus-chat` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-search/` | Nexus Search — Free; repozytorium `nexus-search` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-agent/` | Agent Nexus — Premium; repozytorium `nexus-agent` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-ai/` | Nexus AI — Premium; repozytorium `nexus-ai` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-memory/` | Nexus Memory — Premium; repozytorium `nexus-memory` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-workspace/` | Nexus Workspace — Premium; repozytorium `nexus-workspace` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-agents/` | Nexus Agents — Premium; repozytorium `nexus-agents` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-builder/` | Nexus Builder — Premium; repozytorium `nexus-builder` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-studio/` | Nexus Studio — Premium; repozytorium `nexus-studio` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-video/` | Nexus Video — Premium; repozytorium `nexus-video` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-audio/` | Nexus Audio — Premium; repozytorium `nexus-audio` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-mobile/` | aplikacja „Nexus” na Androida i iOS — klient natywny; repozytorium `nexus-mobile` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
-| `nexus-desktop/` | aplikacja „Nexus” na komputer — klient natywny; repozytorium `nexus-desktop` (podmoduł git) | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `.gitmodules` | lista repozytoriów | git | tak |
+| `.gitignore` | obszary działające poza git | orkiestracja | tak |
+| `products/` | co dostaje użytkownik: apps/ (12 aplikacji), native/, sites/ | orkiestracja | tak |
+| `platform/` | Części wspólne, z których korzystają wszystkie aplikacje | orkiestracja | tak |
+| `design/` | Wygląd: system projektowy i marka | orkiestracja | tak |
+| `content/` | Treści publikowane | orkiestracja | tak |
+| `marketing/` | Materiały promocyjne | orkiestracja | tak |
+| `delivery/` | Dostarczanie: co, w jakiej wersji i gdzie działa | orkiestracja | tak |
+| `quality/` | Jakość całego ekosystemu | orkiestracja | tak |
+| `operations/` | Eksploatacja: serwer, DNS, monitoring, runbooki | orkiestracja | tak |
+| `models/` | Modele AI: katalog, licencje, ewaluacje | orkiestracja | tak |
+| `documentation/` | Dokumentacja całości | orkiestracja | tak |
+| `environments/` | Działające środowiska Nexus 2.0 (poza git) | potok i agenci | tak |
+| `releases/` | Wydania niezmienne (poza git) | potok i agenci | tak |
+| `registries/` | Gotowe paczki (poza git) | potok i agenci | tak |
+| `pipeline/` | Potok wydań w działaniu (poza git) | potok i agenci | tak |
+| `build/` | Budowa Nexus 2.0 przez agentów (poza git) | potok i agenci | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git.
-
-## Dokumentacja
-Architektura i plany: `/danaco/nexus/materialy/nexus-2/` (plan główny `plan-wykonawczy-nexus.md`).
