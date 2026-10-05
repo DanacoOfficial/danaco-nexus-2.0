@@ -11,8 +11,9 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .channels import cofnij, przestaw_kanal
-from .errors import BladUzycia, BladWydania
+from .errors import BladIntegralnosci, BladUzycia, BladWydania
 from .prune import NAJNOWSZYCH_DOMYSLNIE, sprzataj
+from .release_integrity import ZAKRES_EKOSYSTEMU, VersionCheck, check_registry, check_store
 from .storage import Magazyn, magazyn_ekosystemu, magazyn_skladnika
 from .versions import informacje_o_wersjach
 
@@ -27,6 +28,7 @@ def _parser() -> argparse.ArgumentParser:
     cel = parser.add_mutually_exclusive_group(required=True)
     cel.add_argument("--component", help="identyfikator składnika")
     cel.add_argument("--ecosystem", action="store_true", help="kanały ekosystemu")
+    cel.add_argument("--all", action="store_true", help="wszystkie składniki i ekosystem (check)")
     polecenia = parser.add_subparsers(dest="polecenie", required=True)
 
     przestaw = polecenia.add_parser("set", help="ustawia kanał na wersję")
@@ -45,6 +47,11 @@ def _parser() -> argparse.ArgumentParser:
     czysc.add_argument(
         "--execute", dest="wykonaj", action="store_true", help="bez tego tylko podgląd"
     )
+
+    kontrola = polecenia.add_parser(
+        "check", help="sprawdza sumy każdej wersji wskazanej kanałem (kod 1 przy rozbieżności)"
+    )
+    kontrola.add_argument("--json", action="store_true")
     return parser
 
 
@@ -56,6 +63,8 @@ def _katalog(argument: Path | None, zmienna: str, opis: str) -> Path:
 
 
 def _magazyn(argumenty: argparse.Namespace) -> Magazyn:
+    if argumenty.all:
+        raise BladUzycia("--all dotyczy tylko polecenia check.")
     rejestr = _katalog(argumenty.releases, ZMIENNA_REJESTRU, "katalog wydań")
     blokady = _katalog(argumenty.locks, ZMIENNA_BLOKAD, "katalog blokad")
     if argumenty.ecosystem:
@@ -76,7 +85,45 @@ def _wypisz_wersje(magazyn: Magazyn, jako_json: bool) -> None:
         )
 
 
-def _wykonaj(argumenty: argparse.Namespace) -> None:
+def _wypisz_kontrole(wyniki: list[VersionCheck], jako_json: bool) -> None:
+    if jako_json:
+        print(
+            json.dumps([asdict(wynik) | {"ok": wynik.ok} for wynik in wyniki], ensure_ascii=False)
+        )
+        return
+    for wynik in wyniki:
+        stan = "OK" if wynik.ok else f"BŁĄD: {wynik.problem}"
+        print(f"{wynik.scope}  {wynik.version}  {', '.join(wynik.channels)}  {stan}")
+    niezgodne = sum(1 for wynik in wyniki if not wynik.ok)
+    print(f"sprawdzone wersje: {len(wyniki)}, niezgodne: {niezgodne}")
+
+
+def _kontroluj(argumenty: argparse.Namespace) -> int:
+    rejestr = _katalog(argumenty.releases, ZMIENNA_REJESTRU, "katalog wydań")
+    blokady = _katalog(argumenty.locks, ZMIENNA_BLOKAD, "katalog blokad")
+    if argumenty.all:
+        wyniki = check_registry(rejestr, blokady)
+    elif argumenty.ecosystem:
+        wyniki = check_store(magazyn_ekosystemu(rejestr, blokady), ZAKRES_EKOSYSTEMU)
+    else:
+        magazyn = magazyn_skladnika(rejestr, argumenty.component, blokady)
+        wyniki = check_store(magazyn, f"apps/{argumenty.component}")
+    _wypisz_kontrole(wyniki, argumenty.json)
+    return 0 if all(wynik.ok for wynik in wyniki) else BladIntegralnosci.kod_wyjscia
+
+
+def _okno_cofniecia(argumenty: argparse.Namespace) -> tuple[Magazyn, str] | None:
+    """Ekosystem, którego zamki chronią wersje sprzątanego składnika; dla ekosystemu brak."""
+    if argumenty.ecosystem:
+        return None
+    rejestr = _katalog(argumenty.releases, ZMIENNA_REJESTRU, "katalog wydań")
+    blokady = _katalog(argumenty.locks, ZMIENNA_BLOKAD, "katalog blokad")
+    return magazyn_ekosystemu(rejestr, blokady), argumenty.component
+
+
+def _wykonaj(argumenty: argparse.Namespace) -> int:
+    if argumenty.polecenie == "check":
+        return _kontroluj(argumenty)
     magazyn = _magazyn(argumenty)
     if argumenty.polecenie == "set":
         poprzednia = przestaw_kanal(magazyn, argumenty.kanal, argumenty.wersja)
@@ -87,18 +134,23 @@ def _wykonaj(argumenty: argparse.Namespace) -> None:
     elif argumenty.polecenie == "versions":
         _wypisz_wersje(magazyn, argumenty.json)
     else:
-        usuwane = sprzataj(magazyn, wykonaj=argumenty.wykonaj, najnowszych=argumenty.najnowszych)
+        usuwane = sprzataj(
+            magazyn,
+            wykonaj=argumenty.wykonaj,
+            okno_cofniecia=_okno_cofniecia(argumenty),
+            najnowszych=argumenty.najnowszych,
+        )
         czas = "usunięte" if argumenty.wykonaj else "do usunięcia (podgląd, bez --execute)"
         print(f"{czas}: {len(usuwane)}")
         for wersja in usuwane:
             print(f"  {wersja}")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     argumenty = _parser().parse_args(argv)
     try:
-        _wykonaj(argumenty)
+        return _wykonaj(argumenty)
     except BladWydania as blad:
         print(str(blad), file=sys.stderr)
         return blad.kod_wyjscia
-    return 0

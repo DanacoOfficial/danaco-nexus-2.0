@@ -8,6 +8,9 @@ Kod składnika według architektury `/danaco-projects/nexus-home/documentation/n
 ## Układ
 Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `contracts/`, `migrations/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`; potok wydań (pakiet `nexus_releases`) leży w `apps/pipeline/`, instalator serwera w `apps/server/`, rejestr składników i renderery w `apps/services/`. Katalogi powstają w krokach planu; szkielet narzędzi zakłada `nexus-platform` (szablon repozytorium).
 
+## Potok wydań
+Pakiet `nexus_releases` (`apps/pipeline/`): wersje niezmienne z manifestem SHA-256, kanały z blokadą i cofnięciem do pięciu poprzednich wersji, kontrola integralności wszystkich wersji wskazanych kanałami (`check`) oraz sprzątanie z ochroną okna cofnięcia (`prune`). Układ rejestru, kontrola i retencja: `docs/releases-registry.md`; polecenia i testy: `apps/pipeline/README.md`.
+
 ## Zasady
 Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
 

@@ -19,6 +19,10 @@ def poprawna_wersja(nazwa: str) -> bool:
     return _WERSJA.fullmatch(nazwa) is not None
 
 
+def poprawny_identyfikator(nazwa: str) -> bool:
+    return _IDENTYFIKATOR.fullmatch(nazwa) is not None
+
+
 @dataclass(frozen=True)
 class Magazyn:
     """Miejsce wersji i kanałów jednego składnika albo ekosystemu."""
@@ -58,7 +62,7 @@ class Magazyn:
 
 def magazyn_skladnika(rejestr: Path, identyfikator: str, blokady: Path) -> Magazyn:
     """Kanały `staging` i `internal` składnika dzielą jedną blokadę (`releases/apps/<id>/`)."""
-    if not _IDENTYFIKATOR.fullmatch(identyfikator):
+    if not poprawny_identyfikator(identyfikator):
         raise BladUzycia(f"Niepoprawny identyfikator składnika: {identyfikator!r}.")
     korzen = rejestr / "apps" / identyfikator
     return Magazyn(

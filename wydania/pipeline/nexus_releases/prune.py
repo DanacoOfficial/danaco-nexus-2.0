@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .errors import BladIntegralnosci, BladWydania
 from .lock import pod_blokada
+from .release_integrity import NAZWA_ZAMKA
 from .storage import Magazyn
 from .symlinks import nazwa_wersji
 from .versions import lista_wersji, wskazania_kanalow
@@ -28,6 +29,22 @@ def wersje_z_zamka(zamek: Path, identyfikator: str) -> set[str]:
         raise BladIntegralnosci(f"{zamek}: zamek nie jest poprawnym JSON ({blad}).") from blad
     wersja = (wpis.get(identyfikator) or {}).get("version")
     return {wersja} if wersja else set()
+
+
+def zamki_okna_cofniecia(ekosystem: Magazyn, identyfikator: str) -> list[tuple[Path, str]]:
+    """Zamki wersji ekosystemu, do których da się cofnąć: wskazane kanałem albo poprzednimi 1-5.
+
+    Zamek, którego nie ma, to błąd: bez niego nie wiadomo, jakie wersje składnika chroni cofnięcie.
+    """
+    zamki = []
+    for wersja in sorted(wskazania_kanalow(ekosystem)):
+        zamek = ekosystem.wersje / wersja / NAZWA_ZAMKA
+        if not zamek.is_file():
+            raise BladIntegralnosci(
+                f"Wersja ekosystemu {wersja} wskazana kanałem nie ma {NAZWA_ZAMKA}."
+            )
+        zamki.append((zamek, identyfikator))
+    return zamki
 
 
 def wersje_chronione(
@@ -70,18 +87,23 @@ def sprzataj(
     usun: Callable[[Path], None] = usun_wersje,
     dowiazania_srodowisk: Iterable[Path] = (),
     zamki: Iterable[tuple[Path, str]] = (),
+    okno_cofniecia: tuple[Magazyn, str] | None = None,
     najnowszych: int = NAJNOWSZYCH_DOMYSLNIE,
 ) -> list[str]:
     """Zwraca wersje do usunięcia; bez `wykonaj` niczego nie rusza.
 
     Plan i usuwanie biegną pod blokadami kanałów, więc promocja nie wskaże wersji
-    w chwili, gdy sprzątanie ją kasuje.
+    w chwili, gdy sprzątanie ją kasuje. `okno_cofniecia` to magazyn ekosystemu i identyfikator
+    składnika: wersje składnika przypięte w zamkach wersji ekosystemu z kanałów (z poprzednimi)
+    zostają, a blokady kanałów ekosystemu są zajęte razem z blokadami składnika.
     """
     dowiazania = list(dowiazania_srodowisk)
-    zamki_lista = list(zamki)
+    magazyny = [magazyn] + ([okno_cofniecia[0]] if okno_cofniecia else [])
     with ExitStack() as stos:
-        for sciezka in sorted({magazyn.sciezka_blokady(k) for k in magazyn.kanaly_dozwolone}):
+        blokady = {m.sciezka_blokady(k) for m in magazyny for k in m.kanaly_dozwolone}
+        for sciezka in sorted(blokady):
             stos.enter_context(pod_blokada(sciezka))
+        zamki_lista = [*zamki, *(zamki_okna_cofniecia(*okno_cofniecia) if okno_cofniecia else [])]
         chronione = wersje_chronione(
             magazyn, dowiazania_srodowisk=dowiazania, zamki=zamki_lista, najnowszych=najnowszych
         )
