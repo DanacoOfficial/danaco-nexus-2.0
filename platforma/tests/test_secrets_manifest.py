@@ -7,7 +7,10 @@ from pathlib import Path
 import pytest
 
 from server.secrets_manifest import (
+    KORZEN_SEKRETOW,
+    KORZEN_SRODOWISK,
     katalog_sekretow,
+    katalog_wspolny,
     klucz_uslugi,
     manifest,
     okres_rotacji,
@@ -43,6 +46,21 @@ def test_sciezka_sekretu_ma_ukad_katalogow_srodowiska(tmp_path: Path) -> None:
         sekret.sciezka(tmp_path) == tmp_path / "test" / "billing" / "secrets" / "stripe-secret-key"
     )
     assert katalog_sekretow(tmp_path, "test", "billing") == sekret.katalog(tmp_path)
+
+
+def test_sekrety_serwera_leza_poza_projektem() -> None:
+    sekret = znajdz(REJESTR, "przedsionek", "billing", "stripe-secret-key")
+    assert sekret is not None
+    assert sekret.sciezka() == Path(
+        "/etc/danaco/nexus-home/staging/billing/secrets/stripe-secret-key"
+    )
+    assert (
+        katalog_sekretow(KORZEN_SRODOWISK, "test", "home") == KORZEN_SEKRETOW / "test/home/secrets"
+    )
+    assert (
+        katalog_wspolny(KORZEN_SRODOWISK, "staging") == KORZEN_SEKRETOW / "staging/shared/secrets"
+    )
+    assert not str(sekret.sciezka()).startswith(str(KORZEN_SRODOWISK))
 
 
 def test_znajdz_zwraca_none_dla_nazwy_spoza_manifestu() -> None:

@@ -8,7 +8,7 @@ import pytest
 
 from server import secrets
 from server.credentials import nazwy_dla_uslugi, wiersze_load_credential
-from server.secrets_manifest import KORZEN_SRODOWISK
+from server.secrets_manifest import KORZEN_SEKRETOW
 from services.registry import wczytaj_rejestr
 
 REJESTR = wczytaj_rejestr()
@@ -18,7 +18,7 @@ HOME = next(s for s in REJESTR if s["id_kodu"] == "home")
 
 def test_billing_dostaje_wszystkie_sekrety_ze_sciezka_srodowiska() -> None:
     wiersze = wiersze_load_credential(BILLING, "test")
-    prefiks = f"{KORZEN_SRODOWISK}/test/billing/secrets"
+    prefiks = f"{KORZEN_SEKRETOW}/test/billing/secrets"
     assert wiersze[0] == f"LoadCredential=valkey-haslo:{prefiks}/valkey-haslo"
     assert (
         f"LoadCredential=stripe-webhook-secret-previous:{prefiks}/stripe-webhook-secret-previous"

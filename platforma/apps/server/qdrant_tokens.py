@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from .qdrant_client import QdrantError, list_collections
-from .secrets_manifest import OKRES_QDRANT_DNI, znajdz
+from .secrets_manifest import OKRES_QDRANT_DNI, katalog_wspolny, znajdz
 from .secrets_write import BladSekretu, sprawdz_wartosc, zapisz_sekret
 
 COMPONENT_FILE = "qdrant-token"
@@ -64,8 +64,8 @@ def components_with_qdrant(registry: Iterable[dict[str, Any]]) -> list[str]:
 
 
 def admin_key_path(root: Path, instance: str) -> Path:
-    """Klucz administratora w `<root>/<instancja>/shared/secrets/` (jak `valkey-admin`)."""
-    return root / instance / "shared" / "secrets" / ADMIN_KEY_NAME
+    """Klucz administratora w katalogu sekretów instancji wspólnej (jak `valkey-admin`)."""
+    return katalog_wspolny(root, instance) / ADMIN_KEY_NAME
 
 
 def read_admin_key(path: Path) -> str:

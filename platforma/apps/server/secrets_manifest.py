@@ -15,6 +15,8 @@ from typing import Any
 from services.registry import SRODOWISKA
 
 KORZEN_SRODOWISK = Path("/danaco-projects/nexus-home/environments")
+# Sekrety leżą poza projektem (rozstrzygnięcie 25): ten sam układ katalogów, inny korzeń.
+KORZEN_SEKRETOW = Path("/etc/danaco/nexus-home")
 # Identyfikator środowiska w rejestrze → katalog środowiska (rozstrzygnięcie 23, glossary-names.md).
 KATALOG_SRODOWISKA = {"produkcja": "production", "test": "test", "przedsionek": "staging"}
 KATALOG_SEKRETOW = "secrets"
@@ -46,8 +48,17 @@ class Sekret:
         return self.katalog(korzen) / self.nazwa
 
 
+def korzen_sekretow(korzen: Path) -> Path:
+    """Korzeń serwera kieruje sekrety do `KORZEN_SEKRETOW`; korzeń podany wprost obejmuje oba."""
+    return KORZEN_SEKRETOW if korzen == KORZEN_SRODOWISK else korzen
+
+
 def katalog_sekretow(korzen: Path, srodowisko: str, skladnik: str) -> Path:
-    return korzen / KATALOG_SRODOWISKA[srodowisko] / skladnik / KATALOG_SEKRETOW
+    return korzen_sekretow(korzen) / KATALOG_SRODOWISKA[srodowisko] / skladnik / KATALOG_SEKRETOW
+
+
+def katalog_wspolny(korzen: Path, instancja: str) -> Path:
+    return korzen_sekretow(korzen) / instancja / "shared" / KATALOG_SEKRETOW
 
 
 def okres_rotacji(nazwa: str) -> int | None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .secrets_manifest import katalog_wspolny
 from .system_settings import KATALOG_GNIAZD
 
 ADMIN_ACCESS_FILE = "valkey-events-admin"
@@ -15,7 +16,7 @@ def acl_path(root: Path, instance: str) -> Path:
 
 
 def admin_password_path(root: Path, instance: str) -> Path:
-    return root / instance / "shared" / "secrets" / ADMIN_ACCESS_FILE
+    return katalog_wspolny(root, instance) / ADMIN_ACCESS_FILE
 
 
 def socket_path(instance: str) -> str:

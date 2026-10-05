@@ -30,7 +30,7 @@ from services.valkey_acl import (
     uzytkownicy,
 )
 
-from .secrets_manifest import KORZEN_SRODOWISK, znajdz
+from .secrets_manifest import KORZEN_SRODOWISK, katalog_wspolny, znajdz
 from .secrets_write import BladSekretu, sprawdz_wartosc, zapisz_sekret
 from .valkey_acl_check import kontrola_gniazda, kontrola_pliku
 from .valkey_client import BladOdpowiedzi, jako_uzytkownik
@@ -41,7 +41,7 @@ DLUGOSC_HASLA_BAJTY = 24
 
 
 def sciezka_hasla_administratora(korzen: Path, instancja: str) -> Path:
-    return korzen / KATALOG_INSTANCJI[instancja] / "shared" / "secrets" / "valkey-admin"
+    return katalog_wspolny(korzen, KATALOG_INSTANCJI[instancja]) / "valkey-admin"
 
 
 def sciezka_acl(korzen: Path, instancja: str) -> Path:

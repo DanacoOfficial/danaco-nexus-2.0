@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -21,6 +22,8 @@ QDRANT_VALUES = {
     for name in ("production", "staging")
 }
 VALKEY_STAGING = wczytaj_wartosci(SERVER / "values-valkey-staging.env")
+# Katalog obecnego systemu; `/etc/danaco/nexus-home` (sekrety) nim nie jest.
+CURRENT_SYSTEM_PATH = re.compile(r"(?<![\w.-])/danaco/nexus\b")
 
 
 def _units() -> dict[str, str]:
@@ -48,7 +51,7 @@ def test_units_run_as_shared_staging_account() -> None:
 
 def test_units_do_not_use_current_system_directory() -> None:
     for text in _units().values():
-        assert "/danaco/nexus" not in text
+        assert not CURRENT_SYSTEM_PATH.search(text)
 
 
 def test_qdrant_reads_key_from_credential_not_config() -> None:
