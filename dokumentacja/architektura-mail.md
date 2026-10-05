@@ -1,0 +1,770 @@
+# Architektura — Nexus Mail (`mail`)
+
+| Pole | Wartość |
+|---|---|
+| Dokument | `architektura-mail.md` (para: `plan-wykonawczy-mail.md`) |
+| Składnik | `mail` — Nexus Mail, aplikacja usługowa Free (bez AI) |
+| Repozytorium | `DanacoGroup/nexus-mail`, budowane pod repozytorium głównym `nexus-home` |
+| Pozycja w tabeli składników | `n = 7` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
+| Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
+| Data | 2026-10-04 |
+
+## 0. Kontrakty wspólne, wartości składnika i oznaczenia
+
+Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdz. 0.4 i zał. A): kopertę zdarzeń i tabelę `event_outbox`, nazwy zdarzeń, protokół usunięcia konta i eksportu, prefiksy tras, katalog błędów RFC 9457, odbiorców i zakresy tokenów, kontrolę stanu i metryki, konwencję środowisk, wersje narzędzi (Python 3.12), punkty rozszerzeń Premium (zał. A.8) i regułę „Free bez AI” (łączniki narzędzi agenta `mail_*` są w `nexus-agent`). Transport zdarzeń, licznik przestrzeni i kontrakt aplikacji Free opisuje `solutions/04-r04.md`. Kontraktów nie powtarza się tutaj; tabela podaje wartości tego składnika.
+
+| Element | Wartość dla `mail` |
+|---|---|
+| Identyfikator kodu, pozycja `n` | `mail`, 7 |
+| Repozytorium | `DanacoGroup/nexus-mail` |
+| Porty | produkcja 9270 (HTTP) / 9271 (wewnętrzny); przedsionek składnika 9275 / 9276; przedsionek ekosystemu 9277 / 9278; procesy dodatkowe — rozdz. 0.1 |
+| Konta, bazy, Valkey | `nexus-mail`, `nexus-mail-test`, `nexus-mail-przedsionek`; bazy `nexus_mail`, `nexus_mail_test`, `nexus_mail_przedsionek`; role `nexus_mail_app`, `nexus_mail_migrator`; klucze Valkey `mail:*` |
+| Hosty (wariant poddomen) | `mail.danaco-nexus.pl`, `mail.test.danaco-nexus.pl`, `mail.przedsionek.danaco-nexus.pl` |
+| Tokeny | `aud` = `nexus-mail`; zakres aplikacji `nexus.mail` (= `nexus.mail.read` + `nexus.mail.write`, zał. A.3); zakres wewnętrzny `nexus.mail.internal` z listą `x-nexus-clients`; klienci `nexus-mail-web` (BFF webmaila), `nexus-mail-desktop`, `nexus-mail-mobile` (zamrożone do decyzji r09), `nexus-mail-service` |
+| Zdarzenia | wydawca `mail.*` (strumień `nexus:events:mail`); grupa odbiorcza `mail.events`; lejek `mail.premium_extension.viewed` / `.activated` (`POST /api/mail/v1/premium-extension-events`) |
+
+Architektura i plan są parą (`plan-wykonawczy-mail.md`); numeracja rozdziałów pochodzi z opracowania źródłowego. Kroki planu mają identyfikatory `mail.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r04.K01`, `r07.01` … (`architektura-nexus.md` rozdz. 0.5).
+
+### 0.1 Porty składnika
+
+| Przesunięcie | Produkcja | Przedsionek składnika (`-przedsionek`) | Przedsionek ekosystemu (`-test`) | Proces i rola |
+|---|---|---|---|---|
+| `+0` | 9270 | 9275 | 9277 | webmail i BFF (`danaco-nexus-mail`), `/health/*`; cel Caddy |
+| `+1` | 9271 | 9276 | 9278 | `control-plane` — port wewnętrzny: `/api/mail/v1/internal/*`, webhooki Stalwarta, trasy usługowe, `/metrics` |
+| `+2` | 9272 | z puli 9460–9499 | z puli 9460–9499 | Stalwart HTTP: JMAP, CalDAV, CardDAV, API zarządzania (tylko pętla zwrotna; JMAP i DAV przez Caddy) |
+| `+3` | 9273 | z puli 9460–9499 | z puli 9460–9499 | `control-plane` — API publiczne `/api/mail/v1/*` przez Caddy, `/health/*` |
+| `+4` | 9274 | z puli 9460–9499 | z puli 9460–9499 | webmail — port wewnętrzny (`/metrics`) |
+
+Przesunięcia `+0` i `+1` mają w przedsionkach stałe porty `+5`/`+6` (składnik) i `+7`/`+8` (ekosystem); procesy dodatkowe przedsionków dostają porty z puli 9460–9499 przydzielane w rejestrze składników `nexus-platform/uslugi/skladniki.json` (rozstrzygnięcie 11). Przesunięcie `+4` (rezerwa bloku) zajmuje port wewnętrzny drugiego procesu HTTP składnika; wpis w `architektura-nexus.md` rozdz. 8.3.
+
+### 0.2 Uzgodnienia z innymi dokumentami
+
+| Sprawa | Ustalenie obowiązujące |
+|---|---|
+| Publikacja zdarzeń `mail.*` | moduł `events` w `control-plane` bez osobnego procesu (D11, `solutions/04-r04.md` D9); wiersze `event_outbox` i punkt kontrolny w jednej transakcji (`solutions/04-r04.md` D7); `source` = `nexus-mail/control-plane` |
+| Wycofanie powiadomienia po przeczytaniu | `mail.message.updated` z `seen = true` (D8; `solutions/04-r04.md` rozdz. 5.10) |
+| `mail.message.sent` | nie powstaje (D13; `solutions/04-r04.md` rozdz. 5.10) |
+| Porty protokołów pocztowych przedsionków (SMTP, Submission, Submissions, IMAPS) | z puli 9460–9499 (rozstrzygnięcie nr 11, rejestr `skladniki.json`); produkcja używa portów publicznych 25, 465, 587, 993 |
+| Usunięcie konta | konsument `identity.account.deleted` w grupie `mail.events` i potwierdzenie `receipts` (rozstrzygnięcie nr 4, D17) |
+| Zdarzenia lejka Premium | `mail.premium_extension.viewed` / `.activated` (rozstrzygnięcie nr 16) |
+
+## 1. Cel i miejsce w ekosystemie
+
+Nexus Mail daje każdemu użytkownikowi Nexus Home (Free) **jedną skrzynkę `@nexus.mail.pl`** z dostępem przez webmail w powłoce Nexus Home, przez standardowe programy pocztowe (IMAP, SMTP Submission z hasłami aplikacji) oraz — po decyzji r09 — przez aplikacje natywne. W Free nie ma AI: webmail nie wywołuje Agenta Nexus, modeli ani bram modeli.
+
+Nexus Mail jest jednocześnie **właścicielem wdrożenia Stalwarta** — jednego serwera, który poza pocztą przechowuje kalendarze, zadania, notatki (Nexus Calendar) i kontakty (Nexus Contacts) przez JMAP, CalDAV i CardDAV — oraz właścicielem bibliotek `@nexus/jmap-client` (z modułem `changes-feed`), `@nexus/bff` i `@nexus/sync`, z których korzystają `nexus-calendar`, `nexus-contacts` i `nexus-search`. Każde konto Nexus Home ma konto Stalwarta od chwili założenia — także bez adresu pocztowego — żeby Calendar i Contacts działały bez skrzynki (D21).
+
+Co dostaje użytkownik Free:
+
+| Funkcja | Źródło w istniejącym kodzie |
+|---|---|
+| Adres `@nexus.mail.pl` zakładany samoobsługowo, sprawdzanie dostępności na żywo, reguły adresów (RFC 5321, nazwy zarezerwowane, homoglify) | `nexus-mail-server/apps/control-plane/src/mailboxes/address-policy.ts`, `nexus-ai/backend/nexus/skrzynki/adresy.py` (propozycje bez polskich znaków) |
+| Konto danych w Stalwarcie dla kalendarzy, zadań, notatek i kontaktów od założenia konta Nexus Home, bez obowiązku zakładania adresu | nowe (D21); mechanizm zakładania kont `stalwart-client/src/client.ts` (`createUser`), konto przed pierwszym logowaniem OIDC (`tests/integration/oidc-directory.test.ts`) |
+| Webmail: lista wirtualna, wątki, wyszukiwanie z operatorami, bezpieczny czytnik HTML z proxy obrazów, redaktor z cofnięciem wysyłki i wysyłką planowaną, załączniki, podpisy, odpowiedź automatyczna, reguły Sieve, skróty klawiszowe, praca offline (IndexedDB) | `nexus-mail/apps/web`, `packages/domain`, `packages/sync` (F7, ADR-0020, ADR-0021, ADR-0003, ADR-0004 w `/danaco/nexus/nexus-mail/docs/adr`) |
+| Odświeżanie na żywo (JMAP push SSE) | `packages/jmap-client/src/push.ts` (F10, opóźnienie 0,3–0,45 s) |
+| Podpowiedzi adresatów z książki adresowej i ostatnio używanych | `nexus-contacts` (`architektura-contacts.md`) przez `suggest-client`, `GET /api/contacts/v1/suggestions` i `POST /api/contacts/v1/suggestions/usage` (`architektura-contacts.md` K5); dziś `apps/web/src/components/mail-app.tsx` `suggestAddresses` (wiersz 86) na `ContactsApi.search` |
+| Powiadomienia o nowej poczcie w tle | `notifier` (`architektura-chat.md`) zasilany zdarzeniem `mail.message.received`, wycofanie po `mail.message.updated` z `seen = true` |
+| Programy pocztowe: IMAP 993, Submission 465/587, hasła aplikacji, autokonfiguracja | `packages/jmap-client/src/app-passwords.ts`, `nexus-ai/deploy/poczta/www/autoconfig` |
+| Eksport korespondencji (pobranie albo zapis w Nexus Cloud, folder `/Nexus Mail/`) | `nexus-ai/backend/nexus/skrzynki/eksport.py` (wzorzec) |
+
+## 2. Decyzje wiążące
+
+| Nr | Decyzja | Uzasadnienie (fakty z kodu) | Odrzucone warianty |
+|---|---|---|---|
+| D1 | **Jeden Stalwart** na danaco-nexus: instancja produkcyjna `@nexus.mail.pl` i `@danaco-nexus.pl` (dziś `danaco-poczta.service`, Stalwart 0.16.24, RocksDB `/danaco/poczta/dane`, 11 831 920 B, 11 kont systemowych, 0 skrzynek klientów — inwentarz `architektura-migracja.md` 2.3) zostaje **w miejscu** i przechodzi na plan generowany przez `packages/stalwart-plan` z Nexus Mail. Ręczny plan `nexus-ai/deploy/poczta/konfiguracja.ndjson` + `plan.py` + `zastosuj.sh` wygasa. Zgodne z decyzją D6 `architektura-migracja.md` („adopcja na miejscu”). | Ta sama wersja serwera po obu stronach (`deploy/poczta/README.md`: 0.16.24; `nexus-mail-server/README.md`: 0.16.24; binarium `/danaco/uslugi/stalwart/0.16.24` z `SHA256SUMS`); plan Nexus Mail jest nadzbiorem (katalog OIDC, webhooki, antyspam, ClamAV milter, DKIM RSA+Ed25519, limity nowych kont — `plan.ts` `buildPlan`); bramka F4 9/9 i E2E 20/20 na żywym Stalwarcie. Przejście w miejscu nie przenosi danych. | Nowa instancja z Compose (`nexus-mail-infra/compose`) i przeniesienie skrzynek — odrzucone: druga kopia danych, zmiana portów 25/465/587/993 i ryzyko doręczalności bez korzyści. Pozostawienie `deploy/poczta` — odrzucone: dwa źródła konfiguracji jednego serwera. |
+| D2 | Stalwart na produkcji działa jako **jednostka systemd** `danaco-nexus-mail-stalwart` (rejestr `architektura-platforma.md` część E 5.3; dziś `danaco-poczta.service`: `/danaco/uslugi/stalwart/<wersja>`, `ProtectSystem=strict`), konto `nexus-mail`. Compose z `nexus-mail-infra` zostaje wyłącznie stosem testowym bramki jakości (kontenery, sieć izolowana). | Wszystkie usługi produkcyjne Nexusa to `danaco-nexus-*` w systemd; `architektura-platforma.md` część E decyzja 8 (obserwowalność i usługi jako jednostki, nie Compose). | Docker na produkcji — odrzucony: odrębny model wydań i kopii. |
+| D3 | **Katalog OIDC Nexus Home** (`nexus-identity`) zamiast `nexus-mail-accounts`: obiekt `Directory` typu `Oidc` w planie (`plan.ts` `directoryOperation`) z parametrami: `issuerUrl` = wystawca identity, `requireAudience` = `nexus-mail`, `requireScopes` = [`nexus.mail.write`], **`claimUsername` = `nexus_mail_account`** (D4, `architektura-tozsamosc.md` A.7.2), `claimName` = `name`; katalog przypisany domenom `nexus.mail.pl` i `accounts.nexus.invalid` (`domainsOperation`: `directoryId`). Domena `danaco-nexus.pl` (7 kont: `postmaster`, `abuse`, `dmarc`, `tlsrpt`, `noreply`, `support`, `administrator`) zostaje w katalogu wewnętrznym z logowaniem hasłem. 4 konta systemowe `nexus.mail.pl` (`postmaster`, `abuse`, `dmarc`, `tlsrpt`) zostają kontami odbiorczymi bez logowania hasłem; czyta je operator przez dostęp usługowy (D11). | Plan już obsługuje katalog na domenę; konto musi istnieć przed pierwszym logowaniem (`tests/integration/oidc-directory.test.ts`, przypadek „maps a token to the pre-created account”); wartość oświadczenia ma postać adresu `<nazwa>@<domena>` i jest odwzorowywana na `x:Account` `name` + `domainId` (ten sam test, wiersze 150–164); w AGPL katalog OIDC przyjmuje tylko `Bearer` (fakty `architektura-tozsamosc.md` A.7.2). | Utrzymanie `nexus-mail-accounts` jako drugiego dostawcy — odrzucone (jeden dostawca OIDC — `nexus-identity`). |
+| D4 | **Nazwa użytkownika w Stalwarcie = oświadczenie `nexus_mail_account`** w tokenie z `aud` `nexus-mail`: adres skrzynki (`accounts.mailbox_address` w `nexus-identity`), a gdy skrzynki nie ma — adres techniczny `u<sub bez myślników>@accounts.nexus.invalid` (D21). `nexus-identity` **wydaje token `aud` `nexus-mail` każdemu aktywnemu kontu**. Oświadczenie `nexus_mailbox` zostaje opcjonalne (adres skrzynki do wyświetlania, brak gdy skrzynki nie ma); `email` Nexus Home pozostaje adresem kontaktowym. Realizuje `tozsamosc.17`: wyliczanie `nexus_mail_account` z `mailbox_address` albo `sub`, bez nowej kolumny. | `plan-wykonawczy-contacts.md` W-A1: Calendar i Contacts działają w Free bez adresu `@nexus.mail.pl` i łączą się ze Stalwartem tokenem z `aud` `nexus-mail` uzyskanym parametrem `resource` (RFC 8707; klienci `nexus-calendar-web`, `nexus-contacts-web` w `architektura-tozsamosc.md` A.4.5); bez tokenu dla kont bez skrzynki obie aplikacje nie działałyby. ADR-0022 Nexus Mail rozwiązywał konflikt podmianą `email`; w Nexus Home `email` bywa adresem zewnętrznym. | `claimUsername` = `nexus_mailbox` z odmową tokenu bez skrzynki — odrzucone: łamie W-A1. `claimUsername` = `sub` — odrzucone: katalog Stalwarta odwzorowuje wartość postaci adresu na nazwę i domenę konta (D3). Podmiana `email` per odbiorca — odrzucona. |
+| D5 | Stalwart jest **wspólnym magazynem** poczty, kalendarzy, zadań (JSCalendar `Task`), notatek (skrzynka `Notes`, decyzja `architektura-calendar.md` C2) i kontaktów. Wdrożenie, plan, aktualizacje wersji, kopie (wyłącznie w ramach zatwierdzonej automatyzacji właściciela) i wystawienie protokołów należą do `nexus-mail`; `nexus-calendar` i `nexus-contacts` są klientami JMAP/DAV. | F8: `CalendarApi`, `ContactsApi`, notatki w `jmap-client` sprawdzone E2E na Stalwarcie (`calendar.spec.ts`, `contacts.spec.ts`, `notes.spec.ts`, `invitations.spec.ts`). | Osobny serwer CalDAV/CardDAV (np. Nextcloud) — odrzucony: dwa magazyny i dwa mechanizmy push. |
+| D6 | Płaszczyzna sterowania (`control-plane`, NestJS) jest **jedynym** zarządcą kont i skrzynek Stalwarta: przejmuje cykl życia z `nexus-ai/backend/nexus/skrzynki/uzgodnienie.py` (wstrzymanie bez uprawnienia, eksport i usunięcie po 30 dniach, lista nowych skrzynek, pomiar zajętości) i zakłada konta danych bez skrzynki (D21). Moduł `skrzynki` Nexus AI wygasa. | Dwa uzgodnienia nad jednym Stalwartem wzajemnie by się znosiły (`uslugi.py` `limit_planu`, `uzgodnienie.py`). | — |
+| D7 | Webmail korzysta z JMAP wyłącznie przez **BFF** (`/jmap/*` z sesją po stronie serwera, ADR-0021). Publiczny host JMAP/DAV wystawia Caddy tylko dla klientów natywnych, programów CalDAV/CardDAV i `nexus-calendar`/`nexus-contacts`, z listą dozwolonych ścieżek. API zarządzania Stalwarta (`x:*`, `/api`, `/admin`, `/login`) nie jest wystawiane. | Dziś Stalwart nie ma nasłuchu HTTPS (`deploy/caddy/poczta.caddy`: „WebUI i JMAP nie są tu wystawione”), zarządzanie na `127.0.0.1:8080`. | Wystawienie całego nasłuchu HTTP Stalwarta — odrzucone. |
+| D8 | **Push w tle przez `notifier` (`architektura-chat.md`)**. Webmail nie rejestruje `PushSubscription` w Stalwarcie (`WebPushApi`, `apps/web/public/sw.js`); zostaje push SSE (EventSource JMAP) dla otwartej karty. Wycofanie powiadomienia po przeczytaniu: `mail.message.updated` z `seen = true` (`solutions/04-r04.md` rozdz. 5.4; typ `mail.message.read` nie powstaje). | `architektura-nexus.md` rozdz. 4 i zał. A: aplikacja nie wysyła push samodzielnie. | `PushSubscription` Stalwarta na adres backendu — odrzucone (D11). |
+| D9 | Konta zewnętrzne (Gmail, Microsoft 365, dowolny IMAP) **nie wchodzą do Free webmaila** w pierwszym wydaniu. | ADR-0023 (konta IMAP tylko w klientach natywnych); F9 OAuth Google/Microsoft zablokowane zewnętrznie (`/danaco/nexus/nexus-mail/BLOCKERS.md`: CASA, Entra ID). Dzisiejsze konta IMAP użytkowników Nexus AI — wymaganie migracyjne M8. | Klient IMAP w BFF — odrzucony: przechowywanie cudzych haseł na serwerze w Free. |
+| D10 | Klienci natywni: `apps/desktop` (Tauri 2) i `apps/mobile` (Expo 57) **zostają w repozytorium `nexus-mail` zamrożeni** (bez nowych funkcji, bramka jakości dalej obowiązuje) do decyzji r09 (`solutions/09-r09.md`) o jednym stosie klientów. Identyfikatory klientów OIDC według `architektura-tozsamosc.md`: `nexus-mail-desktop`, `nexus-mail-mobile`. | F11 w toku; APK zbudowany i test Maestro zaliczony; sklepy i podpisy zablokowane zewnętrznie. | Usunięcie teraz — odrzucone (utrata zweryfikowanej pracy przed decyzją r09). |
+| D11 | **Zdarzenia ze Stalwarta bez osobnego procesu mostu (`solutions/04-r04.md` D9).** Typy `mail.*` publikuje **moduł `events` płaszczyzny sterowania** (`apps/control-plane/src/events`, `source` = `nexus-mail/control-plane`). Mechanizm: (1) webhooki Stalwarta `message-ingest.ham`, `message-ingest.spam` (już na liście `WEBHOOK_EVENTS`, `plan.ts` wiersze 61–62), `delivery.*`, `queue.*` na `POST /internal/webhooks/stalwart` (podpis HMAC-SHA256, `trace.service.ts`) — zdarzenia MTA i cyklu życia skrzynki zapisywane do `event_outbox` w transakcji webhooka lub operacji; (2) przegląd `Email/changes` i `Mailbox/changes` modułem **`changes-feed`** z `@nexus/jmap-client`, wyzwalany webhookiem `message-ingest.*`, sygnałem budzenia od BFF po zapisie przez webmaila (pub/sub `mail:wake:<accountId>` w instancji ogólnej Valkey — dozwolone wewnątrz aplikacji, `solutions/04-r04.md` rozdz. 5.1) i co 15 min dla kont aktywnych w ostatniej dobie; (3) wiersze `event_outbox` i nowy stan `jmap_change_state` zapisywane w jednej transakcji, publikację wykonuje przekaźnik `OutboxRelay` z `@nexus/events` (`solutions/04-r04.md` D7, rozdz. 5.8); (4) skrzynka `Notes` i jej podfoldery oraz typy `Calendar*`, `AddressBook`, `ContactCard` pomijane (`plan-wykonawczy-contacts.md` W-A2). Dostęp do cudzych kont: klucz API Stalwarta konta usługowego `svc-mail-events` tylko do odczytu (`Email/get`, `Email/changes`, `Mailbox/get`, `Mailbox/changes`, `Thread/get`), `allowedIps` = `127.0.0.1`. Subskrypcje JMAP push dla budzenia przeglądu utrzymują wyłącznie procesy `architektura-calendar.md` (`solutions/04-r04.md` rozdz. 5.8). | Klucz administracyjny już dziś wykonuje JMAP na cudzych kontach (`stalwart-client/src/client.ts` `destroyEmailsBefore`: `Email/query`, `Email/set` z `accountId` konta klienta; test `retention`); klucze mają `permissions` i `allowedIps` (`createAppPassword`, wiersz 404). Jeden nadawca strumienia `nexus:events:mail` = jeden użytkownik ACL `nexus_mail` (`solutions/04-r04.md` rozdz. 5.2). Moduł `changes-feed` w pakiecie daje `architektura-calendar.md` ten sam mechanizm bez kopiowania kodu. | Osobny proces `mail-events-bridge` — odrzucony (`solutions/04-r04.md` D9): dodatkowa jednostka bez korzyści przy ruchu jednego serwera. `bus.publish` z punktem kontrolnym zapisywanym po `XADD` — odrzucone (`solutions/04-r04.md` D7: duplikat albo utrata zdarzenia przy awarii). Publikacja `calendar.*`/`contacts.*` przez Mail — odrzucona (`architektura-calendar.md` C9, `architektura-contacts.md` K6). `PushSubscription` Stalwarta na adres backendu — odrzucone: Stalwart wysyła wtedy tylko `StateChange` bez treści zmian. |
+| D12 | **Licznik przestrzeni: Mail mierzy i raportuje składową `mail`** do `nexus-billing` (`solutions/04-r04.md` D10, D7): `PUT /api/billing/v1/internal/entitlements/{sub}/usage/storage.bytes` z `{"component": "mail", "value", "measured_at"}` (`architektura-platnosci.md` część U 2.6.2), zakres `nexus.billing.internal`, klient `report_usage` z `@nexus/entitlements` (`platnosci.U08`); pomiar starszy niż zapisany → 409 `konflikt`, odrzucany bez ponowienia. `value` = suma `usedDiskQuota` (`x:Account`) wszystkich kont Stalwarta użytkownika — także konta bez skrzynki (kalendarze, kontakty, notatki, jeżeli `usedDiskQuota` je obejmuje — pomiar w kroku `mail.03` i `r04.R09`). Kwota Stalwarta (bezpiecznik, `solutions/04-r04.md` rozdz. 6.3): wariant (a) `maxDiskQuota` = limit `storage.bytes`, wariant (b) `maxDiskQuota` = limit `mail.bytes`; nazwa metryki raportu ze zmiennej `NEXUS_MAIL_USAGE_METRIC` (domyślnie `storage.bytes`) do decyzji właściciela W2 (`architektura-platnosci.md` część U). Załącznik dodawany przez webmail: rezerwacja `POST /api/billing/v1/entitlements/{sub}/reservations` `{metric, amount, ttl_s}` przed przesłaniem blobu, `commit` po zapisie (`solutions/04-r04.md` rozdz. 6.3); odmowa rezerwacji (429 `limit-planu`) → BFF zwraca 429 `limit-planu` (`solutions/04-r04.md` D11). | Poświadczenia API zarządzania Stalwartem ma wyłącznie `nexus-mail` (właściciel magazynu raportuje jego zużycie, `solutions/04-r04.md` D10); pomiar już jest w kodzie (`x:Account` `usedDiskQuota`, `uslugi.py` `odswiez_uzycie`; `GET /v1/mailboxes/{id}/quota` w `mailboxes.controller.ts` w. 56–59). | Raport do `nexus-cloud` (`…/storage-usage/users/{sub}/sources/mail`) — odrzucony: magazynem licznika jest `nexus-billing` (`solutions/04-r04.md` D10). Zdarzenie `mail.usage.measured` — odrzucone (`solutions/04-r04.md` D10). Blokada załączników po zdarzeniu progu zużycia — odrzucona; egzekwuje rezerwacja. |
+| D13 | **Brak zdarzenia `mail.message.sent`.** Podpowiedzi „ostatnio używane” zasila jeden mechanizm `architektura-contacts.md` K5: BFF webmaila po udanym `EmailSubmission/set` wywołuje tokenem użytkownika (odbiorca `nexus-contacts`, zakres `nexus.contacts.read`, parametr `resource` RFC 8707 — `architektura-contacts.md` K7) `POST /api/contacts/v1/suggestions/usage` `{"addresses": [{"address","display_name"}] (≤ 100), "context": "mail"}`; błąd lub 503 nie wpływa na wysyłkę (zapis w dzienniku bez adresów, metryka `mail_suggestions_usage_failed_total`). | Adresy korespondentów są treścią zakazaną w zdarzeniach (`solutions/04-r04.md` rozdz. 5.4, `forbidden-fields.json`); wywołanie synchroniczne tokenem użytkownika nie wymaga dostępu kontem usługowym do „Wysłanych”; `architektura-contacts.md` K5 nie konsumuje `mail.message.sent`. | `mail.message.sent` + `GET /api/mail/v1/sent-recipients/{id}` — odrzucone: dwa mechanizmy dla jednej funkcji (typ na liście „nie powstają”, `solutions/04-r04.md` rozdz. 5.10). Odczyt „Wysłanych” przez `nexus-contacts` kontem usługowym (`solutions/04-r04.md` rozdz. 5.4) — odrzucony przez `architektura-contacts.md` K5: rozszerza uprawnienia konta usługowego na treść poczty. |
+| D14 | **Zakładanie obiektów domyślnych:** przy zakładaniu konta Stalwarta (D21) `control-plane` tworzy w nim skrzynkę `Notes` (wymaganie `architektura-calendar.md` rozdz. 8; `architektura-calendar.md` zakłada ją dodatkowo leniwie — C10, operacja idempotentna). Kalendarz „Kalendarz”, listę „Zadania” i książkę adresową domyślną zakładają **leniwie** `nexus-calendar` i `nexus-contacts` przy pierwszym żądaniu (`architektura-calendar.md` C10, `architektura-contacts.md` K8). Zdarzenie `mail.mailbox.created` ogłasza wyłącznie założenie adresu pocztowego; jego konsumentami są `search.indexer` i `home.events`. | `architektura-calendar.md` C10 i `architektura-contacts.md` K8: odporność na kolejność zdarzeń i brak zależności od zdarzenia; konto Stalwarta istnieje wcześniej niż skrzynka (W-A1). | Konsumpcja `mail.mailbox.created` przez `calendar.provisioning` i `contacts.provisioning` — odrzucona: sprzeczna z `architektura-calendar.md` C10 (konto bez skrzynki nie dostałoby kalendarza). `mail.account.provisioned` — nie powstaje. |
+| D15 | **Kontrola zdrowia: kontrakt platformy `architektura-platforma.md` część E 6.3** (rozstrzygnięcie 10) — `GET /health/live` i `GET /health/ready?rodzaj=lekka\|ciezka` (kształt `{"skladnik","wersja","kontrole":[…]}`, 503 gdy którakolwiek kontrola `ok=false`) na porcie usługi każdego procesu (Caddy nie wystawia `/health/*`), `/metrics` na porcie wewnętrznym (rozstrzygnięcie wiążące nr 10); kontrole obowiązkowe `solutions/04-r04.md` S7: baza, Stalwart `/health/live/ready`, JWKS, połączenie z szyną, opóźnienie konsumentów (`nexus_events_lag_seconds` > 300 s ostrzeżenie, > 1800 s błąd), wiek `event_outbox` (> 30 min błąd), wpisy w `nexus:events:dead:mail.events` (> 0 ostrzeżenie). Trasy `/api/mail/v1/internal/*` nie są wystawiane przez Caddy. Dotychczasowe `/health/ready` `control-plane` przechodzi pod tę nazwę. | `nexus-doctor` (`platforma.E17`) odpytuje ten kontrakt; jedna konwencja dla 26 składników. | Trasy zdrowia na porcie wewnętrznym — odrzucone (rozstrzygnięcie wiążące nr 10). |
+| D16 | **Porty, konta, bazy i jednostki z rejestru `nexus-platform/uslugi/skladniki.json`** (pozycja `n = 7`, blok 9270–9279, rozdz. 0.1): produkcja 9270–9274, przedsionek składnika 9275/9276, przedsionek ekosystemu 9277/9278, procesy dodatkowe przedsionków i protokoły pocztowe ich Stalwartów z puli 9460–9499; konto `nexus-mail` (`nexus-mail-przedsionek`, `nexus-mail-test`); baza `nexus_mail` / rola `nexus_mail_app` (przedsionek `nexus_mail_przedsionek`, przedsionek ekosystemu `nexus_mail_test`, klaster 5434); użytkownik Valkey `nexus_mail` (instancja ogólna i szyna, `solutions/04-r04.md` rozdz. 5.2). Plik `dev-ports.json` (12080, 12110, 12143, 13001, 13002, 12525…) obowiązuje wyłącznie w kontenerach stosu testowego, w sieci izolowanej bez publikacji portów na hoście. | Rejestr `uslugi/skladniki.json` jest jedynym źródłem portów (`architektura-platforma.md` część E decyzja 1); blok `9200 + 10·n` — rozstrzygnięcie wiążące nr 11. | Porty 8960–8963 i blok `10000 + 10·n` — odrzucone (zakres 8930–8999 zajęty, rozstrzygnięcie nr 11). |
+| D17 | **Usuwanie konta i eksport według rozstrzygnięć wiążących nr 4 i 5.** Usunięcie: `control-plane` konsumuje `identity.account.deleted` w grupie `mail.events` (strumień `nexus:events:identity`; konto jest już zablokowane przez `nexus-identity`); skutek: usunięcie wszystkich kont Stalwarta użytkownika (poczta, kalendarze, zadania, kontakty, notatki — `solutions/04-r04.md` rozdz. 7.2), wierszy `nexus_mail` i haseł aplikacji; skrót adresu zostaje w `released_address_hashes`; po zakończeniu potwierdzenie `POST /api/identity/v1/internal/deletions/{sub}/receipts/mail` `{"deletion_id", "result": "deleted"}` (`Idempotency-Key` = `deletion_id`) tokenem klienta `nexus-mail-service` (`aud` `nexus-identity`, zakres `nexus.identity.internal`), najpóźniej 15 min od zdarzenia; ponowione zdarzenie z tym samym `deletion_id` nie wywołuje drugiego skutku (tabela `account_deletions`), konto nieznane → to samo potwierdzenie `deleted` (`architektura-nexus.md` zał. A.7). Eksport: grupa `mail.events` konsumuje `identity.account.export_requested` `{export_id, deadline}` → część `mail` (`mbox` per folder bez `Notes`, `.sieve`, JSON ustawień) przesyłana `PUT /api/identity/v1/internal/exports/{id}/parts/mail` (`Content-Type: application/zip`, `Repr-Digest: sha-256=:<base64>:` RFC 9530; 201, powtórzenie z tym samym skrótem → 200), konto bez skrzynki → część pusta (ZIP z plikiem `README.txt`); po komplecie części `nexus-identity` publikuje `identity.account.export_ready`. Usunięcie **samej skrzynki** (bez konta) zostaje w Mail (`DELETE /api/mail/v1/mailbox`, karencja 30 dni); po nim konto Stalwarta wraca do adresu technicznego (D21), dane kalendarza i kontaktów zostają. | Protokół z potwierdzeniami zastępuje jednokrokowe `usun_dane_konta` (`nexus-ai/backend/nexus/usuwanie_konta.py`, kroki „skrzynki”, „poczta”); audyt 06 (błędy 14–15) wymaga potwierdzenia i ponawiania bez porzucenia — zapewnia je trwałość grupy konsumentów (`XACK` dopiero po potwierdzeniu) i koordynator `nexus-identity` oczekujący na komplet potwierdzeń. | Odbiorca HTTP doręczeń `nexus-identity` z odpowiedzią 204/202 — odrzucony (rozstrzygnięcie wiążące nr 4: konsumpcja zdarzenia). Zdarzenia potwierdzeń na szynie — odrzucone: potwierdzenie jest wywołaniem HTTP. |
+| D18 | **`packages/bff` i `packages/sync` są bibliotekami publikowanymi**: `@nexus/bff` (OIDC z PKCE, sesja serwerowa, CSP, CSRF, pośrednik JMAP) dla `nexus-calendar`, `nexus-contacts` i `nexus-password` (`architektura-calendar.md` C3, `architektura-contacts.md` K4, `architektura-password.md` rozdz. 5.1); `@nexus/sync` z interfejsem `JmapTypeBackend<T>` (`get`, `changes`, `set`, `query`) i wywołaniem zwrotnym `onConflict(kind: "interactive" \| "background")` dla `Email`, `Mailbox`, `CalendarEvent`, `ContactCard` i notatek (`solutions/04-r04.md` rozdz. 4.2, `r04.R12`). Dziś pakiety są prywatne: `@nexus-mail/bff` (`packages/bff/package.json`, `private: true`), `SyncEngine` zależy od `MailBackend` (`packages/sync/src/engine.ts` wiersz 18). Nazwy w rejestrze pakietów: `@nexus/jmap-client`, `@nexus/bff`, `@nexus/sync` (zakres `@nexus` w rejestrze Verdaccio `danaco-nexus-npm`, `architektura-nexus.md` zał. A.11, `architektura-design.md` decyzja 5). | `architektura-calendar.md` nie kopiuje kodu, tylko przypina wersję pakietu. | Kopia kodu BFF w `nexus-calendar` — odrzucona (dwie implementacje sesji). |
+| D19 | **Podpowiedzi adresów w webmailu przechodzą na `suggest-client` i `GET /api/contacts/v1/suggestions`** (`architektura-contacts.md`, krok `contacts.05`), a zgłaszanie użytych adresów — na `POST /api/contacts/v1/suggestions/usage` z BFF (D13, `plan-wykonawczy-contacts.md` W-A4); `suggestAddresses` na `ContactsApi.search` (`mail-app.tsx` wiersze 86, 121, 542) usunięty. Gdy `nexus-contacts` jest niedostępny, pole adresata działa bez podpowiedzi, a wysyłka bez zgłoszenia użycia. | Dziś każdy znak pobiera do 1000 kart (`architektura-contacts.md` K2); jedno API podpowiedzi dla Mail, Calendar i Chat. | Zachowanie `ContactsApi.search` — odrzucone (`architektura-contacts.md` K2). |
+| D20 | **Konta systemowe jako interfejsy dla innych składników**: `noreply@danaco-nexus.pl` — Submission 587 z hasłem z katalogu wewnętrznego dla kanału e-mail `notifier` (`architektura-chat.md` `r07.06`), limity wysyłki konta podniesione do 1000/h i 5000/d (parametr `production.json`, wartość do zatwierdzenia przez właściciela), nagłówek `Auto-Submitted: auto-generated` nadaje `notifier`; `support@danaco-nexus.pl` — odczyt i oznaczanie flag przez JMAP dla importu zgłoszeń modułu `support` (`nexus-platform`, `solutions/15-r15.md`, krok `r15.06`) kluczem API konta usługowego `svc-support-import` ograniczonym do konta `support` i `allowedIps` = `127.0.0.1`; wysyłka odpowiedzi z `support@` przez Submission. | Konta istnieją w planie (`konfiguracja.ndjson` wiersz 4); `notifier` i moduł `support` nie mogą dostać klucza administracyjnego. | Nowy nadawca `powiadomienia@nexus.mail.pl` (wariant `architektura-chat.md`) — odrzucony: wymaga DNS i reputacji drugiej domeny dla tej samej roli; `noreply@` ma już DKIM `r202609`/`e202609`. |
+| D21 | **Konto Stalwarta dla każdego konta Nexus Home (`plan-wykonawczy-contacts.md` W-A1).** Grupa `mail.events` konsumuje `identity.account.created` (także z `method = migration` — konta przeniesione w oknie O1) i wywołuje idempotentne `PUT /api/mail/v1/internal/stalwart-accounts/{sub}`: `x:Account` o nazwie `u<sub bez myślników>` w domenie technicznej **`accounts.nexus.invalid`** (TLD `.invalid` nigdy nie rozwiązuje się w DNS — RFC 6761 6.4 — więc z internetu nie da się do niej wysłać poczty), rola `account-without-mailbox` z `disabledPermissions` ∋ `emailSend`, `emailReceive`, `calendarSchedulingSend`, `calendarAlarmsSend` (nazwy z `SUSPENDED_PERMISSIONS`, `stalwart-client/src/client.ts` wiersze 7–19), kwota według D12, skrzynka `Notes` (D14), wiersz `stalwart_accounts`. Założenie skrzynki (`POST /api/mail/v1/mailbox`) **zmienia nazwę i domenę tego samego konta** (`x:Account/set` `update`: `name` = część lokalna, `domainId` = `nexus.mail.pl`, rola domyślna) — identyfikator konta Stalwarta i dane kalendarza, kontaktów i notatek zostają; `nexus-identity` dostaje `mailbox_address` (`PUT /api/identity/v1/internal/accounts/{sub}/mailbox`), więc `nexus_mail_account` w kolejnym tokenie wskazuje nowy adres; BFF odświeża token od razu po 201. Usunięcie skrzynki przywraca nazwę techniczną. Programy CalDAV/CardDAV kont bez skrzynki logują się adresem technicznym i hasłem aplikacji (`GET /api/mail/v1/client-settings` podaje login). **NIEZNANE — do sprawdzenia w kroku `mail.03`** (raport `raport-krok-3.json`): (1) czy Stalwart 0.16.24 przyjmuje domenę `accounts.nexus.invalid`; (2) czy `x:Account/set` zmienia `name` i `domainId` bez utraty danych i haseł aplikacji. Warianty zapasowe: (1) domena `accounts.danaco-nexus.pl` bez rekordów MX i A, z odrzuceniem `RCPT TO` dla tej domeny w planie; (2) adres skrzynki jako alias konta (`aliases: [{name, domainId: "nexus.mail.pl", enabled: true}]` — pole istnieje w `stalwart-client/src/client.ts` wiersz 38) i tożsamość JMAP `Identity` z tym adresem, `nexus_mail_account` pozostaje adresem technicznym. | Calendar i Contacts są aplikacjami Free niezależnymi od adresu pocztowego (zlecenie: organizacja w Free); jedno konto Stalwarta na użytkownika upraszcza usuwanie, licznik i katalog OIDC. Liczba kont = liczba kont Nexus Home; konto bez skrzynki nie ma kolejki wysyłki ani filtrów MTA. | Konto Stalwarta zakładane dopiero przy `POST /mailbox` — odrzucone: łamie W-A1. Drugie konto Stalwarta dla poczty obok konta danych — odrzucone: dwa konta jednego użytkownika, kalendarz i poczta w różnych `accountId` (zaproszenia iTIP wymagają adresu w tym samym koncie). Zakładanie konta przez `nexus-calendar` — odrzucone: klucz administracyjny Stalwarta ma tylko `control-plane` (D6, D7). |
+
+Skutek D21 dla `architektura-calendar.md` (do przyjęcia w `architektura-calendar.md`): konto bez skrzynki nie wysyła zaproszeń iMIP do osób spoza Nexusa (`calendarSchedulingSend` wyłączone); `nexus-calendar` pokazuje przy zapraszaniu gości zewnętrznych komunikat z odnośnikiem do założenia adresu (`/mail/welcome`).
+
+## 3. Repozytorium `nexus-mail` i moduły
+
+Repozytorium `nexus-mail` (organizacja `DanacoGroup`) powstaje z połączenia monorepo `nexus-mail/nexus-mail` (klienci i pakiety) i `nexus-mail/nexus-mail-server` (plan i płaszczyzna sterowania). Oba są pnpm (`pnpm@12.4.2`, Node ≥ 24, TypeScript 6.0.3, Vitest 5, Playwright) — scalenie nie zmienia narzędzi. Zakładane z szablonu repozytorium platformy (`platforma.W06`) z wpiętym kontraktem `solutions/04-r04.md` (`r04.K08`).
+
+```
+nexus-mail/
+├── nexus-release.toml       deklaracja składnika dla potoku `architektura-platforma.md` część W (P.5)
+├── extensions/premium.json    deklaracja punktów rozszerzeń Premium (format `architektura-nexus.md` zał. A.8)
+├── apps/
+│   ├── web/                 webmail: Next.js 16.3.7, React 19.3; BFF (route handlers) pod /api/mail/v1/: auth/*, jmap/*, me, render, image-proxy;
+│   │                        po EmailSubmission/set: POST /api/contacts/v1/suggestions/usage (D13), sygnał mail:wake:<accountId> (D11); rezerwacja załączników (D12)
+│   ├── control-plane/       NestJS: API publiczne /api/mail/v1/ (nasłuch +3), trasy usługowe i wewnętrzne (nasłuch +1): /api/mail/v1/internal/*, webhooki Stalwarta,
+│   │                        konsument zdarzenia usunięcia konta, search-documents, notification-previews; moduły: public-api, stalwart-accounts, lifecycle, entitlements,
+│   │                        usage, exports, account-lifecycle, events (changes-feed + webhooki → event_outbox), outbox, premium-prompts, health
+│   ├── desktop/             Tauri 2 (zamrożony do r09)
+│   └── mobile/              Expo 57, klient OIDC `nexus-mail-mobile` (zamrożony do r09)
+├── packages/
+│   ├── jmap-client/         @nexus/jmap-client — biblioteka publikowana (Mail, Calendar, Contacts, Notes, Push, AppPasswords, WebPush, changes-feed)
+│   ├── bff/                 @nexus/bff — biblioteka publikowana (OIDC z PKCE, sesja serwerowa, CSP, CSRF, pośrednik JMAP)
+│   ├── sync/                @nexus/sync — biblioteka publikowana (SyncEngine z JmapTypeBackend<T>, onConflict, IndexedDB, kolejka offline, łatki)
+│   ├── domain/              logika poczty bez I/O: compose, html, search, sieve (wewnętrzny)
+│   ├── stalwart-plan/       generator planu NDJSON Stalwarta + środowiska (produkcja, test, przedsionek)
+│   ├── stalwart-client/     klient API zarządzania Stalwarta (JMAP x:*)
+│   └── dns-zone/            generator i weryfikator rekordów DNS domen poczty
+├── deploy/
+│   ├── systemd/             szablony jednostek danaco-nexus-mail-* (rejestr platformy, część E 5.3), renderowane przez platformę
+│   ├── caddy/               nexus-mail.caddy: webmail i BFF (+0), /api/mail/v1/* poza trasami BFF (+3), publiczne JMAP/DAV z listą dozwolonych, mail., mta-sts., autoconfig., nexus.mail.pl
+│   ├── www/                 mta-sts/, autoconfig/, nexus-mail-pl/ (z nexus-ai/deploy/poczta/www)
+│   └── environments/        parametry planu: production.json, test.json, przedsionek.json (bez sekretów)
+├── tests/
+│   ├── e2e/                 Playwright na żywym stosie (dziś 15 plików *.spec.ts w nexus-mail/tests/e2e) + wygenerowany premium-free-guard.spec.ts
+│   ├── integration/         bramka serwera: mail-server, oidc-directory, control-plane, quarantine, retention, events, stalwart-permissions, stalwart-accounts
+│   ├── contract/            testy kontraktowe: zdarzenia (rejestr `solutions/04-r04.md`), search-documents (`architektura-search.md`), notification-previews (`solutions/07-r07.md`), konsument usunięcia (`architektura-tozsamosc.md` A.8),
+│   │                        część eksportu (`r04.R11`), konsument @nexus/*
+│   ├── migration/           próba przejścia w miejscu (krok `mail.10`)
+│   ├── stack/               stos bramki z nexus-mail-infra/compose (bez assistant)
+│   └── perf/                skrzynka 10 000 wiadomości
+└── tools/dev-stack.sh     stos testowy: Stalwart na portach dev-ports.json w kontenerach, DNS stref testowych, SMTP sink, ClamAV milter
+```
+
+Uzasadnienie technologii: wszystkie elementy mają działający kod i testy (ponad 470 testów jednostkowych monorepo, 132 jednostkowe i bramka integracyjna płaszczyzny sterowania, E2E 20/20); zmiana stosu nie daje korzyści. Moduł `events` w TypeScript korzysta z `@nexus/jmap-client` (`changes-feed`) i biblioteki szyny `@nexus/events` (`r04.R05`). Usuwane z repozytorium: `apps/account-center` (ustawienia poczty → `apps/web`, decyzja 9 `architektura-home.md`; reszta → Nexus Home), `apps/admin` (→ panel operatora `nexus-platform`, `platforma.E21`), `packages/design-system` i `packages/brand` (→ `nexus-design`, `design.15`), panel i trasa asystenta.
+
+Moduł `changes-feed` (`packages/jmap-client/src/changes-feed.ts`, publikowany w `@nexus/jmap-client` od wersji 1.1.0): `createChangesFeed({client, accountId, dataTypes, filter, loadState, onChanges})` → `runOnce` (pętla `*/changes` od stanu z `loadState` do `hasMoreChanges = false`, wynik `{created, updated, destroyed, newState}` przekazywany do `onChanges`, który w jednej transakcji zapisuje wiersze `event_outbox` i nowy stan), obsługa `cannotCalculateChanges` (pełna lista `*/query` i porównanie z `known_mailboxes`), `filter` pomijający skrzynkę `Notes` z podfolderami dla typu `Email`. Budzenie należy do wywołującego: `control-plane` (webhook, sygnał BFF, przegląd okresowy) oraz procesy `worker` `architektura-calendar.md` i `architektura-contacts.md` (subskrypcja push).
+
+## 4. Interfejsy
+
+### 4.1 API REST `/api/mail/v1/`
+
+Trasy powłoki w BFF (zał. A.9, `solutions/08-r08.md` rozdz. 5): `GET /api/mail/v1/shell/context`, `PATCH /api/mail/v1/shell/preferences`, `GET /api/mail/v1/shell/suggest` (podpowiedzi Nexus Search przez `GET /api/search/v1/internal/accounts/{sub}/suggest`), `GET /api/mail/v1/shell/avatar`, `POST /api/mail/v1/auth/logout`; pomocniki `nexus-api-contracts` / `@nexus/api-contracts`; klient `nexus-mail-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność `home.15`, `design.10`.
+
+Obsługuje `apps/control-plane` za Caddy (nasłuch publiczny +3). Uwierzytelnienie: token dostępu Nexus Home (ES256, JWKS `nexus-identity`, weryfikacja przez `@nexus/identity-client` — `tozsamosc.07`), `sub` = właściciel. Błędy RFC 9457 z katalogu `nexus-platform/contracts/problemy.json` (`https://danaco-nexus.pl/problemy/<kod>`, `architektura-nexus.md` zał. A.2), stronicowanie `cursor`/`limit`, czasy ISO 8601 UTC. Identyfikatory skrzynek = identyfikatory kont Stalwarta; nowe byty (eksporty, hasła aplikacji) — UUIDv7. Trasy usługowe (oznaczone „usługa”) działają **wyłącznie na nasłuchu wewnętrznym +1** (`127.0.0.1`, poza Caddy) i przyjmują tylko tokeny `client_credentials`; Caddy dodatkowo zwraca 404 dla ich ścieżek (test w kroku `mail.12`). Prefiks `/api/mail/v1/` według rozstrzygnięcia wiążącego nr 6; trasy BFF webmaila (`/api/mail/v1/auth/*`, `jmap/*`, `me`, `render`, `image-proxy`) obsługuje proces webmaila (+0), pozostałe — `control-plane` (+3).
+
+| Metoda | Trasa | Opis | Zakres |
+|---|---|---|---|
+| GET | `/api/mail/v1/mailbox` | skrzynka użytkownika: adres, stan (`active`, `suspended`, `deleting`), kwota, zużycie, koniec okresu ochronnego wysyłki nowego konta (14 dni); 404 `nie-znaleziono` gdy konto ma tylko adres techniczny (D21) | `nexus.mail.read` |
+| GET | `/api/mail/v1/mailbox/availability?local_part=` | dostępność nazwy i do 8 propozycji (`adresy.py` `alternatywy`) | `nexus.mail.write` |
+| POST | `/api/mail/v1/mailbox` | założenie skrzynki: rezerwacja `mail.mailboxes` (`POST /api/billing/v1/entitlements/{sub}/reservations`, Free: limit 1) → odmowa 429 `limit-planu` (`architektura-platnosci.md` część U 2.8.2); zmiana nazwy konta Stalwarta z technicznej na `<local_part>@nexus.mail.pl` (D21); `PUT /api/identity/v1/internal/accounts/{sub}/mailbox`; `commit` rezerwacji; `mail.mailbox.created`; odpowiedź 201 z `{"mailbox", "token_refresh_required": true}` | `nexus.mail.write` |
+| DELETE | `/api/mail/v1/mailbox` | zlecenie usunięcia skrzynki: stan `deleting`, karencja 30 dni, eksport przed skasowaniem; po karencji konto Stalwarta wraca do adresu technicznego (dane kalendarza i kontaktów zostają) | `nexus.mail.write` |
+| POST | `/api/mail/v1/mailbox/restore` | cofnięcie zlecenia usunięcia w karencji | `nexus.mail.write` |
+| GET | `/api/mail/v1/mailbox/aliases` | aliasy skrzynki | `nexus.mail.read` |
+| PUT | `/api/mail/v1/mailbox/aliases` | ustawienie aliasów (limit z API uprawnień, klucz `mail.aliases`) | `nexus.mail.write` |
+| GET | `/api/mail/v1/app-passwords` | hasła aplikacji (etykieta, data; bez treści) — także dla konta bez skrzynki (CalDAV, CardDAV) | `nexus.mail.read` |
+| POST | `/api/mail/v1/app-passwords` | nowe hasło aplikacji (`x:AppPassword`); treść zwracana raz | `nexus.mail.write` |
+| DELETE | `/api/mail/v1/app-passwords/{id}` | odwołanie hasła aplikacji | `nexus.mail.write` |
+| POST | `/api/mail/v1/exports` | eksport korespondencji: `{"destination": "download" \| "cloud", "folders": [...]}`; `cloud` → zapis trasą usługową `architektura-cloud.md` do `/Nexus Mail/eksport-<RRRR-MM-DD>.zip` | `nexus.mail.write` |
+| GET | `/api/mail/v1/exports/{id}` | stan eksportu, identyfikator pliku w Nexus Cloud (`file_id` z odpowiedzi `architektura-cloud.md`) albo adres pobrania | `nexus.mail.read` |
+| GET | `/api/mail/v1/exports/{id}/download` | archiwum ZIP (`mbox` per folder, `.eml`), strumieniowo; ważne 7 dni | `nexus.mail.read` |
+| GET | `/api/mail/v1/usage` | zajętość kont Stalwarta użytkownika w bajtach, czas pomiaru, stan licznika `storage.bytes` (`used`, `limit`, składowe — z `GET /api/billing/v1/entitlements/{sub}`, `architektura-platnosci.md` część U 2.6.2) | `nexus.mail.read` |
+| GET | `/api/mail/v1/unread` | liczba nieprzeczytanych w Odebranych (plakietka powłoki Nexus Home); 0 dla konta bez skrzynki | `nexus.mail.read` |
+| GET | `/api/mail/v1/client-settings` | ustawienia programów pocztowych: hosty, porty, metody, login (`nexus_mail_account`); dla konta bez skrzynki wyłącznie CalDAV i CardDAV | `nexus.mail.read` |
+| POST | `/api/mail/v1/premium-extension-events` | zdarzenie lejka z punktu rozszerzenia (`architektura-nexus.md` zał. A.8): `{"extension_id","kind":"viewed"\|"activated","surface","session_id"}` → `mail.premium_extension.<kind>`; `extension_id` spoza `extensions/premium.json` → 422 `walidacja` | `nexus.mail.read` |
+| GET | `/api/mail/v1/internal/notification-previews/{object_id}?user_id=&kind=` | podgląd dla `notifier` według kontraktu `solutions/07-r07.md`: `data.object_id` = `data.object_id` zdarzenia (`<accountId>:<emailId>`), `kind` = `mail.new_message`; odpowiedź zgodna ze schematem `notification-preview.schema.json`: `actor.display_name` = nazwa nadawcy z `From` (≤ 80), `title` = temat (≤ 120, ucięty na granicy słowa), `body` = pierwszy wiersz treści tekstowej (≤ 120), `sensitive = true` i `body = null` dla OpenPGP/S/MIME, `generated_at`; 404 gdy wiadomość usunięta, w `Notes` albo `user_id` nie jest właścicielem; `Cache-Control: no-store`; p95 ≤ 300 ms; decyzję o wyświetleniu treści podejmuje `notifier` (`preview_mode`) | usługa: klient `nexus-home-service`, zakres **`nexus.mail.internal`** |
+| GET | `/api/mail/v1/internal/search-documents/{id}?user_id=` | dokument `SearchDocument` `architektura-search.md` (`schema_version` 1): `id` = `<accountId>:<emailId>`, `source` = `mail`, `kind` = `message`, `title` = temat, `body_text` ≤ 16 000 znaków (`text/plain` albo HTML po oczyszczeniu `packages/domain` html), `people` (nadawca, odbiorcy ≤ 50), `facets` (`mailbox_ids`, `has_attachment`, `thread_id`), `acl` (skrzynki współdzielone ADR-0030), `source_version` = stan JMAP, `sensitivity` = `metadata_only` dla OpenPGP/S/MIME, `deep_link` `/mail/message/<id>`; 404/410 → indeksator usuwa wpis | usługa: klient `nexus-search-service`, zakres `nexus.mail.internal` (`architektura-search.md`) |
+| GET | `/api/mail/v1/internal/search-documents?user_id=&cursor=&limit=` | lista do pełnej reindeksacji, ≤ 500 na stronę, kursor = stan `Email/changes` | jw. |
+
+Trasy BFF webmaila (`apps/web`, nasłuch +0, sesja cookie, bez tokenu w przeglądarce): `GET /api/mail/v1/auth/login`, `GET /api/mail/v1/auth/callback` (adres powrotu klienta `nexus-mail-web`, `architektura-tozsamosc.md` A.4.5), `POST /api/mail/v1/auth/logout`, `GET|POST /api/mail/v1/jmap/*` (pośrednik JMAP, sesja JMAP pod `/api/mail/v1/jmap/session`; przy `…/jmap/upload` rezerwacja przez trasę wewnętrzną `control-plane`), `POST /api/mail/v1/render` (sanityzacja HTML), `GET /api/mail/v1/image-proxy` (obrazy zdalne), `GET /api/mail/v1/me`. Dzisiejsze trasy `/auth/*`, `/jmap/*`, `/.well-known/jmap`, `/api/render`, `/api/image-proxy`, `/api/me` przechodzą pod te nazwy (ścieżki `/jmap/*` i `/.well-known/jmap` na hoście poczty należą do Stalwarta, rozdz. 4.2); trasa `POST /api/assistant/{task}` wygasa. Wywołania wychodzące BFF: `GET /api/contacts/v1/suggestions` (przez `suggest-client`) i `POST /api/contacts/v1/suggestions/usage` (D13) tokenem użytkownika z `resource=nexus-contacts`.
+
+Trasy wewnętrzne (nasłuch +1 procesu `control-plane`, bez Caddy):
+
+| Metoda | Trasa | Wywołujący | Opis |
+|---|---|---|---|
+| GET, POST | `/api/mail/v1/internal/queues`, `/api/mail/v1/internal/queues/{kolejka}/items…` | panel operatora | kontrakt kolejek `architektura-platforma.md` część E: kolejka wychodząca Stalwarta, eksporty, `event_outbox` |
+| POST | `/internal/webhooks/stalwart` | Stalwart | podpis HMAC-SHA256 (dziś `trace.service.ts`) |
+| GET | `/api/mail/v1/internal/stalwart-accounts/{sub}` | usługi API Calendar i Contacts (klienci `nexus-calendar-service`, `nexus-contacts-service`, zakres `nexus.mail.internal`) | `{stalwart_account_id, login_address, kind}`; 404 dla konta bez wiersza `stalwart_accounts`; odpowiedź w pamięci podręcznej klienta ≤ 5 min |
+| PUT | `/api/mail/v1/internal/stalwart-accounts/{sub}` | konsument `mail.events`, skrypt `migracja.10` (klient `nexus-platform-migrations-service`, zakres `nexus.mail.internal`) | idempotentne zapewnienie konta Stalwarta (D21): 201 założone, 200 istnieje; konto `deleting`/usunięte w `nexus-identity` → 409 `konflikt` |
+| POST | `/api/mail/v1/internal/share-drafts` | Nexus Home — przekazanie plików z ekranu udostępniania (`home.17`, klient `nexus-home-service`, zakres `nexus.mail.internal`) | `multipart/form-data`: pole `sub` i 1–10 plików (suma ≤ limit załączników skrzynki, domyślnie 25 MB); szkic w roli `drafts` skrzynki konta (`Blob/upload` + `Email/set` kluczem usługowym na koncie z `stalwart_accounts`); 201 `{draft_id, compose_url}` z `compose_url` = `https://mail.danaco-nexus.pl/compose?draft=<draft_id>`; 404 `nie-znaleziono` dla konta bez skrzynki (`kind = technical`); 413 `za-duze`; 429 `limit-planu` przy braku miejsca |
+| POST | `/api/mail/v1/internal/upload-reservations` | BFF webmaila (sekret procesu z `LoadCredential`, tylko pętla zwrotna) | `{sub, bytes}` → rezerwacja `storage.bytes` w `nexus-billing`; 201 `{reservation_id}`; odmowa → 429 `limit-planu` |
+| POST | `/api/mail/v1/internal/upload-reservations/{id}/commit`, `DELETE /api/mail/v1/internal/upload-reservations/{id}` | BFF webmaila | zatwierdzenie po udanym `/jmap/upload`, zwolnienie po błędzie |
+
+API operatora `control-plane` `/v1/*` (domeny, DKIM, listy, organizacje, kwarantanna, retencja, ślad wiadomości, audyt — `apps/control-plane/openapi.json`) zostaje bez zmian jako API wewnętrzne dla panelu operatora `nexus-platform` (30 tras `/api/operator/v1/mail/…`, `platforma.E21`; token usługowy, nagłówek `x-nexus-actor`) na nasłuchu +1. Trasy samoobsługowe `/v1/me/domains` i `/v1/me/lists` są w Free wyłączone konfiguracją (`SELF_SERVICE_MAX_DOMAINS=0`, `SELF_SERVICE_MAX_LISTS=0` w `config.ts`).
+
+Wywołania wychodzące `control-plane` (klient usługowy `nexus-mail-service`, `client_credentials`):
+
+| Wywołanie | Właściciel | Stan | Wymaganie |
+|---|---|---|---|
+| zapis adresu skrzynki `PUT /api/identity/v1/internal/accounts/{sub}/mailbox` (409 przy zajętym adresie) | `tozsamosc` | jest (zakres `nexus.identity.internal`, klient `nexus-mail-service`); wartość `null` przy usunięciu skrzynki | `tozsamosc.17` (wyliczanie `nexus_mail_account` i `aud` `nexus-mail` dla kont bez skrzynki, D4) |
+| odczyt profilu `GET /api/identity/v1/internal/accounts/{sub}` (`name`, `locale`, `status`, `nexus_mailbox`) | `tozsamosc` | jest (`nexus.identity.internal`) | brak |
+| potwierdzenie usunięcia `POST /api/identity/v1/internal/deletions/{sub}/receipts/mail` | `tozsamosc` | jest (`architektura-tozsamosc.md` A.8.2; zakres `nexus.identity.internal`) | wpis `mail` na liście składników usuwania (`tozsamosc.16`), klient usługi `nexus-mail-service` |
+| uprawnienia `GET /api/billing/v1/entitlements/{sub}` (`mail.mailboxes`, `mail.aliases`, limit `storage.bytes`) | `platnosci` | `platnosci.U04`, biblioteka `@nexus/entitlements` `platnosci.U08` | brak |
+| rezerwacje `POST /api/billing/v1/entitlements/{sub}/reservations`, `…/{id}/commit`, `DELETE …/{id}` (`mail.mailboxes`, `storage.bytes`) | `platnosci` | `platnosci.U05`, zakres `nexus.billing.internal` | brak |
+| raport zużycia `PUT /api/billing/v1/internal/entitlements/{sub}/usage/storage.bytes` `{component: "mail", value, measured_at}` | `platnosci` | `platnosci.U05`, zakres `nexus.billing.internal` | brak |
+| część eksportu konta `PUT /api/identity/v1/internal/exports/{id}/parts/mail` | `tozsamosc` | jest (rozstrzygnięcie wiążące nr 5; zakres `nexus.identity.internal`) | brak |
+| zapis archiwum eksportu skrzynki w Nexus Cloud `POST /api/cloud/v1/internal/users/{sub}/files` z nagłówkami `X-Target-Path: eksport-<RRRR-MM-DD>.zip` (względem korzenia `/Nexus Mail/`), `Content-Length`, `X-Content-Sha256`, `X-Conflict: rename` | `cloud` | jest w `architektura-cloud.md` (1.5.2, krok `cloud.12`; zakres `nexus.cloud.internal`, `aud` `nexus-cloud`): 201 `{file_id, path, etag, size_bytes, sha256}`; 413 rozmiar; 507 brak miejsca (rezerwacja `architektura-cloud.md` przed odczytem treści); 422 `walidacja` (plik zainfekowany); 503 `usluga-niedostepna` | przy 507/503 archiwum zostaje do pobrania przez `GET /api/mail/v1/exports/{id}/download` |
+
+### 4.2 Protokoły standardowe
+
+| Protokół | Nasłuch Stalwarta | Wystawienie publiczne | Uwierzytelnienie |
+|---|---|---|---|
+| SMTP (MX) | `smtp` [::]:25 | `mail.danaco-nexus.pl`, MX obu domen | — (przekazywanie tylko po zalogowaniu); domena `accounts.nexus.invalid` bez MX |
+| Submission | `submission` [::]:587 STARTTLS, `submissions` [::]:465 TLS | jw. | hasło aplikacji (konta ze skrzynką); `noreply@`, `support@` — hasło katalogu wewnętrznego; konta bez skrzynki — `emailSend` wyłączone |
+| IMAP | `imaptls` [::]:993 | jw. | hasło aplikacji |
+| JMAP (RFC 8620/8621, calendars, contacts, tasks, Sieve RFC 9661) | `http` 127.0.0.1:9272 (dziś 8080) | Caddy, host `mail.danaco-nexus.pl`: wyłącznie `/.well-known/jmap`, `/jmap/*`; webmail przez BFF | token Nexus Home z `aud` `nexus-mail` (katalog OIDC, `nexus_mail_account`) (także tokeny klientów `nexus-calendar-web`, `nexus-contacts-web` z `resource=nexus-mail`, RFC 8707) |
+| CalDAV, CardDAV (RFC 4791, 6352, 6638) | `http` 127.0.0.1:9272 | Caddy: `/dav/*`, `/.well-known/caldav`, `/.well-known/carddav`; rekordy SRV `_caldavs._tcp`, `_carddavs._tcp` (`dns-zone/src/records.ts`) | token albo hasło aplikacji (login = `nexus_mail_account`) |
+| ManageSieve | nie wystawiany | — | Sieve wyłącznie przez JMAP |
+| POP3 | nie wystawiany | — | — |
+| API zarządzania (`x:*`) | 127.0.0.1:9272 | **nigdy**; `control-plane` kluczem administracyjnym; moduł `events`, procesy `architektura-calendar.md` i `architektura-contacts.md` oraz moduł `support` kluczami usługowymi tylko do odczytu (D11, D20, rozdz. 4.2) | klucz API z `allowedIps` = `127.0.0.1` |
+
+Lista nasłuchów odpowiada dzisiejszemu `reconcile NetworkListener` z `deploy/poczta` (25, 587, 465, 993, HTTP lokalnie); plan Nexus Mail dostaje środowisko `production` z tą listą zamiast domyślnego kompletu z `plan.ts` (`LISTENERS`). Zmiana portu HTTP 8080 → 9272 następuje razem ze zmianą jednostki (`platforma.E24`) w kroku `mail.13`.
+
+Ustalenia planu Stalwarta wymagane przez `architektura-calendar.md` (rozdz. 1.8), `architektura-contacts.md` (rozdz. 3.8) i D21 — wszystkie są kryteriami kroku `mail.03`:
+
+| Wymaganie | Ustawienie w planie | Sprawdzenie |
+|---|---|---|
+| `calendarAlarmsSend` odebrane kontom Nexus (`architektura-calendar.md` C7) | rola domyślna kont `nexus.mail.pl` i rola `account-without-mailbox` z `disabledPermissions` ∋ `calendarAlarmsSend` (uprawnienie istnieje: `stalwart-client/src/client.ts` `SUSPENDED_PERMISSIONS`) | test integracyjny: wydarzenie z alarmem e-mail `-PT1M` → po 2 min 0 wiadomości w SMTP sink |
+| `CalendarScheduling.autoAddInvitations = false` jawnie (`architektura-calendar.md` C8) | obiekt w planie | `plan.test.ts`: wartość obecna; test: zaproszenie z zewnątrz nie tworzy wydarzenia, tworzy `CalendarEventNotification` |
+| skrzynka `Notes` przy zakładaniu konta Stalwarta | `control-plane` `StalwartAccountsService.ensure`: `Mailbox/set` `Notes` przed zatwierdzeniem wiersza `stalwart_accounts` (D14) | test: nowe konto (także bez skrzynki) ma skrzynkę `Notes` |
+| konto Stalwarta dla konta Nexus Home bez skrzynki (`plan-wykonawczy-contacts.md` W-A1, D21) | domena `accounts.nexus.invalid` z katalogiem OIDC; rola `account-without-mailbox` (`emailSend`, `emailReceive`, `calendarSchedulingSend`, `calendarAlarmsSend` wyłączone) | test `stalwart-accounts`: token z `nexus_mail_account` = `u<sub>@accounts.nexus.invalid` otwiera sesję JMAP; `CalendarEvent/set` 201; `EmailSubmission/set` → `forbidden`; SMTP z zewnątrz na adres techniczny → 550 (wariant zapasowy domeny) albo brak trasy |
+| zmiana nazwy konta przy założeniu skrzynki (D21) | `x:Account/set` `update` `name`, `domainId`, `permissions` `Inherit` | test: konto z 3 wydarzeniami, 2 kartami i 1 notatką → po zmianie nazwy ten sam `accountId`, 3/2/1 obiekty, hasło aplikacji CardDAV działa, token z nowym `nexus_mail_account` otwiera sesję; wynik albo wariant zapasowy (alias) w raporcie kroku `mail.03` |
+| konto usługowe tylko do odczytu dla procesów `architektura-calendar.md` (C6) | klucze API kont usługowych `svc-calendar-reminders` (`CalendarEvent/get`, `CalendarEvent/changes`, `Calendar/get`, `CalendarEventNotification/get`, `CalendarEventNotification/changes`, `Email/get`, `Email/changes` dla skrzynki `Notes`) i `svc-contacts-indexer` (`ContactCard/get`, `ContactCard/changes`, `AddressBook/get`), `allowedIps` = `127.0.0.1` — ten sam mechanizm co `svc-mail-events` (D11); wariant (a) z `architektura-calendar.md` C6 | test `stalwart-permissions`: klucz usługowy czyta `CalendarEvent/changes` konta B; `CalendarEvent/set` → `forbidden`; żądanie z adresu innego niż 127.0.0.1 → 401 |
+| klucze zapisu dla usług API Calendar i Contacts (`architektura-calendar.md` C5, `architektura-contacts.md` K4) | `svc-calendar-api` (`Calendar/*`, `CalendarEvent/*`, `CalendarEventNotification/*`, `Principal/get`, `Mailbox/get`, `Mailbox/set`, `Email/get`, `Email/set`, `Email/import`, `Blob/*`; zapis poczty ograniczony w kodzie API do skrzynki `Notes`) i `svc-contacts-api` (`AddressBook/*`, `ContactCard/*`, `Blob/*`); bez `EmailSubmission/*`, `Identity/*`, `x:*`; `allowedIps` = `127.0.0.1`; konto docelowe API wyznacza z `sub` tokenu przez `GET /api/mail/v1/internal/stalwart-accounts/{sub}` | test `stalwart-permissions`: `svc-contacts-api` → `CalendarEvent/set` `forbidden`; `svc-calendar-api` → `EmailSubmission/set` `forbidden`; żądanie z adresu innego niż 127.0.0.1 → 401 |
+| katalog OIDC przyjmuje tokeny klientów `nexus-calendar-web` i `nexus-contacts-web` (`architektura-tozsamosc.md` A.4.5: odbiorca `nexus-mail` przez `resource`, RFC 8707) | `requireAudience` = `nexus-mail`, `requireScopes` = [`nexus.mail.write`, `nexus.calendar.write`, `nexus.contacts.write`]; token niesie `nexus_mail_account` (`tozsamosc.17`) | test `oidc-directory`: token `nexus-calendar-web` z `nexus.calendar.write` przyjęty; token z samym `nexus.mail.read` → 401; **NIEZNANE — do sprawdzenia w kroku `mail.03`**: czy `requireScopes` Stalwarta 0.16.24 przy kilku wartościach oznacza „wszystkie” czy „dowolna”; przy „wszystkie” wariant zapasowy: `requireScopes` puste, dostęp ogranicza `requireAudience` (odbiorcę `nexus-mail` dostają wyłącznie klienci, którym rejestr `nexus-identity` go przypisuje) |
+| limit rozmiaru zdjęcia kontaktu (wartość z r02) | limit rozmiaru obiektu JMAP `ContactCard` / blobu w planie (parametr `production.json`, domyślnie 256 KiB do decyzji r02) | test: karta ze zdjęciem 1 MiB → odrzucona; 200 KiB → przyjęta |
+| `trustContacts` dla kart z importu | `trustContacts: true` zostaje (`plan.ts` wiersz 416); karty z importu `architektura-contacts.md` oznaczane właściwością JSContact `nexus:source = import`; **NIEZNANE — do sprawdzenia w kroku `mail.03`**: czy Stalwart 0.16.24 pozwala wyłączyć z zaufania karty z wybraną właściwością; jeśli nie — zostaje `true`, a import pokazuje ostrzeżenie (pomoc, `solutions/15-r15.md`) | test: nadawca z karty importowanej — wynik filtra zapisany w raporcie kroku `mail.03` |
+| publikacja JMAP, CalDAV, CardDAV, IMAP | Caddy (krok `mail.12`) | krok `mail.12` |
+
+### 4.3 Zdarzenia (`architektura-nexus.md` zał. A.5, A.6; `solutions/04-r04.md` rozdz. 5)
+
+Koperta `architektura-nexus.md` zał. A.5 z polami opcjonalnymi `data.object_id`, `traceparent` (`solutions/04-r04.md` rozdz. 5.4): `id` (UUIDv7), `type`, `data_version`, `source` = `nexus-mail/control-plane`, `subject` (`sub` właściciela konta Stalwarta z `stalwart_accounts.subject`), `time` (RFC 3339 UTC z `Z`), `request_id` (UUID żądania albo `null` dla webhooków i przeglądu zmian), `data.object_id` (gdy rejestr ma `object_id_required = true`), `traceparent` (W3C), `data`. Wpis strumienia `nexus:events:mail` ma jedno pole `envelope` (≤ 8 KiB). Żadne zdarzenie nie niesie treści, tematu, nazw załączników ani adresów korespondentów (`forbidden-fields.json`). Schematy `data`: `nexus-platform/contracts/zdarzenia/<type>.v1.json`, typy w `contracts/zdarzenia/registry.json` — dopisywane PR do pakietu kontraktu w kroku `mail.05`; publikacja typu spoza rejestru zatrzymuje bramkę (`nexus-contract check-events`, `r04.R06`).
+
+Ścieżki publikacji w `control-plane`: (a) **`event_outbox`** w transakcji operacji API, webhooka lub zadania cyklu życia (przekaźnik `OutboxRelay` z `@nexus/events`, `FOR UPDATE SKIP LOCKED`, czyszczenie po 7 dniach) — typy `mail.mailbox.*`, `mail.delivery.failed`, `mail.sending.throttled`, `mail.quota.exceeded`, `mail.premium_extension.*`; (b) **`event_outbox` razem z punktem kontrolnym `jmap_change_state`** w jednej transakcji modułu `events` (`changes-feed`) — typy `mail.message.*` (`solutions/04-r04.md` D7, rozdz. 5.8). Obie ścieżki publikuje ten sam przekaźnik.
+
+Publikowane:
+
+| `type` | Wyzwalacz | `data.object_id` | `data` (v1) | Konsumenci (grupy) |
+|---|---|---|---|---|
+| `mail.mailbox.created` | `POST /mailbox` po zmianie nazwy konta Stalwarta i zapisie adresu w `nexus-identity` | id skrzynki | `address` (własny adres użytkownika), `probation_until` | `search.indexer`, `home.events` |
+| `mail.mailbox.suspended` | brak uprawnienia, operator, nadużycie | id skrzynki | `reason` (`entitlement`, `operator`, `abuse`) | `home.notifier`, `home.events` |
+| `mail.mailbox.resumed` | przywrócenie uprawnienia | id skrzynki | — | `home.notifier`, `home.events` |
+| `mail.mailbox.deletion_scheduled` | `DELETE /mailbox` | id skrzynki | `delete_after` | `home.notifier` |
+| `mail.mailbox.deleted` | koniec karencji | id skrzynki | `export_file_id` (identyfikator pliku w Cloud albo `null`) | `search.indexer` |
+| `mail.message.received` | webhook `message-ingest.ham`/`.spam` + `Email/changes` (`created`, poza rolami `sent`, `drafts` i skrzynką `Notes`) | `<accountId>:<emailId>` | `mailbox_id`, `mailbox_role` (`inbox`, `junk`, `archive`, `trash`, `other`), `thread_id`, `size_bytes`, `has_attachments` | `home.notifier` (tylko `mailbox_role = inbox`), `search.indexer` |
+| `mail.message.updated` | `Email/changes` (`updated`) | `<accountId>:<emailId>` | `mailbox_id`, `keywords_changed`, `mailboxes_changed`, `seen` | `search.indexer`, `home.notifier` (wycofanie powiadomienia przy `seen = true`) |
+| `mail.message.deleted` | `Email/changes` (`destroyed`) | `<accountId>:<emailId>` | `mailbox_id` (ostatni znany z `jmap_change_state.known_mailboxes`, może być `null`) | `search.indexer` |
+| `mail.message.quarantined` | webhook `message-ingest.spam` | `<accountId>:<emailId>` | `spam_score` | `home.events` |
+| `mail.delivery.failed` | webhook `delivery.dsn-perm-fail`, `delivery.failed` dla nadawcy z naszej domeny | `queue_id` | `status` | `home.notifier` |
+| `mail.sending.throttled` | webhook `queue.rate-limit-exceeded` | id skrzynki | `limit` (`hour`, `day`, `probation`) | `home.notifier`, `platform.audit` |
+| `mail.quota.exceeded` | webhook `queue.quota-exceeded` | id skrzynki | `used_bytes`, `quota_bytes` | `home.notifier` |
+| `mail.premium_extension.viewed` / `.activated` | `POST /api/mail/v1/premium-extension-events` | — | `extension_id`, `plan`, `surface`, `session_id`; w `activated` także `target` (`offer`, `service`) — `architektura-platnosci.md` część U | `billing.funnel` |
+
+
+Schemat ładunku `nexus-platform/contracts/zdarzenia/mail.message.received.v1.json`:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://danaco-nexus.pl/schematy/zdarzenia/mail.message.received.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mailbox_id", "mailbox_role", "thread_id", "size_bytes", "has_attachments"],
+  "properties": {
+    "mailbox_id": { "type": "string", "maxLength": 64 },
+    "mailbox_role": { "enum": ["inbox", "junk", "archive", "trash", "other"] },
+    "thread_id": { "type": "string", "maxLength": 64 },
+    "size_bytes": { "type": "integer", "minimum": 0 },
+    "has_attachments": { "type": "boolean" }
+  }
+}
+```
+
+Konsumowane — jedna grupa **`mail.events`** (`solutions/04-r04.md` rozdz. 5.3), użytkownik Valkey szyny `nexus_mail` z prawami `+xreadgroup +xack +xautoclaim +xpending +xinfo +xgroup|createconsumer` do strumieni z tabeli i `+xadd` do `nexus:events:dead:mail.events` (lista generowana z rejestru, `nexus-events acl --rejestr`); deduplikacja `processed_events` w tej samej transakcji co skutek (`solutions/04-r04.md` rozdz. 5.6):
+
+| Typ | Strumień | Działanie |
+|---|---|---|
+| `identity.account.created` | `nexus:events:identity` | `PUT /api/mail/v1/internal/stalwart-accounts/{sub}` — konto Stalwarta z adresem technicznym, skrzynka `Notes`, kwota (D21) |
+| `identity.account.updated` | `nexus:events:identity` | aktualizacja `description` konta Stalwarta i nazwy w tożsamości wysyłki JMAP (`Identity/set` `name`) przy zmianie `name` |
+| `identity.credentials.changed`, `identity.device.revoked` | `nexus:events:identity` | odwołanie haseł aplikacji urządzenia (`revokeAppPassword`) albo wszystkich przy zmianie poświadczeń |
+| `identity.session.revoked` | `nexus:events:identity` | usunięcie sesji BFF `nexus:mail:session:<sid>` |
+| `billing.entitlements.changed` | `nexus:events:billing` | przeliczenie uprawnień: wstrzymanie albo wznowienie skrzynki, `setQuota` = nowy limit (D12); dobowe uzgodnienie (wzorzec `uzgodnienie.py`) zostaje jako bieg zapasowy |
+| `identity.account.deleted` | `nexus:events:identity` | usunięcie kont Stalwarta, wierszy `nexus_mail` i haseł aplikacji, potwierdzenie `receipts/mail` (D17) |
+| `identity.account.export_requested` | `nexus:events:identity` | część eksportu `mail` (D17) |
+
+Stan przekroczenia przestrzeni nie jest konsumowany — egzekwuje go rezerwacja (D12).
+
+### 4.4 Zakresy OIDC, odbiorcy i klienci
+
+| Zakres / oświadczenie | Odbiorca (`aud`) | Do czego |
+|---|---|---|
+| `nexus.mail.write` | `nexus-mail` | odczyt i zapis: API `/api/mail/v1/`, JMAP i DAV w Stalwarcie |
+| `nexus.mail.read` | `nexus-mail` | tylko odczyt (powłoka Nexus Home: plakietka, karta; zdarzenia lejka) |
+| oświadczenie `nexus_mail_account` | `nexus-mail` | `claimUsername` katalogu OIDC Stalwarta: adres skrzynki albo adres techniczny (D4, `tozsamosc.17`) |
+| oświadczenie `nexus_mailbox` (opcjonalne) | `nexus-mail` | adres skrzynki do wyświetlania (`architektura-tozsamosc.md` D6) |
+| `nexus.calendar.write`, `nexus.contacts.write` (klienci `nexus-calendar-web`, `nexus-contacts-web`, `resource=nexus-mail`) | `nexus-mail` | dostęp Calendar i Contacts do JMAP/DAV tego samego serwera (rozdz. 4.2) |
+| `nexus.contacts.read` (parametr `resource=nexus-contacts`) | `nexus-contacts` | BFF webmaila: `GET /suggestions`, `POST /suggestions/usage` (`architektura-contacts.md` K7) |
+| `nexus.mail.internal` | `nexus-mail` | trasy wewnętrzne Mail, lista `x-nexus-clients`: `nexus-search-service` (`search-documents`, `architektura-search.md`), `nexus-home-service` (`notification-previews` dla `notifier`, `solutions/07-r07.md`; `share-drafts` dla ekranu udostępniania, `home.17`), `nexus-platform-migrations-service` (`PUT stalwart-accounts`, D21), `nexus-calendar-service` i `nexus-contacts-service` (`GET stalwart-accounts`) |
+| `nexus.identity.internal` | `nexus-identity` | klient `nexus-mail-service`: profil, zapis adresu skrzynki, potwierdzenia usunięcia |
+| `nexus.billing.internal` | `nexus-billing` | klient `nexus-mail-service`: uprawnienia, rezerwacje, raport składowej `mail` (D12) |
+| `nexus.cloud.internal` | `nexus-cloud` | klient `nexus-mail-service`: zapis archiwum eksportu w korzeniu `/Nexus Mail/` (`architektura-cloud.md` rozdz. 5.2) |
+
+Klienci OIDC Nexus Mail w rejestrze `nexus-identity` (`architektura-tozsamosc.md` A.4.5): `nexus-mail-web` — poufny BFF (tokeny po stronie serwera, ADR-0021; adres powrotu `{mail}/api/mail/v1/auth/callback`; zakresy `nexus.mail` i `nexus.contacts.read`, odbiorcy `nexus-mail` i `nexus-contacts`), `nexus-mail-desktop` (publiczny, pętla zwrotna RFC 8252), `nexus-mail-mobile` (publiczny, `pl.danaco.nexus.mail:/oauth/callback`), `nexus-mail-service` (poufny, `client_credentials`). Webmail i klienci natywni nigdy nie żądają `nexus.agent` (kontrola `nexus-contract check-extensions`, `r04.K03`).
+
+## 5. Model danych
+
+### 5.1 Magazyny prawdy
+
+| Dane | Magazyn | Uwagi |
+|---|---|---|
+| treść poczty, foldery, wątki, flagi, Sieve, odpowiedź automatyczna, tożsamości wysyłki, hasła aplikacji, kalendarze, zadania, notatki, kontakty | Stalwart, RocksDB `/danaco/poczta/dane` (po `platforma.E24`: katalog `dane/` składnika `mail` w układzie platformy) | jedyna kopia treści; baza Nexusa nie trzyma treści (zasada z `skrzynki/model.py`) |
+| konta Stalwarta użytkowników, skrzynki, domeny, klucze DKIM (części publiczne), aliasy (odbicie), listy, organizacje, audyt, ślad wiadomości, `event_outbox`, punkty kontrolne JMAP, eksporty, przetworzone zdarzenia, usunięcia kont | PostgreSQL, baza `nexus_mail`, rola `nexus_mail_app` (klaster `danaco-nexus-postgres`, port 5433; przedsionki `nexus_mail_przedsionek` i `nexus_mail_test` w klastrze 5434) | migracje tylko do przodu (`database/migrations.ts`), faza `expand`/`contract` deklarowana w `nexus-release.toml` (`architektura-platforma.md` część W 2.7.8) |
+| uprawnienia, limity, licznik `storage.bytes`, rezerwacje | `nexus-billing` (`usage_counters`, `limit_reservations` — `architektura-platnosci.md` część U 2.10–2.11), oświadczenia tokenu `nexus_plan`, `nexus_active` | Nexus Mail nie zaszywa wartości limitów; raportuje składową `mail` (D12) |
+| adres skrzynki (`mailbox_address`) | `nexus-identity` `accounts` | źródło `nexus_mailbox` i `nexus_mail_account` (D4) |
+| sesje webmaila, sygnały budzenia `mail:wake:*` | Valkey ogólny `danaco-nexus-valkey`, użytkownik `nexus_mail`, prefiks `nexus:mail:` (ADR-0021) | |
+| strumień zdarzeń | Valkey szyny `danaco-nexus-valkey-events` (`solutions/04-r04.md` rozdz. 5.2), strumień `nexus:events:mail` | |
+| replika offline | IndexedDB przeglądarki (`@nexus/sync`) | kopia robocza klienta, nie magazyn prawdy |
+
+### 5.2 PostgreSQL `nexus_mail`
+
+Tabele istniejące (`nexus-mail-server/apps/control-plane/src/database/migrations.ts`, migracje `0001`–`0004`) przechodzą bez zmian: `organizations` (id uuid PK), `domains` (name PK, `kind` system/customer), `dkim_keys` (id PK, `UNIQUE(domain, selector)`, etapy pending/active/retiring/retired), `mailboxes` (id PK = id konta Stalwarta, `address` UNIQUE, `owner_subject`, `kind` user/shared, `legal_hold`, `probation_until`), `released_addresses` (address PK, `reusable_after`), `audit_log` (bigserial), `message_trace` (bigserial, indeksy po `at`, `message_id`, `sender`, `recipient`), `list_owners`, `domain_owners`, `shared_mailbox_grants` (PK `mailbox_id, member_id`).
+
+Nowe migracje (wszystkie w fazie `expand`):
+
+| Migracja | Tabela / zmiana | Klucze i kolumny | Pochodzenie |
+|---|---|---|---|
+| `0005_mailbox_lifecycle` | `mailboxes` + kolumny | `state` (`active`, `suspended`, `deleting`), `suspended_at`, `delete_after`, `last_error` | `poczta_skrzynki` (`stan`, `wstrzymana_at`, `blad`) |
+| `0006_released_address_hashes` | `released_address_hashes` | `address_sha256` bytea PK, `released_at` timestamptz; adres usuniętej skrzynki `@nexus.mail.pl` nie wraca do puli; kontrola dostępności sprawdza `released_addresses` i tę tabelę (nazwa zgodna z `architektura-migracja.md` 2.4.4) | `poczta_skrzynki_nagrobki` (SHA-256), `NagrobekAdresu` |
+| `0007_app_passwords` | `app_passwords` | `id` uuid PK, `stalwart_account_id` FK → `stalwart_accounts` ON DELETE CASCADE, `stalwart_id`, `label`, `device_id` (z `nexus-identity`, NULL), `created_at` | `poczta_skrzynki_hasla` |
+| `0008_exports` | `mailbox_exports` | `id` uuid PK, `mailbox_id` FK, `destination` (`download`, `cloud`, `account_export`), `account_export_id` uuid NULL, `requested_at`, `completed_at`, `cloud_file_id`, `local_path`, `expires_at`, `size_bytes`, `sha256`, `state`, `attempts`, `last_error` | `poczta_skrzynki.eksport_*` |
+| `0009_event_outbox` | `event_outbox` — **DDL `solutions/04-r04.md` rozdz. 5.5 bez zmian**: `id` uuid PK (= `envelope.id`), `stream` text NOT NULL, `envelope` jsonb NOT NULL, `created_at` timestamptz NOT NULL DEFAULT now, `published_at` timestamptz, `attempts` integer NOT NULL DEFAULT 0, `last_error` text; indeks `event_outbox_pending ON event_outbox (created_at) WHERE published_at IS NULL` | przekaźnik w `control-plane`, czyszczenie po 7 dniach; kontrola `doctor`: najstarszy nieopublikowany > 5 min ostrzeżenie, > 30 min błąd | rozstrzygnięcie wiążące nr 2 |
+| `0010_jmap_change_state` | `jmap_change_state` | PK `(account_id, data_type)`, `state`, `checked_at`, `dirty_at` (ustawiane webhookiem `message-ingest.*` i sygnałem BFF), `last_activity_at`, `known_mailboxes` jsonb (ostatnie `mailbox_id` do `mail.message.deleted`); zapis w jednej transakcji z wierszami `event_outbox` | moduł `events` (D11) |
+| `0011_processed_events` | `processed_events` | `group_name` text, `event_id` uuid, `processed_at` timestamptz, PK `(group_name, event_id)`; czyszczenie po 8 dniach | `solutions/04-r04.md` rozdz. 5.6 |
+| `0012_account_deletions` | `account_deletions` | `deletion_id` uuid PK, `subject` uuid, `received_at`, `completed_at`, `result` (`deleted`), `counts` jsonb, `confirmed_at` (odpowiedź trasy `receipts`), `attempts`, `last_error`; ponowne zdarzenie z tym samym `deletion_id` → bez skutku i bez drugiego potwierdzenia | `architektura-tozsamosc.md` A.8.2 (idempotencja) |
+| `0013_stalwart_accounts` | `stalwart_accounts` | `subject` uuid PK (= `sub`), `stalwart_account_id` text UNIQUE, `login_address` text UNIQUE (`u<sub>@accounts.nexus.invalid` albo adres skrzynki), `kind` (`technical`, `mailbox`), `quota_bytes`, `used_bytes`, `measured_at` (znacznik raportu do `nexus-billing`, 409 dla starszych), `created_at`, `last_error`; `mailboxes.id` = `stalwart_accounts.stalwart_account_id` dla skrzynek użytkowników | nowe (D21); pomiar z `poczta_skrzynki.limit_bajtow`, `uzyte_bajty`, `pomiar_at` |
+
+Kwota konta jest ustawiana w Stalwarcie (`stalwart-client` `setQuota`) i odbijana w `stalwart_accounts.quota_bytes`. Aliasy są w Stalwarcie (adresy konta), w PostgreSQL tylko do kontroli limitu i audytu. Domeny: `danaco-nexus.pl` i `nexus.mail.pl` jako `kind = system` (`SYSTEM_DOMAINS`), `accounts.nexus.invalid` jako nowy rodzaj `kind = technical` (bez DKIM, bez rekordów DNS); domeny własne klientów poza Free.
+
+### 5.3 Limit Free i raport zużycia
+
+| Wartość | Źródło | Zachowanie |
+|---|---|---|
+| liczba skrzynek | API uprawnień, cecha `mail.mailboxes` (Free = 1, zlecenie) | `POST /mailbox` rezerwuje `mail.mailboxes` (`amount` 1) przed zmianą nazwy konta, `commit` po zapisie w `nexus-identity`, zwolnienie przy błędzie; dziś stała `SELF_SERVICE_MAX_MAILBOXES`/`NEW_ACCOUNT_MAX_MAILBOXES` (`config.ts`) zastąpiona rezerwacją (`@nexus/entitlements`, `platnosci.U05`, 8); odmowa → 429 `limit-planu` z `limit_name` = `mail.mailboxes` |
+| konto Stalwarta bez skrzynki | jedno na konto Nexus Home, poza limitem `mail.mailboxes` (D21) | nie wysyła i nie odbiera poczty; dane liczone w składowej `mail` |
+| aliasy | cecha `mail.aliases` | dziś `SELF_SERVICE_MAX_ALIASES` = 10; wartość Free ustala r02 (rekomendacja: 0 — ochrona przed nadużyciem darmowej domeny) |
+| kwota konta Stalwarta | Free: limit `mail.bytes` 50 MB z załącznikami; plany płatne: poczta w miejscu planu (`storage.bytes`, składowa `mail`) — decyzja właściciela 04.10.2026 (`architektura-nexus.md` zał. A.14) | poczta przychodząca dochodzi do bezpiecznika Stalwarta, a po nim Stalwart odracza przyjęcie kodem 4xx (wymaganie `solutions/04-r04.md` rozdz. 6.4, test w kroku `mail.09`); zmiana wariantu = zmiana `NEXUS_MAIL_USAGE_METRIC` i odczytywanej cechy, bez zmiany kodu |
+| raport zużycia | `PUT /api/billing/v1/internal/entitlements/{sub}/usage/storage.bytes` `{"component": "mail", "value", "measured_at"}` (D12) | `value` = suma `usedDiskQuota` (`x:Account`) kont użytkownika (Free: jedno); wysyłany co 1 h oraz po `mail.message.received` z odstępem ≥ 5 min na konto, gdy zmiana ≥ 1 MB (`solutions/04-r04.md` rozdz. 6.1); 409 `konflikt` → pomiar odrzucony bez ponowienia; zapis `stalwart_accounts.used_bytes`, `measured_at` |
+| załącznik przy pełnej przestrzeni | rezerwacja `storage.bytes` przez `POST /api/mail/v1/internal/upload-reservations` przed `/jmap/upload` | odmowa → 429 `limit-planu` (`solutions/04-r04.md` rozdz. 6.3) z `limit_name`, `limit`, `used`, `requested`, `manage_url` = `/home/storage`; wysyłanie bez załączników i odbiór działają (`solutions/04-r04.md` rozdz. 6.4) |
+| zakres `usedDiskQuota` | Stalwart 0.16.24 | **NIEZNANE — do sprawdzenia w kroku `mail.03`** (`solutions/04-r04.md` rozdz. 6.1, `r04.R09`): czy obejmuje kalendarze, kontakty i notatki; test: zapis notatki 1 MB i porównanie `usedDiskQuota` przed i po; wynik wpisany do `solutions/04-r04.md` rozdz. 6.1 |
+
+## 6. Zależności
+
+| Składnik | Kierunek | Interfejs | Wymagane w kroku | Charakter |
+|---|---|---|---|---|
+| `tozsamosc` | korzysta z | OIDC Nexus Home: wystawca, JWKS ES256, `@nexus/identity-client` (`tozsamosc.07`), rejestr klientów `nexus-mail-web`, `nexus-mail-desktop`, `nexus-mail-mobile`, `nexus-mail-service` (`tozsamosc.05`), odbiorca `nexus-mail`, oświadczenia `nexus_mail_account` i `nexus_mailbox` (`tozsamosc.17`), identity na przedsionku (`tozsamosc.08`) | 2, 3, 21 | twarda |
+| `tozsamosc` | korzysta z | `PUT /api/identity/v1/internal/accounts/{sub}/mailbox`, `GET /api/identity/v1/internal/accounts/{sub}`, zdarzenia `identity.account.created`, `.updated`, `identity.device.revoked`, `identity.credentials.changed`, `identity.session.revoked` (outbox `tozsamosc.04`); wymiana tokenów RFC 8693 (S5 `architektura-tozsamosc.md`) | 4, 21, 3 | twarda |
+| `tozsamosc` | korzysta z | procedura usunięcia i eksportu (zdarzenia, potwierdzenia `receipts`, części eksportu, wpis `mail` w `deletion-consumers.json` — `tozsamosc.05`, `tozsamosc.16`) | 19 | twarda |
+| `tozsamosc` | korzysta z | przeniesienie danych do `nexus_identity` i `mailbox_address` dla kont skrzynek (`tozsamosc.10`); wygaszenie `nexus-mail-accounts` (`tozsamosc.21`) | 13, 14 | twarda |
+| `platnosci` (`architektura-platnosci.md` część U, repozytorium `nexus-billing`) | korzysta z | API uprawnień `GET /api/billing/v1/entitlements/{sub}` (`platnosci.U04`), rezerwacje i licznik `PUT …/usage/storage.bytes` (`platnosci.U05`), `billing.entitlements.changed` (`platnosci.U06`), `@nexus/entitlements` dla NestJS (`platnosci.U08`), bramka „Free bez AI” (`platnosci.U13`) | 4, 5, 6, 18 | twarda |
+| `platnosci` | korzysta z | `event_outbox` i publikacja `billing.*` (`platnosci.P10`) | 4 | twarda |
+| `platforma` (`architektura-platforma.md` część W) | korzysta z | bramka wspólna (`platforma.W04`), runnery (`platforma.W05`), szablon repozytorium (`platforma.W06`), artefakt, rejestr i publikacja pakietów (`platforma.W07`), przedsionek repozytorium (`platforma.W08`), promocja do produkcji wewnętrznej (`platforma.W09`), budowa główna i `components.lock.json` (`platforma.W10`), przedsionek ekosystemu (`platforma.W11`), promocja publiczna i cofnięcie (`platforma.W12`) | 1, 7, 8, 9, 15, 16, 20 | twarda |
+| `platforma` (`architektura-platforma.md` część E) | korzysta z | klaster PostgreSQL przedsionka 5434 (`platforma.E12`), Valkey z ACL i instancja szyny (`platforma.E13`), plik Caddy na składnik (`platforma.E15`), sekrety `LoadCredential` (`platforma.E16`), `doctor` i kontrakt gotowości (`platforma.E17`), przedsionek repozytorium na żądanie (`platforma.E22`), miejsce `mail` w rejestrze i przeniesienie jednostki Stalwarta (`platforma.E24`) | 9, 12, 13 | twarda |
+| `platforma` (`architektura-platforma.md` część E) | dostarcza dla | API operatora `/v1/*` dla panelu (`platforma.E21`) | 4 | twarda (dla platformy) |
+| `design` | korzysta z | `@nexus/design-react` (`design.06`), `@nexus/design-shell` z komponentem slotu Premium (`design.10`), wydanie 1.0.0 pakietów (`design.12`), migracja Nexus Mail na `nexus-tokens` (`design.15`) | 6, 18 | twarda |
+| `home` | korzysta z / dostarcza dla | rejestr aplikacji i panel startowy (`home.07`), przypięcie w budowie głównej (`home.12`) / `GET /api/mail/v1/mailbox`, `/unread`, zdarzenia `mail.mailbox.*` | 6, 20 | twarda (20), miękka (6) |
+| `migracja` | korzysta z / dostarcza dla | generator danych syntetycznych (`migracja.03`), skrypt kont (`migracja.04`) / plan, `control-plane` i `PUT /api/mail/v1/internal/stalwart-accounts/{sub}` dla skryptu `poczta` (`migracja.10`), próba A (`migracja.16`), okno O2 (`migracja.19`) | 10, 13, 21 | twarda |
+| `r04` (`solutions/04-r04.md`) | korzysta z | schematy i rejestr (`r04.R01`, `r04.R02`), instancja szyny (`r04.R03`), biblioteka `@nexus/events` (`r04.R05`), `check-events` (`r04.R06`), zestaw usuwania i eksportu (`r04.R10`, `r04.R11`), specyfikacja testów `sync` (`r04.R12`), slot (`r04.K02`), `check-extensions` (`r04.K03`), generator E2E (`r04.K04`), strażnik wyjścia (`r04.K05`), zestaw `conformance/service` (`r04.K07`), szablon wpięcia (`r04.K08`) | 1, 5, 17, 18, 19 | twarda |
+| `r04` (`solutions/04-r04.md`) | dostarcza dla | implementacja źródła `mail.*` i modułu `changes-feed` do testu `r04.R07`, raport składowej `mail` do testu `r04.R09` | 5 | twarda (dla `solutions/04-r04.md`) |
+| `calendar` (`architektura-calendar.md`) | dostarcza dla | Stalwart z planem i wymaganiami `architektura-calendar.md` rozdz. 8 (krok `mail.03`), `@nexus/jmap-client` (7) z `changes-feed` (5), `@nexus/bff` (16), `@nexus/sync` (17), publikacja JMAP/CalDAV (12), konto Stalwarta dla każdego konta Nexus Home (21), filtr W-A2 (5) | 3, 5, 7, 12, 16, 17, 21 | twarda (dla `architektura-calendar.md`) |
+| `calendar` (`architektura-calendar.md`) | korzysta z | panele Kalendarz/Zadania/Notatki gotowe w `nexus-calendar` (`calendar.08`) | 6 | miękka |
+| `contacts` (`architektura-contacts.md`) | dostarcza dla | Stalwart (3), `@nexus/jmap-client` (7) z `changes-feed` (5), `@nexus/bff` (16), publikacja CardDAV (12), konto Stalwarta bez skrzynki (21), wywołanie `POST /suggestions/usage` z BFF (6) | 3, 5, 6, 7, 12, 16, 21 | twarda (dla `architektura-calendar.md`) |
+| `contacts` (`architektura-contacts.md`) | korzysta z | `suggest-client`, `GET /api/contacts/v1/suggestions`, `POST /api/contacts/v1/suggestions/usage` (`contacts.05`), panel „Kontakty” (`contacts.06`), PR integracyjny (`contacts.10`) | 6 | miękka |
+| `search` (`architektura-search.md`) | dostarcza dla | `search-documents` (pojedynczy i lista), zdarzenia `mail.message.*`, `mail.mailbox.*` | 5 | miękka |
+| `search` (`architektura-search.md`) | korzysta z | pakiet kontraktu `search-contract` (`search.08`) | 5 | twarda |
+| `notifier` (`architektura-chat.md`, w `nexus-home`) | dostarcza dla | zdarzenia `mail.message.received`, `.updated` (`seen`), `mail.mailbox.*`, `mail.delivery.failed`, `mail.sending.throttled`, `mail.quota.exceeded`; `notification-previews` (zakres `nexus.mail.internal`) | 5 | miękka |
+| `notifier` (`architektura-chat.md`) | korzysta z | schemat kontraktu `notification-preview.schema.json` i test zgodności dostawcy (`r07.10`) | 5 | miękka |
+| `notifier` (`architektura-chat.md`) | dostarcza dla | Submission z konta `noreply@danaco-nexus.pl` dla kanału e-mail (`r07.06`) | 12, 13 | miękka |
+| `cloud` (`architektura-cloud.md`) | korzysta z | trasa usługowa zapisu `POST /api/cloud/v1/internal/users/{sub}/files`, korzeń `/Nexus Mail/` (`cloud.12`) | 4 | miękka (bez niej eksport tylko do pobrania) |
+| `r15` (`solutions/15-r15.md`, moduł `support` w `nexus-platform`) | dostarcza dla | dostęp JMAP do `support@` dla importu zgłoszeń (`r15.06`); runbook (załącznik 2) | 12, 13 | miękka |
+| `agent-nexus` (`architektura-agent-nexus.md`) | dostarcza dla | punkty rozszerzeń Premium (rozdz. 8), JMAP tokenem z wymiany dla konektora poczty (`agent-nexus.13`), slot w webmailu dla wygaszenia `nexus-mail-copilot` (`agent-nexus.18`) | 14, 18 | miękka |
+| `one` (`architektura-one.md`) | dostarcza dla | `mailto:` i skrót do webmaila w Nexus One | — | miękka |
+
+## 7. Tabela przejścia kodu
+
+Wszystkie ścieżki źródłowe sprawdzone 2026-10-03 (istnienie pliku lub katalogu). Przedrostek `nexus-mail/…` = `/danaco/nexus/nexus-mail/…`, `nexus-ai/…` = `/danaco/nexus/nexus-ai/…`.
+
+### 7.1 Co przechodzi
+
+| Ścieżka źródłowa | Miejsce docelowe w `nexus-mail` | Zakres zmian |
+|---|---|---|
+| `nexus-mail/nexus-mail/apps/web` | `apps/web` | OIDC Nexus Home, powłoka `nexus-design`, ekran zakładania adresu, sloty Premium z `@nexus/design-shell`, `suggest-client` i `POST /suggestions/usage`, rezerwacja załączników, sygnał `mail:wake`; bez panelu asystenta, bez rejestracji Web Push w Stalwarcie, bez paneli Kalendarz/Zadania/Notatki (`agenda-panel.tsx`, `tasks-panel.tsx`, `notes-panel.tsx` → `architektura-calendar.md`) |
+| `nexus-mail/nexus-mail/packages/jmap-client` | `packages/jmap-client` → `@nexus/jmap-client` (dziś `@nexus-mail/jmap-client`, `private: true`) | publikacja, stabilne API, nowy moduł `changes-feed` (D11); bez zmian logiki pozostałych modułów |
+| `nexus-mail/nexus-mail/packages/bff` | `packages/bff` → `@nexus/bff` (dziś `@nexus-mail/bff`, `private: true`) | publikacja; konfiguracja wystawcy Nexus Home, odbiorca `nexus-mail`, pośrednik JMAP dla `architektura-calendar.md` i `architektura-contacts.md` (token z `resource=nexus-mail`) |
+| `nexus-mail/nexus-mail/packages/sync` | `packages/sync` → `@nexus/sync` | `MailBackend` (`engine.ts` wiersz 18) uogólniony do `JmapTypeBackend<T>`; IndexedDB z przestrzenią na typ; `onConflict` |
+| `nexus-mail/nexus-mail/packages/domain` | `packages/domain` | bez zmian (wewnętrzny) |
+| `nexus-mail/nexus-mail/apps/desktop`, `apps/mobile` | `apps/desktop`, `apps/mobile` | zamrożone do r09; `clientId` `nexus-mail-desktop`, `nexus-mail-mobile` i wystawca Nexus Home |
+| `nexus-mail/nexus-mail/tests/e2e` (15 plików `*.spec.ts`), `tests/integration`, `tests/perf` | `tests/e2e`, `tests/integration`, `tests/perf` | usunięte: `assistant.spec.ts`, `admin.spec.ts`, `account-center.spec.ts` (zastąpiony scenariuszem zakładania w webmailu); `calendar`, `notes`, `invitations` przechodzą do `architektura-calendar.md` po przejęciu paneli; `contacts.spec.ts` zostaje ze scenariuszem „suggests a recipient” na nowym API; lista scenariuszy w `/danaco/nexus/nexus-mail/docs/testy-e2e.md` przenoszona do `tests/e2e/README.md` |
+| `nexus-mail/nexus-mail-server/apps/control-plane` | `apps/control-plane` | nowe moduły: `public-api`, `stalwart-accounts`, `entitlements`, `lifecycle`, `account-lifecycle`, `events`, `outbox`, `usage`, `exports`, `search-documents`, `notification-previews`, `premium-prompts`, `upload-reservations`, `health` (kontrakt `architektura-platforma.md` część E); drugi nasłuch wewnętrzny |
+| `nexus-mail/nexus-mail-server/packages/stalwart-plan`, `stalwart-client`, `dns-zone` | `packages/…` | środowiska `production`, `test`, `przedsionek`; domena techniczna i rola `account-without-mailbox` (D21); role i klucze usługowe (D11, D20); ustawienia dla Calendar i Contacts (rozdz. 4.2); `claimUsername` = `nexus_mail_account` |
+| `nexus-mail/nexus-mail-server/tests/integration` (`mail-server`, `oidc-directory`, `control-plane`, `quarantine`, `retention`) | `tests/integration` | wystawca OIDC Nexus Home w stosie testowym; nowe `events`, `stalwart-permissions`, `stalwart-accounts` |
+| `nexus-mail/nexus-mail-server/scripts/dev-stack.sh`, `stalwart/environments/dev-ports.json` | `scripts/`, `deploy/environments/` | porty `dev-ports.json` tylko w sieci izolowanej kontenerów, bez publikacji na hoście (D16, `plan-wykonawczy-contacts.md` W-A3) |
+| `nexus-mail/nexus-mail-infra/compose` (bez `compose.assistant.yaml`) | `tests/stack` | stos bramki |
+| `nexus-ai/deploy/poczta/danaco-poczta.service`, `danaco-poczta-cert{,.path,.service,.timer}`, `danaco-poczta-logi.{service,timer}`, `instaluj.sh` | `deploy/systemd/danaco-nexus-mail-stalwart*`, `deploy/instaluj.sh` | nazwy z rejestru `architektura-platforma.md` część E 5.3, przypięta wersja i SHA-256 Stalwarta, `OnFailure=danaco-powiadom@%n.service` |
+| `nexus-ai/deploy/poczta/config.json` | `deploy/environments/production.json` (magazyn) | bez zmian (`{"@type": "RocksDb", "path": …}`) |
+| `nexus-ai/deploy/poczta/www/{mta-sts,autoconfig,nexus-mail-pl}` | `deploy/www/` | MTA-STS `mode: testing` → `enforce` (krok `mail.11`) |
+| `nexus-ai/deploy/caddy/poczta.caddy` | `deploy/caddy/nexus-mail.caddy` | ścieżki JMAP/DAV z listą dozwolonych (D7), `/api/mail/v1/*` tylko na nasłuch +3, trasy usługowe i `/api/mail/v1/internal/*` → 404; bez `mta-sts.nexus.mail.pl`, `autoconfig.nexus.mail.pl` (`platforma.E07`) |
+| `nexus-ai/deploy/dns/nexus.mail.pl.json`, `danaco-nexus.pl.json` (rekordy poczty) | dane wejściowe `deploy/environments/production.json` dla `dns-zone` | jedno źródło rekordów: `dns-zone` (weryfikacja `GET /v1/domains/{name}/dns`) |
+
+### 7.2 Co wydzielić (specyfikacja zachowania, kod przepisany w TypeScript)
+
+| Ścieżka źródłowa | Co wydzielić | Miejsce docelowe |
+|---|---|---|
+| `nexus-ai/backend/nexus/skrzynki/uzgodnienie.py` (`PracaSkrzynek`, `uzgodnij`, `_po_karencji`, `wykonaj_zlecone_eksporty`) | cykl życia: dokończenie lub cofnięcie zakładania, wstrzymanie bez uprawnienia (najstarsze skrzynki zostają czynne), 30 dni karencji, eksport przed skasowaniem z ponawianiem, lista nowych skrzynek i `ReloadLookupStores`, idempotencja z polem błędu | `apps/control-plane/src/lifecycle` |
+| `nexus-ai/backend/nexus/skrzynki/uslugi.py` (`limit_planu`, `odswiez_uzycie`) | kwota = limit planu, pomiar `usedDiskQuota` | `apps/control-plane/src/usage` (raport `PUT …/usage/storage.bytes` do `nexus-billing`) |
+| `nexus-ai/backend/nexus/skrzynki/adresy.py` (`nazwa_skrzynki`, `propozycja`, `alternatywy`, `bez_polskich_znakow`) | propozycje adresu z nazwy wyświetlanej | `apps/control-plane/src/mailboxes/address-suggestions.ts` |
+| `nexus-ai/backend/nexus/skrzynki/eksport.py` (`archiwum_skrzynki`) | eksport folderów do archiwum | `apps/control-plane/src/exports` (JMAP `Email/query` + blob zamiast IMAP; ten sam kod buduje część `mail` eksportu konta) |
+| `nexus-ai/backend/nexus/skrzynki/powitanie.py` (`tresc_powitania`) | wiadomość powitalna po założeniu | `apps/control-plane/src/lifecycle/welcome.ts` (JMAP `Email/import`) |
+| `nexus-ai/backend/nexus/skrzynki/model.py` (`NagrobekAdresu`) | zasada „adres nigdy nie wraca do puli” zapisana skrótem | migracja `0006_released_address_hashes` |
+| `nexus-ai/backend/nexus/skrzynki/klient.py` (`KlientStalwart.zaloz_konto`, `ustaw_limit`, wiersze 20–22: `name` = część lokalna, adres z `domainId`) | kształt `x:Account` i wymagane właściwości przy zakładaniu | `apps/control-plane/src/stalwart-accounts` (D21) |
+| `nexus-ai/backend/nexus/usuwanie_konta.py` (`_usun_skrzynki`, `_usun_poczte`) | usunięcie kont Stalwarta użytkownika | `apps/control-plane/src/account-lifecycle` (konsument `identity.account.deleted` `architektura-tozsamosc.md` A.8) |
+| `nexus-ai/deploy/poczta/konfiguracja.ndjson` + `README.md` | parametry produkcji: DKIM `r202609`/`e202609`, trasa `mx` `v4Only` do PTR IPv6, limity 100/h, 400/d, nowe 30/d, `maxRecipients` 100, `maxMessageSize` 50 MiB, `defaultHostname` `mail.danaco-nexus.pl`, tracer `/danaco/poczta/logi`, 11 kont systemowych | `deploy/environments/production.json` + test zgodności planu (krok `mail.03`) |
+| `nexus-mail/nexus-mail/apps/account-center/src` | ekran wyboru adresu z dostępnością na żywo i walidacją; ustawienia poczty (decyzja 9 `architektura-home.md`) | `apps/web` (pierwsze wejście bez skrzynki, ustawienia) i karta w `nexus-home` przez `/api/mail/v1/mailbox` |
+| `nexus-mail/nexus-mail/apps/web/src/components/mail-app.tsx` (`suggestAddresses`) | — (zastąpione) | `suggest-client` z `nexus-contacts` (D19) |
+
+### 7.3 Co zbudować od nowa
+
+| Element | Miejsce |
+|---|---|
+| publiczne API `/api/mail/v1/` z weryfikacją tokenów Nexus Home, drugi nasłuch wewnętrzny z trasami usługowymi | `apps/control-plane/src/public-api` |
+| konta Stalwarta dla wszystkich kont Nexus Home: domena techniczna, rola, zmiana nazwy przy skrzynce, trasa zapewnienia (D21) | `apps/control-plane/src/stalwart-accounts` |
+| klient API uprawnień, rezerwacje `mail.mailboxes` i `storage.bytes`, konsument `billing.entitlements.changed` | `apps/control-plane/src/entitlements`, `upload-reservations` |
+| moduł zdarzeń: webhooki → `event_outbox`, przegląd `*/changes` z punktami kontrolnymi, sygnały budzenia, publikacja do Valkey Streams | `apps/control-plane/src/events`, `outbox` |
+| moduł `changes-feed` w pakiecie dla `architektura-mail.md` i `architektura-calendar.md` | `packages/jmap-client/src/changes-feed.ts` |
+| konsument zdarzenia usunięcia konta (`architektura-tozsamosc.md` A.8) i część eksportu, zgodność z `conformance/account-deletion`, `account-export` | `apps/control-plane/src/account-lifecycle` |
+| pomiar i raport zużycia do `nexus-billing` | `apps/control-plane/src/usage` |
+| dokumenty do indeksu `architektura-search.md`, podglądy dla `notifier` według `solutions/07-r07.md` | `apps/control-plane/src/search-documents`, `notification-previews` |
+| `extensions/premium.json`, sloty `@nexus/design-shell` w webmailu, trasa lejka `premium-extension-events` | korzeń repozytorium, `apps/web`, `apps/control-plane/src/premium-prompts` |
+| `JmapTypeBackend<T>` i implementacje dla typów `architektura-calendar.md` | `packages/sync` |
+| środowiska planu, role i klucze usługowe, test zgodności z `konfiguracja.ndjson` | `packages/stalwart-plan`, `deploy/environments` |
+| szablony jednostek, `nexus-mail.caddy`, skrypt instalacji, `nexus-release.toml` | `deploy/`, korzeń repozytorium |
+
+### 7.4 Co wygasić
+
+| Element | Ścieżka | Los |
+|---|---|---|
+| `nexus-mail-accounts` | `nexus-mail/nexus-mail-accounts` (`src/mfa`, `oidc`, `registration`, `captcha`, `security-log`, `migrations`) | wygaszony przez `tozsamosc.21`; MFA, passkeys, captcha, dziennik bezpieczeństwa i testy jako specyfikacja dla `nexus-identity` (`architektura-tozsamosc.md` A.3); repozytorium tylko do odczytu po kroku `mail.02` |
+| `nexus-mail-copilot` | `nexus-mail/nexus-mail-copilot` (`apps/assistant`, `packages/model-gateway`) | wygaszony bez następcy w Free; wygaszenie prowadzi `agent-nexus.18`, korpus testów wstrzyknięć przechodzi do konektorów `agent-nexus.13` |
+| `nexus-mail-admin` | `nexus-mail/nexus-mail-admin` (`apps/admin-api`, `packages/rbac`) + `nexus-mail/nexus-mail/apps/admin` | przeniesiony do `nexus-platform` (`operator/api`, RBAC 1:1 — `platforma.E21`); Nexus Mail dostarcza API `/v1/*` |
+| `nexus-mail-infra` | `nexus-mail/nexus-mail-infra` (`compose`, `helm`, `terraform`, `backup`, `compose/observability/alerts.yml`) | wygaszony jako repozytorium; `compose/` (bez `assistant`) → `nexus-mail/tests/stack`; obserwowalność i alerty `MailPortDown`, `CertificateExpiresSoon` → `nexus-platform/obserwowalnosc` (`platforma.E18`); `terraform/dns.tf` → wzorzec dla `dns-zone`; `helm`, `terraform`, `backup` nie przechodzą (`architektura-platforma.md` część E decyzja 9; kopie wyłącznie w automatyzacji właściciela) |
+| `packages/design-system`, `packages/brand` | `nexus-mail/nexus-mail/packages/…` | wkład do `nexus-design` (`design.15`, `design.17`); BIMI `svg/bimi.svg` → `nexus-brand` |
+| panel i trasa asystenta | `apps/web/src/components/assistant-panel.tsx`, `apps/web/src/app/api/assistant/[task]/route.ts` | usunięte (Free bez AI) |
+| rejestracja Web Push w Stalwarcie w webmailu | `apps/web/public/sw.js`, wywołanie `enableNotifications` | usunięte z webmaila (D8); `WebPushApi` zostaje w bibliotece |
+| podpowiedzi adresów z `ContactsApi.search` | `apps/web/src/components/mail-app.tsx` (`suggestAddresses`) | usunięte (D19) |
+| moduł skrzynek Nexus AI | `nexus-ai/backend/nexus/skrzynki/*.py`, `backend/nexus/api/modules/skrzynki.py` (`/api/poczta/skrzynki`), testy `backend/tests/test_skrzynki*.py`, `skrzynki_pomoc.py` | wyłączony przed przełączeniem katalogu (krok `mail.13`), usunięty przy rozpadzie `nexus-ai` |
+| moduł Poczta Nexus AI (klient IMAP kont dowolnych, „Oczekujące”) | `nexus-ai/backend/nexus/api/modules/poczta.py`, `backend/nexus/mail.py`, `frontend/src/modules/poczta/*`, `backend/tests/test_biuro_poczta.py` | interfejs wygasa (zastępuje go webmail); narzędzia agenta `backend/nexus/tools/poczta.py` (`mail_list`, `mail_search`, `mail_read`, `mail_draft`, `mail_send`), `backend/nexus/oczekujace.py` i `POST /api/poczta/odpowiedz-z-nexusem` przechodzą do `agent-nexus` (`architektura-agent-nexus.md` wiersze 253–257, krok `agent-nexus.13`) na JMAP przez `@nexus/jmap-client` |
+| ręczny plan i wdrożenie Stalwarta | `nexus-ai/deploy/poczta/{konfiguracja.ndjson,plan.py,zastosuj.sh}`, `backend/tests/test_poczta_stalwart.py`, `test_poczta_certyfikat.py` | zastąpione planem Nexus Mail i `deploy/` (krok `mail.13`); `zastosuj.sh` zostaje punktem cofnięcia okna O2 (`architektura-migracja.md` 474) do końca obserwacji 14 dni |
+
+## 8. Punkty rozszerzeń Premium (`architektura-nexus.md` zał. A.8)
+
+Każdy punkt jest renderowany wyłącznie przez komponent `ExtensionSlot` z `@nexus/design-shell` (`design.10`); aplikacja nie ma własnego komponentu. W Free slot nie wykonuje żadnego żądania do usług Premium; decyzja zapada w powłoce na podstawie kontekstu powłoki z BFF gospodarza (`plan`, `services`). `hidden` — slot nie tworzy węzła DOM i nie wysyła zdarzenia lejka. `teaser` — zaślepka z `data-testid` = `place.trigger`; pokazanie (raz na sesję i punkt) i użycie idą wyłącznie do własnego API (`POST /api/mail/v1/premium-extension-events`, `kind` `viewed` / `activated`) i publikują `mail.premium_extension.viewed` / `.activated`; użycie w Free kończy się przejściem do `{home}/premium?from=<extension_id>`. Usługa Premium dostaje wyłącznie identyfikatory z `data` (bez tekstu swobodnego); wskazówkę użytkownika (`user_input: true`) zbiera panel Agenta w powłoce, nie webmail; treść pobiera usługa Premium przez JMAP tokenem z wymiany (RFC 8693, `tozsamosc.20`). Zasada z dzisiejszego `poczta.py` zostaje: Agent przygotowuje wyłącznie szkic, wysyła zawsze użytkownik.
+
+| `id` | `place` (`view`, `placement`, `anchor`) | `action` | `data` | `user_input` | `required_scopes` | `free_behavior` | Uwagi |
+|---|---|---|---|---|---|---|---|
+| `mail.compose.draft_assist` | `compose`, `toolbar`, `toolbar.after-attachments` | `draft_assist` | `draft_id` (`jmap-id`, wymagane), `thread_id` (`jmap-id`) | tak | `nexus.agent`, `nexus.mail.write` | `teaser` | — |
+| `mail.thread.summarize` | `thread`, `toolbar`, `header.actions` | `summarize` | `thread_id` (`jmap-id`, wymagane) | nie | `nexus.agent`, `nexus.mail.read` | `teaser` | — |
+| `mail.message.reply_draft` | `message`, `toolbar`, `reply.menu` | `reply_draft` | `email_id` (`jmap-id`, wymagane) | tak | `nexus.agent`, `nexus.mail.write` | `teaser` | następca `POST /api/poczta/odpowiedz-z-nexusem` |
+| `mail.message.extract_actions` | `message`, `context_menu`, `header.more` | `extract_actions` | `email_id` (`jmap-id`, wymagane) | nie | `nexus.agent`, `nexus.mail.read`, `nexus.calendar.write` | `hidden` | wynik: szkic wydarzenia lub zadania w Nexus Calendar do zatwierdzenia |
+| `mail.inbox.prioritize` | `inbox`, `toolbar`, `toolbar.view-switch` | `prioritize` | `mailbox_id` (`jmap-id`, wymagane), `period_start` (`iso-date`), `period_end` (`iso-date`) | nie | `nexus.agent`, `nexus.mail.read` | `hidden` | — |
+
+Identyfikatory punktów należą do aplikacji; usługa `agent-nexus` rejestruje je w swoim `extensions.json` jako `extension_id` (`architektura-agent-nexus.md` rozdz. 9.1, krok `mail.18` po stronie aplikacji).
+
+Deklaracja `extensions/premium.json` (korzeń repozytorium; w artefakcie `meta/premium-extensions.json`; schemat `nexus-platform/contracts/rozszerzenia/premium-extensions.schema.json`):
+
+```json
+{
+  "schema_version": 1,
+  "app": "mail",
+  "extensions": [
+    {
+      "id": "mail.compose.draft_assist",
+      "app": "mail",
+      "place": {
+        "surface": "web",
+        "view": "compose",
+        "anchor": "toolbar.after-attachments",
+        "placement": "toolbar",
+        "route": "/mail/compose",
+        "trigger": "premium-mail-compose-draft-assist"
+      },
+      "action": "draft_assist",
+      "title_key": "premium.mail.compose.draft_assist",
+      "data": [
+        {
+          "name": "draft_id",
+          "type": "jmap-id",
+          "required": true
+        },
+        {
+          "name": "thread_id",
+          "type": "jmap-id",
+          "required": false
+        }
+      ],
+      "user_input": true,
+      "required_scopes": [
+        "nexus.agent",
+        "nexus.mail.write"
+      ],
+      "free_behavior": "teaser",
+      "funnel": {
+        "viewed": "mail.premium_extension.viewed",
+        "activated": "mail.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "mail.thread.summarize",
+      "app": "mail",
+      "place": {
+        "surface": "web",
+        "view": "thread",
+        "anchor": "header.actions",
+        "placement": "toolbar",
+        "route": "/mail/thread/e2e-thread",
+        "trigger": "premium-mail-thread-summarize"
+      },
+      "action": "summarize",
+      "title_key": "premium.mail.thread.summarize",
+      "data": [
+        {
+          "name": "thread_id",
+          "type": "jmap-id",
+          "required": true
+        }
+      ],
+      "user_input": false,
+      "required_scopes": [
+        "nexus.agent",
+        "nexus.mail.read"
+      ],
+      "free_behavior": "teaser",
+      "funnel": {
+        "viewed": "mail.premium_extension.viewed",
+        "activated": "mail.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "mail.message.reply_draft",
+      "app": "mail",
+      "place": {
+        "surface": "web",
+        "view": "message",
+        "anchor": "reply.menu",
+        "placement": "toolbar",
+        "route": "/mail/message/e2e-message",
+        "trigger": "premium-mail-message-reply-draft"
+      },
+      "action": "reply_draft",
+      "title_key": "premium.mail.message.reply_draft",
+      "data": [
+        {
+          "name": "email_id",
+          "type": "jmap-id",
+          "required": true
+        }
+      ],
+      "user_input": true,
+      "required_scopes": [
+        "nexus.agent",
+        "nexus.mail.write"
+      ],
+      "free_behavior": "teaser",
+      "funnel": {
+        "viewed": "mail.premium_extension.viewed",
+        "activated": "mail.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "mail.message.extract_actions",
+      "app": "mail",
+      "place": {
+        "surface": "web",
+        "view": "message",
+        "anchor": "header.more",
+        "placement": "context_menu",
+        "route": "/mail/message/e2e-message",
+        "trigger": "premium-mail-message-extract-actions"
+      },
+      "action": "extract_actions",
+      "title_key": "premium.mail.message.extract_actions",
+      "data": [
+        {
+          "name": "email_id",
+          "type": "jmap-id",
+          "required": true
+        }
+      ],
+      "user_input": false,
+      "required_scopes": [
+        "nexus.agent",
+        "nexus.mail.read",
+        "nexus.calendar.write"
+      ],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "mail.premium_extension.viewed",
+        "activated": "mail.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "mail.inbox.prioritize",
+      "app": "mail",
+      "place": {
+        "surface": "web",
+        "view": "inbox",
+        "anchor": "toolbar.view-switch",
+        "placement": "toolbar",
+        "route": "/mail/inbox",
+        "trigger": "premium-mail-inbox-prioritize"
+      },
+      "action": "prioritize",
+      "title_key": "premium.mail.inbox.prioritize",
+      "data": [
+        {
+          "name": "mailbox_id",
+          "type": "jmap-id",
+          "required": true
+        },
+        {
+          "name": "period_start",
+          "type": "iso-date",
+          "required": false
+        },
+        {
+          "name": "period_end",
+          "type": "iso-date",
+          "required": false
+        }
+      ],
+      "user_input": false,
+      "required_scopes": [
+        "nexus.agent",
+        "nexus.mail.read"
+      ],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "mail.premium_extension.viewed",
+        "activated": "mail.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    }
+  ]
+}
+```
+
+Trasy `/mail/thread/e2e-thread` i `/mail/message/e2e-message` są aliasami danych startowych ładowanych z `nexus-release.toml [fixtures]` na przedsionku (wątek i wiadomość konta testowego), wymaganymi przez generowany test `premium-free-guard.spec.ts` (`r04.K04`). Przy wariancie ścieżek (rozstrzygnięcie 18) zmienia się wyłącznie pole `route`.
+
+## 9. Bezpieczeństwo i limity Free
+
+| Obszar | Rozwiązanie | Źródło / stan |
+|---|---|---|
+| SPF | `v=spf1 ip4:5.39.69.152 -all` dla `nexus.mail.pl` i `danaco-nexus.pl`, `v=spf1 a -all` dla nazwy HELO `mail.` | `nexus-ai/deploy/dns/*.json` (stan wdrożony w etapie w3b) |
+| MX `nexus.mail.pl` | dziś `mx1/mx2/mx3.mail.ovh.net` mimo SPF serwera (`architektura-migracja.md` M6, blokada Z2) — przełączenie na `mail.danaco-nexus.pl` w oknie O2 (`migracja.19`) | ryzyko zewnętrzne P.4 |
+| DKIM | RSA-SHA256 i Ed25519 na domenę; rotacja w `control-plane` (`POST /v1/domains/{name}/dkim/rotate`, codzienne `…/advance`); selektory `r202609`, `e202609` rejestrowane jako aktywne bez generowania nowych kluczy (`architektura-migracja.md` 2.4.4); rotacja po oknie O2 | `dkim.ts`, `konfiguracja.ndjson` wiersz 5 |
+| DMARC | `adkim=s; aspf=s`, `rua` do `dmarc@`; ścieżka `p=none` → `quarantine` → `reject` po lekturze raportów (etapy z58b, z58c w `deploy/dns/danaco-nexus.pl.json`); weryfikacja przychodzących `strict` (`plan.ts`) | dziś `p=none` |
+| MTA-STS, TLS-RPT | polityka `mta-sts.<domena>/.well-known/mta-sts.txt`, rekord `_smtp._tls` | dziś `mode: testing` — `enforce` w kroku `mail.11` |
+| TLS | certyfikat `mail.danaco-nexus.pl` z Caddy kopiowany do Stalwarta (`danaco-nexus-mail-stalwart-cert`), kontrola ≥ 21 dni ważności na 25/465/587/993; kontrola `doctor` „certyfikat poczty” (< 14 dni = czerwona, `architektura-platforma.md` część E 6.3) | `deploy/poczta/README.md` |
+| Antyspam i antywirus | filtr Stalwarta z regułami przypiętymi (`spamFilterRulesUrl` v3.0.2), progi `scoreSpam`/`scoreReject`, greylisting, ClamAV jako milter, kwarantanna w Junk | `plan.ts` `spamOperation`, `milterOperation`; ADR-0029 |
+| Limity wysyłki | 100 adresatów/h i 400/d na konto, 30/d na koncie młodszym niż 14 dni (okres ochronny), `maxRecipients` 100, wiadomość ≤ 50 MiB, `452 4.4.5` przy przekroczeniu; `noreply@` 1000/h i 5000/d (D20) | `konfiguracja.ndjson` wiersze 7–10; `plan.ts` `throttleOperation` |
+| Okres próbny nowych skrzynek | **14 dni** (`PROBATION_DAYS` w `config.ts`) zamiast dzisiejszych 72 h — darmowa samoobsługowa skrzynka jest celem spamerów; wysyłka po weryfikacji konta Nexus Home (captcha przy rejestracji w `tozsamosc`) | decyzja tego dokumentu; wartość konfigurowalna |
+| Konta bez skrzynki | domena `accounts.nexus.invalid` bez MX (RFC 6761), rola `account-without-mailbox` z wyłączonymi `emailSend`, `emailReceive`, `calendarSchedulingSend`, `calendarAlarmsSend`; brak wpisu w `message_trace` i w limitach wysyłki | D21 |
+| Limity tworzenia | dzienny limit zakładania skrzynek per IP i per sesja w Valkey | `control-plane` (F6) |
+| Nadużycia | zdarzenie `mail.sending.throttled`, wstrzymanie przez operatora (`PUT /v1/mailboxes/{id}/suspended`), `security.abuse-ban`, `security.authentication-ban` z webhooków | `WEBHOOK_EVENTS` w `plan.ts` |
+| Adresy | nazwy zarezerwowane (`postmaster`, `abuse`, role), homoglify, adres usuniętej skrzynki nie wraca do puli; część lokalna zaczynająca się od `u` + 32 znaki szesnastkowe zarezerwowana dla adresów technicznych | `address-policy.ts`, `NagrobekAdresu`, D21 |
+| Izolacja kont | cudza skrzynka odpowiada 404 (`setAliasesForSelf`: „as if it did not exist”); od przyjęcia doręczenia usunięcia token tego `sub` → 401 `konto-nieaktywne` (`architektura-tozsamosc.md` A.8.1 krok 3); trasy usługowe sprawdzają, że `user_id` jest właścicielem obiektu (cudzy → 404) | `mailboxes.service.ts` |
+| Trasy usługowe | wyłącznie nasłuch wewnętrzny +1 (`127.0.0.1`), token `client_credentials` z właściwym zakresem; Caddy 404 dla ich ścieżek jako druga warstwa | rozdz. 4.1, krok `mail.12` |
+| Klucze usługowe Stalwarta | `svc-mail-events`, `svc-calendar-reminders`, `svc-contacts-indexer`, `svc-support-import`: tylko odczyt (i flagi dla `support`); `svc-calendar-api`, `svc-contacts-api`: zapis wyłącznie typów kalendarza, notatek i kontaktów (rozdz. 4.2); `allowedIps` = `127.0.0.1`, pliki 0600 przez `LoadCredential` konta składnika-użytkownika | D11, D20, test `stalwart-permissions` |
+| HTML i obrazy | sanityzacja i proxy obrazów z ochroną przed DNS rebinding | ADR-0020, F14 (CodeQL) |
+| Webhooki | HMAC-SHA256 `X-Signature`, porównanie w czasie stałym | `trace.service.ts` |
+| API zarządzania | tylko pętla zwrotna (port 9272, dziś 8080), klucz administracyjny wyłącznie w `control-plane`; administrator logowany tylko z pętli zwrotnej | `deploy/poczta/README.md` wiersz 4 |
+| Sekrety | klucze DKIM, klucze API Stalwarta, `WEBHOOK_SECRET`, sekrety klientów OIDC, sekret tras `upload-reservations` — pliki 0600 w katalogu `sekrety/` składnika (`platforma.E16`, `LoadCredential`), nigdy w repozytorium | `config.ts` (walidacja przy starcie, `solutions/04-r04.md` S14) |
+| Free bez AI | `nexus-contract check-extensions` (warstwa 3), wygenerowany `premium-free-guard.spec.ts` (warstwa 4), strażnik wyjścia `NEXUS_PREMIUM_EGRESS_GUARD=fail` (warstwa 5), zadanie `free-no-ai` (warstwy 1–2, `platnosci.U13`) | `architektura-nexus.md` zał. A.8, `solutions/04-r04.md` rozdz. 15 |
+| Skany | gitleaks, osv-scanner, Semgrep, CodeQL, Trivy, testssl, ZAP, test open relay — w bramce repozytorium | F14 (raporty `/danaco/nexus/nexus-mail/docs/security/skany/`) |
+
+## 10. Dane do runbooka
+
+| Pozycja | Wartość |
+|---|---|
+| Usługi produkcyjne (nazwy z rejestru `architektura-platforma.md` część E 5.3) | `danaco-nexus-mail.service` (webmail + BFF), `danaco-nexus-mail-control.service` (control-plane z modułem `events`), `danaco-nexus-mail-stalwart.service` (Stalwart; dziś `danaco-poczta.service`) |
+| Przedsionki | ten sam zestaw z przyrostkiem `-test` (przedsionek ekosystemu, konto `nexus-mail-test`) i `-przedsionek` (przedsionek składnika na żądanie, konto `nexus-mail-przedsionek`) |
+| Zadania okresowe | `danaco-nexus-mail-stalwart-cert.service/.timer/.path` (dziś `danaco-poczta-cert`), `danaco-nexus-mail-stalwart-logi.service/.timer` (dziś `danaco-poczta-logi`, 30 dni dzienników); w `control-plane` harmonogram wewnętrzny: DKIM `advance` co dobę, koniec okresów próbnych co 1 h, cykl życia skrzynek co dobę, raport zużycia co 1 h, uzgodnienie uprawnień co dobę, przegląd `*/changes` kont aktywnych w ostatniej dobie co 15 min, czyszczenie `event_outbox` (7 dni) i `processed_events` (8 dni) |
+| Porty (blok `n = 7`, tabela 0.1) | produkcja: 9270 webmail i BFF (Caddy), 9271 `control-plane` — port wewnętrzny (`/api/mail/v1/internal/*`, webhooki Stalwarta, trasy usługowe, API operatora, `/metrics`), 9272 Stalwart HTTP (JMAP, DAV, zarządzanie; dziś 8080 do okna O2), 9273 `control-plane` — API publiczne `/api/mail/v1/*` przez Caddy, 9274 webmail — `/metrics`; przedsionek składnika 9275 (+0) i 9276 (+1), przedsionek ekosystemu 9277 i 9278; pozostałe procesy przedsionków (Stalwart HTTP, API publiczne `control-plane`, `/metrics` webmaila) oraz SMTP, Submission, Submissions i IMAPS ich Stalwartów — z puli 9460–9499 (rejestr `skladniki.json`) |
+| Porty publiczne | 25, 465, 587, 993 (Stalwart produkcji); 443 przez Caddy (`mail.danaco-nexus.pl`, `mta-sts.danaco-nexus.pl`, `autoconfig.danaco-nexus.pl`, `nexus.mail.pl`; wariant adresów — rozstrzygnięcie 18) |
+| Magazyny | RocksDB `/danaco/poczta/dane` (po `platforma.E24`: katalog `dane/` składnika, konto `nexus-mail`), konfiguracja `/danaco/poczta/konfiguracja` → `konfiguracja/` składnika, sekrety → `sekrety/` (0600, `LoadCredential`), dzienniki `/danaco/poczta/logi`; PostgreSQL `nexus_mail` (5433), Valkey `danaco-nexus-valkey` (sesje BFF, sygnały `mail:wake:*`, użytkownik `nexus_mail`), Valkey szyny `danaco-nexus-valkey-events` (`nexus:events:mail`, grupa `mail.events`, użytkownik `nexus_mail`) |
+| Zimny start | `danaco-nexus-postgres` → `danaco-nexus-valkey`, `danaco-nexus-valkey-events` → `danaco-nexus-identity` (Stalwart pobiera discovery OIDC przy starcie — `architektura-tozsamosc.md` A.7.2) → `danaco-nexus-mail-stalwart` (gotowość `GET 127.0.0.1:9272/health/live/ready`) → `danaco-nexus-mail-control` (migracje `expand` przy wdrożeniu, nie przy starcie; `GET 127.0.0.1:9273/health/ready`; moduł `events` nadrabia `*/changes` od punktów kontrolnych, konsument `mail.events` od ostatniego `XACK`) → `danaco-nexus-mail` → przeładowanie Caddy |
+| Zastosowanie planu | `pnpm --filter stalwart-plan cli render --env production` → `stalwart-cli apply` kluczem administracyjnym; po zmianie sesji SMTP akcja `ReloadSettings`, po zmianie list `ReloadLookupStores` (ustalenia F4 w `/danaco/nexus/nexus-mail/PROGRESS.md`); osobna czynność wydania (P.5) |
+| Kontrole zdrowia | `/health/ready` dwóch procesów (`control-plane`, webmail; kontrakt `architektura-platforma.md` część E, `doctor`), Stalwart `/health/live/ready`, porty 25/465/587/993 podają certyfikat ważny ≥ 21 dni, `dns-zone verify` dla obu domen, metryki szyny `nexus_events_pending{group="mail.events"}`, `nexus_events_lag_seconds{group="mail.events"}`, `nexus_events_outbox_oldest_seconds` < 300, `nexus_events_dead_total{group="mail.events"}` = 0 |
+| Objawy i reakcje | moduł `events` nie publikuje → brak `mail.message.*` (powiadomienia i indeks opóźnione, poczta działa) — restart `danaco-nexus-mail-control`, przegląd nadrabia od punktu kontrolnego; Valkey szyny niedostępny → `event_outbox` rośnie, `mail.message.*` czekają (punkt kontrolny nie przesuwa się), po powrocie publikacja; `control-plane` niedostępny → poczta i IMAP działają, nie działają zakładanie skrzynek i kont Stalwarta (konsument nadrobi `identity.account.created`), API, webhooki (Stalwart ponawia webhooki), doręczenia usunięcia (`nexus-identity` ponawia bez limitu) |
+| Zależności zewnętrzne | strefy DNS `nexus.mail.pl` i `danaco-nexus.pl` (OVH), MX `nexus.mail.pl` dziś na OVH, PTR IPv4/IPv6 adresu 5.39.69.152 (OVH), Let's Encrypt / ZeroSSL przez Caddy, reguły antyspamu (pobierane z przypiętego wydania), sygnatury ClamAV (`freshclam`) |
+| Awaria | upadek jednostki → `OnFailure=danaco-powiadom@%n.service` (jak dziś); poczta przychodząca w czasie awarii jest ponawiana przez nadawców do 5 dni (RFC 5321) |
+| Kopie | wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela (r15); zakres do zatwierdzenia: RocksDB przy wstrzymaniu zapisu, baza `nexus_mail`, konfiguracja składnika; migawka przed oknem O2 to punkt P-C2 `architektura-migracja.md` (wymaga zatwierdzenia właściciela) |
+
+---
+
+## Załącznik 1. Kontrakt wspólny — wiersze dotyczące Nexus Mail (`solutions/04-r04.md` i kontrakt aplikacji Free)
+
+**Magazyn prawdy (`solutions/04-r04.md` rozdz. 3.1)**
+
+| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5433, baza aplikacji) | Fakty z kodu |
+|---|---|---|---|---|---|
+| Nexus Mail (`nexus-mail`) | wiadomości, foldery, tożsamości nadawcy, reguły Sieve, odpowiedź urlopowa; w tym samym koncie Stalwarta kalendarze, zadania, notatki i kontakty (D5) | Stalwart RocksDB `/danaco/poczta/dane/` | JMAP, Submission 465/587, IMAP 993, CalDAV, CardDAV | `mailboxes`, `stalwart_accounts`, `released_address_hashes`, `jmap_change_state`, `event_outbox`, `processed_events` | `deploy/poczta/config.json`, `skrzynki/uslugi.py`, ADR-0002, D11, D21 |
+
+**Klienci offline i konflikty (`solutions/04-r04.md` rozdz. 4.2)**
+
+| Typ danych | Zapis offline | Wykrycie konfliktu | Rozstrzygnięcie | Ziarnistość scalania |
+|---|---|---|---|---|
+| poczta (flagi, foldery, usunięcie) | tak (kolejka `SyncEngine`) | `Email/set` → `notFound` / nowy stan | serwer rozstrzyga, łatki lokalne nakładane ponownie | właściwość (łatka JMAP `keywords/$seen`) |
+| wysyłka poczty | tak, do skrzynki nadawczej lokalnej | — | wysyłka dopiero online, `EmailSubmission` z identyfikatorem klienta (bez podwójnej wysyłki) | całość |
+
+**Rejestr typów zdarzeń (`solutions/04-r04.md` rozdz. 5.10)** — typy nadawcy `nexus-mail/control-plane`, ładunki i konsumenci: tabela w rozdz. 4.3 (jedno źródło).
+
+**Zachowanie przy przekroczeniu przestrzeni (`solutions/04-r04.md` rozdz. 6.4)**
+
+| Aplikacja | `warning` | `exceeded` | Kod i komunikat | Skąd aplikacja zna stan |
+|---|---|---|---|---|
+| Nexus Mail | baner w skrzynce | odbiór poczty działa do bezpiecznika Stalwarta; wysyłanie bez załączników działa; dodanie załącznika (rezerwacja) — odmowa; po osiągnięciu bezpiecznika Stalwart odracza przyjęcie kodem tymczasowym 4xx (nadawca ponawia) — wymaganie: nie 5xx, test na przedsionku (`queue.quota-exceeded` w `WEBHOOK_EVENTS`, zdarzenie `mail.quota.exceeded`) | 429 `limit-planu` dla załącznika | rezerwacja (D12); stan licznika z `GET /api/billing/v1/entitlements/{sub}` (`GET /api/mail/v1/usage`) |
+
+**Usuwanie konta — zakres danych (`solutions/04-r04.md` rozdz. 7.2)**
+
+| Dzisiejszy krok w `usun_dane_konta` | Odbiorca (`deletion_consumers`) | Co usuwa w Nexus 2.0 |
+|---|---|---|
+| „skrzynki” (`_usun_skrzynki`, Stalwart `x:Account`) i „poczta” (`_usun_poczte`) | `mail` | konta Stalwarta użytkownika (poczta, a z nimi kalendarze, zadania, kontakty, notatki w tym samym koncie), `mailboxes`, `stalwart_accounts`, hasła aplikacji, `jmap_change_state`; skrót adresu w `released_address_hashes` zostaje |
+
+**Wpływ `solutions/04-r04.md` na aplikację (rozdz. 10)**
+
+| Aplikacja | Magazyn prawdy | Publikuje | Konsumuje (grupa `mail.events`) | Licznik przestrzeni | Offline | Usuwanie / eksport | Kroki w planie aplikacji |
+|---|---|---|---|---|---|---|---|
+| Mail | Stalwart | `mail.*` z modułu `events` `control-plane` przez `event_outbox` (D11) | `identity.account.created`, `.updated`, `.deleted`, `.export_requested`, `identity.credentials.changed`, `identity.device.revoked`, `identity.session.revoked`, `billing.entitlements.changed` | raportuje składową `mail` (D12); bezpiecznik Stalwarta; rezerwacja załączników | `SyncEngine` (jest) | konsument `identity.account.deleted`; część eksportu `mail` (mbox, Sieve, ustawienia) | `mail.05`, `mail.19`, `mail.21` |
+
+**Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
+
+| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole w bramce | Krok w planie aplikacji |
+|---|---|---|---|---|---|---|---|
+| Mail | NestJS (`control-plane`), Next.js (BFF) — TypeScript | 5 | tak / tak | raport składowej `mail`, rezerwacja załącznika | konsument `identity.account.deleted` + część eksportu | wszystkie | `mail.18` |
+
+## Załącznik 2. Runbook Nexus Mail — elementy swoiste (r15, `solutions/15-r15.md`)
+
+Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspólnego wzoru runbooka r15 (kopie wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela).
+
+| Sekcja | Treść |
+|---|---|
+| Usługi | `danaco-nexus-mail.service` (webmail + BFF), `danaco-nexus-mail-control.service` (`control-plane`: API `/api/mail/v1/`, webhooki Stalwarta, cykl życia skrzynek, raport zużycia, harmonogram DKIM), `danaco-nexus-mail-stalwart.service` (Stalwart; dziś `danaco-poczta.service`); zadania `danaco-nexus-mail-stalwart-cert.service/.timer/.path` (dziś `danaco-poczta-cert`), `danaco-nexus-mail-stalwart-logi.service/.timer` (dziś `danaco-poczta-logi`, 30 dni dzienników) |
+| Porty | według tabeli 0.1: webmail 9270 (Caddy), `control-plane` 9271 (wewnętrzny, `/metrics`) i 9273 (API przez Caddy), Stalwart HTTP 9272 (dziś 8080 do okna O2), webmail `/metrics` 9274; porty protokołów pocztowych przedsionków — z puli 9460–9499; publiczne 25, 465, 587, 993 (Stalwart produkcji) i 443 (Caddy) |
+| Magazyny | RocksDB `/danaco/poczta/dane` (prawda: poczta, kalendarze, zadania, notatki, kontakty; po `platforma.E24` katalog `dane/` składnika), konfiguracja i sekrety (0600, `LoadCredential`), dzienniki; PostgreSQL `nexus_mail`; Valkey ulotny (sesje BFF, użytkownik `nexus_mail`); Valkey szyny (`nexus:events:mail`) |
+| Zimny start | PostgreSQL → Valkey, Valkey szyny → `danaco-nexus-identity` → `danaco-nexus-mail-stalwart` (`127.0.0.1:9272/health/live/ready`) → `danaco-nexus-mail-control` (`9273/health/ready`) (moduł `events` nadrabia `*/changes` od punktów kontrolnych) → `danaco-nexus-mail` → przeładowanie Caddy; przed Calendar i Contacts |
+| Rotacja sekretów | klucze DKIM — rotacja dwuetapowa w `control-plane` (aktywacja dopiero po weryfikacji rekordu DNS); klucz API zarządzania Stalwarta (tylko pętla zwrotna); klucze kont usługowych `svc-mail-events`, `svc-calendar-reminders`, `svc-contacts-indexer`, `svc-support-import` (tylko odczyt) oraz `svc-calendar-api`, `svc-contacts-api` (zapis typów kalendarza i kontaktów), `allowedIps` = `127.0.0.1`; sekret podpisu webhooków; tokeny usług (`client_credentials`); sekret klienta `nexus-mail-web` (BFF); hasła kont systemowych (`noreply@` dla `notifier`, `support@` dla r15) — każda wymiana `sekrety.py rotuj mail <nazwa>` pod blokadą promocji |
+| Zastosowanie planu | `pnpm --filter stalwart-plan cli render --env production` → `stalwart-cli apply --dry-run` (lista zmian w raporcie) → zastosowanie i `ReloadSettings` / `ReloadLookupStores` (rozdz. 10) |
+| Swoiste awarie | moduł `events` stoi → brak `mail.message.*` (powiadomienia i indeks opóźnione, poczta działa) — restart `danaco-nexus-mail-control`, przegląd nadrabia od punktu kontrolnego; `control-plane` niedostępny → poczta i IMAP działają, nie działają zakładanie skrzynek, API i webhooki (Stalwart ponawia); kolejka wychodząca rośnie (limity 100/h, 400/d, okres ochronny nowego konta — `mail.sending.throttled`); reputacja IP i PTR (blokady zewnętrzne `nexus-mail/BLOCKERS.md`); skrzynka `suspended` po utracie uprawnienia |
+| Zależności | Stalwart, PostgreSQL, Valkey, Valkey szyny, `nexus-identity` (katalog OIDC), Nexus Cloud (eksport do `/Nexus Mail/`) |

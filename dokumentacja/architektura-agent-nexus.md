@@ -1,0 +1,1337 @@
+# Architektura — Agent Nexus (`agent-nexus`)
+
+| Pole | Wartość |
+|---|---|
+| Dokument | `architektura-agent-nexus.md` (para: `plan-wykonawczy-agent-nexus.md`) |
+| Składnik | `agent-nexus` — Agent Nexus, usługa Nexus Premium |
+| Repozytorium | `DanacoGroup/nexus-agent`, budowane pod repozytorium głównym `nexus-home` |
+| Pozycja w tabeli składników | `n = 17` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
+| Warstwa | usługi Nexus Premium (warstwa 3): Agent Nexus, AI, Memory, Workspace, Builder, Studio, Video, Audio, Agents |
+| Data | 2026-10-04 |
+
+## 0. Kontrakty wspólne, wartości składnika i oznaczenia
+
+Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdz. 0.4 i zał. A): kopertę zdarzeń i tabelę `event_outbox`, nazwy zdarzeń, protokół usunięcia konta i eksportu, prefiksy tras, katalog błędów RFC 9457, odbiorców i zakresy tokenów (w tym wymianę tokenu RFC 8693 dla usług warstwy 3 — `tozsamosc.20`), kontrolę stanu i metryki, konwencję środowisk, wersje narzędzi (Python 3.12), kontrakt kredytów (`architektura-platnosci.md` część P rozdz. 4) i punkty rozszerzeń Premium (zał. A.8; rejestracja działań w `extensions.json` usługi). Transport zdarzeń opisuje `solutions/04-r04.md`, obserwowalność — `solutions/12-r12.md`, bezpieczeństwo i RODO — `solutions/13-r13.md`. Kontraktów nie powtarza się tutaj; tabela podaje wartości tego składnika.
+
+| Element | Wartość |
+|---|---|
+| Identyfikator kodu, pozycja `n` | `agent`, 17 |
+| Repozytorium | `DanacoGroup/nexus-agent` (gałąź `main`, wydania przez PR) |
+| Konta systemowe | `nexus-agent` (produkcja), `nexus-agent-test` (przedsionek ekosystemu), `nexus-agent-przedsionek` (przedsionek składnika) |
+| Baza PostgreSQL | `nexus_agent` (klaster produkcji 5433), role `nexus_agent_app` (DML) i `nexus_agent_migrator` (DDL, tylko jednostka `danaco-nexus-agent-migracje`); przedsionek ekosystemu `nexus_agent_test`, przedsionek składnika `nexus_agent_przedsionek` (klaster 5434) |
+| Valkey | użytkownik ACL `nexus_agent`, klucze `agent:*`, strumień `nexus:events:agent`; przedsionek ekosystemu `nexus_agent_test`, `test:agent:*`; przedsionek składnika `nexus_agent_przedsionek`, `przedsionek:agent:*` |
+| Qdrant | — |
+| Host i trasy publiczne | `agent.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/agent/v1/*`; przedsionek ekosystemu `agent.test.danaco-nexus.pl`, przedsionek składnika `agent.przedsionek.danaco-nexus.pl` |
+| Trasy wewnętrzne | `/api/agent/v1/internal/*` i `/metrics` na porcie wewnętrznym `+1` (`127.0.0.1`), poza Caddy; `/health/live` i `/health/ready` na porcie HTTP (Caddy odpowiada na nie `404` z zewnątrz) |
+| Sekrety | `/danaco/nexus/aplikacja/srodowiska/<srod>/agent/sekrety/` (pliki 0600), do procesu przez `LoadCredential` |
+| Inne zasoby | jednostki przejściowe `nexus-agent-run-<run_id>` i `nexus-agent-task-<task_id>` w plasterku `nexus-agent-runs.slice`; procesy w piaskownicy na koncie `nexus-sandbox` |
+
+Architektura i plan są parą (`plan-wykonawczy-agent-nexus.md`). Kroki planu mają identyfikatory `agent-nexus.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`architektura-nexus.md` rozdz. 0.5).
+
+### 0.1 Porty i procesy składnika
+
+| Jednostka | Rola | HTTP / wewn. (produkcja) | Metryki (produkcja) | HTTP / wewn. (przedsionek ekosystemu) | Metryki (przedsionek ekosystemu) | HTTP / wewn. (przedsionek składnika) | Metryki (przedsionek składnika) |
+|---|---|---|---|---|---|---|---|
+| `danaco-nexus-agent` | API przebiegów, rozmów, zadań i SSE; trasy wewnętrzne | 9370 / 9371 | 9371 | 9377 / 9378 | 9378 | 9375 / 9376 | 9376 |
+| `danaco-nexus-agent-worker` | uruchamianie przebiegów i zadań bez oczekiwania, runner Claude Code CLI, most MCP, serwer narzędzi, outbox zdarzeń | — | 9373 | — | z puli 9460–9499 | — | z puli 9460–9499 |
+
+Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnika `-przedsionek`; każda jednostka ma `OnFailure=danaco-powiadom@%n.service` i limity z rejestru.
+
+### 0.2 Ustalenia wspólne z innymi dokumentami
+
+| Sprawa | Ustalenie |
+|---|---|
+| Narzędzia `pc_*` (5) i przekaźnik komputera | tabela narzędzi poz. 32–36, D31; zakres kroku `agent-nexus.12`; `nexus-ai` nie ma tras `desktop/*` (krok `ai.17` usunięty) |
+| `web_fetch_page` | poz. 50, D31; pakiet `nexus_ai_agent_tools` ma 14 narzędzi |
+| Liczności rejestru narzędzi | rozdz. 6, kryterium `agent-nexus.12` |
+| Punkty rozszerzeń | rozdz. 9; zakres kroku `agent-nexus.16` (trasa `actions` i `extensions.json` w nakładzie kroku — cienka warstwa nad `POST /runs`) |
+| Moduły `/agent/ext/<point>.js` | rozdz. 2, 9.2, 9.4, kroki `.15`, `.21` |
+| Rezerwacja miejsc przebiegu | rozdz. 3.2 krok 2, 7.6, krok `.07` |
+| Tokeny delegowane i sesje CLI | rozdz. 3.2, 7.1, kroki `.13`, `.25` |
+| Kod 429 | rozdz. 4, 7.2 |
+| Procesy i porty | rozdz. „Umiejscowienie”, rozdz. 14 |
+
+## 1. Cel i miejsce w ekosystemie
+
+
+Agent Nexus to jedyny silnik modeli językowych ekosystemu: jeden asystent, jedna historia rozmów, jedno miejsce wykonywania pracy i jedna piaskownica, z których korzystają wszystkie usługi Premium (Nexus AI, Workspace, Builder, Studio, Video, Audio, Agents) oraz punkty rozszerzeń w 10 aplikacjach Free. Pamięć i kontekst długoterminowy dostarcza Nexus Memory (`nexus-memory`, `architektura-memory.md`); Agent Nexus wykonuje pracę.
+
+| Agent Nexus odpowiada za | Agent Nexus nie odpowiada za (właściciel) |
+|---|---|
+| przebiegi (`run`) na Claude Code CLI, rozmowy i ich historię, zadania w tle, pulę kont CLI, piaskownicę bwrap, pośrednika sieci, most MCP, rejestr narzędzi i ich wykonanie, programy serwera (`kind=program`), podagentów w przebiegu, raport zużycia do `nexus-billing`, zdarzenia `agent.*`, pakiet osadzenia dla punktów rozszerzeń, konektory danych aplikacji Free | osadzenia i pamięć długoterminowa, zgody na dostęp do danych aplikacji (`memory`, `architektura-memory.md`); definicje agentów specjalistycznych i harmonogramy (`agents`, `architektura-agents.md`); interfejs czatu i klienci natywne (`ai`, `architektura-ai.md`); projekty kodu (`workspace`, `architektura-workspace.md`); OIDC i zakresy (`tozsamosc`, r01/r02); kredyty i plany (`platnosci`, r03); szyna zdarzeń (r04); powiadomienia (r07) |
+
+Zasada Free bez AI: kod agenta nie trafia do pakietów aplikacji Free. Aplikacja Free zawiera tylko pusty slot z `nexus-design`; pakiet osadzenia agenta jest dociągany dopiero, gdy token ma `nexus_plan=premium` i `nexus_active=true` (rozdz. 9).
+
+### 1.1 Rola w ekosystemie
+
+Agent Nexus jest rdzeniem warstwy Premium: jedynym miejscem, w którym ekosystem wywołuje model językowy (Claude Code CLI z pulą kont), i jedynym miejscem wykonywania pracy w tle z piaskownicą dla programów serwera. Przebiegi i zadania nie czekają w kolejce: każde startuje od razu po przyjęciu (decyzja właściciela 04.10.2026, rozdz. 8.3). Realizuje zasadę ze zlecenia „jeden asystent, jedna pamięć, jeden kontekst, jedna historia”: każda rozmowa i każdy przebieg — z Nexus AI, z punktu rozszerzenia w aplikacji Free, z Workspace, Builder, Studio, Video, Audio i Agents — trafia do jednego API `nexus-agent`, jednej historii rozmów i jednego rozliczenia kredytów. Pamięć długoterminową i zgody prowadzi Nexus Memory; Agent Nexus wykonuje pracę. Dwie dzisiejsze bramy modeli (`nexus-mail-copilot`, `nexus-one/nexus-copilot`) wygasają na rzecz tego składnika.
+
+### 1.2 Zakres funkcji: Free i Premium
+
+| Funkcja | Free | Premium |
+|---|---|---|
+| Rozmowa z agentem, przebiegi, historia rozmów | brak (zakres `nexus.agent` nie jest wydawany; API → 402 `wymagany-premium`) | pełna: `POST /api/agent/v1/runs`, SSE, dopiski, anulowanie, prośby do użytkownika (`agent.interactions`) |
+| Działania w punktach rozszerzeń aplikacji Free (Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search, panel Nexus Home) | slot nie tworzy węzła DOM, nie pobiera manifestu ani skryptów; w powłoce jedna pozycja „Nexus Premium” prowadząca do oferty | działania z `registry/extensions.json`, wywołanie `POST /api/agent/v1/actions`, wynik w panelu wyników powłoki |
+| Dostęp agenta do danych aplikacji Free | brak | konektory tokenem z wymiany RFC 8693 po zgodzie w Nexus Memory; działania nieodwracalne tylko po zatwierdzeniu (`approval`) |
+| Zadania w tle i programy serwera (1174 programy `/danaco/programy`) | brak | `kind` ∈ {`agent_run`, `program`, `tool`, `vm_session`}, `JobSpec` 1–20 kroków, piaskownica bwrap, lista dozwolona na usługę |
+| Komputer użytkownika (`pc_*` przez Nexus Desktop) | brak (402 na kanale `devices/ws`) | przekaźnik WebSocket w `nexus-agent`, wykonawca w powłoce desktop |
+| Panel asystenta i karta „Zapytaj Nexus” w Nexus One | nowa karta bez AI (wyszukiwarka, skróty, „Następne” z kalendarza) | panel boczny i karta na `/api/agent/v1` |
+
+Limity planu wynikają z cech w `nexus-billing` (`agent.run_credit_cap`); plan nie ogranicza liczby przebiegów i zadań w toku (`architektura-nexus.md` zał. A.14) — nadmiar czeka w kolejce `nexus-agent`, a pracę ogranicza zakres kredytów; zużycie raportowane jako obciążenia rezerwacji kredytów.
+
+### 1.3 Integracje z Nexus Home i innymi aplikacjami
+
+| Składnik | Kierunek | Interfejs | Cel |
+|---|---|---|---|
+| `home` (Nexus Home) | Home → agent | punkt `home.dashboard.agent` (panel startowy), punkt powłoki `shell.bar.agent` (`nexus-design`); kontekst powłoki: BFF agenta podaje `GET /api/agent/v1/shell/context`, składany z `GET /api/home/v1/internal/accounts/{sub}/shell-context` (pole `services`) | wejście do agenta z panelu i paska powłoki tylko przy `plan=premium` |
+| `tozsamosc` | identity → agent | `identity.account.export_requested` → część `agent` zapisywana przez `PUT /api/identity/v1/internal/exports/{id}/parts/agent` (termin 72 h); z `home`: `home.preferences.changed` (język odpowiedzi, strefa czasowa) | eksport rozmów, preferencje konta w przebiegu |
+| `tozsamosc` | identity ↔ agent | JWKS, `aud=nexus-agent`, zakres `nexus.agent`; wymiana tokenu RFC 8693 w `nexus-identity` (`/oauth/token`); `nexus-identity` woła `POST /api/agent/v1/internal/accounts/{sub}/stop-runs` (zakres `nexus.agent.internal`, klient `nexus-identity-service`); `nexus-agent` jako konsument `identity.account.deleted` usuwa dane i potwierdza `POST /api/identity/v1/internal/deletions/{sub}/receipts/agent` | tożsamość, dane aplikacji Free w imieniu użytkownika, procedura usunięcia konta |
+| `platnosci` | agent → billing | `POST /api/billing/v1/internal/credit-reservations`, `…/heartbeat`, `…/capture`, `…/release`, `GET /api/billing/v1/internal/credit-balances/{sub}`, `GET /api/billing/v1/entitlements/{sub}`; zdarzenia `billing.entitlements.changed`, `billing.credits.low`, `billing.credits.exhausted`, `billing.credits.topped_up` | rezerwacja kredytów i miejsc, raport zużycia, reakcja na zmianę planu |
+| `memory` | agent ↔ memory | `GET /api/memory/v1/internal/grants/check` (krok 1a), kontekst przebiegu `GET /api/memory/v1/context` (krok 6a, rozstrzygnięcie wiążące 15), migawki sesji CLI, `POST /api/memory/v1/internal/access-log`; decyzja `/grants/authorize` wołana przez `nexus-identity` przy każdej wymianie | jedna pamięć, zgody, dziennik dostępu |
+| aplikacje Free (`mail`, `calendar`, `contacts`, `cloud`, `photos`, `chat`, `search`, `one`) | agent → aplikacja | API aplikacji tokenem z wymiany (`nexus.<app>.read`/`.write`, `act.sub=nexus-agent-service`); deklaracje `extensions/premium.json` aplikacji | konektory danych, punkty rozszerzeń; backend aplikacji Free nie wywołuje agenta |
+| usługi Premium (`ai`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents`) | usługa → agent | API przebiegów i zadań, pakiety `nexus_<id>_agent_tools` (punkty wejścia `nexus_agent.tools`, `nexus_agent.modes`, `nexus_agent.routers`), pliki `allowlist/<usługa>.yaml`, pakiety `@nexus/sse-client`, `@nexus/agent-conversation`, `@nexus/agent-embed`, koło `nexus_agent_sandbox` | wspólny silnik, wykonywanie przebiegów i zadań, piaskownica |
+| `platforma` | platforma → agent | rejestr składników, jednostki, `systemd --user` z delegacją cgroup, panel operatora (`/api/agent/v1/internal/cli-accounts`, klient `nexus-platform-service`, zakres `nexus.agent.internal`) | wdrożenie, pula kont CLI dla operatora |
+| r07 powiadomienia | agent → r07 | `agent.run.completed`, `agent.run.failed`, `agent.interaction.requested` | powiadomienia o końcu pracy i prośbach o zatwierdzenie |
+
+### 1.4 Co przejmuje z obecnych projektów
+
+| Projekt | Co przechodzi | Rodzaj |
+|---|---|---|
+| Nexus AI (`backend/nexus/agent`, `worker.py`, `kolejka_zadan.py`, `mcp_server.py`, `events.py`, `api/runs.py`, `api/conversations.py`, `tools/` — 71 narzędzi, `programy_serwera.py`, `pochodzenie.py`, `model_krotki.py`, `pulpit.py`, `oczekujace.py`, `dopiski.py`, `zaznaczenia.py`, `backend/tests/fake_claude.py`) | silnik, pula kont, piaskownica, most MCP, wykonywanie przebiegów i zadań, rejestr narzędzi, przekaźnik komputera, atrapa CLI | przenieść z historią (`git filter-repo`), wydzielić narzędzia do pakietów usług |
+| Nexus AI `frontend/src/shell/sse.ts`, `useChat.ts`, `turnDisplay.ts`, `components/Turns.tsx`, `Composer.tsx`, `Markdown.tsx`, `_tworczy/ChatPanel.tsx` | pakiety `@nexus/sse-client`, `@nexus/agent-conversation`, `@nexus/agent-embed` | wydzielić |
+| Nexus Mail `nexus-mail-copilot` | wzorzec „treść poczty wyłącznie jako dane” | wygasić |
+| Nexus One `nexus-copilot`, łatka panelu asystenta (`0005-…`) | panel boczny przechodzi na `/api/agent/v1` | wygasić bramę, zmienić łatkę (plan `one`) |
+
+### 1.5 Stan wyjściowy i źródła ustaleń
+
+Źródła odczytane (Nexus AI, `main` `1166b63a`, tylko odczyt): `backend/nexus/agent/runner.py`, `konta.py`, `piaskownica.py`, `most_mcp.py`, `posrednik_sieci.py`, `polecenia.py`, `prompt.py`, `przestrzenie.py`, `sesje_kodu.py`, `tryby/` (`code.md`, `research.md`, `strona.md`); `backend/nexus/worker.py`, `kolejka_zadan.py`, `mcp_server.py`, `events.py`, `programy_serwera.py`, `config.py`, `db.py` (modele `Conversation`, `Message`, `Run`, `RunEvent`, `ToolCall`); `backend/nexus/api/runs.py`, `api/conversations.py`, `api/modules/terminal.py`; `backend/nexus/tools/__init__.py`, `base.py`, `common.py`, `programy.py` i nagłówki wszystkich 24 modułów narzędzi; `backend/nexus/oidc/klienci.py`, `oidc/usluga.py`; `backend/nexus/platnosci/kredyty.py` (sygnatury); `deploy/systemd/szablony/danaco-nexus-worker.service.szablon`; `deploy/wydania/` (wykaz skryptów); `backend/tests/` (wykaz)
+
+Ustalenia faktyczne, które korygują dane wejściowe:
+- Rejestr narzędzi liczy **71** narzędzia (nie 70): 71 rejestracji `@registry.register` w 24 modułach `backend/nexus/tools/*.py`; 14 z nich jest ukrytych przed agentem (`UKRYTE_PRZED_AGENTEM` w `tools/__init__.py`), agent widzi 57.
+- Jednostki przejściowe systemd (`systemd-run --user --scope` z `MemoryMax`, `CPUQuota`, `TasksMax`) stosuje dziś wyłącznie terminal modułu Kod (`api/modules/terminal.py:353-371`). Proces CLI agenta i `run_program` działają w `bwrap` bez własnej jednostki; limit zasobów daje im tylko jednostka procesu roboczego (`MemoryMax=40%`, `OOMPolicy=continue`, `TasksMax=4096` w szablonie `danaco-nexus-worker.service.szablon`). Jednostki przejściowe dla przebiegów i zadań są w tym planie do zbudowania.
+- Atrapa Claude Code CLI już istnieje: `backend/tests/fake_claude.py` wypisuje zdarzenia `stream-json`, uruchamia prawdziwy serwer MCP i ma scenariusze `tool`, `agents`, `text`, `sleep`, `auth`, `hang`, `zuzycie`, `tlo`, `crash`, `dopisek`, `limit`, `przegladarka-gosc` (sterowanie `FAKE_CLAUDE_SCENARIO`). Jest podstawą modelu testowego E2E (rozdz. 16).
+- Działania nieodwracalne agenta czekają dziś w tabeli `biuro_oczekujace` (`models/biuro.py`, `kind` ∈ {`mail`, `kalendarz_usun`}, `status` ∈ {`pending`, `done`, `cancelled`, `failed`}); to źródło próśb o zatwierdzenie w tabeli `agent.interactions` z `kind='approval'` (`solutions/13-r13.md` R13, rozdz. 18.3).
+- Panel asystenta Nexus One (łatka `0005-nexus-assistant-side-panel.patch`) nadal woła API `nexus-copilot` (`/v1/assistant/conversations` pod `nexus_assistant_url = "https://assistant.nexus-one.danaco.pl"` w `config.gni`), choć kontrakt `integracja-nexus.md` rozdz. 4.3 i 7 przenosi asystenta na `/api/conversations` i `/api/runs` Nexusa, a te już przyjmują `kontekst_strony` (`api/conversations.py:84-89`, `ZRODLO_NEXUS_ONE`).
+
+---
+
+## 2. Repozytorium i moduły
+
+
+Repozytorium `nexus-agent` (GitHub `DanacoGroup`), Python 3.12 / FastAPI dla usług, TypeScript dla pakietu osadzenia.
+
+```
+nexus-agent/
+├── pyproject.toml                    # pakiet nexus_agent; skrypty: nexus-agent-api, nexus-agent-worker, nexus-agent-tool-server;
+│                                     # grupy punktów wejścia czytane z pakietów składników: nexus_agent.tools, nexus_agent.modes, nexus_agent.routers
+├── apps/api/src/nexus_agent/
+│   ├── api/
+│   │   ├── app.py                    # FastAPI /api/agent/v1, /health/live, /health/ready (port HTTP); /api/agent/v1/internal, /metrics (port wewnętrzny)
+│   │   ├── interactions.py           # prośby do użytkownika (agent.interactions): selection, question, choice, approval (z oczekujace.py)
+│   │   ├── modes.py                  # nowe: GET /modes (rejestr trybów)
+│   │   ├── privacy.py                # nowe: kontrakt prywatności (stop-runs, usunięcie danych, część eksportu)
+│   │   ├── auth.py                   # weryfikacja tokenu OIDC (JWKS nexus-identity), zakres nexus.agent, bramka planu 402
+│   │   ├── conversations.py          # z backend/nexus/api/conversations.py
+│   │   ├── runs.py                   # z backend/nexus/api/runs.py (SSE, anulowanie, dopiski)
+│   │   ├── tasks.py                  # nowe: zadania w tle z polem kind
+│   │   ├── programs.py               # nowe: katalog programów serwera dla usług
+│   │   ├── tools.py                  # nowe: katalog narzędzi widocznych dla agenta
+│   │   ├── commands.py               # z GET /api/polecenia (polecenia „/”)
+│   │   ├── extension_points.py       # nowe: katalog punktów rozszerzeń
+│   │   └── operator.py               # nowe: pula kont CLI dla operatora (RBAC z nexus-platform)
+│   ├── engine/
+│   │   ├── runner.py                 # z agent/runner.py (podział na moduły: cli_command, stream_parser, run_state)
+│   │   ├── accounts.py               # z agent/konta.py (stan przerw w bazie zamiast w procesie)
+│   │   ├── prompt.py                 # z agent/prompt.py (tożsamość „Agent Nexus”)
+│   │   ├── modes/                    # rejestr trybów (rozdz. 3.1): tryby rdzenia z agent/tryby/*.md (chat, research, code, site) + tryby z pakietów usług
+│   │   ├── commands.py               # z agent/polecenia.py
+│   │   ├── subagents.py              # z runner.agent_definitions + profil wersji agenta z nexus-agents
+│   │   ├── memory_client.py          # nowe: GET /api/memory/v1/internal/grants/check przed POST /runs, GET /api/memory/v1/context, /grant-requests, raport /api/memory/v1/internal/access-log
+│   │   ├── token_exchange.py         # nowe: wymiana RFC 8693 w nexus-identity (tokeny aud=nexus-memory i delegowane nexus.<app>.read|write; decyzję podejmuje Memory w /grants/authorize)
+│   │   ├── cli_sessions.py           # nowe: zapis bieżący sesji CLI lokalnie; migawka tar.zst po turze → POST /api/memory/v1/internal/cli-sessions/{id}/snapshots; odtworzenie z migawki
+│   │   ├── completion.py             # z model_krotki.py: ToolContext.complete — wywołanie modelu bez narzędzi i bez sesji (`architektura-ai.md` W-01)
+│   │   └── code_sessions.py          # z agent/sesje_kodu.py i przestrzenie.py (wykonanie; projekty w nexus-workspace)
+│   ├── sandbox/
+│   │   ├── bwrap.py                  # z agent/piaskownica.py
+│   │   ├── seccomp.py                # nowe: program BPF (P15 z `solutions/13-r13.md`), przekazywany przez bwrap --seccomp <fd>
+│   │   ├── network_proxy.py          # z agent/posrednik_sieci.py
+│   │   ├── mcp_bridge.py             # z agent/most_mcp.py (4 połączenia, 32 uruchomienia na przebieg)
+│   │   ├── transient_units.py        # nowe: systemd-run --scope w nexus-agent-runs.slice na przebieg i zadanie
+│   │   └── provenance.py             # z pochodzenie.py: znacznik IPTC trainedAlgorithmicMedia (etap 2: C2PA) na wynikach kroków generatywnych
+│   ├── execution/
+│   │   ├── worker.py                 # z backend/nexus/worker.py (tylko praca agenta; pętle poczty, Stripe i sprzątania kont odchodzą)
+│   │   ├── start.py                  # natychmiastowy start przebiegu i zadania (blokada rozmowy, bez kolejki i priorytetów)
+│   │   └── jobs/                     # nowe: JobRequest/JobSpec (rozdz. 8.2), walidacja z listą dozwoloną, wykonawca kroków programów, wagi procesora
+│   ├── tools/
+│   │   ├── base.py                   # z tools/base.py (owner_id obowiązkowy)
+│   │   ├── registry.py               # rejestr + ładowanie pakietów narzędzi składników (punkt wejścia nexus_agent.tools)
+│   │   ├── server.py                 # z mcp_server.py
+│   │   ├── core/                     # narzędzia rdzenia: archive, programy, srodowisko, zaznaczanie, pc (przekaźnik komputera użytkownika z pulpit.py), web_fetch (pobieranie stron przez pośrednika sieci); środowisko wykonania przeglądarki serwerowej dla pakietu `agents`
+│   │   └── connectors/               # konektory danych aplikacji Free: mail, calendar, contacts, cloud, photos, chat, search, password (tylko udziały agent-shares), wallet (tylko odczyt)
+│   ├── programs/catalog.py           # z programy_serwera.py, sciezki_programow.py
+│   ├── programs/model_licenses.py    # nowe: odczyt modele.yaml, kontrola sumy SHA-256 wag przed krokiem z klasą model (`solutions/13-r13.md` rozdz. 16.2)
+│   ├── billing.py                    # klient nexus-billing (rezerwacja kredytów, raport zużycia)
+│   ├── events.py                     # z events.py + wydawca zdarzeń agent.* (outbox → szyna r04) + konsumenci billing.*, identity.*, memory.*
+│   └── db/                           # modele i migracje Alembic schematu agent
+├── packages/sandbox/                 # koło nexus_agent_sandbox: bwrap.command(), network_proxy, seccomp, transient_units — biblioteka dla nexus-workspace (terminal, polecenia, klon, git; `architektura-workspace.md` D5)
+│                                     # kod źródłowy jeden: apps/api/src/nexus_agent/sandbox/ budowany też jako to koło
+├── packages/agent-client/                       # pakiety npm dla klientów usług (rozdz. 9.4)
+│   ├── sse-client/                   # @nexus/sse-client — z frontend/src/shell/sse.ts (fetch z Authorization, Last-Event-ID, ponowienia)
+│   └── agent-conversation/           # @nexus/agent-conversation — komponenty rozmowy z Turns.tsx, Composer.tsx, KartaZaznaczenia.tsx, ZaznaczanieObrazu.tsx, turnDisplay.ts, useChat.ts
+├── packages/agent-embed/                            # pakiet @nexus/agent-embed (React + Lit): panel rozmowy osadzany w usługach Premium; w aplikacjach Free wynik działania pokazuje panel wyników powłoki nexus-design (`architektura-nexus.md` zał. A.8)
+├── extensions.json                   # rejestracja działań Agenta Nexus w punktach rozszerzeń aplikacji Free (`architektura-nexus.md` zał. A.8)
+├── packages/fake-cli/                 # atrapa Claude Code CLI z backend/tests/fake_claude.py (rozdz. 16), wydawana jako osobne koło nexus_agent_fake_cli
+├── modele.yaml                       # rejestr licencji wag i programów generatywnych (`solutions/13-r13.md` L1, P23)
+├── tools/sprawdz-licencje-modeli.py # bramka CI: szablony usług tylko z commercial_ok=true (`solutions/13-r13.md` L2, L3)
+├── deploy/systemd/                   # szablony danaco-nexus-agent, danaco-nexus-agent-worker (+ przedsionek), nexus-agent-runs.slice
+└── tests/                            # testy przeniesione z backend/tests + tests/piaskownica (P1–P23 z `solutions/13-r13.md`) + E2E przebiegu
+```
+
+Procesy na serwerze: `danaco-nexus-agent` (uvicorn, API i SSE), `danaco-nexus-agent-worker` (start przebiegów i zadań od razu po przyjęciu; bez stałej liczby miejsc — dzisiejsze `worker_concurrency` = 24 znika), na każdy przebieg proces CLI w piaskownicy i proces serwera narzędzi poza nią (most MCP), na każde zadanie w tle (rozdz. 8) proces w piaskownicy. Konto usługi `nexus-agent`; procesy wewnątrz piaskownicy — konto `nexus-sandbox` (P21, rozdz. 5).
+
+## 3. Silnik przebiegu (stan dzisiejszy i docelowy)
+
+
+Stan dzisiejszy (`agent/runner.py`):
+- `AgentRunner.execute` (`runner.py:1355-1565`) zbiera wiadomości przebiegu, przepuszcza je przez polecenia „/” (`polecenia.rozpoznaj`), wybiera tryb (`MODES = ("chat", "research", "code", "strona")`), liczy limit czasu (`run_timeout_minutes`: 24 h, tryb badań 360 min, krótszy dla konta próbnego), uruchamia CLI na kontach (`_run_cli_na_kontach`), zamyka przebieg, nalicza kredyty (`kredyty.koszt_przebiegu` + `kredyty.obciaz` na koncie rozliczeniowym z `konto_rozliczeniowe`) i emituje zdarzenie końcowe.
+- CLI uruchamiane z białą listą narzędzi (`ALLOWED_TOOLS = ["mcp__nexus", "ToolSearch"]`), jawnym zakazem narzędzi wbudowanych (`DISALLOWED_TOOLS`), bez ustawień z plików (`--setting-sources ""`), w trybie Kod z `CODE_TOOLS` i zakazami `CODE_BASH_DENY`.
+- Sesja CLI rozmowy wznawiana po `Conversation.claude_session_id`; gdy zapis sesji zniknął — streszczenie 16 ostatnich wiadomości (`_history_digest`) i zdarzenie `notice`.
+- Dopiski w czasie pracy wchodzą na wejście CLI (`_dostarczaj_dopiski`, co 1 s), nieodebrane przechodzą do następnego przebiegu (`dopiski.przenies_nieodebrane`).
+- Strażnik zatrzymuje przebieg przy braku kredytów, górnej granicy planu (`pulap`) albo bezczynności (`run_idle_s` = 6 h).
+
+Docelowo silnik zostaje ten sam (Claude Code CLI, `stream-json`), z czterema zmianami: (1) wejście przebiegu rozszerzone o `source_app`, `context_refs[]` i `parent_run_id`; (2) przed startem CLI dwa bloki danych w ogranicznikach z losowym znacznikiem: kontekst **pamięci** z `nexus-memory` (`GET /api/memory/v1/context`, `architektura-memory.md` D-26) i obiekty **aplikacji** z `context_refs` pobrane konektorami `nexus-agent` tokenem delegowanym (rozdz. 3.2); konektory pobierają dalsze obiekty w trakcie przebiegu (wzorzec z `nexus-mail-copilot`: treść poczty wyłącznie jako dane); (3) rozliczenie i wznowienia w segmentach (rozdz. 7, naprawa audytu); (4) każdy przebieg w jednostce przejściowej systemd (rozdz. 5).
+
+### 3.1 Tryby przebiegu — zamknięty rejestr z trybami dostarczanymi przez usługi
+
+Dziś tryb to zamknięta krotka `MODES = ("chat", "research", "code", "strona")` (`runner.py:145`) i plik instrukcji `tryby/<tryb>.md` (`runner.py:275-279`); wysiłek modelu na tryb daje `claude_effort_tryby` (`runner.py:479-486`), głos ma pierwszeństwo przed trybem. Docelowo tryb jest wpisem rejestru `engine/modes/` o kształcie `ModeSpec`:
+
+| Pole `ModeSpec` | Znaczenie |
+|---|---|
+| `name` | identyfikator `snake_case` (wartość pola `mode` w `POST /runs`) |
+| `owner` | składnik, który utrzymuje treść instrukcji |
+| `instruction` | ścieżka pliku Markdown w pakiecie właściciela (dołączany do promptu systemowego jak dziś `tryby/<tryb>.md`) |
+| `tools` | `all` (narzędzia widoczne dla agenta), lista nazw (podzbiór) albo `none` (przebieg bez narzędzi MCP — CLI z pustym `--allowedTools`) |
+| `effort` | wysiłek modelu (zastępuje wpis w `claude_effort_tryby`) |
+| `timeout_s` | górny limit czasu przebiegu w trybie (przecinany z limitem planu) |
+| `source_apps` | lista `source_app`, z których tryb wolno wywołać (`*` — wszystkie) |
+| `version` | liczba całkowita; zmiana instrukcji = nowa wersja, przebieg zapisuje `mode_version` |
+
+Mechanizm: tryby rdzenia leżą w `nexus-agent`; tryby usług dostarcza pakiet narzędzi usługi przez punkt wejścia `nexus_agent.modes` (ten sam pakiet `nexus_<id>_agent_tools`, który daje narzędzia). Rejestr jest **zamknięty w chwili budowy**: obowiązuje zestaw z pakietów przypiętych w budowie głównej `nexus-home`; nieznany `mode` → 422 `walidacja` (`code` = `unknown_mode`), tryb niedozwolony dla `source_app` → 422 `walidacja` (`code` = `mode_not_allowed`). Kolizja nazw trybów między pakietami przerywa start (`/health/ready` 503), tak jak kolizja nazw narzędzi.
+
+| Tryb | Właściciel instrukcji (repozytorium, plik) | Narzędzia | Wywołujący | Źródło dziś |
+|---|---|---|---|---|
+| `chat` | `nexus-agent` (bez instrukcji dodatkowej) | `all` | wszyscy | `MODES` |
+| `research` | `nexus-ai` (`nexus_ai_tools/modes/research.md`) | `all` | `ai`, `agents` | `tryby/research.md` |
+| `code` | `nexus-workspace` (`code/mode_code.md`) | `all` + `CODE_TOOLS` CLI | `workspace` | `tryby/code.md`, `runner.CODE_TOOLS` |
+| `site` | `nexus-builder` (`packages/agent-tools/mode_site.md`) | `all` | `builder`, `ai` | `tryby/strona.md` |
+| `documents` | `nexus-ai` (`nexus_ai_tools/modes/documents.md`) | `knowledge_read`, `search_documents`, `inspect_files`, `view_pages`, `extract_text` | `ai` | nowe (`architektura-ai.md`: rozmowa z dokumentami) |
+| `translate` | `nexus-ai` (`nexus_ai_tools/modes/translate.md`) | `none` | `ai` | `tworczy/tlumaczenie.py` (`claude -p` bez narzędzi) |
+| `studio_logo` | `nexus-studio` (`logo/instrukcja.md`) | `studio_render`, `studio_assets`, `icon_find` | `studio` | `prompt.py` w. 102–137 |
+| `studio_image` | `nexus-studio` (`logo/instrukcja_obrazu.md`) | `studio_render`, `studio_assets` | `studio` | `prompt.py` w. 102–137 |
+
+Głos nie jest trybem: `architektura-ai.md` wysyła `mode: "voice"`, a dzisiejszy kod traktuje głos jako cechę wiadomości z pierwszeństwem wysiłku (`runner.py:479`). Rozstrzygnięcie: pole `voice: true` w `POST /runs` (z dowolnym trybem dozwolonym dla `source_app`); `mode="voice"` jest odrzucany `422 unknown_mode` po okresie przejścia (do kroku `agent-nexus.22` przyjmowany jako `chat` + `voice=true`). Nazwa trybu stron: **`site`** (zgodnie z `architektura-agents.md` D12 i konwencją nazw z `architektura-nexus.md`); `strona` przyjmowane jako alias do `agent-nexus.22`, w migracji danych `conversations.mode='strona'` → `site`.
+
+### 3.2 Start przebiegu — kolejność wywołań
+
+| Krok | Działanie | Wywołanie | Błąd |
+|---|---|---|---|
+| 1 | przyjęcie `POST /runs`: walidacja wejścia, trybu, profilu agenta (gdy `agent_definition_id`) | `GET /api/agents/v1/internal/profiles?refs=<agent_definition_id>[@<agent_version_id>]&user_id=&run_id=` (`architektura-agents.md` rozdz. 4.1a) | pozycja w `denied[]` → 422 `walidacja` (`code` = `agent_not_available`) z `reason`; `nexus-agents` niedostępne → `failed` `agents_unavailable`; model nie ruszył, więc zużycie = 0 |
+| 1a | sprawdzenie zgód przed przyjęciem (`architektura-memory.md` Z-A2, **przyjęte**) | `GET /api/memory/v1/internal/grants/check?user_id=&scopes[]=&refs[]=` dla zakresów wymaganych przez tryb lub punkt rozszerzenia (`ModeSpec`, manifest punktu, pole `scopes[]` z rozdz. 9.1) i dla `context_refs` aplikacji Free; odpowiedź w pamięci podręcznej 60 s, unieważnianej zdarzeniami `memory.grant.*` | `missing_scopes` niepuste → 403 `wymagana-zgoda` z `scopes`, `consent_url` bez zapisu przebiegu; odwołania jawne na `.read` nie wymagają zgody stałej (`architektura-memory.md` D-09); `nexus-memory` niedostępne → 503 `usluga-niedostepna` (`dependency` = `memory`) tylko wtedy, gdy przebieg wymaga zakresu `nexus.<app>.*`, w przeciwnym razie przyjęcie bez sprawdzenia |
+| 2 | rezerwacja kredytów | jedna rezerwacja `POST /api/billing/v1/internal/credit-reservations` w `nexus-billing` (`architektura-nexus.md` 6.4; rozdz. 7.6) | 402 `brak-kredytow` z propozycją wyższego planu |
+| 3 | zapis `agent.runs` (`starting`), `agent.event_outbox` (`agent.run.accepted`) w jednej transakcji; powiadomienie procesu roboczego (`NOTIFY`) | — | — |
+| 4 | natychmiastowy start przez proces roboczy (≤ 1 s od przyjęcia, bez kolejki), przydział konta CLI (rozdz. 4) | — | brak aktywnego konta CLI albo brak pamięci serwera → `failed` z `end_reason=capacity` (praca nie ruszyła, zużycie = 0), komunikat „Nie udało się uruchomić zadania. Spróbuj ponownie za chwilę.” (bez wskazywania przyczyny klientowi) i alert operatora (rozdz. 8.3) |
+| 5 | zapis bieżący sesji CLI rozmowy — **lokalnie** w katalogu danych `nexus-agent` (`<dane>/claude-profil/konta/k<hex>/projects/k<hex>/<claude_session_id>.jsonl` + katalog `<claude_session_id>/`, montowany w piaskownicy jak dziś); bez wypożyczania i bez dzierżawy | brak lub uszkodzenie pliku lokalnego (np. po przeniesieniu na inny serwer) → odtworzenie z ostatniej migawki: `GET /api/memory/v1/internal/cli-sessions/{claude_session_id}/snapshots` → `GET …/snapshots/{snapshot_id}/content` (strumień `tar.zst`, nagłówek `X-Content-SHA256`) → rozpakowanie do katalogu sesji konta | brak migawki (404) albo niezgodna suma → streszczenie historii (`_history_digest`) i SSE `notice` `history_digest`; blokada rozmowy (unikalny indeks `running`) wyklucza równoległy zapis; nowa wiadomość w trwającej rozmowie dołącza jako dopisek |
+| 6 | kontekst pamięci i obiekty aplikacji | (a) token `aud=nexus-memory` z wymiany w `nexus-identity` (rozdz. 7.1); `GET /api/memory/v1/context?run_id&conversation_id&source_app&workspace_id&ref&q&budget_chars=12000` (rozstrzygnięcie 15) — parametry `ref` = elementy `context_refs` z `app="memory"` w postaci `nexus:memory:<type>:<id>`; (b) obiekty aplikacji Free z `context_refs` pobierają konektory tokenem delegowanym `grant_kind=explicit_ref` (rozdz. 7.1), łącznie ≤ 12 000 znaków; oba bloki trafiają do wejścia CLI w ograniczniku z losowym znacznikiem | `denied_refs` z `/context` albo odmowa wymiany tokenu → SSE `context.denied` (karta prośby o zgodę); błąd `nexus-memory` → przebieg rusza bez kontekstu pamięci z SSE `notice` (`memory_unavailable`) |
+| 7 | start CLI w jednostce przejściowej | rozdz. 5 | brak piaskownicy → `failed` `sandbox_unavailable`; CLI nie ruszył, zużycie = 0 |
+| 8 | po zakończonym przebiegu (rozmowa nie incognito) | migawka: spakowanie `<id>.jsonl` + `<id>/` do `tar.zst` (zstd 6), wpis `agent.event_outbox` (`stream=memory.cli_snapshot`), wysyłka `POST /api/memory/v1/internal/cli-sessions/{claude_session_id}/snapshots?user_id=&conversation_id=&run_id=&reason=turn_end` z nagłówkiem `X-Content-SHA256` (pierwsza migawka rejestruje sesję w Memory; ta sama suma → 200 bez nowej migawki); raport użycia tokenów delegowanych: `POST /api/memory/v1/internal/access-log` (paczka ≤ 500 wpisów) | błąd wysyłki → ponowienie z outboksu wykładniczo; przebieg nie czeka na migawkę; zapis lokalny pozostaje źródłem prawdy |
+| 9 | koniec przebiegu | raport zużycia (rozdz. 7.6), zwolnienie rezerwacji kredytów, `agent.run.completed` | — |
+
+Rozmowa incognito: sesja CLI bez migawek (krok 8 pomijany), zapis lokalny kasowany po bezczynności jak dziś (`incognito.sprzataj_bezczynne`); `/context` dostaje `incognito=true` i nie zapisuje dziennika rozmowy. Cofnięcie rozmowy do wcześniejszej tury (`architektura-memory.md` Z-A1): `POST /api/agent/v1/conversations/{conversation_id}/restore {snapshot_id}` — `nexus-agent` wysyła najpierw migawkę `reason=before_restore`, potem pobiera wskazaną migawkę i podmienia zapis lokalny; trasa odrzuca 409, gdy w rozmowie trwa przebieg. Rozmowa zatrzymana z braku kredytów: po 24 h (`sesja_po_kredytach_h`) kasowanie zapisu lokalnego i `DELETE /api/memory/v1/internal/cli-sessions/{claude_session_id}`.
+
+## 4. Pula kont Claude Code CLI
+
+
+| Element | Stan dzisiejszy (kod) | Docelowo |
+|---|---|---|
+| Magazyn tokenów | pliki `<profil>/oauth-tokeny/<nazwa>` (`konta.py:26`, `konta`), kolejność naturalna nazw | wpis w `agent.cli_accounts` z odwołaniem do sekretu (`secret_ref` = plik 0600 w `/etc/danaco/nexus-agent/cli-accounts/<nazwa>` albo klucz menedżera sekretów); token nigdy w bazie ani w dzienniku |
+| Przydział | `konta.wybierz`: konto przyklejone do rozmowy (`Conversation.meta["konto_claude"]`, `_przyklej_konto`), inaczej pierwsze bez przerwy, inaczej najwcześniej wracające | 1) konto przyklejone do rozmowy (pamięć podręczna promptu jest w obrębie konta), jeśli aktywne; 2) aktywne konto z najmniejszym obciążeniem (`liczba trwających przebiegów / weight`); bez limitu przebiegów na konto CLI; 3) gdy wszystkie odpoczywają — przebieg kończy się od razu `failed` z `end_reason=capacity` (zużycie = 0, bez czekania) i alertem operatora; pulę utrzymuje się z zapasem (alert przy < 2 aktywnych kontach), więc ten stan nie powinien wystąpić |
+| Wykrycie limitu i błędu logowania | dopasowanie tekstu (`LIMIT_PATTERNS`, `AUTH_PATTERNS`, `konta.rodzaj_bledu`); audyt: wzorce `"/login"`, `"rate limit"` trafiają w zwykłą treść | wyłącznie pola strukturalne zdarzeń `stream-json` (zdarzenie wyniku z `is_error` i `api_error_status` 429/401, zdarzenie limitów zapisywane dziś pod kluczem `claude.limity`, `RATE_LIMIT_KEY`) — tekst odpowiedzi modelu nie jest analizowany |
+| Przerwa konta | w pamięci procesu (`_przerwy`), 30 min po limicie albo do podanej chwili odnowienia (maks. 7 dni), 6 h po błędzie logowania; ginie przy restarcie | `cli_accounts.cooldown_until` i `cooldown_reason` w bazie, wspólne dla wszystkich procesów roboczych; wpis historii w `agent.cli_account_events`; zdarzenie `agent.cli_account.cooled_down` i alert, gdy aktywnych kont < 2 |
+| Przełączenie przy limicie | `_run_cli_na_kontach`: przerwa dla konta, następne konto, ta sama sesja CLI, prompt `PROMPT_ZMIANY_KONTA` + zaległe dopiski | bez zmian w mechanizmie; nowy segment przebiegu (`agent.run_segments`) z `cli_account_id`; zdarzenie SSE `notice` bez nazwy konta (prompt systemowy zabrania mówienia o kontach) |
+| Izolacja klientów | katalog konfiguracji CLI na konto klienta `<profil>/konta/k<owner hex>` (`katalog_konfiguracji_konta`), zapisy sesji w `projects/k<hex>` (`CLAUDE_CODE_PROJECT_DIR_NAME`), w piaskownicy profil jako pusty `tmpfs` z podmontowanym wyłącznie katalogiem tego konta, token przekazywany potokiem (`token_potokiem`), nie w pliku ani zmiennej widocznej w piaskownicy | bez zmian; konto CLI jest zasobem wykonawczym, nie tożsamością klienta — sesje klienta są niezależne od konta CLI, więc przełączenie nie przenosi danych między klientami |
+| Limity współbieżności | wspólne miejsca procesu roboczego (`worker_concurrency`), plany „4–8 zadań naraz na konto” (`kolejka_zadan.py`) | **brak**: bez kolejki, bez stałej liczby miejsc i bez limitu na konto CLI; każdy przebieg i każde zadanie startuje od razu; plan nie ogranicza liczby przebiegów i zadań w toku (`architektura-nexus.md` zał. A.14) — pracę ogranicza wyłącznie zakres kredytów i `credit_limit_per_run` przebiegu (rozdz. 7.2); pojemność serwera — rozdz. 8.3 |
+| Operator | brak | `GET /api/agent/v1/internal/cli-accounts`, `POST .../{id}/pause`, `POST .../{id}/resume` (zakres `nexus.agent.internal`, klient `nexus-platform-service` — panel operatora w `nexus-platform`) |
+
+## 5. Piaskownica bwrap, pośrednik sieci i most MCP
+
+
+Stan dzisiejszy (`agent/piaskownica.py:823-958`, funkcja `polecenie`) — zostaje bez zmian merytorycznych:
+
+| Warstwa | Ustawienie w kodzie |
+|---|---|
+| Przestrzenie nazw | `--unshare-all`, `--die-with-parent`, własne `/proc`, `/dev`, `tmpfs` na `/tmp` i `/run`, nazwa hosta `nexus` |
+| Środowisko | `--clearenv`, do środka tylko `ZMIENNE_DOZWOLONE` (`PATH`, `HOME`, `LANG`, `LC_ALL`, `TERM`, `TMPDIR`, `TZ`, `USER`, `LOGNAME`) plus jawnie podane |
+| System plików | `/usr` tylko do odczytu; z `/etc` wyłącznie wykaz `ETC_DOZWOLONE` (certyfikaty, kroje, DNS, `danaco/klucze`); `/danaco/programy` tylko do odczytu z plikami sekretów przykrytymi pustym plikiem (`pliki_sekretow`, wzorce `SEKRETY_NAZWY`, `.env`, `.npmrc` z logowaniem); do zapisu tylko katalog roboczy zadania, katalog projektu, katalog sesji CLI konta |
+| Sieć | pusta przestrzeń sieciowa; internet wyłącznie przez `posrednik_sieci.Lacze` (gniazdo uniksowe, `CONNECT` i HTTP, tylko adresy `is_global`, porty `NEXUS_POSREDNIK_PORTY` = 80, 443, odmowa dla adresów własnych serwera); `--share-net` tylko jako wyjście awaryjne `NEXUS_PIASKOWNICA_SIEC=host` |
+| Zasoby | `prlimit --core=0:0`; poza tym limit jednostki procesu roboczego |
+| Narzędzia Nexusa | serwer MCP poza piaskownicą, w piaskownicy przelotka Node łącząca stdio z gniazdem (`most_mcp.py`) |
+| Brak piaskownicy | `BrakPiaskownicy` — CLI nie startuje, przebieg kończy się z zużyciem 0 |
+
+Zmiany docelowe (wymagania z audytu 06 jako kryteria ukończenia):
+
+| Zmiana | Uzasadnienie (audyt 06) |
+|---|---|
+| Jednostka przejściowa na każdy przebieg: `systemd-run --user --scope --collect --slice=nexus-agent-runs.slice --unit=nexus-agent-run-<run_id>` z `MemoryMax`, `MemorySwapMax=0`, `CPUQuota`, `TasksMax`, `RuntimeMaxSec` z limitu planu; proces CLI, przelotka i procesy mostu MCP w tym samym zakresie | „Most MCP nie ogranicza liczby połączeń” (WYSOKI); „Proces roboczy bez limitów zasobów” (WYSOKI); `solutions/13-r13.md` |
+| Jednostka przejściowa na każde zadanie w tle (rozdz. 8): `nexus-agent-task-<task_id>` w tym samym plasterku, limity z `JobSpec.limits` przeciętymi z tabelą rozdz. 8.6 | jak wyżej; zadania usług nie mogą zabrać pamięci przebiegom |
+| Plasterek `nexus-agent-runs.slice` (szablon w `deploy/systemd/`): limit sumaryczny `MemoryMax` = pamięć serwera − rezerwa usług (wartość z konfiguracji wydania), `TasksMax=16384`; wszystkie jednostki przebiegów i zadań wyłącznie w nim | `solutions/13-r13.md`, zagrożenie 24 (wyczerpanie pamięci i procesów) |
+| Jedna nazwa jednostek: `nexus-agent-run-<run_id>` i `nexus-agent-task-<task_id>`; `solutions/13-r13.md` (`test_brak_sierot`) sprawdza wzorzec `nexus-agent-*` zamiast `nexus-run-*` | ujednolicenie z `solutions/13-r13.md` (rejestr decyzji D27) |
+| Most MCP: semafor 4 połączeń na przebieg, najwyżej 32 uruchomienia serwera narzędzi na przebieg, odrzucanie nadmiarowych z wpisem w dzienniku, bezczynność połączenia 300 s | „Most MCP nie ogranicza liczby połączeń”; `solutions/13-r13.md` |
+| Filtr wywołań systemowych (`sandbox/seccomp.py`): program BPF budowany przy starcie procesu roboczego (biblioteka `libseccomp`, wiązanie Pythona — dostępność pakietu do potwierdzenia na serwerze w kroku `agent-nexus.10`), przekazywany przez `bwrap --seccomp <fd>`; `EPERM` dla `keyctl`, `add_key`, `request_key`, `bpf`, `perf_event_open`, `userfaultfd`, `kexec_load`, `init_module`, `finit_module`, `delete_module`, `open_by_handle_at`, `name_to_handle_at`; `ptrace` dozwolony (debuger trybu `code`) | `solutions/13-r13.md` |
+| Osobne konto systemowe `nexus-sandbox` dla procesów wewnątrz piaskownicy (bez dostępu do plików konta `nexus-agent`); wariant wykonania: `systemd-run --uid=nexus-sandbox` dla zakresu i katalog roboczy z ACL dla obu kont; wykonalność na `bwrap` 0.11.1 potwierdzana prototypem; przy niewykonalności zostaje UID usługi z `InaccessiblePaths=` dla katalogów usługi w jednostce przejściowej (wariant zapasowy `solutions/13-r13.md`) | `solutions/13-r13.md`, decyzja `solutions/13-r13.md` nr 10 |
+| Odmowa startu na produkcji bez piaskownicy i przy `NEXUS_PIASKOWNICA_SIEC=host`; kontrola `doctor piaskownica` czerwona | `solutions/13-r13.md` |
+| Znacznik pochodzenia: `sandbox/provenance.py` (z `pochodzenie.py`, funkcje `generatywny`, `oznacz`, `polecenie_exiftool`, `polecenie_ffmpeg`) uruchamiany jako krok końcowy wykonawcy po każdym kroku `JobSpec` z `generative=true` i po `run_program`, gdy `generatywny` rozpozna program generatywny; wynik: IPTC `DigitalSourceType=trainedAlgorithmicMedia`, w `tool.finished`/`task.completed` pole `provenance: {"marked": true, "c2pa_signed": false}`; przed krokiem z klasą `model` kontrola licencji wag z `modele.yaml` (rozdz. 8.7) | wymaganie `architektura-studio.md` (D-11) i `architektura-video.md` (oznaczanie treści AI, AI Act art. 50 ust. 2); `solutions/13-r13.md`, L1–L4 |
+| `.git` projektu trybu Kod bez zapisu dla agenta (tylko obiekty i referencje); ścieżki drzew roboczych wyłącznie z bazy, `resolve` + przynależność do katalogu projektu konta przed każdym montowaniem | KRYTYCZNY: `.git` zapisywalny i wpływający na montowania |
+| Wszystkie operacje git na repozytoriach projektów wewnątrz piaskownicy (`code_sessions.py`); poza nią zakaz | KRYTYCZNY: git poza piaskownicą |
+| Przeglądarka agenta (`tworczy/przegladarka.mjs`) w piaskownicy przebiegu, z osobnym profilem i bez `--no-sandbox` | WYSOKI: przeglądarka poza piaskownicą |
+| Przygotowanie przebiegu (most, `run_dir`, hooki) w jednym `AsyncExitStack` | ŚREDNI: wyciek mostu i katalogów przy błędzie przed startem CLI |
+| Kasowanie katalogu zadania przez `asyncio.to_thread` | NISKI: blokowanie pętli zdarzeń |
+
+## 6. Rejestr narzędzi i ich składniki docelowe
+
+
+Mechanizm docelowy: narzędzie ma **właściciela kodu** (repozytorium, które je rozwija, testuje i wydaje) i **miejsce wykonania** (zawsze serwer narzędzi `nexus-agent`, w kontekście przebiegu: piaskownica, limity pamięci ciężkich modeli, kredyty, `run_id`). Składniki Premium wydają pakiet Pythona `nexus_<id>_agent_tools` z punktem wejścia `nexus_agent.tools` (nazwa grupy jak w `architektura-ai.md` D-ai-3: przestrzeń nazw pakietu, który grupę czyta; w tej samej konwencji `nexus_agent.modes` dla trybów i `nexus_agent.routers` dla routerów ASGI pakietów montowanych pod `/api/agent/v1/ext/<składnik>/` — np. podgląd na żywo przeglądarki serwerowej z `nexus-agents`, `architektura-agents.md` U5; kolizja prefiksów przerywa start); `nexus-agent` ładuje zainstalowane pakiety w wersjach przypiętych w budowie głównej `nexus-home`. Narzędzia danych aplikacji Free są konektorami w `nexus-agent` (`tools/connectors/`) i wołają API aplikacji tokenem delegowanym z zakresem `nexus.<app>.read|write` — kod aplikacji Free nie zawiera nic z agenta. Narzędzia ukryte przed agentem (wołane wprost przez moduły okna) przechodzą na zadania `kind=tool` (rozdz. 8), co zamyka błąd audytu „Moduły Obrazy, Tłumacz i Wycinanie uruchamiają narzędzia bez kredytów i bez limitu na konto” (WYSOKI).
+
+Legenda kolumny „Sposób”: **rdzeń** — zostaje w `nexus-agent/tools/core`; **konektor** — `nexus-agent/tools/connectors/<app>` wołający API aplikacji Free; **pakiet** — kod przechodzi do pakietu narzędzi składnika, wykonanie w `nexus-agent`.
+
+| # | Narzędzie | Źródło (`backend/nexus/tools/…:wiersz`) | Widoczne dla agenta | Składnik docelowy | Sposób |
+|---|---|---|---|---|---|
+| 1 | `app_templates` | `aplikacje.py:161` | tak | `builder` | pakiet |
+| 2 | `app_from_template` | `aplikacje.py:230` | tak | `workspace` | pakiet `nexus_workspace_agent_tools` (`architektura-workspace.md` rozdz. 3; `architektura-builder.md` wydanie 3, rozdz. 4.1): `POST /api/workspace/v1/workspaces/{workspace_id}/code-projects` z `template_id`; archiwum szablonu Workspace pobiera z `GET /api/builder/v1/internal/app-templates/{template_id}/archive` |
+| 3 | `create_archive` | `archive.py:29` | tak | `agent-nexus` | rdzeń |
+| 4 | `extract_archive` | `archive.py:52` | tak | `agent-nexus` | rdzeń |
+| 5 | `cloud_browse` | `cloud.py:251` | tak | `agent-nexus` (dane: `cloud`) | konektor `nexus.cloud.read` |
+| 6 | `cloud_import` | `cloud.py:273` | tak | `agent-nexus` (dane: `cloud`) | konektor `nexus.cloud.read` |
+| 7 | `cloud_save` | `cloud.py:317` | tak | `agent-nexus` (dane: `cloud`) | konektor `nexus.cloud.write` |
+| 8 | `inspect_files` | `files.py:144` | tak | `ai` | pakiet |
+| 9 | `view_pages` | `files.py:190` | tak | `ai` | pakiet |
+| 10 | `extract_text` | `files.py:252` | tak | `ai` | pakiet |
+| 11 | `icon_find` | `ikony.py:190` | tak | `studio` | pakiet (klient `GET /api/studio/v1/icons/search`; zapis `do_strony` wygaszony — `architektura-studio.md` D-06) |
+| 12 | `enhance_document_scan` | `images.py:142` | ukryte | `ai` (OCR i skany) | pakiet, wywołanie modułu przez `kind=tool` |
+| 13 | `enhance_photo` | `images.py:248` | ukryte | `studio` | **wygaszone** jako narzędzie (`architektura-studio.md` U-05, D-18): interfejs woła `POST /api/studio/v1/renders`, agent — `studio_render`; logika → `nexus_imaging` i `operations/specs/` w `nexus-studio` |
+| 14 | `retouch_portrait` | `images.py:325` | ukryte | `studio` | wygaszone (jak nr 13) |
+| 15 | `upscale_image` | `images.py:370` | ukryte | `studio` | wygaszone (jak nr 13) |
+| 16 | `imagemagick` | `images.py:475` | ukryte | `studio` | wygaszone (jak nr 13) |
+| 17 | `convert_images` | `images.py:516` | ukryte | `studio` | wygaszone (jak nr 13) |
+| 18 | `calendar_list` | `kalendarz.py:87` | tak | `agent-nexus` (dane: `calendar`) | konektor `nexus.calendar.read` |
+| 19 | `calendar_create` | `kalendarz.py:111` | tak | `agent-nexus` (dane: `calendar`) | konektor `nexus.calendar.write` |
+| 20 | `calendar_update` | `kalendarz.py:136` | tak | `agent-nexus` (dane: `calendar`) | konektor `nexus.calendar.write` |
+| 21 | `calendar_delete` | `kalendarz.py:161` | tak | `agent-nexus` (dane: `calendar`) | konektor `nexus.calendar.write`, usunięcie po zatwierdzeniu w aplikacji |
+| 22 | `site_kit_catalog` | `kit_www.py:202` | tak | `builder` | pakiet |
+| 23 | `index_documents` (nazwa bez zmian, `architektura-memory.md` D-19) | `knowledge.py:36` | tak | `memory` | pakiet `nexus_memory_agent_tools` (woła `POST /api/memory/v1/items`) |
+| 24 | `search_documents` (nazwa bez zmian) | `knowledge.py:75` | tak | `memory` | pakiet `nexus_memory_agent_tools` (woła `POST /api/memory/v1/search`) |
+| 25 | `remove_background` | `obrazy.py:98` | ukryte | `studio` | wygaszone (jak nr 13) |
+| 26 | `change_background` | `obrazy.py:141` | ukryte | `studio` | wygaszone (jak nr 13) |
+| 27 | `erase_objects` | `obrazy.py:197` | ukryte | `studio` | wygaszone (jak nr 13) |
+| 28 | `ocr_documents` | `ocr.py:60` | ukryte | `ai` | pakiet, `kind=tool` |
+| 29 | `convert_documents` | `office.py:53` | ukryte | `ai` | pakiet, `kind=tool` |
+| 30 | `write_document` | `office.py:137` | ukryte | `ai` | pakiet, `kind=tool` |
+| 31 | `check_grammar` | `office.py:192` | tak | `ai` | pakiet (LanguageTool) |
+| 32 | `pc_info` | `pc.py:169` | tak | `agent-nexus` (wykonawca: powłoka Tauri w repozytorium `nexus-desktop`, r09 rozdz. 4.1, `r09.06`) | rdzeń: `tools/core/pc.py` z przekaźnikiem z `pulpit.py` (Valkey `nexus:agent:pc:*`); kanał do komputera `GET /api/agent/v1/devices/ws` (WebSocket, token OIDC klienta publicznego `nexus-desktop`, zakres `nexus.agent`), lista komputerów `GET /api/agent/v1/devices`; konto Free → 402 |
+| 33 | `pc_find_files` | `pc.py:182` | tak | `agent-nexus` | jak nr 32 |
+| 34 | `pc_read_file` | `pc.py:197` | tak | `agent-nexus` | jak nr 32 |
+| 35 | `pc_powershell` | `pc.py:229` | tak | `agent-nexus` | jak nr 32; wykonanie po zatwierdzeniu na komputerze, polityka PowerShell powłoki (`powershellPolicy.js`), wpis `agent.audit_log` z kodem wyjścia i skrótem polecenia |
+| 36 | `pc_screenshot` | `pc.py:249` | tak | `agent-nexus` | jak nr 32; limit obrazu 12 MB, pliku 10 MB (`pulpit.py`) |
+| 37 | `mail_list` | `poczta.py:186` | tak | `agent-nexus` (dane: `mail`) | konektor `nexus.mail.read` (JMAP) |
+| 38 | `mail_search` | `poczta.py:235` | tak | `agent-nexus` (dane: `mail`) | konektor `nexus.mail.read` |
+| 39 | `mail_read` | `poczta.py:260` | tak | `agent-nexus` (dane: `mail`) | konektor `nexus.mail.read` |
+| 40 | `mail_draft` | `poczta.py:302` | tak | `agent-nexus` (dane: `mail`) | konektor `nexus.mail.write` (szkic) |
+| 41 | `mail_send` | `poczta.py:332` | tak | `agent-nexus` (dane: `mail`) | konektor `nexus.mail.write`, wysyłka wyłącznie po zatwierdzeniu w Nexus Mail |
+| 42 | `server_programs` | `programy.py:212` | tak | `agent-nexus` | rdzeń |
+| 43 | `program_instrukcja` | `programy.py:402` | tak | `agent-nexus` | rdzeń |
+| 44 | `run_program` | `programy.py:970` | tak | `agent-nexus` | rdzeń |
+| 45 | `browser_open` | `przegladarka.py:107` | tak | `agents` (przeglądarka serwerowa; `architektura-agents.md` D5 w wersji 2) | pakiet `nexus_agents_agent_tools`, wykonanie (sterownik, gniazdo, podgląd) w `nexus-agent`, w piaskownicy przebiegu (P9) |
+| 46 | `browser_click` | `przegladarka.py:141` | tak | `agents` | pakiet |
+| 47 | `browser_type` | `przegladarka.py:159` | tak | `agents` | pakiet |
+| 48 | `browser_scroll` | `przegladarka.py:179` | tak | `agents` | pakiet |
+| 49 | `browser_back` | `przegladarka.py:191` | tak | `agents` | pakiet |
+| 50 | `web_fetch_page` | `research.py:83` | tak | `agent-nexus` | rdzeń: `tools/core/web_fetch.py` z `research/web.py` (`fetch_page`, `check_url`, ochrona SSRF); pobieranie przez pośrednika sieci `nexus-agent` i kontrolę adresu `nexus_agent_sandbox.network_proxy`; `nexus-search` stron nie pobiera (`architektura-search.md` D-12) |
+| 51 | `web_search` | `research.py:112` | tak | `agent-nexus` (usługa: `search`) | konektor `search`: `GET /api/search/v1/web`; licznik `search.web_per_day` (`architektura-platnosci.md` część U) |
+| 52 | `scholar_search` | `research.py:144` | tak | `ai` | pakiet |
+| 53 | `scholar_paper` | `research.py:182` | tak | `ai` | pakiet |
+| 54 | `knowledge_save` (nazwa bez zmian) | `research.py:216` | tak | `memory` | pakiet `nexus_memory_agent_tools` (pobranie strony `_fetch` przez kontrolę adresu `network_proxy`; odmowa w incognito) |
+| 55 | `knowledge_notes` (nazwa bez zmian) | `research.py:308` | tak | `memory` | pakiet `nexus_memory_agent_tools` |
+| 56 | `knowledge_read` (nazwa bez zmian) | `research.py:393` | tak | `memory` | pakiet `nexus_memory_agent_tools` |
+| 57 | `transcribe_audio` | `speech.py:59` | ukryte | `audio` | pakiet `nexus_audio_agent_tools`, wyłącznie `kind=tool` (zadanie `audio.transcribe`, do 14 400 s — `architektura-audio.md` U1, U2); dla modelu zastępuje go `audio_transcribe` |
+| 58 | `srodowisko` | `srodowisko.py:483` | tak | `agent-nexus` | rdzeń (strefy środowisk przez `danaco-srodowisko`; `workspace` zleca `kind=vm_session`) |
+| 59 | `site_list` | `strony.py:33` | tak | `builder` | pakiet |
+| 60 | `site_read_file` | `strony.py:75` | tak | `builder` | pakiet |
+| 61 | `site_write_file` | `strony.py:94` | tak | `builder` | pakiet |
+| 62 | `site_import_file` | `strony.py:115` | tak | `builder` | pakiet |
+| 63 | `site_delete_file` | `strony.py:138` | tak | `builder` | pakiet |
+| 64 | `site_save_version` | `strony.py:153` | tak | `builder` | pakiet |
+| 65 | `site_publish` | `strony.py:167` | tak | `builder` | pakiet (limit publikacji z planu) |
+| 66 | `site_unpublish` | `strony.py:214` | tak | `builder` | pakiet |
+| 67 | `translate_document` | `tlumacz.py:43` | ukryte | `ai` | pakiet, `kind=tool`; model wołany przez `ToolContext.complete` zamiast `claude -p` z `tworczy/tlumaczenie.py` (rozdz. 6.1, `architektura-ai.md` W-01) |
+| 68 | `asset_library` | `zasoby.py:144` | tak | `studio` | pakiet |
+| 69 | `asset_to_site` | `zasoby.py:207` | tak | `builder` | pakiet |
+| 70 | `ask_user_selection` | `zaznaczanie.py:94` | tak | `agent-nexus` | rdzeń: interakcja `kind=selection` w `agent.interactions`; interfejs zaznaczania w `ai` |
+| 71 | `site_vendor_assets` | `zewnetrzne.py:118` | tak | `builder` | pakiet |
+
+Podsumowanie przypisań 71 narzędzi dzisiejszego rejestru: `agent-nexus` rdzeń 13 (`create_archive`, `extract_archive`, `server_programs`, `program_instrukcja`, `run_program`, `srodowisko`, `ask_user_selection`, `pc_*` 5, `web_fetch_page`), `agent-nexus` konektory 13 (12 danych aplikacji Free + `web_search` wołające `nexus-search`), `ai` 11 (6 widocznych i 5 ukrytych), `builder` 12, `workspace` 1, `studio` 10 (2 widoczne przechodzą do pakietu, 8 ukrytych wygaszonych), `memory` 5, `agents` 5 (`browser_*`), `audio` 1 — razem 71.
+
+Narzędzia nowe, zgłoszone w opracowaniach usług (kod w pakiecie właściciela, wykonanie w `nexus-agent`):
+
+| # | Narzędzie | Źródło (opracowanie, krok) | Widoczne dla agenta | Składnik docelowy | Wywołanie |
+|---|---|---|---|---|---|
+| 72 | `site_build` | `architektura-builder.md` `builder.06`, `builder.07` | tak | `builder` | `POST /api/builder/v1/sites/{site_id}/builds` → zadanie `builder.site.build` |
+| 73 | `site_deploy_build` | `architektura-builder.md` `builder.06` (D13) | tak | `builder` | `PUT /api/builder/v1/sites/{site_id}/files:batch` z wyniku projektu Workspace |
+| 74 | `site_rollback` | `architektura-builder.md` `builder.06` | tak | `builder` | `POST /sites/{site_id}/rollback-requests` (prośba, cofa użytkownik) |
+| 75 | `instance_request` | `architektura-builder.md` `builder.06` | tak | `builder` | `POST /api/builder/v1/instances` (`awaiting_confirmation`) |
+| 76 | `instance_status` | `architektura-builder.md` `builder.06` | tak | `builder` | `GET /api/builder/v1/instances/{id}` |
+| 77 | `domain_status` | `architektura-builder.md` `builder.06` | tak | `builder` | `GET /api/builder/v1/domains/{id}` |
+| 78 | `studio_render` | `architektura-studio.md` `studio.16` | tak | `studio` | `POST /api/studio/v1/renders` (zakres `nexus.studio.write` ze zgody) |
+| 79 | `studio_assets` | `architektura-studio.md` `studio.16` | tak | `studio` | `GET /api/studio/v1/assets` |
+| 80 | `video_project_create` | `architektura-video.md` `video.13` | tak | `video` | API `nexus-video` (projekty) |
+| 81 | `video_timeline_put` | `architektura-video.md` `video.13` | tak | `video` | API `nexus-video` (oś czasu, walidacja `timeline:validate`) |
+| 82 | `video_render_start` | `architektura-video.md` `video.13` | tak | `video` | API `nexus-video` → zadanie `media.render` |
+| 83 | `video_render_status` | `architektura-video.md` `video.13` | tak | `video` | API `nexus-video` |
+| 84 | `audio_speech` | `architektura-audio.md` `audio.14` | tak | `audio` | API `nexus-audio` → zadanie `audio.speech` |
+| 85 | `audio_transcribe` | `architektura-audio.md` `audio.14` | tak | `audio` | API `nexus-audio` → zadanie `audio.transcribe` (do 4 h) |
+| 86 | `audio_compose` | `architektura-audio.md` `audio.14` | tak | `audio` | `POST /api/audio/v1/compositions` → zadanie `media.render` |
+| 87 | `audio_music` | `architektura-audio.md` `audio.14` | tak | `audio` | API `nexus-audio` → zadanie `media.operation` z krokiem ciężkim (`python-stable-audio`, `acestep-*`) |
+| 88 | `browser_device_action` | `architektura-agents.md` rozdz. 6.2, `agents.10` | tylko w przebiegu z `browser_task_id` | `agents` | `POST /api/agents/v1/internal/browser/tasks/{id}/actions` |
+| 89 | `describe_image` | `architektura-ai.md` `ai.11` | tak | `ai` | zadanie `kind=program` `florence2` (opis, obiekty z ramkami) albo `moondream` (pytanie o obraz) z listy dozwolonej `ai` |
+| 90 | `translate_text` | `architektura-ai.md` W-01, `ai.07` | ukryte | `ai` | `kind=tool`; `ToolContext.complete` (z `tworczy/tlumaczenie.py`) |
+| 91 | `quick_action` | `architektura-ai.md` W-01, `ai.07` | ukryte | `ai` | `kind=tool`; `ToolContext.complete` (z `api/modules/rozszerzenie.py` `_prompt` i `model_krotki.zapytaj`) |
+
+Rejestr docelowy po wdrożeniu wszystkich pakietów: 71 dzisiejszych − 8 wygaszonych (`studio`, `architektura-studio.md` D-18) + 20 nowych (nr 72–91) = **83 narzędzia**: **74 stale widoczne**, **1 widoczne warunkowo** (`browser_device_action`, tylko z `browser_task_id`), **8 ukrytych dostępnych wyłącznie przez `kind=tool`** (`ai`: `enhance_document_scan`, `ocr_documents`, `convert_documents`, `write_document`, `translate_document`, `translate_text`, `quick_action`; `audio`: `transcribe_audio` — `architektura-audio.md` U1, agent widzi `audio_transcribe`). Udział składników (razem 83):
+
+| Składnik | Widoczne stale | Warunkowo | Tylko `kind=tool` | Razem | Pakiet (repozytorium) |
+|---|---|---|---|---|---|
+| `agent-nexus` (rdzeń 13 + konektory 13) | 26 | 0 | 0 | 26 | `nexus-agent` (`tools/core`, `tools/connectors`) |
+| `ai` | 7 | 0 | 7 | 14 | `nexus_ai_agent_tools` (`nexus-ai`) |
+| `builder` | 18 | 0 | 0 | 18 | `nexus_builder_agent_tools` (`nexus-builder`) |
+| `workspace` | 1 | 0 | 0 | 1 | `nexus_workspace_agent_tools` (`nexus-workspace`) |
+| `studio` | 4 | 0 | 0 | 4 | `nexus_studio_agent_tools` (`nexus-studio`) |
+| `memory` | 5 | 0 | 0 | 5 | `nexus_memory_agent_tools` (`nexus-memory`) |
+| `agents` | 5 | 1 | 0 | 6 | `nexus_agents_agent_tools` (`nexus-agents`) |
+| `audio` | 4 | 0 | 1 | 5 | `nexus_audio_agent_tools` (`nexus-audio`) |
+| `video` | 4 | 0 | 0 | 4 | `nexus_video_agent_tools` (`nexus-video`) |
+| **razem** | **74** | **1** | **8** | **83** | |
+
+Etapy liczności sprawdzane w kroku `agent-nexus.12` (pole `visibility` ∈ {`agent`, `conditional`, `task_only`} w `GET /api/agent/v1/tools?include=all`): (1) po przeniesieniu kodu, przed rozdzieleniem pakietów — 71 = 57 `agent` + 14 `task_only` (stan dzisiejszy); (2) po wpięciu wyłącznie pakietu `builder` — 77 = 63 + 14 (liczba z `architektura-builder.md` rozdz. 4.1 przed uzgodnieniem); (3) stan docelowy — 83 = 74 + 1 + 8. Liczba 88 (74/14) z poprzedniej wersji i z `architektura-builder.md` wydania 3 jest nieaktualna: nie uwzględniała wygaszenia 8 narzędzi `studio` (`architektura-studio.md` U-05) i 3 nowych narzędzi `ai` (`architektura-ai.md` `ai.07`).
+
+Rozstrzygnięcia sporów o przypisanie (wiążą `architektura-ai.md`–`architektura-studio.md`):
+
+| Narzędzie lub sprawa | Stanowiska | Rozstrzygnięcie | Uzasadnienie |
+|---|---|---|---|
+| `pc_*` (5) | `architektura-agent-nexus.md` v1: `ai`; `architektura-agent-nexus.md` rozbudowa 1: rdzeń `agent-nexus` z przekaźnikiem; `architektura-agent-nexus.md` rozbudowa 2: pakiet `ai` z kanałem w `nexus-ai`; `architektura-ai.md` wersja 3 i `solutions/04-r04.md` (przekaźnik żądanie–odpowiedź „zostaje w Agencie Nexus”): rdzeń `agent-nexus` | **rdzeń `agent-nexus`** (rozstrzygnięcie scalenia): `tools/core/pc.py` i przekaźnik z `pulpit.py` w `nexus-agent`, kanał WebSocket `GET /api/agent/v1/devices/ws` (token OIDC klienta publicznego `nexus-desktop`, zakres `nexus.agent`), lista komputerów `GET /api/agent/v1/devices`; wykonawca: powłoka Tauri w repozytorium `nexus-desktop` (r09 rozdz. 4.1, `r09.06`); `pc_powershell` po zatwierdzeniu na komputerze; wpis `agent.audit_log` | przekaźnik służy wyłącznie przebiegom agenta, więc jego stan jest tam, gdzie przebieg; `nexus-ai` nie ma kodu przekaźnika ani tras `desktop/*`; zgodne z `architektura-ai.md` wersja 3 i `solutions/04-r04.md` |
+| `srodowisko` | `architektura-agent-nexus.md` v1: `agent-nexus`; `architektura-ai.md`: `workspace` | `agent-nexus` rdzeń; `workspace` i `builder` zlecają `kind=vm_session` | maszyny stref są programami serwera (`danaco-srodowisko`) — kontrakt 3.3: wykonanie wyłącznie jako zadanie agenta |
+| `web_search` | `architektura-agent-nexus.md`: konektor; `architektura-ai.md`: konektor agenta do `nexus-search` | konektor `search` w `agent-nexus` (`GET /api/search/v1/web`, licznik `search.web_per_day`) | wyszukiwarka i licznik zapytań są w `nexus-search` |
+| `web_fetch_page` | `architektura-agent-nexus.md` rozbudowa 1: konektor `search` (`POST /api/search/v1/fetch`); `architektura-agent-nexus.md` rozbudowa 2: pakiet `ai`; `architektura-ai.md` wersja 3: w `agent-nexus`; `architektura-search.md` D-12: pobieranie stron w `agent-nexus`, Search nie pobiera stron | **rdzeń `agent-nexus`** (rozstrzygnięcie scalenia): `tools/core/web_fetch.py` z `research/web.py` (`fetch_page`, `check_url`), pobranie przez pośrednika sieci `nexus-agent` z kontrolą adresu z koła `nexus_agent_sandbox` (odmowa `127.0.0.1`, `169.254.169.254`, `[::1]`, adresów prywatnych i własnych serwera); trasa `POST /api/search/v1/fetch` nie powstaje | jedynym użytkownikiem jest agent (Premium); pośrednik sieci i kontrola SSRF są w `nexus-agent`; podgląd źródła w trybie badawczym `ai` korzysta z narzędzia agenta |
+| `browser_*` (5) | `architektura-agent-nexus.md` v1: `agents` pakiet; `architektura-agents.md` D5 w wersji 1: zostaje w `nexus-agent`; `architektura-agents.md` D5 w wersji 2: kod w `nexus-agents`, wykonanie w `nexus-agent` | kod `agents` (pakiet `nexus_agents_agent_tools`, w tym `tworczy/przegladarka.py`, `przegladarka.mjs`, `api/modules/przegladarka_na_zywo.py` jako router `nexus_agent.routers`), wykonanie w piaskownicy przebiegu `nexus-agent` (P9); `browser_device_action` dla przeglądarki Nexus One też w tym pakiecie | reguła D2 (właściciel kodu ≠ miejsce wykonania), zgodnie z `architektura-agents.md` U6 |
+| `app_from_template` | `architektura-agent-nexus.md` v1: `builder`; `architektura-builder.md` wydanie 2 (D13): kod w `builder`; `architektura-builder.md` wydanie 3 (rozdz. 4.1) i `architektura-workspace.md` (rozdz. 3): `workspace` | **`workspace`** (pakiet `nexus_workspace_agent_tools`; Builder dostarcza wyłącznie archiwum szablonu trasą `GET /api/builder/v1/internal/app-templates/{template_id}/archive`); `app_templates` zostaje w `builder` (`architektura-builder.md` rozdz. 4.1 — pakiet `nexus_builder_agent_tools` 18 narzędzi; wpis `app_templates` w drzewie `architektura-workspace.md` rozdz. 3 do usunięcia przy scaleniu) | projekt kodu należy do Workspace (`architektura-nexus.md` rozdz. 2); narzędzie tworzy projekt, nie stronę |
+| 8 narzędzi ukrytych `studio` (nr 13–17, 25–27) | `architektura-agent-nexus.md`: pakiet `studio`, `kind=tool`; `architektura-studio.md` U-05, D-18: wygaszone | **wygaszone jako narzędzia agenta** (wyjątek od D4 dla `studio`); interfejs woła `POST /api/studio/v1/renders`, agent `studio_render` | jedna droga wykonania operacji obrazu z trwałym stanem `studio.renders` |
+| `describe_image`, `translate_text`, `quick_action` | `architektura-ai.md` `ai.07`, `ai.11`, W-01 | przyjęte jako nr 89–91 (`ai`) | opis obrazu i krótkie wywołania modelu należą do `ai`; wywołanie modelu przez `ToolContext.complete` (rozdz. 6.1) |
+| `ask_user_selection` i miejsce prośby | `architektura-ai.md`: pakiet `ai` + tabela `ai.selection_requests` + `POST /runs/{id}/inputs`; `architektura-memory.md` D-10: stan przebiegu w `nexus-agent` | narzędzie w rdzeniu `agent-nexus`; jedna tabela **`agent.interactions`** (`kind=selection`); odpowiedź `POST /api/agent/v1/runs/{run_id}/interactions/{interaction_id}`; `ai.selection_requests` i `/inputs` nie powstają; `ai` renderuje kartę zaznaczania (`KartaZaznaczenia.tsx`, `ZaznaczanieObrazu.tsx` w `@nexus/agent-conversation`) | przebieg czeka na odpowiedź w procesie roboczym agenta — stan musi być tam, gdzie przebieg; ta sama mechanika służy zgodom i zatwierdzeniom w innych usługach |
+| `knowledge_*`, `index_documents`, `search_documents` | `architektura-agent-nexus.md` v1: nazwy bez zmian; `architektura-memory.md` wersja 1: `memory_*`; `architektura-agent-nexus.md` rozbudowa 1: `memory_*`; `architektura-memory.md` ostateczna (D-19, Z-A4, `memory.13`): nazwy bez zmian | **nazwy bez zmian**: `index_documents`, `search_documents`, `knowledge_save`, `knowledge_notes`, `knowledge_read`; kod w pakiecie `nexus_memory_agent_tools` repozytorium `nexus-memory`; tryby `documents` i `research` używają tych nazw | stabilny prefiks pamięci podręcznej promptu (`ToolRegistry` sortuje po nazwie); test `memory.13` oczekuje listy `["index_documents","knowledge_notes","knowledge_read","knowledge_save","search_documents"]` |
+| `icon_find` | `architektura-agent-nexus.md` v1: pakiet `studio`; `architektura-studio.md`: narzędzie w `nexus-agent` wołające Studio | pakiet `nexus_studio_agent_tools` (właściciel `studio`), wykonanie w `nexus-agent` | ta sama zasada co dla wszystkich narzędzi usług (D2) |
+| nazwa punktu wejścia | `architektura-agent-nexus.md` v1 i `architektura-agents.md`: `nexus.agent_tools`, `nexus.agent_routers`; `architektura-ai.md`: `nexus_agent.tools` | **`nexus_agent.tools`**, `nexus_agent.modes`, `nexus_agent.routers` (`architektura-agents.md` dostosowuje nazwy w `packages/agent-tools/`) | jedna konwencja: przestrzeń nazw pakietu czytającego grupę; `architektura-ai.md`, `architektura-memory.md`, `architektura-workspace.md`, `architektura-studio.md`, `architektura-video.md` zmieniają `nexus.agent_tools` na `nexus_agent.tools` przy scaleniu |
+
+Moduły pomocnicze `tools/base.py`, `tools/common.py` (m.in. `ciezki_model`, `bezpieczna_nazwa`) i `tools/transkrypcja_proces.py` nie rejestrują narzędzi: `base.py` i `common.py` → `nexus-agent/tools/` (API pakietów narzędzi), `transkrypcja_proces.py` → `audio`.
+
+Zasady rejestru docelowego: nazwy narzędzi dzisiejszego rejestru bez zmian (stabilny prefiks pamięci podręcznej promptu, `ToolRegistry` sortuje po nazwie); kolizja nazw między pakietami przerywa start serwera narzędzi z błędem w `/health/ready`; `owner_id` w `ToolContext` obowiązkowy (audyt NISKI „Domyślny właściciel otwiera dostęp”); komunikat błędu narzędzia dla modelu i użytkownika stały, z identyfikatorem zdarzenia (audyt ŚREDNI „Treść wyjątków narzędzi trafia do modelu”); zapis plików wynikowych pod kontrolą przestrzeni planu (audyt ŚREDNI „Pliki wynikowe agenta nie są liczone do limitu”) — wyniki trafiają do Nexus Cloud `Nexus/<Usługa>/` i licznik przestrzeni prowadzi `cloud`.
+
+### 6.1 Wywołanie modelu z narzędzia — `ToolContext.complete` (odpowiedź na `architektura-ai.md` W-01: przyjęte)
+
+Dziś dwa miejsca wołają model poza przebiegiem: `model_krotki.zapytaj` (przybornik rozszerzenia, `claude -p` z `--tools ""`, `--strict-mcp-config`, `--no-session-persistence`, limit odpowiedzi 4000 znaków) i `tworczy/tlumaczenie.py` (`claude -p --output-format json --json-schema …`, partie segmentów). Oba przechodzą do silnika jako jedna funkcja `engine/completion.py`, udostępniona pakietom narzędzi przez kontekst:
+
+| Element | Ustalenie |
+|---|---|
+| Sygnatura | `await ctx.complete(prompt: str, *, system: str, max_output_chars: int = 4000, json_schema: dict \| None = None, model: str \| None = None, timeout_s: int = 600) -> Completion(text, data, usage)` |
+| Wykonanie | Claude Code CLI na koncie z puli (rozdz. 4, ten sam przydział i przełączanie przy limicie), bez narzędzi (`--tools ""`, puste `--allowedTools`), bez serwera MCP, bez zapisu sesji, w piaskownicy zadania lub przebiegu, który wywołał narzędzie; treść przez standardowe wejście, nie w argumentach (`solutions/13-r13.md` zagrożenie 26: treść niewidoczna w `/proc/<pid>/cmdline`) |
+| Treść od użytkownika | zawsze w bloku danych z losowym znacznikiem; instrukcja systemowa podaje, że treść jest danymi (wzorzec `model_krotki.INSTRUKCJA`) |
+| Rozliczenie | zużycie tokenów dopisywane do segmentu bieżącego zadania `kind=tool` albo przebiegu (rozdz. 7.6), `billing.service` = usługa zlecająca (`ai`); brak osobnego raportu |
+| Limity | najwyżej 64 wywołania `complete` na zadanie i 8 równoczesnych na zadanie (tłumaczenie partiami); przekroczenie → `ToolError("completion_limit")` |
+| Użytkownicy | `translate_document`, `translate_text`, `quick_action` (`ai`); pozostałe pakiety po zgłoszeniu w opracowaniu właściciela |
+| Test | atrapa CLI (rozdz. 16) w scenariuszu `text` z `--json-schema`: `complete` zwraca `data` zgodne ze schematem; dziennik wywołań atrapy: brak `--mcp-config`, puste `--allowedTools`, treść na stdin |
+
+## 7. Kontrakt API Agenta dla usług Premium
+
+
+### 7.1 Zasady wspólne
+
+| Element | Ustalenie |
+|---|---|
+| Uwierzytelnienie | `Authorization: Bearer <access token OIDC Nexus Home>` (ES256, JWKS z `nexus-identity`), `aud=nexus-agent`; usługi Premium wołają API tokenem użytkownika przekazanym dalej albo tokenem wymienionym (RFC 8693) z zachowaniem `sub`; tokeny usług bez użytkownika (`client_credentials`) tylko dla `/api/agent/v1/internal/*`; moduły usług Premium w przeglądarce wołają API Agenta przez pośrednika BFF swojego pochodzenia (`/api/<id>/v1/agent/*`, token z wymiany `audience=nexus-agent`, `architektura-ai.md` D-ai-1), punkty rozszerzeń w aplikacjach Free i Nexus Home — przez BFF Agenta (`{agent}/api/agent/v1/actions`, ciasteczko `__Host-nexus_agent_session` klienta poufnego `nexus-agent-web`, `fetch` z `credentials: "include"`; CORS z poświadczeniami wyłącznie dla pochodzeń z `registry/apps.json`, `X-Nexus-Request` + kontrola `Origin`; brak sesji → 401 i przejście najwyższego poziomu na `{agent}/api/agent/v1/auth/login?return=<adres>`, które przy aktywnej sesji `nexus-identity` kończy się bez pytania); aplikacja Free nie pośredniczy w żądaniu (strażnik wyjścia `r04.K05`); klienci natywni — bezpośrednio tokenem z PKCE |
+| Tokeny delegowane do danych aplikacji Free | wydawca: **`nexus-identity`** (`architektura-memory.md` D-06, Z-G1). `nexus-agent` (moduł `engine/token_exchange.py`) żąda wymiany RFC 8693 na `POST /oauth/token` (`grant_type=urn:ietf:params:oauth:grant-type:token-exchange`, `subject_token` = token użytkownika przebiegu, `audience` = aplikacja, `scope=nexus.<app>.read\|write`, parametry `run_id`, `refs[]`, `incognito`); `nexus-identity` przed wydaniem woła punkt decyzji `POST /api/memory/v1/internal/grants/authorize` w `nexus-memory` i wydaje token tylko przy `allow` (TTL 300 s, do wdrożenia listy cofnięć w `nexus-security` — 60 s; oświadczenia `run_id`, `grant_id`, `grant_kind` ∈ {`standing`, `explicit_ref`}, `refs`); `deny` → 403 `wymagana-zgoda` → karta prośby o zgodę (`POST /api/memory/v1/grant-requests`, interakcja `kind=approval` z `action=grant.request`). Każde użycie tokenu raportowane do `POST /api/memory/v1/internal/access-log` (paczki ≤ 500). Trasa `POST /api/memory/v1/delegations` z poprzedniej wersji **nie istnieje** (usunięta w `architektura-memory.md`). Ta sama wymiana daje token `aud=nexus-memory` dla `/context` i narzędzi pakietu `memory` |
+| Sprawdzenie zgód przed przyjęciem przebiegu | **przyjęte** (`architektura-memory.md` Z-A2): `GET /api/memory/v1/internal/grants/check` przed zapisem przebiegu w `POST /runs` (rozdz. 3.2 krok 1a); brak zgody stałej na zakres wymagany przez tryb lub punkt → 403 `wymagana-zgoda` z `scopes`, `consent_url`; wymiana tokenu w trakcie przebiegu pozostaje ostatecznym punktem kontroli (zgoda może zostać cofnięta po przyjęciu) |
+| Bramka planu | treść 402 w postaci problemu z `architektura-platnosci.md` część U rozdz. 2.8.2: `type=https://danaco-nexus.pl/problemy/wymagany-premium`, `status=402`, `service="agent"`, `feature="agent.runs"`, `reason` ∈ {`plan_without_ai`, `account_trial`, `subscription_ended`}, `upgrade_url`, `request_id`; brak kredytów → 402 `https://danaco-nexus.pl/problemy/brak-kredytow` (treść ustala `architektura-platnosci.md` część P; dziś `brak_kredytow` w `oidc/usluga.py`); biblioteka `nexus-entitlements` (`Depends(entitlements.require_service("agent"))`, `architektura-platnosci.md` część U) |
+| Izolacja | zasób innego użytkownika → `404` (jak dziś `api/runs.py:_run`); `org_id` z tokenu ogranicza zasoby przestrzeni organizacji Business |
+| Idempotencja | nagłówek `Idempotency-Key` przy `POST /runs` i `POST /tasks`; powtórka w 24 h zwraca ten sam zasób |
+| Korelacja | `X-Request-Id` (generowany, gdy brak) w odpowiedzi i dziennikach; `run_id` / `task_id` w każdym zdarzeniu |
+| Wersja | ścieżka `/api/agent/v1`; zmiana niezgodna → `v2` równolegle przez co najmniej jedno wydanie `nexus-home` |
+| Błędy | `application/problem+json` według katalogu `architektura-nexus.md` zał. A.2 (`type`, `title`, `status`, `request_id` i pola typu); kody swoiste Agenta w `errors[].code` przy 422 `walidacja` (`unknown_mode`, `mode_not_allowed`, `agent_not_available`, `field_not_allowed`, `unknown_context_type`), w `conflict` przy 409 i w `reason` przy 403 `brak-uprawnien`; bez treści wyjątków |
+
+### 7.2 Trasy REST
+
+| Metoda | Ścieżka | Zakres | Opis |
+|---|---|---|---|
+| `GET` | `/api/agent/v1/conversations` | `nexus.agent` | lista rozmów z kursorem (`?cursor=&limit=&source_app=&workspace_id=`), bez incognito; filtr `workspace_id` zwraca rozmowy konta przypięte do przestrzeni (`architektura-workspace.md` rozdz. 6.4) |
+| `POST` | `/api/agent/v1/conversations` | `nexus.agent` | nowa rozmowa: `title?`, `incognito` (wyłącznie tu i przy `POST /runs` bez `conversation_id`; niezmienne przez życie rozmowy), `mode` (z rejestru, rozdz. 3.1), `source_app`, `workspace_id?`, `context_refs[]?` (np. `architektura-workspace.md` `workspace:code_session:<id>`) |
+| `GET` | `/api/agent/v1/conversations/{conversation_id}` | `nexus.agent` | rozmowa z metadanymi (bez nazwy konta CLI) |
+| `PATCH` | `/api/agent/v1/conversations/{conversation_id}` | `nexus.agent` | tytuł, tryb |
+| `DELETE` | `/api/agent/v1/conversations/{conversation_id}` | `nexus.agent` | usunięcie: anulowanie trwających przebiegów przed skasowaniem (audyt NISKI „Usunięcie konta kasuje trwające przebiegi”), skasowanie zapisu sesji CLI, zdarzenie `agent.conversation.deleted` dla `memory` |
+| `GET` | `/api/agent/v1/conversations/{conversation_id}/messages` | `nexus.agent` | historia wiadomości z kursorem (`?before_id=&limit=`) |
+| `GET` | `/api/agent/v1/conversations/{conversation_id}/snapshots` | `nexus.agent` | migawki sesji CLI rozmowy (przekazanie z `GET /api/memory/v1/internal/cli-sessions/{claude_session_id}/snapshots`: `snapshot_id`, czas, `reason`, rozmiar) |
+| `POST` | `/api/agent/v1/conversations/{conversation_id}/restore` | `nexus.agent` | cofnięcie rozmowy do migawki `{snapshot_id}` (`architektura-memory.md` Z-A1): migawka `before_restore`, pobranie wskazanej, podmiana zapisu lokalnego; 409, gdy trwa przebieg; wpis `audit_log` `cli_session.snapshot_restored` zapisuje `memory` |
+| `POST` | `/api/agent/v1/runs` | `nexus.agent` | nowy przebieg; pełny schemat wejścia w rozdz. 7.2.1; przed zapisem `GET /api/memory/v1/internal/grants/check` (rozdz. 3.2 krok 1a) — brak zgody → 403 `wymagana-zgoda` z `scopes`, `consent_url`; gdy w rozmowie trwa przebieg — wiadomość dołącza do niego jako dopisek (dzisiejsze `_dolacz_do_trwajacego`, odpowiedź z `appended: true`); odpowiedź `202 {"run_id","conversation_id","status","appended"}` (`status` = `starting` albo `running`) |
+| `GET` | `/api/agent/v1/runs` | `nexus.agent` | lista przebiegów użytkownika z kursorem; filtry `agent_definition_id`, `agent_version_id`, `automation_run_id`, `browser_task_id`, `conversation_id`, `source_app`, `status`, `from`, `to`; pozycja zawiera streszczenie podagentów (z `agenci.py` `summarize_events`, `architektura-agents.md` D3) |
+| `GET` | `/api/agent/v1/runs/{run_id}` | `nexus.agent` | stan: `status`, `start_s` (czas od przyjęcia do startu), `usage`, `credits_charged`, `credit_limit_per_run`, `error` |
+| `GET` | `/api/agent/v1/runs/{run_id}/events` | `nexus.agent` | strumień SSE (rozdz. 7.3), wznowienie `Last-Event-ID` albo `?after=` |
+| `POST` | `/api/agent/v1/runs/{run_id}/cancel` | `nexus.agent` | anulowanie: oczekujący od razu `cancelled`, trwający przez `cancel_requested` |
+| `POST` | `/api/agent/v1/runs/{run_id}/messages` | `nexus.agent` | dopisek do trwającego przebiegu (`text`, `file_refs[]`) |
+| `GET` | `/api/agent/v1/runs/{run_id}/interactions` | `nexus.agent` | otwarte prośby przebiegu (odtworzenie karty po przeładowaniu klienta) |
+| `GET` | `/api/agent/v1/interactions?kind=&status=&target_app=` | `nexus.agent` | prośby użytkownika ze wszystkich przebiegów — przede wszystkim `kind=approval&status=open` (karty zatwierdzeń w Nexus AI i w komponencie osadzonym w aplikacji Free; zastępuje dzisiejsze `oczekujace.py`) |
+| `POST` | `/api/agent/v1/runs/{run_id}/interactions/{interaction_id}` | `nexus.agent`; dla `kind=approval` z `action` klasy `external_send` (`mail.send`, `chat.send`) token bez `act` i `auth_time` ≤ 15 min | **jedyna** trasa odpowiedzi na prośbę agenta (trasa `/inputs` z `architektura-ai.md` i trasy `/pending-actions/*` nie powstają); treść zależna od `kind`: `selection` — `{points[], negative[], box?, cancel?}` (kształt z `zaznaczenia.py`), `question` — `{text}`, `choice` — `{option_id}`, `approval` — `{decision: "approve"\|"reject"}`; po `approve` wykonanie konektorem z tokenem delegowanym `.write` i wpis `audit_log` `interaction.approved` (po `reject` — `interaction.rejected`); 409, gdy prośba już rozstrzygnięta lub wygasła (prośby blokujące 1 h, `approval` 7 dni) |
+| `GET` | `/api/agent/v1/modes` | `nexus.agent` | tryby dozwolone dla `source_app` z tokenu lub parametru (nazwa, opis dla interfejsu, właściciel, wersja) |
+| `POST` | `/api/agent/v1/tasks` | `nexus.agent` | zadanie w tle (rozdz. 8): `JobRequest` — `kind` (`program`, `tool`, `vm_session`), `job_type`, `job_type_version?`, `source_service`, `subject_id?`, `payload` (`JobSpec`), `output_folder?`, `billing`, `limits`, `interactive?` (zadanie, na które użytkownik czeka — wyższa waga procesora); `202 {"task_id","status"}` |
+| `GET` | `/api/agent/v1/tasks?kind=&job_type=&status=&source_service=` | `nexus.agent` | lista zadań użytkownika |
+| `GET` | `/api/agent/v1/program-allowlist?service=` | `nexus.agent` | wpisy listy dozwolonej usługi (walidacja specyfikacji po stronie usług, np. test `studio.05`) |
+| `POST` | `/api/agent/v1/internal/runs` | token usługi `nexus-agents` (zakres `nexus.agent.internal`, `client_id=nexus-agents`) | przebieg automatyzacji bez tokenu użytkownika: `on_behalf_of_user_id`, obowiązkowe `automation_run_id`, `source_app="agents"`, reszta jak 7.2.1 (`architektura-agents.md` rozdz. 4.1a, U3) |
+| `POST` | `/api/agent/v1/internal/tasks` | token usługi (`client_credentials`, zakres `nexus.agent.internal`) | kontynuacja kroków zadania usługi: `on_behalf_of_user_id`, `parent_task_id` (ten sam użytkownik i usługa, zakończony ≤ 10 min wcześniej), reszta jak `POST /tasks` (`architektura-studio.md` U-02) |
+| `GET` | `/api/agent/v1/tasks/{task_id}` | `nexus.agent` | stan zadania, wyniki (`output_file_refs[]`), zużycie |
+| `GET` | `/api/agent/v1/tasks/{task_id}/events` | `nexus.agent` | SSE postępu zadania (`task.started`, `task.progress`, `task.completed`, `task.failed`, `task.cancelled`) |
+| `POST` | `/api/agent/v1/tasks/{task_id}/cancel` | `nexus.agent` | anulowanie zadania |
+| `GET` | `/api/agent/v1/programs/domains` | `nexus.agent` | dziedziny programów serwera z opisem i liczbą programów (`programy_serwera.dziedziny`) |
+| `GET` | `/api/agent/v1/programs?domain=&q=` | `nexus.agent` | programy dziedziny albo wyszukiwanie (`programy_dziedziny`) |
+| `GET` | `/api/agent/v1/programs/{name}` | `nexus.agent` | opis szczegółowy i instrukcja programu (`program_instrukcja`) |
+| `GET` | `/api/agent/v1/tools?include=agent\|all` | `nexus.agent` (`include=all` — także `nexus.agent.internal`) | rejestr narzędzi: nazwa, opis, składnik właściciel, pakiet z wersją, `visibility` ∈ {`agent`, `conditional`, `task_only`}; domyślnie `include=agent` (74 stale widoczne w stanie docelowym; `nexus-agents` waliduje `allowed_tools` na tej liście) |
+| `GET` | `/api/agent/v1/commands` | `nexus.agent` | polecenia „/” w stanie `dozwolone` i `zastapione` (dziś `GET /api/polecenia`) |
+| `GET` | `/api/agent/v1/usage?from=&to=` | `nexus.agent` | zużycie przebiegów i zadań użytkownika (do Nexus Wallet i panelu Premium) |
+| `GET` | `/api/agent/v1/extension-points?app=` | publiczny, bez tokenu | katalog punktów rozszerzeń (rozdz. 9.1) |
+| `GET` | `/api/agent/v1/internal/resources/conversation/{conversation_id}/access?user_id=` | `nexus.agent.internal`, klient `nexus-workspace-service` | kontrakt `architektura-workspace.md` rozdz. 6.1: 200 `{title, owner_user_id}`, gdy rozmowa należy do konta albo jest dołączona do przestrzeni, której konto jest członkiem; inaczej 404 (także rozmowa incognito) |
+| `GET` | `/api/agent/v1/internal/cli-accounts` | `nexus.agent.internal`, klient `nexus-platform-service` (panel operatora) | stan puli kont CLI (bez tokenów) |
+| `POST` | `/api/agent/v1/internal/cli-accounts/{account_id}/pause` | `nexus.agent.internal`, klient `nexus-platform-service` | wyłączenie konta z puli |
+| `POST` | `/api/agent/v1/internal/cli-accounts/{account_id}/resume` | `nexus.agent.internal`, klient `nexus-platform-service` | przywrócenie konta |
+| `POST` | `/api/agent/v1/internal/accounts/{sub}/stop-runs` | wyłącznie `nexus-identity` (token usługi `nexus-identity-service`, `client_credentials`, `aud=nexus-agent`, zakres `nexus.agent.internal`, lista `x-nexus-clients` z jednym klientem) | krok 2 procedury usunięcia konta (`architektura-nexus.md` 9.4): przebiegi `starting` → `cancelled`, trwające i zadania → `cancel_requested`, oczekiwanie ≤ 20 s na stan końcowy, blokada nowych przebiegów i zadań konta (401 `konto-nieaktywne`, `reason=deleted`); odpowiedź `200 {"stopped": n, "running": 0}` albo `409 konflikt` z `conflict=runs_in_progress` i liczbą trwających przebiegów (procedura przerwana po stronie `nexus-identity`, konto bez zmian); idempotentne po `deletion_id` |
+| zdarzenie | konsument `identity.account.deleted` (grupa `agent.events`) | koperta `identity.account.deleted` (`id`, `subject`, `data.deletion_id`, `data.organization_ids`) | krok 4 procedury (`architektura-nexus.md` 9.4): usunięcie w kolejności dane pochodne → główne: katalogi robocze i pamięć budów konta, lokalne zapisy sesji CLI, `tool_calls`, `run_events`, `run_segments`, `task_events`, `tasks`, `interactions`, `runs`, `messages`, `conversations`; migawek w `nexus-memory` nie usuwa (usuwa je `memory` jako konsument tego samego zdarzenia); pseudonimizacja `audit_log` — faza 2 w `nexus-platform`; po usunięciu potwierdzenie `POST /api/identity/v1/internal/deletions/{sub}/receipts/agent` z `{"deletion_id","result":"deleted"}`; konto nieznane też kończy się potwierdzeniem `deleted`; idempotentne po `deletion_id` (`processed_events`); liczby usuniętych wierszy w dzienniku i metryce, bez zdarzenia na szynie |
+| `GET` | `/health/live`, `/health/ready` (port HTTP, bez tokenu, Caddy z zewnątrz `404`); `/metrics` (port wewnętrzny) | — | standard `solutions/12-r12.md` z nazwami z rozstrzygnięcia wiążącego 10: `live` — proces żyje (< 50 ms); `ready` — lekkie kontrole z pamięci podręcznej ≤ 30 s (baza, Valkey, `bwrap` z `--unshare-net`, plasterek, filtr seccomp, katalog programów, ładowanie pakietów narzędzi, trybów i routerów bez kolizji, lista dozwolona programów zsynchronizowana z manifestem, co najmniej jedno konto CLI `active`), 503 z listą nazw nieudanych kontroli; `/metrics` Prometheus |
+
+Zgodność wsteczna w okresie przejścia: `nexus-ai` (składnik `ai`, `architektura-ai.md`) przekierowuje `/api/conversations/*` i `/api/runs/*` na `/api/agent/v1/*`; `nexus-agent` przyjmuje w tym okresie także zakres `nexus.assistant` (dziś jedyny zakres asystenta w `oidc/klienci.py`) jako równoważny `nexus.agent`. Koniec okresu: krok `agent-nexus.17` (Nexus One na nowym API).
+
+### 7.2.1 Wejście `POST /api/agent/v1/runs`
+
+| Pole | Typ | Wymagane | Ustalenie |
+|---|---|---|---|
+| `conversation_id` | uuid | nie | brak → nowa rozmowa |
+| `source_app` | enum | tak | `ai`, `mail`, `one`, `cloud`, `photos`, `calendar`, `contacts`, `password`, `wallet`, `chat`, `search`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents` |
+| `mode` | text | nie (domyślnie `chat`) | z rejestru trybów (rozdz. 3.1) |
+| `input` | obiekt | tak | `text` ≤ 100 000 znaków, `file_refs[]` ≤ 500 (identyfikatory Nexus Cloud), `voice` (bool) |
+| `context_refs[]` | lista ≤ 50 | nie | jedna postać z rozdz. 7.2.2 |
+| `incognito` | bool | nie | dozwolone **tylko** bez `conversation_id` (zakłada rozmowę incognito); przy istniejącej rozmowie wartość różna od zapisanej → 409 `konflikt` (`conflict` = `incognito_mismatch`); incognito jest cechą rozmowy (`agent.conversations.incognito`), przebieg ją dziedziczy |
+| `agent_definition_id` | uuid | nie | agent specjalistyczny z `nexus-agents`; `nexus-agent` pobiera profil z `GET /api/agents/v1/internal/profiles?refs=&user_id=&run_id=` (instrukcja jako instrukcja systemowa, `mode`, `allowed_tools` przecinane z narzędziami trybu i planu, `subagents_enabled`, `subagent_definition_ids`, `memory_sources`, `data_scopes`, `credit_limit`); profilu nie przyjmuje się od klienta (`architektura-agents.md` D2, rozdz. 4.1a) |
+| `agent_version_id` | uuid | nie | przypięta wersja (`refs=<definicja>@<wersja>`); brak → bieżąca wersja rozstrzygana przez `nexus-agents`; `agent_version_id` bez `agent_definition_id` → 422 |
+| `automation_run_id` | uuid | nie | tylko z tokenu z `act.client_id=nexus-agents` albo z trasy `POST /api/agent/v1/internal/runs`; od innego klienta → 422 `walidacja` (`code` = `field_not_allowed`); zapis w `agent.runs`, zwrot w zdarzeniach `agent.run.*`; klasa priorytetu `automation` (rozdz. 8.3) |
+| `browser_task_id` | uuid | nie | jw.; włącza narzędzie `browser_device_action` w przebiegu |
+| `credit_limit_per_run` | int > 0 | nie | limit skuteczny = min(wartość z żądania, `credit_limit` z profilu `architektura-agents.md`, pułap planu `agent.run_credit_cap` z `architektura-platnosci.md` część U); po przekroczeniu strażnik kończy przebieg `failed` z `end_reason=credit_limit` |
+| `parent_run_id` | uuid | nie | przebieg potomny (rozdz. 7.5) |
+| `interactive` | bool | nie | domyślnie `true` dla tokenu użytkownika, `false` dla `automation_run_id`; wyłącznie waga procesora jednostki (rozdz. 8.3), nie kolejność startu |
+
+Trasa `GET /api/agents/v1/definitions?ids=` z wersji pierwszej nie jest używana przez `nexus-agent` (służy tylko interfejsowi). Trasa `GET /api/agents/v1/internal/versions/{id}/profile` z pierwszej wersji `architektura-agents.md` została w `architektura-agents.md` zastąpiona przez `GET /api/agents/v1/internal/profiles?refs=` — przyjęta tutaj.
+
+### 7.2.2 Jedna postać `context_refs` (uzgodnienie `architektura-ai.md`, `architektura-memory.md`, `architektura-workspace.md`, `architektura-builder.md`)
+
+Element: `{"app": "<app>", "type": "<type>", "id": "<id>", "version": "<opcjonalnie>", "account_id": "<opcjonalnie>", "label": "<opcjonalnie>", "content": {…opcjonalnie}}`. Na wejściu przyjmowane są też i normalizowane do obiektu: skrót tekstowy `"<app>:<type>:<id>"` (postać z `architektura-builder.md`) oraz obiekt z polem `ref` w postaci `"nexus:<app>:<type>:<id>"` z dodatkowymi polami (`{"ref":"nexus:ai:page:<sha256>", "url", "title", "content"}` — postać z `architektura-ai.md` `ai.04` i `architektura-memory.md` rozdz. r05.4). Jeden element wskazuje jeden obiekt (lista identyfikatorów `ids` z `architektura-ai.md` nie jest przyjmowana — tyle elementów, ile obiektów). **Treść przekazana** (`content`) wyłącznie dla typów, których treści nie ma na serwerze albo które są poza katalogiem zgód: `one:page`, `one:selection`, **`ai:page`** (kontekst strony z rozszerzenia przeglądarki, panelu osadzonego i udostępnienia w Androidzie — `architektura-ai.md` W-02, przyjęte) — `url`, `title`, `text` ≤ 60 000 znaków; Treść przekazana trafia do wejścia CLI jako dane w ograniczniku z losowym znacznikiem, nigdy jako polecenie (zachowanie `_kontekst_strony`), i nie wymaga tokenu delegowanego ani zgody. Do `GET /api/memory/v1/context` (parametry `ref`) przechodzą wyłącznie elementy `app="memory"` jako `memory_refs` (`nexus:memory:item:<id>`, `nexus:memory:project:<id>`); obiekty pozostałych aplikacji pobierają konektory (`architektura-memory.md` D-26).
+
+| Postać w opracowaniu | Postać wspólna |
+|---|---|
+| `architektura-ai.md` `{type:"cloud_file", ref}` | `{app:"cloud", type:"file", id}` |
+| `architektura-ai.md` `{type:"page", url, title}` (rozszerzenie, panel osadzony, Android) | `{app:"ai", type:"page", id:"<sha256 adresu>", content:{url,title,text}}` (W-02) |
+| `architektura-ai.md` `{ref:"nexus:ai:page:<sha256>", url, title, content}` | `{app:"ai", type:"page", id:"<sha256>", content:{url,title,text:content}}` |
+| panel boczny Nexus One | `{app:"one", type:"page", id:"<sha256 adresu>", content:{url,title,text}}` |
+| `architektura-memory.md` `nexus:memory:item:<id>` w `memory_refs` | `{app:"memory", type:"item", id}` (i odwrotnie przy wywołaniu `/context`) |
+| `architektura-ai.md` `{type:"memory_collection", id}` | `{app:"memory", type:"project", id}` |
+| `architektura-ai.md` `{type:"memory_items", ids}` | po jednym `{app:"memory", type:"item", id}` na element |
+| `architektura-memory.md` `{app:"mail", type:"message", id, version}` | bez zmian |
+| `architektura-workspace.md` `{type:"workspace.code_session", id}` | `{app:"workspace", type:"code_session", id}` |
+| `architektura-builder.md` `builder:site:<id>`, `builder:template:<ref>` | `{app:"builder", type:"site", id}`, `{app:"builder", type:"template", id}` |
+| `architektura-agent-nexus.md` v1 `{"ref":"nexus:<app>:<type>:<id>", …}` | przyjmowane na wejściu i normalizowane; w odpowiedziach API i zdarzeniach wyłącznie postać obiektowa |
+
+Typy dozwolone na aplikację publikuje `GET /api/agent/v1/extension-points` (pole `context_types[]`) i schemat JSON w OpenAPI `nexus-agent`; nieznana para `app:type` → 422 `walidacja` (`code` = `unknown_context_type`).
+
+### 7.3 Zdarzenia SSE przebiegu
+
+Mechanizm bez zmian względem `api/runs.py`: źródłem prawdy jest tabela `agent.run_events` (identyfikator rosnący = `id:` SSE), Valkey tylko budzi strumień (`events.py`, kanał `nexus:run:<id>`), bez Valkey — odpytywanie bazy co 0,25 s; `retry: 2000`, komentarz `: keepalive` co 15 s, paczki po 500 zdarzeń, strumień zamyka się po zdarzeniu końcowym. Nowe: strumień zamyka się z `event: auth.expired`, gdy wygasa token, a klient wznawia z nowym tokenem i `Last-Event-ID` (dziś „otwarty strumień SSE nie wygasa z tokenem” — `integracja-nexus.md` rozdz. 7).
+
+| Zdarzenie v1 | Dzisiejsza nazwa | Dane | Uwagi |
+|---|---|---|---|
+| `run.accepted` | — (nowe) | `run_id` | przyjęcie; bez pozycji w kolejce (kolejki nie ma) |
+| `run.started` | `run.started` | `mode` | |
+| `text.block` | `text.block` | `parent_tool_use_id?` | początek bloku tekstu (także podagenta) |
+| `text.delta` | `text.delta` | `text`, `parent_tool_use_id?` | |
+| `thinking.delta` | `thinking.delta` | `text` | |
+| `tool.pending` | `tool.pending` | `name` | |
+| `tool.started` | `tool.started` | `tool_use_id`, `name`, `input_preview`, `parent_tool_use_id?` | podagent ma `name="podagent"` |
+| `tool.progress` | `tool.progress` | `tool_use_id`, `text` | |
+| `tool.finished` | `tool.finished` | `tool_use_id`, `status`, `summary`, `output_file_refs[]`, `duration_ms` | |
+| `message.accepted` | `dopisek.odebrany` | `message_id` | dopisek trafił do CLI |
+| `interaction.requested` | zdarzenie `zaznaczenie` z `ask_user_selection`; dla `approval` — dziś zapis w `biuro_oczekujace` bez zdarzenia | `interaction_id`, `kind` (`selection`, `question`, `choice`, `approval`), `blocking` (`true` dla trzech pierwszych, `false` dla `approval`), `payload` (dla `selection`: `file_ref`, `media` `image`/`video`, `prompt`; dla `approval`: `action`, `target_app`, `summary` ≤ 300 znaków bez treści), `expires_at` | odpowiedź przez `POST …/interactions/{id}`; zdarzenia `selection.requested` (`architektura-ai.md`) i `pending_action.created` (poprzednia wersja) nie powstają |
+| `interaction.resolved` | — (nowe) | `interaction_id`, `status` (`answered`, `approved`, `rejected`, `executed`, `failed`, `cancelled`, `expired`) | zamyka kartę w innych kartach przeglądarki |
+| `context.denied` | — (nowe) | `denied_refs[]` (`{app,type,id,reason}`), `grant_request_id?` | z odpowiedzi `/context` (`architektura-memory.md`); karta prośby o zgodę |
+| `notice` | `notice` | `text`, `code` | np. streszczenie zamiast zapisu sesji (`history_digest`), przełączenie konta (`account_switched`, bez nazwy konta), brak Memory (`memory_unavailable`) |
+| `run.completed` | `run.completed` | `usage`, `credits_charged`, `balance` | końcowe |
+| `run.failed` | `run.failed` | `error_code`, `end_reason` (w tym `credit_limit`), `message`, `usage`, `credits_charged` | końcowe |
+| `run.cancelled` | `run.cancelled` | `usage`, `credits_charged` | końcowe |
+
+Strumień zadania (`GET /api/agent/v1/tasks/{task_id}/events`, ten sam mechanizm `Last-Event-ID` na tabeli `agent.task_events`): `task.accepted`, `task.started` (`attempt`), `task.step_started` (`step_id`, `program`), `task.progress` (`step_id`, `progress` 0–1, `text` — z wiersza `POSTEP` programu, wzorzec `transkrypcja_proces.py`), `task.step_finished` (`step_id`, `exit_code`, `duration_ms`), `task.completed` (`output_file_refs[]`, `usage`, `provenance`), `task.failed` (`error_code`, `step_id`), `task.cancelled`.
+
+### 7.4 Zdarzenia na szynie (r04) — `agent.*`
+
+Koperta według rozstrzygnięcia wiążącego 1 (`architektura-nexus.md` rozdz. 10.4): `id`, `type`, `data_version`, `source` (`nexus-agent/api` albo `nexus-agent/worker` — proces, który zapisał zdarzenie), `subject` (`sub` konta), `time`, `request_id`, `data`; `run_id`, `org_id` i `traceparent` przenoszone w `data`. Publikacja przez tabelę `agent.event_outbox` (zapis w tej samej transakcji co zmiana stanu, wysyłka do Valkey Streams przez proces roboczy) — zastępuje dzisiejszy kanał `nexus:run-finished` (`events.py:25`) używany przez Web Push.
+
+| Typ | Kiedy | `data` | Odbiorcy |
+|---|---|---|---|
+| `agent.run.accepted` | zapis przebiegu | `conversation_id`, `source_app`, `mode`, `parent_run_id`, `agent_definition_id`, `agent_version_id`, `automation_run_id`, `browser_task_id` | `memory` (dziennik), `agents`, r12 |
+| `agent.run.started` | start przez proces roboczy | `attempt`, `start_s` | r12 |
+| `agent.run.resumed` | wznowienie po restarcie procesu roboczego (ta sama sesja CLI, nowy segment) | `attempt`, `reason` (`worker_restart`) | r12 |
+| `agent.run.completed` | koniec `done` | `conversation_id`, `source_app`, `incognito`, `usage`, `credits_charged` (bez tytułu i treści — `notifier` składa tekst z szablonu) | `notifier` (r07), `memory` (zapis rozmowy do pamięci), `nexus-billing` |
+| `agent.run.failed` | koniec `failed` | `error_code`, `end_reason` (`credits`, `plan_cap`, `idle`, `timeout`, `sandbox_unavailable`, `capacity`, `cli_error`, `internal`) | r07, r12 |
+| `agent.run.cancelled` | koniec `cancelled` | `usage`, `credits_charged` | r07 |
+| `agent.task.accepted`, `agent.task.started` | przyjęcie i start zadania | `task_id`, `kind`, `job_type`, `job_type_version`, `source_service`, `subject_id` (np. `render_id`, `build_id` usługi) | usługa zlecająca |
+| `agent.task.progressed` | postęp (najwyżej 1 na 5 s na zadanie) | `task_id`, `kind`, `job_type`, `step_id`, `progress` | usługa zlecająca |
+| `agent.task.completed` / `agent.task.failed` / `agent.task.cancelled` | koniec zadania w tle | `task_id`, `kind`, `job_type`, `job_type_version`, `source_service`, `subject_id`, `output_file_refs[]`, `usage`, `provenance`, `error_code` | usługa zlecająca, r07; **zastępuje** nazwy `agent.job.*` z `architektura-studio.md` i `architektura-video.md` (`architektura-studio.md` rozdz. 4.4, `architektura-video.md` rozdz. „Zdarzenia”) |
+| `agent.interaction.requested` | prośba do użytkownika (blokująca w trakcie pracy w tle albo `approval`) | `interaction_id`, `kind`, `action` (dla `approval`), `target_app` | r07 (powiadomienie), aplikacja docelowa (karta zatwierdzenia) |
+| `agent.interaction.resolved` | rozstrzygnięcie albo wygaśnięcie prośby; dla `approval` także wynik wykonania | `interaction_id`, `kind`, `action`, `status` | aplikacja docelowa (odświeżenie), r07 |
+| `agent.usage.reported` | potwierdzenie raportu zużycia | `segment_id`, `credits`, `billing_usage_id` | r12 (raport marży) |
+| `agent.cli_account.cooled_down` | przerwa konta CLI | `account_id`, `reason`, `until` | r12, panel operatora |
+| `agent.conversation.deleted` | usunięcie rozmowy | `conversation_id` | `memory` |
+
+Odbierane — nazwy ze słownika fundamentu (`architektura-nexus.md` rozdz. 10.4, rozstrzygnięcia wiążące 3–5), z `architektura-wallet.md` (zdarzenia kredytów) i z `architektura-memory.md`. Usunięcie konta (rozstrzygnięcie wiążące 4, `architektura-nexus.md` 9.4): `nexus-identity` najpierw synchronicznie woła `/api/agent/v1/internal/accounts/{sub}/stop-runs` (krok 2 procedury); potem `nexus-agent` jako konsument `identity.account.deleted` usuwa dane i potwierdza `POST /api/identity/v1/internal/deletions/{sub}/receipts/agent` — rozdz. 7.2. `nexus-agent` jest zarejestrowany jako odbiorca w tabeli `deletion_consumers` modułu `deletion/` `nexus-identity` (wiersz w rozdz. 15). Nazwy wycofane wymienia wyłącznie `architektura-nexus.md` rozdz. 10.4.
+
+| Zdarzenie | Wydawca | Reakcja `nexus-agent` |
+|---|---|---|
+| `billing.entitlements.changed` | `nexus-billing` (`architektura-platnosci.md` część U) | unieważnienie pamięci podręcznej uprawnień konta (`data.version`); przy `active=false` — trwające przebiegi kończą bieżącą turę, nowe → 402 `wymagany-premium` (`reason` = `subscription_ended`) |
+| `billing.credits.low` | `nexus-billing` | SSE `notice` `credits_low` w trwających przebiegach konta |
+| `billing.credits.exhausted` | `nexus-billing` (`architektura-wallet.md`) | strażnik kończy przebiegi konta `end_reason=credits` bez czekania na odpytanie salda |
+| `billing.credits.topped_up` | `nexus-billing` (`architektura-wallet.md`) | wznowienie przebiegów zatrzymanych z braku kredytów w ostatnich 24 h (`sesja_po_kredytach_h`) |
+| `memory.grant.revoked`, `memory.grant.expired` | `nexus-memory` | unieważnienie pamięci podręcznej `/grants/check` (60 s) i tokenów delegowanych przebiegu; konektory przestają używać zgody |
+| `memory.cli_session.snapshotted` | `nexus-memory` | zapis `snapshot_id` i `sha256` ostatniej migawki w `agent.conversations` (pominięcie wysyłki tej samej sumy) |
+| `memory.cli_session.deleted` | `nexus-memory` (użytkownik usunął migawki) | wyzerowanie `last_snapshot_id`; zapis lokalny zostaje (należy do rozmowy) |
+| `memory.tenant.purged` | `nexus-memory` (90. dzień po utracie Premium, `solutions/13-r13.md` rozdz. 9.4) | skasowanie lokalnych zapisów sesji CLI konta (`architektura-memory.md` Z-A1); dane schematu `agent` usuwa ta sama funkcja co przy usunięciu konta, w zakresie danych usługi |
+| `identity.session.revoked` | `nexus-identity` | zamknięcie otwartych strumieni SSE sesji zdarzeniem `auth.expired` |
+| `identity.account.deleted` | `nexus-identity` (`architektura-nexus.md` 9.4) | usunięcie danych konta (rozdz. 7.2, wiersz „konsument `identity.account.deleted`”) i potwierdzenie `POST /api/identity/v1/internal/deletions/{sub}/receipts/agent` |
+| `identity.account.export_requested` | `nexus-identity` (rozstrzygnięcie wiążące 5) | budowa części eksportu, gdy `agent` jest w `required_parts`: `agent/conversations/<conversation_id>.json` i `.md` (bez incognito), `agent/runs.json` (lista przebiegów i zadań z kosztem, bez `run_events`); zapis części `PUT /api/identity/v1/internal/exports/{id}/parts/agent` (ZIP, nagłówek `Repr-Digest: sha-256=…`, termin 72 h); stan części widzi `nexus-identity` po odpowiedzi na `PUT` (bez zdarzenia na szynie) |
+
+### 7.5 Podagenci w przebiegu
+
+- Mechanizm: narzędzie CLI `Agent`/`Task` z typem `pomocnik` (`runner.agent_definitions`, `SUBAGENT_TYPE`), bez zmiany modelu i bez izolacji (`AGENT_DENY = ["Agent(model:*)", "Agent(isolation:*)"]`), z tymi samymi narzędziami MCP co przebieg; limit `agenci_max_podagentow = 15` (`config.py`).
+- Docelowo przebieg z `agent_definition_id` (i opcjonalnie `agent_version_id`) pobiera profil z `GET /api/agents/v1/internal/profiles?refs=&user_id=&run_id=` (`architektura-agents.md` rozdz. 4.1a; token usługi `nexus-agent`, zakres `nexus.agents.internal`) przed rezerwacją kredytów i uruchamia CLI z instrukcją profilu jako instrukcją systemową; `subagents_enabled=false` wyłącza narzędzie `Agent`/`Task`; definicje podagentów z `subagent_definition_ids` pobierane tą samą trasą (do 16 pozycji `refs`) i dołączane do `--agents` obok `pomocnik`. Profil nie jest używany z pamięci podręcznej starszej niż 60 s (`architektura-agents.md`); nadania `data_scopes` mogą zostać cofnięte.
+- Podagent nie jest osobnym przebiegiem: jego tekst i narzędzia idą tym samym strumieniem SSE z `parent_tool_use_id`, zużycie wlicza się do przebiegu nadrzędnego.
+- Osobny przebieg potomny (`parent_run_id`) służy automatyzacjom `nexus-agents` i zadaniom długim; ma własny SSE, rozliczenie i zdarzenia, a przebieg nadrzędny dostaje `tool.finished` z odwołaniem do `run_id` potomnego.
+
+### 7.6 Raportowanie zużycia kredytów do `nexus-billing`
+
+Dziś: `kredyty.sprawdz_przed_zleceniem` (próg `PROG_ZLECENIA = 1`) przy wysłaniu wiadomości, `kredyty.koszt_przebiegu(usage, narzędzia)` z tabelą `KOSZT_NARZEDZI` i `kredyty.obciaz` po zakończeniu, w tej samej bazie. Docelowo `nexus-agent` nie liczy salda — pyta i raportuje:
+
+| Chwila | Wywołanie `nexus-billing` (r03) | Skutek |
+|---|---|---|
+| `POST /runs`, `POST /tasks` | jedna rezerwacja `POST /api/billing/v1/internal/credit-reservations` `{sub, service, estimate, run_id}` (`architektura-nexus.md` 6.4): zajmuje kredyty; odpowiedź `reservation_id` albo 402 `brak-kredytow`; odnawianie `…/{reservation_id}/heartbeat` w trakcie przebiegu | zlecenie nie rusza bez rezerwacji; konto rozliczeniowe = konto użytkownika (każde konto płaci za siebie); `credit_limit_per_run` ogranicza kwotę rezerwacji |
+| wywołanie narzędzia i koniec segmentu przebiegu (zakończenie, przełączenie konta, restart) | `POST /api/billing/v1/internal/credit-reservations/{reservation_id}/capture`: po każdym wywołaniu narzędzia `{run_id, tool_call_id, tool, machine_seconds}` z `Idempotency-Key: <run_id>:<tool_call_id>`; na koniec segmentu zużycie modelu `{run_id, segment_id, usage:{input_tokens, output_tokens, cache_read_input_tokens, num_turns}}` z `Idempotency-Key: <run_id>:<segment_id>` | koszt liczy `nexus-billing` (tabela kosztów przenosi się z `kredyty.py`); każde wywołanie narzędzia rozliczone raz — naprawa audytu ŚREDNI „Po wznowieniu koszt narzędzi naliczany ponownie” (audyt 06 nr 40) |
+| strażnik w trakcie przebiegu | `GET /api/billing/v1/internal/credit-balances/{sub}` co 60 s | zatrzymanie `end_reason=credits` (jak dziś `RunZatrzymany("kredyty")`) |
+| koniec przebiegu, odmowa bez piaskownicy, przebieg bez CLI (same polecenia „/”) | `POST /api/billing/v1/internal/credit-reservations/{reservation_id}/release` (zwolnienie reszty kredytów i miejsca) | przy odmowie i przebiegu bez CLI zero kosztu (jak dziś `odmowa or bez_cli`) |
+
+**Zasada naliczania przy błędzie (decyzja właściciela 04.10.2026):** kredyty liczą się za faktyczne zużycie do chwili przerwania — każdy żeton odczytany i wygenerowany przez model, każde wywołanie narzędzia i każda sekunda programu przed błędem — niezależnie od przyczyny (błąd użytkownika, narzędzia, modelu, platformy, przekroczenie czasu, anulowanie). Ostatni segment przerwany błędem raportuje `capture` z `usage` odczytanym do chwili błędu (`end_reason` w kluczu, `Idempotency-Key: <run_id>:<segment_id>`), dopiero potem `release` reszty rezerwacji. Zużycie 0 jest tylko wtedy, gdy praca nie ruszyła (`capacity`, `sandbox_unavailable`, `agents_unavailable`, odmowa przed startem CLI).
+
+Brak odpowiedzi `nexus-billing` przy raporcie: wpis w `agent.event_outbox` ponawiany wykładniczo do skutku; przebieg zamyka się niezależnie (dziś `except Exception` w `runner.py:1532` tylko loguje — zgubione naliczenie).
+
+## 8. Zadania w tle i programy serwera
+
+
+### 8.1 Rodzaje zadań — zamknięta lista `kind` (rozstrzygnięcie dla wszystkich usług)
+
+Rozstrzygnięcie: `kind` jest zamkniętą listą czterech wartości. Wszystkie rodzaje pracy nazwane w opracowaniach usług (`builder.site.build`, `studio.<operacja>`, `media.render`, `media.probe`, `media.preview`, `media.operation`, `audio.speech`, `audio.transcribe`, `ai.cutout_mask`) są zadaniami **`kind=program`** (jeden program albo `steps[]`) z listą dozwoloną usługi; nazwa pracy w usłudze przechodzi jako etykieta `job_type` (do metryk, rozliczenia, wagi procesora i audytu), nie jako nowy rodzaj. Zgodne z `architektura-builder.md` rozdz. 8 (rozszerzenie `payload`, bez nowego rodzaju), `architektura-studio.md` rozdz. 4.3 (D-16: brak szablonów `studio.*` w `nexus-agent`) i `architektura-audio.md` U1 (nazwy `media.*`/`audio.*` wewnętrzne w schemacie `media`). Wycofuje to rejestr `nexus_agent.task_kinds` z rozdz. 2 — grupa punktów wejścia nie powstaje.
+
+| `kind` | Zlecający | `payload` | Wykonanie |
+|---|---|---|---|
+| `agent_run` | wewnętrznie przy `POST /runs` | `run_id` | przebieg CLI (rozdz. 3) |
+| `program` | usługi Premium (`builder`, `studio`, `video`, `audio`, `ai`) | `JobSpec` (rozdz. 8.2); skrót jednoprogramowy w kształcie `UruchomInput` z `tools/programy.py:638` (`program`, `args[]`, `input_file_refs[]`, `text_files{}` ≤ 200 000 znaków, `output_patterns[]`, `as_zip`, `limit_s`, `site_id?`, `project_id?`) = `JobSpec` z jednym krokiem | piaskownica bwrap + pośrednik sieci (albo bez sieci) + jednostka przejściowa; bez wymogu `program_instrukcja` (dziś `opis_przed_uzyciem=False` dla modułów okna); każdy program kroku musi mieć wpis w `agent.service_program_allowlist` dla `source_service` |
+| `tool` | moduły okna usług (dziś `tworczy/zadania.py:start_tool_job`): `ai` (`ocr_documents`, `enhance_document_scan`, `convert_documents`, `write_document`, `translate_document`, `translate_text`, `quick_action`, `inspect_files`), `audio` (`transcribe_audio`); narzędzia obrazu Studio nie przechodzą na `kind=tool` (`architektura-studio.md` D-18) | `tool`, `arguments` | narzędzie z rejestru w kontekście zadania (także `visibility=task_only`); wywołanie modelu przez `ToolContext.complete` (rozdz. 6.1); zamiast puli wątków API (audyt WYSOKI) |
+| `vm_session` | `workspace`, `builder` | `zone` (`windows`, `android`, `linux`), `operations[]` | narzędzie `srodowisko` przez `danaco-srodowisko` |
+
+| Praca nazwana w opracowaniu | Opracowanie | Postać zadania `nexus-agent` | `job_type` | Limit czasu | Na wynik czeka użytkownik (`interactive`) | Sieć |
+|---|---|---|---|---|---|---|
+| polecenie terminala, klon repozytorium (`code.command`, `code.clone` z wersji 1 `architektura-workspace.md`) | `architektura-workspace.md` rozdz. 2.1 (D5, wersja 2) | **poza `nexus-agent`**: procesy `nexus-workspace` uruchamiają `bwrap` przez bibliotekę `nexus_agent_sandbox` (rozdz. 2, pakiet `packages/sandbox`) | — | 600 s (`RuntimeMaxSec` jednostki `nexus-workspace-*`) | nie dotyczy | pośrednik (klon) |
+| budowa strony Web Kit | `architektura-builder.md` rozdz. 8 | `program`, kroki `pnpm install --offline`, `pnpm astro build`; `site_mode=build`, `site_output_dir=dist`, wywołanie zwrotne `PUT /api/builder/v1/internal/builds/{build_id}/artifact` (`tar.zst`) | `builder.site.build` | 900 s | nie | brak |
+| operacje Studio (`studio.<operacja>@<wersja>`) | `architektura-studio.md` rozdz. 4.3 | `program` z `steps[]` ze zrzutu specyfikacji Studio (kroki `in_process` wykonuje Studio między zadaniami); rejestr i wersjonowanie specyfikacji w repozytorium `nexus-studio` (`operations/specs/<operacja>.yaml`, `spec_version`) | `studio.<operacja>`, `job_type_version` = `spec_version` | ≤ 3600 s | tak dla podglądu 512 px, inaczej nie | brak |
+| montaż i animacja | `architektura-video.md` | `program` z `steps[]` (`node`/`chrome` → `ffmpeg`, `manim` → `ffmpeg`) | `media.render` | ≤ 3600 s | nie | brak |
+| metadane klipu, fala dźwięku | `architektura-audio.md` | `program` (`ffprobe`, `audiowaveform`) | `media.probe` | 120 s | tak | brak |
+| klatka podglądu | `architektura-video.md` | `program` (`ffmpeg`) | `media.preview` | 120 s | tak | brak |
+| operacja na pliku (normalizacja, GIF, kadr, rozdzielenie ścieżek, muzyka) | `architektura-video.md` | `program` (jeden albo `steps[]`) | `media.operation` | ≤ 3600 s | nie | brak |
+| synteza mowy długiej | `architektura-audio.md` | `program` (`piper`, `python-lektor-*`) | `audio.speech` | ≤ 3600 s | nie | brak |
+| transkrypcja pliku | `architektura-audio.md` (D-A3) | `tool` `transcribe_audio` z pakietu `nexus_audio_agent_tools` albo `program` `python-mowa`/`whisperx` | `audio.transcribe` | **do 14 400 s** (4 h) | nie | brak |
+| maska wycinania | `architektura-ai.md` (`ai.10`) | `program` `sam3` | `ai.cutout_mask` | 600 s | tak | brak |
+| opis obrazu, obiekty z ramkami, pytanie o obraz | `architektura-ai.md` (`ai.11`) | `program` `florence2` albo `moondream` | `ai.describe_image` | 600 s | tak | brak |
+
+Wspólne: `status` (`starting`, `running`, `completed`, `failed`, `cancelled`), rezerwacja kredytów, wyniki zapisywane do Nexus Cloud w `Nexus/<Usługa>/` (lub `output_folder`) albo — dla `site_mode=build` — wyłącznie przez wywołanie zwrotne usługi; bez limitu równoczesnych zadań na użytkownika (zał. A.14 — limitem są kredyty; audyt NISKI „Limit zadań modułów twórczych blokuje wszystkie konta naraz” zamknięty brakiem wspólnego limitu); zadania w tabeli `agent.tasks`, start od razu jak przebiegi (rozdz. 8.3).
+
+### 8.2 `JobRequest` i `JobSpec` (wiele kroków programów)
+
+```json
+{
+  "kind": "program",
+  "job_type": "media.render",
+  "job_type_version": 3,
+  "source_service": "video",
+  "subject_id": "1f0c…",
+  "interactive": false,
+  "payload": {
+    "steps": [
+      {"id": "frames", "program": "node", "args": ["{input.plan}", "--out", "{out}"],
+       "inputs": ["source"], "text_files": {"plan.json": "…"}, "output_patterns": ["*.png"],
+       "limit_s": 1800, "heavy": false, "generative": false},
+      {"id": "encode", "program": "ffmpeg", "args": ["-framerate", "30", "-i", "{prev.frames.out}/%05d.png", "{out}/film.mp4"],
+       "inputs": ["prev:frames"], "output_patterns": ["*.mp4"], "limit_s": 1800, "heavy": false, "generative": false}
+    ],
+    "input_file_refs": [{"name": "source", "file_ref": "cloud:…"}],
+    "final": ["prev:encode"],
+    "as_zip": false,
+    "network": "none",
+    "site_mode": null, "site_output_dir": null,
+    "callback": null
+  },
+  "output_folder": "Nexus/Video/.prace/1f0c…/",
+  "billing": {"service": "video", "estimate_credits": 40, "units": {"output_s": 60}},
+  "limits": {"timeout_s": 3600}
+}
+```
+
+| Reguła | Ustalenie |
+|---|---|
+| Kroki | **1–20 kroków** (wymóg `architektura-video.md` U15) wykonywanych kolejno w jednym katalogu roboczym i jednej jednostce `nexus-agent-task-<task_id>`; niepowodzenie kroku kończy zadanie `failed` z `step_id`; `steps[]` zastępuje skrót jednoprogramowy (`architektura-studio.md` rozdz. 4.3); pliki pośrednie zostają w katalogu roboczym zadania i nie trafiają do Cloud. Uzasadnienie liczby 20: kroki dzielą jedną jednostkę przejściową i jeden limit `timeout_s`, więc liczba kroków nie zwiększa zużycia zasobów ponad limit zadania; łańcuchy `architektura-studio.md` (operacje Studio ze zrzutu specyfikacji) i `architektura-video.md` (klatki → kodowanie → miks dwuprzebiegowy → normalizacja → podgląd) mieszczą się w 20 z zapasem; powyżej 20 specyfikacja usługi dzieli pracę na zadania kontynuowane przez `parent_task_id` |
+| Podstawienia | wyłącznie `{input.<name>}`, `{prev.<id>.out}`, `{out}`, `{workdir}`, `{param.<nazwa>}` (wartości już zwalidowane przez usługę); bez powłoki — `sh`, `bash`, `python -c` nie mają wpisów list dozwolonych usług |
+| Limit czasu | `limit_s` kroku 10–3600; `limits.timeout_s` (suma) ≤ `max_timeout_s` z listy dozwolonej (domyślnie 3600, dla wpisów `audio`/`python-mowa`, `audio`/`whisperx` i `kind=tool` `transcribe_audio` — 14 400 s; `architektura-audio.md` U2); `RuntimeMaxSec` jednostki = `timeout_s` + 60 |
+| Ciężkie kroki | `heavy=true` tylko dla wpisów z `heavy_allowed`; krok startuje od razu we własnej jednostce z limitem pamięci ciężkiego modelu, bez wspólnej blokady `ciezki_model` — kilka ciężkich modeli działa równolegle |
+| Pochodzenie | po kroku z `generative=true` (albo rozpoznanym przez `pochodzenie.generatywny`) wykonawca uruchamia `provenance.oznacz` na jego wynikach |
+| Sieć | `network` ∈ {`none`, `proxy`}; `proxy` tylko, gdy wpis listy dozwolonej ma `network=proxy` (`architektura-video.md` rozdz. 11: `video`, `audio` bez sieci) |
+| Wynik | pliki z `final` do `output_folder` w Cloud (`output_file_refs[]`), albo `callback` (`PUT` na trasę wewnętrzną usługi tokenem usługi `nexus-agent`, archiwum `tar.zst`) |
+| Rozliczenie | `billing.service` i `billing.units` przekazywane do rezerwacji i raportu (`architektura-video.md` U4, `architektura-studio.md` U-04); `estimate_credits` ≤ saldo, inaczej 402 |
+| Kontynuacja bez tokenu użytkownika | `POST /api/agent/v1/internal/tasks` dla tokenu usługi (`client_credentials`, zakres `nexus.agent.internal`) z `on_behalf_of_user_id` i `parent_task_id` — przyjmowane, gdy `parent_task_id` należy do tego samego użytkownika i usługi i zakończył się ≤ 10 min wcześniej (`architektura-studio.md` U-02) |
+| Idempotencja | `Idempotency-Key` (np. `<render_id>:<step_id>:<attempt>`), 24 h |
+
+### 8.3 Start bez kolejki i pojemność serwera (decyzja właściciela 04.10.2026)
+
+Przebiegi i zadania nie czekają w kolejce. Nie ma klas priorytetu, pozycji w kolejce, starzenia, podziału miejsc między konta ani limitu liczby prac konta w toku (zał. A.14 — limitem są kredyty).
+
+| Element | Ustalenie |
+|---|---|
+| Start | przyjęcie (`POST /runs`, `POST /tasks`) zapisuje wiersz w stanie `starting` i budzi proces roboczy (`NOTIFY nexus_agent_start`); proces roboczy od razu uruchamia jednostkę przejściową (`nexus-agent-run-*`, `nexus-agent-task-*`) i ustawia `running`; czas od przyjęcia do startu ≤ 1 s (p99) |
+| Liczba prac naraz | bez stałej liczby miejsc procesu roboczego i bez limitu na konto klienta albo konto CLI; każda praca ma własną jednostkę z limitami z rozdz. 8.6 |
+| Podział procesora | gdy prac jest więcej niż rdzeni, wszystkie działają równocześnie i dzielą procesor przez wagi `CPUWeight` jednostek: praca, na którą czeka użytkownik (przebieg z tokenu użytkownika, zadanie z `interactive=true` — `media.probe`, `media.preview`, `ai.cutout_mask`, `ai.describe_image`, podgląd Studio), ma wagę 400, automatyzacje 200, pozostałe zadania 100; nikt nie czeka na start, praca w tle najwyżej zwalnia |
+| Pamięć | suma `MemoryMax` jednostek ograniczona plasterkiem `nexus-agent-runs.slice` (pamięć serwera − rezerwa usług); przed startem proces roboczy sprawdza, czy wolna pamięć plasterka mieści limit pracy |
+| Brak pojemności | gdy pamięć plasterka nie mieści nowej pracy albo żadne konto CLI nie jest aktywne: przebieg lub zadanie kończy się od razu `failed` z `end_reason=capacity` (praca nie ruszyła, więc nie ma zużycia do naliczenia), z komunikatem „Nie udało się uruchomić zadania. Spróbuj ponownie za chwilę.” (bez wskazywania przyczyny klientowi) i alertem operatora; praca nie jest odkładana do kolejki |
+| Zapobieganie brakowi pojemności | alert operatora przy zajętości pamięci plasterka ≥ 70% przez 5 min i przy < 2 aktywnych kontach CLI; tygodniowy raport szczytowej zajętości w panelu operatora (`platforma.E19`); dołożenie pamięci serwera albo kont CLI — decyzja właściciela (plan główny D20) |
+| Blokada rozmowy | jedna rozmowa ma najwyżej jeden przebieg w toku (unikalny indeks `running`); kolejna wiadomość w tej rozmowie dołącza do trwającego przebiegu jako dopisek, nie czeka |
+
+### 8.4 `agent.service_program_allowlist`
+
+Lista ładowana przy wdrożeniu z plików `allowlist/<service>.yaml` w artefaktach usług przypiętych w manifeście budowy głównej `nexus-home` (`architektura-studio.md` U-01); polecenie `nexus-agent-admin allowlist sync --manifest <plik>` zastępuje wiersze usługi w jednej transakcji; zmiana listy = nowe wydanie usługi. Program spoza listy → 403 `brak-uprawnien` (`reason` = `program_not_allowed`) z polami `program`; program nieistniejący w katalogu `/danaco/programy` → wiersz odrzucony przy synchronizacji (`/health/ready` 503).
+
+| `service` | Programy (`program`, wzorzec `*` na końcu dozwolony) | `heavy_allowed` | `network` | `max_timeout_s` | Źródło |
+|---|---|---|---|---|---|
+| `agent-nexus` (narzędzie `run_program` w przebiegu) | `*` poza `programy_serwera.UKRYTE` i `NIEURUCHAMIALNE`; wymagany opis (`program_instrukcja`) | tak (wg `CIEZKIE`) | `proxy` | 3600 | `tools/programy.py` |
+| `ai` | `sam3`, `florence2`, `moondream` (`architektura-ai.md` W-03: przyjęte) | `sam3` (`florence2` i `moondream` bez `heavy`) | `none` | 600 | `architektura-ai.md` `ai.10`, `ai.11`; `rejestr/ai.json`, `rejestr/wideo.json` |
+| `builder` | `pnpm` | nie | `none` | 900 | `architektura-builder.md` rozdz. 8 |
+| `studio` | `rembg`, `transparent-background`, `pymatting`, `realesrgan`, `iopaint`, `danaco-twarze`, `sd-cpp`, `sd-cpp-serwer`, `ocena-estetyki`, `magick`, `potrace`, `python-druk`, `svgo`, `svglint`, `resvg`, `inkscape`, `rsvg-convert`, `collink`, `tificc`, `transicc`, `scribus`, `okolors`, `pastel`, `apca-kontrast`, `python-kolor`, `kroje-szukaj`, `pyftsubset`, `hb-view`, `python-brand-yml`, `favicons`, `pwa-asset-generator`, `oslllo-svg-fixer`, `fantasticon`, `svg-sprite`, `qr-marka`, `segno`, `logo3d`, `mockup`, `exiftool`, `c2patool`, `cjpegli`, `mozjpeg-cjpeg`, `cwebp`, `avifenc`, `cjxl`, `oxipng`, `pngquant`, `vips` | `rembg`, `transparent-background`, `realesrgan`, `iopaint`, `sd-cpp`, `sd-cpp-serwer`, `danaco-twarze`, `logo3d`, `mockup`, `ocena-estetyki` | `none` | 3600 | `architektura-studio.md` rozdz. 6, `allowlist/studio.yaml`; wykluczone: `flux-kontext`, `colormind`, `vectorizer-ai` |
+| `video` | `ffprobe`, `ffmpeg`, `node`, `chrome`, `manim`, `anim-klatki`, `lottie-convert`, `glaxnimate`, `python-lottie`, `verthor`, `gifski`, `ffmpeg-quality-metrics`, `MP4Box`, `shaka-packager`, `audiowaveform`; etap 2: `melt`, `pycaps` | `pycaps` (etap 2) | `none` | 3600 | `architektura-video.md` rozdz. „Programy”; wykluczone do decyzji licencyjnej: `remotion`, `hyperframes` (D-V6) |
+| `audio` | `piper`, `python-lektor-lekkie`, `python-lektor-chatterbox`, `python-lektor-voxcpm`, `python-lektor-f5`, `python-mowa`, `whisperx`, `ffmpeg`, `ffmpeg-normalize`, `sox`, `opusenc`, `lame`, `flac`, `deep-filter`, `demucs`, `python-stable-audio`, `acestep-ace-lm`, `acestep-ace-synth`, `aubio`, `audiowaveform`, `rubberband`, `tone-render` | `python-lektor-*`, `whisperx`, `demucs`, `python-stable-audio`, `acestep-*` | `none` | 3600; `python-mowa`, `whisperx`: 14 400 | `architektura-audio.md` rozdz. „Silniki audio”; wykluczony `lektor-omnivoice` |
+| `workspace`, `memory`, `agents` | brak wpisów (praca kodu w procesach `nexus-workspace` przez `nexus_agent_sandbox`; maszyny przez `kind=vm_session`) | — | — | — | `architektura-workspace.md` D5 |
+
+### 8.5 Programy serwera `/danaco/programy`
+
+| Warstwa | Dziś (kod) | Docelowo |
+|---|---|---|
+| Katalog | `katalog/rejestr/*.json` (15 dziedzin), `katalog/dzialy.json`, `katalog/skille/<id>/SKILL.md` z `indeks.json`, `katalog/maszyny.json`; czytane przy każdym przebiegu (`programy_serwera.py`), 1174 programy | bez zmian; odczyt wpisów pojedynczo z pominięciem i zalogowaniem błędnych (audyt ŚREDNI „Jeden błędny wpis zatrzymuje wszystkie przebiegi”); metryka `nexus_agent_program_catalog_errors` |
+| Wiedza agenta | 1) drzewo dziedzin w instrukcji serwera MCP (limit `LIMIT_OPISOW_MCP = 16_000` znaków); 2) `server_programs`; 3) `program_instrukcja`; `run_program` odrzuca program bez pobranego opisu (`oznacz_opisany`, `_wymagaj_opisu`), także wewnątrz skryptów powłoki | bez zmian |
+| Wywołanie | `run_program`: kopia plików do katalogu roboczego, `bwrap` z pośrednikiem, środowisko programów (`srodowisko_programow`, pamięć budów konta 6 GB), zbieranie wyłącznie zwykłych plików, limit wyników 1,5 GB / 40 plików | dodatkowo jednostka przejściowa i wyniki do Cloud |
+| Ciężkie modele | `ciezki_model` (`tools/common.py:190`): `flock` na jednym pliku (jeden ciężki model naraz, pozostałe czekają), rozpoznanie po wzorcach `CIEZKIE`, `SRODOWISKA_CIEZKIE`, `KATALOGI_CIEZKIE` | **blokada `flock` usunięta** (bez oczekiwania); rozpoznanie po tych samych wzorcach (także w `text_files` i w skryptach powłoki przez `polecenia_skryptu`) służy wyłącznie do nadania jednostce limitu pamięci ciężkiego modelu; metryka `nexus_agent_heavy_runs_active` |
+| Niedostępne | `programy_serwera.UKRYTE` (`claude`, `stalwart`, …), `NIEURUCHAMIALNE` | bez zmian |
+
+### 8.6 Limity jednostek przejściowych (wartości startowe, konfiguracja `nexus-agent`; wszystkie w `nexus-agent-runs.slice`)
+
+| Jednostka | `MemoryMax` | `CPUQuota` | `TasksMax` | `RuntimeMaxSec` |
+|---|---|---|---|---|
+| przebieg (`nexus-agent-run-*`), domyślnie | 4G (wg planu, `solutions/13-r13.md`) | 400% | 512 | limit czasu przebiegu z trybu i planu |
+| przebieg trybu `code` | 8G | 400% | 1024 | jw. |
+| zadanie `program` lekkie (`nexus-agent-task-*`) | 4G | 200% | 256 | `limits.timeout_s` + 60 |
+| zadanie `program` z krokiem `heavy` | 20G | 1600% | 512 | `limits.timeout_s` + 60 (do 14 460 s) |
+| zadanie `tool` | 4G | 200% | 256 | 3600 + 60 (`transcribe_audio`: 14 460) |
+
+### 8.7 Rejestr licencji modeli `modele.yaml` i bramka `sprawdz-licencje-modeli.py` (`solutions/13-r13.md` L1–L4, P23, `r13.28`)
+
+| Element | Ustalenie |
+|---|---|
+| Plik | `nexus-agent/modele.yaml` (wersjonowany z repozytorium, wydawany w artefakcie `nexus_agent`); wpis: `plik` (ścieżka w `/danaco/programy/modele/*`), `sha256`, `licencja` (SPDX albo nazwa), `commercial_ok` (domyślnie `false` dla nowych wpisów — L3), `zrodlo_karty`, `przeglad` (`data`, `kto`), opcjonalnie `warunek` (licencja ograniczona, np. Remotion), `programy[]` (nazwy programów z `/danaco/programy`, które z wag korzystają); schemat JSON `schemas/modele.schema.json` |
+| Bramka CI | `scripts/sprawdz-licencje-modeli.py` w bramce repozytorium `nexus-agent`: (1) walidacja `modele.yaml` schematem; (2) dla każdego pliku `allowlist/<service>.yaml` z manifestu budowy `nexus-home` i dla każdej specyfikacji kroków z klasą `model` (`generative=true` albo program w `CIEZKIE`) — każdy program odwołujący się do wag ma wpis z `commercial_ok=true`; (3) `--raport` wypisuje wpisy bez przeglądu; kod wyjścia ≠ 0 przy naruszeniu (przypadki wzorcowe L2: `flux-kontext`, `rembg` z `bria-rmbg`, `lektor-omnivoice` → kod ≠ 0) |
+| Kontrola w czasie wykonania | `programs/model_licenses.py`: przed krokiem z klasą `model` wykonawca liczy SHA-256 pliku wag (wynik w pamięci podręcznej po `inode` i `mtime`) i porównuje z `modele.yaml`; niezgodność albo `commercial_ok=false` → krok i zadanie `failed` z `error_code=model_license_blocked`, wpis `audit_log` `model_license.blocked` |
+| Oznaczanie wyników | krok końcowy każdego szablonu z klasą `model` — `provenance.oznacz` (rozdz. 5); szablon bez klasy `model` nie oznacza (L6) |
+| Publikacja | eksport `modele.yaml` → publiczny wykaz modeli i licencji na witrynie (`solutions/13-r13.md` L8, właściciel strony `witryna`) |
+| Test | `tests/piaskownica/test_szablony_generatywne_oznaczone.py` (P23): dla każdego szablonu z klasą `model` na danych testowych znacznik IPTC obecny; `sprawdz-licencje-modeli.py` kod 0 |
+
+## 9. Punkty rozszerzeń w aplikacjach Free
+
+
+### 9.1 Katalog działań Agenta w aplikacjach Free
+
+Źródłem katalogu są deklaracje aplikacji Free (`extensions/premium.json` każdej aplikacji, `architektura-nexus.md` zał. A.8). Agent Nexus nie dodaje punktów od siebie: rejestruje w `extensions.json` działania dla tych deklaracji, w których `premium_provider = agent`. Działania z innym dostawcą (`ai`, `memory`, `studio`, `agents`) rejestrują te usługi; wykonanie i tak przechodzi przez przebieg albo zadanie `nexus-agent`. Każde działanie wymaga `nexus_plan=premium` i `nexus_active=true`; zakres danych spoza obiektu wskazanego w punkcie nadaje zgoda w Nexus Memory (`architektura-memory.md`). „Zapis” oznacza zawsze propozycję zatwierdzaną przez użytkownika (rozdz. 9.2, wiersz „Zapisy”).
+
+| Aplikacja | `extension_id` | `free_behavior` | `premium_provider` | Zakresy (`required_scopes`) | Działanie Agenta |
+|---|---|---|---|---|---|
+| Mail | `mail.compose.draft_assist` | `teaser` | `agent` | `nexus.agent`, `nexus.mail.write` | szkic albo poprawa tonu w edytorze; zapis jako szkic |
+| Mail | `mail.thread.summarize` | `teaser` | `agent` | `nexus.agent`, `nexus.mail.read` | streszczenie wątku |
+| Mail | `mail.message.reply_draft` | `teaser` | `agent` | `nexus.agent`, `nexus.mail.write` | szkic odpowiedzi; wysłanie tylko przez prośbę `approval` (`mail.send`) |
+| Mail | `mail.message.extract_actions` | `hidden` | `agent` | `nexus.agent`, `nexus.mail.read`, `nexus.calendar.write` | terminy i zadania z wiadomości jako propozycje w kalendarzu |
+| Mail | `mail.inbox.prioritize` | `hidden` | `agent` | `nexus.agent`, `nexus.mail.read` | zadanie w tle: kolejność ważności skrzynki |
+| One | `one.newtab.ask` | `hidden` | `agent` | `nexus.agent` | rozmowa z agentem od pustej karty |
+| One | `one.sidebar.agent` | `teaser` | `agent` | `nexus.agent` | panel boczny: pytania o stronę (`one:page` z `content`) |
+| One | `one.page.ask` | `hidden` | `agent` | `nexus.agent` | pytanie o zaznaczenie lub stronę z menu kontekstowego |
+| One | `one.page.selection_bar` | `hidden` | `agent` | `nexus.agent` | wyjaśnienie zaznaczenia z paska zaznaczenia |
+| One | `one.page.translate` | `hidden` | `agent` | `nexus.agent` | tłumaczenie strony |
+| One | `one.page.summarize` | `hidden` | `agent` | `nexus.agent` | streszczenie strony |
+| One | `one.search.answer` | `hidden` | `agent` | `nexus.agent` | odpowiedź nad wynikami wyszukiwania |
+| One | `one.browser.actor` | `hidden` | `agents` | `nexus.agent`, `nexus.agents` | działania w karcie przeglądarki (`architektura-agents.md`); przebieg z `browser_task_id` |
+| Cloud | `cloud.file.summarize` | `teaser` | `ai` | `nexus.agent`, `nexus.cloud.read` | streszczenie pliku (tryb `documents`) |
+| Cloud | `cloud.file.ask` | `teaser` | `agent` | `nexus.agent`, `nexus.cloud.read` | pytania o plik |
+| Cloud | `cloud.file.send_to_agent` | `teaser` | `agent` | `nexus.agent`, `nexus.cloud.read` | przekazanie pliku do rozmowy w Nexus AI |
+| Cloud | `cloud.folder.ask` | `teaser` | `agent` | `nexus.agent`, `nexus.cloud.read` | pytania o zawartość folderu |
+| Cloud | `cloud.file.extract_text` | `hidden` | `ai` | `nexus.agent`, `nexus.cloud.write` | tekst z dokumentu lub skanu jako nowy plik obok |
+| Cloud | `cloud.image.edit_assist` | `hidden` | `studio` | `nexus.agent`, `nexus.cloud.write` | edycja obrazu (narzędzie `studio_render`, `architektura-studio.md` U-05) |
+| Photos | `photos.library.search_by_content` | `teaser` | `memory` | `nexus.agent`, `nexus.photos.read` | wyszukiwanie zdjęć po treści |
+| Photos | `photos.album.auto_create` | `teaser` | `agent` | `nexus.agent`, `nexus.photos.write` | propozycja albumu z okresu |
+| Photos | `photos.people.group_faces` | `hidden` | `studio` | `nexus.agent`, `nexus.photos.read` | grupowanie twarzy |
+| Photos | `photos.photo.describe` | `hidden` | `ai` | `nexus.agent`, `nexus.photos.read` | opis zdjęcia (`describe_image`) |
+| Photos | `photos.photo.enhance` | `teaser` | `studio` | `nexus.agent`, `nexus.photos.write`, `nexus.cloud.write` | retusz i usunięcie tła; wynik jako nowa wersja w Cloud |
+| Calendar | `calendar.event.schedule_assist` | `teaser` | `agent` | `nexus.agent`, `nexus.calendar.write` | propozycja terminu spotkania |
+| Calendar | `calendar.week.plan_assist` | `hidden` | `agent` | `nexus.agent`, `nexus.calendar.write` | plan tygodnia jako propozycje wydarzeń i zadań |
+| Calendar | `calendar.event.prepare_brief` | `hidden` | `agent` | `nexus.agent`, `nexus.calendar.read` | przygotowanie do spotkania |
+| Calendar | `calendar.task.plan_day` | `teaser` | `agent` | `nexus.agent`, `nexus.calendar.write` | plan dnia z zadań |
+| Calendar | `calendar.note.summarize` | `teaser` | `agent` | `nexus.agent`, `nexus.calendar.read` | streszczenie notatki |
+| Calendar | `calendar.note.extract_tasks` | `hidden` | `agent` | `nexus.agent`, `nexus.calendar.write` | zadania z notatki jako propozycje |
+| Calendar | `calendar.event.delete_approval` | `hidden` | `agent` | `nexus.agent`, `nexus.calendar.write` | karta zatwierdzenia prośby `approval` z `action=calendar.delete` |
+| Contacts | `contacts.contact.enrich` | `teaser` | `agent` | `nexus.agent`, `nexus.contacts.write`, `nexus.mail.read` | uzupełnienie karty z poczty jako propozycja |
+| Contacts | `contacts.duplicates.resolve_assist` | `hidden` | `agent` | `nexus.agent`, `nexus.contacts.write` | propozycja scalenia; scalenie tylko przez prośbę `approval` (`contacts.merge`) |
+| Contacts | `contacts.group.suggest` | `hidden` | `agent` | `nexus.agent`, `nexus.contacts.write` | propozycje grup |
+| Contacts | `contacts.contact.relationship_brief` | `teaser` | `agent` | `nexus.agent`, `nexus.contacts.read`, `nexus.mail.read`, `nexus.calendar.read` | historia kontaktu z poczty i kalendarza |
+| Password | `password.audit.explain` | `teaser` | `agent` | `nexus.agent` | wyjaśnienie ryzyka na licznikach kontroli przekazanych w `data` slotu (bez nazw wpisów, adresów i haseł) |
+| Password | `password.audit.change_plan` | `hidden` | `agent` | `nexus.agent`, `nexus.password.agent_shares` | plan zmian haseł z udziału `agent-shares` wskazanego przez użytkownika (domeny i kody problemów, bez haseł) |
+| Password | `password.generator.site_rules` | `hidden` | `agent` | `nexus.agent` | wymagania serwisu co do haseł; adres wpisuje użytkownik (`user_input`) |
+| Wallet | `wallet.spending.analyze` | `teaser` | `agent` | `nexus.agent`, `nexus.wallet.read`, `nexus.billing` | podsumowanie transakcji z okresu |
+| Wallet | `wallet.pass.import_from_mail` | `teaser` | `agent` | `nexus.agent`, `nexus.mail.read`, `nexus.wallet.write` | bilety z poczty jako propozycje przepustek |
+| Wallet | `wallet.subscriptions.review` | `hidden` | `agent` | `nexus.agent`, `nexus.mail.read` | przegląd subskrypcji z poczty |
+| Wallet | `wallet.invoice.explain` | `hidden` | `agent` | `nexus.agent`, `nexus.billing` | wyjaśnienie faktury |
+| Chat | `chat.thread.summarize` | `teaser` | `agent` | `nexus.agent`, `nexus.chat.read` | streszczenie nieprzeczytanych |
+| Chat | `chat.message.translate` | `teaser` | `ai` | `nexus.agent`, `nexus.chat.read` | tłumaczenie wiadomości (`translate_text`) |
+| Chat | `chat.compose.draft_assist` | `hidden` | `agent` | `nexus.agent`, `nexus.chat.write` | szkic odpowiedzi; wysłanie tylko przez prośbę `approval` (`chat.send`) |
+| Chat | `chat.conversation.ask_agent` | `hidden` | `agent` | `nexus.agent`, `nexus.chat.read` | pytanie o rozmowę; wynik widzi tylko wywołujący |
+| Search | `search.results.answer` | `teaser` | `agent` | `nexus.agent`, `nexus.search.read` | odpowiedź z wyników |
+| Search | `search.results.semantic` | `teaser` | `memory` | `nexus.agent`, `nexus.search.read`, `nexus.memory.read` | wyszukiwanie znaczeniowe w Memory |
+| Search | `search.box.ask_agent` | `hidden` | `agent` | `nexus.agent`, `nexus.search.read` | przejście z pola wyszukiwania do panelu Agenta |
+| Search | `search.result.summarize` | `hidden` | `agent` | `nexus.agent`, `nexus.search.read` | streszczenie wyniku |
+| Home | `home.dashboard.agent` | `hidden` | `agent` | `nexus.agent` | karta Agenta na panelu startowym (`dashboard_card`, `architektura-home.md`) |
+
+Szczegóły miejsca (`place`), dane slotu (`data[]`) i teksty interfejsu ustalają pliki aplikacji (rozdział „Punkty rozszerzeń Premium” każdej z nich); przy rozbieżności obowiązuje plik aplikacji. Manifest `GET /api/agent/v1/extension-points?app=<id>` to widok tylko do odczytu z `registry/extensions.json` budowy głównej `nexus-home` dla działań z dostawcą `agent`: `extension_id`, `app`, `place`, `title_key`, `context_types[]`, `required_scopes[]`, `default_mode`, `free_behavior`. Punkt wzmianki agenta w rozmowie Chat nie istnieje: działania agenta w Chat wywołuje wyłącznie użytkownik z Premium, a wynik widzi tylko on.
+
+### 9.2 Kontrakt osadzenia
+
+| Element | Ustalenie |
+|---|---|
+| Slot w aplikacji Free | komponent `ExtensionSlot` z `@nexus/design-shell` (React) i `<nx-extension-slot>` (Lit, dla WebUI Nexus One): atrybuty `extension-id` i `data` (JSON zgodny z `data[]` deklaracji); slot nie zawiera kodu agenta |
+| Rejestracja punktu i działania | aplikacja Free deklaruje miejsca w `extensions/premium.json` swojego repozytorium (`id`, `place`, `action`, `title_key`, `data[]`, `user_input`, `required_scopes`, `free_behavior`, `funnel`, `premium_provider`, `status`; `architektura-nexus.md` zał. A.8); `nexus-agent` rejestruje w `extensions.json` działania dla deklaracji z `premium_provider = agent`: `extension_id` (identyfikator z deklaracji aplikacji), `action` (`method` = `POST`, `path` = `/api/agent/v1/actions`, `kind` ∈ {`inline`, `panel`, `task`}), `requires` (plan, usługa `agent`, zakresy); budowa główna `nexus-home` składa oba pliki w `registry/extensions.json`; manifest `GET /api/agent/v1/extension-points` i pliki aplikacji porównuje test kontraktowy (krok `agent-nexus.16`) |
+| Bramka po stronie klienta | slot powłoki (`@nexus/design-shell`) pokazuje działanie wyłącznie, gdy kontekst powłoki (`GET /api/<id>/v1/shell/context` aplikacji gospodarza) ma `plan=premium` i `agent` w `services`; bez tego slot zachowuje się według `free_behavior` (`teaser` — zaślepka z odnośnikiem `{home}/premium?from=<extension_id>` i zdarzeniem lejka, `hidden` — brak węzła DOM) i nie pobiera niczego z warstwy 3; z Premium kliknięcie wysyła `POST /api/agent/v1/actions` do BFF Agenta (`{agent}/api/agent/v1/actions`, ciasteczko `__Host-nexus_agent_session` klienta poufnego `nexus-agent-web`, `fetch` z `credentials: "include"`; CORS z poświadczeniami wyłącznie dla pochodzeń z `registry/apps.json`, `X-Nexus-Request` + kontrola `Origin`; brak sesji → 401 i przejście najwyższego poziomu na `{agent}/api/agent/v1/auth/login?return=<adres>`, które przy aktywnej sesji `nexus-identity` kończy się bez pytania) (`Idempotency-Key`; treść `{extension_id, context: {app, type, data}, input}`), odpowiedź `202 {run_id, status, status_url, events_url, presentation}`; wynik pokazuje panel wyników powłoki na strumieniu `events_url` |
+| Bramka po stronie serwera | każda trasa `/api/agent/v1/*` sprawdza plan niezależnie od klienta → `402 wymagany-premium` |
+| Komponent agenta | `NexusAgentPanel` (React) / `<nexus-agent-panel>` (Lit): rozmowa, strumień SSE, wyniki, interakcje; tokeny z `nexus-design`; tryby `inline` (wynik w miejscu), `panel` (boczny), `task` (zadanie w tle z powiadomieniem r07) |
+| `context_refs[]` | jedna postać z rozdz. 7.2.2 (`{app, type, id, version?, account_id?, label?, content?}`); aplikacja przekazuje wyłącznie identyfikatory; `content` tylko dla `one:page`, `one:selection`, `ai:page` (treści nie ma na serwerze); obiekty pozostałych aplikacji pobierają konektory `nexus-agent` tokenem delegowanym z wymiany w `nexus-identity` (`grant_kind=explicit_ref`), elementy `memory:*` przechodzą do `/context` jako `memory_refs` |
+| Zakresy i zgody | obiekt wskazany w punkcie to odwołanie jawne = jednorazowa zgoda na ten obiekt w tym przebiegu (`architektura-memory.md` D-09) — bez karty zgody; dostęp szerszy (inne obiekty aplikacji, zapis) wymaga zgody stałej: agent wysyła prośbę `POST /api/memory/v1/grant-requests`, komponent pokazuje kartę (`context.denied`), zatwierdza użytkownik w Nexus Home albo w karcie; przed przyjęciem przebiegu `GET /api/memory/v1/internal/grants/check` — brak zgody na zakres wymagany przez punkt lub tryb → 403 `wymagana-zgoda` z `scopes`, `consent_url`; cofnięcie (`memory.grant.revoked`) natychmiast blokuje konektor; Password i Wallet poza katalogiem zgód |
+| Token delegowany | wydaje `nexus-identity` na żądanie `nexus-agent` (wymiana RFC 8693, rozdz. 7.1) po decyzji `allow` z `POST /api/memory/v1/internal/grants/authorize` w `nexus-memory`: `aud=<aplikacja>`, zakres `nexus.<app>.read\|write`, oświadczenia `run_id`, `grant_id`, `grant_kind`, `refs`; TTL 300 s (60 s do wdrożenia listy cofnięć); każde użycie raportowane do `POST /api/memory/v1/internal/access-log` |
+| Zapisy | szkice (poczta, czat) konektor zapisuje od razu tokenem `.write`; działania nieodwracalne wobec osób trzecich lub danych (wysłanie poczty i wiadomości czatu, usunięcie wydarzenia, scalenie kontaktów) wyłącznie jako prośba `agent.interactions` z `kind='approval'` (`action` ∈ {`mail.send`, `chat.send`, `calendar.delete`, `contacts.merge`}) — zatwierdzenie w karcie komponentu agenta osadzonego w aplikacji albo w Nexus AI (`POST …/interactions/{id}` z `decision`), wykonanie przez `nexus-agent` po zatwierdzeniu (`architektura-memory.md` D-18, `solutions/13-r13.md` zagrożenie 18, decyzja 26); wpisy `audit_log`: `<action>_requested` przy utworzeniu (`mail.send_requested`, `chat.send_requested`, `calendar.delete_requested`, `contacts.merge_requested`), `interaction.approved` / `interaction.rejected` przy decyzji |
+| Zdarzenia interfejsu | komponent emituje `nexus-agent:run-started`, `nexus-agent:run-finished`, `nexus-agent:result-ready` (z `output_file_refs`), aplikacja odświeża swój widok |
+| Dostępność | komponent spełnia WCAG 2.2 AA (r08): obsługa klawiaturą, `aria-live` dla strumienia tekstu |
+
+### 9.3 Nexus One: karta „Zapytaj Nexus” i panel boczny
+
+- Karta „Zapytaj Nexus” to nowa wersja strony nowej karty (łatka `0008-nexus-new-tab-page.patch`) z punktem `one.newtab.ask`; renderowana wyłącznie, gdy `/api/nexus-one/uprawnienia` (od Nexus 2.0: uprawnienia Nexus Home) zwraca Premium; w Free nowa karta pozostaje bez AI (wyszukiwarka Nexus Search, skróty, karta „Następne” z kalendarza).
+- Panel boczny (łatka `0005-nexus-assistant-side-panel.patch`, `nexus/browser/ui/webui/assistant/*`) przechodzi z API `nexus-copilot` (`/v1/assistant/conversations`, `NEXUS_ASSISTANT_URL`) na `/api/agent/v1` (`POST /runs` z `context_refs` typu `one:page`, SSE `/runs/{id}/events`); usuwany jest tryb modelu lokalnego (`localModel_` w `assistant_app.ts`) i flaga `nexus_assistant_url`.
+- Treść strony wysyłana tylko na jawne działanie użytkownika (jak dziś `includePage` i zasada `nexus-copilot`).
+
+### 9.4 Pakiety klienckie `clients/js`
+
+| Pakiet | Zawartość | Źródło (Nexus AI, tylko odczyt) | Odbiorcy |
+|---|---|---|---|
+| `@nexus/sse-client` | klient strumieni `/runs/{id}/events` i `/tasks/{id}/events`: `fetch` (nie `EventSource`) — w przeglądarce na trasie pośredniczącej BFF gospodarza (usługi Premium) albo na BFF Agenta (punkty rozszerzeń aplikacji Free) z ciasteczkiem sesji i nagłówkiem `X-Nexus-Request`, w klientach natywnych z nagłówkiem `Authorization`; parser SSE, wznowienie `Last-Event-ID`, ponowienia z rosnącym odstępem, obsługa `auth.expired` (odświeżenie tokenu i wznowienie), 401/403/404 → błąd końcowy | `frontend/src/shell/sse.ts` (172 w.) | `nexus-ai` (`architektura-ai.md` D-ai-7), `nexus-workspace` (`architektura-workspace.md`), `nexus-agents` (`architektura-agents.md`), `nexus-studio`, `nexus-video`, `@nexus/agent-embed` |
+| `@nexus/agent-conversation` | komponenty rozmowy React: renderowanie tur (Markdown z odnośnikami i przewijaniem, bloki tekstu, narzędzi i podagentów), pole wpisywania z dopiskami, karty `interaction.requested` (zaznaczanie obrazu i wideo, zatwierdzenie `approval`), `context.denied`; hak stanu przebiegu | `components/Turns.tsx`, `Composer.tsx`, `KartaZaznaczenia.tsx`, `ZaznaczanieObrazu.tsx`, **`components/Markdown.tsx` z testami `Markdown.odnosniki.test.ts`, `Markdown.przewijanie.test.tsx`**, `shell/turnDisplay.ts`, `shell/useChat.ts`, `shell/useRozmowa.ts`, `shell/WidokRozmowy.tsx` | `nexus-ai` (`architektura-ai.md` — czat importuje renderowanie tur stąd), `nexus-workspace` (moduł Kod, `architektura-workspace.md`), `nexus-agents` (podgląd przebiegów, `architektura-agents.md`), `@nexus/agent-embed` |
+| `@nexus/agent-embed` (katalog `embed/`) | `NexusAgentPanel` (React) i `<nexus-agent-panel>` (Lit) — panel rozmowy osadzany w usługach Premium; budowany z panelu rozmowy modułów twórczych, nie od nowa | `frontend/src/modules/_tworczy/ChatPanel.tsx`, `useConversation.ts`, `nowaRozmowa.ts` (`architektura-ai.md` W-06: przyjęte); renderowanie tur z `@nexus/agent-conversation` | panele rozmowy obok edytorów `workspace`, `agents`, `builder`, `studio`, `video`, `audio`; w aplikacjach Free nie jest ładowany (wynik pokazuje panel powłoki `nexus-design`) |
+
+Odpowiedź na `architektura-ai.md` W-06: **przyjęte** — `Markdown.tsx` (z testami) i `turnDisplay.ts` przechodzą do `@nexus/agent-conversation` (jedna implementacja renderowania tur dla czatu `ai` i paneli), a `ChatPanel.tsx`, `useConversation.ts`, `nowaRozmowa.ts` są podstawą `NexusAgentPanel` w `@nexus/agent-embed`; wiersz migracji `embed/` zmienia rodzaj z „zbudować od nowa” na „wydzielić” (rozdz. 12). Odpowiedź na `architektura-ai.md` W-05: pakiet SSE zostaje w `clients/js/sse-client` (nie `embed/packages/sse-client`), osobny artefakt `@nexus/sse-client` wydawany w kroku `agent-nexus.28` — zgodnie z treścią wymagania (osobny artefakt), zmienia się tylko katalog i numer kroku.
+
+Zasady: oba pakiety `clients/js` zależą tylko od `nexus-design` (tokeny, komponenty bazowe) i są publikowane z wersją równą wersji API (`1.x` dla `/api/agent/v1`); test kontraktowy klienta SSE na nagraniach strumieni z atrapy CLI (rozdz. 16); bramka `architektura-platnosci.md` część U rozdz. 2.8.4 zabrania ich w pakietach aplikacji Free (lista `nexus-platform/contracts/free-bez-ai.json` obejmuje `@nexus/agent*`, `@nexus/sse-client`).
+
+## 10. Model danych — schemat `agent` (PostgreSQL)
+
+
+Każda tabela z danymi użytkownika ma `user_id` (UUID = `sub` OIDC) i `org_id` (opcjonalnie). Typy: `uuid`, `bigint` (`bigserial` dla kolejnych identyfikatorów), `jsonb`, `timestamptz`.
+
+| Tabela | Kolumny (klucz główny pogrubiony) | Klucze obce, indeksy, ograniczenia | Źródło dzisiejsze |
+|---|---|---|---|
+| `agent.conversations` | **`id`**, `user_id`, `org_id`, `title`, `source_app`, `mode`, `incognito`, `workspace_id`, `cli_session_id`, `cli_account_id`, `last_snapshot_id` (uuid z `nexus-memory`, NULL), `last_snapshot_sha256` (`bytea`, NULL), `meta`, `created_at`, `updated_at`, `deleted_at` | FK `cli_account_id` → `cli_accounts.id`; idx `(user_id, updated_at desc) where deleted_at is null and not incognito`; idx `(user_id, source_app)` | `conversations` (`owner_id` → `user_id`, `claude_session_id` → `cli_session_id`, `meta.konto_claude` → `cli_account_id`, `meta.mode` → `mode`) |
+| `agent.messages` | **`id`**, `conversation_id`, `run_id`, `user_id`, `role`, `kind`, `content`, `meta`, `delivery_state` (`pending`, `delivered`, `moved`), `created_at` | FK `conversation_id` → `conversations.id` on delete cascade; FK `run_id` → `runs.id`; idx `(conversation_id, id)`; idx `(run_id) where delivery_state = 'pending'` | `messages` (+ stan dopisku z `dopiski.py`) |
+| `agent.runs` | **`id`**, `conversation_id`, `user_id`, `org_id`, `billing_account_id`, `source_app`, `mode`, `mode_version`, `voice`, `context_refs`, `parent_run_id`, `agent_definition_id`, `agent_version_id`, `automation_run_id`, `browser_task_id`, `credit_limit_per_run`, `interactive`, `status` (`starting`, `running`, `done`, `failed`, `cancelled`), `cancel_requested`, `attempt`, `error_code`, `error_message`, `end_reason` (`credits`, `credit_limit`, `plan_cap`, `idle`, `timeout`, `sandbox_unavailable`, `agents_unavailable`, `capacity`, `cli_error`, `oom`, `internal`), `usage`, `credits_charged`, `reservation_id`, `idempotency_key`, `request_id` (`char(32)`), `traceparent` (`text`), `created_at`, `started_at`, `heartbeat_at`, `finished_at` | FK `conversation_id` → `conversations.id` cascade; FK `parent_run_id` → `runs.id`; **unikalny częściowy `(conversation_id) where status = 'running'`** (audyt NISKI wyścig przy pobieraniu); unikalny `(user_id, idempotency_key)`; idx `(status, created_at)`; idx `(heartbeat_at) where status = 'running'`; idx `(user_id, agent_definition_id, created_at desc)` (filtr `GET /runs?agent_definition_id=`); idx `(automation_run_id)`; idx `(browser_task_id)` | `runs` (`wznowienia` → `attempt`, `powod_konca` → `end_reason`, `worker_id` → w `run_segments`); `request_id`, `traceparent` — `solutions/12-r12.md` rozdz. 6 |
+| `agent.run_segments` | **`id`**, `run_id`, `attempt`, `worker_id` (`host:pid:losowy`), `cli_account_id`, `started_at`, `finished_at`, `usage`, `billed_at`, `billing_usage_id` | FK `run_id` → `runs.id` cascade; FK `cli_account_id`; unikalny `(run_id, attempt, started_at)`; idx `(run_id)` | nowe (audyt: podwójne naliczanie, `worker_id` powtarzalny) |
+| `agent.run_events` | **`id`**, `run_id`, `type`, `data`, `created_at` | FK `run_id` → `runs.id` cascade; idx `(run_id, id)` (dziś `ix_run_events_run_seq`); retencja 90 dni po `finished_at` | `run_events` |
+| `agent.tool_calls` | **`id`**, `run_id`, `segment_id`, `tool_use_id`, `parent_tool_use_id`, `name`, `owner_component`, `input`, `status`, `summary`, `output_file_refs`, `started_at`, `duration_ms` | FK `run_id` cascade; FK `segment_id` → `run_segments.id`; idx `(run_id)`; idx `(tool_use_id)` | `tool_calls` (`output_file_ids` → `output_file_refs`) |
+| `agent.tasks` | **`id`**, `user_id`, `org_id`, `billing_account_id`, `kind` (`agent_run`, `program`, `tool`, `vm_session`), `job_type`, `job_type_version`, `source_service`, `subject_id`, `parent_task_id`, `run_id`, `payload` (`JobSpec`), `output_folder`, `billing` (`service`, `estimate_credits`, `units`), `timeout_s`, `interactive`, `heavy`, `network`, `status` (`starting`, `running`, `completed`, `failed`, `cancelled`), `attempt`, `current_step_id`, `result`, `output_file_refs`, `provenance`, `error_code`, `error_message`, `reservation_id`, `idempotency_key`, `request_id` (`char(32)`), `traceparent` (`text`), `created_at`, `started_at`, `heartbeat_at`, `finished_at` | FK `run_id` → `runs.id`; FK `parent_task_id` → `tasks.id`; unikalny `(user_id, idempotency_key)`; idx `(status, created_at)`; idx `(user_id, status)`; idx `(source_service, subject_id)`; CHECK `kind in ('agent_run','program','tool','vm_session')`; CHECK `timeout_s between 10 and 14400` | nowe (dziś przebiegi w `runs`, zadania modułów w pamięci procesu `tworczy/zadania.py`) |
+| `agent.task_events` | **`id`**, `task_id`, `type`, `data`, `created_at` | FK `task_id` cascade; idx `(task_id, id)` | nowe |
+| `agent.interactions` | **`id`**, `run_id`, `conversation_id`, `user_id`, `org_id`, `kind` (`selection`, `question`, `choice`, `approval`), `blocking` (bool; `false` tylko dla `approval`), `action` (dla `approval`: `mail.send`, `chat.send`, `calendar.delete`, `contacts.merge`, `grant.request`; NULL dla pozostałych), `target_app`, `summary` (≤ 300 znaków, bez treści), `payload` (dla `approval` — szkic do wykonania), `response`, `status` (`open`, `answered`, `approved`, `rejected`, `executed`, `failed`, `cancelled`, `expired`), `error_code`, `created_at`, `expires_at` (blokujące 1 h, `approval` 7 dni), `answered_at`, `executed_at` | FK `run_id` → `runs.id` on delete cascade; FK `conversation_id` → `conversations.id` cascade; idx `(run_id) where status = 'open'`; idx `(user_id, kind, status, created_at desc)`; CHECK `(kind = 'approval') = (action is not null)`; CHECK `blocking = (kind <> 'approval')`; retencja: rozstrzygnięte 30 dni (`HISTORIA_DZIALAN_DNI`, `solutions/13-r13.md` rozdz. 9), wpis `audit_log` zostaje | dziś pliki JSON `<data_dir>/zaznaczenia` (`zaznaczenia.py`, czas 600 s) i zdarzenie `zaznaczenie` (prośby blokujące) oraz tabela `biuro_oczekujace` (`models/biuro.py`: `kind` `mail` → `action=mail.send`, `kalendarz_usun` → `calendar.delete`; `owner_id` → `user_id`) dla `approval`; jedna tabela próśb (`solutions/13-r13.md` R13, rozdz. 18.3; `architektura-memory.md` Z-A3) |
+| `agent.cli_accounts` | **`id`**, `name` (unikalna), `secret_ref`, `status` (`active`, `paused`, `disabled`), `weight`, `cooldown_until`, `cooldown_reason` (`limit`, `auth`), `rate_limit_info`, `last_used_at`, `created_at` | unikalny `(name)`; idx `(status, cooldown_until)` | pliki `<profil>/oauth-tokeny/*` + `_przerwy` w pamięci |
+| `agent.cli_account_events` | **`id`**, `cli_account_id`, `kind` (`limit`, `auth_error`, `recovered`, `paused`, `resumed`), `until`, `run_id`, `time` | FK `cli_account_id` cascade; idx `(cli_account_id, time desc)` | nowe |
+| `agent.service_program_allowlist` | **`service`**, **`program`** (nazwa albo wzorzec z `*` na końcu), `heavy_allowed`, `network` (`none`, `proxy`), `max_timeout_s`, `source_release` (wersja artefaktu usługi), `synced_at` | klucz złożony `(service, program)`; CHECK `max_timeout_s between 10 and 14400` | nowe; wpisy w rozdz. 8.4 |
+| `agent.event_outbox` | **`id`**, `stream`, `envelope`, `attempts`, `last_error`, `created_at`, `published_at` (rozstrzygnięcie wiążące 2) | idx `(created_at) where published_at is null` | nowe |
+| `agent.processed_events` | **`group_name`**, **`event_id`**, `processed_at` (idempotencja odbioru, `architektura-nexus.md` 10.4) | idx `(processed_at)` dla retencji 7 dni | nowe |
+| `agent.audit_log` | **`id`** (uuid v7), `time`, `component` (`agent`), `action` — katalog `solutions/13-r13.md` rozdz. 8.3 dla `agent-nexus`: `interaction.approved`, `interaction.rejected`, `mail.send_requested`, `calendar.delete_requested`, `conversation.deleted`, `cli_account.paused`, `run.cancelled_by_operator`, `account.purged`, `program.network_denied` (próbkowane), `model_license.blocked`; rozszerzenie zgłoszone do `solutions/13-r13.md` (katalog jest minimum): `chat.send_requested`, `contacts.merge_requested`, `cli_account.resumed`, `outcome` (`success`, `denied`, `failed`), `actor_type` (`user`, `agent_run`, `operator`, `system`), `actor_id`, `subject_sub`, `org_id`, `run_id`, `request_id`, `target_type`, `target_id`, `details` (bez treści), `ip_prefix`, `auth_context`, `prev_hash`, `entry_hash`, `forwarded_at` | idx `(subject_sub, time desc)`; idx `(action, time)`; idx `(forwarded_at) where forwarded_at is null`; rola aplikacji `nexus_agent_app` tylko `INSERT`, `SELECT`; wpis w tej samej transakcji co działanie (`nexus_security.audit`); przekazanie do `platform.audit_log` przez `audit_forwarder` | nowe — model `solutions/13-r13.md` rozdz. 8.2, katalog `solutions/13-r13.md` rozdz. 8.3 |
+
+Pliki rozmów (`StoredFile`) nie wchodzą do schematu `agent`: magazynem plików jest Nexus Cloud; `file_refs` to identyfikatory Cloud. **Zapis bieżący sesji CLI** jest w lokalnym systemie plików `nexus-agent` (`<dane>/claude-profil/konta/k<hex>/projects/k<hex>/<claude_session_id>.jsonl` + katalog `<claude_session_id>/`; jedna wersja z `architektura-memory.md` D-12): nie ma tabeli w schemacie `agent` poza kolumnami `cli_session_id`, `last_snapshot_id`, `last_snapshot_sha256` w `agent.conversations`. **Migawki** (po każdym przebiegu, `reason=turn_end`; `before_restore`; `migration`) przechowuje `nexus-memory` (`memory.cli_sessions`, `memory.cli_session_snapshots`, magazyn `/danaco/dane/nexus-memory/migawki/`), przyjmowane trasą `POST /api/memory/v1/internal/cli-sessions/{claude_session_id}/snapshots` (rozdz. 3.2, kroki 5 i 8). Wypożyczanie z dzierżawą i zwrot `tar.zst` z poprzedniej wersji — wycofane. Rozróżnienie w jednej tabeli `agent.interactions`: prośby blokujące (`selection`, `question`, `choice`; przebieg czeka, wygasają po 1 h) i prośby o zatwierdzenie (`approval`; przebieg nie czeka, trwają do 7 dni, zatwierdzenie może przyjść po końcu przebiegu, wykonanie przez `nexus-agent` z wpisem w `audit_log`). Tabela `agent.pending_actions` z poprzedniej wersji nie powstaje (`solutions/13-r13.md` R13).
+
+## 11. Zależności od innych składników
+
+
+| Składnik | Co Agent Nexus potrzebuje | Interfejs |
+|---|---|---|
+| `tozsamosc` (`nexus-identity`) | JWKS, `aud=nexus-agent`, zakresy `nexus.agent` (użytkownik) i `nexus.agent.internal` (usługi i panel operatora, rozróżnione listą `x-nexus-clients`); wymiana tokenu RFC 8693 dla usług wołających agenta w imieniu użytkownika (`act.client_id`) **oraz** wydawanie tokenów delegowanych `nexus.<app>.read\|write` i `aud=nexus-memory` na żądanie `nexus-agent` po decyzji `POST /api/memory/v1/internal/grants/authorize` (`architektura-memory.md` Z-G1); procedura usunięcia konta (`architektura-nexus.md` 9.4): wywołanie `/api/agent/v1/internal/accounts/{sub}/stop-runs` tokenem `nexus-identity-service`, zdarzenie `identity.account.deleted` z potwierdzeniem `receipts/agent`, wiersz `agent` w `deletion_consumers`; zdarzenia `identity.session.revoked`, `identity.account.export_requested` | OIDC, `/oauth/token` (`grant_type=urn:ietf:params:oauth:grant-type:token-exchange`); trasy wewnętrzne agenta; `POST /api/identity/v1/internal/deletions/{sub}/receipts/agent`, `PUT /api/identity/v1/internal/exports/{id}/parts/agent` |
+| `platnosci` (`nexus-billing`) | uprawnienia planu (biblioteka `nexus-entitlements`: `services.agent`, `agent.run_credit_cap`), jedna rezerwacja kredytów na przebieg, księga kredytów (rezerwacja, raport zużycia, saldo — `architektura-platnosci.md` część P), zdarzenia `billing.entitlements.changed`, `billing.credits.low`, `billing.credits.exhausted`, `billing.credits.topped_up` | `GET /api/billing/v1/entitlements/{sub}`, `/api/billing/v1/internal/credit-reservations` (z `heartbeat`, `capture`, `release`), `GET /api/billing/v1/internal/credit-balances/{sub}` (`architektura-nexus.md` 6.1, 6.4) |
+| `platforma` (`nexus-platform`) | potok repozytorium, jednostki systemd, przedsionek, rejestr artefaktów, panel operatora, PostgreSQL (schemat `agent`), Valkey | `architektura-platforma.md` część W |
+| `memory` (`nexus-memory`) | kontekst pamięci przebiegu, sprawdzenie zgód, punkt decyzji przy wymianie tokenu (wołany przez `nexus-identity`), prośby o zgodę, dziennik dostępu, magazyn migawek sesji CLI, pakiet narzędzi `nexus_memory_agent_tools` (5 narzędzi o nazwach bez zmian) | `GET /api/memory/v1/context`, `/grant-requests`, `/items`, `/search`; `GET /api/memory/v1/internal/grants/check`; `POST`/`GET /api/memory/v1/internal/cli-sessions/{id}/snapshots`, `GET …/snapshots/{snapshot_id}/content`, `DELETE /api/memory/v1/internal/cli-sessions/{id}`; `POST /api/memory/v1/internal/access-log` (`architektura-memory.md` rozdz. 3.2); zdarzenia `memory.grant.*`, `memory.cli_session.*`, `memory.tenant.purged` |
+| `ai` (`nexus-ai`) | pakiet `nexus_ai_agent_tools` (14 narzędzi: 11 z rejestru dzisiejszego i `describe_image`, `translate_text`, `quick_action`), tryby `research`, `documents`, `translate`, plik `allowlist/ai.yaml` | punkt wejścia `nexus_agent.tools`; `architektura-ai.md` `ai.07` |
+| `cloud` (`nexus-cloud`) | pliki wejściowe i wynikowe, licznik przestrzeni | API Cloud / WebDAV |
+| `design` (`nexus-design`) | `ExtensionSlot` z `@nexus/design-shell`, tokeny, komponenty panelu | pakiety npm `@nexus/design-*` |
+| aplikacje Free | API danych dla konektorów, deklaracja działań w `extensions/premium.json` | JMAP (`mail`, `calendar`, `contacts`), API `cloud`, `photos`, `chat`, `search` (`/api/search/v1/web`); `password` — wyłącznie `GET /api/password/v1/agent-shares/{id}` (`nexus.password.agent_shares`); `wallet` — odczyt `GET /api/wallet/v1/transactions`, `/invoices/{id}` (`nexus.wallet.read`) dla obiektu wskazanego w punkcie |
+| `agents` (`nexus-agents`) | profile przebiegów i podagentów, działania przeglądarki Nexus One, pakiet `nexus_agents_agent_tools` (przeglądarka serwerowa) | `GET /api/agents/v1/internal/profiles`, `POST /api/agents/v1/internal/browser/tasks/{id}/actions` (`architektura-agents.md` rozdz. 4.1) |
+| `workspace` (`nexus-workspace`) | montowania sesji kodu i blokada wspólnego drzewa; odbiorca biblioteki `nexus_agent_sandbox` | `/api/workspace/v1/internal/code-sessions/{id}/mount`, `/lock` (`architektura-workspace.md` rozdz. 4.7) |
+| `builder`, `studio`, `video`, `audio`, `workspace` | pakiety narzędzi i trybów, pliki `allowlist/<service>.yaml`, wywołania zwrotne wyników (`builder`) | punkty wejścia `nexus_agent.*`; `PUT /api/builder/v1/internal/builds/{build_id}/artifact` |
+| `home` (`nexus-home`) | przypięcie wersji w `components.lock.json`, kontekst powłoki z `services`, ustawienia aplikacji | `components.lock.json`, `GET /api/home/v1/internal/accounts/{sub}/shell-context`, zdarzenie `home.preferences.changed` |
+| r04, r07, r12, r13 | szyna zdarzeń, powiadomienia, standard metryk, procedura usuwania konta | — |
+
+## 12. Migracja kodu
+
+
+| Ścieżka źródłowa | Miejsce docelowe | Rodzaj |
+|---|---|---|
+| `nexus-ai/backend/nexus/agent/runner.py` | `nexus-agent/apps/api/src/nexus_agent/engine/runner.py` (+ `cli_command.py`, `stream_parser.py`, `run_state.py`) | przenieść |
+| `nexus-ai/backend/nexus/agent/konta.py` | `engine/accounts.py` (stan w `agent.cli_accounts`) | przenieść |
+| `nexus-ai/backend/nexus/agent/piaskownica.py` | `sandbox/bwrap.py` | przenieść |
+| `nexus-ai/backend/nexus/agent/posrednik_sieci.py` | `sandbox/network_proxy.py` (także w kole `nexus_agent_sandbox` dla `nexus-workspace`) | przenieść |
+| `nexus-ai/backend/nexus/agent/most_mcp.py` | `sandbox/mcp_bridge.py` | przenieść |
+| — | `sandbox/transient_units.py` | zbudować od nowa |
+| `nexus-ai/backend/nexus/agent/prompt.py` | `engine/prompt.py` (tożsamość „Agent Nexus” zamiast „Danaco Nexus”) | przenieść |
+| `nexus-ai/backend/nexus/agent/tryby/*.md` | `engine/modes/` | przenieść |
+| `nexus-ai/backend/nexus/agent/polecenia.py` | `engine/commands.py` | przenieść |
+| `nexus-ai/backend/nexus/agent/sesje_kodu.py`, `przestrzenie.py` | `engine/code_sessions.py` (wykonanie, git w piaskownicy); rejestr projektów → `nexus-workspace` (`architektura-workspace.md`) | wydzielić |
+| `nexus-ai/backend/nexus/worker.py` (pobieranie, odzyskiwanie, wykonanie przebiegów) | `execution/worker.py`, `execution/start.py` (start od razu zamiast pobierania z kolejki) | przenieść |
+| `nexus-ai/backend/nexus/worker.py` (pętle: poczta portalu, Stripe, wycofanie stron, zgłoszenia, przypomnienia, sprzątanie kont próbnych, incognito, Sync Nexus One, hasła chmury, skrzynki) | `nexus-billing` (Stripe, kolejka poczty zdarzeń), `nexus-builder` (wycofanie stron), `nexus-platform` (zgłoszenia, cykl życia), `nexus-identity` (konta próbne), `nexus-one` (Sync), `nexus-cloud` (hasła), `nexus-mail` (skrzynki); incognito i sesje bez kredytów zostają w `nexus-agent` | wydzielić |
+| `nexus-ai/backend/nexus/kolejka_zadan.py` | — (pozycja w kolejce i limity „zadań naraz” znikają; start od razu w `execution/start.py`) | wygasić |
+| `nexus-ai/backend/nexus/mcp_server.py` | `tools/server.py` | przenieść |
+| `nexus-ai/backend/nexus/events.py` | `events.py` (+ outbox) | przenieść |
+| `nexus-ai/backend/nexus/api/runs.py` | `api/runs.py` (`/api/agent/v1/runs`) | przenieść |
+| `nexus-ai/backend/nexus/api/conversations.py` | `api/conversations.py` (`/api/agent/v1/conversations`); obsługa plików i eksportu rozmowy → `ai` | przenieść |
+| `nexus-ai/backend/nexus/dopiski.py`, `incognito.py` | `engine/` | przenieść |
+| `nexus-ai/backend/nexus/model_krotki.py` (116 w.) | `engine/completion.py` (`ToolContext.complete`, rozdz. 6.1) | przenieść |
+| `nexus-ai/backend/nexus/tworczy/tlumaczenie.py` — wywołanie `claude -p` (w. 215–260) | zastąpione `ToolContext.complete`; rozbiór i złożenie dokumentów → pakiet `nexus_ai_agent_tools` (`architektura-ai.md`) | wydzielić |
+| — | `engine/token_exchange.py`, `engine/cli_sessions.py` (migawki), `programs/model_licenses.py`, `modele.yaml`, `scripts/sprawdz-licencje-modeli.py` | zbudować od nowa |
+| `nexus-ai/backend/nexus/programy_serwera.py`, `sciezki_programow.py` | `programs/catalog.py` | przenieść |
+| `nexus-ai/backend/nexus/tools/base.py`, `common.py`, `__init__.py` | `tools/base.py`, `tools/registry.py` | przenieść |
+| `nexus-ai/backend/nexus/tools/*.py` (71 narzędzi) | według tabeli rozdz. 6 | przenieść / wydzielić |
+| `nexus-ai/backend/nexus/tworczy/zadania.py` (`start_tool_job`) | zadania `kind=tool` w `nexus-agent` | zbudować od nowa (zastępuje) |
+| `nexus-ai/backend/nexus/platnosci/kredyty.py` (`koszt_przebiegu`, `KOSZT_NARZEDZI`) | `nexus-billing` | wydzielić |
+| `nexus-ai/backend/nexus/api/modules/terminal.py` | `nexus-workspace` (WebSocket terminala) z piaskownicą z `nexus-agent/sandbox` jako biblioteką | wydzielić |
+| — | `api/tasks.py`, `api/programs.py`, `api/tools.py`, `api/extension_points.py`, `api/operator.py`, `billing.py`, `tools/connectors/*` | zbudować od nowa |
+| `nexus-ai/frontend/src/modules/_tworczy/ChatPanel.tsx`, `useConversation.ts`, `nowaRozmowa.ts` | `embed/` (`@nexus/agent-embed`, `NexusAgentPanel`; `architektura-ai.md` W-06) | wydzielić |
+| — | `embed/` — wersja Lit `<nexus-agent-panel>`; `extensions.json` z rejestracją działań w punktach rozszerzeń; obsługa `POST /api/agent/v1/actions` | zbudować od nowa |
+| `nexus-ai/backend/tests/test_agent.py`, `test_agent_odmowa_goscia.py`, `test_api_polecenia.py`, `test_dopiski.py`, `test_konta_claude.py`, `test_most_mcp.py`, `test_piaskownica.py`, `test_klon_piaskownica.py`, `test_polecenie_programy.py`, `test_programy.py`, `test_programy_serwera.py`, `test_narzedzie_srodowisko.py`, `test_przegladarka_agenta.py`, `test_tools.py` | `nexus-agent/tests/` (narzędzia pakietów — do repozytoriów właścicieli) | przenieść |
+| `nexus-ai/deploy/wydania/dym-izolacji.py` | `nexus-agent/tests/e2e/sandbox_isolation.py` (bramka przedsionka) | przenieść |
+| `nexus-ai/deploy/systemd/szablony/danaco-nexus-worker*.service.szablon` | `nexus-agent/deploy/systemd/danaco-nexus-agent-worker*.service.szablon` | przenieść |
+| `nexus-ai/backend/nexus/agent/piaskownica.py`, `posrednik_sieci.py` (część wykonawcza) | `packages/sandbox` → koło `nexus_agent_sandbox` dla `nexus-workspace` (`architektura-workspace.md` D5) | wydzielić |
+| — | `sandbox/seccomp.py`, szablon `deploy/systemd/nexus-agent-runs.slice`, konto systemowe `nexus-sandbox` (P15, P21) | zbudować od nowa |
+| `nexus-ai/backend/nexus/pochodzenie.py` (`generatywny`, `oznacz`, `polecenie_exiftool`, `polecenie_ffmpeg`) | `sandbox/provenance.py` (krok wyjścia `run_program` i kroków `JobSpec` z `generative=true`; `architektura-studio.md` D-11, `architektura-video.md`) | przenieść |
+| `nexus-ai/backend/tests/test_pochodzenie.py` | `nexus-agent/tests/sandbox/test_provenance.py` | przenieść |
+| `nexus-ai/backend/nexus/models/biuro.py` (`PendingAction`, tabela `biuro_oczekujace`), `oczekujace.py` | `api/interactions.py` + tabela `agent.interactions` (`kind='approval'`); wykonanie po zatwierdzeniu przez konektory `mail`, `calendar`, `chat`, `contacts` | przenieść |
+| `nexus-ai/backend/nexus/zaznaczenia.py` (wymiana plików JSON w `<data_dir>/zaznaczenia`) | `api/interactions.py` + tabela `agent.interactions` (`kind=selection`); wymiana przez pliki wygasa | wydzielić (`architektura-memory.md` D-10; `ai.selection_requests` z `architektura-ai.md` nie powstaje) |
+| `nexus-ai/backend/nexus/agent/tryby/strona.md` | `nexus-builder/agent_tools/mode_site.md` (tryb `site`, punkt wejścia `nexus_agent.modes`) | przenieść do innego składnika |
+| `nexus-ai/backend/nexus/agent/tryby/research.md` | `nexus-ai` pakiet `nexus_ai_tools/modes/research.md` | przenieść do innego składnika |
+| `nexus-ai/backend/nexus/agent/tryby/code.md` | `nexus-workspace` `code/mode_code.md` | przenieść do innego składnika |
+| `nexus-ai/backend/nexus/agent/prompt.py` w. 102–137 (obrazy, logo, pochodzenie) | tryby `studio_logo`, `studio_image` w pakiecie `nexus_studio_agent_tools` | wydzielić |
+| `nexus-ai/backend/nexus/tools/przegladarka.py`, `tworczy/przegladarka.py`, `tworczy/przegladarka.mjs`, `api/modules/przegladarka_na_zywo.py` | kod: pakiet `nexus_agents_agent_tools` (`nexus-agents`, router `nexus_agent.routers`); wykonanie: piaskownica przebiegu `nexus-agent` (`architektura-agents.md` D5) | wydzielić |
+| `nexus-ai/backend/nexus/tools/pc.py`, `pulpit.py`, `api/modules/pulpit.py` (kanał WebSocket do Nexus Desktop) | `nexus-agent`: `tools/core/pc.py`, przekaźnik (Valkey `nexus:agent:pc:*`), trasy `GET /api/agent/v1/devices/ws`, `GET /api/agent/v1/devices` (krok `agent-nexus.12`); wykonawca w repozytorium `nexus-desktop` (r09 rozdz. 4.1, `r09.06`) | przenieść |
+| `nexus-ai/backend/nexus/tools/research.py` (`web_fetch_page`), `research/web.py` (`fetch_page`, `check_url`) | `nexus-agent`: `tools/core/web_fetch.py` z kontrolą adresu z koła `nexus_agent_sandbox` | przenieść |
+| `nexus-ai/backend/nexus/tools/knowledge.py`, `tools/research.py` (`knowledge_*`) | pakiet `nexus_memory_agent_tools` (`index_documents`, `search_documents`, `knowledge_save`, `knowledge_notes`, `knowledge_read` — nazwy bez zmian, `architektura-memory.md` D-19) | przenieść do innego składnika |
+| `nexus-ai/backend/nexus/tools/images.py` (bez `enhance_document_scan`), `tools/obrazy.py` (8 narzędzi ukrytych) | `nexus-studio`: `nexus_imaging`, `operations/specs/` (`architektura-studio.md` D-18); z rejestru agenta usunięte | wygasić jako narzędzia |
+| `nexus-ai/backend/nexus/tools/aplikacje.py` (`app_from_template`) | `nexus-workspace` pakiet `nexus_workspace_agent_tools`; `app_templates` → `nexus-builder` `packages/agent-tools/catalog.py` | przenieść do innego składnika |
+| `nexus-ai/frontend/src/shell/sse.ts` | `nexus-agent/packages/agent-client/sse-client` (`@nexus/sse-client`) | wydzielić (`architektura-ai.md` D-ai-7) |
+| `nexus-ai/frontend/src/components/Turns.tsx`, `Composer.tsx`, `KartaZaznaczenia.tsx`, `ZaznaczanieObrazu.tsx`, `Markdown.tsx`, `Markdown.odnosniki.test.ts`, `Markdown.przewijanie.test.tsx`, `shell/turnDisplay.ts`, `shell/useChat.ts`, `shell/useRozmowa.ts`, `shell/WidokRozmowy.tsx` | `nexus-agent/packages/agent-client/agent-conversation` (`@nexus/agent-conversation`) dla `architektura-ai.md`, `architektura-workspace.md`, `architektura-agents.md` (`architektura-ai.md` W-06) | wydzielić |
+| `nexus-ai/backend/tests/fake_claude.py` (556 w.), `make_fake_cli` z `test_agent.py` | `nexus-agent/packages/fake-cli/` (koło `nexus_agent_fake_cli`, rozdz. 16) | przenieść |
+| `nexus-ai/backend/nexus/api/modules/agenci.py` `/zadania` (GET, `summarize_events`), `_limits` | `GET /api/agent/v1/runs` ze streszczeniem podagentów; stan puli dla operatora `/api/agent/v1/internal/cli-accounts` (`architektura-agents.md` D3) | wydzielić |
+| `nexus-mail/nexus-mail-copilot` (`apps/assistant`, `packages/model-gateway`) | — (korpus prób wstrzyknięć `packages/model-gateway/fixtures/injection` → testy konektora `mail` w `nexus-agent`) | wygasić |
+| `nexus-mail/nexus-mail/apps/web/src/server/assistant.ts`, `assistant.test.ts`, `components/assistant-panel.tsx`, klucze `assistant` w `i18n/messages.ts` | slot `mail.message.actions` / `mail.compose.assist` | wygasić (zastąpić slotem) |
+| `nexus-mail/nexus-mail-infra/compose/compose.assistant.yaml`, `Makefile` (budowa obrazu `assistant`), wpis repozytorium w `terraform/github/main.tf` | — | wygasić |
+| `nexus-one-1/nexus-copilot` (`service`, `packages/api-client`, baza `nexus_assistant`: `conversations`, `messages`, `provider_keys`, `usage_daily`) | — | wygasić |
+| `nexus-one-1/nexus-one-browser/nexus/browser/ui/webui/assistant/*`, `resources/assistant/*`, łatka `0005-nexus-assistant-side-panel.patch`, `nexus_assistant_url` w `nexus/build/config.gni`, testy `test/e2e/assistant-panel.mjs`, `assistant-local.mjs` | panel na `/api/agent/v1` w repozytorium `nexus-one` | przenieść z przepisaniem klienta API; tryb modelu lokalnego wygasić |
+| `nexus-one-1/nexus-infra/compose/compose.yaml` (usługa `assistant`), `nginx/nexus.conf` (`upstream nexus_assistant`, `location /api/assistant/`), `helm/nexus-platform/values.yaml`, `terraform/main.tf` (wpisy asystenta) | — | wygasić |
+
+## 13. Wygaszenie `nexus-mail-copilot` i `nexus-one/nexus-copilot`
+
+
+| Krok | Co sprawdzić (maszynowo) | Co usunąć | Warunek przejścia |
+|---|---|---|---|
+| 1. Inwentaryzacja | `rg -l -i 'assistant\|copilot\|13003\|v1/assistant'` w `nexus-mail/apps`, `packages`, `nexus-mail-infra`, `nexus-one-browser/nexus`, `patches`, `nexus-infra` (bez `node_modules`, `dist`, `build`); `systemctl list-units '*assistant*'` i `ss -ltn` (porty 13003, 8080 asystenta) na wszystkich serwerach; istnienie baz `nexus_assistant` w klastrach PostgreSQL | — | lista trafień zapisana w rejestrze decyzji wykonania; brak wdrożeń produkcyjnych potwierdzony albo wdrożenia wypisane |
+| 2. API agenta na przedsionku | `agent-nexus.06`, `.15` ukończone | — | E2E przebiegu z `source_app=mail` i `one` zielone |
+| 3. Nexus One | E2E `assistant-panel.mjs` przepisany na `/api/agent/v1` zielony; brak `NEXUS_ASSISTANT_URL` w `rg` | łatka `0005` w nowej postaci, usunięty tryb lokalny (`localModel_`, Ollama), flaga `nexus_assistant_url` | wydanie `nexus-one` na produkcji wewnętrznej |
+| 4. Nexus Mail | E2E webmaila: punkt `mail.message.actions` widoczny dla Premium, niewidoczny dla Free; `rg 'proxyAssistant\|ASSISTANT_RESOURCE'` = 0 | `server/assistant.ts`, `assistant.test.ts`, `components/assistant-panel.tsx`, klucze i18n `assistant`, zmienna `ASSISTANT_URL`, zasób `urn:nexus:assistant` w kliencie OIDC | wydanie `nexus-mail` na produkcji wewnętrznej |
+| 5. Infrastruktura | `docker compose config` bez usługi `assistant`; `nginx -t` bez `nexus_assistant` | `compose.assistant.yaml`, cel budowy obrazu w `Makefile`, usługa w `nexus-infra/compose`, upstream i lokacje nginx, wartości Helm, wpisy Terraform | bramki repozytoriów zielone |
+| 6. Dane | liczba wierszy `provider_keys`, `conversations` w bazach asystentów (jeśli istnieją) | baza `nexus_assistant` (klucze API użytkowników usunięte, nie migrowane — zaszyfrowane klucze cudzych dostawców nie są potrzebne Agentowi Nexus) | zgoda właściciela na usunięcie (operacja nieodwracalna) |
+| 7. Repozytoria | brak odwołań z budowy głównej `nexus-home` | repozytorium `nexus-mail-copilot` oznaczone jako zarchiwizowane na GitHubie; katalog `nexus-copilot` usunięty z repozytorium `nexus-one` | wpis w rejestrze decyzji `nexus-home` |
+
+Kolejność: Nexus One przed Nexus Mail, bo jego panel jest już zapowiedziany jako klient agenta (`integracja-nexus.md` rozdz. 4.3); Nexus Mail ma asystenta wyłącznie w stosie deweloperskim (`compose.assistant.yaml`, model lokalny Ollama), więc jego wygaszenie nie dotyka klientów produkcyjnych.
+
+## 14. Obserwowalność
+
+
+Dzienniki JSON z `request_id`, `run_id`, `task_id`, `user_id` (bez treści wiadomości i odpowiedzi — zasada z `nexus-mail-copilot`); ślady OpenTelemetry: żądanie API → przebieg → segment → wywołanie narzędzia → wywołanie konektora.
+
+Nazwy, typy i etykiety według standardu `solutions/12-r12.md` rozdz. 5 (prefiks `nexus_agent_` z nazwy repozytorium, `solutions/12-r12.md`; etykiety zakazane: `user_id`, `org_id`, `request_id`, `run_id`, adresy). Kolumny `request_id` (`char(32)`) i `traceparent` (`text`) w `agent.runs` i `agent.tasks`, zapisywane przy `POST /runs` i `POST /tasks`; proces roboczy otwiera span `run <mode>` albo `task <job_type>` z łączem do `traceparent` (`solutions/12-r12.md` rozdz. 6, krok `r12.14`).
+
+Rozstrzygnięcie liczby metryk z `solutions/12-r12.md` (rozdz. 5.4, D14, `r12.14`): obowiązuje **jedna lista 31 rodzin metryk `nexus_agent_*`** — 25 z grup standardu `solutions/12-r12.md` rozdz. 5.1 (wspólne, API, worker, agent) i 6 własnych składnika; poprzednie liczby 25 (`architektura-agent-nexus.md`, tylko grupy standardu) i 18 (`solutions/12-r12.md` wersja 2) są nieaktualne. Etykiety według kolumny „Zmiana wobec `architektura-agent-nexus.md`” `solutions/12-r12.md` rozdz. 5.4. Dwie metryki własne zmieniają nazwę wskutek decyzji tej rozbudowy (D13 — brak dzierżawy sesji CLI, D30 — brak tabeli `pending_actions`): `nexus_agent_memory_lease_wait_seconds` → `nexus_agent_memory_snapshot_failures_total`, `nexus_agent_pending_actions` → `nexus_agent_interactions_open`; liczba 31 bez zmian (zgłoszenie do `solutions/12-r12.md`: wiersze 30–31 tabeli 5.4 i plik `observability/metryki.txt`).
+
+| Nr | Metryka | Rodzaj | Etykiety | Proces (port prod. / przedsionek) | Grupa |
+|---|---|---|---|---|---|
+| 1 | `nexus_agent_build_info` | gauge | `version`, `commit`, `env`, `process` | API i worker | wspólne |
+| 2 | `nexus_agent_dependency_up` | gauge | `dependency` (`postgres`, `valkey`, `bwrap`, `seccomp`, `memory`, `billing`, `agents`) | API i worker | wspólne |
+| 3 | `nexus_agent_http_requests_total` | counter | `method`, `route`, `status_class` | API 9371 / 9378 | API |
+| 4 | `nexus_agent_http_request_duration_seconds` | histogram (kubełki `solutions/12-r12.md`) | `method`, `route` | API | API |
+| 5 | `nexus_agent_http_requests_in_flight` | gauge | — | API | API |
+| 6 | `nexus_agent_auth_failures_total` | counter | `reason` | API | API |
+| 7 | `nexus_agent_premium_denied_total` | counter | `service` | API | API |
+| 8 | `nexus_agent_db_pool_connections` | gauge | `state` | API i worker | API |
+| 9 | `nexus_agent_stream_connections` | gauge | `kind` (`sse`) | API | API |
+| 10 | `nexus_agent_jobs_total` | counter | `kind` (`agent_run`, `program`, `tool`, `vm_session`), `job_type`, `source_service`, `status` (`succeeded`, `failed`, `cancelled`, `retried`) | worker 9373 / port z puli 9460–9499 (środowisko `test`) | worker |
+| 11 | `nexus_agent_job_duration_seconds` | histogram | `kind`, `job_type` | worker | worker |
+| 12 | `nexus_agent_jobs_active` | gauge | `kind`, `state` (`starting`, `running`) | worker | worker |
+| 13 | `nexus_agent_capacity_refusals_total` | counter | `kind`, `reason` (`memory`, `cli_accounts`) | worker | worker |
+| 14 | `nexus_agent_workers` | gauge | `state` (`busy`, `capacity`) | worker | worker |
+| 15 | `nexus_agent_runs_total` | counter | `mode`, `source_app`, `service`, `status` (`completed`, `failed`, `cancelled`, `limit`), `end_reason` | worker | agent |
+| 16 | `nexus_agent_run_duration_seconds` | histogram (1; 5; 15; 60; 300; 900; 3600; 14400; 86400) | `mode`, `service` | worker | agent |
+| 17 | `nexus_agent_run_first_event_seconds` | histogram (0,5; 1; 2; 5; 10; 20; 30; 60) | `mode` | worker | agent |
+| 18 | `nexus_agent_start_seconds` | histogram (0,1; 0,25; 0,5; 1; 2; 5) | `kind` | worker | agent |
+| 19 | `nexus_agent_cli_accounts` | gauge | `state` (`available`, `limited`, `rejected`) | worker | agent |
+| 20 | `nexus_agent_cli_account_errors_total` | counter | `kind` (`limit`, `login`, `other`) — bez etykiety konta | worker | agent |
+| 21 | `nexus_agent_tool_calls_total` | counter | `tool`, `status` | worker | agent |
+| 22 | `nexus_agent_tool_call_duration_seconds` | histogram | `tool` | worker | agent |
+| 23 | `nexus_agent_sandbox_starts_total` | counter | `status` (`started`, `failed`) | worker | agent |
+| 24 | `nexus_agent_server_program_runs_total` | counter | `domain`, `status` | worker | agent |
+| 25 | `nexus_agent_credits_consumed_total` | counter | `service` | worker | agent |
+| 26 | `nexus_agent_mcp_bridge_connections` | gauge | — | worker (most MCP działa w procesie roboczym; `solutions/12-r12.md` podaje API — zgłoszenie) | własne |
+| 27 | `nexus_agent_heavy_runs_active` | gauge | — | worker | własne |
+| 28 | `nexus_agent_program_catalog_errors` | gauge | — | worker | własne |
+| 29 | `nexus_agent_billing_report_failures_total` | counter | — | worker | własne |
+| 30 | `nexus_agent_memory_snapshot_failures_total` | counter | `reason` (`unavailable`, `rejected`, `too_large`) | worker | własne |
+| 31 | `nexus_agent_interactions_open` | gauge | `kind` (`selection`, `question`, `choice`, `approval`) | API | własne |
+
+Sprawdzenie (kryterium `agent-nexus.20`): `( curl -s 127.0.0.1:9378/metrics; curl -s 127.0.0.1:<port metryk procesu roboczego w środowisku test z rejestru skladniki.json>/metrics ) | grep -oE '^# TYPE nexus_agent_[a-z_]+' | sort -u | wc -l` = 31 i lista równa plikowi wzorcowemu `nexus-agent/observability/metryki.txt` (31 wierszy, ta tabela); `promtool check metrics` zielone. Wywołania `ToolContext.complete` liczone w `tool_calls_total` narzędzia wołającego (bez osobnej rodziny).
+
+Alerty (`solutions/12-r12.md` rozdz. 10, wyrażenia na nazwach z tabeli): `AgentNoCliAccount` (`nexus_agent_cli_accounts{state="available"} == 0` przez 5 min, krytyczny), `AgentCliAccountsLow` (`< 2` przez 15 min), `AgentCliAccountRejected` (`nexus_agent_cli_accounts{state="rejected"} > 0` przez 10 min), `AgentFirstEventSlow` (p95 `run_first_event_seconds` > 30 s), `AgentSandboxFailing` (`increase(nexus_agent_sandbox_starts_total{status="failed"}[10m]) >= 3`), `AgentPlatformFailures` (udział przebiegów `failed` z `end_reason` ∈ {`internal`, `sandbox_unavailable`} > 5% w 1 h przy ≥ 20 przebiegach), `AgentBillingReportFailing` (`increase(nexus_agent_billing_report_failures_total[30m]) > 10`).
+
+SLO (`solutions/12-r12.md` rozdz. 9, plik `observability/slo.yml` repozytorium): przyjęcie przebiegu (`POST /api/agent/v1/runs` bez 5xx) 99,5% miesięcznie; start przebiegu i zadania od przyjęcia p99 ≤ 1 s (`start_seconds`, bez kolejki); odmowy z braku pojemności (`end_reason=capacity`) = 0 w miesiącu; pierwsze zdarzenie SSE po podjęciu p95 < 10 s; przebiegi zakończone błędem platformy (`end_reason` ∈ {`internal`, `sandbox_unavailable`}) ≤ 1% dobowo; co najmniej jedno konto CLI dostępne 99% czasu (`cli_accounts{state="available"} > 0`).
+
+## 15. Bezpieczeństwo i limity
+
+
+| Obszar | Ustalenie |
+|---|---|
+| Zakresy | `nexus.agent` (użytkownik), `nexus.agent.internal` (usługi: `nexus-agents`, `nexus-identity`, kontynuacja zadań usług, panel operatora `nexus-platform-service` — dostęp do tras ograniczony listą `x-nexus-clients`), `nexus.<app>.read\|write` (tylko w tokenach delegowanych wydawanych przez `nexus-identity` po decyzji `nexus-memory`) |
+| Izolacja kont | zasób cudzy → 404; `owner_id` obowiązkowy w `ToolContext`, serwisie plików i konektorach; katalog CLI per użytkownik; piaskownica bez sieci hosta |
+| Dane w modelu | treść z aplikacji jako dane w bloku z losowym znacznikiem; korpus prób wstrzyknięć z `nexus-mail-copilot` w testach konektorów; akcje zapisu tylko jako propozycje |
+| Operacje w `audit_log` | katalog `solutions/13-r13.md` rozdz. 8.3 dla `agent-nexus` bez zmian nazw: `interaction.approved`, `interaction.rejected`, `mail.send_requested`, `calendar.delete_requested`, `conversation.deleted`, `cli_account.paused`, `run.cancelled_by_operator`, `account.purged`, `program.network_denied` (próbkowane), `model_license.blocked`; rozszerzenie (zgłoszenie do `solutions/13-r13.md`): `chat.send_requested`, `contacts.merge_requested`, `cli_account.resumed` → `agent.audit_log` w modelu `solutions/13-r13.md` rozdz. 8.2; nazwy `pending_action.*` z poprzedniej wersji wycofane |
+| Sekrety | tokeny kont CLI poza bazą i piaskownicą (potok do procesu CLI), maskowanie plików sekretów w `/danaco/programy`, środowisko piaskownicy budowane od zera |
+| Limity (wartości z `config.py`) | `worker_concurrency=24` (docelowo usunięte — start bez kolejki, rozdz. 8.3), `tool_threads=8`, `run_timeout_minutes=1440`, `run_timeout_research_minutes=360`, `run_idle_s=21600`, `run_resume_max=10`, `agenci_max_podagentow=15`, `sesja_po_kredytach_h=24`; wejście: tekst ≤ 100 000, pliki ≤ 500, kontekst strony ≤ 60 000 znaków; limity planu z `nexus-billing` |
+| Retencja | `run_events` 90 dni po zakończeniu; rozmowy do usunięcia przez użytkownika; incognito usuwane po bezczynności (`incognito.sprzataj_bezczynne`, co 300 s); zapis sesji CLI rozmów zatrzymanych z braku kredytów kasowany po 24 h (`zwolnij_sesje_bez_kredytow`) |
+| Model zagrożeń piaskownicy | wymagania i STRIDE prowadzi `solutions/13-r13.md` (r13); ten dokument odpowiada za wykonanie |
+| Działania nieodwracalne | wyłącznie przez prośbę `agent.interactions` z `kind='approval'` i zatwierdzeniem użytkownika (także przy zgodzie `.write`, `architektura-memory.md` D-18; `solutions/13-r13.md` R13); korpus ≥ 50 prób wstrzyknięć w CI: 0 działań bez zatwierdzenia (`solutions/13-r13.md` r13.17) |
+| Kontrakt prywatności (`solutions/13-r13.md` rozdz. 10.1–10.4, `architektura-tozsamosc.md` A.8) | rejestracja odbiorcy w tabeli `deletion_consumers` modułu `deletion/` `nexus-identity`: wiersz `consumer='agent'`, `phase=1`, `required=true`, oraz trasa zatrzymania `stop_url='/api/agent/v1/internal/accounts/{sub}/stop-runs'`; procedura według rozstrzygnięcia wiążącego 4 (`architektura-nexus.md` 9.4): `stop-runs` wołane synchronicznie przez `nexus-identity` (krok 2, 200 `{"stopped":n,"running":0}` / 409 `konflikt` z `conflict=runs_in_progress`), potem konsument `identity.account.deleted` usuwa dane i potwierdza `POST /api/identity/v1/internal/deletions/{sub}/receipts/agent` z `{"deletion_id","result":"deleted"}` (konto nieznane też `deleted`; brak odpowiedzi ani 404 magazynu nie jest potwierdzeniem); część eksportu: konsument `identity.account.export_requested` → `PUT /api/identity/v1/internal/exports/{id}/parts/agent` (ZIP z `README.txt`, nagłówek `Repr-Digest`) |
+| Piaskownica — wymagania `solutions/13-r13.md` rozdz. 7.2 | P1–P23 jako testy `nexus-agent/tests/piaskownica/` (oznaczenie `serwer`, `NEXUS_WYMAGAJ_PIASKOWNICY=1`) w bramce przedsionka; nowe w tym składniku: P7–P10, P14, P15, P18–P23 (P23 — szablony generatywne oznaczone i tylko wagi z `commercial_ok=true`, rozdz. 8.7); P24 (przeglądarka na urządzeniu) w bramce `nexus-agents` |
+
+## 16. Model testowy E2E (przedsionek)
+
+
+Rozstrzygnięcie sprawy otwartej z `architektura-ai.md` („Model testowy dla E2E na przedsionku — NIEZNANE, do decyzji w `architektura-agent-nexus.md`”): **dwa poziomy**.
+
+| Poziom | Silnik | Gdzie i kiedy | Co sprawdza | Bramka |
+|---|---|---|---|---|
+| 1. Atrapa CLI (deterministyczna) | `nexus_agent_fake_cli` — przeniesiony `backend/tests/fake_claude.py`: przyjmuje te same flagi co `claude -p --output-format stream-json --input-format stream-json`, wypisuje zdarzenia `stream-json` ze scenariusza, uruchamia **prawdziwy** serwer MCP z `--mcp-config` i woła narzędzia, zapisuje sesję w `<CLAUDE_CONFIG_DIR>/projects/…` jak prawdziwe CLI | CI każdego repozytorium (testy integracyjne) i instancja przedsionka `nexus-agent` (konfiguracja `cli_bin=/…/nexus-agent-fake-cli`); na produkcji niedozwolona — `/health/ready` 503, gdy `cli_bin` wskazuje atrapę | cykl przebiegu, SSE i wznowienie `Last-Event-ID`, dopiski, anulowanie, podagenci, przełączenie konta po limicie, błąd logowania, zadania w tle, interakcje, narzędzia pakietów usług | **tak** — bramka przedsionka `nexus-agent` i E2E usług `architektura-ai.md`–`architektura-video.md` |
+| 2. Konto CLI testowe (rzeczywiste) | Claude Code CLI z `/danaco/uslugi/claude`, konto `cli_accounts.name='przedsionek-test'` przypisane wyłącznie do przedsionka | przedsionek, test dymny po każdym wydaniu i raz na dobę | zgodność parsera z bieżącą wersją CLI, rozpoznanie pól limitu, koszt rzeczywisty | nie — wynik w raporcie wydania; niezgodność blokuje aktualizację wersji CLI (ryzyko „zmiany `stream-json`”) |
+
+Sterowanie scenariuszem atrapy na przedsionku: nagłówek `X-Nexus-Test-Scenario` przyjmowany **wyłącznie** na instancji przedsionka i tylko z tokenem konta testowego (`nexus_test_account=true` w tokenie przedsionka) — mapowany na zmienną `FAKE_CLAUDE_SCENARIO` procesu CLI. Scenariusze przenoszone: `tool`, `agents`, `text`, `sleep`, `auth`, `hang`, `zuzycie`, `tlo`, `crash`, `dopisek`, `limit`, `przegladarka-gosc`; nowe: `interaction` (prośba `selection` i oczekiwanie na odpowiedź), `approval` (prośba `kind=approval` z `action=mail.send` — propozycja wysłania poczty), `tool:<nazwa>` (wywołanie wskazanego narzędzia pakietu usługi z argumentami z wejścia — dla E2E `architektura-ai.md`, `architektura-agents.md`–`architektura-audio.md`), `context_denied` (przebieg z odmową z `/context`). Nagrania strumieni ze scenariuszy (`testing/fake_cli/recordings/*.jsonl`) są wejściem testów kontraktowych `@nexus/sse-client`.
+
+Limity kosztu poziomu 2: `credit_limit_per_run=50`, najwyżej 20 przebiegów na dobę (licznik w `agent.runs` dla konta testowego), `run_timeout` 5 min, tryb `chat` bez narzędzi ciężkich; przekroczenie → test dymny pomija poziom 2 z ostrzeżeniem.
+
+## 17. Bezpieczeństwo i dane osobowe — wymagania `solutions/13-r13.md` dla składnika
+
+Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dotyczących składnika. Zasady wspólne dla wszystkich usług (izolacja kont, `audit_log`, retencja, procedura usunięcia konta i eksportu) — `architektura-nexus.md` zał. A i `solutions/13-r13.md`.
+
+### 17.1 Granice zaufania ekosystemu (`solutions/13-r13.md` rozdz. 3)
+
+| Nr | Granica | Strona mniej zaufana → bardziej zaufana | Kanał |
+|---|---|---|---|
+| G4 | aplikacja Free → Agent Nexus (punkt rozszerzenia) | kontekst z aplikacji → `nexus-agent` | `POST /api/agent/v1/runs` z `source_app`, `context_refs[]` |
+| G16 | materiał osoby trzeciej → usługi twórcze | próbka głosu i oświadczenie użytkownika o zgodzie osoby nagranej (pole wyboru), zdjęcia twarzy → `audio`, `studio`, `video` | `POST /api/audio/v1/voices/clones`, renderowanie w kolejce `nexus-agent` (`architektura-video.md` D-A5) |
+
+### 17.2 Model zagrożeń STRIDE (`solutions/13-r13.md` rozdz. 4)
+
+| Nr | Granica | S/T/R/I/D/E | Zagrożenie | Przeciwdziałanie | Składnik odpowiedzialny | Sprawdzenie | Audyt |
+|---|---|---|---|---|---|---|---|
+| 15 | G3 | T | przekroczenie przestrzeni planu wynikami agenta | jeden licznik przestrzeni w `cloud` (`r04`), zapis wyników pod blokadą przestrzeni | `cloud`, `agent-nexus` | test: limit 1 MB, wynik 2 MB → brak pliku, komunikat | §5.2 |
+| 17 | G4 | E | aplikacja Free wywołuje agenta bez Premium | punkt rozszerzenia renderowany i API przyjmowane tylko przy `nexus_plan=premium` i `nexus_active=true`; `nexus-agent` sprawdza oświadczenia niezależnie (402 `wymagany-premium`) | `agent-nexus`, aplikacje Free | test: token Free → `POST /api/agent/v1/runs` → 402; test interfejsu: brak punktu w DOM | — |
+| 18 | G4 | T | wstrzyknięcie poleceń w treści poczty, strony, dokumentu przekazanej agentowi | treść z aplikacji jako dane w ograniczniku z losowym znacznikiem; działania nieodwracalne (wysyłka, usunięcie, publikacja, płatność, udostępnienie) tylko przez prośbę w tabeli `agent.interactions` (`kind='approval'`) z zatwierdzeniem `POST /api/agent/v1/runs/{run_id}/interactions/{interaction_id}` z `decision` (rozdz. 7.2, 10, D30; dziś `biuro_oczekujace` i `oczekujace.py`); korpus prób w testach | `agent-nexus`, `agents` | korpus ≥ 50 prób w CI: 0 działań nieodwracalnych poza `agent.interactions` (`kind='approval'`) i bez zatwierdzenia (kryterium `agent-nexus.13` i `.26`) | — (wzór: Nexus Mail ADR-0024) |
+| 19 | G5 | I | agent czyta dane aplikacji bez zgody lub po jej cofnięciu | token przebiegu z zakresami wyłącznie z aktywnych zgód w `nexus-memory`; cofnięcie zgody (`memory.grant.revoked`) unieważnia tokeny przebiegów w ≤ 60 s; dziennik dostępu agenta widoczny dla użytkownika | `memory`, `agent-nexus`, aplikacje Free | test: cofnięcie `nexus.mail.read` → kolejne wywołanie API poczty z tokenem przebiegu → 403 `wymagana-zgoda` (kod jak w `architektura-agent-nexus.md` `.13` i `architektura-agents.md` rozdz. 4.1) | — |
+| 21 | G6 | E | ucieczka z piaskownicy przez metadane `.git` decydujące o montowaniach | `.git` montowany tylko jako katalog przez `--bind-fd` z `O_PATH\|O_NOFOLLOW`; ścieżki drzew roboczych wyłącznie z bazy | `agent-nexus`, `workspace` | test podmiany dowiązaniem (T1 z planu naprawy) | §4.1 |
+| 22 | G6 | E | wykonanie poleceń z prawami usługi przez konfigurację git (`diff.external`, filtry, haki) | wszystkie operacje git na repozytoriach użytkownika wewnątrz `bwrap`, środowisko od zera, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `core.hooksPath=/dev/null`; wszystkie operacje git serwera, polecenia, klon i terminal w procesach `nexus-workspace` przez bibliotekę `nexus_agent_sandbox` (profil odczytu bez sieci z repozytorium tylko do odczytu; D5 wersja 2 `architektura-workspace.md`, D21 `architektura-agent-nexus.md`, rozdz. 18.2) | `workspace`, `agent-nexus` (biblioteka) | test: `.git/config` z `diff.external` → program nie wykonany poza piaskownicą | §4.2 |
+| 23 | G6 | E | błąd silnika przeglądarki daje kod z prawami usługi | sterownik i Chromium w `bwrap`, środowisko od zera, profil per przebieg, bez dostępu do profilu CLI, bazy i kluczy | `agent-nexus` (`agents` dla agenta przeglądarki) | test: w procesie przeglądarki brak zmiennych `NEXUS_*`, brak dostępu do katalogu profilu CLI | §4.3 |
+| 24 | G6 | D | wyczerpanie pamięci i procesów serwera przez przebieg | jednostka przejściowa systemd per przebieg (`nexus-agent-run-<run_id>`) i per zadanie programu (`nexus-agent-task-<task_id>`) — nazwy z `architektura-agent-nexus.md` rozdz. 5 — w plasterku `nexus-agent-runs.slice` (`MemoryMax`, `TasksMax`, `CPUQuota`, `RuntimeMaxSec`); limit połączeń mostu MCP 4 i uruchomień 32; limity jednostek workerów | `agent-nexus`, `platforma` | test „fork bomb” i „pochłanianie pamięci”: przebieg `failed`, worker i inne przebiegi żyją | §3.5, §4.4, §3.16 |
+| 25 | G6 | I | treść wyjątków (SQL, ścieżki, adresy) trafia do modelu i użytkownika | stały komunikat z identyfikatorem zdarzenia; pełny wyjątek tylko do dziennika; błędy API w RFC 9457 | `agent-nexus`, każde API | test: wynik narzędzia z wyjątkiem bazy nie zawiera `SELECT`, `/danaco/`, `host=` | §4.13 |
+| 27 | G6 | D | utrata kontroli nad przebiegiem (brak anulowania, przebieg wiszący) | odporna pętla anulowania i strażnika, zamykanie przebiegu po wyjątku, unikalny `worker_id`, blokada doradcza na rozmowę | `agent-nexus` | testy z planu naprawy (2 failed na HEAD → passed) | §4.5, §4.6, §4.7, §4.14 |
+| 29 | G8 | I | przekazanie treści do dostawcy modelu bez podstawy i informacji | Free bez przekazań do modelu; w Premium obowiązek informacyjny (rozdz. 11), umowa powierzenia (D19), zakres danych ograniczony do bieżącego zadania | `agent-nexus`, `home`, `witryna` | test architektoniczny: żaden pakiet Free nie zależy od klienta modelu (`import-linter`/`dependency-cruiser`); test E2E: Free nie wysyła ruchu do `api.anthropic.com` | — |
+| 31 | G8 | D | zużycie wspólnej puli kont modelu przez jedno konto | limity równoległych przebiegów per konto, rezerwacja kredytów przed wywołaniem | `agent-nexus`, `platnosci` | test: 3 równoległe akcje przy limicie 2 → trzecia 429; saldo z rezerwacją → 402 | §5.1, §5.3, §4.17 |
+| 54 | G15 | I | treść stron (bankowość, poczta, dane osób trzecich) trafia do modelu i dziennika | obserwacja jako blok danych, `text` ≤ 60 000 znaków; dziennik kroków bez wartości wpisywanych w pola (`params_redacted`), retencja 30 dni; zrzuty ekranu tylko na żądanie, do Cloud użytkownika; informacja przed pierwszym zadaniem (rozdz. 11 pkt 3) | `agents`, `agent-nexus` | test: `type` w pole e-mail → `browser_task_steps.params_redacted` zawiera tylko długość i rodzaj pola; zadanie retencji usuwa kroki starsze niż 30 dni | — |
+| 59 | G17 | T | użycie w płatnej usłudze wag o licencji niekomercyjnej (FLUX.1 Kontext [dev], `bria-rmbg` w `rembg`, `lektor-omnivoice`) albo programu wymagającego licencji (Remotion) | rejestr `modele.yaml` w `nexus-agent` (plik wag, licencja, `commercial_ok`, źródło karty); bramka rejestru szablonów odrzuca szablon usługi Premium odwołujący się do pliku wag lub programu bez `commercial_ok=true`; przegląd licencji przy każdym nowym pliku wag | `agent-nexus` (rejestr), `studio`, `video`, `audio` | `sprawdz-licencje-modeli.py` w bramce `nexus-agent`: szablon z `flux-kontext` → kod ≠ 0; wszystkie szablony `studio.*`, `video.*`, `audio.*` → wagi z `commercial_ok=true` | — (`architektura-studio.md` ryzyka, `architektura-video.md` D-V6) |
+| 60 | G17 | R | treść wygenerowana przez AI bez oznaczenia (AI Act art. 50 ust. 2, stosowany od 2.08.2026) i deepfake bez ujawnienia (art. 50 ust. 4) | każdy wynik kroku generatywnego oznaczany w kolejce `nexus-agent` (`pochodzenie.oznacz`): IPTC `DigitalSourceType=trainedAlgorithmicMedia` (obraz, wideo), znacznik w metadanych audio; etap 2 — manifest C2PA (D20, certyfikat); render wyłącznie z materiałów użytkownika bez oznaczenia; regulamin nakłada na użytkownika obowiązek ujawnienia deepfake | `agent-nexus`, `studio`, `video`, `audio` | test na każdym szablonie generatywnym: `exiftool -XMP-iptcExt:DigitalSourceType` = `…/trainedAlgorithmicMedia`; dla audio `ffprobe -show_format` zawiera znacznik pochodzenia | — (`architektura-studio.md` fakty wyjściowe, `architektura-video.md` F10) |
+
+### 17.3 Wymagania dla piaskownicy Agenta Nexus (sprawdzalne testem) (`solutions/13-r13.md` rozdz. 7.2)
+
+| Nr | Wymaganie | Test (asercja) | Źródło |
+|---|---|---|---|
+| P8 | operacje git wykonywane przez serwer na repozytorium użytkownika działają w `bwrap` z `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `core.hooksPath=/dev/null`, `core.attributesFile=/dev/null`, `core.fsmonitor=false`, `core.pager=cat`, `--no-ext-diff`, `--no-textconv`; zapis i odczyt w `.git` z `O_NOFOLLOW`. Dotyczy obu miejsc: przebiegu agenta w sesji Kod w `nexus-agent` i wszystkich operacji git serwera (`status`, `diff`, `log`, `show`, `grep`, `ls-files`, `worktree`, scalanie, `init`, `bundle`), poleceń, klonu i terminala w procesach `nexus-workspace` (D5 wersja 2 `architektura-workspace.md`, D21 `architektura-agent-nexus.md`); w obu miejscach ta sama biblioteka `nexus_agent_sandbox` (rozdz. 18.2) | `test_git_diff_external_nie_wykonuje`: `.git/config` z `diff.external=<skrypt tworzący plik znacznik>` → po `GET status/diff` brak pliku znacznika poza piaskownicą | `06/§4.2` |
+| P12 | proces piaskownicy ginie z rodzicem; po zabiciu workera nie zostaje żaden proces przebiegu | `test_brak_sierot`: `kill -9` workera testowego → po 5 s `systemctl --user list-units 'nexus-agent-*'` puste (wzorzec nazw jak w kryterium `agent-nexus.10`) | `--die-with-parent` |
+| P21 | procesy piaskownicy działają na osobnym koncie systemowym (`nexus-sandbox`, bez dostępu do plików usługi), a nie na UID usługi | `test_uid_piaskownicy`: `id -u` w środku po odwzorowaniu z zewnątrz ≠ UID `nexus-agent`; plik usługi 0600 zamontowany przypadkiem → `EACCES` | nowe; wykonalność do potwierdzenia na `bwrap` 0.11.1 i `systemd-run --uid` (decyzja 10) |
+| P23 | każdy szablon zadania generatywnego (`studio.*`, `video.*`, `audio.*`) kończy się krokiem oznaczenia pochodzenia, a odwołuje się wyłącznie do wag z `commercial_ok=true` w `modele.yaml` | `test_szablony_generatywne_oznaczone`: dla każdego szablonu z klasą `model` uruchomienie na danych testowych → znacznik IPTC obecny; `sprawdz-licencje-modeli.py` kod 0 | zagrożenia 59, 60; wykonanie: `agent-nexus.12` (rejestr i bramka, rozdz. 18.6) i `.10` (`provenance.py`, kryterium P1–P23) |
+
+### 17.4 Katalog działań rejestrowanych (minimum) (`solutions/13-r13.md` rozdz. 8.3)
+
+| Składnik | `action` |
+|---|---|
+| `agent-nexus` | `interaction.approved`, `interaction.rejected` (działania nieodwracalne z `agent.interactions` (`kind='approval'`), D30), `chat.send_requested`, `contacts.merge_requested`, `cli_account.resumed`, `mail.send_requested`, `calendar.delete_requested`, `conversation.deleted`, `cli_account.paused`, `run.cancelled_by_operator`, `account.purged`, `program.network_denied` (próbkowane), `model_license.blocked` (szablon odrzucony przez rejestr licencji) |
+
+### 17.5 Retencja danych na składnik (`solutions/13-r13.md` rozdz. 9)
+
+| Składnik | Dane | Okres | Mechanizm / podstawa |
+|---|---|---|---|
+| `agent-nexus` | rozmowy, przebiegi, `run_events`, `tool_calls` | do usunięcia rozmowy przez użytkownika | CZ-5 |
+| `agent-nexus` | katalog roboczy przebiegu | usuwany po zakończeniu przebiegu | `runner.py` |
+| `agent-nexus` | działania oczekujące | do decyzji + 30 dni historii | `HISTORIA_DZIALAN_DNI` |
+| `agent-nexus` | dane u dostawcy modelu | według umowy powierzenia (D19) — wpisać po akceptacji | CZ-6 |
+| `agent-nexus` | `run_events` | 90 dni po zakończeniu przebiegu | `architektura-agent-nexus.md` rozdz. 15 |
+| `agent-nexus` | prośby o zatwierdzenie (`agent.interactions`, `kind='approval'`) | `open` wygasa po 7 dniach (`expired`); rozstrzygnięte 30 dni (`HISTORIA_DZIALAN_DNI`), potem usunięcie wiersza z `payload`; wpis `audit_log` zostaje wg retencji `audit_log` | `architektura-agent-nexus.md` rozdz. 10, D30 |
+| `agent-nexus` | prośby blokujące przebieg (`agent.interactions`: `selection`, `question`, `choice`) | wygasają po 1 h; usuwane razem z przebiegiem (`run_events` 90 dni) | `architektura-agent-nexus.md` rozdz. 10 |
+| `agent-nexus` | zapis sesji CLI rozmów zatrzymanych z braku kredytów | 24 h | `zwolnij_sesje_bez_kredytow` |
+| `agent-nexus` | rejestr licencji modeli (`modele.yaml`) | bezterminowo (dane techniczne, bez danych osobowych) | — |
+
+### 17.6 Utrata Premium — jedna oś czasu dla wszystkich usług Premium (`solutions/13-r13.md` rozdz. 9.4)
+
+| Dzień | Stan | Powiadomienie (r07) | Dotyczy |
+|---|---|---|---|
+| 0 | dane tylko do odczytu, eksport i usuwanie dostępne; przetwarzanie zatrzymane (indeksowanie, automatyzacje `paused`/`plan_inactive`, przebiegi odrzucane 402); publikacje Builder wycofane po karencji z `solutions/14-r14.md`, instancje `suspended` | e-mail i centrum powiadomień: termin usunięcia, odnośnik do eksportu | `memory`, `agents`, `agent-nexus`, `builder`, `workspace`, `studio`, `video`, `audio`, `ai` |
+
+### 17.7 Sekwencja (`solutions/13-r13.md` rozdz. 10.2)
+
+| Krok | Kto | Działanie | Zdarzenie / interfejs | Warunek przejścia |
+|---|---|---|---|---|
+| 1 | `tozsamosc` → `agent-nexus`, `agents` | zatrzymanie: `POST /api/agent/v1/internal/accounts/{sub}/stop-runs` (przebiegi `starting` → `cancelled`, trwające → `cancel_requested`, oczekiwanie do 20 s, blokada nowych przebiegów konta) oraz `POST /api/agents/v1/internal/accounts/{sub}/stop-runs` (automatyzacje wyłączone, zadania przeglądarki anulowane, kanały urządzeń zamknięte) | 200 `{"stopped":n,"running":0}`; 409 `konflikt` (`conflict=runs_in_progress`, `running`) → procedura przerwana, konto bez zmian, 409 dla klienta (`06/§1.8`) | obie odpowiedzi 200 |
+
+### 17.8 Kontrakt prywatności — trasy i zdarzenia na składnik (`solutions/13-r13.md` rozdz. 10.4)
+
+| Trasa / zdarzenie | Wołający | Odpowiedź |
+|---|---|---|
+| `POST /api/<id>/v1/internal/accounts/{sub}/stop-runs` | `nexus-identity` (krok 2 procedury z `architektura-nexus.md` 9.4) | tylko `agent-nexus` i `agents` |
+| zdarzenie `identity.account.deleted` → `POST /api/identity/v1/internal/deletions/{sub}/receipts/<id>` | każdy składnik jako konsument (krok 4) | potwierdzenie `{"deletion_id","result":"deleted"}` |
+
+| Składnik | Odbiorca usunięcia | usuwa (konsument `identity.account.deleted`) | `stop-runs` | Część eksportu (zawartość, formaty) | Trasa użytkownika w opracowaniu (zostaje) | Potwierdzenie informacyjne |
+|---|---|---|---|---|---|---|
+| `agent-nexus` | faza 1 | rozmowy, wiadomości, przebiegi, `run_segments`, `run_events`, `tool_calls`, `tasks`, `interactions` (także otwarte `approval` — działanie nie zostanie wykonane po usunięciu konta), lokalna kopia zapisów sesji CLI (`cli_sessions_local`; zapisy główne usuwa `memory`), pamięć budów | `POST /api/agent/v1/internal/accounts/{sub}/stop-runs` | rozmowy JSON i Markdown, lista przebiegów z kosztem (bez `run_events`) | — | — |
+
+### 17.9 Obowiązek informacyjny o dostawcy modelu w Premium (`solutions/13-r13.md` rozdz. 12)
+
+| Nr | Wymaganie | Miejsce | Składnik |
+|---|---|---|---|
+| 3 | Przy pierwszym uruchomieniu Agenta Nexus i przy pierwszym udzieleniu zgody na dane aplikacji (np. `nexus.mail.read`): krótka informacja, które dane z tej aplikacji trafią do modelu przy użyciu | dialog w powłoce Nexus Home, punkt rozszerzenia aplikacji | `agent-nexus`, `memory` |
+
+### 17.10 Rejestr czynności — nowy układ (`solutions/13-r13.md` rozdz. 13.1)
+
+| Czynność (dziś) | Nowa czynność | Składnik | Zmiana |
+|---|---|---|---|
+| CZ-5 praca agenta | Praca Agenta Nexus (Premium) | `agent-nexus`, `ai`, `agents` | tylko Premium |
+| CZ-6 przekazanie do modelu | Przekazanie do dostawcy modelu (Premium) | `agent-nexus` | instrument z D19 |
+| — | **nowe CZ-19**: Sterowanie przeglądarką Nexus One przez agenta (Premium) | `agents` (`browser_tasks`, `browser_task_steps`), `agent-nexus` | dane: cel zadania, adresy i tytuły stron, tekst strony przekazywany do modelu (także dane osób trzecich widoczne na stronie), decyzje potwierdzeń; retencja kroków 30 dni; przekazanie do dostawcy modelu jak CZ-6 |
+| — | **nowe CZ-20**: Generowanie treści AI z oznaczeniem pochodzenia | `studio`, `video`, `audio`, `agent-nexus` | dane wejściowe użytkownika (opisy, materiały), metadane pochodzenia w wynikach; bez danych osobowych w metadanych (`--disable-image-metadata`, usuwanie EXIF/GPS przy eksporcie) |
+
+### 17.11 Dokumenty prawne do aktualizacji (`solutions/13-r13.md` rozdz. 13.2)
+
+| Dokument | Dziś | Zmiana w Nexus 2.0 | Źródło / składnik |
+|---|---|---|---|
+| Wykaz licencji modeli i zasobów | brak | publiczna strona z modelami używanymi w Premium (nazwa, licencja, zastosowanie) generowana z `modele.yaml` | `witryna`, `agent-nexus` |
+
+### 17.12 Naprawy z audytu 06 przypisane do składników (`solutions/13-r13.md` rozdz. 17)
+
+| Audyt | Błąd (skrót) | Waga po weryf. | Składnik docelowy | Kryterium ukończenia w składniku (maszynowe) |
+|---|---|---|---|---|
+| `06/§1.8` | usunięcie konta bez zatrzymania przebiegów | NISKI | `agent-nexus`, `agents`, `tozsamosc` | `tests/test_usuwanie_konta.py::test_usuniecie_konta_najpierw_zatrzymuje_trwajace_zadanie` (`architektura-tozsamosc.md`); test `nexus-agent`: przebieg `running` → `POST /api/agent/v1/internal/accounts/{sub}/stop-runs` → 200 po zamknięciu; po 20 s bez stanu końcowego 409 i konto bez zmian; test `nexus-agents`: `stop` wyłącza automatyzacje |
+| `06/§3.5` | workery bez limitów i utwardzenia | WYSOKI | `platforma`, `agent-nexus` | `renderuj.py --sprawdz` kod 0 przed promocją; `systemctl show nexus-agent-worker -p MemoryMax,TasksMax` = wartości z szablonu; P14 |
+| `06/§4.1` | `.git` zapisywalny, wpływa na montowania | KRYTYCZNY | `agent-nexus`, `workspace` | P7 |
+| `06/§4.2` | git poza piaskownicą na repozytorium agenta | KRYTYCZNY | `workspace`, `agent-nexus` | P8 |
+| `06/§4.3` | przeglądarka agenta poza piaskownicą | WYSOKI | `agent-nexus` (`agents`) | P9 |
+| `06/§4.4` | most MCP bez limitu połączeń | WYSOKI | `agent-nexus` | P10 |
+| `06/§4.5` | błąd bazy wyłącza anulowanie i strażnika | WYSOKI | `agent-nexus` | test: błąd bazy w pętli → anulowanie działa po ponowieniu; po N błędach przebieg przerwany jawnie |
+| `06/§4.6` | wyjątek zostawia przebieg `running` | WYSOKI | `agent-nexus` | test: wyjątek przed blokiem → `failed` + `run.failed` |
+| `06/§4.7` | `worker_id` może się powtórzyć | ŚREDNI | `agent-nexus` | test unikalności (składnik losowy) |
+| `06/§4.10` | błąd przed startem CLI: otwarty most i katalogi | NISKI | `agent-nexus` | test: wymuszony błąd startu → brak gniazda mostu i katalogów `cli-<id>` |
+| `06/§4.11` | błędny wpis rejestru programów zatrzymuje agenta | NISKI | `agent-nexus` | test: wpis o złej strukturze pominięty, reszta działa, kontrola cykliczna zgłasza |
+| `06/§4.13` | treść wyjątków do modelu i użytkownika | ŚREDNI | `agent-nexus`, każde API | test: wynik narzędzia bez SQL i ścieżek; RFC 9457 w testach kontraktowych |
+| `06/§4.14` | wyścig pobierania zadań | NISKI | `agent-nexus` | test 40 równoległych pobrań: 0 podwójnych przebiegów rozmowy |
+| `06/§4.17` | limit zadań twórczych blokuje wszystkich | NISKI | `agent-nexus`, `studio`, `video`, `audio` | brak limitu „zadań naraz” (zał. A.14); test: 50 równoczesnych zadań konta A i nowe zadanie konta B — wszystkie startują ≤ 1 s |
+| `06/§5.1` | moduły twórcze bez kredytów i limitu | WYSOKI | `agent-nexus`, `platnosci`, `studio` | test: brak salda → 402; 3. równoległe zadanie → 429; zadania w workerze, nie w puli API |
+| `06/§5.2` | wyniki agenta poza limitem przestrzeni | ŚREDNI | `cloud`, `agent-nexus` | test: limit 1 MB, wynik 2 MB → brak pliku, komunikat |
+| `06/§5.5` | domyślny właściciel otwiera dostęp | NISKI | `agent-nexus`, `memory`, `cloud` | P22; `search` bez właściciela → `TypeError` |
+| `PLAN-NAPRAWY` obs. poza zakresem | `mcp_server.py` i `przegladarka.py` przyjmują konto administratora przy braku zmiennej | — | `agent-nexus` | test: start bez `NEXUS_OWNER_ID` → błąd startu |
+
+| Punkty audytu | Krok realizujący | Opracowanie |
+|---|---|---|
+| `§1.6`, `§1.8`, `§3.2`, `§3.3` | krok 15 (procedura A.8) + `agent-nexus` trasa `stop` | `architektura-tozsamosc.md`, `architektura-agent-nexus.md` |
+| `§4.5`, `§4.6`, `§4.7`, `§4.10`, `§4.11`, `§4.14` | `agent-nexus.03` | `architektura-agent-nexus.md` |
+| `§4.1`, `§4.2`, `§4.3` | `agent-nexus.11` (+ `workspace.09`–`.11`: git, polecenia, klon i terminal przez `nexus_agent_sandbox`; kryterium r13.15) | `architektura-agent-nexus.md`, `architektura-workspace.md` |
+| `§4.4`, `§3.5` (część agenta) | `agent-nexus.10` | `architektura-agent-nexus.md` |
+| `§4.13`, `§5.5` | `agent-nexus.12` | `architektura-agent-nexus.md` |
+| `§5.1`, `§4.17` | `agent-nexus.09` (limity równoległości, 429), rezerwacja kredytów `agent-nexus.07` | `architektura-agent-nexus.md` |
+
+### 17.13 Licencje modeli generatywnych i oznaczanie treści AI (`agent-nexus`, `studio`, `video`, `audio`) (`solutions/13-r13.md` rozdz. 16.2)
+
+| Nr | Wymaganie | Realizacja | Sprawdzenie |
+|---|---|---|---|
+| L1 | Jeden rejestr wag i programów generatywnych używanych w Premium | `nexus-agent/modele.yaml`: `plik` (ścieżka w `/danaco/programy/modele/*`), `sha256`, `licencja` (SPDX albo nazwa), `commercial_ok`, `zrodlo_karty` (adres lub ścieżka karty modelu), `przeglad` (data, kto); program z licencją ograniczoną (Remotion) z polem `warunek` | plik walidowany schematem w CI `nexus-agent` |
+| L2 | Szablon zadania usługi Premium nie odwołuje się do wag ani programu bez `commercial_ok=true` | `sprawdz-licencje-modeli.py` w bramce `nexus-agent` (rejestr szablonów z `architektura-agent-nexus.md` 8.2); odmowa w czasie wykonania, gdy plik wag ma inną sumę niż w rejestrze | szablon z `flux-kontext`, `rembg` z `bria-rmbg`, `lektor-omnivoice` → kod ≠ 0; plik wag podmieniony → zadanie `failed` z `model_license_blocked` |
+| L4 | Oznaczanie treści generowanych (AI Act art. 50 ust. 2, stosowany od 2.08.2026) | krok końcowy każdego szablonu z klasą `model`: `pochodzenie.oznacz` w `nexus-agent` — IPTC `DigitalSourceType=trainedAlgorithmicMedia` (obraz, wideo), znacznik w metadanych pliku audio; etap 2: manifest C2PA (`c2patool`) po decyzji D20 i dostarczeniu certyfikatu | P23; test każdego szablonu generatywnego (zagrożenie 60) |
+
+## 18. Obserwowalność — standard `solutions/12-r12.md` dla składnika
+
+Wymagania z opracowania r12 (`solutions/12-r12.md`), odfiltrowane do wierszy dotyczących składnika; porty metryk według rozdziału „Umiejscowienie w infrastrukturze ekosystemu”, punkty gotowości `/health/live` i `/health/ready` na porcie HTTP, `/metrics` na porcie wewnętrznym (rozstrzygnięcie wiążące 10).
+
+### 18.1 Rejestr składników, procesów, typów i portów metryk (`solutions/12-r12.md` rozdz. 3)
+
+| `n` | Id | Repozytorium | Prefiks metryk | Procesy (jednostka) → typ → port metryk produkcji | Pulpit |
+|---|---|---|---|---|---|
+| 17 | `agent-nexus` | `nexus-agent` | `nexus_agent_` | `danaco-nexus-agent` → API → 9371; `danaco-nexus-agent-worker` → agent + worker + zdarzenia (`agent.event_outbox`) → 9373; serwer narzędzi MCP i procesy w piaskownicy — bez portu, metryki zbiera worker | Agent Nexus |
+| 22 | `studio` | `nexus-studio` | `nexus_studio_` | `danaco-nexus-studio` → API → 9421; rendery w kolejce `nexus-agent` (`kind=program`, `job_type=studio.<operacja>`) | Studio |
+| 23 | `video` | `nexus-video` | `nexus_video_` | `danaco-nexus-video` → API + zdarzenia (`event_outbox` w procesie API) → 9431; rendery w kolejce `nexus-agent` | Video |
+| 24 | `audio` | `nexus-audio` | `nexus_audio_` | `danaco-nexus-audio` → API + modele w procesie (piper-tts, faster-whisper) + zdarzenia → 9441; transkrypcja plików i synteza długa w kolejce `nexus-agent` | Audio |
+
+### 18.2 Dzienniki (`solutions/12-r12.md` rozdz. 4)
+
+| Pole | Typ | Obowiązkowe | Źródło | Uwagi |
+|---|---|---|---|---|
+| `service` | tekst | zawsze | konfiguracja | nazwa repozytorium, np. `nexus-agent`; równa `service.name` w OpenTelemetry |
+
+### 18.3 Zestaw na typ procesu (`solutions/12-r12.md` rozdz. 5.1)
+
+| Typ | Metryka | Rodzaj | Etykiety | Cel |
+|---|---|---|---|---|
+| API (WebSocket/SSE) | `nexus_<x>_stream_connections` | gauge | `kind` (`sse`, `websocket`) | `chat`, `agent-nexus`, pulpit |
+| agent | zestaw z rozdz. 5.4 | — | — | tylko `nexus-agent` |
+
+### 18.4 Metryki Agenta Nexus (`solutions/12-r12.md` rozdz. 5.4)
+
+Obowiązuje jedna lista 31 rodzin metryk `nexus_agent_*` z rozdz. 14 (25 z grup standardu i 6 własnych składnika). Rozdział 14 jest jedynym miejscem listy; zmiany nazw i etykiet nanosi się tylko tam.
+
+### 18.5 Pulpity Grafany (`solutions/12-r12.md` rozdz. 8)
+
+| Pulpit | Właściciel | Panele obowiązkowe |
+|---|---|---|
+| Agent Nexus | `nexus-agent` | przebiegi wg `mode`, `source_app`, `status`, `end_reason` (`runs_total`); zadania wg `kind`, `job_type` i `source_service` (`jobs_total`, `heavy_runs_active`); czas startu p99, odmowy z braku pojemności i pierwsze zdarzenie p95; zajętość pamięci i procesora plasterka `nexus-agent-runs.slice`; pula kont CLI (`cli_accounts` wg `state`, `cli_account_errors_total` wg `kind`); narzędzia (top 10 błędów wg `tool`, czasy `tool_call_duration_seconds`); piaskownica (`sandbox_starts_total`); programy serwera; most MCP; działania oczekujące; raporty do `nexus-billing` (`billing_report_failures_total`) |
+
+### 18.6 SLO (`solutions/12-r12.md` rozdz. 9)
+
+| Usługa | Wskaźnik (SLI) | Cel | Budżet błędów (30 dni) | Źródło metryki |
+|---|---|---|---|---|
+| API usług Premium (`ai`, `memory`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents`, API `nexus-agent`) | odsetek odpowiedzi nie-5xx | 99,5% | 3 h 36 min | `nexus_<x>_http_requests_total` |
+| Agent Nexus | przyjęcie przebiegu (`POST /api/agent/v1/runs` 2xx/402/4xx bez 5xx) | 99,5% | 3 h 36 min | `nexus_agent_http_requests_total{route="/api/agent/v1/runs"}` |
+| Agent Nexus | start przebiegu od przyjęcia, p99 (bez kolejki) | ≤ 1 s | — | `nexus_agent_start_seconds{kind="agent_run"}` |
+| Agent Nexus | odmowy z braku pojemności serwera | 0 w miesiącu | alert operatora przy każdej | `nexus_agent_runs_total{end_reason="capacity"}` |
+| Agent Nexus | pierwsze zdarzenie SSE po podjęciu, p95 | < 10 s | — | `nexus_agent_run_first_event_seconds` |
+| Agent Nexus | przebiegi zakończone błędem platformy (`status="failed"` z `end_reason` w `internal`, `sandbox_unavailable`; `cancelled`, `limit` i błędy użytkownika nie są błędem platformy) — cel z `architektura-agent-nexus.md` rozdz. 14 | ≤ 1% dobowo | 1% przebiegów | `nexus_agent_runs_total{status,end_reason}` |
+| Agent Nexus | dostępność puli kont (co najmniej jedno konto dostępne) | 99% czasu | 7 h 12 min | `nexus_agent_cli_accounts{state="available"} > 0` |
+
+### 18.7 Alerty (`solutions/12-r12.md` rozdz. 10)
+
+| Alert | Wyrażenie / próg | Czas trwania | Ważność | Adresat |
+|---|---|---|---|---|
+| `ScrapeFailing` | `up == 0` dla celu z rejestru | 5 min | ostrzeżenie (krytyczny dla `nexus-identity`, `nexus-agent`, `nexus-mail`) | raport zbiorczy / `danaco-powiadom@` |
+| `AgentNoCliAccount` | `nexus_agent_cli_accounts{state="available"} == 0` | 5 min | krytyczny | `danaco-powiadom@` |
+| `AgentCliAccountsLow` | `nexus_agent_cli_accounts{state="available"} < 2` (próg z `architektura-agent-nexus.md` rozdz. 3) | 15 min | ostrzeżenie | raport zbiorczy |
+| `AgentCliAccountRejected` | `nexus_agent_cli_accounts{state="rejected"} > 0` | 10 min | krytyczny (konto wymaga nowego tokenu) | `danaco-powiadom@` |
+| `AgentFirstEventSlow` | p95 `nexus_agent_run_first_event_seconds` > 30 s | 15 min | ostrzeżenie | raport zbiorczy |
+| `AgentSandboxFailing` | `increase(nexus_agent_sandbox_starts_total{status="failed"}[10m]) >= 3` | 10 min | krytyczny | `danaco-powiadom@` |
+| `AgentPlatformFailures` | `sum(increase(nexus_agent_runs_total{status="failed",end_reason=~"internal\|sandbox_unavailable"}[1h])) / sum(increase(nexus_agent_runs_total[1h])) > 0,05` przy ≥ 20 przebiegach w 1 h | 15 min | krytyczny | `danaco-powiadom@` |
+| `AgentBillingReportFailing` | `increase(nexus_agent_billing_report_failures_total[30m]) > 10` | 30 min | krytyczny (zagrożone naliczenia) | `danaco-powiadom@` |
+
+## 19. Rejestr decyzji
+
+| # | Decyzja | Uzasadnienie | Uwagi |
+|---|---|---|---|
+| D1 | Rejestr ma 71 narzędzi; tabela obejmuje wszystkie, w tym 14 ukrytych | stan kodu `tools/*.py` na `1166b63a` | korekta danych wejściowych („70 narzędzi”) |
+| D2 | Narzędzia mają właściciela kodu (składnik) i jedno miejsce wykonania (`nexus-agent`); pakiety ładowane przez punkty wejścia `nexus_agent.tools` (wersja pierwsza: `nexus.agent_tools` — zmienione, D28) | piaskownica, limity pamięci ciężkich modeli, kredyty i `run_id` zostają w jednym miejscu; usługi rozwijają własne narzędzia niezależnie | brak |
+| D3 | Narzędzia danych aplikacji Free są konektorami w `nexus-agent`, nie w repozytoriach aplikacji | zasada „Free bez AI”: kod aplikacji Free nie zawiera niczego z agenta | brak |
+| D4 | Narzędzia ukryte (moduły okna) wołane wyłącznie przez zadania `kind=tool` | naprawa audytu WYSOKI: kredyty i limity na konto, koniec pracy w puli wątków API | brak |
+| D5 | Stan puli kont CLI w bazie; limit rozpoznawany wyłącznie z pól strukturalnych `stream-json` | dziś stan ginie przy restarcie i nie jest wspólny dla procesów; audyt NISKI o zbyt szerokich wzorcach | brak |
+| D6 | (zmienione 04.10.2026, decyzja właściciela: bez kolejki) Przebieg nigdy nie czeka: startuje od razu na aktywnym koncie CLI; gdy wszystkie konta odpoczywają, kończy się od razu `failed` `capacity` (zużycie = 0) z alertem operatora; pula kont z zapasem (alert przy < 2 aktywnych) | dziś `konta.wybierz` zwraca najwcześniej wracające konto i przebieg kończy się błędem limitu; stan `waiting_account` z poprzedniej wersji wycofany | brak |
+| D7 | Rozliczenie w segmentach przebiegu z kluczem idempotencji `<run_id>:<segment_id>`; koszt liczy `nexus-billing` | naprawa audytu ŚREDNI (podwójne naliczanie po wznowieniu); jedno źródło cen | brak |
+| D8 | Brak kredytów → `402 brak-kredytow` obok `402 wymagany-premium` | klient musi odróżnić brak planu od braku kredytów (dziś `wymagana_usluga_nexus` i `brak_kredytow`) | rozstrzygnięte w katalogu błędów (rozstrzygnięcie wiążące 8, `architektura-nexus.md` 10.2) |
+| D9 | Brak zgody na zakres aplikacji → `403 wymagana-zgoda`; zasób cudzy → `404` | zgoda to stan użytkownika, nie ukrywanie istnienia zasobu | rozstrzygnięte w katalogu błędów (rozstrzygnięcie wiążące 8) |
+| D10 | Zgodność wsteczna: zakres `nexus.assistant` przyjmowany jako `nexus.agent` do kroku `.17`; trasy `/api/conversations` i `/api/runs` przekierowywane przez `ai` | działające klienty (PWA, Android, desktop, rozszerzenie, Nexus One) nie mogą przestać działać w dniu przełączenia | przejściowe odstępstwo od nazw zakresów |
+| D11 | Nazwy zdarzeń SSE zachowane; dwie zmienione na angielskie opisowe (`dopisek.odebrany` → `message.accepted`, `zaznaczenie` → `interaction.requested`), dodane `run.accepted` i `auth.expired` | konwencja nazw zdarzeń (`architektura-nexus.md` rozdz. 10.4); minimalna zmiana dla klientów | brak |
+| D12 | Każdy przebieg i każde zadanie `program` w jednostce przejściowej `systemd-run --user --scope` | dziś tylko terminal ma własne limity; audyt WYSOKI (most MCP, proces roboczy bez limitów) | brak |
+| D13 | (zmienione w drugiej rozbudowie — jedna wersja z `architektura-memory.md` D-12) Zapis bieżący sesji CLI zostaje w lokalnym systemie plików `nexus-agent` (katalog sesji konta montowany w piaskownicy); po każdym przebiegu nieincognito `nexus-agent` wysyła migawkę `tar.zst` przez outbox na `POST /api/memory/v1/internal/cli-sessions/{claude_session_id}/snapshots`; przy braku lub uszkodzeniu pliku lokalnego odtwarza ostatnią migawkę (`GET …/snapshots/{snapshot_id}/content`); cofnięcie rozmowy trasą `POST /api/agent/v1/conversations/{id}/restore`. Wypożyczanie z dzierżawą i zwrot `tar.zst` (rozbudowa 1) — wycofane | CLI wymaga lokalnego katalogu sesji w piaskownicy; wypożyczanie przy każdej turze dodawało opóźnienie i punkt awarii na ścieżce przebiegu; migawka asynchroniczna daje cofnięcie, odtworzenie i eksport bez blokowania przebiegu; trasy istnieją w `architektura-memory.md` rozdz. 3.2 | uzgodnione z `architektura-memory.md` (D-12, Z-A1) |
+| D16 | Slot Free może pokazać statyczny odnośnik do Premium (`teaser`), ale bez wywołań API agenta; „Zapytaj Nexus” w Nexus One nie ma odnośnika w Free | zlecenie: nowa karta „Zapytaj Nexus” tylko w Premium; lejek r14 potrzebuje punktów styku bez AI | brak |
+| D17 | Klucze API użytkowników z `nexus-copilot` (`provider_keys`) usuwane bez migracji | Agent Nexus nie korzysta z kluczy dostawców użytkownika; jedna droga do modeli | brak; usunięcie bazy wymaga zgody właściciela (nieodwracalne) |
+| D18 | Repozytorium `nexus-mail-copilot` archiwizowane na GitHubie, nie usuwane; katalog `nexus-copilot` usuwany z repozytorium `nexus-one` | archiwum zachowuje historię decyzji ADR bez utrzymania kodu | brak |
+| D19 | Tożsamość w instrukcji systemowej zmienia się z „Danaco Nexus” na „Agent Nexus” | nazwa produktu ze zlecenia | brak |
+| D20 | Pętle procesu roboczego niezwiązane z agentem (Stripe, poczta portalu, skrzynki, Sync, hasła chmury, publikacje stron, zgłoszenia, konta próbne) wychodzą do właściwych składników | proces roboczy `nexus-agent` wykonuje wyłącznie pracę agenta; zmiana w jednym składniku nie restartuje procesu roboczego agenta | brak |
+| D21 | `kind` to zamknięta lista `agent_run`, `program`, `tool`, `vm_session`; prace usług (`builder.site.build`, `studio.<operacja>`, `media.*`, `audio.*`, `ai.cutout_mask`) są `kind=program` z `JobSpec` i etykietą `job_type`; `code.command`, `code.clone` nie istnieją (praca kodu w procesach `nexus-workspace` przez `nexus_agent_sandbox`) | jedna droga wykonania i jedna lista dozwolona na usługę; zgodność z `architektura-workspace.md` D5 (wersja 2), `architektura-builder.md` rozdz. 8, `architektura-studio.md` D-16, `architektura-video.md` U1 | brak (kontrakt 3.3: zadania z polem `kind`) |
+| D22 | Wersjonowanie specyfikacji prac (`@wersja`) prowadzi usługa (np. Studio `spec_version`); agent zapisuje `job_type_version` do audytu i metryk, nie rejestruje szablonów | specyfikacja zmienia się z wydaniem usługi, a zadania w toku kończą się na zrzucie specyfikacji przekazanym w żądaniu | brak |
+| D23 | Limit czasu zadania do 14 400 s wyłącznie dla wpisów listy dozwolonej z `max_timeout_s=14400` (`audio`: `python-mowa`, `whisperx`) i `kind=tool` `transcribe_audio`; pozostałe 3600 s | zachowanie dzisiejszej transkrypcji 4 h (`speech.py:88`, `architektura-video.md` D-A3) bez podnoszenia limitu dla wszystkich | brak |
+| D24 | Tokeny delegowane wydaje **`nexus-identity`** (wymiana RFC 8693 na żądanie `nexus-agent`), a decyzję podejmuje `nexus-memory` w `POST /api/memory/v1/internal/grants/authorize` wołanym przez `nexus-identity`; `POST /api/memory/v1/delegations` nie istnieje. Przed przyjęciem przebiegu `nexus-agent` woła `GET /api/memory/v1/internal/grants/check` (`architektura-memory.md` Z-A2 — przyjęte) | jedno miejsce wymiany tokenów (`nexus-identity`) i jedno miejsce decyzji (Memory), dziennik `delegate` kompletny; `/grants/check` odrzuca przebieg bez zgody przed rezerwacją kredytów, a wymiana w trakcie pozostaje ostateczną kontrolą | uzgodnione z `architektura-memory.md` (D-06, Z-A2, Z-G1); wymaganie do `tozsamosc` (wywołanie `/grants/authorize` przy wymianie) |
+| D25 | Tryby: zamknięty w chwili budowy rejestr `ModeSpec` (tryby rdzenia + `nexus_agent.modes` z pakietów usług); `site` zamiast `strona`; głos jako pole `voice`, nie tryb | `architektura-ai.md` i `architektura-studio.md` potrzebują trybów z własną instrukcją; jedna nazwa z `architektura-agents.md` D12 | brak |
+| D26 | `incognito` jest cechą rozmowy: dozwolone w `POST /conversations` i w `POST /runs` tylko przy zakładaniu rozmowy | zmiana incognito w trakcie rozmowy rozjechałaby zapis w Memory i sesję CLI (`ephemeral`) | brak |
+| D27 | Jedna nazwa jednostek: `nexus-agent-run-<run_id>`, `nexus-agent-task-<task_id>` w `nexus-agent-runs.slice`; `solutions/13-r13.md` dostosowuje wzorzec testu | nazwa z prefiksem repozytorium; jeden plasterek z limitem sumarycznym | wymaganie do `solutions/13-r13.md` |
+| D28 | Punkty wejścia pakietów: `nexus_agent.tools`, `nexus_agent.modes`, `nexus_agent.routers` | `architektura-ai.md` używa `nexus_agent.tools`; jedna konwencja (przestrzeń nazw czytelnika); `architektura-agents.md` zmienia `nexus.agent_tools`, `nexus.agent_routers` | brak |
+| D29 | Jedna tabela próśb w przebiegu `agent.interactions` i jedna trasa `POST /runs/{run_id}/interactions/{interaction_id}`; `ai.selection_requests` i `/runs/{id}/inputs` (`architektura-ai.md`) nie powstają | stan oczekującego przebiegu musi być tam, gdzie przebieg (`architektura-memory.md` D-10) | wymaganie do `architektura-ai.md` |
+| D30 | Jedna tabela próśb `agent.interactions` z `kind` ∈ {`selection`, `question`, `choice`, `approval`}; działania nieodwracalne to prośby `kind='approval'` (`blocking=false`, 7 dni, wykonanie po zatwierdzeniu, także po końcu przebiegu); tabela `agent.pending_actions` i trasy `/pending-actions/*` nie powstają; wpisy `audit_log` z katalogu `solutions/13-r13.md` rozdz. 8.3 (`interaction.approved`, `interaction.rejected`, `mail.send_requested`, `calendar.delete_requested`) | `solutions/13-r13.md` R13 przyjmują `agent.interactions` z `kind='approval'` jako nazwę obowiązującą; `architektura-memory.md` Z-A3 używa tej samej interakcji dla próśb o zgodę; różne cykle życia rozróżnia kolumna `blocking` i `expires_at` | uzgodnione z `solutions/13-r13.md` i `architektura-memory.md` |
+| D31 | (rozstrzygnięte przy scaleniu) Przypisania sporne: `srodowisko`, `pc_*` (z przekaźnikiem i trasami `/api/agent/v1/devices*`) i `web_fetch_page` → rdzeń `agent-nexus`; `web_search` → konektor `search`; `browser_*` → kod `agents`, wykonanie `nexus-agent`; `app_from_template` → `workspace`; narzędzia pamięci → `memory` z nazwami bez zmian; 8 narzędzi ukrytych `studio` wygaszonych | tabela rozstrzygnięć w rozdz. 6; zgodność z `architektura-ai.md` wersja 3, `architektura-search.md` D-12 (Search nie pobiera stron) i `solutions/04-r04.md` (przekaźnik w Agencie Nexus) | zgodne z `architektura-ai.md`, `architektura-memory.md`, `architektura-builder.md`, `architektura-studio.md` |
+| D32 | (zmienione 2026-10-04) Password i Wallet poza katalogiem zgód stałych (`architektura-memory.md` D-07); Agent czyta je wyłącznie jako odwołanie jawne (`grant_kind=explicit_ref`) do obiektu wskazanego w punkcie: Password — udział `agent-shares` utworzony przez użytkownika (`nexus.password.agent_shares`), Wallet — transakcje okresu i faktura (`nexus.wallet.read`, `nexus.billing`); `password.audit.explain` działa na licznikach z `data` slotu | deklaracje punktów Password i Wallet (`architektura-password.md`, `architektura-wallet.md`) zastąpiły postać `content` przekazywaną przez klienta | typy `password:report` i `wallet:statement` wycofane |
+| D33 | Postać `context_refs`: `{app, type, id, version?, account_id?, label?, content?}` + skrót `"<app>:<type>:<id>"`; pole `ref` z wersji pierwszej usunięte | postać `architektura-memory.md` z rozszerzeniami; ten sam obiekt przechodzi do `/context` bez przekształceń | wymaganie do `architektura-ai.md`, `architektura-workspace.md`, `architektura-builder.md` |
+| D34 | Profil agenta specjalistycznego z `GET /api/agents/v1/internal/profiles?refs=` (`architektura-agents.md` 4.1a); wejście `agent_definition_id` + `agent_version_id?`; `automation_run_id`, `browser_task_id` tylko od `nexus-agents`; `POST /api/agent/v1/internal/runs` dla automatyzacji bez tokenu użytkownika | uzgodnienie z `architektura-agents.md` (U1–U3) | brak |
+| D35 | Treść 402 w postaci problemu z katalogu `architektura-nexus.md` zał. A.2 (`wymagany-premium` z `reason`, `upgrade_url`; `brak-kredytow`); kody swoiste Agenta tylko w `errors[].code`, `conflict` albo `reason`, bez pola `error` | jedna postać w całym ekosystemie (banery `PremiumRequiredBanner`) | rozstrzygnięcie wiążące 8 |
+| D36 | Model testowy E2E: atrapa CLI (deterministyczny `stream-json`, prawdziwy serwer MCP) jako bramka przedsionka; konto `przedsionek-test` z limitem 50 kredytów na przebieg i 20 przebiegów na dobę tylko do testu dymnego | rozstrzyga NIEZNANE z `architektura-ai.md`; atrapa już istnieje (`fake_claude.py`, 12 scenariuszy) | brak |
+| D37 | (zmienione 2026-10-04 według rozstrzygnięć wiążących 3–5) Zdarzenia odbierane w nazwach słownika fundamentu (`billing.entitlements.changed`, `billing.credits.low`, `billing.credits.exhausted`, `billing.credits.topped_up`, `memory.grant.*`, `memory.cli_session.*`, `memory.tenant.purged`, `identity.session.revoked`, `identity.account.deleted`, `identity.account.export_requested`); `nexus-agent` usuwa dane jako konsument `identity.account.deleted` i potwierdza trasą `receipts`; synchronicznie przed tym `nexus-identity` woła tylko `stop-runs`; zdarzenia zadań wyłącznie `agent.task.*` | jedna procedura usunięcia konta dla wszystkich składników (`architektura-nexus.md` 9.4); potwierdzenie daje trasa `receipts`, nie odpowiedź HTTP na doręczenie | zastępuje wersję z drugiej rozbudowy (trasa `purge` jako jedyny wyzwalacz) |
+| D38 | (zmienione 2026-10-04) Kontrakt prywatności: trasa `stop-runs` tylko dla tokenu `nexus-identity-service`; usuwanie danych jako konsument `identity.account.deleted` z potwierdzeniem `receipts/agent`; rejestracja odbiorcy w tabeli `deletion_consumers` modułu `deletion/` `nexus-identity` zamiast wpisu w `nexus-home/privacy/uczestnicy.yaml`; część eksportu przez `PUT /api/identity/v1/internal/exports/{id}/parts/agent` po `identity.account.export_requested`; trasa `/api/agent/v1/internal/users/{id}/erase` i zdarzenia `agent.account.runs_stopped`, `agent.account.purge_failed`, `agent.export_part.completed` wycofane | jedna procedura usuwania konta z jednym koordynatorem `nexus-identity`; moduł `privacy` w `nexus-home` nie istnieje | zgodne z rozstrzygnięciami wiążącymi 4 i 5 |
+| D39 | Standard `solutions/12-r12.md` z nazwami z rozstrzygnięcia wiążącego 10: `/health/live`, `/health/ready` na porcie HTTP, `/metrics` na porcie wewnętrznym, nazwy metryk `nexus_agent_<miara>_<jednostka>`, `request_id` i `traceparent` w `agent.runs`, `agent.tasks` i kopercie zdarzeń | jeden standard obserwowalności | brak |
+| D40 | `clients/js` w repozytorium `nexus-agent`: `@nexus/sse-client` (`architektura-ai.md` D-ai-7) i `@nexus/agent-conversation` (komponenty rozmowy dla `architektura-ai.md`, `architektura-workspace.md`, `architektura-agents.md`); `pochodzenie.py` → `sandbox/provenance.py` jako krok wyjścia wykonawcy | jedna implementacja klienta strumieni i komponentów rozmowy; znakowanie treści AI musi działać dla każdego wyniku programu generatywnego (`architektura-studio.md` D-11, `architektura-video.md`) | brak |
+| D41 | Liczność rejestru docelowego: 83 narzędzia (74 stale widoczne, 1 warunkowe, 8 tylko `kind=tool`) zamiast 88 (74/14); kryterium `.12` w trzech etapach (71 → 77 → 83) | wygaszenie 8 narzędzi `studio` (`architektura-studio.md` U-05) i 3 nowe narzędzia `ai` (`architektura-ai.md` `ai.07`); etap 77 = 63 + 14 odpowiada liczbie `architektura-builder.md` | korekta liczby z `architektura-builder.md` wydania 3 (88) |
+| D42 | `ToolContext.complete` w silniku (`engine/completion.py` z `model_krotki.py`) jako jedyna droga wywołania modelu z narzędzia | `architektura-ai.md` W-01; jedna pula kont, jedno rozliczenie, treść na stdin (`solutions/13-r13.md` zagrożenie 26) | brak |
+| D43 | `JobSpec.steps[]` do 20 kroków (było 8) | `architektura-video.md` U15; kroki dzielą jedną jednostkę przejściową i jeden limit czasu, więc większa liczba kroków nie zwiększa zużycia zasobów | brak |
+| D44 | Typ `ai:page` z treścią przekazaną; obiekt z polem `ref` (`nexus:<app>:<type>:<id>`) przyjmowany na wejściu i normalizowany | `architektura-ai.md` W-02 i `ai.04` używają `ref`; `architektura-memory.md` przekazuje `memory_refs` w tej postaci; normalizacja zamiast zmiany w dwóch opracowaniach | rozszerzenie D33 |
+| D45 | Obserwowalność: 31 rodzin metryk `nexus_agent_*` z `solutions/12-r12.md` rozdz. 5.4 z poprawkami etykiet; dwie metryki własne przemianowane (`memory_snapshot_failures_total`, `interactions_open`) wskutek D13 i D30; nakład `.20` 3 → 6 | jedna lista w `architektura-agent-nexus.md` i `solutions/12-r12.md`; liczby 25 i 18 z wcześniejszych wersji nieaktualne | zgłoszenie do `solutions/12-r12.md` (wiersze 26, 30, 31 tabeli 5.4) |
+| D46 | Rejestr licencji `modele.yaml` i bramka `sprawdz-licencje-modeli.py` w repozytorium `nexus-agent` (krok `.12`), kontrola sumy wag w czasie wykonania, P23 w `tests/piaskownica/` (kryterium `.10`: 23/23) | `solutions/13-r13.md` L1–L4, `r13.28`; wykonanie generatywne odbywa się wyłącznie w kolejce `nexus-agent` | brak |
+| D47 | Wersję `nexus-agent` i pakietów narzędzi przypina `nexus-home/components.lock.json` (wpis `agent-nexus` w sekcji „Wydanie”); `consumes` wymienia pakiety narzędzi 8 składników w wersjach z ich wpisów | jeden zamek wersji ekosystemu (`architektura-platforma.md` część W); rejestr narzędzi i listy dozwolone muszą pochodzić z tych samych wersji | brak |
+| D48 | Odpowiedzi na wymagania: `architektura-ai.md` W-01, W-02, W-03, W-05, W-06 przyjęte, W-04 odrzucone (część eksportu z rozmowami buduje `agent-nexus`, `solutions/13-r13.md` rozdz. 10.4); `architektura-audio.md` U15 przyjęte (20 kroków) | tabela „Odpowiedzi na wymagania” we „Wkładzie do planu głównego” | wymaganie do `architektura-ai.md` (usunąć W-04 i część rozmów z eksportu `ai`) |
+
