@@ -33,6 +33,9 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `test_valkey_acl.py` | użytkownicy ACL z rejestru, prefiksy, skróty haseł, kontrola `valkey acl` | krok `platforma.E13` | tak |
 | `test_valkey_acl_command.py` | polecenie `python -m server.valkey_acl` i konfiguracja instancji z plików wartości | krok `platforma.E13` | tak |
 | `test_valkey_instance.py` | prawdziwy `valkey-server` z `users.acl`: `NOAUTH`, `NOPERM`, `ACL LOAD` (pomijany bez `valkey-server` w PATH) | krok `platforma.E13` | tak |
+| `test_event_bus_acl.py` | generator `users.acl` szyny: prawa z rejestru typów, selektory, prefiksy środowisk, skróty haseł | krok `r04.R03` | tak |
+| `test_event_bus_templates.py` | szablony szyny, wartości, limity i jednostki w rejestrze, kontrola pliku, polecenia `passwords` i `render` | krok `r04.R03` | tak |
+| `test_event_bus_instance.py` | prawdziwy `valkey-server` szyny: `CONFIG GET`, `NOAUTH`, `NOPERM`, trwałość AOF, `ACL LOAD`, kontrola szyny (pomijany bez `valkey-server` w PATH) | krok `r04.R03` | tak |
 | `qdrant_helpers.py` | uruchamianie prawdziwych instancji Qdranta z szablonu `qdrant-ecosystem` w testach | krok `platforma.E14` | tak |
 | `test_qdrant_tokens.py` | klucz administratora, JWT, prefiksy i wybór kolekcji tokenu, polecenie `key create` | krok `platforma.E14` | tak |
 | `test_qdrant_instance.py` | dwie prawdziwe instancje Qdranta (`production`, `staging`): 401 bez klucza, tokeny `memory`, 403 na obcych kolekcjach, kontrola `qdrant` (pomijany bez programu `qdrant`) | krok `platforma.E14` | tak |

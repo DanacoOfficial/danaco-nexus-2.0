@@ -61,14 +61,21 @@ def _wlasciciel(u: UzytkownikValkey, rejestr: list[dict[str, Any]]) -> str:
 
 
 def zaloz_hasla(
-    rejestr: list[dict[str, Any]], korzen: Path, instancja: str, wykonaj: bool
+    rejestr: list[dict[str, Any]],
+    korzen: Path,
+    instancja: str,
+    wykonaj: bool,
+    administrator: Path | None = None,
 ) -> list[Path]:
-    """Zakłada brakujące hasła (48 znaków szesnastkowych); istniejących nie rusza."""
+    """Zakłada brakujące hasła (48 znaków szesnastkowych); istniejących nie rusza.
+
+    ``administrator`` wskazuje plik hasła administratora innej instancji (np. szyny zdarzeń).
+    """
     cele = [
         (_sciezka_hasla(rejestr, korzen, u), _wlasciciel(u, rejestr))
         for u in uzytkownicy(rejestr, instancja)
     ]
-    cele.append((sciezka_hasla_administratora(korzen, instancja), "root"))
+    cele.append((administrator or sciezka_hasla_administratora(korzen, instancja), "root"))
     brakujace = [(sciezka, wlasciciel) for sciezka, wlasciciel in cele if not sciezka.exists()]
     if wykonaj:
         for sciezka, wlasciciel in brakujace:
@@ -100,9 +107,10 @@ def zapisz_acl(cel: Path, tekst: str, grupa: str | None) -> None:
         shutil.chown(cel, group=grupa)
 
 
-def zaladuj(korzen: Path, instancja: str, gniazdo: str) -> None:
+def zaladuj(korzen: Path, instancja: str, gniazdo: str, administrator: Path | None = None) -> None:
     """`ACL LOAD` jako administrator instancji: nowe skróty działają bez restartu."""
-    haslo = sciezka_hasla_administratora(korzen, instancja).read_text(encoding="utf-8").strip()
+    plik = administrator or sciezka_hasla_administratora(korzen, instancja)
+    haslo = plik.read_text(encoding="utf-8").strip()
     (odpowiedz,) = jako_uzytkownik(gniazdo, UZYTKOWNIK_ADMINISTRATORA, haslo, [("ACL", "LOAD")])
     if odpowiedz != "OK":
         opis = odpowiedz.tekst if isinstance(odpowiedz, BladOdpowiedzi) else str(odpowiedz)

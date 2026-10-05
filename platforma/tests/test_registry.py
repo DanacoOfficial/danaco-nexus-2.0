@@ -176,6 +176,8 @@ def test_konwencja_nazwy_jednostek_z_identyfikatora_kodu_i_roli(rejestr):
                 assert jednostka["nazwa"].endswith("@") or jednostka["rola"] in {
                     "doctor-ostrzezenia",
                     "przedsionek-sprzatanie",
+                    "valkey-events",
+                    "valkey-events-staging",
                 }
                 continue
             rola = jednostka["rola"]
