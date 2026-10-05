@@ -6,7 +6,7 @@ Platforma: potok wydań, bramka, rejestr artefaktów, środowiska, kontrakty wsp
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-platforma.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-platforma.md`.
 
 ## Układ
-Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `kontrakty/`, `migracje/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`. Katalogi powstają w krokach planu; szkielet narzędzi zakłada `nexus-platform` (szablon repozytorium).
+Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `kontrakty/`, `migracje/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`; potok wydań (pakiet `nexus_wydania`) leży w `potok/`. Katalogi powstają w krokach planu; szkielet narzędzi zakłada `nexus-platform` (szablon repozytorium).
 
 ## Zasady
 Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
