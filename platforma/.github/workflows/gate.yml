@@ -1,0 +1,40 @@
+name: gate
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  gate:
+    name: gate
+    runs-on: [self-hosted, linux, x64, nexus-ci]
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Pobranie repozytorium z pełną historią
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Bramka jakości
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REPORT: ${{ runner.temp }}/gate-report.json
+        run: |
+          event="pr"
+          if [ "$EVENT_NAME" = "push" ]; then event="push"; fi
+          nexus-releases gate --event "$event" --report "$REPORT"
+      - name: Raport bramki
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: gate-report
+          path: ${{ runner.temp }}/gate-report.json
+          if-no-files-found: ignore
+      - name: Sprzątanie katalogu tymczasowego
+        if: always()
+        env:
+          DIRECTORY: ${{ runner.temp }}
+        run: find "$DIRECTORY" -mindepth 1 -maxdepth 1 -name 'nexus-gate-*' -exec rm -rf {} +

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .channels import cofnij, przestaw_kanal
 from .errors import BladIntegralnosci, BladUzycia, BladWydania
+from .gate.cli import main as gate_main
 from .prune import NAJNOWSZYCH_DOMYSLNIE, sprzataj
 from .release_integrity import ZAKRES_EKOSYSTEMU, VersionCheck, check_registry, check_store
 from .storage import Magazyn, magazyn_ekosystemu, magazyn_skladnika
@@ -148,6 +149,9 @@ def _wykonaj(argumenty: argparse.Namespace) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["gate"]:
+        return gate_main(argv[1:])
     argumenty = _parser().parse_args(argv)
     try:
         return _wykonaj(argumenty)

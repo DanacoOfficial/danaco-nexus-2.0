@@ -20,7 +20,10 @@ Potok `nexus-platform` (polecenia przedsionka, promocji i cofnięcia), panel ope
 | `nexus_releases/release_integrity.py` | kontrola sum każdej wersji wskazanej kanałem (składniki i ekosystem) | krok `platforma.W17` | tak |
 | `nexus_releases/cli.py`, `__main__.py` | `python -m nexus_releases` | krok `platforma.W03` | tak |
 | `nexus_releases/errors.py` | wyjątki z kodami wyjścia (1 - odmowa, 2 - błąd użycia) | krok `platforma.W03` | tak |
+| `nexus_releases/gate/` | bramka jakości wspólna dla repozytoriów Nexusa: silnik z profilami, raport `gate-report.json`, polecenie `nexus-releases gate` | krok `platforma.W04` | tak |
+| `nexus_releases/gate/checks/` | kontrole 1 i 3-31 bramki, po jednym module na grupę kontroli | krok `platforma.W04` | tak |
 | `tests/` | testy pytest pakietu | krok `platforma.W03`, `platforma.W17` | tak |
+| `tests/gate/` | testy bramki, w tym repozytorium próbne z 11 celowymi błędami | krok `platforma.W04` | tak |
 
 ## Uruchamianie
 - Testy i pokrycie: `pytest apps/pipeline/` oraz `pytest apps/pipeline/ --cov=nexus_releases --cov-branch` (próg 90% w `pyproject.toml`).

@@ -379,7 +379,7 @@ provides-extras = ["httpx", "test"]
 [[package]]
 name = "nexus-platform"
 version = "0.0.0"
-source = { virtual = "." }
+source = { editable = "." }
 
 [package.dev-dependencies]
 dev = [

@@ -1,0 +1,36 @@
+"""Kontrola 27: po przebiegu nie zostają procesy ani katalogi tymczasowe bramki."""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+from ..context import Context
+from ..registry import check
+from ..result import Outcome
+from ..run import terminate_processes
+from ..temporary import temporary_in_repository
+
+
+def _remove(path: Path) -> None:
+    if path.is_dir():
+        shutil.rmtree(path, ignore_errors=True)
+    else:
+        path.unlink(missing_ok=True)
+
+
+@check(27, "Sprzątanie")
+def cleanup(context: Context) -> Outcome:
+    """Kończy procesy w tle, usuwa katalogi tymczasowe przebiegu i sprawdza, że ich nie ma."""
+    processes = terminate_processes()
+    targets = list(context.work_dir.iterdir())
+    targets += [
+        context.directory / name
+        for name in temporary_in_repository(context.directory) - context.temporary_before
+    ]
+    for target in targets:
+        _remove(target)
+    notes = [f"nie udało się usunąć: {target.name}" for target in targets if target.exists()]
+    return Outcome.from_notes(
+        "bramka", notes, processes=processes, removed=len(targets) - len(notes)
+    )

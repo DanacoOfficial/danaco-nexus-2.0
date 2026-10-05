@@ -1,0 +1,50 @@
+"""Dane wspólne kontroli jednego przebiegu bramki."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .run import run_command
+
+EVENTS = ("pr", "push")
+
+
+@dataclass(frozen=True)
+class Context:
+    directory: Path
+    profiles: frozenset[str]
+    release: dict[str, Any]
+    event: str
+    local: bool
+    work_dir: Path
+    tool_versions: dict[str, Any]
+    free_list: dict[str, Any]
+    published_jsonl: Path | None = None
+    test_timeout_s: int = 900
+    temporary_before: frozenset[str] = frozenset()
+    releases_dir: Path | None = None
+    platform_contracts: Path | None = None
+    #: wyniki wspólne kontroli jednego przebiegu (np. testy 16 dla kontroli 17 i 18)
+    shared: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def layer(self) -> str:
+        return str(self.release["layer"])
+
+    @property
+    def kinds(self) -> frozenset[str]:
+        return frozenset(self.release.get("kinds", []))
+
+    @property
+    def repository(self) -> str:
+        return str(self.release.get("repository", f"nexus-{self.release['id']}"))
+
+    def tracked(self, *patterns: str) -> list[Path]:
+        """Pliki śledzone przez git pasujące do wzorców (składnia `git ls-files`)."""
+        result = run_command(["git", "ls-files", "-z", "--", *patterns], self.directory, limit_s=60)
+        return [self.directory / name for name in result.output.split("\0") if name]
+
+    def relative(self, path: Path) -> str:
+        return path.relative_to(self.directory).as_posix()

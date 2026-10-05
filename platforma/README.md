@@ -8,6 +8,8 @@ Kod składnika według architektury `/danaco-projects/nexus-home/documentation/n
 ## Układ
 Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `contracts/`, `migrations/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`; potok wydań (pakiet `nexus_releases`) leży w `apps/pipeline/`, instalator serwera w `apps/server/`, rejestr składników i renderery w `apps/services/`. Katalogi powstają w krokach planu; szkielet narzędzi zakłada `nexus-platform` (szablon repozytorium).
 
+Plik `config/tool-versions.toml` to jedyne źródło wersji interpretera i narzędzi dla kontroli 1 bramki i szablonu repozytoriów.
+
 ## Potok wydań
 Pakiet `nexus_releases` (`apps/pipeline/`): wersje niezmienne z manifestem SHA-256, kanały z blokadą i cofnięciem do pięciu poprzednich wersji, kontrola integralności wszystkich wersji wskazanych kanałami (`check`) oraz sprzątanie z ochroną okna cofnięcia (`prune`). Układ rejestru, kontrola i retencja: `docs/releases-registry.md`; polecenia i testy: `apps/pipeline/README.md`.
 
@@ -25,4 +27,4 @@ Decyzja DW-02 (04.10.2026): konto `DanacoGroup` jako użytkownik, na obecnym pla
 
 Decyzja: egzekucja tylko po stronie serwera. Przyjęcie artefaktu do rejestru (`architektura-platforma.md` rozdz. 2.6.3) odmawia commitu bez scalonego PR do `main` i bez zaliczonych kontroli. Ochrona gałęzi na GitHubie wróci jako druga warstwa po zmianie planu konta. Ustawień istniejących repozytoriów nie zmieniano (rozstrzygnięcie 21).
 
-Dostęp do przepływów wielokrotnego użytku: `nexus-platform` ma `actions/permissions/access` ustawione na `access_level = user`, więc własne repozytoria prywatne konta wywołują jego `bramka.yml` (`workflow_call`).
+Dostęp do przepływów wielokrotnego użytku: `nexus-platform` ma `actions/permissions/access` ustawione na `access_level = user`, więc własne repozytoria prywatne konta wywołują jego `gate.yml` (`workflow_call`).

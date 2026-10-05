@@ -1,0 +1,59 @@
+"""Rejestr kontroli: numer, nazwa, funkcja i warunki uruchomienia."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+
+from .context import EVENTS, Context
+from .result import Outcome
+
+CheckFunction = Callable[[Context], Outcome]
+
+
+@dataclass(frozen=True)
+class Check:
+    number: int
+    name: str
+    function: CheckFunction
+    profiles: frozenset[str] | None
+    kinds: frozenset[str] | None
+    events: frozenset[str]
+
+    def skip_reason(self, context: Context) -> str | None:
+        if context.event not in self.events:
+            return f"kontrola nie dotyczy zdarzenia {context.event}"
+        if self.profiles is not None and not (self.profiles & context.profiles):
+            return "poza profilami repozytorium"
+        if self.kinds is not None and not (self.kinds & context.kinds):
+            return "poza rodzajami składnika"
+        return None
+
+
+CHECKS: dict[int, Check] = {}
+
+
+def check(
+    number: int,
+    name: str,
+    *,
+    profiles: Iterable[str] | None = None,
+    kinds: Iterable[str] | None = None,
+    events: Iterable[str] = EVENTS,
+) -> Callable[[CheckFunction], CheckFunction]:
+    """Rejestruje funkcję jako kontrolę bramki o danym numerze (rozdz. 2.5.1)."""
+
+    def decorator(function: CheckFunction) -> CheckFunction:
+        if number in CHECKS:
+            raise ValueError(f"Kontrola {number} jest już zarejestrowana.")
+        CHECKS[number] = Check(
+            number,
+            name,
+            function,
+            None if profiles is None else frozenset(profiles),
+            None if kinds is None else frozenset(kinds),
+            frozenset(events),
+        )
+        return function
+
+    return decorator
