@@ -1,0 +1,51 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/identity.account.purged.v1.json",
+ "title": "identity.account.purged v1",
+ "description": "Wszyscy wymagani odbiorcy potwierdzili usunięcie; dane tożsamości usunięte.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "identity.account.purged"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-identity/[a-z0-9-]+$"},
+  "subject": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "deletion_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "purged_at": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"},
+    "confirmed": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "consumer": {"type": "string"},
+       "confirmed_at": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"}
+      },
+      "required": ["consumer", "confirmed_at"],
+      "additionalProperties": false
+     },
+     "minItems": 0
+    }
+   },
+   "required": ["deletion_id", "purged_at", "confirmed"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "identity.account.purged",
+   "source": "nexus-identity/api",
+   "subject": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b",
+   "data": {
+    "deletion_id": "3b9d6f0e-1f7c-4c55-a0d2-9c1e7b5a4f21",
+    "purged_at": "2026-10-03T21:15:04Z",
+    "confirmed": [{"consumer": "mail", "confirmed_at": "2026-10-03T21:15:04Z"}]
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+export const TIMEOUT_MS = 5000;
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+export class InsecureUrlError extends Error {}
+
+/** Dopuszcza wyłącznie `https` albo `http` na pętli zwrotnej. */
+export function requireSafeUrl(url: string): void {
+  const parsed = new URL(url);
+  const secure = parsed.protocol === "https:" && parsed.hostname !== "";
+  if (secure || (parsed.protocol === "http:" && LOOPBACK_HOSTS.has(parsed.hostname))) return;
+  throw new InsecureUrlError("adres musi używać https albo pętli zwrotnej");
+}
+
+export type JsonObject = Record<string, unknown>;
+
+async function readJson(response: Response): Promise<JsonObject> {
+  if (!response.ok) throw new Error(`odpowiedź HTTP ${response.status}`);
+  return (await response.json()) as JsonObject;
+}
+
+export async function getJson(url: string): Promise<JsonObject> {
+  requireSafeUrl(url);
+  return readJson(await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) }));
+}
+
+export async function postForm(url: string, form: Record<string, string>): Promise<JsonObject> {
+  requireSafeUrl(url);
+  return readJson(
+    await fetch(url, {
+      method: "POST",
+      body: new URLSearchParams(form),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    }),
+  );
+}

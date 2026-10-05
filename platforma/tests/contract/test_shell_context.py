@@ -1,0 +1,67 @@
+import copy
+
+import pytest
+from jsonschema import Draft202012Validator
+from kontrakty_pomoc import KONTRAKTY, wczytaj
+
+SCHEMAT = wczytaj(KONTRAKTY / "shell-context.schema.json")
+PRZYKLAD = SCHEMAT["examples"][0]
+WALIDATOR = Draft202012Validator(SCHEMAT)
+
+
+def zmien(**zmiany):
+    wynik = copy.deepcopy(PRZYKLAD)
+    for klucz, wartosc in zmiany.items():
+        wynik[klucz] = wartosc
+    return wynik
+
+
+def test_schemat_poprawny_i_przyklad_przechodzi():
+    Draft202012Validator.check_schema(SCHEMAT)
+    WALIDATOR.validate(PRZYKLAD)
+
+
+def test_premium_z_active_false_odrzucony():
+    assert not WALIDATOR.is_valid(zmien(plan="premium", active=False))
+    assert WALIDATOR.is_valid(zmien(plan="premium", active=True))
+
+
+def test_adres_aplikacji_inny_niz_https_odrzucony():
+    przyklad = copy.deepcopy(PRZYKLAD)
+    przyklad["apps"][0]["url"] = "http://home.danaco-nexus.pl/"
+    assert not WALIDATOR.is_valid(przyklad)
+    przyklad["apps"][0]["url"] = "javascript:alert(1)"
+    assert not WALIDATOR.is_valid(przyklad)
+
+
+@pytest.mark.parametrize("pole", ["sub", "org", "picture", "limits"])
+def test_pola_wycofane_odrzucone(pole):
+    assert not WALIDATOR.is_valid({**PRZYKLAD, pole: "x"})
+
+
+def test_picture_w_user_odrzucone():
+    przyklad = copy.deepcopy(PRZYKLAD)
+    przyklad["user"]["picture"] = "https://example.org/a.png"
+    assert not WALIDATOR.is_valid(przyklad)
+    przyklad = copy.deepcopy(PRZYKLAD)
+    przyklad["user"]["sub"] = "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b"
+    assert not WALIDATOR.is_valid(przyklad)
+
+
+def test_rozszerzenia_przy_pustej_liscie_uslug_odrzucone():
+    rozszerzenie = {
+        "id": "mail.message.actions.summarize",
+        "point": "mail.message.actions",
+        "service": "agent",
+        "label": "Podsumuj",
+        "icon": "sparkles",
+        "action": {"method": "POST", "path": "/api/agent/v1/actions", "kind": "run"},
+    }
+    assert not WALIDATOR.is_valid(zmien(extensions=[rozszerzenie]))
+    assert WALIDATOR.is_valid(zmien(services=["agent"], extensions=[rozszerzenie]))
+
+
+def test_brak_wymaganego_pola_odrzucony():
+    przyklad = copy.deepcopy(PRZYKLAD)
+    del przyklad["degraded"]
+    assert not WALIDATOR.is_valid(przyklad)

@@ -2,3 +2,7 @@ __pycache__/
 .coverage
 .pytest_cache/
 .ruff_cache/
+.venv/
+node_modules/
+dist/
+packages/*/data/

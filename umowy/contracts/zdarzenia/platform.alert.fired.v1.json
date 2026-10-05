@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/platform.alert.fired.v1.json",
+ "title": "platform.alert.fired v1",
+ "description": "Alert Alertmanagera (włączenie albo wygaszenie).",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "platform.alert.fired"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-platform/[a-z0-9-]+$"},
+  "subject": {"type": "null"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "alert_name": {"type": "string"},
+    "component": {"type": "string"},
+    "severity": {"type": "string"},
+    "status": {"type": "string", "enum": ["firing", "resolved"]}
+   },
+   "required": ["alert_name", "component", "severity", "status"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "platform.alert.fired",
+   "source": "nexus-platform/operator",
+   "subject": null,
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": null,
+   "data": {"alert_name": "HighErrorRate", "component": "mail", "severity": "warning", "status": "firing"}
+  }
+ ]
+}

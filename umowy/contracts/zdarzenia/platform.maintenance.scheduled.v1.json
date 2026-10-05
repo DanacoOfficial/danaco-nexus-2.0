@@ -1,0 +1,43 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/platform.maintenance.scheduled.v1.json",
+ "title": "platform.maintenance.scheduled v1",
+ "description": "Zaplanowane prace serwisowe.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "platform.maintenance.scheduled"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-platform/[a-z0-9-]+$"},
+  "subject": {"type": "null"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "incident_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "starts_at": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"},
+    "ends_at": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"},
+    "components": {"type": "array", "items": {"type": "string"}, "minItems": 0},
+    "audience": {"type": "string"}
+   },
+   "required": ["incident_id", "starts_at", "ends_at", "components", "audience"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "platform.maintenance.scheduled",
+   "source": "nexus-platform/support",
+   "subject": null,
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": null,
+   "data": {
+    "incident_id": "3b9d6f0e-1f7c-4c55-a0d2-9c1e7b5a4f21",
+    "starts_at": "2026-10-03T21:15:04Z",
+    "ends_at": "2026-10-03T21:15:04Z",
+    "components": ["mail"],
+    "audience": "public"
+   }
+  }
+ ]
+}

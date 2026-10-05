@@ -1,0 +1,41 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/identity.signing_key.rotated.v1.json",
+ "title": "identity.signing_key.rotated v1",
+ "description": "Klucz next opublikowany albo current zmieniony.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "identity.signing_key.rotated"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-identity/[a-z0-9-]+$"},
+  "subject": {"type": "null"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "published_kid": {"type": "string"},
+    "current_kid": {"type": "string"},
+    "retiring_kid": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+    "activates_at": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"}
+   },
+   "required": ["published_kid", "current_kid", "retiring_kid", "activates_at"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "identity.signing_key.rotated",
+   "source": "nexus-identity/api",
+   "subject": null,
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b",
+   "data": {
+    "published_kid": "2026-10-b",
+    "current_kid": "2026-10-a",
+    "retiring_kid": null,
+    "activates_at": "2026-10-03T21:15:04Z"
+   }
+  }
+ ]
+}

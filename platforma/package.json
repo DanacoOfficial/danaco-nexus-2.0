@@ -1,0 +1,11 @@
+{
+  "name": "nexus-platform",
+  "private": true,
+  "engines": { "node": ">=26 <27" },
+  "packageManager": "pnpm@12.8.1",
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

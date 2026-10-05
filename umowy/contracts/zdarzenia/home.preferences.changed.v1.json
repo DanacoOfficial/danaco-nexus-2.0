@@ -1,0 +1,74 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/home.preferences.changed.v1.json",
+ "title": "home.preferences.changed v1",
+ "description": "Zapis wspólnych preferencji.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "home.preferences.changed"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-home/[a-z0-9-]+$"},
+  "subject": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "version": {"type": "integer", "minimum": 0},
+    "changed": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "preferences": {
+     "type": "object",
+     "properties": {
+      "language": {"type": "string"},
+      "theme": {"type": "string", "enum": ["system", "light", "dark"]},
+      "time_zone": {"type": "string"},
+      "reduced_motion": {"type": "boolean"},
+      "start_app": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+      "date_format": {"type": "string"},
+      "week_start": {"type": "string"},
+      "single_key_shortcuts": {"type": "boolean"},
+      "notifications": {"type": "object"}
+     },
+     "required": [
+      "language",
+      "theme",
+      "time_zone",
+      "reduced_motion",
+      "start_app",
+      "date_format",
+      "week_start",
+      "single_key_shortcuts",
+      "notifications"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": ["version", "changed", "preferences"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "home.preferences.changed",
+   "source": "nexus-home/api",
+   "subject": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b",
+   "data": {
+    "version": 2,
+    "changed": ["theme"],
+    "preferences": {
+     "language": "pl",
+     "theme": "system",
+     "time_zone": "Europe/Warsaw",
+     "reduced_motion": false,
+     "start_app": null,
+     "date_format": "dd.MM.yyyy",
+     "week_start": "monday",
+     "single_key_shortcuts": false,
+     "notifications": {}
+    }
+   }
+  }
+ ]
+}

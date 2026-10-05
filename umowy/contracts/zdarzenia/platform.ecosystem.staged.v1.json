@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/platform.ecosystem.staged.v1.json",
+ "title": "platform.ecosystem.staged v1",
+ "description": "Ekosystem w przedsionku ekosystemu.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "platform.ecosystem.staged"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-platform/[a-z0-9-]+$"},
+  "subject": {"type": "null"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "ecosystem_version": {"type": "string"},
+    "changed_components": {"type": "array", "items": {"type": "string"}, "minItems": 0},
+    "e2e": {
+     "type": "object",
+     "properties": {"collected": {"type": "integer", "minimum": 0}, "passed": {"type": "integer", "minimum": 0}},
+     "required": ["collected", "passed"],
+     "additionalProperties": false
+    },
+    "contracts": {"type": "object"}
+   },
+   "required": ["ecosystem_version", "changed_components", "e2e", "contracts"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "platform.ecosystem.staged",
+   "source": "nexus-platform/pipeline",
+   "subject": null,
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": null,
+   "data": {
+    "ecosystem_version": "20261005-120000",
+    "changed_components": ["mail"],
+    "e2e": {"collected": 10, "passed": 10},
+    "contracts": {}
+   }
+  }
+ ]
+}

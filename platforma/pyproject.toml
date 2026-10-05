@@ -5,14 +5,33 @@ description = "Platforma Nexus: potok wydań, rejestr artefaktów, kontrakty wsp
 requires-python = "==3.12.*"
 dependencies = []
 
+[dependency-groups]
+dev = [
+  "pytest>=9",
+  "pytest-cov>=7",
+  "ruff>=0.15",
+  "jsonschema>=4.26",
+  "nexus-api-contracts",
+  "fastapi>=0.130",
+  "httpx>=0.28",
+  "alembic>=1.18",
+  "sqlalchemy>=2.0",
+]
+
+[tool.uv.sources]
+nexus-api-contracts = { workspace = true }
+
+[tool.uv.workspace]
+members = ["packages/api-contracts-python"]
+
 [tool.pytest.ini_options]
 pythonpath = [".", "potok", "testy"]
-testpaths = ["potok/tests", "testy"]
+testpaths = ["potok/tests", "testy", "tests", "packages/api-contracts-python/tests"]
 addopts = "-ra --strict-markers"
 
 [tool.coverage.run]
 branch = true
-source = ["nexus_wydania", "uslugi"]
+source = ["nexus_wydania", "uslugi", "nexus_api_contracts"]
 
 [tool.coverage.report]
 show_missing = true
@@ -21,7 +40,7 @@ fail_under = 90
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = [".", "potok", "potok/tests", "testy"]
+src = [".", "potok", "potok/tests", "testy", "packages/api-contracts-python/src", "packages/api-contracts-python/tests", "tests"]
 
 [tool.ruff.lint]
 extend-select = ["C901", "PLR0915", "I", "S"]
@@ -29,6 +48,8 @@ extend-select = ["C901", "PLR0915", "I", "S"]
 [tool.ruff.lint.per-file-ignores]
 "potok/tests/*" = ["S101", "S603", "S607"]
 "testy/*" = ["S101", "S603", "S607"]
+"tests/*" = ["S101"]
+"packages/*/tests/*" = ["S101"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10

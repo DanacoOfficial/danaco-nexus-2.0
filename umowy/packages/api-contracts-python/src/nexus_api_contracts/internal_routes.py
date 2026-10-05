@@ -1,0 +1,49 @@
+"""Trasy wewnętrzne i lista klientów `x-nexus-clients` (zał. A.1.1, A.4)."""
+
+import re
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from nexus_api_contracts.problems import ProblemError
+
+CLIENTS_EXTENSION = "x-nexus-clients"
+_INTERNAL_PATH = re.compile(r"^/api/[a-z]+/v1/internal/")
+SERVICE_ROUTES_OUTSIDE_INTERNAL = frozenset(
+    {("get", "/api/billing/v1/entitlements/{sub}"), ("post", "/oauth/introspect")}
+)
+_HTTP_METHODS = ("get", "put", "post", "delete", "patch", "head", "options")
+
+
+def is_internal_route(method: str, path: str) -> bool:
+    return (
+        bool(_INTERNAL_PATH.match(path))
+        or (method.lower(), path) in SERVICE_ROUTES_OUTSIDE_INTERNAL
+    )
+
+
+def check_client_allowed(allowed_clients: Sequence[str], client_id: str | None) -> None:
+    if client_id is None or client_id not in allowed_clients:
+        raise ProblemError(
+            "brak-uprawnien",
+            "Ten klient nie może wywołać tej trasy.",
+            reason="client_not_allowed",
+        )
+
+
+def routes_without_clients(openapi: Mapping[str, Any]) -> list[str]:
+    """Trasy wewnętrzne OpenAPI bez niepustej listy `x-nexus-clients` (wynik: `METODA /ścieżka`)."""
+    violations = []
+    for path, operations in openapi.get("paths", {}).items():
+        for method in _HTTP_METHODS:
+            operation = operations.get(method)
+            if operation is None or not is_internal_route(method, path):
+                continue
+            clients = operation.get(CLIENTS_EXTENSION)
+            if not isinstance(clients, list) or not clients:
+                violations.append(f"{method.upper()} {path}")
+    return sorted(violations)
+
+
+def clients_of(openapi: Mapping[str, Any], method: str, path: str) -> list[str]:
+    operation = openapi["paths"][path][method.lower()]
+    return list(operation.get(CLIENTS_EXTENSION, []))

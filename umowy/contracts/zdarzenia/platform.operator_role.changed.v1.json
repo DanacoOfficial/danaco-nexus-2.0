@@ -1,0 +1,48 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/platform.operator_role.changed.v1.json",
+ "title": "platform.operator_role.changed v1",
+ "description": "Nadanie albo odebranie roli operatora.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "platform.operator_role.changed"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-platform/[a-z0-9-]+$"},
+  "subject": {"type": "null"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "operator": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "target": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "role_before": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+    "role": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+    "organization_id": {
+     "anyOf": [
+      {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+      {"type": "null"}
+     ]
+    }
+   },
+   "required": ["operator", "target", "role_before", "role", "organization_id"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "platform.operator_role.changed",
+   "source": "nexus-platform/pipeline",
+   "subject": null,
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": null,
+   "data": {
+    "operator": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+    "target": "3b9d6f0e-1f7c-4c55-a0d2-9c1e7b5a4f21",
+    "role_before": null,
+    "role": "operator",
+    "organization_id": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+# @nexus/api-contracts (TypeScript)
+
+## Cel
+Biblioteka kontraktów wspólnych dla usług Node: `X-Request-Id`, problem+json (RFC 9457), weryfikacja tokenów i zakresów, token usługi `client_credentials`, lista `x-nexus-clients`, koperta zdarzeń, `Idempotency-Key`, nagłówki wycofania i wzorcowa migracja `event_outbox` oraz `processed_events` (SQL). Moduły odpowiadają pakietowi Python `nexus-api-contracts`. Bez logiki składników.
+
+## Kto korzysta
+Backendy 25 repozytoriów Nexus 2.0 w Node; potok `nexus-platform` (kontrole bramki).
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `package.json`, `tsconfig.json`, `tsconfig.build.json` | opis pakietu i kompilacji | krok `platforma.K01` | tak |
+| `src/` | kod biblioteki | krok `platforma.K01` | tak |
+| `test/` | testy jednostkowe biblioteki | krok `platforma.K01` | tak |
+| `scripts/copy-contracts.mjs` | dołączenie plików z `contracts/` do pakietu przy budowie | krok `platforma.K01` | tak |
+| `dist/`, `data/` | wynik budowy; poza gitem | `pnpm build` | nie |
+
+## Sprzątanie
+Zawartość zarządzana przez git i kroki planu; `dist/` i `data/` odtwarza `pnpm build`.

@@ -1,0 +1,95 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import {
+  bearerToken,
+  checkClientAllowed,
+  internalError,
+  ProblemError,
+  requireScope,
+  resolveRequestId,
+  type TokenClaims,
+  type TokenVerifier,
+} from "../src/index.js";
+
+const PREFIX = "/api/ref/v1";
+const ITEMS: Record<string, string> = { "item-1": "account-1" };
+const LISTED_CLIENTS = ["nexus-platform-service"];
+
+export const referenceOpenApi = (unlistedInternalRoute: boolean) => ({
+  paths: {
+    [`${PREFIX}/internal/ping`]: { get: { "x-nexus-clients": LISTED_CLIENTS } },
+    ...(unlistedInternalRoute ? { [`${PREFIX}/internal/unlisted`]: { get: {} } } : {}),
+    [`${PREFIX}/items/{item_id}`]: { get: {} },
+  },
+});
+
+async function readBody(request: IncomingMessage): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString("utf-8");
+}
+
+function sendProblem(response: ServerResponse, error: ProblemError, path: string, requestId: string): void {
+  const document = error.document(path, requestId);
+  response.writeHead(error.status, { ...error.headers(), "X-Request-Id": requestId });
+  response.end(JSON.stringify(document));
+}
+
+type Handler = (claims: TokenClaims, body: string) => unknown;
+
+function routeTable(): Record<string, Handler> {
+  return {
+    [`GET ${PREFIX}/items/item-1`]: (claims) => {
+      requireScope(claims, "nexus.ref.read");
+      if (ITEMS["item-1"] !== claims.sub) throw new ProblemError("nie-znaleziono", "Nie znaleziono zasobu.");
+      return { id: "item-1" };
+    },
+    [`POST ${PREFIX}/items`]: (claims, body) => {
+      requireScope(claims, "nexus.ref.write");
+      const name = (JSON.parse(body || "{}") as { name?: string }).name;
+      if (!name) {
+        throw new ProblemError("walidacja", "Niepoprawne dane żądania.", {
+          errors: [{ pointer: "/name", detail: "Pole jest wymagane.", code: "required" }],
+        });
+      }
+      return { name };
+    },
+    [`GET ${PREFIX}/admin`]: (claims) => (requireScope(claims, "nexus.ref.admin"), {}),
+    [`GET ${PREFIX}/failure`]: () => {
+      throw new Error("secret-internal-detail");
+    },
+    [`GET ${PREFIX}/premium/report`]: (claims) => {
+      if (claims.raw["plan"] === "free") {
+        throw new ProblemError("wymagany-premium", "Ta funkcja wymaga wyższego planu.", { reason: "plan_without_ai" });
+      }
+      return {};
+    },
+    [`GET ${PREFIX}/internal/ping`]: (claims) => {
+      requireScope(claims, "nexus.ref.internal");
+      checkClientAllowed(LISTED_CLIENTS, claims.clientId);
+      return {};
+    },
+  };
+}
+
+/** Usługa wzorcowa: najmniejsze API spełniające kontrakty wspólne, dla testu zał. A.1.7. */
+export function createReferenceServer(verifier: TokenVerifier): Server {
+  const routes = routeTable();
+  return createServer(async (request, response) => {
+    const path = new URL(request.url ?? "/", "http://localhost").pathname;
+    const requestId = resolveRequestId(request.headers as Record<string, string>);
+    try {
+      const handler = routes[`${request.method} ${path}`];
+      if (handler === undefined) throw new ProblemError("nie-znaleziono", "Nie znaleziono zasobu.");
+      const claims = await verifier.verify(bearerToken(request.headers.authorization));
+      const result = handler(claims, await readBody(request));
+      response.writeHead(200, { "Content-Type": "application/json", "X-Request-Id": requestId });
+      response.end(JSON.stringify(result));
+    } catch (error) {
+      if (!(error instanceof ProblemError)) console.error(`błąd nieobsłużony, request_id=${requestId}`, error);
+      sendProblem(response, error instanceof ProblemError ? error : internalError(), path, requestId);
+    }
+  });
+}
+
+export const baseUrl = (server: Server): string => `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

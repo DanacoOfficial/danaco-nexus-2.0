@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/platform.doctor.recovered.v1.json",
+ "title": "platform.doctor.recovered v1",
+ "description": "Kontrola doctor wróciła do ok.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "platform.doctor.recovered"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-platform/[a-z0-9-]+$"},
+  "subject": {"type": "null"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "srodowisko": {"type": "string"},
+    "skladnik": {"type": "string"},
+    "kontrola": {"type": "string"},
+    "szczegoly": {"type": "string"}
+   },
+   "required": ["srodowisko", "skladnik", "kontrola", "szczegoly"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "platform.doctor.recovered",
+   "source": "nexus-platform/pipeline",
+   "subject": null,
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": null,
+   "data": {"srodowisko": "produkcja", "skladnik": "mail", "kontrola": "gotowosc", "szczegoly": "ok"}
+  }
+ ]
+}

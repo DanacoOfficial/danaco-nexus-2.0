@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/platform.release.staged.v1.json",
+ "title": "platform.release.staged v1",
+ "description": "Wersja w przedsionku składnika, test dymny wykonany.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "platform.release.staged"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-platform/[a-z0-9-]+$"},
+  "subject": {"type": "null"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "component": {"type": "string"},
+    "version": {"type": "string"},
+    "smoke": {
+     "type": "object",
+     "properties": {"ready": {"type": "boolean"}, "login": {"type": "boolean"}, "public_probes": {"type": "boolean"}},
+     "required": ["ready", "login", "public_probes"],
+     "additionalProperties": false
+    },
+    "url": {"type": "string"}
+   },
+   "required": ["component", "version", "smoke", "url"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "platform.release.staged",
+   "source": "nexus-platform/pipeline",
+   "subject": null,
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": null,
+   "data": {
+    "component": "mail",
+    "version": "20261005-101500-ab12cd34",
+    "smoke": {"ready": true, "login": true, "public_probes": true},
+    "url": "https://mail.przedsionek.danaco-nexus.pl"
+   }
+  }
+ ]
+}

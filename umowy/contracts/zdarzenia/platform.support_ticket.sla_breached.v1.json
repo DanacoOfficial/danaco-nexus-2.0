@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/platform.support_ticket.sla_breached.v1.json",
+ "title": "platform.support_ticket.sla_breached v1",
+ "description": "Przekroczony próg terminu odpowiedzi.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "platform.support_ticket.sla_breached"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-platform/[a-z0-9-]+$"},
+  "subject": {"type": "null"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "ticket_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "priority": {"type": "string"},
+    "threshold": {"type": "integer", "enum": [80, 100]}
+   },
+   "required": ["ticket_id", "priority", "threshold"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "platform.support_ticket.sla_breached",
+   "source": "nexus-platform/support",
+   "subject": null,
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": null,
+   "data": {"ticket_id": "3b9d6f0e-1f7c-4c55-a0d2-9c1e7b5a4f21", "priority": "normal", "threshold": 80}
+  }
+ ]
+}

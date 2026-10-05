@@ -1,0 +1,28 @@
+{
+  "name": "@nexus/api-contracts",
+  "version": "1.0.0",
+  "description": "Kontrakty wspólne Nexus: X-Request-Id, problem+json, tokeny, koperta zdarzeń, Idempotency-Key",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=26 <27" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist", "data"],
+  "scripts": {
+    "build": "rm -rf dist data && tsc -p tsconfig.build.json && node scripts/copy-contracts.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "jose": "^6.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}

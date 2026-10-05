@@ -1,0 +1,31 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/platform.release.rejected.v1.json",
+ "title": "platform.release.rejected v1",
+ "description": "Wersja odrzucona.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "platform.release.rejected"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-platform/[a-z0-9-]+$"},
+  "subject": {"type": "null"},
+  "data": {
+   "type": "object",
+   "properties": {"component": {"type": "string"}, "run_id": {"type": "string"}, "reason": {"type": "string"}},
+   "required": ["component", "run_id", "reason"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "platform.release.rejected",
+   "source": "nexus-platform/pipeline",
+   "subject": null,
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": null,
+   "data": {"component": "mail", "run_id": "run-1", "reason": "gate_failed"}
+  }
+ ]
+}

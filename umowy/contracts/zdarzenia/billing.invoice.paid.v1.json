@@ -1,0 +1,64 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/billing.invoice.paid.v1.json",
+ "title": "billing.invoice.paid v1",
+ "description": "Faktura opłacona.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "billing.invoice.paid"},
+  "data_version": {"const": 1},
+  "source": {"pattern": "^nexus-billing/[a-z0-9-]+$"},
+  "subject": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "invoice_id": {"type": "string"},
+    "stripe_invoice_id": {"type": "string"},
+    "number": {"type": "string"},
+    "kind": {"type": "string", "enum": ["subscription", "top_up"]},
+    "amount_total_minor": {"type": "integer", "minimum": 0},
+    "tax_minor": {"type": "integer", "minimum": 0},
+    "currency": {"type": "string"},
+    "period_start": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"},
+    "period_end": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"},
+    "hosted_invoice_url": {"type": "string"}
+   },
+   "required": [
+    "invoice_id",
+    "stripe_invoice_id",
+    "number",
+    "kind",
+    "amount_total_minor",
+    "tax_minor",
+    "currency",
+    "period_start",
+    "period_end",
+    "hosted_invoice_url"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "billing.invoice.paid",
+   "source": "nexus-billing/webhooks",
+   "subject": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b",
+   "data": {
+    "invoice_id": "in_1",
+    "stripe_invoice_id": "in_1Q9x",
+    "number": "FV/2026/10/0001",
+    "kind": "subscription",
+    "amount_total_minor": 30627,
+    "tax_minor": 5727,
+    "currency": "PLN",
+    "period_start": "2026-10-03T21:15:04Z",
+    "period_end": "2026-10-03T21:15:04Z",
+    "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1/test_1"
+   }
+  }
+ ]
+}

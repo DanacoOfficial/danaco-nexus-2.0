@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "description": "Nazwy pól zakazanych w data zdarzeń (treść, adresy, sekrety). Sprawdzane rekurencyjnie po nazwach właściwości.",
+ "fields": [
+  "body", "subject_line", "title", "name", "filename", "path", "organizer_address", "participant_address",
+  "recipients", "from", "to", "cc", "email", "barcode_value", "member_number", "password", "token",
+  "gps_lat", "gps_lon", "card_number"
+ ],
+ "exceptions": [
+  {"field": "email", "types": ["identity.account.*"]},
+  {"field": "name", "types": ["identity.account.updated", "identity.device.registered"]},
+  {"field": "from", "types": ["platform.ecosystem.rolled_back", "platform.component.rolled_back", "home.premium_offer.viewed"]},
+  {"field": "to", "types": ["platform.ecosystem.rolled_back", "platform.component.rolled_back"]}
+ ]
+}
