@@ -49,6 +49,12 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `test_database_transfer.py` | przeniesienie baz monolitu między dwoma klastrami próbnymi | krok `platforma.E12` | tak |
 | `test_staging_cluster_unit.py` | jednostka klastra PostgreSQL przedsionków: konto, gniazda, ścieżki i limity | krok `platforma.E12` | tak |
 | `test_pipeline_accounts.py` | konta i grupy potoku, sudoers `danaco-nexus-pipeline`, tabela nftables runnerów, polecenie `potok` instalatora | krok `platforma.E29` | tak |
+| `switch_fixtures.py` | rejestr wydań, zamki, podpisy i atrapy poleceń do testów `services` | krok `platforma.E28` | tak |
+| `test_services_switch.py` | `services switch`: odmowy (wersja, podpis, zamek, sumy, środowisko), dowiązanie, `previous/1…5`, przerwanie przed `rename`, staging, `--ecosystem`, `--caddy` | krok `platforma.E28` | tak |
+| `test_services_migrate.py` | `services migrate`, `run-migration`, jednostka migracji; `SELECT current_user` rolą `_migrator` na klastrze próbnym | krok `platforma.E28` | tak |
+| `test_services_signature.py` | `cosign verify-blob` na prawdziwym podpisie (pomijany bez `cosign`) | krok `platforma.E28` | tak |
+| `test_services_components.py` | render jednostek dla każdego składnika i środowiska, nazwy jednostek | krok `platforma.E28` | tak |
+| `test_environments_layout.py` | katalogi środowisk root 0755, opisy, polecenie `environments` | krok `platforma.E28` | tak |
 | `reference/` | wzorce renderu serwera ns341156 | krok `platforma.E10` | tak |
 
 

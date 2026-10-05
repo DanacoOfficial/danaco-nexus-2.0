@@ -19,6 +19,7 @@ Szablony jednostek systemd serwera ns341156 (monolit Nexus AI i usługi wspólne
 | `qdrant-ecosystem/` | szablon konfiguracji instancji Qdrant z `jwt_rbac: true` (ekosystem Nexus 2.0) | krok `platforma.E14` | tak |
 | `ecosystem-units/` | jednostki `danaco-nexus-qdrant-staging` i `danaco-nexus-valkey-staging` (ekosystem Nexus 2.0) | krok `platforma.E14` | tak |
 | `postgres-staging/` | szablon jednostki klastra PostgreSQL przedsionków (port 5434) | krok `platforma.E12` | tak |
+| `components/` | szablony jednostek składników Nexusa 2.0 (cel, migracje) renderowane z rejestru przez `component_units.py` | krok `platforma.E28` | tak |
 | `configs/` | szablony plików usług (symbole `{{NAZWA}}`) | krok `platforma.E10` | tak |
 
 ## Sprzątanie

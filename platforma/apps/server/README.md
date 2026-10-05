@@ -21,7 +21,7 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `credentials.py` | wiersze `LoadCredential=` jednostek systemd z manifestu sekretów | krok `platforma.E16` | tak |
 | `programs.lock.json` | 17 programów usług: wersja, adres HTTPS, rozmiar, SHA-256, format, katalog `/danaco/uslugi/<program>/<wersja>` | krok `platforma.E11` | tak |
 | `programs.py` | wczytanie i walidacja pliku blokady | krok `platforma.E11` | tak |
-| `install.py` | `python -m server.install programy\|konta\|ustawienia\|potok\|registry`; suma sprawdzana przed rozpakowaniem (kod 3) | krok `platforma.E11` | tak |
+| `install.py` | `python -m server.install programy\|konta\|ustawienia\|potok\|registry\|environments`; suma sprawdzana przed rozpakowaniem (kod 3) | krok `platforma.E11` | tak |
 | `archive.py` | rozpakowanie tar i zip bez wyjścia poza katalog docelowy | krok `platforma.E11` | tak |
 | `program_checksums.py` | `python -m server.program_checksums`: sumy zainstalowanych plików względem znacznika i blokady | krok `platforma.E11` | tak |
 | `accounts.py` | plan kont i grup z rejestru, rozbieżności, polecenia `groupadd`, `useradd`, `usermod` | krok `platforma.E11` | tak |
@@ -48,6 +48,9 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `database_check.py` | kontrola `rola bazy`: superużytkownicy, uprawnienia, role i bazy poza rejestrem, reguły `pg_hba` | krok `platforma.E12` | tak |
 | `database_transfer.py` | przeniesienie baz `nexus_przedsionek` i `nextcloud_test` między klastrami (`pg_dump`, `pg_restore`, porównanie liczby wierszy) | krok `platforma.E12` | tak |
 | `values-postgres-staging.env` | wartości szablonu jednostki klastra PostgreSQL przedsionków (bez sekretów) | krok `platforma.E12` | tak |
+| `environments_layout.py` | katalogi `environments/{production,test,staging}` (root 0755, bez ACL, bez zapisu dla `nexus-pipeline`) i ich opisy | krok `platforma.E28` | tak |
+| `environments_command.py` | podpolecenie `environments` instalatora | krok `platforma.E28` | tak |
+| `environments-docs/` | treść `README.md` katalogów środowisk (`production.md`, `test.md`, `staging.md`) | krok `platforma.E28` | tak |
 | `apps/pipeline/` | konta potoku i runnerów, sudoers, tabela nftables (opis w `apps/pipeline/README.md`) | krok `platforma.E29` | tak |
 | `errors.py` | wyjątki i kody wyjścia (1 błąd, 2 argumenty i blokada, 3 suma) | krok `platforma.E11` | tak |
 
@@ -56,6 +59,7 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 - `python -m server.install konta [--wykonaj]` bez `--wykonaj` wypisuje polecenia i niczego nie zmienia; z `--wykonaj` wymaga roota i odmawia przy konflikcie UID, GID lub członków grup gniazd.
 - `python -m server.install potok [--wykonaj]` zakłada konta potoku (UID 1400–1405), sudoers `danaco-nexus-pipeline` i tabelę nftables runnerów `danaco-nexus-runners.nft` (root).
 - `python -m server.install registry [--wykonaj]` zakłada katalogi rejestru wydań i skrzynki przyjęć pod `/danaco-projects/nexus-home`, dziennik zdarzeń tylko do dopisywania i jednostki przyjęcia `danaco-nexus-releases-intake*` (root).
+- `python -m server.install environments [--korzen KATALOG] [--wykonaj]` ustawia katalogi `environments/production`, `test` i `staging` na roota 0755 bez ACL i zapisuje ich `README.md` (root); katalogów wewnątrz środowisk nie zmienia.
 - `python -m server.install ustawienia [--katalog-etc /etc] [--aktywuj]` zapisuje `tmpfiles.d/danaco-nexus-sockets.conf` i `sysctl.d/90-danaco-nexus.conf`.
 - `python -m server.program_checksums` kończy się kodem 1 przy rozbieżności; niezainstalowane programy są tylko wymienione.
 

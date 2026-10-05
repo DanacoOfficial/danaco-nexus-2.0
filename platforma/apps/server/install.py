@@ -13,7 +13,7 @@ from collections.abc import Callable
 from pathlib import Path
 from urllib.error import URLError
 
-from . import accounts, system_settings
+from . import accounts, environments_command, system_settings
 from .archive import rozpakuj
 from .errors import KOD_ARGUMENTY, BladBlokady, BladInstalacji, BladSumy
 from .pipeline import command as pipeline_command
@@ -135,6 +135,7 @@ def _parser() -> argparse.ArgumentParser:
     accounts.dodaj_polecenie(podpolecenia)
     system_settings.dodaj_polecenie(podpolecenia)
     pipeline_command.dodaj_polecenie(podpolecenia)
+    environments_command.dodaj_polecenie(podpolecenia)
     return parser
 
 

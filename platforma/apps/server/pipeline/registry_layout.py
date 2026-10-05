@@ -98,11 +98,15 @@ def _apply(path: Path, directory: Directory, chown: Chown) -> bool:
     return changed
 
 
-def apply_directories(root: Path = PROJECT_ROOT, chown: Chown = os.chown) -> list[str]:
+def apply_directories(
+    root: Path = PROJECT_ROOT,
+    chown: Chown = os.chown,
+    directories: tuple[Directory, ...] = DIRECTORIES,
+) -> list[str]:
     """Zakłada brakujące katalogi i poprawia prawa; zwraca ścieżki, które się zmieniły."""
     return [
         directory.path
-        for directory in DIRECTORIES
+        for directory in directories
         if _apply(root / directory.path, directory, chown)
     ]
 

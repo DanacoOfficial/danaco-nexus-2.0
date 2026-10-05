@@ -1,0 +1,31 @@
+[Unit]
+Description=Nexus @COMPONENT@: migracje schematu (@ENVIRONMENT@)
+OnFailure=@ON_FAILURE@
+Requires=@POSTGRES_UNIT@
+After=@POSTGRES_UNIT@
+RequiresMountsFor=@ENVIRONMENT_DIR@ @RELEASES_DIR@
+
+[Service]
+Type=oneshot
+User=@ACCOUNT@
+Group=@ACCOUNT@
+UMask=0077
+WorkingDirectory=@APP_DIR@
+Environment=PGHOST=@PG_SOCKET_DIR@
+Environment=PGPORT=@PG_PORT@
+Environment=PGDATABASE=@DATABASE@
+Environment=PGUSER=@MIGRATOR_ROLE@
+Environment=NEXUS_ENVIRONMENT=@ENVIRONMENT@
+ExecStart=@PLATFORM_COMMAND@ services run-migration
+TimeoutStartSec=30min
+MemoryHigh=@MEMORY_HIGH@
+MemoryMax=@MEMORY_MAX@
+TasksMax=@TASKS_MAX@
+CPUWeight=@CPU_WEIGHT@
+MemorySwapMax=@MEMORY_SWAP_MAX@
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@DATA_DIR@
