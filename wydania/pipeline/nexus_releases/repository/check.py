@@ -1,0 +1,126 @@
+"""Kontrola repozytorium (`repository check`, kontrola 2 bramki): układ, deklaracja i dryf szablonu."""
+
+from __future__ import annotations
+
+import tomllib
+from pathlib import Path
+from typing import Any
+
+from ..errors import BladUzycia
+from ..gate.config import load_release
+from ..gate.run import run_command
+from .registry import RepositoryEntry
+from .template import MANAGED_FILES, normalize, render, variables
+
+LAYOUT_DIRECTORIES = frozenset(
+    {
+        "apps",
+        "packages",
+        "openapi",
+        "contracts",
+        "migrations",
+        "extensions",
+        "config",
+        "tests",
+        "tools",
+        "deploy",
+        "docs",
+    }
+)
+HIDDEN_DIRECTORIES = frozenset({".github"})
+PLACEHOLDER_SHA = "0" * 40
+SOURCE_REPOSITORY = "platform"
+
+
+def tracked_files(directory: Path) -> list[str]:
+    """Pliki śledzone przez git jako ścieżki względne."""
+    result = run_command(["git", "ls-files", "-z"], directory, limit_s=60)
+    if not result.ok:
+        raise BladUzycia(f"{directory} nie jest repozytorium git: {result.output.strip()}")
+    return [name for name in result.output.split("\0") if name]
+
+
+def check_layout(tracked: list[str]) -> list[str]:
+    """Na najwyższym poziomie wyłącznie katalogi z zał. A.13, każdy z `README.md`."""
+    top = {name.split("/", 1)[0] for name in tracked if "/" in name}
+    findings = [
+        f"układ: katalog `{name}/` na najwyższym poziomie jest niedozwolony (zał. A.13)"
+        for name in sorted(top - LAYOUT_DIRECTORIES - HIDDEN_DIRECTORIES)
+    ]
+    findings += [
+        f"układ: katalog `{name}/` nie ma README.md"
+        for name in sorted(top & LAYOUT_DIRECTORIES)
+        if f"{name}/README.md" not in tracked
+    ]
+    return findings
+
+
+def check_declaration(directory: Path, registry: dict[str, RepositoryEntry]) -> list[str]:
+    """`nexus-release.toml` zgodny z wpisem rejestru repozytoriów."""
+    try:
+        release = load_release(directory)
+    except BladUzycia as error:
+        return [f"deklaracja: {error}"]
+    entry = registry.get(release["id"])
+    if entry is None:
+        return [f"deklaracja: id `{release['id']}` nie ma wpisu w rejestrze repozytoriów"]
+    findings = []
+    if release["layer"] != entry.layer:
+        findings.append(f"deklaracja: layer `{release['layer']}`, rejestr ma `{entry.layer}`")
+    if release.get("repository", entry.repository) != entry.repository:
+        findings.append(
+            f"deklaracja: repository `{release['repository']}`, rejestr ma `{entry.repository}`"
+        )
+    foreign = sorted(set(release["profiles"]) - set(entry.profiles))
+    if foreign:
+        findings.append(f"deklaracja: profile spoza rejestru: {', '.join(foreign)}")
+    if "free" in entry.profiles and "free" not in release["profiles"]:
+        findings.append("deklaracja: brak profilu `free` wymaganego przez rejestr")
+    return findings
+
+
+def _uv_index(directory: Path) -> dict[str, Any] | None:
+    pyproject = directory / "pyproject.toml"
+    if not pyproject.is_file():
+        return None
+    indexes = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("tool", {}).get("uv", {})
+    return next((i for i in indexes.get("index", []) if i.get("name") == "nexus"), None)
+
+
+def check_template(
+    directory: Path, entry: RepositoryEntry, tool_versions: dict[str, Any], template: Path
+) -> list[str]:
+    """Dryf plików zarządzanych szablonem; skrót commita w `gate.yml` może być dowolny.
+
+    `nexus-platform` jest źródłem przepływów i szablonu, więc sam dryfu nie podlega.
+    """
+    if entry.id == SOURCE_REPOSITORY:
+        return []
+    expected = render(template, variables(entry, tool_versions, PLACEHOLDER_SHA))
+    findings = []
+    for name in MANAGED_FILES:
+        file = directory / name
+        if not file.is_file():
+            findings.append(f"szablon: brak pliku {name}")
+        elif normalize(file.read_text(encoding="utf-8")) != normalize(expected[name]):
+            findings.append(f"szablon: plik {name} różni się od szablonu")
+    wanted = tomllib.loads(expected["pyproject.toml"])["tool"]["uv"]["index"][0]
+    if _uv_index(directory) != wanted:
+        findings.append("szablon: pyproject.toml nie ma indeksu `nexus` z rejestru pakietów")
+    return findings
+
+
+def check_repository(
+    directory: Path,
+    registry: dict[str, RepositoryEntry],
+    tool_versions: dict[str, Any],
+    template: Path,
+) -> list[str]:
+    """Wszystkie uwagi o repozytorium; pusta lista oznacza zgodność."""
+    findings = check_layout(tracked_files(directory))
+    declaration = check_declaration(directory, registry)
+    findings += declaration
+    if not declaration:
+        entry = registry[load_release(directory)["id"]]
+        findings += check_template(directory, entry, tool_versions, template)
+    return findings

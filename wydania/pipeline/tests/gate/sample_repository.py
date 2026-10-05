@@ -13,6 +13,10 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from nexus_releases.gate.config import DEFAULT_TOOL_VERSIONS, load_tool_versions
+from nexus_releases.repository.registry import TRIAL
+from nexus_releases.repository.template import DEFAULT_TEMPLATE, render, variables
+
 ROOT = Path(__file__).resolve().parents[4]
 INDEX = "http://127.0.0.1:4874/simple/"
 PROFILES = ["python", "node", "shell", "free"]
@@ -173,31 +177,30 @@ def build_sample_base(directory: Path) -> SampleBase:
     return SampleBase(directory / "server", checksum, pnpm_lock, directory)
 
 
+def skeleton_files() -> dict[str, str]:
+    """Pliki szkieletu repozytorium próbnego `trial` (to samo, co `repository create trial`)."""
+    values = variables(TRIAL, load_tool_versions(DEFAULT_TOOL_VERSIONS), "c" * 40)
+    return render(DEFAULT_TEMPLATE, values)
+
+
 def clean_files(sample_base: SampleBase) -> dict[str, str]:
-    return {
-        ".gitignore": "node_modules/\n.venv/\n__pycache__/\n.mypy_cache/\n.ruff_cache/\n.coverage\n",
-        ".python-version": "3.12\n",
-        ".nvmrc": "26.8.2\n",
-        ".npmrc": "@nexus:registry=http://127.0.0.1:4873/\n",
+    """Szkielet repozytorium z kodem i blokadami pierwszego PR; kod leży w układzie zał. A.13."""
+    return skeleton_files() | {
         ".env.example": "NEXUS_URL=http://127.0.0.1:9201\n",
         "pyproject.toml": pyproject("==3.12.*", ("nexus-api-contracts",)),
         "uv.lock": sample_base.uv_lock(),
         "package.json": PACKAGE_JSON,
         "pnpm-lock.yaml": sample_base.pnpm_lock,
-        "pytest.ini": "[pytest]\npythonpath = .\n",
-        "app/__init__.py": "",
-        "app/core.py": "def add(a: int, b: int) -> int:\n    return a + b\n",
+        "pytest.ini": "[pytest]\npythonpath = packages\n",
+        "packages/app/__init__.py": "",
+        "packages/app/core.py": "def add(a: int, b: int) -> int:\n    return a + b\n",
         "tests/test_rdzen.py": TESTS,
-        "src/numbers.mjs": "export const add = (a, b) => a + b;\n",
-        "src/numbers.test.mjs": NUMBERS_TEST,
+        "packages/numbers/numbers.mjs": "export const add = (a, b) => a + b;\n",
+        "packages/numbers/numbers.test.mjs": NUMBERS_TEST,
         "eslint.config.mjs": 'export default [{ rules: { "no-unused-vars": "error" } }];\n',
-        "bin/tool": '#!/bin/bash\necho "$1"\n',
-        "scripts/run.sh": '#!/bin/bash\nset -eu\necho "start"\n',
+        "tools/bin/tool": '#!/bin/bash\necho "$1"\n',
+        "tools/run.sh": '#!/bin/bash\nset -eu\necho "start"\n',
         "openapi/openapi.json": OPENAPI,
-        ".github/workflows/gate.yml": (ROOT / ".github/workflows/gate.yml").read_text(
-            encoding="utf-8"
-        ),
-        ".github/actionlint.yaml": (ROOT / ".github/actionlint.yaml").read_text(encoding="utf-8"),
     }
 
 
@@ -234,7 +237,7 @@ def secret_leak(files: dict[str, str], _sample_base: SampleBase, _environment: E
 def vulnerable_dependency_in_second_lockfile(
     files: dict[str, str], _sample_base: SampleBase, _environment: Environment
 ) -> None:
-    files["second/package.json"] = json.dumps(
+    files["tools/second/package.json"] = json.dumps(
         {
             "name": "second",
             "version": "1.0.0",
@@ -242,13 +245,13 @@ def vulnerable_dependency_in_second_lockfile(
             "dependencies": {"lodash": "4.17.15"},
         }
     )
-    files["second/package-lock.json"] = LODASH
+    files["tools/second/package-lock.json"] = LODASH
 
 
 def extensionless_script_with_error(
     files: dict[str, str], _sample_base: SampleBase, _environment: Environment
 ) -> None:
-    files["bin/bad"] = "#!/bin/bash\necho $1\n"
+    files["tools/bin/bad"] = "#!/bin/bash\necho $1\n"
 
 
 def deselected_test(

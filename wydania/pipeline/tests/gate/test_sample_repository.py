@@ -43,6 +43,7 @@ def sample_base(tmp_path_factory: pytest.TempPathFactory) -> SampleBase:
 
 CHECKS_RUN_IN_SAMPLE = {
     1,
+    2,
     3,
     4,
     5,

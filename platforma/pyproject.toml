@@ -18,6 +18,8 @@ packages = ["apps/pipeline/nexus_releases"]
 [tool.hatch.build.targets.wheel.force-include]
 "config/tool-versions.toml" = "nexus_releases/data/tool-versions.toml"
 "contracts/free-without-ai.json" = "nexus_releases/data/contracts/free-without-ai.json"
+"config/repositories.toml" = "nexus_releases/data/repositories.toml"
+"packages/repository-template/files" = "nexus_releases/data/repository-template"
 
 [dependency-groups]
 dev = [

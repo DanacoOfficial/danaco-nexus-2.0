@@ -24,7 +24,7 @@ def _in_repository() -> Path | None:
     return root if (root / TOOL_VERSIONS_IN_REPOSITORY).is_file() else None
 
 
-def _binding_file(in_repository: Path, in_package: Path) -> Path:
+def binding_file(in_repository: Path, in_package: Path) -> Path:
     """Plik wiążący platformy z repozytorium albo, w zainstalowanym pakiecie, z katalogu `data`."""
     root = _in_repository()
     if root is not None:
@@ -32,8 +32,8 @@ def _binding_file(in_repository: Path, in_package: Path) -> Path:
     return Path(__file__).resolve().parents[1] / in_package
 
 
-DEFAULT_TOOL_VERSIONS = _binding_file(TOOL_VERSIONS_IN_REPOSITORY, TOOL_VERSIONS_IN_PACKAGE)
-DEFAULT_FREE_LIST = _binding_file(FREE_LIST_IN_REPOSITORY, FREE_LIST_IN_PACKAGE)
+DEFAULT_TOOL_VERSIONS = binding_file(TOOL_VERSIONS_IN_REPOSITORY, TOOL_VERSIONS_IN_PACKAGE)
+DEFAULT_FREE_LIST = binding_file(FREE_LIST_IN_REPOSITORY, FREE_LIST_IN_PACKAGE)
 
 
 def load_toml(path: Path) -> dict[str, Any]:

@@ -18,6 +18,7 @@ from . import (  # noqa: F401
     python,
     scripts,
     secrets_scan,
+    template_files,
     testing,
     tool_versions,
 )

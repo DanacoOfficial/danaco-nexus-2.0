@@ -1,0 +1,87 @@
+"""Rejestr repozytoriów: 25 wpisów zgodnych z rejestrem składników i walidacja błędów."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from nexus_releases.errors import BladUzycia
+from nexus_releases.repository.registry import DEFAULT_REGISTRY, load_registry
+
+COMPONENTS = Path(__file__).resolve().parents[3] / "services" / "components.json"
+LAYER_OF_TIER = {1: "foundation", 2: "free", 3: "premium", 4: "foundation"}
+
+VALID = """\
+schema = 1
+[[repository]]
+id = "alpha"
+repository = "nexus-alpha"
+layer = "free"
+kinds = ["service"]
+profiles = ["python", "free"]
+runner_group = "nexus-ci"
+"""
+
+
+def _write(tmp_path: Path, text: str) -> Path:
+    path = tmp_path / "repositories.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_registry_has_25_repositories_matching_components() -> None:
+    registry = load_registry()
+    components = [
+        c for c in json.loads(COMPONENTS.read_text(encoding="utf-8")) if c["id"] != "migracja"
+    ]
+    assert len(registry) == 25
+    assert {e.id: e.repository for e in registry.values()} == {
+        c["id_kodu"]: c["repozytorium"] for c in components
+    }
+    assert {c["id_kodu"]: LAYER_OF_TIER[c["warstwa"]] for c in components} == {
+        e.id: e.layer for e in registry.values()
+    }
+
+
+def test_free_profile_split_is_16_and_9() -> None:
+    entries = load_registry().values()
+    assert sum("free" in e.profiles for e in entries) == 16
+    assert sum(e.layer == "premium" for e in entries) == 9
+
+
+def test_default_registry_is_the_repository_file() -> None:
+    assert DEFAULT_REGISTRY.name == "repositories.toml"
+    assert DEFAULT_REGISTRY.parent.name == "config"
+
+
+def test_valid_entry_loads(tmp_path: Path) -> None:
+    entry = load_registry(_write(tmp_path, VALID))["alpha"]
+    assert (entry.layer, entry.kinds, entry.profiles) == ("free", ("service",), ("python", "free"))
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ('"nexus-alpha"', '"nexus-beta"', "powinno być `nexus-alpha`"),
+        ('"free"\nkinds', '"nowa"\nkinds', "`layer` spoza"),
+        ('["service"]', '["backend"]', "nieznane wartości `kinds`"),
+        ('["python", "free"]', '["python"]', "profil `free` wymagany"),
+        ('["python", "free"]', '["python", "free", "ruby"]', "nieznane wartości `profiles`"),
+        ('id = "alpha"', 'id = "Alpha"', "nie jest nazwą małymi literami"),
+        ('runner_group = "nexus-ci"', "", "brak pól runner_group"),
+        ("schema = 1", "schema = 2", "nieobsługiwana wartość `schema`"),
+        ('kinds = ["service"]', "kinds = []", "niepustą listą"),
+    ],
+)
+def test_invalid_entry_is_rejected(tmp_path: Path, old: str, new: str, message: str) -> None:
+    with pytest.raises(BladUzycia, match=message):
+        load_registry(_write(tmp_path, VALID.replace(old, new)))
+
+
+def test_duplicate_id_and_empty_registry_are_rejected(tmp_path: Path) -> None:
+    with pytest.raises(BladUzycia, match="powtórzone id"):
+        load_registry(_write(tmp_path, VALID + VALID.replace("schema = 1\n", "")))
+    with pytest.raises(BladUzycia, match="nie ma żadnego repozytorium"):
+        load_registry(_write(tmp_path, "schema = 1\n"))

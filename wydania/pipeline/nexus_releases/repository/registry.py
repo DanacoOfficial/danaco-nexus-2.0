@@ -1,0 +1,96 @@
+"""Rejestr repozytoriów Nexusa: `config/repositories.toml`."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ..errors import BladUzycia
+from ..gate.config import LAYERS, PROFILES, binding_file, load_toml
+
+KINDS = ("service", "web", "package", "client", "tool", "ecosystem")
+ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
+DEFAULT_REGISTRY = binding_file(
+    Path("config") / "repositories.toml", Path("data") / "repositories.toml"
+)
+
+
+@dataclass(frozen=True)
+class RepositoryEntry:
+    id: str
+    repository: str
+    layer: str
+    kinds: tuple[str, ...]
+    profiles: tuple[str, ...]
+    runner_group: str
+
+
+def _strings(
+    raw: dict[str, Any], field: str, allowed: tuple[str, ...], where: str
+) -> tuple[str, ...]:
+    values = raw.get(field)
+    if not isinstance(values, list) or not values or not all(isinstance(v, str) for v in values):
+        raise BladUzycia(f"{where}: `{field}` musi być niepustą listą napisów.")
+    unknown = sorted(set(values) - set(allowed))
+    if unknown:
+        raise BladUzycia(f"{where}: nieznane wartości `{field}`: {', '.join(unknown)}.")
+    return tuple(values)
+
+
+def _entry(raw: dict[str, Any], position: int) -> RepositoryEntry:
+    where = f"repositories.toml, wpis {position}"
+    fields = ("id", "repository", "layer", "runner_group")
+    missing = [f for f in fields if not isinstance(raw.get(f), str)]
+    if missing:
+        raise BladUzycia(f"{where}: brak pól {', '.join(missing)}.")
+    identifier, layer = raw["id"], raw["layer"]
+    if not ID_PATTERN.match(identifier):
+        raise BladUzycia(f"{where}: id `{identifier}` nie jest nazwą małymi literami z myślnikami.")
+    if raw["repository"] != f"nexus-{identifier}":
+        raise BladUzycia(
+            f"{where}: repozytorium `{raw['repository']}` powinno być `nexus-{identifier}`."
+        )
+    if layer not in LAYERS:
+        raise BladUzycia(f"{where}: `layer` spoza {', '.join(LAYERS)}.")
+    profiles = _strings(raw, "profiles", PROFILES, where)
+    if ("free" in profiles) != (layer != "premium"):
+        raise BladUzycia(f"{where}: profil `free` wymagany wyłącznie dla layer różnego od premium.")
+    return RepositoryEntry(
+        identifier,
+        raw["repository"],
+        layer,
+        _strings(raw, "kinds", KINDS, where),
+        profiles,
+        raw["runner_group"],
+    )
+
+
+#: repozytorium próbne: tylko lokalne, poza rejestrem 25 repozytoriów
+TRIAL = RepositoryEntry(
+    "trial",
+    "nexus-trial",
+    "foundation",
+    ("service",),
+    ("python", "node", "shell", "free"),
+    "nexus-ci",
+)
+
+
+def load_registry(
+    path: Path = DEFAULT_REGISTRY, *, with_trial: bool = False
+) -> dict[str, RepositoryEntry]:
+    """Wczytuje i waliduje rejestr; kluczem jest id składnika, opcjonalnie z wpisem `trial`."""
+    data = load_toml(path)
+    if data.get("schema") != 1:
+        raise BladUzycia(f"{path}: nieobsługiwana wartość `schema`.")
+    entries: dict[str, RepositoryEntry] = {}
+    for position, raw in enumerate(data.get("repository", []), start=1):
+        entry = _entry(raw, position)
+        if entry.id in entries:
+            raise BladUzycia(f"{path}: powtórzone id `{entry.id}`.")
+        entries[entry.id] = entry
+    if not entries:
+        raise BladUzycia(f"{path}: rejestr nie ma żadnego repozytorium.")
+    return {**entries, TRIAL.id: TRIAL} if with_trial else entries

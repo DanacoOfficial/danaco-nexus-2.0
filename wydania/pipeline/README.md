@@ -21,8 +21,11 @@ Potok `nexus-platform` (polecenia przedsionka, promocji i cofnięcia), panel ope
 | `nexus_releases/cli.py`, `__main__.py` | `python -m nexus_releases` | krok `platforma.W03` | tak |
 | `nexus_releases/errors.py` | wyjątki z kodami wyjścia (1 - odmowa, 2 - błąd użycia) | krok `platforma.W03` | tak |
 | `nexus_releases/gate/` | bramka jakości wspólna dla repozytoriów Nexusa: silnik z profilami, raport `gate-report.json`, polecenie `nexus-releases gate` | krok `platforma.W04` | tak |
-| `nexus_releases/gate/checks/` | kontrole 1 i 3-31 bramki, po jednym module na grupę kontroli | krok `platforma.W04` | tak |
+| `nexus_releases/gate/checks/` | kontrole 1-31 bramki, po jednym module na grupę kontroli | krok `platforma.W04` | tak |
+| `nexus_releases/repository/` | szkielet repozytorium: rejestr `config/repositories.toml` (`registry.py`), renderowanie szablonu (`template.py`), kontrola układu, deklaracji i dryfu (`check.py`), zakładanie (`create.py`), polecenie `nexus-releases repository create\|check` (`cli.py`) | krok `platforma.W06` | tak |
+| `nexus_releases/gate/checks/template_files.py` | kontrola 2 bramki: `repository check` na klonie repozytorium | krok `platforma.W06` | tak |
 | `tests/` | testy pytest pakietu | krok `platforma.W03`, `platforma.W17` | tak |
+| `tests/repository/` | testy szkieletu: rejestr, szablon, kontrola, polecenia, pierwszy PR repozytorium próbnego `trial` z pełną bramką | krok `platforma.W06` | tak |
 | `tests/gate/` | testy bramki, w tym repozytorium próbne z 11 celowymi błędami | krok `platforma.W04` | tak |
 
 ## Uruchamianie
@@ -30,6 +33,10 @@ Potok `nexus-platform` (polecenia przedsionka, promocji i cofnięcia), panel ope
 - Polecenie: `python -m nexus_releases --releases <katalog> --locks <katalog> --component <id> set|rollback|versions|prune|check` (zamiast `--component` także `--ecosystem`; katalogi także ze zmiennych `NEXUS_RELEASES_DIR` i `NEXUS_LOCKS_DIR`; `prune --keep-latest N --execute`; `--all check [--json]` kontroluje wszystkie składniki i ekosystem, kod 1 przy rozbieżności). Opis rejestru i kontroli: `docs/releases-registry.md`.
 - Układ w katalogu wydań: `apps/<id>/versions/<wersja>/files/`, `apps/<id>/channels/{staging,internal}` i `<kanał>-previous/<n>`; ekosystem: wersje w `ecosystem/<wersja>/`, kanały `test` i `production` w `channels/`. Blokady: `<locks>/staging/<id>.lock` składnika i `<locks>/<kanał>.lock` ekosystemu. Polecenie kosza ze zmiennej `NEXUS_TRASH_RM`.
 - Ścieżki wydań i blokad są parametrami (na serwerze `/danaco-projects/nexus-home/releases` i `/danaco-projects/nexus-home/pipeline/locks`); pakiet nie zakłada miejsca na dysku.
+
+## Szkielet repozytorium
+- `nexus-releases repository create <id> [--directory <katalog>] [--platform-sha <skrót>] [--no-remote]` renderuje `packages/repository-template/files` dla wpisu z `config/repositories.toml`, zakłada blokady `uv.lock` i `pnpm-lock.yaml`, zatwierdza pierwszy commit na `main` i wywołuje `gh repo create DanacoGroup/<repozytorium> --private --source . --push`. Id `trial` zakłada repozytorium próbne tylko lokalnie. Skrót commita `nexus-platform` przypinany w `gate.yml` pochodzi z `origin/main` kopii, z której działa polecenie, albo z `--platform-sha`.
+- `nexus-releases repository check [--directory <katalog>]` zwraca kod 1, gdy na najwyższym poziomie jest katalog spoza zał. A.13 (np. `backend/`), katalog układu nie ma `README.md`, `nexus-release.toml` różni się od rejestru albo plik zarządzany szkieletem (`gate.yml`, `main-without-pr.yml`, `actionlint.yaml`, `.npmrc`, indeks `nexus` w `pyproject.toml`) różni się od szablonu. To samo wykonuje kontrola 2 bramki. Wersje interpretera (`.python-version`, `.nvmrc`, `requires-python`, `engines`) sprawdza kontrola 1. `nexus-platform` jest źródłem szablonu, więc dryfu plików nie sprawdza się w nim samym.
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.
