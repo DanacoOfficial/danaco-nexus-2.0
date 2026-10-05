@@ -26,11 +26,13 @@ Renderery z `uslugi/`, instalator serwera, `doctor` (kontrole `sekrety` i `sumy 
 | `sumy_programow.py` | `python -m serwer.sumy_programow`: sumy zainstalowanych plików względem znacznika i blokady | krok `platforma.E11` | tak |
 | `konta.py` | plan kont i grup z rejestru, rozbieżności, polecenia `groupadd`, `useradd`, `usermod` | krok `platforma.E11` | tak |
 | `ustawienia.py` | render `tmpfiles.d` gniazd i `sysctl` (`90-danaco-nexus.conf`) | krok `platforma.E11` | tak |
+| `potok/` | konta potoku i runnerów, sudoers, tabela nftables (opis w `potok/README.md`) | krok `platforma.E29` | tak |
 | `bledy.py` | wyjątki i kody wyjścia (1 błąd, 2 argumenty i blokada, 3 suma) | krok `platforma.E11` | tak |
 
 ## Polecenia
 - `python -m serwer.instaluj programy [program …] [--korzen KATALOG] [--archiwum NAZWA=PLIK]` pobiera archiwum, sprawdza rozmiar i SHA-256, dopiero potem rozpakowuje w katalogu tymczasowym obok celu i przenosi go jednym `rename(2)`; w katalogu programu zapisuje `.sumy-programu.json` (suma archiwum i sumy plików).
 - `python -m serwer.instaluj konta [--wykonaj]` bez `--wykonaj` wypisuje polecenia i niczego nie zmienia; z `--wykonaj` wymaga roota i odmawia przy konflikcie UID, GID lub członków grup gniazd.
+- `python -m serwer.instaluj potok [--wykonaj]` zakłada konta potoku (UID 1400–1405), sudoers `danaco-nexus-potok` i tabelę nftables runnerów (root).
 - `python -m serwer.instaluj ustawienia [--katalog-etc /etc] [--aktywuj]` zapisuje `tmpfiles.d/danaco-nexus-gniazda.conf` i `sysctl.d/90-danaco-nexus.conf`.
 - `python -m serwer.sumy_programow` kończy się kodem 1 przy rozbieżności; niezainstalowane programy są tylko wymienione.
 

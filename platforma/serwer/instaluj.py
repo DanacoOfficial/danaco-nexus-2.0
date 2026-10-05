@@ -16,6 +16,7 @@ from urllib.error import URLError
 from . import konta, ustawienia
 from .archiwum import rozpakuj
 from .bledy import KOD_ARGUMENTY, BladBlokady, BladInstalacji, BladSumy
+from .potok import polecenie as potok
 from .programy import KORZEN_PROGRAMOW, PLIK_BLOKADY, Program, wczytaj_blokade
 from .sumy_programow import sprawdz_program, zapisz_znacznik
 
@@ -133,6 +134,7 @@ def _parser() -> argparse.ArgumentParser:
     programy.set_defaults(funkcja=_polecenie_programy)
     konta.dodaj_polecenie(podpolecenia)
     ustawienia.dodaj_polecenie(podpolecenia)
+    potok.dodaj_polecenie(podpolecenia)
     return parser
 
 

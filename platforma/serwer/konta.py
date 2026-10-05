@@ -7,6 +7,7 @@ import grp
 import os
 import pwd
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -42,6 +43,7 @@ class Konto:
     nazwa: str
     uid: int
     grupy: tuple[str, ...]
+    katalog_domowy: str = KATALOG_DOMOWY
 
 
 @dataclass(frozen=True)
@@ -98,7 +100,7 @@ def zbuduj_plan(rejestr: list[dict[str, Any]]) -> PlanKont:
     return PlanKont(grupy_gniazd + grupy_glowne, tuple(konta))
 
 
-def _rozbieznosci_konta(konto: Konto, stan: StanSystemu) -> list[str]:
+def rozbieznosci_konta(konto: Konto, stan: StanSystemu) -> list[str]:
     problemy = []
     uid = stan.uid_konta(konto.nazwa)
     if uid is not None and uid != konto.uid:
@@ -114,7 +116,7 @@ def _rozbieznosci_konta(konto: Konto, stan: StanSystemu) -> list[str]:
 def rozbieznosci(plan: PlanKont, stan: StanSystemu | None = None) -> list[str]:
     """Konflikty planu z systemem; z nimi `zastosuj` niczego nie zmienia."""
     stan = stan or StanSystemu()
-    problemy = [p for konto in plan.konta for p in _rozbieznosci_konta(konto, stan)]
+    problemy = [p for konto in plan.konta for p in rozbieznosci_konta(konto, stan)]
     for grupa in GRUPA_GNIAZD.values():
         oczekiwani = {k.nazwa for k in plan.konta if grupa in k.grupy}
         obcy = stan.czlonkowie(grupa) - oczekiwani
@@ -146,7 +148,7 @@ def _polecenie_dodania(konto: Konto) -> list[str]:
     polecenie += [
         "--no-create-home",
         "--home-dir",
-        KATALOG_DOMOWY,
+        konto.katalog_domowy,
         "--shell",
         POWLOKA_BEZ_LOGOWANIA,
     ]
@@ -155,10 +157,14 @@ def _polecenie_dodania(konto: Konto) -> list[str]:
     return [*polecenie, konto.nazwa]
 
 
-def zastosuj(plan: PlanKont, stan: StanSystemu | None = None) -> list[list[str]]:
+def zastosuj(
+    plan: PlanKont,
+    stan: StanSystemu | None = None,
+    sprawdz: Callable[[PlanKont, StanSystemu], list[str]] = rozbieznosci,
+) -> list[list[str]]:
     """Wykonuje `polecenia` jako root; konflikty planu z systemem przerywają przed zmianą."""
     stan = stan or StanSystemu()
-    problemy = rozbieznosci(plan, stan)
+    problemy = sprawdz(plan, stan)
     if problemy:
         raise BladInstalacji("konta: " + "; ".join(problemy))
     if os.geteuid() != 0:
