@@ -1,0 +1,44 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/one.sync.keys_changed.v1.json",
+ "title": "one.sync.keys_changed v1",
+ "description": "Zmiana kluczy szyfrowania Sync.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "one.sync.keys_changed"},
+  "data_version": {"const": 1},
+  "source": {"const": "nexus-one/sync-server"},
+  "subject": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "passphrase_type": {"type": "string"},
+    "kdf_method": {"type": "string"},
+    "client_kind": {
+     "type": "string",
+     "enum": ["browser", "password_web", "mobile"]
+    },
+    "first_time": {"type": "boolean"}
+   },
+   "required": ["passphrase_type", "kdf_method", "client_kind", "first_time"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "one.sync.keys_changed",
+   "source": "nexus-one/sync-server",
+   "subject": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b",
+   "data": {
+    "passphrase_type": "CUSTOM_PASSPHRASE",
+    "kdf_method": "scrypt_8192_8_11",
+    "client_kind": "browser",
+    "first_time": false
+   }
+  }
+ ]
+}

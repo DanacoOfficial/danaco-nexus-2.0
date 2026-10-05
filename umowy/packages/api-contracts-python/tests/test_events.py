@@ -3,7 +3,7 @@ import copy
 import pytest
 
 from nexus_api_contracts import events
-from nexus_api_contracts.contracts_data import contracts_dir
+from nexus_api_contracts.contracts_data import contracts_dir, load_json
 
 
 def example(event_type):
@@ -20,7 +20,8 @@ def test_uuid7_has_version_variant_and_time_order():
 
 def test_catalog_validates_every_published_example():
     catalog = events.default_catalog()
-    assert len(catalog.types()) == 58
+    registered = {entry["type"] for entry in load_json("zdarzenia/registry.json")["types"]}
+    assert catalog.types() == registered
     for event_type in catalog.types():
         catalog.validate(example(event_type))
 

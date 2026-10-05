@@ -3,7 +3,14 @@ import json
 
 import pytest
 from jsonschema import Draft202012Validator
-from kontrakty_pomoc import ZDARZENIA, rejestr_schematow, schematy_zdarzen, wczytaj
+from kontrakty_pomoc import (
+    ZDARZENIA,
+    nazwy_wlasciwosci,
+    rejestr_schematow,
+    schematy_zdarzen,
+    wczytaj,
+    wyjatek_dotyczy,
+)
 
 KATALOG_A6 = {
     "identity": [
@@ -81,7 +88,8 @@ def walidator(schemat, rejestr):
 
 
 def test_plik_na_kazdy_typ_z_katalogu_a6():
-    assert sorted(schematy_zdarzen()) == TYPY
+    fundament = {typ for typ in schematy_zdarzen() if typ.split(".")[0] in KATALOG_A6}
+    assert sorted(fundament) == TYPY
 
 
 def test_schematy_sa_poprawne_wg_metaschematu():
@@ -131,24 +139,6 @@ def test_zdarzenia_platform_poza_zgloszeniami_maja_subject_null():
             assert przyklad["subject"] is None
             przyklad["subject"] = "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b"
             assert not w.is_valid(przyklad), typ
-
-
-def nazwy_wlasciwosci(wezel):
-    if isinstance(wezel, dict):
-        for klucz, wartosc in wezel.items():
-            if klucz == "properties" and isinstance(wartosc, dict):
-                yield from wartosc
-                for podwezel in wartosc.values():
-                    yield from nazwy_wlasciwosci(podwezel)
-            else:
-                yield from nazwy_wlasciwosci(wartosc)
-    elif isinstance(wezel, list):
-        for element in wezel:
-            yield from nazwy_wlasciwosci(element)
-
-
-def wyjatek_dotyczy(wyjatek, typ):
-    return any(typ == w or (w.endswith("*") and typ.startswith(w[:-1])) for w in wyjatek["types"])
 
 
 def test_zaden_schemat_nie_zawiera_pola_zakazanego():

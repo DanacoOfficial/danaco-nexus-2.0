@@ -11,7 +11,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
 | `problemy.json` | katalog 19 typów błędów RFC 9457 (`architektura-nexus.md` zał. A.2) | krok `platforma.K01` | tak |
-| `zdarzenia/` | koperta, pola zakazane i schematy `<typ>.v1.json` katalogu zdarzeń fundamentu (zał. A.5, A.6) | krok `platforma.K01` | tak |
+| `zdarzenia/` | koperta, pola zakazane, rejestr typów `registry.json` i schematy `<typ>.v1.json` zdarzeń fundamentu (zał. A.5, A.6) i aplikacji Free | kroki `platforma.K01`, `r04.R01`, `r04.R02` | tak |
 | `trasy.json` | prefiksy `/api/<id>/` i porty 23 składników z HTTP w trzech środowiskach (zał. A.1.1, A.12, B) | krok `platforma.K01` | tak |
 | `free-bez-ai.json` | jedna lista „Free bez AI”: pakiety zakazane, adresy i porty warstwy 3 (rozdz. 4) | krok `platforma.K01` | tak |
 | `shell-context.schema.json` | schemat `ShellContext` v1 odpowiedzi `shell/context` | krok `platforma.K01` | tak |

@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/calendar.note.deleted.v1.json",
+ "title": "calendar.note.deleted v1",
+ "description": "Notatka usunięta.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "calendar.note.deleted"},
+  "data_version": {"const": 1},
+  "source": {"const": "nexus-calendar/worker"},
+  "subject": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "object_id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "size_bytes": {"type": "integer", "minimum": 0},
+    "has_images": {"type": "boolean"}
+   },
+   "required": ["object_id", "size_bytes", "has_images"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "calendar.note.deleted",
+   "source": "nexus-calendar/worker",
+   "subject": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b",
+   "data": {"object_id": "0192f4d1-2b3c-7d4e-8f50-61a2b3c4d5e6", "size_bytes": 512, "has_images": false}
+  }
+ ]
+}

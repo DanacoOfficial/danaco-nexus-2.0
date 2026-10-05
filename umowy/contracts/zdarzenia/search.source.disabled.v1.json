@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/search.source.disabled.v1.json",
+ "title": "search.source.disabled v1",
+ "description": "Źródło wyłączone w indeksie konta Premium.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "search.source.disabled"},
+  "data_version": {"const": 1},
+  "source": {"const": "nexus-search/indexer"},
+  "subject": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string",
+     "enum": ["mail", "cloud", "photos", "contacts", "calendar", "chat"]
+    }
+   },
+   "required": ["source"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "search.source.disabled",
+   "source": "nexus-search/indexer",
+   "subject": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b",
+   "data": {"source": "mail"}
+  }
+ ]
+}

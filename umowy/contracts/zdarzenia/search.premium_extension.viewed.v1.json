@@ -1,0 +1,41 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/search.premium_extension.viewed.v1.json",
+ "title": "search.premium_extension.viewed v1",
+ "description": "Punkt rozszerzenia Premium pokazany w aplikacji.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "search.premium_extension.viewed"},
+  "data_version": {"const": 1},
+  "source": {"const": "nexus-search/api"},
+  "subject": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "extension_id": {"type": "string"},
+    "kind": {"type": "string"},
+    "surface": {"type": "string"},
+    "session_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+   },
+   "required": ["extension_id", "kind", "surface", "session_id"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "search.premium_extension.viewed",
+   "source": "nexus-search/api",
+   "subject": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b",
+   "data": {
+    "extension_id": "mail.inbox.agent",
+    "kind": "inline_card",
+    "surface": "inbox",
+    "session_id": "3b9d6f0e-1f7c-4c55-a0d2-9c1e7b5a4f21"
+   }
+  }
+ ]
+}

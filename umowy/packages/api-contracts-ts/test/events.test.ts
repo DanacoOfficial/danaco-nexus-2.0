@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { contractsDir } from "../src/contracts-data.js";
+import { contractsDir, loadJson } from "../src/contracts-data.js";
 import { buildEnvelope, defaultCatalog, EnvelopeError, findForbiddenFields, uuid7, type Envelope } from "../src/index.js";
 
 function example(type: string): Envelope {
@@ -21,9 +21,10 @@ describe("uuid7", () => {
 });
 
 describe("katalog zdarzeń", () => {
-  it("waliduje każdy opublikowany przykład (58 typów)", () => {
+  it("waliduje każdy opublikowany przykład (typy z rejestru)", () => {
+    const registry = loadJson<{ types: { type: string }[] }>("zdarzenia/registry.json");
     const catalog = defaultCatalog();
-    expect(catalog.types().size).toBe(58);
+    expect([...catalog.types()].sort()).toEqual(registry.types.map((entry) => entry.type).sort());
     for (const type of catalog.types()) catalog.validate(example(type));
   });
 

@@ -1,0 +1,43 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/zdarzenia/calendar.event.deleted.v1.json",
+ "title": "calendar.event.deleted v1",
+ "description": "Wydarzenie usunięte.",
+ "allOf": [{"$ref": "envelope.schema.json"}],
+ "properties": {
+  "type": {"const": "calendar.event.deleted"},
+  "data_version": {"const": 1},
+  "source": {"const": "nexus-calendar/worker"},
+  "subject": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+  "data": {
+   "type": "object",
+   "properties": {
+    "object_id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "calendar_id": {"type": "string"},
+    "start": {"type": "string"},
+    "end": {"type": "string"},
+    "recurring": {"type": "boolean"}
+   },
+   "required": ["object_id", "calendar_id", "start", "end", "recurring"],
+   "additionalProperties": false
+  }
+ },
+ "examples": [
+  {
+   "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+   "type": "calendar.event.deleted",
+   "source": "nexus-calendar/worker",
+   "subject": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+   "time": "2026-10-03T21:15:04Z",
+   "data_version": 1,
+   "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b",
+   "data": {
+    "object_id": "acc1:ev1",
+    "calendar_id": "cal-1",
+    "start": "2026-10-10T09:00:00",
+    "end": "2026-10-10T10:00:00",
+    "recurring": false
+   }
+  }
+ ]
+}
