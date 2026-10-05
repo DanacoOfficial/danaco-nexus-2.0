@@ -599,7 +599,7 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 | Etap | Co użytkownik dostaje | Składniki | Dzień roboczy | Kryterium przejścia |
 |---|---|---|---|---|
 | 0 | nic widocznego — fundament | `nexus-platform` (potok, szyna zdarzeń, pakiety kontraktu), `nexus-identity`, `nexus-billing` (uprawnienia i licznik), `nexus-design`, `nexus-home` z `notifier` | 0–97,5 | token OIDC przedsionka z `nexus_plan`; repozytorium próbne przechodzi bramkę i przedsionek; zdarzenie testowe przechodzi szynę; kontrakt aplikacji Free 1.0 (`r04.K09`) |
-| 1 | testerzy: konto, logowanie, plan i płatności prawdziwą kartą na `test.danaco-nexus.pl` (obecny system działa dalej) | Nexus Home, `nexus-identity`, `nexus-billing` | 97,5 | zakup planu kartą na `test` → plan w migawce |
+| 1 | testerzy: konto, logowanie, plan i płatności prawdziwą kartą na `beta.danaco-nexus.pl` (obecny system działa dalej) | Nexus Home, `nexus-identity`, `nexus-billing` | 97,5 | zakup planu kartą na `test` → plan w migawce |
 | 2 | aplikacje Free kolejno w produkcji wewnętrznej | Cloud (104,5), Calendar (115), Wallet (119), Mail (121,5), Contacts (126,5), Photos (128), Search (132,5), One (135), Chat (140), Password (143) | 104,5–143 | wydania `cloud.20`, `calendar.15`, `wallet.11`, `mail.15`, `contacts.11`, `photos.14`, `search.18`, `one.24`, `chat.18`, `password.16`; przepływy P01–P25 na przedsionku ekosystemu |
 | 3 | sprzedaż w Google Play i App Store | `nexus-billing`, aplikacja „Nexus” | 161,5 | zakup testowy w obu sklepach → plan w migawce |
 | 4 | 10 aplikacji Free dla testerów | wszystkie aplikacje Free | 146,5 | E2E „konto Free przechodzi przez 10 aplikacji” na `test` |
