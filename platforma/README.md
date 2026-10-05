@@ -10,3 +10,16 @@ Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy),
 
 ## Zasady
 Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+
+## Konfiguracja GitHuba (krok `platforma.W02`)
+Decyzja DW-02 (04.10.2026): konto `DanacoGroup` jako użytkownik, na obecnym planie, bez organizacji. Stan sprawdzony 04.10.2026 przez `gh api`:
+
+| Repozytorium | Ochrona `main` na GitHubie | Skutek |
+|---|---|---|
+| `danaco-nexus` | niedostępna (HTTP 403, wymagany GitHub Pro lub repozytorium publiczne) | egzekucja tylko po stronie serwera |
+| `danaco-nexus-witryna` | niedostępna (HTTP 403) | egzekucja tylko po stronie serwera |
+| `nexus-one` | niedostępna (HTTP 403) | egzekucja tylko po stronie serwera |
+
+Decyzja: egzekucja tylko po stronie serwera. Przyjęcie artefaktu do rejestru (`architektura-platforma.md` rozdz. 2.6.3) odmawia commitu bez scalonego PR do `main` i bez zaliczonych kontroli. Ochrona gałęzi na GitHubie wróci jako druga warstwa po zmianie planu konta. Ustawień istniejących repozytoriów nie zmieniano (rozstrzygnięcie 21).
+
+Dostęp do przepływów wielokrotnego użytku: `nexus-platform` ma `actions/permissions/access` ustawione na `access_level = user`, więc własne repozytoria prywatne konta wywołują jego `bramka.yml` (`workflow_call`).
