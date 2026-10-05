@@ -1,0 +1,18 @@
+name: gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: gate-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate:
+    permissions:
+      contents: read
+    uses: DanacoGroup/nexus-platform/.github/workflows/gate.yml@387b6e6f41a7234719a024ff2270d1c6a9cefc63
