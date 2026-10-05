@@ -12,6 +12,7 @@ dev = [
   "ruff>=0.15",
   "jsonschema>=4.26",
   "nexus-api-contracts",
+  "nexus-app-contract",
   "fastapi>=0.130",
   "httpx>=0.28",
   "alembic>=1.18",
@@ -20,18 +21,19 @@ dev = [
 
 [tool.uv.sources]
 nexus-api-contracts = { workspace = true }
+nexus-app-contract = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/api-contracts-python"]
+members = ["packages/api-contracts-python", "packages/app-contract-python"]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "potok", "testy"]
-testpaths = ["potok/tests", "testy", "tests", "packages/api-contracts-python/tests"]
+testpaths = ["potok/tests", "testy", "tests", "packages/api-contracts-python/tests", "packages/app-contract-python/tests"]
 addopts = "-ra --strict-markers"
 
 [tool.coverage.run]
 branch = true
-source = ["nexus_wydania", "serwer", "uslugi", "nexus_api_contracts"]
+source = ["nexus_wydania", "serwer", "uslugi", "nexus_api_contracts", "nexus_app_contract"]
 
 [tool.coverage.report]
 show_missing = true
@@ -40,7 +42,7 @@ fail_under = 90
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = [".", "potok", "potok/tests", "testy", "packages/api-contracts-python/src", "packages/api-contracts-python/tests", "tests"]
+src = [".", "potok", "potok/tests", "testy", "packages/api-contracts-python/src", "packages/api-contracts-python/tests", "packages/app-contract-python/src", "packages/app-contract-python/tests", "tests"]
 
 [tool.ruff.lint]
 extend-select = ["C901", "PLR0915", "I", "S"]

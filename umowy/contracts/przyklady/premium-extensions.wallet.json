@@ -1,0 +1,139 @@
+{
+ "schema_version": 1,
+ "app": "wallet",
+ "extensions": [
+  {
+   "id": "wallet.spending.analyze",
+   "app": "wallet",
+   "place": {
+    "surface": "web",
+    "view": "activity",
+    "anchor": "toolbar.after-filters",
+    "placement": "toolbar",
+    "route": "/activity",
+    "trigger": "premium-wallet-spending-analyze"
+   },
+   "action": "analyze",
+   "title_key": "premium.wallet.spending.analyze",
+   "data": [
+    {
+     "name": "period_start",
+     "type": "iso-date",
+     "required": true
+    },
+    {
+     "name": "period_end",
+     "type": "iso-date",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.wallet.read",
+    "nexus.billing"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "wallet.premium_extension.viewed",
+    "activated": "wallet.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "wallet.pass.import_from_mail",
+   "app": "wallet",
+   "place": {
+    "surface": "web",
+    "view": "passes",
+    "anchor": "toolbar.import",
+    "placement": "toolbar",
+    "route": "/passes",
+    "trigger": "premium-wallet-pass-import-from-mail"
+   },
+   "action": "import_from_mail",
+   "title_key": "premium.wallet.pass.import_from_mail",
+   "data": [
+    {
+     "name": "since",
+     "type": "iso-date",
+     "required": false
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.mail.read",
+    "nexus.wallet.write"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "wallet.premium_extension.viewed",
+    "activated": "wallet.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "wallet.subscriptions.review",
+   "app": "wallet",
+   "place": {
+    "surface": "web",
+    "view": "summary",
+    "anchor": "cards.after-plan",
+    "placement": "side_panel",
+    "route": "/",
+    "trigger": "premium-wallet-subscriptions-review"
+   },
+   "action": "review",
+   "title_key": "premium.wallet.subscriptions.review",
+   "data": [],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.mail.read"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "wallet.premium_extension.viewed",
+    "activated": "wallet.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "wallet.invoice.explain",
+   "app": "wallet",
+   "place": {
+    "surface": "web",
+    "view": "invoice",
+    "anchor": "header.actions",
+    "placement": "toolbar",
+    "route": "/invoices/:invoice_id",
+    "trigger": "premium-wallet-invoice-explain"
+   },
+   "action": "explain",
+   "title_key": "premium.wallet.invoice.explain",
+   "data": [
+    {
+     "name": "invoice_id",
+     "type": "uuid",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.billing"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "wallet.premium_extension.viewed",
+    "activated": "wallet.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  }
+ ]
+}

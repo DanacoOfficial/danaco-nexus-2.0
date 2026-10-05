@@ -1,0 +1,170 @@
+{
+ "schema_version": 1,
+ "app": "photos",
+ "extensions": [
+  {
+   "id": "photos.library.search_by_content",
+   "app": "photos",
+   "place": {
+    "surface": "web",
+    "view": "timeline",
+    "anchor": "search-field.end",
+    "placement": "toolbar",
+    "route": "/photos",
+    "trigger": "premium-photos-library-search-by-content"
+   },
+   "action": "search_by_content",
+   "title_key": "premium.photos.library.search_by_content",
+   "data": [],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.photos.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "photos.premium_extension.viewed",
+    "activated": "photos.premium_extension.activated"
+   },
+   "premium_provider": "memory",
+   "status": "planned"
+  },
+  {
+   "id": "photos.album.auto_create",
+   "app": "photos",
+   "place": {
+    "surface": "web",
+    "view": "albums",
+    "anchor": "albums-toolbar.end",
+    "placement": "toolbar",
+    "route": "/photos/albums",
+    "trigger": "premium-photos-album-auto-create"
+   },
+   "action": "auto_create",
+   "title_key": "premium.photos.album.auto_create",
+   "data": [
+    {
+     "name": "from",
+     "type": "iso-date",
+     "required": false
+    },
+    {
+     "name": "to",
+     "type": "iso-date",
+     "required": false
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.photos.write"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "photos.premium_extension.viewed",
+    "activated": "photos.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "photos.people.group_faces",
+   "app": "photos",
+   "place": {
+    "surface": "web",
+    "view": "people",
+    "anchor": "people-tab",
+    "placement": "empty_state",
+    "route": "/photos/people",
+    "trigger": "premium-photos-people-group-faces"
+   },
+   "action": "group_faces",
+   "title_key": "premium.photos.people.group_faces",
+   "data": [],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.photos.read"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "photos.premium_extension.viewed",
+    "activated": "photos.premium_extension.activated"
+   },
+   "premium_provider": "studio",
+   "status": "planned"
+  },
+  {
+   "id": "photos.photo.describe",
+   "app": "photos",
+   "place": {
+    "surface": "web",
+    "view": "viewer",
+    "anchor": "viewer-toolbar.end",
+    "placement": "toolbar",
+    "route": "/photos/photo",
+    "trigger": "premium-photos-photo-describe"
+   },
+   "action": "describe",
+   "title_key": "premium.photos.photo.describe",
+   "data": [
+    {
+     "name": "photo_id",
+     "type": "uuid",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.photos.read"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "photos.premium_extension.viewed",
+    "activated": "photos.premium_extension.activated"
+   },
+   "premium_provider": "ai",
+   "status": "planned"
+  },
+  {
+   "id": "photos.photo.enhance",
+   "app": "photos",
+   "place": {
+    "surface": "web",
+    "view": "viewer",
+    "anchor": "viewer-toolbar.after-describe",
+    "placement": "toolbar",
+    "route": "/photos/photo",
+    "trigger": "premium-photos-photo-enhance"
+   },
+   "action": "enhance",
+   "title_key": "premium.photos.photo.enhance",
+   "data": [
+    {
+     "name": "photo_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "file_id",
+     "type": "nextcloud-file-id",
+     "required": true
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.photos.write",
+    "nexus.cloud.write"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "photos.premium_extension.viewed",
+    "activated": "photos.premium_extension.activated"
+   },
+   "premium_provider": "studio",
+   "status": "planned"
+  }
+ ]
+}

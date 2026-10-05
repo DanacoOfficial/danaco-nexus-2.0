@@ -1,0 +1,28 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/rozszerzenia/premium-targets.schema.json",
+ "title": "Cele warstwy 3 (Premium) v1",
+ "description": "Lista premium-targets.json generowana z rejestru aplikacji (wpisy kind=premium). Żądanie aplikacji Free jest naruszeniem warstw 4 i 5 kontraktu (solutions/04-r04.md rozdz. 15.2), gdy jego host jest równy host celu i ścieżka zaczyna się od base_path (gdy niepusty), albo gdy jego ścieżka zaczyna się od api_prefix celu na dowolnym hoście. Przejście nawigacyjne do {home}/premium nie jest celem.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema_version", "actions_path", "targets"],
+ "properties": {
+  "schema_version": {"const": 1},
+  "actions_path": {"const": "/api/agent/v1/actions"},
+  "targets": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "host", "base_path", "api_prefix"],
+    "properties": {
+     "id": {"type": "string", "pattern": "^[a-z]+$"},
+     "host": {"type": "string", "pattern": "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$"},
+     "base_path": {"type": "string", "pattern": "^(/[a-z]+)?$"},
+     "api_prefix": {"type": "string", "pattern": "^/api/[a-z]+/v1/$"}
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "schema_version": 1,
+ "app": "one",
+ "extensions": [
+  {
+   "id": "one.newtab.ask",
+   "app": "one",
+   "place": {
+    "surface": "browser",
+    "view": "newtab",
+    "anchor": "search-box.mode-ask",
+    "placement": "search_results",
+    "route": "/nexus-newtab",
+    "trigger": "premium-one-newtab-ask"
+   },
+   "action": "ask",
+   "title_key": "premium.one.newtab.ask",
+   "data": [],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "one.premium_extension.viewed",
+    "activated": "one.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "one.sidebar.agent",
+   "app": "one",
+   "place": {
+    "surface": "browser",
+    "view": "sidebar",
+    "anchor": "toolbar.agent-button",
+    "placement": "side_panel",
+    "route": "/nexus-sidebar",
+    "trigger": "premium-one-sidebar-agent"
+   },
+   "action": "agent",
+   "title_key": "premium.one.sidebar.agent",
+   "data": [
+    {
+     "name": "tab_id",
+     "type": "integer",
+     "required": false
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "one.premium_extension.viewed",
+    "activated": "one.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  }
+ ]
+}

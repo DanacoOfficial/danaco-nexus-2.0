@@ -1,0 +1,26 @@
+[project]
+name = "nexus-app-contract"
+version = "1.0.0"
+description = "Kontrakt aplikacji Free Nexus: deklaracje punktów rozszerzeń Premium, lista celów Premium, polecenie nexus-contract"
+requires-python = "==3.12.*"
+dependencies = [
+  "jsonschema>=4.26",
+]
+
+[project.scripts]
+nexus-contract = "nexus_app_contract.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=9.1.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexus_app_contract"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"../../contracts/rozszerzenia/premium-extensions.schema.json" = "nexus_app_contract/data/rozszerzenia/premium-extensions.schema.json"
+"../../contracts/rozszerzenia/premium-targets.schema.json" = "nexus_app_contract/data/rozszerzenia/premium-targets.schema.json"
+"../../contracts/rejestr-aplikacji.schema.json" = "nexus_app_contract/data/rejestr-aplikacji.schema.json"

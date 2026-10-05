@@ -1,0 +1,204 @@
+{
+ "schema_version": 1,
+ "app": "cloud",
+ "extensions": [
+  {
+   "id": "cloud.file.summarize",
+   "app": "cloud",
+   "place": {
+    "surface": "web",
+    "view": "files",
+    "anchor": "file-menu.after-share",
+    "placement": "context_menu",
+    "route": "/cloud/files",
+    "trigger": "premium-cloud-file-summarize"
+   },
+   "action": "summarize",
+   "title_key": "premium.cloud.file.summarize",
+   "data": [
+    {
+     "name": "file_id",
+     "type": "nextcloud-file-id",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.cloud.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "cloud.premium_extension.viewed",
+    "activated": "cloud.premium_extension.activated"
+   },
+   "premium_provider": "ai",
+   "status": "planned"
+  },
+  {
+   "id": "cloud.file.ask",
+   "app": "cloud",
+   "place": {
+    "surface": "web",
+    "view": "files",
+    "anchor": "file-menu.after-summarize",
+    "placement": "context_menu",
+    "route": "/cloud/files",
+    "trigger": "premium-cloud-file-ask"
+   },
+   "action": "ask",
+   "title_key": "premium.cloud.file.ask",
+   "data": [
+    {
+     "name": "file_id",
+     "type": "nextcloud-file-id",
+     "required": true
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.cloud.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "cloud.premium_extension.viewed",
+    "activated": "cloud.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "cloud.file.send_to_agent",
+   "app": "cloud",
+   "place": {
+    "surface": "web",
+    "view": "files",
+    "anchor": "file-menu.after-ask",
+    "placement": "context_menu",
+    "route": "/cloud/files",
+    "trigger": "premium-cloud-file-send-to-agent"
+   },
+   "action": "send_to_agent",
+   "title_key": "premium.cloud.file.send_to_agent",
+   "data": [
+    {
+     "name": "file_id",
+     "type": "nextcloud-file-id",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.cloud.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "cloud.premium_extension.viewed",
+    "activated": "cloud.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "cloud.folder.ask",
+   "app": "cloud",
+   "place": {
+    "surface": "web",
+    "view": "files",
+    "anchor": "folder-toolbar.end",
+    "placement": "toolbar",
+    "route": "/cloud/files",
+    "trigger": "premium-cloud-folder-ask"
+   },
+   "action": "ask",
+   "title_key": "premium.cloud.folder.ask",
+   "data": [
+    {
+     "name": "folder_id",
+     "type": "nextcloud-file-id",
+     "required": true
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.cloud.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "cloud.premium_extension.viewed",
+    "activated": "cloud.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "cloud.file.extract_text",
+   "app": "cloud",
+   "place": {
+    "surface": "web",
+    "view": "preview",
+    "anchor": "preview-toolbar.end",
+    "placement": "toolbar",
+    "route": "/cloud/files",
+    "trigger": "premium-cloud-file-extract-text"
+   },
+   "action": "extract_text",
+   "title_key": "premium.cloud.file.extract_text",
+   "data": [
+    {
+     "name": "file_id",
+     "type": "nextcloud-file-id",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.cloud.write"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "cloud.premium_extension.viewed",
+    "activated": "cloud.premium_extension.activated"
+   },
+   "premium_provider": "ai",
+   "status": "planned"
+  },
+  {
+   "id": "cloud.image.edit_assist",
+   "app": "cloud",
+   "place": {
+    "surface": "web",
+    "view": "editor",
+    "anchor": "editor-toolbar.end",
+    "placement": "toolbar",
+    "route": "/cloud/files",
+    "trigger": "premium-cloud-image-edit-assist"
+   },
+   "action": "edit_assist",
+   "title_key": "premium.cloud.image.edit_assist",
+   "data": [
+    {
+     "name": "file_id",
+     "type": "nextcloud-file-id",
+     "required": true
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.cloud.write"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "cloud.premium_extension.viewed",
+    "activated": "cloud.premium_extension.activated"
+   },
+   "premium_provider": "studio",
+   "status": "planned"
+  }
+ ]
+}

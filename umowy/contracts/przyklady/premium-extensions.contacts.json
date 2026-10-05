@@ -1,0 +1,141 @@
+{
+ "schema_version": 1,
+ "app": "contacts",
+ "extensions": [
+  {
+   "id": "contacts.contact.enrich",
+   "app": "contacts",
+   "place": {
+    "surface": "web",
+    "view": "contact_card",
+    "anchor": "header.actions",
+    "placement": "toolbar",
+    "route": "/contacts/:contact_id",
+    "trigger": "premium-contacts-contact-enrich"
+   },
+   "action": "enrich",
+   "title_key": "premium.contacts.contact.enrich",
+   "data": [
+    {
+     "name": "contact_id",
+     "type": "jmap-id",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.contacts.write",
+    "nexus.mail.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "contacts.premium_extension.viewed",
+    "activated": "contacts.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "contacts.duplicates.resolve_assist",
+   "app": "contacts",
+   "place": {
+    "surface": "web",
+    "view": "duplicates",
+    "anchor": "toolbar.end",
+    "placement": "toolbar",
+    "route": "/contacts/duplicates",
+    "trigger": "premium-contacts-duplicates-resolve-assist"
+   },
+   "action": "resolve_assist",
+   "title_key": "premium.contacts.duplicates.resolve_assist",
+   "data": [
+    {
+     "name": "candidate_group_id",
+     "type": "uuid",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.contacts.write"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "contacts.premium_extension.viewed",
+    "activated": "contacts.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "contacts.group.suggest",
+   "app": "contacts",
+   "place": {
+    "surface": "web",
+    "view": "groups",
+    "anchor": "toolbar.end",
+    "placement": "toolbar",
+    "route": "/contacts/groups",
+    "trigger": "premium-contacts-group-suggest"
+   },
+   "action": "suggest",
+   "title_key": "premium.contacts.group.suggest",
+   "data": [
+    {
+     "name": "address_book_id",
+     "type": "jmap-id",
+     "required": false
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.contacts.write"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "contacts.premium_extension.viewed",
+    "activated": "contacts.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "contacts.contact.relationship_brief",
+   "app": "contacts",
+   "place": {
+    "surface": "web",
+    "view": "contact_card",
+    "anchor": "sidebar.end",
+    "placement": "side_panel",
+    "route": "/contacts/:contact_id",
+    "trigger": "premium-contacts-contact-relationship-brief"
+   },
+   "action": "relationship_brief",
+   "title_key": "premium.contacts.contact.relationship_brief",
+   "data": [
+    {
+     "name": "contact_id",
+     "type": "jmap-id",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.contacts.read",
+    "nexus.mail.read",
+    "nexus.calendar.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "contacts.premium_extension.viewed",
+    "activated": "contacts.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  }
+ ]
+}

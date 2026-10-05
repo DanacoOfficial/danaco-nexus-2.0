@@ -1,0 +1,257 @@
+{
+ "schema_version": 1,
+ "app": "calendar",
+ "extensions": [
+  {
+   "id": "calendar.event.schedule_assist",
+   "app": "calendar",
+   "place": {
+    "surface": "web",
+    "view": "event_editor",
+    "anchor": "participants.after-list",
+    "placement": "toolbar",
+    "route": "/calendar/events/:event_id/edit",
+    "trigger": "premium-calendar-event-schedule-assist"
+   },
+   "action": "schedule_assist",
+   "title_key": "premium.calendar.event.schedule_assist",
+   "data": [
+    {
+     "name": "event_id",
+     "type": "jmap-id",
+     "required": true
+    },
+    {
+     "name": "range_start",
+     "type": "iso-date",
+     "required": true
+    },
+    {
+     "name": "range_end",
+     "type": "iso-date",
+     "required": true
+    },
+    {
+     "name": "duration_minutes",
+     "type": "integer",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.calendar.write"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "calendar.premium_extension.viewed",
+    "activated": "calendar.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "calendar.week.plan_assist",
+   "app": "calendar",
+   "place": {
+    "surface": "web",
+    "view": "week",
+    "anchor": "toolbar.end",
+    "placement": "toolbar",
+    "route": "/calendar/week/:date",
+    "trigger": "premium-calendar-week-plan-assist"
+   },
+   "action": "plan_assist",
+   "title_key": "premium.calendar.week.plan_assist",
+   "data": [
+    {
+     "name": "week_start",
+     "type": "iso-date",
+     "required": true
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.calendar.write"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "calendar.premium_extension.viewed",
+    "activated": "calendar.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "calendar.event.prepare_brief",
+   "app": "calendar",
+   "place": {
+    "surface": "web",
+    "view": "event_details",
+    "anchor": "header.actions",
+    "placement": "toolbar",
+    "route": "/calendar/events/:event_id",
+    "trigger": "premium-calendar-event-prepare-brief"
+   },
+   "action": "prepare_brief",
+   "title_key": "premium.calendar.event.prepare_brief",
+   "data": [
+    {
+     "name": "event_id",
+     "type": "jmap-id",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.calendar.read"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "calendar.premium_extension.viewed",
+    "activated": "calendar.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "calendar.task.plan_day",
+   "app": "calendar",
+   "place": {
+    "surface": "web",
+    "view": "tasks",
+    "anchor": "toolbar.end",
+    "placement": "toolbar",
+    "route": "/calendar/tasks",
+    "trigger": "premium-calendar-task-plan-day"
+   },
+   "action": "plan_day",
+   "title_key": "premium.calendar.task.plan_day",
+   "data": [
+    {
+     "name": "day",
+     "type": "iso-date",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.calendar.write"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "calendar.premium_extension.viewed",
+    "activated": "calendar.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "calendar.note.summarize",
+   "app": "calendar",
+   "place": {
+    "surface": "web",
+    "view": "note_editor",
+    "anchor": "toolbar.end",
+    "placement": "toolbar",
+    "route": "/calendar/notes/:note_id",
+    "trigger": "premium-calendar-note-summarize"
+   },
+   "action": "summarize",
+   "title_key": "premium.calendar.note.summarize",
+   "data": [
+    {
+     "name": "note_id",
+     "type": "uuid",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.calendar.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "calendar.premium_extension.viewed",
+    "activated": "calendar.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "calendar.note.extract_tasks",
+   "app": "calendar",
+   "place": {
+    "surface": "web",
+    "view": "note_editor",
+    "anchor": "toolbar.end",
+    "placement": "toolbar",
+    "route": "/calendar/notes/:note_id",
+    "trigger": "premium-calendar-note-extract-tasks"
+   },
+   "action": "extract_tasks",
+   "title_key": "premium.calendar.note.extract_tasks",
+   "data": [
+    {
+     "name": "note_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "list_id",
+     "type": "jmap-id",
+     "required": false
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.calendar.write"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "calendar.premium_extension.viewed",
+    "activated": "calendar.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "calendar.event.delete_approval",
+   "app": "calendar",
+   "place": {
+    "surface": "web",
+    "view": "week",
+    "anchor": "banner.top",
+    "placement": "toolbar",
+    "route": "/calendar/week/:date",
+    "trigger": "premium-calendar-event-delete-approval"
+   },
+   "action": "delete_approval",
+   "title_key": "premium.calendar.event.delete_approval",
+   "data": [
+    {
+     "name": "event_id",
+     "type": "jmap-id",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.calendar.write"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "calendar.premium_extension.viewed",
+    "activated": "calendar.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "schema_version": 1,
+ "actions_path": "/api/agent/v1/actions",
+ "targets": [
+  {
+   "id": "agent",
+   "host": "agent.danaco-nexus.pl",
+   "base_path": "",
+   "api_prefix": "/api/agent/v1/"
+  },
+  {
+   "id": "ai",
+   "host": "ai.danaco-nexus.pl",
+   "base_path": "",
+   "api_prefix": "/api/ai/v1/"
+  },
+  {
+   "id": "memory",
+   "host": "memory.danaco-nexus.pl",
+   "base_path": "",
+   "api_prefix": "/api/memory/v1/"
+  },
+  {
+   "id": "workspace",
+   "host": "workspace.danaco-nexus.pl",
+   "base_path": "",
+   "api_prefix": "/api/workspace/v1/"
+  },
+  {
+   "id": "builder",
+   "host": "builder.danaco-nexus.pl",
+   "base_path": "",
+   "api_prefix": "/api/builder/v1/"
+  },
+  {
+   "id": "studio",
+   "host": "studio.danaco-nexus.pl",
+   "base_path": "",
+   "api_prefix": "/api/studio/v1/"
+  },
+  {
+   "id": "video",
+   "host": "video.danaco-nexus.pl",
+   "base_path": "",
+   "api_prefix": "/api/video/v1/"
+  },
+  {
+   "id": "audio",
+   "host": "audio.danaco-nexus.pl",
+   "base_path": "",
+   "api_prefix": "/api/audio/v1/"
+  },
+  {
+   "id": "agents",
+   "host": "agents.danaco-nexus.pl",
+   "base_path": "",
+   "api_prefix": "/api/agents/v1/"
+  }
+ ]
+}

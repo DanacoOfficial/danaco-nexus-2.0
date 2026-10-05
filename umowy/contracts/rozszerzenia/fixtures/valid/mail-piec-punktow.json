@@ -1,0 +1,186 @@
+{
+ "schema_version": 1,
+ "app": "mail",
+ "extensions": [
+  {
+   "id": "mail.compose.draft_assist",
+   "app": "mail",
+   "place": {
+    "surface": "web",
+    "view": "compose",
+    "anchor": "toolbar.after-attachments",
+    "placement": "toolbar",
+    "route": "/mail/compose",
+    "trigger": "premium-mail-compose-draft-assist"
+   },
+   "action": "draft_assist",
+   "title_key": "premium.mail.compose.draft_assist",
+   "data": [
+    {
+     "name": "draft_id",
+     "type": "jmap-id",
+     "required": true
+    },
+    {
+     "name": "thread_id",
+     "type": "jmap-id",
+     "required": false
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.mail.write"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "mail.premium_extension.viewed",
+    "activated": "mail.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "mail.thread.summarize",
+   "app": "mail",
+   "place": {
+    "surface": "web",
+    "view": "thread",
+    "anchor": "header.actions",
+    "placement": "toolbar",
+    "route": "/mail/thread/e2e-thread",
+    "trigger": "premium-mail-thread-summarize"
+   },
+   "action": "summarize",
+   "title_key": "premium.mail.thread.summarize",
+   "data": [
+    {
+     "name": "thread_id",
+     "type": "jmap-id",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.mail.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "mail.premium_extension.viewed",
+    "activated": "mail.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "mail.message.reply_draft",
+   "app": "mail",
+   "place": {
+    "surface": "web",
+    "view": "message",
+    "anchor": "reply.menu",
+    "placement": "toolbar",
+    "route": "/mail/message/e2e-message",
+    "trigger": "premium-mail-message-reply-draft"
+   },
+   "action": "reply_draft",
+   "title_key": "premium.mail.message.reply_draft",
+   "data": [
+    {
+     "name": "email_id",
+     "type": "jmap-id",
+     "required": true
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.mail.write"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "mail.premium_extension.viewed",
+    "activated": "mail.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "mail.message.extract_actions",
+   "app": "mail",
+   "place": {
+    "surface": "web",
+    "view": "message",
+    "anchor": "header.more",
+    "placement": "context_menu",
+    "route": "/mail/message/e2e-message",
+    "trigger": "premium-mail-message-extract-actions"
+   },
+   "action": "extract_actions",
+   "title_key": "premium.mail.message.extract_actions",
+   "data": [
+    {
+     "name": "email_id",
+     "type": "jmap-id",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.mail.read",
+    "nexus.calendar.write"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "mail.premium_extension.viewed",
+    "activated": "mail.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "mail.inbox.prioritize",
+   "app": "mail",
+   "place": {
+    "surface": "web",
+    "view": "inbox",
+    "anchor": "toolbar.view-switch",
+    "placement": "toolbar",
+    "trigger": "premium-mail-inbox-prioritize"
+   },
+   "action": "prioritize",
+   "title_key": "premium.mail.inbox.prioritize",
+   "data": [
+    {
+     "name": "mailbox_id",
+     "type": "jmap-id",
+     "required": true
+    },
+    {
+     "name": "period_start",
+     "type": "iso-date",
+     "required": false
+    },
+    {
+     "name": "period_end",
+     "type": "iso-date",
+     "required": false
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.mail.read"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "mail.premium_extension.viewed",
+    "activated": "mail.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  }
+ ]
+}

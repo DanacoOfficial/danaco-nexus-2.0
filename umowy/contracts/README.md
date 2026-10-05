@@ -25,6 +25,10 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `rozszerzenia/premium-extensions.schema.json` | schemat `extensions/premium.json` aplikacji Free i Nexus Home: punkty rozszerzeń Premium (zał. A.8) | krok `platforma.K02` | tak |
 | `rozszerzenia/rozszerzenia.schema.json` | schemat `extensions.json` usługi Premium: rejestracja działań dla punktów (zał. A.8) | krok `platforma.K02` | tak |
 | `przyklady/premium-extensions.mail.json` | przykładowa deklaracja 5 punktów Nexus Mail (architektura-mail.md rozdz. 8) | krok `platforma.K02` | tak |
+| `przyklady/premium-extensions.<id>.json` | wzorcowe deklaracje punktów Premium 10 aplikacji Free (`mail`, `one`, `cloud`, `photos`, `calendar`, `contacts`, `password`, `wallet`, `chat`, `search`; razem 50 punktów) i Nexus Home (`home.dashboard.agent`), wg rozdziałów „Punkty rozszerzeń Premium” architektur aplikacji | krok `r04.K01` | tak |
+| `przyklady/premium-targets.json` | lista celów warstwy 3 wygenerowana z `przyklady/apps.json` poleceniem `nexus-contract premium-targets`; wzorzec przed pierwszą budową główną | krok `r04.K01` | tak |
+| `rozszerzenia/premium-targets.schema.json` | schemat `premium-targets.json` (hosty, ścieżki bazowe i prefiksy tras 9 usług Premium) | krok `r04.K01` | tak |
+| `rozszerzenia/fixtures/` | pliki wzorcowe poprawnych i niepoprawnych deklaracji punktów Premium | krok `r04.K01` | tak |
 | `przyklady/rozszerzenia.agent.json` | przykładowa rejestracja działań Agenta Nexus dla punktów Nexus Mail | krok `platforma.K02` | tak |
 | `wycofane-nazwy.txt` | wzorce nazw wycofanych (rozdz. 18), jedno wyrażenie na wiersz | krok `platforma.E27` | tak |
 

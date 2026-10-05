@@ -1,0 +1,148 @@
+{
+ "schema_version": 1,
+ "app": "search",
+ "extensions": [
+  {
+   "id": "search.results.answer",
+   "app": "search",
+   "place": {
+    "surface": "web",
+    "view": "results",
+    "anchor": "results.header",
+    "placement": "search_results",
+    "route": "/",
+    "trigger": "premium-search-results-answer"
+   },
+   "action": "answer",
+   "title_key": "premium.search.results.answer",
+   "data": [
+    {
+     "name": "query_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "tab",
+     "type": "enum",
+     "required": true,
+     "values": [
+      "data",
+      "web"
+     ]
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.search.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "search.premium_extension.viewed",
+    "activated": "search.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "search.results.semantic",
+   "app": "search",
+   "place": {
+    "surface": "web",
+    "view": "results",
+    "anchor": "results.semantic-section",
+    "placement": "search_results",
+    "route": "/",
+    "trigger": "premium-search-results-semantic"
+   },
+   "action": "semantic",
+   "title_key": "premium.search.results.semantic",
+   "data": [
+    {
+     "name": "query_id",
+     "type": "uuid",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.search.read",
+    "nexus.memory.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "search.premium_extension.viewed",
+    "activated": "search.premium_extension.activated"
+   },
+   "premium_provider": "memory",
+   "status": "planned"
+  },
+  {
+   "id": "search.box.ask_agent",
+   "app": "search",
+   "place": {
+    "surface": "web",
+    "view": "shell_box",
+    "anchor": "suggestions.footer",
+    "placement": "toolbar",
+    "route": "/",
+    "trigger": "premium-search-box-ask-agent"
+   },
+   "action": "ask_agent",
+   "title_key": "premium.search.box.ask_agent",
+   "data": [
+    {
+     "name": "query_id",
+     "type": "uuid",
+     "required": true
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.search.read"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "search.premium_extension.viewed",
+    "activated": "search.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "search.result.summarize",
+   "app": "search",
+   "place": {
+    "surface": "web",
+    "view": "result_preview",
+    "anchor": "result.preview",
+    "placement": "side_panel",
+    "route": "/",
+    "trigger": "premium-search-result-summarize"
+   },
+   "action": "summarize",
+   "title_key": "premium.search.result.summarize",
+   "data": [
+    {
+     "name": "document_id",
+     "type": "uuid",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.search.read"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "search.premium_extension.viewed",
+    "activated": "search.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  }
+ ]
+}

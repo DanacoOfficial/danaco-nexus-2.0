@@ -5,6 +5,7 @@ requires-python = "==3.12.*"
 [manifest]
 members = [
     "nexus-api-contracts",
+    "nexus-app-contract",
     "nexus-platform",
 ]
 
@@ -325,15 +326,47 @@ migrations = [
     { name = "alembic" },
     { name = "sqlalchemy" },
 ]
+test = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "pytest" },
+    { name = "sqlalchemy" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "alembic", marker = "extra == 'migrations'", specifier = ">=1.18" },
+    { name = "alembic", marker = "extra == 'test'", specifier = ">=1.18" },
+    { name = "fastapi", marker = "extra == 'test'", specifier = ">=0.142.2" },
+    { name = "httpx", marker = "extra == 'test'", specifier = ">=0.28.1" },
     { name = "jsonschema", specifier = ">=4.26" },
     { name = "pyjwt", extras = ["crypto"], specifier = ">=2.10" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=9.1.1" },
     { name = "sqlalchemy", marker = "extra == 'migrations'", specifier = ">=2.0" },
+    { name = "sqlalchemy", marker = "extra == 'test'", specifier = ">=2.0" },
 ]
-provides-extras = ["migrations"]
+provides-extras = ["migrations", "test"]
+
+[[package]]
+name = "nexus-app-contract"
+version = "1.0.0"
+source = { editable = "packages/app-contract-python" }
+dependencies = [
+    { name = "jsonschema" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "jsonschema", specifier = ">=4.26" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=9.1.1" },
+]
+provides-extras = ["test"]
 
 [[package]]
 name = "nexus-platform"
@@ -347,6 +380,7 @@ dev = [
     { name = "httpx" },
     { name = "jsonschema" },
     { name = "nexus-api-contracts" },
+    { name = "nexus-app-contract" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
@@ -362,6 +396,7 @@ dev = [
     { name = "httpx", specifier = ">=0.28" },
     { name = "jsonschema", specifier = ">=4.26" },
     { name = "nexus-api-contracts", editable = "packages/api-contracts-python" },
+    { name = "nexus-app-contract", editable = "packages/app-contract-python" },
     { name = "pytest", specifier = ">=9" },
     { name = "pytest-cov", specifier = ">=7" },
     { name = "ruff", specifier = ">=0.15" },

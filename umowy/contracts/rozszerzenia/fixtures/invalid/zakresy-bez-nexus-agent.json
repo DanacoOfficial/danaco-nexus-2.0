@@ -1,0 +1,43 @@
+{
+ "schema_version": 1,
+ "app": "mail",
+ "extensions": [
+  {
+   "id": "mail.compose.draft_assist",
+   "app": "mail",
+   "place": {
+    "surface": "web",
+    "view": "compose",
+    "anchor": "toolbar.after-attachments",
+    "placement": "toolbar",
+    "route": "/mail/compose",
+    "trigger": "premium-mail-compose-draft-assist"
+   },
+   "action": "draft_assist",
+   "title_key": "premium.mail.compose.draft_assist",
+   "data": [
+    {
+     "name": "draft_id",
+     "type": "jmap-id",
+     "required": true
+    },
+    {
+     "name": "thread_id",
+     "type": "jmap-id",
+     "required": false
+    }
+   ],
+   "user_input": true,
+   "required_scopes": [
+    "nexus.mail.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "mail.premium_extension.viewed",
+    "activated": "mail.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  }
+ ]
+}
