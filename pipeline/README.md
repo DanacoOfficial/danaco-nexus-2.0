@@ -13,7 +13,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `runs/` | przebiegi potoku | potok i agenci Nexus 2.0 | tak |
 | `locks/` | blokady środowisk | potok i agenci Nexus 2.0 | tak |
 | `reports/` | raporty testów, audytów i porównań | potok i agenci Nexus 2.0 | tak |
-| `logs/` | dzienniki potoku | potok i agenci Nexus 2.0 | tak |
+
+Dzienniki potoku: `/danaco-services/logs/nexus-home/pipeline/` (poza projektem, zasada właściciela 05.10.2026).
 
 ## Sprzątanie
 Sprzątanie według zasad potoku (`architektura-platforma.md`).

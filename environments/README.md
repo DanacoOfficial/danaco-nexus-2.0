@@ -15,5 +15,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `staging/` | przedsionki aplikacji | potok i agenci Nexus 2.0 | tak |
 | `previews/` | podglądy zmian (PR) | potok i agenci Nexus 2.0 | tak |
 
+Każda aplikacja w środowisku ma `<aplikacja>/{app,config,data}`. Dzienniki są poza projektem: `/danaco-services/logs/nexus-home/<środowisko>/` (zasada właściciela 05.10.2026: to, co obsługuje działającą produkcję — Caddy, bazy, programy wspólne, `/etc`, dzienniki — leży poza projektem).
+
 ## Sprzątanie
 Sprzątanie według zasad potoku (`architektura-platforma.md`).
