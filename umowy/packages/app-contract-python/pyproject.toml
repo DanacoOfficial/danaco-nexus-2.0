@@ -11,7 +11,8 @@ dependencies = [
 nexus-contract = "nexus_app_contract.cli:main"
 
 [project.optional-dependencies]
-test = ["pytest>=9.1.1"]
+httpx = ["httpx>=0.28.1"]
+test = ["pytest>=9.1.1", "fastapi>=0.142.2", "httpx>=0.28.1"]
 
 [build-system]
 requires = ["hatchling"]
