@@ -1,0 +1,73 @@
+"""Manifest sekretów: nazwy z rejestru, właściciele i okresy rotacji."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from serwer.sekrety_manifest import (
+    katalog_sekretow,
+    klucz_uslugi,
+    manifest,
+    okres_rotacji,
+    wlasciciel_pliku,
+    znajdz,
+)
+from uslugi.rejestr import SRODOWISKA, wczytaj_rejestr
+
+REJESTR = wczytaj_rejestr()
+
+
+def test_manifest_obejmuje_kazda_nazwe_w_kazdym_srodowisku() -> None:
+    oczekiwane = sum(len(s["sekrety"]) for s in REJESTR) * len(SRODOWISKA)
+    wpisy = list(manifest(REJESTR))
+    assert len(wpisy) == oczekiwane
+    assert len({(w.srodowisko, w.skladnik, w.nazwa) for w in wpisy}) == oczekiwane
+
+
+def test_platforma_ma_klucze_wszystkich_klientow_uslugi() -> None:
+    nazwy = {w.nazwa for w in manifest(REJESTR, ("produkcja",)) if w.skladnik == "platform"}
+    assert {
+        "klucz-uslugi.pem",
+        "klucz-pipeline-uslugi.pem",
+        "klucz-migrations-uslugi.pem",
+        "klucz-operator-uslugi.pem",
+    } <= nazwy
+
+
+def test_sciezka_sekretu_ma_ukad_katalogow_srodowiska(tmp_path: Path) -> None:
+    sekret = znajdz(REJESTR, "test", "billing", "stripe-secret-key")
+    assert sekret is not None
+    assert (
+        sekret.sciezka(tmp_path) == tmp_path / "test" / "billing" / "sekrety" / "stripe-secret-key"
+    )
+    assert katalog_sekretow(tmp_path, "test", "billing") == sekret.katalog(tmp_path)
+
+
+def test_znajdz_zwraca_none_dla_nazwy_spoza_manifestu() -> None:
+    assert znajdz(REJESTR, "produkcja", "billing", "nieznany") is None
+
+
+@pytest.mark.parametrize(
+    ("nazwa", "okres"),
+    [
+        ("valkey-haslo", 180),
+        ("klucz-uslugi.pem", 365),
+        ("klucz-operator-uslugi.pem", 365),
+        ("qdrant-token", 90),
+        ("stripe-secret-key", None),
+    ],
+)
+def test_okres_rotacji(nazwa: str, okres: int | None) -> None:
+    assert okres_rotacji(nazwa) == okres
+
+
+def test_pliki_testu_dymnego_naleza_do_konta_potoku() -> None:
+    assert wlasciciel_pliku("dym-konto-free.env") == "nexus-potok"
+    assert wlasciciel_pliku("valkey-haslo") == "root"
+
+
+def test_klucz_uslugi_rozpoznaje_tylko_klucze_klientow() -> None:
+    assert klucz_uslugi("klucz-migrations-uslugi.pem")
+    assert not klucz_uslugi("vapid.pem")

@@ -69,7 +69,7 @@
       {"nazwa": "danaco-nexus-platform-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-platform.caddy", "hosty": ["status.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": ["danaco-nexus.pl"], "host_operatora_etap_2": "operator.danaco-nexus.internal"},
-    "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "klucz-pipeline-uslugi.pem", "klucz-migrations-uslugi.pem"],
+    "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "klucz-pipeline-uslugi.pem", "klucz-migrations-uslugi.pem", "klucz-operator-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
   {

@@ -1,7 +1,7 @@
 # nexus-platform/testy
 
 ## Cel
-Testy rejestru składników i rendererów z `uslugi/` oraz wzorce renderu serwera ns341156.
+Testy rejestru składników, rendererów z `uslugi/`, wzorców renderu serwera ns341156 i sekretów z `serwer/`.
 
 ## Kto korzysta
 Bramka repozytorium, agenci budowy Nexus 2.0.
@@ -18,6 +18,8 @@ Bramka repozytorium, agenci budowy Nexus 2.0.
 | `test_wartosci.py`, `test_wartosci_szablony.py` | plik wartości serwera i zgodność symboli szablonów | krok `platforma.E10` | tak |
 | `test_jednostki_renderer.py`, `test_jednostki_uklad.py`, `test_jednostki_sciezki.py`, `test_jednostki_przedsionek.py` | renderer jednostek i układ wyrenderowanych jednostek | krok `platforma.E10` | tak |
 | `test_konfiguracje_renderer.py`, `test_konfiguracje_wzorce.py` | renderer plików usług i ich wzorce | krok `platforma.E10` | tak |
+| `test_sekrety.py` | zapis atomowy, `umask 077`, filtr znaków, `zaloz`, `rotuj`, `--generuj` | krok `platforma.E16` | tak |
+| `test_sekrety_manifest.py`, `test_sekrety_kontrola.py`, `test_sekrety_przenies.py`, `test_sekrety_poswiadczenia.py` | manifest, kontrola `sekrety`, przeniesienie z `produkcja/konfiguracja`, `LoadCredential` | krok `platforma.E16` | tak |
 | `wzorce/` | wzorce renderu serwera ns341156 | krok `platforma.E10` | tak |
 
 ## Sprzątanie
