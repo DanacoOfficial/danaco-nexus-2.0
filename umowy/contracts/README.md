@@ -1,7 +1,7 @@
 # nexus-platform/contracts
 
 ## Cel
-Kontrakty wspólne ekosystemu Nexus 2.0 w postaci danych: katalog typów błędów, schematy zdarzeń, trasy, lista „Free bez AI”, schemat kontekstu powłoki i wzorce nazw wycofanych. Źródło dla bibliotek `nexus-api-contracts` i `@nexus/api-contracts` oraz dla bramki.
+Kontrakty wspólne ekosystemu Nexus 2.0 w postaci danych: katalog typów błędów, schematy zdarzeń, trasy, lista „Free bez AI”, schemat kontekstu powłoki, schematy rejestru aplikacji, adresów etapu i rozszerzeń Premium oraz wzorce nazw wycofanych. Źródło dla bibliotek `nexus-api-contracts` i `@nexus/api-contracts` oraz dla bramki.
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
@@ -15,6 +15,17 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `trasy.json` | prefiksy `/api/<id>/` i porty 23 składników z HTTP w trzech środowiskach (zał. A.1.1, A.12, B) | krok `platforma.K01` | tak |
 | `free-bez-ai.json` | jedna lista „Free bez AI”: pakiety zakazane, adresy i porty warstwy 3 (rozdz. 4) | krok `platforma.K01` | tak |
 | `shell-context.schema.json` | schemat `ShellContext` v1 odpowiedzi `shell/context` | krok `platforma.K01` | tak |
+| `rejestr-aplikacji.schema.json` | schemat rejestru aplikacji `apps.<etap>.json` (`#/$defs/wpis`) i manifestu repozytorium `app.manifest.json` (`#/$defs/manifest`), zał. A.9 | krok `platforma.K02` | tak |
+| `przyklady/apps.json` | przykład rejestru 20 aplikacji (Home, 10 Free, 9 Premium), wszystkie `planned`; wzorzec przed pierwszą budową główną | krok `platforma.K02` | tak |
+| `przyklady/app.manifest.json` | szablon manifestu repozytorium z interfejsem (wypełniony dla Nexus Mail) | krok `platforma.K02` | tak |
+| `rejestr-aplikacji.przyklad.json` | dowiązanie do `przyklady/apps.json` (nazwa używana w `architektura-platforma.md` W 2.7.3) | krok `platforma.K02` | tak |
+| `urls.schema.json` | schemat plików adresów etapu `urls.<etap>.json`: `issuer`, `website`, `apps.<id>`, `hosting.builder` (symbole `{wystawca}`, `{witryna}`, `{home}`, `{app:<id>}`, `{hosting:builder}`) | krok `platforma.K02` | tak |
+| `przyklady/adresy-poddomeny/` | `urls.production.json` i `urls.preview.json` wariantu poddomen (decyzja 04.10.2026) | krok `platforma.K02` | tak |
+| `przyklady/adresy-sciezki/` | `urls.production.json` i `urls.preview.json` wariantu ścieżek (zapis rozważanego wariantu) | krok `platforma.K02` | tak |
+| `rozszerzenia/premium-extensions.schema.json` | schemat `extensions/premium.json` aplikacji Free i Nexus Home: punkty rozszerzeń Premium (zał. A.8) | krok `platforma.K02` | tak |
+| `rozszerzenia/rozszerzenia.schema.json` | schemat `extensions.json` usługi Premium: rejestracja działań dla punktów (zał. A.8) | krok `platforma.K02` | tak |
+| `przyklady/premium-extensions.mail.json` | przykładowa deklaracja 5 punktów Nexus Mail (architektura-mail.md rozdz. 8) | krok `platforma.K02` | tak |
+| `przyklady/rozszerzenia.agent.json` | przykładowa rejestracja działań Agenta Nexus dla punktów Nexus Mail | krok `platforma.K02` | tak |
 | `wycofane-nazwy.txt` | wzorce nazw wycofanych (rozdz. 18), jedno wyrażenie na wiersz | krok `platforma.E27` | tak |
 
 

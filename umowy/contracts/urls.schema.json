@@ -1,0 +1,142 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/urls.schema.json",
+ "title": "Adresy etapu v1",
+ "description": "Plik urls.<etap>.json: jedyne miejsce zmiany adresów i wariantu adresów (architektura-nexus.md rozdz. 7.4, architektura-migracja.md rozdz. 4.3). Wartości bez końcowego ukośnika; adres w rejestrze aplikacji to wartość z ukośnikiem na końcu.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema_version", "variant", "stage", "issuer", "website", "apps", "hosting"],
+ "properties": {
+  "schema_version": {"const": 1},
+  "variant": {
+   "enum": ["subdomains", "paths"],
+   "description": "subdomains: <id>.danaco-nexus.pl; paths: danaco-nexus.pl/<id>."
+  },
+  "stage": {
+   "enum": ["production", "preview"],
+   "description": "production: produkcja publiczna; preview: przedsionek ekosystemu (test.danaco-nexus.pl)."
+  },
+  "issuer": {"$ref": "#/$defs/adres", "description": "Wystawca OIDC; symbol {wystawca}."},
+  "website": {"$ref": "#/$defs/adres", "description": "Witryna; symbol {witryna}."},
+  "apps": {
+   "type": "object",
+   "additionalProperties": {"$ref": "#/$defs/adres"},
+   "required": [
+    "home",
+    "mail",
+    "one",
+    "cloud",
+    "photos",
+    "calendar",
+    "contacts",
+    "password",
+    "wallet",
+    "chat",
+    "search",
+    "agent",
+    "ai",
+    "memory",
+    "workspace",
+    "builder",
+    "studio",
+    "video",
+    "audio",
+    "agents"
+   ],
+   "propertyNames": {
+    "enum": [
+     "home",
+     "mail",
+     "one",
+     "cloud",
+     "photos",
+     "calendar",
+     "contacts",
+     "password",
+     "wallet",
+     "chat",
+     "search",
+     "agent",
+     "ai",
+     "memory",
+     "workspace",
+     "builder",
+     "studio",
+     "video",
+     "audio",
+     "agents"
+    ]
+   },
+   "description": "Adres każdej aplikacji; symbole {home} i {app:<id>}."
+  },
+  "hosting": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["builder"],
+   "properties": {
+    "builder": {
+     "anyOf": [
+      {"type": "string", "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"},
+      {"type": "null"}
+     ],
+     "description": "Domena hostingu stron nexus-builder (symbol {hosting:builder}); null do czasu zakupu domeny (decyzja D21)."
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {"variant": {"const": "subdomains"}, "stage": {"const": "production"}},
+    "required": ["variant", "stage"]
+   },
+   "then": {
+    "properties": {
+     "issuer": {"const": "https://danaco-nexus.pl"},
+     "website": {"const": "https://danaco-nexus.pl"},
+     "apps": {"additionalProperties": {"pattern": "^https://[a-z]+\\.danaco-nexus\\.pl$"}}
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {"variant": {"const": "subdomains"}, "stage": {"const": "preview"}},
+    "required": ["variant", "stage"]
+   },
+   "then": {
+    "properties": {
+     "issuer": {"const": "https://test.danaco-nexus.pl"},
+     "website": {"const": "https://test.danaco-nexus.pl"},
+     "apps": {"additionalProperties": {"pattern": "^https://[a-z]+\\.test\\.danaco-nexus\\.pl$"}}
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {"variant": {"const": "paths"}, "stage": {"const": "production"}},
+    "required": ["variant", "stage"]
+   },
+   "then": {
+    "properties": {
+     "issuer": {"const": "https://danaco-nexus.pl"},
+     "website": {"const": "https://danaco-nexus.pl"},
+     "apps": {"additionalProperties": {"pattern": "^https://danaco-nexus\\.pl/[a-z]+$"}}
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {"variant": {"const": "paths"}, "stage": {"const": "preview"}},
+    "required": ["variant", "stage"]
+   },
+   "then": {
+    "properties": {
+     "issuer": {"const": "https://test.danaco-nexus.pl"},
+     "website": {"const": "https://test.danaco-nexus.pl"},
+     "apps": {"additionalProperties": {"pattern": "^https://test\\.danaco-nexus\\.pl/[a-z]+$"}}
+    }
+   }
+  }
+ ],
+ "$defs": {"adres": {"type": "string", "pattern": "^https://[a-z0-9.-]+(/[a-z]+)?$"}}
+}

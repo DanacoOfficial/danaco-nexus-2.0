@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "variant": "subdomains",
+ "stage": "preview",
+ "issuer": "https://test.danaco-nexus.pl",
+ "website": "https://test.danaco-nexus.pl",
+ "apps": {
+  "home": "https://home.test.danaco-nexus.pl",
+  "mail": "https://mail.test.danaco-nexus.pl",
+  "one": "https://one.test.danaco-nexus.pl",
+  "cloud": "https://cloud.test.danaco-nexus.pl",
+  "photos": "https://photos.test.danaco-nexus.pl",
+  "calendar": "https://calendar.test.danaco-nexus.pl",
+  "contacts": "https://contacts.test.danaco-nexus.pl",
+  "password": "https://password.test.danaco-nexus.pl",
+  "wallet": "https://wallet.test.danaco-nexus.pl",
+  "chat": "https://chat.test.danaco-nexus.pl",
+  "search": "https://search.test.danaco-nexus.pl",
+  "agent": "https://agent.test.danaco-nexus.pl",
+  "ai": "https://ai.test.danaco-nexus.pl",
+  "memory": "https://memory.test.danaco-nexus.pl",
+  "workspace": "https://workspace.test.danaco-nexus.pl",
+  "builder": "https://builder.test.danaco-nexus.pl",
+  "studio": "https://studio.test.danaco-nexus.pl",
+  "video": "https://video.test.danaco-nexus.pl",
+  "audio": "https://audio.test.danaco-nexus.pl",
+  "agents": "https://agents.test.danaco-nexus.pl"
+ },
+ "hosting": {"builder": null}
+}

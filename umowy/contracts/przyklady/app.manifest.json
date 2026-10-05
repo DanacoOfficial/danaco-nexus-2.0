@@ -1,0 +1,14 @@
+{
+ "id": "mail",
+ "product_name": "Nexus Mail",
+ "kind": "free",
+ "category": "Komunikacja",
+ "summary": "Poczta z adresem @nexus.mail.pl",
+ "repository": "DanacoGroup/nexus-mail",
+ "icon": "app-mail",
+ "required_scope": "nexus.mail",
+ "plan": "free",
+ "order": 10,
+ "platforms": ["web", "desktop", "android", "ios"],
+ "native": {"embed": true, "requires": {"auth": 1, "net": 1, "push": 1, "links": 1}, "min_shell_version": "1.2.0"}
+}

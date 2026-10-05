@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "variant": "paths",
+ "stage": "production",
+ "issuer": "https://danaco-nexus.pl",
+ "website": "https://danaco-nexus.pl",
+ "apps": {
+  "home": "https://danaco-nexus.pl/home",
+  "mail": "https://danaco-nexus.pl/mail",
+  "one": "https://danaco-nexus.pl/one",
+  "cloud": "https://danaco-nexus.pl/cloud",
+  "photos": "https://danaco-nexus.pl/photos",
+  "calendar": "https://danaco-nexus.pl/calendar",
+  "contacts": "https://danaco-nexus.pl/contacts",
+  "password": "https://danaco-nexus.pl/password",
+  "wallet": "https://danaco-nexus.pl/wallet",
+  "chat": "https://danaco-nexus.pl/chat",
+  "search": "https://danaco-nexus.pl/search",
+  "agent": "https://danaco-nexus.pl/agent",
+  "ai": "https://danaco-nexus.pl/ai",
+  "memory": "https://danaco-nexus.pl/memory",
+  "workspace": "https://danaco-nexus.pl/workspace",
+  "builder": "https://danaco-nexus.pl/builder",
+  "studio": "https://danaco-nexus.pl/studio",
+  "video": "https://danaco-nexus.pl/video",
+  "audio": "https://danaco-nexus.pl/audio",
+  "agents": "https://danaco-nexus.pl/agents"
+ },
+ "hosting": {"builder": null}
+}

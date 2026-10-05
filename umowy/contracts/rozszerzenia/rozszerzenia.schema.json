@@ -1,0 +1,198 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/rozszerzenia/rozszerzenia.schema.json",
+ "title": "Rejestracja działań usługi Premium v1",
+ "description": "Plik extensions.json usługi Premium: rejestracja działań dla punktów zadeklarowanych przez aplikacje (architektura-nexus.md zał. A.8). Dozwolony wyłącznie w repozytorium warstwy 3; extension_id musi wskazywać punkt z extensions/premium.json aplikacji.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema_version", "service", "extensions"],
+ "properties": {
+  "schema_version": {"const": 1},
+  "service": {"enum": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"]},
+  "extensions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/rejestracja"}}
+ },
+ "allOf": [
+  {
+   "if": {"properties": {"service": {"const": "agent"}}, "required": ["service"]},
+   "then": {
+    "properties": {
+     "extensions": {
+      "items": {
+       "properties": {
+        "action": {"properties": {"path": {"pattern": "^/api/agent/v1/"}}},
+        "requires": {"properties": {"service": {"const": "agent"}, "scopes": {"contains": {"const": "nexus.agent"}}}}
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {"properties": {"service": {"const": "ai"}}, "required": ["service"]},
+   "then": {
+    "properties": {
+     "extensions": {
+      "items": {
+       "properties": {
+        "action": {"properties": {"path": {"pattern": "^/api/ai/v1/"}}},
+        "requires": {"properties": {"service": {"const": "ai"}, "scopes": {"contains": {"const": "nexus.ai"}}}}
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {"properties": {"service": {"const": "memory"}}, "required": ["service"]},
+   "then": {
+    "properties": {
+     "extensions": {
+      "items": {
+       "properties": {
+        "action": {"properties": {"path": {"pattern": "^/api/memory/v1/"}}},
+        "requires": {"properties": {"service": {"const": "memory"}, "scopes": {"contains": {"const": "nexus.memory"}}}}
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {"properties": {"service": {"const": "workspace"}}, "required": ["service"]},
+   "then": {
+    "properties": {
+     "extensions": {
+      "items": {
+       "properties": {
+        "action": {"properties": {"path": {"pattern": "^/api/workspace/v1/"}}},
+        "requires": {
+         "properties": {"service": {"const": "workspace"}, "scopes": {"contains": {"const": "nexus.workspace"}}}
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {"properties": {"service": {"const": "builder"}}, "required": ["service"]},
+   "then": {
+    "properties": {
+     "extensions": {
+      "items": {
+       "properties": {
+        "action": {"properties": {"path": {"pattern": "^/api/builder/v1/"}}},
+        "requires": {"properties": {"service": {"const": "builder"}, "scopes": {"contains": {"const": "nexus.builder"}}}}
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {"properties": {"service": {"const": "studio"}}, "required": ["service"]},
+   "then": {
+    "properties": {
+     "extensions": {
+      "items": {
+       "properties": {
+        "action": {"properties": {"path": {"pattern": "^/api/studio/v1/"}}},
+        "requires": {"properties": {"service": {"const": "studio"}, "scopes": {"contains": {"const": "nexus.studio"}}}}
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {"properties": {"service": {"const": "video"}}, "required": ["service"]},
+   "then": {
+    "properties": {
+     "extensions": {
+      "items": {
+       "properties": {
+        "action": {"properties": {"path": {"pattern": "^/api/video/v1/"}}},
+        "requires": {"properties": {"service": {"const": "video"}, "scopes": {"contains": {"const": "nexus.video"}}}}
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {"properties": {"service": {"const": "audio"}}, "required": ["service"]},
+   "then": {
+    "properties": {
+     "extensions": {
+      "items": {
+       "properties": {
+        "action": {"properties": {"path": {"pattern": "^/api/audio/v1/"}}},
+        "requires": {"properties": {"service": {"const": "audio"}, "scopes": {"contains": {"const": "nexus.audio"}}}}
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {"properties": {"service": {"const": "agents"}}, "required": ["service"]},
+   "then": {
+    "properties": {
+     "extensions": {
+      "items": {
+       "properties": {
+        "action": {"properties": {"path": {"pattern": "^/api/agents/v1/"}}},
+        "requires": {"properties": {"service": {"const": "agents"}, "scopes": {"contains": {"const": "nexus.agents"}}}}
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "$defs": {
+  "rejestracja": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["extension_id", "action", "requires"],
+   "properties": {
+    "extension_id": {
+     "type": "string",
+     "pattern": "^(home|mail|one|cloud|photos|calendar|contacts|password|wallet|chat|search)\\.[a-z0-9_]+\\.[a-z0-9_]+$",
+     "description": "Identyfikator punktu z deklaracji aplikacji; pierwszy człon to jedna z aplikacji z punktami."
+    },
+    "action": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["method", "path", "kind"],
+     "properties": {
+      "method": {"enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]},
+      "path": {"type": "string", "pattern": "^/api/[a-z]+/v1/[a-z0-9/_-]+$"},
+      "kind": {"enum": ["inline", "panel", "task"]}
+     }
+    },
+    "requires": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["plan", "service", "scopes", "consent"],
+     "properties": {
+      "plan": {"const": "premium"},
+      "service": {"enum": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"]},
+      "scopes": {
+       "type": "array",
+       "minItems": 1,
+       "uniqueItems": true,
+       "items": {"type": "string", "pattern": "^nexus\\.[a-z]+(\\.[a-z_]+)?$"}
+      },
+      "consent": {"anyOf": [{"type": "string", "pattern": "^[a-z]+\\.[a-z_]+$"}, {"type": "null"}]}
+     }
+    },
+    "panel_url": {
+     "type": "string",
+     "pattern": "^/[a-z0-9/_-]+$",
+     "description": "Strona panelu dostawcy dla powierzchni browser (Nexus One)."
+    }
+   }
+  }
+ }
+}

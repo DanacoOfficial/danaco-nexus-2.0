@@ -1,0 +1,56 @@
+{
+ "schema_version": 1,
+ "service": "agent",
+ "extensions": [
+  {
+   "extension_id": "mail.compose.draft_assist",
+   "action": {"method": "POST", "path": "/api/agent/v1/actions", "kind": "panel"},
+   "requires": {
+    "plan": "premium",
+    "service": "agent",
+    "scopes": ["nexus.agent", "nexus.mail.write"],
+    "consent": "mail.write"
+   }
+  },
+  {
+   "extension_id": "mail.thread.summarize",
+   "action": {"method": "POST", "path": "/api/agent/v1/actions", "kind": "inline"},
+   "requires": {
+    "plan": "premium",
+    "service": "agent",
+    "scopes": ["nexus.agent", "nexus.mail.read"],
+    "consent": "mail.read"
+   }
+  },
+  {
+   "extension_id": "mail.message.reply_draft",
+   "action": {"method": "POST", "path": "/api/agent/v1/actions", "kind": "panel"},
+   "requires": {
+    "plan": "premium",
+    "service": "agent",
+    "scopes": ["nexus.agent", "nexus.mail.write"],
+    "consent": "mail.write"
+   }
+  },
+  {
+   "extension_id": "mail.message.extract_actions",
+   "action": {"method": "POST", "path": "/api/agent/v1/actions", "kind": "panel"},
+   "requires": {
+    "plan": "premium",
+    "service": "agent",
+    "scopes": ["nexus.agent", "nexus.mail.read", "nexus.calendar.write"],
+    "consent": "mail.read"
+   }
+  },
+  {
+   "extension_id": "mail.inbox.prioritize",
+   "action": {"method": "POST", "path": "/api/agent/v1/actions", "kind": "task"},
+   "requires": {
+    "plan": "premium",
+    "service": "agent",
+    "scopes": ["nexus.agent", "nexus.mail.read"],
+    "consent": "mail.read"
+   }
+  }
+ ]
+}
