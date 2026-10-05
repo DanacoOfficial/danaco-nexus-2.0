@@ -1,4 +1,4 @@
-"""Podpolecenie `potok` instalatora (`python -m server.install potok`): konta, sudoers i sieć runnerów jednym przebiegiem."""
+"""Podpolecenia `potok` i `registry` instalatora (`python -m server.install`): konta, sudoers, sieć runnerów, katalogi rejestru i skrzynka przyjęć."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 
 from .. import accounts
 from ..errors import BladInstalacji
-from . import network, pipeline_accounts, sudoers
+from . import network, pipeline_accounts, registry_layout, registry_units, sudoers
 
 JEDNOSTKA_SIECI = "danaco-nexus-runners-nft.service"
 
@@ -56,8 +56,47 @@ def _polecenie_potok(argumenty: argparse.Namespace) -> int:
     return 0
 
 
+def _activate_registry_units() -> None:
+    _uruchom("/usr/bin/systemctl", "daemon-reload")
+    _uruchom("/usr/bin/systemctl", "enable", "--now", *registry_units.ENABLED_UNITS)
+
+
+def _execute_registry(etc_dir: Path, root: Path) -> None:
+    _wymagaj_roota()
+    for path in registry_layout.apply_directories(root):
+        print(f"katalog {root / path}")
+    for path in registry_layout.write_docs(root):
+        print(f"zapisano {root / path}")
+    if registry_layout.create_events_log(root):
+        print(f"dziennik {root / registry_layout.EVENTS_FILE}")
+    for path in registry_units.install(etc_dir):
+        print(f"zapisano {path}")
+    _activate_registry_units()
+
+
+def _registry_command(arguments: argparse.Namespace) -> int:
+    if arguments.wykonaj:
+        _execute_registry(arguments.katalog_etc, arguments.korzen)
+        print("rejestr: katalogi, dziennik i jednostki skrzynki przyjęć zastosowane")
+        return 0
+    for directory in registry_layout.DIRECTORIES:
+        print(
+            f"{arguments.korzen / directory.path} {directory.owner}:{directory.group} "
+            f"{directory.mode:04o}"
+        )
+    for name in registry_units.units():
+        print(f"jednostka {name}")
+    print("rejestr: bez --wykonaj nic nie zmieniono")
+    return 0
+
+
 def dodaj_polecenie(podpolecenia: Any) -> None:
     parser = podpolecenia.add_parser("potok", help="konta potoku, sudoers i sieć runnerów")
     parser.add_argument("--katalog-etc", type=Path, default=Path("/etc"))
     parser.add_argument("--wykonaj", action="store_true", help="zastosuj zmiany (root)")
     parser.set_defaults(funkcja=_polecenie_potok)
+    registry = podpolecenia.add_parser("registry", help="katalogi rejestru i skrzynka przyjęć")
+    registry.add_argument("--katalog-etc", type=Path, default=Path("/etc"))
+    registry.add_argument("--korzen", type=Path, default=registry_layout.PROJECT_ROOT)
+    registry.add_argument("--wykonaj", action="store_true", help="zastosuj zmiany (root)")
+    registry.set_defaults(funkcja=_registry_command)

@@ -1,0 +1,17 @@
+# nexus-home/releases/log
+
+## Cel
+Dzienniki rejestru wydań: zdarzenia `platform.*` i operacje potoku.
+
+## Kto korzysta
+`nexus-pipeline` (zapis), agenci budowy Nexus 2.0 i panel operatora (odczyt przez konto właściciela serwera), właściciel serwera.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | opis katalogu | krok `platforma.E30` | tak |
+| `events.jsonl` | zdarzenia `platform.release.accepted` i `platform.release.rejected`, tylko dopisywanie (`chattr +a`), `nexus-pipeline` 0640 | krok `platforma.E30`, wpisy: `nexus-releases accept` | tak |
+| `operations.jsonl` | dziennik operacji potoku | `nexus-releases` (krok `platforma.W07`) | tak |
+
+## Sprzątanie
+Plików nie czyści żaden proces. Zmiana atrybutu `a` wymaga roota.

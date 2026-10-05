@@ -27,6 +27,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `test_archive.py` | rozpakowanie tar i zip, odmowa ścieżek i dowiązań spoza celu | krok `platforma.E11` | tak |
 | `test_program_checksums.py` | kontrola sum zainstalowanych programów | krok `platforma.E11` | tak |
 | `test_accounts.py` | plan kont i grup z rejestru, polecenia, rozbieżności | krok `platforma.E11` | tak |
+| `test_registry_layout.py` | katalogi rejestru i potoku, ACL, dziennik zdarzeń, opisy katalogów, polecenie `registry` | krok `platforma.E30` | tak |
+| `test_registry_units.py` | jednostki skrzynki przyjęć, warunek niepustej skrzynki, zapis | krok `platforma.E30` | tak |
 | `test_system_settings.py` | tmpfiles.d gniazd, sysctl, polecenia `konta` i `ustawienia` | krok `platforma.E11` | tak |
 | `test_valkey_acl.py` | użytkownicy ACL z rejestru, prefiksy, skróty haseł, kontrola `valkey acl` | krok `platforma.E13` | tak |
 | `test_valkey_acl_command.py` | polecenie `python -m server.valkey_acl` i konfiguracja instancji z plików wartości | krok `platforma.E13` | tak |
