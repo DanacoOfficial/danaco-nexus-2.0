@@ -947,7 +947,7 @@ Rozstrzygnięcia z rozdz. 0.4 i kontrakty z zał. A są sprawdzane maszynowo w d
 | Zdarzenia aplikacji | nazwy nadawców z rejestru `solutions/04-r04.md` rozdz. 5.10 | `mail.message.read`, `mail.message.sent`, `cloud.folder.deleted` (usunięcie folderu = `cloud.file.deleted` z `node_type=folder`), `cloud.storage_usage.changed`, `cloud.storage_quota.state_changed`, `cloud.share.revoked`, `photos.share.revoked`, `photos.album.shared`, `calendar.task.due_soon`, `wallet.pass.*_reminder_due`, `wallet.billing_portal.opened`, `chat.message.sent`, `chat.conversation.member_*`, `chat.attachment.*`, `one.sync.cleared`, `one.sync_data.changed`, `one.release.published`, `password.breach.detected`, `search.reindex.*`, `<id>.premium_extension.clicked`, `<id>.premium_extension.dismissed`, `platform.migration.account_completed`, `agent-nexus.run.finished`; grupy `calendar.provisioning`, `contacts.provisioning`; proces `mail-events-bridge` |
 | Punkty rozszerzeń i lejek | `extensions/premium.json`, `extensions.json`, `ExtensionSlot` / `nx-extension-slot`, `<id>.premium_extension.*`, `{home}/premium?from=<extension_id>` | `extension-points.json`, `PremiumExtensionSlot`, `<id>.premium_prompt.*`, parametr `?z=`, trasa `/prompt-events` |
 | Pakiety | `@nexus/*` (Verdaccio 127.0.0.1:4873), `nexus-*` (PEP 503 127.0.0.1:4874) | `@danacogroup/*`, GitHub Packages, `pakiety.danaco-nexus.pl`, nazwy bez zakresu `nexus-shell`, `nexus-react`, `nexus-lit`, `nexus-styles` |
-| Porty i środowiska | zał. B, rozdz. 8.2 | porty `10000 + 10·n`, `11000 + 10·n`, `12000 + 10·n`; przyrostki `-staging`, `_staging`, `-repo`, `-przedsionek-repo`, `_przedsionek_repo`; rola `_migracje` |
+| Porty i środowiska | zał. B, rozdz. 8.2 | porty `10000 + 10·n`, `11000 + 10·n`, `12000 + 10·n`; przyrostki `-repo`, `-przedsionek-repo`, `_przedsionek_repo` (`-staging` i `_staging` są poprawne od rozstrzygnięć 23–26); rola `_migracje` |
 | Oświadczenia i metadane | `nexus_mail_account`, `nexus_mailbox`, metadane Stripe `nexus_sub` | `nexus_account`, metadane Stripe `nexus_org_id` |
 | Plany i miejsca | kody z zał. A.14: `free`, `standard`, `premium`, `professional`, `business`, `ultra`, `internal_unlimited` | `premium_group`, `premium_pro_legacy`, plan „Nexus Premium dla grupy”, tabele `org_subscriptions`, `org_seats`, trasy `/api/billing/v1/group/seats`, `/api/billing/v1/internal/org-subscriptions/*`, pole `seats` w zakupie, okres próbny (`trial_days`, `trial_credits`, `paid_state=trial`, stan `trialing`), `agent.concurrent_runs` |
 
@@ -960,7 +960,7 @@ rg -n -P '/api/v1/|/internal/v1|/internal/[a-z<>-]+/v1|/healthz|/readyz|/api/[a-
 rg -n 'premium-wymagane|zgoda-wymagana|grant_required|grant_revoked|limit-planu-przekroczony|brak-zakresu|zadanie-w-toku|brak-miejsca|mfa-wymagane|ponowne-uwierzytelnienie' $P
 rg -n -P 'nexus\.internal\.|nexus\.memory\.service|nexus\.studio\.ops|nexus\.operator\b|X-Nexus-Wewnetrzny' $P
 rg -n -P 'deletion_requested|deletion_completed|home\.export\.|account-deletions|data-presence|export\.part_|(?<!identity)\.account\.purged|outbox_events|occurred_at|agent\.job\.' $P
-rg -n -P '@danacogroup|PremiumExtensionSlot|extension-points\.json|_migracje\b|-staging\b|\b1[012][0-9]{3}\b' $P
+rg -n -P '@danacogroup|PremiumExtensionSlot|extension-points\.json|_migracje\b|\b1[012][0-9]{3}\b' $P
 rg -n -P 'robocze/|\bg[123]-a(0[1-9]|10)\b' $P
 ```
 
