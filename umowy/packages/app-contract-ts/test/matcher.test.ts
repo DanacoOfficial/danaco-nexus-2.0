@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EgressTargets, modeFromEnvironment } from "../src/index.js";
 
 const document = JSON.parse(
-  readFileSync(new URL("../../../contracts/przyklady/premium-targets.json", import.meta.url), "utf-8"),
+  readFileSync(new URL("../../../contracts/examples/premium-targets.json", import.meta.url), "utf-8"),
 );
 
 describe("dopasowanie celów warstwy 3", () => {

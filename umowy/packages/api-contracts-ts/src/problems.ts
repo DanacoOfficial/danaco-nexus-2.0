@@ -22,11 +22,11 @@ interface ProblemCatalogFile {
 export class UnknownProblemType extends Error {}
 
 export function problemCatalog(): Map<string, ProblemEntry> {
-  return new Map(loadJson<ProblemCatalogFile>("problemy.json").types.map((e) => [e.type, e]));
+  return new Map(loadJson<ProblemCatalogFile>("problems.json").types.map((e) => [e.type, e]));
 }
 
 export const typeUrl = (code: string): string =>
-  loadJson<ProblemCatalogFile>("problemy.json").type_base_url + code;
+  loadJson<ProblemCatalogFile>("problems.json").type_base_url + code;
 
 function checkExtensions(entry: ProblemEntry, extensions: Record<string, unknown>, internal: boolean): void {
   for (const [name, value] of Object.entries(extensions)) {
@@ -98,7 +98,7 @@ export const internalError = (): ProblemError =>
 export function checkProblemDocument(document: Record<string, unknown>): string[] {
   const issues = COMMON_FIELDS.filter((field) => !(field in document)).map((f) => `brak pola ${f}`);
   const url = String(document["type"] ?? "");
-  const base = loadJson<ProblemCatalogFile>("problemy.json").type_base_url;
+  const base = loadJson<ProblemCatalogFile>("problems.json").type_base_url;
   const entry = url.startsWith(base) ? problemCatalog().get(url.slice(base.length)) : undefined;
   if (entry === undefined) return [...issues, `typ spoza katalogu: ${url}`];
   if (document["status"] !== entry.status) issues.push(`status ${String(document["status"])} zamiast ${entry.status}`);

@@ -1,0 +1,53 @@
+# nexus-platform/apps/server
+
+## Cel
+Wartości serwera, sekrety składników (zapis, rotacja, kontrola, `LoadCredential`) oraz instalator: programy z przypiętymi sumami SHA-256, konta i grupy usług z rejestru, katalogi gniazd (`tmpfiles.d`) i parametry jądra (`sysctl`).
+
+## Kto korzysta
+Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i `sumy programów`), właściciel serwera przy zakładaniu i rotacji sekretów, kroki `platforma.E28`, `E29`, `E31`, `E35`.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | opis katalogu | krok `platforma.E10` | tak |
+| `values-ns341156.env` | wartości serwera ns341156 bez sekretów (UID, ścieżki, montowanie, programy) | krok `platforma.E10` | tak |
+| `__init__.py` | oznaczenie pakietu | krok `platforma.E16` | tak |
+| `secrets.py` | polecenie `python -m server.secrets`: `zaloz`, `rotuj` (z `--generuj` dla kluczy klientów usług), `sprawdz`, `poswiadczenia`, `przenies` | krok `platforma.E16` | tak |
+| `secrets_manifest.py` | manifest nazw sekretów z rejestru: ścieżki w `/danaco-projects/nexus-home/environments/<production|test|staging>/<id>/secrets/`, właściciele plików, okresy rotacji | krok `platforma.E16` | tak |
+| `secrets_write.py` | zapis atomowy pliku 0600 w katalogu 0700 przy `umask 077`, filtr znaków `$`, `` ` ``, `\` | krok `platforma.E16` | tak |
+| `secrets_check.py` | kontrola `sekrety`: obecność nazw, prawa, właściciel, wiek, plik poza manifestem, sekret w `.env` | krok `platforma.E16` | tak |
+| `secrets_migrate.py` | przeniesienie plików z `produkcja/konfiguracja` obecnego systemu (domyślnie sam plan) | krok `platforma.E16` | tak |
+| `service_keys.py` | generowanie klucza ES256 klienta usługi bez wypisywania klucza prywatnego | krok `platforma.E16` | tak |
+| `credentials.py` | wiersze `LoadCredential=` jednostek systemd z manifestu sekretów | krok `platforma.E16` | tak |
+| `programs.lock.json` | 17 programów usług: wersja, adres HTTPS, rozmiar, SHA-256, format, katalog `/danaco/uslugi/<program>/<wersja>` | krok `platforma.E11` | tak |
+| `programs.py` | wczytanie i walidacja pliku blokady | krok `platforma.E11` | tak |
+| `install.py` | `python -m server.install programy\|konta\|ustawienia`; suma sprawdzana przed rozpakowaniem (kod 3) | krok `platforma.E11` | tak |
+| `archive.py` | rozpakowanie tar i zip bez wyjścia poza katalog docelowy | krok `platforma.E11` | tak |
+| `program_checksums.py` | `python -m server.program_checksums`: sumy zainstalowanych plików względem znacznika i blokady | krok `platforma.E11` | tak |
+| `accounts.py` | plan kont i grup z rejestru, rozbieżności, polecenia `groupadd`, `useradd`, `usermod` | krok `platforma.E11` | tak |
+| `system_settings.py` | render `tmpfiles.d` gniazd i `sysctl` (`90-danaco-nexus.conf`) | krok `platforma.E11` | tak |
+| `valkey_acl.py` | `python -m server.valkey_acl hasla\|render\|kontrola\|zaladuj`: hasła użytkowników Valkey, `users.acl` ze skrótów haseł, kontrola `valkey acl`, `ACL LOAD` | krok `platforma.E13` | tak |
+| `valkey_acl_check.py` | kontrola `valkey acl`: `default` wyłączony, prefiksy kluczy i kanałów, skróty haseł, prawa gniazda, `NOAUTH` na `PING` | krok `platforma.E13` | tak |
+| `valkey_client.py` | minimalny klient RESP2 przez gniazdo uniksowe (hasło tylko przez AUTH) | krok `platforma.E13` | tak |
+| `values-valkey-production.env`, `values-valkey-staging.env` | wartości szablonu `apps/services/templates/valkey-ecosystem/valkey.conf.template` instancji wspólnych | krok `platforma.E13` | tak |
+| `apps/pipeline/` | konta potoku i runnerów, sudoers, tabela nftables (opis w `apps/pipeline/README.md`) | krok `platforma.E29` | tak |
+| `errors.py` | wyjątki i kody wyjścia (1 błąd, 2 argumenty i blokada, 3 suma) | krok `platforma.E11` | tak |
+
+## Polecenia
+- `python -m server.install programy [program …] [--korzen KATALOG] [--archiwum NAZWA=PLIK]` pobiera archiwum, sprawdza rozmiar i SHA-256, dopiero potem rozpakowuje w katalogu tymczasowym obok celu i przenosi go jednym `rename(2)`; w katalogu programu zapisuje `.sumy-programu.json` (suma archiwum i sumy plików).
+- `python -m server.install konta [--wykonaj]` bez `--wykonaj` wypisuje polecenia i niczego nie zmienia; z `--wykonaj` wymaga roota i odmawia przy konflikcie UID, GID lub członków grup gniazd.
+- `python -m server.install potok [--wykonaj]` zakłada konta potoku (UID 1400–1405), sudoers `danaco-nexus-pipeline` i tabelę nftables runnerów `danaco-nexus-runners.nft` (root).
+- `python -m server.install ustawienia [--katalog-etc /etc] [--aktywuj]` zapisuje `tmpfiles.d/danaco-nexus-sockets.conf` i `sysctl.d/90-danaco-nexus.conf`.
+- `python -m server.program_checksums` kończy się kodem 1 przy rozbieżności; niezainstalowane programy są tylko wymienione.
+
+- `python -m server.valkey_acl hasla INSTANCJA [--wykonaj]` zakłada brakujące hasła (48 znaków szesnastkowych): użytkowników z `environments/<środowisko>/<id>/secrets/valkey-haslo` i administratora instancji z `environments/<production|staging>/shared/secrets/valkey-admin`; istniejących nie zmienia. Instancje: `produkcja` (środowisko `produkcja`) i `przedsionki` (`test` i `przedsionek`).
+- `python -m server.valkey_acl render INSTANCJA [-o PLIK] [--sprawdz] [--grupa GRUPA]` zapisuje `environments/<production|staging>/shared/valkey/users.acl` (0640): `user default off`, administrator `nexus_admin` bez kluczy i kanałów (tylko `ACL LOAD`), użytkownik składnika z `~<prefiks><id>:*`, `&<prefiks><id>.*` i poleceniami `+@all -@admin -@dangerous`. W pliku są wyłącznie skróty SHA-256; plik nie może zawierać komentarzy (Valkey odrzuca taki plik przy starcie).
+- `python -m server.valkey_acl kontrola INSTANCJA [--plik PLIK] [--gniazdo GNIAZDO]` to kontrola `valkey acl` (kod 1 przy problemie); z `--gniazdo` sprawdza też prawa gniazda (najwyżej 0770) i `NOAUTH` na `PING`.
+- `python -m server.valkey_acl zaladuj INSTANCJA --gniazdo GNIAZDO` wykonuje `ACL LOAD` jako administrator. Rotacja hasła składnika: `server.secrets rotuj <id> valkey-haslo --srodowisko <srod>`, `render`, `zaladuj`, restart `target` składnika.
+- Konfiguracja instancji: `python -m services.render konfiguracja apps/services/templates/valkey-ecosystem/valkey.conf.template -w apps/server/values-valkey-<production|staging>.env -o <valkey.conf>`. Jednostki instancji (`danaco-nexus-valkey-przedsionki` w kroku `platforma.E14`) przekazują hasła przez `LoadCredential`; serwer czyta tylko skróty z `users.acl`.
+
+## Wymiana wersji programu
+Zmiana wersji to zmiana wpisu w `programs.lock.json` przez PR: nowy adres, rozmiar i SHA-256 obliczone z pobranego archiwum (przy sumie wydawcy — porównane z nią). Programu bez sumy wydawcy (`languagetool`) nie wolno przypiąć bez własnego obliczenia sumy.
+
+## Sprzątanie
+Zawartość zarządzana przez git i kroki planu.

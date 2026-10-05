@@ -1,4 +1,4 @@
-"""Błędy RFC 9457 `application/problem+json` według katalogu `contracts/problemy.json`."""
+"""Błędy RFC 9457 `application/problem+json` według katalogu `contracts/problems.json`."""
 
 from collections.abc import Mapping
 from functools import lru_cache
@@ -16,11 +16,11 @@ class UnknownProblemType(ValueError):
 
 @lru_cache(maxsize=1)
 def problem_catalog() -> dict[str, dict[str, Any]]:
-    return {entry["type"]: entry for entry in load_json("problemy.json")["types"]}
+    return {entry["type"]: entry for entry in load_json("problems.json")["types"]}
 
 
 def type_url(code: str) -> str:
-    return load_json("problemy.json")["type_base_url"] + code
+    return load_json("problems.json")["type_base_url"] + code
 
 
 def _check_extensions(
@@ -85,7 +85,7 @@ def check_document(document: Mapping[str, Any]) -> list[str]:
     """Zwraca naruszenia kontraktu problem+json (pusta lista, gdy dokument jest poprawny)."""
     issues = [f"brak pola {field}" for field in COMMON_FIELDS if field not in document]
     url = str(document.get("type", ""))
-    code = url.removeprefix(load_json("problemy.json")["type_base_url"])
+    code = url.removeprefix(load_json("problems.json")["type_base_url"])
     entry = problem_catalog().get(code)
     if entry is None or code == url:
         return [*issues, f"typ spoza katalogu: {url}"]

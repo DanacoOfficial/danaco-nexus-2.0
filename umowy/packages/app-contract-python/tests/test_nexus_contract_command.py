@@ -5,9 +5,9 @@ from nexus_app_contract.cli import main
 from nexus_app_contract.schemas import contracts_dir
 
 CONTRACTS = contracts_dir()
-VALID = CONTRACTS / "rozszerzenia" / "fixtures" / "valid" / "mail-punkt-teaser.json"
-INVALID = CONTRACTS / "rozszerzenia" / "fixtures" / "invalid" / "pole-spoza-schematu-punkt.json"
-REGISTRY = CONTRACTS / "przyklady" / "apps.json"
+VALID = CONTRACTS / "extensions" / "fixtures" / "valid" / "mail-punkt-teaser.json"
+INVALID = CONTRACTS / "extensions" / "fixtures" / "invalid" / "pole-spoza-schematu-punkt.json"
+REGISTRY = CONTRACTS / "examples" / "apps.json"
 
 
 def test_validate_manifest_zgodny_plik_kod_0(capsys):

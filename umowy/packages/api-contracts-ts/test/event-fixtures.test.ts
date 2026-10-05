@@ -5,7 +5,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import { findForbiddenFields } from "../src/index.js";
 
-const eventsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "contracts", "zdarzenia");
+const eventsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "contracts", "events");
 const fixturesDir = join(eventsDir, "fixtures");
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf-8"));

@@ -6,7 +6,7 @@ import { contractsDir, loadJson } from "./contracts-data.js";
 
 const SCHEMA_FILE = /^(?<type>[a-z][a-z0-9_.]*)\.v(?<version>\d+)\.json$/;
 const ENVELOPE_SCHEMA = "envelope.schema.json";
-const FORBIDDEN_FIELDS_FILE = "zdarzenia/forbidden-fields.json";
+const FORBIDDEN_FIELDS_FILE = "events/forbidden-fields.json";
 
 export class EnvelopeError extends Error {
   constructor(readonly errors: string[]) {
@@ -103,7 +103,7 @@ function formatErrors(errors: { instancePath: string; message?: string }[] | nul
 let defaultCatalogInstance: EventCatalog | undefined;
 
 export function defaultCatalog(): EventCatalog {
-  defaultCatalogInstance ??= new EventCatalog(join(contractsDir(), "zdarzenia"));
+  defaultCatalogInstance ??= new EventCatalog(join(contractsDir(), "events"));
   return defaultCatalogInstance;
 }
 

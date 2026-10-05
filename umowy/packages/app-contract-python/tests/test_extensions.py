@@ -10,7 +10,7 @@ from nexus_app_contract.extensions import (
 )
 from nexus_app_contract.schemas import contracts_dir
 
-FIXTURES = contracts_dir() / "rozszerzenia" / "fixtures"
+FIXTURES = contracts_dir() / "extensions" / "fixtures"
 VALID = sorted((FIXTURES / "valid").glob("*.json"))
 INVALID = sorted((FIXTURES / "invalid").glob("*.json"))
 

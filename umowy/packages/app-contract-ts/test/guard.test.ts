@@ -12,7 +12,7 @@ import {
   loadTargets,
 } from "../src/index.js";
 
-const TARGETS_FILE = fileURLToPath(new URL("../../../contracts/przyklady/premium-targets.json", import.meta.url));
+const TARGETS_FILE = fileURLToPath(new URL("../../../contracts/examples/premium-targets.json", import.meta.url));
 
 let sink: Server;
 let sinkOrigin: string;

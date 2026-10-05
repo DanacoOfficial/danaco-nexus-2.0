@@ -14,7 +14,7 @@ from nexus_app_contract.premium import (
 )
 from nexus_app_contract.schemas import contracts_dir
 
-TARGETS_FILE = contracts_dir() / "przyklady" / "premium-targets.json"
+TARGETS_FILE = contracts_dir() / "examples" / "premium-targets.json"
 ACTIONS_URL = "https://agent.danaco-nexus.pl/api/agent/v1/actions"
 OWN_URL = "https://mail.danaco-nexus.pl/api/mail/v1/messages"
 

@@ -1,6 +1,0 @@
-/api/v1/|/internal/v1|/internal/[a-z<>-]+/v1|/healthz|/readyz|/api/[a-z<>-]+/v1/health
-premium-wymagane|zgoda-wymagana|grant_required|grant_revoked|limit-planu-przekroczony|brak-zakresu|zadanie-w-toku|brak-miejsca|mfa-wymagane|ponowne-uwierzytelnienie
-nexus\.internal\.|nexus\.memory\.service|nexus\.studio\.ops|nexus\.operator\b|X-Nexus-Wewnetrzny
-deletion_requested|deletion_completed|home\.export\.|account-deletions|data-presence|export\.part_|(?<!identity)\.account\.purged|outbox_events|occurred_at|agent\.job\.
-@danacogroup|PremiumExtensionSlot|extension-points\.json|_migracje\b|-staging\b|\b1[012][0-9]{3}\b
-robocze/|\bg[123]-a(0[1-9]|10)\b

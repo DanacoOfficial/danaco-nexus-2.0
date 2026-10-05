@@ -7,8 +7,8 @@ from nexus_app_contract.schemas import contracts_dir
 from nexus_app_contract.targets import RegistryError, build_targets, validate_targets
 
 CONTRACTS = contracts_dir()
-REGISTRY = json.loads((CONTRACTS / "przyklady" / "apps.json").read_text("utf-8"))
-FREE_WITHOUT_AI = json.loads((CONTRACTS / "free-bez-ai.json").read_text("utf-8"))
+REGISTRY = json.loads((CONTRACTS / "examples" / "apps.json").read_text("utf-8"))
+FREE_WITHOUT_AI = json.loads((CONTRACTS / "free-without-ai.json").read_text("utf-8"))
 PREMIUM_IDS = [
     "agent",
     "ai",
@@ -66,7 +66,7 @@ def test_prefiksy_api_zgodne_z_lista_free_bez_ai():
 
 
 def test_plik_wzorcowy_zgodny_z_generatorem():
-    stored = json.loads((CONTRACTS / "przyklady" / "premium-targets.json").read_text("utf-8"))
+    stored = json.loads((CONTRACTS / "examples" / "premium-targets.json").read_text("utf-8"))
     assert stored == build_targets(REGISTRY)
 
 

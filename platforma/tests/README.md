@@ -1,7 +1,7 @@
 # nexus-platform/tests
 
 ## Cel
-Testy przekrojowe: contract, e2e, integration, vectors, visual.
+Testy przekrojowe: contract, e2e, integration, vectors, visual; testy rejestru składników i rendererów z `apps/services/`, wzorców renderu serwera ns341156 oraz sekretów i instalatora serwera z `apps/server/` (dawny katalog `testy/`).
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
@@ -11,6 +11,28 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
 | `contract/` | testy plików z `contracts/` (katalog błędów, schematy i rejestr zdarzeń, trasy, listy) | krok `platforma.K01` | tak |
+| `paths.py` | ścieżki i wartości wspólne testów | krok `platforma.E10` | tak |
+| `test_registry.py` | rejestr: 26 składników, konwencja środowisk, porty, UID, nazwy, limity, `OnFailure` | krok `platforma.E10` | tak |
+| `test_registry_functions.py` | funkcje modułu `apps/services/registry.py` | krok `platforma.E10` | tak |
+| `test_render.py` | render ns341156 równy wzorcom | krok `platforma.E10` | tak |
+| `test_render_command.py` | polecenie `python -m services.render` | krok `platforma.E10` | tak |
+| `test_values.py`, `test_values_templates.py` | plik wartości serwera i zgodność symboli szablonów | krok `platforma.E10` | tak |
+| `test_units_renderer.py`, `test_units_layout.py`, `test_units_paths.py`, `test_units_staging.py` | renderer jednostek i układ wyrenderowanych jednostek | krok `platforma.E10` | tak |
+| `test_configs_renderer.py`, `test_configs_reference.py` | renderer plików usług i ich wzorce | krok `platforma.E10` | tak |
+| `test_secrets.py` | zapis atomowy, `umask 077`, filtr znaków, `zaloz`, `rotuj`, `--generuj` | krok `platforma.E16` | tak |
+| `test_secrets_manifest.py`, `test_secrets_check.py`, `test_secrets_migrate.py`, `test_secrets_credentials.py` | manifest, kontrola `sekrety`, przeniesienie z `produkcja/konfiguracja`, `LoadCredential` | krok `platforma.E16` | tak |
+| `archives.py` | składanie archiwów i pliku blokady w testach instalatora | krok `platforma.E11` | tak |
+| `test_programs_lock.py` | `programs.lock.json`: 64-znakowe sumy, adresy HTTPS, walidacja wpisów, odmowa przed rozpakowaniem | krok `platforma.E11` | tak |
+| `test_install.py` | instalator programów: suma przed rozpakowaniem, instalacja atomowa, pobieranie | krok `platforma.E11` | tak |
+| `test_archive.py` | rozpakowanie tar i zip, odmowa ścieżek i dowiązań spoza celu | krok `platforma.E11` | tak |
+| `test_program_checksums.py` | kontrola sum zainstalowanych programów | krok `platforma.E11` | tak |
+| `test_accounts.py` | plan kont i grup z rejestru, polecenia, rozbieżności | krok `platforma.E11` | tak |
+| `test_system_settings.py` | tmpfiles.d gniazd, sysctl, polecenia `konta` i `ustawienia` | krok `platforma.E11` | tak |
+| `test_valkey_acl.py` | użytkownicy ACL z rejestru, prefiksy, skróty haseł, kontrola `valkey acl` | krok `platforma.E13` | tak |
+| `test_valkey_acl_command.py` | polecenie `python -m server.valkey_acl` i konfiguracja instancji z plików wartości | krok `platforma.E13` | tak |
+| `test_valkey_instance.py` | prawdziwy `valkey-server` z `users.acl`: `NOAUTH`, `NOPERM`, `ACL LOAD` (pomijany bez `valkey-server` w PATH) | krok `platforma.E13` | tak |
+| `test_pipeline_accounts.py` | konta i grupy potoku, sudoers `danaco-nexus-pipeline`, tabela nftables runnerów, polecenie `potok` instalatora | krok `platforma.E29` | tak |
+| `reference/` | wzorce renderu serwera ns341156 | krok `platforma.E10` | tak |
 
 
 ## Sprzątanie

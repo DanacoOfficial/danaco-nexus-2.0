@@ -7,8 +7,8 @@ from jsonschema import Draft202012Validator
 
 from nexus_app_contract.schemas import load_schema
 
-REGISTRY_SCHEMA_PATH = "rejestr-aplikacji.schema.json"
-TARGETS_SCHEMA_PATH = "rozszerzenia/premium-targets.schema.json"
+REGISTRY_SCHEMA_PATH = "app-registry.schema.json"
+TARGETS_SCHEMA_PATH = "extensions/premium-targets.schema.json"
 AGENT_ID = "agent"
 
 

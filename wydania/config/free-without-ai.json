@@ -1,0 +1,60 @@
+{
+ "schema": "https://danaco-nexus.pl/schematy/free-bez-ai/1.json",
+ "version": 1,
+ "applies_to": {"layer_not": "premium"},
+ "packages": {
+  "python": [
+   "anthropic",
+   "openai",
+   "google-generativeai",
+   "google-genai",
+   "mistralai",
+   "cohere",
+   "ollama",
+   "litellm",
+   "langchain",
+   "langchain-*",
+   "llama-index",
+   "llama-index-*",
+   "fastembed",
+   "qdrant-client",
+   "claude-agent-sdk"
+  ],
+  "npm": [
+   "@anthropic-ai/*",
+   "openai",
+   "@google/genai",
+   "@google/generative-ai",
+   "@mistralai/*",
+   "cohere-ai",
+   "ollama",
+   "langchain",
+   "@langchain/*",
+   "llamaindex",
+   "@qdrant/*",
+   "@nexus/agent-*",
+   "@nexus/sse-client"
+  ],
+  "derived": "packages published from repositories with layer = premium (read from rejestr/pakiety/wydane.jsonl)"
+ },
+ "layer3": {
+  "hosts": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"],
+  "path_prefixes": [
+   "/api/agent/v1",
+   "/api/ai/v1",
+   "/api/memory/v1",
+   "/api/workspace/v1",
+   "/api/builder/v1",
+   "/api/studio/v1",
+   "/api/video/v1",
+   "/api/audio/v1",
+   "/api/agents/v1",
+   "/premium/"
+  ],
+  "ports": {
+   "from_component_registry": "apps/services/components.json",
+   "components": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"]
+  }
+ },
+ "exceptions": []
+}

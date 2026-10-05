@@ -22,6 +22,6 @@ build-backend = "hatchling.build"
 packages = ["src/nexus_app_contract"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"../../contracts/rozszerzenia/premium-extensions.schema.json" = "nexus_app_contract/data/rozszerzenia/premium-extensions.schema.json"
-"../../contracts/rozszerzenia/premium-targets.schema.json" = "nexus_app_contract/data/rozszerzenia/premium-targets.schema.json"
-"../../contracts/rejestr-aplikacji.schema.json" = "nexus_app_contract/data/rejestr-aplikacji.schema.json"
+"../../contracts/extensions/premium-extensions.schema.json" = "nexus_app_contract/data/extensions/premium-extensions.schema.json"
+"../../contracts/extensions/premium-targets.schema.json" = "nexus_app_contract/data/extensions/premium-targets.schema.json"
+"../../contracts/app-registry.schema.json" = "nexus_app_contract/data/app-registry.schema.json"

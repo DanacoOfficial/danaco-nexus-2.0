@@ -20,5 +20,5 @@ build-backend = "hatchling.build"
 packages = ["src/nexus_api_contracts"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"../../contracts/problemy.json" = "nexus_api_contracts/data/problemy.json"
-"../../contracts/zdarzenia" = "nexus_api_contracts/data/zdarzenia"
+"../../contracts/problems.json" = "nexus_api_contracts/data/problems.json"
+"../../contracts/events" = "nexus_api_contracts/data/events"

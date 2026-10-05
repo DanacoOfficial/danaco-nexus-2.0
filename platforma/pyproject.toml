@@ -27,13 +27,13 @@ nexus-app-contract = { workspace = true }
 members = ["packages/api-contracts-python", "packages/app-contract-python"]
 
 [tool.pytest.ini_options]
-pythonpath = [".", "potok", "testy"]
-testpaths = ["potok/tests", "testy", "tests", "packages/api-contracts-python/tests", "packages/app-contract-python/tests"]
+pythonpath = [".", "apps", "apps/pipeline", "tests"]
+testpaths = ["apps/pipeline/tests", "tests", "packages/api-contracts-python/tests", "packages/app-contract-python/tests"]
 addopts = "-ra --strict-markers"
 
 [tool.coverage.run]
 branch = true
-source = ["nexus_wydania", "serwer", "uslugi", "nexus_api_contracts", "nexus_app_contract"]
+source = ["nexus_releases", "server", "services", "nexus_api_contracts", "nexus_app_contract"]
 
 [tool.coverage.report]
 show_missing = true
@@ -42,15 +42,14 @@ fail_under = 90
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = [".", "potok", "potok/tests", "testy", "packages/api-contracts-python/src", "packages/api-contracts-python/tests", "packages/app-contract-python/src", "packages/app-contract-python/tests", "tests"]
+src = [".", "apps", "apps/pipeline", "apps/pipeline/tests", "packages/api-contracts-python/src", "packages/api-contracts-python/tests", "packages/app-contract-python/src", "packages/app-contract-python/tests", "tests"]
 
 [tool.ruff.lint]
 extend-select = ["C901", "PLR0915", "I", "S"]
 
 [tool.ruff.lint.per-file-ignores]
-"potok/tests/*" = ["S101", "S603", "S607"]
-"testy/*" = ["S101", "S603", "S607"]
-"tests/*" = ["S101"]
+"apps/pipeline/tests/*" = ["S101", "S603", "S607"]
+"tests/*" = ["S101", "S603", "S607"]
 "packages/*/tests/*" = ["S101"]
 
 [tool.ruff.lint.mccabe]

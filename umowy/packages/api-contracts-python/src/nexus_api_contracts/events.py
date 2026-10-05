@@ -1,4 +1,4 @@
-"""Koperta zdarzeń (zał. A.5): budowa, walidacja schematami z `contracts/zdarzenia/` i pola zakazane."""
+"""Koperta zdarzeń (zał. A.5): budowa, walidacja schematami z `contracts/events/` i pola zakazane."""
 
 import json
 import os
@@ -18,7 +18,7 @@ from nexus_api_contracts.contracts_data import contracts_dir, load_json
 
 _SCHEMA_FILE = re.compile(r"^(?P<type>[a-z][a-z0-9_.]*)\.v(?P<version>\d+)\.json$")
 ENVELOPE_SCHEMA = "envelope.schema.json"
-FORBIDDEN_FIELDS_FILE = "zdarzenia/forbidden-fields.json"
+FORBIDDEN_FIELDS_FILE = "events/forbidden-fields.json"
 
 
 def load_json_file(path: Path) -> dict[str, Any]:
@@ -117,7 +117,7 @@ class EventCatalog:
 
 @lru_cache(maxsize=1)
 def default_catalog() -> EventCatalog:
-    return EventCatalog(contracts_dir() / "zdarzenia")
+    return EventCatalog(contracts_dir() / "events")
 
 
 def _now() -> str:

@@ -37,7 +37,7 @@ export class EgressTargets {
 
   constructor(document: unknown) {
     const validate = new Ajv2020({ allErrors: true, strict: false }).compile(
-      loadJson("rozszerzenia/premium-targets.schema.json") as object,
+      loadJson("extensions/premium-targets.schema.json") as object,
     );
     if (!validate(document)) {
       const first = validate.errors?.[0];

@@ -7,8 +7,8 @@ const contracts = join(packageDir, "..", "..", "contracts");
 const target = join(packageDir, "data");
 
 mkdirSync(target, { recursive: true });
-cpSync(join(contracts, "problemy.json"), join(target, "problemy.json"));
-cpSync(join(contracts, "zdarzenia"), join(target, "zdarzenia"), {
+cpSync(join(contracts, "problems.json"), join(target, "problems.json"));
+cpSync(join(contracts, "events"), join(target, "events"), {
   recursive: true,
   filter: (source) => basename(source) !== "fixtures",
 });

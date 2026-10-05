@@ -6,7 +6,7 @@ from nexus_app_contract.premium import GuardMode, mode_from_environment
 from nexus_app_contract.premium.matcher import EgressTargets
 from nexus_app_contract.schemas import contracts_dir
 
-DOCUMENT = json.loads((contracts_dir() / "przyklady" / "premium-targets.json").read_text("utf-8"))
+DOCUMENT = json.loads((contracts_dir() / "examples" / "premium-targets.json").read_text("utf-8"))
 
 
 def targets_with_base_path():

@@ -11,7 +11,7 @@ from jsonschema.exceptions import ValidationError
 
 from nexus_app_contract.schemas import load_schema
 
-SCHEMA_PATH = "rozszerzenia/premium-extensions.schema.json"
+SCHEMA_PATH = "extensions/premium-extensions.schema.json"
 SPECIFICATION = "architektura-nexus.md zał. A.8"
 
 
