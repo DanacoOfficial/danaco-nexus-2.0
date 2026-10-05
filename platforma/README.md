@@ -1,6 +1,6 @@
 # nexus-platform
 
-Platforma: potok wydań, bramka, rejestr artefaktów, środowiska, kontrakty wspólne, panel operatora. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `nexus-platform/`.
+Platforma: potok wydań, bramka, rejestr artefaktów, środowiska, kontrakty wspólne, panel operatora. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `platform/nexus-platform/`.
 
 ## Cel
 Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-platforma.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-platforma.md`.
