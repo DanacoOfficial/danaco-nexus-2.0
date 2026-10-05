@@ -842,7 +842,7 @@ flowchart LR
 | Ścieżka | Zawartość |
 |---|---|
 | `/danaco-projects/nexus-home` | repozytorium główne z aplikacjami w osobnych katalogach najwyższego poziomu (`nexus-<id>/`, podmoduły git) — jedyne kopie robocze repozytoriów Nexus 2.0 (decyzja właściciela 04.10.2026); ścieżki usług, rejestru i katalogu pracy orkiestracji — w `/danaco-services` według decyzji w sesji przeprowadzki katalogów |
-| `/danaco/nexus/wykonanie/` | stan wykonania planu przez orkiestrację agentów: `stan/`, `dziennik/`, `drzewa/` (`plan-wykonawczy-nexus.md` rozdz. 4.7) |
+| `/danaco-projects/nexus-home/build/` | stan wykonania planu przez orkiestrację agentów: `stan/`, `dziennik/`, `drzewa/` (`plan-wykonawczy-nexus.md` rozdz. 4.7) |
 | `/danaco/nexus/rejestr/skladniki/<id>/wersje/<w>/pliki` | niezmienne artefakty |
 | `/danaco/nexus/rejestr/skladniki/<id>/kanaly/{przedsionek,wewnetrzna}` | kanały składnika z listą `*-poprzednie/1…5` |
 | `/danaco/nexus/rejestr/ekosystem/{wersje,kanaly/test,kanaly/produkcja}` | wersje ekosystemu z `registry/` i zamki kanałów |
