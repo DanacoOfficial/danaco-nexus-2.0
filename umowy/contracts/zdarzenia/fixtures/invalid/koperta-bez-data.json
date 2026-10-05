@@ -1,0 +1,9 @@
+{
+ "id": "0192f3a4-5b6c-7d8e-9f00-112233445566",
+ "type": "billing.entitlements.changed",
+ "data_version": 1,
+ "source": "nexus-billing/webhooks",
+ "subject": "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b",
+ "time": "2026-10-03T21:15:04Z",
+ "request_id": "a3c1e2d4-5f60-4718-8a9b-0c1d2e3f4a5b"
+}

@@ -12,6 +12,8 @@ Wydawcy i odbiorcy zdarzeń (biblioteki `nexus-api-contracts` i `@nexus/api-cont
 | `README.md` | opis katalogu | krok `platforma.K01` | tak |
 | `envelope.schema.json` | wspólna koperta (8 pól) | krok `platforma.K01` | tak |
 | `forbidden-fields.json` | nazwy pól zakazanych w `data` i wyjątki per typ | krok `platforma.K01` | tak |
+| `registry.schema.json` | schemat pliku `registry.json` (grupy konsumentów i wpisy typów, `solutions/04-r04.md` rozdz. 5.9) | krok `r04.R01` | tak |
+| `fixtures/` | pliki `valid/` i `invalid/` dla koperty i rejestru, sprawdzane przez `pytest` i `ajv` | krok `r04.R01` | tak |
 | `<typ>.v1.json` (58 plików) | schemat koperty typu z przykładem | krok `platforma.K01` | tak |
 
 ## Sprzątanie

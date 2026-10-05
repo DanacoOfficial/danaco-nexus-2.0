@@ -1,0 +1,7 @@
+{
+ "schema_version": 1,
+ "groups": {
+  "home.notifier": "home"
+ },
+ "types": []
+}

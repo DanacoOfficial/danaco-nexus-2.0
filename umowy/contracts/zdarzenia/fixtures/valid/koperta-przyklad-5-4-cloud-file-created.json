@@ -1,0 +1,17 @@
+{
+ "id": "0192f4c3-7a10-7c2e-9b41-6d3f2a8e1c05",
+ "type": "cloud.file.created",
+ "source": "nexus-cloud/worker",
+ "subject": "3b9d6f0e-1f7c-4c55-a0d2-9c1e7b5a4f21",
+ "time": "2026-10-03T18:40:12.481Z",
+ "data_version": 1,
+ "request_id": null,
+ "data": {
+  "object_id": "48211",
+  "node_type": "file",
+  "size_bytes": 48211,
+  "mime_type": "image/jpeg",
+  "parent_id": "3310",
+  "etag": "6512ab"
+ }
+}
