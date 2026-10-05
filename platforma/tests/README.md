@@ -33,6 +33,11 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `test_valkey_acl.py` | użytkownicy ACL z rejestru, prefiksy, skróty haseł, kontrola `valkey acl` | krok `platforma.E13` | tak |
 | `test_valkey_acl_command.py` | polecenie `python -m server.valkey_acl` i konfiguracja instancji z plików wartości | krok `platforma.E13` | tak |
 | `test_valkey_instance.py` | prawdziwy `valkey-server` z `users.acl`: `NOAUTH`, `NOPERM`, `ACL LOAD` (pomijany bez `valkey-server` w PATH) | krok `platforma.E13` | tak |
+| `qdrant_helpers.py` | uruchamianie prawdziwych instancji Qdranta z szablonu `qdrant-ecosystem` w testach | krok `platforma.E14` | tak |
+| `test_qdrant_tokens.py` | klucz administratora, JWT, prefiksy i wybór kolekcji tokenu, polecenie `key create` | krok `platforma.E14` | tak |
+| `test_qdrant_instance.py` | dwie prawdziwe instancje Qdranta (`production`, `staging`): 401 bez klucza, tokeny `memory`, 403 na obcych kolekcjach, kontrola `qdrant` (pomijany bez programu `qdrant`) | krok `platforma.E14` | tak |
+| `test_qdrant_check.py` | ustalenia kontroli `qdrant` na prawdziwej instancji: zakres i termin tokenu, prawa i poprawność klucza, druga instancja przyjmująca token albo niedostępna | krok `platforma.E14` | tak |
+| `test_ecosystem_units.py` | jednostki `danaco-nexus-qdrant-staging` i `danaco-nexus-valkey-staging` oraz konfiguracja Qdranta: render, limity, utwardzenie, spójność wartości | krok `platforma.E14` | tak |
 | `sandbox_cluster.py` | prawdziwy klaster PostgreSQL 18 na gnieździe w katalogu tymczasowym (pomijany bez programów PostgreSQL) | krok `platforma.E12` | tak |
 | `test_database_access.py` | klastry, nazwy ról i baz z rejestru (tabela 5.1.1), `pg_hba` i `pg_ident` | krok `platforma.E12` | tak |
 | `test_database_sql.py` | zakładanie ról i baz na klastrze próbnym: odmowy `pg_hba`, prawa DML i DDL | krok `platforma.E12` | tak |

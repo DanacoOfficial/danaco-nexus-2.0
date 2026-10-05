@@ -1,0 +1,37 @@
+[Unit]
+Description=Danaco Nexus 2.0 — Qdrant, instancja staging (127.0.0.1:@QDRANT_HTTP_PORT@)
+OnFailure=danaco-powiadom@%n.service
+After=network.target
+RequiresMountsFor=@MOUNT_ROOT@ @QDRANT_PROGRAM_DIR@
+
+[Service]
+Type=simple
+User=@SERVICE_USER@
+Group=@SERVICE_GROUP@
+UMask=0077
+WorkingDirectory=@QDRANT_DATA@
+# Klucz administratora trafia do procesu tylko przez poświadczenie jednostki, nie przez plik konfiguracji
+# ani argumenty. Bez pliku klucza jednostka nie wstaje, zamiast ruszyć bez uwierzytelnienia.
+LoadCredential=qdrant-api-key:@QDRANT_KEY_FILE@
+ExecStart=/bin/sh -c 'QDRANT__SERVICE__API_KEY="$$(cat "$$CREDENTIALS_DIRECTORY/qdrant-api-key")" exec @QDRANT_PROGRAM_DIR@/qdrant --config-path @QDRANT_CONFIG@'
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+MemoryHigh=1G
+MemoryMax=2G
+MemorySwapMax=0
+CPUWeight=512
+TasksMax=512
+OOMPolicy=continue
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=@QDRANT_DATA@
+
+[Install]
+WantedBy=multi-user.target

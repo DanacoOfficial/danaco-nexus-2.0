@@ -15,6 +15,8 @@ Szablony jednostek systemd serwera ns341156 (monolit Nexus AI i usługi wspólne
 | `danaco-nexus.target.template` | cel uruchamiający usługi Nexusa | krok `platforma.E10` | tak |
 | `danaco-powiadom@.service.template` | powiadomienie e-mail o awarii jednostki | krok `platforma.E10` | tak |
 | `valkey-ecosystem/` | szablon konfiguracji instancji Valkey z plikiem ACL (ekosystem Nexus 2.0) | krok `platforma.E13` | tak |
+| `qdrant-ecosystem/` | szablon konfiguracji instancji Qdrant z `jwt_rbac: true` (ekosystem Nexus 2.0) | krok `platforma.E14` | tak |
+| `ecosystem-units/` | jednostki `danaco-nexus-qdrant-staging` i `danaco-nexus-valkey-staging` (ekosystem Nexus 2.0) | krok `platforma.E14` | tak |
 | `postgres-staging/` | szablon jednostki klastra PostgreSQL przedsionków (port 5434) | krok `platforma.E12` | tak |
 | `configs/` | szablony plików usług (symbole `{{NAZWA}}`) | krok `platforma.E10` | tak |
 
