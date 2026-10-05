@@ -1,0 +1,36 @@
+"""Narzędzia testów szyny: publikacja przez outbox i oczekiwanie na warunek."""
+
+import asyncio
+import time
+from collections.abc import Awaitable, Callable
+from typing import Any
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+from nexus_events.outbox import Outbox
+
+
+def session_factory(database_url: str) -> async_sessionmaker[AsyncSession]:
+    return async_sessionmaker(create_async_engine(database_url), expire_on_commit=False)
+
+
+async def publish_to_outbox(
+    sessions: async_sessionmaker[AsyncSession],
+    envelopes: list[dict[str, Any]],
+    environment: str = "produkcja",
+) -> None:
+    outbox = Outbox(environment)
+    async with sessions() as session, session.begin():
+        for envelope in envelopes:
+            await outbox.add(session, envelope)
+
+
+async def wait_for(
+    condition: Callable[[], Awaitable[bool]], timeout: float = 10.0, interval: float = 0.05
+) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if await condition():
+            return
+        await asyncio.sleep(interval)
+    raise AssertionError(f"warunek niespełniony w {timeout} s")

@@ -13,6 +13,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `api-contracts-python/` | pakiet `nexus-api-contracts` | krok `platforma.K01` | tak |
 | `api-contracts-ts/` | pakiet `@nexus/api-contracts` | krok `platforma.K01` | tak |
 | `app-contract-python/` | pakiet `nexus-app-contract` i polecenie `nexus-contract` (kontrakt aplikacji Free) | krok `r04.K01` | tak |
+| `events-python/` | pakiet `nexus-events` i polecenie `nexus-events` (szyna zdarzeń) | krok `r04.R04` | tak |
 | `app-contract-ts/` | pakiet `@nexus/app-contract` (strażnik wyjścia HTTP warstwy 5) | krok `r04.K05` | tak |
 | `repository-template/` | szkielet repozytoriów Nexusa (pliki `.tmpl`) dla `nexus-releases repository create` | krok `platforma.W06` | tak |
 

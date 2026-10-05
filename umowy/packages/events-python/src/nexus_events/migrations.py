@@ -1,0 +1,32 @@
+"""Migracja Alembic tabeli `account_lifecycle_runs` (uzupełnia `nexus_api_contracts.outbox_migration`)."""
+
+from typing import Any
+
+SCHEMA = "app"
+
+
+def upgrade(op: Any, schema: str = SCHEMA) -> None:
+    import sqlalchemy as sa
+    from sqlalchemy.dialects import postgresql
+
+    op.create_table(
+        "account_lifecycle_runs",
+        sa.Column("deletion_id", postgresql.UUID(as_uuid=False), primary_key=True),
+        sa.Column("subject", postgresql.UUID(as_uuid=False), nullable=False),
+        sa.Column("status", sa.Text(), nullable=False),
+        sa.Column("counts", postgresql.JSONB(), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
+        sa.CheckConstraint(
+            "status IN ('deleted', 'receipt_sent')", name="account_lifecycle_runs_status"
+        ),
+        schema=schema,
+    )
+
+
+def downgrade(op: Any, schema: str = SCHEMA) -> None:
+    op.drop_table("account_lifecycle_runs", schema=schema)
