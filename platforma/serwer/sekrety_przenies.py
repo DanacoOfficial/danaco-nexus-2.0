@@ -48,7 +48,8 @@ def _cele(rejestr: list[dict[str, Any]], srodowisko: str, nazwa: str) -> tuple[S
 
 
 def _przenies(zrodlo: Path, cele: Iterable[Sekret], korzen: Path) -> None:
-    tresc = zrodlo.read_text(encoding="utf-8", newline="")
+    with open(zrodlo, encoding="utf-8", newline="") as plik:
+        tresc = plik.read()
     skrot = _skrot(zrodlo)
     zapisane = []
     for cel in cele:
