@@ -14,6 +14,8 @@ export UV_PROJECT_ENVIRONMENT=$VENV
 {
   [ -f pyproject.toml ] && uv sync -q --frozen --all-groups
   [ -f pnpm-lock.yaml ] && pnpm install --frozen-lockfile --silent
+  # pakiety przestrzeni roboczej muszą być zbudowane, zanim kontrole typów zobaczą ich deklaracje
+  [ -f pnpm-workspace.yaml ] && pnpm -r --if-present --silent build
 } > "$LOG/przygotowanie.txt" 2>&1
 PRZYG=$?
 export PATH=$VENV/bin:$DRZEWO/node_modules/.bin:$B/venvs/gate-tool/bin:$PATH
