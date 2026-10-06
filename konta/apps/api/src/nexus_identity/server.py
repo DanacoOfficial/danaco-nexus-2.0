@@ -1,0 +1,59 @@
+"""Uruchomienie kilku nasłuchów HTTP w jednym procesie ze wspólnym zamknięciem na sygnał."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import signal
+from collections.abc import Callable, Iterator
+
+import uvicorn
+
+from .app import Listener
+from .config import BIND_HOST
+from .health import HealthRegistry
+
+
+class _Server(uvicorn.Server):
+    """Zamknięciem sterują sygnały przechwycone w `serve`, nie pojedynczy serwer."""
+
+    @contextlib.contextmanager
+    def capture_signals(self) -> Iterator[None]:
+        yield
+
+
+def _servers(listeners: list[Listener], log_level: str) -> list[_Server]:
+    return [
+        _Server(
+            uvicorn.Config(
+                listener.app,
+                host=BIND_HOST,
+                port=listener.port,
+                log_config=None,
+                log_level=log_level.lower(),
+                access_log=False,
+            )
+        )
+        for listener in listeners
+    ]
+
+
+def stop_on_signals(on_stop: Callable[[], None]) -> None:
+    loop = asyncio.get_running_loop()
+    for number in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(number, on_stop)
+
+
+async def serve(listeners: list[Listener], health: HealthRegistry, log_level: str) -> None:
+    servers = _servers(listeners, log_level)
+
+    def stop() -> None:
+        for server in servers:
+            server.should_exit = True
+
+    stop_on_signals(stop)
+    await health.start()
+    try:
+        await asyncio.gather(*(server.serve() for server in servers))
+    finally:
+        await health.stop()

@@ -1,0 +1,19 @@
+# nexus-identity/tests
+
+## Cel
+Testy przekrojowe repozytorium: `contract/`, `e2e/`, `integration/`, `vectors/`. Testy jednostkowe leżą przy kodzie w `apps/*` i `packages/*`.
+
+## Kto korzysta
+Autorzy składnika, bramka.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
+| `support/` | tymczasowy klaster PostgreSQL, serwer Valkey i ustawienia testowe | krok `tozsamosc.01` | tak |
+| `integration/` | kontrole zależności, migracje i procesy uruchomione na prawdziwych usługach | krok `tozsamosc.01` | tak |
+| `deploy/` | kontrola jednostek systemd | krok `tozsamosc.01` | tak |
+| `test_*.py` | testy szkieletu: trasy health, metryki, błędy, ustawienia, kontrole, procesy | krok `tozsamosc.01` | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.
