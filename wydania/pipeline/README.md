@@ -26,7 +26,9 @@ Potok `nexus-platform` (polecenia przedsionka, promocji i cofnięcia), panel ope
 | `nexus_releases/gate/checks/template_files.py` | kontrola 2 bramki: `repository check` na klonie repozytorium | krok `platforma.W06` | tak |
 | `nexus_releases/manifest.py` | manifest wersji `nexus-release-manifest/1` (schemat bez pól dodatkowych, walidacja, nazwa wersji) | krok `platforma.W07` | tak |
 | `nexus_releases/archive.py` | archiwum `tar` + `zstd` przesyłki | krok `platforma.W07` | tak |
-| `nexus_releases/artifact_files.py`, `artifact_manifest.py`, `artifact_packages.py` | `artifact build`: pliki składnika, blokady, `requirements.lock`, SBOM, pakiety `[[packages]]`, składanie manifestu z raportu bramki | krok `platforma.W07` | tak |
+| `nexus_releases/artifact.py`, `artifact_files.py`, `artifact_manifest.py`, `artifact_packages.py` | `artifact build`: pliki składnika, blokady, `requirements.lock`, SBOM, pakiety `[[packages]]`, składanie manifestu z raportu bramki | krok `platforma.W07` | tak |
+| `nexus_releases/submission.py` | sumy przesyłki i przeniesienie `work/` do `ready/` | krok `platforma.W07` | tak |
+| `nexus_releases/github.py`, `signing.py` | `gh api` tokenem do odczytu i podpis `cosign` | krok `platforma.W07` | tak |
 | `tests/release/` | testy artefaktu i przyjęcia | krok `platforma.W07` | tak |
 | `tests/` | testy pytest pakietu | krok `platforma.W03`, `platforma.W17` | tak |
 | `tests/repository/` | testy szkieletu: rejestr, szablon, kontrola, polecenia, pierwszy PR repozytorium próbnego `trial` z pełną bramką | krok `platforma.W06` | tak |
@@ -37,6 +39,11 @@ Potok `nexus-platform` (polecenia przedsionka, promocji i cofnięcia), panel ope
 - Polecenie: `python -m nexus_releases --releases <katalog> --locks <katalog> --component <id> set|rollback|versions|prune|check` (zamiast `--component` także `--ecosystem`; katalogi także ze zmiennych `NEXUS_RELEASES_DIR` i `NEXUS_LOCKS_DIR`; `prune --keep-latest N --execute`; `--all check [--json]` kontroluje wszystkie składniki i ekosystem, kod 1 przy rozbieżności). Opis rejestru i kontroli: `docs/releases-registry.md`.
 - Układ w katalogu wydań: `apps/<id>/versions/<wersja>/files/`, `apps/<id>/channels/{staging,internal}` i `<kanał>-previous/<n>`; ekosystem: wersje w `ecosystem/<wersja>/`, kanały `test` i `production` w `channels/`. Blokady: `<locks>/staging/<id>.lock` składnika i `<locks>/<kanał>.lock` ekosystemu. Polecenie kosza ze zmiennej `NEXUS_TRASH_RM`.
 - Ścieżki wydań i blokad są parametrami (na serwerze `/danaco-projects/nexus-home/releases` i `/danaco-projects/nexus-home/pipeline/locks`); pakiet nie zakłada miejsca na dysku.
+
+## Artefakt i przyjęcie
+- `nexus-releases artifact build --report <gate-report.json> [--directory <repozytorium>] [--incoming <skrzynka>] [--published <wykaz>]` z czystego, zatwierdzonego drzewa składa przesyłkę `incoming/work/<repozytorium>--<wersja>/` (`artifact.tar.zst`, `manifest.json`, `sbom.cdx.json`, `gate-report.json`, `SHA256SUMS`, przy `[[packages]]` także `packages/`) i przenosi ją `rename(2)` do `incoming/ready/`. Raport musi pochodzić z `nexus-releases gate --event push` na tym samym commicie (pole `commit` raportu), być zielony, nie być podglądem i mieć kontrole 3, 5, 16, 17, 25 i 26. Wersja to `RRRRMMDD-GGMMSS-<commit 8>` z czasu budowy w UTC. Archiwum jest deterministyczne: te same pliki i ten sam czas commita dają te same bajty.
+- Deklaracja w `nexus-release.toml` (sekcje opcjonalne): `[build] command|include`, `[contracts.provides]` i `[contracts.requires]`, `[smoke] health|login|probes|legacy_health`, `[[migrations]] database|id|phase|file`, `rollback_floor`, `[[packages]] ecosystem|path`, `[accessibility] paths`, `[registry_files]`, `[inputs]`, `content_only`, `client_version`.
+- Publikacja pakietów `[[packages]]` w rejestrach npm i Python należy do kroku `platforma.W18`; przyjęcie sprawdza tylko pliki i sumy pakietów.
 
 ## Szkielet repozytorium
 - `nexus-releases repository create <id> [--directory <katalog>] [--no-remote]` renderuje `packages/repository-template/files` dla wpisu z `config/repositories.toml`, zakłada blokady `uv.lock` i `pnpm-lock.yaml`, zatwierdza pierwszy commit na `main` i wywołuje `gh repo create DanacoGroup/<repozytorium> --private --source . --push`. Id `trial` zakłada repozytorium próbne tylko lokalnie.
