@@ -18,6 +18,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `problem-help.json` | teksty stron `/problemy/<typ>` (`help_title`, `help_action`), przejmowane przez pola kontraktu platformy | witryna.09 | tak |
 | `help-categories.json` | kategorie pomocy poza aplikacjami z `products.json` (konto, płatności, usługi Premium) | witryna.09 | tak |
 | `legal-content.json` | źródło treści dokumentów prawnych (`document`, `version`, `effective_from`, `content`); strony `/prywatnosc`, `/regulamin`, `/cookies` i API Nexus Home | witryna.11 | tak |
+| `agent-tools.json` | katalog narzędzi Agenta Nexus dla `/premium/agent/narzedzia` (eksport rejestru, do czasu repozytorium `nexus-agent` kopia z katalogu narzędzi Nexusa 1.0) | witryna.08 | tak |
+| `agent-tools.schema.json` | schemat katalogu narzędzi | witryna.08 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

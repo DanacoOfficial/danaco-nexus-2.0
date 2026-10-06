@@ -21,6 +21,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `search-index.js` | indeks wyszukiwarki z eksportu treści | witryna.09 | tak |
 | `markdown.js` | render treści dokumentów prawnych (akapity, listy, tabele) na HTML | witryna.11 | tak |
 | `legal.js` | dostęp do `legal-content.json` i mapy dokumentów prawnych | witryna.11 | tak |
+| `media.js` | adresy i lista plików mediów filmów (wideo, plakat, napisy) | witryna.08 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

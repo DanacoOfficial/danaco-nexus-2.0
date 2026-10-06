@@ -16,9 +16,10 @@
     "check:registry": "node tools/checks/registry.mjs",
     "check:free-without-ai": "node tools/checks/free-without-ai.mjs",
     "check:language": "node tools/checks/language.mjs",
+    "check:media": "node tools/checks/media.mjs",
     "check:build": "node tools/checks/build-checks.mjs",
     "check:release": "node tools/checks/release-check.mjs",
-    "check:content": "pnpm run check:data-schema && pnpm run check:registry && pnpm run check:free-without-ai && pnpm run check:language"
+    "check:content": "pnpm run check:data-schema && pnpm run check:registry && pnpm run check:free-without-ai && pnpm run check:language && pnpm run check:media"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

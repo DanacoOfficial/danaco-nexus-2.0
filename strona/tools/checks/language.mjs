@@ -1,6 +1,6 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectStrings, isCustomerText, legalContentPath, productsPath, readJson } from "./shared.mjs";
+import { agentToolsPath, collectStrings, isCustomerText, legalContentPath, productsPath, readJson } from "./shared.mjs";
 
 const LANGUAGETOOL_URL = process.env.LANGUAGETOOL_URL ?? "http://127.0.0.1:8010";
 const CHUNK_CHARS = 12000;
@@ -30,7 +30,7 @@ function legalTexts() {
 }
 
 const problemHelpPath = join(dirname(productsPath), "problem-help.json");
-const texts = [...collectStrings(readJson(productsPath)), ...collectStrings(readJson(problemHelpPath), "problem-help")].filter(({ path }) => isCustomerText(path)).concat(legalTexts());
+const texts = [...collectStrings(readJson(productsPath)), ...collectStrings(readJson(problemHelpPath), "problem-help"), ...collectStrings(readJson(agentToolsPath), "narzedzia-agenta")].filter(({ path }) => isCustomerText(path)).concat(legalTexts());
 const remarks = [];
 
 for (const { path, text } of texts) {

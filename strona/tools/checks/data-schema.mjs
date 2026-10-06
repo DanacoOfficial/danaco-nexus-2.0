@@ -1,15 +1,25 @@
 import Ajv2020 from "ajv/dist/2020.js";
-import { productsPath, schemaPath, readJson } from "./shared.mjs";
+import { agentToolsPath, agentToolsSchemaPath, productsPath, readJson, schemaPath } from "./shared.mjs";
 
 const ajv = new Ajv2020({ allErrors: true, strict: true });
-const validate = ajv.compile(readJson(schemaPath));
+const targets = [
+  { name: "products.json", schema: schemaPath, data: productsPath },
+  { name: "agent-tools.json", schema: agentToolsSchemaPath, data: agentToolsPath },
+];
 
-if (validate(readJson(productsPath))) {
-  console.log("data-schema: products.json zgodny ze schematem, 0 błędów");
-} else {
-  for (const error of validate.errors) {
-    console.error(`data-schema: ${error.instancePath || "/"} ${error.message} ${JSON.stringify(error.params)}`);
+let failures = 0;
+for (const target of targets) {
+  const validate = ajv.compile(readJson(target.schema));
+  if (validate(readJson(target.data))) {
+    console.log(`data-schema: ${target.name} zgodny ze schematem, 0 błędów`);
+    continue;
   }
-  console.error(`data-schema: ${validate.errors.length} błędów`);
+  for (const error of validate.errors) {
+    console.error(`data-schema: ${target.name} ${error.instancePath || "/"} ${error.message} ${JSON.stringify(error.params)}`);
+  }
+  failures += validate.errors.length;
+}
+if (failures) {
+  console.error(`data-schema: ${failures} błędów`);
   process.exit(1);
 }

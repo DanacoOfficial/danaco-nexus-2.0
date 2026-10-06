@@ -15,6 +15,7 @@ Kontrole bramki (`tools/checks`) i budowa witryny.
 | `app-registry.json` | rejestr aplikacji z ekosystemu | potok | nie |
 | `content.json` | eksport treści `version: 2` z modułu pomocy (przed jego publikacją: adapter z migawki portalu) | potok albo `tools/content/prepare-inputs.mjs` | nie |
 | `problems.json` | katalog typów problemów z nexus-platform | potok albo `tools/content/prepare-inputs.mjs` | nie |
+| `media/` | katalog mediów witryny (film, kampania, ruch, znak) z manifestem sum `deploy/media.json`; publikowany do `public/media` przez `tools/media/publish.mjs` | krok dostarczania | nie |
 
 ## Sprzątanie
 Zawartość zarządzana przez potok; pliki poza gitem.

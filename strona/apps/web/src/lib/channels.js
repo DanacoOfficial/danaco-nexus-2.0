@@ -2,7 +2,7 @@ import site from "../data/site.json" with { type: "json" };
 import sitemap from "../data/sitemap.json" with { type: "json" };
 import { SITE_URL, urls } from "./stage.js";
 import { absoluteUrl } from "./urls.js";
-import { freeApps } from "./products.js";
+import { entryPath, freeApps, premiumServices } from "./products.js";
 import { allItems, helpCategories, isIndexable } from "./content.js";
 import { problemTypes } from "./problems.js";
 
@@ -10,6 +10,7 @@ const escapeXml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&
 
 const dynamicPages = () => [
   ...freeApps.map((app) => ({ path: `/aplikacje/${app.id}`, priority: "0.8", changeFrequency: "monthly", previous: [] })),
+  ...premiumServices.map((service) => ({ path: entryPath(service), priority: "0.8", changeFrequency: "monthly", previous: sitemap.previousPaths[entryPath(service)] ?? [] })),
   ...helpCategories().map((category) => ({ path: category.path, priority: "0.7", changeFrequency: "weekly", previous: [] })),
   ...allItems().map((entry) => ({ path: entry.path, priority: "0.7", changeFrequency: "monthly", lastmod: entry.updatedAt, previous: entry.formerUrls, sitemap: isIndexable(entry) })),
   ...problemTypes().map((problem) => ({ path: problem.path, priority: "0.2", changeFrequency: "yearly", previous: [], sitemap: false })),

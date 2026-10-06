@@ -26,3 +26,14 @@ export function signupUrl({ page, app }) {
   query.set("source", source);
   return `${urls.home}${HOME_LOGIN_PATH}?${query}`;
 }
+
+/** Wybór Premium: ta sama trasa, plan premium; kod planu (tier) dojdzie z cennika po przejęciu go z nexus-billing. */
+export function premiumUrl({ page, app }) {
+  const source = signupSource(page);
+  if (!SOURCE_PATTERN.test(source)) throw new Error(`Niepoprawny parametr source: ${source}`);
+  if (app && !findEntry(app)) throw new Error(`Nieznana usługa w parametrze app: ${app}`);
+  const query = new URLSearchParams({ screen: "register", plan: "premium" });
+  if (app) query.set("app", app);
+  query.set("source", source);
+  return `${urls.home}${HOME_LOGIN_PATH}?${query}`;
+}

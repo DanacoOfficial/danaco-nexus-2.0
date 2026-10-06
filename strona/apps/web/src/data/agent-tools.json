@@ -1,0 +1,568 @@
+{
+  "wersja": 1,
+  "liczbaProgramow": 1117,
+  "dziedziny": [
+    {
+      "id": "projekt",
+      "tytul": "Projektowanie grafiki",
+      "opis": "Logo, plakat, ulotka, ikona, baner i post powstają od zera, w rozmowie. Dostajesz plik wektorowy do dalszej edycji i PDF gotowy do druku.",
+      "narzedzia": [
+        {
+          "id": "program-grafika-wektorowa",
+          "nazwa": "Zaprojektuj grafikę",
+          "opis": "Logo, znak, plakat, ulotka i wizytówka powstają jako grafika wektorowa do dalszej edycji i druku.",
+          "przyklad": "Zaprojektuj logo dla mojej firmy – znak i nazwa, wersja do druku."
+        },
+        {
+          "id": "program-obraz-z-opisu",
+          "nazwa": "Wygeneruj obraz z opisu",
+          "opis": "Zdjęcie produktu, scena, tło albo ilustracja powstają z opisu, w kilku wariantach do wyboru.",
+          "przyklad": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle – trzy wersje."
+        },
+        {
+          "id": "program-diagram",
+          "nazwa": "Narysuj diagram",
+          "opis": "Schemat procesu, struktura firmy albo architektura systemu powstaje z opisu jako plik wektorowy.",
+          "przyklad": "Narysuj schemat obiegu faktury w naszej firmie."
+        },
+        {
+          "id": "program-druk",
+          "nazwa": "Plik dla drukarni",
+          "opis": "PDF do druku dostaje profil CMYK, spady i kontrolę krojów oraz rozdzielczości.",
+          "przyklad": "Przygotuj tę ulotkę dla drukarni: papier powlekany, spad 3 mm."
+        },
+        {
+          "id": "icon_find",
+          "nazwa": "Znajdź ikonę",
+          "opis": "Znajduje gotową ikonę i wstawia ją do projektu albo do strony.",
+          "przyklad": "Wstaw tu ikonę koperty w tym samym stylu co reszta."
+        },
+        {
+          "id": "asset_library",
+          "nazwa": "Biblioteka materiałów",
+          "opis": "Pokazuje, jakie gotowe materiały leżą na serwerze, zanim zaczniesz szukać ich w sieci.",
+          "przyklad": "Pokaż, jakie masz ilustracje i tła do strony."
+        }
+      ]
+    },
+    {
+      "id": "zdjecia",
+      "tytul": "Zdjęcia i obrazy",
+      "opis": "Zdjęcie wraca poprawione, powiększone albo bez tła. Niczego nie instalujesz i nie uczysz się programu graficznego.",
+      "narzedzia": [
+        {
+          "id": "program-zdjecie-korekta",
+          "nazwa": "Popraw zdjęcie",
+          "opis": "Balans bieli, ekspozycja, kontrast i ostrość – zdjęcie wraca naturalne, bez przesadnego efektu.",
+          "przyklad": "Odśwież to zdjęcie z lat 90. i popraw kolory."
+        },
+        {
+          "id": "program-zdjecie-tlo",
+          "nazwa": "Wytnij z tła",
+          "opis": "Produkt albo osoba wraca bez tła, z przezroczystością, gotowa do sklepu i ogłoszenia.",
+          "przyklad": "Wytnij produkt z tła i zapisz z przezroczystością."
+        },
+        {
+          "id": "program-zdjecie-powieksz",
+          "nazwa": "Powiększ obraz",
+          "opis": "Małe albo rozmyte zdjęcie wraca kilkukrotnie większe i ostre, także do druku.",
+          "przyklad": "Powiększ ten skan czterokrotnie, ma iść do druku."
+        },
+        {
+          "id": "program-zdjecie-twarze",
+          "nazwa": "Odtwórz twarze na zdjęciu",
+          "opis": "Rozmyte twarze na starym zdjęciu wracają wyraźne, bez zmiany rysów.",
+          "przyklad": "Twarze na tym starym zdjęciu rozmyły się – odtwórz je."
+        },
+        {
+          "id": "program-zdjecie-koloryzacja",
+          "nazwa": "Pokoloruj czarno-białe",
+          "opis": "Stare zdjęcie czarno-białe wraca w naturalnych kolorach.",
+          "przyklad": "Pokoloruj to zdjęcie dziadków z lat 50."
+        },
+        {
+          "id": "ask_user_selection",
+          "nazwa": "Zaznacz obiekt myszką",
+          "opis": "Prosi użytkownika o zaznaczenie obiektu myszką na zdjęciu albo pierwszej klatce filmu: kliknięcia obiektu, obszary do pominięcia i ramka.",
+          "przyklad": "Zmień kolor tej kurtki na granatowy – pokażę ci, którą."
+        }
+      ]
+    },
+    {
+      "id": "dokumenty",
+      "tytul": "Dokumenty i PDF",
+      "opis": "Stos skanów, umów i faktur zamienia się w tekst, w którym da się szukać. Dokumenty rozdzielisz, złożysz na nowo i wyciągniesz z nich dane.",
+      "narzedzia": [
+        {
+          "id": "program-ocr",
+          "nazwa": "Rozpoznaj tekst ze skanu",
+          "opis": "Skan albo zdjęcie pisma staje się plikiem PDF z polskim tekstem, w którym da się szukać.",
+          "przyklad": "Rozpoznaj tekst z tych skanów i zrób PDF, w którym da się szukać."
+        },
+        {
+          "id": "program-pdf",
+          "nazwa": "Połącz i podziel PDF",
+          "opis": "Strony łączysz, dzielisz, obracasz i porządkujesz, a stos skanów rozdzielasz na osobne pisma.",
+          "przyklad": "Ten PDF to kilka dokumentów – podziel go i nazwij według treści."
+        },
+        {
+          "id": "program-dokument",
+          "nazwa": "Napisz dokument",
+          "opis": "Pismo, raport albo oferta powstaje w formacie DOCX lub PDF z Twoich materiałów.",
+          "przyklad": "Napisz pismo do ubezpieczyciela w DOCX na podstawie tych dokumentów."
+        },
+        {
+          "id": "program-sklad",
+          "nazwa": "Złóż dokument do druku",
+          "opis": "Oferta, broszura albo e-book dostaje jednolity skład, krój i układ strony.",
+          "przyklad": "Złóż z tego ofertę do druku, w jednym stylu i z naszym logo."
+        },
+        {
+          "id": "program-tlumaczenie",
+          "nazwa": "Przetłumacz dokument",
+          "opis": "Dokument wraca w innym języku z zachowanym układem, tabelami i numeracją.",
+          "przyklad": "Przetłumacz tę instrukcję na angielski, zachowaj układ."
+        },
+        {
+          "id": "extract_text",
+          "nazwa": "Wyciągnij tekst",
+          "opis": "Wyciąga z pliku wyłącznie tekst, bez układu i grafiki.",
+          "przyklad": "Wyciągnij z tego PDF-u tylko tekst."
+        },
+        {
+          "id": "view_pages",
+          "nazwa": "Pokaż strony",
+          "opis": "Pokazuje wybrane strony dokumentu albo obraz, żeby dało się ocenić treść, układ i jakość.",
+          "przyklad": "Pokaż mi strony 3–5 tego dokumentu."
+        },
+        {
+          "id": "check_grammar",
+          "nazwa": "Sprawdź tekst",
+          "opis": "Sprawdza polską pisownię, gramatykę, interpunkcję i styl, zanim tekst pójdzie dalej.",
+          "przyklad": "Sprawdź ten tekst przed wysłaniem."
+        }
+      ]
+    },
+    {
+      "id": "wiedza",
+      "tytul": "Wiedza i wyszukiwanie",
+      "opis": "Pytasz własnymi słowami, a odpowiedź przychodzi z Twoich dokumentów, ze stron i z publikacji naukowych – razem z adresem źródła.",
+      "narzedzia": [
+        {
+          "id": "index_documents",
+          "nazwa": "Dodaj do bazy wiedzy",
+          "opis": "Dodaje dokumenty do prywatnej bazy wiedzy, żeby dało się w nich szukać własnymi słowami.",
+          "przyklad": "Dodaj te dokumenty do bazy wiedzy."
+        },
+        {
+          "id": "search_documents",
+          "nazwa": "Szukaj w swoich dokumentach",
+          "opis": "Znajduje w Twoich dokumentach odpowiedź na pytanie zadane własnymi słowami.",
+          "przyklad": "Gdzie w moich dokumentach jest mowa o karencji?"
+        },
+        {
+          "id": "knowledge_save",
+          "nazwa": "Zapisz źródło",
+          "opis": "Odkłada stronę, pracę naukową albo własny tekst do bazy wiedzy, w wybranej kolekcji.",
+          "przyklad": "Zapisz tę stronę w kolekcji Dotacje."
+        },
+        {
+          "id": "knowledge_read",
+          "nazwa": "Czytaj bazę wiedzy",
+          "opis": "Otwiera to, co leży w bazie wiedzy: zapisane źródło, notatkę, spis kolekcji albo jej zawartość.",
+          "przyklad": "Pokaż, co mam zebrane w kolekcji Dotacje."
+        },
+        {
+          "id": "knowledge_notes",
+          "nazwa": "Notatki w bazie wiedzy",
+          "opis": "Dopisuje własne wnioski do kolekcji w bazie wiedzy i oddaje je na żądanie.",
+          "przyklad": "Dopisz do tej kolekcji notatkę z wnioskami z dzisiejszego czytania."
+        },
+        {
+          "id": "web_search",
+          "nazwa": "Szukaj w sieci",
+          "opis": "Szuka w sieci i zwraca tytuły, adresy oraz fragmenty wyników.",
+          "przyklad": "Znajdź aktualne stawki i podaj źródła."
+        },
+        {
+          "id": "web_fetch_page",
+          "nazwa": "Pobierz stronę",
+          "opis": "Pobiera stronę i oddaje jej czysty tekst razem z tytułem, autorem i datą publikacji.",
+          "przyklad": "Przeczytaj tę stronę i powiedz, co z niej wynika."
+        },
+        {
+          "id": "browser_open",
+          "nazwa": "Otwórz stronę w przeglądarce",
+          "opis": "Otwiera stronę w przeglądarce i zostawia ją otwartą, żeby dało się na niej klikać i pisać.",
+          "przyklad": "Wejdź na tę stronę i sprawdź, czy mają jeszcze wolne terminy."
+        },
+        {
+          "id": "browser_click",
+          "nazwa": "Kliknij na stronie",
+          "opis": "Klika element na otwartej stronie (przycisk, odsyłacz, zakładkę) i zwraca nowy stan strony.",
+          "przyklad": "Kliknij przycisk Dalej i pokaż, co się pojawiło."
+        },
+        {
+          "id": "browser_type",
+          "nazwa": "Wypełnij pole na stronie",
+          "opis": "Wpisuje tekst w pole na otwartej stronie i (domyślnie) zatwierdza Enterem.",
+          "przyklad": "Poszukaj tego na ich stronie i powiedz, co znalazłeś."
+        },
+        {
+          "id": "browser_scroll",
+          "nazwa": "Przewiń stronę",
+          "opis": "Przewija otwartą stronę i zwraca treść, która po przewinięciu weszła w pole widzenia.",
+          "przyklad": "Przewiń niżej i sprawdź, czy jest tam cennik."
+        },
+        {
+          "id": "browser_back",
+          "nazwa": "Wróć na poprzednią stronę",
+          "opis": "Wraca na poprzednią stronę w otwartej karcie.",
+          "przyklad": "Wróć na poprzednią stronę."
+        },
+        {
+          "id": "scholar_search",
+          "nazwa": "Szukaj publikacji naukowych",
+          "opis": "Przeszukuje cztery bazy publikacji naukowych naraz i scala powtórzone pozycje.",
+          "przyklad": "Poszukaj publikacji o pompach ciepła w budynkach z lat 90."
+        },
+        {
+          "id": "scholar_paper",
+          "nazwa": "Szczegóły publikacji",
+          "opis": "Pokazuje wszystko, co wiadomo o jednej pracy naukowej, razem z gotowym przypisem.",
+          "przyklad": "Pokaż szczegóły tej pracy i gotowy przypis."
+        }
+      ]
+    },
+    {
+      "id": "poczta",
+      "tytul": "Poczta i kalendarz",
+      "opis": "Skrzynka i terminarz stoją w tym samym oknie co reszta pracy. Odpowiedź przygotowuje Nexus, wysyłasz ją Ty.",
+      "narzedzia": [
+        {
+          "id": "mail_list",
+          "nazwa": "Przejrzyj pocztę",
+          "opis": "Pokazuje najnowsze wiadomości z wybranego folderu, a także foldery i konta pocztowe.",
+          "przyklad": "Co przyszło dziś na skrzynkę?"
+        },
+        {
+          "id": "mail_read",
+          "nazwa": "Przeczytaj wiadomość",
+          "opis": "Otwiera wiadomość i pokazuje nadawcę, temat, treść oraz listę załączników.",
+          "przyklad": "Otwórz ostatnią wiadomość od biura i powiedz, czego dotyczy."
+        },
+        {
+          "id": "mail_search",
+          "nazwa": "Znajdź wiadomość",
+          "opis": "Wyszukuje wiadomości e-mail po tekście (temat, treść, adresy), nadawcy, zakresie dat i stanie przeczytania.",
+          "przyklad": "Znajdź ostatnią wiadomość od księgowej."
+        },
+        {
+          "id": "mail_draft",
+          "nazwa": "Przygotuj szkic",
+          "opis": "Zapisuje szkic odpowiedzi w folderze Szkice Twojej skrzynki.",
+          "przyklad": "Przygotuj odpowiedź z terminem, który mi pasuje."
+        },
+        {
+          "id": "mail_send",
+          "nazwa": "Wyślij wiadomość",
+          "opis": "Przygotowuje wiadomość, którą wysyłasz samodzielnie jednym przyciskiem.",
+          "przyklad": "Wyślij tę odpowiedź do klienta."
+        },
+        {
+          "id": "calendar_list",
+          "nazwa": "Przejrzyj kalendarz",
+          "opis": "Pokazuje wydarzenia z wybranego zakresu dat razem z listą Twoich kalendarzy.",
+          "przyklad": "Co mam w kalendarzu w przyszłym tygodniu?"
+        },
+        {
+          "id": "calendar_create",
+          "nazwa": "Wpisz wydarzenie",
+          "opis": "Dodaje do kalendarza spotkanie, termin albo przypomnienie.",
+          "przyklad": "Wpisz spotkanie z klientem we wtorek o 10."
+        },
+        {
+          "id": "calendar_update",
+          "nazwa": "Zmień wydarzenie",
+          "opis": "Zmienia wydarzenie w kalendarzu (tytuł, czas, miejsce, opis, przypomnienie, powtarzanie).",
+          "przyklad": "Przesuń spotkanie z czwartku na piątek na 14."
+        },
+        {
+          "id": "calendar_delete",
+          "nazwa": "Usuń wydarzenie",
+          "opis": "Usuwa wydarzenie z kalendarza po Twoim zatwierdzeniu.",
+          "przyklad": "Usuń z kalendarza odwołane szkolenie."
+        }
+      ]
+    },
+    {
+      "id": "dzwiek",
+      "tytul": "Dźwięk i wideo",
+      "opis": "Nagranie wraca jako tekst z napisami i czasem każdego słowa. Ze zdjęć i klipów powstaje gotowy film, a z opisu – piosenka, lektor albo animacja.",
+      "narzedzia": [
+        {
+          "id": "program-film",
+          "nazwa": "Złóż film ze zdjęć i klipów",
+          "opis": "Ze zdjęć i klipów powstaje film z przejściami, napisami, lektorem i muzyką – też pionowy na rolki.",
+          "przyklad": "Złóż z tych dziesięciu zdjęć filmik promocyjny 9:16 z napisami i spokojnym podkładem."
+        },
+        {
+          "id": "program-muzyka",
+          "nazwa": "Skomponuj utwór",
+          "opis": "Piosenka z polskim wokalem, podkład albo dżingiel powstaje z opisu stylu i tekstu.",
+          "przyklad": "Skomponuj minutową piosenkę o naszej kawiarni: pop, gitara akustyczna, damski wokal."
+        },
+        {
+          "id": "program-lektor",
+          "nazwa": "Nagraj lektora",
+          "opis": "Tekst wraca jako nagranie polskiego lektora gotowe pod film, spot albo podcast.",
+          "przyklad": "Nagraj lektora do tego tekstu reklamy, spokojnie, pod film na YouTube."
+        },
+        {
+          "id": "program-transkrypcja",
+          "nazwa": "Spisz nagranie",
+          "opis": "Nagranie wraca jako tekst z podziałem na osoby i czasem każdego słowa, także jako napisy.",
+          "przyklad": "Spisz ten wywiad i zaznacz, kto mówi."
+        },
+        {
+          "id": "program-nagranie",
+          "nazwa": "Oczyść i przytnij nagranie",
+          "opis": "Szum znika, cisza zostaje wycięta, a głośność pasuje do Spotify, YouTube albo podcastu.",
+          "przyklad": "W tym nagraniu słychać szum – wyczyść je i przygotuj pod Spotify."
+        },
+        {
+          "id": "program-sciezki",
+          "nazwa": "Rozdziel ścieżki utworu",
+          "opis": "Z utworu wychodzi osobno wokal, perkusja, bas i reszta.",
+          "przyklad": "Wyciągnij z tego utworu tylko wokal."
+        }
+      ]
+    },
+    {
+      "id": "strony",
+      "tytul": "Strony internetowe",
+      "opis": "Opisujesz stronę, oglądasz szkic i samodzielnie zatwierdzasz publikację. Każdą wersję da się zapisać i cofnąć.",
+      "narzedzia": [
+        {
+          "id": "program-strona-budowa",
+          "nazwa": "Zbuduj stronę",
+          "opis": "Strona powstaje z najlepiej dobranego szablonu, sekcji i motywu albo od zera – i dostaje Twoje treści i markę.",
+          "przyklad": "Zrób stronę dla mojej kancelarii – poważną, z cennikiem i kontaktem."
+        },
+        {
+          "id": "site_kit_catalog",
+          "nazwa": "Przejrzyj wzory witryn",
+          "opis": "Katalog tego, z czego można zbudować witrynę: ponad tysiąc otwartych szablonów z licencjami i opisem, biblioteki bloków oraz zestaw Danaco Web Kit – wzory dla branż, motywy, kroje nagłówków, gotowe sekcje i szablony aplikacji.",
+          "przyklad": "Pokaż, jakie masz wzory stron dla restauracji."
+        },
+        {
+          "id": "asset_to_site",
+          "nazwa": "Materiał na stronę",
+          "opis": "Wstawia materiał z biblioteki serwera do szkicu strony użytkownika: ilustrację, wzór tła, plik animowanego tła, dźwięk.",
+          "przyklad": "Wstaw na stronę animowane tło zamiast płaskiego koloru."
+        },
+        {
+          "id": "site_vendor_assets",
+          "nazwa": "Zasoby strony z naszego serwera",
+          "opis": "Ściąga na nasz serwer wszystko, co Twoja strona bierze z cudzych serwerów.",
+          "przyklad": "Ściągnij na nasz serwer wszystko, co strona bierze z obcych serwerów."
+        },
+        {
+          "id": "site_list",
+          "nazwa": "Twoje strony",
+          "opis": "Pokazuje Twoje strony, a dla wskazanego adresu – pliki jej szkicu.",
+          "przyklad": "Pokaż moje strony i stan ich publikacji."
+        },
+        {
+          "id": "site_read_file",
+          "nazwa": "Odczytaj plik strony",
+          "opis": "Odczytuje plik tekstowy szkicu strony (HTML, CSS, JS, JSON, SVG…) przed jego zmianą.",
+          "przyklad": "Pokaż, co jest teraz na stronie kontaktowej."
+        },
+        {
+          "id": "site_write_file",
+          "nazwa": "Zapisz plik strony",
+          "opis": "Zapisuje plik szkicu strony – tworzy nowy albo zastępuje istniejący w całości.",
+          "przyklad": "Zmień tekst na stronie głównej na ten nowy."
+        },
+        {
+          "id": "site_import_file",
+          "nazwa": "Dodaj plik do strony",
+          "opis": "Wkłada do strony plik z rozmowy: zdjęcie, logo, krój pisma, film albo PDF.",
+          "przyklad": "Wstaw moje logo na stronę."
+        },
+        {
+          "id": "site_delete_file",
+          "nazwa": "Usuń plik strony",
+          "opis": "Usuwa plik ze szkicu strony.",
+          "przyklad": "Usuń ze strony niepotrzebną podstronę z cennikiem."
+        },
+        {
+          "id": "site_save_version",
+          "nazwa": "Zapisz wersję strony",
+          "opis": "Zapisuje bieżący szkic strony jako wersję (użytkownik może do niej wrócić w module Strony).",
+          "przyklad": "Zapisz obecną wersję strony, zanim zacznę zmieniać układ."
+        },
+        {
+          "id": "site_publish",
+          "nazwa": "Opublikuj stronę",
+          "opis": "Wystawia stronę pod publicznym adresem /s/<adres>/ po Twoim zatwierdzeniu.",
+          "przyklad": "Opublikuj tę stronę pod moim adresem."
+        },
+        {
+          "id": "site_unpublish",
+          "nazwa": "Wycofaj publikację",
+          "opis": "Wycofuje publikację strony – adres publiczny przestaje działać (szkic i wersje zostają).",
+          "przyklad": "Zdejmij tę stronę z sieci."
+        },
+        {
+          "id": "program-strona-audyt",
+          "nazwa": "Zbadaj stronę WWW",
+          "opis": "Szybkość, SEO i dostępność strony sprawdzone, z listą usterek do poprawy.",
+          "przyklad": "Sprawdź, czy moja strona nie ma błędów dostępności."
+        },
+        {
+          "id": "program-strona-zrzut",
+          "nazwa": "Zrób zrzut strony",
+          "opis": "Strona pokazana tak, jak zobaczy ją odwiedzający – na telefonie, tablecie i komputerze.",
+          "przyklad": "Pokaż, jak moja strona wygląda na telefonie."
+        },
+        {
+          "id": "program-strona-odchudzanie",
+          "nazwa": "Odchudź pliki strony",
+          "opis": "Zdjęcia i grafiki strony tracą zbędne kilobajty bez widocznej zmiany, więc strona ładuje się szybciej.",
+          "przyklad": "Strona wolno się ładuje – odchudź zdjęcia."
+        }
+      ]
+    },
+    {
+      "id": "pliki",
+      "tytul": "Pliki i chmura",
+      "opis": "Pliki zadania idą do archiwum albo do Twojej chmury osobistej, nie na cudzy dysk. Widzisz je potem także na telefonie.",
+      "narzedzia": [
+        {
+          "id": "inspect_files",
+          "nazwa": "Sprawdź pliki",
+          "opis": "Mówi, co jest w pliku i w jakim jest stanie, zanim zacznie się obróbka.",
+          "przyklad": "Sprawdź, czy w tym PDF-ie jest tekst, czy to tylko skan."
+        },
+        {
+          "id": "create_archive",
+          "nazwa": "Spakuj pliki",
+          "opis": "Pakuje wskazane pliki do archiwum ZIP (np. wszystkie wyniki zadania do pobrania naraz).",
+          "przyklad": "Spakuj te pliki do jednego archiwum."
+        },
+        {
+          "id": "extract_archive",
+          "nazwa": "Rozpakuj archiwum",
+          "opis": "Rozpakowuje archiwum ZIP i wkłada każdy plik osobno do rozmowy.",
+          "przyklad": "Rozpakuj to archiwum i rozpoznaj tekst we wszystkich skanach."
+        },
+        {
+          "id": "cloud_browse",
+          "nazwa": "Przejrzyj chmurę",
+          "opis": "Pokazuje, co leży w katalogu Twojej chmury osobistej: podkatalogi i pliki z rozmiarem i datą.",
+          "przyklad": "Co mam w chmurze w katalogu Umowy?"
+        },
+        {
+          "id": "cloud_import",
+          "nazwa": "Pobierz z chmury",
+          "opis": "Wciąga pliki z chmury osobistej do rozmowy, żeby dało się je od razu obrobić.",
+          "przyklad": "Weź z mojej chmury faktury z marca."
+        },
+        {
+          "id": "cloud_save",
+          "nazwa": "Zapisz w chmurze",
+          "opis": "Odkłada pliki z rozmowy w Twojej chmurze osobistej, we wskazanym katalogu.",
+          "przyklad": "Zapisz wynik w mojej chmurze, w katalogu Faktury."
+        }
+      ]
+    },
+    {
+      "id": "aplikacje",
+      "tytul": "Aplikacje i kod",
+      "opis": "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu i 1117 programów serwera do użycia na Twoich plikach.",
+      "narzedzia": [
+        {
+          "id": "app_templates",
+          "nazwa": "Gotowe aplikacje serwera",
+          "opis": "Pokazuje 35 gotowych aplikacji webowych leżących na serwerze.",
+          "przyklad": "Jakie gotowe aplikacje masz na serwerze?"
+        },
+        {
+          "id": "app_from_template",
+          "nazwa": "Załóż aplikację z szablonu",
+          "opis": "Zakłada nowy projekt z gotowego szablonu aplikacji i otwiera go w module Kod.",
+          "przyklad": "Załóż mi panel zamówień z gotowego szablonu i przebierz go w moją markę."
+        },
+        {
+          "id": "program-kod-kontrola",
+          "nazwa": "Sprawdź jakość kodu",
+          "opis": "Podatności, wpisane w kod hasła, znane luki bibliotek, powtórzenia i literówki w projekcie.",
+          "przyklad": "Przejrzyj ten projekt pod kątem błędów i podatności."
+        },
+        {
+          "id": "srodowisko",
+          "nazwa": "Zbuduj i przetestuj na Windows i Androidzie",
+          "opis": "Prawdziwy Windows 11, Android 15 na telefonie i tablecie oraz Linux do budowy i testów aplikacji: każda sesja startuje z czystego systemu, a gotowe programy, instalatory i zrzuty ekranu trafiają do Twojego projektu.",
+          "przyklad": "Zbuduj tę aplikację na Androida, uruchom ją na telefonie i pokaż mi zrzut ekranu."
+        },
+        {
+          "id": "server_programs",
+          "nazwa": "Programy serwera",
+          "opis": "Katalog programów serwera – 1117 pozycji w dziedzinach: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.",
+          "przyklad": "Jakie programy do nut i muzyki masz na serwerze?"
+        },
+        {
+          "id": "program_instrukcja",
+          "nazwa": "Instrukcja programu serwera",
+          "opis": "Opis programu serwera: opis szczegółowy (do czego, kiedy używać, wywołanie z przykładem, pułapki) i pełna instrukcja (przepisy krok po kroku, ustawienia jakości, sprawdzanie wyniku).",
+          "przyklad": "Jak na serwerze złożyć nuty w LilyPond, żeby wyglądały jak z wydawnictwa?"
+        },
+        {
+          "id": "run_program",
+          "nazwa": "Uruchom program serwera",
+          "opis": "Uruchamia dowolny z 1117 programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW i HDR, filtry obrazu, 3D i CAD, dźwięk, PDF, skład dokumentów i dane.",
+          "przyklad": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI."
+        }
+      ]
+    },
+    {
+      "id": "komputer",
+      "tytul": "Twój komputer",
+      "opis": "Połącz komputer przez Nexus Desktop, a Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna i wykona polecenie. Połączenie jest domyślnie wyłączone – włączasz je osobiście.",
+      "narzedzia": [
+        {
+          "id": "pc_info",
+          "nazwa": "Stan komputera",
+          "opis": "Mówi, w jakim stanie jest Twój komputer: pamięć, dyski, czas pracy i najcięższe programy.",
+          "przyklad": "Komputer zwalnia – sprawdź, co go obciąża."
+        },
+        {
+          "id": "pc_find_files",
+          "nazwa": "Znajdź plik na komputerze",
+          "opis": "Znajduje na Twoim komputerze plik po nazwie albo po treści.",
+          "przyklad": "Znajdź na moim komputerze umowę najmu z zeszłego roku."
+        },
+        {
+          "id": "pc_read_file",
+          "nazwa": "Podejrzyj plik na komputerze",
+          "opis": "Pokazuje plik albo katalog z Twojego komputera, bez przenoszenia go na serwer.",
+          "przyklad": "Pokaż, co jest w tym pliku na moim pulpicie."
+        },
+        {
+          "id": "pc_screenshot",
+          "nazwa": "Zrzut ekranu komputera",
+          "opis": "Zrzut ekranu komputera użytkownika (Nexus Desktop): cały ekran albo okno aktywne przed otwarciem Nexusa.",
+          "przyklad": "Zrób zrzut mojego ekranu i powiedz, co jest nie tak."
+        },
+        {
+          "id": "pc_powershell",
+          "nazwa": "Wykonaj polecenie",
+          "opis": "Wykonuje na Twoim komputerze polecenie, które diagnozuje albo naprawia usterkę.",
+          "przyklad": "Zrób miejsce na dysku C – wyczyść pliki tymczasowe."
+        }
+      ]
+    }
+  ]
+}

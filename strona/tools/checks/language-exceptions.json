@@ -117,6 +117,34 @@
     {
       "word": "iPhonie",
       "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "Builder",
+      "reason": "Nazwa usługi Nexus Premium (Nexus Builder)."
+    },
+    {
+      "word": "Workspace",
+      "reason": "Nazwa usługi Nexus Premium (Nexus Workspace)."
+    },
+    {
+      "word": "Agents",
+      "reason": "Nazwa usługi Nexus Premium (Nexus Agents)."
+    },
+    {
+      "word": "PMS",
+      "reason": "Skrót nazwy systemu obsługi obiektów noclegowych, z tekstu właściciela."
+    },
+    {
+      "word": "SRT",
+      "reason": "Nazwa formatu napisów."
+    },
+    {
+      "word": "VTT",
+      "reason": "Nazwa formatu napisów."
+    },
+    {
+      "word": "LilyPond",
+      "reason": "Nazwa programu."
     }
   ],
   "accepted_matches": [
@@ -146,6 +174,12 @@
       "fragment": ".",
       "context": "Czego serwer poczty nie robi.",
       "reason": "Pogrubiony śródtytuł akapitu w formie wyrażenia pytającego, po którym następuje odpowiedź."
+    },
+    {
+      "rule": "KLIKNAC_W_NA",
+      "fragment": "Kliknij na",
+      "context": "Kliknij na stronie",
+      "reason": "„Na stronie” to miejsce czynności (strona internetowa), nie dopełnienie czasownika."
     }
   ]
 }

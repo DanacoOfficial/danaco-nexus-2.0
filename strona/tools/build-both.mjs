@@ -20,6 +20,12 @@ async function writeSiteUrls() {
   writeFileSync(join(webDirectory, "dist", "site-urls.json"), `${JSON.stringify({ addresses: addressEntries() }, null, 2)}\n`);
 }
 
+function publishMedia() {
+  const result = spawnSync("node", [join(webDirectory, "..", "..", "tools", "media", "publish.mjs")], { stdio: "inherit" });
+  if (result.status !== 0) throw new Error(`Publikacja mediów zakończona kodem ${result.status}`);
+}
+
+publishMedia();
 for (const stage of STAGES) buildStage(stage);
 await writeSiteUrls();
 console.log(`build-both: zbudowano ${STAGES.join(" i ")}`);

@@ -8,6 +8,8 @@ export const root = process.env.NEXUS_WEBSITE_ROOT ?? join(dirname(fileURLToPath
 export const productsPath = join(root, "apps/web/src/data/products.json");
 export const legalContentPath = join(root, "apps/web/src/data/legal-content.json");
 export const schemaPath = join(root, "apps/web/src/data/products.schema.json");
+export const agentToolsPath = join(root, "apps/web/src/data/agent-tools.json");
+export const agentToolsSchemaPath = join(root, "apps/web/src/data/agent-tools.schema.json");
 export const inputsDirectory = join(root, "apps/web/inputs");
 export const appRegistryPath = join(inputsDirectory, "app-registry.json");
 
@@ -52,7 +54,7 @@ export function collectStrings(node, path = "", skip = () => false, result = [])
 }
 
 /** Pola techniczne (identyfikatory, kody, nazwy plików, ikony), które nie są tekstem dla klienta. */
-const TECHNICAL_FIELDS = new Set(["id", "rodzaj", "obszar", "kod", "ikona", "stan", "z", "agent", "plik", "plakat", "obrazOg", "limityFree", "platformy"]);
+const TECHNICAL_FIELDS = new Set(["id", "rodzaj", "obszar", "kod", "ikona", "stan", "z", "agent", "plik", "plakat", "obrazOg", "limityFree", "platformy", "sekcja"]);
 
 export function isCustomerText(path) {
   const last = path.replace(/\[\d+\]/g, "").split(".").pop();

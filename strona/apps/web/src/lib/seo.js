@@ -55,6 +55,34 @@ export const softwareApplication = ({ entry, path }) => ({
   offers: { "@type": "Offer", price: "0", priceCurrency: "PLN" },
 });
 
+/** Usługa Premium jako aplikacja; oferta z ceną dojdzie z cennika (nexus-billing). */
+export const premiumService = ({ entry, path }) => ({
+  "@type": "SoftwareApplication",
+  "@id": `${absoluteUrl(path)}#application`,
+  name: entry.name,
+  url: absoluteUrl(path),
+  description: entry.opis,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: entry.platformLabels.join(", "),
+  inLanguage: site.language,
+  publisher: { "@id": ORGANIZATION_ID },
+});
+
+export const premiumProduct = ({ name, description, path }) => ({
+  "@type": "Product",
+  "@id": `${absoluteUrl(path)}#product`,
+  name,
+  description,
+  url: absoluteUrl(path),
+  brand: { "@id": BRAND_ID },
+});
+
+/** Lista elementów: [{ name, path }]. */
+export const itemList = (items) => ({
+  "@type": "ItemList",
+  itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, url: absoluteUrl(item.path) })),
+});
+
 /** Graf JSON-LD strony: spółka i serwis zawsze, do tego elementy strony. */
 export const graph = (items = []) => ({ "@context": "https://schema.org", "@graph": [organization(), webSite(), ...items] });
 

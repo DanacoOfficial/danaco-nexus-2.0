@@ -11,3 +11,4 @@ apps/web/dist/
 apps/web/.astro/
 apps/web/inputs/*
 !apps/web/inputs/README.md
+apps/web/public/media/

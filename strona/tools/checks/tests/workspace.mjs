@@ -4,8 +4,8 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
-const repository = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const DATA_FILES = ["products.json", "products.schema.json", "sitemap.json", "seller.json", "urls.production.json", "urls.staging.json", "problem-help.json"];
+export const repository = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const DATA_FILES = ["products.json", "products.schema.json", "agent-tools.json", "agent-tools.schema.json", "sitemap.json", "seller.json", "urls.production.json", "urls.staging.json", "problem-help.json"];
 
 const readData = (name) => JSON.parse(readFileSync(join(repository, "apps/web/src/data", name), "utf8"));
 
@@ -57,9 +57,12 @@ export function runCheck(script, workspace, args = [], env = {}) {
 
 const sitemap = readData("sitemap.json");
 
+/** Strony generowane z danych (poza sitemap.json), które mają dawne adresy. */
+const DYNAMIC_PAGES = ["/premium/ai"];
+
 /** site-urls.json zgodny z mapą witryny: każda strona stała z jej dawnymi adresami. */
-export const SITE_URLS = { addresses: sitemap.pages.map((entry) => ({ address: entry.path, previous: sitemap.previousPaths[entry.path] ?? [] })) };
+export const SITE_URLS = { addresses: [...sitemap.pages.map((entry) => entry.path), ...DYNAMIC_PAGES].map((address) => ({ address, previous: sitemap.previousPaths[address] ?? [] })) };
 
 /** Pliki wariantu dla wszystkich stron stałych z mapy witryny (kanały jako pliki XML). */
 export const sitemapFiles = (content = page()) =>
-  Object.fromEntries(sitemap.pages.filter((entry) => entry.path !== "/").map((entry) => [/\.[a-z0-9]+$/.test(entry.path) ? entry.path.slice(1) : `${entry.path.slice(1)}.html`, /\.[a-z0-9]+$/.test(entry.path) ? "<feed/>" : content]));
+  Object.fromEntries([...sitemap.pages.map((entry) => entry.path), ...DYNAMIC_PAGES].filter((path) => path !== "/").map((path) => [/\.[a-z0-9]+$/.test(path) ? path.slice(1) : `${path.slice(1)}.html`, /\.[a-z0-9]+$/.test(path) ? "<feed/>" : content]));

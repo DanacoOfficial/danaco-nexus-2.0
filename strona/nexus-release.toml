@@ -11,8 +11,8 @@ include = ["apps/web/dist/"]
 [accessibility]
 base_url = "http://127.0.0.1:4321"
 serve = "pnpm run preview"
-paths = ["/", "/nexus-home", "/aplikacje", "/aplikacje/mail", "/aplikacje/one", "/kontakt"]
-public_paths = ["/", "/nexus-home", "/aplikacje", "/aplikacje/mail", "/aplikacje/one", "/kontakt"]
+paths = ["/", "/nexus-home", "/aplikacje", "/aplikacje/mail", "/aplikacje/one", "/premium", "/kontakt"]
+public_paths = ["/", "/nexus-home", "/aplikacje", "/aplikacje/mail", "/aplikacje/one", "/premium", "/kontakt"]
 
 [contracts]
 provides = { "website.addresses" = "1.0.0" }

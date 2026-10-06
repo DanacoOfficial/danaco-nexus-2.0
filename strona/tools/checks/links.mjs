@@ -1,18 +1,22 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "node-html-parser";
-import { distDirectory, finish } from "./shared.mjs";
+import { distDirectory, finish, readJson, root } from "./shared.mjs";
 import { listFiles, loadPages } from "./html.mjs";
 import { urls } from "./stage-urls.mjs";
 
 const dist = distDirectory();
 const pages = loadPages(dist);
 const files = new Set(listFiles(dist));
+/** Media leżą poza gitem; ich obecność gwarantuje manifest sum (kontrola media), więc odnośnik do pliku z manifestu jest poprawny. */
+const mediaManifestPath = join(root, "deploy/media.json");
+const mediaFiles = new Set(existsSync(mediaManifestPath) ? readJson(mediaManifestPath).pliki.map((entry) => `media/${entry.sciezka}`) : []);
 const siteHost = new URL(urls.site).host;
 
 /** Plik odpowiadający adresowi wewnętrznemu: strona .html, plik statyczny albo katalog z index.html. */
 function targetFile(path) {
   const clean = path.replace(/^\//, "");
+  if (mediaFiles.has(clean)) return clean;
   return [clean || "index.html", `${clean}.html`, `${clean}/index.html`].find((candidate) => files.has(candidate));
 }
 

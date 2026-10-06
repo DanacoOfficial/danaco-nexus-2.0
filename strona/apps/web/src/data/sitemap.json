@@ -11,6 +11,11 @@
       "path": "/nexus-home"
     },
     {
+      "key": "premium",
+      "label": "Premium",
+      "path": "/premium"
+    },
+    {
       "key": "help",
       "label": "Pomoc",
       "path": "/pomoc"
@@ -46,6 +51,19 @@
         {
           "label": "Pobierz",
           "path": "/pobierz"
+        }
+      ]
+    },
+    {
+      "title": "Premium",
+      "links": [
+        {
+          "label": "Usługi Premium",
+          "path": "/premium"
+        },
+        {
+          "label": "Katalog narzędzi",
+          "path": "/premium/agent/narzedzia"
         }
       ]
     },
@@ -86,6 +104,16 @@
       "path": "/aplikacje",
       "priority": "0.9",
       "changeFrequency": "weekly"
+    },
+    {
+      "path": "/premium",
+      "priority": "0.9",
+      "changeFrequency": "weekly"
+    },
+    {
+      "path": "/premium/agent/narzedzia",
+      "priority": "0.6",
+      "changeFrequency": "monthly"
     },
     {
       "path": "/pobierz",
@@ -197,6 +225,18 @@
     ],
     "/blog/rss.xml": [
       "/portal/rss.xml"
+    ],
+    "/premium": [
+      "/nexus",
+      "/portal/oferta",
+      "/portal/zastosowania",
+      "/zastosowania"
+    ],
+    "/premium/ai": [
+      "/portal/funkcje"
+    ],
+    "/premium/agent/narzedzia": [
+      "/portal/narzedzia"
     ]
   }
 }
