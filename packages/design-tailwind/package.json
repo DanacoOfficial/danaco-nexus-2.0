@@ -1,0 +1,34 @@
+{
+  "name": "@nexus/design-tailwind",
+  "version": "0.1.0",
+  "description": "Preset Tailwind CSS 4 dla Nexusa: mapowanie tokenów --nx-* na zmienne motywu Tailwinda",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "exports": {
+    "./theme.css": "./theme.css"
+  },
+  "files": [
+    "theme.css"
+  ],
+  "publishConfig": {
+    "registry": "http://127.0.0.1:4873/"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --root ../.. packages/design-tailwind"
+  },
+  "dependencies": {
+    "@nexus/design-tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/node": "4.3.3",
+    "@types/node": "26.6.4",
+    "tailwindcss": "4.3.3"
+  }
+}

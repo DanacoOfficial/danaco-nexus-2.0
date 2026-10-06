@@ -7,3 +7,4 @@ dist/
 **/*.md
 packages/icons/src/generated/
 packages/design-tokens/tests/fixtures/
+test-results/

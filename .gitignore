@@ -9,3 +9,4 @@ __pycache__/
 gate-report.json
 dist/
 coverage/
+test-results/

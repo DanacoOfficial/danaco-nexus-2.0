@@ -1,0 +1,334 @@
+@import "@nexus/design-tokens/css/tokens.css";
+
+@custom-variant dark {
+  &:where(
+    [data-theme="dark"],
+    [data-theme="dark"] *,
+    [data-theme="amoled"],
+    [data-theme="amoled"] *
+  ) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+  --ease-*: initial;
+  --blur-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+
+  /* Role semantyczne: wartości zmieniają się wraz z motywem. */
+  --color-app: var(--nx-app);
+  --color-side: var(--nx-side);
+  --color-raised: var(--nx-raised);
+  --color-hover: var(--nx-hover);
+  --color-bubble: var(--nx-bubble);
+  --color-line: var(--nx-line);
+  --color-line-strong: var(--nx-line-strong);
+  --color-line-control: var(--nx-line-control);
+  --color-fg: var(--nx-fg);
+  --color-muted: var(--nx-muted);
+  --color-subtle: var(--nx-subtle);
+  --color-accent: var(--nx-accent);
+  --color-accent-hover: var(--nx-accent-hover);
+  --color-accent-fill: var(--nx-accent-fill);
+  --color-accent-fill-hover: var(--nx-accent-fill-hover);
+  --color-accent-soft: var(--nx-accent-soft);
+  --color-on-accent: var(--nx-on-accent);
+  --color-success: var(--nx-success);
+  --color-success-soft: var(--nx-success-soft);
+  --color-warning: var(--nx-warning);
+  --color-warning-soft: var(--nx-warning-soft);
+  --color-danger: var(--nx-danger);
+  --color-danger-fill: var(--nx-danger-fill);
+  --color-danger-fill-hover: var(--nx-danger-fill-hover);
+  --color-danger-soft: var(--nx-danger-soft);
+  --color-info: var(--nx-info);
+  --color-info-soft: var(--nx-info-soft);
+  --color-code: var(--nx-code);
+  --color-focus-ring: var(--nx-focus-ring);
+  --color-scrim: var(--nx-scrim);
+  --color-glass: var(--nx-glass);
+
+  /* Palety. */
+  --color-white: var(--nx-color-white);
+  --color-neutral-50: var(--nx-color-neutral-50);
+  --color-neutral-100: var(--nx-color-neutral-100);
+  --color-neutral-200: var(--nx-color-neutral-200);
+  --color-neutral-300: var(--nx-color-neutral-300);
+  --color-neutral-400: var(--nx-color-neutral-400);
+  --color-neutral-500: var(--nx-color-neutral-500);
+  --color-neutral-600: var(--nx-color-neutral-600);
+  --color-neutral-700: var(--nx-color-neutral-700);
+  --color-neutral-800: var(--nx-color-neutral-800);
+  --color-neutral-900: var(--nx-color-neutral-900);
+  --color-neutral-950: var(--nx-color-neutral-950);
+  --color-primary-50: var(--nx-color-primary-50);
+  --color-primary-100: var(--nx-color-primary-100);
+  --color-primary-200: var(--nx-color-primary-200);
+  --color-primary-300: var(--nx-color-primary-300);
+  --color-primary-400: var(--nx-color-primary-400);
+  --color-primary-500: var(--nx-color-primary-500);
+  --color-primary-600: var(--nx-color-primary-600);
+  --color-primary-700: var(--nx-color-primary-700);
+  --color-primary-800: var(--nx-color-primary-800);
+  --color-primary-900: var(--nx-color-primary-900);
+  --color-primary-950: var(--nx-color-primary-950);
+  --color-success-50: var(--nx-color-success-50);
+  --color-success-100: var(--nx-color-success-100);
+  --color-success-200: var(--nx-color-success-200);
+  --color-success-300: var(--nx-color-success-300);
+  --color-success-400: var(--nx-color-success-400);
+  --color-success-500: var(--nx-color-success-500);
+  --color-success-600: var(--nx-color-success-600);
+  --color-success-700: var(--nx-color-success-700);
+  --color-success-800: var(--nx-color-success-800);
+  --color-success-900: var(--nx-color-success-900);
+  --color-success-950: var(--nx-color-success-950);
+  --color-warning-50: var(--nx-color-warning-50);
+  --color-warning-100: var(--nx-color-warning-100);
+  --color-warning-200: var(--nx-color-warning-200);
+  --color-warning-300: var(--nx-color-warning-300);
+  --color-warning-400: var(--nx-color-warning-400);
+  --color-warning-500: var(--nx-color-warning-500);
+  --color-warning-600: var(--nx-color-warning-600);
+  --color-warning-700: var(--nx-color-warning-700);
+  --color-warning-800: var(--nx-color-warning-800);
+  --color-warning-900: var(--nx-color-warning-900);
+  --color-warning-950: var(--nx-color-warning-950);
+  --color-error-50: var(--nx-color-error-50);
+  --color-error-100: var(--nx-color-error-100);
+  --color-error-200: var(--nx-color-error-200);
+  --color-error-300: var(--nx-color-error-300);
+  --color-error-400: var(--nx-color-error-400);
+  --color-error-500: var(--nx-color-error-500);
+  --color-error-600: var(--nx-color-error-600);
+  --color-error-700: var(--nx-color-error-700);
+  --color-error-800: var(--nx-color-error-800);
+  --color-error-900: var(--nx-color-error-900);
+  --color-error-950: var(--nx-color-error-950);
+  --color-info-50: var(--nx-color-info-50);
+  --color-info-100: var(--nx-color-info-100);
+  --color-info-200: var(--nx-color-info-200);
+  --color-info-300: var(--nx-color-info-300);
+  --color-info-400: var(--nx-color-info-400);
+  --color-info-500: var(--nx-color-info-500);
+  --color-info-600: var(--nx-color-info-600);
+  --color-info-700: var(--nx-color-info-700);
+  --color-info-800: var(--nx-color-info-800);
+  --color-info-900: var(--nx-color-info-900);
+  --color-info-950: var(--nx-color-info-950);
+  --color-brand-apricot: var(--nx-color-brand-apricot);
+  --color-brand-rose: var(--nx-color-brand-rose);
+  --color-brand-iris: var(--nx-color-brand-iris);
+  --color-brand-sky: var(--nx-color-brand-sky);
+  --color-brand-ink: var(--nx-color-brand-ink);
+  --color-brand-night: var(--nx-color-brand-night);
+  --color-brand-cream: var(--nx-color-brand-cream);
+  --color-brand-logotype-secondary-on-light: var(--nx-color-brand-logotype-secondary-on-light);
+  --color-brand-logotype-secondary-on-dark: var(--nx-color-brand-logotype-secondary-on-dark);
+
+  --background-image-aurora: var(--nx-color-brand-aurora);
+  --background-image-aurora-cool: var(--nx-color-brand-aurora-cool);
+  --background-image-aurora-cool-fill: var(--nx-color-brand-aurora-cool-fill);
+
+  /* Odstępy: jednostka bazowa to --nx-space-1, więc p-4 daje --nx-space-4. */
+  --spacing: var(--nx-space-1);
+  --spacing-role-inline-tight: var(--nx-space-role-inline-tight);
+  --spacing-role-inline: var(--nx-space-role-inline);
+  --spacing-role-stack-tight: var(--nx-space-role-stack-tight);
+  --spacing-role-stack: var(--nx-space-role-stack);
+  --spacing-role-inset-control: var(--nx-space-role-inset-control);
+  --spacing-role-inset-card: var(--nx-space-role-inset-card);
+  --spacing-role-inset-panel: var(--nx-space-role-inset-panel);
+  --spacing-role-gap-message: var(--nx-space-role-gap-message);
+  --spacing-role-section: var(--nx-space-role-section);
+  --spacing-role-section-mobile: var(--nx-space-role-section-mobile);
+
+  --radius-xs: var(--nx-radius-xs);
+  --radius-sm: var(--nx-radius-sm);
+  --radius-md: var(--nx-radius-md);
+  --radius-lg: var(--nx-radius-lg);
+  --radius-xl: var(--nx-radius-xl);
+  --radius-2xl: var(--nx-radius-2xl);
+  --radius-pill: var(--nx-radius-pill);
+  --radius-icon: var(--nx-radius-icon);
+
+  --shadow-flat: var(--nx-elevation-flat);
+  --shadow-raised: var(--nx-elevation-raised);
+  --shadow-floating: var(--nx-elevation-floating);
+  --shadow-modal: var(--nx-elevation-modal);
+  --shadow-hard: var(--nx-effect-hard);
+  --shadow-glass: var(--nx-effect-glass);
+  --shadow-glow-premium: var(--nx-effect-glow-premium);
+
+  --font-heading: var(--nx-font-family-heading);
+  --font-ui: var(--nx-font-family-ui);
+  --font-sans: var(--nx-font-family-ui);
+  --font-code: var(--nx-font-family-code);
+  --font-mono: var(--nx-font-family-code);
+
+  --text-2xs: var(--nx-font-size-2xs);
+  --text-xs: var(--nx-font-size-xs);
+  --text-sm: var(--nx-font-size-sm);
+  --text-md: var(--nx-font-size-md);
+  --text-base: var(--nx-font-size-base);
+  --text-lg: var(--nx-font-size-lg);
+  --text-xl: var(--nx-font-size-xl);
+  --text-2xl: var(--nx-font-size-2xl);
+  --text-3xl: var(--nx-font-size-3xl);
+  --text-4xl: var(--nx-font-size-4xl);
+  --text-5xl: var(--nx-font-size-5xl);
+  --text-6xl: var(--nx-font-size-6xl);
+
+  --font-weight-regular: var(--nx-font-weight-regular);
+  --font-weight-medium: var(--nx-font-weight-medium);
+  --font-weight-semibold: var(--nx-font-weight-semibold);
+  --font-weight-bold: var(--nx-font-weight-bold);
+
+  --leading-tight: var(--nx-font-line-height-tight);
+  --leading-snug: var(--nx-font-line-height-snug);
+  --leading-normal: var(--nx-font-line-height-normal);
+  --leading-relaxed: var(--nx-font-line-height-relaxed);
+
+  --tracking-tighter: var(--nx-font-letter-spacing-tighter);
+  --tracking-tight: var(--nx-font-letter-spacing-tight);
+  --tracking-normal: var(--nx-font-letter-spacing-normal);
+  --tracking-wide: var(--nx-font-letter-spacing-wide);
+  --tracking-caps: var(--nx-font-letter-spacing-caps);
+
+  --ease-standard: var(--nx-easing-standard);
+  --ease-enter: var(--nx-easing-enter);
+  --ease-exit: var(--nx-easing-exit);
+  --ease-emphasized: var(--nx-easing-emphasized);
+  --ease-linear: var(--nx-easing-linear);
+
+  --blur-sm: var(--nx-blur-sm);
+  --blur-md: var(--nx-blur-md);
+  --blur-lg: var(--nx-blur-lg);
+
+  --container-chat: var(--nx-layout-chat);
+  --container-prose: var(--nx-layout-prose);
+  --max-width-prose: var(--nx-layout-prose);
+  --container-page: var(--nx-layout-page);
+  --container-sidebar: var(--nx-layout-sidebar);
+  --container-sidebar-rail: var(--nx-layout-sidebar-rail);
+  --container-panel: var(--nx-layout-panel);
+  --container-panel-wide: var(--nx-layout-panel-wide);
+  --container-dialog-sm: var(--nx-layout-dialog-sm);
+  --container-dialog-md: var(--nx-layout-dialog-md);
+  --container-dialog-lg: var(--nx-layout-dialog-lg);
+  --container-command: var(--nx-layout-command);
+  --container-toast: var(--nx-layout-toast);
+  --container-tooltip-max: var(--nx-layout-tooltip-max);
+
+  --z-index-base: var(--nx-z-base);
+  --z-index-raised: var(--nx-z-raised);
+  --z-index-sticky: var(--nx-z-sticky);
+  --z-index-sidebar: var(--nx-z-sidebar);
+  --z-index-shell: var(--nx-z-shell);
+  --z-index-dropdown: var(--nx-z-dropdown);
+  --z-index-overlay: var(--nx-z-overlay);
+  --z-index-modal: var(--nx-z-modal);
+  --z-index-popover: var(--nx-z-popover);
+  --z-index-toast: var(--nx-z-toast);
+  --z-index-tooltip: var(--nx-z-tooltip);
+  --z-index-drop-overlay: var(--nx-z-drop-overlay);
+
+  --opacity-disabled: var(--nx-opacity-disabled);
+  --opacity-pending: var(--nx-opacity-pending);
+  --opacity-glass: var(--nx-opacity-glass);
+  --opacity-overlay-hover: var(--nx-opacity-overlay-hover);
+  --opacity-overlay-press: var(--nx-opacity-overlay-press);
+
+  --default-font-family: var(--nx-font-family-ui);
+  --default-mono-font-family: var(--nx-font-family-code);
+  --default-transition-duration: var(--nx-duration-base);
+  --default-transition-timing-function: var(--nx-easing-standard);
+}
+
+/* Punkty przerwania nie przyjmują var() w zapytaniach mediów, więc to literały; test pilnuje zgodności z tokenami. */
+@theme {
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+@utility text-style-display {
+  font: var(--nx-text-style-display);
+  letter-spacing: var(--nx-text-style-display-tracking);
+}
+
+@utility text-style-h1 {
+  font: var(--nx-text-style-h1);
+  letter-spacing: var(--nx-text-style-h1-tracking);
+}
+
+@utility text-style-h2 {
+  font: var(--nx-text-style-h2);
+  letter-spacing: var(--nx-text-style-h2-tracking);
+}
+
+@utility text-style-h3 {
+  font: var(--nx-text-style-h3);
+  letter-spacing: var(--nx-text-style-h3-tracking);
+}
+
+@utility text-style-h4 {
+  font: var(--nx-text-style-h4);
+  letter-spacing: var(--nx-text-style-h4-tracking);
+}
+
+@utility text-style-title {
+  font: var(--nx-text-style-title);
+  letter-spacing: var(--nx-text-style-title-tracking);
+}
+
+@utility text-style-body-lg {
+  font: var(--nx-text-style-body-lg);
+  letter-spacing: var(--nx-text-style-body-lg-tracking);
+}
+
+@utility text-style-body {
+  font: var(--nx-text-style-body);
+  letter-spacing: var(--nx-text-style-body-tracking);
+}
+
+@utility text-style-body-sm {
+  font: var(--nx-text-style-body-sm);
+  letter-spacing: var(--nx-text-style-body-sm-tracking);
+}
+
+@utility text-style-label {
+  font: var(--nx-text-style-label);
+  letter-spacing: var(--nx-text-style-label-tracking);
+}
+
+@utility text-style-caption {
+  font: var(--nx-text-style-caption);
+  letter-spacing: var(--nx-text-style-caption-tracking);
+}
+
+@utility text-style-overline {
+  font: var(--nx-text-style-overline);
+  letter-spacing: var(--nx-text-style-overline-tracking);
+}
+
+@utility text-style-code {
+  font: var(--nx-text-style-code);
+  letter-spacing: var(--nx-text-style-code-tracking);
+}

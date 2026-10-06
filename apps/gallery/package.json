@@ -1,0 +1,29 @@
+{
+  "name": "@nexus/gallery",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Galeria Nexus Design: strony przykładowe i testy przeglądarkowe pakietów",
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@nexus/design-fonts": "workspace:*",
+    "@nexus/design-tailwind": "workspace:*",
+    "@nexus/design-tokens": "workspace:*",
+    "tailwindcss": "4.3.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "26.6.4",
+    "vite": "8.3.2"
+  }
+}

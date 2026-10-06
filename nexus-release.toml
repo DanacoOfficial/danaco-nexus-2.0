@@ -26,6 +26,12 @@ path = "packages/icons"
 name = "@nexus/design-icons"
 smoke_import = "@nexus/design-icons/react"
 
+[[packages]]
+ecosystem = "npm"
+path = "packages/design-tailwind"
+name = "@nexus/design-tailwind"
+smoke_import = "@nexus/design-tailwind/theme.css"
+
 [contracts]
 provides = { "design.shell" = "0.1.0" }
 
