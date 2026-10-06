@@ -9,6 +9,7 @@ Pakiet `nexus_billing` (tabela `plans`, silnik migawki uprawnień) i budowa plik
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
+| `models.py` | modele tabel uprawnień z rozdz. 2.11 architektury (schemat tworzy migracja 0005) | krok platnosci.U02 | tak |
 | `catalog/` | pliki `features.yaml` i `tiers.yaml`, ich schematy JSON, wczytanie i reguła zgodności | krok platnosci.U01 | tak |
 
 ## Sprzątanie
