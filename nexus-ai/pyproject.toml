@@ -1,0 +1,166 @@
+[project]
+name = "nexus-ai"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+  "audio-api",
+  "nexus-audio-api",
+  "nexus-audio-domain",
+  "nexus-imaging",
+  "nexus-media-core",
+  "nexus-studio-api",
+  "nexus-studio-domain",
+  "nexus-video-api",
+  "nexus-video-domain",
+  "studio-api",
+  "video-api",
+  "nexus-workspace-api",
+  "nexus-workspace-domain",
+  "workspace-api",
+]
+
+[[tool.uv.index]]
+name = "nexus"
+url = "http://127.0.0.1:4874/simple/"
+explicit = true
+
+[tool.uv.workspace]
+# Każdy pakiet Pythona (apps/<nazwa>, packages/<nazwa> z własnym pyproject.toml) dopisuje się jawnie;
+# wzorzec katalogu nie działa w repozytoriach z pakietami JavaScript.
+members = [
+  "apps/audio-api",
+  "apps/builder-api",
+  "apps/builder-hosting",
+  "apps/builder-worker",
+  "apps/studio-api",
+  "apps/video-api",
+  "apps/workspace-api",
+  "packages/audio/api",
+  "packages/audio/domain",
+  "packages/builder/api",
+  "packages/builder/domain",
+  "packages/imaging",
+  "packages/media-core",
+  "packages/studio/api",
+  "packages/studio/domain",
+  "packages/video/api",
+  "packages/video/domain",
+  "packages/workspace/api",
+  "packages/workspace/domain",
+]
+
+[tool.uv.sources]
+audio-api = { workspace = true }
+nexus-audio-api = { workspace = true }
+nexus-audio-domain = { workspace = true }
+nexus-builder-domain = { workspace = true }
+nexus-builder-api = { workspace = true }
+builder-api-process = { workspace = true }
+builder-hosting-process = { workspace = true }
+builder-worker-process = { workspace = true }
+nexus-imaging = { workspace = true }
+nexus-media-core = { workspace = true }
+nexus-studio-api = { workspace = true }
+nexus-studio-domain = { workspace = true }
+nexus-video-api = { workspace = true }
+nexus-workspace-api = { workspace = true }
+nexus-workspace-domain = { workspace = true }
+workspace-api = { workspace = true }
+nexus-video-domain = { workspace = true }
+studio-api = { workspace = true }
+video-api = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "alembic>=1.13",
+  "httpx2",
+  "jsonschema>=4.23",
+  "types-jsonschema>=4.23",
+  "psycopg[binary]>=3.2",
+  "sqlalchemy>=2.0",
+  "pytest>=9",
+  "pytest-asyncio>=1.0",
+  "httpx>=0.28",
+  "pytest-cov>=7",
+  "pytest-xdist>=3.6",
+  "ruff>=0.15",
+  "mypy>=1.19",
+  "vulture>=2.14",
+  "import-linter>=2.9",
+  "nexus-builder-domain",
+  "nexus-builder-api",
+  "builder-api-process",
+  "builder-hosting-process",
+  "builder-worker-process",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["apps", "packages", "tests", "tools"]
+pythonpath = ["packages/audio/api/tests", "packages/builder/api/tests", "tests/support", "tools"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+anyio_mode = "auto"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+branch = true
+source = [
+  "packages/imaging/src/nexus_imaging",
+  "packages/builder/domain/src",
+  "packages/builder/api/src",
+  "apps/builder-api/src",
+  "apps/builder-hosting/src",
+  "apps/builder-worker/src",
+  "packages/workspace/domain/src/nexus_workspace_domain",
+  "packages/workspace/api/src/nexus_workspace_api",
+  "apps/workspace-api/src/workspace_api",
+]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = [
+  "packages/audio/api/tests",
+  "apps/audio-api/src",
+  "packages/audio/api/src",
+  "packages/audio/domain/src",
+  "tools",
+  "packages/builder/api/tests",
+  "tests/support",
+  "packages/builder/domain/src",
+  "packages/builder/api/src",
+  "apps/builder-api/src",
+  "apps/builder-hosting/src",
+  "apps/builder-worker/src",
+  "apps/studio-api/src",
+  "apps/video-api/src",
+  "apps/workspace-api/src",
+  "packages/imaging/src",
+  "packages/media-core/src",
+  "packages/studio/api/src",
+  "packages/studio/domain/src",
+  "packages/video/api/src",
+  "packages/video/domain/src",
+  "packages/workspace/api/src",
+  "packages/workspace/domain/src",
+]
+explicit_package_bases = true
+namespace_packages = true
+
+[[tool.mypy.overrides]]
+module = "faster_whisper"
+ignore_missing_imports = true
+
+[tool.importlinter]
+root_packages = ["nexus_builder_domain", "nexus_builder_api"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Domena nie importuje warstwy HTTP"
+type = "forbidden"
+source_modules = ["nexus_builder_domain"]
+forbidden_modules = ["nexus_builder_api", "fastapi", "starlette", "uvicorn", "psycopg"]

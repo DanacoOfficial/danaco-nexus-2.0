@@ -1,0 +1,52 @@
+"""Środowisko Alembic schematu media bazy nexus_video: tabela wersji leży w schemacie media."""
+
+import os
+
+from alembic import context
+from sqlalchemy import create_engine
+from sqlalchemy.schema import CreateSchema
+
+SCHEMAS = ("media", "app")
+VERSION_SCHEMA = "media"
+DATABASE_URL_VARIABLE = "NEXUS_VIDEO_DATABASE_URL"
+
+
+def database_url() -> str:
+    url = context.config.get_main_option("sqlalchemy.url") or os.environ.get(DATABASE_URL_VARIABLE)
+    if not url:
+        raise RuntimeError(f"Brak adresu bazy: ustaw zmienną {DATABASE_URL_VARIABLE}.")
+    return url
+
+
+def run_migrations_offline() -> None:
+    context.configure(
+        url=database_url(),
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+        version_table_schema=VERSION_SCHEMA,
+        include_schemas=True,
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def run_migrations_online() -> None:
+    engine = create_engine(database_url())
+    with engine.connect() as connection:
+        for schema in SCHEMAS:
+            connection.execute(CreateSchema(schema, if_not_exists=True))
+        connection.commit()
+        context.configure(
+            connection=connection,
+            version_table_schema=VERSION_SCHEMA,
+            include_schemas=True,
+        )
+        with context.begin_transaction():
+            context.run_migrations()
+    engine.dispose()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    run_migrations_online()

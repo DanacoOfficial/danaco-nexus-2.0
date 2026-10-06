@@ -1,0 +1,51 @@
+[Unit]
+Description=Danaco Nexus Audio: synteza i rozpoznawanie mowy w procesie (production)
+OnFailure=danaco-powiadom@%n.service
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/danaco-projects/nexus-home /danaco-services /danaco/programy
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=danaco-nexus
+Group=danaco-nexus
+UMask=0027
+WorkingDirectory=/danaco-projects/nexus-home/environments/production/nexus-ai/app
+EnvironmentFile=/danaco-projects/nexus-home/environments/production/nexus-ai/config/audio.env
+Environment=NEXUS_AUDIO_HTTP_PORT=9440
+Environment=NEXUS_AUDIO_STT_MODEL_DIR=/danaco/programy/modele/whisper-large-v3-turbo
+Environment=NEXUS_AUDIO_TTS_DIR=/danaco/programy/modele/piper
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/danaco-projects/nexus-home/environments/production/nexus-ai/app/venv/bin/audio-api
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+PrivateDevices=true
+CapabilityBoundingSet=
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryHigh=2560M
+MemoryMax=3G
+MemorySwapMax=0
+TasksMax=512
+
+[Install]
+WantedBy=danaco-nexus.target

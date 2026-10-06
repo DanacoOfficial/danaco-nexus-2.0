@@ -1,0 +1,15 @@
+"""Limity magazynu stron; wartości domyślne z rozdz. 11 architektury modułu."""
+
+from dataclasses import dataclass
+
+MEGABYTE = 1024 * 1024
+
+
+@dataclass(frozen=True)
+class SiteLimits:
+    max_site_bytes: int = 200 * MEGABYTE
+    max_file_bytes: int = 50 * MEGABYTE
+    max_text_bytes: int = 2 * MEGABYTE
+    max_files: int = 2000
+    max_depth: int = 8
+    max_versions: int = 50
