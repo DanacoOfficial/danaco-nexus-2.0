@@ -170,71 +170,86 @@ function authorize(route: Route, headers: Headers, audience: string): FakeResult
   return null;
 }
 
+type Replays = Map<string, { fingerprint: string; result: FakeResult }>;
+
+function handleWithReplay(
+  replays: Replays,
+  route: Route,
+  path: string,
+  headers: Headers,
+  body: Record<string, unknown>,
+): FakeResult {
+  const params = route.pattern.exec(path.slice(API.length))?.groups ?? {};
+  if (route.method === "GET") return route.handle({ params, body });
+  const key = headers.get("idempotency-key");
+  if (!key || !UUID_PATTERN.test(key)) {
+    return problemResult(400, "nieprawidlowe-zadanie", "Nieprawidłowe żądanie", {
+      detail: "Brak Idempotency-Key",
+    });
+  }
+  const slot = `${headers.get("authorization")}|${path}|${key}`;
+  const fingerprint = JSON.stringify(body);
+  const earlier = replays.get(slot);
+  if (earlier) {
+    return earlier.fingerprint === fingerprint
+      ? earlier.result
+      : problemResult(422, "klucz-idempotencji-uzyty", "Ten klucz idempotencji użyto z inną treścią");
+  }
+  const result = route.handle({ params, body });
+  replays.set(slot, { fingerprint, result });
+  return result;
+}
+
+function findRoute(method: string, path: string): Route | undefined {
+  if (!path.startsWith(API)) return undefined;
+  return ROUTES.find((r) => r.method === method && r.pattern.test(path.slice(API.length)));
+}
+
+function parseBody(init: RequestInit | undefined): Record<string, unknown> {
+  return typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
+}
+
+function urlOf(input: string | URL | Request): string | URL {
+  return typeof input === "string" || input instanceof URL ? input : input.url;
+}
+
+function hasBody(init: RequestInit | undefined): boolean {
+  return init?.body !== undefined;
+}
+
+function recordCall(
+  request: { method: string; target: URL; headers: Headers; body: Record<string, unknown> | undefined },
+  result: FakeResult,
+): RecordedCall {
+  return {
+    method: request.method,
+    path: request.target.pathname,
+    query: Object.fromEntries(request.target.searchParams),
+    headers: Object.fromEntries(request.headers),
+    body: request.body,
+    status: result.status,
+  };
+}
+
 export function createFakeBilling(options: { audience?: string } = {}): FakeBilling {
   const audience = options.audience ?? "nexus-billing";
   const calls: RecordedCall[] = [];
-  const replays = new Map<string, { fingerprint: string; result: FakeResult }>();
+  const replays: Replays = new Map();
 
   const fakeFetch = async (input: string | URL | Request, init?: RequestInit) => {
     init?.signal?.throwIfAborted();
-    const target = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+    const target = new URL(urlOf(input));
     const headers = new Headers(init?.headers);
     const method = (init?.method ?? "GET").toUpperCase();
-    const requestId = headers.get("x-request-id") ?? "fake-request";
     const path = target.pathname;
-    const route = path.startsWith(API)
-      ? ROUTES.find((r) => r.method === method && r.pattern.test(path.slice(API.length)))
-      : undefined;
-    const body: Record<string, unknown> =
-      typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
-
-    let result: FakeResult;
-    if (!route) {
-      result = problemResult(404, "nie-znaleziono", "Nie znaleziono");
-    } else {
-      result = authorize(route, headers, audience) ?? idempotent(route, path, headers, body);
-    }
-    calls.push({
-      method,
-      path,
-      query: Object.fromEntries(target.searchParams),
-      headers: Object.fromEntries(headers),
-      body: init?.body === undefined ? undefined : body,
-      status: result.status,
-    });
-    return toResponse(result, requestId);
+    const route = findRoute(method, path);
+    const body = parseBody(init);
+    const result = route
+      ? (authorize(route, headers, audience) ?? handleWithReplay(replays, route, path, headers, body))
+      : problemResult(404, "nie-znaleziono", "Nie znaleziono");
+    calls.push(recordCall({ method, target, headers, body: hasBody(init) ? body : undefined }, result));
+    return toResponse(result, headers.get("x-request-id") ?? "fake-request");
   };
-
-  function idempotent(
-    route: Route,
-    path: string,
-    headers: Headers,
-    body: Record<string, unknown>,
-  ): FakeResult {
-    const params = route.pattern.exec(path.slice(API.length))?.groups ?? {};
-    if (route.method === "GET") return route.handle({ params, body });
-    const key = headers.get("idempotency-key");
-    if (!key || !UUID_PATTERN.test(key)) {
-      return problemResult(400, "nieprawidlowe-zadanie", "Nieprawidłowe żądanie", {
-        detail: "Brak Idempotency-Key",
-      });
-    }
-    const slot = `${headers.get("authorization")}|${path}|${key}`;
-    const fingerprint = JSON.stringify(body);
-    const earlier = replays.get(slot);
-    if (earlier) {
-      return earlier.fingerprint === fingerprint
-        ? earlier.result
-        : problemResult(
-            422,
-            "klucz-idempotencji-uzyty",
-            "Ten klucz idempotencji użyto z inną treścią",
-          );
-    }
-    const result = route.handle({ params, body });
-    replays.set(slot, { fingerprint, result });
-    return result;
-  }
 
   return {
     fetch: fakeFetch as typeof fetch,

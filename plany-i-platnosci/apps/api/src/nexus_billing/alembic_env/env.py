@@ -19,7 +19,7 @@ config = context.config
 
 
 def include_object(
-    obj: object, name: str | None, type_: str, reflected: bool, compare_to: object
+    _obj: object, name: str | None, type_: str, reflected: bool, _compare_to: object
 ) -> bool:
     """Porównanie obejmuje tylko tabele opisane modelami; pozostałe są poza zakresem modeli."""
     if type_ == "table" and reflected:

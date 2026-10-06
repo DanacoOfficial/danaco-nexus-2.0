@@ -566,10 +566,13 @@ wheels = [
 [[package]]
 name = "nexus-api-contracts"
 version = "1.0.0"
-source = { git = "https://github.com/DanacoGroup/nexus-platform.git?subdirectory=packages%2Fapi-contracts-python&rev=1956040b372ff13e7690498866df96c56d762635#1956040b372ff13e7690498866df96c56d762635" }
+source = { registry = "http://127.0.0.1:4874/simple/" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pyjwt", extra = ["crypto"] },
+]
+wheels = [
+    { url = "http://127.0.0.1:4874/simple/nexus-api-contracts/nexus_api_contracts-1.0.0-py3-none-any.whl", hash = "sha256:d06a3d2f6ba9625426c64296c1b856f9c0ecf1426f7e1d63f63cac658a0c6ed1" },
 ]
 
 [[package]]
@@ -634,7 +637,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.142.2" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "jsonschema", specifier = ">=4.23" },
-    { name = "nexus-api-contracts", git = "https://github.com/DanacoGroup/nexus-platform.git?subdirectory=packages%2Fapi-contracts-python&rev=1956040b372ff13e7690498866df96c56d762635" },
+    { name = "nexus-api-contracts", index = "http://127.0.0.1:4874/simple/" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0" },
     { name = "uvicorn", specifier = ">=0.40" },

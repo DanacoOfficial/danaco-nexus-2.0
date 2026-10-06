@@ -53,23 +53,32 @@ async function readProblem(response: Response): Promise<Problem | null> {
   }
 }
 
+function buildInit(
+  spec: RequestSpec,
+  call: CallOptions | undefined,
+  requestId: string,
+  token: string | undefined,
+): RequestInit {
+  const headers = new Headers({ Accept: "application/json, application/problem+json" });
+  headers.set("X-Request-Id", requestId);
+  if (token !== undefined) headers.set("Authorization", `Bearer ${token}`);
+  if (spec.idempotent) headers.set("Idempotency-Key", resolveIdempotencyKey(call));
+  const init: RequestInit = { method: spec.method, headers };
+  if (spec.body !== undefined) {
+    headers.set("Content-Type", "application/json");
+    init.body = JSON.stringify(spec.body);
+  }
+  if (call?.signal) init.signal = call.signal;
+  return init;
+}
+
 export function createTransport(options: BillingClientOptions): Transport {
   const send = options.fetch ?? globalThis.fetch.bind(globalThis);
   const newRequestId = options.newRequestId ?? (() => crypto.randomUUID());
 
   return async <T>(spec: RequestSpec, call?: CallOptions): Promise<T> => {
-    const headers = new Headers({ Accept: "application/json, application/problem+json" });
-    headers.set("X-Request-Id", call?.requestId ?? newRequestId());
-    if (spec.authenticated !== false) {
-      headers.set("Authorization", `Bearer ${await options.getToken()}`);
-    }
-    if (spec.idempotent) headers.set("Idempotency-Key", resolveIdempotencyKey(call));
-    const init: RequestInit = { method: spec.method, headers };
-    if (spec.body !== undefined) {
-      headers.set("Content-Type", "application/json");
-      init.body = JSON.stringify(spec.body);
-    }
-    if (call?.signal) init.signal = call.signal;
+    const token = spec.authenticated === false ? undefined : await options.getToken();
+    const init = buildInit(spec, call, call?.requestId ?? newRequestId(), token);
 
     let response: Response;
     try {

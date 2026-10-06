@@ -27,7 +27,7 @@ dev = [
 
 [tool.uv.sources]
 nexus-billing-api = { workspace = true }
-nexus-api-contracts = { git = "https://github.com/DanacoGroup/nexus-platform.git", subdirectory = "packages/api-contracts-python", rev = "1956040b372ff13e7690498866df96c56d762635" }
+nexus-api-contracts = { index = "nexus" }
 
 [tool.uv.workspace]
 members = ["apps/api"]
@@ -42,20 +42,6 @@ markers = ["postgres: testy wymagające instancji PostgreSQL 18 (initdb, pg_ctl)
 [tool.coverage.run]
 branch = true
 source = ["nexus_billing"]
-
-[tool.ruff]
-line-length = 100
-target-version = "py312"
-src = ["apps/api/src", "tests", "migrations"]
-
-[tool.ruff.lint]
-extend-select = ["C901", "PLR0915", "I", "S", "B", "BLE"]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101", "S105", "S106", "S603", "S607", "S608"]
-
-[tool.ruff.lint.mccabe]
-max-complexity = 10
 
 [tool.mypy]
 strict = true

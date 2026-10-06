@@ -1,5 +1,5 @@
 import { createTransport } from "./transport.ts";
-import type { BillingClientOptions, CallOptions } from "./transport.ts";
+import type { BillingClientOptions, CallOptions, Transport } from "./transport.ts";
 import type {
   Catalog,
   CheckoutRequest,
@@ -28,10 +28,9 @@ import type {
 
 const API = "/api/billing/v1";
 
-export function createBillingClient(options: BillingClientOptions) {
-  const call = createTransport(options);
-  type Call = CallOptions | undefined;
+type Call = CallOptions | undefined;
 
+function subscriptionRoutes(call: Transport) {
   return {
     getCatalog: (c?: Call) =>
       call<Catalog>({ method: "GET", path: `${API}/catalog`, authenticated: false }, c),
@@ -71,6 +70,11 @@ export function createBillingClient(options: BillingClientOptions) {
         { method: "POST", path: `${API}/coupons/validate`, body: { code }, idempotent: true },
         c,
       ),
+  };
+}
+
+function invoiceRoutes(call: Transport) {
+  return {
     listInvoices: (query: InvoiceListQuery = {}, c?: Call) =>
       call<InvoiceList>(
         {
@@ -87,6 +91,11 @@ export function createBillingClient(options: BillingClientOptions) {
       call<Invoice>({ method: "GET", path: `${API}/invoices/${encodeURIComponent(invoiceId)}` }, c),
     listTransactions: (query: TransactionListQuery = {}, c?: Call) =>
       call<TransactionList>({ method: "GET", path: `${API}/transactions`, query }, c),
+  };
+}
+
+function walletRoutes(call: Transport) {
+  return {
     getCredits: (c?: Call) => call<Credits>({ method: "GET", path: `${API}/credits` }, c),
     listCreditLedger: (query: PageQuery = {}, c?: Call) =>
       call<CreditLedger>({ method: "GET", path: `${API}/credits/ledger`, query }, c),
@@ -99,6 +108,11 @@ export function createBillingClient(options: BillingClientOptions) {
     recordFunnelSource: (body: FunnelSourceRequest, c?: Call) =>
       call<void>({ method: "POST", path: `${API}/funnel/source`, body, idempotent: true }, c),
   };
+}
+
+export function createBillingClient(options: BillingClientOptions) {
+  const call = createTransport(options);
+  return { ...subscriptionRoutes(call), ...invoiceRoutes(call), ...walletRoutes(call) };
 }
 
 export type BillingClient = ReturnType<typeof createBillingClient>;
