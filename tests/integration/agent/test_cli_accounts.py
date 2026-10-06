@@ -107,7 +107,7 @@ def test_cli_environment_with_token_of_given_account(tmp_path: Path) -> None:
 async def test_run_after_limit_moves_to_next_account(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "limit")
     save_account(settings.claude_profile_dir)
-    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", TOKENS["konto-1"])
+    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENS", TOKENS["konto-1"])
     await AgentRunner(settings, database).execute(run_id)
 
     async with database.session() as session:
@@ -144,8 +144,8 @@ async def test_login_error_also_switches_account(tmp_path: Path, monkeypatch: py
         tmp_path, monkeypatch, "limit"
     )
     save_account(settings.claude_profile_dir)
-    monkeypatch.setenv("FAKE_CLAUDE_ZLE_TOKENY", TOKENS["konto-1"])
-    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", TOKENS["konto-2"])
+    monkeypatch.setenv("FAKE_CLAUDE_BAD_TOKENS", TOKENS["konto-1"])
+    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENS", TOKENS["konto-2"])
     await AgentRunner(settings, database).execute(run_id)
     async with database.session() as session:
         run = await session.get(Run, run_id)
@@ -160,7 +160,7 @@ async def test_when_all_accounts_exhausted_run_ends_with_error(
         tmp_path, monkeypatch, "limit"
     )
     save_account(settings.claude_profile_dir)
-    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", ",".join(TOKENS.values()))
+    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENS", ",".join(TOKENS.values()))
     await AgentRunner(settings, database).execute(run_id)
     async with database.session() as session:
         run = await session.get(Run, run_id)
@@ -176,7 +176,7 @@ async def test_single_account_without_directory_does_not_retry(
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(
         tmp_path, monkeypatch, "limit"
     )
-    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", "token-testowy")
+    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENS", "token-testowy")
     await AgentRunner(settings, database).execute(run_id)
     async with database.session() as session:
         run = await session.get(Run, run_id)

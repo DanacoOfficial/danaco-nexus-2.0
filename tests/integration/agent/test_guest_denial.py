@@ -46,7 +46,7 @@ async def test_browser_step_for_guest_carries_data_in_event_and_history(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings, database, conversation_id, run_id, _file_id, _log = await prepare(
-        tmp_path, monkeypatch, "przegladarka-gosc"
+        tmp_path, monkeypatch, "guest_browser"
     )
     await AgentRunner(settings, database).execute(run_id)
     recorded_events = await events(database, run_id)

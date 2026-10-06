@@ -15,6 +15,7 @@ import sys
 import uuid
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
 import nexus_agent
 import pytest
@@ -220,7 +221,7 @@ async def test_cancelled_run_pays_for_unfinished_turn(
     # Zużycie znał dopiero wynik tury, więc anulowanie w jej trakcie kosztowało tylko opłatę
     # minimalną. Odpowiedź modelu przysłana przez CLI dwa razy liczy się raz.
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(
-        tmp_path, monkeypatch, "zuzycie"
+        tmp_path, monkeypatch, "usage"
     )
     ledger = InMemoryCreditLedger()
     ledger.grant(ADMIN_OWNER, 1_000)
@@ -241,7 +242,7 @@ async def test_cancelled_run_pays_for_unfinished_turn(
 
 async def test_run_stopped_when_credits_run_out(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
-        tmp_path, monkeypatch, "zuzycie"
+        tmp_path, monkeypatch, "usage"
     )
     settings = settings.model_copy(update={"run_check_s": 0.2})
     ledger = InMemoryCreditLedger()
@@ -277,7 +278,9 @@ async def test_idle_after_result_ends_background_work_without_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Odpowiedź gotowa, w tle został tylko np. serwer podglądu: to koniec pracy, nie awaria.
-    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "tlo")
+    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "background"
+    )
     settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 1})
     ledger = InMemoryCreditLedger()
     ledger.grant(ADMIN_OWNER, 1_000)
@@ -393,6 +396,40 @@ def test_tool_names_are_valid_for_mcp(name: str) -> None:
 # --- podagenci, tryby rozmów, wiele sesji ----------------------------------------------------
 
 
+def _assert_nested_events(evts: list[Any], results: list[Any]) -> None:
+    """Zdarzenia podagentów: zagnieżdżenie, postęp, pliki i brak stanu limitów kont silnika."""
+    started = [e.data for e in evts if e.type == "tool.started"]
+    assert started[0]["agent"] == {
+        "description": "Konwersja skanu",
+        "subagent_type": "pomocnik",
+        "background": False,
+    }
+    assert started[1]["agent"]["background"] is True
+    assert next(d for d in started if d["tool_use_id"] == "toolu_s1")["parent_tool_use_id"] == "toolu_a1"
+    nested_text = [e.data for e in evts if e.type == "text.delta" and e.data.get("parent_tool_use_id")]
+    assert {d["parent_tool_use_id"] for d in nested_text} == {"toolu_a1", "toolu_a2"}
+    progress = [e.data for e in evts if e.type == "tool.progress" and e.data.get("tool_use_id") == "toolu_a2"]
+    assert [d["text"] for d in progress] == ["Pracuje w tle…", "Czytam dokument"]
+    finished = {e.data["tool_use_id"]: e.data for e in evts if e.type == "tool.finished"}
+    assert finished["toolu_s1"]["parent_tool_use_id"] == "toolu_a1"
+    assert finished["toolu_a1"]["files"][0]["id"] == str(results[0].id)
+    # Stan limitów kont silnika nie może dotrzeć do użytkownika żadnym zdarzeniem.
+    notices = [e.data["text"] for e in evts if e.type == "notice"]
+    assert not any("limitu" in text or "Claude" in text for text in notices)
+    assert "ToolSearch" not in {d["name"] for d in started}
+
+
+def _assert_subagent_invocation(log: Path) -> None:
+    """Argumenty CLI: podagenci dostają ograniczony zestaw narzędzi i przekazują tekst."""
+    (invocation,) = calls(log)
+    args = invocation["args"]
+    agents = json.loads(invocation["files"]["--agents"])
+    assert "Agent" not in agents["pomocnik"]["tools"]
+    assert "mcp__nexus__create_archive" in agents["pomocnik"]["tools"]
+    assert "--forward-subagent-text" in args
+    assert args[args.index("--tools") + 1] == "ToolSearch,Agent,Workflow,WebSearch,WebFetch"
+
+
 async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, conversation_id, run_id, _file_id, log = await prepare(
         tmp_path, monkeypatch, "agents"
@@ -429,34 +466,8 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
     texts = " ".join(block.get("text", "") for block in stored)
     assert "Zamieniam skan" not in texts and "Gotowe – plik PNG" in texts
 
-    evts = await events(database, run_id)
-    started = [e.data for e in evts if e.type == "tool.started"]
-    assert started[0]["agent"] == {
-        "description": "Konwersja skanu",
-        "subagent_type": "pomocnik",
-        "background": False,
-    }
-    assert started[1]["agent"]["background"] is True
-    assert next(d for d in started if d["tool_use_id"] == "toolu_s1")["parent_tool_use_id"] == "toolu_a1"
-    nested_text = [e.data for e in evts if e.type == "text.delta" and e.data.get("parent_tool_use_id")]
-    assert {d["parent_tool_use_id"] for d in nested_text} == {"toolu_a1", "toolu_a2"}
-    progress = [e.data for e in evts if e.type == "tool.progress" and e.data.get("tool_use_id") == "toolu_a2"]
-    assert [d["text"] for d in progress] == ["Pracuje w tle…", "Czytam dokument"]
-    finished = {e.data["tool_use_id"]: e.data for e in evts if e.type == "tool.finished"}
-    assert finished["toolu_s1"]["parent_tool_use_id"] == "toolu_a1"
-    assert finished["toolu_a1"]["files"][0]["id"] == str(results[0].id)
-    # Stan limitów kont silnika nie może dotrzeć do użytkownika żadnym zdarzeniem.
-    notices = [e.data["text"] for e in evts if e.type == "notice"]
-    assert not any("limitu" in text or "Claude" in text for text in notices)
-    assert "ToolSearch" not in {d["name"] for d in started}
-
-    (invocation,) = calls(log)
-    args = invocation["args"]
-    agents = json.loads(invocation["pliki"]["--agents"])
-    assert "Agent" not in agents["pomocnik"]["tools"]
-    assert "mcp__nexus__create_archive" in agents["pomocnik"]["tools"]
-    assert "--forward-subagent-text" in args
-    assert args[args.index("--tools") + 1] == "ToolSearch,Agent,Workflow,WebSearch,WebFetch"
+    _assert_nested_events(await events(database, run_id), results)
+    _assert_subagent_invocation(log)
 
 
 async def test_code_mode_runs_in_project_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -479,7 +490,7 @@ async def test_code_mode_runs_in_project_directory(tmp_path: Path, monkeypatch: 
     assert invocation["git_author"] == settings.code_git_name
     assert args[args.index("--permission-mode") + 1] == "acceptEdits"
     assert "--add-dir" not in args
-    assert "sesja programistyczna" in invocation["pliki"]["--append-system-prompt-file"]
+    assert "sesja programistyczna" in invocation["files"]["--append-system-prompt-file"]
     assert "Bash" in args[args.index("--tools") + 1].split(",")
 
     # Usunięty projekt: zadanie kończy się czytelnym błędem.

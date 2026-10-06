@@ -55,7 +55,7 @@ async def set_status(database: Database, run_id: uuid.UUID, status: str) -> None
 async def test_follow_up_reaches_running_work(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("FAKE_CLAUDE_SLEEP", "20")
     settings, database, conversation_id, run_id, _file_id, _log = await prepare(
-        tmp_path, monkeypatch, "dopisek"
+        tmp_path, monkeypatch, "follow_up"
     )
     await set_status(database, run_id, "running")
     task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
