@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
+import sys
 from collections.abc import Mapping, Sequence
 
 import uvicorn
@@ -17,8 +18,10 @@ from fastapi import FastAPI
 from nexus_billing import app_internal, app_public, app_webhooks, db
 from nexus_billing.auth.tokens import build_verifier
 from nexus_billing.config import PREFIX, ConfigError, Settings
+from nexus_billing.stripe.settings import StripeSettings
 
 HOST = "127.0.0.1"
+EXIT_CONFIG = 78
 ROLES = {
     "api": (("HTTP_PORT", app_public), ("INTERNAL_PORT", app_internal)),
     "webhooks": (("WEBHOOKS_PORT", app_webhooks),),
@@ -35,6 +38,7 @@ def port_from(env: Mapping[str, str], name: str) -> int:
 async def serve(role: str, env: Mapping[str, str] | None = None) -> None:
     source = os.environ if env is None else env
     settings = Settings.from_environment(source)
+    StripeSettings.from_environment(settings, source, webhooks=role == "webhooks")
     engine = db.create_engine(settings)
     verifier = build_verifier(settings)
     servers = []
@@ -53,7 +57,11 @@ async def serve(role: str, env: Mapping[str, str] | None = None) -> None:
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="nexus_billing.serve", description=__doc__)
     parser.add_argument("role", choices=sorted(ROLES))
-    asyncio.run(serve(parser.parse_args(argv).role))
+    try:
+        asyncio.run(serve(parser.parse_args(argv).role))
+    except ConfigError as error:
+        print(f"Błąd konfiguracji: {error}", file=sys.stderr)
+        sys.exit(EXIT_CONFIG)
 
 
 if __name__ == "__main__":

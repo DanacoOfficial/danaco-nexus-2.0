@@ -34,9 +34,11 @@ async def wait_for(url: str) -> httpx.Response:
 async def test_api_role_serves_client_and_internal_ports(migrated: Cluster, tmp_path: Path) -> None:
     http_port, internal_port = free_port(), free_port()
     (tmp_path / "service-key.pem").write_text("klucz testowy")
+    (tmp_path / "stripe-secret-key").write_text("rk_test_" + "a" * 24)
     env = {
         **migrated.environment("nexus_billing_test_app"),
         "NEXUS_BILLING_ENVIRONMENT": "test",
+        "NEXUS_BILLING_STRIPE_API_VERSION": "2025-09-30.clover",
         "NEXUS_BILLING_OIDC_ISSUER": ISSUER,
         "NEXUS_BILLING_JWKS_URL": JWKS_URL,
         "NEXUS_BILLING_HTTP_PORT": str(http_port),

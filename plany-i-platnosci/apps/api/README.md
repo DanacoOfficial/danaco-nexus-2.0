@@ -20,6 +20,11 @@ Agenci budowy Nexus 2.0, jednostki systemd `danaco-nexus-billing` i `danaco-nexu
 | `src/nexus_billing/idempotency.py` | `Idempotency-Key` w tabeli `idempotency_requests` | krok `platnosci.P01` | tak |
 | `src/nexus_billing/problems.py` | problem+json i `X-Request-Id` | krok `platnosci.P01` | tak |
 | `src/nexus_billing/health.py`, `metrics.py` | kontrole gotowości i metryki | krok `platnosci.P01` | tak |
+| `src/nexus_billing/stripe/client.py` | protokół `StripeClient` i implementacja REST `HttpStripeClient` | krok `platnosci.P02` | tak |
+| `src/nexus_billing/stripe/http.py` | wywołania REST: uwierzytelnienie, `Idempotency-Key`, ponawianie, mapowanie błędów | krok `platnosci.P02` | tak |
+| `src/nexus_billing/stripe/signature.py` | podpis webhooka z listą sekretów (bieżący i poprzedni) | krok `platnosci.P02` | tak |
+| `src/nexus_billing/stripe/settings.py` | wersja API, klucz, sekrety webhooka, zgodność trybu klucza ze środowiskiem | krok `platnosci.P02` | tak |
+| `src/nexus_billing/stripe/form.py`, `metrics.py` | kodowanie formularza Stripe, metryki wywołań | krok `platnosci.P02` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

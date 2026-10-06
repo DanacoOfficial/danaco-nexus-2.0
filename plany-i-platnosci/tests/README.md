@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `contract/` | testy `node --test` specyfikacji OpenAPI (brak tras usług w specyfikacji publicznej) | krok `platnosci.P01` | tak |
-| `unit/` | testy bez bazy: ustawienia, podział tras między porty, uwierzytelnianie | krok `platnosci.P01` | tak |
+| `unit/` | testy bez bazy: ustawienia, podział tras między porty, uwierzytelnianie, klient Stripe (`httpx.MockTransport`), podpis webhooka, ustawienia Stripe | krok `platnosci.P01` | tak |
 | `postgres/` | testy na tymczasowym klastrze PostgreSQL 18: migracje, role, gotowość, idempotencja, proces usługi | krok `platnosci.P01` | tak |
 | `postgres_cluster.py, support.py, conftest.py` | fixtury klastra i pomocnicze funkcje testów | krok `platnosci.P01` | tak |
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from nexus_billing.config import COMPONENT
+from nexus_billing.stripe import metrics as stripe_metrics
 
 CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
 
@@ -21,4 +22,4 @@ def render(report: dict[str, Any]) -> str:
         f'nexus_billing_check_ok{{name="{check["name"]}"}} {int(check["ok"])}'
         for check in report["checks"]
     ]
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n" + stripe_metrics.render()
