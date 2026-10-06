@@ -1,11 +1,19 @@
+from __future__ import annotations
+
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
 
+import psycopg
 import pytest
 from alembic import command
 from builder_schema import VERSIONS, create_roles, database
 from builder_services import Cluster, ValkeyServer, jwks_server, postgres_cluster
 from nexus_builder_api.migrate import build_config
+
+if TYPE_CHECKING:
+    from nexus_builder_api.storage.connection import Connection
 
 
 @pytest.fixture(scope="session")
@@ -51,3 +59,18 @@ def schema_database(cluster: Cluster, platform_roles: None) -> Cluster:
     created = database(cluster, "schema_check")
     command.upgrade(build_config(created.url, VERSIONS), "head")
     return created
+
+
+@pytest.fixture
+def user_id() -> uuid.UUID:
+    return uuid.uuid4()
+
+
+@pytest.fixture
+def connection(schema_database: Cluster, user_id: uuid.UUID) -> Iterator[Connection]:
+    """Transakcja w roli aplikacji z ustawionym podmiotem; wycofywana po teście."""
+    with psycopg.connect(schema_database.conninfo) as opened:
+        opened.execute("SET LOCAL ROLE builder_app")
+        opened.execute("SELECT set_config('app.sub', %s, true)", (str(user_id),))
+        yield opened
+        opened.rollback()
