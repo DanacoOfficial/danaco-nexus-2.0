@@ -1,6 +1,8 @@
 import {
+  MAX_CLIENT_FRAME_BYTES,
   PROTOCOL_VERSION,
   SERVER_FRAME_TYPES,
+  type ClientFrame,
   type ServerFrame,
 } from "./frames.ts";
 
@@ -16,6 +18,14 @@ function parseJson(text: string): unknown {
   } catch {
     throw new ProtocolError("Ramka nie jest poprawnym JSON.");
   }
+}
+
+export function encodeFrame(frame: ClientFrame): string {
+  const text = JSON.stringify(frame);
+  if (new TextEncoder().encode(text).length > MAX_CLIENT_FRAME_BYTES) {
+    throw new ProtocolError("Ramka przekracza dopuszczalny rozmiar 64 KiB.");
+  }
+  return text;
 }
 
 /** Sprawdza kopertę (wersję, typ, obecność danych); pól danych poszczególnych typów nie waliduje. */

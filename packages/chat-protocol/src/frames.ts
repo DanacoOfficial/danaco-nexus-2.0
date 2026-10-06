@@ -1,4 +1,5 @@
 export const PROTOCOL_VERSION = 1;
+export const MAX_CLIENT_FRAME_BYTES = 64 * 1024;
 
 export const EVENT_KINDS = [
   "message.sent",
@@ -21,7 +22,31 @@ export interface Frame<Type extends string, Data> {
   data: Data;
 }
 
-export type TypingFrame = Frame<"typing", { conversation_id: string; state: string }>;
+export interface TypingData {
+  conversation_id: string;
+  state: string;
+}
+
+export type HelloFrame = Frame<
+  "hello",
+  { resume_from?: string; client: { name: string; version: string }; token?: string }
+>;
+export type SendFrame = Frame<
+  "send",
+  {
+    conversation_id: string;
+    client_msg_id: string;
+    body: string;
+    reply_to_id?: string;
+    attachment_ids?: string[];
+    mentions?: string[];
+  }
+>;
+export type ReadFrame = Frame<"read", { conversation_id: string; seq: number }>;
+export type PingFrame = Frame<"ping", Record<string, never>>;
+export type ReauthFrame = Frame<"reauth", { token: string }>;
+export type TypingFrame = Frame<"typing", TypingData>;
+
 export type ReadyFrame = Frame<
   "ready",
   { connection_id: string; session_resumed: boolean; heartbeat_s: number }
@@ -39,6 +64,13 @@ export type PongFrame = Frame<"pong", Record<string, never>>;
 export type ResyncRequiredFrame = Frame<"resync_required", { reason: ResyncReason }>;
 export type ErrorFrame = Frame<"error", { code: string; detail: string }>;
 
+export type ClientFrame =
+  | HelloFrame
+  | SendFrame
+  | ReadFrame
+  | PingFrame
+  | ReauthFrame
+  | TypingFrame;
 export type ServerFrame =
   | ReadyFrame
   | AckFrame
