@@ -12,6 +12,9 @@ from ..gate.config import LAYERS, PROFILES, binding_file, load_toml
 
 KINDS = ("service", "web", "package", "client", "tool", "ecosystem")
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
+#: nazwy repozytoriów odmienne od `nexus-<id>`: `nexus-one` należy do Nexusa 1.0,
+#: więc Nexus One w Nexusie 2.0 ma repozytorium `nexus-browser` (decyzja właściciela 06.10.2026)
+REPOSITORY_NAMES = {"one": "nexus-browser"}
 DEFAULT_REGISTRY = binding_file(
     Path("config") / "repositories.toml", Path("data") / "repositories.toml"
 )
@@ -48,10 +51,9 @@ def _entry(raw: dict[str, Any], position: int) -> RepositoryEntry:
     identifier, layer = raw["id"], raw["layer"]
     if not ID_PATTERN.match(identifier):
         raise BladUzycia(f"{where}: id `{identifier}` nie jest nazwą małymi literami z myślnikami.")
-    if raw["repository"] != f"nexus-{identifier}":
-        raise BladUzycia(
-            f"{where}: repozytorium `{raw['repository']}` powinno być `nexus-{identifier}`."
-        )
+    expected = REPOSITORY_NAMES.get(identifier, f"nexus-{identifier}")
+    if raw["repository"] != expected:
+        raise BladUzycia(f"{where}: repozytorium `{raw['repository']}` powinno być `{expected}`.")
     if layer not in LAYERS:
         raise BladUzycia(f"{where}: `layer` spoza {', '.join(LAYERS)}.")
     profiles = _strings(raw, "profiles", PROFILES, where)

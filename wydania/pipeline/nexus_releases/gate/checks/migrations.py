@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 
@@ -26,7 +27,6 @@ NON_ADDITIVE_TABLE_CHANGE = re.compile(
 )
 NOT_NULL = re.compile(r"\bNOT\s+NULL\b")
 DEFAULT = re.compile(r"\bDEFAULT\s+(?!NULL\b)\S")
-FORBIDDEN_ALEMBIC_OPERATIONS = ("op.drop_", "op.alter_column", "op.rename_table", "op.execute(")
 
 
 def statements(content: str) -> list[str]:
@@ -55,19 +55,96 @@ def _sql_notes(content: str) -> list[str]:
     return [note for entry in statements(content) if (note := _statement_note(entry))]
 
 
-def _alembic_notes(content: str) -> list[str]:
-    notes = [
-        f"operacja niedodająca: {marker}"
-        for marker in FORBIDDEN_ALEMBIC_OPERATIONS
-        if marker in content
-    ]
-    for call in re.findall(r"op\.add_column\((.*?)\)\s*$", content, re.DOTALL | re.MULTILINE):
-        if "nullable=False" in call and "server_default" not in call:
+def _keyword(call: ast.Call, name: str) -> ast.expr | None:
+    return next((item.value for item in call.keywords if item.arg == name), None)
+
+
+def _text(node: ast.expr | None) -> str | None:
+    return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
+
+
+def _is_true(node: ast.expr | None) -> bool:
+    return isinstance(node, ast.Constant) and node.value is True
+
+
+def _operation(node: ast.AST) -> tuple[ast.Call, str] | None:
+    """Wywołanie `op.<nazwa>(...)` z modułu Alembica."""
+    if not isinstance(node, ast.Call):
+        return None
+    target = node.func
+    if (
+        isinstance(target, ast.Attribute)
+        and isinstance(target.value, ast.Name)
+        and target.value.id == "op"
+    ):
+        return node, target.attr
+    return None
+
+
+def _table_reference(call: ast.Call, keyword: str, position: int) -> tuple[str | None, str | None]:
+    """Nazwa tabeli (z argumentu pozycyjnego albo nazwanego) i schemat; None, gdy nie jest literałem."""
+    value = call.args[position] if len(call.args) > position else _keyword(call, keyword)
+    return _text(value), _text(_keyword(call, "schema"))
+
+
+def _required_without_default(call: ast.Call) -> bool:
+    keywords = {
+        item.arg: item.value
+        for node in ast.walk(call)
+        if isinstance(node, ast.Call)
+        for item in node.keywords
+    }
+    nullable = keywords.get("nullable")
+    required = isinstance(nullable, ast.Constant) and nullable.value is False
+    return required and "server_default" not in keywords
+
+
+def _index_is_safe(call: ast.Call, created: set[tuple[str | None, str | None]]) -> bool:
+    if _is_true(_keyword(call, "postgresql_concurrently")):
+        return True
+    table = _table_reference(call, "table_name", 1)
+    return table[0] is not None and table in created
+
+
+def _upgrade_notes(upgrade: ast.FunctionDef) -> list[str]:
+    notes: list[str] = []
+    created: set[tuple[str | None, str | None]] = set()
+    calls = sorted(
+        (found for node in ast.walk(upgrade) if (found := _operation(node))),
+        key=lambda found: (found[0].lineno, found[0].col_offset),
+    )
+    for call, name in calls:
+        if name.startswith("drop_"):
+            notes.append("operacja niedodająca: op.drop_")
+        elif name in ("alter_column", "rename_table"):
+            notes.append(f"operacja niedodająca: op.{name}")
+        elif name == "execute":
+            notes.append("operacja niedodająca: op.execute(")
+        elif name == "create_table":
+            created.add(_table_reference(call, "table_name", 0))
+        elif name == "add_column" and _required_without_default(call):
             notes.append("op.add_column z nullable=False bez server_default")
-    for call in re.findall(r"op\.create_index\((.*?)\)\s*$", content, re.DOTALL | re.MULTILINE):
-        if "postgresql_concurrently=True" not in call:
+        elif name == "create_index" and not _index_is_safe(call, created):
             notes.append("op.create_index bez postgresql_concurrently=True")
     return notes
+
+
+def _alembic_notes(content: str) -> list[str]:
+    try:
+        tree = ast.parse(content)
+    except SyntaxError as error:
+        return [f"migracja nie jest poprawnym kodem Pythona: {error.msg} (wiersz {error.lineno})"]
+    upgrade = next(
+        (
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "upgrade"
+        ),
+        None,
+    )
+    if upgrade is None:
+        return ["brak funkcji upgrade()"]
+    return _upgrade_notes(upgrade)
 
 
 def phase(content: str) -> str | None:

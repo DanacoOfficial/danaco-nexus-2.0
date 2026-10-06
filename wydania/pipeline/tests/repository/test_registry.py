@@ -80,6 +80,13 @@ def test_invalid_entry_is_rejected(tmp_path: Path, old: str, new: str, message: 
         load_registry(_write(tmp_path, VALID.replace(old, new)))
 
 
+def test_one_lives_in_nexus_browser(tmp_path: Path) -> None:
+    one = VALID.replace('"alpha"', '"one"')
+    assert load_registry(_write(tmp_path, one.replace('"nexus-alpha"', '"nexus-browser"')))["one"]
+    with pytest.raises(BladUzycia, match="powinno być `nexus-browser`"):
+        load_registry(_write(tmp_path, one.replace('"nexus-alpha"', '"nexus-one"')))
+
+
 def test_duplicate_id_and_empty_registry_are_rejected(tmp_path: Path) -> None:
     with pytest.raises(BladUzycia, match="powtórzone id"):
         load_registry(_write(tmp_path, VALID + VALID.replace("schema = 1\n", "")))

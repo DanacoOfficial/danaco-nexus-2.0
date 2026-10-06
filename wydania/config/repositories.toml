@@ -61,7 +61,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "one"
-repository = "nexus-one"
+repository = "nexus-browser"
 layer = "free"
 kinds = ["client", "service"]
 profiles = ["go", "node", "free"]

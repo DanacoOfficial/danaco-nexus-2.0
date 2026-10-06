@@ -167,7 +167,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "one", "id_kodu": "one", "n": 8, "repozytorium": "nexus-one", "warstwa": 2, "blok_portow": [9280, 9289],
+    "id": "one", "id_kodu": "one", "n": 8, "repozytorium": "nexus-browser", "warstwa": 2, "blok_portow": [9280, 9289],
     "srodowiska": {
       "produkcja": {"konto": "nexus-one", "uid": 1108, "baza": "nexus_one", "rola_app": "nexus_one_app", "rola_migrator": "nexus_one_migrator", "valkey": "nexus_one"},
       "test": {"konto": "nexus-one-test", "uid": 1208, "baza": "nexus_one_test", "rola_app": "nexus_one_test_app", "rola_migrator": "nexus_one_test_migrator", "valkey": "nexus_one_test"},

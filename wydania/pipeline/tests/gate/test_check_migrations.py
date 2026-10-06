@@ -98,6 +98,99 @@ def test_alembic_non_additive(create_repository, run_checks, swap, fragment) -> 
     assert fragment in check_notes(report, 20)
 
 
+def alembic(upgrade: str, downgrade: str = "    pass", header: str = "# phase: expand") -> dict:
+    body = f"{header}\nfrom alembic import op\nimport sqlalchemy as sa\n\n\n"
+    body += f"def upgrade():\n{upgrade}\n\n\ndef downgrade():\n{downgrade}\n"
+    return {"migrations/versions/0001.py": body}
+
+
+def test_downgrade_is_not_checked(create_repository, run_checks) -> None:
+    files = alembic(
+        '    op.add_column("a", sa.Column("b", sa.Text(), nullable=True))',
+        '    op.drop_column("a", "b")\n    op.execute("SELECT 1")\n'
+        '    op.create_index("a_b", "a", ["b"])',
+    )
+    report = run_checks(create_repository(files), 20)
+    assert check_result(report, 20) == "green", check_notes(report, 20)
+
+
+def test_marker_in_string_or_comment_is_not_an_operation(create_repository, run_checks) -> None:
+    files = alembic(
+        '    # op.drop_table("a")\n    note = "op.execute(1)"\n'
+        '    op.add_column("a", sa.Column("b", sa.Text(), nullable=True))'
+    )
+    report = run_checks(create_repository(files), 20)
+    assert check_result(report, 20) == "green", check_notes(report, 20)
+
+
+CREATED_TABLE = '    op.create_table("b", sa.Column("id", sa.Integer(), primary_key=True))\n'
+
+
+def test_index_on_table_created_in_same_migration_needs_no_concurrently(
+    create_repository, run_checks
+) -> None:
+    files = alembic(CREATED_TABLE + '    op.create_index("b_id", "b", ["id"])')
+    report = run_checks(create_repository(files), 20)
+    assert check_result(report, 20) == "green", check_notes(report, 20)
+
+
+def test_index_on_table_created_by_name_keyword_needs_no_concurrently(
+    create_repository, run_checks
+) -> None:
+    files = alembic(
+        '    op.create_table(table_name="b")\n    op.create_index("b_id", table_name="b", columns=["id"])'
+    )
+    assert check_result(run_checks(create_repository(files), 20), 20) == "green"
+
+
+@pytest.mark.parametrize(
+    "upgrade",
+    [
+        CREATED_TABLE + '    op.create_index("a_b", "a", ["b"])',
+        '    op.create_index("b_id", "b", ["id"])\n' + CREATED_TABLE.rstrip("\n"),
+        CREATED_TABLE + '    op.create_index("b_id", "b", ["id"], schema="s")',
+        '    op.create_index("a_b", name_of_table, ["b"])',
+    ],
+)
+def test_index_on_existing_or_later_created_table_needs_concurrently(
+    create_repository, run_checks, upgrade
+) -> None:
+    report = run_checks(create_repository(alembic(upgrade)), 20)
+    assert check_result(report, 20) == "red"
+    assert "bez postgresql_concurrently" in check_notes(report, 20)
+
+
+@pytest.mark.parametrize(
+    ("upgrade", "fragment"),
+    [
+        ('    op.drop_column("a", "b")', "op.drop_"),
+        ('    op.execute("UPDATE a SET b = 1")', "op.execute("),
+        ('    op.rename_table("a", "c")', "op.rename_table"),
+    ],
+)
+def test_dangerous_operations_in_upgrade_stay_red_even_with_created_table(
+    create_repository, run_checks, upgrade, fragment
+) -> None:
+    report = run_checks(create_repository(alembic(CREATED_TABLE + upgrade)), 20)
+    assert check_result(report, 20) == "red"
+    assert fragment in check_notes(report, 20)
+
+
+def test_contract_phase_alembic_is_not_checked(create_repository, run_checks) -> None:
+    files = alembic('    op.drop_column("a", "b")', header="# phase: contract")
+    assert check_result(run_checks(create_repository(files), 20), 20) == "green"
+
+
+def test_alembic_without_upgrade_or_with_syntax_error_is_red(create_repository, run_checks) -> None:
+    for content, fragment in (
+        ("# phase: expand\nx = 1\n", "brak funkcji upgrade()"),
+        ("# phase: expand\ndef upgrade(:\n", "nie jest poprawnym kodem"),
+    ):
+        report = run_checks(create_repository({"migrations/versions/0001.py": content}), 20)
+        assert check_result(report, 20) == "red"
+        assert fragment in check_notes(report, 20)
+
+
 def test_without_migrations_is_skipped(create_repository, run_checks) -> None:
     assert check_result(run_checks(create_repository({"a": "x\n"}), 20), 20) == "skipped"
 

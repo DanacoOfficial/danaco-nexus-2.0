@@ -124,6 +124,23 @@ def test_contracts_only_for_services(create_repository, run_checks) -> None:
 APP_SCHEMA = json.dumps(
     {"type": "object", "required": ["id"], "properties": {"id": {"type": "string"}}}
 )
+REGISTRY_SCHEMA = json.dumps(
+    {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://example.test/registry.schema.json",
+        "type": "object",
+        "required": ["schema_version", "apps"],
+        "properties": {"apps": {"type": "array", "items": {"$ref": "#/$defs/manifest"}}},
+        "$defs": {
+            "manifest": {
+                "type": "object",
+                "required": ["id"],
+                "additionalProperties": False,
+                "properties": {"id": {"type": "string"}},
+            }
+        },
+    }
+)
 
 
 @pytest.fixture
@@ -136,7 +153,8 @@ def contracts(tmp_path: Path) -> Path:
         "extensions/extensions.schema.json",
     ):
         (directory / name).parent.mkdir(parents=True, exist_ok=True)
-        (directory / name).write_text(APP_SCHEMA, encoding="utf-8")
+        schema = REGISTRY_SCHEMA if name == "app-registry.schema.json" else APP_SCHEMA
+        (directory / name).write_text(schema, encoding="utf-8")
     (directory / "free-without-ai.json").write_text(
         (Path(__file__).parents[4] / "contracts" / "free-without-ai.json").read_text(
             encoding="utf-8"
@@ -150,6 +168,22 @@ def test_app_manifest_consistent(create_repository, run_checks, contracts) -> No
     repo = create_repository({"app.manifest.json": '{"id": "sample"}'})
     report = run_checks(repo, 30, free_list=contracts / "free-without-ai.json")
     assert check_result(report, 30) == "green", check_notes(report, 30)
+
+
+def test_app_manifest_is_validated_by_manifest_definition_not_registry(
+    create_repository, run_checks, contracts
+) -> None:
+    repo = create_repository({"app.manifest.json": '{"id": "sample"}'})
+    report = run_checks(repo, 30, free_list=contracts / "free-without-ai.json")
+    assert "schema_version" not in check_notes(report, 30)
+    assert check_result(report, 30) == "green"
+
+
+def test_app_manifest_with_extra_field_is_red(create_repository, run_checks, contracts) -> None:
+    repo = create_repository({"app.manifest.json": '{"id": "sample", "x": 1}'})
+    report = run_checks(repo, 30, free_list=contracts / "free-without-ai.json")
+    assert check_result(report, 30) == "red"
+    assert "x" in check_notes(report, 30)
 
 
 def test_app_manifest_mismatched(create_repository, run_checks, contracts) -> None:

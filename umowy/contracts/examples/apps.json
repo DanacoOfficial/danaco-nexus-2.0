@@ -38,7 +38,7 @@
    "kind": "free",
    "category": "Internet",
    "summary": "Przeglądarka internetowa Nexus",
-   "repository": "DanacoGroup/nexus-one",
+   "repository": "DanacoGroup/nexus-browser",
    "url": "https://one.danaco-nexus.pl/",
    "icon": "app-one",
    "required_scope": "nexus.one",
