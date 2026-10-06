@@ -23,6 +23,7 @@ from typing import Any, Literal
 from PIL import Image
 from pydantic import Field
 
+from nexus_agent.creative.browser import BrowserError, browser
 from nexus_agent.research.web import check_url
 from nexus_agent.tools.base import (
     ToolContext,
@@ -32,75 +33,74 @@ from nexus_agent.tools.base import (
     image_preview,
     registry,
 )
-from nexus_agent.creative.browser import BladPrzegladarki, przegladarka
 
 #: Odmowa dla konta próbnego (decyzja właściciela 5). Ten sam tekst pokazuje panel przeglądarki na żywo.
-KOMUNIKAT_GOSC = "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”."
-KOD_GOSC = "gosc"
-CEL_PLANOW = "/m/plan"
+GUEST_MESSAGE = "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”."
+GUEST_CODE = "gosc"
+PLAN_TARGET = "/m/plan"
 
-PODGLAD = 1280
+PREVIEW = 1280
 # Wykaz elementów bywa długi; model potrzebuje z niego orientacji, nie pełnego drzewa.
-ELEMENTY_W_WYNIKU = 40
+ITEMS_PER_RESULT = 40
 
-ZRZUT_POLE = Field(
+FIELD_DUMP = Field(
     False,
     description="Dołącz zrzut widocznego okna. Włączaj, gdy liczy się wygląd, nie sama treść.",
 )
 
 
-def _wynik(ctx: ToolContext, odpowiedz: dict[str, Any], opis: str, zrzut: str) -> ToolResult:
+def _result(ctx: ToolContext, response: dict[str, Any], description: str, dump: str) -> ToolResult:
     """Wspólna postać wyniku: stan strony dla modelu plus ewentualny zrzut okna."""
-    elementy = odpowiedz.get("elementy") or []
-    dane = {
-        "adres": odpowiedz.get("adres"),
-        "tytul": odpowiedz.get("tytul"),
-        "tekst": odpowiedz.get("tekst"),
-        "elementy": elementy[:ELEMENTY_W_WYNIKU],
-        "elementow_lacznie": len(elementy),
+    elements = response.get("elements") or []
+    data = {
+        "address": response.get("address"),
+        "title": response.get("title"),
+        "text": response.get("text"),
+        "elements": elements[:ITEMS_PER_RESULT],
+        "elements_total": len(elements),
     }
-    naglowek = f"{opis}: {odpowiedz.get('tytul') or odpowiedz.get('adres')}"
-    plik = Path(zrzut) if zrzut else None
-    if plik is None or not plik.is_file():
-        return ToolResult(dane, naglowek)
-    with Image.open(plik) as obraz:
-        podglad = image_preview(obraz, PODGLAD)
+    header = f"{description}: {response.get('title') or response.get('address')}"
+    file = Path(dump) if dump else None
+    if file is None or not file.is_file():
+        return ToolResult(data, header)
+    with Image.open(file) as image:
+        preview = image_preview(image, PREVIEW)
     # Zrzut idzie do rozmowy jako podgląd; pliku wynikowego nie robimy — użytkownik ogląda
     # stronę, a nie zbiera obrazki z każdego kliknięcia agenta.
-    return ToolResult(dane, naglowek, images=[podglad])
+    return ToolResult(data, header, images=[preview])
 
 
-def _blokada_gosc(ctx: ToolContext) -> ToolResult | None:
+def _guest_lock(ctx: ToolContext) -> ToolResult | None:
     """Odmowa dla konta próbnego, zanim ruszy sterownik i Chromium."""
-    if not ctx.gosc:
+    if not ctx.guest:
         return None
     return ToolResult(
-        data={"kod": KOD_GOSC, "blad": KOMUNIKAT_GOSC, "plany": CEL_PLANOW},
-        summary=KOMUNIKAT_GOSC,
+        data={"kod": GUEST_CODE, "blad": GUEST_MESSAGE, "plany": PLAN_TARGET},
+        summary=GUEST_MESSAGE,
     )
 
 
-def _wykonaj(ctx: ToolContext, polecenie: dict[str, Any], opis: str, zrzut: bool) -> ToolResult:
-    if (odmowa := _blokada_gosc(ctx)) is not None:
-        return odmowa
-    sciezka = str(ctx.output_path("widok-strony.png")) if zrzut else ""
-    if sciezka:
-        polecenie["zrzut"] = sciezka
+def _execute(ctx: ToolContext, command: dict[str, Any], description: str, dump: bool) -> ToolResult:
+    if (denial := _guest_lock(ctx)) is not None:
+        return denial
+    path = str(ctx.output_path("widok-strony.png")) if dump else ""
+    if path:
+        command["screenshot"] = path
     ctx.check_cancelled()
-    ctx.progress(opis)
+    ctx.progress(description)
     try:
-        odpowiedz = przegladarka().polecenie(polecenie)
-    except BladPrzegladarki as blad:
-        raise ToolError(str(blad)) from blad
-    return _wynik(ctx, odpowiedz, opis, sciezka)
+        response = browser().command(command)
+    except BrowserError as error:
+        raise ToolError(str(error)) from error
+    return _result(ctx, response, description, path)
 
 
-class OtworzInput(ToolInput):
-    adres: str = Field(description="Pełny adres https:// strony do otwarcia.", max_length=2000)
-    urzadzenie: Literal["telefon", "tablet", "komputer"] = Field(
-        "komputer", description="Szerokość okna: telefon 390 px, tablet 820 px, komputer 1440 px."
+class OpenInput(ToolInput):
+    address: str = Field(description="Pełny adres https:// strony do otwarcia.", max_length=2000)
+    device: Literal["phone", "tablet", "desktop"] = Field(
+        "desktop", description="Szerokość okna: phone 390 px, tablet 820 px, desktop 1440 px."
     )
-    zrzut: bool = ZRZUT_POLE
+    dump: bool = FIELD_DUMP
 
 
 @registry.register(
@@ -111,86 +111,86 @@ samej karcie. Zwraca tytuł, tekst strony i wykaz elementów, w które da się k
 wpisać. Używaj, gdy sama treść nie wystarcza: strona doczytuje się skryptem, wymaga kliknięcia,
 przejścia zakładki albo wypełnienia formularza. Do samego odczytu artykułu wystarczy
 web_fetch_page, a wygląd strony użytkownika oceniasz zrzutem przez run_program (parametr strona).""",
-    OtworzInput,
+    OpenInput,
 )
-def browser_open(ctx: ToolContext, args: OtworzInput) -> ToolResult:
-    if (odmowa := _blokada_gosc(ctx)) is not None:
-        return odmowa
+def browser_open(ctx: ToolContext, args: OpenInput) -> ToolResult:
+    if (denial := _guest_lock(ctx)) is not None:
+        return denial
     try:
-        adres = check_url(args.adres)
-    except Exception as blad:  # noqa: BLE001 - komunikat idzie do modelu
-        raise ToolError(f"Nie mogę otworzyć tego adresu: {blad}") from blad
-    return _wykonaj(
+        address = check_url(args.address)
+    except Exception as error:  # noqa: BLE001 - komunikat idzie do modelu
+        raise ToolError(f"Nie mogę otworzyć tego adresu: {error}") from error
+    return _execute(
         ctx,
-        {"akcja": "otworz", "adres": adres, "urzadzenie": args.urzadzenie},
+        {"action": "open", "address": address, "device": args.device},
         "Otwieram stronę",
-        args.zrzut,
+        args.dump,
     )
 
 
-class KlikInput(ToolInput):
-    co: str = Field(
+class ClickInput(ToolInput):
+    target: str = Field(
         description="Napis na elemencie albo jego etykieta, np. „Zaloguj się”, „Cennik”. "
-        "Nazwy bierz z pola `elementy` poprzedniego wyniku. Selektor CSS podaj jako 'css=…'.",
+        "Nazwy bierz z pola `elements` poprzedniego wyniku. Selektor CSS podaj jako 'css=…'.",
         max_length=200,
     )
-    zrzut: bool = ZRZUT_POLE
+    dump: bool = FIELD_DUMP
 
 
 @registry.register(
     "browser_click",
     "Klika element na otwartej stronie (przycisk, odsyłacz, zakładkę) i zwraca nowy stan strony.",
-    KlikInput,
+    ClickInput,
 )
-def browser_click(ctx: ToolContext, args: KlikInput) -> ToolResult:
-    return _wykonaj(ctx, {"akcja": "klik", "co": args.co}, f"Klikam „{args.co}”", args.zrzut)
+def browser_click(ctx: ToolContext, args: ClickInput) -> ToolResult:
+    return _execute(ctx, {"action": "click", "target": args.target}, f"Klikam „{args.target}”", args.dump)
 
 
-class WpiszInput(ToolInput):
-    pole: str = Field(
+class EnterInput(ToolInput):
+    field: str = Field(
         description="Etykieta albo podpowiedź pola, np. „Szukaj”, „Adres e-mail”.", max_length=200
     )
-    tekst: str = Field(description="Treść do wpisania.", max_length=2000)
-    zatwierdz: bool = Field(True, description="Naciśnij Enter po wpisaniu (wyszukiwarki, formularze).")
-    zrzut: bool = ZRZUT_POLE
+    text: str = Field(description="Treść do wpisania.", max_length=2000)
+    approve: bool = Field(True, description="Naciśnij Enter po wpisaniu (wyszukiwarki, formularze).")
+    dump: bool = FIELD_DUMP
 
 
 @registry.register(
     "browser_type",
     """Wpisuje tekst w pole na otwartej stronie i (domyślnie) zatwierdza Enterem.
 Nie wpisuj cudzych danych logowania ani danych płatniczych.""",
-    WpiszInput,
+    EnterInput,
 )
-def browser_type(ctx: ToolContext, args: WpiszInput) -> ToolResult:
-    return _wykonaj(
+def browser_type(ctx: ToolContext, args: EnterInput) -> ToolResult:
+    return _execute(
         ctx,
-        {"akcja": "wpisz", "pole": args.pole, "tekst": args.tekst, "zatwierdz": args.zatwierdz},
-        f"Wpisuję w pole „{args.pole}”",
-        args.zrzut,
+        {"action": "type", "field": args.field, "text": args.text, "submit": args.approve},
+        f"Wpisuję w pole „{args.field}”",
+        args.dump,
     )
 
 
-class PrzewinInput(ToolInput):
-    ile: int = Field(800, ge=-20000, le=20000, description="Ile pikseli w dół (ujemnie = w górę).")
-    zrzut: bool = ZRZUT_POLE
+class ScrollInput(ToolInput):
+    amount: int = Field(800, ge=-20000, le=20000, description="Ile pikseli w dół (ujemnie = w górę).")
+    dump: bool = FIELD_DUMP
 
 
 @registry.register(
     "browser_scroll",
     "Przewija otwartą stronę i zwraca treść, która po przewinięciu weszła w pole widzenia.",
-    PrzewinInput,
+    ScrollInput,
 )
-def browser_scroll(ctx: ToolContext, args: PrzewinInput) -> ToolResult:
-    return _wykonaj(ctx, {"akcja": "przewin", "ile": args.ile}, "Przewijam stronę", args.zrzut)
+def browser_scroll(ctx: ToolContext, args: ScrollInput) -> ToolResult:
+    return _execute(ctx, {"action": "scroll", "amount": args.amount}, "Przewijam stronę", args.dump)
 
 
-class WsteczInput(ToolInput):
-    zrzut: bool = ZRZUT_POLE
+class BackInput(ToolInput):
+    dump: bool = FIELD_DUMP
 
 
-@registry.register("browser_back", "Wraca na poprzednią stronę w otwartej karcie.", WsteczInput)
-def browser_back(ctx: ToolContext, args: WsteczInput) -> ToolResult:
-    return _wykonaj(ctx, {"akcja": "wstecz"}, "Wracam na poprzednią stronę", args.zrzut)
+@registry.register("browser_back", "Wraca na poprzednią stronę w otwartej karcie.", BackInput)
+def browser_back(ctx: ToolContext, args: BackInput) -> ToolResult:
+    return _execute(ctx, {"action": "back"}, "Wracam na poprzednią stronę", args.dump)
 
 
 __all__ = ["browser_back", "browser_click", "browser_open", "browser_scroll", "browser_type"]

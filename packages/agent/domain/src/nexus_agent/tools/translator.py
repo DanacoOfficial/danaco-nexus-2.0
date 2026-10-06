@@ -6,10 +6,10 @@ from pathlib import Path
 
 from pydantic import Field
 
-from nexus_agent.tools.base import OutputFile, ToolContext, ToolError, ToolInput, ToolResult, registry
-from nexus_agent.tools.common import with_suffix
 from nexus_agent.creative import translation
 from nexus_agent.creative.translation import STYLES, ClaudeTranslator, Translate, TranslationError
+from nexus_agent.tools.base import OutputFile, ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.tools.common import with_suffix
 
 
 class TranslateDocumentInput(ToolInput):
@@ -24,9 +24,7 @@ def make_translator(ctx: ToolContext, args: TranslateDocumentInput) -> Translate
     """Tłumacz segmentów: Claude Code CLI uruchamiany z przerywaniem po anulowaniu zadania."""
 
     def runner(command: list[str], env: dict[str, str], cwd: Path) -> str:
-        return ctx.run_command(
-            command, timeout=ctx.settings.translate_timeout_s, cwd=cwd, env=env
-        ).stdout
+        return ctx.run_command(command, timeout=ctx.settings.translate_timeout_s, cwd=cwd, env=env).stdout
 
     return ClaudeTranslator(
         ctx.settings,

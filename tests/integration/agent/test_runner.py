@@ -17,21 +17,10 @@ import uuid
 from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
-from typing import Any
 
+import nexus_agent
 import pytest
-from sqlalchemy import delete, select, update
-
-from nexus_agent.engine.runner import (
-    ALLOWED_TOOLS,
-    RATE_LIMIT_KEY,
-    AgentRunner,
-    build_command,
-    friendly_error,
-    parse_tool_result,
-    strip_images,
-    tool_display_name,
-)
+from nexus_agent.account_services import AccountServices, ConfiguredPlanPolicy
 from nexus_agent.config import Settings
 from nexus_agent.db import (
     ADMIN_OWNER,
@@ -45,22 +34,30 @@ from nexus_agent.db import (
     ToolCall,
     utcnow,
 )
-from nexus_agent.storage import FileStorage
-from nexus_agent.tools import registry
-import nexus_agent
-from nexus_agent.account_services import AccountServices, ConfiguredPlanPolicy
+from nexus_agent.engine.runner import (
+    ALLOWED_TOOLS,
+    RATE_LIMIT_KEY,
+    AgentRunner,
+    build_command,
+    friendly_error,
+    parse_tool_result,
+    strip_images,
+    tool_display_name,
+)
 from nexus_agent.execution.credit_cleanup import release_sessions_without_credits
 from nexus_agent.execution.queue_claim import recover_stale_runs
 from nexus_agent.execution.worker import Worker
+from nexus_agent.tools import registry
+from sqlalchemy import delete, select, update
 from support.credit_ledger import InMemoryCreditLedger
 from support.run_setup import add_run, calls, events, prepare
-from support.scans import render_text_image, write_image
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
 
 
 def metered(settings: Settings, ledger: InMemoryCreditLedger) -> AccountServices:
     return AccountServices(credits=ledger, plans=ConfiguredPlanPolicy(settings))
+
 
 async def test_cli_run_with_mcp_tool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, conversation_id, run_id, file_id, log = await prepare(tmp_path, monkeypatch)
@@ -112,9 +109,9 @@ async def test_cli_run_with_mcp_tool(tmp_path: Path, monkeypatch: pytest.MonkeyP
     args = invocation["args"]
     assert invocation["token"] == "token-testowy" and not invocation["api_key_present"]
     # Każde konto Nexusa ma własny katalog konfiguracji CLI i katalog sesji (G16).
-    konto = f"k{ADMIN_OWNER.hex}"
-    assert invocation["config_dir"] == str(settings.claude_profile_dir / "konta" / konto)
-    assert invocation["project_dir_name"] == konto
+    account = f"k{ADMIN_OWNER.hex}"
+    assert invocation["config_dir"] == str(settings.claude_profile_dir / "konta" / account)
+    assert invocation["project_dir_name"] == account
     assert args[args.index("--session-id") + 1] == conversation.claude_session_id
     assert "--resume" not in args and "--strict-mcp-config" in args
     assert f"file_id: {file_id}" in invocation["prompt"]
@@ -197,13 +194,11 @@ async def test_cancel_kills_cli_process_group(tmp_path: Path, monkeypatch: pytes
     # transakcję. Niezebrane zadanie potrafiło zawiesić zamykanie pętli — a że pętlę
     # zamyka fikstura pytest-asyncio zaraz po teście, wieszało to cały przebieg testów
     # i bramkę wydania. Sprawdzamy więc nie tylko wynik biegu, ale i to, co po nim zostało.
-    zostale = [zadanie for zadanie in asyncio.all_tasks() - przed if not zadanie.done()]
-    assert zostale == [], f"bieg zostawił niedokończone zadania: {zostale}"
+    remaining = [pending_task for pending_task in asyncio.all_tasks() - przed if not pending_task.done()]
+    assert remaining == [], f"bieg zostawił niedokończone zadania: {remaining}"
 
 
-async def test_przebieg_usuniety_z_bazy_zatrzymuje_cli(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_run_deleted_from_database_stops_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Usunięcie konta kasuje rozmowy i przebiegi wprost w bazie. Bez wiersza przebiegu
     # agent nie widział prośby o anulowanie i pracował (z procesami w tle) do limitu czasu.
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
@@ -221,11 +216,11 @@ async def test_przebieg_usuniety_z_bazy_zatrzymuje_cli(
     await asyncio.wait_for(task, 30)
     async with database.session() as session:
         assert await session.get(Run, run_id) is None
-    zostale = [zadanie for zadanie in asyncio.all_tasks() - przed if not zadanie.done()]
-    assert zostale == [], f"bieg zostawił niedokończone zadania: {zostale}"
+    remaining = [pending_task for pending_task in asyncio.all_tasks() - przed if not pending_task.done()]
+    assert remaining == [], f"bieg zostawił niedokończone zadania: {remaining}"
 
 
-async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
+async def test_cancelled_run_pays_for_unfinished_turn(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Zużycie znał dopiero wynik tury, więc anulowanie w jej trakcie kosztowało tylko opłatę
@@ -235,7 +230,9 @@ async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
     )
     ledger = InMemoryCreditLedger()
     ledger.grant(ADMIN_OWNER, 1_000)
-    task = asyncio.create_task(AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id))
+    task = asyncio.create_task(
+        AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id)
+    )
     for _ in range(100):
         if log.exists():
             break
@@ -248,58 +245,58 @@ async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
     assert ledger.spent_by_run(run_id) == [-100]
 
 
-async def test_przebieg_zatrzymany_gdy_koncza_sie_kredyty(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_run_stopped_when_credits_run_out(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "zuzycie"
     )
     settings = settings.model_copy(update={"run_check_s": 0.2})
     ledger = InMemoryCreditLedger()
     ledger.grant(ADMIN_OWNER, 50)
-    await asyncio.wait_for(AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id), 30)
+    await asyncio.wait_for(
+        AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id), 30
+    )
     async with database.session() as session:
         run = await session.get(Run, run_id)
-    assert run is not None and run.status == "failed" and run.powod_konca == "kredyty"
+    assert run is not None and run.status == "failed" and run.end_reason == "kredyty"
     assert "Skończyły się kredyty" in run.error and "24 h" in run.error
     # Koszt (100) przekroczył saldo (50): schodzi tyle, ile było — konto nie ma długu.
     assert await ledger.balance(ADMIN_OWNER) == 0
 
 
-async def test_bezczynny_agent_zatrzymany_razem_z_procesami(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_idle_agent_stopped_with_its_processes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "hang"
     )
     settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 1})
     ledger = InMemoryCreditLedger()
     ledger.grant(ADMIN_OWNER, 1_000)
-    await asyncio.wait_for(AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id), 30)
+    await asyncio.wait_for(
+        AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id), 30
+    )
     async with database.session() as session:
         run = await session.get(Run, run_id)
-    assert run is not None and run.status == "failed" and run.powod_konca == "bezczynnosc"
+    assert run is not None and run.status == "failed" and run.end_reason == "bezczynnosc"
     assert "Agent nie pracował od 1 min" in run.error
 
 
-async def test_bezczynnosc_po_wyniku_konczy_prace_w_tle_bez_bledu(
+async def test_idle_after_result_ends_background_work_without_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Odpowiedź gotowa, w tle został tylko np. serwer podglądu: to koniec pracy, nie awaria.
-    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
-        tmp_path, monkeypatch, "tlo"
-    )
+    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "tlo")
     settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 1})
     ledger = InMemoryCreditLedger()
     ledger.grant(ADMIN_OWNER, 1_000)
-    await asyncio.wait_for(AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id), 30)
+    await asyncio.wait_for(
+        AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id), 30
+    )
     async with database.session() as session:
         run = await session.get(Run, run_id)
-    assert run is not None and run.status == "done" and run.powod_konca == "bezczynnosc"
+    assert run is not None and run.status == "done" and run.end_reason == "bezczynnosc"
     assert run.error == ""
 
 
-async def test_stan_pracy_skasowany_po_dobie_bez_doladowania(
+async def test_work_state_deleted_after_a_day_without_top_up(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings, database, _conversation_id, _run_id, _file_id, _log = await prepare(
@@ -307,50 +304,53 @@ async def test_stan_pracy_skasowany_po_dobie_bez_doladowania(
     )
     teraz = utcnow()
 
-    async def zatrzymana(wlasciciel: uuid.UUID, sesja: str, godzin_temu: int) -> uuid.UUID:
-        rozmowa = Conversation(id=uuid.uuid4(), owner_id=wlasciciel, claude_session_id=sesja)
-        przebieg = Run(
+    async def stopped(owner: uuid.UUID, cli_session_id: str, hours_ago: int) -> uuid.UUID:
+        conversation = Conversation(id=uuid.uuid4(), owner_id=owner, claude_session_id=cli_session_id)
+        run = Run(
             id=uuid.uuid4(),
-            conversation_id=rozmowa.id,
+            conversation_id=conversation.id,
             status="failed",
-            powod_konca="kredyty",
-            created_at=teraz - timedelta(hours=godzin_temu + 1),
-            finished_at=teraz - timedelta(hours=godzin_temu),
+            end_reason="kredyty",
+            created_at=teraz - timedelta(hours=hours_ago + 1),
+            finished_at=teraz - timedelta(hours=hours_ago),
         )
         async with database.session() as session:
-            session.add(rozmowa)
+            session.add(conversation)
             await session.flush()
-            session.add(przebieg)
-        katalog = settings.claude_profile_dir / "projects" / "p"
-        (katalog / sesja / "subagents").mkdir(parents=True)
-        (katalog / f"{sesja}.jsonl").write_text("{}\n", encoding="utf-8")
-        return przebieg.id
+            session.add(run)
+        directory = settings.claude_profile_dir / "projects" / "p"
+        (directory / cli_session_id / "subagents").mkdir(parents=True)
+        (directory / f"{cli_session_id}.jsonl").write_text("{}\n", encoding="utf-8")
+        return run.id
 
-    bez_kredytow = await zatrzymana(uuid.uuid4(), "s-bez", 25)
-    doladowana = await zatrzymana(ADMIN_OWNER, "s-dol", 25)
-    swieza = await zatrzymana(uuid.uuid4(), "s-swieza", 2)
-    kontynuowana = await zatrzymana(uuid.uuid4(), "s-dalej", 25)
+    without_credit = await stopped(uuid.uuid4(), "s-bez", 25)
+    topped_up = await stopped(ADMIN_OWNER, "s-dol", 25)
+    fresh = await stopped(uuid.uuid4(), "s-swieza", 2)
+    continued = await stopped(uuid.uuid4(), "s-dalej", 25)
     ledger = InMemoryCreditLedger()
     ledger.grant(ADMIN_OWNER, 100)
     async with database.session() as session:
         # Nowa wiadomość po zatrzymaniu: użytkownik doładował konto i pracuje dalej.
-        rozmowa_dalej = await session.scalar(select(Run.conversation_id).where(Run.id == kontynuowana))
-        session.add(Run(conversation_id=rozmowa_dalej, status="done", created_at=teraz))
+        conversation_continues = await session.scalar(select(Run.conversation_id).where(Run.id == continued))
+        session.add(Run(conversation_id=conversation_continues, status="done", created_at=teraz))
 
     assert await release_sessions_without_credits(settings, database, ledger) == 1
-    katalog = settings.claude_profile_dir / "projects" / "p"
-    assert not (katalog / "s-bez.jsonl").exists() and not (katalog / "s-bez").exists()
-    assert all((katalog / f"{sesja}.jsonl").exists() for sesja in ("s-dol", "s-swieza", "s-dalej"))
+    directory = settings.claude_profile_dir / "projects" / "p"
+    assert not (directory / "s-bez.jsonl").exists() and not (directory / "s-bez").exists()
+    assert all(
+        (directory / f"{cli_session_id}.jsonl").exists()
+        for cli_session_id in ("s-dol", "s-swieza", "s-dalej")
+    )
     async with database.session() as session:
-        powody = {
-            przebieg: (await session.get(Run, przebieg)).powod_konca  # type: ignore[union-attr]
-            for przebieg in (bez_kredytow, doladowana, swieza, kontynuowana)
+        reasons = {
+            run: (await session.get(Run, run)).end_reason  # type: ignore[union-attr]
+            for run in (without_credit, topped_up, fresh, continued)
         }
-    assert powody == {
-        bez_kredytow: "kredyty_sesja_usunieta",
-        doladowana: "kredyty_doladowane",
-        swieza: "kredyty",
-        kontynuowana: "kredyty_doladowane",
+    assert reasons == {
+        without_credit: "kredyty_sesja_usunieta",
+        topped_up: "kredyty_doladowane",
+        fresh: "kredyty",
+        continued: "kredyty_doladowane",
     }
 
 
@@ -387,8 +387,8 @@ def test_tool_result_helpers() -> None:
     assert parse_tool_result({"is_error": True, "content": "Błąd: brak pliku"}) == ("brak pliku", [])
     assert strip_images(block["content"])[1] == {"type": "text", "text": "[podgląd obrazu]"}
     assert tool_display_name("mcp__nexus__ocr_documents") == "ocr_documents"
-    przeciazenie = friendly_error("Claude AI usage limit reached|1760000000")
-    assert "przeciążona" in przeciazenie and "claude" not in przeciazenie.lower()
+    overload = friendly_error("Claude AI usage limit reached|1760000000")
+    assert "przeciążona" in overload and "claude" not in overload.lower()
 
 
 @pytest.mark.parametrize("name", registry.names())
@@ -453,7 +453,7 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
     assert finished["toolu_a1"]["files"][0]["id"] == str(results[0].id)
     # Stan limitów kont silnika nie może dotrzeć do użytkownika żadnym zdarzeniem.
     notices = [e.data["text"] for e in evts if e.type == "notice"]
-    assert not any("limitu" in tekst or "Claude" in tekst for tekst in notices)
+    assert not any("limitu" in text or "Claude" in text for text in notices)
     assert "ToolSearch" not in {d["name"] for d in started}
 
     (invocation,) = calls(log)
@@ -548,14 +548,10 @@ async def test_worker_runs_sessions_in_parallel(tmp_path: Path, monkeypatch: pyt
     assert max(run.started_at for run in runs) < min(run.finished_at for run in runs)
 
 
-async def test_restart_procesu_roboczego_wznawia_przebieg(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_worker_restart_resumes_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Wydanie restartuje proces roboczy: przebieg wraca do kolejki, a nowy proces kontynuuje
     # tę samą rozmowę poleceniem wznowienia, z limitem czasu liczonym od pierwszego startu.
-    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
-        tmp_path, monkeypatch, "hang"
-    )
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "hang")
     worker = Worker(settings.model_copy(update={"worker_stop_grace_s": 0}), database)
     loop = asyncio.create_task(worker.run())
     for _ in range(100):
@@ -564,37 +560,35 @@ async def test_restart_procesu_roboczego_wznawia_przebieg(
         await asyncio.sleep(0.1)
     worker.stop()
     await asyncio.wait_for(loop, 30)
-    baza = Database(settings.database_url)
-    async with baza.session() as session:
+    second_database = Database(settings.database_url)
+    async with second_database.session() as session:
         run = await session.get(Run, run_id)
-    assert run is not None and run.status == "queued" and run.wznowienia == 1
-    pierwszy_start = run.started_at
-    assert "run.failed" not in [event.type for event in await events(baza, run_id)]
+    assert run is not None and run.status == "queued" and run.attempt == 1
+    first_start = run.started_at
+    assert "run.failed" not in [event.type for event in await events(second_database, run_id)]
 
     monkeypatch.setenv("FAKE_CLAUDE_SCENARIO", "text")
-    nastepny = Worker(settings, baza)
-    petla = asyncio.create_task(nastepny.run())
+    next_ = Worker(settings, second_database)
+    worker_loop = asyncio.create_task(next_.run())
     try:
         for _ in range(200):
-            async with baza.session() as session:
+            async with second_database.session() as session:
                 if await session.scalar(select(Run.status).where(Run.id == run_id)) == "done":
                     break
             await asyncio.sleep(0.1)
     finally:
-        nastepny.stop()
-        await asyncio.wait_for(petla, 30)
+        next_.stop()
+        await asyncio.wait_for(worker_loop, 30)
     check = Database(settings.database_url)
     async with check.session() as session:
         run = await session.get(Run, run_id)
     await check.close()
-    assert run is not None and run.status == "done" and run.started_at == pierwszy_start
-    wywolania = [json.loads(wiersz) for wiersz in log.read_text(encoding="utf-8").splitlines()]
-    assert len(wywolania) == 2 and "przerwana restartem serwera" in wywolania[-1]["prompt"]
+    assert run is not None and run.status == "done" and run.started_at == first_start
+    calls = [json.loads(row) for row in log.read_text(encoding="utf-8").splitlines()]
+    assert len(calls) == 2 and "przerwana restartem serwera" in calls[-1]["prompt"]
 
 
-async def test_wyczerpane_wznowienia_koncza_przebieg_bledem(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_exhausted_resumes_end_run_with_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "hang"
     )
@@ -617,55 +611,49 @@ async def test_wyczerpane_wznowienia_koncza_przebieg_bledem(
     assert final == "run.failed"
 
 
-async def test_odzyskiwanie_po_awarii_wznawia_tylko_cudze_przebiegi(
+async def test_recovery_after_failure_resumes_only_foreign_runs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings, database, _conversation_id, _run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "text"
     )
-    dawno = utcnow() - timedelta(minutes=10)
+    long_ago = utcnow() - timedelta(minutes=10)
 
-    async def trwajacy(worker_id: str, wznowienia: int) -> uuid.UUID:
-        rozmowa = Conversation(id=uuid.uuid4())
-        wpis = Run(
+    async def trwajacy(worker_id: str, attempt: int) -> uuid.UUID:
+        conversation = Conversation(id=uuid.uuid4())
+        entry = Run(
             id=uuid.uuid4(),
-            conversation_id=rozmowa.id,
+            conversation_id=conversation.id,
             status="running",
             worker_id=worker_id,
-            heartbeat_at=dawno,
-            wznowienia=wznowienia,
+            heartbeat_at=long_ago,
+            attempt=attempt,
         )
         async with database.session() as session:
-            session.add(rozmowa)
+            session.add(conversation)
             await session.flush()
-            session.add(wpis)
-        return wpis.id
+            session.add(entry)
+        return entry.id
 
-    cudzy = await trwajacy("inny:1", 0)
-    wlasny = await trwajacy("ten:2", 0)
-    wyczerpany = await trwajacy("inny:1", 3)
+    foreign = await trwajacy("inny:1", 0)
+    own = await trwajacy("ten:2", 0)
+    exhausted = await trwajacy("inny:1", 3)
     assert await recover_stale_runs(database, "ten:2", 3) == 2
-    stany = {}
+    states = {}
     async with database.session() as session:
-        for przebieg in (cudzy, wlasny, wyczerpany):
-            wpis = await session.get(Run, przebieg)
-            assert wpis is not None
-            stany[przebieg] = (wpis.status, wpis.wznowienia)
+        for run in (foreign, own, exhausted):
+            entry = await session.get(Run, run)
+            assert entry is not None
+            states[run] = (entry.status, entry.attempt)
     # Własny przebieg żyje (spóźniony sygnał życia nie może dać drugiego wykonania).
-    assert stany == {cudzy: ("queued", 1), wlasny: ("running", 0), wyczerpany: ("failed", 3)}
+    assert states == {foreign: ("queued", 1), own: ("running", 0), exhausted: ("failed", 3)}
 
 
-async def test_limit_czasu_liczony_od_pierwszego_startu(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
-        tmp_path, monkeypatch, "text"
-    )
+async def test_time_limit_counted_from_first_start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     async with database.session() as session:
         await session.execute(
-            update(Run)
-            .where(Run.id == run_id)
-            .values(started_at=utcnow() - timedelta(hours=25), wznowienia=1)
+            update(Run).where(Run.id == run_id).values(started_at=utcnow() - timedelta(hours=25), attempt=1)
         )
     await AgentRunner(settings, database).execute(run_id)
     async with database.session() as session:
@@ -677,67 +665,64 @@ async def test_limit_czasu_liczony_od_pierwszego_startu(
 # --- piaskownica w poleceniu CLI ----------------------------------------------------------
 
 
-def test_polecenie_cli_jest_owiniete_w_piaskownice(tmp_path: Path) -> None:
+def test_cli_command_is_wrapped_in_sandbox(tmp_path: Path) -> None:
     """Domyślnie proces CLI startuje w zamkniętej przestrzeni montowań, nie wprost."""
     from nexus_agent.sandbox import bwrap
 
-    if not bwrap.dostepna():
+    if not bwrap.available():
         pytest.skip("bwrap niedostępny")
-    projekt = tmp_path / "projekt"
-    projekt.mkdir()
-    owiniete = bwrap.polecenie(
-        bwrap.znajdz_bwrap(), ["claude", "-p"], cwd=projekt, zapis=(projekt,)
-    )
-    assert owiniete[0].endswith("bwrap")
-    assert owiniete[-2:] == ["claude", "-p"]
-    assert "--unshare-all" in owiniete
-    assert str(projekt) in owiniete
+    project = tmp_path / "projekt"
+    project.mkdir()
+    wrapped = bwrap.command(bwrap.find_bwrap(), ["claude", "-p"], cwd=project, write=(project,))
+    assert wrapped[0].endswith("bwrap")
+    assert wrapped[-2:] == ["claude", "-p"]
+    assert "--unshare-all" in wrapped
+    assert str(project) in wrapped
 
 
-def test_piaskownica_domyslnie_bez_sieci_hosta(tmp_path: Path) -> None:
+def test_sandbox_has_no_host_network_by_default(tmp_path: Path) -> None:
     """KR-2: bez ``--share-net`` pętla zwrotna serwera (API, Qdrant, chmura) jest poza zasięgiem."""
     from nexus_agent.sandbox import bwrap
 
-    domyslne = bwrap.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,))
-    assert "--unshare-all" in domyslne and "--share-net" not in domyslne
-    awaryjne = bwrap.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,), siec=True)
-    assert "--share-net" in awaryjne
+    default = bwrap.command("bwrap", ["claude", "-p"], cwd=tmp_path, write=(tmp_path,))
+    assert "--unshare-all" in default and "--share-net" not in default
+    fallback = bwrap.command("bwrap", ["claude", "-p"], cwd=tmp_path, write=(tmp_path,), network=True)
+    assert "--share-net" in fallback
 
 
-def test_lacze_daje_procesowi_posrednika_zamiast_sieci_hosta(tmp_path: Path) -> None:
+def test_link_gives_process_proxy_instead_of_host_network(tmp_path: Path) -> None:
     """Jedna droga dla CLI, terminala Kod i run_program: katalog łącza, zmienne proxy, przekaźnik."""
-    from nexus_agent.sandbox import bwrap
-    from nexus_agent.sandbox import network_proxy
+    from nexus_agent.sandbox import bwrap, network_proxy
 
-    with network_proxy.Lacze() as lacze:
-        owiniete = bwrap.polecenie(
+    with network_proxy.Join() as join:
+        wrapped = bwrap.command(
             "bwrap",
             ["claude", "-p"],
             cwd=tmp_path,
-            zapis=(tmp_path,),
-            srodowisko_procesu={"PATH": "/usr/bin", "HTTPS_PROXY": "http://obcy:8080"},
-            posrednik=lacze,
+            write=(tmp_path,),
+            process_environment={"PATH": "/usr/bin", "HTTPS_PROXY": "http://obcy:8080"},
+            proxy=join,
         )
         with pytest.raises(ValueError, match="wykluczają"):
-            bwrap.polecenie(
-                "bwrap", ["true"], cwd=tmp_path, zapis=(tmp_path,), siec=True, posrednik=lacze
-            )
-    assert "--share-net" not in owiniete
-    zmienne = {owiniete[i + 1]: owiniete[i + 2] for i, czesc in enumerate(owiniete) if czesc == "--setenv"}
-    assert zmienne["HTTPS_PROXY"] == zmienne["HTTP_PROXY"] == "http://127.0.0.1:3128", "przekaźnik wygrywa"
-    assert zmienne["NO_PROXY"] == "localhost,127.0.0.1,::1"
-    assert str(lacze.katalog) in owiniete, "katalog z gniazdem pośrednika zamontowany do zapisu"
+            bwrap.command("bwrap", ["true"], cwd=tmp_path, write=(tmp_path,), network=True, proxy=join)
+    assert "--share-net" not in wrapped
+    variables = {wrapped[i + 1]: wrapped[i + 2] for i, part in enumerate(wrapped) if part == "--setenv"}
+    assert variables["HTTPS_PROXY"] == variables["HTTP_PROXY"] == "http://127.0.0.1:3128", (
+        "przekaźnik wygrywa"
+    )
+    assert variables["NO_PROXY"] == "localhost,127.0.0.1,::1"
+    assert str(join.directory) in wrapped, "katalog z gniazdem pośrednika zamontowany do zapisu"
     # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
-    koniec = owiniete[owiniete.index("--") + 1 :]
-    if koniec[0] == bwrap.PRLIMIT:
+    end = wrapped[wrapped.index("--") + 1 :]
+    if end[0] == bwrap.PRLIMIT:
         # Twardy limit zrzutu pamięci obejmuje przekaźnik i program.
-        assert koniec[1:3] == ["--core=0:0", "--"]
-        koniec = koniec[3:]
-    assert koniec[0] == network_proxy.POWLOKA and "przekaznik.py" in koniec[2]
-    assert koniec[-2:] == ["claude", "-p"]
+        assert end[1:3] == ["--core=0:0", "--"]
+        end = end[3:]
+    assert end[0] == network_proxy.SHELL and "przekaznik.py" in end[2]
+    assert end[-2:] == ["claude", "-p"]
 
 
-def test_siec_hosta_tylko_na_wyrazne_zadanie() -> None:
+def test_host_network_only_on_explicit_request() -> None:
     """``NEXUS_SANDBOX_NETWORK=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
     from nexus_agent.sandbox.policy import host_network_enabled
 
@@ -746,7 +731,7 @@ def test_siec_hosta_tylko_na_wyrazne_zadanie() -> None:
     assert host_network_enabled(Settings(sandbox_network="hosta")) is False
 
 
-def test_ustawienie_wylacza_piaskownice_w_przebiegu() -> None:
+def test_setting_disables_sandbox_in_run() -> None:
     """Wyłącznik jest świadomą decyzją operatora, nie stanem domyślnym."""
     from nexus_agent.sandbox.policy import sandbox_active
 
@@ -757,7 +742,7 @@ def test_ustawienie_wylacza_piaskownice_w_przebiegu() -> None:
 
 
 @pytest.fixture
-def bwrap_nie_dziala(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+def bwrap_not_works(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     """Atrapa ``bwrap``, która nie uruchamia procesu — jak przy zablokowanych przestrzeniach nazw.
 
     Sprawność ``bwrap`` jest zapamiętana w procesie, więc pamięć czyścimy przed testem i po nim,
@@ -765,33 +750,33 @@ def bwrap_nie_dziala(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterato
     """
     from nexus_agent.sandbox import bwrap
 
-    katalog = tmp_path / "atrapa-bwrap"
-    katalog.mkdir()
-    atrapa = katalog / "bwrap"
-    atrapa.write_text(
+    directory = tmp_path / "atrapa-bwrap"
+    directory.mkdir()
+    stub = directory / "bwrap"
+    stub.write_text(
         "#!/bin/sh\necho 'bwrap: setting up uid map: Permission denied' >&2\nexit 1\n", encoding="utf-8"
     )
-    atrapa.chmod(atrapa.stat().st_mode | stat.S_IXUSR)
-    monkeypatch.setenv("PATH", f"{katalog}{os.pathsep}{os.environ.get('PATH', os.defpath)}")
-    bwrap.dostepna.cache_clear()
+    stub.chmod(stub.stat().st_mode | stat.S_IXUSR)
+    monkeypatch.setenv("PATH", f"{directory}{os.pathsep}{os.environ.get('PATH', os.defpath)}")
+    bwrap.available.cache_clear()
     try:
-        yield atrapa
+        yield stub
     finally:
-        bwrap.dostepna.cache_clear()
+        bwrap.available.cache_clear()
 
 
-async def konto_klienta(database: Database, conversation_id: uuid.UUID) -> uuid.UUID:
+async def client_account(database: Database, conversation_id: uuid.UUID) -> uuid.UUID:
     """Rozmowa przechodzi na nowe konto klienta portalu; zwraca jego identyfikator."""
-    klient = uuid.uuid4()
+    client = uuid.uuid4()
     async with database.session() as session:
         await session.execute(
-            update(Conversation).where(Conversation.id == conversation_id).values(owner_id=klient)
+            update(Conversation).where(Conversation.id == conversation_id).values(owner_id=client)
         )
-    return klient
+    return client
 
 
-async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_nie_dziala: Path
+async def test_broken_bwrap_customer_account_refuses_work(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_not_works: Path
 ) -> None:
     """Niedziałający ``bwrap`` nie może dać agentowi konta klienta całego dysku serwera.
 
@@ -799,36 +784,36 @@ async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
     widział kod Nexusa, cudze projekty i zapisy sesji wszystkich kont. Teraz zadanie kończy
     się czytelną odmową, zanim cokolwiek ruszy, i nie zdejmuje kredytów.
     """
+    from nexus_agent.engine.runner import MissingSandbox
     from nexus_agent.sandbox import bwrap
-    from nexus_agent.engine.runner import BrakPiaskownicy
 
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     settings = settings.model_copy(update={"sandbox_enabled": True})
-    assert bwrap.znajdz_bwrap() == str(bwrap_nie_dziala)
-    assert bwrap.dostepna() is False
-    klient = await konto_klienta(database, conversation_id)
+    assert bwrap.find_bwrap() == str(bwrap_not_works)
+    assert bwrap.available() is False
+    client = await client_account(database, conversation_id)
     ledger = InMemoryCreditLedger()
-    ledger.grant(klient, 10)
+    ledger.grant(client, 10)
 
     await AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id)
 
-    odmowa = str(BrakPiaskownicy())
+    denial = str(MissingSandbox())
     async with database.session() as session:
         run = await session.get(Run, run_id)
         conversation = await session.get(Conversation, conversation_id)
-    assert run is not None and run.status == "failed" and run.error == odmowa
+    assert run is not None and run.status == "failed" and run.error == denial
     assert not log.exists(), "CLI konta klienta nie może wystartować bez piaskownicy"
     # Odmowa przed sesją CLI i katalogiem zadania: po zadaniu nic nie zostaje.
     assert conversation is not None and conversation.claude_session_id is None
     assert not (settings.work_dir / f"cli-{run_id}").exists()
-    koniec = [event for event in await events(database, run_id) if event.type == "run.failed"]
-    assert koniec and koniec[-1].data["error"] == odmowa
-    assert await ledger.balance(klient) == 10
+    end = [event for event in await events(database, run_id) if event.type == "run.failed"]
+    assert end and end[-1].data["error"] == denial
+    assert await ledger.balance(client) == 10
     assert not ledger.spent_by_run(run_id)
 
 
-async def test_niedzialajacy_bwrap_wlasciciel_instalacji_pracuje_jak_dotad(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_nie_dziala: Path
+async def test_broken_bwrap_installation_owner_works_as_before(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_not_works: Path
 ) -> None:
     """Właściciel instalacji ma dostęp do serwera tak czy inaczej — jak w terminalu modułu Kod."""
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
@@ -843,28 +828,28 @@ async def test_niedzialajacy_bwrap_wlasciciel_instalacji_pracuje_jak_dotad(
     assert len(calls(log)) == 1
 
 
-async def test_wylaczona_piaskownica_konto_klienta_odmawia_pracy(
+async def test_disabled_sandbox_customer_account_refuses_work(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Wyłącznik ``sandbox_enabled`` służy diagnostyce właściciela instalacji, nie kontom klientów.
 
     Tak samo terminal modułu Kod: bez piaskownicy polecenie konta klienta dostaje odmowę.
     """
-    from nexus_agent.engine.runner import BrakPiaskownicy
+    from nexus_agent.engine.runner import MissingSandbox
 
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     assert settings.sandbox_enabled is False
-    await konto_klienta(database, conversation_id)
+    await client_account(database, conversation_id)
 
     await AgentRunner(settings, database).execute(run_id)
 
     async with database.session() as session:
         run = await session.get(Run, run_id)
-    assert run is not None and run.status == "failed" and run.error == str(BrakPiaskownicy())
+    assert run is not None and run.status == "failed" and run.error == str(MissingSandbox())
     assert not log.exists()
 
 
-def test_serwer_mcp_dostaje_kod_z_tego_samego_miejsca_co_proces_roboczy() -> None:
+def test_mcp_server_gets_code_from_same_place_as_worker() -> None:
     """Narzędzia i agent mają pochodzić z jednego kodu — także po wymianie wydania.
 
     Serwer MCP startuje w przestrzeni użytkownika, więc `python -m nexus.mcp_server`
@@ -875,14 +860,14 @@ def test_serwer_mcp_dostaje_kod_z_tego_samego_miejsca_co_proces_roboczy() -> Non
 
     from nexus_agent.engine.runner import mcp_config
 
-    konfiguracja = mcp_config(uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
-    serwer = next(iter(konfiguracja["mcpServers"].values()))
-    oczekiwany = str(Path(nexus_agent.__file__).resolve().parents[1])
+    config = mcp_config(uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
+    server = next(iter(config["mcpServers"].values()))
+    expected = str(Path(nexus_agent.__file__).resolve().parents[1])
 
-    assert serwer["env"]["PYTHONPATH"].split(os.pathsep)[0] == oczekiwany
+    assert server["env"]["PYTHONPATH"].split(os.pathsep)[0] == expected
 
 
-def test_nieoczekiwany_blad_nie_pokazuje_wnetrza_serwera() -> None:
+def test_unexpected_error_does_not_expose_server_internals() -> None:
     """Na ekran idzie zdanie do przeczytania, treść wyjątku zostaje w dzienniku.
 
     Wyjątek bywa niesie ścieżkę na serwerze albo fragment zapytania do bazy — rzeczy,
@@ -890,15 +875,15 @@ def test_nieoczekiwany_blad_nie_pokazuje_wnetrza_serwera() -> None:
     """
     import inspect
 
-    from nexus_agent.engine import runner as modul_runnera
     from nexus_agent.creative import tasks
+    from nexus_agent.engine import runner as runner_modul
 
-    for zrodlo in (inspect.getsource(modul_runnera), inspect.getsource(tasks)):
-        assert 'f"Błąd wewnętrzny: {error}"' not in zrodlo
-        assert "Coś poszło nie tak po naszej stronie" in zrodlo
+    for source in (inspect.getsource(runner_modul), inspect.getsource(tasks)):
+        assert 'f"Błąd wewnętrzny: {error}"' not in source
+        assert "Coś poszło nie tak po naszej stronie" in source
 
 
-def test_polecenie_systemowe_zakazuje_rozmowy_o_rozliczeniach() -> None:
+def test_system_command_forbids_talking_about_billing() -> None:
     """Liczba kredytów nie ma prawa wyjść do użytkownika — także ustami asystenta.
 
     Interfejs zasady pilnuje (moduł Płatności pokazuje pasek wykorzystania, nie liczby),

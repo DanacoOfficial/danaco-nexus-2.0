@@ -14,188 +14,187 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from PIL import Image
-
-from nexus_agent.programs import catalog as program_catalog
 from nexus_agent.engine import runner
-from nexus_agent.engine.code_workspaces import ZMIENNA_KATALOG_PROJEKTU
+from nexus_agent.engine.code_workspaces import PROJECT_DIRECTORY_VARIABLE
+from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.tools import environment as environment_tool
 from nexus_agent.tools import registry
-from nexus_agent.tools import environment as narzedzie_srodowisko
 from nexus_agent.tools.base import ToolContext, ToolError
+from PIL import Image
 from support.harness import ToolHarness
 
 
-def _tar(pliki: dict[str, bytes], dowiazanie: str = "") -> bytes:
-    bufor = io.BytesIO()
-    with tarfile.open(fileobj=bufor, mode="w:gz") as tar:
-        for nazwa, dane in pliki.items():
-            info = tarfile.TarInfo(nazwa)
-            info.size = len(dane)
-            tar.addfile(info, io.BytesIO(dane))
-        if dowiazanie:
-            info = tarfile.TarInfo(dowiazanie)
+def _tar(files: dict[str, bytes], symlink: str = "") -> bytes:
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        for name, data in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+        if symlink:
+            info = tarfile.TarInfo(symlink)
             info.type = tarfile.SYMTYPE
             info.linkname = "/etc/passwd"
             tar.addfile(info)
-    return bufor.getvalue()
+    return buffer.getvalue()
 
 
 def _png() -> bytes:
-    bufor = io.BytesIO()
-    Image.new("RGB", (1280, 800), (30, 90, 200)).save(bufor, format="PNG")
-    return bufor.getvalue()
+    buffer = io.BytesIO()
+    Image.new("RGB", (1280, 800), (30, 90, 200)).save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
-class AtrapaUslugi:
+class ServicesStub:
     """Gniazdo uniksowe z protokołem usługi: zapisuje żądania, odpowiada według ``odpowiedzi``."""
 
     def __init__(self) -> None:
-        self.katalog = Path(tempfile.mkdtemp(prefix="srod-"))
-        self.sciezka = str(self.katalog / "api.sock")
-        self.zadania: list[dict[str, Any]] = []
-        self.dane: list[bytes] = []
-        self.odpowiedzi: dict[str, Any] = {}
-        self.serwer = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self.serwer.bind(self.sciezka)
-        self.serwer.listen(8)
-        self.watek = threading.Thread(target=self._petla, daemon=True)
+        self.directory = Path(tempfile.mkdtemp(prefix="srod-"))
+        self.path = str(self.directory / "api.sock")
+        self.tasks: list[dict[str, Any]] = []
+        self.data: list[bytes] = []
+        self.response: dict[str, Any] = {}
+        self.server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.server.bind(self.path)
+        self.server.listen(8)
+        self.watek = threading.Thread(target=self._loop, daemon=True)
         self.watek.start()
 
-    def _petla(self) -> None:
+    def _loop(self) -> None:
         while True:
             try:
-                polaczenie, _ = self.serwer.accept()
+                connection, _ = self.server.accept()
             except OSError:
                 return
-            with polaczenie:
-                plik = polaczenie.makefile("rb")
-                naglowek = json.loads(plik.readline())
-                self.zadania.append(naglowek)
-                rozmiar = int(naglowek.get("rozmiar", 0))
-                if rozmiar:
-                    self.dane.append(plik.read(rozmiar))
-                odpowiedz = self.odpowiedzi.get(naglowek["op"], {"ok": True, "wynik": {}})
-                for ramka in odpowiedz.get("ramki", []):
-                    polaczenie.sendall((json.dumps(ramka) + "\n").encode())
-                if "dane" in odpowiedz:
-                    polaczenie.sendall(
-                        (json.dumps({"typ": "dane", "rozmiar": len(odpowiedz["dane"])}) + "\n").encode()
+            with connection:
+                file = connection.makefile("rb")
+                header = json.loads(file.readline())
+                self.tasks.append(header)
+                size = int(header.get("rozmiar", 0))
+                if size:
+                    self.data.append(file.read(size))
+                response = self.response.get(header["op"], {"ok": True, "wynik": {}})
+                for ramka in response.get("ramki", []):
+                    connection.sendall((json.dumps(ramka) + "\n").encode())
+                if "dane" in response:
+                    connection.sendall(
+                        (json.dumps({"typ": "dane", "rozmiar": len(response["dane"])}) + "\n").encode()
                     )
-                    polaczenie.sendall(odpowiedz["dane"])
-                koniec = {"typ": "koniec", "ok": odpowiedz.get("ok", True)}
-                koniec["wynik" if koniec["ok"] else "blad"] = odpowiedz.get("wynik", odpowiedz.get("blad"))
-                polaczenie.sendall((json.dumps(koniec) + "\n").encode())
+                    connection.sendall(response["dane"])
+                end = {"typ": "koniec", "ok": response.get("ok", True)}
+                end["wynik" if end["ok"] else "blad"] = response.get("wynik", response.get("blad"))
+                connection.sendall((json.dumps(end) + "\n").encode())
 
-    def zamknij(self) -> None:
-        self.serwer.close()
-
-
-@pytest.fixture
-def usluga() -> AtrapaUslugi:
-    atrapa = AtrapaUslugi()
-    yield atrapa
-    atrapa.zamknij()
+    def close(self) -> None:
+        self.server.close()
 
 
 @pytest.fixture
-def kontekst(
-    harness: ToolHarness, usluga: AtrapaUslugi, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def service() -> ServicesStub:
+    stub = ServicesStub()
+    yield stub
+    stub.close()
+
+
+@pytest.fixture
+def context(
+    harness: ToolHarness, service: ServicesStub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> ToolContext:
-    harness.settings = harness.settings.model_copy(update={"environments_socket": usluga.sciezka})
-    projekt = tmp_path / "projekt"
-    projekt.mkdir()
-    monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, str(projekt))
+    harness.settings = harness.settings.model_copy(update={"environments_socket": service.path})
+    project = tmp_path / "projekt"
+    project.mkdir()
+    monkeypatch.setenv(PROJECT_DIRECTORY_VARIABLE, str(project))
     monkeypatch.setenv("NEXUS_CONVERSATION_ID", "11111111-2222-3333-4444-555555555555")
     ctx = harness.context()
     # Instrukcje maszyn pobrane — testy operacji sprawdzają protokół, obowiązek instrukcji ma własne testy.
-    for strefa in ("windows", "android", "linux"):
-        narzedzie_srodowisko.oznacz_poznana(ctx.run_id, strefa)
+    for zone in ("windows", "android", "linux"):
+        environment_tool.mark_known(ctx.run_id, zone)
     return ctx
 
 
-def _wywolaj(kontekst: ToolContext, **argumenty: Any):
-    narzedzie = registry.get("srodowisko")
-    return narzedzie.handler(kontekst, narzedzie.parse(argumenty))
+def _call(context: ToolContext, **arguments: Any):
+    tool = registry.get("srodowisko")
+    return tool.handler(context, tool.parse(arguments))
 
 
-def test_narzedzie_widoczne_dla_agenta_i_mowi_ze_windows_jest() -> None:
-    assert registry.dla_agenta("srodowisko")
-    opis = registry.get("srodowisko").definition()["description"]
-    assert "nigdy nie mów, że brak" in opis and "Windows" in opis
+def test_tool_visible_to_agent_and_says_windows_exists() -> None:
+    assert registry.for_agent("srodowisko")
+    description = registry.get("srodowisko").definition()["description"]
+    assert "nigdy nie mów, że brak" in description and "Windows" in description
 
 
-def test_przeslij_pakuje_projekt_bez_dowiazan_zaleznosci_i_wynikow(
-    kontekst: ToolContext, usluga: AtrapaUslugi
+def test_upload_packs_project_without_symlinks_dependencies_and_results(
+    context: ToolContext, service: ServicesStub
 ) -> None:
-    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
-    (projekt / "src").mkdir()
-    (projekt / "src" / "Program.cs").write_text("Console.WriteLine(1);")
-    (projekt / "Witaj.csproj").write_text("<Project/>")
-    (projekt / "node_modules" / "x").mkdir(parents=True)
-    (projekt / "node_modules" / "x" / "a.js").write_text("1")
-    (projekt / ".git").mkdir()
-    (projekt / ".git" / "HEAD").write_text("ref")
-    (projekt / "wyniki-windows").mkdir()
-    (projekt / "wyniki-windows" / "stary.exe").write_bytes(b"MZ")
-    (projekt / "haslo").symlink_to("/etc/passwd")
-    usluga.odpowiedzi["przeslij"] = {"ok": True, "wynik": {"plikow": 2}}
-    _wywolaj(kontekst, operacja="przeslij")
-    naglowek = usluga.zadania[-1]
-    assert naglowek["op"] == "przeslij" and naglowek["strefa"] == "windows"
+    project = Path(os.environ[PROJECT_DIRECTORY_VARIABLE])
+    (project / "src").mkdir()
+    (project / "src" / "Program.cs").write_text("Console.WriteLine(1);")
+    (project / "Witaj.csproj").write_text("<Project/>")
+    (project / "node_modules" / "x").mkdir(parents=True)
+    (project / "node_modules" / "x" / "a.js").write_text("1")
+    (project / ".git").mkdir()
+    (project / ".git" / "HEAD").write_text("ref")
+    (project / "wyniki-windows").mkdir()
+    (project / "wyniki-windows" / "stary.exe").write_bytes(b"MZ")
+    (project / "haslo").symlink_to("/etc/passwd")
+    service.response["przeslij"] = {"ok": True, "wynik": {"plikow": 2}}
+    _call(context, operation="przeslij")
+    header = service.tasks[-1]
+    assert header["op"] == "przeslij" and header["strefa"] == "windows"
     # Tożsamość zadania pochodzi z serwera MCP (konto i rozmowa), nie z argumentów modelu.
-    assert naglowek["zadanie"] == f"nexus:{kontekst.owner_id}:11111111-2222-3333-4444-555555555555"
-    with tarfile.open(fileobj=io.BytesIO(usluga.dane[-1]), mode="r:gz") as tar:
-        nazwy = sorted(tar.getnames())
-    assert nazwy == ["Witaj.csproj", "src/Program.cs"]
+    assert header["zadanie"] == f"nexus:{context.owner_id}:11111111-2222-3333-4444-555555555555"
+    with tarfile.open(fileobj=io.BytesIO(service.data[-1]), mode="r:gz") as tar:
+        names = sorted(tar.getnames())
+    assert names == ["Witaj.csproj", "src/Program.cs"]
 
 
-def test_zadanie_nie_przyjmuje_tozsamosci_od_modelu(kontekst: ToolContext) -> None:
+def test_task_does_not_accept_identity_from_model(context: ToolContext) -> None:
     with pytest.raises(ToolError):
-        _wywolaj(kontekst, operacja="stan", zadanie="cudze")
+        _call(context, operation="stan", task="cudze")
 
 
-def test_pobierz_rozpakowuje_wyniki_do_projektu(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    usluga.odpowiedzi["pobierz"] = {
+def test_fetch_extracts_results_into_project(context: ToolContext, service: ServicesStub) -> None:
+    service.response["pobierz"] = {
         "ok": True,
         "wynik": {"plikow": 2},
         "dane": _tar({"out/Witaj.exe": b"MZ\x90", "TestResults/wynik.trx": b"<xml/>"}),
     }
-    wynik = _wywolaj(kontekst, operacja="pobierz", sciezki=["out", "TestResults"])
-    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
-    assert (projekt / "wyniki-windows" / "out" / "Witaj.exe").read_bytes() == b"MZ\x90"
-    assert sorted(wynik.data["pliki"]) == ["TestResults/wynik.trx", "out/Witaj.exe"]
-    assert usluga.zadania[-1]["sciezki"] == ["out", "TestResults"]
+    result = _call(context, operation="pobierz", paths=["out", "TestResults"])
+    project = Path(os.environ[PROJECT_DIRECTORY_VARIABLE])
+    assert (project / "wyniki-windows" / "out" / "Witaj.exe").read_bytes() == b"MZ\x90"
+    assert sorted(result.data["pliki"]) == ["TestResults/wynik.trx", "out/Witaj.exe"]
+    assert service.tasks[-1]["sciezki"] == ["out", "TestResults"]
 
 
 @pytest.mark.parametrize(
-    ("pliki", "dowiazanie"),
+    ("files", "symlink"),
     [({"../poza.txt": b"x"}, ""), ({"/etc/cron.d/x": b"x"}, ""), ({"ok.txt": b"x"}, "link")],
 )
-def test_pobierz_odrzuca_ucieczke_i_dowiazania(
-    kontekst: ToolContext, usluga: AtrapaUslugi, pliki: dict[str, bytes], dowiazanie: str
+def test_fetch_rejects_escape_and_symlinks(
+    context: ToolContext, service: ServicesStub, files: dict[str, bytes], symlink: str
 ) -> None:
-    usluga.odpowiedzi["pobierz"] = {"ok": True, "wynik": {}, "dane": _tar(pliki, dowiazanie)}
+    service.response["pobierz"] = {"ok": True, "wynik": {}, "dane": _tar(files, symlink)}
     with pytest.raises(ToolError):
-        _wywolaj(kontekst, operacja="pobierz", sciezki=["*"])
-    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
-    assert not (projekt.parent / "poza.txt").exists()
+        _call(context, operation="pobierz", paths=["*"])
+    project = Path(os.environ[PROJECT_DIRECTORY_VARIABLE])
+    assert not (project.parent / "poza.txt").exists()
 
 
-def test_pobierz_nie_idzie_za_dowiazaniem_katalogu_wynikow(
-    kontekst: ToolContext, usluga: AtrapaUslugi, tmp_path: Path
+def test_fetch_does_not_follow_results_directory_symlink(
+    context: ToolContext, service: ServicesStub, tmp_path: Path
 ) -> None:
-    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
-    cel = tmp_path / "cudzy"
-    cel.mkdir()
-    (projekt / "wyniki-windows").symlink_to(cel)
-    usluga.odpowiedzi["pobierz"] = {"ok": True, "wynik": {}, "dane": _tar({"a.exe": b"MZ"})}
+    project = Path(os.environ[PROJECT_DIRECTORY_VARIABLE])
+    target = tmp_path / "cudzy"
+    target.mkdir()
+    (project / "wyniki-windows").symlink_to(target)
+    service.response["pobierz"] = {"ok": True, "wynik": {}, "dane": _tar({"a.exe": b"MZ"})}
     with pytest.raises(ToolError):
-        _wywolaj(kontekst, operacja="pobierz", sciezki=["a.exe"])
-    assert not any(cel.iterdir())
+        _call(context, operation="pobierz", paths=["a.exe"])
+    assert not any(target.iterdir())
 
 
-def test_polecenie_zbiera_wyjscie_i_zapisuje_dziennik(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    usluga.odpowiedzi["polecenie"] = {
+def test_command_collects_output_and_writes_log(context: ToolContext, service: ServicesStub) -> None:
+    service.response["polecenie"] = {
         "ok": True,
         "ramki": [
             {"typ": "wyjscie", "tekst": "Kompilacja...\n"},
@@ -203,28 +202,28 @@ def test_polecenie_zbiera_wyjscie_i_zapisuje_dziennik(kontekst: ToolContext, usl
         ],
         "wynik": {"kod": 0, "czas_s": 3.2},
     }
-    wynik = _wywolaj(kontekst, operacja="polecenie", polecenie="dotnet run", czas_s=600)
-    assert wynik.data["kod"] == 0 and "Witaj z Windows" in wynik.data["wyjscie"]
-    assert usluga.zadania[-1]["czas_s"] == 600
-    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
-    assert "Witaj z Windows" in (projekt / wynik.data["dziennik_w_projekcie"]).read_text()
+    result = _call(context, operation="polecenie", command="dotnet run", time_s=600)
+    assert result.data["kod"] == 0 and "Witaj z Windows" in result.data["wyjscie"]
+    assert service.tasks[-1]["czas_s"] == 600
+    project = Path(os.environ[PROJECT_DIRECTORY_VARIABLE])
+    assert "Witaj z Windows" in (project / result.data["dziennik_w_projekcie"]).read_text()
 
 
-def test_ekran_zwraca_obraz_i_zapisuje_zrzut(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    usluga.odpowiedzi["ekran"] = {"ok": True, "wynik": {"bajtow": 1}, "dane": _png()}
-    wynik = _wywolaj(kontekst, operacja="ekran")
-    assert wynik.images and wynik.data["ekran"] == {"szerokosc": 1280, "wysokosc": 800}
-    assert wynik.data["zrzut_w_projekcie"].startswith("wyniki-windows/ekrany/")
+def test_screen_returns_image_and_saves_screenshot(context: ToolContext, service: ServicesStub) -> None:
+    service.response["ekran"] = {"ok": True, "wynik": {"bajtow": 1}, "dane": _png()}
+    result = _call(context, operation="ekran")
+    assert result.images and result.data["ekran"] == {"szerokosc": 1280, "wysokosc": 800}
+    assert result.data["zrzut_w_projekcie"].startswith("wyniki-windows/ekrany/")
 
 
-def test_odmowa_uslugi_wraca_jako_blad(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    usluga.odpowiedzi["start"] = {"ok": False, "blad": "strefa windows jest zajęta"}
+def test_service_denial_returns_as_error(context: ToolContext, service: ServicesStub) -> None:
+    service.response["start"] = {"ok": False, "blad": "strefa windows jest zajęta"}
     with pytest.raises(ToolError, match="zajęta"):
-        _wywolaj(kontekst, operacja="start", czekaj_s=0)
+        _call(context, operation="start", wait_s=0)
 
 
-def test_stan_bez_sciezek_serwera_i_cudzych_zadan(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    usluga.odpowiedzi["stan"] = {
+def test_state_without_server_paths_and_foreign_tasks(context: ToolContext, service: ServicesStub) -> None:
+    service.response["stan"] = {
         "ok": True,
         "wynik": {
             "katalog": "/danaco/srodowiska/windows",
@@ -234,117 +233,117 @@ def test_stan_bez_sciezek_serwera_i_cudzych_zadan(kontekst: ToolContext, usluga:
             "migawki": ["a"],
         },
     }
-    wynik = _wywolaj(kontekst, operacja="stan")
-    tekst = json.dumps(wynik.data)
-    assert "/danaco" not in tekst and "nexus:inne" not in tekst and wynik.data["kolejka"] == 1
+    result = _call(context, operation="stan")
+    text = json.dumps(result.data)
+    assert "/danaco" not in text and "nexus:inne" not in text and result.data["kolejka"] == 1
 
 
-def test_brak_uslugi_to_awaria_a_nie_brak_windows(harness: ToolHarness) -> None:
+def test_missing_service_is_failure_not_missing_windows(harness: ToolHarness) -> None:
     harness.settings = harness.settings.model_copy(update={"environments_socket": "/nie-istnieje/api.sock"})
     with pytest.raises(ToolError, match="nie brak Windows"):
-        _wywolaj(harness.context(), operacja="stan")
+        _call(harness.context(), operation="stan")
 
 
-def test_konto_probne_bez_maszyny(harness: ToolHarness) -> None:
-    kontekst = ToolContext(
+def test_trial_account_without_machine(harness: ToolHarness) -> None:
+    context = ToolContext(
         harness.settings,
         uuid.uuid4(),
         resolve_file=lambda _: None,
         cancel=threading.Event(),
         progress=lambda _: None,
-        gosc=True,
+        guest=True,
     )
     with pytest.raises(ToolError, match="próbnym"):
-        _wywolaj(kontekst, operacja="stan")
+        _call(context, operation="stan")
 
 
-def test_katalog_projektu_do_serwera_mcp_tylko_od_runnera(
+def test_project_directory_reaches_mcp_server_only_from_runner(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     ids = (uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
-    monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, "/podlozony")
-    assert ZMIENNA_KATALOG_PROJEKTU not in runner.srodowisko_mcp(*ids)
-    assert runner.srodowisko_mcp(*ids, projekt=tmp_path)[ZMIENNA_KATALOG_PROJEKTU] == str(tmp_path)
-    env = next(iter(runner.mcp_config(*ids, projekt=tmp_path)["mcpServers"].values()))["env"]
-    assert env[ZMIENNA_KATALOG_PROJEKTU] == str(tmp_path)
+    monkeypatch.setenv(PROJECT_DIRECTORY_VARIABLE, "/podlozony")
+    assert PROJECT_DIRECTORY_VARIABLE not in runner.mcp_environment(*ids)
+    assert runner.mcp_environment(*ids, project=tmp_path)[PROJECT_DIRECTORY_VARIABLE] == str(tmp_path)
+    env = next(iter(runner.mcp_config(*ids, project=tmp_path)["mcpServers"].values()))["env"]
+    assert env[PROJECT_DIRECTORY_VARIABLE] == str(tmp_path)
 
 
-def test_instrukcja_trybu_kod_mowi_o_windows() -> None:
-    tryb = (Path(runner.__file__).with_name("tryby") / "code.md").read_text(encoding="utf-8")
-    assert "Nigdy nie twierdź, że brak" in tryb and "srodowisko" in tryb
-    for haslo in ("WinUI", "MAUI", "Flutter", "Electron", "Tauri", "Go i Rust"):
-        assert haslo in tryb
+def test_code_mode_instructions_cover_windows() -> None:
+    mode = (Path(runner.__file__).with_name("modes") / "code.md").read_text(encoding="utf-8")
+    assert "Nigdy nie twierdź, że brak" in mode and "srodowisko" in mode
+    for phrase in ("WinUI", "MAUI", "Flutter", "Electron", "Tauri", "Go i Rust"):
+        assert phrase in mode
 
 
-def test_opis_mowi_o_androidzie_linuksie_i_przerobkach_programow() -> None:
-    opis = registry.get("srodowisko").definition()["description"]
-    hasla = ("Android 15", "Debian 13", "przeslij_program", "nigdy nie zmieniasz na miejscu", "bundletool")
-    for haslo in hasla:
-        assert haslo in opis
+def test_description_covers_android_linux_and_program_modifications() -> None:
+    description = registry.get("srodowisko").definition()["description"]
+    phrases = ("Android 15", "Debian 13", "przeslij_program", "nigdy nie zmieniasz na miejscu", "bundletool")
+    for phrase in phrases:
+        assert phrase in description
 
 
-def test_przeslij_wybrane_sciezki_projektu(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
-    apk = projekt / "build" / "app" / "outputs" / "flutter-apk"
+def test_upload_chosen_project_paths(context: ToolContext, service: ServicesStub) -> None:
+    project = Path(os.environ[PROJECT_DIRECTORY_VARIABLE])
+    apk = project / "build" / "app" / "outputs" / "flutter-apk"
     apk.mkdir(parents=True)
     (apk / "app-release.apk").write_bytes(b"PK\x03\x04")
-    (projekt / "build" / "duzy.bin").write_bytes(b"0" * 1000)
-    (projekt / "lib").mkdir()
-    (projekt / "lib" / "main.dart").write_text("void main() {}")
-    usluga.odpowiedzi["przeslij"] = {"ok": True, "wynik": {"plikow": 1, "pakiety_do_instalacji": ["x.apk"]}}
-    apk_w_projekcie = "build/app/outputs/flutter-apk/app-release.apk"
-    _wywolaj(kontekst, operacja="przeslij", strefa="android", sciezki=[apk_w_projekcie])
-    assert usluga.zadania[-1]["strefa"] == "android"
-    with tarfile.open(fileobj=io.BytesIO(usluga.dane[-1]), mode="r:gz") as tar:
+    (project / "build" / "duzy.bin").write_bytes(b"0" * 1000)
+    (project / "lib").mkdir()
+    (project / "lib" / "main.dart").write_text("void main() {}")
+    service.response["przeslij"] = {"ok": True, "wynik": {"plikow": 1, "pakiety_do_instalacji": ["x.apk"]}}
+    apk_in_project = "build/app/outputs/flutter-apk/app-release.apk"
+    _call(context, operation="przeslij", zone="android", paths=[apk_in_project])
+    assert service.tasks[-1]["strefa"] == "android"
+    with tarfile.open(fileobj=io.BytesIO(service.data[-1]), mode="r:gz") as tar:
         assert tar.getnames() == ["build/app/outputs/flutter-apk/app-release.apk"]
 
 
-@pytest.mark.parametrize("sciezka", ["../poza", "/etc/passwd", "nie-ma.apk"])
-def test_przeslij_wybrane_odrzuca_ucieczke_i_brak(kontekst: ToolContext, sciezka: str) -> None:
+@pytest.mark.parametrize("path", ["../poza", "/etc/passwd", "nie-ma.apk"])
+def test_upload_chosen_rejects_escape_and_missing(context: ToolContext, path: str) -> None:
     with pytest.raises(ToolError):
-        _wywolaj(kontekst, operacja="przeslij", strefa="android", sciezki=[sciezka])
+        _call(context, operation="przeslij", zone="android", paths=[path])
 
 
-def test_android_instaluj_uruchom_i_profil(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    usluga.odpowiedzi["start"] = {"ok": True, "wynik": {"start_s": 11.7, "profil": "tablet"}}
-    _wywolaj(kontekst, operacja="start", strefa="android", profil="tablet")
-    assert usluga.zadania[-1]["profil"] == "tablet"
-    usluga.odpowiedzi["instaluj"] = {"ok": True, "wynik": {"pakiet": "pl.danaco.proba"}}
-    wynik = _wywolaj(kontekst, operacja="instaluj", strefa="android", plik="app-release.apk")
-    assert wynik.data["pakiet"] == "pl.danaco.proba" and usluga.zadania[-1]["plik"] == "app-release.apk"
-    usluga.odpowiedzi["uruchom"] = {"ok": True, "wynik": {"uruchomiono": "pl.danaco.proba/.MainActivity"}}
-    usluga.odpowiedzi["ekran"] = {"ok": True, "wynik": {"bajtow": 1}, "dane": _png()}
-    wynik = _wywolaj(kontekst, operacja="uruchom", strefa="android", pakiet="pl.danaco.proba")
-    assert wynik.images and [z["op"] for z in usluga.zadania[-2:]] == ["uruchom", "ekran"]
-    assert wynik.data["zrzut_w_projekcie"].startswith("wyniki-android/ekrany/")
+def test_android_install_start_and_profile(context: ToolContext, service: ServicesStub) -> None:
+    service.response["start"] = {"ok": True, "wynik": {"start_s": 11.7, "profil": "tablet"}}
+    _call(context, operation="start", zone="android", profile="tablet")
+    assert service.tasks[-1]["profil"] == "tablet"
+    service.response["instaluj"] = {"ok": True, "wynik": {"pakiet": "pl.danaco.proba"}}
+    result = _call(context, operation="instaluj", zone="android", file="app-release.apk")
+    assert result.data["pakiet"] == "pl.danaco.proba" and service.tasks[-1]["plik"] == "app-release.apk"
+    service.response["uruchom"] = {"ok": True, "wynik": {"uruchomiono": "pl.danaco.proba/.MainActivity"}}
+    service.response["ekran"] = {"ok": True, "wynik": {"bajtow": 1}, "dane": _png()}
+    result = _call(context, operation="uruchom", zone="android", package="pl.danaco.proba")
+    assert result.images and [z["op"] for z in service.tasks[-2:]] == ["uruchom", "ekran"]
+    assert result.data["zrzut_w_projekcie"].startswith("wyniki-android/ekrany/")
 
 
-def test_operacje_androida_tylko_w_strefie_android(kontekst: ToolContext) -> None:
+def test_android_operations_only_in_android_zone(context: ToolContext) -> None:
     with pytest.raises(ToolError, match="android"):
-        _wywolaj(kontekst, operacja="instaluj", strefa="windows", plik="a.apk")
+        _call(context, operation="instaluj", zone="windows", file="a.apk")
 
 
-def test_dziennik_zapisuje_logcat_w_projekcie(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    usluga.odpowiedzi["dziennik"] = {"ok": True, "wynik": {"dziennik": "I flutter: gotowe\n", "linii": 1}}
-    wynik = _wywolaj(kontekst, operacja="dziennik", strefa="android", pakiet="pl.danaco.proba")
-    projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
-    assert "flutter: gotowe" in (projekt / wynik.data["dziennik_w_projekcie"]).read_text()
+def test_log_saves_logcat_in_project(context: ToolContext, service: ServicesStub) -> None:
+    service.response["dziennik"] = {"ok": True, "wynik": {"dziennik": "I flutter: gotowe\n", "linii": 1}}
+    result = _call(context, operation="dziennik", zone="android", package="pl.danaco.proba")
+    project = Path(os.environ[PROJECT_DIRECTORY_VARIABLE])
+    assert "flutter: gotowe" in (project / result.data["dziennik_w_projekcie"]).read_text()
 
 
-def test_przeslij_program_do_maszyny(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    usluga.odpowiedzi["przeslij-program"] = {
+def test_upload_program_to_machine(context: ToolContext, service: ServicesStub) -> None:
+    service.response["przeslij-program"] = {
         "ok": True,
         "wynik": {"program": "kod/scrcpy", "w_maszynie": "/home/danaco/programy/scrcpy"},
     }
-    wynik = _wywolaj(kontekst, operacja="przeslij_program", strefa="linux", program="scrcpy")
-    assert usluga.zadania[-1]["op"] == "przeslij-program" and usluga.zadania[-1]["program"] == "scrcpy"
-    assert "/home/danaco/programy/scrcpy" in wynik.summary
+    result = _call(context, operation="przeslij_program", zone="linux", program="scrcpy")
+    assert service.tasks[-1]["op"] == "przeslij-program" and service.tasks[-1]["program"] == "scrcpy"
+    assert "/home/danaco/programy/scrcpy" in result.summary
     with pytest.raises(ToolError):
-        _wywolaj(kontekst, operacja="przeslij_program", strefa="linux")
+        _call(context, operation="przeslij_program", zone="linux")
 
 
-def test_stan_wielu_gniazd_bez_cudzych_kont(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    usluga.odpowiedzi["stan"] = {
+def test_many_sockets_state_without_foreign_accounts(context: ToolContext, service: ServicesStub) -> None:
+    service.response["stan"] = {
         "ok": True,
         "wynik": {
             "gniazda": 2,
@@ -352,12 +351,12 @@ def test_stan_wielu_gniazd_bez_cudzych_kont(kontekst: ToolContext, usluga: Atrap
             "kolejka": [],
         },
     }
-    wynik = _wywolaj(kontekst, operacja="stan", strefa="android")
-    tekst = json.dumps(wynik.data)
-    assert "admin-cli" not in tekst and '"konto"' not in tekst and wynik.data["sesje"][0]["gniazdo"] == 1
+    result = _call(context, operation="stan", zone="android")
+    text = json.dumps(result.data)
+    assert "admin-cli" not in text and '"konto"' not in text and result.data["sesje"][0]["gniazdo"] == 1
 
 
-MASZYNY = {
+MACHINE = {
     "polecenie": "danaco-srodowisko",
     "maszyny": {
         "linux": {
@@ -393,87 +392,87 @@ MASZYNY = {
 
 
 @pytest.fixture
-def wykaz_maszyn(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    plik = tmp_path / "maszyny.json"
-    plik.write_text(json.dumps(MASZYNY), encoding="utf-8")
-    skille = tmp_path / "skille"
-    (skille / "maszyna-linux").mkdir(parents=True)
-    (skille / "maszyna-linux" / "SKILL.md").write_text(
+def machine_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    file = tmp_path / "maszyny.json"
+    file.write_text(json.dumps(MACHINE), encoding="utf-8")
+    skills = tmp_path / "skille"
+    (skills / "maszyna-linux").mkdir(parents=True)
+    (skills / "maszyna-linux" / "SKILL.md").write_text(
         "---\nname: maszyna-linux\n---\n# Linux: start, pobierz\n"
     )
-    monkeypatch.setattr(program_catalog, "MASZYNY", plik)
-    monkeypatch.setattr(program_catalog, "SKILLE", skille)
-    return plik
+    monkeypatch.setattr(program_catalog, "MACHINE", file)
+    monkeypatch.setattr(program_catalog, "SKILLS", skills)
+    return file
 
 
-def _swiezy(harness: ToolHarness, usluga: AtrapaUslugi) -> ToolContext:
-    harness.settings = harness.settings.model_copy(update={"environments_socket": usluga.sciezka})
+def _fresh(harness: ToolHarness, service: ServicesStub) -> ToolContext:
+    harness.settings = harness.settings.model_copy(update={"environments_socket": service.path})
     return harness.context()
 
 
-@pytest.mark.usefixtures("wykaz_maszyn")
-def test_instrukcje_serwera_wymieniaja_wszystkie_maszyny() -> None:
-    tekst = program_catalog.maszyny_dla_instrukcji()
-    assert "Maszyny (2):" in tekst
-    assert "- linux — Debian 13, 2 maszyny: Debian 13 bez grafiki, z sudo." in tekst
-    assert "operacją instrukcja" in tekst
+@pytest.mark.usefixtures("machine_list")
+def test_server_instructions_list_all_machines() -> None:
+    text = program_catalog.machine_for_instructions()
+    assert "Maszyny (2):" in text
+    assert "- linux — Debian 13, 2 maszyny: Debian 13 bez grafiki, z sudo." in text
+    assert "operacją instrukcja" in text
 
 
-@pytest.mark.usefixtures("wykaz_maszyn")
-def test_start_bez_instrukcji_maszyny_odrzucony(harness: ToolHarness, usluga: AtrapaUslugi) -> None:
-    ctx = _swiezy(harness, usluga)
+@pytest.mark.usefixtures("machine_list")
+def test_start_without_machine_instructions_rejected(harness: ToolHarness, service: ServicesStub) -> None:
+    ctx = _fresh(harness, service)
     with pytest.raises(ToolError, match="operacja='instrukcja', strefa='linux'"):
-        _wywolaj(ctx, operacja="start", strefa="linux")
-    assert not usluga.zadania
-    _wywolaj(ctx, operacja="stan", strefa="linux")
-    assert [z["op"] for z in usluga.zadania] == ["stan"]
+        _call(ctx, operation="start", zone="linux")
+    assert not service.tasks
+    _call(ctx, operation="stan", zone="linux")
+    assert [z["op"] for z in service.tasks] == ["stan"]
 
 
-@pytest.mark.usefixtures("wykaz_maszyn")
-def test_po_instrukcji_start_przechodzi_tylko_dla_tej_strefy(
-    harness: ToolHarness, usluga: AtrapaUslugi
+@pytest.mark.usefixtures("machine_list")
+def test_start_passes_after_instructions_only_for_that_zone(
+    harness: ToolHarness, service: ServicesStub
 ) -> None:
-    ctx = _swiezy(harness, usluga)
-    wynik = _wywolaj(ctx, operacja="instrukcja", strefa="linux")
-    assert wynik.data["instrukcja"] == "maszyna-linux" and "start, pobierz" in wynik.data["tresc"]
-    _wywolaj(ctx, operacja="start", strefa="linux")
-    assert usluga.zadania[-1]["op"] == "start"
+    ctx = _fresh(harness, service)
+    result = _call(ctx, operation="instrukcja", zone="linux")
+    assert result.data["instrukcja"] == "maszyna-linux" and "start, pobierz" in result.data["tresc"]
+    _call(ctx, operation="start", zone="linux")
+    assert service.tasks[-1]["op"] == "start"
     with pytest.raises(ToolError, match="strefa='windows'"):
-        _wywolaj(ctx, operacja="start", strefa="windows")
+        _call(ctx, operation="start", zone="windows")
 
 
-@pytest.mark.usefixtures("wykaz_maszyn")
-def test_instrukcja_programu_maszyny_zalicza_maszyne(harness: ToolHarness, usluga: AtrapaUslugi) -> None:
-    ctx = _swiezy(harness, usluga)
-    instrukcja = registry.get("program_instrukcja")
-    instrukcja.handler(ctx, instrukcja.parse({"nazwa": "maszyna-linux"}))
-    _wywolaj(ctx, operacja="start", strefa="linux")
-    assert usluga.zadania[-1]["op"] == "start"
+@pytest.mark.usefixtures("machine_list")
+def test_machine_program_instructions_count_machine(harness: ToolHarness, service: ServicesStub) -> None:
+    ctx = _fresh(harness, service)
+    instructions = registry.get("program_instrukcja")
+    instructions.handler(ctx, instructions.parse({"name": "maszyna-linux"}))
+    _call(ctx, operation="start", zone="linux")
+    assert service.tasks[-1]["op"] == "start"
 
 
-@pytest.mark.usefixtures("wykaz_maszyn")
-def test_wykaz_maszyny_bez_notatek_administratora(harness: ToolHarness, usluga: AtrapaUslugi) -> None:
-    wynik = _wywolaj(_swiezy(harness, usluga), operacja="wykaz", strefa="linux")
-    assert "| Go | **brak** |" in wynik.data["programy_w_systemie"]
-    assert "Notatka administratora" not in wynik.data["programy_w_systemie"]
-    assert wynik.data["limity"]["sesja_produkcja"] == "2 h, bezczynność 15 min"
-    assert "admin" not in json.dumps(wynik.data["limity"])
-    assert "NOPASSWD" in wynik.data["uprawnienia"]
-    assert not usluga.zadania
+@pytest.mark.usefixtures("machine_list")
+def test_machine_list_without_admin_notes(harness: ToolHarness, service: ServicesStub) -> None:
+    result = _call(_fresh(harness, service), operation="wykaz", zone="linux")
+    assert "| Go | **brak** |" in result.data["programy_w_systemie"]
+    assert "Notatka administratora" not in result.data["programy_w_systemie"]
+    assert result.data["limity"]["sesja_produkcja"] == "2 h, bezczynność 15 min"
+    assert "admin" not in json.dumps(result.data["limity"])
+    assert "NOPASSWD" in result.data["uprawnienia"]
+    assert not service.tasks
 
 
-def test_brak_wykazu_maszyn(
-    harness: ToolHarness, usluga: AtrapaUslugi, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_missing_machines_list(
+    harness: ToolHarness, service: ServicesStub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(program_catalog, "MASZYNY", tmp_path / "nie-ma.json")
-    assert program_catalog.maszyny_dla_instrukcji() == ""
+    monkeypatch.setattr(program_catalog, "MACHINE", tmp_path / "nie-ma.json")
+    assert program_catalog.machine_for_instructions() == ""
     with pytest.raises(ToolError, match="Nie ma instrukcji maszyny"):
-        _wywolaj(_swiezy(harness, usluga), operacja="instrukcja", strefa="linux")
+        _call(_fresh(harness, service), operation="instrukcja", zone="linux")
 
 
-@pytest.mark.skipif(not program_catalog.MASZYNY.is_file(), reason="wykaz maszyn tylko na serwerze")
-def test_wykaz_maszyn_serwera() -> None:
-    tekst = program_catalog.wiedza_dla_instrukcji()
-    for strefa in ("windows", "android", "linux"):
-        assert f"- {strefa} — " in tekst
-    assert len(tekst) * 2 < runner.LIMIT_OPISOW_MCP
+@pytest.mark.skipif(not program_catalog.MACHINE.is_file(), reason="wykaz maszyn tylko na serwerze")
+def test_server_machines_list() -> None:
+    text = program_catalog.knowledge_for_instructions()
+    for zone in ("windows", "android", "linux"):
+        assert f"- {zone} — " in text
+    assert len(text) * 2 < runner.MCP_DESCRIPTION_LIMIT

@@ -28,26 +28,26 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
-from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.programs.paths import program_path
 
 logger = logging.getLogger(__name__)
 
 #: Kod IPTC dla treści utworzonej modelem uczonym na danych (słownik NewsCodes digitalsourcetype).
 DIGITAL_SOURCE_TYPE = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
 #: Komentarz w plikach dźwiękowych — pole, które pokazują odtwarzacze i edytory.
-KOMENTARZ = f"Treść wygenerowana przez AI (IPTC DigitalSourceType: {DIGITAL_SOURCE_TYPE})"
+COMMENT = f"Treść wygenerowana przez AI (IPTC DigitalSourceType: {DIGITAL_SOURCE_TYPE})"
 EXIFTOOL = "/usr/bin/exiftool"
 #: Rozszerzenia, do których ``exiftool`` zapisuje XMP (``exiftool -listwf``, wersja 13).
-TYPY_EXIFTOOL = frozenset(
+EXIFTOOL_TYPES = frozenset(
     {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".gif", ".avif", ".heic", ".heif", ".jxl",
      ".mp4", ".mov", ".m4v", ".m4a"}
 )  # fmt: skip
 #: Dźwięk bez zapisu XMP w ``exiftool`` — metadane kontenera przez ``ffmpeg -c copy``.
-TYPY_DZWIEKU = frozenset({".wav", ".mp3", ".flac", ".ogg", ".opus"})
+SOUND_TYPES = frozenset({".wav", ".mp3", ".flac", ".ogg", ".opus"})
 
 #: Programy tworzące obraz, wideo albo dźwięk modelem: w poleceniu, argumentach i skryptach
 #: (jak kolejka ciężkich modeli w ``tools.programy``). Przedrostki nazw poleceń.
-GENERATYWNE = (
+GENERATIVE = (
     # Obraz i wideo z modelu na serwerze.
     "sd-cpp",
     "diffusers-cli",
@@ -60,37 +60,37 @@ GENERATYWNE = (
 )
 #: Programy generatywne rozpoznawane jako całe słowo: lokalna synteza mowy. Klientów płatnych
 #: API modeli obrazu, wideo i mowy katalog serwera nie ma.
-GENERATYWNE_CALE_NAZWY = ("piper",)
+GENERATIVE_WHOLE_NAMES = ("piper",)
 #: Środowiska Pythona z modelami generatywnymi: nazwy z indeksu (``python (lektor-chatterbox)``)
 #: i katalogi środowisk w układzie według dziedzin.
-SRODOWISKA_GENERATYWNE = ("lektor-", "stable-audio", "awatar-", "glos-konwersja")
-KATALOGI_GENERATYWNE = ("dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "wideo/awatary/")
-_WZOR_GENERATYWNYCH = re.compile(
+GENERATIVE_ENVIRONMENT = ("lektor-", "stable-audio", "awatar-", "glos-konwersja")
+GENERATIVE_DIRECTORIES = ("dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "wideo/awatary/")
+_GENERATIVE_PATTERN = re.compile(
     r"(?:^|[\s/;&|('\"=])(?:"
-    + "|".join(re.escape(nazwa) for nazwa in GENERATYWNE)
+    + "|".join(re.escape(name) for name in GENERATIVE)
     + r")|(?:^|[\s/;&|('\"=])(?:"
-    + "|".join(re.escape(nazwa) for nazwa in GENERATYWNE_CALE_NAZWY)
+    + "|".join(re.escape(name) for name in GENERATIVE_WHOLE_NAMES)
     + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
-    + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_GENERATYWNE)
+    + "|".join(re.escape(name) for name in GENERATIVE_ENVIRONMENT)
     + r")|/danaco/programy/(?:"
-    + "|".join(re.escape(katalog) for katalog in KATALOGI_GENERATYWNE)
+    + "|".join(re.escape(directory) for directory in GENERATIVE_DIRECTORIES)
     + r")"
 )
 
 #: Uruchomienie polecenia w piaskownicy wyniku: lista argumentów → kod wyjścia.
-Uruchom = Callable[[list[str]], int]
+Start = Callable[[list[str]], int]
 
 
-def generatywny(polecenie: str, *teksty: str) -> bool:
+def generative(command: str, *texts: str) -> bool:
     """Czy wywołanie uruchamia program generatywny (polecenie, argumenty albo treść skryptu)."""
-    return any(_WZOR_GENERATYWNYCH.search(tekst) for tekst in (polecenie, *teksty))
+    return any(_GENERATIVE_PATTERN.search(text) for text in (command, *texts))
 
 
 def _ffmpeg() -> str:
-    return str(sciezka_programu("ffmpeg", "ffmpeg"))
+    return str(program_path("ffmpeg", "ffmpeg"))
 
 
-def polecenie_exiftool(pliki: list[str]) -> list[str]:
+def exiftool_command(files: list[str]) -> list[str]:
     """``exiftool`` dopisujący ``DigitalSourceType`` do XMP plików (ścieżki względne)."""
     return [
         EXIFTOOL,
@@ -100,11 +100,11 @@ def polecenie_exiftool(pliki: list[str]) -> list[str]:
         "-overwrite_original",
         f"-XMP-iptcExt:DigitalSourceType={DIGITAL_SOURCE_TYPE}",
         "--",
-        *pliki,
+        *files,
     ]
 
 
-def polecenie_ffmpeg(plik: str, cel: str) -> list[str]:
+def ffmpeg_command(file: str, target: str) -> list[str]:
     """``ffmpeg`` kopiujący strumienie pliku dźwiękowego z dopisanym znacznikiem pochodzenia."""
     return [
         _ffmpeg(),
@@ -113,7 +113,7 @@ def polecenie_ffmpeg(plik: str, cel: str) -> list[str]:
         "error",
         "-y",
         "-i",
-        plik,
+        file,
         "-map",
         "0",
         "-c",
@@ -121,45 +121,45 @@ def polecenie_ffmpeg(plik: str, cel: str) -> list[str]:
         "-map_metadata",
         "0",
         "-metadata",
-        f"comment={KOMENTARZ}",
+        f"comment={COMMENT}",
         "-metadata",
         f"DigitalSourceType={DIGITAL_SOURCE_TYPE}",
-        cel,
+        target,
     ]
 
 
-def oznacz(pliki: list[Path], katalog: Path, uruchom: Uruchom) -> list[Path]:
+def mark(files: list[Path], directory: Path, start: Start) -> list[Path]:
     """Dopisuje znacznik pochodzenia do wyników w ``katalog``; zwraca pliki oznaczone.
 
     ``uruchom`` wykonuje polecenie w piaskownicy z katalogiem roboczym ``katalog`` (zapis
     tylko tam). Błąd któregokolwiek kroku trafia do dziennika i nie przerywa pozostałych.
     """
-    oznaczone: list[Path] = []
-    obrazy = [plik for plik in pliki if plik.suffix.lower() in TYPY_EXIFTOOL]
-    if obrazy:
+    marked: list[Path] = []
+    images = [file for file in files if file.suffix.lower() in EXIFTOOL_TYPES]
+    if images:
         try:
-            kod = uruchom(polecenie_exiftool([str(plik.relative_to(katalog)) for plik in obrazy]))
-        except Exception as blad:  # noqa: BLE001 - wynik wraca bez znacznika, nie znika
-            logger.warning("Oznaczanie treści AI (exiftool) nie powiodło się: %s", blad)
+            code = start(exiftool_command([str(file.relative_to(directory)) for file in images]))
+        except Exception as error:  # noqa: BLE001 - wynik wraca bez znacznika, nie znika
+            logger.warning("Oznaczanie treści AI (exiftool) nie powiodło się: %s", error)
         else:
-            if kod == 0:
-                oznaczone.extend(obrazy)
+            if code == 0:
+                marked.extend(images)
             else:
-                logger.warning("Oznaczanie treści AI: exiftool zakończył się kodem %s.", kod)
-    for plik in (plik for plik in pliki if plik.suffix.lower() in TYPY_DZWIEKU):
+                logger.warning("Oznaczanie treści AI: exiftool zakończył się kodem %s.", code)
+    for file in (file for file in files if file.suffix.lower() in SOUND_TYPES):
         # Nazwa ukryta: gdyby plik tymczasowy został, nie wróci jako wynik programu.
-        tymczasowy = plik.with_name(f".oznaczanie-{plik.name}")
+        temporary = file.with_name(f".oznaczanie-{file.name}")
         try:
-            kod = uruchom(
-                polecenie_ffmpeg(str(plik.relative_to(katalog)), str(tymczasowy.relative_to(katalog)))
+            code = start(
+                ffmpeg_command(str(file.relative_to(directory)), str(temporary.relative_to(directory)))
             )
-            if kod == 0 and tymczasowy.is_file() and tymczasowy.stat().st_size > 0:
-                os.replace(tymczasowy, plik)
-                oznaczone.append(plik)
+            if code == 0 and temporary.is_file() and temporary.stat().st_size > 0:
+                os.replace(temporary, file)
+                marked.append(file)
             else:
-                logger.warning("Oznaczanie treści AI: ffmpeg nie zapisał %s (kod %s).", plik.name, kod)
-        except Exception as blad:  # noqa: BLE001 - wynik wraca bez znacznika, nie znika
-            logger.warning("Oznaczanie treści AI (ffmpeg, %s) nie powiodło się: %s", plik.name, blad)
+                logger.warning("Oznaczanie treści AI: ffmpeg nie zapisał %s (kod %s).", file.name, code)
+        except Exception as error:  # noqa: BLE001 - wynik wraca bez znacznika, nie znika
+            logger.warning("Oznaczanie treści AI (ffmpeg, %s) nie powiodło się: %s", file.name, error)
         finally:
-            tymczasowy.unlink(missing_ok=True)
-    return oznaczone
+            temporary.unlink(missing_ok=True)
+    return marked

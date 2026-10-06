@@ -16,48 +16,48 @@ from typing import Any
 
 from pydantic import Field
 
-from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.programs.paths import program_path
 from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
-KIT = sciezka_programu("web", "kit")
-KOLEKCJA = sciezka_programu("web", "kolekcja")
+KIT = program_path("web", "kit")
+COLLECTION = program_path("web", "kolekcja")
 
 
-def _czytaj_json(sciezka: Path) -> Any:
+def _read_json(path: Path) -> Any:
     try:
-        return json.loads(sciezka.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
 
 
-def _lista_katalogow(katalog: Path) -> list[str]:
-    if not katalog.is_dir():
+def _directory_list(directory: Path) -> list[str]:
+    if not directory.is_dir():
         return []
-    return sorted(p.name for p in katalog.iterdir() if p.is_dir() and not p.name.startswith("_"))
+    return sorted(p.name for p in directory.iterdir() if p.is_dir() and not p.name.startswith("_"))
 
 
-def _presety() -> list[dict[str, Any]]:
+def _presets() -> list[dict[str, Any]]:
     """Presety branżowe z krótkim opisem z ``meta.json`` (gdy preset go ma)."""
-    wynik: list[dict[str, Any]] = []
-    for nazwa in _lista_katalogow(KIT / "presets"):
-        meta = _czytaj_json(KIT / "presets" / nazwa / "meta.json") or {}
-        wynik.append(
+    result: list[dict[str, Any]] = []
+    for name in _directory_list(KIT / "presets"):
+        meta = _read_json(KIT / "presets" / name / "meta.json") or {}
+        result.append(
             {
-                "preset": nazwa,
+                "preset": name,
                 "opis": str(meta.get("opis") or meta.get("description") or ""),
                 "motywy_zalecane": meta.get("motywy") or meta.get("themes") or [],
             }
         )
-    return wynik
+    return result
 
 
-def _liczba_sekcji() -> int:
+def _section_count() -> int:
     """Ile gotowych sekcji leży w bibliotece (pliki, nie rodziny)."""
-    sekcje = KIT / "sections"
-    return sum(1 for _ in sekcje.rglob("*.astro")) if sekcje.is_dir() else 0
+    sections = KIT / "sections"
+    return sum(1 for _ in sections.rglob("*.astro")) if sections.is_dir() else 0
 
 
-def _sekcje(igla: str, limit: int) -> list[dict[str, Any]]:
+def _sections(needle: str, limit: int) -> list[dict[str, Any]]:
     """Gotowe sekcje po nazwie i opisie — to, czym agent może obłożyć podstronę.
 
     Do tej pory spis podawał wyłącznie nazwy rodzin („hero”, „pricing”), więc sto
@@ -65,45 +65,45 @@ def _sekcje(igla: str, limit: int) -> list[dict[str, Any]]:
     Katalog bez składnika (``Section.astro``) pomijamy — taka pozycja obiecuje sekcję,
     której nie ma.
     """
-    korzen = KIT / "sections"
-    if not korzen.is_dir():
+    root = KIT / "sections"
+    if not root.is_dir():
         return []
-    wynik: list[dict[str, Any]] = []
-    for skladnik in sorted(korzen.glob("*/*/Section.astro")):
-        katalog = skladnik.parent
-        identyfikator = f"{katalog.parent.name}/{katalog.name}"
-        meta = _czytaj_json(katalog / "meta.json") or {}
-        opis = str(meta.get("description") or meta.get("opis") or "")
+    result: list[dict[str, Any]] = []
+    for component in sorted(root.glob("*/*/Section.astro")):
+        directory = component.parent
+        identifier = f"{directory.parent.name}/{directory.name}"
+        meta = _read_json(directory / "meta.json") or {}
+        description = str(meta.get("description") or meta.get("opis") or "")
         tagi = meta.get("tags") or []
-        opisane = f"{identyfikator} {meta.get('name') or ''} {opis} {' '.join(map(str, tagi))}"
-        if igla and igla not in opisane.lower():
+        described = f"{identifier} {meta.get('name') or ''} {description} {' '.join(map(str, tagi))}"
+        if needle and needle not in described.lower():
             continue
-        wynik.append(
+        result.append(
             {
-                "id": identyfikator,
-                "nazwa": meta.get("name") or katalog.name,
-                "opis": opis[:200],
+                "id": identifier,
+                "nazwa": meta.get("name") or directory.name,
+                "opis": description[:200],
                 "warianty": meta.get("variants") or [],
                 "tagi": tagi,
             }
         )
-        if len(wynik) >= limit:
+        if len(result) >= limit:
             break
-    return wynik
+    return result
 
 
-def _kroje() -> list[str]:
+def _fonts() -> list[str]:
     """Kroje nagłówków zestawu (``kit/kroje``; pozostałe katalogi to starsze układy zestawu)."""
-    for kroje in (KIT / "kroje", KIT / "core" / "kroje", KIT / "themes" / "_tools" / "kroje"):
-        if not kroje.is_dir():
+    for fonts in (KIT / "kroje", KIT / "core" / "kroje", KIT / "themes" / "_tools" / "kroje"):
+        if not fonts.is_dir():
             continue
         # Kroje leżą jako pliki `Rodzina.woff2` (i `Rodzina-Italic.woff2`), dawniej jako katalogi.
-        rodziny = {plik.name.split(".")[0].removesuffix("-Italic") for plik in kroje.glob("*.woff2")}
-        return sorted(rodziny) or _lista_katalogow(kroje)
+        families = {file.name.split(".")[0].removesuffix("-Italic") for file in fonts.glob("*.woff2")}
+        return sorted(families) or _directory_list(fonts)
     return []
 
 
-def _kolekcja() -> dict[str, Any]:
+def _collection() -> dict[str, Any]:
     """Kolekcja szablonów i bibliotek bloków (projekty otwarte, każdy z licencją).
 
     Zbiorczy wykaz (``kolekcja.json``) bywa nieobecny — wtedy czytamy ``meta.json`` każdego
@@ -112,80 +112,80 @@ def _kolekcja() -> dict[str, Any]:
     """
     # Pierwszeństwo ma stan na dysku: zbiorczy wykaz bywa starszy od kolekcji (dochodzą
     # nowe szablony), a narzędzie ma mówić, co naprawdę da się dziś wziąć.
-    pozycje: list[Any] = [
+    positions: list[Any] = [
         meta
-        for katalog in sorted((KOLEKCJA / "szablony").glob("*/meta.json"))
-        if isinstance(meta := _czytaj_json(katalog), dict)
+        for directory in sorted((COLLECTION / "szablony").glob("*/meta.json"))
+        if isinstance(meta := _read_json(directory), dict)
     ]
-    if not pozycje:
-        dane = _czytaj_json(KOLEKCJA / "kolekcja.json") or _czytaj_json(KIT / "catalog" / "kolekcja.json")
-        pozycje = dane.get("templates") or [] if isinstance(dane, dict) else []
-    szablony = [
+    if not positions:
+        data = _read_json(COLLECTION / "kolekcja.json") or _read_json(KIT / "catalog" / "kolekcja.json")
+        positions = data.get("templates") or [] if isinstance(data, dict) else []
+    templates = [
         {
-            "id": pozycja.get("id"),
-            "nazwa": pozycja.get("nazwa"),
-            "stos": pozycja.get("stos"),
-            "charakter": sorted(set(pozycja.get("charakter") or []))
-            if isinstance(pozycja.get("charakter"), list)
-            else pozycja.get("charakter"),
-            "licencja": pozycja.get("licencja"),
-            "liczba_stron": pozycja.get("liczba_stron"),
+            "id": position.get("id"),
+            "nazwa": position.get("nazwa"),
+            "stos": position.get("stos"),
+            "charakter": sorted(set(position.get("charakter") or []))
+            if isinstance(position.get("charakter"), list)
+            else position.get("charakter"),
+            "licencja": position.get("licencja"),
+            "liczba_stron": position.get("liczba_stron"),
             # Gotowa witryna = zbudowane pliki w ``witryna/``; reszta ma źródła do zbudowania.
-            "gotowa_witryna": (KOLEKCJA / "szablony" / str(pozycja.get("id")) / "witryna").is_dir(),
-            "opis": str(pozycja.get("opis") or "")[:200],
+            "gotowa_witryna": (COLLECTION / "szablony" / str(position.get("id")) / "witryna").is_dir(),
+            "opis": str(position.get("opis") or "")[:200],
         }
-        for pozycja in pozycje
-        if isinstance(pozycja, dict)
+        for position in positions
+        if isinstance(position, dict)
     ]
     return {
-        "szablony": szablony,
-        "biblioteki_blokow": _lista_katalogow(KOLEKCJA / "bloki"),
+        "szablony": templates,
+        "biblioteki_blokow": _directory_list(COLLECTION / "bloki"),
     }
 
 
-def _szukaj_szablonow(
-    szablony: list[dict[str, Any]], zapytanie: str, tylko_gotowe: bool, limit: int
+def _search_template(
+    templates: list[dict[str, Any]], query: str, only_ready: bool, limit: int
 ) -> list[dict[str, Any]]:
     """Szablony pasujące do wszystkich słów zapytania; trafienie w nazwie waży więcej niż w opisie."""
-    slowa = [slowo for slowo in re.split(r"[^\w]+", zapytanie.lower()) if slowo]
-    wyniki: list[tuple[int, dict[str, Any]]] = []
-    for szablon in szablony:
-        if tylko_gotowe and not szablon.get("gotowa_witryna"):
+    words = [word for word in re.split(r"[^\w]+", query.lower()) if word]
+    results: list[tuple[int, dict[str, Any]]] = []
+    for template in templates:
+        if only_ready and not template.get("gotowa_witryna"):
             continue
-        nazwa = f"{szablon.get('id', '')} {szablon.get('nazwa', '')}".lower()
-        reszta = " ".join(
-            str(czesc)
-            for czesc in (szablon.get("opis"), szablon.get("stos"), szablon.get("charakter"))
-            if czesc
+        name = f"{template.get('id', '')} {template.get('nazwa', '')}".lower()
+        rest = " ".join(
+            str(part)
+            for part in (template.get("opis"), template.get("stos"), template.get("charakter"))
+            if part
         ).lower()
-        if not all(slowo in nazwa or slowo in reszta for slowo in slowa):
+        if not all(word in name or word in rest for word in words):
             continue
-        punkty = sum(3 if slowo in nazwa else 1 for slowo in slowa)
-        punkty += 1 if szablon.get("gotowa_witryna") else 0
-        wyniki.append((punkty, szablon))
-    wyniki.sort(key=lambda para: (-para[0], str(para[1].get("id", "")).lower()))
-    return [szablon for _, szablon in wyniki[:limit]]
+        points = sum(3 if word in name else 1 for word in words)
+        points += 1 if template.get("gotowa_witryna") else 0
+        results.append((points, template))
+    results.sort(key=lambda para: (-para[0], str(para[1].get("id", "")).lower()))
+    return [template for _, template in results[:limit]]
 
 
-class KatalogInput(ToolInput):
-    szczegoly: bool = Field(
+class DirectoryInput(ToolInput):
+    details: bool = Field(
         False,
         description="Dołącz szablony kolekcji (z licencjami) — pasujące do szukaj_szablonu albo pierwsze "
         "z listy; kolekcja ma ponad tysiąc pozycji, więc wynik ogranicza limit_szablonow.",
     )
-    szukaj_szablonu: str = Field(
+    search_template: str = Field(
         "",
         max_length=80,
         description="Słowa, po których szukasz szablonu w nazwie, opisie, stosie i charakterze "
         "(np. „restaurant”, „portfolio”, „saas landing”, „astro blog”, „dashboard”). Pusto = bez filtra.",
     )
-    tylko_gotowe: bool = Field(
+    only_ready: bool = Field(
         False,
         description="true = tylko szablony z gotową, zbudowaną witryną (pliki w witryna/, gotowe do "
         "wstawienia przez run_program z parametrem strona); pozostałe mają źródła do zbudowania.",
     )
-    limit_szablonow: int = Field(30, ge=1, le=200, description="Ile szablonów zwrócić.")
-    szukaj_sekcji: str = Field(
+    templates_limit: int = Field(30, ge=1, le=200, description="Ile szablonów zwrócić.")
+    search_section: str = Field(
         "",
         max_length=60,
         description=(
@@ -193,7 +193,7 @@ class KatalogInput(ToolInput):
             "Pusto = początek spisu sekcji."
         ),
     )
-    limit_sekcji: int = Field(
+    section_limit: int = Field(
         25, ge=1, le=120, description="Ile gotowych sekcji wypisać (spis ma sto kilkadziesiąt pozycji)."
     )
 
@@ -205,36 +205,36 @@ stosem i opisem; wyszukiwanie polem szukaj_szablonu), biblioteki bloków oraz ze
 — presety branżowe, motywy, kroje nagłówkowe, nazwane sekcje z opisami i szablony aplikacji.
 Nic nie jest narzucone: przeglądasz kilka kandydatów i wybierasz to, co najlepiej pasuje do
 zadania i marki użytkownika.""",
-    KatalogInput,
+    DirectoryInput,
 )
-def site_kit_catalog(ctx: ToolContext, args: KatalogInput) -> ToolResult:
+def site_kit_catalog(ctx: ToolContext, args: DirectoryInput) -> ToolResult:
     if not KIT.is_dir():
         raise ToolError("Zestaw Danaco Web Kit nie jest zainstalowany na tym serwerze.")
-    kolekcja = _kolekcja()
-    dane: dict[str, Any] = {
-        "presety": _presety(),
-        "motywy": _lista_katalogow(KIT / "themes"),
-        "kroje_naglowkow": _kroje(),
+    collection = _collection()
+    data: dict[str, Any] = {
+        "presety": _presets(),
+        "motywy": _directory_list(KIT / "themes"),
+        "kroje_naglowkow": _fonts(),
         # Rodziny sekcji (katalogi) i liczba gotowych sekcji w środku: samo „22 rodzaje”
         # zaniżało obraz zestawu, w którym leży sto kilkadziesiąt gotowych sekcji.
-        "rodzaje_sekcji": _lista_katalogow(KIT / "sections"),
-        "liczba_sekcji": _liczba_sekcji(),
-        "sekcje": _sekcje(args.szukaj_sekcji.strip().lower(), args.limit_sekcji),
-        "szablony_aplikacji": _lista_katalogow(KIT / "apps"),
-        "kolekcja_szablonow": len(kolekcja["szablony"]),
-        "biblioteki_blokow": kolekcja["biblioteki_blokow"],
+        "rodzaje_sekcji": _directory_list(KIT / "sections"),
+        "liczba_sekcji": _section_count(),
+        "sekcje": _sections(args.search_section.strip().lower(), args.section_limit),
+        "szablony_aplikacji": _directory_list(KIT / "apps"),
+        "kolekcja_szablonow": len(collection["szablony"]),
+        "biblioteki_blokow": collection["biblioteki_blokow"],
     }
-    if args.szczegoly or args.szukaj_szablonu.strip() or args.tylko_gotowe:
-        dane["kolekcja"] = _szukaj_szablonow(
-            kolekcja["szablony"], args.szukaj_szablonu, args.tylko_gotowe, args.limit_szablonow
+    if args.details or args.search_template.strip() or args.only_ready:
+        data["kolekcja"] = _search_template(
+            collection["szablony"], args.search_template, args.only_ready, args.templates_limit
         )
-    podsumowanie = (
-        f"Web Kit: {len(dane['presety'])} presetów branżowych, {len(dane['motywy'])} motywów, "
-        f"{dane['liczba_sekcji']} sekcji w {len(dane['rodzaje_sekcji'])} rodzinach, "
-        f"{dane['kolekcja_szablonow']} szablonów w kolekcji "
-        f"({sum(1 for s in kolekcja['szablony'] if s['gotowa_witryna'])} z gotową witryną)."
+    summary = (
+        f"Web Kit: {len(data['presety'])} presetów branżowych, {len(data['motywy'])} motywów, "
+        f"{data['liczba_sekcji']} sekcji w {len(data['rodzaje_sekcji'])} rodzinach, "
+        f"{data['kolekcja_szablonow']} szablonów w kolekcji "
+        f"({sum(1 for s in collection['szablony'] if s['gotowa_witryna'])} z gotową witryną)."
     )
-    return ToolResult(dane, podsumowanie)
+    return ToolResult(data, summary)
 
 
 __all__ = ["site_kit_catalog"]

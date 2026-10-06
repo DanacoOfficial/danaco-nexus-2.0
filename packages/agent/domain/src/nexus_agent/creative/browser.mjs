@@ -22,25 +22,25 @@ const PLAYWRIGHT =
   path.join(path.dirname(process.execPath), "..", "lib", "node_modules", "playwright");
 const { chromium } = await import(pathToFileURL(path.join(PLAYWRIGHT, "index.mjs")).href);
 
-const SZEROKOSCI = { telefon: [390, 844], tablet: [820, 1180], komputer: [1440, 900] };
-const LIMIT_TEKSTU = 12000;
-const LIMIT_ELEMENTOW = 60;
+const DEVICE_SIZES = { phone: [390, 844], tablet: [820, 1180], desktop: [1440, 900] };
+const TEXT_LIMIT = 12000;
+const ELEMENT_LIMIT = 60;
 // Pod obciążeniem (testy równoległe, zajęty host) start Chromium i ładowanie strony trwają dłużej:
 // limit można podnieść zmienną NEXUS_CZAS_AKCJI_MS; domyślnie 20 s.
-const CZAS_AKCJI_MS = Number(process.env.NEXUS_CZAS_AKCJI_MS) > 0 ? Number(process.env.NEXUS_CZAS_AKCJI_MS) : 20000;
+const ACTION_TIMEOUT_MS = Number(process.env.NEXUS_ACTION_TIMEOUT_MS) > 0 ? Number(process.env.NEXUS_ACTION_TIMEOUT_MS) : 20000;
 
 // Podgląd na żywo: ta sama karta, którą steruje agent, jest widoczna dla użytkownika przez sesję
 // CDP (Playwright newCDPSession — rura, bez otwartego portu debugowania). Gniazdo uniksowe
 // konta (NEXUS_GNIAZDO_NA_ZYWO) jest jednocześnie rejestrem sesji: zajęte = na koncie działa już
 // przeglądarka. Ruch przeglądarki idzie przez pośrednika sieci (NEXUS_PROXY_URL).
-const GNIAZDO = process.env.NEXUS_GNIAZDO_NA_ZYWO || "";
+const LIVE_SOCKET = process.env.NEXUS_LIVE_SOCKET || "";
 const PROXY = process.env.NEXUS_PROXY_URL || "";
-const BEZCZYNNOSC_MS = Number(process.env.NEXUS_BEZCZYNNOSC_MS) || 10 * 60 * 1000;
-const KROK_BEZCZYNNOSCI_MS = Number(process.env.NEXUS_BEZCZYNNOSC_KROK_MS) || 15000;
-const CZEKANIE_NA_ODDANIE_MS = Number(process.env.NEXUS_CZEKANIE_NA_ODDANIE_MS) || 30000;
+const IDLE_MS = Number(process.env.NEXUS_IDLE_MS) || 10 * 60 * 1000;
+const IDLE_CHECK_STEP_MS = Number(process.env.NEXUS_IDLE_STEP_MS) || 15000;
+const HANDBACK_WAIT_MS = Number(process.env.NEXUS_HANDBACK_WAIT_MS) || 30000;
 
 /** Metody CDP dostępne dla klienta podglądu; reszta jest odrzucana. */
-const METODY_CDP = new Set([
+const CDP_METHODS = new Set([
   "Page.enable", "Page.startScreencast", "Page.stopScreencast", "Page.screencastFrameAck", "Page.navigate",
   "Page.reload", "Page.captureScreenshot", "Page.getNavigationHistory", "Page.navigateToHistoryEntry",
   "Input.dispatchMouseEvent", "Input.dispatchKeyEvent", "Input.insertText",
@@ -51,341 +51,341 @@ const METODY_CDP = new Set([
   "Overlay.enable", "Overlay.disable", "Overlay.setInspectMode", "Overlay.hideHighlight",
   "CSS.enable", "CSS.disable", "CSS.getComputedStyleForNode",
 ]);
-const ZDARZENIA_CDP = [
+const CDP_EVENTS = [
   "Page.screencastFrame", "Page.frameNavigated", "Runtime.consoleAPICalled", "Runtime.exceptionThrown",
   "Network.requestWillBeSent", "Network.responseReceived", "Network.loadingFinished", "Network.loadingFailed",
   "Overlay.inspectNodeRequested",
 ];
 
-let przegladarka = null;
-let kontekst = null;
-let karta = null;
+let browser = null;
+let context = null;
+let page = null;
 let cdp = null;
-let serwerNaZywo = null;
-const klienci = new Set();
-let sterowanie = "agent"; // agent | uzytkownik
-let czekajacyNaOddanie = [];
-let ostatniaAktywnosc = Date.now();
-let wygasla = false;
-let polecenWToku = 0; // polecenia agenta w trakcie: sesja z pracującym agentem nie jest bezczynna
-let zegarBezczynnosci = null;
+let liveServer = null;
+const clients = new Set();
+let control = "agent"; // agent | user
+let waitingForHandback = [];
+let lastActivity = Date.now();
+let expired = false;
+let commandsInProgress = 0; // polecenia agenta w trakcie: sesja z pracującym agentem nie jest bezczynna
+let idleTimer = null;
 
 /** Błąd, którego treść ma trafić do agenta bez przeróbek. */
-class BladDlaAgenta extends Error {}
+class AgentFacingError extends Error {}
 
-function ustawSterowanie(stan) {
-  sterowanie = stan;
-  rozglos({ zd: "@sterowanie", p: { stan } });
-  if (stan === "agent") {
-    const czekajacy = czekajacyNaOddanie;
-    czekajacyNaOddanie = [];
-    for (const wznow of czekajacy) wznow();
+function setControl(state) {
+  control = state;
+  broadcast({ event: "@control", p: { state } });
+  if (state === "agent") {
+    const waiting = waitingForHandback;
+    waitingForHandback = [];
+    for (const resume of waiting) resume();
   }
 }
 
 /** Agent czeka, gdy użytkownik ma sterowanie; po limicie dostaje jasną informację. */
-async function czekajNaSterowanie() {
-  if (sterowanie === "agent") return;
-  await new Promise((wznow) => {
-    czekajacyNaOddanie.push(wznow);
-    setTimeout(wznow, CZEKANIE_NA_ODDANIE_MS).unref?.();
+async function waitForControl() {
+  if (control === "agent") return;
+  await new Promise((resume) => {
+    waitingForHandback.push(resume);
+    setTimeout(resume, HANDBACK_WAIT_MS).unref?.();
   });
-  if (sterowanie !== "agent") {
-    throw new BladDlaAgenta(
+  if (control !== "agent") {
+    throw new AgentFacingError(
       "Użytkownik przejął sterowanie przeglądarką i jeszcze go nie oddał. Poczekaj chwilę i ponów działanie albo poproś użytkownika o dokończenie czynności.",
     );
   }
 }
 
-function rozglos(wiadomosc) {
-  const wiersz = JSON.stringify(wiadomosc) + "\n";
-  for (const klient of klienci) if (!klient.destroyed) klient.write(wiersz);
+function broadcast(message) {
+  const line = JSON.stringify(message) + "\n";
+  for (const client of clients) if (!client.destroyed) client.write(line);
 }
 
-function zywe(sciezka) {
-  return new Promise((wynik) => {
-    const proba = net.connect(sciezka);
-    proba.once("connect", () => { proba.destroy(); wynik(true); });
-    proba.once("error", () => wynik(false));
+function isAlive(socketPath) {
+  return new Promise((result) => {
+    const attempt = net.connect(socketPath);
+    attempt.once("connect", () => { attempt.destroy(); result(true); });
+    attempt.once("error", () => result(false));
   });
 }
 
-async function zajmijGniazdo() {
-  if (!GNIAZDO || serwerNaZywo) return;
-  const zajete = new BladDlaAgenta(
+async function claimSocket() {
+  if (!LIVE_SOCKET || liveServer) return;
+  const occupied = new AgentFacingError(
     "Na tym koncie działa już sesja przeglądarki (jedna sesja na konto). Zamknij ją albo poczekaj, aż wygaśnie po 10 minutach bezczynności.",
   );
-  if (fs.existsSync(GNIAZDO)) {
-    if (await zywe(GNIAZDO)) throw zajete;
-    fs.rmSync(GNIAZDO, { force: true });
+  if (fs.existsSync(LIVE_SOCKET)) {
+    if (await isAlive(LIVE_SOCKET)) throw occupied;
+    fs.rmSync(LIVE_SOCKET, { force: true });
   }
-  const serwer = net.createServer(obsluzKlienta);
-  await new Promise((ok, blad) => {
-    serwer.once("error", (e) => blad(e.code === "EADDRINUSE" ? zajete : e));
-    serwer.listen(GNIAZDO, ok);
+  const server = net.createServer(handleClient);
+  await new Promise((ok, error) => {
+    server.once("error", (e) => error(e.code === "EADDRINUSE" ? occupied : e));
+    server.listen(LIVE_SOCKET, ok);
   });
-  fs.chmodSync(GNIAZDO, 0o600);
-  serwerNaZywo = serwer;
+  fs.chmodSync(LIVE_SOCKET, 0o600);
+  liveServer = server;
 }
 
-async function zwolnijGniazdo() {
-  const serwer = serwerNaZywo;
-  serwerNaZywo = null;
-  for (const klient of klienci) klient.destroy();
-  klienci.clear();
-  if (!serwer) return; // gniazdo należy do innej sesji tego konta — nie ruszamy
-  await new Promise((ok) => serwer.close(ok));
-  fs.rmSync(GNIAZDO, { force: true });
+async function releaseSocket() {
+  const server = liveServer;
+  liveServer = null;
+  for (const client of clients) client.destroy();
+  clients.clear();
+  if (!server) return; // gniazdo należy do innej sesji tego konta — nie ruszamy
+  await new Promise((ok) => server.close(ok));
+  fs.rmSync(LIVE_SOCKET, { force: true });
 }
 
-async function zamknijSesje(powod) {
-  rozglos({ zd: "@zamknieto", p: { powod } });
-  const okno = przegladarka;
-  przegladarka = kontekst = karta = cdp = null;
-  ustawSterowanie("agent");
-  if (zegarBezczynnosci) clearInterval(zegarBezczynnosci);
-  zegarBezczynnosci = null;
-  await zwolnijGniazdo();
-  await okno?.close().catch(() => {});
+async function closeSession(reason) {
+  broadcast({ event: "@closed", p: { reason } });
+  const window = browser;
+  browser = context = page = cdp = null;
+  setControl("agent");
+  if (idleTimer) clearInterval(idleTimer);
+  idleTimer = null;
+  await releaseSocket();
+  await window?.close().catch(() => {});
 }
 
-function pilnujBezczynnosci() {
-  ostatniaAktywnosc = Date.now();
-  zegarBezczynnosci = setInterval(() => {
-    if (!polecenWToku && Date.now() - ostatniaAktywnosc > BEZCZYNNOSC_MS) {
-      wygasla = true;
-      void zamknijSesje("bezczynnosc");
+function watchIdle() {
+  lastActivity = Date.now();
+  idleTimer = setInterval(() => {
+    if (!commandsInProgress && Date.now() - lastActivity > IDLE_MS) {
+      expired = true;
+      void closeSession("idle");
     }
-  }, KROK_BEZCZYNNOSCI_MS);
-  zegarBezczynnosci.unref?.();
+  }, IDLE_CHECK_STEP_MS);
+  idleTimer.unref?.();
 }
 
-function posprzatajPoKliencie() {
-  if (klienci.size || !cdp) return;
-  for (const metoda of ["Page.stopScreencast", "Overlay.setInspectMode", "Overlay.disable", "Network.disable", "Runtime.disable", "DOM.disable", "CSS.disable"]) {
-    cdp.send(metoda, metoda === "Overlay.setInspectMode" ? { mode: "none", highlightConfig: {} } : {}).catch(() => {});
+function cleanUpAfterClient() {
+  if (clients.size || !cdp) return;
+  for (const method of ["Page.stopScreencast", "Overlay.setInspectMode", "Overlay.disable", "Network.disable", "Runtime.disable", "DOM.disable", "CSS.disable"]) {
+    cdp.send(method, method === "Overlay.setInspectMode" ? { mode: "none", highlightConfig: {} } : {}).catch(() => {});
   }
   // Nikt nie ogląda — sterowanie wraca do agenta, żeby jego narzędzia nie czekały w nieskończoność.
-  if (sterowanie !== "agent") ustawSterowanie("agent");
+  if (control !== "agent") setControl("agent");
 }
 
-function obsluzKlienta(gniazdo) {
-  klienci.add(gniazdo);
-  gniazdo.setEncoding("utf8");
-  gniazdo.on("error", () => {});
-  gniazdo.on("close", () => { klienci.delete(gniazdo); posprzatajPoKliencie(); });
-  const wiersze = readline.createInterface({ input: gniazdo });
-  wiersze.on("line", async (wiersz) => {
-    let zadanie;
-    try { zadanie = JSON.parse(wiersz); } catch { return; }
-    const odpowiedz = { id: zadanie.id };
+function handleClient(socket) {
+  clients.add(socket);
+  socket.setEncoding("utf8");
+  socket.on("error", () => {});
+  socket.on("close", () => { clients.delete(socket); cleanUpAfterClient(); });
+  const lines = readline.createInterface({ input: socket });
+  lines.on("line", async (line) => {
+    let request;
+    try { request = JSON.parse(line); } catch { return; }
+    const response = { id: request.id };
     try {
-      odpowiedz.wynik = await polecenieKlienta(gniazdo, zadanie);
-    } catch (blad) {
-      odpowiedz.blad = String(blad?.message || blad).slice(0, 400);
+      response.result = await clientCommand(socket, request);
+    } catch (error) {
+      response.error = String(error?.message || error).slice(0, 400);
     }
-    if (!gniazdo.destroyed) gniazdo.write(JSON.stringify(odpowiedz) + "\n");
+    if (!socket.destroyed) socket.write(JSON.stringify(response) + "\n");
   });
 }
 
-async function polecenieKlienta(gniazdo, { m, p }) {
+async function clientCommand(socket, { m, p }) {
   switch (m) {
-    case "@stan":
-      return { sterowanie, adres: karta?.url() ?? "", tytul: karta ? await karta.title() : "" };
-    case "@sterowanie":
-      ostatniaAktywnosc = Date.now();
-      ustawSterowanie(p?.stan === "uzytkownik" ? "uzytkownik" : "agent");
-      return { sterowanie };
-    case "@aktywnosc":
-      ostatniaAktywnosc = Date.now();
+    case "@state":
+      return { control, address: page?.url() ?? "", title: page ? await page.title() : "" };
+    case "@control":
+      lastActivity = Date.now();
+      setControl(p?.state === "user" ? "user" : "agent");
+      return { control };
+    case "@activity":
+      lastActivity = Date.now();
       return {};
-    case "@zamknij":
-      setImmediate(() => zamknijSesje("uzytkownik"));
+    case "@close":
+      setImmediate(() => closeSession("user"));
       return {};
     default:
       break;
   }
   if (!cdp) throw new Error("Sesja przeglądarki jest zamknięta.");
-  if (!METODY_CDP.has(m)) throw new Error(`Metoda ${m} jest niedostępna.`);
-  if (m.startsWith("Input.")) ostatniaAktywnosc = Date.now();
+  if (!CDP_METHODS.has(m)) throw new Error(`Metoda ${m} jest niedostępna.`);
+  if (m.startsWith("Input.")) lastActivity = Date.now();
   return cdp.send(m, p ?? {});
 }
 
-function przekazZdarzenie(nazwa, p) {
-  if (nazwa === "Page.screencastFrame") {
+function forwardEvent(name, p) {
+  if (name === "Page.screencastFrame") {
     // Wolny odbiorca: klatkę gubimy tu, ale potwierdzamy ją, żeby Chromium nie wstrzymał strumienia.
-    if ([...klienci].some((k) => k.writableNeedDrain)) {
+    if ([...clients].some((k) => k.writableNeedDrain)) {
       cdp?.send("Page.screencastFrameAck", { sessionId: p.sessionId }).catch(() => {});
       return;
     }
   }
-  rozglos({ zd: nazwa, p });
+  broadcast({ event: name, p });
 }
 
-async function zapewnijKarte(urzadzenie = "komputer") {
-  if (karta) return karta;
-  await zajmijGniazdo();
+async function ensurePage(device = "desktop") {
+  if (page) return page;
+  await claimSocket();
   try {
-    przegladarka = await chromium.launch({
+    browser = await chromium.launch({
       // Pośrednik obejmuje tylko TCP: WebRTC nie może wysyłać UDP (STUN) z pominięciem pośrednika.
       args: ["--no-sandbox", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"],
       // Cały ruch przez pośrednika sieci z kontrolą adresu; <-loopback> zabiera domyślne
       // omijanie pośrednika dla localhost i 127.0.0.1, więc adresy własne serwera też są odrzucane.
       ...(PROXY ? { proxy: { server: PROXY, bypass: "<-loopback>" } } : {}),
     });
-  } catch (blad) {
-    await zwolnijGniazdo();
-    throw blad;
+  } catch (error) {
+    await releaseSocket();
+    throw error;
   }
-  const [szerokosc, wysokosc] = SZEROKOSCI[urzadzenie] ?? SZEROKOSCI.komputer;
-  kontekst = await przegladarka.newContext({
-    viewport: { width: szerokosc, height: wysokosc },
+  const [width, height] = DEVICE_SIZES[device] ?? DEVICE_SIZES.desktop;
+  context = await browser.newContext({
+    viewport: { width: width, height: height },
     locale: "pl-PL",
     // Bez uprawnień do kamery, mikrofonu i położenia — agent ich nie potrzebuje.
     permissions: [],
   });
-  kontekst.setDefaultTimeout(CZAS_AKCJI_MS);
-  karta = await kontekst.newPage();
-  cdp = await kontekst.newCDPSession(karta);
-  for (const nazwa of ZDARZENIA_CDP) cdp.on(nazwa, (p) => przekazZdarzenie(nazwa, p));
-  wygasla = false;
-  pilnujBezczynnosci();
-  return karta;
+  context.setDefaultTimeout(ACTION_TIMEOUT_MS);
+  page = await context.newPage();
+  cdp = await context.newCDPSession(page);
+  for (const name of CDP_EVENTS) cdp.on(name, (p) => forwardEvent(name, p));
+  expired = false;
+  watchIdle();
+  return page;
 }
 
 /** Elementy, w które da się kliknąć albo coś wpisać — to jest mapa strony dla modelu. */
-async function elementy() {
-  return karta.evaluate((limit) => {
-    const widoczny = (el) => {
+async function elements() {
+  return page.evaluate((limit) => {
+    const visible = (el) => {
       const r = el.getBoundingClientRect();
       return r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== "hidden";
     };
-    const nazwa = (el) =>
+    const name = (el) =>
       (el.getAttribute("aria-label") || el.innerText || el.value || el.getAttribute("placeholder") || el.getAttribute("title") || "")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 80);
-    const wynik = [];
+    const result = [];
     for (const el of document.querySelectorAll("a[href], button, input, select, textarea, [role=button], [role=link], [role=tab]")) {
-      if (!widoczny(el) || wynik.length >= limit) continue;
-      const rodzaj = el.tagName === "A" ? "odsyłacz" : el.tagName === "INPUT" || el.tagName === "TEXTAREA" ? "pole" : el.tagName === "SELECT" ? "lista" : "przycisk";
-      const pozycja = { rodzaj, nazwa: nazwa(el) };
-      if (el.tagName === "A" && el.href) pozycja.adres = el.href.slice(0, 200);
-      if (el.tagName === "INPUT") pozycja.typ = el.type;
-      if (pozycja.nazwa) wynik.push(pozycja);
+      if (!visible(el) || result.length >= limit) continue;
+      const kind = el.tagName === "A" ? "odsyłacz" : el.tagName === "INPUT" || el.tagName === "TEXTAREA" ? "pole" : el.tagName === "SELECT" ? "lista" : "przycisk";
+      const entry = { kind, name: name(el) };
+      if (el.tagName === "A" && el.href) entry.address = el.href.slice(0, 200);
+      if (el.tagName === "INPUT") entry.type = el.type;
+      if (entry.name) result.push(entry);
     }
-    return wynik;
-  }, LIMIT_ELEMENTOW);
+    return result;
+  }, ELEMENT_LIMIT);
 }
 
-async function stan(zrzutDo) {
-  const tekst = await karta.evaluate((limit) => {
-    const korzen = document.querySelector("main") || document.body;
-    return (korzen.innerText || "").replace(/\n{3,}/g, "\n\n").slice(0, limit);
-  }, LIMIT_TEKSTU);
-  const odpowiedz = {
+async function state(screenshotPath) {
+  const text = await page.evaluate((limit) => {
+    const root = document.querySelector("main") || document.body;
+    return (root.innerText || "").replace(/\n{3,}/g, "\n\n").slice(0, limit);
+  }, TEXT_LIMIT);
+  const response = {
     ok: true,
-    adres: karta.url(),
-    tytul: await karta.title(),
-    tekst,
-    elementy: await elementy(),
+    address: page.url(),
+    title: await page.title(),
+    text,
+    elements: await elements(),
   };
-  if (zrzutDo) {
-    await karta.screenshot({ path: zrzutDo, fullPage: false });
-    odpowiedz.zrzut = zrzutDo;
+  if (screenshotPath) {
+    await page.screenshot({ path: screenshotPath, fullPage: false });
+    response.screenshot = screenshotPath;
   }
-  return odpowiedz;
+  return response;
 }
 
 /** Element wskazany opisem: najpierw rola i nazwa dostępna, potem widoczny tekst, na końcu selektor CSS. */
-function wskaz(opis) {
-  if (opis.startsWith("css=")) return karta.locator(opis.slice(4)).first();
-  return karta
-    .getByRole("button", { name: opis, exact: false })
-    .or(karta.getByRole("link", { name: opis, exact: false }))
-    .or(karta.getByLabel(opis, { exact: false }))
-    .or(karta.getByPlaceholder(opis, { exact: false }))
-    .or(karta.getByText(opis, { exact: false }))
+function locate(description) {
+  if (description.startsWith("css=")) return page.locator(description.slice(4)).first();
+  return page
+    .getByRole("button", { name: description, exact: false })
+    .or(page.getByRole("link", { name: description, exact: false }))
+    .or(page.getByLabel(description, { exact: false }))
+    .or(page.getByPlaceholder(description, { exact: false }))
+    .or(page.getByText(description, { exact: false }))
     .first();
 }
 
-async function wykonaj(polecenie) {
-  if (polecenie.akcja !== "zamknij") {
-    ostatniaAktywnosc = Date.now();
-    rozglos({ zd: "@agent", p: {} }); // podgląd wie, że agent pracuje (bezczynność liczy też jego polecenia)
-    await czekajNaSterowanie();
-    if (polecenie.akcja !== "otworz" && !karta) {
-      throw new BladDlaAgenta(
-        wygasla
+async function execute(command) {
+  if (command.action !== "close") {
+    lastActivity = Date.now();
+    broadcast({ event: "@agent", p: {} }); // podgląd wie, że agent pracuje (bezczynność liczy też jego polecenia)
+    await waitForControl();
+    if (command.action !== "open" && !page) {
+      throw new AgentFacingError(
+        expired
           ? "Sesja przeglądarki wygasła po 10 minutach bezczynności. Otwórz stronę ponownie (browser_open)."
           : "Przeglądarka nie jest otwarta. Najpierw otwórz stronę (browser_open).",
       );
     }
   }
-  switch (polecenie.akcja) {
-    case "otworz": {
-      await zapewnijKarte(polecenie.urzadzenie);
-      await karta.goto(polecenie.adres, { waitUntil: "domcontentloaded", timeout: CZAS_AKCJI_MS });
-      await karta.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
-      return stan(polecenie.zrzut);
+  switch (command.action) {
+    case "open": {
+      await ensurePage(command.device);
+      await page.goto(command.address, { waitUntil: "domcontentloaded", timeout: ACTION_TIMEOUT_MS });
+      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+      return state(command.screenshot);
     }
-    case "klik":
-      await wskaz(polecenie.co).click({ timeout: CZAS_AKCJI_MS });
-      await karta.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
-      return stan(polecenie.zrzut);
-    case "wpisz":
-      await wskaz(polecenie.pole).fill(polecenie.tekst, { timeout: CZAS_AKCJI_MS });
-      if (polecenie.zatwierdz) {
-        await karta.keyboard.press("Enter");
-        await karta.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+    case "click":
+      await locate(command.target).click({ timeout: ACTION_TIMEOUT_MS });
+      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+      return state(command.screenshot);
+    case "type":
+      await locate(command.field).fill(command.text, { timeout: ACTION_TIMEOUT_MS });
+      if (command.submit) {
+        await page.keyboard.press("Enter");
+        await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
       }
-      return stan(polecenie.zrzut);
-    case "przewin":
-      await karta.evaluate((ile) => window.scrollBy(0, ile), polecenie.ile ?? 800);
-      return stan(polecenie.zrzut);
-    case "wstecz":
-      await karta.goBack({ timeout: CZAS_AKCJI_MS });
-      return stan(polecenie.zrzut);
-    case "stan":
-      return stan(polecenie.zrzut);
-    case "zamknij":
-      await zamknijSesje("agent");
-      return { ok: true, zamkniete: true };
+      return state(command.screenshot);
+    case "scroll":
+      await page.evaluate((amount) => window.scrollBy(0, amount), command.amount ?? 800);
+      return state(command.screenshot);
+    case "back":
+      await page.goBack({ timeout: ACTION_TIMEOUT_MS });
+      return state(command.screenshot);
+    case "state":
+      return state(command.screenshot);
+    case "close":
+      await closeSession("agent");
+      return { ok: true, closed: true };
     default:
-      return { ok: false, blad: `Nieznana akcja: ${polecenie.akcja}` };
+      return { ok: false, error: `Nieznana akcja: ${command.action}` };
   }
 }
 
 /** Nieudane wskazanie elementu bez listy tego, co na stronie jest, skazuje model na zgadywanie. */
-async function podpowiedz() {
-  if (!karta) return "";
+async function hint() {
+  if (!page) return "";
   try {
-    const nazwy = (await elementy()).map((e) => `${e.rodzaj} „${e.nazwa}”`).slice(0, 25);
-    return nazwy.length ? ` Na stronie są: ${nazwy.join(", ")}.` : "";
+    const names = (await elements()).map((e) => `${e.kind} „${e.name}”`).slice(0, 25);
+    return names.length ? ` Na stronie są: ${names.join(", ")}.` : "";
   } catch {
     return "";
   }
 }
 
-const wejscie = readline.createInterface({ input: process.stdin });
-for await (const wiersz of wejscie) {
-  if (!wiersz.trim()) continue;
-  let odpowiedz;
-  polecenWToku++;
+const input = readline.createInterface({ input: process.stdin });
+for await (const line of input) {
+  if (!line.trim()) continue;
+  let response;
+  commandsInProgress++;
   try {
-    odpowiedz = await wykonaj(JSON.parse(wiersz));
-  } catch (blad) {
-    const tresc = String(blad?.message || blad);
-    const brakElementu = !(blad instanceof BladDlaAgenta) && /Timeout|strict mode|resolved to 0/.test(tresc);
-    odpowiedz = {
+    response = await execute(JSON.parse(line));
+  } catch (error) {
+    const message = String(error?.message || error);
+    const missingElement = !(error instanceof AgentFacingError) && /Timeout|strict mode|resolved to 0/.test(message);
+    response = {
       ok: false,
-      blad: (brakElementu ? "Nie znalazłem takiego elementu na stronie." : tresc.slice(0, 400)) +
-        (brakElementu ? await podpowiedz() : ""),
+      error: (missingElement ? "Nie znalazłem takiego elementu na stronie." : message.slice(0, 400)) +
+        (missingElement ? await hint() : ""),
     };
   } finally {
-    polecenWToku--;
-    ostatniaAktywnosc = Date.now();
+    commandsInProgress--;
+    lastActivity = Date.now();
   }
-  process.stdout.write(JSON.stringify(odpowiedz) + "\n");
+  process.stdout.write(JSON.stringify(response) + "\n");
 }
-await zamknijSesje("koniec");
+await closeSession("end");

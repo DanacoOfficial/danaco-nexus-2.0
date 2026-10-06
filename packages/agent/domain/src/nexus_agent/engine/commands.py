@@ -32,68 +32,68 @@ from sqlalchemy import func, select
 from nexus_agent.account_services import CreditAccounting
 from nexus_agent.db import Conversation, Database, Message, Run, ToolCall, utcnow
 
-Stan = Literal["dozwolone", "zablokowane", "zastapione"]
-Grupa = Literal["praca", "orkiestracja", "skille", "informacje"]
+State = Literal["dozwolone", "zablokowane", "zastapione"]
+Group = Literal["praca", "orkiestracja", "skille", "informacje"]
 
 #: Kolejność grup w menu i ich nazwy dla człowieka.
-GRUPY: dict[str, str] = {
+GROUP: dict[str, str] = {
     "praca": "Praca w rozmowie",
     "orkiestracja": "Orkiestracja",
     "skille": "Skille",
     "informacje": "Informacje",
 }
-TRYB_KOD = "code"
+CODE_MODE = "code"
 #: Kształt polecenia: ukośnik, nazwa (litery, cyfry, myślnik, dwukropek przestrzeni nazw), potem
 #: koniec albo biały znak. ``/usr/bin/x`` nie pasuje (po nazwie stoi ukośnik) i idzie jako tekst.
-WZOR = re.compile(r"^/([A-Za-z_][A-Za-z0-9_:-]*)(?:\s+(.*))?$", re.DOTALL)
+PATTERN = re.compile(r"^/([A-Za-z_][A-Za-z0-9_:-]*)(?:\s+(.*))?$", re.DOTALL)
 
 
 @dataclass(frozen=True)
-class Polecenie:
+class Command:
     """Jedno polecenie „/” i decyzja, co z nim robi Nexus."""
 
-    nazwa: str
-    stan: Stan
-    grupa: Grupa
+    name: str
+    state: State
+    group: Group
     #: Opis po polsku dla klienta (etykieta w menu poleceń).
-    opis: str
+    description: str
     #: Uzasadnienie decyzji (raport, diagnostyka; nie trafia do klienta poza powodem blokady).
-    uzasadnienie: str
+    justification: str
     #: Podpowiedź argumentów w menu, np. ``<warunek>``.
-    argumenty: str = ""
+    arguments: str = ""
     #: Tryby rozmowy, w których polecenie ma sens; puste = każdy.
-    tryby: tuple[str, ...] = ()
-    aliasy: tuple[str, ...] = ()
+    modes: tuple[str, ...] = ()
+    aliases: tuple[str, ...] = ()
     #: Polecenie lokalne CLI, które oddaje komunikat zamiast pracy modelu: Nexus podmienia go na ten tekst.
-    potwierdzenie: str = ""
+    confirmation: str = ""
     #: Dla ``zablokowane``: zdanie dla klienta, dlaczego polecenia nie ma.
-    powod: str = ""
+    reason: str = ""
 
 
-def _d(nazwa: str, grupa: Grupa, opis: str, uzasadnienie: str, **reszta: Any) -> Polecenie:
-    return Polecenie(nazwa, "dozwolone", grupa, opis, uzasadnienie, **reszta)
+def _d(name: str, group: Group, description: str, justification: str, **rest: Any) -> Command:
+    return Command(name, "dozwolone", group, description, justification, **rest)
 
 
-def _z(nazwa: str, grupa: Grupa, opis: str, uzasadnienie: str, **reszta: Any) -> Polecenie:
-    return Polecenie(nazwa, "zastapione", grupa, opis, uzasadnienie, **reszta)
+def _z(name: str, group: Group, description: str, justification: str, **rest: Any) -> Command:
+    return Command(name, "zastapione", group, description, justification, **rest)
 
 
-def _b(nazwa: str, powod: str, uzasadnienie: str, grupa: Grupa = "informacje") -> Polecenie:
-    return Polecenie(nazwa, "zablokowane", grupa, "", uzasadnienie, powod=powod)
+def _b(name: str, reason: str, justification: str, group: Group = "informacje") -> Command:
+    return Command(name, "zablokowane", group, "", justification, reason=reason)
 
 
-KONFIGURACJA = "Ustawienia silnika agenta ustala Nexus — tego polecenia nie ma w rozmowie."
-NIE_W_USLUDZE = "To polecenie nie działa w Nexusie."
+CONFIG = "Ustawienia silnika agenta ustala Nexus — tego polecenia nie ma w rozmowie."
+NOT_IN_SERVICE = "To polecenie nie działa w Nexusie."
 
-POLECENIA: tuple[Polecenie, ...] = (
+COMMANDS: tuple[Command, ...] = (
     # --- praca w rozmowie -----------------------------------------------------------------
     _d(
         "compact",
         "praca",
         "Streszcza dotychczasową rozmowę, żeby zwolnić miejsce w kontekście agenta.",
         "Polecenie lokalne CLI działające na kontekst tej sesji; bez wpływu na konfigurację.",
-        argumenty="[na czym się skupić]",
-        potwierdzenie="Streściłem dotychczasową rozmowę — kontekst jest lżejszy, wątek zostaje.",
+        arguments="[na czym się skupić]",
+        confirmation="Streściłem dotychczasową rozmowę — kontekst jest lżejszy, wątek zostaje.",
     ),
     _d(
         "recap",
@@ -107,7 +107,7 @@ POLECENIA: tuple[Polecenie, ...] = (
         "Wtrącenie w trakcie pracy agenta — uwaga albo pytanie bez przerywania zadania.",
         "W trybie -p CLI odpowiada „isn't available”; Nexus ma dopiski z czasu pracy, więc treść "
         "po /btw idzie do agenta jako zwykły dopisek.",
-        argumenty="<treść>",
+        arguments="<treść>",
     ),
     _z(
         "plan",
@@ -115,14 +115,14 @@ POLECENIA: tuple[Polecenie, ...] = (
         "Agent najpierw przygotowuje plan wykonania i czeka na Twoją akceptację.",
         "Tryb planowania CLI wymaga hosta uprawnień i w -p nie działa; Nexus przepisuje polecenie "
         "na prośbę o plan bez wykonywania zmian.",
-        argumenty="<zadanie>",
+        arguments="<zadanie>",
     ),
     _z(
         "rename",
         "praca",
         "Zmienia tytuł tej rozmowy.",
         "W CLI zmienia nazwę sesji silnika, niewidoczną w Nexusie; Nexus zmienia tytuł rozmowy.",
-        argumenty="<nowy tytuł>",
+        arguments="<nowy tytuł>",
     ),
     _z(
         "clear",
@@ -137,14 +137,14 @@ POLECENIA: tuple[Polecenie, ...] = (
         "orkiestracja",
         "Cel z warunkiem końca: agent pracuje, dopóki warunek nie zostanie spełniony.",
         "Działa w -p (hook Stop oceniany modelem); dotyczy wyłącznie tej sesji.",
-        argumenty="<warunek ukończenia>",
+        arguments="<warunek ukończenia>",
     ),
     _z(
         "agents",
         "orkiestracja",
         "Podagenci dostępni w rozmowie, Twoi zapisani agenci i podagenci pracujący teraz.",
         "W CLI kreator usunięty; lista wbudowanych typów Anthropic nie dotyczy Nexusa.",
-        aliasy=("list-agents",),
+        aliases=("list-agents",),
     ),
     _z(
         "tasks",
@@ -158,7 +158,7 @@ POLECENIA: tuple[Polecenie, ...] = (
         "Pogłębione badanie tematu z wieloma źródłami i sprawdzeniem ustaleń.",
         "Skill CLI uruchamia workflow (wyłączony w Nexusie); Nexus przepisuje polecenie na zlecenie "
         "badania wykonywane narzędziami sieci i podagentami.",
-        argumenty="<temat>",
+        arguments="<temat>",
     ),
     # --- skille ---------------------------------------------------------------------------
     _d(
@@ -166,44 +166,44 @@ POLECENIA: tuple[Polecenie, ...] = (
         "skille",
         "Przegląd zmienionego kodu: uproszczenia, powtórzenia, wydajność — i poprawki.",
         "Skill wbudowany; pracuje na projekcie sesji Kod.",
-        tryby=(TRYB_KOD,),
+        modes=(CODE_MODE,),
     ),
     _d(
         "code-review",
         "skille",
         "Przegląd zmian w kodzie pod kątem błędów, z listą ustaleń.",
         "Skill wbudowany (alias /review); tylko odczyt projektu.",
-        tryby=(TRYB_KOD,),
-        aliasy=("review",),
-        argumenty="[zakres]",
+        modes=(CODE_MODE,),
+        aliases=("review",),
+        arguments="[zakres]",
     ),
     _d(
         "security-review",
         "skille",
         "Przegląd bezpieczeństwa zmian w projekcie.",
         "Skill wbudowany; tylko odczyt projektu.",
-        tryby=(TRYB_KOD,),
+        modes=(CODE_MODE,),
     ),
     _d(
         "verify",
         "skille",
         "Sprawdza zmianę w działającej aplikacji: uruchomienie i obserwacja wyniku.",
         "Skill wbudowany; działa w piaskownicy sesji Kod.",
-        tryby=(TRYB_KOD,),
+        modes=(CODE_MODE,),
     ),
     _d(
         "run",
         "skille",
         "Uruchamia aplikację projektu i sprawdza, czy działa.",
         "Skill wbudowany; działa w piaskownicy sesji Kod.",
-        tryby=(TRYB_KOD,),
+        modes=(CODE_MODE,),
     ),
     _d(
         "init",
         "skille",
         "Analizuje projekt i zapisuje w repozytorium jego opis dla asystentów kodu.",
         "Skill wbudowany; zapisuje jeden plik w projekcie sesji Kod.",
-        tryby=(TRYB_KOD,),
+        modes=(CODE_MODE,),
     ),
     _d(
         "dataviz",
@@ -216,7 +216,7 @@ POLECENIA: tuple[Polecenie, ...] = (
         "skille",
         "Wiedza o budowie aplikacji korzystających z API modeli językowych Anthropic.",
         "Skill wbudowany z dokumentacją SDK; przydatny przy kodzie klienta.",
-        tryby=(TRYB_KOD,),
+        modes=(CODE_MODE,),
     ),
     # --- informacje -----------------------------------------------------------------------
     _z(
@@ -224,7 +224,7 @@ POLECENIA: tuple[Polecenie, ...] = (
         "informacje",
         "Lista poleceń dostępnych w rozmowie.",
         "W -p „isn't available”; Nexus pokazuje własną listę.",
-        aliasy=("skills",),
+        aliases=("skills",),
     ),
     _z(
         "context",
@@ -238,7 +238,7 @@ POLECENIA: tuple[Polecenie, ...] = (
         "informacje",
         "Zużycie tej rozmowy: zadania, tokeny i kredyty.",
         "CLI pokazuje koszt w dolarach i dane silnika; Nexus — zużycie i kredyty rozmowy.",
-        aliasy=("cost", "stats"),
+        aliases=("cost", "stats"),
     ),
     _z(
         "status",
@@ -256,55 +256,55 @@ POLECENIA: tuple[Polecenie, ...] = (
     # --- zablokowane: konfiguracja i konto CLI --------------------------------------------
     _b(
         "config",
-        KONFIGURACJA,
+        CONFIG,
         "Zapisuje ustawienia w settings.json profilu CLI (próba: /config model=haiku).",
     ),
-    _b("model", KONFIGURACJA, "Zmienia model sesji poza kontrolą Nexusa (koszt, limity kont)."),
-    _b("effort", KONFIGURACJA, "Zmienia effort sesji (koszt); effort ustala Nexus według trybu."),
-    _b("fast", KONFIGURACJA, "Tryb szybki zmienia koszt i cache; w Agent SDK niedostępny."),
-    _b("autocompact", KONFIGURACJA, "Zapisuje autoCompactWindow w settings.json profilu CLI."),
-    _b("output-style", KONFIGURACJA, "Styl odpowiedzi to konfiguracja CLI."),
-    _b("color", KONFIGURACJA, "Kolor sesji terminala — bez znaczenia w Nexusie."),
-    _b("mcp", KONFIGURACJA, "Włącza i wyłącza serwery MCP (np. narzędzia Nexusa)."),
-    _b("reload-plugins", KONFIGURACJA, "Przeładowuje wtyczki z profilu CLI."),
-    _b("reload-skills", KONFIGURACJA, "Przeładowuje skille z profilu CLI."),
-    _b("permissions", KONFIGURACJA, "Reguły uprawnień CLI; w -p niedostępne."),
-    _b("hooks", KONFIGURACJA, "Hooki CLI; w -p niedostępne."),
-    _b("plugin", KONFIGURACJA, "Instalacja wtyczek CLI; w -p niedostępne."),
-    _b("sandbox", KONFIGURACJA, "Piaskownica CLI; w -p niedostępne."),
-    _b("add-dir", KONFIGURACJA, "Dodaje katalog roboczy CLI; w -p niedostępne."),
-    _b("memory", KONFIGURACJA, "Edycja plików pamięci CLI (CLAUDE.md) w profilu; w -p niedostępne."),
-    _b("update-config", KONFIGURACJA, "Skill edytujący settings.json."),
-    _b("fewer-permission-prompts", KONFIGURACJA, "Skill dopisujący reguły allow do ustawień projektu."),
-    _b("auto-mode-setup", KONFIGURACJA, "Konfiguracja trybu auto (klasyfikator), wyłączonego w Nexusie."),
-    _b("login", KONFIGURACJA, "Logowanie konta silnika."),
-    _b("logout", KONFIGURACJA, "Wylogowanie konta silnika."),
-    _b("upgrade", KONFIGURACJA, "Plan konta silnika."),
-    _b("extra-usage", KONFIGURACJA, "Limity konta silnika."),
-    _b("privacy-settings", KONFIGURACJA, "Ustawienia prywatności konta silnika."),
-    _b("theme", KONFIGURACJA, "Wygląd terminala."),
-    _b("keybindings", KONFIGURACJA, "Skróty klawiszowe terminala."),
-    _b("terminal-setup", KONFIGURACJA, "Konfiguracja terminala."),
-    _b("statusline", KONFIGURACJA, "Pasek stanu terminala."),
-    _b("vim", KONFIGURACJA, "Tryb edycji terminala."),
-    _b("ide", KONFIGURACJA, "Integracja z edytorem na komputerze."),
-    _b("install-github-app", KONFIGURACJA, "Instalacja aplikacji GitHub na koncie silnika."),
-    _b("remote-control", KONFIGURACJA, "Zdalne sterowanie sesją silnika z claude.ai."),
+    _b("model", CONFIG, "Zmienia model sesji poza kontrolą Nexusa (koszt, limity kont)."),
+    _b("effort", CONFIG, "Zmienia effort sesji (koszt); effort ustala Nexus według trybu."),
+    _b("fast", CONFIG, "Tryb szybki zmienia koszt i cache; w Agent SDK niedostępny."),
+    _b("autocompact", CONFIG, "Zapisuje autoCompactWindow w settings.json profilu CLI."),
+    _b("output-style", CONFIG, "Styl odpowiedzi to konfiguracja CLI."),
+    _b("color", CONFIG, "Kolor sesji terminala — bez znaczenia w Nexusie."),
+    _b("mcp", CONFIG, "Włącza i wyłącza serwery MCP (np. narzędzia Nexusa)."),
+    _b("reload-plugins", CONFIG, "Przeładowuje wtyczki z profilu CLI."),
+    _b("reload-skills", CONFIG, "Przeładowuje skille z profilu CLI."),
+    _b("permissions", CONFIG, "Reguły uprawnień CLI; w -p niedostępne."),
+    _b("hooks", CONFIG, "Hooki CLI; w -p niedostępne."),
+    _b("plugin", CONFIG, "Instalacja wtyczek CLI; w -p niedostępne."),
+    _b("sandbox", CONFIG, "Piaskownica CLI; w -p niedostępne."),
+    _b("add-dir", CONFIG, "Dodaje katalog roboczy CLI; w -p niedostępne."),
+    _b("memory", CONFIG, "Edycja plików pamięci CLI (CLAUDE.md) w profilu; w -p niedostępne."),
+    _b("update-config", CONFIG, "Skill edytujący settings.json."),
+    _b("fewer-permission-prompts", CONFIG, "Skill dopisujący reguły allow do ustawień projektu."),
+    _b("auto-mode-setup", CONFIG, "Konfiguracja trybu auto (klasyfikator), wyłączonego w Nexusie."),
+    _b("login", CONFIG, "Logowanie konta silnika."),
+    _b("logout", CONFIG, "Wylogowanie konta silnika."),
+    _b("upgrade", CONFIG, "Plan konta silnika."),
+    _b("extra-usage", CONFIG, "Limity konta silnika."),
+    _b("privacy-settings", CONFIG, "Ustawienia prywatności konta silnika."),
+    _b("theme", CONFIG, "Wygląd terminala."),
+    _b("keybindings", CONFIG, "Skróty klawiszowe terminala."),
+    _b("terminal-setup", CONFIG, "Konfiguracja terminala."),
+    _b("statusline", CONFIG, "Pasek stanu terminala."),
+    _b("vim", CONFIG, "Tryb edycji terminala."),
+    _b("ide", CONFIG, "Integracja z edytorem na komputerze."),
+    _b("install-github-app", CONFIG, "Instalacja aplikacji GitHub na koncie silnika."),
+    _b("remote-control", CONFIG, "Zdalne sterowanie sesją silnika z claude.ai."),
     # --- zablokowane: wnętrze CLI i bezpieczeństwo ----------------------------------------
-    _b("heapdump", NIE_W_USLUDZE, "Zrzut pamięci procesu CLI do pliku — w pamięci jest token konta."),
-    _b("debug", NIE_W_USLUDZE, "Skill włącza dziennik debugowania CLI i odsyła do plików profilu silnika."),
-    _b("doctor", NIE_W_USLUDZE, "Skill diagnozy instalacji CLI (44 tys. znaków o konfiguracji silnika)."),
-    _b("team-onboarding", NIE_W_USLUDZE, "Skill o wdrażaniu zespołu w CLI; czyta historię profilu silnika."),
+    _b("heapdump", NOT_IN_SERVICE, "Zrzut pamięci procesu CLI do pliku — w pamięci jest token konta."),
+    _b("debug", NOT_IN_SERVICE, "Skill włącza dziennik debugowania CLI i odsyła do plików profilu silnika."),
+    _b("doctor", NOT_IN_SERVICE, "Skill diagnozy instalacji CLI (44 tys. znaków o konfiguracji silnika)."),
+    _b("team-onboarding", NOT_IN_SERVICE, "Skill o wdrażaniu zespołu w CLI; czyta historię profilu silnika."),
     _b(
         "run-skill-generator",
-        NIE_W_USLUDZE,
+        NOT_IN_SERVICE,
         'Tworzy skille CLI, których Nexus nie wczytuje (--setting-sources "").',
     ),
-    _b("plugin-authoring", NIE_W_USLUDZE, "Tworzenie wtyczek CLI (od 2.1.287)."),
-    _b("workflow-authoring", NIE_W_USLUDZE, "Workflowy CLI są w Nexusie wyłączone."),
-    _b("__remote-workflow", NIE_W_USLUDZE, "Polecenie wewnętrzne sesji zdalnej CCR."),
-    _b("workflow-launch-exec", NIE_W_USLUDZE, "Polecenie wewnętrzne workflowów."),
-    _b("workflows", NIE_W_USLUDZE, "Workflowy CLI są wyłączone; w -p „isn't available”."),
+    _b("plugin-authoring", NOT_IN_SERVICE, "Tworzenie wtyczek CLI (od 2.1.287)."),
+    _b("workflow-authoring", NOT_IN_SERVICE, "Workflowy CLI są w Nexusie wyłączone."),
+    _b("__remote-workflow", NOT_IN_SERVICE, "Polecenie wewnętrzne sesji zdalnej CCR."),
+    _b("workflow-launch-exec", NOT_IN_SERVICE, "Polecenie wewnętrzne workflowów."),
+    _b("workflows", NOT_IN_SERVICE, "Workflowy CLI są wyłączone; w -p „isn't available”."),
     _b(
         "batch",
         "Równoległe zmiany w osobnych drzewach roboczych nie są dostępne — zleć zadanie zwykłą wiadomością.",
@@ -321,7 +321,7 @@ POLECENIA: tuple[Polecenie, ...] = (
         "Zadania cykliczne nie są jeszcze dostępne w Nexusie.",
         "Skill zakłada zadania w chmurze na koncie silnika (RemoteTrigger) — działałby na cudzym koncie.",
     ),
-    _b("focus", NIE_W_USLUDZE, "W -p: „/focus isn't available here yet”."),
+    _b("focus", NOT_IN_SERVICE, "W -p: „/focus isn't available here yet”."),
     _b(
         "rewind",
         "Cofanie rozmowy do wcześniejszego miejsca nie jest jeszcze dostępne w Nexusie.",
@@ -332,138 +332,138 @@ POLECENIA: tuple[Polecenie, ...] = (
         "Rozgałęzienie rozmowy nie jest jeszcze dostępne w Nexusie.",
         "W -p „isn't available”; odpowiednik: nowa rozmowa z --resume --fork-session (propozycja).",
     ),
-    _b("ultrareview", NIE_W_USLUDZE, "Przegląd w chmurze silnika; w -p niedostępny."),
-    _b("resume", NIE_W_USLUDZE, "Wznawianie sesji prowadzi Nexus."),
-    _b("export", NIE_W_USLUDZE, "Eksport transkryptu CLI; w -p niedostępny."),
-    _b("exit", NIE_W_USLUDZE, "Koniec sesji terminala."),
-    _b("bug", NIE_W_USLUDZE, "Zgłoszenie błędu do dostawcy silnika."),
-    _b("release-notes", NIE_W_USLUDZE, "Zmiany wersji silnika."),
-    _b("bashes", NIE_W_USLUDZE, "Polecenia w tle terminala; w -p niedostępne."),
-    _b("copy", NIE_W_USLUDZE, "Schowek terminala."),
-    _b("branch", NIE_W_USLUDZE, "W -p niedostępne."),
-    _b("advisor", NIE_W_USLUDZE, "Narzędzie doradcy wyłączone w Nexusie."),
+    _b("ultrareview", NOT_IN_SERVICE, "Przegląd w chmurze silnika; w -p niedostępny."),
+    _b("resume", NOT_IN_SERVICE, "Wznawianie sesji prowadzi Nexus."),
+    _b("export", NOT_IN_SERVICE, "Eksport transkryptu CLI; w -p niedostępny."),
+    _b("exit", NOT_IN_SERVICE, "Koniec sesji terminala."),
+    _b("bug", NOT_IN_SERVICE, "Zgłoszenie błędu do dostawcy silnika."),
+    _b("release-notes", NOT_IN_SERVICE, "Zmiany wersji silnika."),
+    _b("bashes", NOT_IN_SERVICE, "Polecenia w tle terminala; w -p niedostępne."),
+    _b("copy", NOT_IN_SERVICE, "Schowek terminala."),
+    _b("branch", NOT_IN_SERVICE, "W -p niedostępne."),
+    _b("advisor", NOT_IN_SERVICE, "Narzędzie doradcy wyłączone w Nexusie."),
 )
 
-_INDEKS: dict[str, Polecenie] = {}
-for _pol in POLECENIA:
-    for _klucz in (_pol.nazwa, *_pol.aliasy):
-        if _klucz in _INDEKS:
-            raise RuntimeError(f"polecenie /{_klucz} zdefiniowane dwa razy")
-        _INDEKS[_klucz] = _pol
+_INDEX: dict[str, Command] = {}
+for _pol in COMMANDS:
+    for _key in (_pol.name, *_pol.aliases):
+        if _key in _INDEX:
+            raise RuntimeError(f"polecenie /{_key} zdefiniowane dwa razy")
+        _INDEX[_key] = _pol
 
 
-def polecenie(nazwa: str) -> Polecenie | None:
+def command(name: str) -> Command | None:
     """Polecenie po nazwie albo aliasie (bez ukośnika, wielkość liter bez znaczenia)."""
-    return _INDEKS.get(nazwa.lower())
+    return _INDEX.get(name.lower())
 
 
-def dla_menu(tryb: str | None = None) -> list[dict[str, Any]]:
+def for_menu(mode: str | None = None) -> list[dict[str, Any]]:
     """Polecenia, które klient może wpisać (dozwolone i zastąpione), w kolejności grup."""
-    kolejnosc = list(GRUPY)
-    wynik = [
+    order = list(GROUP)
+    result = [
         {
-            "nazwa": pol.nazwa,
-            "grupa": pol.grupa,
-            "grupa_nazwa": GRUPY[pol.grupa],
-            "opis": pol.opis,
-            "argumenty": pol.argumenty,
-            "tryby": list(pol.tryby),
-            "aliasy": list(pol.aliasy),
+            "nazwa": pol.name,
+            "grupa": pol.group,
+            "grupa_nazwa": GROUP[pol.group],
+            "opis": pol.description,
+            "argumenty": pol.arguments,
+            "tryby": list(pol.modes),
+            "aliasy": list(pol.aliases),
         }
-        for pol in POLECENIA
-        if pol.stan != "zablokowane" and (tryb is None or not pol.tryby or tryb in pol.tryby)
+        for pol in COMMANDS
+        if pol.state != "zablokowane" and (mode is None or not pol.modes or mode in pol.modes)
     ]
-    return sorted(wynik, key=lambda w: (kolejnosc.index(w["grupa"]), w["nazwa"]))
+    return sorted(result, key=lambda w: (order.index(w["grupa"]), w["nazwa"]))
 
 
 @dataclass
-class Decyzja:
+class Decision:
     """Co zrobić z jedną wiadomością klienta."""
 
     #: Tekst dla CLI (bez zmian albo przepisany); ``None`` — nic nie trafia do CLI.
-    do_cli: str | None
+    to_cli: str | None
     #: Rozpoznane polecenie (``None`` dla zwykłej wiadomości).
-    polecenie: Polecenie | None = None
+    command: Command | None = None
     #: Nazwa wpisana przez klienta (także nieznana).
-    nazwa: str = ""
-    argumenty: str = ""
+    name: str = ""
+    arguments: str = ""
     #: Gotowa odpowiedź dla klienta (blokada, nieznane polecenie, zły tryb).
-    odpowiedz: str = ""
+    response: str = ""
     #: Odpowiedź liczy Nexus z danych rozmowy (``odpowiedz_lokalna``).
-    lokalne: bool = False
+    local: bool = False
     meta: dict[str, Any] = field(default_factory=dict)
 
 
-def rozpoznaj(tekst: str, tryb: str = "chat") -> Decyzja:
+def recognize(text: str, mode: str = "chat") -> Decision:
     """Decyzja dla treści wiadomości: zwykły tekst, polecenie do CLI albo odpowiedź Nexusa."""
-    proba = tekst.lstrip()
-    dopasowanie = WZOR.match(proba)
-    if not dopasowanie:
+    trial = text.lstrip()
+    match = PATTERN.match(trial)
+    if not match:
         # Zwykły tekst (także ścieżka zaczynająca się od ukośnika) — bez zmian.
-        return Decyzja(do_cli=tekst)
-    nazwa = dopasowanie.group(1)
-    argumenty = (dopasowanie.group(2) or "").strip()
-    pol = polecenie(nazwa)
+        return Decision(to_cli=text)
+    name = match.group(1)
+    arguments = (match.group(2) or "").strip()
+    pol = command(name)
     if pol is None:
-        return Decyzja(
-            do_cli=None,
-            nazwa=nazwa,
-            argumenty=argumenty,
-            odpowiedz=(
-                f"Nie znam polecenia /{nazwa}. Listę poleceń zobaczysz po wpisaniu „/” w polu "
+        return Decision(
+            to_cli=None,
+            name=name,
+            arguments=arguments,
+            response=(
+                f"Nie znam polecenia /{name}. Listę poleceń zobaczysz po wpisaniu „/” w polu "
                 "wiadomości albo poleceniem /help."
             ),
         )
-    if pol.stan == "zablokowane":
-        return Decyzja(do_cli=None, polecenie=pol, nazwa=nazwa, argumenty=argumenty, odpowiedz=pol.powod)
-    if pol.tryby and tryb not in pol.tryby:
-        return Decyzja(
-            do_cli=None,
-            polecenie=pol,
-            nazwa=nazwa,
-            argumenty=argumenty,
-            odpowiedz=f"Polecenie /{pol.nazwa} działa w sesji modułu Kod — otwórz projekt i wpisz je tam.",
+    if pol.state == "zablokowane":
+        return Decision(to_cli=None, command=pol, name=name, arguments=arguments, response=pol.reason)
+    if pol.modes and mode not in pol.modes:
+        return Decision(
+            to_cli=None,
+            command=pol,
+            name=name,
+            arguments=arguments,
+            response=f"Polecenie /{pol.name} działa w sesji modułu Kod — otwórz projekt i wpisz je tam.",
         )
-    if pol.stan == "dozwolone":
+    if pol.state == "dozwolone":
         # Alias idzie pod nazwą kanoniczną: CLI zna ją we wszystkich wersjach.
-        return Decyzja(
-            do_cli=f"/{pol.nazwa}" + (f" {argumenty}" if argumenty else ""),
-            polecenie=pol,
-            nazwa=nazwa,
-            argumenty=argumenty,
+        return Decision(
+            to_cli=f"/{pol.name}" + (f" {arguments}" if arguments else ""),
+            command=pol,
+            name=name,
+            arguments=arguments,
         )
-    przepisane = przepisz(pol, argumenty)
-    if przepisane is not None:
-        return Decyzja(do_cli=przepisane, polecenie=pol, nazwa=nazwa, argumenty=argumenty)
-    if pol.nazwa in ("btw", "plan", "deep-research"):
-        return Decyzja(
-            do_cli=None,
-            polecenie=pol,
-            nazwa=nazwa,
-            argumenty=argumenty,
-            odpowiedz=f"Po /{pol.nazwa} wpisz treść, np. /{pol.nazwa} {pol.argumenty}.",
+    rewritten = rewrite(pol, arguments)
+    if rewritten is not None:
+        return Decision(to_cli=rewritten, command=pol, name=name, arguments=arguments)
+    if pol.name in ("btw", "plan", "deep-research"):
+        return Decision(
+            to_cli=None,
+            command=pol,
+            name=name,
+            arguments=arguments,
+            response=f"Po /{pol.name} wpisz treść, np. /{pol.name} {pol.arguments}.",
         )
-    return Decyzja(do_cli=None, polecenie=pol, nazwa=nazwa, argumenty=argumenty, lokalne=True)
+    return Decision(to_cli=None, command=pol, name=name, arguments=arguments, local=True)
 
 
-def przepisz(pol: Polecenie, argumenty: str) -> str | None:
+def rewrite(pol: Command, arguments: str) -> str | None:
     """Polecenie zastąpione zwykłą wiadomością dla agenta (``None``, gdy odpowiada Nexus)."""
-    if not argumenty:
+    if not arguments:
         return None
-    if pol.nazwa == "btw":
-        return argumenty
-    if pol.nazwa == "plan":
+    if pol.name == "btw":
+        return arguments
+    if pol.name == "plan":
         return (
             "Przygotuj plan wykonania poniższego zadania: kroki, pliki albo materiały, ryzyka i sposób "
             "sprawdzenia wyniku. Nie wykonuj jeszcze żadnych zmian ani działań — przedstaw plan "
-            "i poczekaj na moją akceptację.\n\n" + argumenty
+            "i poczekaj na moją akceptację.\n\n" + arguments
         )
-    if pol.nazwa == "deep-research":
+    if pol.name == "deep-research":
         return (
             "Przeprowadź pogłębione badanie tematu poniżej: wiele niezależnych źródeł, sprawdzenie "
             "kluczowych ustaleń w drugim źródle, sprzeczności opisane wprost. Niezależne wątki zlecaj "
             "równolegle podagentom. Na końcu raport z wnioskami i listą źródeł (adresy).\n\nTemat: "
-            + argumenty
+            + arguments
         )
     return None
 
@@ -471,80 +471,80 @@ def przepisz(pol: Polecenie, argumenty: str) -> str | None:
 # --- odpowiedzi liczone przez Nexusa -------------------------------------------------------
 
 
-def _tys(liczba: int | float) -> str:
-    return f"{liczba / 1000:.1f} tys.".replace(".", ",") if liczba >= 1000 else str(int(liczba))
+def _thousand(count: int | float) -> str:
+    return f"{count / 1000:.1f} tys.".replace(".", ",") if count >= 1000 else str(int(count))
 
 
-async def odpowiedz_lokalna(
+async def local_response(
     database: Database,
-    decyzja: Decyzja,
+    decision: Decision,
     conversation_id: uuid.UUID,
     owner_id: uuid.UUID,
-    tryb: str,
+    mode: str,
     credits: CreditAccounting,
-    biezacy: uuid.UUID | None = None,
+    current: uuid.UUID | None = None,
 ) -> str:
     """Odpowiedź Nexusa na polecenie zastąpione (Markdown po polsku).
 
     ``biezacy`` to przebieg, który odpowiada na polecenie — nie liczy się do zadań w toku.
     """
-    pol = decyzja.polecenie
+    pol = decision.command
     assert pol is not None
-    if pol.nazwa == "help":
-        return pomoc(tryb)
-    if pol.nazwa == "clear":
+    if pol.name == "help":
+        return help_(mode)
+    if pol.name == "clear":
         return (
             "Ta rozmowa zostaje bez zmian. Żeby zacząć od czystej karty, otwórz nową rozmowę "
             "(przycisk „Nowa rozmowa”). Gdy chcesz tylko odciążyć kontekst i zostać w wątku, "
             "wpisz /compact."
         )
-    if pol.nazwa == "rename":
-        return await _zmien_tytul(database, conversation_id, decyzja.argumenty)
-    if pol.nazwa == "context":
-        return await _kontekst(database, conversation_id)
-    if pol.nazwa == "usage":
-        return await _zuzycie(database, conversation_id, credits)
-    if pol.nazwa == "status":
-        return await _stan(database, conversation_id, owner_id, biezacy)
-    if pol.nazwa == "agents":
-        return await _agenci(database, conversation_id)
-    if pol.nazwa == "tasks":
-        return await _zadania(database, conversation_id, owner_id, biezacy)
-    if pol.nazwa == "insights":
-        return await _podsumowanie_konta(database, owner_id)
-    return NIE_W_USLUDZE
+    if pol.name == "rename":
+        return await _change_title(database, conversation_id, decision.arguments)
+    if pol.name == "context":
+        return await _context(database, conversation_id)
+    if pol.name == "usage":
+        return await _usage(database, conversation_id, credits)
+    if pol.name == "status":
+        return await _state(database, conversation_id, owner_id, current)
+    if pol.name == "agents":
+        return await _agents(database, conversation_id)
+    if pol.name == "tasks":
+        return await _tasks(database, conversation_id, owner_id, current)
+    if pol.name == "insights":
+        return await _account_summary(database, owner_id)
+    return NOT_IN_SERVICE
 
 
-def pomoc(tryb: str) -> str:
-    wiersze = ["Polecenia dostępne w rozmowie (wpisz „/”, żeby wybrać z listy):", ""]
-    for grupa, nazwa_grupy in GRUPY.items():
-        pozycje = [p for p in dla_menu() if p["grupa"] == grupa]
-        if not pozycje:
+def help_(mode: str) -> str:
+    rows = ["Polecenia dostępne w rozmowie (wpisz „/”, żeby wybrać z listy):", ""]
+    for group, group_name in GROUP.items():
+        positions = [p for p in for_menu() if p["grupa"] == group]
+        if not positions:
             continue
-        wiersze.append(f"**{nazwa_grupy}**")
-        for p in pozycje:
-            uwaga = " _(sesja Kod)_" if p["tryby"] and tryb not in p["tryby"] else ""
+        rows.append(f"**{group_name}**")
+        for p in positions:
+            note = " _(sesja Kod)_" if p["tryby"] and mode not in p["tryby"] else ""
             arg = f" {p['argumenty']}" if p["argumenty"] else ""
-            wiersze.append(f"- `/{p['nazwa']}{arg}` — {p['opis']}{uwaga}")
-        wiersze.append("")
-    return "\n".join(wiersze).strip()
+            rows.append(f"- `/{p['nazwa']}{arg}` — {p['opis']}{note}")
+        rows.append("")
+    return "\n".join(rows).strip()
 
 
-async def _zmien_tytul(database: Database, conversation_id: uuid.UUID, tytul: str) -> str:
-    tytul = " ".join(tytul.split())[:200]
-    if not tytul:
+async def _change_title(database: Database, conversation_id: uuid.UUID, title: str) -> str:
+    title = " ".join(title.split())[:200]
+    if not title:
         return "Podaj nowy tytuł, np. /rename Oferta dla klienta."
     async with database.session() as session:
-        rozmowa = await session.get(Conversation, conversation_id)
-        if rozmowa is None:
+        conversation = await session.get(Conversation, conversation_id)
+        if conversation is None:
             return "Nie znalazłem tej rozmowy."
-        if rozmowa.incognito:
+        if conversation.incognito:
             return "Rozmowa incognito nie ma tytułu."
-        rozmowa.title = tytul
-    return f"Tytuł rozmowy: „{tytul}”."
+        conversation.title = title
+    return f"Tytuł rozmowy: „{title}”."
 
 
-async def _ostatnie_zadania(database: Database, conversation_id: uuid.UUID, ile: int = 50) -> list[Run]:
+async def _last_tasks(database: Database, conversation_id: uuid.UUID, ile: int = 50) -> list[Run]:
     async with database.session() as session:
         return list(
             (
@@ -558,72 +558,72 @@ async def _ostatnie_zadania(database: Database, conversation_id: uuid.UUID, ile:
         )
 
 
-async def _kontekst(database: Database, conversation_id: uuid.UUID) -> str:
-    for run in await _ostatnie_zadania(database, conversation_id, 20):
-        kontekst = int((run.usage or {}).get("kontekst_tokenow") or 0)
-        if kontekst:
+async def _context(database: Database, conversation_id: uuid.UUID) -> str:
+    for run in await _last_tasks(database, conversation_id, 20):
+        context = int((run.usage or {}).get("kontekst_tokenow") or 0)
+        if context:
             return (
-                f"Kontekst rozmowy po ostatnim zadaniu: ok. **{_tys(kontekst)} tokenów** "
+                f"Kontekst rozmowy po ostatnim zadaniu: ok. **{_thousand(context)} tokenów** "
                 "(instrukcja, narzędzia, historia i wyniki narzędzi). Gdy robi się ciasno, agent "
                 "streszcza starszą część sam; możesz też wpisać /compact."
             )
     return "Ta rozmowa nie ma jeszcze zakończonego zadania z pomiarem kontekstu."
 
 
-async def _zuzycie(database: Database, conversation_id: uuid.UUID, credits: CreditAccounting) -> str:
+async def _usage(database: Database, conversation_id: uuid.UUID, credits: CreditAccounting) -> str:
     async with database.session() as session:
-        runy = list((await session.scalars(select(Run).where(Run.conversation_id == conversation_id))).all())
-        narzedzia: dict[uuid.UUID, list[str]] = {}
-        if runy:
-            wiersze = await session.execute(
-                select(ToolCall.run_id, ToolCall.name).where(ToolCall.run_id.in_([run.id for run in runy]))
+        runs = list((await session.scalars(select(Run).where(Run.conversation_id == conversation_id))).all())
+        tools: dict[uuid.UUID, list[str]] = {}
+        if runs:
+            rows = await session.execute(
+                select(ToolCall.run_id, ToolCall.name).where(ToolCall.run_id.in_([run.id for run in runs]))
             )
-            for run_id, nazwa in wiersze.all():
-                narzedzia.setdefault(run_id, []).append(nazwa)
-    kredyty = sum(credits.run_cost(run.usage, narzedzia.get(run.id, ())) for run in runy if run.usage)
+            for run_id, name in rows.all():
+                tools.setdefault(run_id, []).append(name)
+    credits_ = sum(credits.run_cost(run.usage, tools.get(run.id, ())) for run in runs if run.usage)
     # Zadania, w których pracował agent — także nieudane; odpowiedzi Nexusa na polecenia mają puste zużycie.
-    runy = [run for run in runy if run.usage]
-    suma: dict[str, int] = {}
-    for run in runy:
-        for klucz in (
+    runs = [run for run in runs if run.usage]
+    sum_: dict[str, int] = {}
+    for run in runs:
+        for key in (
             "input_tokens",
             "output_tokens",
             "cache_read_input_tokens",
             "cache_creation_input_tokens",
         ):
-            suma[klucz] = suma.get(klucz, 0) + int((run.usage or {}).get(klucz) or 0)
-    wejscie = (
-        suma.get("input_tokens", 0)
-        + suma.get("cache_read_input_tokens", 0)
-        + suma.get("cache_creation_input_tokens", 0)
+            sum_[key] = sum_.get(key, 0) + int((run.usage or {}).get(key) or 0)
+    input_ = (
+        sum_.get("input_tokens", 0)
+        + sum_.get("cache_read_input_tokens", 0)
+        + sum_.get("cache_creation_input_tokens", 0)
     )
-    z_cache = suma.get("cache_read_input_tokens", 0)
+    from_cache = sum_.get("cache_read_input_tokens", 0)
     return "\n".join(
         [
             "Zużycie tej rozmowy:",
             "",
-            f"- zadania: {len(runy)}",
-            f"- tokeny wejścia: {_tys(wejscie)} (z pamięci podręcznej: {_tys(z_cache)})",
-            f"- tokeny odpowiedzi: {_tys(suma.get('output_tokens', 0))}",
-            f"- kredyty: {kredyty}",
+            f"- zadania: {len(runs)}",
+            f"- tokeny wejścia: {_thousand(input_)} (z pamięci podręcznej: {_thousand(from_cache)})",
+            f"- tokeny odpowiedzi: {_thousand(sum_.get('output_tokens', 0))}",
+            f"- kredyty: {credits_}",
         ]
     )
 
 
-async def _w_toku(
-    database: Database, owner_id: uuid.UUID, biezacy: uuid.UUID | None = None
+async def _in_progress(
+    database: Database, owner_id: uuid.UUID, current: uuid.UUID | None = None
 ) -> list[tuple[Run, Conversation]]:
     async with database.session() as session:
         return [
-            (run, rozmowa)
-            for run, rozmowa in (
+            (run, conversation)
+            for run, conversation in (
                 await session.execute(
                     select(Run, Conversation)
                     .join(Conversation, Conversation.id == Run.conversation_id)
                     .where(
                         Conversation.owner_id == owner_id,
                         Run.status.in_(("queued", "running")),
-                        Run.id != (biezacy or uuid.UUID(int=0)),
+                        Run.id != (current or uuid.UUID(int=0)),
                     )
                     .order_by(Run.created_at)
                 )
@@ -631,7 +631,7 @@ async def _w_toku(
         ]
 
 
-async def _podagenci_w_toku(database: Database, conversation_id: uuid.UUID) -> list[ToolCall]:
+async def _subagents_in_progress(database: Database, conversation_id: uuid.UUID) -> list[ToolCall]:
     async with database.session() as session:
         return list(
             (
@@ -649,92 +649,92 @@ async def _podagenci_w_toku(database: Database, conversation_id: uuid.UUID) -> l
         )
 
 
-def _tytul(rozmowa: Conversation) -> str:
-    return "rozmowa incognito" if rozmowa.incognito else (rozmowa.title or "Nowa rozmowa")
+def _title(conversation: Conversation) -> str:
+    return "rozmowa incognito" if conversation.incognito else (conversation.title or "Nowa rozmowa")
 
 
-async def _stan(
-    database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, biezacy: uuid.UUID | None = None
+async def _state(
+    database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, current: uuid.UUID | None = None
 ) -> str:
     from nexus_agent.engine.runner import conversation_mode
 
-    nazwy_trybow = {"chat": "rozmowa", "research": "Research", "code": "Kod", "site": "Strony"}
+    mode_names = {"chat": "rozmowa", "research": "Research", "code": "Kod", "site": "Strony"}
     async with database.session() as session:
-        rozmowa = await session.get(Conversation, conversation_id)
-        wiadomosci = await session.scalar(
+        conversation = await session.get(Conversation, conversation_id)
+        messages = await session.scalar(
             select(func.count()).select_from(Message).where(Message.conversation_id == conversation_id)
         )
-    if rozmowa is None:
+    if conversation is None:
         return "Nie znalazłem tej rozmowy."
-    meta = rozmowa.meta or {}
-    tryb = conversation_mode(meta)
-    wiersze = [f"Rozmowa: **{_tytul(rozmowa)}**", "", f"- tryb: {nazwy_trybow.get(tryb, tryb)}"]
-    if tryb == "code" and meta.get("workspace"):
-        wiersze.append(f"- projekt: {meta['workspace']}")
-    wiersze.append(f"- wpisy w historii: {wiadomosci or 0}")
+    meta = conversation.meta or {}
+    mode = conversation_mode(meta)
+    rows = [f"Rozmowa: **{_title(conversation)}**", "", f"- tryb: {mode_names.get(mode, mode)}"]
+    if mode == "code" and meta.get("workspace"):
+        rows.append(f"- projekt: {meta['workspace']}")
+    rows.append(f"- wpisy w historii: {messages or 0}")
     trwajace = [
-        run for run, _ in await _w_toku(database, owner_id, biezacy) if run.conversation_id == conversation_id
+        run
+        for run, _ in await _in_progress(database, owner_id, current)
+        if run.conversation_id == conversation_id
     ]
-    wiersze.append(f"- zadania w toku w tej rozmowie: {len(trwajace)}")
-    ostatnie = await _ostatnie_zadania(database, conversation_id, 1)
-    if ostatnie:
-        nazwy = {"done": "zakończone", "failed": "nieudane", "cancelled": "anulowane"}
-        wiersze.append(f"- ostatnie zadanie: {nazwy.get(ostatnie[0].status, ostatnie[0].status)}")
-    return "\n".join(wiersze)
+    rows.append(f"- zadania w toku w tej rozmowie: {len(trwajace)}")
+    last = await _last_tasks(database, conversation_id, 1)
+    if last:
+        names = {"done": "zakończone", "failed": "nieudane", "cancelled": "anulowane"}
+        rows.append(f"- ostatnie zadanie: {names.get(last[0].status, last[0].status)}")
+    return "\n".join(rows)
 
 
-async def _agenci(database: Database, conversation_id: uuid.UUID) -> str:
-    wiersze = [
+async def _agents(database: Database, conversation_id: uuid.UUID) -> str:
+    rows = [
         "**Podagenci w rozmowie** — agent sam zleca im niezależne części zadania (możesz o to poprosić, "
         "np. „rozdziel to na 5 podagentów”):",
         "- `pomocnik` — praca na plikach narzędziami Nexusa, analiza, wyszukiwanie w sieci; w sesji Kod "
         "także zmiany w kodzie.",
         "",
     ]
-    teraz = await _podagenci_w_toku(database, conversation_id)
+    teraz = await _subagents_in_progress(database, conversation_id)
     if teraz:
-        wiersze.append(f"**Pracują teraz w tej rozmowie:** {len(teraz)}")
-        wiersze += [f"- {str((call.input or {}).get('description') or 'podagent')[:120]}" for call in teraz]
+        rows.append(f"**Pracują teraz w tej rozmowie:** {len(teraz)}")
+        rows += [f"- {str((call.input or {}).get('description') or 'podagent')[:120]}" for call in teraz]
     else:
-        wiersze.append("Teraz w tej rozmowie nie pracuje żaden podagent.")
-    return "\n".join(wiersze)
+        rows.append("Teraz w tej rozmowie nie pracuje żaden podagent.")
+    return "\n".join(rows)
 
 
-async def _zadania(
-    database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, biezacy: uuid.UUID | None = None
+async def _tasks(
+    database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, current: uuid.UUID | None = None
 ) -> str:
-    trwajace = await _w_toku(database, owner_id, biezacy)
-    wiersze = [
-        "**Zadania w toku na Twoim koncie:**" if trwajace else "Na Twoim koncie nie trwa żadne zadanie."
-    ]
+    trwajace = await _in_progress(database, owner_id, current)
+    rows = ["**Zadania w toku na Twoim koncie:**" if trwajace else "Na Twoim koncie nie trwa żadne zadanie."]
     teraz = utcnow()
-    for run, rozmowa in trwajace:
+    for run, conversation in trwajace:
         od = run.started_at or run.created_at
-        minuty = int((teraz - od).total_seconds() // 60) if od else 0
-        stan = "czeka w kolejce" if run.status == "queued" else f"pracuje od {minuty} min"
-        tutaj = " (ta rozmowa)" if rozmowa.id == conversation_id else ""
-        wiersze.append(f"- {_tytul(rozmowa)}{tutaj} — {stan}")
-    podagenci = await _podagenci_w_toku(database, conversation_id)
-    if podagenci:
-        wiersze += ["", f"**Podagenci w tej rozmowie:** {len(podagenci)} w pracy."]
-    return "\n".join(wiersze)
+        minutes = int((teraz - od).total_seconds() // 60) if od else 0
+        state = "czeka w kolejce" if run.status == "queued" else f"pracuje od {minutes} min"
+        here = " (ta rozmowa)" if conversation.id == conversation_id else ""
+        rows.append(f"- {_title(conversation)}{here} — {state}")
+    subagents = await _subagents_in_progress(database, conversation_id)
+    if subagents:
+        rows += ["", f"**Podagenci w tej rozmowie:** {len(subagents)} w pracy."]
+    return "\n".join(rows)
 
 
-async def _podsumowanie_konta(database: Database, owner_id: uuid.UUID) -> str:
+async def _account_summary(database: Database, owner_id: uuid.UUID) -> str:
     od = utcnow() - timedelta(days=30)
     async with database.session() as session:
-        rozmowy = await session.scalar(
+        conversations = await session.scalar(
             select(func.count(func.distinct(Run.conversation_id)))
             .join(Conversation, Conversation.id == Run.conversation_id)
             .where(Conversation.owner_id == owner_id, Run.created_at >= od)
         )
-        zadania = await session.scalar(
+        tasks = await session.scalar(
             select(func.count())
             .select_from(Run)
             .join(Conversation, Conversation.id == Run.conversation_id)
             .where(Conversation.owner_id == owner_id, Run.created_at >= od)
         )
-        narzedzia = (
+        tools = (
             await session.execute(
                 select(ToolCall.name, func.count())
                 .join(Run, Run.id == ToolCall.run_id)
@@ -745,12 +745,12 @@ async def _podsumowanie_konta(database: Database, owner_id: uuid.UUID) -> str:
                 .limit(8)
             )
         ).all()
-    wiersze = [
+    rows = [
         "Twoja praca z agentem w ostatnich 30 dniach:",
         "",
-        f"- rozmowy z zadaniami: {rozmowy or 0}",
-        f"- zadania: {zadania or 0}",
+        f"- rozmowy z zadaniami: {conversations or 0}",
+        f"- zadania: {tasks or 0}",
     ]
-    if narzedzia:
-        wiersze.append("- najczęściej używane narzędzia: " + ", ".join(f"{n} ({c})" for n, c in narzedzia))
-    return "\n".join(wiersze)
+    if tools:
+        rows.append("- najczęściej używane narzędzia: " + ", ".join(f"{n} ({c})" for n, c in tools))
+    return "\n".join(rows)

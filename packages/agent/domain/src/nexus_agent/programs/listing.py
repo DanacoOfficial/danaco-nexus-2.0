@@ -1,11 +1,11 @@
 """Polecenie ``agent-programs``: programy serwera i ich opisy wprost z rejestru katalogu programów.
 
-  agent-programs                  działy i liczba programów w każdym
-  agent-programs <fraza>          programy, których nazwa, opis albo „kiedy używać” zawiera frazę
-                                  (albo wszystkie jej słowa)
-  agent-programs -d <dział>       programy jednego działu
-  agent-programs -p <nazwa>       pełny wpis: ścieżka, do czego, kiedy używać, wywołanie, instrukcja
-  agent-programs -z               zasoby (nie programy): modele, kroje, ikony, grafika, 3D, dźwięki
+agent-programs                  działy i liczba programów w każdym
+agent-programs <fraza>          programy, których nazwa, opis albo „kiedy używać” zawiera frazę
+                                (albo wszystkie jej słowa)
+agent-programs -d <dział>       programy jednego działu
+agent-programs -p <nazwa>       pełny wpis: ścieżka, do czego, kiedy używać, wywołanie, instrukcja
+agent-programs -z               zasoby (nie programy): modele, kroje, ikony, grafika, 3D, dźwięki
 """
 
 from __future__ import annotations
@@ -157,7 +157,10 @@ def print_summary(entries: list[Entry]) -> int:
     for code, name in CATEGORIES.items():
         if counts.get(code):
             print(f"  {code:<15} {name:<24} {counts[code]}")
-    print("\nagent-programs <fraza> — szukanie po nazwie i opisie; -p <nazwa> — pełny wpis; -d <dział>; -z — zasoby")
+    print(
+        "\nagent-programs <fraza> — szukanie po nazwie i opisie; -p <nazwa> — pełny wpis; "
+        "-d <dział>; -z — zasoby"
+    )
     return 0
 
 
@@ -204,7 +207,10 @@ def print_search(entries: list[Entry], phrase: str) -> int:
         for entry in hits:
             print(row(entry))
         return 0
-    print(f"Brak programów dla „{phrase}”. Spróbuj innego słowa albo `agent-programs -d <dział>`.", file=sys.stderr)
+    print(
+        f"Brak programów dla „{phrase}”. Spróbuj innego słowa albo `agent-programs -d <dział>`.",
+        file=sys.stderr,
+    )
     similar = similar_names(entries, phrase)
     if similar:
         print("Podobne nazwy:", file=sys.stderr)

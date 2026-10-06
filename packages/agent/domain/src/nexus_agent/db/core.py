@@ -37,8 +37,8 @@ JsonType = JSON().with_variant(JSONB(), "postgresql")
 IdType = BigInteger().with_variant(Integer(), "sqlite")
 SCHEMA_LOCK_ID = 7_314_225
 _ADMIN_OWNER_TEXT = "00000000-0000-0000-0000-0000000000a1"
-_WLASCICIEL_PG = f"UUID NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
-_WLASCICIEL_SQLITE = f"TEXT NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
+_PG_OWNER = f"UUID NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
+_SQLITE_OWNER = f"TEXT NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
 # Kolumny dodane do istniejących tabel po pierwszym wdrożeniu: (tabela, kolumna, typ PostgreSQL,
 # typ SQLite). create_all nie zmienia istniejących tabel – te kolumny dodaje create_schema.
 COLUMNS: list[tuple[str, str, str, str]] = [
@@ -46,12 +46,12 @@ COLUMNS: list[tuple[str, str, str, str]] = [
     # Właściciel wpisu. Domyślna wartość to konto administratora: istniejące rozmowy,
     # pliki powstały przed podziałem na konta i należą do niego.
     *(
-        (tabela, "owner_id", _WLASCICIEL_PG, _WLASCICIEL_SQLITE)
-        for tabela in ("conversations", "files", "biuro_oczekujace")
+        (table, "owner_id", _PG_OWNER, _SQLITE_OWNER)
+        for table in ("conversations", "files", "pending_actions")
     ),
     # Powód zakończenia przebiegu przez serwer (brak kredytów, bezczynny agent).
-    ("runs", "powod_konca", "VARCHAR(30)", "VARCHAR(30)"),
-    ("runs", "wznowienia", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+    ("runs", "end_reason", "VARCHAR(30)", "VARCHAR(30)"),
+    ("runs", "attempt", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
     # Rozmowa incognito (nexus.incognito): poza listą, eksportem i bazą wiedzy, kasowana po końcu.
     ("conversations", "incognito", "BOOLEAN NOT NULL DEFAULT false", "BOOLEAN NOT NULL DEFAULT 0"),
 ]
@@ -167,8 +167,8 @@ class StoredFile(Base):
     storage_path: Mapped[str] = mapped_column(String(300))
     # Katalog w przestrzeni plików konta (nexus/models/pliki.py) i własna nazwa nadana
     # przez użytkownika. Puste znaczy „nieuporządkowany” — plik i tak jest widoczny.
-    katalog_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
-    tytul: Mapped[str] = mapped_column(String(300), default="")
+    directory_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
+    title: Mapped[str] = mapped_column(String(300), default="")
     meta: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     indexed: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
@@ -194,9 +194,9 @@ class Run(Base):
     finished_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     #: Zakończenie przez serwer: „kredyty” (saldo wyczerpane) albo „bezczynnosc” (agent nic
     #: nie robił). Po sprzątaniu stanu pracy: „kredyty_sesja_usunieta” albo „kredyty_doladowane”.
-    powod_konca: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    end_reason: Mapped[str | None] = mapped_column(String(30), nullable=True)
     #: Ile razy przebieg wrócił do kolejki po restarcie procesu roboczego (wznowienie sesji).
-    wznowienia: Mapped[int] = mapped_column(Integer, default=0)
+    attempt: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class RunEvent(Base):

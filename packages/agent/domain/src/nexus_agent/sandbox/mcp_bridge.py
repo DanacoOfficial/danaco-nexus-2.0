@@ -24,16 +24,16 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-NAZWA_GNIAZDA = "mcp.sock"
-NAZWA_PRZELOTKI = "most-mcp.mjs"
+SOCKET_NAME = "mcp.sock"
+PASSTHROUGHS_NAME = "most-mcp.mjs"
 # Ścieżka gniazda uniksowego mieści się w ~108 bajtach (``sun_path``), a katalog zadania
 # leży głęboko — w testach i przy dłuższym katalogu danych limit pękał („AF_UNIX path too
 # long”). Gniazdo dostaje więc własny, krótki katalog; do piaskownicy wchodzi jako osobne
 # montowanie pod tą samą ścieżką.
-KATALOG_GNIAZD = Path(tempfile.gettempdir()) / "nexus-mcp"
+SOCKETS_DIRECTORY = Path(tempfile.gettempdir()) / "nexus-mcp"
 
 # Przelotka: stdin → gniazdo, gniazdo → stdout. Nic więcej; żadnego dostępu do plików.
-PRZELOTKA = """\
+PASSTHROUGH = """\
 import net from "node:net";
 
 const gniazdo = process.argv[2];
@@ -49,46 +49,46 @@ polaczenie.on("close", () => process.exit(0));
 """
 
 
-class MostMcp:
+class McpBridge:
     """Nasłuch gniazda, który każde połączenie obsługuje osobnym procesem serwera MCP."""
 
     def __init__(self, run_dir: Path, env: dict[str, str]) -> None:
-        KATALOG_GNIAZD.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self._katalog = Path(tempfile.mkdtemp(dir=KATALOG_GNIAZD))
-        self._gniazdo = self._katalog / NAZWA_GNIAZDA
-        self._przelotka = run_dir / NAZWA_PRZELOTKI
+        SOCKETS_DIRECTORY.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self._directory = Path(tempfile.mkdtemp(dir=SOCKETS_DIRECTORY))
+        self._socket = self._directory / SOCKET_NAME
+        self._passthrough = run_dir / PASSTHROUGHS_NAME
         self._env = env
         self._server: asyncio.AbstractServer | None = None
-        self._procesy: set[asyncio.subprocess.Process] = set()
+        self._processes: set[asyncio.subprocess.Process] = set()
 
     @property
-    def katalog_gniazda(self) -> Path:
+    def socket_directory(self) -> Path:
         """Katalog gniazda — do wpuszczenia w piaskownicę (poza katalogiem zadania)."""
-        return self._katalog
+        return self._directory
 
     @property
-    def gniazdo(self) -> Path:
+    def sock(self) -> Path:
         """Ścieżka gniazda (widoczna także w piaskownicy — katalog zadania jest montowany)."""
-        return self._gniazdo
+        return self._socket
 
     @property
-    def przelotka(self) -> Path:
+    def passthrough(self) -> Path:
         """Ścieżka skryptu przelotki uruchamianego przez CLI w piaskownicy."""
-        return self._przelotka
+        return self._passthrough
 
     async def start(self) -> None:
         """Zapisuje przelotkę i otwiera nasłuch gniazda."""
-        self._przelotka.write_text(PRZELOTKA, encoding="utf-8")
+        self._passthrough.write_text(PASSTHROUGH, encoding="utf-8")
         with contextlib.suppress(FileNotFoundError):
-            self._gniazdo.unlink()
-        self._server = await asyncio.start_unix_server(self._obsluz, path=str(self._gniazdo))
+            self._socket.unlink()
+        self._server = await asyncio.start_unix_server(self._obsluz, path=str(self._socket))
         # Gniazdo należy do procesu serwera; nikt poza piaskownicą zadania go nie potrzebuje.
         with contextlib.suppress(OSError):
-            os.chmod(self._gniazdo, 0o600)
+            os.chmod(self._socket, 0o600)
 
     async def _obsluz(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         """Jedno połączenie CLI = jeden proces serwera MCP poza piaskownicą."""
-        proces = await asyncio.create_subprocess_exec(
+        process = await asyncio.create_subprocess_exec(
             sys.executable,
             "-m",
             "nexus_agent.tools.server",
@@ -97,63 +97,63 @@ class MostMcp:
             stderr=None,
             env=self._env,
         )
-        self._procesy.add(proces)
+        self._processes.add(process)
         try:
             await asyncio.gather(
-                self._przepisz(reader, proces.stdin),
-                self._przepisz(proces.stdout, writer),
+                self._rewrite(reader, process.stdin),
+                self._rewrite(process.stdout, writer),
             )
         finally:
-            self._procesy.discard(proces)
-            if proces.returncode is None:
+            self._processes.discard(process)
+            if process.returncode is None:
                 with contextlib.suppress(ProcessLookupError):
-                    proces.terminate()
+                    process.terminate()
             with contextlib.suppress(Exception):
-                await asyncio.wait_for(proces.wait(), timeout=5)
+                await asyncio.wait_for(process.wait(), timeout=5)
             with contextlib.suppress(Exception):
                 writer.close()
 
     @staticmethod
-    async def _przepisz(zrodlo: asyncio.StreamReader | None, cel: asyncio.StreamWriter | None) -> None:
+    async def _rewrite(source: asyncio.StreamReader | None, target: asyncio.StreamWriter | None) -> None:
         """Przepisuje strumień bajtów do końca; zamknięcie po jednej stronie kończy przepływ."""
-        if zrodlo is None or cel is None:
+        if source is None or target is None:
             return
         try:
             while True:
-                porcja = await zrodlo.read(65536)
-                if not porcja:
+                portion = await source.read(65536)
+                if not portion:
                     break
-                cel.write(porcja)
-                await cel.drain()
+                target.write(portion)
+                await target.drain()
         except (ConnectionResetError, BrokenPipeError):
             pass
         finally:
             with contextlib.suppress(Exception):
-                cel.close()
+                target.close()
 
-    async def zamknij(self) -> None:
+    async def close(self) -> None:
         """Zamyka nasłuch i kończy procesy serwera MCP, które jeszcze działają."""
         if self._server is not None:
             self._server.close()
             with contextlib.suppress(Exception):
                 await self._server.wait_closed()
             self._server = None
-        for proces in list(self._procesy):
-            if proces.returncode is None:
+        for process in list(self._processes):
+            if process.returncode is None:
                 with contextlib.suppress(ProcessLookupError):
-                    proces.kill()
-        self._procesy.clear()
-        shutil.rmtree(self._katalog, ignore_errors=True)
+                    process.kill()
+        self._processes.clear()
+        shutil.rmtree(self._directory, ignore_errors=True)
 
 
-def konfiguracja_przez_most(most: MostMcp, node: str, nazwa_serwera: str) -> dict[str, object]:
+def config_via_bridge(bridge: McpBridge, node: str, server_name: str) -> dict[str, object]:
     """Konfiguracja ``--mcp-config`` wskazująca przelotkę zamiast serwera MCP wprost."""
     return {
         "mcpServers": {
-            nazwa_serwera: {
+            server_name: {
                 "type": "stdio",
                 "command": node,
-                "args": [str(most.przelotka), str(most.gniazdo)],
+                "args": [str(bridge.passthrough), str(bridge.sock)],
                 "env": {},
             }
         }

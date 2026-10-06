@@ -22,26 +22,26 @@ import mcp_types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from nexus_agent.programs import catalog as program_catalog
 from nexus_agent import __version__
 from nexus_agent.account_services import AccountServices, default_account_services
 from nexus_agent.config import get_settings
+from nexus_agent.creative.browser import browser
 from nexus_agent.db import ADMIN_OWNER, Conversation, Database, RunEvent
+from nexus_agent.engine.incognito import KNOWLEDGE_REFUSAL, write_to_knowledge
 from nexus_agent.events import EventBus
 from nexus_agent.file_service import FileService
-from nexus_agent.engine.incognito import ODMOWA_WIEDZY, zapis_do_wiedzy
 from nexus_agent.logging_setup import configure_logging
+from nexus_agent.programs import catalog as program_catalog
 from nexus_agent.storage import FileStorage
 from nexus_agent.tools import registry
 from nexus_agent.tools.base import ToolCancelled, ToolContext, ToolError
-from nexus_agent.creative.browser import przegladarka
 
 logger = logging.getLogger("nexus.mcp")
 
 SERVER_NAME = "nexus"
 PROGRESS_MIN_INTERVAL = 0.7
 #: Zmienna środowiska serwera MCP: „1” = konto próbne (gość). Ustawia ją runner.
-ZMIENNA_KONTO_PROBNE = "NEXUS_KONTO_PROBNE"
+TRIAL_ACCOUNT_VARIABLE = "NEXUS_KONTO_PROBNE"
 # Claude Code przekazuje identyfikator wywołania narzędzia w ``_meta`` żądania MCP – dzięki
 # niemu postęp równoległych wywołań (np. kilku podagentów) trafia do właściwego elementu.
 TOOL_USE_ID_META = "claudecode/toolUseId"
@@ -76,10 +76,10 @@ class ToolServer:
         self._run_id = uuid.UUID(os.environ["NEXUS_RUN_ID"])
         conversation = os.environ.get("NEXUS_CONVERSATION_ID", "")
         self._conversation_id = uuid.UUID(conversation) if conversation else None
-        wlasciciel = os.environ.get("NEXUS_OWNER_ID", "")
-        self._owner_id = uuid.UUID(wlasciciel) if wlasciciel else ADMIN_OWNER
+        owner = os.environ.get("NEXUS_OWNER_ID", "")
+        self._owner_id = uuid.UUID(owner) if owner else ADMIN_OWNER
         # Runner ustalił raz na przebieg, czy to konto próbne (``CreditAccounting.is_guest``).
-        self._gosc = os.environ.get(ZMIENNA_KONTO_PROBNE, "") == "1"
+        self._guest = os.environ.get(TRIAL_ACCOUNT_VARIABLE, "") == "1"
         self._files = FileService(self._database, FileStorage(self._settings.files_dir), self._owner_id)
         self._cancel = threading.Event()
         self._events = EventBus(self._settings.redis_url)
@@ -88,11 +88,11 @@ class ToolServer:
     async def incognito(self) -> bool:
         """Czy zadanie pracuje w rozmowie incognito (odczyt raz na proces serwera narzędzi)."""
         if self._incognito is None:
-            rozmowa = None
+            conversation = None
             if self._conversation_id is not None:
                 async with self._database.session() as session:
-                    rozmowa = await session.get(Conversation, self._conversation_id)
-            self._incognito = bool(rozmowa is not None and rozmowa.incognito)
+                    conversation = await session.get(Conversation, self._conversation_id)
+            self._incognito = bool(conversation is not None and conversation.incognito)
         return self._incognito
 
     async def emit(self, event_type: str, data: dict[str, Any]) -> None:
@@ -101,14 +101,14 @@ class ToolServer:
         await self._events.notify(self._run_id)
 
     @staticmethod
-    def instrukcje() -> str:
+    def instructions() -> str:
         """Instrukcja serwera narzędzi: drzewo dziedzin programów i wykaz maszyn, bez wykazu programów.
 
         Trafia do modelu kanałem instrukcji serwera MCP, nie do instrukcji systemowej; wykaz
         programów dziedziny daje dopiero ``server_programs``, szczegóły maszyny ``srodowisko``
         z operacją ``wykaz``. Powstaje przy starcie procesu, czyli dla każdego zadania od nowa.
         """
-        return program_catalog.wiedza_dla_instrukcji()
+        return program_catalog.knowledge_for_instructions()
 
     async def list_tools(self, _ctx: Any, _params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(
@@ -118,7 +118,7 @@ class ToolServer:
                     description=definition["description"],
                     input_schema=definition["input_schema"],
                 )
-                for definition in registry.definitions(dla_agenta=True)
+                for definition in registry.definitions(for_agent=True)
             ]
         )
 
@@ -146,28 +146,28 @@ class ToolServer:
                 self._files.mark_indexed(file_id), loop
             ).result(),
             owner_id=self._owner_id,
-            gosc=self._gosc,
-            opis_przed_uzyciem=True,
-            zdarzenie=lambda typ, dane: asyncio.run_coroutine_threadsafe(
-                self.emit(typ, {**base, **dane}), loop
+            guest=self._guest,
+            description_before_use=True,
+            event=lambda type_, data: asyncio.run_coroutine_threadsafe(
+                self.emit(type_, {**base, **data}), loop
             ).result(),
-            sprawdz_publikacje=lambda adres: asyncio.run_coroutine_threadsafe(
-                self._services.plans.check_publication(self._owner_id, adres), loop
+            check_publications=lambda address: asyncio.run_coroutine_threadsafe(
+                self._services.plans.check_publication(self._owner_id, address), loop
             ).result(),
         )
 
     async def call_tool(self, _ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
         loop = asyncio.get_running_loop()
         try:
-            if not registry.dla_agenta(params.name):
+            if not registry.for_agent(params.name):
                 # Ukryte narzędzia zostały dla modułów okna; agent pracuje programami serwera.
                 raise ToolError(
                     f"Narzędzie {params.name} nie jest dostępne. Użyj programu serwera przez run_program."
                 )
             tool = registry.get(params.name)
             arguments = tool.parse(params.arguments or {})
-            if zapis_do_wiedzy(params.name, params.arguments) and await self.incognito():
-                raise ToolError(ODMOWA_WIEDZY)
+            if write_to_knowledge(params.name, params.arguments) and await self.incognito():
+                raise ToolError(KNOWLEDGE_REFUSAL)
         except ToolError as error:
             return _error(str(error))
         context = self._context(loop, params.name, _tool_use_id(params))
@@ -199,7 +199,7 @@ class ToolServer:
         server = Server(
             SERVER_NAME,
             version=__version__,
-            instructions=self.instrukcje() or None,
+            instructions=self.instructions() or None,
             on_list_tools=self.list_tools,
             on_call_tool=self.call_tool,
         )
@@ -211,7 +211,7 @@ class ToolServer:
             self._executor.shutdown(wait=False, cancel_futures=True)
             # Okno przeglądarki agenta żyje przez całe zadanie (narzędzia browser_*);
             # bez tego zostałby po nim wiszący proces Chromium.
-            przegladarka().zamknij()
+            browser().close()
             await self._events.close()
             await self._database.close()
 
@@ -222,7 +222,7 @@ def main() -> None:
     # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
     # NEXUS_MCP_LOG_DAYS dniach (retencja dzienników — decyzja D18).
     configure_logging(
-        settings.logs_dir, "mcp", logging.WARNING, console=False, rotate=False, dni=settings.mcp_log_days
+        settings.logs_dir, "mcp", logging.WARNING, console=False, rotate=False, days=settings.mcp_log_days
     )
     asyncio.run(ToolServer().serve())
 

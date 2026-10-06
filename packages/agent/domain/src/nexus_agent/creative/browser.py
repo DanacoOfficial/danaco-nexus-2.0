@@ -1,6 +1,6 @@
 """Przeglądarka agenta: jedno okno Chromium na czas zadania, sterowane z Pythona.
 
-Sterownikiem jest ``przegladarka.mjs`` — proces Node z otwartą kartą, który przyjmuje
+Sterownikiem jest ``browser.mjs`` — proces Node z otwartą kartą, który przyjmuje
 polecenia wierszami JSON. Trzymamy go po stronie serwera MCP (jeden proces na zadanie),
 więc kolejne wywołania narzędzi trafiają na tę samą kartę: agent może otworzyć stronę,
 kliknąć, wypełnić formularz i przejść dalej, zamiast za każdym razem zaczynać od adresu.
@@ -30,34 +30,34 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from nexus_agent.sandbox.network_proxy import Lacze
 from nexus_agent.db import ADMIN_OWNER
-from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.programs.paths import program_path
+from nexus_agent.sandbox.network_proxy import Join
 
 logger = logging.getLogger(__name__)
 
-STEROWNIK = Path(__file__).with_name("przegladarka.mjs")
-NODE = str(sciezka_programu("node", "bin", "node"))
-MODULY_NODE = str(sciezka_programu("node", "lib", "node_modules"))
-PRZEGLADARKI = str(sciezka_programu("playwright"))
+DRIVER = Path(__file__).with_name("browser.mjs")
+NODE = str(program_path("node", "bin", "node"))
+MODULY_NODE = str(program_path("node", "lib", "node_modules"))
+BROWSER = str(program_path("playwright"))
 # Akcja w przeglądarce (wczytanie strony, kliknięcie z przeładowaniem) potrafi potrwać;
 # powyżej tego czasu uznajemy kartę za zawieszoną i zamykamy sterownik.
-LIMIT_ODPOWIEDZI_S = 90
+RESPONSE_LIMIT_S = 90
 
 
-class BladPrzegladarki(Exception):
+class BrowserError(Exception):
     """Sterownik nie wystartował albo nie wykonał polecenia."""
 
 
 #: Najdłuższa ścieżka gniazda uniksowego (``sun_path`` ma 108 bajtów razem z zerem końcowym).
-LIMIT_SCIEZKI_GNIAZDA = 107
+SOCKET_PATH_LIMIT = 107
 #: Nazwa gniazda konta: 32 znaki szesnastkowe identyfikatora i rozszerzenie.
-DLUGOSC_NAZWY_GNIAZDA = 32 + len(".sock")
+SOCKET_NAMES_LENGTH = 32 + len(".sock")
 
-_ostrzezono_o_tmp = False
+_warned_of_tmp = False
 
 
-def katalog_sesji() -> Path:
+def session_directory() -> Path:
     """Katalog gniazd sesji przeglądarki, wspólny dla procesu API i serwera MCP zadania.
 
     Oba procesy muszą widzieć ten sam katalog: sterownik zakłada gniazdo w procesie serwera MCP
@@ -65,123 +65,130 @@ def katalog_sesji() -> Path:
     więc wspólny jest tylko ``TMPDIR`` z konfiguracji (katalog danych), a nie ``/tmp``.
     ``/tmp`` zostaje wyłącznie wtedy, gdy pełna ścieżka gniazda w ``TMPDIR`` przekroczyłaby limit.
     """
-    global _ostrzezono_o_tmp
-    baza = Path(tempfile.gettempdir()) / "nexus-przegladarka"
-    if len(str(baza)) + 1 + DLUGOSC_NAZWY_GNIAZDA > LIMIT_SCIEZKI_GNIAZDA:
-        if not _ostrzezono_o_tmp:
-            _ostrzezono_o_tmp = True
+    global _warned_of_tmp
+    database = Path(tempfile.gettempdir()) / "nexus-przegladarka"
+    if len(str(database)) + 1 + SOCKET_NAMES_LENGTH > SOCKET_PATH_LIMIT:
+        if not _warned_of_tmp:
+            _warned_of_tmp = True
             logger.warning(
                 "Katalog tymczasowy %s jest za długi na gniazdo sesji przeglądarki; używam /tmp. "
                 "Przy PrivateTmp podgląd na żywo nie zobaczy przeglądarki agenta.",
                 tempfile.gettempdir(),
             )
-        baza = Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
-    baza.mkdir(parents=True, exist_ok=True, mode=0o700)
-    return baza
+        database = Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
+    database.mkdir(parents=True, exist_ok=True, mode=0o700)
+    return database
 
 
-def gniazdo_konta(wlasciciel: uuid.UUID) -> Path:
+def account_socket(owner: uuid.UUID) -> Path:
     """Gniazdo sesji przeglądarki konta; istnieje tylko, gdy na koncie działa przeglądarka."""
-    return katalog_sesji() / f"{wlasciciel.hex}.sock"
+    return session_directory() / f"{owner.hex}.sock"
 
 
-def _wolny_port() -> int:
-    with socket.socket() as gniazdo:
-        gniazdo.bind(("127.0.0.1", 0))
-        return int(gniazdo.getsockname()[1])
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
 
 
 #: Zmienne ekranu, których przeglądarka bez okna nie dostaje. Chromium łączy się z podanym
 #: ekranem także w trybie bez okna, a przy zawieszonym wspólnym Xvfb przestaje renderować klatki:
 #: każde kliknięcie czeka wtedy do limitu czasu.
-ZMIENNE_EKRANU = frozenset({"DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"})
+SCREEN_VARIABLES = frozenset({"DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"})
 
 
-class Przegladarka:
+class Browser:
     """Uchwyt do procesu sterownika; jeden na proces serwera MCP (czyli na zadanie)."""
 
-    def __init__(self, wlasciciel: uuid.UUID | None = None) -> None:
-        self._wlasciciel = wlasciciel
-        self._proces: subprocess.Popen[str] | None = None
-        self._zamek = threading.Lock()
-        self._siec: Lacze | None = None
-        self._przekaznik: subprocess.Popen[bytes] | None = None
-        self._adres_posrednika = ""
+    def __init__(self, owner: uuid.UUID | None = None) -> None:
+        self._owner = owner
+        self._process: subprocess.Popen[str] | None = None
+        self._lock = threading.Lock()
+        self._network: Join | None = None
+        self._relay: subprocess.Popen[bytes] | None = None
+        self._proxy_address = ""
 
     @property
-    def wlasciciel(self) -> uuid.UUID:
+    def owner(self) -> uuid.UUID:
         """Konto sesji: jawne albo z ``NEXUS_OWNER_ID`` serwera MCP zadania."""
-        if self._wlasciciel is not None:
-            return self._wlasciciel
-        tekst = os.environ.get("NEXUS_OWNER_ID", "")
+        if self._owner is not None:
+            return self._owner
+        text = os.environ.get("NEXUS_OWNER_ID", "")
         try:
-            return uuid.UUID(tekst) if tekst else ADMIN_OWNER
+            return uuid.UUID(text) if text else ADMIN_OWNER
         except ValueError:
             return ADMIN_OWNER
 
-    def _srodowisko(self) -> dict[str, str]:
+    def _environment(self) -> dict[str, str]:
         return {
-            **{nazwa: wartosc for nazwa, wartosc in os.environ.items() if nazwa not in ZMIENNE_EKRANU},
+            **{name: value for name, value in os.environ.items() if name not in SCREEN_VARIABLES},
             "NODE_PATH": MODULY_NODE,
             "NEXUS_PLAYWRIGHT": f"{MODULY_NODE}/playwright",
-            "PLAYWRIGHT_BROWSERS_PATH": PRZEGLADARKI,
-            "NEXUS_GNIAZDO_NA_ZYWO": str(gniazdo_konta(self.wlasciciel)),
-            "NEXUS_PROXY_URL": self._adres_posrednika,
+            "PLAYWRIGHT_BROWSERS_PATH": BROWSER,
+            "NEXUS_LIVE_SOCKET": str(account_socket(self.owner)),
+            "NEXUS_PROXY_URL": self._proxy_address,
         }
 
-    def _uruchom_posrednika(self) -> None:
+    def _start_proxy(self) -> None:
         """Pośrednik sieci z kontrolą adresu i lokalny przekaźnik TCP dla Chromium (bez SOCKS5).
 
         Pośrednik nasłuchuje na gnieździe uniksowym, a Chromium łączy się przez TCP; most
         (``Lacze.PRZEKAZNIK``) stoi na losowym porcie pętli zwrotnej hosta.
         """
-        siec = Lacze()
+        network = Join()
         try:
-            siec.otworz()
-            port = _wolny_port()
+            network.open_()
+            port = _free_port()
             interpreter = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
-            przekaznik = subprocess.Popen(  # noqa: S603 - stałe argumenty, bez powłoki
-                [interpreter, "-I", "-S", str(siec.katalog / "przekaznik.py"), str(siec.gniazdo), str(port)],
+            relay = subprocess.Popen(  # noqa: S603 - stałe argumenty, bez powłoki
+                [
+                    interpreter,
+                    "-I",
+                    "-S",
+                    str(network.directory / "przekaznik.py"),
+                    str(network.sock),
+                    str(port),
+                ],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
         except BaseException:
-            siec.zamknij()
+            network.close()
             raise
-        self._siec, self._przekaznik = siec, przekaznik
-        koniec = time.monotonic() + 5
-        while time.monotonic() < koniec:
+        self._network, self._relay = network, relay
+        end = time.monotonic() + 5
+        while time.monotonic() < end:
             try:
                 with socket.create_connection(("127.0.0.1", port), timeout=0.2):
                     break
             except OSError:
                 time.sleep(0.05)
         else:
-            self._zwolnij_posrednika()
-            raise BladPrzegladarki("Nie udało się uruchomić pośrednika sieci przeglądarki.")
-        self._adres_posrednika = f"http://127.0.0.1:{port}"
+            self._release_proxy()
+            raise BrowserError("Nie udało się uruchomić pośrednika sieci przeglądarki.")
+        self._proxy_address = f"http://127.0.0.1:{port}"
 
-    def _zwolnij_posrednika(self) -> None:
-        przekaznik, self._przekaznik = self._przekaznik, None
-        siec, self._siec = self._siec, None
-        self._adres_posrednika = ""
-        if przekaznik is not None:
-            przekaznik.kill()
-            przekaznik.wait(timeout=5)
-        if siec is not None:
-            siec.zamknij()
+    def _release_proxy(self) -> None:
+        relay, self._relay = self._relay, None
+        network, self._network = self._network, None
+        self._proxy_address = ""
+        if relay is not None:
+            relay.kill()
+            relay.wait(timeout=5)
+        if network is not None:
+            network.close()
 
-    def _uruchom(self) -> subprocess.Popen[str]:
-        if not STEROWNIK.is_file():
-            raise BladPrzegladarki("Brak sterownika przeglądarki na serwerze.")
+    def _start(self) -> subprocess.Popen[str]:
+        if not DRIVER.is_file():
+            raise BrowserError("Brak sterownika przeglądarki na serwerze.")
         if not Path(NODE).exists():
-            raise BladPrzegladarki("Brak środowiska Node do uruchomienia przeglądarki.")
-        self._zwolnij_posrednika()  # po padzie poprzedniego sterownika stary pośrednik nie może zostać
-        self._uruchom_posrednika()
+            raise BrowserError("Brak środowiska Node do uruchomienia przeglądarki.")
+        self._release_proxy()  # po padzie poprzedniego sterownika stary pośrednik nie może zostać
+        self._start_proxy()
         try:
             return subprocess.Popen(  # noqa: S603 - stała ścieżka, bez powłoki
-                [NODE, str(STEROWNIK)],
+                [NODE, str(DRIVER)],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 # Strumień błędów nie jest czytany, więc rura by się zapełniła i zawiesiła sterownik.
@@ -189,95 +196,95 @@ class Przegladarka:
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                env=self._srodowisko(),
+                env=self._environment(),
                 cwd=MODULY_NODE,
             )
         except BaseException:
-            self._zwolnij_posrednika()
+            self._release_proxy()
             raise
 
-    def polecenie(self, dane: dict[str, Any]) -> dict[str, Any]:
+    def command(self, data: dict[str, Any]) -> dict[str, Any]:
         """Wysyła polecenie do sterownika i zwraca odpowiedź (stan karty albo błąd)."""
-        with self._zamek:
-            if self._proces is None or self._proces.poll() is not None:
-                self._proces = self._uruchom()
-            proces = self._proces
-            assert proces.stdin is not None and proces.stdout is not None
+        with self._lock:
+            if self._process is None or self._process.poll() is not None:
+                self._process = self._start()
+            process = self._process
+            assert process.stdin is not None and process.stdout is not None
             try:
-                proces.stdin.write(json.dumps(dane, ensure_ascii=False) + "\n")
-                proces.stdin.flush()
-            except (BrokenPipeError, ValueError) as blad:
-                self._zakoncz()
-                raise BladPrzegladarki("Przeglądarka przestała odpowiadać.") from blad
+                process.stdin.write(json.dumps(data, ensure_ascii=False) + "\n")
+                process.stdin.flush()
+            except (BrokenPipeError, ValueError) as error:
+                self._finish()
+                raise BrowserError("Przeglądarka przestała odpowiadać.") from error
 
-            wiersz = self._czytaj(proces)
+            row = self._read(process)
             try:
-                odpowiedz = json.loads(wiersz)
-            except ValueError as blad:
-                self._zakoncz()
-                raise BladPrzegladarki("Przeglądarka zwróciła nieczytelną odpowiedź.") from blad
-            if not odpowiedz.get("ok"):
-                raise BladPrzegladarki(str(odpowiedz.get("blad") or "Nie udało się wykonać działania."))
-            return odpowiedz
+                response = json.loads(row)
+            except ValueError as error:
+                self._finish()
+                raise BrowserError("Przeglądarka zwróciła nieczytelną odpowiedź.") from error
+            if not response.get("ok"):
+                raise BrowserError(str(response.get("error") or "Nie udało się wykonać działania."))
+            return response
 
-    def _czytaj(self, proces: subprocess.Popen[str]) -> str:
+    def _read(self, process: subprocess.Popen[str]) -> str:
         """Jeden wiersz odpowiedzi z limitem czasu (wątek, bo strumień nie ma timeoutu)."""
-        wynik: list[str] = []
+        result: list[str] = []
 
-        def pobierz() -> None:
-            assert proces.stdout is not None
-            wynik.append(proces.stdout.readline())
+        def fetch() -> None:
+            assert process.stdout is not None
+            result.append(process.stdout.readline())
 
-        watek = threading.Thread(target=pobierz, daemon=True)
+        watek = threading.Thread(target=fetch, daemon=True)
         watek.start()
-        watek.join(LIMIT_ODPOWIEDZI_S)
-        if watek.is_alive() or not wynik or not wynik[0]:
-            self._zakoncz()
-            raise BladPrzegladarki("Strona nie odpowiedziała w wyznaczonym czasie.")
-        return wynik[0]
+        watek.join(RESPONSE_LIMIT_S)
+        if watek.is_alive() or not result or not result[0]:
+            self._finish()
+            raise BrowserError("Strona nie odpowiedziała w wyznaczonym czasie.")
+        return result[0]
 
-    def _zakoncz(self, lagodnie: bool = False) -> None:
-        proces, self._proces = self._proces, None
-        if proces is None:
-            self._zwolnij_posrednika()
+    def _finish(self, gracefully: bool = False) -> None:
+        process, self._process = self._process, None
+        if process is None:
+            self._release_proxy()
             return
-        if lagodnie and proces.stdin is not None:
+        if gracefully and process.stdin is not None:
             # Koniec wejścia: sterownik sam zamyka Chromium, gniazdo sesji i kończy pracę.
             try:
-                proces.stdin.close()
-                proces.wait(timeout=5)
+                process.stdin.close()
+                process.wait(timeout=5)
             except (subprocess.TimeoutExpired, OSError, ValueError):
                 pass
-        if proces.poll() is None:
-            proces.kill()
+        if process.poll() is None:
+            process.kill()
         try:
-            proces.communicate(timeout=5)
+            process.communicate(timeout=5)
         except (subprocess.TimeoutExpired, ValueError, OSError):  # pragma: no cover - proces już nie żyje
             pass
-        self._zwolnij_posrednika()
-        self._usun_martwe_gniazdo()
+        self._release_proxy()
+        self._delete_dead_socket()
 
-    def _usun_martwe_gniazdo(self) -> None:
+    def _delete_dead_socket(self) -> None:
         """Gniazdo po zabitym sterowniku zostaje w katalogu; żywego (innej sesji konta) nie ruszamy."""
-        gniazdo = gniazdo_konta(self.wlasciciel)
-        if not gniazdo.exists():
+        sock = account_socket(self.owner)
+        if not sock.exists():
             return
-        with socket.socket(socket.AF_UNIX) as proba:
-            proba.settimeout(0.5)
+        with socket.socket(socket.AF_UNIX) as trial:
+            trial.settimeout(0.5)
             try:
-                proba.connect(str(gniazdo))
+                trial.connect(str(sock))
             except OSError:
-                gniazdo.unlink(missing_ok=True)
+                sock.unlink(missing_ok=True)
 
-    def zamknij(self) -> None:
+    def close(self) -> None:
         """Zamyka okno i kończy sterownik (wywoływane przy sprzątaniu po zadaniu)."""
-        with self._zamek:
-            self._zakoncz(lagodnie=True)
+        with self._lock:
+            self._finish(gracefully=True)
 
 
-_przegladarka = Przegladarka()
+_browser = Browser()
 
 
-def przegladarka() -> Przegladarka:
+def browser() -> Browser:
     """Przeglądarka tego procesu (jedna na zadanie)."""
-    return _przegladarka
+    return _browser

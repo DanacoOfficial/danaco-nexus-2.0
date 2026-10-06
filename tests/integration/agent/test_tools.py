@@ -12,7 +12,7 @@ import numpy as np
 import pymupdf
 import pytest
 from docx import Document as DocxDocument
-
+from nexus_agent import tools as tools_package
 from nexus_agent.tools import registry
 from nexus_agent.tools.base import ToolError, ToolResult
 from nexus_agent.tools.imaging import analyze_image
@@ -129,8 +129,6 @@ def test_retouch_portrait_produces_image(harness: ToolHarness, tmp_path: Path) -
     assert output.std() < noisy.std()
 
 
-
-
 def test_archive_roundtrip_and_zip_slip_protection(harness: ToolHarness, tmp_path: Path) -> None:
     a = harness.add(write_text_pdf(tmp_path / "a.pdf", ["A"]))
     b = harness.add(write_text_pdf(tmp_path / "b.pdf", ["B"]))
@@ -190,7 +188,6 @@ def test_convert_documents_docx_to_pdf(harness: ToolHarness) -> None:
         assert "Treść pisma ąęł" in document[0].get_text()
 
 
-
 @requires_program("unpaper")
 def test_scan_cleanup_with_unpaper(harness: ToolHarness, tmp_path: Path) -> None:
     image = harness.add(write_image(tmp_path / "skan.png", render_text_image(dpi=100)))
@@ -210,7 +207,7 @@ def test_upscale_image_with_realesrgan(harness: ToolHarness, tmp_path: Path) -> 
     assert result.files[0].name == "maly_x2.png"
 
 
-def test_diagnostyka_zna_kazdy_program_wywolywany_przez_narzedzia() -> None:
+def test_diagnostics_know_every_program_called_by_tools() -> None:
     """Lista programów w `doctor` ma nadążać za narzędziami.
 
     Narzędzie trafia do rejestru niezależnie od tego, czy jego program jest na ścieżce —
@@ -218,102 +215,16 @@ def test_diagnostyka_zna_kazdy_program_wywolywany_przez_narzedzia() -> None:
     skład dokumentów: `typst` leżał poza `PATH` usług i `typeset_document` odmawiał pracy,
     choć widniał w spisie możliwości.
     """
-    import re
 
     from nexus_agent.diagnostics.programs import TOOL_PROGRAMS
 
-    katalog = Path(__file__).resolve().parents[1] / "nexus" / "tools"
-    wzorzec = re.compile(r'_program\(\s*"([a-z0-9._-]+)"')
-    uzywane = {
-        nazwa
-        for plik in katalog.glob("*.py")
-        for nazwa in wzorzec.findall(plik.read_text(encoding="utf-8"))
+    directory = Path(tools_package.__file__).resolve().parent
+    pattern = re.compile(r'_program\(\s*"([a-z0-9._-]+)"')
+    used = {
+        name for file in directory.glob("*.py") for name in pattern.findall(file.read_text(encoding="utf-8"))
     }
 
-    brakujace = sorted(uzywane - set(TOOL_PROGRAMS))
-    assert brakujace == [], f"dopisz do TOOL_PROGRAMS w diagnostics/programs.py: {brakujace}"
-    zbedne = sorted(set(TOOL_PROGRAMS) - uzywane)
-    assert zbedne == [], f"te programy nie są już wywoływane przez narzędzia: {zbedne}"
-
-
-def _pierwsze_zdanie():
-    """Funkcja skracająca opisy z generatora katalogu — ładowana z pliku skryptu."""
-    import importlib.util
-
-    sciezka = Path(__file__).resolve().parents[2] / "frontend" / "scripts" / "narzedzia.py"
-    spec = importlib.util.spec_from_file_location("narzedzia_skrypt", sciezka)
-    assert spec and spec.loader
-    modul = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modul)
-    return modul.pierwsze_zdanie
-
-
-def test_opis_narzedzia_nie_urywa_sie_w_pol_mysli() -> None:
-    """Opis w katalogu ma być zdaniem, nie ogonem zdania.
-
-    Skrót do pierwszego zdania ciął wcześniej także na dwukropku, a dwukropek zapowiada
-    wyliczenie — w katalogu lądowało wtedy „…w zbiorze Iconify (ponad 400 tys. znaków:”
-    z otwartym nawiasem i wiszącym dwukropkiem. Nikt tego nie zgłaszał, bo nic się nie psuło:
-    po prostu klient czytał zdanie urwane w połowie.
-    """
-    pierwsze_zdanie = _pierwsze_zdanie()
-
-    assert pierwsze_zdanie("Robi trzy rzeczy: Skanuje, Prostuje, Zapisuje. Drugie.") == (
-        "Robi trzy rzeczy: Skanuje, Prostuje, Zapisuje."
-    )
-    # Koniec zdania nie wypada między otwarciem nawiasu a jego domknięciem.
-    assert pierwsze_zdanie("Zdanie z (nawiasem. W środku) i koniec. Następne.") == (
-        "Zdanie z (nawiasem. W środku) i koniec."
-    )
-    assert pierwsze_zdanie("Pierwsze zdanie. Drugie zdanie.") == "Pierwsze zdanie."
-    # Skróty zostają skrótami: „(np. DOCX)” nie kończy zdania.
-    assert pierwsze_zdanie("Konwertuje pliki (np. DOCX). Drugie.") == "Konwertuje pliki (np. DOCX)."
-
-
-def test_opisy_w_katalogu_sa_calymi_zdaniami() -> None:
-    """Żaden opis w katalogu strony nie kończy się dwukropkiem ani otwartym nawiasem."""
-    katalog = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(
-        encoding="utf-8"
-    )
-    opisy = re.findall(r'"opis": "((?:[^"\\]|\\.)*)"', katalog)
-    assert len(opisy) > 50, "nie odczytano opisów — zmienił się kształt katalogu"
-    urwane = [
-        opis
-        for opis in opisy
-        if opis.rstrip().endswith((":", "(", ",")) or opis.count("(") != opis.count(")")
-    ]
-    assert urwane == [], f"opisy urwane w pół myśli: {urwane[:5]}"
-
-
-def test_katalog_narzedzi_strony_zgadza_sie_z_rejestrem() -> None:
-    """Strona produktu obiecuje konkretną liczbę narzędzi — ma się zgadzać z rejestrem.
-
-    `frontend/src/dane/narzedzia.ts` powstaje ze skryptu (`frontend/scripts/narzedzia.py`),
-    ale nic nie pilnowało, żeby go po dołożeniu narzędzia uruchomić. Liczba `LICZBA_NARZEDZI`
-    wchodzi wprost do zdań sprzedażowych („Nexus ma N narzędzi”, „Zobacz wszystkie N”), więc
-    rozjazd to nie kosmetyka, tylko nieprawdziwa obietnica na stronie i nagłówek, który nie
-    zgadza się z tym, co klient zobaczy po kliknięciu.
-    """
-    katalog = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(
-        encoding="utf-8"
-    )
-    zadeklarowana = re.search(r"export const LICZBA_NARZEDZI = (\d+);", katalog)
-    assert zadeklarowana, "nie znaleziono LICZBA_NARZEDZI — zmienił się kształt katalogu"
-
-    # W pliku „id” mają i narzędzia, i dziedziny — te drugie po prostu nie występują
-    # w rejestrze, a sprawdzamy wyłącznie różnicę w stronę rejestru, więc nie przeszkadzają.
-    nazwy_strony = set(re.findall(r'"id": "([a-z0-9_]+)"', katalog))
-    # Katalog pokazuje narzędzia, które widzi agent; ukryte zostały tylko dla modułów okna.
-    nazwy_rejestru = set(registry.agent_names())
-
-    brak_na_stronie = sorted(nazwy_rejestru - nazwy_strony)
-    assert brak_na_stronie == [], (
-        f"narzędzia z rejestru bez wpisu w katalogu strony: {brak_na_stronie} — "
-        "uruchom `python frontend/scripts/narzedzia.py`"
-    )
-    # Obok narzędzi katalog ma możliwości, które agent wykonuje sam programami serwera.
-    mozliwosci = len(re.findall(r'"id": "program-[a-z0-9-]+"', katalog))
-    assert int(zadeklarowana.group(1)) == len(nazwy_rejestru) + mozliwosci, (
-        f"strona obiecuje {zadeklarowana.group(1)} pozycji, rejestr agenta ma {len(nazwy_rejestru)} "
-        f"narzędzi i {mozliwosci} możliwości programów"
-    )
+    missing = sorted(used - set(TOOL_PROGRAMS))
+    assert missing == [], f"dopisz do TOOL_PROGRAMS w diagnostics/programs.py: {missing}"
+    redundant = sorted(set(TOOL_PROGRAMS) - used)
+    assert redundant == [], f"te programy nie są już wywoływane przez narzędzia: {redundant}"

@@ -19,7 +19,7 @@ class PendingAction(Base):
     ``status``: ``pending``, ``done``, ``cancelled`` albo ``failed``.
     """
 
-    __tablename__ = "biuro_oczekujace"
+    __tablename__ = "pending_actions"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     kind: Mapped[str] = mapped_column(String(30), index=True)

@@ -29,122 +29,122 @@ from pydantic import Field
 
 from nexus_agent.engine.code_workspaces import (
     WorkspaceError,
+    assign_project,
     existing_project,
     project_dir,
-    przypisz_projekt,
     valid_project_name,
 )
-from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.programs.paths import program_path
 from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
 #: Katalog szablonów aplikacji. Ze zmiennej otoczenia, żeby instalacja na innym serwerze
 #: nie wymagała zmiany kodu.
-SZABLONY = sciezka_programu("web", "kit", "apps", nadpisanie=os.environ.get("NEXUS_SZABLONY_APLIKACJI"))
+TEMPLATES = program_path("web", "kit", "apps", override=os.environ.get("NEXUS_SZABLONY_APLIKACJI"))
 #: Kolekcja szablonów otwartych. Część z nich to nie witryny, tylko gotowe aplikacje
 #: (panele, dashboardy) — leżały tam od początku, ale narzędzie ich nie widziało, więc
 #: agent miał do dyspozycji dwa szablony zamiast kilkudziesięciu.
-KOLEKCJA = sciezka_programu("web", "kolekcja", nadpisanie=os.environ.get("NEXUS_KOLEKCJA_WWW"))
+COLLECTION = program_path("web", "kolekcja", override=os.environ.get("NEXUS_KOLEKCJA_WWW"))
 #: Po tych określeniach w polu ``charakter`` poznajemy w kolekcji aplikację, a nie witrynę.
-CHARAKTER_APLIKACJI = frozenset({"aplikacja", "panel"})
-OPIS_SZABLONU = "danaco-szablon.json"
+APP_CHARACTER = frozenset({"aplikacja", "panel"})
+TEMPLATE_DESCRIPTION = "danaco-szablon.json"
 #: Czego nie kopiujemy do projektu użytkownika: paczki, wyniki budowy i historia gita autora.
-POMIJANE_KATALOGI = frozenset(
+SKIPPED_DIRECTORIES = frozenset(
     {"node_modules", ".git", ".next", "dist", "build", ".turbo", ".cache", ".vercel", "out"}
 )
 #: Ile plików wolno przenieść. Szablon z tysiącami plików to prawie na pewno szablon
 #: z wynikiem budowy w środku — lepiej powiedzieć to wprost niż zapchać dysk konta.
-MAKS_PLIKOW = 4000
-NAZWA = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}")
+MAX_FILES = 4000
+NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}")
 
 
-def _czytaj_json(plik: Path) -> dict[str, Any]:
+def _read_json(file: Path) -> dict[str, Any]:
     try:
-        dane = json.loads(plik.read_text(encoding="utf-8"))
+        data = json.loads(file.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return dane if isinstance(dane, dict) else {}
+    return data if isinstance(data, dict) else {}
 
 
-def _wlasne() -> list[dict[str, Any]]:
+def _own() -> list[dict[str, Any]]:
     """Aplikacje zestawu Danaco — katalog z ``danaco-szablon.json`` w środku."""
-    if not SZABLONY.is_dir():
+    if not TEMPLATES.is_dir():
         return []
-    wynik: list[dict[str, Any]] = []
-    for katalog in sorted(SZABLONY.iterdir()):
-        if not katalog.is_dir() or katalog.name.startswith("."):
+    result: list[dict[str, Any]] = []
+    for directory in sorted(TEMPLATES.iterdir()):
+        if not directory.is_dir() or directory.name.startswith("."):
             continue
-        opis = _czytaj_json(katalog / OPIS_SZABLONU)
-        if not opis:
+        description = _read_json(directory / TEMPLATE_DESCRIPTION)
+        if not description:
             continue
-        wynik.append(
+        result.append(
             {
-                "id": str(opis.get("szablon") or katalog.name),
-                "opis": str(opis.get("opis") or "")[:400],
-                "marka": opis.get("marka") or "",
+                "id": str(description.get("szablon") or directory.name),
+                "opis": str(description.get("opis") or "")[:400],
+                "marka": description.get("marka") or "",
                 "licencja": "własny zestaw Danaco",
-                "stos": opis.get("stos") or [],
-                "dev": opis.get("dev") or "",
-                "build": opis.get("build") or "",
-                "pliki_marki": opis.get("pliki_marki") or [],
-                "tokeny": opis.get("tokeny") or "",
-                "plikow": _ile_plikow(katalog),
+                "stos": description.get("stos") or [],
+                "dev": description.get("dev") or "",
+                "build": description.get("build") or "",
+                "pliki_marki": description.get("pliki_marki") or [],
+                "tokeny": description.get("tokeny") or "",
+                "plikow": _file_count(directory),
                 "zrodlo_szablonu": "danaco",
             }
         )
-    return wynik
+    return result
 
 
-def _z_kolekcji() -> list[dict[str, Any]]:
+def _from_collection() -> list[dict[str, Any]]:
     """Aplikacje i panele z kolekcji szablonów otwartych (katalog ``zrodlo/``)."""
-    korzen = KOLEKCJA / "szablony"
-    if not korzen.is_dir():
+    root = COLLECTION / "szablony"
+    if not root.is_dir():
         return []
-    wynik: list[dict[str, Any]] = []
-    for meta in sorted(korzen.glob("*/meta.json")):
-        opis = _czytaj_json(meta)
-        if not CHARAKTER_APLIKACJI & set(opis.get("charakter") or []):
+    result: list[dict[str, Any]] = []
+    for meta in sorted(root.glob("*/meta.json")):
+        description = _read_json(meta)
+        if not APP_CHARACTER & set(description.get("charakter") or []):
             continue
-        zrodlo = meta.parent / "zrodlo"
-        if not zrodlo.is_dir():
+        source = meta.parent / "zrodlo"
+        if not source.is_dir():
             continue
-        wynik.append(
+        result.append(
             {
-                "id": str(opis.get("id") or meta.parent.name),
-                "opis": str(opis.get("opis") or "")[:400],
+                "id": str(description.get("id") or meta.parent.name),
+                "opis": str(description.get("opis") or "")[:400],
                 "marka": "",
-                "licencja": opis.get("licencja") or "",
-                "stos": opis.get("stos") or [],
+                "licencja": description.get("licencja") or "",
+                "stos": description.get("stos") or [],
                 "dev": "",
                 "build": "",
                 "pliki_marki": [],
                 "tokeny": "",
-                "plikow": _ile_plikow(zrodlo),
+                "plikow": _file_count(source),
                 "zrodlo_szablonu": "kolekcja",
-                "zrodlo_www": opis.get("zrodlo") or "",
+                "zrodlo_www": description.get("zrodlo") or "",
             }
         )
-    return wynik
+    return result
 
 
-def _szablony() -> list[dict[str, Any]]:
+def _templates() -> list[dict[str, Any]]:
     """Wszystkie szablony aplikacji: zestaw Danaco i aplikacje z kolekcji otwartej."""
-    return _wlasne() + _z_kolekcji()
+    return _own() + _from_collection()
 
 
-def _ile_plikow(katalog: Path) -> int:
+def _file_count(directory: Path) -> int:
     ile = 0
-    for sciezka in katalog.rglob("*"):
-        if sciezka.is_file() and not _pomijany(sciezka.relative_to(katalog)):
+    for path in directory.rglob("*"):
+        if path.is_file() and not _skipped(path.relative_to(directory)):
             ile += 1
     return ile
 
 
-def _pomijany(wzgledna: Path) -> bool:
-    return any(czesc in POMIJANE_KATALOGI for czesc in wzgledna.parts)
+def _skipped(relative: Path) -> bool:
+    return any(part in SKIPPED_DIRECTORIES for part in relative.parts)
 
 
-class WykazAplikacjiInput(ToolInput):
-    szukaj: str = Field(
+class AppListInput(ToolInput):
+    search: str = Field(
         default="",
         max_length=60,
         description=(
@@ -165,62 +165,62 @@ Vue, Next, Nuxt, Astro, Bootstrap i Tailwindzie. Sprawdź ten spis, zanim zaczni
 aplikację od zera: przebranie gotowego szablonu w markę użytkownika jest szybsze i daje lepszy
 wynik niż kod pisany od podstaw. Pole `stos` mówi, na czym stoi szablon, `licencja` — na jakich
 warunkach wolno go użyć. Wybraną pozycję zakłada app_from_template.""",
-    WykazAplikacjiInput,
+    AppListInput,
 )
-def app_templates(ctx: ToolContext, args: WykazAplikacjiInput) -> ToolResult:
-    wszystkie = _szablony()
-    if not wszystkie:
+def app_templates(ctx: ToolContext, args: AppListInput) -> ToolResult:
+    all_ = _templates()
+    if not all_:
         raise ToolError("Szablony aplikacji nie są zainstalowane na tym serwerze.")
-    igla = args.szukaj.strip().lower()
-    pasujace = [
+    needle = args.search.strip().lower()
+    matching = [
         s
-        for s in wszystkie
-        if not igla
-        or igla in f"{s['id']} {s['opis']} {s['marka']} {' '.join(map(str, s['stos']))}".lower()
+        for s in all_
+        if not needle
+        or needle in f"{s['id']} {s['opis']} {s['marka']} {' '.join(map(str, s['stos']))}".lower()
     ]
     # Pełny spis z opisami to kilkanaście tysięcy znaków w jednej odpowiedzi — tyle kontekstu
     # nie jest potrzebne, żeby wybrać szablon. Liczba wszystkich zostaje w wyniku.
-    wycinek = (pasujace or wszystkie)[: args.limit]
-    ogolem = len(pasujace or wszystkie)
-    podsumowanie = f"Szablony aplikacji: {len(wycinek)} z {ogolem}"
-    if ogolem > len(wycinek):
-        podsumowanie += " (zaweź spis polem `szukaj` albo podnieś `limit`)"
+    cutout = (matching or all_)[: args.limit]
+    total = len(matching or all_)
+    summary = f"Szablony aplikacji: {len(cutout)} z {total}"
+    if total > len(cutout):
+        summary += " (zaweź spis polem `szukaj` albo podnieś `limit`)"
     return ToolResult(
-        {"szablony": wycinek, "pasujacych": ogolem, "wszystkich": len(wszystkie)},
-        podsumowanie + ".",
+        {"szablony": cutout, "pasujacych": total, "wszystkich": len(all_)},
+        summary + ".",
     )
 
 
-def _katalog_szablonu(nazwa: str) -> tuple[Path, dict[str, Any]]:
+def _template_directory(name: str) -> tuple[Path, dict[str, Any]]:
     """Katalog z plikami szablonu i jego opis — z zestawu Danaco albo z kolekcji otwartej.
 
     Ścieżka jest rozwiązywana wyłącznie wewnątrz katalogu, w którym szablon ma prawo leżeć;
     „..” i dowiązania odpadają razem z resztą.
     """
-    wlasny = (SZABLONY / nazwa).resolve()
-    if SZABLONY.is_dir() and SZABLONY.resolve() in wlasny.parents and wlasny.is_dir():
-        opis = _czytaj_json(wlasny / OPIS_SZABLONU)
-        if not opis:
-            raise ToolError(f"Katalog {nazwa!r} nie jest szablonem aplikacji (brak {OPIS_SZABLONU}).")
-        return wlasny, opis
+    own = (TEMPLATES / name).resolve()
+    if TEMPLATES.is_dir() and TEMPLATES.resolve() in own.parents and own.is_dir():
+        description = _read_json(own / TEMPLATE_DESCRIPTION)
+        if not description:
+            raise ToolError(f"Katalog {name!r} nie jest szablonem aplikacji (brak {TEMPLATE_DESCRIPTION}).")
+        return own, description
 
-    korzen = KOLEKCJA / "szablony"
-    pozycja = (korzen / nazwa).resolve()
-    if korzen.is_dir() and korzen.resolve() in pozycja.parents and (pozycja / "zrodlo").is_dir():
-        opis = _czytaj_json(pozycja / "meta.json")
-        if not CHARAKTER_APLIKACJI & set(opis.get("charakter") or []):
+    root = COLLECTION / "szablony"
+    position = (root / name).resolve()
+    if root.is_dir() and root.resolve() in position.parents and (position / "zrodlo").is_dir():
+        description = _read_json(position / "meta.json")
+        if not APP_CHARACTER & set(description.get("charakter") or []):
             raise ToolError(
-                f"Szablon {nazwa!r} z kolekcji to witryna, nie aplikacja — stronę z niego układasz "
+                f"Szablon {name!r} z kolekcji to witryna, nie aplikacja — stronę z niego układasz "
                 "przez run_program z parametrem strona."
             )
-        return pozycja / "zrodlo", opis
+        return position / "zrodlo", description
 
-    raise ToolError(f"Nie ma szablonu aplikacji {nazwa!r}. Spis daje app_templates.")
+    raise ToolError(f"Nie ma szablonu aplikacji {name!r}. Spis daje app_templates.")
 
 
-class ZSzablonuAplikacjiInput(ToolInput):
-    szablon: str = Field(description="Identyfikator szablonu z app_templates (pole `id`).", max_length=80)
-    projekt: str = Field(
+class FromAppTemplateInput(ToolInput):
+    template: str = Field(description="Identyfikator szablonu z app_templates (pole `id`).", max_length=80)
+    project: str = Field(
         description="Nazwa nowego projektu w module Kod (litery, cyfry, kropka, podkreślnik, myślnik).",
         max_length=80,
     )
@@ -230,80 +230,76 @@ class ZSzablonuAplikacjiInput(ToolInput):
     "app_from_template",
     """Zakłada nowy projekt z gotowego szablonu aplikacji i otwiera go w module Kod.
 Spis szablonów daje app_templates.""",
-    ZSzablonuAplikacjiInput,
+    FromAppTemplateInput,
 )
-def app_from_template(ctx: ToolContext, args: ZSzablonuAplikacjiInput) -> ToolResult:
-    nazwa = args.szablon.strip()
-    if not NAZWA.fullmatch(nazwa):
+def app_from_template(ctx: ToolContext, args: FromAppTemplateInput) -> ToolResult:
+    name = args.template.strip()
+    if not NAME.fullmatch(name):
         raise ToolError("Nieprawidłowy identyfikator szablonu.")
-    zrodlo, opis = _katalog_szablonu(nazwa)
+    source, description = _template_directory(name)
 
-    if not valid_project_name(args.projekt):
+    if not valid_project_name(args.project):
         raise ToolError("Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik).")
-    if existing_project(ctx.settings, args.projekt, ctx.owner_id) is not None:
-        raise ToolError(f"Projekt „{args.projekt}” już istnieje — wybierz inną nazwę.")
+    if existing_project(ctx.settings, args.project, ctx.owner_id) is not None:
+        raise ToolError(f"Projekt „{args.project}” już istnieje — wybierz inną nazwę.")
     try:
-        cel = project_dir(ctx.settings, args.projekt, ctx.owner_id)
-    except WorkspaceError as blad:
-        raise ToolError(str(blad)) from blad
+        target = project_dir(ctx.settings, args.project, ctx.owner_id)
+    except WorkspaceError as error:
+        raise ToolError(str(error)) from error
 
-    pliki = [
-        p
-        for p in sorted(zrodlo.rglob("*"))
-        if p.is_file() and not _pomijany(p.relative_to(zrodlo))
-    ]
-    if len(pliki) > MAKS_PLIKOW:
+    files = [p for p in sorted(source.rglob("*")) if p.is_file() and not _skipped(p.relative_to(source))]
+    if len(files) > MAX_FILES:
         raise ToolError(
-            f"Szablon {nazwa!r} ma {len(pliki)} plików (limit {MAKS_PLIKOW}). "
+            f"Szablon {name!r} ma {len(files)} plików (limit {MAX_FILES}). "
             "Wygląda na szablon z wynikiem budowy w środku — zgłoś to administratorowi."
         )
 
-    ctx.progress(f"Zakładam projekt „{args.projekt}” z szablonu {nazwa}…")
-    cel.mkdir(parents=True, exist_ok=True)
-    bajty = 0
+    ctx.progress(f"Zakładam projekt „{args.project}” z szablonu {name}…")
+    target.mkdir(parents=True, exist_ok=True)
+    bytes_ = 0
     try:
-        for plik in pliki:
+        for file in files:
             ctx.check_cancelled()
-            docelowy = cel / plik.relative_to(zrodlo)
-            docelowy.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(plik, docelowy)
-            bajty += plik.stat().st_size
+            destination = target / file.relative_to(source)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(file, destination)
+            bytes_ += file.stat().st_size
     except BaseException:
         # Projekt w połowie skopiowany jest gorszy niż jego brak: nie ma właściciela,
         # więc w module Kod nie widać go nawet po to, żeby go usunąć.
-        shutil.rmtree(cel, ignore_errors=True)
+        shutil.rmtree(target, ignore_errors=True)
         raise
-    przypisz_projekt(ctx.settings, args.projekt, ctx.owner_id)
+    assign_project(ctx.settings, args.project, ctx.owner_id)
 
-    dane = {
-        "projekt": args.projekt,
-        "szablon": nazwa,
-        "pliki": len(pliki),
-        "rozmiar_kb": round(bajty / 1024, 1),
-        "marka_szablonu": opis.get("marka") or "",
-        "pliki_marki": opis.get("pliki_marki") or [],
-        "tokeny": opis.get("tokeny") or "",
-        "dev": opis.get("dev") or "",
-        "build": opis.get("build") or "",
-        "licencja": opis.get("licencja") or "",
-        "zrodlo_www": opis.get("zrodlo") or "",
-        "stos": opis.get("stos") or [],
+    data = {
+        "projekt": args.project,
+        "szablon": name,
+        "pliki": len(files),
+        "rozmiar_kb": round(bytes_ / 1024, 1),
+        "marka_szablonu": description.get("marka") or "",
+        "pliki_marki": description.get("pliki_marki") or [],
+        "tokeny": description.get("tokeny") or "",
+        "dev": description.get("dev") or "",
+        "build": description.get("build") or "",
+        "licencja": description.get("licencja") or "",
+        "zrodlo_www": description.get("zrodlo") or "",
+        "stos": description.get("stos") or [],
     }
-    licencja = f" Licencja szablonu: {dane['licencja']}." if dane["licencja"] else ""
-    if dane["pliki_marki"]:
-        wskazowka = "Markę podmień w plikach z pola `pliki_marki` i w tokenach z pola `tokeny`."
+    license_ = f" Licencja szablonu: {data['licencja']}." if data["licencja"] else ""
+    if data["pliki_marki"]:
+        hint = "Markę podmień w plikach z pola `pliki_marki` i w tokenach z pola `tokeny`."
     else:
         # Szablony z kolekcji otwartej nie mają mapy marki — trzeba ją znaleźć w projekcie.
-        dane["marka_do_znalezienia"] = True
-        wskazowka = (
+        data["marka_do_znalezienia"] = True
+        hint = (
             "Ten szablon nie ma mapy marki: znajdź w projekcie nazwę i barwy autora "
             "(zacznij od `package.json`, `README`, plików `*.config.*` i arkuszy stylów) "
             "i podmień je na dane użytkownika, zanim mu cokolwiek pokażesz."
         )
     return ToolResult(
-        dane,
-        f"Projekt „{args.projekt}” założony z szablonu {nazwa}: {len(pliki)} plików.{licencja} "
-        f"Otwórz go w module Kod. {wskazowka}",
+        data,
+        f"Projekt „{args.project}” założony z szablonu {name}: {len(files)} plików.{license_} "
+        f"Otwórz go w module Kod. {hint}",
     )
 
 

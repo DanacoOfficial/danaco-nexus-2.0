@@ -5,7 +5,6 @@ from __future__ import annotations
 import uuid
 
 from fastapi import FastAPI, HTTPException, Request, status
-
 from nexus_agent.account_services import AccountServices
 from nexus_agent.config import Settings
 from nexus_agent.db import Database

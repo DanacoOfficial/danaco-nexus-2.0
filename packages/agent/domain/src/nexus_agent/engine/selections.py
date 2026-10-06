@@ -21,113 +21,113 @@ from pathlib import Path
 from typing import Any
 
 #: Jak długo prośba czeka na człowieka, zanim agent dostanie „brak odpowiedzi”.
-DOMYSLNY_CZAS_S = 600
+DEFAULT_TIME_S = 600
 #: Najwięcej punktów jednego rodzaju — więcej nie poprawia maski, a zapycha polecenie.
-MAX_PUNKTOW = 40
+MAX_POINTS = 40
 
 
-class BladZaznaczenia(Exception):
+class SelectionError(Exception):
     """Prośba nie istnieje, należy do innego konta albo odpowiedź jest niepoprawna."""
 
 
-def katalog(data_dir: Path) -> Path:
-    sciezka = data_dir / "zaznaczenia"
-    sciezka.mkdir(parents=True, exist_ok=True)
-    return sciezka
+def directory(data_dir: Path) -> Path:
+    path = data_dir / "zaznaczenia"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
 
 
-def _zapisz(cel: Path, dane: dict[str, Any]) -> None:
-    uchwyt, tymczasowy = tempfile.mkstemp(dir=cel.parent, prefix=".", suffix=".json")
-    with os.fdopen(uchwyt, "w", encoding="utf-8") as plik:
-        json.dump(dane, plik, ensure_ascii=False)
-    os.replace(tymczasowy, cel)
+def _save(target: Path, data: dict[str, Any]) -> None:
+    handle, temporary = tempfile.mkstemp(dir=target.parent, prefix=".", suffix=".json")
+    with os.fdopen(handle, "w", encoding="utf-8") as file:
+        json.dump(data, file, ensure_ascii=False)
+    os.replace(temporary, target)
 
 
-def _czytaj(sciezka: Path) -> dict[str, Any] | None:
+def _read(path: Path) -> dict[str, Any] | None:
     try:
-        dane = json.loads(sciezka.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    return dane if isinstance(dane, dict) else None
+    return data if isinstance(data, dict) else None
 
 
-def utworz(data_dir: Path, **pola: Any) -> dict[str, Any]:
+def create(data_dir: Path, **fields: Any) -> dict[str, Any]:
     """Nowa prośba o zaznaczenie; zwraca ją razem z identyfikatorem."""
-    prosba = {"id": uuid.uuid4().hex, "utworzono": time.time(), **pola}
-    _zapisz(katalog(data_dir) / f"{prosba['id']}.prosba.json", prosba)
-    return prosba
+    request = {"id": uuid.uuid4().hex, "utworzono": time.time(), **fields}
+    _save(directory(data_dir) / f"{request['id']}.prosba.json", request)
+    return request
 
 
-def prosba(data_dir: Path, identyfikator: str) -> dict[str, Any]:
-    if not identyfikator.isalnum() or len(identyfikator) > 64:
-        raise BladZaznaczenia("Nie ma takiej prośby o zaznaczenie.")
-    dane = _czytaj(katalog(data_dir) / f"{identyfikator}.prosba.json")
-    if dane is None:
-        raise BladZaznaczenia("Nie ma takiej prośby o zaznaczenie.")
-    return dane
+def request(data_dir: Path, identifier: str) -> dict[str, Any]:
+    if not identifier.isalnum() or len(identifier) > 64:
+        raise SelectionError("Nie ma takiej prośby o zaznaczenie.")
+    data = _read(directory(data_dir) / f"{identifier}.prosba.json")
+    if data is None:
+        raise SelectionError("Nie ma takiej prośby o zaznaczenie.")
+    return data
 
 
-def _punkty(wartosc: Any, szerokosc: int, wysokosc: int, nazwa: str) -> list[list[int]]:
-    if not isinstance(wartosc, list) or len(wartosc) > MAX_PUNKTOW:
-        raise BladZaznaczenia(f"{nazwa}: najwyżej {MAX_PUNKTOW} punktów.")
-    wynik = []
-    for punkt in wartosc:
-        if not (isinstance(punkt, list | tuple) and len(punkt) == 2):
-            raise BladZaznaczenia(f"{nazwa}: punkt to para [x, y].")
-        x, y = (int(round(float(v))) for v in punkt)
-        if not (0 <= x < szerokosc and 0 <= y < wysokosc):
-            raise BladZaznaczenia(f"{nazwa}: punkt ({x}, {y}) leży poza obrazem {szerokosc}×{wysokosc}.")
-        wynik.append([x, y])
-    return wynik
+def _points(value: Any, width: int, height: int, name: str) -> list[list[int]]:
+    if not isinstance(value, list) or len(value) > MAX_POINTS:
+        raise SelectionError(f"{name}: najwyżej {MAX_POINTS} punktów.")
+    result = []
+    for point in value:
+        if not (isinstance(point, list | tuple) and len(point) == 2):
+            raise SelectionError(f"{name}: punkt to para [x, y].")
+        x, y = (int(round(float(v))) for v in point)
+        if not (0 <= x < width and 0 <= y < height):
+            raise SelectionError(f"{name}: punkt ({x}, {y}) leży poza obrazem {width}×{height}.")
+        result.append([x, y])
+    return result
 
 
-def odpowiedz(
+def response(
     data_dir: Path,
-    identyfikator: str,
-    wlasciciel: uuid.UUID,
-    punkty: Any,
-    pominiete: Any,
+    identifier: str,
+    owner: uuid.UUID,
+    points: Any,
+    skipped: Any,
     ramka: Any,
-    anuluj: bool = False,
+    cancel: bool = False,
 ) -> dict[str, Any]:
     """Zapisuje odpowiedź człowieka; współrzędne w pikselach oryginału, sprawdzone z wymiarami."""
-    dane = prosba(data_dir, identyfikator)
-    if str(dane.get("wlasciciel")) != str(wlasciciel):
-        raise BladZaznaczenia("Nie ma takiej prośby o zaznaczenie.")
-    if anuluj:
-        wynik: dict[str, Any] = {"anulowano": True}
+    data = request(data_dir, identifier)
+    if str(data.get("wlasciciel")) != str(owner):
+        raise SelectionError("Nie ma takiej prośby o zaznaczenie.")
+    if cancel:
+        result: dict[str, Any] = {"anulowano": True}
     else:
-        szerokosc, wysokosc = int(dane["szerokosc"]), int(dane["wysokosc"])
-        wynik = {
+        width, height = int(data["szerokosc"]), int(data["wysokosc"])
+        result = {
             "anulowano": False,
-            "punkty": _punkty(punkty or [], szerokosc, wysokosc, "Obiekt"),
-            "pominiete": _punkty(pominiete or [], szerokosc, wysokosc, "Pominięte"),
+            "punkty": _points(points or [], width, height, "Obiekt"),
+            "pominiete": _points(skipped or [], width, height, "Pominięte"),
             "ramka": None,
         }
         if ramka:
             if not (isinstance(ramka, list | tuple) and len(ramka) == 4):
-                raise BladZaznaczenia("Ramka to cztery liczby: x0, y0, x1, y1.")
+                raise SelectionError("Ramka to cztery liczby: x0, y0, x1, y1.")
             x0, y0, x1, y1 = (int(round(float(v))) for v in ramka)
-            x0, x1 = sorted((max(0, min(x0, szerokosc - 1)), max(0, min(x1, szerokosc - 1))))
-            y0, y1 = sorted((max(0, min(y0, wysokosc - 1)), max(0, min(y1, wysokosc - 1))))
+            x0, x1 = sorted((max(0, min(x0, width - 1)), max(0, min(x1, width - 1))))
+            y0, y1 = sorted((max(0, min(y0, height - 1)), max(0, min(y1, height - 1))))
             if x1 - x0 < 2 or y1 - y0 < 2:
-                raise BladZaznaczenia("Ramka jest za mała.")
-            wynik["ramka"] = [x0, y0, x1, y1]
-        if not (wynik["punkty"] or wynik["ramka"]):
-            raise BladZaznaczenia("Kliknij obiekt albo narysuj wokół niego ramkę.")
-    _zapisz(katalog(data_dir) / f"{identyfikator}.odpowiedz.json", {**wynik, "czas": time.time()})
-    return wynik
+                raise SelectionError("Ramka jest za mała.")
+            result["ramka"] = [x0, y0, x1, y1]
+        if not (result["punkty"] or result["ramka"]):
+            raise SelectionError("Kliknij obiekt albo narysuj wokół niego ramkę.")
+    _save(directory(data_dir) / f"{identifier}.odpowiedz.json", {**result, "czas": time.time()})
+    return result
 
 
-def czekaj(data_dir: Path, identyfikator: str, anulowane: Any, limit_s: float) -> dict[str, Any] | None:
+def wait(data_dir: Path, identifier: str, cancelled: Any, limit_s: float) -> dict[str, Any] | None:
     """Czeka na odpowiedź; ``None`` po czasie. ``anulowane()`` przerywa czekanie (zatrzymanie zadania)."""
-    sciezka = katalog(data_dir) / f"{identyfikator}.odpowiedz.json"
-    termin = time.monotonic() + limit_s
-    while time.monotonic() < termin:
-        dane = _czytaj(sciezka)
-        if dane is not None:
-            return dane
-        if anulowane():
+    path = directory(data_dir) / f"{identifier}.odpowiedz.json"
+    deadline = time.monotonic() + limit_s
+    while time.monotonic() < deadline:
+        data = _read(path)
+        if data is not None:
+            return data
+        if cancelled():
             return None
         time.sleep(0.5)
     return None

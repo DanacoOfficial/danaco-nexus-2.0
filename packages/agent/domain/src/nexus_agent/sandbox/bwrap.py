@@ -50,10 +50,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.programs.paths import program_path
 
 if TYPE_CHECKING:
-    from nexus_agent.sandbox.network_proxy import Lacze
+    from nexus_agent.sandbox.network_proxy import Join
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +64,7 @@ ETC = Path("/etc")
 #: ``ssh``, ``sudoers``, ``cron*``, ``postgresql``, ``environment``…) w piaskownicy nie istnieje.
 #: Z ``danaco`` wchodzi wyłącznie podkatalog ``klucze``. Wykaz dozwolonych, nie zasłanianych: nowy
 #: katalog konfiguracji usługi na serwerze nie wycieka sam z siebie. Nieobecne wpisy są pomijane.
-ETC_DOZWOLONE = (
+ALLOWED_ETC_PATHS = (
     # Konsolidator i rozwiązywanie nazw.
     "ld.so.cache",
     "ld.so.conf",
@@ -137,7 +137,7 @@ ETC_DOZWOLONE = (
 )
 PRLIMIT = "/usr/bin/prlimit"
 #: Nazwa hosta w piaskownicy: prawdziwa nazwa serwera zostaje za progiem.
-NAZWA_HOSTA = "nexus"
+HOST_NAME = "nexus"
 # ``/bin``, ``/lib`` itd. są na tym systemie dowiązaniami do ``/usr`` – odtwarzamy je.
 SYSTEM_LINKS = (
     ("usr/bin", "/bin"),
@@ -165,7 +165,7 @@ TOOLCHAIN = Path("/danaco/programy")
 # i ``modele`` (wagi) nie są przeszukiwane.
 
 #: Nazwy plików, które zawsze są danymi logowania.
-SEKRETY_NAZWY = frozenset(
+SECRET_NAMES = frozenset(
     {
         ".git-credentials",
         ".netrc",
@@ -182,18 +182,18 @@ SEKRETY_NAZWY = frozenset(
     }
 )
 #: ``*.env`` i ``.env.*`` są konfiguracją z kluczami — poza konfiguracją samego narzędzia go.
-SEKRETY_ENV_WYJATKI = frozenset({"go.env"})
+SECRETS_ENV_EXCEPTIONS = frozenset({"go.env"})
 #: Wzory konfiguracji bez wartości (kopiowane do projektów na start) zostają widoczne.
-SEKRETY_WZORY = (".example", ".sample", ".template", ".dist", ".schema")
+SECRETS_PATTERNS = (".example", ".sample", ".template", ".dist", ".schema")
 #: ``.npmrc`` zasłaniany tylko z danymi logowania do rejestru.
-NPMRC_LOGOWANIE = re.compile(r"_auth(?:token)?\s*=|_password\s*=|:username\s*=", re.IGNORECASE)
+LOGIN_NPMRC = re.compile(r"_auth(?:token)?\s*=|_password\s*=|:username\s*=", re.IGNORECASE)
 #: Przeszukiwanie łańcucha: głębokość katalogów, katalogi pomijane i ważność wyniku. Limitu czasu nie ma:
 #: przeszukanie urwane w połowie zostawiałoby pliki z sekretami bez zasłony (pomiar: ok. 0,3 s).
-SEKRETY_GLEBOKOSC = 6
-SEKRETY_POMIJANE = frozenset({"node_modules", ".git", "__pycache__", "site-packages", "dist-packages"})
+SECRETS_DEPTH = 6
+SECRETS_SKIPPED = frozenset({"node_modules", ".git", "__pycache__", "site-packages", "dist-packages"})
 #: Katalogi pierwszego poziomu łańcucha bez sekretów do zasłonięcia (patrz wyżej).
-SEKRETY_POMIJANE_KORZEN = frozenset({"zasoby", "modele"})
-SEKRETY_WAZNOSC_S = 600.0
+SECRETS_SKIPPED_ROOT = frozenset({"zasoby", "modele"})
+SECRETS_VALIDITY_S = 600.0
 # Katalog z konfiguracją DNS systemd-resolved (``/etc/resolv.conf`` prowadzi do niego).
 DNS_RUNTIME = Path("/run/systemd/resolve")
 
@@ -204,7 +204,7 @@ DNS_RUNTIME = Path("/run/systemd/resolve")
 #: wewnętrznych. Program uruchomiony w piaskownicy (``python``, ``node``, ``make``) czyta
 #: je jednym wywołaniem — to wyciek, choć samych plików z sekretami i tak nie widać.
 #: Dlatego środowisko jest budowane od zera: tylko to, bez czego programy nie ruszą.
-ZMIENNE_DOZWOLONE = (
+ALLOWED_ENV_VARS = (
     "PATH",
     "HOME",
     "LANG",
@@ -217,18 +217,18 @@ ZMIENNE_DOZWOLONE = (
 )
 
 
-def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dict[str, str]:
+def srodowisko(extra: dict[str, str] | None = None, *, home: str = "") -> dict[str, str]:
     """Środowisko procesu w piaskownicy: wykaz dozwolonych zmiennych plus to, co podano.
 
     Buduje od zera, a nie odejmuje od ``os.environ`` — wykaz odejmowany trzeba by
     uzupełniać przy każdej nowej zmiennej, a zapomnienie kończy się wyciekiem.
     """
-    czyste = {nazwa: os.environ[nazwa] for nazwa in ZMIENNE_DOZWOLONE if nazwa in os.environ}
-    czyste.setdefault("PATH", "/danaco/programy/bin:/usr/local/bin:/usr/bin:/bin")
-    if dom:
-        czyste["HOME"] = dom
-        czyste["TMPDIR"] = dom
-    return {**czyste, **(dodatkowe or {})}
+    clean = {name: os.environ[name] for name in ALLOWED_ENV_VARS if name in os.environ}
+    clean.setdefault("PATH", "/danaco/programy/bin:/usr/local/bin:/usr/bin:/bin")
+    if home:
+        clean["HOME"] = home
+        clean["TMPDIR"] = home
+    return {**clean, **(extra or {})}
 
 
 # --- środowisko programów serwera ----------------------------------------------------------
@@ -240,10 +240,10 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
 # file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
 
 #: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
-SRODOWISKO_SYSTEMU = Path("/etc/environment")
+SYSTEM_ENVIRONMENT = Path("/etc/environment")
 #: Zmienne ``/etc/environment`` wskazujące katalogi, do których program pisze → podkatalog
 #: katalogu domowego uruchomienia. Podmieniane tylko wtedy, gdy ``/etc/environment`` je ustawia.
-DO_ZAPISU = {
+TO_WRITE = {
     "CARGO_HOME": ".cargo",
     "UV_CACHE_DIR": ".cache/uv",
     "BUN_INSTALL": ".bun",
@@ -256,44 +256,44 @@ DO_ZAPISU = {
 #: Zależności budów → podkatalog pamięci budów (``srodowisko_programow(pamiec=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
 #: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``, ``/danaco/cache/gradle``).
-ZALEZNOSCI_BUDOW = {
+BUILD_DEPENDENCIES = {
     "GRADLE_USER_HOME": "gradle",
     "PNPM_CONFIG_STORE_DIR": "pnpm/store",
     "PNPM_CONFIG_CACHE_DIR": "pnpm/cache",
     "npm_config_cache": "npm",
 }
 #: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
-PAMIEC_SERWERA = Path("/danaco/cache")
+SERVER_MEMORY = Path("/danaco/cache")
 #: Pamięci kont serwera (``admin``, ``agent``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
 #: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
 #: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą.
-PAMIEC_KONT = PAMIEC_SERWERA / "konta"
+ACCOUNT_MEMORY = SERVER_MEMORY / "konta"
 #: Wspólne repozytorium Mavena: ogon tylko do odczytu (``maven.repo.local.tail``, Maven 3.9) —
 #: zależność, która tam jest, nie jest pobierana drugi raz; nowa trafia do repozytorium prywatnego.
-MAVEN_OGON = PAMIEC_SERWERA / "maven"
+MAVEN_TAIL = SERVER_MEMORY / "maven"
 #: Pamięci bibliotek (numba w librosie, matplotlib) — zawsze u siebie.
-PAMIECI_BIBLIOTEK = {"NUMBA_CACHE_DIR": ".cache/numba", "MPLCONFIGDIR": ".cache/matplotlib"}
+LIBRARY_MEMORY = {"NUMBA_CACHE_DIR": ".cache/numba", "MPLCONFIGDIR": ".cache/matplotlib"}
 
 
-def srodowisko_systemu() -> dict[str, str]:
+def system_environment() -> dict[str, str]:
     """Zmienne z ``/etc/environment`` bez niczego, co wygląda na sekret."""
-    zmienne: dict[str, str] = {}
+    variables: dict[str, str] = {}
     try:
-        wiersze = SRODOWISKO_SYSTEMU.read_text(encoding="utf-8").splitlines()
+        rows = SYSTEM_ENVIRONMENT.read_text(encoding="utf-8").splitlines()
     except OSError:
-        return zmienne
-    for wiersz in wiersze:
-        nazwa, znak, wartosc = wiersz.strip().removeprefix("export ").partition("=")
-        nazwa = nazwa.strip()
-        if not znak or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", nazwa):
+        return variables
+    for row in rows:
+        name, char, value = row.strip().removeprefix("export ").partition("=")
+        name = name.strip()
+        if not char or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", name):
             continue
-        if re.search(r"TOKEN|KEY|SECRET|PASS", nazwa):
+        if re.search(r"TOKEN|KEY|SECRET|PASS", name):
             continue
-        zmienne[nazwa] = wartosc.strip().strip("\"'")
-    return zmienne
+        variables[name] = value.strip().strip("\"'")
+    return variables
 
 
-def srodowisko_programow(dom: Path, *, pamiec: Path | None = None) -> dict[str, str]:
+def program_environment(home: Path, *, memory: Path | None = None) -> dict[str, str]:
     """Zmienne ``/etc/environment`` dla programów w piaskownicy, z zapisem poza łańcuchem narzędzi.
 
     ``dom`` to katalog domowy uruchomienia (zapisywalny w piaskownicy); ``pamiec`` — trwała
@@ -301,17 +301,17 @@ def srodowisko_programow(dom: Path, *, pamiec: Path | None = None) -> dict[str, 
     zależności lądują w ``dom``. ``PATH`` zostaje z ``/etc/environment``; wywołujący, który
     składa własną ścieżkę programów, nadpisuje ją.
     """
-    zmienne = srodowisko_systemu()
-    for nazwa, podkatalog in DO_ZAPISU.items():
-        if nazwa in zmienne:
-            zmienne[nazwa] = str(dom / podkatalog)
-    baza = pamiec or dom / ".cache" / "budowy"
-    for nazwa, podkatalog in ZALEZNOSCI_BUDOW.items():
-        zmienne[nazwa] = str(baza / podkatalog)
-    zmienne["MAVEN_OPTS"] = f"-Dmaven.repo.local={baza / 'maven'} -Dmaven.repo.local.tail={MAVEN_OGON}"
-    for nazwa, podkatalog in PAMIECI_BIBLIOTEK.items():
-        zmienne[nazwa] = str(dom / podkatalog)
-    return zmienne
+    variables = system_environment()
+    for name, subdirectory in TO_WRITE.items():
+        if name in variables:
+            variables[name] = str(home / subdirectory)
+    database = memory or home / ".cache" / "budowy"
+    for name, subdirectory in BUILD_DEPENDENCIES.items():
+        variables[name] = str(database / subdirectory)
+    variables["MAVEN_OPTS"] = f"-Dmaven.repo.local={database / 'maven'} -Dmaven.repo.local.tail={MAVEN_TAIL}"
+    for name, subdirectory in LIBRARY_MEMORY.items():
+        variables[name] = str(home / subdirectory)
+    return variables
 
 
 #: Trwała pamięć zależności budów (Gradle, pnpm, npm, Maven), osobna dla każdego konta, w katalogu
@@ -319,53 +319,53 @@ def srodowisko_programow(dom: Path, *, pamiec: Path | None = None) -> dict[str, 
 #: zadania znika razem z nim; bez tej pamięci każda budowa pobierałaby wszystko od nowa (audyt zapisu
 #: programów, N3). Wspólnej między kontami nie ma: zależność podłożona przez jedno konto trafiałaby
 #: do budów innych. Znika z danymi konta (``usuwanie_konta``).
-PAMIEC_BUDOW = "budowy-kont"
+BUILD_MEMORY = "budowy-kont"
 #: Pamięć konta większa niż limit jest czyszczona w całości przed uruchomieniem; rozmiar liczony
 #: najwyżej raz na ``PAMIEC_BUDOW_SPRAWDZENIE_S``.
-PAMIEC_BUDOW_LIMIT_B = 6 * 1024**3
-PAMIEC_BUDOW_SPRAWDZENIE_S = 3600.0
-ZNACZNIK_ROZMIARU = ".rozmiar-sprawdzony"
+BUILD_MEMORY_LIMIT_B = 6 * 1024**3
+BUILD_MEMORY_CHECK_S = 3600.0
+SIZE_MARKER = ".rozmiar-sprawdzony"
 
 
-def katalog_pamieci_budow(pamiec_nexusa: Path, konto: object) -> Path:
+def build_memory_directory(nexus_memory: Path, account: object) -> Path:
     """Katalog trwałej pamięci budów konta (bez zakładania)."""
-    return pamiec_nexusa / PAMIEC_BUDOW / str(konto)
+    return nexus_memory / BUILD_MEMORY / str(account)
 
 
-def pamiec_budow(pamiec_nexusa: Path, konto: object) -> Path:
+def build_memory(nexus_memory: Path, account: object) -> Path:
     """Trwała pamięć zależności budów konta: zakłada ją (``0700``) i pilnuje limitu rozmiaru.
 
     Rozmiar liczony bez wchodzenia w dowiązania (program w piaskownicy mógł je założyć); po
     przekroczeniu ``PAMIEC_BUDOW_LIMIT_B`` pamięć znika w całości — następna budowa pobiera
     zależności od nowa.
     """
-    katalog = katalog_pamieci_budow(pamiec_nexusa, konto)
-    znacznik = katalog / ZNACZNIK_ROZMIARU
+    directory = build_memory_directory(nexus_memory, account)
+    marker = directory / SIZE_MARKER
     try:
-        if time.time() - znacznik.stat().st_mtime < PAMIEC_BUDOW_SPRAWDZENIE_S:
-            return katalog
+        if time.time() - marker.stat().st_mtime < BUILD_MEMORY_CHECK_S:
+            return directory
     except OSError:
         pass
-    if katalog.is_dir() and _rozmiar(katalog) > PAMIEC_BUDOW_LIMIT_B:
-        shutil.rmtree(katalog, ignore_errors=True)
-    katalog.mkdir(mode=0o700, parents=True, exist_ok=True)
-    znacznik.touch()
-    return katalog
+    if directory.is_dir() and _size(directory) > BUILD_MEMORY_LIMIT_B:
+        shutil.rmtree(directory, ignore_errors=True)
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    marker.touch()
+    return directory
 
 
-def _rozmiar(katalog: Path) -> int:
+def _size(directory: Path) -> int:
     """Suma rozmiarów plików w drzewie, bez wchodzenia w dowiązania."""
-    razem = 0
-    for sciezka, _katalogi, pliki in os.walk(katalog):
-        for nazwa in pliki:
+    together = 0
+    for path, _directories, files in os.walk(directory):
+        for name in files:
             try:
-                razem += os.lstat(os.path.join(sciezka, nazwa)).st_size
+                together += os.lstat(os.path.join(path, name)).st_size
             except OSError:
                 continue
-    return razem
+    return together
 
 
-def ustawienia_gradle(katalog: Path) -> None:
+def gradle_settings(directory: Path) -> None:
     """``gradle.properties`` z przekaźnikiem sieci w ``GRADLE_USER_HOME`` (wrapper i demon Gradle).
 
     Zakłada plik tylko wtedy, gdy go nie ma — zmiany użytkownika zostają. Katalog bywa trwały
@@ -373,41 +373,41 @@ def ustawienia_gradle(katalog: Path) -> None:
     z ``O_NOFOLLOW``: podłożone dowiązanie nie skieruje go poza katalog. Rodzic katalogu
     (pamięć konta albo katalog domowy zadania) zakłada serwer.
     """
-    from nexus_agent.sandbox.network_proxy import WLASCIWOSCI_JAVY
+    from nexus_agent.sandbox.network_proxy import JAVA_PROPERTIES
 
-    katalog.parent.mkdir(parents=True, exist_ok=True)
-    rodzic = os.open(katalog.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    parent = os.open(directory.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         try:
-            os.mkdir(katalog.name, 0o700, dir_fd=rodzic)
+            os.mkdir(directory.name, 0o700, dir_fd=parent)
         except FileExistsError:
             pass
         try:
-            gradle = os.open(katalog.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=rodzic)
+            gradle = os.open(directory.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
         except OSError:
             return  # dowiązanie albo plik w miejscu katalogu — nic nie zapisujemy
         try:
-            flagi = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
-            plik = os.open("gradle.properties", flagi, 0o644, dir_fd=gradle)
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+            file = os.open("gradle.properties", flags, 0o644, dir_fd=gradle)
         except OSError:
             return
         finally:
             os.close(gradle)
     finally:
-        os.close(rodzic)
-    with os.fdopen(plik, "w", encoding="utf-8") as strumien:
-        strumien.write("# Przekaźnik sieci piaskownicy Nexusa (wrapper i demon Gradle).\n")
-        strumien.writelines(f"systemProp.{nazwa}={wartosc}\n" for nazwa, wartosc in WLASCIWOSCI_JAVY.items())
+        os.close(parent)
+    with os.fdopen(file, "w", encoding="utf-8") as stream:
+        stream.write("# Przekaźnik sieci piaskownicy Nexusa (wrapper i demon Gradle).\n")
+        stream.writelines(f"systemProp.{name}={value}\n" for name, value in JAVA_PROPERTIES.items())
 
 
-def bazelrc(pamiec: Path | None) -> str:
+def bazelrc(memory: Path | None) -> str:
     """Treść ``~/.bazelrc`` uruchomienia: katalog wyjściowy Bazela poza projektem.
 
     Domyślny (``~/.cache/bazel``) leży w katalogu domowym uruchomienia, a ten — wewnątrz katalogu
     roboczego albo projektu, i Bazel odmawia budowy („The repo contents cache … is inside the main
     repo”). W pamięci budów konta, a bez niej w ``/tmp`` piaskownicy.
     """
-    return f"startup --output_user_root={pamiec / 'bazel' if pamiec else '/tmp/bazel'}\n"
+    return f"startup --output_user_root={memory / 'bazel' if memory else '/tmp/bazel'}\n"
 
 
 # --- programy piszące we własnej instalacji ------------------------------------------------
@@ -432,28 +432,28 @@ def bazelrc(pamiec: Path | None) -> str:
 # ``bwrap`` jest zabroniony (AppArmor ``unpriv_bwrap``), więc nakładki ``bin/`` widzą punkt już
 # zapisywalny i uruchamiają program wprost.
 
-_FLUTTER = sciezka_programu("flutter")
-_WTYCZKA_GRADLE = _FLUTTER / "packages" / "flutter_tools" / "gradle"
-_LIGHTHOUSE_TMP = sciezka_programu("node", "lib", "node_modules", "lighthouse", ".tmp")
+_FLUTTER = program_path("flutter")
+_GRADLE_PLUGIN = _FLUTTER / "packages" / "flutter_tools" / "gradle"
+_LIGHTHOUSE_TMP = program_path("node", "lib", "node_modules", "lighthouse", ".tmp")
 #: Plik albo katalog programu → nazwa miejsca zapisu w katalogu zadania. Plik: podpięcie pustego
 #: pliku; katalog: warstwa overlay. Punkty muszą istnieć w programie (zakłada je instalacja).
-ZAPIS_SDK = (
+SDK_WRITE = (
     (_FLUTTER / "bin" / "cache" / "lockfile", "flutter.lockfile"),
-    (_WTYCZKA_GRADLE, "flutter-gradle"),
+    (_GRADLE_PLUGIN, "flutter-gradle"),
     (_LIGHTHOUSE_TMP, "lighthouse-tmp"),
 )
 
 
 @dataclass(frozen=True)
-class Nakladka:
+class Overlay:
     """Warstwa overlay nad katalogiem programu: ``cel`` (dolna, tylko do odczytu), ``gora`` i ``praca``."""
 
-    cel: Path
+    target: Path
     gora: Path
-    praca: Path
+    work: Path
 
 
-def zapis_sdk(katalog: Path) -> tuple[tuple[Path, Path] | Nakladka, ...]:
+def sdk_write(directory: Path) -> tuple[tuple[Path, Path] | Overlay, ...]:
     """Miejsca zapisu programów w ``katalog`` — dla ``polecenie(pliki=…)``.
 
     Nic nie jest kopiowane: plik blokady jest pusty, a warstwy overlay mają puste katalogi ``gora``
@@ -462,33 +462,33 @@ def zapis_sdk(katalog: Path) -> tuple[tuple[Path, Path] | Nakladka, ...]:
     roboczy poza piaskownicą, a dowiązanie podłożone w katalogu z prawem zapisu skierowałoby zapis
     poza niego. Punkty, których w łańcuchu nie ma (serwer bez Fluttera, CI), są pomijane.
     """
-    miejsca: list[tuple[Path, Path] | Nakladka] = []
-    for cel, nazwa in ZAPIS_SDK:
-        miejsce = katalog / nazwa
-        if cel.is_file():
+    place: list[tuple[Path, Path] | Overlay] = []
+    for target, name in SDK_WRITE:
+        miejsce = directory / name
+        if target.is_file():
             miejsce.touch()
-            miejsca.append((miejsce, cel))
-        elif cel.is_dir():
+            place.append((miejsce, target))
+        elif target.is_dir():
             (miejsce / "gora").mkdir(parents=True)
             (miejsce / "praca").mkdir()
-            miejsca.append(Nakladka(cel=cel, gora=miejsce / "gora", praca=miejsce / "praca"))
-    return tuple(miejsca)
+            place.append(Overlay(target=target, gora=miejsce / "gora", work=miejsce / "praca"))
+    return tuple(place)
 
 
-def usun_drzewo(sciezka: Path) -> None:
+def delete_tree(path: Path) -> None:
     """``shutil.rmtree`` także dla katalogu roboczego warstwy overlay.
 
     Jądro zakłada w katalogu roboczym overlay (``Nakladka.praca``) podkatalog ``work`` z prawami
     000; ``rmtree`` nie wejdzie do niego i zostawiłby całe drzewo zadania. Katalogi bez prawa
     odczytu (własne konta) dostają je przed usunięciem.
     """
-    for korzen, katalogi, _pliki in os.walk(sciezka):
-        for nazwa in katalogi:
-            pelna = os.path.join(korzen, nazwa)
-            if not os.path.islink(pelna) and not os.access(pelna, os.R_OK | os.W_OK | os.X_OK):
+    for root, directories, _files in os.walk(path):
+        for name in directories:
+            full = os.path.join(root, name)
+            if not os.path.islink(full) and not os.access(full, os.R_OK | os.W_OK | os.X_OK):
                 with contextlib.suppress(OSError):
-                    os.chmod(pelna, 0o700)
-    shutil.rmtree(sciezka, ignore_errors=True)
+                    os.chmod(full, 0o700)
+    shutil.rmtree(path, ignore_errors=True)
 
 
 #: Chrome nie uruchamia w piaskownicy własnej piaskownicy: wewnątrz ``bwrap`` jądro nie pozwala
@@ -497,10 +497,10 @@ def usun_drzewo(sciezka: Path) -> None:
 #: z ``--no-sandbox``), a Chrome dostaje tę flagę z nakładki w katalogu uruchomienia, wskazanej
 #: zmiennymi, z których biorą przeglądarkę puppeteer, marp, lighthouse i Flutter.
 CHROME = TOOLCHAIN / "bin" / "chrome"
-ZMIENNE_CHROME = ("PUPPETEER_EXECUTABLE_PATH", "CHROME_PATH", "CHROME_EXECUTABLE", "CHROME_BIN")
+CHROME_VARIABLES = ("PUPPETEER_EXECUTABLE_PATH", "CHROME_PATH", "CHROME_EXECUTABLE", "CHROME_BIN")
 
 
-def nakladka_chrome(katalog: Path) -> dict[str, str]:
+def chrome_overlay(directory: Path) -> dict[str, str]:
     """Zakłada ``katalog/chrome`` (Chrome z ``--no-sandbox``) i zwraca zmienne, które go wskazują.
 
     ``katalog`` musi być widoczny w piaskownicy pod tą samą ścieżką i świeży (zasady jak w
@@ -508,14 +508,14 @@ def nakladka_chrome(katalog: Path) -> dict[str, str]:
     """
     if not CHROME.exists():
         return {}
-    katalog.mkdir(parents=True, exist_ok=True)
-    nakladka = katalog / "chrome"
-    nakladka.write_text(f'#!/bin/sh\nexec {CHROME} --no-sandbox "$@"\n', encoding="utf-8")
-    nakladka.chmod(0o755)
-    return dict.fromkeys(ZMIENNE_CHROME, str(nakladka))
+    directory.mkdir(parents=True, exist_ok=True)
+    overlay = directory / "chrome"
+    overlay.write_text(f'#!/bin/sh\nexec {CHROME} --no-sandbox "$@"\n', encoding="utf-8")
+    overlay.chmod(0o755)
+    return dict.fromkeys(CHROME_VARIABLES, str(overlay))
 
 
-def srodowisko_bwrap() -> dict[str, str]:
+def bwrap_environment() -> dict[str, str]:
     """Środowisko samego procesu ``bwrap``.
 
     ``--clearenv`` czyści środowisko programu, ale nie procesu ``bwrap``, który w piaskownicy
@@ -525,127 +525,125 @@ def srodowisko_bwrap() -> dict[str, str]:
     return {"PATH": "/usr/bin:/bin"}
 
 
-def znajdz_bwrap() -> str:
+def find_bwrap() -> str:
     """Ścieżka do ``bwrap`` albo pusty napis, gdy program nie jest zainstalowany."""
     return shutil.which("bwrap") or ""
 
 
 @functools.cache
-def dostepna() -> bool:
+def available() -> bool:
     """Czy piaskownica działa na tym systemie (``bwrap`` uruchamia proces testowy)."""
-    program = znajdz_bwrap()
+    program = find_bwrap()
     if not program:
         return False
     try:
         # Bez ``--share-net``, jak domyślna piaskownica: sprawdzenie obejmuje własną przestrzeń sieciową.
-        sprawdzenie = [program, "--unshare-all", "--ro-bind", "/usr", "/usr"]
-        for cel, dowiazanie in SYSTEM_LINKS:
-            if Path(dowiazanie).is_symlink():
-                sprawdzenie += ["--symlink", cel, dowiazanie]
-        wynik = subprocess.run(  # noqa: S603 - stała lista argumentów
-            [*sprawdzenie, "--", "/usr/bin/true"],
+        check = [program, "--unshare-all", "--ro-bind", "/usr", "/usr"]
+        for target, symlink in SYSTEM_LINKS:
+            if Path(symlink).is_symlink():
+                check += ["--symlink", target, symlink]
+        result = subprocess.run(  # noqa: S603 - stała lista argumentów
+            [*check, "--", "/usr/bin/true"],
             capture_output=True,
             timeout=20,
             check=False,
         )
     except (OSError, subprocess.SubprocessError):
         return False
-    if wynik.returncode != 0:
-        logger.warning("bwrap nie działa na tym systemie: %s", wynik.stderr.decode("utf-8", "replace")[:200])
-    return wynik.returncode == 0
+    if result.returncode != 0:
+        logger.warning("bwrap nie działa na tym systemie: %s", result.stderr.decode("utf-8", "replace")[:200])
+    return result.returncode == 0
 
 
-def _npmrc_z_logowaniem(sciezka: Path) -> bool:
+def _npmrc_with_login(path: Path) -> bool:
     try:
-        tresc = sciezka.read_bytes()[:65_536].decode("utf-8", "replace")
+        content = path.read_bytes()[:65_536].decode("utf-8", "replace")
     except OSError:
         # Plik, którego konto usługi nie przeczyta, i tak jest dla agenta pusty.
         return True
-    return bool(NPMRC_LOGOWANIE.search(tresc))
+    return bool(LOGIN_NPMRC.search(content))
 
 
-def _sekret_po_nazwie(nazwa: str) -> bool | None:
+def _secret_after_name(name: str) -> bool | None:
     """Rozstrzygnięcie po samej nazwie pliku; ``None`` — o ``.npmrc`` rozstrzyga treść."""
-    nazwa = nazwa.lower()
-    if nazwa in SEKRETY_NAZWY:
+    name = name.lower()
+    if name in SECRET_NAMES:
         return True
-    if nazwa.endswith(SEKRETY_WZORY):
+    if name.endswith(SECRETS_PATTERNS):
         return False
-    if (nazwa.endswith(".env") and nazwa not in SEKRETY_ENV_WYJATKI) or nazwa.startswith(".env."):
+    if (name.endswith(".env") and name not in SECRETS_ENV_EXCEPTIONS) or name.startswith(".env."):
         return True
-    return None if nazwa == ".npmrc" else False
+    return None if name == ".npmrc" else False
 
 
-def plik_sekretu(sciezka: Path) -> bool:
+def secret_file(path: Path) -> bool:
     """Czy plik łańcucha narzędzi jest sekretem do zasłonięcia (wzorce wyżej)."""
-    po_nazwie = _sekret_po_nazwie(sciezka.name)
-    return _npmrc_z_logowaniem(sciezka) if po_nazwie is None else po_nazwie
+    after_name = _secret_after_name(path.name)
+    return _npmrc_with_login(path) if after_name is None else after_name
 
 
-def _szukaj_sekretow(korzen: Path) -> tuple[Path, ...]:
+def _search_secret(root: Path) -> tuple[Path, ...]:
     """Zwykłe pliki z sekretami w łańcuchu (bez dowiązań), z limitem głębokości.
 
     Nazwę sprawdza przed wywołaniami systemowymi: kandydatów jest kilkadziesiąt na ponad sto tysięcy
     plików, a ``stat`` każdego pliku na zimnej pamięci dysku był głównym kosztem przeszukania.
     """
     start = time.monotonic()
-    znalezione: list[Path] = []
-    for katalog, podkatalogi, pliki in os.walk(korzen):
-        miejsce = Path(katalog)
-        glebokosc = len(miejsce.relative_to(korzen).parts)
-        pomijane = SEKRETY_POMIJANE | SEKRETY_POMIJANE_KORZEN if glebokosc == 0 else SEKRETY_POMIJANE
-        podkatalogi[:] = (
-            [] if glebokosc >= SEKRETY_GLEBOKOSC else [n for n in podkatalogi if n not in pomijane]
-        )
-        for nazwa in pliki:
-            if _sekret_po_nazwie(nazwa) is False:
+    found: list[Path] = []
+    for directory, subdirectories, files in os.walk(root):
+        miejsce = Path(directory)
+        depth = len(miejsce.relative_to(root).parts)
+        skipped = SECRETS_SKIPPED | SECRETS_SKIPPED_ROOT if depth == 0 else SECRETS_SKIPPED
+        subdirectories[:] = [] if depth >= SECRETS_DEPTH else [n for n in subdirectories if n not in skipped]
+        for name in files:
+            if _secret_after_name(name) is False:
                 continue
-            sciezka = miejsce / nazwa
+            path = miejsce / name
             try:
-                if not sciezka.is_symlink() and sciezka.is_file() and plik_sekretu(sciezka):
-                    znalezione.append(sciezka)
+                if not path.is_symlink() and path.is_file() and secret_file(path):
+                    found.append(path)
             except OSError:
                 # Pliku, którego konto usługi nie sprawdzi (katalog bez prawa przejścia), nie przeczyta
                 # ono też w piaskownicy — jeden taki plik nie może wywrócić całego przeszukania.
                 continue
     logger.info(
         "Piaskownica: %d plików z sekretami w %s zasłoniętych (przeszukanie %.1f s).",
-        len(znalezione),
-        korzen,
+        len(found),
+        root,
         time.monotonic() - start,
     )
-    return tuple(sorted(znalezione))
+    return tuple(sorted(found))
 
 
-_sekrety: dict[Path, tuple[float, tuple[Path, ...]]] = {}
-_sekrety_odswiezane: set[Path] = set()
-_blokada_sekretow = threading.Lock()
+_secrets: dict[Path, tuple[float, tuple[Path, ...]]] = {}
+_refreshed_secrets: set[Path] = set()
+_secret_lock = threading.Lock()
 #: Lista sekretów łańcucha przekazana przez workera serwerowi MCP (nowy proces na każde połączenie
 #: CLI) — bez niej pierwsze ``run_program`` każdej sesji przeszukiwałoby łańcuch od nowa. Zmienna,
 #: a nie plik: katalogi zadania są w piaskownicy CLI do zapisu.
-ZMIENNA_SEKRETOW = "NEXUS_SEKRETY_LANCUCHA"
+SECRET_VARIABLE = "NEXUS_SEKRETY_LANCUCHA"
 #: Pierwsze przeszukanie łańcucha idzie raz: równoległe wywołania czekają na jego wynik.
-_pierwsze_przeszukanie = threading.Lock()
+_first_search = threading.Lock()
 
 
-def _odswiez_sekrety(korzen: Path) -> tuple[Path, ...]:
+def _refresh_secrets(root: Path) -> tuple[Path, ...]:
     """Przeszukanie i zapis listy. Błąd przeszukania nie zapisuje niczego (dawniej pusta lista na
     ``SEKRETY_WAZNOSC_S`` — piaskownica bez zasłon): pierwsze wywołanie zgłasza go dalej, więc
     polecenie piaskownicy nie powstaje, a odświeżenie w tle zostawia poprzednią, pełną listę."""
     try:
-        lista = _szukaj_sekretow(korzen)
+        list_ = _search_secret(root)
     except BaseException:
-        with _blokada_sekretow:
-            _sekrety_odswiezane.discard(korzen)
-        logger.exception("Piaskownica: nie udało się przeszukać %s — lista sekretów bez zmian.", korzen)
+        with _secret_lock:
+            _refreshed_secrets.discard(root)
+        logger.exception("Piaskownica: nie udało się przeszukać %s — lista sekretów bez zmian.", root)
         raise
-    with _blokada_sekretow:
-        _sekrety[korzen] = (time.monotonic(), lista)
-        _sekrety_odswiezane.discard(korzen)
-    return lista
+    with _secret_lock:
+        _secrets[root] = (time.monotonic(), list_)
+        _refreshed_secrets.discard(root)
+    return list_
 
 
-def pliki_sekretow(korzen: Path | None = None) -> tuple[Path, ...]:
+def secret_files(root: Path | None = None) -> tuple[Path, ...]:
     """Pliki z sekretami w łańcuchu narzędzi do zasłonięcia w piaskownicy.
 
     Pierwsze wywołanie w procesie przeszukuje łańcuch (pomiar: ok. 0,3 s na ciepłej pamięci dysku);
@@ -655,104 +653,104 @@ def pliki_sekretow(korzen: Path | None = None) -> tuple[Path, ...]:
     obowiązuje poprzednia — uruchomienie programu nie czeka na przeszukiwanie. Plik usunięty
     w międzyczasie wypada z listy (``polecenie`` zasłania wyłącznie istniejące).
     """
-    korzen = korzen or TOOLCHAIN
-    with _blokada_sekretow:
-        przekazana = os.environ.get(ZMIENNA_SEKRETOW)
-        if korzen == TOOLCHAIN and korzen not in _sekrety and przekazana is not None:
-            _sekrety[korzen] = (
+    root = root or TOOLCHAIN
+    with _secret_lock:
+        passed = os.environ.get(SECRET_VARIABLE)
+        if root == TOOLCHAIN and root not in _secrets and passed is not None:
+            _secrets[root] = (
                 time.monotonic(),
-                tuple(Path(sciezka) for sciezka in przekazana.split(os.pathsep) if sciezka),
+                tuple(Path(path) for path in passed.split(os.pathsep) if path),
             )
-        zapis = _sekrety.get(korzen)
-        swiezy = zapis is not None and time.monotonic() - zapis[0] < SEKRETY_WAZNOSC_S
-        w_tle = zapis is not None and not swiezy and korzen not in _sekrety_odswiezane
-        if w_tle:
-            _sekrety_odswiezane.add(korzen)
-    if zapis is None:
-        with _pierwsze_przeszukanie:
-            with _blokada_sekretow:
-                zapis = _sekrety.get(korzen)
-            if zapis is None:
-                return _odswiez_sekrety(korzen)
-        return zapis[1]
-    if w_tle:
+        write = _secrets.get(root)
+        fresh = write is not None and time.monotonic() - write[0] < SECRETS_VALIDITY_S
+        in_background = write is not None and not fresh and root not in _refreshed_secrets
+        if in_background:
+            _refreshed_secrets.add(root)
+    if write is None:
+        with _first_search:
+            with _secret_lock:
+                write = _secrets.get(root)
+            if write is None:
+                return _refresh_secrets(root)
+        return write[1]
+    if in_background:
         watek = threading.Thread(
-            target=_odswiez_sekrety, args=(korzen,), name="sekrety-piaskownicy", daemon=True
+            target=_refresh_secrets, args=(root,), name="sekrety-piaskownicy", daemon=True
         )
         watek.start()
-    return zapis[1]
+    return write[1]
 
 
-def sekrety_dla_procesu_mcp() -> dict[str, str]:
+def secrets_for_mcp_process() -> dict[str, str]:
     """Zmienna z listą sekretów łańcucha dla serwera MCP — tylko gdy lista jest pełna i świeża."""
-    with _blokada_sekretow:
-        zapis = _sekrety.get(TOOLCHAIN)
-    if zapis is None or time.monotonic() - zapis[0] >= SEKRETY_WAZNOSC_S:
+    with _secret_lock:
+        write = _secrets.get(TOOLCHAIN)
+    if write is None or time.monotonic() - write[0] >= SECRETS_VALIDITY_S:
         return {}
-    return {ZMIENNA_SEKRETOW: os.pathsep.join(str(sciezka) for sciezka in zapis[1])}
+    return {SECRET_VARIABLE: os.pathsep.join(str(path) for path in write[1])}
 
 
-def zapomnij_sekrety() -> None:
+def forget_secrets() -> None:
     """Czyści zapamiętaną listę (następne wywołanie przeszuka łańcuch od nowa)."""
-    with _blokada_sekretow:
-        _sekrety.clear()
-        _sekrety_odswiezane.clear()
+    with _secret_lock:
+        _secrets.clear()
+        _refreshed_secrets.clear()
 
 
-def maskowanie_wlaczone() -> bool:
+def enabled_masking() -> bool:
     """Przełącznik ``NEXUS_SANDBOX_MASK_SECRETS`` (domyślnie włączony; D10)."""
     from nexus_agent.config import get_settings
 
     return get_settings().sandbox_mask_secrets
 
 
-def przygotuj() -> None:
+def prepare() -> None:
     """Rozgrzewka przy starcie procesu (w wątku): sprawdzenie ``bwrap`` i lista sekretów łańcucha.
 
     Oba kroki są leniwe i synchroniczne — bez rozgrzewki pierwsze polecenie piaskownicy po starcie
     API albo workera wykonałoby je w pętli zdarzeń i zatrzymało wszystkie żądania procesu.
     """
-    if not dostepna():
+    if not available():
         return
-    if TOOLCHAIN.is_dir() and maskowanie_wlaczone():
-        pliki_sekretow(TOOLCHAIN)
+    if TOOLCHAIN.is_dir() and enabled_masking():
+        secret_files(TOOLCHAIN)
 
 
-async def przygotuj_sekrety() -> None:
+async def prepare_secrets() -> None:
     """Lista sekretów gotowa, zanim kod asynchroniczny zbuduje polecenie piaskownicy.
 
     Pierwsze przeszukanie idzie w wątku; gotowa lista (także przeterminowana, którą odświeża wątek
     w tle) nie kosztuje skoku do wątku.
     """
-    if not (TOOLCHAIN.is_dir() and maskowanie_wlaczone()):
+    if not (TOOLCHAIN.is_dir() and enabled_masking()):
         return
-    with _blokada_sekretow:
-        gotowa = TOOLCHAIN in _sekrety
-    if not gotowa:
-        await asyncio.to_thread(pliki_sekretow, TOOLCHAIN)
+    with _secret_lock:
+        ready = TOOLCHAIN in _secrets
+    if not ready:
+        await asyncio.to_thread(secret_files, TOOLCHAIN)
 
 
-def pusty_plik() -> Path:
+def empty_file() -> Path:
     """Pusty plik tylko do odczytu, którym piaskownica zasłania pliki z sekretami."""
-    plik = katalog_etc() / "pusty"
-    if not plik.is_file() or plik.stat().st_size:
-        plik.unlink(missing_ok=True)
-        plik.write_bytes(b"")
-        plik.chmod(0o444)
-    return plik
+    file = etc_directory() / "pusty"
+    if not file.is_file() or file.stat().st_size:
+        file.unlink(missing_ok=True)
+        file.write_bytes(b"")
+        file.chmod(0o444)
+    return file
 
 
-def _katalogi_zapisu(zapis: tuple[Path, ...]) -> list[Path]:
+def _write_directories(write: tuple[Path, ...]) -> list[Path]:
     """Katalogi do zapisu bez powtórzeń i bez ścieżek zawartych w innych."""
-    unikalne: list[Path] = []
-    for katalog in sorted({sciezka.resolve() for sciezka in zapis if sciezka}, key=lambda p: len(p.parts)):
-        if any(katalog.is_relative_to(wyzej) for wyzej in unikalne):
+    unique: list[Path] = []
+    for directory in sorted({path.resolve() for path in write if path}, key=lambda p: len(p.parts)):
+        if any(directory.is_relative_to(above) for above in unique):
             continue
-        unikalne.append(katalog)
-    return unikalne
+        unique.append(directory)
+    return unique
 
 
-def _tresci_etc() -> dict[str, str]:
+def _etc_content() -> dict[str, str]:
     """``passwd``, ``group`` i ``hosts`` piaskownicy: tylko bieżące konto, bez kont i nazw serwera.
 
     Katalog domowy w ``passwd`` to ``/tmp`` — Java bierze ``user.home`` z ``getpwuid``, a nie
@@ -760,79 +758,79 @@ def _tresci_etc() -> dict[str, str]:
     """
     uid, gid = os.getuid(), os.getgid()
     try:
-        konto = pwd.getpwuid(uid).pw_name
+        account = pwd.getpwuid(uid).pw_name
     except KeyError:
-        konto = "agent"
+        account = "agent"
     try:
-        grupa = grp.getgrgid(gid).gr_name
+        group_name = grp.getgrgid(gid).gr_name
     except KeyError:
-        grupa = konto
+        group_name = account
     passwd = ["root:x:0:0:root:/root:/usr/sbin/nologin"]
     if uid not in (0, 65534):
-        passwd.append(f"{konto}:x:{uid}:{gid}::/tmp:/bin/bash")
+        passwd.append(f"{account}:x:{uid}:{gid}::/tmp:/bin/bash")
     passwd.append("nobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin")
     group = ["root:x:0:"]
     if gid not in (0, 65534):
-        group.append(f"{grupa}:x:{gid}:")
+        group.append(f"{group_name}:x:{gid}:")
     group.append("nogroup:x:65534:")
-    hosts = f"127.0.0.1\tlocalhost {NAZWA_HOSTA}\n::1\tlocalhost ip6-localhost ip6-loopback\n"
+    hosts = f"127.0.0.1\tlocalhost {HOST_NAME}\n::1\tlocalhost ip6-localhost ip6-loopback\n"
     return {"passwd": "\n".join(passwd) + "\n", "group": "\n".join(group) + "\n", "hosts": hosts}
 
 
-_katalog_etc: Path | None = None
-_blokada_etc = threading.Lock()
+_etc_directory: Path | None = None
+_etc_lock = threading.Lock()
 
 
-def katalog_etc() -> Path:
+def etc_directory() -> Path:
     """Katalog z plikami ``/etc`` generowanymi dla piaskownicy, zakładany raz na proces.
 
     Znika po sprzątaniu katalogu tymczasowego, a proces roboczy żyje tygodniami — wtedy
     powstaje od nowa, zamiast psuć każde uruchomienie błędem ``bwrap`` o braku źródła.
     """
-    global _katalog_etc
-    with _blokada_etc:
-        tresci = _tresci_etc()
-        katalog = _katalog_etc
-        if katalog is None or any(
-            not (katalog / nazwa).is_file() or (katalog / nazwa).read_text(encoding="utf-8") != tresc
-            for nazwa, tresc in tresci.items()
+    global _etc_directory
+    with _etc_lock:
+        contents = _etc_content()
+        directory = _etc_directory
+        if directory is None or any(
+            not (directory / name).is_file() or (directory / name).read_text(encoding="utf-8") != content
+            for name, content in contents.items()
         ):
-            katalog = Path(tempfile.mkdtemp(prefix="nexus-etc-"))
-            for nazwa, tresc in tresci.items():
-                (katalog / nazwa).write_text(tresc, encoding="utf-8")
-            _katalog_etc = katalog
-        return katalog
+            directory = Path(tempfile.mkdtemp(prefix="nexus-etc-"))
+            for name, content in contents.items():
+                (directory / name).write_text(content, encoding="utf-8")
+            _etc_directory = directory
+        return directory
 
 
-def _montowania_etc() -> list[str]:
+def _etc_mounting() -> list[str]:
     """Argumenty ``bwrap`` składające ``/etc`` z wykazu dozwolonych i plików generowanych."""
     args = ["--dir", str(ETC)]
-    for wpis in ETC_DOZWOLONE:
-        sciezka = ETC / wpis
-        if sciezka.is_symlink():
+    for entry in ALLOWED_ETC_PATHS:
+        path = ETC / entry
+        if path.is_symlink():
             # Dowiązanie zostaje dowiązaniem (``resolv.conf`` prowadzi do ``/run/systemd/resolve``).
-            args += ["--symlink", os.readlink(sciezka), str(sciezka)]
-        elif sciezka.exists():
-            args += ["--ro-bind", str(sciezka), str(sciezka)]
-    generowane = katalog_etc()
-    for nazwa in _tresci_etc():
-        args += ["--ro-bind", str(generowane / nazwa), str(ETC / nazwa)]
+            args += ["--symlink", os.readlink(path), str(path)]
+        elif path.exists():
+            args += ["--ro-bind", str(path), str(path)]
+    generowane = etc_directory()
+    for name in _etc_content():
+        args += ["--ro-bind", str(generowane / name), str(ETC / name)]
     return args
 
 
-def polecenie(
+def command(
     program: str,
-    polecenie_cli: list[str],
+    cli_command: list[str],
     *,
     cwd: Path,
-    zapis: tuple[Path, ...],
-    odczyt: tuple[Path, ...] = (),
-    siec: bool = False,
-    posrednik: Lacze | None = None,
-    srodowisko_procesu: dict[str, str] | None = None,
-    pliki: tuple[tuple[Path, Path] | Nakladka, ...] = (),
-    katalogi_tylko_odczyt: tuple[tuple[Path, Path], ...] = (),
-    puste: tuple[Path, ...] = (),
+    write: tuple[Path, ...],
+    read: tuple[Path, ...] = (),
+    network: bool = False,
+    proxy: Join | None = None,
+    process_environment: dict[str, str] | None = None,
+    files: tuple[tuple[Path, Path] | Overlay, ...] = (),
+    directories_only_read: tuple[tuple[Path, Path], ...] = (),
+    empty_dirs: tuple[Path, ...] = (),
 ) -> list[str]:
     """Owija polecenie CLI w ``bwrap``.
 
@@ -857,7 +855,7 @@ def polecenie(
     więc zrzut procesu CLI wylądowałby w katalogu projektu razem z tokenem z jego pamięci,
     a miękki limit polecenie agenta podniesie sobie przez ``prlimit --pid``.
     """
-    if siec and posrednik is not None:
+    if network and proxy is not None:
         # Przekaźnik w sieci hosta zająłby port pętli zwrotnej serwera i niczego by nie chronił.
         raise ValueError("Sieć hosta i pośrednik sieci wykluczają się.")
     args = [
@@ -885,74 +883,74 @@ def polecenie(
     ]
     # Domyślnie własna przestrzeń sieciowa bez łącza: pętla zwrotna serwera jest poza zasięgiem,
     # a internet daje wyłącznie ``posrednik``. Sieć hosta tylko jako wyjście awaryjne.
-    if siec:
+    if network:
         args.insert(2, "--share-net")
     # ``/etc/resolv.conf`` jest tu dowiązaniem do ``/run/systemd/resolve``; bez tego katalogu
     # w piaskownicy nie działa rozwiązywanie nazw, czyli nie działa ani silnik, ani sieć narzędzi.
     if DNS_RUNTIME.is_dir():
         args += ["--ro-bind", str(DNS_RUNTIME), str(DNS_RUNTIME)]
-    for katalog in SYSTEM_RO:
-        if Path(katalog).is_dir():
-            args += ["--ro-bind", katalog, katalog]
-    args += _montowania_etc()
-    args += ["--hostname", NAZWA_HOSTA]
-    for cel, dowiazanie in SYSTEM_LINKS:
-        if Path(dowiazanie).is_symlink():
-            args += ["--symlink", cel, dowiazanie]
+    for directory in SYSTEM_RO:
+        if Path(directory).is_dir():
+            args += ["--ro-bind", directory, directory]
+    args += _etc_mounting()
+    args += ["--hostname", HOST_NAME]
+    for target, symlink in SYSTEM_LINKS:
+        if Path(symlink).is_symlink():
+            args += ["--symlink", target, symlink]
     if TOOLCHAIN.is_dir():
         args += ["--ro-bind", str(TOOLCHAIN), str(TOOLCHAIN)]
-        if maskowanie_wlaczone():
+        if enabled_masking():
             # Po montażu łańcucha: pusty plik przykrywa plik z sekretem pod tą samą ścieżką.
-            pusty = str(pusty_plik())
-            for plik in pliki_sekretow(TOOLCHAIN):
-                if plik.is_file() and not plik.is_symlink():
-                    args += ["--ro-bind", pusty, str(plik)]
-    for katalog in odczyt:
-        if katalog and katalog.is_dir():
-            pelna = katalog.resolve()
-            args += ["--ro-bind", str(pelna), str(pelna)]
-            if pelna == PAMIEC_SERWERA and PAMIEC_KONT.is_dir():
-                args += ["--tmpfs", str(PAMIEC_KONT)]
-    for katalog in puste:
-        args += ["--tmpfs", str(katalog.resolve())]
-    for katalog in _katalogi_zapisu((*zapis, posrednik.katalog) if posrednik is not None else zapis):
-        args += ["--bind", str(katalog), str(katalog)]
+            empty = str(empty_file())
+            for file in secret_files(TOOLCHAIN):
+                if file.is_file() and not file.is_symlink():
+                    args += ["--ro-bind", empty, str(file)]
+    for directory in read:
+        if directory and directory.is_dir():
+            full = directory.resolve()
+            args += ["--ro-bind", str(full), str(full)]
+            if full == SERVER_MEMORY and ACCOUNT_MEMORY.is_dir():
+                args += ["--tmpfs", str(ACCOUNT_MEMORY)]
+    for directory in empty_dirs:
+        args += ["--tmpfs", str(directory.resolve())]
+    for directory in _write_directories((*write, proxy.directory) if proxy is not None else write):
+        args += ["--bind", str(directory), str(directory)]
     # Po montowaniach tylko do odczytu: podpięcie pliku albo katalogu przykrywa jego odpowiednik
     # z łańcucha, a warstwa overlay daje zapis nad katalogiem programu (``zapis_sdk``).
-    for miejsce in pliki:
-        if isinstance(miejsce, Nakladka):
-            if miejsce.cel.is_dir() and miejsce.gora.is_dir() and miejsce.praca.is_dir():
+    for miejsce in files:
+        if isinstance(miejsce, Overlay):
+            if miejsce.target.is_dir() and miejsce.gora.is_dir() and miejsce.work.is_dir():
                 args += [
                     "--overlay-src",
-                    str(miejsce.cel),
+                    str(miejsce.target),
                     "--overlay",
                     str(miejsce.gora.resolve()),
-                    str(miejsce.praca.resolve()),
-                    str(miejsce.cel),
+                    str(miejsce.work.resolve()),
+                    str(miejsce.target),
                 ]
             continue
-        zrodlo, cel = miejsce
-        if (zrodlo.is_file() or zrodlo.is_dir()) and cel.exists():
-            args += ["--bind", str(zrodlo.resolve()), str(cel)]
+        source, target = miejsce
+        if (source.is_file() or source.is_dir()) and target.exists():
+            args += ["--bind", str(source.resolve()), str(target)]
     # Po katalogach zapisu: katalog tylko do odczytu przykrywa pusty punkt montowania w nich.
-    for zrodlo, cel in katalogi_tylko_odczyt:
-        if zrodlo.is_dir() and cel.is_dir():
-            args += ["--ro-bind", str(zrodlo.resolve()), str(cel)]
+    for source, target in directories_only_read:
+        if source.is_dir() and target.is_dir():
+            args += ["--ro-bind", str(source.resolve()), str(target)]
     # Ścieżki muszą być bezwzględne: w piaskownicy nie ma katalogu bieżącego procesu
     # roboczego, więc ścieżka względna wskazywałaby tam, gdzie nic nie zamontowano.
-    zmienne = dict(srodowisko_procesu or srodowisko())
-    if posrednik is not None:
+    variables = dict(process_environment or srodowisko())
+    if proxy is not None:
         # Adres przekaźnika wygrywa z tym, co przyszło z serwera — innego pośrednika w pustej
         # przestrzeni sieciowej i tak nie widać.
-        zmienne.update(posrednik.zmienne)
-        if "MAVEN_OPTS" in zmienne:
-            from nexus_agent.sandbox.network_proxy import MAVEN_PRZEZ_POSREDNIKA
+        variables.update(proxy.variables)
+        if "MAVEN_OPTS" in variables:
+            from nexus_agent.sandbox.network_proxy import MAVEN_VIA_PROXY
 
-            zmienne["MAVEN_OPTS"] = f"{zmienne['MAVEN_OPTS']} {MAVEN_PRZEZ_POSREDNIKA}".strip()
-        polecenie_cli = posrednik.polecenie(polecenie_cli)
-    for nazwa, wartosc in zmienne.items():
-        args += ["--setenv", nazwa, wartosc]
+            variables["MAVEN_OPTS"] = f"{variables['MAVEN_OPTS']} {MAVEN_VIA_PROXY}".strip()
+        cli_command = proxy.command(cli_command)
+    for name, value in variables.items():
+        args += ["--setenv", name, value]
     args += ["--chdir", str(cwd.resolve()), "--"]
     if Path(PRLIMIT).is_file():
         args += [PRLIMIT, "--core=0:0", "--"]
-    return [*args, *polecenie_cli]
+    return [*args, *cli_command]

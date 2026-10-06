@@ -66,8 +66,8 @@ class KnowledgeBase:
     def __init__(self, url: str, collection: str, model_name: str, cache_dir: Path) -> None:
         # Klucz API pochodzi z ustawień instalacji, więc miejsca tworzące bazę wiedzy go nie
         # przekazują. Bez ustawienia połączenie idzie jak dotąd, bez klucza.
-        klucz = get_settings().qdrant_api_key
-        self._client = QdrantClient(url=url, timeout=60, check_compatibility=False, api_key=klucz or None)
+        key = get_settings().qdrant_api_key
+        self._client = QdrantClient(url=url, timeout=60, check_compatibility=False, api_key=key or None)
         self._collection = collection
         self._model_name = model_name
         self._cache_dir = cache_dir
@@ -134,7 +134,7 @@ class KnowledgeBase:
             self._client.upsert(self._collection, points[start : start + 256], wait=True)
         return len(points)
 
-    def usun_konto(self, owner_id: uuid.UUID) -> None:
+    def delete_account(self, owner_id: uuid.UUID) -> None:
         """Usuwa z indeksu wszystkie fragmenty jednego konta (usunięcie konta)."""
         if not self._client.collection_exists(self._collection):
             return
@@ -181,9 +181,7 @@ class KnowledgeBase:
                 models.FieldCondition(key="owner_id", match=models.MatchValue(value=str(owner_id)))
             )
         if file_ids:
-            warunki.append(
-                models.FieldCondition(key="file_id", match=models.MatchAny(any=file_ids))
-            )
+            warunki.append(models.FieldCondition(key="file_id", match=models.MatchAny(any=file_ids)))
         query_filter = models.Filter(must=warunki) if warunki else None
         response = self._client.query_points(
             self._collection,

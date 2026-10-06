@@ -26,46 +26,46 @@ NOISY_LOGGERS = ("httpx", "httpcore", "urllib3", "PIL", "multipart", "qdrant_cli
 #: ``pakiet@1.2.3`` nie wyglądał jak adres. Część lokalna zaczyna się literą albo cyfrą i nie ma
 #: znaków adresu URL (``=``, ``/``, ``?``): ``?email=jan@firma.pl`` i ``'jan@firma.pl'`` (zapis
 #: parametrów zapytania w błędzie bazy danych) zachowują nazwę parametru i cudzysłów.
-ADRES_EMAIL = re.compile(r"\w[\w.+'-]*@(?:[\w-]+\.)+(?:[^\W\d_]{2,}|xn--[\w-]+)\b")
+EMAIL_ADDRESS = re.compile(r"\w[\w.+'-]*@(?:[\w-]+\.)+(?:[^\W\d_]{2,}|xn--[\w-]+)\b")
 
 
-def maskuj_adres(adres: str) -> str:
+def mask_address(address: str) -> str:
     """``jan.kowalski@firma.pl`` → ``j***@firma.pl``; tekst bez części lokalnej albo domeny → ``***``."""
-    lokalna, malpa, domena = (adres or "").strip().rpartition("@")
-    if not malpa or not lokalna or not domena:
+    local, at_sign, domain = (address or "").strip().rpartition("@")
+    if not at_sign or not local or not domain:
         return "***"
-    return f"{lokalna[0]}***@{domena}"
+    return f"{local[0]}***@{domain}"
 
 
-def bez_adresow(tekst: object) -> str:
+def without_address(text: object) -> str:
     """Tekst (błąd serwera poczty, wyjątek) z każdym adresem e-mail zamaskowanym."""
-    return ADRES_EMAIL.sub(lambda trafienie: maskuj_adres(trafienie.group(0)), str(tekst))
+    return EMAIL_ADDRESS.sub(lambda hit: mask_address(hit.group(0)), str(text))
 
 
-def slad_bez_adresow(blad: BaseException) -> str:
+def trace_without_addresses(error: BaseException) -> str:
     """Ślad wyjątku (wpis wieloliniowy) z zamaskowanymi adresami — zamiast ``logger.exception``."""
-    return bez_adresow("".join(traceback.format_exception(blad)).rstrip())
+    return without_address("".join(traceback.format_exception(error)).rstrip())
 
 
-class FormatBezAdresow(logging.Formatter):
+class FormatWithoutAddress(logging.Formatter):
     """Wpis dziennika z zamaskowanymi adresami e-mail — także w śladzie wyjątku."""
 
     def format(self, record: logging.LogRecord) -> str:
-        return bez_adresow(super().format(record))
+        return without_address(super().format(record))
 
 
-def plik_dobowy(directory: Path, name: str, dni: int) -> Path:
+def daily_file(directory: Path, name: str, days: int) -> Path:
     """Plik dziennika bieżącej doby ``<name>-RRRR-MM-DD.log``; starsze niż ``dni`` dni znikają.
 
     Procesy uruchamiane wielokrotnie równolegle (serwer MCP — jeden na zadanie agenta) nie mogą
     rotować wspólnego pliku: każdy przenosiłby go spod pozostałych. Plik na dobę rośnie tylko
     o dopiski, a sprzątanie po czasie zmiany pliku jest odporne na wyścig (brak pliku to nie błąd).
     """
-    granica = time.time() - dni * 86_400
-    for stary in directory.glob(f"{name}-*.log"):
+    boundary = time.time() - days * 86_400
+    for old in directory.glob(f"{name}-*.log"):
         try:
-            if stary.stat().st_mtime < granica:
-                stary.unlink(missing_ok=True)
+            if old.stat().st_mtime < boundary:
+                old.unlink(missing_ok=True)
         except OSError:
             continue
     return directory / f"{name}-{date.today().isoformat()}.log"
@@ -77,7 +77,7 @@ def configure_logging(
     level: int = logging.INFO,
     console: bool = True,
     rotate: bool = True,
-    dni: int = 0,
+    days: int = 0,
 ) -> None:
     """Kieruje logi na standardowe wyjście błędów i do pliku ``<name>.log``.
 
@@ -86,7 +86,7 @@ def configure_logging(
     ``<name>-RRRR-MM-DD.log``, a pliki starsze niż ``dni`` dni są usuwane (``plik_dobowy``).
     """
     directory.mkdir(parents=True, exist_ok=True)
-    formatter = FormatBezAdresow(LOG_FORMAT)
+    formatter = FormatWithoutAddress(LOG_FORMAT)
     root = logging.getLogger()
     root.handlers.clear()
     if console:
@@ -99,7 +99,7 @@ def configure_logging(
         )
         if rotate
         else logging.FileHandler(
-            plik_dobowy(directory, name, dni) if dni > 0 else directory / f"{name}.log", encoding="utf-8"
+            daily_file(directory, name, days) if days > 0 else directory / f"{name}.log", encoding="utf-8"
         )
     )
     file_handler.setFormatter(formatter)
@@ -110,23 +110,23 @@ def configure_logging(
 
 
 #: Wartości parametrów zapytania, które są poświadczeniami (kod autoryzacji, tokeny OIDC).
-_TOKEN_W_ADRESIE = re.compile(r"([?&](?:code|id_token_hint|refresh_token|access_token|token)=)[^&\s]*")
+_TOKEN_IN_ADDRESS = re.compile(r"([?&](?:code|id_token_hint|refresh_token|access_token|token)=)[^&\s]*")
 
 
-class FiltrTokenowWAdresach(logging.Filter):
+class TokenFilterInAddresses(logging.Filter):
     """Maskuje poświadczenia w adresach dziennika dostępu serwera (``uvicorn.access``)."""
 
     def filter(self, record: logging.LogRecord) -> bool:
         if isinstance(record.args, tuple):
             record.args = tuple(
-                _TOKEN_W_ADRESIE.sub(r"\1***", wartosc) if isinstance(wartosc, str) else wartosc
-                for wartosc in record.args
+                _TOKEN_IN_ADDRESS.sub(r"\1***", value) if isinstance(value, str) else value
+                for value in record.args
             )
         return True
 
 
-def maskuj_tokeny_w_dzienniku_dostepu() -> None:
+def mask_tokens_in_access_log() -> None:
     """Dodaje ``FiltrTokenowWAdresach`` do dziennika dostępu uvicorn (raz na proces)."""
-    dziennik = logging.getLogger("uvicorn.access")
-    if not any(isinstance(filtr, FiltrTokenowWAdresach) for filtr in dziennik.filters):
-        dziennik.addFilter(FiltrTokenowWAdresach())
+    log = logging.getLogger("uvicorn.access")
+    if not any(isinstance(filter_, TokenFilterInAddresses) for filter_ in log.filters):
+        log.addFilter(TokenFilterInAddresses())

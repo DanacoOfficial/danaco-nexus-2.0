@@ -15,22 +15,21 @@ import uuid
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select, update
-from support.run_setup import add_run, events, prepare
-
+from nexus_agent.db import Database, Message, Run
 from nexus_agent.engine import follow_ups
 from nexus_agent.engine.runner import AgentRunner
-from nexus_agent_api.conversations import _dolacz_do_trwajacego, build_turns
-from nexus_agent.db import Database, Message, Run
+from nexus_agent_api.conversations import _attach_to_ongoing, build_turns
+from sqlalchemy import select, update
+from support.run_setup import add_run, events, prepare
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
 
 
-def tresc(tekst: str) -> tuple[list[dict], dict]:
-    return [{"type": "text", "text": tekst}], {"text": tekst, "file_ids": [], "voice": False}
+def body(text: str) -> tuple[list[dict], dict]:
+    return [{"type": "text", "text": text}], {"text": text, "file_ids": [], "voice": False}
 
 
-async def wiadomosci(database: Database, conversation_id: uuid.UUID) -> list[Message]:
+async def messages(database: Database, conversation_id: uuid.UUID) -> list[Message]:
     async with database.session() as session:
         return list(
             (
@@ -41,144 +40,144 @@ async def wiadomosci(database: Database, conversation_id: uuid.UUID) -> list[Mes
         )
 
 
-async def przebiegi(database: Database, conversation_id: uuid.UUID) -> dict[uuid.UUID, Run]:
+async def run_rows(database: Database, conversation_id: uuid.UUID) -> dict[uuid.UUID, Run]:
     async with database.session() as session:
-        wszystkie = (await session.scalars(select(Run).where(Run.conversation_id == conversation_id))).all()
-    return {run.id: run for run in wszystkie}
+        all_ = (await session.scalars(select(Run).where(Run.conversation_id == conversation_id))).all()
+    return {run.id: run for run in all_}
 
 
-async def ustaw_status(database: Database, run_id: uuid.UUID, status: str) -> None:
+async def set_status(database: Database, run_id: uuid.UUID, status: str) -> None:
     async with database.session() as session:
         await session.execute(update(Run).where(Run.id == run_id).values(status=status))
 
 
-async def test_dopisek_trafia_do_trwajacej_pracy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_follow_up_reaches_running_work(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("FAKE_CLAUDE_SLEEP", "20")
     settings, database, conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "dopisek"
     )
-    await ustaw_status(database, run_id, "running")
-    zadanie = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
+    await set_status(database, run_id, "running")
+    task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
     for _ in range(200):
         if any(event.type == "text.delta" for event in await events(database, run_id)):
             break
         await asyncio.sleep(0.05)
 
-    content, meta = tresc("Zrób to na niebiesko")
-    odpowiedz = await _dolacz_do_trwajacego(database, conversation_id, content, meta, [])
-    assert odpowiedz is not None and odpowiedz["run_id"] == str(run_id)
-    dopisek_id = odpowiedz["dopisek"]
+    content, meta = body("Zrób to na niebiesko")
+    response = await _attach_to_ongoing(database, conversation_id, content, meta, [])
+    assert response is not None and response["run_id"] == str(run_id)
+    follow_up_id = response["dopisek"]
 
     # Atrapa czeka na dopisek do 20 s; odebrany kończy turę po sekundzie, dwóch.
-    await asyncio.wait_for(zadanie, 15)
-    runs = await przebiegi(database, conversation_id)
+    await asyncio.wait_for(task, 15)
+    runs = await run_rows(database, conversation_id)
     assert runs[run_id].status == "done"
     assert len(runs) == 1, "odebrany dopisek nie może otwierać nowego zadania"
 
-    zapisane = {wiadomosc.id: wiadomosc for wiadomosc in await wiadomosci(database, conversation_id)}
-    assert follow_ups.stan(zapisane[dopisek_id]) == follow_ups.ODEBRANA
-    typy = [event.type for event in await events(database, run_id)]
-    assert "dopisek" in typy and "dopisek.odebrany" in typy
-    assert typy.index("dopisek") < typy.index("dopisek.odebrany") < typy.index("run.completed")
-    tekst = "".join(
+    saved = {message.id: message for message in await messages(database, conversation_id)}
+    assert follow_ups.state(saved[follow_up_id]) == follow_ups.RECEIVED
+    types = [event.type for event in await events(database, run_id)]
+    assert "dopisek" in types and "dopisek.odebrany" in types
+    assert types.index("dopisek") < types.index("dopisek.odebrany") < types.index("run.completed")
+    text = "".join(
         str(event.data.get("text", ""))
         for event in await events(database, run_id)
         if event.type == "text.delta"
     )
-    assert "Uwzględniam: Zrób to na niebiesko" in tekst
+    assert "Uwzględniam: Zrób to na niebiesko" in text
 
     # Historia: jedna tura agenta z dopiskiem w środku, nie rozcięta na dwie.
-    tury = build_turns(list(zapisane.values()), {}, {}, runs)
-    tury_agenta = [tura for tura in tury if tura["type"] == "assistant"]
-    assert len(tury_agenta) == 1
-    elementy = tury_agenta[0]["items"]
-    dopisek = next(element for element in elementy if element["kind"] == "dopisek")
-    assert dopisek == {
+    turns = build_turns(list(saved.values()), {}, {}, runs)
+    agent_turn = [turn for turn in turns if turn["type"] == "assistant"]
+    assert len(agent_turn) == 1
+    elementy = agent_turn[0]["items"]
+    follow_up = next(element for element in elementy if element["kind"] == "dopisek")
+    assert follow_up == {
         "kind": "dopisek",
-        "id": dopisek_id,
+        "id": follow_up_id,
         "text": "Zrób to na niebiesko",
         "files": [],
-        "stan": follow_ups.ODEBRANA,
+        "stan": follow_ups.RECEIVED,
     }
-    assert [tura["type"] for tura in tury] == ["user", "assistant"]
+    assert [turn["type"] for turn in turns] == ["user", "assistant"]
 
 
-async def test_dopisek_po_wyniku_otwiera_kolejna_ture_tego_samego_zadania(
+async def test_follow_up_after_result_opens_next_turn_of_same_task(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings, database, conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "text")
-    await ustaw_status(database, run_id, "running")
+    await set_status(database, run_id, "running")
     # Dopisek czeka w bazie, zanim CLI skończy pierwszą turę: przy wyniku idzie na wejście
     # i atrapa (jak prawdziwe CLI) zaczyna od niego kolejną turę, zamiast zakończyć pracę.
-    content, meta = tresc("A jeszcze jedno")
-    odpowiedz = await _dolacz_do_trwajacego(database, conversation_id, content, meta, [])
-    assert odpowiedz is not None
+    content, meta = body("A jeszcze jedno")
+    response = await _attach_to_ongoing(database, conversation_id, content, meta, [])
+    assert response is not None
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
 
-    runs = await przebiegi(database, conversation_id)
+    runs = await run_rows(database, conversation_id)
     assert runs[run_id].status == "done" and len(runs) == 1
-    tekst = "".join(
+    text = "".join(
         str(event.data.get("text", ""))
         for event in await events(database, run_id)
         if event.type == "text.delta"
     )
-    assert "Po wyniku: A jeszcze jedno" in tekst
-    zapisane = {wiadomosc.id: wiadomosc for wiadomosc in await wiadomosci(database, conversation_id)}
-    assert follow_ups.stan(zapisane[odpowiedz["dopisek"]]) == follow_ups.ODEBRANA
+    assert "Po wyniku: A jeszcze jedno" in text
+    saved = {message.id: message for message in await messages(database, conversation_id)}
+    assert follow_ups.state(saved[response["dopisek"]]) == follow_ups.RECEIVED
 
 
-async def test_nieodebrany_dopisek_przechodzi_do_nowego_zadania(
+async def test_unreceived_follow_up_moves_to_new_task(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings, database, conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "crash"
     )
-    await ustaw_status(database, run_id, "running")
-    content, meta = tresc("Nie zgub tego")
-    odpowiedz = await _dolacz_do_trwajacego(database, conversation_id, content, meta, [])
-    assert odpowiedz is not None
+    await set_status(database, run_id, "running")
+    content, meta = body("Nie zgub tego")
+    response = await _attach_to_ongoing(database, conversation_id, content, meta, [])
+    assert response is not None
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
 
-    runs = await przebiegi(database, conversation_id)
+    runs = await run_rows(database, conversation_id)
     assert runs[run_id].status == "failed"
-    nowe = [run for run in runs.values() if run.id != run_id]
-    assert len(nowe) == 1 and nowe[0].status == "queued"
-    zapisane = await wiadomosci(database, conversation_id)
-    assert all(wiadomosc.id != odpowiedz["dopisek"] for wiadomosc in zapisane)
-    przeniesiona = [wiadomosc for wiadomosc in zapisane if wiadomosc.run_id == nowe[0].id]
-    assert len(przeniesiona) == 1
-    assert przeniesiona[0].content == content
-    assert follow_ups.stan(przeniesiona[0]) is None
-    assert przeniesiona[0].meta["dopisek_z"] == str(run_id)
+    new = [run for run in runs.values() if run.id != run_id]
+    assert len(new) == 1 and new[0].status == "queued"
+    saved = await messages(database, conversation_id)
+    assert all(message.id != response["dopisek"] for message in saved)
+    moved = [message for message in saved if message.run_id == new[0].id]
+    assert len(moved) == 1
+    assert moved[0].content == content
+    assert follow_ups.state(moved[0]) is None
+    assert moved[0].meta["dopisek_z"] == str(run_id)
     # Przeniesiona wiadomość jest zwykłą wiadomością nowego zadania, za turą poprzedniego.
-    tury = build_turns(zapisane, {}, {}, runs)
-    assert [(tura["type"], tura["run_id"]) for tura in tury][-2:] == [
-        ("user", str(nowe[0].id)),
-        ("assistant", str(nowe[0].id)),
+    turns = build_turns(saved, {}, {}, runs)
+    assert [(turn["type"], turn["run_id"]) for turn in turns][-2:] == [
+        ("user", str(new[0].id)),
+        ("assistant", str(new[0].id)),
     ]
 
 
-async def test_zatrzymanie_nie_gubi_dopisku(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_stopping_keeps_follow_up(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "hang")
-    await ustaw_status(database, run_id, "running")
-    zadanie = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
+    await set_status(database, run_id, "running")
+    task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
     for _ in range(200):
         if any(event.type == "text.delta" for event in await events(database, run_id)):
             break
         await asyncio.sleep(0.05)
-    content, meta = tresc("Po zatrzymaniu też odpowiedz")
-    assert await _dolacz_do_trwajacego(database, conversation_id, content, meta, []) is not None
+    content, meta = body("Po zatrzymaniu też odpowiedz")
+    assert await _attach_to_ongoing(database, conversation_id, content, meta, []) is not None
     async with database.session() as session:
         await session.execute(update(Run).where(Run.id == run_id).values(cancel_requested=True))
-    await asyncio.wait_for(zadanie, 30)
+    await asyncio.wait_for(task, 30)
 
-    runs = await przebiegi(database, conversation_id)
+    runs = await run_rows(database, conversation_id)
     assert runs[run_id].status == "cancelled"
-    nowe = [run for run in runs.values() if run.id != run_id]
-    assert len(nowe) == 1 and nowe[0].status == "queued"
+    new = [run for run in runs.values() if run.id != run_id]
+    assert len(new) == 1 and new[0].status == "queued"
 
 
-async def test_wiadomosc_do_zatrzymywanego_zadania_otwiera_nastepne(
+async def test_message_to_stopping_task_opens_next_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _settings, database, conversation_id, run_id, _file_id, _log = await prepare(
@@ -188,30 +187,30 @@ async def test_wiadomosc_do_zatrzymywanego_zadania_otwiera_nastepne(
         await session.execute(
             update(Run).where(Run.id == run_id).values(status="running", cancel_requested=True)
         )
-    content, meta = tresc("Zacznij od nowa")
-    odpowiedz = await _dolacz_do_trwajacego(database, conversation_id, content, meta, [])
-    assert odpowiedz is not None and odpowiedz["dolaczona"] is True
-    assert odpowiedz["run_id"] != str(run_id)
-    runs = await przebiegi(database, conversation_id)
-    assert runs[uuid.UUID(odpowiedz["run_id"])].status == "queued"
+    content, meta = body("Zacznij od nowa")
+    response = await _attach_to_ongoing(database, conversation_id, content, meta, [])
+    assert response is not None and response["dolaczona"] is True
+    assert response["run_id"] != str(run_id)
+    runs = await run_rows(database, conversation_id)
+    assert runs[uuid.UUID(response["run_id"])].status == "queued"
 
 
-async def test_wolna_rozmowa_nie_jest_dopiskiem(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_free_conversation_is_not_follow_up(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _settings, database, conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "text"
     )
-    await ustaw_status(database, run_id, "done")
-    content, meta = tresc("Nowe zadanie")
-    assert await _dolacz_do_trwajacego(database, conversation_id, content, meta, []) is None
+    await set_status(database, run_id, "done")
+    content, meta = body("Nowe zadanie")
+    assert await _attach_to_ongoing(database, conversation_id, content, meta, []) is None
 
 
-async def test_zadanie_z_kilkoma_wiadomosciami_dostaje_je_wszystkie(
+async def test_task_with_several_messages_receives_all_of_them(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
-    content, meta = tresc("Druga część polecenia")
-    odpowiedz = await _dolacz_do_trwajacego(database, conversation_id, content, meta, [])
-    assert odpowiedz == {"run_id": str(run_id), "dolaczona": True}
+    content, meta = body("Druga część polecenia")
+    response = await _attach_to_ongoing(database, conversation_id, content, meta, [])
+    assert response == {"run_id": str(run_id), "dolaczona": True}
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
     from support.run_setup import calls
 
@@ -220,35 +219,37 @@ async def test_zadanie_z_kilkoma_wiadomosciami_dostaje_je_wszystkie(
     assert prompt.index("Zamień na PNG") < prompt.index("Druga część polecenia")
 
 
-async def test_druga_rozmowa_dziala_obok_zajetej(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_second_conversation_runs_beside_busy_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Zajęta rozmowa nie blokuje innej: głos w trakcie pracy rusza właśnie w nowej rozmowie."""
     _settings, database, conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "text"
     )
-    await ustaw_status(database, run_id, "running")
+    await set_status(database, run_id, "running")
     from nexus_agent.db import Conversation
 
-    druga = Conversation(id=uuid.uuid4())
+    second = Conversation(id=uuid.uuid4())
     async with database.session() as session:
-        session.add(druga)
-    content, meta = tresc("Porozmawiajmy")
-    assert await _dolacz_do_trwajacego(database, druga.id, content, meta, []) is None
-    drugi_run = await add_run(database, druga.id, "Porozmawiajmy")
-    assert drugi_run != run_id
+        session.add(second)
+    content, meta = body("Porozmawiajmy")
+    assert await _attach_to_ongoing(database, second.id, content, meta, []) is None
+    second_run = await add_run(database, second.id, "Porozmawiajmy")
+    assert second_run != run_id
 
 
-async def test_stan_dopisku_nie_cofa_sie(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_follow_up_state_does_not_regress(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Spóźniony zapis „przekazana” nie cofa „odebrana” — inaczej odebrany dopisek wróciłby
     w następnym zadaniu. Wyścig wyszedł, gdy atrapa CLI oddała echo szybciej niż zapis w bazie."""
     settings, database, conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "text")
-    await ustaw_status(database, run_id, "running")
-    content, meta = tresc("Szybkie echo")
-    odpowiedz = await _dolacz_do_trwajacego(database, conversation_id, content, meta, [])
-    assert odpowiedz is not None
+    await set_status(database, run_id, "running")
+    content, meta = body("Szybkie echo")
+    response = await _attach_to_ongoing(database, conversation_id, content, meta, [])
+    assert response is not None
     runner = AgentRunner(settings, database)
-    await runner._ustaw_stan_dopisku(odpowiedz["dopisek"], follow_ups.ODEBRANA)
-    await runner._ustaw_stan_dopisku(odpowiedz["dopisek"], follow_ups.PRZEKAZANA)
-    zapisane = {wiadomosc.id: wiadomosc for wiadomosc in await wiadomosci(database, conversation_id)}
-    assert follow_ups.stan(zapisane[odpowiedz["dopisek"]]) == follow_ups.ODEBRANA
-    assert follow_ups.naprzod(follow_ups.OCZEKUJE, follow_ups.PRZEKAZANA)
-    assert not follow_ups.naprzod(follow_ups.ODEBRANA, follow_ups.PRZEKAZANA)
+    await runner._set_follow_up_state(response["dopisek"], follow_ups.RECEIVED)
+    await runner._set_follow_up_state(response["dopisek"], follow_ups.PASSED)
+    saved = {message.id: message for message in await messages(database, conversation_id)}
+    assert follow_ups.state(saved[response["dopisek"]]) == follow_ups.RECEIVED
+    assert follow_ups.forward(follow_ups.EXPECTS, follow_ups.PASSED)
+    assert not follow_ups.forward(follow_ups.RECEIVED, follow_ups.PASSED)

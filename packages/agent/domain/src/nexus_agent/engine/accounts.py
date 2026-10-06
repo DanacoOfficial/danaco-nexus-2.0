@@ -1,6 +1,6 @@
 """Konta Claude, na których pracuje CLI, i przełączanie między nimi.
 
-Tokeny OAuth kont leżą w profilu CLI, po jednym w pliku: ``<profil>/oauth-tokeny/<nazwa>``
+Tokeny OAuth kont leżą w profilu CLI, po jednym w pliku: ``<profil>/oauth-tokens/<nazwa>``
 (np. ``konto-1``, ``konto-2``). Kolejność kont to kolejność nazw (``konto-2`` przed
 ``konto-10``). Profil bez katalogu kont pracuje na jednym tokenie ``<profil>/oauth-token``,
 jak dotąd.
@@ -23,13 +23,13 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-KATALOG_KONT = "oauth-tokeny"
-PLIK_TOKENU = "oauth-token"
-WZOR_TOKENU = re.compile(r"sk-ant-oat01-[A-Za-z0-9_-]{60,}")
-PRZERWA_LIMIT_S = 30 * 60
-PRZERWA_LOGOWANIE_S = 6 * 60 * 60
+ACCOUNTS_DIR = "oauth-tokens"
+TOKEN_FILE = "oauth-token"
+TOKEN_PATTERN = re.compile(r"sk-ant-oat01-[A-Za-z0-9_-]{60,}")
+PAUSE_LIMIT_S = 30 * 60
+LOGIN_PAUSE_S = 6 * 60 * 60
 #: Najdłuższa przerwa po limicie z podaną chwilą odnowienia (limit tygodniowy).
-PRZERWA_LIMIT_MAX_S = 7 * 24 * 60 * 60
+PAUSE_LIMIT_MAX_S = 7 * 24 * 60 * 60
 
 LIMIT_PATTERNS = ("session limit", "usage limit", "weekly limit", "rate limit", '"api_error_status":429')
 AUTH_PATTERNS = (
@@ -41,68 +41,68 @@ AUTH_PATTERNS = (
 )
 
 LIMIT = "limit"
-LOGOWANIE = "logowanie"
+LOGIN = "logowanie"
 
 
 @dataclass(frozen=True)
-class Konto:
+class Account:
     """Jedno konto Claude: nazwa pliku z tokenem i sam token."""
 
-    nazwa: str
+    name: str
     token: str
 
 
-_zamek = threading.Lock()
+_lock = threading.Lock()
 #: (profil, nazwa konta) → chwila (``time.time()``), do której konto odpoczywa.
-_przerwy: dict[tuple[str, str], float] = {}
+_pauses: dict[tuple[str, str], float] = {}
 
 
-def _klucz_sortowania(nazwa: str) -> list[int | str]:
-    return [int(czesc) if czesc.isdigit() else czesc for czesc in re.split(r"(\d+)", nazwa)]
+def _sorting_key(name: str) -> list[int | str]:
+    return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", name)]
 
 
-def _czytaj(plik: Path) -> str:
+def _read(file: Path) -> str:
     try:
-        return "".join(plik.read_text(encoding="utf-8").split())
+        return "".join(file.read_text(encoding="utf-8").split())
     except OSError:
         return ""
 
 
-def konta(profil: Path) -> list[Konto]:
+def accounts(profile: Path) -> list[Account]:
     """Konta profilu w kolejności użycia (puste pliki pominięte)."""
-    katalog = profil / KATALOG_KONT
-    wynik: list[Konto] = []
+    directory = profile / ACCOUNTS_DIR
+    result: list[Account] = []
     try:
-        pliki = sorted(
-            (p for p in katalog.iterdir() if p.is_file() and not p.name.startswith(".")),
-            key=lambda p: _klucz_sortowania(p.name),
+        files = sorted(
+            (p for p in directory.iterdir() if p.is_file() and not p.name.startswith(".")),
+            key=lambda p: _sorting_key(p.name),
         )
     except OSError:
-        pliki = []
-    for plik in pliki:
-        token = _czytaj(plik)
+        files = []
+    for file in files:
+        token = _read(file)
         if token:
-            wynik.append(Konto(plik.name, token))
-    if wynik:
-        return wynik
-    token = _czytaj(profil / PLIK_TOKENU)
-    return [Konto(PLIK_TOKENU, token)] if token else []
+            result.append(Account(file.name, token))
+    if result:
+        return result
+    token = _read(profile / TOKEN_FILE)
+    return [Account(TOKEN_FILE, token)] if token else []
 
 
-def _klucz(profil: Path, nazwa: str) -> tuple[str, str]:
-    return (str(profil.resolve()), nazwa)
+def _key(profile: Path, name: str) -> tuple[str, str]:
+    return (str(profile.resolve()), name)
 
 
-def przerwa_do(profil: Path, nazwa: str) -> float:
+def pause_until(profile: Path, name: str) -> float:
     """Chwila końca przerwy konta (0, gdy konto jest dostępne)."""
-    with _zamek:
-        koniec = _przerwy.get(_klucz(profil, nazwa), 0.0)
-    return koniec if koniec > time.time() else 0.0
+    with _lock:
+        end = _pauses.get(_key(profile, name), 0.0)
+    return end if end > time.time() else 0.0
 
 
-def wybierz(
-    profil: Path, pomin: set[str] | frozenset[str] = frozenset(), preferowane: str | None = None
-) -> Konto | None:
+def choose(
+    profile: Path, skip: set[str] | frozenset[str] = frozenset(), preferred: str | None = None
+) -> Account | None:
     """Konto do pracy: ``preferowane``, gdy dostępne; inaczej pierwsze bez przerwy, a gdy
     odpoczywają wszystkie — najwcześniej wracające.
 
@@ -111,43 +111,43 @@ def wybierz(
     gdy odpoczywa po limicie albo błędzie logowania. ``pomin`` to konta już wypróbowane w tym
     przebiegu; ``None``, gdy nie zostało żadne.
     """
-    kandydaci = [konto for konto in konta(profil) if konto.nazwa not in pomin]
-    if not kandydaci:
+    candidates = [account for account in accounts(profile) if account.name not in skip]
+    if not candidates:
         return None
-    if preferowane:
-        wybrane = next((konto for konto in kandydaci if konto.nazwa == preferowane), None)
-        if wybrane is not None and not przerwa_do(profil, wybrane.nazwa):
-            return wybrane
-    przerwy = {konto.nazwa: przerwa_do(profil, konto.nazwa) for konto in kandydaci}
-    wolne = [konto for konto in kandydaci if not przerwy[konto.nazwa]]
-    if wolne:
-        return wolne[0]
-    return min(kandydaci, key=lambda konto: przerwy[konto.nazwa])
+    if preferred:
+        chosen = next((account for account in candidates if account.name == preferred), None)
+        if chosen is not None and not pause_until(profile, chosen.name):
+            return chosen
+    pauses = {account.name: pause_until(profile, account.name) for account in candidates}
+    free = [account for account in candidates if not pauses[account.name]]
+    if free:
+        return free[0]
+    return min(candidates, key=lambda account: pauses[account.name])
 
 
-def odsun(profil: Path, nazwa: str, rodzaj: str, do_chwili: float | None = None) -> float:
+def move_away(profile: Path, name: str, kind: str, to_moment: float | None = None) -> float:
     """Daje kontu przerwę po błędzie ``rodzaj``; zwraca chwilę jej końca."""
     teraz = time.time()
-    if rodzaj == LIMIT and do_chwili and teraz < do_chwili <= teraz + PRZERWA_LIMIT_MAX_S:
-        koniec = do_chwili
+    if kind == LIMIT and to_moment and teraz < to_moment <= teraz + PAUSE_LIMIT_MAX_S:
+        end = to_moment
     else:
-        koniec = teraz + (PRZERWA_LOGOWANIE_S if rodzaj == LOGOWANIE else PRZERWA_LIMIT_S)
-    with _zamek:
-        _przerwy[_klucz(profil, nazwa)] = max(koniec, _przerwy.get(_klucz(profil, nazwa), 0.0))
-    return koniec
+        end = teraz + (LOGIN_PAUSE_S if kind == LOGIN else PAUSE_LIMIT_S)
+    with _lock:
+        _pauses[_key(profile, name)] = max(end, _pauses.get(_key(profile, name), 0.0))
+    return end
 
 
-def wyczysc_przerwy() -> None:
+def clear_pauses() -> None:
     """Zapomina wszystkie przerwy (testy)."""
-    with _zamek:
-        _przerwy.clear()
+    with _lock:
+        _pauses.clear()
 
 
-def rodzaj_bledu(tekst: str) -> str | None:
+def error_kind(text: str) -> str | None:
     """``LIMIT`` albo ``LOGOWANIE``, gdy błąd dotyczy konta, a nie zadania; inaczej ``None``."""
-    maly = tekst.lower()
-    if any(wzor in maly for wzor in LIMIT_PATTERNS):
+    small = text.lower()
+    if any(pattern in small for pattern in LIMIT_PATTERNS):
         return LIMIT
-    if any(wzor in maly for wzor in AUTH_PATTERNS):
-        return LOGOWANIE
+    if any(pattern in small for pattern in AUTH_PATTERNS):
+        return LOGIN
     return None

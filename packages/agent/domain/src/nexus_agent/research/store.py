@@ -126,12 +126,12 @@ async def resolve_collection(
     Wyszukiwanie po nazwie obejmuje wyłącznie kolekcje właściciela: dwa konta mogą mieć
     „Ogólne” i nie mogą na siebie trafić.
     """
-    wlasciciel = owner or ADMIN_OWNER
+    owner = owner or ADMIN_OWNER
     identifier = _uuid(reference)
     async with database.session() as session:
         if identifier is not None:
             found = await session.get(KnowledgeCollection, identifier)
-            if found is not None and found.owner_id != wlasciciel:
+            if found is not None and found.owner_id != owner:
                 found = None
             if found is not None or not create:
                 return found
@@ -141,14 +141,14 @@ async def resolve_collection(
             select(KnowledgeCollection)
             .where(
                 func.lower(KnowledgeCollection.name) == name.lower(),
-                KnowledgeCollection.owner_id == wlasciciel,
+                KnowledgeCollection.owner_id == owner,
             )
             .order_by(KnowledgeCollection.created_at)
             .limit(1)
         )
         if found is not None or not create:
             return found
-        record = KnowledgeCollection(owner_id=wlasciciel, name=name)
+        record = KnowledgeCollection(owner_id=owner, name=name)
         session.add(record)
     return record
 
@@ -269,19 +269,19 @@ async def index_entry(database: Database, knowledge: Indexer, model: type, entry
     """Indeksuje źródło lub notatkę w Qdrant; zwraca opis błędu (pusty = sukces)."""
     async with database.session() as session:
         record = await session.get(model, entry_id)
-        kolekcja = (
+        collection = (
             await session.get(KnowledgeCollection, record.collection_id) if record is not None else None
         )
     if record is None:
         return "Nie znaleziono wpisu."
     # Wyszukiwanie zawsze filtruje po koncie; fragment bez właściciela nie trafiał do nikogo.
-    wlasciciel = kolekcja.owner_id if kolekcja is not None else ADMIN_OWNER
+    owner = collection.owner_id if collection is not None else ADMIN_OWNER
     meta = getattr(record, "meta", None) or {}
     text = index_text(record.title, record.content, meta)
     error = ""
     try:
         chunks = await asyncio.to_thread(
-            knowledge.index, record.id, record.title, None, [(None, text)], owner_id=wlasciciel
+            knowledge.index, record.id, record.title, None, [(None, text)], owner_id=owner
         )
         if chunks == 0:
             error = "Brak tekstu do zaindeksowania."

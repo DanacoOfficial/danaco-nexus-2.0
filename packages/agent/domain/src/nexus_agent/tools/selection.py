@@ -17,34 +17,34 @@ from PIL import Image
 from pydantic import Field
 
 from nexus_agent.engine import selections
-from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.programs.paths import program_path
 from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus_agent.tools.common import file_kind
-from nexus_agent.tools.programs import _nazwa_wejscia
+from nexus_agent.tools.programs import _input_name
 
 #: Formaty, które pokaże przeglądarka i które przyjmuje sam3.
-OBRAZY = {".jpg", ".jpeg", ".png"}
-FILMY = {".mp4", ".webm", ".mov", ".m4v"}
+IMAGES = {".jpg", ".jpeg", ".png"}
+VIDEOS = {".mp4", ".webm", ".mov", ".m4v"}
 MODEL_SAM3 = "/danaco/programy/modele/wideo/sam3/edgetam_f16.ggml"
 WATKI_SAM3 = 8
 
 
-class ZaznaczenieInput(ToolInput):
+class SelectionInput(ToolInput):
     file_id: str = Field(description="Zdjęcie (JPG, PNG) albo film (MP4, WEBM, MOV) z rozmowy.")
-    pytanie: str = Field(
+    question: str = Field(
         "Kliknij, co wyciąć. Prawy przycisk albo „Pomiń” oznacza obszar do pominięcia; możesz też "
         "narysować ramkę.",
         max_length=300,
         description="Krótka prośba widoczna nad obrazem, np. „Kliknij osobę, którą zostawiamy”.",
     )
     limit_s: int = Field(
-        selections.DOMYSLNY_CZAS_S, ge=30, le=1800, description="Jak długo czekać na kliknięcia."
+        selections.DEFAULT_TIME_S, ge=30, le=1800, description="Jak długo czekać na kliknięcia."
     )
 
 
-def _wymiary_filmu(sciezka: str) -> tuple[int, int]:
-    program = shutil.which("ffprobe") or str(sciezka_programu("ffmpeg", "ffprobe"))
-    wynik = subprocess.run(
+def _video_dimensions(path: str) -> tuple[int, int]:
+    program = shutil.which("ffprobe") or str(program_path("ffmpeg", "ffprobe"))
+    result = subprocess.run(
         [
             program,
             "-v",
@@ -55,7 +55,7 @@ def _wymiary_filmu(sciezka: str) -> tuple[int, int]:
             "stream=width,height",
             "-of",
             "json",
-            sciezka,
+            path,
         ],
         capture_output=True,
         text=True,
@@ -63,31 +63,31 @@ def _wymiary_filmu(sciezka: str) -> tuple[int, int]:
         check=False,
     )
     try:
-        strumien = json.loads(wynik.stdout)["streams"][0]
-        return int(strumien["width"]), int(strumien["height"])
-    except (ValueError, KeyError, IndexError) as blad:
-        raise ToolError("Nie udało się odczytać wymiarów filmu.") from blad
+        stream = json.loads(result.stdout)["streams"][0]
+        return int(stream["width"]), int(stream["height"])
+    except (ValueError, KeyError, IndexError) as error:
+        raise ToolError("Nie udało się odczytać wymiarów filmu.") from error
 
 
-def _polecenie_sam3(nazwa: str, film: bool, dane: dict) -> str:
+def _sam3_command(name: str, video: bool, data: dict) -> str:
     # Ta sama nazwa, pod którą run_program kładzie plik w katalogu roboczym.
-    wejscie = shlex.quote(_nazwa_wejscia(nazwa))
-    czesci = ["sam3", "--model", MODEL_SAM3, "--video" if film else "--image", wejscie]
-    czesci += [f"--point {x},{y}" for x, y in dane.get("punkty") or []]
-    czesci += [f"--neg {x},{y}" for x, y in dane.get("pominiete") or []]
-    if dane.get("ramka"):
-        czesci.append("--box " + ",".join(str(v) for v in dane["ramka"]))
-    czesci += [
+    input_ = shlex.quote(_input_name(name))
+    parts = ["sam3", "--model", MODEL_SAM3, "--video" if video else "--image", input_]
+    parts += [f"--point {x},{y}" for x, y in data.get("punkty") or []]
+    parts += [f"--neg {x},{y}" for x, y in data.get("pominiete") or []]
+    if data.get("ramka"):
+        parts.append("--box " + ",".join(str(v) for v in data["ramka"]))
+    parts += [
         "--out",
         "maska",
         "--overlay",
-        "podglad.mp4" if film else "podglad.png",
+        "podglad.mp4" if video else "podglad.png",
         "--threads",
         str(WATKI_SAM3),
     ]
-    if film:
-        czesci += ["--frames", "12"]
-    return " ".join(czesci)
+    if video:
+        parts += ["--frames", "12"]
+    return " ".join(parts)
 
 
 @registry.register(
@@ -97,72 +97,72 @@ kliknięcia w obiekt, obszary do pominięcia i ramka. Czeka na odpowiedź i odda
 w pikselach oryginału oraz gotowe polecenie sam3 do run_program. Używaj zawsze, gdy trzeba
 wskazać, co wyciąć, rozmyć, przebarwić albo zostawić — nie zgaduj obiektu sam. Po masce
 pokaż podgląd i zapytaj, czy pasuje; poprawki to kolejne wywołanie na podglądzie.""",
-    ZaznaczenieInput,
+    SelectionInput,
 )
-def ask_user_selection(ctx: ToolContext, args: ZaznaczenieInput) -> ToolResult:
-    plik = ctx.file(args.file_id)
-    rozszerzenie = plik.path.suffix.lower()
-    film = rozszerzenie in FILMY or file_kind(plik) == "video"
-    if film and rozszerzenie not in FILMY:
+def ask_user_selection(ctx: ToolContext, args: SelectionInput) -> ToolResult:
+    file = ctx.file(args.file_id)
+    extension = file.path.suffix.lower()
+    video = extension in VIDEOS or file_kind(file) == "video"
+    if video and extension not in VIDEOS:
         raise ToolError("Ten film trzeba najpierw zapisać jako MP4 (ffmpeg przez run_program).")
-    if not film and rozszerzenie not in OBRAZY:
+    if not video and extension not in IMAGES:
         raise ToolError(
             "Zaznaczać da się na JPG i PNG — zamień zdjęcie na PNG (magick przez run_program) "
             "i podaj file_id wyniku."
         )
-    if film:
-        szerokosc, wysokosc = _wymiary_filmu(str(plik.path))
+    if video:
+        width, height = _video_dimensions(str(file.path))
     else:
-        with Image.open(plik.path) as obraz:
-            szerokosc, wysokosc = obraz.size
-    prosba = selections.utworz(
+        with Image.open(file.path) as image:
+            width, height = image.size
+    request = selections.create(
         ctx.settings.data_dir,
-        wlasciciel=str(ctx.owner_id),
+        owner=str(ctx.owner_id),
         run_id=str(ctx.run_id),
-        file_id=str(plik.id),
-        szerokosc=szerokosc,
-        wysokosc=wysokosc,
-        rodzaj="film" if film else "zdjecie",
+        file_id=str(file.id),
+        width=width,
+        height=height,
+        kind="film" if video else "zdjecie",
     )
-    pokazane = ctx.zglos(
+    shown = ctx.report(
         "zaznaczenie",
         {
-            "id": prosba["id"],
-            "plik": {"id": str(plik.id), "name": plik.name, "mime": plik.mime, "size": plik.size},
-            "szerokosc": szerokosc,
-            "wysokosc": wysokosc,
-            "rodzaj": prosba["rodzaj"],
-            "pytanie": args.pytanie,
+            "id": request["id"],
+            "plik": {"id": str(file.id), "name": file.name, "mime": file.mime, "size": file.size},
+            "szerokosc": width,
+            "wysokosc": height,
+            "rodzaj": request["rodzaj"],
+            "pytanie": args.question,
         },
     )
-    if not pokazane:
+    if not shown:
         raise ToolError("Zaznaczanie myszką działa tylko w oknie rozmowy.")
     ctx.progress("Czekam, aż zaznaczysz obiekt…")
-    dane = selections.czekaj(ctx.settings.data_dir, prosba["id"], ctx.cancel.is_set, args.limit_s)
+    data = selections.wait(ctx.settings.data_dir, request["id"], ctx.cancel.is_set, args.limit_s)
     ctx.check_cancelled()
-    if dane is None:
+    if data is None:
         raise ToolError(
             f"Użytkownik nie zaznaczył obiektu w ciągu {args.limit_s} s. "
             "Zapytaj, czy chce wrócić do zaznaczania."
         )
-    if dane.get("anulowano"):
+    if data.get("anulowano"):
         return ToolResult({"anulowano": True}, "Użytkownik zrezygnował z zaznaczania.")
-    wynik = {
-        "plik": plik.name,
-        "szerokosc": szerokosc,
-        "wysokosc": wysokosc,
-        "punkty": dane.get("punkty") or [],
-        "pominiete": dane.get("pominiete") or [],
-        "ramka": dane.get("ramka"),
-        "sam3": _polecenie_sam3(plik.name, film, dane),
+    result = {
+        "plik": file.name,
+        "szerokosc": width,
+        "wysokosc": height,
+        "punkty": data.get("punkty") or [],
+        "pominiete": data.get("pominiete") or [],
+        "ramka": data.get("ramka"),
+        "sam3": _sam3_command(file.name, video, data),
         "dalej": "Uruchom sam3 przez run_program (zwroc: podgląd i maska), pokaż użytkownikowi "
         "nakładkę i zakończ odpowiedź pytaniem, czy maska pasuje. Obrazu nie zmieniaj przed "
         "potwierdzeniem.",
     }
-    opis = f"Zaznaczenie: punkty {len(wynik['punkty'])}, pominięte {len(wynik['pominiete'])}" + (
-        ", ramka" if wynik["ramka"] else ""
+    description = f"Zaznaczenie: punkty {len(result['punkty'])}, pominięte {len(result['pominiete'])}" + (
+        ", ramka" if result["ramka"] else ""
     )
-    return ToolResult(wynik, opis)
+    return ToolResult(result, description)
 
 
 __all__ = ["ask_user_selection"]

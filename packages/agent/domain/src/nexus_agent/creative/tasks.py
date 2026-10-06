@@ -126,10 +126,10 @@ class JobRegistry:
 
 def job_registry(app: FastAPI) -> JobRegistry:
     """Rejestr zadań aplikacji (tworzony przy pierwszym użyciu)."""
-    registry = getattr(app.state, "tworczy_jobs", None)
+    registry = getattr(app.state, "creative_jobs", None)
     if registry is None:
         registry = JobRegistry()
-        app.state.tworczy_jobs = registry
+        app.state.creative_jobs = registry
     return registry
 
 

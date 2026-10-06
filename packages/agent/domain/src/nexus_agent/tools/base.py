@@ -97,19 +97,19 @@ class ToolContext:
         progress: Callable[[str], None],
         mark_indexed: Callable[[uuid.UUID], None] | None = None,
         owner_id: uuid.UUID | None = None,
-        zdarzenie: Callable[[str, dict[str, Any]], None] | None = None,
-        sprawdz_publikacje: Callable[[str], None] | None = None,
-        gosc: bool = False,
-        opis_przed_uzyciem: bool = False,
+        event: Callable[[str, dict[str, Any]], None] | None = None,
+        check_publications: Callable[[str], None] | None = None,
+        guest: bool = False,
+        description_before_use: bool = False,
     ) -> None:
         self.settings = settings
         # Agent w rozmowie uruchamia program dopiero po pobraniu jego opisu w tym zadaniu
         # (``tools.programy``). Moduły okna i zadania w tle wołają programy same, bez modelu.
-        self.opis_przed_uzyciem = opis_przed_uzyciem
+        self.description_before_use = description_before_use
         # Konto próbne bez rejestracji: narzędzia zarezerwowane dla planów z subskrypcją
         # (np. przeglądarka agenta) odmawiają od razu. Flagę podaje serwer MCP z ustawienia
         # runnera, który ustalił ją raz na przebieg.
-        self.gosc = gosc
+        self.guest = guest
         self.run_id = run_id
         # Konto, w którego przestrzeni pracuje narzędzie: skrzynka pocztowa, chmura
         # i baza wiedzy należą do konta użytkownika, nie do serwera.
@@ -118,11 +118,11 @@ class ToolContext:
         self.cancel = cancel
         self._progress = progress
         self._mark_indexed = mark_indexed
-        self._zdarzenie = zdarzenie
+        self._event = event
         # Kontrola limitu publikacji stron planu konta (``platnosci.publikacja``); podaje ją
         # serwer MCP, który ma bazę danych. Bez niej (testy, moduły okna) kontroli nie ma tutaj —
         # i tak wykonuje ją trasa publikacji.
-        self._sprawdz_publikacje = sprawdz_publikacje
+        self._check_publications = check_publications
         settings.work_dir.mkdir(parents=True, exist_ok=True)
         self.work_dir = Path(tempfile.mkdtemp(prefix=f"run_{run_id.hex[:8]}_", dir=settings.work_dir))
 
@@ -143,17 +143,17 @@ class ToolContext:
         """Przekazuje do interfejsu krótki komunikat o postępie."""
         self._progress(message)
 
-    def zglos(self, typ: str, dane: dict[str, Any]) -> bool:
+    def report(self, type_: str, data: dict[str, Any]) -> bool:
         """Zdarzenie przebiegu dla okna rozmowy (np. prośba o zaznaczenie); ``False`` poza rozmową."""
-        if self._zdarzenie is None:
+        if self._event is None:
             return False
-        self._zdarzenie(typ, dane)
+        self._event(type_, data)
         return True
 
-    def sprawdz_publikacje(self, adres: str) -> None:
+    def check_publications(self, address: str) -> None:
         """Czy plan konta pozwala opublikować stronę; ponad limit — ``PublicationLimitExceeded``."""
-        if self._sprawdz_publikacje is not None:
-            self._sprawdz_publikacje(adres)
+        if self._check_publications is not None:
+            self._check_publications(address)
 
     def mark_indexed(self, file_id: uuid.UUID) -> None:
         """Odnotowuje zaindeksowanie pliku w bazie wiedzy."""
@@ -270,25 +270,25 @@ class ToolRegistry:
 
     def __init__(self) -> None:
         self._tools: dict[str, Tool] = {}
-        self._ukryte: frozenset[str] = frozenset()
+        self._hidden: frozenset[str] = frozenset()
 
-    def ukryj_przed_agentem(self, nazwy: frozenset[str]) -> None:
+    def hide_from_agent(self, names: frozenset[str]) -> None:
         """Narzędzia, których agent nie widzi ani nie wywołuje (``nexus.tools.UKRYTE_PRZED_AGENTEM``).
 
         Zostają w rejestrze dla modułów okna i pokazu dla gości, które wołają je wprost.
         """
-        nieznane = sorted(nazwy - set(self._tools))
-        if nieznane:
-            raise ValueError(f"Nieznane narzędzia do ukrycia: {', '.join(nieznane)}")
-        self._ukryte = nazwy
+        unknown = sorted(names - set(self._tools))
+        if unknown:
+            raise ValueError(f"Nieznane narzędzia do ukrycia: {', '.join(unknown)}")
+        self._hidden = names
 
-    def dla_agenta(self, name: str) -> bool:
+    def for_agent(self, name: str) -> bool:
         """Czy agent widzi narzędzie i może je wywołać."""
-        return name in self._tools and name not in self._ukryte
+        return name in self._tools and name not in self._hidden
 
     def agent_names(self) -> list[str]:
         """Nazwy narzędzi agenta (bez ukrytych)."""
-        return sorted(name for name in self._tools if name not in self._ukryte)
+        return sorted(name for name in self._tools if name not in self._hidden)
 
     def register(
         self, name: str, description: str, input_model: type[ToolInput]
@@ -314,10 +314,10 @@ class ToolRegistry:
         """Nazwy narzędzi."""
         return sorted(self._tools)
 
-    def definitions(self, dla_agenta: bool = False) -> list[dict[str, Any]]:
+    def definitions(self, for_agent: bool = False) -> list[dict[str, Any]]:
         """Definicje narzędzi posortowane po nazwie; ``dla_agenta`` pomija ukryte."""
-        nazwy = self.agent_names() if dla_agenta else sorted(self._tools)
-        return [self._tools[name].definition() for name in nazwy]
+        names = self.agent_names() if for_agent else sorted(self._tools)
+        return [self._tools[name].definition() for name in names]
 
 
 registry = ToolRegistry()

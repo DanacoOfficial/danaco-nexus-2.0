@@ -9,7 +9,7 @@ from pathlib import Path
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.programs.paths import program_path
 
 logger = logging.getLogger(__name__)
 
@@ -77,11 +77,11 @@ class Settings(BaseSettings):
     qdrant_api_key_file: Path | None = None
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     tika_url: str = ""
-    tika_app_jar: Path = sciezka_programu("tika", "tika-app-4.0.0.jar")
-    java_bin: str = str(sciezka_programu("java", "bin", "java"))
+    tika_app_jar: Path = program_path("tika", "tika-app-4.0.0.jar")
+    java_bin: str = str(program_path("java", "bin", "java"))
     languagetool_url: str = "http://127.0.0.1:8010"
-    realesrgan_dir: Path = sciezka_programu("realesrgan")
-    whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
+    realesrgan_dir: Path = program_path("realesrgan")
+    whisper_python: str = str(program_path("mowa", "bin", "python"))
     whisper_model_dir: Path = Path("/danaco/programy/modele/mowa")
 
     # Research: pobieranie stron i wyszukiwanie.

@@ -71,7 +71,7 @@ class SiteError(ValueError):
     """Nieprawidłowa operacja na stronie (komunikat dla użytkownika lub modelu)."""
 
 
-def wlasciciel_strony(meta: dict[str, Any]) -> uuid.UUID:
+def site_owner(meta: dict[str, Any]) -> uuid.UUID:
     """Konto, do którego należy strona; strony sprzed wykazu należą do właściciela instalacji."""
     try:
         return uuid.UUID(str(meta.get("owner_id")))
@@ -182,12 +182,12 @@ class SiteStore:
         """Metadane strony konta; ``SiteError``, gdy strona nie istnieje albo należy do innego konta."""
         path = self._meta_file(address)
         try:
-            dane = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise SiteError(f"Strona {address!r} nie istnieje.") from None
-        if self.owner is not None and wlasciciel_strony(dane) != self.owner:
+        if self.owner is not None and site_owner(data) != self.owner:
             raise SiteError(f"Strona {address!r} nie istnieje.")
-        return dane
+        return data
 
     def _save_meta(self, address: str, meta: dict[str, Any]) -> dict[str, Any]:
         meta["updated_at"] = now_iso()
@@ -232,11 +232,11 @@ class SiteStore:
         if folder.is_dir():
             for path in folder.glob("*.json"):
                 try:
-                    dane = json.loads(path.read_text(encoding="utf-8"))
+                    data = json.loads(path.read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError):
                     continue
-                if self.owner is None or wlasciciel_strony(dane) == self.owner:
-                    sites.append(dane)
+                if self.owner is None or site_owner(data) == self.owner:
+                    sites.append(data)
         return sorted(sites, key=lambda item: item.get("updated_at", ""), reverse=True)
 
     def delete_site(self, address: str) -> None:
@@ -434,7 +434,7 @@ class SiteStore:
         self.meta(address)
         shutil.rmtree(self.published_dir(address), ignore_errors=True)
         return self.update_meta(
-            address, published_at=None, published_version=None, publish_request=None, wycofanie_po=None
+            address, published_at=None, published_version=None, publish_request=None, rollback_after=None
         )
 
 

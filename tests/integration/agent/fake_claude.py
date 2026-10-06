@@ -53,7 +53,7 @@ def option(args: list[str], name: str) -> str:
     return args[args.index(name) + 1] if name in args else ""
 
 
-PLIKI_FLAG = (
+FLAG_FILES = (
     "--system-prompt-file",
     "--append-system-prompt-file",
     "--append-subagent-system-prompt-file",
@@ -62,10 +62,10 @@ PLIKI_FLAG = (
 )
 
 
-def czytaj(sciezka: str) -> str:
+def read(path: str) -> str:
     try:
-        with open(sciezka, encoding="utf-8") as plik:
-            return plik.read()
+        with open(path, encoding="utf-8") as file:
+            return file.read()
     except OSError:
         return ""
 
@@ -251,45 +251,45 @@ async def call_tool(config_path: str, name: str, arguments: dict[str, Any]) -> d
     return {"content": content, "is_error": bool(called.is_error)}
 
 
-class Wejscie:
+class Input:
     """Wiadomości ze standardowego wejścia (JSON w wierszu), z czekaniem ograniczonym czasem."""
 
     def __init__(self) -> None:
-        self.bufor = b""
-        self.koniec = False
+        self.buffer = b""
+        self.end = False
 
-    def wiersz(self, czas: float | None = None) -> str | None:
+    def row(self, timeout_s: float | None = None) -> str | None:
         """Następny wiersz; ``None`` na końcu wejścia albo gdy minął czas."""
-        termin = None if czas is None else time.monotonic() + czas
-        while b"\n" not in self.bufor and not self.koniec:
-            zostalo = None if termin is None else max(0.0, termin - time.monotonic())
-            gotowe, _, _ = select.select([0], [], [], zostalo)
-            if not gotowe:
+        deadline = None if timeout_s is None else time.monotonic() + timeout_s
+        while b"\n" not in self.buffer and not self.end:
+            remained = None if deadline is None else max(0.0, deadline - time.monotonic())
+            ready, _, _ = select.select([0], [], [], remained)
+            if not ready:
                 return None
-            dane = os.read(0, 65536)
-            if not dane:
-                self.koniec = True
-            self.bufor += dane
-        if not self.bufor:
+            data = os.read(0, 65536)
+            if not data:
+                self.end = True
+            self.buffer += data
+        if not self.buffer:
             return None
-        wiersz, _, self.bufor = self.bufor.partition(b"\n")
-        return wiersz.decode("utf-8")
+        row, _, self.buffer = self.buffer.partition(b"\n")
+        return row.decode("utf-8")
 
 
-def tresc(wiersz: str) -> str:
+def content(row: str) -> str:
     """Tekst wiadomości użytkownika z wiersza stream-json."""
-    content = json.loads(wiersz)["message"]["content"]
+    content = json.loads(row)["message"]["content"]
     if isinstance(content, str):
         return content
     return "\n".join(block.get("text", "") for block in content if isinstance(block, dict))
 
 
-def echo(args: list[str], session: str, tekst: str) -> None:
+def echo(args: list[str], session: str, text: str) -> None:
     if "--replay-user-messages" in args:
         out(
             {
                 "type": "user",
-                "message": {"role": "user", "content": [{"type": "text", "text": tekst}]},
+                "message": {"role": "user", "content": [{"type": "text", "text": text}]},
                 "session_id": session,
                 "parent_tool_use_id": None,
                 "isReplay": True,
@@ -299,9 +299,9 @@ def echo(args: list[str], session: str, tekst: str) -> None:
 
 def main() -> int:
     args = sys.argv[1:]
-    wejscie = Wejscie()
-    pierwszy = wejscie.wiersz()
-    prompt = tresc(pierwszy) if pierwszy else ""
+    input_ = Input()
+    first = input_.row()
+    prompt = content(first) if first else ""
     log = os.environ.get("FAKE_CLAUDE_LOG")
     if log:
         with open(log, "a", encoding="utf-8") as handle:
@@ -322,9 +322,7 @@ def main() -> int:
                             if k.startswith(("CLAUDE_", "DISABLE_")) and k != "CLAUDE_CODE_OAUTH_TOKEN"
                         },
                         # Treść plików z flag runnera — katalog zadania znika po przebiegu.
-                        "pliki": {
-                            flaga: czytaj(option(args, flaga)) for flaga in PLIKI_FLAG if flaga in args
-                        },
+                        "pliki": {flag: read(option(args, flag)) for flag in FLAG_FILES if flag in args},
                     }
                 )
                 + "\n"
@@ -346,21 +344,21 @@ def main() -> int:
     )
     echo(args, session, prompt)
     if scenario == "limit":
-        projekty = os.path.join(
+        projects = os.path.join(
             os.environ.get("CLAUDE_CONFIG_DIR", "."),
             "projects",
             os.environ.get("CLAUDE_CODE_PROJECT_DIR_NAME", "atrapa"),
         )
-        os.makedirs(projekty, exist_ok=True)
-        with open(os.path.join(projekty, f"{session}.jsonl"), "a", encoding="utf-8") as zapis:
-            zapis.write(json.dumps({"type": "user", "text": prompt}, ensure_ascii=False) + "\n")
+        os.makedirs(projects, exist_ok=True)
+        with open(os.path.join(projects, f"{session}.jsonl"), "a", encoding="utf-8") as write:
+            write.write(json.dumps({"type": "user", "text": prompt}, ensure_ascii=False) + "\n")
         token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "")
-        komunikat = ""
+        message = ""
         if token in os.environ.get("FAKE_CLAUDE_LIMIT_TOKENY", "").split(","):
-            komunikat = "You've hit your session limit · resets 7:50pm (UTC)"
+            message = "You've hit your session limit · resets 7:50pm (UTC)"
         elif token in os.environ.get("FAKE_CLAUDE_ZLE_TOKENY", "").split(","):
-            komunikat = "Failed to authenticate. API Error: 401 · Please run /login"
-        if komunikat:
+            message = "Failed to authenticate. API Error: 401 · Please run /login"
+        if message:
             out(
                 {
                     "type": "assistant",
@@ -368,13 +366,13 @@ def main() -> int:
                         "id": "msg_limit",
                         "role": "assistant",
                         "model": "<synthetic>",
-                        "content": [{"type": "text", "text": komunikat}],
+                        "content": [{"type": "text", "text": message}],
                     },
                     "session_id": session,
                     "parent_tool_use_id": None,
                 }
             )
-            result(session, True, komunikat)
+            result(session, True, message)
             return 1
     if scenario == "auth":
         result(session, True, "Invalid API key · Please run /login")
@@ -382,12 +380,12 @@ def main() -> int:
     if scenario == "dopisek":
         text_block(session, 0, "Pracuję…")
         assistant(session, [{"type": "text", "text": "Pracuję…"}])
-        wiersz = wejscie.wiersz(float(os.environ.get("FAKE_CLAUDE_SLEEP", "10")))
-        if wiersz is not None:
-            dopisek = tresc(wiersz)
-            echo(args, session, dopisek)
-            text_block(session, 1, f"Uwzględniam: {dopisek}")
-            assistant(session, [{"type": "text", "text": f"Uwzględniam: {dopisek}"}])
+        row = input_.row(float(os.environ.get("FAKE_CLAUDE_SLEEP", "10")))
+        if row is not None:
+            follow_up = content(row)
+            echo(args, session, follow_up)
+            text_block(session, 1, f"Uwzględniam: {follow_up}")
+            assistant(session, [{"type": "text", "text": f"Uwzględniam: {follow_up}"}])
     if scenario == "sleep":
         time.sleep(float(os.environ.get("FAKE_CLAUDE_SLEEP", "1")))
     if scenario == "agents":
@@ -397,7 +395,7 @@ def main() -> int:
     if scenario == "zuzycie":
         # Tura bez wyniku ze zużyciem w odpowiedziach modelu: ta sama odpowiedź przychodzi
         # dwa razy (tak robi CLI), potem druga; razem 80 tys. żetonów wejścia i 4 tys. wyjścia.
-        zuzycie = {"input_tokens": 40_000, "output_tokens": 2_000, "cache_read_input_tokens": 0}
+        usage = {"input_tokens": 40_000, "output_tokens": 2_000, "cache_read_input_tokens": 0}
         for ident in ("msg_z1", "msg_z1", "msg_z2"):
             out(
                 {
@@ -407,7 +405,7 @@ def main() -> int:
                         "role": "assistant",
                         "model": "claude-opus-5",
                         "content": [{"type": "text", "text": "Liczę…"}],
-                        "usage": zuzycie,
+                        "usage": usage,
                     },
                     "session_id": session,
                     "parent_tool_use_id": None,
@@ -434,13 +432,13 @@ def main() -> int:
         if os.environ.get("FAKE_CLAUDE_BEZ_INTERRUPT") == "1":
             time.sleep(600)
             return 0
-        while (wiersz := wejscie.wiersz()) is not None:
-            dane = json.loads(wiersz)
-            if dane.get("type") == "control_request" and dane["request"].get("subtype") == "interrupt":
+        while (row := input_.row()) is not None:
+            data = json.loads(row)
+            if data.get("type") == "control_request" and data["request"].get("subtype") == "interrupt":
                 out(
                     {
                         "type": "control_response",
-                        "response": {"subtype": "success", "request_id": dane["request_id"], "response": {}},
+                        "response": {"subtype": "success", "request_id": data["request_id"], "response": {}},
                     }
                 )
                 out(
@@ -456,11 +454,11 @@ def main() -> int:
                 log = os.environ.get("FAKE_CLAUDE_LOG")
                 if log:
                     with open(log + ".przerwania", "a", encoding="utf-8") as handle:
-                        handle.write(json.dumps({"przerwanie": dane["request_id"]}) + "\n")
+                        handle.write(json.dumps({"przerwanie": data["request_id"]}) + "\n")
         return 0
     if scenario == "przegladarka-gosc":
         # Krok browser_open odrzucony dla konta próbnego: ta sama postać wyniku, którą oddaje serwer MCP.
-        wejscie_kroku = {"adres": "https://przyklad.pl"}
+        step_input = {"adres": "https://przyklad.pl"}
         assistant(
             session,
             [
@@ -468,16 +466,19 @@ def main() -> int:
                     "type": "tool_use",
                     "id": "toolu_gosc",
                     "name": f"{MCP_PREFIX}browser_open",
-                    "input": wejscie_kroku,
+                    "input": step_input,
                 }
             ],
         )
-        odmowa = "Przeglądarka agenta jest dostępna w planach z subskrypcją."
-        wynik = {"summary": odmowa, "result": {"kod": "gosc", "blad": odmowa, "plany": "/m/plan"}}
+        denial = "Przeglądarka agenta jest dostępna w planach z subskrypcją."
+        outcome = {"summary": denial, "result": {"kod": "gosc", "blad": denial, "plany": "/m/plan"}}
         tool_result(
             session,
             "toolu_gosc",
-            {"content": [{"type": "text", "text": json.dumps(wynik, ensure_ascii=False)}], "is_error": False},
+            {
+                "content": [{"type": "text", "text": json.dumps(outcome, ensure_ascii=False)}],
+                "is_error": False,
+            },
         )
     if scenario == "tool":
         match = re.search(r"file_id: ([0-9a-f-]{36})", prompt)
@@ -543,11 +544,11 @@ def main() -> int:
     assistant(session, [{"type": "text", "text": "Gotowe – plik PNG jest do pobrania."}])
     result(session)
     # Jak prawdziwe CLI: po wyniku kolejne wiadomości z wejścia otwierają nowe tury.
-    while (wiersz := wejscie.wiersz()) is not None:
-        tekst = tresc(wiersz)
-        echo(args, session, tekst)
-        text_block(session, 0, f"Po wyniku: {tekst}")
-        assistant(session, [{"type": "text", "text": f"Po wyniku: {tekst}"}])
+    while (row := input_.row()) is not None:
+        text = content(row)
+        echo(args, session, text)
+        text_block(session, 0, f"Po wyniku: {text}")
+        assistant(session, [{"type": "text", "text": f"Po wyniku: {text}"}])
         result(session)
     return 0
 

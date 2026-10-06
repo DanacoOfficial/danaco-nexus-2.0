@@ -16,13 +16,13 @@ import os
 from pathlib import Path
 
 #: Wspólny katalog programów serwera.
-PROGRAMY = Path("/danaco/programy")
+PROGRAMS = Path("/danaco/programy")
 #: Usługi infrastruktury Nexusa — poza katalogiem programów, niewidoczne dla agenta.
-USLUGI = Path("/danaco/uslugi")
+SERVICES = Path("/danaco/uslugi")
 
 #: Pozycja → katalog względem ``PROGRAMY`` albo bezwzględnie w ``USLUGI``. ``java`` to JDK agenta
 #: i narzędzi (Tika), ``java-uslugi`` — własny JDK usług Nexusa (LanguageTool).
-UKLAD: dict[str, str] = {
+LAYOUT: dict[str, str] = {
     "postgresql": "/danaco/uslugi/postgresql",
     "frankenphp": "/danaco/uslugi/frankenphp",
     "valkey": "/danaco/uslugi/valkey",
@@ -50,29 +50,29 @@ UKLAD: dict[str, str] = {
 }
 
 
-def katalog_programu(pozycja: str, korzen: Path | None = None, uslugi: Path | None = None) -> Path:
+def program_directory(position: str, root: Path | None = None, services: Path | None = None) -> Path:
     """Katalog pozycji, bez zaglądania na dysk.
 
     ``korzen`` zastępuje ``PROGRAMY``, a ``uslugi`` — ``USLUGI`` (testy na katalogu tymczasowym).
     """
-    sciezka = UKLAD[pozycja]
-    if sciezka.startswith("/"):
-        return (uslugi or USLUGI) / Path(sciezka).relative_to(USLUGI)
-    return (korzen or PROGRAMY) / sciezka
+    path = LAYOUT[position]
+    if path.startswith("/"):
+        return (services or SERVICES) / Path(path).relative_to(SERVICES)
+    return (root or PROGRAMS) / path
 
 
-def sciezka_programu(
-    pozycja: str,
-    *czesci: str,
-    nadpisanie: str | os.PathLike[str] | None = None,
-    korzen: Path | None = None,
-    uslugi: Path | None = None,
+def program_path(
+    position: str,
+    *parts: str,
+    override: str | os.PathLike[str] | None = None,
+    root: Path | None = None,
+    services: Path | None = None,
 ) -> Path:
     """Ścieżka w katalogu pozycji (``czesci`` względem niego).
 
     ``nadpisanie`` — wartość ustawienia albo zmiennej środowiska; niepusta wygrywa z katalogiem
     pozycji.
     """
-    if nadpisanie:
-        return Path(nadpisanie)
-    return katalog_programu(pozycja, korzen, uslugi).joinpath(*czesci)
+    if override:
+        return Path(override)
+    return program_directory(position, root, services).joinpath(*parts)

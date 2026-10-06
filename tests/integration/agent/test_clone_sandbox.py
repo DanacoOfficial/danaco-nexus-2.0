@@ -7,7 +7,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-
 from nexus_agent.config import Settings
 from nexus_agent.sandbox import bwrap
 from nexus_agent.sandbox.project_command import project_sandbox_command
@@ -22,15 +21,22 @@ pathlib.Path(__file__).with_name("call.json").write_text(
 pathlib.Path(".git").mkdir()
 pathlib.Path("README.md").write_text("# sklonowane\\n")
 """
-CLONE_ARGUMENTS = ["git", "clone", "--no-recurse-submodules", "--", "https://example.com/zespol/biblioteka.git", "."]
+CLONE_ARGUMENTS = [
+    "git",
+    "clone",
+    "--no-recurse-submodules",
+    "--",
+    "https://example.com/zespol/biblioteka.git",
+    ".",
+]
 GIT_ENV = {"GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "", "SSH_ASKPASS": "", "LC_ALL": "C.UTF-8"}
 
 
-def test_klon_repozytorium_w_piaskownicy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_repository_clone_in_sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake = tmp_path / "bwrap"
     fake.write_text(FAKE_BWRAP, encoding="utf-8")
     fake.chmod(0o755)
-    monkeypatch.setattr(bwrap, "znajdz_bwrap", lambda: str(fake))
+    monkeypatch.setattr(bwrap, "find_bwrap", lambda: str(fake))
     # Zmienne procesu API, których klon nie może zobaczyć: adres bazy i ścieżki sekretów.
     monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://tajny")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_tajny")
@@ -41,13 +47,13 @@ def test_klon_repozytorium_w_piaskownicy(tmp_path: Path, monkeypatch: pytest.Mon
     command, env, link = project_sandbox_command(settings, project, CLONE_ARGUMENTS, extra_env=GIT_ENV)
     try:
         if link is not None:
-            link.otworz()
+            link.open_()
         result = subprocess.run(
             command, cwd=project, env=env, capture_output=True, text=True, timeout=60, check=False
         )
     finally:
         if link is not None:
-            link.zamknij()
+            link.close()
 
     assert result.returncode == 0, result.stderr
     call = json.loads((tmp_path / "call.json").read_text(encoding="utf-8"))

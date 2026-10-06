@@ -29,34 +29,34 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_agent.db import Message, Run
 
-W_LOCIE = "w_locie"
-OCZEKUJE = "oczekuje"
-PRZEKAZANA = "przekazana"
-ODEBRANA = "odebrana"
-NIEODEBRANE = (OCZEKUJE, PRZEKAZANA)
+ON_THE_FLY = "w_locie"
+EXPECTS = "oczekuje"
+PASSED = "przekazana"
+RECEIVED = "odebrana"
+UNRECEIVED = (EXPECTS, PASSED)
 #: Stan dopisku tylko rośnie. Zapis „przekazana” i echo „odebrana” biegną w dwóch zadaniach
 #: procesu roboczego; gdy CLI odpowie echem szybciej, niż zapisze się „przekazana”, spóźniony
 #: zapis cofałby stan, a dopisek odebrany przez agenta przeszedłby do następnego zadania.
-KOLEJNOSC = {OCZEKUJE: 0, PRZEKAZANA: 1, ODEBRANA: 2}
+ORDER = {EXPECTS: 0, PASSED: 1, RECEIVED: 2}
 
 
-def stan(message: Message) -> str | None:
+def state(message: Message) -> str | None:
     """Stan dopisku albo ``None``, gdy to zwykła wiadomość otwierająca zadanie."""
-    value = (message.meta or {}).get(W_LOCIE)
+    value = (message.meta or {}).get(ON_THE_FLY)
     return value if isinstance(value, str) else None
 
 
-def z_stanem(meta: dict[str, Any] | None, nowy: str) -> dict[str, Any]:
+def from_state(meta: dict[str, Any] | None, new: str) -> dict[str, Any]:
     """Kopia ``meta`` z nowym stanem (nowy słownik — kolumna JSON widzi zmianę)."""
-    return {**(meta or {}), W_LOCIE: nowy}
+    return {**(meta or {}), ON_THE_FLY: new}
 
 
-def naprzod(obecny: str | None, nowy: str) -> bool:
+def forward(current: str | None, new: str) -> bool:
     """Czy zmiana stanu idzie naprzód (``oczekuje`` → ``przekazana`` → ``odebrana``)."""
-    return KOLEJNOSC.get(nowy, -1) > KOLEJNOSC.get(obecny or "", -1)
+    return ORDER.get(new, -1) > ORDER.get(current or "", -1)
 
 
-async def przenies_nieodebrane(
+async def move_unreceived(
     session: AsyncSession, run_id: uuid.UUID, conversation_id: uuid.UUID
 ) -> uuid.UUID | None:
     """Nieodebrane dopiski zakończonego zadania otwierają nowe zadanie tej rozmowy.
@@ -66,29 +66,29 @@ async def przenies_nieodebrane(
     mniejszy niż ostatnie odpowiedzi agenta — przepięty rozciąłby turę agenta na dwie.
     Zwraca identyfikator nowego zadania albo ``None``, gdy nie było czego przenosić.
     """
-    wiadomosci = (
+    messages = (
         await session.scalars(
             select(Message).where(Message.run_id == run_id, Message.kind == "user").order_by(Message.id)
         )
     ).all()
-    zalegle = [wiadomosc for wiadomosc in wiadomosci if stan(wiadomosc) in NIEODEBRANE]
-    if not zalegle:
+    overdue = [message for message in messages if state(message) in UNRECEIVED]
+    if not overdue:
         return None
-    nowe = Run(conversation_id=conversation_id)
-    session.add(nowe)
+    new = Run(conversation_id=conversation_id)
+    session.add(new)
     await session.flush()
-    for wiadomosc in zalegle:
-        meta = {klucz: wartosc for klucz, wartosc in (wiadomosc.meta or {}).items() if klucz != W_LOCIE}
+    for message in overdue:
+        meta = {key: value for key, value in (message.meta or {}).items() if key != ON_THE_FLY}
         meta["dopisek_z"] = str(run_id)
         session.add(
             Message(
                 conversation_id=conversation_id,
-                run_id=nowe.id,
+                run_id=new.id,
                 role="user",
                 kind="user",
-                content=wiadomosc.content,
+                content=message.content,
                 meta=meta,
             )
         )
-    await session.execute(delete(Message).where(Message.id.in_([wiadomosc.id for wiadomosc in zalegle])))
-    return nowe.id
+    await session.execute(delete(Message).where(Message.id.in_([message.id for message in overdue])))
+    return new.id

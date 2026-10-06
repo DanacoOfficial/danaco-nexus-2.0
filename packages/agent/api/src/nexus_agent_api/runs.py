@@ -10,12 +10,12 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
-from sqlalchemy import select, update
-
-from nexus_agent.execution import queue as run_queue
-from nexus_agent_api.access import current_owner, require_access
 from nexus_agent.db import Conversation, Database, Run, RunEvent
 from nexus_agent.events import EventBus, channel
+from nexus_agent.execution import queue as run_queue
+from sqlalchemy import select, update
+
+from nexus_agent_api.access import current_owner, require_access
 
 router = APIRouter(
     prefix="/api/runs",
@@ -35,8 +35,8 @@ async def _run(request: Request, run_id: uuid.UUID, owner: uuid.UUID) -> Run:
     async with database.session() as session:
         run = await session.get(Run, run_id)
         if run is not None:
-            rozmowa = await session.get(Conversation, run.conversation_id)
-    if run is None or rozmowa is None or rozmowa.owner_id != owner:
+            conversation = await session.get(Conversation, run.conversation_id)
+    if run is None or conversation is None or conversation.owner_id != owner:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono zadania.")
     return run
 
@@ -53,8 +53,8 @@ async def get_run(
         "error": run.error,
         "usage": run.usage,
         "conversation_id": str(run.conversation_id),
-        "pozycja": await run_queue.pozycja(request.app.state.database, run),
-        "oczekiwanie_s": run_queue.oczekiwanie_s(run),
+        "pozycja": await run_queue.position(request.app.state.database, run),
+        "oczekiwanie_s": run_queue.wait_s(run),
     }
 
 

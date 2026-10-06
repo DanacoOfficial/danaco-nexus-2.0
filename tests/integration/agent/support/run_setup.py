@@ -9,11 +9,11 @@ import uuid
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select
-
 from nexus_agent.config import Settings
 from nexus_agent.db import Conversation, Database, Message, Run, RunEvent, StoredFile
 from nexus_agent.storage import FileStorage
+from sqlalchemy import select
+
 from support.scans import render_text_image, write_image
 
 FAKE_CLAUDE = Path(__file__).resolve().parent.parent / "fake_claude.py"

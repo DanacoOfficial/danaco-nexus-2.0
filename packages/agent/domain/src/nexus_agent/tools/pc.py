@@ -14,15 +14,6 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from nexus_agent.tools.desktop_relay import (
-    MAX_FILE_BYTES,
-    MemoryBroker,
-    PcCancelled,
-    PcError,
-    call_computer,
-    decode_images,
-    sync_broker,
-)
 from nexus_agent.storage import safe_filename
 from nexus_agent.tools.base import (
     OutputFile,
@@ -33,6 +24,15 @@ from nexus_agent.tools.base import (
     ToolResult,
     registry,
     truncate_text,
+)
+from nexus_agent.tools.desktop_relay import (
+    MAX_FILE_BYTES,
+    MemoryBroker,
+    PcCancelled,
+    PcError,
+    call_computer,
+    decode_images,
+    sync_broker,
 )
 
 COMPUTER_FIELD = Field(

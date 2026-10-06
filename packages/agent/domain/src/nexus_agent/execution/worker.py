@@ -65,7 +65,7 @@ class Worker:
     async def run(self) -> None:
         """Główna pętla procesu roboczego."""
         await self._database.create_schema()
-        asyncio.get_running_loop().run_in_executor(None, bwrap.przygotuj)
+        asyncio.get_running_loop().run_in_executor(None, bwrap.prepare)
         await self._recover()
         self._log_ready()
         periodic = [
@@ -130,7 +130,9 @@ class Worker:
     async def _recover(self) -> None:
         recovered = await recover_stale_runs(self._database, self._worker_id, self._settings.run_resume_max)
         if recovered:
-            logger.warning("Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).", recovered)
+            logger.warning(
+                "Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).", recovered
+            )
 
     async def _release_sessions(self) -> None:
         deleted = await release_sessions_without_credits(
@@ -140,7 +142,7 @@ class Worker:
             logger.info("Skasowano stan pracy %d rozmów bez doładowania kredytów", deleted)
 
     async def _cleanup_incognito(self) -> None:
-        removed = await incognito.sprzataj_bezczynne(self._settings, self._database)
+        removed = await incognito.cleanup_idle(self._settings, self._database)
         if removed:
             logger.info("Usunięto bezczynne rozmowy incognito: %d", removed)
 

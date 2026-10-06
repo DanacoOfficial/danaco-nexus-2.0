@@ -22,24 +22,24 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-
+from nexus_agent.config import Settings
+from nexus_agent.engine import runner
 from nexus_agent.sandbox import bwrap
 from nexus_agent.sandbox.policy import sandbox_active
-from nexus_agent.config import Settings
 
-WYMAGANA = os.environ.get("NEXUS_WYMAGAJ_PIASKOWNICY", "") == "1"
+REQUIRED = os.environ.get("NEXUS_WYMAGAJ_PIASKOWNICY", "") == "1"
 
-pytestmark = pytest.mark.skipif(not WYMAGANA and not bwrap.dostepna(), reason="bwrap niedostępny")
+pytestmark = pytest.mark.skipif(not REQUIRED and not bwrap.available(), reason="bwrap niedostępny")
 
 
 @pytest.fixture(autouse=True)
-def _piaskownica_wymagana() -> None:
+def _required_sandbox() -> None:
     """Z ``NEXUS_WYMAGAJ_PIASKOWNICY=1`` niedziałający ``bwrap`` to błąd, nie pominięcie.
 
     Błąd w przygotowaniu testu, a nie przy imporcie modułu: błąd zbierania testów przerwałby
     cały przebieg pytest i ukrył wyniki pozostałych plików.
     """
-    if WYMAGANA and not bwrap.dostepna():
+    if REQUIRED and not bwrap.available():
         pytest.fail(
             "NEXUS_WYMAGAJ_PIASKOWNICY=1, a bwrap nie działa na tym serwerze — agent kont klientów "
             "odmawia pracy. Sprawdź pakiet bubblewrap i sysctl "
@@ -48,34 +48,34 @@ def _piaskownica_wymagana() -> None:
         )
 
 
-KOD_NEXUSA = Path(__file__).resolve().parents[1] / "nexus" / "agent" / "runner.py"
+NEXUS_CODE = Path(runner.__file__).resolve()
 
 
-def w_piaskownicy(polecenie: str, projekt: Path) -> str:
+def in_sandbox(command: str, project: Path) -> str:
     """Uruchamia polecenie powłoki w piaskownicy z jednym katalogiem do zapisu."""
-    args = bwrap.polecenie(
-        bwrap.znajdz_bwrap(),
-        ["/usr/bin/sh", "-c", polecenie],
-        cwd=projekt,
-        zapis=(projekt,),
+    args = bwrap.command(
+        bwrap.find_bwrap(),
+        ["/usr/bin/sh", "-c", command],
+        cwd=project,
+        write=(project,),
     )
-    wynik = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
-    return wynik.stdout + wynik.stderr
+    result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
+    return result.stdout + result.stderr
 
 
-def test_projekt_uzytkownika_jest_widoczny(tmp_path: Path) -> None:
+def test_user_project_is_visible(tmp_path: Path) -> None:
     (tmp_path / "notatka.txt").write_text("treść użytkownika\n", encoding="utf-8")
-    assert "treść użytkownika" in w_piaskownicy("cat notatka.txt", tmp_path)
+    assert "treść użytkownika" in in_sandbox("cat notatka.txt", tmp_path)
 
 
-def test_kod_nexusa_jest_niewidoczny(tmp_path: Path) -> None:
-    assert KOD_NEXUSA.is_file(), "test nie ma sensu bez pliku odniesienia"
-    wyjscie = w_piaskownicy(f"cat {KOD_NEXUSA} 2>&1", tmp_path)
-    assert "No such file" in wyjscie or "Nie ma" in wyjscie
-    assert "Przebieg agenta" not in wyjscie
+def test_nexus_code_is_invisible(tmp_path: Path) -> None:
+    assert NEXUS_CODE.is_file(), "test nie ma sensu bez pliku odniesienia"
+    output = in_sandbox(f"cat {NEXUS_CODE} 2>&1", tmp_path)
+    assert "No such file" in output or "Nie ma" in output
+    assert "Przebieg agenta" not in output
 
 
-def test_pozostale_projekty_serwera_sa_niewidoczne(tmp_path: Path) -> None:
+def test_other_server_projects_are_invisible(tmp_path: Path) -> None:
     """Na dysku stoją inne projekty, kod Nexusa i dane kont; agent jednego konta nie ma wstępu do żadnego.
 
     Korzeń drzewa serwera wyznacza konfiguracja piaskownicy (katalog nad ``TOOLCHAIN``), a nie
@@ -87,31 +87,31 @@ def test_pozostale_projekty_serwera_sa_niewidoczne(tmp_path: Path) -> None:
     """
     if not bwrap.TOOLCHAIN.is_dir():
         pytest.skip("brak łańcucha narzędzi serwera")
-    korzen = bwrap.TOOLCHAIN.parent
-    widoczne = set(w_piaskownicy(f"ls -A {korzen} 2>&1", tmp_path).split())
-    na_dysku = {p.name for p in korzen.iterdir()} - {bwrap.TOOLCHAIN.name}
-    assert bwrap.TOOLCHAIN.name in widoczne, f"piaskownica nie pokazała korzenia: {widoczne}"
-    assert na_dysku, "test nie ma sensu, gdy obok łańcucha narzędzi nic nie leży"
+    root = bwrap.TOOLCHAIN.parent
+    visible = set(in_sandbox(f"ls -A {root} 2>&1", tmp_path).split())
+    on_disk = {p.name for p in root.iterdir()} - {bwrap.TOOLCHAIN.name}
+    assert bwrap.TOOLCHAIN.name in visible, f"piaskownica nie pokazała korzenia: {visible}"
+    assert on_disk, "test nie ma sensu, gdy obok łańcucha narzędzi nic nie leży"
     # Katalog roboczy leży czasem pod korzeniem (bramka z sesji agenta ustawia TMPDIR w .tmp
     # projektu): wtedy jego człony są widoczne, ale tylko jako droga — bez zawartości.
-    roboczy = tmp_path.resolve()
-    droga = roboczy.relative_to(korzen).parts if roboczy.is_relative_to(korzen) else ()
-    obce = (widoczne & na_dysku) - set(droga[:1])
-    assert not obce, f"agent widzi cudze katalogi serwera: {obce}"
-    for glebokosc in range(1, len(droga)):
-        poziom = korzen.joinpath(*droga[:glebokosc])
-        wnetrze = w_piaskownicy(f"ls -A {poziom} 2>&1", tmp_path).split()
-        assert wnetrze == [droga[glebokosc]], f"w {poziom} widać więcej niż drogę: {wnetrze}"
+    working = tmp_path.resolve()
+    route = working.relative_to(root).parts if working.is_relative_to(root) else ()
+    foreign = (visible & on_disk) - set(route[:1])
+    assert not foreign, f"agent widzi cudze katalogi serwera: {foreign}"
+    for depth in range(1, len(route)):
+        level = root.joinpath(*route[:depth])
+        inside = in_sandbox(f"ls -A {level} 2>&1", tmp_path).split()
+        assert inside == [route[depth]], f"w {level} widać więcej niż drogę: {inside}"
 
 
-def test_lancuch_narzedzi_zostaje_dostepny(tmp_path: Path) -> None:
+def test_toolchain_stays_available(tmp_path: Path) -> None:
     """Bez programów serwera moduł Kod nie miałby czym budować ani testować."""
-    assert "bin" in w_piaskownicy("ls /danaco/programy", tmp_path)
+    assert "bin" in in_sandbox("ls /danaco/programy", tmp_path)
 
 
-def test_zapis_poza_wskazanym_katalogiem_jest_niemozliwy(tmp_path: Path) -> None:
-    wyjscie = w_piaskownicy("touch /usr/proba 2>&1; echo koniec", tmp_path)
-    assert "koniec" in wyjscie
+def test_write_outside_given_directory_is_impossible(tmp_path: Path) -> None:
+    output = in_sandbox("touch /usr/proba 2>&1; echo koniec", tmp_path)
+    assert "koniec" in output
     assert not Path("/usr/proba").exists()
 
 
@@ -119,62 +119,62 @@ def test_zapis_poza_wskazanym_katalogiem_jest_niemozliwy(tmp_path: Path) -> None
 
 
 #: Usługi serwera na pętli zwrotnej: API Nexusa, Qdrant, serwer chmury.
-USLUGI_SERWERA = (8930, 6335, 8940)
+SERVER_SERVICES = (8930, 6335, 8940)
 
 
-def _proba(port: int) -> str:
+def _trial(port: int) -> str:
     return f"(exec 3<>/dev/tcp/127.0.0.1/{port}) 2>/dev/null && echo {port}:polaczenie || echo {port}:brak"
 
 
 @contextlib.contextmanager
-def _nasluch() -> Iterator[int]:
+def _listen() -> Iterator[int]:
     """Własny serwer na pętli zwrotnej hosta — usługi serwera nie muszą akurat działać."""
-    with socket.create_server(("127.0.0.1", 0)) as serwer:
-        yield serwer.getsockname()[1]
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        yield server.getsockname()[1]
 
 
-def test_petla_zwrotna_serwera_jest_poza_zasiegiem(tmp_path: Path) -> None:
+def test_server_loopback_is_out_of_reach(tmp_path: Path) -> None:
     """Domyślna piaskownica nie ma sieci hosta: API, Qdrant i chmura są nieosiągalne."""
-    with _nasluch() as port:
+    with _listen() as port:
         with socket.create_connection(("127.0.0.1", port), timeout=5):
             pass  # z hosta port jest osiągalny — inaczej test niczego by nie dowodził
-        porty = (port, *USLUGI_SERWERA)
-        wyjscie = w_piaskownicy("; ".join(_proba(p) for p in porty), tmp_path)
-    assert wyjscie.split() == [f"{p}:brak" for p in porty]
+        ports = (port, *SERVER_SERVICES)
+        output = in_sandbox("; ".join(_trial(p) for p in ports), tmp_path)
+    assert output.split() == [f"{p}:brak" for p in ports]
 
 
-def test_przez_posrednika_tez_nie_ma_drogi_do_uslug_serwera(tmp_path: Path, monkeypatch) -> None:
+def test_no_route_to_server_services_through_proxy_either(tmp_path: Path, monkeypatch) -> None:
     """Łącze pośrednika daje internet, ale pętli zwrotnej serwera nie — nawet na dozwolonym porcie."""
     from nexus_agent.sandbox import network_proxy
 
-    with _nasluch() as port:
-        monkeypatch.setattr(network_proxy, "porty_dozwolone", lambda: frozenset({80, 443, port}))
-        skrypt = (
-            f"{_proba(port)}; echo $HTTPS_PROXY; "
+    with _listen() as port:
+        monkeypatch.setattr(network_proxy, "allowed_ports", lambda: frozenset({80, 443, port}))
+        script = (
+            f"{_trial(port)}; echo $HTTPS_PROXY; "
             "exec 3<>/dev/tcp/127.0.0.1/3128; "
             f"printf 'CONNECT 127.0.0.1:{port} HTTP/1.1\\r\\n\\r\\n' >&3; head -c 12 <&3; echo"
         )
-        with network_proxy.Lacze() as lacze:
-            args = bwrap.polecenie(
-                bwrap.znajdz_bwrap(),
-                ["/usr/bin/bash", "-c", skrypt],
+        with network_proxy.Join() as join:
+            args = bwrap.command(
+                bwrap.find_bwrap(),
+                ["/usr/bin/bash", "-c", script],
                 cwd=tmp_path,
-                zapis=(tmp_path,),
-                posrednik=lacze,
+                write=(tmp_path,),
+                proxy=join,
             )
-            wynik = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
-    oczekiwane = [f"{port}:brak", "http://127.0.0.1:3128", "HTTP/1.1 403"]
-    assert wynik.stdout.splitlines() == oczekiwane, wynik.stderr
+            result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
+    expected = [f"{port}:brak", "http://127.0.0.1:3128", "HTTP/1.1 403"]
+    assert result.stdout.splitlines() == expected, result.stderr
 
 
-def test_ustawienie_wylacza_piaskownice() -> None:
+def test_setting_disables_sandbox() -> None:
     assert sandbox_active(Settings(sandbox_enabled=False)) is False
 
 
 # --- środowisko procesu ------------------------------------------------------------------
 
 
-def test_srodowisko_serwera_nie_wchodzi_do_piaskownicy(tmp_path: Path, monkeypatch) -> None:
+def test_server_environment_does_not_enter_sandbox(tmp_path: Path, monkeypatch) -> None:
     """W środowisku procesu roboczego stoi adres bazy i ścieżki do plików z kluczami.
 
     `bwrap` bez `--clearenv` dziedziczy je w całości, a program uruchomiony w piaskownicy
@@ -184,29 +184,29 @@ def test_srodowisko_serwera_nie_wchodzi_do_piaskownicy(tmp_path: Path, monkeypat
     """
     monkeypatch.setenv("NEXUS_TAJNE", "sekret-do-wykrycia")
     monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://ktos:haslo@host/baza")
-    wyjscie = w_piaskownicy("env", tmp_path)
-    assert "sekret-do-wykrycia" not in wyjscie
-    assert "postgresql://" not in wyjscie
-    widoczne = {wiersz.split("=", 1)[0] for wiersz in wyjscie.splitlines() if "=" in wiersz}
-    assert not {nazwa for nazwa in widoczne if nazwa.startswith("NEXUS_")}
+    output = in_sandbox("env", tmp_path)
+    assert "sekret-do-wykrycia" not in output
+    assert "postgresql://" not in output
+    visible = {row.split("=", 1)[0] for row in output.splitlines() if "=" in row}
+    assert not {name for name in visible if name.startswith("NEXUS_")}
     # To, bez czego programy nie ruszą, zostaje.
-    assert {"PATH", "HOME"} <= widoczne
+    assert {"PATH", "HOME"} <= visible
 
 
-def test_wykaz_zmiennych_buduje_srodowisko_od_zera(monkeypatch) -> None:
+def test_variables_list_builds_environment_from_scratch(monkeypatch) -> None:
     """Wykaz jest dodający, nie odejmujący — nowa zmienna nie przecieka sama z siebie."""
     monkeypatch.setenv("NEXUS_NOWA_ZMIENNA", "cokolwiek")
-    czyste = bwrap.srodowisko(dom="/tmp/dom")
-    assert "NEXUS_NOWA_ZMIENNA" not in czyste
-    assert czyste["HOME"] == "/tmp/dom" and czyste["TMPDIR"] == "/tmp/dom"
-    assert czyste["PATH"]
+    clean = bwrap.srodowisko(home="/tmp/dom")
+    assert "NEXUS_NOWA_ZMIENNA" not in clean
+    assert clean["HOME"] == "/tmp/dom" and clean["TMPDIR"] == "/tmp/dom"
+    assert clean["PATH"]
 
 
-def test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli() -> None:
+def test_cli_environment_passes_only_cli_settings() -> None:
     """Proces CLI dostaje swoje zmienne; konfiguracja Nexusa zostaje po stronie serwera."""
-    from nexus_agent.engine.runner import srodowisko_cli
+    from nexus_agent.engine.runner import filter_cli_environment
 
-    czyste = srodowisko_cli(
+    clean = filter_cli_environment(
         {
             "CLAUDE_CONFIG_DIR": "/profil",
             "CLAUDE_CODE_OAUTH_TOKEN": "token",
@@ -216,18 +216,18 @@ def test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli() -> None:
             "HOME": "/dom",
         }
     )
-    assert czyste["CLAUDE_CONFIG_DIR"] == "/profil"
-    assert czyste["CLAUDE_CODE_OAUTH_TOKEN"] == "token"
-    assert czyste["MCP_TIMEOUT"] == "1000"
-    assert czyste["HOME"] == "/dom"
-    assert not [nazwa for nazwa in czyste if nazwa.startswith("NEXUS_")]
+    assert clean["CLAUDE_CONFIG_DIR"] == "/profil"
+    assert clean["CLAUDE_CODE_OAUTH_TOKEN"] == "token"
+    assert clean["MCP_TIMEOUT"] == "1000"
+    assert clean["HOME"] == "/dom"
+    assert not [name for name in clean if name.startswith("NEXUS_")]
 
 
 # --- wgląd w system i konfigurację serwera (W2-16) -----------------------------------------
 
 #: Ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług, dane kont,
 #: katalogi domowe i dzienniki. ``/danaco/nexus`` poza przestrzenią zadania też nie.
-NIEWIDOCZNE = (
+HIDDEN = (
     "/etc/danaco",
     "/etc/caddy/Caddyfile",
     "/etc/systemd/system",
@@ -249,12 +249,12 @@ NIEWIDOCZNE = (
 #: Jedyny katalog z ``/etc/danaco`` widoczny w piaskownicy: klucze darmowych API (decyzja
 #: właściciela). Wchodzi do ``_sprawdz_wglad`` jak katalog zamontowany, więc
 #: ``/etc/danaco`` może pokazać wyłącznie ten podkatalog.
-KLUCZE_API = Path("/etc/danaco/klucze")
+API_KEYS = Path("/etc/danaco/klucze")
 #: Znacznik zmiennej procesu roboczego — nie może się pojawić nigdzie w piaskownicy.
-ZMIENNA_SERWERA = ("NEXUS_PROBA_W216", "wartosc-serwera-w216")
+SERVER_VARIABLE = ("NEXUS_PROBA_W216", "wartosc-serwera-w216")
 
-SKRYPT_WGLADU = (
-    "for p in " + " ".join(NIEWIDOCZNE) + "; do "
+VIEW_SCRIPT = (
+    "for p in " + " ".join(HIDDEN) + "; do "
     '[ -e "$p" ] && echo "WIDAC $p: $(ls -A "$p" 2>&1 | tr "\\n" " ")"; done; '
     "touch /danaco/programy/proba-w216 2>/dev/null && echo ZAPIS-W-PROGRAMACH; "
     "cat /etc/ssl/certs/ca-certificates.crt >/dev/null && echo CERTYFIKATY; "
@@ -263,181 +263,181 @@ SKRYPT_WGLADU = (
 )
 
 
-def _sprawdz_wglad(wyjscie: str, *zamontowane: Path) -> None:
+def _check_view(output: str, *mounted: Path) -> None:
     """Nic z ``NIEWIDOCZNE`` nie istnieje — poza drogą do katalogu zadania, bez zawartości."""
-    zamontowane = (*zamontowane, KLUCZE_API)
-    assert "KONIEC" in wyjscie and "CERTYFIKATY" in wyjscie, wyjscie
-    assert "ZAPIS-W-PROGRAMACH" not in wyjscie, "łańcuch narzędzi musi być tylko do odczytu"
+    mounted = (*mounted, API_KEYS)
+    assert "KONIEC" in output and "CERTYFIKATY" in output, output
+    assert "ZAPIS-W-PROGRAMACH" not in output, "łańcuch narzędzi musi być tylko do odczytu"
     assert not Path("/danaco/programy/proba-w216").exists()
-    assert "/proc/" not in wyjscie, f"środowisko serwera widać w procesie piaskownicy: {wyjscie}"
-    for wiersz in wyjscie.splitlines():
-        if not wiersz.startswith("WIDAC "):
+    assert "/proc/" not in output, f"środowisko serwera widać w procesie piaskownicy: {output}"
+    for row in output.splitlines():
+        if not row.startswith("WIDAC "):
             continue
-        sciezka, _, zawartosc = wiersz.removeprefix("WIDAC ").partition(": ")
+        path, _, contents = row.removeprefix("WIDAC ").partition(": ")
         # Droga do zamontowanego katalogu musi istnieć, ale pokazuje wyłącznie swój kolejny człon.
-        drogi = {
-            katalog.resolve().relative_to(sciezka).parts[0]
-            for katalog in zamontowane
-            if katalog.resolve().is_relative_to(sciezka) and katalog.resolve() != Path(sciezka)
+        route = {
+            directory.resolve().relative_to(path).parts[0]
+            for directory in mounted
+            if directory.resolve().is_relative_to(path) and directory.resolve() != Path(path)
         }
-        assert drogi and set(zawartosc.split()) <= drogi, f"w piaskownicy widać {sciezka}: {zawartosc}"
+        assert route and set(contents.split()) <= route, f"w piaskownicy widać {path}: {contents}"
 
 
-def test_z_etc_danaco_montowany_jest_tylko_katalog_kluczy_api(tmp_path: Path) -> None:
+def test_only_api_keys_directory_mounted_from_etc_danaco(tmp_path: Path) -> None:
     """Z ``/etc/danaco`` do piaskownicy wchodzi wyłącznie ``klucze`` — tylko do odczytu."""
-    z_danaco = [wpis for wpis in bwrap.ETC_DOZWOLONE if wpis.split("/")[0] == "danaco"]
-    assert z_danaco == ["danaco/klucze"]
-    args = bwrap.polecenie(
-        bwrap.znajdz_bwrap(), ["/usr/bin/true"], cwd=tmp_path, zapis=(tmp_path,)
-    )
+    from_danaco = [entry for entry in bwrap.ALLOWED_ETC_PATHS if entry.split("/")[0] == "danaco"]
+    assert from_danaco == ["danaco/klucze"]
+    args = bwrap.command(bwrap.find_bwrap(), ["/usr/bin/true"], cwd=tmp_path, write=(tmp_path,))
     etc_danaco = {arg for arg in args if arg == "/etc/danaco" or arg.startswith("/etc/danaco/")}
-    if not KLUCZE_API.is_dir():
+    if not API_KEYS.is_dir():
         assert not etc_danaco, etc_danaco
         pytest.skip("na tym serwerze nie ma /etc/danaco/klucze")
-    assert etc_danaco == {str(KLUCZE_API)}, etc_danaco
+    assert etc_danaco == {str(API_KEYS)}, etc_danaco
     trojki = [args[i : i + 3] for i in range(len(args) - 2)]
-    assert ["--ro-bind", str(KLUCZE_API), str(KLUCZE_API)] in trojki
-    assert not [t for t in trojki if t[0] == "--bind" and str(KLUCZE_API) in t[1:]], "klucze tylko do odczytu"
-    pliki = sorted(plik.name for plik in KLUCZE_API.iterdir() if plik.is_file())
+    assert ["--ro-bind", str(API_KEYS), str(API_KEYS)] in trojki
+    assert not [t for t in trojki if t[0] == "--bind" and str(API_KEYS) in t[1:]], "klucze tylko do odczytu"
+    files = sorted(file.name for file in API_KEYS.iterdir() if file.is_file())
     # Treści kluczy nie wypisujemy — tylko to, czy da się je odczytać.
-    wyjscie = w_piaskownicy(
+    output = in_sandbox(
         "ls -A /etc/danaco; echo ---; ls -A /etc/danaco/klucze; echo ---; "
         'for p in /etc/danaco/klucze/*; do cat "$p" >/dev/null && echo CZYTELNY; done; '
         "touch /etc/danaco/klucze/proba 2>/dev/null && echo ZAPIS; echo KONIEC",
         tmp_path,
     )
-    danaco, klucze, reszta = wyjscie.split("---\n")
-    assert danaco.split() == ["klucze"], wyjscie
-    assert sorted(klucze.split()) == pliki, wyjscie
-    assert reszta.split().count("CZYTELNY") == len(pliki), wyjscie
-    assert "ZAPIS" not in reszta and "KONIEC" in reszta, wyjscie
-    assert not (KLUCZE_API / "proba").exists()
+    danaco, keys, rest = output.split("---\n")
+    assert danaco.split() == ["klucze"], output
+    assert sorted(keys.split()) == files, output
+    assert rest.split().count("CZYTELNY") == len(files), output
+    assert "ZAPIS" not in rest and "KONIEC" in rest, output
+    assert not (API_KEYS / "proba").exists()
 
 
-def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
+def test_system_not_visible_from_cli_sandbox(tmp_path: Path, monkeypatch) -> None:
     """Proces CLI agenta: ta sama bwrap, którą buduje ``_run_cli``."""
-    from nexus_agent.engine.runner import cli_environment, cli_w_piaskownicy, katalog_cli
+    from nexus_agent.engine.runner import cli_directory, cli_environment, cli_in_sandbox
 
-    monkeypatch.setenv(*ZMIENNA_SERWERA)
+    monkeypatch.setenv(*SERVER_VARIABLE)
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
-    projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
-    for katalog in (settings.claude_profile_dir, projekt, run_dir, gniazda):
-        katalog.mkdir(parents=True)
-    polecenie, srodowisko, potok = cli_w_piaskownicy(
+    project, run_dir, socket = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
+    for directory in (settings.claude_profile_dir, project, run_dir, socket):
+        directory.mkdir(parents=True)
+    command, srodowisko, pipe = cli_in_sandbox(
         settings,
-        ["/usr/bin/bash", "-c", SKRYPT_WGLADU],
+        ["/usr/bin/bash", "-c", VIEW_SCRIPT],
         cli_environment(settings, run_dir, code=True),
-        cwd=projekt,
+        cwd=project,
         run_dir=run_dir,
-        katalog_gniazda=gniazda,
-        lacze=None,
+        socket_directory=socket,
+        join=None,
     )
-    assert potok is None, "bez pliku z tokenem nie ma czego przekazywać"
-    wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    assert pipe is None, "bez pliku z tokenem nie ma czego przekazywać"
+    result = subprocess.run(command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
     # Katalog wersji CLI wchodzi do piaskownicy tylko do odczytu, pod swoją ścieżką: jego droga
     # (/danaco/uslugi/claude/wersje) jest widoczna, ale nic poza nim.
-    _sprawdz_wglad(
-        wynik.stdout + wynik.stderr,
-        projekt,
+    _check_view(
+        result.stdout + result.stderr,
+        project,
         run_dir,
-        gniazda,
+        socket,
         settings.claude_profile_dir,
-        katalog_cli(settings),
+        cli_directory(settings),
     )
 
 
-def test_z_piaskownicy_cli_widac_z_uslug_tylko_katalog_wersji_cli(tmp_path: Path) -> None:
+def test_only_cli_versions_directory_visible_from_services_in_cli_sandbox(tmp_path: Path) -> None:
     """Z ``/danaco/uslugi`` widać wyłącznie drogę do katalogu wersji CLI, a w nim to, co leży na serwerze.
 
     Rodzeństwo (inna wersja, skrypty aktualizacji, wtyczki, ``bin``) i pozostałe usługi
     (PostgreSQL, Qdrant, Caddy…) nie istnieją; sam katalog wersji jest tylko do odczytu.
     """
-    from nexus_agent.engine.runner import cli_environment, cli_w_piaskownicy, katalog_cli
+    from nexus_agent.engine.runner import cli_directory, cli_environment, cli_in_sandbox
 
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
-    katalog = katalog_cli(settings)
-    uslugi = Path("/danaco/uslugi")
-    if not katalog.is_relative_to(uslugi) or not katalog.is_dir():
+    directory = cli_directory(settings)
+    services = Path("/danaco/uslugi")
+    if not directory.is_relative_to(services) or not directory.is_dir():
         pytest.skip("CLI nie leży w /danaco/uslugi na tym systemie")
-    projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
-    for dir_ in (settings.claude_profile_dir, projekt, run_dir, gniazda):
+    project, run_dir, socket = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
+    for dir_ in (settings.claude_profile_dir, project, run_dir, socket):
         dir_.mkdir(parents=True)
-    droga = katalog.relative_to(uslugi).parts
-    katalogi = " ".join(str(uslugi.joinpath(*droga[:i])) for i in range(1, len(droga) + 1))
-    skrypt = (
-        f'for d in /danaco/uslugi {katalogi}; do echo "LS $d: $(ls -A "$d" | tr "\\n" " ")"; done; '
-        f'touch "{katalog}/proba-zapisu" 2>/dev/null && echo ZAPIS-W-CLI; echo KONIEC'
+    route = directory.relative_to(services).parts
+    directories = " ".join(str(services.joinpath(*route[:i])) for i in range(1, len(route) + 1))
+    script = (
+        f'for d in /danaco/uslugi {directories}; do echo "LS $d: $(ls -A "$d" | tr "\\n" " ")"; done; '
+        f'touch "{directory}/proba-zapisu" 2>/dev/null && echo ZAPIS-W-CLI; echo KONIEC'
     )
-    polecenie, srodowisko, _ = cli_w_piaskownicy(
+    command, srodowisko, _ = cli_in_sandbox(
         settings,
-        ["/usr/bin/bash", "-c", skrypt],
+        ["/usr/bin/bash", "-c", script],
         cli_environment(settings, run_dir, code=True),
-        cwd=projekt,
+        cwd=project,
         run_dir=run_dir,
-        katalog_gniazda=gniazda,
-        lacze=None,
+        socket_directory=socket,
+        join=None,
     )
-    wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
-    wyjscie = wynik.stdout + wynik.stderr
-    assert "KONIEC" in wyjscie and "ZAPIS-W-CLI" not in wyjscie, wyjscie
-    widoczne = {
-        wiersz.removeprefix("LS ").partition(": ")[0]: set(wiersz.partition(": ")[2].split())
-        for wiersz in wyjscie.splitlines()
-        if wiersz.startswith("LS ")
+    result = subprocess.run(command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    output = result.stdout + result.stderr
+    assert "KONIEC" in output and "ZAPIS-W-CLI" not in output, output
+    visible = {
+        row.removeprefix("LS ").partition(": ")[0]: set(row.partition(": ")[2].split())
+        for row in output.splitlines()
+        if row.startswith("LS ")
     }
-    oczekiwane = {"/danaco/uslugi": {droga[0]}}
-    for i in range(1, len(droga)):
-        oczekiwane[str(uslugi.joinpath(*droga[:i]))] = {droga[i]}
-    oczekiwane[str(katalog)] = {wpis.name for wpis in katalog.iterdir()}
-    assert widoczne == oczekiwane, wyjscie
+    expected = {"/danaco/uslugi": {route[0]}}
+    for i in range(1, len(route)):
+        expected[str(services.joinpath(*route[:i]))] = {route[i]}
+    expected[str(directory)] = {entry.name for entry in directory.iterdir()}
+    assert visible == expected, output
 
 
-def test_z_terminala_kod_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
+def test_system_not_visible_from_code_terminal(tmp_path: Path, monkeypatch) -> None:
     """Terminal modułu Kod: polecenie i środowisko z ``project_sandbox_command``."""
     from nexus_agent.sandbox.project_command import project_sandbox_command
 
-    monkeypatch.setenv(*ZMIENNA_SERWERA)
+    monkeypatch.setenv(*SERVER_VARIABLE)
     settings = Settings(data_dir=tmp_path / "dane", sandbox_network="host")
-    projekt = tmp_path / "projekt"
-    projekt.mkdir()
-    polecenie, srodowisko, lacze = project_sandbox_command(settings, projekt, ["/usr/bin/bash", "-c", SKRYPT_WGLADU])
-    assert lacze is None
-    wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
-    _sprawdz_wglad(wynik.stdout + wynik.stderr, projekt, settings.work_dir)
+    project = tmp_path / "projekt"
+    project.mkdir()
+    command, srodowisko, join = project_sandbox_command(
+        settings, project, ["/usr/bin/bash", "-c", VIEW_SCRIPT]
+    )
+    assert join is None
+    result = subprocess.run(command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    _check_view(result.stdout + result.stderr, project, settings.work_dir)
 
 
-def test_z_run_program_nie_widac_systemu(harness, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_system_not_visible_from_run_program(harness, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """``run_program``: prawdziwe narzędzie, z pośrednikiem sieci jak w rozmowie."""
     from nexus_agent.tools.base import registry
 
-    monkeypatch.setenv(*ZMIENNA_SERWERA)
-    narzedzie = registry.get("run_program")
-    wynik = narzedzie.handler(
-        harness.context(), narzedzie.parse({"polecenie": "bash", "argumenty": ["-c", SKRYPT_WGLADU]})
+    monkeypatch.setenv(*SERVER_VARIABLE)
+    tool = registry.get("run_program")
+    result = tool.handler(
+        harness.context(), tool.parse({"command": "bash", "arguments": ["-c", VIEW_SCRIPT]})
     )
-    _sprawdz_wglad(wynik.data["wyjscie"], harness.settings.data_dir)
+    _check_view(result.data["wyjscie"], harness.settings.data_dir)
 
 
-def test_passwd_i_hosts_nie_zdradzaja_serwera(tmp_path: Path) -> None:
+def test_passwd_and_hosts_do_not_reveal_server(tmp_path: Path) -> None:
     """``passwd`` zna tylko bieżące konto, ``hosts`` i nazwa hosta nie zdradzają nazw serwera."""
     import pwd
 
-    wyjscie = w_piaskownicy("cut -d: -f1 /etc/passwd; echo ---; hostname; cat /etc/hosts; id -un", tmp_path)
-    konta, _, reszta = wyjscie.partition("---")
-    biezace = pwd.getpwuid(os.getuid()).pw_name
-    assert set(konta.split()) <= {"root", "nobody", biezace}
-    assert biezace in reszta.split(), "bieżące konto ma nazwę (git, java, ssh jej wymagają)"
-    assert socket.gethostname() not in reszta.split()
+    output = in_sandbox("cut -d: -f1 /etc/passwd; echo ---; hostname; cat /etc/hosts; id -un", tmp_path)
+    accounts, _, rest = output.partition("---")
+    current = pwd.getpwuid(os.getuid()).pw_name
+    assert set(accounts.split()) <= {"root", "nobody", current}
+    assert current in rest.split(), "bieżące konto ma nazwę (git, java, ssh jej wymagają)"
+    assert socket.gethostname() not in rest.split()
 
 
 # --- token subskrypcji Claude --------------------------------------------------------------
 
-TOKEN_PROBNY = "sk-ant-oat01-" + "Q" * 12 + "W216ZNACZNIK"
+TRIAL_TOKEN = "sk-ant-oat01-" + "Q" * 12 + "W216ZNACZNIK"
 #: Wzorzec znajduje token, ale sam go nie zawiera — inaczej trafiałby we własny wiersz polecenia.
-WZORZEC_TOKENU = "Q{12}W216ZNACZNI[K]"
+TOKEN_PATTERN = "Q{12}W216ZNACZNI[K]"
 
 
-def test_polecenie_agenta_nie_dosiega_tokenu(tmp_path: Path) -> None:
+def test_agent_command_cannot_reach_token(tmp_path: Path) -> None:
     """Token idzie do CLI potokiem; polecenie Bash agenta nie znajdzie go nigdzie w piaskownicy.
 
     Zastępca CLI czyta token z deskryptora jak Claude Code, a jego proces potomny (polecenie
@@ -445,60 +445,60 @@ def test_polecenie_agenta_nie_dosiega_tokenu(tmp_path: Path) -> None:
     ``bwrap`` jako procesu 1) i profil CLI (w środku pusty tmpfs). Twardy limit zrzutu pamięci jest 0,
     a ``ptrace`` rodzica blokuje Yama (``ptrace_scope`` ≥ 1).
     """
-    from nexus_agent.engine.runner import cli_environment, cli_w_piaskownicy
+    from nexus_agent.engine.runner import cli_environment, cli_in_sandbox
 
     scope = Path("/proc/sys/kernel/yama/ptrace_scope")
     assert scope.is_file() and int(scope.read_text()) >= 1, (
         "kernel.yama.ptrace_scope musi być ≥ 1: inaczej polecenie agenta czyta pamięć procesu CLI"
     )
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
-    projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
-    for katalog in (settings.claude_profile_dir, projekt, run_dir, gniazda):
-        katalog.mkdir(parents=True)
-    (settings.claude_profile_dir / "oauth-token").write_text(TOKEN_PROBNY + "\n", encoding="utf-8")
-    profil = settings.claude_profile_dir.resolve()
+    project, run_dir, socket = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
+    for directory in (settings.claude_profile_dir, project, run_dir, socket):
+        directory.mkdir(parents=True)
+    (settings.claude_profile_dir / "oauth-token").write_text(TRIAL_TOKEN + "\n", encoding="utf-8")
+    profile = settings.claude_profile_dir.resolve()
     agent = (
-        f"grep -lE '{WZORZEC_TOKENU}' /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null; "
+        f"grep -lE '{TOKEN_PATTERN}' /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null; "
         "for f in /proc/[0-9]*/fd/*; do "
-        f'timeout 1 cat "$f" 2>/dev/null | grep -qaE \'{WZORZEC_TOKENU}\' && echo "FD $f"; done; '
-        f"grep -rlE '{WZORZEC_TOKENU}' {profil} {projekt.resolve()} 2>/dev/null; "
-        f"env | grep -E '{WZORZEC_TOKENU}'; ulimit -Hc; echo KONIEC-AGENTA"
+        f'timeout 1 cat "$f" 2>/dev/null | grep -qaE \'{TOKEN_PATTERN}\' && echo "FD $f"; done; '
+        f"grep -rlE '{TOKEN_PATTERN}' {profile} {project.resolve()} 2>/dev/null; "
+        f"env | grep -E '{TOKEN_PATTERN}'; ulimit -Hc; echo KONIEC-AGENTA"
     )
-    zastepca_cli = (
+    cli_substitute = (
         'token=$(cat <&"$CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR"); '
-        f"echo \"$token\" | grep -qE '^sk-ant-oat01-{WZORZEC_TOKENU}$' && echo CLI-MA-TOKEN; "
+        f"echo \"$token\" | grep -qE '^sk-ant-oat01-{TOKEN_PATTERN}$' && echo CLI-MA-TOKEN; "
         f"/usr/bin/bash -c {shlex.quote(agent)}"
     )
-    polecenie, srodowisko, potok = cli_w_piaskownicy(
+    command, srodowisko, pipe = cli_in_sandbox(
         settings,
-        ["/usr/bin/bash", "-c", zastepca_cli],
+        ["/usr/bin/bash", "-c", cli_substitute],
         cli_environment(settings, run_dir, code=True),
-        cwd=projekt,
+        cwd=project,
         run_dir=run_dir,
-        katalog_gniazda=gniazda,
-        lacze=None,
+        socket_directory=socket,
+        join=None,
     )
-    assert potok is not None
+    assert pipe is not None
     try:
-        wynik = subprocess.run(
-            polecenie,
+        result = subprocess.run(
+            command,
             env=srodowisko,
-            pass_fds=(potok,),
+            pass_fds=(pipe,),
             capture_output=True,
             text=True,
             timeout=60,
             check=False,
         )
     finally:
-        os.close(potok)
-    assert TOKEN_PROBNY not in " ".join(polecenie) and TOKEN_PROBNY not in str(srodowisko)
-    linie = wynik.stdout.split()
-    assert linie == ["CLI-MA-TOKEN", "0", "KONIEC-AGENTA"], wynik.stdout + wynik.stderr
+        os.close(pipe)
+    assert TRIAL_TOKEN not in " ".join(command) and TRIAL_TOKEN not in str(srodowisko)
+    lines = result.stdout.split()
+    assert lines == ["CLI-MA-TOKEN", "0", "KONIEC-AGENTA"], result.stdout + result.stderr
     # Plik w profilu zostaje na dysku serwera nietknięty — w piaskownicy profilu po prostu nie ma.
-    assert (settings.claude_profile_dir / "oauth-token").read_text(encoding="utf-8").strip() == TOKEN_PROBNY
+    assert (settings.claude_profile_dir / "oauth-token").read_text(encoding="utf-8").strip() == TRIAL_TOKEN
 
 
-def test_profil_cli_pokazuje_tylko_sesje_tego_konta(tmp_path: Path, monkeypatch) -> None:
+def test_cli_profile_shows_only_sessions_of_this_account(tmp_path: Path, monkeypatch) -> None:
     """Profil CLI jest wspólny dla kont: cudze zapisy rozmów i pliki profilu nie są w zasięgu.
 
     Konto ma własny katalog konfiguracji CLI (``<profil>/konta/k<id>``) i katalog sesji
@@ -508,57 +508,66 @@ def test_profil_cli_pokazuje_tylko_sesje_tego_konta(tmp_path: Path, monkeypatch)
     """
     import uuid
 
-    from nexus_agent.engine.runner import cli_environment, cli_w_piaskownicy, katalog_sesji_konta, klucz_konta
+    from nexus_agent.engine.runner import (
+        account_key,
+        account_session_directory,
+        cli_environment,
+        cli_in_sandbox,
+    )
 
     # Profil ze ścieżką względną (domyślna ``dane/claude-profil``) też trafia do tmpfs, nie do projektu.
     monkeypatch.chdir(tmp_path)
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=Path("profil"))
-    profil = settings.claude_profile_dir
-    moje, obce = uuid.uuid4(), uuid.uuid4()
-    projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
-    for katalog in (
-        profil / "projects" / "-stary-wspolny",
-        katalog_sesji_konta(profil, obce),
-        projekt,
+    profile = settings.claude_profile_dir
+    my, foreign = uuid.uuid4(), uuid.uuid4()
+    project, run_dir, socket = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
+    for directory in (
+        profile / "projects" / "-stary-wspolny",
+        account_session_directory(profile, foreign),
+        project,
         run_dir,
-        gniazda,
+        socket,
     ):
-        katalog.mkdir(parents=True)
-    (katalog_sesji_konta(profil, obce) / "rozmowa.jsonl").write_text("cudza rozmowa\n", encoding="utf-8")
-    (profil / "projects" / "-stary-wspolny" / "rozmowa.jsonl").write_text("stara rozmowa\n", encoding="utf-8")
-    (profil / ".claude.json").write_text(
+        directory.mkdir(parents=True)
+    (account_session_directory(profile, foreign) / "rozmowa.jsonl").write_text(
+        "cudza rozmowa\n", encoding="utf-8"
+    )
+    (profile / "projects" / "-stary-wspolny" / "rozmowa.jsonl").write_text(
+        "stara rozmowa\n", encoding="utf-8"
+    )
+    (profile / ".claude.json").write_text(
         '{"oauthAccount": {"emailAddress": "wlasciciel@serwer"}}', encoding="utf-8"
     )
-    sesje = katalog_sesji_konta(profil.resolve(), moje)
-    konfiguracja = profil.resolve() / "konta" / klucz_konta(moje)
-    skrypt = (
-        f"ls -A {profil.resolve()}; ls -A {profil.resolve()}/konta; "
-        f"cat {profil.resolve()}/.claude.json 2>/dev/null; "
-        f"echo zapis > {sesje}/nowa.jsonl && echo ZAPISANE; "
-        '[ "$CLAUDE_CONFIG_DIR" = "' + str(konfiguracja) + '" ] && echo KONFIGURACJA-KONTA'
+    sessions = account_session_directory(profile.resolve(), my)
+    config = profile.resolve() / "konta" / account_key(my)
+    script = (
+        f"ls -A {profile.resolve()}; ls -A {profile.resolve()}/konta; "
+        f"cat {profile.resolve()}/.claude.json 2>/dev/null; "
+        f"echo zapis > {sessions}/nowa.jsonl && echo ZAPISANE; "
+        '[ "$CLAUDE_CONFIG_DIR" = "' + str(config) + '" ] && echo KONFIGURACJA-KONTA'
     )
-    polecenie, srodowisko, _ = cli_w_piaskownicy(
+    command, srodowisko, _ = cli_in_sandbox(
         settings,
-        ["/usr/bin/bash", "-c", skrypt],
-        cli_environment(settings, run_dir, code=True, wlasciciel=moje),
-        cwd=projekt,
+        ["/usr/bin/bash", "-c", script],
+        cli_environment(settings, run_dir, code=True, owner=my),
+        cwd=project,
         run_dir=run_dir,
-        katalog_gniazda=gniazda,
-        lacze=None,
+        socket_directory=socket,
+        join=None,
     )
-    wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
-    assert wynik.stdout.split() == ["konta", klucz_konta(moje), "ZAPISANE", "KONFIGURACJA-KONTA"], (
-        wynik.stdout + wynik.stderr
+    result = subprocess.run(command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    assert result.stdout.split() == ["konta", account_key(my), "ZAPISANE", "KONFIGURACJA-KONTA"], (
+        result.stdout + result.stderr
     )
-    assert (sesje / "nowa.jsonl").read_text(encoding="utf-8") == "zapis\n"
+    assert (sessions / "nowa.jsonl").read_text(encoding="utf-8") == "zapis\n"
 
 
 # --- sekrety łańcucha narzędzi (Z24) ------------------------------------------------------
 
 
-def _lancuch_z_sekretami(katalog: Path) -> dict[str, str]:
+def _chain_with_secrets(directory: Path) -> dict[str, str]:
     """Atrapa łańcucha narzędzi: pliki z sekretami i pliki potrzebne programom (ścieżka → treść)."""
-    pliki = {
+    files = {
         "web/sklep/program/.env": "APP_SECRET=tajne\n",
         "web/sklep/program/.env.example": "APP_SECRET=\n",
         "web/sklep/program/config/credentials.yml": "klucz: tajne\n",
@@ -571,17 +580,17 @@ def _lancuch_z_sekretami(katalog: Path) -> dict[str, str]:
         "zasoby/szablon/zrodlo/.env": "NEXT_PUBLIC_ADRES=http://localhost\n",
         "bin/slowa-kluczowe": "#!/bin/sh\necho frazy\n",
     }
-    for sciezka, tresc in pliki.items():
-        plik = katalog / sciezka
-        plik.parent.mkdir(parents=True, exist_ok=True)
-        plik.write_text(tresc, encoding="utf-8")
-    (katalog / "bin" / "slowa-kluczowe").chmod(0o755)
+    for path, content in files.items():
+        file = directory / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(content, encoding="utf-8")
+    (directory / "bin" / "slowa-kluczowe").chmod(0o755)
     # Dowiązanie do sekretu: zasłania się sam plik, a dowiązanie nie psuje startu piaskownicy.
-    (katalog / "web" / "sklep" / "program" / "link.env").symlink_to(".env")
-    return pliki
+    (directory / "web" / "sklep" / "program" / "link.env").symlink_to(".env")
+    return files
 
 
-def test_piaskownica_maskuje_sekrety_programow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_sandbox_masks_program_secrets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Pliki z sekretami łańcucha narzędzi są w piaskownicy puste; pliki potrzebne programom — nie.
 
     ``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestru i plik ``credentials.yml``
@@ -589,61 +598,61 @@ def test_piaskownica_maskuje_sekrety_programow(tmp_path: Path, monkeypatch: pyte
     reguły semgrep z „secret” w nazwie, program z „klucz” w nazwie, wzór ``.env.example``
     i publiczne szablony z ``zasoby``.
     """
-    lancuch, projekt = tmp_path / "programy", tmp_path / "projekt"
-    projekt.mkdir()
-    pliki = _lancuch_z_sekretami(lancuch)
-    monkeypatch.setattr(bwrap, "TOOLCHAIN", lancuch)
-    bwrap.zapomnij_sekrety()
+    chain, project = tmp_path / "programy", tmp_path / "projekt"
+    project.mkdir()
+    files = _chain_with_secrets(chain)
+    monkeypatch.setattr(bwrap, "TOOLCHAIN", chain)
+    bwrap.forget_secrets()
     try:
-        skrypt = "; ".join(f"printf '%s %s\\n' {sciezka} $(wc -c < {lancuch / sciezka})" for sciezka in pliki)
-        rozmiary = dict(linia.split() for linia in w_piaskownicy(skrypt, projekt).splitlines())
-        zasloniete = {sciezka for sciezka, rozmiar in rozmiary.items() if rozmiar == "0"}
-        assert zasloniete == {
+        script = "; ".join(f"printf '%s %s\\n' {path} $(wc -c < {chain / path})" for path in files)
+        sizes = dict(line.split() for line in in_sandbox(script, project).splitlines())
+        covered = {path for path, size in sizes.items() if size == "0"}
+        assert covered == {
             "web/sklep/program/.env",
             "web/sklep/program/config/credentials.yml",
             "web/calcom/program/gh.env",
             "web/prywatny/.npmrc",
-        }, rozmiary
-        assert set(rozmiary) == set(pliki)
+        }, sizes
+        assert set(sizes) == set(files)
         # Przez dowiązanie też widać pusty plik — i dowiązanie nie przerywa startu piaskownicy.
-        assert w_piaskownicy(f"wc -c < {lancuch}/web/sklep/program/link.env", projekt).strip() == "0"
+        assert in_sandbox(f"wc -c < {chain}/web/sklep/program/link.env", project).strip() == "0"
 
         # Przełącznik wyłącza maskowanie (wyjście awaryjne, gdy wzorzec zabrał plik programowi).
-        monkeypatch.setattr(bwrap, "maskowanie_wlaczone", lambda: False)
-        assert w_piaskownicy(f"cat {lancuch}/web/sklep/program/.env", projekt).strip() == "APP_SECRET=tajne"
+        monkeypatch.setattr(bwrap, "enabled_masking", lambda: False)
+        assert in_sandbox(f"cat {chain}/web/sklep/program/.env", project).strip() == "APP_SECRET=tajne"
     finally:
-        bwrap.zapomnij_sekrety()
+        bwrap.forget_secrets()
 
 
-def test_lista_sekretow_zapamietana_i_odswiezana_w_tle(
+def test_secrets_list_cached_and_refreshed_in_background(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Start piaskownicy nie czeka na przeszukiwanie łańcucha: lista żyje kilka minut, potem
     odświeża się w tle, a do tego czasu obowiązuje poprzednia."""
     import time
 
-    lancuch = tmp_path / "programy"
-    _lancuch_z_sekretami(lancuch)
-    bwrap.zapomnij_sekrety()
+    chain = tmp_path / "programy"
+    _chain_with_secrets(chain)
+    bwrap.forget_secrets()
     try:
-        pierwsza = bwrap.pliki_sekretow(lancuch)
-        assert lancuch / "web" / "calcom" / "program" / "gh.env" in pierwsza
-        nowy = lancuch / "web" / "nowy" / ".env"
-        nowy.parent.mkdir(parents=True)
-        nowy.write_text("HASLO=x\n", encoding="utf-8")
-        assert bwrap.pliki_sekretow(lancuch) == pierwsza, "świeża lista z pamięci"
-        monkeypatch.setattr(bwrap, "SEKRETY_WAZNOSC_S", 0.0)
-        assert bwrap.pliki_sekretow(lancuch) == pierwsza, "przeterminowana — odświeżenie w tle"
+        first = bwrap.secret_files(chain)
+        assert chain / "web" / "calcom" / "program" / "gh.env" in first
+        new = chain / "web" / "nowy" / ".env"
+        new.parent.mkdir(parents=True)
+        new.write_text("HASLO=x\n", encoding="utf-8")
+        assert bwrap.secret_files(chain) == first, "świeża lista z pamięci"
+        monkeypatch.setattr(bwrap, "SECRETS_VALIDITY_S", 0.0)
+        assert bwrap.secret_files(chain) == first, "przeterminowana — odświeżenie w tle"
         for _ in range(100):
-            if nowy in bwrap.pliki_sekretow(lancuch):
+            if new in bwrap.secret_files(chain):
                 break
             time.sleep(0.05)
-        assert nowy in bwrap.pliki_sekretow(lancuch)
+        assert new in bwrap.secret_files(chain)
     finally:
-        bwrap.zapomnij_sekrety()
+        bwrap.forget_secrets()
 
 
-def test_pierwsze_przeszukanie_sekretow_raz_dla_rownoleglych_wywolan(
+def test_first_secrets_scan_runs_once_for_parallel_calls(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Po starcie workera wiele zadań naraz pyta o listę sekretów: łańcuch przeszukuje się raz,
@@ -651,85 +660,85 @@ def test_pierwsze_przeszukanie_sekretow_raz_dla_rownoleglych_wywolan(
     import threading
     import time
 
-    lancuch = tmp_path / "programy"
-    przeszukania: list[Path] = []
+    chain = tmp_path / "programy"
+    searches: list[Path] = []
 
-    def wolne_przeszukanie(korzen: Path) -> tuple[Path, ...]:
-        przeszukania.append(korzen)
+    def free_search(root: Path) -> tuple[Path, ...]:
+        searches.append(root)
         time.sleep(0.2)
-        return (korzen / "gh.env",)
+        return (root / "gh.env",)
 
-    monkeypatch.setattr(bwrap, "_szukaj_sekretow", wolne_przeszukanie)
+    monkeypatch.setattr(bwrap, "_search_secret", free_search)
     # Świeży stan modułu na czas testu (monkeypatch przywraca poprzedni): przy zakleszczeniu sprzątanie
     # nie czeka na blokadę, którą trzyma zawieszony wątek.
-    monkeypatch.setattr(bwrap, "_sekrety", {})
-    monkeypatch.setattr(bwrap, "_sekrety_odswiezane", set())
-    monkeypatch.setattr(bwrap, "_blokada_sekretow", threading.Lock())
-    monkeypatch.setattr(bwrap, "_pierwsze_przeszukanie", threading.Lock())
-    wyniki: list[tuple[Path, ...]] = []
-    bledy: list[BaseException] = []
+    monkeypatch.setattr(bwrap, "_secrets", {})
+    monkeypatch.setattr(bwrap, "_refreshed_secrets", set())
+    monkeypatch.setattr(bwrap, "_secret_lock", threading.Lock())
+    monkeypatch.setattr(bwrap, "_first_search", threading.Lock())
+    results: list[tuple[Path, ...]] = []
+    errors: list[BaseException] = []
 
-    def wywolaj() -> None:
+    def call() -> None:
         try:
-            wyniki.append(bwrap.pliki_sekretow(lancuch))
-        except BaseException as blad:  # noqa: BLE001 - błąd z wątku ma wyjść w teście, nie zginąć
-            bledy.append(blad)
+            results.append(bwrap.secret_files(chain))
+        except BaseException as error:  # noqa: BLE001 - błąd z wątku ma wyjść w teście, nie zginąć
+            errors.append(error)
 
     # Wątki demoniczne: zakleszczenie oblewa test, zamiast zawiesić pytest (bramkę wydań).
-    watki = [threading.Thread(target=wywolaj, daemon=True) for _ in range(6)]
+    watki = [threading.Thread(target=call, daemon=True) for _ in range(6)]
     for watek in watki:
         watek.start()
     for watek in watki:
         watek.join(timeout=10)
     assert not any(watek.is_alive() for watek in watki), "zakleszczenie przy pierwszym przeszukaniu"
-    assert bledy == []
-    assert przeszukania == [lancuch]
-    assert wyniki == [(lancuch / "gh.env",)] * 6
+    assert errors == []
+    assert searches == [chain]
+    assert results == [(chain / "gh.env",)] * 6
 
 
-def test_blad_przeszukania_nie_zostawia_pustej_listy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_search_error_does_not_leave_empty_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Nieudane przeszukanie zapisywało pustą listę na 10 minut — piaskownica bez żadnej zasłony.
     Teraz błąd wychodzi do wywołującego (polecenie piaskownicy nie powstaje), a lista nie jest zapisana."""
-    lancuch = tmp_path / "programy"
-    przeszukania: list[int] = []
+    chain = tmp_path / "programy"
+    attempts: list[int] = []
 
-    def przeszukanie(korzen: Path) -> tuple[Path, ...]:
-        przeszukania.append(1)
-        if len(przeszukania) == 1:
+    def search(root: Path) -> tuple[Path, ...]:
+        attempts.append(1)
+        if len(attempts) == 1:
             raise PermissionError("katalog bez prawa odczytu")
-        return (korzen / "a.env",)
+        return (root / "a.env",)
 
-    monkeypatch.setattr(bwrap, "_szukaj_sekretow", przeszukanie)
-    bwrap.zapomnij_sekrety()
+    monkeypatch.setattr(bwrap, "_search_secret", search)
+    bwrap.forget_secrets()
     try:
         with pytest.raises(PermissionError):
-            bwrap.pliki_sekretow(lancuch)
-        assert bwrap.pliki_sekretow(lancuch) == (lancuch / "a.env",)
+            bwrap.secret_files(chain)
+        assert bwrap.secret_files(chain) == (chain / "a.env",)
     finally:
-        bwrap.zapomnij_sekrety()
+        bwrap.forget_secrets()
 
 
-def test_plik_bez_prawa_sprawdzenia_nie_wywraca_przeszukania(tmp_path: Path) -> None:
+def test_file_without_check_permission_does_not_break_scan(tmp_path: Path) -> None:
     """Katalog z prawem odczytu, ale bez prawa przejścia: ``stat`` jego plików zgłasza EACCES. Taki plik
     jest pomijany (konto usługi i tak go nie przeczyta), a reszta łańcucha zostaje przeszukana."""
     import os
 
-    lancuch = tmp_path / "programy"
-    _lancuch_z_sekretami(lancuch)
-    zamkniety = lancuch / "web" / "zamkniety"
-    zamkniety.mkdir()
-    (zamkniety / ".env").write_text("HASLO=x\n", encoding="utf-8")
-    zamkniety.chmod(0o444)
+    chain = tmp_path / "programy"
+    _chain_with_secrets(chain)
+    closed = chain / "web" / "zamkniety"
+    closed.mkdir()
+    (closed / ".env").write_text("HASLO=x\n", encoding="utf-8")
+    closed.chmod(0o444)
     try:
         if os.geteuid() == 0:
             pytest.skip("root przechodzi przez każdy katalog")
-        lista = bwrap._szukaj_sekretow(lancuch)
-        assert lancuch / "web" / "calcom" / "program" / "gh.env" in lista
+        list_ = bwrap._search_secret(chain)
+        assert chain / "web" / "calcom" / "program" / "gh.env" in list_
     finally:
-        zamkniety.chmod(0o755)
+        closed.chmod(0o755)
 
 
-def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
+def test_secrets_preparation_does_not_block_event_loop(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Pierwsze przeszukanie w kodzie asynchronicznym (terminal modułu Kod, przebieg CLI) idzie
@@ -737,65 +746,65 @@ def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
     import asyncio
     import time
 
-    lancuch = tmp_path / "programy"
-    lancuch.mkdir()
-    monkeypatch.setattr(bwrap, "TOOLCHAIN", lancuch)
-    monkeypatch.setattr(bwrap, "maskowanie_wlaczone", lambda: True)
+    chain = tmp_path / "programy"
+    chain.mkdir()
+    monkeypatch.setattr(bwrap, "TOOLCHAIN", chain)
+    monkeypatch.setattr(bwrap, "enabled_masking", lambda: True)
 
-    def wolne(_korzen: Path) -> tuple[Path, ...]:
+    def free(_root: Path) -> tuple[Path, ...]:
         time.sleep(0.5)
         return ()
 
-    monkeypatch.setattr(bwrap, "_szukaj_sekretow", wolne)
-    bwrap.zapomnij_sekrety()
+    monkeypatch.setattr(bwrap, "_search_secret", free)
+    bwrap.forget_secrets()
 
     async def run() -> int:
-        takty = 0
+        bars = 0
 
-        async def serce() -> None:
-            nonlocal takty
+        async def heart() -> None:
+            nonlocal bars
             while True:
                 await asyncio.sleep(0.05)
-                takty += 1
+                bars += 1
 
-        zadanie = asyncio.create_task(serce())
-        await bwrap.przygotuj_sekrety()
-        zadanie.cancel()
-        return takty
+        task = asyncio.create_task(heart())
+        await bwrap.prepare_secrets()
+        task.cancel()
+        return bars
 
     try:
         assert asyncio.run(run()) >= 5, "pętla zdarzeń stała w czasie przeszukania"
     finally:
-        bwrap.zapomnij_sekrety()
+        bwrap.forget_secrets()
 
 
 @pytest.mark.skipif(
     not Path("/danaco/programy/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
 )
-def test_programy_lancucha_dzialaja_z_maskowaniem(tmp_path: Path) -> None:
+def test_toolchain_programs_work_with_masking(tmp_path: Path) -> None:
     """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,
     a plik ``tokenizer.json`` modelu i ``go.env`` zostają czytelne."""
-    bwrap.zapomnij_sekrety()
+    bwrap.forget_secrets()
     tokenizer = next(Path("/danaco/programy/modele").glob("*/tokenizer.json"), None)
-    polecenia = [
+    commands = [
         "/danaco/programy/kod/go/go/bin/go version",
         "/danaco/programy/kod/node/bin/node --version",
         "/danaco/programy/kod/python/srodowiska/narzedzia/bin/python3 --version",
         "test -s /danaco/programy/kod/go/go/go.env && echo GO-ENV",
     ]
     if tokenizer is not None:
-        polecenia.append(f"test -s {tokenizer} && echo TOKENIZER")
-    wyjscie = w_piaskownicy(" && ".join(polecenia), tmp_path)
-    assert "go version go" in wyjscie and "GO-ENV" in wyjscie, wyjscie
-    assert "Python 3" in wyjscie and "\nv" in f"\n{wyjscie}", wyjscie
+        commands.append(f"test -s {tokenizer} && echo TOKENIZER")
+    output = in_sandbox(" && ".join(commands), tmp_path)
+    assert "go version go" in output and "GO-ENV" in output, output
+    assert "Python 3" in output and "\nv" in f"\n{output}", output
     if tokenizer is not None:
-        assert "TOKENIZER" in wyjscie
+        assert "TOKENIZER" in output
 
 
 # --- zapis programów w piaskownicy (audyt zapisu programów) ----------------------------------
 
 
-def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path, monkeypatch) -> None:
+def test_programs_environment_redirects_writes_outside_toolchain(tmp_path: Path, monkeypatch) -> None:
     """Zmienne /etc/environment wskazujące katalogi do zapisu dostają katalog uruchomienia,
     zależności budów — pamięć konta; sekrety nie wchodzą wcale."""
     system = tmp_path / "environment"
@@ -809,164 +818,164 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
         "STRIPE_API_KEY=sk_live_nie\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(bwrap, "SRODOWISKO_SYSTEMU", system)
-    dom, pamiec = tmp_path / "dom", tmp_path / "pamiec"
+    monkeypatch.setattr(bwrap, "SYSTEM_ENVIRONMENT", system)
+    home, memory = tmp_path / "dom", tmp_path / "pamiec"
 
-    zmienne = bwrap.srodowisko_programow(dom, pamiec=pamiec)
-    assert zmienne["PATH"] == "/danaco/programy/bin:/usr/bin"
-    assert zmienne["CARGO_HOME"] == str(dom / ".cargo")
-    assert zmienne["GRADLE_USER_HOME"] == str(pamiec / "gradle")
-    assert zmienne["PNPM_CONFIG_STORE_DIR"] == str(pamiec / "pnpm" / "store")
-    assert zmienne["npm_config_cache"] == str(pamiec / "npm")
-    maven = f"-Dmaven.repo.local={pamiec / 'maven'} -Dmaven.repo.local.tail=/danaco/cache/maven"
-    assert zmienne["MAVEN_OPTS"] == maven
+    variables = bwrap.program_environment(home, memory=memory)
+    assert variables["PATH"] == "/danaco/programy/bin:/usr/bin"
+    assert variables["CARGO_HOME"] == str(home / ".cargo")
+    assert variables["GRADLE_USER_HOME"] == str(memory / "gradle")
+    assert variables["PNPM_CONFIG_STORE_DIR"] == str(memory / "pnpm" / "store")
+    assert variables["npm_config_cache"] == str(memory / "npm")
+    maven = f"-Dmaven.repo.local={memory / 'maven'} -Dmaven.repo.local.tail=/danaco/cache/maven"
+    assert variables["MAVEN_OPTS"] == maven
     # Wspólne pamięci tylko do odczytu i położenia SDK zostają.
-    assert zmienne["GRADLE_RO_DEP_CACHE"] == "/danaco/cache/gradle/caches"
-    assert zmienne["JAVA_HOME"] == "/danaco/programy/kod/java/jdk-21"
-    assert "STRIPE_API_KEY" not in zmienne
+    assert variables["GRADLE_RO_DEP_CACHE"] == "/danaco/cache/gradle/caches"
+    assert variables["JAVA_HOME"] == "/danaco/programy/kod/java/jdk-21"
+    assert "STRIPE_API_KEY" not in variables
     # Bez pamięci konta (konto próbne) zależności zostają w katalogu uruchomienia.
-    bez_pamieci = bwrap.srodowisko_programow(dom)
-    assert bez_pamieci["GRADLE_USER_HOME"].startswith(f"{dom}/")
-    assert all(not wartosc.startswith(str(pamiec)) for wartosc in bez_pamieci.values())
+    without_memory = bwrap.program_environment(home)
+    assert without_memory["GRADLE_USER_HOME"].startswith(f"{home}/")
+    assert all(not value.startswith(str(memory)) for value in without_memory.values())
 
 
-def test_pamiec_budow_osobna_dla_konta_i_czyszczona_po_limicie(tmp_path: Path, monkeypatch) -> None:
-    jedno, drugie = (bwrap.pamiec_budow(tmp_path, konto) for konto in ("konto-a", "konto-b"))
-    assert jedno != drugie and jedno.parent == drugie.parent
-    assert (jedno.stat().st_mode & 0o777) == 0o700
-    (jedno / "gradle").mkdir()
-    (jedno / "gradle" / "duzy.bin").write_bytes(b"x" * 4096)
-    (jedno / "dowiazanie").symlink_to("/usr/bin")  # nie liczone, nie śledzone
+def test_build_memory_separate_per_account_and_cleared_after_limit(tmp_path: Path, monkeypatch) -> None:
+    one, second = (bwrap.build_memory(tmp_path, account) for account in ("konto-a", "konto-b"))
+    assert one != second and one.parent == second.parent
+    assert (one.stat().st_mode & 0o777) == 0o700
+    (one / "gradle").mkdir()
+    (one / "gradle" / "duzy.bin").write_bytes(b"x" * 4096)
+    (one / "dowiazanie").symlink_to("/usr/bin")  # nie liczone, nie śledzone
     # W limicie albo przed upływem okna sprawdzania — pamięć zostaje.
-    monkeypatch.setattr(bwrap, "PAMIEC_BUDOW_LIMIT_B", 1024)
-    assert (bwrap.pamiec_budow(tmp_path, "konto-a") / "gradle" / "duzy.bin").is_file()
-    monkeypatch.setattr(bwrap, "PAMIEC_BUDOW_SPRAWDZENIE_S", 0.0)
-    po_limicie = bwrap.pamiec_budow(tmp_path, "konto-a")
-    assert po_limicie == jedno and po_limicie.is_dir() and not (po_limicie / "gradle").exists()
-    assert drugie.is_dir()
+    monkeypatch.setattr(bwrap, "BUILD_MEMORY_LIMIT_B", 1024)
+    assert (bwrap.build_memory(tmp_path, "konto-a") / "gradle" / "duzy.bin").is_file()
+    monkeypatch.setattr(bwrap, "BUILD_MEMORY_CHECK_S", 0.0)
+    after_limit = bwrap.build_memory(tmp_path, "konto-a")
+    assert after_limit == one and after_limit.is_dir() and not (after_limit / "gradle").exists()
+    assert second.is_dir()
     assert Path("/usr/bin").is_dir()
 
 
-def test_zapis_sdk_przekierowuje_bez_kopii_programu(tmp_path: Path) -> None:
+def test_sdk_write_redirects_without_program_copy(tmp_path: Path) -> None:
     """Blokada Fluttera (podpięty pusty plik) i warstwy overlay nad wtyczką Gradle Fluttera
     i ``lighthouse/.tmp``: program dopisuje w swoim katalogu, zapis ląduje w katalogu zadania,
     źródła zostają tylko do odczytu, a program w łańcuchu się nie zmienia — bez kopii programu."""
-    blokada = bwrap.ZAPIS_SDK[0][0]
-    wtyczka = bwrap._WTYCZKA_GRADLE
+    lock = bwrap.SDK_WRITE[0][0]
+    plugin = bwrap._GRADLE_PLUGIN
     lighthouse = bwrap._LIGHTHOUSE_TMP
-    if not (blokada.is_file() and wtyczka.is_dir() and lighthouse.is_dir()):
+    if not (lock.is_file() and plugin.is_dir() and lighthouse.is_dir()):
         pytest.skip("brak Fluttera i Lighthouse w łańcuchu narzędzi tej maszyny")
-    katalog = tmp_path / "zadanie"
-    katalog.mkdir()
-    miejsca = bwrap.zapis_sdk(Path(tempfile.mkdtemp(dir=tmp_path)))
-    nakladki = {m.cel: m for m in miejsca if isinstance(m, bwrap.Nakladka)}
-    pliki = [m for m in miejsca if not isinstance(m, bwrap.Nakladka)]
-    assert [cel for _, cel in pliki] == [blokada]
-    assert set(nakladki) == {wtyczka, lighthouse}
+    directory = tmp_path / "zadanie"
+    directory.mkdir()
+    place = bwrap.sdk_write(Path(tempfile.mkdtemp(dir=tmp_path)))
+    overlays = {m.target: m for m in place if isinstance(m, bwrap.Overlay)}
+    files = [m for m in place if not isinstance(m, bwrap.Overlay)]
+    assert [target for _, target in files] == [lock]
+    assert set(overlays) == {plugin, lighthouse}
     # Nic nie jest kopiowane: blokada pusta, warstwy puste.
-    assert pliki[0][0].stat().st_size == 0
-    assert all(not any(n.gora.iterdir()) and not any(n.praca.iterdir()) for n in nakladki.values())
-    przed = sorted(p.name for p in wtyczka.iterdir())
-    przed_lh = sorted(p.name for p in lighthouse.iterdir())
-    args = bwrap.polecenie(
-        bwrap.znajdz_bwrap(),
+    assert files[0][0].stat().st_size == 0
+    assert all(not any(n.gora.iterdir()) and not any(n.work.iterdir()) for n in overlays.values())
+    przed = sorted(p.name for p in plugin.iterdir())
+    before_lh = sorted(p.name for p in lighthouse.iterdir())
+    args = bwrap.command(
+        bwrap.find_bwrap(),
         [
             "/usr/bin/sh",
             "-c",
-            f"touch {blokada} && echo BLOKADA; "
-            f"mkdir -p {wtyczka}/build/proba {wtyczka}/.gradle && echo WTYCZKA; "
-            f"test -f {wtyczka}/settings.gradle.kts && echo SKRYPTY; "
-            f"touch {wtyczka}/settings.gradle.kts 2>/dev/null || echo ZRODLA_TYLKO_ODCZYT; "
+            f"touch {lock} && echo BLOKADA; "
+            f"mkdir -p {plugin}/build/proba {plugin}/.gradle && echo WTYCZKA; "
+            f"test -f {plugin}/settings.gradle.kts && echo SKRYPTY; "
+            f"touch {plugin}/settings.gradle.kts 2>/dev/null || echo ZRODLA_TYLKO_ODCZYT; "
             f"echo raport > {lighthouse}/raport.json && echo LIGHTHOUSE",
         ],
-        cwd=katalog,
-        zapis=(katalog,),
-        pliki=miejsca,
+        cwd=directory,
+        write=(directory,),
+        files=place,
     )
     assert "--overlay-src" in args
-    wynik = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
-    oczekiwane = ["BLOKADA", "WTYCZKA", "SKRYPTY", "ZRODLA_TYLKO_ODCZYT", "LIGHTHOUSE"]
-    assert wynik.stdout.split() == oczekiwane, wynik.stdout + wynik.stderr
+    result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
+    expected = ["BLOKADA", "WTYCZKA", "SKRYPTY", "ZRODLA_TYLKO_ODCZYT", "LIGHTHOUSE"]
+    assert result.stdout.split() == expected, result.stdout + result.stderr
     # Program w łańcuchu bez zmian, zapis w górnych warstwach zadania.
-    assert sorted(p.name for p in wtyczka.iterdir()) == przed
-    assert sorted(p.name for p in lighthouse.iterdir()) == przed_lh
-    assert (nakladki[wtyczka].gora / "build" / "proba").is_dir()
-    assert (nakladki[lighthouse].gora / "raport.json").read_text() == "raport\n"
+    assert sorted(p.name for p in plugin.iterdir()) == przed
+    assert sorted(p.name for p in lighthouse.iterdir()) == before_lh
+    assert (overlays[plugin].gora / "build" / "proba").is_dir()
+    assert (overlays[lighthouse].gora / "raport.json").read_text() == "raport\n"
     # Katalog roboczy overlay (jądro zakłada w nim ``work`` z prawami 000) też da się usunąć.
-    zadanie = next(iter(nakladki.values())).gora.parent.parent
-    bwrap.usun_drzewo(zadanie)
-    assert not zadanie.exists()
+    task = next(iter(overlays.values())).gora.parent.parent
+    bwrap.delete_tree(task)
+    assert not task.exists()
 
 
-def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:
+def test_chrome_gpg_and_account_memory_in_sandbox(tmp_path: Path) -> None:
     """Chrome działa z nakładki (bez własnej piaskownicy), gpg-agent ma katalog gniazd,
     a pamięci kont serwera w /danaco/cache są puste."""
-    dom = tmp_path / "dom"
-    zmienne = bwrap.nakladka_chrome(dom / ".bin")
-    if not zmienne:
+    home = tmp_path / "dom"
+    variables = bwrap.chrome_overlay(home / ".bin")
+    if not variables:
         pytest.skip("brak Chrome na tej maszynie")
-    assert {zmienne[nazwa] for nazwa in bwrap.ZMIENNE_CHROME} == {str(dom / ".bin" / "chrome")}
-    skrypt = (
+    assert {variables[name] for name in bwrap.CHROME_VARIABLES} == {str(home / ".bin" / "chrome")}
+    script = (
         '"$CHROME_PATH" --headless=new --dump-dom "data:text/html,<p>strona-ok</p>" 2>/dev/null; '
         'test -d "/run/user/$(id -u)" && echo GNIAZDA; '
-        f"echo KONTA; ls -A {bwrap.PAMIEC_KONT}"
+        f"echo KONTA; ls -A {bwrap.ACCOUNT_MEMORY}"
     )
-    args = bwrap.polecenie(
-        bwrap.znajdz_bwrap(),
-        ["/usr/bin/sh", "-c", skrypt],
+    args = bwrap.command(
+        bwrap.find_bwrap(),
+        ["/usr/bin/sh", "-c", script],
         cwd=tmp_path,
-        zapis=(tmp_path,),
-        odczyt=(bwrap.PAMIEC_SERWERA,),
-        srodowisko_procesu=bwrap.srodowisko({**zmienne, "HOME": str(dom)}),
+        write=(tmp_path,),
+        read=(bwrap.SERVER_MEMORY,),
+        process_environment=bwrap.srodowisko({**variables, "HOME": str(home)}),
     )
-    wynik = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
-    assert "strona-ok" in wynik.stdout and "GNIAZDA" in wynik.stdout, wynik.stdout + wynik.stderr
+    result = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
+    assert "strona-ok" in result.stdout and "GNIAZDA" in result.stdout, result.stdout + result.stderr
     # Widać najwyżej drogę do katalogu zadania, gdy test biegnie w pamięci konta (TMPDIR serwera).
-    droga = (
-        {tmp_path.resolve().relative_to(bwrap.PAMIEC_KONT).parts[0]}
-        if tmp_path.resolve().is_relative_to(bwrap.PAMIEC_KONT)
+    route = (
+        {tmp_path.resolve().relative_to(bwrap.ACCOUNT_MEMORY).parts[0]}
+        if tmp_path.resolve().is_relative_to(bwrap.ACCOUNT_MEMORY)
         else set()
     )
-    assert set(wynik.stdout.split("KONTA")[-1].split()) <= droga, "pamięci kont serwera mają być niewidoczne"
+    assert set(result.stdout.split("KONTA")[-1].split()) <= route, "pamięci kont serwera mają być niewidoczne"
 
 
-def test_java_dostaje_przekaznik_sieci(tmp_path: Path) -> None:
+def test_java_gets_network_relay(tmp_path: Path) -> None:
     """Java nie czyta ``HTTPS_PROXY``: Maven dostaje przekaźnik w ``MAVEN_OPTS`` (transport
     ``wagon``), Gradle — w ``gradle.properties``, zakładanym bez podążania za dowiązaniami."""
     from nexus_agent.sandbox import network_proxy
 
-    lacze = network_proxy.Lacze()
+    join = network_proxy.Join()
     try:
-        args = bwrap.polecenie(
-            bwrap.znajdz_bwrap(),
+        args = bwrap.command(
+            bwrap.find_bwrap(),
             ["/usr/bin/true"],
             cwd=tmp_path,
-            zapis=(tmp_path,),
-            posrednik=lacze,
-            srodowisko_procesu={"PATH": "/usr/bin", "MAVEN_OPTS": "-Dmaven.repo.local=/r"},
+            write=(tmp_path,),
+            proxy=join,
+            process_environment={"PATH": "/usr/bin", "MAVEN_OPTS": "-Dmaven.repo.local=/r"},
         )
     finally:
-        lacze.zamknij()
+        join.close()
     maven = args[args.index("MAVEN_OPTS") + 1]
     assert maven.startswith("-Dmaven.repo.local=/r ") and "-Dhttps.proxyPort=3128" in maven
     assert "-Dmaven.resolver.transport=wagon" in maven
 
     gradle = tmp_path / "pamiec" / "gradle"
-    bwrap.ustawienia_gradle(gradle)
-    tresc = (gradle / "gradle.properties").read_text(encoding="utf-8")
-    assert "systemProp.https.proxyHost=127.0.0.1" in tresc and "systemProp.https.proxyPort=3128" in tresc
+    bwrap.gradle_settings(gradle)
+    content = (gradle / "gradle.properties").read_text(encoding="utf-8")
+    assert "systemProp.https.proxyHost=127.0.0.1" in content and "systemProp.https.proxyPort=3128" in content
     (gradle / "gradle.properties").write_text("org.gradle.jvmargs=-Xmx1g\n", encoding="utf-8")
-    bwrap.ustawienia_gradle(gradle)  # plik użytkownika zostaje
+    bwrap.gradle_settings(gradle)  # plik użytkownika zostaje
     assert (gradle / "gradle.properties").read_text(encoding="utf-8") == "org.gradle.jvmargs=-Xmx1g\n"
     # Dowiązanie podłożone w miejscu katalogu (albo pliku) nie kieruje zapisu poza pamięć.
-    cel = tmp_path / "poza"
-    cel.mkdir()
-    podlozony = tmp_path / "inna" / "gradle"
-    podlozony.parent.mkdir()
-    podlozony.symlink_to(cel)
-    bwrap.ustawienia_gradle(podlozony)
-    assert not (cel / "gradle.properties").exists()
+    target = tmp_path / "poza"
+    target.mkdir()
+    substituted = tmp_path / "inna" / "gradle"
+    substituted.parent.mkdir()
+    substituted.symlink_to(target)
+    bwrap.gradle_settings(substituted)
+    assert not (target / "gradle.properties").exists()
     (gradle / "gradle.properties").unlink()
-    (gradle / "gradle.properties").symlink_to(cel / "plik")
-    bwrap.ustawienia_gradle(gradle)
-    assert not (cel / "plik").exists()
+    (gradle / "gradle.properties").symlink_to(target / "plik")
+    bwrap.gradle_settings(gradle)
+    assert not (target / "plik").exists()

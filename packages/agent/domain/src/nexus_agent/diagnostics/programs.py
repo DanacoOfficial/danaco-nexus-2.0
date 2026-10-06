@@ -30,7 +30,9 @@ def check_programs() -> list[Check]:
     checks = []
     tesseract = shutil.which("tesseract")
     if tesseract:
-        languages = {line.strip() for line in run_program([tesseract, "--list-langs"]).stdout.splitlines()[1:]}
+        languages = {
+            line.strip() for line in run_program([tesseract, "--list-langs"]).stdout.splitlines()[1:]
+        }
         missing = [lang for lang in REQUIRED_TESSERACT_LANGUAGES if lang not in languages]
         detail = f"języki: {', '.join(sorted(languages))}" + (f"; brak: {missing}" if missing else "")
         checks.append(Check("tesseract", not missing, detail))
@@ -56,9 +58,9 @@ def check_server_programs() -> Check:
     Dziedziny powstają z katalogu serwera przy każdym zadaniu. Pusty katalog nie psuje rozmowy,
     ale agent nie wiedziałby wtedy o żadnym programie — stąd ostrzeżenie w treści.
     """
-    from nexus_agent.programs.catalog import liczba_programow
+    from nexus_agent.programs.catalog import program_count
 
-    count = liczba_programow()
+    count = program_count()
     if not count:
         return Check("programy serwera", True, "katalog programów niedostępny — agent nie ma dziedzin")
     return Check("programy serwera", True, f"{count} programów w dziedzinach agenta")
@@ -84,7 +86,9 @@ def check_realesrgan(settings: Settings) -> Check:
             env={**os.environ, "VK_ICD_FILENAMES": _lavapipe_icd()},
         )
         ok = target.is_file()
-    detail = "działa (Vulkan: " + (_lavapipe_icd() or "domyślny") + ")" if ok else completed.stderr.strip()[-300:]
+    detail = (
+        "działa (Vulkan: " + (_lavapipe_icd() or "domyślny") + ")" if ok else completed.stderr.strip()[-300:]
+    )
     return Check("real-esrgan", ok, detail)
 
 

@@ -10,7 +10,6 @@ import cv2
 import numpy as np
 import pymupdf
 import pytest
-
 from nexus_agent.ocr.pdf_processor import find_text_layer_font
 
 SAMPLE_TEXT = (

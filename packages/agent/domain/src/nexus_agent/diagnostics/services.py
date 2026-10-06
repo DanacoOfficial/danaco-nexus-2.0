@@ -64,7 +64,9 @@ async def check_queue(settings: Settings) -> Check:
         async with database.session() as session:
             overdue = await session.scalar(select(func.count()).select_from(Run).where(*waiting))
             oldest = await session.scalar(select(func.min(queued_since)).where(*waiting))
-            running = await session.scalar(select(func.count()).select_from(Run).where(Run.status == "running"))
+            running = await session.scalar(
+                select(func.count()).select_from(Run).where(Run.status == "running")
+            )
     except Exception as error:  # noqa: BLE001 - wynik diagnostyki
         return Check("kolejka zadań", False, f"{error.__class__.__name__}: {error}"[:300])
     finally:

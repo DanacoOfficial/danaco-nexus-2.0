@@ -18,44 +18,43 @@ import uuid
 from pathlib import Path
 
 import pytest
-
-from nexus_agent.programs import catalog as program_catalog
-from nexus_agent.engine.prompt import system_prompt
 from nexus_agent.diagnostics.programs import check_server_programs
-from nexus_agent.tools import UKRYTE_PRZED_AGENTEM, registry
+from nexus_agent.engine.prompt import system_prompt
+from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.tools import HIDDEN_FROM_AGENT, registry
 
 #: Limit jednego argumentu polecenia w Linuksie (MAX_ARG_STRLEN) — instrukcja idzie w ``--system-prompt``.
-LIMIT_ARGUMENTU = 128 * 1024
+ARGUMENT_LIMIT = 128 * 1024
 
 
-def _program(sciezka: Path, tresc: str = "#!/bin/sh\n") -> Path:
-    sciezka.parent.mkdir(parents=True, exist_ok=True)
-    sciezka.write_text(tresc, encoding="utf-8")
-    sciezka.chmod(0o755)
-    return sciezka
+def _program(path: Path, content: str = "#!/bin/sh\n") -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    path.chmod(0o755)
+    return path
 
 
 @pytest.fixture
-def programy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def programs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Katalog programów w nowym układzie; katalogu skilli domyślnie nie ma (jak na starym serwerze)."""
-    korzen = tmp_path / "programy"
-    (korzen / "bin").mkdir(parents=True)
-    monkeypatch.setattr(program_catalog, "PROGRAMY", korzen)
-    monkeypatch.setattr(program_catalog, "SKILLE", tmp_path / "skille-brak")
-    return korzen
+    root = tmp_path / "programy"
+    (root / "bin").mkdir(parents=True)
+    monkeypatch.setattr(program_catalog, "PROGRAMS", root)
+    monkeypatch.setattr(program_catalog, "SKILLS", tmp_path / "skille-brak")
+    return root
 
 
 @pytest.fixture
-def rejestr(tmp_path: Path, programy: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    katalog = tmp_path / "katalog" / "rejestr"
-    katalog.mkdir(parents=True)
-    lilypond = programy / "bin" / "lilypond"
-    lilypond.symlink_to(_program(programy / "dzwiek" / "lilypond" / "program" / "lilypond"))
-    pandoc = _program(programy / "bin" / "pandoc")
-    psql = _program(programy / "serwery" / "postgresql" / "bin" / "psql")
+def registry_dir(tmp_path: Path, programs: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    directory = tmp_path / "katalog" / "rejestr"
+    directory.mkdir(parents=True)
+    lilypond = programs / "bin" / "lilypond"
+    lilypond.symlink_to(_program(programs / "dzwiek" / "lilypond" / "program" / "lilypond"))
+    pandoc = _program(programs / "bin" / "pandoc")
+    psql = _program(programs / "serwery" / "postgresql" / "bin" / "psql")
     systemowy = _program(tmp_path / "usr" / "bin" / "tar")
     program = _program(tmp_path / "program")
-    wpisy = [
+    entries = [
         {
             "polecenie": "lilypond",
             "sciezka": str(lilypond),
@@ -78,8 +77,8 @@ def rejestr(tmp_path: Path, programy: Path, monkeypatch: pytest.MonkeyPatch) -> 
         {"polecenie": "stalwart-cli", "sciezka": str(program), "dzial": "devops", "krotki_opis": "Poczta."},
         {"polecenie": "usuniety", "sciezka": str(tmp_path / "nie-ma"), "dzial": "dzwiek", "krotki_opis": "x"},
     ]
-    (katalog / "rozne.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
-    (katalog.parent / "dzialy.json").write_text(
+    (directory / "rozne.json").write_text(json.dumps({"narzedzia": entries}), encoding="utf-8")
+    (directory.parent / "dzialy.json").write_text(
         json.dumps(
             {
                 "dzwiek": "Audio i muzyka: nuty, lektor.",
@@ -92,154 +91,154 @@ def rejestr(tmp_path: Path, programy: Path, monkeypatch: pytest.MonkeyPatch) -> 
         ),
         encoding="utf-8",
     )
-    monkeypatch.setattr(program_catalog, "REJESTR", katalog)
-    return katalog
+    monkeypatch.setattr(program_catalog, "REGISTRY", directory)
+    return directory
 
 
-def test_dziedziny_z_katalogu_z_opisem_i_liczba(rejestr: Path) -> None:
-    dziedziny = program_catalog.dziedziny()
+def test_areas_from_directory_with_description_and_count(registry_dir: Path) -> None:
+    areas = program_catalog.areas()
     # Kolejność z dzialy.json; dziedziny bez programu, który run_program uruchomi (ai: tylko silnik,
     # mobilne: pusta), nie ma; obsługa serwera i poczty się nie liczą.
-    assert list(dziedziny) == ["dzwiek", "dokumenty", "dane", "devops"]
-    assert dziedziny["dzwiek"] == ("Audio i muzyka: nuty, lektor.", 1)
-    assert dziedziny["devops"] == ("Serwery, archiwa i polecenia systemu.", 1)
-    assert program_catalog.liczba_programow() == 4
+    assert list(areas) == ["dzwiek", "dokumenty", "dane", "devops"]
+    assert areas["dzwiek"] == ("Audio i muzyka: nuty, lektor.", 1)
+    assert areas["devops"] == ("Serwery, archiwa i polecenia systemu.", 1)
+    assert program_catalog.program_count() == 4
 
 
-def test_instrukcja_serwera_narzedzi_ma_wszystkie_dziedziny_bez_programow(rejestr: Path) -> None:
-    tekst = program_catalog.dziedziny_dla_instrukcji()
-    assert tekst.startswith(program_catalog.WSTEP_DZIEDZIN)
-    assert "Dziedziny (4, razem 4 programów):" in tekst
-    assert "- dzwiek (1): Audio i muzyka: nuty, lektor." in tekst
-    assert "- dokumenty (1): PDF i konwersje formatów." in tekst
+def test_tool_server_instructions_list_all_areas_without_programs(registry_dir: Path) -> None:
+    text = program_catalog.areas_for_instructions()
+    assert text.startswith(program_catalog.AREA_INTRO)
+    assert "Dziedziny (4, razem 4 programów):" in text
+    assert "- dzwiek (1): Audio i muzyka: nuty, lektor." in text
+    assert "- dokumenty (1): PDF i konwersje formatów." in text
     # Wykazu programów na starcie nie ma — ani nazw, ani krótkich opisów.
-    for nazwa in ("lilypond", "pandoc", "psql", "Konsola SQL"):
-        assert nazwa not in tekst
+    for name in ("lilypond", "pandoc", "psql", "Konsola SQL"):
+        assert name not in text
 
 
-def test_otwarta_dziedzina_daje_wszystkie_programy_z_krotkim_opisem(rejestr: Path, programy: Path) -> None:
-    wpisy = json.loads((rejestr / "rozne.json").read_text(encoding="utf-8"))
-    for numer in range(30):
-        wpisy["narzedzia"].append(
+def test_open_area_lists_all_programs_with_short_description(registry_dir: Path, programs: Path) -> None:
+    entries = json.loads((registry_dir / "rozne.json").read_text(encoding="utf-8"))
+    for number in range(30):
+        entries["narzedzia"].append(
             {
-                "polecenie": f"efekt-{numer:02d}",
-                "sciezka": str(_program(programy / "dzwiek" / f"efekt-{numer}")),
+                "polecenie": f"efekt-{number:02d}",
+                "sciezka": str(_program(programs / "dzwiek" / f"efekt-{number}")),
                 "dzial": "dzwiek",
-                "krotki_opis": f"Efekt numer {numer}.",
+                "krotki_opis": f"Efekt numer {number}.",
             }
         )
-    (rejestr / "rozne.json").write_text(json.dumps(wpisy), encoding="utf-8")
-    programy_dziedziny = program_catalog.programy_dziedziny("dzwiek")
+    (registry_dir / "rozne.json").write_text(json.dumps(entries), encoding="utf-8")
+    areas_programs = program_catalog.areas_programs("dzwiek")
     # Wszystkie, bez skrótów „i N innych” i bez ucinania opisu.
-    assert len(programy_dziedziny) == 31
-    assert programy_dziedziny[0] == ("efekt-00", "Efekt numer 0.")
-    assert ("lilypond", "Składa nuty z zapisu tekstowego do PDF i MIDI.") in programy_dziedziny
+    assert len(areas_programs) == 31
+    assert areas_programs[0] == ("efekt-00", "Efekt numer 0.")
+    assert ("lilypond", "Składa nuty z zapisu tekstowego do PDF i MIDI.") in areas_programs
     # Wpis bez krótkiego opisu (stary rejestr) bierze „do czego”.
-    assert program_catalog.programy_dziedziny("dokumenty") == [("pandoc", "Konwertuje dokumenty.")]
-    assert program_catalog.programy_dziedziny("devops") == [("tar", "Pakuje archiwa.")]
+    assert program_catalog.areas_programs("dokumenty") == [("pandoc", "Konwertuje dokumenty.")]
+    assert program_catalog.areas_programs("devops") == [("tar", "Pakuje archiwa.")]
 
 
-def test_program_bez_dzialajacego_trybu_ma_powod_odmowy_a_usuniete_wpisy_nie_zostaja_w_wykazach() -> None:
+def test_program_without_working_mode_has_denial_reason_and_deleted_entries_leave_lists() -> None:
     """linkicc nie buduje device linku w tej kompilacji — odmowa z powodem; wpisy usunięte z rejestru
     (rust-gdbgui, ct2-openai-gpt2-converter) nie zostawiają śladu w wykazach odmów i nazw zastępczych."""
-    assert "Transform creation failed" in program_catalog.uruchamialny("linkicc")
-    assert program_catalog.dostep("linkicc").startswith("niedostępne:")
-    assert "rust-gdbgui" not in program_catalog.NIEURUCHAMIALNE
-    assert "ct2-openai-gpt2-converter" not in program_catalog.ZASTEPCZE
+    assert "Transform creation failed" in program_catalog.runnable("linkicc")
+    assert program_catalog.access("linkicc").startswith("niedostępne:")
+    assert "rust-gdbgui" not in program_catalog.NOT_RUNNABLE
+    assert "ct2-openai-gpt2-converter" not in program_catalog.PLACEHOLDER
 
 
-def test_serwer_poczty_jest_ukryty_przed_agentem(rejestr: Path) -> None:
+def test_mail_server_is_hidden_from_agent(registry_dir: Path) -> None:
     """Stalwart i stalwart-cli to obsługa serwera poczty (plan W3c pkt 7): poza wykazami i run_program."""
-    assert "stalwart" not in json.dumps(program_catalog.programy_dziedziny("devops"))
-    assert "stalwart" not in program_catalog.katalog_serwera()
-    for polecenie in ("stalwart", "stalwart-cli"):
-        assert program_catalog.uruchamialny(polecenie) == "program niedostępny"
-        assert program_catalog.dostep(polecenie).startswith("niedostępne")
+    assert "stalwart" not in json.dumps(program_catalog.areas_programs("devops"))
+    assert "stalwart" not in program_catalog.server_directory()
+    for command in ("stalwart", "stalwart-cli"):
+        assert program_catalog.runnable(command) == "program niedostępny"
+        assert program_catalog.access(command).startswith("niedostępne")
 
 
-def test_ukryty_skill_nie_przecieka_przez_bledne_mapowanie(
-    rejestr: Path, programy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_hidden_skill_does_not_leak_through_invalid_mapping(
+    registry_dir: Path, programs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Mapowanie w indeks.json na skill programu ukrytego (np. node → claude) nie wydaje jego treści;
     sam program zostaje widoczny w dziedzinie."""
-    skille = tmp_path / "skille"
+    skills = tmp_path / "skille"
     for id_ in ("claude", "poczta-serwer"):
-        _program(skille / id_ / "SKILL.md", f"---\nname: {id_}\n---\n")
-    (skille / "indeks.json").write_text(
+        _program(skills / id_ / "SKILL.md", f"---\nname: {id_}\n---\n")
+    (skills / "indeks.json").write_text(
         json.dumps({"polecenia": {"node": "claude", "stalwart": "poczta-serwer", "wget": "poczta-serwer"}}),
         encoding="utf-8",
     )
-    monkeypatch.setattr(program_catalog, "SKILLE", skille)
-    wpisy = json.loads((rejestr / "rozne.json").read_text(encoding="utf-8"))
-    for nazwa in ("node", "wget"):
-        sciezka = _program(programy / "kod" / nazwa / "program" / nazwa)
-        wpisy["narzedzia"].append({"polecenie": nazwa, "sciezka": str(sciezka), "dzial": "kod"})
-    (rejestr / "rozne.json").write_text(json.dumps(wpisy), encoding="utf-8")
+    monkeypatch.setattr(program_catalog, "SKILLS", skills)
+    entries = json.loads((registry_dir / "rozne.json").read_text(encoding="utf-8"))
+    for name in ("node", "wget"):
+        path = _program(programs / "kod" / name / "program" / name)
+        entries["narzedzia"].append({"polecenie": name, "sciezka": str(path), "dzial": "kod"})
+    (registry_dir / "rozne.json").write_text(json.dumps(entries), encoding="utf-8")
 
-    instrukcje = program_catalog.skille()
-    assert instrukcje is not None and {"claude", "poczta-serwer"} <= instrukcje.ukryte
-    assert instrukcje.id_programu("node") == "" and instrukcje.id_programu("wget") == ""
-    assert [nazwa for nazwa, _ in program_catalog.programy_dziedziny("kod")] == ["node", "wget"]
-    narzedzie = registry.get("program_instrukcja")
-    wynik = narzedzie.handler(None, narzedzie.parse({"nazwa": "node"}))  # type: ignore[arg-type]
-    assert wynik.data["program"] == "node" and wynik.data["instrukcja"] == ""
-    assert "claude" not in json.dumps(wynik.data)
+    instructions = program_catalog.skills()
+    assert instructions is not None and {"claude", "poczta-serwer"} <= instructions.hidden
+    assert instructions.program_id("node") == "" and instructions.program_id("wget") == ""
+    assert [name for name, _ in program_catalog.areas_programs("kod")] == ["node", "wget"]
+    tool = registry.get("program_instrukcja")
+    result = tool.handler(None, tool.parse({"name": "node"}))  # type: ignore[arg-type]
+    assert result.data["program"] == "node" and result.data["instrukcja"] == ""
+    assert "claude" not in json.dumps(result.data)
 
 
-def test_uslugi_nexusa_nie_sa_programami_agenta(
-    rejestr: Path, programy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_nexus_services_are_not_agent_programs(
+    registry_dir: Path, programs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Program w /danaco/uslugi (infrastruktura Nexusa) znika z wykazów bez względu na nazwę —
     także gdy katalog programów wskazuje go dowiązaniem, np. z bin/."""
-    uslugi = tmp_path / "uslugi"
-    postgres = _program(uslugi / "postgresql" / "bin" / "postgres")
-    dowiazanie = programy / "bin" / "pg_dump"
-    dowiazanie.symlink_to(postgres)
-    wpisy = [
+    services = tmp_path / "uslugi"
+    postgres = _program(services / "postgresql" / "bin" / "postgres")
+    symlink = programs / "bin" / "pg_dump"
+    symlink.symlink_to(postgres)
+    entries = [
         {"polecenie": "postgres-nexusa", "sciezka": str(postgres), "dzial": "dane", "krotki_opis": "Baza."},
-        {"polecenie": "pg_dump", "sciezka": str(dowiazanie), "dzial": "dane", "krotki_opis": "Zrzut."},
+        {"polecenie": "pg_dump", "sciezka": str(symlink), "dzial": "dane", "krotki_opis": "Zrzut."},
     ]
-    (rejestr / "uslugi.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
-    monkeypatch.setattr(program_catalog, "USLUGI", uslugi)
+    (registry_dir / "uslugi.json").write_text(json.dumps({"narzedzia": entries}), encoding="utf-8")
+    monkeypatch.setattr(program_catalog, "SERVICES", services)
 
-    assert program_catalog.usluga_nexusa(postgres) and program_catalog.usluga_nexusa(dowiazanie)
-    assert not program_catalog.usluga_nexusa(tmp_path / "program")
-    assert {"postgres-nexusa", "pg_dump"}.isdisjoint(program_catalog.katalog_serwera())
+    assert program_catalog.nexus_service(postgres) and program_catalog.nexus_service(symlink)
+    assert not program_catalog.nexus_service(tmp_path / "program")
+    assert {"postgres-nexusa", "pg_dump"}.isdisjoint(program_catalog.server_directory())
     # Kopia agenta w serwery/ zostaje: psql z fixture'u stoi w dziedzinie „dane”.
-    assert program_catalog.programy_dziedziny("dane") == [("psql", "Konsola SQL.")]
-    assert program_catalog.liczba_programow() == 4
+    assert program_catalog.areas_programs("dane") == [("psql", "Konsola SQL.")]
+    assert program_catalog.program_count() == 4
 
 
 #: Program o nazwie z nazwą obcego silnika — zmyślony, tylko na potrzeby testów.
-OBCY = "gemini-test"
-ZASTEPCZY = ("api-testowe", "Program testowy klienta API modelu; wymaga klucza.")
+FOREIGN = "gemini-test"
+PLACEHOLDER = ("api-testowe", "Program testowy klienta API modelu; wymaga klucza.")
 
 
-def test_wykazy_nie_wymieniaja_obcych_silnikow(
-    rejestr: Path, programy: Path, monkeypatch: pytest.MonkeyPatch
+def test_lists_do_not_name_foreign_engines(
+    registry_dir: Path, programs: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Klient API innego modelu zostaje programem, ale nie trafia do wykazu dziedziny ani do opisu
     dziedziny — test tożsamości zabrania nazw silników w tym, co czyta agent. Z nazwą zastępczą model
     zna go pod nią, z opisem bez nazwy silnika."""
-    obraz = _program(programy / "ai" / OBCY / "program" / OBCY)
-    wpisy = [{"polecenie": OBCY, "sciezka": str(obraz), "dzial": "ai", "krotki_opis": "Gemini 2.5."}]
-    (rejestr / "obce.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
-    assert program_catalog.ZASTEPCZE == {}
-    assert "ai" not in program_catalog.dziedziny()
-    assert "gemini" not in program_catalog.dziedziny_dla_instrukcji().lower()
+    image = _program(programs / "ai" / FOREIGN / "program" / FOREIGN)
+    entries = [{"polecenie": FOREIGN, "sciezka": str(image), "dzial": "ai", "krotki_opis": "Gemini 2.5."}]
+    (registry_dir / "obce.json").write_text(json.dumps({"narzedzia": entries}), encoding="utf-8")
+    assert program_catalog.PLACEHOLDER == {}
+    assert "ai" not in program_catalog.areas()
+    assert "gemini" not in program_catalog.areas_for_instructions().lower()
 
-    monkeypatch.setattr(program_catalog, "ZASTEPCZE", {OBCY: ZASTEPCZY})
-    tekst = program_catalog.dziedziny_dla_instrukcji()
-    assert "gemini" not in tekst.lower() and "claude" not in tekst.lower()
+    monkeypatch.setattr(program_catalog, "PLACEHOLDER", {FOREIGN: PLACEHOLDER})
+    text = program_catalog.areas_for_instructions()
+    assert "gemini" not in text.lower() and "claude" not in text.lower()
     # Opis dziedziny traci tylko pozycję wyliczenia z nazwą silnika.
-    assert "- ai (1): Modele: llama.cpp, Hugging Face i serwery MCP." in tekst
-    assert program_catalog.programy_dziedziny("ai") == [("api-testowe", ZASTEPCZY[1])]
-    katalog = program_catalog.katalog_serwera()
-    assert "api-testowe" in katalog and OBCY not in katalog
+    assert "- ai (1): Modele: llama.cpp, Hugging Face i serwery MCP." in text
+    assert program_catalog.areas_programs("ai") == [("api-testowe", PLACEHOLDER[1])]
+    directory = program_catalog.server_directory()
+    assert "api-testowe" in directory and FOREIGN not in directory
 
 
-def test_opis_dziedziny_bez_silnika_zachowuje_reszte_zdania() -> None:
-    bez = program_catalog._bez_silnika
+def test_area_description_without_engine_keeps_rest_of_sentence() -> None:
+    bez = program_catalog._without_engine
     assert bez("Claude Code, llama.cpp i serwery MCP.") == "llama.cpp i serwery MCP."
     assert (
         bez("Modele (llama.cpp, Bielik), klienci API i Claude Code.")
@@ -248,64 +247,64 @@ def test_opis_dziedziny_bez_silnika_zachowuje_reszte_zdania() -> None:
     assert bez("Grafika, ikony oraz kroje.") == "Grafika, ikony oraz kroje."
 
 
-def test_nazwa_zastepcza_prowadzi_do_programu_i_instrukcji(
-    rejestr: Path, programy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_placeholder_name_leads_to_program_and_instructions(
+    registry_dir: Path, programs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(program_catalog, "ZASTEPCZE", {OBCY: ZASTEPCZY})
-    obraz = _program(programy / "obraz" / OBCY / "program" / OBCY)
-    wpis = {
-        "polecenie": OBCY,
-        "sciezka": str(obraz),
+    monkeypatch.setattr(program_catalog, "PLACEHOLDER", {FOREIGN: PLACEHOLDER})
+    image = _program(programs / "obraz" / FOREIGN / "program" / FOREIGN)
+    entry = {
+        "polecenie": FOREIGN,
+        "sciezka": str(image),
         "dzial": "obraz",
         "do_czego": "Gemini 2.5.",
-        "wywolanie": f"{OBCY} edytuj a.jpg -o wynik",
+        "wywolanie": f"{FOREIGN} edytuj a.jpg -o wynik",
     }
-    (rejestr / "obce.json").write_text(json.dumps({"narzedzia": [wpis]}), encoding="utf-8")
-    [widoczny] = [w for w in program_catalog.wpisy_katalogu() if w.get("prawdziwe")]
-    assert widoczny["polecenie"] == "api-testowe" and widoczny["prawdziwe"] == OBCY
-    assert widoczny["sciezka"] == str(obraz)
-    assert widoczny["wywolanie"] == "api-testowe edytuj a.jpg -o wynik"
-    skille = tmp_path / "skille"
-    (skille / "klienci-api").mkdir(parents=True)
-    (skille / "klienci-api" / "SKILL.md").write_text("---\nname: x\n---\n", encoding="utf-8")
-    (skille / "indeks.json").write_text(json.dumps({"polecenia": {OBCY: "klienci-api"}}), encoding="utf-8")
-    monkeypatch.setattr(program_catalog, "SKILLE", skille)
-    instrukcje = program_catalog.skille()
-    assert instrukcje is not None and instrukcje.id_programu("api-testowe") == "klienci-api"
-    assert program_catalog.programy_dziedziny("obraz") == [("api-testowe", ZASTEPCZY[1])]
+    (registry_dir / "obce.json").write_text(json.dumps({"narzedzia": [entry]}), encoding="utf-8")
+    [visible] = [w for w in program_catalog.directory_entries() if w.get("prawdziwe")]
+    assert visible["polecenie"] == "api-testowe" and visible["prawdziwe"] == FOREIGN
+    assert visible["sciezka"] == str(image)
+    assert visible["wywolanie"] == "api-testowe edytuj a.jpg -o wynik"
+    skills = tmp_path / "skille"
+    (skills / "klienci-api").mkdir(parents=True)
+    (skills / "klienci-api" / "SKILL.md").write_text("---\nname: x\n---\n", encoding="utf-8")
+    (skills / "indeks.json").write_text(json.dumps({"polecenia": {FOREIGN: "klienci-api"}}), encoding="utf-8")
+    monkeypatch.setattr(program_catalog, "SKILLS", skills)
+    instructions = program_catalog.skills()
+    assert instructions is not None and instructions.program_id("api-testowe") == "klienci-api"
+    assert program_catalog.areas_programs("obraz") == [("api-testowe", PLACEHOLDER[1])]
 
 
-def test_klucz_polecenia_laczy_zapisy_rejestru_listy_i_katalogow() -> None:
-    klucz = program_catalog.klucz_polecenia
-    assert klucz("java (jdk-21)") == klucz("java-(jdk-21)") == "java-jdk-21"
-    assert klucz("python 3.12 / 3.13") == klucz("python-3.12-/-3.13") == klucz("python-3.12-3.13")
-    assert klucz("python (dzwiek)") == "python-dzwiek"
-    assert klucz("openapi-generator (java -jar)") == "openapi-generator"
-    assert klucz("rvm (inference.py)") == "rvm"
-    assert klucz("moss-tts (python -m)") == "moss-tts"
-    assert klucz("sfizz_render") == "sfizz_render"
+def test_command_key_joins_registry_list_and_directory_writes() -> None:
+    key = program_catalog.commands_key
+    assert key("java (jdk-21)") == key("java-(jdk-21)") == "java-jdk-21"
+    assert key("python 3.12 / 3.13") == key("python-3.12-/-3.13") == key("python-3.12-3.13")
+    assert key("python (dzwiek)") == "python-dzwiek"
+    assert key("openapi-generator (java -jar)") == "openapi-generator"
+    assert key("rvm (inference.py)") == "rvm"
+    assert key("moss-tts (python -m)") == "moss-tts"
+    assert key("sfizz_render") == "sfizz_render"
 
 
-def test_aliasy_prowadza_do_programu(rejestr: Path, programy: Path) -> None:
-    wpisy = json.loads((rejestr / "rozne.json").read_text(encoding="utf-8"))
-    sciezka = _program(programy / "kod" / "python" / "python3")
-    wpisy["narzedzia"].append(
+def test_aliases_resolve_to_program(registry_dir: Path, programs: Path) -> None:
+    entries = json.loads((registry_dir / "rozne.json").read_text(encoding="utf-8"))
+    path = _program(programs / "kod" / "python" / "python3")
+    entries["narzedzia"].append(
         {
             "polecenie": "python3",
-            "sciezka": str(sciezka),
+            "sciezka": str(path),
             "dzial": "kod",
             "aliasy": ["python3.13", "claude-py"],
         }
     )
-    (rejestr / "rozne.json").write_text(json.dumps(wpisy), encoding="utf-8")
-    programy_agenta = program_catalog.programy_agenta()
-    assert programy_agenta["python3.13"]["polecenie"] == "python3"
-    assert "claude-py" not in programy_agenta and "claude" not in programy_agenta
+    (registry_dir / "rozne.json").write_text(json.dumps(entries), encoding="utf-8")
+    agent_programs = program_catalog.agent_programs()
+    assert agent_programs["python3.13"]["polecenie"] == "python3"
+    assert "claude-py" not in agent_programs and "claude" not in agent_programs
 
 
-def test_program_dopisany_do_katalogu_jest_w_dziedzinie_od_razu(rejestr: Path, programy: Path) -> None:
-    program = _program(programy / "danaco" / "nowy" / "program" / "nowy-program")
-    (rejestr / "nowe.json").write_text(
+def test_program_added_to_catalog_is_in_area_immediately(registry_dir: Path, programs: Path) -> None:
+    program = _program(programs / "danaco" / "nowy" / "program" / "nowy-program")
+    (registry_dir / "nowe.json").write_text(
         json.dumps(
             {
                 "dzial": "mobilne",
@@ -321,96 +320,99 @@ def test_program_dopisany_do_katalogu_jest_w_dziedzinie_od_razu(rejestr: Path, p
         encoding="utf-8",
     )
     # Dział z poziomu pliku rejestru, gdy wpis go nie podaje.
-    assert program_catalog.programy_dziedziny("mobilne") == [("nowy-program", "Program sprzed chwili.")]
-    assert "- mobilne (1): Aplikacje Android i iOS." in program_catalog.dziedziny_dla_instrukcji()
+    assert program_catalog.areas_programs("mobilne") == [("nowy-program", "Program sprzed chwili.")]
+    assert "- mobilne (1): Aplikacje Android i iOS." in program_catalog.areas_for_instructions()
     assert "Na serwerze stoi 5 programów" in system_prompt(True, True, 4)
 
 
-def test_instrukcja_systemowa_nie_ma_wykazu_programow(rejestr: Path) -> None:
-    tekst = system_prompt(True, True, 4)
-    for nazwa in ("`lilypond`", "`pandoc`", "`psql`", "Konsola SQL", "Pakuje archiwa", "Audio i muzyka"):
-        assert nazwa not in tekst
-    assert "## Programy serwera — indeks" not in tekst
-    assert "server_programs z polem dziedzina" in tekst and "run_program odrzuca program" in tekst
+def test_system_instructions_have_no_program_list(registry_dir: Path) -> None:
+    text = system_prompt(True, True, 4)
+    for name in ("`lilypond`", "`pandoc`", "`psql`", "Konsola SQL", "Pakuje archiwa", "Audio i muzyka"):
+        assert name not in text
+    assert "## Programy serwera — indeks" not in text
+    assert "server_programs z polem dziedzina" in text and "run_program odrzuca program" in text
 
 
-def test_diagnostyka_podaje_liczbe_programow_w_dziedzinach(rejestr: Path) -> None:
-    wynik = check_server_programs()
-    assert wynik.ok and "4 programów w dziedzinach agenta" in wynik.detail
+def test_diagnostics_report_program_count_per_area(registry_dir: Path) -> None:
+    result = check_server_programs()
+    assert result.ok and "4 programów w dziedzinach agenta" in result.detail
 
 
-def test_brak_katalogu_serwera_nie_wywraca_instrukcji_ani_diagnostyki(
+def test_missing_server_directory_does_not_break_instructions_or_diagnostics(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(program_catalog, "REJESTR", tmp_path / "nie-ma")
-    assert program_catalog.dziedziny_dla_instrukcji() == ""
-    assert program_catalog.programy_agenta() == {}
-    tekst = system_prompt(True, True, 4)
-    assert "ponad 500 programów" in tekst
+    monkeypatch.setattr(program_catalog, "REGISTRY", tmp_path / "nie-ma")
+    assert program_catalog.areas_for_instructions() == ""
+    assert program_catalog.agent_programs() == {}
+    text = system_prompt(True, True, 4)
+    assert "ponad 500 programów" in text
     # Środowisko pracy jest stałe — nie zależy od katalogu programów.
-    assert "## Środowisko pracy" in tekst
-    wynik = check_server_programs()
-    assert wynik.ok and "niedostępny" in wynik.detail
+    assert "## Środowisko pracy" in text
+    result = check_server_programs()
+    assert result.ok and "niedostępny" in result.detail
 
 
 @pytest.mark.skipif(
-    not program_catalog.REJESTR.is_dir(), reason="katalog programów serwera tylko na serwerze"
+    not program_catalog.REGISTRY.is_dir(), reason="katalog programów serwera tylko na serwerze"
 )
-def test_prawdziwy_katalog_wszystkie_dziedziny_na_starcie_bez_programow() -> None:
+def test_real_catalog_lists_all_areas_at_start_without_programs() -> None:
     """Wszystkie dziedziny z dzialy.json (dziś 15) z opisem; instrukcja systemowa bez wykazu i mała."""
-    opisy = program_catalog.opisy_dzialow()
-    dziedziny = program_catalog.dziedziny()
-    assert set(dziedziny) == set(opisy), "każda dziedzina katalogu ma programy dla agenta"
-    tekst = program_catalog.dziedziny_dla_instrukcji()
-    for klucz in opisy:
-        assert f"\n- {klucz} (" in tekst
-    assert "claude" not in tekst.lower()
-    assert sum(liczba for _opis, liczba in dziedziny.values()) == program_catalog.liczba_programow()
+    descriptions = program_catalog.sections_descriptions()
+    areas = program_catalog.areas()
+    assert set(areas) == set(descriptions), "każda dziedzina katalogu ma programy dla agenta"
+    text = program_catalog.areas_for_instructions()
+    for key in descriptions:
+        assert f"\n- {key} (" in text
+    assert "claude" not in text.lower()
+    assert sum(count for _description, count in areas.values()) == program_catalog.program_count()
     prompt = system_prompt(True, True, 4)
-    for nazwa, wpis in list(program_catalog.programy_agenta().items())[:200]:
-        opis = program_catalog.krotki_opis(wpis)
-        assert not opis or opis not in prompt, nazwa
-    assert len(prompt.encode("utf-8")) < LIMIT_ARGUMENTU // 2
+    for name, entry in list(program_catalog.agent_programs().items())[:200]:
+        description = program_catalog.short_description(entry)
+        assert not description or description not in prompt, name
+    assert len(prompt.encode("utf-8")) < ARGUMENT_LIMIT // 2
 
 
-def test_instrukcja_nie_kieruje_do_gotowcow() -> None:
-    tekst = system_prompt(True, True, 4)
-    for nazwa in sorted(UKRYTE_PRZED_AGENTEM) + [
+def test_instructions_do_not_point_to_ready_made_tools() -> None:
+    text = system_prompt(True, True, 4)
+    for name in sorted(HIDDEN_FROM_AGENT) + [
         "generate_image",
         "design_vector",
         "voice_over",
         "render_lottie",
     ]:
-        assert nazwa not in tekst, f"instrukcja agenta wymienia narzędzie, którego agent nie ma: {nazwa}"
+        assert name not in text, f"instrukcja agenta wymienia narzędzie, którego agent nie ma: {name}"
 
 
 # --- narzędzia ukryte przed agentem ----------------------------------------------------------------
 
 
-def test_ukryte_narzedzia_sa_w_rejestrze_ale_nie_dla_agenta() -> None:
-    assert UKRYTE_PRZED_AGENTEM <= set(registry.names()), "ukryte zostają dla modułów okna i pokazu"
-    assert not UKRYTE_PRZED_AGENTEM & set(registry.agent_names())
-    nazwy = {definicja["name"] for definicja in registry.definitions(dla_agenta=True)}
-    assert nazwy == set(registry.agent_names())
-    assert {"run_program", "server_programs", "inspect_files", "view_pages"} <= nazwy
+def test_hidden_tools_are_in_registry_but_not_for_agent() -> None:
+    assert HIDDEN_FROM_AGENT <= set(registry.names()), "ukryte zostają dla modułów okna i pokazu"
+    assert not HIDDEN_FROM_AGENT & set(registry.agent_names())
+    names = {definition["name"] for definition in registry.definitions(for_agent=True)}
+    assert names == set(registry.agent_names())
+    assert {"run_program", "server_programs", "inspect_files", "view_pages"} <= names
 
 
-def test_serwer_mcp_nie_wystawia_i_nie_wykonuje_ukrytych(
+def test_mcp_server_neither_exposes_nor_runs_hidden_tools(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     from mcp import types
-
     from nexus_agent.tools import server
 
     monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
     monkeypatch.setenv("NEXUS_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}")
-    serwer = server.ToolServer()
-    lista = asyncio.run(serwer.list_tools(None, None))
-    wystawione = {narzedzie.name for narzedzie in lista.tools}
-    assert wystawione == set(registry.agent_names())
+    server.get_settings.cache_clear()
+    tool_server = server.ToolServer()
+    server.get_settings.cache_clear()
+    list_ = asyncio.run(tool_server.list_tools(None, None))
+    exposed = {tool.name for tool in list_.tools}
+    assert exposed == set(registry.agent_names())
 
-    wynik = asyncio.run(
-        serwer.call_tool(None, types.CallToolRequestParams(name="ocr_documents", arguments={"file_ids": []}))
+    result = asyncio.run(
+        tool_server.call_tool(
+            None, types.CallToolRequestParams(name="ocr_documents", arguments={"file_ids": []})
+        )
     )
-    assert wynik.is_error
-    assert "run_program" in wynik.content[0].text
+    assert result.is_error
+    assert "run_program" in result.content[0].text

@@ -10,9 +10,9 @@ from __future__ import annotations
 from pydantic import Field
 
 from nexus_agent.account_services import PublicationLimitExceeded
-from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.creative.site_notes import site_notes as _site_notes
 from nexus_agent.creative.sites import SiteError, SiteStore, check_file_path, site_store
-from nexus_agent.creative.site_notes import uwagi_witryny as _uwagi_witryny
+from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
 SITE_FIELD = Field(description="Adres strony (np. 'kawiarnia-pod-lipami') z nagłówka [Strona: …] rozmowy.")
 
@@ -182,25 +182,25 @@ def site_publish(ctx: ToolContext, args: SiteVersionInput) -> ToolResult:
             raise ToolError("Strona nie ma pliku index.html – najpierw go utwórz.")
         # Plan konta bez miejsca na publikację: agent mówi o tym od razu, zamiast zapowiadać
         # publikację, której zatwierdzenie w module Strony i tak skończy się odmową.
-        ctx.sprawdz_publikacje(args.site)
+        ctx.check_publications(args.site)
         # Publikacja jest chwilą, w której odwołania do cudzych serwerów zaczynają dotyczyć
         # odwiedzających, a nie tylko szkicu. Użytkownik ma to usłyszeć przed kliknięciem.
-        uwagi = _uwagi_witryny(store.draft_dir(args.site))
+        notes = _site_notes(store.draft_dir(args.site))
         store.request_publish(args.site, args.note)
     except SiteError as error:
         raise ToolError(str(error)) from error
     except PublicationLimitExceeded as error:
         raise ToolError(f"{error} Przekaż to użytkownikowi — prośba o publikację nie powstała.") from error
-    dane = {"status": "czeka_na_potwierdzenie", "public_url": f"/s/{args.site.strip().lower()}/"}
-    if uwagi:
-        dane["do_sprzatniecia"] = uwagi
-    komunikat = "Prośba o publikację czeka na potwierdzenie użytkownika"
-    if uwagi:
-        komunikat += (
-            f". Zanim potwierdzi, powiedz mu o {len(uwagi)} rzeczach z pola „do_sprzatniecia” "
+    data = {"status": "czeka_na_potwierdzenie", "public_url": f"/s/{args.site.strip().lower()}/"}
+    if notes:
+        data["do_sprzatniecia"] = notes
+    message = "Prośba o publikację czeka na potwierdzenie użytkownika"
+    if notes:
+        message += (
+            f". Zanim potwierdzi, powiedz mu o {len(notes)} rzeczach z pola „do_sprzatniecia” "
             "— po publikacji dotyczą już odwiedzających"
         )
-    return ToolResult(dane, komunikat)
+    return ToolResult(data, message)
 
 
 class SiteUnpublishInput(ToolInput):

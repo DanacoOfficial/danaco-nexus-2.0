@@ -8,6 +8,14 @@ from typing import Literal
 from PIL import Image
 from pydantic import Field
 
+from nexus_agent.creative.images import (
+    ImageOpError,
+    compose_background,
+    erase_with_mask,
+    has_transparency,
+    regions_mask,
+    remove_background,
+)
 from nexus_agent.tools.base import (
     OutputFile,
     ToolContext,
@@ -18,14 +26,6 @@ from nexus_agent.tools.base import (
     registry,
 )
 from nexus_agent.tools.common import file_kind, open_image, unique_name, with_suffix
-from nexus_agent.creative.images import (
-    ImageOpError,
-    compose_background,
-    erase_with_mask,
-    has_transparency,
-    regions_mask,
-    remove_background,
-)
 
 MAX_PIXELS = 40_000_000
 JPEG_QUALITY = 92

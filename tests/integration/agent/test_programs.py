@@ -13,34 +13,33 @@ import shutil
 from pathlib import Path
 
 import pytest
+from nexus_agent.diagnostics.programs import NON_COMMERCIAL_TOOLS
+from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.programs.paths import program_path
+from nexus_agent.sandbox import bwrap, network_proxy
+from nexus_agent.tools import programs as program_tools
+from nexus_agent.tools.base import ToolError, registry
 from support.harness import ToolHarness
 from support.scans import requires_program
 
-from nexus_agent.programs import catalog as program_catalog
-from nexus_agent.sandbox import bwrap, network_proxy
-from nexus_agent.tools import programs as program_tools
-from nexus_agent.diagnostics.programs import NON_COMMERCIAL_TOOLS
-from nexus_agent.programs.paths import sciezka_programu
-from nexus_agent.tools.base import ToolError, registry
-
 REPO = Path(__file__).resolve().parents[2]
-wymaga_piaskownicy = pytest.mark.skipif(not bwrap.dostepna(), reason="Brak działającego bwrap")
+requires_sandbox = pytest.mark.skipif(not bwrap.available(), reason="Brak działającego bwrap")
 
 
-def wywolaj(harness: ToolHarness, nazwa: str, /, **argumenty: object):  # type: ignore[no-untyped-def]
-    narzedzie = registry.get(nazwa)
-    return narzedzie.handler(harness.context(), narzedzie.parse(argumenty))
+def call(harness: ToolHarness, name: str, /, **arguments: object):  # type: ignore[no-untyped-def]
+    tool = registry.get(name)
+    return tool.handler(harness.context(), tool.parse(arguments))
 
 
 @pytest.fixture
-def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def registry_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Katalog serwera w miniaturze: programy z wywołaniem, bez niego i ukryte."""
-    katalog = tmp_path / "rejestr"
-    katalog.mkdir()
+    directory = tmp_path / "rejestr"
+    directory.mkdir()
     program = tmp_path / "program"
     program.write_text("#!/bin/sh\n", encoding="utf-8")
     program.chmod(0o755)
-    wpisy = [
+    entries = [
         {
             "polecenie": "lilypond",
             "sciezka": str(program),
@@ -71,131 +70,135 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
             "kiedy_uzywac": ["nigdy"],
         },
     ]
-    (katalog / "media.json").write_text(json.dumps({"dzial": "media", "narzedzia": wpisy}), encoding="utf-8")
-    monkeypatch.setattr(program_catalog, "REJESTR", katalog)
+    (directory / "media.json").write_text(
+        json.dumps({"dzial": "media", "narzedzia": entries}), encoding="utf-8"
+    )
+    monkeypatch.setattr(program_catalog, "REGISTRY", directory)
     # Katalog w miniaturze zostaje miniaturą także tam, gdzie serwer ma instrukcje programów.
-    monkeypatch.setattr(program_catalog, "SKILLE", tmp_path / "skille-brak")
-    return katalog
+    monkeypatch.setattr(program_catalog, "SKILLS", tmp_path / "skille-brak")
+    return directory
 
 
 # --- spis ------------------------------------------------------------------------------------------
 
 
-def test_narzedzia_sa_w_rejestrze_i_w_kontroli_licencji() -> None:
+def test_tools_are_in_registry_and_license_check() -> None:
     assert {"server_programs", "run_program"} <= set(registry.names())
     # Uruchamia też modele niekomercyjne — diagnostyka musi o tym mówić, gdy ruszy sprzedaż.
     assert "run_program" in NON_COMMERCIAL_TOOLS
 
 
-def test_spis_szuka_mimo_odmiany_i_ogonkow(harness: ToolHarness, rejestr: Path) -> None:
-    wynik = wywolaj(harness, "server_programs", szukaj="nuty")
-    assert wynik.data["programy"] == [
+def test_listing_searches_despite_inflection_and_diacritics(harness: ToolHarness, registry_dir: Path) -> None:
+    result = call(harness, "server_programs", search="nuty")
+    assert result.data["programy"] == [
         {"program": "lilypond", "opis": "Sklad nut do PDF z zapisu tekstowego.", "dziedzina": "grafika"}
     ]
-    raw = wywolaj(harness, "server_programs", szukaj="zdjęcia RAW")
+    raw = call(harness, "server_programs", search="zdjęcia RAW")
     assert raw.data["programy"][0]["program"] == "darktable-cli"
 
 
-def test_spis_otwiera_dziedzine_i_podaje_drzewo(harness: ToolHarness, rejestr: Path) -> None:
-    (rejestr.parent / "dzialy.json").write_text(json.dumps({"grafika": "Grafika i nuty."}), encoding="utf-8")
-    drzewo = wywolaj(harness, "server_programs").data
-    assert drzewo["dziedziny"] == {"grafika": {"opis": "Grafika i nuty.", "programow": 3}}
-    dziedzina = wywolaj(harness, "server_programs", dziedzina="grafika").data
-    assert [p["program"] for p in dziedzina["programy"]] == ["danaco-muzyka", "darktable-cli", "lilypond"]
-    assert dziedzina["opis"] == "Grafika i nuty."
+def test_listing_opens_area_and_gives_tree(harness: ToolHarness, registry_dir: Path) -> None:
+    (registry_dir.parent / "dzialy.json").write_text(
+        json.dumps({"grafika": "Grafika i nuty."}), encoding="utf-8"
+    )
+    tree = call(harness, "server_programs").data
+    assert tree["dziedziny"] == {"grafika": {"opis": "Grafika i nuty.", "programow": 3}}
+    area = call(harness, "server_programs", area="grafika").data
+    assert [p["program"] for p in area["programy"]] == ["danaco-muzyka", "darktable-cli", "lilypond"]
+    assert area["opis"] == "Grafika i nuty."
     with pytest.raises(ToolError, match="Nie ma dziedziny „nie-ma”. Dziedziny: grafika"):
-        wywolaj(harness, "server_programs", dziedzina="nie-ma")
+        call(harness, "server_programs", area="nie-ma")
 
 
-def test_spis_nie_pokazuje_silnika_agenta(harness: ToolHarness, rejestr: Path) -> None:
+def test_listing_does_not_show_agent_engine(harness: ToolHarness, registry_dir: Path) -> None:
     """Nazwa silnika nie wychodzi do użytkownika — także przez spis programów."""
-    assert wywolaj(harness, "server_programs", szukaj="claude").data["programy"] == []
-    przeglad = wywolaj(harness, "server_programs").data
-    assert "claude" not in json.dumps(przeglad)
-    assert przeglad["programow"] == 3
-    assert "claude" not in json.dumps(wywolaj(harness, "server_programs", dziedzina="grafika").data)
+    assert call(harness, "server_programs", search="claude").data["programy"] == []
+    review = call(harness, "server_programs").data
+    assert "claude" not in json.dumps(review)
+    assert review["programow"] == 3
+    assert "claude" not in json.dumps(call(harness, "server_programs", area="grafika").data)
 
 
 # --- uruchomienie ------------------------------------------------------------------------------
 
 
-@wymaga_piaskownicy
-def test_odmowy_mowia_dlaczego(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_denials_state_reason(harness: ToolHarness) -> None:
     with pytest.raises(ToolError, match="niedostępny"):
-        wywolaj(harness, "run_program", polecenie="claude")
+        call(harness, "run_program", command="claude")
     with pytest.raises(ToolError, match="obsługa samego serwera"):
-        wywolaj(harness, "run_program", polecenie="docker")
+        call(harness, "run_program", command="docker")
     with pytest.raises(ToolError, match="wyłącznie interaktywny"):
-        wywolaj(harness, "run_program", polecenie="kdenlive")
+        call(harness, "run_program", command="kdenlive")
     # Pełna ścieżka nie omija odmowy nazwy.
     with pytest.raises(ToolError, match="obsługa samego serwera"):
-        wywolaj(harness, "run_program", polecenie="/usr/bin/docker")
+        call(harness, "run_program", command="/usr/bin/docker")
     with pytest.raises(ToolError, match="Nie ma programu"):
-        wywolaj(harness, "run_program", polecenie="nie-ma-takiego-programu")
+        call(harness, "run_program", command="nie-ma-takiego-programu")
 
 
-def test_uslugi_w_tle_sa_dozwolone() -> None:
+def test_background_services_are_allowed() -> None:
     """Usługę skrypt uruchamia w tle i używa w tym samym wywołaniu — to nie powód odmowy."""
-    for polecenie in ("postgres", "qdrant", "valkey-server", "llama-server", "top", "lnav"):
-        assert program_catalog.uruchamialny(polecenie) == "", polecenie
+    for command in ("postgres", "qdrant", "valkey-server", "llama-server", "top", "lnav"):
+        assert program_catalog.runnable(command) == "", command
 
 
-@wymaga_piaskownicy
+@requires_sandbox
 @pytest.mark.skipif(not Path("/etc/environment").is_file(), reason="Brak /etc/environment")
-def test_skrypt_widzi_programy_serwera_po_nazwie(harness: ToolHarness) -> None:
+def test_script_sees_server_programs_by_name(harness: ToolHarness) -> None:
     """PATH procesu roboczego jest krótszy niż systemowy — w skrypcie liczy się ten drugi."""
-    from nexus_agent.tools.programs import _srodowisko_systemu
+    from nexus_agent.tools.programs import _system_environment
 
-    system = _srodowisko_systemu()
-    oczekiwane = [
-        nazwa for nazwa in ("python", "java", "go", "rustc") if shutil.which(nazwa, path=system.get("PATH"))
+    system = _system_environment()
+    expected = [
+        name for name in ("python", "java", "go", "rustc") if shutil.which(name, path=system.get("PATH"))
     ]
-    skrypt = "; ".join(f"command -v {nazwa} >/dev/null || echo BRAK-{nazwa}" for nazwa in oczekiwane)
-    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt + "; echo koniec"])
-    assert wynik.data["wyjscie"] == "koniec"
+    script = "; ".join(f"command -v {name} >/dev/null || echo BRAK-{name}" for name in expected)
+    result = call(harness, "run_program", command="bash", arguments=["-c", script + "; echo koniec"])
+    assert result.data["wyjscie"] == "koniec"
 
 
-@wymaga_piaskownicy
-def test_nazwy_plikow_tekstowych_bez_sciezek(harness: ToolHarness) -> None:
-    for nazwa in ("../poza.txt", ".bashrc", "a/b.txt"):
+@requires_sandbox
+def test_text_file_names_without_paths(harness: ToolHarness) -> None:
+    for name in ("../poza.txt", ".bashrc", "a/b.txt"):
         with pytest.raises(ToolError, match="bez ścieżki"):
-            wywolaj(harness, "run_program", polecenie="true", pliki_tekstowe={nazwa: "x"})
+            call(harness, "run_program", command="true", text_files={name: "x"})
 
 
-def test_ciezkie_programy_ida_przez_kolejke() -> None:
-    from nexus_agent.tools.programs import _ciezki
+def test_heavy_programs_go_through_queue() -> None:
+    from nexus_agent.tools.programs import _heavy
 
-    assert _ciezki("sd-cpp") and _ciezki("blender") and _ciezki("/danaco/programy/bin/whisperx")
-    assert _ciezki("ocr-vlm") and _ciezki("/danaco/programy/bin/bielik-minitron") and _ciezki("pllum")
-    assert _ciezki("moondream") and _ciezki("bash", "t.sh", "madlad --tekst plik.txt")
-    assert _ciezki("/danaco/programy/srodowiska/awatar-musetalk/bin/python")
+    assert _heavy("sd-cpp") and _heavy("blender") and _heavy("/danaco/programy/bin/whisperx")
+    assert _heavy("ocr-vlm") and _heavy("/danaco/programy/bin/bielik-minitron") and _heavy("pllum")
+    assert _heavy("moondream") and _heavy("bash", "t.sh", "madlad --tekst plik.txt")
+    assert _heavy("/danaco/programy/srodowiska/awatar-musetalk/bin/python")
     # Ciężki model wołany ze skryptu bash też idzie przez kolejkę.
-    assert _ciezki("bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu")
-    assert _ciezki("/danaco/programy/srodowiska/wideo/bin/python", "/danaco/programy/practical-rife/x.py")
-    assert not _ciezki("typst") and not _ciezki("bash", "echo raport > wynik.txt")
-    assert not _ciezki("/danaco/programy/srodowiska/dzwiek/bin/python", "glosnosc.py")
+    assert _heavy("bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu")
+    assert _heavy("/danaco/programy/srodowiska/wideo/bin/python", "/danaco/programy/practical-rife/x.py")
+    assert not _heavy("typst") and not _heavy("bash", "echo raport > wynik.txt")
+    assert not _heavy("/danaco/programy/srodowiska/dzwiek/bin/python", "glosnosc.py")
     # Układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
-    assert _ciezki("/danaco/programy/wideo/awatary/musetalk/srodowisko/bin/python")
-    assert _ciezki("/danaco/programy/dzwiek/lektor/f5/srodowisko/bin/python")
-    assert _ciezki("acestep-ace-lm", "--request", "podklad.json")
-    assert _ciezki("/danaco/programy/bin/acestep-ace-synth")
-    assert _ciezki("python (lektor-chatterbox)") and _ciezki("python (obrazy)")
-    assert _ciezki("bash", "skrypt.sh", "/danaco/programy/obraz/twarze/srodowisko/bin/python napraw.py")
-    assert not _ciezki("/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
-    assert not _ciezki("python (dzwiek)") and not _ciezki("python (narzedzia)")
+    assert _heavy("/danaco/programy/wideo/awatary/musetalk/srodowisko/bin/python")
+    assert _heavy("/danaco/programy/dzwiek/lektor/f5/srodowisko/bin/python")
+    assert _heavy("acestep-ace-lm", "--request", "podklad.json")
+    assert _heavy("/danaco/programy/bin/acestep-ace-synth")
+    assert _heavy("python (lektor-chatterbox)") and _heavy("python (obrazy)")
+    assert _heavy("bash", "skrypt.sh", "/danaco/programy/obraz/twarze/srodowisko/bin/python napraw.py")
+    assert not _heavy("/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
+    assert not _heavy("python (dzwiek)") and not _heavy("python (narzedzia)")
     # Modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja katalogu 28.09.2026).
-    assert _ciezki("florence2") and _ciezki("/danaco/programy/bin/pycaps") and _ciezki("easyocr")
-    assert _ciezki("paddleocr", "pp_structurev3", "-i", "skan.png") and _ciezki("python-paddleocr")
-    assert _ciezki("bash", "ocr.sh", "paddleocr ocr -i strona.png --lang pl")
-    assert _ciezki("pbrt", "scena.pbrt") and _ciezki("python-bpy") and _ciezki("NatronRenderer")
-    assert _ciezki("/danaco/programy/bin/sonarqube", "start")
+    assert _heavy("florence2") and _heavy("/danaco/programy/bin/pycaps") and _heavy("easyocr")
+    assert _heavy("paddleocr", "pp_structurev3", "-i", "skan.png") and _heavy("python-paddleocr")
+    assert _heavy("bash", "ocr.sh", "paddleocr ocr -i strona.png --lang pl")
+    assert _heavy("pbrt", "scena.pbrt") and _heavy("python-bpy") and _heavy("NatronRenderer")
+    assert _heavy("/danaco/programy/bin/sonarqube", "start")
     # Bez fałszywych trafień: lekki program o tym samym przedrostku, klient SonarQube, nazwy plików.
-    assert not _ciezki("pbrt-imgtool", "convert", "a.exr") and not _ciezki("sonar-scanner")
-    assert not _ciezki("bash", "skrypt.sh", "cat wynik_easyocr.json raport-pycaps.txt")
-    assert not _ciezki("python (dzwiek)", "florence2_opis.py")
+    assert not _heavy("pbrt-imgtool", "convert", "a.exr") and not _heavy("sonar-scanner")
+    assert not _heavy("bash", "skrypt.sh", "cat wynik_easyocr.json raport-pycaps.txt")
+    assert not _heavy("python (dzwiek)", "florence2_opis.py")
 
 
-def test_blokada_modeli_prawa_0644(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_model_lock_permissions_0644(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Plik blokady ciężkich modeli powstaje z prawami 0644 bez względu na umask.
 
     ``flock`` działa na deskryptorze tylko do odczytu, więc inne konto (przedsionek, sesja
@@ -205,39 +208,39 @@ def test_blokada_modeli_prawa_0644(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     import os
     from types import SimpleNamespace
 
-    from nexus_agent.tools.common import ciezki_model
+    from nexus_agent.tools.common import heavy_model
 
-    plik = tmp_path / "modele.lock"
-    monkeypatch.setenv("NEXUS_BLOKADA_MODELI", str(plik))
-    ctx = SimpleNamespace(check_cancelled=lambda: None, progress=lambda _tekst: None)
+    file = tmp_path / "modele.lock"
+    monkeypatch.setenv("NEXUS_BLOKADA_MODELI", str(file))
+    ctx = SimpleNamespace(check_cancelled=lambda: None, progress=lambda _text: None)
     for umask in (0o000, 0o077):
-        plik.unlink(missing_ok=True)
-        poprzednia = os.umask(umask)
+        file.unlink(missing_ok=True)
+        previous = os.umask(umask)
         try:
-            with ciezki_model(ctx, "próba"):  # type: ignore[arg-type]
-                assert plik.stat().st_mode & 0o777 == 0o644, oct(umask)
+            with heavy_model(ctx, "próba"):  # type: ignore[arg-type]
+                assert file.stat().st_mode & 0o777 == 0o644, oct(umask)
                 # Drugie otwarcie tylko do odczytu (tak otwiera plik inne konto) widzi zajętą kolejkę.
-                uchwyt = os.open(plik, os.O_RDONLY)
+                handle = os.open(file, os.O_RDONLY)
                 try:
                     with pytest.raises(BlockingIOError):
-                        fcntl.flock(uchwyt, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 finally:
-                    os.close(uchwyt)
+                    os.close(handle)
         finally:
-            os.umask(poprzednia)
+            os.umask(previous)
         # Po wyjściu z kolejki blokadę zajmuje deskryptor tylko do odczytu.
-        uchwyt = os.open(plik, os.O_RDONLY)
+        handle = os.open(file, os.O_RDONLY)
         try:
-            fcntl.flock(uchwyt, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         finally:
-            os.close(uchwyt)
+            os.close(handle)
     # Istniejący plik jest otwierany bez O_CREAT i bez zmiany praw (zmienia je operator).
-    plik.chmod(0o640)
-    with ciezki_model(ctx, "próba"):  # type: ignore[arg-type]
-        assert plik.stat().st_mode & 0o777 == 0o640
+    file.chmod(0o640)
+    with heavy_model(ctx, "próba"):  # type: ignore[arg-type]
+        assert file.stat().st_mode & 0o777 == 0o640
 
 
-def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
+def test_catalog_entry_with_descriptive_name(registry_dir: Path, tmp_path: Path) -> None:
     """Rejestr serwera nazywa środowiska opisowo („python (dzwiek)”) — nazwa prowadzi do ścieżki."""
     from nexus_agent.tools.programs import _program
 
@@ -245,7 +248,7 @@ def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
     srodowisko.parent.mkdir(parents=True)
     srodowisko.write_text("#!/bin/sh\n", encoding="utf-8")
     srodowisko.chmod(0o755)
-    wpisy = [
+    entries = [
         {"polecenie": "python (dzwiek)", "sciezka": str(srodowisko), "dzial": "grafika",
          "do_czego": "Dźwięk.", "kiedy_uzywac": ["dzwiek"]},
         {"polecenie": "comfyui (main.py)", "sciezka": str(tmp_path / "main.py"), "dzial": "grafika",
@@ -253,56 +256,58 @@ def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
          "wywolanie": "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu"},
     ]  # fmt: skip
     (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
-    (rejestr / "srodowiska.json").write_text(json.dumps({"dzial": "x", "narzedzia": wpisy}), encoding="utf-8")
+    (registry_dir / "srodowiska.json").write_text(
+        json.dumps({"dzial": "x", "narzedzia": entries}), encoding="utf-8"
+    )
     assert _program("python (dzwiek)") == str(srodowisko)
     with pytest.raises(ToolError, match="bash -c: cd /danaco/programy/comfyui"):
         _program("comfyui (main.py)")
 
 
-@wymaga_piaskownicy
-def test_program_podany_pelna_sciezka(harness: ToolHarness) -> None:
-    skrypt = ["-c", "echo $DISPLAY. > e.txt"]
-    wynik = wywolaj(harness, "run_program", polecenie="/usr/bin/bash", argumenty=skrypt)
-    assert wynik.files[0].path.read_text(encoding="utf-8").strip() == "."
+@requires_sandbox
+def test_program_given_by_full_path(harness: ToolHarness) -> None:
+    script = ["-c", "echo $DISPLAY. > e.txt"]
+    result = call(harness, "run_program", command="/usr/bin/bash", arguments=script)
+    assert result.files[0].path.read_text(encoding="utf-8").strip() == "."
     with pytest.raises(ToolError, match="/danaco/programy"):
-        wywolaj(harness, "run_program", polecenie="/danaco/nexus/aplikacja/produkcja/konfiguracja/nexus.env")
+        call(harness, "run_program", command="/danaco/nexus/aplikacja/produkcja/konfiguracja/nexus.env")
     with pytest.raises(ToolError, match="Nie ma programu"):
-        wywolaj(harness, "run_program", polecenie="/danaco/programy/nie-ma-takiego")
+        call(harness, "run_program", command="/danaco/programy/nie-ma-takiego")
 
 
-def test_dowiazanie_do_uslugi_nexusa_niedostepne_sciezka_i_nazwa(
+def test_symlink_to_nexus_service_unavailable_by_path_and_name(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Dowiązanie w katalogu programów do usługi samego Nexusa (``USLUGI``) nie omija odmowy."""
     from nexus_agent.tools import programs
 
-    katalog, uslugi = tmp_path / "programy", tmp_path / "uslugi"
-    (uslugi / "baza").mkdir(parents=True)
-    katalog.mkdir()
-    for plik in (uslugi / "baza" / "serwer-bazy", katalog / "zwykly-program"):
-        plik.write_text("#!/bin/sh\n", encoding="utf-8")
-        plik.chmod(0o755)
-    (katalog / "serwer-bazy").symlink_to("../uslugi/baza/serwer-bazy")
-    monkeypatch.setattr(program_tools, "KATALOGI_PROGRAMOW", (f"{katalog}/",))
-    monkeypatch.setattr(program_tools, "_sciezka_programow", lambda: str(katalog))
-    monkeypatch.setattr(program_catalog, "USLUGI", uslugi)
-    monkeypatch.setattr(program_catalog, "REJESTR", tmp_path / "bez-rejestru")
+    directory, services = tmp_path / "programy", tmp_path / "uslugi"
+    (services / "baza").mkdir(parents=True)
+    directory.mkdir()
+    for file in (services / "baza" / "serwer-bazy", directory / "zwykly-program"):
+        file.write_text("#!/bin/sh\n", encoding="utf-8")
+        file.chmod(0o755)
+    (directory / "serwer-bazy").symlink_to("../uslugi/baza/serwer-bazy")
+    monkeypatch.setattr(program_tools, "PROGRAM_DIRECTORIES", (f"{directory}/",))
+    monkeypatch.setattr(program_tools, "_program_path", lambda: str(directory))
+    monkeypatch.setattr(program_catalog, "SERVICES", services)
+    monkeypatch.setattr(program_catalog, "REGISTRY", tmp_path / "bez-rejestru")
 
     with pytest.raises(ToolError, match="serwer-bazy: program niedostępny"):
-        programs._program(str(katalog / "serwer-bazy"))
+        programs._program(str(directory / "serwer-bazy"))
     with pytest.raises(ToolError, match="serwer-bazy: program niedostępny"):
         programs._program("serwer-bazy")
     # Zwykły program z tego samego katalogu przechodzi — odmowę daje tylko cel w USLUGI.
-    assert programs._program(str(katalog / "zwykly-program")) == str(katalog / "zwykly-program")
-    assert programs._program("zwykly-program") == str(katalog / "zwykly-program")
+    assert programs._program(str(directory / "zwykly-program")) == str(directory / "zwykly-program")
+    assert programs._program("zwykly-program") == str(directory / "zwykly-program")
 
 
-@wymaga_piaskownicy
-def test_piaskownica_nie_widzi_kodu_sekretow_ani_sieci(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_sandbox_sees_neither_code_secrets_nor_network(harness: ToolHarness) -> None:
     """Każdy klient dostaje tu powłokę — kod Nexusa, jego .env i sieć mają być poza zasięgiem."""
     # Pytest bramki trzyma katalog tymczasowy w repozytorium, więc sama droga do katalogu
-    # roboczego jest w piaskownicy widoczna — sprawdzamy pliki, których widać nie wolno.
-    skrypt = (
+    # roboczego jest w piaskownicy widoczna — sprawdzamy pliki, których widać nie permitted.
+    script = (
         f"test -e {REPO}/backend/nexus/config.py && echo WIDZE-KOD; "
         f"test -e {REPO}/.env && echo WIDZE-ENV; "
         f"test -e {REPO}/deploy/wydania/zbuduj.sh && echo WIDZE-WDROZENIE; "
@@ -310,137 +315,141 @@ def test_piaskownica_nie_widzi_kodu_sekretow_ani_sieci(harness: ToolHarness) -> 
         "env | grep -q '^NEXUS_' && echo WIDZE-KONFIGURACJE; "
         "echo koniec"
     )
-    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
-    assert wynik.data["wyjscie"] == "koniec"
+    result = call(harness, "run_program", command="bash", arguments=["-c", script])
+    assert result.data["wyjscie"] == "koniec"
 
 
-@wymaga_piaskownicy
-def test_dowiazanie_do_pliku_serwera_nie_wraca_jako_wynik(harness: ToolHarness) -> None:
-    skrypt = (
+@requires_sandbox
+def test_symlink_to_server_file_is_not_returned_as_result(harness: ToolHarness) -> None:
+    script = (
         "ln -s /etc/passwd hasla.txt; "
         f"ln -s {REPO}/.env sekret.txt; "
         "mkdir .ukryty && echo x > .ukryty/a.txt; "
         "echo wynik > wynik.txt"
     )
-    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
-    assert [plik.name for plik in wynik.files] == ["wynik.txt"]
+    result = call(harness, "run_program", command="bash", arguments=["-c", script])
+    assert [file.name for file in result.files] == ["wynik.txt"]
 
 
-@wymaga_piaskownicy
-def test_wyniki_do_wgladu_nie_trafiaja_do_rozmowy(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_view_only_results_do_not_reach_conversation(harness: ToolHarness) -> None:
     """Próby i obrazy pośrednie agent ogląda w podglądach, ale nie zaśmiecają nimi rozmowy."""
-    skrypt = "magick -size 40x30 xc:red kanal_r.png"
-    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt], do_wgladu=True)
-    assert wynik.files == []
-    assert wynik.data["do_wgladu"] == ["kanal_r.png"]
-    assert len(wynik.images) == 1
+    script = "magick -size 40x30 xc:red kanal_r.png"
+    result = call(harness, "run_program", command="bash", arguments=["-c", script], to_view=True)
+    assert result.files == []
+    assert result.data["do_wgladu"] == ["kanal_r.png"]
+    assert len(result.images) == 1
 
 
-@wymaga_piaskownicy
-def test_wejscie_zrodla_i_wyniki(harness: ToolHarness, tmp_path: Path) -> None:
+@requires_sandbox
+def test_source_input_and_results(harness: ToolHarness, tmp_path: Path) -> None:
     """Plik użytkownika i plik napisany przez model leżą w katalogu roboczym; wraca tylko nowy."""
-    dane = tmp_path / "Dane klientów.csv"
-    dane.write_text("imie;miasto\nAnna;Łódź\nJan;Gdańsk\n", encoding="utf-8")
-    wynik = wywolaj(
+    data = tmp_path / "Dane klientów.csv"
+    data.write_text("imie;miasto\nAnna;Łódź\nJan;Gdańsk\n", encoding="utf-8")
+    result = call(
         harness,
         "run_program",
-        polecenie="bash",
-        argumenty=["zlicz.sh"],
-        pliki=[harness.add(dane)],
-        pliki_tekstowe={"zlicz.sh": "wc -l < 'Dane klientów.csv' > wiersze.txt\n"},
+        command="bash",
+        arguments=["zlicz.sh"],
+        files=[harness.add(data)],
+        text_files={"zlicz.sh": "wc -l < 'Dane klientów.csv' > wiersze.txt\n"},
     )
-    assert [plik.name for plik in wynik.files] == ["wiersze.txt"]
-    assert wynik.files[0].path.read_text(encoding="utf-8").strip() == "3"
-    assert wynik.data["pliki_wejsciowe"] == ["Dane klientów.csv"]
-    assert wynik.data["kod_wyjscia"] == 0
+    assert [file.name for file in result.files] == ["wiersze.txt"]
+    assert result.files[0].path.read_text(encoding="utf-8").strip() == "3"
+    assert result.data["pliki_wejsciowe"] == ["Dane klientów.csv"]
+    assert result.data["kod_wyjscia"] == 0
 
 
-def test_nazwa_pliku_zostaje_jak_na_liscie_zalacznikow() -> None:
+def test_file_name_stays_as_in_attachments_list() -> None:
     """Model zna nazwę z listy załączników — w katalogu roboczym ma być ta sama."""
-    from nexus_agent.tools.programs import _nazwa_wejscia
+    from nexus_agent.tools.programs import _input_name
 
-    assert _nazwa_wejscia("Raport (final) — wersja 2.pdf") == "Raport (final) — wersja 2.pdf"
-    assert _nazwa_wejscia("../../etc/passwd") == "_.._etc_passwd"
-    assert _nazwa_wejscia(".bashrc") == "bashrc"
-    assert _nazwa_wejscia("a\nb.txt") == "a_b.txt"
-    assert _nazwa_wejscia("...") == "plik"
+    assert _input_name("Raport (final) — wersja 2.pdf") == "Raport (final) — wersja 2.pdf"
+    assert _input_name("../../etc/passwd") == "_.._etc_passwd"
+    assert _input_name(".bashrc") == "bashrc"
+    assert _input_name("a\nb.txt") == "a_b.txt"
+    assert _input_name("...") == "plik"
 
 
-@wymaga_piaskownicy
-def test_kod_bledu_bez_wyniku_to_blad_z_komunikatem(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_error_code_without_result_is_error_with_message(harness: ToolHarness) -> None:
     with pytest.raises(ToolError, match="kodem 3: nie wyszło"):
-        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", "echo 'nie wyszło' >&2; exit 3"])
+        call(harness, "run_program", command="bash", arguments=["-c", "echo 'nie wyszło' >&2; exit 3"])
 
 
-@wymaga_piaskownicy
-def test_ogromne_wyjscie_nie_trafia_do_pamieci(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_huge_output_does_not_fill_memory(harness: ToolHarness) -> None:
     """60 MB na standardowe wyjście: do modelu wraca końcówka, a nie całość w pamięci procesu."""
-    from nexus_agent.tools.programs import MAX_WYJSCIA
+    from nexus_agent.tools.programs import MAX_OUTPUT
 
-    wynik = wywolaj(
-        harness, "run_program", polecenie="bash", argumenty=["-c", "head -c 60000000 /dev/zero | tr '\\0' a"]
+    result = call(
+        harness, "run_program", command="bash", arguments=["-c", "head -c 60000000 /dev/zero | tr '\\0' a"]
     )
-    assert 0 < len(wynik.data["wyjscie"]) <= MAX_WYJSCIA + 1
-    assert wynik.files == [], "dzienniki programu leżą w ukrytym katalogu domowym i nie wracają"
+    assert 0 < len(result.data["wyjscie"]) <= MAX_OUTPUT + 1
+    assert result.files == [], "dzienniki programu leżą w ukrytym katalogu domowym i nie wracają"
 
 
-@wymaga_piaskownicy
-def test_limit_czasu_nazywa_program_a_nie_piaskownice(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_time_limit_names_program_not_sandbox(harness: ToolHarness) -> None:
     with pytest.raises(ToolError, match="bash przekroczył limit czasu"):
-        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", "sleep 30"], limit_s=10)
+        call(harness, "run_program", command="bash", arguments=["-c", "sleep 30"], limit_s=10)
 
 
-@wymaga_piaskownicy
-def test_wiele_wynikow_jako_archiwum(harness: ToolHarness) -> None:
-    skrypt = "mkdir -p model/sparse; for i in $(seq 1 45); do echo $i > model/sparse/p$i.txt; done"
+@requires_sandbox
+def test_many_results_as_archive(harness: ToolHarness) -> None:
+    script = "mkdir -p model/sparse; for i in $(seq 1 45); do echo $i > model/sparse/p$i.txt; done"
     with pytest.raises(ToolError, match="jako_zip"):
-        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
-    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt], jako_zip=True)
-    assert [plik.name for plik in wynik.files] == ["bash-wyniki.zip"]
+        call(harness, "run_program", command="bash", arguments=["-c", script])
+    result = call(harness, "run_program", command="bash", arguments=["-c", script], as_zip=True)
+    assert [file.name for file in result.files] == ["bash-wyniki.zip"]
 
 
-@wymaga_piaskownicy
+@requires_sandbox
 @requires_program("openscad")
-def test_prawdziwy_program_openscad_daje_stl(harness: ToolHarness) -> None:
-    wynik = wywolaj(
+def test_real_openscad_program_produces_stl(harness: ToolHarness) -> None:
+    result = call(
         harness,
         "run_program",
-        polecenie="openscad",
-        argumenty=["-o", "kostka.stl", "kostka.scad"],
-        pliki_tekstowe={"kostka.scad": "cube([10, 20, 30]);\n"},
+        command="openscad",
+        arguments=["-o", "kostka.stl", "kostka.scad"],
+        text_files={"kostka.scad": "cube([10, 20, 30]);\n"},
     )
-    assert [plik.name for plik in wynik.files] == ["kostka.stl"]
-    assert "facet" in wynik.files[0].path.read_text(encoding="utf-8")
+    assert [file.name for file in result.files] == ["kostka.stl"]
+    assert "facet" in result.files[0].path.read_text(encoding="utf-8")
 
 
-def test_zapisywalny_plik_przykrywa_lancuch_narzedzi(tmp_path: Path) -> None:
+def test_writable_file_covers_toolchain(tmp_path: Path) -> None:
     """Blokada Fluttera: jeden plik do zapisu w katalogu tylko do odczytu — podpięty po nim."""
-    zrodlo = tmp_path / "blokada"
-    zrodlo.touch()
-    cel = tmp_path / "sdk" / "lockfile"
-    cel.parent.mkdir()
-    cel.touch()
-    polecenie = bwrap.polecenie(
-        "bwrap", ["true"], cwd=tmp_path, zapis=(tmp_path,), pliki=((zrodlo, cel), (zrodlo, tmp_path / "brak"))
+    source = tmp_path / "blokada"
+    source.touch()
+    target = tmp_path / "sdk" / "lockfile"
+    target.parent.mkdir()
+    target.touch()
+    command = bwrap.command(
+        "bwrap",
+        ["true"],
+        cwd=tmp_path,
+        write=(tmp_path,),
+        files=((source, target), (source, tmp_path / "brak")),
     )
-    podpiecia = [i for i, czesc in enumerate(polecenie) if czesc == "--bind" and polecenie[i + 2] == str(cel)]
-    assert len(podpiecia) == 1, "cel, którego nie ma, nie jest podpinany"
-    narzedzia = polecenie.index(str(bwrap.TOOLCHAIN)) if bwrap.TOOLCHAIN.is_dir() else -1
-    assert podpiecia[0] > narzedzia, "podpięcie pliku musi iść po montowaniu tylko do odczytu"
+    mounts = [i for i, part in enumerate(command) if part == "--bind" and command[i + 2] == str(target)]
+    assert len(mounts) == 1, "cel, którego nie ma, nie jest podpinany"
+    tools = command.index(str(bwrap.TOOLCHAIN)) if bwrap.TOOLCHAIN.is_dir() else -1
+    assert mounts[0] > tools, "podpięcie pliku musi iść po montowaniu tylko do odczytu"
 
 
-@wymaga_piaskownicy
-@pytest.mark.skipif(not sciezka_programu("flutter", "bin", "flutter").exists(), reason="Brak Fluttera")
-def test_flutter_startuje_w_piaskownicy(harness: ToolHarness) -> None:
-    wynik = wywolaj(harness, "run_program", polecenie="flutter", argumenty=["--version"], limit_s=180)
-    assert wynik.data["kod_wyjscia"] == 0 and "Flutter" in wynik.data["wyjscie"]
+@requires_sandbox
+@pytest.mark.skipif(not program_path("flutter", "bin", "flutter").exists(), reason="Brak Fluttera")
+def test_flutter_starts_in_sandbox(harness: ToolHarness) -> None:
+    result = call(harness, "run_program", command="flutter", arguments=["--version"], limit_s=180)
+    assert result.data["kod_wyjscia"] == 0 and "Flutter" in result.data["wyjscie"]
 
 
 # --- sieć przez pośrednika -------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
-    ("adres", "wolno"),
+    ("address", "permitted"),
     [
         ("8.8.8.8", True),
         ("2606:4700:4700::1111", True),
@@ -457,64 +466,62 @@ def test_flutter_startuje_w_piaskownicy(harness: ToolHarness) -> None:
         ("nie-adres", False),
     ],
 )
-def test_posrednik_wpuszcza_tylko_adresy_publiczne(adres: str, wolno: bool) -> None:
-    from nexus_agent.sandbox.network_proxy import dozwolony
+def test_proxy_admits_only_public_addresses(address: str, permitted: bool) -> None:
+    from nexus_agent.sandbox.network_proxy import allowed
 
-    assert dozwolony(adres) is wolno
+    assert allowed(address) is permitted
 
 
-@wymaga_piaskownicy
+@requires_sandbox
 @requires_program("curl")
-def test_posrednik_odmawia_uslugom_serwera_i_sieciom_prywatnym(harness: ToolHarness) -> None:
+def test_proxy_refuses_server_services_and_private_networks(harness: ToolHarness) -> None:
     """Program w piaskownicy nie dosięgnie bazy, Qdranta ani API — ani wprost, ani przez pośrednika."""
-    skrypt = (
+    script = (
         "curl -sS --noproxy '' -x http://127.0.0.1:3128 -o /dev/null -w '%{http_code}\\n' "
         "http://127.0.0.1:8930/api/health; "
         "curl -sS -o /dev/null https://10.1.2.3/ 2>&1 | grep -o 'response 403' || echo przeszlo; "
         "(exec 3<>/dev/tcp/1.1.1.1/443) 2>/dev/null && echo bezposrednio || echo brak"
     )
-    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
-    assert wynik.data["wyjscie"].split() == ["403", "response", "403", "brak"]
+    result = call(harness, "run_program", command="bash", arguments=["-c", script])
+    assert result.data["wyjscie"].split() == ["403", "response", "403", "brak"]
 
 
-@wymaga_piaskownicy
+@requires_sandbox
 @requires_program("curl")
-def test_posrednik_przepuszcza_ruch_do_dozwolonych_adresow(
+def test_proxy_passes_traffic_to_allowed_addresses(
     harness: ToolHarness, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Droga przez pośrednika działa — test na lokalnym serwerze, żeby nie zależał od internetu."""
     import http.server
     import threading
 
-    from nexus_agent.sandbox import network_proxy
-
     (tmp_path / "strona.txt").write_text("z sieci", encoding="utf-8")
     obsluga = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)  # noqa: E731
-    serwer = http.server.ThreadingHTTPServer(("127.0.0.1", 0), obsluga)
-    threading.Thread(target=serwer.serve_forever, daemon=True).start()
-    monkeypatch.setattr(network_proxy, "dozwolony", lambda adres: adres == "127.0.0.1")
-    port = serwer.server_address[1]
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), obsluga)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(network_proxy, "allowed", lambda address: address == "127.0.0.1")
+    port = server.server_address[1]
     # Serwer testowy słucha na porcie losowym, a pośrednik łączy tylko z portami z listy (KR-2).
-    monkeypatch.setattr(network_proxy, "porty_dozwolone", lambda: frozenset({port}))
+    monkeypatch.setattr(network_proxy, "allowed_ports", lambda: frozenset({port}))
     try:
-        skrypt = (
+        script = (
             f"curl -sS --noproxy '' -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt; echo; "
             f"curl -sS --noproxy '' -p -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt"
         )
-        wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
+        result = call(harness, "run_program", command="bash", arguments=["-c", script])
     finally:
-        serwer.shutdown()
-    assert wynik.data["wyjscie"].splitlines() == ["z sieci", "z sieci"], "zwykłe HTTP i tunel CONNECT"
+        server.shutdown()
+    assert result.data["wyjscie"].splitlines() == ["z sieci", "z sieci"], "zwykłe HTTP i tunel CONNECT"
 
 
 # --- reguły pośrednika: porty z listy i adresy samego serwera (KR-2) ---------------------------------
 
 
-ADRESY_SERWERA = "5.39.69.152, 2001:41d0:8:8798::/64"
+SERVER_ADDRESSES = "5.39.69.152, 2001:41d0:8:8798::/64"
 
 
 @pytest.mark.parametrize(
-    ("adres", "wolno"),
+    ("address", "permitted"),
     [
         ("5.39.69.152", False),
         ("::ffff:5.39.69.152", False),
@@ -526,32 +533,29 @@ ADRESY_SERWERA = "5.39.69.152, 2001:41d0:8:8798::/64"
         ("127.0.0.1", False),
     ],
 )
-def test_posrednik_odmawia_adresom_samego_serwera(
-    adres: str, wolno: bool, monkeypatch: pytest.MonkeyPatch
+def test_proxy_refuses_server_own_addresses(
+    address: str, permitted: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Adres serwera jest publiczny, a słuchają na nim usługi otwarte na wszystkich adresach (poczta)."""
-    from nexus_agent.sandbox import network_proxy
 
-    monkeypatch.setattr(network_proxy, "adresy_wlasne", lambda: network_proxy.sieci(ADRESY_SERWERA))
-    assert network_proxy.dozwolony(adres) is wolno
+    monkeypatch.setattr(network_proxy, "own_addresses", lambda: network_proxy.network(SERVER_ADDRESSES))
+    assert network_proxy.allowed(address) is permitted
 
 
-def test_reguly_z_ustawien_odrzucaja_bledne_wpisy() -> None:
-    from nexus_agent.sandbox import network_proxy
+def test_rules_from_settings_reject_invalid_entries() -> None:
     from nexus_agent.config import Settings
 
-    assert network_proxy.porty(Settings().proxy_ports) == {80, 443}
-    assert network_proxy.porty("443; 8443 0 70000 http") == {443, 8443}
-    assert network_proxy.porty("") == frozenset()
-    assert [str(siec) for siec in network_proxy.sieci(f"{ADRESY_SERWERA}, nie-adres")] == [
+    assert network_proxy.ports(Settings().proxy_ports) == {80, 443}
+    assert network_proxy.ports("443; 8443 0 70000 http") == {443, 8443}
+    assert network_proxy.ports("") == frozenset()
+    assert [str(network) for network in network_proxy.network(f"{SERVER_ADDRESSES}, nie-adres")] == [
         "5.39.69.152/32",
         "2001:41d0:8:8798::/64",
     ]
 
 
-def test_adresy_interfejsow_z_plikow_jadra(tmp_path: Path) -> None:
+def test_interface_addresses_from_kernel_files(tmp_path: Path) -> None:
     """Adresy hosta czytane z /proc bez programu ``ip``; niepubliczne odpadają."""
-    from nexus_agent.sandbox import network_proxy
 
     fib_trie = tmp_path / "fib_trie"
     fib_trie.write_text(
@@ -574,142 +578,141 @@ def test_adresy_interfejsow_z_plikow_jadra(tmp_path: Path) -> None:
         "fe80000000000000021122fffe334455 02 40 20 80     eno1\n",
         encoding="ascii",
     )
-    adresy = {str(adres) for adres in network_proxy.adresy_interfejsow(fib_trie, if_inet6)}
-    assert adresy == {"5.39.69.152", "2001:41d0:8:8798::1"}
-    assert network_proxy.adresy_interfejsow(tmp_path / "brak", tmp_path / "brak") == set()
+    addresses = {str(address) for address in network_proxy.interface_addresses(fib_trie, if_inet6)}
+    assert addresses == {"5.39.69.152", "2001:41d0:8:8798::1"}
+    assert network_proxy.interface_addresses(tmp_path / "brak", tmp_path / "brak") == set()
 
 
-def _zapytaj_posrednika(gniazdo: Path, zadanie: bytes) -> str:
+def _ask_proxy(socket_path: Path, task: bytes) -> str:
     import socket
 
-    with socket.socket(socket.AF_UNIX) as polaczenie:
-        polaczenie.settimeout(10)
-        polaczenie.connect(str(gniazdo))
-        polaczenie.sendall(zadanie)
-        odpowiedz = b""
-        while chunk := polaczenie.recv(4096):
-            odpowiedz += chunk
-    return odpowiedz.decode("utf-8", "replace")
+    with socket.socket(socket.AF_UNIX) as connection:
+        connection.settimeout(10)
+        connection.connect(str(socket_path))
+        connection.sendall(task)
+        response = b""
+        while chunk := connection.recv(4096):
+            response += chunk
+    return response.decode("utf-8", "replace")
 
 
 @pytest.mark.parametrize(
-    "zadanie",
+    "task",
     [
         b"CONNECT example.com:25 HTTP/1.1\r\nHost: example.com:25\r\n\r\n",
         b"CONNECT example.com:8443 HTTP/1.1\r\nHost: example.com:8443\r\n\r\n",
         b"GET http://example.com:8080/ HTTP/1.1\r\nHost: example.com:8080\r\n\r\n",
     ],
 )
-def test_posrednik_odmawia_portom_spoza_listy(zadanie: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_proxy_refuses_ports_outside_list(task: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
     """Port sprawdzany jest przed rozwiązaniem nazwy — test nie potrzebuje sieci ani bwrap."""
-    from nexus_agent.sandbox import network_proxy
 
-    monkeypatch.setattr(network_proxy, "porty_dozwolone", lambda: frozenset({80, 443}))
-    monkeypatch.setattr(network_proxy, "adresy_wlasne", tuple)
-    with network_proxy.Lacze() as lacze:
-        odpowiedz = _zapytaj_posrednika(lacze.gniazdo, zadanie)
-    assert odpowiedz.startswith("HTTP/1.1 403"), odpowiedz
-    assert "jest zablokowany" in odpowiedz and "80, 443" in odpowiedz
-    assert not lacze.katalog.exists(), "zamknięte łącze sprząta swój katalog"
+    monkeypatch.setattr(network_proxy, "allowed_ports", lambda: frozenset({80, 443}))
+    monkeypatch.setattr(network_proxy, "own_addresses", tuple)
+    with network_proxy.Join() as join:
+        response = _ask_proxy(join.sock, task)
+    assert response.startswith("HTTP/1.1 403"), response
+    assert "jest zablokowany" in response and "80, 443" in response
+    assert not join.directory.exists(), "zamknięte łącze sprząta swój katalog"
 
 
 # --- pliki strony i projekt modułu Kod ----------------------------------------------------------------
 
 
-def _strona(harness: ToolHarness) -> None:
+def _site(harness: ToolHarness) -> None:
     from nexus_agent.creative.sites import site_store
 
-    magazyn = site_store(harness.settings)
-    magazyn.create("kawiarnia", "Kawiarnia")
-    magazyn.write_text("kawiarnia", "index.html", "<!doctype html><title>Stara</title><h1>Stara</h1>")
-    magazyn.write_text("kawiarnia", "img/logo.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
-    magazyn.write_text("kawiarnia", "css/stary.css", "body{color:red}")
+    store = site_store(harness.settings)
+    store.create("kawiarnia", "Kawiarnia")
+    store.write_text("kawiarnia", "index.html", "<!doctype html><title>Stara</title><h1>Stara</h1>")
+    store.write_text("kawiarnia", "img/logo.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+    store.write_text("kawiarnia", "css/stary.css", "body{color:red}")
 
 
-@wymaga_piaskownicy
-def test_program_pracuje_na_plikach_strony_i_zmiany_wracaja_do_szkicu(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_program_works_on_site_files_and_changes_return_to_draft(harness: ToolHarness) -> None:
     """Zrzut, audyt i odchudzanie strony robi agent sam programami — szkic przychodzi jako strona/."""
     from nexus_agent.creative.sites import site_store
 
-    _strona(harness)
-    skrypt = (
+    _site(harness)
+    script = (
         "set -e; test -f strona/img/logo.svg; "
         "sed -i 's/Stara/Nowa/g' strona/index.html; "
         "echo 'body{color:navy}' > strona/css/nowy.css; rm strona/css/stary.css; "
-        "echo 'nie wolno' > strona/program.exe; "
+        "echo 'nie permitted' > strona/program.exe; "
         "ls strona > raport.txt"
     )
-    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt], strona="kawiarnia")
+    result = call(harness, "run_program", command="bash", arguments=["-c", script], site="kawiarnia")
 
     # Do rozmowy wraca tylko raport — pliki strony poszły do szkicu, nie jako wyniki.
-    assert [plik.name for plik in wynik.files] == ["raport.txt"], wynik.data["bledy"]
-    zmiany = wynik.data["strona"]
-    assert zmiany["zmienione"] == ["index.html"]
-    assert zmiany["nowe"] == ["css/nowy.css", "program.exe"]
-    assert zmiany["usuniete"] == ["css/stary.css"]
-    assert [pozycja["plik"] for pozycja in zmiany["pominiete"]] == ["program.exe"], "filtr typów strony"
-    magazyn = site_store(harness.settings)
-    assert "Nowa" in magazyn.read_text("kawiarnia", "index.html")
-    assert {plik["path"] for plik in magazyn.list_files("kawiarnia")} == {
+    assert [file.name for file in result.files] == ["raport.txt"], result.data["bledy"]
+    changes = result.data["strona"]
+    assert changes["zmienione"] == ["index.html"]
+    assert changes["nowe"] == ["css/nowy.css", "program.exe"]
+    assert changes["usuniete"] == ["css/stary.css"]
+    assert [position["plik"] for position in changes["pominiete"]] == ["program.exe"], "filtr typów strony"
+    store = site_store(harness.settings)
+    assert "Nowa" in store.read_text("kawiarnia", "index.html")
+    assert {file["path"] for file in store.list_files("kawiarnia")} == {
         "index.html",
         "img/logo.svg",
         "css/nowy.css",
     }
     # Wersja sprzed zmian: jedno przywrócenie cofa całą pracę programu.
-    wersja = zmiany["wersja_przed"]
-    assert wersja and any(pozycja["id"] == wersja for pozycja in magazyn.meta("kawiarnia")["versions"])
-    magazyn.restore("kawiarnia", wersja)
-    assert "Stara" in magazyn.read_text("kawiarnia", "index.html")
+    version = changes["wersja_przed"]
+    assert version and any(position["id"] == version for position in store.meta("kawiarnia")["versions"])
+    store.restore("kawiarnia", version)
+    assert "Stara" in store.read_text("kawiarnia", "index.html")
 
 
-@wymaga_piaskownicy
-def test_program_bez_zmian_na_stronie_nie_zapisuje_wersji(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_program_without_page_changes_does_not_save_version(harness: ToolHarness) -> None:
     from nexus_agent.creative.sites import site_store
 
-    _strona(harness)
-    wynik = wywolaj(
+    _site(harness)
+    result = call(
         harness,
         "run_program",
-        polecenie="bash",
-        argumenty=["-c", "cat strona/index.html > kopia.html"],
-        strona="kawiarnia",
+        command="bash",
+        arguments=["-c", "cat strona/index.html > kopia.html"],
+        site="kawiarnia",
     )
-    assert [plik.name for plik in wynik.files] == ["kopia.html"]
-    assert wynik.data["strona"]["wersja_przed"] == ""
+    assert [file.name for file in result.files] == ["kopia.html"]
+    assert result.data["strona"]["wersja_przed"] == ""
     assert not site_store(harness.settings).meta("kawiarnia").get("versions")
 
 
-def test_cudza_albo_nieistniejaca_strona_to_blad(harness: ToolHarness) -> None:
+def test_foreign_or_nonexistent_page_is_error(harness: ToolHarness) -> None:
     with pytest.raises(ToolError, match="nie istnieje"):
-        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", "true"], strona="nie-ma-takiej")
+        call(harness, "run_program", command="bash", arguments=["-c", "true"], site="nie-ma-takiej")
 
 
-@wymaga_piaskownicy
-def test_projekt_modulu_kod_jest_tylko_do_odczytu(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_code_module_project_is_read_only(harness: ToolHarness) -> None:
     """Kontrola jakości kodu idzie programami na projekt/ — ale projektu program nie zmieni."""
-    projekt = harness.settings.code_dir / "sklep"
-    projekt.mkdir(parents=True)
-    (projekt / "app.py").write_text("print('sklep')\n", encoding="utf-8")
-    skrypt = (
+    project = harness.settings.code_dir / "sklep"
+    project.mkdir(parents=True)
+    (project / "app.py").write_text("print('sklep')\n", encoding="utf-8")
+    script = (
         "cat projekt/app.py > odczyt.txt; echo zmiana > projekt/app.py 2>/dev/null; echo kod=$? > zapis.txt"
     )
-    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt], projekt="sklep")
-    nazwy = sorted(plik.name for plik in wynik.files)
-    assert nazwy == ["odczyt.txt", "zapis.txt"]
-    pliki = {plik.name: plik.path.read_text(encoding="utf-8") for plik in wynik.files}
-    assert pliki["odczyt.txt"].strip() == "print('sklep')"
-    assert pliki["zapis.txt"].strip() != "kod=0", "zapis do projektu musi się nie udać"
-    assert (projekt / "app.py").read_text(encoding="utf-8") == "print('sklep')\n"
+    result = call(harness, "run_program", command="bash", arguments=["-c", script], project="sklep")
+    names = sorted(file.name for file in result.files)
+    assert names == ["odczyt.txt", "zapis.txt"]
+    files = {file.name: file.path.read_text(encoding="utf-8") for file in result.files}
+    assert files["odczyt.txt"].strip() == "print('sklep')"
+    assert files["zapis.txt"].strip() != "kod=0", "zapis do projektu musi się nie udać"
+    assert (project / "app.py").read_text(encoding="utf-8") == "print('sklep')\n"
 
 
-def test_nieznany_projekt_to_blad(harness: ToolHarness) -> None:
+def test_unknown_project_is_error(harness: ToolHarness) -> None:
     with pytest.raises(ToolError, match="nie istnieje w module Kod"):
-        wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", "true"], projekt="nie-ma")
+        call(harness, "run_program", command="bash", arguments=["-c", "true"], project="nie-ma")
 
 
-@wymaga_piaskownicy
-def test_plik_bazy_w_pamieci_nie_wraca_jako_wynik(harness: ToolHarness) -> None:
+@requires_sandbox
+def test_in_memory_database_file_is_not_returned_as_result(harness: ToolHarness) -> None:
     """Biblioteka programu zapisała „:memory:.ses” obok wyniku — w rozmowie wyglądało to na śmieć."""
-    skrypt = "echo x > ':memory:.ses'; echo wynik > wynik.txt"
-    wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
-    assert [plik.name for plik in wynik.files] == ["wynik.txt"]
+    script = "echo x > ':memory:.ses'; echo wynik > wynik.txt"
+    result = call(harness, "run_program", command="bash", arguments=["-c", script])
+    assert [file.name for file in result.files] == ["wynik.txt"]

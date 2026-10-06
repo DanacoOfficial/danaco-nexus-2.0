@@ -27,7 +27,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from nexus_agent.ocr.models import OcrPageResult
-from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.programs.paths import program_path
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ FONT_CANDIDATES: tuple[Path, ...] = (
 FONT_DIRECTORIES: tuple[Path, ...] = (
     Path("/usr/share/fonts"),
     Path("/usr/local/share/fonts"),
-    sciezka_programu("kroje"),
+    program_path("kroje"),
 )
 FONT_FILE_NAMES: tuple[str, ...] = (
     "DejaVuSans.ttf",
@@ -274,8 +274,8 @@ class TextLayerWriter:
         self, text: object, content: str, quad: tuple, page_height: float, trailing_space: bool
     ) -> None:
         """Umieszcza słowo tak, aby jego zaznaczenie pokrywało obraz słowa."""
-        (tlx, tly), (trx, try_), (brx, bry), (blx, bly) = quad
-        tl = np.array([tlx, page_height - tly])
+        (tlx, backgrounds), (trx, try_), (brx, bry), (blx, bly) = quad
+        tl = np.array([tlx, page_height - backgrounds])
         bl = np.array([blx, page_height - bly])
         br = np.array([brx, page_height - bry])
         baseline = br - bl

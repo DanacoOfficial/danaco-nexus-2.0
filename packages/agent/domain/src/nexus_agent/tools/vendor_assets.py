@@ -23,93 +23,88 @@ from urllib.parse import unquote, urlsplit
 
 from pydantic import Field
 
+from nexus_agent.creative.sites import ALLOWED_SUFFIXES, SiteError, site_store
 from nexus_agent.research.web import BlockedAddressError, FetchError, check_url, safe_client
 from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
-from nexus_agent.creative.sites import ALLOWED_SUFFIXES, SiteError, site_store
 
 #: Katalog w szkicu, do którego trafiają pobrane pliki.
-KATALOG = "zewnetrzne"
+DIRECTORY = "zewnetrzne"
 #: Ile najwyżej plików pobieramy w jednym wywołaniu.
-MAKS_PLIKOW = 60
+MAX_FILES = 60
 #: Limit jednego pliku. Biblioteki z CDN-ów mieszczą się w tym z zapasem.
-MAKS_BAJTOW = 8 * 1024 * 1024
-CZAS_POBRANIA_S = 25
+MAX_BYTES = 8 * 1024 * 1024
+DOWNLOAD_TIME_S = 25
 
 #: Adres zasobu wczytywanego przez stronę. Liczy się element, nie sam atrybut: ``href``
 #: na ``<link>`` to arkusz do pobrania, ``href`` na ``<a>`` to odsyłacz w treści — tego
 #: drugiego nie wolno ściągać ani podmieniać, bo to cudza strona, a nie zasób.
-ADRES_W_ATRYBUCIE = re.compile(
+ADDRESS_IN_ATTRIBUTE = re.compile(
     r"""<(?:script|img|source|iframe|video|audio)\b[^>]*?\s(?:src|poster|data-src)\s*=\s*["']"""
     r"""(https?://[^"']+)"""
     r"""|<link\b[^>]*?\shref\s*=\s*["'](https?://[^"']+)""",
     re.I,
 )
-ADRES_W_STYLU = re.compile(r"""url\(\s*["']?(https?://[^"')]+)""", re.I)
+ADDRESS_IN_STYLE = re.compile(r"""url\(\s*["']?(https?://[^"')]+)""", re.I)
 #: Serwery pomijane: kroje Google agent przenosi z repozytorium krojów serwera (pyftsubset).
-KROJE_GOOGLE = ("fonts.googleapis.com", "fonts.gstatic.com")
+GOOGLE_FONTS = ("fonts.googleapis.com", "fonts.gstatic.com")
 
 
-def _adresy(tresc: str) -> list[str]:
+def _addresses(content: str) -> list[str]:
     """Adresy zasobów wczytywanych z sieci, w kolejności wystąpienia, bez powtórzeń."""
-    wynik: list[str] = []
-    z_atrybutow = [
-        dopasowanie.group(1) or dopasowanie.group(2)
-        for dopasowanie in ADRES_W_ATRYBUCIE.finditer(tresc)
-    ]
-    for adres in z_atrybutow + ADRES_W_STYLU.findall(tresc):
-        czysty = adres.strip().rstrip("\\")
-        host = urlsplit(czysty).hostname or ""
-        if host.endswith(KROJE_GOOGLE):
+    result: list[str] = []
+    from_attributes = [match.group(1) or match.group(2) for match in ADDRESS_IN_ATTRIBUTE.finditer(content)]
+    for address in from_attributes + ADDRESS_IN_STYLE.findall(content):
+        clean = address.strip().rstrip("\\")
+        host = urlsplit(clean).hostname or ""
+        if host.endswith(GOOGLE_FONTS):
             continue
-        if czysty not in wynik:
-            wynik.append(czysty)
-    return wynik
+        if clean not in result:
+            result.append(clean)
+    return result
 
 
-def _nazwa_lokalna(adres: str) -> str:
+def _local_name(address: str) -> str:
     """Ścieżka w szkicu dla pobranego pliku: ``zewnetrzne/<serwer>/<nazwa>``.
 
     Nazwa bierze się z adresu, ale przechodzi przez sito dozwolonych znaków — szkic strony
     nie przyjmie pliku z zapytaniem, ukośnikiem wstecznym ani polską literą w nazwie.
     """
-    czesci = urlsplit(adres)
-    host = re.sub(r"[^a-z0-9.-]", "-", (czesci.hostname or "serwer").lower())
-    nazwa = unquote(PurePosixPath(czesci.path).name) or "plik"
-    nazwa = re.sub(r"[^A-Za-z0-9._-]", "-", nazwa).strip("-._") or "plik"
-    if "." not in nazwa:
-        nazwa = f"{nazwa}.txt"
-    return f"{KATALOG}/{host}/{nazwa}"
+    parts = urlsplit(address)
+    host = re.sub(r"[^a-z0-9.-]", "-", (parts.hostname or "serwer").lower())
+    name = unquote(PurePosixPath(parts.path).name) or "plik"
+    name = re.sub(r"[^A-Za-z0-9._-]", "-", name).strip("-._") or "plik"
+    if "." not in name:
+        name = f"{name}.txt"
+    return f"{DIRECTORY}/{host}/{name}"
 
 
-def _pobierz(adres: str) -> bytes:
+def _fetch(address: str) -> bytes:
     """Zawartość pliku spod adresu; błąd zrozumiały dla użytkownika zamiast wyjątku httpx."""
     try:
-        sprawdzony = check_url(adres)
-    except BlockedAddressError as blad:
-        raise ToolError(str(blad)) from blad
-    with safe_client(timeout=CZAS_POBRANIA_S) as klient:
+        checked = check_url(address)
+    except BlockedAddressError as error:
+        raise ToolError(str(error)) from error
+    with safe_client(timeout=DOWNLOAD_TIME_S) as client:
         try:
-            odpowiedz = klient.get(sprawdzony)
-        except Exception as blad:  # noqa: BLE001 — httpx ma wiele klas błędów sieci
-            raise ToolError(f"Nie udało się pobrać {adres[:120]}: {blad}") from blad
-    if odpowiedz.status_code >= 400:
-        raise ToolError(f"Serwer odpowiedział {odpowiedz.status_code} na {adres[:120]}.")
-    dane = odpowiedz.content
-    if len(dane) > MAKS_BAJTOW:
-        raise ToolError(
-            f"Plik spod {adres[:80]} ma {len(dane) // 1024} kB (limit {MAKS_BAJTOW // 1024} kB)."
-        )
-    return dane
+            response = client.get(checked)
+        except Exception as error:  # noqa: BLE001 — httpx ma wiele klas błędów sieci
+            raise ToolError(f"Nie udało się pobrać {address[:120]}: {error}") from error
+    if response.status_code >= 400:
+        raise ToolError(f"Serwer odpowiedział {response.status_code} na {address[:120]}.")
+    data = response.content
+    if len(data) > MAX_BYTES:
+        raise ToolError(f"Plik spod {address[:80]} ma {len(data) // 1024} kB (limit {MAX_BYTES // 1024} kB).")
+    return data
 
 
-class ZasobyInput(ToolInput):
+class ResourcesInput(ToolInput):
     site: str = Field(
         description="Adres strony użytkownika, której zasoby ściągamy na serwer.", max_length=80
     )
     limit: int = Field(
-        default=MAKS_PLIKOW,
+        default=MAX_FILES,
         ge=1,
-        le=MAKS_PLIKOW,
+        le=MAX_FILES,
         description="Ile plików najwyżej pobrać w tym wywołaniu.",
     )
 
@@ -119,79 +114,79 @@ class ZasobyInput(ToolInput):
     """Ściąga na nasz serwer wszystko, co Twoja strona bierze z cudzych serwerów.
 Dotyczy skryptów i arkuszy z CDN-ów oraz zdjęć ze stocków; odwołania w kodzie strony zostają
 podmienione na własne.""",
-    ZasobyInput,
+    ResourcesInput,
 )
-def site_vendor_assets(ctx: ToolContext, args: ZasobyInput) -> ToolResult:
+def site_vendor_assets(ctx: ToolContext, args: ResourcesInput) -> ToolResult:
     store = site_store(ctx.settings, ctx.owner_id)
     if not store.exists(args.site):
         raise ToolError(f"Nie ma strony „{args.site}”. Najpierw załóż ją w module Strony.")
 
-    sciezki = [
-        pozycja["path"]
-        for pozycja in store.list_files(args.site)
-        if pozycja["path"].lower().endswith((".html", ".htm", ".css"))
+    paths = [
+        position["path"]
+        for position in store.list_files(args.site)
+        if position["path"].lower().endswith((".html", ".htm", ".css"))
     ]
-    tresci = {sciezka: store.read_text(args.site, sciezka) for sciezka in sciezki}
-    kolejka: list[str] = []
-    for tresc in tresci.values():
-        for adres in _adresy(tresc):
-            if adres not in kolejka:
-                kolejka.append(adres)
-    if not kolejka:
+    contents = {path: store.read_text(args.site, path) for path in paths}
+    queue: list[str] = []
+    for content in contents.values():
+        for address in _addresses(content):
+            if address not in queue:
+                queue.append(address)
+    if not queue:
         raise ToolError(
             f"Strona „{args.site}” nie wczytuje niczego z cudzych serwerów (poza krojami Google — "
             "te przenosisz z repozytorium krojów serwera przez run_program i pyftsubset)."
         )
 
     mapa: dict[str, str] = {}
-    pominiete: list[dict[str, str]] = []
-    for adres in kolejka[: args.limit]:
+    skipped: list[dict[str, str]] = []
+    for address in queue[: args.limit]:
         ctx.check_cancelled()
-        cel = _nazwa_lokalna(adres)
-        if PurePosixPath(cel).suffix.lower() not in ALLOWED_SUFFIXES:
-            pominiete.append({"adres": adres, "powod": "typ pliku, którego strona nie przyjmuje"})
+        target = _local_name(address)
+        if PurePosixPath(target).suffix.lower() not in ALLOWED_SUFFIXES:
+            skipped.append({"adres": address, "powod": "typ pliku, którego strona nie przyjmuje"})
             continue
-        ctx.progress(f"Pobieram {adres[:90]}")
+        ctx.progress(f"Pobieram {address[:90]}")
         try:
-            dane = _pobierz(adres)
-            store.write_bytes(args.site, cel, dane)
-        except (ToolError, SiteError, FetchError) as blad:
-            pominiete.append({"adres": adres, "powod": str(blad)[:160]})
+            data = _fetch(address)
+            store.write_bytes(args.site, target, data)
+        except (ToolError, SiteError, FetchError) as error:
+            skipped.append({"adres": address, "powod": str(error)[:160]})
             continue
-        mapa[adres] = cel
+        mapa[address] = target
 
     if not mapa:
-        powody = "; ".join(f"{p['adres'][:60]} — {p['powod']}" for p in pominiete[:3])
-        raise ToolError(f"Nie udało się pobrać żadnego z tych plików. {powody}")
+        reasons = "; ".join(f"{p['adres'][:60]} — {p['powod']}" for p in skipped[:3])
+        raise ToolError(f"Nie udało się pobrać żadnego z tych plików. {reasons}")
 
-    podmienione = 0
-    for sciezka, tresc in tresci.items():
-        przedrostek = "../" * sciezka.count("/")
-        nowa = tresc
-        for adres, cel in mapa.items():
-            nowa = nowa.replace(adres, f"{przedrostek}{cel}")
-        if nowa != tresc:
-            store.write_text(args.site, sciezka, nowa)
-            podmienione += 1
+    replaced = 0
+    for path, content in contents.items():
+        prefix = "../" * path.count("/")
+        new = content
+        for address, target in mapa.items():
+            new = new.replace(address, f"{prefix}{target}")
+        if new != content:
+            store.write_text(args.site, path, new)
+            replaced += 1
 
-    dane_wyniku: dict[str, Any] = {
+    result_data: dict[str, Any] = {
         "site": args.site,
         "pobranych": len(mapa),
-        "plikow_podmienionych": podmienione,
-        "katalog": KATALOG,
-        "zostalo_w_sieci": max(0, len(kolejka) - args.limit),
+        "plikow_podmienionych": replaced,
+        "katalog": DIRECTORY,
+        "zostalo_w_sieci": max(0, len(queue) - args.limit),
     }
-    if pominiete:
-        dane_wyniku["pominiete"] = pominiete[:10]
-    komunikat = (
+    if skipped:
+        result_data["pominiete"] = skipped[:10]
+    message = (
         f"Strona „{args.site}”: pobrano {len(mapa)} plików z cudzych serwerów, "
-        f"podmieniono odwołania w {podmienione} plikach."
+        f"podmieniono odwołania w {replaced} plikach."
     )
-    if pominiete:
-        komunikat += f" Nie udało się przy {len(pominiete)} — patrz „pominiete”."
-    if dane_wyniku["zostalo_w_sieci"]:
-        komunikat += f" Poza limitem zostało {dane_wyniku['zostalo_w_sieci']} — wywołaj jeszcze raz."
-    return ToolResult(dane_wyniku, komunikat)
+    if skipped:
+        message += f" Nie udało się przy {len(skipped)} — patrz „pominiete”."
+    if result_data["zostalo_w_sieci"]:
+        message += f" Poza limitem zostało {result_data['zostalo_w_sieci']} — wywołaj jeszcze raz."
+    return ToolResult(result_data, message)
 
 
 __all__ = ["site_vendor_assets"]

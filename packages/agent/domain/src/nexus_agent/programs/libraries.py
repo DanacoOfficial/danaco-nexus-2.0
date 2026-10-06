@@ -14,150 +14,152 @@ import os
 from pathlib import Path
 from typing import Any
 
-from nexus_agent.programs.paths import katalog_programu
+from nexus_agent.programs.paths import program_directory
 
-PROGRAMY = Path(os.environ.get("NEXUS_PROGRAMY_SERWERA", "/danaco/programy"))
+PROGRAMS = Path(os.environ.get("NEXUS_PROGRAMY_SERWERA", "/danaco/programy"))
 
 
-def _json(sciezka: Path) -> dict[str, Any]:
+def _json(path: Path) -> dict[str, Any]:
     try:
-        dane = json.loads(sciezka.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return dane if isinstance(dane, dict) else {}
+    return data if isinstance(data, dict) else {}
 
 
-def _katalogi(sciezka: Path) -> list[Path]:
+def _directories(path: Path) -> list[Path]:
     """Podkatalogi bez ukrytych i pomocniczych (``_tools``)."""
-    if not sciezka.is_dir():
+    if not path.is_dir():
         return []
-    return [p for p in sorted(sciezka.iterdir()) if p.is_dir() and not p.name.startswith((".", "_"))]
+    return [p for p in sorted(path.iterdir()) if p.is_dir() and not p.name.startswith((".", "_"))]
 
 
-def _liczba(wartosc: int) -> str:
+def _count(value: int) -> str:
     """Liczba z odstępem tysięcy, jak w polskim tekście (412 503)."""
-    return f"{wartosc:,}".replace(",", " ")
+    return f"{value:,}".replace(",", " ")
 
 
-def _pozycje(manifest: dict[str, Any]) -> int:
-    pozycje = manifest.get("pozycje")
-    return len(pozycje) if isinstance(pozycje, list) else 0
+def _positions(manifest: dict[str, Any]) -> int:
+    positions = manifest.get("pozycje")
+    return len(positions) if isinstance(positions, list) else 0
 
 
-def wykaz_bibliotek(korzen: Path | None = None) -> str:
+def library_list(root: Path | None = None) -> str:
     """Spis bibliotek do instrukcji agenta; pusty, gdy serwer nie ma żadnej z nich."""
-    k = korzen or PROGRAMY
-    web = katalog_programu("web", k)
-    wiersze: list[str] = []
+    k = root or PROGRAMS
+    web = program_directory("web", k)
+    rows: list[str] = []
 
-    kolekcja = web / "kolekcja"
-    szablony = [p for p in _katalogi(kolekcja / "szablony") if (p / "meta.json").is_file()]
-    if szablony:
-        gotowe = sum(1 for p in szablony if (p / "witryna").is_dir())
-        bloki = len(_katalogi(kolekcja / "bloki"))
-        wiersze.append(
-            f"- **Szablony stron i aplikacji** — projekty otwarte: {_liczba(len(szablony))} (z gotową, "
-            f"zbudowaną witryną: {gotowe}, reszta ze źródłami do zbudowania), biblioteki bloków: {bloki}; "
-            f"`{kolekcja / 'szablony'}`, `{kolekcja / 'bloki'}`. Opis każdego "
+    collection = web / "kolekcja"
+    templates = [p for p in _directories(collection / "szablony") if (p / "meta.json").is_file()]
+    if templates:
+        ready = sum(1 for p in templates if (p / "witryna").is_dir())
+        blocks = len(_directories(collection / "bloki"))
+        rows.append(
+            f"- **Szablony stron i aplikacji** — projekty otwarte: {_count(len(templates))} (z gotową, "
+            f"zbudowaną witryną: {ready}, reszta ze źródłami do zbudowania), biblioteki bloków: {blocks}; "
+            f"`{collection / 'szablony'}`, `{collection / 'bloki'}`. Opis każdego "
             "(licencja, stos, charakter, liczba stron) jest w jego `meta.json`; szukasz site_kit_catalog "
             "(pole `szukaj_szablonu`) albo `jq` przez run_program."
         )
 
     kit = web / "kit"
     if kit.is_dir():
-        sekcje = sum(1 for _ in (kit / "sections").rglob("*.astro")) if (kit / "sections").is_dir() else 0
-        wiersze.append(
-            f"- **Danaco Web Kit** — presety branżowe: {len(_katalogi(kit / 'presets'))}, motywy: "
-            f"{len(_katalogi(kit / 'themes'))}, sekcje: {sekcje}, szablony aplikacji; `{kit}` "
+        sections = sum(1 for _ in (kit / "sections").rglob("*.astro")) if (kit / "sections").is_dir() else 0
+        rows.append(
+            f"- **Danaco Web Kit** — presety branżowe: {len(_directories(kit / 'presets'))}, motywy: "
+            f"{len(_directories(kit / 'themes'))}, sekcje: {sections}, szablony aplikacji; `{kit}` "
             "(site_kit_catalog, app_templates)."
         )
 
-    ikony = web / "ikony"
-    if ikony.is_dir():
-        zestawy = ikony / "iconify" / "node_modules" / "@iconify" / "json" / "json"
-        liczba_zestawow = sum(1 for _ in zestawy.glob("*.json")) if zestawy.is_dir() else 0
-        indeks = ikony / "indeks-nazw.tsv"
+    icons = web / "ikony"
+    if icons.is_dir():
+        sets = icons / "iconify" / "node_modules" / "@iconify" / "json" / "json"
+        set_count = sum(1 for _ in sets.glob("*.json")) if sets.is_dir() else 0
+        index = icons / "indeks-nazw.tsv"
         try:
-            znakow = sum(1 for _ in indeks.open(encoding="utf-8")) if indeks.is_file() else 0
+            char = sum(1 for _ in index.open(encoding="utf-8")) if index.is_file() else 0
         except OSError:
-            znakow = 0
-        inne = [p.name for p in _katalogi(ikony) if p.name != "iconify"]
-        wiersze.append(
-            f"- **Ikony** — zestawy Iconify: {liczba_zestawow} (znaków: {_liczba(znakow)}), kolekcje spoza "
+            char = 0
+        inne = [p.name for p in _directories(icons) if p.name != "iconify"]
+        rows.append(
+            f"- **Ikony** — zestawy Iconify: {set_count} (znaków: {_count(char)}), kolekcje spoza "
             f"Iconify: {len(inne)} (ikony 3D, animowane, emoji, logotypy, znaki płatności, architektura "
-            f"chmury); `{ikony}` (icon_find)."
+            f"chmury); `{icons}` (icon_find)."
         )
 
-    kroje_web = web / "kroje"
-    kroje = katalog_programu("kroje", k)
-    if kroje_web.is_dir() or kroje.is_dir():
-        google = sum(len(_katalogi(kroje_web / "google" / licencja)) for licencja in ("ofl", "apache", "ufl"))
-        odlewnie = [p for p in _katalogi(kroje_web) if p.name != "google"]
-        projektowe = _json(kroje / "manifest.json").get("podsumowanie") or {}
-        wiersze.append(
-            f"- **Kroje pisma** — do stron: rodziny Google Fonts: {_liczba(google)}, odlewnie niezależne: "
-            f"{len(odlewnie)} (`{kroje_web}`); do projektów graficznych rodziny: "
-            f"{projektowe.get('rodzin', 0)} (`{kroje}`, `manifest.json`; fontconfig widzi je same)."
+    web_fonts = web / "kroje"
+    fonts = program_directory("kroje", k)
+    if web_fonts.is_dir() or fonts.is_dir():
+        google = sum(
+            len(_directories(web_fonts / "google" / license_)) for license_ in ("ofl", "apache", "ufl")
+        )
+        foundries = [p for p in _directories(web_fonts) if p.name != "google"]
+        project = _json(fonts / "manifest.json").get("podsumowanie") or {}
+        rows.append(
+            f"- **Kroje pisma** — do stron: rodziny Google Fonts: {_count(google)}, odlewnie niezależne: "
+            f"{len(foundries)} (`{web_fonts}`); do projektów graficznych rodziny: "
+            f"{project.get('rodzin', 0)} (`{fonts}`, `manifest.json`; fontconfig widzi je same)."
         )
 
-    web_biblioteki = katalog_programu("web-biblioteki", k)
-    npm = _json(web_biblioteki / "manifest.json")
+    libraries_web = program_directory("web-biblioteki", k)
+    npm = _json(libraries_web / "manifest.json")
     if npm:
-        kategorie = (npm.get("podsumowanie") or {}).get("wedlug_kategorii") or {}
-        najwieksze = ", ".join(
-            f"{nazwa} {liczba}" for nazwa, liczba in sorted(kategorie.items(), key=lambda kv: -kv[1])[:8]
+        categories = (npm.get("podsumowanie") or {}).get("wedlug_kategorii") or {}
+        largest = ", ".join(
+            f"{name} {count}" for name, count in sorted(categories.items(), key=lambda kv: -kv[1])[:8]
         )
-        wiersze.append(
-            f"- **Biblioteki npm do stron i aplikacji** — pakiety offline: {_pozycje(npm)} "
-            f"(style i komponenty UI, animacje, 3D, wykresy, mapy, edytory…; najliczniejsze: {najwieksze}): "
-            f"`{web_biblioteki}`, opis w `manifest.json`, pakiety z magazynu pnpm bez sieci "
+        rows.append(
+            f"- **Biblioteki npm do stron i aplikacji** — pakiety offline: {_positions(npm)} "
+            f"(style i komponenty UI, animacje, 3D, wykresy, mapy, edytory…; najliczniejsze: {largest}): "
+            f"`{libraries_web}`, opis w `manifest.json`, pakiety z magazynu pnpm bez sieci "
             "(`danaco-web-katalog`)."
         )
 
-    katalog_grafiki = katalog_programu("grafika", k)
-    grafika = _json(katalog_grafiki / "manifest.json")
-    if grafika:
-        wiersze.append(
-            f"- **Grafika** — kolekcje: {grafika.get('liczba_pozycji') or _pozycje(grafika)}, pliki: "
-            f"{_liczba(int(grafika.get('suma_plikow') or 0))} — ilustracje, awatary, wzory i tła, "
-            f"palety i gradienty, tekstury, makiety urządzeń: `{katalog_grafiki}` (asset_library)."
+    graphics_directory = program_directory("grafika", k)
+    graphics = _json(graphics_directory / "manifest.json")
+    if graphics:
+        rows.append(
+            f"- **Grafika** — kolekcje: {graphics.get('liczba_pozycji') or _positions(graphics)}, pliki: "
+            f"{_count(int(graphics.get('suma_plikow') or 0))} — ilustracje, awatary, wzory i tła, "
+            f"palety i gradienty, tekstury, makiety urządzeń: `{graphics_directory}` (asset_library)."
         )
 
-    katalog_ruchu = katalog_programu("ruch", k)
-    ruch = _json(katalog_ruchu / "manifest.json")
+    traffic_directory = program_directory("ruch", k)
+    traffic = _json(traffic_directory / "manifest.json")
     lottie = _json(web / "lottie" / "indeks.json")
-    if ruch or lottie:
-        podsumowanie = ruch.get("podsumowanie") or {}
-        wiersze.append(
-            f"- **Ruch i efekty** — paczki: {podsumowanie.get('pozycji', _pozycje(ruch))}, pliki: "
-            f"{_liczba(int(podsumowanie.get('plikow') or 0))} — animowane tła WebGL i canvas, shadery GLSL, "
-            f"biblioteki animacji CSS i JS, krzywe i efekty (`{katalog_ruchu}`); animacje Lottie: "
-            f"{_liczba(int(lottie.get('pozycji') or 0))} (`{web / 'lottie'}`)."
+    if traffic or lottie:
+        summary = traffic.get("podsumowanie") or {}
+        rows.append(
+            f"- **Ruch i efekty** — paczki: {summary.get('pozycji', _positions(traffic))}, pliki: "
+            f"{_count(int(summary.get('plikow') or 0))} — animowane tła WebGL i canvas, shadery GLSL, "
+            f"biblioteki animacji CSS i JS, krzywe i efekty (`{traffic_directory}`); animacje Lottie: "
+            f"{_count(int(lottie.get('pozycji') or 0))} (`{web / 'lottie'}`)."
         )
 
-    katalog_mediow = katalog_programu("media", k)
-    media = _json(katalog_mediow / "manifest.json")
+    media_directory = program_directory("media", k)
+    media = _json(media_directory / "manifest.json")
     if media:
-        wiersze.append(
-            f"- **Dźwięk i wideo** — kolekcje: {media.get('pozycji') or _pozycje(media)}, pliki: "
-            f"{_liczba(int(media.get('liczba_plikow') or 0))} — dźwięki interfejsu, podkłady "
-            f"muzyczne, przejścia wideo, LUT-y, zasoby Blendera: `{katalog_mediow}` (asset_library)."
+        rows.append(
+            f"- **Dźwięk i wideo** — kolekcje: {media.get('pozycji') or _positions(media)}, pliki: "
+            f"{_count(int(media.get('liczba_plikow') or 0))} — dźwięki interfejsu, podkłady "
+            f"muzyczne, przejścia wideo, LUT-y, zasoby Blendera: `{media_directory}` (asset_library)."
         )
 
-    katalog_3d = katalog_programu("zasoby-3d", k)
-    trzy_d = _json(katalog_3d / "manifest.json")
-    if trzy_d:
-        podsumowanie = trzy_d.get("podsumowanie") or {}
-        wiersze.append(
-            f"- **3D** — paczki: {podsumowanie.get('pozycji', _pozycje(trzy_d))} "
-            f"({podsumowanie.get('rozmiar_gb', '?')} GB) — modele i sceny Kenney, próbki glTF Khronos, "
-            f"modele, tekstury i HDRI Poly Haven, materiały PBR ambientCG: `{katalog_3d}`."
+    directory_3d = program_directory("zasoby-3d", k)
+    three_d = _json(directory_3d / "manifest.json")
+    if three_d:
+        summary = three_d.get("podsumowanie") or {}
+        rows.append(
+            f"- **3D** — paczki: {summary.get('pozycji', _positions(three_d))} "
+            f"({summary.get('rozmiar_gb', '?')} GB) — modele i sceny Kenney, próbki glTF Khronos, "
+            f"modele, tekstury i HDRI Poly Haven, materiały PBR ambientCG: `{directory_3d}`."
         )
 
-    if not wiersze:
+    if not rows:
         return ""
-    wiersze.append(
+    rows.append(
         "- **Wszystko naraz** — `danaco-zasoby szukaj <fraza>` przez run_program przeszukuje każdą "
         "z tych bibliotek jednym zapytaniem (np. „kawiarnia”, „loading”, „paper texture”)."
     )
-    return "\n".join(wiersze)
+    return "\n".join(rows)

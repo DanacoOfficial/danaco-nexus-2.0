@@ -13,59 +13,58 @@ import uuid
 from pathlib import Path
 
 import pytest
-
+from nexus_agent.creative.browser import DRIVER, NODE, Browser
 from nexus_agent.tools import registry
 from nexus_agent.tools.base import ToolResult
+from nexus_agent.tools.browser import GUEST_MESSAGE, PLAN_TARGET
 from nexus_agent.tools.web_kit import KIT
-from nexus_agent.tools.browser import CEL_PLANOW, KOMUNIKAT_GOSC
-from nexus_agent.creative.browser import NODE, STEROWNIK, Przegladarka
 
-NARZEDZIA_PRZEGLADARKI = ("browser_open", "browser_click", "browser_type", "browser_scroll", "browser_back")
+BROWSER_TOOLS = ("browser_open", "browser_click", "browser_type", "browser_scroll", "browser_back")
 
 
-def test_narzedzia_przegladarki_sa_w_rejestrze() -> None:
-    nazwy = set(registry.names())
-    assert set(NARZEDZIA_PRZEGLADARKI) <= nazwy
+def test_browser_tools_are_in_registry() -> None:
+    names = set(registry.names())
+    assert set(BROWSER_TOOLS) <= names
 
 
-def test_narzedzia_zestawu_stron_sa_w_rejestrze() -> None:
-    nazwy = set(registry.names())
-    assert "site_kit_catalog" in nazwy
+def test_site_kit_tools_are_in_registry() -> None:
+    names = set(registry.names())
+    assert "site_kit_catalog" in names
     # Generator stron zniknął 28.09.2026: agent sam wybiera szablon i układa stronę.
-    assert not {"site_from_kit", "site_from_template"} & nazwy
+    assert not {"site_from_kit", "site_from_template"} & names
 
 
-def test_opis_przegladarki_mowi_kiedy_jej_uzyc() -> None:
+def test_browser_description_says_when_to_use_it() -> None:
     """Opis narzędzia jest jedyną instrukcją, jaką model widzi przy wyborze."""
-    opis = registry.get("browser_open").description
-    assert "browser_click" in opis
-    assert "web_fetch_page" in opis, "model musi wiedzieć, kiedy wystarczy zwykły odczyt"
+    description = registry.get("browser_open").description
+    assert "browser_click" in description
+    assert "web_fetch_page" in description, "model musi wiedzieć, kiedy wystarczy zwykły odczyt"
 
 
 @pytest.mark.parametrize(
-    "adres",
+    "address",
     ["http://127.0.0.1:8930/", "http://localhost/", "http://192.168.0.5/", "file:///etc/passwd"],
 )
-def test_adresy_sieci_wewnetrznej_nie_przechodza(adres: str) -> None:
+def test_internal_network_addresses_are_refused(address: str) -> None:
     from nexus_agent.research.web import check_url
 
     with pytest.raises(Exception):  # noqa: B017 - rodzaj wyjątku zależy od powodu odrzucenia
-        check_url(adres)
+        check_url(address)
 
 
-def test_sterownik_jest_na_swoim_miejscu() -> None:
-    assert STEROWNIK.is_file()
+def test_driver_is_in_place() -> None:
+    assert DRIVER.is_file()
 
 
-def test_przegladarka_bez_okna_nie_dziedziczy_ekranu(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_windowless_browser_does_not_inherit_display(monkeypatch: pytest.MonkeyPatch) -> None:
     """Zawieszony wspólny ekran (Xvfb) nie może zatrzymać przeglądarki, która okna nie potrzebuje."""
-    from nexus_agent.creative.browser import ZMIENNE_EKRANU, Przegladarka
+    from nexus_agent.creative.browser import SCREEN_VARIABLES, Browser
 
     monkeypatch.setenv("DISPLAY", ":99")
     monkeypatch.setenv("XAUTHORITY", "/nie/ma/xauth")
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
-    srodowisko = Przegladarka()._srodowisko()
-    assert not ZMIENNE_EKRANU & set(srodowisko)
+    srodowisko = Browser()._environment()
+    assert not SCREEN_VARIABLES & set(srodowisko)
     assert srodowisko["PLAYWRIGHT_BROWSERS_PATH"]
 
 
@@ -73,135 +72,131 @@ def test_przegladarka_bez_okna_nie_dziedziczy_ekranu(monkeypatch: pytest.MonkeyP
     not Path(NODE).exists() or os.environ.get("NEXUS_BEZ_SIECI") == "1",
     reason="brak Node albo test bez sieci",
 )
-def test_sterownik_otwiera_strone_i_klika(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_driver_opens_page_and_clicks(monkeypatch: pytest.MonkeyPatch) -> None:
     # Własne okno z własnym kontem: gniazdo sesji konta administratora jest wspólne dla wszystkich
     # procesów tego użytkownika (inne pliki testów, praca agenta), więc pod równoległym
     # uruchomieniem „na koncie działa już przeglądarka” kończyło test. Luźniejsze limity czasu
     # sterownika – start Chromium i ładowanie strony pod obciążeniem trwają dłużej niż 20 s.
     monkeypatch.setenv("NEXUS_CZAS_AKCJI_MS", "60000")
-    okno = Przegladarka(uuid.uuid4())
+    window = Browser(uuid.uuid4())
     try:
-        stan = okno.polecenie({"akcja": "otworz", "adres": "https://example.com"})
-        assert stan["tytul"]
-        assert stan["elementy"], "strona bez wykazu elementów jest dla modelu nieklikalna"
-        nazwa = stan["elementy"][0]["nazwa"]
-        po_kliknieciu = okno.polecenie({"akcja": "klik", "co": nazwa})
-        assert po_kliknieciu["adres"] != stan["adres"]
-        assert okno.polecenie({"akcja": "wstecz"})["adres"].startswith("https://example.com")
+        state = window.command({"action": "open", "address": "https://example.com"})
+        assert state["title"]
+        assert state["elements"], "strona bez wykazu elementów jest dla modelu nieklikalna"
+        name = state["elements"][0]["name"]
+        after_click = window.command({"action": "click", "target": name})
+        assert after_click["address"] != state["address"]
+        assert window.command({"action": "back"})["address"].startswith("https://example.com")
     finally:
-        okno.zamknij()
+        window.close()
 
 
 @pytest.mark.skipif(not KIT.is_dir(), reason="Web Kit nie jest zainstalowany")
-def test_katalog_zestawu_stron_ma_presety_i_motywy() -> None:
-    from nexus_agent.tools.web_kit import _lista_katalogow, _presety
+def test_site_kit_catalog_has_presets_and_themes() -> None:
+    from nexus_agent.tools.web_kit import _directory_list, _presets
 
-    assert len(_presety()) >= 5
-    assert len(_lista_katalogow(KIT / "themes")) >= 5
+    assert len(_presets()) >= 5
+    assert len(_directory_list(KIT / "themes")) >= 5
 
 
-class _SterownikPodstawiony:
+class _SubstitutedDriver:
     """Zastępuje okno Chromium: zlicza polecenia i zwraca stały stan strony."""
 
     def __init__(self) -> None:
-        self.polecenia: list[dict] = []
+        self.commands: list[dict] = []
 
-    def polecenie(self, dane: dict) -> dict:
-        self.polecenia.append(dane)
-        return {"adres": "https://example.com/", "tytul": "Przykład", "tekst": "treść", "elementy": []}
+    def command(self, data: dict) -> dict:
+        self.commands.append(data)
+        return {"address": "https://example.com/", "title": "Przykład", "text": "treść", "elements": []}
 
 
 @pytest.fixture
-def sterownik(monkeypatch: pytest.MonkeyPatch) -> _SterownikPodstawiony:
-    okno = _SterownikPodstawiony()
-    monkeypatch.setattr("nexus_agent.tools.browser.przegladarka", lambda: okno)
-    return okno
+def driver(monkeypatch: pytest.MonkeyPatch) -> _SubstitutedDriver:
+    window = _SubstitutedDriver()
+    monkeypatch.setattr("nexus_agent.tools.browser.browser", lambda: window)
+    return window
 
 
-def _wywolania() -> list[tuple[str, dict]]:
+def _call() -> list[tuple[str, dict]]:
     return [
-        ("browser_open", {"adres": "https://example.com"}),
-        ("browser_click", {"co": "Cennik"}),
-        ("browser_type", {"pole": "Szukaj", "tekst": "abc"}),
-        ("browser_scroll", {"ile": 400}),
+        ("browser_open", {"address": "https://example.com"}),
+        ("browser_click", {"target": "Cennik"}),
+        ("browser_type", {"field": "Szukaj", "text": "abc"}),
+        ("browser_scroll", {"amount": 400}),
         ("browser_back", {}),
     ]
 
 
-@pytest.mark.parametrize("nazwa", NARZEDZIA_PRZEGLADARKI)
-def test_gosc_dostaje_odmowe_bez_uruchamiania_przegladarki(
-    harness, sterownik: _SterownikPodstawiony, nazwa: str
-) -> None:
+@pytest.mark.parametrize("name", BROWSER_TOOLS)
+def test_guest_is_denied_without_starting_browser(harness, driver: _SubstitutedDriver, name: str) -> None:
     ctx = harness.context()
-    ctx.gosc = True
-    argumenty = dict(_wywolania())[nazwa]
-    narzedzie = registry.get(nazwa)
-    wynik: ToolResult = narzedzie.handler(ctx, narzedzie.parse(argumenty))
-    assert wynik.data == {"kod": "gosc", "blad": KOMUNIKAT_GOSC, "plany": CEL_PLANOW}
-    assert wynik.summary == KOMUNIKAT_GOSC
-    assert sterownik.polecenia == [], "gość nie może uruchomić sterownika ani Chromium"
+    ctx.guest = True
+    arguments = dict(_call())[name]
+    tool = registry.get(name)
+    result: ToolResult = tool.handler(ctx, tool.parse(arguments))
+    assert result.data == {"kod": "gosc", "blad": GUEST_MESSAGE, "plany": PLAN_TARGET}
+    assert result.summary == GUEST_MESSAGE
+    assert driver.commands == [], "gość nie może uruchomić sterownika ani Chromium"
 
 
-def test_komunikat_gosca_wzywa_do_planow_i_nie_zdradza_dostawcy() -> None:
-    assert "planach z subskrypcją" in KOMUNIKAT_GOSC
-    assert "„Twój plan”" in KOMUNIKAT_GOSC
-    assert CEL_PLANOW == "/m/plan"
-    male = KOMUNIKAT_GOSC.lower()
-    assert not {"claude", "anthropic", "chromium"} & set(male.replace("–", " ").split())
+def test_guest_message_points_to_plans_and_hides_provider() -> None:
+    assert "planach z subskrypcją" in GUEST_MESSAGE
+    assert "„Twój plan”" in GUEST_MESSAGE
+    assert PLAN_TARGET == "/m/plan"
+    small = GUEST_MESSAGE.lower()
+    assert not {"claude", "anthropic", "chromium"} & set(small.replace("–", " ").split())
 
 
-@pytest.mark.parametrize("nazwa", NARZEDZIA_PRZEGLADARKI)
-def test_uzytkownik_z_planem_dziala_jak_dotad(harness, sterownik: _SterownikPodstawiony, nazwa: str) -> None:
+@pytest.mark.parametrize("name", BROWSER_TOOLS)
+def test_user_with_plan_works_as_before(harness, driver: _SubstitutedDriver, name: str) -> None:
     ctx = harness.context()
-    assert ctx.gosc is False
-    argumenty = dict(_wywolania())[nazwa]
-    narzedzie = registry.get(nazwa)
-    wynik = narzedzie.handler(ctx, narzedzie.parse(argumenty))
-    assert len(sterownik.polecenia) == 1
-    assert wynik.data["adres"] == "https://example.com/"
-    assert "kod" not in wynik.data
+    assert ctx.guest is False
+    arguments = dict(_call())[name]
+    tool = registry.get(name)
+    result = tool.handler(ctx, tool.parse(arguments))
+    assert len(driver.commands) == 1
+    assert result.data["address"] == "https://example.com/"
+    assert "kod" not in result.data
 
 
-def test_podpowiedz_dla_goscia_nie_obiecuje_okna_przegladarki() -> None:
+def test_guest_hint_does_not_promise_browser_window() -> None:
     from nexus_agent.engine.prompt import system_prompt
 
-    zwykla = system_prompt(True, True, 3)
-    gosc = system_prompt(True, True, 3, gosc=True)
-    assert "Masz otwarte okno przeglądarki" in zwykla
-    assert "Masz otwarte okno przeglądarki" not in gosc
-    assert "planach z subskrypcją" in gosc
-    assert "„Twój plan”" in gosc
-    assert "WebFetch" in gosc
-    bez_sieci = system_prompt(True, False, 3, gosc=True)
-    assert "WebFetch" not in bez_sieci and "web_fetch_page" in bez_sieci
-    assert "{odczyt}" not in gosc + bez_sieci
+    plain = system_prompt(True, True, 3)
+    guest = system_prompt(True, True, 3, guest=True)
+    assert "Masz otwarte okno przeglądarki" in plain
+    assert "Masz otwarte okno przeglądarki" not in guest
+    assert "planach z subskrypcją" in guest
+    assert "„Twój plan”" in guest
+    assert "WebFetch" in guest
+    without_network = system_prompt(True, False, 3, guest=True)
+    assert "WebFetch" not in without_network and "web_fetch_page" in without_network
+    assert "{odczyt}" not in guest + without_network
 
 
-def test_runner_przekazuje_flage_goscia_do_serwera_mcp(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    from nexus_agent.engine.runner import RunOptions, build_command, mcp_config, srodowisko_mcp
+def test_runner_passes_guest_flag_to_mcp_server(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     from nexus_agent.config import Settings
+    from nexus_agent.engine.runner import RunOptions, build_command, mcp_config, mcp_environment
 
     ids = (uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
     monkeypatch.delenv("NEXUS_KONTO_PROBNE", raising=False)
-    zwykle = next(iter(mcp_config(*ids)["mcpServers"].values()))["env"]
-    gosc = next(iter(mcp_config(*ids, gosc=True)["mcpServers"].values()))["env"]
-    assert "NEXUS_KONTO_PROBNE" not in zwykle
-    assert gosc["NEXUS_KONTO_PROBNE"] == "1"
-    assert srodowisko_mcp(*ids, gosc=True)["NEXUS_KONTO_PROBNE"] == "1"
+    usually = next(iter(mcp_config(*ids)["mcpServers"].values()))["env"]
+    guest = next(iter(mcp_config(*ids, guest=True)["mcpServers"].values()))["env"]
+    assert "NEXUS_KONTO_PROBNE" not in usually
+    assert guest["NEXUS_KONTO_PROBNE"] == "1"
+    assert mcp_environment(*ids, guest=True)["NEXUS_KONTO_PROBNE"] == "1"
     # Wartość odziedziczona z procesu serwera nie może udawać gościa ani go ukrywać.
     monkeypatch.setenv("NEXUS_KONTO_PROBNE", "1")
-    assert "NEXUS_KONTO_PROBNE" not in srodowisko_mcp(*ids)
+    assert "NEXUS_KONTO_PROBNE" not in mcp_environment(*ids)
     # Podpowiedź systemowa w poleceniu CLI też zależy od gościa.
-    polecenie = build_command(Settings(), tmp_path / "mcp.json", "abc", False, options=RunOptions(gosc=True))
-    instrukcja = Path(polecenie[polecenie.index("--system-prompt-file") + 1]).read_text(encoding="utf-8")
-    assert "Masz otwarte okno przeglądarki" not in instrukcja
+    command = build_command(Settings(), tmp_path / "mcp.json", "abc", False, options=RunOptions(guest=True))
+    instructions = Path(command[command.index("--system-prompt-file") + 1]).read_text(encoding="utf-8")
+    assert "Masz otwarte okno przeglądarki" not in instructions
 
 
-@pytest.mark.parametrize(("wartosc", "oczekiwane"), [("1", True), ("", False), ("0", False)])
-def test_serwer_mcp_wypelnia_kontekst_narzedzia_flaga_goscia(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, wartosc: str, oczekiwane: bool
+@pytest.mark.parametrize(("value", "expected"), [("1", True), ("", False), ("0", False)])
+def test_mcp_server_fills_tool_context_with_guest_flag(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str, expected: bool
 ) -> None:
     import asyncio
 
@@ -209,16 +204,16 @@ def test_serwer_mcp_wypelnia_kontekst_narzedzia_flaga_goscia(
 
     monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
     monkeypatch.setenv("NEXUS_OWNER_ID", str(uuid.uuid4()))
-    monkeypatch.setenv("NEXUS_KONTO_PROBNE", wartosc)
+    monkeypatch.setenv("NEXUS_KONTO_PROBNE", value)
     monkeypatch.setenv("NEXUS_WORK_DIR", str(tmp_path / "praca"))
     monkeypatch.delenv("NEXUS_CONVERSATION_ID", raising=False)
     server.get_settings.cache_clear()
     try:
-        serwer = server.ToolServer()
-        petla = asyncio.new_event_loop()
+        tool_server = server.ToolServer()
+        loop = asyncio.new_event_loop()
         try:
-            assert serwer._context(petla, "browser_open").gosc is oczekiwane
+            assert tool_server._context(loop, "browser_open").guest is expected
         finally:
-            petla.close()
+            loop.close()
     finally:
         server.get_settings.cache_clear()

@@ -25,45 +25,45 @@ from nexus_agent.storage import FileStorage
 logger = logging.getLogger("nexus_agent.engine.incognito")
 
 #: Tytuł rozmowy incognito poza samą rozmową (zadania w toku, powiadomienia push).
-TYTUL_ZASTEPCZY = "Rozmowa incognito"
+PLACEHOLDER_TITLE = "Rozmowa incognito"
 #: Narzędzia agenta zapisujące do bazy wiedzy konta; w rozmowie incognito odmawiają.
-NARZEDZIA_ZAPISU_WIEDZY = frozenset({"index_documents", "knowledge_save"})
-ODMOWA_WIEDZY = (
+KNOWLEDGE_WRITE_TOOLS = frozenset({"index_documents", "knowledge_save"})
+KNOWLEDGE_REFUSAL = (
     "Rozmowa incognito nie zapisuje niczego w bazie wiedzy. Jeśli użytkownik chce zachować materiał, "
     "niech zrobi to w zwykłej rozmowie."
 )
-AKTYWNE = ("queued", "running")
+ACTIVE = ("queued", "running")
 
 
-def zapis_do_wiedzy(narzedzie: str, argumenty: Mapping[str, Any] | None) -> bool:
+def write_to_knowledge(tool: str, arguments: Mapping[str, Any] | None) -> bool:
     """Czy wywołanie narzędzia dopisuje coś do bazy wiedzy konta."""
-    if narzedzie in NARZEDZIA_ZAPISU_WIEDZY:
+    if tool in KNOWLEDGE_WRITE_TOOLS:
         return True
-    return narzedzie == "knowledge_notes" and str((argumenty or {}).get("action", "")) == "add"
+    return tool == "knowledge_notes" and str((arguments or {}).get("action", "")) == "add"
 
 
-def bez_incognito() -> Any:
+def without_incognito() -> Any:
     """Warunek SQL: plik nie należy do rozmowy incognito (pliki bez rozmowy przechodzą)."""
     return ~exists().where(Conversation.id == StoredFile.conversation_id, Conversation.incognito.is_(True))
 
 
-def tytul(rozmowa: Conversation) -> str:
+def title(conversation: Conversation) -> str:
     """Tytuł do pokazania poza rozmową: incognito nie ujawnia treści pierwszej wiadomości."""
-    return TYTUL_ZASTEPCZY if rozmowa.incognito else rozmowa.title
+    return PLACEHOLDER_TITLE if conversation.incognito else conversation.title
 
 
-def usun_zapis_sesji_cli(settings: Settings, session_id: str | None) -> None:
+def delete_cli_session_write(settings: Settings, session_id: str | None) -> None:
     """Kasuje zapis sesji CLI rozmowy (agent nie wznowi z niego zakończonej rozmowy)."""
     if not session_id:
         return
     # Runner ciągnie za sobą piaskownicę i klienta CLI; serwer narzędzi MCP importuje ten moduł
     # tylko dla reguły bazy wiedzy, więc import zostaje w miejscu użycia.
-    from nexus_agent.engine.runner import usun_zapis_sesji
+    from nexus_agent.engine.runner import delete_session_write
 
-    usun_zapis_sesji(settings.claude_profile_dir, session_id)
+    delete_session_write(settings.claude_profile_dir, session_id)
 
 
-async def usun_pliki_rozmowy(
+async def delete_conversation_files(
     database: Database, storage: FileStorage, conversation_id: uuid.UUID
 ) -> list[uuid.UUID]:
     """Kasuje pliki rozmowy z dysku i z bazy; zwraca te, które były w bazie wiedzy.
@@ -72,106 +72,106 @@ async def usun_pliki_rozmowy(
     usunięciu rozmowy jej pliki zostałyby bez rozmowy i wróciłyby do modułu Pliki.
     """
     async with database.session() as session:
-        pliki = (
+        files = (
             await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
         ).all()
-        for plik in pliki:
-            storage.delete(plik)
+        for file in files:
+            storage.delete(file)
         await session.execute(delete(StoredFile).where(StoredFile.conversation_id == conversation_id))
-    return [plik.id for plik in pliki if plik.indexed]
+    return [file.id for file in files if file.indexed]
 
 
-async def usun_rozmowe(settings: Settings, database: Database, conversation_id: uuid.UUID) -> bool:
+async def delete_conversation(settings: Settings, database: Database, conversation_id: uuid.UUID) -> bool:
     """Kasuje bezczynną rozmowę incognito: pliki, zapis sesji CLI i samą rozmowę.
 
     Warunek bezczynności sprawdza sam ``DELETE`` w tej samej transakcji co usunięcie wierszy plików:
     wiadomość wysłana tuż przed sprzątaniem cofa całość i rozmowa zostaje. Pliki z dysku i zapis
     sesji CLI znikają dopiero po zatwierdzeniu. Zwraca ``False``, gdy rozmowy nie skasowano.
     """
-    granica = _granica(settings)
+    boundary = _boundary(settings)
     async with database.sessions() as session:
-        rozmowa = await session.get(Conversation, conversation_id)
-        if rozmowa is None or not rozmowa.incognito:
+        conversation = await session.get(Conversation, conversation_id)
+        if conversation is None or not conversation.incognito:
             return False
-        pliki = (
+        files = (
             await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
         ).all()
         await session.execute(delete(StoredFile).where(StoredFile.conversation_id == conversation_id))
-        wynik = await session.execute(
+        result = await session.execute(
             delete(Conversation).where(
                 Conversation.id == conversation_id,
                 Conversation.incognito.is_(True),
-                *_bez_aktywnosci(granica),
+                *_without_activity(boundary),
             )
         )
-        if not wynik.rowcount:
+        if not result.rowcount:
             await session.rollback()
             return False
         await session.commit()
-    magazyn = FileStorage(settings.files_dir)
-    for plik in pliki:
-        magazyn.delete(plik)
-    await asyncio.to_thread(usun_zapis_sesji_cli, settings, rozmowa.claude_session_id)
-    indeksowane = [plik.id for plik in pliki if plik.indexed]
-    if indeksowane:
-        await asyncio.to_thread(_usun_z_wiedzy, settings, indeksowane)
+    store = FileStorage(settings.files_dir)
+    for file in files:
+        store.delete(file)
+    await asyncio.to_thread(delete_cli_session_write, settings, conversation.claude_session_id)
+    indexed = [file.id for file in files if file.indexed]
+    if indexed:
+        await asyncio.to_thread(_delete_from_knowledge, settings, indexed)
     return True
 
 
-def _usun_z_wiedzy(settings: Settings, pliki: list[uuid.UUID]) -> None:
+def _delete_from_knowledge(settings: Settings, files: list[uuid.UUID]) -> None:
     """Fragmenty plików w bazie wiedzy (narzędzia odmawiają indeksu, ale plik mógł przyjść z zewnątrz)."""
     from nexus_agent.knowledge import KnowledgeBase
 
     try:
-        baza = KnowledgeBase(
+        database = KnowledgeBase(
             settings.qdrant_url,
             settings.qdrant_collection,
             settings.embedding_model,
             settings.cache_dir / "fastembed",
         )
-        for plik in pliki:
-            baza.delete(plik)
+        for file in files:
+            database.delete(file)
     except Exception:  # noqa: BLE001 - niedostępna baza wiedzy nie wstrzymuje sprzątania
         logger.exception("Nie udało się usunąć z bazy wiedzy plików rozmowy incognito")
 
 
-def _granica(settings: Settings) -> datetime:
+def _boundary(settings: Settings) -> datetime:
     return utcnow() - timedelta(minutes=max(1, settings.incognito_idle_min))
 
 
-def _bez_aktywnosci(granica: datetime) -> list[Any]:
+def _without_activity(boundary: datetime) -> list[Any]:
     """Warunki SQL bezczynnej rozmowy: bez wiadomości, bez zadania w toku i bez świeżo zakończonego.
 
     Ostatnia aktywność to późniejsza z chwil: ostatnia wiadomość (``updated_at``) i koniec
     ostatniego zadania — długie zadanie nie przesuwa ``updated_at``, a jego wynik nie może
     zniknąć w chwili, gdy przyszedł.
     """
-    zadania = select(Run.id).where(Run.conversation_id == Conversation.id)
+    tasks = select(Run.id).where(Run.conversation_id == Conversation.id)
     return [
-        Conversation.updated_at < granica,
-        ~zadania.where(Run.status.in_(AKTYWNE)).exists(),
-        ~zadania.where(Run.finished_at >= granica).exists(),
+        Conversation.updated_at < boundary,
+        ~tasks.where(Run.status.in_(ACTIVE)).exists(),
+        ~tasks.where(Run.finished_at >= boundary).exists(),
     ]
 
 
-async def bezczynne(settings: Settings, database: Database) -> list[uuid.UUID]:
+async def idle(settings: Settings, database: Database) -> list[uuid.UUID]:
     """Bezczynne rozmowy incognito wszystkich kont (najwyżej 500 na krok)."""
     async with database.session() as session:
-        wiersze = await session.scalars(
+        rows = await session.scalars(
             select(Conversation.id)
-            .where(Conversation.incognito.is_(True), *_bez_aktywnosci(_granica(settings)))
+            .where(Conversation.incognito.is_(True), *_without_activity(_boundary(settings)))
             .limit(500)
         )
-        return list(wiersze.all())
+        return list(rows.all())
 
 
-async def sprzataj_bezczynne(settings: Settings, database: Database) -> int:
+async def cleanup_idle(settings: Settings, database: Database) -> int:
     """Kasuje bezczynne rozmowy incognito wszystkich kont; zwraca liczbę usuniętych."""
-    usuniete = 0
-    for conversation_id in await bezczynne(settings, database):
+    deleted = 0
+    for conversation_id in await idle(settings, database):
         try:
-            if await usun_rozmowe(settings, database, conversation_id):
-                usuniete += 1
+            if await delete_conversation(settings, database, conversation_id):
+                deleted += 1
         except Exception:  # noqa: BLE001 - jedna rozmowa nie wstrzymuje pozostałych
             logger.exception("Błąd kasowania rozmowy incognito %s", conversation_id)
-    return usuniete
+    return deleted

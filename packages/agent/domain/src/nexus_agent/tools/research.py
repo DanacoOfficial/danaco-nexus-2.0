@@ -19,18 +19,18 @@ from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult
 from nexus_agent.tools.documents_index import knowledge_base
 
 
-async def _wpis_konta[W: (KnowledgeSource, KnowledgeNote)](
-    session: Any, model: type[W], identyfikator: str, wlasciciel: uuid.UUID
+async def _account_entry[W: (KnowledgeSource, KnowledgeNote)](
+    session: Any, model: type[W], identifier: str, owner: uuid.UUID
 ) -> W | None:
     """Źródło albo notatka — wyłącznie z kolekcji konta, dla którego pracuje agent.
 
     Bez tej kontroli agent dowolnego konta czytał cudze źródła i notatki po samym numerze.
     """
-    wpis = await session.get(model, store._uuid(identyfikator) or uuid.UUID(int=0))
-    if wpis is None:
+    entry = await session.get(model, store._uuid(identifier) or uuid.UUID(int=0))
+    if entry is None:
         return None
-    kolekcja = await session.get(KnowledgeCollection, wpis.collection_id)
-    return wpis if kolekcja is not None and kolekcja.owner_id == wlasciciel else None
+    collection = await session.get(KnowledgeCollection, entry.collection_id)
+    return entry if collection is not None and collection.owner_id == owner else None
 
 
 def _with_database[T](ctx: ToolContext, action: Callable[[Database], Awaitable[T]]) -> T:
@@ -322,7 +322,7 @@ def knowledge_notes(ctx: ToolContext, args: KnowledgeNotesInput) -> ToolResult:
         async def add(database: Database) -> dict[str, Any]:
             if source_id is not None:
                 async with database.session() as session:
-                    if await _wpis_konta(session, KnowledgeSource, str(source_id), ctx.owner_id) is None:
+                    if await _account_entry(session, KnowledgeSource, str(source_id), ctx.owner_id) is None:
                         raise ToolError(f"Nie znaleziono źródła {args.source_id}.")
             collection = await store.resolve_collection(database, args.collection or None, owner=ctx.owner_id)
             assert collection is not None
@@ -360,8 +360,8 @@ def knowledge_notes(ctx: ToolContext, args: KnowledgeNotesInput) -> ToolResult:
         if args.query.strip():
             # `%` i `_` są w LIKE znakami wieloznacznymi — zasłaniamy je, żeby zapytanie
             # „50%” nie oddawało wszystkich notatek.
-            szukane = args.query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            pattern = f"%{szukane}%"
+            searched = args.query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            pattern = f"%{searched}%"
             statement = statement.where(
                 or_(
                     KnowledgeNote.title.ilike(pattern, escape="\\"),
@@ -400,7 +400,7 @@ def knowledge_read(ctx: ToolContext, args: KnowledgeReadInput) -> ToolResult:
     async def action(database: Database) -> tuple[dict[str, Any], str]:
         async with database.session() as session:
             if args.source_id:
-                source = await _wpis_konta(session, KnowledgeSource, args.source_id, ctx.owner_id)
+                source = await _account_entry(session, KnowledgeSource, args.source_id, ctx.owner_id)
                 if source is None:
                     raise ToolError(f"Nie znaleziono źródła {args.source_id}.")
                 data = store.source_payload(source)
@@ -415,7 +415,7 @@ def knowledge_read(ctx: ToolContext, args: KnowledgeReadInput) -> ToolResult:
                 )
                 return data, f"Źródło: {source.title[:80]}"
             if args.note_id:
-                note = await _wpis_konta(session, KnowledgeNote, args.note_id, ctx.owner_id)
+                note = await _account_entry(session, KnowledgeNote, args.note_id, ctx.owner_id)
                 if note is None:
                     raise ToolError(f"Nie znaleziono notatki {args.note_id}.")
                 return store.note_payload(note), f"Notatka: {note.title[:80]}"

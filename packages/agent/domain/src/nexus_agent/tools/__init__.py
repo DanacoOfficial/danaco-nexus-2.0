@@ -22,7 +22,7 @@ for _info in sorted(pkgutil.iter_modules(__path__), key=lambda item: item.name):
 #: nie ma. Te poniżej zostają wyłącznie dla
 #: tych, którzy wołają je wprost: moduł „Obrazy” (tło, gumka, powiększanie), moduł „Tłumacz”
 #: i pokaz dla gości (``nexus.demo.scenariusze``).
-UKRYTE_PRZED_AGENTEM = frozenset(
+HIDDEN_FROM_AGENT = frozenset(
     {
         "change_background",
         "convert_documents",
@@ -40,6 +40,6 @@ UKRYTE_PRZED_AGENTEM = frozenset(
         "write_document",
     }
 )
-registry.ukryj_przed_agentem(UKRYTE_PRZED_AGENTEM)
+registry.hide_from_agent(HIDDEN_FROM_AGENT)
 
 __all__ = ["UKRYTE_PRZED_AGENTEM", "registry"]

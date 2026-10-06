@@ -7,8 +7,8 @@ import tempfile
 from pathlib import Path
 
 import pytest
-
 from support.harness import ToolHarness
+
 
 @pytest.fixture
 def harness(tmp_path: Path) -> ToolHarness:
@@ -51,10 +51,10 @@ PRODUCTION_ONLY_SETTINGS = (
 # Testy narzędzi, które sprawdzają zachowanie **po** kontroli piaskownicy (bubblewrap).
 # Na runnerze CI (bez bwrap i bez /danaco/programy) narzędzie odmawia wcześniej — „piaskownica
 # nie działa na tym serwerze” — i test nie ma czego sprawdzić. Na serwerze biegną w bramce wydań.
-WYMAGAJA_PIASKOWNICY = frozenset(
+REQUIRE_SANDBOX = frozenset(
     {
-        "tests/test_programy.py::test_cudza_albo_nieistniejaca_strona_to_blad",
-        "tests/test_programy.py::test_nieznany_projekt_to_blad",
+        "tests/integration/agent/test_programs.py::test_foreign_or_nonexistent_page_is_error",
+        "tests/integration/agent/test_programs.py::test_unknown_project_is_error",
     }
 )
 
@@ -62,31 +62,23 @@ WYMAGAJA_PIASKOWNICY = frozenset(
 # Pliki, których testy dzielą zasoby systemu (zakresy systemd terminala konta, gniazda przeglądarki):
 # przy `--dist loadgroup` każdy z nich idzie w całości do jednego procesu, reszta testów dzieli się
 # pojedynczo między wszystkie procesy.
-WSPOLNE_ZASOBY = frozenset(
-    {
-        "test_terminal_ws.py",
-        "test_kod_terminal.py",
-        "test_przegladarka_agenta.py",
-        "test_przegladarka_na_zywo.py",
-        "test_przegladarka_na_zywo_gosc.py",
-    }
-)
+SHARED_RESOURCES = frozenset({"test_agent_browser.py"})
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     for item in items:
-        if item.path.name in WSPOLNE_ZASOBY:
+        if item.path.name in SHARED_RESOURCES:
             item.add_marker(pytest.mark.xdist_group(item.path.stem))
-    if not any(item.nodeid in WYMAGAJA_PIASKOWNICY for item in items):
+    if not any(item.nodeid in REQUIRE_SANDBOX for item in items):
         return
     from nexus_agent.sandbox import bwrap
 
-    if bwrap.dostepna():
+    if bwrap.available():
         return
-    pomin = pytest.mark.skip(reason="Piaskownica (bwrap) niedostępna — test biegnie w bramce wydań")
+    skip = pytest.mark.skip(reason="Piaskownica (bwrap) niedostępna — test biegnie w bramce wydań")
     for item in items:
-        if item.nodeid in WYMAGAJA_PIASKOWNICY:
-            item.add_marker(pomin)
+        if item.nodeid in REQUIRE_SANDBOX:
+            item.add_marker(skip)
 
 
 @pytest.fixture(autouse=True)

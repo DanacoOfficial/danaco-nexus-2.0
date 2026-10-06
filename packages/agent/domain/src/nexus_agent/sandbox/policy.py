@@ -23,7 +23,7 @@ def sandbox_active(settings: Settings) -> bool:
     """Czy proces ma wystartować w piaskownicy (ustawienie i sprawność ``bwrap``)."""
     if not settings.sandbox_enabled:
         return False
-    if not bwrap.dostepna():
+    if not bwrap.available():
         logger.warning(
             "Piaskownica agenta wyłączona: bwrap nie działa. Agent i terminal Kod kont klientów "
             "odmawiają pracy, właściciel instalacji pracuje bez piaskownicy i widzi pliki serwera — "

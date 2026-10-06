@@ -19,7 +19,6 @@ import uuid
 from pathlib import Path
 
 import pytest
-
 from nexus_agent.sandbox import mcp_bridge
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="gniazda uniksowe")
@@ -27,7 +26,7 @@ pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="gniazda uniksow
 NODE = shutil.which("node")
 
 
-def _srodowisko(tmp_path: Path) -> dict[str, str]:
+def _environment(tmp_path: Path) -> dict[str, str]:
     return {
         **os.environ,
         "NEXUS_DATABASE_URL": f"sqlite+aiosqlite:///{(tmp_path / 'most.db').as_posix()}",
@@ -39,62 +38,62 @@ def _srodowisko(tmp_path: Path) -> dict[str, str]:
 
 
 @pytest.mark.asyncio
-async def test_most_stawia_gniazdo_poza_katalogiem_zadania(tmp_path: Path) -> None:
+async def test_bridge_places_socket_outside_task_directory(tmp_path: Path) -> None:
     run_dir = tmp_path / "bieg"
     run_dir.mkdir()
-    most = mcp_bridge.MostMcp(run_dir, _srodowisko(tmp_path))
-    await most.start()
+    bridge = mcp_bridge.McpBridge(run_dir, _environment(tmp_path))
+    await bridge.start()
     try:
-        assert most.przelotka == run_dir / mcp_bridge.NAZWA_PRZELOTKI
-        assert most.przelotka.read_text(encoding="utf-8") == mcp_bridge.PRZELOTKA
-        assert most.gniazdo.exists()
+        assert bridge.passthrough == run_dir / mcp_bridge.PASSTHROUGHS_NAME
+        assert bridge.passthrough.read_text(encoding="utf-8") == mcp_bridge.PASSTHROUGH
+        assert bridge.sock.exists()
         # Gniazdo leży poza katalogiem zadania: ścieżka `sun_path` ma ~108 bajtów, a katalog
         # zadania bywa głęboki. Do piaskownicy wchodzi jako osobne montowanie.
-        assert run_dir not in most.gniazdo.parents
-        assert most.katalog_gniazda.parent == mcp_bridge.KATALOG_GNIAZD
-        assert oct(most.gniazdo.stat().st_mode)[-3:] == "600"
+        assert run_dir not in bridge.sock.parents
+        assert bridge.socket_directory.parent == mcp_bridge.SOCKETS_DIRECTORY
+        assert oct(bridge.sock.stat().st_mode)[-3:] == "600"
     finally:
-        await most.zamknij()
-    assert not most.katalog_gniazda.exists()
+        await bridge.close()
+    assert not bridge.socket_directory.exists()
 
 
-def test_konfiguracja_wskazuje_przelotke_a_nie_serwer(tmp_path: Path) -> None:
+def test_config_points_to_passthrough_not_server(tmp_path: Path) -> None:
     run_dir = tmp_path / "bieg"
     run_dir.mkdir()
-    most = mcp_bridge.MostMcp(run_dir, {})
-    config = mcp_bridge.konfiguracja_przez_most(most, "/usr/bin/node", "nexus")
-    serwer = config["mcpServers"]["nexus"]  # type: ignore[index]
-    assert serwer["command"] == "/usr/bin/node"
-    assert serwer["args"] == [str(most.przelotka), str(most.gniazdo)]
+    bridge = mcp_bridge.McpBridge(run_dir, {})
+    config = mcp_bridge.config_via_bridge(bridge, "/usr/bin/node", "nexus")
+    server = config["mcpServers"]["nexus"]  # type: ignore[index]
+    assert server["command"] == "/usr/bin/node"
+    assert server["args"] == [str(bridge.passthrough), str(bridge.sock)]
     # Przelotka nie dostaje żadnej zmiennej: konfiguracja Nexusa zostaje po stronie serwera.
-    assert serwer["env"] == {}
-    assert serwer["type"] == "stdio"
-    shutil.rmtree(most.katalog_gniazda, ignore_errors=True)
+    assert server["env"] == {}
+    assert server["type"] == "stdio"
+    shutil.rmtree(bridge.socket_directory, ignore_errors=True)
 
 
 @pytest.mark.skipif(NODE is None, reason="przelotka wymaga Node")
 @pytest.mark.asyncio
-async def test_narzedzia_dochodza_przez_most(tmp_path: Path) -> None:
+async def test_tools_arrive_through_bridge(tmp_path: Path) -> None:
     from mcp import ClientSession
     from mcp.client.stdio import StdioServerParameters, stdio_client
 
     run_dir = tmp_path / "bieg"
     run_dir.mkdir()
-    most = mcp_bridge.MostMcp(run_dir, _srodowisko(tmp_path))
-    await most.start()
+    bridge = mcp_bridge.McpBridge(run_dir, _environment(tmp_path))
+    await bridge.start()
     try:
-        serwer = mcp_bridge.konfiguracja_przez_most(most, NODE, "nexus")["mcpServers"]["nexus"]  # type: ignore[index]
+        server = mcp_bridge.config_via_bridge(bridge, NODE, "nexus")["mcpServers"]["nexus"]  # type: ignore[index]
         parametry = StdioServerParameters(
-            command=serwer["command"], args=serwer["args"], env=dict(os.environ)
+            command=server["command"], args=server["args"], env=dict(os.environ)
         )
-        async with stdio_client(parametry) as (czytaj, pisz):
-            async with ClientSession(czytaj, pisz) as sesja:
-                await sesja.initialize()
-                narzedzia = await sesja.list_tools()
-        nazwy = {narzedzie.name for narzedzie in narzedzia.tools}
-        assert nazwy, "most nie przepuścił wykazu narzędzi"
-        assert "run_program" in nazwy
-        assert "write_document" not in nazwy, "ukryte narzędzia nie przechodzą przez most"
+        async with stdio_client(parametry) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                tools = await session.list_tools()
+        names = {tool.name for tool in tools.tools}
+        assert names, "most nie przepuścił wykazu narzędzi"
+        assert "run_program" in names
+        assert "write_document" not in names, "ukryte narzędzia nie przechodzą przez most"
     finally:
-        await most.zamknij()
-    assert not most.katalog_gniazda.exists()
+        await bridge.close()
+    assert not bridge.socket_directory.exists()

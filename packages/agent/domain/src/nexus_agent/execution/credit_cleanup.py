@@ -10,7 +10,7 @@ from sqlalchemy import select, update
 from nexus_agent.account_services import CreditAccounting
 from nexus_agent.config import Settings
 from nexus_agent.db import Conversation, Database, Run, utcnow
-from nexus_agent.engine.runner import usun_zapis_sesji
+from nexus_agent.engine.runner import delete_session_write
 
 
 async def release_sessions_without_credits(
@@ -27,7 +27,7 @@ async def release_sessions_without_credits(
         stopped = (
             await session.execute(
                 select(Run.id, Run.conversation_id, Run.finished_at).where(
-                    Run.powod_konca == "kredyty", Run.finished_at < cutoff
+                    Run.end_reason == "kredyty", Run.finished_at < cutoff
                 )
             )
         ).all()
@@ -38,7 +38,7 @@ async def release_sessions_without_credits(
             outcome = "kredyty_sesja_usunieta"
             deleted += 1
         async with database.session() as session:
-            await session.execute(update(Run).where(Run.id == run_id).values(powod_konca=outcome))
+            await session.execute(update(Run).where(Run.id == run_id).values(end_reason=outcome))
     return deleted
 
 
@@ -53,7 +53,9 @@ async def _session_abandoned(
     async with database.session() as session:
         conversation = await session.get(Conversation, conversation_id)
         continued = await session.scalar(
-            select(Run.id).where(Run.conversation_id == conversation_id, Run.created_at > finished_at).limit(1)
+            select(Run.id)
+            .where(Run.conversation_id == conversation_id, Run.created_at > finished_at)
+            .limit(1)
         )
     if conversation is None or continued is not None:
         return False
@@ -61,5 +63,5 @@ async def _session_abandoned(
     if await credits.balance(account) >= max(1, credits.min_order_balance):
         return False
     if conversation.claude_session_id:
-        usun_zapis_sesji(settings.claude_profile_dir, conversation.claude_session_id)
+        delete_session_write(settings.claude_profile_dir, conversation.claude_session_id)
     return True

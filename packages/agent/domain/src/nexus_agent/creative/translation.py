@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 #: Jedyny tekst o awarii silnika tłumaczenia, jaki może trafić do klienta. Treść błędu
 #: (komunikat silnika, stderr, wyjątek systemowy) zostaje w dzienniku: bywa w niej nazwa
 #: narzędzia, ścieżka albo informacja o koncie usługodawcy.
-KOMUNIKAT_AWARII = "Tłumacz chwilowo nie może wykonać zlecenia. Spróbuj ponownie za chwilę."
+FAILURE_MESSAGE = "Tłumacz chwilowo nie może wykonać zlecenia. Spróbuj ponownie za chwilę."
 
 LANGUAGES: dict[str, str] = {
     "pl": "polski",
@@ -155,7 +155,7 @@ def parse_cli_output(stdout: str, expected: int) -> tuple[list[str], str]:
         raise TranslationError("Tłumacz zwrócił nieprawidłową odpowiedź.") from error
     if isinstance(envelope, dict) and envelope.get("is_error"):
         logger.warning("Tłumacz zgłosił błąd: %s", str(envelope.get("result", ""))[:300])
-        raise TranslationError(KOMUNIKAT_AWARII)
+        raise TranslationError(FAILURE_MESSAGE)
     payload: Any = envelope.get("structured_output") if isinstance(envelope, dict) else None
     if not isinstance(payload, dict):
         text = str(envelope.get("result", "")) if isinstance(envelope, dict) else ""
@@ -190,10 +190,10 @@ def _default_runner(timeout: int) -> CommandRunner:
             raise TranslationError(f"Tłumaczenie przekroczyło limit czasu {timeout} s.") from error
         except OSError as error:
             logger.warning("Nie można uruchomić silnika tłumaczenia: %s", error)
-            raise TranslationError(KOMUNIKAT_AWARII) from error
+            raise TranslationError(FAILURE_MESSAGE) from error
         if completed.returncode != 0 and not completed.stdout.strip():
             logger.warning("Silnik tłumaczenia zakończył się błędem: %s", completed.stderr.strip()[-500:])
-            raise TranslationError(KOMUNIKAT_AWARII)
+            raise TranslationError(FAILURE_MESSAGE)
         return completed.stdout
 
     return run
@@ -222,7 +222,7 @@ class ClaudeTranslator:
         self.detected = ""
 
     def command(self, prompt: str) -> list[str]:
-        from nexus_agent.engine.runner import BEZ_USTAWIEN_Z_PLIKOW
+        from nexus_agent.engine.runner import WITHOUT_SETTINGS_FROM_FILE
 
         settings = self.settings
         return [
@@ -238,7 +238,7 @@ class ClaudeTranslator:
             "--tools",
             "",
             "--strict-mcp-config",
-            *BEZ_USTAWIEN_Z_PLIKOW,
+            *WITHOUT_SETTINGS_FROM_FILE,
             "--no-session-persistence",
             "--json-schema",
             json.dumps(RESPONSE_SCHEMA),
@@ -562,9 +562,7 @@ def translate_pdf(source: Path, target: Path, translate: Translate) -> int:
         pages = [(page, pdf_blocks(page)) for page in document]
         segments = [block["text"] for _, blocks in pages for block in blocks]
         if not segments:
-            raise TranslationError(
-                "PDF nie zawiera tekstu cyfrowego (to skan?) – najpierw wykonaj OCR."
-            )
+            raise TranslationError("PDF nie zawiera tekstu cyfrowego (to skan?) – najpierw wykonaj OCR.")
         translations = iter(translate(segments))
         for page, blocks in pages:
             if not blocks:
