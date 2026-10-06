@@ -61,15 +61,94 @@ function ToastButton() {
   );
 }
 
-function Gallery() {
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>("all");
+function ButtonsSection({
+  onOpenDialog,
+  onOpenSheet,
+}: {
+  onOpenDialog: () => void;
+  onOpenSheet: () => void;
+}) {
+  return (
+    <section className="gallery__section" aria-label="Przyciski">
+      <div className="gallery__row">
+        <Button>Zapisz</Button>
+        <Button variant="secondary">Anuluj</Button>
+        <Button variant="danger">Usuń</Button>
+        <Button variant="ai">Zapytaj asystenta</Button>
+        <Button loading loadingLabel="Zapisuję">
+          Zapisz
+        </Button>
+        <Button disabled disabledReason="Uzupełnij wymagane pola.">
+          Wyślij
+        </Button>
+      </div>
+      <div className="gallery__row">
+        <Button onClick={onOpenDialog}>Otwórz okno</Button>
+        <Button variant="secondary" onClick={onOpenSheet}>
+          Otwórz panel
+        </Button>
+        <ToastButton />
+      </div>
+    </section>
+  );
+}
+
+function FormSection() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [notifications, setNotifications] = useState(true);
   const [terms, setTerms] = useState(false);
+  return (
+    <section className="gallery__section" aria-label="Pola formularza">
+      <TextField label="Adres e-mail" type="email" value={email} onChange={setEmail} />
+      <PasswordField label="Hasło" value={password} onChange={setPassword} />
+      <OneTimeCodeField label="Kod weryfikacyjny" value={code} onChange={setCode} />
+      <Switch label="Powiadomienia e-mail" checked={notifications} onChange={setNotifications} />
+      <Checkbox label="Akceptuję regulamin" checked={terms} onChange={setTerms} />
+    </section>
+  );
+}
+
+function DataSection() {
+  const [tab, setTab] = useState<Tab>("all");
+  return (
+    <section className="gallery__section" aria-label="Dane">
+      <Tabs
+        label="Widok wiadomości"
+        items={[
+          { value: "all", label: "Wszystkie", count: 3 },
+          { value: "unread", label: "Nieprzeczytane" },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      <Table
+        label="Wiadomości"
+        columns={COLUMNS}
+        rows={tab === "all" ? MESSAGES : []}
+        rowId={(row) => row.id}
+        empty={
+          <EmptyState title="Brak wiadomości" description="Nowe wiadomości pojawią się tutaj." />
+        }
+      />
+      <div className="gallery__row">
+        <Avatar name="Anna Kowalska" />
+        <Badge tone="success">Aktywne</Badge>
+        <Badge tone="warning">Oczekuje</Badge>
+        <Badge tone="ai">Asystent</Badge>
+      </div>
+      <Progress value={0.6} label="Wysyłanie plików" valueText="60%" />
+      <Card header={<strong>Podsumowanie konta</strong>}>
+        <span>Masz trzy nowe wiadomości i jedno zaproszenie do kalendarza.</span>
+      </Card>
+    </section>
+  );
+}
+
+function Gallery() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [theme, setTheme] = useState("");
   const applyTheme = (value: string) => {
     setTheme(value);
@@ -91,77 +170,16 @@ function Gallery() {
         </Button>
       </header>
 
-      <section className="gallery__section" aria-label="Przyciski">
-        <div className="gallery__row">
-          <Button>Zapisz</Button>
-          <Button variant="secondary">Anuluj</Button>
-          <Button variant="danger">Usuń</Button>
-          <Button variant="ai">Zapytaj asystenta</Button>
-          <Button loading loadingLabel="Zapisuję">
-            Zapisz
-          </Button>
-          <Button disabled disabledReason="Uzupełnij wymagane pola.">
-            Wyślij
-          </Button>
-        </div>
-        <div className="gallery__row">
-          <Button
-            onClick={() => {
-              setDialogOpen(true);
-            }}
-          >
-            Otwórz okno
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setSheetOpen(true);
-            }}
-          >
-            Otwórz panel
-          </Button>
-          <ToastButton />
-        </div>
-      </section>
-
-      <section className="gallery__section" aria-label="Pola formularza">
-        <TextField label="Adres e-mail" type="email" value={email} onChange={setEmail} />
-        <PasswordField label="Hasło" value={password} onChange={setPassword} />
-        <OneTimeCodeField label="Kod weryfikacyjny" value={code} onChange={setCode} />
-        <Switch label="Powiadomienia e-mail" checked={notifications} onChange={setNotifications} />
-        <Checkbox label="Akceptuję regulamin" checked={terms} onChange={setTerms} />
-      </section>
-
-      <section className="gallery__section" aria-label="Dane">
-        <Tabs
-          label="Widok wiadomości"
-          items={[
-            { value: "all", label: "Wszystkie", count: 3 },
-            { value: "unread", label: "Nieprzeczytane" },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-        <Table
-          label="Wiadomości"
-          columns={COLUMNS}
-          rows={tab === "all" ? MESSAGES : []}
-          rowId={(row) => row.id}
-          empty={
-            <EmptyState title="Brak wiadomości" description="Nowe wiadomości pojawią się tutaj." />
-          }
-        />
-        <div className="gallery__row">
-          <Avatar name="Anna Kowalska" />
-          <Badge tone="success">Aktywne</Badge>
-          <Badge tone="warning">Oczekuje</Badge>
-          <Badge tone="ai">Asystent</Badge>
-        </div>
-        <Progress value={0.6} label="Wysyłanie plików" valueText="60%" />
-        <Card header={<strong>Podsumowanie konta</strong>}>
-          <span>Masz trzy nowe wiadomości i jedno zaproszenie do kalendarza.</span>
-        </Card>
-      </section>
+      <ButtonsSection
+        onOpenDialog={() => {
+          setDialogOpen(true);
+        }}
+        onOpenSheet={() => {
+          setSheetOpen(true);
+        }}
+      />
+      <FormSection />
+      <DataSection />
 
       <Dialog
         open={dialogOpen}

@@ -1,5 +1,6 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
+import { sizeRules } from "./eslint.rules.mjs";
 
 export default tseslint.config(
   { ignores: ["**/dist/", "coverage/", "packages/shell/src/theme-boot.js"] },
@@ -11,4 +12,5 @@ export default tseslint.config(
     },
   },
   { files: ["**/*.mjs"], ...tseslint.configs.disableTypeChecked },
+  ...sizeRules,
 );
