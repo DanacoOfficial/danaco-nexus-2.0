@@ -47,9 +47,8 @@ przeglądarki. Szczegóły decyzji są w ADR, a polecenia deweloperskie w `CLAUD
 ## 4. Wydania przeglądarki
 
 1. CI buduje warianty `*_official` (ThinLTO, PGO), podpisuje pakiety (Authenticode B3, notaryzacja B4) i liczy
-   SHA-256. Linux x64: potok `.github/workflows/release-linux.yml` (uruchamiany ręcznie, runner
-   własny `nexus-build`, zmienne `NEXUS_CHROMIUM_ROOT`, `NEXUS_CUP_KEY_VERSION` i sekret `NEXUS_CUP_PUBLIC_KEY`)
-   buduje pakiety deb i rpm `nexus-one` i przed publikacją instaluje deb w czystym kontenerze Debiana.
+   SHA-256. Linux x64: kolejno `apps/browser/scripts/{sync,apply-patches,build,verify-linux-package}.sh` na hoście budowy (zmienne `NEXUS_CHROMIUM_ROOT`, `NEXUS_CUP_KEY_VERSION` i sekret `NEXUS_CUP_PUBLIC_KEY`)
+   budują pakiety deb i rpm `nexus-one`; deb jest przed publikacją instalowany w czystym kontenerze Debiana.
 2. Katalog wydań (`catalog.json`, format w `update-server/internal/catalog`) otrzymuje wydanie w kanale
    `dev` → `beta` → `stable` z `rollout` 1–100. Zmianę wykonuje polecenie serwera aktualizacji, które waliduje
    katalog i zapisuje go atomowo:

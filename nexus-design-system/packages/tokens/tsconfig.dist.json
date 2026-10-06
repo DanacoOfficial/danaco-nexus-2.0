@@ -1,5 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "outDir": "dist/ts", "rootDir": "generated", "sourceMap": false },
-  "include": ["generated/tokens.ts"]
-}

@@ -1,26 +1,22 @@
-# Nexus One
+# nexus-browser
 
-Przeglądarka Danaco na Chromium 154 z kontem, synchronizacją, chmurą i agentem Danaco Nexus (ADR-0042, ADR-0049).
-Jedno repozytorium całego projektu (ADR-0052).
+Nexus One w Nexusie 2.0: przeglądarka na Chromium 154 (nakładka), serwer Sync, serwer aktualizacji i pakowanie. Repozytorium powstało jako kopia historii dawnego `nexus-one` (Nexus 1.0, który pozostaje bez zmian) i jest przebudowywane według `architektura-one.md` rozdz. 2. Wartości składnika w rejestrze platformy mają identyfikator `one`.
 
 | Katalog | Zawartość |
 |---|---|
-| `nexus-one-browser/` | nakładka na Chromium: łatki (`patches/series`), nadpisania, kod `//nexus` (WebUI, logowanie OIDC, panel asystenta), pakowanie, testy E2E |
-| `nexus-account/` | NestJS: serwer Sync Nexus One (`dist/sync-main.js`, tokeny Danaco Nexus) oraz implementacja referencyjna kont |
-| `nexus-cloud/`, `nexus-copilot/` | implementacje referencyjne chmury i bramy modeli (zastępowane przez API Nexusa, ADR-0042) |
-| `nexus-design-system/` | tokeny, motywy, komponenty Lit/React, znak „satelita” i assety marki |
-| `nexus-infra/` | serwer aktualizacji (Go), wdrożenie Sync na danaco-nexus, Compose, Helm, Terraform, Nginx |
-| `docs/` | research, architektura, ADR (`docs/adr/`, indeks w `DECISIONS.md`), bezpieczeństwo, wydajność, walidacja |
-| `scripts/` | bramki dokumentacji i skan bezpieczeństwa (`security-scan.sh`) |
+| `apps/browser/` | nakładka na Chromium: łatki (`patches/series`), nadpisania, kod `//nexus` (WebUI, logowanie OIDC, panel boczny), skrypty budowy, testy E2E; `third_party/nexus-design-system/` to czasowe źródło tokenów i marki do kroku `design.17` |
+| `apps/sync-server/` | serwer protokołu Chromium Sync (NestJS); wydzielenie samego trybu Sync w kroku `one.02` |
+| `apps/update-server/` | serwer aktualizacji Omaha 4 w Go |
+| `tools/packaging/` | pakowanie wydań Linux, Windows i Android |
+| `tools/scripts/` | skan bezpieczeństwa (`security-scan.sh`), bramki dokumentacji |
+| `deploy/` | wydanie i szablon jednostki serwera Sync |
+| `extensions/premium.json` | deklaracja punktów rozszerzeń Premium |
+| `docs/` | ADR, architektura, bezpieczeństwo, instrukcje; `docs/history/` zawiera notatki z czasów Nexusa 1.0 |
 
-Stan prac: `PROGRESS.md`, blokady: `BLOCKERS.md`. Środowisko, polecenia budowy i testów każdego komponentu:
-`CLAUDE.md` (sekcje „Środowisko” i „Polecenia per repozytorium”) oraz `docs/development/przewodnik-dewelopera.md`.
+Znacznik `nexus-account-specyfikacja` wskazuje ostatni stan z modułami kont, portalem, chmurą i bramą modeli sprzed przebudowy.
 
-Drzewo Chromium (`chromium/`), `depot_tools/` i `logs/` są poza gitem: drzewo pobiera
-`nexus-one-browser/scripts/sync.sh`, nakładkę nakłada `nexus-one-browser/scripts/apply-patches.sh`.
+## Praca
 
-## CI
-
-GitHub Actions (`.github/workflows/`): potok na komponent uruchamiany zmianami w jego katalogu (testy z
-Testcontainers, E2E portalu, budowa, lint, typy; obrazy skanowane Trivy przed publikacją w `ghcr.io/danacogroup`),
-`security` (semgrep, gitleaks) dla każdej zmiany oraz ręczne `release-linux` na runnerze własnym `nexus-build`.
+- Węzeł 26 i pnpm: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test`; Go dla `apps/update-server`: `go vet ./... && go test ./...`.
+- Bramka jakości: `nexus-releases gate` (profile `go`, `node`, `shell`, `free` z `nexus-release.toml`).
+- Drzewo Chromium (`chromium/`), `depot_tools/` i `logs/` są poza gitem: drzewo pobiera `apps/browser/scripts/sync.sh`, nakładkę nakłada `apps/browser/scripts/apply-patches.sh`.

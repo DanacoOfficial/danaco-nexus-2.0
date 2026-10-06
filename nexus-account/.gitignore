@@ -1,9 +1,0 @@
-node_modules/
-dist/
-coverage/
-test-results/
-playwright-report/
-*.tsbuildinfo
-.env
-packages/api-client/src/schema.ts
-portal/public/favicon.svg
