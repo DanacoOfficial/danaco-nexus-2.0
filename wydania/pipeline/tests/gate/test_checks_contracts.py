@@ -156,7 +156,7 @@ def contracts(tmp_path: Path) -> Path:
         schema = REGISTRY_SCHEMA if name == "app-registry.schema.json" else APP_SCHEMA
         (directory / name).write_text(schema, encoding="utf-8")
     (directory / "free-without-ai.json").write_text(
-        (Path(__file__).parents[4] / "contracts" / "free-without-ai.json").read_text(
+        (Path(__file__).parents[4] / "umowy" / "contracts" / "free-without-ai.json").read_text(
             encoding="utf-8"
         ),
         encoding="utf-8",
@@ -198,7 +198,7 @@ def test_missing_schema_is_warning(create_repository, run_checks, tmp_path: Path
     directory.mkdir()
     free_list = directory / "free-without-ai.json"
     free_list.write_bytes(
-        (Path(__file__).parents[4] / "contracts" / "free-without-ai.json").read_bytes()
+        (Path(__file__).parents[4] / "umowy" / "contracts" / "free-without-ai.json").read_bytes()
     )
     report = run_checks(create_repository({"app.manifest.json": "{}"}), 30, free_list=free_list)
     assert check_result(report, 30) == "green"

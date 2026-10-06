@@ -1,12 +1,12 @@
 """Reguły `nexus_events.acl` muszą być zgodne z generatorem instancji szyny z `apps/services`."""
 
 import pytest
-
-from nexus_events.acl import HASH_PLACEHOLDER, render_acl_lines, user_rules
-from nexus_events.registry import EventRegistry, default_registry
 from services.event_bus_acl import expected_entries, load_event_registry
 from services.registry import wczytaj_rejestr
 from services.valkey_acl import uzytkownicy
+
+from nexus_events.acl import HASH_PLACEHOLDER, render_acl_lines, user_rules
+from nexus_events.registry import EventRegistry, default_registry
 
 INSTANCES = {"production": "produkcja", "staging": "przedsionki"}
 

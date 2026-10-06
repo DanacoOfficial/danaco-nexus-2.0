@@ -59,7 +59,9 @@ def test_build_packages_rejects_incomplete_declaration(tmp_path: Path) -> None:
 def test_build_python_package_from_workspace_member(tmp_path: Path) -> None:
     out = tmp_path / "packages"
     out.mkdir()
-    entries = build_packages(ROOT, [{"ecosystem": "python", "path": "packages/events-python"}], out)
+    entries = build_packages(
+        ROOT / "umowy", [{"ecosystem": "python", "path": "packages/events-python"}], out
+    )
     assert entries[0]["name"] == "nexus-events"
     assert (tmp_path / "packages" / Path(entries[0]["file"]).name).is_file()
     assert [p.name for p in out.iterdir() if p.is_dir()] == []

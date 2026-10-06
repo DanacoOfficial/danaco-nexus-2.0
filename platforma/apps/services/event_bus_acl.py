@@ -25,7 +25,9 @@ from .valkey_acl import (
     uzytkownicy,
 )
 
-EVENT_REGISTRY_FILE = Path(__file__).resolve().parents[2] / "contracts" / "events" / "registry.json"
+EVENT_REGISTRY_FILE = (
+    Path(__file__).resolve().parents[3] / "umowy" / "contracts" / "events" / "registry.json"
+)
 # Nazwa instancji szyny → instancja Valkey z E13 (obsługiwane środowiska rejestru).
 INSTANCES = {"production": "produkcja", "staging": "przedsionki"}
 # Wartości pliku wartości instancji; kontrola na żywo porównuje z nimi `CONFIG GET maxmemory`.

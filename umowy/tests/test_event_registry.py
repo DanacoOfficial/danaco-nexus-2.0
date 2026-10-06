@@ -2,6 +2,8 @@ import copy
 import re
 
 import pytest
+from jsonschema import Draft202012Validator
+
 from contracts_helpers import (
     KONTRAKTY,
     ZDARZENIA,
@@ -11,7 +13,6 @@ from contracts_helpers import (
     wczytaj,
     wyjatek_dotyczy,
 )
-from jsonschema import Draft202012Validator
 
 REJESTR = wczytaj(ZDARZENIA / "registry.json")
 WPISY = {wpis["type"]: wpis for wpis in REJESTR["types"]}
@@ -112,7 +113,10 @@ def test_kazdy_typ_ma_konsumenta_z_listy_grup():
 
 def test_grupy_wskazuja_skladniki_z_rejestru_uslug():
     skladniki = {
-        s["id_kodu"] for s in wczytaj(KONTRAKTY.parent / "apps" / "services" / "components.json")
+        s["id_kodu"]
+        for s in wczytaj(
+            KONTRAKTY.parents[1] / "platforma" / "apps" / "services" / "components.json"
+        )
     }
     assert set(REJESTR["groups"].values()) <= skladniki
 

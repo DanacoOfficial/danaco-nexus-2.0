@@ -61,7 +61,7 @@ def test_render_bez_hasel_wymienia_brakujace_pliki(
 
 def test_render_sprawdz_kontrola_i_prawa_pliku(korzen: Path) -> None:
     _polecenie(korzen, "hasla", "przedsionki", "--wykonaj")
-    plik = korzen / "staging" / "shared" / "valkey" / "users.acl"
+    plik = korzen / "przedsionek" / "dane" / "valkey" / "users.acl"
     assert _polecenie(korzen, "render", "przedsionki", "--sprawdz") == 1
     assert _polecenie(korzen, "render", "przedsionki") == 0
     assert stat.S_IMODE(plik.stat().st_mode) == 0o640

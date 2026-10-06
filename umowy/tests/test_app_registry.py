@@ -1,9 +1,10 @@
 import copy
 
 import pytest
-from contracts_helpers import KONTRAKTY, wczytaj
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
+
+from contracts_helpers import KONTRAKTY, wczytaj
 
 SCHEMAT = wczytaj(KONTRAKTY / "app-registry.schema.json")
 PRZYKLAD = wczytaj(KONTRAKTY / "examples" / "apps.json")

@@ -56,8 +56,11 @@ def ci_workflows(context: Context) -> Outcome:
     files = _workflows(context)
     if not files:
         return Outcome.green("actionlint, zizmor", workflows=0)
+    # składnik w podkatalogu repozytorium: actionlint szuka konfiguracji w korzeniu gita, więc wskazujemy ją wprost
+    config = context.directory / ".github" / "actionlint.yaml"
+    options = ["-config-file", ".github/actionlint.yaml"] if config.is_file() else []
     commands = [
-        Command(["actionlint", *files]),
+        Command(["actionlint", *options, *files]),
         Command(["zizmor", "--offline", "--persona", "pedantic", WORKFLOWS_DIRECTORY]),
     ]
     return execute(context, "actionlint, zizmor", commands, workflows=len(files))

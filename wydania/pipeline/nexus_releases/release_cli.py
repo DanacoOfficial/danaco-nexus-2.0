@@ -14,11 +14,11 @@ from .events import ReleaseLog
 from .github import GhCommandClient
 from .intake import IntakeSettings, accept_all, accept_one, default_checks, describe
 
-PROJECT_ROOT = Path("/danaco-projects/nexus-home")
+PROJECT_ROOT = Path("/danaco-projects/danaco-nexus-2.0")
 SECRETS_DIRECTORY = Path("/etc/danaco/nexus-home/pipeline")
-DEFAULT_RELEASES = PROJECT_ROOT / "releases"
-DEFAULT_LOCKS = PROJECT_ROOT / "pipeline" / "locks"
-DEFAULT_PUBLISHED = PROJECT_ROOT / "registries" / "published.jsonl"
+DEFAULT_RELEASES = PROJECT_ROOT / "materialy" / "potok" / "wydania"
+DEFAULT_LOCKS = PROJECT_ROOT / "materialy" / "potok" / "locks"
+DEFAULT_PUBLISHED = PROJECT_ROOT / "materialy" / "potok" / "rejestry" / "published.jsonl"
 SIGNING_KEY = SECRETS_DIRECTORY / "secrets" / "release-signing.key"
 SIGNING_PASSWORD = SECRETS_DIRECTORY / "secrets" / "release-signing.password"
 PUBLIC_KEY = DEFAULT_RELEASES / "keys" / "release-signing.pub"
@@ -35,7 +35,7 @@ def _artifact_parser() -> argparse.ArgumentParser:
     parser.add_argument("--directory", type=Path, default=Path.cwd(), help="katalog repozytorium")
     parser.add_argument("--report", type=Path, required=True, help="gate-report.json z `gate`")
     parser.add_argument("--incoming", type=Path, help="skrzynka przyjęć (releases/incoming)")
-    parser.add_argument("--published", type=Path, help="registries/published.jsonl")
+    parser.add_argument("--published", type=Path, help="materialy/potok/rejestry/published.jsonl")
     return parser
 
 
@@ -68,7 +68,7 @@ def _accept_parser() -> argparse.ArgumentParser:
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--all", action="store_true", help="wszystkie przesyłki z incoming/ready")
     target.add_argument("directory", nargs="?", type=Path, help="jedna przesyłka")
-    parser.add_argument("--published", type=Path, help="registries/published.jsonl")
+    parser.add_argument("--published", type=Path, help="materialy/potok/rejestry/published.jsonl")
     return parser
 
 

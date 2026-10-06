@@ -22,7 +22,7 @@ import stat
 import sys
 from pathlib import Path
 
-RELEASES = Path("/danaco-projects/nexus-home/releases")
+RELEASES = Path("/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania")
 PIPELINE_ACCOUNT = "nexus-pipeline"
 COMPONENT = re.compile(r"[a-z][a-z0-9-]*")
 VERSION = re.compile(r"[0-9]{8}-[0-9]{6}-[0-9a-f]{8}")

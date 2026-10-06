@@ -65,7 +65,7 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 - `python -m server.install programy [program …] [--korzen KATALOG] [--archiwum NAZWA=PLIK]` pobiera archiwum, sprawdza rozmiar i SHA-256, dopiero potem rozpakowuje w katalogu tymczasowym obok celu i przenosi go jednym `rename(2)`; w katalogu programu zapisuje `.sumy-programu.json` (suma archiwum i sumy plików).
 - `python -m server.install konta [--wykonaj]` bez `--wykonaj` wypisuje polecenia i niczego nie zmienia; z `--wykonaj` wymaga roota i odmawia przy konflikcie UID, GID lub członków grup gniazd.
 - `python -m server.install potok [--wykonaj]` zakłada konta potoku (UID 1400–1405), sudoers `danaco-nexus-pipeline` i tabelę nftables runnerów `danaco-nexus-runners.nft` (root).
-- `python -m server.install registry [--wykonaj]` zakłada katalogi rejestru wydań i skrzynki przyjęć pod `/danaco-projects/nexus-home`, dziennik zdarzeń tylko do dopisywania i jednostki przyjęcia `danaco-nexus-releases-intake*` (root).
+- `python -m server.install registry [--wykonaj]` zakłada katalogi rejestru wydań i skrzynki przyjęć pod `/danaco-projects/danaco-nexus-2.0`, dziennik zdarzeń tylko do dopisywania i jednostki przyjęcia `danaco-nexus-releases-intake*` (root).
 - `python -m server.install environments [--korzen KATALOG] [--wykonaj]` ustawia katalogi `environments/production`, `test` i `staging` na roota 0755 bez ACL i zapisuje ich `README.md` (root); katalogów wewnątrz środowisk nie zmienia.
 - `python -m server.install ustawienia [--katalog-etc /etc] [--aktywuj]` zapisuje `tmpfiles.d/danaco-nexus-sockets.conf` i `sysctl.d/90-danaco-nexus.conf`.
 - `python -m server.program_checksums` kończy się kodem 1 przy rozbieżności; niezainstalowane programy są tylko wymienione.

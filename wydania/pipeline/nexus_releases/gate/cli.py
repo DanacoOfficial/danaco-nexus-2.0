@@ -44,7 +44,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--free-list", dest="free_list", type=Path, default=DEFAULT_FREE_LIST)
     parser.add_argument(
-        "--published", dest="published", type=Path, help="registries/published.jsonl"
+        "--published", dest="published", type=Path, help="materialy/potok/rejestry/published.jsonl"
     )
     parser.add_argument(
         "--releases",

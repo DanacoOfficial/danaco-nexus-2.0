@@ -14,13 +14,13 @@ PROFILES = ("python", "node", "go", "rust", "shell", "web", "free", "package")
 LAYERS = ("foundation", "free", "premium")
 TOOL_VERSIONS_IN_REPOSITORY = Path("config") / "tool-versions.toml"
 TOOL_VERSIONS_IN_PACKAGE = Path("data") / "tool-versions.toml"
-FREE_LIST_IN_REPOSITORY = Path("contracts") / "free-without-ai.json"
+FREE_LIST_IN_REPOSITORY = Path("..") / "umowy" / "contracts" / "free-without-ai.json"
 FREE_LIST_IN_PACKAGE = Path("data") / "contracts" / "free-without-ai.json"
 
 
 def _in_repository() -> Path | None:
-    """Korzeń `nexus-platform`, gdy kod działa z drzewa repozytorium."""
-    root = Path(__file__).resolve().parents[4]
+    """Katalog `wydania` repozytorium, gdy kod działa z drzewa repozytorium."""
+    root = Path(__file__).resolve().parents[3]
     return root if (root / TOOL_VERSIONS_IN_REPOSITORY).is_file() else None
 
 

@@ -14,7 +14,7 @@ def test_patterns_file_has_six_expressions():
 
 
 def test_repository_has_no_retired_names():
-    assert check.main([str(ROOT)]) == 0
+    assert check.main([]) == 0
 
 
 def test_detects_retired_names(tmp_path, capsys):

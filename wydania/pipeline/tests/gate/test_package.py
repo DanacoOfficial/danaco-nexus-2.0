@@ -6,7 +6,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_wheel_contains_command_and_files_binding(tmp_path: Path) -> None:

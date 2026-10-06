@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from nexus_releases import github, release_cli
+
 from server import secrets_manifest
 from server.pipeline import registry_layout, registry_units, seal, sudoers
 
@@ -15,7 +16,9 @@ def test_secret_paths_come_from_the_secrets_manifest() -> None:
     assert github.DEFAULT_TOKEN_FILE == root / place.katalog / "github-read.token"
     assert release_cli.PUBLIC_KEY.relative_to(registry_layout.PROJECT_ROOT) == (
         registry_layout.PROJECT_ROOT
-        / "releases"
+        / "materialy"
+        / "potok"
+        / "wydania"
         / "keys"
         / secrets_manifest.KLUCZ_PUBLICZNY_PODPISU.split("/")[1]
     ).relative_to(registry_layout.PROJECT_ROOT)
@@ -23,7 +26,9 @@ def test_secret_paths_come_from_the_secrets_manifest() -> None:
 
 def test_directories_match_the_registry_layout() -> None:
     assert release_cli.DEFAULT_RELEASES == registry_units.RELEASES_DIR
-    assert release_cli.DEFAULT_LOCKS == registry_layout.PROJECT_ROOT / "pipeline" / "locks"
+    assert (
+        release_cli.DEFAULT_LOCKS == registry_layout.PROJECT_ROOT / "materialy" / "potok" / "locks"
+    )
     assert seal.RELEASES == registry_units.RELEASES_DIR
     assert seal.PIPELINE_ACCOUNT == registry_layout.PIPELINE_ACCOUNT == sudoers.KONTO_POTOKU
 

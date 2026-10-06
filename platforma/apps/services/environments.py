@@ -10,7 +10,7 @@ from typing import Any
 
 from .errors import BladSzablonu
 
-PROJECT_ROOT = Path("/danaco-projects/nexus-home")
+PROJECT_ROOT = Path("/danaco-projects/danaco-nexus-2.0")
 ENVIRONMENTS_DIR_VARIABLE = "NEXUS_ENVIRONMENTS_DIR"
 RELEASES_DIR_VARIABLE = "NEXUS_RELEASES_DIR"
 LOCKS_DIR_VARIABLE = "NEXUS_LOCKS_DIR"
@@ -61,8 +61,11 @@ class ServicePaths:
         values = os.environ if variables is None else variables
         return cls(
             Path(values.get(ENVIRONMENTS_DIR_VARIABLE) or PROJECT_ROOT / "environments"),
-            Path(values.get(RELEASES_DIR_VARIABLE) or PROJECT_ROOT / "releases"),
-            Path(values.get(LOCKS_DIR_VARIABLE) or PROJECT_ROOT / "pipeline" / "locks"),
+            Path(
+                values.get(RELEASES_DIR_VARIABLE)
+                or PROJECT_ROOT / "materialy" / "potok" / "wydania"
+            ),
+            Path(values.get(LOCKS_DIR_VARIABLE) or PROJECT_ROOT / "materialy" / "potok" / "locks"),
         )
 
     def component_dir(self, env: Environment, code_id: str) -> Path:

@@ -11,7 +11,7 @@ Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, runnerów i reje
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E29` | tak |
 | `__init__.py` | oznaczenie pakietu | krok `platforma.E29` | tak |
-| `pipeline-accounts.json` | sześć kont (UID 1400–1405), grupy `nexus-intake`, `nexus-releases-read`, członkostwa, katalogi domowe pod `/danaco-projects/nexus-home/`, znacznik runnera | krok `platforma.E29` | tak |
+| `pipeline-accounts.json` | sześć kont (UID 1400–1405), grupy `nexus-intake`, `nexus-releases-read`, członkostwa, katalogi domowe pod `/danaco-projects/danaco-nexus-2.0/`, znacznik runnera | krok `platforma.E29` | tak |
 | `pipeline_accounts.py` | wczytanie opisu, kontrola kolizji z rejestrem składników i obecnym systemem, plan kont | krok `platforma.E29` | tak |
 | `sudoers.py` | render, sprawdzenie `visudo -cf` i zapis `/etc/sudoers.d/danaco-nexus-pipeline` (0440) | krok `platforma.E29` | tak |
 | `network.py` | render `/etc/nftables.d/danaco-nexus-runners.nft` (tabela `inet danaco_nexus_runners`) i jednostki `danaco-nexus-runners-nft.service` | krok `platforma.E29` | tak |
@@ -28,7 +28,7 @@ Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, runnerów i reje
 
 - `python -m server.install registry` wypisuje katalogi z prawami i jednostki, nic nie zmienia.
 - `python -m server.install tool` wypisuje, co zostanie zainstalowane; `tool --wykonaj` (root) buduje koło `nexus_platform`, zakłada środowisko `pipeline/tool/venv`, zapisuje `/usr/local/bin/nexus-releases` i `/usr/local/sbin/danaco-nexus-releases-seal` oraz kopiuje klucz publiczny podpisu do `releases/keys/`.
-- `python -m server.install registry --wykonaj` (root; wymaga wcześniejszego `potok --wykonaj`) zakłada katalogi pod `/danaco-projects/nexus-home`, zapisuje opisy katalogów, zakłada dziennik zdarzeń z `chattr +a`, zapisuje jednostki i włącza ścieżkę oraz oba timery.
+- `python -m server.install registry --wykonaj` (root; wymaga wcześniejszego `potok --wykonaj`) zakłada katalogi pod `/danaco-projects/danaco-nexus-2.0`, zapisuje opisy katalogów, zakłada dziennik zdarzeń z `chattr +a`, zapisuje jednostki i włącza ścieżkę oraz oba timery.
 
 ## Skrzynka przyjęć
 Runner zapisuje przesyłkę w `releases/incoming/work/<repozytorium>--<run_id>/` i przenosi ją `rename(2)` do `releases/incoming/ready/`. Niepusty `ready/` uruchamia usługę przyjęcia jako `nexus-pipeline`; pusta skrzynka pomija uruchomienie. Polecenie `nexus-releases accept --all` i nakładkę utwardzającą instaluje `python -m server.install tool --wykonaj` (krok `platforma.W07`); bez zainstalowanego narzędzia usługa kończy się błędem po wpisaniu nazwy przyjęcia do dziennika systemd, a po awarii czeka 5 s, żeby jednostka ścieżki nie przekroczyła limitu uruchomień. Sprzątanie `work/` (wpisy starsze niż 6 h, przez kosz serwera) działa co godzinę.

@@ -61,5 +61,5 @@ def test_writable_only_data_and_sockets() -> None:
 
 def test_cluster_data_lives_in_staging_environment() -> None:
     assert VALUES["CLUSTER_DATA_DIR"].startswith(
-        "/danaco-projects/nexus-home/environments/staging/"
+        "/danaco-projects/danaco-nexus-2.0/nexus-home/przedsionek/"
     )

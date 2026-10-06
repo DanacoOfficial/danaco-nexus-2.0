@@ -42,8 +42,8 @@ def test_cleanup_sql_drops_databases_older_than_six_hours() -> None:
 
 
 def test_cluster_directories_stay_in_project_and_run() -> None:
-    assert str(ci_cluster.DATA_DIR).startswith("/danaco-projects/nexus-home/")
-    assert str(ci_cluster.CONFIG_DIR).startswith("/danaco-projects/nexus-home/")
+    assert str(ci_cluster.DATA_DIR).startswith("/danaco-projects/danaco-nexus-2.0/")
+    assert str(ci_cluster.CONFIG_DIR).startswith("/danaco-projects/danaco-nexus-2.0/")
     assert ci_cluster.SOCKET_DIR == "/run/danaco-nexus-sockets/ci"
     assert ci_cluster.SOCKET_GROUP == "danaco-nexus-sockets-ci"
 

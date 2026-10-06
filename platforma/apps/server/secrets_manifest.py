@@ -14,7 +14,10 @@ from typing import Any
 
 from services.registry import SRODOWISKA
 
-KORZEN_SRODOWISK = Path("/danaco-projects/nexus-home/environments")
+# Usługi wspólne środowisk (PostgreSQL, Qdrant, Valkey) należą do platformy głównej nexus-home
+# (rozstrzygnięcie 28): dane w nexus-home/<przedsionek|produkcja>/dane.
+KORZEN_SRODOWISK = Path("/danaco-projects/danaco-nexus-2.0/nexus-home")
+ETAP_SRODOWISKA = {"production": "produkcja", "staging": "przedsionek", "test": "test"}
 # Sekrety leżą poza projektem (rozstrzygnięcie 25): ten sam układ katalogów, inny korzeń.
 KORZEN_SEKRETOW = Path("/etc/danaco/nexus-home")
 # Identyfikator środowiska w rejestrze → katalog środowiska (rozstrzygnięcie 23, glossary-names.md).
@@ -113,6 +116,11 @@ def korzen_sekretow(korzen: Path) -> Path:
 
 def katalog_sekretow(korzen: Path, srodowisko: str, skladnik: str) -> Path:
     return korzen_sekretow(korzen) / KATALOG_SRODOWISKA[srodowisko] / skladnik / KATALOG_SEKRETOW
+
+
+def katalog_danych_wspolnych(korzen: Path, instancja: str) -> Path:
+    """Dane usług wspólnych środowiska `instancja` (production, staging, test)."""
+    return korzen / ETAP_SRODOWISKA[instancja] / "dane"
 
 
 def katalog_wspolny(korzen: Path, instancja: str) -> Path:

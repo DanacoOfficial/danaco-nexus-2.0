@@ -1,6 +1,6 @@
-# Wyjątki kontroli tools/check_retired_names.py: ścieżka albo `ścieżka :: wyrażenie wiersza`.
-uv.lock
-contracts/events/fixtures/invalid
-tests/contract/test_event_registry.py :: deletion_requested
-tests/test_registry.py :: CPUWeight
-tests/test_secrets.py :: WARTOSC
+# Wyjątki kontroli platforma/tools/check_retired_names.py: ścieżka względem repozytorium albo `ścieżka :: wyrażenie wiersza`.
+*/uv.lock
+umowy/contracts/events/fixtures/invalid
+umowy/tests/test_event_registry.py :: deletion_requested
+platforma/tests/test_registry.py :: CPUWeight
+platforma/tests/test_secrets.py :: WARTOSC

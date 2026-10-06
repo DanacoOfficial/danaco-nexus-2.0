@@ -28,7 +28,10 @@ def _shell_command(content: str, key: str) -> str:
 
 def test_path_watches_ready_and_starts_intake_service() -> None:
     path_unit = _parse(units.render_path())["Path"]
-    assert path_unit["DirectoryNotEmpty"] == "/danaco-projects/nexus-home/releases/incoming/ready"
+    assert (
+        path_unit["DirectoryNotEmpty"]
+        == "/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/incoming/ready"
+    )
     assert path_unit["Unit"] == units.INTAKE_SERVICE
 
 
@@ -52,7 +55,7 @@ def test_cleanup_removes_entries_older_than_6_h_through_trash() -> None:
     line = next(w for w in content.splitlines() if w.startswith("ExecStart="))
     assert "-mmin +360" in line
     assert "/danaco/programy/bin/rm" in line and "/usr/bin/rm" not in line
-    assert "/danaco-projects/nexus-home/releases/incoming/work" in line
+    assert "/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/incoming/work" in line
     assert "ready" not in line
     assert "/danaco/kosz" in _parse(content)["Service"]["ReadWritePaths"]
 

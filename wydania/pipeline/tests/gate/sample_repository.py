@@ -17,7 +17,7 @@ from nexus_releases.gate.config import DEFAULT_TOOL_VERSIONS, load_tool_versions
 from nexus_releases.repository.registry import TRIAL
 from nexus_releases.repository.template import DEFAULT_TEMPLATE, render, variables
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 INDEX = "http://127.0.0.1:4874/simple/"
 PROFILES = ["python", "node", "shell", "free"]
 PYPROJECT_TEMPLATE = """\

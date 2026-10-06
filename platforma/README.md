@@ -3,7 +3,7 @@
 Platforma: potok wydań, bramka, rejestr artefaktów, środowiska, kontrakty wspólne, panel operatora. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `platform/nexus-platform/`.
 
 ## Cel
-Kod składnika według architektury `/danaco-projects/nexus-home/documentation/nexus-docs/architektura-platforma.md` i kroków planu `/danaco-projects/nexus-home/documentation/nexus-docs/plan-wykonawczy-platforma.md`; nazwy w kodzie według `glossary-names.md` (rozstrzygnięcie 26).
+Kod składnika według architektury `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/architektura-platforma.md` i kroków planu `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/plan-wykonawczy-platforma.md`; nazwy w kodzie według `glossary-names.md` (rozstrzygnięcie 26).
 
 ## Układ
 Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `contracts/`, `migrations/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`; potok wydań (pakiet `nexus_releases`) leży w `apps/pipeline/`, instalator serwera w `apps/server/`, rejestr składników i renderery w `apps/services/`. Katalogi powstają w krokach planu; szkielet narzędzi zakłada `nexus-platform` (szablon repozytorium).

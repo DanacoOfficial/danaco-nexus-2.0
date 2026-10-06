@@ -1,5 +1,5 @@
 {
-  "name": "nexus-platform",
+  "name": "nexus-contracts",
   "private": true,
   "engines": { "node": ">=26 <27" },
   "packageManager": "pnpm@12.8.1",

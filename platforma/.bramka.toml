@@ -3,7 +3,7 @@
 od = "HEAD"
 
 [python]
-zrodla = [".", "apps", "apps/pipeline", "packages/api-contracts-python", "packages/app-contract-python"]
+zrodla = [".", "apps"]
 
 [jakosc]
 pokrycie_min = 100.0

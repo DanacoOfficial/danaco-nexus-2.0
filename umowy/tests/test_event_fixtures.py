@@ -1,7 +1,7 @@
 import pytest
-from contracts_helpers import ZDARZENIA, rejestr_schematow, wczytaj
 from jsonschema import Draft202012Validator
 
+from contracts_helpers import ZDARZENIA, rejestr_schematow, wczytaj
 from nexus_api_contracts.events import find_forbidden_fields
 
 FIXTURES = ZDARZENIA / "fixtures"

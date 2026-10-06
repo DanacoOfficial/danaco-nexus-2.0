@@ -10,7 +10,9 @@ import pytest
 from nexus_releases.errors import BladUzycia
 from nexus_releases.repository.registry import DEFAULT_REGISTRY, load_registry
 
-COMPONENTS = Path(__file__).resolve().parents[3] / "services" / "components.json"
+COMPONENTS = (
+    Path(__file__).resolve().parents[4] / "platforma" / "apps" / "services" / "components.json"
+)
 LAYER_OF_TIER = {1: "foundation", 2: "free", 3: "premium", 4: "foundation"}
 
 VALID = """\

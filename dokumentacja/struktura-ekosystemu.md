@@ -3,7 +3,7 @@
 | Pole | Wartość |
 |---|---|
 | Dokument | `struktura-ekosystemu.md` — struktura ekosystemu z perspektywy użytkownika i oferty |
-| Zlecenie | `/danaco-projects/nexus-home/documentation/nexus-docs/ZLECENIE.md` (właściciel, 2026-10-03) |
+| Zlecenie | `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/ZLECENIE.md` (właściciel, 2026-10-03) |
 | Podstawa | rozstrzygnięcia wiążące (`architektura-nexus.md` rozdz. 0.4), pliki `architektura-<id>.md` i `plan-wykonawczy-<id>.md` 26 składników, rozwiązania `solutions/01-r01.md`–`15-r15.md` |
 | Pliki powiązane | `architektura-nexus.md` (architektura całości), `plan-wykonawczy-nexus.md` (harmonogram całości) |
 | Data | 2026-10-04 |

@@ -24,8 +24,8 @@ def own_ids(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture
 def root(tmp_path: Path) -> Path:
     """Korzeń projektu z katalogami nadrzędnymi, które istnieją już przed krokiem."""
-    for parent in ("releases", "registries", "pipeline"):
-        (tmp_path / parent).mkdir()
+    for parent in ("wydania", "rejestry"):
+        (tmp_path / "materialy" / "potok" / parent).mkdir(parents=True)
     return tmp_path
 
 
@@ -36,17 +36,17 @@ def _mode(path: Path) -> int:
 def test_intake_permissions_follow_architecture() -> None:
     by_path = {d.path: d for d in layout.DIRECTORIES}
     for name in ("work", "ready"):
-        directory = by_path[f"releases/incoming/{name}"]
+        directory = by_path[f"materialy/potok/wydania/incoming/{name}"]
         assert (directory.owner, directory.group, directory.mode) == (
             "nexus-pipeline",
             "nexus-intake",
             0o2770,
         )
-    incoming = by_path["releases/incoming"]
+    incoming = by_path["materialy/potok/wydania/incoming"]
     assert (incoming.owner, incoming.group, incoming.mode) == ("root", "nexus-intake", 0o750)
-    assert by_path["registries/npm"].mode == 0o750
-    assert by_path["releases/log"].mode == 0o750
-    assert by_path["pipeline/locks"].owner == "nexus-pipeline"
+    assert by_path["materialy/potok/rejestry/npm"].mode == 0o750
+    assert by_path["materialy/potok/wydania/log"].mode == 0o750
+    assert by_path["materialy/potok/locks"].owner == "nexus-pipeline"
 
 
 def test_parent_directory_precedes_child_within_managed_paths() -> None:
@@ -61,17 +61,17 @@ def test_apply_creates_directories_with_mode_and_is_idempotent(
     tmp_path: Path, own_ids: None, root: Path
 ) -> None:
     assert len(layout.apply_directories(tmp_path)) == len(layout.DIRECTORIES)
-    assert _mode(tmp_path / "releases/incoming/ready") == 0o2770
-    assert _mode(tmp_path / "releases/incoming") == 0o750
-    assert (tmp_path / "pipeline/locks").is_dir()
+    assert _mode(tmp_path / "materialy/potok/wydania/incoming/ready") == 0o2770
+    assert _mode(tmp_path / "materialy/potok/wydania/incoming") == 0o750
+    assert (tmp_path / "materialy/potok/locks").is_dir()
     assert layout.apply_directories(tmp_path) == []
 
 
 def test_apply_fixes_changed_mode(tmp_path: Path, own_ids: None, root: Path) -> None:
     layout.apply_directories(tmp_path)
-    (tmp_path / "releases/incoming/work").chmod(0o777)
-    assert layout.apply_directories(tmp_path) == ["releases/incoming/work"]
-    assert _mode(tmp_path / "releases/incoming/work") == 0o2770
+    (tmp_path / "materialy/potok/wydania/incoming/work").chmod(0o777)
+    assert layout.apply_directories(tmp_path) == ["materialy/potok/wydania/incoming/work"]
+    assert _mode(tmp_path / "materialy/potok/wydania/incoming/work") == 0o2770
 
 
 def test_apply_changes_owner_through_chown(
@@ -86,10 +86,13 @@ def test_apply_changes_owner_through_chown(
 
 
 def test_apply_removes_inherited_acl(tmp_path: Path, own_ids: None, root: Path) -> None:
-    subprocess.run(["setfacl", "-d", "-m", "g:root:rwx", str(tmp_path / "releases")], check=True)
+    subprocess.run(
+        ["setfacl", "-d", "-m", "g:root:rwx", str(tmp_path / "materialy" / "potok" / "wydania")],
+        check=True,
+    )
     layout.apply_directories(tmp_path)
     acl = subprocess.run(
-        ["getfacl", "--omit-header", str(tmp_path / "releases/incoming/work")],
+        ["getfacl", "--omit-header", str(tmp_path / "materialy/potok/wydania/incoming/work")],
         capture_output=True,
         text=True,
         check=True,
@@ -112,7 +115,7 @@ def test_docs_have_required_sections_and_are_written_once(tmp_path: Path) -> Non
             assert section in content, name
         assert "Plik/katalog | Rola | Kto tworzy | Trwały" in content
     assert len(layout.write_docs(tmp_path)) == len(layout.DOCUMENTED_DIRS)
-    assert _mode(tmp_path / "releases/incoming/README.md") == 0o644
+    assert _mode(tmp_path / "materialy/potok/wydania/incoming/README.md") == 0o644
     assert layout.write_docs(tmp_path) == []
 
 
@@ -132,7 +135,7 @@ def test_events_log_sets_append_only_once(
 
     monkeypatch.setattr(subprocess, "run", run)
     assert layout.create_events_log(tmp_path) is True
-    assert _mode(tmp_path / "releases/log/events.jsonl") == 0o640
+    assert _mode(tmp_path / "materialy/potok/wydania/log/events.jsonl") == 0o640
     assert any(c[:2] == ["/usr/bin/chattr", "+a"] for c in calls)
     assert layout.create_events_log(tmp_path) is False
     assert sum(c[0].endswith("chattr") for c in calls) == 1
@@ -143,10 +146,13 @@ def test_registry_command_without_execute_prints_plan(
 ) -> None:
     assert install.main(["registry", "--korzen", str(tmp_path)]) == 0
     output = capsys.readouterr().out
-    assert f"{tmp_path}/releases/incoming/ready nexus-pipeline:nexus-intake 2770" in output
+    assert (
+        f"{tmp_path}/materialy/potok/wydania/incoming/ready nexus-pipeline:nexus-intake 2770"
+        in output
+    )
     assert "jednostka danaco-nexus-releases-intake.path" in output
     assert "bez --wykonaj nic nie zmieniono" in output
-    assert not (tmp_path / "releases").exists()
+    assert not (tmp_path / "materialy" / "potok" / "wydania").exists()
 
 
 def test_registry_command_with_execute_requires_root(

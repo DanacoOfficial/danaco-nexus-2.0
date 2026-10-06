@@ -16,7 +16,7 @@ httpx = ["httpx>=0.28.1"]
 test = ["pytest>=9.1.1", "fastapi>=0.142.2", "httpx>=0.28.1"]
 
 [tool.uv.sources]
-nexus-events = { workspace = true }
+nexus-events = { path = "../events-python", editable = true }
 
 [build-system]
 requires = ["hatchling"]

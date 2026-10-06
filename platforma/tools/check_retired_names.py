@@ -13,10 +13,11 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-PATTERNS_FILE = ROOT / "contracts" / "retired-names.txt"
-EXCEPTIONS_FILE = ROOT / "contracts" / "retired-names-exceptions.txt"
-SKIPPED_DIRECTORIES = {".git", "node_modules", ".venv", "__pycache__"}
+ROOT = Path(__file__).resolve().parents[2]
+PATTERNS_FILE = ROOT / "umowy" / "contracts" / "retired-names.txt"
+EXCEPTIONS_FILE = ROOT / "umowy" / "contracts" / "retired-names-exceptions.txt"
+CHECKED_DIRECTORIES = ("platforma", "umowy", "wydania")
+SKIPPED_DIRECTORIES = {".git", "node_modules", ".venv", "__pycache__", "dist"}
 
 
 def load_patterns(path: Path) -> list[re.Pattern[str]]:
@@ -80,7 +81,9 @@ def find_matches(
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("paths", nargs="*", type=Path, default=[ROOT])
+    parser.add_argument(
+        "paths", nargs="*", type=Path, default=[ROOT / name for name in CHECKED_DIRECTORIES]
+    )
     parser.add_argument("--patterns", type=Path, default=PATTERNS_FILE)
     parser.add_argument("--exceptions", type=Path, default=EXCEPTIONS_FILE)
     args = parser.parse_args(argv)

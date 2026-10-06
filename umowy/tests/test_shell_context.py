@@ -1,8 +1,9 @@
 import copy
 
 import pytest
-from contracts_helpers import KONTRAKTY, wczytaj
 from jsonschema import Draft202012Validator
+
+from contracts_helpers import KONTRAKTY, wczytaj
 
 SCHEMAT = wczytaj(KONTRAKTY / "shell-context.schema.json")
 PRZYKLAD = SCHEMAT["examples"][0]

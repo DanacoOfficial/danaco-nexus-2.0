@@ -16,7 +16,7 @@ ENABLED_UNITS = (
     "danaco-nexus-releases-intake.timer",
     "danaco-nexus-releases-intake-cleanup.timer",
 )
-RELEASES_DIR = PROJECT_ROOT / "releases"
+RELEASES_DIR = PROJECT_ROOT / "materialy" / "potok" / "wydania"
 INBOX = RELEASES_DIR / "incoming"
 INTAKE_COMMAND = "/usr/local/bin/nexus-releases"
 WORK_MAX_AGE_MIN = 360

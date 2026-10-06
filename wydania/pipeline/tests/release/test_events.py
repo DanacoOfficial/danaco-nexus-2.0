@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[4]
 
 
 def test_uuid7_matches_envelope_pattern() -> None:
-    schema = json.loads((ROOT / "contracts/events/envelope.schema.json").read_text())
+    schema = json.loads((ROOT / "umowy/contracts/events/envelope.schema.json").read_text())
     pattern = schema["properties"]["id"]["pattern"]
     identifiers = {uuid7() for _ in range(50)}
     assert len(identifiers) == 50
@@ -38,9 +38,9 @@ def test_events_match_platform_contracts(tmp_path: Path) -> None:
     rejected = log.event(
         "platform.release.rejected", {"component": "identity", "run_id": "x", "reason": "r"}
     )
-    envelope = json.loads((ROOT / "contracts/events/envelope.schema.json").read_text())
+    envelope = json.loads((ROOT / "umowy/contracts/events/envelope.schema.json").read_text())
     for event in (accepted, rejected):
-        schema = json.loads((ROOT / f"contracts/events/{event['type']}.v1.json").read_text())
+        schema = json.loads((ROOT / f"umowy/contracts/events/{event['type']}.v1.json").read_text())
         jsonschema.validate(event, envelope)
         jsonschema.validate(event, {k: v for k, v in schema.items() if k != "allOf"})
     log.operation("accept", component="identity")

@@ -68,7 +68,7 @@ def test_jednostka_dziala_na_koncie_i_grupie_gniazd_klastra(instance: str) -> No
     assert f"User={owner}\n" in unit
     assert f"Group={GRUPA_GNIAZD[SOCKET_CLUSTER[instance]]}\n" in unit
     assert "RestrictAddressFamilies=AF_UNIX\n" in unit
-    assert "RequiresMountsFor=/danaco-projects/nexus-home /danaco/uslugi/valkey\n" in unit
+    assert "RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco/uslugi/valkey\n" in unit
     assert "OnFailure=danaco-powiadom@%n.service\n" in unit
     assert not [line for line in unit.splitlines() if "/danaco/nexus" in line]
 

@@ -5,5 +5,4 @@ __pycache__/
 .venv/
 node_modules/
 dist/
-packages/*/data/
 gate-report.json

@@ -1,4 +1,4 @@
-"""Szkielet repozytorium: pliki szablonu `packages/repository-template/files` i ich renderowanie."""
+"""Szkielet repozytorium: pliki szablonu `repository-template/files` i ich renderowanie."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from ..gate.config import binding_file
 from .registry import RepositoryEntry
 
 DEFAULT_TEMPLATE = binding_file(
-    Path("packages") / "repository-template" / "files", Path("data") / "repository-template"
+    Path("repository-template") / "files", Path("data") / "repository-template"
 )
 SUFFIX = ".tmpl"
 PLACEHOLDER = re.compile(r"\{%([a-z_]+)%\}")

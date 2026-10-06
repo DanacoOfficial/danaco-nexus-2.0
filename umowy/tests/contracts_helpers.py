@@ -4,7 +4,7 @@ from pathlib import Path
 
 from referencing import Registry, Resource
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = Path(__file__).resolve().parents[1]
 KONTRAKTY = KORZEN / "contracts"
 ZDARZENIA = KONTRAKTY / "events"
 

@@ -2,8 +2,9 @@ import copy
 import re
 
 import pytest
-from contracts_helpers import KONTRAKTY, wczytaj
 from jsonschema import Draft202012Validator
+
+from contracts_helpers import KONTRAKTY, wczytaj
 
 SCHEMAT = wczytaj(KONTRAKTY / "urls.schema.json")
 WALIDATOR = Draft202012Validator(SCHEMAT)

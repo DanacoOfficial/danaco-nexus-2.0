@@ -1,25 +1,12 @@
 [project]
 name = "nexus-platform"
 version = "0.0.0"
-description = "Platforma Nexus: potok wydań, rejestr artefaktów, kontrakty wspólne"
+description = "Platforma Nexus 2.0: serwer, usługi, jednostki, kontrole"
 requires-python = "==3.12.*"
-dependencies = []
+dependencies = ["nexus-releases"]
 
-[project.scripts]
-nexus-releases = "nexus_releases.cli:main"
-
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.hatch.build.targets.wheel]
-packages = ["apps/pipeline/nexus_releases"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"config/tool-versions.toml" = "nexus_releases/data/tool-versions.toml"
-"contracts/free-without-ai.json" = "nexus_releases/data/contracts/free-without-ai.json"
-"config/repositories.toml" = "nexus_releases/data/repositories.toml"
-"packages/repository-template/files" = "nexus_releases/data/repository-template"
+[tool.uv]
+package = false
 
 [dependency-groups]
 dev = [
@@ -38,16 +25,14 @@ dev = [
 ]
 
 [tool.uv.sources]
-nexus-api-contracts = { workspace = true }
-nexus-app-contract = { workspace = true }
-nexus-events = { workspace = true }
-
-[tool.uv.workspace]
-members = ["packages/api-contracts-python", "packages/app-contract-python", "packages/events-python"]
+nexus-releases = { path = "../wydania", editable = true }
+nexus-api-contracts = { path = "../umowy/packages/api-contracts-python", editable = true }
+nexus-app-contract = { path = "../umowy/packages/app-contract-python", editable = true }
+nexus-events = { path = "../umowy/packages/events-python", editable = true }
 
 [tool.pytest.ini_options]
-pythonpath = [".", "apps", "apps/pipeline", "tests"]
-testpaths = ["apps/pipeline/tests", "tests", "packages/api-contracts-python/tests", "packages/app-contract-python/tests", "packages/events-python/tests"]
+pythonpath = [".", "apps", "../wydania/pipeline", "tests"]
+testpaths = ["../wydania/pipeline/tests", "tests", "../umowy/tests", "../umowy/packages/api-contracts-python/tests", "../umowy/packages/app-contract-python/tests", "../umowy/packages/events-python/tests"]
 addopts = "-ra --strict-markers"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
@@ -64,15 +49,13 @@ fail_under = 90
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = [".", "apps", "apps/pipeline", "apps/pipeline/tests", "packages/api-contracts-python/src", "packages/api-contracts-python/tests", "packages/app-contract-python/src", "packages/app-contract-python/tests", "packages/events-python/src", "packages/events-python/tests", "tests"]
+src = [".", "apps", "tests"]
 
 [tool.ruff.lint]
 extend-select = ["C901", "PLR0915", "I", "S"]
 
 [tool.ruff.lint.per-file-ignores]
-"apps/pipeline/tests/*" = ["S101", "S603", "S607"]
 "tests/*" = ["S101", "S603", "S607"]
-"packages/*/tests/*" = ["S101", "S603", "S607"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10

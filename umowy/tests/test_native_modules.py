@@ -1,8 +1,9 @@
 import copy
 
 import pytest
-from contracts_helpers import KONTRAKTY, wczytaj
 from jsonschema import Draft202012Validator, FormatChecker
+
+from contracts_helpers import KONTRAKTY, wczytaj
 
 SCHEMA = wczytaj(KONTRAKTY / "native" / "native-modules.schema.json")
 EXAMPLE = wczytaj(KONTRAKTY / "native" / "native-modules.example.json")

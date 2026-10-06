@@ -1,7 +1,7 @@
 # apps/server/pipeline/registry-docs
 
 ## Cel
-Treści `README.md` katalogów `incoming`, `log` i `keys` rejestru wydań; instalator zapisuje je do `/danaco-projects/nexus-home/releases/<katalog>/README.md`.
+Treści `README.md` katalogów `incoming`, `log` i `keys` rejestru wydań; instalator zapisuje je do `/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/<katalog>/README.md`.
 
 ## Kto korzysta
 `python -m server.install registry --wykonaj`, krok `platforma.E30`.

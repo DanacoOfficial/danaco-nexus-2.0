@@ -10,10 +10,10 @@ import { FILE_GROUP, fileEvent } from "./support/samples.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PEER = join(HERE, "support", "python", "cross_peer.py");
-const REPOSITORY_ROOT = resolve(HERE, "..", "..", "..");
+const PYTHON_PROJECT = resolve(HERE, "..", "..", "..", "..", "platforma");
 const STREAM = "nexus:events:cloud";
 
-/** Interpreter z biblioteką nexus-events: NEXUS_EVENTS_TEST_PYTHON albo `uv run --python 3.12` w korzeniu repozytorium. */
+/** Interpreter z biblioteką nexus-events: NEXUS_EVENTS_TEST_PYTHON albo `uv run --python 3.12` w projekcie Pythona repozytorium (platforma). */
 function pythonCommand(): string[] | null {
   const explicit = process.env["NEXUS_EVENTS_TEST_PYTHON"];
   if (explicit) return [explicit];
@@ -26,7 +26,7 @@ const python = pythonCommand();
 function runPeer(mode: "publish" | "consume", databaseUrl: string, socket: string): { id: string; bytes: string } {
   const [command, ...prefix] = python as string[];
   const result = spawnSync(command as string, [...prefix, "-I", PEER, mode, databaseUrl, socket], {
-    cwd: REPOSITORY_ROOT,
+    cwd: PYTHON_PROJECT,
     encoding: "utf-8",
     timeout: 60_000,
   });

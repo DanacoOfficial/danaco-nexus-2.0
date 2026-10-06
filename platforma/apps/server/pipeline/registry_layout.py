@@ -14,11 +14,11 @@ from services.files import czytaj, zapisz_atomowo
 
 from ..errors import BladInstalacji
 
-PROJECT_ROOT = Path("/danaco-projects/nexus-home")
+PROJECT_ROOT = Path("/danaco-projects/danaco-nexus-2.0")
 DOCS_DIR = Path(__file__).resolve().parent / "registry-docs"
 PIPELINE_ACCOUNT = "nexus-pipeline"
 INTAKE_GROUP = "nexus-intake"
-EVENTS_FILE = "releases/log/events.jsonl"
+EVENTS_FILE = "materialy/potok/wydania/log/events.jsonl"
 DOCUMENTED_DIRS = ("incoming", "log", "keys")
 
 Chown = Callable[[Path, int, int], None]
@@ -33,17 +33,19 @@ class Directory:
 
 
 DIRECTORIES = (
-    Directory("releases/incoming", "root", INTAKE_GROUP, 0o750),
-    Directory("releases/incoming/work", PIPELINE_ACCOUNT, INTAKE_GROUP, 0o2770),
-    Directory("releases/incoming/ready", PIPELINE_ACCOUNT, INTAKE_GROUP, 0o2770),
-    Directory("releases/apps", "root", "root", 0o755),
-    Directory("releases/ecosystem", "root", "root", 0o755),
-    Directory("releases/ecosystem/channels", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755),
-    Directory("releases/log", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
-    Directory("releases/keys", "root", "root", 0o755),
-    Directory("registries/npm", "nexus-npm", "nexus-npm", 0o750),
-    Directory("registries/python", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755),
-    Directory("pipeline/locks", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
+    Directory("materialy/potok/wydania/incoming", "root", INTAKE_GROUP, 0o750),
+    Directory("materialy/potok/wydania/incoming/work", PIPELINE_ACCOUNT, INTAKE_GROUP, 0o2770),
+    Directory("materialy/potok/wydania/incoming/ready", PIPELINE_ACCOUNT, INTAKE_GROUP, 0o2770),
+    Directory("materialy/potok/wydania/apps", "root", "root", 0o755),
+    Directory("materialy/potok/wydania/ecosystem", "root", "root", 0o755),
+    Directory(
+        "materialy/potok/wydania/ecosystem/channels", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755
+    ),
+    Directory("materialy/potok/wydania/log", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
+    Directory("materialy/potok/wydania/keys", "root", "root", 0o755),
+    Directory("materialy/potok/rejestry/npm", "nexus-npm", "nexus-npm", 0o750),
+    Directory("materialy/potok/rejestry/python", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755),
+    Directory("materialy/potok/locks", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
 )
 
 
@@ -115,12 +117,12 @@ def write_docs(root: Path = PROJECT_ROOT) -> list[str]:
     """`README.md` katalogów `incoming`, `log` i `keys` (root, 0644); zwraca zapisane."""
     written = []
     for name in DOCUMENTED_DIRS:
-        target = root / "releases" / name / "README.md"
+        target = root / "materialy" / "potok" / "wydania" / name / "README.md"
         content = czytaj(DOCS_DIR / f"{name}.md")
         if target.exists() and czytaj(target) == content:
             continue
         zapisz_atomowo(target, content, 0o644)
-        written.append(f"releases/{name}/README.md")
+        written.append(f"materialy/potok/wydania/{name}/README.md")
     return written
 
 

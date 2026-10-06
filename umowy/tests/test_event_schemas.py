@@ -2,6 +2,8 @@ import copy
 import json
 
 import pytest
+from jsonschema import Draft202012Validator
+
 from contracts_helpers import (
     ZDARZENIA,
     nazwy_wlasciwosci,
@@ -10,7 +12,6 @@ from contracts_helpers import (
     wczytaj,
     wyjatek_dotyczy,
 )
-from jsonschema import Draft202012Validator
 
 KATALOG_A6 = {
     "identity": [

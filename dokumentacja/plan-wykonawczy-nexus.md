@@ -2,7 +2,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Zlecenie | `/danaco-projects/nexus-home/documentation/nexus-docs/ZLECENIE.md` (właściciel, 2026-10-03) |
+| Zlecenie | `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/ZLECENIE.md` (właściciel, 2026-10-03) |
 | Rola dokumentu | plan wykonania całego przedsięwzięcia: etapy, kolejność 26 składników, harmonogram, ścieżka krytyczna, potok repozytoriów, migracja klientów, kamienie milowe, kryteria ukończenia, nakład, ryzyka, decyzje właściciela |
 | Data | 2026-10-04 |
 | Podstawa | `architektura-nexus.md` (rozstrzygnięcia wiążące rozdz. 0.4, kontrakty zał. A), `struktura-ekosystemu.md`, 26 plików `plan-wykonawczy-<id>.md` i 26 plików `architektura-<id>.md`, rozwiązania przekrojowe `solutions/01-r01.md`–`solutions/15-r15.md` |
@@ -328,14 +328,14 @@ Plan wykonują agenci Claude Code uruchamiani orkiestracją (narzędzie Workflow
 | Wejście agenta (mało czytania, dużo pisania) | wiersz kroku z planu składnika, wskazane w nim rozdziały architektury (wycinki, nie całe pliki), rozstrzygnięcia wiążące z `architektura-nexus.md` rozdz. 0.4 i zał. A potrzebne krokowi, stan z `state/<krok>.json`; orkiestrator składa to wejście, agent nie przegląda całej dokumentacji |
 | Długość przebiegu | krok do 2 osd — jeden przebieg agenta; krok dłuższy — agent najpierw zapisuje w `state/<krok>.json` listę etapów (każdy ≤ 150 zmienionych linii kodu i kończy się commitem z zieloną `bramka --jakosc`), potem wykonuje je po kolei w jednym przebiegu albo w kolejnych |
 | Zapis na bieżąco | kod — w drzewie roboczym `worktrees/<krok>/` (`git worktree` repozytorium składnika, gałąź `krok/<krok>`), commit po każdym etapie; stan — `state/<krok>.json` (`krok`, `stan`: `oczekuje`/`w_toku`/`do_weryfikacji`/`zakonczony`/`zablokowany`, `galaz`, `ostatni_commit`, `etapy[]`, `blokada`); dziennik — dopisywany po każdym etapie `logs/<krok>.md` (co zrobione, co dalej); jeden plik stanu na krok, więc 47 agentów nie pisze do wspólnego pliku |
-| Miejsce | `/danaco-projects/nexus-home/build/` (`state/`, `logs/`, `worktrees/`, `README.md` katalogu); kopie robocze repozytoriów `/danaco/nexus/<repozytorium>` |
+| Miejsce | `/danaco-projects/danaco-nexus-2.0/materialy/budowa/` (`state/`, `logs/`, `worktrees/`, `README.md` katalogu); kopie robocze repozytoriów `/danaco/nexus/<repozytorium>` |
 | Kontrola w trakcie pracy (decyzja właściciela 04.10.2026) | trzy poziomy z `architektura-platforma.md` W 2.5.0: po każdej małej zmianie `bramka` (≤ 5 s), przy każdym commicie etapu wszystkie testy jednostkowe repozytorium (`bramka --pelna`) i `bramka --jakosc` (razem ≤ 5 s, etap ≤ 150 zmienionych linii kodu), pełna bramka CI tylko raz na PR (≤ 400 zmienionych linii kodu); agent nie przechodzi do następnej zmiany przy czerwonym wyniku; pliki ≤ 400 linii, funkcje ≤ 60 linii, komponenty po jednym na plik (`architektura-nexus.md` zał. A.13) |
 | Zakończenie kroku | krok z interfejsem: agent uruchamia aplikację na podglądzie PR, przechodzi ekrany w przeglądarce i dołącza zrzuty (kontrola 33 — rozstrzygnięcie wiążące 22); bez zielonej kontroli 33 krok nie jest ukończony; agent uruchamia kryteria z kolumny „Kryterium”, otwiera PR do `main` (`gh pr create`; krok dłuższy — kilka PR, każdy ≤ 400 linii), ustawia `do_weryfikacji`; po zielonym CI i scaleniu orkiestrator ustawia `zakonczony` i usuwa drzewo robocze kroku |
 | Przerwanie sesji | utrata sesji nie traci pracy: commity i pliki stanu są na dysku. Właściciel przełącza konto, uruchamia nową sesję, przejmuje sesję (`/sesja-przejmij <id>`) i poleca kontynuację orkiestracji. Nowy orkiestrator czyta `stan/`: kroki `w_toku` wznawia od ostatniego etapu (`ostatni_commit`, `logs/<krok>.md`), kroki `do_weryfikacji` sprawdza na GitHubie, potem dobiera kolejne kroki dostępne. Wznowienie Workflow `resumeFromRunId` działa tylko w tej samej sesji, dlatego jedynym źródłem stanu jest `stan/` |
 | Kroki wymagające właściciela | decyzje z rozdz. 11, zatwierdzenie pakietów straży pakietów (`sudo danaco-zatwierdz-pakiet`), DNS, tryb live Stripe, umowy i audyty zewnętrzne, akceptacja treści witryny 1:1 — agent ustawia `zablokowany` z opisem w `blokada`, orkiestrator pracuje dalej nad pozostałymi krokami i zbiera blokady w raporcie |
 | Kontrola kamieni i pokazy | po każdym kamieniu (rozdz. 8) orkiestrator sprawdza kryteria kamienia, zapisuje wynik w `logs/milestones.md` i publikuje pokaz dla właściciela (`nexus-wydania ekrany pokaz`): strona ze zrzutami wszystkich gotowych ekranów i odnośnikiem do `test.danaco-nexus.pl`; uwagi właściciela z pokazu trafiają jako kroki poprawek przed następnym kamieniem |
 
-Pierwsza orkiestracja (etap E0) zakłada `/danaco-projects/nexus-home/build/` z `README.md` i pliki `state/<krok>.json` ze stanem `oczekuje` dla 609 kroków harmonogramu i kroków tematów przekrojowych.
+Pierwsza orkiestracja (etap E0) zakłada `/danaco-projects/danaco-nexus-2.0/materialy/budowa/` z `README.md` i pliki `state/<krok>.json` ze stanem `oczekuje` dla 609 kroków harmonogramu i kroków tematów przekrojowych.
 
 ---
 

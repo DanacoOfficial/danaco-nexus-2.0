@@ -1,8 +1,9 @@
 import copy
 
 import pytest
-from contracts_helpers import KONTRAKTY, wczytaj
 from jsonschema import Draft202012Validator
+
+from contracts_helpers import KONTRAKTY, wczytaj
 
 KATALOG = KONTRAKTY / "extensions"
 SCHEMAT_DEKLARACJI = wczytaj(KATALOG / "premium-extensions.schema.json")

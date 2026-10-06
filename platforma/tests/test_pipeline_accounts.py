@@ -54,7 +54,10 @@ def test_plan_tworzy_grupy_wspolne_przed_kontami(potok: pipeline_accounts.KontaP
     assert nazwy[:3] == ["nexus-intake", "nexus-releases-read", accounts.GRUPA_GNIAZD["ci"]]
     pierwszy_useradd = next(i for i, p in enumerate(polecenia) if p[0] == "useradd")
     assert all(p[0] == "groupadd" for p in polecenia[:pierwszy_useradd])
-    assert "/danaco-projects/nexus-home/pipeline/runners/ci" in polecenia[pierwszy_useradd]
+    assert (
+        "/danaco-projects/danaco-nexus-2.0/materialy/potok/runners/ci"
+        in polecenia[pierwszy_useradd]
+    )
 
 
 def test_plan_idempotentny_gdy_system_ma_juz_konta(potok: pipeline_accounts.KontaPotoku) -> None:

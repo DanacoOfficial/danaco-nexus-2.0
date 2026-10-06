@@ -1,0 +1,36 @@
+[project]
+name = "nexus-releases"
+version = "0.0.0"
+description = "Potok wydań Nexus 2.0: bramka, artefakty, rejestr wydań, szablon repozytorium"
+requires-python = "==3.12.*"
+dependencies = []
+
+[project.scripts]
+nexus-releases = "nexus_releases.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pipeline/nexus_releases"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"config/tool-versions.toml" = "nexus_releases/data/tool-versions.toml"
+"../umowy/contracts/free-without-ai.json" = "nexus_releases/data/contracts/free-without-ai.json"
+"config/repositories.toml" = "nexus_releases/data/repositories.toml"
+"repository-template/files" = "nexus_releases/data/repository-template"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["pipeline", "pipeline/tests", "../platforma/apps"]
+
+[tool.ruff.lint]
+extend-select = ["C901", "PLR0915", "I", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"pipeline/tests/*" = ["S101", "S603", "S607"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10

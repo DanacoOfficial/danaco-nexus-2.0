@@ -80,3 +80,20 @@ def test_changes_outside_component_do_not_block_gate(shared_repository, run_chec
     _write(shared_repository.parents[1] / "products" / "other", {"wip.txt": "w toku\n"})
     report = run_checks(shared_repository, 32, event="push")
     assert check_result(report, 32) == "green", check_notes(report, 32)
+
+
+def test_actionlint_uses_component_config(shared_repository, run_checks) -> None:
+    workflow = (
+        "on: push\njobs:\n  a:\n    runs-on: [self-hosted, nexus-ci]\n"
+        "    steps:\n      - run: echo ok\n"
+    )
+    _write(
+        shared_repository,
+        {
+            ".github/workflows/a.yml": workflow,
+            ".github/actionlint.yaml": "self-hosted-runner:\n  labels:\n    - nexus-ci\n",
+        },
+    )
+    _commit(shared_repository.parents[1], "przepływ składnika")
+    report = run_checks(shared_repository, 15, event="push")
+    assert "runner-label" not in check_notes(report, 15)

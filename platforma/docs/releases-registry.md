@@ -1,7 +1,7 @@
 # Rejestr wydań
 
 ## Cel
-Opis układu katalogu wydań (`/danaco-projects/nexus-home/releases`, poza git), zasad niezmienności, kontroli integralności i sprzątania. Kod: pakiet `nexus_releases` w `apps/pipeline/`.
+Opis układu katalogu wydań (`/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania`, poza git), zasad niezmienności, kontroli integralności i sprzątania. Kod: pakiet `nexus_releases` w `apps/pipeline/`.
 
 ## Kto korzysta
 Potok `nexus-platform` (przedsionek, promocja, cofnięcie), kontrola cykliczna, operator.
