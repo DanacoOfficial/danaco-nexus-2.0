@@ -1,0 +1,34 @@
+[
+ {
+  "id": "naprawa.nexus-platform",
+  "repo": "platform/nexus-platform",
+  "base": "main",
+  "galaz": "naprawa/bramka-platform",
+  "drzewo": "naprawa-nexus-platform",
+  "deps": [],
+  "karta": "Zadanie naprawcze (priorytet): main nexus-platform ma zieloną bramkę. Najpierw narzędzie bramki: usuń z szablonu repozytorium i kontroli 2 wymóg plików .github/workflows i .github/actionlint.yaml (apps/pipeline/nexus_releases/repository/template.py, MANAGED_FILES), vitest uruchamiany z node_modules/.bin projektu z modułem pokrycia (apps/pipeline/nexus_releases/gate/checks/testing_other.py, run_vitest), jedna spójna wersja pnpm (package.json i config/tool-versions.toml). Potem przyczyny czerwieni po krokach design.18 (PR #33, niestabilny test apps/pipeline/tests/gate/test_run.py::test_limit_kills_whole_group) i r04.K02. Gałąź naprawa/bramka-platform ma już commity poprzedniej próby — kontynuuj na niej.",
+  "blokada": "Naprawę prowadzi jeszcze osobny agent sesji b5303e6e; orkiestrator przejmie ją po jego zakończeniu."
+ },
+ {
+  "id": "naprawa.nexus-cloud",
+  "repo": "products/apps/nexus-cloud",
+  "base": "main",
+  "galaz": "naprawa/bramka-cloud",
+  "drzewo": "naprawa-nexus-cloud",
+  "deps": [
+   "naprawa.nexus-platform"
+  ],
+  "karta": "Zadanie naprawcze: main nexus-cloud ma zieloną bramkę po kroku cloud.01. Gałąź naprawa/bramka-cloud ma commit 8f78ba2 (packageManager pnpm). Po poprawce narzędzia bramki w nexus-platform dopasuj wersję pnpm do wymogu platformy i usuń pozostałe przyczyny czerwieni."
+ },
+ {
+  "id": "naprawa.nexus-ai",
+  "repo": "products/apps/nexus-ai",
+  "base": "main",
+  "galaz": "naprawa/bramka-workspace-builder",
+  "drzewo": "naprawa-nexus-ai",
+  "deps": [
+   "naprawa.nexus-platform"
+  ],
+  "karta": "Zadanie naprawcze: main nexus-ai ma zieloną bramkę po krokach workspace.01, builder.01 i video.05. Gałąź naprawa/bramka-workspace-builder (PR nexus-ai#16) ma poprawki 9 kontroli; czerwona była tylko kontrola 2 z narzędzia bramki. Po poprawce narzędzia w nexus-platform dopasuj wersję pnpm do wymogu platformy, jeśli się zmienił, i usuń pozostałe przyczyny czerwieni."
+ }
+]

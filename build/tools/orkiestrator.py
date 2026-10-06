@@ -32,7 +32,7 @@ PLATFORMA = HOME / "platform/nexus-platform"
 NARZEDZIE_BRAMKI = BUILD / "gate-tool"
 VENV_BRAMKI = BUILD / "venvs/gate-tool"
 
-ROWNOLEGLE = int(os.environ.get("NEXUS_BUILD_PARALLEL", "4"))
+ROWNOLEGLE = int(os.environ.get("NEXUS_BUILD_PARALLEL", "16"))
 LIMIT_TOKENOW_KROKU = int(os.environ.get("NEXUS_STEP_TOKENS", "5000000"))
 MAX_TUR = {"wykonawca": 40, "weryfikator": 15}
 MODEL = {"wykonawca": "sonnet", "weryfikator": "opus"}
@@ -89,6 +89,11 @@ def wczytaj_plan() -> dict:
     for k in dane["steps"]:
         kroki[k[0]] = {"id": k[0], "deps": list(k[1]), "repo": k[2], "base": k[3], "plan": k[4],
                        "blokada": k[5], "modul": k[6] if len(k) > 6 else None}
+    naprawy = TOOLS / "naprawy.json"
+    if naprawy.exists():
+        for n in json.loads(naprawy.read_text()):
+            kroki[n["id"]] = {"blokada": None, "plan": "", "modul": None, "priorytet": True, **n}
+    kroki = dict(sorted(kroki.items(), key=lambda x: not x[1].get("priorytet")))
     return {"kroki": kroki, "notatki": dane.get("notes", {}), "poza": set(dane.get("outside", []))}
 
 
@@ -120,7 +125,13 @@ def utrwal_zaleznosci(krok: str, nowe: list[str]) -> None:
         tmp.replace(p)
 
 
+def galaz(k: dict) -> str:
+    return k.get("galaz") or galaz(k)
+
+
 def karta(k: dict, notatki: dict) -> str:
+    if k.get("karta"):
+        return f"Repozytorium: {HOME / k['repo']}\n{k['karta']}"
     wiersz = ""
     plik = DOCS / k["plan"]
     for linia in plik.read_text().splitlines() if plik.exists() else []:
@@ -184,7 +195,7 @@ def prompt_wykonawcy(k: dict, notatki: dict, drzewo: Path, bledy: str) -> str:
     postep = p.read_text()[-6000:] if p.exists() else "brak — to pierwszy etap kroku"
     naprawa = f"\nBłędy do naprawy w tym etapie (zamiast kolejnego etapu planu):\n{bledy}\n" if bledy else ""
     return f"""Pracujesz i raportujesz wyłącznie po polsku.
-Jesteś wykonawcą JEDNEGO etapu kroku {k['id']} budowy Nexus 2.0. Drzewo robocze: {drzewo} (gałąź krok/{k['id']}, baza origin/{k['base']}).
+Jesteś wykonawcą JEDNEGO etapu kroku {k['id']} budowy Nexus 2.0. Drzewo robocze: {drzewo} (gałąź {galaz(k)}, baza origin/{k['base']}).
 
 {karta(k, notatki)}
 
@@ -324,15 +335,15 @@ def bramka(k: dict, drzewo: Path) -> tuple[bool, str]:
 
 def drzewo_kroku(k: dict) -> Path:
     repo = HOME / k["repo"]
-    drzewo = DRZEWA / k["id"]
+    drzewo = DRZEWA / (k.get("drzewo") or k["id"])
     git(repo, "fetch", "-q", "origin", siec=True)
     if drzewo.exists():
         return drzewo
-    zdalna = git(repo, "rev-parse", "--verify", "-q", f"origin/krok/{k['id']}").returncode == 0
+    zdalna = git(repo, "rev-parse", "--verify", "-q", f"origin/{galaz(k)}").returncode == 0
     if zdalna:
-        git(repo, "worktree", "add", "-B", f"krok/{k['id']}", str(drzewo), f"origin/krok/{k['id']}")
+        git(repo, "worktree", "add", "-B", galaz(k), str(drzewo), f"origin/{galaz(k)}")
     else:
-        git(repo, "worktree", "add", "-B", f"krok/{k['id']}", str(drzewo), f"origin/{k['base']}")
+        git(repo, "worktree", "add", "-B", galaz(k), str(drzewo), f"origin/{k['base']}")
     return drzewo
 
 
@@ -350,21 +361,21 @@ def scal(k: dict, drzewo: Path, czesc: bool) -> tuple[bool, str]:
             ok, bledy = bramka(k, drzewo)
             if not ok:
                 return False, f"Bramka czerwona po scaleniu aktualnego main — błędy do naprawy:\n{bledy}"
-        p = git(drzewo, "push", "-q", "origin", f"HEAD:krok/{k['id']}", siec=True)
+        p = git(drzewo, "push", "-q", "origin", "HEAD:" + galaz(k), siec=True)
         if p.returncode != 0:
             return False, f"Push nieudany: {p.stderr[-1000:]}"
         repo_gh = git(drzewo, "remote", "get-url", "origin").stdout.strip().removesuffix(".git").split("github.com/")[-1]
-        pr = uruchom(["gh", "pr", "list", "-R", repo_gh, "--head", f"krok/{k['id']}", "--json", "number", "--jq", ".[0].number"]).stdout.strip()
+        pr = uruchom(["gh", "pr", "list", "-R", repo_gh, "--head", galaz(k), "--json", "number", "--jq", ".[0].number"]).stdout.strip()
         if not pr:
             opis = (POSTEP / f"{k['id']}.md").read_text()[-5000:] if (POSTEP / f"{k['id']}.md").exists() else ""
-            c = uruchom(["gh", "pr", "create", "-R", repo_gh, "--base", k["base"], "--head", f"krok/{k['id']}",
+            c = uruchom(["gh", "pr", "create", "-R", repo_gh, "--base", k["base"], "--head", galaz(k),
                          "--title", f"{k['id']}{' (część)' if czesc else ''}", "--body", f"Krok {k['id']} budowy Nexus 2.0. Bramka na serwerze zielona.\n\n{opis}{STOPKA_PR}"])
             pr = c.stdout.strip().rsplit("/", 1)[-1]
         s = uruchom(["gh", "pr", "merge", pr, "-R", repo_gh, "--squash", "--delete-branch"])
         if s.returncode != 0:
             return False, f"Scalenie PR nieudane: {s.stderr[-1000:]}"
         git(HOME / k["repo"], "worktree", "remove", "--force", str(drzewo))
-        git(HOME / k["repo"], "branch", "-D", f"krok/{k['id']}")
+        git(HOME / k["repo"], "branch", "-D", galaz(k))
         return True, f"scalony PR {repo_gh}#{pr}"
 
 
@@ -381,7 +392,7 @@ def dopisz_postep(krok: str, tekst: str) -> None:
 
 def wykonaj_krok(k: dict, notatki: dict) -> str:
     kid = k["id"]
-    d = zapisz_stan(kid, stan="w_toku", galaz=f"krok/{kid}")
+    d = zapisz_stan(kid, stan="w_toku", galaz=galaz(k))
     tokeny = 0
     czesc = d.get("czesc", 0)
     drzewo = drzewo_kroku(k)
@@ -451,7 +462,7 @@ def zapisz_stan_orkiestracji(biegnace: dict, plan: dict) -> None:
     zrobione = gotowe(plan)
     (LOGI / "orchestration-state.json").write_text(json.dumps({
         "czas": teraz(), "gotowe": len(zrobione), "razem": len(plan["kroki"]),
-        "w_toku": {kid: {"galaz": f"krok/{kid}", "postep": (POSTEP / f"{kid}.md").exists()} for kid in biegnace.values()},
+        "w_toku": {kid: {"galaz": stan(kid).get("galaz", f"krok/{kid}"), "postep": (POSTEP / f"{kid}.md").exists()} for kid in biegnace.values()},
         "wstrzymane_limitem": wstrzymanie.is_set()}, ensure_ascii=False, indent=1))
 
 

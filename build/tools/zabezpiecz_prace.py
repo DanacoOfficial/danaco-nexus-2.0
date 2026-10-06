@@ -98,7 +98,7 @@ def main() -> int:
                         "ostatni_commit": git(drzewo, "rev-parse", "--short", "HEAD").stdout.strip(),
                         "zabezpieczenie": ", ".join(dzialania) or "bez zmian"}
     zapisz_narzedzia()
-    stany = [json.loads(p.read_text()) for p in STAN.glob("*.json")]
+    stany = [s for s in (json.loads(p.read_text()) for p in STAN.glob("*.json")) if not s["krok"].startswith("naprawa.")]
     gotowe = sorted(s["krok"] for s in stany if s.get("stan") == "zakonczony")
     kontynuacja = sorted(s["krok"] for s in stany if s.get("stan") in DO_KONTYNUACJI)
     (BUILD / "logs" / "orchestration-state.json").write_text(json.dumps({

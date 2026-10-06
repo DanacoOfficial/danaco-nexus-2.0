@@ -7,7 +7,7 @@ from pathlib import Path
 B = Path("/danaco-projects/nexus-home/build")
 NAZWY = {"oczekuje": "czeka na kolejkę", "w_toku": "w toku", "do_weryfikacji": "w sprawdzaniu", "czeka": "czeka na inne kroki",
          "zakonczony": "gotowe", "zablokowany": "zablokowane"}
-S = [json.load(open(p)) for p in glob.glob(str(B / "state" / "*.json"))]
+S = [d for d in (json.load(open(p)) for p in glob.glob(str(B / "state" / "*.json"))) if not d["krok"].startswith("naprawa.")]
 OPIS = {k: v["opis"] for k, v in json.load(open("/danaco-projects/nexus-home/build/tools/harmonogram-wynik.json")).items()}
 c = collections.Counter(d["stan"] for d in S)
 w = ["# Stan budowy Nexus 2.0", "", f"Kroków razem: {len(S)}", "", "| Stan | Liczba |", "|---|---|"]
