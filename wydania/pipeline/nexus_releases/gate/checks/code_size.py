@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from ...repository.check import check_layout
-from ...repository.size import check_file_sizes, check_pull_request_size
+from ...repository.size import check_file_sizes, check_pull_request_size, merge_base
 from ..context import Context
 from ..registry import check
 from ..result import Outcome
@@ -48,10 +48,26 @@ def _layer_notes(context: Context) -> tuple[list[str], str]:
     return notes, version
 
 
+def _changed_in_pull_request(context: Context) -> set[str] | None:
+    """Pliki dodane lub zmienione w PR; `None`, gdy bazy nie ma w klonie."""
+    base_commit = merge_base(context.directory, _base())
+    if base_commit is None:
+        return None
+    result = run_command(
+        ["git", "diff", "--name-only", "--diff-filter=AMR", base_commit, "HEAD"],
+        context.directory,
+        limit_s=60,
+    )
+    return set(result.output.split()) if result.ok else None
+
+
 @check(32, "Układ i rozmiar kodu")
 def code_size(context: Context) -> Outcome:
     tracked = [context.relative(path) for path in context.tracked()]
-    notes = check_layout(tracked) + check_file_sizes(context.directory, tracked)
+    # W PR rozmiar plików sprawdzany jest dla plików tego PR; całość sprawdza zdarzenie push.
+    changed = _changed_in_pull_request(context) if context.event == "pr" else None
+    measured = tracked if changed is None else [name for name in tracked if name in changed]
+    notes = check_layout(tracked) + check_file_sizes(context.directory, measured)
     warnings: list[str] = []
     if context.event == "pr":
         pull_request = check_pull_request_size(context.directory, _base())

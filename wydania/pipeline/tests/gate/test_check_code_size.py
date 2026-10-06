@@ -78,3 +78,15 @@ def test_import_contract_violation_fails(create_repository, run_checks) -> None:
     report = run_checks(create_repository(files, ["python"]), 32, local=True)
     assert check_result(report, 32) == "red"
     assert "granice warstw" in check_notes(report, 32)
+
+
+def test_pull_request_measures_only_its_files(create_repository, run_checks, monkeypatch) -> None:
+    repo = create_repository(LAYOUT_README | {"apps/api/old.py": _lines(450)})
+    git(repo, "update-ref", "refs/remotes/origin/main", "main")
+    (repo / "apps" / "api" / "new.py").write_text(_lines(10), encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "zmiana")
+    monkeypatch.setenv("GITHUB_BASE_REF", "main")
+    report = run_checks(repo, 32, event="pr")
+    assert check_result(report, 32) == "green", check_notes(report, 32)
+    assert check_result(run_checks(repo, 32, event="push"), 32) == "red"
