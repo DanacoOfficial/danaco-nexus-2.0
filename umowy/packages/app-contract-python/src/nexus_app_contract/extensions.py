@@ -12,19 +12,20 @@ from jsonschema.exceptions import ValidationError
 from nexus_app_contract.schemas import load_schema
 
 SCHEMA_PATH = "extensions/premium-extensions.schema.json"
+REGISTRATION_SCHEMA_PATH = "extensions/extensions.schema.json"
 SPECIFICATION = "architektura-nexus.md zał. A.8"
 
 
 @cache
-def _validator() -> Draft202012Validator:
-    return Draft202012Validator(load_schema(SCHEMA_PATH))
+def _validator(schema_path: str = SCHEMA_PATH) -> Draft202012Validator:
+    return Draft202012Validator(load_schema(schema_path))
 
 
-def _location(error: ValidationError) -> str:
+def _location(error: ValidationError, root: str = "deklaracja") -> str:
     parts = ""
     for element in error.absolute_path:
         parts += f"[{element}]" if isinstance(element, int) else f".{element}"
-    return parts.lstrip(".") or "deklaracja"
+    return parts.lstrip(".") or root
 
 
 def _additional_properties(error: ValidationError) -> str:
@@ -80,22 +81,35 @@ _DESCRIBERS: dict[str, Callable[[ValidationError], str]] = {
 }
 
 
-def describe(error: ValidationError) -> str:
+def describe(error: ValidationError, root: str = "deklaracja") -> str:
     describer = _DESCRIBERS.get(str(error.validator))
     reason = describer(error) if describer else f"naruszona reguła {error.validator}"
-    return f"{_location(error)}: {reason} ({SPECIFICATION})"
+    return f"{_location(error, root)}: {reason} ({SPECIFICATION})"
+
+
+def _validate(document: Any, schema_path: str, root: str) -> list[str]:
+    validator = _validator(schema_path)
+    errors = sorted(validator.iter_errors(document), key=lambda e: list(map(str, e.path)))
+    return [describe(error, root) for error in errors]
 
 
 def validate_declaration(document: Any) -> list[str]:
-    errors = sorted(_validator().iter_errors(document), key=lambda e: list(map(str, e.path)))
-    return [describe(error) for error in errors]
+    return _validate(document, SCHEMA_PATH, "deklaracja")
+
+
+def validate_registration(document: Any) -> list[str]:
+    return _validate(document, REGISTRATION_SCHEMA_PATH, "rejestracja")
+
+
+def read_json_document(path: Path) -> tuple[Any, list[str]]:
+    try:
+        return json.loads(path.read_text(encoding="utf-8")), []
+    except OSError as exc:
+        return None, [f"nie można odczytać pliku: {exc.strerror} ({SPECIFICATION})"]
+    except json.JSONDecodeError as exc:
+        return None, [f"niepoprawny JSON: {exc.msg}, wiersz {exc.lineno} ({SPECIFICATION})"]
 
 
 def validate_declaration_file(path: Path) -> list[str]:
-    try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as exc:
-        return [f"nie można odczytać pliku: {exc.strerror} ({SPECIFICATION})"]
-    except json.JSONDecodeError as exc:
-        return [f"niepoprawny JSON: {exc.msg}, wiersz {exc.lineno} ({SPECIFICATION})"]
-    return validate_declaration(document)
+    document, errors = read_json_document(path)
+    return errors or validate_declaration(document)

@@ -1,0 +1,80 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/rozszerzenia/extensions-registry.schema.json",
+ "title": "Rejestr rozszerzeń Premium v1",
+ "description": "Plik registry/extensions.json składany przez budowę główną z deklaracji aplikacji (extensions/premium.json) i rejestracji usług Premium (extensions.json); architektura-nexus.md zał. A.8. Pole extensions zawiera punkty z rejestracją dostawcy, pole unregistered identyfikatory punktów zadeklarowanych bez rejestracji.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema_version", "extensions", "unregistered"],
+ "properties": {
+  "schema_version": {"const": 1},
+  "extensions": {"type": "array", "items": {"$ref": "#/$defs/wpis"}},
+  "unregistered": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {"$ref": "#/$defs/identyfikator"}
+  }
+ },
+ "$defs": {
+  "identyfikator": {
+   "type": "string",
+   "pattern": "^(home|mail|one|cloud|photos|calendar|contacts|password|wallet|chat|search)\\.[a-z0-9_]+\\.[a-z0-9_]+$"
+  },
+  "wpis": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id", "app", "place", "action", "title_key", "data", "user_input", "required_scopes",
+    "free_behavior", "funnel", "service", "status", "registration"
+   ],
+   "properties": {
+    "id": {"$ref": "#/$defs/identyfikator"},
+    "app": {"type": "string", "minLength": 1},
+    "place": {"type": "object"},
+    "action": {"type": "string", "minLength": 1},
+    "title_key": {"type": "string", "pattern": "^premium\\."},
+    "data": {"type": "array"},
+    "user_input": {"type": "boolean"},
+    "required_scopes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "free_behavior": {"enum": ["hidden", "teaser"]},
+    "funnel": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["viewed", "activated"],
+     "properties": {"viewed": {"type": "string"}, "activated": {"type": "string"}}
+    },
+    "service": {"enum": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"]},
+    "status": {"enum": ["planned", "active"]},
+    "registration": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["action", "requires"],
+     "properties": {
+      "action": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["method", "path", "kind"],
+       "properties": {
+        "method": {"enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]},
+        "path": {"type": "string", "pattern": "^/api/[a-z]+/v1/[a-z0-9/_-]+$"},
+        "kind": {"enum": ["inline", "panel", "task"]}
+       }
+      },
+      "requires": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["plan", "service", "scopes", "consent"],
+       "properties": {
+        "plan": {"const": "premium"},
+        "service": {"type": "string"},
+        "scopes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "consent": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+       }
+      },
+      "panel_url": {"type": "string"}
+     }
+    }
+   }
+  }
+ }
+}

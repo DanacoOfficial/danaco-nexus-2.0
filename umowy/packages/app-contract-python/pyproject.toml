@@ -28,4 +28,8 @@ packages = ["src/nexus_app_contract"]
 [tool.hatch.build.targets.wheel.force-include]
 "../../contracts/extensions/premium-extensions.schema.json" = "nexus_app_contract/data/extensions/premium-extensions.schema.json"
 "../../contracts/extensions/premium-targets.schema.json" = "nexus_app_contract/data/extensions/premium-targets.schema.json"
+"../../contracts/extensions/extensions-registry.schema.json" = "nexus_app_contract/data/extensions/extensions-registry.schema.json"
+"../../contracts/extensions/extensions.schema.json" = "nexus_app_contract/data/extensions/extensions.schema.json"
+"../../contracts/extensions/funnel-catalog.schema.json" = "nexus_app_contract/data/extensions/funnel-catalog.schema.json"
+"../../contracts/events" = "nexus_app_contract/data/events"
 "../../contracts/app-registry.schema.json" = "nexus_app_contract/data/app-registry.schema.json"
