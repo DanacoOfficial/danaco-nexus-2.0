@@ -232,3 +232,11 @@ def test_push_checks_all_migrations(create_repository, run_checks) -> None:
         repo, {"migrations/0002_b.sql": "-- phase: expand\nCREATE TABLE b (id integer);\n"}
     )
     assert check_result(run_checks(repo, 20, event="push"), 20) == "red"
+
+
+def test_alembic_env_is_not_a_migration(create_repository, run_checks) -> None:
+    files = migration("CREATE TABLE a (id integer);") | {
+        "migrations/env.py": "def run():\n    pass\n"
+    }
+    report = run_checks(create_repository(files), 20)
+    assert check_result(report, 20) == "green", check_notes(report, 20)
