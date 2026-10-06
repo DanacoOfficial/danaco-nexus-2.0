@@ -6,7 +6,7 @@ useDefault = true
 description = "Klucz idempotentności w teście klienta Stripe (tests/unit/test_stripe_client.py)"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^tests/unit/test_stripe_client\.py$''']
+paths = ['''(^|/)tests/unit/test_stripe_client\.py$''']
 regexTarget = "line"
 regexes = ['''idempotency_key\s*=\s*"[^"]+"''']
 
@@ -14,6 +14,6 @@ regexes = ['''idempotency_key\s*=\s*"[^"]+"''']
 description = "UUID jako klucz idempotentności w teście klienta TypeScript (errors.test.ts)"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^packages/billing-client-ts/tests/errors\.test\.ts$''']
+paths = ['''(^|/)packages/billing-client-ts/tests/errors\.test\.ts$''']
 regexTarget = "line"
 regexes = ['''const key = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"''']
