@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Bramka repozytorium dla gałęzi kroku: nexus-releases gate z narzędziem z main nexus-platform.
+# Użycie: bramka-kroku.sh <drzewo robocze> <identyfikator kroku>
+# Pełny wynik: build/logs/<krok>/gate.txt i gate.json; na ekran tylko kontrole czerwone i wynik.
+set -uo pipefail
+DRZEWO=$1
+KROK=$2
+B=/danaco-projects/nexus-home/build
+LOG=$B/logs/$KROK
+VENV=$TMPDIR/venv-$KROK
+mkdir -p "$LOG"
+cd "$DRZEWO" || exit 2
+export UV_PROJECT_ENVIRONMENT=$VENV
+{
+  [ -f pyproject.toml ] && uv sync -q --all-groups
+  [ -f pnpm-lock.yaml ] && pnpm install --frozen-lockfile --silent
+} > "$LOG/przygotowanie.txt" 2>&1
+PRZYG=$?
+export PATH=$VENV/bin:$DRZEWO/node_modules/.bin:$B/venvs/gate-tool/bin:$PATH
+nexus-releases gate --event pr --report "$LOG/gate.json" > "$LOG/gate-wyjscie.txt" 2>&1
+KOD=$?
+{
+  echo "Polecenie: nexus-releases gate --event pr (narzędzie: nexus-platform main $(git -C $B/gate-tool rev-parse --short HEAD))"
+  echo "Data: $(date -u '+%Y-%m-%d %H:%M UTC')"
+  echo "Commit: $(git rev-parse --short HEAD)"
+  echo "Wynik: $([ $KOD -eq 0 ] && [ $PRZYG -eq 0 ] && echo ZIELONA || echo CZERWONA) (kod $KOD, przygotowanie $PRZYG)"
+  echo
+  cat "$LOG/przygotowanie.txt" "$LOG/gate-wyjscie.txt"
+} > "$LOG/gate.txt"
+grep -E 'CZERWONA|BLAD|FAILED|Wynik:' "$LOG/gate.txt" | head -40
+[ $PRZYG -ne 0 ] && tail -5 "$LOG/przygotowanie.txt"
+exit $(( KOD || PRZYG ))
