@@ -1,4 +1,4 @@
-"""Program instructions."""
+"""Wykaz programów serwera, opis programu i obowiązek jego pobrania przed użyciem."""
 
 from __future__ import annotations
 
@@ -248,6 +248,20 @@ def _detailed_description(entry: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def _find_skill(instructions: Any, name: str, entry: dict[str, Any] | None) -> tuple[str, Path] | None:
+    """Katalog instrukcji programu: po nazwie albo po instrukcji wskazanej w rejestrze."""
+    if instructions is None:
+        return None
+    candidates = [name] + ([str(entry["skill"])] if entry is not None and entry.get("skill") else [])
+    for candidate in candidates:
+        try:
+            return _instructions_directory(instructions, candidate)
+        except ToolError:
+            if entry is None:
+                raise
+    return None
+
+
 @registry.register(
     "program_instrukcja",
     """Opis programu serwera: opis szczegółowy (do czego, kiedy używać, wywołanie z przykładem,
@@ -270,16 +284,7 @@ def program_instrukcja(ctx: ToolContext, args: InstructionsInput) -> ToolResult:
             + name
             + "” nie ma w katalogu. Nazwy programów podaje server_programs."
         )
-    skill: tuple[str, Path] | None = None
-    if instructions is not None:
-        candidates = [name] + ([str(entry["skill"])] if entry is not None and entry.get("skill") else [])
-        for candidate in candidates:
-            try:
-                skill = _instructions_directory(instructions, candidate)
-                break
-            except ToolError:
-                if entry is None:
-                    raise
+    skill = _find_skill(instructions, name, entry)
     data: dict[str, Any] = {}
     if entry is not None and not args.file.strip():
         data = {
@@ -303,9 +308,9 @@ def program_instrukcja(ctx: ToolContext, args: InstructionsInput) -> ToolResult:
     id_, directory = skill
     zone = program_catalog.instructions_zone(id_)
     if zone and ctx is not None and not args.file.strip():
-        from nexus_agent.tools import environment
+        from nexus_agent.tools import environment_input
 
-        environment.mark_known(ctx.run_id, zone)
+        environment_input.mark_known(ctx.run_id, zone)
     path = _instructions_file(directory, id_, args.file)
     content = path.read_text(encoding="utf-8", errors="replace")
     file = path.relative_to(directory.resolve()).as_posix()

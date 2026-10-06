@@ -1,4 +1,4 @@
-"""Program results."""
+"""Wyniki programu: stałe limitów, wykrywanie nowych plików, podglądy i skróty wyjścia."""
 
 from __future__ import annotations
 

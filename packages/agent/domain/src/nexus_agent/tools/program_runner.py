@@ -1,4 +1,4 @@
-"""Uruchomienie programu serwera w piaskownicy: katalog roboczy, środowisko, wykonanie i oznaczanie wyników."""
+"""Uruchomienie programu w piaskownicy: katalog roboczy, środowisko, wykonanie i oznaczanie wyników."""
 
 from __future__ import annotations
 

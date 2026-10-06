@@ -38,10 +38,6 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from nexus_agent.sandbox.network_proxy import Join
-
-
 from nexus_agent.sandbox import bwrap_constants, bwrap_secrets
 from nexus_agent.sandbox.bwrap_constants import (
     ACCOUNT_MEMORY,
@@ -56,6 +52,10 @@ from nexus_agent.sandbox.bwrap_overlay import Overlay
 from nexus_agent.sandbox.bwrap_runtime import _etc_mounting, _write_directories
 from nexus_agent.sandbox.bwrap_secrets import empty_file, secret_files
 from nexus_agent.sandbox.sandbox_environment import base_environment
+
+if TYPE_CHECKING:
+    from nexus_agent.sandbox.network_proxy import Join
+
 
 logger = logging.getLogger(__name__)
 

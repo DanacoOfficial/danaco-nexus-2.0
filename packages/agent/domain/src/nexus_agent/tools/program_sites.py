@@ -1,4 +1,4 @@
-"""Program sites."""
+"""Pliki strony użytkownika w katalogu roboczym programu i zapis zmian z powrotem do szkicu."""
 
 from __future__ import annotations
 
@@ -11,6 +11,12 @@ from nexus_agent.engine.code_workspaces import account_project
 from nexus_agent.tools.base import (
     ToolContext,
     ToolError,
+)
+from nexus_agent.tools.program_results import (
+    PROJECT_DIRECTORY,
+    SITE_DIRECTORY,
+    _digest,
+    _regular_files,
 )
 
 
@@ -32,14 +38,6 @@ def _site_to_directory(ctx: ToolContext, address: str, directory: Path) -> dict[
         shutil.copyfile(source, copy)
         digests[description["path"]] = _digest(copy)
     return digests
-
-
-from nexus_agent.tools.program_results import (
-    PROJECT_DIRECTORY,
-    SITE_DIRECTORY,
-    _digest,
-    _regular_files,
-)
 
 
 def _account_project(ctx: ToolContext, name: str, directory: Path) -> Path:

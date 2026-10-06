@@ -1,4 +1,4 @@
-"""Program scripts."""
+"""Kontrola skryptów: które programy woła skrypt powłoki przekazany do ``run_program``."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ from nexus_agent.tools.base import (
     ToolContext,
     ToolError,
 )
+from nexus_agent.tools.program_input import StartInput
+from nexus_agent.tools.program_instructions import described
 
 #: Polecenia powłoki, które w skrypcie są spoiwem, a nie programem do nauczenia się: obsługa
 #: plików i tekstu, z której składa się prawie każdy skrypt. Wywołane wprost w ``run_program``
@@ -20,8 +22,6 @@ SCRIPT_BINDER = frozenset(
     "sort uniq cut tr sleep basename dirname seq date tee find grep sed awk xargs stat du realpath "
     "readlink mktemp exit export set source . read wait kill trap shift local return unset".split()
 )
-from nexus_agent.tools.program_input import StartInput
-from nexus_agent.tools.program_instructions import described
 
 #: Powłoki: skrypt w ``-c`` i pliki skryptów z ``pliki_tekstowe`` sprawdza się polecenie po poleceniu.
 SHELL_NAMES = frozenset({"bash", "sh", "dash", "zsh"})

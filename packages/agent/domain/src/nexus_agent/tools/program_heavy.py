@@ -1,4 +1,4 @@
-"""Program heavy."""
+"""Kolejka ciężkich modeli: rozpoznawanie programów, które liczą dużymi modelami."""
 
 from __future__ import annotations
 

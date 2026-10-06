@@ -17,8 +17,7 @@ import pytest
 from nexus_agent.engine import cli_constants, run_files
 from nexus_agent.engine.code_workspaces import PROJECT_DIRECTORY_VARIABLE
 from nexus_agent.programs import catalog as program_catalog
-from nexus_agent.tools import environment as environment_tool
-from nexus_agent.tools import registry
+from nexus_agent.tools import environment_input, registry
 from nexus_agent.tools.base import ToolContext, ToolError
 from PIL import Image
 from support.harness import ToolHarness
@@ -108,7 +107,7 @@ def context(
     ctx = harness.context()
     # Instrukcje maszyn pobrane — testy operacji sprawdzają protokół, obowiązek instrukcji ma własne testy.
     for zone in ("windows", "android", "linux"):
-        environment_tool.mark_known(ctx.run_id, zone)
+        environment_input.mark_known(ctx.run_id, zone)
     return ctx
 
 

@@ -1,4 +1,4 @@
-"""Program input."""
+"""Parametry narzędzia ``run_program``."""
 
 from __future__ import annotations
 
