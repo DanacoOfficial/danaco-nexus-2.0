@@ -1,0 +1,30 @@
+import json
+from pathlib import Path
+from typing import Any
+
+DECLARATION = Path(__file__).resolve().parents[2] / "extensions" / "premium.json"
+
+
+def _declaration() -> dict[str, Any]:
+    declaration: dict[str, Any] = json.loads(DECLARATION.read_text(encoding="utf-8"))
+    return declaration
+
+
+def test_declaration_belongs_to_cloud() -> None:
+    declaration = _declaration()
+    assert declaration["app"] == "cloud"
+    assert declaration["schema_version"] == 1
+
+
+def test_every_extension_is_cloud_scoped_and_unique() -> None:
+    extensions = _declaration()["extensions"]
+    assert isinstance(extensions, list) and extensions
+    identifiers = [item["id"] for item in extensions]
+    assert len(set(identifiers)) == len(identifiers)
+    for item in extensions:
+        assert item["id"].startswith("cloud.")
+        assert item["app"] == "cloud"
+        assert item["funnel"] == {
+            "viewed": "cloud.premium_extension.viewed",
+            "activated": "cloud.premium_extension.activated",
+        }

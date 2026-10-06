@@ -1,0 +1,43 @@
+"""`X-Request-Id` (zał. A.1.3): nadanie, zwrot w odpowiedzi i dostęp z kodu usługi."""
+
+from contextvars import ContextVar
+
+from nexus_api_contracts import request_id
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+_current: ContextVar[str | None] = ContextVar("request_id", default=None)
+
+
+def current_request_id() -> str | None:
+    """Identyfikator bieżącego żądania; `None` poza żądaniem (zadania w tle)."""
+    return _current.get()
+
+
+class RequestIdMiddleware:
+    """Czysty ASGI, żeby nagłówek trafiał także do odpowiedzi budowanych poza stosem tras."""
+
+    def __init__(self, app: ASGIApp):
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+        headers = {k.decode("latin-1"): v.decode("latin-1") for k, v in scope["headers"]}
+        identifier = request_id.resolve_request_id(headers)
+        scope.setdefault("state", {})["request_id"] = identifier
+        token = _current.set(identifier)
+
+        async def send_with_header(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                response_headers = [
+                    (k, v) for k, v in message["headers"] if k.lower() != b"x-request-id"
+                ]
+                response_headers.append((request_id.HEADER.lower().encode(), identifier.encode()))
+                message = {**message, "headers": response_headers}
+            await send(message)
+
+        try:
+            await self._app(scope, receive, send_with_header)
+        finally:
+            _current.reset(token)

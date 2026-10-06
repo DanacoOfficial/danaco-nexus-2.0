@@ -1,0 +1,35 @@
+"""Zapisuje `openapi/openapi.json` wygenerowany z kodu usługi (bez połączeń z zależnościami)."""
+
+from pathlib import Path
+
+from nexus_events.config import EventBusSettings
+
+from nexus_cloud.openapi import build_document, render
+from nexus_cloud.runtime import Runtime
+from nexus_cloud.settings import Settings
+
+TARGET = Path(__file__).resolve().parents[1] / "openapi" / "openapi.json"
+
+
+def offline_settings() -> Settings:
+    """Zasoby są tworzone leniwie, więc adresy zastępcze wystarczą do zbudowania aplikacji."""
+    return Settings(
+        environment="test",
+        version="0.0.0",
+        api_port=9290,
+        internal_port=9291,
+        database_url="postgresql+psycopg://offline@/offline",
+        issuer="https://identity.invalid",
+        jwks_url="https://identity.invalid/.well-known/jwks.json",
+        nextcloud_url="http://127.0.0.1:9292",
+        clamd_socket="/nonexistent/clamd.sock",
+        event_bus=EventBusSettings(environment="test", valkey_socket="/nonexistent/valkey.sock"),
+    )
+
+
+def main() -> None:
+    TARGET.write_text(render(build_document(Runtime.open(offline_settings()))), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

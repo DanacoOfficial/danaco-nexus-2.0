@@ -1,0 +1,43 @@
+"""Klucz ES256, dokument JWKS i tokeny dostępu w formacie `nexus-identity`."""
+
+import json
+import time
+from typing import Any
+
+import jwt
+from cryptography.hazmat.primitives.asymmetric import ec
+
+ISSUER = "https://identity.test.invalid"
+AUDIENCE = "nexus-cloud"
+KEY_ID = "test-key"
+_KEY = ec.generate_private_key(ec.SECP256R1())
+JWKS = {
+    "keys": [
+        {
+            **json.loads(jwt.algorithms.ECAlgorithm.to_jwk(_KEY.public_key())),
+            "kid": KEY_ID,
+            "alg": "ES256",
+        }
+    ]
+}
+
+
+def access_token(
+    scope: str = "nexus.cloud", sub: str = "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b", **claims: Any
+) -> str:
+    now = int(time.time())
+    payload = {
+        "iss": ISSUER,
+        "aud": AUDIENCE,
+        "sub": sub,
+        "iat": now,
+        "exp": now + 300,
+        "scope": scope,
+        "client_id": "nexus-cloud-web",
+        **claims,
+    }
+    return jwt.encode(payload, _KEY, algorithm="ES256", headers={"kid": KEY_ID, "typ": "at+jwt"})
+
+
+def bearer(**kwargs: Any) -> dict[str, str]:
+    return {"Authorization": f"Bearer {access_token(**kwargs)}"}
