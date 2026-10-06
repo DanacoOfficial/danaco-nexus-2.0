@@ -14,6 +14,18 @@ path = "packages/design-tokens"
 name = "@nexus/design-tokens"
 smoke_import = "@nexus/design-tokens"
 
+[[packages]]
+ecosystem = "npm"
+path = "packages/fonts"
+name = "@nexus/design-fonts"
+smoke_import = "@nexus/design-fonts/fonts.css"
+
+[[packages]]
+ecosystem = "npm"
+path = "packages/icons"
+name = "@nexus/design-icons"
+smoke_import = "@nexus/design-icons/react"
+
 [contracts]
 provides = { "design.shell" = "0.1.0" }
 
