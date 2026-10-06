@@ -86,13 +86,13 @@ def test_declaration_must_match_registry(tmp_path: Path) -> None:
     text = release.read_text(encoding="utf-8")
     release.write_text(
         text.replace('layer = "foundation"', 'layer = "premium"').replace(
-            'repository = "nexus-identity"', 'repository = "nexus-inne"'
+            'repository = "nexus-home"', 'repository = "nexus-inne"'
         ),
         encoding="utf-8",
     )
     findings = _check(directory)
     assert "deklaracja: layer `premium`, rejestr ma `foundation`" in findings
-    assert "deklaracja: repository `nexus-inne`, rejestr ma `nexus-identity`" in findings
+    assert "deklaracja: repository `nexus-inne`, rejestr ma `nexus-home`" in findings
 
 
 def test_declaration_cannot_drop_free_or_add_foreign_profiles(tmp_path: Path) -> None:

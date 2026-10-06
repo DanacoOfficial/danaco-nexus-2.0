@@ -14,6 +14,8 @@ from .version import suma_pliku
 REQUIRED_CHECKS = {3: "sekrety", 5: "podatności", 16: "testy", 17: "liczba testów"}
 REQUIRED_PUSH_CHECKS = {25: "skan artefaktu", 26: "SBOM"}
 REGISTRY_FILES = ("app_manifest", "extension_points", "extensions")
+#: aplikacje mają repozytoria wewnętrzne `<element>/kod` w projekcie danaco-nexus-2.0 (rozstrzygnięcie 29)
+REPOSITORY_ROOT = "danaco-nexus-2.0"
 
 
 def _results(report: dict[str, Any]) -> dict[int, dict[str, Any]]:
@@ -105,11 +107,12 @@ def _smoke(release: dict[str, Any]) -> dict[str, Any]:
 def build_manifest(
     *,
     release: dict[str, Any],
+    repository: str,
     directory: Path,
+    runtime_directory: Path,
     version: str,
     commit: str,
     built_at: datetime,
-    pull_request: int | None,
     artifact: dict[str, Any],
     files_manifest_sha256: str,
     sbom: dict[str, Any],
@@ -123,18 +126,18 @@ def build_manifest(
     return {
         "schema": SCHEMA_URL,
         "component": release["id"],
-        "repository": f"DanacoGroup/{release.get('repository', 'nexus-' + release['id'])}",
+        "repository": f"{REPOSITORY_ROOT}/{repository}",
         "layer": release["layer"],
         "version": version,
         "client_version": release.get("client_version"),
         "commit": commit,
         "kinds": kinds,
         "built_at": built_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "source": {"ref": "refs/heads/main", "pull_request": pull_request, "preview": False},
+        "source": {"ref": "refs/heads/main", "pull_request": None, "preview": False},
         "artifact": artifact,
         "files_manifest_sha256": files_manifest_sha256,
         "sbom": sbom,
-        "runtime": _runtime(directory),
+        "runtime": _runtime(runtime_directory),
         "gate": gate,
         "contracts": {
             "provides": dict(contracts.get("provides", {})),

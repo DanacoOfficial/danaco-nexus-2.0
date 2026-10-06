@@ -10,10 +10,11 @@ from typing import Any
 
 from . import submission
 from .artifact_files import npm_integrity
+from .artifact_manifest import REPOSITORY_ROOT
 from .errors import BladWydania
 from .gate.locks import LOCKFILE_NAMES
 from .gate.published import PublishedRow, key, load_published
-from .github import GithubClient, merged_pull_request
+from .gate.run import run_command
 from .manifest import validate_manifest
 from .repository.registry import RepositoryEntry
 from .storage import magazyn_skladnika
@@ -35,7 +36,7 @@ class Rejected(BladWydania):
 @dataclass(frozen=True)
 class CheckSettings:
     registry: dict[str, RepositoryEntry]
-    github: GithubClient
+    project: Path
     releases: Path
     published: Path | None = None
     min_free_bytes: int = DEFAULT_MIN_FREE_BYTES
@@ -62,8 +63,9 @@ def check_identity(manifest: dict[str, Any], directory: Path, settings: CheckSet
     entry = settings.registry.get(manifest["component"])
     if entry is None:
         raise Rejected(f"składnik {manifest['component']} spoza rejestru repozytoriów")
+    _require(entry.releasable, f"{manifest['component']} jest częścią aplikacji {entry.repository}")
     _require(
-        manifest["repository"] == f"DanacoGroup/{entry.repository}",
+        manifest["repository"] == f"{REPOSITORY_ROOT}/{entry.repository}",
         f"repozytorium {manifest['repository']} różni się od rejestru ({entry.repository})",
     )
     _require(manifest["layer"] == entry.layer, f"warstwa {manifest['layer']} różni się od rejestru")
@@ -83,17 +85,24 @@ def check_source(manifest: dict[str, Any], settings: CheckSettings) -> None:
     source = manifest["source"]
     _require(not source["preview"], "przesyłka pochodzi z budowy lokalnej (preview: true)")
     _require(source["ref"] == MAIN_REF, f"gałąź {source['ref']} zamiast {MAIN_REF}")
-    try:
-        pull_request = merged_pull_request(
-            settings.github, manifest["repository"], manifest["commit"]
-        )
-    except BladWydania as error:
-        raise Rejected(f"nie udało się sprawdzić PR na GitHubie: {error}") from error
-    _require(pull_request is not None, "commit nie pochodzi ze scalonego PR do main")
+    _require(source["pull_request"] is None, "aplikacje nie mają PR (repozytorium wewnętrzne)")
     _require(
-        pull_request == source["pull_request"],
-        f"PR {source['pull_request']} z manifestu różni się od GitHuba ({pull_request})",
+        on_main(settings.project, manifest["repository"], manifest["commit"]),
+        "commit nie należy do main repozytorium wewnętrznego aplikacji",
     )
+
+
+def on_main(project: Path, repository: str, commit: str) -> bool:
+    """Commit jest na `main` w `<projekt>/<element>/kod` (scalony krok; rozstrzygnięcie 29)."""
+    code = project / repository.removeprefix(f"{REPOSITORY_ROOT}/") / "kod"
+    if not code.is_dir():
+        return False
+    result = run_command(
+        ["git", "-c", "safe.directory=*", "merge-base", "--is-ancestor", commit, "main"],
+        code,
+        limit_s=60,
+    )
+    return result.ok
 
 
 def check_gate(manifest: dict[str, Any], directory: Path) -> None:

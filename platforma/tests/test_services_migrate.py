@@ -18,6 +18,7 @@ from services import cli
 from services.component_units import render_component_units, unit_values
 from services.environments import (
     ENVIRONMENTS,
+    STAGE_DIRECTORY,
     ServicePaths,
     find_component,
     migrations_unit_name,
@@ -75,7 +76,7 @@ def test_migration_unit_connects_with_migrator_role_of_environment() -> None:
         service = _unit(env_name)["Service"]
         assert service["User"] == settings["konto"]
         assert service["Type"] == "oneshot"
-        assert service["WorkingDirectory"] == f"/e/{env_name}/identity/app"
+        assert service["WorkingDirectory"] == f"/e/nexus-chat/{STAGE_DIRECTORY[env_name]}/aplikacja"
 
 
 def test_staging_unit_limits_are_half_of_production() -> None:
@@ -127,12 +128,12 @@ def test_migrate_starts_unit_with_version_phase_and_release_dir(
 ) -> None:
     seen: list[str] = []
     original = deployment.run
-    drop_in = tmp_path / "run" / "danaco-nexus-identity-migrations.service.d" / "90-run.conf"
+    drop_in = tmp_path / "run" / "danaco-nexus-chat-migrations.service.d" / "90-run.conf"
 
     def run(command):
         if "start" in command:
             seen.append(drop_in.read_text(encoding="utf-8"))
-            assert command[-2:] == ["--wait", "danaco-nexus-identity-migrations.service"]
+            assert command[-2:] == ["--wait", "danaco-nexus-chat-migrations.service"]
         return original(command)
 
     deployment.run = run
@@ -144,7 +145,7 @@ def test_migrate_starts_unit_with_version_phase_and_release_dir(
     assert "Environment=NEXUS_MIGRATION_PHASE=data" in text
     assert f"WorkingDirectory={deployment.paths.release_files(COMPONENT, NEW)}" in text
     assert not drop_in.exists()
-    assert (tmp_path / "systemd" / "danaco-nexus-identity-migrations.service").is_file()
+    assert (tmp_path / "systemd" / "danaco-nexus-chat-migrations.service").is_file()
 
 
 def test_failed_unit_fails_command_and_removes_drop_in(
@@ -238,7 +239,10 @@ def test_migration_unit_environment_connects_as_migrator_role(tmp_path: Path) ->
     env = ENVIRONMENTS["staging"]
     with sandbox_cluster(CLUSTERS["przedsionki"], port=54395) as connection:
         for database in cluster_databases(registry, CLUSTERS["przedsionki"]):
-            if database.component == "tozsamosc" and database.environment == env.registry_key:
+            if (
+                database.component == find_component(registry, COMPONENT)["id"]
+                and database.environment == env.registry_key
+            ):
                 create_component_database(connection, database)
         variables = _variables(_unit_text("staging"))
         variables["PGHOST"], variables["PGPORT"] = connection.socket_dir, str(connection.port)
@@ -264,3 +268,26 @@ def test_migration_unit_environment_connects_as_migrator_role(tmp_path: Path) ->
         assert result.returncode == 0, result.stderr
         assert result.stdout.strip() == migrator
         assert run_sql(connection, "SELECT 1") == ["1"]
+
+
+def test_part_migrates_from_its_subdirectory_of_application_release(
+    tmp_path: Path, commands: FakeCommands
+) -> None:
+    deployment = make_deployment(tmp_path, commands)
+    add_release(deployment.paths, NEW, "home")
+    seen: list[str] = []
+    original = deployment.run
+    drop_in = tmp_path / "run" / "danaco-nexus-identity-migrations.service.d" / "90-run.conf"
+
+    def run(command):
+        if "start" in command:
+            seen.append(drop_in.read_text(encoding="utf-8"))
+        return original(command)
+
+    deployment.run = run
+    deployment.systemd.run = run
+    lock = add_lock(deployment.paths, "20261124-000000-ffffffff", {"home": NEW})
+    arguments = ["migrate", "identity", "--environment", "production", "--version", NEW]
+    assert cli.main([*arguments, "--phase", "expand", "--lock", str(lock)], deployment) == 0
+    expected = deployment.paths.release_files("home", NEW) / "konta"
+    assert f"WorkingDirectory={expected}" in seen[0]

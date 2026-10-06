@@ -52,17 +52,16 @@ def unit_values(
     code_id = component["id_kodu"]
     settings = component["srodowiska"].get(env.registry_key, {})
     cluster = environment_cluster(env.registry_key)
-    base = paths.component_dir(env, code_id)
     values = {
         "COMPONENT": code_id,
         "ENVIRONMENT": env.name,
         "ACCOUNT": settings.get("konto", ""),
         "DATABASE": settings.get("baza", ""),
         "MIGRATOR_ROLE": settings.get("rola_migrator", ""),
-        "ENVIRONMENT_DIR": str(paths.environments / env.name),
+        "ENVIRONMENT_DIR": str(paths.component_dir(env, code_id)),
         "RELEASES_DIR": str(paths.releases),
-        "APP_DIR": str(base / "app"),
-        "DATA_DIR": str(base / "data"),
+        "APP_DIR": str(paths.app_dir(env, code_id)),
+        "DATA_DIR": str(paths.data_dir(env, code_id)),
         "PG_SOCKET_DIR": cluster.socket_dir,
         "PG_PORT": str(cluster.port),
         "POSTGRES_UNIT": f"{cluster.unit}.service",

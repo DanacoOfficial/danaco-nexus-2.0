@@ -20,7 +20,7 @@ from nexus_releases.intake import IntakeSettings, default_checks
 from nexus_releases.intake_checks import CheckSettings
 from server.pipeline import seal
 
-from .helpers import PASSWORD, FakeGithub, git
+from .helpers import PASSWORD, git
 
 
 def gate_report(head: str, **changes: Any) -> dict[str, Any]:
@@ -58,14 +58,14 @@ def gate_report(head: str, **changes: Any) -> dict[str, Any]:
 
 
 RELEASE_TOML = """\
-id = "identity"
-repository = "nexus-identity"
-layer = "foundation"
+id = "chat"
+repository = "nexus-chat"
+layer = "free"
 kinds = ["service"]
 profiles = ["python", "node", "free"]
 
 [contracts.provides]
-"identity.oidc" = "1.4.0"
+"chat.api" = "1.4.0"
 
 [smoke]
 health = "/health/ready"
@@ -77,7 +77,6 @@ login = false
 class Environment:
     root: Path
     repository: Path
-    github: FakeGithub
     settings: IntakeSettings
 
     @property
@@ -108,7 +107,6 @@ class Environment:
             directory=self.repository,
             report=report or self.report(),
             incoming=self.incoming,
-            github=self.github,
             moment=moment or datetime(2026, 11, 18, 14, 22, 33, tzinfo=UTC),
         )
         return build_artifact(request)
@@ -159,10 +157,10 @@ def key_pair(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Path
 def environment(tmp_path: Path, key_pair: tuple[Path, Path, Path]) -> Iterator[Environment]:
     key, public, password = key_pair
     root = tmp_path / "work"
-    repository = root / "repo"
+    repository = root / "nexus-chat" / "kod"
     repository.mkdir(parents=True)
     (repository / "nexus-release.toml").write_text(RELEASE_TOML, encoding="utf-8")
-    (repository / "app.py").write_text("print('identity')\n", encoding="utf-8")
+    (repository / "app.py").write_text("print('chat')\n", encoding="utf-8")
     git(repository, "init", "-q", "-b", "main")
     git(repository, "add", "-A")
     git(repository, "commit", "-q", "-m", "stan początkowy")
@@ -170,8 +168,7 @@ def environment(tmp_path: Path, key_pair: tuple[Path, Path, Path]) -> Iterator[E
     for name in ("work", "ready"):
         (releases / "incoming" / name).mkdir(parents=True)
     (releases / "log").mkdir()
-    github = FakeGithub()
-    checks: CheckSettings = default_checks(releases, github, None)
+    checks: CheckSettings = default_checks(releases, root, None)
     settings = IntakeSettings(
         releases=releases,
         locks=root / "locks",
@@ -185,7 +182,7 @@ def environment(tmp_path: Path, key_pair: tuple[Path, Path, Path]) -> Iterator[E
         discard=_discard,
         lock_wait_s=1,
     )
-    yield Environment(root, repository, github, settings)
+    yield Environment(root, repository, settings)
     for directory, _, _ in os.walk(root):
         Path(directory).chmod(0o755)
 

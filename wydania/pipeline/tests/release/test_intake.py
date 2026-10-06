@@ -14,6 +14,7 @@ import pytest
 from nexus_releases.intake import accept_all, accept_one, describe
 
 from .conftest import Environment, rewrite_submission
+from .helpers import git
 
 Mutation = Callable[[dict[str, Any]], None]
 
@@ -28,8 +29,8 @@ def _reject(environment: Environment, mutate: Mutation, fragment: str) -> None:
     assert event["type"] == "platform.release.rejected"
     assert event["data"]["reason"] == result.reason
     assert not directory.exists()
-    assert not (environment.releases / "apps" / "identity" / "versions").exists() or not list(
-        (environment.releases / "apps" / "identity" / "versions").glob("*[!.tmp]")
+    assert not (environment.releases / "apps" / "chat" / "versions").exists() or not list(
+        (environment.releases / "apps" / "chat" / "versions").glob("*[!.tmp]")
     )
 
 
@@ -44,20 +45,18 @@ def _set(path: str, value: Any) -> Mutation:
     return mutate
 
 
-def test_commit_without_merged_pull_request_is_rejected(environment: Environment) -> None:
-    environment.github.number = None
+def test_commit_outside_main_of_application_is_rejected(environment: Environment) -> None:
+    environment.commit({"x.py": "x = 1\n"})
     directory = environment.build()
+    git(environment.repository, "reset", "-q", "--hard", "HEAD~1")
     result = accept_one(directory, environment.settings)
     assert not result.accepted
-    assert "scalonego PR" in (result.reason or "")
+    assert "main repozytorium wewnętrznego" in (result.reason or "")
     assert environment.events()[-1]["type"] == "platform.release.rejected"
 
 
-def test_pull_request_number_must_match_github(environment: Environment) -> None:
-    directory = environment.build()
-    environment.github.number = 99
-    result = accept_one(directory, environment.settings)
-    assert "99" in (result.reason or "")
+def test_manifest_with_pull_request_is_rejected(environment: Environment) -> None:
+    _reject(environment, _set("source.pull_request", 41), "nie mają PR")
 
 
 def test_preview_manifest_is_rejected(environment: Environment) -> None:
@@ -136,8 +135,8 @@ def test_valid_artifact_lands_in_registry(environment: Environment) -> None:
     manifest = json.loads((directory / "manifest.json").read_text())
     result = accept_one(directory, environment.settings)
     assert result.accepted and result.version == manifest["version"]
-    version = environment.releases / "apps" / "identity" / "versions" / manifest["version"]
-    assert (version / "files" / "app.py").read_text() == "print('identity')\n"
+    version = environment.releases / "apps" / "chat" / "versions" / manifest["version"]
+    assert (version / "files" / "app.py").read_text() == "print('chat')\n"
     for name in (
         "manifest.json",
         "manifest.json.bundle",
@@ -174,7 +173,7 @@ def test_valid_artifact_lands_in_registry(environment: Environment) -> None:
     )
     assert writable.stdout == ""
     assert not directory.exists()
-    assert (environment.releases / "apps" / "identity" / "channels").is_dir()
+    assert (environment.releases / "apps" / "chat" / "channels").is_dir()
     events = environment.events()
     assert [event["type"] for event in events] == ["platform.release.accepted"]
     assert events[0]["data"]["artifact_sha256"] == manifest["artifact"]["sha256"]
@@ -190,7 +189,7 @@ def test_unchanged_file_is_hard_linked_to_previous_version(environment: Environm
     second = environment.build(moment=datetime(2026, 11, 19, 8, 0, 0, tzinfo=UTC))
     second_version = json.loads((second / "manifest.json").read_text())["version"]
     accept_one(second, environment.settings)
-    base = environment.releases / "apps" / "identity" / "versions"
+    base = environment.releases / "apps" / "chat" / "versions"
     app = base / second_version / "files" / "app.py"
     assert app.stat().st_nlink >= 2
     assert app.stat().st_ino == (base / first_version / "files" / "app.py").stat().st_ino
@@ -207,7 +206,6 @@ def test_same_version_is_never_accepted_twice(environment: Environment) -> None:
 
 def test_accept_all_processes_each_submission_and_describes_them(environment: Environment) -> None:
     environment.build()
-    environment.github.number = 41
     results = accept_all(environment.incoming, environment.settings)
     assert [r.accepted for r in results] == [True]
     assert "przyjęta" in describe(results)
@@ -222,7 +220,7 @@ def test_failure_in_sealing_cleans_temporary_directory(environment: Environment)
     directory = environment.build()
     with pytest.raises(RuntimeError, match="awaria"):
         accept_one(directory, environment.settings)
-    versions = environment.releases / "apps" / "identity" / "versions"
+    versions = environment.releases / "apps" / "chat" / "versions"
     assert list(versions.iterdir()) == []
     assert directory.exists()
 

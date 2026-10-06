@@ -12,9 +12,15 @@ from ..gate.config import LAYERS, PROFILES, binding_file, load_toml
 
 KINDS = ("service", "web", "package", "client", "tool", "ecosystem")
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
-#: nazwy repozytoriów odmienne od `nexus-<id>`: `nexus-one` należy do Nexusa 1.0,
-#: więc Nexus One w Nexusie 2.0 ma repozytorium `nexus-browser` (decyzja właściciela 06.10.2026)
-REPOSITORY_NAMES = {"one": "nexus-browser"}
+#: składniki będące częścią innej aplikacji (rozstrzygnięcie 29): wydaje się aplikację jako całość
+APPLICATION_PARTS = {
+    **dict.fromkeys(("identity", "billing", "website"), "nexus-home"),
+    **dict.fromkeys(
+        ("agent", "memory", "workspace", "builder", "studio", "video", "audio", "agents"),
+        "nexus-ai",
+    ),
+    "platform": "repozytorium/platforma",
+}
 DEFAULT_REGISTRY = binding_file(
     Path("config") / "repositories.toml", Path("data") / "repositories.toml"
 )
@@ -28,6 +34,11 @@ class RepositoryEntry:
     kinds: tuple[str, ...]
     profiles: tuple[str, ...]
     runner_group: str
+
+    @property
+    def releasable(self) -> bool:
+        """Deklaracja wydania aplikacji: składnik o nazwie aplikacji (rozstrzygnięcie 29)."""
+        return self.repository == f"nexus-{self.id}"
 
 
 def _strings(
@@ -51,7 +62,7 @@ def _entry(raw: dict[str, Any], position: int) -> RepositoryEntry:
     identifier, layer = raw["id"], raw["layer"]
     if not ID_PATTERN.match(identifier):
         raise BladUzycia(f"{where}: id `{identifier}` nie jest nazwą małymi literami z myślnikami.")
-    expected = REPOSITORY_NAMES.get(identifier, f"nexus-{identifier}")
+    expected = APPLICATION_PARTS.get(identifier, f"nexus-{identifier}")
     if raw["repository"] != expected:
         raise BladUzycia(f"{where}: repozytorium `{raw['repository']}` powinno być `{expected}`.")
     if layer not in LAYERS:

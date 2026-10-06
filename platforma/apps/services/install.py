@@ -86,6 +86,18 @@ def run_doctor(env: Environment, code_id: str, deployment: Deployment) -> None:
         raise SwitchError(f"nexus-doctor: kontrola składnika {code_id} w {env.name} czerwona")
 
 
+def application_components(application: str, deployment: Deployment) -> list[dict]:
+    """Składniki aplikacji (rozstrzygnięcie 29): przełącza się całą aplikację, nie jej część."""
+    _, entry = resolve("production", application, deployment)
+    element = entry["repozytorium"]
+    if element != f"nexus-{application}":
+        raise SwitchUsageError(
+            f"{application} jest częścią aplikacji {element}; przełącza się całą aplikację "
+            f"({element.removeprefix('nexus-')})"
+        )
+    return [c for c in deployment.registry if c["repozytorium"] == element]
+
+
 def switch(
     code_id: str,
     env_name: str,
@@ -93,8 +105,13 @@ def switch(
     deployment: Deployment,
     lock: Path | None = None,
 ) -> SwitchResult:
-    """Przestawia składnik na wersję z rejestru wydań; zwraca opis wykonanych zmian."""
-    env, component = resolve(env_name, code_id, deployment)
+    """Przestawia aplikację `code_id` na wersję z rejestru wydań; zwraca opis wykonanych zmian.
+
+    Jedno dowiązanie `aplikacja` obejmuje wszystkie składniki aplikacji: jednostki każdego
+    składnika są renderowane i restartowane po przestawieniu, a kontrola obejmuje każdy z nich.
+    """
+    env, _ = resolve(env_name, code_id, deployment)
+    components = application_components(code_id, deployment)
     paths = deployment.paths
     try:
         with Blokada(paths.switch_lock(env, code_id)):
@@ -102,15 +119,19 @@ def switch(
             verify_source(
                 paths, env, code_id, version, lock, deployment.run, deployment.trusted_uid
             )
-            rendered = render_component_units(
-                component, env, paths, platform_command=platform_command()
-            )
+            rendered = {}
+            for component in components:
+                rendered |= render_component_units(
+                    component, env, paths, platform_command=platform_command()
+                )
             previous = environment_link.switch_link(paths, env, code_id, version)
             systemd = deployment.units()
             installed = systemd.install(rendered)
             systemd.daemon_reload()
-            systemd.restart(target_name(env, code_id))
-            run_doctor(env, code_id, deployment)
+            for component in components:
+                systemd.restart(target_name(env, component["id_kodu"]))
+            for component in components:
+                run_doctor(env, component["id_kodu"], deployment)
     except SwitchError:
         raise
     except BladWydania as error:

@@ -1,4 +1,7 @@
-"""`nexus-platform services migrate`: start jednostki migracji składnika rolą `_migrator`."""
+"""`nexus-platform services migrate`: start jednostki migracji składnika rolą `_migrator`.
+
+Wersja jest wersją aplikacji (rozstrzygnięcie 29); część aplikacji migruje z podkatalogu wydania.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +11,7 @@ from nexus_releases.errors import BladWydania
 from nexus_releases.lock import Blokada
 
 from .component_units import render_component_units
-from .environments import migrations_unit_name
+from .environments import application_id, migrations_unit_name, part_of
 from .errors import SwitchError, SwitchUsageError
 from .install import Deployment, platform_command, resolve
 from .release_check import verify_release
@@ -41,12 +44,18 @@ def migrate(
     env, component = resolve(env_name, code_id, deployment)
     paths = deployment.paths
     unit = migrations_unit_name(env, code_id)
+    application = application_id(code_id)
+    part = part_of(code_id)
     try:
-        with Blokada(paths.switch_lock(env, code_id)):
-            files = verify_release(paths, code_id, version, deployment.run, deployment.trusted_uid)
-            verify_source(
-                paths, env, code_id, version, lock, deployment.run, deployment.trusted_uid
+        with Blokada(paths.switch_lock(env, application)):
+            files = verify_release(
+                paths, application, version, deployment.run, deployment.trusted_uid
             )
+            verify_source(
+                paths, env, application, version, lock, deployment.run, deployment.trusted_uid
+            )
+            if part:
+                files = files / part
             rendered = render_component_units(
                 component, env, paths, platform_command=platform_command()
             )

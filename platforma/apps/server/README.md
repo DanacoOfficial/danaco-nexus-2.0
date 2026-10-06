@@ -55,9 +55,8 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `database_transfer.py` | przeniesienie baz `nexus_przedsionek` i `nextcloud_test` między klastrami (`pg_dump`, `pg_restore`, porównanie liczby wierszy) | krok `platforma.E12` | tak |
 | `values-postgres-staging.env` | wartości szablonu jednostki klastra PostgreSQL przedsionków (bez sekretów) | krok `platforma.E12` | tak |
 | `values-postgres-ci.env` | wartości szablonów jednostek klastra PostgreSQL testowego CI (bez sekretów) | krok `platforma.E32` | tak |
-| `environments_layout.py` | katalogi `environments/{production,test,staging}` (root 0755, bez ACL, bez zapisu dla `nexus-pipeline`) i ich opisy | krok `platforma.E28` | tak |
+| `environments_layout.py` | katalogi aplikacji `nexus-<aplikacja>/{wersje,przedsionek,produkcja,przywracanie}` (rozstrzygnięcia 28 i 29) | krok `platforma.E28` | tak |
 | `environments_command.py` | podpolecenie `environments` instalatora | krok `platforma.E28` | tak |
-| `environments-docs/` | treść `README.md` katalogów środowisk (`production.md`, `test.md`, `staging.md`) | krok `platforma.E28` | tak |
 | `apps/pipeline/` | konta potoku i runnerów, sudoers, tabela nftables (opis w `apps/pipeline/README.md`) | krok `platforma.E29` | tak |
 | `errors.py` | wyjątki i kody wyjścia (1 błąd, 2 argumenty i blokada, 3 suma) | krok `platforma.E11` | tak |
 

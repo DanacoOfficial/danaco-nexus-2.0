@@ -20,7 +20,7 @@ from services.install import Deployment
 OLD = "20261118-142233-9c0d11aa"
 NEW = "20261119-180210-a81d77b0"
 THIRD = "20261120-101010-0badc0de"
-COMPONENT = "identity"
+COMPONENT = "chat"
 
 
 @dataclass

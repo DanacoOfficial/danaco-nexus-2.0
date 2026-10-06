@@ -67,6 +67,8 @@ def _execute_registry(etc_dir: Path, root: Path) -> None:
         print(f"katalog {root / path}")
     for path in registry_layout.write_docs(root):
         print(f"zapisano {root / path}")
+    for path in registry_layout.link_versions(root):
+        print(f"dowiązanie {root / path}")
     if registry_layout.create_events_log(root):
         print(f"dziennik {root / registry_layout.EVENTS_FILE}")
     for path in registry_units.install(etc_dir):

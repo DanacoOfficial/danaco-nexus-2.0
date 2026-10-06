@@ -20,7 +20,7 @@ def test_build_creates_complete_submission_in_ready(environment: Environment) ->
     assert directory.parent == environment.incoming / "ready"
     assert (
         directory.name
-        == "nexus-identity--20261118-142233-" + git(environment.repository, "rev-parse", "HEAD")[:8]
+        == "nexus-chat--20261118-142233-" + git(environment.repository, "rev-parse", "HEAD")[:8]
     )
     assert sorted(path.name for path in directory.iterdir()) == [
         "SHA256SUMS",
@@ -32,7 +32,7 @@ def test_build_creates_complete_submission_in_ready(environment: Environment) ->
     submission.verify_sums(directory)
     manifest = json.loads((directory / "manifest.json").read_text())
     validate_manifest(manifest)
-    assert manifest["source"] == {"ref": "refs/heads/main", "pull_request": 41, "preview": False}
+    assert manifest["source"] == {"ref": "refs/heads/main", "pull_request": None, "preview": False}
     assert manifest["gate"]["tests"]["executed"] == 10
     assert manifest["gate"]["coverage"] == {"python": 93.5}
     assert list((environment.incoming / "work").iterdir()) == []
@@ -91,8 +91,22 @@ def test_lock_count_must_match_gate(environment: Environment) -> None:
         environment.build(report=report)
 
 
-def test_commit_outside_merged_pull_request_gets_null_in_manifest(environment: Environment) -> None:
-    environment.github.number = None
-    directory = environment.build()
-    manifest = json.loads((directory / "manifest.json").read_text())
-    assert manifest["source"]["pull_request"] is None
+def test_artifact_is_built_only_from_main(environment: Environment) -> None:
+    git(environment.repository, "checkout", "-q", "-b", "krok/x")
+    environment.commit({"x.py": "x = 1\n"})
+    with pytest.raises(BladWydania, match="z gałęzi main"):
+        environment.build()
+
+
+def test_part_of_application_is_not_released_alone(environment: Environment) -> None:
+    environment.commit(
+        {
+            "nexus-release.toml": (environment.repository / "nexus-release.toml")
+            .read_text()
+            .replace('id = "chat"', 'id = "identity"')
+            .replace("nexus-chat", "nexus-home")
+            .replace('layer = "free"', 'layer = "foundation"')
+        }
+    )
+    with pytest.raises(BladWydania, match="częścią aplikacji nexus-home"):
+        environment.build()

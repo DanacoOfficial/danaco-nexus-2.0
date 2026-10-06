@@ -58,8 +58,7 @@ def test_przyklad_ma_unikalne_identyfikatory_nazwy_i_kolejnosc():
 def test_przyklad_spojny_z_konwencja_identyfikatora():
     for a in PRZYKLAD["apps"]:
         assert a["icon"] == f"app-{a['id']}"
-        repozytorium = "nexus-browser" if a["id"] == "one" else f"nexus-{a['id']}"
-        assert a["repository"] == f"DanacoGroup/{repozytorium}"
+        assert a["repository"] == f"danaco-nexus-2.0/nexus-{a['id']}"
         assert a["required_scope"] == ("openid" if a["id"] == "home" else f"nexus.{a['id']}")
         assert a["plan"] == ("premium" if a["kind"] == "premium" else "free")
 

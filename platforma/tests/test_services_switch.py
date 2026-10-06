@@ -56,7 +56,7 @@ def _production(deployment: Deployment, version: str, lock: Path) -> int:
 
 
 def _link(deployment: Deployment, env: str = "production") -> Path:
-    return deployment.paths.environments / env / COMPONENT / "app"
+    return deployment.paths.app_link(ENVIRONMENTS[env], COMPONENT)
 
 
 def _lock(deployment: Deployment, version: str, name: str = "20261120-120000-aaaaaaaa") -> Path:
@@ -110,9 +110,7 @@ def test_production_and_test_require_lock(deployment: Deployment) -> None:
 
 def test_lock_outside_ecosystem_registry_is_refused(deployment: Deployment, tmp_path: Path) -> None:
     foreign = tmp_path / "components.lock.json"
-    foreign.write_text(
-        f'{{"components": {{"identity": {{"version": "{NEW}"}}}}}}', encoding="utf-8"
-    )
+    foreign.write_text(f'{{"components": {{"chat": {{"version": "{NEW}"}}}}}}', encoding="utf-8")
     assert _production(deployment, NEW, foreign) == 1
 
 
@@ -128,10 +126,10 @@ def test_valid_switch_sets_link_previous_units_and_calls_doctor(
     assert _production(deployment, NEW, _lock(deployment, NEW, "20261121-000000-cccccccc")) == 0
     paths = deployment.paths
     assert _link(deployment).readlink() == paths.release_files(COMPONENT, NEW)
-    previous = paths.environments / "production" / COMPONENT / "previous"
+    previous = paths.previous_dir(ENVIRONMENTS["production"], COMPONENT)
     assert (previous / "1").readlink() == paths.release_files(COMPONENT, OLD)
     systemctl = [call[1:] for call in commands.named("systemctl")]
-    assert ["restart", "danaco-nexus-identity.target"] in systemctl
+    assert ["restart", "danaco-nexus-chat.target"] in systemctl
     assert ["daemon-reload"] in systemctl
     assert commands.named("nexus-doctor")[-1][1:] == [
         "--environment",
@@ -140,7 +138,7 @@ def test_valid_switch_sets_link_previous_units_and_calls_doctor(
         COMPONENT,
     ]
     units = {path.name for path in (tmp_path / "systemd").iterdir()}
-    assert units == {"danaco-nexus-identity.target", "danaco-nexus-identity-migrations.service"}
+    assert units == {"danaco-nexus-chat.target", "danaco-nexus-chat-migrations.service"}
 
 
 def test_switch_to_current_version_still_reloads_and_restarts(
@@ -150,27 +148,33 @@ def test_switch_to_current_version_still_reloads_and_restarts(
     assert _production(deployment, OLD, lock) == 0
     commands.calls.clear()
     assert _production(deployment, OLD, lock) == 0
-    assert ["restart", "danaco-nexus-identity.target"] in [
+    assert ["restart", "danaco-nexus-chat.target"] in [
         call[1:] for call in commands.named("systemctl")
     ]
     assert commands.named("nexus-doctor")
     previous = deployment.paths.previous_dir(ENVIRONMENTS["production"], COMPONENT)
-    assert not list(previous.iterdir())
+    assert [entry.name for entry in previous.iterdir()] == ["bazowy"]
 
 
-def test_previous_list_keeps_five_without_repeats(deployment: Deployment) -> None:
-    versions = [f"2026111{day}-000000-0000000{day}" for day in range(1, 8)]
+def test_restore_points_keep_twenty_without_repeats_and_the_base(deployment: Deployment) -> None:
+    versions = [f"202611{day:02d}-000000-000000{day:02d}" for day in range(1, 24)]
     for version in versions:
         add_release(deployment.paths, version)
         assert _production(deployment, version, _lock(deployment, version, f"e-{version}")) == 0
     previous = deployment.paths.previous_dir(ENVIRONMENTS["production"], COMPONENT)
-    names = [(previous / str(n)).readlink().parent.name for n in range(1, 6)]
-    assert names == list(reversed(versions[1:6]))
-    assert not (previous / "6").exists()
+    names = [(previous / str(n)).readlink().parent.name for n in range(1, 21)]
+    assert names == list(reversed(versions[2:22]))
+    assert not (previous / "21").exists()
+    assert (previous / "bazowy").readlink().parent.name == versions[0]
     # powrót do wersji z listy nie dubluje jej
-    assert _production(deployment, versions[3], _lock(deployment, versions[3], "e-again")) == 0
-    names = [(previous / str(n)).readlink().parent.name for n in range(1, 6)]
-    assert len(set(names)) == 5 and versions[3] not in names
+    assert _production(deployment, versions[5], _lock(deployment, versions[5], "e-again")) == 0
+    names = [(previous / str(n)).readlink().parent.name for n in range(1, 21)]
+    assert len(set(names)) == 20 and versions[5] not in names
+
+
+def test_part_of_application_is_not_switched_alone(deployment: Deployment) -> None:
+    code = _run(deployment, "identity", "--environment", "staging", "--version", NEW)
+    assert code == 2
 
 
 def test_interrupted_before_rename_keeps_old_version(
@@ -180,7 +184,7 @@ def test_interrupted_before_rename_keeps_old_version(
     real_replace = os.replace
 
     def fail_on_link(source: str | Path, target: str | Path) -> None:
-        if Path(target).name == "app":
+        if Path(target).name == "aplikacja":
             raise KeyboardInterrupt
         real_replace(source, target)
 
@@ -238,8 +242,8 @@ def test_staging_units_use_staging_suffix(deployment: Deployment, tmp_path: Path
     assert _run(deployment, COMPONENT, "--environment", "staging", "--version", NEW) == 0
     units = {path.name for path in (tmp_path / "systemd").iterdir()}
     assert units == {
-        "danaco-nexus-identity-staging.target",
-        "danaco-nexus-identity-migrations-staging.service",
+        "danaco-nexus-chat-staging.target",
+        "danaco-nexus-chat-migrations-staging.service",
     }
 
 
@@ -247,13 +251,19 @@ def test_ecosystem_switches_components_in_lock_order_and_deploys_caddy(
     tmp_path: Path, commands: FakeCommands
 ) -> None:
     deployment = make_deployment(tmp_path, commands)
-    for code_id in ("identity", "home"):
+    for code_id in ("chat", "home"):
         add_release(deployment.paths, NEW, code_id)
-    lock = add_lock(deployment.paths, "20261123-000000-eeeeeeee", {"identity": NEW, "home": NEW})
+    lock = add_lock(deployment.paths, "20261123-000000-eeeeeeee", {"chat": NEW, "home": NEW})
     code = _run(deployment, "--ecosystem", "--environment", "test", "--lock", str(lock), "--caddy")
     assert code == 0
     restarts = [c[2] for c in commands.named("systemctl") if c[1] == "restart"]
-    assert restarts == ["danaco-nexus-identity-test.target", "danaco-nexus-home-test.target"]
+    assert restarts == [
+        "danaco-nexus-chat-test.target",
+        "danaco-nexus-home-test.target",
+        "danaco-nexus-identity-test.target",
+        "danaco-nexus-billing-test.target",
+        "danaco-nexus-website-test.target",
+    ]
     assert commands.named("nexus-platform")[-1][1:] == [
         "caddy",
         "deploy",
@@ -266,10 +276,10 @@ def test_ecosystem_failure_names_components_switched_before(
     tmp_path: Path, commands: FakeCommands, capsys: pytest.CaptureFixture[str]
 ) -> None:
     deployment = make_deployment(tmp_path, commands)
-    add_release(deployment.paths, NEW, "identity")
-    lock = add_lock(deployment.paths, "20261123-000000-eeeeeeee", {"identity": NEW, "home": NEW})
+    add_release(deployment.paths, NEW, "chat")
+    lock = add_lock(deployment.paths, "20261123-000000-eeeeeeee", {"chat": NEW, "home": NEW})
     assert _run(deployment, "--ecosystem", "--environment", "test", "--lock", str(lock)) == 1
-    assert "przestawione wcześniej: identity" in capsys.readouterr().err
+    assert "przestawione wcześniej: chat" in capsys.readouterr().err
 
 
 def test_ecosystem_rejects_staging_and_mixed_arguments(deployment: Deployment) -> None:
