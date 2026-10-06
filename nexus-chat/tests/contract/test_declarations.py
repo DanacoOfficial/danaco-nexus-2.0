@@ -1,0 +1,18 @@
+"""Deklaracje składnika zgodne z kontraktem aplikacji Free: zdarzenia i punkty rozszerzeń Premium."""
+
+from pathlib import Path
+
+import pytest
+from nexus_app_contract.cli import main
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_event_declaration_matches_registry_and_code(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["check-events", "--declaration", str(ROOT / "contracts" / "events.json"), "--source", str(ROOT / "apps")]) == 0
+    assert "zgodne" in capsys.readouterr().out
+
+
+def test_premium_declaration_is_valid(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["validate-manifest", str(ROOT / "extensions" / "premium.json")]) == 0
+    assert "zgodny" in capsys.readouterr().out

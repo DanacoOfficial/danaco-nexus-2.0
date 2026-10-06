@@ -1,0 +1,28 @@
+"""Zapisuje `openapi/openapi.json` wygenerowany z kodu usługi (bez połączeń z zależnościami)."""
+
+from pathlib import Path
+
+from nexus_chat.config import Settings
+from nexus_chat.openapi import build_document, render
+from nexus_chat.runtime import Runtime
+
+TARGET = Path(__file__).resolve().parents[1] / "openapi" / "openapi.json"
+
+
+def offline_settings() -> Settings:
+    """Silnik bazy łączy się leniwie, więc adres zastępczy wystarczy do zbudowania aplikacji."""
+    return Settings(
+        environment="test",
+        version="0.0.0",
+        api_port=9350,
+        internal_port=9351,
+        database_url="postgresql+psycopg://offline@/offline",
+    )
+
+
+def main() -> None:
+    TARGET.write_text(render(build_document(Runtime.open(offline_settings()))), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

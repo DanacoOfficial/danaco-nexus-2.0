@@ -1,0 +1,34 @@
+# nexus-chat
+
+## Cel
+Nexus Chat: rozmowy, grupy i przekaz plików (aplikacja Free, bez AI). Repozytorium składnika `chat` ekosystemu Nexus 2.0 (warstwa `free`), podmoduł repozytorium głównego `nexus-home` w `products/apps/nexus-chat/`. Układ katalogów i pliki narzędzi pochodzą ze szkieletu `nexus-platform/packages/repository-template`; treść składnika opisuje `nexus-release.toml`.
+
+## Kto korzysta
+Autorzy składnika, potok `nexus-platform`, właściciel.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `apps/` | osobno budowane programy (`api`, `web`) | kroki planu | tak |
+| `packages/` | biblioteki (`chat-protocol`) | kroki planu | tak |
+| `openapi/` | opis API generowany z kodu | szkielet repozytorium | tak |
+| `contracts/` | kontrakty własne składnika | szkielet repozytorium | tak |
+| `migrations/` | migracje baz | szkielet repozytorium | tak |
+| `extensions/` | deklaracja punktów rozszerzeń Premium (`premium.json`) | krok `chat.01` | tak |
+| `config/` | dane deklaratywne | szkielet repozytorium | tak |
+| `tests/` | testy przekrojowe | szkielet repozytorium | tak |
+| `tools/` | skrypty deweloperskie i budowy | szkielet repozytorium | tak |
+| `deploy/` | szablony jednostek | szkielet repozytorium | tak |
+| `docs/` | dokumentacja | szkielet repozytorium | tak |
+| `nexus-release.toml` | deklaracja składnika: id, warstwa, rodzaje, profile bramki | szkielet repozytorium | tak |
+| `app.manifest.json` | wpis składnika w rejestrze aplikacji (zał. A.9 architektury) | krok `chat.01` | tak |
+| `package.json`, `pnpm-workspace.yaml`, `turbo.json` | obszar roboczy pakietów JavaScript i zadania Turborepo | szkielet repozytorium | tak |
+| `pyproject.toml`, `ruff.toml` | obszar roboczy `uv` i reguły ruff | szkielet repozytorium | tak |
+| `eslint.config.mjs`, `eslint.rules.mjs` | konfiguracja ESLint i reguły rozmiaru kodu | szkielet repozytorium | tak |
+| `.bramka.toml`, `lefthook.yml` | konfiguracja szybkiej bramki i haków git | szkielet repozytorium | tak |
+| `.python-version`, `.nvmrc`, `.npmrc` | wersje interpreterów i rejestr pakietów `@nexus` | szkielet repozytorium | tak |
+| `vitest.config.ts` | zakres testów i pokrycia vitest | krok `chat.01` | tak |
+| `.gitignore` | pliki pomijane przez git | szkielet repozytorium | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu. Przepływy GitHub Actions nie są częścią repozytorium: bramka działa na serwerze.

@@ -1,0 +1,5 @@
+id = "chat"
+repository = "nexus-chat"
+layer = "free"
+kinds = ["service", "web"]
+profiles = ["python", "node", "free"]

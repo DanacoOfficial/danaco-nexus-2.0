@@ -1,0 +1,92 @@
+"""Ustawienia usługi ze zmiennych środowiska, walidowane przy starcie (S14).
+
+Sekrety nie trafiają do zmiennych wprost: zmienna `*_FILE` wskazuje plik, a ścieżka względna
+jest liczona od `$CREDENTIALS_DIRECTORY` (systemd `LoadCredential`).
+"""
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+from importlib import metadata
+from pathlib import Path
+
+from nexus_chat import ports
+
+CREDENTIALS_DIRECTORY = "CREDENTIALS_DIRECTORY"
+ENVIRONMENT = "NEXUS_ENVIRONMENT"
+DATABASE_URL_FILE = "NEXUS_CHAT_DATABASE_URL_FILE"
+API_PORT = "NEXUS_CHAT_API_PORT"
+INTERNAL_PORT = "NEXUS_CHAT_INTERNAL_PORT"
+VERSION = "NEXUS_CHAT_VERSION"
+LISTEN_HOST = "127.0.0.1"
+PACKAGE_NAME = "nexus-chat-api"
+MIN_PORT = 1024
+MAX_PORT = 65535
+REQUIRED = (ENVIRONMENT, DATABASE_URL_FILE)
+
+
+class SettingsError(ValueError):
+    """Niepoprawna konfiguracja; komunikat wymienia nazwy zmiennych, nigdy ich wartości."""
+
+
+@dataclass(frozen=True)
+class Settings:
+    environment: str
+    version: str
+    api_port: int
+    internal_port: int
+    database_url: str
+
+    @classmethod
+    def from_environment(cls, environ: Mapping[str, str] | None = None) -> "Settings":
+        environ = os.environ if environ is None else environ
+        problems = [f"brak zmiennej {name}" for name in REQUIRED if not environ.get(name)]
+        if problems:
+            raise SettingsError("; ".join(problems))
+        try:
+            return _build(environ)
+        except (OSError, ValueError) as error:
+            raise SettingsError(_describe(error)) from error
+
+
+def read_secret(environ: Mapping[str, str], variable: str) -> str:
+    """Treść pliku wskazanego zmienną; `OSError` niesie nazwę zmiennej, nie ścieżkę."""
+    path = Path(environ[variable])
+    if not path.is_absolute():
+        path = Path(environ.get(CREDENTIALS_DIRECTORY, "")) / path
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except OSError as error:
+        raise OSError(f"plik wskazany zmienną {variable} jest nieczytelny") from error
+
+
+def _describe(error: Exception) -> str:
+    if isinstance(error, OSError):
+        return str(error)
+    return f"niepoprawna wartość: {error}"
+
+
+def _port(environ: Mapping[str, str], variable: str, default: int) -> int:
+    raw = environ.get(variable)
+    if raw is None:
+        return default
+    if not raw.isdigit() or not MIN_PORT <= int(raw) <= MAX_PORT:
+        raise ValueError(f"{variable} musi być portem {MIN_PORT}-{MAX_PORT}")
+    return int(raw)
+
+
+def _build(environ: Mapping[str, str]) -> Settings:
+    api_port = _port(environ, API_PORT, ports.API_PORT)
+    internal_port = _port(environ, INTERNAL_PORT, ports.INTERNAL_PORT)
+    if api_port == internal_port:
+        raise ValueError(f"{API_PORT} i {INTERNAL_PORT} muszą wskazywać różne porty")
+    database_url = read_secret(environ, DATABASE_URL_FILE)
+    if not database_url:
+        raise ValueError(f"plik wskazany zmienną {DATABASE_URL_FILE} jest pusty")
+    return Settings(
+        environment=environ[ENVIRONMENT],
+        version=environ.get(VERSION) or metadata.version(PACKAGE_NAME),
+        api_port=api_port,
+        internal_port=internal_port,
+        database_url=database_url,
+    )

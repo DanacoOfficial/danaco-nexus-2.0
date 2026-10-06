@@ -1,0 +1,40 @@
+"""`GET /health/live` i `GET /health/ready` (rozstrzygnięcie 10) na porcie usługi, bez tokenu."""
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse
+from nexus_api_contracts.problems import ProblemError
+
+from nexus_chat.runtime import Runtime
+from nexus_chat.service import readiness
+
+PROXY_HEADERS = ("x-forwarded-for", "forwarded", "via")
+
+
+def reject_proxied_request(request: Request) -> None:
+    """Gotowość jest tylko dla pętli zwrotnej; ślad pośrednika oznacza żądanie z zewnątrz."""
+    if any(name in request.headers for name in PROXY_HEADERS):
+        raise ProblemError(
+            "brak-uprawnien",
+            "Ta trasa jest dostępna wyłącznie lokalnie.",
+            reason="client_not_allowed",
+        )
+
+
+router = APIRouter(prefix="/health", dependencies=[Depends(reject_proxied_request)])
+
+
+@router.get("/live")
+async def live() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@router.get(
+    "/ready",
+    response_model=readiness.ReadinessBody,
+    responses={503: {"model": readiness.ReadinessBody}},
+)
+async def ready(request: Request) -> JSONResponse:
+    runtime: Runtime = request.app.state.runtime
+    checks = await readiness.run_checks(runtime)
+    status, body = readiness.build_report(runtime.settings, checks)
+    return JSONResponse(body.model_dump(), status_code=status)

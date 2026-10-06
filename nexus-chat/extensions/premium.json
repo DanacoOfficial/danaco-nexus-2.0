@@ -1,0 +1,157 @@
+{
+ "schema_version": 1,
+ "app": "chat",
+ "extensions": [
+  {
+   "id": "chat.thread.summarize",
+   "app": "chat",
+   "place": {
+    "surface": "web",
+    "view": "thread",
+    "anchor": "thread-header.menu",
+    "placement": "context_menu",
+    "route": "/c/:conversation_id",
+    "trigger": "premium-chat-thread-summarize"
+   },
+   "action": "summarize",
+   "title_key": "premium.chat.thread.summarize",
+   "data": [
+    {
+     "name": "conversation_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "since_seq",
+     "type": "integer",
+     "required": false
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.chat.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "chat.premium_extension.viewed",
+    "activated": "chat.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "chat.message.translate",
+   "app": "chat",
+   "place": {
+    "surface": "web",
+    "view": "thread",
+    "anchor": "message.menu",
+    "placement": "context_menu",
+    "route": "/c/:conversation_id",
+    "trigger": "premium-chat-message-translate"
+   },
+   "action": "translate",
+   "title_key": "premium.chat.message.translate",
+   "data": [
+    {
+     "name": "message_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "target_language",
+     "type": "enum",
+     "required": true,
+     "values": [
+      "pl",
+      "en"
+     ]
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.chat.read"
+   ],
+   "free_behavior": "teaser",
+   "funnel": {
+    "viewed": "chat.premium_extension.viewed",
+    "activated": "chat.premium_extension.activated"
+   },
+   "premium_provider": "ai",
+   "status": "planned"
+  },
+  {
+   "id": "chat.compose.draft_assist",
+   "app": "chat",
+   "place": {
+    "surface": "web",
+    "view": "thread",
+    "anchor": "composer.toolbar",
+    "placement": "toolbar",
+    "route": "/c/:conversation_id",
+    "trigger": "premium-chat-compose-draft-assist"
+   },
+   "action": "draft_assist",
+   "title_key": "premium.chat.compose.draft_assist",
+   "data": [
+    {
+     "name": "conversation_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "since_seq",
+     "type": "integer",
+     "required": false
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.chat.write"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "chat.premium_extension.viewed",
+    "activated": "chat.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  },
+  {
+   "id": "chat.conversation.ask_agent",
+   "app": "chat",
+   "place": {
+    "surface": "web",
+    "view": "thread",
+    "anchor": "thread-header.actions",
+    "placement": "toolbar",
+    "route": "/c/:conversation_id",
+    "trigger": "premium-chat-conversation-ask-agent"
+   },
+   "action": "ask_agent",
+   "title_key": "premium.chat.conversation.ask_agent",
+   "data": [
+    {
+     "name": "conversation_id",
+     "type": "uuid",
+     "required": true
+    }
+   ],
+   "user_input": false,
+   "required_scopes": [
+    "nexus.agent",
+    "nexus.chat.read"
+   ],
+   "free_behavior": "hidden",
+   "funnel": {
+    "viewed": "chat.premium_extension.viewed",
+    "activated": "chat.premium_extension.activated"
+   },
+   "premium_provider": "agent",
+   "status": "planned"
+  }
+ ]
+}
