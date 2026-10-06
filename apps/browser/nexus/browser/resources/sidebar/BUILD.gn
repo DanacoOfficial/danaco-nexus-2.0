@@ -10,6 +10,8 @@ build_webui("build") {
     "sidebar_app.css.ts",
     "sidebar_app.html.ts",
     "sidebar_app.ts",
+    "sidebar_backup_element.ts",
+    "sidebar_model.ts",
   ]
   mojo_files_deps =
       [ "//nexus/browser/ui/webui/sidebar:mojo_bindings_ts__generator" ]
