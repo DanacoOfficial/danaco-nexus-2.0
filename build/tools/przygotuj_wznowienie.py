@@ -33,7 +33,7 @@ NOTATKI["one.01"] = ("Decyzja admina 06.10.2026 (granica produktów): nexus-one 
     "a przebudowę układu z wiersza kroku wykonujesz w nexus-browser. Kryteria kroku sprawdzasz na nexus-browser.")
 for x in [k[0] for k in dane["steps"] if k[0].startswith("one.") and k[0] != "one.01"]:
     NOTATKI[x] = "Repozytorium Nexus One w Nexusie 2.0 to DanacoGroup/nexus-browser (podmoduł products/apps/nexus-one w nexus-home wskazuje na nie po kroku one.01). Repozytorium nexus-one należy do Nexusa 1.0 — tylko odczyt."
-dane["maxParallel"] = 16
+dane["maxParallel"] = 256
 ROZMIARY = json.load(open(R / "harmonogram-wynik.json"))
 dane["sizes"] = {k: v.get("dur") for k, v in ROZMIARY.items() if isinstance(v.get("dur"), (int, float))}
 NOTATKI["witryna.01"] = "Wariant dla Nexusa 2.0 z wiersza planu: wszystkie czynności w nowym repozytorium nexus-website (kopia kodu i łatek z danaco-nexus-witryna i /danaco/nexus/danaco-nexus-pl tylko do odczytu, bez zmiany nazwy starego repozytorium). Część mogła już wykonać witryna.02 — uzupełniasz brakujące elementy (łatki SEO 0001–0010, Z45, Z46, package.json name) i sprawdzasz kryteria na nexus-website."

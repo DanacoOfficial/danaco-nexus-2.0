@@ -32,7 +32,7 @@ PLATFORMA = HOME / "platform/nexus-platform"
 NARZEDZIE_BRAMKI = BUILD / "gate-tool"
 VENV_BRAMKI = BUILD / "venvs/gate-tool"
 
-ROWNOLEGLE = int(os.environ.get("NEXUS_BUILD_PARALLEL", "16"))
+ROWNOLEGLE = int(os.environ.get("NEXUS_BUILD_PARALLEL", "1000"))
 LIMIT_TOKENOW_KROKU = int(os.environ.get("NEXUS_STEP_TOKENS", "5000000"))
 MAX_TUR = {"wykonawca": 40, "weryfikator": 15}
 MODEL = {"wykonawca": "sonnet", "weryfikator": "opus"}
