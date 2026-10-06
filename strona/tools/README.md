@@ -17,6 +17,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `downloads.mjs` | wczytanie manifestu pobierania, walidacja i sprawdzanie adresów | witryna.10 | tak |
 | `fetch-downloads.mjs` | zapis manifestu do `apps/web/inputs/downloads.json` po walidacji | witryna.10 | tak |
 | `check-downloads.mjs` | kontrole `schemat-danych` i `odnosniki-zewnetrzne` dla pobierania | witryna.10 | tak |
+| `media/manifest.mjs` | budowa i weryfikacja manifestu sum SHA-256 mediów (`buduj`, `sprawdz`) oraz kontrola budżetów R9 (`budzety`) | witryna.08 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.
