@@ -4,8 +4,6 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
 export const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url));
-/** Tryb Sync Nexus One: same tabele Sync, bez kont (identyfikator konta to `sub` Danaco Nexus, ADR-0042). */
-export const SYNC_MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle-sync', import.meta.url));
 
 /** Migracje SQL z katalogu drizzle/ (generowane `pnpm db:generate`, przeglądane w PR). */
 export async function runMigrations(

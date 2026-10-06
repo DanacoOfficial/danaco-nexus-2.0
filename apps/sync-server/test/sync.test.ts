@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { startTestApp, type TestApp } from './app.js';
-import { client, login, registerVerified } from './helpers.js';
 import {
   SyncTestClient,
   bookmarkSpecifics,
@@ -13,8 +12,8 @@ import {
   plaintextPassword,
   preferenceSpecifics,
 } from './sync-client.js';
-import { DATABASE, type Database } from '../src/database/database.module.js';
-import { syncEntities, users } from '../src/database/schema.js';
+import type { Database } from '../src/database/database.module.js';
+import { syncEntities } from '../src/database/schema.js';
 import {
   CommitResponseType,
   DataTypeId,
@@ -24,14 +23,14 @@ import {
   defaultSpecifics,
   readFields,
   specificsInfo,
-} from '../src/sync/protocol.js';
-import { GET_UPDATES_BATCH_SIZE } from '../src/sync/sync.service.js';
+} from '../src/protocol/protocol.js';
+import { GET_UPDATES_BATCH_SIZE } from '../src/sync/get-updates.js';
 
 let testApp: TestApp;
 let db: Database;
 beforeAll(async () => {
   testApp = await startTestApp();
-  db = testApp.app.get(DATABASE);
+  db = testApp.db;
 });
 afterAll(async () => {
   await testApp.close();
@@ -41,11 +40,8 @@ const TYPES = [DataTypeId.NIGORI, DataTypeId.BOOKMARKS, DataTypeId.PASSWORDS];
 const PREFERENCES = 37702;
 
 async function account() {
-  const http = client(testApp.app);
-  const email = await registerVerified(http);
-  const tokens = await login(http, email);
-  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
-  return { token: tokens.accessToken, userId: user?.id ?? '' };
+  const userId = randomUUID();
+  return { token: await testApp.nexus.token({ sub: userId }), userId };
 }
 
 /** Klient z włączoną frazą synchronizacji (Nigori CUSTOM_PASSPHRASE) — warunek dla haseł. */

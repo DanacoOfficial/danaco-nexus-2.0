@@ -9,7 +9,7 @@ import {
   type ClientToServerMessage,
   type ClientToServerResponse,
   type SyncEntityMessage,
-} from '../src/sync/protocol.js';
+} from '../src/protocol/protocol.js';
 
 /** Kodowanie protobuf pól specifics w testach (odpowiednik `EntitySpecifics` klienta Chromium). */
 function varint(value: number): number[] {

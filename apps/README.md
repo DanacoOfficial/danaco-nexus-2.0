@@ -11,7 +11,7 @@ Autorzy składnika, potok budowy artefaktu.
 |---|---|---|---|
 | `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
 | `browser/` | nakładka na Chromium (łatki, kod `//nexus`, skrypty budowy, testy E2E) | krok `one.01` | tak |
-| `sync-server/` | serwer protokołu Chromium Sync (NestJS) | krok `one.01` | tak |
+| `sync-server/` | serwer protokołu Chromium Sync (NestJS), wyłącznie tryb Sync | kroki `one.01`, `one.02` | tak |
 | `update-server/` | serwer aktualizacji Omaha 4 (Go) | krok `one.01` | tak |
 
 ## Sprzątanie

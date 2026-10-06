@@ -5,7 +5,7 @@ Nexus One w Nexusie 2.0: przeglądarka na Chromium 154 (nakładka), serwer Sync,
 | Katalog | Zawartość |
 |---|---|
 | `apps/browser/` | nakładka na Chromium: łatki (`patches/series`), nadpisania, kod `//nexus` (WebUI, logowanie OIDC, panel boczny), skrypty budowy, testy E2E; `third_party/nexus-design-system/` to czasowe źródło tokenów i marki do kroku `design.17` |
-| `apps/sync-server/` | serwer protokołu Chromium Sync (NestJS); wydzielenie samego trybu Sync w kroku `one.02` |
+| `apps/sync-server/` | serwer protokołu Chromium Sync (NestJS, pakiet `@nexus/one-sync-server`): wyłącznie tryb Sync, bez modułów kont |
 | `apps/update-server/` | serwer aktualizacji Omaha 4 w Go |
 | `tools/packaging/` | pakowanie wydań Linux, Windows i Android |
 | `tools/scripts/` | skan bezpieczeństwa (`security-scan.sh`), bramki dokumentacji |

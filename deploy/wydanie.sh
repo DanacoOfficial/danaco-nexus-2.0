@@ -21,13 +21,13 @@ trap '/usr/bin/rm -rf "${robocze}"' EXIT
 # (który przycina zależności) nie narusza node_modules repozytorium deweloperskiego.
 git clone --quiet --no-hardlinks "${repo}" "${robocze}/repozytorium"
 zrodla="${robocze}/repozytorium"
-pnpm --dir "${zrodla}" install --frozen-lockfile --filter @nexus/account-service...
-pnpm --dir "${zrodla}" --filter @nexus/account-service build
+pnpm --dir "${zrodla}" install --frozen-lockfile --filter @nexus/one-sync-server...
+pnpm --dir "${zrodla}" --filter @nexus/one-sync-server build
 # `--legacy`: tryb zgodny z dotychczasowym układem `pnpm deploy` (bez wstrzykiwania pakietów obszaru).
-pnpm --dir "${zrodla}" --filter @nexus/account-service deploy --legacy --prod "${robocze}/sync"
+pnpm --dir "${zrodla}" --filter @nexus/one-sync-server deploy --legacy --prod "${robocze}/sync"
 # `pnpm deploy` pomija katalogi ignorowane przez git: skompilowany kod (dist) dokładany jawnie.
 cp -a "${zrodla}/apps/sync-server/dist" "${robocze}/sync/dist"
-for wymagany in dist/sync-main.js drizzle-sync/meta/_journal.json; do
+for wymagany in dist/main.js drizzle/meta/_journal.json; do
   [[ -f "${robocze}/sync/${wymagany}" ]] || { echo "Wydanie bez ${wymagany}" >&2; exit 1; }
 done
 git -C "${zrodla}" rev-parse HEAD > "${robocze}/sync/WYDANIE-COMMIT"

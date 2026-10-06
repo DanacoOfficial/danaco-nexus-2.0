@@ -1,7 +1,6 @@
 dist/
 coverage/
 pnpm-lock.yaml
-apps/sync-server/src/sync/protocol/generated/
 apps/sync-server/drizzle/meta/
 apps/browser/
 docs/

@@ -49,42 +49,52 @@ const STATUS_CODES: Record<number, string> = {
   429: 'too_many_requests',
 };
 
+function domainProblem(
+  error: DomainError,
+  instance: string,
+  traceId: string | undefined,
+): ProblemDetails {
+  return {
+    ...error.extensions,
+    type: `${PROBLEM_BASE}${error.code}`,
+    title: error.title,
+    status: error.status,
+    code: error.code,
+    ...(error.detail === undefined ? {} : { detail: error.detail }),
+    instance,
+    traceId,
+  };
+}
+
+function httpProblem(
+  error: HttpException,
+  instance: string,
+  traceId: string | undefined,
+): ProblemDetails {
+  const status = error.getStatus();
+  const response = error.getResponse();
+  const body =
+    typeof response === 'object' && response !== null ? (response as Record<string, unknown>) : {};
+  const code = STATUS_CODES[status] ?? 'http_error';
+  const errors = Array.isArray(body.message) ? body.message : undefined;
+  return {
+    type: `${PROBLEM_BASE}${code}`,
+    title: typeof body.error === 'string' ? body.error : error.message,
+    status,
+    code: status === 400 && errors !== undefined ? 'validation_failed' : code,
+    ...(errors === undefined ? {} : { errors }),
+    instance,
+    traceId,
+  };
+}
+
 export function toProblem(
   error: unknown,
   instance: string,
   traceId: string | undefined,
 ): ProblemDetails {
-  if (error instanceof DomainError) {
-    return {
-      ...error.extensions,
-      type: `${PROBLEM_BASE}${error.code}`,
-      title: error.title,
-      status: error.status,
-      code: error.code,
-      ...(error.detail === undefined ? {} : { detail: error.detail }),
-      instance,
-      traceId,
-    };
-  }
-  if (error instanceof HttpException) {
-    const status = error.getStatus();
-    const response = error.getResponse();
-    const body =
-      typeof response === 'object' && response !== null
-        ? (response as Record<string, unknown>)
-        : {};
-    const code = STATUS_CODES[status] ?? 'http_error';
-    const errors = Array.isArray(body.message) ? body.message : undefined;
-    return {
-      type: `${PROBLEM_BASE}${code}`,
-      title: typeof body.error === 'string' ? body.error : error.message,
-      status,
-      code: status === 400 && errors !== undefined ? 'validation_failed' : code,
-      ...(errors === undefined ? {} : { errors }),
-      instance,
-      traceId,
-    };
-  }
+  if (error instanceof DomainError) return domainProblem(error, instance, traceId);
+  if (error instanceof HttpException) return httpProblem(error, instance, traceId);
   return {
     type: `${PROBLEM_BASE}internal_error`,
     title: 'Internal Server Error',

@@ -1,48 +1,70 @@
 import 'reflect-metadata';
-import { inject } from 'vitest';
+import { randomBytes } from 'node:crypto';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { loadConfig, type AppConfig } from '../src/config/config.js';
-import { createLogger } from '../src/common/logger.js';
 import { createApp } from '../src/bootstrap.js';
+import { createLogger } from '../src/common/logger.js';
+import { loadConfig, type AppConfig } from '../src/config/config.js';
+import { DATABASE, type Database } from '../src/database/database.module.js';
 import { createTestDatabase } from './database.js';
+import { FakeNexus, ISSUER } from './fake-nexus.js';
 
 export const TEST_KEY = Buffer.alloc(32, 7).toString('base64');
-
-export function testConfig(overrides: Record<string, string> = {}): AppConfig {
-  return loadConfig({
-    NODE_ENV: 'test',
-    NEXUS_REGION: 'eu-central',
-    PUBLIC_URL: 'https://account.test',
-    PORTAL_ORIGIN: 'https://account.test',
-    DATABASE_URL: 'postgres://unused@localhost/unused',
-    REDIS_URL: inject('redisUrl'),
-    NEXUS_DATA_ENCRYPTION_KEYS: `k1:${TEST_KEY}`,
-    SMTP_URL: inject('smtpUrl'),
-    PWNED_PASSWORDS_URL: 'disabled',
-    MAIL_FROM: 'Nexus <no-reply@nexus.test>',
-    WEBAUTHN_RP_ID: 'account.test',
-    WEBAUTHN_ORIGINS: 'https://account.test',
-    CLOUD_INTERNAL_URL: 'http://cloud.test',
-    LOG_LEVEL: 'fatal',
-    ...overrides,
-  });
-}
+/** Sekret wywołań wewnętrznych losowy w każdym procesie testów — żaden stały sekret nie trafia do repozytorium. */
+export const SECRET = randomBytes(24).toString('hex');
 
 export interface TestApp {
   app: NestFastifyApplication;
+  db: Database;
+  nexus: FakeNexus;
   config: AppConfig;
+  /** Zmienne środowiska, z którymi uruchomiono aplikację. */
+  env: Record<string, string>;
+  secretDir: string;
+  /** Kolejna aplikacja z tą samą bazą i atrapą Nexusa, ale zmienionymi zmiennymi środowiska. */
+  startVariant(overrides: Record<string, string>): Promise<NestFastifyApplication>;
   close(): Promise<void>;
 }
 
-export async function startTestApp(overrides: Record<string, string> = {}): Promise<TestApp> {
-  const databaseUrl = await createTestDatabase();
-  const config = testConfig({ DATABASE_URL: databaseUrl, ...overrides });
+async function listen(env: Record<string, string>): Promise<NestFastifyApplication> {
   // TEST_LOG_LEVEL=error pokazuje błędy 500 podczas diagnozy testów.
-  const app = await createApp(
-    config,
-    createLogger((process.env.TEST_LOG_LEVEL as AppConfig['LOG_LEVEL'] | undefined) ?? 'fatal'),
-  );
+  const app = await createApp(loadConfig(env), createLogger(process.env.TEST_LOG_LEVEL ?? 'fatal'));
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
-  return { app, config, close: () => app.close() };
+  return app;
+}
+
+/** Serwer Sync z własną bazą i atrapą dostawcy tokenów — wywołania przez `app.inject`. */
+export async function startTestApp(): Promise<TestApp> {
+  const nexus = await FakeNexus.start();
+  const secretDir = mkdtempSync(join(tmpdir(), 'nexus-sync-'));
+  writeFileSync(join(secretDir, 'secret'), `${SECRET}\n`);
+  const env: Record<string, string> = {
+    NODE_ENV: 'test',
+    NEXUS_ONE_SYNC_DATABASE_URL: await createTestDatabase(),
+    NEXUS_DATA_ENCRYPTION_KEYS: `k1:${TEST_KEY}`,
+    NEXUS_ISSUER: ISSUER,
+    NEXUS_JWKS_URL: `${nexus.baseUrl}/.well-known/jwks.json`,
+    NEXUS_TOKEN_URL: `${nexus.baseUrl}/oauth/token`,
+    NEXUS_USERINFO_URL: `${nexus.baseUrl}/oauth/userinfo`,
+    NEXUS_REVOKE_URL: `${nexus.baseUrl}/oauth/revoke`,
+    NEXUS_ONE_SYNC_SECRET_FILE: join(secretDir, 'secret'),
+    LOG_LEVEL: 'fatal',
+  };
+  const app = await listen(env);
+  return {
+    app,
+    db: app.get(DATABASE),
+    nexus,
+    config: loadConfig(env),
+    env,
+    secretDir,
+    startVariant: (overrides) => listen({ ...env, ...overrides }),
+    close: async () => {
+      await app.close();
+      await nexus.close();
+    },
+  };
 }

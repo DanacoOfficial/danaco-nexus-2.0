@@ -4,17 +4,15 @@ import type { LoggerService } from '@nestjs/common';
 export function createLogger(level: string, destination?: DestinationStream): Logger {
   const options: pino.LoggerOptions = {
     level,
-    base: { service: 'nexus-account' },
+    base: { service: 'nexus-one-sync-server' },
     timestamp: pino.stdTimeFunctions.isoTime,
     // Sekrety nigdy nie trafiają do logów, nawet gdy obiekt żądania zostanie zalogowany w całości.
     redact: {
       paths: [
         'req.headers.authorization',
-        'req.headers.cookie',
-        '*.password',
+        'req.headers.x-nexus-one-secret',
         '*.refreshToken',
         '*.accessToken',
-        '*.code',
         '*.secret',
       ],
       censor: '[ukryte]',

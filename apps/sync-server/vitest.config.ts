@@ -15,12 +15,8 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: [
         'src/**/*.test.ts',
-        // Punkty wejścia procesów (serwer, CronJob) — logika w usługach objętych testami.
+        // Punkt wejścia procesu — logika w usługach objętych testami.
         'src/main.ts',
-        'src/sync-main.ts',
-        'src/purge-deleted-accounts.ts',
-        'src/openapi.ts',
-        'src/sync/protocol/generated/**',
       ],
       reporter: ['text', 'lcov', 'json-summary'],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },

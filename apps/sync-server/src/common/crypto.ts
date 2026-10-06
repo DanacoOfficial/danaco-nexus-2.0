@@ -1,10 +1,4 @@
-import {
-  createCipheriv,
-  createDecipheriv,
-  createHash,
-  randomBytes,
-  timingSafeEqual,
-} from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 /**
  * Koperta szyfrowania pól wrażliwych: [wersja 1 B][długość kid 1 B][kid][IV 12 B][tag 16 B][szyfrogram].
@@ -47,7 +41,7 @@ export class FieldCipher {
     ]);
   }
 
-  /** `associatedData` wiąże szyfrogram z właścicielem (np. `totp:<userId>`) — przeniesienie wartości do innego rekordu nie przejdzie weryfikacji. */
+  /** `associatedData` wiąże szyfrogram z właścicielem (np. `sync-keystore:<userId>`) — przeniesienie wartości do innego rekordu nie przejdzie weryfikacji. */
   decrypt(envelope: Buffer, associatedData: string): Buffer {
     if (envelope[0] !== ENVELOPE_VERSION) throw new Error('Nieznana wersja koperty szyfrowania');
     const kidLength = envelope[1] ?? 0;
@@ -73,19 +67,8 @@ export class FieldCipher {
   }
 }
 
-/** Tokeny jednorazowe (e-mail, refresh, kody zapasowe) przechowujemy jako SHA-256 — kradzież bazy nie ujawnia tokenów. */
-export function sha256(value: string): string {
-  return createHash('sha256').update(value).digest('hex');
-}
-
 export function randomToken(bytes = 32): string {
   return randomBytes(bytes).toString('base64url');
-}
-
-export function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
 }
 
 export const FIELD_CIPHER = Symbol('FIELD_CIPHER');
