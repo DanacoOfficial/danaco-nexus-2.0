@@ -11,6 +11,7 @@ from ..result import Outcome
 from ..run import CommandResult, run_command, tool_version
 
 OUTPUT_TAIL = 400
+LOCAL_TOOLS = "node_modules/.bin"
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,12 @@ class Command:
     limit_s: float = 600
     #: kody wyjścia uznawane za sukces (np. 0 dla gofmt)
     allowed: tuple[int, ...] = (0,)
+
+
+def project_tool(context: Context, name: str) -> str:
+    """Program z `node_modules/.bin` projektu (widzi jego wtyczki), inaczej z serwera."""
+    local = context.directory / LOCAL_TOOLS / name
+    return str(local) if local.is_file() else name
 
 
 def tail(output: str, length: int = OUTPUT_TAIL) -> str:

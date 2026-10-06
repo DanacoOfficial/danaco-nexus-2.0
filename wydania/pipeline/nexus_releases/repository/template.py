@@ -16,12 +16,8 @@ DEFAULT_TEMPLATE = binding_file(
 )
 SUFFIX = ".tmpl"
 PLACEHOLDER = re.compile(r"\{%([a-z_]+)%\}")
-SHA = re.compile(r"^[0-9a-f]{40}$")
 #: pliki, których treść jest w całości zarządzana szablonem (kontrola 2 bramki)
 MANAGED_FILES = (
-    ".github/workflows/gate.yml",
-    ".github/workflows/main-without-pr.yml",
-    ".github/actionlint.yaml",
     ".npmrc",
     ".bramka.toml",
     "lefthook.yml",
@@ -29,15 +25,16 @@ MANAGED_FILES = (
     "ruff.toml",
     "eslint.rules.mjs",
 )
-PINNED_SHA = re.compile(r"(nexus-platform/\.github/workflows/gate\.yml@)[0-9a-f]{40}")
+#: pliki dawnego szkieletu z przepływami GitHub Actions; `repository check --fix` je usuwa
+RETIRED_FILES = (
+    ".github/workflows/gate.yml",
+    ".github/workflows/main-without-pr.yml",
+    ".github/actionlint.yaml",
+)
 
 
-def variables(
-    entry: RepositoryEntry, tool_versions: dict[str, Any], platform_sha: str
-) -> dict[str, str]:
+def variables(entry: RepositoryEntry, tool_versions: dict[str, Any]) -> dict[str, str]:
     """Wartości podstawiane do szablonu; wersje pochodzą wyłącznie z `tool-versions.toml`."""
-    if not SHA.match(platform_sha):
-        raise BladUzycia("Skrót commita nexus-platform musi mieć 40 znaków szesnastkowych.")
     python, node = tool_versions["python"], tool_versions["node"]
     return {
         "id": entry.id,
@@ -51,7 +48,6 @@ def variables(
         "node_engines": node["engines"],
         "pnpm_version": tool_versions["tools"]["pnpm"],
         "turbo_version": tool_versions["tools"]["turbo"],
-        "platform_sha": platform_sha,
     }
 
 
@@ -74,8 +70,3 @@ def _value(values: dict[str, str], key: str, file: str) -> str:
     if key not in values:
         raise BladUzycia(f"Szablon {file}: nieznana zmienna {{%{key}%}}.")
     return values[key]
-
-
-def normalize(text: str) -> str:
-    """Treść z przypiętym skrótem zastąpionym stałą; skrót różni się między repozytoriami."""
-    return PINNED_SHA.sub(r"\1" + "0" * 40, text)

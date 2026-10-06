@@ -13,9 +13,9 @@ from nexus_releases.gate.config import DEFAULT_TOOL_VERSIONS
 from nexus_releases.gate.engine import run_gate
 from nexus_releases.gate.result import GREEN, RED, Report
 
-from .factory import IDENTITY, PLATFORM_SHA, git
+from .factory import IDENTITY, git
 
-GATE = ".github/workflows/gate.yml"
+NPMRC = ".npmrc"
 SEMGREP_RULES = (
     "rules:\n  - id: forbidden-eval\n    languages: [python]\n    severity: ERROR\n"
     "    message: eval jest zakazane\n    pattern: eval(...)\n"
@@ -46,7 +46,7 @@ def trial(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     versions = _tool_versions(tmp_path / "tool-versions.toml")
     arguments = ["repository", "--tool-versions", str(versions)]
     arguments += ["create", "trial", "--directory", str(directory)]
-    assert main([*arguments, "--platform-sha", PLATFORM_SHA]) == 0
+    assert main(arguments) == 0
     return directory
 
 
@@ -90,13 +90,9 @@ def test_first_pull_request_passes_the_gate(trial: Path, tmp_path: Path) -> None
     assert next(c.result for c in report.checks if c.number == 2) == GREEN
 
 
-def test_manual_gate_workflow_change_stops_the_gate(trial: Path, tmp_path: Path) -> None:
-    edited = (
-        (trial / GATE)
-        .read_text(encoding="utf-8")
-        .replace("${{ github.event_name == 'pull_request' }}", "false")
-    )
-    _pull_request(trial, FIRST_PULL_REQUEST | {GATE: edited})
+def test_manual_managed_file_change_stops_the_gate(trial: Path, tmp_path: Path) -> None:
+    edited = (trial / NPMRC).read_text(encoding="utf-8") + "# ręczna zmiana\n"
+    _pull_request(trial, FIRST_PULL_REQUEST | {NPMRC: edited})
     assert _red(_gate(trial, tmp_path)) == [2]
 
 

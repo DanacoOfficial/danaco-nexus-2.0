@@ -10,9 +10,9 @@ import pytest
 
 from nexus_releases.cli import main
 
-from .factory import IDENTITY, PLATFORM_SHA, git
+from .factory import IDENTITY, git
 
-GATE = ".github/workflows/gate.yml"
+NPMRC = ".npmrc"
 
 
 @pytest.fixture(autouse=True)
@@ -22,10 +22,7 @@ def git_identity(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _create(directory: Path, *extra: str, identifier: str = "trial") -> int:
-    return main(
-        ["repository", "create", identifier, "--directory", str(directory)]
-        + ["--platform-sha", PLATFORM_SHA, *extra]
-    )
+    return main(["repository", "create", identifier, "--directory", str(directory), *extra])
 
 
 def _check(directory: Path) -> int:
@@ -61,13 +58,17 @@ def test_trial_is_created_with_one_commit_on_main(trial: Path) -> None:
     assert log[:-1] == ["Szkielet repozytorium z szablonu"]
 
 
-def test_manual_gate_workflow_change_fails_check(trial: Path, capsys) -> None:
-    workflow = trial / GATE
-    workflow.write_text(workflow.read_text("utf-8").replace("gate:", "ci:", 1), "utf-8")
+def test_manual_managed_file_change_fails_check(trial: Path, capsys) -> None:
+    npmrc = trial / NPMRC
+    npmrc.write_text(npmrc.read_text("utf-8").replace("4873", "4999"), "utf-8")
     git(trial, "commit", "-aqm", "ręczna zmiana")
     capsys.readouterr()
     assert _check(trial) == 1
-    assert f"szablon: plik {GATE} różni się od szablonu" in capsys.readouterr().out
+    assert f"szablon: plik {NPMRC} różni się od szablonu" in capsys.readouterr().out
+
+
+def test_created_repository_has_no_github_actions(trial: Path) -> None:
+    assert not (trial / ".github").exists()
 
 
 def test_backend_directory_fails_check(trial: Path, capsys) -> None:
@@ -131,35 +132,3 @@ def test_failing_github_reports_the_step(
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     assert _create(tmp_path / "x", identifier="video") == 2
     assert "gh repo create nie powiodło się: brak uprawnień" in capsys.readouterr().err
-
-
-def test_default_platform_commit_comes_from_origin_main(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from nexus_releases.repository import create
-
-    monkeypatch.setattr(create, "PLATFORM_ROOT", tmp_path)
-    git(tmp_path, "init", "-q", "-b", "main")
-    with pytest.raises(create.BladUzycia, match="--platform-sha"):
-        create.default_platform_sha()
-
-
-def test_default_platform_commit_is_the_origin_main_hash(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import subprocess
-
-    from nexus_releases.repository import create
-
-    monkeypatch.setattr(create, "PLATFORM_ROOT", tmp_path)
-    git(tmp_path, "init", "-q", "-b", "main")
-    git(tmp_path, "commit", "-q", "--allow-empty", "-m", "start")
-    git(tmp_path, "update-ref", "refs/remotes/origin/main", "HEAD")
-    head = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-    assert create.default_platform_sha() == head

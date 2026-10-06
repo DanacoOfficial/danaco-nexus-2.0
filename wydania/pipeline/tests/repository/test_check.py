@@ -12,9 +12,9 @@ from nexus_releases.repository.check import check_layout, check_repository
 from nexus_releases.repository.registry import load_registry
 from nexus_releases.repository.template import DEFAULT_TEMPLATE
 
-from .factory import PLATFORM_SHA, git, skeleton_repository
+from .factory import git, skeleton_repository
 
-GATE = ".github/workflows/gate.yml"
+NPMRC = ".npmrc"
 
 
 def _check(directory: Path) -> list[str]:
@@ -38,26 +38,18 @@ def test_every_registry_entry_yields_a_clean_skeleton(tmp_path: Path) -> None:
         assert _check(skeleton_repository(directory, entry)) == [], entry.id
 
 
-def test_other_platform_commit_in_gate_is_not_drift(tmp_path: Path) -> None:
-    other = skeleton_repository(tmp_path, sha="d" * 40)
-    assert PLATFORM_SHA not in (other / GATE).read_text(encoding="utf-8")
-    assert _check(other) == []
-
-
-def test_edited_gate_workflow_is_drift(tmp_path: Path) -> None:
+def test_edited_managed_file_is_drift(tmp_path: Path) -> None:
     directory = skeleton_repository(tmp_path)
-    workflow = directory / GATE
-    workflow.write_text(workflow.read_text(encoding="utf-8") + "# ręczna zmiana\n", "utf-8")
+    npmrc = directory / NPMRC
+    npmrc.write_text(npmrc.read_text(encoding="utf-8") + "# ręczna zmiana\n", "utf-8")
     _commit(directory)
-    assert _check(directory) == [f"szablon: plik {GATE} różni się od szablonu"]
+    assert _check(directory) == [f"szablon: plik {NPMRC} różni się od szablonu"]
 
 
-def test_malformed_pinned_commit_is_drift(tmp_path: Path) -> None:
+def test_github_actions_are_not_required(tmp_path: Path) -> None:
     directory = skeleton_repository(tmp_path)
-    workflow = directory / GATE
-    workflow.write_text(workflow.read_text("utf-8").replace(PLATFORM_SHA, "main"), "utf-8")
-    _commit(directory)
-    assert _check(directory) == [f"szablon: plik {GATE} różni się od szablonu"]
+    assert not (directory / ".github").exists()
+    assert _check(directory) == []
 
 
 def test_missing_managed_file_and_index_are_reported(tmp_path: Path) -> None:
@@ -127,7 +119,7 @@ def test_unknown_id_and_missing_declaration(tmp_path: Path) -> None:
 
 def test_source_repository_is_not_checked_for_template_drift(tmp_path: Path) -> None:
     directory = skeleton_repository(tmp_path, load_registry()["platform"])
-    (directory / GATE).write_text("name: gate\n", encoding="utf-8")
+    (directory / NPMRC).write_text("registry=http://example.invalid/\n", encoding="utf-8")
     _commit(directory)
     assert _check(directory) == []
 

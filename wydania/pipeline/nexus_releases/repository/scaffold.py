@@ -9,7 +9,7 @@ from typing import Any
 from ..errors import BladUzycia
 from ..gate.config import load_release
 from .registry import RepositoryEntry
-from .template import MANAGED_FILES, PINNED_SHA, normalize, render, variables
+from .template import MANAGED_FILES, RETIRED_FILES, render, variables
 
 PACKAGE_FILE = "package.json"
 ESLINT_FILE = "eslint.config.mjs"
@@ -61,24 +61,25 @@ def _write(directory: Path, name: str, text: str) -> None:
     target.write_text(text, encoding="utf-8")
 
 
-def _keep_pin(directory: Path, name: str, text: str) -> str:
-    """Skrót commita `nexus-platform` w istniejącym pliku zostaje; zmienia go osobna aktualizacja."""
-    file = directory / name
-    existing = PINNED_SHA.search(file.read_text(encoding="utf-8")) if file.is_file() else None
-    if existing is None:
-        return text
-    return PINNED_SHA.sub(lambda match: match.group(1) + existing.group(0)[-40:], text)
-
-
 def _repair_managed(directory: Path, expected: dict[str, str]) -> list[str]:
     changed = []
     for name in MANAGED_FILES:
-        text = _keep_pin(directory, name, expected[name])
         file = directory / name
-        if not file.is_file() or normalize(file.read_text(encoding="utf-8")) != normalize(text):
-            _write(directory, name, text)
+        if not file.is_file() or file.read_text(encoding="utf-8") != expected[name]:
+            _write(directory, name, expected[name])
             changed.append(name)
     return changed
+
+
+def _remove_retired(directory: Path) -> list[str]:
+    """Usuwa przepływy GitHub Actions dawnego szkieletu (GitHub wyłącznie jako zdalne repozytorium)."""
+    removed = []
+    for name in RETIRED_FILES:
+        file = directory / name
+        if file.is_file():
+            file.unlink()
+            removed.append(name)
+    return removed
 
 
 def _repair_package(directory: Path, expected_text: str) -> list[str]:
@@ -119,15 +120,15 @@ def repair_repository(
     registry: dict[str, RepositoryEntry],
     tool_versions: dict[str, Any],
     template: Path,
-    platform_sha: str,
 ) -> list[str]:
     """Dogrywa pliki szkieletu do repozytorium założonego wcześniej; zwraca zmienione pliki."""
     release = load_release(directory)
     if release["id"] not in registry:
         raise BladUzycia(f"Id `{release['id']}` nie ma wpisu w rejestrze repozytoriów.")
-    expected = render(template, variables(registry[release["id"]], tool_versions, platform_sha))
+    expected = render(template, variables(registry[release["id"]], tool_versions))
     return (
-        _repair_managed(directory, expected)
+        _remove_retired(directory)
+        + _repair_managed(directory, expected)
         + _repair_package(directory, expected[PACKAGE_FILE])
         + _repair_eslint(directory, expected[ESLINT_FILE])
     )

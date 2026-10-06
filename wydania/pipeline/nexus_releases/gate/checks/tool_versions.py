@@ -72,14 +72,24 @@ def _node(context: Context) -> list[str]:
     else:
         notes += _compare("Node", _version_number(running), full)
     notes += _compare(".nvmrc", _version_file(context, ".nvmrc"), nvmrc)
-    manifest = context.directory / "package.json"
-    declared = None
-    if manifest.is_file():
-        declared = json.loads(manifest.read_text(encoding="utf-8")).get("engines", {}).get("node")
-    notes += _compare("engines.node", declared, engines)
+    manifest_file = context.directory / "package.json"
+    manifest = {}
+    if manifest_file.is_file():
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    notes += _compare("engines.node", manifest.get("engines", {}).get("node"), engines)
+    return notes + _pnpm(context, manifest)
+
+
+def _pnpm(context: Context, manifest: dict[str, object]) -> list[str]:
+    """Zainstalowany `pnpm` przy blokadzie i `packageManager` (bez sumy po `+`), gdy wskazuje pnpm."""
+    expected = context.tool_versions["tools"]["pnpm"]
+    notes = []
     if context.tracked("pnpm-lock.yaml"):
         pnpm = _version_number(tool_version("pnpm", context.directory))
-        notes += _compare("pnpm", pnpm, context.tool_versions["tools"]["pnpm"])
+        notes += _compare("pnpm", pnpm, expected)
+    declared = manifest.get("packageManager")
+    if isinstance(declared, str) and declared.startswith("pnpm@"):
+        notes += _compare("packageManager", declared.split("+", 1)[0], f"pnpm@{expected}")
     return notes
 
 

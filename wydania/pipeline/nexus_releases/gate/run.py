@@ -6,12 +6,14 @@ import contextlib
 import os
 import signal
 import subprocess
+import time
 from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
 TOOL_MISSING_CODE = 127
 TIMEOUT_CODE = 124
+KILL_WAIT_S = 5.0
 _LIVE_GROUPS: set[int] = set()
 
 
@@ -25,8 +27,26 @@ class CommandResult(NamedTuple):
 
 
 def _kill_group(group: int) -> None:
-    with contextlib.suppress(ProcessLookupError):
+    """SIGKILL dla grupy i oczekiwanie, aż żaden jej członek nie działa (SIGKILL jest asynchroniczny)."""
+    try:
         os.killpg(group, signal.SIGKILL)
+    except ProcessLookupError:
+        return
+    deadline = time.monotonic() + KILL_WAIT_S
+    while _group_running(group) and time.monotonic() < deadline:
+        time.sleep(0.01)
+
+
+def _group_running(group: int) -> bool:
+    """Czy w grupie jest proces inny niż zombie; czyta `/proc/<pid>/stat` (pola po nazwie)."""
+    for stat in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            fields = stat.read_text().rsplit(")", 1)[1].split()
+        except (OSError, IndexError):
+            continue
+        if int(fields[2]) == group and fields[0] not in ("Z", "X"):
+            return True
+    return False
 
 
 def run_command(

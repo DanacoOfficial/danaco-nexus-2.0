@@ -14,21 +14,17 @@ from nexus_releases.repository.registry import load_registry
 from nexus_releases.repository.template import (
     DEFAULT_TEMPLATE,
     MANAGED_FILES,
-    SHA,
-    normalize,
     render,
     variables,
 )
 
-SHA_A = "a" * 40
-SHA_B = "b" * 40
 LAYOUT = ("apps", "packages", "openapi", "contracts", "migrations", "extensions", "config")
 LAYOUT += ("tests", "tools", "deploy", "docs")
 
 
-def _render(identifier: str, sha: str = SHA_A) -> dict[str, str]:
+def _render(identifier: str) -> dict[str, str]:
     entry = load_registry()[identifier]
-    values = variables(entry, load_tool_versions(DEFAULT_TOOL_VERSIONS), sha)
+    values = variables(entry, load_tool_versions(DEFAULT_TOOL_VERSIONS))
     return render(DEFAULT_TEMPLATE, values)
 
 
@@ -65,21 +61,13 @@ def test_release_declaration_loads_and_matches_registry(tmp_path: Path) -> None:
     assert tuple(release["profiles"]) == entry.profiles
 
 
-def test_gate_workflow_pins_the_given_platform_commit() -> None:
-    text = _render("chat", SHA_B)[".github/workflows/gate.yml"]
-    assert f"nexus-platform/.github/workflows/gate.yml@{SHA_B}" in text
-    assert normalize(text) == normalize(_render("chat", SHA_A)[".github/workflows/gate.yml"])
+def test_skeleton_has_no_github_actions() -> None:
+    for identifier in load_registry():
+        assert not [name for name in _render(identifier) if name.startswith(".github/")]
 
 
 def test_managed_files_are_rendered() -> None:
     assert set(MANAGED_FILES) <= set(_render("home"))
-
-
-@pytest.mark.parametrize("sha", ["", "abc", "g" * 40, "A" * 40, "a" * 41])
-def test_invalid_platform_commit_is_rejected(sha: str) -> None:
-    assert not SHA.match(sha)
-    with pytest.raises(BladUzycia, match="40 znaków"):
-        variables(load_registry()["home"], load_tool_versions(DEFAULT_TOOL_VERSIONS), sha)
 
 
 def test_unknown_placeholder_and_missing_template_are_rejected(tmp_path: Path) -> None:

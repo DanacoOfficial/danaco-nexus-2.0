@@ -201,3 +201,23 @@ def test_vitest_without_report_is_red(
     report = run_checks(repo, 16)
     assert check_result(report, 16) == "red"
     assert "MISSING DEPENDENCY" in check_notes(report, 16)
+
+
+@pytest.mark.parametrize(
+    ("installed", "expected"), [(True, "node_modules/.bin/vitest"), (False, "vitest")]
+)
+def test_vitest_comes_from_project_node_modules(
+    create_repository, run_checks, monkeypatch: pytest.MonkeyPatch, installed, expected
+) -> None:
+    called: list[str] = []
+
+    def record(command, directory, **_options):
+        called.append(command[0])
+        return CommandResult(1, "")
+
+    monkeypatch.setattr(testing_other, "run_command", record)
+    files = {"vitest.config.ts": "export default {};\n"}
+    if installed:
+        files["node_modules/.bin/vitest"] = "#!/bin/sh\n"
+    run_checks(create_repository(files, ["node"]), 16)
+    assert called and called[0].endswith(expected)

@@ -10,7 +10,7 @@ from pathlib import Path
 from ..errors import BladUzycia, BladWydania
 from ..gate.config import DEFAULT_TOOL_VERSIONS, load_tool_versions
 from .check import check_repository, tracked_files
-from .create import create_repository, default_platform_sha
+from .create import create_repository
 from .registry import DEFAULT_REGISTRY, TRIAL, RepositoryEntry, load_registry
 from .scaffold import repair_repository
 from .size import check_file_sizes, check_pull_request_size
@@ -25,7 +25,6 @@ def _parser() -> argparse.ArgumentParser:
     create = actions.add_parser("create", help="zakłada repozytorium ze szkieletu")
     create.add_argument("id", help="id składnika z rejestru albo `trial` (tylko lokalnie)")
     create.add_argument("--directory", type=Path, help="domyślnie ./<nazwa repozytorium>")
-    create.add_argument("--platform-sha", help="skrót commita nexus-platform przypięty w gate.yml")
     create.add_argument("--no-remote", action="store_true", help="bez gh repo create")
     check = actions.add_parser(
         "check", help="porównuje repozytorium ze szkieletem (kod 1 przy uwagach)"
@@ -34,7 +33,6 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--fix", action="store_true", help="dogrywa pliki szkieletu przed kontrolą (bez commita)"
     )
-    check.add_argument("--platform-sha", help="skrót nexus-platform dla brakującego gate.yml")
     size = actions.add_parser(
         "size", help="rozmiar plików kodu i, z --base, rozmiar zmiany (kod 1 przy uwagach)"
     )
@@ -58,7 +56,6 @@ def _create(arguments: argparse.Namespace) -> int:
         directory,
         tool_versions=load_tool_versions(arguments.tool_versions),
         template=DEFAULT_TEMPLATE,
-        platform_sha=arguments.platform_sha or default_platform_sha(),
         remote=not arguments.no_remote and entry.id != TRIAL.id,
     )
     print(f"Założono repozytorium {entry.repository} w {directory}.")
@@ -69,13 +66,7 @@ def _check(arguments: argparse.Namespace) -> int:
     registry = load_registry(arguments.registry, with_trial=True)
     tool_versions = load_tool_versions(arguments.tool_versions)
     if arguments.fix:
-        repaired = repair_repository(
-            arguments.directory,
-            registry,
-            tool_versions,
-            DEFAULT_TEMPLATE,
-            arguments.platform_sha or default_platform_sha(),
-        )
+        repaired = repair_repository(arguments.directory, registry, tool_versions, DEFAULT_TEMPLATE)
         for name in repaired:
             print(f"naprawiono: {name}")
     findings = check_repository(arguments.directory, registry, tool_versions, DEFAULT_TEMPLATE)

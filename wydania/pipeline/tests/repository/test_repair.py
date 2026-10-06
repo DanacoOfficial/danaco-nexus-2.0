@@ -14,12 +14,16 @@ from nexus_releases.repository.registry import load_registry
 from nexus_releases.repository.scaffold import repair_repository
 from nexus_releases.repository.template import DEFAULT_TEMPLATE, MANAGED_FILES
 
-from .factory import PLATFORM_SHA, skeleton_repository
+from .factory import skeleton_repository
 
 NEW_MANAGED = (".bramka.toml", "lefthook.yml", "turbo.json", "ruff.toml", "eslint.rules.mjs")
 LEGACY_PACKAGE = '{"name": "nexus-identity", "private": true}\n'
 LEGACY_ESLINT = 'export default [{ rules: { "no-unused-vars": "error" } }];\n'
-GATE = ".github/workflows/gate.yml"
+RETIRED = (
+    ".github/workflows/gate.yml",
+    ".github/workflows/main-without-pr.yml",
+    ".github/actionlint.yaml",
+)
 
 
 def _legacy(directory: Path) -> Path:
@@ -47,37 +51,35 @@ def test_legacy_repository_has_findings_before_repair(tmp_path: Path, capsys) ->
 
 def test_repair_makes_legacy_repository_clean(tmp_path: Path, capsys) -> None:
     directory = _legacy(tmp_path)
-    assert _fix(directory, "--platform-sha", PLATFORM_SHA) == 0
+    assert _fix(directory) == 0
     output = capsys.readouterr().out
     assert all(f"naprawiono: {name}" in output for name in NEW_MANAGED)
     assert "zgodne ze szkieletem" in output
     assert main(["repository", "check", "--directory", str(directory)]) == 0
 
 
-def test_repair_keeps_existing_values_and_gate_pin(tmp_path: Path) -> None:
+def test_repair_keeps_existing_package_values(tmp_path: Path) -> None:
     directory = _legacy(tmp_path)
     package = json.loads(LEGACY_PACKAGE) | {"scripts": {"build": "tsc"}}
     (directory / "package.json").write_text(json.dumps(package), encoding="utf-8")
-    assert _fix(directory, "--platform-sha", "e" * 40) == 0
+    assert _fix(directory) == 0
     merged = json.loads((directory / "package.json").read_text(encoding="utf-8"))
     assert merged["scripts"]["build"] == "tsc"
     assert merged["scripts"]["test"] == "turbo run test"
     assert merged["name"] == "nexus-identity"
-    assert PLATFORM_SHA in (directory / GATE).read_text(encoding="utf-8")
-    assert "e" * 40 not in (directory / GATE).read_text(encoding="utf-8")
     assert (directory / "eslint.config.mjs").read_text(encoding="utf-8").startswith("import {")
 
 
 def test_repair_of_clean_repository_changes_nothing(tmp_path: Path, capsys) -> None:
     directory = skeleton_repository(tmp_path)
-    assert _fix(directory, "--platform-sha", PLATFORM_SHA) == 0
+    assert _fix(directory) == 0
     assert "naprawiono" not in capsys.readouterr().out
 
 
 def test_repair_restores_edited_managed_file(tmp_path: Path) -> None:
     directory = skeleton_repository(tmp_path)
     (directory / "lefthook.yml").write_text("pre-commit: {}\n", encoding="utf-8")
-    assert _fix(directory, "--platform-sha", PLATFORM_SHA) == 0
+    assert _fix(directory) == 0
     assert "bramka --jakosc" in (directory / "lefthook.yml").read_text(encoding="utf-8")
 
 
@@ -85,7 +87,7 @@ def test_repair_writes_missing_package_and_eslint_files(tmp_path: Path) -> None:
     directory = skeleton_repository(tmp_path)
     (directory / "package.json").unlink()
     (directory / "eslint.config.mjs").unlink()
-    assert _fix(directory, "--platform-sha", PLATFORM_SHA) == 0
+    assert _fix(directory) == 0
     assert (directory / "package.json").is_file()
     assert (directory / "eslint.config.mjs").is_file()
 
@@ -99,7 +101,6 @@ def test_repair_rejects_unrecognised_eslint_config(tmp_path: Path) -> None:
             load_registry(),
             load_tool_versions(DEFAULT_TOOL_VERSIONS),
             DEFAULT_TEMPLATE,
-            PLATFORM_SHA,
         )
 
 
@@ -112,9 +113,19 @@ def test_repair_rejects_unknown_id(tmp_path: Path) -> None:
             load_registry(),
             load_tool_versions(DEFAULT_TOOL_VERSIONS),
             DEFAULT_TEMPLATE,
-            PLATFORM_SHA,
         )
 
 
 def test_new_files_are_managed() -> None:
     assert set(NEW_MANAGED) <= set(MANAGED_FILES)
+
+
+def test_repair_removes_github_actions_of_old_skeleton(tmp_path: Path, capsys) -> None:
+    directory = skeleton_repository(tmp_path)
+    for name in RETIRED:
+        (directory / name).parent.mkdir(parents=True, exist_ok=True)
+        (directory / name).write_text("name: stary\n", encoding="utf-8")
+    assert _fix(directory) == 0
+    output = capsys.readouterr().out
+    assert all(f"naprawiono: {name}" in output for name in RETIRED)
+    assert not any((directory / name).exists() for name in RETIRED)

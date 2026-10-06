@@ -8,15 +8,7 @@ from ..context import Context
 from ..registry import check
 from ..result import Outcome
 from ..run import run_command, tool_version
-from .commands import Command, execute, failure_description
-
-LOCAL_TOOLS = "node_modules/.bin"
-
-
-def _project_tool(context: Context, name: str) -> str:
-    """Wersja z `node_modules` projektu (wtyczki ESLint i TypeScript 6), inaczej z serwera."""
-    local = context.directory / LOCAL_TOOLS / name
-    return str(local) if local.is_file() else name
+from .commands import Command, execute, failure_description, project_tool
 
 
 def _file_directories(context: Context, name: str) -> list[Path]:
@@ -25,9 +17,9 @@ def _file_directories(context: Context, name: str) -> list[Path]:
 
 @check(11, "Lint i typy TypeScript", profiles={"node"})
 def typescript(context: Context) -> Outcome:
-    commands = [Command([_project_tool(context, "eslint"), ".", "--max-warnings", "0"])]
+    commands = [Command([project_tool(context, "eslint"), ".", "--max-warnings", "0"])]
     for directory in _file_directories(context, "tsconfig.json"):
-        arguments = [_project_tool(context, "tsc"), "--noEmit", "-p", "tsconfig.json"]
+        arguments = [project_tool(context, "tsc"), "--noEmit", "-p", "tsconfig.json"]
         commands.append(Command(arguments, directory))
     return execute(context, "eslint, tsc", commands, version_from="eslint")
 

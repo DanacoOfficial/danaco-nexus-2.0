@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ..context import Context
 from ..run import CommandResult, run_command
-from .commands import tail
+from .commands import project_tool, tail
 from .test_outcome import SuiteRun
 
 CARGO_RESULT = re.compile(
@@ -117,7 +117,7 @@ def _has_vitest(context: Context) -> bool:
 def run_vitest(context: Context) -> SuiteRun:
     report = context.work_dir / "vitest.json"
     coverage = context.work_dir / "coverage-vitest"
-    command = ["vitest", "run", "--reporter=json", f"--outputFile={report}"]
+    command = [project_tool(context, "vitest"), "run", "--reporter=json", f"--outputFile={report}"]
     command += ["--coverage.enabled", "--coverage.reporter=json-summary"]
     command += [f"--coverage.reportsDirectory={coverage}"]
     result = run_command(command, context.directory, limit_s=context.test_timeout_s)

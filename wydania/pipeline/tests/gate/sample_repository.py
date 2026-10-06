@@ -170,7 +170,7 @@ def build_sample_base(directory: Path) -> SampleBase:
 
 def skeleton_files() -> dict[str, str]:
     """Pliki szkieletu repozytorium próbnego `trial` (to samo, co `repository create trial`)."""
-    values = variables(TRIAL, load_tool_versions(DEFAULT_TOOL_VERSIONS), "c" * 40)
+    values = variables(TRIAL, load_tool_versions(DEFAULT_TOOL_VERSIONS))
     return render(DEFAULT_TEMPLATE, values)
 
 

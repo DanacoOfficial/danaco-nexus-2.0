@@ -27,4 +27,4 @@ Decyzja DW-02 (04.10.2026): konto `DanacoGroup` jako użytkownik, na obecnym pla
 
 Decyzja: egzekucja tylko po stronie serwera. Przyjęcie artefaktu do rejestru (`architektura-platforma.md` rozdz. 2.6.3) odmawia commitu bez scalonego PR do `main` i bez zaliczonych kontroli. Ochrona gałęzi na GitHubie wróci jako druga warstwa po zmianie planu konta. Ustawień istniejących repozytoriów nie zmieniano (rozstrzygnięcie 21).
 
-Dostęp do przepływów wielokrotnego użytku: `nexus-platform` ma `actions/permissions/access` ustawione na `access_level = user`, więc własne repozytoria prywatne konta wywołują jego `gate.yml` (`workflow_call`).
+GitHub Actions są wyłączone (decyzja właściciela 06.10.2026): GitHub służy wyłącznie jako zdalne repozytorium, a bramka `nexus-releases gate` działa na serwerze. Repozytorium i szkielet nie zawierają przepływów `.github/workflows/`.

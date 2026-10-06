@@ -11,18 +11,7 @@ from .registry import RepositoryEntry
 from .template import render, variables
 
 GITHUB_OWNER = "DanacoGroup"
-PLATFORM_ROOT = Path(__file__).resolve().parents[4]
 STEP_LIMIT_S = 300
-
-
-def default_platform_sha() -> str:
-    """Skrót `origin/main` kopii `nexus-platform`, z której działa polecenie."""
-    result = run_command(["git", "rev-parse", "origin/main"], PLATFORM_ROOT, limit_s=30)
-    if not result.ok:
-        raise BladUzycia(
-            "Nie można ustalić skrótu origin/main nexus-platform; podaj --platform-sha."
-        )
-    return result.output.strip()
 
 
 def _step(command: list[str], directory: Path, what: str) -> None:
@@ -46,11 +35,10 @@ def create_repository(
     *,
     tool_versions: dict[str, Any],
     template: Path,
-    platform_sha: str,
     remote: bool,
 ) -> None:
     """Pliki szkieletu, blokady zależności, pierwszy commit na `main` i opcjonalnie GitHub."""
-    files = render(template, variables(entry, tool_versions, platform_sha))
+    files = render(template, variables(entry, tool_versions))
     _write(directory, files)
     _step(["git", "init", "-q", "-b", "main"], directory, "git init")
     _step(["uv", "lock"], directory, "uv lock")

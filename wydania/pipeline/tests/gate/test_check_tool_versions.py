@@ -83,7 +83,7 @@ def test_node_exception_requires_deadline(
     assert fragment in check_notes(report, 1)
 
 
-@pytest.mark.parametrize(("version", "expected"), [("12.4.2", "green"), ("12.8.1", "red")])
+@pytest.mark.parametrize(("version", "expected"), [("12.8.1", "green"), ("12.4.2", "red")])
 def test_pnpm_compared_when_lockfile_exists(
     create_repository, run_checks, monkeypatch, version, expected
 ) -> None:
@@ -96,3 +96,22 @@ def test_pnpm_compared_when_lockfile_exists(
     files = NODE_VALID | {"pnpm-lock.yaml": "lockfileVersion: '9.0'\n"}
     report = run_checks(create_repository(files, ["node"]), 1)
     assert check_result(report, 1) == expected, check_notes(report, 1)
+
+
+@pytest.mark.parametrize(
+    ("package_manager", "expected"),
+    [
+        ("pnpm@12.8.1", "green"),
+        ("pnpm@12.8.1+sha512.abc", "green"),
+        ("pnpm@12.4.2", "red"),
+        ("npm@11.0.0", "green"),
+    ],
+)
+def test_package_manager_matches_tool_versions(
+    create_repository, run_checks, package_manager, expected
+) -> None:
+    manifest = f'{{"engines": {{"node": ">=26 <27"}}, "packageManager": "{package_manager}"}}'
+    report = run_checks(create_repository(NODE_VALID | {"package.json": manifest}, ["node"]), 1)
+    assert check_result(report, 1) == expected, check_notes(report, 1)
+    if expected == "red":
+        assert "packageManager" in check_notes(report, 1)

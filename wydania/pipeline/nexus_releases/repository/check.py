@@ -11,7 +11,7 @@ from ..gate.config import load_release
 from ..gate.run import run_command
 from .registry import RepositoryEntry
 from .scaffold import PACKAGE_FILE, eslint_gaps, package_gaps
-from .template import MANAGED_FILES, normalize, render, variables
+from .template import MANAGED_FILES, render, variables
 
 LAYOUT_DIRECTORIES = frozenset(
     {
@@ -29,7 +29,6 @@ LAYOUT_DIRECTORIES = frozenset(
     }
 )
 HIDDEN_DIRECTORIES = frozenset({".github"})
-PLACEHOLDER_SHA = "0" * 40
 SOURCE_REPOSITORY = "platform"
 
 
@@ -91,19 +90,19 @@ def _uv_index(directory: Path) -> dict[str, Any] | None:
 def check_template(
     directory: Path, entry: RepositoryEntry, tool_versions: dict[str, Any], template: Path
 ) -> list[str]:
-    """Dryf plików zarządzanych szablonem; skrót commita w `gate.yml` może być dowolny.
+    """Dryf plików zarządzanych szablonem.
 
     `nexus-platform` jest źródłem przepływów i szablonu, więc sam dryfu nie podlega.
     """
     if entry.id == SOURCE_REPOSITORY:
         return []
-    expected = render(template, variables(entry, tool_versions, PLACEHOLDER_SHA))
+    expected = render(template, variables(entry, tool_versions))
     findings = []
     for name in MANAGED_FILES:
         file = directory / name
         if not file.is_file():
             findings.append(f"szablon: brak pliku {name}")
-        elif normalize(file.read_text(encoding="utf-8")) != normalize(expected[name]):
+        elif file.read_text(encoding="utf-8") != expected[name]:
             findings.append(f"szablon: plik {name} różni się od szablonu")
     findings += package_gaps(directory, expected[PACKAGE_FILE]) + eslint_gaps(directory)
     wanted = tomllib.loads(expected["pyproject.toml"])["tool"]["uv"]["index"][0]
