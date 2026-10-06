@@ -77,6 +77,7 @@ class Report:
     preview: bool
     free_list_version: str
     checks: list[CheckResult] = field(default_factory=list)
+    commit: str = ""
 
     @property
     def green(self) -> bool:
@@ -91,6 +92,7 @@ class Report:
             "profiles": self.profiles,
             "event": self.event,
             "preview": self.preview,
+            "commit": self.commit,
             "free_list_version": self.free_list_version,
             "result": GREEN if self.green else RED,
             "checks": [asdict(entry) for entry in self.checks],

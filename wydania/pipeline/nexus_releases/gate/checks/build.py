@@ -6,6 +6,7 @@ import json
 import shlex
 import shutil
 from pathlib import Path
+from typing import Any
 
 from ...errors import BladWydania
 from ..context import Context
@@ -49,21 +50,28 @@ def _copy(source: Path, target: Path) -> None:
         shutil.copy2(source, target)
 
 
+def copy_artifact(
+    directory: Path, release: dict[str, Any], tracked: list[Path], target: Path
+) -> None:
+    """Zawartość artefaktu: ścieżki `[build] include` po budowie, a bez nich pliki śledzone."""
+    entries = release.get("build", {}).get("include")
+    if entries:
+        for entry in entries:
+            source = directory / entry
+            if not source.exists():
+                raise BladWydania(f"[build] include: brak ścieżki {entry}")
+            _copy(source, target / entry)
+    else:
+        for file in tracked:
+            _copy(file, target / file.relative_to(directory).as_posix())
+
+
 def artifact(context: Context) -> Path:
-    """Katalog artefaktu: ścieżki `[build] include` po budowie, a bez nich pliki śledzone."""
+    """Katalog artefaktu zbudowany raz na przebieg bramki."""
     if ARTIFACT_KEY in context.shared:
         return context.shared[ARTIFACT_KEY]
     directory = context.work_dir / "artifact"
-    entries = context.release.get("build", {}).get("include")
-    if entries:
-        for entry in entries:
-            source = context.directory / entry
-            if not source.exists():
-                raise BladWydania(f"[build] include: brak ścieżki {entry}")
-            _copy(source, directory / entry)
-    else:
-        for file in context.tracked():
-            _copy(file, directory / context.relative(file))
+    copy_artifact(context.directory, context.release, context.tracked(), directory)
     context.shared[ARTIFACT_KEY] = directory
     return directory
 

@@ -24,6 +24,9 @@ Potok `nexus-platform` (polecenia przedsionka, promocji i cofnięcia), panel ope
 | `nexus_releases/gate/checks/` | kontrole 1-31 bramki, po jednym module na grupę kontroli | krok `platforma.W04` | tak |
 | `nexus_releases/repository/` | szkielet repozytorium: rejestr `config/repositories.toml` (`registry.py`), renderowanie szablonu (`template.py`), kontrola układu, deklaracji i dryfu (`check.py`), zakładanie (`create.py`), polecenie `nexus-releases repository create\|check` (`cli.py`) | krok `platforma.W06` | tak |
 | `nexus_releases/gate/checks/template_files.py` | kontrola 2 bramki: `repository check` na klonie repozytorium | krok `platforma.W06` | tak |
+| `nexus_releases/manifest.py` | manifest wersji `nexus-release-manifest/1` (schemat bez pól dodatkowych, walidacja, nazwa wersji) | krok `platforma.W07` | tak |
+| `nexus_releases/archive.py` | archiwum `tar` + `zstd` przesyłki | krok `platforma.W07` | tak |
+| `tests/release/` | testy artefaktu i przyjęcia | krok `platforma.W07` | tak |
 | `tests/` | testy pytest pakietu | krok `platforma.W03`, `platforma.W17` | tak |
 | `tests/repository/` | testy szkieletu: rejestr, szablon, kontrola, polecenia, pierwszy PR repozytorium próbnego `trial` z pełną bramką | krok `platforma.W06` | tak |
 | `tests/gate/` | testy bramki, w tym repozytorium próbne z 11 celowymi błędami | krok `platforma.W04` | tak |

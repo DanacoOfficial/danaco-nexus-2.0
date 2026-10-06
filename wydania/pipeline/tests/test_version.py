@@ -119,3 +119,13 @@ def test_utrwal_przemianowuje_po_utwardzeniu_i_nie_nadpisuje(wersja: Path, tmp_p
     with pytest.raises(BladWydania, match="niezmienne"):
         utrwal(drugi, docelowa)
     assert drugi.is_dir()
+
+
+def test_virtual_environment_is_outside_checksums(tmp_path: Path) -> None:
+    pliki = tmp_path / "files"
+    (pliki / ".venv" / "bin").mkdir(parents=True)
+    (pliki / ".venv" / "bin" / "python").write_text("x")
+    (pliki / "app.py").write_text("print(1)\n")
+    (pliki / "sub" / ".venv").mkdir(parents=True)
+    (pliki / "sub" / ".venv" / "plik").write_text("y")
+    assert set(oblicz_sumy(pliki)) == {"app.py", "sub/.venv/plik"}

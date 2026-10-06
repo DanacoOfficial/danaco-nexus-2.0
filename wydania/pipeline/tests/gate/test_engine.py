@@ -157,3 +157,15 @@ def test_run_via_module(create_repository: RepositoryFactory, tmp_path: Path) ->
     assert result.code == 0, result.output
     assert "Bramka: zielona" in result.output
     assert time.monotonic() - start < 30
+
+
+def test_report_records_head_commit(
+    create_repository: RepositoryFactory, checks: dict[int, Check], tmp_path: Path
+) -> None:
+    checks[1] = _check(1, _green)
+    repo = create_repository({})
+    file = tmp_path / "gate-report.json"
+    report = engine.run_gate(repo, report=file)
+    head = run_command(["git", "rev-parse", "HEAD"], repo, limit_s=60).output.strip()
+    assert report.commit == head
+    assert json.loads(file.read_text(encoding="utf-8"))["commit"] == head

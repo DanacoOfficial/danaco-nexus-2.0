@@ -67,6 +67,12 @@ def _require_clean_tree(directory: Path) -> None:
         )
 
 
+def _head_commit(directory: Path) -> str:
+    """Pełny skrót commita, na którym działa bramka; pusty poza repozytorium git."""
+    head = run_command(["git", "rev-parse", "HEAD"], directory, limit_s=60)
+    return head.output.strip() if head.code == 0 else ""
+
+
 def run_gate(
     directory: Path,
     *,
@@ -105,7 +111,9 @@ def run_gate(
         releases_dir=releases_dir,
         platform_contracts=free_list.resolve().parent,
     )
-    result = Report(sorted(selected_profiles), event, local, list_checksum)
+    result = Report(
+        sorted(selected_profiles), event, local, list_checksum, commit=_head_commit(directory)
+    )
     try:
         for check in _order(numbers):
             result.checks.append(_execute_check(check, context))

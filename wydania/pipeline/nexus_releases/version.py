@@ -10,6 +10,7 @@ from pathlib import Path
 from .errors import BladIntegralnosci, BladWydania
 
 NAZWA_MANIFESTU = "MANIFEST.sha256"
+KATALOG_SRODOWISKA_PYTHON = ".venv"
 _BLOK = 1024 * 1024
 _ZAPIS = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH
 
@@ -23,9 +24,15 @@ def suma_pliku(sciezka: Path) -> str:
 
 
 def oblicz_sumy(pliki: Path) -> dict[str, str]:
-    """Sumy zwykłych plików drzewa (bez dowiązań) w kolejności bajtowej ścieżek."""
+    """Sumy zwykłych plików drzewa (bez dowiązań i bez `.venv` w korzeniu) w kolejności bajtowej.
+
+    `.venv` powstaje przy przyjęciu z blokady i ma bezwzględne ścieżki interpretera, więc nie
+    należy do sum artefaktu; jego zgodność z blokadą sprawdza `venv.check_conformance`.
+    """
     sumy: dict[str, str] = {}
-    for katalog, _, nazwy in os.walk(pliki):
+    for katalog, podkatalogi, nazwy in os.walk(pliki):
+        if Path(katalog) == pliki:
+            podkatalogi[:] = [nazwa for nazwa in podkatalogi if nazwa != KATALOG_SRODOWISKA_PYTHON]
         for nazwa in nazwy:
             sciezka = Path(katalog, nazwa)
             if not sciezka.is_symlink():
