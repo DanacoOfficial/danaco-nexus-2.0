@@ -7,7 +7,13 @@ dependencies = [
   "nexus-workspace-domain",
   "fastapi>=0.130",
   "prometheus-client>=0.22",
+  "alembic>=1.18",
+  "sqlalchemy>=2.0",
+  "psycopg[binary]>=3.2",
 ]
+
+[project.scripts]
+nexus-workspace-migrate = "nexus_workspace_api.migrate:main"
 
 [tool.uv.sources]
 nexus-workspace-domain = { workspace = true }

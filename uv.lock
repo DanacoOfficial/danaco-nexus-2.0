@@ -748,16 +748,22 @@ name = "nexus-workspace-api"
 version = "0.0.0"
 source = { editable = "packages/workspace/api" }
 dependencies = [
+    { name = "alembic" },
     { name = "fastapi" },
     { name = "nexus-workspace-domain" },
     { name = "prometheus-client" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "sqlalchemy" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "alembic", specifier = ">=1.18" },
     { name = "fastapi", specifier = ">=0.130" },
     { name = "nexus-workspace-domain", editable = "packages/workspace/domain" },
     { name = "prometheus-client", specifier = ">=0.22" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "sqlalchemy", specifier = ">=2.0" },
 ]
 
 [[package]]

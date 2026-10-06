@@ -5,13 +5,16 @@ zrodla = [
   "apps/builder-api/src",
   "apps/builder-hosting/src",
   "apps/builder-worker/src",
+  "packages/workspace/domain/src",
+  "packages/workspace/api/src",
+  "apps/workspace-api/src",
   "tools",
 ]
 
 [bramka]
 # Rewizje Alembic ładuje alembic z pliku, a nie import w procesie testu, więc bramka nie umie
-# wstrzyknąć w nie mutantów; poprawność sprawdzają testy na prawdziwym PostgreSQL.
-ignoruj = ["migrations/**"]
+# wstrzyknąć w nie mutantów (dotyczy też środowiska Alembic modułu workspace); poprawność sprawdzają testy na prawdziwym PostgreSQL.
+ignoruj = ["migrations/**", "packages/workspace/api/src/nexus_workspace_api/migration_env/**"]
 
 [jakosc]
 pokrycie_min = 100

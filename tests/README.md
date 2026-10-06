@@ -18,6 +18,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `studio/` | testy modułu studio (baza) | krok studio.03 | tak |
 | `video/` | testy modułu video (baza) | krok video.03 | tak |
 | `integration/builder/` | testy integracyjne modułu builder (PostgreSQL, Valkey, JWKS, procesy) | builder.01 | tak |
+| `workspace/` | testy modułu workspace (baza: migracje, ograniczenia, RLS, uprawnienia ról) | krok workspace.02 | tak |
 | `support/` | wspólne pomocnicze moduły testów integracyjnych | builder.01 | tak |
 
 
