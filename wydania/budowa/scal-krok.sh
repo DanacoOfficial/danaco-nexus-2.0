@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Scala gałąź kroku do main w <element>/kod (repozytorium wewnętrzne, bez zdalnego) po zielonej bramce,
 # przenosi stan elementu do repozytorium/<element> (git subtree) i wypycha go na GitHub.
-# Użycie: scal-krok.sh <element> <krok> [<katalog składnika w kod/, np. konta>]
+# Użycie: scal-krok.sh <element> <krok>
+# Bramka obejmuje całą aplikację: każdą część z pola `parts` w kod/nexus-release.toml albo korzeń kod/.
 set -uo pipefail
-E=$1; K=$2; S=${3:-.}
+E=$1; K=$2
 P=/danaco-projects/danaco-nexus-2.0
 B=$P/materialy/budowa
 KOD=$P/$E/kod
@@ -15,7 +16,11 @@ if ! git -C "$D" "${G[@]}" merge -q --no-edit main >/dev/null 2>&1; then
   echo "$K: konflikt z main: $(git -C "$D" diff --name-only --diff-filter=U | tr '\n' ' ')"
   git -C "$D" merge --abort; exit 1
 fi
-"$P/repozytorium/wydania/budowa/bramka-kroku.sh" "$D/$S" "$K" || { echo "$K: bramka CZERWONA"; exit 1; }
+CZESCI=$(python3 -c 'import sys, tomllib; print(" ".join(tomllib.load(open(sys.argv[1], "rb")).get("parts", [])))' "$D/nexus-release.toml" 2>/dev/null)
+for C in ${CZESCI:-.}; do
+  ID=$K; [ "$C" = . ] || ID="$K-$C"
+  "$P/repozytorium/wydania/budowa/bramka-kroku.sh" "$D/$C" "$ID" || { echo "$K: bramka CZERWONA ($C)"; exit 1; }
+done
 [ -z "$(git -C "$KOD" status --porcelain)" ] || { echo "$E/kod: niezapisane zmiany na main"; exit 1; }
 git -C "$KOD" "${G[@]}" merge -q --squash "krok/$K" && git -C "$KOD" "${G[@]}" commit -q -m "$K: $(git -C "$D" log -1 --format=%s)
 
