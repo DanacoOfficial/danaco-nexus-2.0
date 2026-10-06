@@ -42,6 +42,12 @@ def test_registry_has_25_repositories_matching_components() -> None:
     assert {e.id: e.repository for e in registry.values()} == {
         c["id_kodu"]: c["repozytorium"] for c in components
     }
+    assert {c["id_kodu"]: c.get("czesc") for c in components if c.get("czesc")} == {
+        "home": "panel-konta",
+        "identity": "konta",
+        "billing": "plany-i-platnosci",
+        "website": "strona",
+    }
     assert {c["id_kodu"]: LAYER_OF_TIER[c["warstwa"]] for c in components} == {
         e.id: e.layer for e in registry.values()
     }
@@ -82,11 +88,31 @@ def test_invalid_entry_is_rejected(tmp_path: Path, old: str, new: str, message: 
         load_registry(_write(tmp_path, VALID.replace(old, new)))
 
 
-def test_one_lives_in_nexus_browser(tmp_path: Path) -> None:
-    one = VALID.replace('"alpha"', '"one"')
-    assert load_registry(_write(tmp_path, one.replace('"nexus-alpha"', '"nexus-browser"')))["one"]
-    with pytest.raises(BladUzycia, match="powinno być `nexus-browser`"):
-        load_registry(_write(tmp_path, one.replace('"nexus-alpha"', '"nexus-one"')))
+def test_part_belongs_to_its_application(tmp_path: Path) -> None:
+    identity = VALID.replace('"alpha"', '"identity"')
+    entry = load_registry(_write(tmp_path, identity.replace('"nexus-alpha"', '"nexus-home"')))
+    assert not entry["identity"].releasable
+    with pytest.raises(BladUzycia, match="powinno być `nexus-home`"):
+        load_registry(_write(tmp_path, identity.replace('"nexus-alpha"', '"nexus-identity"')))
+
+
+def test_application_entry_is_releasable() -> None:
+    registry = load_registry()
+    assert {e.id for e in registry.values() if e.releasable} == {
+        "home",
+        "ai",
+        "one",
+        "mail",
+        "chat",
+        "cloud",
+        "calendar",
+        "contacts",
+        "photos",
+        "search",
+        "password",
+        "wallet",
+        "design",
+    }
 
 
 def test_duplicate_id_and_empty_registry_are_rejected(tmp_path: Path) -> None:

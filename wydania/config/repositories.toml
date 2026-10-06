@@ -1,5 +1,7 @@
-# Rejestr 25 repozytoriów Nexusa (architektura-platforma.md rozdz. 2.3.1; składnik migration nie ma repozytorium).
-# id jest identyfikatorem składnika z apps/services/components.json (pole id_kodu).
+# Rejestr 25 składników Nexusa (architektura-platforma.md rozdz. 2.3.1; składnik migracja nie ma wpisu).
+# id jest identyfikatorem składnika z platforma/apps/services/components.json (pole id_kodu).
+# repository to aplikacja, czyli katalog elementu z repozytorium wewnętrznym kod/ (rozstrzygnięcie 29):
+# wydanie obejmuje całą aplikację; składnik o id równym nazwie aplikacji bez `nexus-` jest jej deklaracją wydania.
 # Profil `free` mają wszystkie repozytoria z layer różnym od `premium` (kontrola 6 bramki).
 schema = 1
 
@@ -13,7 +15,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "identity"
-repository = "nexus-identity"
+repository = "nexus-home"
 layer = "foundation"
 kinds = ["service", "package"]
 profiles = ["python", "node", "free"]
@@ -21,7 +23,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "platform"
-repository = "nexus-platform"
+repository = "repozytorium/platforma"
 layer = "foundation"
 kinds = ["tool", "service", "package"]
 profiles = ["python", "node", "shell", "free"]
@@ -29,7 +31,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "billing"
-repository = "nexus-billing"
+repository = "nexus-home"
 layer = "foundation"
 kinds = ["service", "web", "package"]
 profiles = ["python", "node", "free"]
@@ -45,7 +47,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "website"
-repository = "nexus-website"
+repository = "nexus-home"
 layer = "foundation"
 kinds = ["web"]
 profiles = ["node", "web", "free"]
@@ -61,7 +63,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "one"
-repository = "nexus-browser"
+repository = "nexus-one"
 layer = "free"
 kinds = ["client", "service"]
 profiles = ["go", "node", "free"]
@@ -133,7 +135,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "agent"
-repository = "nexus-agent"
+repository = "nexus-ai"
 layer = "premium"
 kinds = ["service"]
 profiles = ["python"]
@@ -149,7 +151,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "memory"
-repository = "nexus-memory"
+repository = "nexus-ai"
 layer = "premium"
 kinds = ["service"]
 profiles = ["python"]
@@ -157,7 +159,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "workspace"
-repository = "nexus-workspace"
+repository = "nexus-ai"
 layer = "premium"
 kinds = ["service", "web"]
 profiles = ["python", "node"]
@@ -165,7 +167,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "builder"
-repository = "nexus-builder"
+repository = "nexus-ai"
 layer = "premium"
 kinds = ["service", "web"]
 profiles = ["python", "node"]
@@ -173,7 +175,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "studio"
-repository = "nexus-studio"
+repository = "nexus-ai"
 layer = "premium"
 kinds = ["service", "web"]
 profiles = ["python", "node"]
@@ -181,7 +183,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "video"
-repository = "nexus-video"
+repository = "nexus-ai"
 layer = "premium"
 kinds = ["service", "web"]
 profiles = ["python", "node"]
@@ -189,7 +191,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "audio"
-repository = "nexus-audio"
+repository = "nexus-ai"
 layer = "premium"
 kinds = ["service", "web"]
 profiles = ["python", "node"]
@@ -197,7 +199,7 @@ runner_group = "nexus-ci"
 
 [[repository]]
 id = "agents"
-repository = "nexus-agents"
+repository = "nexus-ai"
 layer = "premium"
 kinds = ["service", "web"]
 profiles = ["python", "node"]

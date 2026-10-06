@@ -11,7 +11,6 @@ from pathlib import Path
 from .artifact import BuildRequest, build_artifact
 from .errors import BladWydania
 from .events import ReleaseLog
-from .github import GhCommandClient
 from .intake import IntakeSettings, accept_all, accept_one, default_checks, describe
 
 PROJECT_ROOT = Path("/danaco-projects/danaco-nexus-2.0")
@@ -32,8 +31,17 @@ def _from_variable(name: str, default: Path) -> Path:
 
 def _artifact_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="nexus-releases artifact build", description=__doc__)
-    parser.add_argument("--directory", type=Path, default=Path.cwd(), help="katalog repozytorium")
-    parser.add_argument("--report", type=Path, required=True, help="gate-report.json z `gate`")
+    parser.add_argument(
+        "--directory",
+        type=Path,
+        default=Path.cwd(),
+        help="kod/ aplikacji (repozytorium wewnętrzne)",
+    )
+    parser.add_argument(
+        "--report",
+        type=Path,
+        help="gate-report.json z `gate`; w aplikacji z częściami domyślnie <część>/gate-report.json",
+    )
     parser.add_argument("--incoming", type=Path, help="skrzynka przyjęć (releases/incoming)")
     parser.add_argument("--published", type=Path, help="materialy/potok/rejestry/published.jsonl")
     return parser
@@ -42,7 +50,7 @@ def _artifact_parser() -> argparse.ArgumentParser:
 def main_artifact(argv: Sequence[str]) -> int:
     if not argv or argv[0] != "build":
         print(
-            "Użycie: nexus-releases artifact build --report <plik> [--directory <katalog>]",
+            "Użycie: nexus-releases artifact build [--report <plik>] [--directory <kod aplikacji>]",
             file=sys.stderr,
         )
         return 2
@@ -52,7 +60,6 @@ def main_artifact(argv: Sequence[str]) -> int:
         directory=arguments.directory,
         report=arguments.report,
         incoming=arguments.incoming or releases / "incoming",
-        github=GhCommandClient(),
         published=arguments.published or DEFAULT_PUBLISHED,
     )
     try:
@@ -81,9 +88,7 @@ def main_accept(argv: Sequence[str]) -> int:
         key=SIGNING_KEY,
         password_file=SIGNING_PASSWORD,
         public_key=PUBLIC_KEY,
-        checks=default_checks(
-            releases, GhCommandClient(), arguments.published or DEFAULT_PUBLISHED
-        ),
+        checks=default_checks(releases, PROJECT_ROOT, arguments.published or DEFAULT_PUBLISHED),
         log=ReleaseLog(releases / "log"),
     )
     try:

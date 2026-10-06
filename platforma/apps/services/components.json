@@ -1,6 +1,6 @@
 [
   {
-    "id": "home", "id_kodu": "home", "n": 0, "repozytorium": "nexus-home", "warstwa": 1, "blok_portow": [9200, 9209],
+    "id": "home", "id_kodu": "home", "n": 0, "repozytorium": "nexus-home", "czesc": "panel-konta", "warstwa": 1, "blok_portow": [9200, 9209],
     "srodowiska": {
       "produkcja": {"konto": "nexus-home", "uid": 1100, "baza": "nexus_home", "rola_app": "nexus_home_app", "rola_migrator": "nexus_home_migrator", "valkey": "nexus_home"},
       "test": {"konto": "nexus-home-test", "uid": 1200, "baza": "nexus_home_test", "rola_app": "nexus_home_test_app", "rola_migrator": "nexus_home_test_migrator", "valkey": "nexus_home_test"},
@@ -23,7 +23,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "tozsamosc", "id_kodu": "identity", "n": 1, "repozytorium": "nexus-identity", "warstwa": 1, "blok_portow": [9210, 9219],
+    "id": "tozsamosc", "id_kodu": "identity", "n": 1, "repozytorium": "nexus-home", "czesc": "konta", "warstwa": 1, "blok_portow": [9210, 9219],
     "srodowiska": {
       "produkcja": {"konto": "nexus-identity", "uid": 1101, "baza": "nexus_identity", "rola_app": "nexus_identity_app", "rola_migrator": "nexus_identity_migrator", "valkey": "nexus_identity"},
       "test": {"konto": "nexus-identity-test", "uid": 1201, "baza": "nexus_identity_test", "rola_app": "nexus_identity_test_app", "rola_migrator": "nexus_identity_test_migrator", "valkey": "nexus_identity_test"},
@@ -45,7 +45,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "platforma", "id_kodu": "platform", "n": 2, "repozytorium": "nexus-platform", "warstwa": 4, "blok_portow": [9220, 9229],
+    "id": "platforma", "id_kodu": "platform", "n": 2, "repozytorium": "repozytorium/platforma", "warstwa": 4, "blok_portow": [9220, 9229],
     "srodowiska": {
       "produkcja": {"konto": "nexus-platform", "uid": 1102, "baza": "nexus_platform", "rola_app": "nexus_platform_app", "rola_migrator": "nexus_platform_migrator", "valkey": "nexus_platform"},
       "test": {"konto": "nexus-platform-test", "uid": 1202, "baza": "nexus_platform_test", "rola_app": "nexus_platform_test_app", "rola_migrator": "nexus_platform_test_migrator", "valkey": "nexus_platform_test"},
@@ -75,7 +75,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "platnosci", "id_kodu": "billing", "n": 3, "repozytorium": "nexus-billing", "warstwa": 4, "blok_portow": [9230, 9239],
+    "id": "platnosci", "id_kodu": "billing", "n": 3, "repozytorium": "nexus-home", "czesc": "plany-i-platnosci", "warstwa": 4, "blok_portow": [9230, 9239],
     "srodowiska": {
       "produkcja": {"konto": "nexus-billing", "uid": 1103, "baza": "nexus_billing", "rola_app": "nexus_billing_app", "rola_migrator": "nexus_billing_migrator", "valkey": "nexus_billing"},
       "test": {"konto": "nexus-billing-test", "uid": 1203, "baza": "nexus_billing_test", "rola_app": "nexus_billing_test_app", "rola_migrator": "nexus_billing_test_migrator", "valkey": "nexus_billing_test"},
@@ -111,7 +111,7 @@
     "katalogi_trwale": []
   },
   {
-    "id": "witryna", "id_kodu": "website", "n": 5, "repozytorium": "nexus-website", "warstwa": 4, "blok_portow": [9250, 9259],
+    "id": "witryna", "id_kodu": "website", "n": 5, "repozytorium": "nexus-home", "czesc": "strona", "warstwa": 4, "blok_portow": [9250, 9259],
     "srodowiska": {
       "produkcja": {"konto": "nexus-website", "uid": 1105}
     },
@@ -127,7 +127,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "migracja", "id_kodu": "migracja", "n": 6, "repozytorium": "nexus-platform", "warstwa": 4, "blok_portow": [9260, 9269], "katalog_w_repozytorium": "migrations", "konto_uslugi": "nexus-platform",
+    "id": "migracja", "id_kodu": "migracja", "n": 6, "repozytorium": "repozytorium/platforma", "warstwa": 4, "blok_portow": [9260, 9269], "katalog_w_repozytorium": "migrations", "konto_uslugi": "nexus-platform",
     "srodowiska": {
     },
     "porty": {
@@ -167,7 +167,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "one", "id_kodu": "one", "n": 8, "repozytorium": "nexus-browser", "warstwa": 2, "blok_portow": [9280, 9289],
+    "id": "one", "id_kodu": "one", "n": 8, "repozytorium": "nexus-one", "warstwa": 2, "blok_portow": [9280, 9289],
     "srodowiska": {
       "produkcja": {"konto": "nexus-one", "uid": 1108, "baza": "nexus_one", "rola_app": "nexus_one_app", "rola_migrator": "nexus_one_migrator", "valkey": "nexus_one"},
       "test": {"konto": "nexus-one-test", "uid": 1208, "baza": "nexus_one_test", "rola_app": "nexus_one_test_app", "rola_migrator": "nexus_one_test_migrator", "valkey": "nexus_one_test"},
@@ -371,7 +371,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "agent-nexus", "id_kodu": "agent", "n": 17, "repozytorium": "nexus-agent", "warstwa": 3, "blok_portow": [9370, 9379],
+    "id": "agent-nexus", "id_kodu": "agent", "n": 17, "repozytorium": "nexus-ai", "warstwa": 3, "blok_portow": [9370, 9379],
     "srodowiska": {
       "produkcja": {"konto": "nexus-agent", "uid": 1117, "baza": "nexus_agent", "rola_app": "nexus_agent_app", "rola_migrator": "nexus_agent_migrator", "valkey": "nexus_agent"},
       "test": {"konto": "nexus-agent-test", "uid": 1217, "baza": "nexus_agent_test", "rola_app": "nexus_agent_test_app", "rola_migrator": "nexus_agent_test_migrator", "valkey": "nexus_agent_test"},
@@ -414,7 +414,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "memory", "id_kodu": "memory", "n": 19, "repozytorium": "nexus-memory", "warstwa": 3, "blok_portow": [9390, 9399],
+    "id": "memory", "id_kodu": "memory", "n": 19, "repozytorium": "nexus-ai", "warstwa": 3, "blok_portow": [9390, 9399],
     "srodowiska": {
       "produkcja": {"konto": "nexus-memory", "uid": 1119, "baza": "nexus_memory", "rola_app": "nexus_memory_app", "rola_migrator": "nexus_memory_migrator", "valkey": "nexus_memory"},
       "test": {"konto": "nexus-memory-test", "uid": 1219, "baza": "nexus_memory_test", "rola_app": "nexus_memory_test_app", "rola_migrator": "nexus_memory_test_migrator", "valkey": "nexus_memory_test"},
@@ -437,7 +437,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "workspace", "id_kodu": "workspace", "n": 20, "repozytorium": "nexus-workspace", "warstwa": 3, "blok_portow": [9400, 9409],
+    "id": "workspace", "id_kodu": "workspace", "n": 20, "repozytorium": "nexus-ai", "warstwa": 3, "blok_portow": [9400, 9409],
     "srodowiska": {
       "produkcja": {"konto": "nexus-workspace", "uid": 1120, "baza": "nexus_workspace", "rola_app": "nexus_workspace_app", "rola_migrator": "nexus_workspace_migrator", "valkey": "nexus_workspace"},
       "test": {"konto": "nexus-workspace-test", "uid": 1220, "baza": "nexus_workspace_test", "rola_app": "nexus_workspace_test_app", "rola_migrator": "nexus_workspace_test_migrator", "valkey": "nexus_workspace_test"},
@@ -460,7 +460,7 @@
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
   {
-    "id": "builder", "id_kodu": "builder", "n": 21, "repozytorium": "nexus-builder", "warstwa": 3, "blok_portow": [9410, 9419],
+    "id": "builder", "id_kodu": "builder", "n": 21, "repozytorium": "nexus-ai", "warstwa": 3, "blok_portow": [9410, 9419],
     "srodowiska": {
       "produkcja": {"konto": "nexus-builder", "uid": 1121, "baza": "nexus_builder", "rola_app": "nexus_builder_app", "rola_migrator": "nexus_builder_migrator", "valkey": "nexus_builder"},
       "test": {"konto": "nexus-builder-test", "uid": 1221, "baza": "nexus_builder_test", "rola_app": "nexus_builder_test_app", "rola_migrator": "nexus_builder_test_migrator", "valkey": "nexus_builder_test"},
@@ -483,7 +483,7 @@
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
   {
-    "id": "studio", "id_kodu": "studio", "n": 22, "repozytorium": "nexus-studio", "warstwa": 3, "blok_portow": [9420, 9429],
+    "id": "studio", "id_kodu": "studio", "n": 22, "repozytorium": "nexus-ai", "warstwa": 3, "blok_portow": [9420, 9429],
     "srodowiska": {
       "produkcja": {"konto": "nexus-studio", "uid": 1122, "baza": "nexus_studio", "rola_app": "nexus_studio_app", "rola_migrator": "nexus_studio_migrator", "valkey": "nexus_studio"},
       "test": {"konto": "nexus-studio-test", "uid": 1222, "baza": "nexus_studio_test", "rola_app": "nexus_studio_test_app", "rola_migrator": "nexus_studio_test_migrator", "valkey": "nexus_studio_test"},
@@ -505,7 +505,7 @@
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
   {
-    "id": "video", "id_kodu": "video", "n": 23, "repozytorium": "nexus-video", "warstwa": 3, "blok_portow": [9430, 9439],
+    "id": "video", "id_kodu": "video", "n": 23, "repozytorium": "nexus-ai", "warstwa": 3, "blok_portow": [9430, 9439],
     "srodowiska": {
       "produkcja": {"konto": "nexus-video", "uid": 1123, "baza": "nexus_video", "rola_app": "nexus_video_app", "rola_migrator": "nexus_video_migrator", "valkey": "nexus_video"},
       "test": {"konto": "nexus-video-test", "uid": 1223, "baza": "nexus_video_test", "rola_app": "nexus_video_test_app", "rola_migrator": "nexus_video_test_migrator", "valkey": "nexus_video_test"},
@@ -527,7 +527,7 @@
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
   {
-    "id": "audio", "id_kodu": "audio", "n": 24, "repozytorium": "nexus-audio", "warstwa": 3, "blok_portow": [9440, 9449],
+    "id": "audio", "id_kodu": "audio", "n": 24, "repozytorium": "nexus-ai", "warstwa": 3, "blok_portow": [9440, 9449],
     "srodowiska": {
       "produkcja": {"konto": "nexus-audio", "uid": 1124, "baza": "nexus_audio", "rola_app": "nexus_audio_app", "rola_migrator": "nexus_audio_migrator", "valkey": "nexus_audio"},
       "test": {"konto": "nexus-audio-test", "uid": 1224, "baza": "nexus_audio_test", "rola_app": "nexus_audio_test_app", "rola_migrator": "nexus_audio_test_migrator", "valkey": "nexus_audio_test"},
@@ -549,7 +549,7 @@
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
   {
-    "id": "agents", "id_kodu": "agents", "n": 25, "repozytorium": "nexus-agents", "warstwa": 3, "blok_portow": [9450, 9459],
+    "id": "agents", "id_kodu": "agents", "n": 25, "repozytorium": "nexus-ai", "warstwa": 3, "blok_portow": [9450, 9459],
     "srodowiska": {
       "produkcja": {"konto": "nexus-agents", "uid": 1125, "baza": "nexus_agents", "rola_app": "nexus_agents_app", "rola_migrator": "nexus_agents_migrator", "valkey": "nexus_agents"},
       "test": {"konto": "nexus-agents-test", "uid": 1225, "baza": "nexus_agents_test", "rola_app": "nexus_agents_test_app", "rola_migrator": "nexus_agents_test_migrator", "valkey": "nexus_agents_test"},

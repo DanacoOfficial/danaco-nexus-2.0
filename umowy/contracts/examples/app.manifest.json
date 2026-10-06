@@ -4,7 +4,7 @@
  "kind": "free",
  "category": "Komunikacja",
  "summary": "Poczta z adresem @nexus.mail.pl",
- "repository": "DanacoGroup/nexus-mail",
+ "repository": "danaco-nexus-2.0/nexus-mail",
  "icon": "app-mail",
  "required_scope": "nexus.mail",
  "plan": "free",

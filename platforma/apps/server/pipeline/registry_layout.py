@@ -113,6 +113,35 @@ def apply_directories(
     ]
 
 
+def releasable_applications() -> tuple[str, ...]:
+    """Aplikacje wydawane przez potok: składnik o identyfikatorze aplikacji (rozstrzygnięcie 29)."""
+    from services.registry import wczytaj_rejestr
+
+    return tuple(
+        sorted(
+            c["id_kodu"] for c in wczytaj_rejestr() if c["repozytorium"] == f"nexus-{c['id_kodu']}"
+        )
+    )
+
+
+def link_versions(root: Path = PROJECT_ROOT) -> list[str]:
+    """Magazyn wersji aplikacji w rejestrze wskazuje `<element>/wersje`; zwraca nowe dowiązania.
+
+    `wydania/apps/<aplikacja>/versions` → `nexus-<aplikacja>/wersje`: potok zapisuje wersje tam,
+    gdzie przełącza je platforma, a układ elementu zostaje jak w Nexus 1.0.
+    """
+    created = []
+    for application in releasable_applications():
+        link = root / "materialy" / "potok" / "wydania" / "apps" / application / "versions"
+        target = root / f"nexus-{application}" / "wersje"
+        if link.is_symlink() and link.resolve() == target.resolve():
+            continue
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(os.path.relpath(target, link.parent))
+        created.append(str(link.relative_to(root)))
+    return created
+
+
 def write_docs(root: Path = PROJECT_ROOT) -> list[str]:
     """`README.md` katalogów `incoming`, `log` i `keys` (root, 0644); zwraca zapisane."""
     written = []

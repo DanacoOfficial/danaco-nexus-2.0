@@ -56,10 +56,10 @@ class IntakeResult:
     reason: str | None = None
 
 
-def default_checks(releases: Path, github: Any, published: Path | None) -> CheckSettings:
+def default_checks(releases: Path, project: Path, published: Path | None) -> CheckSettings:
     return CheckSettings(
         registry=load_registry(DEFAULT_REGISTRY, with_trial=True),
-        github=github,
+        project=project,
         releases=releases,
         published=published,
     )
@@ -87,8 +87,12 @@ def _extract(
             f"{manifest['gate']['osv']['lockfiles']}"
         )
     python = manifest["runtime"]["python"]
-    if python is not None and (files / "requirements.lock").is_file():
-        settings.venv_builder(files, python)
+    if python is None:
+        return
+    # aplikacja z częściami: każda część z usługą Pythona ma własny `.venv` (rozstrzygnięcie 29)
+    for place in (files, *sorted(d for d in files.iterdir() if d.is_dir())):
+        if (place / "requirements.lock").is_file():
+            settings.venv_builder(place, python)
 
 
 def _write_metadata(directory: Path, target: Path, settings: IntakeSettings) -> None:

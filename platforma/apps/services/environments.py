@@ -1,4 +1,11 @@
-"""Środowiska składników (production, test, staging) i ścieżki rejestru wydań oraz środowisk."""
+"""Środowiska składników (production, test, staging) i ścieżki wydań oraz środowisk.
+
+Układ jak w Nexus 1.0 (rozstrzygnięcia 28 i 29): wydaje się całą aplikację, czyli element
+`<projekt>/nexus-<aplikacja>`: wersje w `wersje/<wersja>`, środowisko w `przedsionek/` albo
+`produkcja/` (dowiązanie `aplikacja`, `konfiguracja/`, `dane/`), punkty cofnięcia produkcji
+w `przywracanie/1…20` i `bazowy`. Składnik będący częścią aplikacji (pole `czesc` rejestru) działa
+z podkatalogu wydania i ma dane w `dane/<id składnika>`.
+"""
 
 from __future__ import annotations
 
@@ -14,7 +21,10 @@ PROJECT_ROOT = Path("/danaco-projects/danaco-nexus-2.0")
 ENVIRONMENTS_DIR_VARIABLE = "NEXUS_ENVIRONMENTS_DIR"
 RELEASES_DIR_VARIABLE = "NEXUS_RELEASES_DIR"
 LOCKS_DIR_VARIABLE = "NEXUS_LOCKS_DIR"
-PREVIOUS_LIMIT = 5
+PREVIOUS_LIMIT = 20
+BASE_LINK = "bazowy"
+#: katalog środowiska w elemencie
+STAGE_DIRECTORY = {"production": "produkcja", "staging": "przedsionek", "test": "test"}
 
 
 class UnknownEnvironment(ValueError):
@@ -60,7 +70,7 @@ class ServicePaths:
     def from_environment(cls, variables: Mapping[str, str] | None = None) -> ServicePaths:
         values = os.environ if variables is None else variables
         return cls(
-            Path(values.get(ENVIRONMENTS_DIR_VARIABLE) or PROJECT_ROOT / "environments"),
+            Path(values.get(ENVIRONMENTS_DIR_VARIABLE) or PROJECT_ROOT),
             Path(
                 values.get(RELEASES_DIR_VARIABLE)
                 or PROJECT_ROOT / "materialy" / "potok" / "wydania"
@@ -68,17 +78,32 @@ class ServicePaths:
             Path(values.get(LOCKS_DIR_VARIABLE) or PROJECT_ROOT / "materialy" / "potok" / "locks"),
         )
 
+    def element_dir(self, code_id: str) -> Path:
+        """Katalog aplikacji (elementu), do której należy składnik."""
+        return self.environments / application_of(code_id)
+
     def component_dir(self, env: Environment, code_id: str) -> Path:
-        return self.environments / env.name / code_id
+        return self.element_dir(code_id) / STAGE_DIRECTORY[env.name]
 
     def app_link(self, env: Environment, code_id: str) -> Path:
-        return self.component_dir(env, code_id) / "app"
+        return self.component_dir(env, code_id) / "aplikacja"
 
-    def previous_dir(self, env: Environment, code_id: str) -> Path:
-        return self.component_dir(env, code_id) / "previous"
+    def app_dir(self, env: Environment, code_id: str) -> Path:
+        """Katalog, z którego działa składnik: wydanie aplikacji albo jego podkatalog części."""
+        part = part_of(code_id)
+        return self.app_link(env, code_id) / part if part else self.app_link(env, code_id)
+
+    def data_dir(self, env: Environment, code_id: str) -> Path:
+        return self.component_dir(env, code_id) / "dane" / code_id
+
+    def previous_dir(self, env: Environment, code_id: str) -> Path | None:
+        """Punkty cofnięcia ma produkcja (`przywracanie/`); przedsionek przełącza się dowolnie."""
+        if env.name != "production":
+            return None
+        return self.element_dir(code_id) / "przywracanie"
 
     def release_versions(self, code_id: str) -> Path:
-        return self.releases / "apps" / code_id / "versions"
+        return self.element_dir(code_id) / "wersje"
 
     def release_files(self, code_id: str, version: str) -> Path:
         return self.release_versions(code_id) / version / "files"
@@ -110,3 +135,25 @@ def target_name(env: Environment, code_id: str) -> str:
 
 def migrations_unit_name(env: Environment, code_id: str) -> str:
     return f"danaco-nexus-{code_id}-migrations{env.unit_suffix}.service"
+
+
+def _registry_entries() -> dict[str, dict[str, Any]]:
+    from .registry import wczytaj_rejestr
+
+    return {entry["id_kodu"]: entry for entry in wczytaj_rejestr()}
+
+
+def application_of(code_id: str) -> str:
+    """Element (katalog aplikacji) składnika z pola `repozytorium` rejestru `components.json`."""
+    entry = _registry_entries().get(code_id)
+    return entry["repozytorium"] if entry else f"nexus-{code_id}"
+
+
+def part_of(code_id: str) -> str | None:
+    entry = _registry_entries().get(code_id)
+    return entry.get("czesc") if entry else None
+
+
+def application_id(code_id: str) -> str:
+    """Identyfikator aplikacji, którą wydaje się razem ze składnikiem (`identity` → `home`)."""
+    return application_of(code_id).removeprefix("nexus-")
