@@ -33,7 +33,7 @@ Migracja przenosi obecnych klientów do Nexus 2.0 bez ponownej rejestracji i bez
 
 ### 1.2 Zakres Free i Premium
 
-| Konto po migracji | Rozmowy, sesje CLI, wiedza | Pliki | Kredyty |
+| Konto po migracji | Rozmowy, zapisy sesji agenta, wiedza | Pliki | Kredyty |
 |---|---|---|---|
 | Premium | pełna historia w Agent Nexus i Memory | Nexus Cloud (`Nexus AI/`) | saldo i księga przeniesione |
 | Free | tylko odczyt i eksport; nowe przebiegi 402 `wymagany-premium`; po 180 dniach bez Premium usunięcie z zawiadomieniem (sprawa W8) | Nexus Cloud; konto Free nie ma miejsca na pliki — pliki zachowane w stanie `nad_limitem` (odczyt i pobieranie) z banerem propozycji planu, bez automatycznego usuwania | saldo widoczne w Nexus Wallet, używalne po zakupie Premium |
@@ -134,7 +134,7 @@ Inne bazy klastra: `nexus_przedsionek` (14 MB) i `nexus_test` (12 MB) — dane p
 | skrzynki klientów | `produkcja/uzytkownicy/poczta-konta/` | — | 0 | M2 | klient | `nexus-mail` |
 | projekty kodu | `produkcja/uzytkownicy/kod/` | katalog projektu | 3 katalogi (2 z `.git`), 56 plików, 54 055 B | M2 | klient | `nexus-workspace` (`workspace.16`) |
 | strony klientów | `produkcja/uzytkownicy/strony/` | adres strony | 3 katalogi witryn, 1 plik metadanych (właściciel: konto portalu), 2 398 plików, 245 106 063 B | M2 | klient | `nexus-builder` (`builder.19`) |
-| sesje CLI agenta | `produkcja/dane/claude-profil/` | `conversations.claude_session_id` | 40 plików `.jsonl`, 10 903 125 B | M2 | klient | katalog danych `nexus-agent` + migawki `reason=migration` w `nexus-memory` (`memory.15`) |
+| sesje CLI agenta | `produkcja/dane/claude-profil/` | `conversations.claude_session_id` | 40 plików `.jsonl`, 10 903 125 B | M2 | klient | wyłącznie zapisy sesji `.jsonl` jako archiwum rozmów w katalogu danych `nexus-agent` + migawki `reason=migration` w `nexus-memory` (`memory.15`); konfiguracja i poświadczenia kont CLI nie są migrowane |
 | katalogi zadań | `produkcja/dane/praca/` | `runs.id` | 14 240 997 B | M2 | operator | nie migrować (dane robocze przebiegów) |
 | Nextcloud PostgreSQL | baza `nextcloud` (22 MB) | `oc_*` | `oc_users` 1, `oc_filecache` 119 (66 plików w `files/`), `oc_share` 0, `oc_authtoken` 2, `oc_files_trash` 34, `oc_calendars` 8 (VEVENT; 7 użytkownika, 1 systemowy), `oc_calendarobjects` 11, `oc_addressbooks` 2, `oc_cards` 2, `quota` ustawione 0; konta z plikami: 1 (konto instalacji, plan `internal_unlimited`) | M1 | operator | `nexus-cloud` (baza `nexus_cloud_nextcloud`, `architektura-cloud.md` M1); kalendarze i kontakty → `nexus-calendar`, `nexus-contacts` |
 | Qdrant | `127.0.0.1:6335`, `produkcja/dane/qdrant` (512 MB na dysku) | `file_id`, `owner_id` w ładunku | 1 kolekcja `nexus_documents_demo`, 3 punkty; kolekcja produkcyjna `nexus_documents` (`config.py:123`) nie istnieje | M3 | klient | `nexus-memory` (nic do przeniesienia poza demo) |
@@ -355,7 +355,7 @@ Wykonanie: narzędzia usług Premium (`agent-nexus.22`, `memory.15`, `ai.16`, `a
 | `runs`, `run_events`, `tool_calls` | schemat `agent` (historia, tylko odczyt) | `status` `starting`/`running` w chwili okna musi być 0 (warunek wejścia); `strona` → `site` | `agent-nexus.22` |
 | `biuro_oczekujace` | `agent.interactions` (`kind='approval'`) | tylko `pending` młodsze niż 7 dni (dziś 0) | `agent-nexus.22` |
 | `files` (`conversation_id`, `run_id`, `origin`) | plik w Nexus Cloud (2.4.5) + `ai.attachments`; pliki z `indexed=true` → `memory.items` `subtype=file` ze `source.cloud_path` | powiązanie zamiast kopii treści (dziś `indexed` = 0) | `ai.16`, `memory.15` |
-| `produkcja/dane/claude-profil/**` (sesje CLI, 40 plików) | katalog danych `nexus-agent` (ta sama ścieżka względna) + migawka `reason=migration` w `nexus-memory` | archiwum sesji przypisane do rozmowy przez `claude_session_id` | `agent-nexus.22`, `memory.15` |
+| `produkcja/dane/claude-profil/**` (sesje CLI, 40 plików) | archiwum rozmów w katalogu danych `nexus-agent` + migawka `reason=migration` w `nexus-memory` | przenoszone wyłącznie pliki `.jsonl`, przypisane do rozmowy przez `claude_session_id`; konfiguracja, poświadczenia i pula kont CLI nie przechodzą do Nexusa 2.0; przebieg w przeniesionej rozmowie startuje na Agent SDK z historią z `messages` | `agent-nexus.22`, `memory.15` |
 | `research_collections`, `research_sources`, `research_notes` | `memory.items` (`kind=project`, `kind=document`) + `memory.sources` | 1:1 (dziś 0) | `memory.15` |
 | `research_reports` | `ai.research_reports` | z `conversation_id` po odwzorowaniu rozmów (dziś 0) | `ai.16` |
 | Qdrant `nexus_documents` (nie istnieje), `nexus_documents_demo` (3 punkty) | kolekcje najemców `nexus-memory` | nic do przeniesienia; demo nie migrować | `memory.15` |
@@ -365,7 +365,7 @@ Wykonanie: narzędzia usług Premium (`agent-nexus.22`, `memory.15`, `ai.16`, `a
 
 Zasady dla klientów z planem i bez (rekomendacja D9; Free nie ma AI — zlecenie; zgodne z `architektura-agent-nexus.md` „Dane do migracji”):
 
-| Konto | Rozmowy, sesje CLI, wiedza | Pliki rozmów | Kredyty |
+| Konto | Rozmowy, zapisy sesji agenta, wiedza | Pliki rozmów | Kredyty |
 |---|---|---|---|
 | Premium (`nexus_plan=premium`) | pełna historia w Agent Nexus i Memory od pierwszego logowania | w Nexus Cloud (`Nexus AI/`) i powiązane z rozmowami | saldo i księga przeniesione, aktywne |
 | Free (dziś: 2 konta portalu, plan `start`, bez opłaconej subskrypcji) | rozmowy **tylko do odczytu i eksportu**, bez nowych przebiegów (402 `wymagany-premium`, `architektura-agent-nexus.md`); pamięć bez dostępu agenta; eksport w Nexus Home (ZIP: JSON rozmów + Markdown) — eksport nie jest funkcją AI; pełny dostęp natychmiast po zakupie Premium; po 180 dniach bez Premium usunięcie z zawiadomieniem 30 i 7 dni wcześniej (termin — sprawa W8) | w Nexus Cloud (pliki są danymi klienta, wliczane do limitu planu; w Free stan `nad_limitem`) | saldo przeniesione, widoczne w Nexus Wallet, używalne po zakupie Premium (`architektura-platnosci.md` część P, `solutions/14-r14.md`) |

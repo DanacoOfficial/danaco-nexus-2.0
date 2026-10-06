@@ -647,7 +647,7 @@ Izolacja między środowiskami — kryteria (kontrole `doctor`): konto `-test`/`
 | `nexus-ai/deploy/serwer/{ZIMNY-START,ROTACJA-SEKRETOW,POWIADOMIENIA,ODDZIELENIE-PRZEDSIONKA}.md`, `danaco-powiadom`, `po-starcie.sh`, `sysctl-danaco-nexus.conf` | `serwer/dokumenty/`, `serwer/` | przechodzi |
 | `nexus-ai/deploy/zapisz-*.sh` (Qdrant, Stripe, token, poczta, Google, Semantic Scholar) | `serwer/sekrety.py` | zastąpić |
 | `nexus-ai/backend/nexus/doctor.py` (kontrole infrastruktury: baza, kolejka, Valkey, Qdrant, miejsce, LanguageTool, programy) i `kontrole/{rola_bazy,przedsionek,sumy_programow,integralnosc_wydania,kopia,konfiguracja,poczta,poczta_logi}.py` | `nexus-platform/doctor/` | wydzielić |
-| `nexus-ai/backend/nexus/kontrole/{licencje,platnosci,pulapy,limit_czasu,konta_probne,indeksy,ptrace}.py`, kontrole Claude CLI/MCP/Whisper/Real-ESRGAN | kontrole gotowości w składnikach (`agent-nexus`, `platnosci`, `tozsamosc`, `studio`, `audio`) przez `/health/ready` | wydzielić do składników |
+| `nexus-ai/backend/nexus/kontrole/{licencje,platnosci,pulapy,limit_czasu,konta_probne,indeksy,ptrace}.py`, kontrole Claude CLI/MCP/Whisper/Real-ESRGAN | kontrole gotowości w składnikach (`agent-nexus`, `platnosci`, `tozsamosc`, `studio`, `audio`) przez `/health/ready`; w `agent-nexus` kontrolę Claude CLI zastępuje kontrola klucza API i limitu wydatków Agent SDK | wydzielić do składników |
 | `nexus-ai/deploy/seo/danaco-nexus-seo-agregaty.*`, `agregaty_dziennika.py` | `nexus-website` (`danaco-nexus-website-seo-agregaty`), skrypt w artefakcie, nie w `/usr/local/lib` | przechodzi z naprawą |
 | `nexus-ai/deploy/poczta/danaco-poczta*.{service,timer,path}`, `instaluj.sh` | `nexus-mail` — jednostki `danaco-nexus-mail-stalwart*` na szablonach platformy | przekazać do planu `mail` |
 | `nexus-mail-admin/packages/rbac`, `apps/admin-api` (`auth`, `stores`, `portal.controller`, tabele `portal_roles`, `portal_audit`) | `nexus-platform/operator/api` (Python), testy 1:1 | przenieść; `nexus-mail-admin` wygasić |
@@ -729,7 +729,7 @@ Kroki tematu r13 (nakład w temacie przekrojowym planu głównego, `solutions/13
 ## 16. Sprawy do decyzji właściciela (część E)
 
 1. Kontrola „licencje narzędzi” przed włączeniem timera kontroli (wyłączyć `run_program` przy sprzedaży albo przyjąć alarmy) — blokuje `platforma.E02`.
-2. D16: osobne konto silnika Claude dla przedsionka czy świadomie wspólne — blokuje `platforma.E05`.
+2. D16: osobny klucz API Anthropic z własnym limitem wydatków dla przedsionka czy świadomie wspólny z produkcją — blokuje `platforma.E05`.
 3. Wymiana działającego FrankenPHP na plik zweryfikowany sumą wydawcy — `platforma.E08`.
 4. Zmiany w `.tmp/filmy` (`zasoby.py`, `filmy.json`): nowa gałąź z PR czy porzucenie — `platforma.E09`.
 5. Stan sieci prywatnej: vRack `10.10.0.0/24` i WireGuard dla komputera właściciela (sprzeczność: nasłuch `10.77.0.2:9180` przy braku `wg-danaco` w pamięci właściciela) — od odpowiedzi zależy etap 2 `platforma.E34` (panel w sieci prywatnej).

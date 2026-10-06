@@ -102,7 +102,7 @@ Każdy plik dokumentacji stosuje dokładnie te wersje. Inny wariant w dowolnym p
 | 12 | Środowiska | `produkcja`, `test` (przedsionek ekosystemu), `przedsionek` (przedsionek składnika); przyrostki `-test`, `-przedsionek` kont i jednostek, `_test`, `_przedsionek` baz; host `<id>.przedsionek.danaco-nexus.pl`; przypięcie wersji `nexus-home/components.lock.json` | rozdz. 8.2 |
 | 13 | Python | 3.12 (`.python-version` = `3.12`, `requires-python = "==3.12.*"`) | zał. A.10 |
 | 14 | Aplikacje Free bez AI | narzędzia agenta do aplikacji Free (`mail_*`, `cloud_*`, `calendar_*` …) to łączniki w `nexus-agent`; repozytoria Free nie zawierają kodu AI | rozdz. 4 |
-| 15 | Granica Agent / Memory | bieżące sesje CLI w `nexus-agent`; `nexus-memory` przechowuje migawki i pamięć długą; kontekst `GET /api/memory/v1/context` | rozdz. 12 |
+| 15 | Granica Agent / Memory | bieżące sesje Agent SDK w `nexus-agent`; `nexus-memory` przechowuje migawki i pamięć długą; kontekst `GET /api/memory/v1/context` | rozdz. 12 |
 | 16 | Punkty Premium w aplikacjach Free | plik `extensions/premium.json`; zdarzenia `<id>.premium_extension.viewed` i `<id>.premium_extension.activated` | rozdz. 10.5, zał. A.8 |
 | 17 | Nakład liczony raz | piaskownica agenta w `agent-nexus`, obserwowalność w `platforma`, bezpieczeństwo r13 tylko część wspólna, moduły płatności i uprawnień w `platnosci`; w pozostałych plikach odwołanie bez osobodni | `plan-wykonawczy-nexus.md` rozdz. 2 |
 | 18 | Poddomeny czy ścieżki dla aplikacji | **rozstrzygnięte przez właściciela 04.10.2026:** poddomeny `<id>.danaco-nexus.pl`; adresy skrzynek w osobnej domenie `@nexus.mail.pl` | rozdz. 7.4, 19 |
@@ -557,7 +557,7 @@ Usługi wspólne poza blokiem: PostgreSQL 5433 (produkcja), 5434 (przedsionki), 
 | przepustki Wallet | `nexus-wallet` | `nexus_wallet` | — | — |
 | indeks wyszukiwania (pochodny, bez kopii treści) | `nexus-search` | `nexus_search` | zasilany zdarzeniami + `GET /api/<id>/v1/internal/search-documents/{id}` | — |
 | rozmowy z agentem, przebiegi, zadania, prośby o zatwierdzenie | `nexus-agent` | `nexus_agent` (schemat `agent`) | API agenta | SSE |
-| pamięć długa, migawki sesji CLI, zgody, dziennik dostępu agenta | `nexus-memory` | `nexus_memory` + Qdrant | `GET /api/memory/v1/context`, decyzje zgód | — |
+| pamięć długa, migawki sesji Agent SDK, zgody, dziennik dostępu agenta | `nexus-memory` | `nexus_memory` + Qdrant | `GET /api/memory/v1/context`, decyzje zgód | — |
 | przestrzenie, członkowie, projekty kodu | `nexus-workspace` | `nexus_workspace` + repozytoria git | `…/resources/{type}/{id}/access` | — |
 | strony, instancje aplikacji klientów | `nexus-builder` | `nexus_builder` + hosting | — | HTTP (strony publiczne) |
 | projekty graficzne, wideo, audio | `studio`, `video`, `audio` | bazy własne (`nexus_video`, `nexus_audio` z jedną definicją schematu `media`), pliki w Cloud `Nexus/<usługa>/` | — | — |
@@ -712,7 +712,7 @@ Korzyść z pakietu bierze się z tego, że aplikacje dzielą konto, magazyny i 
 |---|---|
 | Wejście do agenta z aplikacji Free | punkt rozszerzenia → `POST /api/agent/v1/actions` z identyfikatorami; treść agent pobiera tokenem z wymiany |
 | Dostęp agenta do danych | łączniki `mail_*`, `cloud_*`, `calendar_*`, `contacts_*`, `photos_*`, `chat_*`, `search_*` w `nexus-agent` (rozstrzygnięcie 14 — repozytoria Free nie zawierają kodu AI); zgody w Nexus Memory (`on_demand`/`indexed`), cofnięcie działa ≤ 60 s; Password i Wallet poza katalogiem zgód |
-| Jedna pamięć | `nexus-agent` trzyma bieżące sesje CLI; po każdej turze migawka do `nexus-memory`; kontekst przebiegu `GET /api/memory/v1/context` (rozstrzygnięcie 15) |
+| Jedna pamięć | `nexus-agent` trzyma bieżące sesje Agent SDK; po każdej turze migawka do `nexus-memory`; kontekst przebiegu `GET /api/memory/v1/context` (rozstrzygnięcie 15) |
 | Wyszukiwanie semantyczne | `nexus-search` w Premium scala wynik z `/api/memory/v1/search` tokenem delegowanym |
 | Działania nieodwracalne | wysyłka poczty i wiadomości, usunięcie wydarzenia, scalenie kontaktów, publikacja — tylko po zatwierdzeniu użytkownika (`agent.interactions`, `kind='approval'`) i z wpisem `audit_log` |
 | Usługi twórcze | Studio, Video, Audio, Builder zapisują wyniki w Nexus Cloud (`Nexus/<usługa>/`); Video i Audio dzielą `nexus-media-core`; Audio dostarcza mowę dla AI i Video |
@@ -751,16 +751,16 @@ Szczegóły: `architektura-agent-nexus.md`, `architektura-memory.md` (z r05) i p
 
 | Element | Ustalenie |
 |---|---|
-| Jeden silnik | Agent Nexus (`nexus-agent`) jest jedynym miejscem wywołania modelu: Claude Code CLI z pulą kont (konta, alert przy < 2 aktywnych); przebiegi i zadania startują od razu, bez kolejki i bez limitu prac konta (decyzja właściciela 04.10.2026, `architektura-agent-nexus.md` rozdz. 8.3); `ToolContext.complete` dla krótkich wywołań z narzędzi; bramy `nexus-mail-copilot` i `nexus-copilot` wygaszane |
+| Jeden silnik | Agent Nexus (`nexus-agent`) jest jedynym miejscem wywołania modelu: biblioteka Claude Agent SDK w procesie usługi, rozliczana kluczem API (sekret usługi), z limitami wydatków (globalnym, na aplikację, na użytkownika) i rozliczeniem zużycia na użytkownika i aplikację w `nexus-billing` (rozstrzygnięcie 27); przebiegi i zadania startują od razu, bez kolejki (decyzja właściciela 04.10.2026, `architektura-agent-nexus.md` rozdz. 8.3); `ToolContext.complete` dla krótkich wywołań z narzędzi; bramy `nexus-mail-copilot` i `nexus-copilot` wygaszane |
 | API | przebiegi (`conversation_id`, `source_app`, `mode`, `input`, `context_refs[]` w postaci `{app, type, id}`, `incognito`, `agent_definition_id`, `credit_limit_per_run`, `parent_run_id`), SSE z `Last-Event-ID`, prośby `…/interactions/{id}`, działania punktów rozszerzeń `…/actions` |
 | Kolejka | `kind` ∈ {`agent_run`, `program`, `tool`, `vm_session`}; prace usług jako `program` z `job_type` (`builder.site.build`, `studio.*`, `media.*`, `audio.*`, `ai.*`); `JobSpec` 1–20 kroków; listy dozwolone programów `allowlist/<usługa>.yaml` |
 | Tryby | `chat`, `research`, `code`, `site`, `documents`, `translate`, `studio_logo`, `studio_image`; głos jako pole `voice` |
 | Rejestr narzędzi | 83 narzędzia (rdzeń i łączniki 26, `ai` 14, `builder` 18, `memory` 5, `agents` 6, `audio` 5, `video` 4, `studio` 4, `workspace` 1) jako pakiety usług z punktami wejścia `nexus_agent.tools`, `nexus_agent.modes`, `nexus_agent.routers` |
 | Piaskownica | bwrap z pośrednikiem sieci i seccomp, konto `nexus-sandbox`, jednostki przejściowe `nexus-agent-run-<run_id>` i `nexus-agent-task-<task_id>` w `nexus-agent-runs.slice`; biblioteka `nexus_agent_sandbox` dla Workspace (git, terminal); wymagania P1–P23 (r13); programy serwera `/danaco/programy` tylko przez kolejkę |
-| Pamięć i zgody | Nexus Memory: jedyny klient Qdrant, kolekcja na konto i przestrzeń Workspace, zgody i dziennik dostępu (12 miesięcy), migawki sesji CLI `tar.zst`, incognito bez migawek |
+| Pamięć i zgody | Nexus Memory: jedyny klient Qdrant, kolekcja na konto i przestrzeń Workspace, zgody i dziennik dostępu (12 miesięcy), migawki sesji Agent SDK `tar.zst`, incognito bez migawek |
 | Licencje i oznaczanie | rejestr `modele.yaml` (`commercial_ok`), bramka odrzuca szablon z wagami niekomercyjnymi; oznaczanie IPTC `trainedAlgorithmicMedia` (AI Act art. 50), C2PA po decyzji |
 | Usługi | Nexus AI (interfejs rozmowy, głos, OCR, tłumaczenie, tryb badawczy; właściciel kontraktu klientów natywnych), Workspace (przestrzenie `personal`/`project`/`team`, moduł Kod), Builder (strony, sklepy, CRM, PMS, hosting), Studio (grafika, `nexus-imaging`), Video (oś czasu, rendery, `nexus-media-core`), Audio (synteza, transkrypcja, muzyka, jedyne źródło zużycia głosu), Agents (agenci, automatyzacje, zadania w przeglądarce) |
-| Kolejność | `agent-nexus` etapy 1–3 (API, start zadań, piaskownica, ok. 73 osobodni) są wejściem wszystkich usług; usługi startują równolegle na atrapie CLI `nexus_agent_fake_cli` |
+| Kolejność | `agent-nexus` etapy 1–3 (API, start zadań, piaskownica, ok. 73 osobodni) są wejściem wszystkich usług; usługi startują równolegle na atrapie odpowiedzi Agent SDK `nexus_agent_fake_sdk` (`agent-nexus.23`) |
 
 ---
 
@@ -926,7 +926,7 @@ Migracja klientów (`architektura-migracja.md`, r10): bez ponownej rejestracji i
 | 6 | Notatki w Nexus Calendar | jeden magazyn notatek (Stalwart `Notes`), panel One przez API Calendar |
 | 7 | „Free bez AI” egzekwowane maszynowo na pięciu poziomach | AI w aplikacjach wyłącznie jako działania Premium |
 | 8 | Szyna zdarzeń na Valkey Streams z kopertą z zał. A.5 i `event_outbox` (`solutions/04-r04.md`) | zmiana koperty po wydaniu pakietu 1.0.0 wymaga nowej wersji głównej i 90 dni podwójnej publikacji |
-| 9 | Jeden Agent Nexus na Claude Code CLI; łączniki aplikacji w `nexus-agent`; zgody i pamięć długa w `nexus-memory` | repozytoria Free bez kodu AI; Memory w ścieżce każdej wymiany tokenu |
+| 9 | Jeden Agent Nexus na Claude Agent SDK z kluczem API; łączniki aplikacji w `nexus-agent`; zgody i pamięć długa w `nexus-memory` | repozytoria Free bez kodu AI; Memory w ścieżce każdej wymiany tokenu |
 | 10 | Jeden licznik miejsca w `nexus-billing`, składowe od właścicieli magazynów | limit miejsca planu (zał. A.14) obejmuje pliki, zdjęcia, pocztę w planach płatnych, bilety i wyniki Premium; w Free poczta i bilety mają osobne małe limity |
 
 ---
@@ -1549,7 +1549,7 @@ Przekroczenie progu w kodzie przenoszonym z obecnych projektów (np. `api/module
 | wszystkie | `e2e/`, `contract-tests/`, `test-vectors/` | `tests/e2e/`, `tests/contract/`, `tests/vectors/` |
 | wszystkie | `scripts/`, `narzedzia/` | `tools/` |
 | `nexus-calendar`, `nexus-chat`, `nexus-contacts`, `nexus-wallet` | `contracts/openapi.yaml` | `openapi/openapi.json` |
-| `nexus-agent` | `clients/js/`, `embed/`, `testing/fake_cli/` | `packages/agent-client/`, `packages/agent-embed/`, `packages/fake-cli/` |
+| `nexus-agent` | `clients/js/`, `embed/`, `testing/fake_cli/` | `packages/agent-client/`, `packages/agent-embed/`, `packages/fake-sdk/` |
 | `nexus-ai` | `kontrakty/`, `clients/` | `contracts/`, `packages/clients/` |
 | `nexus-billing` | `catalog/`, `clients/python/`, `clients/typescript/`, `contracts/events/` | `config/catalog/`, `packages/clients-python/`, `packages/clients-typescript/`, `contracts/zdarzenia/` |
 | `nexus-cloud` | `nextcloud/` | `apps/nextcloud/` |
