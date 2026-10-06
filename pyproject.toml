@@ -3,6 +3,9 @@ name = "nexus-ai"
 version = "0.0.0"
 requires-python = "==3.12.*"
 dependencies = [
+  "audio-api",
+  "nexus-audio-api",
+  "nexus-audio-domain",
   "nexus-imaging",
   "nexus-media-core",
   "nexus-studio-api",
@@ -25,12 +28,15 @@ explicit = true
 # Każdy pakiet Pythona (apps/<nazwa>, packages/<nazwa> z własnym pyproject.toml) dopisuje się jawnie;
 # wzorzec katalogu nie działa w repozytoriach z pakietami JavaScript.
 members = [
+  "apps/audio-api",
   "apps/builder-api",
   "apps/builder-hosting",
   "apps/builder-worker",
   "apps/studio-api",
   "apps/video-api",
   "apps/workspace-api",
+  "packages/audio/api",
+  "packages/audio/domain",
   "packages/builder/api",
   "packages/builder/domain",
   "packages/imaging",
@@ -44,6 +50,9 @@ members = [
 ]
 
 [tool.uv.sources]
+audio-api = { workspace = true }
+nexus-audio-api = { workspace = true }
+nexus-audio-domain = { workspace = true }
 nexus-builder-domain = { workspace = true }
 nexus-builder-api = { workspace = true }
 builder-api-process = { workspace = true }
@@ -134,6 +143,9 @@ max-statements = 50
 python_version = "3.12"
 strict = true
 mypy_path = [
+  "apps/audio-api/src",
+  "packages/audio/api/src",
+  "packages/audio/domain/src",
   "tools",
   "packages/builder/api/tests",
   "tests/support",

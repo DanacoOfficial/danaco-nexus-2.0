@@ -13,6 +13,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `integration/workspace/` | testy punktów zdrowia modułu workspace na tymczasowym klastrze PostgreSQL | krok `workspace.01` | tak |
 | `deploy/` | testy jednostek systemd | builder.01 | tak |
 | `e2e/video/` | testy E2E modułu video | krok video.01 | tak |
+| `e2e/audio/` | testy E2E modułu audio | krok audio.01 | tak |
 | `e2e/studio/` | testy E2E modułu studio | krok studio.01 | tak |
 | `studio/` | testy modułu studio (baza) | krok studio.03 | tak |
 | `video/` | testy modułu video (baza) | krok video.03 | tak |

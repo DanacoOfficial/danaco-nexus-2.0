@@ -1,0 +1,33 @@
+"""Ustawienia procesu API czytane ze zmiennych środowiska."""
+
+import os
+from dataclasses import dataclass
+
+DEFAULT_HTTP_PORT = 9440
+HTTP_PORT_VARIABLE = "NEXUS_AUDIO_HTTP_PORT"
+HOST = "127.0.0.1"
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Port HTTP; trasy wewnętrzne i metryki działają na porcie o jeden wyższym."""
+
+    http_port: int = DEFAULT_HTTP_PORT
+
+    @property
+    def internal_port(self) -> int:
+        return self.http_port + 1
+
+    @classmethod
+    def from_environment(cls) -> "Settings":
+        raw = os.environ.get(HTTP_PORT_VARIABLE)
+        if raw is None:
+            return cls()
+        try:
+            port = int(raw)
+        except ValueError:
+            message = f"{HTTP_PORT_VARIABLE} musi być liczbą całkowitą, jest: {raw!r}"
+            raise ValueError(message) from None
+        if not 1 <= port <= 65534:
+            raise ValueError(f"{HTTP_PORT_VARIABLE} poza zakresem 1-65534: {port}")
+        return cls(http_port=port)
