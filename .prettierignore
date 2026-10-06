@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+coverage/
+dist/
+.github/workflows/gate.yml
+.github/workflows/main-without-pr.yml
+.github/actionlint.yaml
+**/*.md

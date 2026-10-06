@@ -10,3 +10,6 @@ Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy),
 
 ## Zasady
 Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+
+## Narzędzia
+Obszar roboczy pnpm (`pnpm-workspace.yaml`), Node z `.nvmrc`, TypeScript, ESLint, Prettier i Vitest z progiem pokrycia 90%. Polecenia w korzeniu: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build`. Przepływy: `gate.yml` i `main-without-pr.yml` pochodzą z szablonu `nexus-platform` (nie edytować ręcznie), `release.yml` podnosi wspólną wersję przez release-please (`release-please-config.json`, `.release-please-manifest.json`) bez publikacji. Deklaracja składnika (rodzaj `package`, kontrakt `design.shell`) jest w `nexus-release.toml`.

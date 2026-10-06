@@ -1,0 +1,21 @@
+id = "design"
+repository = "nexus-design"
+layer = "foundation"
+kinds = ["package", "web"]
+profiles = ["node", "web", "free"]
+
+[build]
+command = "pnpm build"
+include = ["packages/", "pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml"]
+
+[[packages]]
+ecosystem = "npm"
+path = "packages/design-tokens"
+name = "@nexus/design-tokens"
+smoke_import = "@nexus/design-tokens"
+
+[contracts]
+provides = { "design.shell" = "0.1.0" }
+
+[tests]
+full_run_paths = ["pnpm-lock.yaml", "package.json", "vitest.config.ts", ".github/"]
