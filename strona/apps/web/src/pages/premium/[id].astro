@@ -1,0 +1,15 @@
+---
+import ServicePage from "../../components/ServicePage.astro";
+import AgentSections from "../../components/AgentSections.astro";
+import AiSections from "../../components/AiSections.astro";
+import { premiumServices } from "../../lib/products.js";
+
+export function getStaticPaths() {
+  return premiumServices.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<ServicePage entry={entry}>
+  {entry.id === "agent" && <AgentSections />}
+  {entry.id === "ai" && <AiSections />}
+</ServicePage>

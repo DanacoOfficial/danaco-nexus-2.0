@@ -1,0 +1,6 @@
+{
+  "stage": "staging",
+  "site": "https://website.staging.danaco-nexus.pl",
+  "home": "https://home.beta.danaco-nexus.pl",
+  "indexable": false
+}

@@ -1,0 +1,80 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import Icon from "./Icon.astro";
+import AppCard from "./AppCard.astro";
+import { entryPath, findEntry } from "../lib/products.js";
+import { breadcrumbs, faqPage, softwareApplication } from "../lib/seo.js";
+import { signupUrl } from "../lib/urls.js";
+
+interface Props {
+  entry: any;
+}
+const { entry } = Astro.props;
+const path = entryPath(entry);
+const trail = [{ name: "Nexus", path: "/" }, ...(entry.id === "home" ? [] : [{ name: "Aplikacje", path: "/aplikacje" }]), { name: entry.name }];
+const linked = (entry.polaczenia ?? []).map((link: any) => ({ ...link, target: findEntry(link.z) }));
+const jsonLd = [
+  softwareApplication({ entry, path }),
+  breadcrumbs(trail.map((item) => ({ name: item.name, path: item.path ?? path }))),
+  ...(entry.pytania?.length ? [faqPage(entry.pytania)] : []),
+];
+---
+<Layout title={entry.seo.tytul} description={entry.seo.opis} path={path} jsonLd={jsonLd} section={entry.id === "home" ? "home" : "apps"}>
+  <section class="hero">
+    <div class="container">
+      <Breadcrumbs items={trail} />
+      <h1 class="title-xl">{entry.name}</h1>
+      <p class="lead">{entry.haslo}</p>
+      <p class="lead">{entry.opis}</p>
+      <div class="hero__actions">
+        <a class="button button--primary" href={signupUrl({ page: path, app: entry.id === "home" ? undefined : entry.id })}>Załóż konto</a>
+      </div>
+      {entry.platformLabels.length > 0 && (
+        <ul class="hero__facts" aria-label="Dostępne platformy">
+          {entry.platformLabels.map((label: string) => <li class="chip">{label}</li>)}
+        </ul>
+      )}
+    </div>
+  </section>
+  <section class="section" aria-labelledby="features">
+    <div class="container">
+      <div class="section__head"><h2 class="title-lg" id="features">Co zyskujesz</h2></div>
+      <ul class="grid">
+        {entry.funkcje.map((feature: any) => (
+          <li class="card"><span class="card__icon"><Icon name={feature.ikona} /></span><h3>{feature.tytul}</h3><p>{feature.opis}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  {linked.length > 0 && (
+    <section class="section" aria-labelledby="connections">
+      <div class="container">
+        <div class="section__head"><h2 class="title-lg" id="connections">Działa razem z innymi aplikacjami</h2></div>
+        <ul class="grid">
+          {linked.map((link: any) => (
+            <li class="card"><h3>{link.target.name}</h3><p>{link.opis}</p><a class="link-arrow" href={entryPath(link.target)}>Przejdź do aplikacji</a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  {entry.punktyPremium?.length > 0 && (
+    <section class="section" aria-labelledby="premium" data-premium>
+      <div class="container premium-frame">
+        <h2 id="premium">Z Nexus Premium</h2>
+        <ul class="checklist">
+          {entry.punktyPremium.map((point: any) => <li><Icon name="check" /><span><strong>{point.tytul}.</strong> {point.opis}</span></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+  {entry.pytania?.length > 0 && (
+    <section class="section" aria-labelledby="questions">
+      <div class="container faq">
+        <div class="section__head"><h2 class="title-lg" id="questions">Pytania</h2></div>
+        {entry.pytania.map((item: any) => <details><summary>{item.pytanie}</summary><p>{item.odpowiedz}</p></details>)}
+      </div>
+    </section>
+  )}
+</Layout>

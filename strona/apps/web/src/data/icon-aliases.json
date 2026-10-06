@@ -1,0 +1,15 @@
+{
+  "note": "notes",
+  "refresh": "sync",
+  "credit-card": "card",
+  "paperclip": "attachment",
+  "monitor": "device-desktop",
+  "camera": "photo",
+  "inbox": "mail",
+  "users": "user",
+  "life-buoy": "shield",
+  "merge": "link",
+  "star": "pin",
+  "ticket": "card",
+  "wallet": "card"
+}

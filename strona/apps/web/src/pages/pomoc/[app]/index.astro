@@ -1,0 +1,25 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import ContentHero from "../../../components/ContentHero.astro";
+import EntryCard from "../../../components/EntryCard.astro";
+import KindNav from "../../../components/KindNav.astro";
+import { helpCategories } from "../../../lib/content.js";
+import { breadcrumbs, collectionPage } from "../../../lib/seo.js";
+
+export function getStaticPaths() {
+  return helpCategories().map((category) => ({ params: { app: category.id }, props: { category } }));
+}
+const { category } = Astro.props;
+const trail = [{ name: "Nexus", path: "/" }, { name: "Pomoc", path: "/pomoc" }, { name: category.name, path: category.path }];
+const description = `Artykuły pomocy: ${category.name}. Instrukcje krok po kroku i odpowiedzi na najczęstsze pytania.`;
+---
+<Layout title={`Pomoc: ${category.name}`} description={description} path={category.path} section="help" jsonLd={[collectionPage({ name: `Pomoc: ${category.name}`, path: category.path, items: category.articles }), breadcrumbs(trail)]}>
+  <ContentHero trail={[trail[0], trail[1], { name: category.name }]} title={category.name} lead={description}>
+    <KindNav current="pomoc" />
+  </ContentHero>
+  <section class="section" aria-label={`Artykuły: ${category.name}`}>
+    <div class="container">
+      <div class="entry-list">{category.articles.map((entry: any) => <EntryCard entry={entry} />)}</div>
+    </div>
+  </section>
+</Layout>
