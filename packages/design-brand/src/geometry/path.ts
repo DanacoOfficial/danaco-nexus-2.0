@@ -18,6 +18,8 @@ export type Segment =
       readonly to: number;
     };
 
+type ArcSegment = Extract<Segment, { readonly kind: "arc" }>;
+
 export interface Bounds {
   readonly minX: number;
   readonly minY: number;
@@ -56,25 +58,28 @@ export function polygon(points: readonly Point[]): Segment[] {
   );
 }
 
+function arcData(segment: ArcSegment, current: Point | undefined): { text: string; end: Point } {
+  const start = polar(segment.cx, segment.cy, segment.r, segment.from);
+  const end = polar(segment.cx, segment.cy, segment.r, segment.to);
+  const delta = segment.to - segment.from;
+  const reachesStart = current?.x === start.x && current.y === start.y;
+  const approach = reachesStart
+    ? ""
+    : `${current === undefined ? "M" : "L"}${n(start.x)} ${n(start.y)}`;
+  const large = Math.abs(delta) > 180 ? 1 : 0;
+  const sweep = delta > 0 ? 1 : 0;
+  const sweepData = `A${n(segment.r)} ${n(segment.r)} 0 ${n(large)} ${n(sweep)} ${n(end.x)} ${n(end.y)}`;
+  return { text: approach + sweepData, end };
+}
+
 export function pathData(segments: readonly Segment[], closed = false): string {
   let current: Point | undefined;
   const parts: string[] = [];
   for (const segment of segments) {
     if (segment.kind === "arc") {
-      const start = polar(segment.cx, segment.cy, segment.r, segment.from);
-      const end = polar(segment.cx, segment.cy, segment.r, segment.to);
-      const delta = segment.to - segment.from;
-      if (current === undefined) {
-        parts.push(`M${n(start.x)} ${n(start.y)}`);
-      } else if (current.x !== start.x || current.y !== start.y) {
-        parts.push(`L${n(start.x)} ${n(start.y)}`);
-      }
-      const large = Math.abs(delta) > 180 ? 1 : 0;
-      const sweep = delta > 0 ? 1 : 0;
-      parts.push(
-        `A${n(segment.r)} ${n(segment.r)} 0 ${n(large)} ${n(sweep)} ${n(end.x)} ${n(end.y)}`,
-      );
-      current = end;
+      const arcPart = arcData(segment, current);
+      parts.push(arcPart.text);
+      current = arcPart.end;
     } else {
       parts.push(`${segment.kind === "move" ? "M" : "L"}${n(segment.x)} ${n(segment.y)}`);
       current = { x: segment.x, y: segment.y };

@@ -101,6 +101,61 @@ export function searchTarget(
   return safeNavigationUrl(template.replace("{q}", encodeURIComponent(query)), policy);
 }
 
+function currentAppOf(source: ShellContext | ShellCache | null, id: string): ShellApp | null {
+  return (source?.apps ?? []).find((app) => app.id === id) ?? null;
+}
+
+function productNameOf(current: ShellApp | null, currentApp: string): string {
+  return (
+    current?.product_name ??
+    (pl.appNames as Readonly<Record<string, string>>)[currentApp] ??
+    currentApp
+  );
+}
+
+function statusOf(state: ShellState, overrides: ViewOverrides): ShellStatus {
+  return overrides.status ?? (overrides.context ? "ready" : state.status);
+}
+
+function ownAppsOf(
+  ownApps: ShellApp[],
+  links: Partial<ShellLinks>,
+  status: ShellStatus,
+): ShellApp[] {
+  const noListYet = ownApps.length === 0 && status === "error";
+  return noListYet && links.home !== undefined ? [homeApp(links.home)] : ownApps;
+}
+
+function unreadCountOf(overrides: ViewOverrides, context: ShellContext | null): number | null {
+  return overrides.unreadCount !== undefined
+    ? overrides.unreadCount
+    : (context?.unread_count ?? null);
+}
+
+function premiumEntryOf(
+  apps: ShellContext | ShellCache | null,
+  premiumApps: readonly ShellApp[],
+  links: Partial<ShellLinks>,
+): boolean {
+  return apps !== null && premiumApps.length === 0 && links.premium !== undefined;
+}
+
+function linksOf(context: ShellContext | null, overrides: ViewOverrides): Partial<ShellLinks> {
+  return { ...context?.links, ...overrides.links };
+}
+
+function isListFailed(status: ShellStatus, apps: ShellContext | ShellCache | null): boolean {
+  return status === "error" && apps === null;
+}
+
+function planLabelOf(plan: ShellContext["plan"] | null): string | null {
+  return plan === null ? null : PLAN_LABELS[plan];
+}
+
+function themeOf(overrides: ViewOverrides, context: ShellContext | null): ThemePreference {
+  return overrides.theme ?? context?.preferences.theme ?? "system";
+}
+
 /** Z jednego stanu źródła danych (albo kontekstu przekazanego przez aplikację) składa widok paska. */
 export function buildShellView(
   currentApp: string,
@@ -109,35 +164,30 @@ export function buildShellView(
 ): ShellView {
   const context = overrides.context ?? state.context;
   const cache = context === null ? state.cached : null;
-  const status = overrides.status ?? (overrides.context ? "ready" : state.status);
-  const all = appsOf(context ?? cache);
-  const current = (context?.apps ?? cache?.apps ?? []).find((app) => app.id === currentApp) ?? null;
-  const ownApps = all.filter((app) => app.kind !== "premium");
-  const premiumApps = all.filter((app) => app.kind === "premium");
-  const plan = context?.plan ?? cache?.plan ?? null;
-  const links: Partial<ShellLinks> = { ...context?.links, ...overrides.links };
   const apps = context ?? cache;
+  const status = statusOf(state, overrides);
+  const all = appsOf(apps);
+  const current = currentAppOf(apps, currentApp);
+  const premiumApps = all.filter((app) => app.kind === "premium");
+  const links = linksOf(context, overrides);
   return {
     status,
     currentApp,
-    productName:
-      current?.product_name ??
-      (pl.appNames as Readonly<Record<string, string>>)[currentApp] ??
-      currentApp,
+    productName: productNameOf(current, currentApp),
     currentIcon: current?.icon ?? null,
-    ownApps:
-      ownApps.length === 0 && links.home !== undefined && status === "error"
-        ? [homeApp(links.home)]
-        : ownApps,
+    ownApps: ownAppsOf(
+      all.filter((app) => app.kind !== "premium"),
+      links,
+      status,
+    ),
     premiumApps,
-    premiumEntry: apps !== null && premiumApps.length === 0 && links.premium !== undefined,
-    listFailed: status === "error" && apps === null,
+    premiumEntry: premiumEntryOf(apps, premiumApps, links),
+    listFailed: isListFailed(status, apps),
     user: userOf(context, cache),
-    planLabel: plan === null ? null : PLAN_LABELS[plan],
+    planLabel: planLabelOf(apps?.plan ?? null),
     agentVisible: isExtensionVisible(AGENT_BAR_POINT, apps),
-    unreadCount:
-      overrides.unreadCount !== undefined ? overrides.unreadCount : (context?.unread_count ?? null),
-    theme: overrides.theme ?? context?.preferences.theme ?? "system",
+    unreadCount: unreadCountOf(overrides, context),
+    theme: themeOf(overrides, context),
     links,
     offline: status === "offline",
     sessionExpired: state.sessionExpired !== null,
@@ -184,15 +234,22 @@ export interface ViewInputs {
   allowLocalhost: boolean;
 }
 
+function definedOnly<K extends keyof ViewOverrides>(
+  key: K,
+  value: ViewOverrides[K] | undefined,
+): Partial<ViewOverrides> {
+  return value === undefined ? {} : { [key]: value };
+}
+
 /** Nadpisania widoku z właściwości powłoki; wspólne dla React i Lit, żeby oba warianty liczyły to samo. */
 export function viewOverrides(state: ShellState, inputs: ViewInputs): ViewOverrides {
   const accountTheme = state.context?.preferences.theme ?? inputs.context?.preferences.theme;
   return {
-    ...(inputs.context === undefined ? {} : { context: inputs.context }),
-    ...(inputs.unreadCount === undefined ? {} : { unreadCount: inputs.unreadCount }),
-    ...(inputs.status === undefined ? {} : { status: inputs.status }),
-    ...(inputs.searchUrl === undefined ? {} : { searchUrl: inputs.searchUrl }),
-    ...(inputs.links === undefined ? {} : { links: inputs.links }),
+    ...definedOnly("context", inputs.context),
+    ...definedOnly("unreadCount", inputs.unreadCount),
+    ...definedOnly("status", inputs.status),
+    ...definedOnly("searchUrl", inputs.searchUrl),
+    ...definedOnly("links", inputs.links),
     theme: inputs.theme ?? inputs.localTheme ?? accountTheme ?? "system",
     problem: inputs.problem,
     allowLocalhost: inputs.allowLocalhost,

@@ -113,48 +113,66 @@ function eventsUrlOf(body: unknown, base: URL, policy: UrlPolicy): string | null
     : null;
 }
 
+function mayInvoke(entry: ShellExtension, context: ShellContext): boolean {
+  return (
+    isExtensionVisible(entry.point, context) &&
+    activeExtensions(entry.point, context).some((item) => item.id === entry.id)
+  );
+}
+
+function requestInit(
+  { entry, resource, input }: InvokeInput,
+  options: ExtensionRequestOptions,
+): RequestInit {
+  return {
+    method: entry.action.method,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": globalThis.crypto.randomUUID(),
+      ...(options.csrfHeader ?? CSRF),
+    },
+    body: JSON.stringify({
+      extension_id: entry.id,
+      context: { app: resource.app, type: resource.type, data: { id: resource.id } },
+      input: input ?? null,
+    }),
+  };
+}
+
+async function acceptedResult(
+  response: Response,
+  target: URL,
+  policy: UrlPolicy,
+): Promise<InvokeResult> {
+  const body: unknown = await response.json().catch(() => null);
+  const presentation = (body as { presentation?: unknown } | null)?.presentation;
+  return {
+    kind: "accepted",
+    eventsUrl: eventsUrlOf(body, target, policy),
+    presentation: typeof presentation === "string" ? presentation : null,
+  };
+}
+
 /**
  * Wykonanie działania punktu: jedno `POST` na adres usługi. Konto bez dostępu nie wysyła
  * żadnego żądania, także gdy kontekst błędnie zawiera wpis `extensions`.
  */
 export async function invokeExtension(
-  { entry, context, resource, input }: InvokeInput,
+  input: InvokeInput,
   options: ExtensionRequestOptions = {},
 ): Promise<InvokeResult> {
-  if (!isExtensionVisible(entry.point, context)) return { kind: "error" };
-  if (!activeExtensions(entry.point, context).some((item) => item.id === entry.id)) {
-    return { kind: "error" };
-  }
+  const { entry, context } = input;
+  if (!mayInvoke(entry, context)) return { kind: "error" };
   const target = serviceUrl(entry, context, options);
   if (target === null) return { kind: "error" };
   let response: Response;
   try {
-    response = await send(options, target.toString(), {
-      method: entry.action.method,
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        "Idempotency-Key": globalThis.crypto.randomUUID(),
-        ...(options.csrfHeader ?? CSRF),
-      },
-      body: JSON.stringify({
-        extension_id: entry.id,
-        context: { app: resource.app, type: resource.type, data: { id: resource.id } },
-        input: input ?? null,
-      }),
-    });
+    response = await send(options, target.toString(), requestInit(input, options));
   } catch {
     return { kind: "error" };
   }
-  if (response.status === 202) {
-    const body: unknown = await response.json().catch(() => null);
-    const presentation = (body as { presentation?: unknown } | null)?.presentation;
-    return {
-      kind: "accepted",
-      eventsUrl: eventsUrlOf(body, target, options),
-      presentation: typeof presentation === "string" ? presentation : null,
-    };
-  }
+  if (response.status === 202) return acceptedResult(response, target, options);
   const reported = await reportProblem(response);
   return reported === null ? { kind: "error" } : { kind: "problem" };
 }

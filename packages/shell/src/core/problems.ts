@@ -114,31 +114,29 @@ function usageOf(problem: ProblemDetails): BannerUsage | null {
   return { used, limit, unit: unit ?? null, label };
 }
 
-/**
- * Jedyne miejsce mapowania `type` i `reason` na tekst banera. Zwraca `null` dla problemów, które
- * nie mają banera. Przycisk prowadzi na `upgrade_url`, a bez niego na `links.premium`.
- */
-export function bannerPropsFromProblem(
+type BannerBase = Pick<BannerProps, "problemType" | "service" | "reason" | "actionUrl">;
+
+function premiumBanner(
   problem: ProblemDetails,
-  context: ShellContext | null = null,
-): BannerProps | null {
-  const slug = problemSlug(problem.type);
-  if (slug !== "wymagany-premium" && slug !== "limit-planu") return null;
-  const service = problem.service ?? "";
-  const target =
-    safeNavigationUrl(problem.upgrade_url) ?? safeNavigationUrl(context?.links.premium) ?? null;
-  const base = { problemType: slug, service, reason: problem.reason ?? "", actionUrl: target };
-  if (slug === "wymagany-premium") {
-    const texts = premiumTexts(problem.reason, serviceName(problem.service, context));
-    return {
-      ...base,
-      kind: "premium-required",
-      title: texts.title,
-      detail: problem.detail ?? null,
-      actionLabel: texts.action,
-      usage: null,
-    };
-  }
+  base: BannerBase,
+  context: ShellContext | null,
+): BannerProps {
+  const texts = premiumTexts(problem.reason, serviceName(problem.service, context));
+  return {
+    ...base,
+    kind: "premium-required",
+    title: texts.title,
+    detail: problem.detail ?? null,
+    actionLabel: texts.action,
+    usage: null,
+  };
+}
+
+function limitBanner(
+  problem: ProblemDetails,
+  base: BannerBase,
+  context: ShellContext | null,
+): BannerProps {
   const upgrade = context?.upgrade_to ?? null;
   return {
     ...base,
@@ -151,6 +149,29 @@ export function bannerPropsFromProblem(
         : format(pl.banner.limitAction, { plan: planName(upgrade) }),
     usage: usageOf(problem),
   };
+}
+
+/**
+ * Jedyne miejsce mapowania `type` i `reason` na tekst banera. Zwraca `null` dla problemów, które
+ * nie mają banera. Przycisk prowadzi na `upgrade_url`, a bez niego na `links.premium`.
+ */
+export function bannerPropsFromProblem(
+  problem: ProblemDetails,
+  context: ShellContext | null = null,
+): BannerProps | null {
+  const slug = problemSlug(problem.type);
+  if (slug !== "wymagany-premium" && slug !== "limit-planu") return null;
+  const target =
+    safeNavigationUrl(problem.upgrade_url) ?? safeNavigationUrl(context?.links.premium) ?? null;
+  const base = {
+    problemType: slug,
+    service: problem.service ?? "",
+    reason: problem.reason ?? "",
+    actionUrl: target,
+  };
+  return slug === "wymagany-premium"
+    ? premiumBanner(problem, base, context)
+    : limitBanner(problem, base, context);
 }
 
 const dismissed = new Set<string>();

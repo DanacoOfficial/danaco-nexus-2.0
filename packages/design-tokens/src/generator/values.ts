@@ -110,6 +110,22 @@ function typographyToCss(value: unknown, original: unknown, useReferences: boole
   return `${weight} ${size}/${lineHeight} ${part("fontFamily", "fontFamily")}`;
 }
 
+function textToCss(value: unknown, context: string): string {
+  if (typeof value !== "string") throw new Error(`${context}: oczekiwano tekstu`);
+  return value;
+}
+
+const SCALAR_CONVERTERS = new Map<string, (value: unknown, context: string) => string>([
+  ["color", textToCss],
+  ["string", textToCss],
+  ["dimension", unitToCss],
+  ["duration", unitToCss],
+  ["number", numberToCss],
+  ["fontWeight", numberToCss],
+  ["fontFamily", familyToCss],
+  ["cubicBezier", cubicBezierToCss],
+]);
+
 /**
  * Zamiana wartości DTCG 2025 (wymiary i czasy jako obiekty `{ value, unit }`) na tekst CSS.
  * Przy `useReferences` token będący czystym odwołaniem staje się `var(--nx-…)`.
@@ -123,21 +139,9 @@ export function toCss(
 ): string {
   const reference = useReferences ? referenceName(original) : undefined;
   if (reference !== undefined) return `var(${reference})`;
+  const scalar = SCALAR_CONVERTERS.get(type);
+  if (scalar !== undefined) return scalar(value, context);
   switch (type) {
-    case "color":
-    case "string":
-      if (typeof value !== "string") throw new Error(`${context}: oczekiwano tekstu`);
-      return value;
-    case "dimension":
-    case "duration":
-      return unitToCss(value, context);
-    case "number":
-    case "fontWeight":
-      return numberToCss(value, context);
-    case "fontFamily":
-      return familyToCss(value, context);
-    case "cubicBezier":
-      return cubicBezierToCss(value, context);
     case "shadow":
       return shadowToCss(value, original, useReferences, context);
     case "gradient":

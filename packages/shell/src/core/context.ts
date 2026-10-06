@@ -29,21 +29,36 @@ function isExtension(value: unknown): value is ShellExtension {
   );
 }
 
+function hasSections(value: Record<string, unknown>): boolean {
+  return (
+    isRecord(value["user"]) &&
+    isRecord(value["links"]) &&
+    isRecord(value["preferences"]) &&
+    Array.isArray(value["apps"]) &&
+    Array.isArray(value["services"])
+  );
+}
+
+function hasIdentity(user: Record<string, unknown>, links: Record<string, unknown>): boolean {
+  return (
+    typeof user["name"] === "string" &&
+    typeof user["initials"] === "string" &&
+    typeof links["home"] === "string" &&
+    isSameOriginPath(links["logout"])
+  );
+}
+
 /**
  * Przyjmuje odpowiedź BFF jako `ShellContext` albo zwraca `null`. Wpisy rejestru z adresem
  * innym niż `https:` są pomijane pojedynczo, bo jeden zły wpis nie może wyłączyć całego paska.
  */
 export function parseShellContext(value: unknown, policy: UrlPolicy = {}): ShellContext | null {
-  if (!isRecord(value) || value["context_version"] !== 1) return null;
-  const user = value["user"];
-  const links = value["links"];
-  if (!isRecord(user) || !isRecord(links) || !isRecord(value["preferences"])) return null;
-  if (!Array.isArray(value["apps"]) || !Array.isArray(value["services"])) return null;
-  if (typeof user["name"] !== "string" || typeof user["initials"] !== "string") return null;
-  if (typeof links["home"] !== "string" || !isSameOriginPath(links["logout"])) return null;
-  const apps = value["apps"].filter((app): app is ShellApp => isApp(app, policy));
-  const extensions = Array.isArray(value["extensions"])
-    ? value["extensions"].filter(isExtension)
-    : [];
+  if (!isRecord(value) || value["context_version"] !== 1 || !hasSections(value)) return null;
+  const { user, links, apps: rawApps, extensions: rawExtensions } = value;
+  if (!hasIdentity(user as Record<string, unknown>, links as Record<string, unknown>)) {
+    return null;
+  }
+  const apps = (rawApps as unknown[]).filter((app): app is ShellApp => isApp(app, policy));
+  const extensions = Array.isArray(rawExtensions) ? rawExtensions.filter(isExtension) : [];
   return { ...(value as unknown as ShellContext), apps, extensions };
 }
