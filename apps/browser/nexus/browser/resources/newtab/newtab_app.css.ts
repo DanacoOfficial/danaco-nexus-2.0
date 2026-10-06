@@ -391,42 +391,5 @@ export function getCss() {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .customize {
-      position: fixed;
-      right: 24px;
-      bottom: 20px;
-    }
-    .customize > button {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      font: inherit;
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--surface);
-      cursor: pointer;
-    }
-    .customize fieldset {
-      position: absolute;
-      right: 0;
-      bottom: 40px;
-      min-width: 200px;
-      margin: 0;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      box-shadow: 0 8px 24px 0 #16151f24;
-      display: grid;
-      gap: 8px;
-    }
-    .customize legend {
-      float: left;
-      padding: 0 0 4px;
-      font-weight: 600;
-    }
   `;
 }

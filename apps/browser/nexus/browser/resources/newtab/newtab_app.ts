@@ -10,96 +10,9 @@ import {NewTabBrowserProxy} from './browser_proxy.js';
 import type {City, Tile, Weather, Workspace} from './nexus_newtab.mojom-webui.js';
 import {getCss} from './newtab_app.css.js';
 import {getHtml} from './newtab_app.html.js';
-
-type Mode = 'ask'|'web';
-type Section = 'clock'|'weather'|'tiles'|'cards';
-export type WeatherKind = 'clear'|'partly'|'cloudy'|'fog'|'drizzle'|'rain'|'snow'|'storm';
-
-interface Shortcut {
-  title: string;
-  url: string;
-  // Ikona z zasobów strony (skrót wbudowany); brak — favicon strony z lokalnej bazy przeglądarki.
-  icon?: string;
-  custom?: boolean;
-}
-
-interface Starter {
-  label: string;
-  prompt: string;
-}
-
-// Ustawienia „Dostosuj” są wygodą tego profilu przeglądarki (localStorage strony), nie danymi konta.
-const MODE_KEY = 'nexus-newtab-mode';
-const HIDDEN_KEY = 'nexus-newtab-hidden';
-const CITY_KEY = 'nexus-newtab-city';
-const SHORTCUTS_KEY = 'nexus-newtab-shortcuts';
-const MAX_TILES = 8;
-
-// Skrót wbudowany: konto i usługi Nexusa (ADR-0042).
-const NEXUS_SHORTCUT: Shortcut = {
-  title: 'Nexus',
-  url: 'https://danaco-nexus.pl/',
-  icon: 'danaco_nexus_symbol.svg',
-};
-
-// Barwy grup kart Chromium (tab_groups::TabGroupColorId) dla kropki karty workspace'u.
-const GROUP_COLORS: Record<string, string> = {
-  grey: '#5f6368',
-  blue: '#1a73e8',
-  red: '#d93025',
-  yellow: '#f9ab00',
-  green: '#188038',
-  pink: '#d01884',
-  purple: '#a142f4',
-  cyan: '#007b83',
-  orange: '#fa903e',
-};
-
-function readJson<T>(key: string, fallback: T): T {
-  try {
-    return JSON.parse(window.localStorage.getItem(key) ?? 'null') ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-// Kategorie kodów pogody WMO (https://open-meteo.com/en/docs, „WMO Weather interpretation codes”).
-function weatherKind(code: number): WeatherKind {
-  if (code === 0) {
-    return 'clear';
-  }
-  if (code <= 2) {
-    return 'partly';
-  }
-  if (code === 3) {
-    return 'cloudy';
-  }
-  if (code <= 48) {
-    return 'fog';
-  }
-  if (code <= 57) {
-    return 'drizzle';
-  }
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
-    return 'snow';
-  }
-  return code >= 95 ? 'storm' : 'rain';
-}
-
-// Krótka nazwa serwisu z tytułu strony: część przed separatorem („GitHub · Change is constant” → „GitHub”,
-// „LinkedIn: Zaloguj się” → „LinkedIn”); bez tytułu — host bez „www.”.
-function siteName(title: string, host: string): string {
-  const name = title.split(/\s[·|–—-]\s|:\s|,\s/)[0]!.trim();
-  return name || host.replace(/^www\./, '');
-}
-
-function readHidden(): Set<Section> {
-  try {
-    return new Set(JSON.parse(window.localStorage.getItem(HIDDEN_KEY) ?? '[]'));
-  } catch {
-    return new Set();
-  }
-}
+import {CITY_KEY, GROUP_COLORS, HIDDEN_KEY, MAX_TILES, MODE_KEY, NEXUS_SHORTCUT, SHORTCUTS_KEY, readHidden, readJson, siteName, weatherKind} from './newtab_model.js';
+import type {Mode, Section, Shortcut, Starter, WeatherKind} from './newtab_model.js';
+import {getCustomizeCss} from './newtab_customize.css.js';
 
 const NexusNewtabAppElementBase = I18nMixinLit(CrLitElement);
 
@@ -109,7 +22,7 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
   }
 
   static override get styles() {
-    return getCss();
+    return [getCss(), getCustomizeCss()];
   }
 
   override render() {

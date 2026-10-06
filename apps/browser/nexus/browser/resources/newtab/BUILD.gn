@@ -16,6 +16,8 @@ build_webui("build") {
     "newtab_app.css.ts",
     "newtab_app.html.ts",
     "newtab_app.ts",
+    "newtab_customize.css.ts",
+    "newtab_model.ts",
   ]
   mojo_files_deps =
       [ "//nexus/browser/ui/webui/newtab:mojo_bindings_ts__generator" ]

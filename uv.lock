@@ -3,6 +3,6 @@ revision = 3
 requires-python = "==3.12.*"
 
 [[package]]
-name = "nexus-one"
+name = "nexus-browser"
 version = "0.0.0"
 source = { virtual = "." }
