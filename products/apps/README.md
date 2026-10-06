@@ -12,7 +12,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
 | `nexus-home-app/` | Nexus Home: panel konta, logowanie, plan, przełącznik aplikacji | orkiestracja | tak |
 | `nexus-mail/` | Nexus Mail: poczta | orkiestracja | tak |
-| `nexus-one/` | Nexus One: przeglądarka (gałąź nexus-2 istniejącego repozytorium) | orkiestracja | tak |
+| `nexus-one/` | Nexus One: przeglądarka, serwer Sync i serwer aktualizacji (repozytorium `nexus-browser` Nexusa 2.0; podmoduł pod tą ścieżką) | orkiestracja | tak |
 | `nexus-cloud/` | Nexus Cloud: pliki | orkiestracja | tak |
 | `nexus-photos/` | Nexus Photos: zdjęcia | orkiestracja | tak |
 | `nexus-calendar/` | Nexus Calendar: kalendarz, zadania, notatki | orkiestracja | tak |
