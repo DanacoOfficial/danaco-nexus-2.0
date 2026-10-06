@@ -21,10 +21,11 @@ Environment=PGPORT=@PG_PORT@
 Environment=PGDATABASE=@DATABASE@
 Environment=PGUSER=@APP_ROLE@
 Environment=PYTHONUNBUFFERED=1
-LoadCredential=service-key.pem:@SECRETS_DIR@/service-key.pem
-LoadCredential=valkey-password:@SECRETS_DIR@/valkey-password
+LoadCredential=service-key.pem:@SECRETS_DIR@/klucz-uslugi.pem
+LoadCredential=valkey-password:@SECRETS_DIR@/valkey-haslo
 LoadCredential=stripe-secret-key:@SECRETS_DIR@/stripe-secret-key
 LoadCredential=stripe-webhook-secret:@SECRETS_DIR@/stripe-webhook-secret
+LoadCredential=stripe-webhook-secret-previous:@SECRETS_DIR@/stripe-webhook-secret-previous
 Environment=NEXUS_BILLING_REQUIRED_SECRETS=service-key.pem,valkey-password,stripe-secret-key,stripe-webhook-secret
 ExecStart=@APP_DIR@/.venv/bin/python -m nexus_billing.serve webhooks
 Restart=always

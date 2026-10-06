@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `contract/` | testy `node --test` specyfikacji OpenAPI (brak tras usług w specyfikacji publicznej) | krok `platnosci.P01` | tak |
-| `unit/` | testy bez bazy: ustawienia, podział tras między porty, uwierzytelnianie, klient Stripe (`httpx.MockTransport`), podpis webhooka, ustawienia Stripe, cennik, zgodność cen Stripe, trasa katalogu, fakty planów | krok `platnosci.P01` | tak |
+| `unit/` | testy bez bazy: ustawienia, podział tras między porty, uwierzytelnianie, klient Stripe (`httpx.MockTransport`), podpis webhooka, ustawienia Stripe, zgodność manifestu sekretów z jednostkami, okres nakładania sekretów webhooka, cennik, zgodność cen Stripe, trasa katalogu, fakty planów | krok `platnosci.P01` | tak |
 | `postgres/` | testy na tymczasowym klastrze PostgreSQL 18: migracje, schemat, role, odtwarzanie planów z katalogu, import danych Nexus AI, gotowość, idempotencja, proces usługi | krok `platnosci.P01` | tak |
 | `ledger/` | testy księgi kredytów na PostgreSQL: przydziały, idempotencja, niezmienniki (Hypothesis, 500 przykładów), wyścig pierwszej operacji konta (K6) | krok `platnosci.P05` | tak |
 | `fixtures/` | dane syntetyczne odwzorowujące inwentarz migracji (import 23 subskrypcji, 81 sald, 128 ruchów) | krok `platnosci.P04` | tak |
