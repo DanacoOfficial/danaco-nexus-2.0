@@ -11,7 +11,7 @@ from typing import Any
 
 from PIL import Image
 
-from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.programs import machine_catalog
 from nexus_agent.tools.base import (
     ToolContext,
     ToolError,
@@ -91,14 +91,14 @@ def _without_paths(result: dict[str, Any]) -> dict[str, Any]:
 
 
 def _list(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) -> ToolResult:
-    list_ = program_catalog.machine_list(args.zone)
+    list_ = machine_catalog.machine_list(args.zone)
     if list_ is None:
         raise ToolError(f"Nie ma wykazu maszyny {args.zone} na tym serwerze.")
     return ToolResult(data=list_, summary=f"Wykaz maszyny {SYSTEM_NAME[args.zone]} ({list_['system']})")
 
 
 def _instructions(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) -> ToolResult:
-    id_, content = program_catalog.machine_instructions(args.zone)
+    id_, content = machine_catalog.machine_instructions(args.zone)
     if not id_:
         raise ToolError(f"Nie ma instrukcji maszyny {args.zone} na tym serwerze.")
     mark_known(ctx.run_id, args.zone)

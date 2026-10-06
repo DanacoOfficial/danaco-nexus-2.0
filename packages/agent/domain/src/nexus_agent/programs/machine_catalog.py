@@ -7,7 +7,8 @@ import os
 from pathlib import Path
 from typing import Any
 
-from nexus_agent.programs.catalog import _ENGINE, SKILL_NAME, SKILLS
+from nexus_agent.programs import catalog
+from nexus_agent.programs.catalog import _ENGINE, SKILL_NAME, areas_for_instructions
 
 # --- maszyny (strefy środowisk) --------------------------------------------------------------------
 
@@ -109,7 +110,7 @@ def machine_instructions(
     id_ = str((m or {}).get("skill") or "")
     if not id_ or not SKILL_NAME.match(id_):
         return "", ""
-    directory = skills_directory or SKILLS
+    directory = skills_directory or catalog.SKILLS
     path = directory / id_ / "SKILL.md"
     try:
         if not path.resolve().is_relative_to(directory.resolve()):

@@ -412,7 +412,7 @@ def _fresh(harness: ToolHarness, service: ServicesStub) -> ToolContext:
 
 @pytest.mark.usefixtures("machine_list")
 def test_server_instructions_list_all_machines() -> None:
-    text = program_catalog.machine_for_instructions()
+    text = machine_catalog.machine_for_instructions()
     assert "Maszyny (2):" in text
     assert "- linux — Debian 13, 2 maszyny: Debian 13 bez grafiki, z sudo." in text
     assert "operacją instrukcja" in text
@@ -465,7 +465,7 @@ def test_missing_machines_list(
     harness: ToolHarness, service: ServicesStub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(machine_catalog, "MACHINE", tmp_path / "nie-ma.json")
-    assert program_catalog.machine_for_instructions() == ""
+    assert machine_catalog.machine_for_instructions() == ""
     with pytest.raises(ToolError, match="Nie ma instrukcji maszyny"):
         _call(_fresh(harness, service), operation="instrukcja", zone="linux")
 

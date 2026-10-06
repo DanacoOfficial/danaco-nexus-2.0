@@ -13,6 +13,7 @@ from typing import Any
 from pydantic import Field
 
 from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.programs import machine_catalog
 from nexus_agent.tools.base import (
     ToolContext,
     ToolError,
@@ -306,7 +307,7 @@ def program_instrukcja(ctx: ToolContext, args: InstructionsInput) -> ToolResult:
         data["instrukcja"] = ""
         return ToolResult(data, f"Opis programu {entry['polecenie']}")
     id_, directory = skill
-    zone = program_catalog.instructions_zone(id_)
+    zone = machine_catalog.instructions_zone(id_)
     if zone and ctx is not None and not args.file.strip():
         from nexus_agent.tools import environment_input
 
