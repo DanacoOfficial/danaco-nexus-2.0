@@ -15,7 +15,7 @@ target_metadata = Base.metadata
 MANAGED_SCHEMAS = {None, "notifications"}
 
 
-def include_name(name: str | None, type_: str, parent_names: object) -> bool:
+def include_name(name: str | None, type_: str, _parent_names: object) -> bool:
     if type_ == "schema":
         return name in MANAGED_SCHEMAS
     return True

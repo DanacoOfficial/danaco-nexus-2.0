@@ -5,7 +5,7 @@
   "engines": {
     "node": ">=26 <27"
   },
-  "packageManager": "pnpm@12.4.2",
+  "packageManager": "pnpm@12.8.1",
   "scripts": {
     "build": "turbo run build",
     "lint": "turbo run lint",
