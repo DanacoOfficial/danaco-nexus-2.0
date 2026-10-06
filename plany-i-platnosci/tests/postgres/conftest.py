@@ -10,6 +10,13 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from postgres_cluster import APP_ROLE, DATABASE, ROOT, Cluster
 
+DATA_TABLES = (
+    "idempotency_requests", "import_skipped_records", "stripe_customers", "subscriptions",
+    "credit_balances", "credit_ledger", "credit_ledger_history", "credit_reservations",
+    "account_projection", "stripe_events", "funnel_test_accounts", "funnel_entry_sources",
+    "funnel_events", "margin_parameters", "subject_entitlements",
+)  # fmt: skip
+
 
 @pytest.fixture
 def database_url(migrated: Cluster) -> URL:
@@ -29,7 +36,7 @@ def migrations_directory() -> Path:
 
 @pytest_asyncio.fixture
 async def engine(database_url: URL, migrated: Cluster) -> AsyncIterator[AsyncEngine]:
-    migrated.psql("-c", "TRUNCATE idempotency_requests", database=DATABASE)
+    migrated.psql("-c", f"TRUNCATE {', '.join(DATA_TABLES)} CASCADE", database=DATABASE)
     engine = create_async_engine(database_url)
     yield engine
     await engine.dispose()

@@ -19,6 +19,7 @@ from nexus_billing import app_internal, app_public, app_webhooks, db
 from nexus_billing.auth.tokens import build_verifier
 from nexus_billing.catalog.service import build_service
 from nexus_billing.config import PREFIX, ConfigError, Settings
+from nexus_billing.entitlements.catalog.sync import synchronize_catalog
 from nexus_billing.stripe.client import HttpStripeClient
 from nexus_billing.stripe.settings import StripeSettings
 
@@ -42,8 +43,10 @@ async def serve(role: str, env: Mapping[str, str] | None = None) -> None:
     settings = Settings.from_environment(source)
     stripe_settings = StripeSettings.from_environment(settings, source, webhooks=role == "webhooks")
     stripe = HttpStripeClient(stripe_settings) if role == "api" else None
-    shared = {"catalog": build_service(settings, stripe)} if stripe else {}
+    shared = {"catalog": build_service(settings, stripe), "stripe": stripe} if stripe else {}
     engine = db.create_engine(settings)
+    if role == "api":
+        await synchronize_catalog(engine)
     verifier = build_verifier(settings)
     servers = []
     for port_name, module in ROLES[role]:

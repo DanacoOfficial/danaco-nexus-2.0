@@ -30,9 +30,15 @@ class StripeClient(Protocol):
         ...
 
     async def update_customer(
-        self, customer_id: str, *, email: str = "", name: str = "", idempotency_key: str
+        self,
+        customer_id: str,
+        *,
+        email: str = "",
+        name: str = "",
+        metadata: Mapping[str, str] | None = None,
+        idempotency_key: str,
     ) -> dict[str, Any]:
-        """Pusta wartość zostawia pole bez zmian."""
+        """Pusta wartość zostawia pole bez zmian; `metadata` dopisuje albo zmienia podane klucze."""
         ...
 
     async def delete_customer(
@@ -146,9 +152,19 @@ class HttpStripeClient:
         return await self._http.request("GET", "/customers/{id}", path={"id": customer_id})
 
     async def update_customer(
-        self, customer_id: str, *, email: str = "", name: str = "", idempotency_key: str
+        self,
+        customer_id: str,
+        *,
+        email: str = "",
+        name: str = "",
+        metadata: Mapping[str, str] | None = None,
+        idempotency_key: str,
     ) -> dict[str, Any]:
-        data = {field: value for field, value in (("email", email), ("name", name)) if value}
+        data: dict[str, Any] = {
+            field: value for field, value in (("email", email), ("name", name)) if value
+        }
+        if metadata:
+            data["metadata"] = dict(metadata)
         return await self._http.request(
             "POST",
             "/customers/{id}",

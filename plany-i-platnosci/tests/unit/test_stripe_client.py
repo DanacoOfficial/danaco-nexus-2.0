@@ -267,3 +267,13 @@ async def test_metrics_count_requests_by_template_and_status() -> None:
     )
     assert "nexus_billing_stripe_request_duration_seconds_count" in text
     assert "cus_1" not in text
+
+
+async def test_update_customer_sends_metadata_as_nested_form_fields() -> None:
+    recorder = Recorder(ok({"id": "cus_1"}))
+    await recorder.client().update_customer(
+        "cus_1", metadata={"nexus_sub": "s-1"}, idempotency_key="nexus-migracja-cus_1"
+    )
+    request = recorder.requests[0]
+    assert request.url.path == "/v1/customers/cus_1"
+    assert form(request) == {"metadata[nexus_sub]": "s-1"}

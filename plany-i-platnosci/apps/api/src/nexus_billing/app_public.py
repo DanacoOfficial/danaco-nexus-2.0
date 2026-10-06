@@ -14,6 +14,7 @@ from nexus_billing.catalog import api as catalog_api
 from nexus_billing.catalog.price_check import PriceLister
 from nexus_billing.catalog.service import CatalogService, build_service
 from nexus_billing.config import Settings
+from nexus_billing.stripe.client import StripeClient
 
 
 def create_app(
@@ -23,6 +24,7 @@ def create_app(
     verifier: tokens.TokenVerifier | None = None,
     catalog: CatalogService | None = None,
     price_lister: PriceLister | None = None,
+    stripe: StripeClient | None = None,
 ) -> FastAPI:
     """`catalog` pozwala współdzielić pamięć podręczną cen między aplikacjami jednego procesu.
 
@@ -37,6 +39,7 @@ def create_app(
         engine=engine,
         verifier=verifier,
         extra_heavy_checks=(service.check_prices,),
+        stripe=stripe,
     )
     app.state.catalog = service
     app.include_router(catalog_api.router)

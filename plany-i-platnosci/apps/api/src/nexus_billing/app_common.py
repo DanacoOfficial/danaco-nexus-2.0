@@ -16,6 +16,7 @@ from nexus_billing.auth.tokens import build_verifier
 from nexus_billing.config import Settings
 from nexus_billing.health import Check, Kind, run_checks
 from nexus_billing.problems import install_error_handlers, install_request_id
+from nexus_billing.stripe.client import StripeClient
 
 
 def create_base_app(
@@ -25,12 +26,14 @@ def create_base_app(
     engine: AsyncEngine | None = None,
     verifier: tokens.TokenVerifier | None = None,
     extra_heavy_checks: Sequence[Check] = (),
+    stripe: StripeClient | None = None,
 ) -> FastAPI:
     """Aplikacja z identyfikatorem żądania, błędami problem+json i trasami `/health/*`.
 
     Silnik i weryfikator można podać z zewnątrz (testy, procesy współdzielące połączenia);
     inaczej powstają z ustawień przy starcie i są zamykane przy zatrzymaniu.
     `extra_heavy_checks` to kontrole gotowości składnika wykonywane tylko w trybie ciężkim.
+    Klient Stripe jest opcjonalny: trasy, które go wymagają, odpowiadają 503, gdy proces go nie dostał.
     """
     resolved = settings or Settings.from_environment()
     owned_engine = engine is None
@@ -48,6 +51,7 @@ def create_base_app(
     if engine is not None:
         app.state.engine = engine
     app.state.verifier = verifier or build_verifier(resolved)
+    app.state.stripe = stripe
     install_request_id(app)
     install_error_handlers(app)
     _install_health(app, tuple(extra_heavy_checks))
