@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import contextlib
 import json
-import logging
 import re
 from datetime import UTC, datetime
 from typing import Any
@@ -15,8 +14,6 @@ from nexus_agent.engine.cli_constants import (
     LIMIT_PATTERNS,
     RATE_LIMIT_WARN,
 )
-
-logger = logging.getLogger(__name__)
 
 
 def strip_images(content: Any) -> Any:

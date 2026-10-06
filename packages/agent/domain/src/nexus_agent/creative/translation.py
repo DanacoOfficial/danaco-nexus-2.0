@@ -14,7 +14,6 @@ Dokumenty są rozbierane na segmenty (akapity), tłumaczone i składane z powrot
 from __future__ import annotations
 
 import html
-import logging
 import re
 from collections import Counter
 from collections.abc import Callable, Iterable
@@ -29,9 +28,6 @@ from nexus_agent.creative.translation_engine import (
     distribute,
     encode_parts,
 )
-
-logger = logging.getLogger(__name__)
-
 
 DOCUMENT_SUFFIXES = frozenset({".docx", ".pptx", ".pdf", ".txt", ".md"})
 

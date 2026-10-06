@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import csv
 import io
-import logging
 import os
 import re
 import shutil
@@ -22,8 +21,6 @@ import numpy as np
 
 from nexus_agent.ocr.models import OcrLine, OcrWord, Quad, normalize_text
 from nexus_agent.ocr.options import OcrOptions
-
-logger = logging.getLogger(__name__)
 
 TESSERACT_DEFAULT_PATHS: tuple[Path, ...] = (
     Path("/usr/bin/tesseract"),

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import logging
 import os
 import signal
 import time
@@ -23,9 +22,6 @@ from nexus_agent.engine.run_errors import CliFailure
 from nexus_agent.engine.run_state import RunState
 from nexus_agent.engine.stream_parser import friendly_error
 from nexus_agent.sandbox import bwrap_overlay
-
-logger = logging.getLogger(__name__)
-
 
 #: Klucz ``Conversation.meta`` z kontem Claude, na którym pracuje rozmowa (przyklejanie przy rotacji).
 CONVERSATION_ACCOUNT_KEY = "konto_claude"

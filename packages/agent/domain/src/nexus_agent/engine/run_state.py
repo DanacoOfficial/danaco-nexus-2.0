@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import logging
 import time
 import uuid
 from collections import deque
@@ -16,8 +15,6 @@ from nexus_agent.db import (
     Message,
     Run,
 )
-
-logger = logging.getLogger(__name__)
 
 
 @dataclass

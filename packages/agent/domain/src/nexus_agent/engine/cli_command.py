@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import os
 import shutil
 import tempfile
@@ -31,8 +30,6 @@ from nexus_agent.engine.run_files import (
     session_tools,
 )
 from nexus_agent.sandbox import bwrap, bwrap_overlay, bwrap_runtime, network_proxy
-
-logger = logging.getLogger(__name__)
 
 
 def _profile_directories(settings: Settings, env: dict[str, str]) -> tuple[Path, Path, Path]:

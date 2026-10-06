@@ -2,13 +2,9 @@
 
 from __future__ import annotations
 
-import logging
 from pathlib import Path
 
 from nexus_agent.engine import accounts
-
-logger = logging.getLogger(__name__)
-
 
 MCP_SERVER_NAME = "nexus"
 

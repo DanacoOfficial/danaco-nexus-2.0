@@ -15,14 +15,11 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import logging
 import os
 import shutil
 import sys
 import tempfile
 from pathlib import Path
-
-logger = logging.getLogger(__name__)
 
 SOCKET_NAME = "mcp.sock"
 PASSTHROUGHS_NAME = "most-mcp.mjs"

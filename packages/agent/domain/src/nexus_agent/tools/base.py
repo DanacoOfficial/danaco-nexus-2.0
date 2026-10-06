@@ -9,7 +9,6 @@ narzędzie nigdy nie przyjmuje ścieżek z zewnątrz.
 from __future__ import annotations
 
 import io
-import logging
 import os
 import shutil
 import signal
@@ -27,8 +26,6 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from nexus_agent.config import Settings
 from nexus_agent.db import ADMIN_OWNER
-
-logger = logging.getLogger(__name__)
 
 PREVIEW_MAX_SIDE = 1280
 PREVIEW_MAX_IMAGES = 6

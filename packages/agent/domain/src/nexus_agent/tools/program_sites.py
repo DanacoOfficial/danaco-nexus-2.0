@@ -51,7 +51,7 @@ def _account_project(ctx: ToolContext, name: str, directory: Path) -> Path:
 
 
 def _site_from_directory(
-    ctx: ToolContext, address: str, directory: Path, przed: dict[str, str], command: str, code: int
+    ctx: ToolContext, address: str, directory: Path, before: dict[str, str], command: str, code: int
 ) -> dict[str, Any]:
     """Zmiany programu w ``strona/`` wracają do szkicu przez magazyn stron.
 
@@ -60,13 +60,13 @@ def _site_from_directory(
     wersja strony, więc każdą zmianę programu cofa jedno przywrócenie wersji.
     """
     root = directory / SITE_DIRECTORY
-    po: dict[str, Path] = {}
+    after: dict[str, Path] = {}
     if root.is_dir():
         for path in _regular_files(root):
-            po[path.relative_to(root).as_posix()] = path
-    new = sorted(path for path in po if path not in przed)
-    changed = sorted(path for path in po if path in przed and _digest(po[path]) != przed[path])
-    deleted = sorted(path for path in przed if path not in po)
+            after[path.relative_to(root).as_posix()] = path
+    new = sorted(path for path in after if path not in before)
+    changed = sorted(path for path in after if path in before and _digest(after[path]) != before[path])
+    deleted = sorted(path for path in before if path not in after)
     result: dict[str, Any] = {
         "adres": address,
         "nowe": new,
@@ -87,7 +87,7 @@ def _site_from_directory(
     result["wersja_przed"] = store.snapshot(address, f"przed zmianami programu {command}")["id"]
     for path in [*changed, *new]:
         try:
-            store.write_bytes(address, path, po[path].read_bytes())
+            store.write_bytes(address, path, after[path].read_bytes())
             result["zapisane"].append(path)
         except SiteError as error:
             result["pominiete"].append({"plik": path, "powod": str(error)})

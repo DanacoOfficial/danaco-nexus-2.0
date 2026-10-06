@@ -36,12 +36,12 @@ async def position(database: Database, run: Run) -> int | None:
     if run.status != "queued":
         return None
     async with database.session() as session:
-        przed = await session.scalar(
+        before = await session.scalar(
             select(func.count())
             .select_from(Run)
             .where(Run.status == "queued", Run.created_at < run.created_at, Run.id != run.id)
         )
-    return int(przed or 0) + 1
+    return int(before or 0) + 1
 
 
 def _percentyl(values: list[float], share: float) -> float:

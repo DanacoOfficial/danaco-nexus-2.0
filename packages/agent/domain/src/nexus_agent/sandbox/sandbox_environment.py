@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import os
 import re
 import shutil
@@ -19,8 +18,6 @@ from nexus_agent.sandbox.bwrap_constants import (
     SIZE_MARKER,
     TO_WRITE,
 )
-
-logger = logging.getLogger(__name__)
 
 
 def base_environment(extra: dict[str, str] | None = None, *, home: str = "") -> dict[str, str]:

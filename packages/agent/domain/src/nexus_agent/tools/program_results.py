@@ -64,7 +64,7 @@ def _regular_files(directory: Path) -> list[Path]:
     return sorted(files)
 
 
-def _results(directory: Path, przed: dict[str, tuple[int, int]], patterns: list[str]) -> list[Path]:
+def _results(directory: Path, before: dict[str, tuple[int, int]], patterns: list[str]) -> list[Path]:
     """Pliki nowe i zmienione przez program, zawężone wzorcami.
 
     Pliki strony (``strona/``) wracają do szkicu strony, a nie do rozmowy; projekt modułu Kod
@@ -80,7 +80,7 @@ def _results(directory: Path, przed: dict[str, tuple[int, int]], patterns: list[
         if path.name.startswith(":memory:"):
             continue
         description = path.lstat()
-        if przed.get(relative) == (description.st_size, description.st_mtime_ns):
+        if before.get(relative) == (description.st_size, description.st_mtime_ns):
             continue
         if patterns and not any(
             fnmatch.fnmatch(path.name, w) or fnmatch.fnmatch(relative, w) for w in patterns

@@ -33,7 +33,6 @@ ograniczają dodatkowo reguły CLI.
 
 from __future__ import annotations
 
-import logging
 import os
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -55,9 +54,6 @@ from nexus_agent.sandbox.sandbox_environment import base_environment
 
 if TYPE_CHECKING:
     from nexus_agent.sandbox.network_proxy import Join
-
-
-logger = logging.getLogger(__name__)
 
 
 def bwrap_environment() -> dict[str, str]:

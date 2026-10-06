@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-import logging
 import re
 from pathlib import Path
 
 from nexus_agent.programs.paths import program_path
-
-logger = logging.getLogger(__name__)
-
 
 # Katalogi systemowe montowane tylko do odczytu. ``/etc`` wchodzi wyłącznie wykazem ``ETC_DOZWOLONE``.
 SYSTEM_RO = ("/usr",)

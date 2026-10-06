@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import functools
 import io
-import logging
 import numbers
 import os
 from dataclasses import dataclass
@@ -28,8 +27,6 @@ from reportlab.pdfgen import canvas
 
 from nexus_agent.ocr.models import OcrPageResult
 from nexus_agent.programs.paths import program_path
-
-logger = logging.getLogger(__name__)
 
 TEXT_LAYER_FONT_NAME = "OcrTextLayer"
 MIN_DIGITAL_TEXT_CHARS = 50

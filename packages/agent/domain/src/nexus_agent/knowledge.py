@@ -6,7 +6,6 @@ ONNX Runtime), więc treść dokumentów nie opuszcza serwera.
 
 from __future__ import annotations
 
-import logging
 import re
 import threading
 import uuid
@@ -17,8 +16,6 @@ from typing import Any
 from qdrant_client import QdrantClient, models
 
 from nexus_agent.config import get_settings
-
-logger = logging.getLogger(__name__)
 
 CHUNK_CHARS = 1200
 CHUNK_OVERLAP = 200

@@ -3,15 +3,12 @@
 from __future__ import annotations
 
 import contextlib
-import logging
 import os
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
 from nexus_agent.sandbox.bwrap_constants import CHROME, CHROME_VARIABLES, SDK_WRITE
-
-logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)

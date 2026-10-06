@@ -285,7 +285,7 @@ def mcp_config(
     ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
     pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``NEXUS_TRIAL_ACCOUNT=1``
     mówi narzędziom, że konto jest kontem próbnym (gość) — runner ustala to raz na przebieg.
-    ``NEXUS_PROJECT_DIRECTORY`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie ``srodowisko``
+    ``NEXUS_PROJECT_DIRECTORY`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie ``environment``
     przesyła go do maszyny strefy i tam zwraca wyniki.
     """
     root = code_root()
@@ -323,7 +323,7 @@ def mcp_environment(
     ustawione na „1” oznacza konto próbne (gościa). Wartość dziedziczona z procesu serwera nie
     może podnieść uprawnień, więc bez gościa zmienna jest zawsze usuwana.
     """
-    srodowisko = {
+    environment = {
         **os.environ,
         **bwrap_secrets.secrets_for_mcp_process(),
         "NEXUS_RUN_ID": str(run_id),
@@ -331,14 +331,14 @@ def mcp_environment(
         "NEXUS_OWNER_ID": str(owner_id),
     }
     if guest:
-        srodowisko["NEXUS_TRIAL_ACCOUNT"] = "1"
+        environment["NEXUS_TRIAL_ACCOUNT"] = "1"
     else:
-        srodowisko.pop("NEXUS_TRIAL_ACCOUNT", None)
+        environment.pop("NEXUS_TRIAL_ACCOUNT", None)
     # Katalog projektu podaje wyłącznie runner (sesja Kod); odziedziczonej wartości nie ma.
-    srodowisko.pop(PROJECT_DIRECTORY_VARIABLE, None)
+    environment.pop(PROJECT_DIRECTORY_VARIABLE, None)
     if project is not None:
-        srodowisko[PROJECT_DIRECTORY_VARIABLE] = str(project)
-    return srodowisko
+        environment[PROJECT_DIRECTORY_VARIABLE] = str(project)
+    return environment
 
 
 def session_tools(settings: Settings, options: RunOptions) -> list[str]:

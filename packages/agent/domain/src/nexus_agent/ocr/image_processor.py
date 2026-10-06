@@ -8,7 +8,6 @@ dzięki której współrzędne tekstu wracają do układu strony.
 
 from __future__ import annotations
 
-import logging
 import math
 from dataclasses import dataclass
 from typing import Protocol
@@ -17,8 +16,6 @@ import cv2
 import numpy as np
 
 from nexus_agent.ocr.options import PreprocessingSettings
-
-logger = logging.getLogger(__name__)
 
 ANALYSIS_WIDTH = 1200
 MAX_SKEW_DEGREES = 10.0

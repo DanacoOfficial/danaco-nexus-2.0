@@ -171,7 +171,7 @@ async def test_cancel_kills_cli_process_group(tmp_path: Path, monkeypatch: pytes
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "hang"
     )
-    przed = set(asyncio.all_tasks())
+    before = set(asyncio.all_tasks())
     task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
     for _ in range(100):
         if any(event.type == "text.delta" for event in await events(database, run_id)):
@@ -189,7 +189,7 @@ async def test_cancel_kills_cli_process_group(tmp_path: Path, monkeypatch: pytes
     # transakcję. Niezebrane zadanie potrafiło zawiesić zamykanie pętli — a że pętlę
     # zamyka fikstura pytest-asyncio zaraz po teście, wieszało to cały przebieg testów
     # i bramkę wydania. Sprawdzamy więc nie tylko wynik biegu, ale i to, co po nim zostało.
-    remaining = [pending_task for pending_task in asyncio.all_tasks() - przed if not pending_task.done()]
+    remaining = [pending_task for pending_task in asyncio.all_tasks() - before if not pending_task.done()]
     assert remaining == [], f"bieg zostawił niedokończone zadania: {remaining}"
 
 
@@ -199,7 +199,7 @@ async def test_run_deleted_from_database_stops_cli(tmp_path: Path, monkeypatch: 
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "hang"
     )
-    przed = set(asyncio.all_tasks())
+    before = set(asyncio.all_tasks())
     task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
     for _ in range(100):
         if any(event.type == "text.delta" for event in await events(database, run_id)):
@@ -211,7 +211,7 @@ async def test_run_deleted_from_database_stops_cli(tmp_path: Path, monkeypatch: 
     await asyncio.wait_for(task, 30)
     async with database.session() as session:
         assert await session.get(Run, run_id) is None
-    remaining = [pending_task for pending_task in asyncio.all_tasks() - przed if not pending_task.done()]
+    remaining = [pending_task for pending_task in asyncio.all_tasks() - before if not pending_task.done()]
     assert remaining == [], f"bieg zostawił niedokończone zadania: {remaining}"
 
 
