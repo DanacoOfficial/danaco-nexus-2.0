@@ -15,6 +15,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `fonts/` | pakiet `@nexus/design-fonts` (kroje woff2, `fonts.css`) | krok `design.05` | tak |
 | `styles/` | pakiet `@nexus/design-styles` (CSS komponentów na tokenach `--nx-*`) | krok `design.06` | tak |
 | `react/` | pakiet `@nexus/design-react` (komponenty React 19) | krok `design.06` | tak |
+| `lit/` | pakiet `@nexus/design-lit` (elementy `nx-*` na Lit 3, wariant `webui` dla Chromium) | krok `design.07` | tak |
 | `icons/` | pakiet `@nexus/design-icons` (ikony SVG, sprite, komponenty React i Lit) | krok `design.05` | tak |
 | `design-brand/` | pakiet `@nexus/design-brand` (znaki, generator zasobów, manifest) | krok `design.09` | tak |
 

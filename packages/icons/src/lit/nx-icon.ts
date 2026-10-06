@@ -1,8 +1,39 @@
-import { css, LitElement, nothing, svg, type TemplateResult } from "lit";
-import { unsafeSVG } from "lit/directives/unsafe-svg.js";
+import { css, LitElement, nothing } from "lit";
 import { iconNodes } from "../generated/icon-nodes.ts";
 import { isIconName } from "../names.ts";
-import { renderNodes } from "../svg.ts";
+import type { IconNode } from "../svg.ts";
+
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+function svgElement(tag: string, attributes: Readonly<Record<string, string>>): SVGElement {
+  const element = document.createElementNS(SVG_NAMESPACE, tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, value);
+  }
+  return element;
+}
+
+/**
+ * Ikona jako węzły DOM zamiast szablonu `svg`: ten sam kod działa z Lit z Chromium
+ * (`//resources/lit/v3_0/lit.rollup.js`), który nie eksportuje `svg` ani dyrektyw.
+ */
+function buildIcon(nodes: readonly IconNode[], size: number, label: string): SVGElement {
+  const labelled = label !== "";
+  const root = svgElement("svg", {
+    width: String(size),
+    height: String(size),
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    focusable: "false",
+    ...(labelled ? { role: "img", "aria-label": label } : { "aria-hidden": "true" }),
+  });
+  root.append(...nodes.map(([tag, attributes]) => svgElement(tag, attributes)));
+  return root;
+}
 
 export class NxIcon extends LitElement {
   static override styles = css`
@@ -30,25 +61,10 @@ export class NxIcon extends LitElement {
     this.label = "";
   }
 
-  override render(): TemplateResult | typeof nothing {
+  override render(): SVGElement | typeof nothing {
     if (!isIconName(this.name)) {
       return nothing;
     }
-    const labelled = this.label !== "";
-    return svg`<svg
-      xmlns="http://www.w3.org/2000/svg"
-      width=${this.size}
-      height=${this.size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      focusable="false"
-      role=${labelled ? "img" : nothing}
-      aria-label=${labelled ? this.label : nothing}
-      aria-hidden=${labelled ? nothing : "true"}
-    >${unsafeSVG(renderNodes(iconNodes[this.name]))}</svg>`;
+    return buildIcon(iconNodes[this.name], this.size, this.label);
   }
 }

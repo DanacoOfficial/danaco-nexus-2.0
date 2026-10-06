@@ -6,6 +6,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    rollupOptions: { input: { main: "index.html", react: "react.html", auth: "auth.html" } },
+    rollupOptions: {
+      input: { main: "index.html", react: "react.html", lit: "lit.html", auth: "auth.html" },
+    },
   },
 });

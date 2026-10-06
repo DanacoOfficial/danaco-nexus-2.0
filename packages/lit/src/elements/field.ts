@@ -1,0 +1,54 @@
+import { type TemplateResult } from "lit";
+import { renderField } from "../base/field.ts";
+import { defineElement, NxElement } from "../base/nx-element.ts";
+
+/** Oprawa dowolnej kontrolki: etykieta, opis i błąd; kontrolka w treści, `control-id` to jej `id`. */
+export class NxField extends NxElement {
+  static override properties = {
+    controlId: { type: String, attribute: "control-id" },
+    label: { type: String },
+    hideLabel: { type: Boolean, attribute: "hide-label" },
+    optional: { type: Boolean },
+    description: { type: String },
+    error: { type: String },
+    width: { type: String },
+  };
+
+  declare controlId: string;
+  declare label: string;
+  declare hideLabel: boolean;
+  declare optional: boolean;
+  declare description: string;
+  declare error: string;
+  declare width: "full" | "auto";
+
+  constructor() {
+    super();
+    this.controlId = "";
+    this.label = "";
+    this.hideLabel = false;
+    this.optional = false;
+    this.description = "";
+    this.error = "";
+    this.width = "full";
+  }
+
+  override render(): TemplateResult {
+    const aside = this.hasSlotted("label-aside") ? this.slotted("label-aside") : undefined;
+    return renderField(
+      {
+        id: this.controlId,
+        label: this.label,
+        hideLabel: this.hideLabel,
+        optional: this.optional,
+        description: this.description,
+        error: this.error,
+        labelAside: aside,
+        width: this.width,
+      },
+      this.slotted(),
+    );
+  }
+}
+
+defineElement("nx-field", NxField);

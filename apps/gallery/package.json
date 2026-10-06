@@ -16,10 +16,12 @@
   },
   "dependencies": {
     "@nexus/design-fonts": "workspace:*",
+    "@nexus/design-lit": "workspace:*",
     "@nexus/design-react": "workspace:*",
     "@nexus/design-styles": "workspace:*",
     "@nexus/design-tailwind": "workspace:*",
     "@nexus/design-tokens": "workspace:*",
+    "lit": "^3.3.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tailwindcss": "4.3.3"

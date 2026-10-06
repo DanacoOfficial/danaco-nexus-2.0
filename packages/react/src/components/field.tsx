@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { IconStatusError } from "@nexus/design-icons/react";
+import { describedBy } from "@nexus/design-styles";
 import { cx, type BaseProps } from "../types.ts";
 
 export interface FieldProps extends BaseProps {
@@ -18,21 +19,7 @@ export interface FieldProps extends BaseProps {
   children: ReactNode;
 }
 
-/** Wartość `aria-describedby` dla kontrolki opisanej przez `Field`. */
-export function describedBy(
-  id: string,
-  description?: string,
-  error?: string,
-  extra?: string,
-): string | undefined {
-  const parts = [
-    description ? `${id}-description` : null,
-    error ? `${id}-error` : null,
-    extra ?? null,
-  ];
-  const joined = parts.filter(Boolean).join(" ");
-  return joined || undefined;
-}
+export { describedBy };
 
 /** Oprawa pola formularza: etykieta, znacznik „opcjonalne”, opis i komunikat błędu. */
 export function Field({

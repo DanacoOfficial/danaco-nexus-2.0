@@ -8,6 +8,7 @@ import {
   IconStatusWarning,
   IconStop,
 } from "@nexus/design-icons/react";
+import { formatClock } from "@nexus/design-styles";
 import { cx, type BaseProps } from "../types.ts";
 import { Badge } from "./badge.tsx";
 import { Button, IconButton } from "./button.tsx";
@@ -57,14 +58,8 @@ export interface AgentStatusProps extends BaseProps {
 }
 
 const MS_PER_SECOND = 1000;
-const SECONDS_PER_MINUTE = 60;
 
-/** Czas w formacie mm:ss. */
-export function formatClock(ms: number): string {
-  const seconds = Math.max(0, Math.floor(ms / MS_PER_SECOND));
-  const minutes = String(Math.floor(seconds / SECONDS_PER_MINUTE)).padStart(2, "0");
-  return `${minutes}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, "0")}`;
-}
+export { formatClock };
 
 function useElapsed(run: AgentRun): number {
   const [now, setNow] = useState(() => Date.now());

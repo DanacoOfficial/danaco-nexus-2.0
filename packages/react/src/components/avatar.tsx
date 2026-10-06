@@ -1,3 +1,4 @@
+import { initialsOf } from "@nexus/design-styles";
 import { cx, type BaseProps } from "../types.ts";
 
 export interface AvatarProps extends BaseProps {
@@ -8,17 +9,7 @@ export interface AvatarProps extends BaseProps {
   size?: "sm" | "md" | "lg";
 }
 
-const MAX_INITIALS = 2;
-
-/** Inicjały z pierwszych liter kolejnych słów nazwy (maks. dwie). */
-export function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, MAX_INITIALS)
-    .map((word) => Array.from(word)[0]?.toLocaleUpperCase() ?? "")
-    .join("");
-}
+export { initialsOf };
 
 export function Avatar({ name, src, size = "md", className, ...rest }: AvatarProps) {
   return (
