@@ -1,0 +1,502 @@
+{
+  "wersja": 2,
+  "obszary": [
+    { "kod": "tozsamosc", "nazwa": "Tożsamość", "kolejnosc": 1 },
+    { "kod": "komunikacja", "nazwa": "Komunikacja", "kolejnosc": 2 },
+    { "kod": "internet", "nazwa": "Internet", "kolejnosc": 3 },
+    { "kod": "dane", "nazwa": "Dane", "kolejnosc": 4 },
+    { "kod": "organizacja", "nazwa": "Organizacja", "kolejnosc": 5 },
+    { "kod": "bezpieczenstwo", "nazwa": "Bezpieczeństwo", "kolejnosc": 6 },
+    { "kod": "finanse", "nazwa": "Finanse", "kolejnosc": 7 },
+    { "kod": "spolecznosc", "nazwa": "Społeczność", "kolejnosc": 8 },
+    { "kod": "wyszukiwanie", "nazwa": "Wyszukiwanie", "kolejnosc": 9 },
+    { "kod": "zdjecia", "nazwa": "Zdjęcia", "kolejnosc": 10 }
+  ],
+  "strony": {
+    "glowna": {
+      "naglowek": "Jedno konto na całą codzienną pracę z komputerem i telefonem",
+      "opis": "Po założeniu konta Nexus Home dostajesz pocztę, przeglądarkę, kalendarz, kontakty, hasła, rozmowy i wyszukiwarkę. Wszystko w jednym miejscu, na jednym loginie.",
+      "wezwanie": "Załóż konto",
+      "konto": {
+        "naglowek": "Co dostajesz po założeniu konta",
+        "opis": "Nexus Home jest początkiem wszystkiego. Tu zakładasz konto, zabezpieczasz je i stąd przechodzisz do każdej aplikacji.",
+        "punkty": [
+          { "tytul": "Jedno logowanie", "opis": "Jedno hasło i jedno zabezpieczenie konta otwierają każdą aplikację Nexus, bez ponownego logowania." },
+          { "tytul": "Panel startowy", "opis": "Wszystkie aplikacje na jednym ekranie, z przełącznikiem dostępnym w każdej z nich." },
+          { "tytul": "Ustawienia w jednym miejscu", "opis": "Motyw, język, strefa czasowa i aplikacja startowa obowiązują wszędzie." },
+          { "tytul": "Bezpieczeństwo konta", "opis": "Weryfikacja dwuetapowa, klucze dostępu i lista urządzeń, które możesz w każdej chwili wylogować." },
+          { "tytul": "Twoje dane są Twoje", "opis": "Pobierzesz wszystkie dane konta albo usuniesz konto bezpośrednio w Nexus Home." }
+        ]
+      },
+      "aplikacje": {
+        "naglowek": "Dziesięć aplikacji w dziesięciu obszarach",
+        "opis": "Od poczty po zdjęcia: każda aplikacja robi jedno zadanie i dobrze współpracuje z pozostałymi."
+      },
+      "polaczone": {
+        "naglowek": "Aplikacje, które działają razem",
+        "opis": "Nie musisz niczego łączyć ani przenosić. Dane z jednej aplikacji są pod ręką w drugiej, a decyzja, co jest widoczne, należy do Ciebie.",
+        "punkty": [
+          { "tytul": "Jedno konto", "opis": "Ta sama tożsamość w poczcie, kalendarzu, rozmowach i przeglądarce." },
+          { "tytul": "Jedna synchronizacja", "opis": "Zakładki, hasła, kontakty i wydarzenia są takie same na każdym Twoim urządzeniu." },
+          { "tytul": "Jedno miejsce na dane", "opis": "Pliki, zdjęcia i bilety trafiają do jednego dysku, a załączniki pocztowe możesz zapisać w Nexus Cloud." },
+          { "tytul": "Jedno wyszukiwanie", "opis": "Nexus Search przeszukuje pocztę, pliki, kontakty, wydarzenia, notatki i rozmowy jednym zapytaniem." }
+        ]
+      },
+      "premium": {
+        "naglowek": "Nexus Premium: jeden Agent Nexus we wszystkich aplikacjach",
+        "opis": "Premium to nie większa skrzynka, tylko jeden asystent z jedną pamięcią, jednym kontekstem i jedną historią, który pracuje w każdej aplikacji."
+      },
+      "cennik": {
+        "naglowek": "Zacznij za darmo",
+        "opis": "Nexus Home i dziesięć aplikacji nie kosztują nic. Aktualne plany z miejscem na pliki i zdjęcia znajdziesz w cenniku."
+      },
+      "pobieranie": {
+        "naglowek": "Na komputerze i w przeglądarce",
+        "opis": "Aplikacje Nexus otwierają się w przeglądarce. Nexus One, własną przeglądarkę ekosystemu, pobierzesz na Linuxa i Windowsa."
+      },
+      "pytania": [
+        {
+          "pytanie": "Czy konto Nexus Home jest darmowe?",
+          "odpowiedz": "Tak. Nexus Home i dziesięć aplikacji działają bez opłat. Nexus Cloud i Nexus Photos potrzebują miejsca na pliki, które daje plan Personal Standard. Aktualne ceny są w cenniku."
+        },
+        {
+          "pytanie": "Czy do każdej aplikacji muszę zakładać osobne konto?",
+          "odpowiedz": "Nie. Jedno konto Nexus Home otwiera wszystkie aplikacje, a przełączasz się między nimi z panelu startowego."
+        },
+        {
+          "pytanie": "Na jakich urządzeniach mogę korzystać z Nexus?",
+          "odpowiedz": "Aplikacje działają w przeglądarce na komputerze i telefonie. Przeglądarkę Nexus One zainstalujesz na Linuxie i Windowsie."
+        },
+        {
+          "pytanie": "Czy mogę zabrać swoje dane i odejść?",
+          "odpowiedz": "Tak. W Nexus Home pobierzesz dane konta oraz usuniesz konto razem z danymi aplikacji."
+        },
+        {
+          "pytanie": "Czy Nexus Password widzi moje hasła?",
+          "odpowiedz": "Nie. Hasła są szyfrowane Twoją frazą synchronizacji i odszyfrowywane tylko w Twojej przeglądarce."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus: jedno konto, dziesięć aplikacji",
+        "opis": "Poczta, przeglądarka, kalendarz, kontakty, hasła, czat i wyszukiwarka na jednym koncie Nexus Home. Załóż konto za darmo i zacznij."
+      }
+    },
+    "aplikacje": {
+      "naglowek": "Aplikacje Nexus",
+      "opis": "Dziesięć aplikacji dostępnych po założeniu konta Nexus Home, pogrupowanych według tego, do czego ich używasz.",
+      "wezwanie": "Załóż konto i zacznij",
+      "seo": {
+        "tytul": "Aplikacje Nexus: poczta, przeglądarka, pliki",
+        "opis": "Poznaj dziesięć aplikacji, z których korzystasz na jednym koncie: poczta, przeglądarka, pliki, zdjęcia, kalendarz, hasła, czat i wyszukiwarka."
+      }
+    }
+  },
+  "home": {
+    "id": "home",
+    "rodzaj": "fundament",
+    "obszar": "tozsamosc",
+    "haslo": "Twoje konto i punkt startowy każdej aplikacji Nexus",
+    "opis": "Nexus Home to konto, z którego zaczyna się cała reszta. Logujesz się raz, widzisz wszystkie aplikacje na jednym panelu i w jednym miejscu zarządzasz profilem, ustawieniami, urządzeniami i bezpieczeństwem.",
+    "funkcje": [
+      { "tytul": "Rejestracja i logowanie", "opis": "Zakładasz konto raz i używasz go we wszystkich aplikacjach Nexus, także w przeglądarce Nexus One.", "ikona": "user" },
+      { "tytul": "Panel startowy", "opis": "Kafle wszystkich aplikacji na jednym ekranie oraz przełącznik aplikacji dostępny z każdego miejsca.", "ikona": "grid" },
+      { "tytul": "Profil i ustawienia wspólne", "opis": "Motyw jasny, ciemny lub systemowy, język, strefa czasowa i aplikacja startowa ustawiasz raz dla wszystkich aplikacji.", "ikona": "settings" },
+      { "tytul": "Bezpieczeństwo konta", "opis": "Weryfikacja dwuetapowa, klucze dostępu i kody odzyskiwania chronią konto, a lista urządzeń pozwala je wylogować.", "ikona": "shield" },
+      { "tytul": "Plan i płatności", "opis": "Sprawdzasz swój plan, zmieniasz go i zarządzasz płatnościami bez opuszczania konta.", "ikona": "credit-card" },
+      { "tytul": "Dane pod Twoją kontrolą", "opis": "Pobierasz dane konta i aplikacji albo usuwasz konto razem z danymi. Usunięcie wymaga ponownego potwierdzenia tożsamości.", "ikona": "download" }
+    ],
+    "polaczenia": [
+      { "z": "one", "opis": "Logowanie do przeglądarki Nexus One to logowanie kontem Nexus Home, a synchronizacja działa na tym samym koncie." },
+      { "z": "wallet", "opis": "Plan, faktury i metody płatności zobaczysz w Nexus Wallet, a zmienisz je w Nexus Home." },
+      { "z": "search", "opis": "Pole wyszukiwania w pasku każdej aplikacji prowadzi do Nexus Search." }
+    ],
+    "platformy": ["web"],
+    "stan": "dostepna",
+    "pytania": [
+      {
+        "pytanie": "Czym różni się Nexus Home od pozostałych aplikacji?",
+        "odpowiedz": "Nexus Home jest kontem i panelem startowym. Nie przechowuje poczty ani plików, tylko łączy aplikacje i pilnuje, żeby Twoje konto było bezpieczne."
+      },
+      {
+        "pytanie": "Czy mogę usunąć konto?",
+        "odpowiedz": "Tak. Usuwasz je w Nexus Home po ponownym potwierdzeniu tożsamości, a dane aplikacji są usuwane razem z kontem."
+      }
+    ],
+    "seo": {
+      "tytul": "Nexus Home: konto i panel startowy",
+      "opis": "Nexus Home to jedno konto dla wszystkich aplikacji Nexus: panel startowy, ustawienia, urządzenia, bezpieczeństwo konta i płatności."
+    },
+    "kolejnosc": 1
+  },
+  "aplikacje": [
+    {
+      "id": "mail",
+      "rodzaj": "free",
+      "obszar": "komunikacja",
+      "haslo": "Własny adres e-mail @nexus.mail.pl w przeglądarce i w programie pocztowym",
+      "opis": "Nexus Mail daje Ci skrzynkę z adresem @nexus.mail.pl. Czytasz i piszesz wiadomości w przeglądarce albo w ulubionym programie pocztowym, a nowa poczta pojawia się od razu.",
+      "funkcje": [
+        { "tytul": "Własny adres", "opis": "Wybierasz adres @nexus.mail.pl i od razu widzisz, czy jest wolny.", "ikona": "mail" },
+        { "tytul": "Wygodna poczta w przeglądarce", "opis": "Wątki, wyszukiwanie z operatorami, podpisy, odpowiedź automatyczna i skróty klawiszowe.", "ikona": "inbox" },
+        { "tytul": "Cofnięcie i planowanie wysyłki", "opis": "Cofniesz wiadomość tuż po wysłaniu albo zaplanujesz ją na później.", "ikona": "clock" },
+        { "tytul": "Bezpieczny czytnik", "opis": "Wiadomości HTML otwierają się w bezpiecznym widoku, a obrazy zewnętrzne ładują się przez serwer, więc nadawca nie pozna Twojego adresu IP.", "ikona": "shield" },
+        { "tytul": "Programy pocztowe", "opis": "Skonfigurujesz skrzynkę w Thunderbirdzie, Apple Mail i innych programach przez IMAP i SMTP, z hasłami aplikacji.", "ikona": "link" },
+        { "tytul": "Reguły i praca bez sieci", "opis": "Reguły porządkują pocztę za Ciebie, a ostatnie wiadomości przeczytasz także bez połączenia.", "ikona": "filter" }
+      ],
+      "polaczenia": [
+        { "z": "contacts", "opis": "Podpowiada adresatów z Twojej książki adresowej i z ostatnio używanych." },
+        { "z": "calendar", "opis": "Zaproszenia na spotkania wysyłasz z kalendarza, a odpowiedzi trafiają do skrzynki." },
+        { "z": "cloud", "opis": "Całą korespondencję możesz wyeksportować do pliku albo zapisać w Nexus Cloud." }
+      ],
+      "limityFree": ["pocztaMb", "skrzynki", "wysylkaDziennie"],
+      "punktyPremium": [
+        { "tytul": "Streszczenie wątku", "opis": "Agent Nexus streszcza długą korespondencję, żebyś nie musiał czytać całego wątku." },
+        { "tytul": "Pomoc w pisaniu", "opis": "Agent Nexus podpowiada treść odpowiedzi i poprawia styl wiadomości, zanim ją wyślesz." },
+        { "tytul": "Działania na wiadomościach", "opis": "Agent Nexus porządkuje, odpowiada i przygotowuje zadania na podstawie wybranych wiadomości." }
+      ],
+      "platformy": ["web"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Czy mogę korzystać z Nexus Mail w innym programie pocztowym?",
+          "odpowiedz": "Tak. Skrzynkę dodasz do programu obsługującego IMAP i SMTP, na przykład Thunderbirda. Logujesz się hasłem aplikacji, które utworzysz w ustawieniach."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus Mail: skrzynka @nexus.mail.pl",
+        "opis": "Nexus Mail to własny adres @nexus.mail.pl, wygodny webmail, bezpieczny czytnik i dostęp z programów pocztowych. Dostępny z kontem Nexus Home."
+      },
+      "kolejnosc": 1
+    },
+    {
+      "id": "one",
+      "rodzaj": "free",
+      "obszar": "internet",
+      "haslo": "Przeglądarka z synchronizacją, która zna Twoje konto",
+      "opis": "Nexus One to przeglądarka ekosystemu Nexus na Linuxa i Windowsa. Logujesz się kontem Nexus Home, a zakładki, hasła i otwarte karty czekają na każdym urządzeniu.",
+      "funkcje": [
+        { "tytul": "Logowanie kontem Nexus", "opis": "Konto Nexus Home otwiera przeglądarkę i włącza synchronizację bez dodatkowej rejestracji.", "ikona": "user" },
+        { "tytul": "Synchronizacja", "opis": "Zakładki, hasła, ustawienia, grupy kart, lista czytelnicza i otwarte karty są takie same na wszystkich urządzeniach.", "ikona": "refresh" },
+        { "tytul": "Szyfrowanie frazą", "opis": "Synchronizowane hasła i inne poufne dane szyfrujesz własną frazą, której serwer nie zna.", "ikona": "lock" },
+        { "tytul": "Strona startowa ekosystemu", "opis": "Nowa karta pokazuje przełącznik aplikacji, pole Nexus Search, powiadomienia oraz najbliższe wydarzenia z kalendarza.", "ikona": "grid" },
+        { "tytul": "Notatki w panelu bocznym", "opis": "Notatki z Nexus Calendar masz pod ręką obok otwartej strony.", "ikona": "note" },
+        { "tytul": "Profile i ochrona przed złośliwymi stronami", "opis": "Osobne profile prywatne, firmowe i rodzinne oraz stale aktualizowana lista niebezpiecznych stron.", "ikona": "shield" }
+      ],
+      "polaczenia": [
+        { "z": "password", "opis": "Hasła zapisane w przeglądarce widzisz i porządkujesz w Nexus Password." },
+        { "z": "calendar", "opis": "Notatki i najbliższe wydarzenia pokazują się na stronie startowej i w panelu bocznym." },
+        { "z": "search", "opis": "Pole wyszukiwania na nowej karcie łączy wyniki lokalne z Nexus Search." },
+        { "z": "cloud", "opis": "Pobrane pliki i kopię profilu możesz zapisywać w Nexus Cloud." }
+      ],
+      "limityFree": ["urzadzenia"],
+      "punktyPremium": [
+        { "tytul": "Zapytaj Nexus na nowej karcie", "opis": "Z poziomu nowej karty zadajesz pytania Agentowi Nexus bez przechodzenia do innej aplikacji." },
+        { "tytul": "Agent Nexus w panelu bocznym", "opis": "Agent Nexus pracuje obok otwartej strony i pomaga w tym, co właśnie czytasz." }
+      ],
+      "platformy": ["linux", "windows"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Czy muszę mieć konto, żeby używać Nexus One?",
+          "odpowiedz": "Przeglądarka działa także bez logowania. Konto Nexus Home włącza synchronizację zakładek, haseł i kart między urządzeniami."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus One: przeglądarka z synchronizacją",
+        "opis": "Nexus One to przeglądarka na Linuxa i Windowsa z logowaniem kontem Nexus Home, synchronizacją szyfrowaną frazą i startową stroną ekosystemu."
+      },
+      "kolejnosc": 2
+    },
+    {
+      "id": "cloud",
+      "rodzaj": "free",
+      "obszar": "dane",
+      "haslo": "Twoje pliki dostępne z przeglądarki, komputera i telefonu",
+      "opis": "Nexus Cloud to dysk na pliki z kosza, wersjami i udostępnianiem. Miejsce na pliki daje plan Personal Standard albo wyższy, a dyski udostępnione przez inne konta otwierasz od razu.",
+      "funkcje": [
+        { "tytul": "Pliki i foldery", "opis": "Przeglądasz, przenosisz, kopiujesz i pobierasz pliki, a zaznaczone elementy pobierzesz jako jedną paczkę ZIP.", "ikona": "folder" },
+        { "tytul": "Przesyłanie dużych plików", "opis": "Duże pliki przesyłają się kawałkami i wznawiają po przerwaniu połączenia, także na telefonie.", "ikona": "upload" },
+        { "tytul": "Kosz i wersje", "opis": "Usunięte pliki przywrócisz z kosza, a poprzednie wersje pliku obejrzysz i przywrócisz.", "ikona": "history" },
+        { "tytul": "Udostępnianie", "opis": "Wysyłasz link z hasłem i datą wygaśnięcia albo udostępniasz folder innemu kontu Nexus do odczytu lub edycji.", "ikona": "share" },
+        { "tytul": "Dostęp z komputera", "opis": "Pliki zsynchronizujesz z komputerem przez WebDAV, na przykład w Nexus One albo aplikacji Nextcloud.", "ikona": "monitor" },
+        { "tytul": "Skan antywirusowy", "opis": "Każdy zapisany plik jest sprawdzany pod kątem złośliwego oprogramowania.", "ikona": "shield" }
+      ],
+      "polaczenia": [
+        { "z": "photos", "opis": "Oryginały zdjęć leżą w Nexus Cloud i korzystają z tego samego miejsca." },
+        { "z": "mail", "opis": "Skrzynkę możesz wyeksportować do plików w Nexus Cloud." },
+        { "z": "wallet", "opis": "Bilety w formacie PDF z Nexus Wallet zapisują się w folderze Wallet." },
+        { "z": "chat", "opis": "Załącznik otrzymany w rozmowie zapiszesz w swoim dysku." }
+      ],
+      "limityFree": ["przestrzenMb"],
+      "punktyPremium": [
+        { "tytul": "Działania na plikach", "opis": "Agent Nexus przeszukuje wskazane pliki, odpowiada na pytania o ich treść i zapisuje wyniki pracy w Twoim dysku." }
+      ],
+      "platformy": ["web"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Ile miejsca na pliki daje konto bezpłatne?",
+          "odpowiedz": "Konto bezpłatne nie ma miejsca na własne pliki. Miejsce daje plan Personal Standard i wyższe, a dyski udostępnione Ci przez inne osoby otwierasz bez opłat. Szczegóły są w cenniku."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus Cloud: pliki w jednym miejscu",
+        "opis": "Nexus Cloud to dysk z wersjami plików, kosz, udostępnianie linkiem i dostęp przez WebDAV. Miejsce na pliki daje plan Personal Standard."
+      },
+      "kolejnosc": 3
+    },
+    {
+      "id": "photos",
+      "rodzaj": "free",
+      "obszar": "zdjecia",
+      "haslo": "Zdjęcia i filmy uporządkowane według daty i albumów",
+      "opis": "Nexus Photos to galeria zdjęć i filmów z osią czasu, albumami i udostępnianiem. Zdjęcia zapisują się w Nexus Cloud, więc potrzebujesz planu Personal Standard albo wyższego.",
+      "funkcje": [
+        { "tytul": "Oś czasu", "opis": "Wszystkie zdjęcia i filmy ułożone według daty wykonania, z grupowaniem na dni, miesiące i lata.", "ikona": "calendar" },
+        { "tytul": "Albumy", "opis": "Tworzysz albumy, wybierasz okładkę, dodajesz zdjęcia i ustawiasz ich kolejność.", "ikona": "image" },
+        { "tytul": "Ulubione i ukryte", "opis": "Ulubione zdjęcia znajdziesz od razu, a te, których nie chcesz oglądać na osi czasu, ukryjesz.", "ikona": "star" },
+        { "tytul": "Podgląd i informacje", "opis": "Miniatury, zdjęcia w formacie HEIC z telefonu, filmy oraz dane o aparacie, dacie i miejscu wykonania.", "ikona": "eye" },
+        { "tytul": "Udostępnianie bez lokalizacji", "opis": "Wysyłasz link do albumu lub zdjęcia z hasłem i datą wygaśnięcia. Informacja o miejscu wykonania zawsze jest z niego usuwana.", "ikona": "share" },
+        { "tytul": "Przesyłanie z telefonu", "opis": "Zdjęcia z telefonu przesyłasz przez przeglądarkę prosto do swojego folderu.", "ikona": "upload" }
+      ],
+      "polaczenia": [
+        { "z": "cloud", "opis": "Oryginały zdjęć leżą w Nexus Cloud, a miejsce na nie jest wspólne z plikami." },
+        { "z": "search", "opis": "Zdjęcia znajdziesz po nazwie, dacie, aparacie i miejscu wykonania." }
+      ],
+      "limityFree": ["przestrzenMb"],
+      "punktyPremium": [
+        { "tytul": "Rozpoznawanie zawartości", "opis": "Agent Nexus rozpoznaje na zdjęciach sceny, przedmioty i tekst oraz pomaga wyszukiwać zdjęcia po tym, co na nich widać." }
+      ],
+      "platformy": ["web"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Czy z udostępnionego zdjęcia znika lokalizacja?",
+          "odpowiedz": "Tak. Dane o miejscu wykonania, także nazwa miejscowości, są usuwane z każdego udostępnianego zdjęcia."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus Photos: galeria zdjęć i filmów",
+        "opis": "Nexus Photos to galeria z osią czasu, albumami, ulubionymi i udostępnianiem bez lokalizacji. Zdjęcia zapisują się w Nexus Cloud."
+      },
+      "kolejnosc": 4
+    },
+    {
+      "id": "calendar",
+      "rodzaj": "free",
+      "obszar": "organizacja",
+      "haslo": "Kalendarz, zadania i notatki w jednym miejscu",
+      "opis": "Nexus Calendar łączy kalendarze, listy zadań i notatki. Planujesz spotkania, zapraszasz innych i synchronizujesz wszystko z telefonem oraz z programami na komputerze.",
+      "funkcje": [
+        { "tytul": "Kalendarze i widoki", "opis": "Wiele kalendarzy w różnych kolorach, widok dnia, tygodnia, miesiąca i agenda, wydarzenia powtarzalne oraz strefy czasowe.", "ikona": "calendar" },
+        { "tytul": "Zaproszenia", "opis": "Zapraszasz osoby z Nexus i spoza niego, a odpowiedzi „przyjmuję”, „odrzucam” i „może” wracają do kalendarza.", "ikona": "mail" },
+        { "tytul": "Udostępnianie i wolne terminy", "opis": "Udostępniasz kalendarz innym kontom, publikujesz go do odczytu i sprawdzasz, kiedy ktoś jest wolny.", "ikona": "share" },
+        { "tytul": "Zadania", "opis": "Listy zadań z terminami i stanami, które synchronizują się z telefonem.", "ikona": "check" },
+        { "tytul": "Notatki", "opis": "Notatki w formacie Markdown z folderami, dostępne także w panelu bocznym Nexus One.", "ikona": "note" },
+        { "tytul": "Przypomnienia i synchronizacja", "opis": "Przypomnienia docierają jako powiadomienia, a kalendarz działa z Thunderbirdem, Apple Kalendarzem i DAVx5 przez CalDAV.", "ikona": "bell" }
+      ],
+      "polaczenia": [
+        { "z": "contacts", "opis": "Uczestników spotkań wybierasz z książki adresowej." },
+        { "z": "mail", "opis": "Zaproszenia do osób bez konta wysyła Nexus Mail." },
+        { "z": "one", "opis": "Najbliższe wydarzenia i notatki widzisz na nowej karcie i w panelu bocznym przeglądarki." }
+      ],
+      "limityFree": ["kalendarze"],
+      "punktyPremium": [
+        { "tytul": "Działania na wydarzeniach", "opis": "Agent Nexus planuje, przesuwa i porządkuje wydarzenia na Twoje polecenie." }
+      ],
+      "platformy": ["web"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Czy mogę zobaczyć kalendarz w telefonie?",
+          "odpowiedz": "Tak. Kalendarz i zadania synchronizują się przez CalDAV z Apple Kalendarzem, DAVx5 na Androidzie i programami na komputerze."
+        },
+        {
+          "pytanie": "Gdzie jest Nexus Notes?",
+          "odpowiedz": "Notatki są częścią Nexus Calendar. Znajdziesz je w tej samej aplikacji i w panelu bocznym przeglądarki Nexus One."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus Calendar: kalendarz, zadania, notatki",
+        "opis": "Nexus Calendar to kalendarze, zadania i notatki z zaproszeniami, udostępnianiem i synchronizacją CalDAV. Dostępny z kontem Nexus Home."
+      },
+      "kolejnosc": 5
+    },
+    {
+      "id": "contacts",
+      "rodzaj": "free",
+      "obszar": "organizacja",
+      "haslo": "Jedna książka adresowa dla poczty, kalendarza i rozmów",
+      "opis": "Nexus Contacts to Twoja książka adresowa. Zapisujesz w niej osoby i grupy, importujesz kontakty z innych usług, a podpowiedzi z niej pojawiają się w poczcie, kalendarzu i czacie.",
+      "funkcje": [
+        { "tytul": "Karty kontaktów", "opis": "Imię i nazwisko, adresy e-mail, telefony, firma, adresy, daty, notatka i zdjęcie.", "ikona": "user" },
+        { "tytul": "Książki adresowe i grupy", "opis": "Kilka książek adresowych oraz grupy, na przykład rodzina albo zespół.", "ikona": "users" },
+        { "tytul": "Import i eksport", "opis": "Wczytujesz kontakty z plików vCard i CSV, na przykład z Google Kontakty czy Outlooka, i eksportujesz je z powrotem.", "ikona": "download" },
+        { "tytul": "Łączenie duplikatów", "opis": "Aplikacja znajduje karty z tym samym adresem lub numerem, a Ty wybierasz, które pola zachować.", "ikona": "merge" },
+        { "tytul": "Synchronizacja", "opis": "Kontakty synchronizują się z telefonem i programami na komputerze przez CardDAV.", "ikona": "refresh" }
+      ],
+      "polaczenia": [
+        { "z": "mail", "opis": "Adresatów wiadomości wybierasz z podpowiedzi." },
+        { "z": "calendar", "opis": "Uczestników wydarzeń dodajesz z książki adresowej." },
+        { "z": "chat", "opis": "Rozmowę zaczynasz z osobą, którą masz w kontaktach." }
+      ],
+      "limityFree": ["kontakty"],
+      "platformy": ["web"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Czy mogę przenieść kontakty z innej usługi?",
+          "odpowiedz": "Tak. Nexus Contacts wczytuje pliki vCard (.vcf) oraz CSV z Google Kontakty i Outlooka."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus Contacts: książka adresowa",
+        "opis": "Nexus Contacts to książka adresowa z grupami, importem vCard i CSV, łączeniem duplikatów i synchronizacją CardDAV z telefonem."
+      },
+      "kolejnosc": 6
+    },
+    {
+      "id": "password",
+      "rodzaj": "free",
+      "obszar": "bezpieczenstwo",
+      "haslo": "Menedżer haseł, który nie zna Twoich haseł",
+      "opis": "Nexus Password przechowuje hasła, notatki do haseł i klucze dostępu do serwisów zewnętrznych. Wszystko jest szyfrowane Twoją frazą i odszyfrowywane wyłącznie w Twojej przeglądarce.",
+      "funkcje": [
+        { "tytul": "Sejf zaszyfrowany Twoją frazą", "opis": "Hasła synchronizują się między Nexus One i aplikacją w przeglądarce. Serwer nie zna frazy.", "ikona": "lock" },
+        { "tytul": "Generator haseł", "opis": "Tworzysz silne hasła i frazy w przeglądarce, bez wysyłania ich na serwer.", "ikona": "key" },
+        { "tytul": "Kontrola haseł", "opis": "Aplikacja wskazuje hasła słabe, powtórzone i stare. Analiza odbywa się u Ciebie.", "ikona": "check" },
+        { "tytul": "Sprawdzanie wycieków", "opis": "Sprawdzasz, czy hasło pojawiło się w wycieku, wysyłając tylko krótki fragment jego skrótu.", "ikona": "shield" },
+        { "tytul": "Import i eksport", "opis": "Wczytujesz hasła z Chrome, Bitwardena i 1Password oraz eksportujesz je do pliku. Plik jest przetwarzany tylko w przeglądarce.", "ikona": "download" },
+        { "tytul": "Kod odzyskiwania", "opis": "Kod odzyskiwania pozwala wrócić do sejfu po utracie frazy, a serwer go nie zna.", "ikona": "life-buoy" }
+      ],
+      "polaczenia": [
+        { "z": "one", "opis": "Przeglądarka Nexus One uzupełnia hasła automatycznie i korzysta z tego samego sejfu." }
+      ],
+      "limityFree": [],
+      "punktyPremium": [
+        { "tytul": "Wyjaśnienie wyników kontroli", "opis": "Agent Nexus tłumaczy, dlaczego hasło jest słabe, i podpowiada kolejność poprawek. Haseł nie widzi." }
+      ],
+      "platformy": ["web"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Co się stanie, jeśli zapomnę frazy?",
+          "odpowiedz": "Fraza nie jest znana serwerowi, więc nie da się jej odtworzyć. Możesz wrócić do sejfu za pomocą kodu odzyskiwania, który zapisujesz przy konfiguracji."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus Password: menedżer haseł",
+        "opis": "Nexus Password to sejf haseł i kluczy dostępu szyfrowany Twoją frazą, z generatorem, kontrolą słabych haseł i sprawdzaniem wycieków."
+      },
+      "kolejnosc": 7
+    },
+    {
+      "id": "wallet",
+      "rodzaj": "free",
+      "obszar": "finanse",
+      "haslo": "Plan, faktury i przepustki w jednym miejscu",
+      "opis": "Nexus Wallet pokazuje Twój plan, faktury i metody płatności oraz przechowuje karty lojalnościowe, kupony i bilety z kodem do okazania w telefonie.",
+      "funkcje": [
+        { "tytul": "Plan i subskrypcja", "opis": "Widzisz nazwę planu, okres rozliczeniowy, stan subskrypcji i datę następnego odnowienia.", "ikona": "credit-card" },
+        { "tytul": "Faktury", "opis": "Lista faktur ze szczegółami, pobieraniem w PDF i możliwością opłacenia otwartej faktury.", "ikona": "file" },
+        { "tytul": "Metody płatności", "opis": "Podgląd domyślnej karty z ostatnimi cyframi i datą ważności. Zmianę karty wykonasz w Nexus Home.", "ikona": "wallet" },
+        { "tytul": "Karty lojalnościowe i kupony", "opis": "Zapisujesz karty klubowe, kupony i bilety, a kod kreskowy albo QR pokazujesz w telefonie.", "ikona": "ticket" },
+        { "tytul": "Bilety w PDF", "opis": "Plik z biletem zostaje w Twoim dysku, a przypomnienie przypomni Ci o wydarzeniu i końcu ważności.", "ikona": "bell" },
+        { "tytul": "Dodawanie przez zdjęcie lub plik", "opis": "Kod odczytujesz ze zdjęcia, z pliku obrazu albo z pliku w formacie pkpass, a w ostateczności wpisujesz go ręcznie.", "ikona": "camera" }
+      ],
+      "polaczenia": [
+        { "z": "home", "opis": "Zmiany planu i płatności wykonujesz w Nexus Home, a Wallet pokazuje ich skutki." },
+        { "z": "cloud", "opis": "Bilety w formacie PDF zapisują się w folderze Wallet w Nexus Cloud." }
+      ],
+      "limityFree": ["przepustki", "biletyMb"],
+      "platformy": ["web"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Czy Nexus Wallet jest portfelem do płacenia?",
+          "odpowiedz": "Nie. Wallet nie przechowuje kart płatniczych ani pieniędzy. Pokazuje plan i faktury oraz przechowuje karty lojalnościowe, kupony i bilety."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus Wallet: plan, faktury, przepustki",
+        "opis": "Nexus Wallet pokazuje plan, faktury i płatności, a także przechowuje karty lojalnościowe, kupony i bilety z kodami QR i kreskowymi."
+      },
+      "kolejnosc": 8
+    },
+    {
+      "id": "chat",
+      "rodzaj": "free",
+      "obszar": "spolecznosc",
+      "haslo": "Rozmowy i grupy z innymi użytkownikami Nexus",
+      "opis": "Nexus Chat to komunikator tekstowy między kontami Nexus. Rozmawiasz jeden na jeden i w grupach, przesyłasz pliki i decydujesz, czy ktoś widzi, że jesteś dostępny.",
+      "funkcje": [
+        { "tytul": "Rozmowy jeden na jeden", "opis": "Piszesz do osoby znalezionej po adresie albo z Nexus Contacts. Nieznajomy najpierw wysyła prośbę o rozmowę.", "ikona": "chat" },
+        { "tytul": "Grupy", "opis": "Grupy z rolami właściciela, administratora i członka.", "ikona": "users" },
+        { "tytul": "Pliki w rozmowie", "opis": "Plik przesłany w rozmowie czeka na odbiorców do siedmiu dni i nie zajmuje miejsca w chmurze. Odbiorca zapisuje go na urządzeniu albo w Nexus Cloud.", "ikona": "paperclip" },
+        { "tytul": "Potwierdzenia i obecność", "opis": "Potwierdzenia odczytu i status „dostępny” możesz wyłączyć. Wtedy też nie widzisz ich u innych.", "ikona": "eye" },
+        { "tytul": "Powiadomienia", "opis": "Wyciszasz wybrane rozmowy i wybierasz, czy dostajesz wszystkie powiadomienia, tylko wzmianki, czy żadnych.", "ikona": "bell" }
+      ],
+      "polaczenia": [
+        { "z": "contacts", "opis": "Rozmowę zaczynasz z osobą z książki adresowej." },
+        { "z": "search", "opis": "Rozmowy przeszukujesz razem z pocztą, plikami i wydarzeniami." },
+        { "z": "cloud", "opis": "Otrzymany plik możesz zapisać w swoim dysku." }
+      ],
+      "limityFree": ["czlonkowieGrupy", "plikCzatMb"],
+      "platformy": ["web"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Czy mogę rozmawiać z osobami spoza Nexus?",
+          "odpowiedz": "Nie. Nexus Chat służy do rozmów między kontami Nexus. Do osób spoza Nexus napiszesz wiadomość e-mail w Nexus Mail."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus Chat: rozmowy i grupy",
+        "opis": "Nexus Chat to komunikator między kontami Nexus: rozmowy, grupy, pliki, potwierdzenia odczytu i powiadomienia ustawiane według Twoich potrzeb."
+      },
+      "kolejnosc": 9
+    },
+    {
+      "id": "search",
+      "rodzaj": "free",
+      "obszar": "wyszukiwanie",
+      "haslo": "Jedno pole, w którym znajdziesz wszystko, co masz w Nexus",
+      "opis": "Nexus Search przeszukuje Twoje dane we wszystkich aplikacjach jednym zapytaniem, a w osobnej zakładce także sieć. Wynik otwiera się od razu w aplikacji, z której pochodzi.",
+      "funkcje": [
+        { "tytul": "Wszystkie Twoje dane", "opis": "Poczta, pliki, zdjęcia, kontakty, wydarzenia, zadania, notatki i rozmowy w jednych wynikach.", "ikona": "search" },
+        { "tytul": "Filtry i podpowiedzi", "opis": "Zawężasz wyniki według aplikacji, daty, osoby i rodzaju, a podpowiedzi pojawiają się w trakcie pisania.", "ikona": "filter" },
+        { "tytul": "Wyszukiwanie w sieci", "opis": "Zakładka „Sieć” na stronie wyników i wyszukiwarka Nexus Search w przeglądarce Nexus One.", "ikona": "globe" },
+        { "tytul": "Ustawienia i pomoc", "opis": "Wpisz „zmień hasło” albo „urządzenia”, a od razu przejdziesz do właściwego ustawienia.", "ikona": "settings" },
+        { "tytul": "Pole w każdej aplikacji", "opis": "Wyszukiwarka jest w pasku każdej aplikacji Nexus, więc nie musisz wracać do osobnej strony.", "ikona": "grid" }
+      ],
+      "polaczenia": [
+        { "z": "mail", "opis": "Wiadomości e-mail są w wynikach razem z innymi danymi." },
+        { "z": "one", "opis": "Pole wyszukiwania na nowej karcie przeglądarki łączy wyniki lokalne z Nexus Search." },
+        { "z": "cloud", "opis": "Pliki z dysku znajdujesz po nazwie i po treści." }
+      ],
+      "limityFree": ["wyszukiwaniaDziennie"],
+      "punktyPremium": [
+        { "tytul": "Działania na wynikach", "opis": "Agent Nexus wykonuje polecenia na znalezionych elementach, a wyniki łączy z wyszukiwaniem po znaczeniu w Nexus Memory." }
+      ],
+      "platformy": ["web"],
+      "stan": "dostepna",
+      "pytania": [
+        {
+          "pytanie": "Czy Nexus Search przeszukuje moją historię przeglądania?",
+          "odpowiedz": "Tylko wtedy, gdy włączysz zgodę „Historia w Nexus Search”. Domyślnie jest wyłączona, a historia przeglądania jest przeszukiwana lokalnie w przeglądarce."
+        }
+      ],
+      "seo": {
+        "tytul": "Nexus Search: wyszukiwarka Twoich danych",
+        "opis": "Nexus Search to jedno wyszukiwanie w poczcie, plikach, kontaktach, wydarzeniach, notatkach i rozmowach oraz w sieci. Z kontem Nexus Home."
+      },
+      "kolejnosc": 10
+    }
+  ],
+  "premium": {
+    "naglowek": "Nexus Premium: jeden Agent Nexus we wszystkich aplikacjach",
+    "opis": "Agent Nexus to jeden asystent z jedną pamięcią, jednym kontekstem i jedną historią, który pracuje w każdej aplikacji.",
+    "agent": "agent",
+    "uslugi": []
+  }
+}

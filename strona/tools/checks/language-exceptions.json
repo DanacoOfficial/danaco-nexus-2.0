@@ -1,0 +1,103 @@
+{
+  "skipped_rules": [
+    {
+      "rule": "BRAK_KROPKI",
+      "reason": "Etykiety, nagłówki i hasła nie kończą się kropką; reguła zakłada zdania."
+    },
+    {
+      "rule": "KROPKA_W_CUDZYSLOWIE",
+      "reason": "Decyzja redakcji: nagłówki bez kropek; reguła dotyczy konwencji pisowni zdań w cudzysłowie."
+    },
+    {
+      "rule": "ZDANIA_ZLOZONE",
+      "reason": "Reguła stylistyczna (długość zdania) fałszywa dla wyliczeń w kartach."
+    }
+  ],
+  "words": [
+    {
+      "word": "1Password",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "@nexus",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "Bitwardena",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "Calendar",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "Contacts",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "DAVx5",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "HEIC",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "IMAP",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "Password",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "QR",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "Search",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "Wallet",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "pkpass",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "vcf",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "CalDAV",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "CardDAV",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "WebDAV",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    },
+    {
+      "word": "vCard",
+      "reason": "Nazwa produktu, protokołu, formatu lub programu spoza słownika."
+    }
+  ],
+  "accepted_matches": [
+    {
+      "rule": "PREP_CASUS",
+      "fragment": "Nexus",
+      "reason": "Nazwa marki Nexus jest nieodmienna; reguła błędnie wymaga odmiany."
+    },
+    {
+      "rule": "UZYWAC_CO",
+      "fragment": "Nexus",
+      "context": "używać Nexus One",
+      "reason": "Nazwa przeglądarki Nexus One jest nieodmienna."
+    }
+  ]
+}

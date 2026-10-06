@@ -1,0 +1,15 @@
+{
+  "name": "nexus-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:data-schema": "node tools/checks/data-schema.mjs",
+    "check:registry": "node tools/checks/registry.mjs",
+    "check:free-without-ai": "node tools/checks/free-without-ai.mjs",
+    "check:language": "node tools/checks/language.mjs",
+    "check:content": "pnpm run check:data-schema && pnpm run check:registry && pnpm run check:free-without-ai && pnpm run check:language"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0"
+  }
+}
