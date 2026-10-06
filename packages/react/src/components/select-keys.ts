@@ -1,0 +1,59 @@
+import type { KeyboardEvent } from "react";
+import type { SelectOption } from "./select.tsx";
+
+export interface KeyContext {
+  open: boolean;
+  disabled: boolean;
+  options: readonly SelectOption<string>[];
+  active: number;
+  setOpen: (open: boolean) => void;
+  setActive: (index: number) => void;
+  choose: (index: number) => void;
+  focusTrigger: () => void;
+}
+
+function openOnKey(event: KeyboardEvent, ctx: KeyContext, activating: boolean): void {
+  if (activating || event.key === "ArrowDown") {
+    event.preventDefault();
+    ctx.setOpen(true);
+  }
+}
+
+function stepActive(event: KeyboardEvent, ctx: KeyContext): void {
+  event.preventDefault();
+  const enabled = ctx.options.flatMap((option, index) => (option.disabled ? [] : [index]));
+  const delta = event.key === "ArrowDown" ? 1 : -1;
+  const position = enabled.indexOf(ctx.active);
+  ctx.setActive(enabled[(position + delta + enabled.length) % enabled.length] ?? ctx.active);
+}
+
+function jumpToLetter(event: KeyboardEvent, ctx: KeyContext): void {
+  const letter = event.key.toLowerCase();
+  const found = ctx.options.findIndex(
+    (o) => !o.disabled && o.label.toLowerCase().startsWith(letter),
+  );
+  if (found >= 0) ctx.setActive(found);
+}
+
+function handleOpenKey(event: KeyboardEvent, ctx: KeyContext, activating: boolean): void {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    stepActive(event, ctx);
+  } else if (activating) {
+    event.preventDefault();
+    ctx.choose(ctx.active);
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    ctx.setOpen(false);
+    ctx.focusTrigger();
+  } else if (event.key.length === 1) {
+    jumpToLetter(event, ctx);
+  }
+}
+
+/** Obsługa klawiatury listy: strzałki, Enter, Spacja, Esc oraz przejście do pozycji po pierwszej literze. */
+export function handleSelectKey(event: KeyboardEvent, ctx: KeyContext): void {
+  if (ctx.disabled) return;
+  const activating = event.key === "Enter" || event.key === " ";
+  if (ctx.open) handleOpenKey(event, ctx, activating);
+  else openOnKey(event, ctx, activating);
+}

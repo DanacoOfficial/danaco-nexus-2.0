@@ -50,6 +50,37 @@ function guardClick(inert: boolean, onClick: ClickHandler) {
 
 const BUTTON_CLASSES = "nx-button nx-focusable nx-pressable nx-transition";
 
+function keyshortcutsOf(shortcut: Shortcut | undefined): string | undefined {
+  return shortcut ? ariaKeyshortcuts(shortcut) : undefined;
+}
+
+function stateAttributes(disabled: boolean, loading: boolean, softDisabled: boolean) {
+  return {
+    disabled: disabled && !softDisabled ? true : undefined,
+    "aria-disabled": disabled || loading ? true : undefined,
+    "aria-busy": loading ? true : undefined,
+  };
+}
+
+function leadingContent(loading: boolean, iconStart: IconSlot | undefined): ReactNode {
+  if (loading) return <Spinner />;
+  return iconStart ? <span className="nx-button__icon">{iconStart}</span> : null;
+}
+
+function labelContent(
+  loading: boolean,
+  loadingLabel: string | undefined,
+  children: ReactNode,
+): ReactNode {
+  return loading && loadingLabel ? loadingLabel : children;
+}
+
+function shortcutHint(shortcut: Shortcut | undefined, loading: boolean, variant: ButtonVariant) {
+  if (!shortcut || loading) return null;
+  const onAccent = variant !== "secondary" && variant !== "ghost";
+  return <Kbd keys={shortcut} variant={onAccent ? "on-accent" : "default"} />;
+}
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
     variant = "secondary",
@@ -61,7 +92,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     loadingLabel,
     disabled = false,
     disabledReason,
-    fullWidth = false,
+    fullWidth,
     type = "button",
     className,
     children,
@@ -70,8 +101,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
-  const softDisabled = disabled && Boolean(disabledReason);
-  const inert = disabled || loading;
   const button = (
     <button
       ref={ref}
@@ -80,25 +109,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-variant={variant}
       data-size={size}
       data-full-width={fullWidth ? "" : undefined}
-      disabled={disabled && !softDisabled ? true : undefined}
-      aria-disabled={inert ? true : undefined}
-      aria-busy={loading ? true : undefined}
-      aria-keyshortcuts={shortcut ? ariaKeyshortcuts(shortcut) : undefined}
-      onClick={guardClick(inert, onClick)}
+      {...stateAttributes(disabled, loading, Boolean(disabledReason))}
+      aria-keyshortcuts={keyshortcutsOf(shortcut)}
+      onClick={guardClick(disabled || loading, onClick)}
       {...rest}
     >
-      {loading ? (
-        <Spinner />
-      ) : iconStart ? (
-        <span className="nx-button__icon">{iconStart}</span>
-      ) : null}
-      <span>{loading && loadingLabel ? loadingLabel : children}</span>
-      {shortcut && !loading ? (
-        <Kbd
-          keys={shortcut}
-          variant={variant === "secondary" || variant === "ghost" ? "default" : "on-accent"}
-        />
-      ) : null}
+      {leadingContent(loading, iconStart)}
+      <span>{labelContent(loading, loadingLabel, children)}</span>
+      {shortcutHint(shortcut, loading, variant)}
       {iconEnd ? <span className="nx-button__icon">{iconEnd}</span> : null}
     </button>
   );
@@ -119,13 +137,23 @@ export interface IconButtonProps extends Omit<
   hideTooltip?: boolean;
 }
 
+function iconButtonState(pressed: boolean | undefined, disabled: boolean, loading: boolean) {
+  return {
+    "data-pressed": pressed === undefined ? undefined : String(pressed),
+    "aria-pressed": pressed,
+    "aria-busy": loading ? true : undefined,
+    "aria-disabled": disabled || loading ? true : undefined,
+    disabled: disabled || undefined,
+  };
+}
+
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   {
     icon,
     label,
     pressed,
     tooltipSide = "top",
-    hideTooltip = false,
+    hideTooltip,
     variant = "ghost",
     size = "md",
     shortcut,
@@ -149,13 +177,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       )}
       data-variant={variant}
       data-size={size}
-      data-pressed={pressed === undefined ? undefined : String(pressed)}
       aria-label={label}
-      aria-pressed={pressed}
-      aria-busy={loading ? true : undefined}
-      aria-disabled={disabled || loading ? true : undefined}
-      disabled={disabled || undefined}
-      aria-keyshortcuts={shortcut ? ariaKeyshortcuts(shortcut) : undefined}
+      {...iconButtonState(pressed, disabled, loading)}
+      aria-keyshortcuts={keyshortcutsOf(shortcut)}
       {...rest}
     >
       {loading ? <Spinner /> : <span className="nx-icon-button__icon">{icon}</span>}

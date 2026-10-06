@@ -17,6 +17,36 @@ export interface CheckboxProps extends BaseProps {
   describedBy?: string;
 }
 
+function describedByIds(
+  id: string,
+  description: string | undefined,
+  describedBy: string | undefined,
+): string | undefined {
+  const ids = [description ? `${id}-description` : null, describedBy ?? null];
+  return ids.filter(Boolean).join(" ") || undefined;
+}
+
+function glyphOf(checked: boolean | "mixed"): ReactNode {
+  if (checked === "mixed") return <IconMinus size={12} />;
+  return checked ? <IconCheck size={12} /> : null;
+}
+
+interface AriaSource {
+  id: string;
+  label: ReactNode;
+  ariaLabel: string | undefined;
+  error: string | undefined;
+  invalid: boolean;
+}
+
+function ariaOf({ id, label, ariaLabel, error, invalid }: AriaSource) {
+  return {
+    "aria-label": label ? undefined : ariaLabel,
+    "aria-labelledby": label ? `${id}-label` : undefined,
+    "aria-invalid": error || invalid ? true : undefined,
+  };
+}
+
 /** Pole wyboru ze stanem mieszanym (WAI-ARIA `role="checkbox"` na przycisku). */
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox(
   {
@@ -35,10 +65,6 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
   ref,
 ) {
   const id = useId();
-  const described = [description ? `${id}-description` : null, describedBy ?? null]
-    .filter(Boolean)
-    .join(" ");
-  const mixed = checked === "mixed";
   return (
     <div className={cx("nx-checkbox", className)} {...rest}>
       <div className="nx-checkbox__row">
@@ -48,17 +74,15 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
           id={id}
           role="checkbox"
           className="nx-checkbox__box nx-focusable nx-transition nx-touch-target"
-          aria-checked={mixed ? "mixed" : checked}
-          aria-label={label ? undefined : ariaLabel}
-          aria-labelledby={label ? `${id}-label` : undefined}
-          aria-describedby={described || undefined}
-          aria-invalid={error || invalid ? true : undefined}
+          aria-checked={checked}
+          {...ariaOf({ id, label, ariaLabel, error, invalid })}
+          aria-describedby={describedByIds(id, description, describedBy)}
           disabled={disabled || undefined}
           onClick={() => {
             onChange(checked !== true);
           }}
         >
-          {mixed ? <IconMinus size={12} /> : checked ? <IconCheck size={12} /> : null}
+          {glyphOf(checked)}
         </button>
         {label ? (
           <label id={`${id}-label`} htmlFor={id} className="nx-checkbox__label">

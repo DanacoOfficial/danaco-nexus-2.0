@@ -12,6 +12,7 @@ import {
 import { IconCheck, IconChevronDown } from "@nexus/design-icons/react";
 import type { BaseProps, IconSlot } from "../types.ts";
 import { describedBy, Field } from "./field.tsx";
+import { handleSelectKey } from "./select-keys.ts";
 
 export interface SelectOption<V extends string> {
   value: V;
@@ -163,50 +164,6 @@ function SelectListbox<V extends string>({
       ))}
     </ul>
   );
-}
-
-interface KeyContext {
-  open: boolean;
-  disabled: boolean;
-  options: readonly SelectOption<string>[];
-  active: number;
-  setOpen: (open: boolean) => void;
-  setActive: (index: number) => void;
-  choose: (index: number) => void;
-  focusTrigger: () => void;
-}
-
-/** Obsługa klawiatury listy: strzałki, Enter, Spacja, Esc oraz przejście do pozycji po pierwszej literze. */
-function handleSelectKey(event: KeyboardEvent, ctx: KeyContext): void {
-  if (ctx.disabled) return;
-  const activating = event.key === "Enter" || event.key === " ";
-  if (!ctx.open) {
-    if (activating || event.key === "ArrowDown") {
-      event.preventDefault();
-      ctx.setOpen(true);
-    }
-    return;
-  }
-  const enabled = ctx.options.flatMap((option, index) => (option.disabled ? [] : [index]));
-  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-    event.preventDefault();
-    const delta = event.key === "ArrowDown" ? 1 : -1;
-    const position = enabled.indexOf(ctx.active);
-    ctx.setActive(enabled[(position + delta + enabled.length) % enabled.length] ?? ctx.active);
-  } else if (activating) {
-    event.preventDefault();
-    ctx.choose(ctx.active);
-  } else if (event.key === "Escape") {
-    event.preventDefault();
-    ctx.setOpen(false);
-    ctx.focusTrigger();
-  } else if (event.key.length === 1) {
-    const letter = event.key.toLowerCase();
-    const found = ctx.options.findIndex(
-      (o) => !o.disabled && o.label.toLowerCase().startsWith(letter),
-    );
-    if (found >= 0) ctx.setActive(found);
-  }
 }
 
 interface TriggerProps {

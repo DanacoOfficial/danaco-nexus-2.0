@@ -62,6 +62,34 @@ async function conditionalAvailable(): Promise<boolean> {
   return check ? await check.call(PublicKeyCredential) : false;
 }
 
+async function requestAssertion(
+  handlers: PasskeyHandlers,
+  mediation: CredentialMediationRequirement | undefined,
+  signal: AbortSignal,
+): Promise<void> {
+  const options = await handlers.getOptions();
+  const credential = await navigator.credentials.get({
+    publicKey: requestOptionsFromJson(options),
+    ...(mediation ? { mediation } : {}),
+    signal,
+  });
+  if (signal.aborted || !credential) return;
+  await handlers.onAssertion(assertionToJson(credential as PublicKeyCredential));
+}
+
+function handleAssertionError(
+  cause: unknown,
+  aborted: boolean,
+  modal: boolean,
+  handlers: PasskeyHandlers,
+  setFailed: (failed: boolean) => void,
+): void {
+  if (aborted || isAbort(cause)) return;
+  const reason = isCancellation(cause) ? "cancelled" : "failed";
+  if (modal && reason === "failed") setFailed(true);
+  handlers.onError?.({ reason, cause });
+}
+
 interface PasskeyFlow {
   available: boolean;
   busy: boolean;
@@ -86,19 +114,9 @@ function usePasskeyFlow(handlers: PasskeyHandlers, conditional: boolean): Passke
     setBusy(modal);
     if (modal) setFailed(false);
     try {
-      const options = await latest.current.getOptions();
-      const credential = await navigator.credentials.get({
-        publicKey: requestOptionsFromJson(options),
-        ...(mediation ? { mediation } : {}),
-        signal: controller.signal,
-      });
-      if (controller.signal.aborted || !credential) return;
-      await latest.current.onAssertion(assertionToJson(credential as PublicKeyCredential));
+      await requestAssertion(latest.current, mediation, controller.signal);
     } catch (cause) {
-      if (controller.signal.aborted || isAbort(cause)) return;
-      const reason = isCancellation(cause) ? "cancelled" : "failed";
-      if (modal && reason === "failed") setFailed(true);
-      latest.current.onError?.({ reason, cause });
+      handleAssertionError(cause, controller.signal.aborted, modal, latest.current, setFailed);
     } finally {
       if (modal && pending.current === controller) setBusy(false);
     }

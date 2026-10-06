@@ -30,6 +30,41 @@ const DEFAULT_ICON: Record<EmptyStateVariant, IconSlot> = {
   "first-run": <IconAiSparkle size={24} />,
 };
 
+type ActionsProps = Record<
+  "primaryAction" | "secondaryAction" | "aiAction",
+  EmptyStateAction | undefined
+>;
+
+function EmptyStateActions({ primaryAction, secondaryAction, aiAction }: ActionsProps) {
+  return (
+    <div className="nx-empty-state__actions">
+      {primaryAction ? (
+        <Button variant="primary" iconStart={primaryAction.icon} onClick={primaryAction.onSelect}>
+          {primaryAction.label}
+        </Button>
+      ) : null}
+      {secondaryAction ? (
+        <Button
+          variant="secondary"
+          iconStart={secondaryAction.icon}
+          onClick={secondaryAction.onSelect}
+        >
+          {secondaryAction.label}
+        </Button>
+      ) : null}
+      {aiAction ? (
+        <Button
+          variant="ai"
+          iconStart={aiAction.icon ?? <IconAiSparkle size={16} />}
+          onClick={aiAction.onSelect}
+        >
+          {aiAction.label}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 /** Pusty stan zawsze z następnym krokiem. */
 export function EmptyState({
   variant = "empty",
@@ -55,35 +90,11 @@ export function EmptyState({
       <Heading className="nx-empty-state__title">{title}</Heading>
       {description ? <p className="nx-empty-state__description">{description}</p> : null}
       {(primaryAction ?? secondaryAction ?? aiAction) ? (
-        <div className="nx-empty-state__actions">
-          {primaryAction ? (
-            <Button
-              variant="primary"
-              iconStart={primaryAction.icon}
-              onClick={primaryAction.onSelect}
-            >
-              {primaryAction.label}
-            </Button>
-          ) : null}
-          {secondaryAction ? (
-            <Button
-              variant="secondary"
-              iconStart={secondaryAction.icon}
-              onClick={secondaryAction.onSelect}
-            >
-              {secondaryAction.label}
-            </Button>
-          ) : null}
-          {aiAction ? (
-            <Button
-              variant="ai"
-              iconStart={aiAction.icon ?? <IconAiSparkle size={16} />}
-              onClick={aiAction.onSelect}
-            >
-              {aiAction.label}
-            </Button>
-          ) : null}
-        </div>
+        <EmptyStateActions
+          primaryAction={primaryAction}
+          secondaryAction={secondaryAction}
+          aiAction={aiAction}
+        />
       ) : null}
     </div>
   );

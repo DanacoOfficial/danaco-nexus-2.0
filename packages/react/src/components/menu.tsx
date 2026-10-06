@@ -63,6 +63,19 @@ interface ItemRowProps {
   onRun: (item: MenuItemData) => void;
 }
 
+function MenuItemAside({ item }: { item: MenuItemData }) {
+  return (
+    <span className="nx-menu__item-aside">
+      {item.shortcut ? <Kbd keys={item.shortcut} /> : null}
+      {item.checked ? (
+        <span className="nx-menu__check">
+          <IconCheck size={16} />
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 function MenuItemRow({ item, index, active, register, onHover, onRun }: ItemRowProps) {
   const radio = typeof item.checked === "boolean";
   return (
@@ -94,14 +107,7 @@ function MenuItemRow({ item, index, active, register, onHover, onRun }: ItemRowP
             <span className="nx-menu__item-description">{item.description}</span>
           ) : null}
         </span>
-        <span className="nx-menu__item-aside">
-          {item.shortcut ? <Kbd keys={item.shortcut} /> : null}
-          {item.checked ? (
-            <span className="nx-menu__check">
-              <IconCheck size={16} />
-            </span>
-          ) : null}
-        </span>
+        <MenuItemAside item={item} />
       </button>
     </li>
   );
