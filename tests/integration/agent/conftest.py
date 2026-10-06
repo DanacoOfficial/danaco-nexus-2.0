@@ -21,11 +21,11 @@ def pytest_configure(config: pytest.Config) -> None:
     # Blokada ciężkich modeli stoi domyślnie w /dev/shm, wspólna z procesami roboczymi
     # serwera — test nie może czekać w kolejce za prawdziwym zleceniem produkcji.
     os.environ.setdefault(
-        "NEXUS_BLOKADA_MODELI", str(Path(tempfile.gettempdir()) / f"nexus-test-modele-{os.getpid()}.lock")
+        "NEXUS_MODEL_LOCK", str(Path(tempfile.gettempdir()) / f"nexus-test-model-{os.getpid()}.lock")
     )
     # Domyślny occ to prawdziwy skrypt Nextcloud serwera — test nie może zakładać ani
     # usuwać kont w produkcyjnej chmurze. Testy podają własną atrapę occ wprost.
-    os.environ["NEXUS_CHMURA_OCC"] = "/nie-istnieje/occ.sh"
+    os.environ["NEXUS_CLOUD_OCC"] = "/does-not-exist/occ.sh"
 
 
 # Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji
@@ -34,7 +34,7 @@ def pytest_configure(config: pytest.Config) -> None:
 PRODUCTION_ONLY_SETTINGS = (
     "NEXUS_COOKIE_DOMAIN",
     "NEXUS_PUBLIC_URL",
-    "NEXUS_CHMURA_PUBLIC_URL",
+    "NEXUS_CLOUD_PUBLIC_URL",
     "NEXUS_COOKIE_SECURE",
     "NEXUS_VOICE_GOOGLE_KEY_FILE",
     "NEXUS_LOGS_DIR",
@@ -42,9 +42,9 @@ PRODUCTION_ONLY_SETTINGS = (
     "NEXUS_USERS_DIR",
     "NEXUS_WORK_ROOT",
     "NEXUS_CACHE_DIR",
-    "NEXUS_POBIERANIE_DIR",
+    "NEXUS_DOWNLOADS_DIR",
     # /pobierz z klientów wersji (Z53) — test przełącznika włącza go sam.
-    "NEXUS_POBIERANIE_Z_WYDANIA",
+    "NEXUS_DOWNLOADS_FROM_RELEASE",
 )
 
 

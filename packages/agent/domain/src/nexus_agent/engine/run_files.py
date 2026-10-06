@@ -283,9 +283,9 @@ def mcp_config(
     """Konfiguracja serwera MCP narzędzi dla jednego zadania.
 
     ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
-    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``NEXUS_KONTO_PROBNE=1``
+    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``NEXUS_TRIAL_ACCOUNT=1``
     mówi narzędziom, że konto jest kontem próbnym (gość) — runner ustala to raz na przebieg.
-    ``NEXUS_KATALOG_PROJEKTU`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie ``srodowisko``
+    ``NEXUS_PROJECT_DIRECTORY`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie ``srodowisko``
     przesyła go do maszyny strefy i tam zwraca wyniki.
     """
     root = code_root()
@@ -301,7 +301,7 @@ def mcp_config(
                     "NEXUS_RUN_ID": str(run_id),
                     "NEXUS_CONVERSATION_ID": str(conversation_id),
                     "NEXUS_OWNER_ID": str(owner_id),
-                    **({"NEXUS_KONTO_PROBNE": "1"} if guest else {}),
+                    **({"NEXUS_TRIAL_ACCOUNT": "1"} if guest else {}),
                     **({PROJECT_DIRECTORY_VARIABLE: str(project)} if project is not None else {}),
                 },
             }
@@ -319,7 +319,7 @@ def mcp_environment(
     """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
     To środowisko serwera, a nie procesu CLI: narzędzia potrzebują bazy danych i magazynu
-    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują; ``NEXUS_KONTO_PROBNE``
+    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują; ``NEXUS_TRIAL_ACCOUNT``
     ustawione na „1” oznacza konto próbne (gościa). Wartość dziedziczona z procesu serwera nie
     może podnieść uprawnień, więc bez gościa zmienna jest zawsze usuwana.
     """
@@ -331,9 +331,9 @@ def mcp_environment(
         "NEXUS_OWNER_ID": str(owner_id),
     }
     if guest:
-        srodowisko["NEXUS_KONTO_PROBNE"] = "1"
+        srodowisko["NEXUS_TRIAL_ACCOUNT"] = "1"
     else:
-        srodowisko.pop("NEXUS_KONTO_PROBNE", None)
+        srodowisko.pop("NEXUS_TRIAL_ACCOUNT", None)
     # Katalog projektu podaje wyłącznie runner (sesja Kod); odziedziczonej wartości nie ma.
     srodowisko.pop(PROJECT_DIRECTORY_VARIABLE, None)
     if project is not None:

@@ -12,7 +12,7 @@ więc kod klienta nie ma drogi do roota serwera.
 
 Tożsamość zadania (konto i rozmowa) bierze się ze zmiennych serwera MCP ustawionych przez runner,
 nie z argumentów modelu: zadanie nie może podszyć się pod cudzą sesję. Projekt to katalog sesji
-modułu Kod (``NEXUS_KATALOG_PROJEKTU``) albo projekt konta wskazany nazwą. Projekt idzie do maszyny
+modułu Kod (``NEXUS_PROJECT_DIRECTORY``) albo projekt konta wskazany nazwą. Projekt idzie do maszyny
 archiwum tar bez dowiązań; wyniki wracają do ``wyniki-<strefa>/`` w projekcie po sprawdzeniu ścieżek.
 """
 

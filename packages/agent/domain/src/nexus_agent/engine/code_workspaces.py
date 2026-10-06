@@ -42,7 +42,7 @@ class WorkspaceError(ValueError):
 
 #: Zmienna środowiska serwera MCP z katalogiem roboczym sesji modułu Kod. Ustawia ją wyłącznie runner
 #: (``mcp_config``, ``srodowisko_mcp``); narzędzie ``srodowisko`` bierze z niej projekt sesji.
-PROJECT_DIRECTORY_VARIABLE = "NEXUS_KATALOG_PROJEKTU"
+PROJECT_DIRECTORY_VARIABLE = "NEXUS_PROJECT_DIRECTORY"
 
 
 def valid_project_name(name: str) -> bool:

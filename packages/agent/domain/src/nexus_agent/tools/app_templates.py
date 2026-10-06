@@ -39,11 +39,11 @@ from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult
 
 #: Katalog szablonów aplikacji. Ze zmiennej otoczenia, żeby instalacja na innym serwerze
 #: nie wymagała zmiany kodu.
-TEMPLATES = program_path("web", "kit", "apps", override=os.environ.get("NEXUS_SZABLONY_APLIKACJI"))
+TEMPLATES = program_path("web", "kit", "apps", override=os.environ.get("NEXUS_APP_TEMPLATES"))
 #: Kolekcja szablonów otwartych. Część z nich to nie witryny, tylko gotowe aplikacje
 #: (panele, dashboardy) — leżały tam od początku, ale narzędzie ich nie widziało, więc
 #: agent miał do dyspozycji dwa szablony zamiast kilkudziesięciu.
-COLLECTION = program_path("web", "kolekcja", override=os.environ.get("NEXUS_KOLEKCJA_WWW"))
+COLLECTION = program_path("web", "kolekcja", override=os.environ.get("NEXUS_WEB_COLLECTION"))
 #: Po tych określeniach w polu ``charakter`` poznajemy w kolekcji aplikację, a nie witrynę.
 APP_CHARACTER = frozenset({"aplikacja", "panel"})
 TEMPLATE_DESCRIPTION = "danaco-szablon.json"

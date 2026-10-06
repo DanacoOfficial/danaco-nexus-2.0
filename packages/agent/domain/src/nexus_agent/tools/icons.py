@@ -28,7 +28,7 @@ from nexus_agent.tools.base import (
     registry,
 )
 
-ICONS_DIR = program_path("web", "ikony", override=os.environ.get("NEXUS_IKONY_DIR"))
+ICONS_DIR = program_path("web", "ikony", override=os.environ.get("NEXUS_ICONS_DIR"))
 ICONS_INDEX = ICONS_DIR / "indeks-nazw.tsv"
 ICONS_JSON = ICONS_DIR / "iconify" / "node_modules" / "@iconify" / "json" / "json"
 PREVIEW = 1280

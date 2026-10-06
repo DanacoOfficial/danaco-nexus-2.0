@@ -6,7 +6,7 @@ cudzy projekt na serwerze. Te testy sprawdzają, że ograniczenie robi teraz ją
 montowań procesu CLI tamtych katalogów po prostu nie ma.
 
 Bez działającego ``bwrap`` testy są pomijane — poza serwerem to normalne. Na serwerze
-koordynator ustawia ``NEXUS_WYMAGAJ_PIASKOWNICY=1``: wtedy brak piaskownicy jest błędem
+koordynator ustawia ``NEXUS_REQUIRE_SANDBOX=1``: wtedy brak piaskownicy jest błędem
 każdego testu, bo pominięcie przeszłoby po cichu tam, gdzie agent kont klientów odmawia pracy.
 """
 
@@ -157,7 +157,7 @@ def test_server_environment_does_not_enter_sandbox(tmp_path: Path, monkeypatch) 
     poleceniem. Sekretów i tak nie widać — ale adresy, ścieżki i nazwy usług wewnętrznych
     to wyciek, którego nie musi być.
     """
-    monkeypatch.setenv("NEXUS_TAJNE", "sekret-do-wykrycia")
+    monkeypatch.setenv("NEXUS_SECRETS", "sekret-do-wykrycia")
     monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://ktos:haslo@host/baza")
     output = in_sandbox("env", tmp_path)
     assert "sekret-do-wykrycia" not in output
@@ -170,9 +170,9 @@ def test_server_environment_does_not_enter_sandbox(tmp_path: Path, monkeypatch) 
 
 def test_variables_list_builds_environment_from_scratch(monkeypatch) -> None:
     """Wykaz jest dodający, nie odejmujący — nowa zmienna nie przecieka sama z siebie."""
-    monkeypatch.setenv("NEXUS_NOWA_ZMIENNA", "cokolwiek")
+    monkeypatch.setenv("NEXUS_NEW_VARIABLE", "cokolwiek")
     clean = sandbox_environment.base_environment(home="/tmp/dom")
-    assert "NEXUS_NOWA_ZMIENNA" not in clean
+    assert "NEXUS_NEW_VARIABLE" not in clean
     assert clean["HOME"] == "/tmp/dom" and clean["TMPDIR"] == "/tmp/dom"
     assert clean["PATH"]
 
@@ -187,7 +187,7 @@ def test_cli_environment_passes_only_cli_settings() -> None:
             "CLAUDE_CODE_OAUTH_TOKEN": "token",
             "MCP_TIMEOUT": "1000",
             "NEXUS_DATABASE_URL": "postgresql://ktos:haslo@host/baza",
-            "NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK": "/dane/stripe",
+            "NEXUS_PAYMENTS_STRIPE_KEY_FILE": "/dane/stripe",
             "HOME": "/dom",
         }
     )
@@ -230,7 +230,7 @@ API_KEYS = Path("/etc/danaco/klucze")
 
 
 #: Znacznik zmiennej procesu roboczego — nie może się pojawić nigdzie w piaskownicy.
-SERVER_VARIABLE = ("NEXUS_PROBA_W216", "wartosc-serwera-w216")
+SERVER_VARIABLE = ("NEXUS_SERVER_PROBE_VARIABLE", "wartosc-serwera-w216")
 
 
 VIEW_SCRIPT = (

@@ -209,7 +209,7 @@ def test_model_lock_permissions_0644(tmp_path: Path, monkeypatch: pytest.MonkeyP
     from nexus_agent.tools.common import heavy_model
 
     file = tmp_path / "modele.lock"
-    monkeypatch.setenv("NEXUS_BLOKADA_MODELI", str(file))
+    monkeypatch.setenv("NEXUS_MODEL_LOCK", str(file))
     ctx = SimpleNamespace(check_cancelled=lambda: None, progress=lambda _text: None)
     for umask in (0o000, 0o077):
         file.unlink(missing_ok=True)

@@ -31,9 +31,9 @@ from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult
 #: Działy bibliotek i ich katalogi na serwerze. Ścieżki z otoczenia, żeby instalacja na innym
 #: serwerze nie wymagała zmiany kodu.
 SECTIONS: dict[str, Path] = {
-    "grafika": program_path("grafika", override=os.environ.get("NEXUS_ZASOBY_GRAFIKA")),
-    "ruch": program_path("ruch", override=os.environ.get("NEXUS_ZASOBY_RUCH")),
-    "media": program_path("media", override=os.environ.get("NEXUS_ZASOBY_MEDIA")),
+    "grafika": program_path("grafika", override=os.environ.get("NEXUS_ASSETS_GRAPHICS")),
+    "ruch": program_path("ruch", override=os.environ.get("NEXUS_ASSETS_MOTION")),
+    "media": program_path("media", override=os.environ.get("NEXUS_ASSETS_MEDIA")),
 }
 SECTIONS_DESCRIPTIONS = {
     "grafika": "ilustracje SVG, wzory i tekstury teł, gradienty, makiety urządzeń",

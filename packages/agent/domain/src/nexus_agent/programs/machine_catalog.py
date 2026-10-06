@@ -15,7 +15,7 @@ from nexus_agent.programs.catalog import _ENGINE, SKILL_NAME, areas_for_instruct
 #: Wykaz maszyn stref środowisk generowany przez ``zbuduj_indeks.py`` katalogu serwera z konfiguracji
 #: usługi stref, ``WZORZEC-NARZEDZIA.md`` i frontmattera skilli maszyn — jedno źródło prawdy dla sesji
 #: kont serwera (serwer MCP ``danaco-programy``) i dla Nexusa.
-MACHINE = Path(os.environ.get("NEXUS_MASZYNY", "/danaco/programy/katalog/maszyny.json"))
+MACHINE = Path(os.environ.get("NEXUS_MACHINES", "/danaco/programy/katalog/maszyny.json"))
 
 #: Role usługi stref, w których pracuje Nexus (produkcja i przedsionek) — tylko ich limity widzi agent.
 NEXUS_ROLE = {"nexus": "produkcja", "przedsionek": "przedsionek"}

@@ -69,7 +69,7 @@ def test_windowless_browser_does_not_inherit_display(monkeypatch: pytest.MonkeyP
 
 
 @pytest.mark.skipif(
-    not Path(NODE).exists() or os.environ.get("NEXUS_BEZ_SIECI") == "1",
+    not Path(NODE).exists() or os.environ.get("NEXUS_NO_NETWORK") == "1",
     reason="brak Node albo test bez sieci",
 )
 def test_driver_opens_page_and_clicks(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -77,7 +77,7 @@ def test_driver_opens_page_and_clicks(monkeypatch: pytest.MonkeyPatch) -> None:
     # procesów tego użytkownika (inne pliki testów, praca agenta), więc pod równoległym
     # uruchomieniem „na koncie działa już przeglądarka” kończyło test. Luźniejsze limity czasu
     # sterownika – start Chromium i ładowanie strony pod obciążeniem trwają dłużej niż 20 s.
-    monkeypatch.setenv("NEXUS_CZAS_AKCJI_MS", "60000")
+    monkeypatch.setenv("NEXUS_ACTION_TIMEOUT_MS", "60000")
     window = Browser(uuid.uuid4())
     try:
         state = window.command({"action": "open", "address": "https://example.com"})
@@ -181,15 +181,15 @@ def test_runner_passes_guest_flag_to_mcp_server(monkeypatch: pytest.MonkeyPatch,
     from nexus_agent.engine.run_files import mcp_config, mcp_environment
 
     ids = (uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
-    monkeypatch.delenv("NEXUS_KONTO_PROBNE", raising=False)
+    monkeypatch.delenv("NEXUS_TRIAL_ACCOUNT", raising=False)
     usually = next(iter(mcp_config(*ids)["mcpServers"].values()))["env"]
     guest = next(iter(mcp_config(*ids, guest=True)["mcpServers"].values()))["env"]
-    assert "NEXUS_KONTO_PROBNE" not in usually
-    assert guest["NEXUS_KONTO_PROBNE"] == "1"
-    assert mcp_environment(*ids, guest=True)["NEXUS_KONTO_PROBNE"] == "1"
+    assert "NEXUS_TRIAL_ACCOUNT" not in usually
+    assert guest["NEXUS_TRIAL_ACCOUNT"] == "1"
+    assert mcp_environment(*ids, guest=True)["NEXUS_TRIAL_ACCOUNT"] == "1"
     # Wartość odziedziczona z procesu serwera nie może udawać gościa ani go ukrywać.
-    monkeypatch.setenv("NEXUS_KONTO_PROBNE", "1")
-    assert "NEXUS_KONTO_PROBNE" not in mcp_environment(*ids)
+    monkeypatch.setenv("NEXUS_TRIAL_ACCOUNT", "1")
+    assert "NEXUS_TRIAL_ACCOUNT" not in mcp_environment(*ids)
     # Podpowiedź systemowa w poleceniu CLI też zależy od gościa.
     command = build_command(Settings(), tmp_path / "mcp.json", "abc", False, options=RunOptions(guest=True))
     instructions = Path(command[command.index("--system-prompt-file") + 1]).read_text(encoding="utf-8")
@@ -206,7 +206,7 @@ def test_mcp_server_fills_tool_context_with_guest_flag(
 
     monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
     monkeypatch.setenv("NEXUS_OWNER_ID", str(uuid.uuid4()))
-    monkeypatch.setenv("NEXUS_KONTO_PROBNE", value)
+    monkeypatch.setenv("NEXUS_TRIAL_ACCOUNT", value)
     monkeypatch.setenv("NEXUS_WORK_DIR", str(tmp_path / "praca"))
     monkeypatch.delenv("NEXUS_CONVERSATION_ID", raising=False)
     server.get_settings.cache_clear()
