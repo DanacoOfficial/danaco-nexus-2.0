@@ -171,3 +171,20 @@ def test_check_command_returns_0_when_compliant(
     assert capsys.readouterr().out.endswith("OK\n")
     assert qdrant.main(["--root", str(setup.root), "check", "staging", *ports]) == 0
     assert qdrant.main(["--root", str(setup.root), "check", "staging", "--port=staging=1"]) == 1
+
+
+def test_instance_skips_port_taken_by_another_listener(monkeypatch: pytest.MonkeyPatch) -> None:
+    import socket
+
+    import qdrant_helpers
+
+    with socket.socket() as taken:
+        taken.bind(("127.0.0.1", 0))
+        taken.listen()
+        busy = taken.getsockname()[1]
+        ports = iter([busy])
+        real = qdrant_helpers.free_port
+        monkeypatch.setattr(qdrant_helpers, "free_port", lambda: next(ports, None) or real())
+        with qdrant_instance("staging", None) as port:
+            assert port != busy
+            assert request(port, "/")[0] == 200
