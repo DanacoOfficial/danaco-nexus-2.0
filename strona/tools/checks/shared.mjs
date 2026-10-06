@@ -1,18 +1,39 @@
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+/** Korzeń repozytorium; testy wskazują katalog z danymi próbnymi zmienną NEXUS_WEBSITE_ROOT. */
+export const root = process.env.NEXUS_WEBSITE_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export const productsPath = join(root, "apps/web/src/data/products.json");
 export const schemaPath = join(root, "apps/web/src/data/products.schema.json");
-export const appRegistryPath = join(root, "apps/web/inputs/app-registry.json");
+export const inputsDirectory = join(root, "apps/web/inputs");
+export const appRegistryPath = join(inputsDirectory, "app-registry.json");
 
 export function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-/** Zwraca wszystkie napisy z drzewa JSON jako pary (path, text) z pominięciem gałęzi, dla których `skip(path)` jest prawdziwe. */
+/** Wartość opcji wiersza poleceń `--name value`; bez opcji zwraca `fallback`. */
+export function option(name, fallback) {
+  const index = process.argv.indexOf(`--${name}`);
+  return index > 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
+}
+
+/** Katalog zbudowanego wariantu witryny (`--dist`), domyślnie wariant produkcyjny. */
+export const distDirectory = () => resolve(option("dist", join(root, "apps/web/dist/site-production")));
+
+/** Wypisuje błędy kontroli i kończy proces kodem 1, a przy braku błędów wypisuje podsumowanie. */
+export function finish(name, errors, summary) {
+  if (errors.length) {
+    errors.forEach((error) => console.error(`${name}: ${error}`));
+    console.error(`${name}: ${errors.length} błędów`);
+    process.exit(1);
+  }
+  console.log(`${name}: ${summary}`);
+}
+
+/** Wszystkie napisy z drzewa JSON jako pary (path, text) z pominięciem gałęzi, dla których `skip(path)` jest prawdziwe. */
 export function collectStrings(node, path = "", skip = () => false, result = []) {
   if (skip(path)) return result;
   if (typeof node === "string") {

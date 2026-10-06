@@ -1,0 +1,34 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import site from "../data/site.json";
+import seller from "../data/seller.json";
+import { breadcrumbs } from "../lib/seo.js";
+
+const trail = [{ name: "Nexus", path: "/" }, { name: "Kontakt" }];
+---
+<Layout title="Kontakt" description="Napisz do zespołu Nexus albo sprawdź dane spółki, która prowadzi usługę." path="/kontakt" section="contact" jsonLd={[{ "@type": "ContactPage", name: "Kontakt" }, breadcrumbs([{ name: "Nexus", path: "/" }, { name: "Kontakt", path: "/kontakt" }])]}>
+  <section class="hero">
+    <div class="container">
+      <Breadcrumbs items={trail} />
+      <h1 class="title-xl">Kontakt</h1>
+      <p class="lead">Masz pytanie o konto albo aplikację? Napisz do nas, odpowiemy na adres, z którego przyszła wiadomość.</p>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="mail">
+    <div class="container two-columns">
+      <div>
+        <h2 class="title-lg" id="mail">Poczta</h2>
+        <p class="lead"><a class="prose-link" href={`mailto:${site.mail}`}>{site.mail}</a></p>
+      </div>
+      <div>
+        <h2 class="title-lg">Dane spółki</h2>
+        <address class="company lead">
+          {seller.name}<br>
+          {seller.street}, {seller.postalCode} {seller.city}<br>
+          KRS {seller.krs}, NIP {seller.nip}, REGON {seller.regon}
+        </address>
+      </div>
+    </div>
+  </section>
+</Layout>

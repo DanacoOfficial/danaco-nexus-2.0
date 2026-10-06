@@ -1,0 +1,31 @@
+.nav { position: fixed; inset: 0 0 auto; z-index: var(--z-sticky); height: var(--nav-height); background: var(--glass); backdrop-filter: blur(var(--blur-md)); border-bottom: var(--border-width-thin) solid var(--line); }
+.nav__inner { height: 100%; display: flex; align-items: center; gap: var(--space-6); }
+.nav__logo img { height: 24px; width: auto; }
+.nav__links { display: none; gap: var(--space-1); margin-inline-end: auto; }
+.nav__links a { padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill); color: var(--muted); text-decoration: none; font: var(--text-style-label); font-size: var(--font-size-base); }
+.nav__links a:hover { color: var(--fg); }
+.nav__links a[aria-current="page"], .mobile-menu a[aria-current="page"] { color: var(--fg); background: color-mix(in oklab, var(--fg) 8%, transparent); }
+.nav__actions { display: flex; align-items: center; gap: var(--space-3); margin-inline-start: auto; }
+.nav__login { color: var(--muted); text-decoration: none; font: var(--text-style-label); font-size: var(--font-size-base); padding: var(--space-2); }
+.nav__login:hover { color: var(--fg); }
+.nav__toggle { display: inline-flex; align-items: center; justify-content: center; width: var(--control-lg); height: var(--control-lg); border: var(--border-width-thin) solid var(--line-strong); border-radius: var(--radius-pill); background: transparent; cursor: pointer; }
+.mobile-menu { position: absolute; inset: 100% 0 auto; display: grid; gap: var(--space-1); padding: var(--space-4) var(--gutter) var(--space-6); background: var(--app); border-bottom: var(--border-width-thin) solid var(--line); }
+.mobile-menu .button { margin-top: var(--space-2); }
+.mobile-menu a:not(.button) { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); text-decoration: none; font: var(--text-style-label); font-size: var(--font-size-md); }
+@media (min-width: 768px) { .nav__links { display: flex; } .nav__toggle, .mobile-menu { display: none; } .nav__actions { margin-inline-start: 0; } }
+@media (max-width: 479px) { .nav__login, .nav__signup { display: none; } }
+
+.footer { margin-top: var(--section-gap); border-top: var(--border-width-thin) solid var(--line); padding-block: var(--space-12) var(--space-8); background: var(--side); }
+.footer__grid { display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.footer__brand p { margin-top: var(--space-4); color: var(--muted); max-width: 32ch; font: var(--text-style-body); }
+.footer__column h2 { font: var(--text-style-label); text-transform: uppercase; letter-spacing: .08em; color: var(--subtle); margin-bottom: var(--space-3); }
+.footer__column a { display: block; padding: var(--space-1) 0; color: var(--muted); text-decoration: none; font: var(--text-style-body); }
+.footer__column a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: .2em; }
+.footer__bottom { margin-top: var(--space-10); padding-top: var(--space-6); border-top: var(--border-width-thin) solid var(--line); display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); align-items: center; justify-content: space-between; color: var(--subtle); font: var(--text-style-body-sm); }
+.footer__legal { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
+.footer__controls { display: flex; max-width: 100%; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.theme-switch { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: var(--space-1); border: var(--border-width-thin) solid var(--line-strong); border-radius: var(--radius-pill); }
+.theme-switch button, .motion-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 28px; min-width: 28px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: var(--text-style-label); cursor: pointer; }
+.theme-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--fg); }
+.motion-toggle { border: var(--border-width-thin) solid var(--line-strong); }
+.motion-toggle[aria-pressed="true"] { background: var(--accent-soft); color: var(--fg); }

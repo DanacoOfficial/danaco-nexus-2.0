@@ -1,0 +1,40 @@
+---
+import site from "../data/site.json";
+import seller from "../data/seller.json";
+import sitemap from "../data/sitemap.json";
+import Icon from "./Icon.astro";
+
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <img src="/marka/logo/logo-horizontal-on-dark.svg" alt="Nexus" width="152" height="24" data-logo loading="lazy">
+        <p>Jedno konto i dziesięć aplikacji do codziennej pracy na komputerze i telefonie.</p>
+      </div>
+      {sitemap.footer.map((column) => (
+        <nav class="footer__column" aria-label={column.title}>
+          <h2>{column.title}</h2>
+          {column.links.map((link) => <a href={link.path}>{link.label}</a>)}
+        </nav>
+      ))}
+    </div>
+    <div class="footer__bottom">
+      <p class="footer__legal">
+        <span>© {year} {seller.name}</span>
+        <span>KRS {seller.krs}</span>
+        <span>NIP {seller.nip}</span>
+        <span>REGON {seller.regon}</span>
+      </p>
+      <div class="footer__controls">
+        <div class="theme-switch" role="group" aria-label="Motyw">
+          <button type="button" data-theme-mode="dark" aria-pressed="true"><Icon name="theme-dark" />Ciemny</button>
+          <button type="button" data-theme-mode="light" aria-pressed="false"><Icon name="theme-light" />Jasny</button>
+          <button type="button" data-theme-mode="system" aria-pressed="false"><Icon name="theme-system" />Systemowy</button>
+        </div>
+        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">Wycisz animacje</button>
+      </div>
+    </div>
+  </div>
+</footer>

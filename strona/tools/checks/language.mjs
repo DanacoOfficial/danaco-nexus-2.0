@@ -9,7 +9,7 @@ const exceptions = readJson(join(dirname(fileURLToPath(import.meta.url)), "langu
 const LOCAL_RULES = [
   { pattern: /(?<![\p{L}-])[Ss]am(?:a|o|i|e|ego|emu|ym|ej|ą|ych|ymi)?(?![\p{L}-])/u, message: "forma „sam” w tekście dla klienta (decyzja redakcji)", allowedAfter: /\b(?:ten|ta|to|te|tę|tej|tego|tym|tą|tych|taki|takie|jeden|jedno|jak|tak)\s+$/i },
   { pattern: /[Ff]unkcjonalno(?:ść|ści|ścią|ściach|ściami)(?![\p{L}])/u, message: "„funkcjonalności” zamiast nazwy funkcji" },
-  { pattern: /(?<![\p{L}."'\/-])Login(?![\p{L}(:="'])/u, message: "„Login” zamiast „logowanie” albo „nazwa użytkownika”" },
+  { pattern: /(?<![\p{L}."'/-])Login(?![\p{L}(:="'])/u, message: "„Login” zamiast „logowanie” albo „nazwa użytkownika”" },
   { pattern: /—/u, message: "pauza „—” zamiast półpauzy „–” (decyzja redakcji)" },
   { pattern: /\b(?:z|ze|w|we|do|od|dla|na|o|przez|pod|po|bez|za|u|przy|nad|dzięki)[  ]+Danaco[  ]Nexus(?![\p{L}])/u, message: "nazwa „Danaco Nexus” bez końcówki przypadka" },
 ];

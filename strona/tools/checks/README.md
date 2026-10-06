@@ -1,7 +1,7 @@
 # nexus-website/tools/checks
 
 ## Cel
-Kontrole bramki witryny uruchamiane poleceniem `pnpm run check:content`.
+Kontrole bramki witryny: `pnpm run check:content` (treść) i `pnpm run check:build` (zbudowane warianty, rozdz. 9.1), `pnpm run check:release` (progi wersji, rozdz. 9.2).
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
@@ -15,6 +15,12 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `registry.mjs` | spójność identyfikatorów, rodzajów i obszarów | witryna.06 | tak |
 | `free-without-ai.mjs` | zakaz słów o AI poza elementami premium | witryna.06 | tak |
 | `language.mjs` | LanguageTool pl-PL (adres z `LANGUAGETOOL_URL`) i reguły redakcji na treści | witryna.06 | tak |
+| `shared.mjs`, `html.mjs`, `stage-urls.mjs` | wspólne moduły kontroli | witryna.02 | tak |
+| `prices.mjs`, `routes.mjs`, `cta.mjs`, `addresses.mjs`, `links.mjs`, `external-links.mjs`, `footer.mjs`, `placeholders.mjs`, `two-builds.mjs`, `html-valid.mjs` | kontrole warunków 9.1 na zbudowanych wariantach | witryna.02 | tak |
+| `external-links-exceptions.json` | wyjątki sprawdzania odnośników zewnętrznych | witryna.02 | tak |
+| `build-checks.mjs` | uruchamia wszystkie kontrole 9.1 | witryna.02 | tak |
+| `release-check.mjs`, `release/` | kontrola wersji 9.2 z kodem wyjścia | witryna.02 | tak |
+| `tests/` | testy kontroli | witryna.02 | tak |
 | `language-exceptions.json` | wyjątki języka: nazwy własne i uznane trafienia, z uzasadnieniem | witryna.06 | tak |
 
 ## Sprzątanie

@@ -1,0 +1,6 @@
+{
+  "stage": "production",
+  "site": "https://danaco-nexus.pl",
+  "home": "https://home.danaco-nexus.pl",
+  "indexable": true
+}

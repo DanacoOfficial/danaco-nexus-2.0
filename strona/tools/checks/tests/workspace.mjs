@@ -1,0 +1,52 @@
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+
+const repository = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const DATA_FILES = ["products.json", "products.schema.json", "sitemap.json", "seller.json", "urls.production.json", "urls.staging.json"];
+
+const readData = (name) => JSON.parse(readFileSync(join(repository, "apps/web/src/data", name), "utf8"));
+
+export const seller = readData("seller.json");
+export const products = () => readData("products.json");
+
+export const FOOTER = `<footer><p>© 2026 ${seller.name} KRS ${seller.krs} NIP ${seller.nip} REGON ${seller.regon}</p></footer>`;
+
+/** Poprawna, minimalna strona HTML; `body` trafia przed stopkę. */
+export function page(body = "<h1>Strona</h1><p>Treść strony.</p>", { footer = FOOTER, head = "" } = {}) {
+  return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Strona</title>${head}</head><body><main id="content">${body}</main>${footer}</body></html>`;
+}
+
+/** Tymczasowy korzeń repozytorium z danymi witryny i wariantami budowy zapisanymi z `files`. */
+export function createWorkspace({ production = {}, staging = null, data = {}, extra = {} } = {}) {
+  const root = mkdtempSync(join(tmpdir(), "website-check-"));
+  const dataDirectory = join(root, "apps/web/src/data");
+  mkdirSync(dataDirectory, { recursive: true });
+  for (const name of DATA_FILES) cpSync(join(repository, "apps/web/src/data", name), join(dataDirectory, name));
+  mkdirSync(join(root, "contracts/expectations"), { recursive: true });
+  cpSync(join(repository, "contracts/expectations/reserved-routes.json"), join(root, "contracts/expectations/reserved-routes.json"));
+  const write = (relative, content) => {
+    mkdirSync(dirname(join(root, relative)), { recursive: true });
+    writeFileSync(join(root, relative), typeof content === "string" ? content : JSON.stringify(content));
+  };
+  const distRoot = "apps/web/dist";
+  const defaults = { "index.html": page(), "sitemap.xml": '<urlset><url><loc>https://danaco-nexus.pl/</loc></url></urlset>' };
+  for (const [file, content] of Object.entries({ ...defaults, ...production })) write(`${distRoot}/site-production/${file}`, content);
+  for (const [file, content] of Object.entries(staging ?? { ...defaults, ...production })) write(`${distRoot}/site-staging/${file}`, content);
+  for (const [name, content] of Object.entries(data)) write(`apps/web/src/data/${name}`, content);
+  for (const [name, content] of Object.entries(extra)) write(name, content);
+  return { root, dist: join(root, distRoot, "site-production"), write, remove: () => rmSync(root, { recursive: true, force: true }) };
+}
+
+/** Uruchamia kontrolę jako proces; zwraca kod wyjścia i połączone wyjścia. */
+export function runCheck(script, workspace, args = [], env = {}) {
+  const result = spawnSync("node", [join(repository, "tools/checks", script), "--dist", workspace.dist, ...args], {
+    encoding: "utf8",
+    env: { ...process.env, NEXUS_WEBSITE_ROOT: workspace.root, GITHUB_EVENT_NAME: "pull_request", ...env },
+  });
+  return { code: result.status, output: `${result.stdout}${result.stderr}` };
+}
+
+export const SITE_URLS = { addresses: [{ address: "/", previous: ["/portal", "/start"] }, { address: "/kontakt", previous: ["/portal/kontakt"] }, { address: "/nexus-home", previous: [] }, { address: "/aplikacje", previous: [] }] };

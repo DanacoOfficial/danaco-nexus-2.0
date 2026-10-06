@@ -1,0 +1,22 @@
+{
+  "navigation": [
+    { "key": "apps", "label": "Aplikacje", "path": "/aplikacje" },
+    { "key": "home", "label": "Nexus Home", "path": "/nexus-home" },
+    { "key": "contact", "label": "Kontakt", "path": "/kontakt" }
+  ],
+  "footer": [
+    { "title": "Konto", "links": [{ "label": "Nexus Home", "path": "/nexus-home" }] },
+    { "title": "Aplikacje", "links": [{ "label": "Wszystkie aplikacje", "path": "/aplikacje" }] },
+    { "title": "Pomoc", "links": [{ "label": "Kontakt", "path": "/kontakt" }] }
+  ],
+  "pages": [
+    { "path": "/", "priority": "1.0", "changeFrequency": "weekly" },
+    { "path": "/nexus-home", "priority": "0.9", "changeFrequency": "weekly" },
+    { "path": "/aplikacje", "priority": "0.9", "changeFrequency": "weekly" },
+    { "path": "/kontakt", "priority": "0.5", "changeFrequency": "monthly" }
+  ],
+  "previousPaths": {
+    "/": ["/portal", "/start"],
+    "/kontakt": ["/portal/kontakt"]
+  }
+}

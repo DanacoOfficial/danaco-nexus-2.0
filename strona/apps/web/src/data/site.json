@@ -1,0 +1,16 @@
+{
+  "name": "Nexus",
+  "language": "pl-PL",
+  "description": "Jedno konto Nexus Home i dziesięć aplikacji: poczta, przeglądarka, pliki, zdjęcia, kalendarz, kontakty, hasła, portfel, rozmowy i wyszukiwanie.",
+  "producer": {
+    "name": "Danaco Holding Group Sp. z o.o.",
+    "shortName": "Danaco Group",
+    "url": "https://danaco-group.pl",
+    "id": "https://www.danaco-group.pl/#organization",
+    "logo": { "path": "/apple-touch-icon.png", "width": 180, "height": 180 }
+  },
+  "mail": "support@danaco-nexus.pl",
+  "ogImage": { "path": "/og/nexus-1200x630.png", "width": 1200, "height": 630, "alt": "Znak Nexus na tle zorzy" },
+  "robots": { "blocked": [], "namedGroups": [] },
+  "closedPaths": ["/api/", "/zaloguj", "/oauth/", "/s/", "/pobierz/", "/m/", "/c/", "/share-target"]
+}

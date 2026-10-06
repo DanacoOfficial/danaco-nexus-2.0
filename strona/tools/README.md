@@ -1,7 +1,7 @@
 # nexus-website/tools
 
 ## Cel
-Skrypty budowy i pakowania.
+Narzędzia budowy i kontroli witryny.
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
@@ -9,9 +9,9 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-| `checks/` | kontrole bramki witryny (schemat danych, rejestr, Free bez AI, język) | witryna.06 | tak |
-
+| `build-both.mjs` | budowa obu wariantów i site-urls.json | witryna.02 | tak |
+| `screenshots.mjs` | zrzuty ekranów w dwóch szerokościach i motywach | witryna.02 | tak |
+| `checks/` | kontrole bramki i kontrola wersji | witryna.02 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

@@ -1,0 +1,21 @@
+id = "website"
+repository = "nexus-website"
+layer = "foundation"
+kinds = ["web"]
+profiles = ["node", "web", "free"]
+
+[build]
+command = "pnpm run build:both"
+include = ["apps/web/dist/"]
+
+[accessibility]
+base_url = "http://127.0.0.1:4321"
+serve = "pnpm run preview"
+paths = ["/", "/nexus-home", "/aplikacje", "/aplikacje/mail", "/aplikacje/one", "/kontakt"]
+public_paths = ["/", "/nexus-home", "/aplikacje", "/aplikacje/mail", "/aplikacje/one", "/kontakt"]
+
+[contracts]
+provides = { "website.addresses" = "1.0.0" }
+
+[tests]
+full_run_paths = ["pnpm-lock.yaml", "package.json", "apps/web/astro.config.mjs", ".github/"]

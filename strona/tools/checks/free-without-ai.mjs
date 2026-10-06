@@ -1,4 +1,6 @@
-import { collectStrings, isCustomerText, productsPath, readJson } from "./shared.mjs";
+import { existsSync } from "node:fs";
+import { collectStrings, distDirectory, finish, isCustomerText, productsPath, readJson } from "./shared.mjs";
+import { loadPages, visibleText } from "./html.mjs";
 
 const LETTER = "\\p{L}";
 const FORBIDDEN_WORDS = [
@@ -9,18 +11,19 @@ const FORBIDDEN_WORDS = [
   "sztuczn[\\p{L}]*\\s+inteligencj[\\p{L}]*",
 ];
 const PATTERN = new RegExp(`(?<!${LETTER})(?:${FORBIDDEN_WORDS.join("|")})(?!${LETTER})`, "giu");
+const FREE_PAGES = (path) => path === "/" || path === "/nexus-home" || path.startsWith("/aplikacje");
 
 /** Fragmenty premium (odpowiednik elementów `[data-premium]`) mogą nazywać Agenta Nexus. */
 const isPremiumPath = (path) =>
   /(^|\.)punktyPremium(\[|$|\.)/.test(path) || path === "strony.glowna.premium" || path.startsWith("strony.glowna.premium.") || path.startsWith("premium");
 
-const matches = collectStrings(readJson(productsPath), "", isPremiumPath)
+const errors = collectStrings(readJson(productsPath), "", isPremiumPath)
   .filter(({ path }) => isCustomerText(path))
-  .flatMap(({ path, text }) => [...text.matchAll(PATTERN)].map((match) => ({ path, word: match[0] })));
+  .flatMap(({ path, text }) => [...text.matchAll(PATTERN)].map((match) => `„${match[0]}” w ${path}`));
 
-if (matches.length) {
-  matches.forEach(({ path, word }) => console.error(`free-without-ai: „${word}” w ${path}`));
-  console.error(`free-without-ai: ${matches.length} wystąpień poza elementami premium`);
-  process.exit(1);
+const dist = distDirectory();
+const pages = existsSync(dist) ? loadPages(dist).filter((page) => FREE_PAGES(page.path)) : [];
+for (const page of pages) {
+  for (const match of visibleText(page.root, { skipPremium: true }).matchAll(PATTERN)) errors.push(`„${match[0]}” na stronie ${page.path} poza elementem premium`);
 }
-console.log("free-without-ai: 0 wystąpień zakazanych słów poza elementami premium");
+finish("free-without-ai", errors, `0 wystąpień zakazanych słów poza elementami premium (treść i ${pages.length} stron HTML)`);
