@@ -10,6 +10,7 @@ from ..errors import BladUzycia
 from ..gate.config import load_release
 from .registry import RepositoryEntry
 from .template import MANAGED_FILES, RETIRED_FILES, render, variables
+from .template_match import structure_gaps
 
 PACKAGE_FILE = "package.json"
 ESLINT_FILE = "eslint.config.mjs"
@@ -61,11 +62,16 @@ def _write(directory: Path, name: str, text: str) -> None:
     target.write_text(text, encoding="utf-8")
 
 
+def _drifted(name: str, expected_text: str, actual_text: str) -> bool:
+    gaps = structure_gaps(name, expected_text, actual_text)
+    return bool(gaps) if gaps is not None else actual_text != expected_text
+
+
 def _repair_managed(directory: Path, expected: dict[str, str]) -> list[str]:
     changed = []
     for name in MANAGED_FILES:
         file = directory / name
-        if not file.is_file() or file.read_text(encoding="utf-8") != expected[name]:
+        if not file.is_file() or _drifted(name, expected[name], file.read_text(encoding="utf-8")):
             _write(directory, name, expected[name])
             changed.append(name)
     return changed

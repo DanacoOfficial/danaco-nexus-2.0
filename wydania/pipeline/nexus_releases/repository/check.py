@@ -12,6 +12,7 @@ from ..gate.run import run_command
 from .registry import RepositoryEntry
 from .scaffold import PACKAGE_FILE, eslint_gaps, package_gaps
 from .template import MANAGED_FILES, render, variables
+from .template_match import structure_gaps
 
 LAYOUT_DIRECTORIES = frozenset(
     {
@@ -87,6 +88,18 @@ def _uv_index(directory: Path) -> dict[str, Any] | None:
     return next((i for i in indexes.get("index", []) if i.get("name") == "nexus"), None)
 
 
+def managed_file_gaps(name: str, expected_text: str, actual_text: str) -> list[str]:
+    """Uwagi o pliku zarządzanym: plik ze strukturą może dodawać własne ustawienia, tekst musi być identyczny."""
+    gaps = structure_gaps(name, expected_text, actual_text)
+    if gaps is None:
+        gaps = [] if actual_text == expected_text else [""]
+    if not gaps:
+        return []
+    detail = ": " + ", ".join(gaps) if gaps != [""] else ""
+    reason = "nie zawiera ustawień szablonu" if detail else "różni się od szablonu"
+    return [f"szablon: plik {name} {reason}{detail}"]
+
+
 def check_template(
     directory: Path, entry: RepositoryEntry, tool_versions: dict[str, Any], template: Path
 ) -> list[str]:
@@ -102,8 +115,8 @@ def check_template(
         file = directory / name
         if not file.is_file():
             findings.append(f"szablon: brak pliku {name}")
-        elif file.read_text(encoding="utf-8") != expected[name]:
-            findings.append(f"szablon: plik {name} różni się od szablonu")
+        else:
+            findings += managed_file_gaps(name, expected[name], file.read_text(encoding="utf-8"))
     findings += package_gaps(directory, expected[PACKAGE_FILE]) + eslint_gaps(directory)
     wanted = tomllib.loads(expected["pyproject.toml"])["tool"]["uv"]["index"][0]
     if _uv_index(directory) != wanted:

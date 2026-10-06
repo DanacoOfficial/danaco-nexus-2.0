@@ -7,6 +7,8 @@ from pathlib import Path, PurePosixPath
 
 from ..errors import BladUzycia
 from ..gate.run import run_command
+from .scaffold import ESLINT_FILE
+from .template import MANAGED_FILES
 
 MAX_FILE_LINES = 400
 MAX_TEST_FILE_LINES = 600
@@ -30,6 +32,11 @@ def is_code(name: str) -> bool:
     if path.suffix not in CODE_SUFFIXES or GENERATED_NAME.search(path.name):
         return False
     return not EXCLUDED_DIRECTORIES & set(path.parts)
+
+
+def is_scaffold(name: str) -> bool:
+    """Plik kopiowany z szablonu szkieletu: nie jest kodem zmiany."""
+    return name in MANAGED_FILES or name == ESLINT_FILE
 
 
 def is_test(name: str) -> bool:
@@ -67,7 +74,7 @@ def merge_base(directory: Path, base: str) -> str | None:
 
 
 def pull_request_code_lines(directory: Path, base_commit: str) -> int:
-    """Zmienione linie kodu (dodane i usunięte) od `base_commit`, bez testów i plików generowanych."""
+    """Zmienione linie kodu (dodane i usunięte) od `base_commit`, bez testów, plików generowanych i plików szablonu."""
     result = run_command(
         ["git", "diff", "--numstat", "-z", base_commit, "HEAD"], directory, limit_s=60
     )
@@ -77,7 +84,7 @@ def pull_request_code_lines(directory: Path, base_commit: str) -> int:
     for entry in result.output.split("\0"):
         parts = entry.split("\t", 2)
         counted = len(parts) == 3 and parts[0].isdigit() and parts[1].isdigit()
-        if counted and is_code(parts[2]) and not is_test(parts[2]):
+        if counted and is_code(parts[2]) and not is_test(parts[2]) and not is_scaffold(parts[2]):
             total += int(parts[0]) + int(parts[1])
     return total
 

@@ -95,6 +95,19 @@ def test_tests_and_lock_files_do_not_count_in_pull_request(tmp_path: Path) -> No
     assert pull_request_code_lines(tmp_path, "main") == 10
 
 
+def test_scaffold_files_do_not_count_in_pull_request(tmp_path: Path) -> None:
+    skeleton_repository(tmp_path)
+    _branch(
+        tmp_path,
+        ("eslint.rules.mjs", 300),
+        ("eslint.config.mjs", 300),
+        ("apps/api/eslint.rules.mjs", 50),
+        ("apps/api/a.py", 10),
+    )
+    assert pull_request_code_lines(tmp_path, "main") == 60
+    assert check_pull_request_size(tmp_path, "main") == []
+
+
 def test_unknown_base_is_reported(tmp_path: Path) -> None:
     skeleton_repository(tmp_path)
     assert check_pull_request_size(tmp_path, "origin/main") == [
