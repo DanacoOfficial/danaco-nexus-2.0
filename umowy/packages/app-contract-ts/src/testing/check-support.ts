@@ -1,0 +1,67 @@
+import type { MountedSlot, SlotHarness, SlotScenario, SlotTab } from "./harness.js";
+import { NetworkRecorder } from "./network-recorder.js";
+import type { SlotShellContext } from "./slot-spec.js";
+
+export class SlotContractViolation extends Error {
+  override name = "SlotContractViolation";
+}
+
+export function ensure(condition: boolean, message: string): asserts condition {
+  if (!condition) throw new SlotContractViolation(message);
+}
+
+export interface SlotCheck {
+  name: string;
+  applies(scenario: SlotScenario): boolean;
+  run(harness: SlotHarness, scenario: SlotScenario): Promise<void>;
+}
+
+export type ContextKey = keyof SlotScenario["contexts"];
+
+export interface Session {
+  tab: SlotTab;
+  recorder: NetworkRecorder;
+  navigations: string[];
+  mount(contextKey: ContextKey | SlotShellContext): Promise<MountedSlot>;
+}
+
+export async function withTab<T>(harness: SlotHarness, scenario: SlotScenario, body: (session: Session) => Promise<T>): Promise<T> {
+  const recorder = new NetworkRecorder();
+  const navigations: string[] = [];
+  const tab = await harness.openTab({ fetch: recorder.fetch, navigate: (url) => navigations.push(url) });
+  const mounted: MountedSlot[] = [];
+  const session: Session = {
+    tab,
+    recorder,
+    navigations,
+    async mount(contextKey) {
+      const context = typeof contextKey === "string" ? scenario.contexts[contextKey] : contextKey;
+      const slot = await tab.mount({
+        declaration: scenario.declaration,
+        context,
+        currentApp: scenario.currentApp,
+        appOrigin: scenario.appOrigin,
+        contextType: "resource",
+        contextId: "resource-1",
+      });
+      mounted.push(slot);
+      return slot;
+    },
+  };
+  try {
+    return await body(session);
+  } finally {
+    for (const slot of mounted) slot.unmount();
+    tab.close();
+  }
+}
+
+export function isHidden(host: Element): boolean {
+  const shadowChildren = host.shadowRoot?.childElementCount ?? 0;
+  return host.childElementCount === 0 && shadowChildren === 0 && (host.textContent ?? "").trim() === "";
+}
+
+export function bodyOf(request: { json: unknown }): Record<string, unknown> {
+  ensure(typeof request.json === "object" && request.json !== null, "Ciało żądania nie jest obiektem JSON");
+  return request.json as Record<string, unknown>;
+}
