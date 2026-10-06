@@ -13,7 +13,8 @@ log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >> "$LOG"; }
 pozostale=$(python3 -c "import json,glob; print(sum(json.load(open(p))['stan']!='zakonczony' for p in glob.glob('$B/state/*.json')))")
 [ "$pozostale" -eq 0 ] && { log "budowa ukończona, brak pracy"; exit 0; }
 
-aktywne=$(find "$B/state" "$B/progress" "$B/logs" -mmin -$CISZA_MIN -type f ! -name '.resume.lock' 2>/dev/null | head -1 || true)
+aktywne=$(find "$B/state" "$B/logs" -mmin -$CISZA_MIN -type f ! -name '.resume.lock' ! -name orchestration-state.json ! -name orkiestrator.log ! -name koszty.md 2>/dev/null | head -1 || true)
+[ -z "$aktywne" ] && aktywne=$(find /danaco/uzytkownik/admin/.claude/projects -path '*/subagents/workflows/*' -name 'agent-*.jsonl' -mmin -$CISZA_MIN 2>/dev/null | head -1 || true)
 [ -n "$aktywne" ] && { log "przebieg aktywny ($aktywne), pomijam"; exit 0; }
 
 log "brak aktywności od $CISZA_MIN min, wznawiam (pozostało kroków: $pozostale)"
