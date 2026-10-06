@@ -12,7 +12,7 @@ from nexus_agent.account_services import AccountServices, InsufficientCredits, P
 from nexus_agent.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
 from nexus_agent.engine import code_sessions, follow_ups, incognito
 from nexus_agent.engine.code_workspaces import WorkspaceError, account_project
-from nexus_agent.engine.runner import denial_data
+from nexus_agent.engine.stream_parser import denial_data
 from nexus_agent.storage import FileStorage
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update

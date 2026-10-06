@@ -87,7 +87,9 @@ def check_claude_online(settings: Settings) -> list[Check]:
 
 
 def _check_account_online(settings: Settings, account: cli_accounts.Account) -> Check:
-    from nexus_agent.engine.runner import WITHOUT_SETTINGS_FROM_FILE, cli_environment, friendly_error
+    from nexus_agent.engine.cli_constants import WITHOUT_SETTINGS_FROM_FILE
+    from nexus_agent.engine.cli_environment import cli_environment
+    from nexus_agent.engine.stream_parser import friendly_error
 
     name = f"claude online {account.name}"
     with tempfile.TemporaryDirectory() as directory:

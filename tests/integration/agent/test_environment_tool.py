@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from nexus_agent.engine import runner
+from nexus_agent.engine import cli_constants, run_files
 from nexus_agent.engine.code_workspaces import PROJECT_DIRECTORY_VARIABLE
 from nexus_agent.programs import catalog as program_catalog
 from nexus_agent.tools import environment as environment_tool
@@ -262,14 +262,14 @@ def test_project_directory_reaches_mcp_server_only_from_runner(
 ) -> None:
     ids = (uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
     monkeypatch.setenv(PROJECT_DIRECTORY_VARIABLE, "/podlozony")
-    assert PROJECT_DIRECTORY_VARIABLE not in runner.mcp_environment(*ids)
-    assert runner.mcp_environment(*ids, project=tmp_path)[PROJECT_DIRECTORY_VARIABLE] == str(tmp_path)
-    env = next(iter(runner.mcp_config(*ids, project=tmp_path)["mcpServers"].values()))["env"]
+    assert PROJECT_DIRECTORY_VARIABLE not in run_files.mcp_environment(*ids)
+    assert run_files.mcp_environment(*ids, project=tmp_path)[PROJECT_DIRECTORY_VARIABLE] == str(tmp_path)
+    env = next(iter(run_files.mcp_config(*ids, project=tmp_path)["mcpServers"].values()))["env"]
     assert env[PROJECT_DIRECTORY_VARIABLE] == str(tmp_path)
 
 
 def test_code_mode_instructions_cover_windows() -> None:
-    mode = (Path(runner.__file__).with_name("modes") / "code.md").read_text(encoding="utf-8")
+    mode = (Path(run_files.__file__).with_name("modes") / "code.md").read_text(encoding="utf-8")
     assert "Nigdy nie twierdź, że brak" in mode and "srodowisko" in mode
     for phrase in ("WinUI", "MAUI", "Flutter", "Electron", "Tauri", "Go i Rust"):
         assert phrase in mode
@@ -475,4 +475,4 @@ def test_server_machines_list() -> None:
     text = program_catalog.knowledge_for_instructions()
     for zone in ("windows", "android", "linux"):
         assert f"- {zone} — " in text
-    assert len(text) * 2 < runner.MCP_DESCRIPTION_LIMIT
+    assert len(text) * 2 < cli_constants.MCP_DESCRIPTION_LIMIT

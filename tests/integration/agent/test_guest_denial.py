@@ -12,7 +12,8 @@ from pathlib import Path
 
 import pytest
 from nexus_agent.db import Message, Run, ToolCall
-from nexus_agent.engine.runner import AgentRunner, denial_data
+from nexus_agent.engine.runner import AgentRunner
+from nexus_agent.engine.stream_parser import denial_data
 from nexus_agent_api.conversations import build_turns
 from sqlalchemy import select
 from support.run_setup import events, prepare

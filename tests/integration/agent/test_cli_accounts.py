@@ -14,7 +14,9 @@ from nexus_agent.db import Message, Run
 from nexus_agent.diagnostics import check as diagnostics_check
 from nexus_agent.diagnostics import claude as claude_checks
 from nexus_agent.engine import accounts
-from nexus_agent.engine.runner import ACCOUNT_SWITCH_PROMPT, AgentRunner, cli_environment, read_oauth_token
+from nexus_agent.engine.cli_constants import ACCOUNT_SWITCH_PROMPT
+from nexus_agent.engine.cli_environment import cli_environment, read_oauth_token
+from nexus_agent.engine.runner import AgentRunner
 from sqlalchemy import select
 from support.run_setup import calls, events, prepare
 

@@ -176,7 +176,9 @@ def test_guest_hint_does_not_promise_browser_window() -> None:
 
 def test_runner_passes_guest_flag_to_mcp_server(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     from nexus_agent.config import Settings
-    from nexus_agent.engine.runner import RunOptions, build_command, mcp_config, mcp_environment
+    from nexus_agent.engine.cli_command import build_command
+    from nexus_agent.engine.run_errors import RunOptions
+    from nexus_agent.engine.run_files import mcp_config, mcp_environment
 
     ids = (uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
     monkeypatch.delenv("NEXUS_KONTO_PROBNE", raising=False)

@@ -10,7 +10,7 @@ from sqlalchemy import select, update
 from nexus_agent.account_services import CreditAccounting
 from nexus_agent.config import Settings
 from nexus_agent.db import Conversation, Database, Run, utcnow
-from nexus_agent.engine.runner import delete_session_write
+from nexus_agent.engine.cli_sessions import delete_session_write
 
 
 async def release_sessions_without_credits(

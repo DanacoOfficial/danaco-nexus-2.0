@@ -58,7 +58,7 @@ def delete_cli_session_write(settings: Settings, session_id: str | None) -> None
         return
     # Runner ciągnie za sobą piaskownicę i klienta CLI; serwer narzędzi MCP importuje ten moduł
     # tylko dla reguły bazy wiedzy, więc import zostaje w miejscu użycia.
-    from nexus_agent.engine.runner import delete_session_write
+    from nexus_agent.engine.cli_sessions import delete_session_write
 
     delete_session_write(settings.claude_profile_dir, session_id)
 

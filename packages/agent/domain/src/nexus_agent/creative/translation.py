@@ -222,7 +222,7 @@ class ClaudeTranslator:
         self.detected = ""
 
     def command(self, prompt: str) -> list[str]:
-        from nexus_agent.engine.runner import WITHOUT_SETTINGS_FROM_FILE
+        from nexus_agent.engine.cli_constants import WITHOUT_SETTINGS_FROM_FILE
 
         settings = self.settings
         return [
@@ -245,7 +245,7 @@ class ClaudeTranslator:
         ]
 
     def _environment(self, run_dir: Path) -> dict[str, str]:
-        from nexus_agent.engine.runner import cli_environment
+        from nexus_agent.engine.cli_environment import cli_environment
 
         return cli_environment(self.settings, run_dir)
 

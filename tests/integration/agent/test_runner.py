@@ -34,16 +34,11 @@ from nexus_agent.db import (
     ToolCall,
     utcnow,
 )
-from nexus_agent.engine.runner import (
-    ALLOWED_TOOLS,
-    RATE_LIMIT_KEY,
-    AgentRunner,
-    build_command,
-    friendly_error,
-    parse_tool_result,
-    strip_images,
-    tool_display_name,
-)
+from nexus_agent.engine.cli_command import build_command
+from nexus_agent.engine.cli_constants import ALLOWED_TOOLS, RATE_LIMIT_KEY
+from nexus_agent.engine.run_files import tool_display_name
+from nexus_agent.engine.runner import AgentRunner
+from nexus_agent.engine.stream_parser import friendly_error, parse_tool_result, strip_images
 from nexus_agent.execution.credit_cleanup import release_sessions_without_credits
 from nexus_agent.execution.queue_claim import recover_stale_runs
 from nexus_agent.execution.worker import Worker
@@ -784,7 +779,7 @@ async def test_broken_bwrap_customer_account_refuses_work(
     widział kod Nexusa, cudze projekty i zapisy sesji wszystkich kont. Teraz zadanie kończy
     się czytelną odmową, zanim cokolwiek ruszy, i nie zdejmuje kredytów.
     """
-    from nexus_agent.engine.runner import MissingSandbox
+    from nexus_agent.engine.run_errors import MissingSandbox
     from nexus_agent.sandbox import bwrap
 
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
@@ -835,7 +830,7 @@ async def test_disabled_sandbox_customer_account_refuses_work(
 
     Tak samo terminal modułu Kod: bez piaskownicy polecenie konta klienta dostaje odmowę.
     """
-    from nexus_agent.engine.runner import MissingSandbox
+    from nexus_agent.engine.run_errors import MissingSandbox
 
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     assert settings.sandbox_enabled is False
@@ -858,7 +853,7 @@ def test_mcp_server_gets_code_from_same_place_as_worker() -> None:
     """
     from pathlib import Path
 
-    from nexus_agent.engine.runner import mcp_config
+    from nexus_agent.engine.run_files import mcp_config
 
     config = mcp_config(uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
     server = next(iter(config["mcpServers"].values()))

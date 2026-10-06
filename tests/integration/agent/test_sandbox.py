@@ -204,7 +204,7 @@ def test_variables_list_builds_environment_from_scratch(monkeypatch) -> None:
 
 def test_cli_environment_passes_only_cli_settings() -> None:
     """Proces CLI dostaje swoje zmienne; konfiguracja Nexusa zostaje po stronie serwera."""
-    from nexus_agent.engine.runner import filter_cli_environment
+    from nexus_agent.engine.cli_environment import filter_cli_environment
 
     clean = filter_cli_environment(
         {
@@ -314,7 +314,8 @@ def test_only_api_keys_directory_mounted_from_etc_danaco(tmp_path: Path) -> None
 
 def test_system_not_visible_from_cli_sandbox(tmp_path: Path, monkeypatch) -> None:
     """Proces CLI agenta: ta sama bwrap, którą buduje ``_run_cli``."""
-    from nexus_agent.engine.runner import cli_directory, cli_environment, cli_in_sandbox
+    from nexus_agent.engine.cli_command import cli_directory, cli_in_sandbox
+    from nexus_agent.engine.cli_environment import cli_environment
 
     monkeypatch.setenv(*SERVER_VARIABLE)
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
@@ -350,7 +351,8 @@ def test_only_cli_versions_directory_visible_from_services_in_cli_sandbox(tmp_pa
     Rodzeństwo (inna wersja, skrypty aktualizacji, wtyczki, ``bin``) i pozostałe usługi
     (PostgreSQL, Qdrant, Caddy…) nie istnieją; sam katalog wersji jest tylko do odczytu.
     """
-    from nexus_agent.engine.runner import cli_directory, cli_environment, cli_in_sandbox
+    from nexus_agent.engine.cli_command import cli_directory, cli_in_sandbox
+    from nexus_agent.engine.cli_environment import cli_environment
 
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
     directory = cli_directory(settings)
@@ -445,7 +447,8 @@ def test_agent_command_cannot_reach_token(tmp_path: Path) -> None:
     ``bwrap`` jako procesu 1) i profil CLI (w środku pusty tmpfs). Twardy limit zrzutu pamięci jest 0,
     a ``ptrace`` rodzica blokuje Yama (``ptrace_scope`` ≥ 1).
     """
-    from nexus_agent.engine.runner import cli_environment, cli_in_sandbox
+    from nexus_agent.engine.cli_command import cli_in_sandbox
+    from nexus_agent.engine.cli_environment import cli_environment
 
     scope = Path("/proc/sys/kernel/yama/ptrace_scope")
     assert scope.is_file() and int(scope.read_text()) >= 1, (
@@ -508,12 +511,9 @@ def test_cli_profile_shows_only_sessions_of_this_account(tmp_path: Path, monkeyp
     """
     import uuid
 
-    from nexus_agent.engine.runner import (
-        account_key,
-        account_session_directory,
-        cli_environment,
-        cli_in_sandbox,
-    )
+    from nexus_agent.engine.cli_command import cli_in_sandbox
+    from nexus_agent.engine.cli_environment import cli_environment
+    from nexus_agent.engine.cli_sessions import account_key, account_session_directory
 
     # Profil ze ścieżką względną (domyślna ``dane/claude-profil``) też trafia do tmpfs, nie do projektu.
     monkeypatch.chdir(tmp_path)

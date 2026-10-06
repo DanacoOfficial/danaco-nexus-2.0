@@ -86,7 +86,7 @@ def read_response(stdout: str) -> str:
 
 def cli_command(settings: Settings, question: str) -> list[str]:
     """Wywołanie CLI bez narzędzi, bez serwerów MCP, bez ustawień z plików i bez zapisu sesji."""
-    from nexus_agent.engine.runner import WITHOUT_SETTINGS_FROM_FILE
+    from nexus_agent.engine.cli_constants import WITHOUT_SETTINGS_FROM_FILE
 
     return [
         settings.claude_bin,
@@ -108,7 +108,7 @@ def cli_command(settings: Settings, question: str) -> list[str]:
 
 def ask(settings: Settings, question: str, directory: Path, launcher: Launcher | None = None) -> str:
     """Zadaje modelowi jedno pytanie i zwraca tekst odpowiedzi."""
-    from nexus_agent.engine.runner import cli_environment
+    from nexus_agent.engine.cli_environment import cli_environment
 
     directory.mkdir(parents=True, exist_ok=True)
     runner = launcher or _default_launcher(settings.translate_timeout_s)

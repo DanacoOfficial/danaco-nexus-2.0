@@ -656,7 +656,7 @@ def _title(conversation: Conversation) -> str:
 async def _state(
     database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, current: uuid.UUID | None = None
 ) -> str:
-    from nexus_agent.engine.runner import conversation_mode
+    from nexus_agent.engine.run_files import conversation_mode
 
     mode_names = {"chat": "rozmowa", "research": "Research", "code": "Kod", "site": "Strony"}
     async with database.session() as session:
