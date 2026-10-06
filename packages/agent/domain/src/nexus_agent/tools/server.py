@@ -31,7 +31,7 @@ from nexus_agent.engine.incognito import KNOWLEDGE_REFUSAL, write_to_knowledge
 from nexus_agent.events import EventBus
 from nexus_agent.file_service import FileService
 from nexus_agent.logging_setup import configure_logging
-from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.programs import machine_catalog
 from nexus_agent.storage import FileStorage
 from nexus_agent.tools import registry
 from nexus_agent.tools.base import ToolCancelled, ToolContext, ToolError

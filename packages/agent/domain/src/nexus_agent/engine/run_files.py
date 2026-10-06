@@ -199,7 +199,7 @@ def subagent_context() -> str:
 
     Pusty napis, gdy katalogu programów nie ma — hooka wtedy nie ma.
     """
-    from nexus_agent.programs import catalog as program_catalog
+    from nexus_agent.programs import machine_catalog
 
     areas = machine_catalog.knowledge_for_instructions()
     if not areas:
