@@ -34,3 +34,37 @@ def test_settings_reject_invalid_port(monkeypatch: pytest.MonkeyPatch, value: st
 def test_settings_without_variable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("NEXUS_AUDIO_HTTP_PORT", raising=False)
     assert Settings.from_environment() == Settings()
+
+
+def test_engine_settings_defaults() -> None:
+    settings = Settings()
+    assert settings.google_enabled is False
+    assert settings.warm_up is True
+    assert settings.default_voice == ""
+
+
+def test_engine_settings_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("NEXUS_AUDIO_STT_MODEL_DIR", "/modele/stt")
+    monkeypatch.setenv("NEXUS_AUDIO_TTS_DIR", "/modele/tts")
+    monkeypatch.setenv("NEXUS_AUDIO_DEFAULT_VOICE", "pl_PL-gosia-medium")
+    monkeypatch.setenv("NEXUS_AUDIO_THREADS", "4")
+    monkeypatch.setenv("NEXUS_AUDIO_WARM_UP", "off")
+    monkeypatch.setenv("NEXUS_AUDIO_GOOGLE_ENABLED", "TRUE")
+    monkeypatch.setenv("NEXUS_AUDIO_GOOGLE_KEY_FILE", "/klucze/google")
+    settings = Settings.from_environment()
+    assert (str(settings.stt_model_dir), str(settings.tts_dir)) == ("/modele/stt", "/modele/tts")
+    assert (settings.default_voice, settings.threads) == ("pl_PL-gosia-medium", 4)
+    assert (settings.warm_up, settings.google_enabled) == (False, True)
+    assert str(settings.google_key_file) == "/klucze/google"
+
+
+@pytest.mark.parametrize(
+    "name, value",
+    [("NEXUS_AUDIO_THREADS", "0"), ("NEXUS_AUDIO_WARM_UP", "może"), ("NEXUS_AUDIO_THREADS", "x")],
+)
+def test_engine_settings_reject_invalid_values(
+    monkeypatch: pytest.MonkeyPatch, name: str, value: str
+) -> None:
+    monkeypatch.setenv(name, value)
+    with pytest.raises(ValueError, match=name):
+        Settings.from_environment()

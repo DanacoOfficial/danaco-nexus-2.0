@@ -1,11 +1,43 @@
 """Fabryka aplikacji FastAPI modułu audio."""
 
+import logging
+import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
+from .engines.in_process_engine import InProcessVoiceEngine
+from .engines.voice_engine import VoiceEngine
 from .health import router as health_router
+from .settings import Settings
+
+logger = logging.getLogger(__name__)
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(title="Nexus Audio", docs_url=None, redoc_url=None, openapi_url=None)
+def create_app(settings: Settings | None = None, engine: VoiceEngine | None = None) -> FastAPI:
+    settings = settings or Settings()
+    engine = engine or InProcessVoiceEngine(settings)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if settings.warm_up:
+            threading.Thread(target=_warm_up, args=(engine,), name="warm-up", daemon=True).start()
+        yield
+
+    app = FastAPI(
+        title="Nexus Audio",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        lifespan=lifespan,
+    )
+    app.state.voice_engine = engine
     app.include_router(health_router)
     return app
+
+
+def _warm_up(engine: VoiceEngine) -> None:
+    failures = engine.warm_up()
+    for model, reason in failures.items():
+        logger.error("Model %s nie został wczytany: %s", model, reason)

@@ -96,7 +96,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["apps", "packages", "tests", "tools"]
-pythonpath = ["packages/builder/api/tests", "tests/support", "tools"]
+pythonpath = ["packages/audio/api/tests", "packages/builder/api/tests", "tests/support", "tools"]
 addopts = "-ra --strict-markers --import-mode=importlib"
 anyio_mode = "auto"
 asyncio_mode = "auto"
@@ -143,6 +143,7 @@ max-statements = 50
 python_version = "3.12"
 strict = true
 mypy_path = [
+  "packages/audio/api/tests",
   "apps/audio-api/src",
   "packages/audio/api/src",
   "packages/audio/domain/src",
@@ -168,6 +169,10 @@ mypy_path = [
 ]
 explicit_package_bases = true
 namespace_packages = true
+
+[[tool.mypy.overrides]]
+module = "faster_whisper"
+ignore_missing_imports = true
 
 [tool.importlinter]
 root_packages = ["nexus_builder_domain", "nexus_builder_api"]
