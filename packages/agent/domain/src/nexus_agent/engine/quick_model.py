@@ -37,7 +37,7 @@ class ModelError(RuntimeError):
 
 
 def _default_launcher(limit_s: int) -> Launcher:
-    def start(command: list[str], srodowisko: dict[str, str], directory: Path) -> str:
+    def start(command: list[str], environment: dict[str, str], directory: Path) -> str:
         try:
             finished = subprocess.run(
                 command,
@@ -45,7 +45,7 @@ def _default_launcher(limit_s: int) -> Launcher:
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                env=srodowisko,
+                env=environment,
                 cwd=directory,
                 timeout=limit_s,
                 check=False,
@@ -112,5 +112,5 @@ def ask(settings: Settings, question: str, directory: Path, launcher: Launcher |
 
     directory.mkdir(parents=True, exist_ok=True)
     runner = launcher or _default_launcher(settings.translate_timeout_s)
-    srodowisko = cli_environment(settings, directory)
-    return read_response(runner(cli_command(settings, question), srodowisko, directory))
+    environment = cli_environment(settings, directory)
+    return read_response(runner(cli_command(settings, question), environment, directory))

@@ -35,10 +35,11 @@ from nexus_agent.engine.cli_environment import (
 from nexus_agent.engine.code_workspaces import (
     PROJECT_DIRECTORY_VARIABLE,
 )
-from nexus_agent.engine.prompt import SUBAGENT_PROMPT, instructions_parts
+from nexus_agent.engine.prompt import instructions_parts
+from nexus_agent.engine.prompt_sections import SUBAGENT_PROMPT
 from nexus_agent.engine.run_errors import RunOptions
 from nexus_agent.engine.run_usage import remove_tree
-from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox import bwrap_secrets
 
 logger = logging.getLogger(__name__)
 
@@ -324,7 +325,7 @@ def mcp_environment(
     """
     srodowisko = {
         **os.environ,
-        **bwrap.secrets_for_mcp_process(),
+        **bwrap_secrets.secrets_for_mcp_process(),
         "NEXUS_RUN_ID": str(run_id),
         "NEXUS_CONVERSATION_ID": str(conversation_id),
         "NEXUS_OWNER_ID": str(owner_id),

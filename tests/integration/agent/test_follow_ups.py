@@ -90,8 +90,8 @@ async def test_follow_up_reaches_running_work(tmp_path: Path, monkeypatch: pytes
     turns = build_turns(list(saved.values()), {}, {}, runs)
     agent_turn = [turn for turn in turns if turn["type"] == "assistant"]
     assert len(agent_turn) == 1
-    elementy = agent_turn[0]["items"]
-    follow_up = next(element for element in elementy if element["kind"] == "dopisek")
+    items = agent_turn[0]["items"]
+    follow_up = next(element for element in items if element["kind"] == "dopisek")
     assert follow_up == {
         "kind": "dopisek",
         "id": follow_up_id,

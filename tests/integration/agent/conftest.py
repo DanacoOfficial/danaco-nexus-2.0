@@ -71,9 +71,9 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(pytest.mark.xdist_group(item.path.stem))
     if not any(item.nodeid in REQUIRE_SANDBOX for item in items):
         return
-    from nexus_agent.sandbox import bwrap
+    from nexus_agent.sandbox import bwrap_runtime
 
-    if bwrap.available():
+    if bwrap_runtime.available():
         return
     skip = pytest.mark.skip(reason="Piaskownica (bwrap) niedostępna — test biegnie w bramce wydań")
     for item in items:

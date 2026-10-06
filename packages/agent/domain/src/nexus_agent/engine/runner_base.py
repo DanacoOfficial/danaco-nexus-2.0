@@ -22,6 +22,7 @@ from nexus_agent.db import (
 )
 from nexus_agent.engine import commands
 from nexus_agent.engine.cli_constants import TEXT_FLUSH_SECONDS
+from nexus_agent.engine.command_responses import local_response
 from nexus_agent.engine.run_state import RunState, StreamBuffer
 from nexus_agent.engine.run_usage import run_usage
 from nexus_agent.events import EventBus
@@ -90,7 +91,7 @@ class RunnerBase:
         """Odpowiedź Nexusa na polecenie „/” bez udziału CLI: zdarzenia czatu i wpis w historii."""
         name = decision.command.name if decision.command is not None else decision.name
         if decision.local:
-            text = await commands.local_response(
+            text = await local_response(
                 self._db,
                 decision,
                 state.conversation_id,

@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 from nexus_agent.programs.paths import program_path
-from nexus_agent.sandbox import bwrap, provenance
+from nexus_agent.sandbox import bwrap_runtime, provenance
 from nexus_agent.tools.base import registry
 from support.harness import ToolHarness
 
-requires_sandbox = pytest.mark.skipif(not bwrap.available(), reason="Brak działającego bwrap")
+requires_sandbox = pytest.mark.skipif(not bwrap_runtime.available(), reason="Brak działającego bwrap")
 FFMPEG = program_path("ffmpeg", "ffmpeg")
 FFPROBE = program_path("ffmpeg", "ffprobe")
 requires_program = pytest.mark.skipif(

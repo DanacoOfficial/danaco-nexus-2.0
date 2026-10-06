@@ -17,7 +17,7 @@ from nexus_agent.engine import accounts
 from nexus_agent.engine.cli_constants import MCP_DESCRIPTION_LIMIT
 from nexus_agent.engine.cli_sessions import account_config_directory, account_key
 from nexus_agent.engine.run_errors import RunOptions
-from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox import bwrap_constants, sandbox_environment
 
 logger = logging.getLogger(__name__)
 
@@ -165,9 +165,9 @@ def filter_cli_environment(env: dict[str, str]) -> dict[str, str]:
     chosen = {
         name: value
         for name, value in env.items()
-        if name.startswith(CLI_PREFIXES) or name in bwrap.ALLOWED_ENV_VARS
+        if name.startswith(CLI_PREFIXES) or name in bwrap_constants.ALLOWED_ENV_VARS
     }
-    return bwrap.srodowisko(chosen)
+    return sandbox_environment.base_environment(chosen)
 
 
 def pipe_token(env: dict[str, str]) -> tuple[dict[str, str], int | None]:
@@ -179,10 +179,10 @@ def pipe_token(env: dict[str, str]) -> tuple[dict[str, str], int | None]:
     zapisuje go na dysk, a opróżniony potok nie oddaje już niczego przez ``/proc/<pid>/fd``.
     Zwraca środowisko i koniec potoku do odczytu (``pass_fds``; zamyka wywołujący po starcie).
     """
-    srodowisko = dict(env)
-    token = srodowisko.pop("CLAUDE_CODE_OAUTH_TOKEN", "")
+    environment = dict(env)
+    token = environment.pop("CLAUDE_CODE_OAUTH_TOKEN", "")
     if not token:
-        return srodowisko, None
+        return environment, None
     read, write = os.pipe()
     try:
         # Token mieści się w buforze potoku, więc zapis nie czeka na czytelnika.
@@ -192,5 +192,5 @@ def pipe_token(env: dict[str, str]) -> tuple[dict[str, str], int | None]:
         raise
     finally:
         os.close(write)
-    srodowisko["CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR"] = str(read)
-    return srodowisko, read
+    environment["CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR"] = str(read)
+    return environment, read

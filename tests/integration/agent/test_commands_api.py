@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from nexus_agent.account_services import default_account_services
 from nexus_agent.config import Settings
 from nexus_agent.db import Database
-from nexus_agent.engine import commands
+from nexus_agent.engine.command_catalog import GROUP
 from support.api_app import OWNER_HEADER, build_app
 
 
@@ -23,6 +23,6 @@ def test_commands_api_for_menu(tmp_path: Path) -> None:
     data = client.get("/api/polecenia", headers=headers).json()
     names = {p["nazwa"] for p in data["polecenia"]}
     assert {"compact", "simplify", "help"} <= names and "config" not in names
-    assert [g["id"] for g in data["grupy"]] == list(commands.GROUP)
+    assert [g["id"] for g in data["grupy"]] == list(GROUP)
     chat = client.get("/api/polecenia", params={"mode": "chat"}, headers=headers).json()["polecenia"]
     assert "simplify" not in {p["nazwa"] for p in chat} and "compact" in {p["nazwa"] for p in chat}

@@ -22,7 +22,7 @@ from nexus_agent.engine.cli_constants import TERMINATE_GRACE_SECONDS, VOICE_INST
 from nexus_agent.engine.run_errors import CliFailure
 from nexus_agent.engine.run_state import RunState
 from nexus_agent.engine.stream_parser import friendly_error
-from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox import bwrap_overlay
 
 logger = logging.getLogger(__name__)
 
@@ -204,4 +204,4 @@ async def terminate(process: asyncio.subprocess.Process) -> None:
 
 def remove_tree(path: Path) -> None:
     # Także katalogi robocze warstw overlay (prawa 000) — inaczej katalog zadania zostałby.
-    bwrap.delete_tree(path)
+    bwrap_overlay.delete_tree(path)

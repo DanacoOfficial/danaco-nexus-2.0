@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from nexus_agent.config import Settings
-from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox import bwrap_runtime
 from nexus_agent.sandbox.project_command import project_sandbox_command
 
 #: Atrapa ``bwrap``: zapisuje argumenty i środowisko, a zamiast klonu zakłada ``.git`` w katalogu
@@ -36,7 +36,7 @@ def test_repository_clone_in_sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyP
     fake = tmp_path / "bwrap"
     fake.write_text(FAKE_BWRAP, encoding="utf-8")
     fake.chmod(0o755)
-    monkeypatch.setattr(bwrap, "find_bwrap", lambda: str(fake))
+    monkeypatch.setattr(bwrap_runtime, "find_bwrap", lambda: str(fake))
     # Zmienne procesu API, których klon nie może zobaczyć: adres bazy i ścieżki sekretów.
     monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://tajny")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_tajny")

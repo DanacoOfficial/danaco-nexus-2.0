@@ -30,7 +30,7 @@ from nexus_agent.engine.run_files import (
     prepare_files,
     session_tools,
 )
-from nexus_agent.sandbox import bwrap, network_proxy
+from nexus_agent.sandbox import bwrap, bwrap_overlay, bwrap_runtime, network_proxy
 
 logger = logging.getLogger(__name__)
 
@@ -82,10 +82,10 @@ def cli_in_sandbox(
         # Blokada i wtyczka Gradle Fluttera do zapisu (``flutter build`` w trybie Kod) — w nowym
         # katalogu zadania, sprzątanym razem z ``run_dir``.
         sdk_directory = Path(tempfile.mkdtemp(prefix="sdk-", dir=run_dir))
-        copies = bwrap.sdk_write(sdk_directory)
-        environment_inside.update(bwrap.chrome_overlay(sdk_directory / "bin"))
+        copies = bwrap_overlay.sdk_write(sdk_directory)
+        environment_inside.update(bwrap_overlay.chrome_overlay(sdk_directory / "bin"))
         wrapped = bwrap.command(
-            bwrap.find_bwrap(),
+            bwrap_runtime.find_bwrap(),
             command,
             cwd=cwd,
             # Do środka wchodzą wyłącznie zmienne, bez których CLI nie ruszy — konfiguracja

@@ -42,6 +42,7 @@ from nexus_agent.engine.stream_parser import friendly_error, parse_tool_result, 
 from nexus_agent.execution.credit_cleanup import release_sessions_without_credits
 from nexus_agent.execution.queue_claim import recover_stale_runs
 from nexus_agent.execution.worker import Worker
+from nexus_agent.sandbox import bwrap_runtime
 from nexus_agent.tools import registry
 from sqlalchemy import delete, select, update
 from support.credit_ledger import InMemoryCreditLedger
@@ -664,11 +665,11 @@ def test_cli_command_is_wrapped_in_sandbox(tmp_path: Path) -> None:
     """Domyślnie proces CLI startuje w zamkniętej przestrzeni montowań, nie wprost."""
     from nexus_agent.sandbox import bwrap
 
-    if not bwrap.available():
+    if not bwrap_runtime.available():
         pytest.skip("bwrap niedostępny")
     project = tmp_path / "projekt"
     project.mkdir()
-    wrapped = bwrap.command(bwrap.find_bwrap(), ["claude", "-p"], cwd=project, write=(project,))
+    wrapped = bwrap.command(bwrap_runtime.find_bwrap(), ["claude", "-p"], cwd=project, write=(project,))
     assert wrapped[0].endswith("bwrap")
     assert wrapped[-2:] == ["claude", "-p"]
     assert "--unshare-all" in wrapped
@@ -687,7 +688,7 @@ def test_sandbox_has_no_host_network_by_default(tmp_path: Path) -> None:
 
 def test_link_gives_process_proxy_instead_of_host_network(tmp_path: Path) -> None:
     """Jedna droga dla CLI, terminala Kod i run_program: katalog łącza, zmienne proxy, przekaźnik."""
-    from nexus_agent.sandbox import bwrap, network_proxy
+    from nexus_agent.sandbox import bwrap, bwrap_constants, network_proxy
 
     with network_proxy.Join() as join:
         wrapped = bwrap.command(
@@ -709,7 +710,7 @@ def test_link_gives_process_proxy_instead_of_host_network(tmp_path: Path) -> Non
     assert str(join.directory) in wrapped, "katalog z gniazdem pośrednika zamontowany do zapisu"
     # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
     end = wrapped[wrapped.index("--") + 1 :]
-    if end[0] == bwrap.PRLIMIT:
+    if end[0] == bwrap_constants.PRLIMIT:
         # Twardy limit zrzutu pamięci obejmuje przekaźnik i program.
         assert end[1:3] == ["--core=0:0", "--"]
         end = end[3:]
@@ -743,7 +744,6 @@ def bwrap_not_works(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator
     Sprawność ``bwrap`` jest zapamiętana w procesie, więc pamięć czyścimy przed testem i po nim,
     póki atrapa stoi jeszcze w ``PATH`` — inaczej jej wynik widziałyby kolejne testy.
     """
-    from nexus_agent.sandbox import bwrap
 
     directory = tmp_path / "atrapa-bwrap"
     directory.mkdir()
@@ -753,11 +753,11 @@ def bwrap_not_works(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator
     )
     stub.chmod(stub.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setenv("PATH", f"{directory}{os.pathsep}{os.environ.get('PATH', os.defpath)}")
-    bwrap.available.cache_clear()
+    bwrap_runtime.available.cache_clear()
     try:
         yield stub
     finally:
-        bwrap.available.cache_clear()
+        bwrap_runtime.available.cache_clear()
 
 
 async def client_account(database: Database, conversation_id: uuid.UUID) -> uuid.UUID:
@@ -780,12 +780,11 @@ async def test_broken_bwrap_customer_account_refuses_work(
     się czytelną odmową, zanim cokolwiek ruszy, i nie zdejmuje kredytów.
     """
     from nexus_agent.engine.run_errors import MissingSandbox
-    from nexus_agent.sandbox import bwrap
 
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     settings = settings.model_copy(update={"sandbox_enabled": True})
-    assert bwrap.find_bwrap() == str(bwrap_not_works)
-    assert bwrap.available() is False
+    assert bwrap_runtime.find_bwrap() == str(bwrap_not_works)
+    assert bwrap_runtime.available() is False
     client = await client_account(database, conversation_id)
     ledger = InMemoryCreditLedger()
     ledger.grant(client, 10)
@@ -887,7 +886,8 @@ def test_system_command_forbids_talking_about_billing() -> None:
     asystent nie wymyśli — ale samo pojęcie mogło trafić do odpowiedzi jako wymówka
     („zrobię prościej, żeby nie zużyć kredytów”). Zasada stoi teraz wprost.
     """
-    from nexus_agent.engine.prompt import AGENTS_SECTION, SYSTEM_PROMPT
+    from nexus_agent.engine.prompt import SYSTEM_PROMPT
+    from nexus_agent.engine.prompt_sections import AGENTS_SECTION
 
     assert "Rozliczenia nie są tematem rozmowy." in SYSTEM_PROMPT
     assert "Nie podawaj stanu konta" in SYSTEM_PROMPT

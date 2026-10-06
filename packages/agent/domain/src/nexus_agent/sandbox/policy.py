@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 
 from nexus_agent.config import Settings
-from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox import bwrap_runtime
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ def sandbox_active(settings: Settings) -> bool:
     """Czy proces ma wystartować w piaskownicy (ustawienie i sprawność ``bwrap``)."""
     if not settings.sandbox_enabled:
         return False
-    if not bwrap.available():
+    if not bwrap_runtime.available():
         logger.warning(
             "Piaskownica agenta wyłączona: bwrap nie działa. Agent i terminal Kod kont klientów "
             "odmawiają pracy, właściciel instalacji pracuje bez piaskownicy i widzi pliki serwera — "

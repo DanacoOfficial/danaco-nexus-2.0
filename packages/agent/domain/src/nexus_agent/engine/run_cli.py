@@ -39,7 +39,7 @@ from nexus_agent.engine.run_usage import (
     error_text,
     terminate,
 )
-from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox import bwrap_secrets
 from nexus_agent.sandbox.policy import sandbox_active
 
 logger = logging.getLogger(__name__)
@@ -140,7 +140,7 @@ class CliExecution(RunSupervision):
         if sandbox_active(settings):
             # Lista sekretów do zasłonięcia gotowa przed mostem MCP i katalogiem zadania: pierwsze
             # przeszukanie idzie w wątku, a przerwanie tutaj nie zostawia otwartych zasobów.
-            await bwrap.prepare_secrets()
+            await bwrap_secrets.prepare_secrets()
         session_id, resume, digest = await self._session_for(state, conversation)
         if resume and prompt_after_change:
             prompt = prompt_after_change

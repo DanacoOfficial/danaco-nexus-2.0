@@ -284,7 +284,7 @@ def _save_in_project(directory: Path, relative: str, data: bytes) -> str | None:
 # --- narzędzie ---------------------------------------------------------------------------------
 
 
-#: Katalog pracy w maszynie każdej strefy (projekt po ``przeslij``) i miejsce programów.
+#: Katalog pracy w maszynie każdej strefy (projekt po ``przeslij``) i location programów.
 WORK_DIRECTORY = {"windows": "C:\\praca", "linux": "/home/danaco/praca", "android": "przesłane (wejscie/)"}
 SYSTEM_NAME = {"windows": "Windows", "android": "Android", "linux": "Linux"}
 
@@ -547,8 +547,8 @@ def srodowisko(ctx: ToolContext, args: EnvironmentInput) -> ToolResult:  # noqa:
         if not args.program.strip():
             raise ToolError("Podaj `program` (np. kod/bundletool albo nazwę polecenia).")
         result = _ask(ctx, {**database, "op": "przeslij-program", "program": args.program})
-        miejsce = result.get("w_maszynie") or result.get("w_urzadzeniu")
-        return ToolResult(data=result, summary=f"Program {result.get('program')} w maszynie: {miejsce}")
+        location = result.get("w_maszynie") or result.get("w_urzadzeniu")
+        return ToolResult(data=result, summary=f"Program {result.get('program')} w maszynie: {location}")
     if op == "polecenie":
         if not args.command.strip():
             raise ToolError("Podaj `polecenie`.")

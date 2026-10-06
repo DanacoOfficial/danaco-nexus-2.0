@@ -16,14 +16,14 @@ import pytest
 from nexus_agent.diagnostics.programs import NON_COMMERCIAL_TOOLS
 from nexus_agent.programs import catalog as program_catalog
 from nexus_agent.programs.paths import program_path
-from nexus_agent.sandbox import bwrap, network_proxy
+from nexus_agent.sandbox import bwrap, bwrap_constants, bwrap_runtime, network_proxy
 from nexus_agent.tools import programs as program_tools
 from nexus_agent.tools.base import ToolError, registry
 from support.harness import ToolHarness
 from support.scans import requires_program
 
 REPO = Path(__file__).resolve().parents[2]
-requires_sandbox = pytest.mark.skipif(not bwrap.available(), reason="Brak działającego bwrap")
+requires_sandbox = pytest.mark.skipif(not bwrap_runtime.available(), reason="Brak działającego bwrap")
 
 
 def call(harness: ToolHarness, name: str, /, **arguments: object):  # type: ignore[no-untyped-def]
@@ -434,7 +434,7 @@ def test_writable_file_covers_toolchain(tmp_path: Path) -> None:
     )
     mounts = [i for i, part in enumerate(command) if part == "--bind" and command[i + 2] == str(target)]
     assert len(mounts) == 1, "cel, którego nie ma, nie jest podpinany"
-    tools = command.index(str(bwrap.TOOLCHAIN)) if bwrap.TOOLCHAIN.is_dir() else -1
+    tools = command.index(str(bwrap_constants.TOOLCHAIN)) if bwrap_constants.TOOLCHAIN.is_dir() else -1
     assert mounts[0] > tools, "podpięcie pliku musi iść po montowaniu tylko do odczytu"
 
 

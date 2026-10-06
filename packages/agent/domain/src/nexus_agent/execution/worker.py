@@ -25,7 +25,7 @@ from nexus_agent.events import QUEUE_CHANNEL, EventBus
 from nexus_agent.execution.credit_cleanup import release_sessions_without_credits
 from nexus_agent.execution.queue_claim import claim_next, recover_stale_runs
 from nexus_agent.logging_setup import configure_logging
-from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox import bwrap_secrets
 from nexus_agent.tools import registry
 
 logger = logging.getLogger("nexus_agent.execution.worker")
@@ -65,7 +65,7 @@ class Worker:
     async def run(self) -> None:
         """Główna pętla procesu roboczego."""
         await self._database.create_schema()
-        asyncio.get_running_loop().run_in_executor(None, bwrap.prepare)
+        asyncio.get_running_loop().run_in_executor(None, bwrap_secrets.prepare)
         await self._recover()
         self._log_ready()
         periodic = [

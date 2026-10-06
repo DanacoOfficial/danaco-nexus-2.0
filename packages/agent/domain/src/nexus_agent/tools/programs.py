@@ -55,7 +55,15 @@ from pydantic import Field
 from nexus_agent.creative.sites import SiteError, site_store
 from nexus_agent.engine.code_workspaces import account_project
 from nexus_agent.programs import catalog as program_catalog
-from nexus_agent.sandbox import bwrap, network_proxy, provenance
+from nexus_agent.sandbox import (
+    bwrap,
+    bwrap_constants,
+    bwrap_overlay,
+    bwrap_runtime,
+    network_proxy,
+    provenance,
+    sandbox_environment,
+)
 from nexus_agent.tools.base import (
     OutputFile,
     ToolContext,
@@ -158,12 +166,12 @@ MARKING_S = 120
 #: Przekaźnik pośrednika sieci startuje wcześniej — w poleceniu z ``network_proxy.Lacze``.
 SHELL_BINARY = "/usr/bin/bash"
 REDIRECT = 'exec "$0" "$@" >"$HOME/wyjscie.log" 2>"$HOME/bledy.log"'
-#: Środowisko systemu (``bwrap.srodowisko_programow``): pełny PATH i położenia SDK. Proces
+#: Środowisko systemu (``sandbox_environment.program_environment``): pełny PATH i położenia SDK. Proces
 #: roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie m.in. pythona, javy, blendera
 #: i narzędzi Rusta, a ``rustup`` bez ``RUSTUP_HOME`` nie wybierał wersji.
-_system_environment = bwrap.system_environment
+_system_environment = sandbox_environment.system_environment
 #: Pamięci podręczne serwera (modele, moduły Go, wspólne zależności Gradle i Mavena) — do odczytu.
-CACHE_MEMORY = bwrap.SERVER_MEMORY
+CACHE_MEMORY = bwrap_constants.SERVER_MEMORY
 MAX_PREVIEWS = 4
 PREVIEW = 1024
 IMAGES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"})
@@ -730,7 +738,7 @@ def _program(command: str) -> str:
 
 def _program_path() -> str:
     """PATH, w którym szuka się programów: systemowy, a bez niego — procesu roboczego."""
-    return _system_environment().get("PATH") or bwrap.srodowisko()["PATH"]
+    return _system_environment().get("PATH") or sandbox_environment.base_environment()["PATH"]
 
 
 def _heavy(command: str, *texts: str) -> bool:
@@ -981,7 +989,7 @@ zostanie odrzucony.""",
     StartInput,
 )
 def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
-    if not bwrap.available():
+    if not bwrap_runtime.available():
         raise ToolError(
             "Programy serwera uruchamiam wyłącznie w piaskownicy, a ta nie działa na tym serwerze. "
             "Zgłoś to — do czasu naprawy tego nie zrobię."
@@ -1009,12 +1017,12 @@ def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
     project = _account_project(ctx, args.project, directory) if args.project else None
     przed = _state(directory)
 
-    bwrap_binary = bwrap.find_bwrap()
+    bwrap_binary = bwrap_runtime.find_bwrap()
     # Konto próbne bez trwałej pamięci budów: zależności w katalogu zadania.
-    memory = None if ctx.guest else bwrap.build_memory(ctx.settings.cache_dir, ctx.owner_id)
-    (home / ".bazelrc").write_text(bwrap.bazelrc(memory), encoding="utf-8")
+    memory = None if ctx.guest else sandbox_environment.build_memory(ctx.settings.cache_dir, ctx.owner_id)
+    (home / ".bazelrc").write_text(sandbox_environment.bazelrc(memory), encoding="utf-8")
     extra = {
-        **bwrap.program_environment(home, memory=memory),
+        **sandbox_environment.program_environment(home, memory=memory),
         "HOME": str(home),
         # Krótki ``/tmp`` z piaskownicy: gniazda (Chromium, Xvfb) mają limit 108 bajtów ścieżki.
         "TMPDIR": "/tmp",
@@ -1023,7 +1031,7 @@ def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
         # Piaskownica Chromium w Electronie wymaga uprawnień, których w bwrap nie ma.
         "ELECTRON_DISABLE_SANDBOX": "1",
         # Chrome z --no-sandbox, także wołany po nazwie (``.bin`` stoi pierwszy w PATH).
-        **bwrap.chrome_overlay(home / ".bin"),
+        **bwrap_overlay.chrome_overlay(home / ".bin"),
     }
     # Wspólny ekran serwera (Xvfb :99) jest poza piaskownicą i nie może być dzielony między
     # konta; program okienkowy dostaje własny ekran przez xvfb-run -a.
@@ -1031,9 +1039,9 @@ def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
         extra.pop(name, None)
     extra["PATH"] = f"{home / '.bin'}:{_program_path()}"
     # Gradle bierze przekaźnik sieci z gradle.properties (network_proxy.WLASCIWOSCI_JAVY).
-    bwrap.gradle_settings(Path(extra["GRADLE_USER_HOME"]))
+    sandbox_environment.gradle_settings(Path(extra["GRADLE_USER_HOME"]))
     # Zapis Fluttera (blokada, katalogi robocze wtyczki Gradle) do katalogu zadania — bez kopii programu.
-    copies = bwrap.sdk_write(home)
+    copies = bwrap_overlay.sdk_write(home)
     # Sieć tylko przez pośrednika: adresy publiczne na dozwolonych portach tak, usługi i adresy
     # serwera nie — tą samą drogą, którą idą proces CLI agenta i terminal modułu Kod.
     join = network_proxy.Join()
@@ -1044,7 +1052,7 @@ def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
         write=(directory, *((memory,) if memory else ())),
         read=(CACHE_MEMORY,),
         proxy=join,
-        process_environment=bwrap.srodowisko(extra),
+        process_environment=sandbox_environment.base_environment(extra),
         files=copies,
         directories_only_read=((project, directory / PROJECT_DIRECTORY),) if project else (),
     )
@@ -1102,7 +1110,7 @@ def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
                 arguments,
                 cwd=directory,
                 write=(directory,),
-                process_environment=bwrap.srodowisko(extra),
+                process_environment=sandbox_environment.base_environment(extra),
             )
             return ctx.run_command(
                 marking_call,

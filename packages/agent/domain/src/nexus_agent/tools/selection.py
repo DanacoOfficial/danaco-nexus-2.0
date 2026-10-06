@@ -26,7 +26,7 @@ from nexus_agent.tools.programs import _input_name
 IMAGES = {".jpg", ".jpeg", ".png"}
 VIDEOS = {".mp4", ".webm", ".mov", ".m4v"}
 MODEL_SAM3 = "/danaco/programy/modele/wideo/sam3/edgetam_f16.ggml"
-WATKI_SAM3 = 8
+SAM3_THREADS = 8
 
 
 class SelectionInput(ToolInput):
@@ -83,7 +83,7 @@ def _sam3_command(name: str, video: bool, data: dict) -> str:
         "--overlay",
         "podglad.mp4" if video else "podglad.png",
         "--threads",
-        str(WATKI_SAM3),
+        str(SAM3_THREADS),
     ]
     if video:
         parts += ["--frames", "12"]

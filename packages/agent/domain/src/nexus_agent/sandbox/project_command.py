@@ -6,7 +6,7 @@ from pathlib import Path
 
 from nexus_agent.config import Settings
 from nexus_agent.engine.code_workspaces import project_key
-from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox import bwrap, bwrap_constants, bwrap_runtime, sandbox_environment
 from nexus_agent.sandbox.network_proxy import Join
 from nexus_agent.sandbox.policy import host_network_enabled
 
@@ -24,18 +24,18 @@ def project_sandbox_command(
     home = settings.work_dir / f"project-{project_key(settings, directory)}"
     home.mkdir(parents=True, exist_ok=True)
     env = {
-        **bwrap.program_environment(home),
-        **bwrap.srodowisko(home=str(home)),
+        **sandbox_environment.program_environment(home),
+        **sandbox_environment.base_environment(home=str(home)),
         **(extra_env or {}),
     }
     link = None if host_network_enabled(settings) else Join()
     try:
         command = bwrap.command(
-            bwrap.find_bwrap(),
+            bwrap_runtime.find_bwrap(),
             parts,
             cwd=directory,
             write=(directory, home),
-            read=(bwrap.SERVER_MEMORY,),
+            read=(bwrap_constants.SERVER_MEMORY,),
             process_environment=env,
             network=link is None,
             proxy=link,
