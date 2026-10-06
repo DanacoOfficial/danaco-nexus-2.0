@@ -24,10 +24,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import functools
-import ipaddress
 import logging
-import re
 import shlex
 import shutil
 import socket
@@ -35,16 +32,25 @@ import tempfile
 import threading
 from pathlib import Path
 
-from nexus_agent.config import get_settings
+from nexus_agent.sandbox import network_policy
+from nexus_agent.sandbox.network_policy import (
+    ADDRESS,
+    PORT,
+    Denial,
+)
 
 logger = logging.getLogger(__name__)
 
-PORT = 3128
+
 CONNECTION_TIME_S = 20
+
+
 HEADERS_TIME_S = 30
+
+
 MAX_HEADERS = 64 * 1024
-#: Adres przekaźnika w piaskownicy — wartość zmiennych ``HTTP(S)_PROXY``.
-ADDRESS = f"http://127.0.0.1:{PORT}"
+
+
 #: Java zmiennych ``*_PROXY`` nie czyta: przekaźnik dostaje z właściwości systemowych. Maven — z tych
 #: właściwości w ``MAVEN_OPTS`` i w transporcie ``wagon`` (domyślny transport Mavena 3.9 ich nie czyta),
 #: Gradle — z ``systemProp.*`` w ``gradle.properties`` katalogu ``GRADLE_USER_HOME`` (wrapper i demon;
@@ -58,12 +64,16 @@ JAVA_PROPERTIES = {
     "https.proxyPort": str(PORT),
     "http.nonProxyHosts": "localhost|127.0.0.1",
 }
+
+
 MAVEN_VIA_PROXY = " ".join(
     [
         *(f"-D{name}={value}" for name, value in JAVA_PROPERTIES.items()),
         "-Dmaven.resolver.transport=wagon",
     ]
 )
+
+
 #: Zmienne, z których programy w piaskownicy biorą przekaźnik: Claude Code, curl, git, pip, npm
 #: i Node od wersji 24 (``NODE_USE_ENV_PROXY``). Pętla zwrotna piaskownicy idzie wprost.
 VARIABLES = {
@@ -71,13 +81,15 @@ VARIABLES = {
     **dict.fromkeys(("NO_PROXY", "no_proxy"), "localhost,127.0.0.1,::1"),
     "NODE_USE_ENV_PROXY": "1",
 }
+
+
 #: Gniazda pośrednika w krótkim katalogu: ścieżka gniazda uniksowego ma limit 108 bajtów,
 #: a katalog zadania leży głęboko.
 SOCKETS_DIRECTORY = Path(tempfile.gettempdir()) / "nexus-siec"
+
+
 SHELL = "/usr/bin/bash"
-#: Pliki jądra z adresami interfejsów hosta: IPv4 w drzewie tras, IPv6 w wykazie adresów.
-FIB_TRIE = Path("/proc/net/fib_trie")
-IF_INET6 = Path("/proc/net/if_inet6")
+
 
 #: Przekaźnik uruchamiany w piaskownicy systemowym ``python3``: łączy ``127.0.0.1:PORT``
 #: z gniazdem pośrednika. Bez własnej logiki — decyzje zapadają poza piaskownicą.
@@ -125,99 +137,6 @@ while True:
 """
 
 
-def ports(text: str) -> frozenset[int]:
-    """Porty z ustawienia (``"80,443"``); wpis, który nie jest numerem portu, odpada z ostrzeżeniem."""
-    result: set[int] = set()
-    for entry in re.split(r"[\s,;]+", text.strip()):
-        if re.fullmatch(r"[0-9]{1,5}", entry) and 0 < int(entry) < 65536:
-            result.add(int(entry))
-        elif entry:
-            logger.warning("Pośrednik sieci: „%s” nie jest numerem portu — pomijam", entry)
-    return frozenset(result)
-
-
-def network(text: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
-    """Adresy i sieci z ustawienia (``"5.39.69.152, 2001:41d0:8:8798::/64"``)."""
-    result: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
-    for entry in re.split(r"[\s,;]+", text.strip()):
-        if not entry:
-            continue
-        try:
-            result.append(ipaddress.ip_network(entry, strict=False))
-        except ValueError:
-            logger.warning("Pośrednik sieci: „%s” nie jest adresem ani siecią — pomijam", entry)
-    return tuple(result)
-
-
-def interface_addresses(
-    fib_trie: Path = FIB_TRIE, if_inet6: Path = IF_INET6
-) -> set[ipaddress.IPv4Address | ipaddress.IPv6Address]:
-    """Publiczne adresy interfejsów hosta, odczytane z plików jądra (bez programu ``ip``).
-
-    IPv4: w drzewie tras każdy adres przypisany hostowi ma wpis ``/32 host LOCAL`` pod wierszem
-    ``|-- adres``. IPv6: pierwsza kolumna wykazu to adres zapisany 32 cyframi szesnastkowymi.
-    Adresy niepubliczne odpadają — te odrzuca już ``is_global``.
-    """
-    addresses: set[ipaddress.IPv4Address | ipaddress.IPv6Address] = set()
-    with contextlib.suppress(OSError):
-        last = ""
-        for row in fib_trie.read_text(encoding="ascii", errors="replace").splitlines():
-            fields = row.split()
-            if fields[:1] == ["|--"] and len(fields) > 1:
-                last = fields[1]
-            elif fields[:3] == ["/32", "host", "LOCAL"]:
-                with contextlib.suppress(ValueError):
-                    addresses.add(ipaddress.IPv4Address(last))
-    with contextlib.suppress(OSError):
-        for row in if_inet6.read_text(encoding="ascii", errors="replace").splitlines():
-            fields = row.split()
-            if fields and re.fullmatch(r"[0-9a-fA-F]{32}", fields[0]):
-                addresses.add(ipaddress.IPv6Address(int(fields[0], 16)))
-    return {address for address in addresses if address.is_global}
-
-
-@functools.cache
-def own_addresses() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
-    """Adresy samego serwera, do których pośrednik nie łączy — odczytane raz, przy starcie.
-
-    Ustawienie ``NEXUS_PROXY_OWN_ADDRESSES`` podaje to, czego interfejsy nie pokazują
-    w całości (np. całą pulę IPv6 serwera), a adresy interfejsów działają bez wpisywania
-    adresu do konfiguracji — także po przeprowadzce na inny serwer.
-    """
-    own = (
-        *network(get_settings().proxy_own_addresses),
-        *(ipaddress.ip_network(address) for address in sorted(interface_addresses(), key=str)),
-    )
-    logger.info(
-        "Pośrednik sieci: adresy serwera poza zasięgiem piaskownicy: %s",
-        ", ".join(map(str, own)) or "brak",
-    )
-    return own
-
-
-@functools.cache
-def allowed_ports() -> frozenset[int]:
-    """Porty z ustawienia ``NEXUS_PROXY_PORTS`` — odczytane raz, przy starcie."""
-    return ports(get_settings().proxy_ports)
-
-
-def allowed(address: str) -> bool:
-    """Czy wolno połączyć się z adresem IP: publiczny, nie rozgłoszeniowy i nie adres serwera."""
-    try:
-        ip = ipaddress.ip_address(address.split("%", 1)[0])
-    except ValueError:
-        return False
-    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
-        ip = ip.ipv4_mapped
-    if not ip.is_global or ip.is_multicast:
-        return False
-    return not any(ip in network for network in own_addresses())
-
-
-class Denial(Exception):
-    """Cel poza zasięgiem piaskownicy (port spoza listy, adres niepubliczny albo nierozwiązywalny)."""
-
-
 async def _connect(host: str, port: int) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
     """Połączenie z pierwszym publicznym adresem hosta — sprawdzonym przed połączeniem."""
     loop = asyncio.get_running_loop()
@@ -225,7 +144,7 @@ async def _connect(host: str, port: int) -> tuple[asyncio.StreamReader, asyncio.
         addresses = await loop.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except OSError as error:
         raise Denial(f"nie znaleziono hosta {host}") from error
-    public = [address for *_, address in addresses if allowed(address[0])]
+    public = [address for *_, address in addresses if network_policy.allowed(address[0])]
     if not public:
         raise Denial(
             f"{host} nie jest adresem publicznym — usługi i adresy serwera oraz sieci prywatne są zablokowane"
@@ -256,14 +175,14 @@ def _host_port(target: str, default: int) -> tuple[str, int]:
 def _target(address: str, default: int) -> tuple[str, int]:
     """Cel żądania sprawdzony z listą portów — zanim pośrednik rozwiąże nazwę i się połączy."""
     host, port = _host_port(address, default)
-    allowed = allowed_ports()
+    allowed = network_policy.allowed_ports()
     if port not in allowed:
         list_ = ", ".join(map(str, sorted(allowed))) or "żaden"
         raise Denial(f"port {port} jest zablokowany — pośrednik łączy tylko z portami: {list_}")
     return host, port
 
 
-async def _pompa(source: asyncio.StreamReader, target: asyncio.StreamWriter) -> None:
+async def _pump(source: asyncio.StreamReader, target: asyncio.StreamWriter) -> None:
     try:
         while data := await source.read(65536):
             target.write(data)
@@ -283,16 +202,16 @@ class NetworkProxy:
         self.connection = 0
         self.denials = 0
         self._loop: asyncio.AbstractEventLoop | None = None
-        self._watek: threading.Thread | None = None
+        self._thread: threading.Thread | None = None
         self._ready = threading.Event()
 
     def __enter__(self) -> NetworkProxy:
         # Reguły z ustawień i adresy interfejsów czytane przy starcie: błąd w ustawieniu widać
         # od razu w dzienniku, a pierwsze połączenie nie czeka na odczyt plików jądra.
-        own_addresses()
-        allowed_ports()
-        self._watek = threading.Thread(target=self._start, name="posrednik-sieci", daemon=True)
-        self._watek.start()
+        network_policy.own_addresses()
+        network_policy.allowed_ports()
+        self._thread = threading.Thread(target=self._start, name="posrednik-sieci", daemon=True)
+        self._thread.start()
         if not self._ready.wait(timeout=10):
             raise OSError("pośrednik sieci nie wystartował")
         return self
@@ -300,8 +219,8 @@ class NetworkProxy:
     def __exit__(self, *_: object) -> None:
         if self._loop is not None:
             self._loop.call_soon_threadsafe(self._loop.stop)
-        if self._watek is not None:
-            self._watek.join(timeout=10)
+        if self._thread is not None:
+            self._thread.join(timeout=10)
         with contextlib.suppress(FileNotFoundError):
             self.sock.unlink()
         if self.denials:
@@ -310,7 +229,7 @@ class NetworkProxy:
     def _start(self) -> None:
         self._loop = asyncio.new_event_loop()
         asyncio.set_event_loop(self._loop)
-        server = self._loop.run_until_complete(asyncio.start_unix_server(self._obsluz, path=str(self.sock)))
+        server = self._loop.run_until_complete(asyncio.start_unix_server(self._handle, path=str(self.sock)))
         self.sock.chmod(0o600)
         self._ready.set()
         try:
@@ -323,7 +242,7 @@ class NetworkProxy:
                 self._loop.run_until_complete(asyncio.sleep(0))
             self._loop.close()
 
-    async def _obsluz(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+    async def _handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         self.connection += 1
         try:
             headers = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), timeout=HEADERS_TIME_S)
@@ -356,7 +275,7 @@ class NetworkProxy:
             self.denials += 1
             await self._response(writer, 403, str(error))
             return
-        await asyncio.gather(_pompa(reader, writer_target), _pompa(reader_target, writer))
+        await asyncio.gather(_pump(reader, writer_target), _pump(reader_target, writer))
 
     @staticmethod
     async def _response(writer: asyncio.StreamWriter, code: int, text: str) -> None:

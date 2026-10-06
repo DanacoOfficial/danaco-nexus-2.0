@@ -16,7 +16,7 @@ import pytest
 from nexus_agent.diagnostics.programs import NON_COMMERCIAL_TOOLS
 from nexus_agent.programs import catalog as program_catalog
 from nexus_agent.programs.paths import program_path
-from nexus_agent.sandbox import bwrap, bwrap_constants, bwrap_runtime, network_proxy
+from nexus_agent.sandbox import bwrap, bwrap_constants, bwrap_runtime, network_policy, network_proxy
 from nexus_agent.tools import programs as program_tools
 from nexus_agent.tools.base import ToolError, registry
 from support.harness import ToolHarness
@@ -147,7 +147,7 @@ def test_background_services_are_allowed() -> None:
 @pytest.mark.skipif(not Path("/etc/environment").is_file(), reason="Brak /etc/environment")
 def test_script_sees_server_programs_by_name(harness: ToolHarness) -> None:
     """PATH procesu roboczego jest krótszy niż systemowy — w skrypcie liczy się ten drugi."""
-    from nexus_agent.tools.programs import _system_environment
+    from nexus_agent.tools.program_runner import _system_environment
 
     system = _system_environment()
     expected = [
@@ -166,7 +166,7 @@ def test_text_file_names_without_paths(harness: ToolHarness) -> None:
 
 
 def test_heavy_programs_go_through_queue() -> None:
-    from nexus_agent.tools.programs import _heavy
+    from nexus_agent.tools.program_heavy import _heavy
 
     assert _heavy("sd-cpp") and _heavy("blender") and _heavy("/danaco/programy/bin/whisperx")
     assert _heavy("ocr-vlm") and _heavy("/danaco/programy/bin/bielik-minitron") and _heavy("pllum")
@@ -380,7 +380,7 @@ def test_error_code_without_result_is_error_with_message(harness: ToolHarness) -
 @requires_sandbox
 def test_huge_output_does_not_fill_memory(harness: ToolHarness) -> None:
     """60 MB na standardowe wyjście: do modelu wraca końcówka, a nie całość w pamięci procesu."""
-    from nexus_agent.tools.programs import MAX_OUTPUT
+    from nexus_agent.tools.program_results import MAX_OUTPUT
 
     result = call(
         harness, "run_program", command="bash", arguments=["-c", "head -c 60000000 /dev/zero | tr '\\0' a"]
@@ -467,7 +467,7 @@ def test_flutter_starts_in_sandbox(harness: ToolHarness) -> None:
     ],
 )
 def test_proxy_admits_only_public_addresses(address: str, permitted: bool) -> None:
-    from nexus_agent.sandbox.network_proxy import allowed
+    from nexus_agent.sandbox.network_policy import allowed
 
     assert allowed(address) is permitted
 
@@ -496,13 +496,13 @@ def test_proxy_passes_traffic_to_allowed_addresses(
     import threading
 
     (tmp_path / "strona.txt").write_text("z sieci", encoding="utf-8")
-    obsluga = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)  # noqa: E731
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), obsluga)
+    handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)  # noqa: E731
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    monkeypatch.setattr(network_proxy, "allowed", lambda address: address == "127.0.0.1")
+    monkeypatch.setattr(network_policy, "allowed", lambda address: address == "127.0.0.1")
     port = server.server_address[1]
     # Serwer testowy słucha na porcie losowym, a pośrednik łączy tylko z portami z listy (KR-2).
-    monkeypatch.setattr(network_proxy, "allowed_ports", lambda: frozenset({port}))
+    monkeypatch.setattr(network_policy, "allowed_ports", lambda: frozenset({port}))
     try:
         script = (
             f"curl -sS --noproxy '' -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt; echo; "
@@ -538,17 +538,17 @@ def test_proxy_refuses_server_own_addresses(
 ) -> None:
     """Adres serwera jest publiczny, a słuchają na nim usługi otwarte na wszystkich adresach (poczta)."""
 
-    monkeypatch.setattr(network_proxy, "own_addresses", lambda: network_proxy.network(SERVER_ADDRESSES))
-    assert network_proxy.allowed(address) is permitted
+    monkeypatch.setattr(network_policy, "own_addresses", lambda: network_policy.network(SERVER_ADDRESSES))
+    assert network_policy.allowed(address) is permitted
 
 
 def test_rules_from_settings_reject_invalid_entries() -> None:
     from nexus_agent.config import Settings
 
-    assert network_proxy.ports(Settings().proxy_ports) == {80, 443}
-    assert network_proxy.ports("443; 8443 0 70000 http") == {443, 8443}
-    assert network_proxy.ports("") == frozenset()
-    assert [str(network) for network in network_proxy.network(f"{SERVER_ADDRESSES}, nie-adres")] == [
+    assert network_policy.ports(Settings().proxy_ports) == {80, 443}
+    assert network_policy.ports("443; 8443 0 70000 http") == {443, 8443}
+    assert network_policy.ports("") == frozenset()
+    assert [str(network) for network in network_policy.network(f"{SERVER_ADDRESSES}, nie-adres")] == [
         "5.39.69.152/32",
         "2001:41d0:8:8798::/64",
     ]
@@ -578,9 +578,9 @@ def test_interface_addresses_from_kernel_files(tmp_path: Path) -> None:
         "fe80000000000000021122fffe334455 02 40 20 80     eno1\n",
         encoding="ascii",
     )
-    addresses = {str(address) for address in network_proxy.interface_addresses(fib_trie, if_inet6)}
+    addresses = {str(address) for address in network_policy.interface_addresses(fib_trie, if_inet6)}
     assert addresses == {"5.39.69.152", "2001:41d0:8:8798::1"}
-    assert network_proxy.interface_addresses(tmp_path / "brak", tmp_path / "brak") == set()
+    assert network_policy.interface_addresses(tmp_path / "brak", tmp_path / "brak") == set()
 
 
 def _ask_proxy(socket_path: Path, task: bytes) -> str:
@@ -607,8 +607,8 @@ def _ask_proxy(socket_path: Path, task: bytes) -> str:
 def test_proxy_refuses_ports_outside_list(task: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
     """Port sprawdzany jest przed rozwiązaniem nazwy — test nie potrzebuje sieci ani bwrap."""
 
-    monkeypatch.setattr(network_proxy, "allowed_ports", lambda: frozenset({80, 443}))
-    monkeypatch.setattr(network_proxy, "own_addresses", tuple)
+    monkeypatch.setattr(network_policy, "allowed_ports", lambda: frozenset({80, 443}))
+    monkeypatch.setattr(network_policy, "own_addresses", tuple)
     with network_proxy.Join() as join:
         response = _ask_proxy(join.sock, task)
     assert response.startswith("HTTP/1.1 403"), response

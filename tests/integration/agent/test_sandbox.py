@@ -152,10 +152,10 @@ def test_server_loopback_is_out_of_reach(tmp_path: Path) -> None:
 
 def test_no_route_to_server_services_through_proxy_either(tmp_path: Path, monkeypatch) -> None:
     """Łącze pośrednika daje internet, ale pętli zwrotnej serwera nie — nawet na dozwolonym porcie."""
-    from nexus_agent.sandbox import network_proxy
+    from nexus_agent.sandbox import network_policy, network_proxy
 
     with _listen() as port:
-        monkeypatch.setattr(network_proxy, "allowed_ports", lambda: frozenset({80, 443, port}))
+        monkeypatch.setattr(network_policy, "allowed_ports", lambda: frozenset({80, 443, port}))
         script = (
             f"{_trial(port)}; echo $HTTPS_PROXY; "
             "exec 3<>/dev/tcp/127.0.0.1/3128; "
