@@ -80,3 +80,5 @@
 [submodule "documentation/nexus-docs"]
 	path = documentation/nexus-docs
 	url = https://github.com/DanacoGroup/nexus-docs.git
+[submodule "products/apps/nexus-one"]
+	branch = main
