@@ -18,7 +18,8 @@ import pytest
 from nexus_agent.db import Database, Message, Run
 from nexus_agent.engine import follow_ups
 from nexus_agent.engine.runner import AgentRunner
-from nexus_agent_api.conversations import _attach_to_ongoing, build_turns
+from nexus_agent_api.messages import _attach_to_ongoing
+from nexus_agent_api.turns import build_turns
 from sqlalchemy import select, update
 from support.run_setup import add_run, events, prepare
 
