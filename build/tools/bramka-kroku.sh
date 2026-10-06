@@ -12,7 +12,7 @@ mkdir -p "$LOG"
 cd "$DRZEWO" || exit 2
 export UV_PROJECT_ENVIRONMENT=$VENV
 {
-  [ -f pyproject.toml ] && uv sync -q --all-groups
+  [ -f pyproject.toml ] && uv sync -q --frozen --all-groups
   [ -f pnpm-lock.yaml ] && pnpm install --frozen-lockfile --silent
 } > "$LOG/przygotowanie.txt" 2>&1
 PRZYG=$?
