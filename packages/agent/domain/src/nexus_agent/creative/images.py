@@ -34,7 +34,8 @@ def parse_color(value: str) -> tuple[int, int, int, int]:
         digits = "".join(char * 2 for char in digits)
     if len(digits) == 6:
         digits += "ff"
-    return tuple(int(digits[index : index + 2], 16) for index in range(0, 8, 2))  # type: ignore[return-value]
+    # type: ignore[return-value]
+    return tuple(int(digits[index : index + 2], 16) for index in range(0, 8, 2))
 
 
 def cover_fit(image: Image.Image, size: tuple[int, int]) -> Image.Image:
@@ -51,7 +52,10 @@ def cover_fit(image: Image.Image, size: tuple[int, int]) -> Image.Image:
 
 
 def linear_gradient(
-    size: tuple[int, int], start: tuple[int, int, int, int], end: tuple[int, int, int, int], angle: float
+    size: tuple[int, int],
+    start: tuple[int, int, int, int],
+    end: tuple[int, int, int, int],
+    angle: float,
 ) -> Image.Image:
     """Gradient liniowy RGBA; kąt w stopniach (0 = z lewej do prawej, 90 = z góry na dół)."""
     width, height = size
@@ -72,10 +76,14 @@ def _subject_free_background(original: Image.Image, alpha: np.ndarray) -> Image.
     scale = min(1.0, INPAINT_WORK_SIDE / max(width, height))
     small_size = (max(1, round(width * scale)), max(1, round(height * scale)))
     small = cv2.resize(rgb, small_size, interpolation=cv2.INTER_AREA)
-    mask = cv2.resize((alpha > 32).astype(np.uint8) * 255, small_size, interpolation=cv2.INTER_NEAREST)
+    mask = cv2.resize(
+        (alpha > 32).astype(np.uint8) * 255, small_size, interpolation=cv2.INTER_NEAREST
+    )
     mask = cv2.dilate(mask, np.ones((5, 5), np.uint8), iterations=2)
     filled = cv2.inpaint(small, mask, 7, cv2.INPAINT_TELEA)
-    return Image.fromarray(cv2.resize(filled, (width, height), interpolation=cv2.INTER_CUBIC), "RGB")
+    return Image.fromarray(
+        cv2.resize(filled, (width, height), interpolation=cv2.INTER_CUBIC), "RGB"
+    )
 
 
 def compose_background(
@@ -138,7 +146,9 @@ def erase_with_mask(
     return result
 
 
-def regions_mask(size: tuple[int, int], regions: list[tuple[float, float, float, float]]) -> Image.Image:
+def regions_mask(
+    size: tuple[int, int], regions: list[tuple[float, float, float, float]]
+) -> Image.Image:
     """Maska z prostokątów podanych ułamkami wymiarów obrazu (x, y, szerokość, wysokość)."""
     width, height = size
     mask = np.zeros((height, width), np.uint8)
@@ -165,6 +175,8 @@ def remove_background(
 
 def has_transparency(image: Image.Image) -> bool:
     """Czy obraz ma kanał alfa z przezroczystymi pikselami."""
-    if image.mode not in ("RGBA", "LA", "PA") and not (image.mode == "P" and "transparency" in image.info):
+    if image.mode not in ("RGBA", "LA", "PA") and not (
+        image.mode == "P" and "transparency" in image.info
+    ):
         return False
     return image.convert("RGBA").getchannel("A").getextrema()[0] < 250

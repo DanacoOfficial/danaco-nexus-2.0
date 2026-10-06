@@ -36,7 +36,10 @@ class _Paragraph:
     """Akapit dokumentu: grupy przebiegów o jednakowym formatowaniu i ich teksty."""
 
     def __init__(
-        self, groups: list[list[Any]], getter: Callable[[Any], str], setter: Callable[[Any, str], None]
+        self,
+        groups: list[list[Any]],
+        getter: Callable[[Any], str],
+        setter: Callable[[Any, str], None],
     ):
         self.groups = groups
         self.getter = getter
@@ -86,7 +89,9 @@ def _docx_paragraphs(document: Any) -> list[_Paragraph]:
     from docx.text.run import Run
     from lxml import etree
 
-    skip = {qn(tag) for tag in ("w:drawing", "w:pict", "w:object", "w:fldChar", "w:instrText", "w:sym")}
+    skip = {
+        qn(tag) for tag in ("w:drawing", "w:pict", "w:object", "w:fldChar", "w:instrText", "w:sym")
+    }
     skip.add("{http://schemas.openxmlformats.org/markup-compatibility/2006}AlternateContent")
 
     def text_run(element: Any) -> bool:
@@ -143,7 +148,9 @@ def translate_docx(source: Path, target: Path, translate: Translate) -> int:
 def _pptx_text_frames(presentation: Any) -> Iterable[Any]:
     def from_shapes(shapes: Any) -> Iterable[Any]:
         for shape in shapes:
-            if getattr(shape, "shape_type", None) == 6 or hasattr(shape, "shapes"):  # grupa kształtów
+            if getattr(shape, "shape_type", None) == 6 or hasattr(
+                shape, "shapes"
+            ):  # grupa kształtów
                 yield from from_shapes(shape.shapes)
                 continue
             if getattr(shape, "has_text_frame", False) and shape.has_text_frame:
@@ -173,7 +180,9 @@ def translate_pptx(source: Path, target: Path, translate: Translate) -> int:
 
     presentation = Presentation(str(source))
     paragraphs = [
-        _Paragraph(_group_runs(paragraph.runs, key, lambda run: run.text), lambda run: run.text, set_text)
+        _Paragraph(
+            _group_runs(paragraph.runs, key, lambda run: run.text), lambda run: run.text, set_text
+        )
         for frame in _pptx_text_frames(presentation)
         for paragraph in frame.paragraphs
     ]
@@ -268,14 +277,17 @@ def available_rect(index: int, blocks: list[dict[str, Any]], page_rect: Any) -> 
 
 
 def translate_pdf(source: Path, target: Path, translate: Translate) -> int:
-    """Tłumaczy PDF z tekstem cyfrowym: tekst bloków zastępowany tłumaczeniem w tych samych miejscach."""
+    """Tłumaczy PDF z tekstem cyfrowym: tekst bloków zastępowany tłumaczeniem w tych samych
+    miejscach."""
     import pymupdf
 
     with pymupdf.open(source) as document:
         pages = [(page, pdf_blocks(page)) for page in document]
         segments = [block["text"] for _, blocks in pages for block in blocks]
         if not segments:
-            raise TranslationError("PDF nie zawiera tekstu cyfrowego (to skan?) – najpierw wykonaj OCR.")
+            raise TranslationError(
+                "PDF nie zawiera tekstu cyfrowego (to skan?) – najpierw wykonaj OCR."
+            )
         translations = iter(translate(segments))
         for page, blocks in pages:
             if not blocks:
@@ -304,7 +316,9 @@ def translate_plain(source: Path, target: Path, translate: Translate) -> int:
     """Tłumaczy plik tekstowy (TXT, Markdown) akapitami oddzielonymi pustymi wierszami."""
     content = source.read_text(encoding="utf-8", errors="replace")
     pieces = re.split(r"(\n\s*\n)", content)
-    indices = [index for index, piece in enumerate(pieces) if index % 2 == 0 and LETTER.search(piece)]
+    indices = [
+        index for index, piece in enumerate(pieces) if index % 2 == 0 and LETTER.search(piece)
+    ]
     for index, translated in zip(indices, translate([pieces[i] for i in indices]), strict=True):
         pieces[index] = ANY_TAG.sub("", translated)
     target.write_text("".join(pieces), encoding="utf-8")

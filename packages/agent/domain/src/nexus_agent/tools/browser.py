@@ -34,8 +34,11 @@ from nexus_agent.tools.base import (
     registry,
 )
 
-#: Odmowa dla konta próbnego (decyzja właściciela 5). Ten sam tekst pokazuje panel przeglądarki na żywo.
-GUEST_MESSAGE = "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”."
+#: Odmowa dla konta próbnego (decyzja właściciela 5). Ten sam tekst pokazuje panel przeglądarki na
+#: żywo.
+GUEST_MESSAGE = (
+    "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”."
+)
 GUEST_CODE = "gosc"
 PLAN_TARGET = "/m/plan"
 
@@ -110,7 +113,8 @@ Kolejne wywołania browser_click, browser_type, browser_scroll i browser_back dz
 samej karcie. Zwraca tytuł, tekst strony i wykaz elementów, w które da się kliknąć albo coś
 wpisać. Używaj, gdy sama treść nie wystarcza: strona doczytuje się skryptem, wymaga kliknięcia,
 przejścia zakładki albo wypełnienia formularza. Do samego odczytu artykułu wystarczy
-web_fetch_page, a wygląd strony użytkownika oceniasz zrzutem przez run_program (parametr strona).""",
+web_fetch_page, a wygląd strony użytkownika oceniasz zrzutem przez run_program (parametr \
+strona).""",
     OpenInput,
 )
 def browser_open(ctx: ToolContext, args: OpenInput) -> ToolResult:
@@ -143,7 +147,9 @@ class ClickInput(ToolInput):
     ClickInput,
 )
 def browser_click(ctx: ToolContext, args: ClickInput) -> ToolResult:
-    return _execute(ctx, {"action": "click", "target": args.target}, f"Klikam „{args.target}”", args.dump)
+    return _execute(
+        ctx, {"action": "click", "target": args.target}, f"Klikam „{args.target}”", args.dump
+    )
 
 
 class EnterInput(ToolInput):
@@ -151,7 +157,9 @@ class EnterInput(ToolInput):
         description="Etykieta albo podpowiedź pola, np. „Szukaj”, „Adres e-mail”.", max_length=200
     )
     text: str = Field(description="Treść do wpisania.", max_length=2000)
-    approve: bool = Field(True, description="Naciśnij Enter po wpisaniu (wyszukiwarki, formularze).")
+    approve: bool = Field(
+        True, description="Naciśnij Enter po wpisaniu (wyszukiwarki, formularze)."
+    )
     dump: bool = FIELD_DUMP
 
 
@@ -171,7 +179,9 @@ def browser_type(ctx: ToolContext, args: EnterInput) -> ToolResult:
 
 
 class ScrollInput(ToolInput):
-    amount: int = Field(800, ge=-20000, le=20000, description="Ile pikseli w dół (ujemnie = w górę).")
+    amount: int = Field(
+        800, ge=-20000, le=20000, description="Ile pikseli w dół (ujemnie = w górę)."
+    )
     dump: bool = FIELD_DUMP
 
 

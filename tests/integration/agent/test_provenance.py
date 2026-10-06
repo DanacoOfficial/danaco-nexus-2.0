@@ -1,4 +1,5 @@
-"""Wyniki programów generatywnych oznaczone jako treść AI (IPTC ``DigitalSourceType``, etap 1 Z41)."""
+"""Wyniki programów generatywnych oznaczone jako treść AI (IPTC ``DigitalSourceType``,
+etap 1 Z41)."""
 
 from __future__ import annotations
 
@@ -12,7 +13,9 @@ from nexus_agent.sandbox import bwrap_runtime, provenance
 from nexus_agent.tools.base import registry
 from support.harness import ToolHarness
 
-requires_sandbox = pytest.mark.skipif(not bwrap_runtime.available(), reason="Brak działającego bwrap")
+requires_sandbox = pytest.mark.skipif(
+    not bwrap_runtime.available(), reason="Brak działającego bwrap"
+)
 FFMPEG = program_path("ffmpeg", "ffmpeg")
 FFPROBE = program_path("ffmpeg", "ffprobe")
 requires_program = pytest.mark.skipif(
@@ -64,9 +67,13 @@ def test_recognizes_generative_programs() -> None:
     assert generative("/danaco/programy/dzwiek/lektor/f5/srodowisko/bin/python")
     assert generative("/danaco/programy/dzwiek/muzyka/acestep-cpp/program/src/build/ace-synth")
     assert generative("piper", "--model", "pl.onnx")
-    assert generative("bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu")
+    assert generative(
+        "bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu"
+    )
     # Bez fałszywych trafień: obróbka bez modelu, słowa zawierające nazwę programu.
-    assert not generative("magick", "a.png", "b.jpg") and not generative("bash", "echo false > wynik.txt")
+    assert not generative("magick", "a.png", "b.jpg") and not generative(
+        "bash", "echo false > wynik.txt"
+    )
     assert not generative("python (dzwiek)", "glosnosc.py")
     assert not generative("ffmpeg", "-i", "piperka.wav")
 
@@ -75,10 +82,17 @@ def test_recognizes_generative_programs() -> None:
 @requires_program
 def test_generative_program_result_marked_as_ai_content(harness: ToolHarness) -> None:
     """PNG, MP4, WAV i MP3 z programu generatywnego niosą znacznik IPTC trainedAlgorithmicMedia."""
-    result = call(harness, "run_program", command="bash", arguments=["gen.sh"], text_files={"gen.sh": STUB})
+    result = call(
+        harness, "run_program", command="bash", arguments=["gen.sh"], text_files={"gen.sh": STUB}
+    )
 
     files = {file.name: file.path for file in result.files}
-    assert sorted(result.data["oznaczone_jako_ai"]) == ["film.mp4", "obraz.png", "ton.mp3", "ton.wav"]
+    assert sorted(result.data["oznaczone_jako_ai"]) == [
+        "film.mp4",
+        "obraz.png",
+        "ton.mp3",
+        "ton.wav",
+    ]
     assert _xmp(files["obraz.png"]) == provenance.DIGITAL_SOURCE_TYPE
     assert _xmp(files["film.mp4"]) == provenance.DIGITAL_SOURCE_TYPE
     mp3 = _sound_markers(files["ton.mp3"])

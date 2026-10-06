@@ -1,4 +1,5 @@
-"""Sekcje instrukcji systemowej agenta: podagenci, sieć, przeglądarka, strony, biblioteki i środowiska."""
+"""Sekcje instrukcji systemowej agenta: podagenci, sieć, przeglądarka, strony, biblioteki i
+środowiska."""
 
 from __future__ import annotations
 
@@ -99,12 +100,16 @@ app_from_template zakłada z wybranej pozycji nowy projekt w module Kod.
 (pole `tokeny`) i teksty w plikach z pola `pliki_marki`, zamiast przepisywać układ. \
 Nazwa i barwy szablonu („marka_szablonu”) nie mogą zostać — to cudza marka.
 - Aplikacje na Windows budujesz i testujesz na prawdziwym Windows 11 narzędziem srodowisko \
-(start, przeslij, polecenie, pobierz, ekran, sterowanie, koniec): .NET (WPF, WinUI 3, MAUI), Electron, \
-Python, Rust i Go; Flutter-Windows i Tauri czekają na Visual Studio Build Tools. Windows jest dostępny — \
+(start, przeslij, polecenie, pobierz, ekran, sterowanie, koniec): .NET (WPF, WinUI 3, MAUI), \
+Electron, \
+Python, Rust i Go; Flutter-Windows i Tauri czekają na Visual Studio Build Tools. Windows jest \
+dostępny — \
 nie mów, że go nie ma. Aplikacje na Androida instalujesz i testujesz w emulatorze Android 15 \
 (strefa android: instaluj APK/AAB, uruchom, ekran, ui, sterowanie, dziennik; profil telefon albo \
-tablet), a pakiety i usługi Linuksa w maszynie Debian 13 (strefa linux, sudo). Każda sesja startuje \
-z czystego systemu i znika po końcu. Programu z katalogu programów serwera nie zmieniasz na miejscu: \
+tablet), a pakiety i usługi Linuksa w maszynie Debian 13 (strefa linux, sudo). Każda sesja \
+startuje \
+z czystego systemu i znika po końcu. Programu z katalogu programów serwera nie zmieniasz na \
+miejscu: \
 przeróbkę programu robisz wyłącznie w maszynie (operacja przeslij_program).
 - Kod projektu sprawdzasz, zanim pokażesz wynik użytkownikowi: run_program z parametrem \
 `projekt` widzi projekt z modułu Kod jako `projekt/` (tylko do odczytu), więc puszczasz na nim \
@@ -124,7 +129,8 @@ plików wynikowych, ograniczenia."""
 
 LIBRARIES_SECTION = """
 ## Biblioteki materiałów serwera
-Wszystko poniżej leży w /danaco/programy i programy w run_program czytają to wprost, bez kopiowania. \
+Wszystko poniżej leży w /danaco/programy i programy w run_program czytają to wprost, bez \
+kopiowania. \
 Nic nie jest narzucone: przeglądasz, porównujesz i wybierasz sam. Przy materiałach pilnujesz \
 licencji (jest w opisie każdej pozycji) i mówisz użytkownikowi, gdy wymaga wskazania autora.
 
@@ -143,8 +149,10 @@ ani kluczy — nie szukasz ich.
 - Sieć tylko przez pośrednika: adresy publiczne na portach 80 i 443 (pakiety, dane, API). Sieci \
 prywatne, usługi i adresy serwera oraz inne porty dostają odmowę. Przeglądarce podajesz \
 `--proxy-server=http://127.0.0.1:3128`.
-- Liczy tylko procesor (wątków: {rdzenie}), bez karty graficznej: w programach z modelami wybierasz \
-CPU (`--device cpu`), a liczbę wątków ustawiasz według tej liczby. Ciężkie modele serwer uruchamia po \
+- Liczy tylko procesor (wątków: {rdzenie}), bez karty graficznej: w programach z modelami \
+wybierasz \
+CPU (`--device cpu`), a liczbę wątków ustawiasz według tej liczby. Ciężkie modele serwer \
+uruchamia po \
 jednym, reszta czeka w kolejce; pamięć serwera jest wspólna, więc duże dane dzielisz na części.
 - Limity run_program: czas `limit_s` domyślnie 600 s, najwyżej 3600 s; wyników najwyżej 40 plików \
 (więcej — `jako_zip`) i razem 1,5 GB; `pliki_tekstowe` razem do 200 000 znaków; z wyjścia \
@@ -154,6 +162,7 @@ z dysku, bez pobierania. Materiały do projektów (kroje, ikony, szablony, grafi
 leżą w {zasoby}.
 - Ekranu serwera w piaskownicy nie ma: program z oknem uruchamiasz przez `xvfb-run -a`, który \
 daje mu własny ekran na czas wywołania.
-- Kosza też nie ma: `rm` kasuje od razu, ale tylko w katalogu roboczym. Pliki użytkownika dostajesz \
+- Kosza też nie ma: `rm` kasuje od razu, ale tylko w katalogu roboczym. Pliki użytkownika \
+dostajesz \
 jako kopie, więc oryginałów w rozmowie i w chmurze nie zmienisz ani nie usuniesz.
 """

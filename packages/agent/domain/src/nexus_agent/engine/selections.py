@@ -120,7 +120,8 @@ def response(
 
 
 def wait(data_dir: Path, identifier: str, cancelled: Any, limit_s: float) -> dict[str, Any] | None:
-    """Czeka na odpowiedź; ``None`` po czasie. ``anulowane()`` przerywa czekanie (zatrzymanie zadania)."""
+    """Czeka na odpowiedź; ``None`` po czasie. ``anulowane()`` przerywa czekanie (zatrzymanie
+    zadania)."""
     path = directory(data_dir) / f"{identifier}.odpowiedz.json"
     deadline = time.monotonic() + limit_s
     while time.monotonic() < deadline:

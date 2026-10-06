@@ -1,4 +1,5 @@
-"""Przygotowanie i start procesu CLI: katalog zadania, polecenie, piaskownica i most do serwera MCP."""
+"""Przygotowanie i start procesu CLI: katalog zadania, polecenie, piaskownica i most do
+serwera MCP."""
 
 from __future__ import annotations
 
@@ -88,11 +89,15 @@ async def _wrap_in_sandbox(
     project = options.workspace if options.mode == "code" else None
     launch.bridge = mcp_bridge.McpBridge(
         launch.run_dir,
-        mcp_environment(state.run_id, state.conversation_id, state.owner_id, options.guest, project=project),
+        mcp_environment(
+            state.run_id, state.conversation_id, state.owner_id, options.guest, project=project
+        ),
     )
     await launch.bridge.start()
     config_path.write_text(
-        json.dumps(mcp_bridge.config_via_bridge(launch.bridge, node_bin(settings), MCP_SERVER_NAME)),
+        json.dumps(
+            mcp_bridge.config_via_bridge(launch.bridge, node_bin(settings), MCP_SERVER_NAME)
+        ),
         encoding="utf-8",
     )
     if not host_network_enabled(settings):
@@ -116,7 +121,8 @@ async def spawn(launch: CliLaunch) -> asyncio.subprocess.Process:
     """Uruchamia proces CLI w osobnej grupie procesów; pośrednik sieci słucha, zanim ruszy CLI."""
     try:
         if launch.join is not None:
-            # Start trwa ułamek milisekundy i nie oddaje pętli, więc przerwanie nie zastanie go w połowie.
+            # Start trwa ułamek milisekundy i nie oddaje pętli, więc przerwanie nie zastanie go w
+            # połowie.
             launch.join.open_()
         return await asyncio.create_subprocess_exec(
             *launch.command,

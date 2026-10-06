@@ -1,4 +1,5 @@
-"""Wszystkie programy serwera w rozmowie: spis (``server_programs``) i piaskownica (``run_program``).
+"""Wszystkie programy serwera w rozmowie: spis (``server_programs``) i piaskownica
+(``run_program``).
 
 Każdy klient dostaje tu powłokę serwera, więc testy idą na prawdziwej piaskownicy i prawdziwych
 programach. Najważniejsze są testy izolacji: kodu Nexusa, jego sekretów i sieci nie ma
@@ -77,7 +78,8 @@ def registry_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return directory
 
 
-# --- spis ------------------------------------------------------------------------------------------
+# --- spis
+# ------------------------------------------------------------------------------------------
 
 
 def test_tools_are_in_registry_and_license_check() -> None:
@@ -86,10 +88,16 @@ def test_tools_are_in_registry_and_license_check() -> None:
     assert "run_program" in NON_COMMERCIAL_TOOLS
 
 
-def test_listing_searches_despite_inflection_and_diacritics(harness: ToolHarness, registry_dir: Path) -> None:
+def test_listing_searches_despite_inflection_and_diacritics(
+    harness: ToolHarness, registry_dir: Path
+) -> None:
     result = call(harness, "server_programs", search="nuty")
     assert result.data["programy"] == [
-        {"program": "lilypond", "opis": "Sklad nut do PDF z zapisu tekstowego.", "dziedzina": "grafika"}
+        {
+            "program": "lilypond",
+            "opis": "Sklad nut do PDF z zapisu tekstowego.",
+            "dziedzina": "grafika",
+        }
     ]
     raw = call(harness, "server_programs", search="zdjęcia RAW")
     assert raw.data["programy"][0]["program"] == "darktable-cli"
@@ -102,7 +110,11 @@ def test_listing_opens_area_and_gives_tree(harness: ToolHarness, registry_dir: P
     tree = call(harness, "server_programs").data
     assert tree["dziedziny"] == {"grafika": {"opis": "Grafika i nuty.", "programow": 3}}
     area = call(harness, "server_programs", area="grafika").data
-    assert [p["program"] for p in area["programy"]] == ["danaco-muzyka", "darktable-cli", "lilypond"]
+    assert [p["program"] for p in area["programy"]] == [
+        "danaco-muzyka",
+        "darktable-cli",
+        "lilypond",
+    ]
     assert area["opis"] == "Grafika i nuty."
     with pytest.raises(ToolError, match="Nie ma dziedziny „nie-ma”. Dziedziny: grafika"):
         call(harness, "server_programs", area="nie-ma")
@@ -149,10 +161,14 @@ def test_script_sees_server_programs_by_name(harness: ToolHarness) -> None:
 
     system = _system_environment()
     expected = [
-        name for name in ("python", "java", "go", "rustc") if shutil.which(name, path=system.get("PATH"))
+        name
+        for name in ("python", "java", "go", "rustc")
+        if shutil.which(name, path=system.get("PATH"))
     ]
     script = "; ".join(f"command -v {name} >/dev/null || echo BRAK-{name}" for name in expected)
-    result = call(harness, "run_program", command="bash", arguments=["-c", script + "; echo koniec"])
+    result = call(
+        harness, "run_program", command="bash", arguments=["-c", script + "; echo koniec"]
+    )
     assert result.data["wyjscie"] == "koniec"
 
 
@@ -172,7 +188,9 @@ def test_heavy_programs_go_through_queue() -> None:
     assert _heavy("/danaco/programy/srodowiska/awatar-musetalk/bin/python")
     # Ciężki model wołany ze skryptu bash też idzie przez kolejkę.
     assert _heavy("bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu")
-    assert _heavy("/danaco/programy/srodowiska/wideo/bin/python", "/danaco/programy/practical-rife/x.py")
+    assert _heavy(
+        "/danaco/programy/srodowiska/wideo/bin/python", "/danaco/programy/practical-rife/x.py"
+    )
     assert not _heavy("typst") and not _heavy("bash", "echo raport > wynik.txt")
     assert not _heavy("/danaco/programy/srodowiska/dzwiek/bin/python", "glosnosc.py")
     # Układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
@@ -181,7 +199,9 @@ def test_heavy_programs_go_through_queue() -> None:
     assert _heavy("acestep-ace-lm", "--request", "podklad.json")
     assert _heavy("/danaco/programy/bin/acestep-ace-synth")
     assert _heavy("python (lektor-chatterbox)") and _heavy("python (obrazy)")
-    assert _heavy("bash", "skrypt.sh", "/danaco/programy/obraz/twarze/srodowisko/bin/python napraw.py")
+    assert _heavy(
+        "bash", "skrypt.sh", "/danaco/programy/obraz/twarze/srodowisko/bin/python napraw.py"
+    )
     assert not _heavy("/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
     assert not _heavy("python (dzwiek)") and not _heavy("python (narzedzia)")
     # Modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja katalogu 28.09.2026).
@@ -217,7 +237,8 @@ def test_model_lock_permissions_0644(tmp_path: Path, monkeypatch: pytest.MonkeyP
         try:
             with heavy_model(ctx, "próba"):  # type: ignore[arg-type]
                 assert file.stat().st_mode & 0o777 == 0o644, oct(umask)
-                # Drugie otwarcie tylko do odczytu (tak otwiera plik inne konto) widzi zajętą kolejkę.
+                # Drugie otwarcie tylko do odczytu (tak otwiera plik inne konto) widzi zajętą
+                # kolejkę.
                 handle = os.open(file, os.O_RDONLY)
                 try:
                     with pytest.raises(BlockingIOError):
@@ -268,7 +289,11 @@ def test_program_given_by_full_path(harness: ToolHarness) -> None:
     result = call(harness, "run_program", command="/usr/bin/bash", arguments=script)
     assert result.files[0].path.read_text(encoding="utf-8").strip() == "."
     with pytest.raises(ToolError, match="/danaco/programy"):
-        call(harness, "run_program", command="/danaco/nexus/aplikacja/produkcja/konfiguracja/nexus.env")
+        call(
+            harness,
+            "run_program",
+            command="/danaco/nexus/aplikacja/produkcja/konfiguracja/nexus.env",
+        )
     with pytest.raises(ToolError, match="Nie ma programu"):
         call(harness, "run_program", command="/danaco/programy/nie-ma-takiego")
 
@@ -372,7 +397,12 @@ def test_file_name_stays_as_in_attachments_list() -> None:
 @requires_sandbox
 def test_error_code_without_result_is_error_with_message(harness: ToolHarness) -> None:
     with pytest.raises(ToolError, match="kodem 3: nie wyszło"):
-        call(harness, "run_program", command="bash", arguments=["-c", "echo 'nie wyszło' >&2; exit 3"])
+        call(
+            harness,
+            "run_program",
+            command="bash",
+            arguments=["-c", "echo 'nie wyszło' >&2; exit 3"],
+        )
 
 
 @requires_sandbox
@@ -381,7 +411,10 @@ def test_huge_output_does_not_fill_memory(harness: ToolHarness) -> None:
     from nexus_agent.tools.program_results import MAX_OUTPUT
 
     result = call(
-        harness, "run_program", command="bash", arguments=["-c", "head -c 60000000 /dev/zero | tr '\\0' a"]
+        harness,
+        "run_program",
+        command="bash",
+        arguments=["-c", "head -c 60000000 /dev/zero | tr '\\0' a"],
     )
     assert 0 < len(result.data["wyjscie"]) <= MAX_OUTPUT + 1
     assert result.files == [], "dzienniki programu leżą w ukrytym katalogu domowym i nie wracają"
@@ -430,9 +463,13 @@ def test_writable_file_covers_toolchain(tmp_path: Path) -> None:
         write=(tmp_path,),
         files=((source, target), (source, tmp_path / "brak")),
     )
-    mounts = [i for i, part in enumerate(command) if part == "--bind" and command[i + 2] == str(target)]
+    mounts = [
+        i for i, part in enumerate(command) if part == "--bind" and command[i + 2] == str(target)
+    ]
     assert len(mounts) == 1, "cel, którego nie ma, nie jest podpinany"
-    tools = command.index(str(bwrap_constants.TOOLCHAIN)) if bwrap_constants.TOOLCHAIN.is_dir() else -1
+    tools = (
+        command.index(str(bwrap_constants.TOOLCHAIN)) if bwrap_constants.TOOLCHAIN.is_dir() else -1
+    )
     assert mounts[0] > tools, "podpięcie pliku musi iść po montowaniu tylko do odczytu"
 
 
@@ -445,7 +482,8 @@ def test_flutter_starts_in_sandbox(harness: ToolHarness) -> None:
 
 @requires_sandbox
 def test_in_memory_database_file_is_not_returned_as_result(harness: ToolHarness) -> None:
-    """Biblioteka programu zapisała „:memory:.ses” obok wyniku — w rozmowie wyglądało to na śmieć."""
+    """Biblioteka programu zapisała „:memory:.ses” obok wyniku — w rozmowie wyglądało
+    to na śmieć."""
     script = "echo x > ':memory:.ses'; echo wynik > wynik.txt"
     result = call(harness, "run_program", command="bash", arguments=["-c", script])
     assert [file.name for file in result.files] == ["wynik.txt"]

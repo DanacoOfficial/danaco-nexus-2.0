@@ -34,7 +34,9 @@ async def claim_next(database: Database, worker_id: str) -> uuid.UUID | None:
     """Pobiera najstarsze oczekujące zadanie (lub ``None``)."""
     sqlite = database.engine.dialect.name == "sqlite"
     async with database.session() as session:
-        value = await session.scalar(CLAIM_SQL_SQLITE if sqlite else CLAIM_SQL, {"worker": worker_id})
+        value = await session.scalar(
+            CLAIM_SQL_SQLITE if sqlite else CLAIM_SQL, {"worker": worker_id}
+        )
     if value is None or isinstance(value, uuid.UUID):
         return value
     return uuid.UUID(str(value))
@@ -61,7 +63,9 @@ async def recover_stale_runs(database: Database, worker_id: str = "", resumes: i
             update(Run)
             .where(*stale)
             .values(
-                status="failed", error="Zadanie przerwane (restart procesu roboczego).", finished_at=utcnow()
+                status="failed",
+                error="Zadanie przerwane (restart procesu roboczego).",
+                finished_at=utcnow(),
             )
         )
         return (resumed.rowcount or 0) + (aborted.rowcount or 0)

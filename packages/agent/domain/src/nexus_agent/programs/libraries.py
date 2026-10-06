@@ -1,4 +1,5 @@
-"""Biblioteki materiałów serwera w instrukcji agenta: szablony, bloki, ikony, kroje, style, 3D, ruch.
+"""Biblioteki materiałów serwera w instrukcji agenta: szablony, bloki, ikony, kroje, style, 3D,
+ruch.
 
 Biblioteki dostępne dla modelu idą w setki i tysiące (szablony, ikony, kroje, style, efekty 3D,
 przejścia), a zarazem nie są modelowi narzucane: model sam wybiera najlepsze. Moduł składa przy
@@ -53,9 +54,11 @@ def _templates_row(web: Path) -> str | None:
     blocks = len(_directories(collection / "bloki"))
     return (
         f"- **Szablony stron i aplikacji** — projekty otwarte: {_count(len(templates))} (z gotową, "
-        f"zbudowaną witryną: {ready}, reszta ze źródłami do zbudowania), biblioteki bloków: {blocks}; "
+        f"zbudowaną witryną: {ready}, reszta ze źródłami do zbudowania), biblioteki bloków: "
+        f"{blocks}; "
         f"`{collection / 'szablony'}`, `{collection / 'bloki'}`. Opis każdego "
-        "(licencja, stos, charakter, liczba stron) jest w jego `meta.json`; szukasz site_kit_catalog "
+        "(licencja, stos, charakter, liczba stron) jest w jego `meta.json`; szukasz "
+        "site_kit_catalog "
         "(pole `szukaj_szablonu`) albo `jq` przez run_program."
     )
 
@@ -64,7 +67,9 @@ def _kit_row(web: Path) -> str | None:
     kit = web / "kit"
     if not kit.is_dir():
         return None
-    sections = sum(1 for _ in (kit / "sections").rglob("*.astro")) if (kit / "sections").is_dir() else 0
+    sections = (
+        sum(1 for _ in (kit / "sections").rglob("*.astro")) if (kit / "sections").is_dir() else 0
+    )
     return (
         f"- **Danaco Web Kit** — presety branżowe: {len(_directories(kit / 'presets'))}, motywy: "
         f"{len(_directories(kit / 'themes'))}, sekcje: {sections}, szablony aplikacji; `{kit}` "
@@ -86,7 +91,8 @@ def _icons_row(web: Path) -> str | None:
     others = [p.name for p in _directories(icons) if p.name != "iconify"]
     return (
         f"- **Ikony** — zestawy Iconify: {set_count} (znaków: {_count(chars)}), kolekcje spoza "
-        f"Iconify: {len(others)} (ikony 3D, animowane, emoji, logotypy, znaki płatności, architektura "
+        f"Iconify: {len(others)} (ikony 3D, animowane, emoji, logotypy, znaki płatności, "
+        f"architektura "
         f"chmury); `{icons}` (icon_find)."
     )
 
@@ -96,11 +102,14 @@ def _fonts_row(web: Path, root: Path) -> str | None:
     fonts = program_directory("kroje", root)
     if not (web_fonts.is_dir() or fonts.is_dir()):
         return None
-    google = sum(len(_directories(web_fonts / "google" / license_)) for license_ in ("ofl", "apache", "ufl"))
+    google = sum(
+        len(_directories(web_fonts / "google" / license_)) for license_ in ("ofl", "apache", "ufl")
+    )
     foundries = [p for p in _directories(web_fonts) if p.name != "google"]
     project = _json(fonts / "manifest.json").get("podsumowanie") or {}
     return (
-        f"- **Kroje pisma** — do stron: rodziny Google Fonts: {_count(google)}, odlewnie niezależne: "
+        f"- **Kroje pisma** — do stron: rodziny Google Fonts: {_count(google)}, odlewnie "
+        f"niezależne: "
         f"{len(foundries)} (`{web_fonts}`); do projektów graficznych rodziny: "
         f"{project.get('rodzin', 0)} (`{fonts}`, `manifest.json`; fontconfig widzi je same)."
     )
@@ -117,7 +126,8 @@ def _npm_row(root: Path) -> str | None:
     )
     return (
         f"- **Biblioteki npm do stron i aplikacji** — pakiety offline: {_positions(npm)} "
-        f"(style i komponenty UI, animacje, 3D, wykresy, mapy, edytory…; najliczniejsze: {largest}): "
+        f"(style i komponenty UI, animacje, 3D, wykresy, mapy, edytory…; najliczniejsze: "
+        f"{largest}): "
         f"`{libraries_web}`, opis w `manifest.json`, pakiety z magazynu pnpm bez sieci "
         "(`danaco-web-katalog`)."
     )
@@ -129,7 +139,8 @@ def _graphics_row(root: Path) -> str | None:
     if not graphics:
         return None
     return (
-        f"- **Grafika** — kolekcje: {graphics.get('liczba_pozycji') or _positions(graphics)}, pliki: "
+        f"- **Grafika** — kolekcje: {graphics.get('liczba_pozycji') or _positions(graphics)}, "
+        f"pliki: "
         f"{_count(int(graphics.get('suma_plikow') or 0))} — ilustracje, awatary, wzory i tła, "
         f"palety i gradienty, tekstury, makiety urządzeń: `{graphics_directory}` (asset_library)."
     )

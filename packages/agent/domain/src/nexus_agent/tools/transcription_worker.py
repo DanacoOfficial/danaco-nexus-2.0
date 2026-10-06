@@ -31,7 +31,9 @@ def main() -> int:
     for segment in segments:
         text = segment.text.strip()
         if text:
-            result.append({"start": round(segment.start, 2), "end": round(segment.end, 2), "text": text})
+            result.append(
+                {"start": round(segment.start, 2), "end": round(segment.end, 2), "text": text}
+            )
         sys.stderr.write(f"POSTEP {segment.end:.1f} {info.duration:.1f}\n")
         sys.stderr.flush()
     json.dump(

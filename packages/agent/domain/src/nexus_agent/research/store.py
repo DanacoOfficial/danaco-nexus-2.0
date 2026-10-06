@@ -52,12 +52,15 @@ MARKDOWN_MARKS = re.compile(r"(?m)^\s*(#{1,6}|[-*+>]|\d+[.)])\s+|\*\*|__|`")
 
 
 def excerpt(text: str, limit: int = EXCERPT_CHARS) -> str:
-    """Początek treści w jednym wierszu (bez znaczników Markdown: nagłówków, punktorów, pogrubień)."""
+    """Początek treści w jednym wierszu (bez znaczników Markdown: nagłówków,
+    punktorów, pogrubień)."""
     flat = " ".join(MARKDOWN_MARKS.sub(" ", text[: limit * 4]).split())
     return flat if len(flat) <= limit else flat[: limit - 1].rstrip() + "…"
 
 
-def collection_payload(record: KnowledgeCollection, sources: int = 0, notes: int = 0) -> dict[str, Any]:
+def collection_payload(
+    record: KnowledgeCollection, sources: int = 0, notes: int = 0
+) -> dict[str, Any]:
     """Opis kolekcji dla interfejsu i narzędzi."""
     return {
         "id": str(record.id),
@@ -168,7 +171,9 @@ async def collection_counts(database: Database) -> dict[uuid.UUID, tuple[int, in
         notes = dict(
             (
                 await session.execute(
-                    select(KnowledgeNote.collection_id, func.count()).group_by(KnowledgeNote.collection_id)
+                    select(KnowledgeNote.collection_id, func.count()).group_by(
+                        KnowledgeNote.collection_id
+                    )
                 )
             ).all()
         )
@@ -265,12 +270,16 @@ def index_text(title: str, content: str, meta: dict[str, Any] | None = None) -> 
     return "\n".join(part for part in header if part) + "\n\n" + (content or "")
 
 
-async def index_entry(database: Database, knowledge: Indexer, model: type, entry_id: uuid.UUID) -> str:
+async def index_entry(
+    database: Database, knowledge: Indexer, model: type, entry_id: uuid.UUID
+) -> str:
     """Indeksuje źródło lub notatkę w Qdrant; zwraca opis błędu (pusty = sukces)."""
     async with database.session() as session:
         record = await session.get(model, entry_id)
         collection = (
-            await session.get(KnowledgeCollection, record.collection_id) if record is not None else None
+            await session.get(KnowledgeCollection, record.collection_id)
+            if record is not None
+            else None
         )
     if record is None:
         return "Nie znaleziono wpisu."

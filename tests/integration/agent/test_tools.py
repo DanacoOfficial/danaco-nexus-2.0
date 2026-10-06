@@ -58,7 +58,9 @@ def test_invalid_input_is_rejected() -> None:
 
 
 def test_inspect_files_reports_pdf_and_image_quality(harness: ToolHarness, tmp_path: Path) -> None:
-    pdf = harness.add(write_scanned_pdf(tmp_path / "skan.pdf", [render_text_image(dpi=100)], dpi=100))
+    pdf = harness.add(
+        write_scanned_pdf(tmp_path / "skan.pdf", [render_text_image(dpi=100)], dpi=100)
+    )
     dark = (render_text_image(dpi=100, skew=3) * 0.3).astype(np.uint8)
     image = harness.add(write_image(tmp_path / "ciemny.jpg", dark))
     result = call(harness, "inspect_files", file_ids=[pdf, image])
@@ -86,7 +88,9 @@ def test_extract_text_from_pdf(harness: ToolHarness, tmp_path: Path) -> None:
 @requires_tesseract
 def test_ocr_documents_from_photo_jpeg(harness: ToolHarness, tmp_path: Path) -> None:
     image = harness.add(write_image(tmp_path / "Faktura.jpg", render_text_image(noise=8)))
-    result = call(harness, "ocr_documents", file_ids=[image], outputs=["pdf", "txt"], language="pol")
+    result = call(
+        harness, "ocr_documents", file_ids=[image], outputs=["pdf", "txt"], language="pol"
+    )
     names = sorted(output.name for output in result.files)
     assert names == ["Faktura_OCR.pdf", "Faktura_OCR.txt"]
     entry = result.data["results"][0]
@@ -122,7 +126,9 @@ def test_enhance_photo_corrects_color_cast(harness: ToolHarness, tmp_path: Path)
 
 def test_retouch_portrait_produces_image(harness: ToolHarness, tmp_path: Path) -> None:
     skin = np.full((300, 300, 3), (150, 170, 220), np.uint8)
-    noisy = np.clip(skin + np.random.default_rng(1).normal(0, 12, skin.shape), 0, 255).astype(np.uint8)
+    noisy = np.clip(skin + np.random.default_rng(1).normal(0, 12, skin.shape), 0, 255).astype(
+        np.uint8
+    )
     image = harness.add(write_image(tmp_path / "portret.jpg", noisy))
     result = call(harness, "retouch_portrait", file_ids=[image], skin_smoothing=0.6)
     output = read_image(result.files[0].path)
@@ -154,8 +160,13 @@ def test_write_document_docx_and_markdown(harness: ToolHarness) -> None:
 
 
 def test_convert_images_to_single_pdf(harness: ToolHarness, tmp_path: Path) -> None:
-    ids = [harness.add(write_image(tmp_path / f"s{i}.png", render_text_image(dpi=72))) for i in range(3)]
-    result = call(harness, "convert_images", file_ids=ids, target_format="pdf", combine_into_one_pdf=True)
+    ids = [
+        harness.add(write_image(tmp_path / f"s{i}.png", render_text_image(dpi=72)))
+        for i in range(3)
+    ]
+    result = call(
+        harness, "convert_images", file_ids=ids, target_format="pdf", combine_into_one_pdf=True
+    )
     with pymupdf.open(result.files[0].path) as document:
         assert document.page_count == 3
 
@@ -183,7 +194,12 @@ def test_imagemagick_runs_allowed_operations(harness: ToolHarness, tmp_path: Pat
 @requires_program("soffice")
 def test_convert_documents_docx_to_pdf(harness: ToolHarness) -> None:
     docx = call(harness, "write_document", name="Pismo", format="docx", content="Treść pisma ąęł")
-    pdf = call(harness, "convert_documents", file_ids=[harness.add(docx.files[0].path)], target_format="pdf")
+    pdf = call(
+        harness,
+        "convert_documents",
+        file_ids=[harness.add(docx.files[0].path)],
+        target_format="pdf",
+    )
     with pymupdf.open(pdf.files[0].path) as document:
         assert "Treść pisma ąęł" in document[0].get_text()
 
@@ -221,7 +237,9 @@ def test_diagnostics_know_every_program_called_by_tools() -> None:
     directory = Path(tools_package.__file__).resolve().parent
     pattern = re.compile(r'_program\(\s*"([a-z0-9._-]+)"')
     used = {
-        name for file in directory.glob("*.py") for name in pattern.findall(file.read_text(encoding="utf-8"))
+        name
+        for file in directory.glob("*.py")
+        for name in pattern.findall(file.read_text(encoding="utf-8"))
     }
 
     missing = sorted(used - set(TOOL_PROGRAMS))

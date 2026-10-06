@@ -64,7 +64,12 @@ GENERATIVE_WHOLE_NAMES = ("piper",)
 #: Środowiska Pythona z modelami generatywnymi: nazwy z indeksu (``python (lektor-chatterbox)``)
 #: i katalogi środowisk w układzie według dziedzin.
 GENERATIVE_ENVIRONMENT = ("lektor-", "stable-audio", "awatar-", "glos-konwersja")
-GENERATIVE_DIRECTORIES = ("dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "wideo/awatary/")
+GENERATIVE_DIRECTORIES = (
+    "dzwiek/lektor/",
+    "dzwiek/muzyka/",
+    "dzwiek/konwersja-glosu/",
+    "wideo/awatary/",
+)
 _GENERATIVE_PATTERN = re.compile(
     r"(?:^|[\s/;&|('\"=])(?:"
     + "|".join(re.escape(name) for name in GENERATIVE)
@@ -151,15 +156,21 @@ def mark(files: list[Path], directory: Path, start: Start) -> list[Path]:
         temporary = file.with_name(f".oznaczanie-{file.name}")
         try:
             code = start(
-                ffmpeg_command(str(file.relative_to(directory)), str(temporary.relative_to(directory)))
+                ffmpeg_command(
+                    str(file.relative_to(directory)), str(temporary.relative_to(directory))
+                )
             )
             if code == 0 and temporary.is_file() and temporary.stat().st_size > 0:
                 os.replace(temporary, file)
                 marked.append(file)
             else:
-                logger.warning("Oznaczanie treści AI: ffmpeg nie zapisał %s (kod %s).", file.name, code)
+                logger.warning(
+                    "Oznaczanie treści AI: ffmpeg nie zapisał %s (kod %s).", file.name, code
+                )
         except Exception as error:  # noqa: BLE001 - wynik wraca bez znacznika, nie znika
-            logger.warning("Oznaczanie treści AI (ffmpeg, %s) nie powiodło się: %s", file.name, error)
+            logger.warning(
+                "Oznaczanie treści AI (ffmpeg, %s) nie powiodło się: %s", file.name, error
+            )
         finally:
             temporary.unlink(missing_ok=True)
     return marked

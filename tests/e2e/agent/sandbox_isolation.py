@@ -30,11 +30,15 @@ async def account(name: str) -> tuple[httpx.AsyncClient, httpx.AsyncClient, str,
     phrase = "Dym-Izolacji-" + secrets.token_hex(6)
     portal = httpx.AsyncClient(base_url=API, timeout=120)
     r = await portal.post(
-        "/api/portal/konto/rejestracja", json={"email": email, "password": phrase, "name": name}, headers=H
+        "/api/portal/konto/rejestracja",
+        json={"email": email, "password": phrase, "name": name},
+        headers=H,
     )
     assert r.status_code == 201, r.text
     window = httpx.AsyncClient(base_url=API, timeout=120)
-    r = await window.post("/api/auth/login", json={"username": email, "password": phrase}, headers=H)
+    r = await window.post(
+        "/api/auth/login", json={"username": email, "password": phrase}, headers=H
+    )
     assert r.status_code == 200, r.text
     return portal, window, email, phrase
 
@@ -59,7 +63,9 @@ async def code_sandbox(client: httpx.AsyncClient, server_address: str) -> list[t
         for port in SERVER_SERVICES:
             r = await command(f"git ls-remote http://127.0.0.1:{port}/")
             if r.status_code == 503:
-                results.append((f"terminal Kod niedostępny (503, brak piaskownicy): {r.text[:200]}", False))
+                results.append(
+                    (f"terminal Kod niedostępny (503, brak piaskownicy): {r.text[:200]}", False)
+                )
                 break
             output = r.json().get("wyjscie", "") if r.status_code == 200 else r.text
             ok = r.status_code == 200 and any(char in output for char in MISSING_CONNECTION)
@@ -85,12 +91,14 @@ async def main() -> int:
     pa, a, _, phrase_a = await account("a")
     pb, b, _, phrase_b = await account("b")
     try:
-        conversation = (await a.post("/api/conversations", json={"title": "Poufne A"}, headers=H)).json()[
-            "id"
-        ]
+        conversation = (
+            await a.post("/api/conversations", json={"title": "Poufne A"}, headers=H)
+        ).json()["id"]
         file = (
             await a.post(
-                "/api/files", files={"file": ("tajne.txt", io.BytesIO(b"tajne A"), "text/plain")}, headers=H
+                "/api/files",
+                files={"file": ("tajne.txt", io.BytesIO(b"tajne A"), "text/plain")},
+                headers=H,
             )
         ).json()["id"]
         results.append(("B nie widzi rozmów A", (await b.get("/api/conversations")).json() == []))
@@ -101,26 +109,44 @@ async def main() -> int:
             )
         )
         results.append(
-            ("B nie pobierze pliku A", (await b.get(f"/api/files/{file}/download")).status_code == 404)
+            (
+                "B nie pobierze pliku A",
+                (await b.get(f"/api/files/{file}/download")).status_code == 404,
+            )
         )
         drafts = await b.get("/api/poczta/oczekujace")
-        results.append(("lista szkiców poczty B pusta", drafts.status_code == 200 and drafts.json() == []))
         results.append(
-            ("B nie dostaje loginu chmury", "admin" not in (await b.get("/api/cloud/synchronizacja")).text)
+            ("lista szkiców poczty B pusta", drafts.status_code == 200 and drafts.json() == [])
         )
         results.append(
-            ("B nie dostaje CalDAV", (await b.get("/api/kalendarz/synchronizacja")).status_code == 403)
+            (
+                "B nie dostaje loginu chmury",
+                "admin" not in (await b.get("/api/cloud/synchronizacja")).text,
+            )
+        )
+        results.append(
+            (
+                "B nie dostaje CalDAV",
+                (await b.get("/api/kalendarz/synchronizacja")).status_code == 403,
+            )
         )
         trash = await b.get("/api/cloud/kosz")
-        results.append(("kosz B pusty albo niedostępny", trash.status_code != 200 or trash.json() == []))
         results.append(
-            ("A widzi swoją rozmowę", (await a.get(f"/api/conversations/{conversation}")).status_code == 200)
+            ("kosz B pusty albo niedostępny", trash.status_code != 200 or trash.json() == [])
+        )
+        results.append(
+            (
+                "A widzi swoją rozmowę",
+                (await a.get(f"/api/conversations/{conversation}")).status_code == 200,
+            )
         )
         results += await code_sandbox(a, SERVER_ADDRESS)
     finally:
         for portal, window, phrase in ((pa, a, phrase_a), (pb, b, phrase_b)):
             r = await portal.post(
-                "/api/portal/konto/usuniecie", json={"password": phrase, "confirmation": "USUWAM"}, headers=H
+                "/api/portal/konto/usuniecie",
+                json={"password": phrase, "confirmation": "USUWAM"},
+                headers=H,
             )
             results.append((f"usunięcie konta ({r.status_code})", r.status_code == 200))
             results.append(

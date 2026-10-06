@@ -23,7 +23,8 @@ SCRIPT_BINDER = frozenset(
     "readlink mktemp exit export set source . read wait kill trap shift local return unset".split()
 )
 
-#: Powłoki: skrypt w ``-c`` i pliki skryptów z ``pliki_tekstowe`` sprawdza się polecenie po poleceniu.
+#: Powłoki: skrypt w ``-c`` i pliki skryptów z ``pliki_tekstowe`` sprawdza się polecenie po
+#: poleceniu.
 SHELL_NAMES = frozenset({"bash", "sh", "dash", "zsh"})
 
 
@@ -44,7 +45,9 @@ WRAPPER: dict[str, tuple[frozenset[str], int]] = {
 
 
 #: Słowa powłoki, po których dalej stoi polecenie.
-SHELL_WORDS = frozenset({"if", "then", "else", "elif", "do", "while", "until", "!", "{", "}", "fi", "done"})
+SHELL_WORDS = frozenset(
+    {"if", "then", "else", "elif", "do", "while", "until", "!", "{", "}", "fi", "done"}
+)
 
 
 _ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
@@ -64,8 +67,11 @@ def _tokens(script: str) -> list[str]:
     try:
         return list(lekser)
     except ValueError:
-        # Niedomknięty cudzysłów (np. apostrof w tekście heredoc): słowa odcinków między separatorami.
-        return [word for segment in re.split(r"[;&|()\n]", script) for word in [*segment.split(), ";"]]
+        # Niedomknięty cudzysłów (np. apostrof w tekście heredoc): słowa odcinków między
+        # separatorami.
+        return [
+            word for segment in re.split(r"[;&|()\n]", script) for word in [*segment.split(), ";"]
+        ]
 
 
 def script_commands(script: str) -> set[str]:

@@ -111,7 +111,9 @@ class McpBridge:
                 writer.close()
 
     @staticmethod
-    async def _rewrite(source: asyncio.StreamReader | None, target: asyncio.StreamWriter | None) -> None:
+    async def _rewrite(
+        source: asyncio.StreamReader | None, target: asyncio.StreamWriter | None
+    ) -> None:
         """Przepisuje strumień bajtów do końca; zamknięcie po jednej stronie kończy przepływ."""
         if source is None or target is None:
             return

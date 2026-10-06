@@ -40,7 +40,8 @@ class WorkspaceError(ValueError):
     """Niepoprawna nazwa projektu lub ścieżka spoza projektu."""
 
 
-#: Zmienna środowiska serwera MCP z katalogiem roboczym sesji modułu Kod. Ustawia ją wyłącznie runner
+#: Zmienna środowiska serwera MCP z katalogiem roboczym sesji modułu Kod. Ustawia ją wyłącznie
+#: runner
 #: (``mcp_config``, ``srodowisko_mcp``); narzędzie ``srodowisko`` bierze z niej projekt sesji.
 PROJECT_DIRECTORY_VARIABLE = "NEXUS_PROJECT_DIRECTORY"
 
@@ -57,7 +58,9 @@ def project_dir(settings: Settings, name: str, owner: uuid.UUID | None = None) -
     w którym projekt tego konta istnieje albo zostałby założony.
     """
     if not valid_project_name(name):
-        raise WorkspaceError("Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik).")
+        raise WorkspaceError(
+            "Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik)."
+        )
     if owner is None:
         return settings.code_dir / name
     existing = _existing_directory(settings, name, owner)
@@ -215,7 +218,9 @@ def reserve_project(settings: Settings, name: str, owner: uuid.UUID) -> Path:
     więc równoległe zakładanie tej samej nazwy przez dwa konta nie miesza właścicieli.
     """
     if not valid_project_name(name):
-        raise WorkspaceError("Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik).")
+        raise WorkspaceError(
+            "Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik)."
+        )
     with _under_lock(settings):
         if _existing_directory(settings, name, owner) is not None:
             raise WorkspaceError("Ta nazwa jest zajęta. Wybierz inną nazwę projektu.")
@@ -267,12 +272,16 @@ def account_projects(settings: Settings, owner: uuid.UUID) -> list[Path]:
     result = [
         path
         for path in root.iterdir()
-        if _is_directory(path) and not path.name.startswith(".") and _flat_owner(settings, path.name) == owner
+        if _is_directory(path)
+        and not path.name.startswith(".")
+        and _flat_owner(settings, path.name) == owner
     ]
     account = root / ACCOUNTS_DIR / str(owner)
     if account.is_dir() and not account.is_symlink():
         result += [
-            path for path in account.iterdir() if _is_directory(path) and valid_project_name(path.name)
+            path
+            for path in account.iterdir()
+            if _is_directory(path) and valid_project_name(path.name)
         ]
     return result
 

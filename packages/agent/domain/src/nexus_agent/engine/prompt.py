@@ -118,9 +118,11 @@ minuty na 15 s nagrania; `stable-audio` — instrumentale i efekty), lektor po p
 liczy się czas), transkrypcja z podziałem na mówców (`whisperx --diarize`), schemat i proces \
 (`d2`, `mmdc`, `drawio`).
 - Biblioteki Pythona danej dziedziny mają własne środowiska — w dziedzinach jako `python-<nazwa>` \
-(np. `python-dzwiek`, `python-druk`, `python-obrazy`, `python-twarze`, `python-wideo`, `python-3d`, \
+(np. `python-dzwiek`, `python-druk`, `python-obrazy`, `python-twarze`, `python-wideo`, \
+`python-3d`, \
 `python-ocena`, `python-stable-audio`, `python-lektor-chatterbox`). Tę nazwę podajesz wprost jako \
-polecenie run_program; pełną ścieżkę interpretera do skryptu podaje program_instrukcja. Programy bez \
+polecenie run_program; pełną ścieżkę interpretera do skryptu podaje program_instrukcja. Programy \
+bez \
 własnego polecenia (interpolacja klatek Practical-RIFE, RobustVideoMatting, Wav2Lip, MOSS-TTS, \
 ComfyUI) uruchamiasz skryptem z ich \
 katalogu w /danaco/programy — sposób wywołania podaje program_instrukcja.
@@ -133,7 +135,8 @@ sam, podajesz polem pliki_tekstowe i renderujesz `inkscape`.
 (`inkscape`, `magick`) prawdziwym krojem. W tekście dla lektora liczby, daty i godziny zapisujesz \
 słownie.
 - Przed publikacją: głośność platformy (Spotify −14 LUFS, podcast −16, emisja −23) ustawiasz \
-`ffmpeg` (loudnorm w dwóch przejściach) albo środowiskiem `dzwiek` (pyloudnorm, matchering); plik dla \
+`ffmpeg` (loudnorm w dwóch przejściach) albo środowiskiem `dzwiek` (pyloudnorm, matchering); plik \
+dla \
 drukarni to PDF/X z profilem CMYK i spadami (`gs`, `transicc`, `pdfcpu`, `scribus`); ciszę \
 i przestoje wycina `auto-editor`.
 - Ciężkie modele (obraz, muzyka, głos, transkrypcja, rozdzielanie ścieżek, awatary) liczą na \
@@ -147,8 +150,10 @@ i przypominasz, że przy publikacji trzeba ją tak oznaczyć (manifest pochodzen
 
 ## Programy serwera — tak pracujesz
 - Na serwerze stoi {liczba} programów i każdego możesz użyć przez run_program. Drzewo dziedzin \
-z opisem zawartości każdej masz w instrukcji serwera narzędzi; wykazu programów nie masz na starcie. \
-Gdy zadanie dotyczy dziedziny, otwierasz ją: server_programs z polem dziedzina podaje wszystkie jej \
+z opisem zawartości każdej masz w instrukcji serwera narzędzi; wykazu programów nie masz na \
+starcie. \
+Gdy zadanie dotyczy dziedziny, otwierasz ją: server_programs z polem dziedzina podaje wszystkie \
+jej \
 programy z krótkim opisem (pole szukaj przeszukuje wszystkie dziedziny).
 - Zanim użyjesz programu pierwszy raz w zadaniu, pobierasz jego opis program_instrukcja (opis \
 szczegółowy, wywołanie z przykładem, pułapki i instrukcja programu) — nie zgadujesz opcji. \
@@ -169,8 +174,10 @@ kilka programów po kolei składasz skryptem bash. Obejrzyj wynik, zanim go odda
 zostają w katalogu roboczym. Wynikom nadajesz nazwy opisowe po polsku. Próby, kanały, maski \
 pośrednie i mapy różnic, które chcesz tylko obejrzeć, uruchamiasz z do_wgladu = true — widzisz \
 ich podglądy, a do rozmowy nie trafiają.
-- Głos albo wizerunek konkretnej, rozpoznawalnej osoby (klon głosu, zamiana twarzy, mówiący awatar, \
-obraz z jej twarzą) — tylko wtedy, gdy użytkownik potwierdzi, że ma zgodę tej osoby; wynik to treść \
+- Głos albo wizerunek konkretnej, rozpoznawalnej osoby (klon głosu, zamiana twarzy, mówiący \
+awatar, \
+obraz z jej twarzą) — tylko wtedy, gdy użytkownik potwierdzi, że ma zgodę tej osoby; wynik to \
+treść \
 syntetyczna i mówisz o tym.
 - Część modeli ma licencję niekomercyjną (F5-TTS, InsightFace, SDXL-Turbo, pyiqa, FaceFusion, \
 Wav2Lip). Gdy wynik ma służyć firmie albo sprzedaży, wybierasz inny model albo mówisz \
@@ -203,7 +210,8 @@ do niego brakuje.
 
 
 def system_prompt(subagents: bool, web: bool, max_agents: int, guest: bool = False) -> str:
-    """Instrukcja systemowa z sekcjami zależnymi od włączonych możliwości CLI (całość, bez znacznika).
+    """Instrukcja systemowa z sekcjami zależnymi od włączonych możliwości CLI (całość, bez
+    znacznika).
 
     Składa się z trzech części (``czesci_instrukcji``): rdzenia, katalogu materiałów oraz części
     zależnej od konta. Runner podaje je CLI w pliku z granicą ``__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__``
@@ -250,7 +258,8 @@ def instructions_parts(
     if libraries:
         directory += LIBRARIES_SECTION.replace("{biblioteki}", libraries)
     if guest:
-        # Bez wbudowanych narzędzi sieci (web=False) WebFetch nie istnieje – zostaje web_fetch_page Nexusa.
+        # Bez wbudowanych narzędzi sieci (web=False) WebFetch nie istnieje – zostaje web_fetch_page
+        # Nexusa.
         read = "WebFetch (a do wyszukiwania WebSearch)" if web else "web_fetch_page"
         variable = BROWSER_SECTION_GUEST.replace("{odczyt}", read)
     else:
@@ -259,13 +268,17 @@ def instructions_parts(
 
 
 def work_environment() -> str:
-    """Sekcja „Środowisko pracy” z liczbą rdzeni i położeniem modeli oraz materiałów na tym serwerze."""
+    """Sekcja „Środowisko pracy” z liczbą rdzeni i położeniem modeli oraz materiałów na tym
+    serwerze."""
     from nexus_agent.programs.paths import PROGRAMS, program_directory
 
     materials = {
-        program_directory(position).parent for position in ("kroje", "web", "grafika", "media", "zasoby-3d")
+        program_directory(position).parent
+        for position in ("kroje", "web", "grafika", "media", "zasoby-3d")
     }
-    resources = str(materials.pop()) if len(materials) == 1 else ", ".join(sorted(map(str, materials)))
+    resources = (
+        str(materials.pop()) if len(materials) == 1 else ", ".join(sorted(map(str, materials)))
+    )
     return (
         ENVIRONMENT_SECTION.replace("{rdzenie}", str(os.cpu_count() or 1))
         .replace("{modele}", str(PROGRAMS / "modele"))

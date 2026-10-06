@@ -192,7 +192,8 @@ BACKGROUND_AGENT_MARKER = "async agent launched"
 VOICE_INSTRUCTION = (
     "[Rozmowa głosowa: użytkownik mówi, a Twoja odpowiedź zostanie przeczytana na głos. "
     "Odpowiadaj naturalnie i zwięźle, pełnymi zdaniami, bez Markdown, list, tabel i adresów. "
-    "Zadania na plikach wykonuj jak zwykle; o wynikach powiedz krótko, pliki pojawią się na ekranie.]"
+    "Zadania na plikach wykonuj jak zwykle; o wynikach powiedz krótko, pliki pojawią się na \
+ekranie.]"
 )
 
 
@@ -208,7 +209,8 @@ AGENT_STATUS = {
 }
 
 
-#: Granica długości opisów narzędzi i instrukcji serwerów MCP w CLI (domyślnie 2048 znaków). Instrukcja
+#: Granica długości opisów narzędzi i instrukcji serwerów MCP w CLI (domyślnie 2048 znaków).
+#: Instrukcja
 #: serwera narzędzi niesie drzewo dziedzin programów; ucięta na domyślnej granicy gubiła dziedziny
 #: z końca listy (model widział 8 z 15).
 MCP_DESCRIPTION_LIMIT = 16_000

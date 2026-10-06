@@ -45,7 +45,8 @@ class Command:
     #: Tryby rozmowy, w których polecenie ma sens; puste = każdy.
     modes: tuple[str, ...] = ()
     aliases: tuple[str, ...] = ()
-    #: Polecenie lokalne CLI, które oddaje komunikat zamiast pracy modelu: Nexus podmienia go na ten tekst.
+    #: Polecenie lokalne CLI, które oddaje komunikat zamiast pracy modelu: Nexus podmienia go na ten
+    #: tekst.
     confirmation: str = ""
     #: Dla ``zablokowane``: zdanie dla klienta, dlaczego polecenia nie ma.
     reason: str = ""
@@ -140,7 +141,8 @@ COMMANDS: tuple[Command, ...] = (
         "deep-research",
         "orkiestracja",
         "Pogłębione badanie tematu z wieloma źródłami i sprawdzeniem ustaleń.",
-        "Skill CLI uruchamia workflow (wyłączony w Nexusie); Nexus przepisuje polecenie na zlecenie "
+        "Skill CLI uruchamia workflow (wyłączony w Nexusie); Nexus przepisuje polecenie na \
+zlecenie "
         "badania wykonywane narzędziami sieci i podagentami.",
         arguments="<temat>",
     ),
@@ -275,10 +277,26 @@ COMMANDS: tuple[Command, ...] = (
     _b("install-github-app", CONFIG, "Instalacja aplikacji GitHub na koncie silnika."),
     _b("remote-control", CONFIG, "Zdalne sterowanie sesją silnika z claude.ai."),
     # --- zablokowane: wnętrze CLI i bezpieczeństwo ----------------------------------------
-    _b("heapdump", NOT_IN_SERVICE, "Zrzut pamięci procesu CLI do pliku — w pamięci jest token konta."),
-    _b("debug", NOT_IN_SERVICE, "Skill włącza dziennik debugowania CLI i odsyła do plików profilu silnika."),
-    _b("doctor", NOT_IN_SERVICE, "Skill diagnozy instalacji CLI (44 tys. znaków o konfiguracji silnika)."),
-    _b("team-onboarding", NOT_IN_SERVICE, "Skill o wdrażaniu zespołu w CLI; czyta historię profilu silnika."),
+    _b(
+        "heapdump",
+        NOT_IN_SERVICE,
+        "Zrzut pamięci procesu CLI do pliku — w pamięci jest token konta.",
+    ),
+    _b(
+        "debug",
+        NOT_IN_SERVICE,
+        "Skill włącza dziennik debugowania CLI i odsyła do plików profilu silnika.",
+    ),
+    _b(
+        "doctor",
+        NOT_IN_SERVICE,
+        "Skill diagnozy instalacji CLI (44 tys. znaków o konfiguracji silnika).",
+    ),
+    _b(
+        "team-onboarding",
+        NOT_IN_SERVICE,
+        "Skill o wdrażaniu zespołu w CLI; czyta historię profilu silnika.",
+    ),
     _b(
         "run-skill-generator",
         NOT_IN_SERVICE,
@@ -291,19 +309,30 @@ COMMANDS: tuple[Command, ...] = (
     _b("workflows", NOT_IN_SERVICE, "Workflowy CLI są wyłączone; w -p „isn't available”."),
     _b(
         "batch",
-        "Równoległe zmiany w osobnych drzewach roboczych nie są dostępne — zleć zadanie zwykłą wiadomością.",
-        "Skill wymaga izolacji podagentów w worktree (deny Agent(isolation:*)) i repozytorium git w cwd.",
+        (
+            "Równoległe zmiany w osobnych drzewach roboczych nie są dostępne — zleć zadanie zwykłą "
+            "wiadomością."
+        ),
+        (
+            "Skill wymaga izolacji podagentów w worktree (deny Agent(isolation:*)) i repozytorium "
+            "git w cwd."
+        ),
     ),
     _b(
         "loop",
         "Zadania cykliczne nie są jeszcze dostępne w Nexusie.",
-        "Skill planuje zadania narzędziem CronCreate (wyłączonym); harmonogram żyje tylko w procesie CLI, "
-        "który Nexus kończy po wyniku. Wymaga harmonogramu po stronie Nexusa (propozycja: moduł Agenci).",
+        "Skill planuje zadania narzędziem CronCreate (wyłączonym); harmonogram żyje tylko w \
+procesie CLI, "
+        "który Nexus kończy po wyniku. Wymaga harmonogramu po stronie Nexusa (propozycja: moduł \
+Agenci).",
     ),
     _b(
         "schedule",
         "Zadania cykliczne nie są jeszcze dostępne w Nexusie.",
-        "Skill zakłada zadania w chmurze na koncie silnika (RemoteTrigger) — działałby na cudzym koncie.",
+        (
+            "Skill zakłada zadania w chmurze na koncie silnika (RemoteTrigger) — działałby na "
+            "cudzym koncie."
+        ),
     ),
     _b("focus", NOT_IN_SERVICE, "W -p: „/focus isn't available here yet”."),
     _b(

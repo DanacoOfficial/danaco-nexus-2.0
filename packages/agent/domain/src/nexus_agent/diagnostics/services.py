@@ -74,7 +74,10 @@ async def check_queue(settings: Settings) -> Check:
     if not overdue:
         return Check("kolejka zadań", True, "brak zaległości")
     if (running or 0) >= settings.worker_concurrency:
-        detail = f"{overdue} zadań czeka na wolne miejsce (zajęte: {running}/{settings.worker_concurrency})"
+        detail = (
+            f"{overdue} zadań czeka na wolne miejsce (zajęte: "
+            f"{running}/{settings.worker_concurrency})"
+        )
         return Check("kolejka zadań", True, detail)
     minutes = int(((utcnow() - oldest) if oldest else timedelta()).total_seconds() // 60)
     detail = f"{overdue} zadań czeka ponad {QUEUE_ALARM_MIN} min (najstarsze: {minutes} min)"
@@ -112,7 +115,9 @@ def check_qdrant(settings: Settings) -> Check:
     if settings.qdrant_api_key_file is not None:
         key = settings.qdrant_api_key
         if not key:
-            return Check("qdrant", False, f"brak klucza API: plik {settings.qdrant_api_key_file} nieczytelny")
+            return Check(
+                "qdrant", False, f"brak klucza API: plik {settings.qdrant_api_key_file} nieczytelny"
+            )
         headers = {"api-key": key}
     url = f"{settings.qdrant_url}/collections"
     try:
@@ -120,16 +125,22 @@ def check_qdrant(settings: Settings) -> Check:
     except httpx.HTTPError as error:
         return Check("qdrant", False, f"{url}: {error.__class__.__name__}")
     if response.status_code == 401 and not headers:
-        return Check("qdrant", False, f"{url} → HTTP 401: Qdrant wymaga klucza API, a plik klucza jest pusty")
+        return Check(
+            "qdrant", False, f"{url} → HTTP 401: Qdrant wymaga klucza API, a plik klucza jest pusty"
+        )
     mode = "z kluczem API" if headers else "bez klucza API"
-    return Check("qdrant", response.status_code == 200, f"{url} {mode} → HTTP {response.status_code}")
+    return Check(
+        "qdrant", response.status_code == 200, f"{url} {mode} → HTTP {response.status_code}"
+    )
 
 
 def check_tika_app(settings: Settings) -> Check:
     """Apache Tika w trybie wsadowym (tika-app)."""
     if not settings.tika_app_jar.is_file():
         return Check("tika", False, f"brak {settings.tika_app_jar}")
-    completed = run_program([settings.java_bin, "-jar", str(settings.tika_app_jar), "--version"], timeout=120)
+    completed = run_program(
+        [settings.java_bin, "-jar", str(settings.tika_app_jar), "--version"], timeout=120
+    )
     version = completed.stdout.strip().splitlines()[-1] if completed.stdout.strip() else ""
     return Check("tika", completed.returncode == 0, version or completed.stderr.strip()[-300:])
 

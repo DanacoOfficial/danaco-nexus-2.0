@@ -1,4 +1,5 @@
-"""Odmowa kroku ``browser_*`` dla konta próbnego trafia do czatu jako pole ``data`` (przycisk „Zobacz plany”).
+"""Odmowa kroku ``browser_*`` dla konta próbnego trafia do czatu jako pole ``data`` (przycisk
+„Zobacz plany”).
 
 Runner dopisuje ``data`` do zdarzenia ``tool.finished``, a historia rozmowy (``build_turns``)
 odtwarza je z zapisanych wyników narzędzi, więc przycisk wraca po odświeżeniu czatu.
@@ -18,7 +19,9 @@ from nexus_agent_api.turns import build_turns
 from sqlalchemy import select
 from support.run_setup import events, prepare
 
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX"
+)
 
 DENIAL = {"kod": "gosc", "plany": "/m/plan"}
 
@@ -33,13 +36,21 @@ def _block(result: object, *, error: bool = False) -> dict[str, object]:
 
 
 def test_denial_data_only_with_guest_code_and_without_rest_of_result() -> None:
-    denial = {"summary": "s", "result": {"kod": "gosc", "blad": "tekst", "plany": "/m/plan", "inne": 1}}
+    denial = {
+        "summary": "s",
+        "result": {"kod": "gosc", "blad": "tekst", "plany": "/m/plan", "inne": 1},
+    }
     assert denial_data(_block(denial)) == DENIAL
-    assert denial_data(_block({"summary": "s", "result": {"kod": "inny", "plany": "/m/plan"}})) is None
+    assert (
+        denial_data(_block({"summary": "s", "result": {"kod": "inny", "plany": "/m/plan"}})) is None
+    )
     assert denial_data(_block({"summary": "s", "result": {"adres": "https://a.pl"}})) is None
     assert denial_data(_block({"summary": "s"})) is None
     assert denial_data({"type": "tool_result", "content": "to nie jest JSON"}) is None
-    assert denial_data({"type": "tool_result", "content": [{"type": "text", "text": "[1, 2]"}]}) is None
+    assert (
+        denial_data({"type": "tool_result", "content": [{"type": "text", "text": "[1, 2]"}]})
+        is None
+    )
 
 
 async def test_browser_step_for_guest_carries_data_in_event_and_history(
@@ -60,13 +71,17 @@ async def test_browser_step_for_guest_carries_data_in_event_and_history(
         messages = list(
             (
                 await session.scalars(
-                    select(Message).where(Message.conversation_id == conversation_id).order_by(Message.id)
+                    select(Message)
+                    .where(Message.conversation_id == conversation_id)
+                    .order_by(Message.id)
                 )
             ).all()
         )
         calls = {
             call.tool_use_id: call
-            for call in (await session.scalars(select(ToolCall).where(ToolCall.run_id == run_id))).all()
+            for call in (
+                await session.scalars(select(ToolCall).where(ToolCall.run_id == run_id))
+            ).all()
         }
     assert run is not None and run.status == "done", run.error if run else ""
     turns = build_turns(messages, {}, calls, {run_id: run})

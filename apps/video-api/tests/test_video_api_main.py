@@ -13,6 +13,6 @@ def test_run_serves_app_on_configured_port(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setenv("NEXUS_VIDEO_HTTP_PORT", "9435")
     monkeypatch.setattr(uvicorn, "run", fake_serve)
     main.run()
-    (app, host, port), = calls
+    ((app, host, port),) = calls
     assert isinstance(app, FastAPI)
     assert (host, port) == ("127.0.0.1", 9435)

@@ -40,7 +40,10 @@ class Worker:
     """Pętla pobierania zadań z ograniczeniem liczby równoległych przebiegów."""
 
     def __init__(
-        self, settings: Settings, database: Database | None = None, services: AccountServices | None = None
+        self,
+        settings: Settings,
+        database: Database | None = None,
+        services: AccountServices | None = None,
     ) -> None:
         self._settings = settings
         self._database = database or Database(settings.database_url)
@@ -59,7 +62,8 @@ class Worker:
         return len(self._tasks)
 
     def stop(self) -> None:
-        """Kończy pobieranie nowych zadań (bieżące są dokańczane w czasie ``worker_stop_grace_s``)."""
+        """Kończy pobieranie nowych zadań (bieżące są dokańczane w czasie
+        ``worker_stop_grace_s``)."""
         self._stopping.set()
 
     async def run(self) -> None:
@@ -70,8 +74,12 @@ class Worker:
         self._log_ready()
         periodic = [
             asyncio.create_task(self._periodic(RECOVER_EVERY_SECONDS, self._recover)),
-            asyncio.create_task(self._periodic(RELEASE_SESSIONS_EVERY_SECONDS, self._release_sessions)),
-            asyncio.create_task(self._periodic(INCOGNITO_CLEANUP_EVERY_SECONDS, self._cleanup_incognito)),
+            asyncio.create_task(
+                self._periodic(RELEASE_SESSIONS_EVERY_SECONDS, self._release_sessions)
+            ),
+            asyncio.create_task(
+                self._periodic(INCOGNITO_CLEANUP_EVERY_SECONDS, self._cleanup_incognito)
+            ),
         ]
         async with self._events.listener(QUEUE_CHANNEL) as wait:
             while not self._stopping.is_set():
@@ -86,7 +94,10 @@ class Worker:
 
     def _log_ready(self) -> None:
         logger.info(
-            "Proces roboczy %s gotowy (CLI: %s, model: %s, równoległe przebiegi: %d, narzędzia: %d: %s)",
+            (
+                "Proces roboczy %s gotowy (CLI: %s, model: %s, równoległe przebiegi: %d, "
+                "narzędzia: %d: %s)"
+            ),
             self._worker_id,
             self._settings.claude_bin,
             self._settings.claude_model,
@@ -112,7 +123,8 @@ class Worker:
         task.add_done_callback(self._tasks.discard)
 
     async def _periodic(self, interval: float, action: Callable[[], Awaitable[object]]) -> None:
-        """Wywołuje ``action`` co ``interval`` sekund; wyjątek trafia do dziennika i nie kończy pętli."""
+        """Wywołuje ``action`` co ``interval`` sekund; wyjątek trafia do dziennika i nie kończy
+        pętli."""
         while not self._stopping.is_set():
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(self._stopping.wait(), interval)
@@ -128,10 +140,13 @@ class Worker:
             logger.exception("Błąd pracy w tle procesu roboczego")
 
     async def _recover(self) -> None:
-        recovered = await recover_stale_runs(self._database, self._worker_id, self._settings.run_resume_max)
+        recovered = await recover_stale_runs(
+            self._database, self._worker_id, self._settings.run_resume_max
+        )
         if recovered:
             logger.warning(
-                "Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).", recovered
+                "Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).",
+                recovered,
             )
 
     async def _release_sessions(self) -> None:
@@ -165,7 +180,9 @@ class Worker:
         if not self._tasks:
             return
         logger.info("Oczekiwanie na zakończenie %d zadań…", len(self._tasks))
-        _, pending = await asyncio.wait(set(self._tasks), timeout=max(0, self._settings.worker_stop_grace_s))
+        _, pending = await asyncio.wait(
+            set(self._tasks), timeout=max(0, self._settings.worker_stop_grace_s)
+        )
         if pending:
             logger.warning("Przerywanie %d niezakończonych zadań.", len(pending))
             self._runner.interrupt_all()
@@ -173,7 +190,9 @@ class Worker:
 
     async def _execute(self, run_id: uuid.UUID) -> None:
         try:
-            logger.info("Start przebiegu %s (trwające: %d/%d)", run_id, len(self._tasks), self._concurrency)
+            logger.info(
+                "Start przebiegu %s (trwające: %d/%d)", run_id, len(self._tasks), self._concurrency
+            )
             await self._runner.execute(run_id)
         finally:
             self._slots.release()

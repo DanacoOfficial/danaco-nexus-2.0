@@ -49,7 +49,8 @@ class FollowUpDelivery(RunnerBase):
         for message in messages:
             decision = commands.recognize(messages_text(message), state.mode)
             if decision.to_cli is None:
-                # Polecenie, na które odpowiada Nexus: agent nic nie dostaje, dopisek jest obsłużony.
+                # Polecenie, na które odpowiada Nexus: agent nic nie dostaje, dopisek jest
+                # obsłużony.
                 await self._set_follow_up_state(message.id, follow_ups.PASSED)
                 await self._set_follow_up_state(message.id, follow_ups.RECEIVED)
                 await self.emit(state.run_id, "dopisek.odebrany", {"id": message.id})
@@ -82,7 +83,9 @@ class FollowUpDelivery(RunnerBase):
             if isinstance(content, list)
             else str(content or "")
         )
-        message_id = next((id_ for id_, entered in state.in_route if entered == text), state.in_route[0][0])
+        message_id = next(
+            (id_ for id_, entered in state.in_route if entered == text), state.in_route[0][0]
+        )
         state.in_route = deque(entry for entry in state.in_route if entry[0] != message_id)
         await self._set_follow_up_state(message_id, follow_ups.RECEIVED)
         await self.emit(state.run_id, "dopisek.odebrany", {"id": message_id})
@@ -127,7 +130,10 @@ class FollowUpDelivery(RunnerBase):
                         # Tura skończona, w tle nic nie trwa, a CLI od minuty milczy: sam już
                         # nie ruszy. Nieodebrane dopiski przejmie następne zadanie rozmowy.
                         logger.warning(
-                            "Przebieg %s: CLI milczy po wyniku, zamykam wejście (dopisków w drodze: %d)",
+                            (
+                                "Przebieg %s: CLI milczy po wyniku, zamykam wejście (dopisków w "
+                                "drodze: %d)"
+                            ),
                             state.run_id,
                             len(state.in_route),
                         )

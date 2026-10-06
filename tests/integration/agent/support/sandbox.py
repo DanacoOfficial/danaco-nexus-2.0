@@ -1,4 +1,5 @@
-"""Wspólne dla testów piaskownicy: wymóg ``bwrap``, pominięcie bez niego i uruchamianie poleceń w środku."""
+"""Wspólne dla testów piaskownicy: wymóg ``bwrap``, pominięcie bez niego i uruchamianie poleceń w
+środku."""
 
 from __future__ import annotations
 
@@ -11,7 +12,9 @@ from nexus_agent.sandbox import bwrap, bwrap_runtime
 
 REQUIRED = os.environ.get("NEXUS_REQUIRE_SANDBOX", "") == "1"
 
-sandbox_mark = pytest.mark.skipif(not REQUIRED and not bwrap_runtime.available(), reason="bwrap niedostępny")
+sandbox_mark = pytest.mark.skipif(
+    not REQUIRED and not bwrap_runtime.available(), reason="bwrap niedostępny"
+)
 
 
 @pytest.fixture(autouse=True)

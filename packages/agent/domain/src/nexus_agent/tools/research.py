@@ -22,8 +22,12 @@ from nexus_agent.tools.research_support import fetch_source, s2_key
 
 
 class FetchPageInput(ToolInput):
-    url: str = Field(min_length=8, max_length=2000, description="Adres strony http(s) (HTML, PDF lub tekst).")
-    offset: int = Field(0, ge=0, description="Od którego znaku zwrócić tekst (dalsze części długich stron).")
+    url: str = Field(
+        min_length=8, max_length=2000, description="Adres strony http(s) (HTML, PDF lub tekst)."
+    )
+    offset: int = Field(
+        0, ge=0, description="Od którego znaku zwrócić tekst (dalsze części długich stron)."
+    )
     max_chars: int = Field(20000, ge=500, le=60000, description="Ile znaków tekstu zwrócić.")
     include_links: bool = Field(
         False, description="Dołącz listę odnośników ze strony (do dalszej nawigacji)."
@@ -72,7 +76,9 @@ def web_search_tool(ctx: ToolContext, args: WebSearchInput) -> ToolResult:
         results = web_search(args.query, args.limit, searxng_url=ctx.settings.research_searxng_url)
     except FetchError as error:
         raise ToolError(str(error)) from error
-    return ToolResult({"query": args.query, "results": results}, f"Wyniki wyszukiwania: {len(results)}")
+    return ToolResult(
+        {"query": args.query, "results": results}, f"Wyniki wyszukiwania: {len(results)}"
+    )
 
 
 # --- Prace naukowe ----------------------------------------------------------------------------
@@ -82,9 +88,13 @@ class ScholarSearchInput(ToolInput):
     query: str = Field(
         min_length=2, max_length=500, description="Temat lub zapytanie (najlepiej po angielsku)."
     )
-    year_from: int | None = Field(None, ge=1800, le=2100, description="Najwcześniejszy rok publikacji.")
+    year_from: int | None = Field(
+        None, ge=1800, le=2100, description="Najwcześniejszy rok publikacji."
+    )
     year_to: int | None = Field(None, ge=1800, le=2100, description="Najpóźniejszy rok publikacji.")
-    field: str = Field("", max_length=80, description="Dziedzina, np. medycyna, informatyka, ekonomia.")
+    field: str = Field(
+        "", max_length=80, description="Dziedzina, np. medycyna, informatyka, ekonomia."
+    )
     limit: int = Field(10, ge=1, le=25, description="Liczba wyników z każdej bazy.")
     sources: list[Literal["openalex", "semantic_scholar", "arxiv", "crossref"]] | None = Field(
         None, description="Bazy do przeszukania (domyślnie wszystkie)."
@@ -115,9 +125,15 @@ def scholar_search(ctx: ToolContext, args: ScholarSearchInput) -> ToolResult:
     papers = [paper.as_dict(abstract_chars=1200) for paper in found["papers"]]
     if not papers and found["errors"]:
         raise ToolError(
-            "Bazy prac są niedostępne: " + "; ".join(f"{k}: {v}" for k, v in found["errors"].items())
+            "Bazy prac są niedostępne: "
+            + "; ".join(f"{k}: {v}" for k, v in found["errors"].items())
         )
-    data = {"query": args.query, "results": papers, "per_source": found["counts"], "errors": found["errors"]}
+    data = {
+        "query": args.query,
+        "results": papers,
+        "per_source": found["counts"],
+        "errors": found["errors"],
+    }
     return ToolResult(data, f"Prace naukowe: {len(papers)}")
 
 
@@ -125,7 +141,9 @@ class ScholarPaperInput(ToolInput):
     identifier: str = Field(
         min_length=3,
         max_length=500,
-        description="DOI, identyfikator arXiv, OpenAlex (W…), Semantic Scholar albo dokładny tytuł pracy.",
+        description=(
+            "DOI, identyfikator arXiv, OpenAlex (W…), Semantic Scholar albo dokładny tytuł pracy."
+        ),
     )
 
 
@@ -140,7 +158,9 @@ def scholar_paper(ctx: ToolContext, args: ScholarPaperInput) -> ToolResult:
     ctx.progress(f"Szczegóły pracy: {args.identifier[:100]}")
     try:
         paper = scholar_details.paper_details(
-            args.identifier, contact_email=ctx.settings.research_contact_email, s2_api_key=s2_key(ctx)
+            args.identifier,
+            contact_email=ctx.settings.research_contact_email,
+            s2_api_key=s2_key(ctx),
         )
     except scholar_models.ScholarError as error:
         raise ToolError(str(error)) from error

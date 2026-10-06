@@ -1,4 +1,5 @@
-"""Uruchomienie procesu CLI w przebiegu: przygotowanie, nadzór nad procesem i przejście między kontami."""
+"""Uruchomienie procesu CLI w przebiegu: przygotowanie, nadzór nad procesem i przejście między
+kontami."""
 
 from __future__ import annotations
 
@@ -46,7 +47,8 @@ logger = logging.getLogger(__name__)
 
 
 class CliExecution(RunSupervision):
-    """Uruchomienie procesu CLI w przebiegu: przygotowanie, nadzór nad procesem i przejście między kontami."""
+    """Uruchomienie procesu CLI w przebiegu: przygotowanie, nadzór nad procesem i przejście między
+    kontami."""
 
     async def _run_cli_on_accounts(
         self,
@@ -69,7 +71,9 @@ class CliExecution(RunSupervision):
                 raise RunTimedOut
             failure: CliFailure | None = None
             try:
-                await self._run_cli(state, conversation, prompt, options, remaining, prompt_after_change)
+                await self._run_cli(
+                    state, conversation, prompt, options, remaining, prompt_after_change
+                )
                 result = state.result or {}
                 text = error_text(result) if result.get("is_error") else ""
             except JobError:
@@ -77,7 +81,9 @@ class CliExecution(RunSupervision):
             except CliFailure as error:
                 failure, text = error, str(error)
             kind = accounts.error_kind(text) if text else None
-            next_account = self._next_account(state, kind) if kind and state.claude_account else None
+            next_account = (
+                self._next_account(state, kind) if kind and state.claude_account else None
+            )
             if next_account is None:
                 if failure is not None:
                     raise failure
@@ -106,8 +112,11 @@ class CliExecution(RunSupervision):
         )
         return next_account
 
-    async def _prepare_switch(self, state: RunState, prompt: str) -> tuple[Conversation | None, str]:
-        """Stan przebiegu przed próbą na nowym koncie: sesja z bazy i polecenie z zapowiedzią zmiany."""
+    async def _prepare_switch(
+        self, state: RunState, prompt: str
+    ) -> tuple[Conversation | None, str]:
+        """Stan przebiegu przed próbą na nowym koncie: sesja z bazy i polecenie z zapowiedzią
+        zmiany."""
         # Dopiski wpisane na wejście, których poprzedni proces nie odebrał, idą z poleceniem:
         # ich stan (przekazana) już się nie cofnie, więc nikt inny ich nie dostarczy.
         overdue = [text for _, text in state.in_route]
@@ -119,7 +128,9 @@ class CliExecution(RunSupervision):
             conversation = await session.get(Conversation, state.conversation_id)
         prompt_after_change = ACCOUNT_SWITCH_PROMPT + prompt
         if overdue:
-            prompt_after_change += "\n\nDopiski użytkownika z czasu pracy:\n\n" + "\n\n".join(overdue)
+            prompt_after_change += "\n\nDopiski użytkownika z czasu pracy:\n\n" + "\n\n".join(
+                overdue
+            )
         return conversation, prompt_after_change
 
     async def _run_cli(
@@ -152,8 +163,11 @@ class CliExecution(RunSupervision):
         finally:
             await launch.release()
 
-    async def _pick_account(self, state: RunState, conversation: Conversation | None) -> Account | None:
-        """Wybiera konto Claude dla próby: preferowane z rozmowy, z pominięciem już wypróbowanych."""
+    async def _pick_account(
+        self, state: RunState, conversation: Conversation | None
+    ) -> Account | None:
+        """Wybiera konto Claude dla próby: preferowane z rozmowy, z pominięciem już
+        wypróbowanych."""
         account = accounts.choose(
             self._settings.claude_profile_dir,
             skip=state.tried_account,

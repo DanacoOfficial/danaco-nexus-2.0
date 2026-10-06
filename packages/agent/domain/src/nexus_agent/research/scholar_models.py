@@ -41,11 +41,14 @@ SOURCES = ("openalex", "semantic_scholar", "arxiv", "crossref")
 S2_RETRY_SECONDS = 1.5
 
 
-S2_FIELDS = "title,authors,year,venue,abstract,citationCount,externalIds,openAccessPdf,url,publicationDate"
+S2_FIELDS = (
+    "title,authors,year,venue,abstract,citationCount,externalIds,openAccessPdf,url,publicationDate"
+)
 
 
 S2_DETAIL_FIELDS = (
-    S2_FIELDS + ",referenceCount,influentialCitationCount,tldr,fieldsOfStudy,publicationTypes,journal"
+    S2_FIELDS
+    + ",referenceCount,influentialCitationCount,tldr,fieldsOfStudy,publicationTypes,journal"
 )
 
 
@@ -228,7 +231,9 @@ def parse_semantic_scholar(item: dict[str, Any]) -> Paper:
     return Paper(
         title=clean_text(item.get("title")),
         authors=[
-            clean_text(author.get("name")) for author in item.get("authors") or [] if author.get("name")
+            clean_text(author.get("name"))
+            for author in item.get("authors") or []
+            if author.get("name")
         ],
         year=item.get("year"),
         venue=clean_text(item.get("venue") or (item.get("journal") or {}).get("name")),
@@ -255,7 +260,12 @@ def parse_crossref(item: dict[str, Any]) -> Paper:
     date_parts = ((item.get("issued") or {}).get("date-parts") or [[None]])[0]
     year = date_parts[0] if date_parts and isinstance(date_parts[0], int) else None
     pdf = next(
-        (link.get("URL", "") for link in item.get("link") or [] if "pdf" in link.get("content-type", "")), ""
+        (
+            link.get("URL", "")
+            for link in item.get("link") or []
+            if "pdf" in link.get("content-type", "")
+        ),
+        "",
     )
     title = item.get("title") or [""]
     venue = item.get("container-title") or [""]
@@ -299,7 +309,8 @@ def parse_arxiv(xml_text: str) -> list[Paper]:
             Paper(
                 title=clean_text(entry.findtext(f"{ATOM}title")),
                 authors=[
-                    clean_text(author.findtext(f"{ATOM}name")) for author in entry.findall(f"{ATOM}author")
+                    clean_text(author.findtext(f"{ATOM}name"))
+                    for author in entry.findall(f"{ATOM}author")
                 ],
                 year=int(published[:4]) if published[:4].isdigit() else None,
                 venue=clean_text(entry.findtext(f"{ARXIV_NS}journal_ref")) or "arXiv",

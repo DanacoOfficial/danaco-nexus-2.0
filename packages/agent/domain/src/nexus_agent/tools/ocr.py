@@ -34,11 +34,16 @@ class OcrInput(ToolInput):
     )
     preprocessing: Literal["standard", "strong", "minimal"] = Field(
         "standard",
-        description="standard: prostowanie, odszumianie, kontrast, obrót stron; strong: jak standard "
+        description="standard: prostowanie, odszumianie, kontrast, obrót stron; strong: jak \
+standard "
         "z progowaniem adaptacyjnym (słabe skany); minimal: bez obróbki (czyste PDF).",
     )
-    force: bool = Field(False, description="OCR także stron, które mają już niewidoczną warstwę OCR.")
-    render_dpi: int = Field(300, ge=150, le=600, description="Rozdzielczość renderowania stron PDF.")
+    force: bool = Field(
+        False, description="OCR także stron, które mają już niewidoczną warstwę OCR."
+    )
+    render_dpi: int = Field(
+        300, ge=150, le=600, description="Rozdzielczość renderowania stron PDF."
+    )
     return_text: bool = Field(True, description="Zwróć rozpoznany tekst do dalszej analizy.")
 
 
@@ -81,7 +86,9 @@ def ocr_documents(ctx: ToolContext, args: OcrInput) -> ToolResult:
         ctx.check_cancelled()
         file = ctx.file(file_id)
         if file_kind(file) not in {"pdf", "image"}:
-            report.append({"file": file.name, "status": "pominięto", "reason": "OCR obsługuje PDF i obrazy."})
+            report.append(
+                {"file": file.name, "status": "pominięto", "reason": "OCR obsługuje PDF i obrazy."}
+            )
             continue
         ctx.progress(f"OCR {position}/{len(args.file_ids)}: {file.name}")
         entry, files = _ocr_file(ctx, args, file, options, used)
@@ -91,7 +98,9 @@ def ocr_documents(ctx: ToolContext, args: OcrInput) -> ToolResult:
     if not done and not any(item["status"] == "skipped" for item in report):
         raise ToolError(f"OCR nie powiódł się: {report}")
     return ToolResult(
-        {"results": report}, f"OCR: przetworzono {done} z {len(args.file_ids)} plików", files=outputs
+        {"results": report},
+        f"OCR: przetworzono {done} z {len(args.file_ids)} plików",
+        files=outputs,
     )
 
 
@@ -127,7 +136,9 @@ def _ocr_file(
         ctx.check_cancelled()
     files: list[OutputFile] = []
     if result.status is DocumentStatus.DONE:
-        files = [OutputFile(path, path.name, f"Wynik OCR dla {file.name}") for path in result.outputs]
+        files = [
+            OutputFile(path, path.name, f"Wynik OCR dla {file.name}") for path in result.outputs
+        ]
         if args.return_text:
             txt = next((p for p in result.outputs if p.suffix == ".txt"), None)
             text = txt.read_text(encoding="utf-8") if txt else _pdf_text(result.outputs)
@@ -145,5 +156,6 @@ def _pdf_text(paths: list[Path]) -> str:
         return ""
     with pymupdf.open(pdf) as document:
         return "\n\n".join(
-            f"--- Strona {page.number + 1} ---\n{page.get_text('text').strip()}" for page in document
+            f"--- Strona {page.number + 1} ---\n{page.get_text('text').strip()}"
+            for page in document
         )

@@ -26,14 +26,18 @@ from sqlalchemy import select, update
 from support.credit_ledger import InMemoryCreditLedger
 from support.run_setup import add_run, events, prepare
 
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX"
+)
 
 
 def metered(settings: Settings, ledger: InMemoryCreditLedger) -> AccountServices:
     return AccountServices(credits=ledger, plans=ConfiguredPlanPolicy(settings))
 
 
-async def test_worker_runs_sessions_in_parallel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_worker_runs_sessions_in_parallel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, database, _conversation_id, first_run, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "sleep"
     )
@@ -49,7 +53,9 @@ async def test_worker_runs_sessions_in_parallel(tmp_path: Path, monkeypatch: pyt
     try:
         for _ in range(300):
             async with database.session() as session:
-                statuses = (await session.scalars(select(Run.status).where(Run.id.in_(run_ids)))).all()
+                statuses = (
+                    await session.scalars(select(Run.status).where(Run.id.in_(run_ids)))
+                ).all()
             if all(value == "done" for value in statuses):
                 break
             await asyncio.sleep(0.1)
@@ -68,7 +74,9 @@ async def test_worker_runs_sessions_in_parallel(tmp_path: Path, monkeypatch: pyt
 async def test_worker_restart_resumes_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Wydanie restartuje proces roboczy: przebieg wraca do kolejki, a nowy proces kontynuuje
     # tę samą rozmowę poleceniem wznowienia, z limitem czasu liczonym od pierwszego startu.
-    settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "hang")
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "hang"
+    )
     worker = Worker(settings.model_copy(update={"worker_stop_grace_s": 0}), database)
     loop = asyncio.create_task(worker.run())
     for _ in range(100):
@@ -105,11 +113,15 @@ async def test_worker_restart_resumes_run(tmp_path: Path, monkeypatch: pytest.Mo
     assert len(calls) == 2 and "przerwana restartem serwera" in calls[-1]["prompt"]
 
 
-async def test_exhausted_resumes_end_run_with_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_exhausted_resumes_end_run_with_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "hang"
     )
-    worker = Worker(settings.model_copy(update={"worker_stop_grace_s": 0, "run_resume_max": 0}), database)
+    worker = Worker(
+        settings.model_copy(update={"worker_stop_grace_s": 0, "run_resume_max": 0}), database
+    )
     loop = asyncio.create_task(worker.run())
     for _ in range(100):
         if any(event.type == "text.delta" for event in await events(database, run_id)):
@@ -121,7 +133,10 @@ async def test_exhausted_resumes_end_run_with_error(tmp_path: Path, monkeypatch:
     async with check.session() as session:
         run = await session.get(Run, run_id)
         final = await session.scalar(
-            select(RunEvent.type).where(RunEvent.run_id == run_id).order_by(RunEvent.id.desc()).limit(1)
+            select(RunEvent.type)
+            .where(RunEvent.run_id == run_id)
+            .order_by(RunEvent.id.desc())
+            .limit(1)
         )
     await check.close()
     assert run is not None and run.status == "failed" and "przerwane" in run.error
@@ -166,11 +181,17 @@ async def test_recovery_after_failure_resumes_only_foreign_runs(
     assert states == {foreign: ("queued", 1), own: ("running", 0), exhausted: ("failed", 3)}
 
 
-async def test_time_limit_counted_from_first_start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+async def test_time_limit_counted_from_first_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     async with database.session() as session:
         await session.execute(
-            update(Run).where(Run.id == run_id).values(started_at=utcnow() - timedelta(hours=25), attempt=1)
+            update(Run)
+            .where(Run.id == run_id)
+            .values(started_at=utcnow() - timedelta(hours=25), attempt=1)
         )
     await AgentRunner(settings, database).execute(run_id)
     async with database.session() as session:

@@ -38,7 +38,10 @@ class ViewInput(ToolInput):
     file_id: str = Field(description="Identyfikator pliku (PDF, obraz, dokument biurowy).")
     pages: str = Field("1", description="Strony PDF, np. '1', '2-4', '1,5,9'. Maks. 6 stron.")
     max_side: int = Field(
-        1280, ge=400, le=2000, description="Dłuższy bok podglądu w pikselach (więcej = więcej szczegółów)."
+        1280,
+        ge=400,
+        le=2000,
+        description="Dłuższy bok podglądu w pikselach (więcej = więcej szczegółów).",
     )
 
 
@@ -106,7 +109,16 @@ def _image_info(file: FileRef, include_preview: bool) -> tuple[dict[str, Any], l
 
 def _media_info(ctx: ToolContext, file: FileRef) -> dict[str, Any]:
     result = ctx.run_command(
-        ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(file.path)],
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-print_format",
+            "json",
+            "-show_format",
+            "-show_streams",
+            str(file.path),
+        ],
         timeout=60,
     )
     data = json.loads(result.stdout or "{}")
@@ -114,7 +126,15 @@ def _media_info(ctx: ToolContext, file: FileRef) -> dict[str, Any]:
     streams = [
         {
             key: stream.get(key)
-            for key in ("codec_type", "codec_name", "width", "height", "sample_rate", "channels", "bit_rate")
+            for key in (
+                "codec_type",
+                "codec_name",
+                "width",
+                "height",
+                "sample_rate",
+                "channels",
+                "bit_rate",
+            )
             if stream.get(key) is not None
         }
         for stream in data.get("streams", [])
@@ -204,7 +224,8 @@ def view_pages(ctx: ToolContext, args: ViewInput) -> ToolResult:
     with pymupdf.open(as_pdf(ctx, file)) as document:
         pages = parse_pages(args.pages, document.page_count)[:PREVIEW_MAX_IMAGES]
         images = [
-            image_preview(render_pdf_page(document, index, args.max_side), args.max_side) for index in pages
+            image_preview(render_pdf_page(document, index, args.max_side), args.max_side)
+            for index in pages
         ]
         total = document.page_count
     return ToolResult(
@@ -252,7 +273,8 @@ def _tika_text(ctx: ToolContext, file: FileRef) -> str:
     "extract_text",
     """Wyciąga z pliku wyłącznie tekst, bez układu i grafiki.
 Czyta warstwę tekstową PDF (strona po stronie) oraz dokumenty DOCX/XLSX/PPTX/ODT/RTF/HTML/TXT
-(Apache Tika). Skan bez warstwy tekstowej i zdjęcie pisma najpierw przepuść przez OCR programem serwera
+(Apache Tika). Skan bez warstwy tekstowej i zdjęcie pisma najpierw przepuść przez OCR programem \
+serwera
 (run_program: tesseract -l pol; skan PDF: pdftoppm → tesseract … pdf → pdfunite). Długi tekst
 jest skracany – wtedy czytaj kolejne zakresy stron.""",
     ExtractTextInput,
@@ -264,7 +286,8 @@ def extract_text(ctx: ToolContext, args: ExtractTextInput) -> ToolResult:
         with pymupdf.open(file.path) as document:
             pages = parse_pages(args.pages, document.page_count)
             parts = [
-                f"--- Strona {index + 1} ---\n{document[index].get_text('text').strip()}" for index in pages
+                f"--- Strona {index + 1} ---\n{document[index].get_text('text').strip()}"
+                for index in pages
             ]
         text = "\n\n".join(parts)
     elif kind == "text":
@@ -279,7 +302,8 @@ def extract_text(ctx: ToolContext, args: ExtractTextInput) -> ToolResult:
     data: dict[str, Any] = {"file": file.name, "chars": len(text), "text": text}
     if truncated:
         data["truncated"] = (
-            "Tekst skrócony do limitu – odczytaj kolejne strony parametrem pages, aby poznać resztę."
+            "Tekst skrócony do limitu – odczytaj kolejne strony parametrem pages, aby poznać "
+            "resztę."
         )
     if kind == "pdf" and len(text.strip()) < 30:
         data["hint"] = (

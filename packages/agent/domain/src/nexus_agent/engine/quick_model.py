@@ -106,7 +106,9 @@ def cli_command(settings: Settings, question: str) -> list[str]:
     ]
 
 
-def ask(settings: Settings, question: str, directory: Path, launcher: Launcher | None = None) -> str:
+def ask(
+    settings: Settings, question: str, directory: Path, launcher: Launcher | None = None
+) -> str:
     """Zadaje modelowi jedno pytanie i zwraca tekst odpowiedzi."""
     from nexus_agent.engine.cli_environment import cli_environment
 

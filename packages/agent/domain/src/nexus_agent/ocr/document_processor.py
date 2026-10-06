@@ -54,7 +54,8 @@ class ProcessingCancelled(Exception):
 
 
 class _PageQueue:
-    """Strony zlecone do OCR: wyniki wracają w dowolnej kolejności, eksporterzy dostają je po kolei."""
+    """Strony zlecone do OCR: wyniki wracają w dowolnej kolejności, eksporterzy dostają
+    je po kolei."""
 
     def __init__(
         self, sinks: list[PageSink], cancel: threading.Event, on_done: Callable[[int], None]
@@ -71,7 +72,9 @@ class _PageQueue:
         """Zbiera zakończone zlecenia; z ``block`` czeka na pierwsze."""
         if not self.pending:
             return
-        finished, _ = wait(list(self.pending), timeout=None if block else 0, return_when=FIRST_COMPLETED)
+        finished, _ = wait(
+            list(self.pending), timeout=None if block else 0, return_when=FIRST_COMPLETED
+        )
         for future in finished:
             index = self.pending.pop(future)
             try:
@@ -181,7 +184,9 @@ class DocumentProcessor:
                 result.status = DocumentStatus.SKIPPED
                 result.message = MESSAGE_TEXT_LAYER_PRESENT
                 return
-            stale_layers = [item.index for item in analyses if item.needs_ocr and item.invisible_text_only]
+            stale_layers = [
+                item.index for item in analyses if item.needs_ocr and item.invisible_text_only
+            ]
             if stale_layers:
                 stripped = temporary / "without_old_text_layer.pdf"
                 strip_invisible_text(base, stale_layers, stripped)
@@ -209,7 +214,9 @@ class DocumentProcessor:
         result.pages_ocr = len(ocr_pages)
         result.status = DocumentStatus.DONE
         skipped = result.pages_total - result.pages_ocr
-        result.message = f"Pominięto {skipped} stron z istniejącą warstwą tekstową." if skipped else ""
+        result.message = (
+            f"Pominięto {skipped} stron z istniejącą warstwą tekstową." if skipped else ""
+        )
 
     def _create_sinks(self, targets: dict[ExportFormat, Path], base: Path) -> list[PageSink]:
         """Tworzy eksportery dla wskazanych formatów."""
@@ -217,7 +224,9 @@ class DocumentProcessor:
         for export_format, target in targets.items():
             if export_format is ExportFormat.PDF:
                 sinks.append(
-                    SearchablePdfExporter(base, target, find_text_layer_font(), self._options.rotate_pages)
+                    SearchablePdfExporter(
+                        base, target, find_text_layer_font(), self._options.rotate_pages
+                    )
                 )
             elif export_format is ExportFormat.TXT:
                 sinks.append(TxtExporter(target))
@@ -273,7 +282,9 @@ class DocumentProcessor:
         native = int(round(image_dpis[index]))
         return min(max(native, configured), max(configured, MAX_IMAGE_RENDER_DPI))
 
-    def _ocr_page(self, index: int, image: np.ndarray, dpi: int, cancel: threading.Event) -> OcrPageResult:
+    def _ocr_page(
+        self, index: int, image: np.ndarray, dpi: int, cancel: threading.Event
+    ) -> OcrPageResult:
         """Przygotowuje obraz i rozpoznaje tekst jednej strony (wątek puli)."""
         if cancel.is_set():
             raise ProcessingCancelled
@@ -320,5 +331,9 @@ def run_ocr(
     with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="ocr") as executor:
         processor = DocumentProcessor(options, OcrEngineFactory(options), executor, workers)
         return processor.process(
-            source, is_image, targets, cancel or threading.Event(), on_progress or (lambda _event: None)
+            source,
+            is_image,
+            targets,
+            cancel or threading.Event(),
+            on_progress or (lambda _event: None),
         )

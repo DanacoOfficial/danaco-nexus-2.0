@@ -26,8 +26,10 @@ def sandbox_active(settings: Settings) -> bool:
     if not bwrap_runtime.available():
         logger.warning(
             "Piaskownica agenta wyłączona: bwrap nie działa. Agent i terminal Kod kont klientów "
-            "odmawiają pracy, właściciel instalacji pracuje bez piaskownicy i widzi pliki serwera — "
-            "zainstaluj bubblewrap i sprawdź sysctl kernel.apparmor_restrict_unprivileged_userns (= 0)."
+            "odmawiają pracy, właściciel instalacji pracuje bez piaskownicy i widzi pliki serwera \
+— "
+            "zainstaluj bubblewrap i sprawdź sysctl kernel.apparmor_restrict_unprivileged_userns \
+(= 0)."
         )
         return False
     return True

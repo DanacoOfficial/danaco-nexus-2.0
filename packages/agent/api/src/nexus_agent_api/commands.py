@@ -14,7 +14,9 @@ from nexus_agent.engine.command_catalog import GROUP
 
 from nexus_agent_api.access import require_access
 
-router = APIRouter(prefix="/api/polecenia", tags=["polecenia"], dependencies=[Depends(require_access)])
+router = APIRouter(
+    prefix="/api/polecenia", tags=["polecenia"], dependencies=[Depends(require_access)]
+)
 
 
 @router.get("")

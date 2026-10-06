@@ -42,12 +42,19 @@ class RunSupervision(StreamHandling):
         bez cache u nowego konta). Nazwa konta zostaje po stronie serwera — API jej nie oddaje.
         """
         async with self._db.session() as session:
-            conversation = await session.get(Conversation, state.conversation_id, with_for_update=True)
-            if conversation is None or (conversation.meta or {}).get(CONVERSATION_ACCOUNT_KEY) == name:
+            conversation = await session.get(
+                Conversation, state.conversation_id, with_for_update=True
+            )
+            if (
+                conversation is None
+                or (conversation.meta or {}).get(CONVERSATION_ACCOUNT_KEY) == name
+            ):
                 return
             conversation.meta = {**(conversation.meta or {}), CONVERSATION_ACCOUNT_KEY: name}
 
-    async def _session_for(self, state: RunState, conversation: Conversation | None) -> tuple[str, bool, str]:
+    async def _session_for(
+        self, state: RunState, conversation: Conversation | None
+    ) -> tuple[str, bool, str]:
         """Identyfikator sesji CLI, czy wznawiać, oraz ewentualne streszczenie historii."""
         existing = conversation.claude_session_id if conversation else None
         # Zapis sesji ze starego układu (wspólny katalog kont) przechodzi do katalogu konta,
@@ -60,7 +67,10 @@ class RunSupervision(StreamHandling):
             # Zapis sesji CLI zniknął: rozmowa dostaje streszczenie zamiast pełnego kontekstu.
             # Bez tego wpisu degradacja przechodzi bez śladu, bo nie jest błędem.
             logger.warning(
-                "Przebieg %s: brak zapisu sesji CLI %s w %s — kontekst zastąpiony streszczeniem (%s znaków)",
+                (
+                    "Przebieg %s: brak zapisu sesji CLI %s w %s — kontekst zastąpiony "
+                    "streszczeniem (%s znaków)"
+                ),
                 state.run_id,
                 existing,
                 self._settings.claude_profile_dir,
@@ -69,7 +79,12 @@ class RunSupervision(StreamHandling):
             await self.emit(
                 state.run_id,
                 "notice",
-                {"text": "Zapis poprzedniej sesji wygasł — pracuję na streszczeniu wcześniejszej rozmowy."},
+                {
+                    "text": (
+                        "Zapis poprzedniej sesji wygasł — pracuję na streszczeniu "
+                        "wcześniejszej rozmowy."
+                    )
+                },
             )
         async with self._db.session() as session:
             await session.execute(
@@ -134,7 +149,11 @@ class RunSupervision(StreamHandling):
                 state.input_.write((json.dumps(task) + "\n").encode("utf-8"))
                 await state.input_.drain()
                 deadline = time.monotonic() + INTERRUPTION_S
-                while time.monotonic() < deadline and len(state.results) == results and not reader.done():
+                while (
+                    time.monotonic() < deadline
+                    and len(state.results) == results
+                    and not reader.done()
+                ):
                     await asyncio.sleep(0.05)
                 logger.info(
                     "Przebieg %s: tura przerwana żądaniem interrupt (%s)",
@@ -153,9 +172,13 @@ class RunSupervision(StreamHandling):
             await asyncio.sleep(CANCEL_POLL_SECONDS)
             async with self._db.session() as session:
                 row = (
-                    await session.execute(select(Run.id, Run.cancel_requested).where(Run.id == run_id))
+                    await session.execute(
+                        select(Run.id, Run.cancel_requested).where(Run.id == run_id)
+                    )
                 ).first()
-                await session.execute(update(Run).where(Run.id == run_id).values(heartbeat_at=utcnow()))
+                await session.execute(
+                    update(Run).where(Run.id == run_id).values(heartbeat_at=utcnow())
+                )
             # Brak wiersza: przebieg zniknął z rozmową albo kontem. Wyniku nie ma komu oddać,
             # więc CLI kończy pracę, a z nim piaskownica ze wszystkim, co zostawił w tle.
             if row is None or row.cancel_requested:
@@ -167,8 +190,9 @@ class RunSupervision(StreamHandling):
 
         Klient płaci za pracę, więc przebieg trwa, dopóki starcza kredytów. Saldo schodzi
         dopiero po przebiegu, dlatego od salda odejmowany jest koszt wszystkich trwających
-        przebiegów tego samego konta rozliczeniowego (``_w_toku``). Pułap (``CreditAccounting.run_cap``)
-        dotyczy jednego zadania i nie zależy od salda: duże saldo nie znika w jednym przebiegu.
+        przebiegów tego samego konta rozliczeniowego (``_w_toku``). Pułap
+        (``CreditAccounting.run_cap``) dotyczy jednego zadania i nie zależy od salda: duże saldo nie
+        znika w jednym przebiegu.
         """
         state.account = await self._services.credits.billing_account(state.owner_id)
         state.cap = await self._services.credits.run_cap(state.owner_id)

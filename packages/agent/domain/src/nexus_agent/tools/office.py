@@ -89,7 +89,9 @@ def convert_documents(ctx: ToolContext, args: ConvertInput) -> ToolResult:
             raise ToolError(f"{file.name}: nieobsługiwany rodzaj pliku do konwersji dokumentów.")
         outputs.append(OutputFile(target, target.name, f"Konwersja {file.name}"))
     return ToolResult(
-        {"outputs": [f.name for f in outputs]}, f"Skonwertowano dokumenty: {len(outputs)}", files=outputs
+        {"outputs": [f.name for f in outputs]},
+        f"Skonwertowano dokumenty: {len(outputs)}",
+        files=outputs,
     )
 
 
@@ -170,8 +172,12 @@ def write_document(ctx: ToolContext, args: WriteDocumentInput) -> ToolResult:
 class GrammarInput(ToolInput):
     text: str | None = Field(None, description="Tekst do sprawdzenia (albo użyj file_id).")
     file_id: str | None = Field(None, description="Plik tekstowy/DOCX/PDF z warstwą tekstową.")
-    language: str = Field("pl-PL", description="Kod języka LanguageTool, np. 'pl-PL', 'en-US', 'auto'.")
-    apply_corrections: bool = Field(False, description="Zwróć tekst z zastosowanymi pierwszymi sugestiami.")
+    language: str = Field(
+        "pl-PL", description="Kod języka LanguageTool, np. 'pl-PL', 'en-US', 'auto'."
+    )
+    apply_corrections: bool = Field(
+        False, description="Zwróć tekst z zastosowanymi pierwszymi sugestiami."
+    )
 
 
 def _check_chunk(ctx: ToolContext, text: str, language: str) -> list[dict[str, Any]]:
@@ -184,7 +190,9 @@ def _check_chunk(ctx: ToolContext, text: str, language: str) -> list[dict[str, A
     except httpx.HTTPError as error:
         raise ToolError(f"Usługa LanguageTool jest niedostępna: {error}") from error
     if response.status_code != 200:
-        raise ToolError(f"LanguageTool zwrócił błąd HTTP {response.status_code}: {response.text[:200]}")
+        raise ToolError(
+            f"LanguageTool zwrócił błąd HTTP {response.status_code}: {response.text[:200]}"
+        )
     return response.json().get("matches", [])
 
 

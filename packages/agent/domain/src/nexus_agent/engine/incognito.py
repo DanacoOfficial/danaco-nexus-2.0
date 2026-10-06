@@ -28,10 +28,9 @@ logger = logging.getLogger("nexus_agent.engine.incognito")
 PLACEHOLDER_TITLE = "Rozmowa incognito"
 #: Narzędzia agenta zapisujące do bazy wiedzy konta; w rozmowie incognito odmawiają.
 KNOWLEDGE_WRITE_TOOLS = frozenset({"index_documents", "knowledge_save"})
-KNOWLEDGE_REFUSAL = (
-    "Rozmowa incognito nie zapisuje niczego w bazie wiedzy. Jeśli użytkownik chce zachować materiał, "
-    "niech zrobi to w zwykłej rozmowie."
-)
+KNOWLEDGE_REFUSAL = "Rozmowa incognito nie zapisuje niczego w bazie wiedzy. Jeśli użytkownik chce \
+zachować \
+materiał, niech zrobi to w zwykłej rozmowie."
 ACTIVE = ("queued", "running")
 
 
@@ -44,7 +43,9 @@ def write_to_knowledge(tool: str, arguments: Mapping[str, Any] | None) -> bool:
 
 def without_incognito() -> Any:
     """Warunek SQL: plik nie należy do rozmowy incognito (pliki bez rozmowy przechodzą)."""
-    return ~exists().where(Conversation.id == StoredFile.conversation_id, Conversation.incognito.is_(True))
+    return ~exists().where(
+        Conversation.id == StoredFile.conversation_id, Conversation.incognito.is_(True)
+    )
 
 
 def title(conversation: Conversation) -> str:
@@ -73,15 +74,21 @@ async def delete_conversation_files(
     """
     async with database.session() as session:
         files = (
-            await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
+            await session.scalars(
+                select(StoredFile).where(StoredFile.conversation_id == conversation_id)
+            )
         ).all()
         for file in files:
             storage.delete(file)
-        await session.execute(delete(StoredFile).where(StoredFile.conversation_id == conversation_id))
+        await session.execute(
+            delete(StoredFile).where(StoredFile.conversation_id == conversation_id)
+        )
     return [file.id for file in files if file.indexed]
 
 
-async def delete_conversation(settings: Settings, database: Database, conversation_id: uuid.UUID) -> bool:
+async def delete_conversation(
+    settings: Settings, database: Database, conversation_id: uuid.UUID
+) -> bool:
     """Kasuje bezczynną rozmowę incognito: pliki, zapis sesji CLI i samą rozmowę.
 
     Warunek bezczynności sprawdza sam ``DELETE`` w tej samej transakcji co usunięcie wierszy plików:
@@ -94,9 +101,13 @@ async def delete_conversation(settings: Settings, database: Database, conversati
         if conversation is None or not conversation.incognito:
             return False
         files = (
-            await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
+            await session.scalars(
+                select(StoredFile).where(StoredFile.conversation_id == conversation_id)
+            )
         ).all()
-        await session.execute(delete(StoredFile).where(StoredFile.conversation_id == conversation_id))
+        await session.execute(
+            delete(StoredFile).where(StoredFile.conversation_id == conversation_id)
+        )
         result = await session.execute(
             delete(Conversation).where(
                 Conversation.id == conversation_id,
@@ -119,7 +130,8 @@ async def delete_conversation(settings: Settings, database: Database, conversati
 
 
 def _delete_from_knowledge(settings: Settings, files: list[uuid.UUID]) -> None:
-    """Fragmenty plików w bazie wiedzy (narzędzia odmawiają indeksu, ale plik mógł przyjść z zewnątrz)."""
+    """Fragmenty plików w bazie wiedzy (narzędzia odmawiają indeksu, ale plik mógł przyjść z
+    zewnątrz)."""
     from nexus_agent.knowledge import KnowledgeBase
 
     try:

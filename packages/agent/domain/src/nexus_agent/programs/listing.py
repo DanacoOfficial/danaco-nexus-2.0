@@ -37,14 +37,20 @@ CATEGORIES = {
 #: Zasoby (nie programy) względem katalogu programów.
 RESOURCES = [
     ("modele", "modele AI według dziedzin (mowa, lektor, obraz, wideo, muzyka, tekst, 3D)"),
-    ("zasoby/kroje", "kroje pisma do projektów (manifest.json); na strony: pyftsubset i fonttools (woff2)"),
+    (
+        "zasoby/kroje",
+        "kroje pisma do projektów (manifest.json); na strony: pyftsubset i fonttools (woff2)",
+    ),
     ("zasoby/web", "ikony (Iconify i 3D), kroje web, lottie, kit sekcji stron, szablony i bloki"),
     ("zasoby/web-biblioteki", "biblioteki npm do stron i aplikacji (manifest.json)"),
     ("zasoby/3d", "modele, tekstury i materiały PBR (manifest.json)"),
     ("zasoby/grafika", "ilustracje i awatary, gradienty, mockupy, tekstury, wzory (manifest.json)"),
     ("zasoby/media", "dźwięki, muzyka, przejścia, zasoby Blendera (manifest.json)"),
     ("zasoby/motion", "krzywe i efekty, lottie, shadery, tła WebGL (manifest.json)"),
-    ("zasoby/sceny-mockupow", "sceny mockupów BlenderProc: grafika klienta na obiekcie, render do PNG"),
+    (
+        "zasoby/sceny-mockupow",
+        "sceny mockupów BlenderProc: grafika klienta na obiekcie, render do PNG",
+    ),
     ("zasoby/stock-api", "wolne materiały z sieci: Openverse, NASA, Jamendo, Internet Archive"),
     ("zasoby/wzorce", "wzorcowe konfiguracje (lefthook.yml)"),
     ("bezpieczenstwo/semgrep/reguly", "reguły Semgrep dla wszystkich języków"),
@@ -115,7 +121,8 @@ def match_weight(entry: Entry, key: str, words: list[str]) -> int | None:
 
 
 def search(entries: list[Entry], phrase: str) -> list[Entry]:
-    """Najpierw cała fraza w nazwie, opisie i „kiedy używać”, potem wpisy ze wszystkimi jej słowami."""
+    """Najpierw cała fraza w nazwie, opisie i „kiedy używać”, potem wpisy ze wszystkimi
+    jej słowami."""
     words = fold(phrase).split()
     if not words:
         return []
@@ -232,7 +239,10 @@ def main(argv: list[str] | None = None) -> int:
     if args[0] in ("-d", "-p"):
         if len(args) < 2:
             what = "dział" if args[0] == "-d" else "nazwę programu"
-            print(f"agent-programs {args[0]}: podaj {what} (agent-programs -h — pomoc)", file=sys.stderr)
+            print(
+                f"agent-programs {args[0]}: podaj {what} (agent-programs -h — pomoc)",
+                file=sys.stderr,
+            )
             return 2
         name = " ".join(args[1:])
         return print_category(entries, name) if args[0] == "-d" else print_program(entries, name)

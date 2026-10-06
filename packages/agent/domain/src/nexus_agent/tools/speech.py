@@ -43,12 +43,16 @@ def to_srt(segments: list[dict[str, Any]], separator: str = ",") -> str:
 def to_text(segments: list[dict[str, Any]], with_times: bool) -> str:
     if not with_times:
         return "\n".join(segment["text"] for segment in segments)
-    return "\n".join(f"[{timestamp(segment['start'], '.')[:8]}] {segment['text']}" for segment in segments)
+    return "\n".join(
+        f"[{timestamp(segment['start'], '.')[:8]}] {segment['text']}" for segment in segments
+    )
 
 
 class TranscribeInput(ToolInput):
     file_id: str = Field(description="Nagranie audio lub wideo.")
-    language: str = Field("pl", description="Kod języka mowy (np. 'pl', 'en') albo 'auto' – wykrycie.")
+    language: str = Field(
+        "pl", description="Kod języka mowy (np. 'pl', 'en') albo 'auto' – wykrycie."
+    )
     formats: list[Literal["txt", "srt", "vtt"]] = Field(
         default_factory=lambda: ["txt"],
         description="Pliki wynikowe: txt (tekst ze znacznikami czasu), srt/vtt (napisy).",
@@ -71,7 +75,9 @@ def transcribe_audio(ctx: ToolContext, args: TranscribeInput) -> ToolResult:
         not Path(settings.whisper_python).is_file()
         or not (settings.whisper_model_dir / "model.bin").is_file()
     ):
-        raise ToolError("Transkrypcja jest niedostępna (brak środowiska faster-whisper lub modelu).")
+        raise ToolError(
+            "Transkrypcja jest niedostępna (brak środowiska faster-whisper lub modelu)."
+        )
     language = args.language.strip().lower() or "auto"
     if language != "auto" and not language.isalpha():
         raise ToolError(f"Nieprawidłowy kod języka: {args.language}")

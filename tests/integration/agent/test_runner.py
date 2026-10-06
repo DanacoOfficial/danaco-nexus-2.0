@@ -47,7 +47,9 @@ from sqlalchemy import delete, select, update
 from support.credit_ledger import InMemoryCreditLedger
 from support.run_setup import add_run, calls, events, prepare
 
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX"
+)
 
 
 def metered(settings: Settings, ledger: InMemoryCreditLedger) -> AccountServices:
@@ -61,11 +63,15 @@ async def test_cli_run_with_mcp_tool(tmp_path: Path, monkeypatch: pytest.MonkeyP
         run = await session.get(Run, run_id)
         messages = (
             await session.scalars(
-                select(Message).where(Message.conversation_id == conversation_id).order_by(Message.id)
+                select(Message)
+                .where(Message.conversation_id == conversation_id)
+                .order_by(Message.id)
             )
         ).all()
         call = await session.scalar(select(ToolCall).where(ToolCall.run_id == run_id))
-        results = (await session.scalars(select(StoredFile).where(StoredFile.origin == "result"))).all()
+        results = (
+            await session.scalars(select(StoredFile).where(StoredFile.origin == "result"))
+        ).all()
         conversation = await session.get(Conversation, conversation_id)
     assert run is not None and run.status == "done", run.error if run else ""
     assert run.usage["input_tokens"] == 120 and run.usage["num_turns"] == 2
@@ -98,7 +104,9 @@ async def test_cli_run_with_mcp_tool(tmp_path: Path, monkeypatch: pytest.MonkeyP
     ):
         assert expected in types, expected
     finished = next(e for e in await events(database, run_id) if e.type == "tool.finished")
-    assert finished.data["name"] == "create_archive" and finished.data["files"][0]["id"] == str(results[0].id)
+    assert finished.data["name"] == "create_archive" and finished.data["files"][0]["id"] == str(
+        results[0].id
+    )
 
     (invocation,) = calls(log)
     args = invocation["args"]
@@ -112,8 +120,12 @@ async def test_cli_run_with_mcp_tool(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert f"file_id: {file_id}" in invocation["prompt"]
 
 
-async def test_second_run_resumes_cli_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+async def test_second_run_resumes_cli_session(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     runner = AgentRunner(settings, database)
     await runner.execute(run_id)
     async with database.session() as session:
@@ -134,7 +146,9 @@ async def test_second_run_resumes_cli_session(tmp_path: Path, monkeypatch: pytes
 async def test_lost_cli_session_starts_new_one_with_digest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     runner = AgentRunner(settings, database)
     await runner.execute(run_id)
     second = await add_run(database, conversation_id, "Co było w poprzedniej odpowiedzi?")
@@ -167,7 +181,9 @@ async def test_cli_failures_mark_run_failed(
     assert (await events(database, run_id))[-1].type == "run.failed"
 
 
-async def test_cancel_kills_cli_process_group(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_cancel_kills_cli_process_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "hang"
     )
@@ -189,11 +205,15 @@ async def test_cancel_kills_cli_process_group(tmp_path: Path, monkeypatch: pytes
     # transakcję. Niezebrane zadanie potrafiło zawiesić zamykanie pętli — a że pętlę
     # zamyka fikstura pytest-asyncio zaraz po teście, wieszało to cały przebieg testów
     # i bramkę wydania. Sprawdzamy więc nie tylko wynik biegu, ale i to, co po nim zostało.
-    remaining = [pending_task for pending_task in asyncio.all_tasks() - before if not pending_task.done()]
+    remaining = [
+        pending_task for pending_task in asyncio.all_tasks() - before if not pending_task.done()
+    ]
     assert remaining == [], f"bieg zostawił niedokończone zadania: {remaining}"
 
 
-async def test_run_deleted_from_database_stops_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_run_deleted_from_database_stops_cli(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     # Usunięcie konta kasuje rozmowy i przebiegi wprost w bazie. Bez wiersza przebiegu
     # agent nie widział prośby o anulowanie i pracował (z procesami w tle) do limitu czasu.
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
@@ -211,7 +231,9 @@ async def test_run_deleted_from_database_stops_cli(tmp_path: Path, monkeypatch: 
     await asyncio.wait_for(task, 30)
     async with database.session() as session:
         assert await session.get(Run, run_id) is None
-    remaining = [pending_task for pending_task in asyncio.all_tasks() - before if not pending_task.done()]
+    remaining = [
+        pending_task for pending_task in asyncio.all_tasks() - before if not pending_task.done()
+    ]
     assert remaining == [], f"bieg zostawił niedokończone zadania: {remaining}"
 
 
@@ -240,7 +262,9 @@ async def test_cancelled_run_pays_for_unfinished_turn(
     assert ledger.spent_by_run(run_id) == [-100]
 
 
-async def test_run_stopped_when_credits_run_out(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_run_stopped_when_credits_run_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "usage"
     )
@@ -258,7 +282,9 @@ async def test_run_stopped_when_credits_run_out(tmp_path: Path, monkeypatch: pyt
     assert await ledger.balance(ADMIN_OWNER) == 0
 
 
-async def test_idle_agent_stopped_with_its_processes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_idle_agent_stopped_with_its_processes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "hang"
     )
@@ -302,7 +328,9 @@ async def test_work_state_deleted_after_a_day_without_top_up(
     teraz = utcnow()
 
     async def stopped(owner: uuid.UUID, cli_session_id: str, hours_ago: int) -> uuid.UUID:
-        conversation = Conversation(id=uuid.uuid4(), owner_id=owner, claude_session_id=cli_session_id)
+        conversation = Conversation(
+            id=uuid.uuid4(), owner_id=owner, claude_session_id=cli_session_id
+        )
         run = Run(
             id=uuid.uuid4(),
             conversation_id=conversation.id,
@@ -328,7 +356,9 @@ async def test_work_state_deleted_after_a_day_without_top_up(
     ledger.grant(ADMIN_OWNER, 100)
     async with database.session() as session:
         # Nowa wiadomość po zatrzymaniu: użytkownik doładował konto i pracuje dalej.
-        conversation_continues = await session.scalar(select(Run.conversation_id).where(Run.id == continued))
+        conversation_continues = await session.scalar(
+            select(Run.conversation_id).where(Run.id == continued)
+        )
         session.add(Run(conversation_id=conversation_continues, status="done", created_at=teraz))
 
     assert await release_sessions_without_credits(settings, database, ledger) == 1
@@ -357,7 +387,8 @@ def test_command_uses_whitelist_and_resume(tmp_path: Path) -> None:
     )
     command = build_command(settings, tmp_path / "mcp.json", "abc", resume=True)
     assert (
-        command[command.index("--allowed-tools") + 1 : command.index("--allowed-tools") + 3] == ALLOWED_TOOLS
+        command[command.index("--allowed-tools") + 1 : command.index("--allowed-tools") + 3]
+        == ALLOWED_TOOLS
     )
     assert "Bash" in command[command.index("--disallowed-tools") :]
     assert command[command.index("--resume") + 1] == "abc"
@@ -381,7 +412,10 @@ def test_tool_result_helpers() -> None:
     summary, files = parse_tool_result(block)
     assert summary == "Skonwertowano 1 plik"
     assert files == [{"id": "f1", "name": "a.png", "mime": "image/png", "size": 10}]
-    assert parse_tool_result({"is_error": True, "content": "Błąd: brak pliku"}) == ("brak pliku", [])
+    assert parse_tool_result({"is_error": True, "content": "Błąd: brak pliku"}) == (
+        "brak pliku",
+        [],
+    )
     assert strip_images(block["content"])[1] == {"type": "text", "text": "[podgląd obrazu]"}
     assert tool_display_name("mcp__nexus__ocr_documents") == "ocr_documents"
     overload = friendly_error("Claude AI usage limit reached|1760000000")
@@ -405,10 +439,19 @@ def _assert_nested_events(evts: list[Any], results: list[Any]) -> None:
         "background": False,
     }
     assert started[1]["agent"]["background"] is True
-    assert next(d for d in started if d["tool_use_id"] == "toolu_s1")["parent_tool_use_id"] == "toolu_a1"
-    nested_text = [e.data for e in evts if e.type == "text.delta" and e.data.get("parent_tool_use_id")]
+    assert (
+        next(d for d in started if d["tool_use_id"] == "toolu_s1")["parent_tool_use_id"]
+        == "toolu_a1"
+    )
+    nested_text = [
+        e.data for e in evts if e.type == "text.delta" and e.data.get("parent_tool_use_id")
+    ]
     assert {d["parent_tool_use_id"] for d in nested_text} == {"toolu_a1", "toolu_a2"}
-    progress = [e.data for e in evts if e.type == "tool.progress" and e.data.get("tool_use_id") == "toolu_a2"]
+    progress = [
+        e.data
+        for e in evts
+        if e.type == "tool.progress" and e.data.get("tool_use_id") == "toolu_a2"
+    ]
     assert [d["text"] for d in progress] == ["Pracuje w tle…", "Czytam dokument"]
     finished = {e.data["tool_use_id"]: e.data for e in evts if e.type == "tool.finished"}
     assert finished["toolu_s1"]["parent_tool_use_id"] == "toolu_a1"
@@ -430,7 +473,9 @@ def _assert_subagent_invocation(log: Path) -> None:
     assert args[args.index("--tools") + 1] == "ToolSearch,Agent,Workflow,WebSearch,WebFetch"
 
 
-async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_subagents_become_nested_events(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, database, conversation_id, run_id, _file_id, log = await prepare(
         tmp_path, monkeypatch, "agents"
     )
@@ -439,12 +484,18 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
         run = await session.get(Run, run_id)
         tool_calls = {
             call.tool_use_id: call
-            for call in (await session.scalars(select(ToolCall).where(ToolCall.run_id == run_id))).all()
+            for call in (
+                await session.scalars(select(ToolCall).where(ToolCall.run_id == run_id))
+            ).all()
         }
-        results = (await session.scalars(select(StoredFile).where(StoredFile.origin == "result"))).all()
+        results = (
+            await session.scalars(select(StoredFile).where(StoredFile.origin == "result"))
+        ).all()
         messages = (
             await session.scalars(
-                select(Message).where(Message.conversation_id == conversation_id).order_by(Message.id)
+                select(Message)
+                .where(Message.conversation_id == conversation_id)
+                .order_by(Message.id)
             )
         ).all()
         limits = await session.get(Setting, RATE_LIMIT_KEY)
@@ -457,11 +508,19 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
     assert first.status == "done" and first.summary == "Plik PNG gotowy."
     assert second.status == "done" and second.summary == "Dokument to umowa o świadczenie usług."
     # Plik z narzędzia podagenta trafia też do wywołania podagenta (historia rozmowy).
-    assert len(results) == 1 and first.output_file_ids == [str(results[0].id)] == nested.output_file_ids
+    assert (
+        len(results) == 1
+        and first.output_file_ids == [str(results[0].id)] == nested.output_file_ids
+    )
     assert limits is not None and json.loads(limits.value)["status"] == "allowed"
 
-    stored = [block for message in messages if message.kind == "assistant" for block in message.content]
-    assert [block["name"] for block in stored if block["type"] == "tool_use"] == ["podagent", "podagent"]
+    stored = [
+        block for message in messages if message.kind == "assistant" for block in message.content
+    ]
+    assert [block["name"] for block in stored if block["type"] == "tool_use"] == [
+        "podagent",
+        "podagent",
+    ]
     # Tekst podagentów nie trafia do historii rozmowy głównej.
     texts = " ".join(block.get("text", "") for block in stored)
     assert "Zamieniam skan" not in texts and "Gotowe – plik PNG" in texts
@@ -470,8 +529,12 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
     _assert_subagent_invocation(log)
 
 
-async def test_code_mode_runs_in_project_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+async def test_code_mode_runs_in_project_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     project = settings.code_dir / "sklep"
     project.mkdir(parents=True)
     async with database.session() as session:
@@ -506,7 +569,9 @@ async def test_code_mode_refuses_project_of_another_account(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Rozmowa konta klienta nie uruchomi agenta w projekcie właściciela instalacji."""
-    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     (settings.code_dir / "sklep").mkdir(parents=True)
     async with database.session() as session:
         await session.execute(

@@ -93,7 +93,8 @@ class StreamHandling(FollowUpDelivery):
             state.turn_usage.clear()
             state.result = event
             if state.interruption:
-                # Wynik tury przerwanej przez Nexusa (``_przerwij``): to nie jest koniec pracy agenta.
+                # Wynik tury przerwanej przez Nexusa (``_przerwij``): to nie jest koniec pracy
+                # agenta.
                 return
             state.after_result = True
             await self._after_result(state)
@@ -120,7 +121,9 @@ class StreamHandling(FollowUpDelivery):
             ]
             if failed:
                 await self.emit(
-                    state.run_id, "notice", {"text": "Narzędzia serwera są niedostępne (błąd serwera MCP)."}
+                    state.run_id,
+                    "notice",
+                    {"text": "Narzędzia serwera są niedostępne (błąd serwera MCP)."},
                 )
         elif subtype == "task_notification":
             tool_use_id = str(event.get("tool_use_id") or "")
@@ -162,7 +165,9 @@ class StreamHandling(FollowUpDelivery):
         elif kind == "message_stop":
             await self._flush_all(state)
 
-    async def _assistant(self, state: RunState, message: dict[str, Any], parent: str | None) -> None:
+    async def _assistant(
+        self, state: RunState, message: dict[str, Any], parent: str | None
+    ) -> None:
         if parent is None:
             await self._flush_all(state)
         content = []
@@ -191,7 +196,8 @@ class StreamHandling(FollowUpDelivery):
             # Przebieg przechodzi na inne konto albo kończy się błędem z ``friendly_error``.
             return
         if message.get("model") == "<synthetic>" and state.confirmation:
-            # Wynik lokalnego polecenia CLI (np. /compact) po angielsku — klient dostaje komunikat Nexusa.
+            # Wynik lokalnego polecenia CLI (np. /compact) po angielsku — klient dostaje komunikat
+            # Nexusa.
             content = [{"type": "text", "text": state.confirmation}]
             await self.emit(state.run_id, "text.block", {})
             await self.emit(state.run_id, "text.delta", {"text": state.confirmation})
@@ -199,7 +205,9 @@ class StreamHandling(FollowUpDelivery):
         if message.get("model"):
             state.model = message["model"]
         if content:
-            await self._append(state, "assistant", "assistant", content, {"model": message.get("model", "")})
+            await self._append(
+                state, "assistant", "assistant", content, {"model": message.get("model", "")}
+            )
 
     async def _start_call(self, state: RunState, block: dict[str, Any], parent: str | None) -> None:
         tool_use_id = block.get("id", "")
@@ -208,7 +216,9 @@ class StreamHandling(FollowUpDelivery):
         raw_input = block.get("input") if isinstance(block.get("input"), dict) else {}
         agent = raw_name in AGENT_TOOLS
         async with self._db.session() as session:
-            call = ToolCall(run_id=state.run_id, tool_use_id=tool_use_id, name=name, input=raw_input)
+            call = ToolCall(
+                run_id=state.run_id, tool_use_id=tool_use_id, name=name, input=raw_input
+            )
             session.add(call)
             await session.flush()
             state.calls[tool_use_id] = ToolCallState(
@@ -219,7 +229,11 @@ class StreamHandling(FollowUpDelivery):
                 mcp=raw_name.startswith(MCP_PREFIX),
                 agent=agent,
             )
-        data: dict[str, Any] = {"tool_use_id": tool_use_id, "name": name, "input": input_preview(raw_input)}
+        data: dict[str, Any] = {
+            "tool_use_id": tool_use_id,
+            "name": name,
+            "input": input_preview(raw_input),
+        }
         if parent is not None:
             data["parent_tool_use_id"] = parent
         if agent:
@@ -230,7 +244,9 @@ class StreamHandling(FollowUpDelivery):
             }
         await self.emit(state.run_id, "tool.started", data)
 
-    async def _tool_results(self, state: RunState, message: dict[str, Any], parent: str | None) -> None:
+    async def _tool_results(
+        self, state: RunState, message: dict[str, Any], parent: str | None
+    ) -> None:
         content = message.get("content")
         if not isinstance(content, list):
             return
@@ -251,7 +267,9 @@ class StreamHandling(FollowUpDelivery):
                     # Podagent w tle: wynik przyjdzie w zdarzeniu task_notification.
                     call.background = True
                     await self.emit(
-                        state.run_id, "tool.progress", {"tool_use_id": tool_use_id, "text": "Pracuje w tle…"}
+                        state.run_id,
+                        "tool.progress",
+                        {"tool_use_id": tool_use_id, "text": "Pracuje w tle…"},
                     )
                     stored.append({**block, "content": truncate_content(block.get("content"))})
                     continue
@@ -329,7 +347,8 @@ class StreamHandling(FollowUpDelivery):
         try:
             async with self._db.session() as session:
                 await session.merge(Setting(key=RATE_LIMIT_KEY, value=payload, updated_at=utcnow()))
-        except Exception:  # noqa: BLE001 - informacja pomocnicza, równoległe zapisy mogą się zderzyć
+        # noqa: BLE001 - informacja pomocnicza, równoległe zapisy mogą się zderzyć
+        except Exception:
             logger.debug("Nie zapisano stanu limitów konta", exc_info=True)
         # Stan limitów kont silnika zostaje po stronie operatora: w ustawieniach i w dzienniku.
         # Użytkownik nie może się z aplikacji dowiedzieć, z jakiego konta korzysta ani ile
@@ -337,7 +356,10 @@ class StreamHandling(FollowUpDelivery):
         if state.claude_account and not str(info.get("status") or "allowed").startswith("allowed"):
             # Konto odmówiło: odpoczywa do odnowienia limitu, a kolejne przebiegi biorą inne.
             accounts.move_away(
-                self._settings.claude_profile_dir, state.claude_account, accounts.LIMIT, renewal(info)
+                self._settings.claude_profile_dir,
+                state.claude_account,
+                accounts.LIMIT,
+                renewal(info),
             )
         warning = rate_limit_warning(info)
         if warning and not state.limit_warned:

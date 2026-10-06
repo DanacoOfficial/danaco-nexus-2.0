@@ -74,7 +74,9 @@ async def cancel_run(
         await session.execute(update(Run).where(Run.id == run_id).values(cancel_requested=True))
         current = await session.scalar(select(Run.status).where(Run.id == run_id))
         if current == "cancelled":
-            session.add(RunEvent(run_id=run_id, type="run.cancelled", data={"error": "Zadanie anulowane."}))
+            session.add(
+                RunEvent(run_id=run_id, type="run.cancelled", data={"error": "Zadanie anulowane."})
+            )
     if current == "cancelled":
         await request.app.state.events.notify(run_id)
     return {"status": current or "unknown"}

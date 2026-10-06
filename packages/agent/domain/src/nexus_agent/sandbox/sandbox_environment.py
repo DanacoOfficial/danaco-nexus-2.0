@@ -67,7 +67,9 @@ def program_environment(home: Path, *, memory: Path | None = None) -> dict[str, 
     database = memory or home / ".cache" / "budowy"
     for name, subdirectory in BUILD_DEPENDENCIES.items():
         variables[name] = str(database / subdirectory)
-    variables["MAVEN_OPTS"] = f"-Dmaven.repo.local={database / 'maven'} -Dmaven.repo.local.tail={MAVEN_TAIL}"
+    variables["MAVEN_OPTS"] = (
+        f"-Dmaven.repo.local={database / 'maven'} -Dmaven.repo.local.tail={MAVEN_TAIL}"
+    )
     for name, subdirectory in LIBRARY_MEMORY.items():
         variables[name] = str(home / subdirectory)
     return variables
@@ -129,7 +131,9 @@ def gradle_settings(directory: Path) -> None:
         except FileExistsError:
             pass
         try:
-            gradle = os.open(directory.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+            gradle = os.open(
+                directory.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent
+            )
         except OSError:
             return  # dowiązanie albo plik w miejscu katalogu — nic nie zapisujemy
         try:

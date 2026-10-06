@@ -1,4 +1,5 @@
-"""Pośrednik sieci programów: dozwolone adresy i porty, reguły z ustawień i adresy własne serwera."""
+"""Pośrednik sieci programów: dozwolone adresy i porty, reguły z ustawień i adresy
+własne serwera."""
 
 from __future__ import annotations
 
@@ -13,7 +14,8 @@ from support.harness import ToolHarness
 from support.programs import call, requires_sandbox
 from support.scans import requires_program
 
-# --- sieć przez pośrednika -------------------------------------------------------------------------
+# --- sieć przez pośrednika
+# -------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -43,7 +45,8 @@ def test_proxy_admits_only_public_addresses(address: str, permitted: bool) -> No
 @requires_sandbox
 @requires_program("curl")
 def test_proxy_refuses_server_services_and_private_networks(harness: ToolHarness) -> None:
-    """Program w piaskownicy nie dosięgnie bazy, Qdranta ani API — ani wprost, ani przez pośrednika."""
+    """Program w piaskownicy nie dosięgnie bazy, Qdranta ani API — ani wprost, ani
+    przez pośrednika."""
     script = (
         "curl -sS --noproxy '' -x http://127.0.0.1:3128 -o /dev/null -w '%{http_code}\\n' "
         "http://127.0.0.1:8930/api/health; "
@@ -64,7 +67,8 @@ def test_proxy_passes_traffic_to_allowed_addresses(
     import threading
 
     (tmp_path / "strona.txt").write_text("z sieci", encoding="utf-8")
-    handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)  # noqa: E731
+    # noqa: E731
+    handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     monkeypatch.setattr(network_policy, "allowed", lambda address: address == "127.0.0.1")
@@ -73,16 +77,20 @@ def test_proxy_passes_traffic_to_allowed_addresses(
     monkeypatch.setattr(network_policy, "allowed_ports", lambda: frozenset({port}))
     try:
         script = (
-            f"curl -sS --noproxy '' -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt; echo; "
+            f"curl -sS --noproxy '' -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt; "
+            f"echo; "
             f"curl -sS --noproxy '' -p -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt"
         )
         result = call(harness, "run_program", command="bash", arguments=["-c", script])
     finally:
         server.shutdown()
-    assert result.data["wyjscie"].splitlines() == ["z sieci", "z sieci"], "zwykłe HTTP i tunel CONNECT"
+    assert result.data["wyjscie"].splitlines() == ["z sieci", "z sieci"], (
+        "zwykłe HTTP i tunel CONNECT"
+    )
 
 
-# --- reguły pośrednika: porty z listy i adresy samego serwera (KR-2) ---------------------------------
+# --- reguły pośrednika: porty z listy i adresy samego serwera (KR-2)
+# ---------------------------------
 
 
 SERVER_ADDRESSES = "5.39.69.152, 2001:41d0:8:8798::/64"
@@ -104,9 +112,12 @@ SERVER_ADDRESSES = "5.39.69.152, 2001:41d0:8:8798::/64"
 def test_proxy_refuses_server_own_addresses(
     address: str, permitted: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Adres serwera jest publiczny, a słuchają na nim usługi otwarte na wszystkich adresach (poczta)."""
+    """Adres serwera jest publiczny, a słuchają na nim usługi otwarte na wszystkich adresach
+    (poczta)."""
 
-    monkeypatch.setattr(network_policy, "own_addresses", lambda: network_policy.network(SERVER_ADDRESSES))
+    monkeypatch.setattr(
+        network_policy, "own_addresses", lambda: network_policy.network(SERVER_ADDRESSES)
+    )
     assert network_policy.allowed(address) is permitted
 
 
@@ -116,7 +127,9 @@ def test_rules_from_settings_reject_invalid_entries() -> None:
     assert network_policy.ports(Settings().proxy_ports) == {80, 443}
     assert network_policy.ports("443; 8443 0 70000 http") == {443, 8443}
     assert network_policy.ports("") == frozenset()
-    assert [str(network) for network in network_policy.network(f"{SERVER_ADDRESSES}, nie-adres")] == [
+    assert [
+        str(network) for network in network_policy.network(f"{SERVER_ADDRESSES}, nie-adres")
+    ] == [
         "5.39.69.152/32",
         "2001:41d0:8:8798::/64",
     ]

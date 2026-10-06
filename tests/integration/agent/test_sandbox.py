@@ -51,7 +51,8 @@ def test_nexus_code_is_invisible(tmp_path: Path) -> None:
 
 
 def test_other_server_projects_are_invisible(tmp_path: Path) -> None:
-    """Na dysku stoją inne projekty, kod Nexusa i dane kont; agent jednego konta nie ma wstępu do żadnego.
+    """Na dysku stoją inne projekty, kod Nexusa i dane kont; agent jednego konta nie ma wstępu do
+    żadnego.
 
     Korzeń drzewa serwera wyznacza konfiguracja piaskownicy (katalog nad ``TOOLCHAIN``), a nie
     ścieżka zapisana w teście: układ katalogów różni się między serwerami, a test ma sprawdzać
@@ -65,7 +66,9 @@ def test_other_server_projects_are_invisible(tmp_path: Path) -> None:
     root = bwrap_constants.TOOLCHAIN.parent
     visible = set(in_sandbox(f"ls -A {root} 2>&1", tmp_path).split())
     on_disk = {p.name for p in root.iterdir()} - {bwrap_constants.TOOLCHAIN.name}
-    assert bwrap_constants.TOOLCHAIN.name in visible, f"piaskownica nie pokazała korzenia: {visible}"
+    assert bwrap_constants.TOOLCHAIN.name in visible, (
+        f"piaskownica nie pokazała korzenia: {visible}"
+    )
     assert on_disk, "test nie ma sensu, gdy obok łańcucha narzędzi nic nie leży"
     # Katalog roboczy leży czasem pod korzeniem (bramka z sesji agenta ustawia TMPDIR w .tmp
     # projektu): wtedy jego człony są widoczne, ale tylko jako droga — bez zawartości.
@@ -98,7 +101,10 @@ SERVER_SERVICES = (8930, 6335, 8940)
 
 
 def _trial(port: int) -> str:
-    return f"(exec 3<>/dev/tcp/127.0.0.1/{port}) 2>/dev/null && echo {port}:polaczenie || echo {port}:brak"
+    return (
+        f"(exec 3<>/dev/tcp/127.0.0.1/{port}) 2>/dev/null && echo {port}:polaczenie || echo "
+        f"{port}:brak"
+    )
 
 
 @contextlib.contextmanager
@@ -119,7 +125,8 @@ def test_server_loopback_is_out_of_reach(tmp_path: Path) -> None:
 
 
 def test_no_route_to_server_services_through_proxy_either(tmp_path: Path, monkeypatch) -> None:
-    """Łącze pośrednika daje internet, ale pętli zwrotnej serwera nie — nawet na dozwolonym porcie."""
+    """Łącze pośrednika daje internet, ale pętli zwrotnej serwera nie — nawet na
+    dozwolonym porcie."""
     from nexus_agent.sandbox import network_policy, network_proxy
 
     with _listen() as port:
@@ -265,9 +272,13 @@ def _check_view(output: str, *mounted: Path) -> None:
 
 def test_only_api_keys_directory_mounted_from_etc_danaco(tmp_path: Path) -> None:
     """Z ``/etc/danaco`` do piaskownicy wchodzi wyłącznie ``klucze`` — tylko do odczytu."""
-    from_danaco = [entry for entry in bwrap_constants.ALLOWED_ETC_PATHS if entry.split("/")[0] == "danaco"]
+    from_danaco = [
+        entry for entry in bwrap_constants.ALLOWED_ETC_PATHS if entry.split("/")[0] == "danaco"
+    ]
     assert from_danaco == ["danaco/klucze"]
-    args = bwrap.command(bwrap_runtime.find_bwrap(), ["/usr/bin/true"], cwd=tmp_path, write=(tmp_path,))
+    args = bwrap.command(
+        bwrap_runtime.find_bwrap(), ["/usr/bin/true"], cwd=tmp_path, write=(tmp_path,)
+    )
     etc_danaco = {arg for arg in args if arg == "/etc/danaco" or arg.startswith("/etc/danaco/")}
     if not API_KEYS.is_dir():
         assert not etc_danaco, etc_danaco
@@ -275,7 +286,9 @@ def test_only_api_keys_directory_mounted_from_etc_danaco(tmp_path: Path) -> None
     assert etc_danaco == {str(API_KEYS)}, etc_danaco
     trojki = [args[i : i + 3] for i in range(len(args) - 2)]
     assert ["--ro-bind", str(API_KEYS), str(API_KEYS)] in trojki
-    assert not [t for t in trojki if t[0] == "--bind" and str(API_KEYS) in t[1:]], "klucze tylko do odczytu"
+    assert not [t for t in trojki if t[0] == "--bind" and str(API_KEYS) in t[1:]], (
+        "klucze tylko do odczytu"
+    )
     files = sorted(file.name for file in API_KEYS.iterdir() if file.is_file())
     # Treści kluczy nie wypisujemy — tylko to, czy da się je odczytać.
     output = in_sandbox(
@@ -312,7 +325,9 @@ def test_system_not_visible_from_cli_sandbox(tmp_path: Path, monkeypatch) -> Non
         join=None,
     )
     assert pipe is None, "bez pliku z tokenem nie ma czego przekazywać"
-    result = subprocess.run(command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    result = subprocess.run(
+        command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False
+    )
     # Katalog wersji CLI wchodzi do piaskownicy tylko do odczytu, pod swoją ścieżką: jego droga
     # (/danaco/uslugi/claude/wersje) jest widoczna, ale nic poza nim.
     _check_view(
@@ -326,7 +341,8 @@ def test_system_not_visible_from_cli_sandbox(tmp_path: Path, monkeypatch) -> Non
 
 
 def test_only_cli_versions_directory_visible_from_services_in_cli_sandbox(tmp_path: Path) -> None:
-    """Z ``/danaco/uslugi`` widać wyłącznie drogę do katalogu wersji CLI, a w nim to, co leży na serwerze.
+    """Z ``/danaco/uslugi`` widać wyłącznie drogę do katalogu wersji CLI, a w nim to, co leży na
+    serwerze.
 
     Rodzeństwo (inna wersja, skrypty aktualizacji, wtyczki, ``bin``) i pozostałe usługi
     (PostgreSQL, Qdrant, Caddy…) nie istnieją; sam katalog wersji jest tylko do odczytu.
@@ -345,7 +361,8 @@ def test_only_cli_versions_directory_visible_from_services_in_cli_sandbox(tmp_pa
     route = directory.relative_to(services).parts
     directories = " ".join(str(services.joinpath(*route[:i])) for i in range(1, len(route) + 1))
     script = (
-        f'for d in /danaco/uslugi {directories}; do echo "LS $d: $(ls -A "$d" | tr "\\n" " ")"; done; '
+        f'for d in /danaco/uslugi {directories}; do echo "LS $d: $(ls -A "$d" | tr "\\n" " ")"; '
+        f"done; "
         f'touch "{directory}/proba-zapisu" 2>/dev/null && echo ZAPIS-W-CLI; echo KONIEC'
     )
     command, srodowisko, _ = cli_in_sandbox(
@@ -357,7 +374,9 @@ def test_only_cli_versions_directory_visible_from_services_in_cli_sandbox(tmp_pa
         socket_directory=socket,
         join=None,
     )
-    result = subprocess.run(command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    result = subprocess.run(
+        command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False
+    )
     output = result.stdout + result.stderr
     assert "KONIEC" in output and "ZAPIS-W-CLI" not in output, output
     visible = {
@@ -384,11 +403,14 @@ def test_system_not_visible_from_code_terminal(tmp_path: Path, monkeypatch) -> N
         settings, project, ["/usr/bin/bash", "-c", VIEW_SCRIPT]
     )
     assert join is None
-    result = subprocess.run(command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    result = subprocess.run(
+        command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False
+    )
     _check_view(result.stdout + result.stderr, project, settings.work_dir)
 
 
-def test_system_not_visible_from_run_program(harness, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+# type: ignore[no-untyped-def]
+def test_system_not_visible_from_run_program(harness, monkeypatch) -> None:
     """``run_program``: prawdziwe narzędzie, z pośrednikiem sieci jak w rozmowie."""
     from nexus_agent.tools.base import registry
 
@@ -404,7 +426,9 @@ def test_passwd_and_hosts_do_not_reveal_server(tmp_path: Path) -> None:
     """``passwd`` zna tylko bieżące konto, ``hosts`` i nazwa hosta nie zdradzają nazw serwera."""
     import pwd
 
-    output = in_sandbox("cut -d: -f1 /etc/passwd; echo ---; hostname; cat /etc/hosts; id -un", tmp_path)
+    output = in_sandbox(
+        "cut -d: -f1 /etc/passwd; echo ---; hostname; cat /etc/hosts; id -un", tmp_path
+    )
     accounts, _, rest = output.partition("---")
     current = pwd.getpwuid(os.getuid()).pw_name
     assert set(accounts.split()) <= {"root", "nobody", current}
@@ -426,8 +450,8 @@ def test_agent_command_cannot_reach_token(tmp_path: Path) -> None:
 
     Zastępca CLI czyta token z deskryptora jak Claude Code, a jego proces potomny (polecenie
     agenta) przeszukuje zmienne i deskryptory wszystkich procesów, wiersze poleceń (także
-    ``bwrap`` jako procesu 1) i profil CLI (w środku pusty tmpfs). Twardy limit zrzutu pamięci jest 0,
-    a ``ptrace`` rodzica blokuje Yama (``ptrace_scope`` ≥ 1).
+    ``bwrap`` jako procesu 1) i profil CLI (w środku pusty tmpfs). Twardy limit zrzutu pamięci jest
+    0, a ``ptrace`` rodzica blokuje Yama (``ptrace_scope`` ≥ 1).
     """
     from nexus_agent.engine.cli_command import cli_in_sandbox
     from nexus_agent.engine.cli_environment import cli_environment
@@ -480,7 +504,9 @@ def test_agent_command_cannot_reach_token(tmp_path: Path) -> None:
     lines = result.stdout.split()
     assert lines == ["CLI-MA-TOKEN", "0", "KONIEC-AGENTA"], result.stdout + result.stderr
     # Plik w profilu zostaje na dysku serwera nietknięty — w piaskownicy profilu po prostu nie ma.
-    assert (settings.claude_profile_dir / "oauth-token").read_text(encoding="utf-8").strip() == TRIAL_TOKEN
+    assert (settings.claude_profile_dir / "oauth-token").read_text(
+        encoding="utf-8"
+    ).strip() == TRIAL_TOKEN
 
 
 def test_cli_profile_shows_only_sessions_of_this_account(tmp_path: Path, monkeypatch) -> None:
@@ -489,7 +515,8 @@ def test_cli_profile_shows_only_sessions_of_this_account(tmp_path: Path, monkeyp
     Konto ma własny katalog konfiguracji CLI (``<profil>/konta/k<id>``) i katalog sesji
     (``CLAUDE_CODE_PROJECT_DIR_NAME``). Polecenie agenta widzi w profilu wyłącznie katalog sesji
     swojego konta i może w nim pisać (tam CLI zapisuje rozmowę, którą następna tura wznawia);
-    zapis ląduje na dysku serwera. Rozmowy innego konta i stary wspólny katalog ``projects`` znikają.
+    zapis ląduje na dysku serwera. Rozmowy innego konta i stary wspólny katalog ``projects``
+    znikają.
     """
     import uuid
 
@@ -497,7 +524,8 @@ def test_cli_profile_shows_only_sessions_of_this_account(tmp_path: Path, monkeyp
     from nexus_agent.engine.cli_environment import cli_environment
     from nexus_agent.engine.cli_sessions import account_key, account_session_directory
 
-    # Profil ze ścieżką względną (domyślna ``dane/claude-profil``) też trafia do tmpfs, nie do projektu.
+    # Profil ze ścieżką względną (domyślna ``dane/claude-profil``) też trafia do tmpfs, nie do
+    # projektu.
     monkeypatch.chdir(tmp_path)
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=Path("profil"))
     profile = settings.claude_profile_dir
@@ -537,7 +565,9 @@ def test_cli_profile_shows_only_sessions_of_this_account(tmp_path: Path, monkeyp
         socket_directory=socket,
         join=None,
     )
-    result = subprocess.run(command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    result = subprocess.run(
+        command, env=srodowisko, capture_output=True, text=True, timeout=60, check=False
+    )
     assert result.stdout.split() == ["konta", account_key(my), "ZAPISANE", "KONFIGURACJA-KONTA"], (
         result.stdout + result.stderr
     )

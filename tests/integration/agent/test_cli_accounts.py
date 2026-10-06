@@ -1,4 +1,5 @@
-"""Kilka kont Claude w profilu CLI: wybór, przerwy po limicie i przejście przebiegu na inne konto."""
+"""Kilka kont Claude w profilu CLI: wybór, przerwy po limicie i przejście przebiegu
+na inne konto."""
 
 from __future__ import annotations
 
@@ -44,7 +45,12 @@ def save_account(profile: Path, names: tuple[str, ...] = ("konto-1", "konto-2", 
 def test_accounts_in_name_order_without_empty_and_hidden(tmp_path: Path) -> None:
     directory = tmp_path / accounts.ACCOUNTS_DIR
     directory.mkdir()
-    for name, content in (("konto-10", "c"), ("konto-2", "b\n"), ("konto-1", " a \n"), ("puste", "")):
+    for name, content in (
+        ("konto-10", "c"),
+        ("konto-2", "b\n"),
+        ("konto-1", " a \n"),
+        ("puste", ""),
+    ):
         (directory / name).write_text(content, encoding="utf-8")
     (directory / ".konto-3.nowy").write_text("x", encoding="utf-8")
     (tmp_path / accounts.TOKEN_FILE).write_text("stary", encoding="utf-8")
@@ -86,7 +92,9 @@ def test_when_all_resting_earliest_is_returned(tmp_path: Path) -> None:
 
 
 def test_error_kind() -> None:
-    assert accounts.error_kind("You've hit your session limit · resets 7:50pm (UTC)") == accounts.LIMIT
+    assert (
+        accounts.error_kind("You've hit your session limit · resets 7:50pm (UTC)") == accounts.LIMIT
+    )
     assert accounts.error_kind("Failed to authenticate. API Error: 401") == accounts.LOGIN
     assert accounts.error_kind("TypeError: nieoczekiwany błąd") is None
 
@@ -98,14 +106,21 @@ def test_cli_environment_with_token_of_given_account(tmp_path: Path) -> None:
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
     assert cli_environment(settings, tmp_path)["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENS["konto-1"]
     second = accounts.Account("konto-2", TOKENS["konto-2"])
-    assert cli_environment(settings, tmp_path, account=second)["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENS["konto-2"]
+    assert (
+        cli_environment(settings, tmp_path, account=second)["CLAUDE_CODE_OAUTH_TOKEN"]
+        == TOKENS["konto-2"]
+    )
 
 
 # --- przebieg agenta ----------------------------------------------------------------------
 
 
-async def test_run_after_limit_moves_to_next_account(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "limit")
+async def test_run_after_limit_moves_to_next_account(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "limit"
+    )
     save_account(settings.claude_profile_dir)
     monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENS", TOKENS["konto-1"])
     await AgentRunner(settings, database).execute(run_id)
@@ -139,7 +154,9 @@ async def test_run_after_limit_moves_to_next_account(tmp_path: Path, monkeypatch
     assert len(calls(log)) == 3
 
 
-async def test_login_error_also_switches_account(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_login_error_also_switches_account(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(
         tmp_path, monkeypatch, "limit"
     )
@@ -150,7 +167,9 @@ async def test_login_error_also_switches_account(tmp_path: Path, monkeypatch: py
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "done"
-    assert [w["token"] for w in calls(log)] == [TOKENS[n] for n in ("konto-1", "konto-2", "konto-3")]
+    assert [w["token"] for w in calls(log)] == [
+        TOKENS[n] for n in ("konto-1", "konto-2", "konto-3")
+    ]
 
 
 async def test_when_all_accounts_exhausted_run_ends_with_error(
@@ -191,12 +210,18 @@ def test_doctor_checks_every_account(tmp_path: Path, monkeypatch: pytest.MonkeyP
     from nexus_agent.config import Settings
 
     save_account(tmp_path / "profil")
-    (tmp_path / "profil" / accounts.ACCOUNTS_DIR / "konto-4").write_text("zly-token", encoding="utf-8")
+    (tmp_path / "profil" / accounts.ACCOUNTS_DIR / "konto-4").write_text(
+        "zly-token", encoding="utf-8"
+    )
     settings = Settings(
-        data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil", claude_bin=sys.executable
+        data_dir=tmp_path / "dane",
+        claude_profile_dir=tmp_path / "profil",
+        claude_bin=sys.executable,
     )
 
-    def fake_run(command: list[str], timeout: float, env: dict[str, str] | None = None, **_: object):
+    def fake_run(
+        command: list[str], timeout: float, env: dict[str, str] | None = None, **_: object
+    ):
         token = (env or {}).get("CLAUDE_CODE_OAUTH_TOKEN", "")
         if token == TOKENS["konto-2"]:
             output = '{"is_error": true, "result": "You\'ve hit your session limit"}'
@@ -216,7 +241,10 @@ def test_doctor_checks_every_account(tmp_path: Path, monkeypatch: pytest.MonkeyP
         "token konto-4": False,
     }
     online = {c.name: c for c in claude_checks.check_claude_online(settings)}
-    assert [n for n, c in online.items() if c.ok] == ["claude online konto-1", "claude online konto-3"]
+    assert [n for n, c in online.items() if c.ok] == [
+        "claude online konto-1",
+        "claude online konto-3",
+    ]
     assert "limit" in online["claude online konto-2"].detail
     assert "--account konto-4" in online["claude online konto-4"].detail
 
@@ -230,7 +258,9 @@ def test_save_token_to_account(tmp_path: Path, account: str) -> None:
     profile = tmp_path / "profil"
     env = {
         **os.environ,
-        "NEXUS_SERVICE_USER": subprocess.run(["id", "-un"], capture_output=True, text=True).stdout.strip(),
+        "NEXUS_SERVICE_USER": subprocess.run(
+            ["id", "-un"], capture_output=True, text=True
+        ).stdout.strip(),
         "NEXUS_CLAUDE_PROFILE_DIR": str(profile),
     }
     result = subprocess.run(
@@ -251,10 +281,16 @@ def test_save_token_to_account(tmp_path: Path, account: str) -> None:
 def test_save_token_rejects_bad_account_name(tmp_path: Path) -> None:
     env = {
         **os.environ,
-        "NEXUS_SERVICE_USER": subprocess.run(["id", "-un"], capture_output=True, text=True).stdout.strip(),
+        "NEXUS_SERVICE_USER": subprocess.run(
+            ["id", "-un"], capture_output=True, text=True
+        ).stdout.strip(),
         "NEXUS_CLAUDE_PROFILE_DIR": str(tmp_path),
     }
     result = subprocess.run(
-        ["bash", str(SAVE_TOKEN), "--account", "../zle"], input="", capture_output=True, text=True, env=env
+        ["bash", str(SAVE_TOKEN), "--account", "../zle"],
+        input="",
+        capture_output=True,
+        text=True,
+        env=env,
     )
     assert result.returncode == 1 and not any(tmp_path.iterdir())

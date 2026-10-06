@@ -141,7 +141,8 @@ def build_prompt(texts: list[str], target: str, source: str, style: str, glossar
         STYLES.get(style, STYLES["neutralny"]),
         "Zasady: zwróć dokładnie tyle tłumaczeń, ile jest segmentów, w tej samej kolejności. "
         "Znaczniki <1>…</1>, <2>…</2> oznaczają fragmenty o różnym formatowaniu – zachowaj je "
-        "wszystkie (każdy raz) wokół odpowiadających im fragmentów tłumaczenia. Nie tłumacz adresów "
+        "wszystkie (każdy raz) wokół odpowiadających im fragmentów tłumaczenia. Nie tłumacz \
+adresów "
         "WWW, e-maili, kodu, liczb ani nazw własnych, które się nie tłumaczy. Zachowaj białe znaki "
         "na początku i końcu segmentu oraz znaki nowego wiersza. Segment już w języku docelowym "
         "zwróć bez zmian. W polu source_language podaj kod ISO 639-1 wykrytego języka źródłowego.",
@@ -170,7 +171,9 @@ def parse_cli_output(stdout: str, expected: int) -> tuple[list[str], str]:
         except json.JSONDecodeError as error:
             raise TranslationError("Tłumacz nie zwrócił wyniku w formacie JSON.") from error
     translations = payload.get("translations") if isinstance(payload, dict) else None
-    if not isinstance(translations, list) or not all(isinstance(item, str) for item in translations):
+    if not isinstance(translations, list) or not all(
+        isinstance(item, str) for item in translations
+    ):
         raise TranslationError("Tłumacz zwrócił niepełny wynik.")
     if len(translations) != expected:
         raise TranslationError(f"Tłumacz zwrócił {len(translations)} segmentów zamiast {expected}.")
@@ -197,7 +200,9 @@ def _default_runner(timeout: int) -> CommandRunner:
             logger.warning("Nie można uruchomić silnika tłumaczenia: %s", error)
             raise TranslationError(FAILURE_MESSAGE) from error
         if completed.returncode != 0 and not completed.stdout.strip():
-            logger.warning("Silnik tłumaczenia zakończył się błędem: %s", completed.stderr.strip()[-500:])
+            logger.warning(
+                "Silnik tłumaczenia zakończył się błędem: %s", completed.stderr.strip()[-500:]
+            )
             raise TranslationError(FAILURE_MESSAGE)
         return completed.stdout
 
@@ -271,7 +276,10 @@ class ClaudeTranslator:
 
 
 def translate_segments(
-    texts: list[str], translate_batch: Translate, max_chars: int = 6000, progress: Progress | None = None
+    texts: list[str],
+    translate_batch: Translate,
+    max_chars: int = 6000,
+    progress: Progress | None = None,
 ) -> list[str]:
     """Tłumaczy segmenty partiami; identyczne segmenty i segmenty bez liter nie są wysyłane."""
     unique = list(dict.fromkeys(text for text in texts if LETTER.search(text)))

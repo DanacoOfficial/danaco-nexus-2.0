@@ -24,5 +24,7 @@ def test_commands_api_for_menu(tmp_path: Path) -> None:
     names = {p["nazwa"] for p in data["polecenia"]}
     assert {"compact", "simplify", "help"} <= names and "config" not in names
     assert [g["id"] for g in data["grupy"]] == list(GROUP)
-    chat = client.get("/api/polecenia", params={"mode": "chat"}, headers=headers).json()["polecenia"]
+    chat = client.get("/api/polecenia", params={"mode": "chat"}, headers=headers).json()[
+        "polecenia"
+    ]
     assert "simplify" not in {p["nazwa"] for p in chat} and "compact" in {p["nazwa"] for p in chat}

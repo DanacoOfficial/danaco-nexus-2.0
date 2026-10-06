@@ -39,7 +39,8 @@ HEAVY = (
 )
 
 
-#: Środowiska Pythona z ciężkimi modelami: nazwy z katalogu (``python (lektor-chatterbox)``) i ze starego
+#: Środowiska Pythona z ciężkimi modelami: nazwy z katalogu (``python (lektor-chatterbox)``) i ze
+#: starego
 #: układu (``/danaco/programy/srodowiska/<nazwa>/bin/python``).
 HEAVY_ENVIRONMENTS = (
     "awatar-", "lektor-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",

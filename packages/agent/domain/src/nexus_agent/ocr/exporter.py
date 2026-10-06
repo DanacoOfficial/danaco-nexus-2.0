@@ -114,7 +114,10 @@ def page_text_with_layout(result: OcrPageResult) -> str:
     output: list[str] = []
     previous: LayoutRow | None = None
     for row in rows:
-        if previous is not None and row.top - previous.bottom > PARAGRAPH_GAP_RATIO * previous.height:
+        if (
+            previous is not None
+            and row.top - previous.bottom > PARAGRAPH_GAP_RATIO * previous.height
+        ):
             output.append("")
         parts: list[str] = []
         cursor = 0
@@ -147,7 +150,9 @@ def page_paragraphs(result: OcrPageResult) -> list[tuple[float, list[str]]]:
             separator = "\t" if x0 - prev_x1 > COLUMN_GAP_CHARS * char_width else " "
             pieces.append(separator + text)
         line = "".join(pieces)
-        new_paragraph = previous is None or row.top - previous.bottom > PARAGRAPH_GAP_RATIO * previous.height
+        new_paragraph = (
+            previous is None or row.top - previous.bottom > PARAGRAPH_GAP_RATIO * previous.height
+        )
         if new_paragraph:
             paragraphs.append((max(0.0, row.segments[0][0] - left), [line]))
         else:

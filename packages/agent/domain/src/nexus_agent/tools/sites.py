@@ -15,7 +15,9 @@ from nexus_agent.creative.site_rules import SiteError, check_file_path
 from nexus_agent.creative.sites import SiteStore, site_store
 from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
-SITE_FIELD = Field(description="Adres strony (np. 'kawiarnia-pod-lipami') z nagłówka [Strona: …] rozmowy.")
+SITE_FIELD = Field(
+    description="Adres strony (np. 'kawiarnia-pod-lipami') z nagłówka [Strona: …] rozmowy."
+)
 
 
 def _store(ctx: ToolContext) -> SiteStore:
@@ -62,7 +64,8 @@ def site_list(ctx: ToolContext, args: SiteListInput) -> ToolResult:
         "public_url": f"/s/{meta['address']}/",
         "files": files,
         "versions": [
-            f"{v['id']} {v['created_at']} {v.get('note', '')}".strip() for v in meta.get("versions", [])
+            f"{v['id']} {v['created_at']} {v.get('note', '')}".strip()
+            for v in meta.get("versions", [])
         ][-10:],
     }
     return ToolResult(data, f"Pliki strony {meta['address']}: {len(files)}")
@@ -70,7 +73,9 @@ def site_list(ctx: ToolContext, args: SiteListInput) -> ToolResult:
 
 class SiteReadInput(ToolInput):
     site: str = SITE_FIELD
-    path: str = Field(description="Ścieżka pliku tekstowego w stronie, np. 'index.html', 'css/style.css'.")
+    path: str = Field(
+        description="Ścieżka pliku tekstowego w stronie, np. 'index.html', 'css/style.css'."
+    )
 
 
 @registry.register(
@@ -89,7 +94,9 @@ def site_read_file(ctx: ToolContext, args: SiteReadInput) -> ToolResult:
 class SiteWriteInput(ToolInput):
     site: str = SITE_FIELD
     path: str = Field(description="Ścieżka pliku, np. 'index.html', 'css/style.css', 'js/app.js'.")
-    content: str = Field(description="Pełna nowa treść pliku (UTF-8). Plik jest zastępowany w całości.")
+    content: str = Field(
+        description="Pełna nowa treść pliku (UTF-8). Plik jest zastępowany w całości."
+    )
 
 
 @registry.register(
@@ -109,14 +116,17 @@ def site_write_file(ctx: ToolContext, args: SiteWriteInput) -> ToolResult:
 
 class SiteImportInput(ToolInput):
     site: str = SITE_FIELD
-    file_id: str = Field(description="Plik z rozmowy (np. zdjęcie, logo, czcionka) do skopiowania do strony.")
+    file_id: str = Field(
+        description="Plik z rozmowy (np. zdjęcie, logo, czcionka) do skopiowania do strony."
+    )
     path: str = Field(description="Ścieżka docelowa w stronie, np. 'img/logo.png'.")
 
 
 @registry.register(
     "site_import_file",
     """Wkłada do strony plik z rozmowy: zdjęcie, logo, krój pisma, film albo PDF.
-Plik trafia pod wskazaną ścieżkę, więc da się go użyć w HTML i CSS (np. <img src="img/logo.png">).""",
+Plik trafia pod wskazaną ścieżkę, więc da się go użyć w HTML i CSS (np. <img \
+src="img/logo.png">).""",
     SiteImportInput,
 )
 def site_import_file(ctx: ToolContext, args: SiteImportInput) -> ToolResult:
@@ -148,7 +158,9 @@ def site_delete_file(ctx: ToolContext, args: SiteDeleteInput) -> ToolResult:
 
 class SiteVersionInput(ToolInput):
     site: str = SITE_FIELD
-    note: str = Field("", max_length=300, description="Krótki opis wersji, np. 'Nowa sekcja cennika'.")
+    note: str = Field(
+        "", max_length=300, description="Krótki opis wersji, np. 'Nowa sekcja cennika'."
+    )
 
 
 @registry.register(
@@ -191,7 +203,9 @@ def site_publish(ctx: ToolContext, args: SiteVersionInput) -> ToolResult:
     except SiteError as error:
         raise ToolError(str(error)) from error
     except PublicationLimitExceeded as error:
-        raise ToolError(f"{error} Przekaż to użytkownikowi — prośba o publikację nie powstała.") from error
+        raise ToolError(
+            f"{error} Przekaż to użytkownikowi — prośba o publikację nie powstała."
+        ) from error
     data = {"status": "czeka_na_potwierdzenie", "public_url": f"/s/{args.site.strip().lower()}/"}
     if notes:
         data["do_sprzatniecia"] = notes

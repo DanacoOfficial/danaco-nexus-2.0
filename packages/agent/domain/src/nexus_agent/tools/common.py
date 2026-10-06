@@ -213,7 +213,9 @@ def heavy_model(ctx: ToolContext, co: str) -> Iterator[None]:
             except BlockingIOError:
                 ctx.check_cancelled()
                 if not waits:
-                    ctx.progress(f"{co}: czekam w kolejce — serwer kończy inne zlecenie tego rodzaju…")
+                    ctx.progress(
+                        f"{co}: czekam w kolejce — serwer kończy inne zlecenie tego rodzaju…"
+                    )
                     waits = True
                 if time.monotonic() - start > WAITING_ON_MODEL_S:
                     raise ToolError(

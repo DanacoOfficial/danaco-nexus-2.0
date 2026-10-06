@@ -1,4 +1,5 @@
-"""Strefy środowisk: prawdziwy Windows 11, Android 15 i Linux (Debian 13) do budowy i testów aplikacji.
+"""Strefy środowisk: prawdziwy Windows 11, Android 15 i Linux (Debian 13) do budowy i testów
+aplikacji.
 
 Maszyny stoją poza Nexusem: usługa ``danaco-srodowiska`` (konto techniczne z dostępem do Dockera
 i KVM) trzyma w każdej strefie jeden wzorzec, stałą liczbę gniazd (maszyn) i kolejkę z priorytetami
@@ -13,7 +14,8 @@ więc kod klienta nie ma drogi do roota serwera.
 Tożsamość zadania (konto i rozmowa) bierze się ze zmiennych serwera MCP ustawionych przez runner,
 nie z argumentów modelu: zadanie nie może podszyć się pod cudzą sesję. Projekt to katalog sesji
 modułu Kod (``NEXUS_PROJECT_DIRECTORY``) albo projekt konta wskazany nazwą. Projekt idzie do maszyny
-archiwum tar bez dowiązań; wyniki wracają do ``wyniki-<strefa>/`` w projekcie po sprawdzeniu ścieżek.
+archiwum tar bez dowiązań; wyniki wracają do ``wyniki-<strefa>/`` w projekcie po sprawdzeniu
+ścieżek.
 """
 
 from __future__ import annotations
@@ -32,7 +34,8 @@ from nexus_agent.tools.environment_operations import OPERATIONS
 def srodowisko(ctx: ToolContext, args: EnvironmentInput) -> ToolResult:
     if ctx.guest:
         raise ToolError(
-            "Maszyny Windows, Android i Linux są dostępne w planach z subskrypcją, nie na koncie próbnym."
+            "Maszyny Windows, Android i Linux są dostępne w planach z subskrypcją, nie na "
+            "koncie próbnym."
         )
     op = args.operation
     handler = OPERATIONS.get(op)

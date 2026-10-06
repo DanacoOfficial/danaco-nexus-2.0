@@ -69,11 +69,16 @@ class JobRegistry:
         while len(self._jobs) >= MAX_JOBS:
             oldest = min(self._jobs.values(), key=lambda item: item.created)
             if oldest.status == "running":
-                raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele trwających zadań.")
+                raise HTTPException(
+                    status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele trwających zadań."
+                )
             del self._jobs[oldest.id]
 
     def start(
-        self, kind: str, work: Callable[[Job], Awaitable[dict[str, Any]]], owner: uuid.UUID | None = None
+        self,
+        kind: str,
+        work: Callable[[Job], Awaitable[dict[str, Any]]],
+        owner: uuid.UUID | None = None,
     ) -> Job:
         """Uruchamia zadanie konta ``owner``; ``work`` zwraca wynik (słownik) albo zgłasza błąd."""
         self._prune()
@@ -107,7 +112,9 @@ class JobRegistry:
         """Zadanie po numerze; zadanie innego konta jest jak nieistniejące."""
         job = self._jobs.get(job_id)
         if job is None or (owner is not None and job.owner != owner):
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono zadania (mogło wygasnąć).")
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND, "Nie znaleziono zadania (mogło wygasnąć)."
+            )
         return job
 
     def cancel(self, job_id: str, owner: uuid.UUID | None = None) -> Job:
@@ -159,7 +166,9 @@ async def start_tool_job(
             parsed_id = uuid.UUID(str(file_id))
             resolved[parsed_id] = await files.resolve(parsed_id)
         except (ValueError, ToolError) as error:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, f"Nie znaleziono pliku: {file_id}") from error
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND, f"Nie znaleziono pliku: {file_id}"
+            ) from error
     for extra in extra_files or []:
         resolved[extra.id] = extra
 

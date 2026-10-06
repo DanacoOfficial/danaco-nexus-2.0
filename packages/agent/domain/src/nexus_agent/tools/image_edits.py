@@ -90,7 +90,9 @@ def _preview(image: Image.Image) -> bytes:
 
 
 class RemoveBackgroundInput(ToolInput):
-    file_ids: list[str] = Field(min_length=1, max_length=20, description="Obrazy (zdjęcia produktów, osób…).")
+    file_ids: list[str] = Field(
+        min_length=1, max_length=20, description="Obrazy (zdjęcia produktów, osób…)."
+    )
     fast: bool = Field(False, description="Szybszy, mniej dokładny model wycinania (kilka sekund).")
 
 
@@ -122,16 +124,24 @@ def remove_background_tool(ctx: ToolContext, args: RemoveBackgroundInput) -> Too
 
 
 class ChangeBackgroundInput(ToolInput):
-    file_id: str = Field(description="Zdjęcie z obiektem (albo gotowy wycinek PNG z przezroczystością).")
+    file_id: str = Field(
+        description="Zdjęcie z obiektem (albo gotowy wycinek PNG z przezroczystością)."
+    )
     mode: Literal["color", "gradient", "image", "blur", "transparent"] = Field(
-        description="Nowe tło: jednolity kolor, gradient, inne zdjęcie, rozmyty oryginał albo przezroczyste."
+        description=(
+            "Nowe tło: jednolity kolor, gradient, inne zdjęcie, rozmyty oryginał albo "
+            "przezroczyste."
+        )
     )
     color: str = Field("#ffffff", description="Kolor tła albo początek gradientu (#rrggbb).")
     color2: str = Field("#E0E3EC", description="Koniec gradientu (#rrggbb).")
-    angle: float = Field(90, ge=0, le=360, description="Kierunek gradientu w stopniach (90 = z góry na dół).")
+    angle: float = Field(
+        90, ge=0, le=360, description="Kierunek gradientu w stopniach (90 = z góry na dół)."
+    )
     background_file_id: str | None = Field(None, description="Zdjęcie tła (mode='image').")
     original_file_id: str | None = Field(
-        None, description="Oryginalne zdjęcie do rozmycia (mode='blur'), gdy file_id jest już wycinkiem."
+        None,
+        description="Oryginalne zdjęcie do rozmycia (mode='blur'), gdy file_id jest już wycinkiem.",
     )
     blur_radius: float = Field(18, ge=1, le=120, description="Siła rozmycia tła (mode='blur').")
     fast: bool = Field(False, description="Szybszy, mniej dokładny model wycinania (kilka sekund).")
@@ -139,7 +149,8 @@ class ChangeBackgroundInput(ToolInput):
 
 @registry.register(
     "change_background",
-    """Podmienia tło zdjęcia na jednolity kolor, gradient, inne zdjęcie albo rozmycie jak w portrecie.
+    """Podmienia tło zdjęcia na jednolity kolor, gradient, inne zdjęcie albo rozmycie jak w \
+    portrecie.
 Obiekt z pierwszego planu zostaje wycięty (rembg) i nałożony na nowe tło.""",
     ChangeBackgroundInput,
 )
@@ -151,7 +162,9 @@ def change_background(ctx: ToolContext, args: ChangeBackgroundInput) -> ToolResu
             raise ToolError("Rozmycie tła wymaga oryginalnego zdjęcia (original_file_id).")
         original = _load(ctx, args.original_file_id)[1]
     background = (
-        _load(ctx, args.background_file_id)[1] if args.mode == "image" and args.background_file_id else None
+        _load(ctx, args.background_file_id)[1]
+        if args.mode == "image" and args.background_file_id
+        else None
     )
     if args.mode == "image" and background is None:
         raise ToolError("Podaj background_file_id – zdjęcie nowego tła.")
@@ -187,9 +200,13 @@ class EraseInput(ToolInput):
     regions: list[list[float]] = Field(
         default_factory=list,
         max_length=50,
-        description="Albo prostokąty do usunięcia jako ułamki wymiarów [x, y, szerokość, wysokość] (0–1).",
+        description=(
+            "Albo prostokąty do usunięcia jako ułamki wymiarów [x, y, szerokość, wysokość] (0–1)."
+        ),
     )
-    method: Literal["telea", "ns"] = Field("telea", description="Algorytm odtwarzania (telea zwykle lepszy).")
+    method: Literal["telea", "ns"] = Field(
+        "telea", description="Algorytm odtwarzania (telea zwykle lepszy)."
+    )
     radius: int = Field(9, ge=1, le=50, description="Promień odtwarzania otoczenia w pikselach.")
 
 
@@ -207,8 +224,11 @@ def erase_objects(ctx: ToolContext, args: EraseInput) -> ToolResult:
     elif args.regions:
         for region in args.regions:
             if len(region) != 4 or not all(0 <= value <= 1 for value in region):
-                raise ToolError("Każdy prostokąt to cztery ułamki 0–1: [x, y, szerokość, wysokość].")
-        mask = regions_mask(image.size, [tuple(region) for region in args.regions])  # type: ignore[misc]
+                raise ToolError(
+                    "Każdy prostokąt to cztery ułamki 0–1: [x, y, szerokość, wysokość]."
+                )
+        # type: ignore[misc]
+        mask = regions_mask(image.size, [tuple(region) for region in args.regions])
     else:
         raise ToolError("Wskaż obszar do usunięcia: mask_file_id albo regions.")
     ctx.progress(f"Usuwanie obiektów: {name}")

@@ -109,7 +109,9 @@ class AgentRunner(RunConclusion):
         zadania). Dopiski z czasu pracy idą osobno, na wejście CLI.
         """
         rows = await session.scalars(
-            select(Message).where(Message.run_id == run_id, Message.kind == "user").order_by(Message.id)
+            select(Message)
+            .where(Message.run_id == run_id, Message.kind == "user")
+            .order_by(Message.id)
         )
         return [message for message in rows.all() if follow_ups.state(message) is None]
 
@@ -125,26 +127,35 @@ class AgentRunner(RunConclusion):
             outcome.status, outcome.error = "cancelled", "Zadanie anulowane."
         except RunTimedOut:
             outcome.status = "failed"
-            outcome.error = f"Zadanie przekroczyło limit czasu ({time_in_words(job.timeout_minutes * 60)})."
+            outcome.error = (
+                f"Zadanie przekroczyło limit czasu ({time_in_words(job.timeout_minutes * 60)})."
+            )
         except RunInterrupted:
             if job.run.attempt < self._settings.run_resume_max:
                 # Restart procesu roboczego (np. wydanie): przebieg wraca do kolejki i po starcie
                 # kontynuuje tę samą sesję CLI, zamiast przepaść w połowie pracy.
                 outcome.status, outcome.resume = "queued", True
             else:
-                outcome.status, outcome.error = "failed", "Zadanie przerwane (restart procesu roboczego)."
+                outcome.status, outcome.error = (
+                    "failed",
+                    "Zadanie przerwane (restart procesu roboczego).",
+                )
         except RunStopped as stopping:
             self._stopped(outcome, stopping.reason, state)
         except MissingSandbox as error:
             # Zadanie nie ruszyło: powód trafia do użytkownika wprost, a naliczać nie ma czego.
             outcome.status, outcome.error, outcome.denial = "failed", str(error), True
             logger.warning(
-                "Przebieg %s: konto %s bez piaskownicy — agent odmówił pracy", state.run_id, state.owner_id
+                "Przebieg %s: konto %s bez piaskownicy — agent odmówił pracy",
+                state.run_id,
+                state.owner_id,
             )
         except CliFailure as error:
             # Błąd zlecenia mówi użytkownikowi, co poprawić — zostaje bez zmian.
             outcome.status = "failed"
-            outcome.error = str(error) if isinstance(error, JobError) else friendly_error(str(error))
+            outcome.error = (
+                str(error) if isinstance(error, JobError) else friendly_error(str(error))
+            )
             logger.error("Błąd CLI w przebiegu %s: %s", state.run_id, str(error)[-2000:])
         except Exception:  # noqa: BLE001 - błąd przebiegu raportowany w interfejsie
             # Treść wyjątku zostaje w dzienniku, nie na ekranie: bywa w niej ścieżka na
@@ -155,7 +166,8 @@ class AgentRunner(RunConclusion):
             outcome.status = "failed"
             outcome.error = (
                 "Coś poszło nie tak po naszej stronie — zadanie nie zostało wykonane. "
-                f"Spróbuj jeszcze raz; jeśli wróci, podaj przy zgłoszeniu numer {str(state.run_id)[:8]}."
+                f"Spróbuj jeszcze raz; jeśli wróci, podaj przy zgłoszeniu numer "
+                f"{str(state.run_id)[:8]}."
             )
             logger.exception("Błąd przebiegu %s", state.run_id)
         return outcome
@@ -173,12 +185,15 @@ class AgentRunner(RunConclusion):
         # Wiadomość mogła być wyłącznie poleceniem, na które odpowiada Nexus — CLI nie startuje.
         outcome.without_cli = not prompt
         if prompt:
-            await self._run_cli_on_accounts(state, job.conversation, prompt, options, job.remaining_s)
+            await self._run_cli_on_accounts(
+                state, job.conversation, prompt, options, job.remaining_s
+            )
         if state.confirmation and not (state.result or {}).get("is_error"):
             await self._confirm_local_command(state)
 
     async def _confirm_local_command(self, state: RunState) -> None:
-        """Polecenie lokalne CLI (np. /compact) skończyło się bez komunikatu — Nexus mówi, co zrobił."""
+        """Polecenie lokalne CLI (np. /compact) skończyło się bez komunikatu — Nexus mówi, co
+        zrobił."""
         await self.emit(state.run_id, "text.block", {})
         await self.emit(state.run_id, "text.delta", {"text": state.confirmation})
         await self._append(
@@ -229,7 +244,9 @@ class AgentRunner(RunConclusion):
                 await self._response_on_command(state, decision)
                 continue
             if decision.command is not None:
-                logger.info("Przebieg %s: polecenie /%s do CLI", state.run_id, decision.command.name)
+                logger.info(
+                    "Przebieg %s: polecenie /%s do CLI", state.run_id, decision.command.name
+                )
                 if not texts and decision.command.confirmation:
                     state.confirmation = decision.command.confirmation
             texts.append(from_voice(message, decision.to_cli))

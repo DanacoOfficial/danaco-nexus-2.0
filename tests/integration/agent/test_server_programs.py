@@ -1,4 +1,5 @@
-"""Programy serwera dla agenta: dziedziny na starcie, programy dziedziny na żądanie, ukryte narzędzia.
+"""Programy serwera dla agenta: dziedziny na starcie, programy dziedziny na żądanie, ukryte
+narzędzia.
 
 Właściciel ustalił 28 września 2026, że agent nie dostaje gotowców robiących pracę za model:
 zna programy serwera i sam z nich korzysta przez run_program. Od 3 października 2026 wykaz
@@ -23,7 +24,8 @@ from nexus_agent.engine.prompt import system_prompt
 from nexus_agent.programs import catalog as program_catalog
 from nexus_agent.tools import HIDDEN_FROM_AGENT, registry
 
-#: Limit jednego argumentu polecenia w Linuksie (MAX_ARG_STRLEN) — instrukcja idzie w ``--system-prompt``.
+#: Limit jednego argumentu polecenia w Linuksie (MAX_ARG_STRLEN) — instrukcja idzie w
+#: ``--system-prompt``.
 ARGUMENT_LIMIT = 128 * 1024
 
 
@@ -36,7 +38,8 @@ def _program(path: Path, content: str = "#!/bin/sh\n") -> Path:
 
 @pytest.fixture
 def programs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Katalog programów w nowym układzie; katalogu skilli domyślnie nie ma (jak na starym serwerze)."""
+    """Katalog programów w nowym układzie; katalogu skilli domyślnie nie ma (jak na starym
+    serwerze)."""
     root = tmp_path / "programy"
     (root / "bin").mkdir(parents=True)
     monkeypatch.setattr(program_catalog, "PROGRAMS", root)
@@ -70,12 +73,42 @@ def registry_dir(tmp_path: Path, programs: Path, monkeypatch: pytest.MonkeyPatch
             "do_czego": "Konwertuje dokumenty.",
         },
         {"polecenie": "psql", "sciezka": str(psql), "dzial": "dane", "krotki_opis": "Konsola SQL."},
-        {"polecenie": "tar", "sciezka": str(systemowy), "dzial": "devops", "krotki_opis": "Pakuje archiwa."},
-        {"polecenie": "systemctl", "sciezka": str(program), "dzial": "devops", "krotki_opis": "Usługi."},
-        {"polecenie": "claude", "sciezka": str(program), "dzial": "ai", "krotki_opis": "Silnik agenta."},
-        {"polecenie": "stalwart", "sciezka": str(program), "dzial": "devops", "krotki_opis": "Poczta."},
-        {"polecenie": "stalwart-cli", "sciezka": str(program), "dzial": "devops", "krotki_opis": "Poczta."},
-        {"polecenie": "usuniety", "sciezka": str(tmp_path / "nie-ma"), "dzial": "dzwiek", "krotki_opis": "x"},
+        {
+            "polecenie": "tar",
+            "sciezka": str(systemowy),
+            "dzial": "devops",
+            "krotki_opis": "Pakuje archiwa.",
+        },
+        {
+            "polecenie": "systemctl",
+            "sciezka": str(program),
+            "dzial": "devops",
+            "krotki_opis": "Usługi.",
+        },
+        {
+            "polecenie": "claude",
+            "sciezka": str(program),
+            "dzial": "ai",
+            "krotki_opis": "Silnik agenta.",
+        },
+        {
+            "polecenie": "stalwart",
+            "sciezka": str(program),
+            "dzial": "devops",
+            "krotki_opis": "Poczta.",
+        },
+        {
+            "polecenie": "stalwart-cli",
+            "sciezka": str(program),
+            "dzial": "devops",
+            "krotki_opis": "Poczta.",
+        },
+        {
+            "polecenie": "usuniety",
+            "sciezka": str(tmp_path / "nie-ma"),
+            "dzial": "dzwiek",
+            "krotki_opis": "x",
+        },
     ]
     (directory / "rozne.json").write_text(json.dumps({"narzedzia": entries}), encoding="utf-8")
     (directory.parent / "dzialy.json").write_text(
@@ -116,7 +149,9 @@ def test_tool_server_instructions_list_all_areas_without_programs(registry_dir: 
         assert name not in text
 
 
-def test_open_area_lists_all_programs_with_short_description(registry_dir: Path, programs: Path) -> None:
+def test_open_area_lists_all_programs_with_short_description(
+    registry_dir: Path, programs: Path
+) -> None:
     entries = json.loads((registry_dir / "rozne.json").read_text(encoding="utf-8"))
     for number in range(30):
         entries["narzedzia"].append(
@@ -139,8 +174,10 @@ def test_open_area_lists_all_programs_with_short_description(registry_dir: Path,
 
 
 def test_program_without_working_mode_has_denial_reason_and_deleted_entries_leave_lists() -> None:
-    """linkicc nie buduje device linku w tej kompilacji — odmowa z powodem; wpisy usunięte z rejestru
-    (rust-gdbgui, ct2-openai-gpt2-converter) nie zostawiają śladu w wykazach odmów i nazw zastępczych."""
+    """linkicc nie buduje device linku w tej kompilacji — odmowa z powodem; wpisy usunięte z \
+    rejestru
+    (rust-gdbgui, ct2-openai-gpt2-converter) nie zostawiają śladu w wykazach odmów i nazw \
+    zastępczych."""
     assert "Transform creation failed" in program_catalog.runnable("linkicc")
     assert program_catalog.access("linkicc").startswith("niedostępne:")
     assert "rust-gdbgui" not in program_catalog.NOT_RUNNABLE
@@ -148,7 +185,8 @@ def test_program_without_working_mode_has_denial_reason_and_deleted_entries_leav
 
 
 def test_mail_server_is_hidden_from_agent(registry_dir: Path) -> None:
-    """Stalwart i stalwart-cli to obsługa serwera poczty (plan W3c pkt 7): poza wykazami i run_program."""
+    """Stalwart i stalwart-cli to obsługa serwera poczty (plan W3c pkt 7): poza wykazami i
+    run_program."""
     assert "stalwart" not in json.dumps(program_catalog.areas_programs("devops"))
     assert "stalwart" not in program_catalog.server_directory()
     for command in ("stalwart", "stalwart-cli"):
@@ -159,13 +197,16 @@ def test_mail_server_is_hidden_from_agent(registry_dir: Path) -> None:
 def test_hidden_skill_does_not_leak_through_invalid_mapping(
     registry_dir: Path, programs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Mapowanie w indeks.json na skill programu ukrytego (np. node → claude) nie wydaje jego treści;
+    """Mapowanie w indeks.json na skill programu ukrytego (np. node → claude) nie wydaje jego
+    treści;
     sam program zostaje widoczny w dziedzinie."""
     skills = tmp_path / "skille"
     for id_ in ("claude", "poczta-serwer"):
         _program(skills / id_ / "SKILL.md", f"---\nname: {id_}\n---\n")
     (skills / "indeks.json").write_text(
-        json.dumps({"polecenia": {"node": "claude", "stalwart": "poczta-serwer", "wget": "poczta-serwer"}}),
+        json.dumps(
+            {"polecenia": {"node": "claude", "stalwart": "poczta-serwer", "wget": "poczta-serwer"}}
+        ),
         encoding="utf-8",
     )
     monkeypatch.setattr(program_catalog, "SKILLS", skills)
@@ -195,7 +236,12 @@ def test_nexus_services_are_not_agent_programs(
     symlink = programs / "bin" / "pg_dump"
     symlink.symlink_to(postgres)
     entries = [
-        {"polecenie": "postgres-nexusa", "sciezka": str(postgres), "dzial": "dane", "krotki_opis": "Baza."},
+        {
+            "polecenie": "postgres-nexusa",
+            "sciezka": str(postgres),
+            "dzial": "dane",
+            "krotki_opis": "Baza.",
+        },
         {"polecenie": "pg_dump", "sciezka": str(symlink), "dzial": "dane", "krotki_opis": "Zrzut."},
     ]
     (registry_dir / "uslugi.json").write_text(json.dumps({"narzedzia": entries}), encoding="utf-8")
@@ -218,10 +264,13 @@ def test_lists_do_not_name_foreign_engines(
     registry_dir: Path, programs: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Klient API innego modelu zostaje programem, ale nie trafia do wykazu dziedziny ani do opisu
-    dziedziny — test tożsamości zabrania nazw silników w tym, co czyta agent. Z nazwą zastępczą model
+    dziedziny — test tożsamości zabrania nazw silników w tym, co czyta agent. Z nazwą zastępczą
+    model
     zna go pod nią, z opisem bez nazwy silnika."""
     image = _program(programs / "ai" / FOREIGN / "program" / FOREIGN)
-    entries = [{"polecenie": FOREIGN, "sciezka": str(image), "dzial": "ai", "krotki_opis": "Gemini 2.5."}]
+    entries = [
+        {"polecenie": FOREIGN, "sciezka": str(image), "dzial": "ai", "krotki_opis": "Gemini 2.5."}
+    ]
     (registry_dir / "obce.json").write_text(json.dumps({"narzedzia": entries}), encoding="utf-8")
     assert program_catalog.PLACEHOLDER == {}
     assert "ai" not in program_catalog.areas()
@@ -267,7 +316,9 @@ def test_placeholder_name_leads_to_program_and_instructions(
     skills = tmp_path / "skille"
     (skills / "klienci-api").mkdir(parents=True)
     (skills / "klienci-api" / "SKILL.md").write_text("---\nname: x\n---\n", encoding="utf-8")
-    (skills / "indeks.json").write_text(json.dumps({"polecenia": {FOREIGN: "klienci-api"}}), encoding="utf-8")
+    (skills / "indeks.json").write_text(
+        json.dumps({"polecenia": {FOREIGN: "klienci-api"}}), encoding="utf-8"
+    )
     monkeypatch.setattr(program_catalog, "SKILLS", skills)
     instructions = program_catalog.skills()
     assert instructions is not None and instructions.program_id("api-testowe") == "klienci-api"
@@ -302,7 +353,9 @@ def test_aliases_resolve_to_program(registry_dir: Path, programs: Path) -> None:
     assert "claude-py" not in agent_programs and "claude" not in agent_programs
 
 
-def test_program_added_to_catalog_is_in_area_immediately(registry_dir: Path, programs: Path) -> None:
+def test_program_added_to_catalog_is_in_area_immediately(
+    registry_dir: Path, programs: Path
+) -> None:
     program = _program(programs / "danaco" / "nowy" / "program" / "nowy-program")
     (registry_dir / "nowe.json").write_text(
         json.dumps(
@@ -327,7 +380,14 @@ def test_program_added_to_catalog_is_in_area_immediately(registry_dir: Path, pro
 
 def test_system_instructions_have_no_program_list(registry_dir: Path) -> None:
     text = system_prompt(True, True, 4)
-    for name in ("`lilypond`", "`pandoc`", "`psql`", "Konsola SQL", "Pakuje archiwa", "Audio i muzyka"):
+    for name in (
+        "`lilypond`",
+        "`pandoc`",
+        "`psql`",
+        "Konsola SQL",
+        "Pakuje archiwa",
+        "Audio i muzyka",
+    ):
         assert name not in text
     assert "## Programy serwera — indeks" not in text
     assert "server_programs z polem dziedzina" in text and "run_program odrzuca program" in text
@@ -356,7 +416,8 @@ def test_missing_server_directory_does_not_break_instructions_or_diagnostics(
     not program_catalog.REGISTRY.is_dir(), reason="katalog programów serwera tylko na serwerze"
 )
 def test_real_catalog_lists_all_areas_at_start_without_programs() -> None:
-    """Wszystkie dziedziny z dzialy.json (dziś 15) z opisem; instrukcja systemowa bez wykazu i mała."""
+    """Wszystkie dziedziny z dzialy.json (dziś 15) z opisem; instrukcja systemowa bez
+    wykazu i mała."""
     descriptions = program_catalog.sections_descriptions()
     areas = program_catalog.areas()
     assert set(areas) == set(descriptions), "każda dziedzina katalogu ma programy dla agenta"
@@ -380,10 +441,13 @@ def test_instructions_do_not_point_to_ready_made_tools() -> None:
         "voice_over",
         "render_lottie",
     ]:
-        assert name not in text, f"instrukcja agenta wymienia narzędzie, którego agent nie ma: {name}"
+        assert name not in text, (
+            f"instrukcja agenta wymienia narzędzie, którego agent nie ma: {name}"
+        )
 
 
-# --- narzędzia ukryte przed agentem ----------------------------------------------------------------
+# --- narzędzia ukryte przed agentem
+# ----------------------------------------------------------------
 
 
 def test_hidden_tools_are_in_registry_but_not_for_agent() -> None:
@@ -401,7 +465,9 @@ def test_mcp_server_neither_exposes_nor_runs_hidden_tools(
     from nexus_agent.tools import server
 
     monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
-    monkeypatch.setenv("NEXUS_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}")
+    monkeypatch.setenv(
+        "NEXUS_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}"
+    )
     server.get_settings.cache_clear()
     tool_server = server.ToolServer()
     server.get_settings.cache_clear()

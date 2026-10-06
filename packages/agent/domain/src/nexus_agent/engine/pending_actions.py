@@ -46,7 +46,9 @@ async def create(
     """Zapisuje nowe działanie oczekujące konta ``owner``."""
     if kind not in KINDS:
         raise ValueError(f"Nieznany rodzaj działania: {kind}")
-    record = PendingAction(kind=kind, summary=summary[:300], payload=data, run_id=run_id, owner_id=owner)
+    record = PendingAction(
+        kind=kind, summary=summary[:300], payload=data, run_id=run_id, owner_id=owner
+    )
     async with database.session() as session:
         session.add(record)
     return record
@@ -60,14 +62,22 @@ async def list_pending(
     if not include_finished:
         query = query.where(PendingAction.status == "pending")
     async with database.session() as session:
-        return list((await session.scalars(query.order_by(PendingAction.created_at.desc()).limit(200))).all())
+        return list(
+            (
+                await session.scalars(query.order_by(PendingAction.created_at.desc()).limit(200))
+            ).all()
+        )
 
 
-async def get(database: Database, action_id: uuid.UUID, kind: str, owner: uuid.UUID) -> PendingAction | None:
+async def get(
+    database: Database, action_id: uuid.UUID, kind: str, owner: uuid.UUID
+) -> PendingAction | None:
     """Działanie o podanym identyfikatorze — tylko wskazanego rodzaju i konta."""
     async with database.session() as session:
         record = await session.get(PendingAction, action_id)
-    return record if record is not None and record.kind == kind and record.owner_id == owner else None
+    return (
+        record if record is not None and record.kind == kind and record.owner_id == owner else None
+    )
 
 
 async def update(database: Database, action_id: uuid.UUID, **values: Any) -> PendingAction | None:
@@ -88,7 +98,12 @@ async def claim(
     """Oznacza oczekujące działanie konta jako wykonywane (chroni przed podwójnym wysłaniem)."""
     async with database.session() as session:
         record = await session.get(PendingAction, action_id, with_for_update=True)
-        if record is None or record.kind != kind or record.status != "pending" or record.owner_id != owner:
+        if (
+            record is None
+            or record.kind != kind
+            or record.status != "pending"
+            or record.owner_id != owner
+        ):
             return None
         record.status = "running"
         record.updated_at = utcnow()
@@ -96,7 +111,12 @@ async def claim(
 
 
 def create_sync(
-    settings: Settings, kind: str, summary: str, data: dict[str, Any], run_id: uuid.UUID, owner: uuid.UUID
+    settings: Settings,
+    kind: str,
+    summary: str,
+    data: dict[str, Any],
+    run_id: uuid.UUID,
+    owner: uuid.UUID,
 ) -> str:
     """Wersja dla narzędzi agenta (wątek puli, bez pętli zdarzeń); zwraca identyfikator."""
 

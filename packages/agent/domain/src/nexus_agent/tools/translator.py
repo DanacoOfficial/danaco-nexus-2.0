@@ -7,24 +7,42 @@ from pathlib import Path
 from pydantic import Field
 
 from nexus_agent.creative import translation, translation_engine
-from nexus_agent.creative.translation_engine import STYLES, ClaudeTranslator, Translate, TranslationError
-from nexus_agent.tools.base import OutputFile, ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.creative.translation_engine import (
+    STYLES,
+    ClaudeTranslator,
+    Translate,
+    TranslationError,
+)
+from nexus_agent.tools.base import (
+    OutputFile,
+    ToolContext,
+    ToolError,
+    ToolInput,
+    ToolResult,
+    registry,
+)
 from nexus_agent.tools.common import with_suffix
 
 
 class TranslateDocumentInput(ToolInput):
     file_id: str = Field(description="Dokument: DOCX, PPTX, PDF (z tekstem cyfrowym), TXT albo MD.")
-    target_language: str = Field(description="Kod języka docelowego ISO 639-1, np. 'en', 'de', 'uk'.")
+    target_language: str = Field(
+        description="Kod języka docelowego ISO 639-1, np. 'en', 'de', 'uk'."
+    )
     source_language: str = Field("auto", description="Kod języka źródłowego albo 'auto'.")
     style: str = Field("neutralny", description=f"Styl tłumaczenia: {', '.join(STYLES)}.")
-    glossary: str = Field("", max_length=4000, description="Opcjonalny słowniczek, np. 'umowa = agreement'.")
+    glossary: str = Field(
+        "", max_length=4000, description="Opcjonalny słowniczek, np. 'umowa = agreement'."
+    )
 
 
 def make_translator(ctx: ToolContext, args: TranslateDocumentInput) -> Translate:
     """Tłumacz segmentów: Claude Code CLI uruchamiany z przerywaniem po anulowaniu zadania."""
 
     def runner(command: list[str], env: dict[str, str], cwd: Path) -> str:
-        return ctx.run_command(command, timeout=ctx.settings.translate_timeout_s, cwd=cwd, env=env).stdout
+        return ctx.run_command(
+            command, timeout=ctx.settings.translate_timeout_s, cwd=cwd, env=env
+        ).stdout
 
     return ClaudeTranslator(
         ctx.settings,

@@ -10,12 +10,14 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
-#: Katalog konfiguracji CLI kont Nexusa w profilu: ``<profil>/konta/k<id konta>`` (``CLAUDE_CONFIG_DIR``).
+#: Katalog konfiguracji CLI kont Nexusa w profilu: ``<profil>/konta/k<id konta>``
+#: (``CLAUDE_CONFIG_DIR``).
 PROFILE_ACCOUNT_DIRECTORY = "konta"
 
 
 def account_key(owner: uuid.UUID) -> str:
-    """Nazwa katalogu konta w profilu CLI i katalogu projektu sesji (``CLAUDE_CODE_PROJECT_DIR_NAME``).
+    """Nazwa katalogu konta w profilu CLI i katalogu projektu sesji
+    (``CLAUDE_CODE_PROJECT_DIR_NAME``).
 
     ``k`` i 32 znaki szesnastkowe: mieści się w ograniczeniu CLI (1–64 znaki ``[A-Za-z0-9_-]``).
     """
@@ -28,7 +30,8 @@ def account_config_directory(profile: Path, owner: uuid.UUID) -> Path:
 
 
 def account_session_directory(profile: Path, owner: uuid.UUID) -> Path:
-    """Katalog zapisów sesji CLI konta (``<CLAUDE_CONFIG_DIR>/projects/<CLAUDE_CODE_PROJECT_DIR_NAME>``).
+    """Katalog zapisów sesji CLI konta
+    (``<CLAUDE_CONFIG_DIR>/projects/<CLAUDE_CODE_PROJECT_DIR_NAME>``).
 
     CLI zapisuje sesje w katalogu nazwanym zmienną ``CLAUDE_CODE_PROJECT_DIR_NAME`` zamiast nazwy
     wyliczanej z katalogu roboczego, więc wszystkie sesje konta — rozmowy i projekty Kod — leżą
@@ -57,8 +60,8 @@ def find_session_file(profile: Path, session_id: str) -> Path | None:
 def move_sessions(profile: Path, session_id: str, owner: uuid.UUID) -> Path | None:
     """Zapis sesji w katalogu konta: przenosi go tam z innego miejsca profilu (stary układ).
 
-    Razem z plikiem ``<id>.jsonl`` idzie katalog ``<id>/`` (zapisy podagentów, duże wyniki narzędzi).
-    Zwraca ścieżkę zapisu w katalogu konta albo ``None``, gdy zapisu nie ma.
+    Razem z plikiem ``<id>.jsonl`` idzie katalog ``<id>/`` (zapisy podagentów, duże wyniki
+    narzędzi). Zwraca ścieżkę zapisu w katalogu konta albo ``None``, gdy zapisu nie ma.
     """
     file = find_session_file(profile, session_id)
     if file is None:
@@ -72,7 +75,9 @@ def move_sessions(profile: Path, session_id: str, owner: uuid.UUID) -> Path | No
         shutil.move(str(directory), str(destination / directory.name))
     new = destination / file.name
     shutil.move(str(file), str(new))
-    logger.info("Zapis sesji CLI %s przeniesiony do katalogu konta %s", session_id, account_key(owner))
+    logger.info(
+        "Zapis sesji CLI %s przeniesiony do katalogu konta %s", session_id, account_key(owner)
+    )
     return new
 
 

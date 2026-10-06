@@ -68,7 +68,9 @@ async def move_unreceived(
     """
     messages = (
         await session.scalars(
-            select(Message).where(Message.run_id == run_id, Message.kind == "user").order_by(Message.id)
+            select(Message)
+            .where(Message.run_id == run_id, Message.kind == "user")
+            .order_by(Message.id)
         )
     ).all()
     overdue = [message for message in messages if state(message) in UNRECEIVED]
@@ -90,5 +92,7 @@ async def move_unreceived(
                 meta=meta,
             )
         )
-    await session.execute(delete(Message).where(Message.id.in_([message.id for message in overdue])))
+    await session.execute(
+        delete(Message).where(Message.id.in_([message.id for message in overdue]))
+    )
     return new.id

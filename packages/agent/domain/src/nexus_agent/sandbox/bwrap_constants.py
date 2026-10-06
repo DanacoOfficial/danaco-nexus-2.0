@@ -1,4 +1,5 @@
-"""Stałe piaskownicy: wykaz /etc, ścieżki łańcucha narzędzi, wzorce sekretów i limity pamięci budów."""
+"""Stałe piaskownicy: wykaz /etc, ścieżki łańcucha narzędzi, wzorce sekretów i limity
+pamięci budów."""
 
 from __future__ import annotations
 
@@ -7,7 +8,8 @@ from pathlib import Path
 
 from nexus_agent.programs.paths import program_path
 
-# Katalogi systemowe montowane tylko do odczytu. ``/etc`` wchodzi wyłącznie wykazem ``ETC_DOZWOLONE``.
+# Katalogi systemowe montowane tylko do odczytu. ``/etc`` wchodzi wyłącznie wykazem
+# ``ETC_DOZWOLONE``.
 SYSTEM_RO = ("/usr",)
 
 
@@ -158,12 +160,15 @@ SECRETS_PATTERNS = (".example", ".sample", ".template", ".dist", ".schema")
 LOGIN_NPMRC = re.compile(r"_auth(?:token)?\s*=|_password\s*=|:username\s*=", re.IGNORECASE)
 
 
-#: Przeszukiwanie łańcucha: głębokość katalogów, katalogi pomijane i ważność wyniku. Limitu czasu nie ma:
+#: Przeszukiwanie łańcucha: głębokość katalogów, katalogi pomijane i ważność wyniku. Limitu czasu
+#: nie ma:
 #: przeszukanie urwane w połowie zostawiałoby pliki z sekretami bez zasłony (pomiar: ok. 0,3 s).
 SECRETS_DEPTH = 6
 
 
-SECRETS_SKIPPED = frozenset({"node_modules", ".git", "__pycache__", "site-packages", "dist-packages"})
+SECRETS_SKIPPED = frozenset(
+    {"node_modules", ".git", "__pycache__", "site-packages", "dist-packages"}
+)
 
 
 #: Katalogi pierwszego poziomu łańcucha bez sekretów do zasłonięcia (patrz wyżej).
@@ -200,7 +205,8 @@ ALLOWED_ENV_VARS = (
 # --- środowisko programów serwera ----------------------------------------------------------
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
-# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco/programy`` i ``/danaco/cache``
+# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco/programy`` i
+# ``/danaco/cache``
 # są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
 # file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
@@ -225,7 +231,8 @@ TO_WRITE = {
 
 #: Zależności budów → podkatalog pamięci budów (``program_environment(memory=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
-#: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``, ``/danaco/cache/gradle``).
+#: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``,
+#: ``/danaco/cache/gradle``).
 BUILD_DEPENDENCIES = {
     "GRADLE_USER_HOME": "gradle",
     "PNPM_CONFIG_STORE_DIR": "pnpm/store",
@@ -234,7 +241,8 @@ BUILD_DEPENDENCIES = {
 }
 
 
-#: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
+#: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do
+#: odczytu.
 SERVER_MEMORY = Path("/danaco/cache")
 
 
@@ -255,7 +263,8 @@ LIBRARY_MEMORY = {"NUMBA_CACHE_DIR": ".cache/numba", "MPLCONFIGDIR": ".cache/mat
 
 #: Trwała pamięć zależności budów (Gradle, pnpm, npm, Maven), osobna dla każdego konta, w katalogu
 #: pamięci Nexusa (``Settings.cache_dir``). Budowa aplikacji Android pobiera ok. 1,4 GB, a katalog
-#: zadania znika razem z nim; bez tej pamięci każda budowa pobierałaby wszystko od nowa (audyt zapisu
+#: zadania znika razem z nim; bez tej pamięci każda budowa pobierałaby wszystko od nowa (audyt
+#: zapisu
 #: programów, N3). Wspólnej między kontami nie ma: zależność podłożona przez jedno konto trafiałaby
 #: do budów innych. Znika z danymi konta (``usuwanie_konta``).
 BUILD_MEMORY = "budowy-kont"

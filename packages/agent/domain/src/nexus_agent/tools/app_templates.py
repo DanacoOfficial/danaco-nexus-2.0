@@ -201,7 +201,9 @@ def _template_directory(name: str) -> tuple[Path, dict[str, Any]]:
     if TEMPLATES.is_dir() and TEMPLATES.resolve() in own.parents and own.is_dir():
         description = _read_json(own / TEMPLATE_DESCRIPTION)
         if not description:
-            raise ToolError(f"Katalog {name!r} nie jest szablonem aplikacji (brak {TEMPLATE_DESCRIPTION}).")
+            raise ToolError(
+                f"Katalog {name!r} nie jest szablonem aplikacji (brak {TEMPLATE_DESCRIPTION})."
+            )
         return own, description
 
     root = COLLECTION / "szablony"
@@ -219,9 +221,13 @@ def _template_directory(name: str) -> tuple[Path, dict[str, Any]]:
 
 
 class FromAppTemplateInput(ToolInput):
-    template: str = Field(description="Identyfikator szablonu z app_templates (pole `id`).", max_length=80)
+    template: str = Field(
+        description="Identyfikator szablonu z app_templates (pole `id`).", max_length=80
+    )
     project: str = Field(
-        description="Nazwa nowego projektu w module Kod (litery, cyfry, kropka, podkreślnik, myślnik).",
+        description=(
+            "Nazwa nowego projektu w module Kod (litery, cyfry, kropka, podkreślnik, myślnik)."
+        ),
         max_length=80,
     )
 
@@ -245,7 +251,8 @@ def _project_target(ctx: ToolContext, project: str) -> Path:
 
 
 def _copy_template(ctx: ToolContext, source: Path, target: Path, files: list[Path]) -> int:
-    """Kopiuje pliki szablonu do projektu; przy błędzie albo anulowaniu usuwa niedokończony projekt."""
+    """Kopiuje pliki szablonu do projektu; przy błędzie albo anulowaniu usuwa
+    niedokończony projekt."""
     target.mkdir(parents=True, exist_ok=True)
     size = 0
     try:
@@ -269,7 +276,9 @@ def app_from_template(ctx: ToolContext, args: FromAppTemplateInput) -> ToolResul
         raise ToolError("Nieprawidłowy identyfikator szablonu.")
     source, description = _template_directory(name)
     target = _project_target(ctx, args.project)
-    files = [p for p in sorted(source.rglob("*")) if p.is_file() and not _skipped(p.relative_to(source))]
+    files = [
+        p for p in sorted(source.rglob("*")) if p.is_file() and not _skipped(p.relative_to(source))
+    ]
     if len(files) > MAX_FILES:
         raise ToolError(
             f"Szablon {name!r} ma {len(files)} plików (limit {MAX_FILES}). "

@@ -80,7 +80,9 @@ class ToolServer:
         self._owner_id = uuid.UUID(owner) if owner else ADMIN_OWNER
         # Runner ustalił raz na przebieg, czy to konto próbne (``CreditAccounting.is_guest``).
         self._guest = os.environ.get(TRIAL_ACCOUNT_VARIABLE, "") == "1"
-        self._files = FileService(self._database, FileStorage(self._settings.files_dir), self._owner_id)
+        self._files = FileService(
+            self._database, FileStorage(self._settings.files_dir), self._owner_id
+        )
         self._cancel = threading.Event()
         self._events = EventBus(self._settings.redis_url)
         self._incognito: bool | None = None
@@ -102,7 +104,8 @@ class ToolServer:
 
     @staticmethod
     def instructions() -> str:
-        """Instrukcja serwera narzędzi: drzewo dziedzin programów i wykaz maszyn, bez wykazu programów.
+        """Instrukcja serwera narzędzi: drzewo dziedzin programów i wykaz maszyn, bez wykazu
+        programów.
 
         Trafia do modelu kanałem instrukcji serwera MCP, nie do instrukcji systemowej; wykaz
         programów dziedziny daje dopiero ``server_programs``, szczegóły maszyny ``srodowisko``
@@ -122,7 +125,9 @@ class ToolServer:
             ]
         )
 
-    def _context(self, loop: asyncio.AbstractEventLoop, name: str, tool_use_id: str = "") -> ToolContext:
+    def _context(
+        self, loop: asyncio.AbstractEventLoop, name: str, tool_use_id: str = ""
+    ) -> ToolContext:
         last = [0.0]
         base = {"name": name, "tool_use_id": tool_use_id} if tool_use_id else {"name": name}
 
@@ -156,13 +161,16 @@ class ToolServer:
             ).result(),
         )
 
-    async def call_tool(self, _ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
+    async def call_tool(
+        self, _ctx: Any, params: types.CallToolRequestParams
+    ) -> types.CallToolResult:
         loop = asyncio.get_running_loop()
         try:
             if not registry.for_agent(params.name):
                 # Ukryte narzędzia zostały dla modułów okna; agent pracuje programami serwera.
                 raise ToolError(
-                    f"Narzędzie {params.name} nie jest dostępne. Użyj programu serwera przez run_program."
+                    f"Narzędzie {params.name} nie jest dostępne. Użyj programu serwera przez "
+                    f"run_program."
                 )
             tool = registry.get(params.name)
             arguments = tool.parse(params.arguments or {})
@@ -173,7 +181,9 @@ class ToolServer:
         context = self._context(loop, params.name, _tool_use_id(params))
         try:
             result = await loop.run_in_executor(self._executor, tool.handler, context, arguments)
-            files = await self._files.store_outputs(self._run_id, self._conversation_id, result.files)
+            files = await self._files.store_outputs(
+                self._run_id, self._conversation_id, result.files
+            )
         except ToolCancelled:
             return _error("zadanie anulowane przez użytkownika")
         except ToolError as error:
@@ -222,7 +232,12 @@ def main() -> None:
     # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
     # NEXUS_MCP_LOG_DAYS dniach (retencja dzienników — decyzja D18).
     configure_logging(
-        settings.logs_dir, "mcp", logging.WARNING, console=False, rotate=False, days=settings.mcp_log_days
+        settings.logs_dir,
+        "mcp",
+        logging.WARNING,
+        console=False,
+        rotate=False,
+        days=settings.mcp_log_days,
     )
     asyncio.run(ToolServer().serve())
 

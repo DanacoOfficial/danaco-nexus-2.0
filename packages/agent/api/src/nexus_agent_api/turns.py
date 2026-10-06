@@ -15,7 +15,8 @@ from nexus_agent.engine.stream_parser import denial_data
 
 
 def _denials(messages: list[Message]) -> dict[str, dict[str, str]]:
-    """Odmowy dla konta próbnego (``browser_*``): po odświeżeniu czatu krok znów dostaje „Zobacz plany”."""
+    """Odmowy dla konta próbnego (``browser_*``): po odświeżeniu czatu krok znów dostaje „Zobacz
+    plany”."""
     denial: dict[str, dict[str, str]] = {}
     for message in messages:
         if message.kind != "tool_results":
@@ -28,7 +29,8 @@ def _denials(messages: list[Message]) -> dict[str, dict[str, str]]:
 
 
 class _TurnBuilder:
-    """Składa tury kolejnych wiadomości; ostatnia tura agenta rośnie, dopóki trwa ten sam przebieg."""
+    """Składa tury kolejnych wiadomości; ostatnia tura agenta rośnie, dopóki trwa ten
+    sam przebieg."""
 
     def __init__(
         self,
@@ -47,9 +49,14 @@ class _TurnBuilder:
         return [self._files[file_id] for file_id in ids if file_id in self._files]
 
     def agent_turn(self, message: Message) -> dict[str, Any]:
-        """Tura agenta dla przebiegu wiadomości: ostatnia, jeśli to ten sam przebieg, inaczej nowa."""
+        """Tura agenta dla przebiegu wiadomości: ostatnia, jeśli to ten sam przebieg,
+        inaczej nowa."""
         previous = self.turns[-1] if self.turns else None
-        if previous is None or previous["type"] != "assistant" or previous["run_id"] != str(message.run_id):
+        if (
+            previous is None
+            or previous["type"] != "assistant"
+            or previous["run_id"] != str(message.run_id)
+        ):
             run = self._runs.get(message.run_id) if message.run_id else None
             previous = {
                 "type": "assistant",
@@ -128,7 +135,8 @@ class _TurnBuilder:
                 (
                     index + 1
                     for index in range(len(self.turns) - 1, -1, -1)
-                    if self.turns[index]["type"] == "user" and self.turns[index].get("run_id") == str(run_id)
+                    if self.turns[index]["type"] == "user"
+                    and self.turns[index].get("run_id") == str(run_id)
                 ),
                 len(self.turns),
             )

@@ -65,7 +65,9 @@ def _site_from_directory(
         for path in _regular_files(root):
             after[path.relative_to(root).as_posix()] = path
     new = sorted(path for path in after if path not in before)
-    changed = sorted(path for path in after if path in before and _digest(after[path]) != before[path])
+    changed = sorted(
+        path for path in after if path in before and _digest(after[path]) != before[path]
+    )
     deleted = sorted(path for path in before if path not in after)
     result: dict[str, Any] = {
         "adres": address,
@@ -81,7 +83,9 @@ def _site_from_directory(
     if code != 0:
         # Skrypt, który wyczyścił strona/ i padł w połowie, zabrałby ze szkicu całą stronę
         # (w próbie na przedsionku: 87 plików). Zmiany wracają tylko po pracy bez błędu.
-        result["niezapisane"] = f"program zakończył się kodem {code} — szkic strony został bez zmian"
+        result["niezapisane"] = (
+            f"program zakończył się kodem {code} — szkic strony został bez zmian"
+        )
         return result
     store = site_store(ctx.settings, ctx.owner_id)
     result["wersja_przed"] = store.snapshot(address, f"przed zmianami programu {command}")["id"]
@@ -106,7 +110,8 @@ def _site_changes_description(changes: dict[str, Any]) -> str:
     if changes.get("niezapisane"):
         return f"strona {changes['adres']}: {changes['niezapisane']}"
     description = (
-        f"strona {changes['adres']}: zmienione {len(changes['zmienione'])}, nowe {len(changes['nowe'])}, "
+        f"strona {changes['adres']}: zmienione {len(changes['zmienione'])}, nowe "
+        f"{len(changes['nowe'])}, "
         f"usunięte {len(changes['usuniete'])} (wersja przed zmianą: {changes['wersja_przed']})"
     )
     if changes["pominiete"]:

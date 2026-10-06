@@ -30,7 +30,8 @@ EMAIL_ADDRESS = re.compile(r"\w[\w.+'-]*@(?:[\w-]+\.)+(?:[^\W\d_]{2,}|xn--[\w-]+
 
 
 def mask_address(address: str) -> str:
-    """``jan.kowalski@firma.pl`` → ``j***@firma.pl``; tekst bez części lokalnej albo domeny → ``***``."""
+    """``jan.kowalski@firma.pl`` → ``j***@firma.pl``; tekst bez części lokalnej albo domeny →
+    ``***``."""
     local, at_sign, domain = (address or "").strip().rpartition("@")
     if not at_sign or not local or not domain:
         return "***"
@@ -99,7 +100,8 @@ def configure_logging(
         )
         if rotate
         else logging.FileHandler(
-            daily_file(directory, name, days) if days > 0 else directory / f"{name}.log", encoding="utf-8"
+            daily_file(directory, name, days) if days > 0 else directory / f"{name}.log",
+            encoding="utf-8",
         )
     )
     file_handler.setFormatter(formatter)
@@ -110,7 +112,9 @@ def configure_logging(
 
 
 #: Wartości parametrów zapytania, które są poświadczeniami (kod autoryzacji, tokeny OIDC).
-_TOKEN_IN_ADDRESS = re.compile(r"([?&](?:code|id_token_hint|refresh_token|access_token|token)=)[^&\s]*")
+_TOKEN_IN_ADDRESS = re.compile(
+    r"([?&](?:code|id_token_hint|refresh_token|access_token|token)=)[^&\s]*"
+)
 
 
 class TokenFilterInAddresses(logging.Filter):

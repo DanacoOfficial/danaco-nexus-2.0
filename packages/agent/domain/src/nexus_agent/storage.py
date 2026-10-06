@@ -71,7 +71,9 @@ class FileStorage:
         target.parent.mkdir(parents=True, exist_ok=True)
         return target, relative
 
-    def save_stream(self, stream: BinaryIO, name: str, limit_bytes: int) -> tuple[uuid.UUID, str, int, str]:
+    def save_stream(
+        self, stream: BinaryIO, name: str, limit_bytes: int
+    ) -> tuple[uuid.UUID, str, int, str]:
         """Zapisuje strumień; zwraca identyfikator, ścieżkę względną, rozmiar i SHA-256.
 
         Przekroczenie ``limit_bytes`` usuwa częściowy plik i zgłasza ``ValueError``.

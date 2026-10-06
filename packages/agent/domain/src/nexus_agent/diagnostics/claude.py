@@ -41,9 +41,13 @@ def check_claude_cli(settings: Settings) -> list[Check]:
     for account in accounts:
         file = _token_file(profile, account)
         if cli_accounts.TOKEN_PATTERN.fullmatch(account.token):
-            results.append(Check(f"token {account.name}", True, f"{file} ({len(account.token)} znaków)"))
+            results.append(
+                Check(f"token {account.name}", True, f"{file} ({len(account.token)} znaków)")
+            )
         else:
-            detail = f"{file} – nieprawidłowy format (oczekiwano sk-ant-oat01-…); zapisz token ponownie"
+            detail = (
+                f"{file} – nieprawidłowy format (oczekiwano sk-ant-oat01-…); zapisz token ponownie"
+            )
             results.append(Check(f"token {account.name}", False, detail))
     return results
 
@@ -74,7 +78,9 @@ def check_mcp_server() -> Check:
         return Check("serwer MCP", False, f"{error.__class__.__name__}: {error}"[:300])
     missing = sorted(set(registry.agent_names()) - set(names))
     return Check(
-        "serwer MCP", not missing, f"{len(names)} narzędzi" + (f"; brak: {missing}" if missing else "")
+        "serwer MCP",
+        not missing,
+        f"{len(names)} narzędzi" + (f"; brak: {missing}" if missing else ""),
     )
 
 
@@ -94,7 +100,13 @@ def _check_account_online(settings: Settings, account: cli_accounts.Account) -> 
     name = f"claude online {account.name}"
     with tempfile.TemporaryDirectory() as directory:
         completed = diagnostics_check.run_program(
-            [settings.claude_bin, "-p", "Odpowiedz jednym słowem: OK", "--model", settings.claude_model]
+            [
+                settings.claude_bin,
+                "-p",
+                "Odpowiedz jednym słowem: OK",
+                "--model",
+                settings.claude_model,
+            ]
             + ["--output-format", "json", "--no-session-persistence", "--strict-mcp-config"]
             + [*WITHOUT_SETTINGS_FROM_FILE, "--allowed-tools", "ToolSearch"],
             timeout=180,
@@ -113,6 +125,8 @@ def _check_account_online(settings: Settings, account: cli_accounts.Account) -> 
         return Check(name, False, f"token działa, konto wyczerpało limit użycia {reason}".strip())
     if kind == cli_accounts.LOGIN:
         return Check(
-            name, False, f"token odrzucony — zapisz nowy: deploy/save-token.sh --account {account.name}"
+            name,
+            False,
+            f"token odrzucony — zapisz nowy: deploy/save-token.sh --account {account.name}",
         )
     return Check(name, False, friendly_error(text))

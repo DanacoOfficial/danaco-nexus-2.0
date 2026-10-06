@@ -1,4 +1,5 @@
-"""Uruchomienie programu w piaskownicy: katalog roboczy, środowisko, wykonanie i oznaczanie wyników."""
+"""Uruchomienie programu w piaskownicy: katalog roboczy, środowisko, wykonanie i
+oznaczanie wyników."""
 
 from __future__ import annotations
 
@@ -44,7 +45,8 @@ SHELL_BINARY = "/usr/bin/bash"
 REDIRECT = 'exec "$0" "$@" >"$HOME/output.log" 2>"$HOME/errors.log"'
 
 
-#: Środowisko systemu (``sandbox_environment.program_environment``): pełny PATH i położenia SDK. Proces
+#: Środowisko systemu (``sandbox_environment.program_environment``): pełny PATH i położenia SDK.
+#: Proces
 #: roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie m.in. pythona, javy, blendera
 #: i narzędzi Rusta, a ``rustup`` bez ``RUSTUP_HOME`` nie wybierał wersji.
 _system_environment = sandbox_environment.system_environment
@@ -140,16 +142,22 @@ def run_in_sandbox(
     home: Path,
     project: Path | None,
 ) -> ProgramRun:
-    """Uruchamia program w ``bwrap`` z siecią tylko przez pośrednika; wyjście trafia do plików w ``home``."""
+    """Uruchamia program w ``bwrap`` z siecią tylko przez pośrednika; wyjście trafia do plików w
+    ``home``."""
     command = args.command.strip()
     bwrap_binary = bwrap_runtime.find_bwrap()
     # Konto próbne bez trwałej pamięci budów: zależności w katalogu zadania.
-    memory = None if ctx.guest else sandbox_environment.build_memory(ctx.settings.cache_dir, ctx.owner_id)
+    memory = (
+        None
+        if ctx.guest
+        else sandbox_environment.build_memory(ctx.settings.cache_dir, ctx.owner_id)
+    )
     (home / ".bazelrc").write_text(sandbox_environment.bazelrc(memory), encoding="utf-8")
     extra = _program_variables(home, memory)
     # Gradle bierze przekaźnik sieci z gradle.properties (network_proxy.JAVA_PROPERTIES).
     sandbox_environment.gradle_settings(Path(extra["GRADLE_USER_HOME"]))
-    # Zapis Fluttera (blokada, katalogi robocze wtyczki Gradle) do katalogu zadania — bez kopii programu.
+    # Zapis Fluttera (blokada, katalogi robocze wtyczki Gradle) do katalogu zadania — bez kopii
+    # programu.
     copies = bwrap_overlay.sdk_write(home)
     # Sieć tylko przez pośrednika: adresy publiczne na dozwolonych portach tak, usługi i adresy
     # serwera nie — tą samą drogą, którą idą proces CLI agenta i terminal modułu Kod.
@@ -195,7 +203,12 @@ def run_in_sandbox(
 
 
 def mark_generated(
-    ctx: ToolContext, args: StartInput, program: str, run: ProgramRun, files: list[Path], directory: Path
+    ctx: ToolContext,
+    args: StartInput,
+    program: str,
+    run: ProgramRun,
+    files: list[Path],
+    directory: Path,
 ) -> list[Path]:
     """Obraz, wideo i dźwięk z programu generatywnego wracają ze znacznikiem pochodzenia IPTC.
 

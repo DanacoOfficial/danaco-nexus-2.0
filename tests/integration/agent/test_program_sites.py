@@ -7,7 +7,8 @@ from nexus_agent.tools.base import ToolError
 from support.harness import ToolHarness
 from support.programs import call, requires_sandbox
 
-# --- pliki strony i projekt modułu Kod ----------------------------------------------------------------
+# --- pliki strony i projekt modułu Kod
+# ----------------------------------------------------------------
 
 
 def _site(harness: ToolHarness) -> None:
@@ -22,7 +23,8 @@ def _site(harness: ToolHarness) -> None:
 
 @requires_sandbox
 def test_program_works_on_site_files_and_changes_return_to_draft(harness: ToolHarness) -> None:
-    """Zrzut, audyt i odchudzanie strony robi agent sam programami — szkic przychodzi jako strona/."""
+    """Zrzut, audyt i odchudzanie strony robi agent sam programami — szkic przychodzi
+    jako strona/."""
     from nexus_agent.creative.sites import site_store
 
     _site(harness)
@@ -33,7 +35,9 @@ def test_program_works_on_site_files_and_changes_return_to_draft(harness: ToolHa
         "echo 'nie permitted' > strona/program.exe; "
         "ls strona > raport.txt"
     )
-    result = call(harness, "run_program", command="bash", arguments=["-c", script], site="kawiarnia")
+    result = call(
+        harness, "run_program", command="bash", arguments=["-c", script], site="kawiarnia"
+    )
 
     # Do rozmowy wraca tylko raport — pliki strony poszły do szkicu, nie jako wyniki.
     assert [file.name for file in result.files] == ["raport.txt"], result.data["bledy"]
@@ -41,7 +45,9 @@ def test_program_works_on_site_files_and_changes_return_to_draft(harness: ToolHa
     assert changes["zmienione"] == ["index.html"]
     assert changes["nowe"] == ["css/nowy.css", "program.exe"]
     assert changes["usuniete"] == ["css/stary.css"]
-    assert [position["plik"] for position in changes["pominiete"]] == ["program.exe"], "filtr typów strony"
+    assert [position["plik"] for position in changes["pominiete"]] == ["program.exe"], (
+        "filtr typów strony"
+    )
     store = site_store(harness.settings)
     assert "Nowa" in store.read_text("kawiarnia", "index.html")
     assert {file["path"] for file in store.list_files("kawiarnia")} == {
@@ -51,7 +57,9 @@ def test_program_works_on_site_files_and_changes_return_to_draft(harness: ToolHa
     }
     # Wersja sprzed zmian: jedno przywrócenie cofa całą pracę programu.
     version = changes["wersja_przed"]
-    assert version and any(position["id"] == version for position in store.meta("kawiarnia")["versions"])
+    assert version and any(
+        position["id"] == version for position in store.meta("kawiarnia")["versions"]
+    )
     store.restore("kawiarnia", version)
     assert "Stara" in store.read_text("kawiarnia", "index.html")
 
@@ -85,7 +93,8 @@ def test_code_module_project_is_read_only(harness: ToolHarness) -> None:
     project.mkdir(parents=True)
     (project / "app.py").write_text("print('sklep')\n", encoding="utf-8")
     script = (
-        "cat projekt/app.py > odczyt.txt; echo zmiana > projekt/app.py 2>/dev/null; echo kod=$? > zapis.txt"
+        "cat projekt/app.py > odczyt.txt; echo zmiana > projekt/app.py 2>/dev/null; echo kod=$? > "
+        "zapis.txt"
     )
     result = call(harness, "run_program", command="bash", arguments=["-c", script], project="sklep")
     names = sorted(file.name for file in result.files)

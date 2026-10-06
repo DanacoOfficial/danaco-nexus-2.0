@@ -46,7 +46,8 @@ class MagickInput(ToolInput):
 
 @registry.register(
     "imagemagick",
-    """Wykonuje na obrazie obróbkę, której nie obejmuje żadne inne narzędzie: przycięcie, obramowanie,
+    """Wykonuje na obrazie obróbkę, której nie obejmuje żadne inne narzędzie: przycięcie, \
+    obramowanie,
 sepię, zmianę rozmiaru, korektę barw.
 Operacje wykonuje ImageMagick (magick); dozwolone są tylko bezpieczne operatory, a ścieżki
 dodawane są automatycznie.""",
@@ -79,9 +80,15 @@ def run_imagemagick(ctx: ToolContext, args: MagickInput) -> ToolResult:
 
 class ConvertImageInput(ToolInput):
     file_ids: list[str] = Field(min_length=1, max_length=200, description="Obrazy do konwersji.")
-    target_format: Literal["jpg", "png", "webp", "tiff", "pdf", "bmp"] = Field(description="Format docelowy.")
-    combine_into_one_pdf: bool = Field(False, description="Przy PDF: połącz wszystkie obrazy w jeden plik.")
-    max_side: int | None = Field(None, ge=64, le=20000, description="Opcjonalne zmniejszenie dłuższego boku.")
+    target_format: Literal["jpg", "png", "webp", "tiff", "pdf", "bmp"] = Field(
+        description="Format docelowy."
+    )
+    combine_into_one_pdf: bool = Field(
+        False, description="Przy PDF: połącz wszystkie obrazy w jeden plik."
+    )
+    max_side: int | None = Field(
+        None, ge=64, le=20000, description="Opcjonalne zmniejszenie dłuższego boku."
+    )
     quality: int = Field(90, ge=40, le=100, description="Jakość JPEG/WEBP.")
 
 
@@ -120,4 +127,6 @@ def convert_images(ctx: ToolContext, args: ConvertImageInput) -> ToolResult:
                 params["resolution"] = 150.0
             image.save(target, **params)
             outputs.append(OutputFile(target, target.name, f"Konwersja {name}"))
-    return ToolResult({"outputs": [f.name for f in outputs]}, f"Skonwertowano: {len(outputs)}", files=outputs)
+    return ToolResult(
+        {"outputs": [f.name for f in outputs]}, f"Skonwertowano: {len(outputs)}", files=outputs
+    )

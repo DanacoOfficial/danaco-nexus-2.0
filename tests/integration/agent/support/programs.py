@@ -1,4 +1,5 @@
-"""Wspólne dla testów programów serwera: wywołanie narzędzia po nazwie i pominięcie bez ``bwrap``."""
+"""Wspólne dla testów programów serwera: wywołanie narzędzia po nazwie i pominięcie
+bez ``bwrap``."""
 
 from __future__ import annotations
 
@@ -8,7 +9,9 @@ from nexus_agent.tools.base import registry
 
 from support.harness import ToolHarness
 
-requires_sandbox = pytest.mark.skipif(not bwrap_runtime.available(), reason="Brak działającego bwrap")
+requires_sandbox = pytest.mark.skipif(
+    not bwrap_runtime.available(), reason="Brak działającego bwrap"
+)
 
 
 def call(harness: ToolHarness, name: str, /, **arguments: object):  # type: ignore[no-untyped-def]

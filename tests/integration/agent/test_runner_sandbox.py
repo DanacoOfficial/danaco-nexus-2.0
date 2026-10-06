@@ -23,7 +23,9 @@ from sqlalchemy import update
 from support.credit_ledger import InMemoryCreditLedger
 from support.run_setup import calls, events, prepare
 
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX"
+)
 
 
 def metered(settings: Settings, ledger: InMemoryCreditLedger) -> AccountServices:
@@ -41,7 +43,9 @@ def test_cli_command_is_wrapped_in_sandbox(tmp_path: Path) -> None:
         pytest.skip("bwrap niedostępny")
     project = tmp_path / "projekt"
     project.mkdir()
-    wrapped = bwrap.command(bwrap_runtime.find_bwrap(), ["claude", "-p"], cwd=project, write=(project,))
+    wrapped = bwrap.command(
+        bwrap_runtime.find_bwrap(), ["claude", "-p"], cwd=project, write=(project,)
+    )
     assert wrapped[0].endswith("bwrap")
     assert wrapped[-2:] == ["claude", "-p"]
     assert "--unshare-all" in wrapped
@@ -54,12 +58,15 @@ def test_sandbox_has_no_host_network_by_default(tmp_path: Path) -> None:
 
     default = bwrap.command("bwrap", ["claude", "-p"], cwd=tmp_path, write=(tmp_path,))
     assert "--unshare-all" in default and "--share-net" not in default
-    fallback = bwrap.command("bwrap", ["claude", "-p"], cwd=tmp_path, write=(tmp_path,), network=True)
+    fallback = bwrap.command(
+        "bwrap", ["claude", "-p"], cwd=tmp_path, write=(tmp_path,), network=True
+    )
     assert "--share-net" in fallback
 
 
 def test_link_gives_process_proxy_instead_of_host_network(tmp_path: Path) -> None:
-    """Jedna droga dla CLI, terminala Kod i run_program: katalog łącza, zmienne proxy, przekaźnik."""
+    """Jedna droga dla CLI, terminala Kod i run_program: katalog łącza, zmienne
+    proxy, przekaźnik."""
     from nexus_agent.sandbox import bwrap, bwrap_constants, network_proxy
 
     with network_proxy.Join() as join:
@@ -72,9 +79,13 @@ def test_link_gives_process_proxy_instead_of_host_network(tmp_path: Path) -> Non
             proxy=join,
         )
         with pytest.raises(ValueError, match="wykluczają"):
-            bwrap.command("bwrap", ["true"], cwd=tmp_path, write=(tmp_path,), network=True, proxy=join)
+            bwrap.command(
+                "bwrap", ["true"], cwd=tmp_path, write=(tmp_path,), network=True, proxy=join
+            )
     assert "--share-net" not in wrapped
-    variables = {wrapped[i + 1]: wrapped[i + 2] for i, part in enumerate(wrapped) if part == "--setenv"}
+    variables = {
+        wrapped[i + 1]: wrapped[i + 2] for i, part in enumerate(wrapped) if part == "--setenv"
+    }
     assert variables["HTTPS_PROXY"] == variables["HTTP_PROXY"] == "http://127.0.0.1:3128", (
         "przekaźnik wygrywa"
     )
@@ -121,7 +132,8 @@ def bwrap_not_works(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator
     directory.mkdir()
     stub = directory / "bwrap"
     stub.write_text(
-        "#!/bin/sh\necho 'bwrap: setting up uid map: Permission denied' >&2\nexit 1\n", encoding="utf-8"
+        "#!/bin/sh\necho 'bwrap: setting up uid map: Permission denied' >&2\nexit 1\n",
+        encoding="utf-8",
     )
     stub.chmod(stub.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setenv("PATH", f"{directory}{os.pathsep}{os.environ.get('PATH', os.defpath)}")
@@ -153,7 +165,9 @@ async def test_broken_bwrap_customer_account_refuses_work(
     """
     from nexus_agent.engine.run_errors import MissingSandbox
 
-    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     settings = settings.model_copy(update={"sandbox_enabled": True})
     assert bwrap_runtime.find_bwrap() == str(bwrap_not_works)
     assert bwrap_runtime.available() is False
@@ -182,7 +196,9 @@ async def test_broken_bwrap_installation_owner_works_as_before(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_not_works: Path
 ) -> None:
     """Właściciel instalacji ma dostęp do serwera tak czy inaczej — jak w terminalu modułu Kod."""
-    settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     settings = settings.model_copy(update={"sandbox_enabled": True})
 
     await AgentRunner(settings, database).execute(run_id)
@@ -203,7 +219,9 @@ async def test_disabled_sandbox_customer_account_refuses_work(
     """
     from nexus_agent.engine.run_errors import MissingSandbox
 
-    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     assert settings.sandbox_enabled is False
     await client_account(database, conversation_id)
 

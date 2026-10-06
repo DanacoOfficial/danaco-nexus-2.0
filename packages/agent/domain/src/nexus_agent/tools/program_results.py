@@ -64,7 +64,9 @@ def _regular_files(directory: Path) -> list[Path]:
     return sorted(files)
 
 
-def _results(directory: Path, before: dict[str, tuple[int, int]], patterns: list[str]) -> list[Path]:
+def _results(
+    directory: Path, before: dict[str, tuple[int, int]], patterns: list[str]
+) -> list[Path]:
     """Pliki nowe i zmienione przez program, zawężone wzorcami.
 
     Pliki strony (``strona/``) wracają do szkicu strony, a nie do rozmowy; projekt modułu Kod

@@ -24,7 +24,8 @@ SAMPLE_TEXT = (
 )
 FONT_FILE = str(find_text_layer_font())
 HAS_TESSERACT = (
-    shutil.which("tesseract") is not None or Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe").is_file()
+    shutil.which("tesseract") is not None
+    or Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe").is_file()
 )
 
 requires_tesseract = pytest.mark.skipif(not HAS_TESSERACT, reason="Brak programu Tesseract")
@@ -43,7 +44,9 @@ def character_error_rate(expected: str, actual: str) -> float:
     for i, char_a in enumerate(a, 1):
         current = [i]
         for j, char_b in enumerate(b, 1):
-            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (char_a != char_b)))
+            current.append(
+                min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (char_a != char_b))
+            )
         previous = current
     return previous[-1] / max(len(a), 1)
 

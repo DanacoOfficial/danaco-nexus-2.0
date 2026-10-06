@@ -33,12 +33,20 @@ from nexus_agent.tools.research_support import (
 
 
 class KnowledgeSaveInput(ToolInput):
-    url: str = Field("", max_length=2000, description="Adres źródła; bez treści strona zostanie pobrana.")
+    url: str = Field(
+        "", max_length=2000, description="Adres źródła; bez treści strona zostanie pobrana."
+    )
     title: str = Field("", max_length=500, description="Tytuł (domyślnie z pobranej strony).")
-    content: str = Field("", max_length=500_000, description="Treść do zapisania (gdy nie pobierać strony).")
+    content: str = Field(
+        "", max_length=500_000, description="Treść do zapisania (gdy nie pobierać strony)."
+    )
     kind: Literal["strona", "praca", "tekst"] = Field("strona", description="Rodzaj źródła.")
-    collection: str = Field("", max_length=120, description="Id albo nazwa kolekcji (brak = „Ogólne”).")
-    authors: list[str] = Field(default_factory=list, max_length=50, description="Autorzy (dla prac).")
+    collection: str = Field(
+        "", max_length=120, description="Id albo nazwa kolekcji (brak = „Ogólne”)."
+    )
+    authors: list[str] = Field(
+        default_factory=list, max_length=50, description="Autorzy (dla prac)."
+    )
     doi: str = Field("", max_length=200, description="DOI pracy.")
     year: int | None = Field(None, description="Rok publikacji.")
     citation: str = Field("", max_length=2000, description="Cytowanie (np. APA).")
@@ -95,10 +103,18 @@ def knowledge_save(ctx: ToolContext, args: KnowledgeSaveInput) -> ToolResult:
     knowledge = knowledge_base(ctx)
 
     async def action(database: Database) -> dict[str, Any]:
-        collection = await store.resolve_collection(database, args.collection or None, owner=ctx.owner_id)
+        collection = await store.resolve_collection(
+            database, args.collection or None, owner=ctx.owner_id
+        )
         assert collection is not None
         record, created = await store.save_source(
-            database, collection, kind=args.kind, title=title, content=content, url=args.url, meta=meta
+            database,
+            collection,
+            kind=args.kind,
+            title=title,
+            content=content,
+            url=args.url,
+            meta=meta,
         )
         error = await store.index_entry(database, knowledge, KnowledgeSource, record.id)
         result = {
@@ -114,7 +130,11 @@ def knowledge_save(ctx: ToolContext, args: KnowledgeSaveInput) -> ToolResult:
             result["index_error"] = error
         if args.note:
             note = await store.save_note(
-                database, collection, title=f"Notatka: {record.title}", content=args.note, source_id=record.id
+                database,
+                collection,
+                title=f"Notatka: {record.title}",
+                content=args.note,
+                source_id=record.id,
             )
             await store.index_entry(database, knowledge, KnowledgeNote, note.id)
             result["note_id"] = str(note.id)
@@ -123,11 +143,15 @@ def knowledge_save(ctx: ToolContext, args: KnowledgeSaveInput) -> ToolResult:
     ctx.progress("Zapis w bazie wiedzy")
     result = with_database(ctx, action)
     verb = "Zapisano" if result["created"] else "Zaktualizowano"
-    return ToolResult(result, f"{verb} w bazie wiedzy: {result['title'][:80]} ({result['collection']})")
+    return ToolResult(
+        result, f"{verb} w bazie wiedzy: {result['title'][:80]} ({result['collection']})"
+    )
 
 
 class KnowledgeNotesInput(ToolInput):
-    action: Literal["add", "list"] = Field("list", description="add – nowa notatka, list – przegląd notatek.")
+    action: Literal["add", "list"] = Field(
+        "list", description="add – nowa notatka, list – przegląd notatek."
+    )
     collection: str = Field("", max_length=120, description="Id albo nazwa kolekcji.")
     title: str = Field("", max_length=300, description="Tytuł notatki (add).")
     content: str = Field("", max_length=100_000, description="Treść notatki w Markdown (add).")
@@ -153,9 +177,14 @@ def _add_note(ctx: ToolContext, args: KnowledgeNotesInput) -> ToolResult:
     async def add(database: Database) -> dict[str, Any]:
         if source_id is not None:
             async with database.session() as session:
-                if await account_entry(session, KnowledgeSource, str(source_id), ctx.owner_id) is None:
+                if (
+                    await account_entry(session, KnowledgeSource, str(source_id), ctx.owner_id)
+                    is None
+                ):
                     raise ToolError(f"Nie znaleziono źródła {args.source_id}.")
-        collection = await store.resolve_collection(database, args.collection or None, owner=ctx.owner_id)
+        collection = await store.resolve_collection(
+            database, args.collection or None, owner=ctx.owner_id
+        )
         assert collection is not None
         note = await store.save_note(
             database, collection, title=args.title, content=args.content, source_id=source_id
@@ -232,7 +261,8 @@ class KnowledgeReadInput(ToolInput):
 
 @registry.register(
     "knowledge_read",
-    """Otwiera to, co leży w bazie wiedzy: zapisane źródło, notatkę, spis kolekcji albo jej zawartość.
+    """Otwiera to, co leży w bazie wiedzy: zapisane źródło, notatkę, spis kolekcji albo jej \
+    zawartość.
 Z source_id wraca treść źródła (długie czytaj częściami: offset/next_offset), z note_id —
 notatka, z collection — spis źródeł i notatek kolekcji, bez parametrów — lista kolekcji.""",
     KnowledgeReadInput,
@@ -256,7 +286,9 @@ async def _read_source(
     return data, f"Źródło: {source.title[:80]}"
 
 
-async def _read_collection(database: Database, ctx: ToolContext, name: str) -> tuple[dict[str, Any], str]:
+async def _read_collection(
+    database: Database, ctx: ToolContext, name: str
+) -> tuple[dict[str, Any], str]:
     """Spis źródeł i notatek jednej kolekcji."""
     collection = await store.resolve_collection(database, name, create=False, owner=ctx.owner_id)
     if collection is None:
@@ -281,7 +313,8 @@ async def _read_collection(database: Database, ctx: ToolContext, name: str) -> t
     data = store.collection_payload(collection, len(sources), len(notes))
     data["source_list"] = [store.source_payload(source) for source in sources]
     data["note_list"] = [
-        {"id": str(note.id), "title": note.title, "excerpt": store.excerpt(note.content)} for note in notes
+        {"id": str(note.id), "title": note.title, "excerpt": store.excerpt(note.content)}
+        for note in notes
     ]
     return data, f"Kolekcja {collection.name}: {len(sources)} źródeł, {len(notes)} notatek"
 

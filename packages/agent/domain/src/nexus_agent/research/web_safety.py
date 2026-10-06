@@ -1,4 +1,5 @@
-"""Bezpieczne pobieranie stron: kontrola adresów, rozwiązywanie nazw i klient HTTP odporny na SSRF."""
+"""Bezpieczne pobieranie stron: kontrola adresów, rozwiązywanie nazw i klient HTTP
+odporny na SSRF."""
 
 from __future__ import annotations
 
@@ -74,7 +75,8 @@ def _public_addresses(host: str, port: int, resolve: Resolver) -> list[str]:
     blocked = [address for address in addresses if not is_public_ip(address)]
     if blocked:
         raise BlockedAddressError(
-            f"Adres {host} wskazuje sieć prywatną lub lokalną ({blocked[0]}) – pobieranie zablokowane."
+            f"Adres {host} wskazuje sieć prywatną lub lokalną ({blocked[0]}) – pobieranie "
+            f"zablokowane."
         )
     return addresses
 
@@ -93,7 +95,9 @@ def check_url(url: str, resolve: Resolver = system_resolve) -> str:
         raise BlockedAddressError("Adresy z danymi logowania są niedozwolone.")
     if not parts.hostname:
         raise BlockedAddressError("Adres nie zawiera nazwy serwera.")
-    _public_addresses(parts.hostname, port or (443 if parts.scheme.lower() == "https" else 80), resolve)
+    _public_addresses(
+        parts.hostname, port or (443 if parts.scheme.lower() == "https" else 80), resolve
+    )
     return url
 
 

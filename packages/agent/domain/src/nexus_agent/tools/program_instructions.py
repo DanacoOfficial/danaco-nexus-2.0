@@ -28,7 +28,9 @@ FILE_NAME = re.compile(r"^[\w\-. ]{1,100}$")
 def _without_diacritics(text: str) -> str:
     """Tekst bez polskich znaków i wielkich liter — katalog serwera pisany jest bez ogonków."""
     text = text.lower().replace("ł", "l")
-    return "".join(char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char))
+    return "".join(
+        char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char)
+    )
 
 
 def _core(word: str) -> str:
@@ -44,13 +46,15 @@ class ListInput(ToolInput):
     area: str = Field(
         "",
         max_length=40,
-        description="Dziedzina do otwarcia (klucz z drzewa dziedzin, np. dzwiek, wideo, dokumenty): "
+        description="Dziedzina do otwarcia (klucz z drzewa dziedzin, np. dzwiek, wideo, \
+dokumenty): "
         "wszystkie jej programy z krótkim opisem. Puste razem z szukaj — drzewo dziedzin.",
     )
     search: str = Field(
         "",
         max_length=120,
-        description="Nazwa programu albo zadanie, np. 'nuty', 'midi', 'raw', 'hdr', 'pdf', 'cad', 'napisy' — "
+        description="Nazwa programu albo zadanie, np. 'nuty', 'midi', 'raw', 'hdr', 'pdf', 'cad', \
+'napisy' — "
         "programy z krótkim opisem i dziedziną.",
     )
     limit: int = Field(25, ge=1, le=80, description="Ile pozycji zwrócić przy szukaniu.")
@@ -62,7 +66,8 @@ def _position(entry: dict[str, Any]) -> dict[str, str]:
 
 @registry.register(
     "server_programs",
-    """Katalog programów serwera – ponad 500 pozycji w dziedzinach: grafika i zdjęcia, dźwięk i muzyka,
+    """Katalog programów serwera – ponad 500 pozycji w dziedzinach: grafika i zdjęcia, dźwięk i \
+    muzyka,
 nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Z polem dziedzina otwiera dziedzinę:
 wszystkie jej programy z krótkim opisem. Z polem szukaj wyszukuje programy po nazwie albo zadaniu
 we wszystkich dziedzinach. Bez pól podaje drzewo dziedzin z opisem zawartości. Opis szczegółowy
@@ -73,7 +78,11 @@ w zadaniu.""",
 def server_programs(ctx: ToolContext, args: ListInput) -> ToolResult:
     try:
         areas = program_catalog.areas()
-        entries = [w for w in program_catalog.directory_entries() if program_catalog.visible(w["polecenie"])]
+        entries = [
+            w
+            for w in program_catalog.directory_entries()
+            if program_catalog.visible(w["polecenie"])
+        ]
     except FileNotFoundError as error:
         raise ToolError("Katalog programów serwera jest niedostępny.") from error
     area = args.area.strip().lower()
@@ -81,16 +90,30 @@ def server_programs(ctx: ToolContext, args: ListInput) -> ToolResult:
         if area not in areas:
             raise ToolError(f"Nie ma dziedziny „{args.area}”. Dziedziny: {', '.join(areas)}.")
         description, _count = areas[area]
-        programs = [{"program": name, "opis": short} for name, short in program_catalog.areas_programs(area)]
+        programs = [
+            {"program": name, "opis": short} for name, short in program_catalog.areas_programs(area)
+        ]
         return ToolResult(
-            {"dziedzina": area, "opis": description, "programow": len(programs), "programy": programs},
+            {
+                "dziedzina": area,
+                "opis": description,
+                "programow": len(programs),
+                "programy": programs,
+            },
             f"Dziedzina {area}: {len(programs)} programów",
         )
     phrase = _without_diacritics(args.search.strip())
     if not phrase:
-        tree = {key: {"opis": description, "programow": count} for key, (description, count) in areas.items()}
+        tree = {
+            key: {"opis": description, "programow": count}
+            for key, (description, count) in areas.items()
+        }
         return ToolResult(
-            {"programow": len(entries), "dziedziny": tree, "wskazowka": "Otwórz dziedzinę polem dziedzina."},
+            {
+                "programow": len(entries),
+                "dziedziny": tree,
+                "wskazowka": "Otwórz dziedzinę polem dziedzina.",
+            },
             f"Programy serwera: {len(entries)} w {len(tree)} dziedzinach",
         )
 
@@ -107,11 +130,15 @@ def server_programs(ctx: ToolContext, args: ListInput) -> ToolResult:
                 ]
             )
         )
-        points = 10 * (name == phrase) + sum(3 * (core in name) + (core in content) for core in cores)
+        points = 10 * (name == phrase) + sum(
+            3 * (core in name) + (core in content) for core in cores
+        )
         if points:
             hits.append((points, entry))
     hits.sort(key=lambda para: (-para[0], para[1]["polecenie"].lower()))
-    result = [{**_position(entry), "dziedzina": entry["dzial"]} for _points, entry in hits[: args.limit]]
+    result = [
+        {**_position(entry), "dziedzina": entry["dzial"]} for _points, entry in hits[: args.limit]
+    ]
     return ToolResult(
         {"szukaj": args.search, "znalezione": len(hits), "programy": result},
         f"Programy serwera: „{args.search}” — {len(hits)} pozycji",
@@ -133,23 +160,30 @@ class InstructionsInput(ToolInput):
     name: str = Field(
         min_length=1,
         max_length=100,
-        description="Nazwa programu z dziedziny (np. magick, darktable-cli, sox) albo id instrukcji "
+        description="Nazwa programu z dziedziny (np. magick, darktable-cli, sox) albo id \
+instrukcji "
         "wspólnej kilku programów (pole `instrukcja` w odpowiedzi, np. postgresql).",
     )
     file: str = Field(
         "",
         max_length=160,
-        description="Plik dodatkowy instrukcji z listy `dodatkowe` (np. references/opcje.md). Puste — główna "
+        description="Plik dodatkowy instrukcji z listy `dodatkowe` (np. references/opcje.md). \
+Puste — główna "
         "instrukcja (SKILL.md).",
     )
     od: int = Field(
-        0, ge=0, le=10_000_000, description="Od którego znaku czytać (dalszy ciąg długiej instrukcji)."
+        0,
+        ge=0,
+        le=10_000_000,
+        description="Od którego znaku czytać (dalszy ciąg długiej instrukcji).",
     )
 
 
 def _hidden_instructions(instructions: program_catalog.Skills) -> set[str]:
     """Id instrukcji programów ukrytych przed agentem (silnik agenta, kosz, serwer poczty)."""
-    return {program_catalog.commands_key(name) for name in program_catalog.HIDDEN} | instructions.hidden
+    return {
+        program_catalog.commands_key(name) for name in program_catalog.HIDDEN
+    } | instructions.hidden
 
 
 def _visible_commands(instructions: program_catalog.Skills) -> list[str]:
@@ -178,7 +212,8 @@ def _instructions_directory(instructions: program_catalog.Skills, name: str) -> 
             + " Nazwy programów podaje server_programs (otwarta dziedzina albo szukaj)."
         )
     directory = instructions.directory / id_
-    # Katalog skilla będący dowiązaniem nie może prowadzić poza katalog skilli (także id z indeks.json).
+    # Katalog skilla będący dowiązaniem nie może prowadzić poza katalog skilli (także id z
+    # indeks.json).
     if not directory.resolve().is_relative_to(instructions.directory.resolve()):
         raise ToolError(f"Nie ma instrukcji programu „{name}”.")
     return id_, directory
@@ -195,22 +230,28 @@ def _instructions_file(directory: Path, id_: str, file: str) -> Path:
         parts = file.split("/")
         if "\\" in file or file.startswith("/") or any(part in ("", ".", "..") for part in parts):
             raise ToolError(
-                "Plik instrukcji podaj ścieżką względną z listy `dodatkowe`, np. references/opcje.md."
+                "Plik instrukcji podaj ścieżką względną z listy `dodatkowe`, np. "
+                "references/opcje.md."
             )
         if not file.lower().endswith(".md"):
-            raise ToolError("Instrukcja udostępnia tylko pliki .md — skrypty uruchamiasz przez run_program.")
+            raise ToolError(
+                "Instrukcja udostępnia tylko pliki .md — skrypty uruchamiasz przez run_program."
+            )
         path = directory / file
         if len(parts) == 1 and not path.is_file():
             path = directory / "references" / file
     root = directory.resolve()
     real = path.resolve()
     if not real.is_relative_to(root) or not real.is_file() or real.suffix.lower() != ".md":
-        raise ToolError(f"Nie ma pliku {file} w instrukcji {id_} — dostępne pliki podaje pole `dodatkowe`.")
+        raise ToolError(
+            f"Nie ma pliku {file} w instrukcji {id_} — dostępne pliki podaje pole `dodatkowe`."
+        )
     return real
 
 
 def _skill_files(directory: Path, pattern: str) -> list[str]:
-    """Pliki skilla (ścieżki względne) bez ukrytych i bez próbek autora, najwyżej ``MAX_DODATKOWYCH``."""
+    """Pliki skilla (ścieżki względne) bez ukrytych i bez próbek autora, najwyżej
+    ``MAX_DODATKOWYCH``."""
     root = directory.resolve()
     files = []
     for path in sorted(directory.rglob(pattern)):
@@ -229,7 +270,8 @@ CALL_FIELDS = ("wywolanie", "wejscie", "wyjscie", "zaleznosci", "aliasy")
 
 
 def _program_entry(name: str) -> dict[str, Any] | None:
-    """Wpis programu z wykazów agenta po nazwie, aliasie albo zapisie nazwy (``klucz_polecenia``)."""
+    """Wpis programu z wykazów agenta po nazwie, aliasie albo zapisie nazwy
+    (``klucz_polecenia``)."""
     programs = program_catalog.agent_programs()
     if name in programs:
         return programs[name]
@@ -249,11 +291,15 @@ def _detailed_description(entry: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
-def _find_skill(instructions: Any, name: str, entry: dict[str, Any] | None) -> tuple[str, Path] | None:
+def _find_skill(
+    instructions: Any, name: str, entry: dict[str, Any] | None
+) -> tuple[str, Path] | None:
     """Katalog instrukcji programu: po nazwie albo po instrukcji wskazanej w rejestrze."""
     if instructions is None:
         return None
-    candidates = [name] + ([str(entry["skill"])] if entry is not None and entry.get("skill") else [])
+    candidates = [name] + (
+        [str(entry["skill"])] if entry is not None and entry.get("skill") else []
+    )
     for candidate in candidates:
         try:
             return _instructions_directory(instructions, candidate)
@@ -297,10 +343,9 @@ def program_instrukcja(ctx: ToolContext, args: InstructionsInput) -> ToolResult:
         if ctx is not None:
             mark_described(ctx.run_id, entry["polecenie"])
     elif entry is None:
-        data["uwaga"] = (
-            "To instrukcja wspólna kilku programów. Opis programu, którego chcesz użyć, pobierz po jego "
-            "nazwie — run_program wymaga go przed pierwszym użyciem programu w zadaniu."
-        )
+        data["uwaga"] = "To instrukcja wspólna kilku programów. Opis programu, którego chcesz \
+użyć, pobierz \
+po jego nazwie — run_program wymaga go przed pierwszym użyciem programu w zadaniu."
     if skill is None:
         if entry is None:
             raise ToolError(f"Nie ma instrukcji programu „{name}”.")

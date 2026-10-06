@@ -44,7 +44,9 @@ def test_repository_clone_in_sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyP
     project = tmp_path / "biblioteka"
     project.mkdir()
 
-    command, env, link = project_sandbox_command(settings, project, CLONE_ARGUMENTS, extra_env=GIT_ENV)
+    command, env, link = project_sandbox_command(
+        settings, project, CLONE_ARGUMENTS, extra_env=GIT_ENV
+    )
     try:
         if link is not None:
             link.open_()

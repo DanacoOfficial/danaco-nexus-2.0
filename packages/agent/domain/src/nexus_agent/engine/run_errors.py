@@ -64,7 +64,8 @@ class RunOptions:
     #: Katalog ``.git`` projektu, gdy sesja pracuje w osobnym drzewie roboczym (``git worktree``):
     #: drzewo trzyma w nim tylko wskaźnik, a obiekty i gałęzie leżą w repozytorium projektu.
     project_git: Path | None = None
-    #: Konto próbne (gość) — ustalone raz na przebieg; steruje podpowiedzią systemową i serwerem MCP.
+    #: Konto próbne (gość) — ustalone raz na przebieg; steruje podpowiedzią systemową i serwerem
+    #: MCP.
     guest: bool = False
 
 

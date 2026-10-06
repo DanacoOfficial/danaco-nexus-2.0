@@ -24,7 +24,16 @@ from nexus_agent.tools.base import (
 
 #: Katalogi pomijane przy przesyłaniu projektu (zależności i pamięci podręczne — maszyna pobiera
 #: własne, a ich kopia byłaby dla innego systemu).
-SKIPPED = (".git", "node_modules", ".venv", "venv", "__pycache__", ".dart_tool", ".gradle", ".pnpm-store")
+SKIPPED = (
+    ".git",
+    "node_modules",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".dart_tool",
+    ".gradle",
+    ".pnpm-store",
+)
 
 
 MAX_PROJECT_B = 2 * 1024**3
@@ -55,7 +64,9 @@ class _Connection:
     def __init__(self, ctx: ToolContext) -> None:
         path = ctx.settings.environments_socket
         if not path:
-            raise MachineEnvironmentError("Strefy środowisk są wyłączone w konfiguracji tej instalacji.")
+            raise MachineEnvironmentError(
+                "Strefy środowisk są wyłączone w konfiguracji tej instalacji."
+            )
         self.ctx = ctx
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.sock.settimeout(CONNECTION_TIME_S)
@@ -64,7 +75,8 @@ class _Connection:
         except OSError as error:
             self.sock.close()
             raise MachineEnvironmentError(
-                "Usługa stref środowisk nie odpowiada — powiedz użytkownikowi, że maszyny (Windows, Android, "
+                "Usługa stref środowisk nie odpowiada — powiedz użytkownikowi, że maszyny \
+(Windows, Android, "
                 "Linux) są chwilowo niedostępne po stronie serwera (to awaria, a nie brak Windows)."
             ) from error
         self.sock.setblocking(False)
@@ -95,7 +107,9 @@ class _Connection:
             if ready:
                 data = self.sock.recv(1024 * 1024)
                 if not data:
-                    raise MachineEnvironmentError("Usługa stref zamknęła połączenie przed końcem odpowiedzi.")
+                    raise MachineEnvironmentError(
+                        "Usługa stref zamknęła połączenie przed końcem odpowiedzi."
+                    )
                 return data
 
     def _row(self) -> dict[str, Any]:
@@ -130,11 +144,14 @@ class _Connection:
                         self.ctx.progress(last[0][:200])
                 elif type_ == "dane":
                     self._data(
-                        int(ramka.get("rozmiar", 0)), data_target if data_target is not None else io.BytesIO()
+                        int(ramka.get("rozmiar", 0)),
+                        data_target if data_target is not None else io.BytesIO(),
                     )
                 elif type_ == "koniec":
                     if not ramka.get("ok"):
-                        raise MachineEnvironmentError(str(ramka.get("blad") or "odmowa usługi stref"))
+                        raise MachineEnvironmentError(
+                            str(ramka.get("blad") or "odmowa usługi stref")
+                        )
                     result = ramka.get("wynik")
                     return result if isinstance(result, dict) else {"wynik": result}
         finally:
@@ -168,11 +185,14 @@ def project_directory(ctx: ToolContext, name: str) -> Path:
     session = os.environ.get(PROJECT_DIRECTORY_VARIABLE, "")
     if session and Path(session).is_dir():
         return Path(session)
-    raise ToolError("Podaj `projekt` — nazwę projektu z modułu Kod (poza sesją Kod projekt nie jest znany).")
+    raise ToolError(
+        "Podaj `projekt` — nazwę projektu z modułu Kod (poza sesją Kod projekt nie jest znany)."
+    )
 
 
 def pack_project(directory: Path, archive: Path) -> tuple[int, int]:
-    """Zwykłe pliki projektu do tar.gz: bez dowiązań, bez katalogów zależności i bez wyników stref."""
+    """Zwykłe pliki projektu do tar.gz: bez dowiązań, bez katalogów zależności i bez
+    wyników stref."""
     file_count = byte = 0
     with tarfile.open(archive, "w:gz", compresslevel=3) as tar:
         for root, directories, names in os.walk(directory, followlinks=False):
@@ -192,7 +212,9 @@ def pack_project(directory: Path, archive: Path) -> tuple[int, int]:
                     continue
                 byte += description.st_size
                 if byte > MAX_PROJECT_B:
-                    raise ToolError("Projekt przekracza 2 GB (bez zależności) — maszyna przyjmuje mniejsze.")
+                    raise ToolError(
+                        "Projekt przekracza 2 GB (bez zależności) — maszyna przyjmuje mniejsze."
+                    )
                 file_count += 1
                 info = tar.gettarinfo(full, arcname=os.path.relpath(full, directory))
                 info.uid = info.gid = 0
@@ -204,7 +226,11 @@ def pack_project(directory: Path, archive: Path) -> tuple[int, int]:
 
 def _relative(name: str) -> PurePosixPath:
     parts = [c for c in name.replace("\\", "/").split("/") if c not in ("", ".")]
-    if not parts or name.startswith("/") or any(c == ".." or FORBIDDEN_CHARS.search(c) for c in parts):
+    if (
+        not parts
+        or name.startswith("/")
+        or any(c == ".." or FORBIDDEN_CHARS.search(c) for c in parts)
+    ):
         raise ToolError(f"Archiwum wyników zawiera niedozwoloną ścieżkę: {name!r}")
     return PurePosixPath(*parts)
 
@@ -222,7 +248,9 @@ def extract_results(archive: Path, target: Path) -> list[str]:
         for segment in segments:
             relative = _relative(segment.name)
             if not (segment.isfile() or segment.isdir()):
-                raise ToolError(f"Archiwum wyników zawiera dowiązanie albo plik specjalny: {segment.name!r}")
+                raise ToolError(
+                    f"Archiwum wyników zawiera dowiązanie albo plik specjalny: {segment.name!r}"
+                )
             destination = target.joinpath(*relative.parts)
             current = target
             for part in relative.parts[:-1]:
@@ -242,7 +270,9 @@ def extract_results(archive: Path, target: Path) -> list[str]:
             source = tar.extractfile(segment)
             if source is None:
                 continue
-            descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o664)
+            descriptor = os.open(
+                destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o664
+            )
             with os.fdopen(descriptor, "wb") as file:
                 while portion := source.read(1024 * 1024):
                     file.write(portion)
@@ -251,7 +281,8 @@ def extract_results(archive: Path, target: Path) -> list[str]:
 
 
 def _save_in_project(directory: Path, relative: str, data: bytes) -> str | None:
-    """Zapis pliku (zrzut, dziennik) w ``wyniki-<strefa>/`` projektu; dowiązania przerywają zapis."""
+    """Zapis pliku (zrzut, dziennik) w ``wyniki-<strefa>/`` projektu; dowiązania
+    przerywają zapis."""
     path = directory
     parts = PurePosixPath(relative).parts
     for part in parts[:-1]:
@@ -283,7 +314,9 @@ def pack_chosen(directory: Path, paths: list[str], archive: Path) -> tuple[int, 
                     raise ToolError(f"Dowiązanie w ścieżce {text} — nie przesyłam.")
             if not full.exists():
                 raise ToolError(f"Nie ma {text} w projekcie.")
-            candidates = [full] if full.is_file() else sorted(p for p in full.rglob("*") if p.is_file())
+            candidates = (
+                [full] if full.is_file() else sorted(p for p in full.rglob("*") if p.is_file())
+            )
             for file in candidates:
                 if file.is_symlink() or not file.is_file():
                     continue

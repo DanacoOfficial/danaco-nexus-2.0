@@ -20,7 +20,8 @@ TOOL_PROGRAMS: tuple[str, ...] = ()
 #: Narzędzia agenta oparte na modelach o licencji niekomercyjnej i powód, dla którego nie wolno
 #: sprzedawać dostępu do nich bez rozstrzygnięcia licencji.
 NON_COMMERCIAL_TOOLS: dict[str, str] = {
-    "run_program": "uruchamia każdy program serwera, także modele niekomercyjne: F5-TTS (CC-BY-NC), "
+    "run_program": "uruchamia każdy program serwera, także modele niekomercyjne: F5-TTS \
+(CC-BY-NC), "
     "InsightFace, SDXL-Turbo, pyiqa (PolyForm-NC), FaceFusion i Wav2Lip",
 }
 
@@ -31,10 +32,13 @@ def check_programs() -> list[Check]:
     tesseract = shutil.which("tesseract")
     if tesseract:
         languages = {
-            line.strip() for line in run_program([tesseract, "--list-langs"]).stdout.splitlines()[1:]
+            line.strip()
+            for line in run_program([tesseract, "--list-langs"]).stdout.splitlines()[1:]
         }
         missing = [lang for lang in REQUIRED_TESSERACT_LANGUAGES if lang not in languages]
-        detail = f"języki: {', '.join(sorted(languages))}" + (f"; brak: {missing}" if missing else "")
+        detail = f"języki: {', '.join(sorted(languages))}" + (
+            f"; brak: {missing}" if missing else ""
+        )
         checks.append(Check("tesseract", not missing, detail))
     else:
         checks.append(Check("tesseract", False, "brak programu"))
@@ -49,7 +53,9 @@ def check_tool_programs() -> Check:
     missing = [program for program in TOOL_PROGRAMS if shutil.which(program) is None]
     if not missing:
         return Check("programy narzędzi", True, f"{len(TOOL_PROGRAMS)} programów na ścieżce")
-    return Check("programy narzędzi", False, f"poza ścieżką: {', '.join(missing)} — sprawdź PATH usługi")
+    return Check(
+        "programy narzędzi", False, f"poza ścieżką: {', '.join(missing)} — sprawdź PATH usługi"
+    )
 
 
 def check_server_programs() -> Check:
@@ -62,7 +68,9 @@ def check_server_programs() -> Check:
 
     count = program_count()
     if not count:
-        return Check("programy serwera", True, "katalog programów niedostępny — agent nie ma dziedzin")
+        return Check(
+            "programy serwera", True, "katalog programów niedostępny — agent nie ma dziedzin"
+        )
     return Check("programy serwera", True, f"{count} programów w dziedzinach agenta")
 
 
@@ -87,7 +95,9 @@ def check_realesrgan(settings: Settings) -> Check:
         )
         ok = target.is_file()
     detail = (
-        "działa (Vulkan: " + (_lavapipe_icd() or "domyślny") + ")" if ok else completed.stderr.strip()[-300:]
+        "działa (Vulkan: " + (_lavapipe_icd() or "domyślny") + ")"
+        if ok
+        else completed.stderr.strip()[-300:]
     )
     return Check("real-esrgan", ok, detail)
 

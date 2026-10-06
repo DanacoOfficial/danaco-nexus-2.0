@@ -23,7 +23,9 @@ from nexus_agent_api.turns import build_turns
 from sqlalchemy import select, update
 from support.run_setup import add_run, events, prepare
 
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX"
+)
 
 
 def body(text: str) -> tuple[list[dict], dict]:
@@ -35,7 +37,9 @@ async def messages(database: Database, conversation_id: uuid.UUID) -> list[Messa
         return list(
             (
                 await session.scalars(
-                    select(Message).where(Message.conversation_id == conversation_id).order_by(Message.id)
+                    select(Message)
+                    .where(Message.conversation_id == conversation_id)
+                    .order_by(Message.id)
                 )
             ).all()
         )
@@ -43,7 +47,9 @@ async def messages(database: Database, conversation_id: uuid.UUID) -> list[Messa
 
 async def run_rows(database: Database, conversation_id: uuid.UUID) -> dict[uuid.UUID, Run]:
     async with database.session() as session:
-        all_ = (await session.scalars(select(Run).where(Run.conversation_id == conversation_id))).all()
+        all_ = (
+            await session.scalars(select(Run).where(Run.conversation_id == conversation_id))
+        ).all()
     return {run.id: run for run in all_}
 
 
@@ -52,7 +58,9 @@ async def set_status(database: Database, run_id: uuid.UUID, status: str) -> None
         await session.execute(update(Run).where(Run.id == run_id).values(status=status))
 
 
-async def test_follow_up_reaches_running_work(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_follow_up_reaches_running_work(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("FAKE_CLAUDE_SLEEP", "20")
     settings, database, conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "follow_up"
@@ -106,7 +114,9 @@ async def test_follow_up_reaches_running_work(tmp_path: Path, monkeypatch: pytes
 async def test_follow_up_after_result_opens_next_turn_of_same_task(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    settings, database, conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "text")
+    settings, database, conversation_id, run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     await set_status(database, run_id, "running")
     # Dopisek czeka w bazie, zanim CLI skończy pierwszą turę: przy wyniku idzie na wejście
     # i atrapa (jak prawdziwe CLI) zaczyna od niego kolejną turę, zamiast zakończyć pracę.
@@ -159,7 +169,9 @@ async def test_unreceived_follow_up_moves_to_new_task(
 
 
 async def test_stopping_keeps_follow_up(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    settings, database, conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "hang")
+    settings, database, conversation_id, run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "hang"
+    )
     await set_status(database, run_id, "running")
     task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
     for _ in range(200):
@@ -196,7 +208,9 @@ async def test_message_to_stopping_task_opens_next_one(
     assert runs[uuid.UUID(response["run_id"])].status == "queued"
 
 
-async def test_free_conversation_is_not_follow_up(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_free_conversation_is_not_follow_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _settings, database, conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "text"
     )
@@ -208,7 +222,9 @@ async def test_free_conversation_is_not_follow_up(tmp_path: Path, monkeypatch: p
 async def test_task_with_several_messages_receives_all_of_them(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
+    settings, database, conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     content, meta = body("Druga część polecenia")
     response = await _attach_to_ongoing(database, conversation_id, content, meta, [])
     assert response == {"run_id": str(run_id), "dolaczona": True}
@@ -239,10 +255,14 @@ async def test_second_conversation_runs_beside_busy_one(
     assert second_run != run_id
 
 
-async def test_follow_up_state_does_not_regress(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_follow_up_state_does_not_regress(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Spóźniony zapis „przekazana” nie cofa „odebrana” — inaczej odebrany dopisek wróciłby
     w następnym zadaniu. Wyścig wyszedł, gdy atrapa CLI oddała echo szybciej niż zapis w bazie."""
-    settings, database, conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "text")
+    settings, database, conversation_id, run_id, _file_id, _log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
     await set_status(database, run_id, "running")
     content, meta = body("Szybkie echo")
     response = await _attach_to_ongoing(database, conversation_id, content, meta, [])

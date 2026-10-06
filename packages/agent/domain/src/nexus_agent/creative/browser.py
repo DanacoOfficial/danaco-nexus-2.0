@@ -139,7 +139,9 @@ class Browser:
         try:
             network.open_()
             port = _free_port()
-            interpreter = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
+            interpreter = (
+                "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
+            )
             relay = subprocess.Popen(  # noqa: S603 - stałe argumenty, bez powłoki
                 [
                     interpreter,
@@ -191,7 +193,8 @@ class Browser:
                 [NODE, str(DRIVER)],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
-                # Strumień błędów nie jest czytany, więc rura by się zapełniła i zawiesiła sterownik.
+                # Strumień błędów nie jest czytany, więc rura by się zapełniła i zawiesiła
+                # sterownik.
                 stderr=subprocess.DEVNULL,
                 text=True,
                 encoding="utf-8",
@@ -259,13 +262,18 @@ class Browser:
             process.kill()
         try:
             process.communicate(timeout=5)
-        except (subprocess.TimeoutExpired, ValueError, OSError):  # pragma: no cover - proces już nie żyje
+        except (
+            subprocess.TimeoutExpired,
+            ValueError,
+            OSError,
+        ):  # pragma: no cover - proces już nie żyje
             pass
         self._release_proxy()
         self._delete_dead_socket()
 
     def _delete_dead_socket(self) -> None:
-        """Gniazdo po zabitym sterowniku zostaje w katalogu; żywego (innej sesji konta) nie ruszamy."""
+        """Gniazdo po zabitym sterowniku zostaje w katalogu; żywego (innej sesji konta)
+        nie ruszamy."""
         sock = account_socket(self.owner)
         if not sock.exists():
             return

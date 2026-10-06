@@ -87,7 +87,9 @@ async def create_conversation(
     conversation = Conversation(
         owner_id=owner,
         title=(payload.title or DEFAULT_TITLE).strip() or DEFAULT_TITLE,
-        meta={"zrodlo": NEXUS_ONE_SOURCE, "klient": principal.client} if principal.delegated else {},
+        meta={"zrodlo": NEXUS_ONE_SOURCE, "klient": principal.client}
+        if principal.delegated
+        else {},
         incognito=payload.incognito,
     )
     async with database_of(request).session() as session:
@@ -106,7 +108,9 @@ async def rename_conversation(
     await owned_conversation(database_of(request), conversation_id, owner)
     async with database_of(request).session() as session:
         await session.execute(
-            update(Conversation).where(Conversation.id == conversation_id).values(title=payload.title.strip())
+            update(Conversation)
+            .where(Conversation.id == conversation_id)
+            .values(title=payload.title.strip())
         )
     return {"id": str(conversation_id), "title": payload.title.strip()}
 
@@ -117,14 +121,16 @@ async def delete_conversation(
 ) -> dict[str, bool]:
     """Usuwa rozmowę wraz z jej plikami i wpisami w bazie wiedzy; trwające zadanie zatrzymuje.
 
-    Rozmowa incognito traci też zapis sesji CLI — to jej zakończenie, po którym nic z niej nie zostaje.
+    Rozmowa incognito traci też zapis sesji CLI — to jej zakończenie, po którym nic z niej nie
+    zostaje.
     """
     database = database_of(request)
     storage: FileStorage = request.app.state.storage
     conversation = await owned_conversation(database, conversation_id, owner)
     if not await _stop_tasks(database, conversation_id):
         raise HTTPException(
-            status.HTTP_409_CONFLICT, "Zadanie rozmowy jeszcze się zatrzymuje – usuń ją ponownie za chwilę."
+            status.HTTP_409_CONFLICT,
+            "Zadanie rozmowy jeszcze się zatrzymuje – usuń ją ponownie za chwilę.",
         )
     await _delete_session_tree(request, conversation, owner)
     indexed = await incognito.delete_conversation_files(database, storage, conversation_id)
@@ -134,7 +140,9 @@ async def delete_conversation(
             cli_session = await session.scalar(
                 select(Conversation.claude_session_id).where(Conversation.id == conversation_id)
             )
-        await asyncio.to_thread(incognito.delete_cli_session_write, request.app.state.settings, cli_session)
+        await asyncio.to_thread(
+            incognito.delete_cli_session_write, request.app.state.settings, cli_session
+        )
     async with database.session() as session:
         await session.execute(delete(Conversation).where(Conversation.id == conversation_id))
     if indexed:
@@ -143,7 +151,9 @@ async def delete_conversation(
     return {"ok": True}
 
 
-async def _delete_session_tree(request: Request, conversation: Conversation, owner: uuid.UUID) -> None:
+async def _delete_session_tree(
+    request: Request, conversation: Conversation, owner: uuid.UUID
+) -> None:
     """Usunięcie sesji Kodu z osobnym drzewem usuwa też drzewo robocze i gałąź sesji."""
     meta = conversation.meta or {}
     if meta.get("mode") != "code" or not meta.get("drzewo"):
@@ -195,7 +205,9 @@ async def _load_history(
     async with database.session() as session:
         messages = (
             await session.scalars(
-                select(Message).where(Message.conversation_id == conversation_id).order_by(Message.id)
+                select(Message)
+                .where(Message.conversation_id == conversation_id)
+                .order_by(Message.id)
             )
         ).all()
         records = (
@@ -209,7 +221,9 @@ async def _load_history(
             run.id: run
             for run in (
                 await session.scalars(
-                    select(Run).where(Run.conversation_id == conversation_id).order_by(Run.created_at)
+                    select(Run)
+                    .where(Run.conversation_id == conversation_id)
+                    .order_by(Run.created_at)
                 )
             ).all()
         }

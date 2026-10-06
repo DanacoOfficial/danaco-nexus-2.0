@@ -121,7 +121,9 @@ class ToolContext:
         # i tak wykonuje ją trasa publikacji.
         self._check_publications = check_publications
         settings.work_dir.mkdir(parents=True, exist_ok=True)
-        self.work_dir = Path(tempfile.mkdtemp(prefix=f"run_{run_id.hex[:8]}_", dir=settings.work_dir))
+        self.work_dir = Path(
+            tempfile.mkdtemp(prefix=f"run_{run_id.hex[:8]}_", dir=settings.work_dir)
+        )
 
     def file(self, file_id: str) -> FileRef:
         """Plik rozmowy o podanym identyfikatorze."""
@@ -141,7 +143,8 @@ class ToolContext:
         self._progress(message)
 
     def report(self, type_: str, data: dict[str, Any]) -> bool:
-        """Zdarzenie przebiegu dla okna rozmowy (np. prośba o zaznaczenie); ``False`` poza rozmową."""
+        """Zdarzenie przebiegu dla okna rozmowy (np. prośba o zaznaczenie); ``False``
+        poza rozmową."""
         if self._event is None:
             return False
         self._event(type_, data)
@@ -208,11 +211,15 @@ class ToolContext:
                     process.communicate()
                     if self.cancel.is_set():
                         raise ToolCancelled from None
-                    raise ToolError(f"Program {arguments[0]} przekroczył limit czasu {timeout} s.") from None
+                    raise ToolError(
+                        f"Program {arguments[0]} przekroczył limit czasu {timeout} s."
+                    ) from None
         result = subprocess.CompletedProcess(arguments, process.returncode, stdout, stderr)
         if result.returncode not in accepted_codes:
             tail = (stderr or stdout or "").strip()[-1500:]
-            raise ToolError(f"Program {arguments[0]} zakończył się błędem ({result.returncode}): {tail}")
+            raise ToolError(
+                f"Program {arguments[0]} zakończył się błędem ({result.returncode}): {tail}"
+            )
         return result
 
     def cleanup(self) -> None:
@@ -248,7 +255,8 @@ class Tool:
             return self.input_model.model_validate(raw)
         except ValidationError as error:
             details = "; ".join(
-                f"{'.'.join(str(p) for p in item['loc'])}: {item['msg']}" for item in error.errors()[:8]
+                f"{'.'.join(str(p) for p in item['loc'])}: {item['msg']}"
+                for item in error.errors()[:8]
             )
             raise ToolError(f"Nieprawidłowe parametry narzędzia: {details}") from error
 
@@ -270,7 +278,8 @@ class ToolRegistry:
         self._hidden: frozenset[str] = frozenset()
 
     def hide_from_agent(self, names: frozenset[str]) -> None:
-        """Narzędzia, których agent nie widzi ani nie wywołuje (``nexus.tools.UKRYTE_PRZED_AGENTEM``).
+        """Narzędzia, których agent nie widzi ani nie wywołuje
+        (``nexus.tools.UKRYTE_PRZED_AGENTEM``).
 
         Zostają w rejestrze dla modułów okna i pokazu dla gości, które wołają je wprost.
         """

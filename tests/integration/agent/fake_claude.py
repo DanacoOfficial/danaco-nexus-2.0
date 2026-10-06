@@ -2,7 +2,8 @@
 
 Wypisuje zdarzenia w formacie CLI i – w scenariuszu ``tool`` – naprawdę
 uruchamia serwer MCP z ``--mcp-config`` oraz wywołuje przez niego narzędzie
-``create_archive`` dla pierwszego ``file_id`` z treści zadania (narzędzie widoczne dla agenta, oddaje plik).
+``create_archive`` dla pierwszego ``file_id`` z treści zadania (narzędzie widoczne dla agenta,
+oddaje plik).
 
 Scenariusz ``agents`` odtwarza strumień z podagentami (zdarzenia z
 ``parent_tool_use_id``, podagent w tle z ``task_notification``, dwie tury
@@ -79,13 +80,21 @@ def stream(session: str, event: dict[str, Any]) -> None:
 def text_block(session: str, index: int, text: str) -> None:
     stream(
         session,
-        {"type": "content_block_start", "index": index, "content_block": {"type": "text", "text": ""}},
+        {
+            "type": "content_block_start",
+            "index": index,
+            "content_block": {"type": "text", "text": ""},
+        },
     )
     half = len(text) // 2
     for part in (text[:half], text[half:]):
         stream(
             session,
-            {"type": "content_block_delta", "index": index, "delta": {"type": "text_delta", "text": part}},
+            {
+                "type": "content_block_delta",
+                "index": index,
+                "delta": {"type": "text_delta", "text": part},
+            },
         )
     stream(session, {"type": "content_block_stop", "index": index})
 
@@ -94,14 +103,21 @@ def assistant(session: str, content: list[dict[str, Any]], parent: str | None = 
     out(
         {
             "type": "assistant",
-            "message": {"id": "msg_1", "role": "assistant", "model": "claude-opus-5", "content": content},
+            "message": {
+                "id": "msg_1",
+                "role": "assistant",
+                "model": "claude-opus-5",
+                "content": content,
+            },
             "session_id": session,
             "parent_tool_use_id": parent,
         }
     )
 
 
-def tool_result(session: str, tool_use_id: str, result: dict[str, Any], parent: str | None = None) -> None:
+def tool_result(
+    session: str, tool_use_id: str, result: dict[str, Any], parent: str | None = None
+) -> None:
     out(
         {
             "type": "user",
@@ -138,7 +154,11 @@ def _launch_subagents(session: str, file_id: str) -> None:
             "session_id": session,
         }
     )
-    first = {"description": "Konwersja skanu", "subagent_type": "pomocnik", "prompt": f"Zamień {file_id}"}
+    first = {
+        "description": "Konwersja skanu",
+        "subagent_type": "pomocnik",
+        "prompt": f"Zamień {file_id}",
+    }
     second = {
         "description": "Opis dokumentu",
         "subagent_type": "pomocnik",
@@ -160,7 +180,9 @@ def _launch_subagents(session: str, file_id: str) -> None:
             {"type": "tool_use", "id": "toolu_a2", "name": "Agent", "input": second},
         ],
     )
-    system(session, "task_started", task_id="t1", tool_use_id="toolu_a1", description="Konwersja skanu")
+    system(
+        session, "task_started", task_id="t1", tool_use_id="toolu_a1", description="Konwersja skanu"
+    )
     launched = "Async agent launched successfully.\nagentId: a2 (internal ID)"
     tool_result(session, "toolu_a2", {"content": [{"type": "text", "text": launched}]})
 
@@ -170,7 +192,14 @@ def _foreground_subagent(session: str, config_path: str, file_id: str) -> None:
     tool_input = {"file_ids": [file_id], "name": "skan.zip"}
     assistant(
         session,
-        [{"type": "tool_use", "id": "toolu_s1", "name": f"{MCP_PREFIX}create_archive", "input": tool_input}],
+        [
+            {
+                "type": "tool_use",
+                "id": "toolu_s1",
+                "name": f"{MCP_PREFIX}create_archive",
+                "input": tool_input,
+            }
+        ],
         parent="toolu_a1",
     )
     called = asyncio.run(call_tool(config_path, "create_archive", tool_input))
@@ -198,10 +227,17 @@ def _background_subagent(session: str) -> None:
         status="completed",
         summary="Dokument to umowa o świadczenie usług.",
     )
-    system(session, "init", model="claude-opus-5", mcp_servers=[{"name": "nexus", "status": "connected"}])
+    system(
+        session,
+        "init",
+        model="claude-opus-5",
+        mcp_servers=[{"name": "nexus", "status": "connected"}],
+    )
 
 
-def result(session: str, is_error: bool = False, text: str = "Gotowe.", subtype: str = "success") -> None:
+def result(
+    session: str, is_error: bool = False, text: str = "Gotowe.", subtype: str = "success"
+) -> None:
     out(
         {
             "type": "result",
@@ -308,7 +344,8 @@ class Session:
 
 
 def _write_invocation_log(args: list[str], prompt: str) -> None:
-    """Dopisuje wywołanie do pliku ``FAKE_CLAUDE_LOG`` (argumenty, środowisko i treść plików z flag)."""
+    """Dopisuje wywołanie do pliku ``FAKE_CLAUDE_LOG`` (argumenty, środowisko i treść plików z
+    flag)."""
     log = os.environ.get("FAKE_CLAUDE_LOG")
     if not log:
         return
@@ -476,9 +513,15 @@ def _hang(s: Session) -> int | None:
 
 
 def _guest_browser(s: Session) -> int | None:
-    """Krok browser_open odrzucony dla konta próbnego: ta sama postać wyniku, którą oddaje serwer MCP."""
+    """Krok browser_open odrzucony dla konta próbnego: ta sama postać wyniku, którą oddaje serwer
+    MCP."""
     step_input = {"address": "https://przyklad.pl"}
-    step = {"type": "tool_use", "id": "toolu_gosc", "name": f"{MCP_PREFIX}browser_open", "input": step_input}
+    step = {
+        "type": "tool_use",
+        "id": "toolu_gosc",
+        "name": f"{MCP_PREFIX}browser_open",
+        "input": step_input,
+    }
     assistant(s.id, [step])
     denial = "Przeglądarka agenta jest dostępna w planach z subskrypcją."
     outcome = {"summary": denial, "result": {"kod": "gosc", "blad": denial, "plany": "/m/plan"}}
@@ -495,7 +538,11 @@ def _tool(s: Session) -> int | None:
     stream(session, {"type": "message_start", "message": {"id": "msg_1", "model": "claude-opus-5"}})
     stream(
         session,
-        {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": ""}},
+        {
+            "type": "content_block_start",
+            "index": 0,
+            "content_block": {"type": "thinking", "thinking": ""},
+        },
     )
     stream(
         session,

@@ -133,7 +133,12 @@ def find_content_box(ink_mask: np.ndarray, margin: int) -> tuple[int, int, int, 
     y0 = int(boxes[:, cv2.CC_STAT_TOP].min())
     x1 = int((boxes[:, cv2.CC_STAT_LEFT] + boxes[:, cv2.CC_STAT_WIDTH]).max())
     y1 = int((boxes[:, cv2.CC_STAT_TOP] + boxes[:, cv2.CC_STAT_HEIGHT]).max())
-    return (max(0, x0 - margin), max(0, y0 - margin), min(width, x1 + margin), min(height, y1 + margin))
+    return (
+        max(0, x0 - margin),
+        max(0, y0 - margin),
+        min(width, x1 + margin),
+        min(height, y1 + margin),
+    )
 
 
 def remove_scanner_edges(gray: np.ndarray, ink_mask: np.ndarray) -> np.ndarray:
@@ -156,7 +161,9 @@ def remove_scanner_edges(gray: np.ndarray, ink_mask: np.ndarray) -> np.ndarray:
 def normalize_background(gray: np.ndarray) -> np.ndarray:
     """Wyrównuje oświetlenie i podnosi kontrast tekstu względem tła."""
     height, width = gray.shape
-    small = cv2.resize(gray, (max(1, width // 4), max(1, height // 4)), interpolation=cv2.INTER_AREA)
+    small = cv2.resize(
+        gray, (max(1, width // 4), max(1, height // 4)), interpolation=cv2.INTER_AREA
+    )
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
     background = cv2.dilate(small, kernel)
     background = cv2.medianBlur(background, 21 if min(background.shape) > 21 else 3)
@@ -172,7 +179,9 @@ def normalize_background(gray: np.ndarray) -> np.ndarray:
 def adaptive_threshold(gray: np.ndarray, dpi: int) -> np.ndarray:
     """Progowanie adaptacyjne z oknem dopasowanym do rozdzielczości."""
     block = max(15, int(dpi / 10)) | 1
-    return cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, block, 12)
+    return cv2.adaptiveThreshold(
+        gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, block, 12
+    )
 
 
 def _translation(dx: float, dy: float) -> np.ndarray:

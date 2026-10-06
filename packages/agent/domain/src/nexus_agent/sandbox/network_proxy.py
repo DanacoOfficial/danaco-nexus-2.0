@@ -51,9 +51,12 @@ HEADERS_TIME_S = 30
 MAX_HEADERS = 64 * 1024
 
 
-#: Java zmiennych ``*_PROXY`` nie czyta: przekaźnik dostaje z właściwości systemowych. Maven — z tych
-#: właściwości w ``MAVEN_OPTS`` i w transporcie ``wagon`` (domyślny transport Mavena 3.9 ich nie czyta),
-#: Gradle — z ``systemProp.*`` w ``gradle.properties`` katalogu ``GRADLE_USER_HOME`` (wrapper i demon;
+#: Java zmiennych ``*_PROXY`` nie czyta: przekaźnik dostaje z właściwości systemowych. Maven — z
+#: tych
+#: właściwości w ``MAVEN_OPTS`` i w transporcie ``wagon`` (domyślny transport Mavena 3.9 ich nie
+#: czyta),
+#: Gradle — z ``systemProp.*`` w ``gradle.properties`` katalogu ``GRADLE_USER_HOME`` (wrapper i
+#: demon;
 #: ``piaskownica.ustawienia_gradle``). Bez tego ``flutter build appbundle`` kończył się
 #: ``UnknownHostException: services.gradle.org``. Nie przez ``JDK_JAVA_OPTIONS``: launcher wypisuje
 #: wtedy przy każdym uruchomieniu uwagę na standardowe wyjście błędów (``java -version``).
@@ -147,7 +150,8 @@ async def _connect(host: str, port: int) -> tuple[asyncio.StreamReader, asyncio.
     public = [address for *_, address in addresses if network_policy.allowed(address[0])]
     if not public:
         raise Denial(
-            f"{host} nie jest adresem publicznym — usługi i adresy serwera oraz sieci prywatne są zablokowane"
+            f"{host} nie jest adresem publicznym — usługi i adresy serwera oraz sieci prywatne "
+            f"są zablokowane"
         )
     last: OSError | None = None
     for address in public:
@@ -224,12 +228,16 @@ class NetworkProxy:
         with contextlib.suppress(FileNotFoundError):
             self.sock.unlink()
         if self.denials:
-            logger.warning("Pośrednik sieci: odrzucono %s z %s połączeń", self.denials, self.connection)
+            logger.warning(
+                "Pośrednik sieci: odrzucono %s z %s połączeń", self.denials, self.connection
+            )
 
     def _start(self) -> None:
         self._loop = asyncio.new_event_loop()
         asyncio.set_event_loop(self._loop)
-        server = self._loop.run_until_complete(asyncio.start_unix_server(self._handle, path=str(self.sock)))
+        server = self._loop.run_until_complete(
+            asyncio.start_unix_server(self._handle, path=str(self.sock))
+        )
         self.sock.chmod(0o600)
         self._ready.set()
         try:
@@ -246,7 +254,12 @@ class NetworkProxy:
         self.connection += 1
         try:
             headers = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), timeout=HEADERS_TIME_S)
-        except (asyncio.IncompleteReadError, asyncio.LimitOverrunError, TimeoutError, ConnectionError):
+        except (
+            asyncio.IncompleteReadError,
+            asyncio.LimitOverrunError,
+            TimeoutError,
+            ConnectionError,
+        ):
             writer.close()
             return
         if len(headers) > MAX_HEADERS:
@@ -317,9 +330,9 @@ class Join:
     def command(self, command: list[str]) -> list[str]:
         """Polecenie, które w piaskownicy stawia przekaźnik i uruchamia program, gdy ten słucha.
 
-        Czeka najwyżej 5 s; program dostaje argumenty bez zmian (``exec -- "$0" "$@"``), a przekaźnik
-        pisze do ``/dev/null``, więc wyjście programu zostaje czyste. Ścieżki są bezwzględne,
-        bo ``PATH`` piaskownicy zaczyna się od programów serwera.
+        Czeka najwyżej 5 s; program dostaje argumenty bez zmian (``exec -- "$0" "$@"``), a
+        przekaźnik pisze do ``/dev/null``, więc wyjście programu zostaje czyste. Ścieżki są
+        bezwzględne, bo ``PATH`` piaskownicy zaczyna się od programów serwera.
         """
         start = (
             f"/usr/bin/python3 -I -S {shlex.quote(str(self._relay))} "

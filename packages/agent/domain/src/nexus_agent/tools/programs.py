@@ -5,7 +5,8 @@ nie tylko te z własnym narzędziem, a agent nie dostaje gotowców robiących pr
 drzewo dziedzin ma w instrukcji serwera narzędzi (``program_catalog.dziedziny_dla_instrukcji``)
 i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
 
-* ``server_programs`` — otwarta dziedzina: wszystkie jej programy z krótkim opisem (albo wyszukiwanie
+* ``server_programs`` — otwarta dziedzina: wszystkie jej programy z krótkim opisem (albo
+  wyszukiwanie
   po zadaniu we wszystkich dziedzinach);
 * ``program_instrukcja`` — opis szczegółowy programu z rejestru i jego pełna instrukcja (skill
   z ``katalog/skille``: ``SKILL.md``, a na żądanie plik z ``references/``);
@@ -121,7 +122,8 @@ def _program(command: str) -> str:
             # MOSS-TTS): da się go uruchomić tylko tak, jak podaje wywołanie z wykazu.
             if entry.get("wywolanie") and not shutil.which(command, path=_program_path()):
                 raise ToolError(
-                    f"„{command}” nie ma własnego polecenia — uruchom przez bash -c: {entry['wywolanie']}"
+                    f"„{command}” nie ma własnego polecenia — uruchom przez bash -c: "
+                    f"{entry['wywolanie']}"
                 )
     path = shutil.which(command, path=_program_path())
     if not path:
@@ -155,10 +157,13 @@ def _prepare(ctx: ToolContext, args: StartInput, directory: Path) -> list[str]:
     for name, content in args.text_files.items():
         if not FILE_NAME.match(name) or name.startswith("."):
             raise ToolError(
-                f"Nazwa pliku „{name}” — tylko litery, cyfry, kropka, myślnik i spacja, bez ścieżki."
+                f"Nazwa pliku „{name}” — tylko litery, cyfry, kropka, myślnik i spacja, bez "
+                f"ścieżki."
             )
         if name.lower() in used:
-            raise ToolError(f"Plik „{name}” już jest w katalogu roboczym (kopia pliku użytkownika).")
+            raise ToolError(
+                f"Plik „{name}” już jest w katalogu roboczym (kopia pliku użytkownika)."
+            )
         used.add(name.lower())
         (directory / name).write_text(content, encoding="utf-8")
     return names
@@ -171,12 +176,15 @@ fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, e
 (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame,
 środowisko python-dzwiek), PDF (mutool, pdfcpu, gs), skład (typst,
 weasyprint) i dane (python, jq, sqlite3).
-Działa w piaskownicy jak powłoka, z internetem przez pośrednika: adresy publiczne tak, usługi serwera
+Działa w piaskownicy jak powłoka, z internetem przez pośrednika: adresy publiczne tak, usługi \
+serwera
 i sieci prywatne nie (przeglądarce podaj --proxy-server=http://127.0.0.1:3128). Pliki użytkownika
 (file_id) lądują w katalogu roboczym pod nazwami z listy załączników, pliki źródłowe piszesz polem
-pliki_tekstowe, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka programów po kolei złożysz
+pliki_tekstowe, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka programów po kolei \
+złożysz
 skryptem bash; program okienkowy uruchom przez xvfb-run -a (Krita i Scribus: xvfb-run -a env
-QT_QPA_PLATFORM=xcb …; MuseScore bez ekranu: QT_QPA_PLATFORM=offscreen MU_QT_QPA_PLATFORM=offscreen); usługę
+QT_QPA_PLATFORM=xcb …; MuseScore bez ekranu: QT_QPA_PLATFORM=offscreen \
+MU_QT_QPA_PLATFORM=offscreen); usługę
 (postgres, qdrant, valkey-server) uruchom w tle w tym samym skrypcie i zatrzymaj przed końcem; opcje
 sprawdzisz przez --help. Programy dziedziny podaje server_programs. Przed pierwszym użyciem programu
 w zadaniu pobierz jego opis (program_instrukcja) — bez niego program, także wołany w skrypcie bash,
@@ -218,7 +226,11 @@ def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
             "pliki": [file.name for file in result_files],
             # Wyniki z metadanymi „treść wygenerowana przez AI” (IPTC DigitalSourceType).
             **({"oznaczone_jako_ai": [file.name for file in marked]} if marked else {}),
-            **({"do_wgladu": [str(p.relative_to(directory)) for p in files]} if args.to_view else {}),
+            **(
+                {"do_wgladu": [str(p.relative_to(directory)) for p in files]}
+                if args.to_view
+                else {}
+            ),
             "wyjscie": output,
             "bledy": errors or _tail(run.stderr),
             **({"strona": site_changes} if site_changes is not None else {}),
@@ -233,10 +245,13 @@ def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
 def _check_result_limits(files: list[Path], args: StartInput) -> None:
     if len(files) > MAX_RESULTS and not args.as_zip:
         raise ToolError(
-            f"Program zostawił {len(files)} plików. Zawęź wyniki polem zwroc albo ustaw jako_zip = true."
+            f"Program zostawił {len(files)} plików. Zawęź wyniki polem zwroc albo ustaw "
+            f"jako_zip = true."
         )
     if sum(path.stat().st_size for path in files) > MAX_RESULT_SIZE:
-        raise ToolError("Wyniki przekraczają 1,5 GB — zawęź je polem zwroc albo zmniejsz rozdzielczość.")
+        raise ToolError(
+            "Wyniki przekraczają 1,5 GB — zawęź je polem zwroc albo zmniejsz rozdzielczość."
+        )
 
 
 def _output_files(
@@ -253,7 +268,10 @@ def _output_files(
                 zip_.write(path, str(path.relative_to(directory)))
         return [OutputFile(archive, archive.name, f"Wyniki programu {command}")]
     used: set[str] = set()
-    return [OutputFile(path, unique_name(path.name, used), f"Wynik programu {command}") for path in files]
+    return [
+        OutputFile(path, unique_name(path.name, used), f"Wynik programu {command}")
+        for path in files
+    ]
 
 
 __all__ = ["run_program"]

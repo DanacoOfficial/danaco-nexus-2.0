@@ -12,11 +12,15 @@ from nexus_agent.tools.files import _tika_text
 
 
 class IndexInput(ToolInput):
-    file_ids: list[str] = Field(min_length=1, max_length=500, description="Dokumenty do zaindeksowania.")
+    file_ids: list[str] = Field(
+        min_length=1, max_length=500, description="Dokumenty do zaindeksowania."
+    )
 
 
 class SearchInput(ToolInput):
-    query: str = Field(min_length=2, description="Pytanie lub opis szukanej treści (język naturalny).")
+    query: str = Field(
+        min_length=2, description="Pytanie lub opis szukanej treści (język naturalny)."
+    )
     limit: int = Field(8, ge=1, le=30, description="Liczba wyników.")
     file_ids: list[str] | None = Field(None, description="Ogranicz wyszukiwanie do tych plików.")
 
@@ -62,7 +66,11 @@ def index_documents(ctx: ToolContext, args: IndexInput) -> ToolResult:
         )
         if chunks == 0:
             report.append(
-                {"file": file.name, "status": "pominięto", "reason": "brak tekstu – najpierw wykonaj OCR"}
+                {
+                    "file": file.name,
+                    "status": "pominięto",
+                    "reason": "brak tekstu – najpierw wykonaj OCR",
+                }
             )
             continue
         ctx.mark_indexed(file.id)
@@ -95,4 +103,6 @@ def search_documents(ctx: ToolContext, args: SearchInput) -> ToolResult:
         }
         for hit in hits
     ]
-    return ToolResult({"query": args.query, "results": results}, f"Wyszukiwanie: {len(results)} fragmentów")
+    return ToolResult(
+        {"query": args.query, "results": results}, f"Wyszukiwanie: {len(results)} fragmentów"
+    )

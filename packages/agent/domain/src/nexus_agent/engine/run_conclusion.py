@@ -21,7 +21,8 @@ class RunConclusion(CliExecution):
     """Domyka przebieg po zakończeniu pracy CLI."""
 
     async def _conclude(self, job: RunJob, state: RunState, outcome: RunOutcome) -> None:
-        """Zapisuje wynik, rozlicza pracę i oznajmia koniec; przebieg usunięty w trakcie pracy pomija."""
+        """Zapisuje wynik, rozlicza pracę i oznajmia koniec; przebieg usunięty w trakcie pracy
+        pomija."""
         run_id = state.run_id
         # Poza blokiem `try`: anulowany, przerwany albo ucięty limitem przebieg też płaci
         # za żetony, które zdążył zużyć, łącznie z niedokończoną turą.
@@ -64,9 +65,13 @@ class RunConclusion(CliExecution):
             }
             if outcome.resume:
                 # Dopiski zostają przy przebiegu: wznowiony przebieg dostarczy je na wejście CLI.
-                # `heartbeat_at` to tu chwila powrotu do kolejki (diagnostyka liczy od niej czekanie).
+                # `heartbeat_at` to tu chwila powrotu do kolejki (diagnostyka liczy od niej
+                # czekanie).
                 values.update(
-                    finished_at=None, worker_id="", heartbeat_at=utcnow(), attempt=job.run.attempt + 1
+                    finished_at=None,
+                    worker_id="",
+                    heartbeat_at=utcnow(),
+                    attempt=job.run.attempt + 1,
                 )
             await session.execute(update(Run).where(Run.id == run_id).values(**values))
             moved = (
@@ -78,7 +83,9 @@ class RunConclusion(CliExecution):
             logger.info("Przebieg %s: nieodebrane dopiski przechodzą do zadania %s", run_id, moved)
             await self._events.notify_queue()
 
-    async def _charge(self, state: RunState, outcome: RunOutcome, usage: dict[str, Any]) -> int | None:
+    async def _charge(
+        self, state: RunState, outcome: RunOutcome, usage: dict[str, Any]
+    ) -> int | None:
         """Nalicza kredyty za wykonaną pracę i zwraca saldo po rozliczeniu.
 
         Praca jest już wykonana, więc naliczamy ją także wtedy, gdy przebieg padł: model i
@@ -91,7 +98,9 @@ class RunConclusion(CliExecution):
             async with self._db.session() as session:
                 used_tools = list(
                     (
-                        await session.scalars(select(ToolCall.name).where(ToolCall.run_id == state.run_id))
+                        await session.scalars(
+                            select(ToolCall.name).where(ToolCall.run_id == state.run_id)
+                        )
                     ).all()
                 )
             free = outcome.denial or outcome.without_cli
@@ -115,7 +124,9 @@ class RunConclusion(CliExecution):
     ) -> None:
         """Zdarzenie końcowe i powiadomienie push o zakończeniu przebiegu."""
         run_id = state.run_id
-        final_type = {"done": "run.completed", "cancelled": "run.cancelled"}.get(outcome.status, "run.failed")
+        final_type = {"done": "run.completed", "cancelled": "run.cancelled"}.get(
+            outcome.status, "run.failed"
+        )
         await self.emit(
             run_id,
             final_type,

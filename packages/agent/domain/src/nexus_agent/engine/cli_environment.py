@@ -23,7 +23,8 @@ logger = logging.getLogger(__name__)
 
 
 def read_oauth_token(profile: Path) -> str:
-    """Token OAuth konta Claude wybranego teraz do pracy (``nexus.agent.konta``; pusty, gdy brak)."""
+    """Token OAuth konta Claude wybranego teraz do pracy (``nexus.agent.konta``;
+    pusty, gdy brak)."""
     account = accounts.choose(profile)
     return account.token if account else ""
 
@@ -65,7 +66,8 @@ def cli_environment(
     # Wbudowani agenci CLI (general-purpose, Explore, Plan…) z instrukcjami dostawcy znikają;
     # zostają wyłącznie podagenci Nexusa z --agents.
     env["CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS"] = "1"
-    # Twardy limit równoległych podagentów i zakaz zlecania dalej (podagent nie powołuje podagentów).
+    # Twardy limit równoległych podagentów i zakaz zlecania dalej (podagent nie powołuje
+    # podagentów).
     env["CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS"] = str(max(1, settings.max_subagents))
     env["CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"] = "1"
     env["MCP_TIMEOUT"] = str(settings.mcp_startup_timeout_s * 1000)
@@ -100,7 +102,9 @@ def cli_config_directory(settings: Settings) -> Path:
 
 
 def config_profile(options: RunOptions) -> str:
-    return CODE_PROFILE if options.mode == "code" and options.workspace is not None else CHAT_PROFILE
+    return (
+        CODE_PROFILE if options.mode == "code" and options.workspace is not None else CHAT_PROFILE
+    )
 
 
 def cli_settings(settings: Settings, profile: str) -> dict[str, Any]:

@@ -30,7 +30,8 @@ def available() -> bool:
     if not program:
         return False
     try:
-        # Bez ``--share-net``, jak domyślna piaskownica: sprawdzenie obejmuje własną przestrzeń sieciową.
+        # Bez ``--share-net``, jak domyślna piaskownica: sprawdzenie obejmuje własną przestrzeń
+        # sieciową.
         check = [program, "--unshare-all", "--ro-bind", "/usr", "/usr"]
         for target, symlink in SYSTEM_LINKS:
             if Path(symlink).is_symlink():
@@ -44,7 +45,9 @@ def available() -> bool:
     except (OSError, subprocess.SubprocessError):
         return False
     if result.returncode != 0:
-        logger.warning("bwrap nie działa na tym systemie: %s", result.stderr.decode("utf-8", "replace")[:200])
+        logger.warning(
+            "bwrap nie działa na tym systemie: %s", result.stderr.decode("utf-8", "replace")[:200]
+        )
     return result.returncode == 0
 
 
@@ -102,7 +105,8 @@ def etc_directory() -> Path:
         contents = _etc_content()
         directory = _etc_directory
         if directory is None or any(
-            not (directory / name).is_file() or (directory / name).read_text(encoding="utf-8") != content
+            not (directory / name).is_file()
+            or (directory / name).read_text(encoding="utf-8") != content
             for name, content in contents.items()
         ):
             directory = Path(tempfile.mkdtemp(prefix="nexus-etc-"))

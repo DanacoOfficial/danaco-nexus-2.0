@@ -96,14 +96,18 @@ def recognize(text: str, mode: str = "chat") -> Decision:
             ),
         )
     if pol.state == "zablokowane":
-        return Decision(to_cli=None, command=pol, name=name, arguments=arguments, response=pol.reason)
+        return Decision(
+            to_cli=None, command=pol, name=name, arguments=arguments, response=pol.reason
+        )
     if pol.modes and mode not in pol.modes:
         return Decision(
             to_cli=None,
             command=pol,
             name=name,
             arguments=arguments,
-            response=f"Polecenie /{pol.name} działa w sesji modułu Kod — otwórz projekt i wpisz je tam.",
+            response=(
+                f"Polecenie /{pol.name} działa w sesji modułu Kod — otwórz projekt i wpisz je tam."
+            ),
         )
     if pol.state == "dozwolone":
         # Alias idzie pod nazwą kanoniczną: CLI zna ją we wszystkich wersjach.
@@ -135,14 +139,16 @@ def rewrite(pol: Command, arguments: str) -> str | None:
         return arguments
     if pol.name == "plan":
         return (
-            "Przygotuj plan wykonania poniższego zadania: kroki, pliki albo materiały, ryzyka i sposób "
+            "Przygotuj plan wykonania poniższego zadania: kroki, pliki albo materiały, ryzyka i \
+sposób "
             "sprawdzenia wyniku. Nie wykonuj jeszcze żadnych zmian ani działań — przedstaw plan "
             "i poczekaj na moją akceptację.\n\n" + arguments
         )
     if pol.name == "deep-research":
         return (
             "Przeprowadź pogłębione badanie tematu poniżej: wiele niezależnych źródeł, sprawdzenie "
-            "kluczowych ustaleń w drugim źródle, sprzeczności opisane wprost. Niezależne wątki zlecaj "
+            "kluczowych ustaleń w drugim źródle, sprzeczności opisane wprost. Niezależne wątki \
+zlecaj "
             "równolegle podagentom. Na końcu raport z wnioskami i listą źródeł (adresy).\n\nTemat: "
             + arguments
         )

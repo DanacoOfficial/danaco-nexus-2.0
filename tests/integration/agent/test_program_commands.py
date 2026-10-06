@@ -18,7 +18,8 @@ import pytest
 
 @pytest.fixture
 def directory(tmp_path: Path) -> dict[str, str]:
-    """Rejestr z trzema programami (jeden bez pliku na dysku) i indeks skilli z instrukcją jednego."""
+    """Rejestr z trzema programami (jeden bez pliku na dysku) i indeks skilli z
+    instrukcją jednego."""
     bin_ = tmp_path / "bin"
     bin_.mkdir()
     for name in ("pdftk", "ffmpeg9"):
@@ -60,7 +61,8 @@ def directory(tmp_path: Path) -> dict[str, str]:
     (skills / "ffmpeg-9").mkdir(parents=True)
     (skills / "ffmpeg-9" / "SKILL.md").write_text("---\nname: ffmpeg-9\n---\n", encoding="utf-8")
     (skills / "indeks.json").write_text(
-        json.dumps({"wersja": 1, "skille": {"ffmpeg-9": {"polecenia": ["ffmpeg9"]}}}), encoding="utf-8"
+        json.dumps({"wersja": 1, "skille": {"ffmpeg-9": {"polecenia": ["ffmpeg9"]}}}),
+        encoding="utf-8",
     )
     return {"DANACO_REJESTR_PROGRAMOW": str(registry), "DANACO_SKILLE_PROGRAMOW": str(skills)}
 
@@ -75,7 +77,9 @@ def start(srodowisko: dict[str, str], *arguments: str) -> subprocess.CompletedPr
     )
 
 
-def test_without_arguments_lists_sections_and_program_count_on_disk(directory: dict[str, str]) -> None:
+def test_without_arguments_lists_sections_and_program_count_on_disk(
+    directory: dict[str, str],
+) -> None:
     result = start(directory)
     assert result.returncode == 0, result.stderr
     assert "Programy serwera Danaco: 2" in result.stdout, "wpis bez pliku na dysku się nie liczy"
@@ -118,7 +122,9 @@ def test_full_entry_with_instructions_from_skill(directory: dict[str, str]) -> N
     assert result.returncode == 0, result.stderr
     assert "ffmpeg9" in result.stdout and "FFmpeg 9.0" in result.stdout
     assert "kodowanie AV1" in result.stdout
-    assert str(Path(directory["DANACO_SKILLE_PROGRAMOW"]) / "ffmpeg-9" / "SKILL.md") in result.stdout
+    assert (
+        str(Path(directory["DANACO_SKILLE_PROGRAMOW"]) / "ffmpeg-9" / "SKILL.md") in result.stdout
+    )
     pdftk = start(directory, "-p", "pdftk")
     assert "pdftk a.pdf b.pdf cat output c.pdf" in pdftk.stdout
     assert "instrukcja:" not in pdftk.stdout, "program bez skilla nie dostaje wiersza instrukcji"
@@ -139,8 +145,11 @@ def test_section_lists_its_programs(directory: dict[str, str]) -> None:
     assert result.stdout.startswith("ffmpeg9")
 
 
-def test_resources_only_directories_present_on_disk(directory: dict[str, str], tmp_path: Path) -> None:
-    """Zasoby leżą w ``zasoby/`` (przeniesienie 28.09) — wykaz nie pokazuje katalogów, których nie ma."""
+def test_resources_only_directories_present_on_disk(
+    directory: dict[str, str], tmp_path: Path
+) -> None:
+    """Zasoby leżą w ``zasoby/`` (przeniesienie 28.09) — wykaz nie pokazuje katalogów, których nie
+    ma."""
     programs = tmp_path / "programy"
     (programs / "modele").mkdir(parents=True)
     (programs / "zasoby" / "kroje").mkdir(parents=True)

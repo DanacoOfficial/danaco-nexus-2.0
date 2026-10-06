@@ -75,7 +75,9 @@ def _sections(needle: str, limit: int) -> list[dict[str, Any]]:
         meta = _read_json(directory / "meta.json") or {}
         description = str(meta.get("description") or meta.get("opis") or "")
         tagi = meta.get("tags") or []
-        described = f"{identifier} {meta.get('name') or ''} {description} {' '.join(map(str, tagi))}"
+        described = (
+            f"{identifier} {meta.get('name') or ''} {description} {' '.join(map(str, tagi))}"
+        )
         if needle and needle not in described.lower():
             continue
         result.append(
@@ -98,7 +100,9 @@ def _fonts() -> list[str]:
         if not fonts.is_dir():
             continue
         # Kroje leżą jako pliki `Rodzina.woff2` (i `Rodzina-Italic.woff2`), dawniej jako katalogi.
-        families = {file.name.split(".")[0].removesuffix("-Italic") for file in fonts.glob("*.woff2")}
+        families = {
+            file.name.split(".")[0].removesuffix("-Italic") for file in fonts.glob("*.woff2")
+        }
         return sorted(families) or _directory_list(fonts)
     return []
 
@@ -118,7 +122,9 @@ def _collection() -> dict[str, Any]:
         if isinstance(meta := _read_json(directory), dict)
     ]
     if not positions:
-        data = _read_json(COLLECTION / "kolekcja.json") or _read_json(KIT / "catalog" / "kolekcja.json")
+        data = _read_json(COLLECTION / "kolekcja.json") or _read_json(
+            KIT / "catalog" / "kolekcja.json"
+        )
         positions = data.get("templates") or [] if isinstance(data, dict) else []
     templates = [
         {
@@ -131,7 +137,9 @@ def _collection() -> dict[str, Any]:
             "licencja": position.get("licencja"),
             "liczba_stron": position.get("liczba_stron"),
             # Gotowa witryna = zbudowane pliki w ``witryna/``; reszta ma źródła do zbudowania.
-            "gotowa_witryna": (COLLECTION / "szablony" / str(position.get("id")) / "witryna").is_dir(),
+            "gotowa_witryna": (
+                COLLECTION / "szablony" / str(position.get("id")) / "witryna"
+            ).is_dir(),
             "opis": str(position.get("opis") or "")[:200],
         }
         for position in positions
@@ -146,7 +154,8 @@ def _collection() -> dict[str, Any]:
 def _search_template(
     templates: list[dict[str, Any]], query: str, only_ready: bool, limit: int
 ) -> list[dict[str, Any]]:
-    """Szablony pasujące do wszystkich słów zapytania; trafienie w nazwie waży więcej niż w opisie."""
+    """Szablony pasujące do wszystkich słów zapytania; trafienie w nazwie waży więcej
+    niż w opisie."""
     words = [word for word in re.split(r"[^\w]+", query.lower()) if word]
     results: list[tuple[int, dict[str, Any]]] = []
     for template in templates:
@@ -170,18 +179,21 @@ def _search_template(
 class DirectoryInput(ToolInput):
     details: bool = Field(
         False,
-        description="Dołącz szablony kolekcji (z licencjami) — pasujące do szukaj_szablonu albo pierwsze "
+        description="Dołącz szablony kolekcji (z licencjami) — pasujące do szukaj_szablonu albo \
+pierwsze "
         "z listy; kolekcja ma ponad tysiąc pozycji, więc wynik ogranicza limit_szablonow.",
     )
     search_template: str = Field(
         "",
         max_length=80,
         description="Słowa, po których szukasz szablonu w nazwie, opisie, stosie i charakterze "
-        "(np. „restaurant”, „portfolio”, „saas landing”, „astro blog”, „dashboard”). Pusto = bez filtra.",
+        "(np. „restaurant”, „portfolio”, „saas landing”, „astro blog”, „dashboard”). Pusto = bez \
+filtra.",
     )
     only_ready: bool = Field(
         False,
-        description="true = tylko szablony z gotową, zbudowaną witryną (pliki w witryna/, gotowe do "
+        description="true = tylko szablony z gotową, zbudowaną witryną (pliki w witryna/, gotowe \
+do "
         "wstawienia przez run_program z parametrem strona); pozostałe mają źródła do zbudowania.",
     )
     templates_limit: int = Field(30, ge=1, le=200, description="Ile szablonów zwrócić.")
@@ -194,7 +206,10 @@ class DirectoryInput(ToolInput):
         ),
     )
     section_limit: int = Field(
-        25, ge=1, le=120, description="Ile gotowych sekcji wypisać (spis ma sto kilkadziesiąt pozycji)."
+        25,
+        ge=1,
+        le=120,
+        description="Ile gotowych sekcji wypisać (spis ma sto kilkadziesiąt pozycji).",
     )
 
 

@@ -36,7 +36,8 @@ HUE = re.compile(r"^(#[0-9A-Fa-f]{3,8}|currentColor|[A-Za-z]{3,20})$")
 ICON_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}:[a-z0-9][a-z0-9._-]{0,59}$")
 
 
-# --- ikony ------------------------------------------------------------------------------------------
+# --- ikony
+# ------------------------------------------------------------------------------------------
 
 #: Zbiory o spójnym rysunku stawiamy wyżej w wynikach — inaczej wygrywają zbiory przypadkowe.
 FIRST_CHOICE_SETS = (
@@ -135,7 +136,8 @@ def _icons_preview(ctx: ToolContext, icons: list[dict[str, Any]]) -> list[bytes]
     for number, icon in enumerate(icons):
         scale = side / max(icon["szerokosc"], icon["wysokosc"])
         parts.append(
-            f'<g transform="translate({number * step + 16},16) scale({scale:.4f})">{icon["tresc"]}</g>'
+            f'<g transform="translate({number * step + 16},16) '
+            f'scale({scale:.4f})">{icon["tresc"]}</g>'
         )
     sheet = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{len(icons) * step}" height="96" '
@@ -147,7 +149,8 @@ def _icons_preview(ctx: ToolContext, icons: list[dict[str, Any]]) -> list[bytes]
     target = ctx.output_path("ikony-podglad.png")
     try:
         ctx.run_command(
-            ["inkscape", str(source), "--export-type=png", f"--export-filename={target}"], timeout=120
+            ["inkscape", str(source), "--export-type=png", f"--export-filename={target}"],
+            timeout=120,
         )
     except ToolError:
         return []
@@ -166,24 +169,35 @@ class IconInput(ToolInput):
     icon_set: str = Field(
         default="",
         max_length=40,
-        description="Ograniczenie do jednego zbioru, np. „lucide”, „mdi”, „tabler”, „material-symbols”.",
+        description=(
+            "Ograniczenie do jednego zbioru, np. „lucide”, „mdi”, „tabler”, „material-symbols”."
+        ),
     )
     limit: int = Field(default=6, ge=1, le=20, description="Ile propozycji zwrócić.")
     color: str = Field(
         default="currentColor",
         max_length=40,
-        description="Barwa ikony: „currentColor” (dziedziczy kolor tekstu), „#RRGGBB” albo nazwa barwy.",
+        description=(
+            "Barwa ikony: „currentColor” (dziedziczy kolor tekstu), „#RRGGBB” albo nazwa barwy."
+        ),
     )
     size_px: int = Field(
-        default=0, ge=0, le=512, description="Rozmiar w pikselach; 0 = bez wymiarów (ikona skaluje się)."
+        default=0,
+        ge=0,
+        le=512,
+        description="Rozmiar w pikselach; 0 = bez wymiarów (ikona skaluje się).",
     )
     to_site: str = Field(
         default="",
         max_length=64,
-        description="Adres strony z modułu Strony: zapisz znalezione ikony jako pliki SVG w jej szkicu.",
+        description=(
+            "Adres strony z modułu Strony: zapisz znalezione ikony jako pliki SVG w jej szkicu."
+        ),
     )
     directory: str = Field(
-        default="img/ikony", max_length=200, description="Katalog w szkicu strony dla zapisanych ikon."
+        default="img/ikony",
+        max_length=200,
+        description="Katalog w szkicu strony dla zapisanych ikon.",
     )
 
 
@@ -202,7 +216,9 @@ def icon_find(ctx: ToolContext, args: IconInput) -> ToolResult:
         raise ToolError(f"Niedozwolona barwa ikony: {args.color!r}")
     names = _icon_matched(args.query, args.icon_set, args.limit)
     if not names:
-        raise ToolError(f"Nie znalazłem ikony dla {args.query!r} — spróbuj innego słowa po angielsku.")
+        raise ToolError(
+            f"Nie znalazłem ikony dla {args.query!r} — spróbuj innego słowa po angielsku."
+        )
     collections: dict[str, dict[str, Any]] = {}
     found: list[dict[str, Any]] = []
     for full in names:
@@ -258,4 +274,5 @@ def icon_find(ctx: ToolContext, args: IconInput) -> ToolResult:
     )
 
 
-# --- odchudzanie plików strony ----------------------------------------------------------------------
+# --- odchudzanie plików strony
+# ----------------------------------------------------------------------

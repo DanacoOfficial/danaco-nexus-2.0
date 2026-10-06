@@ -30,7 +30,12 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 JsonType = JSON().with_variant(JSONB(), "postgresql")
@@ -218,7 +223,9 @@ class ToolCall(Base):
     __tablename__ = "tool_calls"
 
     id: Mapped[int] = mapped_column(IdType, primary_key=True, autoincrement=True)
-    run_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("runs.id", ondelete="CASCADE"), index=True)
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("runs.id", ondelete="CASCADE"), index=True
+    )
     tool_use_id: Mapped[str] = mapped_column(String(100), index=True)
     name: Mapped[str] = mapped_column(String(100))
     input: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
@@ -255,7 +262,8 @@ class Database:
                 if table in existing and column not in existing[table]:
                     await connection.execute(
                         text(
-                            f"ALTER TABLE {table} ADD COLUMN {column} {pg_type if postgres else sqlite_type}"
+                            f"ALTER TABLE {table} ADD COLUMN {column} "
+                            f"{pg_type if postgres else sqlite_type}"
                         )
                     )
 

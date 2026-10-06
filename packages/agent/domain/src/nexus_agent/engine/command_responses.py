@@ -116,16 +116,21 @@ async def _context(database: Database, conversation_id: uuid.UUID) -> str:
 
 async def _usage(database: Database, conversation_id: uuid.UUID, credits: CreditAccounting) -> str:
     async with database.session() as session:
-        runs = list((await session.scalars(select(Run).where(Run.conversation_id == conversation_id))).all())
+        runs = list(
+            (await session.scalars(select(Run).where(Run.conversation_id == conversation_id))).all()
+        )
         tools: dict[uuid.UUID, list[str]] = {}
         if runs:
             rows = await session.execute(
-                select(ToolCall.run_id, ToolCall.name).where(ToolCall.run_id.in_([run.id for run in runs]))
+                select(ToolCall.run_id, ToolCall.name).where(
+                    ToolCall.run_id.in_([run.id for run in runs])
+                )
             )
             for run_id, name in rows.all():
                 tools.setdefault(run_id, []).append(name)
     credits_ = sum(credits.run_cost(run.usage, tools.get(run.id, ())) for run in runs if run.usage)
-    # Zadania, w których pracował agent — także nieudane; odpowiedzi Nexusa na polecenia mają puste zużycie.
+    # Zadania, w których pracował agent — także nieudane; odpowiedzi Nexusa na polecenia mają puste
+    # zużycie.
     runs = [run for run in runs if run.usage]
     sum_: dict[str, int] = {}
     for run in runs:
@@ -147,7 +152,10 @@ async def _usage(database: Database, conversation_id: uuid.UUID, credits: Credit
             "Zużycie tej rozmowy:",
             "",
             f"- zadania: {len(runs)}",
-            f"- tokeny wejścia: {_thousand(input_)} (z pamięci podręcznej: {_thousand(from_cache)})",
+            (
+                f"- tokeny wejścia: {_thousand(input_)} (z pamięci podręcznej: "
+                f"{_thousand(from_cache)})"
+            ),
             f"- tokeny odpowiedzi: {_thousand(sum_.get('output_tokens', 0))}",
             f"- kredyty: {credits_}",
         ]
@@ -198,7 +206,10 @@ def _title(conversation: Conversation) -> str:
 
 
 async def _state(
-    database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, current: uuid.UUID | None = None
+    database: Database,
+    conversation_id: uuid.UUID,
+    owner_id: uuid.UUID,
+    current: uuid.UUID | None = None,
 ) -> str:
     from nexus_agent.engine.run_files import conversation_mode
 
@@ -206,7 +217,9 @@ async def _state(
     async with database.session() as session:
         conversation = await session.get(Conversation, conversation_id)
         messages = await session.scalar(
-            select(func.count()).select_from(Message).where(Message.conversation_id == conversation_id)
+            select(func.count())
+            .select_from(Message)
+            .where(Message.conversation_id == conversation_id)
         )
     if conversation is None:
         return "Nie znalazłem tej rozmowy."
@@ -231,26 +244,37 @@ async def _state(
 
 async def _agents(database: Database, conversation_id: uuid.UUID) -> str:
     rows = [
-        "**Podagenci w rozmowie** — agent sam zleca im niezależne części zadania (możesz o to poprosić, "
+        "**Podagenci w rozmowie** — agent sam zleca im niezależne części zadania (możesz o to \
+poprosić, "
         "np. „rozdziel to na 5 podagentów”):",
-        "- `pomocnik` — praca na plikach narzędziami Nexusa, analiza, wyszukiwanie w sieci; w sesji Kod "
+        "- `pomocnik` — praca na plikach narzędziami Nexusa, analiza, wyszukiwanie w sieci; w \
+sesji Kod "
         "także zmiany w kodzie.",
         "",
     ]
     teraz = await _subagents_in_progress(database, conversation_id)
     if teraz:
         rows.append(f"**Pracują teraz w tej rozmowie:** {len(teraz)}")
-        rows += [f"- {str((call.input or {}).get('description') or 'podagent')[:120]}" for call in teraz]
+        rows += [
+            f"- {str((call.input or {}).get('description') or 'podagent')[:120]}" for call in teraz
+        ]
     else:
         rows.append("Teraz w tej rozmowie nie pracuje żaden podagent.")
     return "\n".join(rows)
 
 
 async def _tasks(
-    database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, current: uuid.UUID | None = None
+    database: Database,
+    conversation_id: uuid.UUID,
+    owner_id: uuid.UUID,
+    current: uuid.UUID | None = None,
 ) -> str:
     trwajace = await _in_progress(database, owner_id, current)
-    rows = ["**Zadania w toku na Twoim koncie:**" if trwajace else "Na Twoim koncie nie trwa żadne zadanie."]
+    rows = [
+        "**Zadania w toku na Twoim koncie:**"
+        if trwajace
+        else "Na Twoim koncie nie trwa żadne zadanie."
+    ]
     teraz = utcnow()
     for run, conversation in trwajace:
         od = run.started_at or run.created_at

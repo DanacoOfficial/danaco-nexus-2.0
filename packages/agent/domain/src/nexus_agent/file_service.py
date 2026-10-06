@@ -21,7 +21,9 @@ class FileService:
     wyników własnego zlecenia, a narzędzie przyjmowało plik dowolnego konta po numerze.
     """
 
-    def __init__(self, database: Database, storage: FileStorage, owner_id: uuid.UUID = ADMIN_OWNER) -> None:
+    def __init__(
+        self, database: Database, storage: FileStorage, owner_id: uuid.UUID = ADMIN_OWNER
+    ) -> None:
         self._db = database
         self._storage = storage
         self._owner_id = owner_id
@@ -42,7 +44,9 @@ class FileService:
     async def mark_indexed(self, file_id: uuid.UUID) -> None:
         """Odnotowuje zaindeksowanie pliku w bazie wiedzy."""
         async with self._db.session() as session:
-            await session.execute(update(StoredFile).where(StoredFile.id == file_id).values(indexed=True))
+            await session.execute(
+                update(StoredFile).where(StoredFile.id == file_id).values(indexed=True)
+            )
 
     async def store_outputs(
         self, run_id: uuid.UUID, conversation_id: uuid.UUID | None, outputs: list[OutputFile]
@@ -70,5 +74,7 @@ class FileService:
             )
             async with self._db.session() as session:
                 session.add(record)
-            stored.append({"id": str(file_id), "name": output.name, "mime": record.mime, "size": size})
+            stored.append(
+                {"id": str(file_id), "name": output.name, "mime": record.mime, "size": size}
+            )
         return stored

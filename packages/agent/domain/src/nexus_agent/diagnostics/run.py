@@ -46,7 +46,11 @@ def builtin_probes(settings: Settings, periodic: bool = False) -> list[Probe]:
         (130, HEAVY, programs.check_realesrgan),
         (140, LIGHT, services.check_qdrant),
         (150, tika_kind, tika),
-        (160, LIGHT, lambda s: services.check_http("languagetool", f"{s.languagetool_url}/v2/languages")),
+        (
+            160,
+            LIGHT,
+            lambda s: services.check_http("languagetool", f"{s.languagetool_url}/v2/languages"),
+        ),
         (170, LIGHT, services.check_redis),
         (180, HEAVY, services.check_whisper),
         (210, HEAVY, claude.check_claude_cli),
@@ -73,6 +77,8 @@ def run_checks(settings: Settings, online: bool = False, periodic: bool = False)
             if inspect.isawaitable(outcome):
                 outcome = asyncio.run(outcome)
         except Exception as error:  # noqa: BLE001 - diagnostyka ma dojść do końca
-            outcome = Check("kontrola przerwana", False, f"{error.__class__.__name__}: {error}"[:300])
+            outcome = Check(
+                "kontrola przerwana", False, f"{error.__class__.__name__}: {error}"[:300]
+            )
         results.extend(outcome if isinstance(outcome, list) else [outcome])
     return results

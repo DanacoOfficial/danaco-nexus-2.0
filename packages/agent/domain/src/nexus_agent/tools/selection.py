@@ -108,7 +108,9 @@ def _image_size(file: Any, video: bool) -> tuple[int, int]:
         return image.size
 
 
-def _selection_result(file: Any, width: int, height: int, video: bool, data: dict[str, Any]) -> ToolResult:
+def _selection_result(
+    file: Any, width: int, height: int, video: bool, data: dict[str, Any]
+) -> ToolResult:
     """Współrzędne zaznaczenia i gotowe polecenie ``sam3`` dla ``run_program``."""
     result = {
         "plik": file.name,
@@ -122,8 +124,9 @@ def _selection_result(file: Any, width: int, height: int, video: bool, data: dic
         "nakładkę i zakończ odpowiedź pytaniem, czy maska pasuje. Obrazu nie zmieniaj przed "
         "potwierdzeniem.",
     }
-    description = f"Zaznaczenie: punkty {len(result['punkty'])}, pominięte {len(result['pominiete'])}" + (
-        ", ramka" if result["ramka"] else ""
+    description = (
+        f"Zaznaczenie: punkty {len(result['punkty'])}, pominięte {len(result['pominiete'])}"
+        + (", ramka" if result["ramka"] else "")
     )
     return ToolResult(result, description)
 

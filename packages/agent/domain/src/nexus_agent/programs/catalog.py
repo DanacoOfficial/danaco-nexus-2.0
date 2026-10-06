@@ -53,7 +53,8 @@ HIDDEN = frozenset({"claude", "danaco-kosz-fuse", "kosz-fuse (zrodlo)", "stalwar
 
 
 #: Programy, których nazwa zawiera nazwę innego silnika modeli, pod nazwą zastępczą: zasada
-#: tożsamości nie dopuszcza takich nazw do tego, co czyta agent, a bez nazwy w wykazie model o programie
+#: tożsamości nie dopuszcza takich nazw do tego, co czyta agent, a bez nazwy w wykazie model o
+#: programie
 #: nie wiedział. Nazwa zastępcza z opisem bez nazw silników zastępuje prawdziwą w wykazie dziedziny
 #: i u ``program_instrukcja``, a ``run_program`` wystawia ją w piaskownicy jako dowiązanie.
 #: Katalog serwera nie ma dziś takich programów, więc wykaz jest pusty. Program o takiej nazwie
@@ -77,11 +78,13 @@ NOT_RUNNABLE: dict[str, str] = {
     **dict.fromkeys(
         ("htop", "audacity", "kdenlive", "shotcut"),
         "program wyłącznie interaktywny — użyj wsadowego z tej samej dziedziny "
-        "(top -b, melt dla projektów Kdenlive i Shotcut, sox i środowisko srodowiska/dzwiek dla dźwięku)",
+        "(top -b, melt dla projektów Kdenlive i Shotcut, sox i środowisko srodowiska/dzwiek dla \
+dźwięku)",
     ),
     "ssh": "program sieciowy — piaskownica nie ma sieci",
     "linkicc": (
-        "budowa device linku kończy się błędem „Transform creation failed” (także przykład z pomocy) — "
+        "budowa device linku kończy się błędem „Transform creation failed” (także przykład z \
+pomocy) — "
         "do konwersji kolorów użyj transicc, tificc lub jpgicc"
     ),
 }
@@ -131,8 +134,13 @@ def directory_entries(registry: Path | None = None) -> list[dict[str, Any]]:
                 continue
             # Ta sama nazwa bywa w katalogu dwa razy (uruchamiacz i plik .jar): wygrywa wykonywalny.
             current = entries.get(command)
-            if current is None or (not os.access(current["sciezka"], os.X_OK) and os.access(path, os.X_OK)):
-                entries[command] = {**entry, "dzial": str(entry.get("dzial") or data.get("dzial") or "inne")}
+            if current is None or (
+                not os.access(current["sciezka"], os.X_OK) and os.access(path, os.X_OK)
+            ):
+                entries[command] = {
+                    **entry,
+                    "dzial": str(entry.get("dzial") or data.get("dzial") or "inne"),
+                }
     return [_placeholder(entry) for entry in entries.values()]
 
 
@@ -161,7 +169,8 @@ def server_directory(registry: Path | None = None) -> dict[str, str]:
     return {entry["polecenie"]: entry["dzial"] for entry in directory_entries(registry)}
 
 
-# --- instrukcje programów (skille) -----------------------------------------------------------------
+# --- instrukcje programów (skille)
+# -----------------------------------------------------------------
 
 #: Nazwa katalogu skilla — jedyna postać, pod którą narzędzie sięga na dysk.
 SKILL_NAME = re.compile(r"^[a-z0-9][a-z0-9_.+-]{0,99}$")
@@ -173,7 +182,8 @@ def commands_key(name: str) -> str:
     Rejestr pisze „java (jdk-21)” i „python 3.12 / 3.13”, lista skilli „java-(jdk-21)”, a katalog
     skilla „python-3.12-3.13” — po sprowadzeniu do tej postaci nazwy się spotykają.
     """
-    # Dopisek o sposobie wywołania („moss-tts (python -m)”, „rvm (inference.py)”) nie należy do nazwy.
+    # Dopisek o sposobie wywołania („moss-tts (python -m)”, „rvm (inference.py)”) nie należy do
+    # nazwy.
     name = re.sub(r"\s*\((?:java -jar|python -m|[\w.-]+\.py)\)$", "", str(name).strip().lower())
     return re.sub(r"[^a-z0-9_.+]+", "-", name).strip("-")
 
@@ -229,11 +239,14 @@ def skills(directory: Path | None = None) -> Skills | None:
             commands.setdefault(commands_key(name), commands[commands_key(real)])
     hidden_keys = {commands_key(name) for name in HIDDEN}
     hidden = frozenset(hidden_keys | {commands[key] for key in hidden_keys if key in commands})
-    commands = {key: id_ for key, id_ in commands.items() if key not in hidden and id_ not in hidden}
+    commands = {
+        key: id_ for key, id_ in commands.items() if key not in hidden and id_ not in hidden
+    }
     return Skills(directory, commands, hidden)
 
 
-# --- dziedziny i programy dziedziny ----------------------------------------------------------------
+# --- dziedziny i programy dziedziny
+# ----------------------------------------------------------------
 
 #: Opisy dziedzin katalogu (klucz = pole ``dzial`` rejestru) — obok katalogu ``rejestr``.
 SECTIONS_DESCRIPTIONS = "dzialy.json"
@@ -242,7 +255,9 @@ SECTIONS_DESCRIPTIONS = "dzialy.json"
 #: Nazwy silników modeli (własnego i obcych), których instrukcja agenta nie wymienia — także
 #: w nazwach poleceń programów (np. klient API innego modelu). Znany taki program ma nazwę
 #: zastępczą (``ZASTEPCZE``); nowy, jeszcze bez niej, nie trafia do wykazu dziedziny.
-_ENGINE = re.compile(r"claude|anthropic|chatgpt|openai|gemini|deepseek|opus 5|sonnet 5", re.IGNORECASE)
+_ENGINE = re.compile(
+    r"claude|anthropic|chatgpt|openai|gemini|deepseek|opus 5|sonnet 5", re.IGNORECASE
+)
 
 
 AREA_INTRO = """Programy serwera tworzą drzewo dziedzin. Poniżej są wszystkie dziedziny z opisem \
@@ -254,12 +269,14 @@ Zanim powiesz, że czegoś nie umiesz, otwórz właściwą dziedzinę."""
 
 
 def visible(command: str) -> bool:
-    """Czy program trafia do wykazów agenta: ``run_program`` go uruchomi, a nazwa nie zdradza silnika."""
+    """Czy program trafia do wykazów agenta: ``run_program`` go uruchomi, a nazwa nie zdradza
+    silnika."""
     return not runnable(command) and not _ENGINE.search(command)
 
 
 def short_description(entry: dict[str, Any]) -> str:
-    """Jedno zdanie o programie z rejestru (``krotki_opis``); opis z nazwą silnika agenta jest pusty."""
+    """Jedno zdanie o programie z rejestru (``krotki_opis``); opis z nazwą silnika agenta jest
+    pusty."""
     description = " ".join(str(entry.get("krotki_opis") or entry.get("do_czego") or "").split())
     return "" if _ENGINE.search(description) else description
 
@@ -295,10 +312,16 @@ def _without_engine(description: str) -> str:
 def sections_descriptions(registry: Path | None = None) -> dict[str, str]:
     """Opisy dziedzin z ``dzialy.json`` obok rejestru; pusty słownik, gdy pliku nie ma."""
     try:
-        data = json.loads(((registry or REGISTRY).parent / SECTIONS_DESCRIPTIONS).read_text(encoding="utf-8"))
+        data = json.loads(
+            ((registry or REGISTRY).parent / SECTIONS_DESCRIPTIONS).read_text(encoding="utf-8")
+        )
     except (OSError, ValueError):
         return {}
-    return {str(key): str(description) for key, description in data.items()} if isinstance(data, dict) else {}
+    return (
+        {str(key): str(description) for key, description in data.items()}
+        if isinstance(data, dict)
+        else {}
+    )
 
 
 def areas(registry: Path | None = None) -> dict[str, tuple[str, int]]:
@@ -343,12 +366,16 @@ def areas_for_instructions(registry: Path | None = None) -> str:
         return ""
     together = sum(count for _description, count in list_.values())
     rows = [AREA_INTRO, "", f"Dziedziny ({len(list_)}, razem {together} programów):"]
-    rows += [f"- {key} ({count}): {description}".rstrip(": ") for key, (description, count) in list_.items()]
+    rows += [
+        f"- {key} ({count}): {description}".rstrip(": ")
+        for key, (description, count) in list_.items()
+    ]
     return "\n".join(rows)
 
 
 def agent_programs(registry: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Programy z wykazów agenta pod nazwą i pod każdym aliasem z rejestru (``python3.13`` → ``python3``).
+    """Programy z wykazów agenta pod nazwą i pod każdym aliasem z rejestru (``python3.13`` →
+    ``python3``).
 
     Nazwa główna wygrywa z aliasem innego programu. Pusty słownik, gdy katalogu serwera nie ma.
     """

@@ -68,7 +68,8 @@ def mode_instruction(mode: str) -> str:
 
 
 def run_timeout_minutes(settings: Settings, mode: str, guest: bool = False) -> int:
-    """Limit czasu zadania: tryb badań ma dłuższy, konto próbne (``gosc``) — krótszy, gdy ustawiony."""
+    """Limit czasu zadania: tryb badań ma dłuższy, konto próbne (``gosc``) — krótszy,
+    gdy ustawiony."""
     if mode == "research":
         general = max(settings.run_timeout_minutes, settings.run_timeout_research_minutes)
         for_guest = settings.guest_run_timeout_research_minutes
@@ -79,7 +80,8 @@ def run_timeout_minutes(settings: Settings, mode: str, guest: bool = False) -> i
 
 
 def text_file(path: Path, *, without_comment: bool = False) -> str:
-    """Treść pliku instrukcji (pusta, gdy go nie ma); komentarze HTML można wyciąć jak w CLAUDE.md."""
+    """Treść pliku instrukcji (pusta, gdy go nie ma); komentarze HTML można wyciąć jak
+    w CLAUDE.md."""
     try:
         text = path.read_text(encoding="utf-8")
     except OSError:
@@ -194,7 +196,8 @@ SUBAGENT_AREAS = "dziedziny-podagenta.json"
 
 
 def subagent_context() -> str:
-    """Odpowiedź hooka ``SubagentStart``: drzewo dziedzin programów i wykaz maszyn jako dodatkowy kontekst
+    """Odpowiedź hooka ``SubagentStart``: drzewo dziedzin programów i wykaz maszyn jako dodatkowy
+    kontekst
     podagenta.
 
     Pusty napis, gdy katalogu programów nie ma — hooka wtedy nie ma.
@@ -209,7 +212,8 @@ def subagent_context() -> str:
 
 
 def copy_hooks(settings: Settings, run_dir: Path) -> Path:
-    """Skrypty hooków przebiegu obok jego katalogu (``cli-<id>-hooki``), wpuszczane tylko do odczytu.
+    """Skrypty hooków przebiegu obok jego katalogu (``cli-<id>-hooki``), wpuszczane tylko do
+    odczytu.
 
     Katalog zadania jest w piaskownicy zapisywalny, a katalog wydania nie powinien być w niej
     widoczny — kopia w osobnym katalogu, montowana tylko do odczytu, nie da się podmienić
@@ -229,7 +233,8 @@ def copy_hooks(settings: Settings, run_dir: Path) -> Path:
 def prepare_files(
     settings: Settings, options: RunOptions, directory: Path, hooks: Path | None = None
 ) -> RunFiles:
-    """Zapisuje pliki przebiegu: instrukcję, fragment trybu, dopisek podagentów, ustawienia, agentów."""
+    """Zapisuje pliki przebiegu: instrukcję, fragment trybu, dopisek podagentów, ustawienia,
+    agentów."""
     directory.mkdir(parents=True, exist_ok=True)
     files = RunFiles(directory)
     instructions = run_instructions(settings, options)
@@ -245,7 +250,8 @@ def prepare_files(
     areas: Path | None = None
     context = subagent_context() if settings.claude_subagents else ""
     if context:
-        # W katalogu hooków, montowanym w piaskownicy tylko do odczytu: agent nie podmieni podagentom
+        # W katalogu hooków, montowanym w piaskownicy tylko do odczytu: agent nie podmieni
+        # podagentom
         # kontekstu. Bez kopii hooków (wywołanie bez piaskownicy) — w katalogu przebiegu.
         areas = (hooks or directory) / SUBAGENT_AREAS
         areas.write_text(context, encoding="utf-8")
@@ -255,7 +261,8 @@ def prepare_files(
     )
     if settings.claude_subagents:
         files.agents.write_text(
-            json.dumps(agent_definitions(settings, options), ensure_ascii=False, indent=1), encoding="utf-8"
+            json.dumps(agent_definitions(settings, options), ensure_ascii=False, indent=1),
+            encoding="utf-8",
         )
     logger.info(
         "Instrukcja przebiegu (%s): %s",
@@ -285,8 +292,8 @@ def mcp_config(
     ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
     pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``NEXUS_TRIAL_ACCOUNT=1``
     mówi narzędziom, że konto jest kontem próbnym (gość) — runner ustala to raz na przebieg.
-    ``NEXUS_PROJECT_DIRECTORY`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie ``environment``
-    przesyła go do maszyny strefy i tam zwraca wyniki.
+    ``NEXUS_PROJECT_DIRECTORY`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie
+    ``environment`` przesyła go do maszyny strefy i tam zwraca wyniki.
     """
     root = code_root()
     current_path = os.environ.get("PYTHONPATH", "")
@@ -319,9 +326,9 @@ def mcp_environment(
     """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
     To środowisko serwera, a nie procesu CLI: narzędzia potrzebują bazy danych i magazynu
-    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują; ``NEXUS_TRIAL_ACCOUNT``
-    ustawione na „1” oznacza konto próbne (gościa). Wartość dziedziczona z procesu serwera nie
-    może podnieść uprawnień, więc bez gościa zmienna jest zawsze usuwana.
+    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują;
+    ``NEXUS_TRIAL_ACCOUNT`` ustawione na „1” oznacza konto próbne (gościa). Wartość dziedziczona z
+    procesu serwera nie może podnieść uprawnień, więc bez gościa zmienna jest zawsze usuwana.
     """
     environment = {
         **os.environ,
@@ -358,7 +365,9 @@ def agent_definitions(settings: Settings, options: RunOptions) -> dict[str, Any]
     from nexus_agent.tools import registry
 
     tools = [f"{MCP_PREFIX}{name}" for name in registry.agent_names()]
-    tools += [tool for tool in session_tools(settings, options) if tool not in ("Agent", "Workflow")]
+    tools += [
+        tool for tool in session_tools(settings, options) if tool not in ("Agent", "Workflow")
+    ]
     definition: dict[str, Any] = {
         "description": (
             "Podagent Danaco Nexus do wydzielonej części zadania: praca na plikach narzędziami "

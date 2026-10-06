@@ -20,7 +20,9 @@ LINK_FROM_NETWORK = re.compile(r"""<link\b([^>]*)>""", re.I)
 LINK_HREF = re.compile(r"""\bhref\s*=\s*["'](https?://[^"']+)""", re.I)
 LINK_REL = re.compile(r"""\brel\s*=\s*["']([^"']+)["']""", re.I)
 #: Rodzaje odsyłaczy, które nie pobierają pliku ani nie łączą się z serwerem.
-REL_WITHOUT_DOWNLOAD = frozenset({"canonical", "alternate", "me", "author", "license", "prev", "next"})
+REL_WITHOUT_DOWNLOAD = frozenset(
+    {"canonical", "alternate", "me", "author", "license", "prev", "next"}
+)
 
 
 def _resource_addresses(content: str) -> list[str]:
@@ -93,7 +95,8 @@ def _cdn_notes(source: Path) -> list[str]:
             "Kroje wczytują się z serwerów Google — każde wejście na stronę wysyła tam "
             "adres IP odwiedzającego, co przy stronie firmowej trzeba wpisać do "
             "informacji o przetwarzaniu. Przenieś je na serwer: te same rodziny leżą "
-            f"w repozytorium krojów serwera ({program_directory('kroje')}, {program_directory('web')}): "
+            f"w repozytorium krojów serwera ({program_directory('kroje')}, "
+            f"{program_directory('web')}): "
             "run_program z parametrem strona, podzbiór z polskimi znakami wycina pyftsubset "
             "wprost do strona/, tam też poprawiasz regułę @font-face i odwołania."
         )
@@ -118,7 +121,8 @@ def _canonical_notes(source: Path) -> list[str]:
 
 
 def _script_path_notes(source: Path) -> list[str]:
-    """Adresy od korzenia domeny w skryptach — po wstawieniu witryny pod ``/s/<adres>/`` trafiają w pustkę."""
+    """Adresy od korzenia domeny w skryptach — po wstawieniu witryny pod ``/s/<adres>/`` trafiają w
+    pustkę."""
     in_script = sum(len(PATH_IN_SCRIPT.findall(content)) for content in _texts(source, "*.js"))
     if not in_script:
         return []

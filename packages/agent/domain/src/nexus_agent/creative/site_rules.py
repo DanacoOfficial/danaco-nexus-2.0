@@ -19,7 +19,20 @@ SEGMENT = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$")
 
 
 TEXT_SUFFIXES = frozenset(
-    {".html", ".htm", ".css", ".js", ".mjs", ".json", ".svg", ".txt", ".md", ".xml", ".webmanifest", ".csv"}
+    {
+        ".html",
+        ".htm",
+        ".css",
+        ".js",
+        ".mjs",
+        ".json",
+        ".svg",
+        ".txt",
+        ".md",
+        ".xml",
+        ".webmanifest",
+        ".csv",
+    }
 )
 
 
@@ -96,7 +109,8 @@ def check_address(address: str) -> str:
     value = (address or "").strip().lower()
     if not ADDRESS.fullmatch(value):
         raise SiteError(
-            f"Nieprawidłowy adres strony: {address!r}. Dozwolone: małe litery a–z, cyfry i łączniki "
+            f"Nieprawidłowy adres strony: {address!r}. Dozwolone: małe litery a–z, cyfry i "
+            f"łączniki "
             "(do 48 znaków, bez łącznika na początku i końcu)."
         )
     return value
@@ -106,7 +120,9 @@ def check_path(path: str, allow_empty: bool = False) -> str:
     """Normalizuje ścieżkę pliku strony (``css/style.css``); odrzuca niebezpieczne ścieżki."""
     raw = (path or "").strip()
     if "\\" in raw or "\x00" in raw or raw.startswith("/") or re.match(r"^[A-Za-z]:", raw):
-        raise SiteError(f"Nieprawidłowa ścieżka pliku: {path!r} (tylko ścieżki względne z ukośnikiem '/').")
+        raise SiteError(
+            f"Nieprawidłowa ścieżka pliku: {path!r} (tylko ścieżki względne z ukośnikiem '/')."
+        )
     parts = [part for part in PurePosixPath(raw).parts if part not in ("", ".")]
     if not parts:
         if allow_empty:
@@ -117,7 +133,8 @@ def check_path(path: str, allow_empty: bool = False) -> str:
     for part in parts:
         if part == ".." or not SEGMENT.fullmatch(part):
             raise SiteError(
-                f"Nieprawidłowa ścieżka pliku: {path!r}. Dozwolone znaki: litery a–z, cyfry, '.', '_', '-'; "
+                f"Nieprawidłowa ścieżka pliku: {path!r}. Dozwolone znaki: litery a–z, cyfry, '.', "
+                f"'_', '-'; "
                 "bez '..' i plików ukrytych."
             )
     return "/".join(parts)
@@ -129,7 +146,9 @@ def check_file_path(path: str) -> str:
     suffix = PurePosixPath(normalized).suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
         allowed = ", ".join(sorted(ALLOWED_SUFFIXES))
-        raise SiteError(f"Niedozwolony typ pliku {suffix or '(brak rozszerzenia)'}. Dozwolone: {allowed}.")
+        raise SiteError(
+            f"Niedozwolony typ pliku {suffix or '(brak rozszerzenia)'}. Dozwolone: {allowed}."
+        )
     return normalized
 
 

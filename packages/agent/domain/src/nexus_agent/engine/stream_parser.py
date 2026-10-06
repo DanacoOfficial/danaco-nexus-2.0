@@ -55,7 +55,8 @@ def result_text(block: dict[str, Any]) -> str:
     )
 
 
-#: Pola wyniku narzędzia, które trafiają do czatu obok podsumowania (kod odmowy i cel przejścia do planów).
+#: Pola wyniku narzędzia, które trafiają do czatu obok podsumowania (kod odmowy i cel przejścia do
+#: planów).
 DENIAL_FIELDS = ("kod", "plany")
 
 
@@ -65,7 +66,8 @@ GUEST_DENIAL_CODE = "gosc"
 def denial_data(block: dict[str, Any]) -> dict[str, str] | None:
     """Kod i cel przejścia z wyniku odmowy dla konta próbnego (``browser_*``), inaczej ``None``.
 
-    Czat pokazuje przy takim kroku przycisk „Zobacz plany”; reszta wyniku zostaje po stronie serwera.
+    Czat pokazuje przy takim kroku przycisk „Zobacz plany”; reszta wyniku zostaje po stronie
+    serwera.
     """
     try:
         payload = json.loads(result_text(block))
@@ -74,7 +76,9 @@ def denial_data(block: dict[str, Any]) -> dict[str, str] | None:
     result = payload.get("result") if isinstance(payload, dict) else None
     if not isinstance(result, dict) or result.get("kod") != GUEST_DENIAL_CODE:
         return None
-    return {field: str(result[field]) for field in DENIAL_FIELDS if isinstance(result.get(field), str)}
+    return {
+        field: str(result[field]) for field in DENIAL_FIELDS if isinstance(result.get(field), str)
+    }
 
 
 def parse_tool_result(block: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:

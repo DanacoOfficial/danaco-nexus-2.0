@@ -131,7 +131,8 @@ class TesseractOcrEngine(OcrEngine):
     def recognize(self, image: np.ndarray, dpi: int) -> list[OcrLine]:
         """Rozpoznaje tekst i zwraca słowa z wyniku TSV."""
         completed = self._run(
-            image, ["-l", self._language, "--oem", "1", "--psm", str(self._psm), "--dpi", str(dpi), "tsv"]
+            image,
+            ["-l", self._language, "--oem", "1", "--psm", str(self._psm), "--dpi", str(dpi), "tsv"],
         )
         if completed.returncode != 0:
             message = completed.stderr.decode("utf-8", "replace").strip()
@@ -156,7 +157,10 @@ class TesseractOcrEngine(OcrEngine):
             grouped.setdefault(key, []).append(
                 OcrWord(text, _box_quad(left, top, left + width, top + height), confidence / 100)
             )
-        return [OcrLine(words, float(np.mean([w.confidence for w in words]))) for words in grouped.values()]
+        return [
+            OcrLine(words, float(np.mean([w.confidence for w in words])))
+            for words in grouped.values()
+        ]
 
     def detect_rotation(self, image: np.ndarray, dpi: int) -> int:
         """Wykrywa orientację modułem OSD Tesseract."""

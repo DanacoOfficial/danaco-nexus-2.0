@@ -82,7 +82,8 @@ async def test_tools_arrive_through_bridge(tmp_path: Path) -> None:
     bridge = mcp_bridge.McpBridge(run_dir, _environment(tmp_path))
     await bridge.start()
     try:
-        server = mcp_bridge.config_via_bridge(bridge, NODE, "nexus")["mcpServers"]["nexus"]  # type: ignore[index]
+        # type: ignore[index]
+        server = mcp_bridge.config_via_bridge(bridge, NODE, "nexus")["mcpServers"]["nexus"]
         parametry = StdioServerParameters(
             command=server["command"], args=server["args"], env=dict(os.environ)
         )

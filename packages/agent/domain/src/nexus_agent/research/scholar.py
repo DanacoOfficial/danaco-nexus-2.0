@@ -72,7 +72,9 @@ class Query:
     @property
     def text_with_field(self) -> str:
         """Zapytanie uzupełnione o dziedzinę, gdy baza nie filtruje dziedzin."""
-        return f"{self.text} {self.field}".strip() if self.field and not self.s2_field else self.text
+        return (
+            f"{self.text} {self.field}".strip() if self.field and not self.s2_field else self.text
+        )
 
 
 def _get(
@@ -206,7 +208,9 @@ def search_crossref(client: httpx.Client, query: Query) -> list[Paper]:
     params: dict[str, Any] = {
         "query.bibliographic": query.text_with_field,
         "rows": query.limit,
-        "select": "DOI,title,author,issued,abstract,is-referenced-by-count,link,container-title,URL,type",
+        "select": (
+            "DOI,title,author,issued,abstract,is-referenced-by-count,link,container-title,URL,type"
+        ),
     }
     if filters:
         params["filter"] = ",".join(filters)
@@ -214,7 +218,9 @@ def search_crossref(client: httpx.Client, query: Query) -> list[Paper]:
         params["mailto"] = query.contact_email
     data = _get(client, CROSSREF, params).json()
     return [
-        parse_crossref(item) for item in (data.get("message") or {}).get("items", []) if item.get("title")
+        parse_crossref(item)
+        for item in (data.get("message") or {}).get("items", [])
+        if item.get("title")
     ]
 
 
@@ -253,7 +259,9 @@ def merge_papers(groups: dict[str, list[Paper]]) -> list[Paper]:
                 existing.citations = max(existing.citations or 0, paper.citations)
             existing.open_access = existing.open_access or paper.open_access
             existing.ids.update({k: v for k, v in paper.ids.items() if k not in existing.ids})
-            existing.sources.extend(source for source in paper.sources if source not in existing.sources)
+            existing.sources.extend(
+                source for source in paper.sources if source not in existing.sources
+            )
             if existing.doi:
                 merged.setdefault(f"doi:{existing.doi}", existing)
     unique = list({id(paper): paper for paper in merged.values()}.values())
@@ -266,7 +274,10 @@ def scholar_client(timeout: float = 25) -> httpx.Client:
     """Klient HTTP dla baz prac naukowych."""
     return httpx.Client(
         timeout=httpx.Timeout(timeout, connect=10),
-        headers={"User-Agent": USER_AGENT, "Accept": "application/json, application/atom+xml;q=0.9"},
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json, application/atom+xml;q=0.9",
+        },
         follow_redirects=True,
     )
 

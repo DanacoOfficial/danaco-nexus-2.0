@@ -1,4 +1,5 @@
-"""Reguły adresów i portów pośrednika sieci: co wolno otworzyć, a co jest adresem własnym serwera."""
+"""Reguły adresów i portów pośrednika sieci: co wolno otworzyć, a co jest adresem
+własnym serwera."""
 
 from __future__ import annotations
 
@@ -27,7 +28,8 @@ IF_INET6 = Path("/proc/net/if_inet6")
 
 
 def ports(text: str) -> frozenset[int]:
-    """Porty z ustawienia (``"80,443"``); wpis, który nie jest numerem portu, odpada z ostrzeżeniem."""
+    """Porty z ustawienia (``"80,443"``); wpis, który nie jest numerem portu, odpada z
+    ostrzeżeniem."""
     result: set[int] = set()
     for entry in re.split(r"[\s,;]+", text.strip()):
         if re.fullmatch(r"[0-9]{1,5}", entry) and 0 < int(entry) < 65536:
@@ -116,4 +118,5 @@ def allowed(address: str) -> bool:
 
 
 class Denial(Exception):
-    """Cel poza zasięgiem piaskownicy (port spoza listy, adres niepubliczny albo nierozwiązywalny)."""
+    """Cel poza zasięgiem piaskownicy (port spoza listy, adres niepubliczny albo
+    nierozwiązywalny)."""

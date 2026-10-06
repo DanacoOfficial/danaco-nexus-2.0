@@ -40,7 +40,9 @@ class InMemoryCreditLedger:
 
     def run_cost(self, usage: dict[str, Any] | None, tools: Iterable[str] = ()) -> int:
         data = usage or {}
-        tokens_in = int(data.get("input_tokens") or 0) + int(data.get("cache_read_input_tokens") or 0)
+        tokens_in = int(data.get("input_tokens") or 0) + int(
+            data.get("cache_read_input_tokens") or 0
+        )
         tokens_out = int(data.get("output_tokens") or 0)
         by_tokens = (tokens_in * INPUT_PER_1K + tokens_out * OUTPUT_PER_1K + 999) // 1000
         return max(by_tokens + sum(TOOL_COSTS.get(name, 0) for name in tools), MINIMUM_COST)
@@ -53,7 +55,9 @@ class InMemoryCreditLedger:
 
     async def check_before_order(self, account_id: uuid.UUID) -> None:
         if self.balances.get(account_id, 0) < self.min_order_balance:
-            raise InsufficientCredits("Dostęp na tym koncie się wyczerpał. Przedłuż go albo odnów plan.")
+            raise InsufficientCredits(
+                "Dostęp na tym koncie się wyczerpał. Przedłuż go albo odnów plan."
+            )
 
     async def charge(
         self, account_id: uuid.UUID, cost: int, run_id: uuid.UUID, usage: dict[str, Any] | None

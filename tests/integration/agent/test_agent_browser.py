@@ -57,7 +57,8 @@ def test_driver_is_in_place() -> None:
 
 
 def test_windowless_browser_does_not_inherit_display(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Zawieszony wspólny ekran (Xvfb) nie może zatrzymać przeglądarki, która okna nie potrzebuje."""
+    """Zawieszony wspólny ekran (Xvfb) nie może zatrzymać przeglądarki, która okna
+    nie potrzebuje."""
     from nexus_agent.creative.browser import SCREEN_VARIABLES, Browser
 
     monkeypatch.setenv("DISPLAY", ":99")
@@ -107,7 +108,12 @@ class _SubstitutedDriver:
 
     def command(self, data: dict) -> dict:
         self.commands.append(data)
-        return {"address": "https://example.com/", "title": "Przykład", "text": "treść", "elements": []}
+        return {
+            "address": "https://example.com/",
+            "title": "Przykład",
+            "text": "treść",
+            "elements": [],
+        }
 
 
 @pytest.fixture
@@ -128,7 +134,9 @@ def _call() -> list[tuple[str, dict]]:
 
 
 @pytest.mark.parametrize("name", BROWSER_TOOLS)
-def test_guest_is_denied_without_starting_browser(harness, driver: _SubstitutedDriver, name: str) -> None:
+def test_guest_is_denied_without_starting_browser(
+    harness, driver: _SubstitutedDriver, name: str
+) -> None:
     ctx = harness.context()
     ctx.guest = True
     arguments = dict(_call())[name]
@@ -174,7 +182,9 @@ def test_guest_hint_does_not_promise_browser_window() -> None:
     assert "{odczyt}" not in guest + without_network
 
 
-def test_runner_passes_guest_flag_to_mcp_server(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_runner_passes_guest_flag_to_mcp_server(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     from nexus_agent.config import Settings
     from nexus_agent.engine.cli_command import build_command
     from nexus_agent.engine.run_errors import RunOptions
@@ -191,8 +201,12 @@ def test_runner_passes_guest_flag_to_mcp_server(monkeypatch: pytest.MonkeyPatch,
     monkeypatch.setenv("NEXUS_TRIAL_ACCOUNT", "1")
     assert "NEXUS_TRIAL_ACCOUNT" not in mcp_environment(*ids)
     # Podpowiedź systemowa w poleceniu CLI też zależy od gościa.
-    command = build_command(Settings(), tmp_path / "mcp.json", "abc", False, options=RunOptions(guest=True))
-    instructions = Path(command[command.index("--system-prompt-file") + 1]).read_text(encoding="utf-8")
+    command = build_command(
+        Settings(), tmp_path / "mcp.json", "abc", False, options=RunOptions(guest=True)
+    )
+    instructions = Path(command[command.index("--system-prompt-file") + 1]).read_text(
+        encoding="utf-8"
+    )
     assert "Masz otwarte okno przeglądarki" not in instructions
 
 

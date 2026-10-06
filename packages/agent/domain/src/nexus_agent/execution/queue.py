@@ -50,7 +50,9 @@ def _percentyl(values: list[float], share: float) -> float:
     return values[index]
 
 
-async def wait_statistics(database: Database, period: timedelta = timedelta(days=1)) -> dict[str, Any]:
+async def wait_statistics(
+    database: Database, period: timedelta = timedelta(days=1)
+) -> dict[str, Any]:
     """Mediana i p90 czasu oczekiwania przebiegów, które ruszyły w ``okres`` wstecz."""
     od: datetime = utcnow() - period
     async with database.session() as session:

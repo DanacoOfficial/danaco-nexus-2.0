@@ -104,7 +104,9 @@ class MemoryBroker:
             self._remove(channel, inbox.put)
 
     @contextlib.asynccontextmanager
-    async def subscribe(self, channel: str) -> AsyncIterator[Callable[[float], Awaitable[str | None]]]:
+    async def subscribe(
+        self, channel: str
+    ) -> AsyncIterator[Callable[[float], Awaitable[str | None]]]:
         loop = asyncio.get_running_loop()
         inbox: asyncio.Queue[str] = asyncio.Queue()
 
@@ -157,7 +159,9 @@ class RedisAsyncBroker:
         return int(await self._client.publish(channel, message))
 
     @contextlib.asynccontextmanager
-    async def subscribe(self, channel: str) -> AsyncIterator[Callable[[float], Awaitable[str | None]]]:
+    async def subscribe(
+        self, channel: str
+    ) -> AsyncIterator[Callable[[float], Awaitable[str | None]]]:
         pubsub = self._client.pubsub()
         await pubsub.subscribe(channel)
         # Potwierdzenie subskrypcji – dopiero potem publikacja w innych procesach trafi do nas.
@@ -275,7 +279,8 @@ def choose_computer(computers: list[dict[str, Any]], wanted: str) -> dict[str, A
     """Komputer wskazany nazwą/identyfikatorem (pusty = ostatnio podłączony)."""
     if not computers:
         raise PcError(
-            "Żaden komputer z Nexus Desktop nie jest teraz podłączony. Poproś użytkownika o uruchomienie "
+            "Żaden komputer z Nexus Desktop nie jest teraz podłączony. Poproś użytkownika o \
+uruchomienie "
             "aplikacji Nexus Desktop i połączenie jej z Nexusem (Ustawienia → Połącz komputer)."
         )
     wanted = wanted.strip().lower()

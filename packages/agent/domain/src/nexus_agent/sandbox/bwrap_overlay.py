@@ -13,7 +13,8 @@ from nexus_agent.sandbox.bwrap_constants import CHROME, CHROME_VARIABLES, SDK_WR
 
 @dataclass(frozen=True)
 class Overlay:
-    """Warstwa overlay nad katalogiem programu: ``cel`` (dolna, tylko do odczytu), ``gora`` i ``praca``."""
+    """Warstwa overlay nad katalogiem programu: ``cel`` (dolna, tylko do odczytu), ``gora`` i
+    ``praca``."""
 
     target: Path
     upper: Path

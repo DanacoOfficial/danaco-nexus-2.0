@@ -66,11 +66,17 @@ def _output_suffix(name: str, requested: str | None) -> str:
 
 class ScanInput(ToolInput):
     file_ids: list[str] = Field(min_length=1, max_length=100, description="Skany: obrazy lub PDF.")
-    crop_document: bool = Field(True, description="Wykryj kartkę na zdjęciu i wyprostuj perspektywę.")
+    crop_document: bool = Field(
+        True, description="Wykryj kartkę na zdjęciu i wyprostuj perspektywę."
+    )
     deskew: bool = Field(True, description="Wyprostuj przekrzywiony tekst.")
     denoise: bool = Field(True, description="Usuń szum.")
-    normalize_background: bool = Field(True, description="Wyrównaj oświetlenie i cienie, wybiel tło.")
-    remove_scanner_borders: bool = Field(True, description="Usuń czarne pasy przy krawędziach skanu.")
+    normalize_background: bool = Field(
+        True, description="Wyrównaj oświetlenie i cienie, wybiel tło."
+    )
+    remove_scanner_borders: bool = Field(
+        True, description="Usuń czarne pasy przy krawędziach skanu."
+    )
     unpaper: bool = Field(False, description="Dodatkowe czyszczenie artefaktów programem unpaper.")
     output_mode: Literal["color", "grayscale", "black_white"] = Field(
         "grayscale", description="Kolor, skala szarości albo czerń-biel (progowanie adaptacyjne)."
@@ -133,7 +139,9 @@ def _unpaper(ctx: ToolContext, image: np.ndarray) -> np.ndarray:
     if not ok:
         raise ToolError("Nie można przygotować obrazu dla unpaper.")
     source.write_bytes(encoded.tobytes())
-    ctx.run_command(["unpaper", "--overwrite", "--layout", "single", str(source), str(target)], timeout=300)
+    ctx.run_command(
+        ["unpaper", "--overwrite", "--layout", "single", str(source), str(target)], timeout=300
+    )
     result = cv2.imdecode(np.frombuffer(target.read_bytes(), np.uint8), cv2.IMREAD_UNCHANGED)
     if result is None:
         raise ToolError("unpaper nie zwrócił obrazu.")
@@ -142,7 +150,8 @@ def _unpaper(ctx: ToolContext, image: np.ndarray) -> np.ndarray:
 
 @registry.register(
     "enhance_document_scan",
-    """Doprowadza skan albo zdjęcie dokumentu do postaci, z której da się czytać i rozpoznawać tekst.
+    """Doprowadza skan albo zdjęcie dokumentu do postaci, z której da się czytać i rozpoznawać \
+    tekst.
 Prostuje kartkę i perspektywę, odszumia, wyrównuje oświetlenie i cienie, wybiela tło, usuwa
 czarne krawędzie, wyostrza tekst i na życzenie sprowadza stronę do czerni i bieli (opcjonalnie
 unpaper). Obsługuje obrazy i wielostronicowe PDF (wynik PDF). Dobierz opcje po inspect_files;
@@ -165,19 +174,27 @@ def enhance_document_scan(ctx: ToolContext, args: ScanInput) -> ToolResult:
             suffix = (
                 ".pdf"
                 if args.output_format == "pdf"
-                else _output_suffix(file.name, None if args.output_format == "same" else args.output_format)
+                else _output_suffix(
+                    file.name, None if args.output_format == "same" else args.output_format
+                )
             )
-            target = ctx.output_path(unique_name(with_suffix(file.name, suffix, "_poprawiony"), used))
+            target = ctx.output_path(
+                unique_name(with_suffix(file.name, suffix, "_poprawiony"), used)
+            )
             if suffix == ".pdf":
                 _images_to_pdf([cleaned], target, dpi)
             else:
                 _save_bgr(cleaned, target, dpi)
             pages = 1
         elif kind == "pdf":
-            target = ctx.output_path(unique_name(with_suffix(file.name, ".pdf", "_poprawiony"), used))
+            target = ctx.output_path(
+                unique_name(with_suffix(file.name, ".pdf", "_poprawiony"), used)
+            )
             with pymupdf.open(file.path) as document:
                 if document.page_count > MAX_SCAN_PAGES:
-                    raise ToolError(f"{file.name}: maks. {MAX_SCAN_PAGES} stron w jednym wywołaniu.")
+                    raise ToolError(
+                        f"{file.name}: maks. {MAX_SCAN_PAGES} stron w jednym wywołaniu."
+                    )
                 pages_out = []
                 applied = {}
                 for index in range(document.page_count):
@@ -185,8 +202,12 @@ def enhance_document_scan(ctx: ToolContext, args: ScanInput) -> ToolResult:
                     ctx.progress(f"{file.name}: strona {index + 1}/{document.page_count}")
                     page = document[index]
                     pixmap = page.get_pixmap(dpi=SCAN_DPI, alpha=False)
-                    rgb = np.frombuffer(pixmap.samples, np.uint8).reshape(pixmap.height, pixmap.width, 3)
-                    cleaned, applied = _clean_scan(ctx, cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), args, SCAN_DPI)
+                    rgb = np.frombuffer(pixmap.samples, np.uint8).reshape(
+                        pixmap.height, pixmap.width, 3
+                    )
+                    cleaned, applied = _clean_scan(
+                        ctx, cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), args, SCAN_DPI
+                    )
                     pages_out.append(cleaned)
                 _images_to_pdf(pages_out, target, SCAN_DPI)
                 pages = document.page_count
@@ -196,7 +217,8 @@ def enhance_document_scan(ctx: ToolContext, args: ScanInput) -> ToolResult:
         if len(previews) < 4:
             previews.append(
                 image_preview(
-                    Image.fromarray(imaging.bgr_to_rgb(cleaned) if cleaned.ndim == 3 else cleaned), 1024
+                    Image.fromarray(imaging.bgr_to_rgb(cleaned) if cleaned.ndim == 3 else cleaned),
+                    1024,
                 )
             )
         outputs.append(OutputFile(target, target.name, f"Poprawiony skan {file.name}"))
@@ -228,7 +250,9 @@ def _images_to_pdf(images: list[np.ndarray], target: Path, dpi: int) -> None:
 
 class PhotoInput(ToolInput):
     file_ids: list[str] = Field(min_length=1, max_length=100, description="Zdjęcia do poprawy.")
-    white_balance: float = Field(0.0, ge=0, le=1, description="Korekta balansu bieli (0 = brak, 1 = pełna).")
+    white_balance: float = Field(
+        0.0, ge=0, le=1, description="Korekta balansu bieli (0 = brak, 1 = pełna)."
+    )
     auto_levels: bool = Field(False, description="Rozciągnięcie zakresu tonalnego.")
     auto_exposure: bool = Field(False, description="Automatyczna korekta ekspozycji.")
     exposure_ev: float = Field(0.0, ge=-2, le=2, description="Ręczna korekta ekspozycji w EV.")
@@ -239,11 +263,15 @@ class PhotoInput(ToolInput):
     warmth: float = Field(0.0, ge=-1, le=1, description="Ocieplenie (+) / ochłodzenie (−) tonacji.")
     denoise: float = Field(0.0, ge=0, le=1.5, description="Siła odszumiania.")
     sharpen: float = Field(0.0, ge=0, le=2, description="Siła wyostrzenia.")
-    straighten_verticals: bool = Field(False, description="Wyprostuj pionowe linie (wnętrza, budynki).")
+    straighten_verticals: bool = Field(
+        False, description="Wyprostuj pionowe linie (wnętrza, budynki)."
+    )
     max_side: int | None = Field(
         None, ge=512, le=12000, description="Opcjonalne zmniejszenie dłuższego boku."
     )
-    output_format: Literal["same", "jpg", "png", "webp", "tiff"] = Field("same", description="Format wyniku.")
+    output_format: Literal["same", "jpg", "png", "webp", "tiff"] = Field(
+        "same", description="Format wyniku."
+    )
 
 
 @registry.register(
@@ -293,7 +321,9 @@ def enhance_photo(ctx: ToolContext, args: PhotoInput) -> ToolResult:
         if args.max_side and max(image.shape[:2]) > args.max_side:
             scale = args.max_side / max(image.shape[:2])
             image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-        suffix = _output_suffix(file.name, None if args.output_format == "same" else args.output_format)
+        suffix = _output_suffix(
+            file.name, None if args.output_format == "same" else args.output_format
+        )
         target = ctx.output_path(unique_name(with_suffix(file.name, suffix, "_poprawione"), used))
         _save_bgr(image, target, (source.info.get("dpi") or (None,))[0])
         outputs.append(OutputFile(target, target.name, f"Poprawione zdjęcie {file.name}"))
@@ -320,7 +350,9 @@ class RetouchInput(ToolInput):
     warmth: float = Field(0.1, ge=-1, le=1, description="Delikatne ocieplenie tonacji.")
     brighten: float = Field(0.15, ge=0, le=1, description="Rozjaśnienie cieni twarzy.")
     sharpen: float = Field(0.3, ge=0, le=1.5, description="Wyostrzenie oczu i detali.")
-    output_format: Literal["same", "jpg", "png", "webp"] = Field("same", description="Format wyniku.")
+    output_format: Literal["same", "jpg", "png", "webp"] = Field(
+        "same", description="Format wyniku."
+    )
 
 
 @registry.register(
@@ -345,7 +377,9 @@ def retouch_portrait(ctx: ToolContext, args: RetouchInput) -> ToolResult:
             image = imaging.shadows_highlights(image, args.brighten, 0.0)
         image = imaging.warm_tone(image, args.warmth)
         image = imaging.sharpen(image, args.sharpen, radius=1.0)
-        suffix = _output_suffix(file.name, None if args.output_format == "same" else args.output_format)
+        suffix = _output_suffix(
+            file.name, None if args.output_format == "same" else args.output_format
+        )
         target = ctx.output_path(unique_name(with_suffix(file.name, suffix, "_retusz"), used))
         _save_bgr(image, target, (source.info.get("dpi") or (None,))[0])
         outputs.append(OutputFile(target, target.name, f"Retusz {file.name}"))

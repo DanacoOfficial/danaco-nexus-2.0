@@ -22,13 +22,18 @@ FAKE_CLAUDE = Path(__file__).resolve().parent.parent / "fake_claude.py"
 def make_fake_cli(directory: Path) -> Path:
     """Plik wykonywalny ``claude`` uruchamiający atrapę interpreterem testów."""
     script = directory / "claude"
-    script.write_text(f"#!/bin/sh\nexec '{sys.executable}' '{FAKE_CLAUDE}' \"$@\"\n", encoding="utf-8")
+    script.write_text(
+        f"#!/bin/sh\nexec '{sys.executable}' '{FAKE_CLAUDE}' \"$@\"\n", encoding="utf-8"
+    )
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
     return script
 
 
 async def prepare(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scenario: str = "tool", database_url: str | None = None
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    scenario: str = "tool",
+    database_url: str | None = None,
 ) -> tuple[Settings, Database, uuid.UUID, uuid.UUID, str, Path]:
     data_dir = tmp_path / "data"
     url = database_url or f"sqlite+aiosqlite:///{(tmp_path / 'agent.db').as_posix()}"
@@ -106,6 +111,8 @@ async def events(database: Database, run_id: uuid.UUID) -> list[RunEvent]:
     async with database.session() as session:
         return list(
             (
-                await session.scalars(select(RunEvent).where(RunEvent.run_id == run_id).order_by(RunEvent.id))
+                await session.scalars(
+                    select(RunEvent).where(RunEvent.run_id == run_id).order_by(RunEvent.id)
+                )
             ).all()
         )

@@ -20,4 +20,6 @@ def run_program(
     arguments: list[str], timeout: int = 60, env: dict[str, str] | None = None
 ) -> subprocess.CompletedProcess[str]:
     """Uruchamia program kontroli i zbiera jego wyjście."""
-    return subprocess.run(arguments, capture_output=True, text=True, timeout=timeout, check=False, env=env)
+    return subprocess.run(
+        arguments, capture_output=True, text=True, timeout=timeout, check=False, env=env
+    )

@@ -94,7 +94,9 @@ def _list(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) ->
     list_ = machine_catalog.machine_list(args.zone)
     if list_ is None:
         raise ToolError(f"Nie ma wykazu maszyny {args.zone} na tym serwerze.")
-    return ToolResult(data=list_, summary=f"Wykaz maszyny {SYSTEM_NAME[args.zone]} ({list_['system']})")
+    return ToolResult(
+        data=list_, summary=f"Wykaz maszyny {SYSTEM_NAME[args.zone]} ({list_['system']})"
+    )
 
 
 def _instructions(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) -> ToolResult:
@@ -104,7 +106,9 @@ def _instructions(ctx: ToolContext, args: EnvironmentInput, database: dict[str, 
     mark_known(ctx.run_id, args.zone)
     data = {"strefa": args.zone, "instrukcja": id_, "tresc": content[:MAX_INSTRUCTIONS]}
     if len(content) > MAX_INSTRUCTIONS:
-        data["ucieto"] = f"instrukcja ma {len(content)} znaków; pokazano pierwsze {MAX_INSTRUCTIONS}"
+        data["ucieto"] = (
+            f"instrukcja ma {len(content)} znaków; pokazano pierwsze {MAX_INSTRUCTIONS}"
+        )
     return ToolResult(data=data, summary=f"Instrukcja maszyny {SYSTEM_NAME[args.zone]}")
 
 
@@ -124,7 +128,10 @@ def _start(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) -
         data["katalog_pracy"] = WORK_DIRECTORY[args.zone]
     return ToolResult(
         data=data,
-        summary=f"{SYSTEM_NAME[args.zone]} gotowy ({result.get('start_s', '?')} s) — sesja z czystego wzorca",
+        summary=(
+            f"{SYSTEM_NAME[args.zone]} gotowy ({result.get('start_s', '?')} s) — sesja z czystego "
+            f"wzorca"
+        ),
     )
 
 
@@ -149,12 +156,16 @@ def _upload(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) 
     )
 
 
-def _upload_program(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) -> ToolResult:
+def _upload_program(
+    ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]
+) -> ToolResult:
     if not args.program.strip():
         raise ToolError("Podaj `program` (np. kod/bundletool albo nazwę polecenia).")
     result = _ask(ctx, {**database, "op": "przeslij-program", "program": args.program})
     location = result.get("w_maszynie") or result.get("w_urzadzeniu")
-    return ToolResult(data=result, summary=f"Program {result.get('program')} w maszynie: {location}")
+    return ToolResult(
+        data=result, summary=f"Program {result.get('program')} w maszynie: {location}"
+    )
 
 
 def _command(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) -> ToolResult:
@@ -199,7 +210,9 @@ def _download(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]
     with tempfile.TemporaryDirectory(dir=ctx.work_dir) as tmp:
         archive = Path(tmp) / "wyniki.tar.gz"
         with archive.open("wb") as file:
-            result = _ask(ctx, {**database, "op": "pobierz", "sciezki": args.paths}, data_target=file)
+            result = _ask(
+                ctx, {**database, "op": "pobierz", "sciezki": args.paths}, data_target=file
+            )
         saved = extract_results(archive, directory / f"wyniki-{args.zone}")
     return ToolResult(
         data={**result, "katalog_w_projekcie": f"wyniki-{args.zone}", "pliki": saved[:200]},
@@ -227,7 +240,9 @@ def _install(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any])
 
 
 def _launch(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) -> ToolResult:
-    result = _ask(ctx, {**database, "op": "uruchom", "pakiet": args.package, "aktywnosc": args.activity})
+    result = _ask(
+        ctx, {**database, "op": "uruchom", "pakiet": args.package, "aktywnosc": args.activity}
+    )
     time.sleep(1.5)
     return _screen(ctx, args, database, result)
 
@@ -245,13 +260,16 @@ def _log(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) -> 
     project = _optional_project(ctx, args.project)
     if project is not None and text:
         stamp = time.strftime("%Y%m%d-%H%M%S")
-        write = _save_in_project(project, f"wyniki-android/dzienniki/logcat-{stamp}.log", text.encode())
+        write = _save_in_project(
+            project, f"wyniki-android/dzienniki/logcat-{stamp}.log", text.encode()
+        )
         result["dziennik_w_projekcie"] = write
     if len(text) > MAX_OUTPUT:
         result["dziennik"] = "…" + text[-MAX_OUTPUT:]
     return ToolResult(
         data=result,
-        summary=f"logcat: {result.get('linii')} wierszy" + (", są awarie" if result.get("awarie") else ""),
+        summary=f"logcat: {result.get('linii')} wierszy"
+        + (", są awarie" if result.get("awarie") else ""),
     )
 
 

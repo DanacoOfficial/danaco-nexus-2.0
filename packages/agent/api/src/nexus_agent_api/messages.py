@@ -1,4 +1,5 @@
-"""API wiadomości rozmowy: zapis wiadomości użytkownika, dopiski do trwającej pracy i start zadania."""
+"""API wiadomości rozmowy: zapis wiadomości użytkownika, dopiski do trwającej pracy i
+start zadania."""
 
 from __future__ import annotations
 
@@ -55,14 +56,17 @@ class SendMessage(BaseModel):
     text: str = Field("", max_length=100_000)
     site_context: SiteContext | None = None
     file_ids: list[uuid.UUID] = Field(default_factory=list, max_length=500)
-    voice: bool = Field(False, description="Wiadomość z rozmowy głosowej (odpowiedź do przeczytania).")
+    voice: bool = Field(
+        False, description="Wiadomość z rozmowy głosowej (odpowiedź do przeczytania)."
+    )
 
 
 def _attachment_manifest(records: list[StoredFile]) -> str:
     lines = ["", "[Załączone pliki]"]
     for record in records:
         lines.append(
-            f"- file_id: {record.id} | nazwa: {record.name} | typ: {record.mime} | rozmiar: {record.size} B"
+            f"- file_id: {record.id} | nazwa: {record.name} | typ: {record.mime} | rozmiar: "
+            f"{record.size} B"
         )
     return "\n".join(lines)
 
@@ -86,7 +90,9 @@ async def _attached_records(
         records = (
             (
                 await session.scalars(
-                    select(StoredFile).where(StoredFile.id.in_(file_ids), StoredFile.owner_id == owner)
+                    select(StoredFile).where(
+                        StoredFile.id.in_(file_ids), StoredFile.owner_id == owner
+                    )
                 )
             ).all()
             if file_ids
@@ -102,10 +108,16 @@ def _message_parts(
     request: Request, payload: SendMessage, text: str, records: list[StoredFile]
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Treść wiadomości dla CLI (z wykazem plików i kontekstem strony) oraz jej metadane."""
-    body = (text or "Przeanalizuj załączone pliki.") + (_attachment_manifest(records) if records else "")
+    body = (text or "Przeanalizuj załączone pliki.") + (
+        _attachment_manifest(records) if records else ""
+    )
     if payload.site_context is not None:
         body += _site_context(payload.site_context)
-    meta: dict[str, Any] = {"text": text, "file_ids": [str(r.id) for r in records], "voice": payload.voice}
+    meta: dict[str, Any] = {
+        "text": text,
+        "file_ids": [str(r.id) for r in records],
+        "voice": payload.voice,
+    }
     if payload.site_context is not None:
         site = payload.site_context
         meta["kontekst_strony"] = {"adres": site.address, "tytul": site.title}
@@ -114,7 +126,9 @@ def _message_parts(
     return [{"type": "text", "text": body}], meta
 
 
-async def _check_code_session(database: Database, conversation: Conversation, owner: uuid.UUID) -> None:
+async def _check_code_session(
+    database: Database, conversation: Conversation, owner: uuid.UUID
+) -> None:
     """Kod: druga sesja we wspólnym drzewie projektu nie pisze, gdy inna właśnie pracuje (7.6)."""
     meta = conversation.meta or {}
     if not (meta.get("mode") == "code" and meta.get("workspace") and not meta.get("drzewo")):
@@ -126,11 +140,16 @@ async def _check_code_session(database: Database, conversation: Conversation, ow
         raise HTTPException(
             status.HTTP_409_CONFLICT,
             code_sessions.locks_message(working)
-            + " Ta sesja działa w trybie przeglądu – do równoległej pracy służy osobne drzewo robocze.",
+            + (
+                " Ta sesja działa w trybie przeglądu – do równoległej pracy służy osobne drzewo "
+                "robocze."
+            ),
         )
 
 
-async def _check_task_limit(database: Database, services: AccountServices, owner: uuid.UUID) -> None:
+async def _check_task_limit(
+    database: Database, services: AccountServices, owner: uuid.UUID
+) -> None:
     """Zadania równoległe to obietnica z cennika, więc musi być egzekwowana: inaczej plan wyższy
     sprzedaje coś, czego nie dostarcza, a jeden użytkownik potrafi zająć cały silnik."""
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
@@ -207,7 +226,8 @@ async def _start_run(
     text: str,
     records: list[StoredFile],
 ) -> Run:
-    """Nowe zadanie z wiadomością użytkownika; domyślny tytuł rozmowy zastępuje tytuł z wiadomości."""
+    """Nowe zadanie z wiadomością użytkownika; domyślny tytuł rozmowy zastępuje tytuł
+    z wiadomości."""
     run = Run(conversation_id=conversation.id)
     async with database.session() as session:
         _pin_files(session, pinned, conversation.id)
@@ -226,7 +246,9 @@ async def _start_run(
         values: dict[str, Any] = {"updated_at": utcnow()}
         if conversation.title == DEFAULT_TITLE:
             values["title"] = _title_from(text, records)
-        await session.execute(update(Conversation).where(Conversation.id == conversation.id).values(**values))
+        await session.execute(
+            update(Conversation).where(Conversation.id == conversation.id).values(**values)
+        )
     return run
 
 
@@ -274,7 +296,8 @@ async def _add_follow_up(
 async def _add_to_queued(
     session: Any, run: Run, content: list[dict[str, Any]], meta: dict[str, Any]
 ) -> dict[str, Any]:
-    """Wiadomość dołącza do zadania z kolejki albo — gdy zadanie się zatrzymuje — otwiera następne."""
+    """Wiadomość dołącza do zadania z kolejki albo — gdy zadanie się zatrzymuje —
+    otwiera następne."""
     target = run
     if run.status == "running":
         target = Run(conversation_id=run.conversation_id)
@@ -326,7 +349,9 @@ async def _attach_to_ongoing(
         else:
             result = await _add_to_queued(session, run, content, meta)
         await session.execute(
-            update(Conversation).where(Conversation.id == conversation_id).values(updated_at=utcnow())
+            update(Conversation)
+            .where(Conversation.id == conversation_id)
+            .values(updated_at=utcnow())
         )
     return result
 

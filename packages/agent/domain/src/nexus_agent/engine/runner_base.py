@@ -73,7 +73,12 @@ class RunnerBase:
         await self._flush(state.run_id, state.thinking, force=True)
 
     async def _append(
-        self, state: RunState, role: str, kind: str, content: list[dict[str, Any]], meta: dict[str, Any]
+        self,
+        state: RunState,
+        role: str,
+        kind: str,
+        content: list[dict[str, Any]],
+        meta: dict[str, Any],
     ) -> None:
         async with self._db.session() as session:
             session.add(
@@ -102,9 +107,14 @@ class RunnerBase:
             )
         else:
             text = decision.response
-        command_state = decision.command.command_state if decision.command is not None else "nieznane"
+        command_state = (
+            decision.command.command_state if decision.command is not None else "nieznane"
+        )
         logger.info(
-            "Przebieg %s: polecenie /%s (%s) — odpowiedź Nexusa, bez CLI", state.run_id, name, command_state
+            "Przebieg %s: polecenie /%s (%s) — odpowiedź Nexusa, bez CLI",
+            state.run_id,
+            name,
+            command_state,
         )
         await self.emit(state.run_id, "text.block", {})
         await self.emit(state.run_id, "text.delta", {"text": text})
@@ -120,7 +130,11 @@ class RunnerBase:
         """Koszt przebiegu liczony tak samo jak przy rozliczeniu, z bieżącą turą włącznie."""
         async with self._db.session() as session:
             tools = list(
-                (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == state.run_id))).all()
+                (
+                    await session.scalars(
+                        select(ToolCall.name).where(ToolCall.run_id == state.run_id)
+                    )
+                ).all()
             )
         return self._services.credits.run_cost(run_usage(state), tools)
 
@@ -133,7 +147,10 @@ class RunnerBase:
         """Jedna wiadomość użytkownika na wejście CLI; ``False``, gdy wejścia już nie ma."""
         if state.input_ is None or state.closed_input:
             return False
-        line = {"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": text}]}}
+        line = {
+            "type": "user",
+            "message": {"role": "user", "content": [{"type": "text", "text": text}]},
+        }
         try:
             state.input_.write((json.dumps(line, ensure_ascii=False) + "\n").encode("utf-8"))
             await state.input_.drain()

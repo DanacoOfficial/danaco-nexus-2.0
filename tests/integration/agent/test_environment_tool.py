@@ -78,7 +78,9 @@ class ServicesStub:
                     connection.sendall((json.dumps(ramka) + "\n").encode())
                 if "dane" in response:
                     connection.sendall(
-                        (json.dumps({"typ": "dane", "rozmiar": len(response["dane"])}) + "\n").encode()
+                        (
+                            json.dumps({"typ": "dane", "rozmiar": len(response["dane"])}) + "\n"
+                        ).encode()
                     )
                     connection.sendall(response["dane"])
                 end = {"typ": "koniec", "ok": response.get("ok", True)}
@@ -106,7 +108,8 @@ def context(
     monkeypatch.setenv(PROJECT_DIRECTORY_VARIABLE, str(project))
     monkeypatch.setenv("NEXUS_CONVERSATION_ID", "11111111-2222-3333-4444-555555555555")
     ctx = harness.context()
-    # Instrukcje maszyn pobrane — testy operacji sprawdzają protokół, obowiązek instrukcji ma własne testy.
+    # Instrukcje maszyn pobrane — testy operacji sprawdzają protokół, obowiązek instrukcji ma własne
+    # testy.
     for zone in ("windows", "android", "linux"):
         environment_input.mark_known(ctx.run_id, zone)
     return ctx
@@ -193,7 +196,9 @@ def test_fetch_does_not_follow_results_directory_symlink(
     assert not any(target.iterdir())
 
 
-def test_command_collects_output_and_writes_log(context: ToolContext, service: ServicesStub) -> None:
+def test_command_collects_output_and_writes_log(
+    context: ToolContext, service: ServicesStub
+) -> None:
     service.response["polecenie"] = {
         "ok": True,
         "ramki": [
@@ -209,7 +214,9 @@ def test_command_collects_output_and_writes_log(context: ToolContext, service: S
     assert "Witaj z Windows" in (project / result.data["dziennik_w_projekcie"]).read_text()
 
 
-def test_screen_returns_image_and_saves_screenshot(context: ToolContext, service: ServicesStub) -> None:
+def test_screen_returns_image_and_saves_screenshot(
+    context: ToolContext, service: ServicesStub
+) -> None:
     service.response["ekran"] = {"ok": True, "wynik": {"bajtow": 1}, "dane": _png()}
     result = _call(context, operation="ekran")
     assert result.images and result.data["ekran"] == {"szerokosc": 1280, "wysokosc": 800}
@@ -222,7 +229,9 @@ def test_service_denial_returns_as_error(context: ToolContext, service: Services
         _call(context, operation="start", wait_s=0)
 
 
-def test_state_without_server_paths_and_foreign_tasks(context: ToolContext, service: ServicesStub) -> None:
+def test_state_without_server_paths_and_foreign_tasks(
+    context: ToolContext, service: ServicesStub
+) -> None:
     service.response["stan"] = {
         "ok": True,
         "wynik": {
@@ -239,7 +248,9 @@ def test_state_without_server_paths_and_foreign_tasks(context: ToolContext, serv
 
 
 def test_missing_service_is_failure_not_missing_windows(harness: ToolHarness) -> None:
-    harness.settings = harness.settings.model_copy(update={"environments_socket": "/nie-istnieje/api.sock"})
+    harness.settings = harness.settings.model_copy(
+        update={"environments_socket": "/nie-istnieje/api.sock"}
+    )
     with pytest.raises(ToolError, match="nie brak Windows"):
         _call(harness.context(), operation="stan")
 
@@ -263,7 +274,9 @@ def test_project_directory_reaches_mcp_server_only_from_runner(
     ids = (uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
     monkeypatch.setenv(PROJECT_DIRECTORY_VARIABLE, "/podlozony")
     assert PROJECT_DIRECTORY_VARIABLE not in run_files.mcp_environment(*ids)
-    assert run_files.mcp_environment(*ids, project=tmp_path)[PROJECT_DIRECTORY_VARIABLE] == str(tmp_path)
+    assert run_files.mcp_environment(*ids, project=tmp_path)[PROJECT_DIRECTORY_VARIABLE] == str(
+        tmp_path
+    )
     env = next(iter(run_files.mcp_config(*ids, project=tmp_path)["mcpServers"].values()))["env"]
     assert env[PROJECT_DIRECTORY_VARIABLE] == str(tmp_path)
 
@@ -277,7 +290,13 @@ def test_code_mode_instructions_cover_windows() -> None:
 
 def test_description_covers_android_linux_and_program_modifications() -> None:
     description = registry.get("srodowisko").definition()["description"]
-    phrases = ("Android 15", "Debian 13", "przeslij_program", "nigdy nie zmieniasz na miejscu", "bundletool")
+    phrases = (
+        "Android 15",
+        "Debian 13",
+        "przeslij_program",
+        "nigdy nie zmieniasz na miejscu",
+        "bundletool",
+    )
     for phrase in phrases:
         assert phrase in description
 
@@ -290,7 +309,10 @@ def test_upload_chosen_project_paths(context: ToolContext, service: ServicesStub
     (project / "build" / "duzy.bin").write_bytes(b"0" * 1000)
     (project / "lib").mkdir()
     (project / "lib" / "main.dart").write_text("void main() {}")
-    service.response["przeslij"] = {"ok": True, "wynik": {"plikow": 1, "pakiety_do_instalacji": ["x.apk"]}}
+    service.response["przeslij"] = {
+        "ok": True,
+        "wynik": {"plikow": 1, "pakiety_do_instalacji": ["x.apk"]},
+    }
     apk_in_project = "build/app/outputs/flutter-apk/app-release.apk"
     _call(context, operation="przeslij", zone="android", paths=[apk_in_project])
     assert service.tasks[-1]["strefa"] == "android"
@@ -310,8 +332,14 @@ def test_android_install_start_and_profile(context: ToolContext, service: Servic
     assert service.tasks[-1]["profil"] == "tablet"
     service.response["instaluj"] = {"ok": True, "wynik": {"pakiet": "pl.danaco.proba"}}
     result = _call(context, operation="instaluj", zone="android", file="app-release.apk")
-    assert result.data["pakiet"] == "pl.danaco.proba" and service.tasks[-1]["plik"] == "app-release.apk"
-    service.response["uruchom"] = {"ok": True, "wynik": {"uruchomiono": "pl.danaco.proba/.MainActivity"}}
+    assert (
+        result.data["pakiet"] == "pl.danaco.proba"
+        and service.tasks[-1]["plik"] == "app-release.apk"
+    )
+    service.response["uruchom"] = {
+        "ok": True,
+        "wynik": {"uruchomiono": "pl.danaco.proba/.MainActivity"},
+    }
     service.response["ekran"] = {"ok": True, "wynik": {"bajtow": 1}, "dane": _png()}
     result = _call(context, operation="uruchom", zone="android", package="pl.danaco.proba")
     assert result.images and [z["op"] for z in service.tasks[-2:]] == ["uruchom", "ekran"]
@@ -324,7 +352,10 @@ def test_android_operations_only_in_android_zone(context: ToolContext) -> None:
 
 
 def test_log_saves_logcat_in_project(context: ToolContext, service: ServicesStub) -> None:
-    service.response["dziennik"] = {"ok": True, "wynik": {"dziennik": "I flutter: gotowe\n", "linii": 1}}
+    service.response["dziennik"] = {
+        "ok": True,
+        "wynik": {"dziennik": "I flutter: gotowe\n", "linii": 1},
+    }
     result = _call(context, operation="dziennik", zone="android", package="pl.danaco.proba")
     project = Path(os.environ[PROJECT_DIRECTORY_VARIABLE])
     assert "flutter: gotowe" in (project / result.data["dziennik_w_projekcie"]).read_text()
@@ -336,13 +367,17 @@ def test_upload_program_to_machine(context: ToolContext, service: ServicesStub) 
         "wynik": {"program": "kod/scrcpy", "w_maszynie": "/home/danaco/programy/scrcpy"},
     }
     result = _call(context, operation="przeslij_program", zone="linux", program="scrcpy")
-    assert service.tasks[-1]["op"] == "przeslij-program" and service.tasks[-1]["program"] == "scrcpy"
+    assert (
+        service.tasks[-1]["op"] == "przeslij-program" and service.tasks[-1]["program"] == "scrcpy"
+    )
     assert "/home/danaco/programy/scrcpy" in result.summary
     with pytest.raises(ToolError):
         _call(context, operation="przeslij_program", zone="linux")
 
 
-def test_many_sockets_state_without_foreign_accounts(context: ToolContext, service: ServicesStub) -> None:
+def test_many_sockets_state_without_foreign_accounts(
+    context: ToolContext, service: ServicesStub
+) -> None:
     service.response["stan"] = {
         "ok": True,
         "wynik": {
@@ -353,7 +388,11 @@ def test_many_sockets_state_without_foreign_accounts(context: ToolContext, servi
     }
     result = _call(context, operation="stan", zone="android")
     text = json.dumps(result.data)
-    assert "admin-cli" not in text and '"konto"' not in text and result.data["sesje"][0]["gniazdo"] == 1
+    assert (
+        "admin-cli" not in text
+        and '"konto"' not in text
+        and result.data["sesje"][0]["gniazdo"] == 1
+    )
 
 
 MACHINE = {
@@ -419,7 +458,9 @@ def test_server_instructions_list_all_machines() -> None:
 
 
 @pytest.mark.usefixtures("machine_list")
-def test_start_without_machine_instructions_rejected(harness: ToolHarness, service: ServicesStub) -> None:
+def test_start_without_machine_instructions_rejected(
+    harness: ToolHarness, service: ServicesStub
+) -> None:
     ctx = _fresh(harness, service)
     with pytest.raises(ToolError, match="operacja='instrukcja', strefa='linux'"):
         _call(ctx, operation="start", zone="linux")
@@ -442,7 +483,9 @@ def test_start_passes_after_instructions_only_for_that_zone(
 
 
 @pytest.mark.usefixtures("machine_list")
-def test_machine_program_instructions_count_machine(harness: ToolHarness, service: ServicesStub) -> None:
+def test_machine_program_instructions_count_machine(
+    harness: ToolHarness, service: ServicesStub
+) -> None:
     ctx = _fresh(harness, service)
     instructions = registry.get("program_instrukcja")
     instructions.handler(ctx, instructions.parse({"name": "maszyna-linux"}))

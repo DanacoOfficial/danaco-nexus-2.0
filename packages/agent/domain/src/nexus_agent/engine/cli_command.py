@@ -119,7 +119,9 @@ def cli_directory(settings: Settings) -> Path:
 
 def node_bin(settings: Settings) -> str:
     """Node uruchamiający przelotkę MCP w piaskownicy (obok binarki CLI albo z PATH)."""
-    beside = Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve().parent / "node"
+    beside = (
+        Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve().parent / "node"
+    )
     if beside.exists():
         return str(beside)
     return shutil.which("node") or "node"
@@ -128,7 +130,10 @@ def node_bin(settings: Settings) -> str:
 def _tool_rules(settings: Settings, options: RunOptions) -> tuple[list[str], list[str], list[str]]:
     """Narzędzia sesji oraz listy ``--allowed-tools`` i ``--disallowed-tools``."""
     tools = session_tools(settings, options)
-    allowed = [*ALLOWED_TOOLS, *(tool for tool in tools if tool in ("Agent", "Workflow", *WEB_TOOLS))]
+    allowed = [
+        *ALLOWED_TOOLS,
+        *(tool for tool in tools if tool in ("Agent", "Workflow", *WEB_TOOLS)),
+    ]
     enabled = set(tools) | (AGENT_TOOLS if "Agent" in tools else set())
     disallowed = [tool for tool in DISALLOWED_TOOLS if tool not in enabled]
     if "Agent" in tools:
@@ -198,7 +203,8 @@ def build_command(
 
 
 def _optional_flags(settings: Settings, options: RunOptions, files: RunFiles) -> list[str]:
-    """Flagi zależne od konfiguracji i trybu: dopisek trybu, podagenci, model zapasowy, effort, limit tur."""
+    """Flagi zależne od konfiguracji i trybu: dopisek trybu, podagenci, model zapasowy, effort,
+    limit tur."""
     command: list[str] = []
     if files.mode.is_file():
         command += ["--append-system-prompt-file", str(files.mode)]

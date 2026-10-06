@@ -1,4 +1,5 @@
-"""Programy serwera w piaskownicy: zapis poza łańcuchem narzędzi, pamięć budów, SDK, Chrome i Java."""
+"""Programy serwera w piaskownicy: zapis poza łańcuchem narzędzi, pamięć budów, SDK,
+Chrome i Java."""
 
 from __future__ import annotations
 
@@ -22,7 +23,9 @@ pytestmark = sandbox_mark
 # --- zapis programów w piaskownicy (audyt zapisu programów) ----------------------------------
 
 
-def test_programs_environment_redirects_writes_outside_toolchain(tmp_path: Path, monkeypatch) -> None:
+def test_programs_environment_redirects_writes_outside_toolchain(
+    tmp_path: Path, monkeypatch
+) -> None:
     """Zmienne /etc/environment wskazujące katalogi do zapisu dostają katalog uruchomienia,
     zależności budów — pamięć konta; sekrety nie wchodzą wcale."""
     system = tmp_path / "environment"
@@ -57,8 +60,12 @@ def test_programs_environment_redirects_writes_outside_toolchain(tmp_path: Path,
     assert all(not value.startswith(str(memory)) for value in without_memory.values())
 
 
-def test_build_memory_separate_per_account_and_cleared_after_limit(tmp_path: Path, monkeypatch) -> None:
-    one, second = (sandbox_environment.build_memory(tmp_path, account) for account in ("konto-a", "konto-b"))
+def test_build_memory_separate_per_account_and_cleared_after_limit(
+    tmp_path: Path, monkeypatch
+) -> None:
+    one, second = (
+        sandbox_environment.build_memory(tmp_path, account) for account in ("konto-a", "konto-b")
+    )
     assert one != second and one.parent == second.parent
     assert (one.stat().st_mode & 0o777) == 0o700
     (one / "gradle").mkdir()
@@ -132,7 +139,9 @@ def test_chrome_gpg_and_account_memory_in_sandbox(tmp_path: Path) -> None:
     variables = bwrap_overlay.chrome_overlay(home / ".bin")
     if not variables:
         pytest.skip("brak Chrome na tej maszynie")
-    assert {variables[name] for name in bwrap_constants.CHROME_VARIABLES} == {str(home / ".bin" / "chrome")}
+    assert {variables[name] for name in bwrap_constants.CHROME_VARIABLES} == {
+        str(home / ".bin" / "chrome")
+    }
     script = (
         '"$CHROME_PATH" --headless=new --dump-dom "data:text/html,<p>strona-ok</p>" 2>/dev/null; '
         'test -d "/run/user/$(id -u)" && echo GNIAZDA; '
@@ -147,14 +156,18 @@ def test_chrome_gpg_and_account_memory_in_sandbox(tmp_path: Path) -> None:
         process_environment=sandbox_environment.base_environment({**variables, "HOME": str(home)}),
     )
     result = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
-    assert "strona-ok" in result.stdout and "GNIAZDA" in result.stdout, result.stdout + result.stderr
+    assert "strona-ok" in result.stdout and "GNIAZDA" in result.stdout, (
+        result.stdout + result.stderr
+    )
     # Widać najwyżej drogę do katalogu zadania, gdy test biegnie w pamięci konta (TMPDIR serwera).
     route = (
         {tmp_path.resolve().relative_to(bwrap_constants.ACCOUNT_MEMORY).parts[0]}
         if tmp_path.resolve().is_relative_to(bwrap_constants.ACCOUNT_MEMORY)
         else set()
     )
-    assert set(result.stdout.split("KONTA")[-1].split()) <= route, "pamięci kont serwera mają być niewidoczne"
+    assert set(result.stdout.split("KONTA")[-1].split()) <= route, (
+        "pamięci kont serwera mają być niewidoczne"
+    )
 
 
 def test_java_gets_network_relay(tmp_path: Path) -> None:
@@ -181,10 +194,15 @@ def test_java_gets_network_relay(tmp_path: Path) -> None:
     gradle = tmp_path / "pamiec" / "gradle"
     sandbox_environment.gradle_settings(gradle)
     content = (gradle / "gradle.properties").read_text(encoding="utf-8")
-    assert "systemProp.https.proxyHost=127.0.0.1" in content and "systemProp.https.proxyPort=3128" in content
+    assert (
+        "systemProp.https.proxyHost=127.0.0.1" in content
+        and "systemProp.https.proxyPort=3128" in content
+    )
     (gradle / "gradle.properties").write_text("org.gradle.jvmargs=-Xmx1g\n", encoding="utf-8")
     sandbox_environment.gradle_settings(gradle)  # plik użytkownika zostaje
-    assert (gradle / "gradle.properties").read_text(encoding="utf-8") == "org.gradle.jvmargs=-Xmx1g\n"
+    assert (gradle / "gradle.properties").read_text(
+        encoding="utf-8"
+    ) == "org.gradle.jvmargs=-Xmx1g\n"
     # Dowiązanie podłożone w miejscu katalogu (albo pliku) nie kieruje zapisu poza pamięć.
     target = tmp_path / "poza"
     target.mkdir()

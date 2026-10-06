@@ -25,7 +25,8 @@ def pytest_configure(config: pytest.Config) -> None:
     # Blokada ciężkich modeli stoi domyślnie w /dev/shm, wspólna z procesami roboczymi
     # serwera — test nie może czekać w kolejce za prawdziwym zleceniem produkcji.
     os.environ.setdefault(
-        "NEXUS_MODEL_LOCK", str(Path(tempfile.gettempdir()) / f"nexus-test-model-{os.getpid()}.lock")
+        "NEXUS_MODEL_LOCK",
+        str(Path(tempfile.gettempdir()) / f"nexus-test-model-{os.getpid()}.lock"),
     )
     # Domyślny occ to prawdziwy skrypt Nextcloud serwera — test nie może zakładać ani
     # usuwać kont w produkcyjnej chmurze. Testy podają własną atrapę occ wprost.
@@ -63,7 +64,8 @@ REQUIRE_SANDBOX = frozenset(
 )
 
 
-# Pliki, których testy dzielą zasoby systemu (zakresy systemd terminala konta, gniazda przeglądarki):
+# Pliki, których testy dzielą zasoby systemu (zakresy systemd terminala konta, gniazda
+# przeglądarki):
 # przy `--dist loadgroup` każdy z nich idzie w całości do jednego procesu, reszta testów dzieli się
 # pojedynczo między wszystkie procesy.
 SHARED_RESOURCES = frozenset({"test_agent_browser.py"})

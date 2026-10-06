@@ -1,4 +1,5 @@
-"""Zasłanianie sekretów w łańcuchu narzędzi: wyszukiwanie plików z sekretami i ich pusty zamiennik."""
+"""Zasłanianie sekretów w łańcuchu narzędzi: wyszukiwanie plików z sekretami i ich
+pusty zamiennik."""
 
 from __future__ import annotations
 
@@ -64,7 +65,9 @@ def _search_secret(root: Path) -> tuple[Path, ...]:
         slot = Path(directory)
         depth = len(slot.relative_to(root).parts)
         skipped = SECRETS_SKIPPED | SECRETS_SKIPPED_ROOT if depth == 0 else SECRETS_SKIPPED
-        subdirectories[:] = [] if depth >= SECRETS_DEPTH else [n for n in subdirectories if n not in skipped]
+        subdirectories[:] = (
+            [] if depth >= SECRETS_DEPTH else [n for n in subdirectories if n not in skipped]
+        )
         for name in files:
             if _secret_after_name(name) is False:
                 continue
@@ -73,7 +76,8 @@ def _search_secret(root: Path) -> tuple[Path, ...]:
                 if not path.is_symlink() and path.is_file() and secret_file(path):
                     found.append(path)
             except OSError:
-                # Pliku, którego konto usługi nie sprawdzi (katalog bez prawa przejścia), nie przeczyta
+                # Pliku, którego konto usługi nie sprawdzi (katalog bez prawa przejścia), nie
+                # przeczyta
                 # ono też w piaskownicy — jeden taki plik nie może wywrócić całego przeszukania.
                 continue
     logger.info(
@@ -107,7 +111,9 @@ def _refresh_secrets(root: Path) -> tuple[Path, ...]:
     except BaseException:
         with _secret_lock:
             _refreshed_secrets.discard(root)
-        logger.exception("Piaskownica: nie udało się przeszukać %s — lista sekretów bez zmian.", root)
+        logger.exception(
+            "Piaskownica: nie udało się przeszukać %s — lista sekretów bez zmian.", root
+        )
         raise
     with _secret_lock:
         _secrets[root] = (time.monotonic(), list_)
@@ -134,7 +140,9 @@ def secret_files(root: Path | None = None) -> tuple[Path, ...]:
                 tuple(Path(path) for path in passed.split(os.pathsep) if path),
             )
         write = _secrets.get(root)
-        fresh = write is not None and time.monotonic() - write[0] < bwrap_constants.SECRETS_VALIDITY_S
+        fresh = (
+            write is not None and time.monotonic() - write[0] < bwrap_constants.SECRETS_VALIDITY_S
+        )
         in_background = write is not None and not fresh and root not in _refreshed_secrets
         if in_background:
             _refreshed_secrets.add(root)

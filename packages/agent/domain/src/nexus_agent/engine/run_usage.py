@@ -23,12 +23,17 @@ from nexus_agent.engine.run_state import RunState
 from nexus_agent.engine.stream_parser import friendly_error
 from nexus_agent.sandbox import bwrap_overlay
 
-#: Klucz ``Conversation.meta`` z kontem Claude, na którym pracuje rozmowa (przyklejanie przy rotacji).
+#: Klucz ``Conversation.meta`` z kontem Claude, na którym pracuje rozmowa (przyklejanie przy
+#: rotacji).
 CONVERSATION_ACCOUNT_KEY = "konto_claude"
 
 
 def conversation_account(conversation: Conversation | None) -> str | None:
-    name = (conversation.meta or {}).get(CONVERSATION_ACCOUNT_KEY) if conversation is not None else None
+    name = (
+        (conversation.meta or {}).get(CONVERSATION_ACCOUNT_KEY)
+        if conversation is not None
+        else None
+    )
     return name if isinstance(name, str) and name else None
 
 
@@ -134,7 +139,11 @@ def error_text(result: dict[str, Any]) -> str:
     """Treść błędu z wyniku CLI: odpowiedź, lista błędów i koniec wyjścia błędów."""
     return " ".join(
         str(part)
-        for part in (result.get("result"), " ".join(result.get("errors") or []), result.get("stderr"))
+        for part in (
+            result.get("result"),
+            " ".join(result.get("errors") or []),
+            result.get("stderr"),
+        )
         if part
     )
 
@@ -147,15 +156,20 @@ def result_error(result: dict[str, Any]) -> str:
 
 
 def content_text(content: list[dict[str, Any]]) -> str:
-    return " ".join(str(block.get("text") or "") for block in content if block.get("type") == "text")
+    return " ".join(
+        str(block.get("text") or "") for block in content if block.get("type") == "text"
+    )
 
 
 def renewal(info: dict[str, Any]) -> float | None:
-    """Najpóźniejsza chwila odnowienia limitu z ``rate_limit_event`` (sekundy epoki) albo ``None``."""
+    """Najpóźniejsza chwila odnowienia limitu z ``rate_limit_event`` (sekundy epoki)
+    albo ``None``."""
     moment = [info.get("resetsAt")]
     windows = info.get("unifiedWindows")
     if isinstance(windows, dict):
-        moment += [window.get("resetsAt") for window in windows.values() if isinstance(window, dict)]
+        moment += [
+            window.get("resetsAt") for window in windows.values() if isinstance(window, dict)
+        ]
     counts = [float(c) for c in moment if isinstance(c, int | float) and not isinstance(c, bool)]
     return max(counts) if counts else None
 

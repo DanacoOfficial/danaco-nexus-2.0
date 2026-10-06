@@ -8,7 +8,14 @@ from pathlib import PurePosixPath
 from pydantic import Field
 
 from nexus_agent.storage import safe_filename
-from nexus_agent.tools.base import OutputFile, ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.tools.base import (
+    OutputFile,
+    ToolContext,
+    ToolError,
+    ToolInput,
+    ToolResult,
+    registry,
+)
 from nexus_agent.tools.common import unique_name
 
 MAX_EXTRACT_FILES = 2000
@@ -72,7 +79,9 @@ def extract_archive(ctx: ToolContext, args: ExtractArchiveInput) -> ToolResult:
         for info in entries:
             ctx.check_cancelled()
             if info.compress_size and info.file_size / info.compress_size > MAX_COMPRESSION_RATIO:
-                raise ToolError(f"Podejrzany współczynnik kompresji pliku {info.filename} (bomba ZIP).")
+                raise ToolError(
+                    f"Podejrzany współczynnik kompresji pliku {info.filename} (bomba ZIP)."
+                )
             parts = PurePosixPath(info.filename.replace("\\", "/")).parts
             if any(part == ".." for part in parts):
                 continue

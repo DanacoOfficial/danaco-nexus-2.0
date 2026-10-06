@@ -70,7 +70,8 @@ class SiteStore:
         return self._meta_file(address).is_file()
 
     def meta(self, address: str) -> dict[str, Any]:
-        """Metadane strony konta; ``SiteError``, gdy strona nie istnieje albo należy do innego konta."""
+        """Metadane strony konta; ``SiteError``, gdy strona nie istnieje albo należy do innego
+        konta."""
         path = self._meta_file(address)
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -133,7 +134,11 @@ class SiteStore:
     def delete_site(self, address: str) -> None:
         """Usuwa stronę razem z wersjami i publikacją."""
         self.meta(address)
-        for folder in (self.draft_dir(address), self.published_dir(address), self._versions_dir(address)):
+        for folder in (
+            self.draft_dir(address),
+            self.published_dir(address),
+            self._versions_dir(address),
+        ):
             shutil.rmtree(folder, ignore_errors=True)
         self._meta_file(address).unlink(missing_ok=True)
 
@@ -172,7 +177,9 @@ class SiteStore:
         if not target.exists() and count >= MAX_FILES:
             raise SiteError(f"Strona ma już {MAX_FILES} plików – usuń zbędne.")
         if size - previous + new_size > self.max_site_bytes:
-            raise SiteError(f"Przekroczony limit rozmiaru strony ({self.max_site_bytes // 1024 // 1024} MB).")
+            raise SiteError(
+                f"Przekroczony limit rozmiaru strony ({self.max_site_bytes // 1024 // 1024} MB)."
+            )
 
     def write_bytes(self, address: str, path: str, data: bytes) -> dict[str, Any]:
         """Zapisuje plik szkicu (tworzy katalogi)."""
@@ -193,7 +200,8 @@ class SiteStore:
         normalized = check_file_path(path)
         if PurePosixPath(normalized).suffix.lower() not in TEXT_SUFFIXES:
             raise SiteError(
-                f"{normalized}: treść tekstową zapisuj do plików {', '.join(sorted(TEXT_SUFFIXES))}."
+                f"{normalized}: treść tekstową zapisuj do plików "
+                f"{', '.join(sorted(TEXT_SUFFIXES))}."
             )
         data = content.encode("utf-8")
         if len(data) > MAX_TEXT_BYTES:
@@ -224,7 +232,9 @@ class SiteStore:
                     and not any(p.startswith(".") for p in relative.split("/"))
                 ):
                     stat = item.stat()
-                    modified = datetime.fromtimestamp(stat.st_mtime, UTC).isoformat(timespec="seconds")
+                    modified = datetime.fromtimestamp(stat.st_mtime, UTC).isoformat(
+                        timespec="seconds"
+                    )
                     files.append({"path": relative, "size": stat.st_size, "modified": modified})
         return files
 
@@ -325,7 +335,11 @@ class SiteStore:
         self.meta(address)
         shutil.rmtree(self.published_dir(address), ignore_errors=True)
         return self.update_meta(
-            address, published_at=None, published_version=None, publish_request=None, rollback_after=None
+            address,
+            published_at=None,
+            published_version=None,
+            publish_request=None,
+            rollback_after=None,
         )
 
 

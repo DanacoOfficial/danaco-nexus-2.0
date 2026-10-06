@@ -1,4 +1,5 @@
-"""Wspólne funkcje narzędzi Research: baza z wątku narzędzia, pobieranie stron, klucz Semantic Scholar."""
+"""Wspólne funkcje narzędzi Research: baza z wątku narzędzia, pobieranie stron, klucz Semantic
+Scholar."""
 
 from __future__ import annotations
 

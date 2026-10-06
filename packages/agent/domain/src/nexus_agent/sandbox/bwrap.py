@@ -170,7 +170,9 @@ def _file_mounts(files: tuple[tuple[Path, Path] | Overlay, ...]) -> list[str]:
     return args
 
 
-def _environment_arguments(process_environment: dict[str, str] | None, proxy: Join | None) -> list[str]:
+def _environment_arguments(
+    process_environment: dict[str, str] | None, proxy: Join | None
+) -> list[str]:
     """Zmienne widoczne w środku: komplet z serwera albo wykaz podstawowy, plus adres pośrednika."""
     variables = dict(process_environment or base_environment())
     if proxy is not None:
@@ -214,10 +216,11 @@ def command(
     i wtyczka Gradle Fluttera, ``lighthouse/.tmp`` — ``sdk_write``) — cel musi istnieć;
     ``directories_only_read`` to pary (katalog, punkt montowania w środku) — projekt modułu Kod
     widziany w katalogu roboczym ``run_program``, bez prawa zapisu (punkt montowania musi istnieć).
-    Pozostałe katalogi pojawiają się w piaskownicy pod tymi samymi ścieżkami, więc ani polecenie CLI,
-    ani konfiguracja MCP nie wymagają tłumaczenia ścieżek. ``empty_dirs`` to katalogi widoczne
+    Pozostałe katalogi pojawiają się w piaskownicy pod tymi samymi ścieżkami, więc ani polecenie
+    CLI, ani konfiguracja MCP nie wymagają tłumaczenia ścieżek. ``empty_dirs`` to katalogi widoczne
     w środku jako pusty, zapisywalny ``tmpfs`` — przed katalogami zapisu, więc katalog zapisu
-    wewnątrz nich zostaje (profil CLI: zapisy sesji tylko tego projektu, bez tokenu i cudzych rozmów).
+    wewnątrz nich zostaje (profil CLI: zapisy sesji tylko tego projektu, bez tokenu i cudzych
+    rozmów).
 
     Całe drzewo procesów ma twardy limit zrzutu pamięci 0: ``core_pattern`` serwera to ``core``,
     więc zrzut procesu CLI wylądowałby w katalogu projektu razem z tokenem z jego pamięci,

@@ -1,4 +1,5 @@
-"""Szczegóły jednej pracy naukowej: rozpoznanie identyfikatora i zestawienie danych z kilku źródeł."""
+"""Szczegóły jednej pracy naukowej: rozpoznanie identyfikatora i zestawienie danych z
+kilku źródeł."""
 
 from __future__ import annotations
 
@@ -39,7 +40,9 @@ from nexus_agent.research.scholar_models import (
 def classify_identifier(identifier: str) -> tuple[str, str]:
     """Rodzaj identyfikatora pracy: doi, arxiv, openalex, semantic_scholar albo title."""
     value = identifier.strip()
-    arxiv = re.search(r"arxiv\.org/(?:abs|pdf)/([\w.-]+?)(?:v\d+)?(?:\.pdf)?$", value, re.IGNORECASE)
+    arxiv = re.search(
+        r"arxiv\.org/(?:abs|pdf)/([\w.-]+?)(?:v\d+)?(?:\.pdf)?$", value, re.IGNORECASE
+    )
     if arxiv:
         return "arxiv", arxiv.group(1)
     if re.fullmatch(r"(arxiv:)?\d{4}\.\d{4,5}(v\d+)?", value, re.IGNORECASE):
@@ -57,7 +60,9 @@ def classify_identifier(identifier: str) -> tuple[str, str]:
 
 def _resolve_title(value: str, client: httpx.Client, contact_email: str) -> tuple[str, str]:
     """Rodzaj i wartość identyfikatora najlepszej pracy znalezionej po tytule."""
-    found = search(Query(value, limit=3, contact_email=contact_email), ["openalex", "crossref"], client)
+    found = search(
+        Query(value, limit=3, contact_email=contact_email), ["openalex", "crossref"], client
+    )
     if not found["papers"]:
         raise ScholarError("Nie znaleziono pracy o podanym tytule.")
     best = found["papers"][0]
@@ -71,7 +76,11 @@ def _openalex_details(
     item = _get(client, f"{OPENALEX}/works/{quote(path, safe=':/')}", params).json()
     topic = (item.get("primary_topic") or {}).get("display_name")
     keywords = [entry.get("display_name") for entry in item.get("keywords") or []]
-    extra = {"topic": topic or "", "keywords": [k for k in keywords if k][:10], "type": item.get("type", "")}
+    extra = {
+        "topic": topic or "",
+        "keywords": [k for k in keywords if k][:10],
+        "type": item.get("type", ""),
+    }
     return [parse_openalex(item)], extra
 
 
@@ -110,7 +119,9 @@ def _collect_details(
     if kind in ("doi", "openalex", "arxiv"):
         steps.append(("openalex", lambda: _openalex_details(client, kind, value, params)))
     if s2_id:
-        steps.append(("semantic_scholar", lambda: _semantic_scholar_details(client, s2_id, s2_api_key)))
+        steps.append(
+            ("semantic_scholar", lambda: _semantic_scholar_details(client, s2_id, s2_api_key))
+        )
     if kind == "arxiv":
         steps.append(("arxiv", lambda: (parse_arxiv(_arxiv_text(client, {"id_list": value})), {})))
     for source, step in steps:
@@ -126,7 +137,10 @@ def _collect_details(
 
 
 def paper_details(
-    identifier: str, client: httpx.Client | None = None, contact_email: str = "", s2_api_key: str = ""
+    identifier: str,
+    client: httpx.Client | None = None,
+    contact_email: str = "",
+    s2_api_key: str = "",
 ) -> dict[str, Any]:
     """Szczegóły pracy (OpenAlex + Semantic Scholar, dla arXiv także arXiv)."""
     kind, value = classify_identifier(identifier)
@@ -140,7 +154,8 @@ def paper_details(
     merged = merge_papers(groups)
     if not merged:
         raise ScholarError(
-            "Nie udało się pobrać danych pracy: " + "; ".join(f"{k}: {v}" for k, v in errors.items())
+            "Nie udało się pobrać danych pracy: "
+            + "; ".join(f"{k}: {v}" for k, v in errors.items())
         )
     paper = merged[0].as_dict(abstract_chars=0)
     paper.update({key: value for key, value in extra.items() if value not in (None, "", [])})

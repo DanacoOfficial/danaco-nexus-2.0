@@ -31,7 +31,13 @@ LOGIN_PAUSE_S = 6 * 60 * 60
 #: Najdłuższa przerwa po limicie z podaną chwilą odnowienia (limit tygodniowy).
 PAUSE_LIMIT_MAX_S = 7 * 24 * 60 * 60
 
-LIMIT_PATTERNS = ("session limit", "usage limit", "weekly limit", "rate limit", '"api_error_status":429')
+LIMIT_PATTERNS = (
+    "session limit",
+    "usage limit",
+    "weekly limit",
+    "rate limit",
+    '"api_error_status":429',
+)
 AUTH_PATTERNS = (
     "could not be refreshed",
     "failed to authenticate",

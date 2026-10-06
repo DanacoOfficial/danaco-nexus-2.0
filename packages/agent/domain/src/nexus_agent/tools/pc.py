@@ -47,14 +47,18 @@ class PcInput(ToolInput):
 
 
 class PcInfoInput(PcInput):
-    top_processes: int = Field(15, ge=1, le=60, description="Liczba procesów o największym zużyciu pamięci.")
+    top_processes: int = Field(
+        15, ge=1, le=60, description="Liczba procesów o największym zużyciu pamięci."
+    )
 
 
 class PcFindFilesInput(PcInput):
     name: str = Field(
         "",
         max_length=200,
-        description="Fragment nazwy albo wzorzec z * i ?, np. 'faktura*2026*.pdf'. Pusto = dowolna nazwa.",
+        description=(
+            "Fragment nazwy albo wzorzec z * i ?, np. 'faktura*2026*.pdf'. Pusto = dowolna nazwa."
+        ),
     )
     content: str = Field(
         "",
@@ -68,22 +72,29 @@ class PcFindFilesInput(PcInput):
         default_factory=list,
         max_length=10,
         description=(
-            "Katalogi do przeszukania (ścieżki bezwzględne albo 'Pulpit', 'Dokumenty', 'Pobrane', 'Obrazy', "
+            "Katalogi do przeszukania (ścieżki bezwzględne albo 'Pulpit', 'Dokumenty', 'Pobrane', \
+'Obrazy', "
             "'Wideo', 'Muzyka', 'OneDrive'). Pusto = wszystkie katalogi użytkownika."
         ),
     )
     extensions: list[str] = Field(
         default_factory=list, max_length=20, description="Rozszerzenia, np. ['pdf', 'docx']."
     )
-    modified_after: str = Field("", max_length=10, description="Tylko pliki zmienione od daty RRRR-MM-DD.")
+    modified_after: str = Field(
+        "", max_length=10, description="Tylko pliki zmienione od daty RRRR-MM-DD."
+    )
     limit: int = Field(50, ge=1, le=500, description="Najwięcej wyników.")
 
 
 class PcReadFileInput(PcInput):
     path: str = Field(
-        min_length=1, max_length=1000, description="Pełna ścieżka pliku albo katalogu na komputerze."
+        min_length=1,
+        max_length=1000,
+        description="Pełna ścieżka pliku albo katalogu na komputerze.",
     )
-    max_chars: int = Field(20000, ge=500, le=100000, description="Najwięcej znaków podglądu tekstu.")
+    max_chars: int = Field(
+        20000, ge=500, le=100000, description="Najwięcej znaków podglądu tekstu."
+    )
     upload: bool = Field(
         False,
         description=(
@@ -94,13 +105,17 @@ class PcReadFileInput(PcInput):
 
 
 class PcPowershellInput(PcInput):
-    command: str = Field(min_length=1, max_length=8000, description="Polecenie Windows PowerShell 5.1.")
+    command: str = Field(
+        min_length=1, max_length=8000, description="Polecenie Windows PowerShell 5.1."
+    )
     description: str = Field(
         min_length=3,
         max_length=500,
         description="Po polsku: co polecenie robi i po co (widzi to użytkownik w oknie zgody).",
     )
-    timeout_s: int = Field(60, ge=5, le=600, description="Limit czasu wykonania polecenia w sekundach.")
+    timeout_s: int = Field(
+        60, ge=5, le=600, description="Limit czasu wykonania polecenia w sekundach."
+    )
     as_admin: bool = Field(
         False,
         description=(
@@ -238,7 +253,10 @@ administratora uruchamiaj z as_admin=true. Wynik: tekst wyjścia i kod zakończe
 )
 def pc_powershell(ctx: ToolContext, args: PcPowershellInput) -> ToolResult:
     result, computer = _call(
-        ctx, "pc_powershell", args, extra_timeout=ctx.settings.desktop_confirm_timeout_s + args.timeout_s
+        ctx,
+        "pc_powershell",
+        args,
+        extra_timeout=ctx.settings.desktop_confirm_timeout_s + args.timeout_s,
     )
     data = result.get("data") if isinstance(result.get("data"), dict) else {}
     mode = "za zgodą" if data.get("confirmed") else "tylko odczyt"

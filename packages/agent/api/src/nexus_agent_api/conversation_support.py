@@ -1,4 +1,5 @@
-"""Wspólne elementy API rozmów: stałe, modele żądań, opisy rozmów i dostęp do rozmowy właściciela."""
+"""Wspólne elementy API rozmów: stałe, modele żądań, opisy rozmów i dostęp do rozmowy
+właściciela."""
 
 from __future__ import annotations
 
@@ -61,7 +62,8 @@ def task_limit_message(running: int, limits: PlanLimits, in_group: bool, higher_
 class CreateConversation(BaseModel):
     title: str | None = Field(None, max_length=200)
     incognito: bool = Field(
-        False, description="Poza listą, eksportem i bazą wiedzy; znika po zakończeniu lub bezczynności."
+        False,
+        description="Poza listą, eksportem i bazą wiedzy; znika po zakończeniu lub bezczynności.",
     )
 
 

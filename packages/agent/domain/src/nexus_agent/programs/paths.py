@@ -50,7 +50,9 @@ LAYOUT: dict[str, str] = {
 }
 
 
-def program_directory(position: str, root: Path | None = None, services: Path | None = None) -> Path:
+def program_directory(
+    position: str, root: Path | None = None, services: Path | None = None
+) -> Path:
     """Katalog pozycji, bez zaglądania na dysk.
 
     ``korzen`` zastępuje ``PROGRAMY``, a ``uslugi`` — ``USLUGI`` (testy na katalogu tymczasowym).

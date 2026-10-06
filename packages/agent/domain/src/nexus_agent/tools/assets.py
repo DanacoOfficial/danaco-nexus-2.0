@@ -237,12 +237,16 @@ def asset_library(ctx: ToolContext, args: ListInput) -> ToolResult:
     summary = ", ".join(f"{n}: {data['dzialy'][n]['materialow']}" for n in sections)
     if needle:
         found = sum(len(data["dzialy"][n]["pasujace"]) for n in sections)
-        return ToolResult(data, f"Materiały pasujące do „{args.search}”: {found} (w bibliotece {together}).")
+        return ToolResult(
+            data, f"Materiały pasujące do „{args.search}”: {found} (w bibliotece {together})."
+        )
     return ToolResult(data, f"Biblioteki materiałów — {summary} (razem {together} plików).")
 
 
 class ToSiteInput(ToolInput):
-    site: str = Field(description="Adres strony użytkownika, do której wstawiamy materiał.", max_length=80)
+    site: str = Field(
+        description="Adres strony użytkownika, do której wstawiamy materiał.", max_length=80
+    )
     section: Literal["grafika", "ruch", "media"] = Field(description="Dział biblioteki.")
     path: str = Field(
         description="Ścieżka materiału w dziale, dokładnie jak w asset_library.", max_length=300
@@ -250,7 +254,9 @@ class ToSiteInput(ToolInput):
     target: str = Field(
         default="",
         max_length=300,
-        description="Ścieżka w szkicu strony (np. „img/tlo.svg”). Pusto = ta sama nazwa w „zasoby/”.",
+        description=(
+            "Ścieżka w szkicu strony (np. „img/tlo.svg”). Pusto = ta sama nazwa w „zasoby/”."
+        ),
     )
 
 
@@ -265,11 +271,15 @@ def asset_to_site(ctx: ToolContext, args: ToSiteInput) -> ToolResult:
     directory = _directory(args.section)
     source = (directory / args.path).resolve()
     if not source.is_file() or directory.resolve() not in source.parents:
-        raise ToolError(f"Dział „{args.section}” nie ma materiału {args.path!r}. Spis daje asset_library.")
+        raise ToolError(
+            f"Dział „{args.section}” nie ma materiału {args.path!r}. Spis daje asset_library."
+        )
     if source.suffix.lower() not in MATERIALS or source.name in SKIPPED:
         raise ToolError(f"{source.name} nie jest materiałem do wstawienia na stronę.")
     if any(part in SKIPPED_DIRECTORIES for part in source.relative_to(directory).parts[:-1]):
-        raise ToolError(f"{source.name} leży w katalogu materiałów, których tutejsze programy nie otworzą.")
+        raise ToolError(
+            f"{source.name} leży w katalogu materiałów, których tutejsze programy nie otworzą."
+        )
     target = args.target.strip() or f"zasoby/{source.name}"
     store = site_store(ctx.settings, ctx.owner_id)
     if not store.exists(args.site):

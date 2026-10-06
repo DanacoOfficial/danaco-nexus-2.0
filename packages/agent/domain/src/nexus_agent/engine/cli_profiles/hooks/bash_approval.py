@@ -43,7 +43,8 @@ MAX_SHELL_DEPTH = 3
 
 
 def segments(command: str) -> list[list[str]]:
-    """Człony polecenia powłoki rozdzielone ``&&``, ``||``, ``;``, ``|``, nowym wierszem i ``$(…)``."""
+    """Człony polecenia powłoki rozdzielone ``&&``, ``||``, ``;``, ``|``, nowym
+    wierszem i ``$(…)``."""
     text = re.sub(r"\$\(|`|\)", " ; ", command)
     result = []
     for piece in re.split(r"&&|\|\||[;|\n&]", text):
@@ -57,7 +58,8 @@ def segments(command: str) -> list[list[str]]:
 
 
 def strip_wrappers(words: list[str]) -> list[str]:
-    """Pomija przypisania zmiennych i opakowania (``env``, ``timeout 10``) przed właściwym programem."""
+    """Pomija przypisania zmiennych i opakowania (``env``, ``timeout 10``) przed właściwym
+    programem."""
     while words and ("=" in words[0] and not words[0].startswith("=") or words[0] in WRAPPERS):
         words = words[1:]
         while words and (words[0].startswith("-") or words[0].replace(".", "").isdigit()):

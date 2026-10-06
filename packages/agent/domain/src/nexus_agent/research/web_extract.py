@@ -11,7 +11,14 @@ from urllib.parse import urljoin
 
 from nexus_agent.research.web_safety import FetchError
 
-TEXT_TYPES = ("text/plain", "text/markdown", "text/csv", "application/json", "text/xml", "application/xml")
+TEXT_TYPES = (
+    "text/plain",
+    "text/markdown",
+    "text/csv",
+    "application/json",
+    "text/xml",
+    "application/xml",
+)
 
 
 HTML_TYPES = ("text/html", "application/xhtml+xml")
@@ -48,15 +55,30 @@ class PageContent:
 # --- Wydobywanie tekstu z HTML -------------------------------------------------------------
 
 SKIP_TAGS = frozenset(
-    {"script", "style", "noscript", "svg", "template", "iframe", "nav", "footer", "aside", "form", "button"}
+    {
+        "script",
+        "style",
+        "noscript",
+        "svg",
+        "template",
+        "iframe",
+        "nav",
+        "footer",
+        "aside",
+        "form",
+        "button",
+    }
     | {"select", "canvas", "object", "dialog", "math", "head"}
 )
 
 
-SKIP_ROLES = frozenset({"navigation", "banner", "contentinfo", "complementary", "search", "menu", "dialog"})
+SKIP_ROLES = frozenset(
+    {"navigation", "banner", "contentinfo", "complementary", "search", "menu", "dialog"}
+)
 
 
-# Klasy i identyfikatory elementów pomocniczych (menu, stopki, listy języków, spisy treści, reklamy).
+# Klasy i identyfikatory elementów pomocniczych (menu, stopki, listy języków, spisy treści,
+# reklamy).
 BOILERPLATE = re.compile(
     r"^(nav|navbar|navigation|menu|menubar|sidebar|breadcrumbs?|cookies?|cookie[-_].*|consent.*|footer|"
     r"site-header|lang|languages?|interlanguage.*|share|sharing|social.*|related|advert.*|ads?|banner|"
@@ -68,13 +90,55 @@ BOILERPLATE = re.compile(
 
 
 BLOCK_TAGS = frozenset(
-    {"p", "div", "section", "article", "main", "header", "tr", "table", "ul", "ol", "dl", "dt", "dd"}
-    | {"blockquote", "pre", "figure", "figcaption", "h1", "h2", "h3", "h4", "h5", "h6", "li", "td", "th"}
+    {
+        "p",
+        "div",
+        "section",
+        "article",
+        "main",
+        "header",
+        "tr",
+        "table",
+        "ul",
+        "ol",
+        "dl",
+        "dt",
+        "dd",
+    }
+    | {
+        "blockquote",
+        "pre",
+        "figure",
+        "figcaption",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "li",
+        "td",
+        "th",
+    }
 )
 
 
 VOID_TAGS = frozenset(
-    {"br", "hr", "img", "meta", "link", "input", "source", "wbr", "area", "base", "col", "embed", "track"}
+    {
+        "br",
+        "hr",
+        "img",
+        "meta",
+        "link",
+        "input",
+        "source",
+        "wbr",
+        "area",
+        "base",
+        "col",
+        "embed",
+        "track",
+    }
 )
 
 

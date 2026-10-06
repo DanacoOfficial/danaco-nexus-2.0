@@ -5,7 +5,8 @@ zakładaniu drugiej sesji jeden z dwóch trybów (decyzja 2.2):
 
 * ``wspolne`` – „jedna sesja na jednej gałęzi”: wszystkie sesje pracują w katalogu projektu,
   a zapis jest zablokowany, dopóki trwa przebieg innej sesji (``blokujaca_sesja``);
-* ``drzewo`` – „nowe drzewo robocze”: sesja dostaje ``git worktree`` w ``<projekt>/.nexus-sesje/<id>``
+* ``drzewo`` – „nowe drzewo robocze”: sesja dostaje ``git worktree`` w
+  ``<projekt>/.nexus-sesje/<id>``
   i gałąź ``nexus/sesja-<skrót>``; wynik wraca do gałęzi projektu przez ``scal``.
 
 Metadane rozmowy (``Conversation.meta``): ``tryb``, ``galaz``, ``galaz_bazowa`` i ``drzewo`` –
@@ -55,7 +56,8 @@ class SessionError(ValueError):
 
 
 def project_lock(root: Path) -> asyncio.Lock:
-    """Jeden zamek na projekt: równoległe ``worktree add`` i ``merge`` zderzałyby się na ``index.lock``."""
+    """Jeden zamek na projekt: równoległe ``worktree add`` i ``merge`` zderzałyby się na
+    ``index.lock``."""
     return _locks.setdefault(str(root.resolve()), asyncio.Lock())
 
 
@@ -137,22 +139,28 @@ async def project_branch(settings: Settings, root: Path) -> str:
     code, output, _ = await git(settings, root, "symbolic-ref", "--short", "-q", "HEAD")
     branch = output.strip()
     if code != 0 or not branch:
-        raise SessionError("Projekt nie jest na żadnej gałęzi – przełącz się na gałąź i spróbuj ponownie.")
+        raise SessionError(
+            "Projekt nie jest na żadnej gałęzi – przełącz się na gałąź i spróbuj ponownie."
+        )
     code, _, _ = await git(settings, root, "rev-parse", "--verify", "-q", "HEAD")
     if code != 0:
-        raise SessionError("Projekt nie ma jeszcze żadnego commitu – zatwierdź zmiany i spróbuj ponownie.")
+        raise SessionError(
+            "Projekt nie ma jeszcze żadnego commitu – zatwierdź zmiany i spróbuj ponownie."
+        )
     return branch
 
 
 def _exclude_session_directory(root: Path) -> None:
-    """Dopisuje ``.nexus-sesje/`` do lokalnych wykluczeń repozytorium (poza historią i ``git status``)."""
+    """Dopisuje ``.nexus-sesje/`` do lokalnych wykluczeń repozytorium (poza historią i ``git
+    status``)."""
     file = root / ".git" / "info" / "exclude"
     file.parent.mkdir(parents=True, exist_ok=True)
     content = file.read_text(encoding="utf-8") if file.is_file() else ""
     entry = f"{SESSION_DIRECTORY}/"
     if entry not in content.splitlines():
         file.write_text(
-            content + ("" if not content or content.endswith("\n") else "\n") + entry + "\n", encoding="utf-8"
+            content + ("" if not content or content.endswith("\n") else "\n") + entry + "\n",
+            encoding="utf-8",
         )
 
 
@@ -168,9 +176,13 @@ async def create_tree(settings: Settings, root: Path, identifier: uuid.UUID) -> 
         branch = session_branch(identifier)
         relative = session_tree(identifier)
         (root / SESSION_DIRECTORY).mkdir(exist_ok=True)
-        code, _, error = await git(settings, root, "worktree", "add", "-b", branch, relative, "HEAD")
+        code, _, error = await git(
+            settings, root, "worktree", "add", "-b", branch, relative, "HEAD"
+        )
         if code != 0:
-            raise SessionError(f"Nie udało się założyć drzewa roboczego: {error[-200:] or 'błąd git'}")
+            raise SessionError(
+                f"Nie udało się założyć drzewa roboczego: {error[-200:] or 'błąd git'}"
+            )
     return {"galaz": branch, "drzewo": relative, "galaz_bazowa": database}
 
 
@@ -195,8 +207,11 @@ async def delete_tree(settings: Settings, root: Path, meta: Mapping[str, Any] | 
                 await git(settings, root, "branch", "-D", branch)
 
 
-async def scal(settings: Settings, root: Path, meta: Mapping[str, Any], title: str) -> dict[str, Any]:
-    """Scala gałąź sesji do gałęzi projektu (``merge --no-ff``); przy konflikcie przerywa i podaje pliki.
+async def scal(
+    settings: Settings, root: Path, meta: Mapping[str, Any], title: str
+) -> dict[str, Any]:
+    """Scala gałąź sesji do gałęzi projektu (``merge --no-ff``); przy konflikcie przerywa i podaje
+    pliki.
 
     Niezatwierdzone zmiany w drzewie sesji są najpierw zatwierdzane, żeby scalenie objęło
     wszystko, co sesja zrobiła.
@@ -210,15 +225,20 @@ async def scal(settings: Settings, root: Path, meta: Mapping[str, Any], title: s
         expected = str(meta.get("galaz_bazowa") or database)
         if database != expected:
             raise SessionError(
-                f"Projekt jest teraz na gałęzi „{database}”, a sesja została założona z „{expected}”. "
+                f"Projekt jest teraz na gałęzi „{database}”, a sesja została założona z "
+                f"„{expected}”. "
                 f"Przełącz projekt na „{expected}” i spróbuj ponownie."
             )
         _, state, _ = await git(settings, target, "status", "--porcelain")
         if state.strip():
             await git(settings, target, "add", "-A")
-            code, _, error = await git(settings, target, "commit", "-q", "-m", f"Zmiany sesji „{title}”")
+            code, _, error = await git(
+                settings, target, "commit", "-q", "-m", f"Zmiany sesji „{title}”"
+            )
             if code != 0:
-                raise SessionError(f"Nie udało się zatwierdzić zmian sesji: {error[-200:] or 'błąd git'}")
+                raise SessionError(
+                    f"Nie udało się zatwierdzić zmian sesji: {error[-200:] or 'błąd git'}"
+                )
         code, _, error = await git(
             settings, root, "merge", "--no-ff", "-m", f"Scalenie sesji „{title}”", branch
         )
@@ -234,10 +254,9 @@ async def scal(settings: Settings, root: Path, meta: Mapping[str, Any], title: s
             "galaz_bazowa": database,
         }
         if not conflicts:
-            result["komunikat"] = (
-                "Scalenie się nie powiodło – zmiany w katalogu projektu kolidują ze scalanymi plikami. "
-                "Zatwierdź je albo cofnij i spróbuj ponownie."
-            )
+            result["komunikat"] = "Scalenie się nie powiodło – zmiany w katalogu projektu \
+kolidują ze scalanymi \
+plikami. Zatwierdź je albo cofnij i spróbuj ponownie."
         return result
 
 
@@ -258,7 +277,11 @@ async def session_blocking(
         conversations = (await session.scalars(query)).unique().all()
     for conversation in conversations:
         meta = conversation.meta or {}
-        if conversation.id == skip or meta.get("workspace") != workspace or meta.get("mode") != "code":
+        if (
+            conversation.id == skip
+            or meta.get("workspace") != workspace
+            or meta.get("mode") != "code"
+        ):
             continue
         if not meta.get("drzewo"):
             return conversation
@@ -267,5 +290,6 @@ async def session_blocking(
 
 def locks_message(conversation: Conversation) -> str:
     return (
-        f"W projekcie pracuje sesja „{conversation.title}”. Zmiany będą możliwe po zakończeniu jej przebiegu."
+        f"W projekcie pracuje sesja „{conversation.title}”. Zmiany będą możliwe po zakończeniu jej "
+        f"przebiegu."
     )

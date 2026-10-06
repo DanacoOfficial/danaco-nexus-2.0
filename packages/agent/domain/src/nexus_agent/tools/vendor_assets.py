@@ -53,7 +53,9 @@ GOOGLE_FONTS = ("fonts.googleapis.com", "fonts.gstatic.com")
 def _addresses(content: str) -> list[str]:
     """Adresy zasobów wczytywanych z sieci, w kolejności wystąpienia, bez powtórzeń."""
     result: list[str] = []
-    from_attributes = [match.group(1) or match.group(2) for match in ADDRESS_IN_ATTRIBUTE.finditer(content)]
+    from_attributes = [
+        match.group(1) or match.group(2) for match in ADDRESS_IN_ATTRIBUTE.finditer(content)
+    ]
     for address in from_attributes + ADDRESS_IN_STYLE.findall(content):
         clean = address.strip().rstrip("\\")
         host = urlsplit(clean).hostname or ""
@@ -94,7 +96,9 @@ def _fetch(address: str) -> bytes:
         raise ToolError(f"Serwer odpowiedział {response.status_code} na {address[:120]}.")
     data = response.content
     if len(data) > MAX_BYTES:
-        raise ToolError(f"Plik spod {address[:80]} ma {len(data) // 1024} kB (limit {MAX_BYTES // 1024} kB).")
+        raise ToolError(
+            f"Plik spod {address[:80]} ma {len(data) // 1024} kB (limit {MAX_BYTES // 1024} kB)."
+        )
     return data
 
 
@@ -140,7 +144,9 @@ def _download_all(
     return mapping, skipped
 
 
-def _replace_references(store: Any, site: str, contents: dict[str, str], mapping: dict[str, str]) -> int:
+def _replace_references(
+    store: Any, site: str, contents: dict[str, str], mapping: dict[str, str]
+) -> int:
     """Podmienia w plikach strony adresy zewnętrzne na własne; zwraca liczbę zmienionych plików."""
     replaced = 0
     for path, content in contents.items():

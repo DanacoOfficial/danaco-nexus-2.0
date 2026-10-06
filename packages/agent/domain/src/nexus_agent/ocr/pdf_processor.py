@@ -261,7 +261,9 @@ class TextLayerWriter:
         for line in result.lines:
             last = len(line.words) - 1
             for position, word in enumerate(line.words):
-                self._place_word(text, word.text, word.quad, result.height, trailing_space=position < last)
+                self._place_word(
+                    text, word.text, word.quad, result.height, trailing_space=position < last
+                )
         pdf.drawText(text)
         pdf.showPage()
         self._pages += 1
@@ -289,7 +291,8 @@ class TextLayerWriter:
             return
         text.setFont(TEXT_LAYER_FONT_NAME, font_size)  # type: ignore[attr-defined]
         text.setHorizScale(100.0 * width / natural)  # type: ignore[attr-defined]
-        text.setTextTransform(cos, sin, -sin, cos, origin[0], origin[1])  # type: ignore[attr-defined]
+        # type: ignore[attr-defined]
+        text.setTextTransform(cos, sin, -sin, cos, origin[0], origin[1])
         text.textOut(content + (" " if trailing_space else ""))  # type: ignore[attr-defined]
 
     def close(self) -> None:
@@ -349,7 +352,9 @@ class OverlayInstruction:
     rotation_delta: int
 
 
-def apply_text_layer(base: Path, layer: Path, instructions: list[OverlayInstruction], target: Path) -> None:
+def apply_text_layer(
+    base: Path, layer: Path, instructions: list[OverlayInstruction], target: Path
+) -> None:
     """Nakłada strony warstwy tekstowej na strony dokumentu bazowego.
 
     Treść oryginalnych stron nie jest modyfikowana; warstwa trafia na
@@ -375,5 +380,9 @@ def apply_text_layer(base: Path, layer: Path, instructions: list[OverlayInstruct
             name = page.add_resource(form, pikepdf.Name.XObject, prefix="OcrText")
             operands = " ".join(_format_number(value) for value in matrix)
             page.contents_add(document.make_stream(b"q\n"), prepend=True)
-            page.contents_add(document.make_stream(f"\nQ\nq {operands} cm {name} Do Q\n".encode("ascii")))
-        document.save(target, compress_streams=True, object_stream_mode=pikepdf.ObjectStreamMode.generate)
+            page.contents_add(
+                document.make_stream(f"\nQ\nq {operands} cm {name} Do Q\n".encode("ascii"))
+            )
+        document.save(
+            target, compress_streams=True, object_stream_mode=pikepdf.ObjectStreamMode.generate
+        )

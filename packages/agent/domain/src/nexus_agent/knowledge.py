@@ -64,7 +64,9 @@ class KnowledgeBase:
         # Klucz API pochodzi z ustawień instalacji, więc miejsca tworzące bazę wiedzy go nie
         # przekazują. Bez ustawienia połączenie idzie jak dotąd, bez klucza.
         key = get_settings().qdrant_api_key
-        self._client = QdrantClient(url=url, timeout=60, check_compatibility=False, api_key=key or None)
+        self._client = QdrantClient(
+            url=url, timeout=60, check_compatibility=False, api_key=key or None
+        )
         self._collection = collection
         self._model_name = model_name
         self._cache_dir = cache_dir
@@ -89,7 +91,9 @@ class KnowledgeBase:
                 self._collection,
                 vectors_config=models.VectorParams(size=dimension, distance=models.Distance.COSINE),
             )
-            self._client.create_payload_index(self._collection, "file_id", models.PayloadSchemaType.KEYWORD)
+            self._client.create_payload_index(
+                self._collection, "file_id", models.PayloadSchemaType.KEYWORD
+            )
 
     def index(
         self,
@@ -139,7 +143,11 @@ class KnowledgeBase:
             self._collection,
             points_selector=models.FilterSelector(
                 filter=models.Filter(
-                    must=[models.FieldCondition(key="owner_id", match=models.MatchValue(value=str(owner_id)))]
+                    must=[
+                        models.FieldCondition(
+                            key="owner_id", match=models.MatchValue(value=str(owner_id))
+                        )
+                    ]
                 )
             ),
         )
@@ -152,7 +160,11 @@ class KnowledgeBase:
             self._collection,
             points_selector=models.FilterSelector(
                 filter=models.Filter(
-                    must=[models.FieldCondition(key="file_id", match=models.MatchValue(value=str(file_id)))]
+                    must=[
+                        models.FieldCondition(
+                            key="file_id", match=models.MatchValue(value=str(file_id))
+                        )
+                    ]
                 )
             ),
         )
@@ -178,7 +190,9 @@ class KnowledgeBase:
                 models.FieldCondition(key="owner_id", match=models.MatchValue(value=str(owner_id)))
             )
         if file_ids:
-            warunki.append(models.FieldCondition(key="file_id", match=models.MatchAny(any=file_ids)))
+            warunki.append(
+                models.FieldCondition(key="file_id", match=models.MatchAny(any=file_ids))
+            )
         query_filter = models.Filter(must=warunki) if warunki else None
         response = self._client.query_points(
             self._collection,
@@ -187,4 +201,6 @@ class KnowledgeBase:
             query_filter=query_filter,
             with_payload=True,
         )
-        return [{"score": round(point.score, 3), **(point.payload or {})} for point in response.points]
+        return [
+            {"score": round(point.score, 3), **(point.payload or {})} for point in response.points
+        ]

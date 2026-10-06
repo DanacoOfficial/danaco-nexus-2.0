@@ -1,4 +1,5 @@
-"""Zasłanianie sekretów łańcucha narzędzi w piaskownicy: lista, odświeżanie i działanie programów."""
+"""Zasłanianie sekretów łańcucha narzędzi w piaskownicy: lista, odświeżanie i
+działanie programów."""
 
 from __future__ import annotations
 
@@ -71,7 +72,9 @@ def test_sandbox_masks_program_secrets(tmp_path: Path, monkeypatch: pytest.Monke
 
         # Przełącznik wyłącza maskowanie (wyjście awaryjne, gdy wzorzec zabrał plik programowi).
         monkeypatch.setattr(bwrap_secrets, "enabled_masking", lambda: False)
-        assert in_sandbox(f"cat {chain}/web/sklep/program/.env", project).strip() == "APP_SECRET=tajne"
+        assert (
+            in_sandbox(f"cat {chain}/web/sklep/program/.env", project).strip() == "APP_SECRET=tajne"
+        )
     finally:
         bwrap_secrets.forget_secrets()
 
@@ -121,7 +124,8 @@ def test_first_secrets_scan_runs_once_for_parallel_calls(
         return (root / "gh.env",)
 
     monkeypatch.setattr(bwrap_secrets, "_search_secret", free_search)
-    # Świeży stan modułu na czas testu (monkeypatch przywraca poprzedni): przy zakleszczeniu sprzątanie
+    # Świeży stan modułu na czas testu (monkeypatch przywraca poprzedni): przy zakleszczeniu
+    # sprzątanie
     # nie czeka na blokadę, którą trzyma zawieszony wątek.
     monkeypatch.setattr(bwrap_secrets, "_secrets", {})
     monkeypatch.setattr(bwrap_secrets, "_refreshed_secrets", set())
@@ -142,15 +146,20 @@ def test_first_secrets_scan_runs_once_for_parallel_calls(
         thread.start()
     for thread in threads:
         thread.join(timeout=10)
-    assert not any(thread.is_alive() for thread in threads), "zakleszczenie przy pierwszym przeszukaniu"
+    assert not any(thread.is_alive() for thread in threads), (
+        "zakleszczenie przy pierwszym przeszukaniu"
+    )
     assert errors == []
     assert searches == [chain]
     assert results == [(chain / "gh.env",)] * 6
 
 
-def test_search_error_does_not_leave_empty_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_search_error_does_not_leave_empty_list(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Nieudane przeszukanie zapisywało pustą listę na 10 minut — piaskownica bez żadnej zasłony.
-    Teraz błąd wychodzi do wywołującego (polecenie piaskownicy nie powstaje), a lista nie jest zapisana."""
+    Teraz błąd wychodzi do wywołującego (polecenie piaskownicy nie powstaje), a lista nie jest \
+    zapisana."""
     chain = tmp_path / "programy"
     attempts: list[int] = []
 
@@ -171,7 +180,8 @@ def test_search_error_does_not_leave_empty_list(tmp_path: Path, monkeypatch: pyt
 
 
 def test_file_without_check_permission_does_not_break_scan(tmp_path: Path) -> None:
-    """Katalog z prawem odczytu, ale bez prawa przejścia: ``stat`` jego plików zgłasza EACCES. Taki plik
+    """Katalog z prawem odczytu, ale bez prawa przejścia: ``stat`` jego plików zgłasza EACCES.
+    Taki plik
     jest pomijany (konto usługi i tak go nie przeczyta), a reszta łańcucha zostaje przeszukana."""
     import os
 

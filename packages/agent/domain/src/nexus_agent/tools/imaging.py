@@ -154,7 +154,9 @@ def local_contrast(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
     clahe = cv2.createCLAHE(clipLimit=1.0 + 1.5 * strength, tileGridSize=(8, 8))
     enhanced = clahe.apply(lab[:, :, 0])
-    lab[:, :, 0] = cv2.addWeighted(enhanced, min(strength, 1.0), lab[:, :, 0], 1 - min(strength, 1.0), 0)
+    lab[:, :, 0] = cv2.addWeighted(
+        enhanced, min(strength, 1.0), lab[:, :, 0], 1 - min(strength, 1.0), 0
+    )
     return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
 
 
@@ -188,7 +190,9 @@ def denoise(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
     return cv2.fastNlMeansDenoisingColored(image, None, h, h * 0.8, 7, 21)
 
 
-def straighten_verticals(image: np.ndarray, keystone: bool = True) -> tuple[np.ndarray, dict[str, float]]:
+def straighten_verticals(
+    image: np.ndarray, keystone: bool = True
+) -> tuple[np.ndarray, dict[str, float]]:
     """Prostuje pionowe linie (architektura, wnętrza): obrót i korekta zbieżności.
 
     Kąty wyznaczane są z odcinków Hougha bliskich pionowi. Zwraca obraz
@@ -198,7 +202,9 @@ def straighten_verticals(image: np.ndarray, keystone: bool = True) -> tuple[np.n
     gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
     edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 50, 150)
     min_length = small.shape[0] // 8
-    segments = cv2.HoughLinesP(edges, 1, np.pi / 720, threshold=60, minLineLength=min_length, maxLineGap=10)
+    segments = cv2.HoughLinesP(
+        edges, 1, np.pi / 720, threshold=60, minLineLength=min_length, maxLineGap=10
+    )
     if segments is None:
         return image, {"rotation": 0.0, "keystone": 0.0}
     tilts: list[tuple[float, float, float]] = []
@@ -234,13 +240,21 @@ def straighten_verticals(image: np.ndarray, keystone: bool = True) -> tuple[np.n
                 offset = math.tan(math.radians(abs(keystone_degrees))) * height
                 offset = min(offset, width * 0.12)
                 if keystone_degrees > 0:
-                    source = np.float32([[offset, 0], [width - offset, 0], [width, height], [0, height]])
+                    source = np.float32(
+                        [[offset, 0], [width - offset, 0], [width, height], [0, height]]
+                    )
                 else:
-                    source = np.float32([[0, 0], [width, 0], [width - offset, height], [offset, height]])
+                    source = np.float32(
+                        [[0, 0], [width, 0], [width - offset, height], [offset, height]]
+                    )
                 target = np.float32([[0, 0], [width, 0], [width, height], [0, height]])
                 transform = cv2.getPerspectiveTransform(source, target)
                 result = cv2.warpPerspective(
-                    result, transform, (width, height), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT
+                    result,
+                    transform,
+                    (width, height),
+                    flags=cv2.INTER_CUBIC,
+                    borderMode=cv2.BORDER_REFLECT,
                 )
             else:
                 keystone_degrees = 0.0
@@ -270,10 +284,19 @@ def warp_document(image: np.ndarray, quad: np.ndarray) -> np.ndarray:
     total = quad.sum(axis=1)
     diff = np.diff(quad, axis=1).ravel()
     ordered = np.float32(
-        [quad[np.argmin(total)], quad[np.argmin(diff)], quad[np.argmax(total)], quad[np.argmax(diff)]]
+        [
+            quad[np.argmin(total)],
+            quad[np.argmin(diff)],
+            quad[np.argmax(total)],
+            quad[np.argmax(diff)],
+        ]
     )
-    width = int(max(np.linalg.norm(ordered[0] - ordered[1]), np.linalg.norm(ordered[3] - ordered[2])))
-    height = int(max(np.linalg.norm(ordered[0] - ordered[3]), np.linalg.norm(ordered[1] - ordered[2])))
+    width = int(
+        max(np.linalg.norm(ordered[0] - ordered[1]), np.linalg.norm(ordered[3] - ordered[2]))
+    )
+    height = int(
+        max(np.linalg.norm(ordered[0] - ordered[3]), np.linalg.norm(ordered[1] - ordered[2]))
+    )
     target = np.float32([[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]])
     transform = cv2.getPerspectiveTransform(ordered, target)
     return cv2.warpPerspective(image, transform, (width, height), flags=cv2.INTER_CUBIC)

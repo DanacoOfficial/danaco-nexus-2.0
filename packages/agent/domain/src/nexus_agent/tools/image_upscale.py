@@ -24,7 +24,9 @@ from nexus_agent.tools.common import file_kind, open_image, unique_name, with_su
 class UpscaleInput(ToolInput):
     file_ids: list[str] = Field(min_length=1, max_length=30, description="Obrazy do powiększenia.")
     scale: Literal[2, 3, 4] = Field(4, description="Krotność powiększenia.")
-    model: Literal["photo", "anime"] = Field("photo", description="photo: zdjęcia; anime: grafika/rysunki.")
+    model: Literal["photo", "anime"] = Field(
+        "photo", description="photo: zdjęcia; anime: grafika/rysunki."
+    )
 
 
 @registry.register(
@@ -52,7 +54,9 @@ def upscale_image(ctx: ToolContext, args: UpscaleInput) -> ToolResult:
         ctx.check_cancelled()
         file = ctx.file(file_id)
         result = _upscale_file(ctx, args, file, executable, model, native_scale)
-        target = ctx.output_path(unique_name(with_suffix(file.name, ".png", f"_x{args.scale}"), used))
+        target = ctx.output_path(
+            unique_name(with_suffix(file.name, ".png", f"_x{args.scale}"), used)
+        )
         result.save(target, optimize=True)
         outputs.append(OutputFile(target, target.name, f"Powiększenie ×{args.scale} {file.name}"))
         if len(previews) < 3:
@@ -110,7 +114,10 @@ def _upscale_file(
 
 def _lavapipe_icd() -> str:
     """Sterownik Vulkan na CPU (lavapipe) – serwer nie ma karty graficznej."""
-    for candidate in ("/usr/share/vulkan/icd.d/lvp_icd.json", "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"):
+    for candidate in (
+        "/usr/share/vulkan/icd.d/lvp_icd.json",
+        "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json",
+    ):
         if Path(candidate).is_file():
             return candidate
     return os.environ.get("VK_ICD_FILENAMES", "")

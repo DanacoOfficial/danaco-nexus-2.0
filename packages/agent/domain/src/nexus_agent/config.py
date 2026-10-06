@@ -158,7 +158,9 @@ class Settings(BaseSettings):
         try:
             return self.qdrant_api_key_file.read_text(encoding="utf-8").strip()
         except OSError as error:
-            logger.warning("Nie można odczytać klucza API Qdranta z %s: %s", self.qdrant_api_key_file, error)
+            logger.warning(
+                "Nie można odczytać klucza API Qdranta z %s: %s", self.qdrant_api_key_file, error
+            )
             return ""
 
 

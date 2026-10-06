@@ -87,9 +87,17 @@ def fetch_page(
 
 
 def _page(
-    url: str, final_url: str, status: int, content_type: str, body: bytes, truncated: bool, max_chars: int
+    url: str,
+    final_url: str,
+    status: int,
+    content_type: str,
+    body: bytes,
+    truncated: bool,
+    max_chars: int,
 ) -> PageContent:
-    page = PageContent(url=url, final_url=final_url, status=status, content_type=content_type.split(";")[0])
+    page = PageContent(
+        url=url, final_url=final_url, status=status, content_type=content_type.split(";")[0]
+    )
     page.size_bytes = len(body)
     sniff = body[:1024].lstrip().lower()
     if "application/pdf" in content_type or body[:5] == b"%PDF-":
@@ -99,7 +107,15 @@ def _page(
         page.content_type = "application/pdf"
     elif content_type.startswith(HTML_TYPES) or sniff.startswith((b"<!doctype html", b"<html")):
         data = extract_html(decode_body(body, content_type), final_url)
-        for key in ("title", "description", "site_name", "author", "published", "language", "canonical"):
+        for key in (
+            "title",
+            "description",
+            "site_name",
+            "author",
+            "published",
+            "language",
+            "canonical",
+        ):
             setattr(page, key, data[key])
         page.text = data["text"]
         page.links = data["links"]
@@ -131,7 +147,9 @@ class _DuckDuckGoParser(HTMLParser):
         attributes = {key: (value or "") for key, value in attrs}
         classes = attributes.get("class", "").split()
         if tag == "a" and "result__a" in classes:
-            self.results.append({"title": "", "url": _unwrap_ddg(attributes.get("href", "")), "snippet": ""})
+            self.results.append(
+                {"title": "", "url": _unwrap_ddg(attributes.get("href", "")), "snippet": ""}
+            )
             self._field = "title"
         elif tag in {"a", "div", "td"} and "result__snippet" in classes and self.results:
             self._field = "snippet"
@@ -149,7 +167,11 @@ def _unwrap_ddg(href: str) -> str:
     if href.startswith("//"):
         href = "https:" + href
     parts = urlsplit(href)
-    if parts.hostname and parts.hostname.endswith("duckduckgo.com") and parts.path.startswith("/l/"):
+    if (
+        parts.hostname
+        and parts.hostname.endswith("duckduckgo.com")
+        and parts.path.startswith("/l/")
+    ):
         target = parse_qs(parts.query).get("uddg", [""])[0]
         return target or href
     return href
@@ -171,7 +193,8 @@ def web_search(
     try:
         if searxng_url:
             response = client.get(
-                f"{searxng_url.rstrip('/')}/search", params={"q": query, "format": "json", "language": "all"}
+                f"{searxng_url.rstrip('/')}/search",
+                params={"q": query, "format": "json", "language": "all"},
             )
             response.raise_for_status()
             items = response.json().get("results", [])
@@ -184,7 +207,9 @@ def web_search(
                 for item in items
             ]
         else:
-            response = client.post("https://html.duckduckgo.com/html/", data={"q": query, "kl": "pl-pl"})
+            response = client.post(
+                "https://html.duckduckgo.com/html/", data={"q": query, "kl": "pl-pl"}
+            )
             response.raise_for_status()
             parser = _DuckDuckGoParser()
             parser.feed(response.text)
@@ -197,7 +222,9 @@ def web_search(
     cleaned = []
     for item in results:
         url = item["url"].strip()
-        if not url.startswith(("http://", "https://")) or any(entry["url"] == url for entry in cleaned):
+        if not url.startswith(("http://", "https://")) or any(
+            entry["url"] == url for entry in cleaned
+        ):
             continue
         cleaned.append(
             {
