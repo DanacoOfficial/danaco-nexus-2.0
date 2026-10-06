@@ -8,6 +8,11 @@ zrodla = [
   "tools",
 ]
 
+[bramka]
+# Rewizje Alembic ładuje alembic z pliku, a nie import w procesie testu, więc bramka nie umie
+# wstrzyknąć w nie mutantów; poprawność sprawdzają testy na prawdziwym PostgreSQL.
+ignoruj = ["migrations/**"]
+
 [jakosc]
 pokrycie_min = 100
 mutacje_min = 80

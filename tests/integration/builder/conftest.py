@@ -2,7 +2,10 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from alembic import command
+from builder_schema import VERSIONS, create_roles, database
 from builder_services import Cluster, ValkeyServer, jwks_server, postgres_cluster
+from nexus_builder_api.migrate import build_config
 
 
 @pytest.fixture(scope="session")
@@ -35,3 +38,16 @@ def blob_store(tmp_path: Path) -> Path:
     directory = tmp_path / "blobs"
     directory.mkdir()
     return directory
+
+
+@pytest.fixture(scope="session")
+def platform_roles(cluster: Cluster) -> None:
+    create_roles(cluster)
+
+
+@pytest.fixture(scope="module")
+def schema_database(cluster: Cluster, platform_roles: None) -> Cluster:
+    """Baza z zastosowanymi wszystkimi migracjami modułu."""
+    created = database(cluster, "schema_check")
+    command.upgrade(build_config(created.url, VERSIONS), "head")
+    return created
