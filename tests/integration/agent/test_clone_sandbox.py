@@ -1,64 +1,61 @@
-"""Klon repozytorium modułu Kod idzie przez piaskownicę: czyste środowisko, sieć przez pośrednika (Z74)."""
+"""Klon repozytorium idzie przez piaskownicę: czyste środowisko, sieć przez pośrednika."""
 
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
 
-from nexus.api.modules import kod
-from nexus.config import Settings
+from nexus_agent.config import Settings
+from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox.project_command import project_sandbox_command
 
 #: Atrapa ``bwrap``: zapisuje argumenty i środowisko, a zamiast klonu zakłada ``.git`` w katalogu
 #: roboczym — sieć i prawdziwy git nie są potrzebne.
-ATRAPA_BWRAP = """#!/usr/bin/env python3
+FAKE_BWRAP = """#!/usr/bin/env python3
 import json, os, pathlib, sys
-pathlib.Path(__file__).with_name("wywolanie.json").write_text(
-    json.dumps({"argumenty": sys.argv[1:], "srodowisko": dict(os.environ), "katalog": os.getcwd()})
+pathlib.Path(__file__).with_name("call.json").write_text(
+    json.dumps({"args": sys.argv[1:], "env": dict(os.environ), "cwd": os.getcwd()})
 )
 pathlib.Path(".git").mkdir()
 pathlib.Path("README.md").write_text("# sklonowane\\n")
 """
+CLONE_ARGUMENTS = ["git", "clone", "--no-recurse-submodules", "--", "https://example.com/zespol/biblioteka.git", "."]
+GIT_ENV = {"GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "", "SSH_ASKPASS": "", "LC_ALL": "C.UTF-8"}
 
 
-def test_klon_repozytorium_w_piaskownicy(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    zapis = tmp_path / "wywolanie.json"
-    atrapa = tmp_path / "bwrap"
-    atrapa.write_text(ATRAPA_BWRAP, encoding="utf-8")
-    atrapa.chmod(0o755)
-    monkeypatch.setattr(kod, "piaskownica_wlaczona", lambda _ustawienia: True)
-    monkeypatch.setattr(kod, "siec_hosta", lambda _ustawienia: False)
-    monkeypatch.setattr(kod, "znajdz_bwrap", lambda: str(atrapa))
+def test_klon_repozytorium_w_piaskownicy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = tmp_path / "bwrap"
+    fake.write_text(FAKE_BWRAP, encoding="utf-8")
+    fake.chmod(0o755)
+    monkeypatch.setattr(bwrap, "znajdz_bwrap", lambda: str(fake))
     # Zmienne procesu API, których klon nie może zobaczyć: adres bazy i ścieżki sekretów.
-    monkeypatch.setenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ", "sk_test_tajny")
-    set_password(settings)
-    assert client.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    ).status_code == 200
+    monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://tajny")
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_tajny")
+    settings = Settings(data_dir=tmp_path / "data")
+    project = tmp_path / "biblioteka"
+    project.mkdir()
 
-    odpowiedz = client.post(
-        "/api/kod/projekty", json={"repo_url": "https://example.com/zespol/biblioteka.git"}, headers=HEADERS
-    )
+    command, env, link = project_sandbox_command(settings, project, CLONE_ARGUMENTS, extra_env=GIT_ENV)
+    try:
+        if link is not None:
+            link.otworz()
+        result = subprocess.run(
+            command, cwd=project, env=env, capture_output=True, text=True, timeout=60, check=False
+        )
+    finally:
+        if link is not None:
+            link.zamknij()
 
-    assert odpowiedz.status_code == 201, odpowiedz.text
-    assert odpowiedz.json()["name"] == "biblioteka" and odpowiedz.json()["git"] is True
-    wywolanie = json.loads(zapis.read_text(encoding="utf-8"))
-    argumenty = wywolanie["argumenty"]
-    # Polecenie idzie przez bwrap (z limitami zasobów): git clone do bieżącego katalogu projektu.
-    git = argumenty[argumenty.index("git") :]
+    assert result.returncode == 0, result.stderr
+    call = json.loads((tmp_path / "call.json").read_text(encoding="utf-8"))
+    arguments = call["args"]
+    git = arguments[arguments.index("git") :]
     assert "clone" in git and git[-2:] == ["https://example.com/zespol/biblioteka.git", "."]
-    assert Path(wywolanie["katalog"]).name == "biblioteka"
-    # Środowisko: bez zmiennych NEXUS_* i sekretów, z pośrednikiem sieci dla gita.
-    srodowisko = wywolanie["srodowisko"]
-    assert not [nazwa for nazwa in srodowisko if nazwa.startswith("NEXUS_")]
-    assert "sk_test_tajny" not in json.dumps(wywolanie)
-    assert srodowisko["GIT_TERMINAL_PROMPT"] == "0"
-    assert "HTTPS_PROXY" in argumenty and "http://127.0.0.1:3128" in argumenty
+    assert Path(call["cwd"]).name == "biblioteka"
+    assert not [name for name in call["env"] if name.startswith("NEXUS_")]
+    assert "sk_test_tajny" not in json.dumps(call) and "postgresql://tajny" not in json.dumps(call)
+    assert call["env"]["GIT_TERMINAL_PROMPT"] == "0"
+    assert "HTTPS_PROXY" in arguments and "http://127.0.0.1:3128" in arguments

@@ -6,7 +6,7 @@ i KVM) trzyma w każdej strefie jeden wzorzec, stałą liczbę gniazd (maszyn) i
 wzorcowego na własnej warstwie różnicowej, a po końcu sesji warstwa i katalog wymiany znikają.
 Program z ``/danaco/programy``, który projekt musi przerobić, trafia do maszyny operacją
 ``przeslij_program`` — katalog programów zostaje tylko do odczytu. Nexus łączy się z usługą
-gniazdem uniksowym (``Settings.srodowiska_gniazdo``) z serwera
+gniazdem uniksowym (``Settings.environments_socket``) z serwera
 MCP, który działa poza piaskownicą — piaskownica nie dostaje ani tego gniazda, ani Dockera, ani KVM,
 więc kod klienta nie ma drogi do roota serwera.
 
@@ -36,9 +36,9 @@ from typing import Any, Literal
 from PIL import Image
 from pydantic import Field
 
-from nexus import programy_serwera
-from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU, projekt_konta
-from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, image_preview, registry
+from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.engine.code_workspaces import ZMIENNA_KATALOG_PROJEKTU, projekt_konta
+from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, image_preview, registry
 
 #: Katalogi pomijane przy przesyłaniu projektu (zależności i pamięci podręczne — maszyna pobiera
 #: własne, a ich kopia byłaby dla innego systemu).
@@ -62,7 +62,7 @@ class _Polaczenie:
     """Jedno żądanie do usługi: nagłówek JSON (+ dane), odpowiedź jako ramki JSON (+ dane)."""
 
     def __init__(self, ctx: ToolContext) -> None:
-        sciezka = ctx.settings.srodowiska_gniazdo
+        sciezka = ctx.settings.environments_socket
         if not sciezka:
             raise BladSrodowiska("Strefy środowisk są wyłączone w konfiguracji tej instalacji.")
         self.ctx = ctx
@@ -490,12 +490,12 @@ def srodowisko(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:  # noqa: 
     op = args.operacja
     system = NAZWA_SYSTEMU[args.strefa]
     if op == "wykaz":
-        wykaz = programy_serwera.wykaz_maszyny(args.strefa)
+        wykaz = program_catalog.wykaz_maszyny(args.strefa)
         if wykaz is None:
             raise ToolError(f"Nie ma wykazu maszyny {args.strefa} na tym serwerze.")
         return ToolResult(data=wykaz, summary=f"Wykaz maszyny {system} ({wykaz['system']})")
     if op == "instrukcja":
-        id_, tresc = programy_serwera.instrukcja_maszyny(args.strefa)
+        id_, tresc = program_catalog.instrukcja_maszyny(args.strefa)
         if not id_:
             raise ToolError(f"Nie ma instrukcji maszyny {args.strefa} na tym serwerze.")
         oznacz_poznana(ctx.run_id, args.strefa)

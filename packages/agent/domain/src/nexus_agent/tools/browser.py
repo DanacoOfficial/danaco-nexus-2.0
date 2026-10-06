@@ -23,8 +23,8 @@ from typing import Any, Literal
 from PIL import Image
 from pydantic import Field
 
-from nexus.research.web import check_url
-from nexus.tools.base import (
+from nexus_agent.research.web import check_url
+from nexus_agent.tools.base import (
     ToolContext,
     ToolError,
     ToolInput,
@@ -32,7 +32,7 @@ from nexus.tools.base import (
     image_preview,
     registry,
 )
-from nexus.tworczy.przegladarka import BladPrzegladarki, przegladarka
+from nexus_agent.creative.browser import BladPrzegladarki, przegladarka
 
 #: Odmowa dla konta próbnego (decyzja właściciela 5). Ten sam tekst pokazuje panel przeglądarki na żywo.
 KOMUNIKAT_GOSC = "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”."

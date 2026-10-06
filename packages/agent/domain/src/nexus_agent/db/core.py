@@ -41,25 +41,14 @@ _WLASCICIEL_PG = f"UUID NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
 _WLASCICIEL_SQLITE = f"TEXT NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
 # Kolumny dodane do istniejących tabel po pierwszym wdrożeniu: (tabela, kolumna, typ PostgreSQL,
 # typ SQLite). create_all nie zmienia istniejących tabel – te kolumny dodaje create_schema.
-# Moduły dopisują własne w nexus/models/<moduł>.py jako COLUMNS.
 COLUMNS: list[tuple[str, str, str, str]] = [
     ("conversations", "meta", "JSONB NOT NULL DEFAULT '{}'::jsonb", "JSON NOT NULL DEFAULT '{}'"),
     # Właściciel wpisu. Domyślna wartość to konto administratora: istniejące rozmowy,
-    # pliki i klucze urządzeń powstały przed podziałem na konta i należą do niego.
+    # pliki powstały przed podziałem na konta i należą do niego.
     *(
         (tabela, "owner_id", _WLASCICIEL_PG, _WLASCICIEL_SQLITE)
-        for tabela in (
-            "conversations",
-            "files",
-            "sessions",
-            "device_tokens",
-            "push_subscriptions",
-            "biuro_oczekujace",
-        )
+        for tabela in ("conversations", "files", "biuro_oczekujace")
     ),
-    # Sesja, z której założono klucz urządzenia (``sessions.token_hash``). Klucze sprzed
-    # tej kolumny mają NULL — ich cofnięcie unieważnia wyłącznie klucz, jak dotąd.
-    ("device_tokens", "sesja_hash", "VARCHAR(64)", "VARCHAR(64)"),
     # Powód zakończenia przebiegu przez serwer (brak kredytów, bezczynny agent).
     ("runs", "powod_konca", "VARCHAR(30)", "VARCHAR(30)"),
     ("runs", "wznowienia", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
@@ -117,46 +106,6 @@ class Setting(Base):
     key: Mapped[str] = mapped_column(String(100), primary_key=True)
     value: Mapped[str] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
-
-
-class UserSession(Base):
-    """Sesja zalogowanego administratora (przechowywany skrót tokenu)."""
-
-    __tablename__ = "sessions"
-
-    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
-    # Konto, do którego należy sesja: konto portalu (``portal_users.id``) albo
-    # ``ADMIN_OWNER`` dla administratora serwera. Rozmowy, pliki i przebiegi widzi
-    # wyłącznie ich właściciel — bez tego każdy zalogowany czytałby cudzą historię.
-    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=lambda: ADMIN_OWNER, index=True)
-    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
-    expires_at: Mapped[datetime] = mapped_column(UtcDateTime())
-    last_seen_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
-    ip_address: Mapped[str] = mapped_column(String(64), default="")
-    user_agent: Mapped[str] = mapped_column(String(300), default="")
-
-
-class DeviceToken(Base):
-    """Klucz urządzenia (aplikacja Android, Nexus Desktop, rozszerzenie przeglądarki).
-
-    Urządzenie wysyła ``Authorization: Bearer nxd_…``; w bazie jest tylko skrót klucza.
-    """
-
-    __tablename__ = "device_tokens"
-
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
-    name: Mapped[str] = mapped_column(String(100))
-    kind: Mapped[str] = mapped_column(String(20), default="inne")
-    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=lambda: ADMIN_OWNER, index=True)
-    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
-    last_used_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
-    revoked: Mapped[bool] = mapped_column(Boolean, default=False)
-    # Sesja okna aplikacji, która założyła klucz dla siebie (Android, Nexus Desktop).
-    # Cofnięcie klucza kończy też tę sesję — inaczej zgubiony telefon dalej pracowałby
-    # w oknie i sam zakładałby sobie nowy klucz. Pusta: klucz dla innego urządzenia
-    # albo klucz założony przed wprowadzeniem kolumny.
-    sesja_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
 class Conversation(Base):
@@ -295,9 +244,7 @@ class Database:
 
     async def create_schema(self) -> None:
         """Tworzy brakujące tabele i kolumny; w PostgreSQL pod blokadą doradczą (API i worker)."""
-        from nexus.models import extra_columns
-
-        columns = COLUMNS + extra_columns()
+        columns = COLUMNS
         async with self.engine.begin() as connection:
             postgres = connection.dialect.name == "postgresql"
             if postgres:

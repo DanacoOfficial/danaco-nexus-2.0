@@ -14,15 +14,15 @@ import pymupdf
 from PIL import Image
 from pydantic import Field
 
-from nexus.ocr.image_processor import (
+from nexus_agent.ocr.image_processor import (
     adaptive_threshold,
     binarize_for_analysis,
     estimate_skew_angle,
     normalize_background,
     remove_scanner_edges,
 )
-from nexus.tools import imaging
-from nexus.tools.base import (
+from nexus_agent.tools import imaging
+from nexus_agent.tools.base import (
     OutputFile,
     ToolContext,
     ToolError,
@@ -31,7 +31,7 @@ from nexus.tools.base import (
     image_preview,
     registry,
 )
-from nexus.tools.common import file_kind, open_image, unique_name, with_suffix
+from nexus_agent.tools.common import file_kind, open_image, unique_name, with_suffix
 
 JPEG_QUALITY = 92
 MAX_SCAN_PAGES = 500

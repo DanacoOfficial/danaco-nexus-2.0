@@ -2,7 +2,7 @@
 
 Ten moduł jest jedynym wejściem agenta do narzędzi, kiedy działa piaskownica — i był
 jedynym plikiem w `nexus/agent/`, którego żaden test nie dotykał. Testy w `test_agent.py`
-pracują z `agent_piaskownica=False`, więc idą serwerem MCP wprost i mostu nie widzą.
+pracują z `sandbox_enabled=False`, więc idą serwerem MCP wprost i mostu nie widzą.
 
 Sprawdzamy całą drogę naprawdę: klient MCP uruchamia przelotkę w Node dokładnie tym
 poleceniem, które trafia do `--mcp-config`, przelotka łączy się z gniazdem, most stawia
@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from nexus.agent import most_mcp
+from nexus_agent.sandbox import mcp_bridge
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="gniazda uniksowe")
 
@@ -42,16 +42,16 @@ def _srodowisko(tmp_path: Path) -> dict[str, str]:
 async def test_most_stawia_gniazdo_poza_katalogiem_zadania(tmp_path: Path) -> None:
     run_dir = tmp_path / "bieg"
     run_dir.mkdir()
-    most = most_mcp.MostMcp(run_dir, _srodowisko(tmp_path))
+    most = mcp_bridge.MostMcp(run_dir, _srodowisko(tmp_path))
     await most.start()
     try:
-        assert most.przelotka == run_dir / most_mcp.NAZWA_PRZELOTKI
-        assert most.przelotka.read_text(encoding="utf-8") == most_mcp.PRZELOTKA
+        assert most.przelotka == run_dir / mcp_bridge.NAZWA_PRZELOTKI
+        assert most.przelotka.read_text(encoding="utf-8") == mcp_bridge.PRZELOTKA
         assert most.gniazdo.exists()
         # Gniazdo leży poza katalogiem zadania: ścieżka `sun_path` ma ~108 bajtów, a katalog
         # zadania bywa głęboki. Do piaskownicy wchodzi jako osobne montowanie.
         assert run_dir not in most.gniazdo.parents
-        assert most.katalog_gniazda.parent == most_mcp.KATALOG_GNIAZD
+        assert most.katalog_gniazda.parent == mcp_bridge.KATALOG_GNIAZD
         assert oct(most.gniazdo.stat().st_mode)[-3:] == "600"
     finally:
         await most.zamknij()
@@ -61,8 +61,8 @@ async def test_most_stawia_gniazdo_poza_katalogiem_zadania(tmp_path: Path) -> No
 def test_konfiguracja_wskazuje_przelotke_a_nie_serwer(tmp_path: Path) -> None:
     run_dir = tmp_path / "bieg"
     run_dir.mkdir()
-    most = most_mcp.MostMcp(run_dir, {})
-    config = most_mcp.konfiguracja_przez_most(most, "/usr/bin/node", "nexus")
+    most = mcp_bridge.MostMcp(run_dir, {})
+    config = mcp_bridge.konfiguracja_przez_most(most, "/usr/bin/node", "nexus")
     serwer = config["mcpServers"]["nexus"]  # type: ignore[index]
     assert serwer["command"] == "/usr/bin/node"
     assert serwer["args"] == [str(most.przelotka), str(most.gniazdo)]
@@ -80,10 +80,10 @@ async def test_narzedzia_dochodza_przez_most(tmp_path: Path) -> None:
 
     run_dir = tmp_path / "bieg"
     run_dir.mkdir()
-    most = most_mcp.MostMcp(run_dir, _srodowisko(tmp_path))
+    most = mcp_bridge.MostMcp(run_dir, _srodowisko(tmp_path))
     await most.start()
     try:
-        serwer = most_mcp.konfiguracja_przez_most(most, NODE, "nexus")["mcpServers"]["nexus"]  # type: ignore[index]
+        serwer = mcp_bridge.konfiguracja_przez_most(most, NODE, "nexus")["mcpServers"]["nexus"]  # type: ignore[index]
         parametry = StdioServerParameters(
             command=serwer["command"], args=serwer["args"], env=dict(os.environ)
         )

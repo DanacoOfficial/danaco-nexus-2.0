@@ -13,16 +13,18 @@ import shutil
 from pathlib import Path
 
 import pytest
-from conftest import ToolHarness, requires_program
+from support.harness import ToolHarness
+from support.scans import requires_program
 
-from nexus import programy_serwera
-from nexus.agent import piaskownica
-from nexus.doctor import NARZEDZIA_NIEKOMERCYJNE
-from nexus.sciezki_programow import sciezka_programu
-from nexus.tools.base import ToolError, registry
+from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.sandbox import bwrap, network_proxy
+from nexus_agent.tools import programs as program_tools
+from nexus_agent.diagnostics.programs import NON_COMMERCIAL_TOOLS
+from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.tools.base import ToolError, registry
 
 REPO = Path(__file__).resolve().parents[2]
-wymaga_piaskownicy = pytest.mark.skipif(not piaskownica.dostepna(), reason="Brak działającego bwrap")
+wymaga_piaskownicy = pytest.mark.skipif(not bwrap.dostepna(), reason="Brak działającego bwrap")
 
 
 def wywolaj(harness: ToolHarness, nazwa: str, /, **argumenty: object):  # type: ignore[no-untyped-def]
@@ -70,9 +72,9 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         },
     ]
     (katalog / "media.json").write_text(json.dumps({"dzial": "media", "narzedzia": wpisy}), encoding="utf-8")
-    monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
+    monkeypatch.setattr(program_catalog, "REJESTR", katalog)
     # Katalog w miniaturze zostaje miniaturą także tam, gdzie serwer ma instrukcje programów.
-    monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "skille-brak")
+    monkeypatch.setattr(program_catalog, "SKILLE", tmp_path / "skille-brak")
     return katalog
 
 
@@ -82,7 +84,7 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_narzedzia_sa_w_rejestrze_i_w_kontroli_licencji() -> None:
     assert {"server_programs", "run_program"} <= set(registry.names())
     # Uruchamia też modele niekomercyjne — diagnostyka musi o tym mówić, gdy ruszy sprzedaż.
-    assert "run_program" in NARZEDZIA_NIEKOMERCYJNE
+    assert "run_program" in NON_COMMERCIAL_TOOLS
 
 
 def test_spis_szuka_mimo_odmiany_i_ogonkow(harness: ToolHarness, rejestr: Path) -> None:
@@ -135,14 +137,14 @@ def test_odmowy_mowia_dlaczego(harness: ToolHarness) -> None:
 def test_uslugi_w_tle_sa_dozwolone() -> None:
     """Usługę skrypt uruchamia w tle i używa w tym samym wywołaniu — to nie powód odmowy."""
     for polecenie in ("postgres", "qdrant", "valkey-server", "llama-server", "top", "lnav"):
-        assert programy_serwera.uruchamialny(polecenie) == "", polecenie
+        assert program_catalog.uruchamialny(polecenie) == "", polecenie
 
 
 @wymaga_piaskownicy
 @pytest.mark.skipif(not Path("/etc/environment").is_file(), reason="Brak /etc/environment")
 def test_skrypt_widzi_programy_serwera_po_nazwie(harness: ToolHarness) -> None:
     """PATH procesu roboczego jest krótszy niż systemowy — w skrypcie liczy się ten drugi."""
-    from nexus.tools.programy import _srodowisko_systemu
+    from nexus_agent.tools.programs import _srodowisko_systemu
 
     system = _srodowisko_systemu()
     oczekiwane = [
@@ -161,7 +163,7 @@ def test_nazwy_plikow_tekstowych_bez_sciezek(harness: ToolHarness) -> None:
 
 
 def test_ciezkie_programy_ida_przez_kolejke() -> None:
-    from nexus.tools.programy import _ciezki
+    from nexus_agent.tools.programs import _ciezki
 
     assert _ciezki("sd-cpp") and _ciezki("blender") and _ciezki("/danaco/programy/bin/whisperx")
     assert _ciezki("ocr-vlm") and _ciezki("/danaco/programy/bin/bielik-minitron") and _ciezki("pllum")
@@ -203,7 +205,7 @@ def test_blokada_modeli_prawa_0644(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     import os
     from types import SimpleNamespace
 
-    from nexus.tools.common import ciezki_model
+    from nexus_agent.tools.common import ciezki_model
 
     plik = tmp_path / "modele.lock"
     monkeypatch.setenv("NEXUS_BLOKADA_MODELI", str(plik))
@@ -237,7 +239,7 @@ def test_blokada_modeli_prawa_0644(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 
 def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
     """Rejestr serwera nazywa środowiska opisowo („python (dzwiek)”) — nazwa prowadzi do ścieżki."""
-    from nexus.tools.programy import _program
+    from nexus_agent.tools.programs import _program
 
     srodowisko = tmp_path / "srodowiska" / "dzwiek" / "bin" / "python"
     srodowisko.parent.mkdir(parents=True)
@@ -272,7 +274,7 @@ def test_dowiazanie_do_uslugi_nexusa_niedostepne_sciezka_i_nazwa(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Dowiązanie w katalogu programów do usługi samego Nexusa (``USLUGI``) nie omija odmowy."""
-    from nexus.tools import programy
+    from nexus_agent.tools import programs
 
     katalog, uslugi = tmp_path / "programy", tmp_path / "uslugi"
     (uslugi / "baza").mkdir(parents=True)
@@ -281,18 +283,18 @@ def test_dowiazanie_do_uslugi_nexusa_niedostepne_sciezka_i_nazwa(
         plik.write_text("#!/bin/sh\n", encoding="utf-8")
         plik.chmod(0o755)
     (katalog / "serwer-bazy").symlink_to("../uslugi/baza/serwer-bazy")
-    monkeypatch.setattr(programy, "KATALOGI_PROGRAMOW", (f"{katalog}/",))
-    monkeypatch.setattr(programy, "_sciezka_programow", lambda: str(katalog))
-    monkeypatch.setattr(programy_serwera, "USLUGI", uslugi)
-    monkeypatch.setattr(programy_serwera, "REJESTR", tmp_path / "bez-rejestru")
+    monkeypatch.setattr(program_tools, "KATALOGI_PROGRAMOW", (f"{katalog}/",))
+    monkeypatch.setattr(program_tools, "_sciezka_programow", lambda: str(katalog))
+    monkeypatch.setattr(program_catalog, "USLUGI", uslugi)
+    monkeypatch.setattr(program_catalog, "REJESTR", tmp_path / "bez-rejestru")
 
     with pytest.raises(ToolError, match="serwer-bazy: program niedostępny"):
-        programy._program(str(katalog / "serwer-bazy"))
+        programs._program(str(katalog / "serwer-bazy"))
     with pytest.raises(ToolError, match="serwer-bazy: program niedostępny"):
-        programy._program("serwer-bazy")
+        programs._program("serwer-bazy")
     # Zwykły program z tego samego katalogu przechodzi — odmowę daje tylko cel w USLUGI.
-    assert programy._program(str(katalog / "zwykly-program")) == str(katalog / "zwykly-program")
-    assert programy._program("zwykly-program") == str(katalog / "zwykly-program")
+    assert programs._program(str(katalog / "zwykly-program")) == str(katalog / "zwykly-program")
+    assert programs._program("zwykly-program") == str(katalog / "zwykly-program")
 
 
 @wymaga_piaskownicy
@@ -355,7 +357,7 @@ def test_wejscie_zrodla_i_wyniki(harness: ToolHarness, tmp_path: Path) -> None:
 
 def test_nazwa_pliku_zostaje_jak_na_liscie_zalacznikow() -> None:
     """Model zna nazwę z listy załączników — w katalogu roboczym ma być ta sama."""
-    from nexus.tools.programy import _nazwa_wejscia
+    from nexus_agent.tools.programs import _nazwa_wejscia
 
     assert _nazwa_wejscia("Raport (final) — wersja 2.pdf") == "Raport (final) — wersja 2.pdf"
     assert _nazwa_wejscia("../../etc/passwd") == "_.._etc_passwd"
@@ -373,7 +375,7 @@ def test_kod_bledu_bez_wyniku_to_blad_z_komunikatem(harness: ToolHarness) -> Non
 @wymaga_piaskownicy
 def test_ogromne_wyjscie_nie_trafia_do_pamieci(harness: ToolHarness) -> None:
     """60 MB na standardowe wyjście: do modelu wraca końcówka, a nie całość w pamięci procesu."""
-    from nexus.tools.programy import MAX_WYJSCIA
+    from nexus_agent.tools.programs import MAX_WYJSCIA
 
     wynik = wywolaj(
         harness, "run_program", polecenie="bash", argumenty=["-c", "head -c 60000000 /dev/zero | tr '\\0' a"]
@@ -418,12 +420,12 @@ def test_zapisywalny_plik_przykrywa_lancuch_narzedzi(tmp_path: Path) -> None:
     cel = tmp_path / "sdk" / "lockfile"
     cel.parent.mkdir()
     cel.touch()
-    polecenie = piaskownica.polecenie(
+    polecenie = bwrap.polecenie(
         "bwrap", ["true"], cwd=tmp_path, zapis=(tmp_path,), pliki=((zrodlo, cel), (zrodlo, tmp_path / "brak"))
     )
     podpiecia = [i for i, czesc in enumerate(polecenie) if czesc == "--bind" and polecenie[i + 2] == str(cel)]
     assert len(podpiecia) == 1, "cel, którego nie ma, nie jest podpinany"
-    narzedzia = polecenie.index(str(piaskownica.TOOLCHAIN)) if piaskownica.TOOLCHAIN.is_dir() else -1
+    narzedzia = polecenie.index(str(bwrap.TOOLCHAIN)) if bwrap.TOOLCHAIN.is_dir() else -1
     assert podpiecia[0] > narzedzia, "podpięcie pliku musi iść po montowaniu tylko do odczytu"
 
 
@@ -456,7 +458,7 @@ def test_flutter_startuje_w_piaskownicy(harness: ToolHarness) -> None:
     ],
 )
 def test_posrednik_wpuszcza_tylko_adresy_publiczne(adres: str, wolno: bool) -> None:
-    from nexus.agent.posrednik_sieci import dozwolony
+    from nexus_agent.sandbox.network_proxy import dozwolony
 
     assert dozwolony(adres) is wolno
 
@@ -484,16 +486,16 @@ def test_posrednik_przepuszcza_ruch_do_dozwolonych_adresow(
     import http.server
     import threading
 
-    from nexus.agent import posrednik_sieci
+    from nexus_agent.sandbox import network_proxy
 
     (tmp_path / "strona.txt").write_text("z sieci", encoding="utf-8")
     obsluga = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)  # noqa: E731
     serwer = http.server.ThreadingHTTPServer(("127.0.0.1", 0), obsluga)
     threading.Thread(target=serwer.serve_forever, daemon=True).start()
-    monkeypatch.setattr(posrednik_sieci, "dozwolony", lambda adres: adres == "127.0.0.1")
+    monkeypatch.setattr(network_proxy, "dozwolony", lambda adres: adres == "127.0.0.1")
     port = serwer.server_address[1]
     # Serwer testowy słucha na porcie losowym, a pośrednik łączy tylko z portami z listy (KR-2).
-    monkeypatch.setattr(posrednik_sieci, "porty_dozwolone", lambda: frozenset({port}))
+    monkeypatch.setattr(network_proxy, "porty_dozwolone", lambda: frozenset({port}))
     try:
         skrypt = (
             f"curl -sS --noproxy '' -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt; echo; "
@@ -528,20 +530,20 @@ def test_posrednik_odmawia_adresom_samego_serwera(
     adres: str, wolno: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Adres serwera jest publiczny, a słuchają na nim usługi otwarte na wszystkich adresach (poczta)."""
-    from nexus.agent import posrednik_sieci
+    from nexus_agent.sandbox import network_proxy
 
-    monkeypatch.setattr(posrednik_sieci, "adresy_wlasne", lambda: posrednik_sieci.sieci(ADRESY_SERWERA))
-    assert posrednik_sieci.dozwolony(adres) is wolno
+    monkeypatch.setattr(network_proxy, "adresy_wlasne", lambda: network_proxy.sieci(ADRESY_SERWERA))
+    assert network_proxy.dozwolony(adres) is wolno
 
 
 def test_reguly_z_ustawien_odrzucaja_bledne_wpisy() -> None:
-    from nexus.agent import posrednik_sieci
-    from nexus.config import Settings
+    from nexus_agent.sandbox import network_proxy
+    from nexus_agent.config import Settings
 
-    assert posrednik_sieci.porty(Settings().posrednik_porty) == {80, 443}
-    assert posrednik_sieci.porty("443; 8443 0 70000 http") == {443, 8443}
-    assert posrednik_sieci.porty("") == frozenset()
-    assert [str(siec) for siec in posrednik_sieci.sieci(f"{ADRESY_SERWERA}, nie-adres")] == [
+    assert network_proxy.porty(Settings().proxy_ports) == {80, 443}
+    assert network_proxy.porty("443; 8443 0 70000 http") == {443, 8443}
+    assert network_proxy.porty("") == frozenset()
+    assert [str(siec) for siec in network_proxy.sieci(f"{ADRESY_SERWERA}, nie-adres")] == [
         "5.39.69.152/32",
         "2001:41d0:8:8798::/64",
     ]
@@ -549,7 +551,7 @@ def test_reguly_z_ustawien_odrzucaja_bledne_wpisy() -> None:
 
 def test_adresy_interfejsow_z_plikow_jadra(tmp_path: Path) -> None:
     """Adresy hosta czytane z /proc bez programu ``ip``; niepubliczne odpadają."""
-    from nexus.agent import posrednik_sieci
+    from nexus_agent.sandbox import network_proxy
 
     fib_trie = tmp_path / "fib_trie"
     fib_trie.write_text(
@@ -572,9 +574,9 @@ def test_adresy_interfejsow_z_plikow_jadra(tmp_path: Path) -> None:
         "fe80000000000000021122fffe334455 02 40 20 80     eno1\n",
         encoding="ascii",
     )
-    adresy = {str(adres) for adres in posrednik_sieci.adresy_interfejsow(fib_trie, if_inet6)}
+    adresy = {str(adres) for adres in network_proxy.adresy_interfejsow(fib_trie, if_inet6)}
     assert adresy == {"5.39.69.152", "2001:41d0:8:8798::1"}
-    assert posrednik_sieci.adresy_interfejsow(tmp_path / "brak", tmp_path / "brak") == set()
+    assert network_proxy.adresy_interfejsow(tmp_path / "brak", tmp_path / "brak") == set()
 
 
 def _zapytaj_posrednika(gniazdo: Path, zadanie: bytes) -> str:
@@ -600,11 +602,11 @@ def _zapytaj_posrednika(gniazdo: Path, zadanie: bytes) -> str:
 )
 def test_posrednik_odmawia_portom_spoza_listy(zadanie: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
     """Port sprawdzany jest przed rozwiązaniem nazwy — test nie potrzebuje sieci ani bwrap."""
-    from nexus.agent import posrednik_sieci
+    from nexus_agent.sandbox import network_proxy
 
-    monkeypatch.setattr(posrednik_sieci, "porty_dozwolone", lambda: frozenset({80, 443}))
-    monkeypatch.setattr(posrednik_sieci, "adresy_wlasne", tuple)
-    with posrednik_sieci.Lacze() as lacze:
+    monkeypatch.setattr(network_proxy, "porty_dozwolone", lambda: frozenset({80, 443}))
+    monkeypatch.setattr(network_proxy, "adresy_wlasne", tuple)
+    with network_proxy.Lacze() as lacze:
         odpowiedz = _zapytaj_posrednika(lacze.gniazdo, zadanie)
     assert odpowiedz.startswith("HTTP/1.1 403"), odpowiedz
     assert "jest zablokowany" in odpowiedz and "80, 443" in odpowiedz
@@ -615,7 +617,7 @@ def test_posrednik_odmawia_portom_spoza_listy(zadanie: bytes, monkeypatch: pytes
 
 
 def _strona(harness: ToolHarness) -> None:
-    from nexus.tworczy.strony import site_store
+    from nexus_agent.creative.sites import site_store
 
     magazyn = site_store(harness.settings)
     magazyn.create("kawiarnia", "Kawiarnia")
@@ -627,7 +629,7 @@ def _strona(harness: ToolHarness) -> None:
 @wymaga_piaskownicy
 def test_program_pracuje_na_plikach_strony_i_zmiany_wracaja_do_szkicu(harness: ToolHarness) -> None:
     """Zrzut, audyt i odchudzanie strony robi agent sam programami — szkic przychodzi jako strona/."""
-    from nexus.tworczy.strony import site_store
+    from nexus_agent.creative.sites import site_store
 
     _strona(harness)
     skrypt = (
@@ -662,7 +664,7 @@ def test_program_pracuje_na_plikach_strony_i_zmiany_wracaja_do_szkicu(harness: T
 
 @wymaga_piaskownicy
 def test_program_bez_zmian_na_stronie_nie_zapisuje_wersji(harness: ToolHarness) -> None:
-    from nexus.tworczy.strony import site_store
+    from nexus_agent.creative.sites import site_store
 
     _strona(harness)
     wynik = wywolaj(
@@ -685,7 +687,7 @@ def test_cudza_albo_nieistniejaca_strona_to_blad(harness: ToolHarness) -> None:
 @wymaga_piaskownicy
 def test_projekt_modulu_kod_jest_tylko_do_odczytu(harness: ToolHarness) -> None:
     """Kontrola jakości kodu idzie programami na projekt/ — ale projektu program nie zmieni."""
-    projekt = harness.settings.kod_dir / "sklep"
+    projekt = harness.settings.code_dir / "sklep"
     projekt.mkdir(parents=True)
     (projekt / "app.py").write_text("print('sklep')\n", encoding="utf-8")
     skrypt = (

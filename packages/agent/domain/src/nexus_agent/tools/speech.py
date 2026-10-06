@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from nexus.tools.base import (
+from nexus_agent.tools.base import (
     OutputFile,
     ToolContext,
     ToolError,
@@ -17,7 +17,7 @@ from nexus.tools.base import (
     registry,
     truncate_text,
 )
-from nexus.tools.common import file_kind, with_suffix
+from nexus_agent.tools.common import file_kind, with_suffix
 
 SCRIPT = Path(__file__).with_name("transkrypcja_proces.py")
 

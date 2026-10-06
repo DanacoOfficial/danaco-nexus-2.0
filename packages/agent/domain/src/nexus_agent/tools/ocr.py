@@ -8,10 +8,10 @@ from typing import Literal
 import pymupdf
 from pydantic import Field
 
-from nexus.ocr.document_processor import run_ocr
-from nexus.ocr.models import DocumentStatus, ExportFormat
-from nexus.ocr.options import OcrOptions, PreprocessingSettings
-from nexus.tools.base import (
+from nexus_agent.ocr.document_processor import run_ocr
+from nexus_agent.ocr.models import DocumentStatus, ExportFormat
+from nexus_agent.ocr.options import OcrOptions, PreprocessingSettings
+from nexus_agent.tools.base import (
     OutputFile,
     ToolContext,
     ToolError,
@@ -20,7 +20,7 @@ from nexus.tools.base import (
     registry,
     truncate_text,
 )
-from nexus.tools.common import file_kind, unique_name, with_suffix
+from nexus_agent.tools.common import file_kind, unique_name, with_suffix
 
 
 class OcrInput(ToolInput):

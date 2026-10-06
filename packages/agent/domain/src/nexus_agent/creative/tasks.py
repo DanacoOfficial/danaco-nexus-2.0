@@ -17,11 +17,10 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import FastAPI, HTTPException, status
 
-from nexus.api.auth import require_session
-from nexus.file_service import FileService
-from nexus.tools.base import FileRef, ToolCancelled, ToolContext, ToolError
+from nexus_agent.file_service import FileService
+from nexus_agent.tools.base import FileRef, ToolCancelled, ToolContext, ToolError
 
 logger = logging.getLogger(__name__)
 
@@ -135,7 +134,8 @@ def job_registry(app: FastAPI) -> JobRegistry:
 
 
 async def start_tool_job(
-    request: Request,
+    app: FastAPI,
+    owner_id: uuid.UUID,
     tool_name: str,
     arguments: dict[str, Any],
     file_ids: list[str],
@@ -145,16 +145,14 @@ async def start_tool_job(
 
     ``extra_files`` to pliki pomocnicze spoza magazynu (np. maska gumki) – usuwane po zadaniu.
     """
-    from nexus.tools import registry
+    from nexus_agent.tools import registry
 
     try:
         tool = registry.get(tool_name)
         parsed = tool.parse(arguments)
     except ToolError as error:
         raise HTTPException(422, str(error)) from error
-    app = request.app
-    wlasciciel = (await require_session(request)).owner_id
-    files = FileService(app.state.database, app.state.storage, wlasciciel)
+    files = FileService(app.state.database, app.state.storage, owner_id)
     resolved: dict[uuid.UUID, FileRef] = {}
     for file_id in file_ids:
         try:
@@ -177,7 +175,7 @@ async def start_tool_job(
             resolve_file=resolve,
             cancel=job.cancel,
             progress=lambda text: setattr(job, "progress", text),
-            owner_id=wlasciciel,
+            owner_id=owner_id,
         )
         try:
             result = await asyncio.to_thread(tool.handler, context, parsed)
@@ -188,4 +186,4 @@ async def start_tool_job(
                 extra.path.unlink(missing_ok=True)
         return {"summary": result.summary, "files": stored, "data": result.data}
 
-    return job_registry(app).start(tool_name, work, wlasciciel)
+    return job_registry(app).start(tool_name, work, owner_id)

@@ -27,7 +27,7 @@ Sieci hosta też nie widać: proces dostaje własną, pustą przestrzeń sieciow
 na pętli zwrotnej serwera — API, Qdrant, chmura, API Caddy — są poza zasięgiem. Internet idzie
 wyłącznie przez pośrednika sieci (``posrednik_sieci.Lacze``), tą samą drogą dla procesu CLI
 agenta, terminala modułu Kod i ``run_program``. Sieć hosta (``--share-net``) zostaje wyjściem
-awaryjnym dla CLI i terminala (``NEXUS_PIASKOWNICA_SIEC=host``). Polecenia sieciowe w trybie Kod
+awaryjnym dla CLI i terminala (``NEXUS_SANDBOX_NETWORK=host``). Polecenia sieciowe w trybie Kod
 ograniczają dodatkowo reguły CLI.
 """
 
@@ -50,10 +50,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from nexus.sciezki_programow import sciezka_programu
+from nexus_agent.programs.paths import sciezka_programu
 
 if TYPE_CHECKING:
-    from nexus.agent.posrednik_sieci import Lacze
+    from nexus_agent.sandbox.network_proxy import Lacze
 
 logger = logging.getLogger(__name__)
 
@@ -373,7 +373,7 @@ def ustawienia_gradle(katalog: Path) -> None:
     z ``O_NOFOLLOW``: podłożone dowiązanie nie skieruje go poza katalog. Rodzic katalogu
     (pamięć konta albo katalog domowy zadania) zakłada serwer.
     """
-    from nexus.agent.posrednik_sieci import WLASCIWOSCI_JAVY
+    from nexus_agent.sandbox.network_proxy import WLASCIWOSCI_JAVY
 
     katalog.parent.mkdir(parents=True, exist_ok=True)
     rodzic = os.open(katalog.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -700,10 +700,10 @@ def zapomnij_sekrety() -> None:
 
 
 def maskowanie_wlaczone() -> bool:
-    """Przełącznik ``NEXUS_PIASKOWNICA_MASKUJ_SEKRETY`` (domyślnie włączony; D10)."""
-    from nexus.config import get_settings
+    """Przełącznik ``NEXUS_SANDBOX_MASK_SECRETS`` (domyślnie włączony; D10)."""
+    from nexus_agent.config import get_settings
 
-    return get_settings().piaskownica_maskuj_sekrety
+    return get_settings().sandbox_mask_secrets
 
 
 def przygotuj() -> None:
@@ -946,7 +946,7 @@ def polecenie(
         # przestrzeni sieciowej i tak nie widać.
         zmienne.update(posrednik.zmienne)
         if "MAVEN_OPTS" in zmienne:
-            from nexus.agent.posrednik_sieci import MAVEN_PRZEZ_POSREDNIKA
+            from nexus_agent.sandbox.network_proxy import MAVEN_PRZEZ_POSREDNIKA
 
             zmienne["MAVEN_OPTS"] = f"{zmienne['MAVEN_OPTS']} {MAVEN_PRZEZ_POSREDNIKA}".strip()
         polecenie_cli = posrednik.polecenie(polecenie_cli)

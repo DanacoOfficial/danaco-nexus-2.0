@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import select
-from test_agent import events, prepare
+from support.run_setup import events, prepare
 
-from nexus.agent.runner import AgentRunner, dane_odmowy
-from nexus.api.conversations import build_turns
-from nexus.db import Message, Run, ToolCall
+from nexus_agent.engine.runner import AgentRunner, dane_odmowy
+from nexus_agent_api.conversations import build_turns
+from nexus_agent.db import Message, Run, ToolCall
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
 

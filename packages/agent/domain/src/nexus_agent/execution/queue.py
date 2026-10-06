@@ -18,7 +18,7 @@ from typing import Any
 
 from sqlalchemy import func, select
 
-from nexus.db import Database, Run, utcnow
+from nexus_agent.db import Database, Run, utcnow
 
 #: Cel z planu lejka (S21): 90% zadań rusza w ciągu minuty.
 CEL_P90_S = 60.0

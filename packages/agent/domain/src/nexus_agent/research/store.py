@@ -16,10 +16,10 @@ from typing import Any, Protocol
 
 from sqlalchemy import func, select
 
-from nexus.config import Settings
-from nexus.db import ADMIN_OWNER, Database, utcnow
-from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource
-from nexus.research.web import extract_html, normalize_text
+from nexus_agent.config import Settings
+from nexus_agent.db import ADMIN_OWNER, Database, utcnow
+from nexus_agent.db.research_models import KnowledgeCollection, KnowledgeNote, KnowledgeSource
+from nexus_agent.research.web import extract_html, normalize_text
 
 logger = logging.getLogger(__name__)
 
@@ -329,8 +329,8 @@ def extract_file_text(settings: Settings, path: Path, name: str, mime: str) -> s
         raise ValueError(
             "Pliki obrazów, dźwięku i wideo nie zawierają tekstu – najpierw OCR lub transkrypcja."
         )
-    from nexus.tools.base import FileRef, ToolContext
-    from nexus.tools.files import _tika_text
+    from nexus_agent.tools.base import FileRef, ToolContext
+    from nexus_agent.tools.files import _tika_text
 
     context = ToolContext(
         settings,

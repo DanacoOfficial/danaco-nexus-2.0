@@ -27,15 +27,15 @@ from typing import Any
 
 from pydantic import Field
 
-from nexus.agent.przestrzenie import (
+from nexus_agent.engine.code_workspaces import (
     WorkspaceError,
     existing_project,
     project_dir,
     przypisz_projekt,
     valid_project_name,
 )
-from nexus.sciezki_programow import sciezka_programu
-from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
 #: Katalog szablonów aplikacji. Ze zmiennej otoczenia, żeby instalacja na innym serwerze
 #: nie wymagała zmiany kodu.

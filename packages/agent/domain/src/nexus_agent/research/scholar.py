@@ -26,7 +26,7 @@ import httpx
 from defusedxml import DefusedXmlException
 from defusedxml import ElementTree as BezpieczneXML
 
-from nexus.research.web import USER_AGENT
+from nexus_agent.research.web import USER_AGENT
 
 OPENALEX = "https://api.openalex.org"
 SEMANTIC_SCHOLAR = "https://api.semanticscholar.org/graph/v1"

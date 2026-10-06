@@ -26,7 +26,7 @@ import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from typing import Any
 
-from nexus.config import Settings
+from nexus_agent.config import Settings
 
 ONLINE_KEY = "nexus:pc:online"
 # Wpis starszy niż ten limit oznacza komputer, który zniknął bez rozłączenia.

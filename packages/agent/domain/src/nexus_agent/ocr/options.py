@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-from nexus.ocr.models import ExportFormat
+from nexus_agent.ocr.models import ExportFormat
 
 THRESHOLD_MODES: tuple[str, ...] = ("auto", "always", "never")
 

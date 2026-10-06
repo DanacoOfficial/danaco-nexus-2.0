@@ -16,8 +16,8 @@ from typing import Any
 
 from pydantic import Field
 
-from nexus.sciezki_programow import sciezka_programu
-from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
 KIT = sciezka_programu("web", "kit")
 KOLEKCJA = sciezka_programu("web", "kolekcja")

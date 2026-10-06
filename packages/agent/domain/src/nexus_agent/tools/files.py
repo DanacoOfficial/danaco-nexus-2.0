@@ -10,7 +10,7 @@ import httpx
 import pymupdf
 from pydantic import Field
 
-from nexus.tools.base import (
+from nexus_agent.tools.base import (
     PREVIEW_MAX_IMAGES,
     FileRef,
     ToolContext,
@@ -21,8 +21,8 @@ from nexus.tools.base import (
     registry,
     truncate_text,
 )
-from nexus.tools.common import as_pdf, file_kind, open_image, parse_pages, render_pdf_page
-from nexus.tools.imaging import analyze_image, pil_to_bgr
+from nexus_agent.tools.common import as_pdf, file_kind, open_image, parse_pages, render_pdf_page
+from nexus_agent.tools.imaging import analyze_image, pil_to_bgr
 
 MAX_INSPECTED_PDF_PAGES = 40
 

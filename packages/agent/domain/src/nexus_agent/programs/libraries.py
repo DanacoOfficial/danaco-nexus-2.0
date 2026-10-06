@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from nexus.sciezki_programow import katalog_programu
+from nexus_agent.programs.paths import katalog_programu
 
 PROGRAMY = Path(os.environ.get("NEXUS_PROGRAMY_SERWERA", "/danaco/programy"))
 

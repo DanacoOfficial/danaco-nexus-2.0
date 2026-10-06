@@ -7,9 +7,9 @@ from pathlib import PurePosixPath
 
 from pydantic import Field
 
-from nexus.storage import safe_filename
-from nexus.tools.base import OutputFile, ToolContext, ToolError, ToolInput, ToolResult, registry
-from nexus.tools.common import unique_name
+from nexus_agent.storage import safe_filename
+from nexus_agent.tools.base import OutputFile, ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.tools.common import unique_name
 
 MAX_EXTRACT_FILES = 2000
 MAX_EXTRACT_BYTES = 8 * 1024**3

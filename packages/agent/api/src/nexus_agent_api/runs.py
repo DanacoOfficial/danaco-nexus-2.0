@@ -12,16 +12,15 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select, update
 
-from nexus import kolejka_zadan
-from nexus.api.auth import oidc_zakres, require_session, wlasciciel
-from nexus.db import Conversation, Database, Run, RunEvent
-from nexus.events import EventBus, channel
-from nexus.oidc.usluga import wymagaj_uslugi
+from nexus_agent.execution import queue as run_queue
+from nexus_agent_api.access import current_owner, require_access
+from nexus_agent.db import Conversation, Database, Run, RunEvent
+from nexus_agent.events import EventBus, channel
 
 router = APIRouter(
     prefix="/api/runs",
     tags=["runs"],
-    dependencies=[Depends(oidc_zakres("nexus.assistant")), Depends(require_session), Depends(wymagaj_uslugi)],
+    dependencies=[Depends(require_access)],
 )
 
 FINAL_EVENTS = frozenset({"run.completed", "run.failed", "run.cancelled"})
@@ -44,7 +43,7 @@ async def _run(request: Request, run_id: uuid.UUID, owner: uuid.UUID) -> Run:
 
 @router.get("/{run_id}")
 async def get_run(
-    run_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+    run_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(current_owner)
 ) -> dict[str, Any]:
     """Stan zadania; oczekujące podaje miejsce w kolejce, rozpoczęte — czas oczekiwania na start."""
     run = await _run(request, run_id, owner)
@@ -54,14 +53,14 @@ async def get_run(
         "error": run.error,
         "usage": run.usage,
         "conversation_id": str(run.conversation_id),
-        "pozycja": await kolejka_zadan.pozycja(request.app.state.database, run),
-        "oczekiwanie_s": kolejka_zadan.oczekiwanie_s(run),
+        "pozycja": await run_queue.pozycja(request.app.state.database, run),
+        "oczekiwanie_s": run_queue.oczekiwanie_s(run),
     }
 
 
 @router.post("/{run_id}/cancel")
 async def cancel_run(
-    run_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+    run_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(current_owner)
 ) -> dict[str, str]:
     """Zgłasza anulowanie zadania (oczekujące jest anulowane od razu)."""
     await _run(request, run_id, owner)
@@ -92,7 +91,7 @@ async def run_events(
     request: Request,
     after: int = 0,
     last_event_id: str | None = Header(None),
-    owner: uuid.UUID = Depends(wlasciciel),
+    owner: uuid.UUID = Depends(current_owner),
 ) -> StreamingResponse:
     """Strumień zdarzeń zadania; wznowienie od ``Last-Event-ID`` lub parametru ``after``."""
     await _run(request, run_id, owner)

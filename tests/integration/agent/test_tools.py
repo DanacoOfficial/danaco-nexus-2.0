@@ -11,9 +11,14 @@ import cv2
 import numpy as np
 import pymupdf
 import pytest
-from conftest import (
+from docx import Document as DocxDocument
+
+from nexus_agent.tools import registry
+from nexus_agent.tools.base import ToolError, ToolResult
+from nexus_agent.tools.imaging import analyze_image
+from support.harness import ToolHarness
+from support.scans import (
     SAMPLE_TEXT,
-    ToolHarness,
     character_error_rate,
     render_text_image,
     requires_program,
@@ -22,11 +27,6 @@ from conftest import (
     write_scanned_pdf,
     write_text_pdf,
 )
-from docx import Document as DocxDocument
-
-from nexus.tools import registry
-from nexus.tools.base import ToolError, ToolResult
-from nexus.tools.imaging import analyze_image
 
 NBSP = "\u00a0"
 
@@ -220,7 +220,7 @@ def test_diagnostyka_zna_kazdy_program_wywolywany_przez_narzedzia() -> None:
     """
     import re
 
-    from nexus.doctor import PROGRAMY_NARZEDZI
+    from nexus_agent.diagnostics.programs import TOOL_PROGRAMS
 
     katalog = Path(__file__).resolve().parents[1] / "nexus" / "tools"
     wzorzec = re.compile(r'_program\(\s*"([a-z0-9._-]+)"')
@@ -230,9 +230,9 @@ def test_diagnostyka_zna_kazdy_program_wywolywany_przez_narzedzia() -> None:
         for nazwa in wzorzec.findall(plik.read_text(encoding="utf-8"))
     }
 
-    brakujace = sorted(uzywane - set(PROGRAMY_NARZEDZI))
-    assert brakujace == [], f"dopisz do PROGRAMY_NARZEDZI w doctor.py: {brakujace}"
-    zbedne = sorted(set(PROGRAMY_NARZEDZI) - uzywane)
+    brakujace = sorted(uzywane - set(TOOL_PROGRAMS))
+    assert brakujace == [], f"dopisz do TOOL_PROGRAMS w diagnostics/programs.py: {brakujace}"
+    zbedne = sorted(set(TOOL_PROGRAMS) - uzywane)
     assert zbedne == [], f"te programy nie są już wywoływane przez narzędzia: {zbedne}"
 
 

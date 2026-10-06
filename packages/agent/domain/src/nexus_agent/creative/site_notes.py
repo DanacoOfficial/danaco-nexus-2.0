@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from nexus.sciezki_programow import katalog_programu
+from nexus_agent.programs.paths import katalog_programu
 
 MEDIA_Z_SIECI = re.compile(
     r"""<(?:script|img|source|iframe|video|audio)\b[^>]*\bsrc\s*=\s*["'](https?://[^"']+)""", re.I

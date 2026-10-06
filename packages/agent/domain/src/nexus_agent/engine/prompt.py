@@ -370,10 +370,11 @@ def czesci_instrukcji(
     (zakaz właściciela): drzewo dziedzin niesie instrukcja serwera narzędzi (``nexus.mcp_server``),
     programy dziedziny podaje ``server_programs``, a opis programu ``program_instrukcja``.
     """
-    from nexus import biblioteki_serwera, programy_serwera
-    from nexus.sciezki_programow import katalog_programu, sciezka_programu
+    from nexus_agent.programs import libraries as server_libraries
+    from nexus_agent.programs import catalog as program_catalog
+    from nexus_agent.programs.paths import katalog_programu, sciezka_programu
 
-    liczba = programy_serwera.liczba_programow()
+    liczba = program_catalog.liczba_programow()
     opis_liczby = f"{liczba}" if liczba else "ponad 500"
     rdzen = SYSTEM_PROMPT.replace("{liczba}", opis_liczby).replace("{kroje}", str(katalog_programu("kroje")))
     if subagents:
@@ -383,7 +384,7 @@ def czesci_instrukcji(
     rdzen += SITES_SECTION.replace("{web_kit}", str(sciezka_programu("web", "kit")))
     rdzen += srodowisko_pracy()
     katalog = ""
-    biblioteki = biblioteki_serwera.wykaz_bibliotek()
+    biblioteki = server_libraries.wykaz_bibliotek()
     if biblioteki:
         katalog += BIBLIOTEKI_SECTION.replace("{biblioteki}", biblioteki)
     if gosc:
@@ -397,7 +398,7 @@ def czesci_instrukcji(
 
 def srodowisko_pracy() -> str:
     """Sekcja „Środowisko pracy” z liczbą rdzeni i położeniem modeli oraz materiałów na tym serwerze."""
-    from nexus.sciezki_programow import PROGRAMY, katalog_programu
+    from nexus_agent.programs.paths import PROGRAMY, katalog_programu
 
     materialy = {
         katalog_programu(pozycja).parent for pozycja in ("kroje", "web", "grafika", "media", "zasoby-3d")

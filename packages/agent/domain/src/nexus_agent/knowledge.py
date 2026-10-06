@@ -16,7 +16,7 @@ from typing import Any
 
 from qdrant_client import QdrantClient, models
 
-from nexus.config import get_settings
+from nexus_agent.config import get_settings
 
 logger = logging.getLogger(__name__)
 

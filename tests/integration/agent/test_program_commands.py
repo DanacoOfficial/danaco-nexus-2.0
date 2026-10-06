@@ -1,6 +1,6 @@
-"""Polecenie ``programy`` (``deploy/serwer/programy``): programy serwera i ich opisy wprost z rejestru.
+"""Polecenie ``agent-programs``: programy serwera i ich opisy wprost z rejestru.
 
-Zastępuje osobny plik spisu (dawny ``/danaco/programy/INDEKS.md``): opis, ścieżka, wywołanie
+Zastępuje osobny plik spisu (dawny ``INDEKS.md``): opis, ścieżka, wywołanie
 i instrukcja programu przychodzą z rejestru w chwili pytania, więc nie rozjeżdżają się z katalogiem.
 Test puszcza polecenie na rejestrze i indeksie skilli zbudowanych w katalogu tymczasowym.
 """
@@ -14,9 +14,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
-POLECENIE = Path(__file__).resolve().parents[2] / "deploy" / "serwer" / "programy"
-
 
 @pytest.fixture
 def katalog(tmp_path: Path) -> dict[str, str]:
@@ -69,7 +66,7 @@ def katalog(tmp_path: Path) -> dict[str, str]:
 
 def uruchom(srodowisko: dict[str, str], *argumenty: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(POLECENIE), *argumenty],
+        [sys.executable, "-m", "nexus_agent.programs.listing", *argumenty],
         capture_output=True,
         text=True,
         check=False,

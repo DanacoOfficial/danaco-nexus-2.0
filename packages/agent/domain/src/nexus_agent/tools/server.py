@@ -22,18 +22,19 @@ import mcp_types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from nexus import __version__, programy_serwera
-from nexus.config import get_settings
-from nexus.db import ADMIN_OWNER, Conversation, Database, RunEvent
-from nexus.events import EventBus
-from nexus.file_service import FileService
-from nexus.incognito import ODMOWA_WIEDZY, zapis_do_wiedzy
-from nexus.logging_setup import configure_logging
-from nexus.platnosci import publikacja
-from nexus.storage import FileStorage
-from nexus.tools import registry
-from nexus.tools.base import ToolCancelled, ToolContext, ToolError
-from nexus.tworczy.przegladarka import przegladarka
+from nexus_agent.programs import catalog as program_catalog
+from nexus_agent import __version__
+from nexus_agent.account_services import AccountServices, default_account_services
+from nexus_agent.config import get_settings
+from nexus_agent.db import ADMIN_OWNER, Conversation, Database, RunEvent
+from nexus_agent.events import EventBus
+from nexus_agent.file_service import FileService
+from nexus_agent.engine.incognito import ODMOWA_WIEDZY, zapis_do_wiedzy
+from nexus_agent.logging_setup import configure_logging
+from nexus_agent.storage import FileStorage
+from nexus_agent.tools import registry
+from nexus_agent.tools.base import ToolCancelled, ToolContext, ToolError
+from nexus_agent.creative.browser import przegladarka
 
 logger = logging.getLogger("nexus.mcp")
 
@@ -67,8 +68,9 @@ def _error(message: str) -> types.CallToolResult:
 class ToolServer:
     """Obsługa żądań MCP dla jednego zadania agenta."""
 
-    def __init__(self) -> None:
+    def __init__(self, services: AccountServices | None = None) -> None:
         self._settings = get_settings()
+        self._services = services or default_account_services(self._settings)
         self._database = Database(self._settings.database_url)
         self._executor = ThreadPoolExecutor(max_workers=max(2, self._settings.tool_threads))
         self._run_id = uuid.UUID(os.environ["NEXUS_RUN_ID"])
@@ -76,7 +78,7 @@ class ToolServer:
         self._conversation_id = uuid.UUID(conversation) if conversation else None
         wlasciciel = os.environ.get("NEXUS_OWNER_ID", "")
         self._owner_id = uuid.UUID(wlasciciel) if wlasciciel else ADMIN_OWNER
-        # Runner ustalił raz na przebieg, czy to konto próbne (``pulapy.czy_gosc``).
+        # Runner ustalił raz na przebieg, czy to konto próbne (``CreditAccounting.is_guest``).
         self._gosc = os.environ.get(ZMIENNA_KONTO_PROBNE, "") == "1"
         self._files = FileService(self._database, FileStorage(self._settings.files_dir), self._owner_id)
         self._cancel = threading.Event()
@@ -106,7 +108,7 @@ class ToolServer:
         programów dziedziny daje dopiero ``server_programs``, szczegóły maszyny ``srodowisko``
         z operacją ``wykaz``. Powstaje przy starcie procesu, czyli dla każdego zadania od nowa.
         """
-        return programy_serwera.wiedza_dla_instrukcji()
+        return program_catalog.wiedza_dla_instrukcji()
 
     async def list_tools(self, _ctx: Any, _params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(
@@ -150,7 +152,7 @@ class ToolServer:
                 self.emit(typ, {**base, **dane}), loop
             ).result(),
             sprawdz_publikacje=lambda adres: asyncio.run_coroutine_threadsafe(
-                publikacja.sprawdz_publikacje(self._settings, self._database, self._owner_id, adres), loop
+                self._services.plans.check_publication(self._owner_id, adres), loop
             ).result(),
         )
 
@@ -218,9 +220,9 @@ def main() -> None:
     """Punkt wejścia serwera MCP."""
     settings = get_settings()
     # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
-    # NEXUS_LOGI_MCP_DNI dniach (retencja dzienników — decyzja D18).
+    # NEXUS_MCP_LOG_DAYS dniach (retencja dzienników — decyzja D18).
     configure_logging(
-        settings.logi_dir, "mcp", logging.WARNING, console=False, rotate=False, dni=settings.logi_mcp_dni
+        settings.logs_dir, "mcp", logging.WARNING, console=False, rotate=False, dni=settings.mcp_log_days
     )
     asyncio.run(ToolServer().serve())
 

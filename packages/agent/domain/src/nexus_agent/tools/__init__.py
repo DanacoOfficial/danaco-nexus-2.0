@@ -8,7 +8,7 @@ nowe narzędzie wystarczy dodać w osobnym pliku z ``@registry.register``.
 import importlib
 import pkgutil
 
-from nexus.tools.base import registry
+from nexus_agent.tools.base import registry
 
 HELPERS = frozenset({"base", "common", "transkrypcja_proces"})
 

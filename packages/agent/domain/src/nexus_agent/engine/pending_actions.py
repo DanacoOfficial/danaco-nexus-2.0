@@ -12,9 +12,9 @@ from typing import Any
 
 from sqlalchemy import select
 
-from nexus.config import Settings
-from nexus.db import Database, utcnow
-from nexus.models.biuro import PendingAction
+from nexus_agent.config import Settings
+from nexus_agent.db import Database, utcnow
+from nexus_agent.db.pending_models import PendingAction
 
 KINDS = frozenset({"mail", "kalendarz_usun"})
 

@@ -15,7 +15,7 @@ from pathlib import Path
 import pymupdf
 from PIL import Image, ImageOps
 
-from nexus.tools.base import FileRef, ToolContext, ToolError
+from nexus_agent.tools.base import FileRef, ToolContext, ToolError
 
 Image.MAX_IMAGE_PIXELS = 400_000_000
 

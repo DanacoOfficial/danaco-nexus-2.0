@@ -13,8 +13,8 @@ from docx import Document as DocxDocument
 from docx.shared import Pt
 from pydantic import Field
 
-from nexus.storage import safe_filename
-from nexus.tools.base import (
+from nexus_agent.storage import safe_filename
+from nexus_agent.tools.base import (
     OutputFile,
     ToolContext,
     ToolError,
@@ -23,8 +23,8 @@ from nexus.tools.base import (
     registry,
     truncate_text,
 )
-from nexus.tools.common import file_kind, libreoffice_convert, unique_name, with_suffix
-from nexus.tools.files import _tika_text
+from nexus_agent.tools.common import file_kind, libreoffice_convert, unique_name, with_suffix
+from nexus_agent.tools.files import _tika_text
 
 OFFICE_TARGETS = {
     "pdf": "pdf",

@@ -5,10 +5,10 @@ from __future__ import annotations
 import pymupdf
 from pydantic import Field
 
-from nexus.knowledge import KnowledgeBase
-from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
-from nexus.tools.common import file_kind
-from nexus.tools.files import _tika_text
+from nexus_agent.knowledge import KnowledgeBase
+from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.tools.common import file_kind
+from nexus_agent.tools.files import _tika_text
 
 
 class IndexInput(ToolInput):

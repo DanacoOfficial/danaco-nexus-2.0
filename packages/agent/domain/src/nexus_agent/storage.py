@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 from typing import BinaryIO
 
-from nexus.db import StoredFile
+from nexus_agent.db import StoredFile
 
 CHUNK = 1024 * 1024
 EXTRA_MIME_TYPES: dict[str, str] = {

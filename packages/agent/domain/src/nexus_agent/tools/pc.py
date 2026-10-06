@@ -14,7 +14,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from nexus.pulpit import (
+from nexus_agent.tools.desktop_relay import (
     MAX_FILE_BYTES,
     MemoryBroker,
     PcCancelled,
@@ -23,8 +23,8 @@ from nexus.pulpit import (
     decode_images,
     sync_broker,
 )
-from nexus.storage import safe_filename
-from nexus.tools.base import (
+from nexus_agent.storage import safe_filename
+from nexus_agent.tools.base import (
     OutputFile,
     ToolCancelled,
     ToolContext,
@@ -133,7 +133,7 @@ def _call(
             # Narzędzie sięga wyłącznie do komputerów konta, które prowadzi ten przebieg.
             owner=str(ctx.owner_id),
             computer=args.computer,
-            timeout=ctx.settings.pulpit_timeout_s + extra_timeout,
+            timeout=ctx.settings.desktop_timeout_s + extra_timeout,
             cancelled=ctx.cancel.is_set,
             progress=ctx.progress,
         )
@@ -238,7 +238,7 @@ administratora uruchamiaj z as_admin=true. Wynik: tekst wyjścia i kod zakończe
 )
 def pc_powershell(ctx: ToolContext, args: PcPowershellInput) -> ToolResult:
     result, computer = _call(
-        ctx, "pc_powershell", args, extra_timeout=ctx.settings.pulpit_confirm_timeout_s + args.timeout_s
+        ctx, "pc_powershell", args, extra_timeout=ctx.settings.desktop_confirm_timeout_s + args.timeout_s
     )
     data = result.get("data") if isinstance(result.get("data"), dict) else {}
     mode = "za zgodą" if data.get("confirmed") else "tylko odczyt"

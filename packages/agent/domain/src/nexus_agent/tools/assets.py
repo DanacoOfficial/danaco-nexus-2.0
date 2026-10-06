@@ -23,9 +23,9 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from nexus.sciezki_programow import sciezka_programu
-from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
-from nexus.tworczy.strony import SiteError, site_store
+from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.creative.sites import SiteError, site_store
 
 #: Działy bibliotek i ich katalogi na serwerze. Ścieżki z otoczenia, żeby instalacja na innym
 #: serwerze nie wymagała zmiany kodu.

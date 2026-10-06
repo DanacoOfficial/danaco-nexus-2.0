@@ -26,8 +26,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
-from nexus.ocr.models import OcrPageResult
-from nexus.sciezki_programow import sciezka_programu
+from nexus_agent.ocr.models import OcrPageResult
+from nexus_agent.programs.paths import sciezka_programu
 
 logger = logging.getLogger(__name__)
 

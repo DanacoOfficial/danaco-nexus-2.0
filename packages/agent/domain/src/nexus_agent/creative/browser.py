@@ -30,9 +30,9 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from nexus.agent.posrednik_sieci import Lacze
-from nexus.db import ADMIN_OWNER
-from nexus.sciezki_programow import sciezka_programu
+from nexus_agent.sandbox.network_proxy import Lacze
+from nexus_agent.db import ADMIN_OWNER
+from nexus_agent.programs.paths import sciezka_programu
 
 logger = logging.getLogger(__name__)
 

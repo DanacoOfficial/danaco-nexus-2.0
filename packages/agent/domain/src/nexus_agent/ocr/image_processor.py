@@ -16,7 +16,7 @@ from typing import Protocol
 import cv2
 import numpy as np
 
-from nexus.ocr.options import PreprocessingSettings
+from nexus_agent.ocr.options import PreprocessingSettings
 
 logger = logging.getLogger(__name__)
 

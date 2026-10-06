@@ -12,7 +12,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from nexus.ocr.image_processor import (
+from nexus_agent.ocr.image_processor import (
     binarize_for_analysis,
     estimate_noise_sigma,
     estimate_skew_angle,

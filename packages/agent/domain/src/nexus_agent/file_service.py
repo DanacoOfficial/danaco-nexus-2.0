@@ -8,9 +8,9 @@ from typing import Any
 
 from sqlalchemy import update
 
-from nexus.db import ADMIN_OWNER, Database, StoredFile
-from nexus.storage import FileStorage, guess_mime
-from nexus.tools.base import FileRef, OutputFile, ToolError
+from nexus_agent.db import ADMIN_OWNER, Database, StoredFile
+from nexus_agent.storage import FileStorage, guess_mime
+from nexus_agent.tools.base import FileRef, OutputFile, ToolError
 
 
 class FileService:

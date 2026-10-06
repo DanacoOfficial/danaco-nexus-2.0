@@ -16,11 +16,11 @@ import subprocess
 from PIL import Image
 from pydantic import Field
 
-from nexus import zaznaczenia
-from nexus.sciezki_programow import sciezka_programu
-from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
-from nexus.tools.common import file_kind
-from nexus.tools.programy import _nazwa_wejscia
+from nexus_agent.engine import selections
+from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.tools.common import file_kind
+from nexus_agent.tools.programs import _nazwa_wejscia
 
 #: Formaty, które pokaże przeglądarka i które przyjmuje sam3.
 OBRAZY = {".jpg", ".jpeg", ".png"}
@@ -38,7 +38,7 @@ class ZaznaczenieInput(ToolInput):
         description="Krótka prośba widoczna nad obrazem, np. „Kliknij osobę, którą zostawiamy”.",
     )
     limit_s: int = Field(
-        zaznaczenia.DOMYSLNY_CZAS_S, ge=30, le=1800, description="Jak długo czekać na kliknięcia."
+        selections.DOMYSLNY_CZAS_S, ge=30, le=1800, description="Jak długo czekać na kliknięcia."
     )
 
 
@@ -115,7 +115,7 @@ def ask_user_selection(ctx: ToolContext, args: ZaznaczenieInput) -> ToolResult:
     else:
         with Image.open(plik.path) as obraz:
             szerokosc, wysokosc = obraz.size
-    prosba = zaznaczenia.utworz(
+    prosba = selections.utworz(
         ctx.settings.data_dir,
         wlasciciel=str(ctx.owner_id),
         run_id=str(ctx.run_id),
@@ -138,7 +138,7 @@ def ask_user_selection(ctx: ToolContext, args: ZaznaczenieInput) -> ToolResult:
     if not pokazane:
         raise ToolError("Zaznaczanie myszką działa tylko w oknie rozmowy.")
     ctx.progress("Czekam, aż zaznaczysz obiekt…")
-    dane = zaznaczenia.czekaj(ctx.settings.data_dir, prosba["id"], ctx.cancel.is_set, args.limit_s)
+    dane = selections.czekaj(ctx.settings.data_dir, prosba["id"], ctx.cancel.is_set, args.limit_s)
     ctx.check_cancelled()
     if dane is None:
         raise ToolError(

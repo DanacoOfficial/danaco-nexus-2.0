@@ -20,8 +20,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from nexus.ocr.models import OcrLine, OcrWord, Quad, normalize_text
-from nexus.ocr.options import OcrOptions
+from nexus_agent.ocr.models import OcrLine, OcrWord, Quad, normalize_text
+from nexus_agent.ocr.options import OcrOptions
 
 logger = logging.getLogger(__name__)
 

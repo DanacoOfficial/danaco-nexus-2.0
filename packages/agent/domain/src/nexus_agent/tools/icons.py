@@ -16,8 +16,8 @@ from typing import Any
 from PIL import Image
 from pydantic import Field
 
-from nexus.sciezki_programow import sciezka_programu
-from nexus.tools.base import (
+from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.tools.base import (
     ToolContext,
     ToolError,
     ToolInput,
@@ -25,7 +25,7 @@ from nexus.tools.base import (
     image_preview,
     registry,
 )
-from nexus.tworczy.strony import SiteError, check_path, site_store
+from nexus_agent.creative.sites import SiteError, check_path, site_store
 
 IKONY_DIR = sciezka_programu("web", "ikony", nadpisanie=os.environ.get("NEXUS_IKONY_DIR"))
 IKONY_INDEKS = IKONY_DIR / "indeks-nazw.tsv"

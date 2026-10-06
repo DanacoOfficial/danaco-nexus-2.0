@@ -14,11 +14,11 @@ from pathlib import Path
 
 import pytest
 
-from nexus.tools import registry
-from nexus.tools.base import ToolResult
-from nexus.tools.kit_www import KIT
-from nexus.tools.przegladarka import CEL_PLANOW, KOMUNIKAT_GOSC
-from nexus.tworczy.przegladarka import NODE, STEROWNIK, Przegladarka
+from nexus_agent.tools import registry
+from nexus_agent.tools.base import ToolResult
+from nexus_agent.tools.web_kit import KIT
+from nexus_agent.tools.browser import CEL_PLANOW, KOMUNIKAT_GOSC
+from nexus_agent.creative.browser import NODE, STEROWNIK, Przegladarka
 
 NARZEDZIA_PRZEGLADARKI = ("browser_open", "browser_click", "browser_type", "browser_scroll", "browser_back")
 
@@ -47,7 +47,7 @@ def test_opis_przegladarki_mowi_kiedy_jej_uzyc() -> None:
     ["http://127.0.0.1:8930/", "http://localhost/", "http://192.168.0.5/", "file:///etc/passwd"],
 )
 def test_adresy_sieci_wewnetrznej_nie_przechodza(adres: str) -> None:
-    from nexus.research.web import check_url
+    from nexus_agent.research.web import check_url
 
     with pytest.raises(Exception):  # noqa: B017 - rodzaj wyjątku zależy od powodu odrzucenia
         check_url(adres)
@@ -59,7 +59,7 @@ def test_sterownik_jest_na_swoim_miejscu() -> None:
 
 def test_przegladarka_bez_okna_nie_dziedziczy_ekranu(monkeypatch: pytest.MonkeyPatch) -> None:
     """Zawieszony wspólny ekran (Xvfb) nie może zatrzymać przeglądarki, która okna nie potrzebuje."""
-    from nexus.tworczy.przegladarka import ZMIENNE_EKRANU, Przegladarka
+    from nexus_agent.creative.browser import ZMIENNE_EKRANU, Przegladarka
 
     monkeypatch.setenv("DISPLAY", ":99")
     monkeypatch.setenv("XAUTHORITY", "/nie/ma/xauth")
@@ -94,7 +94,7 @@ def test_sterownik_otwiera_strone_i_klika(monkeypatch: pytest.MonkeyPatch) -> No
 
 @pytest.mark.skipif(not KIT.is_dir(), reason="Web Kit nie jest zainstalowany")
 def test_katalog_zestawu_stron_ma_presety_i_motywy() -> None:
-    from nexus.tools.kit_www import _lista_katalogow, _presety
+    from nexus_agent.tools.web_kit import _lista_katalogow, _presety
 
     assert len(_presety()) >= 5
     assert len(_lista_katalogow(KIT / "themes")) >= 5
@@ -114,7 +114,7 @@ class _SterownikPodstawiony:
 @pytest.fixture
 def sterownik(monkeypatch: pytest.MonkeyPatch) -> _SterownikPodstawiony:
     okno = _SterownikPodstawiony()
-    monkeypatch.setattr("nexus.tools.przegladarka.przegladarka", lambda: okno)
+    monkeypatch.setattr("nexus_agent.tools.browser.przegladarka", lambda: okno)
     return okno
 
 
@@ -163,7 +163,7 @@ def test_uzytkownik_z_planem_dziala_jak_dotad(harness, sterownik: _SterownikPods
 
 
 def test_podpowiedz_dla_goscia_nie_obiecuje_okna_przegladarki() -> None:
-    from nexus.agent.prompt import system_prompt
+    from nexus_agent.engine.prompt import system_prompt
 
     zwykla = system_prompt(True, True, 3)
     gosc = system_prompt(True, True, 3, gosc=True)
@@ -180,8 +180,8 @@ def test_podpowiedz_dla_goscia_nie_obiecuje_okna_przegladarki() -> None:
 def test_runner_przekazuje_flage_goscia_do_serwera_mcp(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from nexus.agent.runner import RunOptions, build_command, mcp_config, srodowisko_mcp
-    from nexus.config import Settings
+    from nexus_agent.engine.runner import RunOptions, build_command, mcp_config, srodowisko_mcp
+    from nexus_agent.config import Settings
 
     ids = (uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
     monkeypatch.delenv("NEXUS_KONTO_PROBNE", raising=False)
@@ -205,20 +205,20 @@ def test_serwer_mcp_wypelnia_kontekst_narzedzia_flaga_goscia(
 ) -> None:
     import asyncio
 
-    from nexus import mcp_server
+    from nexus_agent.tools import server
 
     monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
     monkeypatch.setenv("NEXUS_OWNER_ID", str(uuid.uuid4()))
     monkeypatch.setenv("NEXUS_KONTO_PROBNE", wartosc)
     monkeypatch.setenv("NEXUS_WORK_DIR", str(tmp_path / "praca"))
     monkeypatch.delenv("NEXUS_CONVERSATION_ID", raising=False)
-    mcp_server.get_settings.cache_clear()
+    server.get_settings.cache_clear()
     try:
-        serwer = mcp_server.ToolServer()
+        serwer = server.ToolServer()
         petla = asyncio.new_event_loop()
         try:
             assert serwer._context(petla, "browser_open").gosc is oczekiwane
         finally:
             petla.close()
     finally:
-        mcp_server.get_settings.cache_clear()
+        server.get_settings.cache_clear()

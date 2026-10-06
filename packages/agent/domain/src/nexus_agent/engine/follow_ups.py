@@ -27,7 +27,7 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus.db import Message, Run
+from nexus_agent.db import Message, Run
 
 W_LOCIE = "w_locie"
 OCZEKUJE = "oczekuje"

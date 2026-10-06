@@ -1,12 +1,12 @@
 """Przebieg agenta przez Claude Code CLI.
 
 Każde zadanie uruchamia ``claude -p`` w trybie ``stream-json``. Narzędzia
-Nexusa dostarcza serwer MCP (``nexus.mcp_server``) uruchamiany przez CLI
+Nexusa dostarcza serwer MCP (``nexus_agent.tools.server``) uruchamiany przez CLI
 na czas zadania. Kontekst rozmowy utrzymuje sesja CLI: pierwsze zadanie
 rozmowy tworzy ją (``--session-id``), kolejne wznawiają (``--resume``).
 
 Tryb rozmowy (``Conversation.meta["mode"]``: ``chat``, ``research``, ``code``,
-``strona``) dokleja instrukcję z ``nexus/agent/tryby/<tryb>.md``; tryb ``code``
+``site``) dokleja instrukcję z ``engine/modes/<tryb>.md``; tryb ``code``
 dodaje narzędzia programistyczne CLI ograniczone do katalogu projektu.
 Podagenci (narzędzie Agent) dziedziczą ograniczony zestaw narzędzi sesji;
 ich zdarzenia (``parent_tool_use_id``) trafiają do interfejsu jako elementy
@@ -41,13 +41,20 @@ from typing import Any
 
 from sqlalchemy import select, update
 
-import nexus as nexus_pakiet
-from nexus import dopiski, incognito
-from nexus.agent import konta, most_mcp, piaskownica, polecenia, posrednik_sieci, sesje_kodu
-from nexus.agent.prompt import SUBAGENT_PROMPT, czesci_instrukcji
-from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU, WorkspaceError, projekt_konta
-from nexus.config import Settings
-from nexus.db import (
+from nexus_agent.engine import follow_ups
+from nexus_agent.engine import incognito
+from nexus_agent.engine import accounts
+from nexus_agent.sandbox import mcp_bridge
+from nexus_agent.sandbox import bwrap
+from nexus_agent.engine import commands
+from nexus_agent.sandbox import network_proxy
+from nexus_agent.sandbox.policy import host_network_enabled, sandbox_active
+from nexus_agent.engine import code_sessions
+from nexus_agent.engine.prompt import SUBAGENT_PROMPT, czesci_instrukcji
+from nexus_agent.engine.code_workspaces import ZMIENNA_KATALOG_PROJEKTU, WorkspaceError, projekt_konta
+from nexus_agent.account_services import AccountServices, default_account_services
+from nexus_agent.config import Settings
+from nexus_agent.db import (
     ADMIN_OWNER,
     Conversation,
     Database,
@@ -58,9 +65,7 @@ from nexus.db import (
     ToolCall,
     utcnow,
 )
-from nexus.events import EventBus
-from nexus.platnosci import kredyty, pulapy
-from nexus.platnosci.grupy import konto_rozliczeniowe
+from nexus_agent.events import EventBus
 
 logger = logging.getLogger(__name__)
 
@@ -142,10 +147,10 @@ CODE_BASH_DENY = [
         "systemctl",
     )
 ]
-MODES = ("chat", "research", "code", "strona")
+MODES = ("chat", "research", "code", "site")
 MODES_DIR = Path(__file__).with_name("tryby")
-LIMIT_PATTERNS = konta.LIMIT_PATTERNS
-AUTH_PATTERNS = konta.AUTH_PATTERNS
+LIMIT_PATTERNS = accounts.LIMIT_PATTERNS
+AUTH_PATTERNS = accounts.AUTH_PATTERNS
 TEXT_FLUSH_SECONDS = 0.15
 CANCEL_POLL_SECONDS = 1.0
 #: Jak często proces roboczy zagląda po dopiski do trwającego zadania.
@@ -285,10 +290,10 @@ def run_timeout_minutes(settings: Settings, mode: str, gosc: bool = False) -> in
     """Limit czasu zadania: tryb badań ma dłuższy, konto próbne (``gosc``) — krótszy, gdy ustawiony."""
     if mode == "research":
         ogolny = max(settings.run_timeout_minutes, settings.run_timeout_research_minutes)
-        dla_goscia = settings.gosc_run_timeout_research_minutes
+        dla_goscia = settings.guest_run_timeout_research_minutes
     else:
         ogolny = settings.run_timeout_minutes
-        dla_goscia = settings.gosc_run_timeout_minutes
+        dla_goscia = settings.guest_run_timeout_minutes
     return min(ogolny, dla_goscia) if gosc and dla_goscia > 0 else ogolny
 
 
@@ -305,7 +310,7 @@ def klucz_konta(wlasciciel: uuid.UUID) -> str:
 
 
 def katalog_konfiguracji_konta(profile: Path, wlasciciel: uuid.UUID) -> Path:
-    """``CLAUDE_CONFIG_DIR`` konta: ustawienia, stan i zapisy sesji CLI tylko tego konta."""
+    """``CLAUDE_CONFIG_DIR`` konta: ustawienia, stan i zapisy sesji CLI tylko tego accounts."""
     return profile / KATALOG_KONT_PROFILU / klucz_konta(wlasciciel)
 
 
@@ -367,7 +372,7 @@ def usun_zapis_sesji(profile: Path, session_id: str) -> bool:
 
 def read_oauth_token(profile: Path) -> str:
     """Token OAuth konta Claude wybranego teraz do pracy (``nexus.agent.konta``; pusty, gdy brak)."""
-    konto = konta.wybierz(profile)
+    konto = accounts.wybierz(profile)
     return konto.token if konto else ""
 
 
@@ -375,7 +380,7 @@ def cli_environment(
     settings: Settings,
     run_dir: Path,
     code: bool = False,
-    konto: konta.Konto | None = None,
+    konto: accounts.Konto | None = None,
     wlasciciel: uuid.UUID = ADMIN_OWNER,
 ) -> dict[str, str]:
     """Środowisko procesu CLI: katalog konta, token OAuth konta Claude, zmienne usługi, limity MCP.
@@ -384,7 +389,7 @@ def cli_environment(
     ``wlasciciel`` to konto Nexusa: dostaje własny ``CLAUDE_CONFIG_DIR`` i katalog sesji
     (``CLAUDE_CODE_PROJECT_DIR_NAME``), więc stan CLI i zapisy rozmów kont się nie mieszają.
     Zmienne usługi (wyłączenia funkcji CLI, limity podagentów, TTL cache) pochodzą z pliku
-    ``deploy/claude/nexus-<profil>.zmienne.txt`` (``zmienne_cli``).
+    ``nexus-<profil>.variables.txt`` (``zmienne_cli``).
     """
     profile = settings.claude_profile_dir
     env = dict(os.environ)
@@ -396,12 +401,12 @@ def cli_environment(
         "CLAUDE_CODE_USE_VERTEX",
     ):
         env.pop(name, None)
-    env.update(zmienne_cli(settings, "kod" if code else "czat"))
+    env.update(zmienne_cli(settings, PROFIL_KOD if code else PROFIL_CZAT))
     env["CLAUDE_CONFIG_DIR"] = str(katalog_konfiguracji_konta(profile, wlasciciel))
     env["CLAUDE_CODE_PROJECT_DIR_NAME"] = klucz_konta(wlasciciel)
     env["HOME"] = str(profile.parent)
     if konto is None:
-        konto = konta.wybierz(profile)
+        konto = accounts.wybierz(profile)
     if konto is not None:
         env["CLAUDE_CODE_OAUTH_TOKEN"] = konto.token
     env["DISABLE_AUTOUPDATER"] = "1"
@@ -409,7 +414,7 @@ def cli_environment(
     # zostają wyłącznie podagenci Nexusa z --agents.
     env["CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS"] = "1"
     # Twardy limit równoległych podagentów i zakaz zlecania dalej (podagent nie powołuje podagentów).
-    env["CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS"] = str(max(1, settings.agenci_max_podagentow))
+    env["CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS"] = str(max(1, settings.max_subagents))
     env["CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"] = "1"
     env["MCP_TIMEOUT"] = str(settings.mcp_startup_timeout_s * 1000)
     env["CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH"] = str(LIMIT_OPISOW_MCP)
@@ -420,24 +425,24 @@ def cli_environment(
     env["TMPDIR"] = str(run_dir)
     if code:
         # Commity agenta w przestrzeni projektu; git nigdy nie pyta o hasło.
-        env["GIT_AUTHOR_NAME"] = env["GIT_COMMITTER_NAME"] = settings.kod_git_name
-        env["GIT_AUTHOR_EMAIL"] = env["GIT_COMMITTER_EMAIL"] = settings.kod_git_email
+        env["GIT_AUTHOR_NAME"] = env["GIT_COMMITTER_NAME"] = settings.code_git_name
+        env["GIT_AUTHOR_EMAIL"] = env["GIT_COMMITTER_EMAIL"] = settings.code_git_email
         env["GIT_TERMINAL_PROMPT"] = "0"
     return env
 
 
-# --- konfiguracja CLI agenta (deploy/claude) i pliki przebiegu ------------------------------
+# --- konfiguracja CLI agenta (cli_profiles) i pliki przebiegu --------------------------------
 
 #: Profile konfiguracji CLI: rozmowa (czat, research, strona) i praca na kodzie.
-PROFIL_CZAT = "czat"
-PROFIL_KOD = "kod"
+PROFIL_CZAT = "chat"
+PROFIL_KOD = "code"
 
 
 def katalog_konfiguracji_cli(settings: Settings) -> Path:
-    """Katalog ``deploy/claude`` wydania, z którego działa proces (albo ``NEXUS_CLAUDE_KONFIGURACJA_DIR``)."""
-    if settings.claude_konfiguracja_dir is not None:
-        return settings.claude_konfiguracja_dir
-    return Path(nexus_pakiet.__file__).resolve().parents[2] / "deploy" / "claude"
+    """Katalog profili CLI dostarczany z pakietem (albo ``NEXUS_CLAUDE_CONFIG_DIR``)."""
+    if settings.claude_config_dir is not None:
+        return settings.claude_config_dir
+    return Path(__file__).resolve().parent / "cli_profiles"
 
 
 def profil_konfiguracji(options: RunOptions) -> str:
@@ -445,7 +450,7 @@ def profil_konfiguracji(options: RunOptions) -> str:
 
 
 def ustawienia_cli(settings: Settings, profil: str) -> dict[str, Any]:
-    """Plik ``--settings`` profilu z wydania (wygenerowany i sprawdzony: ``deploy/claude/generuj.sh``)."""
+    """Plik ``--settings`` profilu z katalogu profili CLI."""
     plik = katalog_konfiguracji_cli(settings) / f"nexus-{profil}.settings.json"
     dane = json.loads(plik.read_text(encoding="utf-8"))
     dane.pop("$schema", None)
@@ -453,12 +458,12 @@ def ustawienia_cli(settings: Settings, profil: str) -> dict[str, Any]:
 
 
 def zmienne_cli(settings: Settings, profil: str) -> dict[str, str]:
-    """Zmienne procesu CLI z ``deploy/claude/nexus-<profil>.zmienne.txt`` (bez wartości ``<…>``).
+    """Zmienne procesu CLI z ``nexus-<profil>.variables.txt`` (bez wartości ``<…>``).
 
     Brak pliku nie zatrzymuje pracy (np. testy bez katalogu wydania) — zostaje sama część
     ustalana przez runner; diagnostyka (``doctor``) zgłasza go jako błąd.
     """
-    plik = katalog_konfiguracji_cli(settings) / f"nexus-{profil}.zmienne.txt"
+    plik = katalog_konfiguracji_cli(settings) / f"nexus-{profil}.variables.txt"
     try:
         wiersze = plik.read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -476,14 +481,14 @@ def zmienne_cli(settings: Settings, profil: str) -> dict[str, str]:
 
 
 def effort_przebiegu(settings: Settings, options: RunOptions) -> str:
-    """Effort jawnie według trybu: głos > ``NEXUS_CLAUDE_EFFORT`` > ``claude_effort_tryby``."""
+    """Effort jawnie według trybu: głos > ``NEXUS_CLAUDE_EFFORT`` > ``claude_effort_by_mode``."""
     if options.voice and settings.claude_voice_effort:
         return settings.claude_voice_effort
     if settings.claude_effort:
         return settings.claude_effort
     pary = dict(
         para.split("=", 1)
-        for para in (wpis.strip() for wpis in settings.claude_effort_tryby.split(","))
+        for para in (wpis.strip() for wpis in settings.claude_effort_by_mode.split(","))
         if "=" in para
     )
     return pary.get(options.mode, "") or pary.get("chat", "")
@@ -525,13 +530,13 @@ def instrukcja_przebiegu(settings: Settings, options: RunOptions) -> InstrukcjaP
     rdzen, katalog, zmienna = czesci_instrukcji(
         settings.claude_subagents,
         settings.claude_web_tools,
-        settings.agenci_max_podagentow,
+        settings.max_subagents,
         gosc=options.gosc,
     )
-    zasady = _plik_tekstowy(settings.claude_zasady_serwera, bez_komentarzy=True)
+    zasady = _plik_tekstowy(settings.claude_server_rules, bez_komentarzy=True)
     if not zasady:
         logger.warning(
-            "Brak zasad serwera dla Nexusa (%s) — instrukcja bez nich", settings.claude_zasady_serwera
+            "Brak zasad serwera dla Nexusa (%s) — instrukcja bez nich", settings.claude_server_rules
         )
     sekcje = [rdzen.strip()]
     if zasady:
@@ -591,8 +596,8 @@ def ustawienia_przebiegu(
     od startu tak jak agent główny, bez wpisywania ich do instrukcji systemowej.
     """
     dane = ustawienia_cli(settings, profil_konfiguracji(options))
-    katalog = str((hooki or katalog_konfiguracji_cli(settings) / "hooki").resolve())
-    tekst = json.dumps(dane, ensure_ascii=False).replace("<katalog-konfiguracji>/hooki", katalog)
+    katalog = str((hooki or katalog_konfiguracji_cli(settings) / "hooks").resolve())
+    tekst = json.dumps(dane, ensure_ascii=False).replace("<katalog-konfiguracji>/hooks", katalog)
     wynik: dict[str, Any] = json.loads(tekst)
     if dziedziny is not None:
         hook = {"type": "command", "command": f"/usr/bin/cat {dziedziny.resolve()}", "timeout": 10}
@@ -615,9 +620,9 @@ def kontekst_podagenta() -> str:
 
     Pusty napis, gdy katalogu programów nie ma — hooka wtedy nie ma.
     """
-    from nexus import programy_serwera
+    from nexus_agent.programs import catalog as program_catalog
 
-    dziedziny = programy_serwera.wiedza_dla_instrukcji()
+    dziedziny = program_catalog.wiedza_dla_instrukcji()
     if not dziedziny:
         return ""
     wyjscie = {"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": dziedziny}}
@@ -636,7 +641,7 @@ def kopiuj_hooki(settings: Settings, run_dir: Path) -> Path:
     hooki.mkdir(parents=True, exist_ok=True)
     # Same treści, bez praw: pliki wydania są tylko do odczytu, a kopia ma dać się usunąć po
     # przebiegu (także przy kolejnej próbie na innym koncie Claude w tym samym przebiegu).
-    for plik in sorted((katalog_konfiguracji_cli(settings) / "hooki").iterdir()):
+    for plik in sorted((katalog_konfiguracji_cli(settings) / "hooks").iterdir()):
         if plik.is_file():
             shutil.copyfile(plik, hooki / plik.name)
     return hooki
@@ -682,15 +687,11 @@ def przygotuj_pliki(
 
 
 def _korzen_kodu() -> str:
-    """Katalog, z którego importuje się pakiet ``nexus`` w tym procesie.
+    """Katalog, z którego importuje się pakiet ``nexus_agent`` w tym procesie.
 
-    Serwer MCP uruchamia CLI w przestrzeni użytkownika, więc ``python -m nexus.mcp_server``
-    nie znajdzie tam pakietu przy bieżącym katalogu i sięgnąłby po instalację edytowalną
-    z venv — czyli po stan roboczy repozytorium, a nie po kod wydania, na którym pracuje
-    proces roboczy. Ta ścieżka trafia do ``PYTHONPATH`` serwera, żeby narzędzia i agent
-    pochodziły z jednego kodu.
+    Trafia do ``PYTHONPATH`` serwera MCP, żeby narzędzia i agent pochodziły z jednego kodu.
     """
-    return str(Path(nexus_pakiet.__file__).resolve().parents[1])
+    return str(Path(__file__).resolve().parents[2])
 
 
 def mcp_config(
@@ -715,7 +716,7 @@ def mcp_config(
             MCP_SERVER_NAME: {
                 "type": "stdio",
                 "command": sys.executable,
-                "args": ["-m", "nexus.mcp_server"],
+                "args": ["-m", "nexus_agent.tools.server"],
                 "env": {
                     "PYTHONPATH": f"{korzen}{os.pathsep}{biezaca_sciezka}".rstrip(os.pathsep),
                     "NEXUS_RUN_ID": str(run_id),
@@ -745,7 +746,7 @@ def srodowisko_mcp(
     """
     srodowisko = {
         **os.environ,
-        **piaskownica.sekrety_dla_procesu_mcp(),
+        **bwrap.sekrety_dla_procesu_mcp(),
         "NEXUS_RUN_ID": str(run_id),
         "NEXUS_CONVERSATION_ID": str(conversation_id),
         "NEXUS_OWNER_ID": str(owner_id),
@@ -768,7 +769,7 @@ def srodowisko_mcp(
 #: i hasłem chmury) nie jest agentowi do niczego potrzebna, a wypisuje się jednym
 #: poleceniem. Serwer narzędzi MCP stoi poza piaskownicą i ma swoje własne środowisko.
 #: Zmienne pośrednika sieci (``HTTPS_PROXY``, ``HTTP_PROXY`` i ``NO_PROXY`` na przekaźnik
-#: ``127.0.0.1:3128``) dokłada ``piaskownica.polecenie(…, posrednik=…)`` — po tym wykazie,
+#: ``127.0.0.1:3128``) dokłada ``bwrap.polecenie(…, posrednik=…)`` — po tym wykazie,
 #: więc nie da się ich odfiltrować, a Claude Code bierze z nich drogę do modelu.
 PRZEDROSTKI_CLI = ("CLAUDE_", "ANTHROPIC_", "MCP_", "GIT_", "DISABLE_", "MAX_MCP_")
 
@@ -778,9 +779,9 @@ def srodowisko_cli(env: dict[str, str]) -> dict[str, str]:
     wybrane = {
         nazwa: wartosc
         for nazwa, wartosc in env.items()
-        if nazwa.startswith(PRZEDROSTKI_CLI) or nazwa in piaskownica.ZMIENNE_DOZWOLONE
+        if nazwa.startswith(PRZEDROSTKI_CLI) or nazwa in bwrap.ZMIENNE_DOZWOLONE
     }
-    return piaskownica.srodowisko(wybrane)
+    return bwrap.srodowisko(wybrane)
 
 
 def token_potokiem(env: dict[str, str]) -> tuple[dict[str, str], int | None]:
@@ -817,7 +818,7 @@ def cli_w_piaskownicy(
     cwd: Path,
     run_dir: Path,
     katalog_gniazda: Path,
-    lacze: posrednik_sieci.Lacze | None,
+    lacze: network_proxy.Lacze | None,
     dodatkowy_zapis: tuple[Path, ...] = (),
     odczyt_dodatkowy: tuple[Path, ...] = (),
 ) -> tuple[list[str], dict[str, str], int | None]:
@@ -848,10 +849,10 @@ def cli_w_piaskownicy(
         # Blokada i wtyczka Gradle Fluttera do zapisu (``flutter build`` w trybie Kod) — w nowym
         # katalogu zadania, sprzątanym razem z ``run_dir``.
         katalog_sdk = Path(tempfile.mkdtemp(prefix="sdk-", dir=run_dir))
-        kopie = piaskownica.zapis_sdk(katalog_sdk)
-        srodowisko_w_srodku.update(piaskownica.nakladka_chrome(katalog_sdk / "bin"))
-        owiniete = piaskownica.polecenie(
-            piaskownica.znajdz_bwrap(),
+        kopie = bwrap.zapis_sdk(katalog_sdk)
+        srodowisko_w_srodku.update(bwrap.nakladka_chrome(katalog_sdk / "bin"))
+        owiniete = bwrap.polecenie(
+            bwrap.znajdz_bwrap(),
             command,
             cwd=cwd,
             # Do środka wchodzą wyłącznie zmienne, bez których CLI nie ruszy — konfiguracja
@@ -873,17 +874,7 @@ def cli_w_piaskownicy(
         if potok is not None:
             os.close(potok)
         raise
-    return owiniete, piaskownica.srodowisko_bwrap(), potok
-
-
-def siec_hosta(settings: Settings) -> bool:
-    """Czy proces CLI i terminal modułu Kod dostają sieć hosta — wyjście awaryjne izolacji sieci.
-
-    Domyślnie (``NEXUS_PIASKOWNICA_SIEC=posrednik``) piaskownica nie ma sieci hosta, a internet
-    idzie przez pośrednika. Sieć hosta włącza wyłącznie wartość ``host`` — literówka nie może
-    otworzyć pętli zwrotnej serwera.
-    """
-    return settings.piaskownica_siec.strip().lower() == "host"
+    return owiniete, bwrap.srodowisko_bwrap(), potok
 
 
 def sciezka_cli(settings: Settings) -> Path:
@@ -904,20 +895,6 @@ def node_bin(settings: Settings) -> str:
     return shutil.which("node") or "node"
 
 
-def piaskownica_wlaczona(settings: Settings) -> bool:
-    """Czy proces CLI ma wystartować w piaskownicy (ustawienie + sprawność ``bwrap``)."""
-    if not settings.agent_piaskownica:
-        return False
-    if not piaskownica.dostepna():
-        logger.warning(
-            "Piaskownica agenta wyłączona: bwrap nie działa. Agent i terminal Kod kont klientów "
-            "odmawiają pracy, właściciel instalacji pracuje bez piaskownicy i widzi pliki serwera — "
-            "zainstaluj bubblewrap i sprawdź sysctl kernel.apparmor_restrict_unprivileged_userns (= 0)."
-        )
-        return False
-    return True
-
-
 def session_tools(settings: Settings, options: RunOptions) -> list[str]:
     """Wbudowane narzędzia CLI dostępne w sesji (``--tools``); podagenci dziedziczą ten zestaw."""
     tools = ["ToolSearch"]
@@ -932,7 +909,7 @@ def session_tools(settings: Settings, options: RunOptions) -> list[str]:
 
 def agent_definitions(settings: Settings, options: RunOptions) -> dict[str, Any]:
     """Definicja podagenta ``pomocnik`` (``--agents``): narzędzia sesji bez zlecania dalej."""
-    from nexus.tools import registry
+    from nexus_agent.tools import registry
 
     tools = [f"{MCP_PREFIX}{name}" for name in registry.agent_names()]
     tools += [tool for tool in session_tools(settings, options) if tool not in ("Agent", "Workflow")]
@@ -965,7 +942,7 @@ def build_command(
 
     Wszystko, co wiąże agenta, idzie mechanizmami CLI: instrukcja i fragment trybu w plikach
     (``--system-prompt-file`` z granicą cache, ``--append-system-prompt-file``), dopisek dla
-    podagentów, plik ``--settings`` profilu (``deploy/claude``), definicje podagentów w pliku,
+    podagentów, plik ``--settings`` profilu (``cli_profiles``), definicje podagentów w pliku,
     jawny tryb uprawnień i effort. Instrukcja jest budowana przy każdym żądaniu
     (``--system-prompt-snapshot off``), więc wznowiona rozmowa dostaje bieżącą treść. Pliki
     przebiegu zapisuje ``przygotuj_pliki`` (bez ``pliki`` — tutaj, obok ``mcp_config_path``).
@@ -981,7 +958,7 @@ def build_command(
     if "Agent" in tools:
         disallowed += AGENT_DENY
     if code:
-        # Polecenia Bash zatwierdza hook zgody z ustawień profilu kod (deploy/claude/hooki);
+        # Polecenia Bash zatwierdza hook zgody z ustawień profilu kod (cli_profiles/hooks);
         # reguły niżej to pas bezpieczeństwa — granicą jest piaskownica Nexusa.
         disallowed += CODE_BASH_DENY
     command = [
@@ -1168,7 +1145,7 @@ def agent_output(text: str) -> str:
 def friendly_error(text: str) -> str:
     """Komunikat błędu pokazywany użytkownikowi.
 
-    Użytkownik ma widzieć wyłącznie to, co dotyczy jego konta. Stan kont silnika, ich limity
+    Użytkownik ma widzieć wyłącznie to, co dotyczy jego accounts. Stan kont silnika, ich limity
     i sposób logowania są sprawą operatora: trafiają do dziennika, nie na ekran. Inaczej
     tester zamiast „spróbuj za chwilę” dostaje informację, ile zostało cudzego limitu.
     """
@@ -1283,7 +1260,7 @@ class _RunState:
     konto: uuid.UUID | None = None
     #: Powód zatrzymania przez strażnika („kredyty”, „pulap”, „bezczynnosc”).
     powod_konca: str = ""
-    #: Ile kredytów może zużyć ten przebieg (``platnosci.pulapy``; 0 = bez pułapu).
+    #: Ile kredytów może zużyć ten przebieg (``CreditAccounting.run_cap``; 0 = bez pułapu).
     pulap: int = 0
     #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
     konto_claude: str = ""
@@ -1301,9 +1278,16 @@ class _RunState:
 class AgentRunner:
     """Wykonuje przebiegi agenta przez Claude Code CLI."""
 
-    def __init__(self, settings: Settings, database: Database, events: EventBus | None = None) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        database: Database,
+        events: EventBus | None = None,
+        services: AccountServices | None = None,
+    ) -> None:
         self._settings = settings
         self._db = database
+        self._services = services or default_account_services(settings)
         self._events = events or EventBus(settings.redis_url)
         self._shutdown = asyncio.Event()
         # Koszt trwających przebiegów na konto rozliczeniowe: saldo schodzi dopiero po
@@ -1371,7 +1355,7 @@ class AgentRunner:
                         .order_by(Message.id)
                     )
                 ).all()
-                if dopiski.stan(message) is None
+                if follow_ups.stan(message) is None
             ]
         prompt_message = prompt_messages[0] if prompt_messages else None
         state = _RunState(run_id, run.conversation_id)
@@ -1388,7 +1372,7 @@ class AgentRunner:
         bez_cli = False
         # Konto próbne może mieć krótszy limit czasu zadania (NEXUS_GOSC_RUN_TIMEOUT_*).
         # Wynik „gość” liczy się raz na przebieg: limit czasu, podpowiedź systemowa i serwer MCP.
-        gosc = await pulapy.czy_gosc(self._db, state.owner_id)
+        gosc = await self._services.credits.is_guest(state.owner_id)
         timeout = run_timeout_minutes(self._settings, mode, gosc)
         # Limit liczy się od pierwszego startu: powrót do kolejki po restarcie go nie odnawia.
         pozostalo_s = timeout * 60 - _sekundy_od(run.started_at)
@@ -1436,7 +1420,7 @@ class AgentRunner:
             if zatrzymanie.powod == "kredyty":
                 status, error_text = "failed", (
                     "Skończyły się kredyty – zadanie zatrzymane. Doładuj konto w ciągu "
-                    f"{self._settings.sesja_po_kredytach_h} h i napisz w tej rozmowie, "
+                    f"{self._settings.session_after_credits_h} h i napisz w tej rozmowie, "
                     "a praca wznowi się z pełnym kontekstem."
                 )
             elif zatrzymanie.powod == "pulap":
@@ -1510,7 +1494,7 @@ class AgentRunner:
             nastepne = (
                 None
                 if wznowienie
-                else await dopiski.przenies_nieodebrane(session, run_id, state.conversation_id)
+                else await follow_ups.przenies_nieodebrane(session, run_id, state.conversation_id)
             )
         if nastepne is not None:
             logger.info("Przebieg %s: nieodebrane dopiski przechodzą do zadania %s", run_id, nastepne)
@@ -1525,10 +1509,10 @@ class AgentRunner:
                 uzyte_narzedzia = list(
                     (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == run_id))).all()
                 )
-            koszt = 0 if odmowa or bez_cli else kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
+            koszt = 0 if odmowa or bez_cli else self._services.credits.run_cost(usage, uzyte_narzedzia)
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
-            konto = await konto_rozliczeniowe(self._db, state.owner_id)
-            saldo_po = await kredyty.obciaz(self._db, konto, koszt, run_id, usage)
+            konto = await self._services.credits.billing_account(state.owner_id)
+            saldo_po = await self._services.credits.charge(konto, koszt, run_id, usage)
         except Exception:  # noqa: BLE001 - brak naliczenia nie może przerwać zamknięcia przebiegu
             logger.exception("Nie udało się naliczyć kredytów za przebieg %s", run_id)
         finally:
@@ -1574,7 +1558,7 @@ class AgentRunner:
             _prompt_text(None)
         teksty: list[str] = []
         for wiadomosc in wiadomosci:
-            decyzja = polecenia.rozpoznaj(_tekst_wiadomosci(wiadomosc), state.tryb)
+            decyzja = commands.rozpoznaj(_tekst_wiadomosci(wiadomosc), state.tryb)
             if decyzja.do_cli is None:
                 await self._odpowiedz_na_polecenie(state, decyzja)
                 continue
@@ -1585,12 +1569,18 @@ class AgentRunner:
             teksty.append(_z_glosem(wiadomosc, decyzja.do_cli))
         return "\n\n".join(teksty)
 
-    async def _odpowiedz_na_polecenie(self, state: _RunState, decyzja: polecenia.Decyzja) -> None:
+    async def _odpowiedz_na_polecenie(self, state: _RunState, decyzja: commands.Decyzja) -> None:
         """Odpowiedź Nexusa na polecenie „/” bez udziału CLI: zdarzenia czatu i wpis w historii."""
         nazwa = decyzja.polecenie.nazwa if decyzja.polecenie is not None else decyzja.nazwa
         if decyzja.lokalne:
-            tekst = await polecenia.odpowiedz_lokalna(
-                self._db, decyzja, state.conversation_id, state.owner_id, state.tryb, biezacy=state.run_id
+            tekst = await commands.odpowiedz_lokalna(
+                self._db,
+                decyzja,
+                state.conversation_id,
+                state.owner_id,
+                state.tryb,
+                self._services.credits,
+                biezacy=state.run_id,
             )
         else:
             tekst = decyzja.odpowiedz
@@ -1623,8 +1613,8 @@ class AgentRunner:
             # Sesja z osobnym drzewem roboczym (7.6) pracuje w nim, nie w katalogu projektu –
             # dwie sesje w jednym projekcie nie dzielą wtedy katalogu roboczego.
             try:
-                drzewo = sesje_kodu.sciezka_drzewa(workspace, meta)
-            except sesje_kodu.SesjaError as blad:
+                drzewo = code_sessions.sciezka_drzewa(workspace, meta)
+            except code_sessions.SesjaError as blad:
                 raise BladZlecenia(str(blad)) from blad
             if drzewo is not None:
                 return RunOptions(
@@ -1726,7 +1716,7 @@ class AgentRunner:
     ) -> None:
         """``_run_cli`` z przeniesieniem na kolejne konto Claude po limicie albo błędzie logowania.
 
-        Konto, które odmówiło, dostaje przerwę (``konta.odsun``), a przebieg wznawia tę samą
+        Konto, które odmówiło, dostaje przerwę (``accounts.odsun``), a przebieg wznawia tę samą
         sesję CLI na następnym koncie. Gdy konta się skończą, zostaje błąd ostatniej próby.
         """
         profil = self._settings.claude_profile_dir
@@ -1745,14 +1735,14 @@ class AgentRunner:
                 raise
             except CliFailure as error:
                 blad, tekst = error, str(error)
-            rodzaj = konta.rodzaj_bledu(tekst) if tekst else None
+            rodzaj = accounts.rodzaj_bledu(tekst) if tekst else None
             if rodzaj is None or not state.konto_claude:
                 if blad is not None:
                     raise blad
                 return
-            konta.odsun(profil, state.konto_claude, rodzaj)
-            nastepne = konta.wybierz(profil, pomin=state.konta_wyprobowane)
-            if nastepne is None or konta.przerwa_do(profil, nastepne.nazwa):
+            accounts.odsun(profil, state.konto_claude, rodzaj)
+            nastepne = accounts.wybierz(profil, pomin=state.konta_wyprobowane)
+            if nastepne is None or accounts.przerwa_do(profil, nastepne.nazwa):
                 logger.error(
                     "Przebieg %s: konto Claude %s — %s; brak innego dostępnego konta",
                     state.run_id,
@@ -1795,16 +1785,16 @@ class AgentRunner:
         # Bez piaskownicy konto klienta nie pracuje (tak jak terminal modułu Kod) — odmowa
         # przed sesją CLI i katalogiem zadania, więc nic po niej nie zostaje. Sprawność bwrap
         # jest zapamiętana w procesie, więc wybór ścieżki niżej daje ten sam wynik.
-        if state.owner_id != ADMIN_OWNER and not piaskownica_wlaczona(settings):
+        if state.owner_id != ADMIN_OWNER and not sandbox_active(settings):
             raise BrakPiaskownicy()
-        if piaskownica_wlaczona(settings):
+        if sandbox_active(settings):
             # Lista sekretów do zasłonięcia gotowa przed mostem MCP i katalogiem zadania: pierwsze
             # przeszukanie idzie w wątku, a przerwanie tutaj nie zostawia otwartych zasobów.
-            await piaskownica.przygotuj_sekrety()
+            await bwrap.przygotuj_sekrety()
         session_id, resume, digest = await self._session_for(state, conversation)
         if resume and prompt_po_zmianie:
             prompt = prompt_po_zmianie
-        konto = konta.wybierz(
+        konto = accounts.wybierz(
             settings.claude_profile_dir,
             pomin=state.konta_wyprobowane,
             preferowane=_konto_rozmowy(conversation),
@@ -1825,14 +1815,14 @@ class AgentRunner:
             settings, run_dir, code=options.mode == "code", konto=konto, wlasciciel=state.owner_id
         )
         projekt_sesji = options.workspace if options.mode == "code" else None
-        most: most_mcp.MostMcp | None = None
-        lacze: posrednik_sieci.Lacze | None = None
+        most: mcp_bridge.MostMcp | None = None
+        lacze: network_proxy.Lacze | None = None
         potok: int | None = None
         proces_env = env
-        if piaskownica_wlaczona(settings):
+        if sandbox_active(settings):
             # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
             # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
-            most = most_mcp.MostMcp(
+            most = mcp_bridge.MostMcp(
                 run_dir,
                 srodowisko_mcp(
                     state.run_id, state.conversation_id, state.owner_id, options.gosc, projekt=projekt_sesji
@@ -1840,13 +1830,13 @@ class AgentRunner:
             )
             await most.start()
             config_path.write_text(
-                json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
+                json.dumps(mcp_bridge.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
                 encoding="utf-8",
             )
-            if not siec_hosta(settings):
+            if not host_network_enabled(settings):
                 # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
                 # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
-                lacze = posrednik_sieci.Lacze()
+                lacze = network_proxy.Lacze()
             try:
                 command, proces_env, potok = cli_w_piaskownicy(
                     settings,
@@ -2034,11 +2024,11 @@ class AgentRunner:
 
         Klient płaci za pracę, więc przebieg trwa, dopóki starcza kredytów. Saldo schodzi
         dopiero po przebiegu, dlatego od salda odejmowany jest koszt wszystkich trwających
-        przebiegów tego samego konta rozliczeniowego (``_w_toku``). Pułap (``platnosci.pulapy``)
+        przebiegów tego samego konta rozliczeniowego (``_w_toku``). Pułap (``CreditAccounting.run_cap``)
         dotyczy jednego zadania i nie zależy od salda: duże saldo nie znika w jednym przebiegu.
         """
-        state.konto = await konto_rozliczeniowe(self._db, state.owner_id)
-        state.pulap = await pulapy.pulap_przebiegu(self._settings, self._db, state.owner_id)
+        state.konto = await self._services.credits.billing_account(state.owner_id)
+        state.pulap = await self._services.credits.run_cap(state.owner_id)
         w_toku = self._w_toku.setdefault(state.konto, {})
         while True:
             await asyncio.sleep(self._settings.run_check_s)
@@ -2051,7 +2041,7 @@ class AgentRunner:
                 state.powod_konca = "pulap"
                 zatrzymanie.set()
                 return
-            saldo = (await kredyty.stan(self._db, state.konto)).saldo
+            saldo = await self._services.credits.balance(state.konto)
             # Koszt równy saldu jeszcze się w nim mieści; zatrzymuje dopiero jego przekroczenie.
             if saldo - sum(w_toku.values()) < 0:
                 state.powod_konca = "kredyty"
@@ -2064,7 +2054,7 @@ class AgentRunner:
             narzedzia = list(
                 (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == state.run_id))).all()
             )
-        return kredyty.koszt_przebiegu(_zuzycie_przebiegu(state), narzedzia)
+        return self._services.credits.run_cost(_zuzycie_przebiegu(state), narzedzia)
 
     def _zwolnij_koszt(self, state: _RunState) -> None:
         """Usuwa przebieg z kosztów trwających: jego koszt jest już w saldzie albo przepadł."""
@@ -2102,36 +2092,36 @@ class AgentRunner:
                     .order_by(Message.id)
                 )
             ).all()
-        return [wiadomosc for wiadomosc in wiadomosci if dopiski.stan(wiadomosc) == dopiski.OCZEKUJE]
+        return [wiadomosc for wiadomosc in wiadomosci if follow_ups.stan(wiadomosc) == follow_ups.OCZEKUJE]
 
     async def _ustaw_stan_dopisku(self, message_id: int, stan: str) -> None:
         async with self._db.session() as session:
             wiadomosc = await session.get(Message, message_id)
-            if wiadomosc is not None and dopiski.stan(wiadomosc) is not None:
-                if dopiski.naprzod(dopiski.stan(wiadomosc), stan):
-                    wiadomosc.meta = dopiski.z_stanem(wiadomosc.meta, stan)
+            if wiadomosc is not None and follow_ups.stan(wiadomosc) is not None:
+                if follow_ups.naprzod(follow_ups.stan(wiadomosc), stan):
+                    wiadomosc.meta = follow_ups.z_stanem(wiadomosc.meta, stan)
 
     async def _przekaz(self, state: _RunState, wiadomosci: list[Message]) -> None:
         """Wpisuje dopiski na wejście CLI; agent dostanie je po bieżącym kroku."""
         for wiadomosc in wiadomosci:
-            decyzja = polecenia.rozpoznaj(_tekst_wiadomosci(wiadomosc), state.tryb)
+            decyzja = commands.rozpoznaj(_tekst_wiadomosci(wiadomosc), state.tryb)
             if decyzja.do_cli is None:
                 # Polecenie, na które odpowiada Nexus: agent nic nie dostaje, dopisek jest obsłużony.
-                await self._ustaw_stan_dopisku(wiadomosc.id, dopiski.PRZEKAZANA)
-                await self._ustaw_stan_dopisku(wiadomosc.id, dopiski.ODEBRANA)
+                await self._ustaw_stan_dopisku(wiadomosc.id, follow_ups.PRZEKAZANA)
+                await self._ustaw_stan_dopisku(wiadomosc.id, follow_ups.ODEBRANA)
                 await self.emit(state.run_id, "dopisek.odebrany", {"id": wiadomosc.id})
                 await self._odpowiedz_na_polecenie(state, decyzja)
                 continue
             tekst = _z_glosem(wiadomosc, decyzja.do_cli)
             # Stan przed zapisem na wejście: echo CLI może przyjść, zanim ten zapis by się skończył.
-            await self._ustaw_stan_dopisku(wiadomosc.id, dopiski.PRZEKAZANA)
+            await self._ustaw_stan_dopisku(wiadomosc.id, follow_ups.PRZEKAZANA)
             state.w_drodze.append((wiadomosc.id, tekst))
             if not await self._pisz(state, tekst):
                 state.w_drodze = deque(wpis for wpis in state.w_drodze if wpis[0] != wiadomosc.id)
                 return
 
     async def _echo(self, state: _RunState, message: dict[str, Any]) -> None:
-        """Echo wiadomości z wejścia: pierwsza to treść zadania, kolejne to odebrane dopiski.
+        """Echo wiadomości z wejścia: pierwsza to treść zadania, kolejne to odebrane follow_ups.
 
         CLI oddaje echo każdej wiadomości osobno i w kolejności zapisu (sprawdzone dla dwóch
         dopisków w jednym kroku), więc wystarczy kolejka; treść rozstrzyga, gdyby kiedyś
@@ -2151,7 +2141,7 @@ class AgentRunner:
         )
         message_id = next((id_ for id_, wpisany in state.w_drodze if wpisany == tekst), state.w_drodze[0][0])
         state.w_drodze = deque(wpis for wpis in state.w_drodze if wpis[0] != message_id)
-        await self._ustaw_stan_dopisku(message_id, dopiski.ODEBRANA)
+        await self._ustaw_stan_dopisku(message_id, follow_ups.ODEBRANA)
         await self.emit(state.run_id, "dopisek.odebrany", {"id": message_id})
 
     async def _po_wyniku(self, state: _RunState) -> None:
@@ -2340,7 +2330,7 @@ class AgentRunner:
                 content.append(block)
         if parent is not None:
             return
-        if message.get("model") == "<synthetic>" and konta.rodzaj_bledu(_tekst_tresci(content)):
+        if message.get("model") == "<synthetic>" and accounts.rodzaj_bledu(_tekst_tresci(content)):
             # Komunikat CLI o limicie albo logowaniu konta silnika: sprawa operatora, nie rozmowy.
             # Przebieg przechodzi na inne konto albo kończy się błędem z ``friendly_error``.
             return
@@ -2490,8 +2480,8 @@ class AgentRunner:
         # zostało jego limitu — widzi wyłącznie własne saldo kredytów.
         if state.konto_claude and not str(info.get("status") or "allowed").startswith("allowed"):
             # Konto odmówiło: odpoczywa do odnowienia limitu, a kolejne przebiegi biorą inne.
-            konta.odsun(
-                self._settings.claude_profile_dir, state.konto_claude, konta.LIMIT, _odnowienie(info)
+            accounts.odsun(
+                self._settings.claude_profile_dir, state.konto_claude, accounts.LIMIT, _odnowienie(info)
             )
         warning = rate_limit_warning(info)
         if warning and not state.limit_warned:
@@ -2676,4 +2666,4 @@ async def _terminate(process: asyncio.subprocess.Process) -> None:
 
 def _remove_tree(path: Path) -> None:
     # Także katalogi robocze warstw overlay (prawa 000) — inaczej katalog zadania zostałby.
-    piaskownica.usun_drzewo(path)
+    bwrap.usun_drzewo(path)

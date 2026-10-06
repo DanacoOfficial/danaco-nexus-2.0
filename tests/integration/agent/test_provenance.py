@@ -7,18 +7,18 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from conftest import ToolHarness
+from support.harness import ToolHarness
 
-from nexus import pochodzenie
-from nexus.agent import piaskownica
-from nexus.sciezki_programow import sciezka_programu
-from nexus.tools.base import registry
+from nexus_agent.sandbox import provenance
+from nexus_agent.sandbox import bwrap
+from nexus_agent.programs.paths import sciezka_programu
+from nexus_agent.tools.base import registry
 
-wymaga_piaskownicy = pytest.mark.skipif(not piaskownica.dostepna(), reason="Brak działającego bwrap")
+wymaga_piaskownicy = pytest.mark.skipif(not bwrap.dostepna(), reason="Brak działającego bwrap")
 FFMPEG = sciezka_programu("ffmpeg", "ffmpeg")
 FFPROBE = sciezka_programu("ffmpeg", "ffprobe")
 wymaga_programow = pytest.mark.skipif(
-    not (Path(pochodzenie.EXIFTOOL).is_file() and FFMPEG.is_file() and FFPROBE.is_file()),
+    not (Path(provenance.EXIFTOOL).is_file() and FFMPEG.is_file() and FFPROBE.is_file()),
     reason="Brak exiftool albo ffmpeg",
 )
 #: Atrapa programu generatywnego: nazwa programu w komentarzu skryptu, pliki z ffmpeg.
@@ -39,7 +39,7 @@ def wywolaj(harness: ToolHarness, nazwa: str, /, **argumenty: object):  # type: 
 
 def _xmp(plik: Path) -> str:
     wynik = subprocess.run(
-        [pochodzenie.EXIFTOOL, "-s3", "-XMP-iptcExt:DigitalSourceType", str(plik)],
+        [provenance.EXIFTOOL, "-s3", "-XMP-iptcExt:DigitalSourceType", str(plik)],
         capture_output=True,
         text=True,
         check=True,
@@ -59,7 +59,7 @@ def _znaczniki_dzwieku(plik: Path) -> dict[str, str]:
 
 
 def test_rozpoznaje_programy_generatywne() -> None:
-    generatywny = pochodzenie.generatywny
+    generatywny = provenance.generatywny
     assert generatywny("sd-cpp") and generatywny("/danaco/programy/bin/acestep-ace-synth")
     assert generatywny("bash", "gen.sh", "acestep-ace-lm --models m --request podklad.json")
     assert generatywny("python (lektor-chatterbox)") and generatywny("python (stable-audio)")
@@ -83,11 +83,11 @@ def test_wynik_programu_generatywnego_oznaczony_jako_tresc_ai(harness: ToolHarne
 
     pliki = {plik.name: plik.path for plik in wynik.files}
     assert sorted(wynik.data["oznaczone_jako_ai"]) == ["film.mp4", "obraz.png", "ton.mp3", "ton.wav"]
-    assert _xmp(pliki["obraz.png"]) == pochodzenie.DIGITAL_SOURCE_TYPE
-    assert _xmp(pliki["film.mp4"]) == pochodzenie.DIGITAL_SOURCE_TYPE
+    assert _xmp(pliki["obraz.png"]) == provenance.DIGITAL_SOURCE_TYPE
+    assert _xmp(pliki["film.mp4"]) == provenance.DIGITAL_SOURCE_TYPE
     mp3 = _znaczniki_dzwieku(pliki["ton.mp3"])
-    assert mp3["digitalsourcetype"] == pochodzenie.DIGITAL_SOURCE_TYPE
-    assert pochodzenie.DIGITAL_SOURCE_TYPE in _znaczniki_dzwieku(pliki["ton.wav"])["comment"]
+    assert mp3["digitalsourcetype"] == provenance.DIGITAL_SOURCE_TYPE
+    assert provenance.DIGITAL_SOURCE_TYPE in _znaczniki_dzwieku(pliki["ton.wav"])["comment"]
     # Pliki bez obsługi metadanych wracają bez zmian, a plików tymczasowych nie ma.
     assert pliki["opis.txt"].read_text(encoding="utf-8") == "gotowe\n"
     assert not any(nazwa.startswith(".oznaczanie-") for nazwa in pliki)
@@ -113,8 +113,8 @@ def test_awaria_oznaczania_nie_gubi_wyniku(tmp_path: Path, caplog: pytest.LogCap
     def awaria(argumenty: list[str]) -> int:
         raise RuntimeError("piaskownica nie ruszyła")
 
-    assert pochodzenie.oznacz([obraz, dzwiek], tmp_path, awaria) == []
+    assert provenance.oznacz([obraz, dzwiek], tmp_path, awaria) == []
     assert obraz.read_bytes() == b"png" and dzwiek.read_bytes() == b"wav"
     assert "Oznaczanie treści AI" in caplog.text
-    assert pochodzenie.oznacz([obraz, dzwiek], tmp_path, lambda _argumenty: 1) == []
+    assert provenance.oznacz([obraz, dzwiek], tmp_path, lambda _argumenty: 1) == []
     assert sorted(plik.name for plik in tmp_path.iterdir()) == ["obraz.png", "ton.wav"]

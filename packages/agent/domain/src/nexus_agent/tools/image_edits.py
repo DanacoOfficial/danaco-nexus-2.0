@@ -8,7 +8,7 @@ from typing import Literal
 from PIL import Image
 from pydantic import Field
 
-from nexus.tools.base import (
+from nexus_agent.tools.base import (
     OutputFile,
     ToolContext,
     ToolError,
@@ -17,8 +17,8 @@ from nexus.tools.base import (
     image_preview,
     registry,
 )
-from nexus.tools.common import file_kind, open_image, unique_name, with_suffix
-from nexus.tworczy.obrazy import (
+from nexus_agent.tools.common import file_kind, open_image, unique_name, with_suffix
+from nexus_agent.creative.images import (
     ImageOpError,
     compose_background,
     erase_with_mask,
@@ -45,7 +45,7 @@ def cutout_of(ctx: ToolContext, name: str, image: Image.Image, fast: bool = Fals
     """Wycinek obiektu: obraz z przezroczystym tłem albo wynik rembg."""
     if has_transparency(image):
         return image.convert("RGBA")
-    rembg = ctx.settings.tworczy_rembg_bin
+    rembg = ctx.settings.rembg_bin
     if not Path(rembg).is_file():
         raise ToolError("Usuwanie tła jest niedostępne (brak programu rembg na serwerze).")
     staged = ctx.output_path("wejscie.png")
@@ -55,7 +55,7 @@ def cutout_of(ctx: ToolContext, name: str, image: Image.Image, fast: bool = Fals
         return remove_background(
             lambda command: ctx.run_command(command, timeout=900),
             rembg,
-            ctx.settings.tworczy_rembg_fast_model if fast else ctx.settings.tworczy_rembg_model,
+            ctx.settings.rembg_fast_model if fast else ctx.settings.rembg_model,
             staged,
             staged.with_name("wycinek.png"),
         )

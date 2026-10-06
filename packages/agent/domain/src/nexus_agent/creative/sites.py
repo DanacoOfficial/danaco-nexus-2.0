@@ -23,7 +23,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from nexus.db import ADMIN_OWNER
+from nexus_agent.db import ADMIN_OWNER
 
 ADDRESS = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$")
 SEGMENT = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$")
@@ -440,4 +440,4 @@ class SiteStore:
 
 def site_store(settings: Any, owner: uuid.UUID | None = None) -> SiteStore:
     """Magazyn stron według ustawień aplikacji, zawężony do konta, gdy podano ``owner``."""
-    return SiteStore(settings.strony_dir, getattr(settings, "tworczy_site_max_mb", 200), owner)
+    return SiteStore(settings.sites_dir, getattr(settings, "site_max_mb", 200), owner)

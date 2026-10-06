@@ -9,7 +9,7 @@ from typing import Any
 from sqlalchemy import String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from nexus.db import ADMIN_OWNER, Base, JsonType, UtcDateTime, utcnow
+from nexus_agent.db import ADMIN_OWNER, Base, JsonType, UtcDateTime, utcnow
 
 
 class PendingAction(Base):

@@ -17,7 +17,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from nexus.config import Settings
+from nexus_agent.config import Settings
 
 logger = logging.getLogger(__name__)
 
@@ -86,7 +86,7 @@ def odczytaj_odpowiedz(stdout: str) -> str:
 
 def polecenie_cli(settings: Settings, pytanie: str) -> list[str]:
     """Wywołanie CLI bez narzędzi, bez serwerów MCP, bez ustawień z plików i bez zapisu sesji."""
-    from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW
+    from nexus_agent.engine.runner import BEZ_USTAWIEN_Z_PLIKOW
 
     return [
         settings.claude_bin,
@@ -108,9 +108,9 @@ def polecenie_cli(settings: Settings, pytanie: str) -> list[str]:
 
 def zapytaj(settings: Settings, pytanie: str, katalog: Path, uruchamiacz: Uruchamiacz | None = None) -> str:
     """Zadaje modelowi jedno pytanie i zwraca tekst odpowiedzi."""
-    from nexus.agent.runner import cli_environment
+    from nexus_agent.engine.runner import cli_environment
 
     katalog.mkdir(parents=True, exist_ok=True)
-    biegacz = uruchamiacz or _domyslny_uruchamiacz(settings.tworczy_translate_timeout_s)
+    biegacz = uruchamiacz or _domyslny_uruchamiacz(settings.translate_timeout_s)
     srodowisko = cli_environment(settings, katalog)
     return odczytaj_odpowiedz(biegacz(polecenie_cli(settings, pytanie), srodowisko, katalog))

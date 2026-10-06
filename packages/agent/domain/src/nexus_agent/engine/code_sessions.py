@@ -24,9 +24,9 @@ from typing import Any
 
 from sqlalchemy import select
 
-from nexus.agent.przestrzenie import WorkspaceError, safe_path
-from nexus.config import Settings
-from nexus.db import Conversation, Database, Run
+from nexus_agent.engine.code_workspaces import WorkspaceError, safe_path
+from nexus_agent.config import Settings
+from nexus_agent.db import Conversation, Database, Run
 
 KATALOG_SESJI = ".nexus-sesje"
 PREFIKS_GALEZI = "nexus/sesja-"
@@ -95,10 +95,10 @@ def srodowisko_gita(settings: Settings) -> dict[str, str]:
             "GIT_TERMINAL_PROMPT": "0",
             "GIT_ASKPASS": "",
             "SSH_ASKPASS": "",
-            "GIT_AUTHOR_NAME": settings.kod_git_name,
-            "GIT_AUTHOR_EMAIL": settings.kod_git_email,
-            "GIT_COMMITTER_NAME": settings.kod_git_name,
-            "GIT_COMMITTER_EMAIL": settings.kod_git_email,
+            "GIT_AUTHOR_NAME": settings.code_git_name,
+            "GIT_AUTHOR_EMAIL": settings.code_git_email,
+            "GIT_COMMITTER_NAME": settings.code_git_name,
+            "GIT_COMMITTER_EMAIL": settings.code_git_email,
             "LC_ALL": "C.UTF-8",
         }
     )

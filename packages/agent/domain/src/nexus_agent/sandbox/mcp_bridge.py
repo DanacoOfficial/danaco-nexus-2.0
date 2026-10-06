@@ -1,6 +1,6 @@
 """Most do serwera MCP dla procesu CLI zamkniętego w piaskownicy.
 
-Serwer MCP (``nexus.mcp_server``) potrzebuje kodu Nexusa, środowiska Pythona i bazy
+Serwer MCP (``nexus_agent.tools.server``) potrzebuje kodu Nexusa, środowiska Pythona i bazy
 danych — czyli dokładnie tego, czego agent widzieć nie może. Dlatego nie uruchamia go CLI
 wewnątrz piaskownicy, tylko serwer na zewnątrz: w katalogu roboczym zadania powstaje
 gniazdo uniksowe, a w piaskownicy stoi kilkunastowierszowa przelotka w Node, która łączy
@@ -91,7 +91,7 @@ class MostMcp:
         proces = await asyncio.create_subprocess_exec(
             sys.executable,
             "-m",
-            "nexus.mcp_server",
+            "nexus_agent.tools.server",
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=None,

@@ -23,13 +23,13 @@ from pathlib import Path
 
 import pytest
 
-from nexus.agent import piaskownica
-from nexus.agent.runner import piaskownica_wlaczona
-from nexus.config import Settings
+from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox.policy import sandbox_active
+from nexus_agent.config import Settings
 
 WYMAGANA = os.environ.get("NEXUS_WYMAGAJ_PIASKOWNICY", "") == "1"
 
-pytestmark = pytest.mark.skipif(not WYMAGANA and not piaskownica.dostepna(), reason="bwrap niedostępny")
+pytestmark = pytest.mark.skipif(not WYMAGANA and not bwrap.dostepna(), reason="bwrap niedostępny")
 
 
 @pytest.fixture(autouse=True)
@@ -39,7 +39,7 @@ def _piaskownica_wymagana() -> None:
     Błąd w przygotowaniu testu, a nie przy imporcie modułu: błąd zbierania testów przerwałby
     cały przebieg pytest i ukrył wyniki pozostałych plików.
     """
-    if WYMAGANA and not piaskownica.dostepna():
+    if WYMAGANA and not bwrap.dostepna():
         pytest.fail(
             "NEXUS_WYMAGAJ_PIASKOWNICY=1, a bwrap nie działa na tym serwerze — agent kont klientów "
             "odmawia pracy. Sprawdź pakiet bubblewrap i sysctl "
@@ -53,8 +53,8 @@ KOD_NEXUSA = Path(__file__).resolve().parents[1] / "nexus" / "agent" / "runner.p
 
 def w_piaskownicy(polecenie: str, projekt: Path) -> str:
     """Uruchamia polecenie powłoki w piaskownicy z jednym katalogiem do zapisu."""
-    args = piaskownica.polecenie(
-        piaskownica.znajdz_bwrap(),
+    args = bwrap.polecenie(
+        bwrap.znajdz_bwrap(),
         ["/usr/bin/sh", "-c", polecenie],
         cwd=projekt,
         zapis=(projekt,),
@@ -85,12 +85,12 @@ def test_pozostale_projekty_serwera_sa_niewidoczne(tmp_path: Path) -> None:
     widoczne jako puste katalogi. Liczy się to, że nic poza wskazanym katalogiem nie ma
     zawartości — i to sprawdza ten test.
     """
-    if not piaskownica.TOOLCHAIN.is_dir():
+    if not bwrap.TOOLCHAIN.is_dir():
         pytest.skip("brak łańcucha narzędzi serwera")
-    korzen = piaskownica.TOOLCHAIN.parent
+    korzen = bwrap.TOOLCHAIN.parent
     widoczne = set(w_piaskownicy(f"ls -A {korzen} 2>&1", tmp_path).split())
-    na_dysku = {p.name for p in korzen.iterdir()} - {piaskownica.TOOLCHAIN.name}
-    assert piaskownica.TOOLCHAIN.name in widoczne, f"piaskownica nie pokazała korzenia: {widoczne}"
+    na_dysku = {p.name for p in korzen.iterdir()} - {bwrap.TOOLCHAIN.name}
+    assert bwrap.TOOLCHAIN.name in widoczne, f"piaskownica nie pokazała korzenia: {widoczne}"
     assert na_dysku, "test nie ma sensu, gdy obok łańcucha narzędzi nic nie leży"
     # Katalog roboczy leży czasem pod korzeniem (bramka z sesji agenta ustawia TMPDIR w .tmp
     # projektu): wtedy jego człony są widoczne, ale tylko jako droga — bez zawartości.
@@ -145,18 +145,18 @@ def test_petla_zwrotna_serwera_jest_poza_zasiegiem(tmp_path: Path) -> None:
 
 def test_przez_posrednika_tez_nie_ma_drogi_do_uslug_serwera(tmp_path: Path, monkeypatch) -> None:
     """Łącze pośrednika daje internet, ale pętli zwrotnej serwera nie — nawet na dozwolonym porcie."""
-    from nexus.agent import posrednik_sieci
+    from nexus_agent.sandbox import network_proxy
 
     with _nasluch() as port:
-        monkeypatch.setattr(posrednik_sieci, "porty_dozwolone", lambda: frozenset({80, 443, port}))
+        monkeypatch.setattr(network_proxy, "porty_dozwolone", lambda: frozenset({80, 443, port}))
         skrypt = (
             f"{_proba(port)}; echo $HTTPS_PROXY; "
             "exec 3<>/dev/tcp/127.0.0.1/3128; "
             f"printf 'CONNECT 127.0.0.1:{port} HTTP/1.1\\r\\n\\r\\n' >&3; head -c 12 <&3; echo"
         )
-        with posrednik_sieci.Lacze() as lacze:
-            args = piaskownica.polecenie(
-                piaskownica.znajdz_bwrap(),
+        with network_proxy.Lacze() as lacze:
+            args = bwrap.polecenie(
+                bwrap.znajdz_bwrap(),
                 ["/usr/bin/bash", "-c", skrypt],
                 cwd=tmp_path,
                 zapis=(tmp_path,),
@@ -168,7 +168,7 @@ def test_przez_posrednika_tez_nie_ma_drogi_do_uslug_serwera(tmp_path: Path, monk
 
 
 def test_ustawienie_wylacza_piaskownice() -> None:
-    assert piaskownica_wlaczona(Settings(agent_piaskownica=False)) is False
+    assert sandbox_active(Settings(sandbox_enabled=False)) is False
 
 
 # --- środowisko procesu ------------------------------------------------------------------
@@ -196,7 +196,7 @@ def test_srodowisko_serwera_nie_wchodzi_do_piaskownicy(tmp_path: Path, monkeypat
 def test_wykaz_zmiennych_buduje_srodowisko_od_zera(monkeypatch) -> None:
     """Wykaz jest dodający, nie odejmujący — nowa zmienna nie przecieka sama z siebie."""
     monkeypatch.setenv("NEXUS_NOWA_ZMIENNA", "cokolwiek")
-    czyste = piaskownica.srodowisko(dom="/tmp/dom")
+    czyste = bwrap.srodowisko(dom="/tmp/dom")
     assert "NEXUS_NOWA_ZMIENNA" not in czyste
     assert czyste["HOME"] == "/tmp/dom" and czyste["TMPDIR"] == "/tmp/dom"
     assert czyste["PATH"]
@@ -204,7 +204,7 @@ def test_wykaz_zmiennych_buduje_srodowisko_od_zera(monkeypatch) -> None:
 
 def test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli() -> None:
     """Proces CLI dostaje swoje zmienne; konfiguracja Nexusa zostaje po stronie serwera."""
-    from nexus.agent.runner import srodowisko_cli
+    from nexus_agent.engine.runner import srodowisko_cli
 
     czyste = srodowisko_cli(
         {
@@ -285,10 +285,10 @@ def _sprawdz_wglad(wyjscie: str, *zamontowane: Path) -> None:
 
 def test_z_etc_danaco_montowany_jest_tylko_katalog_kluczy_api(tmp_path: Path) -> None:
     """Z ``/etc/danaco`` do piaskownicy wchodzi wyłącznie ``klucze`` — tylko do odczytu."""
-    z_danaco = [wpis for wpis in piaskownica.ETC_DOZWOLONE if wpis.split("/")[0] == "danaco"]
+    z_danaco = [wpis for wpis in bwrap.ETC_DOZWOLONE if wpis.split("/")[0] == "danaco"]
     assert z_danaco == ["danaco/klucze"]
-    args = piaskownica.polecenie(
-        piaskownica.znajdz_bwrap(), ["/usr/bin/true"], cwd=tmp_path, zapis=(tmp_path,)
+    args = bwrap.polecenie(
+        bwrap.znajdz_bwrap(), ["/usr/bin/true"], cwd=tmp_path, zapis=(tmp_path,)
     )
     etc_danaco = {arg for arg in args if arg == "/etc/danaco" or arg.startswith("/etc/danaco/")}
     if not KLUCZE_API.is_dir():
@@ -315,8 +315,8 @@ def test_z_etc_danaco_montowany_jest_tylko_katalog_kluczy_api(tmp_path: Path) ->
 
 
 def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
-    """Proces CLI agenta: ta sama piaskownica, którą buduje ``_run_cli``."""
-    from nexus.agent.runner import cli_environment, cli_w_piaskownicy, katalog_cli
+    """Proces CLI agenta: ta sama bwrap, którą buduje ``_run_cli``."""
+    from nexus_agent.engine.runner import cli_environment, cli_w_piaskownicy, katalog_cli
 
     monkeypatch.setenv(*ZMIENNA_SERWERA)
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
@@ -352,7 +352,7 @@ def test_z_piaskownicy_cli_widac_z_uslug_tylko_katalog_wersji_cli(tmp_path: Path
     Rodzeństwo (inna wersja, skrypty aktualizacji, wtyczki, ``bin``) i pozostałe usługi
     (PostgreSQL, Qdrant, Caddy…) nie istnieją; sam katalog wersji jest tylko do odczytu.
     """
-    from nexus.agent.runner import cli_environment, cli_w_piaskownicy, katalog_cli
+    from nexus_agent.engine.runner import cli_environment, cli_w_piaskownicy, katalog_cli
 
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
     katalog = katalog_cli(settings)
@@ -393,14 +393,14 @@ def test_z_piaskownicy_cli_widac_z_uslug_tylko_katalog_wersji_cli(tmp_path: Path
 
 
 def test_z_terminala_kod_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
-    """Terminal modułu Kod: polecenie i środowisko z ``_w_piaskownicy``."""
-    from nexus.api.modules.kod import _w_piaskownicy
+    """Terminal modułu Kod: polecenie i środowisko z ``project_sandbox_command``."""
+    from nexus_agent.sandbox.project_command import project_sandbox_command
 
     monkeypatch.setenv(*ZMIENNA_SERWERA)
-    settings = Settings(data_dir=tmp_path / "dane", piaskownica_siec="host")
+    settings = Settings(data_dir=tmp_path / "dane", sandbox_network="host")
     projekt = tmp_path / "projekt"
     projekt.mkdir()
-    polecenie, srodowisko, lacze = _w_piaskownicy(settings, projekt, ["/usr/bin/bash", "-c", SKRYPT_WGLADU])
+    polecenie, srodowisko, lacze = project_sandbox_command(settings, projekt, ["/usr/bin/bash", "-c", SKRYPT_WGLADU])
     assert lacze is None
     wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
     _sprawdz_wglad(wynik.stdout + wynik.stderr, projekt, settings.work_dir)
@@ -408,7 +408,7 @@ def test_z_terminala_kod_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
 
 def test_z_run_program_nie_widac_systemu(harness, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """``run_program``: prawdziwe narzędzie, z pośrednikiem sieci jak w rozmowie."""
-    from nexus.tools.base import registry
+    from nexus_agent.tools.base import registry
 
     monkeypatch.setenv(*ZMIENNA_SERWERA)
     narzedzie = registry.get("run_program")
@@ -445,7 +445,7 @@ def test_polecenie_agenta_nie_dosiega_tokenu(tmp_path: Path) -> None:
     ``bwrap`` jako procesu 1) i profil CLI (w środku pusty tmpfs). Twardy limit zrzutu pamięci jest 0,
     a ``ptrace`` rodzica blokuje Yama (``ptrace_scope`` ≥ 1).
     """
-    from nexus.agent.runner import cli_environment, cli_w_piaskownicy
+    from nexus_agent.engine.runner import cli_environment, cli_w_piaskownicy
 
     scope = Path("/proc/sys/kernel/yama/ptrace_scope")
     assert scope.is_file() and int(scope.read_text()) >= 1, (
@@ -508,7 +508,7 @@ def test_profil_cli_pokazuje_tylko_sesje_tego_konta(tmp_path: Path, monkeypatch)
     """
     import uuid
 
-    from nexus.agent.runner import cli_environment, cli_w_piaskownicy, katalog_sesji_konta, klucz_konta
+    from nexus_agent.engine.runner import cli_environment, cli_w_piaskownicy, katalog_sesji_konta, klucz_konta
 
     # Profil ze ścieżką względną (domyślna ``dane/claude-profil``) też trafia do tmpfs, nie do projektu.
     monkeypatch.chdir(tmp_path)
@@ -592,8 +592,8 @@ def test_piaskownica_maskuje_sekrety_programow(tmp_path: Path, monkeypatch: pyte
     lancuch, projekt = tmp_path / "programy", tmp_path / "projekt"
     projekt.mkdir()
     pliki = _lancuch_z_sekretami(lancuch)
-    monkeypatch.setattr(piaskownica, "TOOLCHAIN", lancuch)
-    piaskownica.zapomnij_sekrety()
+    monkeypatch.setattr(bwrap, "TOOLCHAIN", lancuch)
+    bwrap.zapomnij_sekrety()
     try:
         skrypt = "; ".join(f"printf '%s %s\\n' {sciezka} $(wc -c < {lancuch / sciezka})" for sciezka in pliki)
         rozmiary = dict(linia.split() for linia in w_piaskownicy(skrypt, projekt).splitlines())
@@ -609,10 +609,10 @@ def test_piaskownica_maskuje_sekrety_programow(tmp_path: Path, monkeypatch: pyte
         assert w_piaskownicy(f"wc -c < {lancuch}/web/sklep/program/link.env", projekt).strip() == "0"
 
         # Przełącznik wyłącza maskowanie (wyjście awaryjne, gdy wzorzec zabrał plik programowi).
-        monkeypatch.setattr(piaskownica, "maskowanie_wlaczone", lambda: False)
+        monkeypatch.setattr(bwrap, "maskowanie_wlaczone", lambda: False)
         assert w_piaskownicy(f"cat {lancuch}/web/sklep/program/.env", projekt).strip() == "APP_SECRET=tajne"
     finally:
-        piaskownica.zapomnij_sekrety()
+        bwrap.zapomnij_sekrety()
 
 
 def test_lista_sekretow_zapamietana_i_odswiezana_w_tle(
@@ -624,23 +624,23 @@ def test_lista_sekretow_zapamietana_i_odswiezana_w_tle(
 
     lancuch = tmp_path / "programy"
     _lancuch_z_sekretami(lancuch)
-    piaskownica.zapomnij_sekrety()
+    bwrap.zapomnij_sekrety()
     try:
-        pierwsza = piaskownica.pliki_sekretow(lancuch)
+        pierwsza = bwrap.pliki_sekretow(lancuch)
         assert lancuch / "web" / "calcom" / "program" / "gh.env" in pierwsza
         nowy = lancuch / "web" / "nowy" / ".env"
         nowy.parent.mkdir(parents=True)
         nowy.write_text("HASLO=x\n", encoding="utf-8")
-        assert piaskownica.pliki_sekretow(lancuch) == pierwsza, "świeża lista z pamięci"
-        monkeypatch.setattr(piaskownica, "SEKRETY_WAZNOSC_S", 0.0)
-        assert piaskownica.pliki_sekretow(lancuch) == pierwsza, "przeterminowana — odświeżenie w tle"
+        assert bwrap.pliki_sekretow(lancuch) == pierwsza, "świeża lista z pamięci"
+        monkeypatch.setattr(bwrap, "SEKRETY_WAZNOSC_S", 0.0)
+        assert bwrap.pliki_sekretow(lancuch) == pierwsza, "przeterminowana — odświeżenie w tle"
         for _ in range(100):
-            if nowy in piaskownica.pliki_sekretow(lancuch):
+            if nowy in bwrap.pliki_sekretow(lancuch):
                 break
             time.sleep(0.05)
-        assert nowy in piaskownica.pliki_sekretow(lancuch)
+        assert nowy in bwrap.pliki_sekretow(lancuch)
     finally:
-        piaskownica.zapomnij_sekrety()
+        bwrap.zapomnij_sekrety()
 
 
 def test_pierwsze_przeszukanie_sekretow_raz_dla_rownoleglych_wywolan(
@@ -659,19 +659,19 @@ def test_pierwsze_przeszukanie_sekretow_raz_dla_rownoleglych_wywolan(
         time.sleep(0.2)
         return (korzen / "gh.env",)
 
-    monkeypatch.setattr(piaskownica, "_szukaj_sekretow", wolne_przeszukanie)
+    monkeypatch.setattr(bwrap, "_szukaj_sekretow", wolne_przeszukanie)
     # Świeży stan modułu na czas testu (monkeypatch przywraca poprzedni): przy zakleszczeniu sprzątanie
     # nie czeka na blokadę, którą trzyma zawieszony wątek.
-    monkeypatch.setattr(piaskownica, "_sekrety", {})
-    monkeypatch.setattr(piaskownica, "_sekrety_odswiezane", set())
-    monkeypatch.setattr(piaskownica, "_blokada_sekretow", threading.Lock())
-    monkeypatch.setattr(piaskownica, "_pierwsze_przeszukanie", threading.Lock())
+    monkeypatch.setattr(bwrap, "_sekrety", {})
+    monkeypatch.setattr(bwrap, "_sekrety_odswiezane", set())
+    monkeypatch.setattr(bwrap, "_blokada_sekretow", threading.Lock())
+    monkeypatch.setattr(bwrap, "_pierwsze_przeszukanie", threading.Lock())
     wyniki: list[tuple[Path, ...]] = []
     bledy: list[BaseException] = []
 
     def wywolaj() -> None:
         try:
-            wyniki.append(piaskownica.pliki_sekretow(lancuch))
+            wyniki.append(bwrap.pliki_sekretow(lancuch))
         except BaseException as blad:  # noqa: BLE001 - błąd z wątku ma wyjść w teście, nie zginąć
             bledy.append(blad)
 
@@ -699,14 +699,14 @@ def test_blad_przeszukania_nie_zostawia_pustej_listy(tmp_path: Path, monkeypatch
             raise PermissionError("katalog bez prawa odczytu")
         return (korzen / "a.env",)
 
-    monkeypatch.setattr(piaskownica, "_szukaj_sekretow", przeszukanie)
-    piaskownica.zapomnij_sekrety()
+    monkeypatch.setattr(bwrap, "_szukaj_sekretow", przeszukanie)
+    bwrap.zapomnij_sekrety()
     try:
         with pytest.raises(PermissionError):
-            piaskownica.pliki_sekretow(lancuch)
-        assert piaskownica.pliki_sekretow(lancuch) == (lancuch / "a.env",)
+            bwrap.pliki_sekretow(lancuch)
+        assert bwrap.pliki_sekretow(lancuch) == (lancuch / "a.env",)
     finally:
-        piaskownica.zapomnij_sekrety()
+        bwrap.zapomnij_sekrety()
 
 
 def test_plik_bez_prawa_sprawdzenia_nie_wywraca_przeszukania(tmp_path: Path) -> None:
@@ -723,7 +723,7 @@ def test_plik_bez_prawa_sprawdzenia_nie_wywraca_przeszukania(tmp_path: Path) -> 
     try:
         if os.geteuid() == 0:
             pytest.skip("root przechodzi przez każdy katalog")
-        lista = piaskownica._szukaj_sekretow(lancuch)
+        lista = bwrap._szukaj_sekretow(lancuch)
         assert lancuch / "web" / "calcom" / "program" / "gh.env" in lista
     finally:
         zamkniety.chmod(0o755)
@@ -739,15 +739,15 @@ def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
 
     lancuch = tmp_path / "programy"
     lancuch.mkdir()
-    monkeypatch.setattr(piaskownica, "TOOLCHAIN", lancuch)
-    monkeypatch.setattr(piaskownica, "maskowanie_wlaczone", lambda: True)
+    monkeypatch.setattr(bwrap, "TOOLCHAIN", lancuch)
+    monkeypatch.setattr(bwrap, "maskowanie_wlaczone", lambda: True)
 
     def wolne(_korzen: Path) -> tuple[Path, ...]:
         time.sleep(0.5)
         return ()
 
-    monkeypatch.setattr(piaskownica, "_szukaj_sekretow", wolne)
-    piaskownica.zapomnij_sekrety()
+    monkeypatch.setattr(bwrap, "_szukaj_sekretow", wolne)
+    bwrap.zapomnij_sekrety()
 
     async def run() -> int:
         takty = 0
@@ -759,14 +759,14 @@ def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
                 takty += 1
 
         zadanie = asyncio.create_task(serce())
-        await piaskownica.przygotuj_sekrety()
+        await bwrap.przygotuj_sekrety()
         zadanie.cancel()
         return takty
 
     try:
         assert asyncio.run(run()) >= 5, "pętla zdarzeń stała w czasie przeszukania"
     finally:
-        piaskownica.zapomnij_sekrety()
+        bwrap.zapomnij_sekrety()
 
 
 @pytest.mark.skipif(
@@ -775,7 +775,7 @@ def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
 def test_programy_lancucha_dzialaja_z_maskowaniem(tmp_path: Path) -> None:
     """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,
     a plik ``tokenizer.json`` modelu i ``go.env`` zostają czytelne."""
-    piaskownica.zapomnij_sekrety()
+    bwrap.zapomnij_sekrety()
     tokenizer = next(Path("/danaco/programy/modele").glob("*/tokenizer.json"), None)
     polecenia = [
         "/danaco/programy/kod/go/go/bin/go version",
@@ -809,10 +809,10 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
         "STRIPE_API_KEY=sk_live_nie\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(piaskownica, "SRODOWISKO_SYSTEMU", system)
+    monkeypatch.setattr(bwrap, "SRODOWISKO_SYSTEMU", system)
     dom, pamiec = tmp_path / "dom", tmp_path / "pamiec"
 
-    zmienne = piaskownica.srodowisko_programow(dom, pamiec=pamiec)
+    zmienne = bwrap.srodowisko_programow(dom, pamiec=pamiec)
     assert zmienne["PATH"] == "/danaco/programy/bin:/usr/bin"
     assert zmienne["CARGO_HOME"] == str(dom / ".cargo")
     assert zmienne["GRADLE_USER_HOME"] == str(pamiec / "gradle")
@@ -825,23 +825,23 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     assert zmienne["JAVA_HOME"] == "/danaco/programy/kod/java/jdk-21"
     assert "STRIPE_API_KEY" not in zmienne
     # Bez pamięci konta (konto próbne) zależności zostają w katalogu uruchomienia.
-    bez_pamieci = piaskownica.srodowisko_programow(dom)
+    bez_pamieci = bwrap.srodowisko_programow(dom)
     assert bez_pamieci["GRADLE_USER_HOME"].startswith(f"{dom}/")
     assert all(not wartosc.startswith(str(pamiec)) for wartosc in bez_pamieci.values())
 
 
 def test_pamiec_budow_osobna_dla_konta_i_czyszczona_po_limicie(tmp_path: Path, monkeypatch) -> None:
-    jedno, drugie = (piaskownica.pamiec_budow(tmp_path, konto) for konto in ("konto-a", "konto-b"))
+    jedno, drugie = (bwrap.pamiec_budow(tmp_path, konto) for konto in ("konto-a", "konto-b"))
     assert jedno != drugie and jedno.parent == drugie.parent
     assert (jedno.stat().st_mode & 0o777) == 0o700
     (jedno / "gradle").mkdir()
     (jedno / "gradle" / "duzy.bin").write_bytes(b"x" * 4096)
     (jedno / "dowiazanie").symlink_to("/usr/bin")  # nie liczone, nie śledzone
     # W limicie albo przed upływem okna sprawdzania — pamięć zostaje.
-    monkeypatch.setattr(piaskownica, "PAMIEC_BUDOW_LIMIT_B", 1024)
-    assert (piaskownica.pamiec_budow(tmp_path, "konto-a") / "gradle" / "duzy.bin").is_file()
-    monkeypatch.setattr(piaskownica, "PAMIEC_BUDOW_SPRAWDZENIE_S", 0.0)
-    po_limicie = piaskownica.pamiec_budow(tmp_path, "konto-a")
+    monkeypatch.setattr(bwrap, "PAMIEC_BUDOW_LIMIT_B", 1024)
+    assert (bwrap.pamiec_budow(tmp_path, "konto-a") / "gradle" / "duzy.bin").is_file()
+    monkeypatch.setattr(bwrap, "PAMIEC_BUDOW_SPRAWDZENIE_S", 0.0)
+    po_limicie = bwrap.pamiec_budow(tmp_path, "konto-a")
     assert po_limicie == jedno and po_limicie.is_dir() and not (po_limicie / "gradle").exists()
     assert drugie.is_dir()
     assert Path("/usr/bin").is_dir()
@@ -851,16 +851,16 @@ def test_zapis_sdk_przekierowuje_bez_kopii_programu(tmp_path: Path) -> None:
     """Blokada Fluttera (podpięty pusty plik) i warstwy overlay nad wtyczką Gradle Fluttera
     i ``lighthouse/.tmp``: program dopisuje w swoim katalogu, zapis ląduje w katalogu zadania,
     źródła zostają tylko do odczytu, a program w łańcuchu się nie zmienia — bez kopii programu."""
-    blokada = piaskownica.ZAPIS_SDK[0][0]
-    wtyczka = piaskownica._WTYCZKA_GRADLE
-    lighthouse = piaskownica._LIGHTHOUSE_TMP
+    blokada = bwrap.ZAPIS_SDK[0][0]
+    wtyczka = bwrap._WTYCZKA_GRADLE
+    lighthouse = bwrap._LIGHTHOUSE_TMP
     if not (blokada.is_file() and wtyczka.is_dir() and lighthouse.is_dir()):
         pytest.skip("brak Fluttera i Lighthouse w łańcuchu narzędzi tej maszyny")
     katalog = tmp_path / "zadanie"
     katalog.mkdir()
-    miejsca = piaskownica.zapis_sdk(Path(tempfile.mkdtemp(dir=tmp_path)))
-    nakladki = {m.cel: m for m in miejsca if isinstance(m, piaskownica.Nakladka)}
-    pliki = [m for m in miejsca if not isinstance(m, piaskownica.Nakladka)]
+    miejsca = bwrap.zapis_sdk(Path(tempfile.mkdtemp(dir=tmp_path)))
+    nakladki = {m.cel: m for m in miejsca if isinstance(m, bwrap.Nakladka)}
+    pliki = [m for m in miejsca if not isinstance(m, bwrap.Nakladka)]
     assert [cel for _, cel in pliki] == [blokada]
     assert set(nakladki) == {wtyczka, lighthouse}
     # Nic nie jest kopiowane: blokada pusta, warstwy puste.
@@ -868,8 +868,8 @@ def test_zapis_sdk_przekierowuje_bez_kopii_programu(tmp_path: Path) -> None:
     assert all(not any(n.gora.iterdir()) and not any(n.praca.iterdir()) for n in nakladki.values())
     przed = sorted(p.name for p in wtyczka.iterdir())
     przed_lh = sorted(p.name for p in lighthouse.iterdir())
-    args = piaskownica.polecenie(
-        piaskownica.znajdz_bwrap(),
+    args = bwrap.polecenie(
+        bwrap.znajdz_bwrap(),
         [
             "/usr/bin/sh",
             "-c",
@@ -894,7 +894,7 @@ def test_zapis_sdk_przekierowuje_bez_kopii_programu(tmp_path: Path) -> None:
     assert (nakladki[lighthouse].gora / "raport.json").read_text() == "raport\n"
     # Katalog roboczy overlay (jądro zakłada w nim ``work`` z prawami 000) też da się usunąć.
     zadanie = next(iter(nakladki.values())).gora.parent.parent
-    piaskownica.usun_drzewo(zadanie)
+    bwrap.usun_drzewo(zadanie)
     assert not zadanie.exists()
 
 
@@ -902,29 +902,29 @@ def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:
     """Chrome działa z nakładki (bez własnej piaskownicy), gpg-agent ma katalog gniazd,
     a pamięci kont serwera w /danaco/cache są puste."""
     dom = tmp_path / "dom"
-    zmienne = piaskownica.nakladka_chrome(dom / ".bin")
+    zmienne = bwrap.nakladka_chrome(dom / ".bin")
     if not zmienne:
         pytest.skip("brak Chrome na tej maszynie")
-    assert {zmienne[nazwa] for nazwa in piaskownica.ZMIENNE_CHROME} == {str(dom / ".bin" / "chrome")}
+    assert {zmienne[nazwa] for nazwa in bwrap.ZMIENNE_CHROME} == {str(dom / ".bin" / "chrome")}
     skrypt = (
         '"$CHROME_PATH" --headless=new --dump-dom "data:text/html,<p>strona-ok</p>" 2>/dev/null; '
         'test -d "/run/user/$(id -u)" && echo GNIAZDA; '
-        f"echo KONTA; ls -A {piaskownica.PAMIEC_KONT}"
+        f"echo KONTA; ls -A {bwrap.PAMIEC_KONT}"
     )
-    args = piaskownica.polecenie(
-        piaskownica.znajdz_bwrap(),
+    args = bwrap.polecenie(
+        bwrap.znajdz_bwrap(),
         ["/usr/bin/sh", "-c", skrypt],
         cwd=tmp_path,
         zapis=(tmp_path,),
-        odczyt=(piaskownica.PAMIEC_SERWERA,),
-        srodowisko_procesu=piaskownica.srodowisko({**zmienne, "HOME": str(dom)}),
+        odczyt=(bwrap.PAMIEC_SERWERA,),
+        srodowisko_procesu=bwrap.srodowisko({**zmienne, "HOME": str(dom)}),
     )
     wynik = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
     assert "strona-ok" in wynik.stdout and "GNIAZDA" in wynik.stdout, wynik.stdout + wynik.stderr
     # Widać najwyżej drogę do katalogu zadania, gdy test biegnie w pamięci konta (TMPDIR serwera).
     droga = (
-        {tmp_path.resolve().relative_to(piaskownica.PAMIEC_KONT).parts[0]}
-        if tmp_path.resolve().is_relative_to(piaskownica.PAMIEC_KONT)
+        {tmp_path.resolve().relative_to(bwrap.PAMIEC_KONT).parts[0]}
+        if tmp_path.resolve().is_relative_to(bwrap.PAMIEC_KONT)
         else set()
     )
     assert set(wynik.stdout.split("KONTA")[-1].split()) <= droga, "pamięci kont serwera mają być niewidoczne"
@@ -933,12 +933,12 @@ def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:
 def test_java_dostaje_przekaznik_sieci(tmp_path: Path) -> None:
     """Java nie czyta ``HTTPS_PROXY``: Maven dostaje przekaźnik w ``MAVEN_OPTS`` (transport
     ``wagon``), Gradle — w ``gradle.properties``, zakładanym bez podążania za dowiązaniami."""
-    from nexus.agent import posrednik_sieci
+    from nexus_agent.sandbox import network_proxy
 
-    lacze = posrednik_sieci.Lacze()
+    lacze = network_proxy.Lacze()
     try:
-        args = piaskownica.polecenie(
-            piaskownica.znajdz_bwrap(),
+        args = bwrap.polecenie(
+            bwrap.znajdz_bwrap(),
             ["/usr/bin/true"],
             cwd=tmp_path,
             zapis=(tmp_path,),
@@ -952,11 +952,11 @@ def test_java_dostaje_przekaznik_sieci(tmp_path: Path) -> None:
     assert "-Dmaven.resolver.transport=wagon" in maven
 
     gradle = tmp_path / "pamiec" / "gradle"
-    piaskownica.ustawienia_gradle(gradle)
+    bwrap.ustawienia_gradle(gradle)
     tresc = (gradle / "gradle.properties").read_text(encoding="utf-8")
     assert "systemProp.https.proxyHost=127.0.0.1" in tresc and "systemProp.https.proxyPort=3128" in tresc
     (gradle / "gradle.properties").write_text("org.gradle.jvmargs=-Xmx1g\n", encoding="utf-8")
-    piaskownica.ustawienia_gradle(gradle)  # plik użytkownika zostaje
+    bwrap.ustawienia_gradle(gradle)  # plik użytkownika zostaje
     assert (gradle / "gradle.properties").read_text(encoding="utf-8") == "org.gradle.jvmargs=-Xmx1g\n"
     # Dowiązanie podłożone w miejscu katalogu (albo pliku) nie kieruje zapisu poza pamięć.
     cel = tmp_path / "poza"
@@ -964,9 +964,9 @@ def test_java_dostaje_przekaznik_sieci(tmp_path: Path) -> None:
     podlozony = tmp_path / "inna" / "gradle"
     podlozony.parent.mkdir()
     podlozony.symlink_to(cel)
-    piaskownica.ustawienia_gradle(podlozony)
+    bwrap.ustawienia_gradle(podlozony)
     assert not (cel / "gradle.properties").exists()
     (gradle / "gradle.properties").unlink()
     (gradle / "gradle.properties").symlink_to(cel / "plik")
-    piaskownica.ustawienia_gradle(gradle)
+    bwrap.ustawienia_gradle(gradle)
     assert not (cel / "plik").exists()

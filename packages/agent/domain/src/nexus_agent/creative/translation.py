@@ -217,12 +217,12 @@ class ClaudeTranslator:
         self.source = check_language(source, allow_auto=True)
         self.style = style if style in STYLES else "neutralny"
         self.glossary = glossary
-        self.runner = runner or _default_runner(settings.tworczy_translate_timeout_s)
+        self.runner = runner or _default_runner(settings.translate_timeout_s)
         self.progress = progress
         self.detected = ""
 
     def command(self, prompt: str) -> list[str]:
-        from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW
+        from nexus_agent.engine.runner import BEZ_USTAWIEN_Z_PLIKOW
 
         settings = self.settings
         return [
@@ -232,7 +232,7 @@ class ClaudeTranslator:
             "--output-format",
             "json",
             "--model",
-            settings.tworczy_translate_model or settings.claude_model,
+            settings.translate_model or settings.claude_model,
             "--system-prompt",
             SYSTEM_PROMPT,
             "--tools",
@@ -245,7 +245,7 @@ class ClaudeTranslator:
         ]
 
     def _environment(self, run_dir: Path) -> dict[str, str]:
-        from nexus.agent.runner import cli_environment
+        from nexus_agent.engine.runner import cli_environment
 
         return cli_environment(self.settings, run_dir)
 
@@ -261,7 +261,7 @@ class ClaudeTranslator:
 
     def __call__(self, texts: list[str]) -> list[str]:
         return translate_segments(
-            texts, self.translate_batch, self.settings.tworczy_translate_batch_chars, self.progress
+            texts, self.translate_batch, self.settings.translate_batch_chars, self.progress
         )
 
 

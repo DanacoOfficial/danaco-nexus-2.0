@@ -20,10 +20,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import render_text_image, write_image
 from sqlalchemy import delete, select, update
 
-from nexus.agent.runner import (
+from nexus_agent.engine.runner import (
     ALLOWED_TOOLS,
     RATE_LIMIT_KEY,
     AgentRunner,
@@ -33,8 +32,8 @@ from nexus.agent.runner import (
     strip_images,
     tool_display_name,
 )
-from nexus.config import Settings
-from nexus.db import (
+from nexus_agent.config import Settings
+from nexus_agent.db import (
     ADMIN_OWNER,
     Conversation,
     Database,
@@ -46,108 +45,22 @@ from nexus.db import (
     ToolCall,
     utcnow,
 )
-from nexus.platnosci import kredyty
-from nexus.platnosci.kredyty import RuchKredytow
-from nexus.storage import FileStorage
-from nexus.tools import registry
-from nexus.worker import Worker, recover_stale_runs, zwolnij_sesje_bez_kredytow
+from nexus_agent.storage import FileStorage
+from nexus_agent.tools import registry
+import nexus_agent
+from nexus_agent.account_services import AccountServices, ConfiguredPlanPolicy
+from nexus_agent.execution.credit_cleanup import release_sessions_without_credits
+from nexus_agent.execution.queue_claim import recover_stale_runs
+from nexus_agent.execution.worker import Worker
+from support.credit_ledger import InMemoryCreditLedger
+from support.run_setup import add_run, calls, events, prepare
+from support.scans import render_text_image, write_image
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
 
-FAKE_CLAUDE = Path(__file__).with_name("fake_claude.py")
 
-
-def make_fake_cli(directory: Path) -> Path:
-    """Plik wykonywalny ``claude`` uruchamiający atrapę interpreterem testów."""
-    script = directory / "claude"
-    script.write_text(f"#!/bin/sh\nexec '{sys.executable}' '{FAKE_CLAUDE}' \"$@\"\n", encoding="utf-8")
-    script.chmod(script.stat().st_mode | stat.S_IXUSR)
-    return script
-
-
-async def prepare(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scenario: str = "tool", database_url: str | None = None
-) -> tuple[Settings, Database, uuid.UUID, uuid.UUID, str, Path]:
-    data_dir = tmp_path / "data"
-    url = database_url or f"sqlite+aiosqlite:///{(tmp_path / 'agent.db').as_posix()}"
-    profile = tmp_path / "profil" / "claude"
-    profile.mkdir(parents=True)
-    (profile / "oauth-token").write_text("token-testowy\n", encoding="utf-8")
-    log = tmp_path / "claude-calls.jsonl"
-    # Serwer MCP (proces potomny atrapy CLI) czyta konfigurację ze środowiska.
-    monkeypatch.setenv("NEXUS_DATABASE_URL", url)
-    monkeypatch.setenv("NEXUS_DATA_DIR", str(data_dir))
-    monkeypatch.setenv("FAKE_CLAUDE_SCENARIO", scenario)
-    monkeypatch.setenv("FAKE_CLAUDE_LOG", str(log))
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "nie-powinien-trafic-do-cli")
-    settings = Settings(
-        data_dir=data_dir,
-        database_url=url,
-        claude_bin=str(make_fake_cli(tmp_path)),
-        claude_profile_dir=profile,
-        run_timeout_minutes=5,
-        # Tu sprawdzamy przebieg agenta, a nie piaskownicę: atrapa CLI jest skryptem
-        # w katalogu tymczasowym i pisze obok siebie dziennik wywołań, więc w zamkniętej
-        # przestrzeni montowań nie miałaby jak działać. Piaskownicę sprawdza
-        # `test_piaskownica.py`, a jej wpięcie w polecenie — `test_polecenie_cli_*` niżej.
-        agent_piaskownica=False,
-    )
-    database = Database(url)
-    await database.create_schema()
-    storage = FileStorage(settings.files_dir)
-    image_path = write_image(tmp_path / "skan.jpg", render_text_image(dpi=60))
-    with image_path.open("rb") as handle:
-        file_id, relative, size, digest = storage.save_stream(handle, "skan.jpg", 10**8)
-    conversation = Conversation(id=uuid.uuid4())
-    async with database.session() as session:
-        session.add(conversation)
-        await session.flush()
-        session.add(
-            StoredFile(
-                id=file_id,
-                conversation_id=conversation.id,
-                origin="upload",
-                name="skan.jpg",
-                mime="image/jpeg",
-                size=size,
-                sha256=digest,
-                storage_path=relative,
-            )
-        )
-    run_id = await add_run(database, conversation.id, f"Zamień na PNG\nfile_id: {file_id}")
-    return settings, database, conversation.id, run_id, str(file_id), log
-
-
-async def add_run(database: Database, conversation_id: uuid.UUID, text: str) -> uuid.UUID:
-    run = Run(conversation_id=conversation_id)
-    async with database.session() as session:
-        session.add(run)
-        await session.flush()
-        session.add(
-            Message(
-                conversation_id=conversation_id,
-                run_id=run.id,
-                role="user",
-                kind="user",
-                content=[{"type": "text", "text": text}],
-                meta={"text": text},
-            )
-        )
-    return run.id
-
-
-def calls(log: Path) -> list[dict]:
-    return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
-
-
-async def events(database: Database, run_id: uuid.UUID) -> list[RunEvent]:
-    async with database.session() as session:
-        return list(
-            (
-                await session.scalars(select(RunEvent).where(RunEvent.run_id == run_id).order_by(RunEvent.id))
-            ).all()
-        )
-
+def metered(settings: Settings, ledger: InMemoryCreditLedger) -> AccountServices:
+    return AccountServices(credits=ledger, plans=ConfiguredPlanPolicy(settings))
 
 async def test_cli_run_with_mcp_tool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, conversation_id, run_id, file_id, log = await prepare(tmp_path, monkeypatch)
@@ -320,8 +233,9 @@ async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(
         tmp_path, monkeypatch, "zuzycie"
     )
-    await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
-    task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
+    ledger = InMemoryCreditLedger()
+    ledger.grant(ADMIN_OWNER, 1_000)
+    task = asyncio.create_task(AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id))
     for _ in range(100):
         if log.exists():
             break
@@ -330,12 +244,8 @@ async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
     async with database.session() as session:
         await session.execute(update(Run).where(Run.id == run_id).values(cancel_requested=True))
     await asyncio.wait_for(task, 30)
-    async with database.session() as session:
-        zmiany = (
-            await session.scalars(select(RuchKredytow.zmiana).where(RuchKredytow.run_id == run_id))
-        ).all()
     # 80 tys. żetonów wejścia to 80 kredytów, 4 tys. wyjścia — 20.
-    assert list(zmiany) == [-100]
+    assert ledger.spent_by_run(run_id) == [-100]
 
 
 async def test_przebieg_zatrzymany_gdy_koncza_sie_kredyty(
@@ -345,14 +255,15 @@ async def test_przebieg_zatrzymany_gdy_koncza_sie_kredyty(
         tmp_path, monkeypatch, "zuzycie"
     )
     settings = settings.model_copy(update={"run_check_s": 0.2})
-    await kredyty.przydziel(database, ADMIN_OWNER, 50, "test")
-    await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
+    ledger = InMemoryCreditLedger()
+    ledger.grant(ADMIN_OWNER, 50)
+    await asyncio.wait_for(AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id), 30)
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "failed" and run.powod_konca == "kredyty"
     assert "Skończyły się kredyty" in run.error and "24 h" in run.error
     # Koszt (100) przekroczył saldo (50): schodzi tyle, ile było — konto nie ma długu.
-    assert (await kredyty.stan(database, ADMIN_OWNER)).saldo == 0
+    assert await ledger.balance(ADMIN_OWNER) == 0
 
 
 async def test_bezczynny_agent_zatrzymany_razem_z_procesami(
@@ -362,8 +273,9 @@ async def test_bezczynny_agent_zatrzymany_razem_z_procesami(
         tmp_path, monkeypatch, "hang"
     )
     settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 1})
-    await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
-    await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
+    ledger = InMemoryCreditLedger()
+    ledger.grant(ADMIN_OWNER, 1_000)
+    await asyncio.wait_for(AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id), 30)
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "failed" and run.powod_konca == "bezczynnosc"
@@ -378,8 +290,9 @@ async def test_bezczynnosc_po_wyniku_konczy_prace_w_tle_bez_bledu(
         tmp_path, monkeypatch, "tlo"
     )
     settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 1})
-    await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
-    await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
+    ledger = InMemoryCreditLedger()
+    ledger.grant(ADMIN_OWNER, 1_000)
+    await asyncio.wait_for(AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id), 30)
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "done" and run.powod_konca == "bezczynnosc"
@@ -417,13 +330,14 @@ async def test_stan_pracy_skasowany_po_dobie_bez_doladowania(
     doladowana = await zatrzymana(ADMIN_OWNER, "s-dol", 25)
     swieza = await zatrzymana(uuid.uuid4(), "s-swieza", 2)
     kontynuowana = await zatrzymana(uuid.uuid4(), "s-dalej", 25)
-    await kredyty.przydziel(database, ADMIN_OWNER, 100, "test")
+    ledger = InMemoryCreditLedger()
+    ledger.grant(ADMIN_OWNER, 100)
     async with database.session() as session:
         # Nowa wiadomość po zatrzymaniu: użytkownik doładował konto i pracuje dalej.
         rozmowa_dalej = await session.scalar(select(Run.conversation_id).where(Run.id == kontynuowana))
         session.add(Run(conversation_id=rozmowa_dalej, status="done", created_at=teraz))
 
-    assert await zwolnij_sesje_bez_kredytow(settings, database) == 1
+    assert await release_sessions_without_credits(settings, database, ledger) == 1
     katalog = settings.claude_profile_dir / "projects" / "p"
     assert not (katalog / "s-bez.jsonl").exists() and not (katalog / "s-bez").exists()
     assert all((katalog / f"{sesja}.jsonl").exists() for sesja in ("s-dol", "s-swieza", "s-dalej"))
@@ -553,7 +467,7 @@ async def test_subagents_become_nested_events(tmp_path: Path, monkeypatch: pytes
 
 async def test_code_mode_runs_in_project_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
-    project = settings.kod_dir / "sklep"
+    project = settings.code_dir / "sklep"
     project.mkdir(parents=True)
     async with database.session() as session:
         await session.execute(
@@ -568,7 +482,7 @@ async def test_code_mode_runs_in_project_directory(tmp_path: Path, monkeypatch: 
     (invocation,) = calls(log)
     args = invocation["args"]
     assert Path(invocation["cwd"]).resolve() == project.resolve()
-    assert invocation["git_author"] == settings.kod_git_name
+    assert invocation["git_author"] == settings.code_git_name
     assert args[args.index("--permission-mode") + 1] == "acceptEdits"
     assert "--add-dir" not in args
     assert "sesja programistyczna" in invocation["pliki"]["--append-system-prompt-file"]
@@ -588,7 +502,7 @@ async def test_code_mode_refuses_project_of_another_account(
 ) -> None:
     """Rozmowa konta klienta nie uruchomi agenta w projekcie właściciela instalacji."""
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
-    (settings.kod_dir / "sklep").mkdir(parents=True)
+    (settings.code_dir / "sklep").mkdir(parents=True)
     async with database.session() as session:
         await session.execute(
             update(Conversation)
@@ -765,14 +679,14 @@ async def test_limit_czasu_liczony_od_pierwszego_startu(
 
 def test_polecenie_cli_jest_owiniete_w_piaskownice(tmp_path: Path) -> None:
     """Domyślnie proces CLI startuje w zamkniętej przestrzeni montowań, nie wprost."""
-    from nexus.agent import piaskownica
+    from nexus_agent.sandbox import bwrap
 
-    if not piaskownica.dostepna():
+    if not bwrap.dostepna():
         pytest.skip("bwrap niedostępny")
     projekt = tmp_path / "projekt"
     projekt.mkdir()
-    owiniete = piaskownica.polecenie(
-        piaskownica.znajdz_bwrap(), ["claude", "-p"], cwd=projekt, zapis=(projekt,)
+    owiniete = bwrap.polecenie(
+        bwrap.znajdz_bwrap(), ["claude", "-p"], cwd=projekt, zapis=(projekt,)
     )
     assert owiniete[0].endswith("bwrap")
     assert owiniete[-2:] == ["claude", "-p"]
@@ -782,20 +696,21 @@ def test_polecenie_cli_jest_owiniete_w_piaskownice(tmp_path: Path) -> None:
 
 def test_piaskownica_domyslnie_bez_sieci_hosta(tmp_path: Path) -> None:
     """KR-2: bez ``--share-net`` pętla zwrotna serwera (API, Qdrant, chmura) jest poza zasięgiem."""
-    from nexus.agent import piaskownica
+    from nexus_agent.sandbox import bwrap
 
-    domyslne = piaskownica.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,))
+    domyslne = bwrap.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,))
     assert "--unshare-all" in domyslne and "--share-net" not in domyslne
-    awaryjne = piaskownica.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,), siec=True)
+    awaryjne = bwrap.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,), siec=True)
     assert "--share-net" in awaryjne
 
 
 def test_lacze_daje_procesowi_posrednika_zamiast_sieci_hosta(tmp_path: Path) -> None:
     """Jedna droga dla CLI, terminala Kod i run_program: katalog łącza, zmienne proxy, przekaźnik."""
-    from nexus.agent import piaskownica, posrednik_sieci
+    from nexus_agent.sandbox import bwrap
+    from nexus_agent.sandbox import network_proxy
 
-    with posrednik_sieci.Lacze() as lacze:
-        owiniete = piaskownica.polecenie(
+    with network_proxy.Lacze() as lacze:
+        owiniete = bwrap.polecenie(
             "bwrap",
             ["claude", "-p"],
             cwd=tmp_path,
@@ -804,7 +719,7 @@ def test_lacze_daje_procesowi_posrednika_zamiast_sieci_hosta(tmp_path: Path) -> 
             posrednik=lacze,
         )
         with pytest.raises(ValueError, match="wykluczają"):
-            piaskownica.polecenie(
+            bwrap.polecenie(
                 "bwrap", ["true"], cwd=tmp_path, zapis=(tmp_path,), siec=True, posrednik=lacze
             )
     assert "--share-net" not in owiniete
@@ -814,28 +729,28 @@ def test_lacze_daje_procesowi_posrednika_zamiast_sieci_hosta(tmp_path: Path) -> 
     assert str(lacze.katalog) in owiniete, "katalog z gniazdem pośrednika zamontowany do zapisu"
     # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
     koniec = owiniete[owiniete.index("--") + 1 :]
-    if koniec[0] == piaskownica.PRLIMIT:
+    if koniec[0] == bwrap.PRLIMIT:
         # Twardy limit zrzutu pamięci obejmuje przekaźnik i program.
         assert koniec[1:3] == ["--core=0:0", "--"]
         koniec = koniec[3:]
-    assert koniec[0] == posrednik_sieci.POWLOKA and "przekaznik.py" in koniec[2]
+    assert koniec[0] == network_proxy.POWLOKA and "przekaznik.py" in koniec[2]
     assert koniec[-2:] == ["claude", "-p"]
 
 
 def test_siec_hosta_tylko_na_wyrazne_zadanie() -> None:
-    """``NEXUS_PIASKOWNICA_SIEC=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
-    from nexus.agent.runner import siec_hosta
+    """``NEXUS_SANDBOX_NETWORK=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
+    from nexus_agent.sandbox.policy import host_network_enabled
 
-    assert siec_hosta(Settings()) is False
-    assert siec_hosta(Settings(piaskownica_siec=" Host ")) is True
-    assert siec_hosta(Settings(piaskownica_siec="hosta")) is False
+    assert host_network_enabled(Settings()) is False
+    assert host_network_enabled(Settings(sandbox_network=" Host ")) is True
+    assert host_network_enabled(Settings(sandbox_network="hosta")) is False
 
 
 def test_ustawienie_wylacza_piaskownice_w_przebiegu() -> None:
     """Wyłącznik jest świadomą decyzją operatora, nie stanem domyślnym."""
-    from nexus.agent.runner import piaskownica_wlaczona
+    from nexus_agent.sandbox.policy import sandbox_active
 
-    assert piaskownica_wlaczona(Settings(agent_piaskownica=False)) is False
+    assert sandbox_active(Settings(sandbox_enabled=False)) is False
 
 
 # --- piaskownica zamknięta przy awarii ----------------------------------------------------
@@ -848,7 +763,7 @@ def bwrap_nie_dziala(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterato
     Sprawność ``bwrap`` jest zapamiętana w procesie, więc pamięć czyścimy przed testem i po nim,
     póki atrapa stoi jeszcze w ``PATH`` — inaczej jej wynik widziałyby kolejne testy.
     """
-    from nexus.agent import piaskownica
+    from nexus_agent.sandbox import bwrap
 
     katalog = tmp_path / "atrapa-bwrap"
     katalog.mkdir()
@@ -858,11 +773,11 @@ def bwrap_nie_dziala(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterato
     )
     atrapa.chmod(atrapa.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setenv("PATH", f"{katalog}{os.pathsep}{os.environ.get('PATH', os.defpath)}")
-    piaskownica.dostepna.cache_clear()
+    bwrap.dostepna.cache_clear()
     try:
         yield atrapa
     finally:
-        piaskownica.dostepna.cache_clear()
+        bwrap.dostepna.cache_clear()
 
 
 async def konto_klienta(database: Database, conversation_id: uuid.UUID) -> uuid.UUID:
@@ -884,26 +799,23 @@ async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
     widział kod Nexusa, cudze projekty i zapisy sesji wszystkich kont. Teraz zadanie kończy
     się czytelną odmową, zanim cokolwiek ruszy, i nie zdejmuje kredytów.
     """
-    from nexus.agent import piaskownica
-    from nexus.agent.runner import BrakPiaskownicy
-    from nexus.platnosci import kredyty
+    from nexus_agent.sandbox import bwrap
+    from nexus_agent.engine.runner import BrakPiaskownicy
 
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
-    settings = settings.model_copy(update={"agent_piaskownica": True})
-    assert piaskownica.znajdz_bwrap() == str(bwrap_nie_dziala)
-    assert piaskownica.dostepna() is False
+    settings = settings.model_copy(update={"sandbox_enabled": True})
+    assert bwrap.znajdz_bwrap() == str(bwrap_nie_dziala)
+    assert bwrap.dostepna() is False
     klient = await konto_klienta(database, conversation_id)
-    await kredyty.przydziel(database, klient, 10, "plan")
+    ledger = InMemoryCreditLedger()
+    ledger.grant(klient, 10)
 
-    await AgentRunner(settings, database).execute(run_id)
+    await AgentRunner(settings, database, services=metered(settings, ledger)).execute(run_id)
 
     odmowa = str(BrakPiaskownicy())
     async with database.session() as session:
         run = await session.get(Run, run_id)
         conversation = await session.get(Conversation, conversation_id)
-        ruchy = (
-            await session.scalars(select(kredyty.RuchKredytow).where(kredyty.RuchKredytow.run_id == run_id))
-        ).all()
     assert run is not None and run.status == "failed" and run.error == odmowa
     assert not log.exists(), "CLI konta klienta nie może wystartować bez piaskownicy"
     # Odmowa przed sesją CLI i katalogiem zadania: po zadaniu nic nie zostaje.
@@ -911,8 +823,8 @@ async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
     assert not (settings.work_dir / f"cli-{run_id}").exists()
     koniec = [event for event in await events(database, run_id) if event.type == "run.failed"]
     assert koniec and koniec[-1].data["error"] == odmowa
-    assert (await kredyty.stan(database, klient)).saldo == 10
-    assert not ruchy
+    assert await ledger.balance(klient) == 10
+    assert not ledger.spent_by_run(run_id)
 
 
 async def test_niedzialajacy_bwrap_wlasciciel_instalacji_pracuje_jak_dotad(
@@ -920,7 +832,7 @@ async def test_niedzialajacy_bwrap_wlasciciel_instalacji_pracuje_jak_dotad(
 ) -> None:
     """Właściciel instalacji ma dostęp do serwera tak czy inaczej — jak w terminalu modułu Kod."""
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
-    settings = settings.model_copy(update={"agent_piaskownica": True})
+    settings = settings.model_copy(update={"sandbox_enabled": True})
 
     await AgentRunner(settings, database).execute(run_id)
 
@@ -934,14 +846,14 @@ async def test_niedzialajacy_bwrap_wlasciciel_instalacji_pracuje_jak_dotad(
 async def test_wylaczona_piaskownica_konto_klienta_odmawia_pracy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Wyłącznik ``agent_piaskownica`` służy diagnostyce właściciela instalacji, nie kontom klientów.
+    """Wyłącznik ``sandbox_enabled`` służy diagnostyce właściciela instalacji, nie kontom klientów.
 
     Tak samo terminal modułu Kod: bez piaskownicy polecenie konta klienta dostaje odmowę.
     """
-    from nexus.agent.runner import BrakPiaskownicy
+    from nexus_agent.engine.runner import BrakPiaskownicy
 
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
-    assert settings.agent_piaskownica is False
+    assert settings.sandbox_enabled is False
     await konto_klienta(database, conversation_id)
 
     await AgentRunner(settings, database).execute(run_id)
@@ -961,117 +873,13 @@ def test_serwer_mcp_dostaje_kod_z_tego_samego_miejsca_co_proces_roboczy() -> Non
     """
     from pathlib import Path
 
-    import nexus as nexus_pakiet
-    from nexus.agent.runner import mcp_config
+    from nexus_agent.engine.runner import mcp_config
 
     konfiguracja = mcp_config(uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
     serwer = next(iter(konfiguracja["mcpServers"].values()))
-    oczekiwany = str(Path(nexus_pakiet.__file__).resolve().parents[1])
+    oczekiwany = str(Path(nexus_agent.__file__).resolve().parents[1])
 
     assert serwer["env"]["PYTHONPATH"].split(os.pathsep)[0] == oczekiwany
-
-
-def test_diagnostyka_widzi_zadania_stojace_w_kolejce(tmp_path: Path) -> None:
-    """Instalacja bez procesu roboczego przyjmuje zadania i nigdy ich nie wykonuje.
-
-    Jedynym śladem jest zaległość w kolejce — dlatego `doctor` pyta o nią wprost.
-    """
-    from datetime import timedelta
-
-    from nexus.db import Conversation, Run, utcnow
-    from nexus.doctor import KOLEJKA_ALARM_MIN, check_kolejka
-
-    ustawienia = Settings(
-        data_dir=tmp_path / "dane",
-        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'kolejka.db').as_posix()}",
-    )
-
-    async def przygotuj(wiek_minut: int) -> None:
-        baza = Database(ustawienia.database_url)
-        await baza.create_schema()
-        async with baza.session() as sesja:
-            rozmowa = Conversation(title="Próba")
-            sesja.add(rozmowa)
-            await sesja.flush()
-            sesja.add(
-                Run(
-                    conversation_id=rozmowa.id,
-                    status="queued",
-                    created_at=utcnow() - timedelta(minutes=wiek_minut),
-                )
-            )
-        await baza.close()
-
-    async def sprawdz() -> tuple[bool, str]:
-        wynik = await check_kolejka(ustawienia)
-        return wynik.ok, wynik.detail
-
-    # Zadanie świeżo w kolejce to normalna praca, nie usterka.
-    asyncio.run(przygotuj(0))
-    assert asyncio.run(sprawdz())[0] is True
-
-    asyncio.run(przygotuj(KOLEJKA_ALARM_MIN + 10))
-    ok, szczegoly = asyncio.run(sprawdz())
-    assert ok is False
-    assert "proces roboczy" in szczegoly
-
-
-def test_diagnostyka_kolejki_przy_dlugich_pracach(tmp_path: Path) -> None:
-    """Wznowiony przebieg i komplet zajętych miejsc to zwykła praca, nie martwy proces roboczy."""
-    from nexus.doctor import KOLEJKA_ALARM_MIN, check_kolejka
-
-    ustawienia = Settings(
-        data_dir=tmp_path / "dane",
-        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'kolejka.db').as_posix()}",
-        worker_concurrency=1,
-    )
-
-    async def dodaj(**pola: Any) -> None:
-        baza = Database(ustawienia.database_url)
-        await baza.create_schema()
-        async with baza.session() as sesja:
-            rozmowa = Conversation(title="Próba")
-            sesja.add(rozmowa)
-            await sesja.flush()
-            sesja.add(Run(conversation_id=rozmowa.id, **pola))
-        await baza.close()
-
-    async def sprawdz() -> tuple[bool, str]:
-        wynik = await check_kolejka(ustawienia)
-        return wynik.ok, wynik.detail
-
-    # Wznowiony po wydaniu: założony godziny temu, ale w kolejce dopiero od chwili.
-    dawno = utcnow() - timedelta(hours=5)
-    asyncio.run(dodaj(status="queued", created_at=dawno, heartbeat_at=utcnow(), wznowienia=1))
-    assert asyncio.run(sprawdz())[0] is True
-
-    # Zaległość przy komplecie zajętych miejsc: zadanie czeka na miejsce, nie na proces.
-    asyncio.run(dodaj(status="running", heartbeat_at=utcnow()))
-    asyncio.run(dodaj(status="queued", created_at=utcnow() - timedelta(minutes=KOLEJKA_ALARM_MIN + 10)))
-    ok, szczegoly = asyncio.run(sprawdz())
-    assert ok is True and "wolne miejsce" in szczegoly
-
-
-def test_diagnostyka_nie_przewraca_sie_na_jednej_kontroli(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Po to uruchamia się diagnostykę, żeby zobaczyć wszystko, co nie działa.
-
-    Kontrola mowy wywoływała `ffmpeg`; brak programu wychodził jako `FileNotFoundError`
-    i przerywał `doctor` w połowie — reszty kontroli nikt już nie zobaczył.
-    """
-    from nexus import doctor
-
-    def wybuch() -> doctor.Check:
-        raise FileNotFoundError(2, "No such file or directory", "ffmpeg")
-
-    monkeypatch.setattr(doctor, "check_font", wybuch)
-
-    wyniki = doctor.run_checks(Settings(database_url="sqlite+aiosqlite:///:memory:"))
-
-    przerwane = [wynik for wynik in wyniki if wynik.name == "kontrola przerwana"]
-    assert len(przerwane) == 1
-    assert "ffmpeg" in przerwane[0].detail
-    # Pozostałe kontrole i tak się wykonały.
-    assert len(wyniki) > 5
 
 
 def test_nieoczekiwany_blad_nie_pokazuje_wnetrza_serwera() -> None:
@@ -1082,10 +890,10 @@ def test_nieoczekiwany_blad_nie_pokazuje_wnetrza_serwera() -> None:
     """
     import inspect
 
-    from nexus.agent import runner as modul_runnera
-    from nexus.tworczy import zadania
+    from nexus_agent.engine import runner as modul_runnera
+    from nexus_agent.creative import tasks
 
-    for zrodlo in (inspect.getsource(modul_runnera), inspect.getsource(zadania)):
+    for zrodlo in (inspect.getsource(modul_runnera), inspect.getsource(tasks)):
         assert 'f"Błąd wewnętrzny: {error}"' not in zrodlo
         assert "Coś poszło nie tak po naszej stronie" in zrodlo
 
@@ -1099,7 +907,7 @@ def test_polecenie_systemowe_zakazuje_rozmowy_o_rozliczeniach() -> None:
     asystent nie wymyśli — ale samo pojęcie mogło trafić do odpowiedzi jako wymówka
     („zrobię prościej, żeby nie zużyć kredytów”). Zasada stoi teraz wprost.
     """
-    from nexus.agent.prompt import AGENTS_SECTION, SYSTEM_PROMPT
+    from nexus_agent.engine.prompt import AGENTS_SECTION, SYSTEM_PROMPT
 
     assert "Rozliczenia nie są tematem rozmowy." in SYSTEM_PROMPT
     assert "Nie podawaj stanu konta" in SYSTEM_PROMPT

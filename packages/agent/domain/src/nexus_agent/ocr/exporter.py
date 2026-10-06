@@ -19,8 +19,8 @@ from docx import Document as DocxDocument
 from docx.enum.text import WD_BREAK
 from docx.shared import Pt
 
-from nexus.ocr.models import OcrLine, OcrPageResult, PageContent
-from nexus.ocr.pdf_processor import OverlayInstruction, TextLayerWriter, apply_text_layer
+from nexus_agent.ocr.models import OcrLine, OcrPageResult, PageContent
+from nexus_agent.ocr.pdf_processor import OverlayInstruction, TextLayerWriter, apply_text_layer
 
 logger = logging.getLogger(__name__)
 

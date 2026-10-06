@@ -9,9 +9,9 @@ Dlatego piaskownica zostaje bez sieci, a ruch idzie przez ten pośrednik — tą
 (``Lacze``) także proces CLI agenta i terminal modułu Kod. Pośrednik działa poza piaskownicą na
 gnieździe uniksowym, przyjmuje ``CONNECT`` (HTTPS) i zwykłe żądania HTTP, sam rozwiązuje nazwę
 i łączy się wyłącznie z adresem publicznym (``is_global``) na porcie z listy
-(``NEXUS_POSREDNIK_PORTY``, domyślnie 80 i 443). Pętla, sieci prywatne, adresy lokalne łącza
+(``NEXUS_PROXY_PORTS``, domyślnie 80 i 443). Pętla, sieci prywatne, adresy lokalne łącza
 (w tym metadane chmury), CGNAT i adresy zarezerwowane dostają odmowę, a tak samo adresy samego
-serwera (``NEXUS_POSREDNIK_ADRESY_WLASNE`` i adresy interfejsów): są publiczne, a słuchają na
+serwera (``NEXUS_PROXY_OWN_ADDRESSES`` i adresy interfejsów): są publiczne, a słuchają na
 nich usługi otwarte na wszystkich adresach, m.in. poczta na 25, 465, 587 i 993. Adres sprawdzany
 jest po rozwiązaniu nazwy, a połączenie idzie do sprawdzonego adresu, więc podmiana DNS między
 sprawdzeniem a połączeniem niczego nie daje.
@@ -35,7 +35,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from nexus.config import get_settings
+from nexus_agent.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -180,12 +180,12 @@ def adresy_interfejsow(
 def adresy_wlasne() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
     """Adresy samego serwera, do których pośrednik nie łączy — odczytane raz, przy starcie.
 
-    Ustawienie ``NEXUS_POSREDNIK_ADRESY_WLASNE`` podaje to, czego interfejsy nie pokazują
+    Ustawienie ``NEXUS_PROXY_OWN_ADDRESSES`` podaje to, czego interfejsy nie pokazują
     w całości (np. całą pulę IPv6 serwera), a adresy interfejsów działają bez wpisywania
     adresu do konfiguracji — także po przeprowadzce na inny serwer.
     """
     wlasne = (
-        *sieci(get_settings().posrednik_adresy_wlasne),
+        *sieci(get_settings().proxy_own_addresses),
         *(ipaddress.ip_network(adres) for adres in sorted(adresy_interfejsow(), key=str)),
     )
     logger.info(
@@ -197,8 +197,8 @@ def adresy_wlasne() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]
 
 @functools.cache
 def porty_dozwolone() -> frozenset[int]:
-    """Porty z ustawienia ``NEXUS_POSREDNIK_PORTY`` — odczytane raz, przy starcie."""
-    return porty(get_settings().posrednik_porty)
+    """Porty z ustawienia ``NEXUS_PROXY_PORTS`` — odczytane raz, przy starcie."""
+    return porty(get_settings().proxy_ports)
 
 
 def dozwolony(adres: str) -> bool:

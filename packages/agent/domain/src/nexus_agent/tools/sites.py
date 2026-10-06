@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
-from nexus.tworczy.strony import SiteError, SiteStore, check_file_path, site_store
-from nexus.tworczy.uwagi_witryny import uwagi_witryny as _uwagi_witryny
+from nexus_agent.account_services import PublicationLimitExceeded
+from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.creative.sites import SiteError, SiteStore, check_file_path, site_store
+from nexus_agent.creative.site_notes import uwagi_witryny as _uwagi_witryny
 
 SITE_FIELD = Field(description="Adres strony (np. 'kawiarnia-pod-lipami') z nagłówka [Strona: …] rozmowy.")
 
@@ -175,10 +176,6 @@ zanim potwierdzi.""",
     SiteVersionInput,
 )
 def site_publish(ctx: ToolContext, args: SiteVersionInput) -> ToolResult:
-    # Import w funkcji: pakiet narzędzi ładuje się już przy imporcie nexus.api.auth (chmura),
-    # a pakiet płatności importuje auth — import na poziomie modułu zamykał cykl i usługa nie wstawała.
-    from nexus.platnosci.uprawnienia import LimitPrzekroczony
-
     store = _store(ctx)
     try:
         if not (store.draft_dir(args.site) / "index.html").is_file():
@@ -192,7 +189,7 @@ def site_publish(ctx: ToolContext, args: SiteVersionInput) -> ToolResult:
         store.request_publish(args.site, args.note)
     except SiteError as error:
         raise ToolError(str(error)) from error
-    except LimitPrzekroczony as error:
+    except PublicationLimitExceeded as error:
         raise ToolError(f"{error} Przekaż to użytkownikowi — prośba o publikację nie powstała.") from error
     dane = {"status": "czeka_na_potwierdzenie", "public_url": f"/s/{args.site.strip().lower()}/"}
     if uwagi:

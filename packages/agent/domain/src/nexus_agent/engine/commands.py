@@ -29,7 +29,8 @@ from typing import Any, Literal
 
 from sqlalchemy import func, select
 
-from nexus.db import Conversation, Database, Message, Run, ToolCall, utcnow
+from nexus_agent.account_services import CreditAccounting
+from nexus_agent.db import Conversation, Database, Message, Run, ToolCall, utcnow
 
 Stan = Literal["dozwolone", "zablokowane", "zastapione"]
 Grupa = Literal["praca", "orkiestracja", "skille", "informacje"]
@@ -480,6 +481,7 @@ async def odpowiedz_lokalna(
     conversation_id: uuid.UUID,
     owner_id: uuid.UUID,
     tryb: str,
+    credits: CreditAccounting,
     biezacy: uuid.UUID | None = None,
 ) -> str:
     """Odpowiedź Nexusa na polecenie zastąpione (Markdown po polsku).
@@ -501,11 +503,11 @@ async def odpowiedz_lokalna(
     if pol.nazwa == "context":
         return await _kontekst(database, conversation_id)
     if pol.nazwa == "usage":
-        return await _zuzycie(database, conversation_id)
+        return await _zuzycie(database, conversation_id, credits)
     if pol.nazwa == "status":
         return await _stan(database, conversation_id, owner_id, biezacy)
     if pol.nazwa == "agents":
-        return await _agenci(database, conversation_id, owner_id)
+        return await _agenci(database, conversation_id)
     if pol.nazwa == "tasks":
         return await _zadania(database, conversation_id, owner_id, biezacy)
     if pol.nazwa == "insights":
@@ -568,22 +570,17 @@ async def _kontekst(database: Database, conversation_id: uuid.UUID) -> str:
     return "Ta rozmowa nie ma jeszcze zakończonego zadania z pomiarem kontekstu."
 
 
-async def _zuzycie(database: Database, conversation_id: uuid.UUID) -> str:
-    from nexus.platnosci.kredyty import RuchKredytow
-
+async def _zuzycie(database: Database, conversation_id: uuid.UUID, credits: CreditAccounting) -> str:
     async with database.session() as session:
         runy = list((await session.scalars(select(Run).where(Run.conversation_id == conversation_id))).all())
-        identyfikatory = [run.id for run in runy]
-        kredyty = 0
-        if identyfikatory:
-            kredyty = -int(
-                await session.scalar(
-                    select(func.coalesce(func.sum(RuchKredytow.zmiana), 0)).where(
-                        RuchKredytow.run_id.in_(identyfikatory), RuchKredytow.zmiana < 0
-                    )
-                )
-                or 0
+        narzedzia: dict[uuid.UUID, list[str]] = {}
+        if runy:
+            wiersze = await session.execute(
+                select(ToolCall.run_id, ToolCall.name).where(ToolCall.run_id.in_([run.id for run in runy]))
             )
+            for run_id, nazwa in wiersze.all():
+                narzedzia.setdefault(run_id, []).append(nazwa)
+    kredyty = sum(credits.run_cost(run.usage, narzedzia.get(run.id, ())) for run in runy if run.usage)
     # Zadania, w których pracował agent — także nieudane; odpowiedzi Nexusa na polecenia mają puste zużycie.
     runy = [run for run in runy if run.usage]
     suma: dict[str, int] = {}
@@ -659,9 +656,9 @@ def _tytul(rozmowa: Conversation) -> str:
 async def _stan(
     database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID, biezacy: uuid.UUID | None = None
 ) -> str:
-    from nexus.agent.runner import conversation_mode
+    from nexus_agent.engine.runner import conversation_mode
 
-    nazwy_trybow = {"chat": "rozmowa", "research": "Research", "code": "Kod", "strona": "Strony"}
+    nazwy_trybow = {"chat": "rozmowa", "research": "Research", "code": "Kod", "site": "Strony"}
     async with database.session() as session:
         rozmowa = await session.get(Conversation, conversation_id)
         wiadomosci = await session.scalar(
@@ -686,20 +683,7 @@ async def _stan(
     return "\n".join(wiersze)
 
 
-async def _agenci(database: Database, conversation_id: uuid.UUID, owner_id: uuid.UUID) -> str:
-    from nexus.models.agenci import AgentUzytkownika
-
-    async with database.session() as session:
-        wlasni = list(
-            (
-                await session.scalars(
-                    select(AgentUzytkownika)
-                    .where(AgentUzytkownika.owner_id == owner_id)
-                    .order_by(AgentUzytkownika.uruchomienia.desc(), AgentUzytkownika.nazwa)
-                    .limit(30)
-                )
-            ).all()
-        )
+async def _agenci(database: Database, conversation_id: uuid.UUID) -> str:
     wiersze = [
         "**Podagenci w rozmowie** — agent sam zleca im niezależne części zadania (możesz o to poprosić, "
         "np. „rozdziel to na 5 podagentów”):",
@@ -707,10 +691,6 @@ async def _agenci(database: Database, conversation_id: uuid.UUID, owner_id: uuid
         "także zmiany w kodzie.",
         "",
     ]
-    if wlasni:
-        wiersze.append("**Twoi agenci** (moduł Agenci):")
-        wiersze += [f"- {agent.nazwa}" + (f" — {agent.opis}" if agent.opis else "") for agent in wlasni]
-        wiersze.append("")
     teraz = await _podagenci_w_toku(database, conversation_id)
     if teraz:
         wiersze.append(f"**Pracują teraz w tej rozmowie:** {len(teraz)}")

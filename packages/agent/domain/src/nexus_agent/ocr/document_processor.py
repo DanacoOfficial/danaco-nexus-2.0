@@ -19,9 +19,9 @@ from pathlib import Path
 
 import numpy as np
 
-from nexus.ocr.exporter import DocxExporter, PageSink, SearchablePdfExporter, TxtExporter
-from nexus.ocr.image_processor import ImageProcessor, map_points
-from nexus.ocr.models import (
+from nexus_agent.ocr.exporter import DocxExporter, PageSink, SearchablePdfExporter, TxtExporter
+from nexus_agent.ocr.image_processor import ImageProcessor, map_points
+from nexus_agent.ocr.models import (
     DocumentResult,
     DocumentStatus,
     ExportFormat,
@@ -31,9 +31,9 @@ from nexus.ocr.models import (
     PageContent,
     ProgressEvent,
 )
-from nexus.ocr.ocr_engine import OcrEngineFactory, clean_lines
-from nexus.ocr.options import OcrOptions
-from nexus.ocr.pdf_processor import (
+from nexus_agent.ocr.ocr_engine import OcrEngineFactory, clean_lines
+from nexus_agent.ocr.options import OcrOptions
+from nexus_agent.ocr.pdf_processor import (
     PageAnalysis,
     analyze_document,
     build_image_container,

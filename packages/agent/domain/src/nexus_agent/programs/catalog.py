@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from nexus import sciezki_programow
+from nexus_agent.programs import paths as program_paths
 
 REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr"))
 #: Instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/`` oraz mapa
@@ -37,7 +37,7 @@ REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco/programy/katal
 SKILLE = Path(os.environ.get("NEXUS_SKILLE_PROGRAMOW", "/danaco/programy/katalog/skille"))
 INDEKS_SKILLI = "indeks.json"
 #: Katalog programów serwera — rozpoznawanie dziedziny programu po jego ścieżce.
-PROGRAMY = sciezki_programow.PROGRAMY
+PROGRAMY = program_paths.PROGRAMY
 
 #: Programy, których agent nie widzi w spisie i nie uruchamia: silnik samego agenta
 #: (jego nazwa nie wychodzi do użytkownika), obsługa kosza serwera i serwer poczty Stalwart
@@ -54,7 +54,7 @@ ZASTEPCZE: dict[str, tuple[str, str]] = {}
 
 #: Usługi, na których działa sam Nexus: nie są narzędziami agenta, więc wpis katalogu
 #: z programem w tym katalogu — wprost albo przez dowiązanie — pomijamy bez względu na nazwę.
-USLUGI = sciezki_programow.USLUGI
+USLUGI = program_paths.USLUGI
 
 #: Programy, których ``run_program`` nie uruchamia, z powodem dla modelu. Usługi (postgres,
 #: qdrant, valkey) są dozwolone — skrypt uruchamia je w tle i używa w tym samym wywołaniu;

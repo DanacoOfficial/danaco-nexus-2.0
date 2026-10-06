@@ -11,12 +11,12 @@ from typing import Any, Literal
 from pydantic import Field
 from sqlalchemy import or_, select
 
-from nexus.db import Database
-from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource
-from nexus.research import scholar, store
-from nexus.research.web import FetchError, fetch_page, web_search
-from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
-from nexus.tools.knowledge import knowledge_base
+from nexus_agent.db import Database
+from nexus_agent.db.research_models import KnowledgeCollection, KnowledgeNote, KnowledgeSource
+from nexus_agent.research import scholar, store
+from nexus_agent.research.web import FetchError, fetch_page, web_search
+from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
+from nexus_agent.tools.documents_index import knowledge_base
 
 
 async def _wpis_konta[W: (KnowledgeSource, KnowledgeNote)](

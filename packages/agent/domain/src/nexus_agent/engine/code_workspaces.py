@@ -2,10 +2,10 @@
 
 Nazwa projektu jest unikalna w obrębie konta, nie całej instalacji. Układ katalogów:
 
-* ``<kod_dir>/<nazwa>`` – projekt, który pierwszy zajął tę nazwę (także wszystkie projekty
+* ``<code_dir>/<nazwa>`` – projekt, który pierwszy zajął tę nazwę (także wszystkie projekty
   sprzed wprowadzenia przestrzeni kont – nic się nie przenosi, więc sesje agenta i historia
   zostają na swoich ścieżkach); właściciela wskazuje wykaz ``.wlasciciele.json``;
-* ``<kod_dir>/.konta/<konto>/<nazwa>`` – projekt konta, które założyło nazwę już zajętą
+* ``<code_dir>/.konta/<konto>/<nazwa>`` – projekt konta, które założyło nazwę już zajętą
   przez inne konto.
 
 Funkcje z parametrem ``owner`` działają w przestrzeni konta. Bez ``owner`` zachowują się jak
@@ -24,8 +24,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from nexus.config import Settings
-from nexus.db import ADMIN_OWNER
+from nexus_agent.config import Settings
+from nexus_agent.db import ADMIN_OWNER
 
 PROJECT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 DRIVE = re.compile(r"[A-Za-z]:")
@@ -58,7 +58,7 @@ def project_dir(settings: Settings, name: str, owner: uuid.UUID | None = None) -
     if not valid_project_name(name):
         raise WorkspaceError("Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik).")
     if owner is None:
-        return settings.kod_dir / name
+        return settings.code_dir / name
     istniejacy = _istniejacy_katalog(settings, name, owner)
     return istniejacy if istniejacy is not None else _katalog_nowego(settings, name, owner)
 
@@ -79,7 +79,7 @@ def _jest_katalogiem(path: Path) -> bool:
 
 
 def _katalog_konta(settings: Settings, name: str, owner: uuid.UUID) -> Path:
-    return settings.kod_dir / KATALOG_KONT / str(owner) / name
+    return settings.code_dir / KATALOG_KONT / str(owner) / name
 
 
 def _wlasciciel_plaskiego(settings: Settings, name: str) -> uuid.UUID | None:
@@ -88,13 +88,13 @@ def _wlasciciel_plaskiego(settings: Settings, name: str) -> uuid.UUID | None:
     Wpis w wykazie bez katalogu nic nie znaczy (katalog usunięto poza aplikacją). Katalog
     bez wpisu to projekt sprzed wykazu, czyli właściciela instalacji.
     """
-    if not _jest_katalogiem(settings.kod_dir / name):
+    if not _jest_katalogiem(settings.code_dir / name):
         return None
     return wlasciciel_projektu(settings, name)
 
 
 def _istniejacy_katalog(settings: Settings, name: str, owner: uuid.UUID) -> Path | None:
-    plaski = settings.kod_dir / name
+    plaski = settings.code_dir / name
     if _wlasciciel_plaskiego(settings, name) == owner:
         return plaski
     konto = _katalog_konta(settings, name, owner)
@@ -103,8 +103,8 @@ def _istniejacy_katalog(settings: Settings, name: str, owner: uuid.UUID) -> Path
 
 def _katalog_nowego(settings: Settings, name: str, owner: uuid.UUID) -> Path:
     """Gdzie założyć nowy projekt: płasko, gdy nazwa jest wolna, inaczej w katalogu konta."""
-    if _wlasciciel_plaskiego(settings, name) is None and not (settings.kod_dir / name).exists():
-        return settings.kod_dir / name
+    if _wlasciciel_plaskiego(settings, name) is None and not (settings.code_dir / name).exists():
+        return settings.code_dir / name
     return _katalog_konta(settings, name, owner)
 
 
@@ -115,7 +115,7 @@ def klucz_projektu(settings: Settings, katalog: Path) -> str:
     z płaskiej przestrzeni nie może więc nazwać się tak jak klucz cudzego projektu.
     """
     try:
-        wzgledna = katalog.resolve().relative_to((settings.kod_dir / KATALOG_KONT).resolve())
+        wzgledna = katalog.resolve().relative_to((settings.code_dir / KATALOG_KONT).resolve())
     except ValueError:
         return katalog.name
     return "@".join(wzgledna.parts)
@@ -133,7 +133,7 @@ class WykazNieczytelny(WorkspaceError):
 
 def _wykaz(settings: Settings) -> dict[str, str]:
     """Zawartość wykazu właścicieli. Brak pliku = pusty wykaz; plik nieczytelny = wyjątek."""
-    plik = settings.kod_dir / WLASCICIELE
+    plik = settings.code_dir / WLASCICIELE
     try:
         tresc = plik.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -157,8 +157,8 @@ def _pod_blokada(settings: Settings) -> Iterator[None]:
     i drugi zapis kasuje pierwszy — projekt zostaje bez właściciela, czyli trafia do
     właściciela instalacji.
     """
-    settings.kod_dir.mkdir(parents=True, exist_ok=True)
-    zamek = settings.kod_dir / ".wlasciciele.lock"
+    settings.code_dir.mkdir(parents=True, exist_ok=True)
+    zamek = settings.code_dir / ".wlasciciele.lock"
     with zamek.open("a+") as uchwyt:
         fcntl.flock(uchwyt, fcntl.LOCK_EX)
         try:
@@ -169,12 +169,12 @@ def _pod_blokada(settings: Settings) -> Iterator[None]:
 
 def _zapisz_wykaz(settings: Settings, wykaz: dict[str, str]) -> None:
     """Zapisuje wykaz w całości (podmiana pliku, więc odczyt nigdy nie widzi połowy)."""
-    settings.kod_dir.mkdir(parents=True, exist_ok=True)
-    uchwyt, tymczasowy = tempfile.mkstemp(dir=settings.kod_dir, prefix=".wlasciciele-")
+    settings.code_dir.mkdir(parents=True, exist_ok=True)
+    uchwyt, tymczasowy = tempfile.mkstemp(dir=settings.code_dir, prefix=".wlasciciele-")
     try:
         with os.fdopen(uchwyt, "w", encoding="utf-8") as plik:
             json.dump(wykaz, plik, ensure_ascii=False, indent=1)
-        os.replace(tymczasowy, settings.kod_dir / WLASCICIELE)
+        os.replace(tymczasowy, settings.code_dir / WLASCICIELE)
     except BaseException:
         Path(tymczasowy).unlink(missing_ok=True)
         raise
@@ -219,7 +219,7 @@ def zarezerwuj_projekt(settings: Settings, name: str, owner: uuid.UUID) -> Path:
         if _istniejacy_katalog(settings, name, owner) is not None:
             raise WorkspaceError("Ta nazwa jest zajęta. Wybierz inną nazwę projektu.")
         katalog = _katalog_nowego(settings, name, owner)
-        plaski = katalog == settings.kod_dir / name
+        plaski = katalog == settings.code_dir / name
         katalog.parent.mkdir(parents=True, exist_ok=True)
         try:
             katalog.mkdir()
@@ -246,7 +246,7 @@ def zapomnij_projekt(settings: Settings, name: str, owner: uuid.UUID | None = No
             _zapisz_wykaz(settings, wykaz)
         if owner is not None:
             try:  # pusty katalog konta nie ma po co zostawać
-                (settings.kod_dir / KATALOG_KONT / str(owner)).rmdir()
+                (settings.code_dir / KATALOG_KONT / str(owner)).rmdir()
             except OSError:
                 pass
 
@@ -260,7 +260,7 @@ def projekt_konta(settings: Settings, name: str, owner: uuid.UUID) -> Path | Non
 
 def projekty_konta(settings: Settings, owner: uuid.UUID) -> list[Path]:
     """Katalogi projektów należących do konta (bez katalogów ukrytych i dowiązań)."""
-    root = settings.kod_dir
+    root = settings.code_dir
     if not root.is_dir():
         return []
     wynik = [

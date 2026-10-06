@@ -28,7 +28,7 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
-from nexus.sciezki_programow import sciezka_programu
+from nexus_agent.programs.paths import sciezka_programu
 
 logger = logging.getLogger(__name__)
 

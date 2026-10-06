@@ -16,12 +16,12 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import select, update
-from test_agent import add_run, events, prepare
+from support.run_setup import add_run, events, prepare
 
-from nexus import dopiski
-from nexus.agent.runner import AgentRunner
-from nexus.api.conversations import _dolacz_do_trwajacego, build_turns
-from nexus.db import Database, Message, Run
+from nexus_agent.engine import follow_ups
+from nexus_agent.engine.runner import AgentRunner
+from nexus_agent_api.conversations import _dolacz_do_trwajacego, build_turns
+from nexus_agent.db import Database, Message, Run
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
 
@@ -76,7 +76,7 @@ async def test_dopisek_trafia_do_trwajacej_pracy(tmp_path: Path, monkeypatch: py
     assert len(runs) == 1, "odebrany dopisek nie może otwierać nowego zadania"
 
     zapisane = {wiadomosc.id: wiadomosc for wiadomosc in await wiadomosci(database, conversation_id)}
-    assert dopiski.stan(zapisane[dopisek_id]) == dopiski.ODEBRANA
+    assert follow_ups.stan(zapisane[dopisek_id]) == follow_ups.ODEBRANA
     typy = [event.type for event in await events(database, run_id)]
     assert "dopisek" in typy and "dopisek.odebrany" in typy
     assert typy.index("dopisek") < typy.index("dopisek.odebrany") < typy.index("run.completed")
@@ -98,7 +98,7 @@ async def test_dopisek_trafia_do_trwajacej_pracy(tmp_path: Path, monkeypatch: py
         "id": dopisek_id,
         "text": "Zrób to na niebiesko",
         "files": [],
-        "stan": dopiski.ODEBRANA,
+        "stan": follow_ups.ODEBRANA,
     }
     assert [tura["type"] for tura in tury] == ["user", "assistant"]
 
@@ -124,7 +124,7 @@ async def test_dopisek_po_wyniku_otwiera_kolejna_ture_tego_samego_zadania(
     )
     assert "Po wyniku: A jeszcze jedno" in tekst
     zapisane = {wiadomosc.id: wiadomosc for wiadomosc in await wiadomosci(database, conversation_id)}
-    assert dopiski.stan(zapisane[odpowiedz["dopisek"]]) == dopiski.ODEBRANA
+    assert follow_ups.stan(zapisane[odpowiedz["dopisek"]]) == follow_ups.ODEBRANA
 
 
 async def test_nieodebrany_dopisek_przechodzi_do_nowego_zadania(
@@ -148,7 +148,7 @@ async def test_nieodebrany_dopisek_przechodzi_do_nowego_zadania(
     przeniesiona = [wiadomosc for wiadomosc in zapisane if wiadomosc.run_id == nowe[0].id]
     assert len(przeniesiona) == 1
     assert przeniesiona[0].content == content
-    assert dopiski.stan(przeniesiona[0]) is None
+    assert follow_ups.stan(przeniesiona[0]) is None
     assert przeniesiona[0].meta["dopisek_z"] == str(run_id)
     # Przeniesiona wiadomość jest zwykłą wiadomością nowego zadania, za turą poprzedniego.
     tury = build_turns(zapisane, {}, {}, runs)
@@ -213,7 +213,7 @@ async def test_zadanie_z_kilkoma_wiadomosciami_dostaje_je_wszystkie(
     odpowiedz = await _dolacz_do_trwajacego(database, conversation_id, content, meta, [])
     assert odpowiedz == {"run_id": str(run_id), "dolaczona": True}
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
-    from test_agent import calls
+    from support.run_setup import calls
 
     prompt = calls(log)[-1]["prompt"]
     assert "Zamień na PNG" in prompt and "Druga część polecenia" in prompt
@@ -226,7 +226,7 @@ async def test_druga_rozmowa_dziala_obok_zajetej(tmp_path: Path, monkeypatch: py
         tmp_path, monkeypatch, "text"
     )
     await ustaw_status(database, run_id, "running")
-    from nexus.db import Conversation
+    from nexus_agent.db import Conversation
 
     druga = Conversation(id=uuid.uuid4())
     async with database.session() as session:
@@ -246,9 +246,9 @@ async def test_stan_dopisku_nie_cofa_sie(tmp_path: Path, monkeypatch: pytest.Mon
     odpowiedz = await _dolacz_do_trwajacego(database, conversation_id, content, meta, [])
     assert odpowiedz is not None
     runner = AgentRunner(settings, database)
-    await runner._ustaw_stan_dopisku(odpowiedz["dopisek"], dopiski.ODEBRANA)
-    await runner._ustaw_stan_dopisku(odpowiedz["dopisek"], dopiski.PRZEKAZANA)
+    await runner._ustaw_stan_dopisku(odpowiedz["dopisek"], follow_ups.ODEBRANA)
+    await runner._ustaw_stan_dopisku(odpowiedz["dopisek"], follow_ups.PRZEKAZANA)
     zapisane = {wiadomosc.id: wiadomosc for wiadomosc in await wiadomosci(database, conversation_id)}
-    assert dopiski.stan(zapisane[odpowiedz["dopisek"]]) == dopiski.ODEBRANA
-    assert dopiski.naprzod(dopiski.OCZEKUJE, dopiski.PRZEKAZANA)
-    assert not dopiski.naprzod(dopiski.ODEBRANA, dopiski.PRZEKAZANA)
+    assert follow_ups.stan(zapisane[odpowiedz["dopisek"]]) == follow_ups.ODEBRANA
+    assert follow_ups.naprzod(follow_ups.OCZEKUJE, follow_ups.PRZEKAZANA)
+    assert not follow_ups.naprzod(follow_ups.ODEBRANA, follow_ups.PRZEKAZANA)

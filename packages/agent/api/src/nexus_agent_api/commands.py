@@ -10,16 +10,16 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 
-from nexus.agent import polecenia
-from nexus.api.auth import require_session
+from nexus_agent.engine import commands
+from nexus_agent_api.access import require_access
 
-router = APIRouter(prefix="/api/polecenia", tags=["polecenia"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/polecenia", tags=["polecenia"], dependencies=[Depends(require_access)])
 
 
 @router.get("")
 async def lista_polecen(tryb: str | None = Query(default=None, max_length=20)) -> dict[str, Any]:
     """Polecenia do menu (z grupami i opisami po polsku); ``tryb`` zawęża do poleceń tego trybu."""
     return {
-        "grupy": [{"id": klucz, "nazwa": nazwa} for klucz, nazwa in polecenia.GRUPY.items()],
-        "polecenia": polecenia.dla_menu(tryb),
+        "grupy": [{"id": klucz, "nazwa": nazwa} for klucz, nazwa in commands.GRUPY.items()],
+        "polecenia": commands.dla_menu(tryb),
     }

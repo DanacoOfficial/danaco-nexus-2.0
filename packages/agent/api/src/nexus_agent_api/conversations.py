@@ -11,24 +11,20 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
 
-from nexus import dopiski, incognito
-from nexus.agent import sesje_kodu
-from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
-from nexus.agent.runner import dane_odmowy
-from nexus.api.auth import oidc_zakres, require_session, wlasciciel
-from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
-from nexus.oidc.usluga import brak_kredytow, wymagaj_uslugi
-from nexus.platnosci import kredyty
-from nexus.platnosci.grupy import konta_wspolnego_limitu_zadan, konto_rozliczeniowe
-from nexus.platnosci.konfiguracja import ustawienia_platnosci
-from nexus.platnosci.plany import wyzszy_plan_w_sprzedazy
-from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
-from nexus.storage import FileStorage
+from nexus_agent.engine import follow_ups
+from nexus_agent.engine import incognito
+from nexus_agent.engine import code_sessions
+from nexus_agent.engine.code_workspaces import WorkspaceError, projekt_konta
+from nexus_agent.engine.runner import dane_odmowy
+from nexus_agent.account_services import AccountServices, InsufficientCredits, PlanLimits
+from nexus_agent_api.access import Principal, current_owner, require_access
+from nexus_agent.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
+from nexus_agent.storage import FileStorage
 
 router = APIRouter(
     prefix="/api/conversations",
     tags=["conversations"],
-    dependencies=[Depends(oidc_zakres("nexus.assistant")), Depends(require_session), Depends(wymagaj_uslugi)],
+    dependencies=[Depends(require_access)],
 )
 
 DEFAULT_TITLE = "Nowa rozmowa"
@@ -50,7 +46,7 @@ def _liczba_zadan(liczba: int) -> str:
     return f"{liczba} zadań"
 
 
-def komunikat_limitu_zadan(trwajace: int, limity: Limity, w_grupie: bool, wyzszy_plan: bool) -> str:
+def komunikat_limitu_zadan(trwajace: int, limity: PlanLimits, w_grupie: bool, wyzszy_plan: bool) -> str:
     """Odmowa przy pełnym limicie zadań naraz: ile trwa, gdzie to zobaczyć i co dalej.
 
     „Wyższy plan” pada tylko wtedy, gdy taki plan jest w sprzedaży (`wyzszy_plan`) —
@@ -58,7 +54,7 @@ def komunikat_limitu_zadan(trwajace: int, limity: Limity, w_grupie: bool, wyzszy
     """
     zakres = " w całej grupie" if w_grupie else ""
     poczatek = (
-        f"Plan {limity.nazwa_planu} pozwala na {_liczba_zadan(limity.zadania_rownolegle)} naraz{zakres}, "
+        f"Plan {limity.plan_name} pozwala na {_liczba_zadan(limity.parallel_runs)} naraz{zakres}, "
         f"a w toku jest już {trwajace}. "
     )
     if wyzszy_plan:
@@ -114,11 +110,15 @@ def _database(request: Request) -> Database:
     return request.app.state.database
 
 
+def _services(request: Request) -> AccountServices:
+    return request.app.state.account_services
+
+
 def _czas_incognito(request: Request, rozmowa: Conversation) -> dict[str, int]:
     """Po ilu minutach bez aktywności rozmowa incognito znika (dla oznaczenia trybu w kliencie)."""
     if not rozmowa.incognito:
         return {}
-    return {"incognito_bezczynnosc_min": max(1, request.app.state.settings.incognito_bezczynnosc_min)}
+    return {"incognito_idle_min": max(1, request.app.state.settings.incognito_idle_min)}
 
 
 def _opis_rozmowy(rozmowa: Conversation, active: bool) -> dict[str, Any]:
@@ -148,7 +148,7 @@ async def _conversation(database: Database, conversation_id: uuid.UUID, owner: u
 
 @router.get("")
 async def list_conversations(
-    request: Request, owner: uuid.UUID = Depends(wlasciciel)
+    request: Request, owner: uuid.UUID = Depends(current_owner)
 ) -> list[dict[str, Any]]:
     """Rozmowy konta od najnowszej, z informacją o trwającym zadaniu (bez rozmów incognito)."""
     async with _database(request).session() as session:
@@ -174,14 +174,14 @@ async def list_conversations(
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_conversation(
-    payload: CreateConversation, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+    payload: CreateConversation, request: Request, owner: uuid.UUID = Depends(current_owner)
 ) -> dict[str, Any]:
     """Tworzy rozmowę na koncie zalogowanego użytkownika."""
-    token = getattr(request.state, "token_oidc", None)
+    principal: Principal = request.state.principal
     conversation = Conversation(
         owner_id=owner,
         title=(payload.title or DEFAULT_TITLE).strip() or DEFAULT_TITLE,
-        meta={"zrodlo": ZRODLO_NEXUS_ONE, "klient": token.klient} if token else {},
+        meta={"zrodlo": ZRODLO_NEXUS_ONE, "klient": principal.client} if principal.delegated else {},
         incognito=payload.incognito,
     )
     async with _database(request).session() as session:
@@ -194,7 +194,7 @@ async def rename_conversation(
     conversation_id: uuid.UUID,
     payload: RenameConversation,
     request: Request,
-    owner: uuid.UUID = Depends(wlasciciel),
+    owner: uuid.UUID = Depends(current_owner),
 ) -> dict[str, str]:
     """Zmienia tytuł rozmowy."""
     await _conversation(_database(request), conversation_id, owner)
@@ -207,7 +207,7 @@ async def rename_conversation(
 
 @router.delete("/{conversation_id}")
 async def delete_conversation(
-    conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+    conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(current_owner)
 ) -> dict[str, bool]:
     """Usuwa rozmowę wraz z jej plikami i wpisami w bazie wiedzy; trwające zadanie zatrzymuje.
 
@@ -247,7 +247,7 @@ async def _usun_drzewo_sesji(request: Request, rozmowa: Conversation, owner: uui
     except WorkspaceError:
         return
     if root is not None:
-        await sesje_kodu.usun_drzewo(request.app.state.settings, root, meta)
+        await code_sessions.usun_drzewo(request.app.state.settings, root, meta)
 
 
 async def _zatrzymaj_zadania(database: Database, conversation_id: uuid.UUID) -> bool:
@@ -317,7 +317,7 @@ def build_turns(
         return previous
 
     for message in messages:
-        if message.kind == "user" and dopiski.stan(message):
+        if message.kind == "user" and follow_ups.stan(message):
             # Dopisek z czasu pracy należy do tury agenta, w którą wpadł — jako osobna tura
             # użytkownika rozciąłby ją na dwie z tym samym przebiegiem.
             meta = message.meta or {}
@@ -327,7 +327,7 @@ def build_turns(
                     "id": message.id,
                     "text": meta.get("text", ""),
                     "files": [files[fid] for fid in meta.get("file_ids", []) if fid in files],
-                    "stan": dopiski.stan(message),
+                    "stan": follow_ups.stan(message),
                 }
             )
             continue
@@ -398,7 +398,7 @@ def build_turns(
 
 @router.get("/{conversation_id}")
 async def get_conversation(
-    conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+    conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(current_owner)
 ) -> dict[str, Any]:
     """Rozmowa z historią tur, plikami i stanem bieżącego zadania."""
     database = _database(request)
@@ -487,7 +487,7 @@ async def send_message(
     conversation_id: uuid.UUID,
     payload: SendMessage,
     request: Request,
-    owner: uuid.UUID = Depends(wlasciciel),
+    owner: uuid.UUID = Depends(current_owner),
 ) -> dict[str, Any]:
     """Zapisuje wiadomość użytkownika i zleca jej obsługę agentowi (kolejka)."""
     database = _database(request)
@@ -497,14 +497,12 @@ async def send_message(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Wiadomość jest pusta.")
     # Brak kredytów zatrzymuje zlecenie, zanim ruszy praca. Dowiedzenie się o pustym
     # saldzie w połowie zadania byłoby gorsze niż odmowa na wejściu.
+    services = _services(request)
     try:
-        # Członek grupy pracuje na puli założyciela — to jego konto kupiło dostęp dla
-        # wszystkich. Poza grupą konto rozliczeniowe to po prostu konto użytkownika.
-        await kredyty.sprawdz_przed_zleceniem(database, await konto_rozliczeniowe(database, owner))
-    except kredyty.BrakKredytow as blad:
-        if getattr(request.state, "token_oidc", None) is not None:
-            raise brak_kredytow(request, str(blad)) from blad
-        raise HTTPException(blad.status, str(blad)) from blad
+        # Członek grupy pracuje na puli założyciela — to jego konto kupiło dostęp dla wszystkich.
+        await services.credits.check_before_order(await services.credits.billing_account(owner))
+    except InsufficientCredits as error:
+        raise HTTPException(error.status, str(error)) from error
     async with database.session() as session:
         records = (
             (
@@ -529,7 +527,7 @@ async def send_message(
     if payload.kontekst_strony is not None:
         strona = payload.kontekst_strony
         meta["kontekst_strony"] = {"adres": strona.adres, "tytul": strona.tytul}
-    if getattr(request.state, "token_oidc", None) is not None:
+    if request.state.principal.delegated:
         meta["zrodlo"] = ZRODLO_NEXUS_ONE
     # Rozmowa, w której agent pracuje, nie odmawia: wiadomość idzie do trwającej pracy.
     # Nie liczy się też do limitu „zadania naraz” — ta rozmowa swoje miejsce już zajmuje.
@@ -548,17 +546,17 @@ async def send_message(
         and meta_rozmowy.get("workspace")
         and not meta_rozmowy.get("drzewo")
     ):
-        pracujaca = await sesje_kodu.blokujaca_sesja(
+        pracujaca = await code_sessions.blokujaca_sesja(
             database, owner, str(meta_rozmowy["workspace"]), pomin=conversation_id
         )
         if pracujaca is not None:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                sesje_kodu.komunikat_blokady(pracujaca)
+                code_sessions.komunikat_blokady(pracujaca)
                 + " Ta sesja działa w trybie przeglądu – do równoległej pracy służy osobne drzewo robocze.",
             )
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
-    konta_limitu = await konta_wspolnego_limitu_zadan(database, owner)
+    konta_limitu = await services.plans.accounts_sharing_run_limit(owner)
     async with database.session() as session:
         # Zadania równoległe to obietnica z cennika, więc musi być egzekwowana: inaczej
         # plan wyższy sprzedaje coś, czego nie dostarcza, a jeden użytkownik potrafi
@@ -572,15 +570,15 @@ async def send_message(
             )
             or 0
         )
-    limity = await limity_uzytkownika(database, str(owner))
-    if trwajace >= max(1, limity.zadania_rownolegle):
+    limity = await services.plans.limits(owner)
+    if trwajace >= max(1, limity.parallel_runs):
         raise HTTPException(
             status.HTTP_409_CONFLICT,
             komunikat_limitu_zadan(
                 trwajace,
                 limity,
                 len(konta_limitu) > 1,
-                wyzszy_plan_w_sprzedazy(limity.zadania_rownolegle, ustawienia_platnosci()),
+                services.plans.higher_plan_available(limity.parallel_runs),
             ),
         )
     run = Run(conversation_id=conversation_id)
@@ -650,7 +648,7 @@ async def _dolacz_do_trwajacego(
                 role="user",
                 kind="user",
                 content=content,
-                meta=dopiski.z_stanem(meta, dopiski.OCZEKUJE),
+                meta=follow_ups.z_stanem(meta, follow_ups.OCZEKUJE),
             )
             session.add(wiadomosc)
             await session.flush()
@@ -662,7 +660,7 @@ async def _dolacz_do_trwajacego(
                         "id": wiadomosc.id,
                         "text": meta.get("text", ""),
                         "files": [file_payload(record) for record in records],
-                        "stan": dopiski.OCZEKUJE,
+                        "stan": follow_ups.OCZEKUJE,
                     },
                 )
             )

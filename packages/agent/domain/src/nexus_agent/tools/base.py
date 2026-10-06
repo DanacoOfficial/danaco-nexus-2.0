@@ -25,8 +25,8 @@ from typing import Any
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from nexus.config import Settings
-from nexus.db import ADMIN_OWNER
+from nexus_agent.config import Settings
+from nexus_agent.db import ADMIN_OWNER
 
 logger = logging.getLogger(__name__)
 
@@ -151,7 +151,7 @@ class ToolContext:
         return True
 
     def sprawdz_publikacje(self, adres: str) -> None:
-        """Czy plan konta pozwala opublikować stronę; ponad limit — ``LimitPrzekroczony``."""
+        """Czy plan konta pozwala opublikować stronę; ponad limit — ``PublicationLimitExceeded``."""
         if self._sprawdz_publikacje is not None:
             self._sprawdz_publikacje(adres)
 

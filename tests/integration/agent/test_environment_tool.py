@@ -16,13 +16,13 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from nexus import programy_serwera
-from nexus.agent import runner
-from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU
-from nexus.tools import registry
-from nexus.tools import srodowisko as narzedzie_srodowisko
-from nexus.tools.base import ToolContext, ToolError
-from tests.conftest import ToolHarness
+from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.engine import runner
+from nexus_agent.engine.code_workspaces import ZMIENNA_KATALOG_PROJEKTU
+from nexus_agent.tools import registry
+from nexus_agent.tools import environment as narzedzie_srodowisko
+from nexus_agent.tools.base import ToolContext, ToolError
+from support.harness import ToolHarness
 
 
 def _tar(pliki: dict[str, bytes], dowiazanie: str = "") -> bytes:
@@ -101,7 +101,7 @@ def usluga() -> AtrapaUslugi:
 def kontekst(
     harness: ToolHarness, usluga: AtrapaUslugi, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> ToolContext:
-    harness.settings = harness.settings.model_copy(update={"srodowiska_gniazdo": usluga.sciezka})
+    harness.settings = harness.settings.model_copy(update={"environments_socket": usluga.sciezka})
     projekt = tmp_path / "projekt"
     projekt.mkdir()
     monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, str(projekt))
@@ -240,7 +240,7 @@ def test_stan_bez_sciezek_serwera_i_cudzych_zadan(kontekst: ToolContext, usluga:
 
 
 def test_brak_uslugi_to_awaria_a_nie_brak_windows(harness: ToolHarness) -> None:
-    harness.settings = harness.settings.model_copy(update={"srodowiska_gniazdo": "/nie-istnieje/api.sock"})
+    harness.settings = harness.settings.model_copy(update={"environments_socket": "/nie-istnieje/api.sock"})
     with pytest.raises(ToolError, match="nie brak Windows"):
         _wywolaj(harness.context(), operacja="stan")
 
@@ -401,19 +401,19 @@ def wykaz_maszyn(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (skille / "maszyna-linux" / "SKILL.md").write_text(
         "---\nname: maszyna-linux\n---\n# Linux: start, pobierz\n"
     )
-    monkeypatch.setattr(programy_serwera, "MASZYNY", plik)
-    monkeypatch.setattr(programy_serwera, "SKILLE", skille)
+    monkeypatch.setattr(program_catalog, "MASZYNY", plik)
+    monkeypatch.setattr(program_catalog, "SKILLE", skille)
     return plik
 
 
 def _swiezy(harness: ToolHarness, usluga: AtrapaUslugi) -> ToolContext:
-    harness.settings = harness.settings.model_copy(update={"srodowiska_gniazdo": usluga.sciezka})
+    harness.settings = harness.settings.model_copy(update={"environments_socket": usluga.sciezka})
     return harness.context()
 
 
 @pytest.mark.usefixtures("wykaz_maszyn")
 def test_instrukcje_serwera_wymieniaja_wszystkie_maszyny() -> None:
-    tekst = programy_serwera.maszyny_dla_instrukcji()
+    tekst = program_catalog.maszyny_dla_instrukcji()
     assert "Maszyny (2):" in tekst
     assert "- linux — Debian 13, 2 maszyny: Debian 13 bez grafiki, z sudo." in tekst
     assert "operacją instrukcja" in tekst
@@ -465,15 +465,15 @@ def test_wykaz_maszyny_bez_notatek_administratora(harness: ToolHarness, usluga: 
 def test_brak_wykazu_maszyn(
     harness: ToolHarness, usluga: AtrapaUslugi, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(programy_serwera, "MASZYNY", tmp_path / "nie-ma.json")
-    assert programy_serwera.maszyny_dla_instrukcji() == ""
+    monkeypatch.setattr(program_catalog, "MASZYNY", tmp_path / "nie-ma.json")
+    assert program_catalog.maszyny_dla_instrukcji() == ""
     with pytest.raises(ToolError, match="Nie ma instrukcji maszyny"):
         _wywolaj(_swiezy(harness, usluga), operacja="instrukcja", strefa="linux")
 
 
-@pytest.mark.skipif(not programy_serwera.MASZYNY.is_file(), reason="wykaz maszyn tylko na serwerze")
+@pytest.mark.skipif(not program_catalog.MASZYNY.is_file(), reason="wykaz maszyn tylko na serwerze")
 def test_wykaz_maszyn_serwera() -> None:
-    tekst = programy_serwera.wiedza_dla_instrukcji()
+    tekst = program_catalog.wiedza_dla_instrukcji()
     for strefa in ("windows", "android", "linux"):
         assert f"- {strefa} — " in tekst
     assert len(tekst) * 2 < runner.LIMIT_OPISOW_MCP

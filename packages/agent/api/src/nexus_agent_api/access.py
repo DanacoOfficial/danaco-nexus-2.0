@@ -1,0 +1,50 @@
+"""Dostęp do tras API: uwierzytelnienie wywołującego i jego właściciel zasobów.
+
+Decyzję o dostępie podejmuje dostawca ``AccessPolicy`` zapisany w ``app.state.access``;
+trasy znają wyłącznie ten interfejs, nie sposób weryfikacji tokenów.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from typing import Protocol
+
+from fastapi import Depends, Request
+
+#: Zakresy tokenu uprawniające do tras agenta; ``nexus.assistant`` to nazwa z okresu zgodności.
+API_SCOPES = ("nexus.agent", "nexus.assistant")
+
+
+@dataclass(frozen=True, slots=True)
+class Principal:
+    """Uwierzytelniony wywołujący: konto, na którego zasobach pracuje."""
+
+    owner_id: uuid.UUID
+    #: Nazwa aplikacji klienckiej, gdy wywołanie idzie tokenem delegowanym; pusta dla sesji.
+    client: str = ""
+
+    @property
+    def delegated(self) -> bool:
+        return bool(self.client)
+
+
+class AccessPolicy(Protocol):
+    """Dostawca uwierzytelnienia; odmowa to ``HTTPException`` (401, 402, 403)."""
+
+    async def authenticate(self, request: Request, scopes: tuple[str, ...]) -> Principal: ...
+
+
+async def require_access(request: Request) -> Principal:
+    """Zależność tras: uwierzytelnia żądanie i zapamiętuje wywołującego w ``request.state``."""
+    principal = getattr(request.state, "principal", None)
+    if principal is None:
+        policy: AccessPolicy = request.app.state.access
+        principal = await policy.authenticate(request, API_SCOPES)
+        request.state.principal = principal
+    return principal
+
+
+async def current_owner(principal: Principal = Depends(require_access)) -> uuid.UUID:
+    """Konto, do którego należą zasoby wskazane w żądaniu."""
+    return principal.owner_id

@@ -3,7 +3,7 @@
 Rozmowa incognito działa jak każda inna (wiadomości, przebiegi, SSE, pliki w rozmowie), ale nie
 pojawia się na liście rozmów, w eksporcie konta, w historii zadań ani w bazie wiedzy. Kończy ją
 jawne ``DELETE /api/conversations/{id}`` albo bezczynność dłuższa niż
-``Settings.incognito_bezczynnosc_min``: wtedy proces roboczy kasuje rozmowę, jej pliki z dysku
+``Settings.incognito_idle_min``: wtedy proces roboczy kasuje rozmowę, jej pliki z dysku
 i zapis sesji CLI, z którego agent mógłby ją wznowić.
 """
 
@@ -18,11 +18,11 @@ from typing import Any
 
 from sqlalchemy import delete, exists, select
 
-from nexus.config import Settings
-from nexus.db import Conversation, Database, Run, StoredFile, utcnow
-from nexus.storage import FileStorage
+from nexus_agent.config import Settings
+from nexus_agent.db import Conversation, Database, Run, StoredFile, utcnow
+from nexus_agent.storage import FileStorage
 
-logger = logging.getLogger("nexus.incognito")
+logger = logging.getLogger("nexus_agent.engine.incognito")
 
 #: Tytuł rozmowy incognito poza samą rozmową (zadania w toku, powiadomienia push).
 TYTUL_ZASTEPCZY = "Rozmowa incognito"
@@ -58,7 +58,7 @@ def usun_zapis_sesji_cli(settings: Settings, session_id: str | None) -> None:
         return
     # Runner ciągnie za sobą piaskownicę i klienta CLI; serwer narzędzi MCP importuje ten moduł
     # tylko dla reguły bazy wiedzy, więc import zostaje w miejscu użycia.
-    from nexus.agent.runner import usun_zapis_sesji
+    from nexus_agent.engine.runner import usun_zapis_sesji
 
     usun_zapis_sesji(settings.claude_profile_dir, session_id)
 
@@ -120,7 +120,7 @@ async def usun_rozmowe(settings: Settings, database: Database, conversation_id: 
 
 def _usun_z_wiedzy(settings: Settings, pliki: list[uuid.UUID]) -> None:
     """Fragmenty plików w bazie wiedzy (narzędzia odmawiają indeksu, ale plik mógł przyjść z zewnątrz)."""
-    from nexus.knowledge import KnowledgeBase
+    from nexus_agent.knowledge import KnowledgeBase
 
     try:
         baza = KnowledgeBase(
@@ -136,7 +136,7 @@ def _usun_z_wiedzy(settings: Settings, pliki: list[uuid.UUID]) -> None:
 
 
 def _granica(settings: Settings) -> datetime:
-    return utcnow() - timedelta(minutes=max(1, settings.incognito_bezczynnosc_min))
+    return utcnow() - timedelta(minutes=max(1, settings.incognito_idle_min))
 
 
 def _bez_aktywnosci(granica: datetime) -> list[Any]:
