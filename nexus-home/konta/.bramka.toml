@@ -1,0 +1,14 @@
+# Konfiguracja szybkiej bramki serwera (rozdział 2.5.0 architektury platformy); plik zarządzany szkieletem.
+[bramka]
+od = "HEAD"
+# Rewizje i środowisko Alembic ładuje alembic z pliku, a nie import w procesie testu, więc bramka
+# nie umie wstrzyknąć w nie mutantów ani zmierzyć ich pokrycia; poprawność sprawdzają testy na
+# prawdziwym PostgreSQL.
+ignoruj = ["migrations/**", "apps/api/src/nexus_identity/migration_env/**"]
+
+[python]
+zrodla = [".", "apps", "packages", "apps/api/src", "tools"]
+
+[jakosc]
+pokrycie_min = 100.0
+mutacje_min = 80.0

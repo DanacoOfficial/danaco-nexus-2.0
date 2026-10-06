@@ -1,0 +1,70 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { loadDownloads } from "../lib/downloads.js";
+import { breadcrumbs, softwareApplication } from "../lib/seo.js";
+import { absoluteUrl, signupUrl } from "../lib/urls.js";
+import { findEntry } from "../lib/products.js";
+
+const path = "/pobierz";
+const trail = [{ name: "Nexus", path: "/" }, { name: "Pobierz" }];
+const downloads = loadDownloads();
+const applications = downloads.map((item) => ({
+  ...softwareApplication({ entry: { ...findEntry(item.aplikacja), platformLabels: [item.platformLabel] }, path }),
+  "@id": `${absoluteUrl(path)}#${item.aplikacja}-${item.platforma}-${item.format}`,
+  downloadUrl: item.adres,
+  softwareVersion: item.wersja,
+  fileSize: `${item.rozmiar} B`,
+}));
+const jsonLd = [{ "@type": "WebPage", name: "Pobierz Nexus" }, ...applications, breadcrumbs([{ name: "Nexus", path: "/" }, { name: "Pobierz", path: path }])];
+---
+<Layout title="Pobierz" description="Pobierz aplikacje Nexus na komputer i telefon. Przy każdym pliku podajemy wersję, rozmiar, wymagania i sumę kontrolną SHA-256." path={path} section="download" jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="container">
+      <Breadcrumbs items={trail} />
+      <h1 class="title-xl">Pobierz Nexus</h1>
+      <p class="lead">Zainstaluj aplikacje Nexus na komputerze albo telefonie. Przy każdym pliku znajdziesz wersję, rozmiar, wymagania systemowe i sumę kontrolną, którą możesz porównać po pobraniu.</p>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="files">
+    <div class="container">
+      <div class="section__head"><h2 class="title-lg" id="files">Pliki instalacyjne</h2></div>
+      {downloads.length > 0 ? (
+        <ul class="grid downloads">
+          {downloads.map((item) => (
+            <li class="card download">
+              <h3>{item.appName}</h3>
+              <ul class="hero__facts" aria-label="Wydanie">
+                <li class="chip">{item.platformLabel}</li>
+                <li class="chip">Wersja {item.wersja}</li>
+                <li class="chip">{item.sizeLabel}</li>
+              </ul>
+              <p>{item.wymagania}</p>
+              <p class="download__sum"><span>SHA-256</span> <code>{item.sha256}</code></p>
+              <a class="button button--primary" href={item.adres} rel="noopener" aria-label={`Pobierz ${item.appName} na ${item.platformLabel}, plik ${item.format.toUpperCase()}`}>Pobierz plik {item.format.toUpperCase()}</a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="card empty-state" role="status">
+          <h3>Pliki instalacyjne pojawią się tutaj wraz z pierwszym wydaniem</h3>
+          <p>Do tego czasu korzystaj z aplikacji Nexus w przeglądarce. Wystarczy konto Nexus Home.</p>
+          <a class="button button--primary" href={signupUrl({ page: path })}>Załóż konto</a>
+        </div>
+      )}
+    </div>
+  </section>
+  <section class="section" aria-labelledby="checksum">
+    <div class="container two-columns">
+      <div>
+        <h2 class="title-lg" id="checksum">Jak sprawdzić plik</h2>
+        <p class="lead">Po pobraniu policz sumę SHA-256 pliku i porównaj ją z wartością przy aplikacji. Jeśli się różnią, nie uruchamiaj pliku i pobierz go ponownie.</p>
+        <p class="lead">Na Linuksie użyj polecenia <code>sha256sum</code>, a w Windows polecenia <code>Get-FileHash</code> w PowerShellu.</p>
+      </div>
+      <div>
+        <h2 class="title-lg" id="browser">Bez instalacji</h2>
+        <p class="lead">Aplikacje Nexus działają też w przeglądarce. Po zalogowaniu możesz dodać wybraną aplikację do ekranu głównego telefonu albo do listy programów komputera, korzystając z opcji instalacji w menu przeglądarki.</p>
+      </div>
+    </div>
+  </section>
+</Layout>

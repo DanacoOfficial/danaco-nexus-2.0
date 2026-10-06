@@ -1,0 +1,16 @@
+id = "identity"
+repository = "nexus-identity"
+layer = "foundation"
+kinds = ["service", "package"]
+profiles = ["python", "free"]
+
+[build]
+command = "python3 tools/build_artifact.py"
+include = ["dist/wheels/", "migrations/", "deploy/systemd/", "uv.lock"]
+python_venv = true
+
+[smoke]
+ready = "/health/ready?kind=light"
+
+[migrations]
+command = ".venv/bin/nexus-identity-migrate upgrade"

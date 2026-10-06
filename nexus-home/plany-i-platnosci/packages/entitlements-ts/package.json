@@ -1,0 +1,27 @@
+{
+  "name": "@nexus/entitlements",
+  "version": "0.1.0",
+  "description": "Uprawnienia i limity planów Nexusa: typy problemów 402 i 429 oraz mapowanie na dane banera",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts"
+  ],
+  "publishConfig": {
+    "registry": "http://127.0.0.1:4873/"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

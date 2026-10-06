@@ -1,0 +1,53 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import seller from "../data/seller.json";
+import { breadcrumbs } from "../lib/seo.js";
+import { findDocument, formatDate, legalLinks } from "../lib/legal.js";
+import { renderBody } from "../lib/markdown.js";
+
+interface Props {
+  document: string;
+}
+
+const entry = findDocument(Astro.props.document);
+const link = legalLinks.find((item) => item.document === entry.document);
+const trail = [{ name: "Nexus", path: "/" }, { name: link.label }];
+const description = entry.description;
+---
+<Layout title={entry.title} description={description} path={link.path} jsonLd={[{ "@type": "WebPage", name: entry.title, description, inLanguage: "pl-PL" }, breadcrumbs([{ name: "Nexus", path: "/" }, { name: link.label, path: link.path }])]}>
+  <section class="hero">
+    <div class="container">
+      <Breadcrumbs items={trail} />
+      <h1 class="title-xl">{entry.title}</h1>
+      <p class="lead">{description}</p>
+      <p class="legal-meta">Wersja {entry.version}, obowiązuje od {formatDate(entry.effective_from)}</p>
+    </div>
+  </section>
+  <section class="section legal">
+    <div class="container legal__layout">
+      <nav class="legal__toc" aria-label="Spis treści dokumentu">
+        <h2 class="legal__toc-title">Spis treści</h2>
+        <ol>
+          {entry.content.map((section) => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
+        </ol>
+      </nav>
+      <div class="legal__body">
+        {entry.content.map((section) => (
+          <section class="legal__section" aria-labelledby={section.id}>
+            <h2 class="title-lg" id={section.id}>{section.title}</h2>
+            <Fragment set:html={renderBody(section.body)} />
+          </section>
+        ))}
+        <section class="legal__section" aria-labelledby="company-data">
+          <h2 class="title-lg" id="company-data">Dane spółki</h2>
+          <address class="company">
+            {seller.name}<br>
+            {seller.street}, {seller.postalCode} {seller.city}<br>
+            KRS {seller.krs}, NIP {seller.nip}, REGON {seller.regon}
+          </address>
+        </section>
+      </div>
+    </div>
+  </section>
+</Layout>

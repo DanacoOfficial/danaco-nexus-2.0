@@ -1,0 +1,17 @@
+# nexus-website/tools/content
+
+## Cel
+Przygotowanie treści centrum pomocy do budowy witryny: przejście z dzisiejszego eksportu portalu (`wersja: 1`) na kontrakt `version: 2` i zapis wejść budowy.
+
+## Kto korzysta
+Budowa witryny (`pnpm run build`, `build:both`), potok `nexus-platform`.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `adapter.mjs` | eksport wersji 1 na wersję 2 z dawnymi adresami pozycji | witryna.09 | tak |
+| `prepare-inputs.mjs` | zapis `apps/web/inputs/content.json` i `problems.json` (bez nadpisywania plików potoku) | witryna.09 | tak |
+| `tests/` | testy adaptera i renderu Markdown | witryna.09 | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git i kroki planu.

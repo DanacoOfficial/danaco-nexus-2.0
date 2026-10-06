@@ -1,0 +1,34 @@
+{
+  "name": "nexus-website",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26 <27" },
+  "packageManager": "pnpm@12.8.1",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "build:both": "pnpm --filter web run build:both",
+    "preview": "pnpm --filter web run preview",
+    "lint": "eslint .",
+    "typecheck": "turbo run typecheck",
+    "test": "node --test tools/checks/tests/ tools/content/tests/ tests/",
+    "check:data-schema": "node tools/checks/data-schema.mjs",
+    "check:registry": "node tools/checks/registry.mjs",
+    "check:free-without-ai": "node tools/checks/free-without-ai.mjs",
+    "check:language": "node tools/checks/language.mjs",
+    "check:media": "node tools/checks/media.mjs",
+    "check:build": "node tools/checks/build-checks.mjs",
+    "check:release": "node tools/checks/release-check.mjs",
+    "check:content": "pnpm run check:data-schema && pnpm run check:registry && pnpm run check:free-without-ai && pnpm run check:language && pnpm run check:media"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "ajv": "^8.20.0",
+    "eslint": "10.12.0",
+    "globals": "17.13.0",
+    "node-html-parser": "9.0.4",
+    "playwright": "1.63.0",
+    "@axe-core/playwright": "4.13.0",
+    "turbo": "2.11.7"
+  }
+}

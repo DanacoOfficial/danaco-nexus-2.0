@@ -1,0 +1,30 @@
+/**
+ * Plakaty i napisy filmów ładują się dopiero po załadowaniu strony (plakat) albo przy pierwszym odtworzeniu (napisy),
+ * żeby nie konkurowały z arkuszami stylów i krojami pisma o pierwsze wyrenderowanie.
+ */
+function applyPosters() {
+  document.querySelectorAll("video[data-poster]").forEach((video) => {
+    video.poster = video.dataset.poster;
+    video.removeAttribute("data-poster");
+  });
+}
+
+function readCaptions(video) {
+  try { return JSON.parse(video.dataset.captions ?? "[]"); } catch { return []; }
+}
+
+function addCaptions(video) {
+  readCaptions(video).forEach((caption, index) => {
+    const track = document.createElement("track");
+    track.kind = "captions";
+    track.srclang = caption.lang;
+    track.label = caption.label;
+    track.src = caption.src;
+    video.append(track);
+    if (index === 0) track.track.mode = "showing";
+  });
+}
+
+document.querySelectorAll("video").forEach((video) => video.addEventListener("play", () => addCaptions(video), { once: true }));
+if (document.readyState === "complete") applyPosters();
+else addEventListener("load", applyPosters, { once: true });

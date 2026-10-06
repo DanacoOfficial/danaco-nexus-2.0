@@ -1,0 +1,14 @@
+account_notice|id
+account_profile|sub
+app_maintenance|app_id
+app_settings|sub,app_id
+app_settings_schema|app_id,schema_version
+app_tile_layout|sub,app_id
+event_outbox|id
+export_part|export_id
+idempotency_record|sub,route,key
+onboarding_state|sub
+onboarding_step|sub,step_id
+processed_events|group_name,event_id
+share_item|id
+shared_preferences|sub

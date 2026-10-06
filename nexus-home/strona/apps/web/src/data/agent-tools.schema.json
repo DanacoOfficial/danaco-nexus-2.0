@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Katalog narzędzi Agenta Nexus (eksport rejestru nexus-agent dla witryny)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["wersja", "liczbaProgramow", "dziedziny"],
+  "properties": {
+    "wersja": { "const": 1 },
+    "liczbaProgramow": { "type": "integer", "minimum": 0 },
+    "dziedziny": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "tytul", "opis", "narzedzia"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+          "tytul": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "opis": { "type": "string", "minLength": 1 },
+          "narzedzia": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "nazwa", "opis", "przyklad"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+                "nazwa": { "type": "string", "minLength": 1, "maxLength": 80 },
+                "opis": { "type": "string", "minLength": 1 },
+                "przyklad": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

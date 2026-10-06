@@ -1,0 +1,22 @@
+{
+ "test_accounts": [
+  {
+   "account_sub": "fa541b26-53ae-5149-a0d8-500a84b658b8",
+   "reason": "konto-testowe",
+   "marked_at": "2026-08-01T09:00:00Z"
+  },
+  {
+   "account_sub": "df5d6bf2-b557-5dd1-a69a-5ed37ff2f788",
+   "reason": "konto-testowe",
+   "marked_at": "2026-08-01T09:00:00Z"
+  },
+  {
+   "account_sub": "00000000-0000-0000-0000-0000000000a1",
+   "reason": "recznie",
+   "marked_at": "2026-08-01T09:00:00Z"
+  }
+ ],
+ "entry_sources": [],
+ "events": [],
+ "margin_parameters": []
+}

@@ -1,0 +1,27 @@
+---
+import { aiPage } from "../lib/products.js";
+---
+<section class="section" aria-labelledby="ai-features">
+  <div class="container">
+    <div class="section__head"><h2 class="title-lg" id="ai-features">{aiPage.naglowek}</h2><p class="lead">{aiPage.opis}</p></div>
+    {aiPage.grupy.map((group: any) => (
+      <article class="group" id={`grupa-${group.id}`} aria-labelledby={`grupa-${group.id}-title`}>
+        <div class="group__intro">
+          <p class="eyebrow">{group.nad}</p>
+          <h3 id={`grupa-${group.id}-title`}>{group.tytul}</h3>
+          <p class="lead">{group.komunikat}</p>
+          <div class="chat" role="group" aria-label="Przykład rozmowy">
+            <p class="chat__prompt">{group.zlecenie}</p>
+            <ol class="chat__steps">{group.kroki.map((step: string) => <li>{step}</li>)}</ol>
+            <p class="chat__result">{group.wynik}</p>
+          </div>
+        </div>
+        <ul class="grid">
+          {group.karty.map((card: any) => (
+            <li class="card"><h4>{card.naglowek}</h4><p>{card.opis}</p><p class="chip">{card.plakietka}</p></li>
+          ))}
+        </ul>
+      </article>
+    ))}
+  </div>
+</section>

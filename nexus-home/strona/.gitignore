@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+.turbo/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+gate-report.json
+apps/web/dist/
+apps/web/.astro/
+apps/web/inputs/*
+!apps/web/inputs/README.md
+apps/web/public/media/

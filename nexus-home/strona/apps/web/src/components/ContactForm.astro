@@ -1,0 +1,46 @@
+---
+import site from "../data/site.json";
+import { freeApps, home } from "../lib/products.js";
+
+const apps = [home, ...freeApps];
+---
+<form class="contact-form" data-contact-form data-endpoint={site.api.contact} novalidate>
+  <div class="field">
+    <label for="contact-name">Imię i nazwisko</label>
+    <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="contact-name-error">
+    <p class="field__error" id="contact-name-error" data-error-for="name" hidden></p>
+  </div>
+  <div class="field">
+    <label for="contact-email">Adres e-mail</label>
+    <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="contact-email-hint contact-email-error">
+    <p class="field__hint" id="contact-email-hint">Odpowiemy na ten adres.</p>
+    <p class="field__error" id="contact-email-error" data-error-for="email" hidden></p>
+  </div>
+  <div class="field">
+    <label for="contact-app">Dotyczy aplikacji</label>
+    <select id="contact-app" name="aplikacja">
+      <option value="">Ogólne pytanie</option>
+      {apps.map((app) => <option value={app.id}>{app.name}</option>)}
+    </select>
+  </div>
+  <div class="field">
+    <label for="contact-subject">Temat</label>
+    <input id="contact-subject" name="subject" type="text" maxlength="200" required aria-describedby="contact-subject-error">
+    <p class="field__error" id="contact-subject-error" data-error-for="subject" hidden></p>
+  </div>
+  <div class="field">
+    <label for="contact-message">Wiadomość</label>
+    <textarea id="contact-message" name="message" rows="7" maxlength="5000" required aria-describedby="contact-message-hint contact-message-error"></textarea>
+    <p class="field__hint" id="contact-message-hint">Od 10 do 5000 znaków. <span data-message-count>0 z 5000</span></p>
+    <p class="field__error" id="contact-message-error" data-error-for="message" hidden></p>
+  </div>
+  <div class="field field--trap" aria-hidden="true">
+    <label for="contact-trap">Nie wypełniaj tego pola</label>
+    <input id="contact-trap" name="strona" type="text" tabindex="-1" autocomplete="off">
+  </div>
+  <p class="form-alert form-alert--error" role="alert" data-form-error hidden></p>
+  <p class="form-alert form-alert--success" role="status" data-form-success hidden>Dziękujemy, wiadomość dotarła do zespołu Nexus. Odpowiemy na podany adres e-mail.</p>
+  <button class="button button--primary" type="submit" data-submit>Wyślij wiadomość</button>
+  <noscript><p class="field__hint">Do wysłania formularza potrzebna jest obsługa JavaScriptu. Możesz też napisać na adres {site.mail}.</p></noscript>
+</form>
+<script src="../scripts/contact.js"></script>
