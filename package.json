@@ -16,6 +16,8 @@
     "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^5.0.0",
     "eslint": "^10.0.0",
+    "eslint-plugin-react": "^7.37.0",
+    "jsdom": "^30.0.0",
     "turbo": "2.11.7",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.0.0",
