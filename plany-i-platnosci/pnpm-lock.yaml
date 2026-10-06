@@ -194,6 +194,8 @@ importers:
         specifier: 7.13.0
         version: 7.13.0(typescript@6.0.3)
 
+  packages/entitlements-ts: {}
+
 packages:
 
   '@babel/code-frame@7.29.7':
