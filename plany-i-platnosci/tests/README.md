@@ -9,8 +9,10 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-
+| `contract/` | testy `node --test` specyfikacji OpenAPI (brak tras usług w specyfikacji publicznej) | krok `platnosci.P01` | tak |
+| `unit/` | testy bez bazy: ustawienia, podział tras między porty, uwierzytelnianie | krok `platnosci.P01` | tak |
+| `postgres/` | testy na tymczasowym klastrze PostgreSQL 18: migracje, role, gotowość, idempotencja, proces usługi | krok `platnosci.P01` | tak |
+| `postgres_cluster.py, support.py, conftest.py` | fixtury klastra i pomocnicze funkcje testów | krok `platnosci.P01` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

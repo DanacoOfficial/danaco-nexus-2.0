@@ -9,8 +9,9 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-
+| `systemd/` | szablony jednostek `danaco-nexus-billing` (API, porty HTTP i wewnętrzny) i `danaco-nexus-billing-webhooks`; symbole `@NAZWA@` podstawia renderer platformy, a `@TARGET@`, `@APP_ROLE@`, `@SECRETS_DIR@`, `@CONFIG_FILE@`, `@HTTP_PORT@`, `@INTERNAL_PORT@`, `@WEBHOOKS_PORT@`, `@OOM_POLICY@` dostarcza wpis rejestru składników | krok `platnosci.P01` | tak |
+| `postgres/roles.sql` | role `_app` i `_migrator` oraz baza środowiska; powtarzalny skrypt psql z parametrami `database`, `app_role`, `migrator_role` | krok `platnosci.P01` | tak |
+| `secrets.json` | manifest nazw sekretów: przeznaczenie, okres rotacji i jednostki, które je ładują | krok `platnosci.P01` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

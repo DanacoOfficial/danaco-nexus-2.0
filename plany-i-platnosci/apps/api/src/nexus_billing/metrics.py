@@ -1,0 +1,24 @@
+"""Metryki Prometheus w formacie tekstowym, wystawiane na porcie wewnętrznym."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from nexus_billing.config import COMPONENT
+
+CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
+
+
+def render(report: dict[str, Any]) -> str:
+    """Informacja o wydaniu i wynik każdej kontroli gotowości jako metryki typu gauge."""
+    labels = f'component="{COMPONENT}",environment="{report["environment"]}",version="{report["version"]}"'
+    lines = [
+        "# TYPE nexus_billing_info gauge",
+        f"nexus_billing_info{{{labels}}} 1",
+        "# TYPE nexus_billing_check_ok gauge",
+    ]
+    lines += [
+        f'nexus_billing_check_ok{{name="{check["name"]}"}} {int(check["ok"])}'
+        for check in report["checks"]
+    ]
+    return "\n".join(lines) + "\n"

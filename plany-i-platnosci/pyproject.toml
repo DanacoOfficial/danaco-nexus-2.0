@@ -1,0 +1,65 @@
+[project]
+name = "nexus-billing"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = []
+
+[[tool.uv.index]]
+name = "nexus"
+url = "http://127.0.0.1:4874/simple/"
+explicit = true
+
+[dependency-groups]
+dev = [
+  "nexus-billing-api",
+  "pytest>=9",
+  "pytest-asyncio>=1.3",
+  "pytest-cov>=7",
+  "ruff>=0.15",
+  "mypy>=1.19",
+  "httpx>=0.28",
+  "cryptography>=45",
+]
+
+[tool.uv.sources]
+nexus-billing-api = { workspace = true }
+nexus-api-contracts = { git = "https://github.com/DanacoGroup/nexus-platform.git", subdirectory = "packages/api-contracts-python", rev = "1956040b372ff13e7690498866df96c56d762635" }
+
+[tool.uv.workspace]
+members = ["apps/api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["postgres: testy wymagające instancji PostgreSQL 18 (initdb, pg_ctl)"]
+
+[tool.coverage.run]
+branch = true
+source = ["nexus_billing"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["apps/api/src", "tests", "migrations"]
+
+[tool.ruff.lint]
+extend-select = ["C901", "PLR0915", "I", "S", "B", "BLE"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S603", "S607", "S608"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.mypy]
+strict = true
+explicit_package_bases = true
+mypy_path = "apps/api/src:tests"
+exclude = ["^migrations/versions/"]
+
+[[tool.mypy.overrides]]
+# Biblioteka platformy nie publikuje znacznika py.typed; typy opisuje jej kod źródłowy.
+module = "nexus_api_contracts.*"
+follow_untyped_imports = true

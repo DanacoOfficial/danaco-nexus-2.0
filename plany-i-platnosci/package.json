@@ -1,0 +1,6 @@
+{
+  "name": "nexus-billing",
+  "version": "0.0.0",
+  "private": true,
+  "engines": { "node": ">=26 <27" }
+}

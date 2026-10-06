@@ -9,8 +9,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-
+| `api/` | pakiet `nexus_billing`: trzy aplikacje FastAPI (publiczna, wewnętrzna, webhooki), konfiguracja, baza, uwierzytelnianie, idempotencja, kontrole gotowości | krok `platnosci.P01` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.
