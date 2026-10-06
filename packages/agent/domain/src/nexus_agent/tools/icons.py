@@ -36,8 +36,7 @@ HUE = re.compile(r"^(#[0-9A-Fa-f]{3,8}|currentColor|[A-Za-z]{3,20})$")
 ICON_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}:[a-z0-9][a-z0-9._-]{0,59}$")
 
 
-# --- ikony
-# ------------------------------------------------------------------------------------------
+# --- ikony ------------------------------------------------------------------------------------
 
 #: Zbiory o spójnym rysunku stawiamy wyżej w wynikach — inaczej wygrywają zbiory przypadkowe.
 FIRST_CHOICE_SETS = (
@@ -201,6 +200,22 @@ class IconInput(ToolInput):
     )
 
 
+def _save_icons(ctx: ToolContext, args: IconInput, found: list[dict[str, Any]]) -> list[str]:
+    """Zapisuje znalezione ikony jako pliki SVG w szkicu strony."""
+    store = site_store(ctx.settings, ctx.owner_id)
+    saved: list[str] = []
+    try:
+        directory = check_path(args.directory, allow_empty=True)
+        for icon in found:
+            file_name = f"{icon['nazwa'].replace(':', '-')}.svg"
+            path = f"{directory}/{file_name}" if directory else file_name
+            write = store.write_bytes(args.to_site, path, icon["svg"].encode("utf-8"))
+            saved.append(write["path"])
+    except SiteError as error:
+        raise ToolError(str(error)) from error
+    return saved
+
+
 @registry.register(
     "icon_find",
     """Znajduje gotową ikonę i wstawia ją do projektu albo do strony.
@@ -211,7 +226,7 @@ serwisu. Kod SVG możesz wkleić wprost do treści strony albo do własnego rysu
 Inkscape'em przez run_program), zamiast rysować symbol ręcznie. Zapytanie podawaj po angielsku.""",
     IconInput,
 )
-def icon_find(ctx: ToolContext, args: IconInput) -> ToolResult:
+def icon_find(ctx: ToolContext, args: IconInput) -> ToolResult:  # noqa: C901
     if not HUE.match(args.color):
         raise ToolError(f"Niedozwolona barwa ikony: {args.color!r}")
     names = _icon_matched(args.query, args.icon_set, args.limit)
@@ -246,21 +261,7 @@ def icon_find(ctx: ToolContext, args: IconInput) -> ToolResult:
     if not found:
         raise ToolError(f"Nie udało się odczytać ikon dla {args.query!r}.")
 
-    saved: list[str] = []
-    if args.to_site:
-        store = site_store(ctx.settings, ctx.owner_id)
-        try:
-            directory = check_path(args.directory, allow_empty=True)
-            for icon in found:
-                path = f"{directory}/{icon['nazwa'].replace(':', '-')}.svg" if directory else ""
-                write = store.write_bytes(
-                    args.to_site,
-                    path or f"{icon['nazwa'].replace(':', '-')}.svg",
-                    icon["svg"].encode("utf-8"),
-                )
-                saved.append(write["path"])
-        except SiteError as error:
-            raise ToolError(str(error)) from error
+    saved = _save_icons(ctx, args, found) if args.to_site else []
 
     data = {
         "ikony": [{"nazwa": poz["nazwa"], "svg": poz["svg"]} for poz in found],
@@ -274,5 +275,4 @@ def icon_find(ctx: ToolContext, args: IconInput) -> ToolResult:
     )
 
 
-# --- odchudzanie plików strony
-# ----------------------------------------------------------------------
+# --- odchudzanie plików strony ----------------------------------------------------------------

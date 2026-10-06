@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 #: Plik blokady ciężkich modeli. Procesy robocze produkcji i przedsionka mają prywatny
 #: ``/tmp`` (``PrivateTmp``), a ``/dev/shm`` widzą oba — tylko tam blokada jest wspólna.
 #: Zmienna ``NEXUS_MODEL_LOCK`` przestawia go (testy nie mogą czekać na produkcję).
-MODEL_LOCK = "/dev/shm/danaco-nexus-modele.lock"
+MODEL_LOCK = "/dev/shm/danaco-nexus-modele.lock"  # noqa: S108 - ścieżka w piaskownicy
 #: Jak długo narzędzie czeka w kolejce na ciężki model, zanim się podda.
 WAITING_ON_MODEL_S = 20 * 60
 

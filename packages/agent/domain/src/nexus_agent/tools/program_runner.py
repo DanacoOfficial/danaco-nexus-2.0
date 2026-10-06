@@ -118,7 +118,7 @@ def _program_variables(home: Path, memory: Path | None) -> dict[str, str]:
         **sandbox_environment.program_environment(home, memory=memory),
         "HOME": str(home),
         # Krótki ``/tmp`` z piaskownicy: gniazda (Chromium, Xvfb) mają limit 108 bajtów ścieżki.
-        "TMPDIR": "/tmp",
+        "TMPDIR": "/tmp",  # noqa: S108 - ścieżka w piaskownicy
         "HF_HUB_OFFLINE": "1",
         "TRANSFORMERS_OFFLINE": "1",
         # Piaskownica Chromium w Electronie wymaga uprawnień, których w bwrap nie ma.

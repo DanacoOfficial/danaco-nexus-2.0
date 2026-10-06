@@ -178,9 +178,9 @@ def test_server_environment_does_not_enter_sandbox(tmp_path: Path, monkeypatch) 
 def test_variables_list_builds_environment_from_scratch(monkeypatch) -> None:
     """Wykaz jest dodający, nie odejmujący — nowa zmienna nie przecieka sama z siebie."""
     monkeypatch.setenv("NEXUS_NEW_VARIABLE", "cokolwiek")
-    clean = sandbox_environment.base_environment(home="/tmp/dom")
+    clean = sandbox_environment.base_environment(home="/tmp/dom")  # noqa: S108
     assert "NEXUS_NEW_VARIABLE" not in clean
-    assert clean["HOME"] == "/tmp/dom" and clean["TMPDIR"] == "/tmp/dom"
+    assert clean["HOME"] == "/tmp/dom" and clean["TMPDIR"] == "/tmp/dom"  # noqa: S108
     assert clean["PATH"]
 
 

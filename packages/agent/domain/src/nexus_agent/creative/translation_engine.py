@@ -183,7 +183,7 @@ def parse_cli_output(stdout: str, expected: int) -> tuple[list[str], str]:
 def _default_runner(timeout: int) -> CommandRunner:
     def run(command: list[str], env: dict[str, str], cwd: Path) -> str:
         try:
-            completed = subprocess.run(
+            completed = subprocess.run(  # noqa: S603 - program bez powłoki, argumenty z kodu
                 command,
                 capture_output=True,
                 text=True,

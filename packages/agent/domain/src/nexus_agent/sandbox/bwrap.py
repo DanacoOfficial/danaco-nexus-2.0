@@ -81,7 +81,7 @@ def _base_arguments(program: str, network: bool) -> list[str]:
         "--dev",
         "/dev",
         "--tmpfs",
-        "/tmp",
+        "/tmp",  # noqa: S108 - ścieżka w piaskownicy
         "--tmpfs",
         "/run",
         # Katalog gniazd użytkownika: gpg-agent zakłada w nim gniazda, a bez niego — w katalogu

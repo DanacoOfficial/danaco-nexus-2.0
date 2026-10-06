@@ -75,7 +75,7 @@ def session_directory() -> Path:
                 "Przy PrivateTmp podgląd na żywo nie zobaczy przeglądarki agenta.",
                 tempfile.gettempdir(),
             )
-        database = Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
+        database = Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"  # noqa: S108
     database.mkdir(parents=True, exist_ok=True, mode=0o700)
     return database
 
@@ -212,7 +212,7 @@ class Browser:
             if self._process is None or self._process.poll() is not None:
                 self._process = self._start()
             process = self._process
-            assert process.stdin is not None and process.stdout is not None
+            assert process.stdin is not None and process.stdout is not None  # noqa: S101
             try:
                 process.stdin.write(json.dumps(data, ensure_ascii=False) + "\n")
                 process.stdin.flush()
@@ -235,7 +235,7 @@ class Browser:
         result: list[str] = []
 
         def fetch() -> None:
-            assert process.stdout is not None
+            assert process.stdout is not None  # noqa: S101 - zawężenie typu
             result.append(process.stdout.readline())
 
         watek = threading.Thread(target=fetch, daemon=True)

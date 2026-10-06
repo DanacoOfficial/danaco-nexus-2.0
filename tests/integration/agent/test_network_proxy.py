@@ -4,6 +4,7 @@ własne serwera."""
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from nexus_agent.sandbox import (
@@ -14,8 +15,7 @@ from support.harness import ToolHarness
 from support.programs import call, requires_sandbox
 from support.scans import requires_program
 
-# --- sieć przez pośrednika
-# -------------------------------------------------------------------------
+# --- sieć przez pośrednika --------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -67,8 +67,10 @@ def test_proxy_passes_traffic_to_allowed_addresses(
     import threading
 
     (tmp_path / "strona.txt").write_text("z sieci", encoding="utf-8")
-    # noqa: E731
-    handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)
+
+    def handler(*a: Any, **k: Any) -> http.server.SimpleHTTPRequestHandler:
+        return http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)
+
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     monkeypatch.setattr(network_policy, "allowed", lambda address: address == "127.0.0.1")
@@ -89,8 +91,7 @@ def test_proxy_passes_traffic_to_allowed_addresses(
     )
 
 
-# --- reguły pośrednika: porty z listy i adresy samego serwera (KR-2)
-# ---------------------------------
+# --- reguły pośrednika: porty z listy i adresy samego serwera (KR-2) --------------------------
 
 
 SERVER_ADDRESSES = "5.39.69.152, 2001:41d0:8:8798::/64"

@@ -114,7 +114,7 @@ class TesseractOcrEngine(OcrEngine):
         if not ok:
             raise OcrEngineError("Nie można zakodować obrazu strony dla Tesseract.")
         try:
-            return subprocess.run(
+            return subprocess.run(  # noqa: S603 - program bez powłoki, argumenty z kodu
                 [str(self._executable), "stdin", "stdout", *arguments],
                 input=encoded.tobytes(),
                 capture_output=True,

@@ -106,7 +106,7 @@ def knowledge_save(ctx: ToolContext, args: KnowledgeSaveInput) -> ToolResult:
         collection = await store.resolve_collection(
             database, args.collection or None, owner=ctx.owner_id
         )
-        assert collection is not None
+        assert collection is not None  # noqa: S101 - zawężenie typu
         record, created = await store.save_source(
             database,
             collection,
@@ -185,7 +185,7 @@ def _add_note(ctx: ToolContext, args: KnowledgeNotesInput) -> ToolResult:
         collection = await store.resolve_collection(
             database, args.collection or None, owner=ctx.owner_id
         )
-        assert collection is not None
+        assert collection is not None  # noqa: S101 - zawężenie typu
         note = await store.save_note(
             database, collection, title=args.title, content=args.content, source_id=source_id
         )

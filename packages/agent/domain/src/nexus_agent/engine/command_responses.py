@@ -33,7 +33,7 @@ async def local_response(
     ``biezacy`` to przebieg, który odpowiada na polecenie — nie liczy się do zadań w toku.
     """
     pol = decision.command
-    assert pol is not None
+    assert pol is not None  # noqa: S101 - zawężenie typu
     if pol.name == "help":
         return help_(mode)
     if pol.name == "clear":

@@ -197,7 +197,7 @@ class CliExecution(RunSupervision):
         }
         provider: asyncio.Task[None] | None = None
         try:
-            assert process.stdin is not None
+            assert process.stdin is not None  # noqa: S101 - zawężenie typu
             # Wejście zostaje otwarte: zamyka je dopiero wynik tury, po którym nic nie
             # trwa w tle i nic nie czeka (``_after_result``) — inaczej dopisek nie miałby którędy
             # dojść, a CLI nie zacząłby tury po zakończeniu pracy w tle.

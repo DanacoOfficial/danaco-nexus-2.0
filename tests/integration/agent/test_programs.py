@@ -78,8 +78,7 @@ def registry_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return directory
 
 
-# --- spis
-# ------------------------------------------------------------------------------------------
+# --- spis -------------------------------------------------------------------------------------
 
 
 def test_tools_are_in_registry_and_license_check() -> None:

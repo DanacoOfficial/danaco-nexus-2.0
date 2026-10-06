@@ -74,7 +74,7 @@ def _tokens(script: str) -> list[str]:
         ]
 
 
-def script_commands(script: str) -> set[str]:
+def script_commands(script: str) -> set[str]:  # noqa: C901 - kod przeniesiony, do rozbicia
     """Nazwy poleceń w pozycji polecenia skryptu powłoki, także w ``bash -c '…'`` i za ``xvfb-run``.
 
     Rozbiór jest przybliżony (bez heredoc i rozwinięć): nadmiar w wyniku to najwyżej prośba

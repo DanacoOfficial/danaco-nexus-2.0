@@ -173,7 +173,7 @@ def test_convert_images_to_single_pdf(harness: ToolHarness, tmp_path: Path) -> N
 
 def test_imagemagick_rejects_unsafe_arguments(harness: ToolHarness, tmp_path: Path) -> None:
     image = harness.add(write_image(tmp_path / "a.png", render_text_image(dpi=50)))
-    for arguments in (["-write", "/tmp/x.png"], ["@/etc/passwd"], ["msl:/tmp/x"], ["-script", "x"]):
+    for arguments in (["-write", "/tmp/x.png"], ["@/etc/passwd"], ["msl:/tmp/x"], ["-script", "x"]):  # noqa: S108
         with pytest.raises(ToolError):
             call(harness, "imagemagick", file_id=image, arguments=arguments)
 

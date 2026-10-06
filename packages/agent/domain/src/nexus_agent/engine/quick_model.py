@@ -39,7 +39,7 @@ class ModelError(RuntimeError):
 def _default_launcher(limit_s: int) -> Launcher:
     def start(command: list[str], environment: dict[str, str], directory: Path) -> str:
         try:
-            finished = subprocess.run(
+            finished = subprocess.run(  # noqa: S603 - program bez powłoki, argumenty z kodu
                 command,
                 capture_output=True,
                 text=True,

@@ -190,15 +190,8 @@ def denoise(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
     return cv2.fastNlMeansDenoisingColored(image, None, h, h * 0.8, 7, 21)
 
 
-def straighten_verticals(
-    image: np.ndarray, keystone: bool = True
-) -> tuple[np.ndarray, dict[str, float]]:
-    """Prostuje pionowe linie (architektura, wnętrza): obrót i korekta zbieżności.
-
-    Kąty wyznaczane są z odcinków Hougha bliskich pionowi. Zwraca obraz
-    i zastosowane parametry.
-    """
-    small = _downscale(image, 1200)
+def _vertical_tilts(small: np.ndarray) -> list[tuple[float, float, float]]:
+    """Odcinki Hougha bliskie pionowi: (kąt, położenie poziome 0–1, długość)."""
     gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
     edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 50, 150)
     min_length = small.shape[0] // 8
@@ -206,7 +199,7 @@ def straighten_verticals(
         edges, 1, np.pi / 720, threshold=60, minLineLength=min_length, maxLineGap=10
     )
     if segments is None:
-        return image, {"rotation": 0.0, "keystone": 0.0}
+        return []
     tilts: list[tuple[float, float, float]] = []
     for x1, y1, x2, y2 in segments[:, 0]:
         dx, dy = float(x2 - x1), float(y2 - y1)
@@ -215,8 +208,34 @@ def straighten_verticals(
         angle = math.degrees(math.atan2(dx, dy))
         angle = angle - 180 if angle > 90 else angle + 180 if angle < -90 else angle
         if abs(angle) < 12:
-            length = math.hypot(dx, dy)
-            tilts.append((angle, (x1 + x2) / 2 / small.shape[1], length))
+            tilts.append((angle, (x1 + x2) / 2 / small.shape[1], math.hypot(dx, dy)))
+    return tilts
+
+
+def _keystone_correction(image: np.ndarray, keystone_degrees: float) -> np.ndarray:
+    """Korekta zbieżności pionów: rzut perspektywiczny o zadany kąt."""
+    height, width = image.shape[:2]
+    offset = min(math.tan(math.radians(abs(keystone_degrees))) * height, width * 0.12)
+    if keystone_degrees > 0:
+        source = np.float32([[offset, 0], [width - offset, 0], [width, height], [0, height]])
+    else:
+        source = np.float32([[0, 0], [width, 0], [width - offset, height], [offset, height]])
+    target = np.float32([[0, 0], [width, 0], [width, height], [0, height]])
+    transform = cv2.getPerspectiveTransform(source, target)
+    return cv2.warpPerspective(
+        image, transform, (width, height), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT
+    )
+
+
+def straighten_verticals(
+    image: np.ndarray, keystone: bool = True
+) -> tuple[np.ndarray, dict[str, float]]:
+    """Prostuje pionowe linie (architektura, wnętrza): obrót i korekta zbieżności.
+
+    Kąty wyznaczane są z odcinków Hougha bliskich pionowi. Zwraca obraz
+    i zastosowane parametry.
+    """
+    tilts = _vertical_tilts(_downscale(image, 1200))
     if len(tilts) < 3:
         return image, {"rotation": 0.0, "keystone": 0.0}
     angles = np.array([t[0] for t in tilts])
@@ -235,29 +254,10 @@ def straighten_verticals(
         left = angles[positions < 0.4] - rotation
         right = angles[positions > 0.6] - rotation
         if len(left) >= 2 and len(right) >= 2:
-            keystone_degrees = float((np.median(left) - np.median(right)) / 2)
-            if 0.3 < abs(keystone_degrees) < 8:
-                offset = math.tan(math.radians(abs(keystone_degrees))) * height
-                offset = min(offset, width * 0.12)
-                if keystone_degrees > 0:
-                    source = np.float32(
-                        [[offset, 0], [width - offset, 0], [width, height], [0, height]]
-                    )
-                else:
-                    source = np.float32(
-                        [[0, 0], [width, 0], [width - offset, height], [offset, height]]
-                    )
-                target = np.float32([[0, 0], [width, 0], [width, height], [0, height]])
-                transform = cv2.getPerspectiveTransform(source, target)
-                result = cv2.warpPerspective(
-                    result,
-                    transform,
-                    (width, height),
-                    flags=cv2.INTER_CUBIC,
-                    borderMode=cv2.BORDER_REFLECT,
-                )
-            else:
-                keystone_degrees = 0.0
+            candidate = float((np.median(left) - np.median(right)) / 2)
+            if 0.3 < abs(candidate) < 8:
+                keystone_degrees = candidate
+                result = _keystone_correction(result, keystone_degrees)
     return result, {"rotation": round(rotation, 2), "keystone": round(keystone_degrees, 2)}
 
 

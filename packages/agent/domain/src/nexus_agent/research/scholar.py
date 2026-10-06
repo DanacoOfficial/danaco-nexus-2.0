@@ -142,11 +142,11 @@ def _arxiv_text(client: httpx.Client, params: dict[str, Any]) -> str:
             raise
     # Brama arXiv odrzuca kodem 406 część zapytań wyszukiwania wysłanych przez httpx (te same
     # zapytania z urllib i curl przechodzą) – zapasowo biblioteka standardowa.
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 - adres z zaufanej listy
         f"{ARXIV}?{urlencode(params, safe=':[]')}", headers={"User-Agent": USER_AGENT}
     )
     try:
-        with urllib.request.urlopen(request, timeout=25) as response:
+        with urllib.request.urlopen(request, timeout=25) as response:  # noqa: S310
             # Czytamy z zapasem jednego bajta ponad limit: gdy odpowiedź jest dłuższa,
             # wiadomo to od razu i nie wciągamy jej dalej do pamięci. Bez limitu obca
             # brama mogła oddać dowolnie duży dokument (odpowiedź arXiv dla setki prac
@@ -232,7 +232,7 @@ SEARCHERS: dict[str, Callable[[httpx.Client, Query], list[Paper]]] = {
 }
 
 
-def merge_papers(groups: dict[str, list[Paper]]) -> list[Paper]:
+def merge_papers(groups: dict[str, list[Paper]]) -> list[Paper]:  # noqa: C901
     """Scala wyniki baz (DOI lub tytuł), uzupełnia brakujące pola i porządkuje wg trafności."""
     merged: dict[str, Paper] = {}
     for _source, papers in groups.items():

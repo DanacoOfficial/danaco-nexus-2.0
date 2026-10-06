@@ -335,4 +335,4 @@ CHROME_VARIABLES = ("PUPPETEER_EXECUTABLE_PATH", "CHROME_PATH", "CHROME_EXECUTAB
 #: Lista sekretów łańcucha przekazana przez workera serwerowi MCP (nowy proces na każde połączenie
 #: CLI) — bez niej pierwsze ``run_program`` każdej sesji przeszukiwałoby łańcuch od nowa. Zmienna,
 #: a nie plik: katalogi zadania są w piaskownicy CLI do zapisu.
-SECRET_VARIABLE = "NEXUS_TOOLCHAIN_SECRETS"
+SECRET_VARIABLE = "NEXUS_TOOLCHAIN_SECRETS"  # noqa: S105 - nazwa pliku, nie hasło

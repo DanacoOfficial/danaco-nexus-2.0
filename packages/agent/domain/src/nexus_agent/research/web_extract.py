@@ -217,7 +217,7 @@ class _HtmlExtractor(HTMLParser):
             return True
         return False
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:  # noqa: C901
         attributes = {key.lower(): (value or "") for key, value in attrs}
         if self._head_element(tag, attributes):
             return
@@ -313,7 +313,7 @@ def extract_html(html: str, base_url: str) -> dict[str, Any]:
     try:
         parser.feed(html)
         parser.close()
-    except Exception:  # noqa: BLE001 - uszkodzony HTML: zostaje to, co odczytano
+    except Exception:  # noqa: BLE001, S110 - uszkodzony HTML: zostaje to, co odczytano
         pass
     texts = {zone: normalize_text("".join(parts)) for zone, parts in parser.parts.items()}
     text = texts["body"]

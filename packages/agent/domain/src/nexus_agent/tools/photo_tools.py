@@ -87,7 +87,7 @@ class ScanInput(ToolInput):
     )
 
 
-def _clean_scan(
+def _clean_scan(  # noqa: C901 - kod przeniesiony, do rozbicia
     ctx: ToolContext, image: np.ndarray, args: ScanInput, dpi: int
 ) -> tuple[np.ndarray, dict[str, Any]]:
     applied: dict[str, Any] = {}
@@ -282,7 +282,7 @@ odszumianie, wyostrzenie, prostowanie pionów i perspektywy. Parametry dobierz n
 podstawie metryk z inspect_files i podglądu. Zwraca podgląd wyniku do oceny.""",
     PhotoInput,
 )
-def enhance_photo(ctx: ToolContext, args: PhotoInput) -> ToolResult:
+def enhance_photo(ctx: ToolContext, args: PhotoInput) -> ToolResult:  # noqa: C901
     used: set[str] = set()
     outputs: list[OutputFile] = []
     report: list[dict[str, Any]] = []

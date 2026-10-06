@@ -182,7 +182,7 @@ class ToolContext:
         """
         self.check_cancelled()
         executable = shutil.which(arguments[0]) or arguments[0]
-        process = subprocess.Popen(
+        process = subprocess.Popen(  # noqa: S603 - program bez powłoki, argumenty z kodu
             [executable, *arguments[1:]],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

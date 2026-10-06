@@ -94,7 +94,7 @@ MAX_RESULT_SIZE = 1536 * 1024 * 1024
 MAX_TEXTS = 200_000
 
 
-def _program(command: str) -> str:
+def _program(command: str) -> str:  # noqa: C901 - kod przeniesiony, do rozbicia
     """Ścieżka programu serwera o tej nazwie albo błąd z podpowiedzią dla modelu."""
     reason = program_catalog.runnable(os.path.basename(command))
     if reason:

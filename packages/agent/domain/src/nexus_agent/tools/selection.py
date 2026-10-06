@@ -45,7 +45,7 @@ class SelectionInput(ToolInput):
 
 def _video_dimensions(path: str) -> tuple[int, int]:
     program = shutil.which("ffprobe") or str(program_path("ffmpeg", "ffprobe"))
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - program bez powłoki, argumenty z kodu
         [
             program,
             "-v",

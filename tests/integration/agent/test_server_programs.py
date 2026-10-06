@@ -446,8 +446,7 @@ def test_instructions_do_not_point_to_ready_made_tools() -> None:
         )
 
 
-# --- narzędzia ukryte przed agentem
-# ----------------------------------------------------------------
+# --- narzędzia ukryte przed agentem -----------------------------------------------------------
 
 
 def test_hidden_tools_are_in_registry_but_not_for_agent() -> None:

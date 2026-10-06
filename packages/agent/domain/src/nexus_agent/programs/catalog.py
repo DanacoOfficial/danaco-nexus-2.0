@@ -169,8 +169,7 @@ def server_directory(registry: Path | None = None) -> dict[str, str]:
     return {entry["polecenie"]: entry["dzial"] for entry in directory_entries(registry)}
 
 
-# --- instrukcje programów (skille)
-# -----------------------------------------------------------------
+# --- instrukcje programów (skille) ------------------------------------------------------------
 
 #: Nazwa katalogu skilla — jedyna postać, pod którą narzędzie sięga na dysk.
 SKILL_NAME = re.compile(r"^[a-z0-9][a-z0-9_.+-]{0,99}$")
@@ -245,8 +244,7 @@ def skills(directory: Path | None = None) -> Skills | None:
     return Skills(directory, commands, hidden)
 
 
-# --- dziedziny i programy dziedziny
-# ----------------------------------------------------------------
+# --- dziedziny i programy dziedziny -----------------------------------------------------------
 
 #: Opisy dziedzin katalogu (klucz = pole ``dzial`` rejestru) — obok katalogu ``rejestr``.
 SECTIONS_DESCRIPTIONS = "dzialy.json"

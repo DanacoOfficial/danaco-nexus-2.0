@@ -235,7 +235,7 @@ def _relative(name: str) -> PurePosixPath:
     return PurePosixPath(*parts)
 
 
-def extract_results(archive: Path, target: Path) -> list[str]:
+def extract_results(archive: Path, target: Path) -> list[str]:  # noqa: C901
     """Wyniki do ``cel`` (w projekcie): tylko zwykłe pliki i katalogi, bez wyjścia poza ``cel``."""
     if target.is_symlink():
         raise ToolError(f"{target.name} w projekcie jest dowiązaniem — wyników tam nie zapiszę.")

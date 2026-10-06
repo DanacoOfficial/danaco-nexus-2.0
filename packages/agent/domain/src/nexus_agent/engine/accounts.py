@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ACCOUNTS_DIR = "oauth-tokens"
-TOKEN_FILE = "oauth-token"
+TOKEN_FILE = "oauth-token"  # noqa: S105 - nazwa pliku, nie hasło
 TOKEN_PATTERN = re.compile(r"sk-ant-oat01-[A-Za-z0-9_-]{60,}")
 PAUSE_LIMIT_S = 30 * 60
 LOGIN_PAUSE_S = 6 * 60 * 60

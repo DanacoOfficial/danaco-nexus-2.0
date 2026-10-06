@@ -10,8 +10,7 @@ from typing import Any
 from nexus_agent.programs import catalog
 from nexus_agent.programs.catalog import _ENGINE, SKILL_NAME, areas_for_instructions
 
-# --- maszyny (strefy środowisk)
-# --------------------------------------------------------------------
+# --- maszyny (strefy środowisk) ---------------------------------------------------------------
 
 #: Wykaz maszyn stref środowisk generowany przez ``zbuduj_indeks.py`` katalogu serwera z
 #: konfiguracji
@@ -26,7 +25,8 @@ NEXUS_ROLE = {"nexus": "produkcja", "przedsionek": "przedsionek"}
 
 
 MACHINE_INTRO = """Maszyny (narzędzie srodowisko): prawdziwe systemy do budowy i testów aplikacji. \
-Każda sesja startuje z czystego systemu i po operacji koniec znika cała — wyniki pobierasz wcześniej \
+Każda sesja startuje z czystego systemu i po operacji koniec znika cała — wyniki pobierasz \
+wcześniej \
 (pobierz). Szczegóły maszyny (programy w systemie i czego brakuje, dostęp, limity) daje srodowisko \
 z operacją wykaz. Przed wejściem na maszynę (start i każda operacja poza stan, wykaz i instrukcja) \
 obowiązkowo pobierz w tym zadaniu jej instrukcję: srodowisko z operacją instrukcja — bez niej \

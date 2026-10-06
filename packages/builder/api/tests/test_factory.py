@@ -21,8 +21,7 @@ async def test_internal_app_exposes_request_metrics() -> None:
         body = (await http.get("/metrics")).text
     assert (
         "nexus_builder_http_requests_total"
-        '{method="GET",route="/health/live",status_class="2xx"} 1.0'
-        in body
+        '{method="GET",route="/health/live",status_class="2xx"} 1.0' in body
     )
     assert 'route="unmatched",status_class="4xx"' in body
     assert "nexus_builder_http_requests_in_flight 1.0" in body

@@ -52,7 +52,7 @@ class StreamHandling(FollowUpDelivery):
     """Tłumaczenie strumienia zdarzeń CLI na zdarzenia interfejsu, historię i rejestr narzędzi."""
 
     async def _consume(self, process: asyncio.subprocess.Process, state: RunState) -> None:
-        assert process.stdout is not None
+        assert process.stdout is not None  # noqa: S101 - zawężenie typu
         while True:
             line = await process.stdout.readline()
             if not line:
@@ -65,7 +65,7 @@ class StreamHandling(FollowUpDelivery):
             if isinstance(event, dict):
                 await self.handle_event(state, event)
 
-    async def handle_event(self, state: RunState, event: dict[str, Any]) -> None:
+    async def handle_event(self, state: RunState, event: dict[str, Any]) -> None:  # noqa: C901
         """Tłumaczy jedno zdarzenie strumienia CLI (także zdarzenia podagentów)."""
         kind = event.get("type")
         parent = event.get("parent_tool_use_id") or None
@@ -165,7 +165,7 @@ class StreamHandling(FollowUpDelivery):
         elif kind == "message_stop":
             await self._flush_all(state)
 
-    async def _assistant(
+    async def _assistant(  # noqa: C901 - kod przeniesiony, do rozbicia
         self, state: RunState, message: dict[str, Any], parent: str | None
     ) -> None:
         if parent is None:

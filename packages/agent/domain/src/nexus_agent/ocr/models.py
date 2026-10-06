@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import unicodedata
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 Point = tuple[float, float]
 Quad = tuple[Point, Point, Point, Point]
 
 
-class ExportFormat(str, Enum):
+class ExportFormat(StrEnum):
     """Formaty plików wynikowych."""
 
     PDF = "pdf"
@@ -19,7 +19,7 @@ class ExportFormat(str, Enum):
     DOCX = "docx"
 
 
-class DocumentStatus(str, Enum):
+class DocumentStatus(StrEnum):
     """Stan przetwarzania pojedynczego dokumentu."""
 
     PENDING = "pending"
