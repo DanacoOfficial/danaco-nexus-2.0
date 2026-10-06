@@ -1,0 +1,314 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/rejestr-aplikacji.schema.json",
+ "title": "Rejestr aplikacji v1",
+ "description": "Plik registry/apps.<etap>.json składany przez budowę główną nexus-home z app.manifest.json składników (architektura-nexus.md zał. A.9). Pojedynczy manifest repozytorium waliduje definicja #/$defs/manifest.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema_version", "generated_from_lock", "apps"],
+ "properties": {
+  "schema_version": {"const": 1},
+  "generated_from_lock": {
+   "anyOf": [{"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}, {"type": "null"}],
+   "description": "Suma SHA-256 pliku components.lock.json, z którego złożono rejestr; null w pliku wzorcowym."
+  },
+  "apps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/wpis"}}
+ },
+ "$defs": {
+  "manifest": {
+   "title": "app.manifest.json",
+   "description": "Wpis rejestru w repozytorium składnika; adres i status uzupełnia budowa główna (zał. A.9).",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "product_name",
+    "kind",
+    "category",
+    "summary",
+    "repository",
+    "icon",
+    "required_scope",
+    "plan",
+    "order",
+    "platforms"
+   ],
+   "properties": {
+    "id": {
+     "enum": [
+      "home",
+      "mail",
+      "one",
+      "cloud",
+      "photos",
+      "calendar",
+      "contacts",
+      "password",
+      "wallet",
+      "chat",
+      "search",
+      "agent",
+      "ai",
+      "memory",
+      "workspace",
+      "builder",
+      "studio",
+      "video",
+      "audio",
+      "agents"
+     ]
+    },
+    "product_name": {
+     "enum": [
+      "Nexus Home",
+      "Nexus Mail",
+      "Nexus One",
+      "Nexus Cloud",
+      "Nexus Photos",
+      "Nexus Calendar",
+      "Nexus Contacts",
+      "Nexus Password",
+      "Nexus Wallet",
+      "Nexus Chat",
+      "Nexus Search",
+      "Agent Nexus",
+      "Nexus AI",
+      "Nexus Memory",
+      "Nexus Workspace",
+      "Nexus Builder",
+      "Nexus Studio",
+      "Nexus Video",
+      "Nexus Audio",
+      "Nexus Agents"
+     ],
+     "description": "Nazwa produktu wyłącznie ze zlecenia (architektura-nexus.md rozdz. 0.1)."
+    },
+    "kind": {"enum": ["home", "free", "premium"]},
+    "category": {
+     "enum": [
+      "Tożsamość",
+      "Komunikacja",
+      "Internet",
+      "Dane",
+      "Organizacja",
+      "Bezpieczeństwo",
+      "Finanse",
+      "Społeczność",
+      "Wyszukiwanie",
+      "Zdjęcia",
+      "Nexus Premium"
+     ]
+    },
+    "summary": {"type": "string", "minLength": 1, "maxLength": 120},
+    "repository": {"type": "string", "pattern": "^DanacoGroup/nexus-[a-z]+$"},
+    "icon": {"type": "string", "pattern": "^app-[a-z]+$"},
+    "required_scope": {"type": "string", "pattern": "^(openid|nexus\\.[a-z]+)$"},
+    "plan": {"enum": ["free", "premium"]},
+    "order": {"type": "integer", "minimum": 0, "maximum": 280},
+    "platforms": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {"enum": ["web", "desktop", "android", "ios", "extension"]}
+    },
+    "native": {"$ref": "#/$defs/native"}
+   },
+   "allOf": [
+    {
+     "if": {"properties": {"kind": {"const": "home"}}, "required": ["kind"]},
+     "then": {
+      "properties": {
+       "id": {"const": "home"},
+       "plan": {"const": "free"},
+       "order": {"const": 0},
+       "required_scope": {"const": "openid"}
+      }
+     }
+    },
+    {
+     "if": {"properties": {"kind": {"const": "free"}}, "required": ["kind"]},
+     "then": {
+      "properties": {
+       "id": {
+        "enum": ["mail", "one", "cloud", "photos", "calendar", "contacts", "password", "wallet", "chat", "search"]
+       },
+       "plan": {"const": "free"},
+       "order": {"minimum": 10, "maximum": 100}
+      }
+     }
+    },
+    {
+     "if": {"properties": {"kind": {"const": "premium"}}, "required": ["kind"]},
+     "then": {
+      "properties": {
+       "id": {"enum": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"]},
+       "plan": {"const": "premium"},
+       "order": {"minimum": 200, "maximum": 280}
+      }
+     }
+    }
+   ]
+  },
+  "wpis": {
+   "title": "Wpis rejestru aplikacji",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "product_name",
+    "kind",
+    "category",
+    "summary",
+    "repository",
+    "icon",
+    "required_scope",
+    "plan",
+    "order",
+    "platforms",
+    "url",
+    "status"
+   ],
+   "properties": {
+    "id": {
+     "enum": [
+      "home",
+      "mail",
+      "one",
+      "cloud",
+      "photos",
+      "calendar",
+      "contacts",
+      "password",
+      "wallet",
+      "chat",
+      "search",
+      "agent",
+      "ai",
+      "memory",
+      "workspace",
+      "builder",
+      "studio",
+      "video",
+      "audio",
+      "agents"
+     ]
+    },
+    "product_name": {
+     "enum": [
+      "Nexus Home",
+      "Nexus Mail",
+      "Nexus One",
+      "Nexus Cloud",
+      "Nexus Photos",
+      "Nexus Calendar",
+      "Nexus Contacts",
+      "Nexus Password",
+      "Nexus Wallet",
+      "Nexus Chat",
+      "Nexus Search",
+      "Agent Nexus",
+      "Nexus AI",
+      "Nexus Memory",
+      "Nexus Workspace",
+      "Nexus Builder",
+      "Nexus Studio",
+      "Nexus Video",
+      "Nexus Audio",
+      "Nexus Agents"
+     ],
+     "description": "Nazwa produktu wyłącznie ze zlecenia (architektura-nexus.md rozdz. 0.1)."
+    },
+    "kind": {"enum": ["home", "free", "premium"]},
+    "category": {
+     "enum": [
+      "Tożsamość",
+      "Komunikacja",
+      "Internet",
+      "Dane",
+      "Organizacja",
+      "Bezpieczeństwo",
+      "Finanse",
+      "Społeczność",
+      "Wyszukiwanie",
+      "Zdjęcia",
+      "Nexus Premium"
+     ]
+    },
+    "summary": {"type": "string", "minLength": 1, "maxLength": 120},
+    "repository": {"type": "string", "pattern": "^DanacoGroup/nexus-[a-z]+$"},
+    "icon": {"type": "string", "pattern": "^app-[a-z]+$"},
+    "required_scope": {"type": "string", "pattern": "^(openid|nexus\\.[a-z]+)$"},
+    "plan": {"enum": ["free", "premium"]},
+    "order": {"type": "integer", "minimum": 0, "maximum": 280},
+    "platforms": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {"enum": ["web", "desktop", "android", "ios", "extension"]}
+    },
+    "native": {"$ref": "#/$defs/native"},
+    "url": {"type": "string", "pattern": "^https://[a-z0-9.-]+(/[a-z]+)?/$"},
+    "status": {"enum": ["available", "planned"]}
+   },
+   "allOf": [
+    {
+     "if": {"properties": {"kind": {"const": "home"}}, "required": ["kind"]},
+     "then": {
+      "properties": {
+       "id": {"const": "home"},
+       "plan": {"const": "free"},
+       "order": {"const": 0},
+       "required_scope": {"const": "openid"}
+      }
+     }
+    },
+    {
+     "if": {"properties": {"kind": {"const": "free"}}, "required": ["kind"]},
+     "then": {
+      "properties": {
+       "id": {
+        "enum": ["mail", "one", "cloud", "photos", "calendar", "contacts", "password", "wallet", "chat", "search"]
+       },
+       "plan": {"const": "free"},
+       "order": {"minimum": 10, "maximum": 100}
+      }
+     }
+    },
+    {
+     "if": {"properties": {"kind": {"const": "premium"}}, "required": ["kind"]},
+     "then": {
+      "properties": {
+       "id": {"enum": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"]},
+       "plan": {"const": "premium"},
+       "order": {"minimum": 200, "maximum": 280}
+      }
+     }
+    }
+   ]
+  },
+  "native": {
+   "title": "Sekcja native",
+   "description": "Potrzeby natywne modułu w powłoce (solutions/09-r09.md rozdz. 5.3).",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["embed"],
+   "properties": {
+    "embed": {"type": "boolean"},
+    "requires": {
+     "type": "object",
+     "additionalProperties": {"type": "integer", "minimum": 1},
+     "propertyNames": {"pattern": "^[a-z]+$"}
+    },
+    "optional": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z]+$"}},
+    "min_shell_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "link_hosts": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9.-]+$"}}
+   },
+   "allOf": [
+    {
+     "if": {"properties": {"embed": {"const": true}}, "required": ["embed"]},
+     "then": {"required": ["requires", "min_shell_version"]}
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,52 @@
+[project]
+name = "nexus-home"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = ["nexus-home-api"]
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.21",
+    "jsonschema>=4.25",
+    "mypy>=1.18",
+    "pytest>=9",
+    "pytest-asyncio>=1.2",
+    "pytest-cov>=7",
+    "ruff>=0.15",
+    "types-jsonschema>=4.26.0.20261006",
+]
+
+[[tool.uv.index]]
+name = "nexus"
+url = "http://127.0.0.1:4874/simple/"
+explicit = true
+
+[tool.uv.sources]
+nexus-home-api = { workspace = true }
+
+[tool.uv.workspace]
+# Każdy pakiet Pythona (apps/<nazwa>, packages/<nazwa> z własnym pyproject.toml) dopisuje się jawnie;
+# wzorzec katalogu nie działa w repozytoriach z pakietami JavaScript.
+members = ["apps/home-api"]
+
+[tool.pytest.ini_options]
+testpaths = ["apps", "tests"]
+addopts = "--import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["apps/home-api/src"]
+branch = true
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["apps/home-api/src", "apps/home-api/tests", "tests", "migrations"]
+explicit_package_bases = true
+mypy_path = ["apps/home-api/src"]

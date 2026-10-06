@@ -1,0 +1,13 @@
+{
+ "id": "home",
+ "product_name": "Nexus Home",
+ "kind": "home",
+ "category": "Tożsamość",
+ "summary": "Konto, profil i ustawienia",
+ "repository": "DanacoGroup/nexus-home",
+ "icon": "app-home",
+ "required_scope": "openid",
+ "plan": "free",
+ "order": 0,
+ "platforms": ["web", "desktop", "android", "ios"]
+}
