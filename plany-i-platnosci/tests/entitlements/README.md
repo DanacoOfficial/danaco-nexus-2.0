@@ -1,0 +1,15 @@
+# entitlements
+
+## Cel
+Testy modułu uprawnień.
+
+## Kto korzysta
+Bramka repozytorium.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `test_catalog.py` | schematy, reguła zgodności i wartości katalogu cech oraz limitów | krok platnosci.U01 | tak |
+
+## Sprzątanie
+Brak plików tymczasowych.

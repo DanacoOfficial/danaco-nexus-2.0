@@ -1,0 +1,59 @@
+version: 1
+services:
+  - {id: home, name: Nexus Home, repository: nexus-home, level: free}
+  - {id: mail, name: Nexus Mail, repository: nexus-mail, level: free}
+  - {id: one, name: Nexus One, repository: nexus-browser, level: free}
+  - {id: cloud, name: Nexus Cloud, repository: nexus-cloud, level: free}
+  - {id: photos, name: Nexus Photos, repository: nexus-photos, level: free}
+  - {id: calendar, name: Nexus Calendar, repository: nexus-calendar, level: free}
+  - {id: contacts, name: Nexus Contacts, repository: nexus-contacts, level: free}
+  - {id: password, name: Nexus Password, repository: nexus-password, level: free}
+  - {id: wallet, name: Nexus Wallet, repository: nexus-wallet, level: free}
+  - {id: chat, name: Nexus Chat, repository: nexus-chat, level: free}
+  - {id: search, name: Nexus Search, repository: nexus-search, level: free}
+  - {id: agent, name: Agent Nexus, repository: nexus-agent, level: premium}
+  - {id: ai, name: Nexus AI, repository: nexus-ai, level: premium}
+  - {id: memory, name: Nexus Memory, repository: nexus-memory, level: premium}
+  - {id: workspace, name: Nexus Workspace, repository: nexus-workspace, level: premium}
+  - {id: builder, name: Nexus Builder, repository: nexus-builder, level: premium}
+  - {id: studio, name: Nexus Studio, repository: nexus-studio, level: premium}
+  - {id: video, name: Nexus Video, repository: nexus-video, level: premium}
+  - {id: audio, name: Nexus Audio, repository: nexus-audio, level: premium}
+  - {id: agents, name: Nexus Agents, repository: nexus-agents, level: premium}
+features:
+  - {key: home.devices, service: home, kind: quota, unit: devices, premium_only: false, description: "Liczba aktywnych urządzeń konta"}
+  - {key: mail.mailboxes, service: mail, kind: quota, unit: mailboxes, premium_only: false, description: "Liczba skrzynek pocztowych konta"}
+  - {key: mail.bytes, service: mail, kind: quota, unit: bytes, premium_only: false, description: "Miejsce na pocztę z załącznikami w planach bez wspólnego licznika miejsca"}
+  - {key: mail.aliases, service: mail, kind: quota, unit: aliases, premium_only: false, description: "Liczba aliasów skrzynki"}
+  - {key: mail.custom_domain, service: mail, kind: access, unit: null, premium_only: false, description: "Skrzynka we własnej domenie firmy"}
+  - {key: mail.send_per_day, service: mail, kind: rate, unit: messages_per_day, premium_only: false, description: "Liczba wiadomości wysyłanych w ciągu doby"}
+  - {key: one.sync, service: one, kind: access, unit: null, premium_only: false, description: "Synchronizacja przeglądarki"}
+  - {key: storage.bytes, service: cloud, kind: quota, unit: bytes, premium_only: false, description: "Wspólny licznik miejsca na pliki, zdjęcia, pocztę, bilety i wyniki usług"}
+  - {key: cloud.file_max_bytes, service: cloud, kind: quota, unit: bytes, premium_only: false, description: "Największy pojedynczy plik"}
+  - {key: cloud.versions, service: cloud, kind: access, unit: null, premium_only: false, description: "Historia wersji plików"}
+  - {key: cloud.desktop_sync, service: cloud, kind: access, unit: null, premium_only: false, description: "Synchronizacja z komputerem"}
+  - {key: cloud.share_links, service: cloud, kind: access, unit: null, premium_only: false, description: "Linki udostępniania"}
+  - {key: org.shared_services, service: home, kind: access, unit: null, premium_only: false, description: "Łączenie usług z kontami Business tej samej domeny"}
+  - {key: photos.face_grouping, service: photos, kind: access, unit: null, premium_only: false, description: "Grupowanie zdjęć według twarzy"}
+  - {key: calendar.calendars, service: calendar, kind: quota, unit: calendars, premium_only: false, description: "Liczba kalendarzy konta"}
+  - {key: calendar.shared_calendars, service: calendar, kind: access, unit: null, premium_only: false, description: "Udostępnianie kalendarzy"}
+  - {key: contacts.entries, service: contacts, kind: quota, unit: entries, premium_only: false, description: "Liczba kontaktów"}
+  - {key: password.entries, service: password, kind: quota, unit: entries, premium_only: false, description: "Liczba zapisanych haseł"}
+  - {key: password.sharing, service: password, kind: access, unit: null, premium_only: false, description: "Współdzielenie haseł z innymi kontami"}
+  - {key: wallet.files_bytes, service: wallet, kind: quota, unit: bytes, premium_only: false, description: "Miejsce na bilety i karty w plikach PDF w planach bez wspólnego licznika miejsca"}
+  - {key: wallet.passes, service: wallet, kind: quota, unit: passes, premium_only: false, description: "Liczba biletów i kart"}
+  - {key: chat.group_members, service: chat, kind: quota, unit: members, premium_only: false, description: "Liczba członków grupy"}
+  - {key: chat.attachment_max_bytes, service: chat, kind: quota, unit: bytes, premium_only: false, description: "Największy pojedynczy plik w rozmowie"}
+  - {key: search.web_per_day, service: search, kind: rate, unit: queries_per_day, premium_only: false, description: "Liczba zapytań do wyszukiwania w sieci w ciągu doby"}
+  - {key: ai.voice, service: ai, kind: access, unit: null, premium_only: true, description: "Rozmowa głosowa"}
+  - {key: ai.ocr, service: ai, kind: access, unit: null, premium_only: true, description: "Rozpoznawanie tekstu na obrazach"}
+  - {key: memory.items, service: memory, kind: quota, unit: items, premium_only: true, description: "Liczba zapamiętanych elementów"}
+  - {key: memory.app_access, service: memory, kind: access, unit: null, premium_only: true, description: "Zgody pamięci per aplikacja"}
+  - {key: workspace.spaces, service: workspace, kind: quota, unit: spaces, premium_only: true, description: "Liczba przestrzeni projektowych"}
+  - {key: builder.published_sites, service: builder, kind: quota, unit: sites, premium_only: true, description: "Liczba opublikowanych stron"}
+  - {key: builder.storage_gb_hours, service: builder, kind: metered, unit: gb_hours, premium_only: true, description: "Zużycie miejsca przez opublikowane strony"}
+  - {key: studio.render_max_px, service: studio, kind: quota, unit: pixels, premium_only: true, description: "Największy rozmiar generowanego obrazu"}
+  - {key: video.render_minutes_month, service: video, kind: quota, unit: minutes_per_month, premium_only: true, description: "Minuty renderowania wideo w miesiącu"}
+  - {key: audio.tts_minutes_month, service: audio, kind: quota, unit: minutes_per_month, premium_only: true, description: "Minuty syntezy mowy w miesiącu"}
+  - {key: agents.custom, service: agents, kind: quota, unit: agents, premium_only: true, description: "Liczba własnych agentów"}
+  - {key: agents.automations, service: agents, kind: quota, unit: automations, premium_only: true, description: "Liczba automatyzacji w tle"}
