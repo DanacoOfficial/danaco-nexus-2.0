@@ -7,7 +7,7 @@ const HEADER =
 /** Motywy ciemne dla `color-scheme`, żeby pola formularzy i paski przewijania zmieniały wygląd razem z motywem. */
 const DARK_THEMES: readonly Theme[] = ["dark", "amoled"];
 
-function declarations(tokens: readonly ResolvedToken[], indent: string): string {
+export function declarations(tokens: readonly ResolvedToken[], indent: string): string {
   return tokens
     .map((token) => `${indent}${cssVariableName(token.path)}: ${token.reference};`)
     .join("\n");

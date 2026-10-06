@@ -4,6 +4,7 @@ import type { ResolvedToken, TokenSet } from "../../src/generator/types.ts";
 import { cssVariableName } from "../../src/generator/types.ts";
 
 export const SOURCE_DIR = join(import.meta.dirname, "..", "..", "tokens");
+export const COMPAT_DIR = join(import.meta.dirname, "..", "..", "compat");
 
 let cached: Promise<TokenSet> | undefined;
 

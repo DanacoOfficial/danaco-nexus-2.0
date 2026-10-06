@@ -14,11 +14,13 @@
     },
     "./js/*": "./dist/js/*",
     "./css/*": "./dist/css/*",
+    "./compat/*.json": "./compat/*.json",
     "./json/*": "./dist/json/*",
     "./chromium/*": "./dist/chromium/*"
   },
   "files": [
-    "dist"
+    "dist",
+    "compat"
   ],
   "publishConfig": {
     "registry": "http://127.0.0.1:4873/"

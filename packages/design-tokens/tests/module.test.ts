@@ -6,7 +6,7 @@ import { buildTokens } from "../src/generator/build.ts";
 import { camelCaseKey, formatModule, formatModuleDeclarations } from "../src/generator/module.ts";
 import type { TokenSet } from "../src/generator/types.ts";
 import { THEMES } from "../src/index.ts";
-import { SOURCE_DIR, tokenSet } from "./support/token-set.ts";
+import { COMPAT_DIR, SOURCE_DIR, tokenSet } from "./support/token-set.ts";
 
 interface TokensModule {
   themeNames: string[];
@@ -18,7 +18,7 @@ interface TokensModule {
 describe("moduł JavaScript", () => {
   it("eksportuje wartości rozwiązane i nazwy zmiennych CSS", async () => {
     const directory = await mkdtemp(join(tmpdir(), "design-tokens-"));
-    await buildTokens(SOURCE_DIR, directory);
+    await buildTokens(SOURCE_DIR, directory, COMPAT_DIR);
     const module = (await import(join(directory, "js", "tokens.js"))) as TokensModule;
     expect(module.themeNames).toEqual([...THEMES]);
     expect(module.core["colorPrimary600"]).toBe("#754DF7");
