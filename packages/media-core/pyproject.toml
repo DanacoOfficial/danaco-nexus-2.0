@@ -3,7 +3,7 @@ name = "nexus-media-core"
 version = "0.0.0"
 description = "Biblioteka wspólna modułów video i audio: oś czasu, graf ffmpeg, napisy, zadania nexus-agent."
 requires-python = "==3.12.*"
-dependencies = ["pydantic>=2.9"]
+dependencies = ["pydantic>=2.9", "sqlalchemy>=2.0"]
 
 [build-system]
 requires = ["hatchling"]

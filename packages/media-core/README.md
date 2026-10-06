@@ -12,6 +12,7 @@ Moduły video i audio, potok `nexus-platform`.
 | `pyproject.toml` | pakiet `nexus-media-core` | krok video.01 | tak |
 | `src/nexus_media/` | kod biblioteki | krok video.01 | tak |
 | `src/nexus_media/timeline/` | oś czasu: model, walidacja, JSON Schema, odwzorowanie ujęć | krok video.02 | tak |
+| `src/nexus_media/models/` | modele SQLAlchemy schematów `media` i `app` | krok video.03 | tak |
 | `tests/` | testy biblioteki | krok video.01 | tak |
 
 ## Sprzątanie
