@@ -32,7 +32,7 @@ Architektura i plan są parą (`plan-wykonawczy-memory.md`). Kroki planu mają i
 
 | Jednostka | Rola | HTTP / wewn. (produkcja) | Metryki (produkcja) | HTTP / wewn. (przedsionek ekosystemu) | Metryki (przedsionek ekosystemu) | HTTP / wewn. (przedsionek składnika) | Metryki (przedsionek składnika) |
 |---|---|---|---|---|---|---|---|
-| `danaco-nexus-memory` | API pamięci, zgód, kontekstu i migawek sesji CLI | 9390 / 9391 | 9391 | 9397 / 9398 | 9398 | 9395 / 9396 | 9396 |
+| `danaco-nexus-memory` | API pamięci, zgód, kontekstu i migawek sesji Agent SDK | 9390 / 9391 | 9391 | 9397 / 9398 | 9398 | 9395 / 9396 | 9396 |
 | `danaco-nexus-memory-worker` | indeksowanie, czyszczenie po cofnięciu zgody, eksport, cykl życia, wysyłka `event_outbox` | — | 9393 | — | z puli 9460–9499 | — | z puli 9460–9499 |
 
 Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnika `-przedsionek`; każda jednostka ma `OnFailure=danaco-powiadom@%n.service` i limity z rejestru.
@@ -42,7 +42,7 @@ Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnik
 | Sprawa | Ustalenie |
 |---|---|
 | Tokeny delegowane | `nexus-agent` wymienia token w `nexus-identity` (`act.sub=nexus-agent-service`); `nexus-identity` przed wydaniem woła `POST /api/memory/v1/internal/grants/authorize`; Memory zapisuje decyzję `delegate` |
-| Zapis sesji CLI | zapis bieżący lokalnie w `nexus-agent`; Memory przechowuje migawki po każdej turze, udostępnia je do odtworzenia i cofnięcia rozmowy; bez dzierżawy |
+| Zapis sesji Agent SDK | zapis bieżący lokalnie w `nexus-agent`; Memory przechowuje migawki po każdej turze, udostępnia je do odtworzenia i cofnięcia rozmowy; bez dzierżawy; sesja to zapis rozmowy biblioteki Claude Agent SDK, jedynej drogi do modeli Claude (`architektura-nexus.md` rozstrzygnięcie 27) |
 | `/context` | składa wyłącznie pamięć (`memory_refs`, budżet 12 000); obiekty aplikacji pobierają konektory `nexus-agent` |
 | `/grants/check` | także krok 1a przyjęcia przebiegu w `nexus-agent` |
 | Nazwy narzędzi | `index_documents`, `search_documents`, `knowledge_save`, `knowledge_notes`, `knowledge_read` (bez zmian) |
@@ -51,7 +51,7 @@ Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnik
 ## 1. Cel i miejsce w ekosystemie
 
 
-Nexus Memory to jedna pamięć Agenta Nexus dla wszystkich aplikacji i usług Premium. Przechowuje cztery typy pamięci: **projekty**, **dokumenty**, **rozmowy**, **preferencje**. Prowadzi przestrzenie pamięci Nexus Workspace wspólne dla członków przestrzeni. Jest jedynym miejscem, w którym zapisuje się zgody użytkownika na dostęp agenta do danych aplikacji Free, i **punktem decyzji** dla każdego tokenu delegowanego: `nexus-identity` przed wydaniem tokenu `nexus.<app>.read|write` (wymiana RFC 8693, o którą prosi `nexus-agent`, a przy indeksowaniu sama Memory) woła `POST /api/memory/v1/internal/grants/authorize` i wydaje token tylko przy `allow`. Prowadzi dziennik każdego dostępu. Składa kontekst pamięci dla przebiegu agenta (`/context` z elementami pamięci; obiekty aplikacji Free pobierają konektory `nexus-agent`). Przechowuje migawki zapisów sesji Claude Code CLI: zapis bieżący prowadzi `nexus-agent` lokalnie, migawka `tar.zst` po każdej turze trafia do Memory i służy odtworzeniu zapisu, cofnięciu rozmowy do wcześniejszej tury i eksportowi. Realizuje usuwanie i eksport pamięci.
+Nexus Memory to jedna pamięć Agenta Nexus dla wszystkich aplikacji i usług Premium. Przechowuje cztery typy pamięci: **projekty**, **dokumenty**, **rozmowy**, **preferencje**. Prowadzi przestrzenie pamięci Nexus Workspace wspólne dla członków przestrzeni. Jest jedynym miejscem, w którym zapisuje się zgody użytkownika na dostęp agenta do danych aplikacji Free, i **punktem decyzji** dla każdego tokenu delegowanego: `nexus-identity` przed wydaniem tokenu `nexus.<app>.read|write` (wymiana RFC 8693, o którą prosi `nexus-agent`, a przy indeksowaniu sama Memory) woła `POST /api/memory/v1/internal/grants/authorize` i wydaje token tylko przy `allow`. Prowadzi dziennik każdego dostępu. Składa kontekst pamięci dla przebiegu agenta (`/context` z elementami pamięci; obiekty aplikacji Free pobierają konektory `nexus-agent`). Przechowuje migawki zapisów sesji Claude Agent SDK: zapis bieżący prowadzi `nexus-agent` lokalnie, migawka `tar.zst` po każdej turze trafia do Memory i służy odtworzeniu zapisu, cofnięciu rozmowy do wcześniejszej tury i eksportowi. Realizuje usuwanie i eksport pamięci.
 
 Memory jest usługą wyłącznie Premium. Aplikacje Free nie wywołują Memory i nie zależą od niej; w Free pamięć nie istnieje (rozdz. 9.8).
 
@@ -60,7 +60,7 @@ Memory jest usługą wyłącznie Premium. Aplikacje Free nie wywołują Memory i
 | Sprawa | `memory` (`nexus-memory`) | `agent-nexus` (`nexus-agent`, `architektura-agent-nexus.md`) | `search` (`nexus-search`, `architektura-search.md`) |
 |---|---|---|---|
 | Rozmowy (wiadomości, przebiegi, SSE) | indeks semantyczny i streszczenie rozmowy jako element pamięci typu `conversation` | **źródło prawdy**: `conversations`, `messages`, `runs`, `run_events`; eksport rozmów w sadze eksportu | nie indeksuje rozmów agenta |
-| Sesje CLI (`claude-profil`) | **magazyn migawek**: rejestracja sesji przy pierwszej migawce, migawki `tar.zst` po każdej turze (`turn_end`), przed cofnięciem (`before_restore`) i z migracji (`migration`); udostępnienie treści migawki do odtworzenia, cofnięcie rozmowy, eksport, kasowanie; rozmowy incognito bez migawek | **zapis bieżący** w katalogu danych `nexus-agent`; uruchamianie CLI, pula kont Claude, `CLAUDE_CONFIG_DIR`; wysyłka migawki po turze (`architektura-agent-nexus.md` rozdz. 3.2 krok 8), odtworzenie z ostatniej migawki przy braku albo uszkodzeniu pliku lokalnego (krok 5) | — |
+| Sesje Agent SDK (zapis rozmowy biblioteki Claude Agent SDK) | **magazyn migawek**: rejestracja sesji przy pierwszej migawce, migawki `tar.zst` po każdej turze (`turn_end`), przed cofnięciem (`before_restore`) i z migracji (`migration`); udostępnienie treści migawki do odtworzenia, cofnięcie rozmowy, eksport, kasowanie; rozmowy incognito bez migawek | **zapis bieżący** w katalogu danych `nexus-agent`; wywołania Claude Agent SDK, klucz API Anthropic, limity wydatków, katalog konfiguracji SDK konta klienta (`CLAUDE_CONFIG_DIR`); wysyłka migawki po turze (`architektura-agent-nexus.md` rozdz. 3.2 krok 8), odtworzenie z ostatniej migawki przy braku albo uszkodzeniu pliku lokalnego (krok 5) | — |
 | Dopiski w trakcie przebiegu (`dopiski.py`) | — (treść trafia do pamięci dopiero jako część zakończonej rozmowy) | **właściciel** | — |
 | Prośby o zaznaczenie (`zaznaczenia.py`) | — | **właściciel** (prośby do człowieka w przebiegu); wynik wycinania → `studio` | — |
 | Indeks pełnotekstowy danych aplikacji (poczta, pliki, kontakty, kalendarz, notatki, historia One) | nie buduje | korzysta z API search tokenem delegowanym | **właściciel**, bez AI, także w Free |
@@ -78,7 +78,7 @@ Memory jest usługą wyłącznie Premium. Aplikacje Free nie wywołują Memory i
 
 ### 1.2 Rola w ekosystemie
 
-Nexus Memory to „jedna pamięć” Agenta Nexus ze zlecenia: projekty, dokumenty, rozmowy i preferencje użytkownika dostępne w każdej usłudze Premium i w każdym punkcie rozszerzenia aplikacji Free. Memory jest jedynym miejscem zgód użytkownika na dostęp agenta do danych aplikacji Free i punktem decyzji dla każdego tokenu delegowanego (`nexus-identity` wydaje token dopiero po `allow`), prowadzi dziennik dostępu widoczny dla użytkownika, składa kontekst pamięci dla przebiegu, przechowuje migawki sesji Claude Code CLI, przestrzenie pamięci Nexus Workspace oraz realizuje usuwanie, eksport i cykl życia danych po utracie Premium. Jest jedynym klientem Qdrant w ekosystemie.
+Nexus Memory to „jedna pamięć” Agenta Nexus ze zlecenia: projekty, dokumenty, rozmowy i preferencje użytkownika dostępne w każdej usłudze Premium i w każdym punkcie rozszerzenia aplikacji Free. Memory jest jedynym miejscem zgód użytkownika na dostęp agenta do danych aplikacji Free i punktem decyzji dla każdego tokenu delegowanego (`nexus-identity` wydaje token dopiero po `allow`), prowadzi dziennik dostępu widoczny dla użytkownika, składa kontekst pamięci dla przebiegu, przechowuje migawki sesji Claude Agent SDK, przestrzenie pamięci Nexus Workspace oraz realizuje usuwanie, eksport i cykl życia danych po utracie Premium. Jest jedynym klientem Qdrant w ekosystemie.
 
 ### 1.3 Zakres funkcji: Free i Premium
 
@@ -95,7 +95,7 @@ Nexus Memory to „jedna pamięć” Agenta Nexus ze zlecenia: projekty, dokumen
 |---|---|---|
 | `home` (Nexus Home) | moduł „Pamięć” w powłoce (`app.manifest.json`), strona „Zgody i dziennik dostępu” w ustawieniach konta, powiadomienia r07 o zgodach i terminach | interfejs pamięci i zgód |
 | `tozsamosc` | wymiana tokenu RFC 8693 z wywołaniem `POST /api/memory/v1/internal/grants/authorize`; usunięcie konta (`identity.account.deleted` → `receipts/memory`) i eksport (`identity.account.export_requested` → `PUT /api/identity/v1/internal/exports/{id}/parts/memory`) | decyzja o tokenach delegowanych, usuwanie, eksport konta |
-| `agent-nexus` | `GET /api/memory/v1/internal/grants/check` (krok 1a przebiegu), `GET /api/memory/v1/context` (krok 6a, parametry w adresie — rozstrzygnięcie 15), migawki `POST /api/memory/v1/internal/cli-sessions/{id}/snapshots`, raporty `POST /api/memory/v1/internal/access-log`, pakiet `nexus_memory_agent_tools` (5 narzędzi o nazwach bez zmian) | kontekst, zgody, sesje CLI |
+| `agent-nexus` | `GET /api/memory/v1/internal/grants/check` (krok 1a przebiegu), `GET /api/memory/v1/context` (krok 6a, parametry w adresie — rozstrzygnięcie 15), migawki `POST /api/memory/v1/internal/agent-sessions/{id}/snapshots`, raporty `POST /api/memory/v1/internal/access-log`, pakiet `nexus_memory_agent_tools` (5 narzędzi o nazwach bez zmian) | kontekst, zgody, sesje Agent SDK |
 | `workspace` | `POST /api/memory/v1/internal/spaces`, zdarzenia `workspace.workspace.*`, `workspace.member.*` | pamięć wspólna przestrzeni |
 | `search` | strumień `search.document.*`, `GET /api/search/v1/documents/{id}/text`, `POST /api/search/v1/internal/extract`; Search wywołuje `/api/memory/v1/search` w Premium i `/grants/check` | indeksowanie semantyczne danych aplikacji przy zgodzie `indexed` |
 | aplikacje Free z katalogu zgód | przyjmują tokeny delegowane z `grant_id` i sprawdzają listę cofnięć (`nexus-security`) | egzekwowanie zgód po stronie aplikacji |
@@ -110,7 +110,7 @@ Nexus Memory to „jedna pamięć” Agenta Nexus ze zlecenia: projekty, dokumen
 | `research/store.py`, `models/research.py`, `api/modules/research.py` (kolekcje, źródła, notatki, szukaj) | `memory.items`, `memory.sources`, `/api/memory/v1/projects`, `/items`, `/search` | przenieść |
 | `frontend/src/modules/wiedza` | moduł „Pamięć” (`nexus-memory/web`) | przenieść i rozbudować |
 | `preferencje.ts` (`glos`, motyw, ruch, wysyłka) | `nexus-home` (ustawienia konta i ustawienia aplikacji `ai`); do Memory nic | poza memory |
-| zapisy sesji CLI `dane/claude-profil/...` | zapis bieżący zostaje w `nexus-agent`; migawka `migration` w `cli_store` | migracja r10 |
+| zapisy sesji Claude Code CLI Nexusa 1.0 `dane/claude-profil/...` | zapis bieżący przechodzi do katalogu sesji Agent SDK w `nexus-agent`; migawka `migration` w `agent_session_store` | migracja r10 |
 | — | zgody, dziennik dostępu, przestrzenie, migawki, cykl życia | zbudować od nowa |
 
 ### 1.6 Stan wyjściowy i źródła ustaleń
@@ -129,7 +129,7 @@ Nexus Memory to „jedna pamięć” Agenta Nexus ze zlecenia: projekty, dokumen
 | Narzędzia agenta: `index_documents`, `search_documents`, `knowledge_save`, `knowledge_notes`, `knowledge_read` | `tools/knowledge.py`, `tools/research.py` |
 | Moduł interfejsu „Baza wiedzy” korzysta z `modules/research/api.ts` (kolekcje, źródła, notatki, wyszukiwanie) | `frontend/src/modules/wiedza/index.tsx` |
 | Preferencje konta: dokument JSON `ustawienia_konta.dane` z białą listą pól `motyw`, `ograniczony_ruch`, `wysylka`, `modul_startowy`, `glos`; trasy `GET/PUT /api/konto/preferencje`; kopia w `localStorage` | `api/modules/konto.py:42–224`, `frontend/src/preferencje.ts` |
-| Sesje CLI: `dane/claude-profil/konta/k<hex konta>/projects/k<hex konta>/<session_id>.jsonl` + katalog `<session_id>/` (podagenci, duże wyniki narzędzi); przenoszenie ze starego układu, kasowanie | `runner.py:300–365`, `config.py:46` |
+| Sesje Claude Code CLI: `dane/claude-profil/konta/k<hex konta>/projects/k<hex konta>/<session_id>.jsonl` + katalog `<session_id>/` (podagenci, duże wyniki narzędzi); przenoszenie ze starego układu, kasowanie | `runner.py:300–365`, `config.py:46` |
 | Migawek sesji CLI w kodzie **nie ma** (jedyne „snapshot” to `--system-prompt-snapshot off` i składnik kopii `qdrant.snapshot`) | `runner.py:970–1006`, `kontrole/kopia.py:32` |
 | Eksport konta obejmuje tylko profil, preferencje i spis rozmów (bez incognito, bez treści, bez bazy wiedzy) | `api/modules/konto.py:270–300` |
 | Rozmowa incognito: odmowa zapisu do wiedzy (`index_documents`, `knowledge_save`, `knowledge_notes action=add`), kasowanie zapisu sesji CLI i fragmentów w Qdrant | `incognito.py` |
@@ -166,7 +166,7 @@ nexus-memory/
 │   │   ├── grants.py              # zgody, katalog zakresów, prośby o zgodę, /grants/check dla nexus-search
 │   │   ├── authorize.py           # punkt decyzji o tokenie delegowanym (POST /api/memory/v1/internal/grants/authorize, wołany przez nexus-identity)
 │   │   ├── access_log.py
-│   │   ├── cli_sessions.py        # migawki sesji CLI: przyjęcie, lista, pobranie treści, kasowanie, lista dla użytkownika
+│   │   ├── agent_sessions.py        # migawki sesji Agent SDK: przyjęcie, lista, pobranie treści, kasowanie, lista dla użytkownika
 │   │   ├── exports.py
 │   │   ├── deletions.py
 │   │   └── status.py              # stan najemcy, plan, terminy przechowania
@@ -182,7 +182,7 @@ nexus-memory/
 │   ├── context/builder.py         # składanie kontekstu: pamięć, obiekty z context_refs, budżet, kolejność, cytowania
 │   ├── context/refs.py            # rozpoznanie memory_refs (nexus:memory:item|project:<id>) i blokad incognito
 │   ├── identity_client.py         # wymiana RFC 8693 w nexus-identity jako klient nexus-memory-service (tylko indeksowanie mode=indexed)
-│   ├── cli_store/                 # magazyn migawek sesji CLI (tar.zst), sumy SHA-256, przycinanie
+│   ├── agent_session_store/                 # magazyn migawek sesji Agent SDK (tar.zst), sumy SHA-256, przycinanie
 │   ├── revocation.py              # lista cofniętych zgód w Valkey (memory:revoked_grant:<grant_id>)
 │   ├── lifecycle/                 # utrata Premium, powiadomienia w dniach 0, 60, 76, 89, czyszczenie w dniu 90, powrót
 │   ├── exporter/                  # część eksportu konta (konsument identity.account.export_requested, PUT do nexus-identity) i eksport samodzielny ZIP
@@ -197,7 +197,7 @@ nexus-memory/
 │   ├── unit/
 │   ├── isolation/                 # testy izolacji między użytkownikami i przestrzeniami
 │   ├── grants/                    # testy cofnięcia zgody i wydawania tokenów delegowanych
-│   ├── cli_sessions/              # migawki, deduplikacja, odtworzenie, limit, brak migawek dla incognito
+│   ├── agent_sessions/              # migawki, deduplikacja, odtworzenie, limit, brak migawek dla incognito
 │   ├── privacy/                   # usunięcie konta z potwierdzeniem, część eksportu
 │   └── e2e/                       # z nexus-agent, nexus-identity i aplikacją Free na przedsionku
 └── deploy/
@@ -270,15 +270,15 @@ Kolumna „Plan”: P — wymaga Premium; R — działa też w stanie przechowan
 | POST | `/grant-requests/{grant_id}/reject` | `nexus.memory` (bez agenta) | P | odrzucenie prośby |
 | GET | `/access-log` | `nexus.memory` | P, R | dziennik dostępu: filtry `app`, `run_id`, `operation`, `result`, `from`, `to`, kursor |
 | GET | `/access-log.csv` | `nexus.memory` | P, R | dziennik w CSV |
-| GET | `/cli-sessions` | `nexus.memory` | P, R | lista sesji CLI (metadane: rozmowa, liczba migawek, rozmiar, ostatnia tura); rozmowy incognito nie mają migawek |
-| GET | `/cli-sessions/{claude_session_id}/snapshots` | `nexus.memory` | P, R | migawki sesji (czas, powód, rozmiar); cofnięcie rozmowy do migawki zleca użytkownik w rozmowie przez API agenta (`POST /api/agent/v1/conversations/{id}/restore`, zgłoszenie Z-A1) |
+| GET | `/agent-sessions` | `nexus.memory` | P, R | lista sesji Agent SDK (metadane: rozmowa, liczba migawek, rozmiar, ostatnia tura); rozmowy incognito nie mają migawek |
+| GET | `/agent-sessions/{sdk_session_id}/snapshots` | `nexus.memory` | P, R | migawki sesji (czas, powód, rozmiar); cofnięcie rozmowy do migawki zleca użytkownik w rozmowie przez API agenta (`POST /api/agent/v1/conversations/{id}/restore`, zgłoszenie Z-A1) |
 | POST | `/exports` | `nexus.memory` (bez agenta, logowanie ≤ 15 min) | P, R | eksport samodzielny całej pamięci (202), limit 1 na 24 h; wynik w Cloud albo jako link pobrania |
 | GET | `/exports/{export_id}` | `nexus.memory` | P, R | stan eksportu, link (ważny 7 dni) |
 | GET | `/exports/{export_id}/download` | `nexus.memory` | P, R | pobranie paczki ZIP (strumień) |
 | POST | `/deletions` | `nexus.memory` (bez agenta) | P, R | usunięcie zbiorcze: `scope` = `all`/`app`/`project`/`kind`/`before`; 202 |
 | GET | `/deletions/{deletion_id}` | `nexus.memory` | P, R | stan usuwania z liczbą usuniętych elementów i punktów |
 
-Zmiany tras przy scaleniu (kontrakt `agent-nexus`): trasa `POST /delegations` nie istnieje — tokeny delegowane wydaje `nexus-identity` na żądanie `nexus-agent` po decyzji `POST /api/memory/v1/internal/grants/authorize`; zapis bieżący sesji CLI prowadzi `nexus-agent`, Memory przechowuje wyłącznie migawki (bez rejestracji z dzierżawą, wypożyczenia i zwrotu); `GET /api/memory/v1/internal/users/{user_id}/preferences/{namespace}` nie istnieje (głos domyślny `nexus-audio` czyta z ustawień aplikacji `ai` w Nexus Home — D-23).
+Zmiany tras przy scaleniu (kontrakt `agent-nexus`): trasa `POST /delegations` nie istnieje — tokeny delegowane wydaje `nexus-identity` na żądanie `nexus-agent` po decyzji `POST /api/memory/v1/internal/grants/authorize`; zapis bieżący sesji Agent SDK prowadzi `nexus-agent`, Memory przechowuje wyłącznie migawki (bez rejestracji z dzierżawą, wypożyczenia i zwrotu); `GET /api/memory/v1/internal/users/{user_id}/preferences/{namespace}` nie istnieje (głos domyślny `nexus-audio` czyta z ustawień aplikacji `ai` w Nexus Home — D-23).
 
 Trasy wewnętrzne `/api/memory/v1/internal` (zakres `nexus.memory.internal`, wykaz klientów `x-nexus-clients` na każdej trasie, port wewnętrzny):
 
@@ -288,10 +288,10 @@ Trasy wewnętrzne `/api/memory/v1/internal` (zakres `nexus.memory.internal`, wyk
 | GET | `/grants/check` | `nexus-agent` (krok 1a przyjęcia przebiegu, `architektura-agent-nexus.md` rozdz. 3.2), `nexus-search` (filtr wyników dla agenta) | `user_id`, `scopes[]`, `refs[]` → `{missing_scopes[], grant_ids{scope: id}}`; odpowiedź do pamięci podręcznej 60 s, unieważnianej zdarzeniami `memory.grant.*` |
 | POST | `/grants/authorize` | `nexus-identity` (przed każdą wymianą tokenu delegowanego, `architektura-agent-nexus.md` rozdz. 7.1) | `user_id`, `client_id` wymiany (`nexus-agent-service` albo `nexus-memory-service`), `run_id`, `audience`, `scope` (`nexus.<app>.read\|write`), `refs[]` → `{decision: "allow"\|"deny", reason, grant_id, grant_kind: "standing"\|"explicit_ref", refs_allowed[], denied_refs[]}`; wpis `delegate` w `access_log` dla każdej decyzji; aplikacja poza katalogiem zgód stałych (Password, Wallet) → `allow` wyłącznie jako `explicit_ref` dla obiektu wskazanego w punkcie rozszerzenia (Password — udział `agent-shares`, Wallet — okres transakcji albo faktura), w pozostałych przypadkach `deny` z `reason=grant_not_available`; konto bez Premium albo w stanie `retained` → `deny` z `reason=premium_ended`; p95 < 50 ms |
 | POST | `/access-log` | `nexus-agent` (po każdej turze, `architektura-agent-nexus.md` rozdz. 3.2 krok 8), `nexus-search` | raport użycia tokenu delegowanego (paczka do 500 wpisów; `service`, `operation`, `app`, `object_refs`, `run_id`, `grant_id`, `result`) |
-| POST | `/cli-sessions/{claude_session_id}/snapshots` | `nexus-agent` (`architektura-agent-nexus.md` rozdz. 3.2 krok 8, po każdej turze rozmowy nieincognito; parametry `user_id`, `conversation_id`, `run_id`, `reason` = `turn_end` albo `before_restore`) | treść `tar.zst` (`<id>.jsonl` + katalog `<id>/`), nagłówek `X-Content-SHA256`; pierwsza migawka rejestruje sesję w `cli_sessions`; ta sama suma co ostatnia migawka → 200 bez nowej migawki; niezgodna suma → 422 `walidacja` (`code` = `checksum_mismatch`); limit 5 GB → 413 `za-duze`; sesja innego konta → 404; `201 {snapshot_id, sha256}`; zdarzenie `memory.cli_session.snapshotted` |
-| GET | `/cli-sessions/{claude_session_id}/snapshots` | `nexus-agent` | lista migawek (`snapshot_id`, czas, `reason`, rozmiar) |
-| GET | `/cli-sessions/{claude_session_id}/snapshots/{snapshot_id}/content` | `nexus-agent` (krok 5: brak albo uszkodzenie zapisu lokalnego; cofnięcie rozmowy `POST /api/agent/v1/conversations/{id}/restore`) | strumień `tar.zst` z nagłówkiem `X-Content-SHA256`; sesja innego konta → 404; parametr `purpose=restore` dopisuje wpis `cli_session.snapshot_restored` w `audit_log` |
-| DELETE | `/cli-sessions/{claude_session_id}` | `nexus-agent` | skasowanie migawek sesji: usunięcie rozmowy, brak kredytów po 24 h; 204; zdarzenie `memory.cli_session.deleted` |
+| POST | `/agent-sessions/{sdk_session_id}/snapshots` | `nexus-agent` (`architektura-agent-nexus.md` rozdz. 3.2 krok 8, po każdej turze rozmowy nieincognito; parametry `user_id`, `conversation_id`, `run_id`, `reason` = `turn_end` albo `before_restore`) | treść `tar.zst` (`<id>.jsonl` + katalog `<id>/`), nagłówek `X-Content-SHA256`; pierwsza migawka rejestruje sesję w `agent_sessions`; ta sama suma co ostatnia migawka → 200 bez nowej migawki; niezgodna suma → 422 `walidacja` (`code` = `checksum_mismatch`); limit 5 GB → 413 `za-duze`; sesja innego konta → 404; `201 {snapshot_id, sha256}`; zdarzenie `memory.agent_session.snapshotted` |
+| GET | `/agent-sessions/{sdk_session_id}/snapshots` | `nexus-agent` | lista migawek (`snapshot_id`, czas, `reason`, rozmiar) |
+| GET | `/agent-sessions/{sdk_session_id}/snapshots/{snapshot_id}/content` | `nexus-agent` (krok 5: brak albo uszkodzenie zapisu lokalnego; cofnięcie rozmowy `POST /api/agent/v1/conversations/{id}/restore`) | strumień `tar.zst` z nagłówkiem `X-Content-SHA256`; sesja innego konta → 404; parametr `purpose=restore` dopisuje wpis `agent_session.snapshot_restored` w `audit_log` |
+| DELETE | `/agent-sessions/{sdk_session_id}` | `nexus-agent` | skasowanie migawek sesji: usunięcie rozmowy, brak kredytów po 24 h; 204; zdarzenie `memory.agent_session.deleted` |
 | POST | `/spaces` | `nexus-workspace` | założenie przestrzeni pamięci dla przestrzeni `team` albo `project` (`workspace_id`, `kind`, `org_id`, `owner_user_id`); idempotentne po `workspace_id`; zwraca `memory_space_id` |
 | PUT | `/spaces/{space_id}/members/{user_id}` | `nexus-workspace` | synchronizacja członka (`role`) przy uzgadnianiu dobowym; zwykła ścieżka to zdarzenia `workspace.member.*` |
 
@@ -302,7 +302,7 @@ Kontrola stanu i metryki (poza prefiksem API):
 | Metoda | Ścieżka | Wywołujący | Opis |
 |---|---|---|---|
 | GET | `/health/live` (port HTTP) | `nexus-platform` | proces żyje, bez zależności, < 50 ms; z zewnątrz Caddy odpowiada `404` |
-| GET | `/health/ready` (port HTTP) | `nexus-platform` | wynik lekkich kontroli zależności z pamięci podręcznej ≤ 30 s: `postgres`, `qdrant`, `valkey`, `embedding_model`, `cli_store`, `identity_token_exchange`; 200 albo 503 z listą nazw nieudanych kontroli |
+| GET | `/health/ready` (port HTTP) | `nexus-platform` | wynik lekkich kontroli zależności z pamięci podręcznej ≤ 30 s: `postgres`, `qdrant`, `valkey`, `embedding_model`, `agent_session_store`, `identity_token_exchange`; 200 albo 503 z listą nazw nieudanych kontroli |
 | GET | `/metrics` (port wewnętrzny) | Prometheus | metryki z rozdz. 7 |
 
 ### 3.3 Zdarzenia
@@ -321,8 +321,8 @@ Emitowane:
 | `memory.grant.revoked`, `memory.grant.expired` | `grant_id`, `scope`, `reason`, `purged_points` | aplikacja zakresu, `nexus-search`, `nexus-agent` (konektory przestają używać zgody) |
 | `memory.grant.suspended`, `memory.grant.resumed` | `grant_id`, `reason` (`premium_ended`/`premium_started`) | aplikacja zakresu, `nexus-search` |
 | `memory.access.denied` | `scopes`, `operation`, `reason`, `run_id` | `nexus-platform` (alert przy skoku) |
-| `memory.cli_session.snapshotted` | `claude_session_id`, `snapshot_id`, `size_bytes`, `reason` | interfejs Pamięć (lista sesji) |
-| `memory.cli_session.deleted` | `claude_session_id`, `conversation_id`, `reason` (`conversation_deleted`/`credits_expired`/`tenant_purged`/`account_purged`/`user`) | `nexus-agent` (wyzerowanie `last_snapshot_id` rozmowy; zapis lokalny zostaje — `architektura-agent-nexus.md` rozdz. 7.4) |
+| `memory.agent_session.snapshotted` | `sdk_session_id`, `snapshot_id`, `size_bytes`, `reason` | interfejs Pamięć (lista sesji) |
+| `memory.agent_session.deleted` | `sdk_session_id`, `conversation_id`, `reason` (`conversation_deleted`/`credits_expired`/`tenant_purged`/`account_purged`/`user`) | `nexus-agent` (wyzerowanie `last_snapshot_id` rozmowy; zapis lokalny zostaje — `architektura-agent-nexus.md` rozdz. 7.4) |
 | `memory.export.completed`, `memory.export.failed` | `export_id`, `size_bytes`, `target` | r07 powiadomienia (eksport samodzielny) |
 | `memory.deletion.completed` | `deletion_id`, `scope`, `items`, `points` | r13 (dowód usunięcia) |
 | `memory.tenant.retained` | `tenant_id`, `purge_after` | r07 (powiadomienie w dniu 0 z odnośnikiem eksportu) |
@@ -335,7 +335,7 @@ Odbierane (nazwy według słownika grup i opracowań właścicieli):
 | Zdarzenie (właściciel) | Reakcja memory |
 |---|---|
 | `agent.run.completed` (`architektura-agent-nexus.md`) | aktualizacja elementu `conversation` (streszczenie, nowe fragmenty); rozmowy incognito pomijane (`incognito=true` w rozmowie) |
-| `agent.conversation.deleted` (`architektura-agent-nexus.md`) | usunięcie elementu `conversation`; sesję CLI rozmowy (treść i migawki) kasuje wywołanie `DELETE /api/memory/v1/internal/cli-sessions/{id}` z `nexus-agent` (`architektura-agent-nexus.md` rozdz. 7.2), zdarzenie służy uzgodnieniu, gdy wywołanie nie dotarło |
+| `agent.conversation.deleted` (`architektura-agent-nexus.md`) | usunięcie elementu `conversation`; sesję Agent SDK rozmowy (treść i migawki) kasuje wywołanie `DELETE /api/memory/v1/internal/agent-sessions/{id}` z `nexus-agent` (`architektura-agent-nexus.md` rozdz. 7.2), zdarzenie służy uzgodnieniu, gdy wywołanie nie dotarło |
 | `identity.account.deleted` (`tozsamosc`; `subject`, `data.deletion_id`, `data.organization_ids`) | konsument w grupie `memory.events` (rozstrzygnięcie wiążące 4): usunięcie wszystkich danych konta (rozdz. 9.7), idempotentne po `deletion_id`; potwierdzenie `POST /api/identity/v1/internal/deletions/{sub}/receipts/memory` z `{"deletion_id","result":"deleted"}` (także dla konta nieznanego); Memory jest odbiorcą obowiązkowym fazy 1 |
 | `billing.entitlements.changed` (`architektura-platnosci.md` część U: `plan`, `active`, `previous`, `org`, `version`, `reason`) | przejście Premium → inny plan albo `active=false`: stan `retained` (rozdz. 9.8); powrót do Premium: `active`; dotyczy najemcy `user` oraz przestrzeni, których właściciel albo organizacja zmienili plan; zdarzenia o `version` niższej niż zapamiętana są pomijane |
 | `identity.account.export_requested` (`tozsamosc`; `subject`, `data.export_id`, `data.required_parts[]`) | gdy `required_parts` zawiera `memory`: budowa paczki rozdz. 9.7 (ZIP) i zapis `PUT /api/identity/v1/internal/exports/{id}/parts/memory` z nagłówkiem `Repr-Digest: sha-256=…` w terminie 72 h (rozstrzygnięcie wiążące 5) |
@@ -378,15 +378,15 @@ Rola aplikacji `nexus_memory_app` bez `BYPASSRLS`; zadania systemowe (cykl życi
 | `access_log` | `id bigint` **PK** (tożsamość), `time timestamptz`, `user_id`, `org_id`, `actor_type` (`agent_run`/`user`/`service`/`system`), `actor_id text` (`run_id`, `client_id`), `service text` (`agent`/`ai`/`workspace`/`agents`/`search`/`memory`), `app text`, `scope text`, `grant_id uuid NULL`, `grant_kind` (`standing`/`explicit_ref`/`membership`/`none`), `operation` (`read`/`write`/`search`/`context`/`delegate`/`index`/`export`/`delete`/`grant`/`revoke`), `object_refs jsonb`, `item_ids uuid[]`, `result` (`allowed`/`denied`/`error`), `reason text`, `request_id text`, `run_id uuid NULL` | partycjonowanie miesięczne po `time`; `INDEX (user_id, time DESC)`; `INDEX (run_id)`; `INDEX (grant_id)`; rola aplikacji ma tylko `INSERT`, `SELECT` | dziennik dostępu dla użytkownika, tylko do dopisywania (odrębny od `audit_log`: dotyczy odczytów, nie tylko działań nieodwracalnych) |
 | `audit_log` | model z `solutions/13-r13.md` rozdz. 8.2: `id uuid` (v7) **PK**, `time`, `component` (= `memory`), `action`, `outcome` (`success`/`denied`/`failed`), `actor_type` (`user`/`agent_run`/`operator`/`system`), `actor_id text`, `subject_sub text`, `org_id`, `run_id`, `request_id`, `target_type`, `target_id`, `details jsonb` (liczby usuniętych elementów i punktów, bez treści), `ip_prefix cidr`, `auth_context jsonb`, `prev_hash bytea`, `entry_hash bytea`, `forwarded_at` | `INDEX (subject_sub, time DESC)`; `INDEX (action, time)`; `INDEX (forwarded_at) WHERE forwarded_at IS NULL`; rola aplikacji tylko `INSERT`, `SELECT` | działania nieodwracalne; zapis w tej samej transakcji co działanie (`nexus_security.audit`); przekazywanie do `platform.audit_log` przez `audit_forwarder` |
 | `preferences` | `user_id` + `namespace text` + `key text` **PK**, `org_id`, `value jsonb`, `source` (`user`/`agent`), `confidence real NULL`, `created_at`, `updated_at` | `INDEX (user_id, namespace)`; `CHECK (namespace IN ('agent','ai','style','work','memory'))`; walidacja `value` schematem JSON per `(namespace, key)` | preferencje agenta i usług Premium: język, ton, sposób pracy, fakty o użytkowniku, `memory.learning_enabled`; przestrzeń `ai`: preferencje zapisywane przez agenta w Nexus AI (np. `response_language`, `architektura-ai.md` rozdz. 3.3); **bez** ustawień głosu i rozmowy głosowej (Nexus Home, D-23) |
-| `cli_sessions` | `id uuid` **PK**, `user_id`, `org_id`, `conversation_id uuid`, `claude_session_id text` **UNIQUE**, `workspace_id uuid NULL`, `last_snapshot_id uuid NULL` **FK** `cli_session_snapshots(id)`, `snapshots_bytes bigint`, `status` (`active`/`deleted`), `last_turn_at`, `created_at`, `updated_at` | `INDEX (user_id, last_turn_at DESC)`; `INDEX (conversation_id)` | rejestr sesji CLI zakładany przy pierwszej migawce (D-12, `architektura-agent-nexus.md` D13); zapis bieżący prowadzi `nexus-agent`; rozmowy incognito nie mają wiersza |
-| `cli_session_snapshots` | `id uuid` **PK**, `cli_session_id uuid` **FK** `cli_sessions(id) ON DELETE CASCADE`, `user_id`, `run_id uuid NULL`, `reason` (`turn_end`/`before_restore`/`migration`), `storage_key text`, `size_bytes bigint`, `sha256 bytea`, `created_at` | `INDEX (cli_session_id, created_at DESC)`; `UNIQUE (cli_session_id, sha256)` | wersje zapisu sesji: bieżąca (wskazana w `cli_sessions.last_snapshot_id`) i wcześniejsze (cofnięcie rozmowy do wcześniejszej tury, eksport) |
+| `agent_sessions` | `id uuid` **PK**, `user_id`, `org_id`, `conversation_id uuid`, `sdk_session_id text` **UNIQUE**, `workspace_id uuid NULL`, `last_snapshot_id uuid NULL` **FK** `agent_session_snapshots(id)`, `snapshots_bytes bigint`, `status` (`active`/`deleted`), `last_turn_at`, `created_at`, `updated_at` | `INDEX (user_id, last_turn_at DESC)`; `INDEX (conversation_id)` | rejestr sesji Agent SDK zakładany przy pierwszej migawce (D-12, `architektura-agent-nexus.md` D13); zapis bieżący prowadzi `nexus-agent`; rozmowy incognito nie mają wiersza |
+| `agent_session_snapshots` | `id uuid` **PK**, `agent_session_id uuid` **FK** `agent_sessions(id) ON DELETE CASCADE`, `user_id`, `run_id uuid NULL`, `reason` (`turn_end`/`before_restore`/`migration`), `storage_key text`, `size_bytes bigint`, `sha256 bytea`, `created_at` | `INDEX (agent_session_id, created_at DESC)`; `UNIQUE (agent_session_id, sha256)` | wersje zapisu sesji: bieżąca (wskazana w `agent_sessions.last_snapshot_id`) i wcześniejsze (cofnięcie rozmowy do wcześniejszej tury, eksport) |
 | `exports` | `id uuid` **PK**, `user_id`, `org_id`, `origin` (`memory`/`account_export`), `identity_export_id uuid NULL`, `status` (`queued`/`running`/`done`/`failed`), `target` (`cloud`/`download`/`account_part`), `cloud_path`, `storage_key`, `size_bytes`, `sha256`, `requested_at`, `finished_at`, `expires_at`, `error` | `INDEX (user_id, requested_at DESC)`; `UNIQUE (identity_export_id) WHERE identity_export_id IS NOT NULL` | eksport samodzielny i części eksportu konta (`identity.account.export_requested`) |
 | `deletions` | `id uuid` **PK**, `user_id`, `org_id`, `origin` (`user`/`account_deletion`/`retention`), `identity_deletion_id uuid NULL`, `scope jsonb`, `status`, `items_deleted int`, `points_deleted int`, `receipt_sent_at`, `requested_at`, `finished_at` | `INDEX (status)`; `UNIQUE (identity_deletion_id) WHERE identity_deletion_id IS NOT NULL` | zlecenia usunięcia; idempotencja procedury `nexus-identity` po `deletion_id`; `receipt_sent_at` — wysłane potwierdzenie końcowe po odpowiedzi 202 |
 | `ingest_cursors` | `user_id` + `app` **PK**, `grant_id` **FK**, `backfill_state` (`pending`/`running`/`done`), `cursor text`, `objects_indexed int`, `updated_at` | — | postęp indeksowania wstecznego po zgodzie |
 | `event_outbox` | `id uuid` **PK** (= `id` koperty), `stream`, `envelope jsonb`, `attempts`, `last_error`, `created_at`, `published_at` (rozstrzygnięcie wiążące 2) | `INDEX (created_at) WHERE published_at IS NULL` | wysyłka zdarzeń `memory.*` bez utraty przy restarcie |
 | `processed_events` | `group_name` + `event_id` **PK**, `processed_at` | `INDEX (processed_at)` (retencja 7 dni) | idempotencja odbioru zdarzeń (`architektura-nexus.md` 10.4) |
 
-Działania zapisywane w `audit_log` (katalog `solutions/13-r13.md` rozdz. 8.3 dla `memory` rozszerzony — zgłoszenie Z-B2): `grant.created`, `grant.revoked`, `memory.item_deleted`, `memory.wiped` (usunięcie zbiorcze `scope=all`), `tenant.purged` (czyszczenie w dniu 90), oraz nowe: `memory.project_deleted`, `memory.bulk_deleted` (usunięcie zbiorcze inne niż `all`), `memory.space_deleted`, `account.purged` (usunięcie konta, jak w `agent-nexus`), `cli_session.snapshot_restored`, `export.prepared`.
+Działania zapisywane w `audit_log` (katalog `solutions/13-r13.md` rozdz. 8.3 dla `memory` rozszerzony — zgłoszenie Z-B2): `grant.created`, `grant.revoked`, `memory.item_deleted`, `memory.wiped` (usunięcie zbiorcze `scope=all`), `tenant.purged` (czyszczenie w dniu 90), oraz nowe: `memory.project_deleted`, `memory.bulk_deleted` (usunięcie zbiorcze inne niż `all`), `memory.space_deleted`, `account.purged` (usunięcie konta, jak w `agent-nexus`), `agent_session.snapshot_restored`, `export.prepared`.
 
 ### 4.2 Qdrant — kolekcje per użytkownik i przestrzeń
 
@@ -405,14 +405,14 @@ Działania zapisywane w `audit_log` (katalog `solutions/13-r13.md` rozdz. 8.3 dl
 | Usuwanie | element: filtr `item_id`; zgoda: filtr `grant_id`; aplikacja: filtr `app`; autor usunięty z przestrzeni nie zmienia punktów; najemca: usunięcie kolekcji i aliasu |
 | Próg skali | przy > 5000 kolekcjach na węzeł przejście na kolekcję wspólną z indeksem ładunku `tenant_id` (`is_tenant=true`) — rejestr decyzji D-02 |
 
-### 4.3 Magazyn zapisów sesji CLI (`cli_store`)
+### 4.3 Magazyn zapisów sesji Agent SDK (`agent_session_store`)
 
 | Element | Ustalenie |
 |---|---|
-| Miejsce | katalog danych `nexus-memory` na dysku danych (`/danaco/dane/nexus-memory/cli-store/<2 znaki hex user_id>/<user_id>/<claude_session_id>/<snapshot_id>.tar.zst`), prawa 0600, właściciel konto usługi `nexus-memory` |
-| Format | `tar` z `<claude_session_id>.jsonl` i katalogiem `<claude_session_id>/` (podagenci, duże wyniki narzędzi — układ z `runner.py:300–365`), kompresja zstd poziom 6; suma SHA-256 nieskompresowanego archiwum w `cli_session_snapshots.sha256` |
+| Miejsce | katalog danych `nexus-memory` na dysku danych (`/danaco/dane/nexus-memory/agent-session-store/<2 znaki hex user_id>/<user_id>/<sdk_session_id>/<snapshot_id>.tar.zst`), prawa 0600, właściciel konto usługi `nexus-memory` |
+| Format | `tar` z `<sdk_session_id>.jsonl` i katalogiem `<sdk_session_id>/` (podagenci, duże wyniki narzędzi — układ z `runner.py:300–365`), kompresja zstd poziom 6; suma SHA-256 nieskompresowanego archiwum w `agent_session_snapshots.sha256` |
 | Migawka | każda migawka (`POST …/snapshots`) zapisywana najpierw pod nazwą tymczasową w tym samym katalogu; wskaźnik `last_snapshot_id` zmieniany po `fsync` i sprawdzeniu sumy w jednej transakcji; ta sama suma co ostatnia migawka → bez nowego pliku |
-| Zapis bieżący | w katalogu danych `nexus-agent` (`<dane>/claude-profil/konta/k<hex>/projects/k<hex>/`), montowany w piaskownicy przebiegu; Memory niczego nie wypożycza ani nie blokuje — równoległy zapis wyklucza blokada rozmowy w kolejce `nexus-agent` (unikalny indeks przebiegu `running`); odtworzenie z ostatniej migawki, gdy pliku lokalnego brak albo jest uszkodzony (`architektura-agent-nexus.md` rozdz. 3.2 krok 5) |
+| Zapis bieżący | w katalogu danych `nexus-agent` (katalog konfiguracji Agent SDK konta klienta `<dane>/sesje-sdk/k<hex>/projects/`), montowany w piaskownicy przebiegu; Memory niczego nie wypożycza ani nie blokuje — równoległy zapis wyklucza blokada rozmowy w kolejce `nexus-agent` (unikalny indeks przebiegu `running`); odtworzenie z ostatniej migawki, gdy pliku lokalnego brak albo jest uszkodzony (`architektura-agent-nexus.md` rozdz. 3.2 krok 5) |
 | Przycinanie | 20 ostatnich migawek na sesję + jedna dzienna z 30 dni; migawka bieżąca nigdy nie jest przycinana; starsze kasowane przez proces roboczy |
 | Limit | 5 GB na konto; przekroczenie → najstarsze migawki dzienne kasowane, potem 413 `za-duze` dla zwrotu i metryka; `nexus-agent` zgłasza wtedy w rozmowie `notice` |
 | Charakter | dane produktu (wznowienie rozmowy, cofnięcie do wcześniejszej tury, eksport), nie kopia zapasowa; podlegają usuwaniu i retencji jak pozostałe dane konta |
@@ -427,7 +427,7 @@ Działania zapisywane w `audit_log` (katalog `solutions/13-r13.md` rozdz. 8.3 dl
 | `platforma` (`nexus-platform`) | PostgreSQL (schemat `memory`), Qdrant, Valkey Streams i klucze listy cofnięć, potok `architektura-platforma.md` część W, przedsionek, obserwowalność; pakiety `nexus-security` (`isolation` z `app.space_ids`, `audit`, `privacy`, `retention`, sprawdzanie listy cofniętych zgód) i `nexus-api-contracts` | platforma: potok repozytorium składowego, r13.03 |
 | `home` (`nexus-home`) | powłoka i miejsce modułu „Pamięć”; strona „Zgody i dziennik dostępu” w ustawieniach konta; ekran eksportu i usunięcia konta (koordynatorem jest `nexus-identity`); ustawienia aplikacji `ai` z głosem (`architektura-ai.md` D-ai-12); powiadomienia r07 | home: powłoka z modułami, ustawienia aplikacji (`home.16`), kontekst powłoki (`home.15`) |
 | `design` (`nexus-design`) | komponenty i tokeny | design: pakiet komponentów |
-| `agent-nexus` (`nexus-agent`, `architektura-agent-nexus.md`) | wywołania `/grants/check` (krok 1a), `/context` (krok 6a), `/grant-requests`, raporty `access-log`; migawki sesji CLI po turze i odtworzenie z migawki (`architektura-agent-nexus.md` rozdz. 3.2 kroki 5 i 8); ładowanie pakietu `nexus_memory_agent_tools` przez `nexus_agent.tools`; token `aud=nexus-memory` w `ToolContext`; zdarzenia `agent.run.completed`, `agent.conversation.deleted`; konsument `memory.grant.revoked`, `memory.cli_session.*` | agent-nexus: `.06`, `.08`, `.12`, `.13`, `.22`, `.25` |
+| `agent-nexus` (`nexus-agent`, `architektura-agent-nexus.md`) | wywołania `/grants/check` (krok 1a), `/context` (krok 6a), `/grant-requests`, raporty `access-log`; migawki sesji Agent SDK po turze i odtworzenie z migawki (`architektura-agent-nexus.md` rozdz. 3.2 kroki 5 i 8); ładowanie pakietu `nexus_memory_agent_tools` przez `nexus_agent.tools`; token `aud=nexus-memory` w `ToolContext`; zdarzenia `agent.run.completed`, `agent.conversation.deleted`; konsument `memory.grant.revoked`, `memory.agent_session.*` | agent-nexus: `.06`, `.08`, `.12`, `.13`, `.22`, `.25` |
 | `cloud` (`nexus-cloud`) | odczyt plików dokumentów (`cloud_path`), zapis eksportu samodzielnego do `Nexus/Memory/Eksport/`; zdarzenie `cloud.file.deleted` | cloud: API plików z tokenem delegowanym |
 | `search` (`nexus-search`, r06) | strumień `search.document.*`, trasa `GET /api/search/v1/documents/{id}/text`, `POST /api/search/v1/internal/extract`; wywołuje `/api/memory/v1/search` w Premium, `/grants/check`, `/api/memory/v1/internal/access-log` | search: krok `search.15` (`architektura-search.md`) |
 | aplikacje Free z katalogu zgód (`mail`, `calendar`, `contacts`, `cloud`, `chat`, `photos`, `one`) oraz `password`, `wallet` (tylko odwołania jawne) | API odczytu obiektów przyjmujące token delegowany z kontrolą `refs` i listy cofnięć; zdarzenia zmian (ścieżka zapasowa); Password przyjmuje token delegowany wyłącznie dla udziałów `agent-shares`, Wallet — wyłącznie do odczytu wskazanego okresu lub faktury (D-07) | każda aplikacja: API z zakresami (r13.12) |
@@ -457,20 +457,20 @@ Działania zapisywane w `audit_log` (katalog `solutions/13-r13.md` rozdz. 8.3 dl
 | `api/modules/konto.py` — `/eksport` | `nexus-identity` koordynuje eksport konta (rozstrzygnięcie wiążące 5); memory zapisuje część `PUT /api/identity/v1/internal/exports/{id}/parts/memory` | wydzielić |
 | `agent/runner.py` — `klucz_konta`, `katalog_konfiguracji_konta`, `katalog_sesji_konta`, `find_session_file` | zostaje w `nexus-agent` (zapis bieżący sesji, `architektura-agent-nexus.md` rozdz. 10) | poza memory |
 | `agent/runner.py` — `przenies_sesje` (stary układ `projects/*/` → `projects/k<hex>/`) | `agent-nexus.22` (porządkowanie układu w `nexus-agent`); `memory.15` czyta oba układy przy budowie migawek `migration` | przenieść do migracji |
-| `agent/runner.py` — `usun_zapis_sesji` | `nexus-agent` (zapis lokalny) + `DELETE /api/memory/v1/internal/cli-sessions/{id}` (migawki) | wydzielić |
-| magazyn migawek sesji CLI | `nexus_memory/cli_store/`, `api/cli_sessions.py`, tabele `cli_sessions`, `cli_session_snapshots`; klient migawek w `nexus-agent` (`engine/cli_sessions.py`, krok `agent-nexus.25`) | zbudować od nowa |
-| dane `dane/claude-profil/konta/k<hex>/projects/k<hex>/*.jsonl` i katalogi `<id>/` (oraz stary układ `projects/*/`) | zapis bieżący zostaje w katalogu danych `nexus-agent` (`agent-nexus.22`); `memory.15` buduje z niego migawkę `reason=migration` w `cli_store` | przenieść dane (r10) |
+| `agent/runner.py` — `usun_zapis_sesji` | `nexus-agent` (zapis lokalny) + `DELETE /api/memory/v1/internal/agent-sessions/{id}` (migawki) | wydzielić |
+| magazyn migawek sesji Agent SDK | `nexus_memory/agent_session_store/`, `api/agent_sessions.py`, tabele `agent_sessions`, `agent_session_snapshots`; klient migawek w `nexus-agent` (`engine/agent_sessions.py`, krok `agent-nexus.25`) | zbudować od nowa |
+| dane `dane/claude-profil/konta/k<hex>/projects/k<hex>/*.jsonl` i katalogi `<id>/` (oraz stary układ `projects/*/`) | pliki przenoszone do katalogu sesji Agent SDK w `nexus-agent` (`<dane>/sesje-sdk/k<hex>/projects/`, `agent-nexus.22`); `memory.15` buduje z niego migawkę `reason=migration` w `agent_session_store` | przenieść dane (r10) |
 | `incognito.py` — `NARZEDZIA_ZAPISU_WIEDZY`, `zapis_do_wiedzy`, `ODMOWA_WIEDZY` | pakiet `nexus_memory_agent_tools` (odmowa w `index_documents`, `knowledge_save`, `knowledge_notes action=add` przy `ToolContext.incognito`) + memory odrzuca zapis z tokenu `incognito=true` (422) | wydzielić |
 | `incognito.py` — `usun_zapis_sesji_cli` | `nexus-agent` usuwa zapis lokalny po końcu przebiegu incognito; rozmowy incognito nie mają migawek w Memory | wydzielić |
 | `incognito.py` — `_usun_z_wiedzy` | `DELETE /items/{id}` (zapis do pamięci w incognito nie powstaje; pozostaje dla danych sprzed migracji) | wydzielić |
-| `worker.py` — kasowanie sesji po kredytach (`sesja_po_kredytach_h`) | decyzja i usunięcie zapisu lokalnego w `nexus-agent`, skasowanie migawek `DELETE /api/memory/v1/internal/cli-sessions/{id}` | wydzielić |
+| `worker.py` — kasowanie sesji po kredytach (`sesja_po_kredytach_h`) | decyzja i usunięcie zapisu lokalnego w `nexus-agent`, skasowanie migawek `DELETE /api/memory/v1/internal/agent-sessions/{id}` | wydzielić |
 | `usuwanie_konta.py` — usuwanie z bazy wiedzy | konsument `identity.account.deleted` z potwierdzeniem `receipts/memory` (`nexus_memory/events.py`) | wydzielić |
 | `zaznaczenia.py` | `nexus-agent` (prośby do człowieka w przebiegu) i `nexus-studio` (wycinanie); memory nic nie przejmuje | poza memory (rejestr D-10) |
 | `dopiski.py` | `nexus-agent` (stan przebiegu); treść dopisków trafia do pamięci jako część rozmowy po `agent.run.completed` | poza memory (rejestr D-10) |
 | `config.py` — `qdrant_url`, `qdrant_collection`, `qdrant_api_key_file`, `embedding_model` | `nexus_memory/config.py` (`NEXUS_MEMORY_QDRANT_URL`, `NEXUS_MEMORY_QDRANT_API_KEY_FILE`, `NEXUS_MEMORY_EMBEDDING_MODEL`) | przenieść |
 | `deploy/qdrant`, `danaco-nexus-qdrant.service.szablon`, `deploy/zapisz-klucz-qdrant.sh`, `zapisz-token-qdrant-przedsionka.sh` | `nexus-platform` | poza memory (usługa wspólna) |
 | `kontrole/kopia.py` — składnik `qdrant.snapshot` | `nexus-platform`; kopie wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela | poza memory |
-| `doctor.py` — kontrole profilu CLI (wiersze 540, 604) | kontrola puli kont i katalogu zapisów sesji → `nexus-agent`; kontrola magazynu migawek → `/health/ready` memory (`cli_store`) | wydzielić |
+| `doctor.py` — kontrole profilu CLI (wiersze 540, 604) | kontrola obecności klucza API (bez wartości), limitów wydatków i katalogu zapisów sesji → `nexus-agent`; kontrola magazynu migawek → `/health/ready` memory (`agent_session_store`) | wydzielić |
 | kolekcja Qdrant `nexus_documents` | wygasić po migracji do kolekcji najemców (r10) | wygasić |
 | trasy `/api/research/kolekcje*`, `/zrodla*`, `/notatki*`, `/szukaj` | wygasić po przełączeniu interfejsu | wygasić |
 
@@ -494,15 +494,15 @@ Standard `solutions/12-r12.md`: prefiks `nexus_memory_`, `nexus_memory_build_inf
 | `nexus_memory_token_exchange_duration_seconds` | histogram | — |
 | `nexus_memory_access_total` | licznik | `operation`, `result`, `app` |
 | `nexus_memory_revocation_purge_duration_seconds` | histogram | `app` |
-| `nexus_memory_cli_store_bytes` | miernik | — |
-| `nexus_memory_cli_snapshots_total` | licznik | `reason`, `result` |
-| `nexus_memory_cli_snapshot_transfer_seconds` | histogram | `direction` (`upload`/`download`) |
+| `nexus_memory_agent_session_store_bytes` | miernik | — |
+| `nexus_memory_agent_session_snapshots_total` | licznik | `reason`, `result` |
+| `nexus_memory_agent_session_snapshot_transfer_seconds` | histogram | `direction` (`upload`/`download`) |
 | `nexus_memory_tenants` | miernik | `state`, `tenant_kind` |
 | `nexus_memory_qdrant_collections` | miernik | — |
 | `nexus_memory_retention_deleted_total` | licznik | `kind` |
 | `nexus_memory_account_purges_total` | licznik | `result` |
 
-Proces roboczy (port metryk 9393) wystawia `index_queue_lag_seconds`, `index_chunks_total`, `embedding_duration_seconds` przy indeksowaniu, `revocation_purge_duration_seconds`, `cli_store_bytes`, `retention_deleted_total` i `account_purges_total`; pozostałe metryki wystawia proces API (9391).
+Proces roboczy (port metryk 9393) wystawia `index_queue_lag_seconds`, `index_chunks_total`, `embedding_duration_seconds` przy indeksowaniu, `revocation_purge_duration_seconds`, `agent_session_store_bytes`, `retention_deleted_total` i `account_purges_total`; pozostałe metryki wystawia proces API (9391).
 
 SLO: `/context` p95 < 500 ms (pamięć bez obiektów aplikacji), dostępność 99,5% miesięcznie; `/grants/authorize` p95 < 50 ms i `/grants/check` p95 < 50 ms (na ścieżce każdej wymiany i każdego przyjęcia przebiegu); przyjęcie migawki p95 < 2 s dla ≤ 20 MB (poza ścieżką przebiegu, wysyłka z outboksu `nexus-agent`); `/search` p95 < 500 ms; czyszczenie po cofnięciu zgody p99 < 60 s; opóźnienie indeksowania danych aplikacji p95 < 5 min. Dzienniki JSON z `request_id`, `run_id`, `user_id` (bez treści elementów).
 
@@ -515,16 +515,16 @@ SLO: `/context` p95 < 500 ms (pamięć bez obiektów aplikacji), dostępność 9
 | Agent nie nadaje sobie zgód | trasy zgód odrzucają token z `act`; agent może tylko złożyć prośbę (`/grant-requests`) |
 | Zapis do aplikacji Free (`.write`) | zgoda wymaga logowania z ostatnich 15 min (`auth_time`); każda operacja zapisu w dzienniku; zapis to zawsze propozycja zatwierdzana w aplikacji (`architektura-agent-nexus.md` rozdz. 9.1) |
 | Tokeny delegowane | wydaje wyłącznie `nexus-identity` (wymiana RFC 8693, o którą prosi `nexus-agent`, a przy indeksowaniu `nexus-memory`), zawsze po decyzji `allow` z `POST /api/memory/v1/internal/grants/authorize`; TTL 300 s (60 s do wdrożenia listy cofnięć), `aud` = aplikacja, zakres ze zgody, oświadczenia `run_id`, `grant_id`, `grant_kind`, `refs` (dla `explicit_ref` — tylko wskazane obiekty); niedostępność Memory → `nexus-identity` odmawia wymiany (zamknięcie bezpieczne) |
-| Sesje CLI | Memory przechowuje wyłącznie migawki (pliki 0600, konto usługi); treść sesji nigdy w dziennikach; migawkę przyjmuje tylko od klienta `nexus-agent-service`, z `user_id` zgodnym z rejestracją sesji |
+| Sesje Agent SDK | Memory przechowuje wyłącznie migawki (pliki 0600, konto usługi); treść sesji nigdy w dziennikach; migawkę przyjmuje tylko od klienta `nexus-agent-service`, z `user_id` zgodnym z rejestracją sesji |
 | Unieważnienie po cofnięciu | klucz `memory:revoked_grant:<grant_id>` w Valkey (TTL 600 s) ustawiany w transakcji cofnięcia; aplikacje Free i `nexus-search` sprawdzają go w `nexus-security` przy każdym żądaniu z tokenem zawierającym `grant_id` → 403 `wymagana-zgoda`; brak Valkey → 503 (odmowa, nie przepuszczenie); skuteczność ≤ 5 s, wymóg `solutions/13-r13.md` zagrożenie 19: ≤ 60 s |
 | Aplikacje poza katalogiem zgód stałych | Nexus Password i Nexus Wallet: bez zgód stałych i bez indeksowania; agent dostaje wyłącznie token `explicit_ref` na obiekt wskazany przez użytkownika w punkcie rozszerzenia (Password — udział `agent-shares` z domenami zaznaczonymi ręcznie, bez haseł i notatek; Wallet — transakcje okresu albo faktura, bez danych kart); historia przeglądania Nexus One poza katalogiem (D-07) |
 | Treść w dziennikach | nigdy; tylko identyfikatory obiektów |
-| Rozmowy incognito | nie tworzą elementów pamięci (narzędzia odmawiają, memory zwraca 422 dla tokenu `incognito=true`); bez migawek sesji CLI; `/context` z `incognito=true` czyta pamięć, ale nic w niej nie zapisuje; poza eksportem |
+| Rozmowy incognito | nie tworzą elementów pamięci (narzędzia odmawiają, memory zwraca 422 dla tokenu `incognito=true`); bez migawek sesji Agent SDK; `/context` z `incognito=true` czyta pamięć, ale nic w niej nie zapisuje; poza eksportem |
 | `audit_log` | model `solutions/13-r13.md` rozdz. 8.2, zapis w transakcji działania, łańcuch SHA-256, przekazywanie do `platform.audit_log`; katalog działań w rozdz. 4.1 |
-| Limity na użytkownika | 50 000 elementów; 2 GB treści tekstowej w `items`; 5 GB migawek sesji CLI; 20 ostatnich migawek na sesję + migawki dzienne z 30 dni; element `document` do 500 000 znaków (jak `KnowledgeSaveInput.content`); 30 wyników wyszukiwania; przestrzeń pamięci: 100 000 elementów |
+| Limity na użytkownika | 50 000 elementów; 2 GB treści tekstowej w `items`; 5 GB migawek sesji Agent SDK; 20 ostatnich migawek na sesję + migawki dzienne z 30 dni; element `document` do 500 000 znaków (jak `KnowledgeSaveInput.content`); 30 wyników wyszukiwania; przestrzeń pamięci: 100 000 elementów |
 | Limity szybkości | `/search` 60/min, `/context` 120/min, `/grant-requests` 10/min na użytkownika; `/grants/authorize` 600/min na użytkownika (wywołania `nexus-identity`); przekroczenie → 429 |
 | Retencja | dziennik dostępu 12 miesięcy; dane po utracie Premium 90 dni z powiadomieniami w dniach 0, 60, 76, 89 (rozdz. 9.8); eksport 7 dni; `audit_log` lokalny do przekazania + 30 dni, centralny według `solutions/13-r13.md` (24 miesiące) |
-| Kopie | memory nie wykonuje kopii zapasowych; migawki sesji CLI są danymi produktu objętymi limitami i usuwaniem jak pozostałe dane użytkownika |
+| Kopie | memory nie wykonuje kopii zapasowych; migawki sesji Agent SDK są danymi produktu objętymi limitami i usuwaniem jak pozostałe dane użytkownika |
 
 ## 9. Pamięć agenta między aplikacjami (`solutions/05-r05.md`)
 
@@ -543,7 +543,7 @@ SLO: `/context` p95 < 500 ms (pamięć bez obiektów aplikacji), dostępność 9
 |---|---|---|---|---|
 | Projekty | grupy wiedzy na temat (dawne kolekcje „Bazy wiedzy”), osobiste albo w przestrzeni Workspace | `memory.items` (`kind=project`) | całość | użytkownik, agent (`knowledge_save` z nazwą kolekcji) |
 | Dokumenty | strony, prace naukowe, teksty, notatki, pliki z Cloud, obiekty aplikacji Free objęte zgodą indeksowania | dokumenty własne: `memory.items`; obiekty aplikacji: aplikacja Free | treść i fragmenty w Qdrant; dla obiektów aplikacji — fragmenty i odwołanie (`sources.external_id`, `search_document_id`) | użytkownik, agent, proces indeksowania |
-| Rozmowy | rozmowy z Agentem Nexus we wszystkich usługach | wiadomości, przebiegi i zapis bieżący sesji CLI: `nexus-agent`; migawki sesji CLI: `nexus-memory` (`cli_store`, `architektura-agent-nexus.md` D13) | streszczenie, fragmenty do wyszukiwania; migawki sesji CLI | `nexus-agent` przez zdarzenia `agent.run.completed` i `POST /api/memory/v1/internal/cli-sessions/{id}/snapshots` |
+| Rozmowy | rozmowy z Agentem Nexus we wszystkich usługach | wiadomości, przebiegi i zapis bieżący sesji Agent SDK: `nexus-agent`; migawki sesji Agent SDK: `nexus-memory` (`agent_session_store`, `architektura-agent-nexus.md` D13) | streszczenie, fragmenty do wyszukiwania; migawki sesji Agent SDK | `nexus-agent` przez zdarzenia `agent.run.completed` i `POST /api/memory/v1/internal/agent-sessions/{id}/snapshots` |
 | Preferencje | język odpowiedzi, ton, sposób pracy, fakty o użytkowniku (bez ustawień głosu — Nexus Home, D-23) | `memory.preferences` | całość | użytkownik; agent tylko gdy `memory.learning_enabled=true` |
 
 ### 9.3 Przepływ kontekstu aplikacja → agent
@@ -560,7 +560,7 @@ sequenceDiagram
     U->>A: „Zapytaj Agenta” przy wiadomości (punkt rozszerzenia, tylko Premium)
     A->>G: POST /api/agent/v1/actions {extension_id, context:{app:"mail",type:"message",id}}
     G->>M: (1a) GET /api/memory/v1/internal/grants/check {user_id, scopes, refs}
-    Note over G: (2) rezerwacje, (3) runs starting, (4) start od razu i konto CLI
+    Note over G: (2) rezerwacje, (3) runs starting, (4) start od razu i kontrola limitów wydatków
     Note over G: (5) zapis bieżący sesji lokalnie; brak pliku → GET …/snapshots/{id}/content
     G->>M: (6a) GET /api/memory/v1/context?run_id&conversation_id&source_app&ref&q&budget_chars&incognito
     M-->>G: bloki pamięci z cytowaniami, denied_refs
@@ -570,9 +570,9 @@ sequenceDiagram
     I-->>G: token delegowany (TTL 300 s)
     G->>A: odczyt obiektu konektorem (token z refs)
     G-->>U: SSE context.denied dla odmów (karta prośby o zgodę)
-    Note over G: (7) start CLI w jednostce przejściowej
+    Note over G: (7) start Agent SDK w jednostce przejściowej
     G->>I: w trakcie przebiegu: kolejne wymiany (decyzja Memory jak wyżej; deny → POST /api/memory/v1/grant-requests)
-    G->>M: (8) po turze: POST /api/memory/v1/internal/cli-sessions/{id}/snapshots (migawka turn_end)
+    G->>M: (8) po turze: POST /api/memory/v1/internal/agent-sessions/{id}/snapshots (migawka turn_end)
     G->>M: (8) POST /api/memory/v1/internal/access-log (paczka ≤ 500)
     G-->>M: (9) agent.run.completed → element conversation
 ```
@@ -581,10 +581,10 @@ sequenceDiagram
 |---|---|---|---|
 | 1a | `GET /api/memory/v1/internal/grants/check` (zakresy wymagane przez tryb lub punkt i `context_refs` aplikacji Free) | odpowiedź w pamięci podręcznej 60 s | `missing_scopes` niepuste → `nexus-agent` odpowiada 403 `wymagana-zgoda` bez zapisu przebiegu; odwołania jawne na `.read` nie wymagają zgody stałej; Memory niedostępne → 503 tylko, gdy przebieg wymaga zakresu aplikacji |
 | 2–4 | — | — | Memory nie uczestniczy |
-| 5 | tylko przy braku zapisu lokalnego: `GET /api/memory/v1/internal/cli-sessions/{claude_session_id}/snapshots` i `…/snapshots/{snapshot_id}/content` | strumień `tar.zst` ostatniej migawki | 404 albo niezgodna suma → agent używa `_history_digest` i SSE `notice` |
+| 5 | tylko przy braku zapisu lokalnego: `GET /api/memory/v1/internal/agent-sessions/{sdk_session_id}/snapshots` i `…/snapshots/{snapshot_id}/content` | strumień `tar.zst` ostatniej migawki | 404 albo niezgodna suma → agent używa `_history_digest` i SSE `notice` |
 | 6a | `GET /api/memory/v1/context` z parametrami `ref` (elementy `memory_refs`), `q`, `budget_chars` = 12 000, `incognito` | bloki z cytowaniami; wpis `context` w `access_log`; brak zapisu do pamięci przy `incognito=true` | błąd Memory → przebieg rusza bez kontekstu pamięci z `notice` `memory_unavailable` (`architektura-agent-nexus.md`) |
 | 6b i dalej (w trakcie) | `POST /api/memory/v1/internal/grants/authorize` (wołane przez `nexus-identity` przy każdej wymianie); `POST /api/memory/v1/grant-requests` | wpis `delegate`; prośba w stanie `requested` | `deny` → 403 `wymagana-zgoda` → prośba o zgodę i interakcja `approval` (`architektura-agent-nexus.md` `agent.interactions`) |
-| 8 | `POST /api/memory/v1/internal/cli-sessions/{id}/snapshots` (`reason=turn_end`); `POST /api/memory/v1/internal/access-log` | migawka `turn_end`; wpisy użycia tokenów | błąd sieci → ponowienie z outboksu `nexus-agent`, zapis lokalny bez zmian |
+| 8 | `POST /api/memory/v1/internal/agent-sessions/{id}/snapshots` (`reason=turn_end`); `POST /api/memory/v1/internal/access-log` | migawka `turn_end`; wpisy użycia tokenów | błąd sieci → ponowienie z outboksu `nexus-agent`, zapis lokalny bez zmian |
 | 9 | zdarzenie `agent.run.completed` | aktualizacja elementu `conversation` (pomijana dla incognito) | ponowienie z szyny |
 
 Punkt rozszerzenia wymagający zakresu `.write` (np. `mail.compose.draft_assist`) przy braku zgody stałej: `GET /grants/check` w kroku 1a zwraca brakujący zakres i `nexus-agent` odpowiada 403 `wymagana-zgoda` (pola `consent`, `consent_url`) bez zapisu przebiegu; komponent punktu pokazuje kartę zgody, a po zatwierdzeniu użytkownik ponawia działanie. Zgoda cofnięta po przyjęciu przebiegu wychodzi przy wymianie tokenu (decyzja `deny`) jako prośba `POST /api/memory/v1/grant-requests` i interakcja `approval`.
@@ -681,11 +681,11 @@ Usuwanie:
 | element | `DELETE /items/{id}` | wiersz `items`, punkty Qdrant elementu; `memory.item_deleted` |
 | projekt | `DELETE /projects/{id}` | projekt z elementami; `memory.project_deleted` |
 | aplikacja / typ / data | `POST /deletions` (`scope`) | elementy i punkty z zakresu; dowód w `deletions`, `memory.deletion.completed`, `memory.bulk_deleted` |
-| cała pamięć | `POST /deletions {scope:"all"}` | wszystkie elementy osobiste, preferencje, migawki sesji CLI (`cli_store`), kolekcja Qdrant konta; zgody → `revoked`; `memory.wiped`; dziennik dostępu zostaje do końca retencji; elementy zapisane w przestrzeniach Workspace zostają w przestrzeniach |
+| cała pamięć | `POST /deletions {scope:"all"}` | wszystkie elementy osobiste, preferencje, migawki sesji Agent SDK (`agent_session_store`), kolekcja Qdrant konta; zgody → `revoked`; `memory.wiped`; dziennik dostępu zostaje do końca retencji; elementy zapisane w przestrzeniach Workspace zostają w przestrzeniach |
 | przestrzeń | `workspace.workspace.deleted` | elementy, projekty i kolekcja przestrzeni; `memory.space_deleted` |
-| konto | procedura `architektura-nexus.md` 9.4: Memory jako konsument `identity.account.deleted` (krok 4) usuwa dane i potwierdza `POST /api/identity/v1/internal/deletions/{sub}/receipts/memory` | wszystko łącznie z dziennikiem dostępu, zapisami sesji CLI i eksportami; elementy autora w przestrzeniach wspólnych przechodzą na właściciela przestrzeni (`user_id := spaces.owner_user_id`, `meta.author_removed=true`); potwierdzenie `{"deletion_id","result":"deleted"}` (brak potwierdzenia w 24 h → ponowna publikacja zdarzenia); wpis `account.purged` w `audit_log` i metryka `nexus_memory_account_purges_total` |
+| konto | procedura `architektura-nexus.md` 9.4: Memory jako konsument `identity.account.deleted` (krok 4) usuwa dane i potwierdza `POST /api/identity/v1/internal/deletions/{sub}/receipts/memory` | wszystko łącznie z dziennikiem dostępu, zapisami sesji Agent SDK i eksportami; elementy autora w przestrzeniach wspólnych przechodzą na właściciela przestrzeni (`user_id := spaces.owner_user_id`, `meta.author_removed=true`); potwierdzenie `{"deletion_id","result":"deleted"}` (brak potwierdzenia w 24 h → ponowna publikacja zdarzenia); wpis `account.purged` w `audit_log` i metryka `nexus_memory_account_purges_total` |
 
-Usunięcie rozmowy w `nexus-agent`: agent kasuje zapis lokalny i woła `DELETE /api/memory/v1/internal/cli-sessions/{id}` (migawki w `cli_store`); Memory po `agent.conversation.deleted` usuwa element `conversation`. Usunięcia są trwałe; memory nie przechowuje kopii.
+Usunięcie rozmowy w `nexus-agent`: agent kasuje zapis lokalny i woła `DELETE /api/memory/v1/internal/agent-sessions/{id}` (migawki w `agent_session_store`); Memory po `agent.conversation.deleted` usuwa element `conversation`. Usunięcia są trwałe; memory nie przechowuje kopii.
 
 Eksport — dwie drogi, ten sam kod `exporter/` i ten sam układ plików:
 
@@ -700,7 +700,7 @@ Eksport — dwie drogi, ten sam kod `exporter/` i ten sam układ plików:
 | `projekty.json` | projekty (osobiste i z przestrzeni, w których konto jest autorem) |
 | `dokumenty.jsonl` | dokumenty własne z treścią i metadanymi, bez osadzeń; obiekty aplikacji tylko jako odwołania (`app`, `external_id`) — ich treść jest w aplikacji |
 | `rozmowy/<conversation_id>.json` | streszczenia rozmów z pamięci; pełna treść rozmów jest w części `agent-nexus` eksportu konta (w eksporcie samodzielnym: przez API `nexus-agent`) |
-| `sesje-cli/<claude_session_id>.tar.zst` | ostatnia migawka każdej sesji CLI z `cli_store` (rozmowy incognito nie mają migawek) |
+| `sesje-agenta/<sdk_session_id>.tar.zst` | ostatnia migawka każdej sesji Agent SDK z `agent_session_store` (rozmowy incognito nie mają migawek) |
 | `preferencje.json` | preferencje |
 | `zgody.json` | zgody z historią stanów |
 | `dziennik-dostepu.csv` | dziennik dostępu z 12 miesięcy |
@@ -714,12 +714,12 @@ Utrata Premium (zdarzenie `billing.entitlements.changed`: `previous.plan=premium
 
 | Dzień | Stan najemcy | Co działa | Co memory robi |
 |---|---|---|---|
-| 0 | `retained` | `/status`, lista i odczyt elementów, preferencji, zgód, dziennika, sesji CLI i migawek; eksport; usuwanie (trasy „R” w tabeli 3.2) | zgody → `suspended` (`memory.grant.suspended`); zatrzymanie indeksowania; ostatnia migawka każdej sesji CLI jest w `cli_store`; `memory.tenant.retained` → powiadomienie r07 (e-mail i centrum powiadomień) z terminem usunięcia i odnośnikiem eksportu; `last_notice_day=0` |
-| 0–90 | `retained` | jak wyżej; `/search`, `/context`, zapis → 402, `/grants/authorize` → `deny` (`premium_ended`); nowe migawki sesji CLI nie powstają (przebiegi odrzucane 402 przez `nexus-agent`, `solutions/13-r13.md` rozdz. 9.4) | brak przetwarzania semantycznego; dane bez zmian |
+| 0 | `retained` | `/status`, lista i odczyt elementów, preferencji, zgód, dziennika, sesji Agent SDK i migawek; eksport; usuwanie (trasy „R” w tabeli 3.2) | zgody → `suspended` (`memory.grant.suspended`); zatrzymanie indeksowania; ostatnia migawka każdej sesji Agent SDK jest w `agent_session_store`; `memory.tenant.retained` → powiadomienie r07 (e-mail i centrum powiadomień) z terminem usunięcia i odnośnikiem eksportu; `last_notice_day=0` |
+| 0–90 | `retained` | jak wyżej; `/search`, `/context`, zapis → 402, `/grants/authorize` → `deny` (`premium_ended`); nowe migawki sesji Agent SDK nie powstają (przebiegi odrzucane 402 przez `nexus-agent`, `solutions/13-r13.md` rozdz. 9.4) | brak przetwarzania semantycznego; dane bez zmian |
 | 60 | `retained` | jak wyżej | `memory.tenant.purge_scheduled` z `days_left=30` → przypomnienie r07 (30 dni do usunięcia); `last_notice_day=60` |
 | 76 | `retained` | jak wyżej | `memory.tenant.purge_scheduled` z `days_left=14` → przypomnienie r07; `last_notice_day=76` |
 | 89 | `retained` | jak wyżej | `memory.tenant.purge_scheduled` z `days_left=1` → przypomnienie r07; `last_notice_day=89` |
-| 90 | `purged` | `/status` (stan `purged`) | usunięcie tą samą funkcją co usunięcie konta, w zakresie danych usługi: kolekcja Qdrant, elementy, źródła, preferencje, zapisy sesji CLI z migawkami, eksporty; zgody → `revoked` (`premium_retention_expired`); `tenant.purged` w `audit_log`; zdarzenie `memory.tenant.purged` → r07 (potwierdzenie usunięcia); dziennik dostępu zostaje do końca 12 miesięcy |
+| 90 | `purged` | `/status` (stan `purged`) | usunięcie tą samą funkcją co usunięcie konta, w zakresie danych usługi: kolekcja Qdrant, elementy, źródła, preferencje, zapisy sesji Agent SDK z migawkami, eksporty; zgody → `revoked` (`premium_retention_expired`); `tenant.purged` w `audit_log`; zdarzenie `memory.tenant.purged` → r07 (potwierdzenie usunięcia); dziennik dostępu zostaje do końca 12 miesięcy |
 | powrót przed 90. dniem | `active` | wszystko | zgody `suspended` → `active` z powiadomieniem; indeksowanie wznawia się od kursorów |
 | powrót po 90. dniu | `active` (nowy) | wszystko | pusta pamięć |
 
@@ -741,15 +741,15 @@ Uzgodnione z `architektura-search.md` (krok `search.15`, D-10 tego dokumentu):
 
 ### 9.10 Styk z r10 (migracja istniejącej wiedzy i rozmów)
 
-| Grupa klientów Nexus AI | Wiedza (`research_*`, `nexus_documents`) | Rozmowy i sesje CLI |
+| Grupa klientów Nexus AI | Wiedza (`research_*`, `nexus_documents`) | Rozmowy i sesje Agent SDK |
 |---|---|---|
-| plan płatny odwzorowany na Premium (r14) | pełna migracja (`memory.15`) w oknie przełączenia | rozmowy → `nexus-agent`; zapisy sesji CLI zostają w `nexus-agent`, migawka `migration` w `cli_store` (`memory.15` w ramach `agent-nexus.22`); elementy `conversation` budowane po migracji |
+| plan płatny odwzorowany na Premium (r14) | pełna migracja (`memory.15`) w oknie przełączenia | rozmowy → `nexus-agent`; zapisy sesji Agent SDK zostają w `nexus-agent`, migawka `migration` w `agent_session_store` (`memory.15` w ramach `agent-nexus.22`); elementy `conversation` budowane po migracji |
 | bez planu Premium po przełączeniu | migracja do najemcy w stanie `retained` z dniem 0 = dzień przełączenia (90 dni na eksport albo zakup Premium; powiadomienia w dniach 0, 60, 76, 89, usunięcie w dniu 90) | jak obok, stan `retained`; rozmowy tylko do odczytu i eksportu (`architektura-agent-nexus.md`) |
 | konto próbne (gość) | bez migracji (dane konta próbnego znikają po 2 dniach — `usuwanie_konta.py`) | bez migracji |
 | rozmowy incognito | bez migracji | bez migracji |
 | administrator instalacji (`ADMIN_OWNER`) | pełna migracja do konta właściciela w Nexus Home | pełna migracja |
 
-Wymagania memory wobec r10: identyfikatory kont Nexus AI odwzorowane na `sub` Nexus Home przed `memory.15`; pliki zaindeksowane przeniesione do Cloud przed odtworzeniem `cloud_path`; odwzorowanie `conversation_id` → `claude_session_id` z `agent-nexus.22` przed budową migawek `migration`; kolekcja `nexus_documents` tylko do odczytu w oknie migracji; po akceptacji migracji wygaszenie `nexus_documents` i tras `/api/research/kolekcje*`, `/zrodla*`, `/notatki*`, `/szukaj`.
+Wymagania memory wobec r10: identyfikatory kont Nexus AI odwzorowane na `sub` Nexus Home przed `memory.15`; pliki zaindeksowane przeniesione do Cloud przed odtworzeniem `cloud_path`; odwzorowanie `conversation_id` → `sdk_session_id` z `agent-nexus.22` przed budową migawek `migration`; kolekcja `nexus_documents` tylko do odczytu w oknie migracji; po akceptacji migracji wygaszenie `nexus_documents` i tras `/api/research/kolekcje*`, `/zrodla*`, `/notatki*`, `/szukaj`.
 
 ### 9.11 Kryteria akceptacji tematu
 
@@ -757,17 +757,17 @@ Wymagania memory wobec r10: identyfikatory kont Nexus AI odwzorowane na `sub` Ne
 |---|---|
 | izolacja między użytkownikami i przestrzeniami | `tests/isolation` (`memory.04`, `memory.05`, `memory.17`) i `testy-kontraktowe/izolacja` (`solutions/13-r13.md`) zielone na przedsionku |
 | cofnięcie zgody | test (a)–(g) z `memory.08` zielony |
-| sesje CLI | `tests/cli_sessions` (`memory.09`) i test wspólny z `agent-nexus.25`: odtworzenie zapisu z migawki bajtowo zgodne, 0 migawek dla rozmów incognito |
+| sesje Agent SDK | `tests/agent_sessions` (`memory.09`) i test wspólny z `agent-nexus.25`: odtworzenie zapisu z migawki bajtowo zgodne, 0 migawek dla rozmów incognito |
 | kompletność dziennika | test zgodności decyzji i raportów z `memory.13`; test `search.15` (liczba wpisów = liczba żądań) |
 | brak pamięci w Free | test: token `nexus_plan=free` na każdej trasie „P” → 402; brak kolekcji Qdrant dla konta Free; test `search.15` „Free bez sieci” |
 | utrata Premium | test z przesuniętym zegarem z `memory.11` (powiadomienia w dniach 0, 60, 76 i 89, usunięcie w dniu 90) |
-| eksport i usunięcie konta | testy `memory.10`; test E2E `nexus-home/e2e/usuniecie-konta.spec.ts` (procedura `nexus-identity`; po potwierdzeniu 0 wierszy konta w tabelach schematu `memory`, brak kolekcji Qdrant i katalogu `cli_store` konta) i `eksport.spec.ts` (`solutions/13-r13.md`) z częścią memory |
+| eksport i usunięcie konta | testy `memory.10`; test E2E `nexus-home/e2e/usuniecie-konta.spec.ts` (procedura `nexus-identity`; po potwierdzeniu 0 wierszy konta w tabelach schematu `memory`, brak kolekcji Qdrant i katalogu `agent_session_store` konta) i `eksport.spec.ts` (`solutions/13-r13.md`) z częścią memory |
 
 ### 9.12 Ustalenia z innymi dokumentami
 
 | Nr | Sprawa | Ustalenie | Dokument powiązany |
 |---|---|---|---|
-| 1 | Przechowywanie sesji CLI | zapis bieżący lokalnie w `nexus-agent`, migawka `tar.zst` po każdej turze do Memory (`POST …/cli-sessions/{id}/snapshots`), odtworzenie z migawki przy braku pliku, cofnięcie rozmowy do migawki; bez dzierżawy; rozmowy incognito bez migawek (D-12) | `architektura-agent-nexus.md` rozdz. 3.2 kroki 5 i 8, D13 |
+| 1 | Przechowywanie sesji Agent SDK | zapis bieżący lokalnie w `nexus-agent`, migawka `tar.zst` po każdej turze do Memory (`POST …/agent-sessions/{id}/snapshots`), odtworzenie z migawki przy braku pliku, cofnięcie rozmowy do migawki; bez dzierżawy; rozmowy incognito bez migawek (D-12) | `architektura-agent-nexus.md` rozdz. 3.2 kroki 5 i 8, D13 |
 | 2 | Wydawca tokenów delegowanych i sekwencja startu | wydawca `nexus-identity` na żądanie `nexus-agent` (wymiana RFC 8693, `act.sub` = `nexus-agent-service`), decyzja w Memory (`POST /api/memory/v1/internal/grants/authorize`); `/grants/check` w kroku 1a przed przyjęciem przebiegu; `/context` składa wyłącznie pamięć, obiekty aplikacji pobierają konektory (D-06, D-26, D-29) | `architektura-nexus.md` rozdz. 10.3; `architektura-tozsamosc.md` (Z-G1) |
 | 3 | Nazwy narzędzi | `index_documents`, `search_documents`, `knowledge_save`, `knowledge_notes`, `knowledge_read` — 5 narzędzi, nazwy i schematy wejścia bez zmian (D-19) | `architektura-agent-nexus.md` rozdz. 6 |
 | 4 | Punkt wejścia pakietu narzędzi | `nexus_agent.tools` | `architektura-agent-nexus.md` D2, D28 |
@@ -783,7 +783,7 @@ Zgłoszenia do innych dokumentów (kroki po drugiej stronie):
 
 | Id | Adresat | Krok adresata | Treść zmiany | Kryterium maszynowe | Nakład (od, do ich planów) |
 |---|---|---|---|---|---|
-| Z-A1 | `architektura-agent-nexus.md` `agent-nexus` | `.25`, `.22` | migawki: (1) `claude_session_id` nadawany przez `nexus-agent`; (2) trasa `POST /api/agent/v1/conversations/{id}/restore {snapshot_id}` wysyłająca najpierw migawkę `before_restore`, potem pobierająca wskazaną migawkę; (3) w `.22` odwzorowanie `conversation_id` → `claude_session_id` dla `memory.15` | test: `restore` → następny przebieg wznawia z wybranej migawki (SHA-256 równy); usunięcie pliku lokalnego → odtworzenie z migawki | 0 (w zakresie `.25`) |
+| Z-A1 | `architektura-agent-nexus.md` `agent-nexus` | `.25`, `.22` | migawki: (1) `sdk_session_id` nadawany przez `nexus-agent`; (2) trasa `POST /api/agent/v1/conversations/{id}/restore {snapshot_id}` wysyłająca najpierw migawkę `before_restore`, potem pobierająca wskazaną migawkę; (3) w `.22` odwzorowanie `conversation_id` → `sdk_session_id` dla `memory.15` | test: `restore` → następny przebieg wznawia z wybranej migawki (SHA-256 równy); usunięcie pliku lokalnego → odtworzenie z migawki | 0 (w zakresie `.25`) |
 | Z-A2 | `architektura-agent-nexus.md` `agent-nexus` | `.06`, `.16` | `/grants/check` w kroku 1a (przyjęte w `architektura-agent-nexus.md` rozdz. 3.2) | E2E: punkt `mail.compose.draft_assist` bez zgody `.write` → 403 `wymagana-zgoda` z polem `consent`; atrapa Memory liczy 1 wywołanie `/grants/check` na przyjęcie przebiegu | 0 |
 | Z-A3 | `architektura-agent-nexus.md` `agent-nexus` | `.13` | konektory z wymianą w `nexus-identity` (decyzja `/grants/authorize`), raporty `POST /api/memory/v1/internal/access-log` | test `memory.13`: liczba decyzji `allow` = liczba raportów dla `run_id` | 0 |
 | Z-A4 | `architektura-agent-nexus.md` `agent-nexus` | `.12` | rejestr ładuje `nexus_memory_agent_tools` punktem wejścia `nexus_agent.tools`, 5 narzędzi o nazwach bez zmian; `ToolContext` niesie token `aud=nexus-memory` przebiegu i flagę `incognito` | `GET /api/agent/v1/tools` zawiera 5 nazw z pakietu `memory` | 0 |
@@ -794,7 +794,7 @@ Zgłoszenia do innych dokumentów (kroki po drugiej stronie):
 | Z-V1 | `architektura-audio.md` `audio` | `audio.13`, U6, D-A8, model danych `audio` | głos domyślny użytkownika czytany z ustawień aplikacji `ai` w Nexus Home (`GET /api/home/v1/internal/accounts/{sub}/apps/ai/settings`, `architektura-ai.md` D-ai-12), nie z `memory.preferences`; zależność `audio.13` od `memory.15` zastąpiona zależnością od `architektura-ai.md` `ai.16` (migracja `glos` do Nexus Home) i od `home` (ustawienia aplikacji, `architektura-home.md` krok 5); tabela `legacy_ids` adresowana do `architektura-ai.md` `ai.16`; kryterium E2E `glos.spec.ts`: „odpowiedź czytana głosem z ustawień aplikacji `ai` w Nexus Home” | test: zmiana głosu w ustawieniach Nexus Home → następne `POST /api/audio/v1/speech` z nowym `voice` (zgodnie z `architektura-ai.md` `glos.spec.ts` / ustawienia); `rg -c 'memory.preferences' nexus-audio/` = 0 | 0,5 |
 | Z-I1 | `architektura-ai.md` `ai` | — | potwierdzenie: D-ai-12 i W-07 przyjęte bez zmian; typy `context_refs` `memory` w postaci `architektura-agent-nexus.md` `{app:"memory", type:"project"\|"item", id}` | brak nowego kryterium | 0 |
 | Z-B1 | `solutions/13-r13.md` | rozdz. 5 pkt 2 | tabela kodów: 403 `wymagana-zgoda` (brak zgody oraz zgoda cofnięta po wydaniu tokenu), 422 `walidacja` z `grant_not_available` | test kontraktowy kodów obejmuje trzy przypadki | 0 |
-| Z-B2 | `solutions/13-r13.md` | rozdz. 7.3, 9.5 | katalog działań `memory` rozszerzony o `memory.project_deleted`, `memory.bulk_deleted`, `memory.space_deleted`, `account.purged`, `cli_session.snapshot_restored`, `export.prepared`; tabela 9.4 wiersz `memory`: „zapisy sesji CLI z migawkami” obejmuje `cli_store`; w kroku 4 elementy autora w przestrzeniach wspólnych przechodzą na właściciela przestrzeni | `sprawdz-rejestr.py` zna działania `memory` | 0 |
+| Z-B2 | `solutions/13-r13.md` | rozdz. 7.3, 9.5 | katalog działań `memory` rozszerzony o `memory.project_deleted`, `memory.bulk_deleted`, `memory.space_deleted`, `account.purged`, `agent_session.snapshot_restored`, `export.prepared`; tabela 9.4 wiersz `memory`: „zapisy sesji Agent SDK z migawkami” obejmuje `agent_session_store`; w kroku 4 elementy autora w przestrzeniach wspólnych przechodzą na właściciela przestrzeni | `sprawdz-rejestr.py` zna działania `memory` | 0 |
 | Z-B3 | `solutions/13-r13.md` / `platforma` | r13.03 | bez zmian względem wersji 2 (`app.space_ids`, lista cofnięć w `nexus-security`) | test biblioteki: token z cofniętym `grant_id` → 403 `wymagana-zgoda`; brak Valkey → 503 | 1 |
 
 ## 10. Bezpieczeństwo i dane osobowe — wymagania `solutions/13-r13.md` dla składnika
@@ -820,7 +820,7 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 
 | Składnik | Dane | Okres | Mechanizm / podstawa |
 |---|---|---|---|
-| `memory` | elementy pamięci, osadzenia, sesje CLI (`claude-profil`) | do usunięcia przez użytkownika; po utracie Premium 90 dni tylko do odczytu i eksportu (stan `retained`), potem usunięcie; powiadomienia w dniu 0, 60, 76 i 89 (`solutions/13-r13.md` rozdz. 9.4, D-14) | `memory.11` |
+| `memory` | elementy pamięci, osadzenia, migawki sesji Agent SDK | do usunięcia przez użytkownika; po utracie Premium 90 dni tylko do odczytu i eksportu (stan `retained`), potem usunięcie; powiadomienia w dniu 0, 60, 76 i 89 (`solutions/13-r13.md` rozdz. 9.4, D-14) | `memory.11` |
 | `memory` | dziennik dostępu agenta | 12 miesięcy (nowe) | rozliczalność |
 
 ### 10.4 Utrata Premium — jedna oś czasu dla wszystkich usług Premium (`solutions/13-r13.md` rozdz. 9.4)
@@ -838,7 +838,7 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 
 | Składnik | Odbiorca usunięcia | usuwa (konsument `identity.account.deleted`) | `stop-runs` | Część eksportu (zawartość, formaty) | Trasa użytkownika w opracowaniu (zostaje) | Potwierdzenie informacyjne |
 |---|---|---|---|---|---|---|
-| `memory` | faza 1 | najemca, kolekcja Qdrant, elementy, źródła, preferencje, zgody, dziennik dostępu, zapisy sesji CLI z migawkami, eksporty; potwierdzenie `receipts/memory` | — | paczka z rozdz. 9.7 bez osadzeń (ZIP, `parts/memory`) | `POST /api/memory/v1/exports`, `POST /api/memory/v1/deletions` (rozdz. 3.2) | — |
+| `memory` | faza 1 | najemca, kolekcja Qdrant, elementy, źródła, preferencje, zgody, dziennik dostępu, zapisy sesji Agent SDK z migawkami, eksporty; potwierdzenie `receipts/memory` | — | paczka z rozdz. 9.7 bez osadzeń (ZIP, `parts/memory`) | `POST /api/memory/v1/exports`, `POST /api/memory/v1/deletions` (rozdz. 3.2) | — |
 
 ### 10.6 Obowiązek informacyjny o dostawcy modelu w Premium (`solutions/13-r13.md` rozdz. 12)
 
@@ -881,7 +881,7 @@ Wymagania z opracowania r12 (`solutions/12-r12.md`), odfiltrowane do wierszy dot
 | Składnik | Proces → port | Metryki własne z opracowania (zachowane) | Dopisane przez standard r12 | Zmiana w opracowaniu |
 |---|---|---|---|---|
 | `memory` | API → 9391 | `context_build_duration_seconds{source_app}`, `context_chars{block_type}`, `search_duration_seconds{scope}`, `grants_active{app,mode}`, `access_total{operation,result,app}`, `tenants{state}`, `qdrant_collections` | zestaw API | — |
-| `memory` | worker `danaco-nexus-memory-worker` → 9393 | `index_queue_lag_seconds{app}`, `index_chunks_total{kind,result}`, `embedding_duration_seconds`, `revocation_purge_duration_seconds{app}`, `cli_store_bytes` | zestaw worker (`jobs_total{kind}` dla `index`, `purge`, `export`, `lifecycle`; `last_success_timestamp_seconds{kind}`), zestaw zdarzenia (konsument zdarzeń aplikacji Free i `identity.account.deleted`) | podział procesów w rozdz. 7 |
+| `memory` | worker `danaco-nexus-memory-worker` → 9393 | `index_queue_lag_seconds{app}`, `index_chunks_total{kind,result}`, `embedding_duration_seconds`, `revocation_purge_duration_seconds{app}`, `agent_session_store_bytes` | zestaw worker (`jobs_total{kind}` dla `index`, `purge`, `export`, `lifecycle`; `last_success_timestamp_seconds{kind}`), zestaw zdarzenia (konsument zdarzeń aplikacji Free i `identity.account.deleted`) | podział procesów w rozdz. 7 |
 
 ### 11.3 Metryki Agenta Nexus — jedna lista uzgodniona z `architektura-agent-nexus.md` rozdz. 14 (`solutions/12-r12.md` rozdz. 5.4)
 
@@ -919,8 +919,8 @@ Wymagania z opracowania r12 (`solutions/12-r12.md`), odfiltrowane do wierszy dot
 | D-09 | Odwołanie jawne z punktu rozszerzenia (`context_refs`) jest jednorazową zgodą na odczyt wskazanych obiektów; zakresy `.write` punktu wymagają zgody stałej | działanie użytkownika wskazuje obiekt jednoznacznie; bez tego każdy przycisk „Zapytaj Agenta” wymagałby osobnej zgody stałej; zapis ma skutki wobec danych, więc wymaga świadomej zgody | tak |
 | D-10 | `zaznaczenia.py` i `dopiski.py` nie przechodzą do memory, tylko do `nexus-agent` (stan przebiegu); prośba o zaznaczenie w części wycinania także do `studio` | to krótkotrwały stan trwającego przebiegu (pliki JSON z czasem 600 s, `Message.meta["w_locie"]`), nie pamięć; zgodne z `architektura-agent-nexus.md` (`agent.interactions`, `messages.delivery_state`) | tak |
 | D-11 | Memory ma własny proces roboczy (indeksowanie, eksport, czyszczenie) zamiast zadań `nexus-agent` | odstępstwo od `architektura-nexus.md` („zadania w tle wyłącznie jako zadania nexus-agent”): indeksowanie nie wywołuje modeli językowych ani programów serwera, a musi działać także w stanie `retained` (eksport, usuwanie), gdy przebiegi agenta są niedostępne | tak |
-| D-12 | Zapis bieżący sesji CLI prowadzi `nexus-agent` lokalnie (`architektura-agent-nexus.md` D13); Memory przechowuje migawki `tar.zst` po każdej turze (`turn_end`), przed cofnięciem (`before_restore`) i z migracji (`migration`), z deduplikacją po SHA-256, odtworzeniem przy braku pliku lokalnego i cofnięciem rozmowy; rozmowy incognito bez migawek. | brak wywołań Memory na ścieżce startu przebiegu (poza odtworzeniem po utracie pliku); równoległy zapis wyklucza blokada rozmowy w kolejce `nexus-agent`; migawki, eksport i usuwanie pozostają w jednym miejscu z resztą danych konta | tak |
-| D-13 | Migawki sesji CLI budowane od nowa (w kodzie nie istnieją); 20 ostatnich + dzienne z 30 dni; deduplikacja po SHA-256 | funkcja produktu (cofnięcie rozmowy do wcześniejszej tury, odtworzenie po uszkodzeniu zapisu); nie są kopią zapasową i podlegają usuwaniu jak pozostałe dane | tak |
+| D-12 | Zapis bieżący sesji Agent SDK prowadzi `nexus-agent` lokalnie (`architektura-agent-nexus.md` D13); Memory przechowuje migawki `tar.zst` po każdej turze (`turn_end`), przed cofnięciem (`before_restore`) i z migracji (`migration`), z deduplikacją po SHA-256, odtworzeniem przy braku pliku lokalnego i cofnięciem rozmowy; rozmowy incognito bez migawek. | brak wywołań Memory na ścieżce startu przebiegu (poza odtworzeniem po utracie pliku); równoległy zapis wyklucza blokada rozmowy w kolejce `nexus-agent`; migawki, eksport i usuwanie pozostają w jednym miejscu z resztą danych konta | tak |
+| D-13 | Migawki sesji Agent SDK budowane od nowa (w kodzie nie istnieją); 20 ostatnich + dzienne z 30 dni; deduplikacja po SHA-256 | funkcja produktu (cofnięcie rozmowy do wcześniejszej tury, odtworzenie po uszkodzeniu zapisu); nie są kopią zapasową i podlegają usuwaniu jak pozostałe dane | tak |
 | D-14 | Okres przechowania po utracie Premium: 90 dni; powiadomienia w dniach 0 (z odnośnikiem eksportu), 60, 76 i 89; usunięcie w dniu 90; ten sam okres dla klientów Nexus AI bez Premium po przełączeniu (r10). Oś zgodna z `solutions/13-r13.md` rozdz. 9.4 | czas na eksport i powrót bez utraty danych; jedna oś czasu dla wszystkich usług Premium (`solutions/13-r13.md` rozdz. 9.4); do akceptacji właściciela i r13 (dokumenty prawne) | tak, do dnia czyszczenia |
 | D-15 | W stanie `retained` działają odczyt, eksport i usuwanie, nie działa wyszukiwanie semantyczne ani kontekst | Free bez AI: wyszukiwanie semantyczne korzysta z modelu osadzeń; przeglądanie i eksport własnych danych nie są AI i są wymagane przez RODO (art. 15, 20) | tak |
 | D-16 | Dziennik dostępu: 12 miesięcy, zostaje po usunięciu pamięci do końca retencji, znika z kontem | rozliczalność (RODO art. 5 ust. 2) wobec użytkownika; zgodne z `solutions/13-r13.md` rozdz. 9 | tak |
@@ -936,5 +936,5 @@ Wymagania z opracowania r12 (`solutions/12-r12.md`), odfiltrowane do wierszy dot
 | D-26 | Agent woła `GET /api/memory/v1/context` (parametry w adresie, rozstrzygnięcie 15) przy starcie każdego przebiegu (`architektura-agent-nexus.md` rozdz. 3.2 krok 6a) z `memory_refs`; Memory składa wyłącznie bloki pamięci (budżet 12 000 znaków); obiekty aplikacji z `context_refs` i dalsze obiekty pobierają konektory `nexus-agent` tokenem delegowanym (krok 6b). | jedna droga odczytu danych aplikacji (konektory) zamiast dwóch; Memory nie potrzebuje tokenów do danych aplikacji na ścieżce przebiegu | tak |
 | D-27 | Ekstrakcja tekstu plików przesłanych wprost do pamięci przez `POST /api/search/v1/internal/extract`; memory nie ma własnego `extract.py` | propozycja `architektura-search.md` D-10 („jedna ekstrakcja w ekosystemie”), zgodna z rozdz. 9.9 | tak |
 | D-28 | Koperta zdarzeń według `architektura-nexus.md` rozdz. 10.4 (`id`, `type`, `data_version`, `source`, `subject`, `time`, `request_id`, `data`); `run_id` i `org_id` w `data` | jedna koperta ekosystemu (polecenie właściciela 2026-10-04) | tak |
-| D-29 | `GET /api/memory/v1/internal/grants/check` jest krokiem 1a przyjęcia przebiegu w `nexus-agent` i filtrem wyników `nexus-search`; ostatecznym punktem kontroli pozostaje decyzja `/grants/authorize` przy wymianie (zgoda może zostać cofnięta po przyjęciu). | brak zgody wykrywany przed zużyciem kredytów i uruchomieniem CLI; odpowiedź z pamięci podręcznej 60 s | tak |
+| D-29 | `GET /api/memory/v1/internal/grants/check` jest krokiem 1a przyjęcia przebiegu w `nexus-agent` i filtrem wyników `nexus-search`; ostatecznym punktem kontroli pozostaje decyzja `/grants/authorize` przy wymianie (zgoda może zostać cofnięta po przyjęciu). | brak zgody wykrywany przed zużyciem kredytów i wywołaniem Agent SDK; odpowiedź z pamięci podręcznej 60 s | tak |
 
