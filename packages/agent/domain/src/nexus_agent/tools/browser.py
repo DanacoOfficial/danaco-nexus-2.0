@@ -24,7 +24,7 @@ from PIL import Image
 from pydantic import Field
 
 from nexus_agent.creative.browser import BrowserError, browser
-from nexus_agent.research.web import check_url
+from nexus_agent.research.web_safety import check_url
 from nexus_agent.tools.base import (
     ToolContext,
     ToolError,

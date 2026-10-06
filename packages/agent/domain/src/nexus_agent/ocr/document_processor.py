@@ -53,6 +53,53 @@ class ProcessingCancelled(Exception):
     """Przetwarzanie przerwane na żądanie."""
 
 
+class _PageQueue:
+    """Strony zlecone do OCR: wyniki wracają w dowolnej kolejności, eksporterzy dostają je po kolei."""
+
+    def __init__(
+        self, sinks: list[PageSink], cancel: threading.Event, on_done: Callable[[int], None]
+    ) -> None:
+        self.pending: dict[Future[OcrPageResult], int] = {}
+        self.ready: dict[int, PageContent] = {}
+        self._sinks = sinks
+        self._cancel = cancel
+        self._on_done = on_done
+        self._next_page = 0
+        self._done = 0
+
+    def collect(self, block: bool) -> None:
+        """Zbiera zakończone zlecenia; z ``block`` czeka na pierwsze."""
+        if not self.pending:
+            return
+        finished, _ = wait(list(self.pending), timeout=None if block else 0, return_when=FIRST_COMPLETED)
+        for future in finished:
+            index = self.pending.pop(future)
+            try:
+                page_result = future.result()
+            except ProcessingCancelled:
+                raise
+            except Exception as error:
+                raise RuntimeError(f"Strona {index + 1}: {error}") from error
+            self.ready[index] = PageContent(index, ocr=page_result)
+            self._done += 1
+            self._on_done(self._done)
+
+    def flush(self) -> None:
+        """Przekazuje eksporterom kolejne gotowe strony bez luk."""
+        while self._next_page in self.ready:
+            content = self.ready.pop(self._next_page)
+            for sink in self._sinks:
+                sink.add_page(content)
+            self._next_page += 1
+
+    def drain(self) -> None:
+        """Czeka na jedną stronę, przekazuje gotowe i reaguje na anulowanie."""
+        self.collect(block=True)
+        self.flush()
+        if self._cancel.is_set():
+            raise ProcessingCancelled
+
+
 class DocumentProcessor:
     """Wykonuje pełny proces OCR jednego dokumentu."""
 
@@ -188,62 +235,29 @@ class DocumentProcessor:
         on_done: Callable[[int], None],
     ) -> None:
         """Renderuje strony, zleca OCR i przekazuje wyniki eksporterom w kolejności."""
-        pending: dict[Future[OcrPageResult], int] = {}
-        ready: dict[int, PageContent] = {}
-        next_page = 0
-        done = 0
-
-        def collect(block: bool) -> None:
-            nonlocal done
-            if not pending:
-                return
-            finished, _ = wait(list(pending), timeout=None if block else 0, return_when=FIRST_COMPLETED)
-            for future in finished:
-                index = pending.pop(future)
-                try:
-                    page_result = future.result()
-                except ProcessingCancelled:
-                    raise
-                except Exception as error:
-                    raise RuntimeError(f"Strona {index + 1}: {error}") from error
-                ready[index] = PageContent(index, ocr=page_result)
-                done += 1
-                on_done(done)
-
-        def flush() -> None:
-            nonlocal next_page
-            while next_page in ready:
-                content = ready.pop(next_page)
-                for sink in sinks:
-                    sink.add_page(content)
-                next_page += 1
-
+        queue = _PageQueue(sinks, cancel, on_done)
         try:
             for analysis in analyses:
                 if cancel.is_set():
                     raise ProcessingCancelled
                 if not analysis.needs_ocr:
-                    ready[analysis.index] = PageContent(analysis.index, existing_text=analysis.existing_text)
-                    flush()
+                    queue.ready[analysis.index] = PageContent(
+                        analysis.index, existing_text=analysis.existing_text
+                    )
+                    queue.flush()
                     continue
-                while len(pending) >= self._window:
-                    collect(block=True)
-                    flush()
-                    if cancel.is_set():
-                        raise ProcessingCancelled
+                while len(queue.pending) >= self._window:
+                    queue.drain()
                 dpi = self._render_dpi(analysis.index, image_dpis)
                 image = render_page_gray(pdf, analysis.index, dpi)  # type: ignore[arg-type]
                 future = self._executor.submit(self._ocr_page, analysis.index, image, dpi, cancel)
-                pending[future] = analysis.index
-                collect(block=False)
-                flush()
-            while pending:
-                collect(block=True)
-                flush()
-                if cancel.is_set():
-                    raise ProcessingCancelled
+                queue.pending[future] = analysis.index
+                queue.collect(block=False)
+                queue.flush()
+            while queue.pending:
+                queue.drain()
         except BaseException:
-            for future in pending:
+            for future in queue.pending:
                 future.cancel()
             raise
 

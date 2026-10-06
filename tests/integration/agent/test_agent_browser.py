@@ -46,7 +46,7 @@ def test_browser_description_says_when_to_use_it() -> None:
     ["http://127.0.0.1:8930/", "http://localhost/", "http://192.168.0.5/", "file:///etc/passwd"],
 )
 def test_internal_network_addresses_are_refused(address: str) -> None:
-    from nexus_agent.research.web import check_url
+    from nexus_agent.research.web_safety import check_url
 
     with pytest.raises(Exception):  # noqa: B017 - rodzaj wyjątku zależy od powodu odrzucenia
         check_url(address)

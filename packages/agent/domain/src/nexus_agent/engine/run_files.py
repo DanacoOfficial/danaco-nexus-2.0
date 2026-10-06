@@ -201,7 +201,7 @@ def subagent_context() -> str:
     """
     from nexus_agent.programs import catalog as program_catalog
 
-    areas = program_catalog.knowledge_for_instructions()
+    areas = machine_catalog.knowledge_for_instructions()
     if not areas:
         return ""
     output = {"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": areas}}

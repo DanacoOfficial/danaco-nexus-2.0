@@ -70,7 +70,7 @@ def check_realesrgan(settings: Settings) -> Check:
     """Real-ESRGAN: plik wykonywalny, modele i test na obrazie 16×16 (Vulkan na CPU)."""
     from PIL import Image
 
-    from nexus_agent.tools.photo_tools import _lavapipe_icd
+    from nexus_agent.tools.image_upscale import _lavapipe_icd
 
     root = settings.realesrgan_dir
     executable = root / "realesrgan-ncnn-vulkan"

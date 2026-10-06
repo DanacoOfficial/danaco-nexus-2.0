@@ -17,6 +17,7 @@ import pytest
 from nexus_agent.engine import cli_constants, run_files
 from nexus_agent.engine.code_workspaces import PROJECT_DIRECTORY_VARIABLE
 from nexus_agent.programs import catalog as program_catalog
+from nexus_agent.programs import machine_catalog
 from nexus_agent.tools import environment_input, registry
 from nexus_agent.tools.base import ToolContext, ToolError
 from PIL import Image
@@ -399,7 +400,7 @@ def machine_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (skills / "maszyna-linux" / "SKILL.md").write_text(
         "---\nname: maszyna-linux\n---\n# Linux: start, pobierz\n"
     )
-    monkeypatch.setattr(program_catalog, "MACHINE", file)
+    monkeypatch.setattr(machine_catalog, "MACHINE", file)
     monkeypatch.setattr(program_catalog, "SKILLS", skills)
     return file
 
@@ -463,15 +464,15 @@ def test_machine_list_without_admin_notes(harness: ToolHarness, service: Service
 def test_missing_machines_list(
     harness: ToolHarness, service: ServicesStub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(program_catalog, "MACHINE", tmp_path / "nie-ma.json")
+    monkeypatch.setattr(machine_catalog, "MACHINE", tmp_path / "nie-ma.json")
     assert program_catalog.machine_for_instructions() == ""
     with pytest.raises(ToolError, match="Nie ma instrukcji maszyny"):
         _call(_fresh(harness, service), operation="instrukcja", zone="linux")
 
 
-@pytest.mark.skipif(not program_catalog.MACHINE.is_file(), reason="wykaz maszyn tylko na serwerze")
+@pytest.mark.skipif(not machine_catalog.MACHINE.is_file(), reason="wykaz maszyn tylko na serwerze")
 def test_server_machines_list() -> None:
-    text = program_catalog.knowledge_for_instructions()
+    text = machine_catalog.knowledge_for_instructions()
     for zone in ("windows", "android", "linux"):
         assert f"- {zone} — " in text
     assert len(text) * 2 < cli_constants.MCP_DESCRIPTION_LIMIT

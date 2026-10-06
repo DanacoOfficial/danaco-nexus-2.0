@@ -19,7 +19,7 @@ from sqlalchemy import func, select
 from nexus_agent.config import Settings
 from nexus_agent.db import ADMIN_OWNER, Database, utcnow
 from nexus_agent.db.research_models import KnowledgeCollection, KnowledgeNote, KnowledgeSource
-from nexus_agent.research.web import extract_html, normalize_text
+from nexus_agent.research.web_extract import extract_html, normalize_text
 
 logger = logging.getLogger(__name__)
 

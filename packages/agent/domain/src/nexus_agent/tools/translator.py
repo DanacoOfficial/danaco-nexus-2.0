@@ -6,8 +6,8 @@ from pathlib import Path
 
 from pydantic import Field
 
-from nexus_agent.creative import translation
-from nexus_agent.creative.translation import STYLES, ClaudeTranslator, Translate, TranslationError
+from nexus_agent.creative import translation, translation_engine
+from nexus_agent.creative.translation_engine import STYLES, ClaudeTranslator, Translate, TranslationError
 from nexus_agent.tools.base import OutputFile, ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus_agent.tools.common import with_suffix
 
@@ -49,15 +49,15 @@ ocr_documents. Wynik to nowy plik w tym samym formacie.""",
 def translate_document(ctx: ToolContext, args: TranslateDocumentInput) -> ToolResult:
     file = ctx.file(args.file_id)
     try:
-        target_code = translation.check_language(args.target_language)
-        translation.check_language(args.source_language, allow_auto=True)
+        target_code = translation_engine.check_language(args.target_language)
+        translation_engine.check_language(args.source_language, allow_auto=True)
         translator = tlumaczenie_factory(ctx, args)
         target = ctx.output_path(with_suffix(file.name, file.suffix, f"_{target_code}"))
-        ctx.progress(f"Tłumaczenie {file.name} na: {translation.language_name(target_code)}")
+        ctx.progress(f"Tłumaczenie {file.name} na: {translation_engine.language_name(target_code)}")
         count = translation.translate_document(file.path, target, translator)
     except TranslationError as error:
         raise ToolError(str(error)) from error
-    language = translation.language_name(target_code)
+    language = translation_engine.language_name(target_code)
     return ToolResult(
         {"output": target.name, "segments": count, "target_language": target_code},
         f"Przetłumaczono {file.name} na: {language} ({count} fragmentów)",

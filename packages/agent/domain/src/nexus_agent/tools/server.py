@@ -108,7 +108,7 @@ class ToolServer:
         programów dziedziny daje dopiero ``server_programs``, szczegóły maszyny ``srodowisko``
         z operacją ``wykaz``. Powstaje przy starcie procesu, czyli dla każdego zadania od nowa.
         """
-        return program_catalog.knowledge_for_instructions()
+        return machine_catalog.knowledge_for_instructions()
 
     async def list_tools(self, _ctx: Any, _params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(

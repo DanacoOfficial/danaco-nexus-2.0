@@ -8,6 +8,7 @@ wskazuje wyszukiwarce cudzy adres jako prawdziwy.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 from nexus_agent.programs.paths import program_directory
@@ -52,76 +53,89 @@ CANONICAL_ADDRESS = re.compile(
 PATH_IN_SCRIPT = re.compile(r"""["'`]/[a-z][a-z0-9/_-]{2,60}["'`]""")
 
 
-def _site_notes(source: Path) -> list[str]:
-    """Co w gotowej witrynie zaskoczy użytkownika po wstawieniu jej do szkicu."""
+def _texts(source: Path, pattern: str) -> Iterator[str]:
+    """Treści plików witryny pasujących do wzorca; pliki nieczytelne są pomijane."""
+    for file in source.rglob(pattern):
+        try:
+            yield file.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+
+
+def _host(address: str) -> str:
+    return address.split("/", 3)[2] if address.count("/") >= 2 else address
+
+
+def _cdn_notes(source: Path) -> list[str]:
+    """Odwołania do zasobów z sieci (CDN) i kroje wczytywane z serwerów Google."""
     from_network = 0
     servers: dict[str, int] = {}
-    for file in source.rglob("*.html"):
-        try:
-            content = file.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
-            continue
+    for content in _texts(source, "*.html"):
         for address in _resource_addresses(content):
             from_network += 1
-            server = address.split("/", 3)[2] if address.count("/") >= 2 else address
+            server = _host(address)
             servers[server] = servers.get(server, 0) + 1
-    notes: list[str] = []
-    if from_network:
-        # Sama liczba nie mówi, co pobrać. Nazwy serwerów mówią: z „fonts.googleapis.com”
-        # bierze się kroje, z „cdn.jsdelivr.net” biblioteki — i wiadomo, czego szukać.
-        most_common = sorted(servers.items(), key=lambda position: -position[1])[:5]
-        list_ = ", ".join(f"{server} ({ile})" for server, ile in most_common)
+    if not from_network:
+        return []
+    # Sama liczba nie mówi, co pobrać. Nazwy serwerów mówią: z „fonts.googleapis.com”
+    # bierze się kroje, z „cdn.jsdelivr.net” biblioteki — i wiadomo, czego szukać.
+    most_common = sorted(servers.items(), key=lambda position: -position[1])[:5]
+    list_ = ", ".join(f"{server} ({count})" for server, count in most_common)
+    notes = [
+        f"Witryna ma {from_network} odwołań do zasobów z sieci (CDN): {list_}. Bez internetu "
+        "część wyglądu nie wstanie, a odwiedzający łączy się z cudzym serwerem — pobierz "
+        "te pliki do strony (site_import_file) i podmień odwołania na własne."
+    ]
+    if any(server.endswith(("googleapis.com", "gstatic.com")) for server in servers):
+        # Kroje z Google to nie tylko wygląd: każde wejście na stronę wysyła adres IP
+        # odwiedzającego do Google, a serwer ma te same rodziny u siebie.
         notes.append(
-            f"Witryna ma {from_network} odwołań do zasobów z sieci (CDN): {list_}. Bez internetu "
-            "część wyglądu nie wstanie, a odwiedzający łączy się z cudzym serwerem — pobierz "
-            "te pliki do strony (site_import_file) i podmień odwołania na własne."
-        )
-        if any(server.endswith(("googleapis.com", "gstatic.com")) for server in servers):
-            # Kroje z Google to nie tylko wygląd: każde wejście na stronę wysyła adres IP
-            # odwiedzającego do Google, a serwer ma te same rodziny u siebie.
-            notes.append(
-                "Kroje wczytują się z serwerów Google — każde wejście na stronę wysyła tam "
-                "adres IP odwiedzającego, co przy stronie firmowej trzeba wpisać do "
-                "informacji o przetwarzaniu. Przenieś je na serwer: te same rodziny leżą "
-                f"w repozytorium krojów serwera ({program_directory('kroje')}, {program_directory('web')}): "
-                "run_program z parametrem strona, podzbiór z polskimi znakami wycina pyftsubset "
-                "wprost do strona/, tam też poprawiasz regułę @font-face i odwołania."
-            )
-    canonical: dict[str, int] = {}
-    for file in source.rglob("*.html"):
-        try:
-            content = file.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
-            continue
-        for match in CANONICAL_ADDRESS.finditer(content):
-            address = match.group(1) or match.group(2)
-            host = address.split("/", 3)[2] if address.count("/") >= 2 else address
-            canonical[host] = canonical.get(host, 0) + 1
-    if canonical:
-        list_ = ", ".join(f"{host} ({ile})" for host, ile in sorted(canonical.items()))
-        notes.append(
-            f"Podstrony wskazują cudzy adres jako własny (canonical / og:url): {list_}. "
-            "Zostawione mówi wyszukiwarce, że strona użytkownika jest kopią tamtej — trzeba "
-            "podmienić te adresy na adres strony użytkownika albo je usunąć (site_write_file)."
-        )
-    in_script = 0
-    for file in source.rglob("*.js"):
-        try:
-            content = file.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
-            continue
-        in_script += len(PATH_IN_SCRIPT.findall(content))
-    if in_script:
-        # Ścieżek w kodzie nie przepisujemy: w JavaScripcie „/panel” bywa adresem strony,
-        # bywa kluczem, bywa fragmentem tekstu — automat pomyliłby je ze sobą.
-        notes.append(
-            f"W skryptach witryny jest {in_script} adresów liczonych od korzenia domeny "
-            "(np. przekierowanie na „/login”). Ścieżek w kodzie nie przepisujemy — strona "
-            "stoi pod „/s/<adres>/”, więc takie przejście trafi w pustkę. Sprawdź je zrzutem "
-            "strony (run_program z parametrem strona, chrome --screenshot) i popraw ręcznie "
-            "site_write_file."
+            "Kroje wczytują się z serwerów Google — każde wejście na stronę wysyła tam "
+            "adres IP odwiedzającego, co przy stronie firmowej trzeba wpisać do "
+            "informacji o przetwarzaniu. Przenieś je na serwer: te same rodziny leżą "
+            f"w repozytorium krojów serwera ({program_directory('kroje')}, {program_directory('web')}): "
+            "run_program z parametrem strona, podzbiór z polskimi znakami wycina pyftsubset "
+            "wprost do strona/, tam też poprawiasz regułę @font-face i odwołania."
         )
     return notes
+
+
+def _canonical_notes(source: Path) -> list[str]:
+    """Podstrony wskazujące cudzy adres jako własny (``canonical`` i ``og:url``)."""
+    canonical: dict[str, int] = {}
+    for content in _texts(source, "*.html"):
+        for match in CANONICAL_ADDRESS.finditer(content):
+            host = _host(match.group(1) or match.group(2))
+            canonical[host] = canonical.get(host, 0) + 1
+    if not canonical:
+        return []
+    list_ = ", ".join(f"{host} ({count})" for host, count in sorted(canonical.items()))
+    return [
+        f"Podstrony wskazują cudzy adres jako własny (canonical / og:url): {list_}. "
+        "Zostawione mówi wyszukiwarce, że strona użytkownika jest kopią tamtej — trzeba "
+        "podmienić te adresy na adres strony użytkownika albo je usunąć (site_write_file)."
+    ]
+
+
+def _script_path_notes(source: Path) -> list[str]:
+    """Adresy od korzenia domeny w skryptach — po wstawieniu witryny pod ``/s/<adres>/`` trafiają w pustkę."""
+    in_script = sum(len(PATH_IN_SCRIPT.findall(content)) for content in _texts(source, "*.js"))
+    if not in_script:
+        return []
+    # Ścieżek w kodzie nie przepisujemy: w JavaScripcie „/panel” bywa adresem strony,
+    # bywa kluczem, bywa fragmentem tekstu — automat pomyliłby je ze sobą.
+    return [
+        f"W skryptach witryny jest {in_script} adresów liczonych od korzenia domeny "
+        "(np. przekierowanie na „/login”). Ścieżek w kodzie nie przepisujemy — strona "
+        "stoi pod „/s/<adres>/”, więc takie przejście trafi w pustkę. Sprawdź je zrzutem "
+        "strony (run_program z parametrem strona, chrome --screenshot) i popraw ręcznie "
+        "site_write_file."
+    ]
+
+
+def _site_notes(source: Path) -> list[str]:
+    """Co w gotowej witrynie zaskoczy użytkownika po wstawieniu jej do szkicu."""
+    return [*_cdn_notes(source), *_canonical_notes(source), *_script_path_notes(source)]
 
 
 site_notes = _site_notes

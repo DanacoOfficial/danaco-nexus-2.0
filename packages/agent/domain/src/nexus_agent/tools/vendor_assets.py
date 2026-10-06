@@ -23,8 +23,9 @@ from urllib.parse import unquote, urlsplit
 
 from pydantic import Field
 
-from nexus_agent.creative.sites import ALLOWED_SUFFIXES, SiteError, site_store
-from nexus_agent.research.web import BlockedAddressError, FetchError, check_url, safe_client
+from nexus_agent.creative.site_rules import ALLOWED_SUFFIXES, SiteError
+from nexus_agent.creative.sites import site_store
+from nexus_agent.research.web_safety import BlockedAddressError, FetchError, check_url, safe_client
 from nexus_agent.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
 #: Katalog w szkicu, do którego trafiają pobrane pliki.

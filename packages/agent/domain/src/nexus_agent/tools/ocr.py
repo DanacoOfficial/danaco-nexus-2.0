@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import pymupdf
 from pydantic import Field
@@ -80,52 +80,61 @@ def ocr_documents(ctx: ToolContext, args: OcrInput) -> ToolResult:
     for position, file_id in enumerate(args.file_ids, start=1):
         ctx.check_cancelled()
         file = ctx.file(file_id)
-        kind = file_kind(file)
-        if kind not in {"pdf", "image"}:
+        if file_kind(file) not in {"pdf", "image"}:
             report.append({"file": file.name, "status": "pominięto", "reason": "OCR obsługuje PDF i obrazy."})
             continue
         ctx.progress(f"OCR {position}/{len(args.file_ids)}: {file.name}")
-        targets = {
-            fmt: ctx.output_path(unique_name(with_suffix(file.name, f".{fmt.value}", "_OCR"), used))
-            for fmt in formats
-        }
-        result = run_ocr(
-            file.path,
-            kind == "image",
-            targets,
-            options,
-            cancel=ctx.cancel,
-            on_progress=lambda event, name=file.name: ctx.progress(
-                f"OCR {name}: strona {event.pages_done}/{event.pages_total}"
-            ),
-        )
-        entry: dict[str, object] = {
-            "file": file.name,
-            "status": result.status.value,
-            "pages": result.pages_total,
-            "pages_ocr": result.pages_ocr,
-            "seconds": round(result.seconds, 1),
-        }
-        if result.message:
-            entry["message"] = result.message
-        if result.status is DocumentStatus.CANCELLED:
-            ctx.check_cancelled()
-        if result.status is DocumentStatus.DONE:
-            for path in result.outputs:
-                outputs.append(OutputFile(path, path.name, f"Wynik OCR dla {file.name}"))
-            txt = next((p for p in result.outputs if p.suffix == ".txt"), None)
-            if args.return_text:
-                text = txt.read_text(encoding="utf-8") if txt else _pdf_text(result.outputs)
-                entry["text"], truncated = truncate_text(text, 30_000 // max(1, len(args.file_ids)))
-                if truncated:
-                    entry["text_truncated"] = True
+        entry, files = _ocr_file(ctx, args, file, options, used)
         report.append(entry)
+        outputs += files
     done = sum(1 for item in report if item["status"] == "done")
     if not done and not any(item["status"] == "skipped" for item in report):
         raise ToolError(f"OCR nie powiódł się: {report}")
     return ToolResult(
         {"results": report}, f"OCR: przetworzono {done} z {len(args.file_ids)} plików", files=outputs
     )
+
+
+def _ocr_file(
+    ctx: ToolContext, args: OcrInput, file: Any, options: OcrOptions, used: set[str]
+) -> tuple[dict[str, object], list[OutputFile]]:
+    """OCR jednego pliku: wpis raportu i pliki wynikowe."""
+    kind = file_kind(file)
+    targets = {
+        fmt: ctx.output_path(unique_name(with_suffix(file.name, f".{fmt.value}", "_OCR"), used))
+        for fmt in options.formats
+    }
+    result = run_ocr(
+        file.path,
+        kind == "image",
+        targets,
+        options,
+        cancel=ctx.cancel,
+        on_progress=lambda event, name=file.name: ctx.progress(
+            f"OCR {name}: strona {event.pages_done}/{event.pages_total}"
+        ),
+    )
+    entry: dict[str, object] = {
+        "file": file.name,
+        "status": result.status.value,
+        "pages": result.pages_total,
+        "pages_ocr": result.pages_ocr,
+        "seconds": round(result.seconds, 1),
+    }
+    if result.message:
+        entry["message"] = result.message
+    if result.status is DocumentStatus.CANCELLED:
+        ctx.check_cancelled()
+    files: list[OutputFile] = []
+    if result.status is DocumentStatus.DONE:
+        files = [OutputFile(path, path.name, f"Wynik OCR dla {file.name}") for path in result.outputs]
+        if args.return_text:
+            txt = next((p for p in result.outputs if p.suffix == ".txt"), None)
+            text = txt.read_text(encoding="utf-8") if txt else _pdf_text(result.outputs)
+            entry["text"], truncated = truncate_text(text, 30_000 // max(1, len(args.file_ids)))
+            if truncated:
+                entry["text_truncated"] = True
+    return entry, files
 
 
 def _pdf_text(paths: list[Path]) -> str:
