@@ -27,5 +27,7 @@ Agenci budowy Nexus 2.0, jednostki systemd `danaco-nexus-billing` i `danaco-nexu
 | `src/nexus_billing/stripe/form.py`, `metrics.py` | kodowanie formularza Stripe, metryki wywołań | krok `platnosci.P02` | tak |
 | `src/nexus_billing/credits/` | księga kredytów (`ledger.py`: saldo i ruchy w jednej transakcji) i przydziały (`grants.py`: plan, odnowienie, doładowanie, bilans otwarcia) | krok `platnosci.P05` | tak |
 
+| `src/nexus_billing/catalog/` | cennik: wczytanie, walidator, budowa plików, zgodność cen Stripe, trasa `GET /api/billing/v1/catalog`, fakty planów | krok `platnosci.P03` | tak |
+| `src/nexus_billing/cli.py` | polecenie `nexus-billing-cli` (`catalog check`, `catalog build`, `catalog stripe-prices`) | krok `platnosci.P03` | tak |
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

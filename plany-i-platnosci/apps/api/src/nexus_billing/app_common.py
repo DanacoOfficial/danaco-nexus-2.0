@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from nexus_billing import db
 from nexus_billing.auth.tokens import build_verifier
 from nexus_billing.config import Settings
-from nexus_billing.health import Kind, run_checks
+from nexus_billing.health import Check, Kind, run_checks
 from nexus_billing.problems import install_error_handlers, install_request_id
 
 
@@ -24,11 +24,13 @@ def create_base_app(
     *,
     engine: AsyncEngine | None = None,
     verifier: tokens.TokenVerifier | None = None,
+    extra_heavy_checks: Sequence[Check] = (),
 ) -> FastAPI:
     """Aplikacja z identyfikatorem żądania, błędami problem+json i trasami `/health/*`.
 
     Silnik i weryfikator można podać z zewnątrz (testy, procesy współdzielące połączenia);
     inaczej powstają z ustawień przy starcie i są zamykane przy zatrzymaniu.
+    `extra_heavy_checks` to kontrole gotowości składnika wykonywane tylko w trybie ciężkim.
     """
     resolved = settings or Settings.from_environment()
     owned_engine = engine is None
@@ -48,16 +50,18 @@ def create_base_app(
     app.state.verifier = verifier or build_verifier(resolved)
     install_request_id(app)
     install_error_handlers(app)
-    _install_health(app)
+    _install_health(app, tuple(extra_heavy_checks))
     return app
 
 
-def _install_health(app: FastAPI) -> None:
+def _install_health(app: FastAPI, extra_heavy: tuple[Check, ...]) -> None:
     @app.get("/health/live", include_in_schema=False)
     async def live() -> dict[str, str]:
         return {"status": "ok"}
 
     @app.get("/health/ready", include_in_schema=False)
     async def ready(request: Request, kind: Annotated[Kind, Query()] = Kind.LIGHT) -> JSONResponse:
-        report = await run_checks(request.app.state.settings, request.app.state.engine, kind)
+        report = await run_checks(
+            request.app.state.settings, request.app.state.engine, kind, extra_heavy
+        )
         return JSONResponse(report, status_code=200 if report["status"] == "ok" else 503)

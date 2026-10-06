@@ -94,6 +94,21 @@ async def test_get_sends_query_without_idempotency_key() -> None:
     }
 
 
+async def test_list_prices_asks_for_active_prices_by_lookup_keys() -> None:
+    recorder = Recorder(ok({"data": [{"id": "price_1", "lookup_key": "nexus_premium_month"}]}))
+    result = await recorder.client().list_prices(["nexus_premium_month", "nexus_premium_year"])
+    request = recorder.requests[0]
+    assert result == [{"id": "price_1", "lookup_key": "nexus_premium_month"}]
+    assert (request.method, request.url.path) == ("GET", "/v1/prices")
+    assert "idempotency-key" not in request.headers
+    assert dict(request.url.params) == {
+        "lookup_keys[0]": "nexus_premium_month",
+        "lookup_keys[1]": "nexus_premium_year",
+        "active": "true",
+        "limit": "100",
+    }
+
+
 async def test_cancel_subscription_sends_delete_with_flags() -> None:
     recorder = Recorder(ok({"status": "canceled"}))
     await recorder.client().cancel_subscription(

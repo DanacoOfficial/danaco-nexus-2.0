@@ -182,9 +182,8 @@ def test_file_violating_schema_is_rejected(tmp_path: Path) -> None:
         load_tiers(broken)
 
 
-@pytest.mark.parametrize("relative", ["config/catalog/cennik.json", "catalog/cennik.json"])
-def test_price_list_has_no_limits_field(relative: str) -> None:
-    path = REPOSITORY_ROOT / relative
-    if not path.exists():
-        pytest.skip("cennik.json powstaje w platnosci.P03; kontrola obowiązuje od jego dodania")
-    assert "limits" not in json.dumps(json.loads(path.read_text(encoding="utf-8")))
+def test_price_list_has_no_limits_field() -> None:
+    path = REPOSITORY_ROOT / "config" / "catalog" / "cennik.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert "limits" not in json.dumps(document)
+    assert all("limity" not in plan for plan in document["plany"])

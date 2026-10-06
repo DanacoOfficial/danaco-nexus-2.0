@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -14,8 +15,11 @@ from fastapi import FastAPI
 from nexus_api_contracts import tokens
 from sqlalchemy.engine import URL
 
+from nexus_billing.catalog.loading import load_pricing
 from nexus_billing.config import Settings
 
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+CATALOG_DIRECTORY = REPOSITORY_ROOT / "config" / "catalog"
 ISSUER = "https://identity.example"
 JWKS_URL = "https://identity.example/jwks"
 KEY = ec.generate_private_key(ec.SECP256R1())
@@ -62,8 +66,42 @@ def settings(
         secrets_directory=secrets,
         required_secrets=required,
         migrations_directory=migrations,
+        catalog_directory=CATALOG_DIRECTORY,
     )
 
 
 def http_client(app: FastAPI) -> httpx.AsyncClient:
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://billing")
+
+
+class FakePriceLister:
+    """Źródło cen Stripe w pamięci: zwraca ceny zgodne z cennikiem, chyba że test je zmieni."""
+
+    def __init__(self, prices: list[dict[str, Any]] | None = None, error: Exception | None = None):
+        self.prices = matching_stripe_prices() if prices is None else prices
+        self.error = error
+        self.calls: list[list[str]] = []
+
+    async def list_prices(self, lookup_keys: Sequence[str]) -> list[dict[str, Any]]:
+        self.calls.append(list(lookup_keys))
+        if self.error is not None:
+            raise self.error
+        return self.prices
+
+
+def matching_stripe_prices() -> list[dict[str, Any]]:
+    """Ceny Stripe dokładnie takie, jakich wymaga `cennik.json` z repozytorium."""
+    _, catalog = load_pricing(CATALOG_DIRECTORY)
+    return [
+        {
+            "id": f"price_{plan.code}_{period}",
+            "lookup_key": key,
+            "active": True,
+            "unit_amount": plan.price_minor(period),
+            "currency": "pln",
+            "tax_behavior": "exclusive",
+            "recurring": {"interval": period, "interval_count": 1},
+        }
+        for plan in catalog.plans
+        for period, key in plan.lookup_keys.items()
+    ]

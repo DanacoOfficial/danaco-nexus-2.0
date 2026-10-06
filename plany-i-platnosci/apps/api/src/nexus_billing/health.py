@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from typing import Any
@@ -97,8 +97,11 @@ LIGHT_CHECKS: tuple[Check, ...] = (check_database, check_secrets, check_migratio
 HEAVY_CHECKS: tuple[Check, ...] = (*LIGHT_CHECKS, check_database_role)
 
 
-async def run_checks(settings: Settings, engine: AsyncEngine, kind: Kind) -> dict[str, Any]:
-    checks = HEAVY_CHECKS if kind is Kind.HEAVY else LIGHT_CHECKS
+async def run_checks(
+    settings: Settings, engine: AsyncEngine, kind: Kind, extra_heavy: Sequence[Check] = ()
+) -> dict[str, Any]:
+    """Kontrole lekkie albo ciężkie; `extra_heavy` dokłada kontrole składnika tylko w trybie ciężkim."""
+    checks = (*HEAVY_CHECKS, *extra_heavy) if kind is Kind.HEAVY else LIGHT_CHECKS
     results = [await check(settings, engine) for check in checks]
     return {
         "status": "ok" if all(result.ok for result in results) else "error",

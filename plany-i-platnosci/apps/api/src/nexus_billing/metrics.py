@@ -10,8 +10,8 @@ from nexus_billing.stripe import metrics as stripe_metrics
 CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
 
 
-def render(report: dict[str, Any]) -> str:
-    """Informacja o wydaniu i wynik każdej kontroli gotowości jako metryki typu gauge."""
+def render(report: dict[str, Any], price_mismatches: int | None = None) -> str:
+    """Informacja o wydaniu, wynik kontroli gotowości i liczba cen Stripe różnych od cennika (gauge)."""
     labels = f'component="{COMPONENT}",environment="{report["environment"]}",version="{report["version"]}"'
     lines = [
         "# TYPE nexus_billing_info gauge",
@@ -22,4 +22,9 @@ def render(report: dict[str, Any]) -> str:
         f'nexus_billing_check_ok{{name="{check["name"]}"}} {int(check["ok"])}'
         for check in report["checks"]
     ]
+    if price_mismatches is not None:
+        lines += [
+            "# TYPE nexus_billing_catalog_price_mismatch gauge",
+            f"nexus_billing_catalog_price_mismatch {price_mismatches}",
+        ]
     return "\n".join(lines) + "\n" + stripe_metrics.render()

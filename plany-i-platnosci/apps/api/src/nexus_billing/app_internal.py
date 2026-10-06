@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from nexus_billing import metrics
 from nexus_billing.app_common import create_base_app
 from nexus_billing.auth.tokens import service_caller
+from nexus_billing.catalog.service import CatalogService
 from nexus_billing.config import Settings
 from nexus_billing.health import Kind, run_checks
 
@@ -21,6 +22,7 @@ def create_app(
     *,
     engine: AsyncEngine | None = None,
     verifier: tokens.TokenVerifier | None = None,
+    catalog: CatalogService | None = None,
 ) -> FastAPI:
     app = create_base_app("nexus-billing-internal", settings, engine=engine, verifier=verifier)
 
@@ -31,6 +33,8 @@ def create_app(
     )
     async def prometheus(request: Request) -> PlainTextResponse:
         report = await run_checks(request.app.state.settings, request.app.state.engine, Kind.LIGHT)
-        return PlainTextResponse(metrics.render(report), media_type=metrics.CONTENT_TYPE)
+        mismatches = await catalog.mismatch_count() if catalog else None
+        text = metrics.render(report, price_mismatches=mismatches)
+        return PlainTextResponse(text, media_type=metrics.CONTENT_TYPE)
 
     return app

@@ -17,6 +17,7 @@ from nexus_billing.stripe.http import StripeHttp
 from nexus_billing.stripe.settings import StripeSettings
 
 DEFAULT_LIST_LIMIT = 100
+MAX_LIST_LIMIT = 100
 
 
 class StripeClient(Protocol):
@@ -93,6 +94,10 @@ class StripeClient(Protocol):
         ...
 
     async def get_price(self, price_id: str) -> dict[str, Any]: ...
+
+    async def list_prices(self, lookup_keys: Sequence[str]) -> list[dict[str, Any]]:
+        """Aktywne ceny o podanych kluczach wyszukiwania (zgodność z `cennik.json`)."""
+        ...
 
     async def list_payment_methods(self, customer_id: str) -> list[dict[str, Any]]: ...
 
@@ -263,6 +268,10 @@ class HttpStripeClient:
 
     async def get_price(self, price_id: str) -> dict[str, Any]:
         return await self._http.request("GET", "/prices/{id}", path={"id": price_id})
+
+    async def list_prices(self, lookup_keys: Sequence[str]) -> list[dict[str, Any]]:
+        params = {"lookup_keys": list(lookup_keys), "active": True, "limit": MAX_LIST_LIMIT}
+        return await self._list("/prices", params)
 
     async def list_payment_methods(self, customer_id: str) -> list[dict[str, Any]]:
         return await self._list(

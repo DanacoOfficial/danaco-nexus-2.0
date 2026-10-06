@@ -30,6 +30,7 @@ class Settings:
     secrets_directory: Path | None
     required_secrets: tuple[str, ...]
     migrations_directory: Path
+    catalog_directory: Path = Path("config/catalog")
 
     @classmethod
     def from_environment(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -43,6 +44,7 @@ class Settings:
             secrets_directory=_secrets_directory(source),
             required_secrets=_names(source.get(PREFIX + "REQUIRED_SECRETS"), DEFAULT_SECRETS),
             migrations_directory=Path(source.get(PREFIX + "MIGRATIONS_DIRECTORY", "migrations")),
+            catalog_directory=Path(source.get(PREFIX + "CATALOG_DIRECTORY", "config/catalog")),
         )
 
     def secret_path(self, name: str) -> Path | None:

@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from nexus_billing.app_public import create_app
 from postgres_cluster import DATABASE, MIGRATOR_ROLE, Cluster
-from support import http_client, settings, verifier
+from support import FakePriceLister, http_client, settings, verifier
 
 pytestmark = pytest.mark.postgres
 
@@ -22,7 +22,7 @@ def secrets_directory(tmp_path: Path) -> Path:
 
 def application(database_url: URL, secrets: Path, migrations: Path, engine: AsyncEngine) -> FastAPI:
     config = settings(database_url, secrets, migrations, ("service-key.pem",))
-    return create_app(config, engine=engine, verifier=verifier())
+    return create_app(config, engine=engine, verifier=verifier(), price_lister=FakePriceLister())
 
 
 async def test_live_returns_ok(
@@ -50,6 +50,7 @@ async def test_ready_returns_200_with_every_check_ok(
         "secrets",
         "migrations",
         "database_role",
+        "prices",
     ]
     assert all(check["ok"] for check in body["checks"])
 

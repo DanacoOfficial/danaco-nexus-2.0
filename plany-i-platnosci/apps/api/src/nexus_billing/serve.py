@@ -17,7 +17,9 @@ from fastapi import FastAPI
 
 from nexus_billing import app_internal, app_public, app_webhooks, db
 from nexus_billing.auth.tokens import build_verifier
+from nexus_billing.catalog.service import build_service
 from nexus_billing.config import PREFIX, ConfigError, Settings
+from nexus_billing.stripe.client import HttpStripeClient
 from nexus_billing.stripe.settings import StripeSettings
 
 HOST = "127.0.0.1"
@@ -38,12 +40,14 @@ def port_from(env: Mapping[str, str], name: str) -> int:
 async def serve(role: str, env: Mapping[str, str] | None = None) -> None:
     source = os.environ if env is None else env
     settings = Settings.from_environment(source)
-    StripeSettings.from_environment(settings, source, webhooks=role == "webhooks")
+    stripe_settings = StripeSettings.from_environment(settings, source, webhooks=role == "webhooks")
+    stripe = HttpStripeClient(stripe_settings) if role == "api" else None
+    shared = {"catalog": build_service(settings, stripe)} if stripe else {}
     engine = db.create_engine(settings)
     verifier = build_verifier(settings)
     servers = []
     for port_name, module in ROLES[role]:
-        app: FastAPI = module.create_app(settings, engine=engine, verifier=verifier)
+        app: FastAPI = module.create_app(settings, engine=engine, verifier=verifier, **shared)
         config = uvicorn.Config(
             app, host=HOST, port=port_from(source, port_name), server_header=False, log_config=None
         )
@@ -51,6 +55,8 @@ async def serve(role: str, env: Mapping[str, str] | None = None) -> None:
     try:
         await asyncio.gather(*(server.serve() for server in servers))
     finally:
+        if stripe:
+            await stripe.close()
         await engine.dispose()
 
 
