@@ -1,16 +1,16 @@
 # nexus-cloud/openapi
 
 ## Cel
-Opis API generowany z kodu.
+Opis API składnika generowany z kodu: `openapi.json` (OpenAPI 3.1).
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Kontrola 19 bramki, klienci API innych składników.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-
+| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
+| `openapi.json` | opis API; szkielet ma puste trasy, zastępuje go opis generowany z kodu | szkielet repozytorium | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

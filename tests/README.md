@@ -1,16 +1,16 @@
 # nexus-cloud/tests
 
 ## Cel
-Testy przekrojowe: contract, e2e, integration, vectors, visual.
+Testy przekrojowe repozytorium: `contract/`, `e2e/`, `integration/`, `vectors/`. Testy jednostkowe leżą przy kodzie w `apps/*` i `packages/*`.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Autorzy składnika, bramka.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-
+| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
+| `contract/` | testy kontraktowe repozytorium (deklaracja `extensions/premium.json`) | krok `cloud.01` | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

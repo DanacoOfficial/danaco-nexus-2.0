@@ -1,0 +1,5 @@
+id = "cloud"
+repository = "nexus-cloud"
+layer = "free"
+kinds = ["service", "web"]
+profiles = ["python", "node", "free"]

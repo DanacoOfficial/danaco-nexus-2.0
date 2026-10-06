@@ -1,0 +1,52 @@
+[project]
+name = "nexus-cloud"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = []
+
+[[tool.uv.index]]
+name = "nexus"
+url = "http://127.0.0.1:4874/simple/"
+explicit = true
+
+[tool.uv.workspace]
+# Każdy pakiet Pythona (apps/<nazwa>, packages/<nazwa> z własnym pyproject.toml) dopisuje się jawnie;
+# wzorzec katalogu nie działa w repozytoriach z pakietami JavaScript.
+members = ["apps/api"]
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-cov>=7", "ruff>=0.15", "mypy>=1.19"]
+
+[tool.uv.sources]
+nexus-cloud-api = { workspace = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["apps/api/src"]
+testpaths = ["apps/api/tests", "tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+
+[tool.coverage.run]
+branch = true
+source = ["nexus_cloud"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["apps/api/src", "apps/api/tests", "tests"]
+
+[tool.ruff.lint]
+extend-select = ["C901", "PLR0915", "I", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"apps/api/tests/*" = ["S101"]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+mypy_path = "apps/api/src"
+files = ["apps/api/src", "apps/api/tests", "tests"]
+explicit_package_bases = true
