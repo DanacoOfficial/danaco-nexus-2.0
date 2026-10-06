@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+"""Orkiestrator budowy Nexus 2.0.
+
+Kod wykonuje całą mechanikę: gotowość zależności, drzewa robocze, bramkę, kolejkę scalania, stan,
+postęp i pomiar tokenów. Agenci (Claude Code na koncie admin, `claude -p`) piszą kod pojedynczymi
+etapami ze świeżym kontekstem; weryfikator dostaje tylko kryteria, diff i wynik bramki.
+Stan żyje wyłącznie na dysku w build/, więc przerwany przebieg wznawia się od zapisanego miejsca.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from pathlib import Path
+
+BUILD = Path("/danaco-projects/nexus-home/build")
+HOME = Path("/danaco-projects/nexus-home")
+DOCS = HOME / "documentation/nexus-docs"
+TOOLS = BUILD / "tools"
+STAN = BUILD / "state"
+POSTEP = BUILD / "progress"
+LOGI = BUILD / "logs"
+DRZEWA = BUILD / "worktrees"
+TMP = Path(os.environ.get("TMPDIR", "/danaco/cache/konta/admin/tmp"))
+CLAUDE = "/danaco/uzytkownik/claude-code/bin/claude"
+PLATFORMA = HOME / "platform/nexus-platform"
+NARZEDZIE_BRAMKI = BUILD / "gate-tool"
+VENV_BRAMKI = BUILD / "venvs/gate-tool"
+
+ROWNOLEGLE = int(os.environ.get("NEXUS_BUILD_PARALLEL", "4"))
+LIMIT_TOKENOW_KROKU = int(os.environ.get("NEXUS_STEP_TOKENS", "5000000"))
+MAX_TUR = {"wykonawca": 40, "weryfikator": 15}
+MODEL = {"wykonawca": "sonnet", "weryfikator": "opus"}
+MAX_ETAPOW = 12
+MAX_CZESCI = 6
+USUNIETE_Z_PLANU = {"platforma.W05": "runnery GitHuba", "platforma.E31": "runnery GitHuba"}
+GIT_AUTOR = ["-c", "user.name=Danaco Admin", "-c", "user.email=dnaharnowicz@naharnowicz.com.pl"]
+GIT_SIEC = ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential"]
+STOPKA_PR = "\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+
+WSPOLNE = f"""Zasady (wiążące):
+- Pracujesz wyłącznie w repozytoriach Nexusa 2.0. Repozytoria Nexusa 1.0 (danaco-nexus, danaco-nexus-witryna, nexus-one) i ich katalogi w /danaco/nexus tylko czytasz i kopiujesz z nich. Nexus One w 2.0 = nexus-browser.
+- GitHub tylko jako zdalne repozytorium: bez .github/workflows i Actions. Nie tworzysz PR i nie scalasz — robi to orkiestrator.
+- Układ i nazwy: architektura-nexus.md zał. A.13 (pliki ≤ 400 linii, funkcje ≤ 60 linii) i glossary-names.md w {DOCS}; czytasz tylko potrzebne fragmenty. Teksty dla ludzi po polsku.
+- Ścieżki /danaco/nexus/… z dokumentacji tłumaczysz na /danaco-projects/nexus-home/…; sekrety w /etc/danaco/nexus-home/ (0600), nigdy w kodzie ani logach. Zasoby systemowe tylko nowe dla Nexusa 2.0, każdy wpisany do {BUILD}/logs/system-resources.md.
+- Infrastruktura dostarczania (runnery, rejestr artefaktów, przedsionek, promocja) nie jest warunkiem: wdrożenie dopisujesz do {BUILD}/logs/deferred-delivery.md.
+- Claude w produkcie Nexus 2.0 wyłącznie przez Claude Agent SDK z kluczem API (sekret usługi, limit wydatków, zużycie na użytkownika i aplikację).
+- Teksty: kryterium „kompletne i poprawne językowo”, wpis w {BUILD}/logs/texts-for-approval.md. Decyzje podejmujesz sam i zapisujesz w {BUILD}/logs/decisions.md. Nie dodajesz procedur spoza karty kroku.
+- Oszczędny kontekst: wyniki testów do pliku, do rozmowy tylko błędy i podsumowanie; pliki czytasz fragmentami.
+- Commit: git -c user.name="Danaco Admin" -c user.email=dnaharnowicz@naharnowicz.com.pl commit, komunikat po polsku ze stopką "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Bez kopii zapasowych."""
+
+blokada_zapisu = threading.Lock()
+blokady_repo: dict[str, threading.Lock] = {}
+wstrzymanie = threading.Event()
+
+
+class LimitKonta(Exception):
+    """Konto Claude osiągnęło limit; przebieg czeka na jego odnowienie."""
+
+
+def teraz() -> str:
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def log(tekst: str) -> None:
+    with blokada_zapisu, open(LOGI / "orkiestrator.log", "a") as f:
+        f.write(f"{teraz()} {tekst}\n")
+
+
+def uruchom(polecenie: list[str], cwd: Path | None = None, env: dict | None = None, timeout: int = 7200) -> subprocess.CompletedProcess:
+    return subprocess.run(polecenie, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout, check=False)
+
+
+def git(drzewo: Path, *argi: str, siec: bool = False) -> subprocess.CompletedProcess:
+    return uruchom(["git", *GIT_AUTOR, *(GIT_SIEC if siec else []), "-C", str(drzewo), *argi])
+
+
+# ---------- dane planu i stan ----------
+
+def wczytaj_plan() -> dict:
+    dane = json.loads((TOOLS / "args-orkiestracji-min.json").read_text())
+    kroki = {}
+    for k in dane["steps"]:
+        kroki[k[0]] = {"id": k[0], "deps": list(k[1]), "repo": k[2], "base": k[3], "plan": k[4],
+                       "blokada": k[5], "modul": k[6] if len(k) > 6 else None}
+    return {"kroki": kroki, "notatki": dane.get("notes", {}), "poza": set(dane.get("outside", []))}
+
+
+def stan(krok: str) -> dict:
+    p = STAN / f"{krok}.json"
+    return json.loads(p.read_text()) if p.exists() else {"krok": krok, "stan": "oczekuje"}
+
+
+def zapisz_stan(krok: str, **pola) -> dict:
+    with blokada_zapisu:
+        d = stan(krok)
+        d.update(pola)
+        tmp = STAN / f".{krok}.json.tmp"
+        tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+        tmp.replace(STAN / f"{krok}.json")
+    return d
+
+
+def utrwal_zaleznosci(krok: str, nowe: list[str]) -> None:
+    """Zależności wykryte przez wykonawcę zostają na stałe w danych planu."""
+    with blokada_zapisu:
+        p = TOOLS / "args-orkiestracji-min.json"
+        dane = json.loads(p.read_text())
+        for k in dane["steps"]:
+            if k[0] == krok:
+                k[1] = sorted(set(k[1]) | set(nowe))
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(dane, ensure_ascii=False))
+        tmp.replace(p)
+
+
+def karta(k: dict, notatki: dict) -> str:
+    wiersz = ""
+    plik = DOCS / k["plan"]
+    for linia in plik.read_text().splitlines() if plik.exists() else []:
+        if linia.startswith(f"| `{k['id']}` |"):
+            wiersz = linia
+            break
+    modul = f"\nModuł nexus-ai: {k['modul']} (packages/{k['modul']}/, migrations/{k['modul']}/, tests/…/{k['modul']}/)." if k["modul"] else ""
+    notatka = f"\nUstalenia dla kroku: {notatki[k['id']]}" if k["id"] in notatki else ""
+    plik_notatki = BUILD / "notes" / f"{k['id']}.md"
+    if plik_notatki.exists():
+        notatka += "\n" + plik_notatki.read_text().strip()
+    return f"Plik planu: {plik}\nWiersz kroku:\n{wiersz}{modul}{notatka}"
+
+
+# ---------- agenci ----------
+
+def koszt(krok: str, etap: str, rola: str, wynik: dict) -> int:
+    u = wynik.get("usage") or {}
+    wej, wyj = u.get("input_tokens", 0), u.get("output_tokens", 0)
+    cz, cw = u.get("cache_read_input_tokens", 0), u.get("cache_creation_input_tokens", 0)
+    razem = wej + wyj + cz + cw
+    plik = LOGI / "koszty.md"
+    with blokada_zapisu:
+        if not plik.exists():
+            plik.write_text("# Koszty budowy Nexus 2.0 (tokeny na etap)\n\n| Czas | Krok | Etap | Rola | Tury | Wejście | Wyjście | Cache odczyt | Cache zapis | Razem | USD |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
+        with open(plik, "a") as f:
+            f.write(f"| {teraz()} | {krok} | {etap} | {rola} | {wynik.get('num_turns', 0)} | {wej} | {wyj} | {cz} | {cw} | {razem} | {wynik.get('total_cost_usd', 0):.2f} |\n")
+    return razem
+
+
+def agent(krok: str, etap: str, rola: str, prompt: str, cwd: Path) -> tuple[dict, int]:
+    """Jedno wywołanie Claude Code ze świeżym kontekstem; zwraca końcowy JSON agenta i liczbę tokenów."""
+    if wstrzymanie.is_set():
+        raise LimitKonta()
+    r = uruchom([CLAUDE, "-p", prompt, "--output-format", "json", "--permission-mode", "bypassPermissions",
+                 "--model", MODEL[rola], "--max-turns", str(MAX_TUR[rola]), "--no-session-persistence"],
+                cwd=cwd, timeout=5400)
+    try:
+        wynik = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        wynik = {"is_error": True, "result": (r.stdout + r.stderr)[-2000:]}
+    tekst = str(wynik.get("result", ""))
+    if wynik.get("is_error") and re.search(r"limit|rate", tekst, re.IGNORECASE):
+        wstrzymanie.set()
+        log(f"limit konta: {tekst[:200]}")
+        raise LimitKonta()
+    tokeny = koszt(krok, etap, rola, wynik)
+    znalezione = re.findall(r"\{[^{}]*\"wynik\"[^{}]*\}", tekst)
+    try:
+        return (json.loads(znalezione[-1]) if znalezione else {"wynik": "brak", "zrobione": tekst[-600:]}), tokeny
+    except json.JSONDecodeError:
+        return {"wynik": "brak", "zrobione": tekst[-600:]}, tokeny
+
+
+def diff_stat(drzewo: Path, base: str) -> str:
+    return git(drzewo, "diff", "--stat", f"origin/{base}...HEAD").stdout[-3000:] or "(brak zmian)"
+
+
+def prompt_wykonawcy(k: dict, notatki: dict, drzewo: Path, bledy: str) -> str:
+    p = POSTEP / f"{k['id']}.md"
+    postep = p.read_text()[-6000:] if p.exists() else "brak — to pierwszy etap kroku"
+    naprawa = f"\nBłędy do naprawy w tym etapie (zamiast kolejnego etapu planu):\n{bledy}\n" if bledy else ""
+    return f"""Pracujesz i raportujesz wyłącznie po polsku.
+Jesteś wykonawcą JEDNEGO etapu kroku {k['id']} budowy Nexus 2.0. Drzewo robocze: {drzewo} (gałąź krok/{k['id']}, baza origin/{k['base']}).
+
+{karta(k, notatki)}
+
+Plik postępu {p}:
+{postep}
+
+Zmiany na gałęzi względem bazy:
+{diff_stat(drzewo, k['base'])}
+{naprawa}
+Zadanie: jeśli plik postępu nie ma planu etapów, najpierw zapisz w nim plan (3–8 etapów, każdy na najwyżej ok. 30 tur). Potem wykonaj tylko jeden, pierwszy niezrobiony etap (albo naprawę błędów powyżej), uruchom testy dotyczące zmiany, zrób commit i zaktualizuj plik postępu (sekcje: Plan, Zrobione, Zostało, Ustalenia, Problemy). Nie zaczynaj kolejnego etapu.
+Jeśli kroku nie da się wykonać, bo nie są gotowe inne kroki planu, nic nie zmieniaj i zwróć "czeka" z ich identyfikatorami.
+
+{WSPOLNE}
+
+Ostatni wiersz odpowiedzi to jeden obiekt JSON: {{"wynik": "etap" | "gotowe" | "czeka" | "zablokowany", "zrobione": "1 zdanie", "brakujace_kroki": [], "blokada": ""}}. "gotowe" tylko wtedy, gdy cały zakres kroku jest zrobiony; "zablokowany" tylko przy potrzebie decyzji właściciela (zmiana w Nexusie 1.0, pakiet systemowy, wydatek)."""
+
+
+def prompt_weryfikatora(k: dict, notatki: dict, drzewo: Path, bramka: str) -> str:
+    diff = git(drzewo, "diff", f"origin/{k['base']}...HEAD").stdout
+    if len(diff) > 60000:
+        diff = diff[:60000] + "\n[diff obcięty — resztę czytaj w drzewie roboczym fragmentami]"
+    return f"""Pracujesz i raportujesz wyłącznie po polsku.
+Jesteś weryfikatorem kroku {k['id']} budowy Nexus 2.0. Bramka na serwerze jest zielona. Nie zmieniasz kodu i nie commitujesz.
+
+{karta(k, notatki)}
+
+Wynik bramki (podsumowanie):
+{bramka}
+
+Diff gałęzi względem origin/{k['base']} (drzewo {drzewo}):
+{diff}
+
+Sprawdź: czy zakres z wiersza kroku jest zrobiony w całości, czy kryteria ukończenia są spełnione (te, które wymagają uruchomienia, uruchom), czy zmiany przestrzegają zasad (granica Nexusa 1.0, brak .github/workflows, układ A.13, sekrety poza kodem).
+
+Ostatni wiersz odpowiedzi to jeden obiekt JSON: {{"wynik": "ok" | "bledy", "bledy": ["konkretny błąd 1", "..."]}}."""
+
+
+# ---------- bramka ----------
+
+def odswiez_narzedzie_bramki() -> None:
+    """Narzędzie bramki z aktualnego main nexus-platform, we własnym środowisku."""
+    git(PLATFORMA, "fetch", "-q", "origin", "main", siec=True)
+    if not NARZEDZIE_BRAMKI.exists():
+        git(PLATFORMA, "worktree", "add", "--detach", str(NARZEDZIE_BRAMKI), "origin/main")
+    git(NARZEDZIE_BRAMKI, "checkout", "-q", "--detach", "origin/main")
+    if not (VENV_BRAMKI / "bin/python").exists():
+        uruchom(["uv", "venv", "-q", "--python", "3.12", str(VENV_BRAMKI)])
+    uruchom(["uv", "pip", "install", "-q", "--python", str(VENV_BRAMKI / "bin/python"), "-e", str(NARZEDZIE_BRAMKI / "apps/pipeline")])
+
+
+def bramka(k: dict, drzewo: Path) -> tuple[bool, str]:
+    env = dict(os.environ)
+    venv = TMP / f"venv-{k['id']}"
+    env["UV_PROJECT_ENVIRONMENT"] = str(venv)
+    przygotowanie = []
+    if (drzewo / "pyproject.toml").exists():
+        przygotowanie.append(uruchom(["uv", "sync", "-q", "--all-groups"], cwd=drzewo, env=env))
+    if (drzewo / "pnpm-lock.yaml").exists():
+        przygotowanie.append(uruchom(["pnpm", "install", "--frozen-lockfile", "--silent"], cwd=drzewo, env=env))
+    env["PATH"] = f"{venv}/bin:{drzewo}/node_modules/.bin:{VENV_BRAMKI}/bin:{env['PATH']}"
+    raport = TMP / f"gate-{k['id']}.json"
+    polecenie = ["nexus-releases", "gate", "--event", "pr", "--report", str(raport)]
+    r = uruchom(polecenie, cwd=drzewo, env=env)
+    wyjscie = "\n".join(p.stdout + p.stderr for p in przygotowanie if p.returncode) + r.stdout + r.stderr
+    ok = r.returncode == 0 and all(p.returncode == 0 for p in przygotowanie)
+    commit = git(drzewo, "rev-parse", "--short", "HEAD").stdout.strip()
+    (LOGI / k["id"]).mkdir(parents=True, exist_ok=True)
+    (LOGI / k["id"] / "gate.txt").write_text(
+        f"Polecenie: {' '.join(polecenie)} (PATH: venv repozytorium, node_modules/.bin, narzędzie bramki z nexus-platform main)\n"
+        f"Data: {teraz()}\nCommit: {commit}\nWynik: {'ZIELONA' if ok else 'CZERWONA'} (kod {r.returncode})\n\n{wyjscie}")
+    bledy = [l for l in wyjscie.splitlines() if re.search(r"CZERWONA|FAILED|ERROR|Error|error:|✗", l)]
+    podsumowanie = "\n".join(bledy[:80]) + "\n--- koniec wyniku ---\n" + "\n".join(wyjscie.splitlines()[-25:])
+    return ok, podsumowanie[-8000:]
+
+
+# ---------- gałąź, scalanie ----------
+
+def drzewo_kroku(k: dict) -> Path:
+    repo = HOME / k["repo"]
+    drzewo = DRZEWA / k["id"]
+    git(repo, "fetch", "-q", "origin", siec=True)
+    if drzewo.exists():
+        return drzewo
+    zdalna = git(repo, "rev-parse", "--verify", "-q", f"origin/krok/{k['id']}").returncode == 0
+    if zdalna:
+        git(repo, "worktree", "add", "-B", f"krok/{k['id']}", str(drzewo), f"origin/krok/{k['id']}")
+    else:
+        git(repo, "worktree", "add", "-B", f"krok/{k['id']}", str(drzewo), f"origin/{k['base']}")
+    return drzewo
+
+
+def scal(k: dict, drzewo: Path, czesc: bool) -> tuple[bool, str]:
+    """Kolejka scalania: jedno scalanie naraz w repozytorium, bramka po zmianie bazy."""
+    blokada = blokady_repo.setdefault(k["repo"], threading.Lock())
+    with blokada:
+        git(drzewo, "fetch", "-q", "origin", siec=True)
+        przed = git(drzewo, "rev-parse", "HEAD").stdout.strip()
+        m = git(drzewo, "merge", "--no-edit", f"origin/{k['base']}")
+        if m.returncode != 0:
+            git(drzewo, "merge", "--abort")
+            return False, f"Konflikt przy scaleniu origin/{k['base']}:\n{(m.stdout + m.stderr)[-3000:]}\nRozwiąż konflikt: scal origin/{k['base']} do gałęzi z zachowaniem zmian obu stron i zrób commit."
+        if git(drzewo, "rev-parse", "HEAD").stdout.strip() != przed:
+            ok, wynik = bramka(k, drzewo)
+            if not ok:
+                return False, f"Bramka czerwona po scaleniu aktualnego main:\n{wynik}"
+        p = git(drzewo, "push", "-q", "origin", f"HEAD:krok/{k['id']}", siec=True)
+        if p.returncode != 0:
+            return False, f"Push nieudany: {p.stderr[-1000:]}"
+        repo_gh = git(drzewo, "remote", "get-url", "origin").stdout.strip().removesuffix(".git").split("github.com/")[-1]
+        pr = uruchom(["gh", "pr", "list", "-R", repo_gh, "--head", f"krok/{k['id']}", "--json", "number", "--jq", ".[0].number"]).stdout.strip()
+        if not pr:
+            opis = (POSTEP / f"{k['id']}.md").read_text()[-5000:] if (POSTEP / f"{k['id']}.md").exists() else ""
+            c = uruchom(["gh", "pr", "create", "-R", repo_gh, "--base", k["base"], "--head", f"krok/{k['id']}",
+                         "--title", f"{k['id']}{' (część)' if czesc else ''}", "--body", f"Krok {k['id']} budowy Nexus 2.0. Bramka na serwerze zielona.\n\n{opis}{STOPKA_PR}"])
+            pr = c.stdout.strip().rsplit("/", 1)[-1]
+        s = uruchom(["gh", "pr", "merge", pr, "-R", repo_gh, "--squash", "--delete-branch"])
+        if s.returncode != 0:
+            return False, f"Scalenie PR nieudane: {s.stderr[-1000:]}"
+        git(HOME / k["repo"], "worktree", "remove", "--force", str(drzewo))
+        git(HOME / k["repo"], "branch", "-D", f"krok/{k['id']}")
+        return True, f"scalony PR {repo_gh}#{pr}"
+
+
+# ---------- przebieg kroku ----------
+
+def dopisz_postep(krok: str, tekst: str) -> None:
+    p = POSTEP / f"{krok}.md"
+    with blokada_zapisu:
+        if not p.exists():
+            p.write_text(f"# Postęp kroku {krok}\n\n## Dziennik orkiestratora\n")
+        with open(p, "a") as f:
+            f.write(f"- {teraz()}: {tekst}\n")
+
+
+def wykonaj_krok(k: dict, notatki: dict) -> str:
+    kid = k["id"]
+    d = zapisz_stan(kid, stan="w_toku", galaz=f"krok/{kid}")
+    tokeny = 0
+    czesc = d.get("czesc", 0)
+    drzewo = drzewo_kroku(k)
+    bledy = ""
+    for nr in range(1, MAX_ETAPOW + 1):
+        wynik, t = agent(kid, f"wykonanie {nr}", "wykonawca", prompt_wykonawcy(k, notatki, drzewo, bledy), drzewo)
+        tokeny += t
+        dopisz_postep(kid, f"etap {nr} ({wynik.get('wynik')}): {wynik.get('zrobione', '')} [{t} tokenów]")
+        zapisz_stan(kid, tokeny=d.get("tokeny", 0) + tokeny, ostatni_commit=git(drzewo, "rev-parse", "--short", "HEAD").stdout.strip())
+        if wynik.get("wynik") == "czeka":
+            brak = [x for x in wynik.get("brakujace_kroki", []) if x != kid]
+            utrwal_zaleznosci(kid, brak)
+            zapisz_stan(kid, stan="oczekuje", brakujace_kroki=brak)
+            return f"czeka na {', '.join(brak)}"
+        if wynik.get("wynik") == "zablokowany":
+            zapisz_stan(kid, stan="zablokowany", blokada=wynik.get("blokada", ""))
+            return f"zablokowany: {wynik.get('blokada', '')}"
+        przekroczony = tokeny > LIMIT_TOKENOW_KROKU
+        if wynik.get("wynik") != "gotowe" and not przekroczony:
+            bledy = ""
+            continue
+        ok, podsumowanie = bramka(k, drzewo)
+        if not ok:
+            bledy = f"Bramka na serwerze czerwona:\n{podsumowanie}"
+            if przekroczony:
+                break
+            continue
+        if not przekroczony:
+            w, t = agent(kid, f"weryfikacja {nr}", "weryfikator", prompt_weryfikatora(k, notatki, drzewo, podsumowanie), drzewo)
+            tokeny += t
+            if w.get("wynik") != "ok":
+                bledy = "Błędy zgłoszone przez weryfikatora:\n" + ("\n".join(f"- {b}" for b in w.get("bledy", [])) or str(w))
+                dopisz_postep(kid, f"weryfikacja: błędy ({len(w.get('bledy', []))})")
+                continue
+        scalony, info = scal(k, drzewo, czesc=przekroczony)
+        if not scalony:
+            bledy = info
+            continue
+        if przekroczony and czesc + 1 < MAX_CZESCI:
+            zapisz_stan(kid, stan="oczekuje", czesc=czesc + 1)
+            dopisz_postep(kid, f"część {czesc + 1} scalona ({info}); limit tokenów kroku, reszta jako kolejna część")
+            return f"część {czesc + 1} scalona"
+        zapisz_stan(kid, stan="zakonczony", pr=info)
+        dopisz_postep(kid, f"krok zakończony: {info}")
+        return f"zakończony ({info}, {tokeny} tokenów)"
+    zapisz_stan(kid, stan="oczekuje", czesc=czesc + 1)
+    dopisz_postep(kid, f"przerwane po {MAX_ETAPOW} etapach lub limicie tokenów; kontynuacja w kolejnym przebiegu: {bledy[:300]}")
+    return "do kontynuacji"
+
+
+# ---------- pętla główna ----------
+
+def gotowe(plan: dict) -> set[str]:
+    return {k for k in plan["kroki"] if stan(k)["stan"] == "zakonczony"}
+
+
+def gotowy_do_startu(k: dict, zrobione: set[str], plan: dict) -> bool:
+    if k["blokada"] or k["id"] in zrobione:
+        return False
+    if stan(k["id"])["stan"] in ("zablokowany",):
+        return False
+    return all(d in zrobione or d not in plan["kroki"] or d in plan["poza"] for d in k["deps"])
+
+
+def zapisz_stan_orkiestracji(biegnace: dict, plan: dict) -> None:
+    zrobione = gotowe(plan)
+    (LOGI / "orchestration-state.json").write_text(json.dumps({
+        "czas": teraz(), "gotowe": len(zrobione), "razem": len(plan["kroki"]),
+        "w_toku": {kid: {"galaz": f"krok/{kid}", "postep": (POSTEP / f"{kid}.md").exists()} for kid in biegnace.values()},
+        "wstrzymane_limitem": wstrzymanie.is_set()}, ensure_ascii=False, indent=1))
+
+
+def czekaj_na_limit() -> None:
+    while True:
+        time.sleep(900)
+        r = uruchom([CLAUDE, "-p", "Odpowiedz: ok", "--output-format", "json", "--max-turns", "1", "--model", "haiku", "--no-session-persistence"], timeout=300)
+        if '"is_error":false' in r.stdout.replace(" ", ""):
+            wstrzymanie.clear()
+            log("limit konta odnowiony, wznawiam")
+            return
+
+
+def main() -> int:
+    a = argparse.ArgumentParser(description=__doc__)
+    a.add_argument("--kroki", help="tylko wskazane kroki (lista po przecinku), np. do próby")
+    a.add_argument("--rownolegle", type=int, default=ROWNOLEGLE)
+    argi = a.parse_args()
+    for katalog in (POSTEP, LOGI, DRZEWA):
+        katalog.mkdir(parents=True, exist_ok=True)
+    plan = wczytaj_plan()
+    for kid, powod in USUNIETE_Z_PLANU.items():
+        if kid in plan["kroki"] and stan(kid)["stan"] != "zakonczony":
+            zapisz_stan(kid, stan="zakonczony", uwagi_admina=f"usunięty z planu ({powod})")
+    tylko = set(argi.kroki.split(",")) if argi.kroki else None
+    for kid in plan["kroki"]:
+        if (tylko is None or kid in tylko) and stan(kid)["stan"] in ("w_toku", "przerwany", "do_weryfikacji", "czeka"):
+            zapisz_stan(kid, stan="oczekuje")
+    odswiez_narzedzie_bramki()
+    log(f"start: gotowe {len(gotowe(plan))}/{len(plan['kroki'])}, równolegle {argi.rownolegle}{', tylko ' + argi.kroki if tylko else ''}")
+    biegnace: dict = {}
+    pominiete: set[str] = set()
+    with ThreadPoolExecutor(max_workers=argi.rownolegle) as pula:
+        while True:
+            plan = wczytaj_plan()
+            zrobione = gotowe(plan)
+            if not wstrzymanie.is_set():
+                for k in plan["kroki"].values():
+                    if len(biegnace) >= argi.rownolegle:
+                        break
+                    if (tylko is None or k["id"] in tylko) and k["id"] not in biegnace.values() and k["id"] not in pominiete and gotowy_do_startu(k, zrobione, plan):
+                        biegnace[pula.submit(wykonaj_krok, k, plan["notatki"])] = k["id"]
+            zapisz_stan_orkiestracji(biegnace, plan)
+            if not biegnace:
+                if wstrzymanie.is_set():
+                    czekaj_na_limit()
+                    continue
+                log(f"koniec: brak kroków gotowych do startu; gotowe {len(zrobione)}/{len(plan['kroki'])}")
+                return 0
+            skonczone, _ = wait(list(biegnace), return_when=FIRST_COMPLETED)
+            for f in skonczone:
+                kid = biegnace.pop(f)
+                try:
+                    wynik = f.result()
+                    log(f"{kid}: {wynik}")
+                    if not wynik.startswith(("zakończony", "część")):
+                        pominiete.add(kid)  # w tym przebiegu bez ponownego startu; zależności i postęp zostają na dysku
+                except LimitKonta:
+                    zapisz_stan(kid, stan="oczekuje")
+                    log(f"{kid}: przerwany limitem konta, wznowi się od pliku postępu")
+                except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration) as e:  # błąd jednego kroku nie zatrzymuje budowy
+                    zapisz_stan(kid, stan="oczekuje")
+                    pominiete.add(kid)
+                    log(f"{kid}: błąd orkiestratora {type(e).__name__}: {e}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

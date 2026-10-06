@@ -8,3 +8,4 @@
 !/pipeline/README.md
 /build/*
 !/build/README.md
+!/build/tools/

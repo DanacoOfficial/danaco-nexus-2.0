@@ -1,0 +1,6996 @@
+{
+ "platforma.W03": {
+  "start": 0.0,
+  "koniec": 5.0,
+  "dur": 5.0,
+  "zal": [],
+  "opis": "Repozytorium `nexus-platform`, pakiet `nexus_wydania`: `dowiazania`, `kanaly`, `wersja` (m"
+ },
+ "platforma.E10": {
+  "start": 6.0,
+  "koniec": 9.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W03"
+  ],
+  "opis": "**Szkielet `nexus-platform`:** repozytorium (`DanacoGroup/nexus-platform` zakłada `archite"
+ },
+ "platforma.W04": {
+  "start": 5.0,
+  "koniec": 14.0,
+  "dur": 9.0,
+  "zal": [
+   "platforma.W03"
+  ],
+  "opis": "Bramka wspólna: `nexus-wydania bramka` z profilami python, node, go, rust, shell, web, fre"
+ },
+ "platforma.E11": {
+  "start": 9.0,
+  "koniec": 11.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.E10"
+  ],
+  "opis": "**`serwer/`: programy z przypiętymi sumami:** `programy.lock.json`, `instaluj.py` (odmowa "
+ },
+ "platforma.E16": {
+  "start": 11.0,
+  "koniec": 13.5,
+  "dur": 2.5,
+  "zal": [
+   "platforma.E10"
+  ],
+  "opis": "**Sekrety:** `sekrety.py`, katalogi `aplikacja/srodowiska/<srod>/<id>/sekrety/` 0700 root,"
+ },
+ "platforma.E29": {
+  "start": 13.5,
+  "koniec": 15.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.E11"
+  ],
+  "opis": "**Konta potoku, runnerów i rejestru pakietów, sudoers, sieć:** konta `nexus-ci` (1400), `n"
+ },
+ "platforma.E33": {
+  "start": 15.5,
+  "koniec": 16.5,
+  "dur": 1.0,
+  "zal": [
+   "platforma.E16",
+   "platforma.E29"
+  ],
+  "opis": "**Miejsca klucza podpisu i tokenów:** `/danaco/nexus/potok/sekrety/` (0700 `nexus-potok`: "
+ },
+ "platforma.E31": {
+  "start": 16.5,
+  "koniec": 19.0,
+  "dur": 2.5,
+  "zal": [
+   "platforma.E11",
+   "platforma.E29",
+   "platforma.E33"
+  ],
+  "opis": "**Jednostki runnerów jednorazowych z limitami:** program runnera GitHub w `programy.lock.j"
+ },
+ "platforma.E32": {
+  "start": 19.0,
+  "koniec": 20.0,
+  "dur": 1.0,
+  "zal": [
+   "platforma.E11",
+   "platforma.E29",
+   "platforma.W04"
+  ],
+  "opis": "**Klaster PostgreSQL testowy CI:** `danaco-nexus-postgres-ci` (5435, gniazdo `/run/danaco-"
+ },
+ "platforma.W05": {
+  "start": 20.0,
+  "koniec": 23.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E29",
+   "platforma.E31",
+   "platforma.E32"
+  ],
+  "opis": "Runnery własne: grupy `nexus-ci`, `nexus-wydania`, `nexus-build` w trybie jednorazowym"
+ },
+ "platforma.E30": {
+  "start": 20.0,
+  "koniec": 21.5,
+  "dur": 1.5,
+  "zal": [
+   "platforma.E29"
+  ],
+  "opis": "**Katalog rejestru, skrzynka przyjęć, jednostka ścieżki:** `/danaco/nexus/rejestr` z prawa"
+ },
+ "platforma.W07": {
+  "start": 23.0,
+  "koniec": 29.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.E30",
+   "platforma.W05"
+  ],
+  "opis": "Artefakt i rejestr: `artefakt zbuduj`, `wydanie.yml` (zapis do `przyjecia/robocze/` + `ren"
+ },
+ "platforma.W06": {
+  "start": 14.0,
+  "koniec": 17.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W04"
+  ],
+  "opis": "Szkielet repozytorium (układ `architektura-nexus.md` zał. A.13) i `nexus-wydania repozytor"
+ },
+ "platforma.K01": {
+  "start": 5.0,
+  "koniec": 11.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W03"
+  ],
+  "opis": "`nexus-platform/kontrakty/`: `problemy.json` (19 typów z `architektura-nexus.md` zał. A.2)"
+ },
+ "platforma.W08": {
+  "start": 29.0,
+  "koniec": 34.0,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W07"
+  ],
+  "opis": "Przedsionek repozytorium: `nexus-wydania przedsionek` (kanał `kanaly/przedsionek` + `sudo "
+ },
+ "design.01": {
+  "start": 17.0,
+  "koniec": 19.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `DanacoGroup/nexus-design` z szablonu `architektura-platforma.md` część W: ob"
+ },
+ "design.02": {
+  "start": 19.0,
+  "koniec": 24.0,
+  "dur": 5.0,
+  "zal": [
+   "design.01",
+   "platforma.W06"
+  ],
+  "opis": "`@nexus/design-tokens`: konwersja źródeł Nexus AI do DTCG 2025, motywy `light`/`dark`/`amo"
+ },
+ "platforma.W09": {
+  "start": 34.0,
+  "koniec": 37.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.K01",
+   "platforma.W08"
+  ],
+  "opis": "Promocja do produkcji wewnętrznej: `promuj`, kanał `kanaly/wewnetrzna`, `wewnetrzna-poprze"
+ },
+ "design.05": {
+  "start": 19.0,
+  "koniec": 22.0,
+  "dur": 3.0,
+  "zal": [
+   "design.01",
+   "platforma.W06"
+  ],
+  "opis": "`@nexus/design-fonts`, `@nexus/design-icons` (scalenie ikon AI + One, usunięcie duplikatów"
+ },
+ "platforma.W10": {
+  "start": 37.0,
+  "koniec": 45.0,
+  "dur": 8.0,
+  "zal": [
+   "platforma.W04",
+   "platforma.W09"
+  ],
+  "opis": "Budowa główna: schemat JSON `components-lock/1.json`, `ekosystem sprawdz\\|zloz`, testy kon"
+ },
+ "platforma.E12": {
+  "start": 0.0,
+  "koniec": 3.0,
+  "dur": 3.0,
+  "zal": [],
+  "opis": "**Klaster PostgreSQL przedsionków 5434 i role per składnik i środowisko (konwencja 5.1.1):"
+ },
+ "design.06": {
+  "start": 24.0,
+  "koniec": 36.0,
+  "dur": 12.0,
+  "zal": [
+   "design.01",
+   "design.02",
+   "design.05",
+   "platforma.W06"
+  ],
+  "opis": "`@nexus/design-styles` + `@nexus/design-react`: scalenie 26 komponentów AI z 15 komponenta"
+ },
+ "tozsamosc.01": {
+  "start": 23.0,
+  "koniec": 26.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E12",
+   "platforma.W05",
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `nexus-identity`: szkielet FastAPI (router publiczny 9210 i wewnętrzny 9211, "
+ },
+ "platnosci.P01": {
+  "start": 23.0,
+  "koniec": 26.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W05",
+   "platforma.W06"
+  ],
+  "opis": "Szkielet `nexus-billing`: pakiet `nexus_billing`, Python 3.12.14 (`uv.lock`, `.python-vers"
+ },
+ "tozsamosc.05": {
+  "start": 26.0,
+  "koniec": 32.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.01"
+  ],
+  "opis": "Rejestr klientów i serwerów zasobów w bazie (`clients.json` z A.4.5 — 55 wpisów, w tym kli"
+ },
+ "platforma.E15": {
+  "start": 45.0,
+  "koniec": 48.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W10"
+  ],
+  "opis": "**Caddy: jedno źródło (rozdz. 5.7):** pole `caddy` w 26 wpisach rejestru wg tabeli 5.3, `u"
+ },
+ "platnosci.P02": {
+  "start": 26.0,
+  "koniec": 28.5,
+  "dur": 2.5,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01"
+  ],
+  "opis": "Klient Stripe i podpis: przeniesienie `klient.py`, `podpis.py`, nowe metody, dwa sekrety w"
+ },
+ "home.01": {
+  "start": 23.0,
+  "koniec": 25.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.E12",
+   "platforma.W05",
+   "platforma.W06"
+  ],
+  "opis": "Szkielet repozytorium `DanacoGroup/nexus-home` poza elementami budowy głównej: `apps/home-"
+ },
+ "platnosci.P06": {
+  "start": 48.0,
+  "koniec": 53.0,
+  "dur": 5.0,
+  "zal": [
+   "platforma.E15",
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P02"
+  ],
+  "opis": "Webhooki: przyjęcie na `/api/billing/v1/webhooks/stripe` (proces `-webhooks`), dziennik `s"
+ },
+ "platnosci.U01": {
+  "start": 26.0,
+  "koniec": 28.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01"
+  ],
+  "opis": "Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitl"
+ },
+ "r04.R01": {
+  "start": 11.0,
+  "koniec": 13.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.K01",
+   "platforma.W03"
+  ],
+  "opis": "Schematy: `envelope.schema.json` (8 pól, rozdz. 5.4), `registry.schema.json`, `forbidden-f"
+ },
+ "platforma.W11": {
+  "start": 45.0,
+  "koniec": 51.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W10"
+  ],
+  "opis": "Przedsionek ekosystemu `test.danaco-nexus.pl`: przełączanie wg zamka (`uslugi przelacz --s"
+ },
+ "design.08": {
+  "start": 36.0,
+  "koniec": 40.0,
+  "dur": 4.0,
+  "zal": [
+   "design.01",
+   "design.06",
+   "platforma.W06"
+  ],
+  "opis": "Komponenty ekranów logowania i MFA `@nexus/design-react/auth` (rozdz. 2.4.6): `SignInForm`"
+ },
+ "home.03": {
+  "start": 32.0,
+  "koniec": 36.0,
+  "dur": 4.0,
+  "zal": [
+   "home.01",
+   "platforma.W06",
+   "tozsamosc.05"
+  ],
+  "opis": "Uwierzytelnianie BFF: klient `nexus-home-web` z `private_key_jwt`, `GET /api/home/v1/auth/"
+ },
+ "platnosci.P03": {
+  "start": 28.5,
+  "koniec": 31.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U01"
+  ],
+  "opis": "Katalog: `catalog/cennik.json` + `cennik.schema.json` (kształt z `architektura-witryna.md`"
+ },
+ "agent-nexus.01": {
+  "start": 17.0,
+  "koniec": 21.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `nexus-agent`: przeniesienie kodu z historią (`git filter-repo` dla ścieżek z"
+ },
+ "r04.R02": {
+  "start": 13.0,
+  "koniec": 17.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W03",
+   "r04.R01"
+  ],
+  "opis": "Rejestr typów (rozdz. 5.10) i schematy `data` ok. 130 typów aplikacji Free i fundamentu (n"
+ },
+ "platforma.E13": {
+  "start": 21.5,
+  "koniec": 23.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.E11"
+  ],
+  "opis": "**Valkey z ACL na środowisko:** `users.acl` z rejestru (`nexus_<id>`, `nexus_<id>_test`, `"
+ },
+ "platforma.E28": {
+  "start": 3.0,
+  "koniec": 6.0,
+  "dur": 3.0,
+  "zal": [],
+  "opis": "**Polecenia `uslugi przelacz` i `uslugi migruj`, układ `aplikacja/srodowiska/<srod>/`:** `"
+ },
+ "platnosci.P09": {
+  "start": 53.0,
+  "koniec": 59.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P03",
+   "platnosci.P06"
+  ],
+  "opis": "Subskrypcje: Checkout (okres `month` albo `year`, kwota z VAT przed zapłatą, adresy powrot"
+ },
+ "home.14": {
+  "start": 40.0,
+  "koniec": 47.0,
+  "dur": 7.0,
+  "zal": [
+   "design.08",
+   "home.01",
+   "home.03",
+   "platforma.W06",
+   "tozsamosc.05"
+  ],
+  "opis": "Ekran `/zaloguj` (`apps/home-login`, rozdz. 2.8): logowanie hasłem, passkey, konta zewnętr"
+ },
+ "design.07": {
+  "start": 36.5,
+  "koniec": 43.5,
+  "dur": 7.0,
+  "zal": [
+   "design.01",
+   "design.06",
+   "platforma.W06"
+  ],
+  "opis": "`@nexus/design-lit`: parytet z React, wariant `webui` (Lit z Chromium jako import zewnętrz"
+ },
+ "agent-nexus.27": {
+  "start": 21.0,
+  "koniec": 24.0,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Kontrakt prywatności według rozstrzygnięć wiążących 4 i 5 (`architektura-nexus.md` 9.4): t"
+ },
+ "r04.R03": {
+  "start": 23.5,
+  "koniec": 25.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.E13",
+   "platforma.W03",
+   "r04.R02"
+  ],
+  "opis": "Instancje szyny (rozdz. 5.2): szablon `valkey-events.service.szablon`, wpis w `uslugi/skla"
+ },
+ "platforma.E23": {
+  "start": 55.0,
+  "koniec": 60.0,
+  "dur": 5.0,
+  "zal": [
+   "platforma.E28",
+   "platforma.W11"
+  ],
+  "opis": "**Usługi per składnik fundamentu:** wpis w rejestrze → konto, katalogi, baza, Valkey, pole"
+ },
+ "platnosci.P04": {
+  "start": 31.5,
+  "koniec": 34.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01"
+  ],
+  "opis": "Model danych (rozdz. 2.5 architektury, z tabelami wspólnymi części U w jednej historii mig"
+ },
+ "platforma.E35": {
+  "start": 48.0,
+  "koniec": 50.0,
+  "dur": 2.0,
+  "zal": [
+   "design.01",
+   "platforma.E11",
+   "platforma.E15",
+   "platforma.E29",
+   "platforma.E33"
+  ],
+  "opis": "**Rejestr pakietów (`architektura-nexus.md` zał. A.11):** Verdaccio jako `danaco-nexus-npm"
+ },
+ "r04.R04": {
+  "start": 25.5,
+  "koniec": 32.5,
+  "dur": 7.0,
+  "zal": [
+   "platforma.K01",
+   "platforma.W03",
+   "r04.R01",
+   "r04.R03"
+  ],
+  "opis": "`events-python` (`nexus-events`): outbox, przekaźnik z `pg_notify`, konsument (`XAUTOCLAIM"
+ },
+ "tozsamosc.16": {
+  "start": 26.0,
+  "koniec": 32.0,
+  "dur": 6.0,
+  "zal": [
+   "agent-nexus.27",
+   "platforma.W06",
+   "tozsamosc.01"
+  ],
+  "opis": "Procedura usunięcia konta (A.8): `stop-runs` w `nexus-agent` i `nexus-agents`, jedna trans"
+ },
+ "platforma.W18": {
+  "start": 50.0,
+  "koniec": 53.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E35",
+   "platforma.W07",
+   "platforma.W09"
+  ],
+  "opis": "**Pakiety npm i Python (rodzaj `package`) w rejestrze `architektura-nexus.md` zał. A.11**:"
+ },
+ "platforma.K02": {
+  "start": 11.0,
+  "koniec": 13.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.K01"
+  ],
+  "opis": "schemat rejestru aplikacji, szablon `app.manifest.json`, pliki `urls.production.json` / `u"
+ },
+ "tozsamosc.17": {
+  "start": 32.0,
+  "koniec": 36.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.01"
+  ],
+  "opis": "Kontrakty SSO po stronie identity: klient `nexus-cloud-web`, `forward_auth` przejściowy i "
+ },
+ "platnosci.U03a": {
+  "start": 59.0,
+  "koniec": 62.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P04",
+   "platnosci.P09"
+  ],
+  "opis": "Silnik migawki dla stanów konta i subskrypcji: stany 2.5 bez organizacji (`trial_account`,"
+ },
+ "design.04": {
+  "start": 32.0,
+  "koniec": 33.5,
+  "dur": 1.5,
+  "zal": [
+   "design.01",
+   "design.02",
+   "platforma.W06"
+  ],
+  "opis": "`@nexus/design-tailwind` (preset CSS Tailwind 4)"
+ },
+ "mail.01": {
+  "start": 17.0,
+  "koniec": 20.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W04",
+   "platforma.W06"
+  ],
+  "opis": "Założenie repozytorium `nexus-mail` z szablonu platformy z wpiętym kontraktem `rozwiazania"
+ },
+ "tozsamosc.08": {
+  "start": 60.0,
+  "koniec": 65.0,
+  "dur": 5.0,
+  "zal": [
+   "home.14",
+   "platforma.E15",
+   "platforma.E23",
+   "platforma.W06",
+   "platforma.W08",
+   "tozsamosc.01"
+  ],
+  "opis": "Identity na przedsionku ekosystemu z własną bazą: trasy Caddy z `skladniki.json` (`/.well-"
+ },
+ "design.10": {
+  "start": 43.5,
+  "koniec": 55.5,
+  "dur": 12.0,
+  "zal": [
+   "design.01",
+   "design.04",
+   "design.06",
+   "design.07",
+   "platforma.K01",
+   "platforma.K02",
+   "platforma.W06"
+  ],
+  "opis": "`@nexus/design-shell`: `core` (`createShellDataSource` z domyślnymi `` `/api/${currentApp}"
+ },
+ "tozsamosc.07": {
+  "start": 53.0,
+  "koniec": 57.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.K01",
+   "platforma.W06",
+   "platforma.W18",
+   "tozsamosc.01"
+  ],
+  "opis": "Pakiety klienckie `nexus-identity-client` (Python) i `@nexus/identity-client` (TS), wpięte"
+ },
+ "platforma.E14": {
+  "start": 23.5,
+  "koniec": 25.0,
+  "dur": 1.5,
+  "zal": [
+   "platforma.E11"
+  ],
+  "opis": "**Qdrant przedsionków 6345 i tokeny:** `danaco-nexus-qdrant-przedsionki`, produkcja `jwt_r"
+ },
+ "platnosci.U04": {
+  "start": 62.0,
+  "koniec": 66.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.K01",
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U03a",
+   "tozsamosc.05"
+  ],
+  "opis": "API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py` (2.6.4); problemy z k"
+ },
+ "platforma.E24": {
+  "start": 25.0,
+  "koniec": 32.0,
+  "dur": 7.0,
+  "zal": [],
+  "opis": "**Miejsca dla aplikacji Free i usług Premium (19 składników):** wpisy rejestru, konta, baz"
+ },
+ "mail.03": {
+  "start": 36.0,
+  "koniec": 41.5,
+  "dur": 5.5,
+  "zal": [
+   "mail.01",
+   "platforma.W06",
+   "tozsamosc.17"
+  ],
+  "opis": "Środowiska planu `production`, `test`, `przedsionek` w `stalwart-plan`: nasłuchy, DKIM z p"
+ },
+ "platforma.E17": {
+  "start": 50.0,
+  "koniec": 55.0,
+  "dur": 5.0,
+  "zal": [
+   "platforma.E10",
+   "platforma.E11",
+   "platforma.E12",
+   "platforma.E13",
+   "platforma.E14",
+   "platforma.E15",
+   "platforma.E16",
+   "platforma.E28"
+  ],
+  "opis": "**`doctor/`:** kontrole platformy z rozdz. 6.3 (w tym `konfiguracja bramy zgodna`, `dowiąz"
+ },
+ "platnosci.P10": {
+  "start": 64.0,
+  "koniec": 68.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U03a",
+   "r04.R04",
+   "tozsamosc.16"
+  ],
+  "opis": "Zdarzenia, integracja z `entitlements` i usuwanie konta: `event_outbox` i publikacja `bill"
+ },
+ "r04.R05": {
+  "start": 32.5,
+  "koniec": 37.5,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W03",
+   "r04.R04"
+  ],
+  "opis": "`events-ts` (`@nexus/events`, klient `iovalkey` przez gniazdo) z tym samym zestawem testów"
+ },
+ "tozsamosc.04": {
+  "start": 36.0,
+  "koniec": 40.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "r04.R04",
+   "tozsamosc.01"
+  ],
+  "opis": "Model docelowy: tabele A.5 (`accounts` bez `email_normalized`/`login`/`company` z unikalny"
+ },
+ "mail.02": {
+  "start": 65.0,
+  "koniec": 69.0,
+  "dur": 4.0,
+  "zal": [
+   "mail.01",
+   "platforma.W06",
+   "tozsamosc.05",
+   "tozsamosc.07",
+   "tozsamosc.08"
+  ],
+  "opis": "Przełączenie BFF webmaila, klientów natywnych (konfiguracja) i weryfikacji tokenów `contro"
+ },
+ "platnosci.U05": {
+  "start": 66.0,
+  "koniec": 69.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U04"
+  ],
+  "opis": "Rezerwacje limitów i liczniki (2.10), pętla wygaszania rezerwacji w `danaco-nexus-billing-"
+ },
+ "platnosci.U06": {
+  "start": 69.0,
+  "koniec": 70.5,
+  "dur": 1.5,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P10"
+  ],
+  "opis": "Treść i wyzwalacze `billing.entitlements.changed` (schemat 2.12) i `billing.usage.threshol"
+ },
+ "mail.21": {
+  "start": 41.5,
+  "koniec": 44.5,
+  "dur": 3.0,
+  "zal": [
+   "mail.01",
+   "mail.03",
+   "platforma.W06",
+   "r04.R05",
+   "tozsamosc.04",
+   "tozsamosc.17"
+  ],
+  "opis": "Konta Stalwarta dla wszystkich kont Nexus Home (D21, `plan-wykonawczy-contacts.md` W-A1): "
+ },
+ "mail.08": {
+  "start": 23.0,
+  "koniec": 26.0,
+  "dur": 3.0,
+  "zal": [
+   "mail.01",
+   "platforma.W05",
+   "platforma.W06"
+  ],
+  "opis": "Stos bramki: `nexus-mail-infra/compose` (bez `assistant`) → `tests/stack`; pełny zestaw E2"
+ },
+ "r04.K07": {
+  "start": 57.0,
+  "koniec": 60.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E17",
+   "platforma.W03",
+   "r04.R04",
+   "r04.R05",
+   "tozsamosc.07"
+  ],
+  "opis": "Zestaw zgodności `conformance/service` szkieletu usługi (rozdz. 15.1 pkt 4 i 7) w Pythonie"
+ },
+ "platnosci.U07": {
+  "start": 70.5,
+  "koniec": 73.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U04",
+   "platnosci.U05",
+   "platnosci.U06"
+  ],
+  "opis": "Biblioteka `nexus-entitlements` (Python 3.12): klient, pamięć, `require_service`, `allowed"
+ },
+ "mail.16": {
+  "start": 69.0,
+  "koniec": 71.0,
+  "dur": 2.0,
+  "zal": [
+   "mail.01",
+   "mail.02",
+   "platforma.W06",
+   "platforma.W07"
+  ],
+  "opis": "Publikacja `@nexus/bff` (`packages/bff`, dziś `@nexus-mail/bff` prywatny): stabilne API `c"
+ },
+ "calendar.01": {
+  "start": 32.0,
+  "koniec": 34.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.E24",
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `nexus-calendar` z szablonu (`nexus-wydania repozytorium zaloz calendar`): mo"
+ },
+ "calendar.03": {
+  "start": 71.0,
+  "koniec": 78.0,
+  "dur": 7.0,
+  "zal": [
+   "calendar.01",
+   "mail.03",
+   "mail.08",
+   "mail.16",
+   "mail.21",
+   "platforma.E17",
+   "platforma.W06",
+   "r04.K07",
+   "tozsamosc.05",
+   "tozsamosc.07"
+  ],
+  "opis": "Rdzeń API i BFF: weryfikacja tokenów, klucz usługowy Stalwarta `svc-calendar-api` (C5), pr"
+ },
+ "platnosci.U09": {
+  "start": 73.5,
+  "koniec": 74.5,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U07"
+  ],
+  "opis": "Reguła zakresów i przypadki oświadczeń dla `nexus-identity`: `allowed_scopes(snapshot)` (2"
+ },
+ "home.07": {
+  "start": 74.5,
+  "koniec": 81.5,
+  "dur": 7.0,
+  "zal": [
+   "design.10",
+   "home.01",
+   "home.03",
+   "platforma.K02",
+   "platforma.W06",
+   "platnosci.P09",
+   "platnosci.U09"
+  ],
+  "opis": "Rejestr, stan aplikacji i panel startowy: `apps/loader.py` z walidacją schematem `architek"
+ },
+ "platnosci.U08": {
+  "start": 74.5,
+  "koniec": 77.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U04",
+   "platnosci.U05",
+   "platnosci.U06"
+  ],
+  "opis": "Biblioteka `@nexus/entitlements` (TypeScript, Node 26.8.2): strażnik NestJS, typy problemó"
+ },
+ "home.02": {
+  "start": 25.0,
+  "koniec": 28.0,
+  "dur": 3.0,
+  "zal": [
+   "home.01",
+   "platforma.E12",
+   "platforma.W06"
+  ],
+  "opis": "Model danych i migracje: tabele z rozdz. 2.5 (z `account_profile.company`, `shared_prefere"
+ },
+ "tozsamosc.06": {
+  "start": 74.5,
+  "koniec": 78.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.U04",
+   "platnosci.U09",
+   "tozsamosc.01"
+  ],
+  "opis": "Oświadczenia planu: klient `nexus-billing` (`GET /api/billing/v1/entitlements/{sub}`, `POS"
+ },
+ "calendar.07": {
+  "start": 78.0,
+  "koniec": 84.5,
+  "dur": 6.5,
+  "zal": [
+   "calendar.01",
+   "calendar.03",
+   "platforma.W06",
+   "platnosci.U08"
+  ],
+  "opis": "Notatki: `packages/notes-domain`, API `/notes*` z obrazami, kontrola przestrzeni przez `ne"
+ },
+ "r07.01": {
+  "start": 28.0,
+  "koniec": 30.0,
+  "dur": 2.0,
+  "zal": [
+   "home.01",
+   "home.02",
+   "platforma.W06"
+  ],
+  "opis": "Schemat `notifications`: modele, migracje, sprzątanie retencji"
+ },
+ "home.15": {
+  "start": 81.5,
+  "koniec": 83.5,
+  "dur": 2.0,
+  "zal": [
+   "home.01",
+   "home.07",
+   "platforma.K02",
+   "platforma.W06"
+  ],
+  "opis": "Kontekst powłoki i API wewnętrzne powłoki: `GET /api/home/v1/shell/context`, `PATCH /api/h"
+ },
+ "mail.07": {
+  "start": 29.0,
+  "koniec": 31.0,
+  "dur": 2.0,
+  "zal": [
+   "mail.01",
+   "platforma.W06",
+   "platforma.W07"
+  ],
+  "opis": "Publikacja `@nexus/jmap-client` w rejestrze pakietów platformy; semver, deklaracje typów, "
+ },
+ "contacts.01": {
+  "start": 32.0,
+  "koniec": 34.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.E24",
+   "platforma.W06",
+   "r04.R02"
+  ],
+  "opis": "Repozytorium `nexus-contacts` z szablonu, bramka jakości (profil `node` + `free`, `check-e"
+ },
+ "home.05": {
+  "start": 78.5,
+  "koniec": 82.5,
+  "dur": 4.0,
+  "zal": [
+   "home.01",
+   "home.03",
+   "platforma.W06",
+   "platnosci.U09",
+   "tozsamosc.06"
+  ],
+  "opis": "Preferencje wspólne: `GET/PATCH /api/home/v1/preferences` z `language`, `time_zone`, wersj"
+ },
+ "r07.02": {
+  "start": 60.0,
+  "koniec": 64.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.E13",
+   "platforma.E23",
+   "platforma.W06",
+   "r04.R03",
+   "r04.R04",
+   "r07.01"
+  ],
+  "opis": "Konsument szyny z dzierżawą, strumień martwych, jednostki `danaco-nexus-home-notifier@.ser"
+ },
+ "design.09": {
+  "start": 22.0,
+  "koniec": 32.0,
+  "dur": 10.0,
+  "zal": [
+   "design.01",
+   "platforma.W06"
+  ],
+  "opis": "`@nexus/design-brand`: generator, znaki istniejące (Nexus, Mail, One) i nowe (Home, Premiu"
+ },
+ "contacts.02": {
+  "start": 77.5,
+  "koniec": 83.0,
+  "dur": 5.5,
+  "zal": [
+   "contacts.01",
+   "mail.03",
+   "mail.07",
+   "mail.08",
+   "mail.16",
+   "mail.21",
+   "platforma.E17",
+   "platforma.W06",
+   "platnosci.U08",
+   "r04.K07",
+   "tozsamosc.05",
+   "tozsamosc.07"
+  ],
+  "opis": "Rdzeń API i BFF: tokeny, klucz usługowy Stalwarta `svc-contacts-api` (K4), dwa nasłuchy, `"
+ },
+ "search.01": {
+  "start": 83.5,
+  "koniec": 87.5,
+  "dur": 4.0,
+  "zal": [
+   "home.15",
+   "platforma.W06",
+   "r04.K07",
+   "tozsamosc.05",
+   "tozsamosc.07"
+  ],
+  "opis": "Repozytorium `nexus-search` z szablonu, szkielet FastAPI (`nexus-app-contract`, S1–S15), B"
+ },
+ "r07.03": {
+  "start": 82.5,
+  "koniec": 86.5,
+  "dur": 4.0,
+  "zal": [
+   "home.05",
+   "platforma.W06",
+   "r07.02"
+  ],
+  "opis": "Reguły: odbiorcy, preferencje, ciche godziny, grupowanie, wycofanie"
+ },
+ "r04.R12": {
+  "start": 84.5,
+  "koniec": 87.5,
+  "dur": 3.0,
+  "zal": [
+   "calendar.07",
+   "platforma.W03"
+  ],
+  "opis": "Silnik offline `@nexus/jmap-sync`: interfejs `JmapTypeBackend<T>`, testy konfliktów (rozdz"
+ },
+ "search.08": {
+  "start": 87.5,
+  "koniec": 91.0,
+  "dur": 3.5,
+  "zal": [
+   "platforma.W06",
+   "r04.R02",
+   "search.01"
+  ],
+  "opis": "Pakiet kontraktu dla aplikacji: `packages/search-contract` (schemat JSON, OpenAPI tras `se"
+ },
+ "platforma.W02": {
+  "start": 0.0,
+  "koniec": 1.0,
+  "dur": 1.0,
+  "zal": [],
+  "opis": "Konfiguracja GitHuba na obecnym koncie i planie (DW-02 rozstrzygnięte 04.10.2026: bez orga"
+ },
+ "contacts.05": {
+  "start": 83.0,
+  "koniec": 88.5,
+  "dur": 5.5,
+  "zal": [
+   "contacts.01",
+   "contacts.02",
+   "mail.03",
+   "platforma.W06",
+   "r04.R05"
+  ],
+  "opis": "Podpowiedzi adresów: moduł `contacts-events` (indeks kart), `address_suggestions`, `GET /s"
+ },
+ "r04.R06": {
+  "start": 37.5,
+  "koniec": 39.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W03",
+   "r04.R02",
+   "r04.R04"
+  ],
+  "opis": "`nexus-contract check-events` w bramce nadawcy i konsumenta"
+ },
+ "mail.17": {
+  "start": 87.5,
+  "koniec": 92.5,
+  "dur": 5.0,
+  "zal": [
+   "mail.01",
+   "mail.07",
+   "platforma.W06",
+   "r04.R12"
+  ],
+  "opis": "Uogólnienie `packages/sync` do `JmapTypeBackend<T>` (`get`, `changes`, `set`, `query`) dla"
+ },
+ "one.01": {
+  "start": 17.0,
+  "koniec": 20.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W02",
+   "platforma.W04",
+   "platforma.W06"
+  ],
+  "opis": "Przebudowa repozytorium `DanacoGroup/nexus-one`"
+ },
+ "calendar.05": {
+  "start": 78.0,
+  "koniec": 83.0,
+  "dur": 5.0,
+  "zal": [
+   "calendar.01",
+   "calendar.03",
+   "mail.03",
+   "platforma.W06"
+  ],
+  "opis": "Zaproszenia iTIP/iMIP"
+ },
+ "r07.10": {
+  "start": 86.5,
+  "koniec": 87.5,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "r07.03"
+  ],
+  "opis": "Kontrakt `notification-previews`"
+ },
+ "calendar.04": {
+  "start": 83.0,
+  "koniec": 87.0,
+  "dur": 4.0,
+  "zal": [
+   "calendar.01",
+   "calendar.03",
+   "platforma.W06"
+  ],
+  "opis": "Udostępnianie, odnośniki publiczne ICS, wolny/zajęty"
+ },
+ "mail.05": {
+  "start": 91.0,
+  "koniec": 99.5,
+  "dur": 8.5,
+  "zal": [
+   "mail.01",
+   "platforma.W06",
+   "platnosci.U05",
+   "r04.R02",
+   "r04.R03",
+   "r04.R05",
+   "r04.R06",
+   "r07.10",
+   "search.08"
+  ],
+  "opis": "Zdarzenia i trasy dla innych składników: moduł `events` (webhooki → `event_outbox`, `chang"
+ },
+ "calendar.06": {
+  "start": 84.5,
+  "koniec": 87.5,
+  "dur": 3.0,
+  "zal": [
+   "calendar.01",
+   "calendar.03",
+   "platforma.W06"
+  ],
+  "opis": "Zadania i listy zadań"
+ },
+ "design.11": {
+  "start": 55.5,
+  "koniec": 60.5,
+  "dur": 5.0,
+  "zal": [
+   "design.01",
+   "design.06",
+   "design.07",
+   "design.08",
+   "design.09",
+   "design.10",
+   "platforma.W06"
+  ],
+  "opis": "Dokumentacja (`apps/docs`), regresja wizualna (`apps/gallery`, Playwright, 3 motywy × 2 bi"
+ },
+ "one.02": {
+  "start": 20.0,
+  "koniec": 25.0,
+  "dur": 5.0,
+  "zal": [
+   "one.01",
+   "platforma.W06"
+  ],
+  "opis": "Wydzielenie serwera Sync z `nexus-account`"
+ },
+ "calendar.08": {
+  "start": 92.5,
+  "koniec": 108.5,
+  "dur": 16.0,
+  "zal": [
+   "calendar.01",
+   "calendar.03",
+   "calendar.04",
+   "calendar.05",
+   "calendar.06",
+   "calendar.07",
+   "contacts.05",
+   "design.06",
+   "design.10",
+   "mail.16",
+   "mail.17",
+   "platforma.W06",
+   "r04.R12"
+  ],
+  "opis": "Aplikacja webowa: widoki dzień/tydzień/miesiąc/agenda, okno wydarzenia (RRULE, przypomnien"
+ },
+ "platnosci.U10": {
+  "start": 81.5,
+  "koniec": 83.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "tozsamosc.06"
+  ],
+  "opis": "Migracja oświadczeń bez zrywania Nexus One. Etap A: dodać `nexus_tier`, `nexus_org`, `nexu"
+ },
+ "design.03": {
+  "start": 33.5,
+  "koniec": 35.5,
+  "dur": 2.0,
+  "zal": [
+   "design.01",
+   "design.02",
+   "platforma.W06"
+  ],
+  "opis": "Warstwy zgodności `compat/nexus-ai.css`, `compat/nexus-mail.css`; codemody `tools/codemods"
+ },
+ "tozsamosc.15": {
+  "start": 32.0,
+  "koniec": 40.0,
+  "dur": 8.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.01"
+  ],
+  "opis": "Organizacje Business i SSO organizacji: `kind=business` (jedna organizacja na zweryfikowan"
+ },
+ "tozsamosc.12": {
+  "start": 40.0,
+  "koniec": 45.0,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.01",
+   "tozsamosc.04"
+  ],
+  "opis": "MFA: TOTP (ochrona przed powtórzeniem kroku), 10 kodów zapasowych, wyzwanie 5 min / 5 błęd"
+ },
+ "platnosci.U12": {
+  "start": 77.5,
+  "koniec": 81.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U07",
+   "platnosci.U08"
+  ],
+  "opis": "Testy kontraktowe uprawnień dla każdej aplikacji: generator przypadków (aplikacja/usługa ×"
+ },
+ "design.12": {
+  "start": 60.5,
+  "koniec": 61.5,
+  "dur": 1.0,
+  "zal": [
+   "design.01",
+   "design.02",
+   "design.03",
+   "design.04",
+   "design.05",
+   "design.06",
+   "design.07",
+   "design.08",
+   "design.09",
+   "design.10",
+   "design.11",
+   "platforma.W06"
+  ],
+  "opis": "Wydanie 1.0.0: przedsionek repozytorium (dokumentacja pod `https://design.przedsionek.dana"
+ },
+ "one.03": {
+  "start": 83.5,
+  "koniec": 86.5,
+  "dur": 3.0,
+  "zal": [
+   "one.01",
+   "one.02",
+   "platforma.E17",
+   "platforma.W06",
+   "platnosci.U10",
+   "tozsamosc.05",
+   "tozsamosc.07"
+  ],
+  "opis": "Uwierzytelnianie wyłącznie tokenami Nexus Home i kontrola zdrowia"
+ },
+ "cloud.01": {
+  "start": 17.0,
+  "koniec": 19.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `nexus-cloud` z szablonu i bramka jakości"
+ },
+ "memory.01": {
+  "start": 78.5,
+  "koniec": 82.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Repozytorium `nexus-memory`, szkielet FastAPI, konfiguracja `NEXUS_MEMORY_*`, weryfikacja "
+ },
+ "design.16": {
+  "start": 61.5,
+  "koniec": 67.5,
+  "dur": 6.0,
+  "zal": [
+   "design.01",
+   "design.12",
+   "platforma.W06"
+  ],
+  "opis": "Migracja Nexus One: WebUI (`sidebar`, `newtab`, `assistant`, `signin`, `workspaces`) na `n"
+ },
+ "search.02": {
+  "start": 87.5,
+  "koniec": 90.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E12",
+   "platforma.E24",
+   "platforma.W06",
+   "search.01"
+  ],
+  "opis": "Schemat i konfiguracja FTS: `documents` z partycjami, `acl_group_members`, `polish_ispell`"
+ },
+ "cloud.03": {
+  "start": 48.0,
+  "koniec": 51.0,
+  "dur": 3.0,
+  "zal": [
+   "cloud.01",
+   "platforma.E12",
+   "platforma.E13",
+   "platforma.E15",
+   "platforma.E16",
+   "platforma.E24",
+   "platforma.W06"
+  ],
+  "opis": "Instancja Nextcloud w `nextcloud/` i jednostki w miejscu składnika"
+ },
+ "r04.R07": {
+  "start": 99.5,
+  "koniec": 101.5,
+  "dur": 2.0,
+  "zal": [
+   "mail.05",
+   "platforma.W03"
+  ],
+  "opis": "Źródła Stalwarta (rozdz. 5.8): specyfikacja dla `mail.05`, `calendar.09`, `contacts.08`, m"
+ },
+ "platnosci.P13": {
+  "start": 34.5,
+  "koniec": 36.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01"
+  ],
+  "opis": "Klienci dla ekranów: `@nexus/billing-client` (TypeScript, generowany z OpenAPI) dla BFF Ne"
+ },
+ "platnosci.U14": {
+  "start": 83.5,
+  "koniec": 84.5,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U07",
+   "tozsamosc.06"
+  ],
+  "opis": "Rezerwacja `home.devices` w `nexus-identity`: wywołanie `reserve` przy rejestracji nowej i"
+ },
+ "design.24": {
+  "start": 61.5,
+  "koniec": 71.5,
+  "dur": 10.0,
+  "zal": [
+   "design.01",
+   "design.12",
+   "platforma.W06"
+  ],
+  "opis": "**Wzorce ekranów 19 aplikacji (rozstrzygnięcie wiążące 22):** w każdym repozytorium z inte"
+ },
+ "one.05": {
+  "start": 86.5,
+  "koniec": 90.5,
+  "dur": 4.0,
+  "zal": [
+   "one.01",
+   "one.03",
+   "platforma.E13",
+   "platforma.W06",
+   "r04.R01",
+   "r04.R02",
+   "r04.R03",
+   "r04.R05",
+   "r04.R06"
+  ],
+  "opis": "Baza `nexus_one`, `event_outbox` i publikacja `one.*` (rozstrzygnięcia 1–2)"
+ },
+ "one.13": {
+  "start": 86.5,
+  "koniec": 90.5,
+  "dur": 4.0,
+  "zal": [
+   "one.01",
+   "one.03",
+   "platforma.W06",
+   "tozsamosc.05",
+   "tozsamosc.08"
+  ],
+  "opis": "Przeglądarka: logowanie Nexus Home w zakresach Free, odbiorcy na API, konsumenci tokenów, "
+ },
+ "r04.K01": {
+  "start": 13.0,
+  "koniec": 14.5,
+  "dur": 1.5,
+  "zal": [
+   "platforma.K01",
+   "platforma.K02",
+   "platforma.W03",
+   "r04.R01"
+  ],
+  "opis": "Schemat deklaracji `premium-extensions.schema.json` (zał. A.8) i generator listy celów `pr"
+ },
+ "tozsamosc.18": {
+  "start": 84.5,
+  "koniec": 87.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.U14",
+   "tozsamosc.01"
+  ],
+  "opis": "Tokeny aplikacji natywnych: klienci powłok `nexus-home-android`, `-ios`, `-desktop` (`rozw"
+ },
+ "platnosci.U13": {
+  "start": 84.5,
+  "koniec": 85.5,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U12"
+  ],
+  "opis": "Przypadki „Free bez AI” dla scenariusza E2E przedsionka ekosystemu: lista hostów i tras wa"
+ },
+ "calendar.09": {
+  "start": 101.5,
+  "koniec": 108.5,
+  "dur": 7.0,
+  "zal": [
+   "calendar.01",
+   "calendar.03",
+   "mail.03",
+   "mail.05",
+   "platforma.W06",
+   "r04.R05",
+   "r04.R06",
+   "r04.R07",
+   "r07.10"
+  ],
+  "opis": "Proces `worker`: moduły `calendar-events` (`changes-feed`, push JMAP, `jmap_sync_state`), "
+ },
+ "search.03": {
+  "start": 90.5,
+  "koniec": 96.5,
+  "dur": 6.0,
+  "zal": [
+   "home.07",
+   "platforma.W06",
+   "platnosci.U04",
+   "search.01",
+   "search.02"
+  ],
+  "opis": "Usługa zapytań: parser operatorów, budowa `tsquery` (polish OR simple/unaccent), ranking, "
+ },
+ "memory.02": {
+  "start": 82.5,
+  "koniec": 86.5,
+  "dur": 4.0,
+  "zal": [
+   "memory.01",
+   "platforma.W06"
+  ],
+  "opis": "Schemat `memory` (16 tabel z rozdz. 4.1), migracje Alembic, role `nexus_memory_app`/`nexus"
+ },
+ "home.08": {
+  "start": 45.0,
+  "koniec": 50.0,
+  "dur": 5.0,
+  "zal": [
+   "home.01",
+   "home.03",
+   "platforma.W06",
+   "tozsamosc.12"
+  ],
+  "opis": "Bezpieczeństwo i urządzenia: pośrednik `security/*`, `devices/*` na `/api/identity/v1/me/*"
+ },
+ "home.09": {
+  "start": 59.0,
+  "koniec": 64.0,
+  "dur": 5.0,
+  "zal": [
+   "home.01",
+   "home.03",
+   "platforma.W06",
+   "platnosci.P09",
+   "platnosci.P13"
+  ],
+  "opis": "Plan i płatności w `features/plan`: przeniesienie `frontend/src/platnosci` (bez `Grupa.tsx"
+ },
+ "cloud.04": {
+  "start": 65.0,
+  "koniec": 69.0,
+  "dur": 4.0,
+  "zal": [
+   "cloud.01",
+   "cloud.03",
+   "platforma.W06",
+   "tozsamosc.05",
+   "tozsamosc.08",
+   "tozsamosc.17"
+  ],
+  "opis": "Logowanie do Nextcloud przez `user_oidc` z klientem `nexus-cloud-web`; wyłączenie `user_sa"
+ },
+ "agents.01": {
+  "start": 78.5,
+  "koniec": 81.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Repozytorium `DanacoGroup/nexus-agents`, szkielet FastAPI, Alembic ze schematem `agents` ("
+ },
+ "r04.K03": {
+  "start": 85.5,
+  "koniec": 87.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W03",
+   "platnosci.U13",
+   "r04.K01"
+  ],
+  "opis": "`nexus-contract check-extensions` — warstwy 1 i 2 z listą `free-bez-ai.json`"
+ },
+ "mail.12": {
+  "start": 48.0,
+  "koniec": 51.5,
+  "dur": 3.5,
+  "zal": [
+   "mail.01",
+   "platforma.E15",
+   "platforma.E16",
+   "platforma.E24",
+   "platforma.W06"
+  ],
+  "opis": "`deploy/`: szablony jednostek `danaco-nexus-mail*` (rejestr `architektura-platforma.md` cz"
+ },
+ "r04.K02": {
+  "start": 14.5,
+  "koniec": 16.0,
+  "dur": 1.5,
+  "zal": [
+   "platforma.W03",
+   "r04.K01"
+  ],
+  "opis": "Specyfikacja zachowania slotu i testy kontraktowe slotu w `testing/` (implementację kompon"
+ },
+ "password.01": {
+  "start": 57.0,
+  "koniec": 59.0,
+  "dur": 2.0,
+  "zal": [
+   "design.06",
+   "design.10",
+   "platforma.W06",
+   "tozsamosc.07"
+  ],
+  "opis": "Szkielet repozytorium `nexus-password` z szablonu"
+ },
+ "one.07": {
+  "start": 90.5,
+  "koniec": 96.5,
+  "dur": 6.0,
+  "zal": [
+   "one.01",
+   "one.05",
+   "platforma.W06",
+   "platnosci.U01",
+   "r04.K07",
+   "tozsamosc.12",
+   "tozsamosc.15",
+   "tozsamosc.18"
+  ],
+  "opis": "API `/api/one/v1`"
+ },
+ "one.15": {
+  "start": 90.5,
+  "koniec": 98.5,
+  "dur": 8.0,
+  "zal": [
+   "design.02",
+   "design.07",
+   "design.10",
+   "design.16",
+   "home.07",
+   "one.01",
+   "one.13",
+   "platforma.W06"
+  ],
+  "opis": "Nowa karta i panel boczny jako nośnik ekosystemu"
+ },
+ "r04.R10": {
+  "start": 39.5,
+  "koniec": 42.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W03",
+   "r04.R04",
+   "r04.R05",
+   "tozsamosc.16"
+  ],
+  "opis": "Usunięcie: moduł `account_lifecycle.on_deleted`, zestaw `conformance/account-deletion`"
+ },
+ "r04.K04": {
+  "start": 87.5,
+  "koniec": 90.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W03",
+   "r04.K02",
+   "r04.K03",
+   "tozsamosc.05"
+  ],
+  "opis": "Generator testu E2E warstwy 4 (`premium-free-guard.spec.ts`) i pomocnik `loginAsFreeUser`"
+ },
+ "platforma.W20": {
+  "start": 37.0,
+  "koniec": 39.5,
+  "dur": 2.5,
+  "zal": [
+   "platforma.W08",
+   "platforma.W09"
+  ],
+  "opis": "**Model wdrożeń Vercel (`architektura-nexus.md` rozdz. 15.6–15.7):** podgląd PR (zadanie `"
+ },
+ "home.04": {
+  "start": 40.0,
+  "koniec": 42.0,
+  "dur": 2.0,
+  "zal": [
+   "home.01",
+   "home.03",
+   "platforma.W06",
+   "tozsamosc.04"
+  ],
+  "opis": "Profil: `GET/PATCH /api/home/v1/me` (nazwa → `PATCH /api/identity/v1/me`; firma → `account"
+ },
+ "one.04": {
+  "start": 96.5,
+  "koniec": 98.5,
+  "dur": 2.0,
+  "zal": [
+   "one.01",
+   "one.03",
+   "platforma.E10",
+   "platforma.E12",
+   "platforma.E15",
+   "platforma.W06"
+  ],
+  "opis": "Jednostki, konto i porty na platformie (naprawy audytu 06)"
+ },
+ "password.02": {
+  "start": 59.0,
+  "koniec": 64.0,
+  "dur": 5.0,
+  "zal": [
+   "password.01",
+   "platforma.W06"
+  ],
+  "opis": "`packages/nigori-crypto` i `test-vectors/nigori.json`"
+ },
+ "memory.07": {
+  "start": 86.5,
+  "koniec": 94.5,
+  "dur": 8.0,
+  "zal": [
+   "memory.01",
+   "memory.02",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Zgody i punkt decyzji: katalog (Password i Wallet poza katalogiem zgód stałych — wyłącznie"
+ },
+ "agents.03": {
+  "start": 81.5,
+  "koniec": 85.5,
+  "dur": 4.0,
+  "zal": [
+   "agents.01",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Uruchomienie: `GET /api/agents/v1/internal/profiles` (definicja główna + podagenci, `denie"
+ },
+ "r04.K05": {
+  "start": 16.0,
+  "koniec": 18.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W03",
+   "r04.K01"
+  ],
+  "opis": "Strażnik wyjścia HTTP (warstwa 5) dla `httpx` i `undici`/`fetch`"
+ },
+ "agent-nexus.09": {
+  "start": 21.0,
+  "koniec": 30.0,
+  "dur": 9.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Zadania w tle: `kind` ∈ {`agent_run`, `program`, `tool`, `vm_session`}, `JobSpec` z `steps"
+ },
+ "cloud.05": {
+  "start": 69.0,
+  "koniec": 72.0,
+  "dur": 3.0,
+  "zal": [
+   "cloud.01",
+   "cloud.04",
+   "platforma.W06",
+   "r04.R02",
+   "tozsamosc.04"
+  ],
+  "opis": "Zakładanie kont i tabela `cloud_accounts`"
+ },
+ "calendar.11": {
+  "start": 87.5,
+  "koniec": 91.5,
+  "dur": 4.0,
+  "zal": [
+   "calendar.01",
+   "calendar.06",
+   "calendar.07",
+   "mail.12",
+   "platforma.W06"
+  ],
+  "opis": "Zgodność CalDAV z klientami zewnętrznymi"
+ },
+ "r09.01": {
+  "start": 83.5,
+  "koniec": 87.5,
+  "dur": 4.0,
+  "zal": [
+   "design.10",
+   "home.15",
+   "platforma.W06"
+  ],
+  "opis": "`nexus-home/packages/native-bridge`"
+ },
+ "platforma.E22": {
+  "start": 60.0,
+  "koniec": 63.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E12",
+   "platforma.E13",
+   "platforma.E14",
+   "platforma.E15",
+   "platforma.E28",
+   "platforma.W08"
+  ],
+  "opis": "**Przedsionek repozytorium (środowisko `przedsionek`):** szablony z przyrostkiem `-przedsi"
+ },
+ "platforma.W22": {
+  "start": 39.5,
+  "koniec": 42.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W20"
+  ],
+  "opis": "**Kontrola 33 „działa i wygląda”** (`architektura-platforma.md` rozdz. 2.5.1, rozstrzygnię"
+ },
+ "home.10": {
+  "start": 82.5,
+  "koniec": 86.5,
+  "dur": 4.0,
+  "zal": [
+   "home.01",
+   "home.04",
+   "home.05",
+   "home.08",
+   "home.09",
+   "platforma.W06",
+   "tozsamosc.16"
+  ],
+  "opis": "Eksport i usunięcie konta: przepływy interfejsu (`ExportFlow`, `DeleteAccountFlow` z zacho"
+ },
+ "one.10": {
+  "start": 98.5,
+  "koniec": 105.5,
+  "dur": 7.0,
+  "zal": [
+   "one.01",
+   "one.04",
+   "platforma.E10",
+   "platforma.E15",
+   "platforma.E17",
+   "platforma.W06"
+  ],
+  "opis": "Serwer aktualizacji na platformie"
+ },
+ "calendar.14": {
+  "start": 90.5,
+  "koniec": 93.5,
+  "dur": 3.0,
+  "zal": [
+   "calendar.01",
+   "design.10",
+   "platforma.W06",
+   "platnosci.U09",
+   "r04.K01",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05"
+  ],
+  "opis": "Punkty rozszerzeń Premium (architektura rozdz. 11): `extensions/premium.json`, sloty `@nex"
+ },
+ "search.13": {
+  "start": 96.5,
+  "koniec": 104.5,
+  "dur": 8.0,
+  "zal": [
+   "design.06",
+   "design.07",
+   "platforma.W06",
+   "search.01",
+   "search.03"
+  ],
+  "opis": "Interfejs: strona wyników w powłoce (zakładki aplikacji, filtry, podgląd, stany ładowania,"
+ },
+ "agent-nexus.15": {
+  "start": 83.5,
+  "koniec": 88.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.01",
+   "design.10",
+   "home.15",
+   "platforma.W06"
+  ],
+  "opis": "Pakiet `@nexus/agent-embed` (React + Lit; `NexusAgentPanel` wydzielony z `_tworczy/ChatPan"
+ },
+ "r04.R11": {
+  "start": 42.5,
+  "koniec": 46.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W03",
+   "r04.R10",
+   "tozsamosc.16"
+  ],
+  "opis": "Eksport: `account_lifecycle.on_export_requested`, formaty części, zestaw `conformance/acco"
+ },
+ "r04.K06": {
+  "start": 45.0,
+  "koniec": 46.5,
+  "dur": 1.5,
+  "zal": [
+   "platforma.W03",
+   "platforma.W10",
+   "r04.K01"
+  ],
+  "opis": "`nexus-contract validate-manifest`, `build-registry` (budowa główna) i `--catalog` (cennik"
+ },
+ "r09.14": {
+  "start": 17.0,
+  "koniec": 20.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "`nexus-platform` (pakiety kontraktowe, `conformance/service`, szablon Caddy, schematy)"
+ },
+ "cloud.06": {
+  "start": 19.0,
+  "koniec": 21.5,
+  "dur": 2.5,
+  "zal": [
+   "cloud.01",
+   "platforma.W06"
+  ],
+  "opis": "Składowa `cloud` licznika: pomiar, raport do `nexus-billing`, `GET /quota` (część `r04.R09"
+ },
+ "calendar.02": {
+  "start": 34.0,
+  "koniec": 36.5,
+  "dur": 2.5,
+  "zal": [
+   "calendar.01",
+   "mail.07",
+   "platforma.W06",
+   "r04.R01",
+   "r04.R02"
+  ],
+  "opis": "ADR C1–C10, wersje bibliotek, kontrakt OpenAPI 3.1 (`calendar-api-contract`), schematy `da"
+ },
+ "agent-nexus.12": {
+  "start": 24.0,
+  "koniec": 31.0,
+  "dur": 7.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Rejestr narzędzi z pakietów składników (punkt wejścia `nexus_agent.tools`, routery `nexus_"
+ },
+ "calendar.10": {
+  "start": 108.5,
+  "koniec": 110.5,
+  "dur": 2.0,
+  "zal": [
+   "calendar.01",
+   "calendar.09",
+   "platforma.W06",
+   "search.08"
+  ],
+  "opis": "Dokumenty wyszukiwania"
+ },
+ "calendar.12": {
+  "start": 87.0,
+  "koniec": 89.0,
+  "dur": 2.0,
+  "zal": [
+   "calendar.01",
+   "calendar.07",
+   "platforma.W06"
+  ],
+  "opis": "Kontrakt dla Nexus One i Nexus Home"
+ },
+ "studio.01": {
+  "start": 17.0,
+  "koniec": 19.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `DanacoGroup/nexus-studio`, szkielet (backend, `packages/imaging`, `web`, `e2"
+ },
+ "r04.K08": {
+  "start": 90.5,
+  "koniec": 92.0,
+  "dur": 1.5,
+  "zal": [
+   "platforma.W03",
+   "platforma.W06",
+   "platnosci.U13",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05",
+   "r04.K06",
+   "r04.K07"
+  ],
+  "opis": "Wpięcie kontraktu w szablon repozytorium: kroki bramki (`check-events`, `check-extensions`"
+ },
+ "cloud.15": {
+  "start": 72.0,
+  "koniec": 75.0,
+  "dur": 3.0,
+  "zal": [
+   "cloud.01",
+   "cloud.05",
+   "platforma.W06",
+   "tozsamosc.04"
+  ],
+  "opis": "Poświadczenia WebDAV urządzeń"
+ },
+ "agent-nexus.05": {
+  "start": 78.5,
+  "koniec": 81.5,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Uwierzytelnienie OIDC (`aud=nexus-agent`, `nexus.agent`, `nexus.agent.internal`, zgodność "
+ },
+ "agent-nexus.06": {
+  "start": 85.5,
+  "koniec": 92.5,
+  "dur": 7.0,
+  "zal": [
+   "agent-nexus.01",
+   "agents.03",
+   "platforma.W06"
+  ],
+  "opis": "API v1 rozmów i przebiegów z pełnym wejściem 7.2.1 (`agent_definition_id`, `agent_version_"
+ },
+ "one.08": {
+  "start": 98.5,
+  "koniec": 105.5,
+  "dur": 7.0,
+  "zal": [
+   "one.01",
+   "one.05",
+   "one.07",
+   "password.02",
+   "platforma.W06",
+   "tozsamosc.05",
+   "tozsamosc.12"
+  ],
+  "opis": "Kontrakt REST dla Nexus Password (KS2–KS7, KS9, KS10, KS12) i reguły protokołu"
+ },
+ "cloud.07": {
+  "start": 72.0,
+  "koniec": 75.0,
+  "dur": 3.0,
+  "zal": [
+   "cloud.01",
+   "cloud.05",
+   "cloud.06",
+   "platforma.W06",
+   "platnosci.U06",
+   "r04.R04"
+  ],
+  "opis": "Kwota dynamiczna Nextclouda (część `r04.R09`)"
+ },
+ "calendar.15": {
+  "start": 110.5,
+  "koniec": 113.5,
+  "dur": 3.0,
+  "zal": [
+   "calendar.01",
+   "calendar.02",
+   "calendar.03",
+   "calendar.04",
+   "calendar.05",
+   "calendar.06",
+   "calendar.07",
+   "calendar.08",
+   "calendar.09",
+   "calendar.10",
+   "calendar.11",
+   "calendar.12",
+   "calendar.14",
+   "design.24",
+   "platforma.E22",
+   "platforma.W06",
+   "platforma.W07",
+   "platforma.W08",
+   "platforma.W09",
+   "platforma.W22",
+   "r04.K08"
+  ],
+  "opis": "Wydanie: przedsionek repozytorium → produkcja wewnętrzna; jednostki systemd, Caddy, runboo"
+ },
+ "r09.02": {
+  "start": 87.5,
+  "koniec": 98.5,
+  "dur": 11.0,
+  "zal": [
+   "platforma.W06",
+   "r09.01",
+   "r09.14",
+   "tozsamosc.06"
+  ],
+  "opis": "`nexus-mobile`"
+ },
+ "agent-nexus.08": {
+  "start": 30.0,
+  "koniec": 34.0,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Zdarzenia `agent.*` (tabela 7.4, w tym `agent.task.*` z `cancelled`, `agent.interaction.re"
+ },
+ "studio.03": {
+  "start": 19.0,
+  "koniec": 21.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01"
+  ],
+  "opis": "Schemat `studio` (Alembic): `projects`, `assets`, `renders` z indeksami"
+ },
+ "builder.01": {
+  "start": 17.0,
+  "koniec": 19.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `nexus-builder`, szkielet FastAPI, Alembic, bramka jakości (ruff, mypy, pytes"
+ },
+ "r07.04": {
+  "start": 87.5,
+  "koniec": 90.5,
+  "dur": 3.0,
+  "zal": [
+   "home.03",
+   "home.10",
+   "platforma.W06",
+   "r04.R10",
+   "r04.R11",
+   "r07.03",
+   "tozsamosc.16"
+  ],
+  "opis": "Kanał A, API `/api/home/v1/notifications/*`, SSE przez BFF, usunięcie konta i część ekspor"
+ },
+ "one.17": {
+  "start": 105.5,
+  "koniec": 108.5,
+  "dur": 3.0,
+  "zal": [
+   "calendar.03",
+   "cloud.15",
+   "one.01",
+   "one.13",
+   "platforma.W06"
+  ],
+  "opis": "Chmura i kalendarz w przeglądarce na API aplikacji Free"
+ },
+ "one.21": {
+  "start": 105.5,
+  "koniec": 110.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.05",
+   "agent-nexus.15",
+   "design.10",
+   "one.01",
+   "one.15",
+   "platforma.W06",
+   "platnosci.U09",
+   "platnosci.U13",
+   "r04.K01",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05"
+  ],
+  "opis": "Punkty rozszerzeń Premium (format `architektura-nexus.md` zał. A.8)"
+ },
+ "agent-nexus.10": {
+  "start": 31.0,
+  "koniec": 39.0,
+  "dur": 8.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Jednostki przejściowe `nexus-agent-run-*` i `nexus-agent-task-*` w plasterku `nexus-agent-"
+ },
+ "r09.05": {
+  "start": 98.5,
+  "koniec": 107.5,
+  "dur": 9.0,
+  "zal": [
+   "platforma.W06",
+   "r09.01",
+   "r09.14",
+   "tozsamosc.06"
+  ],
+  "opis": "`nexus-desktop`"
+ },
+ "cloud.12": {
+  "start": 19.0,
+  "koniec": 24.0,
+  "dur": 5.0,
+  "zal": [
+   "cloud.01",
+   "platforma.W06"
+  ],
+  "opis": "Trasy usługowe dla aplikacji (port wewnętrzny)"
+ },
+ "studio.04": {
+  "start": 78.5,
+  "koniec": 81.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.U07",
+   "studio.01",
+   "studio.03",
+   "tozsamosc.06"
+  ],
+  "opis": "Uwierzytelnienie i uprawnienia: JWKS `nexus-identity`, zakresy `nexus.studio*`, 402 bez Pr"
+ },
+ "one.16": {
+  "start": 113.5,
+  "koniec": 117.5,
+  "dur": 4.0,
+  "zal": [
+   "calendar.07",
+   "calendar.12",
+   "calendar.15",
+   "one.01",
+   "one.13",
+   "platforma.W06"
+  ],
+  "opis": "Notatki panelu bocznego przez API `nexus-calendar`"
+ },
+ "agent-nexus.13": {
+  "start": 94.5,
+  "koniec": 101.5,
+  "dur": 7.0,
+  "zal": [
+   "agent-nexus.01",
+   "memory.07",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Konektory danych aplikacji Free (`mail` JMAP, `calendar`, `contacts`, `cloud`, `photos`, `"
+ },
+ "builder.02": {
+  "start": 19.0,
+  "koniec": 22.0,
+  "dur": 3.0,
+  "zal": [
+   "builder.01",
+   "platforma.W06"
+  ],
+  "opis": "Schemat `builder`: 17 tabel z rozdz. 7 (w tym `audit_log` wg `rozwiazania/13-r13.md`, `eve"
+ },
+ "r04.R09": {
+  "start": 101.5,
+  "koniec": 103.5,
+  "dur": 2.0,
+  "zal": [
+   "cloud.06",
+   "cloud.07",
+   "mail.05",
+   "platforma.W03",
+   "platnosci.U05",
+   "platnosci.U06"
+  ],
+  "opis": "Licznik (rozdz. 6): zestaw `conformance/storage`, pomiar zakresu `usedDiskQuota` (kalendar"
+ },
+ "chat.01": {
+  "start": 17.0,
+  "koniec": 19.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "Szkielet repozytorium `nexus-chat` z szablonu"
+ },
+ "one.11": {
+  "start": 108.5,
+  "koniec": 111.5,
+  "dur": 3.0,
+  "zal": [
+   "one.01",
+   "one.10",
+   "platforma.W06"
+  ],
+  "opis": "Pakowanie Linux i repozytorium apt/rpm"
+ },
+ "one.20": {
+  "start": 110.5,
+  "koniec": 113.5,
+  "dur": 3.0,
+  "zal": [
+   "one.01",
+   "one.15",
+   "platforma.W06",
+   "r07.04"
+  ],
+  "opis": "Centrum powiadomień w przeglądarce"
+ },
+ "agent-nexus.20": {
+  "start": 34.0,
+  "koniec": 40.0,
+  "dur": 6.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Obserwowalność wg `rozwiazania/12-r12.md`: 31 rodzin metryk z rozdz. 14 (lista `rozwiazani"
+ },
+ "cloud.08": {
+  "start": 75.0,
+  "koniec": 81.0,
+  "dur": 6.0,
+  "zal": [
+   "cloud.01",
+   "cloud.05",
+   "cloud.06",
+   "platforma.W06"
+  ],
+  "opis": "API plików `/api/cloud/v1`"
+ },
+ "photos.01": {
+  "start": 17.0,
+  "koniec": 20.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `nexus-photos` z szablonu, bramka i szkielet usługi `rozwiazania/04-r04.md` r"
+ },
+ "studio.05": {
+  "start": 34.0,
+  "koniec": 40.0,
+  "dur": 6.0,
+  "zal": [
+   "agent-nexus.08",
+   "agent-nexus.09",
+   "agent-nexus.12",
+   "platforma.W06",
+   "studio.01",
+   "studio.03"
+  ],
+  "opis": "`JobSpec` i wykonawca renderów na `kind=program`: model `renders/jobspec.py`, 12 specyfika"
+ },
+ "one.14": {
+  "start": 111.5,
+  "koniec": 113.5,
+  "dur": 2.0,
+  "zal": [
+   "one.01",
+   "one.13",
+   "password.02",
+   "platforma.W06"
+  ],
+  "opis": "Fraza synchronizacji: siła (KS8) i wektory Nexus Password w CI (KS11)"
+ },
+ "one.18": {
+  "start": 113.5,
+  "koniec": 115.5,
+  "dur": 2.0,
+  "zal": [
+   "cloud.15",
+   "one.01",
+   "one.17",
+   "platforma.W06",
+   "platnosci.U01",
+   "platnosci.U05",
+   "platnosci.U06",
+   "r04.R09"
+  ],
+  "opis": "Kopia profilu w granicach przestrzeni Free (`architektura-cloud.md` rozdz. 0.6)"
+ },
+ "one.19": {
+  "start": 115.5,
+  "koniec": 117.5,
+  "dur": 2.0,
+  "zal": [
+   "one.01",
+   "one.15",
+   "platforma.W06",
+   "search.13"
+  ],
+  "opis": "Nexus Search w przeglądarce (`architektura-search.md` 10.6.2)"
+ },
+ "agent-nexus.03": {
+  "start": 39.0,
+  "koniec": 44.0,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Naprawy procesu roboczego z audytu 06: `_watch_cancel` odporny na błąd bazy, zamknięcie pr"
+ },
+ "agent-nexus.04": {
+  "start": 78.5,
+  "koniec": 83.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Pula kont CLI w bazie: `cli_accounts`, `cli_account_events`, wspólne przerwy, rozpoznanie "
+ },
+ "agent-nexus.07": {
+  "start": 40.0,
+  "koniec": 45.0,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Rozliczenie: segmenty przebiegu, rezerwacja kredytów (`architektura-platnosci.md` część P;"
+ },
+ "agent-nexus.11": {
+  "start": 44.0,
+  "koniec": 49.0,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Izolacja trybu Kod i przeglądarki: `.git` bez zapisu, git w piaskownicy, przeglądarka agen"
+ },
+ "agent-nexus.17": {
+  "start": 45.0,
+  "koniec": 50.0,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Nexus One: panel boczny na `/api/agent/v1`, karta „Zapytaj Nexus” tylko Premium, usunięcie"
+ },
+ "chat.02": {
+  "start": 83.5,
+  "koniec": 86.5,
+  "dur": 3.0,
+  "zal": [
+   "chat.01",
+   "home.15",
+   "platforma.W06",
+   "tozsamosc.05",
+   "tozsamosc.07"
+  ],
+  "opis": "BFF, uwierzytelnienie i zakresy"
+ },
+ "chat.03": {
+  "start": 19.0,
+  "koniec": 22.0,
+  "dur": 3.0,
+  "zal": [
+   "chat.01",
+   "platforma.E12",
+   "platforma.W06"
+  ],
+  "opis": "Model danych i migracje"
+ },
+ "studio.06": {
+  "start": 81.5,
+  "koniec": 86.5,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.03",
+   "studio.04"
+  ],
+  "opis": "Projekty i zasoby: API (`/projects`, `/assets`), zapis i odczyt w `Nexus/Studio/` przez AP"
+ },
+ "cloud.13": {
+  "start": 75.0,
+  "koniec": 79.0,
+  "dur": 4.0,
+  "zal": [
+   "cloud.01",
+   "cloud.05",
+   "platforma.W06",
+   "r04.R02",
+   "r04.R06"
+  ],
+  "opis": "Most Nextclouda i zdarzenia `cloud.*` (wykonanie specyfikacji `r04.R08`)"
+ },
+ "agent-nexus.02": {
+  "start": 49.0,
+  "koniec": 53.0,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.01",
+   "platforma.W06"
+  ],
+  "opis": "Schemat `agent` i migracje Alembic (rozdz. 10); skrypt migracji danych z tabel `conversati"
+ },
+ "agent-nexus.16": {
+  "start": 92.5,
+  "koniec": 96.5,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.01",
+   "agent-nexus.06",
+   "platforma.W06"
+  ],
+  "opis": "Rejestracja działań Agenta dla deklaracji aplikacji Free i Nexus Home z `premium_provider "
+ },
+ "memory.03": {
+  "start": 86.5,
+  "koniec": 90.5,
+  "dur": 4.0,
+  "zal": [
+   "memory.01",
+   "memory.02",
+   "platforma.W06"
+  ],
+  "opis": "Warstwa wektorowa: `chunking.py` z `knowledge.py`, fastembed, kolekcje `memory_user_*` i `"
+ },
+ "builder.03": {
+  "start": 22.0,
+  "koniec": 26.0,
+  "dur": 4.0,
+  "zal": [
+   "builder.01",
+   "builder.02",
+   "platforma.W06"
+  ],
+  "opis": "Magazyn: `paths.py` (przeniesione walidacje), `blobs.py`, `drafts.py`, `versions.py` (mani"
+ },
+ "studio.02": {
+  "start": 21.0,
+  "koniec": 25.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01"
+  ],
+  "opis": "Pakiet `nexus-imaging`: przeniesienie `imaging.py` i deterministycznej części `tworczy/obr"
+ },
+ "video.01": {
+  "start": 17.0,
+  "koniec": 19.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `nexus-video` z szablonem potoku (`architektura-platforma.md` część W): bramk"
+ },
+ "one.12": {
+  "start": 117.5,
+  "koniec": 127.5,
+  "dur": 10.0,
+  "zal": [
+   "one.01",
+   "one.10",
+   "one.11",
+   "platforma.W06"
+  ],
+  "opis": "Windows: budowa, instalator, aktualizacje"
+ },
+ "one.22": {
+  "start": 117.5,
+  "koniec": 122.5,
+  "dur": 5.0,
+  "zal": [
+   "one.01",
+   "one.13",
+   "one.14",
+   "one.15",
+   "one.16",
+   "one.17",
+   "one.18",
+   "one.19",
+   "one.20",
+   "one.21",
+   "platforma.W06",
+   "platforma.W08"
+  ],
+  "opis": "Przepisanie testów E2E na przedsionek ekosystemu Nexus 2.0"
+ },
+ "password.03": {
+  "start": 105.5,
+  "koniec": 111.5,
+  "dur": 6.0,
+  "zal": [
+   "mail.16",
+   "one.08",
+   "password.01",
+   "platforma.W06",
+   "tozsamosc.05"
+  ],
+  "opis": "BFF i dostęp do Sync: pośrednik `/api/password/v1/sync/*` i `packages/sync-client`"
+ },
+ "agent-nexus.14": {
+  "start": 88.5,
+  "koniec": 91.5,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.01",
+   "agents.03",
+   "platforma.W06"
+  ],
+  "opis": "Podagenci i agenci specjalistyczni: profile z `GET /api/agents/v1/internal/profiles` (do 1"
+ },
+ "photos.02": {
+  "start": 72.0,
+  "koniec": 74.5,
+  "dur": 2.5,
+  "zal": [
+   "cloud.05",
+   "cloud.12",
+   "photos.01",
+   "platforma.W06",
+   "tozsamosc.05"
+  ],
+  "opis": "Folder zdjęć i dostęp do Cloud"
+ },
+ "platforma.W16": {
+  "start": 1.0,
+  "koniec": 4.0,
+  "dur": 3.0,
+  "zal": [],
+  "opis": "Kanały klientów: rodzaj `client`, podpis w `wydanie.yml`, publikacja w kanałach Omahy `dev"
+ },
+ "workspace.01": {
+  "start": 17.0,
+  "koniec": 19.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06"
+  ],
+  "opis": "Repozytorium `DanacoGroup/nexus-workspace`: szkielet FastAPI i Vite, bramka jakości (ruff,"
+ },
+ "chat.04": {
+  "start": 86.5,
+  "koniec": 90.5,
+  "dur": 4.0,
+  "zal": [
+   "chat.01",
+   "chat.02",
+   "chat.03",
+   "platforma.W06",
+   "platnosci.U07",
+   "tozsamosc.05"
+  ],
+  "opis": "API rozmów i członków"
+ },
+ "video.02": {
+  "start": 19.0,
+  "koniec": 23.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "video.01"
+  ],
+  "opis": "`nexus_media.timeline`: model osi czasu, JSON Schema, walidacja, wersja schematu; `@nexus/"
+ },
+ "photos.03": {
+  "start": 79.0,
+  "koniec": 85.0,
+  "dur": 6.0,
+  "zal": [
+   "cloud.13",
+   "photos.01",
+   "photos.02",
+   "platforma.W06"
+  ],
+  "opis": "Indeksowanie i EXIF"
+ },
+ "agent-nexus.21": {
+  "start": 101.5,
+  "koniec": 105.5,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.01",
+   "agent-nexus.02",
+   "agent-nexus.03",
+   "agent-nexus.04",
+   "agent-nexus.05",
+   "agent-nexus.06",
+   "agent-nexus.07",
+   "agent-nexus.08",
+   "agent-nexus.09",
+   "agent-nexus.10",
+   "agent-nexus.11",
+   "agent-nexus.12",
+   "agent-nexus.13",
+   "agent-nexus.14",
+   "agent-nexus.15",
+   "agent-nexus.16",
+   "agent-nexus.17",
+   "agent-nexus.20",
+   "memory.07",
+   "platforma.W06"
+  ],
+  "opis": "Potok wydań: artefakty (koła `nexus_agent`, `nexus_agent_sandbox`, `nexus_agent_fake_cli`,"
+ },
+ "memory.04": {
+  "start": 90.5,
+  "koniec": 96.5,
+  "dur": 6.0,
+  "zal": [
+   "memory.01",
+   "memory.03",
+   "platforma.W06"
+  ],
+  "opis": "API `projects`, `items`, `sources`; proces roboczy indeksowania (Valkey Streams); ekstrakc"
+ },
+ "workspace.02": {
+  "start": 19.0,
+  "koniec": 21.5,
+  "dur": 2.5,
+  "zal": [
+   "platforma.W06",
+   "workspace.01"
+  ],
+  "opis": "Baza `nexus_workspace`, schemat `workspace` (10 tabel z rozdz. 5), migracje Alembic, role "
+ },
+ "builder.04": {
+  "start": 78.5,
+  "koniec": 83.5,
+  "dur": 5.0,
+  "zal": [
+   "builder.01",
+   "builder.03",
+   "platforma.W06",
+   "platnosci.U07",
+   "tozsamosc.06"
+  ],
+  "opis": "API stron, plików, wersji, podglądu (token HMAC, osobne pochodzenie), prośby o publikację "
+ },
+ "cloud.10": {
+  "start": 81.0,
+  "koniec": 87.0,
+  "dur": 6.0,
+  "zal": [
+   "cloud.01",
+   "cloud.08",
+   "platforma.W06",
+   "platnosci.U04"
+  ],
+  "opis": "Kosz, wersje, udostępnianie"
+ },
+ "studio.07": {
+  "start": 86.5,
+  "koniec": 92.5,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.02",
+   "studio.05",
+   "studio.06"
+  ],
+  "opis": "Rendery: `POST /renders`, stan, SSE, anulowanie, zapis wyników jako `assets` z `parent_ass"
+ },
+ "r09.08": {
+  "start": 107.5,
+  "koniec": 111.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "platforma.W16",
+   "r09.02",
+   "r09.05"
+  ],
+  "opis": "`nexus-platform`"
+ },
+ "platnosci.P05": {
+  "start": 36.5,
+  "koniec": 39.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01"
+  ],
+  "opis": "Księga kredytów: przydziały (plan, odnowienie, doładowanie, bilans otwarcia; bez przydział"
+ },
+ "one.23": {
+  "start": 122.5,
+  "koniec": 127.5,
+  "dur": 5.0,
+  "zal": [
+   "one.01",
+   "one.22",
+   "platforma.W06"
+  ],
+  "opis": "Aktualizacja do bieżącego Chromium Stable i procedura wydania upstream"
+ },
+ "chat.05": {
+  "start": 90.5,
+  "koniec": 94.5,
+  "dur": 4.0,
+  "zal": [
+   "chat.01",
+   "chat.04",
+   "platforma.W06"
+  ],
+  "opis": "API wiadomości i numeracja"
+ },
+ "workspace.03": {
+  "start": 78.5,
+  "koniec": 80.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.K01",
+   "platforma.W06",
+   "tozsamosc.06",
+   "workspace.01",
+   "workspace.02"
+  ],
+  "opis": "`auth.py` i `access.py`: weryfikacja tokenu (JWKS), zakres `nexus.workspace`, 402 bez Prem"
+ },
+ "video.03": {
+  "start": 23.0,
+  "koniec": 26.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "video.01",
+   "video.02"
+  ],
+  "opis": "Schemat `media`: modele SQLAlchemy, migracje Alembic, `media.usage_outbox`; tabele `app.ev"
+ },
+ "password.05": {
+  "start": 111.5,
+  "koniec": 121.5,
+  "dur": 10.0,
+  "zal": [
+   "design.06",
+   "design.10",
+   "home.15",
+   "password.01",
+   "password.02",
+   "password.03",
+   "platforma.W06",
+   "tozsamosc.08"
+  ],
+  "opis": "Aplikacja webowa: sejf"
+ },
+ "contacts.03": {
+  "start": 88.5,
+  "koniec": 90.5,
+  "dur": 2.0,
+  "zal": [
+   "contacts.01",
+   "contacts.02",
+   "platforma.W06"
+  ],
+  "opis": "Grupy"
+ },
+ "one.06": {
+  "start": 127.5,
+  "koniec": 130.5,
+  "dur": 3.0,
+  "zal": [
+   "one.01",
+   "one.05",
+   "platforma.W06",
+   "r04.R10",
+   "r04.R11",
+   "tozsamosc.16"
+  ],
+  "opis": "Cykl życia konta: konsument usunięcia i część eksportu (rozstrzygnięcia 4 i 5)"
+ },
+ "one.09": {
+  "start": 127.5,
+  "koniec": 130.5,
+  "dur": 3.0,
+  "zal": [
+   "one.01",
+   "one.08",
+   "platforma.W06",
+   "platforma.W07",
+   "platforma.W08",
+   "platforma.W09",
+   "platforma.W10",
+   "platforma.W11"
+  ],
+  "opis": "Pierwsze wydanie serwera Sync do produkcji wewnętrznej (KS1)"
+ },
+ "agent-nexus.28": {
+  "start": 105.5,
+  "koniec": 109.5,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.01",
+   "agent-nexus.21",
+   "design.10",
+   "platforma.W06"
+  ],
+  "opis": "Pakiety klienckie i biblioteka piaskownicy: `@nexus/sse-client` (z `sse.ts`, osobny artefa"
+ },
+ "platnosci.P07": {
+  "start": 39.5,
+  "koniec": 46.0,
+  "dur": 6.5,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P05",
+   "platnosci.U01",
+   "tozsamosc.05"
+  ],
+  "opis": "Rezerwacje i obciążenia kredytów (rozdz. 4): `POST /api/billing/v1/internal/credit-reserva"
+ },
+ "workspace.04": {
+  "start": 80.5,
+  "koniec": 84.0,
+  "dur": 3.5,
+  "zal": [
+   "platforma.K01",
+   "platforma.W06",
+   "workspace.01",
+   "workspace.03"
+  ],
+  "opis": "Przestrzenie i członkowie (pkt 4.2 bez zasobów), role, przekazanie właściciela, `event_out"
+ },
+ "password.10": {
+  "start": 105.5,
+  "koniec": 110.5,
+  "dur": 5.0,
+  "zal": [
+   "one.07",
+   "one.08",
+   "password.01",
+   "platforma.W06",
+   "r04.K07",
+   "r04.R05",
+   "tozsamosc.07"
+  ],
+  "opis": "`apps/api` (`nexus-password-api`)"
+ },
+ "builder.05": {
+  "start": 83.5,
+  "koniec": 87.5,
+  "dur": 4.0,
+  "zal": [
+   "builder.01",
+   "builder.04",
+   "platforma.W06"
+  ],
+  "opis": "Proces hostingu: rozwiązywanie `Host`, serwowanie z blobów, nagłówki `SITE_CSP`, 308 katal"
+ },
+ "r09.09": {
+  "start": 111.5,
+  "koniec": 116.5,
+  "dur": 5.0,
+  "zal": [
+   "one.10",
+   "platforma.W06",
+   "r09.05",
+   "r09.08"
+  ],
+  "opis": "`nexus-one/update-server`"
+ },
+ "contacts.04": {
+  "start": 90.5,
+  "koniec": 94.5,
+  "dur": 4.0,
+  "zal": [
+   "contacts.01",
+   "contacts.02",
+   "platforma.W06"
+  ],
+  "opis": "Import i eksport vCard/CSV"
+ },
+ "contacts.07": {
+  "start": 94.5,
+  "koniec": 98.5,
+  "dur": 4.0,
+  "zal": [
+   "contacts.01",
+   "contacts.02",
+   "contacts.03",
+   "platforma.W06"
+  ],
+  "opis": "Duplikaty: wykrywanie i scalanie"
+ },
+ "audio.01": {
+  "start": 26.0,
+  "koniec": 28.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "video.03"
+  ],
+  "opis": "Repozytorium `nexus-audio` z szablonem potoku (`architektura-platforma.md` część W), zależ"
+ },
+ "photos.06": {
+  "start": 85.0,
+  "koniec": 91.0,
+  "dur": 6.0,
+  "zal": [
+   "home.04",
+   "photos.01",
+   "photos.03",
+   "platforma.W06"
+  ],
+  "opis": "API osi czasu, zdjęć, ulubionych, albumów"
+ },
+ "memory.17": {
+  "start": 96.5,
+  "koniec": 100.5,
+  "dur": 4.0,
+  "zal": [
+   "memory.01",
+   "memory.03",
+   "memory.04",
+   "platforma.W06"
+  ],
+  "opis": "Przestrzenie pamięci Workspace: `spaces`, `space_members`, `POST /api/memory/v1/internal/s"
+ },
+ "cloud.14": {
+  "start": 91.0,
+  "koniec": 94.0,
+  "dur": 3.0,
+  "zal": [
+   "cloud.01",
+   "cloud.10",
+   "cloud.13",
+   "platforma.W06",
+   "search.08"
+  ],
+  "opis": "Dokumenty dla indeksu Search"
+ },
+ "chat.11": {
+  "start": 94.5,
+  "koniec": 97.5,
+  "dur": 3.0,
+  "zal": [
+   "chat.01",
+   "chat.05",
+   "platforma.W06",
+   "r04.R02",
+   "r04.R04",
+   "r04.R06",
+   "r07.10",
+   "search.08"
+  ],
+  "opis": "Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień"
+ },
+ "search.05": {
+  "start": 91.0,
+  "koniec": 97.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W06",
+   "r04.R03",
+   "r04.R04",
+   "r04.R06",
+   "search.01",
+   "search.02",
+   "tozsamosc.05"
+  ],
+  "opis": "Indeksator: konsument grup `search.indexer` i `search.events` (`nexus_events.Consumer`), ł"
+ },
+ "studio.08": {
+  "start": 92.5,
+  "koniec": 97.5,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.07"
+  ],
+  "opis": "Generowanie obrazu: tryb `studio_image` w Agencie (opis po angielsku z polskiego briefu), "
+ },
+ "one.24": {
+  "start": 130.5,
+  "koniec": 133.5,
+  "dur": 3.0,
+  "zal": [
+   "design.24",
+   "one.01",
+   "one.02",
+   "one.03",
+   "one.04",
+   "one.05",
+   "one.06",
+   "one.07",
+   "one.08",
+   "one.09",
+   "one.10",
+   "one.11",
+   "one.12",
+   "one.13",
+   "one.14",
+   "one.15",
+   "one.16",
+   "one.17",
+   "one.18",
+   "one.19",
+   "one.20",
+   "one.21",
+   "one.22",
+   "one.23",
+   "platforma.W06",
+   "platforma.W09",
+   "platforma.W10",
+   "platforma.W11",
+   "platforma.W16",
+   "platforma.W22",
+   "r04.K08"
+  ],
+  "opis": "Potok wszystkich artefaktów do produkcji publicznej"
+ },
+ "photos.10": {
+  "start": 91.0,
+  "koniec": 93.5,
+  "dur": 2.5,
+  "zal": [
+   "cloud.06",
+   "photos.01",
+   "photos.03",
+   "platforma.W06",
+   "r04.R02",
+   "r04.R06",
+   "search.08"
+  ],
+  "opis": "Zdarzenia `photos.*` i dokumenty Search"
+ },
+ "contacts.08": {
+  "start": 107.5,
+  "koniec": 110.0,
+  "dur": 2.5,
+  "zal": [
+   "contacts.01",
+   "contacts.05",
+   "mail.05",
+   "platforma.W06",
+   "r04.R05",
+   "r04.R06",
+   "r04.R07",
+   "search.08"
+  ],
+  "opis": "Zdarzenia `contacts.*` (outbox, jedyny nadawca — K6) i dokumenty wyszukiwania"
+ },
+ "audio.02": {
+  "start": 28.0,
+  "koniec": 31.0,
+  "dur": 3.0,
+  "zal": [
+   "audio.01",
+   "platforma.W06"
+  ],
+  "opis": "Silniki w procesie: `piper_engine`, `whisper_engine` (port `VoiceEngine`, rozgrzewanie, bl"
+ },
+ "photos.05": {
+  "start": 93.5,
+  "koniec": 97.5,
+  "dur": 4.0,
+  "zal": [
+   "photos.01",
+   "photos.03",
+   "platforma.W06"
+  ],
+  "opis": "Miniatury i podglądy"
+ },
+ "memory.06": {
+  "start": 94.5,
+  "koniec": 96.5,
+  "dur": 2.0,
+  "zal": [
+   "memory.01",
+   "memory.02",
+   "platforma.W06"
+  ],
+  "opis": "Preferencje: tabela, trasy (pojedyncze i zbiorcze per przestrzeń nazw), schematy wartości,"
+ },
+ "workspace.09": {
+  "start": 109.5,
+  "koniec": 114.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.28",
+   "platforma.W06",
+   "platnosci.U07",
+   "workspace.01",
+   "workspace.04"
+  ],
+  "opis": "Kod — magazyn i odczyt/zapis: `storage.py`, `sandbox_exec.py` na bibliotece `nexus_agent_s"
+ },
+ "video.07": {
+  "start": 78.5,
+  "koniec": 83.5,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.U07",
+   "tozsamosc.06",
+   "video.01",
+   "video.03"
+  ],
+  "opis": "Usługa API `/api/video/v1` (projekty, oś czasu z `If-Match`, klipy, rendery, operacje, sza"
+ },
+ "tozsamosc.20": {
+  "start": 78.5,
+  "koniec": 81.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.01",
+   "tozsamosc.06"
+  ],
+  "opis": "Wymiana tokenu RFC 8693 (`architektura-nexus.md` zał. A.4, sprawa S5): `grant_type=urn:iet"
+ },
+ "wallet.01": {
+  "start": 83.5,
+  "koniec": 87.5,
+  "dur": 4.0,
+  "zal": [
+   "home.15",
+   "platforma.E17",
+   "platforma.E24",
+   "platforma.W04",
+   "platforma.W06",
+   "r04.K07",
+   "tozsamosc.05",
+   "tozsamosc.07"
+  ],
+  "opis": "Szkielet repozytorium, bramka, szkielet usługi, BFF i weryfikacja tokenów"
+ },
+ "ai.01": {
+  "start": 78.5,
+  "koniec": 81.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.U07",
+   "tozsamosc.06"
+  ],
+  "opis": "Szkielet repozytorium `nexus-ai` 2.0: pakiety `nexus_ai` i `nexus_ai_agent_tools`, uwierzy"
+ },
+ "builder.08": {
+  "start": 87.5,
+  "koniec": 90.5,
+  "dur": 3.0,
+  "zal": [
+   "builder.01",
+   "builder.05",
+   "platforma.W06"
+  ],
+  "opis": "Domena hostingu: Caddy z `caddy-dns/ovh`, certyfikaty wieloznaczne `*.<domena-hostingu>`, "
+ },
+ "contacts.06": {
+  "start": 98.5,
+  "koniec": 107.5,
+  "dur": 9.0,
+  "zal": [
+   "contacts.01",
+   "contacts.02",
+   "contacts.03",
+   "contacts.04",
+   "contacts.07",
+   "design.06",
+   "design.10",
+   "mail.16",
+   "mail.17",
+   "platforma.W06",
+   "r04.R12"
+  ],
+  "opis": "Aplikacja webowa: lista z literami, wyszukiwanie, karta, edycja, grupy, import/eksport, du"
+ },
+ "search.09": {
+  "start": 111.5,
+  "koniec": 118.5,
+  "dur": 7.0,
+  "zal": [
+   "calendar.09",
+   "calendar.10",
+   "chat.11",
+   "cloud.13",
+   "cloud.14",
+   "contacts.08",
+   "mail.05",
+   "photos.10",
+   "platforma.W06",
+   "search.01",
+   "search.08"
+  ],
+  "opis": "Odwzorowania sześciu źródeł (`sources/*.py`): pola, rodzaje, fasety, wagi, grupy; włączeni"
+ },
+ "one.26": {
+  "start": 133.5,
+  "koniec": 158.5,
+  "dur": 25.0,
+  "zal": [
+   "one.01",
+   "one.23",
+   "one.24",
+   "platforma.W06",
+   "r09.08",
+   "r09.09",
+   "tozsamosc.18"
+  ],
+  "opis": "Android (F15)"
+ },
+ "cloud.09": {
+  "start": 82.0,
+  "koniec": 85.0,
+  "dur": 3.0,
+  "zal": [
+   "cloud.01",
+   "cloud.07",
+   "cloud.08",
+   "platforma.W06"
+  ],
+  "opis": "Przesyłanie wznawialne"
+ },
+ "password.09": {
+  "start": 116.5,
+  "koniec": 125.5,
+  "dur": 9.0,
+  "zal": [
+   "one.08",
+   "one.14",
+   "password.01",
+   "password.03",
+   "password.10",
+   "platforma.W06",
+   "tozsamosc.12"
+  ],
+  "opis": "Kod odzyskiwania, ustawienie i zmiana frazy"
+ },
+ "memory.05": {
+  "start": 100.5,
+  "koniec": 107.5,
+  "dur": 7.0,
+  "zal": [
+   "memory.01",
+   "memory.04",
+   "memory.06",
+   "memory.17",
+   "platforma.W06"
+  ],
+  "opis": "`/search` i `/context` według `architektura-agent-nexus.md` rozdz. 3.2 krok 6a: `memory_re"
+ },
+ "audio.04": {
+  "start": 78.5,
+  "koniec": 83.5,
+  "dur": 5.0,
+  "zal": [
+   "audio.01",
+   "audio.02",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "API synchroniczne dla trybu głosowego i dyktowania (ścieżki `architektura-ai.md` D-ai-11):"
+ },
+ "platnosci.P08": {
+  "start": 46.0,
+  "koniec": 48.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P07"
+  ],
+  "opis": "Paczka kontraktowa dla usług Premium: `openapi/openapi.json`, `contracts/events/*.schema.j"
+ },
+ "studio.10": {
+  "start": 97.5,
+  "koniec": 105.5,
+  "dur": 8.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.07",
+   "studio.08"
+  ],
+  "opis": "Logo i identyfikacja: koncepcje (N wariantów), wektoryzacja (`potrace`, vtracer), typograf"
+ },
+ "photos.07": {
+  "start": 97.5,
+  "koniec": 102.5,
+  "dur": 5.0,
+  "zal": [
+   "photos.01",
+   "photos.05",
+   "photos.06",
+   "platforma.W06"
+  ],
+  "opis": "Udostępnianie z usuwaniem lokalizacji"
+ },
+ "ai.03": {
+  "start": 113.5,
+  "koniec": 122.5,
+  "dur": 9.0,
+  "zal": [
+   "agent-nexus.28",
+   "ai.01",
+   "design.10",
+   "home.07",
+   "home.15",
+   "platforma.W06",
+   "tozsamosc.20"
+  ],
+  "opis": "Wydzielenie interfejsu czatu do pakietu `@nexus/ai` (`architektura-ai.md` rozdz. 6.1): prz"
+ },
+ "builder.12": {
+  "start": 90.5,
+  "koniec": 99.5,
+  "dur": 9.0,
+  "zal": [
+   "builder.01",
+   "builder.08",
+   "platforma.W06"
+  ],
+  "opis": "Pomocnik `danaco-builder-instancja` (walidacja argumentów, parametry z bazy rolą `builder_"
+ },
+ "search.10": {
+  "start": 97.0,
+  "koniec": 101.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "r04.R10",
+   "r04.R11",
+   "search.01",
+   "search.05",
+   "tozsamosc.16"
+  ],
+  "opis": "Cykl życia konta: konsument `identity.account.deleted` w grupie `search.events` (potwierdz"
+ },
+ "photos.08": {
+  "start": 102.5,
+  "koniec": 106.5,
+  "dur": 4.0,
+  "zal": [
+   "cloud.06",
+   "cloud.07",
+   "cloud.09",
+   "photos.01",
+   "photos.06",
+   "platforma.W06"
+  ],
+  "opis": "Przesyłanie z telefonu (API i PWA)"
+ },
+ "password.07": {
+  "start": 110.5,
+  "koniec": 116.5,
+  "dur": 6.0,
+  "zal": [
+   "password.01",
+   "password.10",
+   "platforma.W06"
+  ],
+  "opis": "Sprawdzanie wycieków"
+ },
+ "password.08": {
+  "start": 121.5,
+  "koniec": 127.5,
+  "dur": 6.0,
+  "zal": [
+   "password.01",
+   "password.03",
+   "password.05",
+   "platforma.W06"
+  ],
+  "opis": "Import i eksport"
+ },
+ "wallet.02": {
+  "start": 87.5,
+  "koniec": 89.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P08",
+   "wallet.01"
+  ],
+  "opis": "Odczyt `nexus-billing` i testy kontraktowe"
+ },
+ "chat.06": {
+  "start": 97.5,
+  "koniec": 103.5,
+  "dur": 6.0,
+  "zal": [
+   "chat.01",
+   "chat.05",
+   "platforma.E13",
+   "platforma.W06"
+  ],
+  "opis": "Brama WebSocket na wielu procesach"
+ },
+ "workspace.10": {
+  "start": 114.5,
+  "koniec": 118.0,
+  "dur": 3.5,
+  "zal": [
+   "agent-nexus.11",
+   "platforma.W06",
+   "workspace.01",
+   "workspace.09"
+  ],
+  "opis": "Sesje kodu: tryby `shared`/`worktree`, `worktree add/remove` i scalanie w piaskownicy, blo"
+ },
+ "video.08": {
+  "start": 83.5,
+  "koniec": 88.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.08",
+   "agent-nexus.09",
+   "platforma.W06",
+   "tozsamosc.06",
+   "video.01",
+   "video.07"
+  ],
+  "opis": "Integracja z zadaniami `nexus-agent` wg kontraktu `architektura-agent-nexus.md`: `nexus_me"
+ },
+ "design.15": {
+  "start": 67.5,
+  "koniec": 72.5,
+  "dur": 5.0,
+  "zal": [
+   "design.01",
+   "design.12",
+   "platforma.W06"
+  ],
+  "opis": "Migracja Nexus Mail (`apps/web`, `account-center`, `admin`, `desktop`): `@nexus-mail/desig"
+ },
+ "video.04": {
+  "start": 26.0,
+  "koniec": 32.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W06",
+   "video.01",
+   "video.02"
+  ],
+  "opis": "`nexus_media.ffmpeg`: graf montażu (zoompan, tpad/trim, overlay napisu, `drawtext` z `text"
+ },
+ "workspace.05": {
+  "start": 84.0,
+  "koniec": 86.5,
+  "dur": 2.5,
+  "zal": [
+   "platforma.W06",
+   "workspace.01",
+   "workspace.04"
+  ],
+  "opis": "Zaproszenia do przestrzeni `project`: token, skrót, podgląd, przyjęcie, odwołanie, wygasan"
+ },
+ "wallet.03": {
+  "start": 89.5,
+  "koniec": 93.5,
+  "dur": 4.0,
+  "zal": [
+   "design.06",
+   "platforma.W06",
+   "platnosci.P09",
+   "wallet.01",
+   "wallet.02"
+  ],
+  "opis": "Pulpit, subskrypcja, plany (widok)"
+ },
+ "cloud.17": {
+  "start": 87.0,
+  "koniec": 95.0,
+  "dur": 8.0,
+  "zal": [
+   "cloud.01",
+   "cloud.08",
+   "cloud.09",
+   "cloud.10",
+   "design.06",
+   "design.10",
+   "home.07",
+   "platforma.W06"
+  ],
+  "opis": "Moduł webowy Cloud w powłoce Nexus Home"
+ },
+ "studio.11": {
+  "start": 105.5,
+  "koniec": 109.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.05",
+   "studio.06"
+  ],
+  "opis": "Ikony: wyszukiwanie Iconify z filtrem licencji (`license=commercial` wyklucza zestawy GPL "
+ },
+ "studio.12": {
+  "start": 109.5,
+  "koniec": 113.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.06",
+   "tozsamosc.06"
+  ],
+  "opis": "Biblioteka: katalog zasobów serwera działów `grafika`, `media` i `ruch` (z `tools/zasoby.p"
+ },
+ "audio.05": {
+  "start": 83.5,
+  "koniec": 87.5,
+  "dur": 4.0,
+  "zal": [
+   "audio.01",
+   "audio.04",
+   "platforma.W06"
+  ],
+  "opis": "Synteza w zadaniach: `piper`, `python-lektor-lekkie`, `python-lektor-chatterbox`, `python-"
+ },
+ "password.06": {
+  "start": 125.5,
+  "koniec": 128.5,
+  "dur": 3.0,
+  "zal": [
+   "password.01",
+   "password.05",
+   "platforma.W06"
+  ],
+  "opis": "Kontrola haseł"
+ },
+ "memory.09": {
+  "start": 96.5,
+  "koniec": 102.5,
+  "dur": 6.0,
+  "zal": [
+   "memory.01",
+   "memory.02",
+   "platforma.W06"
+  ],
+  "opis": "Migawki sesji CLI według `architektura-agent-nexus.md` D13 i rozdz. 3.2 kroki 5 i 8: `POST"
+ },
+ "search.11": {
+  "start": 118.5,
+  "koniec": 121.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "search.01",
+   "search.09",
+   "search.10"
+  ],
+  "opis": "Zestaw testów izolacji (API, SQL, zdarzenia, ACL, grupy, organizacje) w bramce"
+ },
+ "workspace.11": {
+  "start": 118.0,
+  "koniec": 122.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.U07",
+   "workspace.01",
+   "workspace.10"
+  ],
+  "opis": "Wykonanie kodu użytkownika w `nexus-workspace` (pkt 2.1): pojedyncze polecenia (`POST …/co"
+ },
+ "studio.09": {
+  "start": 113.5,
+  "koniec": 116.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.08"
+  ],
+  "opis": "Edycja opisem `image_edit_prompt` na Qwen-Image-Edit 2511 (`sd-cpp`), z potwierdzeniem zgo"
+ },
+ "audio.03": {
+  "start": 31.0,
+  "koniec": 35.0,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.09",
+   "agent-nexus.12",
+   "audio.01",
+   "audio.02",
+   "platforma.W06"
+  ],
+  "opis": "Transkrypcja plików w kolejce: narzędzie `transcribe_audio` i `transcribe_worker.py` (port"
+ },
+ "photos.09": {
+  "start": 106.5,
+  "koniec": 116.5,
+  "dur": 10.0,
+  "zal": [
+   "design.06",
+   "design.10",
+   "home.07",
+   "photos.01",
+   "photos.06",
+   "photos.07",
+   "photos.08",
+   "platforma.W06"
+  ],
+  "opis": "Interfejs webowy Photos"
+ },
+ "wallet.07": {
+  "start": 93.5,
+  "koniec": 99.5,
+  "dur": 6.0,
+  "zal": [
+   "cloud.12",
+   "platforma.W06",
+   "platnosci.U04",
+   "tozsamosc.05",
+   "wallet.01"
+  ],
+  "opis": "Przepustki: model, API, szyfrowanie, import, PDF w Cloud"
+ },
+ "agent-nexus.24": {
+  "start": 105.5,
+  "koniec": 107.5,
+  "dur": 2.0,
+  "zal": [
+   "agent-nexus.01",
+   "agent-nexus.21",
+   "platforma.W06"
+  ],
+  "opis": "Rejestr trybów `ModeSpec` z punktem wejścia `nexus_agent.modes`: tryby rdzenia i usług (`r"
+ },
+ "memory.12": {
+  "start": 107.5,
+  "koniec": 118.5,
+  "dur": 11.0,
+  "zal": [
+   "design.10",
+   "home.15",
+   "memory.01",
+   "memory.05",
+   "memory.07",
+   "memory.17",
+   "platforma.W06"
+  ],
+  "opis": "Interfejs „Pamięć” (z `modules/wiedza`): Projekty, Dokumenty, Rozmowy, Przestrzenie, Prefe"
+ },
+ "workspace.06": {
+  "start": 86.5,
+  "koniec": 90.0,
+  "dur": 3.5,
+  "zal": [
+   "platforma.W06",
+   "platnosci.U07",
+   "tozsamosc.06",
+   "workspace.01",
+   "workspace.05"
+  ],
+  "opis": "Zespół organizacji Business: saga z pkt 4.5 (plan `business` i domena, członkostwo w `nexu"
+ },
+ "r09.03": {
+  "start": 116.5,
+  "koniec": 124.5,
+  "dur": 8.0,
+  "zal": [
+   "platforma.W06",
+   "r09.02"
+  ],
+  "opis": "`nexus-mobile`"
+ },
+ "workspace.07": {
+  "start": 100.5,
+  "koniec": 103.5,
+  "dur": 3.0,
+  "zal": [
+   "cloud.12",
+   "memory.17",
+   "platforma.W06",
+   "workspace.01",
+   "workspace.04"
+  ],
+  "opis": "Folder w Cloud i przestrzeń pamięci w Memory przy zakładaniu (konsument `workspace.workspa"
+ },
+ "workspace.08": {
+  "start": 90.0,
+  "koniec": 93.0,
+  "dur": 3.0,
+  "zal": [
+   "cloud.12",
+   "platforma.W06",
+   "workspace.01",
+   "workspace.04"
+  ],
+  "opis": "Zasoby: katalog typów z flagą gotowości usługi, dołączanie ze sprawdzeniem dostępu, odłącz"
+ },
+ "witryna.06": {
+  "start": 0.0,
+  "koniec": 6.0,
+  "dur": 6.0,
+  "zal": [],
+  "opis": "Teksty: projekt treści strony głównej, `/nexus-home`, `/aplikacje`, 10 stron aplikacji (w "
+ },
+ "password.04": {
+  "start": 127.5,
+  "koniec": 128.5,
+  "dur": 1.0,
+  "zal": [
+   "one.07",
+   "one.08",
+   "password.01",
+   "platforma.W06"
+  ],
+  "opis": "Testy kontraktu dostępu do Sync po stronie Nexus Password"
+ },
+ "agent-nexus.23": {
+  "start": 107.5,
+  "koniec": 110.5,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.01",
+   "agent-nexus.21",
+   "platforma.W06"
+  ],
+  "opis": "Atrapa CLI jako koło `nexus_agent_fake_cli` (z `backend/tests/fake_claude.py`), scenariusz"
+ },
+ "video.05": {
+  "start": 32.0,
+  "koniec": 36.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "video.01",
+   "video.02"
+  ],
+  "opis": "`nexus_media.frames`: render klatek strony HTML (protokół `__gotowe`, `__seek`, `__plan`, "
+ },
+ "video.09": {
+  "start": 88.5,
+  "koniec": 91.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "video.01",
+   "video.08"
+  ],
+  "opis": "Cloud: klipy z Nexus Cloud, wyniki do `Nexus/Video/<projekt>/`, obsługa braku miejsca i us"
+ },
+ "mail.06": {
+  "start": 108.5,
+  "koniec": 117.0,
+  "dur": 8.5,
+  "zal": [
+   "calendar.08",
+   "contacts.05",
+   "contacts.06",
+   "design.06",
+   "design.10",
+   "design.12",
+   "design.15",
+   "home.07",
+   "mail.01",
+   "platforma.W06",
+   "platnosci.U05"
+  ],
+  "opis": "Webmail w powłoce Nexus Home: `@nexus/design-react` i `@nexus/design-shell`, ekran zakłada"
+ },
+ "password.14": {
+  "start": 128.5,
+  "koniec": 136.5,
+  "dur": 8.0,
+  "zal": [
+   "password.01",
+   "password.02",
+   "password.03",
+   "password.04",
+   "password.05",
+   "password.06",
+   "password.07",
+   "password.08",
+   "password.09",
+   "password.10",
+   "platforma.W06"
+  ],
+  "opis": "Model zagrożeń, przygotowanie i obsługa zewnętrznego audytu kryptograficznego"
+ },
+ "wallet.06": {
+  "start": 99.5,
+  "koniec": 103.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P10",
+   "r04.R02",
+   "r04.R04",
+   "r04.R10",
+   "r04.R11",
+   "tozsamosc.16",
+   "wallet.01",
+   "wallet.03"
+  ],
+  "opis": "Zdarzenia i cykl życia konta"
+ },
+ "chat.09": {
+  "start": 103.5,
+  "koniec": 107.5,
+  "dur": 4.0,
+  "zal": [
+   "chat.01",
+   "chat.05",
+   "cloud.12",
+   "platforma.W06",
+   "platnosci.U07",
+   "r04.K07"
+  ],
+  "opis": "Załączniki jako przekaz (decyzja właściciela 04.10.2026)"
+ },
+ "chat.10": {
+  "start": 107.5,
+  "koniec": 111.5,
+  "dur": 4.0,
+  "zal": [
+   "chat.01",
+   "chat.05",
+   "chat.06",
+   "platforma.W06"
+  ],
+  "opis": "Moderacja i ochrona przed spamem"
+ },
+ "ai.07": {
+  "start": 107.5,
+  "koniec": 113.5,
+  "dur": 6.0,
+  "zal": [
+   "agent-nexus.12",
+   "agent-nexus.24",
+   "ai.01",
+   "platforma.W06",
+   "studio.02"
+  ],
+  "opis": "Pakiet `nexus_ai_agent_tools`: 11 narzędzi przypisanych do `ai` w `architektura-agent-nexu"
+ },
+ "home.16": {
+  "start": 83.5,
+  "koniec": 87.5,
+  "dur": 4.0,
+  "zal": [
+   "home.01",
+   "home.05",
+   "platforma.W06",
+   "tozsamosc.05"
+  ],
+  "opis": "Ustawienia aplikacji: `app_settings`, rejestracja schematów (`PUT /api/home/v1/internal/ap"
+ },
+ "search.15": {
+  "start": 121.5,
+  "koniec": 127.0,
+  "dur": 5.5,
+  "zal": [
+   "memory.07",
+   "platforma.W06",
+   "r04.K01",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05",
+   "search.01",
+   "search.11",
+   "tozsamosc.20"
+  ],
+  "opis": "Wejście Premium: tokeny delegowane, filtr źródeł po zgodach, wpisy w dzienniku dostępu, `/"
+ },
+ "workspace.12": {
+  "start": 122.0,
+  "koniec": 123.0,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "workspace.01",
+   "workspace.09"
+  ],
+  "opis": "Podgląd w ramce: podpis z `project_id`, klucz z menedżera sekretów, odpowiedź z CSP `sandb"
+ },
+ "studio.15": {
+  "start": 116.5,
+  "koniec": 128.0,
+  "dur": 11.5,
+  "zal": [
+   "design.10",
+   "home.15",
+   "platforma.W06",
+   "studio.01",
+   "studio.06",
+   "studio.07",
+   "studio.08",
+   "studio.09",
+   "studio.10",
+   "studio.11",
+   "studio.12",
+   "tozsamosc.06"
+  ],
+  "opis": "Interfejs modułu Studio w powłoce Nexus Home i BFF: logowanie klienta poufnego `nexus-stud"
+ },
+ "audio.07": {
+  "start": 90.5,
+  "koniec": 94.5,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.09",
+   "audio.01",
+   "audio.05",
+   "platforma.W06",
+   "video.04",
+   "video.08"
+  ],
+  "opis": "Kompozycje (spot, intro): `/compositions` → projekt `kind=audio` + render jednym zadaniem "
+ },
+ "chat.08": {
+  "start": 111.5,
+  "koniec": 114.5,
+  "dur": 3.0,
+  "zal": [
+   "chat.01",
+   "chat.06",
+   "platforma.W06"
+  ],
+  "opis": "Odczyt, obecność, „pisze…”"
+ },
+ "platforma.E19": {
+  "start": 83.5,
+  "koniec": 90.0,
+  "dur": 6.5,
+  "zal": [
+   "home.15",
+   "platforma.E17",
+   "tozsamosc.20"
+  ],
+  "opis": "**Panel operatora — API:** `operator/api` w procesie `danaco-nexus-platform` (RBAC z macie"
+ },
+ "workspace.13": {
+  "start": 123.0,
+  "koniec": 131.0,
+  "dur": 8.0,
+  "zal": [
+   "agent-nexus.28",
+   "design.10",
+   "home.15",
+   "platforma.W06",
+   "tozsamosc.20",
+   "workspace.01",
+   "workspace.04",
+   "workspace.05",
+   "workspace.06",
+   "workspace.07",
+   "workspace.08",
+   "workspace.09",
+   "workspace.10",
+   "workspace.11",
+   "workspace.12"
+  ],
+  "opis": "Interfejs aplikacji Workspace w powłoce Nexus Home i BFF: logowanie klienta poufnego `nexu"
+ },
+ "audio.06": {
+  "start": 35.0,
+  "koniec": 38.0,
+  "dur": 3.0,
+  "zal": [
+   "audio.01",
+   "audio.03",
+   "platforma.W06"
+  ],
+  "opis": "Transkrypty: API listy, odczytu, segmentów, usuwania; pliki do `Nexus/Audio/Transkrypcje/`"
+ },
+ "platnosci.P21": {
+  "start": 68.0,
+  "koniec": 73.0,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P09",
+   "platnosci.U03a"
+  ],
+  "opis": "Sprzedaż w Google Play (decyzja właściciela 04.10.2026, S5): produkty subskrypcji planów p"
+ },
+ "witryna.04": {
+  "start": 61.5,
+  "koniec": 61.5,
+  "dur": 0.0,
+  "zal": [
+   "design.06",
+   "design.12"
+  ],
+  "opis": "Wykonanie `design.13` (migracja witryny) na **wersji przedpremierowej** `nexus-design` (`p"
+ },
+ "witryna.05": {
+  "start": 61.5,
+  "koniec": 64.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E15",
+   "witryna.04"
+  ],
+  "opis": "Szkielet architektury informacji: `Uklad.astro`, `Nawigacja`, `Stopka` (bez adresu siedzib"
+ },
+ "witryna.08": {
+  "start": 0.0,
+  "koniec": 8.0,
+  "dur": 8.0,
+  "zal": [],
+  "opis": "Premium: `/premium`, 9 stron usług, `/premium/agent/narzedzia`; przeniesienie treści i med"
+ },
+ "ai.05": {
+  "start": 122.5,
+  "koniec": 126.5,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.06",
+   "agent-nexus.23",
+   "agent-nexus.28",
+   "ai.01",
+   "ai.03",
+   "platforma.W06"
+  ],
+  "opis": "Strumień i sterowanie przebiegiem w kliencie: `@nexus/sse-client` na `/api/agent/v1/runs/{"
+ },
+ "builder.13": {
+  "start": 99.5,
+  "koniec": 105.5,
+  "dur": 6.0,
+  "zal": [
+   "builder.01",
+   "builder.12",
+   "platforma.W06"
+  ],
+  "opis": "Receptura sklepu `shop_woocommerce` (WP-CLI, pl_PL, WooCommerce, FrankenPHP) i `shop_medus"
+ },
+ "builder.15": {
+  "start": 100.0,
+  "koniec": 106.0,
+  "dur": 6.0,
+  "zal": [
+   "builder.01",
+   "builder.12",
+   "platforma.W06"
+  ],
+  "opis": "Receptury PMS: `pms_qloapps` (domyślny) i `pms_odoo` (Odoo 19 + `pms_base`, `pms_contract`"
+ },
+ "video.17": {
+  "start": 91.5,
+  "koniec": 94.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "video.01",
+   "video.09"
+  ],
+  "opis": "Kontrakt prywatności (`architektura-video.md` rozdz. 7, rozstrzygnięcia wiążące 4 i 5): ko"
+ },
+ "r09.06": {
+  "start": 124.5,
+  "koniec": 132.5,
+  "dur": 8.0,
+  "zal": [
+   "agent-nexus.12",
+   "platforma.W06",
+   "r09.05"
+  ],
+  "opis": "`nexus-desktop`"
+ },
+ "mail.04": {
+  "start": 77.5,
+  "koniec": 87.0,
+  "dur": 9.5,
+  "zal": [
+   "cloud.12",
+   "mail.01",
+   "mail.21",
+   "platforma.W06",
+   "platnosci.P10",
+   "platnosci.U04",
+   "platnosci.U05",
+   "platnosci.U08",
+   "tozsamosc.17"
+  ],
+  "opis": "`control-plane`: moduły `public-api` (rozdz. 4.1 bez tras usługowych z `mail.05`), `entitl"
+ },
+ "builder.10": {
+  "start": 87.5,
+  "koniec": 95.0,
+  "dur": 7.5,
+  "zal": [
+   "builder.01",
+   "builder.05",
+   "design.10",
+   "home.15",
+   "platforma.W06",
+   "tozsamosc.20"
+  ],
+  "opis": "Interfejs modułu Builder w powłoce Nexus Home i BFF: logowanie klienta poufnego `nexus-bui"
+ },
+ "platnosci.P12": {
+  "start": 59.0,
+  "koniec": 64.0,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01"
+  ],
+  "opis": "Faktury, VAT, lejek i raport marży: konfiguracja VAT 23% w Stripe (`tax_behavior=exclusive"
+ },
+ "home.06": {
+  "start": 86.5,
+  "koniec": 89.5,
+  "dur": 3.0,
+  "zal": [
+   "design.09",
+   "home.01",
+   "home.05",
+   "platforma.W06",
+   "platforma.W18"
+  ],
+  "opis": "Pakiet `@nexus/preferences-client`: kopia lokalna, ruch, nasłuch, `BroadcastChannel`, kole"
+ },
+ "password.11": {
+  "start": 131.5,
+  "koniec": 136.5,
+  "dur": 5.0,
+  "zal": [
+   "one.04",
+   "one.09",
+   "one.13",
+   "one.22",
+   "password.01",
+   "password.05",
+   "password.09",
+   "password.10",
+   "platforma.W06"
+  ],
+  "opis": "E2E synchronizacji Nexus One ↔ aplikacja webowa"
+ },
+ "memory.10": {
+  "start": 102.5,
+  "koniec": 108.5,
+  "dur": 6.0,
+  "zal": [
+   "memory.01",
+   "memory.04",
+   "memory.07",
+   "memory.09",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Eksport (samodzielny ZIP do Cloud albo link; część eksportu konta: konsument `identity.acc"
+ },
+ "builder.06": {
+  "start": 95.0,
+  "koniec": 100.0,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.12",
+   "builder.01",
+   "builder.05",
+   "platforma.W06"
+  ],
+  "opis": "Pakiet `nexus_builder_agent_tools` (punkt wejścia `nexus_agent.tools`, `architektura-agent"
+ },
+ "video.14": {
+  "start": 94.5,
+  "koniec": 99.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.09",
+   "platforma.W06",
+   "video.01",
+   "video.05",
+   "video.08"
+  ],
+  "opis": "Szablony animacji: animacja tematyczna (wzór kampanii, HTML), animacja objaśniająca (`mani"
+ },
+ "cloud.11": {
+  "start": 51.0,
+  "koniec": 53.5,
+  "dur": 2.5,
+  "zal": [
+   "cloud.01",
+   "cloud.03",
+   "platforma.W06"
+  ],
+  "opis": "Skan antywirusowy"
+ },
+ "cloud.16": {
+  "start": 79.0,
+  "koniec": 82.0,
+  "dur": 3.0,
+  "zal": [
+   "cloud.01",
+   "cloud.15",
+   "platforma.W06",
+   "r04.R10",
+   "r04.R11",
+   "tozsamosc.16"
+  ],
+  "opis": "Cykl życia konta: konsument usunięcia i część eksportu (rozstrzygnięcia 4 i 5)"
+ },
+ "video.12": {
+  "start": 99.5,
+  "koniec": 109.0,
+  "dur": 9.5,
+  "zal": [
+   "design.10",
+   "home.15",
+   "platforma.W06",
+   "tozsamosc.06",
+   "video.01",
+   "video.07"
+  ],
+  "opis": "Interfejs `web/` i BFF: logowanie klienta poufnego `nexus-video-web`, sesja w Valkey, cias"
+ },
+ "wallet.08": {
+  "start": 103.5,
+  "koniec": 105.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "r07.04",
+   "r07.10",
+   "wallet.01",
+   "wallet.06",
+   "wallet.07"
+  ],
+  "opis": "Przypomnienia przepustek i powiadomienia"
+ },
+ "chat.13": {
+  "start": 114.5,
+  "koniec": 122.5,
+  "dur": 8.0,
+  "zal": [
+   "chat.01",
+   "chat.08",
+   "chat.09",
+   "chat.10",
+   "design.06",
+   "design.10",
+   "home.07",
+   "platforma.W06"
+  ],
+  "opis": "Aplikacja web w powłoce `@nexus/design-shell`"
+ },
+ "ai.02": {
+  "start": 81.5,
+  "koniec": 83.5,
+  "dur": 2.0,
+  "zal": [
+   "ai.01",
+   "platforma.W06"
+  ],
+  "opis": "Schemat `ai` w PostgreSQL: 7 tabel z rozdz. 4, migracje Alembic, indeksy, role `nexus_ai_a"
+ },
+ "builder.14": {
+  "start": 105.5,
+  "koniec": 109.5,
+  "dur": 4.0,
+  "zal": [
+   "builder.01",
+   "builder.12",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Receptura CRM `crm_espocrm` (PostgreSQL, pl_PL, OIDC Nexus Home)"
+ },
+ "cloud.18": {
+  "start": 95.0,
+  "koniec": 97.0,
+  "dur": 2.0,
+  "zal": [
+   "cloud.01",
+   "cloud.17",
+   "design.10",
+   "platforma.W06",
+   "r04.K01",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05"
+  ],
+  "opis": "Punkty rozszerzeń Premium"
+ },
+ "audio.12": {
+  "start": 94.5,
+  "koniec": 103.0,
+  "dur": 8.5,
+  "zal": [
+   "audio.01",
+   "audio.06",
+   "audio.07",
+   "design.10",
+   "home.15",
+   "home.16",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Interfejs `web/` i BFF: logowanie klienta poufnego `nexus-audio-web`, sesja w Valkey, cias"
+ },
+ "witryna.07": {
+  "start": 64.5,
+  "koniec": 69.5,
+  "dur": 5.0,
+  "zal": [
+   "witryna.05",
+   "witryna.06"
+  ],
+  "opis": "Strony: `/`, `/nexus-home`, `/aplikacje`, szablon strony aplikacji + 10 stron, obrazy OG n"
+ },
+ "password.12": {
+  "start": 128.5,
+  "koniec": 131.5,
+  "dur": 3.0,
+  "zal": [
+   "one.08",
+   "password.01",
+   "password.03",
+   "platforma.W06"
+  ],
+  "opis": "Passkeys: wykaz i usuwanie"
+ },
+ "password.15": {
+  "start": 90.5,
+  "koniec": 93.5,
+  "dur": 3.0,
+  "zal": [
+   "design.10",
+   "password.01",
+   "platforma.W06",
+   "platnosci.U09",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05",
+   "tozsamosc.20"
+  ],
+  "opis": "Punkty rozszerzeń Premium"
+ },
+ "audio.16": {
+  "start": 103.0,
+  "koniec": 106.0,
+  "dur": 3.0,
+  "zal": [
+   "audio.01",
+   "audio.06",
+   "platforma.W06",
+   "video.17"
+  ],
+  "opis": "Kontrakt prywatności (`architektura-audio.md` rozdz. 7, rozstrzygnięcia wiążące 4 i 5): ko"
+ },
+ "r09.04": {
+  "start": 132.5,
+  "koniec": 137.5,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.U07",
+   "r09.02",
+   "r09.05"
+  ],
+  "opis": "`nexus-home`, `nexus-mobile`, `nexus-desktop`"
+ },
+ "r09.07": {
+  "start": 137.5,
+  "koniec": 142.5,
+  "dur": 5.0,
+  "zal": [
+   "ai.03",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "`nexus-ai/clients/extension`"
+ },
+ "witryna.09": {
+  "start": 6.0,
+  "koniec": 10.5,
+  "dur": 4.5,
+  "zal": [],
+  "opis": "Pomoc, wiedza, blog, strony treści: render eksportu `wersja: 2` (z `dawne_adresy`), katego"
+ },
+ "home.11": {
+  "start": 89.5,
+  "koniec": 95.5,
+  "dur": 6.0,
+  "zal": [
+   "home.01",
+   "home.03",
+   "home.04",
+   "home.05",
+   "home.06",
+   "home.07",
+   "home.08",
+   "home.09",
+   "home.10",
+   "home.14",
+   "home.15",
+   "home.16",
+   "platforma.W06",
+   "platforma.W08",
+   "tozsamosc.08"
+  ],
+  "opis": "Testy E2E Playwright (`apps/home-web/e2e/`, `apps/home-login/e2e/`) na przedsionku repozyt"
+ },
+ "password.13": {
+  "start": 136.5,
+  "koniec": 138.5,
+  "dur": 2.0,
+  "zal": [
+   "password.01",
+   "platforma.W06",
+   "r09.02",
+   "r09.03"
+  ],
+  "opis": "Wymagania i wektory dla klientów natywnych"
+ },
+ "wallet.09": {
+  "start": 105.5,
+  "koniec": 107.5,
+  "dur": 2.0,
+  "zal": [
+   "design.10",
+   "platforma.W06",
+   "platnosci.U09",
+   "r04.K01",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05",
+   "wallet.01",
+   "wallet.06"
+  ],
+  "opis": "Punkty rozszerzeń Premium"
+ },
+ "memory.08": {
+  "start": 127.0,
+  "koniec": 137.0,
+  "dur": 10.0,
+  "zal": [
+   "memory.01",
+   "memory.04",
+   "memory.07",
+   "platforma.W06",
+   "search.15"
+  ],
+  "opis": "Indeksowanie danych aplikacji Free po zgodzie `mode=indexed`: konsument `search.document.i"
+ },
+ "ai.04": {
+  "start": 92.5,
+  "koniec": 97.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.06",
+   "ai.01",
+   "ai.02",
+   "platforma.W06",
+   "studio.02"
+  ],
+  "opis": "`POST /api/ai/v1/messages` i załączniki: tworzenie rozmowy z `incognito`, składanie `input"
+ },
+ "ai.06": {
+  "start": 126.5,
+  "koniec": 130.5,
+  "dur": 4.0,
+  "zal": [
+   "ai.01",
+   "ai.05",
+   "audio.04",
+   "home.16",
+   "platforma.W06"
+  ],
+  "opis": "Tryb głosowy i dyktowanie: `VoiceMode.tsx`, `useDyktowanie.ts` na pośredniku `/api/ai/v1/v"
+ },
+ "ai.08": {
+  "start": 130.5,
+  "koniec": 135.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.08",
+   "agent-nexus.09",
+   "ai.01",
+   "ai.07",
+   "platforma.W06"
+  ],
+  "opis": "Zadania w tle `/api/ai/v1/jobs` (OCR, tłumaczenie dokumentu, analiza plików) przez `POST /"
+ },
+ "agents.09": {
+  "start": 85.5,
+  "koniec": 93.0,
+  "dur": 7.5,
+  "zal": [
+   "agents.01",
+   "design.10",
+   "home.15",
+   "platforma.W06",
+   "tozsamosc.20"
+  ],
+  "opis": "Interfejs w powłoce Nexus Home i BFF (logowanie klienta poufnego `nexus-agents-web`, sesja"
+ },
+ "r07.09": {
+  "start": 110.5,
+  "koniec": 115.5,
+  "dur": 5.0,
+  "zal": [
+   "calendar.09",
+   "chat.11",
+   "cloud.11",
+   "cloud.13",
+   "contacts.08",
+   "mail.05",
+   "one.05",
+   "password.10",
+   "photos.10",
+   "platforma.W06",
+   "platnosci.P10",
+   "platnosci.U06",
+   "r04.R02",
+   "r07.03",
+   "tozsamosc.04",
+   "wallet.06",
+   "wallet.08"
+  ],
+  "opis": "Pełny katalog źródeł (rozdz. 5)"
+ },
+ "cloud.19": {
+  "start": 97.0,
+  "koniec": 101.0,
+  "dur": 4.0,
+  "zal": [
+   "cloud.01",
+   "cloud.12",
+   "cloud.13",
+   "cloud.14",
+   "cloud.15",
+   "cloud.16",
+   "cloud.17",
+   "cloud.18",
+   "platforma.W06"
+  ],
+  "opis": "E2E i obciążenie na przedsionku repozytorium"
+ },
+ "agents.10": {
+  "start": 93.0,
+  "koniec": 100.0,
+  "dur": 7.0,
+  "zal": [
+   "agent-nexus.12",
+   "agents.01",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Agent przeglądarki po stronie serwera: `browser_tasks`, `browser_task_steps`, kanał WebSoc"
+ },
+ "r09.15": {
+  "start": 20.0,
+  "koniec": 29.5,
+  "dur": 9.5,
+  "zal": [
+   "platforma.W06",
+   "r09.14"
+  ],
+  "opis": "19 repozytoriów z interfejsem"
+ },
+ "platnosci.P22": {
+  "start": 73.0,
+  "koniec": 78.0,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P21"
+  ],
+  "opis": "Sprzedaż w App Store (decyzja właściciela 04.10.2026, S5): produkty subskrypcji i doładowa"
+ },
+ "search.06": {
+  "start": 101.0,
+  "koniec": 105.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "search.01",
+   "search.05"
+  ],
+  "opis": "Pełna reindeksacja i uzgadnianie nocne (dokumenty i członkostwa grup), `/reindex`, `/sourc"
+ },
+ "agent-nexus.26": {
+  "start": 109.5,
+  "koniec": 113.5,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.01",
+   "agent-nexus.21",
+   "platforma.W06"
+  ],
+  "opis": "Prośby do użytkownika w jednej tabeli `agent.interactions` (`rozwiazania/13-r13.md` R13): "
+ },
+ "builder.09": {
+  "start": 106.0,
+  "koniec": 112.0,
+  "dur": 6.0,
+  "zal": [
+   "builder.01",
+   "builder.08",
+   "platforma.W06"
+  ],
+  "opis": "Domeny własne: `POST /domains`, weryfikacja TXT/CNAME/A/CAA, `tls/ask`, rewizja dobowa, `r"
+ },
+ "builder.18": {
+  "start": 109.5,
+  "koniec": 112.5,
+  "dur": 3.0,
+  "zal": [
+   "builder.01",
+   "builder.05",
+   "platforma.W06"
+  ],
+  "opis": "Obserwowalność i audyt: moduł `observability` pakietu `nexus-api-contracts`, metryki z roz"
+ },
+ "r09.13": {
+  "start": 142.5,
+  "koniec": 145.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platforma.W10",
+   "r09.02",
+   "r09.05",
+   "r09.08",
+   "r09.09"
+  ],
+  "opis": "`nexus-home` (budowa główna)"
+ },
+ "cloud.02": {
+  "start": 21.5,
+  "koniec": 24.5,
+  "dur": 3.0,
+  "zal": [
+   "cloud.01",
+   "platforma.W06"
+  ],
+  "opis": "Szkielet usługi według `rozwiazania/04-r04.md` rozdz. 15.3"
+ },
+ "photos.12": {
+  "start": 116.5,
+  "koniec": 118.5,
+  "dur": 2.0,
+  "zal": [
+   "photos.01",
+   "photos.06",
+   "platforma.W06",
+   "r04.R10",
+   "r04.R11",
+   "tozsamosc.16"
+  ],
+  "opis": "Cykl życia konta: konsument usunięcia i część eksportu (rozstrzygnięcia 4 i 5)"
+ },
+ "tozsamosc.02": {
+  "start": 40.0,
+  "koniec": 46.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.01"
+  ],
+  "opis": "Przeniesienie kodu bez zmiany zachowania: `oidc/*`, `api/oidc.py`, logowanie i licznik z `"
+ },
+ "platnosci.P16": {
+  "start": 90.0,
+  "koniec": 93.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E19",
+   "platforma.W06",
+   "platnosci.P01"
+  ],
+  "opis": "Obserwowalność i kontrole: metryki (`nexus_billing_webhook_events_total{status}`, `nexus_b"
+ },
+ "design.14": {
+  "start": 71.5,
+  "koniec": 79.5,
+  "dur": 8.0,
+  "zal": [
+   "design.01",
+   "design.12",
+   "platforma.W06"
+  ],
+  "opis": "Migracja Nexus AI `frontend` (przyszła usługa `ai` i części `home`): import `@nexus/design"
+ },
+ "witryna.11": {
+  "start": 8.0,
+  "koniec": 10.0,
+  "dur": 2.0,
+  "zal": [],
+  "opis": "`/kontakt` (formularz → `POST /api/platform/v1/support/kontakt`, adres siedziby tylko tu),"
+ },
+ "mail.09": {
+  "start": 63.0,
+  "koniec": 67.0,
+  "dur": 4.0,
+  "zal": [
+   "mail.01",
+   "platforma.E12",
+   "platforma.E22",
+   "platforma.W06",
+   "platforma.W08"
+  ],
+  "opis": "Przedsionek repozytorium: Stalwart przedsionka (HTTP oraz SMTP, Submission, Submissions i "
+ },
+ "one.25": {
+  "start": 133.5,
+  "koniec": 141.5,
+  "dur": 8.0,
+  "zal": [
+   "one.01",
+   "one.23",
+   "one.24",
+   "platforma.W06"
+  ],
+  "opis": "macOS x64/arm64"
+ },
+ "photos.11": {
+  "start": 118.5,
+  "koniec": 120.0,
+  "dur": 1.5,
+  "zal": [
+   "design.10",
+   "photos.01",
+   "photos.09",
+   "platforma.W06",
+   "platnosci.U04",
+   "r04.K01",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05"
+  ],
+  "opis": "Punkty rozszerzeń Premium"
+ },
+ "contacts.10": {
+  "start": 117.0,
+  "koniec": 121.0,
+  "dur": 4.0,
+  "zal": [
+   "contacts.01",
+   "contacts.05",
+   "mail.05",
+   "mail.06",
+   "mail.12",
+   "platforma.W06"
+  ],
+  "opis": "Zgodność CardDAV i integracja z Mail"
+ },
+ "password.16": {
+  "start": 138.5,
+  "koniec": 141.5,
+  "dur": 3.0,
+  "zal": [
+   "design.24",
+   "one.04",
+   "one.09",
+   "password.01",
+   "password.02",
+   "password.03",
+   "password.04",
+   "password.05",
+   "password.06",
+   "password.07",
+   "password.08",
+   "password.09",
+   "password.10",
+   "password.11",
+   "password.12",
+   "password.13",
+   "password.14",
+   "password.15",
+   "platforma.E22",
+   "platforma.E24",
+   "platforma.W06",
+   "platforma.W08",
+   "platforma.W09",
+   "platforma.W22",
+   "r04.K08"
+  ],
+  "opis": "Wydanie do produkcji wewnętrznej"
+ },
+ "wallet.04": {
+  "start": 107.5,
+  "koniec": 109.5,
+  "dur": 2.0,
+  "zal": [
+   "home.09",
+   "platforma.W06",
+   "platnosci.P09",
+   "platnosci.P12",
+   "wallet.01",
+   "wallet.03"
+  ],
+  "opis": "Metody płatności i faktury (widok)"
+ },
+ "wallet.10": {
+  "start": 109.5,
+  "koniec": 113.5,
+  "dur": 4.0,
+  "zal": [
+   "design.10",
+   "home.07",
+   "platforma.W06",
+   "wallet.01",
+   "wallet.09"
+  ],
+  "opis": "Interfejs w powłoce, dostępność, E2E całości"
+ },
+ "chat.07": {
+  "start": 122.5,
+  "koniec": 125.5,
+  "dur": 3.0,
+  "zal": [
+   "chat.01",
+   "chat.06",
+   "platforma.W06"
+  ],
+  "opis": "Wznowienie po zerwaniu"
+ },
+ "search.12": {
+  "start": 104.5,
+  "koniec": 109.5,
+  "dur": 5.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.U04",
+   "search.01",
+   "search.03"
+  ],
+  "opis": "Wyszukiwanie w sieci: interfejs dostawcy, SearXNG (dev, przedsionek), dostawca produkcyjny"
+ },
+ "builder.07": {
+  "start": 112.0,
+  "koniec": 117.0,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.09",
+   "builder.01",
+   "builder.06",
+   "platforma.W06"
+  ],
+  "opis": "Budowa Web Kit przez zadanie `kind=program` (rozdz. 8.1): `program=pnpm`, `args=[\"run\",\"bu"
+ },
+ "builder.16": {
+  "start": 112.5,
+  "koniec": 117.5,
+  "dur": 5.0,
+  "zal": [
+   "builder.01",
+   "builder.13",
+   "builder.14",
+   "builder.15",
+   "platforma.W06"
+  ],
+  "opis": "Aktualizacje instancji: kanały, okna, migracje receptur, test zdrowia, powrót kodu, punkt "
+ },
+ "studio.20": {
+  "start": 128.0,
+  "koniec": 132.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.06",
+   "studio.07",
+   "tozsamosc.06"
+  ],
+  "opis": "Kontrakt prywatności (rozdz. 9.1, rozstrzygnięcia wiążące 4 i 5): konsument `identity.acco"
+ },
+ "video.06": {
+  "start": 109.0,
+  "koniec": 114.0,
+  "dur": 5.0,
+  "zal": [
+   "design.10",
+   "platforma.W06",
+   "video.01",
+   "video.04",
+   "video.05",
+   "video.14"
+  ],
+  "opis": "**Render referencyjny kampanii**: przeniesienie `kampania/zrodla` + zależności `film/zrodl"
+ },
+ "audio.10": {
+  "start": 106.0,
+  "koniec": 111.0,
+  "dur": 5.0,
+  "zal": [
+   "audio.01",
+   "audio.05",
+   "audio.16",
+   "platforma.W06"
+  ],
+  "opis": "Klony głosu za zgodą (`rozwiazania/13-r13.md` rozdz. 16.1, V1–V10): `voice_consents` (`ter"
+ },
+ "witryna.10": {
+  "start": 10.0,
+  "koniec": 11.5,
+  "dur": 1.5,
+  "zal": [],
+  "opis": "`/pobierz` z manifestu pobierania (sumy, rozmiary, wymagania)"
+ },
+ "platnosci.P14": {
+  "start": 78.0,
+  "koniec": 80.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.E16",
+   "platforma.W06",
+   "platnosci.P01"
+  ],
+  "opis": "Sekrety: manifest `deploy/sekrety.json`, `LoadCredential` w jednostkach, runbook rotacji ("
+ },
+ "mail.11": {
+  "start": 20.0,
+  "koniec": 23.0,
+  "dur": 3.0,
+  "zal": [
+   "mail.01",
+   "platforma.W06"
+  ],
+  "opis": "Bezpieczeństwo poczty: MTA-STS `enforce`, DMARC według etapów, rotacja DKIM z `control-pla"
+ },
+ "search.04": {
+  "start": 105.0,
+  "koniec": 109.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "search.01",
+   "search.03"
+  ],
+  "opis": "Zestaw wzorcowy trafności po polsku i jego uruchamianie w bramce"
+ },
+ "search.07": {
+  "start": 109.0,
+  "koniec": 113.0,
+  "dur": 4.0,
+  "zal": [
+   "cloud.14",
+   "platforma.W06",
+   "search.01",
+   "search.05"
+  ],
+  "opis": "Ekstrakcja tekstu plików (PDF, DOCX, ODT, XLSX, HTML, tekst) z `content_url`, `POST /inter"
+ },
+ "memory.11": {
+  "start": 108.5,
+  "koniec": 112.5,
+  "dur": 4.0,
+  "zal": [
+   "memory.01",
+   "memory.10",
+   "platforma.W06",
+   "platnosci.U07"
+  ],
+  "opis": "Cykl życia Premium według `rozwiazania/13-r13.md` rozdz. 9.4: konsument `billing.entitleme"
+ },
+ "memory.13": {
+  "start": 118.5,
+  "koniec": 122.5,
+  "dur": 4.0,
+  "zal": [
+   "memory.01",
+   "memory.05",
+   "memory.07",
+   "memory.09",
+   "memory.12",
+   "platforma.W06"
+  ],
+  "opis": "Pakiet `nexus_memory_agent_tools` z punktem wejścia `nexus_agent.tools`: 5 narzędzi `index"
+ },
+ "ai.09": {
+  "start": 135.5,
+  "koniec": 140.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.13",
+   "ai.01",
+   "ai.05",
+   "ai.07",
+   "platforma.W06"
+  ],
+  "opis": "Tryb badawczy: `/api/ai/v1/research`, polecenia badań, projekt „Badania” w Memory (`/proje"
+ },
+ "agents.13": {
+  "start": 100.0,
+  "koniec": 104.5,
+  "dur": 4.5,
+  "zal": [
+   "agents.01",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Obserwowalność i kontrakt prywatności: metryki `nexus_agents_*` przypisane do procesów (`a"
+ },
+ "builder.17": {
+  "start": 117.0,
+  "koniec": 121.0,
+  "dur": 4.0,
+  "zal": [
+   "builder.01",
+   "builder.05",
+   "builder.12",
+   "platforma.W06"
+  ],
+  "opis": "Limity i zużycie: `limits.py` (z `publikacja.py`), karencje, zawieszanie instancji, `usage"
+ },
+ "studio.13": {
+  "start": 132.0,
+  "koniec": 135.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.07",
+   "tozsamosc.06"
+  ],
+  "opis": "API usługowe `/ops/*` dla `nexus-ai`: token usługi + token użytkownika delegowany, podwójn"
+ },
+ "studio.14": {
+  "start": 135.0,
+  "koniec": 138.0,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.07",
+   "platforma.W06",
+   "platnosci.U07",
+   "studio.01",
+   "studio.07"
+  ],
+  "opis": "Limity i zużycie: walidacja limitów z rozdz. 9, sprawdzanie salda, pole `billing` zadań z "
+ },
+ "studio.16": {
+  "start": 138.0,
+  "koniec": 141.0,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.12",
+   "platforma.W06",
+   "studio.01",
+   "studio.07",
+   "studio.11",
+   "studio.12"
+  ],
+  "opis": "Pakiet narzędzi agenta `nexus_studio_agent_tools` (punkt wejścia `nexus_agent.tools`, tryb"
+ },
+ "video.18": {
+  "start": 114.0,
+  "koniec": 116.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "video.01",
+   "video.07",
+   "workspace.08"
+  ],
+  "opis": "Dostęp z przestrzeni Workspace: `GET /api/video/v1/internal/resources/{resource_type}/{res"
+ },
+ "audio.08": {
+  "start": 113.5,
+  "koniec": 117.5,
+  "dur": 4.0,
+  "zal": [
+   "audio.01",
+   "audio.05",
+   "platforma.W06",
+   "studio.12"
+  ],
+  "opis": "Muzyka: widok podkładów na katalogu Studio (licencja, podpis autora, długość); generowanie"
+ },
+ "photos.13": {
+  "start": 120.0,
+  "koniec": 123.5,
+  "dur": 3.5,
+  "zal": [
+   "photos.01",
+   "photos.09",
+   "photos.10",
+   "photos.11",
+   "photos.12",
+   "platforma.W06"
+  ],
+  "opis": "E2E i wydajność na przedsionku repozytorium"
+ },
+ "workspace.14": {
+  "start": 131.0,
+  "koniec": 134.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "workspace.01",
+   "workspace.13"
+  ],
+  "opis": "E2E i izolacja: `e2e/zaproszenie-i-dostep.spec.ts`, `e2e/zespol-miejsca.spec.ts`, `tests/t"
+ },
+ "workspace.18": {
+  "start": 134.0,
+  "koniec": 137.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.06",
+   "workspace.01",
+   "workspace.04",
+   "workspace.09"
+  ],
+  "opis": "Kontrakt prywatności (pkt 4.9, rozstrzygnięcia wiążące 4 i 5): `deletion-blockers` (dla ko"
+ },
+ "agents.02": {
+  "start": 104.5,
+  "koniec": 108.5,
+  "dur": 4.0,
+  "zal": [
+   "agents.01",
+   "platforma.W06"
+  ],
+  "opis": "Definicje i wersje: model, API `/definitions`, `/versions`, `/restore`; walidacja `allowed"
+ },
+ "agents.05": {
+  "start": 108.5,
+  "koniec": 112.5,
+  "dur": 4.0,
+  "zal": [
+   "agents.01",
+   "platforma.W06",
+   "tozsamosc.06",
+   "workspace.08"
+  ],
+  "opis": "Agenci organizacji i zasoby w przestrzeniach: `scope=org`, role `org_admin`, uruchamianie "
+ },
+ "agents.06": {
+  "start": 112.5,
+  "koniec": 116.5,
+  "dur": 4.0,
+  "zal": [
+   "agents.01",
+   "platforma.W06"
+  ],
+  "opis": "Automatyzacje harmonogramowe: model, API `/automations`, `/pause`, `/resume`, `/trigger`, "
+ },
+ "agents.07": {
+  "start": 116.5,
+  "koniec": 120.5,
+  "dur": 4.0,
+  "zal": [
+   "agents.01",
+   "platforma.W06"
+  ],
+  "opis": "Wyzwalacze zdarzeniowe: konsument szyny r04 (grupa `agents`), katalog typów, filtry, szabl"
+ },
+ "agents.15": {
+  "start": 120.5,
+  "koniec": 124.5,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.11",
+   "agent-nexus.12",
+   "agents.01",
+   "platforma.W06"
+  ],
+  "opis": "Pakiet `nexus_agents_agent_tools` — przeglądarka serwerowa: przeniesienie `tools/przeglada"
+ },
+ "platforma.E18": {
+  "start": 63.0,
+  "koniec": 67.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.E11",
+   "platforma.E17"
+  ],
+  "opis": "**Obserwowalność (wpięcie):** jednostki Prometheus, Alertmanager (e-mail przez Stalwart), "
+ },
+ "tozsamosc.03": {
+  "start": 45.0,
+  "koniec": 49.0,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.01"
+  ],
+  "opis": "Naprawy audytu 06 — 7 błędów logowania i sesji (B.2, wiersze 1–7)"
+ },
+ "tozsamosc.13": {
+  "start": 46.0,
+  "koniec": 52.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.01",
+   "tozsamosc.12"
+  ],
+  "opis": "Passkeys: rejestracja, logowanie bez hasła (poświadczenia odkrywalne), drugi składnik, zar"
+ },
+ "tozsamosc.14": {
+  "start": 49.0,
+  "koniec": 55.0,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W06",
+   "tozsamosc.01"
+  ],
+  "opis": "Dostawcy zewnętrzni Google, Microsoft, Apple, GitHub: start/callback, łączenie i odłączani"
+ },
+ "platnosci.P11": {
+  "start": 80.0,
+  "koniec": 81.0,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "tozsamosc.15"
+  ],
+  "opis": "Organizacje Business: projekcja `org_roles` z `identity.organization.membership_changed`, "
+ },
+ "design.18": {
+  "start": 35.5,
+  "koniec": 36.5,
+  "dur": 1.0,
+  "zal": [
+   "design.01",
+   "platforma.K02",
+   "platforma.W06"
+  ],
+  "opis": "Schemat `ShellContext` v1 (`rozwiazania/08-r08.md` rozdz. 5.2) w `nexus-platform/kontrakty"
+ },
+ "witryna.13": {
+  "start": 69.5,
+  "koniec": 72.5,
+  "dur": 3.0,
+  "zal": [
+   "witryna.07",
+   "witryna.08",
+   "witryna.09",
+   "witryna.10",
+   "witryna.11"
+  ],
+  "opis": "SEO: metadane i grafy JSON-LD wg 5.3, `sitemap.xml`, `robots.txt` (D2), testy"
+ },
+ "contacts.09": {
+  "start": 110.0,
+  "koniec": 112.0,
+  "dur": 2.0,
+  "zal": [
+   "contacts.01",
+   "design.10",
+   "platforma.W06",
+   "platnosci.U09",
+   "r04.K01",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05"
+  ],
+  "opis": "Punkty rozszerzeń Premium (architektura rozdz. 10): `extensions/premium.json`, sloty `@nex"
+ },
+ "wallet.05": {
+  "start": 113.5,
+  "koniec": 115.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P09",
+   "platnosci.U04",
+   "wallet.01",
+   "wallet.04"
+  ],
+  "opis": "Zakres pracy i historia transakcji"
+ },
+ "search.16": {
+  "start": 119.5,
+  "koniec": 122.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "search.01",
+   "search.09"
+  ],
+  "opis": "Obserwowalność i obciążenie: metryki `nexus_search_*`, alerty (zaległość, błędy, `index_fa"
+ },
+ "memory.14": {
+  "start": 112.5,
+  "koniec": 115.5,
+  "dur": 3.0,
+  "zal": [
+   "memory.01",
+   "memory.05",
+   "platforma.W06"
+  ],
+  "opis": "Obserwowalność i obciążenie: metryki z rozdz. 7, alerty (opóźnienie indeksowania, skok odm"
+ },
+ "ai.12": {
+  "start": 83.5,
+  "koniec": 87.5,
+  "dur": 4.0,
+  "zal": [
+   "agent-nexus.27",
+   "ai.01",
+   "ai.02",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Kontrakt prywatności i retencja (rozstrzygnięcia wiążące 4 i 5, `architektura-nexus.md` 9."
+ },
+ "builder.11": {
+  "start": 117.5,
+  "koniec": 120.5,
+  "dur": 3.0,
+  "zal": [
+   "builder.01",
+   "builder.06",
+   "builder.10",
+   "platforma.W06"
+  ],
+  "opis": "E2E stron (Playwright, bramka przedsionka): **utworzenie → podgląd → publikacja → cofnięci"
+ },
+ "builder.21": {
+  "start": 120.5,
+  "koniec": 123.5,
+  "dur": 3.0,
+  "zal": [
+   "builder.01",
+   "builder.12",
+   "builder.18",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Kontrakt prywatności (rozdz. 15.2, rozstrzygnięcia wiążące 4 i 5): konsument `identity.acc"
+ },
+ "studio.17": {
+  "start": 141.0,
+  "koniec": 143.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.07"
+  ],
+  "opis": "Obserwowalność i retencja: metryki z rozdz. 10, dzienniki JSON z `request_id`, `run_id`, `"
+ },
+ "studio.21": {
+  "start": 143.0,
+  "koniec": 145.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "studio.01",
+   "studio.04",
+   "studio.06",
+   "tozsamosc.06",
+   "workspace.04"
+  ],
+  "opis": "Dostęp do zasobów dla Nexus Workspace: `GET /api/studio/v1/internal/resources/{resource_ty"
+ },
+ "video.10": {
+  "start": 116.0,
+  "koniec": 119.0,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.07",
+   "platforma.W06",
+   "platnosci.U07",
+   "video.01",
+   "video.08"
+  ],
+  "opis": "Kredyty i limity: kosztorys z cennika `nexus-billing` (`renders:estimate`), przekazanie `b"
+ },
+ "video.11": {
+  "start": 119.0,
+  "koniec": 122.0,
+  "dur": 3.0,
+  "zal": [
+   "audio.05",
+   "audio.06",
+   "platforma.W06",
+   "video.01",
+   "video.08"
+  ],
+  "opis": "Lektor i napisy przez `audio`: element `voice_line` → `POST /api/audio/v1/speech/jobs`; na"
+ },
+ "video.13": {
+  "start": 122.0,
+  "koniec": 125.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "video.01",
+   "video.07"
+  ],
+  "opis": "Narzędzia Agenta Nexus dla video (`video_project_create`, `video_timeline_put`, `video_ren"
+ },
+ "audio.09": {
+  "start": 87.5,
+  "koniec": 90.5,
+  "dur": 3.0,
+  "zal": [
+   "audio.01",
+   "audio.05",
+   "platforma.W06"
+  ],
+  "opis": "Operacje: `normalize` (`ffmpeg-normalize`), `convert`, `trim`, `extract_audio`, `denoise` "
+ },
+ "audio.11": {
+  "start": 130.5,
+  "koniec": 133.5,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.07",
+   "ai.06",
+   "audio.01",
+   "audio.04",
+   "audio.05",
+   "platforma.W06"
+  ],
+  "opis": "Kredyty i limity: kosztorys z cennika usługi `audio` (znaki, sekundy, klasa silnika), `bil"
+ },
+ "r09.10": {
+  "start": 145.5,
+  "koniec": 151.5,
+  "dur": 6.0,
+  "zal": [
+   "platforma.W06",
+   "r09.02",
+   "r09.03",
+   "r09.05",
+   "r09.08"
+  ],
+  "opis": "`nexus-mobile`, `nexus-desktop`"
+ },
+ "r09.11": {
+  "start": 151.5,
+  "koniec": 157.5,
+  "dur": 6.0,
+  "zal": [
+   "ai.05",
+   "platforma.W06",
+   "r09.02",
+   "r09.03",
+   "r09.04",
+   "r09.05",
+   "r09.06",
+   "r09.07",
+   "r09.13"
+  ],
+  "opis": "`nexus-home` (`e2e/natywne`)"
+ },
+ "witryna.12": {
+  "start": 78.5,
+  "koniec": 81.0,
+  "dur": 2.5,
+  "zal": [
+   "home.14",
+   "platforma.K02",
+   "tozsamosc.06"
+  ],
+  "opis": "Wezwania do działania: `adresy.<srodowisko>.json` (`etap`, `kontakt`), odczyt `wejscia/url"
+ },
+ "cloud.20": {
+  "start": 101.0,
+  "koniec": 103.0,
+  "dur": 2.0,
+  "zal": [
+   "cloud.01",
+   "cloud.02",
+   "cloud.03",
+   "cloud.04",
+   "cloud.05",
+   "cloud.06",
+   "cloud.07",
+   "cloud.08",
+   "cloud.09",
+   "cloud.10",
+   "cloud.11",
+   "cloud.12",
+   "cloud.13",
+   "cloud.14",
+   "cloud.15",
+   "cloud.16",
+   "cloud.17",
+   "cloud.18",
+   "cloud.19",
+   "design.24",
+   "platforma.W06",
+   "platforma.W08",
+   "platforma.W09",
+   "platforma.W22",
+   "r04.K08"
+  ],
+  "opis": "Wydanie: przedsionek repozytorium → produkcja wewnętrzna; runbook"
+ },
+ "agents.08": {
+  "start": 124.5,
+  "koniec": 127.5,
+  "dur": 3.0,
+  "zal": [
+   "agents.01",
+   "platforma.W06",
+   "platnosci.U07"
+  ],
+  "opis": "Kredyty i polityki: kontrola salda w `nexus-billing`, `monthly_credit_cap`, `credit_limit_"
+ },
+ "agents.11": {
+  "start": 127.5,
+  "koniec": 130.5,
+  "dur": 3.0,
+  "zal": [
+   "agents.01",
+   "platforma.W06"
+  ],
+  "opis": "Integracja z Nexus One: uzgodnienie mapowania działań na `chrome/browser/actor` (do zweryf"
+ },
+ "platnosci.P17": {
+  "start": 93.0,
+  "koniec": 95.0,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "platforma.W07",
+   "platforma.W10",
+   "platforma.W11",
+   "platnosci.P01",
+   "platnosci.P02",
+   "platnosci.P03",
+   "platnosci.P04",
+   "platnosci.P05",
+   "platnosci.P06",
+   "platnosci.P07",
+   "platnosci.P08",
+   "platnosci.P09",
+   "platnosci.P10",
+   "platnosci.P11",
+   "platnosci.P12",
+   "platnosci.P13",
+   "platnosci.P14",
+   "platnosci.P16"
+  ],
+  "opis": "Wydanie: przedsionek repozytorium (`przedsionek`, tryb testowy Stripe, własny punkt webhoo"
+ },
+ "home.18": {
+  "start": 87.5,
+  "koniec": 88.0,
+  "dur": 0.5,
+  "zal": [
+   "design.18",
+   "home.01",
+   "home.15",
+   "platforma.W06"
+  ],
+  "opis": "Preferencja `single_key_shortcuts` w `shared_preferences` (migracja Alembic, schemat prefe"
+ },
+ "password.18": {
+  "start": 141.5,
+  "koniec": 144.5,
+  "dur": 3.0,
+  "zal": [
+   "password.01",
+   "password.10",
+   "password.15",
+   "password.16",
+   "platforma.W06",
+   "r04.R02",
+   "r04.R06",
+   "r04.R10",
+   "r04.R11",
+   "r07.09",
+   "tozsamosc.16"
+  ],
+  "opis": "Wpięcie kontraktu `rozwiazania/04-r04.md`: usuwanie konta, eksport, rejestr zdarzeń, powia"
+ },
+ "chat.12": {
+  "start": 125.5,
+  "koniec": 128.5,
+  "dur": 3.0,
+  "zal": [
+   "chat.01",
+   "chat.11",
+   "platforma.W06",
+   "r04.R10",
+   "r04.R11",
+   "tozsamosc.16"
+  ],
+  "opis": "Cykl życia konta: usuwanie i eksport, retencja"
+ },
+ "chat.15": {
+  "start": 128.5,
+  "koniec": 131.5,
+  "dur": 3.0,
+  "zal": [
+   "chat.01",
+   "chat.07",
+   "chat.08",
+   "platforma.W06"
+  ],
+  "opis": "Testy obciążeniowe połączeń"
+ },
+ "search.14": {
+  "start": 117.5,
+  "koniec": 119.5,
+  "dur": 2.0,
+  "zal": [
+   "design.10",
+   "home.07",
+   "home.15",
+   "one.19",
+   "platforma.W06",
+   "search.01",
+   "search.13"
+  ],
+  "opis": "Osadzenie w powłoce i w Nexus One: podpowiedzi pola powłoki przez BFF gospodarza (`shell/s"
+ },
+ "search.17": {
+  "start": 109.5,
+  "koniec": 111.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "search.01",
+   "search.06"
+  ],
+  "opis": "Indeksowanie początkowe kont przeniesionych przy migracji"
+ },
+ "agent-nexus.25": {
+  "start": 110.5,
+  "koniec": 115.5,
+  "dur": 5.0,
+  "zal": [
+   "agent-nexus.01",
+   "agent-nexus.21",
+   "memory.05",
+   "memory.07",
+   "memory.09",
+   "platforma.W06",
+   "tozsamosc.06"
+  ],
+  "opis": "Sesje CLI i kontekst pamięci (wersja jedna z `architektura-memory.md` D-12): zapis bieżący"
+ },
+ "ai.10": {
+  "start": 140.5,
+  "koniec": 143.5,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.09",
+   "agent-nexus.26",
+   "ai.01",
+   "ai.08",
+   "platforma.W06"
+  ],
+  "opis": "Wycinanie: `kind: cutout_mask` (zadanie `kind=program` `sam3`, wpis listy dozwolonej usług"
+ },
+ "ai.11": {
+  "start": 143.5,
+  "koniec": 146.5,
+  "dur": 3.0,
+  "zal": [
+   "agent-nexus.09",
+   "ai.01",
+   "ai.04",
+   "ai.07",
+   "platforma.W06"
+  ],
+  "opis": "Opis obrazu (właściciel `ai`, `architektura-studio.md` rozdz. 2): narzędzie i zadanie `des"
+ },
+ "builder.22": {
+  "start": 121.0,
+  "koniec": 123.0,
+  "dur": 2.0,
+  "zal": [
+   "builder.01",
+   "builder.04",
+   "builder.12",
+   "platforma.W06",
+   "tozsamosc.06",
+   "workspace.08"
+  ],
+  "opis": "Dostęp z przestrzeni Workspace: `GET /api/builder/v1/internal/resources/{type}/{id}/access"
+ },
+ "audio.14": {
+  "start": 111.0,
+  "koniec": 113.0,
+  "dur": 2.0,
+  "zal": [
+   "agent-nexus.12",
+   "audio.01",
+   "audio.07",
+   "platforma.W06"
+  ],
+  "opis": "Narzędzia Agenta Nexus: `audio_speech`, `audio_transcribe`, `audio_compose`, `audio_music`"
+ },
+ "audio.17": {
+  "start": 117.5,
+  "koniec": 119.5,
+  "dur": 2.0,
+  "zal": [
+   "audio.01",
+   "audio.06",
+   "platforma.W06",
+   "video.18",
+   "workspace.08"
+  ],
+  "opis": "Dostęp z przestrzeni Workspace: `GET /api/audio/v1/internal/resources/{resource_type}/{res"
+ },
+ "platforma.W15": {
+  "start": 4.0,
+  "koniec": 6.0,
+  "dur": 2.0,
+  "zal": [],
+  "opis": "Witryna (`nexus-website`) na nowym potoku: profil web/static, pola `inputs`, `content_only"
+ },
+ "design.19": {
+  "start": 88.0,
+  "koniec": 91.0,
+  "dur": 3.0,
+  "zal": [
+   "design.01",
+   "design.10",
+   "home.18",
+   "platforma.W06"
+  ],
+  "opis": "Pole wyszukiwania powłoki: combobox, skróty `/` i Ctrl/Cmd+K, filtr `app:`, tryb `>` z wła"
+ },
+ "photos.04": {
+  "start": 123.5,
+  "koniec": 125.0,
+  "dur": 1.5,
+  "zal": [
+   "photos.01",
+   "photos.03",
+   "platforma.W06"
+  ],
+  "opis": "Nazwa miejsca offline"
+ },
+ "workspace.15": {
+  "start": 93.0,
+  "koniec": 94.0,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "workspace.01",
+   "workspace.04"
+  ],
+  "opis": "Obserwowalność: metryki z rozdz. 9, pulpit Grafany, alerty (5xx > 1% przez 10 min, `event_"
+ },
+ "agents.04": {
+  "start": 130.5,
+  "koniec": 132.5,
+  "dur": 2.0,
+  "zal": [
+   "agents.01",
+   "platforma.W06"
+  ],
+  "opis": "Katalog systemowy: `catalog/*.yaml` (start: „Redaktor”, „Analityk”, „Sekretarz” z `WZORY`)"
+ },
+ "platforma.E20": {
+  "start": 90.0,
+  "koniec": 94.0,
+  "dur": 4.0,
+  "zal": [
+   "design.10",
+   "platforma.E19"
+  ],
+  "opis": "**Panel operatora — interfejs:** moduł w powłoce Nexus Home: konta, kolejki, wydania, usłu"
+ },
+ "platnosci.U15": {
+  "start": 85.5,
+  "koniec": 88.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.U07",
+   "platnosci.U10"
+  ],
+  "opis": "Adapter w Nexus AI na czas migracji: `limity_uzytkownika` i `plan_i_aktywnosc` czytają mig"
+ },
+ "home.12": {
+  "start": 95.5,
+  "koniec": 97.5,
+  "dur": 2.0,
+  "zal": [
+   "design.24",
+   "home.01",
+   "home.02",
+   "home.03",
+   "home.04",
+   "home.05",
+   "home.06",
+   "home.07",
+   "home.08",
+   "home.09",
+   "home.10",
+   "home.11",
+   "platforma.E23",
+   "platforma.W06",
+   "platforma.W09",
+   "platforma.W22"
+  ],
+  "opis": "Wydanie: jednostki `danaco-nexus-home`, `danaco-nexus-home-events` z wariantami `-przedsio"
+ },
+ "mail.15": {
+  "start": 117.0,
+  "koniec": 118.0,
+  "dur": 1.0,
+  "zal": [
+   "design.24",
+   "mail.01",
+   "mail.02",
+   "mail.03",
+   "mail.04",
+   "mail.05",
+   "mail.06",
+   "mail.07",
+   "mail.08",
+   "mail.09",
+   "mail.11",
+   "mail.12",
+   "mail.21",
+   "platforma.W06",
+   "platforma.W09",
+   "platforma.W22",
+   "r04.K08"
+  ],
+  "opis": "Wydanie: przedsionek repozytorium → produkcja wewnętrzna (rozdz. 5), PR przypięcia wersji "
+ },
+ "contacts.11": {
+  "start": 121.0,
+  "koniec": 123.0,
+  "dur": 2.0,
+  "zal": [
+   "contacts.01",
+   "contacts.02",
+   "contacts.03",
+   "contacts.04",
+   "contacts.05",
+   "contacts.06",
+   "contacts.07",
+   "contacts.08",
+   "contacts.09",
+   "contacts.10",
+   "design.24",
+   "platforma.E22",
+   "platforma.W06",
+   "platforma.W07",
+   "platforma.W08",
+   "platforma.W09",
+   "platforma.W22",
+   "r04.K08"
+  ],
+  "opis": "Wydanie: przedsionek repozytorium → produkcja wewnętrzna, runbook (architektura rozdz. 12)"
+ },
+ "wallet.11": {
+  "start": 115.5,
+  "koniec": 117.5,
+  "dur": 2.0,
+  "zal": [
+   "design.24",
+   "platforma.E22",
+   "platforma.W06",
+   "platforma.W07",
+   "platforma.W08",
+   "platforma.W09",
+   "platforma.W22",
+   "r04.K08",
+   "wallet.01",
+   "wallet.02",
+   "wallet.03",
+   "wallet.04",
+   "wallet.05",
+   "wallet.06",
+   "wallet.07",
+   "wallet.08",
+   "wallet.09",
+   "wallet.10"
+  ],
+  "opis": "Wydanie: przedsionek repozytorium → produkcja wewnętrzna"
+ },
+ "chat.14": {
+  "start": 131.5,
+  "koniec": 133.5,
+  "dur": 2.0,
+  "zal": [
+   "chat.01",
+   "chat.13",
+   "platforma.W06",
+   "platnosci.U09",
+   "r04.K01",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05"
+  ],
+  "opis": "Punkty rozszerzeń Premium"
+ },
+ "chat.16": {
+  "start": 133.5,
+  "koniec": 135.5,
+  "dur": 2.0,
+  "zal": [
+   "chat.01",
+   "chat.13",
+   "platforma.W06"
+  ],
+  "opis": "E2E dwóch klientów"
+ },
+ "chat.17": {
+  "start": 135.5,
+  "koniec": 137.5,
+  "dur": 2.0,
+  "zal": [
+   "chat.01",
+   "chat.06",
+   "platforma.E15",
+   "platforma.E17",
+   "platforma.E24",
+   "platforma.W06"
+  ],
+  "opis": "Wdrożenie i dane do runbooka"
+ },
+ "ai.13": {
+  "start": 97.5,
+  "koniec": 99.5,
+  "dur": 2.0,
+  "zal": [
+   "ai.01",
+   "ai.04",
+   "platforma.W06"
+  ],
+  "opis": "Obserwowalność: metryki z rozdz. 8, dzienniki JSON, ślady OpenTelemetry przez wywołania us"
+ },
+ "ai.14": {
+  "start": 146.5,
+  "koniec": 148.5,
+  "dur": 2.0,
+  "zal": [
+   "ai.01",
+   "ai.03",
+   "home.15",
+   "platforma.W06",
+   "r09.04"
+  ],
+  "opis": "Klient Free bez AI: test przekrojowy przez powłokę Nexus Home i serwer"
+ },
+ "studio.18": {
+  "start": 145.0,
+  "koniec": 149.0,
+  "dur": 4.0,
+  "zal": [
+   "design.24",
+   "platforma.W06",
+   "platforma.W22",
+   "studio.01",
+   "studio.02",
+   "studio.03",
+   "studio.04",
+   "studio.05",
+   "studio.06",
+   "studio.07",
+   "studio.08",
+   "studio.09",
+   "studio.10",
+   "studio.11",
+   "studio.12",
+   "studio.13",
+   "studio.14",
+   "studio.15",
+   "studio.16",
+   "studio.17",
+   "studio.20",
+   "studio.21"
+  ],
+  "opis": "Wydanie: artefakty, przedsionek składnika, testy E2E bramki, promocja na produkcję wewnętr"
+ },
+ "r07.07": {
+  "start": 124.5,
+  "koniec": 128.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "r07.03",
+   "r09.02",
+   "r09.03"
+  ],
+  "opis": "FCM i APNs"
+ },
+ "r07.08": {
+  "start": 90.5,
+  "koniec": 94.5,
+  "dur": 4.0,
+  "zal": [
+   "design.06",
+   "design.10",
+   "home.15",
+   "platforma.W06",
+   "r07.04"
+  ],
+  "opis": "Centrum powiadomień w interfejsie Nexus Home"
+ },
+ "r09.16": {
+  "start": 157.5,
+  "koniec": 161.5,
+  "dur": 4.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P21",
+   "platnosci.P22",
+   "r09.02",
+   "r09.03"
+  ],
+  "opis": "`nexus-mobile`"
+ },
+ "platforma.W19": {
+  "start": 45.0,
+  "koniec": 48.5,
+  "dur": 3.5,
+  "zal": [
+   "platforma.K02",
+   "platforma.W10"
+  ],
+  "opis": "**Rejestr aplikacji i rozszerzeń w budowie głównej**: `nexus-wydania ekosystem rejestr apl"
+ },
+ "cloud.21": {
+  "start": 103.0,
+  "koniec": 105.0,
+  "dur": 2.0,
+  "zal": [
+   "cloud.01",
+   "cloud.20",
+   "platforma.W06",
+   "platforma.W10",
+   "platforma.W11"
+  ],
+  "opis": "Budowa główna: przedsionek ekosystemu → produkcja publiczna"
+ },
+ "workspace.17": {
+  "start": 137.0,
+  "koniec": 139.0,
+  "dur": 2.0,
+  "zal": [
+   "design.24",
+   "platforma.W06",
+   "platforma.W22",
+   "workspace.01",
+   "workspace.02",
+   "workspace.03",
+   "workspace.04",
+   "workspace.05",
+   "workspace.06",
+   "workspace.07",
+   "workspace.08",
+   "workspace.09",
+   "workspace.10",
+   "workspace.11",
+   "workspace.12",
+   "workspace.13",
+   "workspace.14",
+   "workspace.15",
+   "workspace.18"
+  ],
+  "opis": "Potok wydań (pkt niżej): artefakt, przedsionek składnika, produkcja wewnętrzna, wpis wersj"
+ },
+ "platforma.E21": {
+  "start": 94.0,
+  "koniec": 97.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E19"
+  ],
+  "opis": "**Przeniesienie funkcji poczty z `nexus-mail-admin`:** 30 tras pod `/api/platform/v1/opera"
+ },
+ "tozsamosc.19": {
+  "start": 90.0,
+  "koniec": 93.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.E19",
+   "platforma.W06",
+   "tozsamosc.01"
+  ],
+  "opis": "Trasy operatora `/api/identity/v1/internal/admin/*` (wyszukiwanie, szczegóły konta, `disab"
+ },
+ "design.13": {
+  "start": 72.5,
+  "koniec": 75.5,
+  "dur": 3.0,
+  "zal": [
+   "design.01",
+   "design.12",
+   "platforma.W06"
+  ],
+  "opis": "Migracja witryny (`nexus-website`)"
+ },
+ "witryna.02": {
+  "start": 29.0,
+  "koniec": 32.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W03",
+   "platforma.W04",
+   "platforma.W05",
+   "platforma.W06",
+   "platforma.W07"
+  ],
+  "opis": "Potok: `.github/workflows/{bramka,wydanie,main-z-pr}.yml` wołające przepływy `nexus-platfo"
+ },
+ "witryna.03": {
+  "start": 95.0,
+  "koniec": 98.0,
+  "dur": 3.0,
+  "zal": [
+   "platforma.K02",
+   "platnosci.P03",
+   "platnosci.P17"
+  ],
+  "opis": "Dane: `produkty.schema.json`, `produkty.json` v2 (struktura, bez treści końcowej); usunięc"
+ },
+ "witryna.14": {
+  "start": 81.0,
+  "koniec": 84.0,
+  "dur": 3.0,
+  "zal": [
+   "design.12",
+   "witryna.07",
+   "witryna.08",
+   "witryna.09",
+   "witryna.10",
+   "witryna.11",
+   "witryna.12",
+   "witryna.13"
+  ],
+  "opis": "Kontrola pełna 9.1 i 9.2 na wersji kandydującej, poprawki; przepięcie pakietów `@nexus/des"
+ },
+ "mail.19": {
+  "start": 118.0,
+  "koniec": 121.0,
+  "dur": 3.0,
+  "zal": [
+   "mail.01",
+   "mail.15",
+   "platforma.W06",
+   "r04.R10",
+   "r04.R11",
+   "tozsamosc.16"
+  ],
+  "opis": "Cykl życia konta: konsument `identity.account.deleted` (grupa `mail.events`, D17) z potwie"
+ },
+ "photos.14": {
+  "start": 125.0,
+  "koniec": 126.5,
+  "dur": 1.5,
+  "zal": [
+   "cloud.20",
+   "design.24",
+   "photos.01",
+   "photos.02",
+   "photos.03",
+   "photos.04",
+   "photos.05",
+   "photos.06",
+   "photos.07",
+   "photos.08",
+   "photos.09",
+   "photos.10",
+   "photos.11",
+   "photos.12",
+   "photos.13",
+   "platforma.W06",
+   "platforma.W08",
+   "platforma.W09",
+   "platforma.W22",
+   "r04.K08"
+  ],
+  "opis": "Wydanie: przedsionek repozytorium → produkcja wewnętrzna"
+ },
+ "calendar.17": {
+  "start": 113.5,
+  "koniec": 116.5,
+  "dur": 3.0,
+  "zal": [
+   "calendar.01",
+   "calendar.09",
+   "calendar.15",
+   "platforma.W06",
+   "r04.R10",
+   "r04.R11",
+   "tozsamosc.16"
+  ],
+  "opis": "Cykl życia konta (architektura rozdz. 14): konsument `identity.account.deleted` (grupa `ca"
+ },
+ "search.18": {
+  "start": 127.0,
+  "koniec": 129.0,
+  "dur": 2.0,
+  "zal": [
+   "design.24",
+   "platforma.W06",
+   "platforma.W07",
+   "platforma.W08",
+   "platforma.W09",
+   "platforma.W22",
+   "r04.K08",
+   "search.01",
+   "search.02",
+   "search.03",
+   "search.04",
+   "search.05",
+   "search.06",
+   "search.07",
+   "search.08",
+   "search.09",
+   "search.10",
+   "search.11",
+   "search.12",
+   "search.13",
+   "search.14",
+   "search.15",
+   "search.16",
+   "search.17"
+  ],
+  "opis": "Wydanie: przedsionek repozytorium → produkcja wewnętrzna, cofnięcie"
+ },
+ "memory.16": {
+  "start": 122.5,
+  "koniec": 125.5,
+  "dur": 3.0,
+  "zal": [
+   "design.24",
+   "memory.01",
+   "memory.02",
+   "memory.03",
+   "memory.04",
+   "memory.05",
+   "memory.06",
+   "memory.07",
+   "memory.09",
+   "memory.10",
+   "memory.11",
+   "memory.12",
+   "memory.13",
+   "memory.14",
+   "platforma.W06",
+   "platforma.W22"
+  ],
+  "opis": "Wydanie: przedsionek składnika, E2E bramki, produkcja wewnętrzna, cofnięcie"
+ },
+ "builder.20": {
+  "start": 123.5,
+  "koniec": 126.5,
+  "dur": 3.0,
+  "zal": [
+   "builder.01",
+   "builder.02",
+   "builder.03",
+   "builder.04",
+   "builder.05",
+   "builder.06",
+   "builder.07",
+   "builder.08",
+   "builder.09",
+   "builder.10",
+   "builder.11",
+   "builder.12",
+   "builder.13",
+   "builder.14",
+   "builder.15",
+   "builder.16",
+   "builder.17",
+   "builder.18",
+   "builder.21",
+   "builder.22",
+   "design.24",
+   "home.15",
+   "platforma.W06",
+   "platforma.W22"
+  ],
+  "opis": "Wydanie: przedsionek składnika → produkcja wewnętrzna; składnik w budowie głównej `nexus-h"
+ },
+ "video.15": {
+  "start": 125.0,
+  "koniec": 128.0,
+  "dur": 3.0,
+  "zal": [
+   "design.24",
+   "platforma.W06",
+   "platforma.W22",
+   "video.01",
+   "video.02",
+   "video.03",
+   "video.04",
+   "video.05",
+   "video.06",
+   "video.07",
+   "video.08",
+   "video.09",
+   "video.10",
+   "video.11",
+   "video.12",
+   "video.13",
+   "video.14",
+   "video.17",
+   "video.18"
+  ],
+  "opis": "Obserwowalność (metryki z architektury, dzienniki JSON), `doctor`, runbook, jednostki `dan"
+ },
+ "audio.15": {
+  "start": 133.5,
+  "koniec": 136.5,
+  "dur": 3.0,
+  "zal": [
+   "audio.01",
+   "audio.02",
+   "audio.03",
+   "audio.04",
+   "audio.05",
+   "audio.06",
+   "audio.07",
+   "audio.08",
+   "audio.09",
+   "audio.10",
+   "audio.11",
+   "audio.12",
+   "audio.14",
+   "audio.16",
+   "audio.17",
+   "design.24",
+   "platforma.W06",
+   "platforma.W22"
+  ],
+  "opis": "Obserwowalność, `doctor` (w tym zgodność schematu `media` z przypiętym `nexus-media-core`)"
+ },
+ "r07.05": {
+  "start": 94.5,
+  "koniec": 97.5,
+  "dur": 3.0,
+  "zal": [
+   "design.10",
+   "platforma.W06",
+   "r07.04"
+  ],
+  "opis": "Web Push i service worker Nexus Home"
+ },
+ "r07.06": {
+  "start": 97.5,
+  "koniec": 100.5,
+  "dur": 3.0,
+  "zal": [
+   "mail.03",
+   "mail.11",
+   "mail.12",
+   "platforma.W06",
+   "r07.03"
+  ],
+  "opis": "E-mail: przeniesienie `korespondencja.py`, `formaty_poczty.py`, szablonów; kolejka"
+ },
+ "r07.11": {
+  "start": 117.0,
+  "koniec": 118.0,
+  "dur": 1.0,
+  "zal": [
+   "mail.06",
+   "platforma.W06",
+   "r07.09"
+  ],
+  "opis": "Wygaszenie kanałów dotychczasowych"
+ },
+ "r09.12": {
+  "start": 161.5,
+  "koniec": 164.5,
+  "dur": 3.0,
+  "zal": [
+   "platforma.W06",
+   "r09.02",
+   "r09.05"
+  ],
+  "opis": "`nexus-ai`, `nexus-mail`, `nexus-identity` (dane), `migracja`"
+ },
+ "witryna.15": {
+  "start": 63.0,
+  "koniec": 65.5,
+  "dur": 2.5,
+  "zal": [
+   "platforma.E15",
+   "platforma.E22",
+   "platforma.W08",
+   "platforma.W15"
+  ],
+  "opis": "Artefakt i promocja przez potok: archiwum wg 10.2 (`strona-produkcja/`, `strona-przedsione"
+ },
+ "agents.14": {
+  "start": 132.5,
+  "koniec": 135.0,
+  "dur": 2.5,
+  "zal": [
+   "agents.01",
+   "agents.02",
+   "agents.03",
+   "agents.04",
+   "agents.05",
+   "agents.06",
+   "agents.07",
+   "agents.08",
+   "agents.09",
+   "agents.10",
+   "agents.11",
+   "agents.13",
+   "agents.15",
+   "design.24",
+   "home.15",
+   "platforma.W06",
+   "platforma.W22"
+  ],
+  "opis": "Potok wydań według sekcji „Wydanie”: artefakty (koło `nexus_agents`, koło `nexus_agents_ag"
+ },
+ "platforma.W17": {
+  "start": 6.0,
+  "koniec": 8.0,
+  "dur": 2.0,
+  "zal": [],
+  "opis": "Kontrola cykliczna integralności rejestru (wszystkie wersje wskazane kanałami), `sprzataj`"
+ },
+ "tozsamosc.11": {
+  "start": 78.5,
+  "koniec": 80.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "platforma.W09",
+   "tozsamosc.01",
+   "tozsamosc.02",
+   "tozsamosc.03",
+   "tozsamosc.04",
+   "tozsamosc.05",
+   "tozsamosc.06",
+   "tozsamosc.07",
+   "tozsamosc.08"
+  ],
+  "opis": "**Wydanie** (przed oknem O1): przedsionek repozytorium → produkcja wewnętrzna (B.5); dokum"
+ },
+ "platnosci.U02": {
+  "start": 34.5,
+  "koniec": 35.5,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P04"
+  ],
+  "opis": "Modele SQLAlchemy tabel uprawnień (2.11: `entitlement_features`, `subject_entitlements`, `"
+ },
+ "platnosci.U03b": {
+  "start": 88.5,
+  "koniec": 89.5,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P11",
+   "platnosci.U03a"
+  ],
+  "opis": "Silnik migawki dla organizacji Business: stan „członek organizacji Business” (`org_id` w m"
+ },
+ "platnosci.U11": {
+  "start": 28.0,
+  "koniec": 29.0,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01"
+  ],
+  "opis": "Kontrakt banerów z `architektura-design.md`: typy `PremiumRequiredProblem`, `PlanLimitProb"
+ },
+ "design.21": {
+  "start": 55.5,
+  "koniec": 57.5,
+  "dur": 2.0,
+  "zal": [
+   "design.01",
+   "design.10",
+   "platforma.W06"
+  ],
+  "opis": "Tryb `teaser` `ExtensionSlot` / `nx-extension-slot` z właściwością `declaration` (`archite"
+ },
+ "home.17": {
+  "start": 90.0,
+  "koniec": 92.0,
+  "dur": 2.0,
+  "zal": [
+   "cloud.12",
+   "home.01",
+   "home.03",
+   "mail.04",
+   "platforma.W06",
+   "workspace.06"
+  ],
+  "opis": "Organizacja Business i udostępnianie: ekran `/organization/join` (przejście przeglądarki d"
+ },
+ "mail.18": {
+  "start": 118.0,
+  "koniec": 120.0,
+  "dur": 2.0,
+  "zal": [
+   "design.10",
+   "mail.01",
+   "mail.15",
+   "platforma.W06",
+   "platnosci.U13",
+   "r04.K02",
+   "r04.K03",
+   "r04.K04",
+   "r04.K05"
+  ],
+  "opis": "Kontrakt punktów rozszerzeń Premium: `extensions/premium.json` (format `architektura-nexus"
+ },
+ "mail.20": {
+  "start": 120.0,
+  "koniec": 122.0,
+  "dur": 2.0,
+  "zal": [
+   "home.12",
+   "mail.01",
+   "mail.15",
+   "platforma.W06",
+   "platforma.W10",
+   "platforma.W11"
+  ],
+  "opis": "Etapy po produkcji wewnętrznej: wpis `mail` w budowie głównej (`provides`, `requires` w `n"
+ },
+ "one.28": {
+  "start": 141.5,
+  "koniec": 143.5,
+  "dur": 2.0,
+  "zal": [
+   "one.01",
+   "one.24",
+   "platforma.W06"
+  ],
+  "opis": "Dokumentacja i runbook"
+ },
+ "calendar.18": {
+  "start": 113.5,
+  "koniec": 115.5,
+  "dur": 2.0,
+  "zal": [
+   "calendar.01",
+   "calendar.15",
+   "platforma.W06",
+   "platforma.W10",
+   "platforma.W11"
+  ],
+  "opis": "Budowa główna i produkcja publiczna (rozdz. 5, etapy 5–7)"
+ },
+ "contacts.13": {
+  "start": 123.0,
+  "koniec": 125.0,
+  "dur": 2.0,
+  "zal": [
+   "contacts.01",
+   "contacts.08",
+   "contacts.11",
+   "platforma.W06",
+   "r04.R10",
+   "r04.R11",
+   "tozsamosc.16"
+  ],
+  "opis": "Cykl życia konta (architektura rozdz. 13): konsument `identity.account.deleted` (grupa `co"
+ },
+ "password.19": {
+  "start": 144.5,
+  "koniec": 146.5,
+  "dur": 2.0,
+  "zal": [
+   "one.24",
+   "password.01",
+   "password.14",
+   "password.16",
+   "password.18",
+   "platforma.W06",
+   "platforma.W10",
+   "platforma.W11",
+   "witryna.06"
+  ],
+  "opis": "Budowa główna `nexus-home` i produkcja publiczna"
+ },
+ "wallet.12": {
+  "start": 117.5,
+  "koniec": 119.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W06",
+   "platforma.W10",
+   "platforma.W11",
+   "wallet.01",
+   "wallet.11"
+  ],
+  "opis": "Budowa główna, przedsionek ekosystemu, produkcja publiczna"
+ },
+ "chat.18": {
+  "start": 137.5,
+  "koniec": 138.5,
+  "dur": 1.0,
+  "zal": [
+   "chat.01",
+   "chat.02",
+   "chat.03",
+   "chat.04",
+   "chat.05",
+   "chat.06",
+   "chat.07",
+   "chat.08",
+   "chat.09",
+   "chat.10",
+   "chat.11",
+   "chat.12",
+   "chat.13",
+   "chat.14",
+   "chat.15",
+   "chat.16",
+   "chat.17",
+   "design.24",
+   "platforma.W06",
+   "platforma.W08",
+   "platforma.W09",
+   "platforma.W22",
+   "r04.K08"
+  ],
+  "opis": "Wydanie: przedsionek repozytorium → produkcja wewnętrzna"
+ },
+ "ai.15": {
+  "start": 148.5,
+  "koniec": 150.5,
+  "dur": 2.0,
+  "zal": [
+   "ai.01",
+   "ai.02",
+   "ai.03",
+   "ai.04",
+   "ai.05",
+   "ai.06",
+   "ai.07",
+   "ai.08",
+   "ai.09",
+   "ai.10",
+   "ai.11",
+   "ai.12",
+   "ai.13",
+   "ai.14",
+   "design.24",
+   "platforma.W06",
+   "platforma.W22"
+  ],
+  "opis": "Potok wydań: artefakt (koło `nexus_ai`, koło `nexus_ai_agent_tools`, paczka `@nexus/ai` z "
+ },
+ "r04.K09": {
+  "start": 46.5,
+  "koniec": 48.5,
+  "dur": 2.0,
+  "zal": [
+   "platforma.W03",
+   "platforma.W04",
+   "platforma.W07",
+   "platforma.W10",
+   "r04.R01",
+   "r04.R10",
+   "r04.R11"
+  ],
+  "opis": "Potok pakietów kontraktu i szyny: wspólna wersja, publikacja npm i kół, test zgodności wst"
+ },
+ "r07.12": {
+  "start": 118.0,
+  "koniec": 120.0,
+  "dur": 2.0,
+  "zal": [
+   "home.12",
+   "platforma.E17",
+   "platforma.E18",
+   "platforma.W06",
+   "r07.11"
+  ],
+  "opis": "Obciążenie, kontrole `doctor`, runbook, wydanie"
+ },
+ "platforma.E34": {
+  "start": 97.0,
+  "koniec": 98.5,
+  "dur": 1.5,
+  "zal": [
+   "platforma.E15",
+   "platforma.E17",
+   "platforma.E19"
+  ],
+  "opis": "**Dostęp do panelu operatora (rozdz. 5.6):** etap 1 — panel wyłącznie na `127.0.0.1:9220`,"
+ },
+ "platforma.W21": {
+  "start": 14.0,
+  "koniec": 15.5,
+  "dur": 1.5,
+  "zal": [
+   "platforma.W04"
+  ],
+  "opis": "**Szybka pętla i standard kodu w szkielecie** (`architektura-platforma.md` W 2.5.0, `archi"
+ },
+ "design.20": {
+  "start": 119.5,
+  "koniec": 121.0,
+  "dur": 1.5,
+  "zal": [
+   "design.01",
+   "design.19",
+   "platforma.W06",
+   "search.14"
+  ],
+  "opis": "Podpowiedzi wyszukiwania (powłoka 1.1): pomocnik `shell_suggest` w `nexus-api-contracts` /"
+ },
+ "witryna.01": {
+  "start": 10.5,
+  "koniec": 12.0,
+  "dur": 1.5,
+  "zal": [],
+  "opis": "Porządek repozytorium: wypchnięcie `etap-1/szkielet`, PR scalający `seo/wdrozenie-planu` ("
+ },
+ "witryna.19": {
+  "start": 48.0,
+  "koniec": 49.5,
+  "dur": 1.5,
+  "zal": [
+   "platforma.E15"
+  ],
+  "opis": "Operacje SEO w `nexus-website` (8.1): przeniesienie `agregaty_dziennika.py`, `indexnow.py`"
+ },
+ "photos.15": {
+  "start": 126.5,
+  "koniec": 128.0,
+  "dur": 1.5,
+  "zal": [
+   "cloud.21",
+   "photos.01",
+   "photos.14",
+   "platforma.W06",
+   "platforma.W10",
+   "platforma.W11"
+  ],
+  "opis": "Budowa główna: przedsionek ekosystemu → produkcja publiczna"
+ },
+ "contacts.14": {
+  "start": 125.0,
+  "koniec": 126.5,
+  "dur": 1.5,
+  "zal": [
+   "contacts.01",
+   "contacts.11",
+   "platforma.W06",
+   "platforma.W10",
+   "platforma.W11"
+  ],
+  "opis": "Budowa główna i produkcja publiczna (rozdz. 5, etapy 5–7)"
+ },
+ "workspace.19": {
+  "start": 139.0,
+  "koniec": 140.5,
+  "dur": 1.5,
+  "zal": [
+   "agent-nexus.12",
+   "builder.06",
+   "platforma.W06",
+   "workspace.01",
+   "workspace.09",
+   "workspace.17"
+  ],
+  "opis": "Projekt z szablonu aplikacji i pakiet narzędzi agenta: `code/templates.py` (pobranie archi"
+ },
+ "platnosci.U16": {
+  "start": 95.0,
+  "koniec": 96.0,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "platnosci.P01",
+   "platnosci.P02",
+   "platnosci.P03",
+   "platnosci.P04",
+   "platnosci.P05",
+   "platnosci.P06",
+   "platnosci.P07",
+   "platnosci.P08",
+   "platnosci.P09",
+   "platnosci.P10",
+   "platnosci.P11",
+   "platnosci.P12",
+   "platnosci.P13",
+   "platnosci.P14",
+   "platnosci.P16",
+   "platnosci.P17",
+   "platnosci.P21",
+   "platnosci.P22",
+   "platnosci.U01",
+   "platnosci.U02",
+   "platnosci.U03a",
+   "platnosci.U03b",
+   "platnosci.U04",
+   "platnosci.U05",
+   "platnosci.U06",
+   "platnosci.U07",
+   "platnosci.U08",
+   "platnosci.U09",
+   "platnosci.U10",
+   "platnosci.U11",
+   "platnosci.U12",
+   "platnosci.U13",
+   "platnosci.U14",
+   "platnosci.U15"
+  ],
+  "opis": "Wydanie: przedsionek `nexus-billing` → produkcja wewnętrzna razem z artefaktem części P (`"
+ },
+ "design.22": {
+  "start": 98.5,
+  "koniec": 99.5,
+  "dur": 1.0,
+  "zal": [
+   "design.01",
+   "design.10",
+   "one.15",
+   "platforma.W06"
+  ],
+  "opis": "Eksport `@nexus/design-shell/messages/pl.json`, przykład `MojoShellDataSource` w dokumenta"
+ },
+ "design.23": {
+  "start": 40.0,
+  "koniec": 41.0,
+  "dur": 1.0,
+  "zal": [
+   "design.01",
+   "design.18",
+   "platforma.W06"
+  ],
+  "opis": "Menu konta (`rozwiazania/08-r08.md` R11): pozycje „Plan i płatności” (`links.billing`) i „"
+ },
+ "contacts.12": {
+  "start": 126.5,
+  "koniec": 127.5,
+  "dur": 1.0,
+  "zal": [
+   "contacts.01",
+   "contacts.02",
+   "contacts.11",
+   "platforma.W06"
+  ],
+  "opis": "Narzędzie migracji `packages/migration` (CLI `nexus-contacts-migrate contacts-from-nextclo"
+ },
+ "password.17": {
+  "start": 141.5,
+  "koniec": 142.5,
+  "dur": 1.0,
+  "zal": [
+   "password.01",
+   "password.16",
+   "platforma.W06",
+   "search.05",
+   "search.08"
+  ],
+  "opis": "Wyłączenie z Search"
+ },
+ "chat.19": {
+  "start": 138.5,
+  "koniec": 139.5,
+  "dur": 1.0,
+  "zal": [
+   "chat.01",
+   "chat.18",
+   "platforma.W06",
+   "platforma.W10",
+   "platforma.W11"
+  ],
+  "opis": "Budowa główna → przedsionek ekosystemu → produkcja publiczna"
+ },
+ "search.19": {
+  "start": 129.0,
+  "koniec": 130.0,
+  "dur": 1.0,
+  "zal": [
+   "platforma.W06",
+   "platforma.W10",
+   "platforma.W11",
+   "search.01",
+   "search.18"
+  ],
+  "opis": "Przedsionek ekosystemu i produkcja publiczna: składnik w budowie głównej `nexus-home`"
+ },
+ "r04.R08": {
+  "start": 79.0,
+  "koniec": 80.0,
+  "dur": 1.0,
+  "zal": [
+   "cloud.13",
+   "platforma.W03"
+  ],
+  "opis": "Źródło Nextclouda: specyfikacja i test przekrojowy"
+ },
+ "platforma.E27": {
+  "start": 32.0,
+  "koniec": 32.5,
+  "dur": 0.5,
+  "zal": [],
+  "opis": "**Kontrola zgodności dokumentacji i rejestru przed budową (bez zmian na serwerze):** porów"
+ },
+ "r04.R13": {
+  "start": 46.5,
+  "koniec": 47.0,
+  "dur": 0.5,
+  "zal": [
+   "agent-nexus.08",
+   "platforma.W03"
+  ],
+  "opis": "`nexus:run-finished` (pub/sub) → `agent.run.completed` / `agent.run.failed` (Streams) — wy"
+ },
+ "ai.17": {
+  "start": 150.5,
+  "koniec": 150.5,
+  "dur": 0.0,
+  "zal": [
+   "ai.01",
+   "ai.15",
+   "platforma.W06"
+  ],
+  "opis": "Usunięty w wersji 3: przekaźnik komputera użytkownika (`pc_*`, WebSocket, Valkey) przechod"
+ }
+}
