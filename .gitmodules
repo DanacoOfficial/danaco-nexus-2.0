@@ -18,8 +18,8 @@
 	url = https://github.com/DanacoGroup/nexus-mail.git
 [submodule "apps/one"]
 	path = products/apps/nexus-one
-	url = https://github.com/DanacoGroup/nexus-one.git
-	branch = nexus-2
+	url = https://github.com/DanacoGroup/nexus-browser.git
+	branch = main
 [submodule "apps/cloud"]
 	path = products/apps/nexus-cloud
 	url = https://github.com/DanacoGroup/nexus-cloud.git
@@ -80,5 +80,3 @@
 [submodule "documentation/nexus-docs"]
 	path = documentation/nexus-docs
 	url = https://github.com/DanacoGroup/nexus-docs.git
-[submodule "products/apps/nexus-one"]
-	branch = main
