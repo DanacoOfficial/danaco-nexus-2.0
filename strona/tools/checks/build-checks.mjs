@@ -20,6 +20,8 @@ const CHECKS = [
   ["links.mjs", ["--dist", staging, "--stage", "staging"]],
   ["free-without-ai.mjs", ["--dist", production]],
   ["footer.mjs", ["--dist", production]],
+  ["legal.mjs", ["--dist", production]],
+  ["form.mjs", ["--dist", production]],
   ["placeholders.mjs", ["--dist", production]],
   ["two-builds.mjs", ["--dist", production]],
 ];

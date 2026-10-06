@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 export const root = process.env.NEXUS_WEBSITE_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export const productsPath = join(root, "apps/web/src/data/products.json");
+export const legalContentPath = join(root, "apps/web/src/data/legal-content.json");
 export const schemaPath = join(root, "apps/web/src/data/products.schema.json");
 export const inputsDirectory = join(root, "apps/web/inputs");
 export const appRegistryPath = join(inputsDirectory, "app-registry.json");

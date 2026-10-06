@@ -15,10 +15,21 @@
     { "path": "/nexus-home", "priority": "0.9", "changeFrequency": "weekly" },
     { "path": "/aplikacje", "priority": "0.9", "changeFrequency": "weekly" },
     { "path": "/pobierz", "priority": "0.8", "changeFrequency": "weekly" },
-    { "path": "/kontakt", "priority": "0.5", "changeFrequency": "monthly" }
+    { "path": "/kontakt", "priority": "0.5", "changeFrequency": "monthly" },
+    { "path": "/prywatnosc", "priority": "0.3", "changeFrequency": "yearly" },
+    { "path": "/regulamin", "priority": "0.3", "changeFrequency": "yearly" },
+    { "path": "/cookies", "priority": "0.3", "changeFrequency": "yearly" }
+  ],
+  "legal": [
+    { "document": "privacy", "label": "Polityka prywatności", "path": "/prywatnosc" },
+    { "document": "terms", "label": "Regulamin", "path": "/regulamin" },
+    { "document": "cookies", "label": "Cookies", "path": "/cookies" }
   ],
   "previousPaths": {
     "/": ["/portal", "/start"],
-    "/kontakt": ["/portal/kontakt"]
+    "/kontakt": ["/portal/kontakt"],
+    "/prywatnosc": ["/portal/prywatnosc"],
+    "/regulamin": ["/portal/regulamin"],
+    "/cookies": ["/portal/cookies"]
   }
 }

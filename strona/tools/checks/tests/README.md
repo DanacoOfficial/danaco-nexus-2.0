@@ -13,6 +13,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `build-checks.test.mjs` | kontrole warunków 9.1 na zbudowanej witrynie | witryna.02 | tak |
 | `content-checks.test.mjs` | kontrole treści | witryna.02 | tak |
 | `release-check.test.mjs` | progi kontroli wersji | witryna.02 | tak |
+| `legal.test.mjs` | renderowanie treści prawnej i spójność `legal-content.json` z mapą witryny | witryna.11 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

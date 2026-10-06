@@ -22,6 +22,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `release-check.mjs`, `release/` | kontrola wersji 9.2 z kodem wyjścia | witryna.02 | tak |
 | `tests/` | testy kontroli | witryna.02 | tak |
 | `language-exceptions.json` | wyjątki języka: nazwy własne i uznane trafienia, z uzasadnieniem | witryna.06 | tak |
+| `legal.mjs` | strony dokumentów prawnych zawierają wszystkie sekcje, wersję i datę; adres siedziby tylko na `/kontakt` i w dokumentach prawnych | witryna.11 | tak |
+| `form.mjs` | formularz `/kontakt` w Playwright z podstawionym API: 28 warunków (walidacja, 201, 422, 429, 403, 500, brak sieci, a11y) | witryna.11 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

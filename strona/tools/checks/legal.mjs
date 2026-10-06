@@ -1,0 +1,33 @@
+import { join } from "node:path";
+import { distDirectory, finish, readJson, root } from "./shared.mjs";
+import { loadPages, visibleText } from "./html.mjs";
+
+const seller = readJson(join(root, "apps/web/src/data/seller.json"));
+const sitemap = readJson(join(root, "apps/web/src/data/sitemap.json"));
+const legal = readJson(join(root, "apps/web/src/data/legal-content.json"));
+const ADDRESS_PAGES = new Set(["/kontakt", ...sitemap.legal.map((entry) => entry.path)]);
+const errors = [];
+const pages = loadPages(distDirectory());
+const byPath = new Map(pages.map((page) => [page.path, page]));
+
+for (const entry of sitemap.legal) {
+  const document = legal.documents.find((item) => item.document === entry.document);
+  const page = byPath.get(entry.path);
+  if (!document) errors.push(`${entry.path}: brak dokumentu ${entry.document} w legal-content.json`);
+  else if (!page) errors.push(`${entry.path}: brak strony w wariancie`);
+  else {
+    const headings = page.root.querySelectorAll(".legal__section h2").map((node) => node.text.trim());
+    for (const section of document.content) {
+      if (!headings.includes(section.title)) errors.push(`${entry.path}: brak sekcji „${section.title}”`);
+    }
+    if (!page.root.querySelector("main h1")) errors.push(`${entry.path}: brak nagłówka h1`);
+    if (!visibleText(page.root).includes(`Wersja ${document.version}`)) errors.push(`${entry.path}: brak wersji dokumentu na stronie`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(document?.effective_from ?? "")) errors.push(`${entry.path}: effective_from nie jest datą RRRR-MM-DD`);
+}
+for (const page of pages) {
+  const hasAddress = visibleText(page.root).includes(seller.street);
+  if (hasAddress && !ADDRESS_PAGES.has(page.path)) errors.push(`${page.path}: adres siedziby poza /kontakt i dokumentami prawnymi`);
+  if (!hasAddress && ADDRESS_PAGES.has(page.path)) errors.push(`${page.path}: brak adresu siedziby`);
+}
+finish("legal", errors, `${sitemap.legal.length} dokumentów prawnych w pełni na stronach, adres siedziby tylko na ${ADDRESS_PAGES.size} stronach`);

@@ -15,6 +15,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `AppCard.astro` | karta aplikacji | witryna.02 | tak |
 | `EntryPage.astro` | strona aplikacji albo Nexus Home z treści | witryna.02 | tak |
 | `Icon.astro` | ikona ze sprite | witryna.02 | tak |
+| `LegalDocument.astro` | strona dokumentu prawnego: spis treści, sekcje, dane spółki z adresem | witryna.11 | tak |
+| `ContactForm.astro` | formularz kontaktowy z polem-pułapką, wysyłany skryptem `contact.js` | witryna.11 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

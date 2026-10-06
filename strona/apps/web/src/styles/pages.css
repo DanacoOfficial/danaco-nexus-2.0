@@ -37,3 +37,43 @@
 .download__sum code { overflow-wrap: anywhere; font: var(--text-style-code); color: var(--fg); }
 .download .button { align-self: flex-start; }
 .empty-state { align-items: flex-start; }
+
+.legal__layout { display: grid; gap: var(--space-10); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 960px) { .legal__layout { grid-template-columns: 260px minmax(0, 1fr); } .legal__toc { position: sticky; top: calc(var(--nav-height) + var(--space-6)); } }
+.legal__toc-title { font: var(--text-style-overline); letter-spacing: var(--text-style-overline-tracking); text-transform: uppercase; color: var(--subtle); margin-bottom: var(--space-3); }
+.legal__toc ol { display: grid; gap: var(--space-1); }
+.legal__toc a { display: block; padding: var(--space-1) 0; color: var(--muted); text-decoration: none; font: var(--text-style-body-sm); }
+.legal__toc a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: .2em; }
+.legal__section { max-width: var(--layout-prose); scroll-margin-top: calc(var(--nav-height) + var(--space-6)); }
+.legal__section + .legal__section { margin-top: var(--space-10); }
+.legal__section .title-lg { font-size: var(--font-size-2xl); margin-bottom: var(--space-4); }
+.legal__section p, .legal__section li { font: var(--text-style-body); color: var(--muted); line-height: var(--font-line-height-relaxed); }
+.legal__section p + p, .legal__section p + ul, .legal__section ul + p, .legal__section .table-scroll { margin-top: var(--space-4); }
+.legal__section ul { list-style: disc; padding-left: var(--space-6); display: grid; gap: var(--space-2); }
+.legal__section strong { color: var(--fg); }
+.legal__section code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .92em; padding: 0 var(--space-1); border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--fg); overflow-wrap: anywhere; }
+.legal-meta { margin-top: var(--space-4); color: var(--subtle); font: var(--text-style-label); }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+.table-scroll table { width: 100%; border-collapse: collapse; font: var(--text-style-body-sm); }
+.table-scroll th, .table-scroll td { text-align: left; vertical-align: top; padding: var(--space-3); border-bottom: var(--border-width-thin) solid var(--line); color: var(--muted); }
+.table-scroll th { color: var(--fg); font-weight: var(--font-weight-semibold); white-space: nowrap; }
+
+.contact-form { display: grid; gap: var(--space-5); max-width: 640px; }
+.field { display: grid; gap: var(--space-2); }
+.field label { font: var(--text-style-label); color: var(--fg); }
+.field input, .field select, .field textarea { width: 100%; min-height: var(--control-xl); padding: var(--space-2) var(--space-4); border: var(--border-width-thin) solid var(--line-control); border-radius: var(--radius-md); background: var(--raised); color: var(--fg); font: var(--text-style-body); }
+.field textarea { resize: vertical; min-height: 160px; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.field [aria-invalid="true"] { border-color: var(--danger); }
+.field__hint { color: var(--subtle); font: var(--text-style-body-sm); }
+.field__error { color: var(--danger); font: var(--text-style-body-sm); }
+.field--trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.form-alert { padding: var(--space-4); border-radius: var(--radius-md); font: var(--text-style-body); }
+.form-alert--error { background: var(--danger-soft); color: var(--danger); }
+.form-alert--success { background: var(--success-soft); color: var(--success); }
+.contact-form .button { justify-self: start; }
+.contact-form .button:disabled { opacity: .6; cursor: progress; }
+.contact-layout .title-lg { font-size: var(--font-size-2xl); margin-bottom: var(--space-4); }
+.contact-layout .lead { margin-top: 0; }
+.contact-company-title { margin-top: var(--space-10); }
+@media (min-width: 900px) { .contact-layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }

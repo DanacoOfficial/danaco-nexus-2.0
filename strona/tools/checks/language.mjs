@@ -1,6 +1,6 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectStrings, isCustomerText, productsPath, readJson } from "./shared.mjs";
+import { collectStrings, isCustomerText, legalContentPath, productsPath, readJson } from "./shared.mjs";
 
 const LANGUAGETOOL_URL = process.env.LANGUAGETOOL_URL ?? "http://127.0.0.1:8010";
 const CHUNK_CHARS = 12000;
@@ -16,7 +16,20 @@ const LOCAL_RULES = [
 const TRAILING_PERIOD = /\.\s*$/;
 const HEADING_FIELDS = /(^|\.)(naglowek|tytul|haslo)$|\.seo\.tytul$/;
 
-const texts = collectStrings(readJson(productsPath)).filter(({ path }) => isCustomerText(path));
+/** Teksty dokumentów prawnych jako zdania: bez znaczników pogrubienia, bez fragmentów kodu, komórki tabel jako osobne wiersze. */
+function legalTexts() {
+  const plain = (text) => text.replace(/`[^`]*`/g, "wpis").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+  return readJson(legalContentPath).documents.flatMap((document) => [
+    { path: `${document.document}.title`, text: document.title },
+    { path: `${document.document}.description`, text: document.description },
+    ...document.content.flatMap((section) => [
+      { path: `${document.document}.${section.id}.title`, text: section.title },
+      ...section.body.split("\n").filter((line) => !/^\|?\s*:?-{3,}/.test(line)).flatMap((line) => (line.startsWith("|") ? line.split("|").map((cell) => cell.trim().replace(/^./, (first) => first.toUpperCase())) : [line.replace(/^- /, "")])).map((text) => ({ path: `${document.document}.${section.id}.body`, text: plain(text) })).filter((entry) => entry.text),
+    ]),
+  ]);
+}
+
+const texts = [...collectStrings(readJson(productsPath)).filter(({ path }) => isCustomerText(path)), ...legalTexts()];
 const remarks = [];
 
 for (const { path, text } of texts) {
