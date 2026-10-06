@@ -232,50 +232,58 @@ class FromAppTemplateInput(ToolInput):
 Spis szablonów daje app_templates.""",
     FromAppTemplateInput,
 )
-def app_from_template(ctx: ToolContext, args: FromAppTemplateInput) -> ToolResult:
-    name = args.template.strip()
-    if not NAME.fullmatch(name):
-        raise ToolError("Nieprawidłowy identyfikator szablonu.")
-    source, description = _template_directory(name)
-
-    if not valid_project_name(args.project):
+def _project_target(ctx: ToolContext, project: str) -> Path:
+    """Katalog nowego projektu; nazwa musi być poprawna i wolna."""
+    if not valid_project_name(project):
         raise ToolError("Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik).")
-    if existing_project(ctx.settings, args.project, ctx.owner_id) is not None:
-        raise ToolError(f"Projekt „{args.project}” już istnieje — wybierz inną nazwę.")
+    if existing_project(ctx.settings, project, ctx.owner_id) is not None:
+        raise ToolError(f"Projekt „{project}” już istnieje — wybierz inną nazwę.")
     try:
-        target = project_dir(ctx.settings, args.project, ctx.owner_id)
+        return project_dir(ctx.settings, project, ctx.owner_id)
     except WorkspaceError as error:
         raise ToolError(str(error)) from error
 
-    files = [p for p in sorted(source.rglob("*")) if p.is_file() and not _skipped(p.relative_to(source))]
-    if len(files) > MAX_FILES:
-        raise ToolError(
-            f"Szablon {name!r} ma {len(files)} plików (limit {MAX_FILES}). "
-            "Wygląda na szablon z wynikiem budowy w środku — zgłoś to administratorowi."
-        )
 
-    ctx.progress(f"Zakładam projekt „{args.project}” z szablonu {name}…")
+def _copy_template(ctx: ToolContext, source: Path, target: Path, files: list[Path]) -> int:
+    """Kopiuje pliki szablonu do projektu; przy błędzie albo anulowaniu usuwa niedokończony projekt."""
     target.mkdir(parents=True, exist_ok=True)
-    bytes_ = 0
+    size = 0
     try:
         for file in files:
             ctx.check_cancelled()
             destination = target / file.relative_to(source)
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(file, destination)
-            bytes_ += file.stat().st_size
+            size += file.stat().st_size
     except BaseException:
         # Projekt w połowie skopiowany jest gorszy niż jego brak: nie ma właściciela,
         # więc w module Kod nie widać go nawet po to, żeby go usunąć.
         shutil.rmtree(target, ignore_errors=True)
         raise
+    return size
+
+
+def app_from_template(ctx: ToolContext, args: FromAppTemplateInput) -> ToolResult:
+    name = args.template.strip()
+    if not NAME.fullmatch(name):
+        raise ToolError("Nieprawidłowy identyfikator szablonu.")
+    source, description = _template_directory(name)
+    target = _project_target(ctx, args.project)
+    files = [p for p in sorted(source.rglob("*")) if p.is_file() and not _skipped(p.relative_to(source))]
+    if len(files) > MAX_FILES:
+        raise ToolError(
+            f"Szablon {name!r} ma {len(files)} plików (limit {MAX_FILES}). "
+            "Wygląda na szablon z wynikiem budowy w środku — zgłoś to administratorowi."
+        )
+    ctx.progress(f"Zakładam projekt „{args.project}” z szablonu {name}…")
+    size = _copy_template(ctx, source, target, files)
     assign_project(ctx.settings, args.project, ctx.owner_id)
 
     data = {
         "projekt": args.project,
         "szablon": name,
         "pliki": len(files),
-        "rozmiar_kb": round(bytes_ / 1024, 1),
+        "rozmiar_kb": round(size / 1024, 1),
         "marka_szablonu": description.get("marka") or "",
         "pliki_marki": description.get("pliki_marki") or [],
         "tokeny": description.get("tokeny") or "",

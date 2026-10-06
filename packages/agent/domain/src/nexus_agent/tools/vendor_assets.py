@@ -117,6 +117,43 @@ Dotyczy skryptów i arkuszy z CDN-ów oraz zdjęć ze stocków; odwołania w kod
 podmienione na własne.""",
     ResourcesInput,
 )
+def _download_all(
+    ctx: ToolContext, store: Any, site: str, queue: list[str], limit: int
+) -> tuple[dict[str, str], list[dict[str, str]]]:
+    """Pobiera zasoby do strony; zwraca odwzorowanie adres → plik w stronie i pominięte pozycje."""
+    mapping: dict[str, str] = {}
+    skipped: list[dict[str, str]] = []
+    for address in queue[:limit]:
+        ctx.check_cancelled()
+        target = _local_name(address)
+        if PurePosixPath(target).suffix.lower() not in ALLOWED_SUFFIXES:
+            skipped.append({"adres": address, "powod": "typ pliku, którego strona nie przyjmuje"})
+            continue
+        ctx.progress(f"Pobieram {address[:90]}")
+        try:
+            data = _fetch(address)
+            store.write_bytes(site, target, data)
+        except (ToolError, SiteError, FetchError) as error:
+            skipped.append({"adres": address, "powod": str(error)[:160]})
+            continue
+        mapping[address] = target
+    return mapping, skipped
+
+
+def _replace_references(store: Any, site: str, contents: dict[str, str], mapping: dict[str, str]) -> int:
+    """Podmienia w plikach strony adresy zewnętrzne na własne; zwraca liczbę zmienionych plików."""
+    replaced = 0
+    for path, content in contents.items():
+        prefix = "../" * path.count("/")
+        new = content
+        for address, target in mapping.items():
+            new = new.replace(address, f"{prefix}{target}")
+        if new != content:
+            store.write_text(site, path, new)
+            replaced += 1
+    return replaced
+
+
 def site_vendor_assets(ctx: ToolContext, args: ResourcesInput) -> ToolResult:
     store = site_store(ctx.settings, ctx.owner_id)
     if not store.exists(args.site):
@@ -139,40 +176,15 @@ def site_vendor_assets(ctx: ToolContext, args: ResourcesInput) -> ToolResult:
             "te przenosisz z repozytorium krojów serwera przez run_program i pyftsubset)."
         )
 
-    mapa: dict[str, str] = {}
-    skipped: list[dict[str, str]] = []
-    for address in queue[: args.limit]:
-        ctx.check_cancelled()
-        target = _local_name(address)
-        if PurePosixPath(target).suffix.lower() not in ALLOWED_SUFFIXES:
-            skipped.append({"adres": address, "powod": "typ pliku, którego strona nie przyjmuje"})
-            continue
-        ctx.progress(f"Pobieram {address[:90]}")
-        try:
-            data = _fetch(address)
-            store.write_bytes(args.site, target, data)
-        except (ToolError, SiteError, FetchError) as error:
-            skipped.append({"adres": address, "powod": str(error)[:160]})
-            continue
-        mapa[address] = target
-
-    if not mapa:
+    mapping, skipped = _download_all(ctx, store, args.site, queue, args.limit)
+    if not mapping:
         reasons = "; ".join(f"{p['adres'][:60]} — {p['powod']}" for p in skipped[:3])
         raise ToolError(f"Nie udało się pobrać żadnego z tych plików. {reasons}")
 
-    replaced = 0
-    for path, content in contents.items():
-        prefix = "../" * path.count("/")
-        new = content
-        for address, target in mapa.items():
-            new = new.replace(address, f"{prefix}{target}")
-        if new != content:
-            store.write_text(args.site, path, new)
-            replaced += 1
-
+    replaced = _replace_references(store, args.site, contents, mapping)
     result_data: dict[str, Any] = {
         "site": args.site,
-        "pobranych": len(mapa),
+        "pobranych": len(mapping),
         "plikow_podmienionych": replaced,
         "katalog": DIRECTORY,
         "zostalo_w_sieci": max(0, len(queue) - args.limit),
@@ -180,7 +192,7 @@ def site_vendor_assets(ctx: ToolContext, args: ResourcesInput) -> ToolResult:
     if skipped:
         result_data["pominiete"] = skipped[:10]
     message = (
-        f"Strona „{args.site}”: pobrano {len(mapa)} plików z cudzych serwerów, "
+        f"Strona „{args.site}”: pobrano {len(mapping)} plików z cudzych serwerów, "
         f"podmieniono odwołania w {replaced} plikach."
     )
     if skipped:

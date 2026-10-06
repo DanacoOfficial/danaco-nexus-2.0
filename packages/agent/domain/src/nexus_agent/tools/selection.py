@@ -12,6 +12,7 @@ import json
 import shlex
 import shutil
 import subprocess
+from typing import Any
 
 from PIL import Image
 from pydantic import Field
@@ -99,6 +100,34 @@ wskazać, co wyciąć, rozmyć, przebarwić albo zostawić — nie zgaduj obiekt
 pokaż podgląd i zapytaj, czy pasuje; poprawki to kolejne wywołanie na podglądzie.""",
     SelectionInput,
 )
+def _image_size(file: Any, video: bool) -> tuple[int, int]:
+    """Wymiary obrazu albo pierwszej klatki filmu w pikselach."""
+    if video:
+        return _video_dimensions(str(file.path))
+    with Image.open(file.path) as image:
+        return image.size
+
+
+def _selection_result(file: Any, width: int, height: int, video: bool, data: dict[str, Any]) -> ToolResult:
+    """Współrzędne zaznaczenia i gotowe polecenie ``sam3`` dla ``run_program``."""
+    result = {
+        "plik": file.name,
+        "szerokosc": width,
+        "wysokosc": height,
+        "punkty": data.get("punkty") or [],
+        "pominiete": data.get("pominiete") or [],
+        "ramka": data.get("ramka"),
+        "sam3": _sam3_command(file.name, video, data),
+        "dalej": "Uruchom sam3 przez run_program (zwroc: podgląd i maska), pokaż użytkownikowi "
+        "nakładkę i zakończ odpowiedź pytaniem, czy maska pasuje. Obrazu nie zmieniaj przed "
+        "potwierdzeniem.",
+    }
+    description = f"Zaznaczenie: punkty {len(result['punkty'])}, pominięte {len(result['pominiete'])}" + (
+        ", ramka" if result["ramka"] else ""
+    )
+    return ToolResult(result, description)
+
+
 def ask_user_selection(ctx: ToolContext, args: SelectionInput) -> ToolResult:
     file = ctx.file(args.file_id)
     extension = file.path.suffix.lower()
@@ -110,11 +139,7 @@ def ask_user_selection(ctx: ToolContext, args: SelectionInput) -> ToolResult:
             "Zaznaczać da się na JPG i PNG — zamień zdjęcie na PNG (magick przez run_program) "
             "i podaj file_id wyniku."
         )
-    if video:
-        width, height = _video_dimensions(str(file.path))
-    else:
-        with Image.open(file.path) as image:
-            width, height = image.size
+    width, height = _image_size(file, video)
     request = selections.create(
         ctx.settings.data_dir,
         owner=str(ctx.owner_id),
@@ -147,22 +172,7 @@ def ask_user_selection(ctx: ToolContext, args: SelectionInput) -> ToolResult:
         )
     if data.get("anulowano"):
         return ToolResult({"anulowano": True}, "Użytkownik zrezygnował z zaznaczania.")
-    result = {
-        "plik": file.name,
-        "szerokosc": width,
-        "wysokosc": height,
-        "punkty": data.get("punkty") or [],
-        "pominiete": data.get("pominiete") or [],
-        "ramka": data.get("ramka"),
-        "sam3": _sam3_command(file.name, video, data),
-        "dalej": "Uruchom sam3 przez run_program (zwroc: podgląd i maska), pokaż użytkownikowi "
-        "nakładkę i zakończ odpowiedź pytaniem, czy maska pasuje. Obrazu nie zmieniaj przed "
-        "potwierdzeniem.",
-    }
-    description = f"Zaznaczenie: punkty {len(result['punkty'])}, pominięte {len(result['pominiete'])}" + (
-        ", ramka" if result["ramka"] else ""
-    )
-    return ToolResult(result, description)
+    return _selection_result(file, width, height, video, data)
 
 
 __all__ = ["ask_user_selection"]
