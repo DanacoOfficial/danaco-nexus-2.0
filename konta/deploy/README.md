@@ -1,16 +1,16 @@
 # nexus-identity/deploy
 
 ## Cel
-Szablony jednostek i wpis rejestru składników.
+Szablony jednostek systemd i wpis rejestru składników, renderowane przez `nexus-platform`.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Potok `nexus-platform`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-
+| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
+| `systemd/` | jednostki serwera i procesu roboczego dla produkcji, testu i przedsionka (`danaco-nexus-identity[-worker][-test|-staging].service`) | krok `tozsamosc.01` | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

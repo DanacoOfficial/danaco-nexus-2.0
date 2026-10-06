@@ -1,16 +1,16 @@
 # nexus-identity/migrations
 
 ## Cel
-Migracje bazy.
+Migracje baz danych z nagłówkiem fazy `expand`, `contract` albo `data`.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Kontrola 20 bramki, polecenie migracji potoku.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-
+| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
+| `versions/` | rewizje Alembic schematu `identity` (`0001_baseline.py`), polecenie `nexus-identity-migrate` | krok `tozsamosc.01` | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

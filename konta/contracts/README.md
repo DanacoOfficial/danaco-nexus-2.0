@@ -1,16 +1,15 @@
 # nexus-identity/contracts
 
 ## Cel
-Zdarzenia i oczekiwania wobec innych aplikacji.
+Kontrakty własne składnika: schematy zdarzeń `events/<type>.v<n>.json` i oczekiwania wobec innych składników `expectations/*.json`.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Kontrola 19 bramki, budowa główna ekosystemu.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-
+| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

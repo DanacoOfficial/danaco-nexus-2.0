@@ -1,0 +1,51 @@
+[project]
+name = "nexus-identity"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = ["nexus-identity-api"]
+
+[[tool.uv.index]]
+name = "nexus"
+url = "http://127.0.0.1:4874/simple/"
+explicit = true
+
+[tool.uv.workspace]
+# Każdy pakiet Pythona (apps/<nazwa>, packages/<nazwa> z własnym pyproject.toml) dopisuje się jawnie;
+# wzorzec katalogu nie działa w repozytoriach z pakietami JavaScript.
+members = ["apps/api"]
+
+[tool.uv.sources]
+nexus-identity-api = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28",
+  "pytest>=9",
+  "pytest-asyncio>=1.0",
+  "pytest-cov>=7",
+  "ruff>=0.15",
+  "mypy>=1.19",
+  "import-linter>=2.9",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "tools"]
+pythonpath = ["apps/api/src", "tests/support", "tools"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+branch = true
+source = ["apps/api/src/nexus_identity"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = ["apps/api/src", "tests/support", "tools"]
+explicit_package_bases = true
+namespace_packages = true
