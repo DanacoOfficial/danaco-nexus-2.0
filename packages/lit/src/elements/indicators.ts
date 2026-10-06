@@ -59,7 +59,7 @@ export class NxProgress extends NxElement {
         aria-valuemax="100"
         aria-valuenow=${attr(percent)}
         aria-valuetext=${attr(this.valueText)}
-        aria-label=${this.label ? nothing : (this.valueText ?? "Postęp")}
+        aria-label=${this.label || (this.valueText ?? "Postęp")}
       >
         ${
           percent === undefined

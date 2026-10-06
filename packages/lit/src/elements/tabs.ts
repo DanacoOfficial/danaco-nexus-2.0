@@ -65,7 +65,7 @@ export class NxTabs extends NxElement {
       role="tab"
       class="nx-tabs__tab nx-focusable nx-transition"
       aria-selected=${String(selected)}
-      aria-controls="${id}-${item.value}-panel"
+      aria-controls=${selected && this.#panel().length > 0 ? `${id}-${item.value}-panel` : nothing}
       tabindex=${selected ? "0" : "-1"}
       ?disabled=${item.disabled === true}
       @click=${() => {

@@ -55,7 +55,7 @@ export function Progress({
         aria-valuemax={100}
         aria-valuenow={percent}
         aria-valuetext={valueText}
-        aria-label={label ? undefined : (valueText ?? "Postęp")}
+        aria-label={label ?? valueText ?? "Postęp"}
       >
         {percent === undefined ? (
           <span className="nx-progress__bar" data-indeterminate="" />

@@ -24,6 +24,8 @@ interface TabButtonProps<V extends string> {
   id: string;
   item: TabItem<V>;
   selected: boolean;
+  /** Panel istnieje tylko dla zakładki aktywnej i tylko wtedy, gdy ma treść. */
+  hasPanel: boolean;
   onSelect: (value: V) => void;
   onKeyDown: (event: KeyboardEvent, item: TabItem<V>) => void;
 }
@@ -32,6 +34,7 @@ function TabButton<V extends string>({
   id,
   item,
   selected,
+  hasPanel,
   onSelect,
   onKeyDown,
 }: TabButtonProps<V>) {
@@ -42,7 +45,7 @@ function TabButton<V extends string>({
       role="tab"
       className="nx-tabs__tab nx-focusable nx-transition"
       aria-selected={selected}
-      aria-controls={`${id}-${item.value}-panel`}
+      aria-controls={selected && hasPanel ? `${id}-${item.value}-panel` : undefined}
       tabIndex={selected ? 0 : -1}
       disabled={item.disabled || undefined}
       onClick={() => {
@@ -103,6 +106,7 @@ export function Tabs<V extends string>({
             id={id}
             item={item}
             selected={item.value === value}
+            hasPanel={Boolean(children)}
             onSelect={onChange}
             onKeyDown={onKeyDown}
           />

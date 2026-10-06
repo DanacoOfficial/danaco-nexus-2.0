@@ -19,6 +19,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform` (bramka), właściciel.
 | `tests/screenshots.spec.ts` | zrzuty 360 i 1280 px (jasny, ciemny); działa po ustawieniu `SCREENSHOT_DIR` | krok `design.04` | tak |
 | `shell-react.html`, `shell-lit.html`, `src/shell-react.tsx`, `src/shell-lit.ts`, `src/shell-demo.ts`, `src/shell-demo.css` | strony powłoki `@nexus/design-shell` (React i Lit): pasek w stanach z rozdz. 2.4.4, punkty rozszerzenia z `extensions/premium.json`, przyciski wywołujące API aplikacji (402 i 429); podgląd dostaje politykę CSP bez `unsafe-inline` | krok `design.10` | tak |
 | `tests/shell/` | testy Playwright powłoki: atrapa BFF (`bff.ts`, odpowiedzi walidowane schematem z `contracts/`), 18 scenariuszy × React i Lit (`states.spec.ts`, `plans.spec.ts`), bezpieczeństwo (`security.spec.ts`), dostępność (`a11y.spec.ts`), zrzuty (`screenshots.spec.ts`) | krok `design.10` | tak |
+| `tests/visual/pages.spec.ts`, `tests/visual/snapshots/` | regresja wizualna (projekt `visual`): strony React i Lit × motywy light, dark, amoled × szerokości 360, 768 i 1280 px, próg 0,1% pikseli; wzorce w `snapshots/` (aktualizacja: `pnpm --filter @nexus/gallery test:visual --update-snapshots`) | krok `design.11` | tak |
+| `tests/a11y/gallery.spec.ts`, `tests/a11y/storybook.spec.ts` | bramka dostępności (rozdz. 4.5): axe 0 naruszeń `serious`/`critical`/`moderate` na stronach galerii i w Storybook (historie i strony zasad) w 3 motywach, układ bez przewijania poziomego przy 320 px, rozmiar celów 24 px (z wyjątkiem odstępu), zerowe czasy przejść przy ograniczeniu ruchu | krok `design.11` | tak |
 | `playwright.config.ts`, `vite.config.ts`, `tsconfig.json`, `package.json` | konfiguracja | krok `design.04` | tak |
 | `dist/` | wynik budowy Vite | `vite build` | nie |
 
@@ -26,4 +28,4 @@ Agenci budowy Nexus 2.0, potok `nexus-platform` (bramka), właściciel.
 `dist/` jest ignorowany przez git i odtwarzany przy budowie.
 
 ## Uruchomienie
-`pnpm --filter @nexus/gallery test:e2e` (budowa i serwer podglądu startują automatycznie; przeglądarkę wskazuje `PLAYWRIGHT_BROWSERS_PATH`). Zrzuty: `SCREENSHOT_DIR=<katalog> pnpm --filter @nexus/gallery test:e2e`.
+`pnpm --filter @nexus/gallery test:e2e` (projekt `e2e`; budowa galerii i dokumentacji oraz serwery podglądu startują automatycznie; przeglądarkę wskazuje `PLAYWRIGHT_BROWSERS_PATH`). Zrzuty: `SCREENSHOT_DIR=<katalog> pnpm --filter @nexus/gallery test:e2e`.

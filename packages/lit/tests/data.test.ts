@@ -126,7 +126,7 @@ describe("wskaźniki", () => {
     const track = q(element, "[role=progressbar]");
     expect(track.getAttribute("aria-valuenow")).toBe("42");
     expect(q(element, ".nx-progress__bar").style.getPropertyValue("inline-size")).toBe("42%");
-    expect(track.hasAttribute("aria-label")).toBe(false);
+    expect(track.getAttribute("aria-label")).toBe("Wysyłanie");
     element.value = undefined;
     element.label = "";
     await settle(element);

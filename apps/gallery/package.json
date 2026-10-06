@@ -12,7 +12,8 @@
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test --project=e2e",
+    "test:visual": "playwright test --project=visual"
   },
   "dependencies": {
     "@nexus/design-brand": "workspace:*",

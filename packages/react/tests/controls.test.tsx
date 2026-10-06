@@ -231,7 +231,7 @@ describe("Spinner, Progress, ProgressRing i Skeleton", () => {
     );
     const bars = qa("[role=progressbar]");
     expect(bars[0]?.getAttribute("aria-valuenow")).toBe("100");
-    expect(bars[0]?.getAttribute("aria-label")).toBeNull();
+    expect(bars[0]?.getAttribute("aria-label")).toBe("Wysyłanie");
     expect(bars[1]?.getAttribute("aria-valuenow")).toBe("0");
     expect(bars[1]?.getAttribute("aria-label")).toBe("brak");
     expect(bars[2]?.hasAttribute("aria-valuenow")).toBe(false);
