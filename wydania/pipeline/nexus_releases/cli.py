@@ -14,6 +14,7 @@ from .channels import cofnij, przestaw_kanal
 from .errors import BladIntegralnosci, BladUzycia, BladWydania
 from .gate.cli import main as gate_main
 from .prune import NAJNOWSZYCH_DOMYSLNIE, sprzataj
+from .release_cli import main_accept, main_artifact
 from .release_integrity import ZAKRES_EKOSYSTEMU, VersionCheck, check_registry, check_store
 from .repository.cli import main as repository_main
 from .storage import Magazyn, magazyn_ekosystemu, magazyn_skladnika
@@ -155,6 +156,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return gate_main(argv[1:])
     if argv[:1] == ["repository"]:
         return repository_main(argv[1:])
+    if argv[:1] == ["artifact"]:
+        return main_artifact(argv[1:])
+    if argv[:1] == ["accept"]:
+        return main_accept(argv[1:])
     argumenty = _parser().parse_args(argv)
     try:
         return _wykonaj(argumenty)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -13,7 +13,12 @@ from typing import Any
 
 import pytest
 
+from nexus_releases import submission
 from nexus_releases.artifact import BuildRequest, build_artifact
+from nexus_releases.events import ReleaseLog
+from nexus_releases.intake import IntakeSettings, default_checks
+from nexus_releases.intake_checks import CheckSettings
+from server.pipeline import seal
 
 from .helpers import PASSWORD, FakeGithub, git
 
@@ -73,6 +78,7 @@ class Environment:
     root: Path
     repository: Path
     github: FakeGithub
+    settings: IntakeSettings
 
     @property
     def incoming(self) -> Path:
@@ -107,6 +113,32 @@ class Environment:
         )
         return build_artifact(request)
 
+    def events(self) -> list[dict[str, Any]]:
+        file = self.releases / "log" / "events.jsonl"
+        return [json.loads(line) for line in file.read_text().splitlines()] if file.exists() else []
+
+
+def _seal_in_tests(releases: Path) -> Callable[[str | None, str], None]:
+    def sealer(component: str | None, version: str) -> None:
+        seal.seal(releases, component, version, owner=None)
+
+    return sealer
+
+
+def _prepare_in_tests(releases: Path) -> Callable[[str], None]:
+    def preparer(component: str) -> None:
+        seal.prepare(releases, component, owner=None)
+
+    return preparer
+
+
+def _discard(path: Path) -> None:
+    for directory, _, _ in os.walk(path):
+        Path(directory).chmod(0o755)
+    import shutil
+
+    shutil.rmtree(path)
+
 
 @pytest.fixture(scope="session")
 def key_pair(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Path]:
@@ -124,7 +156,8 @@ def key_pair(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Path
 
 
 @pytest.fixture
-def environment(tmp_path: Path) -> Iterator[Environment]:
+def environment(tmp_path: Path, key_pair: tuple[Path, Path, Path]) -> Iterator[Environment]:
+    key, public, password = key_pair
     root = tmp_path / "work"
     repository = root / "repo"
     repository.mkdir(parents=True)
@@ -133,8 +166,34 @@ def environment(tmp_path: Path) -> Iterator[Environment]:
     git(repository, "init", "-q", "-b", "main")
     git(repository, "add", "-A")
     git(repository, "commit", "-q", "-m", "stan początkowy")
+    releases = root / "releases"
     for name in ("work", "ready"):
-        (root / "releases" / "incoming" / name).mkdir(parents=True)
-    yield Environment(root, repository, FakeGithub())
+        (releases / "incoming" / name).mkdir(parents=True)
+    (releases / "log").mkdir()
+    github = FakeGithub()
+    checks: CheckSettings = default_checks(releases, github, None)
+    settings = IntakeSettings(
+        releases=releases,
+        locks=root / "locks",
+        key=key,
+        password_file=password,
+        public_key=public,
+        checks=checks,
+        log=ReleaseLog(releases / "log"),
+        sealer=_seal_in_tests(releases),
+        preparer=_prepare_in_tests(releases),
+        discard=_discard,
+        lock_wait_s=1,
+    )
+    yield Environment(root, repository, github, settings)
     for directory, _, _ in os.walk(root):
         Path(directory).chmod(0o755)
+
+
+def rewrite_submission(directory: Path, mutate: Callable[[dict[str, Any]], None]) -> None:
+    """Zmienia manifest przesyłki i przelicza SHA256SUMS, żeby sprawdzić kontrolę, nie sumy."""
+    file = directory / submission.MANIFEST_FILE
+    manifest = json.loads(file.read_text(encoding="utf-8"))
+    mutate(manifest)
+    file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    submission.write_sums(directory)

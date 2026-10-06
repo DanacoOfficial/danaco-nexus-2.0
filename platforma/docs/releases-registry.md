@@ -19,6 +19,9 @@ Potok `nexus-platform` (przedsionek, promocja, cofnięcie), kontrola cykliczna, 
 
 Wersja jest niezmienna: po przyjęciu nie ma prawa zapisu, a zmiana kanału przestawia dowiązanie jednym `rename(2)`.
 
+## Przyjęcie
+Wersje powstają wyłącznie przez `nexus-releases accept` (opis w `apps/pipeline/README.md`). Przyjęta wersja ma `files/`, `manifest.json` z podpisem `manifest.json.bundle`, `sbom.cdx.json`, `gate-report.json`, `MANIFEST.sha256` i `SHA256SUMS`; `.venv` w korzeniu `files/` nie wchodzi do `MANIFEST.sha256`. Pliki niezmienione względem poprzedniej wersji składnika są dowiązaniami twardymi (`stat -c %h` co najmniej 2).
+
 ## Kontrola integralności
 `python -m nexus_releases --releases <katalog> --locks <katalog> --all check [--json]` przelicza sumy każdej wersji, na którą wskazuje kanał albo lista poprzednich, każdego składnika (`--component <id>` zawęża kontrolę do jednego, `--ecosystem` do ekosystemu).
 
