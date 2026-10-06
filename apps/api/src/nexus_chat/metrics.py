@@ -1,0 +1,31 @@
+"""Metryki Prometheus usługi (S8): metryki HTTP w jednym rejestrze procesu."""
+
+from prometheus_client import CollectorRegistry, Counter, Histogram
+
+STATUS_CLASSES = {2: "2xx", 3: "3xx", 4: "4xx", 5: "5xx"}
+
+
+def status_class(status_code: int) -> str:
+    return STATUS_CLASSES.get(status_code // 100, "other")
+
+
+class ServiceMetrics:
+    def __init__(self, environment: str):
+        self.registry = CollectorRegistry()
+        self._environment = environment
+        self._requests = Counter(
+            "nexus_chat_http_requests_total",
+            "Żądania HTTP obsłużone przez usługę",
+            ("environment", "status_class"),
+            registry=self.registry,
+        )
+        self._duration = Histogram(
+            "nexus_chat_http_request_duration_seconds",
+            "Czas obsługi żądania HTTP",
+            ("environment",),
+            registry=self.registry,
+        )
+
+    def observe_request(self, status_code: int, seconds: float) -> None:
+        self._requests.labels(self._environment, status_class(status_code)).inc()
+        self._duration.labels(self._environment).observe(seconds)

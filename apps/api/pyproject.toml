@@ -5,9 +5,15 @@ description = "Usługa API Nexus Chat (/api/chat/v1)"
 requires-python = "==3.12.*"
 dependencies = [
   "fastapi>=0.115",
+  "uvicorn>=0.34",
   "sqlalchemy[asyncio]>=2.0",
   "psycopg[binary]>=3.2",
+  "prometheus-client>=0.21",
+  "nexus-api-contracts",
 ]
+
+[project.scripts]
+nexus-chat-api = "nexus_chat.server:main"
 
 [build-system]
 requires = ["hatchling"]

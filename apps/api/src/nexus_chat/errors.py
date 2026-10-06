@@ -1,0 +1,49 @@
+"""Błędy `application/problem+json` z katalogu `problems.json` (zał. A.2) i ich obsługa w FastAPI."""
+
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from nexus_api_contracts import request_id
+from nexus_api_contracts.problems import ProblemError, internal_error
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+LOGGER = logging.getLogger("nexus_chat.errors")
+NOT_FOUND_STATUSES = (404, 405)
+
+
+def problem_response(error: ProblemError, request: Request) -> JSONResponse:
+    identifier = request.state.request_id
+    document = error.document(instance=request.url.path, request_id=identifier)
+    headers = {**error.headers(), **request_id.response_headers(identifier)}
+    return JSONResponse(document, status_code=error.status, headers=headers)
+
+
+def install_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ProblemError)
+    async def on_problem(request: Request, error: ProblemError) -> JSONResponse:
+        return problem_response(error, request)
+
+    @app.exception_handler(RequestValidationError)
+    async def on_validation(request: Request, error: RequestValidationError) -> JSONResponse:
+        details = [
+            {"pointer": "/" + "/".join(map(str, item["loc"])), "detail": item["msg"]}
+            for item in error.errors()
+        ]
+        return problem_response(
+            ProblemError("walidacja", "Niepoprawne dane żądania.", errors=details), request
+        )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def on_http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
+        if error.status_code in NOT_FOUND_STATUSES:
+            problem = ProblemError("nie-znaleziono", "Nie znaleziono zasobu.")
+        else:
+            problem = ProblemError("nieprawidlowe-zadanie", "Niepoprawne żądanie.")
+        return problem_response(problem, request)
+
+    @app.exception_handler(Exception)
+    async def on_unexpected(request: Request, error: Exception) -> JSONResponse:
+        LOGGER.error("błąd nieobsłużony, request_id=%s", request.state.request_id, exc_info=error)
+        return problem_response(internal_error(), request)
