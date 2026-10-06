@@ -1,5 +1,5 @@
 id = "website"
-repository = "nexus-website"
+repository = "nexus-home"
 layer = "foundation"
 kinds = ["web"]
 profiles = ["node", "web", "free"]

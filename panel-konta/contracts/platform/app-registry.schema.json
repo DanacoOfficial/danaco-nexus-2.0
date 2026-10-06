@@ -100,7 +100,7 @@
      ]
     },
     "summary": {"type": "string", "minLength": 1, "maxLength": 120},
-    "repository": {"type": "string", "pattern": "^DanacoGroup/nexus-[a-z]+$"},
+    "repository": {"type": "string", "pattern": "^danaco-nexus-2\\.0/nexus-[a-z]+$"},
     "icon": {"type": "string", "pattern": "^app-[a-z]+$"},
     "required_scope": {"type": "string", "pattern": "^(openid|nexus\\.[a-z]+)$"},
     "plan": {"enum": ["free", "premium"]},
@@ -235,7 +235,7 @@
      ]
     },
     "summary": {"type": "string", "minLength": 1, "maxLength": 120},
-    "repository": {"type": "string", "pattern": "^DanacoGroup/nexus-[a-z]+$"},
+    "repository": {"type": "string", "pattern": "^danaco-nexus-2\\.0/nexus-[a-z]+$"},
     "icon": {"type": "string", "pattern": "^app-[a-z]+$"},
     "required_scope": {"type": "string", "pattern": "^(openid|nexus\\.[a-z]+)$"},
     "plan": {"enum": ["free", "premium"]},
