@@ -2,8 +2,8 @@
 """Orkiestrator budowy Nexus 2.0.
 
 Kod wykonuje całą mechanikę: gotowość zależności, drzewa robocze, bramkę, kolejkę scalania, stan,
-postęp i pomiar tokenów. Agenci (Claude Code na koncie admin, `claude -p`) piszą kod pojedynczymi
-etapami ze świeżym kontekstem; weryfikator dostaje tylko kryteria, diff i wynik bramki.
+postęp i pomiar tokenów. Agenci z puli sesji aplikacji (narzędzie Workflow, build/tools/agenci-sesji.js) pobierają
+etapy z kolejki build/queue i piszą kod ze świeżym kontekstem; weryfikator dostaje tylko kryteria, diff i wynik bramki.
 Stan żyje wyłącznie na dysku w build/, więc przerwany przebieg wznawia się od zapisanego miejsca.
 """
 import argparse
@@ -27,15 +27,12 @@ POSTEP = BUILD / "progress"
 LOGI = BUILD / "logs"
 DRZEWA = BUILD / "worktrees"
 TMP = Path(os.environ.get("TMPDIR", "/danaco/cache/konta/admin/tmp"))
-CLAUDE = "/danaco/uzytkownik/claude-code/bin/claude"
 PLATFORMA = HOME / "platform/nexus-platform"
 NARZEDZIE_BRAMKI = BUILD / "gate-tool"
 VENV_BRAMKI = BUILD / "venvs/gate-tool"
 
 ROWNOLEGLE = int(os.environ.get("NEXUS_BUILD_PARALLEL", "1000"))
 LIMIT_TOKENOW_KROKU = int(os.environ.get("NEXUS_STEP_TOKENS", "5000000"))
-MAX_TUR = {"wykonawca": 40, "weryfikator": 15}
-MODEL = {"wykonawca": "sonnet", "weryfikator": "opus"}
 MAX_ETAPOW = 12
 MAX_CZESCI = 6
 USUNIETE_Z_PLANU = {"platforma.W05": "runnery GitHuba", "platforma.E31": "runnery GitHuba"}
@@ -98,7 +95,21 @@ def wczytaj_plan() -> dict:
     if naprawy.exists():
         for n in json.loads(naprawy.read_text()):
             kroki[n["id"]] = {"blokada": None, "plan": "", "modul": None, "priorytet": True, **n}
-    kroki = dict(sorted(kroki.items(), key=lambda x: not x[1].get("priorytet")))
+    dzieci: dict[str, set] = {}
+    for k in kroki.values():
+        for d in k["deps"]:
+            dzieci.setdefault(d, set()).add(k["id"])
+
+    def potomkowie(kid: str, widziane: set) -> set:
+        for c in dzieci.get(kid, ()):
+            if c not in widziane:
+                widziane.add(c)
+                potomkowie(c, widziane)
+        return widziane
+
+    # kolejność startu: naprawy, potem kroki, na które czeka najwięcej innych kroków
+    waga = {kid: len(potomkowie(kid, set())) for kid in kroki}
+    kroki = dict(sorted(kroki.items(), key=lambda x: (not x[1].get("priorytet"), -waga[x[0]])))
     return {"kroki": kroki, "notatki": dane.get("notes", {}), "poza": set(dane.get("outside", []))}
 
 
@@ -153,37 +164,67 @@ def karta(k: dict, notatki: dict) -> str:
 
 # ---------- agenci ----------
 
-def koszt(krok: str, etap: str, rola: str, wynik: dict) -> int:
-    u = wynik.get("usage") or {}
+KOLEJKA = BUILD / "queue"
+TRANSKRYPTY = Path.home() / ".claude/projects"
+CZAS_ZADANIA_S = 3 * 3600
+
+
+def zuzycie_agenta(zadanie: str, od: float) -> dict:
+    """Tokeny agenta puli, który wykonał zadanie: z jego transkryptu (identyfikator zadania jest w treści)."""
+    suma = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0, "tury": 0}
+    for plik in TRANSKRYPTY.glob("*/*/subagents/workflows/*/agent-*.jsonl"):
+        if plik.stat().st_mtime < od or zadanie not in plik.read_text(errors="replace"):
+            continue
+        widziane = set()
+        for wiersz in plik.read_text(errors="replace").splitlines():
+            try:
+                w = json.loads(wiersz)
+            except json.JSONDecodeError:
+                continue
+            m = w.get("message") or {}
+            if w.get("type") != "assistant" or not m.get("usage") or m.get("id") in widziane:
+                continue
+            widziane.add(m.get("id"))
+            suma["tury"] += 1
+            for klucz in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"):
+                suma[klucz] += m["usage"].get(klucz, 0) or 0
+        break
+    return suma
+
+
+def koszt(krok: str, etap: str, rola: str, u: dict) -> int:
     wej, wyj = u.get("input_tokens", 0), u.get("output_tokens", 0)
     cz, cw = u.get("cache_read_input_tokens", 0), u.get("cache_creation_input_tokens", 0)
     razem = wej + wyj + cz + cw
     plik = LOGI / "koszty.md"
     with blokada_zapisu:
         if not plik.exists():
-            plik.write_text("# Koszty budowy Nexus 2.0 (tokeny na etap)\n\n| Czas | Krok | Etap | Rola | Tury | Wejście | Wyjście | Cache odczyt | Cache zapis | Razem | USD |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
+            plik.write_text("# Koszty budowy Nexus 2.0 (tokeny na etap)\n\n| Czas | Krok | Etap | Rola | Tury | Wejście | Wyjście | Cache odczyt | Cache zapis | Razem |\n|---|---|---|---|---|---|---|---|---|---|\n")
         with open(plik, "a") as f:
-            f.write(f"| {teraz()} | {krok} | {etap} | {rola} | {wynik.get('num_turns', 0)} | {wej} | {wyj} | {cz} | {cw} | {razem} | {wynik.get('total_cost_usd', 0):.2f} |\n")
+            f.write(f"| {teraz()} | {krok} | {etap} | {rola} | {u.get('tury', 0)} | {wej} | {wyj} | {cz} | {cw} | {razem} |\n")
     return razem
 
 
 def agent(krok: str, etap: str, rola: str, prompt: str, cwd: Path) -> tuple[dict, int]:
-    """Jedno wywołanie Claude Code ze świeżym kontekstem; zwraca końcowy JSON agenta i liczbę tokenów."""
-    if wstrzymanie.is_set():
-        raise LimitKonta()
-    r = uruchom([CLAUDE, "-p", prompt, "--output-format", "json", "--permission-mode", "bypassPermissions",
-                 "--model", MODEL[rola], "--max-turns", str(MAX_TUR[rola]), "--no-session-persistence"],
-                cwd=cwd, timeout=5400)
-    try:
-        wynik = json.loads(r.stdout)
-    except json.JSONDecodeError:
-        wynik = {"is_error": True, "result": (r.stdout + r.stderr)[-2000:]}
-    tekst = str(wynik.get("result", ""))
-    if wynik.get("is_error") and re.search(r"limit|rate", tekst, re.IGNORECASE):
-        wstrzymanie.set()
-        log(f"limit konta: {tekst[:200]}")
-        raise LimitKonta()
-    tokeny = koszt(krok, etap, rola, wynik)
+    """Etap dla agenta z puli sesji (konto aplikacji): zadanie do kolejki, czekanie na wynik, pomiar tokenów."""
+    zadanie = f"{krok}.{etap.replace(' ', '-')}.{int(time.time() * 1000)}"
+    katalog = KOLEJKA / "zadania" / rola
+    katalog.mkdir(parents=True, exist_ok=True)
+    wynik_plik = KOLEJKA / "wyniki" / f"{zadanie}.json"
+    od = time.time()
+    tmp = katalog / f".{zadanie}.tmp"
+    tmp.write_text(json.dumps({"id": zadanie, "krok": krok, "etap": etap, "rola": rola, "cwd": str(cwd),
+                               "prompt": prompt + f"\n\n(Identyfikator zadania: {zadanie})"}, ensure_ascii=False))
+    tmp.replace(katalog / f"{zadanie}.json")
+    while not wynik_plik.exists():
+        if time.time() - od > CZAS_ZADANIA_S:
+            for p in (katalog / f"{zadanie}.json", KOLEJKA / "w_toku" / f"{zadanie}.json"):
+                p.unlink(missing_ok=True)
+            raise LimitKonta()
+        time.sleep(10)
+    tekst = json.loads(wynik_plik.read_text()).get("tekst", "")
+    wynik_plik.unlink()
+    tokeny = koszt(krok, etap, rola, zuzycie_agenta(zadanie, od))
     znalezione = re.findall(r"\{[^{}]*\"wynik\"[^{}]*\}", tekst)
     try:
         return (json.loads(znalezione[-1]) if znalezione else {"wynik": "brak", "zrobione": tekst[-600:]}), tokeny
@@ -487,16 +528,6 @@ def zapisz_stan_orkiestracji(biegnace: dict, plan: dict) -> None:
         "wstrzymane_limitem": wstrzymanie.is_set()}, ensure_ascii=False, indent=1))
 
 
-def czekaj_na_limit() -> None:
-    while True:
-        time.sleep(900)
-        r = uruchom([CLAUDE, "-p", "Odpowiedz: ok", "--output-format", "json", "--max-turns", "1", "--model", "haiku", "--no-session-persistence"], timeout=300)
-        if '"is_error":false' in r.stdout.replace(" ", ""):
-            wstrzymanie.clear()
-            log("limit konta odnowiony, wznawiam")
-            return
-
-
 def main() -> int:
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("--kroki", help="tylko wskazane kroki (lista po przecinku), np. do próby")
@@ -512,6 +543,10 @@ def main() -> int:
     for kid in plan["kroki"]:
         if (tylko is None or kid in tylko) and not prowadzi_inny_przebieg(kid) and stan(kid)["stan"] in ("w_toku", "przerwany", "do_weryfikacji", "czeka"):
             zapisz_stan(kid, stan="oczekuje")
+    (KOLEJKA / "KONIEC").unlink(missing_ok=True)
+    for p in (KOLEJKA / "w_toku").glob("*.json") if (KOLEJKA / "w_toku").exists() else []:
+        z = json.loads(p.read_text())
+        p.replace(KOLEJKA / "zadania" / z["rola"] / p.name)  # zadania przerwane z poprzedniej sesji wracają do kolejki
     odswiez_narzedzie_bramki()
     log(f"start: gotowe {len(gotowe(plan))}/{len(plan['kroki'])}, równolegle {argi.rownolegle}{', tylko ' + argi.kroki if tylko else ''}")
     biegnace: dict = {}
@@ -528,9 +563,7 @@ def main() -> int:
                         biegnace[pula.submit(wykonaj_krok, k, plan["notatki"])] = k["id"]
             zapisz_stan_orkiestracji(biegnace, plan)
             if not biegnace:
-                if wstrzymanie.is_set():
-                    czekaj_na_limit()
-                    continue
+                (KOLEJKA / "KONIEC").touch()
                 log(f"koniec: brak kroków gotowych do startu; gotowe {len(zrobione)}/{len(plan['kroki'])}")
                 return 0
             skonczone, _ = wait(list(biegnace), return_when=FIRST_COMPLETED)
