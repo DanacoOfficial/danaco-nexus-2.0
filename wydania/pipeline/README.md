@@ -29,6 +29,7 @@ Potok `nexus-platform` (polecenia przedsionka, promocji i cofnięcia), panel ope
 | `nexus_releases/artifact.py`, `artifact_files.py`, `artifact_manifest.py`, `artifact_packages.py` | `artifact build`: pliki składnika, blokady, `requirements.lock`, SBOM, pakiety `[[packages]]`, składanie manifestu z raportu bramki | krok `platforma.W07` | tak |
 | `nexus_releases/submission.py` | sumy przesyłki i przeniesienie `work/` do `ready/` | krok `platforma.W07` | tak |
 | `nexus_releases/github.py`, `signing.py` | `gh api` tokenem do odczytu i podpis `cosign` | krok `platforma.W07` | tak |
+| `nexus_releases/events.py` | dziennik zdarzeń i operacji przyjęcia | krok `platforma.W07` | tak |
 | `tests/release/` | testy artefaktu i przyjęcia | krok `platforma.W07` | tak |
 | `tests/` | testy pytest pakietu | krok `platforma.W03`, `platforma.W17` | tak |
 | `tests/repository/` | testy szkieletu: rejestr, szablon, kontrola, polecenia, pierwszy PR repozytorium próbnego `trial` z pełną bramką | krok `platforma.W06` | tak |

@@ -10,7 +10,7 @@ from typing import Any
 
 from .. import accounts
 from ..errors import BladInstalacji
-from . import network, pipeline_accounts, registry_layout, registry_units, sudoers
+from . import network, pipeline_accounts, registry_layout, registry_units, sudoers, tool_install
 
 JEDNOSTKA_SIECI = "danaco-nexus-runners-nft.service"
 
@@ -90,6 +90,21 @@ def _registry_command(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _tool_command(arguments: argparse.Namespace) -> int:
+    if not arguments.wykonaj:
+        print(f"środowisko {tool_install.VENV_DIRECTORY} z koła repozytorium")
+        print(f"wywołanie {tool_install.LAUNCHER}")
+        print(f"nakładka {tool_install.SEAL_OVERLAY}")
+        print(f"klucz publiczny {tool_install.PUBLIC_KEY_TARGET}")
+        print("narzędzie: bez --wykonaj nic nie zmieniono")
+        return 0
+    _wymagaj_roota()
+    for path in tool_install.install():
+        print(f"zapisano {path}")
+    print("narzędzie: nexus-releases i nakładka utwardzająca zainstalowane")
+    return 0
+
+
 def dodaj_polecenie(podpolecenia: Any) -> None:
     parser = podpolecenia.add_parser("potok", help="konta potoku, sudoers i sieć runnerów")
     parser.add_argument("--katalog-etc", type=Path, default=Path("/etc"))
@@ -100,3 +115,6 @@ def dodaj_polecenie(podpolecenia: Any) -> None:
     registry.add_argument("--korzen", type=Path, default=registry_layout.PROJECT_ROOT)
     registry.add_argument("--wykonaj", action="store_true", help="zastosuj zmiany (root)")
     registry.set_defaults(funkcja=_registry_command)
+    tool = podpolecenia.add_parser("tool", help="nexus-releases i nakładka utwardzająca wersje")
+    tool.add_argument("--wykonaj", action="store_true", help="zastosuj zmiany (root)")
+    tool.set_defaults(funkcja=_tool_command)
