@@ -10,6 +10,38 @@ const IRI = /^(https?:\/\/[^\s]+|urn:[^\s]+)$/;
 const text = (node, tag) => node.querySelector(tag)?.text.trim() ?? "";
 const children = (node, tag) => node.childNodes.filter((child) => child.rawTagName === tag);
 
+const hasRel = (node, rel) => children(node, "link").some((link) => link.getAttribute("rel") === rel);
+const firstText = (node, tag) => children(node, tag)[0]?.text.trim() ?? "";
+
+function identifierErrors(id, label, ids) {
+  const errors = [];
+  if (!IRI.test(id)) errors.push(`${label}: id nie jest adresem bezwzględnym`);
+  if (ids.has(id)) errors.push(`${label}: powtórzony id`);
+  ids.add(id);
+  return errors;
+}
+
+/** Wymagane elementy wpisu Atom (RFC 4287, rozdz. 4.1.2); zwraca błędy i datę updated wpisu. */
+function entryErrors(entry, feedAuthor, ids) {
+  const errors = [];
+  const id = firstText(entry, "id");
+  const label = id || children(entry, "title")[0]?.text || "wpis";
+  errors.push(...identifierErrors(id, label, ids));
+  if (!firstText(entry, "title")) errors.push(`${label}: brak title`);
+  const updated = firstText(entry, "updated");
+  if (!RFC3339.test(updated)) errors.push(`${label}: updated nie jest datą RFC 3339`);
+  if (!hasRel(entry, "alternate")) errors.push(`${label}: brak odsyłacza rel=alternate`);
+  if (!feedAuthor && children(entry, "author").length === 0) errors.push(`${label}: brak autora w kanale i we wpisie`);
+  return { errors, updated };
+}
+
+/** Data updated kanału: poprawna w RFC 3339 i nie wcześniejsza niż najnowszy wpis. */
+function feedUpdatedErrors(feed, newest) {
+  const feedUpdated = firstText(feed, "updated");
+  if (!RFC3339.test(feedUpdated)) return ["updated kanału nie jest datą RFC 3339"];
+  return feedUpdated < newest ? ["updated kanału jest wcześniejsze niż najnowszy wpis"] : [];
+}
+
 /** Wymagane elementy kanału Atom (RFC 4287, rozdz. 4.1) i wpisów (4.1.2). */
 function atomErrors(xml) {
   const errors = [];
@@ -17,28 +49,16 @@ function atomErrors(xml) {
   if (!feed) return ["brak elementu feed"];
   if (!/xmlns="http:\/\/www.w3.org\/2005\/Atom"/.test(xml)) errors.push("brak przestrzeni nazw Atom");
   for (const tag of ["id", "title", "updated"]) if (!text(feed, `> ${tag}`) && !children(feed, tag).length) errors.push(`kanał bez elementu ${tag}`);
-  const entries = children(feed, "entry");
   const feedAuthor = children(feed, "author").length > 0;
-  if (!children(feed, "link").some((link) => link.getAttribute("rel") === "self")) errors.push("kanał bez odsyłacza rel=self");
+  if (!hasRel(feed, "self")) errors.push("kanał bez odsyłacza rel=self");
   const ids = new Set();
   let newest = "";
-  for (const entry of entries) {
-    const id = children(entry, "id")[0]?.text.trim() ?? "";
-    const label = id || children(entry, "title")[0]?.text || "wpis";
-    if (!IRI.test(id)) errors.push(`${label}: id nie jest adresem bezwzględnym`);
-    if (ids.has(id)) errors.push(`${label}: powtórzony id`);
-    ids.add(id);
-    if (!children(entry, "title")[0]?.text.trim()) errors.push(`${label}: brak title`);
-    const updated = children(entry, "updated")[0]?.text.trim() ?? "";
-    if (!RFC3339.test(updated)) errors.push(`${label}: updated nie jest datą RFC 3339`);
-    if (updated > newest) newest = updated;
-    if (!children(entry, "link").some((link) => link.getAttribute("rel") === "alternate")) errors.push(`${label}: brak odsyłacza rel=alternate`);
-    if (!feedAuthor && children(entry, "author").length === 0) errors.push(`${label}: brak autora w kanale i we wpisie`);
+  for (const entry of children(feed, "entry")) {
+    const result = entryErrors(entry, feedAuthor, ids);
+    errors.push(...result.errors);
+    if (result.updated > newest) newest = result.updated;
   }
-  const feedUpdated = children(feed, "updated")[0]?.text.trim() ?? "";
-  if (!RFC3339.test(feedUpdated)) errors.push("updated kanału nie jest datą RFC 3339");
-  else if (feedUpdated < newest) errors.push("updated kanału jest wcześniejsze niż najnowszy wpis");
-  return errors;
+  return [...errors, ...feedUpdatedErrors(feed, newest)];
 }
 
 /** Wymagane elementy kanału RSS 2.0: channel z title, link, description; item z guid. */

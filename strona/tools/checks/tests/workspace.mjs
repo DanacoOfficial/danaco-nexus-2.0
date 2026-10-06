@@ -19,6 +19,15 @@ export function page(body = "<h1>Strona</h1><p>Treść strony.</p>", { footer = 
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Strona</title>${head}</head><body><main id="content">${body}</main>${footer}</body></html>`;
 }
 
+function fileWriter(root) {
+  return (relative, content) => {
+    mkdirSync(dirname(join(root, relative)), { recursive: true });
+    writeFileSync(join(root, relative), typeof content === "string" ? content : JSON.stringify(content));
+  };
+}
+
+const writeAll = (write, directory, files) => Object.entries(files).forEach(([name, content]) => write(`${directory}${name}`, content));
+
 /** Tymczasowy korzeń repozytorium z danymi witryny i wariantami budowy zapisanymi z `files`. */
 export function createWorkspace({ production = {}, staging = null, data = {}, extra = {} } = {}) {
   const root = mkdtempSync(join(tmpdir(), "website-check-"));
@@ -27,16 +36,13 @@ export function createWorkspace({ production = {}, staging = null, data = {}, ex
   for (const name of DATA_FILES) cpSync(join(repository, "apps/web/src/data", name), join(dataDirectory, name));
   mkdirSync(join(root, "contracts/expectations"), { recursive: true });
   cpSync(join(repository, "contracts/expectations/reserved-routes.json"), join(root, "contracts/expectations/reserved-routes.json"));
-  const write = (relative, content) => {
-    mkdirSync(dirname(join(root, relative)), { recursive: true });
-    writeFileSync(join(root, relative), typeof content === "string" ? content : JSON.stringify(content));
-  };
+  const write = fileWriter(root);
   const distRoot = "apps/web/dist";
   const defaults = { "index.html": page(), "sitemap.xml": '<urlset><url><loc>https://danaco-nexus.pl/</loc></url></urlset>' };
-  for (const [file, content] of Object.entries({ ...defaults, ...production })) write(`${distRoot}/site-production/${file}`, content);
-  for (const [file, content] of Object.entries(staging ?? { ...defaults, ...production })) write(`${distRoot}/site-staging/${file}`, content);
-  for (const [name, content] of Object.entries(data)) write(`apps/web/src/data/${name}`, content);
-  for (const [name, content] of Object.entries(extra)) write(name, content);
+  writeAll(write, `${distRoot}/site-production/`, { ...defaults, ...production });
+  writeAll(write, `${distRoot}/site-staging/`, staging ?? { ...defaults, ...production });
+  writeAll(write, "apps/web/src/data/", data);
+  writeAll(write, "", extra);
   return { root, dist: join(root, distRoot, "site-production"), write, remove: () => rmSync(root, { recursive: true, force: true }) };
 }
 

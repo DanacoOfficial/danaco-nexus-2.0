@@ -21,34 +21,46 @@ const LEGACY_PATH_REWRITES = [
 
 export const rewriteLegacyPaths = (markdown) => LEGACY_PATH_REWRITES.reduce((text, [pattern, target]) => text.replace(pattern, target), markdown);
 
+function convertSeo(seo = {}) {
+  return {
+    ...(seo.meta_title ? { title: seo.meta_title } : {}),
+    ...(seo.meta_description ? { description: seo.meta_description } : {}),
+    ...(seo.og_image ? { og_image: seo.og_image } : {}),
+    ...(seo.noindex ? { noindex: true } : {}),
+  };
+}
+
+function convertDates(entry) {
+  return {
+    published_at: entry.published_at || entry.created_at,
+    updated_at: entry.updated_at || entry.published_at || entry.created_at,
+  };
+}
+
+function convertEntry(entry, legacyKind, [kind, app]) {
+  return {
+    id: entry.id,
+    kind,
+    app,
+    slug: entry.slug,
+    title: entry.title,
+    excerpt: entry.excerpt ?? "",
+    body_md: rewriteLegacyPaths(entry.body),
+    tags: entry.tags ?? [],
+    author: entry.author || null,
+    seo: convertSeo(entry.seo),
+    ...convertDates(entry),
+    related: [],
+    former_urls: [`${LEGACY_PREFIX[legacyKind]}/${entry.slug}`],
+  };
+}
+
 export function convertV1ToV2(exportV1, generatedAt = new Date().toISOString()) {
   if (exportV1.wersja !== 1) throw new Error(`Adapter przyjmuje eksport wersji 1, otrzymano ${exportV1.wersja}`);
   const items = [];
-  for (const [legacyKind, [kind, app]] of Object.entries(KIND_MAP)) {
+  for (const [legacyKind, mapping] of Object.entries(KIND_MAP)) {
     for (const entry of exportV1.rodzaje?.[legacyKind] ?? []) {
-      if (entry.status !== "opublikowany") continue;
-      const seo = entry.seo ?? {};
-      items.push({
-        id: entry.id,
-        kind,
-        app,
-        slug: entry.slug,
-        title: entry.title,
-        excerpt: entry.excerpt ?? "",
-        body_md: rewriteLegacyPaths(entry.body),
-        tags: entry.tags ?? [],
-        author: entry.author || null,
-        seo: {
-          ...(seo.meta_title ? { title: seo.meta_title } : {}),
-          ...(seo.meta_description ? { description: seo.meta_description } : {}),
-          ...(seo.og_image ? { og_image: seo.og_image } : {}),
-          ...(seo.noindex ? { noindex: true } : {}),
-        },
-        published_at: entry.published_at || entry.created_at,
-        updated_at: entry.updated_at || entry.published_at || entry.created_at,
-        related: [],
-        former_urls: [`${LEGACY_PREFIX[legacyKind]}/${entry.slug}`],
-      });
+      if (entry.status === "opublikowany") items.push(convertEntry(entry, legacyKind, mapping));
     }
   }
   return { version: 2, generated_at: generatedAt, items };

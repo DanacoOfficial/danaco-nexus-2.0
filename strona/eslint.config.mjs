@@ -1,5 +1,6 @@
 import js from "@eslint/js";
 import globals from "globals";
+import { sizeRules } from "./eslint.rules.mjs";
 
 export default [
   { ignores: ["apps/web/dist/", "apps/web/.astro/", "apps/web/public/"] },
@@ -9,4 +10,5 @@ export default [
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { "no-unused-vars": "error" },
   },
+  ...sizeRules,
 ];

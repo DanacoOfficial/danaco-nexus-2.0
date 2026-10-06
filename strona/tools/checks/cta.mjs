@@ -14,19 +14,24 @@ const appIds = new Set([products.home.id, ...products.aplikacje.map((entry) => e
 const pricingPath = join(inputsDirectory, "pricing.json");
 const tiers = existsSync(pricingPath) ? new Set((readJson(pricingPath).premium?.plans ?? []).map((plan) => plan.code)) : null;
 
+/** Reguły wartości dozwolonych parametrów: zwracają opis błędu albo null. */
+const PARAMETER_RULES = {
+  screen: (value) => (["login", "register"].includes(value) ? null : `screen=${value}`),
+  plan: (value) => (["free", "premium"].includes(value) ? null : `plan=${value}`),
+  app: (value) => (appIds.has(value) ? null : `app=${value} spoza rejestru`),
+  source: (value) => (SOURCE.test(value) ? null : `source=${value}`),
+  tier: (value, params) => (params.get("plan") !== "premium" || (tiers && !tiers.has(value)) ? `tier=${value} poza planem premium albo cennikiem` : null),
+  return_to: (value) => (/^(\/|https:\/\/)/.test(value) ? null : `return_to=${value}`),
+};
+
+function parameterError(name, value, params) {
+  if (FORBIDDEN_NAMES.includes(name)) return `zakazana nazwa parametru ${name}`;
+  if (!ALLOWED.has(name)) return `parametr spoza listy: ${name}`;
+  return PARAMETER_RULES[name]?.(value, params) ?? null;
+}
+
 function queryErrors(params) {
-  const errors = [];
-  for (const [name, value] of params) {
-    if (FORBIDDEN_NAMES.includes(name)) errors.push(`zakazana nazwa parametru ${name}`);
-    else if (!ALLOWED.has(name)) errors.push(`parametr spoza listy: ${name}`);
-    else if (name === "screen" && !["login", "register"].includes(value)) errors.push(`screen=${value}`);
-    else if (name === "plan" && !["free", "premium"].includes(value)) errors.push(`plan=${value}`);
-    else if (name === "app" && !appIds.has(value)) errors.push(`app=${value} spoza rejestru`);
-    else if (name === "source" && !SOURCE.test(value)) errors.push(`source=${value}`);
-    else if (name === "tier" && (params.get("plan") !== "premium" || (tiers && !tiers.has(value)))) errors.push(`tier=${value} poza planem premium albo cennikiem`);
-    else if (name === "return_to" && !/^(\/|https:\/\/)/.test(value)) errors.push(`return_to=${value}`);
-  }
-  return errors;
+  return [...params].map(([name, value]) => parameterError(name, value, params)).filter(Boolean);
 }
 
 const errors = [];

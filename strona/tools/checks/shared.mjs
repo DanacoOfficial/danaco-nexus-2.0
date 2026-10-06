@@ -34,6 +34,8 @@ export function finish(name, errors, summary) {
   console.log(`${name}: ${summary}`);
 }
 
+const joinPath = (path, key) => (path ? `${path}.${key}` : key);
+
 /** Wszystkie napisy z drzewa JSON jako pary (path, text) z pominięciem gałęzi, dla których `skip(path)` jest prawdziwe. */
 export function collectStrings(node, path = "", skip = () => false, result = []) {
   if (skip(path)) return result;
@@ -43,7 +45,7 @@ export function collectStrings(node, path = "", skip = () => false, result = [])
     node.forEach((item, index) => collectStrings(item, `${path}[${index}]`, skip, result));
   } else if (node && typeof node === "object") {
     for (const [key, value] of Object.entries(node)) {
-      collectStrings(value, path ? `${path}.${key}` : key, skip, result);
+      collectStrings(value, joinPath(path, key), skip, result);
     }
   }
   return result;

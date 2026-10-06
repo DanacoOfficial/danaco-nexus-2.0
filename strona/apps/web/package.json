@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
     "build": "node ../../tools/content/prepare-inputs.mjs && astro build",
-    "build:both": "node ../../tools/build-both.mjs",
+    "build:both": "node ../../tools/content/prepare-inputs.mjs && node ../../tools/build-both.mjs",
     "preview": "astro preview --host 127.0.0.1 --port 4321"
   },
   "dependencies": {
