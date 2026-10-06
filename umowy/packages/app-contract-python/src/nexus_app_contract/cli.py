@@ -1,4 +1,4 @@
-"""Polecenie `nexus-contract`: validate-manifest i premium-targets."""
+"""Polecenie `nexus-contract`: validate-manifest, premium-targets i check-events."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from nexus_app_contract import events_check
 from nexus_app_contract.extensions import validate_declaration_file
 from nexus_app_contract.targets import RegistryError, build_targets
 
@@ -51,6 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     targets.add_argument("--registry", type=Path, required=True)
     targets.add_argument("--output", type=Path)
     targets.set_defaults(handler=_premium_targets)
+    events_check.add_parser(commands)
     return parser
 
 

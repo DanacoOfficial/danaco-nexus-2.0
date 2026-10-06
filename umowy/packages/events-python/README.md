@@ -40,6 +40,7 @@ Migracje: `nexus_api_contracts.outbox_migration.upgrade(op)` (`event_outbox`, `p
 | `src/nexus_events/consumer.py`, `monitoring.py` | konsument grupy, odczyt stanu grup | krok `r04.R04` | tak |
 | `src/nexus_events/account_lifecycle.py`, `identity_receipts.py` | usunięcie i eksport konta, klient HTTP tras wewnętrznych `nexus-identity` | krok `r04.R04` | tak |
 | `src/nexus_events/metrics.py`, `health.py` | metryki Prometheusa, kontrola gotowości | krok `r04.R04` | tak |
+| `src/nexus_events/contract_check.py`, `contract_scan.py` | kontrola zgodności składnika z rejestrem typów (deklaracja `contracts/events.json`, skan AST wywołań `build_event` i `Consumer`, pola zakazane w schematach), używana przez `nexus-contract check-events` | krok `r04.R06` | tak |
 | `src/nexus_events/acl.py`, `operator_commands.py`, `cli.py` | uprawnienia z rejestru, polecenia operatora | krok `r04.R04` | tak |
 | `tests/` | testy na prawdziwym Valkey 9.1.2 i PostgreSQL 18 (`bus_fixtures.py` uruchamia instancje na gniazdach w katalogu tymczasowym; fixtury nie leżą w `conftest.py`, bo nazwa koliduje z `conftest` potoku); testy oznaczone `slow` trwają ponad minutę | krok `r04.R04` | tak |
 
