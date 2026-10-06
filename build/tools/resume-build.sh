@@ -10,6 +10,7 @@ exec 9>"$B/state/.resume.lock"
 flock -n 9 || exit 0
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >> "$LOG"; }
 
+systemctl is-active -q danaco-nexus-build.service && exit 0
 pozostale=$(python3 -c "import json,glob; print(sum(json.load(open(p))['stan']!='zakonczony' for p in glob.glob('$B/state/*.json')))")
 [ "$pozostale" -eq 0 ] && { log "budowa ukończona, brak pracy"; exit 0; }
 
@@ -18,9 +19,4 @@ aktywne=$(find "$B/state" "$B/logs" -mmin -$CISZA_MIN -type f ! -name '.resume.l
 [ -n "$aktywne" ] && { log "przebieg aktywny ($aktywne), pomijam"; exit 0; }
 
 log "brak aktywności od $CISZA_MIN min, wznawiam (pozostało kroków: $pozostale)"
-cd /danaco-projects/nexus-home
-if python3 "$B/tools/orkiestrator.py" >> "$LOG" 2>&1; then
-  log "orkiestrator zakończył przebieg: $(tail -1 "$B/logs/orkiestrator.log")"
-else
-  log "orkiestrator zakończony błędem (kod $?)"
-fi
+sudo systemctl start danaco-nexus-build.service && log "uruchomiony danaco-nexus-build.service"

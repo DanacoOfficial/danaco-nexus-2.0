@@ -131,7 +131,7 @@ def utrwal_zaleznosci(krok: str, nowe: list[str]) -> None:
 
 
 def galaz(k: dict) -> str:
-    return k.get("galaz") or galaz(k)
+    return k.get("galaz") or f"krok/{k['id']}"
 
 
 def karta(k: dict, notatki: dict) -> str:
@@ -397,7 +397,7 @@ def dopisz_postep(krok: str, tekst: str) -> None:
 
 def wykonaj_krok(k: dict, notatki: dict) -> str:
     kid = k["id"]
-    d = zapisz_stan(kid, stan="w_toku", galaz=galaz(k))
+    d = zapisz_stan(kid, stan="w_toku", galaz=galaz(k), orkiestrator="python")
     tokeny = 0
     czesc = d.get("czesc", 0)
     drzewo = drzewo_kroku(k)
@@ -455,8 +455,24 @@ def gotowe(plan: dict) -> set[str]:
     return {k for k in plan["kroki"] if stan(k)["stan"] == "zakonczony"}
 
 
+CISZA_INNEGO_PRZEBIEGU_S = 1800
+
+
+def prowadzi_inny_przebieg(kid: str) -> bool:
+    """Krok w toku w innym przebiegu (Workflow): stan w toku bez znacznika tego orkiestratora, zmieniony niedawno, albo na liście pomin.json."""
+    pomin = TOOLS / "pomin.json"
+    if pomin.exists() and kid in json.loads(pomin.read_text()):
+        return True
+    p = STAN / f"{kid}.json"
+    if not p.exists():
+        return False
+    s = json.loads(p.read_text())
+    return (s.get("stan") in ("w_toku", "do_weryfikacji") and s.get("orkiestrator") != "python"
+            and time.time() - p.stat().st_mtime < CISZA_INNEGO_PRZEBIEGU_S)
+
+
 def gotowy_do_startu(k: dict, zrobione: set[str], plan: dict) -> bool:
-    if k["blokada"] or k["id"] in zrobione:
+    if k["blokada"] or k["id"] in zrobione or prowadzi_inny_przebieg(k["id"]):
         return False
     if stan(k["id"])["stan"] in ("zablokowany",):
         return False
@@ -494,7 +510,7 @@ def main() -> int:
             zapisz_stan(kid, stan="zakonczony", uwagi_admina=f"usunięty z planu ({powod})")
     tylko = set(argi.kroki.split(",")) if argi.kroki else None
     for kid in plan["kroki"]:
-        if (tylko is None or kid in tylko) and stan(kid)["stan"] in ("w_toku", "przerwany", "do_weryfikacji", "czeka"):
+        if (tylko is None or kid in tylko) and not prowadzi_inny_przebieg(kid) and stan(kid)["stan"] in ("w_toku", "przerwany", "do_weryfikacji", "czeka"):
             zapisz_stan(kid, stan="oczekuje")
     odswiez_narzedzie_bramki()
     log(f"start: gotowe {len(gotowe(plan))}/{len(plan['kroki'])}, równolegle {argi.rownolegle}{', tylko ' + argi.kroki if tylko else ''}")
@@ -528,7 +544,7 @@ def main() -> int:
                 except LimitKonta:
                     zapisz_stan(kid, stan="oczekuje")
                     log(f"{kid}: przerwany limitem konta, wznowi się od pliku postępu")
-                except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration) as e:  # błąd jednego kroku nie zatrzymuje budowy
+                except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration, RuntimeError) as e:  # błąd jednego kroku nie zatrzymuje budowy
                     zapisz_stan(kid, stan="oczekuje")
                     pominiete.add(kid)
                     log(f"{kid}: błąd orkiestratora {type(e).__name__}: {e}")
