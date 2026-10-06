@@ -1,0 +1,15 @@
+import { strokeGlyph } from "../geometry/glyph.js";
+import { polar, polygon } from "../geometry/path.js";
+import { premiumMark } from "./premium-tile.js";
+
+const HEXAGON_RADIUS = 21;
+const hexagon = [0, 1, 2, 3, 4, 5].map((corner) =>
+  polar(42, 41, HEXAGON_RADIUS, -90 + corner * 60),
+);
+
+export const builder = premiumMark(
+  "builder",
+  "Nexus Builder",
+  "builder",
+  strokeGlyph([{ closed: true, segments: polygon(hexagon) }]),
+);

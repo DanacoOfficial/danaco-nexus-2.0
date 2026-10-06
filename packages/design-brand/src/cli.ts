@@ -1,0 +1,18 @@
+import { fileURLToPath } from "node:url";
+import { writeBoards } from "./generator/boards.js";
+import { writeAssets } from "./generator/write.js";
+
+const DEFAULT_OUTPUT = fileURLToPath(new URL(".", import.meta.url));
+
+const [command, output = DEFAULT_OUTPUT] = process.argv.slice(2);
+
+if (command === "build") {
+  const count = await writeAssets(output);
+  process.stdout.write(`Zapisano ${String(count)} zasobów w ${output}\n`);
+} else if (command === "boards") {
+  const count = await writeBoards(output);
+  process.stdout.write(`Zapisano ${String(count)} plansz w ${output}\n`);
+} else {
+  process.stderr.write("Użycie: node dist/cli.js build|boards [katalog-wyjściowy]\n");
+  process.exit(2);
+}

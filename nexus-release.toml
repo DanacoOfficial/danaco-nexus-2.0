@@ -28,6 +28,12 @@ smoke_import = "@nexus/design-icons/react"
 
 [[packages]]
 ecosystem = "npm"
+path = "packages/design-brand"
+name = "@nexus/design-brand"
+smoke_import = "@nexus/design-brand"
+
+[[packages]]
+ecosystem = "npm"
 path = "packages/design-tailwind"
 name = "@nexus/design-tailwind"
 smoke_import = "@nexus/design-tailwind/theme.css"
