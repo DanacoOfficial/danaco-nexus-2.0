@@ -15,9 +15,11 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@nexus/design-brand": "workspace:*",
     "@nexus/design-fonts": "workspace:*",
     "@nexus/design-lit": "workspace:*",
     "@nexus/design-react": "workspace:*",
+    "@nexus/design-shell": "workspace:*",
     "@nexus/design-styles": "workspace:*",
     "@nexus/design-tailwind": "workspace:*",
     "@nexus/design-tokens": "workspace:*",
@@ -33,6 +35,7 @@
     "@types/node": "26.6.4",
     "@types/react": "19.3.0",
     "@types/react-dom": "^19.3.0",
+    "ajv": "8.20.0",
     "axe-core": "^4.13.0",
     "vite": "8.3.2"
   }

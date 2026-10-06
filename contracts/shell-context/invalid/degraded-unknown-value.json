@@ -1,0 +1,96 @@
+{
+ "context_version": 1,
+ "user": {
+  "name": "Jan Kowalski",
+  "email": "jan@nexus.mail.pl",
+  "email_verified": true,
+  "initials": "JK",
+  "picture_url": null
+ },
+ "plan": "free",
+ "active": true,
+ "tier": "free",
+ "org_id": null,
+ "paid_state": "none",
+ "upgrade_to": "standard",
+ "services": [],
+ "registry_version": "20261210-091500-5e6f7a8b",
+ "apps": [
+  {
+   "id": "home",
+   "product_name": "Nexus Home",
+   "kind": "home",
+   "category": "Tożsamość",
+   "summary": "Konto, profil i ustawienia",
+   "url": "https://home.danaco-nexus.pl/",
+   "icon": "app-home",
+   "plan": "free",
+   "order": 0,
+   "status": "available",
+   "state": "available",
+   "maintenance_message": null,
+   "position": 0,
+   "pinned": true
+  },
+  {
+   "id": "mail",
+   "product_name": "Nexus Mail",
+   "kind": "free",
+   "category": "Komunikacja",
+   "summary": "Poczta z adresem @nexus.mail.pl",
+   "url": "https://mail.danaco-nexus.pl/",
+   "icon": "app-mail",
+   "plan": "free",
+   "order": 10,
+   "status": "available",
+   "state": "available",
+   "maintenance_message": null,
+   "position": 1,
+   "pinned": false
+  },
+  {
+   "id": "calendar",
+   "product_name": "Nexus Calendar",
+   "kind": "free",
+   "category": "Organizacja",
+   "summary": "Kalendarz i notatki",
+   "url": "https://calendar.danaco-nexus.pl/",
+   "icon": "app-calendar",
+   "plan": "free",
+   "order": 50,
+   "status": "available",
+   "state": "available",
+   "maintenance_message": null,
+   "position": 2,
+   "pinned": false
+  }
+ ],
+ "extensions": [],
+ "preferences": {
+  "version": 7,
+  "theme": "system",
+  "reduced_motion": false,
+  "language": "pl",
+  "time_zone": "Europe/Warsaw",
+  "start_app": "home",
+  "date_format": "dd.mm.rrrr",
+  "week_start": 1,
+  "single_key_shortcuts": true
+ },
+ "unread_count": 2,
+ "links": {
+  "home": "https://home.danaco-nexus.pl/",
+  "profile": "https://home.danaco-nexus.pl/account",
+  "security": "https://home.danaco-nexus.pl/security",
+  "devices": "https://home.danaco-nexus.pl/devices",
+  "billing": "https://home.danaco-nexus.pl/billing",
+  "help": "https://danaco-nexus.pl/pomoc/calendar",
+  "support": "https://home.danaco-nexus.pl/support?from=calendar",
+  "notifications": "https://home.danaco-nexus.pl/notifications",
+  "premium": "https://home.danaco-nexus.pl/premium?from=shell",
+  "logout": "/api/calendar/v1/auth/logout"
+ },
+ "degraded": [
+  "identity"
+ ]
+}

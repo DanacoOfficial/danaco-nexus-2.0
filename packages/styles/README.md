@@ -15,6 +15,7 @@ Jeden zestaw CSS komponentów Nexusa, wspólny dla `@nexus/design-react` i `@nex
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `src/*.css` | źródła arkuszy: reguły wspólne, ruch, przyciski, pola, nakładki, dane i stany, układ, karta agenta, porównanie | krok `design.06` | tak |
+| `src/shell.css`, `src/banner.css`, `src/extension.css` | pasek powłoki i przełącznik aplikacji, banery planu, slot punktów rozszerzeń i panel wyniku | krok `design.10` | tak |
 | `src/index.ts` | `componentCss`, `bundleCss`, `createStyleSheet` | krok `design.06` | tak |
 | `src/generated/` | moduł z treścią arkuszy; powstaje z `src/*.css` poleceniem `pnpm generate` | generator | tak |
 | `src/generator/` | generator modułu i plików `dist/*.css` | krok `design.06` | tak |

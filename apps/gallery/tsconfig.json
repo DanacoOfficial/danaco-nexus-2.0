@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": ".",
+    "resolveJsonModule": true,
     "noEmit": true,
     "jsx": "react-jsx",
     "lib": ["ES2023", "DOM"],

@@ -38,6 +38,12 @@ path = "packages/design-tailwind"
 name = "@nexus/design-tailwind"
 smoke_import = "@nexus/design-tailwind/theme.css"
 
+[[packages]]
+ecosystem = "npm"
+path = "packages/shell"
+name = "@nexus/design-shell"
+smoke_import = "@nexus/design-shell/core"
+
 [contracts]
 provides = { "design.shell" = "0.1.0" }
 

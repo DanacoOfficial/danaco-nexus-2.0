@@ -9,6 +9,7 @@ export default defineConfig({
       "@nexus/design-icons/react": source("packages/icons/src/react/index.ts"),
       "@nexus/design-icons/lit": source("packages/icons/src/lit/index.ts"),
       "@nexus/design-react": source("packages/react/src/index.ts"),
+      "@nexus/design-lit": source("packages/lit/src/index.ts"),
       "@nexus/design-styles": source("packages/styles/src/index.ts"),
     },
   },

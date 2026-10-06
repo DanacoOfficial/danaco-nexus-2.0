@@ -1,13 +1,68 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+const galleryDir = dirname(fileURLToPath(import.meta.url));
+const iconsDir = resolve(galleryDir, "../../packages/design-brand/dist/icons/app");
+const themeBootFile = resolve(galleryDir, "../../packages/shell/dist/theme-boot.js");
+
+/** Polityka aplikacji z powłoką (architektura design, rozdz. 2.8): bez `unsafe-inline`; wariant C dopisuje pochodzenie usługi Premium. */
+const SHELL_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "connect-src 'self' https://agent.danaco-nexus.pl",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+/** Ikony aplikacji i skrypt motywu z pakietów, serwowane z pochodzenia strony jak w aplikacji. */
+function shellAssets(): Plugin {
+  return {
+    name: "shell-assets",
+    generateBundle() {
+      for (const name of readdirSync(iconsDir)) {
+        this.emitFile({
+          type: "asset",
+          fileName: `brand/icons/app/${name}`,
+          source: readFileSync(join(iconsDir, name)),
+        });
+      }
+      this.emitFile({
+        type: "asset",
+        fileName: "theme-boot.js",
+        source: readFileSync(themeBootFile),
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (request.url?.startsWith("/shell-")) {
+          response.setHeader("Content-Security-Policy", SHELL_CSP);
+        }
+        next();
+      });
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), shellAssets()],
   build: {
     outDir: "dist",
     emptyOutDir: true,
     rollupOptions: {
-      input: { main: "index.html", react: "react.html", lit: "lit.html", auth: "auth.html" },
+      input: {
+        main: "index.html",
+        react: "react.html",
+        lit: "lit.html",
+        auth: "auth.html",
+        "shell-react": "shell-react.html",
+        "shell-lit": "shell-lit.html",
+      },
     },
   },
 });

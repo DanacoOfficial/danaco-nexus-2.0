@@ -1,0 +1,140 @@
+// @vitest-environment happy-dom
+import { describe, expect, it, vi } from "vitest";
+import {
+  bannerPropsFromProblem,
+  isBannerProblem,
+  planName,
+  problemSlug,
+  PROBLEM_EVENT,
+  reportProblem,
+} from "../src/core/problems.ts";
+import { freeContext, jsonResponse, premiumContext } from "./support/fixtures.ts";
+
+const REASONS = [
+  ["plan_without_ai", "Agent Nexus jest w planach z Agentem Nexus.", "Zobacz plany"],
+  [
+    "account_unverified",
+    "Potwierdź adres e-mail, aby korzystać z tej funkcji.",
+    "Potwierdź adres e-mail",
+  ],
+  ["account_trial", "Konto próbne nie obejmuje tej funkcji.", "Załóż bezpłatne konto"],
+  ["subscription_ended", "Twój plan wygasł. Twoje dane są zachowane.", "Wznów plan"],
+  ["plan_not_business", "Agent Nexus jest w planie Business.", "Przejdź na Business"],
+  ["wartosc_nieznana", "Agent Nexus jest w planach z Agentem Nexus.", "Zobacz plany"],
+] as const;
+
+describe("bannerPropsFromProblem: wymagany-premium", () => {
+  it.each(REASONS)("reason %s daje tytuł i przycisk z tabeli 2.4.4.1", (reason, title, action) => {
+    const props = bannerPropsFromProblem(
+      {
+        type: "https://danaco-nexus.pl/problemy/wymagany-premium",
+        status: 402,
+        service: "agent",
+        reason,
+        upgrade_url: "https://home.danaco-nexus.pl/premium?from=mail",
+      },
+      premiumContext(),
+    );
+    expect(props).toMatchObject({
+      kind: "premium-required",
+      title,
+      actionLabel: action,
+      actionUrl: "https://home.danaco-nexus.pl/premium?from=mail",
+    });
+  });
+
+  it("bez reason zachowuje się jak plan_without_ai, a bez upgrade_url używa links.premium", () => {
+    const props = bannerPropsFromProblem(
+      { type: "wymagany-premium", service: "ai" },
+      freeContext(),
+    );
+    expect(props?.title).toBe("Nexus AI jest w planach z Agentem Nexus.");
+    expect(props?.actionUrl).toBe("https://home.danaco-nexus.pl/premium?from=shell");
+  });
+
+  it("nazwę usługi bierze z rejestru, a bez kontekstu ze słownika", () => {
+    const withoutContext = bannerPropsFromProblem({ type: "wymagany-premium", service: "memory" });
+    expect(withoutContext?.title).toContain("Nexus Memory");
+    expect(withoutContext?.actionUrl).toBeNull();
+    const unknown = bannerPropsFromProblem({ type: "wymagany-premium", service: "nieznana" });
+    expect(unknown?.title).toContain("nieznana");
+    expect(bannerPropsFromProblem({ type: "wymagany-premium" })?.title).toContain("wyższy plan");
+  });
+
+  it("pokazuje detail problemu jako opis i odrzuca niebezpieczny upgrade_url", () => {
+    const props = bannerPropsFromProblem(
+      {
+        type: "wymagany-premium",
+        service: "agent",
+        detail: "Opis",
+        upgrade_url: "javascript:alert(1)",
+      },
+      freeContext(),
+    );
+    expect(props?.detail).toBe("Opis");
+    expect(props?.actionUrl).toBe("https://home.danaco-nexus.pl/premium?from=shell");
+  });
+});
+
+describe("bannerPropsFromProblem: limit-planu", () => {
+  it("pokazuje detail jako tytuł, zużycie i propozycję planu z upgrade_to", () => {
+    const props = bannerPropsFromProblem(
+      {
+        type: "limit-planu",
+        status: 429,
+        detail: "Wykorzystano limit skrzynek.",
+        used: 3,
+        limit: 3,
+        unit: "skrzynek",
+        plan: "free",
+      },
+      freeContext(),
+    );
+    expect(props).toMatchObject({
+      kind: "plan-limit",
+      title: "Wykorzystano limit skrzynek.",
+      actionLabel: "Przejdź na Standard",
+      usage: { used: 3, limit: 3, unit: "skrzynek", label: "Wykorzystano 3 z 3 skrzynek" },
+    });
+  });
+
+  it("dla planu premium bez upgrade_to proponuje przegląd planów i obsługuje brak jednostki", () => {
+    const props = bannerPropsFromProblem(
+      { type: "limit-planu", used: 5, limit: 10, plan: "premium" },
+      premiumContext(),
+    );
+    expect(props?.title).toBe("Przekroczono limit planu.");
+    expect(props?.actionLabel).toBe("Zobacz plany");
+    expect(props?.usage?.label).toBe("Wykorzystano 5 z 10");
+    expect(bannerPropsFromProblem({ type: "limit-planu", used: 1, limit: 0 })?.usage).toBeNull();
+  });
+});
+
+describe("pomocnicze funkcje problemów", () => {
+  it("wylicza końcowy segment typu i zna nazwy planów", () => {
+    expect(problemSlug("https://danaco-nexus.pl/problemy/limit-planu")).toBe("limit-planu");
+    expect(problemSlug("limit-planu")).toBe("limit-planu");
+    expect(planName("professional")).toBe("Professional");
+    expect(planName("zespol")).toBe("Zespol");
+    expect(planName(null)).toBe("wyższy plan");
+  });
+
+  it("zwraca null dla problemów bez banera", () => {
+    expect(bannerPropsFromProblem({ type: "nie-znaleziono" })).toBeNull();
+    expect(isBannerProblem({ type: "nie-znaleziono" })).toBe(false);
+    expect(isBannerProblem({ type: "limit-planu" })).toBe(true);
+  });
+
+  it("reportProblem publikuje zdarzenie z problemem z obiektu i z odpowiedzi HTTP", async () => {
+    const listener = vi.fn();
+    window.addEventListener(PROBLEM_EVENT, listener);
+    await reportProblem({ type: "wymagany-premium" });
+    const response = jsonResponse({ type: "limit-planu" }, 429);
+    const problem = await reportProblem(response);
+    expect(problem).toMatchObject({ type: "limit-planu", status: 429 });
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(await reportProblem(new Response("nie json", { status: 500 }))).toBeNull();
+    expect(listener).toHaveBeenCalledTimes(2);
+    window.removeEventListener(PROBLEM_EVENT, listener);
+  });
+});

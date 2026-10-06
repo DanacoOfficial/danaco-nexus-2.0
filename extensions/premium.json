@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "app": "home",
+  "extensions": [
+    {
+      "id": "home.gallery.toolbar",
+      "app": "home",
+      "place": {
+        "surface": "web",
+        "view": "gallery",
+        "anchor": "toolbar.actions",
+        "placement": "toolbar"
+      },
+      "action": "summarize",
+      "title_key": "premium.home.gallery.summarize",
+      "data": [],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "teaser",
+      "funnel": {
+        "viewed": "home.premium_extension.viewed",
+        "activated": "home.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "home.gallery.menu",
+      "app": "home",
+      "place": {
+        "surface": "web",
+        "view": "gallery",
+        "anchor": "menu.context",
+        "placement": "context_menu"
+      },
+      "action": "rewrite",
+      "title_key": "premium.home.gallery.rewrite",
+      "data": [],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "home.premium_extension.viewed",
+        "activated": "home.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "home.gallery.panel",
+      "app": "home",
+      "place": {
+        "surface": "web",
+        "view": "gallery",
+        "anchor": "panel.side",
+        "placement": "side_panel"
+      },
+      "action": "assist",
+      "title_key": "premium.home.gallery.assist",
+      "data": [],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "home.premium_extension.viewed",
+        "activated": "home.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "home.gallery.empty",
+      "app": "home",
+      "place": {
+        "surface": "web",
+        "view": "gallery",
+        "anchor": "empty.hint",
+        "placement": "empty_state"
+      },
+      "action": "ask",
+      "title_key": "premium.home.gallery.ask",
+      "data": [],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "home.premium_extension.viewed",
+        "activated": "home.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "home.gallery.search",
+      "app": "home",
+      "place": {
+        "surface": "web",
+        "view": "gallery",
+        "anchor": "search.results",
+        "placement": "search_results"
+      },
+      "action": "answer",
+      "title_key": "premium.home.gallery.answer",
+      "data": [],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "home.premium_extension.viewed",
+        "activated": "home.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "home.gallery.dashboard",
+      "app": "home",
+      "place": {
+        "surface": "web",
+        "view": "gallery",
+        "anchor": "dashboard.grid",
+        "placement": "dashboard_card"
+      },
+      "action": "agent",
+      "title_key": "premium.home.gallery.agent",
+      "data": [],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "home.premium_extension.viewed",
+        "activated": "home.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    }
+  ]
+}

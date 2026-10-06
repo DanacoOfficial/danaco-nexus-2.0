@@ -1,0 +1,158 @@
+import type { Page, Request, Route } from "@playwright/test";
+import { assertValidContext } from "./contracts.ts";
+import type { Json } from "./contexts.ts";
+
+export interface LoggedRequest {
+  method: string;
+  url: string;
+  headers: Record<string, string>;
+  body: string | null;
+  resourceType: string;
+}
+
+export interface BffOptions {
+  app: string;
+  /** Odpowiedź kontekstu; funkcja pozwala zmieniać ją między żądaniami. */
+  context?: Json | ((count: number) => Json);
+  /** Status różny od 200 (np. 401, 500) zamiast kontekstu. */
+  contextStatus?: number;
+  /** Czeka na rozwiązanie, zanim odpowie na kontekst (stan `loading`). */
+  hold?: Promise<void>;
+  /** Przerywa połączenie zamiast odpowiadać (brak sieci). */
+  abortContext?: boolean;
+  /** Odpowiedź kontekstu bez walidacji schematem (test odporności na zły wpis). */
+  skipValidation?: boolean;
+  preferencesStatuses?: number[];
+  logoutBody?: Json;
+  demo?: { premium?: { status: number; body: Json }; limit?: { status: number; body: Json } };
+}
+
+export interface Bff {
+  requests: LoggedRequest[];
+  options: BffOptions;
+  count: (predicate: (request: LoggedRequest) => boolean) => number;
+}
+
+const PREMIUM_ORIGIN = "https://agent.danaco-nexus.pl";
+export const PAGE_ORIGIN = "http://localhost:4173";
+const CORS = {
+  "access-control-allow-origin": PAGE_ORIGIN,
+  "access-control-allow-credentials": "true",
+  "access-control-allow-headers": "content-type,idempotency-key,x-nexus-request",
+  "access-control-allow-methods": "POST, GET, OPTIONS",
+};
+const AVATAR =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="#7B5CFF"/><circle cx="32" cy="24" r="12" fill="#fff"/><path d="M10 64c2-18 14-24 22-24s20 6 22 24z" fill="#fff"/></svg>';
+const EVENT_STREAM =
+  'event: delta\ndata: {"text":"Streszczenie wiadomości."}\n\nevent: done\ndata: {}\n\n';
+
+function log(request: Request): LoggedRequest {
+  return {
+    method: request.method(),
+    url: request.url(),
+    headers: request.headers(),
+    body: request.postData(),
+    resourceType: request.resourceType(),
+  };
+}
+
+function json(
+  route: Route,
+  status: number,
+  body: unknown,
+  type = "application/json",
+): Promise<void> {
+  return route.fulfill({ status, contentType: type, body: JSON.stringify(body) });
+}
+
+async function handleApi(
+  route: Route,
+  bff: Bff,
+  state: { contexts: number; patches: number },
+): Promise<void> {
+  const url = new URL(route.request().url());
+  const method = route.request().method();
+  const { options } = bff;
+  if (url.pathname === `/api/${options.app}/v1/shell/context` && method === "GET") {
+    state.contexts += 1;
+    if (options.hold !== undefined && state.contexts === 1) await options.hold;
+    if (options.abortContext === true) return route.abort("internetdisconnected");
+    if (options.contextStatus !== undefined)
+      return json(route, options.contextStatus, { type: "about:blank" });
+    const raw =
+      typeof options.context === "function" ? options.context(state.contexts) : options.context;
+    return json(route, 200, options.skipValidation === true ? raw : assertValidContext(raw));
+  }
+  if (url.pathname === `/api/${options.app}/v1/shell/preferences` && method === "PATCH") {
+    const status = options.preferencesStatuses?.[state.patches] ?? 200;
+    state.patches += 1;
+    if (status !== 200) return json(route, status, { type: "warunek-niespelniony", status });
+    const theme = (JSON.parse(route.request().postData() ?? "{}") as Json)["theme"];
+    return json(route, 200, { version: 100 + state.patches, theme, reduced_motion: false });
+  }
+  if (url.pathname === `/api/${options.app}/v1/auth/logout` && method === "POST") {
+    return json(
+      route,
+      200,
+      options.logoutBody ?? { logout_url: "https://id.danaco-nexus.pl/wylogowano" },
+    );
+  }
+  if (url.pathname === `/api/${options.app}/v1/shell/avatar`) {
+    return route.fulfill({ status: 200, contentType: "image/svg+xml", body: AVATAR });
+  }
+  if (url.pathname.startsWith(`/api/${options.app}/v1/premium-extension-events`))
+    return route.fulfill({ status: 204 });
+  const demo = url.pathname.match(/\/v1\/demo\/(premium|limit)$/u)?.[1] as
+    "premium" | "limit" | undefined;
+  const problem = demo === undefined ? undefined : options.demo?.[demo];
+  if (problem !== undefined)
+    return json(route, problem.status, problem.body, "application/problem+json");
+  return route.fulfill({ status: 404, body: "" });
+}
+
+async function handlePremium(route: Route): Promise<void> {
+  const request = route.request();
+  if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+  if (request.url().endsWith("/events")) {
+    return route.fulfill({
+      status: 200,
+      headers: { ...CORS, "content-type": "text/event-stream" },
+      body: EVENT_STREAM,
+    });
+  }
+  return route.fulfill({
+    status: 202,
+    headers: CORS,
+    contentType: "application/json",
+    body: JSON.stringify({
+      run_id: "r1",
+      events_url: "/api/agent/v1/runs/r1/events",
+      presentation: "panel",
+    }),
+  });
+}
+
+/** Atrapa BFF aplikacji i usług: odpowiedzi kontekstu walidowane schematem `ShellContext` z kontraktów. */
+export async function installBff(page: Page, options: BffOptions): Promise<Bff> {
+  const requests: LoggedRequest[] = [];
+  const bff: Bff = { requests, options, count: (predicate) => requests.filter(predicate).length };
+  const state = { contexts: 0, patches: 0 };
+  page.on("request", (request) => {
+    requests.push(log(request));
+  });
+  await page.route("**/api/**", (route) => {
+    const origin = new URL(route.request().url()).origin;
+    return origin === PAGE_ORIGIN ? handleApi(route, bff, state) : route.fallback();
+  });
+  await page.route(`${PREMIUM_ORIGIN}/**`, handlePremium);
+  await page.route(/^https:\/\/[a-z]+\.danaco-nexus\.pl\/(?!api\/).*/u, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<!doctype html><title>Nexus</title>",
+    }),
+  );
+  return bff;
+}
+
+export const premiumOrigin = PREMIUM_ORIGIN;
