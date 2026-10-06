@@ -1,5 +1,5 @@
 id = "identity"
-repository = "nexus-identity"
+repository = "nexus-home"
 layer = "foundation"
 kinds = ["service", "package"]
 profiles = ["python", "free"]
