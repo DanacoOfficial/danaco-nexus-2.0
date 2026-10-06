@@ -563,7 +563,8 @@ def main() -> int:
                         biegnace[pula.submit(wykonaj_krok, k, plan["notatki"])] = k["id"]
             zapisz_stan_orkiestracji(biegnace, plan)
             if not biegnace:
-                (KOLEJKA / "KONIEC").touch()
+                if tylko is None:
+                    (KOLEJKA / "KONIEC").touch()
                 log(f"koniec: brak kroków gotowych do startu; gotowe {len(zrobione)}/{len(plan['kroki'])}")
                 return 0
             skonczone, _ = wait(list(biegnace), return_when=FIRST_COMPLETED)
