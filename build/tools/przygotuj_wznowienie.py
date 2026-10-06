@@ -48,6 +48,10 @@ if not any(k[0] == "agent-nexus.01a" for k in dane["steps"]):
 NOTATKI["agent-nexus.01a"] = ("Krok spoza wiersza planu (decyzja właściciela): kod przeniesiony w agent-nexus.01 korzysta z claude -p / Claude Code CLI; "
     "przerabiasz go na Claude Agent SDK z kluczem API (rozstrzygnięcie 27: sekret usługi, limit wydatków, zużycie na użytkownika i aplikację). "
     "Zakres dzielisz na części z osobnymi PR (pole pozostale_czesci), zaczynając od warstwy wywołania modelu.")
+WSTRZYMANE = json.load(open(R / "wstrzymane.json")) if (R / "wstrzymane.json").exists() else {}
+for krok in dane["steps"]:
+    if krok[0] in WSTRZYMANE:
+        krok[5] = WSTRZYMANE[krok[0]]
 dane["notes"] = NOTATKI
 for krok in dane["steps"]:
     if krok[0] in NOWE_ZALEZNOSCI:

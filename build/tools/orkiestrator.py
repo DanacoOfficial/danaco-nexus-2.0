@@ -89,6 +89,11 @@ def wczytaj_plan() -> dict:
     for k in dane["steps"]:
         kroki[k[0]] = {"id": k[0], "deps": list(k[1]), "repo": k[2], "base": k[3], "plan": k[4],
                        "blokada": k[5], "modul": k[6] if len(k) > 6 else None}
+    wstrzymane = TOOLS / "wstrzymane.json"
+    if wstrzymane.exists():
+        for kid, powod in json.loads(wstrzymane.read_text()).items():
+            if kid in kroki:
+                kroki[kid]["blokada"] = powod
     naprawy = TOOLS / "naprawy.json"
     if naprawy.exists():
         for n in json.loads(naprawy.read_text()):
