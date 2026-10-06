@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-| `design-tokens/` | pakiet `@nexus/design-tokens` (motywy; treść tokenów w kroku `design.02`) | krok `design.01` | tak |
+| `design-tokens/` | pakiet `@nexus/design-tokens` (tokeny DTCG, generator wyjść, test kontrastu) | kroki `design.01`, `design.02` | tak |
 
 
 ## Sprzątanie

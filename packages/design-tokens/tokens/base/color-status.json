@@ -1,0 +1,324 @@
+{
+  "color": {
+    "success": {
+      "$description": "Powodzenie (hue 158)",
+      "50": {
+        "$type": "color",
+        "$value": "#E3FFEE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.975 0.037 159.0)"
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#BFFED8",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.945 0.082 157.9)"
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#9DF0C0",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.889 0.105 158.0)"
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#76DDA5",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.820 0.126 158.2)"
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#44C384",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.731 0.145 157.8)"
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#06A869",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.645 0.150 157.9)"
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#028C57",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.564 0.131 158.1)"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#037146",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.484 0.111 158.4)"
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#025835",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.406 0.094 158.0)"
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#023E24",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.321 0.074 157.9)"
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#002816",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.244 0.056 158.9)"
+        }
+      }
+    },
+    "warning": {
+      "$description": "Ostrzeżenie (hue 72)",
+      "50": {
+        "$type": "color",
+        "$value": "#FFF5EA",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.975 0.018 70.2)"
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#FFE9CF",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.945 0.042 71.9)"
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#FED29C",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.889 0.085 72.1)"
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#F6B662",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.819 0.125 72.0)"
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#DF9728",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.731 0.145 72.1)"
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#C07D02",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.644 0.138 71.9)"
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#A16804",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.565 0.120 71.5)"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#825403",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.485 0.103 72.4)"
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#654001",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.405 0.086 72.2)"
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#482C01",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.320 0.068 71.4)"
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#2F1C01",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.245 0.051 72.8)"
+        }
+      }
+    },
+    "error": {
+      "$description": "Błąd (hue 12)",
+      "50": {
+        "$type": "color",
+        "$value": "#FEF4F5",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.975 0.011 10.3)"
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#FEE6E8",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.945 0.026 11.9)"
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#FFCCD0",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.891 0.058 13.0)"
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#FEA9B3",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.820 0.101 11.8)"
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#FE758B",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.730 0.168 12.2)"
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#ED496D",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.646 0.200 12.0)"
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#D02A56",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.566 0.200 12.0)"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#AC1A43",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.486 0.178 12.3)"
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#880A32",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.404 0.155 11.9)"
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#640021",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.321 0.128 12.0)"
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#430014",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.244 0.098 11.4)"
+        }
+      }
+    },
+    "info": {
+      "$description": "Informacja — Sky (hue 248)",
+      "50": {
+        "$type": "color",
+        "$value": "#F1F8FE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.976 0.011 243.7)"
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#DFEFFF",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.945 0.028 248.1)"
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#BFDFFE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.890 0.055 247.6)"
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#93CAFE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.820 0.093 247.6)"
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#54AEFD",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.730 0.144 247.7)"
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#2193EA",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.646 0.161 247.8)"
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#017ACA",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.566 0.152 248.0)"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#0062A4",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.484 0.130 248.0)"
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#024C80",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.406 0.108 247.8)"
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#01355C",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.321 0.085 248.0)"
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#00223E",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.246 0.066 247.8)"
+        }
+      }
+    }
+  }
+}

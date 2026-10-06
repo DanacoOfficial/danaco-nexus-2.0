@@ -1,0 +1,65 @@
+{
+  "radius": {
+    "xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Znacznik, pole wyboru, kod śródtekstowy"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Mały przycisk, pozycja menu"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Przycisk, pole, pozycja listy"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Karta, menu rozwijane, blok kodu"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Okno dialogowe, pole wiadomości (composer), paleta poleceń"
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Panel wysuwany na telefonie, duży kafel strony"
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$description": "Znacznik stanu, przełącznik, awatar"
+    },
+    "icon": {
+      "$type": "string",
+      "$value": "22.5%",
+      "$description": "Ikona aplikacji w formie superelipsy n = 4,6 — przybliżenie w CSS; plik SVG ma kształt dokładny"
+    }
+  }
+}

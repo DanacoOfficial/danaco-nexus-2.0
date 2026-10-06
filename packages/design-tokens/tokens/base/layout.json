@@ -1,0 +1,216 @@
+{
+  "breakpoint": {
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 640,
+        "unit": "px"
+      },
+      "$description": "Telefon poziomo, duży telefon"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 768,
+        "unit": "px"
+      },
+      "$description": "Tablet pionowo — pasek boczny staje się szufladą poniżej tego progu"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1024,
+        "unit": "px"
+      },
+      "$description": "Tablet poziomo, mały laptop — pasek boczny stały"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1280,
+        "unit": "px"
+      },
+      "$description": "Laptop — miejsce na panel podglądu obok czatu"
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1536,
+        "unit": "px"
+      },
+      "$description": "Monitor — panel podglądu stale otwarty"
+    }
+  },
+  "layout": {
+    "chat": {
+      "$type": "dimension",
+      "$value": {
+        "value": 768,
+        "unit": "px"
+      },
+      "$description": "Maksymalna szerokość kolumny rozmowy wraz z polem wiadomości (ok. 80 znaków przy body-lg)"
+    },
+    "prose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 680,
+        "unit": "px"
+      },
+      "$description": "Maksymalna szerokość tekstu ciągłego poza czatem (ustawienia, dokument)"
+    },
+    "page": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1200,
+        "unit": "px"
+      },
+      "$description": "Maksymalna szerokość widoku z siatką (pliki, projekty)"
+    },
+    "sidebar": {
+      "$type": "dimension",
+      "$value": {
+        "value": 272,
+        "unit": "px"
+      },
+      "$description": "Pasek boczny rozwinięty"
+    },
+    "sidebar-rail": {
+      "$type": "dimension",
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "$description": "Pasek boczny zwinięty do kolumny ikon"
+    },
+    "panel": {
+      "$type": "dimension",
+      "$value": {
+        "value": 420,
+        "unit": "px"
+      },
+      "$description": "Panel boczny podglądu pliku, wyniku narzędzia, szczegółów"
+    },
+    "panel-wide": {
+      "$type": "dimension",
+      "$value": {
+        "value": 560,
+        "unit": "px"
+      },
+      "$description": "Panel boczny poszerzony (porównanie przed i po)"
+    },
+    "topbar": {
+      "$type": "dimension",
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      },
+      "$description": "Wysokość paska górnego"
+    },
+    "dialog-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 420,
+        "unit": "px"
+      },
+      "$description": "Okno potwierdzenia"
+    },
+    "dialog-md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 560,
+        "unit": "px"
+      },
+      "$description": "Okno z formularzem"
+    },
+    "dialog-lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 760,
+        "unit": "px"
+      },
+      "$description": "Okno z podglądem, ustawienia"
+    },
+    "command": {
+      "$type": "dimension",
+      "$value": {
+        "value": 640,
+        "unit": "px"
+      },
+      "$description": "Paleta poleceń"
+    },
+    "menu-min": {
+      "$type": "dimension",
+      "$value": {
+        "value": 200,
+        "unit": "px"
+      },
+      "$description": "Minimalna szerokość menu rozwijanego i kontekstowego"
+    },
+    "toast": {
+      "$type": "dimension",
+      "$value": {
+        "value": 380,
+        "unit": "px"
+      },
+      "$description": "Dymek powiadomienia"
+    },
+    "tooltip-max": {
+      "$type": "dimension",
+      "$value": {
+        "value": 280,
+        "unit": "px"
+      },
+      "$description": "Maksymalna szerokość dymka podpowiedzi"
+    }
+  },
+  "control": {
+    "xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Przycisk w pasku narzędzi bloku kodu, znacznik interaktywny — tylko przy wskaźniku precyzyjnym"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Przycisk i pole w gęstych panelach, pozycja menu"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "Rozmiar domyślny przycisku i pola"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Przycisk wysyłki, pole wyszukiwania w widoku"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "Rozmiar dotykowy — domyślny przy wskaźniku zgrubnym (pointer: coarse)"
+    },
+    "touch-target": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "Minimalny obszar trafienia na ekranie dotykowym; mniejsza kontrolka dostaje rozszerzony obszar przez pseudo-element"
+    }
+  }
+}

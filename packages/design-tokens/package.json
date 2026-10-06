@@ -1,7 +1,7 @@
 {
   "name": "@nexus/design-tokens",
   "version": "0.1.0",
-  "description": "Tokeny wizualne Nexusa",
+  "description": "Tokeny wizualne Nexusa: źródła DTCG 2025, motywy light, dark i amoled oraz wyjścia CSS, JS, JSON i Chromium",
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
@@ -11,7 +11,11 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./js/*": "./dist/js/*",
+    "./css/*": "./dist/css/*",
+    "./json/*": "./dist/json/*",
+    "./chromium/*": "./dist/chromium/*"
   },
   "files": [
     "dist"
@@ -20,7 +24,12 @@
     "registry": "http://127.0.0.1:4873/"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "build": "node scripts/build.ts && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --root ../.. packages/design-tokens"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.4",
+    "style-dictionary": "5.5.5"
   }
 }

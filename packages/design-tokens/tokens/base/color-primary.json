@@ -1,0 +1,84 @@
+{
+  "color": {
+    "primary": {
+      "$description": "Główna — Iris (hue 287)",
+      "50": {
+        "$type": "color",
+        "$value": "#F6F6FE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.975 0.011 286.2)"
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#EBEBFF",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.946 0.027 285.9)"
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#D8D6FE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.890 0.055 287.5)"
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#BFBBFE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.819 0.094 286.9)"
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#A298FE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.730 0.145 286.7)"
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#8A72FE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.644 0.200 287.3)"
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#754DF7",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.566 0.238 286.9)"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#5F3ACD",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.485 0.212 287.2)"
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#4928A5",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.404 0.186 286.9)"
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#34177B",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.321 0.154 287.3)"
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#210C55",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.246 0.120 286.9)"
+        }
+      }
+    }
+  }
+}

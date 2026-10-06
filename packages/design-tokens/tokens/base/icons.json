@@ -1,0 +1,106 @@
+{
+  "icon": {
+    "size": {
+      "xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        },
+        "$description": "Znacznik, metadane"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "Pozycja menu, przycisk mały"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        },
+        "$description": "Przycisk, pasek boczny"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "Rozmiar wzorcowy, pasek narzędzi"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$description": "Pusty stan, karta pliku"
+      }
+    },
+    "stroke": {
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.5,
+          "unit": "px"
+        },
+        "$description": "Obrys przy 14–16 px (skalowany wektorowo z 2 px / 24)"
+      },
+      "at-md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.67,
+          "unit": "px"
+        },
+        "$description": "Obrys przy rozmiarze md 20 px — skalowanie wektorowe 2 j. siatki 24 (2 × 20/24); zgodne z zestawem ui-kit/ikony"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "Obrys wzorcowy przy 24 px"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "32 px — obrys nieskalowany"
+      }
+    },
+    "grid": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Siatka wzorcowa"
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Margines bezpieczeństwa"
+    },
+    "linecap": { "$type": "string", "$value": "round" },
+    "linejoin": { "$type": "string", "$value": "round" },
+    "corner-radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Promień narożników prostokątów w ikonie"
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "app": {
+    "$type": "color",
+    "$value": "{color.neutral.50}",
+    "$description": "Tło aplikacji"
+  },
+  "side": {
+    "$type": "color",
+    "$value": "{color.neutral.100}",
+    "$description": "Tło paska bocznego"
+  },
+  "raised": {
+    "$type": "color",
+    "$value": "{color.white}",
+    "$description": "Powierzchnia wyniesiona: karta, okno, menu"
+  },
+  "hover": {
+    "$type": "color",
+    "$value": "{color.neutral.200}",
+    "$description": "Tło elementu pod kursorem"
+  },
+  "bubble": {
+    "$type": "color",
+    "$value": "{color.neutral.100}",
+    "$description": "Dymek wiadomości użytkownika"
+  },
+  "line": {
+    "$type": "color",
+    "$value": "{color.neutral.200}",
+    "$description": "Linia podziału, obrys spoczynkowy"
+  },
+  "line-strong": {
+    "$type": "color",
+    "$value": "{color.neutral.300}",
+    "$description": "Obrys wyraźny o charakterze dekoracyjnym: przycisk wtórny, karta pod kursorem, separator mocny; nie jako jedyny wyznacznik kontrolki (do tego line-control)"
+  },
+  "line-control": {
+    "$type": "color",
+    "$value": "{color.neutral.500}",
+    "$description": "Obrys kontrolki formularza (pole, pole wyboru, przełącznik) — co najmniej 3:1 wobec app, side i raised (WCAG 1.4.11)"
+  },
+  "fg": {
+    "$type": "color",
+    "$value": "{color.neutral.900}",
+    "$description": "Tekst podstawowy"
+  },
+  "muted": {
+    "$type": "color",
+    "$value": "{color.neutral.700}",
+    "$description": "Tekst drugorzędny"
+  },
+  "subtle": {
+    "$type": "color",
+    "$value": "{color.neutral.600}",
+    "$description": "Tekst pomocniczy: tekst podpowiedzi pola, znacznik czasu, licznik"
+  },
+  "accent": {
+    "$type": "color",
+    "$value": "{color.primary.700}",
+    "$description": "Akcent: link, fokus, zaznaczenie"
+  },
+  "accent-hover": {
+    "$type": "color",
+    "$value": "{color.primary.800}",
+    "$description": "Akcent pod kursorem"
+  },
+  "accent-fill": {
+    "$type": "color",
+    "$value": "{color.primary.600}",
+    "$description": "Wypełnienie przycisku głównego"
+  },
+  "accent-fill-hover": {
+    "$type": "color",
+    "$value": "{color.primary.700}",
+    "$description": "Wypełnienie przycisku głównego pod kursorem"
+  },
+  "accent-soft": {
+    "$type": "color",
+    "$value": "{color.primary.100}",
+    "$description": "Tło zaznaczenia, aktywnego elementu listy"
+  },
+  "on-accent": {
+    "$type": "color",
+    "$value": "{color.white}",
+    "$description": "Tekst na wypełnieniu akcentu"
+  },
+  "success": {
+    "$type": "color",
+    "$value": "{color.success.700}",
+    "$description": "Powodzenie — tekst i ikona"
+  },
+  "success-soft": {
+    "$type": "color",
+    "$value": "{color.success.50}",
+    "$description": "Powodzenie — tło"
+  },
+  "warning": {
+    "$type": "color",
+    "$value": "{color.warning.700}",
+    "$description": "Ostrzeżenie — tekst i ikona"
+  },
+  "warning-soft": {
+    "$type": "color",
+    "$value": "{color.warning.50}",
+    "$description": "Ostrzeżenie — tło"
+  },
+  "danger": {
+    "$type": "color",
+    "$value": "{color.error.600}",
+    "$description": "Błąd, działanie nieodwracalne — tekst i ikona"
+  },
+  "danger-fill": {
+    "$type": "color",
+    "$value": "{color.error.600}",
+    "$description": "Wypełnienie przycisku destrukcyjnego"
+  },
+  "danger-fill-hover": {
+    "$type": "color",
+    "$value": "{color.error.700}",
+    "$description": "Wypełnienie przycisku destrukcyjnego pod kursorem [dodano w etapie 1: brakowało stanu wskazania]"
+  },
+  "danger-soft": {
+    "$type": "color",
+    "$value": "{color.error.50}",
+    "$description": "Błąd — tło"
+  },
+  "info": {
+    "$type": "color",
+    "$value": "{color.info.700}",
+    "$description": "Informacja — tekst i ikona"
+  },
+  "info-soft": {
+    "$type": "color",
+    "$value": "{color.info.50}",
+    "$description": "Informacja — tło"
+  },
+  "code": {
+    "$type": "color",
+    "$value": "{color.neutral.100}",
+    "$description": "Tło bloku kodu"
+  },
+  "focus-ring": {
+    "$type": "color",
+    "$value": "{color.primary.600}",
+    "$description": "Obrys fokusu klawiatury, 2 px, odsunięty o 2 px"
+  },
+  "scrim": {
+    "$type": "color",
+    "$value": "#191B2566",
+    "$description": "Przyciemnienie pod oknem dialogowym i paletą poleceń"
+  },
+  "glass": {
+    "$type": "color",
+    "$value": "#F9FAFEB8",
+    "$description": "Powierzchnia szklana: app z kryciem 72%, zawsze z backdrop-filter blur i saturate"
+  },
+  "elevation": {
+    "flat": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#191B251B",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 2, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ],
+      "$description": "Karta, element listy"
+    },
+    "raised": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#191B2524",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 4, "unit": "px" },
+          "blur": { "value": 12, "unit": "px" },
+          "spread": { "value": -2, "unit": "px" }
+        },
+        {
+          "color": "#191B2516",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 3, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ],
+      "$description": "Menu rozwijane, podpowiedź"
+    },
+    "floating": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#191B2536",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 16, "unit": "px" },
+          "blur": { "value": 40, "unit": "px" },
+          "spread": { "value": -8, "unit": "px" }
+        },
+        {
+          "color": "#191B251F",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 4, "unit": "px" },
+          "blur": { "value": 12, "unit": "px" },
+          "spread": { "value": -4, "unit": "px" }
+        }
+      ],
+      "$description": "Okno dialogowe, paleta poleceń, pole wiadomości"
+    },
+    "modal": {
+      "$type": "shadow",
+      "$value": "{elevation.floating}",
+      "$description": "Okno dialogowe; z rolą scrim pod spodem"
+    }
+  },
+  "effect": {
+    "hard": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#191B2531",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 2, "unit": "px" },
+          "blur": { "value": 0, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ],
+      "$description": "Element wciśnięty, krawędź kontrolki"
+    },
+    "glass": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#FFFFFFB3",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 0, "unit": "px" },
+          "blur": { "value": 0, "unit": "px" },
+          "spread": { "value": 1, "unit": "px" },
+          "inset": true
+        },
+        {
+          "color": "#191B2528",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 8, "unit": "px" },
+          "blur": { "value": 32, "unit": "px" },
+          "spread": { "value": -8, "unit": "px" }
+        }
+      ],
+      "$description": "Powierzchnia szklana: rgba tła 72% + backdrop-filter blur(20px) saturate(140%); obrys wewnętrzny 1 px"
+    },
+    "glow-premium": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#7B5CFF59",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 0, "unit": "px" },
+          "blur": { "value": 24, "unit": "px" },
+          "spread": { "value": -6, "unit": "px" }
+        }
+      ],
+      "$description": "Poświata elementu Premium w pracy (Iris 35%); tylko w elementach Premium"
+    }
+  }
+}

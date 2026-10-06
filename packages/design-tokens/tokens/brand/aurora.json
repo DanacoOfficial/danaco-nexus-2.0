@@ -1,0 +1,78 @@
+{
+  "color": {
+    "brand": {
+      "$description": "Kolory znaku. Gradient Aurora należy do znaku, ikony, ekranu startowego i elementów AI; nie do tekstu ani dużych powierzchni.",
+      "apricot": {
+        "$type": "color",
+        "$value": "#FF8A5B",
+        "$description": "Aurora, przystanek 1 — ciepło"
+      },
+      "rose": {
+        "$type": "color",
+        "$value": "#F2528F",
+        "$description": "Aurora, przystanek 2 — energia"
+      },
+      "iris": {
+        "$type": "color",
+        "$value": "#7B5CFF",
+        "$description": "Aurora, przystanek 3 — akcent marki"
+      },
+      "sky": {
+        "$type": "color",
+        "$value": "#3BA7FF",
+        "$description": "Aurora, przystanek 4 — spokój"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#1D1B22",
+        "$description": "Tekst logotypu na jasnym tle"
+      },
+      "night": {
+        "$type": "color",
+        "$value": "#15131A",
+        "$description": "Tło ekranu startowego"
+      },
+      "cream": {
+        "$type": "color",
+        "$value": "#FBF9F7",
+        "$description": "Jasne tło materiałów marki"
+      },
+      "aurora": {
+        "$type": "gradient",
+        "$value": [
+          { "color": "{color.brand.apricot}", "position": 0 },
+          { "color": "{color.brand.rose}", "position": 0.38 },
+          { "color": "{color.brand.iris}", "position": 0.72 },
+          { "color": "{color.brand.sky}", "position": 1 }
+        ],
+        "$description": "Kąt 135°. Kolejność przystanków stała."
+      },
+      "aurora-cool": {
+        "$type": "gradient",
+        "$value": [
+          { "color": "{color.brand.iris}", "position": 0 },
+          { "color": "{color.brand.sky}", "position": 1 }
+        ],
+        "$description": "Chłodny wycinek Aurory — wskaźniki pracy agenta, obrys fokusu elementów AI."
+      },
+      "aurora-cool-fill": {
+        "$type": "gradient",
+        "$value": [
+          { "color": "{color.primary.600}", "position": 0 },
+          { "color": "{color.info.700}", "position": 1 }
+        ],
+        "$description": "Przyciemniony wycinek chłodny — wypełnienie przycisku AI z tekstem on-accent (biel ≥ 4,5:1 na całej długości). Czysta aurora-cool z bielą nie spełnia progu przy Sky."
+      },
+      "logotype-secondary-on-light": {
+        "$type": "color",
+        "$value": "{color.neutral.500}",
+        "$description": "Człon „danaco” logotypu na jasnym tle"
+      },
+      "logotype-secondary-on-dark": {
+        "$type": "color",
+        "$value": "{color.neutral.400}",
+        "$description": "Człon „danaco” logotypu na ciemnym tle"
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "color": {
+    "neutral": {
+      "$description": "Neutralna, granatowo-grafitowa (hue 272)",
+      "50": {
+        "$type": "color",
+        "$value": "#F9FAFE",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.985 0.005 275.0)"
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#EFF2FB",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.961 0.012 271.3)"
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#E0E3EC",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.916 0.013 271.3)"
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#C8CCD6",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.845 0.015 268.5)"
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#9A9EA9",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.699 0.017 269.9)"
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#787B87",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.584 0.019 274.6)"
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#595D69",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.479 0.020 271.0)"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#3F4350",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.384 0.023 271.8)"
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#292C37",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.295 0.020 273.1)"
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#191B25",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.225 0.020 275.9)"
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#0D0F17",
+        "$extensions": {
+          "pl.danaco.oklch": "oklch(0.170 0.017 273.6)"
+        }
+      }
+    },
+    "white": { "$type": "color", "$value": "#FFFFFF" }
+  }
+}

@@ -5,3 +5,4 @@ dist/
 .github/workflows/main-without-pr.yml
 .github/actionlint.yaml
 **/*.md
+packages/design-tokens/tests/fixtures/
