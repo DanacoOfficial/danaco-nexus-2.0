@@ -3,3 +3,16 @@ repository = "nexus-ai"
 layer = "premium"
 kinds = ["service", "web", "client"]
 profiles = ["python", "node"]
+
+[build]
+command = "python3 tools/build_artifact.py"
+include = [
+  "dist/wheels/",
+  "packages/builder/ui/dist/",
+  "migrations/builder/",
+  "deploy/systemd/",
+  "uv.lock",
+]
+
+[smoke]
+ready = "/health/ready"

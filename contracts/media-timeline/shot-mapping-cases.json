@@ -1,0 +1,628 @@
+[
+  {
+    "name": "single_shot",
+    "shots": [
+      {
+        "clip_id": "clip-1",
+        "seconds": 3
+      }
+    ],
+    "options": {},
+    "expected": {
+      "schema_version": 1,
+      "canvas": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "background": "#000000"
+      },
+      "tracks": [
+        {
+          "id": "video",
+          "kind": "video"
+        }
+      ],
+      "items": [
+        {
+          "id": "shot-1",
+          "track": "video",
+          "start_ms": 0,
+          "duration_ms": 3000,
+          "source": {
+            "kind": "clip",
+            "clip_id": "clip-1"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "campaign_vertical",
+    "shots": [
+      {
+        "clip_id": "clip-1",
+        "seconds": 4,
+        "caption": "Pierwsze ujęcie",
+        "camera": "zoom_in",
+        "narration": "Zażółć gęślą jaźń"
+      },
+      {
+        "clip_id": "clip-2",
+        "seconds": 3.5,
+        "camera": "pan_left"
+      },
+      {
+        "clip_id": "clip-3",
+        "seconds": 5,
+        "caption": "„Cudzysłów” i inne",
+        "camera": "zoom_out",
+        "narration": "Trzecie zdanie"
+      }
+    ],
+    "options": {
+      "aspect": "9:16",
+      "transition": "zegar",
+      "transition_ms": 600,
+      "title": "Wiosna w Danaco",
+      "music_library_item_id": "music-12"
+    },
+    "expected": {
+      "schema_version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "background": "#000000"
+      },
+      "tracks": [
+        {
+          "id": "video",
+          "kind": "video"
+        },
+        {
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "id": "captions",
+          "kind": "text"
+        },
+        {
+          "id": "voice",
+          "kind": "audio"
+        },
+        {
+          "id": "music",
+          "kind": "audio"
+        }
+      ],
+      "items": [
+        {
+          "id": "shot-1",
+          "track": "video",
+          "start_ms": 0,
+          "duration_ms": 4000,
+          "source": {
+            "kind": "clip",
+            "clip_id": "clip-1"
+          },
+          "effects": {
+            "camera": "zoom_in",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "shot-2",
+          "track": "video",
+          "start_ms": 3400,
+          "duration_ms": 3500,
+          "source": {
+            "kind": "clip",
+            "clip_id": "clip-2"
+          },
+          "effects": {
+            "camera": "pan_left",
+            "transition_in": {
+              "id": "zegar",
+              "duration_ms": 600
+            }
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "shot-3",
+          "track": "video",
+          "start_ms": 6300,
+          "duration_ms": 5000,
+          "source": {
+            "kind": "clip",
+            "clip_id": "clip-3"
+          },
+          "effects": {
+            "camera": "zoom_out",
+            "transition_in": {
+              "id": "zegar",
+              "duration_ms": 600
+            }
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "title",
+          "track": "title",
+          "start_ms": 0,
+          "duration_ms": 3000,
+          "source": {
+            "kind": "text",
+            "text": "Wiosna w Danaco"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "caption-1",
+          "track": "captions",
+          "start_ms": 0,
+          "duration_ms": 4000,
+          "source": {
+            "kind": "text",
+            "text": "Pierwsze ujęcie"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "caption-3",
+          "track": "captions",
+          "start_ms": 6300,
+          "duration_ms": 5000,
+          "source": {
+            "kind": "text",
+            "text": "„Cudzysłów” i inne"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "voice-1",
+          "track": "voice",
+          "start_ms": 0,
+          "duration_ms": 4000,
+          "source": {
+            "kind": "voice_line",
+            "text": "Zażółć gęślą jaźń",
+            "voice": null
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "voice-3",
+          "track": "voice",
+          "start_ms": 6300,
+          "duration_ms": 5000,
+          "source": {
+            "kind": "voice_line",
+            "text": "Trzecie zdanie",
+            "voice": null
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "music",
+          "track": "music",
+          "start_ms": 0,
+          "duration_ms": 11300,
+          "source": {
+            "kind": "library_item",
+            "library_item_id": "music-12"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": -9.1,
+            "fade_in_ms": 0,
+            "fade_out_ms": 1000
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "transition_clamped",
+    "shots": [
+      {
+        "clip_id": "a",
+        "seconds": 4
+      },
+      {
+        "clip_id": "b",
+        "seconds": 0.6
+      },
+      {
+        "clip_id": "c",
+        "seconds": 2
+      }
+    ],
+    "options": {
+      "transition": "fade",
+      "transition_ms": 2000
+    },
+    "expected": {
+      "schema_version": 1,
+      "canvas": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "background": "#000000"
+      },
+      "tracks": [
+        {
+          "id": "video",
+          "kind": "video"
+        }
+      ],
+      "items": [
+        {
+          "id": "shot-1",
+          "track": "video",
+          "start_ms": 0,
+          "duration_ms": 4000,
+          "source": {
+            "kind": "clip",
+            "clip_id": "a"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "shot-2",
+          "track": "video",
+          "start_ms": 3700,
+          "duration_ms": 600,
+          "source": {
+            "kind": "clip",
+            "clip_id": "b"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": {
+              "id": "fade",
+              "duration_ms": 300
+            }
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "shot-3",
+          "track": "video",
+          "start_ms": 4000,
+          "duration_ms": 2000,
+          "source": {
+            "kind": "clip",
+            "clip_id": "c"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": {
+              "id": "fade",
+              "duration_ms": 300
+            }
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "no_transition_square",
+    "shots": [
+      {
+        "clip_id": "a",
+        "seconds": 2,
+        "camera": "pan_right"
+      },
+      {
+        "clip_id": "b",
+        "seconds": 2
+      }
+    ],
+    "options": {
+      "aspect": "1:1"
+    },
+    "expected": {
+      "schema_version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1080,
+        "fps": 30,
+        "background": "#000000"
+      },
+      "tracks": [
+        {
+          "id": "video",
+          "kind": "video"
+        }
+      ],
+      "items": [
+        {
+          "id": "shot-1",
+          "track": "video",
+          "start_ms": 0,
+          "duration_ms": 2000,
+          "source": {
+            "kind": "clip",
+            "clip_id": "a"
+          },
+          "effects": {
+            "camera": "pan_right",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "shot-2",
+          "track": "video",
+          "start_ms": 2000,
+          "duration_ms": 2000,
+          "source": {
+            "kind": "clip",
+            "clip_id": "b"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "blank_texts",
+    "shots": [
+      {
+        "clip_id": "a",
+        "seconds": 2,
+        "caption": "  ",
+        "narration": "\n"
+      }
+    ],
+    "options": {
+      "title": "   "
+    },
+    "expected": {
+      "schema_version": 1,
+      "canvas": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "background": "#000000"
+      },
+      "tracks": [
+        {
+          "id": "video",
+          "kind": "video"
+        }
+      ],
+      "items": [
+        {
+          "id": "shot-1",
+          "track": "video",
+          "start_ms": 0,
+          "duration_ms": 2000,
+          "source": {
+            "kind": "clip",
+            "clip_id": "a"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "music_without_narration",
+    "shots": [
+      {
+        "clip_id": "a",
+        "seconds": 1
+      },
+      {
+        "clip_id": "b",
+        "seconds": 1.5
+      }
+    ],
+    "options": {
+      "aspect": "4:5",
+      "music_library_item_id": "m-1"
+    },
+    "expected": {
+      "schema_version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1350,
+        "fps": 30,
+        "background": "#000000"
+      },
+      "tracks": [
+        {
+          "id": "video",
+          "kind": "video"
+        },
+        {
+          "id": "music",
+          "kind": "audio"
+        }
+      ],
+      "items": [
+        {
+          "id": "shot-1",
+          "track": "video",
+          "start_ms": 0,
+          "duration_ms": 1000,
+          "source": {
+            "kind": "clip",
+            "clip_id": "a"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "shot-2",
+          "track": "video",
+          "start_ms": 1000,
+          "duration_ms": 1500,
+          "source": {
+            "kind": "clip",
+            "clip_id": "b"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0
+          }
+        },
+        {
+          "id": "music",
+          "track": "music",
+          "start_ms": 0,
+          "duration_ms": 2500,
+          "source": {
+            "kind": "library_item",
+            "library_item_id": "m-1"
+          },
+          "effects": {
+            "camera": "none",
+            "transition_in": null
+          },
+          "audio": {
+            "gain_db": 0.0,
+            "duck_under_voice_db": 0.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 1000
+          }
+        }
+      ]
+    }
+  }
+]

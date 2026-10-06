@@ -1,0 +1,21 @@
+"""Zapis wartości w grafie filtrów ffmpeg: dwie warstwy cytowania opisane w dokumentacji ffmpeg."""
+
+from decimal import Decimal
+
+
+def _escape_option_layer(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
+
+
+def _quote_graph_layer(value: str) -> str:
+    return "'" + value.replace("'", "'\\''") + "'"
+
+
+def quote_option_value(value: str) -> str:
+    """Zwraca wartość opcji filtra bezpieczną dla ścieżek i wyrażeń z `:`, `'`, `,` oraz `[]`."""
+    return _quote_graph_layer(_escape_option_layer(value))
+
+
+def format_seconds(milliseconds: int) -> str:
+    """Zapisuje czas w milisekundach jako sekundy z trzema miejscami po przecinku."""
+    return str((Decimal(milliseconds) / 1000).quantize(Decimal("0.001")))

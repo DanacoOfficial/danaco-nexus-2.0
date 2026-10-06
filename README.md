@@ -21,3 +21,18 @@ Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; e
 - `packages/studio/` — grafika
 - `packages/video/` — montaż i animacja
 - `packages/audio/` — mowa, transkrypcja, dźwięk
+
+## Bramka jakości
+`make gate` uruchamia `nexus-releases gate --local` z `nexus-platform` (ruff, mypy, vulture, pytest z pokryciem, eslint, tsc, vitest, gitleaks, osv-scanner i pozostałe kontrole). Zależności: `UV_PROJECT_ENVIRONMENT=<katalog> uv sync --python 3.12`, `pnpm install --frozen-lockfile`; środowisko Pythona musi być dostępne jako `.venv` w korzeniu, a `node_modules/.bin` i `.venv/bin` w `PATH`.
+
+## Pliki korzenia
+| Plik | Rola |
+|---|---|
+| `nexus-release.toml` | deklaracja składnika dla potoku |
+| `pyproject.toml`, `uv.lock` | obszar roboczy `uv` (pakiety Pythona), ustawienia ruff, mypy i pytest |
+| `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `eslint.config.mjs` | obszar roboczy pakietów JavaScript i reguły ESLint |
+| `.github/workflows/gate.yml` | bramka jakości CI (wspólny przepływ `nexus-platform`) |
+| `.github/workflows/main-without-pr.yml` | sygnał commita na `main` bez scalonego PR |
+| `.python-version`, `.nvmrc`, `.npmrc` | wersje interpreterów i rejestr pakietów `@nexus` |
+
+Polecenia lokalne w korzeniu: `uv sync --python 3.12`, `uv run ruff check .`, `uv run mypy --strict .`, `uv run pytest`, `pnpm install --frozen-lockfile`, `pnpm exec eslint . --max-warnings 0`.

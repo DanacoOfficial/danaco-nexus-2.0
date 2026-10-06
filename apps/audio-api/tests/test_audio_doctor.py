@@ -1,0 +1,28 @@
+import json
+from pathlib import Path
+
+import pytest
+from audio_api import doctor
+
+
+def test_doctor_reports_error_when_models_are_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("NEXUS_AUDIO_STT_MODEL_DIR", str(tmp_path / "brak-stt"))
+    monkeypatch.setenv("NEXUS_AUDIO_TTS_DIR", str(tmp_path / "brak-tts"))
+    assert doctor.run([]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "error"
+    assert report["models"] == {}
+    assert report["resident_memory_bytes"] > 0
+
+
+def test_doctor_main_exits_with_report_code(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("NEXUS_AUDIO_STT_MODEL_DIR", str(tmp_path / "brak-stt"))
+    monkeypatch.setenv("NEXUS_AUDIO_TTS_DIR", str(tmp_path / "brak-tts"))
+    monkeypatch.setattr("sys.argv", ["audio-doctor", "--no-warm-up"])
+    with pytest.raises(SystemExit) as exit_info:
+        doctor.main()
+    assert exit_info.value.code == 1

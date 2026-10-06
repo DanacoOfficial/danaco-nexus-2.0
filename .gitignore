@@ -1,5 +1,5 @@
 node_modules/
-.venv/
+.venv
 .turbo/
 __pycache__/
 .pytest_cache/
@@ -7,4 +7,6 @@ __pycache__/
 .mypy_cache/
 .coverage
 gate-report.json
+dist/
+coverage/
 data/

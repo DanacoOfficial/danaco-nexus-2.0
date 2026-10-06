@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.danaco-group.pl/schemas/media-timeline-1.json",
+  "$defs": {
+    "AudioSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "gain_db": {
+          "default": 0,
+          "maximum": 24,
+          "minimum": -60,
+          "type": "number"
+        },
+        "duck_under_voice_db": {
+          "default": 0,
+          "maximum": 0,
+          "minimum": -60,
+          "type": "number"
+        },
+        "fade_in_ms": {
+          "default": 0,
+          "maximum": 86400000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "fade_out_ms": {
+          "default": 0,
+          "maximum": 86400000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "title": "AudioSettings",
+      "type": "object"
+    },
+    "CameraMove": {
+      "enum": [
+        "zoom_in",
+        "zoom_out",
+        "pan_left",
+        "pan_right",
+        "none"
+      ],
+      "title": "CameraMove",
+      "type": "string"
+    },
+    "Canvas": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "maximum": 7680,
+          "minimum": 16,
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 7680,
+          "minimum": 16,
+          "type": "integer"
+        },
+        "fps": {
+          "maximum": 120,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "background": {
+          "default": "#000000",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "fps"
+      ],
+      "title": "Canvas",
+      "type": "object"
+    },
+    "ClipSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "clip",
+          "type": "string"
+        },
+        "clip_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "clip_id"
+      ],
+      "title": "ClipSource",
+      "type": "object"
+    },
+    "Effects": {
+      "additionalProperties": false,
+      "properties": {
+        "camera": {
+          "$ref": "#/$defs/CameraMove",
+          "default": "none"
+        },
+        "transition_in": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Transition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Effects",
+      "type": "object"
+    },
+    "Item": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "track": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "start_ms": {
+          "maximum": 86400000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "duration_ms": {
+          "exclusiveMinimum": 0,
+          "maximum": 86400000,
+          "type": "integer"
+        },
+        "source": {
+          "discriminator": {
+            "mapping": {
+              "clip": "#/$defs/ClipSource",
+              "library_item": "#/$defs/LibraryItemSource",
+              "template": "#/$defs/TemplateSource",
+              "text": "#/$defs/TextSource",
+              "voice_line": "#/$defs/VoiceLineSource"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ClipSource"
+            },
+            {
+              "$ref": "#/$defs/TemplateSource"
+            },
+            {
+              "$ref": "#/$defs/TextSource"
+            },
+            {
+              "$ref": "#/$defs/VoiceLineSource"
+            },
+            {
+              "$ref": "#/$defs/LibraryItemSource"
+            }
+          ]
+        },
+        "effects": {
+          "$ref": "#/$defs/Effects"
+        },
+        "audio": {
+          "$ref": "#/$defs/AudioSettings"
+        }
+      },
+      "required": [
+        "id",
+        "track",
+        "start_ms",
+        "duration_ms",
+        "source"
+      ],
+      "title": "Item",
+      "type": "object"
+    },
+    "LibraryItemSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "library_item",
+          "type": "string"
+        },
+        "library_item_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "library_item_id"
+      ],
+      "title": "LibraryItemSource",
+      "type": "object"
+    },
+    "TemplateSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "template",
+          "type": "string"
+        },
+        "template_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "template_id"
+      ],
+      "title": "TemplateSource",
+      "type": "object"
+    },
+    "TextSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "text",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "TextSource",
+      "type": "object"
+    },
+    "Track": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/TrackKind"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "title": "Track",
+      "type": "object"
+    },
+    "TrackKind": {
+      "enum": [
+        "video",
+        "overlay",
+        "text",
+        "audio"
+      ],
+      "title": "TrackKind",
+      "type": "string"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "duration_ms": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "duration_ms"
+      ],
+      "title": "Transition",
+      "type": "object"
+    },
+    "VoiceLineSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "voice_line",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "VoiceLineSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "canvas": {
+      "$ref": "#/$defs/Canvas"
+    },
+    "tracks": {
+      "items": {
+        "$ref": "#/$defs/Track"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/Item"
+      },
+      "maxItems": 5000,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "canvas",
+    "tracks",
+    "items"
+  ],
+  "title": "Timeline",
+  "type": "object"
+}

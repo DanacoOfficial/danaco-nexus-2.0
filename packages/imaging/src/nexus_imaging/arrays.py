@@ -1,0 +1,43 @@
+"""Konwersje między obrazami Pillow a tablicami OpenCV (BGR ``uint8``)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import cv2
+import numpy as np
+from numpy.typing import NDArray
+from PIL import Image
+
+Bgr = NDArray[Any]
+Array = NDArray[Any]
+
+
+def pil_to_bgr(image: Image.Image) -> Bgr:
+    """Konwersja obrazu Pillow do BGR ``uint8``."""
+    rgb = np.asarray(image.convert("RGB"))
+    return cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+
+
+def bgr_to_rgb(image: Bgr) -> Bgr:
+    """Konwersja BGR do RGB."""
+    return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+
+def bgr_to_pil(image: Bgr) -> Image.Image:
+    """Tablica BGR albo skali szarości jako obraz Pillow."""
+    if image.ndim == 2:
+        return Image.fromarray(image)
+    return Image.fromarray(bgr_to_rgb(image))
+
+
+ANALYSIS_SIDE = 1600
+
+
+def downscale(image: Bgr, side: int = ANALYSIS_SIDE) -> Bgr:
+    """Zmniejsza obraz tak, by dłuższy bok miał co najwyżej ``side`` px."""
+    height, width = image.shape[:2]
+    scale = min(1.0, side / max(height, width))
+    if scale >= 1.0:
+        return image
+    return cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)

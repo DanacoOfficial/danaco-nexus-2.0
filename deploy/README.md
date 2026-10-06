@@ -10,6 +10,10 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `systemd/` | jednostki procesów modułu builder (API, hosting, proces roboczy) dla produkcji i staging | builder.01 | tak |
+| `video/` | szablony wdrożenia modułu video | krok video.01 | tak |
+| `audio/` | szablony wdrożenia modułu audio | krok audio.01 | tak |
+| `studio/` | szablony wdrożenia procesu `studio-api` | krok studio.01 | tak |
 
 
 ## Sprzątanie
