@@ -22,7 +22,7 @@ BUILD_TIMEOUT_S = 3600
 
 
 def _tree_state(context: Context) -> set[str]:
-    result = run_command(["git", "status", "--porcelain"], context.directory, limit_s=60)
+    result = run_command(["git", "status", "--porcelain", "--", "."], context.directory, limit_s=60)
     return {line for line in result.output.splitlines() if line.strip()}
 
 

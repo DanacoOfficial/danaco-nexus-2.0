@@ -76,7 +76,9 @@ def merge_base(directory: Path, base: str) -> str | None:
 def pull_request_code_lines(directory: Path, base_commit: str) -> int:
     """Zmienione linie kodu (dodane i usunięte) od `base_commit`, bez testów, plików generowanych i plików szablonu."""
     result = run_command(
-        ["git", "diff", "--numstat", "-z", base_commit, "HEAD"], directory, limit_s=60
+        ["git", "diff", "--relative", "--numstat", "-z", base_commit, "HEAD"],
+        directory,
+        limit_s=60,
     )
     if not result.ok:
         raise BladUzycia(f"git diff nie powiodło się: {result.output.strip()}")

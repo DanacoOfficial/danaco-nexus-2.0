@@ -47,6 +47,8 @@ def secrets(context: Context) -> Outcome:
     command += ["--report-path", str(report)]
     if (context.directory / ".gitleaks.toml").is_file():
         command += ["--config", ".gitleaks.toml"]
+    # W repozytorium wspólnym składnik to podkatalog: historia tylko jego plików
+    command += ["--log-opts", "--full-history --all -- ."]
     result = run_command([*command, "."], context.directory)
     findings = 0
     if report.is_file():

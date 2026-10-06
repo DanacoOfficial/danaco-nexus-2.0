@@ -37,8 +37,9 @@ def _base_notes(context: Context) -> set[str] | None:
         )
         if not added.ok:
             return None
+        prefix = run_command(["git", "rev-parse", "--show-prefix"], context.directory, limit_s=30)
         try:
-            return set(_notes(context, tree))
+            return set(_notes(context, tree / prefix.output.strip()))
         except BladUzycia:
             return set()
         finally:

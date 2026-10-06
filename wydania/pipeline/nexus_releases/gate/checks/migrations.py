@@ -174,7 +174,17 @@ def _changed_in_pull_request(context: Context) -> set[str] | None:
     if base_commit is None:
         return None
     result = run_command(
-        ["git", "diff", "--name-only", "--diff-filter=AMR", base_commit, "HEAD", "--", DIRECTORY],
+        [
+            "git",
+            "diff",
+            "--relative",
+            "--name-only",
+            "--diff-filter=AMR",
+            base_commit,
+            "HEAD",
+            "--",
+            DIRECTORY,
+        ],
         context.directory,
         limit_s=60,
     )

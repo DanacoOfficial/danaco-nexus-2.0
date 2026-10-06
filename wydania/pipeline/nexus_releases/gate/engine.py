@@ -58,7 +58,7 @@ def _order(numbers: Collection[int] | None) -> list[Check]:
 
 
 def _require_clean_tree(directory: Path) -> None:
-    state = run_command(["git", "status", "--porcelain"], directory, limit_s=60)
+    state = run_command(["git", "status", "--porcelain", "--", "."], directory, limit_s=60)
     if state.code != 0:
         raise BladWydania(f"{directory} nie jest repozytorium git.")
     if state.output.strip():
