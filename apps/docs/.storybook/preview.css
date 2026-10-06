@@ -35,3 +35,20 @@ body {
   max-inline-size: 100%;
   overflow-x: auto;
 }
+
+/* Szerokie bloki (diagramy ASCII, kod) przewijają się w swoim polu, a nie poszerzają strony na wąskim ekranie. */
+.sbdocs.sbdocs-content {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.sbdocs-content :is(.docblock-source, .docblock-source pre, pre) {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+/* Długie nazwy w kodzie śródtekstowym łamią się zamiast poszerzać stronę. */
+.sbdocs-content :not(pre) > code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
