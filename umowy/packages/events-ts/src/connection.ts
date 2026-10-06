@@ -1,0 +1,24 @@
+import { Valkey } from "iovalkey";
+import type { EventBusSettings } from "./config.js";
+
+export const DEFAULT_COMMAND_TIMEOUT_MS = 15_000;
+const RETRY_STEP_MS = 200;
+const RETRY_MAX_MS = 2_000;
+
+/** Klient Valkey przez gniazdo uniksowe.
+ *
+ * Polecenia przy zerwanym połączeniu kończą się błędem po pierwszej próbie ponowienia, a
+ * wysłane bez odpowiedzi nie są ponawiane automatycznie: o ponowieniu decyduje przekaźnik
+ * albo konsument. Limit czasu polecenia musi być dłuższy niż `BLOCK` odczytu grupy.
+ */
+export function connect(settings: EventBusSettings, commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS): Valkey {
+  return new Valkey({
+    path: settings.valkeySocket,
+    ...(settings.valkeyUsername === null ? {} : { username: settings.valkeyUsername }),
+    ...(settings.valkeyPassword === null ? {} : { password: settings.valkeyPassword }),
+    commandTimeout: commandTimeoutMs,
+    maxRetriesPerRequest: 1,
+    autoResendUnfulfilledCommands: false,
+    retryStrategy: (attempt) => Math.min(attempt * RETRY_STEP_MS, RETRY_MAX_MS),
+  });
+}

@@ -1,0 +1,26 @@
+import type { QueryResult, SqlExecutor } from "./sql.js";
+
+export type AfterCommit = () => Promise<void>;
+
+/**
+ * Transakcja bazy składnika przekazywana handlerowi konsumenta: skutek i znacznik
+ * `processed_events` zatwierdzają się razem. Wywołania z `afterCommit` (np. potwierdzenie
+ * usunięcia) działają po `COMMIT`, a przed `XACK`.
+ */
+export class Transaction implements SqlExecutor {
+  private readonly callbacks: AfterCommit[] = [];
+
+  constructor(private readonly executor: SqlExecutor) {}
+
+  query(text: string, values?: unknown[]): Promise<QueryResult> {
+    return this.executor.query(text, values);
+  }
+
+  afterCommit(callback: AfterCommit): void {
+    this.callbacks.push(callback);
+  }
+
+  async runAfterCommit(): Promise<void> {
+    for (const callback of this.callbacks) await callback();
+  }
+}

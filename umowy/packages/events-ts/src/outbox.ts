@@ -1,0 +1,33 @@
+import { type Envelope } from "./envelope.js";
+import { defaultRegistry, type EventRegistry } from "./registry.js";
+import { OUTBOX_CHANNEL, SCHEMA, checkSchema, type SqlExecutor } from "./sql.js";
+import { streamName } from "./streams.js";
+
+/** Zapis zdarzenia w transakcji składnika (`event_outbox`) i budzenie przekaźnika. */
+export class Outbox {
+  private readonly insertSql: string;
+
+  constructor(
+    private readonly environment: string,
+    private readonly registry: EventRegistry = defaultRegistry(),
+    schema: string = SCHEMA,
+  ) {
+    this.insertSql = `INSERT INTO ${checkSchema(schema)}.event_outbox (id, stream, envelope)
+      VALUES ($1, $2, $3::jsonb) ON CONFLICT (id) DO NOTHING`;
+  }
+
+  streamFor(eventType: string): string {
+    return streamName(this.environment, this.registry.eventType(eventType).owner);
+  }
+
+  /**
+   * Dopisuje wiersz w transakcji klienta; `pg_notify` budzi przekaźnik po `COMMIT`.
+   *
+   * Ponowne dodanie koperty o tym samym `id` jest pomijane, więc powtórzenie operacji
+   * składnika nie podwaja zdarzenia.
+   */
+  async add(tx: SqlExecutor, envelope: Envelope): Promise<void> {
+    await tx.query(this.insertSql, [envelope["id"], this.streamFor(envelope.type), JSON.stringify(envelope)]);
+    await tx.query("SELECT pg_notify($1, '')", [OUTBOX_CHANNEL]);
+  }
+}

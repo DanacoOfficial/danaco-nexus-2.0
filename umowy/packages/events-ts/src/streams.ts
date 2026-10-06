@@ -1,0 +1,40 @@
+/**
+ * Nazwy strumieni, strumieni martwych wpisów i kluczy deduplikacji z prefiksem środowiska.
+ *
+ * Produkcja nie ma prefiksu; `test` i `przedsionek` mają `test:` i `staging:` (zgodnie z ACL
+ * instancji szyny), więc kod składnika jest we wszystkich środowiskach taki sam.
+ */
+export const KEY_PREFIXES: Readonly<Record<string, string>> = {
+  produkcja: "",
+  test: "test:",
+  przedsionek: "staging:",
+};
+export const STREAM_ROOT = "nexus:events:";
+export const DEAD_ROOT = "nexus:events:dead:";
+export const DEDUP_ROOT = "nexus:dedup:";
+export const RETENTION_SECONDS = 7 * 24 * 3600;
+export const DEDUP_TTL_SECONDS = 8 * 24 * 3600;
+
+export class UnknownEnvironmentError extends Error {}
+
+export function keyPrefix(environment: string): string {
+  const prefix = KEY_PREFIXES[environment];
+  if (prefix === undefined || !Object.hasOwn(KEY_PREFIXES, environment)) {
+    throw new UnknownEnvironmentError(
+      `nieznane środowisko: '${environment}'; dozwolone: ${Object.keys(KEY_PREFIXES).join(", ")}`,
+    );
+  }
+  return prefix;
+}
+
+export function streamName(environment: string, owner: string): string {
+  return `${keyPrefix(environment)}${STREAM_ROOT}${owner}`;
+}
+
+export function deadStreamName(environment: string, group: string): string {
+  return `${keyPrefix(environment)}${DEAD_ROOT}${group}`;
+}
+
+export function dedupKey(environment: string, group: string, eventId: string): string {
+  return `${keyPrefix(environment)}${DEDUP_ROOT}${group}:${eventId}`;
+}
