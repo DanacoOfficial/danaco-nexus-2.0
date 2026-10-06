@@ -29,7 +29,8 @@ function legalTexts() {
   ]);
 }
 
-const texts = [...collectStrings(readJson(productsPath)).filter(({ path }) => isCustomerText(path)), ...legalTexts()];
+const problemHelpPath = join(dirname(productsPath), "problem-help.json");
+const texts = [...collectStrings(readJson(productsPath)), ...collectStrings(readJson(problemHelpPath), "problem-help")].filter(({ path }) => isCustomerText(path)).concat(legalTexts());
 const remarks = [];
 
 for (const { path, text } of texts) {

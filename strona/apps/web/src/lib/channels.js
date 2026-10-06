@@ -3,18 +3,30 @@ import sitemap from "../data/sitemap.json" with { type: "json" };
 import { SITE_URL, urls } from "./stage.js";
 import { absoluteUrl } from "./urls.js";
 import { freeApps } from "./products.js";
+import { allItems, helpCategories, isIndexable } from "./content.js";
+import { problemTypes } from "./problems.js";
 
 const escapeXml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Strony mapy witryny: strony stałe z sitemap.json i strony aplikacji z produkty.json. */
-export const sitemapEntries = () => [
-  ...sitemap.pages,
-  ...freeApps.map((app) => ({ path: `/aplikacje/${app.id}`, priority: "0.8", changeFrequency: "monthly" })),
+const dynamicPages = () => [
+  ...freeApps.map((app) => ({ path: `/aplikacje/${app.id}`, priority: "0.8", changeFrequency: "monthly", previous: [] })),
+  ...helpCategories().map((category) => ({ path: category.path, priority: "0.7", changeFrequency: "weekly", previous: [] })),
+  ...allItems().map((entry) => ({ path: entry.path, priority: "0.7", changeFrequency: "monthly", lastmod: entry.updatedAt, previous: entry.formerUrls, sitemap: isIndexable(entry) })),
+  ...problemTypes().map((problem) => ({ path: problem.path, priority: "0.2", changeFrequency: "yearly", previous: [], sitemap: false })),
+];
+
+/** Strony mapy witryny: strony stałe z sitemap.json, strony aplikacji z products.json i strony treści; bez stron z noindex. */
+export const sitemapEntries = () => [...sitemap.pages, ...dynamicPages()].filter((page) => page.sitemap !== false);
+
+/** Adresy witryny i ich dawne odpowiedniki (wejście generatora przekierowań 301): także strony poza mapą witryny i kanały. */
+export const addressEntries = () => [
+  ...sitemap.pages.map((page) => ({ address: page.path, previous: sitemap.previousPaths[page.path] ?? [] })),
+  ...dynamicPages().map((page) => ({ address: page.path, previous: page.previous })),
 ];
 
 export function sitemapXml() {
   const rows = sitemapEntries().map(
-    (page) => `<url><loc>${escapeXml(absoluteUrl(page.path))}</loc><changefreq>${page.changeFrequency}</changefreq><priority>${page.priority}</priority></url>`,
+    (page) => `<url><loc>${escapeXml(absoluteUrl(page.path))}</loc><changefreq>${page.changeFrequency}</changefreq><priority>${page.priority}</priority>${page.lastmod ? `<lastmod>${escapeXml(page.lastmod)}</lastmod>` : ""}</url>`,
   );
   return ['<?xml version="1.0" encoding="utf-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...rows, "</urlset>", ""].join("\n");
 }

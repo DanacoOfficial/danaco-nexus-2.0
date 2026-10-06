@@ -57,3 +57,39 @@ export const softwareApplication = ({ entry, path }) => ({
 
 /** Graf JSON-LD strony: spółka i serwis zawsze, do tego elementy strony. */
 export const graph = (items = []) => ({ "@context": "https://schema.org", "@graph": [organization(), webSite(), ...items] });
+
+const META_DESCRIPTION_MAX = 160;
+
+/** Opis do meta description: najwyżej 160 znaków, cięty na granicy słowa. */
+export function metaDescription(text) {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= META_DESCRIPTION_MAX) return clean;
+  const cut = clean.slice(0, META_DESCRIPTION_MAX - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.\u2013\u2014-]+$/, "")}…`;
+}
+
+const ARTICLE_TYPES = { pomoc: "TechArticle", wiedza: "Article", blog: "BlogPosting", strona: "WebPage" };
+
+/** Graf strony pozycji treści: typ według rodzaju (architektura witryny, rozdz. 5.3). */
+export const contentItem = (entry) => ({
+  "@type": ARTICLE_TYPES[entry.kind],
+  "@id": `${absoluteUrl(entry.path)}#content`,
+  headline: entry.title,
+  description: entry.excerpt,
+  url: absoluteUrl(entry.path),
+  inLanguage: site.language,
+  mainEntityOfPage: absoluteUrl(entry.path),
+  publisher: { "@id": ORGANIZATION_ID },
+  ...(entry.kind === "strona" ? {} : { datePublished: entry.publishedAt, dateModified: entry.updatedAt }),
+  ...(entry.author ? { author: { "@type": "Person", name: entry.author } } : {}),
+  ...(entry.tags.length ? { keywords: entry.tags.join(", ") } : {}),
+});
+
+/** Strona listy: CollectionPage albo Blog, z odsyłaczami do pozycji. */
+export const collectionPage = ({ type = "CollectionPage", name, path, items }) => ({
+  "@type": type,
+  name,
+  url: absoluteUrl(path),
+  inLanguage: site.language,
+  hasPart: items.map((entry) => ({ "@type": ARTICLE_TYPES[entry.kind], headline: entry.title, url: absoluteUrl(entry.path) })),
+});

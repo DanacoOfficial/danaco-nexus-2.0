@@ -13,6 +13,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `base.css` | podstawy, typografia, przyciski | witryna.02 | tak |
 | `shell.css` | nawigacja i stopka | witryna.02 | tak |
 | `pages.css` | sekcje stron | witryna.02 | tak |
+| `content.css` | strony treści: proza, listy, wyszukiwarka | witryna.09 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

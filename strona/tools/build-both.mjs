@@ -14,11 +14,10 @@ function buildStage(stage) {
 /** Adresy witryny i ich dawne odpowiedniki: wejście generatora przekierowań 301 (jedna mapa 301 w migracji). */
 async function writeSiteUrls() {
   process.env.SITE_STAGE = "production";
-  const { sitemapEntries } = await import("../apps/web/src/lib/channels.js");
-  const { default: sitemap } = await import("../apps/web/src/data/sitemap.json", { with: { type: "json" } });
-  const addresses = sitemapEntries().map((page) => ({ address: page.path, previous: sitemap.previousPaths[page.path] ?? [] }));
+  process.chdir(webDirectory);
+  const { addressEntries } = await import("../apps/web/src/lib/channels.js");
   mkdirSync(join(webDirectory, "dist"), { recursive: true });
-  writeFileSync(join(webDirectory, "dist", "site-urls.json"), `${JSON.stringify({ addresses }, null, 2)}\n`);
+  writeFileSync(join(webDirectory, "dist", "site-urls.json"), `${JSON.stringify({ addresses: addressEntries() }, null, 2)}\n`);
 }
 
 for (const stage of STAGES) buildStage(stage);

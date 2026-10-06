@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { FOOTER, SITE_URLS, createWorkspace, page, products, runCheck, seller } from "./workspace.mjs";
+import { FOOTER, SITE_URLS, createWorkspace, page, products, runCheck, seller, sitemapFiles } from "./workspace.mjs";
 
 const created = [];
 afterEach(() => created.splice(0).forEach((workspace) => workspace.remove()));
@@ -60,7 +60,7 @@ describe("cta-parameters", () => {
 
 describe("addresses-covered", () => {
   const siteUrls = (value) => ({ "apps/web/dist/site-urls.json": value });
-  const pages = { "kontakt.html": page(), "nexus-home.html": page(), "aplikacje.html": page(), "pobierz.html": page(), "prywatnosc.html": page(), "regulamin.html": page(), "cookies.html": page() };
+  const pages = sitemapFiles();
   it("przepuszcza pełną mapę adresów", () => assert.equal(runCheck("addresses.mjs", workspace({ production: pages, extra: siteUrls(SITE_URLS) })).code, 0));
   it("odrzuca brak pliku site-urls.json", () => assert.equal(runCheck("addresses.mjs", workspace({ production: pages })).code, 1));
   it("odrzuca duplikat dawnego adresu", () => {

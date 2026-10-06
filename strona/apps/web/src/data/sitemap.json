@@ -1,35 +1,202 @@
 {
   "navigation": [
-    { "key": "apps", "label": "Aplikacje", "path": "/aplikacje" },
-    { "key": "home", "label": "Nexus Home", "path": "/nexus-home" },
-    { "key": "download", "label": "Pobierz", "path": "/pobierz" },
-    { "key": "contact", "label": "Kontakt", "path": "/kontakt" }
+    {
+      "key": "apps",
+      "label": "Aplikacje",
+      "path": "/aplikacje"
+    },
+    {
+      "key": "home",
+      "label": "Nexus Home",
+      "path": "/nexus-home"
+    },
+    {
+      "key": "help",
+      "label": "Pomoc",
+      "path": "/pomoc"
+    },
+    {
+      "key": "download",
+      "label": "Pobierz",
+      "path": "/pobierz"
+    },
+    {
+      "key": "contact",
+      "label": "Kontakt",
+      "path": "/kontakt"
+    }
   ],
   "footer": [
-    { "title": "Konto", "links": [{ "label": "Nexus Home", "path": "/nexus-home" }] },
-    { "title": "Aplikacje", "links": [{ "label": "Wszystkie aplikacje", "path": "/aplikacje" }, { "label": "Pobierz", "path": "/pobierz" }] },
-    { "title": "Pomoc", "links": [{ "label": "Kontakt", "path": "/kontakt" }] }
+    {
+      "title": "Konto",
+      "links": [
+        {
+          "label": "Nexus Home",
+          "path": "/nexus-home"
+        }
+      ]
+    },
+    {
+      "title": "Aplikacje",
+      "links": [
+        {
+          "label": "Wszystkie aplikacje",
+          "path": "/aplikacje"
+        },
+        {
+          "label": "Pobierz",
+          "path": "/pobierz"
+        }
+      ]
+    },
+    {
+      "title": "Pomoc",
+      "links": [
+        {
+          "label": "Pomoc",
+          "path": "/pomoc"
+        },
+        {
+          "label": "Centrum wiedzy",
+          "path": "/wiedza"
+        },
+        {
+          "label": "Blog",
+          "path": "/blog"
+        },
+        {
+          "label": "Kontakt",
+          "path": "/kontakt"
+        }
+      ]
+    }
   ],
   "pages": [
-    { "path": "/", "priority": "1.0", "changeFrequency": "weekly" },
-    { "path": "/nexus-home", "priority": "0.9", "changeFrequency": "weekly" },
-    { "path": "/aplikacje", "priority": "0.9", "changeFrequency": "weekly" },
-    { "path": "/pobierz", "priority": "0.8", "changeFrequency": "weekly" },
-    { "path": "/kontakt", "priority": "0.5", "changeFrequency": "monthly" },
-    { "path": "/prywatnosc", "priority": "0.3", "changeFrequency": "yearly" },
-    { "path": "/regulamin", "priority": "0.3", "changeFrequency": "yearly" },
-    { "path": "/cookies", "priority": "0.3", "changeFrequency": "yearly" }
+    {
+      "path": "/",
+      "priority": "1.0",
+      "changeFrequency": "weekly"
+    },
+    {
+      "path": "/nexus-home",
+      "priority": "0.9",
+      "changeFrequency": "weekly"
+    },
+    {
+      "path": "/aplikacje",
+      "priority": "0.9",
+      "changeFrequency": "weekly"
+    },
+    {
+      "path": "/pobierz",
+      "priority": "0.8",
+      "changeFrequency": "weekly"
+    },
+    {
+      "path": "/pomoc",
+      "priority": "0.8",
+      "changeFrequency": "weekly"
+    },
+    {
+      "path": "/pomoc/szukaj",
+      "priority": "0.3",
+      "changeFrequency": "monthly",
+      "sitemap": false
+    },
+    {
+      "path": "/wiedza",
+      "priority": "0.8",
+      "changeFrequency": "weekly"
+    },
+    {
+      "path": "/blog",
+      "priority": "0.8",
+      "changeFrequency": "daily"
+    },
+    {
+      "path": "/blog/atom.xml",
+      "priority": "0.3",
+      "changeFrequency": "daily",
+      "sitemap": false
+    },
+    {
+      "path": "/blog/rss.xml",
+      "priority": "0.3",
+      "changeFrequency": "daily",
+      "sitemap": false
+    },
+    {
+      "path": "/kontakt",
+      "priority": "0.5",
+      "changeFrequency": "monthly"
+    },
+    {
+      "path": "/prywatnosc",
+      "priority": "0.3",
+      "changeFrequency": "yearly"
+    },
+    {
+      "path": "/regulamin",
+      "priority": "0.3",
+      "changeFrequency": "yearly"
+    },
+    {
+      "path": "/cookies",
+      "priority": "0.3",
+      "changeFrequency": "yearly"
+    }
   ],
   "legal": [
-    { "document": "privacy", "label": "Polityka prywatności", "path": "/prywatnosc" },
-    { "document": "terms", "label": "Regulamin", "path": "/regulamin" },
-    { "document": "cookies", "label": "Cookies", "path": "/cookies" }
+    {
+      "document": "privacy",
+      "label": "Polityka prywatności",
+      "path": "/prywatnosc"
+    },
+    {
+      "document": "terms",
+      "label": "Regulamin",
+      "path": "/regulamin"
+    },
+    {
+      "document": "cookies",
+      "label": "Cookies",
+      "path": "/cookies"
+    }
   ],
   "previousPaths": {
-    "/": ["/portal", "/start"],
-    "/kontakt": ["/portal/kontakt"],
-    "/prywatnosc": ["/portal/prywatnosc"],
-    "/regulamin": ["/portal/regulamin"],
-    "/cookies": ["/portal/cookies"]
+    "/": [
+      "/portal",
+      "/start"
+    ],
+    "/kontakt": [
+      "/portal/kontakt"
+    ],
+    "/prywatnosc": [
+      "/portal/prywatnosc"
+    ],
+    "/regulamin": [
+      "/portal/regulamin"
+    ],
+    "/cookies": [
+      "/portal/cookies"
+    ],
+    "/pomoc": [
+      "/portal/dokumentacja"
+    ],
+    "/pomoc/szukaj": [
+      "/portal/szukaj"
+    ],
+    "/wiedza": [
+      "/portal/wiedza"
+    ],
+    "/blog": [
+      "/portal/blog"
+    ],
+    "/blog/atom.xml": [
+      "/portal/atom.xml"
+    ],
+    "/blog/rss.xml": [
+      "/portal/rss.xml"
+    ]
   }
 }

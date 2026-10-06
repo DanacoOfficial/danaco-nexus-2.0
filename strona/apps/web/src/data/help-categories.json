@@ -1,0 +1,48 @@
+{
+ "extra": [
+  {
+   "id": "konto",
+   "name": "Konto"
+  },
+  {
+   "id": "platnosci",
+   "name": "Płatności"
+  },
+  {
+   "id": "ai",
+   "name": "Nexus AI"
+  },
+  {
+   "id": "agent",
+   "name": "Agent Nexus"
+  },
+  {
+   "id": "memory",
+   "name": "Nexus Memory"
+  },
+  {
+   "id": "workspace",
+   "name": "Nexus Workspace"
+  },
+  {
+   "id": "builder",
+   "name": "Nexus Builder"
+  },
+  {
+   "id": "studio",
+   "name": "Nexus Studio"
+  },
+  {
+   "id": "video",
+   "name": "Nexus Video"
+  },
+  {
+   "id": "audio",
+   "name": "Nexus Audio"
+  },
+  {
+   "id": "agents",
+   "name": "Nexus Agents"
+  }
+ ]
+}

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const repository = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const DATA_FILES = ["products.json", "products.schema.json", "sitemap.json", "seller.json", "urls.production.json", "urls.staging.json"];
+const DATA_FILES = ["products.json", "products.schema.json", "sitemap.json", "seller.json", "urls.production.json", "urls.staging.json", "problem-help.json"];
 
 const readData = (name) => JSON.parse(readFileSync(join(repository, "apps/web/src/data", name), "utf8"));
 
@@ -49,4 +49,11 @@ export function runCheck(script, workspace, args = [], env = {}) {
   return { code: result.status, output: `${result.stdout}${result.stderr}` };
 }
 
-export const SITE_URLS = { addresses: [{ address: "/", previous: ["/portal", "/start"] }, { address: "/kontakt", previous: ["/portal/kontakt"] }, { address: "/nexus-home", previous: [] }, { address: "/aplikacje", previous: [] }, { address: "/pobierz", previous: [] }, { address: "/prywatnosc", previous: ["/portal/prywatnosc"] }, { address: "/regulamin", previous: ["/portal/regulamin"] }, { address: "/cookies", previous: ["/portal/cookies"] }] };
+const sitemap = readData("sitemap.json");
+
+/** site-urls.json zgodny z mapą witryny: każda strona stała z jej dawnymi adresami. */
+export const SITE_URLS = { addresses: sitemap.pages.map((entry) => ({ address: entry.path, previous: sitemap.previousPaths[entry.path] ?? [] })) };
+
+/** Pliki wariantu dla wszystkich stron stałych z mapy witryny (kanały jako pliki XML). */
+export const sitemapFiles = (content = page()) =>
+  Object.fromEntries(sitemap.pages.filter((entry) => entry.path !== "/").map((entry) => [/\.[a-z0-9]+$/.test(entry.path) ? entry.path.slice(1) : `${entry.path.slice(1)}.html`, /\.[a-z0-9]+$/.test(entry.path) ? "<feed/>" : content]));

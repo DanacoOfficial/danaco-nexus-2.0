@@ -1,0 +1,85 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parse } from "node-html-parser";
+import { distDirectory, finish, inputsDirectory, readJson } from "./shared.mjs";
+
+const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+const IRI = /^(https?:\/\/[^\s]+|urn:[^\s]+)$/;
+
+const text = (node, tag) => node.querySelector(tag)?.text.trim() ?? "";
+const children = (node, tag) => node.childNodes.filter((child) => child.rawTagName === tag);
+
+/** Wymagane elementy kanału Atom (RFC 4287, rozdz. 4.1) i wpisów (4.1.2). */
+function atomErrors(xml) {
+  const errors = [];
+  const feed = parse(xml, { lowerCaseTagName: false }).querySelector("feed");
+  if (!feed) return ["brak elementu feed"];
+  if (!/xmlns="http:\/\/www.w3.org\/2005\/Atom"/.test(xml)) errors.push("brak przestrzeni nazw Atom");
+  for (const tag of ["id", "title", "updated"]) if (!text(feed, `> ${tag}`) && !children(feed, tag).length) errors.push(`kanał bez elementu ${tag}`);
+  const entries = children(feed, "entry");
+  const feedAuthor = children(feed, "author").length > 0;
+  if (!children(feed, "link").some((link) => link.getAttribute("rel") === "self")) errors.push("kanał bez odsyłacza rel=self");
+  const ids = new Set();
+  let newest = "";
+  for (const entry of entries) {
+    const id = children(entry, "id")[0]?.text.trim() ?? "";
+    const label = id || children(entry, "title")[0]?.text || "wpis";
+    if (!IRI.test(id)) errors.push(`${label}: id nie jest adresem bezwzględnym`);
+    if (ids.has(id)) errors.push(`${label}: powtórzony id`);
+    ids.add(id);
+    if (!children(entry, "title")[0]?.text.trim()) errors.push(`${label}: brak title`);
+    const updated = children(entry, "updated")[0]?.text.trim() ?? "";
+    if (!RFC3339.test(updated)) errors.push(`${label}: updated nie jest datą RFC 3339`);
+    if (updated > newest) newest = updated;
+    if (!children(entry, "link").some((link) => link.getAttribute("rel") === "alternate")) errors.push(`${label}: brak odsyłacza rel=alternate`);
+    if (!feedAuthor && children(entry, "author").length === 0) errors.push(`${label}: brak autora w kanale i we wpisie`);
+  }
+  const feedUpdated = children(feed, "updated")[0]?.text.trim() ?? "";
+  if (!RFC3339.test(feedUpdated)) errors.push("updated kanału nie jest datą RFC 3339");
+  else if (feedUpdated < newest) errors.push("updated kanału jest wcześniejsze niż najnowszy wpis");
+  return errors;
+}
+
+/** Wymagane elementy kanału RSS 2.0: channel z title, link, description; item z guid. */
+function rssErrors(xml) {
+  const channel = parse(xml, { lowerCaseTagName: false }).querySelector("rss > channel");
+  if (!channel) return ["brak elementu channel"];
+  const errors = ["title", "link", "description"].filter((tag) => children(channel, tag).length === 0).map((tag) => `kanał bez elementu ${tag}`);
+  const guids = new Set();
+  for (const item of children(channel, "item")) {
+    const guid = children(item, "guid")[0]?.text.trim() ?? "";
+    if (!guid) errors.push("pozycja bez guid");
+    if (guids.has(guid)) errors.push(`powtórzony guid ${guid}`);
+    guids.add(guid);
+  }
+  return errors;
+}
+
+const wellFormed = (path) => {
+  const result = spawnSync("xmllint", ["--noout", path], { encoding: "utf8" });
+  return result.status === 0 ? [] : [`xmllint: ${result.stderr.trim().split("\n")[0]}`];
+};
+
+const dist = distDirectory();
+const errors = [];
+const atomPath = join(dist, "blog/atom.xml");
+const rssPath = join(dist, "blog/rss.xml");
+for (const path of [atomPath, rssPath]) if (!existsSync(path)) errors.push(`brak pliku ${path.replace(`${dist}/`, "")}`);
+if (!errors.length) {
+  errors.push(...wellFormed(atomPath).map((error) => `atom.xml: ${error}`), ...wellFormed(rssPath).map((error) => `rss.xml: ${error}`));
+  if (!errors.length) {
+    const atom = readFileSync(atomPath, "utf8");
+    const rss = readFileSync(rssPath, "utf8");
+    errors.push(...atomErrors(atom).map((error) => `atom.xml: ${error}`), ...rssErrors(rss).map((error) => `rss.xml: ${error}`));
+    const contentPath = join(inputsDirectory, "content.json");
+    if (existsSync(contentPath)) {
+      const blog = readJson(contentPath).items.filter((item) => item.kind === "blog");
+      const atomIds = [...atom.matchAll(/<entry>[\s\S]*?<id>([^<]+)<\/id>/g)].map((match) => match[1]);
+      if (atomIds.length !== Math.min(blog.length, 50)) errors.push(`atom.xml: wpisów ${atomIds.length}, a pozycji bloga ${blog.length}`);
+      const rssIds = [...rss.matchAll(/<guid[^>]*>([^<]+)<\/guid>/g)].map((match) => match[1]);
+      if (atomIds.join("|") !== rssIds.join("|")) errors.push("atom.xml i rss.xml mają różne identyfikatory wpisów");
+    }
+  }
+}
+finish("feeds-valid", errors, "Atom i RSS bloga poprawne, te same identyfikatory wpisów w obu kanałach");
