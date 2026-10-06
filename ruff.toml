@@ -1,0 +1,17 @@
+# Reguły rozmiaru kodu Pythona (zał. A.13): złożoność do 10, funkcja do 50 instrukcji; plik zarządzany szkieletem.
+line-length = 100
+target-version = "py312"
+src = ["apps/api/src", "apps/api/tests", "tests"]
+
+[lint]
+extend-select = ["C901", "PLR0915", "I", "S"]
+
+[lint.per-file-ignores]
+"apps/api/tests/*" = ["S101", "S603", "S607"]
+"tests/*" = ["S101"]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.pylint]
+max-statements = 50

@@ -439,10 +439,13 @@ wheels = [
 [[package]]
 name = "nexus-api-contracts"
 version = "1.0.0"
-source = { git = "https://github.com/DanacoGroup/nexus-platform?subdirectory=packages%2Fapi-contracts-python&rev=47722c0d4c466ed3a0df77b4923ec46cec866551#47722c0d4c466ed3a0df77b4923ec46cec866551" }
+source = { registry = "http://127.0.0.1:4874/simple/" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pyjwt", extra = ["crypto"] },
+]
+wheels = [
+    { url = "http://127.0.0.1:4874/simple/nexus-api-contracts/nexus_api_contracts-1.0.0-py3-none-any.whl", hash = "sha256:d06a3d2f6ba9625426c64296c1b856f9c0ecf1426f7e1d63f63cac658a0c6ed1" },
 ]
 
 [[package]]
@@ -492,8 +495,8 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.18" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", specifier = ">=0.28" },
-    { name = "nexus-api-contracts", git = "https://github.com/DanacoGroup/nexus-platform?subdirectory=packages%2Fapi-contracts-python&rev=47722c0d4c466ed3a0df77b4923ec46cec866551" },
-    { name = "nexus-events", git = "https://github.com/DanacoGroup/nexus-platform?subdirectory=packages%2Fevents-python&rev=47722c0d4c466ed3a0df77b4923ec46cec866551" },
+    { name = "nexus-api-contracts", index = "http://127.0.0.1:4874/simple/" },
+    { name = "nexus-events", index = "http://127.0.0.1:4874/simple/" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0" },
     { name = "uvicorn", specifier = ">=0.34" },
@@ -502,7 +505,7 @@ requires-dist = [
 [[package]]
 name = "nexus-events"
 version = "1.0.0"
-source = { git = "https://github.com/DanacoGroup/nexus-platform?subdirectory=packages%2Fevents-python&rev=47722c0d4c466ed3a0df77b4923ec46cec866551#47722c0d4c466ed3a0df77b4923ec46cec866551" }
+source = { registry = "http://127.0.0.1:4874/simple/" }
 dependencies = [
     { name = "httpx" },
     { name = "nexus-api-contracts" },
@@ -510,6 +513,9 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "valkey" },
+]
+wheels = [
+    { url = "http://127.0.0.1:4874/simple/nexus-events/nexus_events-1.0.0-py3-none-any.whl", hash = "sha256:abafecc5954815b23357822548c33ba433cbfcf47b9cf8423c9e27ff885a4e8f" },
 ]
 
 [[package]]
