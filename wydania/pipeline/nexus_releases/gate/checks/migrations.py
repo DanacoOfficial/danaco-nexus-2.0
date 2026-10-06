@@ -6,9 +6,12 @@ import ast
 import re
 from pathlib import Path
 
+from ...repository.size import merge_base
 from ..context import Context
 from ..registry import check
 from ..result import Outcome
+from ..run import run_command
+from .code_size import _base
 
 DIRECTORY = "migrations"
 PHASES = ("expand", "contract", "data")
@@ -165,10 +168,27 @@ def _file_notes(context: Context, file: Path) -> list[str]:
     return [f"{path}: {note}" for note in notes]
 
 
+def _changed_in_pull_request(context: Context) -> set[str] | None:
+    """Ścieżki migracji dodanych lub zmienionych w PR; `None`, gdy bazy nie ma w klonie."""
+    base_commit = merge_base(context.directory, _base())
+    if base_commit is None:
+        return None
+    result = run_command(
+        ["git", "diff", "--name-only", "--diff-filter=AMR", base_commit, "HEAD", "--", DIRECTORY],
+        context.directory,
+        limit_s=60,
+    )
+    return set(result.output.split()) if result.ok else None
+
+
 @check(20, "Migracje wstecznie zgodne", kinds={"service"})
 def migrations(context: Context) -> Outcome:
     files = [p for p in context.tracked(f"{DIRECTORY}/*") if p.suffix in (".sql", ".py")]
     files = [p for p in files if p.name != "__init__.py"]
+    # W PR sprawdzane są migracje tego PR; migracje już na main zostały sprawdzone przy ich scaleniu.
+    changed = _changed_in_pull_request(context) if context.event == "pr" else None
+    if changed is not None:
+        files = [p for p in files if context.relative(p) in changed]
     if not files:
         return Outcome.skipped("brak migracji")
     notes = [note for file in files for note in _file_notes(context, file)]

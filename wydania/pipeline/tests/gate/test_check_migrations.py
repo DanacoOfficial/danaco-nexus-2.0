@@ -6,7 +6,7 @@ import pytest
 
 from nexus_releases.gate.checks.migrations import phase, statements
 
-from .conftest import check_notes, check_result
+from .conftest import check_notes, check_result, git
 
 
 def migration(content: str, header: str = "-- phase: expand") -> dict[str, str]:
@@ -198,3 +198,37 @@ def test_without_migrations_is_skipped(create_repository, run_checks) -> None:
 def test_helper_functions() -> None:
     assert phase("\n\n# phase: Expand\nx") == "expand"
     assert statements("a; -- b\n c ;") == ["A", "C"]
+
+
+def _pull_request(repo, files: dict[str, str]) -> None:
+    """Gałąź bazowa origin/main na stanie początkowym i commit PR z podanymi plikami."""
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    for name, content in files.items():
+        (repo / name).write_text(content, encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "zmiana PR")
+
+
+def test_pull_request_checks_only_its_own_migrations(create_repository, run_checks) -> None:
+    repo = create_repository(migration("UPDATE a SET b = 1;"))
+    _pull_request(
+        repo, {"migrations/0002_b.sql": "-- phase: expand\nCREATE TABLE b (id integer);\n"}
+    )
+    report = run_checks(repo, 20)
+    assert check_result(report, 20) == "green", check_notes(report, 20)
+
+
+def test_pull_request_with_non_additive_migration_is_red(create_repository, run_checks) -> None:
+    repo = create_repository(migration("CREATE TABLE a (id integer);"))
+    _pull_request(repo, {"migrations/0002_b.sql": "-- phase: expand\nDROP TABLE a;\n"})
+    report = run_checks(repo, 20)
+    assert check_result(report, 20) == "red"
+    assert "0002_b.sql" in check_notes(report, 20)
+
+
+def test_push_checks_all_migrations(create_repository, run_checks) -> None:
+    repo = create_repository(migration("UPDATE a SET b = 1;"))
+    _pull_request(
+        repo, {"migrations/0002_b.sql": "-- phase: expand\nCREATE TABLE b (id integer);\n"}
+    )
+    assert check_result(run_checks(repo, 20, event="push"), 20) == "red"
