@@ -11,12 +11,26 @@ from pathlib import Path
 
 TRYB_PLIKU = 0o600
 TRYB_KATALOGU = 0o700
-ZNAKI_ZABRONIONE = "$`\\"
+ZNAKI_ZABRONIONE = '$`\\"'
 ROZSZERZENIA_WIELOWIERSZOWE = (".pem", ".env", ".key")
 
 
 class BladSekretu(ValueError):
     """Wartość, miejsce albo uprawnienia nie pozwalają zapisać albo sprawdzić sekretu."""
+
+    exit_code = 2
+
+
+class SecretValueError(BladSekretu):
+    """Wartość niezgodna z filtrem znaków albo wzorcem manifestu składnika; nic nie zapisano."""
+
+    exit_code = 4
+
+
+class RestartPermissionError(BladSekretu):
+    """Sekret zapisano, ale konto nie ma prawa do restartu składnika."""
+
+    exit_code = 3
 
 
 def wielowierszowy(nazwa: str) -> bool:
@@ -24,21 +38,23 @@ def wielowierszowy(nazwa: str) -> bool:
 
 
 def sprawdz_wartosc(nazwa: str, wartosc: str) -> str:
-    """Wartość gotowa do zapisu; znaki `$`, `` ` `` i `\\` są odrzucane, bo powłoka i systemd
+    """Wartość gotowa do zapisu; znaki `$`, `` ` ``, `\\` i `"` są odrzucane, bo powłoka i systemd
     rozwijają je w plikach środowiska."""
     if wielowierszowy(nazwa):
         tresc = wartosc.rstrip("\n") + "\n"
     else:
         tresc = wartosc.removesuffix("\n")
         if "\n" in tresc or "\r" in tresc:
-            raise BladSekretu(f"{nazwa}: wartość musi mieć jeden wiersz")
+            raise SecretValueError(f"{nazwa}: wartość musi mieć jeden wiersz")
     if not tresc.strip():
-        raise BladSekretu(f"{nazwa}: wartość jest pusta")
+        raise SecretValueError(f"{nazwa}: wartość jest pusta")
     zabronione = sorted({znak for znak in tresc if znak in ZNAKI_ZABRONIONE})
     if zabronione:
-        raise BladSekretu(f"{nazwa}: wartość zawiera zabronione znaki {' '.join(zabronione)}")
+        raise SecretValueError(f"{nazwa}: wartość zawiera zabronione znaki {' '.join(zabronione)}")
     if any(znak != "\n" and ord(znak) < 32 for znak in tresc):
-        raise BladSekretu(f"{nazwa}: wartość zawiera znaki sterujące")
+        raise SecretValueError(f"{nazwa}: wartość zawiera znaki sterujące")
+    if not wielowierszowy(nazwa) and any(znak.isspace() for znak in tresc):
+        raise SecretValueError(f"{nazwa}: wartość zawiera spację")
     return tresc
 
 

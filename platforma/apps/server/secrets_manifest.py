@@ -29,6 +29,8 @@ WLASCICIELE_WYJATKI = {
 OKRES_VALKEY_DNI = 180
 OKRES_KLUCZA_USLUGI_DNI = 365
 OKRES_QDRANT_DNI = 90
+OKRES_STRIPE_DNI = 365
+NAZWY_STRIPE = frozenset({"stripe-secret-key", "stripe-webhook-secret"})
 _KLUCZ_USLUGI = re.compile(r"klucz(-[a-z]+)?-uslugi\.pem")
 POPRZEDNI = "-previous"
 OKRES_TOKENU_GITHUB_DNI = 90
@@ -125,6 +127,8 @@ def okres_rotacji(nazwa: str) -> int | None:
         return OKRES_KLUCZA_USLUGI_DNI
     if nazwa == "qdrant-token":
         return OKRES_QDRANT_DNI
+    if nazwa in NAZWY_STRIPE:
+        return OKRES_STRIPE_DNI
     return None
 
 

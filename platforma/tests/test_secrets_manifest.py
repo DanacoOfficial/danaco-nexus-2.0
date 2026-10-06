@@ -74,7 +74,9 @@ def test_znajdz_zwraca_none_dla_nazwy_spoza_manifestu() -> None:
         ("klucz-uslugi.pem", 365),
         ("klucz-operator-uslugi.pem", 365),
         ("qdrant-token", 90),
-        ("stripe-secret-key", None),
+        ("stripe-secret-key", 365),
+        ("stripe-webhook-secret", 365),
+        ("stripe-webhook-secret-previous", None),
     ],
 )
 def test_okres_rotacji(nazwa: str, okres: int | None) -> None:

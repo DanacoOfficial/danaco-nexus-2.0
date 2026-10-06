@@ -2,6 +2,7 @@
 
   zaloz  ID NAZWA [--srodowisko S] [--generuj]   nowy sekret; wartość ze standardowego wejścia
   rotuj  ID NAZWA [--srodowisko S] [--generuj]   nowa wartość istniejącego sekretu
+  usun   ID NAZWA-previous [--srodowisko S]      kończy okres nakładania: poprzedni = bieżący
   sprawdz [ID] [--srodowisko S]                  prawa, właściciel, wiek, obecność nazw, `.env`
   przygotuj-pipeline                             katalogi klucza podpisu i tokenów potoku (root)
   poswiadczenia ID [--srodowisko S]              wiersze LoadCredential= dla jednostek składnika
@@ -15,13 +16,20 @@ Wartość jest czytana z terminala bez echa (`getpass`) albo ze standardowego we
 trafia na ekran, do dziennika ani do argumentów procesu. `--generuj` zakłada klucz prywatny ES256
 klienta usługi i wypisuje wyłącznie klucz publiczny do rejestru klientów `nexus-identity`.
 
-Kody wyjścia: 0 — wykonano albo kontrola bez błędów, 1 — kontrola wykryła błędy, 2 — błąd użycia.
+Polecenia zapisu działają wyłącznie jako root i po zapisie restartują składnik (bez `sudo`) oraz
+czekają na `GET /health/ready`; `--bez-restartu` pomija restart.
+
+Kody wyjścia: 0 — wykonano albo kontrola bez błędów, 1 — kontrola wykryła błędy, 2 — błąd użycia
+albo konto inne niż root, 3 — brak uprawnień do restartu (sekret zapisano), 4 — wartość odrzucona
+(nic nie zapisano), 5 — składnik nie wstał po restarcie (sekret zapisano).
 """
 
 from __future__ import annotations
 
 import argparse
 import getpass
+import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -33,6 +41,8 @@ from .credentials import wiersze_load_credential
 from .secrets_check import Wynik, czy_zgodne, sprawdz
 from .secrets_manifest import KORZEN_SRODOWISK, POPRZEDNI, Sekret, klucz_uslugi, znajdz
 from .secrets_migrate import przenies
+from .secrets_patterns import check_pattern, load_patterns, manifest_path
+from .secrets_restart import restart_component
 from .secrets_write import BladSekretu, sprawdz_wartosc, zapisz_sekret
 from .service_keys import generuj_klucz_es256
 
@@ -44,8 +54,16 @@ def _sekret(rejestr: list[dict[str, Any]], srodowisko: str, skladnik: str, nazwa
     return sekret
 
 
-def _zapisz(sekret: Sekret, korzen: Path, wartosc: str) -> None:
-    zapisz_sekret(sekret.sciezka(korzen), sprawdz_wartosc(sekret.nazwa, wartosc), sekret.wlasciciel)
+def _tresc(sekret: Sekret, wartosc: str, wzorce: dict[str, re.Pattern[str]] | None) -> str:
+    tresc = sprawdz_wartosc(sekret.nazwa, wartosc)
+    check_pattern(sekret.nazwa, tresc, wzorce or {})
+    return tresc
+
+
+def _zapisz(
+    sekret: Sekret, korzen: Path, wartosc: str, wzorce: dict[str, re.Pattern[str]] | None
+) -> None:
+    zapisz_sekret(sekret.sciezka(korzen), _tresc(sekret, wartosc, wzorce), sekret.wlasciciel)
 
 
 def zaloz(
@@ -55,13 +73,21 @@ def zaloz(
     skladnik: str,
     nazwa: str,
     wartosc: str,
+    wzorce: dict[str, re.Pattern[str]] | None = None,
 ) -> Path:
-    """Zakłada nowy sekret; istniejący plik wymaga `rotuj`, żeby nie nadpisać go przypadkiem."""
+    """Zakłada nowy sekret; istniejący plik wymaga `rotuj`, żeby nie nadpisać go przypadkiem.
+
+    Gdy manifest ma `<nazwa>-previous`, powstaje on od razu z tą samą wartością: jednostka ładuje
+    plik przez `LoadCredential=`, a systemd nie uruchomi usługi bez istniejącego pliku."""
     sekret = _sekret(rejestr, srodowisko, skladnik, nazwa)
     sciezka = sekret.sciezka(korzen)
     if sciezka.exists():
         raise BladSekretu(f"{sciezka} już istnieje: użyj rotuj")
-    _zapisz(sekret, korzen, wartosc)
+    tresc = _tresc(sekret, wartosc, wzorce)
+    poprzedni = znajdz(rejestr, srodowisko, skladnik, nazwa + POPRZEDNI)
+    if poprzedni is not None and not poprzedni.sciezka(korzen).exists():
+        zapisz_sekret(poprzedni.sciezka(korzen), tresc, poprzedni.wlasciciel)
+    zapisz_sekret(sciezka, tresc, sekret.wlasciciel)
     return sciezka
 
 
@@ -72,6 +98,7 @@ def rotuj(
     skladnik: str,
     nazwa: str,
     wartosc: str,
+    wzorce: dict[str, re.Pattern[str]] | None = None,
 ) -> Path:
     """Zamienia wartość sekretu; gdy manifest ma `<nazwa>-previous`, stara wartość przechodzi tam."""
     sekret = _sekret(rejestr, srodowisko, skladnik, nazwa)
@@ -79,13 +106,32 @@ def rotuj(
     if not sciezka.is_file():
         raise BladSekretu(f"{sciezka} nie istnieje: użyj zaloz")
     poprzedni = znajdz(rejestr, srodowisko, skladnik, nazwa + POPRZEDNI)
-    nowa = sprawdz_wartosc(nazwa, wartosc)
+    nowa = _tresc(sekret, wartosc, wzorce)
     if poprzedni is not None:
         zapisz_sekret(
             poprzedni.sciezka(korzen), sciezka.read_text(encoding="utf-8"), poprzedni.wlasciciel
         )
     zapisz_sekret(sciezka, nowa, sekret.wlasciciel)
     return sciezka
+
+
+def usun(
+    rejestr: list[dict[str, Any]], korzen: Path, srodowisko: str, skladnik: str, nazwa: str
+) -> Path:
+    """Kończy okres nakładania: `<nazwa>-previous` dostaje bieżącą wartość, więc stara przestaje
+    obowiązywać, a plik zostaje na miejscu dla `LoadCredential=`."""
+    if not nazwa.endswith(POPRZEDNI):
+        raise BladSekretu(f"{nazwa}: usunąć można tylko poprzednią wartość ({POPRZEDNI})")
+    poprzedni = _sekret(rejestr, srodowisko, skladnik, nazwa)
+    biezacy = _sekret(rejestr, srodowisko, skladnik, nazwa.removesuffix(POPRZEDNI))
+    if not biezacy.sciezka(korzen).is_file():
+        raise BladSekretu(f"{biezacy.sciezka(korzen)} nie istnieje: użyj zaloz")
+    zapisz_sekret(
+        poprzedni.sciezka(korzen),
+        biezacy.sciezka(korzen).read_text(encoding="utf-8"),
+        poprzedni.wlasciciel,
+    )
+    return poprzedni.sciezka(korzen)
 
 
 def _wartosc_z_wejscia(nazwa: str) -> str:
@@ -103,7 +149,13 @@ def _wartosc(args: argparse.Namespace) -> tuple[str, str | None]:
     return generuj_klucz_es256()
 
 
+def czy_root() -> bool:
+    return os.geteuid() == 0
+
+
 def _zapis_potoku(args: argparse.Namespace) -> int:
+    if args.polecenie == "usun":
+        raise BladSekretu("usun dotyczy sekretów składników z poprzednią wartością, nie potoku")
     if args.generuj:
         raise BladSekretu("--generuj dotyczy kluczy klientów usług, nie sekretów potoku")
     operacja = secrets_pipeline.zaloz if args.polecenie == "zaloz" else secrets_pipeline.rotuj
@@ -116,16 +168,27 @@ def _zapis_polecenia(args: argparse.Namespace) -> int:
     if secrets_pipeline.grupa_potoku(args.skladnik):
         return _zapis_potoku(args)
     rejestr = wczytaj_rejestr()
-    wartosc, publiczny = _wartosc(args)
-    operacja = zaloz if args.polecenie == "zaloz" else rotuj
-    sciezka = operacja(rejestr, args.korzen, args.srodowisko, args.skladnik, args.nazwa, wartosc)
+    if args.polecenie == "usun":
+        sciezka = usun(rejestr, args.korzen, args.srodowisko, args.skladnik, args.nazwa)
+        publiczny = None
+    else:
+        wartosc, publiczny = _wartosc(args)
+        wzorce = load_patterns(manifest_path(args.korzen, args.srodowisko, args.skladnik))
+        operacja = zaloz if args.polecenie == "zaloz" else rotuj
+        sciezka = operacja(
+            rejestr, args.korzen, args.srodowisko, args.skladnik, args.nazwa, wartosc, wzorce
+        )
     print(f"ZAPISANO {sciezka}")
     if publiczny is not None:
         print("KLUCZ PUBLICZNY (do rejestru klientów nexus-identity):")
         print(publiczny, end="")
+    if not args.bez_restartu:
+        skladnik = next(s for s in rejestr if s["id_kodu"] == args.skladnik)
+        print(f"ZRESTARTOWANO {restart_component(skladnik, args.srodowisko)}")
     return 0
 
 
+ZAPIS = ("zaloz", "rotuj", "usun")
 ETYKIETY_POZIOMOW = {"blad": "BŁĄD", "ostrzezenie": "OSTRZEŻENIE"}
 
 
@@ -174,12 +237,14 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Sekrety składników Nexusa.")
     parser.add_argument("--korzen", type=Path, default=KORZEN_SRODOWISK, help=argparse.SUPPRESS)
     podpolecenia = parser.add_subparsers(dest="polecenie", required=True)
-    for nazwa in ("zaloz", "rotuj"):
+    for nazwa in ("zaloz", "rotuj", "usun"):
         p = podpolecenia.add_parser(nazwa)
         p.add_argument("skladnik", metavar="ID")
         p.add_argument("nazwa", metavar="NAZWA")
         p.add_argument("--srodowisko", choices=SRODOWISKA, default="produkcja")
-        p.add_argument("--generuj", action="store_true", help="klucz ES256 klienta usługi")
+        p.add_argument("--bez-restartu", action="store_true", help="nie restartuj składnika")
+        if nazwa != "usun":
+            p.add_argument("--generuj", action="store_true", help="klucz ES256 klienta usługi")
     kontrola = podpolecenia.add_parser("sprawdz")
     kontrola.add_argument("skladnik", metavar="ID", nargs="?")
     kontrola.add_argument("--srodowisko", choices=SRODOWISKA, default="produkcja")
@@ -197,6 +262,8 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        if args.polecenie in ZAPIS and not czy_root():
+            raise BladSekretu("zapis sekretów wymaga konta root")
         if args.polecenie == "sprawdz":
             return _kontrola(args)
         if args.polecenie == "poswiadczenia":
@@ -208,7 +275,7 @@ def main(argv: list[str] | None = None) -> int:
         return _zapis_polecenia(args)
     except BladSekretu as blad:
         print(f"BŁĄD {blad}", file=sys.stderr)
-        return 2
+        return blad.exit_code
 
 
 if __name__ == "__main__":

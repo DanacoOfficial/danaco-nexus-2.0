@@ -21,6 +21,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `test_units_renderer.py`, `test_units_layout.py`, `test_units_paths.py`, `test_units_staging.py` | renderer jednostek i układ wyrenderowanych jednostek | krok `platforma.E10` | tak |
 | `test_configs_renderer.py`, `test_configs_reference.py` | renderer plików usług i ich wzorce | krok `platforma.E10` | tak |
 | `test_secrets.py` | zapis atomowy, `umask 077`, filtr znaków, `zaloz`, `rotuj`, `--generuj` | krok `platforma.E16` | tak |
+| `billing_secrets/` | sekrety Stripe składnika billing: wymagania z audytu nr 25 (`test_billing_stripe.py`), rotacja sekretu webhooka, wzorce manifestu, restart po zapisie (`test_webhook_rotation.py`) | krok `platnosci.P14` | tak |
 | `test_secrets_manifest.py`, `test_secrets_check.py`, `test_secrets_migrate.py`, `test_secrets_credentials.py` | manifest, kontrola `sekrety`, przeniesienie z `produkcja/konfiguracja`, `LoadCredential` | krok `platforma.E16` | tak |
 | `archives.py` | składanie archiwów i pliku blokady w testach instalatora | krok `platforma.E11` | tak |
 | `test_programs_lock.py` | `programs.lock.json`: 64-znakowe sumy, adresy HTTPS, walidacja wpisów, odmowa przed rozpakowaniem | krok `platforma.E11` | tak |

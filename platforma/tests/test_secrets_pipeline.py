@@ -26,6 +26,7 @@ def konta_jak_biezacy_uzytkownik(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(secrets_write, "ustaw_wlasciciela", lambda deskryptor, konto: None)
     monkeypatch.setattr(secrets_check, "_uid", lambda konto: UID)
     monkeypatch.setattr(secrets_pipeline, "_uid_konta", lambda konto: UID)
+    monkeypatch.setattr(secrets, "czy_root", lambda: True)
 
 
 @pytest.fixture

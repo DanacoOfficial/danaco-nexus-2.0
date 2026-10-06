@@ -38,6 +38,8 @@ def korzen(tmp_path: Path) -> Path:
 def wypelnij(korzen: Path) -> None:
     for skladnik in REJESTR:
         for nazwa in skladnik["sekrety"]:
+            if (korzen / "production" / skladnik["id_kodu"] / "secrets" / nazwa).exists():
+                continue
             secrets.zaloz(
                 REJESTR,
                 korzen,
@@ -139,6 +141,8 @@ def test_polecenie_sprawdz_wypisuje_ok_i_kod_0(
     for skladnik in pelny:
         (tmp_path / "production" / skladnik["id_kodu"]).mkdir(parents=True)
         for nazwa in skladnik["sekrety"]:
+            if (tmp_path / "production" / skladnik["id_kodu"] / "secrets" / nazwa).exists():
+                continue
             tresc = "A=1" if nazwa.endswith(".env") else "wartosc"
             secrets.zaloz(pelny, tmp_path, "produkcja", skladnik["id_kodu"], nazwa, tresc)
     for miejsce in MIEJSCA_POTOKU.values():

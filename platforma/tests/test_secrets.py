@@ -24,6 +24,7 @@ def korzen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         for skladnik in ("billing", "platform", "home"):
             (tmp_path / KATALOG_SRODOWISKA[srodowisko] / skladnik).mkdir(parents=True)
     monkeypatch.setattr(secrets_write, "ustaw_wlasciciela", lambda deskryptor, konto: None)
+    monkeypatch.setattr(secrets, "czy_root", lambda: True)
     return tmp_path
 
 
@@ -150,7 +151,16 @@ def test_polecenie_zaloz_czyta_wartosc_ze_stdin_i_nie_wypisuje_jej(
 ) -> None:
     monkeypatch.setattr("sys.stdin", io.StringIO(WARTOSC + "\n"))
     kod = secrets.main(
-        ["--korzen", str(korzen), "zaloz", "billing", "stripe-secret-key", "--srodowisko", "test"]
+        [
+            "--korzen",
+            str(korzen),
+            "zaloz",
+            "billing",
+            "stripe-secret-key",
+            "--srodowisko",
+            "test",
+            "--bez-restartu",
+        ]
     )
     wyjscie = capsys.readouterr()
     assert kod == 0
@@ -160,12 +170,12 @@ def test_polecenie_zaloz_czyta_wartosc_ze_stdin_i_nie_wypisuje_jej(
     ) == WARTOSC
 
 
-def test_polecenie_zwraca_2_i_komunikat_przy_zabronionym_znaku(
+def test_polecenie_zwraca_4_i_komunikat_przy_zabronionym_znaku(
     korzen: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr("sys.stdin", io.StringIO("ab$cd"))
     kod = secrets.main(["--korzen", str(korzen), "zaloz", "billing", "stripe-secret-key"])
-    assert kod == 2
+    assert kod == 4
     assert "zabronione znaki $" in capsys.readouterr().err
 
 
@@ -173,7 +183,15 @@ def test_generuj_zaklada_klucz_es256_i_wypisuje_tylko_publiczny(
     korzen: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     kod = secrets.main(
-        ["--korzen", str(korzen), "zaloz", "platform", "klucz-operator-uslugi.pem", "--generuj"]
+        [
+            "--korzen",
+            str(korzen),
+            "zaloz",
+            "platform",
+            "klucz-operator-uslugi.pem",
+            "--generuj",
+            "--bez-restartu",
+        ]
     )
     wyjscie = capsys.readouterr().out
     plik = korzen / "production" / "platform" / "secrets" / "klucz-operator-uslugi.pem"
