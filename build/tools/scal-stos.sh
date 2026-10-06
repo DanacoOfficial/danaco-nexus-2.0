@@ -28,7 +28,8 @@ for PR in "$@"; do
     git -C "$W" merge --abort; exit 1
   fi
   POPRZEDNI=$ORYGINAL
-  if ! "$B/tools/bramka-kroku.sh" "$W" "$ID-$N" > "$TMPDIR/stos-$ID-$N.txt" 2>&1; then
+  # BRAMKA_POLECENIE: inne sprawdzenie dla repozytoriów bez nexus-release.toml (np. pełne testy nexus-platform)
+  if ! ( if [ -n "${BRAMKA_POLECENIE:-}" ]; then cd "$W" && bash -c "$BRAMKA_POLECENIE"; else "$B/tools/bramka-kroku.sh" "$W" "$ID-$N"; fi ) > "$TMPDIR/stos-$ID-$N.txt" 2>&1; then
     echo "$BR: bramka CZERWONA"; cat "$TMPDIR/stos-$ID-$N.txt"; exit 1
   fi
   git -C "$W" "${G[@]}" push -q --force-with-lease origin "HEAD:$BR"
