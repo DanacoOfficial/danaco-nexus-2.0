@@ -1,0 +1,125 @@
+/* Ruch: animowane są wyłącznie właściwości kompozytora (transform, opacity). Czasy i krzywe z tokenów. */
+@keyframes nx-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--nx-distance-nudge) * -1));
+  }
+}
+
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nx-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--nx-distance-small));
+  }
+}
+
+@keyframes nx-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--nx-scale-enter));
+  }
+}
+
+@keyframes nx-slide-in-end {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes nx-slide-in-start {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes nx-slide-in-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes nx-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--nx-distance-medium));
+  }
+}
+
+@keyframes nx-breathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: var(--nx-opacity-pending);
+    transform: scale(var(--nx-scale-dot-min));
+  }
+}
+
+/* Kaskada wejścia: kolejne dzieci dostają opóźnienie --nx-stagger-step (ustawia komponent Stagger). */
+.nx-stagger-item {
+  animation: nx-rise-in var(--nx-duration-base) var(--nx-easing-enter) both;
+  animation-delay: var(--nx-stagger-delay, 0ms);
+}
+
+.nx-page-transition {
+  animation: nx-rise-in var(--nx-duration-slow) var(--nx-easing-enter) both;
+}
+
+/* Wejście przy przewijaniu: treść znika tylko wtedy, gdy zaczep jawnie ogłosi „jeszcze nie w kadrze”. */
+.nx-reveal {
+  transition:
+    opacity var(--nx-duration-slow) var(--nx-easing-enter),
+    transform var(--nx-duration-slow) var(--nx-easing-enter);
+  transition-delay: var(--nx-stagger-delay, 0ms);
+}
+
+.nx-reveal[data-visible="false"] {
+  opacity: 0;
+  transform: translateY(var(--nx-distance-medium));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-reveal[data-visible="false"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+:root[data-reduced-motion="true"] .nx-reveal[data-visible="false"] {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes nx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nx-shimmer {
+  to {
+    opacity: var(--nx-opacity-pending);
+  }
+}
+
+@keyframes nx-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}

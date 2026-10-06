@@ -1,0 +1,80 @@
+.nx-table-wrap {
+  overflow-x: auto;
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-raised);
+}
+
+.nx-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  color: var(--nx-fg);
+}
+
+.nx-table__head {
+  background: var(--nx-side);
+}
+
+.nx-table__head-row {
+  block-size: var(--nx-control-md);
+}
+
+.nx-table__head-cell,
+.nx-table__cell {
+  padding-inline: var(--nx-space-3);
+  text-align: start;
+}
+
+.nx-table__head-cell {
+  color: var(--nx-muted);
+  font: var(--nx-text-style-label);
+  font-size: var(--nx-font-size-xs);
+}
+
+.nx-table__cell {
+  font: var(--nx-text-style-body);
+}
+
+.nx-table__head-cell[data-numeric],
+.nx-table__cell[data-numeric] {
+  font-variant-numeric: var(--nx-font-numeric-tabular);
+  text-align: end;
+}
+
+.nx-table__select-cell {
+  inline-size: var(--nx-control-lg);
+}
+
+.nx-table__row {
+  block-size: var(--nx-control-lg);
+  border-block-start: var(--nx-border-width-thin) solid var(--nx-line);
+}
+
+.nx-table[data-density="touch"] .nx-table__row {
+  block-size: var(--nx-control-xl);
+}
+
+.nx-table__row:hover {
+  background: var(--nx-hover);
+}
+
+.nx-table__row[aria-selected="true"] {
+  background: var(--nx-accent-soft);
+}
+
+.nx-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nx-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nx-table__sort:hover,
+.nx-table__sort[data-active] {
+  color: var(--nx-fg);
+}

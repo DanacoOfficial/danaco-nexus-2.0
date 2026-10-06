@@ -1,0 +1,779 @@
+[
+  {
+    "name": "agent",
+    "category": "ai",
+    "description": "Agent AI, odpowiedź asystenta (łuk z punktem ze znaku)",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "agent-network",
+    "category": "ai",
+    "description": "Agenci, sieć współpracujących agentów",
+    "origin": "nexus-ai",
+    "aliases": ["AgentsIcon"]
+  },
+  {
+    "name": "ai-sparkle",
+    "category": "ai",
+    "description": "Działanie AI: generowanie, podsumowanie, propozycja",
+    "origin": "nexus-ai",
+    "aliases": ["SparkleIcon"]
+  },
+  {
+    "name": "app-install",
+    "category": "interface",
+    "description": "Instalacja aplikacji na urządzeniu",
+    "origin": "nexus-ai",
+    "aliases": ["InstallIcon"]
+  },
+  {
+    "name": "arrow-down",
+    "category": "direction",
+    "description": "W dół",
+    "origin": "nexus-ai",
+    "aliases": ["ArrowDownIcon"]
+  },
+  {
+    "name": "arrow-left",
+    "category": "direction",
+    "description": "Wstecz, w lewo",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "arrow-right",
+    "category": "direction",
+    "description": "Dalej, w prawo",
+    "origin": "nexus-ai",
+    "aliases": ["ArrowRightIcon"]
+  },
+  {
+    "name": "arrow-up",
+    "category": "direction",
+    "description": "W górę",
+    "origin": "nexus-ai",
+    "aliases": ["ArrowUpIcon"]
+  },
+  {
+    "name": "attachment",
+    "category": "conversation",
+    "description": "Dołączenie pliku do wiadomości",
+    "origin": "nexus-ai",
+    "aliases": ["PaperclipIcon"]
+  },
+  {
+    "name": "audio-wave",
+    "category": "conversation",
+    "description": "Fala dźwiękowa, nagranie audio",
+    "origin": "nexus-ai",
+    "aliases": ["WaveIcon"]
+  },
+  {
+    "name": "automation",
+    "category": "ai",
+    "description": "Automatyzacje",
+    "origin": "nexus-ai",
+    "aliases": ["BoltIcon"]
+  },
+  {
+    "name": "background-remove",
+    "category": "images",
+    "description": "Usunięcie tła",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "bell",
+    "category": "interface",
+    "description": "Powiadomienia",
+    "origin": "nexus-ai",
+    "aliases": ["BellIcon"]
+  },
+  {
+    "name": "calendar",
+    "category": "interface",
+    "description": "Kalendarz, data",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "card",
+    "category": "account",
+    "description": "Karta płatnicza, płatności",
+    "origin": "nexus-ai",
+    "aliases": ["CardIcon"]
+  },
+  {
+    "name": "chat",
+    "category": "conversation",
+    "description": "Czat, lista rozmów",
+    "origin": "nexus-ai",
+    "aliases": ["ChatIcon"]
+  },
+  {
+    "name": "chat-new",
+    "category": "conversation",
+    "description": "Nowa rozmowa",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "check",
+    "category": "editing",
+    "description": "Zatwierdzenie, zaznaczenie",
+    "origin": "nexus-ai",
+    "aliases": ["CheckIcon"]
+  },
+  {
+    "name": "chevron-down",
+    "category": "direction",
+    "description": "Rozwinięcie",
+    "origin": "nexus-ai",
+    "aliases": ["ChevronDownIcon"]
+  },
+  {
+    "name": "chevron-left",
+    "category": "direction",
+    "description": "Poprzedni",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "chevron-right",
+    "category": "direction",
+    "description": "Następny, przejście w głąb",
+    "origin": "nexus-ai",
+    "aliases": ["ChevronRightIcon"]
+  },
+  {
+    "name": "chevron-up",
+    "category": "direction",
+    "description": "Zwinięcie",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "circle-dashed",
+    "category": "status",
+    "description": "Krok oczekujący w kolejce",
+    "origin": "nexus-ai",
+    "aliases": ["CircleDashedIcon"]
+  },
+  {
+    "name": "clock",
+    "category": "interface",
+    "description": "Zegar, czas, ostatnio otwarte",
+    "origin": "nexus-one"
+  },
+  {
+    "name": "close",
+    "category": "editing",
+    "description": "Zamknięcie",
+    "origin": "nexus-ai",
+    "aliases": ["CloseIcon"]
+  },
+  {
+    "name": "cloud",
+    "category": "files",
+    "description": "Chmura plików",
+    "origin": "nexus-ai",
+    "aliases": ["CloudIcon"]
+  },
+  {
+    "name": "code",
+    "category": "editing",
+    "description": "Kod, programowanie",
+    "origin": "nexus-ai",
+    "aliases": ["CodeIcon"]
+  },
+  {
+    "name": "command",
+    "category": "interface",
+    "description": "Paleta poleceń, skrót klawiszowy",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "compare",
+    "category": "images",
+    "description": "Uchwyt porównania przed/po",
+    "origin": "nexus-ai",
+    "aliases": ["CompareIcon"]
+  },
+  {
+    "name": "copy",
+    "category": "editing",
+    "description": "Kopiowanie",
+    "origin": "nexus-ai",
+    "aliases": ["CopyIcon"]
+  },
+  {
+    "name": "cpu",
+    "category": "ai",
+    "description": "Model AI, procesor, zasoby obliczeniowe",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "delete",
+    "category": "editing",
+    "description": "Usunięcie",
+    "origin": "nexus-ai",
+    "aliases": ["TrashIcon"]
+  },
+  {
+    "name": "device-desktop",
+    "category": "interface",
+    "description": "Komputer, urządzenie stacjonarne",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "device-phone",
+    "category": "interface",
+    "description": "Telefon, urządzenie mobilne",
+    "origin": "nexus-ai",
+    "aliases": ["PhoneIcon"]
+  },
+  {
+    "name": "devices",
+    "category": "interface",
+    "description": "Urządzenia konta (komputer i telefon)",
+    "origin": "nexus-ai",
+    "aliases": ["DevicesIcon"]
+  },
+  {
+    "name": "document",
+    "category": "files",
+    "description": "Dokument tekstowy",
+    "origin": "nexus-ai",
+    "aliases": ["DocumentIcon"]
+  },
+  {
+    "name": "download",
+    "category": "files",
+    "description": "Pobranie pliku",
+    "origin": "nexus-ai",
+    "aliases": ["DownloadIcon"]
+  },
+  {
+    "name": "edit",
+    "category": "editing",
+    "description": "Edycja",
+    "origin": "nexus-ai",
+    "aliases": ["EditIcon"]
+  },
+  {
+    "name": "enter",
+    "category": "interface",
+    "description": "Klawisz Enter, zatwierdzenie",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "external-link",
+    "category": "interface",
+    "description": "Otwarcie w nowym oknie lub usłudze",
+    "origin": "nexus-ai",
+    "aliases": ["ExternalIcon"]
+  },
+  {
+    "name": "eye",
+    "category": "interface",
+    "description": "Podgląd, pokaż",
+    "origin": "nexus-ai",
+    "aliases": ["EyeIcon"]
+  },
+  {
+    "name": "eye-off",
+    "category": "interface",
+    "description": "Ukrycie treści, ukryte hasło",
+    "origin": "nexus-ai",
+    "aliases": ["EyeOffIcon"]
+  },
+  {
+    "name": "face-retouch",
+    "category": "images",
+    "description": "Retusz twarzy (GFPGAN, CodeFormer)",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "file",
+    "category": "files",
+    "description": "Plik dowolnego rodzaju",
+    "origin": "nexus-ai",
+    "aliases": ["FileIcon"]
+  },
+  {
+    "name": "file-archive",
+    "category": "files",
+    "description": "Archiwum (ZIP, 7z, TAR)",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "file-audio",
+    "category": "files",
+    "description": "Plik dźwiękowy",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "file-pdf",
+    "category": "files",
+    "description": "Plik PDF (plik z etykietą formatu)",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "file-spreadsheet",
+    "category": "files",
+    "description": "Arkusz kalkulacyjny",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "file-video",
+    "category": "files",
+    "description": "Plik wideo",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "film",
+    "category": "images",
+    "description": "Film, wideo",
+    "origin": "nexus-ai",
+    "aliases": ["FilmIcon"]
+  },
+  {
+    "name": "filter",
+    "category": "interface",
+    "description": "Filtrowanie",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "folder",
+    "category": "files",
+    "description": "Folder",
+    "origin": "nexus-ai",
+    "aliases": ["FolderIcon"]
+  },
+  {
+    "name": "globe",
+    "category": "interface",
+    "description": "Język, sieć, dostęp publiczny",
+    "origin": "nexus-ai",
+    "aliases": ["GlobeIcon"]
+  },
+  {
+    "name": "grid",
+    "category": "interface",
+    "description": "Widok siatki",
+    "origin": "nexus-ai",
+    "aliases": ["GridIcon", "IkonaSiatki"]
+  },
+  {
+    "name": "history",
+    "category": "conversation",
+    "description": "Historia rozmów i działań",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "home",
+    "category": "interface",
+    "description": "Strona główna, start",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "image",
+    "category": "images",
+    "description": "Obraz, grafika",
+    "origin": "nexus-ai",
+    "aliases": ["ImageIcon"]
+  },
+  {
+    "name": "image-generate",
+    "category": "personal",
+    "description": "Ilustracja z opisu (generowanie obrazu)",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "image-upscale",
+    "category": "images",
+    "description": "Poprawa jakości i ostrości, powiększenie (Real-ESRGAN)",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "index",
+    "category": "knowledge",
+    "description": "Indeks dokumentów, indeksowanie",
+    "origin": "nexus-ai",
+    "aliases": ["LayersIcon"]
+  },
+  {
+    "name": "insert",
+    "category": "editing",
+    "description": "Wstawienie treści w miejsce kursora",
+    "origin": "nexus-ai",
+    "aliases": ["InsertIcon"]
+  },
+  {
+    "name": "key",
+    "category": "account",
+    "description": "Klucz, hasło, klucz dostępu",
+    "origin": "nexus-ai",
+    "aliases": ["KeyIcon"]
+  },
+  {
+    "name": "keyboard",
+    "category": "interface",
+    "description": "Klawiatura, skróty",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "knowledge",
+    "category": "knowledge",
+    "description": "Baza wiedzy",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "language",
+    "category": "interface",
+    "description": "Język, tłumaczenie",
+    "origin": "nexus-ai",
+    "aliases": ["LanguageIcon"]
+  },
+  {
+    "name": "layout",
+    "category": "interface",
+    "description": "Układ strony z nagłówkiem i panelem bocznym",
+    "origin": "nexus-ai",
+    "aliases": ["LayoutIcon"]
+  },
+  {
+    "name": "link",
+    "category": "editing",
+    "description": "Odnośnik, powiązanie",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "list",
+    "category": "interface",
+    "description": "Widok listy",
+    "origin": "nexus-ai",
+    "aliases": ["IkonaListy"]
+  },
+  {
+    "name": "list-checks",
+    "category": "ai",
+    "description": "Kroki planu agenta",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "lock",
+    "category": "account",
+    "description": "Prywatność, zablokowane",
+    "origin": "nexus-ai",
+    "aliases": ["LockIcon"]
+  },
+  {
+    "name": "logout",
+    "category": "account",
+    "description": "Wylogowanie",
+    "origin": "nexus-ai",
+    "aliases": ["LogoutIcon"]
+  },
+  {
+    "name": "mail",
+    "category": "interface",
+    "description": "Poczta, wiadomość e-mail",
+    "origin": "nexus-ai",
+    "aliases": ["MailIcon"]
+  },
+  {
+    "name": "menu",
+    "category": "interface",
+    "description": "Menu",
+    "origin": "nexus-ai",
+    "aliases": ["MenuIcon"]
+  },
+  {
+    "name": "microphone",
+    "category": "conversation",
+    "description": "Dyktowanie, nagranie głosu",
+    "origin": "nexus-ai",
+    "aliases": ["MicIcon"]
+  },
+  {
+    "name": "minus",
+    "category": "editing",
+    "description": "Odjęcie; pole wyboru w stanie mieszanym",
+    "origin": "nexus-ai",
+    "aliases": ["MinusIcon"]
+  },
+  {
+    "name": "more-horizontal",
+    "category": "interface",
+    "description": "Więcej działań (poziomo)",
+    "origin": "nexus-ai",
+    "aliases": ["MoreIcon"]
+  },
+  {
+    "name": "more-vertical",
+    "category": "interface",
+    "description": "Więcej działań (pionowo)",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "notes",
+    "category": "files",
+    "description": "Notatki, tekst wyrównany do lewej",
+    "origin": "nexus-one"
+  },
+  {
+    "name": "pause",
+    "category": "conversation",
+    "description": "Wstrzymanie (nagrania, automatyzacji)",
+    "origin": "nexus-ai",
+    "aliases": ["PauseIcon"]
+  },
+  {
+    "name": "photo",
+    "category": "images",
+    "description": "Zdjęcie, aparat",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "photo-restore",
+    "category": "personal",
+    "description": "Odnowienie starego zdjęcia",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "pin",
+    "category": "interface",
+    "description": "Przypięcie",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "play",
+    "category": "conversation",
+    "description": "Odtwarzanie, uruchomienie",
+    "origin": "nexus-ai",
+    "aliases": ["PlayIcon"]
+  },
+  {
+    "name": "plus",
+    "category": "editing",
+    "description": "Dodanie",
+    "origin": "nexus-ai",
+    "aliases": ["PlusIcon"]
+  },
+  {
+    "name": "puzzle",
+    "category": "interface",
+    "description": "Rozszerzenie, dodatek",
+    "origin": "nexus-ai",
+    "aliases": ["PuzzleIcon"]
+  },
+  {
+    "name": "qr",
+    "category": "interface",
+    "description": "Kod QR",
+    "origin": "nexus-ai",
+    "aliases": ["QrIcon"]
+  },
+  {
+    "name": "read-aloud",
+    "category": "personal",
+    "description": "Czytanie tekstu na głos",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "retry",
+    "category": "conversation",
+    "description": "Ponowienie odpowiedzi lub operacji",
+    "origin": "nexus-ai",
+    "aliases": ["RefreshIcon"]
+  },
+  {
+    "name": "scan",
+    "category": "images",
+    "description": "Skan dokumentu",
+    "origin": "nexus-ai",
+    "aliases": ["ScanIcon"]
+  },
+  {
+    "name": "schedule",
+    "category": "ai",
+    "description": "Harmonogram, zadanie uruchamiane o czasie",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "search",
+    "category": "knowledge",
+    "description": "Wyszukiwanie",
+    "origin": "nexus-ai",
+    "aliases": ["SearchIcon"]
+  },
+  {
+    "name": "send",
+    "category": "conversation",
+    "description": "Wysłanie wiadomości",
+    "origin": "nexus-ai",
+    "aliases": ["SendIcon"]
+  },
+  {
+    "name": "settings",
+    "category": "account",
+    "description": "Ustawienia",
+    "origin": "nexus-ai",
+    "aliases": ["SettingsIcon"]
+  },
+  {
+    "name": "share",
+    "category": "editing",
+    "description": "Udostępnienie",
+    "origin": "nexus-ai",
+    "aliases": ["ShareIcon"]
+  },
+  {
+    "name": "shield",
+    "category": "account",
+    "description": "Autonomia agenta, bezpieczeństwo",
+    "origin": "nexus-ai",
+    "aliases": ["ShieldIcon"]
+  },
+  {
+    "name": "sidebar",
+    "category": "interface",
+    "description": "Pasek boczny: pokaż lub ukryj",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "sidebar-right",
+    "category": "interface",
+    "description": "Panel po prawej stronie: pokaż lub ukryj",
+    "origin": "nexus-ai",
+    "aliases": ["PanelIcon"]
+  },
+  {
+    "name": "sort",
+    "category": "interface",
+    "description": "Kolumna sortowalna, zmiana kolejności",
+    "origin": "nexus-ai",
+    "aliases": ["SortIcon"]
+  },
+  {
+    "name": "split",
+    "category": "interface",
+    "description": "Podział widoku na dwie części",
+    "origin": "nexus-ai",
+    "aliases": ["SplitIcon"]
+  },
+  {
+    "name": "status-error",
+    "category": "status",
+    "description": "Błąd",
+    "origin": "nexus-ai",
+    "aliases": ["ErrorIcon", "AlertIcon"]
+  },
+  {
+    "name": "status-info",
+    "category": "status",
+    "description": "Informacja",
+    "origin": "nexus-ai",
+    "aliases": ["InfoIcon"]
+  },
+  {
+    "name": "status-success",
+    "category": "status",
+    "description": "Powodzenie",
+    "origin": "nexus-ai",
+    "aliases": ["SuccessIcon"]
+  },
+  {
+    "name": "status-warning",
+    "category": "status",
+    "description": "Ostrzeżenie",
+    "origin": "nexus-ai",
+    "aliases": ["WarningIcon"]
+  },
+  {
+    "name": "stop",
+    "category": "conversation",
+    "description": "Zatrzymanie generowania odpowiedzi",
+    "origin": "nexus-ai",
+    "aliases": ["StopIcon"]
+  },
+  {
+    "name": "sync",
+    "category": "files",
+    "description": "Synchronizacja",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "terminal",
+    "category": "editing",
+    "description": "Terminal, wiersz poleceń",
+    "origin": "nexus-ai",
+    "aliases": ["TerminalIcon"]
+  },
+  {
+    "name": "text-recognition",
+    "category": "images",
+    "description": "OCR — rozpoznawanie tekstu",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "theme-dark",
+    "category": "interface",
+    "description": "Motyw ciemny",
+    "origin": "nexus-ai",
+    "aliases": ["MoonIcon"]
+  },
+  {
+    "name": "theme-light",
+    "category": "interface",
+    "description": "Motyw jasny",
+    "origin": "nexus-ai",
+    "aliases": ["SunIcon"]
+  },
+  {
+    "name": "theme-system",
+    "category": "interface",
+    "description": "Motyw zgodny z systemem",
+    "origin": "nexus-ai",
+    "aliases": ["MonitorIcon"]
+  },
+  {
+    "name": "tool",
+    "category": "ai",
+    "description": "Narzędzie agenta, wywołanie narzędzia",
+    "origin": "nexus-ai",
+    "aliases": ["ToolIcon"]
+  },
+  {
+    "name": "trip",
+    "category": "personal",
+    "description": "Podróż, plan wyjazdu",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "upload",
+    "category": "files",
+    "description": "Wgranie pliku",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "user",
+    "category": "account",
+    "description": "Użytkownik, profil",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "voice-note",
+    "category": "personal",
+    "description": "Notatka głosowa",
+    "origin": "nexus-ai"
+  },
+  {
+    "name": "windows",
+    "category": "interface",
+    "description": "System Windows",
+    "origin": "nexus-ai",
+    "aliases": ["WindowsIcon"]
+  },
+  {
+    "name": "workflow",
+    "category": "ai",
+    "description": "Przepływ automatyzacji, kroki",
+    "origin": "nexus-ai"
+  }
+]

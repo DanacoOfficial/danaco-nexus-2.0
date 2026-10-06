@@ -1,0 +1,17 @@
+import { MARKS } from "../marks/index.js";
+import type { Mark } from "../marks/types.js";
+import { faviconIco, rasterAssets } from "./raster-assets.js";
+import type { Asset } from "./types.js";
+import { assetDirectory, vectorAssets } from "./vector-assets.js";
+
+export function markAssets(mark: Mark): Asset[] {
+  return [
+    ...vectorAssets(mark),
+    { path: `${assetDirectory(mark)}/favicon.ico`, content: faviconIco(mark), distribution: "npm" },
+    ...rasterAssets(mark),
+  ];
+}
+
+export function allAssets(marks: readonly Mark[] = MARKS): Asset[] {
+  return marks.flatMap(markAssets);
+}

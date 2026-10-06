@@ -1,0 +1,24 @@
+export type AuthFormStatus = "idle" | "submitting";
+
+/** Minimalna długość hasła z polityki `architektura-tozsamosc.md`. */
+export const PASSWORD_MIN_LENGTH = 12;
+
+/** Liczba cyfr kodu z aplikacji uwierzytelniającej. */
+export const TOTP_LENGTH = 6;
+
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Komunikat błędu adresu e-mail albo `undefined`, gdy adres ma poprawny kształt. */
+export function emailError(value: string): string | undefined {
+  const email = value.trim();
+  if (email === "") return "Podaj adres e-mail.";
+  return EMAIL_SHAPE.test(email) ? undefined : "Podaj adres e-mail w formacie nazwa@domena.pl.";
+}
+
+/** Komunikat błędu nowego hasła albo `undefined`, gdy hasło spełnia politykę długości. */
+export function newPasswordError(value: string): string | undefined {
+  if (value === "") return "Podaj hasło.";
+  return value.length >= PASSWORD_MIN_LENGTH
+    ? undefined
+    : `Hasło musi mieć co najmniej ${String(PASSWORD_MIN_LENGTH)} znaków.`;
+}

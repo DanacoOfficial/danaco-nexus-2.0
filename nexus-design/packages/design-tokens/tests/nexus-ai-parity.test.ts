@@ -1,0 +1,56 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { Theme } from "../src/index.ts";
+import { resolveVariable, variablesOf } from "./support/css-variables.ts";
+import { tokenSet, valuesByVariable } from "./support/token-set.ts";
+
+const LEGACY_CSS = readFileSync(
+  join(import.meta.dirname, "fixtures", "nexus-ai-tokens.css"),
+  "utf8",
+);
+
+/** Zmiany nazw z tabeli 2.2.3 architektura-design.md (cienie, efekty, warstwy). */
+const RENAMED: Readonly<Record<string, string>> = {
+  "--shadow-soft": "--nx-elevation-flat",
+  "--shadow-medium": "--nx-elevation-raised",
+  "--shadow-floating": "--nx-elevation-floating",
+  "--shadow-hard": "--nx-effect-hard",
+  "--shadow-glass": "--nx-effect-glass",
+  "--shadow-glow-ai": "--nx-effect-glow-premium",
+  "--z-scrim": "--nx-z-overlay",
+  "--z-dialog": "--nx-z-modal",
+};
+
+/** Warstwy przejęte ze skali Nexus One: różnią się wartością (tabela 2.2.3, wiersz „Warstwy”). */
+const CHANGED_VALUES = ["--z-drop-overlay", "--z-popover", "--z-toast", "--z-tooltip"];
+
+function newName(legacy: string): string {
+  return RENAMED[legacy] ?? `--nx-${legacy.slice(2)}`;
+}
+
+function legacyValues(theme: Extract<Theme, "light" | "dark">): Map<string, string> {
+  const base = variablesOf(LEGACY_CSS, ":root");
+  const themed = theme === "light" ? new Map<string, string>() : variablesOf(LEGACY_CSS, ".dark");
+  const merged = new Map([...base, ...themed]);
+  return new Map([...merged.keys()].map((name) => [name, resolveVariable(name, merged)]));
+}
+
+describe.each(["light", "dark"] as const)(
+  "zgodność z nexus-ai/design-tokens/dist/tokens.css, motyw %s",
+  (theme) => {
+    it("każda zmienna Nexus AI ma odpowiednik z tą samą rozwiązaną wartością poza zmianami z tabeli 2.2.3", async () => {
+      const set = await tokenSet();
+      const current = valuesByVariable([...set.core, ...set.themes[theme]]);
+      const missing: string[] = [];
+      const different: string[] = [];
+      for (const [name, value] of legacyValues(theme)) {
+        const actual = current.get(newName(name));
+        if (actual === undefined) missing.push(name);
+        else if (actual !== value) different.push(name);
+      }
+      expect(missing).toEqual([]);
+      expect(different.sort()).toEqual(CHANGED_VALUES);
+    });
+  },
+);

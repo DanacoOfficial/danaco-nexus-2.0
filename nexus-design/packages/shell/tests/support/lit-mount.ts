@@ -1,0 +1,21 @@
+import { settle } from "./lit-dom.ts";
+
+/** Montuje element z właściwościami JS (kontekst, źródło danych) i czeka na rysowanie. */
+export async function mountElement<T extends HTMLElement>(
+  tag: string,
+  props: Record<string, unknown> = {},
+  attributes: Record<string, string> = {},
+  children = "",
+): Promise<T> {
+  const element = document.createElement(tag) as T;
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  Object.assign(element, props);
+  element.innerHTML = children;
+  document.body.append(element);
+  await settle(element);
+  return element;
+}
+
+export async function update(element: Element): Promise<void> {
+  await settle(element);
+}

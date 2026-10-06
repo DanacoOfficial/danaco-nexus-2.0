@@ -1,0 +1,40 @@
+import { assertValidContext, readFixture } from "./contracts.ts";
+
+export type Json = Record<string, unknown>;
+
+export type FixtureName =
+  "free" | "trial" | "unverified" | "personal-premium" | "business-member" | "degraded-billing";
+
+const GALLERY_POINTS = ["toolbar", "menu", "panel", "empty", "search", "dashboard"] as const;
+
+/** Wpisy `extensions` dla punktów galerii, w kształcie schematu `ShellContext`. */
+export function galleryExtensions(): Json[] {
+  return GALLERY_POINTS.map((name) => ({
+    id: `agent.gallery.${name}`,
+    point: `home.gallery.${name}`,
+    service: "agent",
+    label: "Podsumuj",
+    icon: "action-summarize",
+    action: { method: "POST", path: "/api/agent/v1/actions", kind: "gallery.summarize" },
+  }));
+}
+
+/** Kontekst z pliku wzorcowego przeniesiony do aplikacji `app` (trasy wylogowania, pomocy i awatara). */
+export function contextFor(app: string, name: FixtureName, patch: Json = {}): Json {
+  const base = structuredClone(readFixture("valid", `${name}.json`)) as Json;
+  const source = String((base["links"] as Json)["logout"]).split("/")[2] ?? "calendar";
+  const swap = (value: string): string =>
+    value.replaceAll(`/${source}/`, `/${app}/`).replace(`from=${source}`, `from=${app}`);
+  base["links"] = Object.fromEntries(
+    Object.entries(base["links"] as Json).map(([key, value]) => [
+      key,
+      typeof value === "string" ? swap(value) : value,
+    ]),
+  );
+  const picture = (base["user"] as Json)["picture_url"];
+  if (typeof picture === "string")
+    (base["user"] as Json)["picture_url"] = `/api/${app}/v1/shell/avatar`;
+  base["apps"] = (base["apps"] as Json[]).filter((entry) => entry["status"] === "available");
+  if ((base["services"] as string[]).includes("agent")) base["extensions"] = galleryExtensions();
+  return assertValidContext({ ...base, ...patch });
+}

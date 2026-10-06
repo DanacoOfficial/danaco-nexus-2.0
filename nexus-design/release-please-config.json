@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "include-component-in-tag": false,
+  "skip-github-release": true,
+  "packages": {
+    ".": {
+      "package-name": "nexus-design",
+      "extra-files": [
+        { "type": "json", "path": "packages/design-tokens/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/fonts/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/icons/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/design-brand/package.json", "jsonpath": "$.version" },
+        {
+          "type": "json",
+          "path": "packages/design-tailwind/package.json",
+          "jsonpath": "$.version"
+        },
+        { "type": "json", "path": "packages/shell/package.json", "jsonpath": "$.version" }
+      ]
+    }
+  }
+}

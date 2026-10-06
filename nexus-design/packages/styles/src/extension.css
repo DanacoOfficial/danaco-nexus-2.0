@@ -1,0 +1,82 @@
+/* Slot punktów rozszerzeń Premium, zaślepka i panel wyników działania. */
+.nx-extension-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-space-2);
+}
+
+.nx-extension-slot:empty {
+  display: none;
+}
+
+.nx-extension-slot[data-placement="context_menu"] {
+  display: grid;
+  gap: var(--nx-space-1);
+  padding-block-start: var(--nx-space-2);
+  border-block-start: var(--nx-border-width-thin) solid var(--nx-line);
+}
+
+.nx-extension-slot[data-placement="dashboard_card"] {
+  display: grid;
+  padding: var(--nx-space-role-inset-card);
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-raised);
+}
+
+.nx-extension-slot__title {
+  margin: 0;
+  font: var(--nx-text-style-label);
+}
+
+.nx-extension-slot__separator {
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.nx-extension-slot[data-placement="search_results"] {
+  padding-block: var(--nx-space-2);
+}
+
+.nx-extension-slot[data-placement="side_panel"] {
+  display: grid;
+  justify-items: start;
+}
+
+.nx-extension-teaser {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+}
+
+.nx-extension-result {
+  display: grid;
+  gap: var(--nx-space-2);
+  padding: var(--nx-space-4);
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-raised);
+}
+
+.nx-extension-result__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-space-2);
+}
+
+.nx-extension-result__title {
+  margin: 0;
+  font: var(--nx-text-style-label);
+}
+
+.nx-extension-result__text {
+  margin: 0;
+  white-space: pre-wrap;
+  font: var(--nx-text-style-body);
+}
+
+.nx-extension-result[data-status="failed"] .nx-extension-result__text {
+  color: var(--nx-danger);
+}

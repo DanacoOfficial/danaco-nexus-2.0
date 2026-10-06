@@ -1,0 +1,30 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Zasady/Powłoka aplikacji" />
+
+# Powłoka aplikacji
+
+Pakiet `@nexus/design-shell` dostarcza wspólny pasek nawigacji wszystkich aplikacji Nexus: przełącznik aplikacji, pasek konta, wyszukiwanie, powiadomienia oraz miejsce na rozszerzenia usług Premium. Dzięki niemu każda aplikacja ma te same etykiety, kolejność i skróty klawiaturowe.
+
+## Podłączenie
+
+- Aplikacja pobiera kontekst powłoki z własnego BFF: `GET /api/<id>/v1/shell/context`.
+- Preferencje użytkownika zapisuje przez `PATCH /api/<id>/v1/shell/preferences`.
+- Wylogowanie to `POST /api/<id>/v1/auth/logout` z nagłówkiem `X-Nexus-Request: 1`.
+- Powłoka nie używa tokenów ani innych pochodzeń niż pochodzenie aplikacji, dlatego polityka CSP nie wymaga `unsafe-inline`.
+- Skrypt `theme-boot.js` ustawia motyw przed pierwszym malowaniem strony, co usuwa błysk niewłaściwego motywu.
+
+## Stany paska
+
+Pasek pokazuje stany: ładowanie, gotowy, brak połączenia (z danymi z pamięci podręcznej) i błąd. Stan braku połączenia wyłącza wyszukiwanie i powiadomienia z opisem powodu, a wylogowanie wymaga połączenia.
+
+## Dostępność
+
+- Pierwszym elementem w kolejności fokusu jest odnośnik „Przejdź do treści”, który przenosi fokus na `#content`.
+- Pasek nie zasłania elementu z fokusem: powłoka ustawia `scroll-padding-top` na wysokość paska.
+- Cele dotykowe w powłoce mają co najmniej 40 × 40 px.
+- Komunikaty o stanie trafiają do regionu `aria-live`.
+
+## Punkty rozszerzeń
+
+Usługi Premium dopisują pozycje do paska przez `extensions` w kontekście powłoki. Rozszerzenie bez uprawnień jest ukryte albo pokazuje zaślepkę z odnośnikiem do oferty, zależnie od deklaracji `free_behavior`.

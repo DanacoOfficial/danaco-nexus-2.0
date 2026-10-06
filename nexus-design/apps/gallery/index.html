@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Galeria Nexus Design</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="bg-app text-fg">
+    <main class="mx-auto flex max-w-3xl flex-col gap-6 p-4 md:p-8">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-style-h2">Preset Tailwind dla Nexusa</h1>
+          <p class="text-muted">
+            Klasy narzędziowe Tailwinda zasilane zmiennymi CSS o prefiksie nx.
+          </p>
+        </div>
+        <label class="flex items-center gap-2 text-sm">
+          <span>Motyw</span>
+          <select
+            id="theme-select"
+            class="rounded-md border border-line-control bg-raised px-3 py-2 text-fg focus-visible:outline-2 focus-visible:outline-focus-ring"
+          >
+            <option value="">Systemowy</option>
+            <option value="light">Jasny</option>
+            <option value="dark">Ciemny</option>
+            <option value="amoled">AMOLED</option>
+          </select>
+        </label>
+      </header>
+
+      <section
+        id="sample-card"
+        aria-labelledby="sample-card-title"
+        class="bg-app text-fg rounded-md p-4 border border-line"
+      >
+        <h2 id="sample-card-title" class="text-style-h4">Karta przykładowa</h2>
+        <p class="mt-2 text-muted">
+          Tło, tekst, promień i odstęp pochodzą wyłącznie z klas presetu.
+        </p>
+      </section>
+
+      <section class="grid gap-4 sm:grid-cols-2" aria-label="Role kolorów">
+        <div class="bg-raised rounded-lg p-4 border border-line">
+          <p class="text-fg">Powierzchnia podniesiona</p>
+          <p class="text-subtle text-sm">Kolor tekstu drugorzędnego</p>
+        </div>
+        <div class="bg-accent-soft rounded-lg p-4">
+          <p class="text-accent">Akcent</p>
+          <button
+            type="button"
+            class="mt-2 rounded-md bg-accent-fill px-4 py-2 text-on-accent hover:bg-accent-fill-hover focus-visible:outline-2 focus-visible:outline-focus-ring"
+          >
+            Zapisz zmiany
+          </button>
+        </div>
+        <div class="bg-success-soft rounded-lg p-4 text-success">
+          Operacja zakończona powodzeniem.
+        </div>
+        <div class="bg-danger-soft rounded-lg p-4 text-danger">Nie udało się zapisać zmian.</div>
+      </section>
+    </main>
+  </body>
+</html>

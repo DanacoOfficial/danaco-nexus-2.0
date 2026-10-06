@@ -1,0 +1,177 @@
+/* Kopia nexus-mail/packages/design-system/dist/css/tokens.css: motyw jasny w całości, pozostałe motywy tylko role `--nm-theme-*` (prymitywy powtarzają się w każdym bloku, wartości te same). */
+
+:root, [data-theme='light'] {
+  --nm-color-brand-coral: #FF8A5B;
+  --nm-color-brand-pink: #F2528F;
+  --nm-color-brand-violet: #7B5CFF;
+  --nm-color-brand-blue: #3BA7FF;
+  --nm-color-violet-50: #F3F0FF;
+  --nm-color-violet-100: #E6E0FF;
+  --nm-color-violet-200: #CDBFFF;
+  --nm-color-violet-300: #AE99FF;
+  --nm-color-violet-400: #9377FF;
+  --nm-color-violet-500: #7B5CFF;
+  --nm-color-violet-600: #6A45F5;
+  --nm-color-violet-700: #5733D6;
+  --nm-color-violet-800: #4527AD;
+  --nm-color-violet-900: #33207F;
+  --nm-color-neutral-0: #FFFFFF;
+  --nm-color-neutral-25: #F9FAFE;
+  --nm-color-neutral-50: #F2F3F8;
+  --nm-color-neutral-100: #E7E9F0;
+  --nm-color-neutral-200: #D3D6E0;
+  --nm-color-neutral-300: #B4B8C5;
+  --nm-color-neutral-400: #9A9EA9;
+  --nm-color-neutral-500: #787B87;
+  --nm-color-neutral-550: #666975;
+  --nm-color-neutral-600: #5C5F6B;
+  --nm-color-neutral-700: #3F424D;
+  --nm-color-neutral-800: #2A2C36;
+  --nm-color-neutral-850: #1F212B;
+  --nm-color-neutral-900: #191B25;
+  --nm-color-neutral-950: #0D0F17;
+  --nm-color-neutral-1000: #000000;
+  --nm-color-midnight-50: #E8ECFF;
+  --nm-color-midnight-200: #C3CBEE;
+  --nm-color-midnight-300: #9FAAD9;
+  --nm-color-midnight-800: #22307A;
+  --nm-color-midnight-850: #18235A;
+  --nm-color-midnight-900: #111A40;
+  --nm-color-midnight-950: #0B1230;
+  --nm-color-red-300: #FF8A92;
+  --nm-color-red-700: #B3261E;
+  --nm-color-green-300: #5CD08E;
+  --nm-color-green-700: #1B6E3E;
+  --nm-color-amber-300: #F5BF55;
+  --nm-color-amber-700: #8A4F00;
+  --nm-font-family-sans: Figtree, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --nm-font-family-mono: "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --nm-font-weight-regular: 400;
+  --nm-font-weight-medium: 500;
+  --nm-font-weight-semibold: 600;
+  --nm-font-weight-bold: 700;
+  --nm-font-size-xs: 12px;
+  --nm-font-size-sm: 13px;
+  --nm-font-size-md: 14px;
+  --nm-font-size-lg: 16px;
+  --nm-font-size-xl: 20px;
+  --nm-font-size-2xl: 24px;
+  --nm-font-size-3xl: 32px;
+  --nm-space-0: 0px;
+  --nm-space-1: 4px;
+  --nm-space-2: 8px;
+  --nm-space-3: 12px;
+  --nm-space-4: 16px;
+  --nm-space-5: 20px;
+  --nm-space-6: 24px;
+  --nm-space-8: 32px;
+  --nm-space-10: 40px;
+  --nm-space-12: 48px;
+  --nm-radius-sm: 4px;
+  --nm-radius-md: 8px;
+  --nm-radius-lg: 12px;
+  --nm-radius-xl: 20px;
+  --nm-radius-full: 9999px;
+  --nm-motion-duration-instant: 80ms;
+  --nm-motion-duration-fast: 150ms;
+  --nm-motion-duration-normal: 240ms;
+  --nm-motion-duration-slow: 360ms;
+  --nm-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --nm-motion-easing-enter: cubic-bezier(0, 0, 0, 1);
+  --nm-motion-easing-exit: cubic-bezier(0.3, 0, 1, 1);
+  --nm-motion-easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --nm-theme-bg-canvas: var(--nm-color-neutral-25);
+  --nm-theme-bg-surface: var(--nm-color-neutral-0);
+  --nm-theme-bg-raised: var(--nm-color-neutral-0);
+  --nm-theme-bg-subtle: var(--nm-color-neutral-50);
+  --nm-theme-bg-selected: var(--nm-color-violet-50);
+  --nm-theme-bg-hover: var(--nm-color-neutral-100);
+  --nm-theme-text-primary: var(--nm-color-neutral-900);
+  --nm-theme-text-secondary: var(--nm-color-neutral-600);
+  --nm-theme-text-tertiary: var(--nm-color-neutral-550);
+  --nm-theme-text-accent: var(--nm-color-violet-600);
+  --nm-theme-text-danger: var(--nm-color-red-700);
+  --nm-theme-text-success: var(--nm-color-green-700);
+  --nm-theme-text-warning: var(--nm-color-amber-700);
+  --nm-theme-accent-fill: var(--nm-color-violet-600);
+  --nm-theme-accent-fill-hover: var(--nm-color-violet-700);
+  --nm-theme-accent-on-fill: var(--nm-color-neutral-0);
+  --nm-theme-border-default: var(--nm-color-neutral-200);
+  --nm-theme-border-strong: var(--nm-color-neutral-500);
+  --nm-theme-border-focus: var(--nm-color-violet-600);
+}
+
+[data-theme='dark'] {
+  --nm-theme-bg-canvas: var(--nm-color-neutral-950);
+  --nm-theme-bg-surface: var(--nm-color-neutral-900);
+  --nm-theme-bg-raised: var(--nm-color-neutral-850);
+  --nm-theme-bg-subtle: var(--nm-color-neutral-850);
+  --nm-theme-bg-selected: var(--nm-color-violet-900);
+  --nm-theme-bg-hover: var(--nm-color-neutral-800);
+  --nm-theme-text-primary: var(--nm-color-neutral-25);
+  --nm-theme-text-secondary: var(--nm-color-neutral-300);
+  --nm-theme-text-tertiary: var(--nm-color-neutral-400);
+  --nm-theme-text-accent: var(--nm-color-violet-300);
+  --nm-theme-text-danger: var(--nm-color-red-300);
+  --nm-theme-text-success: var(--nm-color-green-300);
+  --nm-theme-text-warning: var(--nm-color-amber-300);
+  --nm-theme-accent-fill: var(--nm-color-violet-400);
+  --nm-theme-accent-fill-hover: var(--nm-color-violet-300);
+  --nm-theme-accent-on-fill: var(--nm-color-neutral-950);
+  --nm-theme-border-default: var(--nm-color-neutral-800);
+  --nm-theme-border-strong: var(--nm-color-neutral-500);
+  --nm-theme-border-focus: var(--nm-color-violet-300);
+}
+
+[data-theme='amoled'] {
+  --nm-theme-bg-canvas: var(--nm-color-neutral-1000);
+  --nm-theme-bg-surface: var(--nm-color-neutral-1000);
+  --nm-theme-bg-raised: var(--nm-color-neutral-950);
+  --nm-theme-bg-subtle: var(--nm-color-neutral-950);
+  --nm-theme-bg-selected: var(--nm-color-violet-900);
+  --nm-theme-bg-hover: var(--nm-color-neutral-900);
+  --nm-theme-text-primary: var(--nm-color-neutral-25);
+  --nm-theme-text-secondary: var(--nm-color-neutral-300);
+  --nm-theme-text-tertiary: var(--nm-color-neutral-400);
+  --nm-theme-text-accent: var(--nm-color-violet-300);
+  --nm-theme-text-danger: var(--nm-color-red-300);
+  --nm-theme-text-success: var(--nm-color-green-300);
+  --nm-theme-text-warning: var(--nm-color-amber-300);
+  --nm-theme-accent-fill: var(--nm-color-violet-400);
+  --nm-theme-accent-fill-hover: var(--nm-color-violet-300);
+  --nm-theme-accent-on-fill: var(--nm-color-neutral-1000);
+  --nm-theme-border-default: var(--nm-color-neutral-850);
+  --nm-theme-border-strong: var(--nm-color-neutral-500);
+  --nm-theme-border-focus: var(--nm-color-violet-300);
+}
+
+[data-theme='midnight'] {
+  --nm-theme-bg-canvas: var(--nm-color-midnight-950);
+  --nm-theme-bg-surface: var(--nm-color-midnight-900);
+  --nm-theme-bg-raised: var(--nm-color-midnight-850);
+  --nm-theme-bg-subtle: var(--nm-color-midnight-850);
+  --nm-theme-bg-selected: var(--nm-color-violet-900);
+  --nm-theme-bg-hover: var(--nm-color-midnight-800);
+  --nm-theme-text-primary: var(--nm-color-midnight-50);
+  --nm-theme-text-secondary: var(--nm-color-midnight-200);
+  --nm-theme-text-tertiary: var(--nm-color-midnight-300);
+  --nm-theme-text-accent: var(--nm-color-violet-200);
+  --nm-theme-text-danger: var(--nm-color-red-300);
+  --nm-theme-text-success: var(--nm-color-green-300);
+  --nm-theme-text-warning: var(--nm-color-amber-300);
+  --nm-theme-accent-fill: var(--nm-color-violet-400);
+  --nm-theme-accent-fill-hover: var(--nm-color-violet-300);
+  --nm-theme-accent-on-fill: var(--nm-color-midnight-950);
+  --nm-theme-border-default: var(--nm-color-midnight-800);
+  --nm-theme-border-strong: var(--nm-color-midnight-300);
+  --nm-theme-border-focus: var(--nm-color-violet-200);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-theme] {
+    --nm-motion-duration-instant: 0ms;
+    --nm-motion-duration-fast: 0ms;
+    --nm-motion-duration-normal: 0ms;
+    --nm-motion-duration-slow: 0ms;
+  }
+}

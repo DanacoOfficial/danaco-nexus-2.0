@@ -1,0 +1,186 @@
+/* Ekrany logowania, rejestracji i weryfikacji dwuetapowej (`@nexus/design-react/auth`). */
+.nx-auth {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-4);
+  inline-size: 100%;
+  max-inline-size: var(--nx-layout-dialog-sm);
+  margin-inline: auto;
+  color: var(--nx-fg);
+  font-family: var(--nx-font-family-ui);
+}
+
+.nx-auth__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-2);
+}
+
+.nx-auth__title {
+  margin: 0;
+  font: var(--nx-text-style-title);
+}
+
+.nx-auth__description {
+  margin: 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-body);
+}
+
+.nx-auth__error,
+.nx-auth__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nx-space-2);
+  margin: 0;
+  padding: var(--nx-space-3);
+  border-radius: var(--nx-radius-md);
+  font: var(--nx-text-style-body-sm);
+}
+
+.nx-auth__error {
+  background: var(--nx-danger-soft);
+  color: var(--nx-danger);
+}
+
+.nx-auth__notice {
+  background: var(--nx-success-soft);
+  color: var(--nx-success);
+}
+
+.nx-auth__error > svg,
+.nx-auth__notice > svg {
+  flex: none;
+  margin-block-start: var(--nx-space-0-5);
+}
+
+.nx-auth__links,
+.nx-auth__footer {
+  margin: 0;
+  font: var(--nx-text-style-body-sm);
+}
+
+.nx-auth__footer {
+  color: var(--nx-muted);
+  text-align: center;
+}
+
+.nx-auth__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-3);
+  margin: 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.nx-auth__divider::before,
+.nx-auth__divider::after {
+  content: "";
+  flex: 1;
+  border-block-start: var(--nx-border-width-thin) solid var(--nx-line);
+}
+
+.nx-auth__link {
+  color: var(--nx-accent);
+  text-decoration: underline;
+  text-underline-offset: var(--nx-space-0-5);
+}
+
+.nx-auth__link:hover {
+  color: var(--nx-accent-fill-hover);
+}
+
+.nx-auth__alternatives,
+.nx-auth__actions,
+.nx-passkey {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-2);
+}
+
+.nx-auth__actions {
+  flex-flow: row wrap;
+}
+
+.nx-providers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nx-providers .nx-button {
+  box-sizing: border-box;
+  color: var(--nx-fg);
+  text-decoration: none;
+}
+
+.nx-password-meter {
+  block-size: var(--nx-space-1);
+  margin-block-start: calc(var(--nx-space-2) * -1);
+  border-radius: var(--nx-radius-pill);
+  background: var(--nx-line);
+  overflow: hidden;
+}
+
+.nx-password-meter__fill {
+  display: block;
+  block-size: 100%;
+  background: var(--nx-warning);
+  transition: inline-size var(--nx-duration-fast) var(--nx-easing-standard);
+}
+
+.nx-password-meter__fill[data-complete] {
+  background: var(--nx-success);
+}
+
+.nx-totp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-space-4);
+}
+
+.nx-totp__qr {
+  inline-size: min(100%, 11rem);
+  aspect-ratio: 1;
+  padding: var(--nx-space-2);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-color-white);
+}
+
+.nx-totp__secret {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nx-space-2);
+  min-inline-size: 12rem;
+}
+
+.nx-totp__secret-label {
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.nx-totp__secret-value,
+.nx-recovery-codes code {
+  font: var(--nx-text-style-code);
+  font-variant-numeric: var(--nx-font-numeric-tabular);
+  overflow-wrap: anywhere;
+}
+
+.nx-recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--nx-space-2);
+  margin: 0;
+  padding: var(--nx-space-4);
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-raised);
+  list-style: none;
+}

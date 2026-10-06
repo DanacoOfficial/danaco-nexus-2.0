@@ -1,0 +1,55 @@
+/* Banery planu pod paskiem powłoki (402 i 429). */
+.nx-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-space-3) var(--nx-space-4);
+  box-sizing: border-box;
+  padding: var(--nx-space-3) var(--nx-space-4);
+  border-block-end: var(--nx-border-width-thin) solid var(--nx-line);
+  background: var(--nx-info-soft);
+  color: var(--nx-fg);
+  font: var(--nx-text-style-body-sm);
+}
+
+.nx-banner[data-kind="plan-limit"] {
+  background: var(--nx-warning-soft);
+}
+
+.nx-banner__body {
+  display: grid;
+  flex: 1;
+  gap: var(--nx-space-1);
+  min-inline-size: 12rem;
+}
+
+.nx-banner__title {
+  margin: 0;
+  font: var(--nx-text-style-label);
+}
+
+.nx-banner__detail {
+  margin: 0;
+  color: var(--nx-muted);
+}
+
+.nx-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nx-space-2);
+}
+
+.nx-banner[data-variant="page"],
+.nx-banner[data-variant="dialog"] {
+  flex-direction: column;
+  align-items: stretch;
+  max-inline-size: var(--nx-layout-dialog-md);
+  margin-inline: auto;
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-lg);
+}
+
+.nx-banner[data-variant="dialog"] {
+  border: 0;
+  background: transparent;
+}

@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+coverage/
+dist/
+.github/workflows/gate.yml
+.github/workflows/main-without-pr.yml
+.github/actionlint.yaml
+**/*.md
+packages/icons/src/generated/
+packages/design-tokens/tests/fixtures/
+packages/styles/src/generated/
+test-results/
+contracts/

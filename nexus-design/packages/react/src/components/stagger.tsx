@@ -1,0 +1,40 @@
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  type CSSProperties,
+  type ElementType,
+  type ReactNode,
+} from "react";
+import { cx, type BaseProps } from "../types.ts";
+
+const MAX_STAGGER_STEPS = 4;
+
+export interface StaggerProps extends BaseProps {
+  as?: ElementType;
+  children: ReactNode;
+}
+
+/** Opóźnienie wejścia elementu o danym numerze: najwyżej `MAX_STAGGER_STEPS` kroków `--nx-stagger-step`. */
+export function staggerDelay(index: number): CSSProperties {
+  const step = Math.min(index, MAX_STAGGER_STEPS);
+  return {
+    "--nx-stagger-delay": `calc(var(--nx-stagger-step) * ${String(step)})`,
+  } as CSSProperties;
+}
+
+/** Kaskada wejścia: kolejne dzieci dostają rosnące opóźnienie, od piątego wchodzą razem z czwartym. */
+export function Stagger({ as: Element = "div", className, children, ...rest }: StaggerProps) {
+  const items = Children.toArray(children).map((child, index) => {
+    if (!isValidElement<{ className?: string; style?: CSSProperties }>(child)) return child;
+    return cloneElement(child, {
+      className: cx(child.props.className, "nx-stagger-item"),
+      style: { ...staggerDelay(index), ...child.props.style },
+    });
+  });
+  return (
+    <Element className={className} {...rest}>
+      {items}
+    </Element>
+  );
+}

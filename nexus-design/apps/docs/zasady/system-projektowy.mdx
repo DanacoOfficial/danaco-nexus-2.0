@@ -1,0 +1,730 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Zasady/System projektowy" />
+
+# System projektowy
+
+## 1. Czym jest system projektowy Nexus
+
+Nexus to osobisty system AI, nie panel administracyjny. System projektowy ustala,
+jak wygląda i zachowuje się każda powierzchnia produktu: aplikacja PWA (React 19, Vite,
+Tailwind CSS 4), strona produktu i materiały marki. Poziom odniesienia: Claude, Linear,
+Raycast, Arc, Notion, Perplexity — spokojne powierzchnie, gęsta, lecz czytelna informacja,
+praca agenta pokazana jawnie.
+
+```
+             ┌─────────────── marka C3 „Przestrzeń” ───────────────┐
+             │  łuk + punkt · Aurora · Figtree · ciepło, spokój      │
+             └───────────────────────────┬──────────────────────────┘
+                                         ▼
+┌──────────────────┐   ┌──────────────────────────────┐   ┌─────────────────────────┐
+│ design-tokens/   │──▶│ design-system/DESIGN_SYSTEM  │──▶│ ui-kit/COMPONENT_LIBRARY │──▶ ekrany
+│ wartości (JSON)  │   │ reguły, role, kontrast       │   │ komponenty, stany, API   │   (Produkt i UX)
+└──────────────────┘   └──────────────────────────────┘   └─────────────────────────┘
+```
+
+---
+
+## 2. Zasady projektowe
+
+Każda zasada rozstrzyga spór. Uzasadnienie w jednym zdaniu, przykład „tak” i „nie” z realiów
+produktu.
+
+| Zasada                                                                                                   | Uzasadnienie                                                                          | Tak                                                                                                   | Nie                                                                                         |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Treść przed ramą.** Powierzchnie są ciche, kolor niesie wyłącznie znaczenie.                           | Użytkownik przychodzi do swoich dokumentów i rozmów, nie do interfejsu.               | Tło `app`, karta `raised` z obrysem `line`, jedynym kolorem jest znacznik stanu pliku.                | Kolorowe nagłówki sekcji, gradient w tle paska bocznego.                                    |
+| **Jeden akcent.** Iris (`accent`) oznacza działanie, zaznaczenie i fokus; nic innego nie jest fioletowe. | Jeden kolor akcentu czyta się jako „tu można kliknąć”, dwa — jako szum.               | Link, aktywna pozycja paska bocznego i przycisk główny w Iris.                                        | Przycisk główny zielony na ekranie plików, bo „pasuje do znacznika Zindeksowano”.           |
+| **Aurora znaczy „AI pracuje”.** Gradient pojawia się, gdy działa agent albo gdy przemawia marka.         | Użytkownik uczy się, że poświata = asystent, i widzi pracę agenta bez czytania.       | Obrys `aurora-cool` i poświata `glow-ai` na `AgentStatus` w toku; przycisk wysyłki aktywny w Aurorze. | Aurora jako tło karty projektu albo kolor nagłówka.                                         |
+| **Praca agenta jest jawna i przerywalna.** Każdy krok ma nazwę, stan, czas i wyjście awaryjne.           | Zaufanie do agenta rośnie, gdy widać, co robi, i można go zatrzymać.                  | „Uruchamiam Real-ESRGAN… 9,8 s” z przyciskiem „Zatrzymaj” i dziennikiem kroku.                        | Sam kręcący się wskaźnik bez opisu przez 40 s.                                              |
+| **Gęsto, ale oddychająco.** Kontrolki 32–36 px, treść rozmowy w kolumnie 768 px, interlinia 1,65.        | Użytkownik pracuje długo; gęstość oszczędza ruch oka, oddech chroni przed zmęczeniem. | Tabela plików z wierszem 44 px i kolumną liczb wyrównaną do prawej.                                   | Wiadomości na całą szerokość monitora 2560 px.                                              |
+| **Klawiatura jest pierwszym wskaźnikiem.** Każde działanie ma skrót albo pozycję w palecie poleceń.      | Użytkownicy Raycasta i Lineara oczekują, że ręka nie musi opuszczać klawiatury.       | `Ctrl K` otwiera paletę, `Esc` zatrzymuje agenta, skróty widoczne w menu.                             | Funkcja „Popraw jakość skanu” dostępna wyłącznie z menu kontekstowego myszy.                |
+| **Spokój w błędzie.** Komunikat mówi, co się stało i co zrobić dalej, bez alarmu.                        | Prywatny asystent ma brzmieć jak ktoś, kto ogarnia sytuację.                          | „Plik ma 2,3 GB — limit wynosi 500 MB. Skróć nagranie albo prześlij je przez chmurę plików.”          | komunikat wersalikami „BŁĄD” z wykrzyknikami, na czerwonym pasku przez całą szerokość okna. |
+
+---
+
+## 3. Architektura tokenów
+
+Trzy warstwy: bazowa (skale), marka (Aurora i kolory znaku), semantyczna (role zależne od
+motywu). Komponenty sięgają wyłącznie do warstwy semantycznej i do skal niekolorystycznych.
+Pełny opis, konwencja nazw, budowanie i mapowanie na `@theme` Tailwind CSS 4:
+Tokeny projektowe.
+
+| Warstwa     | Przykład                                                                              | Kto używa                                                          |
+| ----------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Bazowa      | `--color-neutral-900`, `--space-4`, `--radius-lg`, `--duration-base`, `--control-md`  | warstwa semantyczna; odstępy, promienie i czasy — także komponenty |
+| Marka       | `--color-brand-aurora`, `--color-brand-aurora-cool`, `--color-brand-aurora-cool-fill` | znak, awatar asystenta, elementy pracy AI                          |
+| Semantyczna | `--app`, `--fg`, `--muted`, `--accent`, `--line-control`, `--danger-soft`             | wszystkie komponenty                                               |
+
+Świadome wyjątki od zakazu odwołań do skal bazowych (jedyne dopuszczalne):
+
+| Komponent                                           | Token bazowy                                                                              | Powód                                                                        |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `Tooltip`                                           | `--color-neutral-800` (ciemny), `--color-neutral-900` (jasny), tekst `--color-neutral-50` | dymek podpowiedzi jest ciemny w obu motywach, czytelny na każdej powierzchni |
+| `Avatar` użytkownika                                | `--color-primary-700`, tekst `--color-white`                                              | wypełnienie inicjałów niezależne od motywu (biel 7,06:1)                     |
+| `BeforeAfterCompare`                                | `--color-white` (uchwyt)                                                                  | uchwyt musi być widoczny na każdym obrazie                                   |
+| `Avatar` asystenta, przycisk wysyłki, `AgentStatus` | `--color-brand-*`                                                                         | warstwa marki (rozdz. 4.2)                                                   |
+
+**Tak:** `background: var(--raised); border: var(--border-width-thin) solid var(--line);`
+**Nie:** `background: var(--color-neutral-900);` w komponencie karty — w motywie jasnym
+karta pozostałaby granatowa.
+
+---
+
+## 4. Kolory
+
+### 4.1 Skale bazowe
+
+Sześć skal po jedenaście stopni wygenerowano w przestrzeni OKLCH przy stałym odcieniu
+i krzywej jasności wspólnej dla skal barwnych (`L` 0,975 → 0,245); nasycenie maleje ku końcom
+skali i jest przycinane do gamy sRGB. Neutralna skala ma lekki odcień granatowy (hue 272),
+który łączy grafit z Iris. Wartość OKLCH każdego stopnia zapisano w `colors.json`
+(`$extensions.pl.danaco.oklch`).
+
+#### Neutral
+
+| Stopień | Token CSS             | HEX       | OKLCH                      |
+| ------- | --------------------- | --------- | -------------------------- |
+| 50      | `--color-neutral-50`  | `#F9FAFE` | `oklch(0.985 0.005 275.0)` |
+| 100     | `--color-neutral-100` | `#EFF2FB` | `oklch(0.961 0.012 271.3)` |
+| 200     | `--color-neutral-200` | `#E0E3EC` | `oklch(0.916 0.013 271.3)` |
+| 300     | `--color-neutral-300` | `#C8CCD6` | `oklch(0.845 0.015 268.5)` |
+| 400     | `--color-neutral-400` | `#9A9EA9` | `oklch(0.699 0.017 269.9)` |
+| 500     | `--color-neutral-500` | `#787B87` | `oklch(0.584 0.019 274.6)` |
+| 600     | `--color-neutral-600` | `#595D69` | `oklch(0.479 0.020 271.0)` |
+| 700     | `--color-neutral-700` | `#3F4350` | `oklch(0.384 0.023 271.8)` |
+| 800     | `--color-neutral-800` | `#292C37` | `oklch(0.295 0.020 273.1)` |
+| 900     | `--color-neutral-900` | `#191B25` | `oklch(0.225 0.020 275.9)` |
+| 950     | `--color-neutral-950` | `#0D0F17` | `oklch(0.170 0.017 273.6)` |
+
+#### Primary (Iris)
+
+| Stopień | Token CSS             | HEX       | OKLCH                      |
+| ------- | --------------------- | --------- | -------------------------- |
+| 50      | `--color-primary-50`  | `#F6F6FE` | `oklch(0.975 0.011 286.2)` |
+| 100     | `--color-primary-100` | `#EBEBFF` | `oklch(0.946 0.027 285.9)` |
+| 200     | `--color-primary-200` | `#D8D6FE` | `oklch(0.890 0.055 287.5)` |
+| 300     | `--color-primary-300` | `#BFBBFE` | `oklch(0.819 0.094 286.9)` |
+| 400     | `--color-primary-400` | `#A298FE` | `oklch(0.730 0.145 286.7)` |
+| 500     | `--color-primary-500` | `#8A72FE` | `oklch(0.644 0.200 287.3)` |
+| 600     | `--color-primary-600` | `#754DF7` | `oklch(0.566 0.238 286.9)` |
+| 700     | `--color-primary-700` | `#5F3ACD` | `oklch(0.485 0.212 287.2)` |
+| 800     | `--color-primary-800` | `#4928A5` | `oklch(0.404 0.186 286.9)` |
+| 900     | `--color-primary-900` | `#34177B` | `oklch(0.321 0.154 287.3)` |
+| 950     | `--color-primary-950` | `#210C55` | `oklch(0.246 0.120 286.9)` |
+
+#### Success
+
+| Stopień | Token CSS             | HEX       | OKLCH                      |
+| ------- | --------------------- | --------- | -------------------------- |
+| 50      | `--color-success-50`  | `#E3FFEE` | `oklch(0.975 0.037 159.0)` |
+| 100     | `--color-success-100` | `#BFFED8` | `oklch(0.945 0.082 157.9)` |
+| 200     | `--color-success-200` | `#9DF0C0` | `oklch(0.889 0.105 158.0)` |
+| 300     | `--color-success-300` | `#76DDA5` | `oklch(0.820 0.126 158.2)` |
+| 400     | `--color-success-400` | `#44C384` | `oklch(0.731 0.145 157.8)` |
+| 500     | `--color-success-500` | `#06A869` | `oklch(0.645 0.150 157.9)` |
+| 600     | `--color-success-600` | `#028C57` | `oklch(0.564 0.131 158.1)` |
+| 700     | `--color-success-700` | `#037146` | `oklch(0.484 0.111 158.4)` |
+| 800     | `--color-success-800` | `#025835` | `oklch(0.406 0.094 158.0)` |
+| 900     | `--color-success-900` | `#023E24` | `oklch(0.321 0.074 157.9)` |
+| 950     | `--color-success-950` | `#002816` | `oklch(0.244 0.056 158.9)` |
+
+#### Warning
+
+| Stopień | Token CSS             | HEX       | OKLCH                     |
+| ------- | --------------------- | --------- | ------------------------- |
+| 50      | `--color-warning-50`  | `#FFF5EA` | `oklch(0.975 0.018 70.2)` |
+| 100     | `--color-warning-100` | `#FFE9CF` | `oklch(0.945 0.042 71.9)` |
+| 200     | `--color-warning-200` | `#FED29C` | `oklch(0.889 0.085 72.1)` |
+| 300     | `--color-warning-300` | `#F6B662` | `oklch(0.819 0.125 72.0)` |
+| 400     | `--color-warning-400` | `#DF9728` | `oklch(0.731 0.145 72.1)` |
+| 500     | `--color-warning-500` | `#C07D02` | `oklch(0.644 0.138 71.9)` |
+| 600     | `--color-warning-600` | `#A16804` | `oklch(0.565 0.120 71.5)` |
+| 700     | `--color-warning-700` | `#825403` | `oklch(0.485 0.103 72.4)` |
+| 800     | `--color-warning-800` | `#654001` | `oklch(0.405 0.086 72.2)` |
+| 900     | `--color-warning-900` | `#482C01` | `oklch(0.320 0.068 71.4)` |
+| 950     | `--color-warning-950` | `#2F1C01` | `oklch(0.245 0.051 72.8)` |
+
+#### Error
+
+| Stopień | Token CSS           | HEX       | OKLCH                     |
+| ------- | ------------------- | --------- | ------------------------- |
+| 50      | `--color-error-50`  | `#FEF4F5` | `oklch(0.975 0.011 10.3)` |
+| 100     | `--color-error-100` | `#FEE6E8` | `oklch(0.945 0.026 11.9)` |
+| 200     | `--color-error-200` | `#FFCCD0` | `oklch(0.891 0.058 13.0)` |
+| 300     | `--color-error-300` | `#FEA9B3` | `oklch(0.820 0.101 11.8)` |
+| 400     | `--color-error-400` | `#FE758B` | `oklch(0.730 0.168 12.2)` |
+| 500     | `--color-error-500` | `#ED496D` | `oklch(0.646 0.200 12.0)` |
+| 600     | `--color-error-600` | `#D02A56` | `oklch(0.566 0.200 12.0)` |
+| 700     | `--color-error-700` | `#AC1A43` | `oklch(0.486 0.178 12.3)` |
+| 800     | `--color-error-800` | `#880A32` | `oklch(0.404 0.155 11.9)` |
+| 900     | `--color-error-900` | `#640021` | `oklch(0.321 0.128 12.0)` |
+| 950     | `--color-error-950` | `#430014` | `oklch(0.244 0.098 11.4)` |
+
+#### Info (Sky)
+
+| Stopień | Token CSS          | HEX       | OKLCH                      |
+| ------- | ------------------ | --------- | -------------------------- |
+| 50      | `--color-info-50`  | `#F1F8FE` | `oklch(0.976 0.011 243.7)` |
+| 100     | `--color-info-100` | `#DFEFFF` | `oklch(0.945 0.028 248.1)` |
+| 200     | `--color-info-200` | `#BFDFFE` | `oklch(0.890 0.055 247.6)` |
+| 300     | `--color-info-300` | `#93CAFE` | `oklch(0.820 0.093 247.6)` |
+| 400     | `--color-info-400` | `#54AEFD` | `oklch(0.730 0.144 247.7)` |
+| 500     | `--color-info-500` | `#2193EA` | `oklch(0.646 0.161 247.8)` |
+| 600     | `--color-info-600` | `#017ACA` | `oklch(0.566 0.152 248.0)` |
+| 700     | `--color-info-700` | `#0062A4` | `oklch(0.484 0.130 248.0)` |
+| 800     | `--color-info-800` | `#024C80` | `oklch(0.406 0.108 247.8)` |
+| 900     | `--color-info-900` | `#01355C` | `oklch(0.321 0.085 248.0)` |
+| 950     | `--color-info-950` | `#00223E` | `oklch(0.246 0.066 247.8)` |
+
+### 4.2 Aurora i delikatny neon
+
+| Gradient                                                       | Przystanki                                                                                 | Gdzie wolno                                                                                                                                                  | Gdzie nie wolno                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| **Aurora** (`--color-brand-aurora`)                            | 135° · Apricot `#FF8A5B` 0% · Rose `#F2528F` 38% · Iris `#7B5CFF` 72% · Sky `#3BA7FF` 100% | znak, ikona aplikacji, ekran startowy, awatar asystenta, przycisk wysyłki w stanie gotowym, poświata ekranu powitalnego (rozmycie `--blur-lg`, krycie ≤ 16%) | tekst, tło karty, tło paska, obrys pola, przycisk inny niż wysyłka |
+| **Aurora cool — delikatny neon** (`--color-brand-aurora-cool`) | 135° · Iris → Sky                                                                          | obrys pracującego `AgentStatus`, pasek postępu pracy AI, ikona AI (`sparkle`) w konturze, wskaźnik nieokreślony                                              | wypełnienie pod tekstem (biel na Sky ma 2,57:1)                    |
+| **Aurora cool fill** (`--color-brand-aurora-cool-fill`)        | 135° · `primary.600` → `info.700`                                                          | wypełnienie przycisku `AI Action` z tekstem `on-accent`                                                                                                      | przycisk główny zwykłej akcji (ten jest w `accent-fill`)           |
+
+Poświata `--shadow-glow-ai` (Iris 35%, rozmycie 24 px) towarzyszy wyłącznie elementom,
+w których agent **właśnie pracuje** albo które go wywołują. Po zakończeniu pracy poświata
+gaśnie w czasie `--duration-slow`.
+
+| Kontrola na gradiencie                                | Wynik         | Wniosek                                           |
+| ----------------------------------------------------- | ------------- | ------------------------------------------------- |
+| Biel na `aurora-cool-fill`, minimum z 21 próbek       | 5,05:1        | tekst przycisku AI spełnia AA                     |
+| Biel na czystej `aurora-cool`, Iris → Sky             | 4,36 → 2,57:1 | nie kłaść tekstu na `aurora-cool`                 |
+| Biel na Aurorze, środek 30–70% (strefa ikony wysyłki) | ≥ 3,08:1      | ikona strzałki 20 px spełnia próg 3:1 dla grafiki |
+| Biel na Aurorze, krańce 0% i 100%                     | 2,32 i 2,57:1 | w rogach kafla nie umieszcza się informacji       |
+
+**Tak:** przycisk wysyłki 36 × 36 px w Aurorze, biała strzałka w środku, poświata `glow-ai`.
+**Nie:** napis „Nowa rozmowa” w kolorze gradientu (`background-clip: text`) w pasku bocznym.
+
+### 4.3 Role semantyczne
+
+Nazwy ról są zgodne z `frontend/src/styles.css`; kolumna „Ciemny” to motyw domyślny.
+
+| Rola                | Zmienna               | Ciemny (domyślny)       | Jasny                   | Przeznaczenie                                                                                                                                               |
+| ------------------- | --------------------- | ----------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app`               | `--app`               | `neutral.950` `#0D0F17` | `neutral.50` `#F9FAFE`  | Tło aplikacji                                                                                                                                               |
+| `side`              | `--side`              | `neutral.900` `#191B25` | `neutral.100` `#EFF2FB` | Tło paska bocznego                                                                                                                                          |
+| `raised`            | `--raised`            | `neutral.900` `#191B25` | `white` `#FFFFFF`       | Powierzchnia wyniesiona: karta, okno, menu                                                                                                                  |
+| `hover`             | `--hover`             | `neutral.800` `#292C37` | `neutral.200` `#E0E3EC` | Tło elementu pod kursorem                                                                                                                                   |
+| `bubble`            | `--bubble`            | `neutral.800` `#292C37` | `neutral.100` `#EFF2FB` | Dymek wiadomości użytkownika                                                                                                                                |
+| `line`              | `--line`              | `neutral.800` `#292C37` | `neutral.200` `#E0E3EC` | Linia podziału, obrys spoczynkowy                                                                                                                           |
+| `line-strong`       | `--line-strong`       | `neutral.700` `#3F4350` | `neutral.300` `#C8CCD6` | Obrys wyraźny o charakterze dekoracyjnym: przycisk wtórny, karta pod kursorem, separator mocny; nie jako jedyny wyznacznik kontrolki (do tego line-control) |
+| `line-control`      | `--line-control`      | `neutral.500` `#787B87` | `neutral.500` `#787B87` | Obrys kontrolki formularza (pole, pole wyboru, przełącznik) — co najmniej 3:1 wobec app, side i raised (WCAG 1.4.11)                                        |
+| `fg`                | `--fg`                | `neutral.50` `#F9FAFE`  | `neutral.900` `#191B25` | Tekst podstawowy                                                                                                                                            |
+| `muted`             | `--muted`             | `neutral.300` `#C8CCD6` | `neutral.700` `#3F4350` | Tekst drugorzędny                                                                                                                                           |
+| `subtle`            | `--subtle`            | `neutral.400` `#9A9EA9` | `neutral.600` `#595D69` | Tekst pomocniczy: tekst podpowiedzi pola, znacznik czasu, licznik                                                                                           |
+| `accent`            | `--accent`            | `primary.400` `#A298FE` | `primary.700` `#5F3ACD` | Akcent: link, fokus, zaznaczenie                                                                                                                            |
+| `accent-hover`      | `--accent-hover`      | `primary.300` `#BFBBFE` | `primary.800` `#4928A5` | Akcent pod kursorem                                                                                                                                         |
+| `accent-fill`       | `--accent-fill`       | `primary.600` `#754DF7` | `primary.600` `#754DF7` | Wypełnienie przycisku głównego                                                                                                                              |
+| `accent-fill-hover` | `--accent-fill-hover` | `primary.700` `#5F3ACD` | `primary.700` `#5F3ACD` | Wypełnienie przycisku głównego pod kursorem                                                                                                                 |
+| `accent-soft`       | `--accent-soft`       | `#7B5CFF29`             | `primary.100` `#EBEBFF` | Tło zaznaczenia, aktywnego elementu listy                                                                                                                   |
+| `on-accent`         | `--on-accent`         | `white` `#FFFFFF`       | `white` `#FFFFFF`       | Tekst na wypełnieniu akcentu                                                                                                                                |
+| `success`           | `--success`           | `success.400` `#44C384` | `success.700` `#037146` | Powodzenie — tekst i ikona                                                                                                                                  |
+| `success-soft`      | `--success-soft`      | `success.950` `#002816` | `success.50` `#E3FFEE`  | Powodzenie — tło                                                                                                                                            |
+| `warning`           | `--warning`           | `warning.400` `#DF9728` | `warning.700` `#825403` | Ostrzeżenie — tekst i ikona                                                                                                                                 |
+| `warning-soft`      | `--warning-soft`      | `warning.950` `#2F1C01` | `warning.50` `#FFF5EA`  | Ostrzeżenie — tło                                                                                                                                           |
+| `danger`            | `--danger`            | `error.400` `#FE758B`   | `error.600` `#D02A56`   | Błąd, działanie nieodwracalne — tekst i ikona                                                                                                               |
+| `danger-fill`       | `--danger-fill`       | `error.600` `#D02A56`   | `error.600` `#D02A56`   | Wypełnienie przycisku destrukcyjnego                                                                                                                        |
+| `danger-fill-hover` | `--danger-fill-hover` | `error.700` `#AC1A43`   | `error.700` `#AC1A43`   | Wypełnienie przycisku destrukcyjnego pod kursorem                                                                                                           |
+| `danger-soft`       | `--danger-soft`       | `error.950` `#430014`   | `error.50` `#FEF4F5`    | Błąd — tło                                                                                                                                                  |
+| `info`              | `--info`              | `info.400` `#54AEFD`    | `info.700` `#0062A4`    | Informacja — tekst i ikona                                                                                                                                  |
+| `info-soft`         | `--info-soft`         | `info.950` `#00223E`    | `info.50` `#F1F8FE`     | Informacja — tło                                                                                                                                            |
+| `code`              | `--code`              | `neutral.900` `#191B25` | `neutral.100` `#EFF2FB` | Tło bloku kodu                                                                                                                                              |
+| `focus-ring`        | `--focus-ring`        | `primary.400` `#A298FE` | `primary.600` `#754DF7` | Obrys fokusu klawiatury, 2 px, odsunięty o 2 px                                                                                                             |
+| `scrim`             | `--scrim`             | `#0D0F17B3`             | `#191B2566`             | Przyciemnienie pod oknem dialogowym i paletą poleceń                                                                                                        |
+| `glass`             | `--glass`             | `#0D0F17B8`             | `#F9FAFEB8`             | Powierzchnia szklana: app z kryciem 72%, zawsze z backdrop-filter blur i saturate                                                                           |
+
+Hierarchia powierzchni w motywie ciemnym: `app` (najciemniejsza) → `side` = `raised` (+1 stopień)
+→ `hover` = `bubble` = `line` (+2 stopnie) → `line-strong` (+3). Karta i okno odróżniają się od
+tła jaśniejszą powierzchnią i obrysem `line`; cień dopełnia.
+
+```
+motyw ciemny                               motyw jasny
+app      #0D0F17  ████                     app      #F9FAFE  ░░░░
+side     #191B25  ████  raised = side      side     #EFF2FB  ░░░░
+raised   #191B25  ████                     raised   #FFFFFF  ░░░░  (biała karta na app)
+hover    #292C37  ████  = bubble = line    hover    #E0E3EC  ░░░░
+```
+
+### 4.4 Tabela kontrastów
+
+Kontrast policzono narzędziowo (wzór luminancji względnej WCAG 2.2, kolory półprzezroczyste
+złożone z tłem) dla każdej pary tekst/tło i element/tło przewidzianej do wspólnego użycia.
+Próg 4,5:1 — tekst zwykły; 3:1 — elementy interfejsu i grafika (kryterium 1.4.11). Rola
+`accent-soft` w motywie ciemnym jest półprzezroczysta — wynik podano dla najjaśniejszej
+powierzchni, na której występuje (`raised`); na `app` jest wyższy (accent 6,61:1).
+
+| Tekst lub element | Tło                 | Próg  | Ciemny: wartości         | Ciemny        | Jasny: wartości          | Jasny         |
+| ----------------- | ------------------- | ----- | ------------------------ | ------------- | ------------------------ | ------------- |
+| `fg`              | `app`               | 4,5:1 | `#F9FAFE` na `#0D0F17`   | **18,34** tak | `#191B25` na `#F9FAFE`   | **16,44** tak |
+| `fg`              | `side`              | 4,5:1 | `#F9FAFE` na `#191B25`   | **16,44** tak | `#191B25` na `#EFF2FB`   | **15,32** tak |
+| `fg`              | `raised`            | 4,5:1 | `#F9FAFE` na `#191B25`   | **16,44** tak | `#191B25` na `#FFFFFF`   | **17,15** tak |
+| `fg`              | `hover`             | 4,5:1 | `#F9FAFE` na `#292C37`   | **13,34** tak | `#191B25` na `#E0E3EC`   | **13,36** tak |
+| `fg`              | `bubble`            | 4,5:1 | `#F9FAFE` na `#292C37`   | **13,34** tak | `#191B25` na `#EFF2FB`   | **15,32** tak |
+| `fg`              | `code`              | 4,5:1 | `#F9FAFE` na `#191B25`   | **16,44** tak | `#191B25` na `#EFF2FB`   | **15,32** tak |
+| `fg`              | `accent-soft`       | 4,5:1 | `#F9FAFE` na `#7B5CFF29` | **13,86** tak | `#191B25` na `#EBEBFF`   | **14,58** tak |
+| `muted`           | `app`               | 4,5:1 | `#C8CCD6` na `#0D0F17`   | **11,90** tak | `#3F4350` na `#F9FAFE`   | **9,45** tak  |
+| `muted`           | `side`              | 4,5:1 | `#C8CCD6` na `#191B25`   | **10,67** tak | `#3F4350` na `#EFF2FB`   | **8,81** tak  |
+| `muted`           | `raised`            | 4,5:1 | `#C8CCD6` na `#191B25`   | **10,67** tak | `#3F4350` na `#FFFFFF`   | **9,86** tak  |
+| `muted`           | `hover`             | 4,5:1 | `#C8CCD6` na `#292C37`   | **8,65** tak  | `#3F4350` na `#E0E3EC`   | **7,68** tak  |
+| `muted`           | `bubble`            | 4,5:1 | `#C8CCD6` na `#292C37`   | **8,65** tak  | `#3F4350` na `#EFF2FB`   | **8,81** tak  |
+| `subtle`          | `app`               | 4,5:1 | `#9A9EA9` na `#0D0F17`   | **7,14** tak  | `#595D69` na `#F9FAFE`   | **6,30** tak  |
+| `subtle`          | `side`              | 4,5:1 | `#9A9EA9` na `#191B25`   | **6,40** tak  | `#595D69` na `#EFF2FB`   | **5,87** tak  |
+| `subtle`          | `raised`            | 4,5:1 | `#9A9EA9` na `#191B25`   | **6,40** tak  | `#595D69` na `#FFFFFF`   | **6,57** tak  |
+| `accent`          | `app`               | 4,5:1 | `#A298FE` na `#0D0F17`   | **7,71** tak  | `#5F3ACD` na `#F9FAFE`   | **6,77** tak  |
+| `accent`          | `side`              | 4,5:1 | `#A298FE` na `#191B25`   | **6,91** tak  | `#5F3ACD` na `#EFF2FB`   | **6,31** tak  |
+| `accent`          | `raised`            | 4,5:1 | `#A298FE` na `#191B25`   | **6,91** tak  | `#5F3ACD` na `#FFFFFF`   | **7,06** tak  |
+| `accent`          | `accent-soft`       | 4,5:1 | `#A298FE` na `#7B5CFF29` | **5,82** tak  | `#5F3ACD` na `#EBEBFF`   | **6,01** tak  |
+| `accent-hover`    | `app`               | 4,5:1 | `#BFBBFE` na `#0D0F17`   | **10,71** tak | `#4928A5` na `#F9FAFE`   | **9,45** tak  |
+| `on-accent`       | `accent-fill`       | 4,5:1 | `#FFFFFF` na `#754DF7`   | **5,05** tak  | `#FFFFFF` na `#754DF7`   | **5,05** tak  |
+| `on-accent`       | `accent-fill-hover` | 4,5:1 | `#FFFFFF` na `#5F3ACD`   | **7,06** tak  | `#FFFFFF` na `#5F3ACD`   | **7,06** tak  |
+| `on-accent`       | `danger-fill`       | 4,5:1 | `#FFFFFF` na `#D02A56`   | **5,06** tak  | `#FFFFFF` na `#D02A56`   | **5,06** tak  |
+| `on-accent`       | `danger-fill-hover` | 4,5:1 | `#FFFFFF` na `#AC1A43`   | **7,04** tak  | `#FFFFFF` na `#AC1A43`   | **7,04** tak  |
+| `success`         | `app`               | 4,5:1 | `#44C384` na `#0D0F17`   | **8,55** tak  | `#037146` na `#F9FAFE`   | **5,83** tak  |
+| `success`         | `raised`            | 4,5:1 | `#44C384` na `#191B25`   | **7,66** tak  | `#037146` na `#FFFFFF`   | **6,08** tak  |
+| `success`         | `success-soft`      | 4,5:1 | `#44C384` na `#002816`   | **7,14** tak  | `#037146` na `#E3FFEE`   | **5,73** tak  |
+| `warning`         | `app`               | 4,5:1 | `#DF9728` na `#0D0F17`   | **7,83** tak  | `#825403` na `#F9FAFE`   | **6,26** tak  |
+| `warning`         | `raised`            | 4,5:1 | `#DF9728` na `#191B25`   | **7,02** tak  | `#825403` na `#FFFFFF`   | **6,52** tak  |
+| `warning`         | `warning-soft`      | 4,5:1 | `#DF9728` na `#2F1C01`   | **6,68** tak  | `#825403` na `#FFF5EA`   | **6,06** tak  |
+| `danger`          | `app`               | 4,5:1 | `#FE758B` na `#0D0F17`   | **7,41** tak  | `#D02A56` na `#F9FAFE`   | **4,85** tak  |
+| `danger`          | `raised`            | 4,5:1 | `#FE758B` na `#191B25`   | **6,64** tak  | `#D02A56` na `#FFFFFF`   | **5,06** tak  |
+| `danger`          | `danger-soft`       | 4,5:1 | `#FE758B` na `#430014`   | **6,51** tak  | `#D02A56` na `#FEF4F5`   | **4,70** tak  |
+| `info`            | `app`               | 4,5:1 | `#54AEFD` na `#0D0F17`   | **8,06** tak  | `#0062A4` na `#F9FAFE`   | **6,13** tak  |
+| `info`            | `raised`            | 4,5:1 | `#54AEFD` na `#191B25`   | **7,23** tak  | `#0062A4` na `#FFFFFF`   | **6,40** tak  |
+| `info`            | `info-soft`         | 4,5:1 | `#54AEFD` na `#00223E`   | **6,82** tak  | `#0062A4` na `#F1F8FE`   | **5,97** tak  |
+| `focus-ring`      | `app`               | 3:1   | `#A298FE` na `#0D0F17`   | **7,71** tak  | `#754DF7` na `#F9FAFE`   | **4,84** tak  |
+| `focus-ring`      | `side`              | 3:1   | `#A298FE` na `#191B25`   | **6,91** tak  | `#754DF7` na `#EFF2FB`   | **4,51** tak  |
+| `focus-ring`      | `raised`            | 3:1   | `#A298FE` na `#191B25`   | **6,91** tak  | `#754DF7` na `#FFFFFF`   | **5,05** tak  |
+| `line-control`    | `app`               | 3:1   | `#787B87` na `#0D0F17`   | **4,54** tak  | `#787B87` na `#F9FAFE`   | **4,04** tak  |
+| `line-control`    | `raised`            | 3:1   | `#787B87` na `#191B25`   | **4,07** tak  | `#787B87` na `#FFFFFF`   | **4,22** tak  |
+| `accent-fill`     | `app`               | 3:1   | `#754DF7` na `#0D0F17`   | **3,79** tak  | `#754DF7` na `#F9FAFE`   | **4,84** tak  |
+| `accent-fill`     | `raised`            | 3:1   | `#754DF7` na `#191B25`   | **3,40** tak  | `#754DF7` na `#FFFFFF`   | **5,05** tak  |
+| `fg`              | `glass`             | 4,5:1 | `#F9FAFE` na `#0D0F17B8` | **18,34** tak | `#191B25` na `#F9FAFEB8` | **16,44** tak |
+| `muted`           | `glass`             | 4,5:1 | `#C8CCD6` na `#0D0F17B8` | **11,90** tak | `#3F4350` na `#F9FAFEB8` | **9,45** tak  |
+| `line-control`    | `side`              | 3:1   | `#787B87` na `#191B25`   | **4,07** tak  | `#787B87` na `#EFF2FB`   | **3,77** tak  |
+| `muted`           | `code`              | 4,5:1 | `#C8CCD6` na `#191B25`   | **10,67** tak | `#3F4350` na `#EFF2FB`   | **8,81** tak  |
+| `muted`           | `accent-soft`       | 4,5:1 | `#C8CCD6` na `#7B5CFF29` | **8,99** tak  | `#3F4350` na `#EBEBFF`   | **8,38** tak  |
+| `subtle`          | `hover`             | 4,5:1 | `#9A9EA9` na `#292C37`   | **5,19** tak  | `#595D69` na `#E0E3EC`   | **5,12** tak  |
+| `subtle`          | `bubble`            | 4,5:1 | `#9A9EA9` na `#292C37`   | **5,19** tak  | `#595D69` na `#EFF2FB`   | **5,87** tak  |
+| `accent`          | `bubble`            | 4,5:1 | `#A298FE` na `#292C37`   | **5,60** tak  | `#5F3ACD` na `#EFF2FB`   | **6,31** tak  |
+| `accent`          | `hover`             | 4,5:1 | `#A298FE` na `#292C37`   | **5,60** tak  | `#5F3ACD` na `#E0E3EC`   | **5,50** tak  |
+| `accent-fill`     | `side`              | 3:1   | `#754DF7` na `#191B25`   | **3,40** tak  | `#754DF7` na `#EFF2FB`   | **4,51** tak  |
+
+Wynik: **zero par niezgodnych**. Pary świadomie niedozwolone (nie wchodzą do interfejsu):
+
+| Para                                                 | Wynik         | Zakaz i zamiennik                                                                                                |
+| ---------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `line`, `line-strong` jako jedyny obrys kontrolki    | 1,5–1,9:1     | obrys pola, pola wyboru i przełącznika to `line-control`; `line` i `line-strong` są dekoracyjne                  |
+| `focus-ring` na `accent-fill`                        | 1,00–2,03:1   | pierścień fokusu jest odsunięty o 2 px (`--border-width-focus-offset`), więc styka się z tłem, nie z przyciskiem |
+| Tekst `subtle` na `accent-soft` w motywie jasnym     | nie badano    | w zaznaczonym wierszu metadane piszemy `muted`                                                                   |
+| Tekst na `aurora-cool`                               | 2,57–4,36:1   | tekst na gradiencie tylko na `aurora-cool-fill`                                                                  |
+| Tekst w stanie wyłączonym (`--opacity-disabled` 0,4) | poniżej progu | wyjątek WCAG 1.4.3 dla komponentów nieaktywnych; stan zawsze z `aria-disabled`                                   |
+
+Polecenie kontrolne (skrypt zespołu w katalogu roboczym; wynik wklejony powyżej):
+
+```bash
+python3 kontrast.py        # czyta design-tokens/colors.json, drukuje pary i listę niezgodnych
+# niezgodne: []
+```
+
+### 4.5 Reguły użycia koloru
+
+| Reguła                                                                                     | Tak                                                                | Nie                                                             |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Tekst zawsze w roli `fg`, `muted` albo `subtle`; nigdy w kolorze skali                     | opis pliku w `muted`                                               | opis w `--color-neutral-400`                                    |
+| `subtle` wyłącznie dla treści pomocniczej: tekst podpowiedzi pola, znacznik czasu, licznik | „14:32” pod wiadomością w `subtle`                                 | akapit odpowiedzi asystenta w `subtle`                          |
+| Kolor stanu zawsze z ikoną albo słowem                                                     | „✓ Zindeksowano” w `success` na `success-soft`                     | sama zielona kropka przy nazwie pliku                           |
+| Tło stanu `-soft` tylko w małych elementach (znacznik, ikona typu pliku, wiersz dymka)     | znacznik „Błąd” 20 px                                              | strefa upuszczania wypełniona `danger-soft` na 200 px wysokości |
+| Zaznaczenie = `accent-soft` + tekst `fg`; wskazanie kursorem = `hover`                     | zaznaczony wiersz tabeli w `accent-soft`                           | zaznaczony wiersz w `accent-fill` z białym tekstem              |
+| Działanie nieodwracalne w `danger` dopiero w miejscu decyzji                               | pozycja „Usuń” w menu w `danger`, przycisk w oknie w `danger-fill` | czerwona ikona kosza przy każdym wierszu tabeli                 |
+
+---
+
+## 5. Typografia
+
+### 5.1 Kroje
+
+| Rola                                         | Krój              | Zmienna                 | Uzasadnienie                                                                                                                                   |
+| -------------------------------------------- | ----------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nagłówki, liczby wyróżnione, ekran powitalny | **Figtree**       | `--font-family-heading` | krój logotypu; geometryczny, ciepły, z otwartymi kształtami — przenosi charakter marki do tytułów                                              |
+| Interfejs i treść wiadomości                 | **Inter**         | `--font-family-ui`      | projektowany do ekranu, wysoka wysokość x, doskonałe polskie znaki diakrytyczne, cyfry tabelaryczne (`tnum`), stosowany przez Linear i Raycast |
+| Kod, ścieżki, polecenia, dziennik agenta     | **Cascadia Code** | `--font-family-code`    | czytelne rozróżnienie `0/O`, `1/l/I`, polskie znaki; zapasowo JetBrains Mono                                                                   |
+
+Wszystkie trzy kroje są zainstalowane na serwerze i dostępne w Google Fonts. Aplikacja
+dołącza je lokalnie (`font-display: swap`), okrojone do łaciny rozszerzonej A
+(`pyftsubset`), aby nie wysyłać zapytań do zewnętrznych serwerów.
+
+### 5.2 Skala i style tekstu
+
+Rozmiary 11–15 px dobrano do gęstego interfejsu co 1 px; od 15 px skala rośnie o ok. 1,25
+(tercja wielka), zaokrąglając do pełnych pikseli.
+
+| Token              | px  | Stosunek do poprzedniego | Zastosowanie                     |
+| ------------------ | --- | ------------------------ | -------------------------------- |
+| `--font-size-2xs`  | 11  | —                        | nagłówek grupy (wersaliki)       |
+| `--font-size-xs`   | 12  | 1,09                     | podpis, znacznik czasu, znacznik |
+| `--font-size-sm`   | 13  | 1,08                     | etykieta, kod, opis              |
+| `--font-size-md`   | 14  | 1,08                     | tekst interfejsu                 |
+| `--font-size-base` | 15  | 1,07                     | treść wiadomości                 |
+| `--font-size-lg`   | 18  | 1,20                     | tytuł elementu, tytuł okna       |
+| `--font-size-xl`   | 22  | 1,22                     | nagłówek karty (`h4`)            |
+| `--font-size-2xl`  | 28  | 1,27                     | powitanie w pustym czacie (`h3`) |
+| `--font-size-3xl`  | 35  | 1,25                     | tytuł sekcji (`h2`)              |
+| `--font-size-4xl`  | 44  | 1,26                     | tytuł strony (`h1`)              |
+| `--font-size-5xl`  | 55  | 1,25                     | strona produktu                  |
+| `--font-size-6xl`  | 69  | 1,25                     | nagłówek hero (`display`)        |
+
+| Styl (`--text-style-*`) | Krój · rozmiar · grubość · interlinia · światło | Użycie                                              |
+| ----------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| `display`               | Figtree · 69 · 700 · 1,1 · −0,035 em            | strona produktu                                     |
+| `h1`                    | Figtree · 44 · 700 · 1,1 · −0,035 em            | tytuł strony                                        |
+| `h2`                    | Figtree · 35 · 600 · 1,25 · −0,02 em            | tytuł sekcji                                        |
+| `h3`                    | Figtree · 28 · 600 · 1,25 · −0,02 em            | powitanie, nagłówek panelu                          |
+| `h4`                    | Figtree · 22 · 600 · 1,25 · −0,02 em            | nagłówek karty; w oknie dialogowym w rozmiarze `lg` |
+| `title`                 | Inter · 18 · 600 · 1,25 · −0,02 em              | tytuł rozmowy, pustego stanu (w rozmiarze `base`)   |
+| `body-lg`               | Inter · 15 · 400 · 1,65 · 0                     | treść wiadomości, pole wiadomości                   |
+| `body`                  | Inter · 14 · 400 · 1,5 · 0                      | tekst interfejsu, pozycja menu, komórka tabeli      |
+| `body-sm`               | Inter · 13 · 400 · 1,5 · 0                      | opis, wycinek rozmowy                               |
+| `label`                 | Inter · 13 · 500 · 1,25 · 0                     | przycisk, etykieta pola, zakładka                   |
+| `caption`               | Inter · 12 · 400 · 1,25 · 0                     | metadane, czas, licznik                             |
+| `overline`              | Inter · 11 · 600 · 1,25 · +0,08 em, wersaliki   | nagłówek grupy w pasku bocznym i menu               |
+| `code`                  | Cascadia Code · 13 · 400 · 1,5 · 0              | blok kodu, dziennik; w tekście 0,87 em              |
+
+| Grubość    | Wartość | Zasada                                            |
+| ---------- | ------- | ------------------------------------------------- |
+| `regular`  | 400     | treść                                             |
+| `medium`   | 500     | etykiety, tytuł pliku w karcie                    |
+| `semibold` | 600     | nagłówki, wyróżnienie w treści (`strong`)         |
+| `bold`     | 700     | wyłącznie `display`, `h1`, człon _nexus_ logotypu |
+
+**Tak:** tytuł okna dialogowego Figtree 18/600, treść okna Inter 14 w `muted`.
+**Nie:** pogrubienie 700 w treści odpowiedzi asystenta albo dwa nagłówki `h2` obok siebie.
+
+### 5.3 Polskie znaki i liczby
+
+| Reguła                                                                                     | Tak                                     | Nie                               |
+| ------------------------------------------------------------------------------------------ | --------------------------------------- | --------------------------------- |
+| Interlinia ≥ 1,25 w każdym stylu — ogonki `ą ę` i kreski `ó ś ź ż ć ń` nie mogą się stykać | `title` 18/1,25                         | tytuł na 1,0 z obciętym „Ż”       |
+| Wersaliki tylko w `overline` z tracking +0,08 em                                           | „OSTATNIE ROZMOWY”                      | przycisk „USUŃ”                   |
+| Cudzysłów polski „…”, półpauza — w zdaniach                                                | „Plan podróży do Lizbony”               | `"Plan podróży"`                  |
+| Liczby: spacja nierozdzielająca w tysiącach, przecinek dziesiętny                          | 7 200,00 zł · 2,4 MB · 31 870 / 32 000  | 7200.00 zł · 2.4MB                |
+| Cyfry tabelaryczne (`--font-numeric-tabular`) w kolumnach, licznikach, czasach, postępie   | czas kroku „9,8 s” wyrównany w kolumnie | skaczący licznik „1,2 s → 11,4 s” |
+| Daty: `dziś, 14:32` · `wczoraj, 21:47` · `12.09.2026`                                      | „wczoraj, 21:47”                        | „2026-09-18T21:47” w interfejsie  |
+| Jednostki po spacji: `4,8 MB`, `38 s`, `600 dpi`; mnożenie `×`                             | 4032 × 3024                             | 4032x3024                         |
+
+---
+
+## 6. Odstępy i gęstość
+
+Siatka 4 px. Klucz tokenu = wielokrotność 4 px (jak w Tailwind), `--space-0-5` = 2 px.
+
+| Token         | px  | Kiedy                                                       |
+| ------------- | --- | ----------------------------------------------------------- |
+| `--space-0-5` | 2   | odstęp w grupie klawiszy skrótu, w przełączniku segmentowym |
+| `--space-1`   | 4   | ikona–tekst w znaczniku, pionowy odstęp w pozycji menu      |
+| `--space-2`   | 8   | ikona–tekst w przycisku, etykieta–pole, przyciski w stopce  |
+| `--space-3`   | 12  | wewnętrzny odstęp kontrolki, odstęp między polami w rzędzie |
+| `--space-4`   | 16  | wnętrze karty (poziomo), odstęp elementów w karcie          |
+| `--space-5`   | 20  | wnętrze karty większej, odstęp zakładek                     |
+| `--space-6`   | 24  | wnętrze okna dialogowego, odstęp między wiadomościami       |
+| `--space-8`   | 32  | odstęp grup w panelu, górny margines treści                 |
+| `--space-10`  | 40  | odstęp sekcji w ustawieniach                                |
+| `--space-12`  | 48  | marginesy boczne widoku na komputerze                       |
+| `--space-16`  | 64  | sekcja strony produktu na telefonie                         |
+| `--space-20`  | 80  | pusty stan pełnoekranowy                                    |
+| `--space-24`  | 96  | sekcja strony produktu na komputerze                        |
+| `--space-32`  | 128 | hero strony produktu                                        |
+
+Role odstępów (`--space-role-*`) nazywają najczęstsze decyzje: `inline` 8, `stack-tight` 8,
+`stack` 16, `inset-control` 12, `inset-card` 20, `inset-panel` 24, `gap-message` 24,
+`section` 96, `section-mobile` 64.
+
+| Gęstość  | Wysokość kontrolki                    | Wiersz listy lub tabeli | Gdzie                                         |
+| -------- | ------------------------------------- | ----------------------- | --------------------------------------------- |
+| zwarta   | 28–32 px (`control.xs`, `control.sm`) | 32 px                   | pasek boczny, menu, pasek narzędzi bloku kodu |
+| domyślna | 36 px (`control.md`)                  | 44 px                   | formularze, tabela plików, okna dialogowe     |
+| dotykowa | 44 px (`control.xl`)                  | 48 px                   | `pointer: coarse` — telefon, tablet           |
+
+**Tak:** odstęp wewnątrz grupy mniejszy niż odstęp między grupami (8 px w grupie, 24 px
+między grupami). **Nie:** jednakowe 16 px między wszystkim — grupy przestają być widoczne.
+
+---
+
+## 7. Promienie
+
+| Token           | px    | Element                                                               |
+| --------------- | ----- | --------------------------------------------------------------------- |
+| `--radius-xs`   | 4     | znacznik kwadratowy, pole wyboru, kod w tekście, klawisz skrótu       |
+| `--radius-sm`   | 6     | pozycja menu, przycisk mały, pozycja paska bocznego                   |
+| `--radius-md`   | 10    | przycisk, pole, przycisk wysyłki, pozycja palety poleceń              |
+| `--radius-lg`   | 14    | karta, menu, blok kodu, tabela, dymek powiadomienia                   |
+| `--radius-xl`   | 20    | okno dialogowe, pole wiadomości, paleta poleceń, dymek wiadomości     |
+| `--radius-2xl`  | 28    | szuflada na telefonie                                                 |
+| `--radius-pill` | 9999  | znacznik stanu, przełącznik, awatar                                   |
+| `--radius-icon` | 22,5% | awatar asystenta i ikona aplikacji (przybliżenie superelipsy n = 4,6) |
+
+**Reguła zagnieżdżenia:** promień wewnętrzny = promień zewnętrzny − odstęp wewnętrzny,
+zaokrąglony do najbliższego tokenu.
+
+```
+┌─ menu  radius-lg 14 ───────────────┐
+│ ↕ 4 (space-1)                      │   14 − 4 = 10 → najbliżej: sm 6 albo md 10
+│ ┌─ pozycja  radius-sm 6 ─────────┐ │   menu gęste: sm (pozycja 32 px)
+│ └────────────────────────────────┘ │   paleta poleceń (xl 20 − 8) = 12 → md 10
+└────────────────────────────────────┘
+```
+
+**Tak:** karta `lg` 14 z miniaturą przyciętą przez `overflow: hidden`. **Nie:** karta 14
+z wewnętrznym przyciskiem 20 — kształt wewnętrzny bardziej zaokrąglony niż zewnętrzny.
+
+---
+
+## 8. Cienie i elewacja
+
+| Poziom | Token               | Ciemny                                     | Jasny                 | Element                                                    |
+| ------ | ------------------- | ------------------------------------------ | --------------------- | ---------------------------------------------------------- |
+| 0      | brak                | płaska powierzchnia `app`                  | —                     | treść                                                      |
+| 1      | `--shadow-soft`     | 0 1 2 czerń 30%                            | 0 1 2 `#191B25` 11%   | karta, przycisk z wypełnieniem                             |
+| 2      | `--shadow-medium`   | 0 4 12 −2 czerń 40% + 0 1 3 czerń 25%      | analogicznie 14% / 9% | menu, dymek podpowiedzi, karta pod kursorem                |
+| 3      | `--shadow-floating` | 0 16 40 −8 czerń 60% + 0 4 12 −4 czerń 35% | 21% / 12%             | okno, paleta poleceń, pole wiadomości, dymek powiadomienia |
+| —      | `--shadow-hard`     | 0 2 0 czerń 55%                            | 19%                   | krawędź klawisza, element wciśnięty                        |
+| —      | `--shadow-glass`    | obrys wewnętrzny biel 8% + 0 8 32 −8       | biel 70%              | powierzchnia szklana (`glass` + `--blur-md`)               |
+| —      | `--shadow-glow-ai`  | poświata Iris 35%, 24 px                   | ta sama               | element pracy AI                                           |
+
+**Elewacja w motywie ciemnym.** Cień na granatowym tle jest słabo widoczny, więc głębię
+budują trzy środki naraz: jaśniejsza powierzchnia (`raised` nad `app`), obrys 1 px `line`
+i dopiero cień. Okno dialogowe ma zawsze obrys `line` i `scrim` pod spodem.
+
+**Tak:** menu kontekstowe `raised` + `line` + `shadow-medium`. **Nie:** menu bez obrysu
+w motywie ciemnym, rozpoznawalne tylko po cieniu.
+
+---
+
+## 9. Siatka i układ
+
+Podejście mobile-first (`min-width`). Progi z `layout.json`:
+
+| Próg   | `--breakpoint-*` | Pasek boczny                               | Panel podglądu                              | Pole wiadomości                    |
+| ------ | ---------------- | ------------------------------------------ | ------------------------------------------- | ---------------------------------- |
+| \< 640 | —                | szuflada (`z.sidebar`)                     | pełnoekranowy arkusz                        | przyklejone do dołu, margines 8 px |
+| ≥ 640  | `sm`             | szuflada                                   | pełnoekranowy arkusz                        | margines 16 px                     |
+| ≥ 768  | `md`             | kolumna ikon 56 px (`layout.sidebar-rail`) | nakładka z prawej                           | kolumna 768 px                     |
+| ≥ 1024 | `lg`             | stały, 272 px (`layout.sidebar`)           | nakładka z prawej 420 px                    | kolumna 768 px                     |
+| ≥ 1280 | `xl`             | stały                                      | obok czatu, 420 px (`layout.panel`)         | kolumna 768 px                     |
+| ≥ 1536 | `2xl`            | stały                                      | obok czatu, do 560 px (`layout.panel-wide`) | kolumna 768 px                     |
+
+```
+≥ 1280 px
+┌──────────┬──────────────────────────────────────────┬──────────────┐
+│ Sidebar  │ Topbar 52 px (glass)                      │ panel 420    │
+│ 272 px   ├──────────────────────────────────────────┤ podgląd      │
+│          │        ┌──── kolumna czatu 768 ────┐      │ wyniku,      │
+│          │        │ UserMessage               │      │ pliku        │
+│          │        │ AssistantMessage          │      │              │
+│          │        │ AgentStatus               │      │              │
+│          │        │ Composer (sticky)         │      │              │
+│          │        └───────────────────────────┘      │              │
+└──────────┴──────────────────────────────────────────┴──────────────┘
+```
+
+| Szerokość                                                           | Token                                                           | px                   |
+| ------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------- |
+| Kolumna rozmowy i pole wiadomości                                   | `--layout-chat`                                                 | 768                  |
+| Tekst ciągły poza czatem                                            | `--layout-prose`                                                | 680                  |
+| Widok z siatką kart                                                 | `--layout-page`                                                 | 1200                 |
+| Pasek boczny / zwinięty                                             | `--layout-sidebar` / `--layout-sidebar-rail`                    | 272 / 56             |
+| Panel boczny / poszerzony                                           | `--layout-panel` / `--layout-panel-wide`                        | 420 / 560            |
+| Pasek górny (wysokość)                                              | `--layout-topbar`                                               | 52                   |
+| Okno: potwierdzenie / formularz / podgląd                           | `--layout-dialog-sm/-md/-lg`                                    | 420 / 560 / 760      |
+| Paleta poleceń                                                      | `--layout-command`                                              | 640 (+ 280 podglądu) |
+| Menu (minimum) / dymek powiadomienia / dymek podpowiedzi (maksimum) | `--layout-menu-min` / `--layout-toast` / `--layout-tooltip-max` | 200 / 380 / 280      |
+
+Warstwy nakładania (`--z-*`): `base` 0 · `raised` 10 · `sticky` 100 · `sidebar` 200 ·
+`dropdown` 300 · `scrim` 400 · `dialog` 500 · `popover` 600 · `toast` 700 · `tooltip` 800 ·
+`drop-overlay` 900. Wartości spoza tej listy są usterką.
+
+---
+
+## 10. Stany interakcji
+
+Wspólne reguły wszystkich komponentów interaktywnych. Szczegóły dla komponentu —
+w Bibliotece komponentów.
+
+| Stan               | Reguła                                                                                                                         | Tokeny                                                                                     | Czas                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| spoczynek          | wygląd wariantu                                                                                                                | rola wariantu                                                                              | —                                                     |
+| wskazanie kursorem | tło o jeden poziom jaśniejsze (ciemny) lub ciemniejsze (jasny); wypełnienia przechodzą na `*-hover`                            | `hover`, `accent-fill-hover`, `danger-fill-hover`, `--opacity-overlay-hover` na gradiencie | `--duration-instant` · `--easing-standard`            |
+| wciśnięcie         | skala `--scale-press` (0,97; przycisk wysyłki `--scale-press-strong` 0,94), bez cienia                                         | `transform: scale(var(--scale-press))`                                                     | `--duration-instant`                                  |
+| fokus klawiatury   | obrys 2 px `focus-ring`, odsunięty 2 px; tylko `:focus-visible`                                                                | `--border-width-focus`, `--border-width-focus-offset`                                      | natychmiast                                           |
+| fokus pola         | obrys pola `accent` + cień 1 px `accent` (efekt 2 px) — także przy kliknięciu                                                  | `accent`                                                                                   | `--duration-instant`                                  |
+| wyłączony          | krycie 0,4, `cursor: not-allowed`, `aria-disabled="true"`; kontrolka pozostaje w porządku tabulacji, gdy ma dymek wyjaśniający | `--opacity-disabled`                                                                       | —                                                     |
+| ładowanie          | wskaźnik obrotowy zamiast ikony początkowej, etykieta w formie „Zapisuję”, szerokość bez zmian, `aria-busy="true"`             | `currentColor`                                                                             | obrót w czasie `--duration-slower`, `--easing-linear` |
+| zaznaczony         | tło `accent-soft`, tekst `fg`, ikona `accent`; w kartach obrys `accent` 2 px                                                   | `accent-soft`, `accent`                                                                    | `--duration-fast`                                     |
+| błąd               | obrys `danger`, komunikat pod polem z ikoną, `aria-invalid="true"`                                                             | `danger`                                                                                   | —                                                     |
+| praca AI           | obrys `aurora-cool`, poświata `glow-ai`, wskaźnik oddechu                                                                      | `--color-brand-aurora-cool`, `--shadow-glow-ai`                                            | `--duration-ambient`                                  |
+
+---
+
+## 11. Dostępność
+
+| Wymóg                                                    | Realizacja                                                                                                                                            |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kontrast tekstu ≥ 4,5:1, elementów ≥ 3:1 (1.4.3, 1.4.11) | tabela rozdz. 4.4; obrys kontrolek `line-control`                                                                                                     |
+| Fokus widoczny (2.4.7) i niezasłonięty (2.4.11)          | `focus-ring` 2 px + 2 px odsunięcia; przyklejone pole wiadomości i pasek górny nie przykrywają elementu z fokusem (`scroll-padding` = wysokość paska) |
+| Cel dotykowy (2.5.8, AA: 24 px; produkt: 44 px)          | `--control-touch-target` 44 px przy `pointer: coarse`; mniejsza kontrolka dostaje obszar trafienia przez `::after`                                    |
+| Ograniczenie ruchu (2.3.3)                               | `prefers-reduced-motion: reduce` — czasy > 200 ms do 0, pętle oddechu wyłączone, zostają zmiany krycia                                                |
+| Treść na wskazanie kursorem (1.4.13)                     | dymek podpowiedzi zamykany `Esc`, nie znika przy przejściu kursorem na dymek                                                                          |
+| Komunikaty stanu (4.1.3)                                 | `AgentStatus` i dymki powiadomień w `role="status"` / `aria-live="polite"`; błąd — `role="alert"`                                                     |
+| Kolor nie jest jedynym nośnikiem (1.4.1)                 | stan zawsze z ikoną lub słowem                                                                                                                        |
+| Język                                                    | `<html lang="pl">`; nazwy dostępne po polsku („Załącz plik”, „Zatrzymaj”)                                                                             |
+| Przeciąganie (2.5.7)                                     | każda strefa upuszczania ma przycisk „wybierz z dysku”; porównanie przed i po obsługuje strzałki                                                      |
+
+---
+
+## 12. Motywy jasny i ciemny
+
+Motyw ciemny jest domyślny (dark first); jasny jest pełnoprawny. Przełączenie to klasa
+`.dark` na `<html>` — komponenty nie znają aktywnego motywu.
+
+| Zagadnienie                    | Ciemny                                                      | Jasny                                    |
+| ------------------------------ | ----------------------------------------------------------- | ---------------------------------------- |
+| Tło aplikacji                  | `#0D0F17` granat-grafit                                     | `#F9FAFE` chłodna biel                   |
+| Karta                          | `#191B25` + obrys `line`                                    | `#FFFFFF` + obrys `line` + `shadow-soft` |
+| Akcent tekstowy                | `primary.400` `#A298FE`                                     | `primary.700` `#5F3ACD`                  |
+| Wypełnienie przycisku głównego | `primary.600` (oba motywy)                                  | `primary.600`                            |
+| Zaznaczenie                    | Iris 16% (półprzezroczyste)                                 | `primary.100`                            |
+| Cienie                         | mocniejsze, czerń 30–60%                                    | delikatne, `#191B25` 9–21%               |
+| Aurora                         | bez zmian                                                   | bez zmian                                |
+| Wybór motywu                   | ustawienie „Systemowy / Ciemny / Jasny”, domyślnie „Ciemny” | —                                        |
+
+**Tak:** zmiana motywu podmienia wyłącznie wartości ról. **Nie:** osobny komponent
+`DarkCard` albo warunek `isDark ? '#191B25' : '#fff'` w kodzie.
+
+---
+
+## 13. Ikony
+
+Styl: kontur, siatka 24 px, obszar rysunku 20 px, obrys 2 px, zakończenia i złącza
+zaokrąglone, kolor `currentColor`. Rozmiary `--icon-size-xs/sm/md/lg/xl` = 14/16/20/24/32 px.
+Obrys: 2 px przy 24 i 32 px (`--icon-stroke-md`, `--icon-stroke-lg`), 1,67 px przy 20 px
+(`--icon-stroke-at-md`, skalowanie wektorowe), 1,5 px przy 14–16 px (`--icon-stroke-sm`).
+Zestaw produkcyjny: `ui-kit/ikony/` (plik `sprite.svg`, symbole `icon-*`, opis w
+`manifest.json`). Rysunek, siatka i zakazy: Wytyczne ikon.
+
+| Kontekst                         | Rozmiar                | Kolor                                  |
+| -------------------------------- | ---------------------- | -------------------------------------- |
+| przycisk, pasek boczny           | 16–20 px               | `muted`, aktywny `accent`              |
+| pozycja menu                     | 16 px                  | `muted`; pozycja destrukcyjna `danger` |
+| stan kroku agenta                | 20 px                  | `success` / `danger` / `subtle`        |
+| pusty stan                       | 20–32 px w kaflu 56 px | `muted`                                |
+| działanie AI (`icon-ai-sparkle`) | 16 px                  | obrys gradientem `aurora-cool`         |
+
+---
+
+## 14. Ruch
+
+Zasada: ruch tłumaczy zmianę stanu i nigdy nie opóźnia pracy. Czasy: `instant` 80 ·
+`fast` 140 · `base` 200 · `moderate` 280 · `slow` 420 · `slower` 640 · `ambient` 2400 ms.
+Krzywe: `standard`, `enter`, `exit`, `emphasized` (`cubic-bezier(0.2, 0, 0, 1.25)`, przebieg 3,3%), `linear`. Skale: `--scale-press` 0,97 · `--scale-press-strong` 0,94 · `--scale-enter` 0,98 · `--scale-pop` 0,6 · `--scale-dot-min` 0,85. Opóźnienia i czasy życia
+(`--delay-*`): dymek podpowiedzi 500 ms (kolejny 300 ms), szkielet po 300 ms, „Skopiowano”
+2000 ms, dymek powiadomienia 5000 i 8000 ms, limit wczytywania 10 000 ms. Choreografia (wejście wiadomości,
+oddech wskaźnika agenta, animacja znaku): Wytyczne ruchu.
+
+| Zdarzenie                              | Czas                                         | Krzywa                       | Dystans                                                                        |
+| -------------------------------------- | -------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------ |
+| wskazanie kursorem, wciśnięcie         | `instant`                                    | `standard`                   | —                                                                              |
+| dymek podpowiedzi, przełącznik         | `fast`                                       | `enter`                      | `nudge` 2 px                                                                   |
+| menu, rozwinięcie kroków agenta        | `base`                                       | `enter` / `exit`             | `small` 6 px                                                                   |
+| okno dialogowe, pasek boczny           | `moderate`                                   | `enter`                      | `medium` 16 px                                                                 |
+| wejście wiadomości                     | `base`                                       | `enter`                      | `small` 6 px                                                                   |
+| dymek powiadomienia, znak, element AI  | `moderate` / `slower`                        | `emphasized` (przebieg 3,3%) | `medium` 16 px                                                                 |
+| kaskada listy                          | `--stagger-step` 80 ms na element            | jak element                  | najwyżej `--stagger-max` 4 kroki                                               |
+| szuflada po geście                     | sprężyna `--spring-default-*` (380 / 34 / 1) | —                            | próg `--gesture-drawer-distance` 40% albo `--gesture-drawer-velocity` 500 px/s |
+| oddech wskaźnika pracy                 | `ambient`                                    | `linear`                     | skala `--scale-dot-min` 0,85 → 1                                               |
+| okno, paleta poleceń: skala początkowa | `moderate` / `base`                          | `enter`                      | `--scale-enter` 0,98 → 1                                                       |
+
+---
+
+## 15. Ton komunikatów
+
+Zwracamy się do użytkownika w drugiej osobie liczby pojedynczej, uprzejmie i krótko.
+Asystent mówi w pierwszej osobie w statusie pracy („Analizuję dokument…”), interfejs —
+bezosobowo w etykietach.
+
+| Element                 | Wzór                                                               | Tak                                                                           | Nie                                                                                 |
+| ----------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Przycisk                | czasownik w bezokoliczniku lub trybie rozkazującym, do trzech słów | „Popraw jakość skanu”, „Usuń 3 pliki”                                         | „OK”, „Kliknij tutaj, aby usunąć”                                                   |
+| Krok agenta w toku      | 1. os. czasu teraźniejszego + wielokropek                          | „Wykonuję OCR…”                                                               | „OCR processing”                                                                    |
+| Krok zakończony         | ta sama nazwa kroku, stan niesie ikona i czas                      | „Analizuję dokument · 1,2 s” z ikoną ✓                                        | „Analiza dokumentu została pomyślnie zakończona” jako osobny, rozbudowany komunikat |
+| Błąd                    | co się stało + co zrobić                                           | „Za mało pamięci dla obrazu 12 000 × 16 000 px.” + „Ponów z powiększeniem 2×” | „Wystąpił nieoczekiwany błąd”                                                       |
+| Potwierdzenie usunięcia | pytanie z liczbą i skutkiem                                        | „Usunąć 3 pliki na stałe?”                                                    | „Czy na pewno?”                                                                     |
+| Pusty stan              | co tu będzie + pierwszy krok                                       | „Brak plików w projekcie. Przeciągnij pliki albo prześlij je z dysku.”        | „Brak danych”                                                                       |
+| Tekst podpowiedzi pola  | przykład, nie instrukcja                                           | „Np. Umowy 2026”                                                              | „Wpisz nazwę projektu w tym polu”                                                   |
+
+| Termin preferowany | Termin zakazany w interfejsie |
+| ------------------ | ----------------------------- |
+| rozmowa            | czat-sesja, wątek             |
+| plik               | asset, zasób                  |
+| asystent           | bot                           |
+| projekt            | workspace, przestrzeń robocza |
+| przesyłanie        | upload                        |
+| zatrzymaj          | abort, przerwij proces        |
+
+---
+
+## 16. Pliki systemu i makiety
+
+| Plik                                                 | Zawartość                                     |
+| ---------------------------------------------------- | --------------------------------------------- |
+| `design-tokens/colors.json`                          | skale, marka, role obu motywów                |
+| `design-tokens/typography.json`                      | kroje, skala, style tekstu                    |
+| `design-tokens/spacing.json`                         | odstępy i role odstępów                       |
+| `design-tokens/radius.json`                          | promienie                                     |
+| `design-tokens/shadows.json`                         | cienie obu motywów                            |
+| `design-tokens/animation.json`                       | czasy, krzywe, dystanse, sprężyna, opóźnienia |
+| `design-tokens/icons.json`                           | rozmiary i obrys ikon                         |
+| `design-tokens/layout.json`                          | progi, szerokości, kontrolki, warstwy         |
+| `design-tokens/effects.json`                         | krycie, rozmycie, obrysy                      |
+| `design-tokens/dist/tokens.css`                      | wynik generatora                              |
+| `design-tokens/README.md`                            | architektura, budowanie, Tailwind 4           |
+| `ui-kit/COMPONENT_LIBRARY.md`                        | biblioteka komponentów                        |
+| `plansza-design-system.png` · `podglad/plansza.html` | plansza 1920 × 1080                           |
+
+Makiety referencyjne (HTML podpięty do `tokens.css`, render 2×, oba motywy w jednym pliku):
+
+| Makieta        | Grupa                                                                |
+| -------------- | -------------------------------------------------------------------- |
+| przyciski      | warianty × stany, rozmiary, przyciski-ikony, grupy                   |
+| pola           | pola, lista wyboru, pole wyboru, opcje, przełącznik, pole wiadomości |
+| karty          | karta pliku, przesyłania, rozmowy, projektu                          |
+| tabela         | tabela plików, zaznaczanie, ładowanie, pusty stan                    |
+| dialogi-menu   | okna dialogowe, menu rozwijane i kontekstowe, dymek podpowiedzi      |
+| elementy       | znaczniki, etykiety, awatary, zakładki, postęp, szkielet, pusty stan |
+| powiadomienia  | dymki powiadomień, centrum powiadomień                               |
+| paleta-polecen | paleta poleceń: tryby, podgląd, brak wyników                         |
+| nawigacja      | pasek boczny, pasek górny, ekran powitalny                           |
+| czat           | wiadomości, markdown, kod, tabela, źródła                            |
+| czat-agent     | stan pracy agenta, strefa upuszczania, wynik narzędzia               |
+
+---
+
+## 17. Kryteria odbioru
+
+| Kryterium                                                 | Sposób sprawdzenia                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------ | ------- | -------------------------------------------------------- |
+| Każda para semantyczna spełnia WCAG 2.2 AA w obu motywach | tabela rozdz. 4.4 bez pozycji „NIE”                                            |
+| Komponenty nie odwołują się do skal kolorów bazowych      | przegląd kodu: `var(--color-(neutral                                           | primary | …)-` poza warstwą semantyczną tylko w wyjątkach rozdz. 3 |
+| Aurora występuje wyłącznie w miejscach z rozdz. 4.2       | przegląd ekranów „Produkt i UX”                                                |
+| Każda zasada ma parę „tak / nie”                          | rozdz. 2                                                                       |
+| Makiety odpowiadają tokenom                               | makiety renderowane z `dist/tokens.css`, zero wartości kolorów w `podglad.css` |
+| Odsyłacze rozwiązywalne                                   | kontrola odsyłaczy standardu redakcyjnego                                      |
+
+---
+
+_Koniec dokumentu. System projektowy — Specyfikacja docelowa, etap 1, 2026-09-19._
+
+---
+
+_Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-group.pl_

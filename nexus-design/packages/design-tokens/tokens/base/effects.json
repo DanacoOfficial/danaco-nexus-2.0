@@ -1,0 +1,98 @@
+{
+  "opacity": {
+    "disabled": {
+      "$type": "number",
+      "$value": 0.4,
+      "$description": "Kontrolka wyłączona (WCAG zwalnia ją z wymogu kontrastu); zawsze razem z cursor: not-allowed i aria-disabled"
+    },
+    "pending": {
+      "$type": "number",
+      "$value": 0.6,
+      "$description": "Treść w trakcie odświeżania, element przeciągany"
+    },
+    "glass": {
+      "$type": "number",
+      "$value": 0.72,
+      "$description": "Krycie powierzchni szklanej (rola glass)"
+    },
+    "overlay-hover": {
+      "$type": "number",
+      "$value": 0.06,
+      "$description": "Biel lub czerń nałożona na obraz, miniaturę albo gradient pod kursorem"
+    },
+    "overlay-press": {
+      "$type": "number",
+      "$value": 0.1,
+      "$description": "Jak wyżej, stan wciśnięcia"
+    }
+  },
+  "blur": {
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Tło pod dymkiem podpowiedzi, lekkie odcięcie"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Powierzchnia szklana: pasek górny, pole wiadomości, paleta poleceń"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Poświata Aurory na ekranie powitalnym"
+    }
+  },
+  "border": {
+    "width": {
+      "thin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$description": "Obrys domyślny: karta, pole, linia podziału"
+      },
+      "thick": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "Obrys wyróżniony: zaznaczona karta, strefa upuszczania, pierścień AI"
+      },
+      "focus": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "Grubość obrysu fokusu (outline)"
+      },
+      "focus-offset": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "Odsunięcie obrysu fokusu od krawędzi"
+      }
+    },
+    "style": {
+      "drop": {
+        "$type": "string",
+        "$value": "dashed",
+        "$description": "Styl obrysu strefy upuszczania w spoczynku"
+      }
+    }
+  }
+}

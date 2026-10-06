@@ -1,0 +1,207 @@
+{
+  "font": {
+    "family": {
+      "heading": {
+        "$type": "fontFamily",
+        "$value": ["Figtree", "Inter", "system-ui", "sans-serif"],
+        "$description": "Nagłówki, liczby wyróżnione, ekran powitalny"
+      },
+      "ui": {
+        "$type": "fontFamily",
+        "$value": ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        "$description": "Interfejs i treść wiadomości"
+      },
+      "code": {
+        "$type": "fontFamily",
+        "$value": ["Cascadia Code", "JetBrains Mono", "ui-monospace", "Consolas", "monospace"],
+        "$description": "Kod, ścieżki, polecenia, wyniki narzędzi"
+      }
+    },
+    "weight": {
+      "regular": { "$type": "fontWeight", "$value": 400 },
+      "medium": { "$type": "fontWeight", "$value": 500 },
+      "semibold": { "$type": "fontWeight", "$value": 600 },
+      "bold": { "$type": "fontWeight", "$value": 700 }
+    },
+    "size": {
+      "2xs": { "$type": "dimension", "$value": { "value": 11, "unit": "px" } },
+      "xs": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } },
+      "sm": { "$type": "dimension", "$value": { "value": 13, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 14, "unit": "px" } },
+      "base": { "$type": "dimension", "$value": { "value": 15, "unit": "px" } },
+      "lg": { "$type": "dimension", "$value": { "value": 18, "unit": "px" } },
+      "xl": { "$type": "dimension", "$value": { "value": 22, "unit": "px" } },
+      "2xl": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+      "3xl": { "$type": "dimension", "$value": { "value": 35, "unit": "px" } },
+      "4xl": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
+      "5xl": { "$type": "dimension", "$value": { "value": 55, "unit": "px" } },
+      "6xl": { "$type": "dimension", "$value": { "value": 69, "unit": "px" } },
+      "$description": "Skala: 11–15 px dobrane ręcznie do gęstego interfejsu; od 15 px w górę stosunek ok. 1,25 zaokrąglony do pełnych pikseli"
+    },
+    "line-height": {
+      "tight": { "$type": "number", "$value": 1.1 },
+      "snug": { "$type": "number", "$value": 1.25 },
+      "normal": { "$type": "number", "$value": 1.5 },
+      "relaxed": { "$type": "number", "$value": 1.65 }
+    },
+    "letter-spacing": {
+      "tighter": { "$type": "string", "$value": "-0.035em" },
+      "tight": { "$type": "string", "$value": "-0.02em" },
+      "normal": { "$type": "string", "$value": "0em" },
+      "wide": { "$type": "string", "$value": "0.04em" },
+      "caps": { "$type": "string", "$value": "0.08em" }
+    },
+    "numeric": {
+      "tabular": {
+        "$type": "string",
+        "$value": "tabular-nums",
+        "$description": "Liczby o stałej szerokości: rozmiary plików, czasy, liczniki, kolumny tabel"
+      }
+    }
+  },
+  "text-style": {
+    "display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.heading}",
+        "fontSize": "{font.size.6xl}",
+        "fontWeight": "{font.weight.bold}",
+        "lineHeight": "{font.line-height.tight}",
+        "letterSpacing": "{font.letter-spacing.tighter}"
+      },
+      "$description": "Nagłówek hero strony produktu"
+    },
+    "h1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.heading}",
+        "fontSize": "{font.size.4xl}",
+        "fontWeight": "{font.weight.bold}",
+        "lineHeight": "{font.line-height.tight}",
+        "letterSpacing": "{font.letter-spacing.tighter}"
+      },
+      "$description": "Tytuł strony"
+    },
+    "h2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.heading}",
+        "fontSize": "{font.size.3xl}",
+        "fontWeight": "{font.weight.semibold}",
+        "lineHeight": "{font.line-height.snug}",
+        "letterSpacing": "{font.letter-spacing.tight}"
+      },
+      "$description": "Tytuł sekcji"
+    },
+    "h3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.heading}",
+        "fontSize": "{font.size.2xl}",
+        "fontWeight": "{font.weight.semibold}",
+        "lineHeight": "{font.line-height.snug}",
+        "letterSpacing": "{font.letter-spacing.tight}"
+      },
+      "$description": "Nagłówek panelu, powitanie w pustym czacie"
+    },
+    "h4": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.heading}",
+        "fontSize": "{font.size.xl}",
+        "fontWeight": "{font.weight.semibold}",
+        "lineHeight": "{font.line-height.snug}",
+        "letterSpacing": "{font.letter-spacing.tight}"
+      },
+      "$description": "Nagłówek karty, okna dialogowego"
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": "{font.size.lg}",
+        "fontWeight": "{font.weight.semibold}",
+        "lineHeight": "{font.line-height.snug}",
+        "letterSpacing": "{font.letter-spacing.tight}"
+      },
+      "$description": "Tytuł elementu listy, rozmowy"
+    },
+    "body-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": "{font.size.base}",
+        "fontWeight": "{font.weight.regular}",
+        "lineHeight": "{font.line-height.relaxed}",
+        "letterSpacing": "{font.letter-spacing.normal}"
+      },
+      "$description": "Treść wiadomości w czacie"
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": "{font.size.md}",
+        "fontWeight": "{font.weight.regular}",
+        "lineHeight": "{font.line-height.normal}",
+        "letterSpacing": "{font.letter-spacing.normal}"
+      },
+      "$description": "Tekst interfejsu"
+    },
+    "body-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": "{font.size.sm}",
+        "fontWeight": "{font.weight.regular}",
+        "lineHeight": "{font.line-height.normal}",
+        "letterSpacing": "{font.letter-spacing.normal}"
+      },
+      "$description": "Opisy, metadane"
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": "{font.size.sm}",
+        "fontWeight": "{font.weight.medium}",
+        "lineHeight": "{font.line-height.snug}",
+        "letterSpacing": "{font.letter-spacing.normal}"
+      },
+      "$description": "Etykieta przycisku, pola, zakładki"
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": "{font.size.xs}",
+        "fontWeight": "{font.weight.regular}",
+        "lineHeight": "{font.line-height.snug}",
+        "letterSpacing": "{font.letter-spacing.normal}"
+      },
+      "$description": "Podpis, znacznik czasu"
+    },
+    "overline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": "{font.size.2xs}",
+        "fontWeight": "{font.weight.semibold}",
+        "lineHeight": "{font.line-height.snug}",
+        "letterSpacing": "{font.letter-spacing.caps}"
+      },
+      "$description": "Nagłówek grupy w pasku bocznym, wersaliki"
+    },
+    "code": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.code}",
+        "fontSize": "{font.size.sm}",
+        "fontWeight": "{font.weight.regular}",
+        "lineHeight": "{font.line-height.normal}",
+        "letterSpacing": "{font.letter-spacing.normal}"
+      },
+      "$description": "Kod blokowy i śródtekstowy"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+import { join } from "node:path";
+import { loadTokenSet } from "../../src/generator/load.ts";
+import type { ResolvedToken, TokenSet } from "../../src/generator/types.ts";
+import { cssVariableName } from "../../src/generator/types.ts";
+
+export const SOURCE_DIR = join(import.meta.dirname, "..", "..", "tokens");
+export const COMPAT_DIR = join(import.meta.dirname, "..", "..", "compat");
+
+let cached: Promise<TokenSet> | undefined;
+
+export function tokenSet(): Promise<TokenSet> {
+  cached ??= loadTokenSet(SOURCE_DIR);
+  return cached;
+}
+
+/** Rozwiązane wartości tokenów kluczowane nazwą zmiennej CSS. */
+export function valuesByVariable(tokens: readonly ResolvedToken[]): Map<string, string> {
+  return new Map(tokens.map((token) => [cssVariableName(token.path), token.value]));
+}

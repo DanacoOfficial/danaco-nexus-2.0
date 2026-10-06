@@ -1,0 +1,38 @@
+import { useEffect, useRef, type RefObject } from "react";
+
+function openDialog(element: HTMLDialogElement): HTMLElement | null {
+  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  if (typeof element.showModal === "function") element.showModal();
+  else element.setAttribute("open", "");
+  element.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+  return previous;
+}
+
+function closeDialog(element: HTMLDialogElement, target: HTMLElement | null): void {
+  element.close();
+  if (target?.isConnected) target.focus();
+}
+
+/**
+ * Otwiera i zamyka natywny `<dialog>` zgodnie z `open`. Przeglądarka dostarcza zasłonę,
+ * pułapkę fokusu i klawisz Esc; po zamknięciu fokus wraca do elementu, który go miał.
+ */
+export function useDialogElement(open: boolean): RefObject<HTMLDialogElement | null> {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const returnFocusTo = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (open && !element.open) {
+      returnFocusTo.current = openDialog(element);
+    }
+    if (!open && element.open) {
+      const target = returnFocusTo.current;
+      returnFocusTo.current = null;
+      closeDialog(element, target);
+    }
+  }, [open]);
+
+  return dialog;
+}

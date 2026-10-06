@@ -1,0 +1,22 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { loadCompatLayers, type CompatLayer } from "../../src/generator/compat.ts";
+import { COMPAT_DIR } from "./token-set.ts";
+
+const FIXTURES = join(import.meta.dirname, "..", "fixtures");
+
+export function readFixture(name: string): string {
+  return readFileSync(join(FIXTURES, name), "utf8");
+}
+
+export async function compatLayer(name: string): Promise<CompatLayer> {
+  const layer = (await loadCompatLayers(COMPAT_DIR)).find((candidate) => candidate.name === name);
+  if (layer === undefined) throw new Error(`Brak warstwy zgodności ${name}`);
+  return layer;
+}
+
+/** Wszystkie nazwy zmiennych zadeklarowanych w arkuszu, bez powtórzeń. */
+export function declaredVariables(css: string): string[] {
+  const names = [...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((match) => match[1] ?? "");
+  return [...new Set(names)];
+}

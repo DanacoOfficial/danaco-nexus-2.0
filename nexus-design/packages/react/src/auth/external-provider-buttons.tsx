@@ -1,0 +1,50 @@
+import { cx, type BaseProps } from "../types.ts";
+import { PROVIDER_LABELS, PROVIDER_MARKS, type ExternalProvider } from "./provider-marks.tsx";
+
+export type { ExternalProvider } from "./provider-marks.tsx";
+
+export interface ExternalProviderButtonsProps extends BaseProps {
+  /** Włączeni dostawcy z `GET /api/identity/v1/external/providers`; pusta lista nie rysuje nic. */
+  providers: readonly ExternalProvider[];
+  /** Adres startu przepływu dostawcy (`…/external/{provider}/start`) wraz z identyfikatorem interakcji. */
+  hrefFor: (provider: ExternalProvider) => string;
+  /** `continue` w logowaniu, `signup` w rejestracji. */
+  intent?: "continue" | "signup";
+}
+
+const VERBS = {
+  continue: "Kontynuuj z",
+  signup: "Załóż konto przez",
+} as const;
+
+/** Przyciski logowania przez dostawców zewnętrznych; każdy jest odsyłaczem rozpoczynającym przepływ OIDC. */
+export function ExternalProviderButtons({
+  providers,
+  hrefFor,
+  intent = "continue",
+  className,
+  ...rest
+}: ExternalProviderButtonsProps) {
+  if (providers.length === 0) return null;
+  return (
+    <ul className={cx("nx-providers", className)} aria-label="Inne sposoby logowania" {...rest}>
+      {providers.map((provider) => {
+        const Mark = PROVIDER_MARKS[provider];
+        return (
+          <li key={provider}>
+            <a
+              className="nx-button nx-focusable nx-pressable nx-transition"
+              data-variant="secondary"
+              data-size="lg"
+              data-full-width=""
+              href={hrefFor(provider)}
+            >
+              <Mark />
+              <span>{`${VERBS[intent]} ${PROVIDER_LABELS[provider]}`}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

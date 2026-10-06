@@ -1,0 +1,36 @@
+.nx-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-4);
+}
+
+.nx-tabs__list {
+  display: flex;
+  gap: var(--nx-space-5);
+  overflow-x: auto;
+  border-block-end: var(--nx-border-width-thin) solid var(--nx-line);
+}
+
+.nx-tabs__tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--nx-space-2);
+  block-size: var(--nx-control-md);
+  padding: 0;
+  border: 0;
+  border-block-end: var(--nx-border-width-thick) solid transparent;
+  background: transparent;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-label);
+  cursor: pointer;
+}
+
+.nx-tabs__tab:hover:not(:disabled) {
+  color: var(--nx-fg);
+}
+
+.nx-tabs__tab[aria-selected="true"] {
+  border-block-end-color: var(--nx-accent);
+  color: var(--nx-fg);
+}
