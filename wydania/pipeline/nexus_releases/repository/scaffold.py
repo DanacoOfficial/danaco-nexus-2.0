@@ -1,0 +1,133 @@
+"""Pliki szkieletu spoza pełnego zarządzania: luki w `package.json` i `eslint.config.mjs` oraz ich naprawa."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from ..errors import BladUzycia
+from ..gate.config import load_release
+from .registry import RepositoryEntry
+from .template import MANAGED_FILES, PINNED_SHA, normalize, render, variables
+
+PACKAGE_FILE = "package.json"
+ESLINT_FILE = "eslint.config.mjs"
+ESLINT_RULES_FILE = "eslint.rules.mjs"
+ESLINT_IMPORT = f'import {{ sizeRules }} from "./{ESLINT_RULES_FILE}";\n'
+ESLINT_EXPORT_START = "export default ["
+PACKAGE_SECTIONS = ("scripts", "devDependencies")
+
+
+def _read_package(directory: Path) -> dict[str, Any] | None:
+    file = directory / PACKAGE_FILE
+    return json.loads(file.read_text(encoding="utf-8")) if file.is_file() else None
+
+
+def package_gaps(directory: Path, expected_text: str) -> list[str]:
+    """Zadania Turborepo, `packageManager` i `turbo`, których `package.json` składnika jeszcze nie ma."""
+    actual = _read_package(directory)
+    if actual is None:
+        return [f"szablon: brak pliku {PACKAGE_FILE}"]
+    expected = json.loads(expected_text)
+    gaps = (
+        [f"szablon: {PACKAGE_FILE} bez pola packageManager"]
+        if "packageManager" not in actual
+        else []
+    )
+    for section in PACKAGE_SECTIONS:
+        present = actual.get(section, {})
+        gaps += [
+            f"szablon: {PACKAGE_FILE} bez {section}.{key}"
+            for key in expected[section]
+            if key not in present
+        ]
+    return gaps
+
+
+def eslint_gaps(directory: Path) -> list[str]:
+    """Konfiguracja ESLint musi włączać reguły rozmiaru z `eslint.rules.mjs`."""
+    file = directory / ESLINT_FILE
+    if not file.is_file():
+        return [f"szablon: brak pliku {ESLINT_FILE}"]
+    if ESLINT_RULES_FILE not in file.read_text(encoding="utf-8"):
+        return [f"szablon: {ESLINT_FILE} nie włącza reguł rozmiaru z {ESLINT_RULES_FILE}"]
+    return []
+
+
+def _write(directory: Path, name: str, text: str) -> None:
+    target = directory / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+
+
+def _keep_pin(directory: Path, name: str, text: str) -> str:
+    """Skrót commita `nexus-platform` w istniejącym pliku zostaje; zmienia go osobna aktualizacja."""
+    file = directory / name
+    existing = PINNED_SHA.search(file.read_text(encoding="utf-8")) if file.is_file() else None
+    if existing is None:
+        return text
+    return PINNED_SHA.sub(lambda match: match.group(1) + existing.group(0)[-40:], text)
+
+
+def _repair_managed(directory: Path, expected: dict[str, str]) -> list[str]:
+    changed = []
+    for name in MANAGED_FILES:
+        text = _keep_pin(directory, name, expected[name])
+        file = directory / name
+        if not file.is_file() or normalize(file.read_text(encoding="utf-8")) != normalize(text):
+            _write(directory, name, text)
+            changed.append(name)
+    return changed
+
+
+def _repair_package(directory: Path, expected_text: str) -> list[str]:
+    actual = _read_package(directory)
+    if actual is None:
+        _write(directory, PACKAGE_FILE, expected_text)
+        return [PACKAGE_FILE]
+    if not package_gaps(directory, expected_text):
+        return []
+    expected = json.loads(expected_text)
+    actual.setdefault("packageManager", expected["packageManager"])
+    for section in PACKAGE_SECTIONS:
+        merged = {**expected[section], **actual.get(section, {})}
+        actual[section] = merged
+    _write(directory, PACKAGE_FILE, json.dumps(actual, indent=2, ensure_ascii=False) + "\n")
+    return [PACKAGE_FILE]
+
+
+def _repair_eslint(directory: Path, expected_text: str) -> list[str]:
+    if not eslint_gaps(directory):
+        return []
+    file = directory / ESLINT_FILE
+    if not file.is_file():
+        _write(directory, ESLINT_FILE, expected_text)
+        return [ESLINT_FILE]
+    text = file.read_text(encoding="utf-8")
+    if ESLINT_EXPORT_START not in text:
+        raise BladUzycia(
+            f"{ESLINT_FILE}: brak `{ESLINT_EXPORT_START}`; dopisz ręcznie import i `...sizeRules`."
+        )
+    spread = ESLINT_EXPORT_START + "...sizeRules, "
+    _write(directory, ESLINT_FILE, ESLINT_IMPORT + text.replace(ESLINT_EXPORT_START, spread, 1))
+    return [ESLINT_FILE]
+
+
+def repair_repository(
+    directory: Path,
+    registry: dict[str, RepositoryEntry],
+    tool_versions: dict[str, Any],
+    template: Path,
+    platform_sha: str,
+) -> list[str]:
+    """Dogrywa pliki szkieletu do repozytorium założonego wcześniej; zwraca zmienione pliki."""
+    release = load_release(directory)
+    if release["id"] not in registry:
+        raise BladUzycia(f"Id `{release['id']}` nie ma wpisu w rejestrze repozytoriów.")
+    expected = render(template, variables(registry[release["id"]], tool_versions, platform_sha))
+    return (
+        _repair_managed(directory, expected)
+        + _repair_package(directory, expected[PACKAGE_FILE])
+        + _repair_eslint(directory, expected[ESLINT_FILE])
+    )

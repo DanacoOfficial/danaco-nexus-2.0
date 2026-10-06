@@ -35,15 +35,6 @@ explicit = true
 [tool.uv.sources]
 nexus-api-contracts = {{ index = "nexus" }}
 """
-PACKAGE_JSON = json.dumps(
-    {
-        "name": "sample",
-        "version": "1.0.0",
-        "private": True,
-        "type": "module",
-        "engines": {"node": ">=26 <27"},
-    }
-)
 SEMGREP_RULE = (
     "rules:\n  - id: forbidden-eval\n    languages: [python]\n    severity: ERROR\n"
     "    message: eval jest zakazane\n    pattern: eval(...)\n"
@@ -169,7 +160,7 @@ def build_sample_base(directory: Path) -> SampleBase:
     )
     project = directory / "pnpm"
     project.mkdir()
-    (project / "package.json").write_text(PACKAGE_JSON, encoding="utf-8")
+    (project / "package.json").write_text(package_json(), encoding="utf-8")
     subprocess.run(
         ["pnpm", "install", "--lockfile-only"], cwd=project, check=True, capture_output=True
     )
@@ -183,13 +174,23 @@ def skeleton_files() -> dict[str, str]:
     return render(DEFAULT_TEMPLATE, values)
 
 
+def package_json() -> str:
+    """`package.json` szkieletu z polami próbki i zainstalowanym `pnpm` (jak `server_tool_versions`)."""
+    skeleton = json.loads(skeleton_files()["package.json"])
+    installed = subprocess.run(
+        ["pnpm", "--version"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    sample = {"name": "sample", "version": "1.0.0", "type": "module"}
+    return json.dumps(skeleton | sample | {"packageManager": f"pnpm@{installed}"})
+
+
 def clean_files(sample_base: SampleBase) -> dict[str, str]:
     """Szkielet repozytorium z kodem i blokadami pierwszego PR; kod leży w układzie zał. A.13."""
     return skeleton_files() | {
         ".env.example": "NEXUS_URL=http://127.0.0.1:9201\n",
         "pyproject.toml": pyproject("==3.12.*", ("nexus-api-contracts",)),
         "uv.lock": sample_base.uv_lock(),
-        "package.json": PACKAGE_JSON,
+        "package.json": package_json(),
         "pnpm-lock.yaml": sample_base.pnpm_lock,
         "pytest.ini": "[pytest]\npythonpath = packages\n",
         "packages/app/__init__.py": "",
@@ -197,7 +198,6 @@ def clean_files(sample_base: SampleBase) -> dict[str, str]:
         "tests/test_rdzen.py": TESTS,
         "packages/numbers/numbers.mjs": "export const add = (a, b) => a + b;\n",
         "packages/numbers/numbers.test.mjs": NUMBERS_TEST,
-        "eslint.config.mjs": 'export default [{ rules: { "no-unused-vars": "error" } }];\n',
         "tools/bin/tool": '#!/bin/bash\necho "$1"\n',
         "tools/run.sh": '#!/bin/bash\nset -eu\necho "start"\n',
         "openapi/openapi.json": OPENAPI,

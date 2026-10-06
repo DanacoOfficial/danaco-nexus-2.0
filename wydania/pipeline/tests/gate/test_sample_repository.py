@@ -12,7 +12,7 @@ import pytest
 from nexus_releases.gate.engine import run_gate
 from nexus_releases.gate.result import GREEN, RED, Report
 
-from .conftest import RepositoryFactory
+from .conftest import RepositoryFactory, git
 from .sample_repository import (
     PROFILES,
     ROOT,
@@ -63,6 +63,7 @@ CHECKS_RUN_IN_SAMPLE = {
     28,
     30,
     31,
+    32,
 }
 Mutation = Callable[[dict[str, str], SampleBase, Environment], None]
 # (zmiana, kontrola właściwa, kontrole towarzyszące niezależne od zmiany pliku)
@@ -116,6 +117,7 @@ def full_run(
     if change is not None:
         change(files, sample_base, environment)
     repo = create(files, PROFILES)
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
     for name, value in environment.variables.items():
         monkeypatch.setenv(name, value)
     register = write_published_register(

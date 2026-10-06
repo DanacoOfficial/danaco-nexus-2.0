@@ -6,6 +6,7 @@ from . import (  # noqa: F401
     app_registry,
     build,
     cleanup,
+    code_size,
     contracts,
     dependencies,
     environment,

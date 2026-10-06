@@ -2,5 +2,13 @@
   "name": "nexus-{%id%}",
   "version": "0.0.0",
   "private": true,
-  "engines": { "node": "{%node_engines%}" }
+  "engines": { "node": "{%node_engines%}" },
+  "packageManager": "pnpm@{%pnpm_version%}",
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
+  "devDependencies": { "turbo": "{%turbo_version%}" }
 }

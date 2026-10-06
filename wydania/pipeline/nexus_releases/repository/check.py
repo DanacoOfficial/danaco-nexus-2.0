@@ -10,6 +10,7 @@ from ..errors import BladUzycia
 from ..gate.config import load_release
 from ..gate.run import run_command
 from .registry import RepositoryEntry
+from .scaffold import PACKAGE_FILE, eslint_gaps, package_gaps
 from .template import MANAGED_FILES, normalize, render, variables
 
 LAYOUT_DIRECTORIES = frozenset(
@@ -104,6 +105,7 @@ def check_template(
             findings.append(f"szablon: brak pliku {name}")
         elif normalize(file.read_text(encoding="utf-8")) != normalize(expected[name]):
             findings.append(f"szablon: plik {name} różni się od szablonu")
+    findings += package_gaps(directory, expected[PACKAGE_FILE]) + eslint_gaps(directory)
     wanted = tomllib.loads(expected["pyproject.toml"])["tool"]["uv"]["index"][0]
     if _uv_index(directory) != wanted:
         findings.append("szablon: pyproject.toml nie ma indeksu `nexus` z rejestru pakietów")

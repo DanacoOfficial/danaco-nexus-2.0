@@ -23,6 +23,11 @@ MANAGED_FILES = (
     ".github/workflows/main-without-pr.yml",
     ".github/actionlint.yaml",
     ".npmrc",
+    ".bramka.toml",
+    "lefthook.yml",
+    "turbo.json",
+    "ruff.toml",
+    "eslint.rules.mjs",
 )
 PINNED_SHA = re.compile(r"(nexus-platform/\.github/workflows/gate\.yml@)[0-9a-f]{40}")
 
@@ -44,6 +49,8 @@ def variables(
         "requires_python": python["requires_python"],
         "node_version": node["version"],
         "node_engines": node["engines"],
+        "pnpm_version": tool_versions["tools"]["pnpm"],
+        "turbo_version": tool_versions["tools"]["turbo"],
         "platform_sha": platform_sha,
     }
 

@@ -9,9 +9,11 @@ from pathlib import Path
 
 from ..errors import BladUzycia, BladWydania
 from ..gate.config import DEFAULT_TOOL_VERSIONS, load_tool_versions
-from .check import check_repository
+from .check import check_repository, tracked_files
 from .create import create_repository, default_platform_sha
 from .registry import DEFAULT_REGISTRY, TRIAL, RepositoryEntry, load_registry
+from .scaffold import repair_repository
+from .size import check_file_sizes, check_pull_request_size
 from .template import DEFAULT_TEMPLATE
 
 
@@ -29,6 +31,15 @@ def _parser() -> argparse.ArgumentParser:
         "check", help="porównuje repozytorium ze szkieletem (kod 1 przy uwagach)"
     )
     check.add_argument("--directory", type=Path, default=Path.cwd())
+    check.add_argument(
+        "--fix", action="store_true", help="dogrywa pliki szkieletu przed kontrolą (bez commita)"
+    )
+    check.add_argument("--platform-sha", help="skrót nexus-platform dla brakującego gate.yml")
+    size = actions.add_parser(
+        "size", help="rozmiar plików kodu i, z --base, rozmiar zmiany (kod 1 przy uwagach)"
+    )
+    size.add_argument("--directory", type=Path, default=Path.cwd())
+    size.add_argument("--base", help="gałąź bazowa PR, np. origin/main")
     return parser
 
 
@@ -55,12 +66,19 @@ def _create(arguments: argparse.Namespace) -> int:
 
 
 def _check(arguments: argparse.Namespace) -> int:
-    findings = check_repository(
-        arguments.directory,
-        load_registry(arguments.registry, with_trial=True),
-        load_tool_versions(arguments.tool_versions),
-        DEFAULT_TEMPLATE,
-    )
+    registry = load_registry(arguments.registry, with_trial=True)
+    tool_versions = load_tool_versions(arguments.tool_versions)
+    if arguments.fix:
+        repaired = repair_repository(
+            arguments.directory,
+            registry,
+            tool_versions,
+            DEFAULT_TEMPLATE,
+            arguments.platform_sha or default_platform_sha(),
+        )
+        for name in repaired:
+            print(f"naprawiono: {name}")
+    findings = check_repository(arguments.directory, registry, tool_versions, DEFAULT_TEMPLATE)
     for finding in findings:
         print(finding)
     if not findings:
@@ -68,10 +86,21 @@ def _check(arguments: argparse.Namespace) -> int:
     return 1 if findings else 0
 
 
+def _size(arguments: argparse.Namespace) -> int:
+    findings = check_file_sizes(arguments.directory, tracked_files(arguments.directory))
+    if arguments.base:
+        findings += check_pull_request_size(arguments.directory, arguments.base)
+    for finding in findings:
+        print(finding)
+    if not findings:
+        print("Rozmiar kodu w limitach.")
+    return 1 if findings else 0
+
+
 def main(argv: Sequence[str]) -> int:
     arguments = _parser().parse_args(list(argv))
     try:
-        return _create(arguments) if arguments.action == "create" else _check(arguments)
+        return {"create": _create, "check": _check, "size": _size}[arguments.action](arguments)
     except BladWydania as error:
         print(str(error), file=sys.stderr)
         return error.kod_wyjscia

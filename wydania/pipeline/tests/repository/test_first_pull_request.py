@@ -43,7 +43,9 @@ def trial(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     rules.write_text(SEMGREP_RULES, encoding="utf-8")
     monkeypatch.setenv("NEXUS_SEMGREP_CONFIGS", str(rules))
     directory = tmp_path / "nexus-trial"
-    arguments = ["repository", "create", "trial", "--directory", str(directory)]
+    versions = _tool_versions(tmp_path / "tool-versions.toml")
+    arguments = ["repository", "--tool-versions", str(versions)]
+    arguments += ["create", "trial", "--directory", str(directory)]
     assert main([*arguments, "--platform-sha", PLATFORM_SHA]) == 0
     return directory
 
@@ -71,8 +73,9 @@ def _pull_request(directory: Path, files: dict[str, str]) -> None:
 
 
 def _gate(directory: Path, tmp_path: Path) -> Report:
-    versions = _tool_versions(tmp_path / "tool-versions.toml")
-    return run_gate(directory, event="pr", local=True, tool_versions=versions)
+    return run_gate(
+        directory, event="pr", local=True, tool_versions=tmp_path / "tool-versions.toml"
+    )
 
 
 def _red(report: Report) -> list[int]:
@@ -99,4 +102,4 @@ def test_manual_gate_workflow_change_stops_the_gate(trial: Path, tmp_path: Path)
 
 def test_backend_directory_stops_the_gate(trial: Path, tmp_path: Path) -> None:
     _pull_request(trial, FIRST_PULL_REQUEST | {"backend/README.md": "# backend\n"})
-    assert _red(_gate(trial, tmp_path)) == [2]
+    assert _red(_gate(trial, tmp_path)) == [2, 32]

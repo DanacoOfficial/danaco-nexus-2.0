@@ -13,4 +13,5 @@ program = "/danaco/programy/bin/node"
 [tools]
 uv = "0.12.13"
 pnpm = "12.4.2"
+turbo = "2.11.7"
 postgresql = "18"
