@@ -65,3 +65,38 @@ def test_brak_wymaganego_pola_odrzucony():
     przyklad = copy.deepcopy(PRZYKLAD)
     del przyklad["degraded"]
     assert not WALIDATOR.is_valid(przyklad)
+
+
+FIXTURES = KONTRAKTY / "shell-context" / "fixtures"
+VALID_FIXTURES = sorted((FIXTURES / "valid").glob("*.json"))
+INVALID_FIXTURES = sorted((FIXTURES / "invalid").glob("*.json"))
+EXPECTED_VALID_NAMES = {
+    "free",
+    "trial",
+    "unverified",
+    "personal-premium",
+    "business-member",
+    "degraded-billing",
+}
+
+
+def test_six_valid_fixtures_present():
+    assert {p.stem for p in VALID_FIXTURES} == EXPECTED_VALID_NAMES
+
+
+@pytest.mark.parametrize("path", VALID_FIXTURES, ids=lambda p: p.stem)
+def test_valid_fixture_passes(path):
+    assert list(WALIDATOR.iter_errors(wczytaj(path))) == []
+
+
+@pytest.mark.parametrize("path", INVALID_FIXTURES, ids=lambda p: p.stem)
+def test_invalid_fixture_rejected(path):
+    assert not WALIDATOR.is_valid(wczytaj(path))
+
+
+def test_trial_and_unverified_have_no_premium():
+    for name in ("trial", "unverified"):
+        context = wczytaj(FIXTURES / "valid" / f"{name}.json")
+        assert context["plan"] == "free"
+        assert context["services"] == []
+        assert context["extensions"] == []

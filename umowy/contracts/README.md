@@ -1,7 +1,7 @@
 # nexus-platform/contracts
 
 ## Cel
-Kontrakty wspólne ekosystemu Nexus 2.0 w postaci danych: katalog typów błędów, schematy zdarzeń, trasy, lista „Free bez AI”, schemat kontekstu powłoki, schematy rejestru aplikacji, adresów etapu i rozszerzeń Premium oraz wzorce nazw wycofanych. Źródło dla bibliotek `nexus-api-contracts` i `@nexus/api-contracts` oraz dla bramki.
+Kontrakty wspólne ekosystemu Nexus 2.0 w postaci danych: katalog typów błędów, schematy zdarzeń, trasy, lista „Free bez AI”, schemat kontekstu powłoki wraz z plikami wzorcowymi, schematy rejestru aplikacji, adresów etapu i rozszerzeń Premium oraz wzorce nazw wycofanych. Źródło dla bibliotek `nexus-api-contracts` i `@nexus/api-contracts` oraz dla bramki.
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
@@ -14,7 +14,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `events/` | koperta, pola zakazane, rejestr typów `registry.json` i schematy `<typ>.v1.json` zdarzeń fundamentu (zał. A.5, A.6) i aplikacji Free | kroki `platforma.K01`, `r04.R01`, `r04.R02` | tak |
 | `routes.json` | prefiksy `/api/<id>/` i porty 23 składników z HTTP w trzech środowiskach (zał. A.1.1, A.12, B) | krok `platforma.K01` | tak |
 | `free-without-ai.json` | jedna lista „Free bez AI”: pakiety zakazane, adresy i porty warstwy 3 (rozdz. 4) | krok `platforma.K01` | tak |
-| `shell-context.schema.json` | schemat `ShellContext` v1 odpowiedzi `shell/context` | krok `platforma.K01` | tak |
+| `shell-context.schema.json` | schemat `ShellContext` v1 odpowiedzi `shell/context` | kroki `platforma.K01`, `design.18` | tak |
+| `shell-context/fixtures/` | pliki wzorcowe `ShellContext` v1: 6 poprawnych (Free, konto próbne, niepotwierdzone, Personal Premium, członek organizacji Business, `degraded: ["billing"]`) i odrzucane (`sub`, `org`, `picture`, `plan=premium` z `active=false`, adres `javascript:` itd.) | krok `design.18` | tak |
 | `app-registry.schema.json` | schemat rejestru aplikacji `apps.<etap>.json` (`#/$defs/wpis`) i manifestu repozytorium `app.manifest.json` (`#/$defs/manifest`), zał. A.9 | krok `platforma.K02` | tak |
 | `examples/apps.json` | przykład rejestru 20 aplikacji (Home, 10 Free, 9 Premium), wszystkie `planned`; wzorzec przed pierwszą budową główną | krok `platforma.K02` | tak |
 | `examples/app.manifest.json` | szablon manifestu repozytorium z interfejsem (wypełniony dla Nexus Mail) | krok `platforma.K02` | tak |
