@@ -1,5 +1,13 @@
+from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
+
+NAMING_CONVENTION = {
+    "ix": "ix_%(table_name)s_%(column_0_N_name)s",
+    "uq": "uq_%(table_name)s_%(column_0_N_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "pk": "pk_%(table_name)s",
+}
 
 
 class Base(DeclarativeBase):
-    """Wspólna baza modeli; tabele dodaje krok modelu danych."""
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)

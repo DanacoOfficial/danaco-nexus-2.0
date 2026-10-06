@@ -2,6 +2,7 @@ import asyncio
 import os
 
 from alembic import context
+from home_api.db import models  # noqa: F401  (rejestruje tabele w metadanych)
 from home_api.db.base import Base
 from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import create_async_engine

@@ -10,6 +10,7 @@ Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `postgres/roles.sql` | role `nexus_home_app`, `nexus_home_migrator` i baza środowiska (powtarzalny skrypt psql) | krok `home.02` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.
