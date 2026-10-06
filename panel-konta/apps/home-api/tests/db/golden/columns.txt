@@ -1,0 +1,89 @@
+account_notice|id|uuid||NO|
+account_notice|sub|uuid||NO|
+account_notice|kind|character varying|32|NO|
+account_notice|data|jsonb||NO|'{}'::jsonb
+account_notice|source_event_id|uuid||YES|
+account_notice|created_at|timestamp with time zone||NO|now()
+account_notice|dismissed_at|timestamp with time zone||YES|
+account_notice|expires_at|timestamp with time zone||YES|
+account_profile|sub|uuid||NO|
+account_profile|company|character varying|200|YES|
+account_profile|avatar_object_key|text||YES|
+account_profile|avatar_hash|character varying|64|YES|
+account_profile|created_at|timestamp with time zone||NO|now()
+account_profile|updated_at|timestamp with time zone||NO|now()
+app_maintenance|app_id|character varying|32|NO|
+app_maintenance|enabled|boolean||NO|
+app_maintenance|message|character varying|300|YES|
+app_maintenance|until|timestamp with time zone||YES|
+app_maintenance|set_by|character varying|64|NO|
+app_maintenance|updated_at|timestamp with time zone||NO|now()
+app_settings|sub|uuid||NO|
+app_settings|app_id|character varying|32|NO|
+app_settings|schema_version|integer||NO|
+app_settings|settings|jsonb||NO|'{}'::jsonb
+app_settings|version|bigint||NO|1
+app_settings|updated_at|timestamp with time zone||NO|now()
+app_settings_schema|app_id|character varying|32|NO|
+app_settings_schema|schema_version|integer||NO|
+app_settings_schema|json_schema|jsonb||NO|
+app_settings_schema|registered_at|timestamp with time zone||NO|now()
+app_settings_schema|component_version|character varying|40|NO|
+app_tile_layout|sub|uuid||NO|
+app_tile_layout|app_id|character varying|32|NO|
+app_tile_layout|position|smallint||NO|
+app_tile_layout|pinned|boolean||NO|false
+app_tile_layout|hidden|boolean||NO|false
+app_tile_layout|updated_at|timestamp with time zone||NO|now()
+event_outbox|id|uuid||NO|
+event_outbox|stream|character varying|64|NO|
+event_outbox|envelope|jsonb||NO|
+event_outbox|attempts|integer||NO|0
+event_outbox|last_error|text||YES|
+event_outbox|created_at|timestamp with time zone||NO|now()
+event_outbox|published_at|timestamp with time zone||YES|
+export_part|export_id|uuid||NO|
+export_part|sub|uuid||NO|
+export_part|status|character varying|12|NO|
+export_part|attempts|integer||NO|0
+export_part|last_error|text||YES|
+export_part|created_at|timestamp with time zone||NO|now()
+export_part|delivered_at|timestamp with time zone||YES|
+idempotency_record|sub|uuid||NO|
+idempotency_record|route|character varying|200|NO|
+idempotency_record|key|character varying|128|NO|
+idempotency_record|request_hash|bytea||NO|
+idempotency_record|response_status|smallint||YES|
+idempotency_record|response_body|jsonb||YES|
+idempotency_record|created_at|timestamp with time zone||NO|now()
+onboarding_state|sub|uuid||NO|
+onboarding_state|stage|character varying|16|NO|
+onboarding_state|created_at|timestamp with time zone||NO|now()
+onboarding_state|updated_at|timestamp with time zone||NO|now()
+onboarding_step|sub|uuid||NO|
+onboarding_step|step_id|character varying|64|NO|
+onboarding_step|completed_at|timestamp with time zone||NO|now()
+processed_events|group_name|character varying|64|NO|
+processed_events|event_id|uuid||NO|
+processed_events|processed_at|timestamp with time zone||NO|now()
+share_item|id|uuid||NO|
+share_item|sub|uuid||NO|
+share_item|title|character varying|300|YES|
+share_item|text|text||YES|
+share_item|url|text||YES|
+share_item|files|jsonb||NO|'[]'::jsonb
+share_item|created_at|timestamp with time zone||NO|now()
+share_item|expires_at|timestamp with time zone||NO|
+shared_preferences|sub|uuid||NO|
+shared_preferences|theme|character varying|8|NO|'system'::character varying
+shared_preferences|reduced_motion|boolean||NO|false
+shared_preferences|language|character varying|5|NO|'pl'::character varying
+shared_preferences|time_zone|character varying|64|NO|'Europe/Warsaw'::character varying
+shared_preferences|start_app|character varying|32|NO|'home'::character varying
+shared_preferences|date_format|character varying|16|NO|'dd.mm.rrrr'::character varying
+shared_preferences|week_start|smallint||NO|1
+shared_preferences|single_key_shortcuts|boolean||NO|true
+shared_preferences|notifications|jsonb||NO|'{}'::jsonb
+shared_preferences|version|bigint||NO|1
+shared_preferences|updated_at|timestamp with time zone||NO|now()
+shared_preferences|updated_by|character varying|32|NO|

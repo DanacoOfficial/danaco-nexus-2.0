@@ -1,0 +1,16 @@
+# nexus-home-app/tests/contract
+
+## Cel
+Testy zgodności deklaracji repozytorium ze schematami `nexus-platform`.
+
+## Kto korzysta
+Bramka repozytorium.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | opis katalogu | krok `home.01` | tak |
+| `test_declarations.py` | manifest, deklaracja Premium, wersja Pythona | krok `home.01` | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git i kroki planu.
