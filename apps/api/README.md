@@ -1,0 +1,16 @@
+# nexus-chat/apps/api
+
+## Cel
+Usługa API Nexus Chat (FastAPI): port 9350, trasy `/health/*` i `/api/chat/v1/*`; kod pakietu `nexus_chat` w warstwach `routes`, `service`, `repository`.
+
+## Kto korzysta
+Autorzy składnika, potok `nexus-platform`, właściciel.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `pyproject.toml` | pakiet `nexus-chat-api` i jego zależności | krok `chat.01` | tak |
+| `src/nexus_chat/` | kod usługi: konfiguracja, baza, aplikacja, trasy, usługi, repozytoria | krok `chat.01` | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git i kroki planu.

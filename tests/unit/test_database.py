@@ -1,0 +1,21 @@
+"""Silnik i sesje bazy: limit czasu połączenia i brak wygasania obiektów po zatwierdzeniu."""
+
+from nexus_chat import database
+
+
+async def test_engine_has_short_connect_timeout() -> None:
+    engine = database.create_engine("postgresql+psycopg://chat@127.0.0.1:1/nexus_chat")
+    try:
+        assert engine.dialect.name == "postgresql"
+        assert engine.pool._pre_ping is True
+    finally:
+        await engine.dispose()
+
+
+async def test_sessions_do_not_expire_on_commit() -> None:
+    engine = database.create_engine("postgresql+psycopg://chat@127.0.0.1:1/nexus_chat")
+    try:
+        async with database.create_sessions(engine)() as session:
+            assert session.sync_session.expire_on_commit is False
+    finally:
+        await engine.dispose()

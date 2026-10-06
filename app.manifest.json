@@ -1,0 +1,18 @@
+{
+  "id": "chat",
+  "product_name": "Nexus Chat",
+  "kind": "free",
+  "category": "Społeczność",
+  "summary": "Rozmowy i grupy",
+  "repository": "DanacoGroup/nexus-chat",
+  "icon": "app-chat",
+  "required_scope": "nexus.chat",
+  "plan": "free",
+  "order": 90,
+  "platforms": [
+    "web",
+    "desktop",
+    "android",
+    "ios"
+  ]
+}

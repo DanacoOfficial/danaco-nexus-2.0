@@ -1,0 +1,43 @@
+[project]
+name = "nexus-chat"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = ["nexus-chat-api"]
+
+[[tool.uv.index]]
+name = "nexus"
+url = "http://127.0.0.1:4874/simple/"
+explicit = true
+
+[tool.uv.workspace]
+# Każdy pakiet Pythona (apps/<nazwa>, packages/<nazwa> z własnym pyproject.toml) dopisuje się jawnie;
+# wzorzec katalogu nie działa w repozytoriach z pakietami JavaScript.
+members = ["apps/api"]
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-asyncio>=1.3", "pytest-cov>=7", "ruff>=0.15", "mypy>=1.19", "httpx>=0.28"]
+
+[tool.uv.sources]
+nexus-chat-api = { workspace = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["apps/api/src", "tests"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+branch = true
+parallel = true
+patch = ["subprocess"]
+source = ["nexus_chat"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.mypy]
+strict = true
+mypy_path = "apps/api/src:tests"
+files = ["apps/api/src", "tests"]
+explicit_package_bases = true

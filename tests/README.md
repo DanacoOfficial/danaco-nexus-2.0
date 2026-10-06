@@ -10,6 +10,9 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `api/` | testy tras HTTP usługi | krok `chat.01` | tak |
+| `unit/` | testy jednostkowe modułów usługi | krok `chat.01` | tak |
+| `support/` | wspólne narzędzia testów | krok `chat.01` | tak |
 
 
 ## Sprzątanie
