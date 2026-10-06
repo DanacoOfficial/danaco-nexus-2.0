@@ -4,10 +4,34 @@ requires-python = "==3.12.*"
 
 [manifest]
 members = [
+    "agent-tool-server-process",
+    "agent-worker-process",
     "nexus-agent-api",
     "nexus-agent-domain",
     "nexus-ai",
 ]
+
+[[package]]
+name = "agent-tool-server-process"
+version = "0.1.0"
+source = { editable = "apps/agent-tool-server" }
+dependencies = [
+    { name = "nexus-agent-domain" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "nexus-agent-domain", editable = "packages/agent/domain" }]
+
+[[package]]
+name = "agent-worker-process"
+version = "0.1.0"
+source = { editable = "apps/agent-worker" }
+dependencies = [
+    { name = "nexus-agent-domain" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "nexus-agent-domain", editable = "packages/agent/domain" }]
 
 [[package]]
 name = "aiosqlite"
@@ -874,6 +898,8 @@ name = "nexus-ai"
 version = "0.0.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "agent-tool-server-process" },
+    { name = "agent-worker-process" },
     { name = "nexus-agent-api" },
     { name = "nexus-agent-domain" },
 ]
@@ -891,6 +917,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "agent-tool-server-process", editable = "apps/agent-tool-server" },
+    { name = "agent-worker-process", editable = "apps/agent-worker" },
     { name = "nexus-agent-api", editable = "packages/agent/api" },
     { name = "nexus-agent-domain", editable = "packages/agent/domain" },
 ]

@@ -2,7 +2,7 @@
 name = "nexus-ai"
 version = "0.0.0"
 requires-python = "==3.12.*"
-dependencies = ["nexus-agent-api", "nexus-agent-domain"]
+dependencies = ["agent-tool-server-process", "agent-worker-process", "nexus-agent-api", "nexus-agent-domain"]
 
 [dependency-groups]
 dev = [
@@ -21,6 +21,8 @@ url = "http://127.0.0.1:4874/simple/"
 explicit = true
 
 [tool.uv.sources]
+agent-tool-server-process = { workspace = true }
+agent-worker-process = { workspace = true }
 nexus-agent-api = { workspace = true }
 nexus-agent-domain = { workspace = true }
 
@@ -28,6 +30,8 @@ nexus-agent-domain = { workspace = true }
 # Każdy pakiet Pythona (apps/<nazwa>, packages/<nazwa> z własnym pyproject.toml) dopisuje się jawnie;
 # wzorzec katalogu nie działa w repozytoriach z pakietami JavaScript.
 members = [
+    "apps/agent-tool-server",
+    "apps/agent-worker",
     "packages/agent/api",
     "packages/agent/domain",
 ]

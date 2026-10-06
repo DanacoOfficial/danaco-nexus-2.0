@@ -1,0 +1,61 @@
+[Unit]
+Description=Danaco Nexus Agent: proces roboczy (staging; Claude Code CLI i narzędzia MCP)
+OnFailure=danaco-powiadom@%n.service
+After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service danaco-nexus-valkey.service
+Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-valkey.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=/danaco-projects/nexus-home /danaco-services
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=danaco-nexus
+Group=danaco-nexus
+UMask=0007
+# Kod pochodzi z wydania wskazanego dla środowiska, a nie ze stanu roboczego repozytorium:
+# proces roboczy to sam agent, więc nie może chodzić na kodzie, który nie przeszedł bramki.
+WorkingDirectory=/danaco-projects/nexus-home/environments/staging/nexus-ai/app
+EnvironmentFile=/danaco-projects/nexus-home/environments/staging/nexus-ai/config/agent.env
+EnvironmentFile=/etc/danaco/nexus-home/staging/agent/secrets/agent.env
+Environment=HOME=/danaco-projects/nexus-home/environments/staging/nexus-ai/data/agent
+Environment=NEXUS_DATA_DIR=/danaco-projects/nexus-home/environments/staging/nexus-ai/data/agent
+Environment=NEXUS_LOGS_DIR=/danaco-services/logs/nexus-home/staging/agent
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/danaco-projects/nexus-home/environments/staging/nexus-ai/app/venv/bin/nexus-agent-worker
+# Bieżące zadania są dokańczane po SIGTERM; CLI i narzędzia działają w grupach procesów.
+KillMode=mixed
+TimeoutStopSec=120
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# Piaskownica bwrap agenta montuje własny /proc w nowych przestrzeniach nazw, więc jednostka nie ustawia
+# ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= ani RestrictNamespaces=.
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# Zadanie agenta z ciężkim programem nie może zabrać pamięci bazie ani API. Po przekroczeniu MemoryMax
+# jądro zabija największy proces w tej jednostce (zwykle program zadania), a OOMPolicy=continue zostawia
+# proces roboczy i pozostałe zadania. Bez wymiany: program ponad limit ma zginąć, nie mielić dysku.
+MemoryHigh=16%
+MemoryMax=20%
+MemorySwapMax=0
+OOMPolicy=continue
+TasksMax=4096
+CPUWeight=50
+ReadWritePaths=/danaco-projects/nexus-home/environments/staging/nexus-ai/data/agent
+ReadWritePaths=/danaco-services/logs/nexus-home/staging/agent
+
+[Install]
+WantedBy=danaco-nexus.target

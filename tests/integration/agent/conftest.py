@@ -18,6 +18,10 @@ def harness(tmp_path: Path) -> ToolHarness:
 
 def pytest_configure(config: pytest.Config) -> None:
     os.environ.setdefault("NEXUS_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+    # Testy, które nie podają katalogu danych, nie zapisują nic w drzewie repozytorium.
+    os.environ.setdefault(
+        "NEXUS_DATA_DIR", str(Path(tempfile.gettempdir()) / f"nexus-agent-test-{os.getpid()}")
+    )
     # Blokada ciężkich modeli stoi domyślnie w /dev/shm, wspólna z procesami roboczymi
     # serwera — test nie może czekać w kolejce za prawdziwym zleceniem produkcji.
     os.environ.setdefault(
