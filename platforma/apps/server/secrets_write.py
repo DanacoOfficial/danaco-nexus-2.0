@@ -12,7 +12,7 @@ from pathlib import Path
 TRYB_PLIKU = 0o600
 TRYB_KATALOGU = 0o700
 ZNAKI_ZABRONIONE = "$`\\"
-ROZSZERZENIA_WIELOWIERSZOWE = (".pem", ".env")
+ROZSZERZENIA_WIELOWIERSZOWE = (".pem", ".env", ".key")
 
 
 class BladSekretu(ValueError):

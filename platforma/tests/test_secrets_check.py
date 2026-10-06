@@ -7,8 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from server import secrets, secrets_check, secrets_write
+from server import secrets, secrets_check, secrets_pipeline, secrets_write
 from server.secrets_check import czy_zgodne, sekrety_w_env, sprawdz
+from server.secrets_manifest import (
+    KLUCZ_PUBLICZNY_PODPISU,
+    MIEJSCA_POTOKU,
+    SEKRETY_POTOKU,
+)
 from services.registry import wczytaj_rejestr
 
 REJESTR = [s for s in wczytaj_rejestr() if s["id_kodu"] in {"billing", "home"}]
@@ -20,6 +25,7 @@ DOBA = 86400
 def konta_jak_biezacy_uzytkownik(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(secrets_write, "ustaw_wlasciciela", lambda deskryptor, konto: None)
     monkeypatch.setattr(secrets_check, "_uid", lambda konto: UID)
+    monkeypatch.setattr(secrets_pipeline, "_uid_konta", lambda konto: UID)
 
 
 @pytest.fixture
@@ -135,6 +141,14 @@ def test_polecenie_sprawdz_wypisuje_ok_i_kod_0(
         for nazwa in skladnik["sekrety"]:
             tresc = "A=1" if nazwa.endswith(".env") else "wartosc"
             secrets.zaloz(pelny, tmp_path, "produkcja", skladnik["id_kodu"], nazwa, tresc)
+    for miejsce in MIEJSCA_POTOKU.values():
+        (tmp_path / miejsce.katalog).mkdir(parents=True, mode=0o700)
+    for sekret in SEKRETY_POTOKU:
+        tresc = "klucz" if sekret.nazwa.endswith(".key") else "wartosc"
+        secrets_pipeline.zaloz(tmp_path, sekret.grupa, sekret.nazwa, tresc)
+    publiczny = tmp_path / KLUCZ_PUBLICZNY_PODPISU
+    publiczny.write_text("klucz publiczny\n", encoding="utf-8")
+    publiczny.chmod(0o644)
     assert secrets.main(["--korzen", str(tmp_path), "sprawdz"]) == 0
     assert capsys.readouterr().out.strip() == "OK"
 

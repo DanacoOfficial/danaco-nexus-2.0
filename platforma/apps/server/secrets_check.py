@@ -41,7 +41,7 @@ def _uid(konto: str) -> int | None:
         return None
 
 
-def _kontrola_katalogu(katalog: Path, etykieta: str) -> Iterator[Wynik]:
+def kontrola_katalogu(katalog: Path, etykieta: str, wlasciciel: str = "root") -> Iterator[Wynik]:
     if not katalog.is_dir():
         yield _blad(f"{etykieta}: brak katalogu sekrety/")
         return
@@ -50,13 +50,20 @@ def _kontrola_katalogu(katalog: Path, etykieta: str) -> Iterator[Wynik]:
         yield _blad(
             f"{etykieta}: katalog sekrety/ ma prawa {stat.S_IMODE(stan.st_mode):04o}, wymagane 0700"
         )
-    if stan.st_uid != _uid("root"):
-        yield _blad(f"{etykieta}: katalog sekrety/ nie należy do root")
+    if stan.st_uid != _uid(wlasciciel):
+        yield _blad(f"{etykieta}: katalog sekrety/ nie należy do {wlasciciel}")
 
 
 def _kontrola_pliku(sekret: Sekret, korzen: Path, teraz: float) -> Iterator[Wynik]:
-    sciezka = sekret.sciezka(korzen)
     etykieta = f"{sekret.srodowisko}/{sekret.skladnik}/{sekret.nazwa}"
+    yield from kontrola_pliku(
+        sekret.sciezka(korzen), etykieta, sekret.wlasciciel, sekret.okres_dni, teraz
+    )
+
+
+def kontrola_pliku(
+    sciezka: Path, etykieta: str, wlasciciel: str, okres_dni: int | None, teraz: float
+) -> Iterator[Wynik]:
     if not sciezka.exists() and not sciezka.is_symlink():
         yield _blad(f"{etykieta}: brak pliku")
         return
@@ -66,15 +73,13 @@ def _kontrola_pliku(sekret: Sekret, korzen: Path, teraz: float) -> Iterator[Wyni
         return
     if stat.S_IMODE(stan.st_mode) != TRYB_PLIKU:
         yield _blad(f"{etykieta}: prawa {stat.S_IMODE(stan.st_mode):04o}, wymagane 0600")
-    if stan.st_uid != _uid(sekret.wlasciciel):
-        yield _blad(f"{etykieta}: właściciel inny niż {sekret.wlasciciel}")
+    if stan.st_uid != _uid(wlasciciel):
+        yield _blad(f"{etykieta}: właściciel inny niż {wlasciciel}")
     if stan.st_size == 0:
         yield _blad(f"{etykieta}: plik jest pusty")
     wiek = (teraz - stan.st_mtime) / SEKUNDY_NA_DOBE
-    if sekret.okres_dni is not None and wiek > sekret.okres_dni:
-        yield _ostrzezenie(
-            f"{etykieta}: wiek {int(wiek)} dni przekracza okres rotacji {sekret.okres_dni}"
-        )
+    if okres_dni is not None and wiek > okres_dni:
+        yield _ostrzezenie(f"{etykieta}: wiek {int(wiek)} dni przekracza okres rotacji {okres_dni}")
 
 
 def _nadmiarowe(sekrety: list[Sekret], korzen: Path) -> Iterator[Wynik]:
@@ -128,7 +133,7 @@ def sprawdz(
     for (srodowisko, id_skladnika), sekrety in wedlug_miejsca.items():
         etykieta = f"{srodowisko}/{id_skladnika}"
         wyniki.extend(
-            _kontrola_katalogu(katalog_sekretow(korzen, srodowisko, id_skladnika), etykieta)
+            kontrola_katalogu(katalog_sekretow(korzen, srodowisko, id_skladnika), etykieta)
         )
         for sekret in sekrety:
             wyniki.extend(_kontrola_pliku(sekret, korzen, teraz))

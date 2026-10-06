@@ -12,10 +12,11 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `README.md` | opis katalogu | krok `platforma.E10` | tak |
 | `values-ns341156.env` | wartości serwera ns341156 bez sekretów (UID, ścieżki, montowanie, programy) | krok `platforma.E10` | tak |
 | `__init__.py` | oznaczenie pakietu | krok `platforma.E16` | tak |
-| `secrets.py` | polecenie `python -m server.secrets`: `zaloz`, `rotuj` (z `--generuj` dla kluczy klientów usług), `sprawdz`, `poswiadczenia`, `przenies` | krok `platforma.E16` | tak |
+| `secrets.py` | polecenie `python -m server.secrets`: `zaloz`, `rotuj` (z `--generuj` dla kluczy klientów usług), `sprawdz`, `poswiadczenia`, `przenies`; od kroku `platforma.E33` także miejsca potoku (`pipeline`, `runners`, `releases` zamiast ID składnika) i `przygotuj-pipeline` | krok `platforma.E16`, `platforma.E33` | tak |
 | `secrets_manifest.py` | manifest nazw sekretów z rejestru: ścieżki w `/etc/danaco/nexus-home/<production|test|staging>/<id>/secrets/` (poza projektem), właściciele plików, okresy rotacji | krok `platforma.E16` | tak |
 | `secrets_write.py` | zapis atomowy pliku 0600 w katalogu 0700 przy `umask 077`, filtr znaków `$`, `` ` ``, `\` | krok `platforma.E16` | tak |
 | `secrets_check.py` | kontrola `sekrety`: obecność nazw, prawa, właściciel, wiek, plik poza manifestem, sekret w `.env` | krok `platforma.E16` | tak |
+| `secrets_pipeline.py` | miejsca klucza podpisu wydań i tokenów potoku pod `/etc/danaco/nexus-home/`: `pipeline/secrets/` (0700 `nexus-pipeline`), `runners/secrets/` (0700 root), `runners/release-secrets/` (0700 `nexus-releases`), klucz publiczny `pipeline/release-signing.pub` (0644 root); przygotowanie katalogów, zapis i kontrola (manifest w `secrets_manifest.py`) | krok `platforma.E33` | tak |
 | `secrets_migrate.py` | przeniesienie plików z `produkcja/konfiguracja` obecnego systemu (domyślnie sam plan) | krok `platforma.E16` | tak |
 | `service_keys.py` | generowanie klucza ES256 klienta usługi bez wypisywania klucza prywatnego | krok `platforma.E16` | tak |
 | `credentials.py` | wiersze `LoadCredential=` jednostek systemd z manifestu sekretów | krok `platforma.E16` | tak |

@@ -31,6 +31,62 @@ OKRES_KLUCZA_USLUGI_DNI = 365
 OKRES_QDRANT_DNI = 90
 _KLUCZ_USLUGI = re.compile(r"klucz(-[a-z]+)?-uslugi\.pem")
 POPRZEDNI = "-previous"
+OKRES_TOKENU_GITHUB_DNI = 90
+OKRES_KLUCZA_PODPISU_DNI = 365
+OKRES_TOKENU_NPM_DNI = 180
+
+
+@dataclass(frozen=True)
+class MiejsceSekretow:
+    """Katalog sekretów potoku, rejestru wydań i runnerów, wskazywany w poleceniach nazwą `grupa`."""
+
+    grupa: str
+    katalog: str
+    wlasciciel: str
+
+
+@dataclass(frozen=True)
+class SekretPotoku:
+    grupa: str
+    nazwa: str
+    okres_dni: int | None
+    wymagany: bool = True
+
+
+@dataclass(frozen=True)
+class KatalogPotoku:
+    sciezka: str
+    wlasciciel: str
+    tryb: int
+
+
+# Układ pod `KORZEN_SEKRETOW` (architektura-platforma.md rozdz. 5.5, rozstrzygnięcie 25).
+KATALOGI_POTOKU = (
+    KatalogPotoku("pipeline", "nexus-pipeline", 0o700),
+    KatalogPotoku("pipeline/secrets", "nexus-pipeline", 0o700),
+    KatalogPotoku("runners", "root", 0o700),
+    KatalogPotoku("runners/secrets", "root", 0o700),
+    KatalogPotoku("runners/release-secrets", "nexus-releases", 0o700),
+)
+MIEJSCA_POTOKU = {
+    m.grupa: m
+    for m in (
+        MiejsceSekretow("pipeline", "pipeline/secrets", "nexus-pipeline"),
+        MiejsceSekretow("runners", "runners/secrets", "root"),
+        MiejsceSekretow("releases", "runners/release-secrets", "nexus-releases"),
+    )
+}
+# Token npm powstaje w kroku platforma.E35, więc do tego czasu jego brak nie jest błędem.
+SEKRETY_POTOKU = (
+    SekretPotoku("pipeline", "release-signing.key", OKRES_KLUCZA_PODPISU_DNI),
+    SekretPotoku("pipeline", "release-signing.password", OKRES_KLUCZA_PODPISU_DNI),
+    SekretPotoku("pipeline", "github-read.token", OKRES_TOKENU_GITHUB_DNI),
+    SekretPotoku("pipeline", "github-write.token", OKRES_TOKENU_GITHUB_DNI),
+    SekretPotoku("pipeline", "npm-publish.token", OKRES_TOKENU_NPM_DNI, wymagany=False),
+    SekretPotoku("runners", "github-runners.token", OKRES_TOKENU_GITHUB_DNI),
+)
+# Klucz publiczny podpisu wydań leży obok katalogu sekretów i jest czytelny dla wszystkich kont.
+KLUCZ_PUBLICZNY_PODPISU = "pipeline/release-signing.pub"
 
 
 @dataclass(frozen=True)

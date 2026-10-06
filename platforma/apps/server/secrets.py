@@ -3,8 +3,13 @@
   zaloz  ID NAZWA [--srodowisko S] [--generuj]   nowy sekret; wartość ze standardowego wejścia
   rotuj  ID NAZWA [--srodowisko S] [--generuj]   nowa wartość istniejącego sekretu
   sprawdz [ID] [--srodowisko S]                  prawa, właściciel, wiek, obecność nazw, `.env`
+  przygotuj-pipeline                             katalogi klucza podpisu i tokenów potoku (root)
   poswiadczenia ID [--srodowisko S]              wiersze LoadCredential= dla jednostek składnika
   przenies --zrodlo KATALOG [--srodowisko S] [--wykonaj]   pliki z `produkcja/konfiguracja`
+
+Zamiast ID składnika `zaloz`, `rotuj` i `sprawdz` przyjmują miejsca potoku: `pipeline` (klucz podpisu
+wydań, tokeny GitHub, token publikacji), `runners` (token rejestracji runnerów) i `releases`
+(klucze podpisu klientów); `sprawdz` bez ID obejmuje składniki i wszystkie miejsca potoku.
 
 Wartość jest czytana z terminala bez echa (`getpass`) albo ze standardowego wejścia; nigdy nie
 trafia na ekran, do dziennika ani do argumentów procesu. `--generuj` zakłada klucz prywatny ES256
@@ -23,8 +28,9 @@ from typing import Any
 
 from services.registry import SRODOWISKA, wczytaj_rejestr
 
+from . import secrets_pipeline
 from .credentials import wiersze_load_credential
-from .secrets_check import czy_zgodne, sprawdz
+from .secrets_check import Wynik, czy_zgodne, sprawdz
 from .secrets_manifest import KORZEN_SRODOWISK, POPRZEDNI, Sekret, klucz_uslugi, znajdz
 from .secrets_migrate import przenies
 from .secrets_write import BladSekretu, sprawdz_wartosc, zapisz_sekret
@@ -97,7 +103,18 @@ def _wartosc(args: argparse.Namespace) -> tuple[str, str | None]:
     return generuj_klucz_es256()
 
 
+def _zapis_potoku(args: argparse.Namespace) -> int:
+    if args.generuj:
+        raise BladSekretu("--generuj dotyczy kluczy klientów usług, nie sekretów potoku")
+    operacja = secrets_pipeline.zaloz if args.polecenie == "zaloz" else secrets_pipeline.rotuj
+    sciezka = operacja(args.korzen, args.skladnik, args.nazwa, _wartosc_z_wejscia(args.nazwa))
+    print(f"ZAPISANO {sciezka}")
+    return 0
+
+
 def _zapis_polecenia(args: argparse.Namespace) -> int:
+    if secrets_pipeline.grupa_potoku(args.skladnik):
+        return _zapis_potoku(args)
     rejestr = wczytaj_rejestr()
     wartosc, publiczny = _wartosc(args)
     operacja = zaloz if args.polecenie == "zaloz" else rotuj
@@ -112,8 +129,17 @@ def _zapis_polecenia(args: argparse.Namespace) -> int:
 ETYKIETY_POZIOMOW = {"blad": "BŁĄD", "ostrzezenie": "OSTRZEŻENIE"}
 
 
-def _kontrola(args: argparse.Namespace) -> int:
+def _wyniki_kontroli(args: argparse.Namespace) -> list[Wynik]:
+    if args.skladnik is not None and secrets_pipeline.grupa_potoku(args.skladnik):
+        return secrets_pipeline.sprawdz(args.korzen, args.skladnik)
     wyniki = sprawdz(wczytaj_rejestr(), args.korzen, [args.srodowisko], args.skladnik)
+    if args.skladnik is None:
+        wyniki += secrets_pipeline.sprawdz(args.korzen)
+    return wyniki
+
+
+def _kontrola(args: argparse.Namespace) -> int:
+    wyniki = _wyniki_kontroli(args)
     for wynik in wyniki:
         print(f"{ETYKIETY_POZIOMOW[wynik.poziom]} {wynik.komunikat}")
     zgodne = czy_zgodne(wyniki)
@@ -126,6 +152,13 @@ def _poswiadczenia(args: argparse.Namespace) -> int:
     if not skladniki:
         raise BladSekretu(f"{args.skladnik}: nie ma takiego składnika w rejestrze")
     print("\n".join(wiersze_load_credential(skladniki[0], args.srodowisko, args.korzen)))
+    return 0
+
+
+def _przygotowanie_potoku(args: argparse.Namespace) -> int:
+    for sciezka in secrets_pipeline.przygotuj_katalogi(args.korzen):
+        print(f"USTAWIONO {sciezka}")
+    print("OK")
     return 0
 
 
@@ -153,6 +186,7 @@ def _parser() -> argparse.ArgumentParser:
     poswiadczenia = podpolecenia.add_parser("poswiadczenia")
     poswiadczenia.add_argument("skladnik", metavar="ID")
     poswiadczenia.add_argument("--srodowisko", choices=SRODOWISKA, default="produkcja")
+    podpolecenia.add_parser("przygotuj-pipeline")
     przenoszenie = podpolecenia.add_parser("przenies")
     przenoszenie.add_argument("--zrodlo", type=Path, required=True)
     przenoszenie.add_argument("--srodowisko", choices=SRODOWISKA, default="produkcja")
@@ -167,6 +201,8 @@ def main(argv: list[str] | None = None) -> int:
             return _kontrola(args)
         if args.polecenie == "poswiadczenia":
             return _poswiadczenia(args)
+        if args.polecenie == "przygotuj-pipeline":
+            return _przygotowanie_potoku(args)
         if args.polecenie == "przenies":
             return _przeniesienie(args)
         return _zapis_polecenia(args)
