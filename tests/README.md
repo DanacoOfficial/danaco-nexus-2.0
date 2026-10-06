@@ -10,9 +10,12 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `deploy/` | testy jednostek systemd | builder.01 | tak |
 | `e2e/video/` | testy E2E modułu video | krok video.01 | tak |
 | `e2e/studio/` | testy E2E modułu studio | krok studio.01 | tak |
 | `studio/` | testy modułu studio (baza) | krok studio.03 | tak |
+| `integration/builder/` | testy integracyjne modułu builder (PostgreSQL, Valkey, JWKS, procesy) | builder.01 | tak |
+| `support/` | wspólne pomocnicze moduły testów integracyjnych | builder.01 | tak |
 
 
 ## Sprzątanie

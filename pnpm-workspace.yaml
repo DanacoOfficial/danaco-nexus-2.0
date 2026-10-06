@@ -1,7 +1,6 @@
 packages:
   - "apps/*"
   - "packages/*"
-  - "packages/video/*"
-  - "packages/studio/*"
+  - "packages/*/*"
 allowBuilds:
   esbuild: false

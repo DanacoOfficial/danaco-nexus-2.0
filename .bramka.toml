@@ -1,0 +1,13 @@
+[python]
+zrodla = [
+  "packages/builder/domain/src",
+  "packages/builder/api/src",
+  "apps/builder-api/src",
+  "apps/builder-hosting/src",
+  "apps/builder-worker/src",
+  "tools",
+]
+
+[jakosc]
+pokrycie_min = 100
+mutacje_min = 80

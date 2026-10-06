@@ -1,0 +1,9 @@
+pre-commit:
+  commands:
+    bramka:
+      run: bramka
+
+pre-push:
+  commands:
+    bramka-jakosc:
+      run: bramka --jakosc
