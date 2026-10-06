@@ -13,6 +13,8 @@ cd "$DRZEWO" || exit 2
 # kod/ elementów nie ma zdalnego: bazą PR dla kontroli bramki jest lokalny main
 git remote | grep -q . || git update-ref refs/remotes/origin/main main
 export UV_PROJECT_ENVIRONMENT=$VENV
+# media witryny są poza gitem (materialy/budowa/media); strona kopiuje je przy budowie
+export NEXUS_MEDIA_DIR=${NEXUS_MEDIA_DIR:-$B/media/witryna}
 {
   [ -f pyproject.toml ] && uv sync -q --frozen --all-groups
   [ -f pnpm-lock.yaml ] && pnpm install --frozen-lockfile --silent
