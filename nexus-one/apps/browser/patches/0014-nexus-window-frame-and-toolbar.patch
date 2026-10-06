@@ -1,0 +1,333 @@
+diff --git a/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn b/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
+index d69f5af470..b6792ccfa7 100644
+--- a/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
++++ b/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
+@@ -38,6 +38,7 @@ if (!is_android) {
+       "//components/headless/console_message_logger",
+       "//components/javascript_dialogs",
+       "//components/page_load_metrics/browser",
++      "//nexus/common:url_constants",
+       "//components/printing/browser",
+       "//content/public/browser",
+       "//ui/base",
+diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
+index 9e27bdcb53..48642b7341 100644
+--- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
++++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
+@@ -92,6 +92,7 @@
+ #include "extensions/common/extension.h"
+ #include "extensions/common/extension_features.h"
+ #include "extensions/common/manifest_handlers/background_info.h"
++#include "nexus/common/nexus_url_constants.h"
+ #include "third_party/blink/public/common/manifest/manifest.h"
+ #include "third_party/blink/public/common/page/drag_operation.h"
+ #include "third_party/blink/public/common/security/protocol_handler_security_level.h"
+@@ -895,6 +896,14 @@ bool BrowserWebContentsDelegate::ShouldFocusLocationBarByDefault(
+       return false;
+     }
+ 
++    // Nexus One: strona nowej karty Nexus (chrome://newtab przepisane na
++    // chrome://nexus-newtab) sama ustawia fokus w polu „Zapytaj Nexus” /
++    // „Szukaj w sieci” (ADR-0047).
++    if (url.SchemeIs(content::kChromeUIScheme) &&
++        url.host() == nexus::kNexusNewTabHost) {
++      return false;
++    }
++
+     if ((url.SchemeIs(content::kChromeUIScheme) &&
+          url.host() == chrome::kChromeUINewTabHost) ||
+         (virtual_url.SchemeIs(content::kChromeUIScheme) &&
+diff --git a/chrome/browser/ui/color/BUILD.gn b/chrome/browser/ui/color/BUILD.gn
+index f3f7ea8c06..036b370ada 100644
+--- a/chrome/browser/ui/color/BUILD.gn
++++ b/chrome/browser/ui/color/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("//components/compose/features.gni")
+ import("//ui/base/ui_features.gni")
++import("//nexus/browser/ui/color/sources.gni")
+ 
+ assert(!is_ios, "Chromium/iOS shouldn't use anything in //chrome")
+ 
+@@ -46,6 +47,7 @@ source_set("mixers") {
+     "tab_strip_color_mixer.cc",
+     "tab_strip_color_mixer.h",
+   ]
++  sources += nexus_color_mixer_sources
+ 
+   configs += [ "//build/config/compiler:wexit_time_destructors" ]
+ 
+diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
+index 9698e807b1..36733163fe 100644
+--- a/chrome/browser/ui/color/chrome_color_mixers.cc
++++ b/chrome/browser/ui/color/chrome_color_mixers.cc
+@@ -22,6 +22,7 @@
+ #include "chrome/browser/ui/color/omnibox_color_mixer.h"
+ #include "chrome/browser/ui/color/product_specifications_color_mixer.h"
+ #include "chrome/browser/ui/color/tab_strip_color_mixer.h"
++#include "nexus/browser/ui/color/nexus_color_mixer.h"
+ #include "ui/color/color_provider_utils.h"
+ 
+ namespace {
+@@ -71,6 +72,9 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+   AddMaterialSidePanelColorMixer(provider, key);
+   AddMaterialTabStripColorMixer(provider, key);
+ 
++  // Nexus One: rama w barwach @nexus/tokens dla motywu domyślnego (ADR-0047).
++  nexus::AddNexusColorMixer(provider, key);
++
+   // Must be the last one in order to override other mixer colors.
+   AddNativeChromeColorMixer(provider, key);
+ 
+diff --git a/chrome/browser/ui/toolbar/toolbar_pref_names.cc b/chrome/browser/ui/toolbar/toolbar_pref_names.cc
+index d93b933b81..7e98cd0f30 100644
+--- a/chrome/browser/ui/toolbar/toolbar_pref_names.cc
++++ b/chrome/browser/ui/toolbar/toolbar_pref_names.cc
+@@ -33,6 +33,16 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+     }
+   }
+ 
++  // Nexus One: Panel Nexus i asystent przypięte domyślnie (ADR-0047).
++  for (actions::ActionId nexus_action :
++       {kActionSidePanelShowNexusSidebar, kActionSidePanelShowAssistant}) {
++    const std::optional<std::string>& nexus_action_name =
++        actions::ActionIdMap::ActionIdToString(nexus_action);
++    if (nexus_action_name.has_value()) {
++      default_pinned_actions.Append(nexus_action_name.value());
++    }
++  }
++
+   registry->RegisterListPref(prefs::kPinnedActions,
+                              std::move(default_pinned_actions),
+                              user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
+index 8c352a529d..76f387fc59 100644
+--- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
++++ b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
+@@ -1107,9 +1107,10 @@ void ExtensionsToolbarDesktop::UpdateContainerVisibility() {
+ }
+ 
+ bool ExtensionsToolbarDesktop::ShouldContainerBeVisible() const {
+-  // The container (and extensions-menu button) should not be visible if we have
+-  // no extensions.
+-  if (!toolbar_view_model_->HasAnyExtensions()) {
++  // Nexus One: w oknie przeglądarki przycisk rozszerzeń jest zawsze widoczny,
++  // także bez rozszerzeń (ADR-0047); w oknach aplikacji zostaje reguła Chromium.
++  if (!toolbar_view_model_->HasAnyExtensions() &&
++      display_mode_ != DisplayMode::kNormal) {
+     return false;
+   }
+ 
+diff --git a/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.cc b/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.cc
+index ffb1fdda20..47260473cd 100644
+--- a/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.cc
++++ b/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.cc
+@@ -17,6 +17,8 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
++#include "chrome/browser/ui/tabs/tab_group_model.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/user_education/browser_user_education_interface.h"
+ #include "chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_everything_menu.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+@@ -29,6 +31,8 @@
+ #include "components/feature_engagement/public/feature_constants.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/saved_tab_groups/public/features.h"
++#include "components/tab_groups/tab_group_visual_data.h"
++#include "components/tabs/public/tab_group.h"
+ #include "components/vector_icons/vector_icons.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/base/ui_base_features.h"
+@@ -68,7 +72,8 @@ TabStripComboButton::TabStripComboButton(BrowserWindowInterface* browser,
+           LayoutConstant::kVerticalTabStripFlatEdgeButtonPadding)));
+ 
+   std::unique_ptr<TabStripFlatEdgeButton> start_button;
+-  if (context_ == Context::kVerticalTabStrip) {
++  // Nexus One: menu zapisanych grup kart (Workspaces, ADR-0033) także w poziomym pasku kart (ADR-0047).
++  {
+     if (tab_groups::SavedTabGroupUtils::IsEnabledForProfile(
+             browser_->GetProfile())) {
+       start_button = CreateFlatEdgeButtonFor(kActionTabGroupsMenu,
+@@ -87,6 +92,10 @@ TabStripComboButton::TabStripComboButton(BrowserWindowInterface* browser,
+ 
+   if (start_button) {
+     start_button_ = AddChildView(std::move(start_button));
++    if (context_ == Context::kHorizontalTabStrip) {
++      browser_->GetTabStripModel()->AddObserver(this);
++      UpdateWorkspaceLabel();
++    }
+   }
+   end_button_ = AddChildView(
+       CreateFlatEdgeButtonFor(kActionTabSearch, kTabSearchButtonElementId));
+@@ -109,6 +118,34 @@ TabStripComboButton::~TabStripComboButton() {
+   tab_search_bubble_host_observation_.Reset();
+ }
+ 
++void TabStripComboButton::OnTabStripModelChanged(
++    TabStripModel* tab_strip_model,
++    const TabStripModelChange& change,
++    const TabStripSelectionChange& selection) {
++  UpdateWorkspaceLabel();
++}
++
++void TabStripComboButton::OnTabGroupChanged(const TabGroupChange& change) {
++  UpdateWorkspaceLabel();
++}
++
++void TabStripComboButton::UpdateWorkspaceLabel() {
++  TabStripModel* const model = browser_->GetTabStripModel();
++  const int active = model->active_index();
++  std::u16string title;
++  if (active != TabStripModel::kNoTab) {
++    if (const std::optional<tab_groups::TabGroupId> group =
++            model->GetTabGroupForTab(active);
++        group && model->group_model()) {
++      if (const TabGroup* tab_group =
++              model->group_model()->GetTabGroup(*group)) {
++        title = tab_group->visual_data()->title();
++      }
++    }
++  }
++  start_button_->SetPersistentLabel(title);
++}
++
+ void TabStripComboButton::UpdateButtonsVisibility() {
+   if (!browser_ || !BrowserActions::From(browser_)) {
+     return;
+diff --git a/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h b/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h
+index 9849f66556..7edd803407 100644
+--- a/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h
++++ b/chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h
+@@ -8,6 +8,7 @@
+ #include "base/memory/raw_ptr.h"
+ #include "base/scoped_observation.h"
+ #include "base/timer/timer.h"
++#include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
+ #include "chrome/browser/ui/views/tab_search_bubble_host_observer.h"
+ #include "components/prefs/pref_change_registrar.h"
+ #include "ui/base/interaction/element_identifier.h"
+@@ -41,6 +42,7 @@ class TabStripComboButton : public views::View,
+                             public views::ContextMenuController,
+                             public ui::SimpleMenuModel::Delegate,
+                             public TabSearchBubbleHostObserver,
++                            public TabStripModelObserver,
+                             public gfx::AnimationDelegate {
+   METADATA_HEADER(TabStripComboButton, views::View)
+  public:
+@@ -80,6 +82,13 @@ class TabStripComboButton : public views::View,
+   void SetTabSearchBubbleHost(TabSearchBubbleHost* host);
+   void MaybeShowIPH();
+ 
++  // TabStripModelObserver (Nexus One: nazwa bieżącego workspace'u):
++  void OnTabStripModelChanged(
++      TabStripModel* tab_strip_model,
++      const TabStripModelChange& change,
++      const TabStripSelectionChange& selection) override;
++  void OnTabGroupChanged(const TabGroupChange& change) override;
++
+   // gfx::AnimationDelegate:
+   void AnimationProgressed(const gfx::Animation* animation) override;
+   void AnimationEnded(const gfx::Animation* animation) override;
+@@ -96,6 +105,10 @@ class TabStripComboButton : public views::View,
+ 
+   void UpdateButtonsVisibility();
+ 
++  // Nexus One: etykieta przycisku menu grup kart = nazwa grupy aktywnej karty
++  // (bieżący workspace, ADR-0047); karta poza grupą — sama ikona.
++  void UpdateWorkspaceLabel();
++
+   void OnTabSearchBubbleShown();
+ 
+   std::unique_ptr<TabStripFlatEdgeButton> CreateFlatEdgeButtonFor(
+diff --git a/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.cc b/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.cc
+index 52dd469d6d..4f78bd69ef 100644
+--- a/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.cc
++++ b/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.cc
+@@ -15,6 +15,7 @@
+ #include "ui/compositor/layer.h"
+ #include "ui/gfx/canvas.h"
+ #include "ui/gfx/geometry/skia_conversions.h"
++#include "ui/gfx/text_utils.h"
+ #include "ui/views/actions/action_view_interface.h"
+ #include "ui/views/animation/ink_drop.h"
+ #include "ui/views/background.h"
+@@ -86,6 +87,12 @@ gfx::Size TabStripFlatEdgeButton::CalculatePreferredSize(
+   const int raw_button_size = GetLayoutConstant(
+       LayoutConstant::kVerticalTabStripTopContainerButtonSize);
+   gfx::Size size(raw_button_size, raw_button_size);
++  if (persistent_label_ && !label_text_.empty()) {
++    size.Enlarge(gfx::GetStringWidth(label_text_, label()->font_list()) +
++                     3 * kButtonWithLabelPadding,
++                 0);
++    return size;
++  }
+ 
+   if (expansion_orientation_ == views::LayoutOrientation::kHorizontal) {
+     size.set_width(size.width() * expansion_factor_);
+@@ -258,14 +265,26 @@ void TabStripFlatEdgeButton::SetIconSize(int icon_size) {
+ }
+ 
+ void TabStripFlatEdgeButton::SetLabelText(const std::u16string& text) {
+-  if (label_text_ == text) {
++  if (persistent_label_ || label_text_ == text) {
+     return;
+   }
+   label_text_ = text;
+   UpdateLabel(width() > CalculatePreferredSize({}).width());
+ }
+ 
++void TabStripFlatEdgeButton::SetPersistentLabel(const std::u16string& text) {
++  persistent_label_ = true;
++  SetShouldShowLabel(true);
++  label_text_ = text;
++  UpdateLabel(!text.empty());
++  PreferredSizeChanged();
++}
++
+ void TabStripFlatEdgeButton::OnBoundsChanged(const gfx::Rect& previous_bounds) {
++  if (persistent_label_) {
++    UpdateLabel(!label_text_.empty());
++    return;
++  }
+   UpdateLabel(width() > CalculatePreferredSize({}).width());
+ }
+ 
+diff --git a/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h b/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h
+index 125f2eed7c..1080d03c05 100644
+--- a/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h
++++ b/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h
+@@ -56,6 +56,10 @@ class TabStripFlatEdgeButton : public views::LabelButton,
+ 
+   // Sets the text that will be displayed when the label is shown.
+   void SetLabelText(const std::u16string& text);
++  // Nexus One: etykieta widoczna zawsze, także bez rozwinięcia przycisku
++  // (nazwa bieżącego workspace'u w poziomym pasku kart, ADR-0047); zastępuje
++  // tekst akcji. Pusta — sama ikona.
++  void SetPersistentLabel(const std::u16string& text);
+ 
+   base::CallbackListSubscription RegisterWillInvokeActionCallback(
+       base::RepeatingClosure callback);
+@@ -88,6 +92,7 @@ class TabStripFlatEdgeButton : public views::LabelButton,
+ 
+   // Whether the label should be shown, if there is space.
+   bool should_show_label_ = false;
++  bool persistent_label_ = false;
+   std::u16string label_text_;
+   int icon_size_ = 0;
+   float expansion_factor_ = 1.0f;
+diff --git a/ui/webui/resources/tools/build_webui.gni b/ui/webui/resources/tools/build_webui.gni
+index 341c2953d0..ce6cdd0349 100644
+--- a/ui/webui/resources/tools/build_webui.gni
++++ b/ui/webui/resources/tools/build_webui.gni
+@@ -168,6 +168,9 @@ template("build_webui") {
+       "*.jpg",
+       "*.png",
+       "*.svg",
++
++      # Nexus One: kroje WOFF2 stron WebUI (ADR-0047) — pliki binarne, bez preprocesora.
++      "*.woff2",
+     ]
+     static_non_preprocessed_files =
+         filter_include(invoker.static_files, non_preprocessed_files_filter)

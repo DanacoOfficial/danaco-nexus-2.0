@@ -1,0 +1,14 @@
+diff --git a/chrome/installer/linux/BUILD.gn b/chrome/installer/linux/BUILD.gn
+index 5ddd3e4cd5..863a3e7ee3 100644
+--- a/chrome/installer/linux/BUILD.gn
++++ b/chrome/installer/linux/BUILD.gn
+@@ -568,7 +568,8 @@ template("linux_package") {
+   if (is_chrome_branded) {
+     package = "google-chrome"
+   } else {
+-    package = "chromium-browser"
++    # Nexus One: nazwa pakietów deb i rpm (ADR-0039); tożsamość w common/chromium-browser.info.
++    package = "nexus-one"
+   }
+ 
+   deb_target_name = "${target_name}_deb"

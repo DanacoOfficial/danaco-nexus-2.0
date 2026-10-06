@@ -1,0 +1,99 @@
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index 787bb9242b..7f30f8f988 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -2646,6 +2646,8 @@ source_set("browser") {
+       "//nexus/browser/ui/webui/assistant:impl",
+       "//nexus/browser/ui/webui/signin",
+       "//nexus/browser/ui/webui/signin:impl",
++      "//nexus/browser/ui/webui/workspaces",
++      "//nexus/browser/ui/webui/workspaces:impl",
+       "//chrome/browser/ui/webui/top_chrome",
+       "//chrome/browser/ui/webui/top_chrome:impl",
+       "//chrome/browser/ui/webui/user_education",
+diff --git a/chrome/browser/chrome_browser_interface_binders_webui.cc b/chrome/browser/chrome_browser_interface_binders_webui.cc
+index 63fb863376..808332cbff 100644
+--- a/chrome/browser/chrome_browser_interface_binders_webui.cc
++++ b/chrome/browser/chrome_browser_interface_binders_webui.cc
+@@ -72,6 +72,7 @@
+ #include "chrome/browser/ui/webui/signin/profile_picker_ui.h"
+ #include "nexus/browser/ui/webui/assistant/nexus_assistant_ui.h"
+ #include "nexus/browser/ui/webui/signin/nexus_signin_ui.h"
++#include "nexus/browser/ui/webui/workspaces/nexus_workspaces_ui.h"
+ #endif
+ #endif
+ 
+@@ -206,6 +207,9 @@ void PopulateChromeWebUIFrameBindersPartsAllPlatforms(
+   RegisterWebUIControllerInterfaceBinder<
+       nexus_assistant::mojom::PageHandlerFactory, nexus::NexusAssistantUI>(
+       map);
++  RegisterWebUIControllerInterfaceBinder<
++      nexus_workspaces::mojom::PageHandlerFactory, nexus::NexusWorkspacesUI>(
++      map);
+ #endif
+ #endif
+   RegisterWebUIControllerInterfaceBinder<::mojom::OmniboxPageHandler,
+diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+index f6585844c9..6382315393 100644
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -49,6 +49,7 @@ source_set("configs") {
+     public_deps += [
+       "//nexus/browser/ui/webui/assistant",
+       "//nexus/browser/ui/webui/signin",
++      "//nexus/browser/ui/webui/workspaces",
+     ]
+   }
+ 
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+index 21446f6e1c..a961784e80 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+@@ -223,6 +223,7 @@
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+ #include "nexus/browser/ui/webui/assistant/nexus_assistant_ui.h"
+ #include "nexus/browser/ui/webui/signin/nexus_signin_ui.h"
++#include "nexus/browser/ui/webui/workspaces/nexus_workspaces_ui.h"
+ #include "chrome/browser/ui/webui/on_device_translation_internals/on_device_translation_internals_ui.h"
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+ 
+@@ -436,6 +437,7 @@ void RegisterChromeWebUIConfigs() {
+   map.AddWebUIConfig(std::make_unique<BrowserSwitchUIConfig>());
+   map.AddWebUIConfig(std::make_unique<HistorySyncOptinUIConfig>());
+   map.AddWebUIConfig(std::make_unique<nexus::NexusSigninUIConfig>());
++  map.AddWebUIConfig(std::make_unique<nexus::NexusWorkspacesUIConfig>());
+   map.AddWebUIConfig(std::make_unique<nexus::NexusAssistantUIConfig>());
+   map.AddWebUIConfig(std::make_unique<OnDeviceTranslationInternalsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<WebAppSettingsUIConfig>());
+diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
+index ced1dd19b4..5451050521 100644
+--- a/chrome/chrome_paks.gni
++++ b/chrome/chrome_paks.gni
+@@ -194,10 +194,12 @@ template("chrome_extra_paks") {
+       sources += [
+         "$root_gen_dir/nexus/nexus_assistant_resources.pak",
+         "$root_gen_dir/nexus/nexus_signin_resources.pak",
++        "$root_gen_dir/nexus/nexus_workspaces_resources.pak",
+       ]
+       deps += [
+         "//nexus/browser/resources/assistant:resources",
+         "//nexus/browser/resources/signin:resources",
++        "//nexus/browser/resources/workspaces:resources",
+       ]
+     }
+ 
+diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
+index f84d37060f..ff078d8c04 100644
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -1808,6 +1808,10 @@
+     "META": {"sizes": {"messages": [100]}},
+     "messages": [10340],
+   },
++  "<(SHARED_INTERMEDIATE_DIR)/nexus/browser/resources/workspaces/resources.grd": {
++    "META": {"sizes": {"includes": [20]}},
++    "includes": [10440],
++  },
+ 
+   "<(SHARED_INTERMEDIATE_DIR)/THIS_IS_A_PLACEHOLDER.grd": {
+     "META": {"sizes": {"includes": [800]}},

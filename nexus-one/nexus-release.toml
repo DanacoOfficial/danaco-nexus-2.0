@@ -1,0 +1,5 @@
+id = "one"
+repository = "nexus-browser"
+layer = "free"
+kinds = ["client", "service"]
+profiles = ["go", "node", "free"]

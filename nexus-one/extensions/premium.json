@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "app": "one",
+  "extensions": [
+    {
+      "id": "one.newtab.ask",
+      "app": "one",
+      "place": {
+        "surface": "browser",
+        "view": "newtab",
+        "anchor": "search-box.mode-ask",
+        "placement": "search_results",
+        "route": "/nexus-newtab",
+        "trigger": "premium-one-newtab-ask"
+      },
+      "action": "ask",
+      "title_key": "premium.one.newtab.ask",
+      "data": [],
+      "user_input": true,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "one.premium_extension.viewed",
+        "activated": "one.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "one.sidebar.agent",
+      "app": "one",
+      "place": {
+        "surface": "browser",
+        "view": "sidebar",
+        "anchor": "toolbar.agent-button",
+        "placement": "side_panel",
+        "route": "/nexus-sidebar",
+        "trigger": "premium-one-sidebar-agent"
+      },
+      "action": "agent",
+      "title_key": "premium.one.sidebar.agent",
+      "data": [
+        {
+          "name": "tab_id",
+          "type": "integer",
+          "required": false
+        }
+      ],
+      "user_input": true,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "teaser",
+      "funnel": {
+        "viewed": "one.premium_extension.viewed",
+        "activated": "one.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "one.page.ask",
+      "app": "one",
+      "place": {
+        "surface": "browser",
+        "view": "page",
+        "anchor": "context-menu.selection",
+        "placement": "context_menu",
+        "route": "/test/page",
+        "trigger": "premium-one-page-ask"
+      },
+      "action": "ask",
+      "title_key": "premium.one.page.ask",
+      "data": [
+        {
+          "name": "tab_id",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "frame_id",
+          "type": "integer",
+          "required": false
+        }
+      ],
+      "user_input": true,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "one.premium_extension.viewed",
+        "activated": "one.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "one.page.selection_bar",
+      "app": "one",
+      "place": {
+        "surface": "browser",
+        "view": "page",
+        "anchor": "selection-bar",
+        "placement": "toolbar",
+        "route": "/test/page",
+        "trigger": "premium-one-page-selection-bar"
+      },
+      "action": "selection_bar",
+      "title_key": "premium.one.page.selection_bar",
+      "data": [
+        {
+          "name": "tab_id",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "frame_id",
+          "type": "integer",
+          "required": false
+        }
+      ],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "one.premium_extension.viewed",
+        "activated": "one.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "one.page.translate",
+      "app": "one",
+      "place": {
+        "surface": "browser",
+        "view": "page",
+        "anchor": "translate-bubble",
+        "placement": "toolbar",
+        "route": "/test/page",
+        "trigger": "premium-one-page-translate"
+      },
+      "action": "translate",
+      "title_key": "premium.one.page.translate",
+      "data": [
+        {
+          "name": "tab_id",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "frame_id",
+          "type": "integer",
+          "required": false
+        }
+      ],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "one.premium_extension.viewed",
+        "activated": "one.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "one.browser.actor",
+      "app": "one",
+      "place": {
+        "surface": "browser",
+        "view": "page",
+        "anchor": "toolbar.actor-button",
+        "placement": "toolbar",
+        "route": "/test/page",
+        "trigger": "premium-one-browser-actor"
+      },
+      "action": "actor",
+      "title_key": "premium.one.browser.actor",
+      "data": [
+        {
+          "name": "tab_id",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "user_input": true,
+      "required_scopes": ["nexus.agent", "nexus.agents"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "one.premium_extension.viewed",
+        "activated": "one.premium_extension.activated"
+      },
+      "premium_provider": "agents",
+      "status": "planned"
+    },
+    {
+      "id": "one.page.summarize",
+      "app": "one",
+      "place": {
+        "surface": "browser",
+        "view": "reader",
+        "anchor": "reader.toolbar",
+        "placement": "toolbar",
+        "route": "/test/article",
+        "trigger": "premium-one-page-summarize"
+      },
+      "action": "summarize",
+      "title_key": "premium.one.page.summarize",
+      "data": [
+        {
+          "name": "tab_id",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "one.premium_extension.viewed",
+        "activated": "one.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    },
+    {
+      "id": "one.search.answer",
+      "app": "one",
+      "place": {
+        "surface": "browser",
+        "view": "serp",
+        "anchor": "side-panel.answer",
+        "placement": "search_results",
+        "route": "/test/serp",
+        "trigger": "premium-one-search-answer"
+      },
+      "action": "answer",
+      "title_key": "premium.one.search.answer",
+      "data": [
+        {
+          "name": "tab_id",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "user_input": false,
+      "required_scopes": ["nexus.agent"],
+      "free_behavior": "hidden",
+      "funnel": {
+        "viewed": "one.premium_extension.viewed",
+        "activated": "one.premium_extension.activated"
+      },
+      "premium_provider": "agent",
+      "status": "planned"
+    }
+  ]
+}

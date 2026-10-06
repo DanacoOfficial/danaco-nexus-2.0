@@ -1,0 +1,8 @@
+# win_arm64 — budowa wydania: is_official_build (ThinLTO, PGO z profili Chromium, CFI na Linux/Windows).
+import("//nexus/build/args/common.gni")
+target_os = "win"
+target_cpu = "arm64"
+is_official_build = true
+chrome_pgo_phase = 2
+symbol_level = 1
+enable_stripping = true

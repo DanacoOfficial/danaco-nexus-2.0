@@ -1,0 +1,40 @@
+# Nexus One — zasady profilu z konta Nexus (ADR-0037).
+
+assert(!is_android && !is_chromeos)
+
+# Dostawca zasad bez zależności od profilu — dołączany do ProfilePolicyConnector (//chrome/browser/policy).
+source_set("provider") {
+  sources = [
+    "nexus_policy_provider.cc",
+    "nexus_policy_provider.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/policy/core/common",
+  ]
+}
+
+# Usługa profilu: token konta, pobieranie zasad, pamięć podręczna. Implementacja zależy od
+# //chrome/browser, który dołącza ten cel (jak cele WebUI Nexus).
+source_set("service") {
+  sources = [
+    "nexus_policy_service.cc",
+    "nexus_policy_service.h",
+    "nexus_policy_service_factory.cc",
+    "nexus_policy_service_factory.h",
+  ]
+  public_deps = [ "//chrome/browser:browser_public_dependencies" ]
+  deps = [
+    ":provider",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//components/keyed_service/core",
+    "//components/signin/public/base",
+    "//components/signin/public/identity_manager",
+    "//google_apis",
+    "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//url",
+  ]
+}

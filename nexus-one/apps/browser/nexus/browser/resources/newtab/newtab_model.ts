@@ -1,0 +1,92 @@
+// Nexus One — typy, stałe i funkcje czyste strony nowej karty (ADR-0034, ADR-0048): ustawienia z localStorage,
+// kategorie pogody i nazwy skrótów.
+
+export type Mode = 'ask'|'web';
+export type Section = 'clock'|'weather'|'tiles'|'cards';
+export type WeatherKind = 'clear'|'partly'|'cloudy'|'fog'|'drizzle'|'rain'|'snow'|'storm';
+
+export interface Shortcut {
+  title: string;
+  url: string;
+  // Ikona z zasobów strony (skrót wbudowany); brak — favicon strony z lokalnej bazy przeglądarki.
+  icon?: string;
+  custom?: boolean;
+}
+
+export interface Starter {
+  label: string;
+  prompt: string;
+}
+
+// Ustawienia „Dostosuj” są wygodą tego profilu przeglądarki (localStorage strony), nie danymi konta.
+export const MODE_KEY = 'nexus-newtab-mode';
+export const HIDDEN_KEY = 'nexus-newtab-hidden';
+export const CITY_KEY = 'nexus-newtab-city';
+export const SHORTCUTS_KEY = 'nexus-newtab-shortcuts';
+export const MAX_TILES = 8;
+
+// Skrót wbudowany: konto i usługi Nexusa (ADR-0042).
+export const NEXUS_SHORTCUT: Shortcut = {
+  title: 'Nexus',
+  url: 'https://danaco-nexus.pl/',
+  icon: 'danaco_nexus_symbol.svg',
+};
+
+// Barwy grup kart Chromium (tab_groups::TabGroupColorId) dla kropki karty workspace'u.
+export const GROUP_COLORS: Record<string, string> = {
+  grey: '#5f6368',
+  blue: '#1a73e8',
+  red: '#d93025',
+  yellow: '#f9ab00',
+  green: '#188038',
+  pink: '#d01884',
+  purple: '#a142f4',
+  cyan: '#007b83',
+  orange: '#fa903e',
+};
+
+export function readJson<T>(key: string, fallback: T): T {
+  try {
+    return JSON.parse(window.localStorage.getItem(key) ?? 'null') ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+// Kategorie kodów pogody WMO (https://open-meteo.com/en/docs, „WMO Weather interpretation codes”).
+export function weatherKind(code: number): WeatherKind {
+  if (code === 0) {
+    return 'clear';
+  }
+  if (code <= 2) {
+    return 'partly';
+  }
+  if (code === 3) {
+    return 'cloudy';
+  }
+  if (code <= 48) {
+    return 'fog';
+  }
+  if (code <= 57) {
+    return 'drizzle';
+  }
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    return 'snow';
+  }
+  return code >= 95 ? 'storm' : 'rain';
+}
+
+// Krótka nazwa serwisu z tytułu strony: część przed separatorem („GitHub · Change is constant” → „GitHub”,
+// „LinkedIn: Zaloguj się” → „LinkedIn”); bez tytułu — host bez „www.”.
+export function siteName(title: string, host: string): string {
+  const name = title.split(/\s[·|–—-]\s|:\s|,\s/)[0]!.trim();
+  return name || host.replace(/^www\./, '');
+}
+
+export function readHidden(): Set<Section> {
+  try {
+    return new Set(JSON.parse(window.localStorage.getItem(HIDDEN_KEY) ?? '[]'));
+  } catch {
+    return new Set();
+  }
+}

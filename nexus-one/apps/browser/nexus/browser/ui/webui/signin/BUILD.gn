@@ -1,0 +1,53 @@
+# Nexus One — strona chrome://nexus-signin (ADR-0023; logowanie OIDC Nexusa — ADR-0050). Podział na nagłówki
+# i implementację jak w chrome/browser/ui/webui: implementacja zależy od //chrome/browser, który dołącza oba cele.
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+assert(!is_android && !is_chromeos)
+
+mojom("mojo_bindings") {
+  sources = [ "nexus_signin.mojom" ]
+  webui_module_path = "/"
+}
+
+source_set("signin") {
+  sources = [ "nexus_signin_ui.h" ]
+  public_deps = [
+    ":mojo_bindings",
+    "//base",
+    "//content/public/browser",
+    "//mojo/public/cpp/bindings",
+    "//ui/webui",
+  ]
+}
+
+source_set("impl") {
+  sources = [
+    "nexus_signin_page_handler.cc",
+    "nexus_signin_page_handler.h",
+    "nexus_signin_ui.cc",
+  ]
+  public_deps = [ "//chrome/browser:browser_public_dependencies" ]
+  deps = [
+    ":mojo_bindings",
+    ":signin",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/sync",
+    "//chrome/browser/ui/browser_window",
+    "//components/signin/public/base",
+    "//components/signin/public/identity_manager",
+    "//components/sync/service",
+    "//content/public/browser",
+    "//content/public/common",
+    "//google_apis",
+    "//net",
+    "//nexus/app:nexus_strings",
+    "//nexus/browser/resources/signin:resources",
+    "//nexus/browser/signin",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//ui/webui",
+    "//url",
+  ]
+}

@@ -1,0 +1,25 @@
+# Nexus One — argumenty wspólne dla wszystkich platform i wariantów.
+# Dołączane przez import("//nexus/build/args/common.gni") z args.gn wariantu.
+
+# Brak kluczy i usług Google (ADR-0010).
+google_api_key = ""
+google_default_client_id = ""
+google_default_client_secret = ""
+use_official_google_api_keys = false
+enable_hangout_services_extension = false
+enable_service_discovery = true
+
+# Media: wyłącznie kodeki otwarte, bez Widevine (ADR-0013).
+proprietary_codecs = false
+ffmpeg_branding = "Chromium"
+enable_widevine = false
+
+# Safe Browsing kompilowany w pełni (lokalna baza, ochrona pobrań); zapytania do Google
+# wyłączone domyślnie preferencjami początkowymi Nexus.
+safe_browsing_mode = 1
+
+is_component_build = false
+is_debug = false
+blink_symbol_level = 0
+use_remoteexec = false
+use_siso = true

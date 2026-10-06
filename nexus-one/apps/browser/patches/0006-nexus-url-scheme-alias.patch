@@ -1,0 +1,151 @@
+diff --git a/chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc b/chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc
+index 2f7ea50b69..09a0d51db2 100644
+--- a/chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc
++++ b/chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.h"
+ 
++#include "nexus/common/nexus_url_constants.h"
++
+ #include "base/notreached.h"
+ #include "base/strings/string_util.h"
+ #include "build/build_config.h"
+@@ -71,6 +73,7 @@ ChromeAutocompleteSchemeClassifier::GetInputTypeForScheme(
+   if (base::IsStringASCII(scheme) &&
+       (ProfileIOData::IsHandledProtocol(scheme) ||
+        base::EqualsCaseInsensitiveASCII(scheme, content::kViewSourceScheme) ||
++       base::EqualsCaseInsensitiveASCII(scheme, nexus::kNexusScheme) ||
+        base::EqualsCaseInsensitiveASCII(scheme, url::kJavaScriptScheme) ||
+        base::EqualsCaseInsensitiveASCII(scheme, url::kDataScheme))) {
+     return metrics::OmniboxInputType::URL;
+diff --git a/chrome/browser/ui/startup/startup_tab_provider.cc b/chrome/browser/ui/startup/startup_tab_provider.cc
+index 0ce9c12106..27e719f017 100644
+--- a/chrome/browser/ui/startup/startup_tab_provider.cc
++++ b/chrome/browser/ui/startup/startup_tab_provider.cc
+@@ -44,6 +44,7 @@
+ #include "components/signin/public/identity_manager/identity_manager.h"
+ #include "components/signin/public/identity_manager/primary_account_mutator.h"
+ #include "components/url_formatter/url_fixer.h"
++#include "nexus/common/nexus_url_constants.h"
+ #include "content/public/browser/child_process_security_policy.h"
+ #include "content/public/common/url_constants.h"
+ #include "net/base/filename_util.h"
+@@ -334,7 +335,9 @@ StartupTabProviderImpl::ParseTabFromCommandLineArg(
+       // named 'about' if the browser was started with a about:foo argument.
+       // http://crbug.com/40389934: Always use URLFixerUpper on file:// URLs,
+       // otherwise we wouldn't correctly handle '#' in a file name.
+-      if (!url.is_valid() || url.SchemeIsFile()) {
++      // Nexus One: nexus:// (alias chrome://, ADR-0029) także przechodzi przez poprawiacz adresów.
++      if (!url.is_valid() || url.SchemeIsFile() ||
++          url.SchemeIs(nexus::kNexusScheme)) {
+         base::ScopedAllowBlocking allow_blocking;
+         url = url_formatter::FixupRelativeFile(cur_dir, arg_path);
+       }
+diff --git a/chrome/browser/ui/toolbar/BUILD.gn b/chrome/browser/ui/toolbar/BUILD.gn
+index bbbeb90544..be3d13540e 100644
+--- a/chrome/browser/ui/toolbar/BUILD.gn
++++ b/chrome/browser/ui/toolbar/BUILD.gn
+@@ -23,6 +23,7 @@ source_set("toolbar") {
+     "//chrome/browser/ui/login",
+     "//chrome/common",
+     "//chrome/common:constants",
++    "//nexus/common:url_constants",
+     "//components/contextual_tasks/public:feature_list",
+     "//components/google/core/common",
+     "//components/offline_pages/buildflags",
+diff --git a/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc b/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc
+index 4e23238dea..743e6528bd 100644
+--- a/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc
++++ b/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc
+@@ -25,6 +25,7 @@
+ #include "components/omnibox/browser/autocomplete_input.h"
+ #include "components/omnibox/browser/omnibox_prefs.h"
+ #include "components/omnibox/common/omnibox_features.h"
++#include "nexus/common/nexus_url_constants.h"
+ #include "components/pref_registry/pref_registry_syncable.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/safe_browsing/core/common/features.h"
+@@ -64,9 +65,16 @@ std::u16string
+ ChromeLocationBarModelDelegate::FormattedStringWithEquivalentMeaning(
+     const GURL& url,
+     const std::u16string& formatted_url) const {
+-  return AutocompleteInput::FormattedStringWithEquivalentMeaning(
++  std::u16string result = AutocompleteInput::FormattedStringWithEquivalentMeaning(
+       url, formatted_url, ChromeAutocompleteSchemeClassifier(GetProfile()),
+       nullptr);
++  // Nexus One: strony wewnętrzne wyświetlane jako nexus:// (ADR-0029).
++  if (url.SchemeIs(content::kChromeUIScheme) &&
++      result.starts_with(nexus::kChromeSchemePrefix16)) {
++    result.replace(0, nexus::kChromeSchemePrefix16.size(),
++                   nexus::kNexusSchemePrefix16);
++  }
++  return result;
+ }
+ 
+ bool ChromeLocationBarModelDelegate::GetURL(GURL* url) const {
+diff --git a/components/url_formatter/BUILD.gn b/components/url_formatter/BUILD.gn
+index ff424657b5..4e2f7afecb 100644
+--- a/components/url_formatter/BUILD.gn
++++ b/components/url_formatter/BUILD.gn
+@@ -46,7 +46,10 @@ static_library("url_formatter") {
+     "//url",
+   ]
+ 
+-  public_deps = [ "//third_party/icu" ]
++  public_deps = [
++    "//nexus/common:url_constants",
++    "//third_party/icu",
++  ]
+ 
+   if (is_robolectric) {
+     # Make jni.h available.
+diff --git a/components/url_formatter/url_fixer.cc b/components/url_formatter/url_fixer.cc
+index d5d9a14c8d..0e859ef619 100644
+--- a/components/url_formatter/url_fixer.cc
++++ b/components/url_formatter/url_fixer.cc
+@@ -21,6 +21,7 @@
+ #include "build/build_config.h"
+ #include "components/url_formatter/url_formatter.h"
+ #include "net/base/filename_util.h"
++#include "nexus/common/nexus_url_constants.h"
+ #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
+ #include "url/third_party/mozilla/url_parse.h"
+ #include "url/url_file.h"
+@@ -445,7 +446,8 @@ std::string SegmentURLInternal(std::string* text, url::Parsed* parts) {
+       (*text)[semicolon] = ':';
+       if (GetValidScheme(*text, &parts->scheme, &scheme) &&
+           (url::IsStandard(scheme) || scheme == url::kAboutScheme ||
+-           scheme == kChromeUIScheme || scheme == url::kFileScheme)) {
++           scheme == kChromeUIScheme || scheme == nexus::kNexusScheme ||
++           scheme == url::kFileScheme)) {
+         found_scheme = true;
+       } else {
+         (*text)[semicolon] = ';';
+@@ -461,7 +463,8 @@ std::string SegmentURLInternal(std::string* text, url::Parsed* parts) {
+   // Proceed with about, chrome, and devtools schemes,
+   // but not file or nonstandard schemes.
+   if ((scheme != url::kAboutScheme) && (scheme != kChromeUIScheme) &&
+-      (scheme != kDevToolsScheme) && !url::IsStandard(scheme)) {
++      (scheme != nexus::kNexusScheme) && (scheme != kDevToolsScheme) &&
++      !url::IsStandard(scheme)) {
+     return scheme;
+   }
+ 
+@@ -613,12 +616,13 @@ GURL FixupURLInternal(const std::string& text,
+   }
+ 
+   // For some schemes whose layouts we understand, we rebuild the URL.
+-  bool chrome_url =
+-      (scheme == url::kAboutScheme) || (scheme == kChromeUIScheme);
++  // Nexus One: nexus:// jest aliasem chrome:// (ADR-0029).
++  bool chrome_url = (scheme == url::kAboutScheme) ||
++                    (scheme == kChromeUIScheme) || (scheme == nexus::kNexusScheme);
+   bool devtools_url = (scheme == kDevToolsScheme);
+   if (chrome_url || devtools_url || url::IsStandard(scheme)) {
+     // Replace the about: scheme with the chrome: scheme.
+-    std::string url(scheme == url::kAboutScheme ? kChromeUIScheme : scheme);
++    std::string url(chrome_url ? kChromeUIScheme : scheme);
+     url.append(url::kStandardSchemeSeparator);
+ 
+     // We need to check whether the |username| is valid because it is our

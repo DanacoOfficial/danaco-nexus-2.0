@@ -1,0 +1,261 @@
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index 0e8f4eab5b..787bb9242b 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -2642,6 +2642,8 @@ source_set("browser") {
+       "//chrome/browser/ui/webui/signin:login_ui_service_impl",
+       "//chrome/browser/ui/webui/signin:signin_impl",
+       "//chrome/browser/ui/webui/signin:signin_utils_impl",
++      "//nexus/browser/ui/webui/assistant",
++      "//nexus/browser/ui/webui/assistant:impl",
+       "//nexus/browser/ui/webui/signin",
+       "//nexus/browser/ui/webui/signin:impl",
+       "//chrome/browser/ui/webui/top_chrome",
+diff --git a/chrome/browser/chrome_browser_interface_binders_webui.cc b/chrome/browser/chrome_browser_interface_binders_webui.cc
+index fd4ac8e6d7..63fb863376 100644
+--- a/chrome/browser/chrome_browser_interface_binders_webui.cc
++++ b/chrome/browser/chrome_browser_interface_binders_webui.cc
+@@ -70,6 +70,7 @@
+ #include "chrome/browser/ui/webui/webnn_internals/webnn_internals_ui.h"
+ #if !BUILDFLAG(IS_CHROMEOS)
+ #include "chrome/browser/ui/webui/signin/profile_picker_ui.h"
++#include "nexus/browser/ui/webui/assistant/nexus_assistant_ui.h"
+ #include "nexus/browser/ui/webui/signin/nexus_signin_ui.h"
+ #endif
+ #endif
+@@ -202,6 +203,9 @@ void PopulateChromeWebUIFrameBindersPartsAllPlatforms(
+ #if !BUILDFLAG(IS_CHROMEOS)
+   RegisterWebUIControllerInterfaceBinder<
+       nexus_signin::mojom::PageHandlerFactory, nexus::NexusSigninUI>(map);
++  RegisterWebUIControllerInterfaceBinder<
++      nexus_assistant::mojom::PageHandlerFactory, nexus::NexusAssistantUI>(
++      map);
+ #endif
+ #endif
+   RegisterWebUIControllerInterfaceBinder<::mojom::OmniboxPageHandler,
+diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
+index 73053a0a02..6862f2a355 100644
+--- a/chrome/browser/ui/browser_actions.cc
++++ b/chrome/browser/ui/browser_actions.cc
+@@ -2,6 +2,7 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
++#include "nexus/browser/ui/views/side_panel/nexus_assistant_side_panel.h"
+ #include "chrome/browser/ui/browser_actions.h"
+ 
+ #include <memory>
+@@ -395,6 +396,8 @@ void BrowserActions::InitializeSidePanelActions() {
+                           : kBookmarksSidePanelRefreshOldIcon,
+                       kActionSidePanelShowBookmarks, bwi, true)
+           .Build());
++  // Nexus One — asystent (ADR-0028).
++  root_action_item_->AddChild(nexus::CreateAssistantSidePanelAction(bwi));
+   root_action_item_->AddChild(
+       SidePanelAction(SidePanelEntryId::kReadingList, IDS_READ_LATER_TITLE,
+                       IDS_READ_LATER_TITLE,
+diff --git a/chrome/browser/ui/views/side_panel/BUILD.gn b/chrome/browser/ui/views/side_panel/BUILD.gn
+index eedffc77fb..b741cd1bbe 100644
+--- a/chrome/browser/ui/views/side_panel/BUILD.gn
++++ b/chrome/browser/ui/views/side_panel/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ assert(is_win || is_mac || is_linux || is_chromeos)
+ 
++import("//nexus/browser/ui/views/side_panel/sources.gni")
+ import("//chrome/common/features.gni")
+ import("//extensions/buildflags/buildflags.gni")
+ 
+@@ -185,4 +186,8 @@ source_set("side_panel") {
+   }
+ 
+   allow_circular_includes_from = [ "//chrome/browser/glic" ]
++
++  # Nexus One — panel asystenta (ADR-0028).
++  sources += nexus_side_panel_sources
++  deps += nexus_side_panel_deps
+ }
+diff --git a/chrome/browser/ui/views/side_panel/side_panel_helper.cc b/chrome/browser/ui/views/side_panel/side_panel_helper.cc
+index e1e7ccb48c..27377b1ef2 100644
+--- a/chrome/browser/ui/views/side_panel/side_panel_helper.cc
++++ b/chrome/browser/ui/views/side_panel/side_panel_helper.cc
+@@ -21,6 +21,7 @@
+ #include "chrome/browser/ui/webui_browser/webui_browser.h"
+ #include "components/history_clusters/core/features.h"
+ #include "components/history_clusters/core/history_clusters_service.h"
++#include "nexus/browser/ui/views/side_panel/nexus_assistant_side_panel.h"
+ #include "ui/actions/actions.h"
+ 
+ // static
+@@ -35,6 +36,9 @@ void SidePanelHelper::PopulateGlobalEntries(
+   BookmarksSidePanelCoordinator::From(browser)->CreateAndRegisterEntry(
+       window_registry);
+ 
++  // Nexus One — asystent (ADR-0028).
++  nexus::RegisterAssistantSidePanel(browser, window_registry);
++
+   if (webui_browser::IsWebUIBrowserEnabled()) {
+     // TODO(webium): Consider supporting additional side panels beyond reading
+     // list and bookmarks.
+diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+index eba8f09b5a..f6585844c9 100644
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -46,7 +46,10 @@ source_set("configs") {
+     ]
+   }
+   if (is_win || is_mac || is_linux) {
+-    public_deps += [ "//nexus/browser/ui/webui/signin" ]
++    public_deps += [
++      "//nexus/browser/ui/webui/assistant",
++      "//nexus/browser/ui/webui/signin",
++    ]
+   }
+ 
+   deps = [
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+index 8bd9803b46..21446f6e1c 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+@@ -221,6 +221,7 @@
+ #endif  //  !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+ 
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
++#include "nexus/browser/ui/webui/assistant/nexus_assistant_ui.h"
+ #include "nexus/browser/ui/webui/signin/nexus_signin_ui.h"
+ #include "chrome/browser/ui/webui/on_device_translation_internals/on_device_translation_internals_ui.h"
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+@@ -435,6 +436,7 @@ void RegisterChromeWebUIConfigs() {
+   map.AddWebUIConfig(std::make_unique<BrowserSwitchUIConfig>());
+   map.AddWebUIConfig(std::make_unique<HistorySyncOptinUIConfig>());
+   map.AddWebUIConfig(std::make_unique<nexus::NexusSigninUIConfig>());
++  map.AddWebUIConfig(std::make_unique<nexus::NexusAssistantUIConfig>());
+   map.AddWebUIConfig(std::make_unique<OnDeviceTranslationInternalsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<WebAppSettingsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<WhatsNewUIConfig>());
+diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
+index b279a5cbb8..ced1dd19b4 100644
+--- a/chrome/chrome_paks.gni
++++ b/chrome/chrome_paks.gni
+@@ -191,8 +191,14 @@ template("chrome_extra_paks") {
+ 
+     # Nexus One — chrome://nexus-signin.
+     if (is_win || is_mac || is_linux) {
+-      sources += [ "$root_gen_dir/nexus/nexus_signin_resources.pak" ]
+-      deps += [ "//nexus/browser/resources/signin:resources" ]
++      sources += [
++        "$root_gen_dir/nexus/nexus_assistant_resources.pak",
++        "$root_gen_dir/nexus/nexus_signin_resources.pak",
++      ]
++      deps += [
++        "//nexus/browser/resources/assistant:resources",
++        "//nexus/browser/resources/signin:resources",
++      ]
+     }
+ 
+     if (enable_extensions_core) {
+diff --git a/chrome/chrome_repack_locales.gni b/chrome/chrome_repack_locales.gni
+index 226c91dd84..8dcdc9aaa8 100644
+--- a/chrome/chrome_repack_locales.gni
++++ b/chrome/chrome_repack_locales.gni
+@@ -42,6 +42,9 @@ template("chrome_repack_locales") {
+       "${root_gen_dir}/ui/strings/auto_image_annotation_strings_",
+       "${root_gen_dir}/ui/strings/ax_strings_",
+       "${root_gen_dir}/ui/strings/ui_strings_",
++
++      # Nexus One — napisy interfejsu (nexus/app/nexus_strings.grd).
++      "${root_gen_dir}/nexus/nexus_strings_",
+     ]
+     if (!defined(deps)) {
+       deps = []
+@@ -67,6 +70,7 @@ template("chrome_repack_locales") {
+       "//ui/strings:auto_image_annotation_strings",
+       "//ui/strings:ax_strings",
+       "//ui/strings:ui_strings",
++      "//nexus/app:nexus_strings",
+     ]
+     if (defined(invoker.deps)) {
+       deps += invoker.deps
+diff --git a/components/signin/public/base/oauth_consumer_id.h b/components/signin/public/base/oauth_consumer_id.h
+index 27c69eeed3..5775a5f151 100644
+--- a/components/signin/public/base/oauth_consumer_id.h
++++ b/components/signin/public/base/oauth_consumer_id.h
+@@ -135,7 +135,9 @@ enum class OAuthConsumerId {
+   kTabContextContainersService = 107,
+   kSiteTokenProvider = 108,
+   kDeviceAuthorizationRequest = 109,
+-  kMaxValue = kDeviceAuthorizationRequest,
++  // Nexus One: panel asystenta (usługa nexus-copilot, zakres `assistant`, ADR-0028).
++  kNexusAssistant = 110,
++  kMaxValue = kNexusAssistant,
+ };
+ // LINT.ThenChange(//tools/metrics/histograms/metadata/signin/enums.xml:OAuthConsumerId)
+ 
+diff --git a/components/signin/public/base/oauth_consumer_registry.cc b/components/signin/public/base/oauth_consumer_registry.cc
+index 5a5da3c357..df518d729c 100644
+--- a/components/signin/public/base/oauth_consumer_registry.cc
++++ b/components/signin/public/base/oauth_consumer_registry.cc
+@@ -332,6 +332,9 @@ constexpr char kSyncPreviewName[] = "chromesync_preview";
+ constexpr char kNotebooksServiceName[] = "notebooks_service";
+ constexpr char kRemoteActorLoginCredentialsServiceName[] =
+     "remote_actor_login_credentials_service";
++// Nexus One: zakres tokenu usługi asystenta w Nexus Account (ADR-0028).
++constexpr char kNexusAssistantName[] = "nexus_assistant";
++constexpr char kNexusAssistantOAuth2Scope[] = "assistant";
+ constexpr char kDeviceAuthorizationRequestName[] =
+     "device_authorization_request";
+ }  // namespace
+@@ -799,6 +802,10 @@ OAuthConsumer OAuthConsumerRegistry::GetOAuthConsumerFromId(
+       return OAuthConsumer(
+           /*name=*/kDeviceAuthorizationRequestName,
+           /*scopes=*/{GaiaConstants::kChromeSyncOAuth2Scope});
++    case OAuthConsumerId::kNexusAssistant:
++      return OAuthConsumer(
++          /*name=*/kNexusAssistantName,
++          /*scopes=*/{kNexusAssistantOAuth2Scope});
+   }
+ }
+ 
+diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
+index 025219f4cb..f84d37060f 100644
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -1800,6 +1800,14 @@
+     "META": {"sizes": {"includes": [20]}},
+     "includes": [10300],
+   },
++  "<(SHARED_INTERMEDIATE_DIR)/nexus/browser/resources/assistant/resources.grd": {
++    "META": {"sizes": {"includes": [20]}},
++    "includes": [10320],
++  },
++  "nexus/app/nexus_strings.grd": {
++    "META": {"sizes": {"messages": [100]}},
++    "messages": [10340],
++  },
+ 
+   "<(SHARED_INTERMEDIATE_DIR)/THIS_IS_A_PLACEHOLDER.grd": {
+     "META": {"sizes": {"includes": [800]}},
+diff --git a/tools/metrics/histograms/metadata/page/histograms.xml b/tools/metrics/histograms/metadata/page/histograms.xml
+index 289c334eda..031009db8d 100644
+--- a/tools/metrics/histograms/metadata/page/histograms.xml
++++ b/tools/metrics/histograms/metadata/page/histograms.xml
+@@ -654,6 +654,7 @@ chromium-metrics-reviews@google.com.
+   <variant name=".BookmarksSidePanel"/>
+   <variant name=".CommentsSidePanel"/>
+   <variant name=".Compose"/>
++  <variant name=".NexusAssistant"/>
+   <variant name=".ContextualTasks"/>
+   <variant name=".CustomizeChrome"/>
+   <variant name=".DataSharingBubble"/>
+diff --git a/tools/metrics/histograms/metadata/signin/enums.xml b/tools/metrics/histograms/metadata/signin/enums.xml
+index adabd65442..e917d99082 100644
+--- a/tools/metrics/histograms/metadata/signin/enums.xml
++++ b/tools/metrics/histograms/metadata/signin/enums.xml
+@@ -961,6 +961,7 @@ chromium-metrics-reviews@google.com.
+   <int value="107" label="Tab Context Containers Service"/>
+   <int value="108" label="Site Token Provider"/>
+   <int value="109" label="Device Authorization Request"/>
++  <int value="110" label="NexusAssistant"/>
+ </enum>
+ 
+ <!-- LINT.ThenChange(//components/signin/public/base/oauth_consumer_id.h:OAuthConsumerId) -->

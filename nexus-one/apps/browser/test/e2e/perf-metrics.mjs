@@ -1,0 +1,160 @@
+// Nexus One — pomiary wydajności przeglądarki (F11, PRD NF-1..NF-3) na zbudowanej binarce.
+//
+//   NF-1  zimny start: od uruchomienia procesu do gotowości punktu CDP i załadowania pierwszej karty
+//         (mediana z N prób, każdy start na nowym profilu);
+//   NF-2  nowa karta: First Contentful Paint strony chrome://newtab liczony od startu nawigacji;
+//   NF-3  pamięć: suma PSS wszystkich procesów przeglądarki po otwarciu 10 kart z lokalnego serwera stron.
+//
+// Wynik: JSON na stdout (do docs/performance/). Kod wyjścia 1, gdy mediana przekracza budżet NF-1 lub NF-2.
+// Użycie: node browser-metrics.mjs <binarka chrome> [liczba prób, domyślnie 7]
+
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium} from 'playwright-core';
+
+const [chromeBinary, runsArg] = process.argv.slice(2);
+if (!chromeBinary) {
+  console.error('Użycie: node browser-metrics.mjs <chrome> [próby]');
+  process.exit(2);
+}
+const RUNS = Number(runsArg ?? 7);
+const BUDGET = {coldStartMs: 2000, newTabMs: 300};
+const TABS = 10;
+
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
+// Strony testowe NF-3: typowa treść (tekst, obrazy SVG, skrypt) serwowana lokalnie — pomiar bez sieci.
+function startPages() {
+  const server = createServer((request, response) => {
+    const id = Number(new URL(request.url, 'http://x').searchParams.get('id') ?? 0);
+    const paragraphs = Array.from({length: 200}, (_, index) =>
+      `<p>Akapit ${index} strony ${id}: ${'treść '.repeat(40)}</p>`).join('');
+    const images = Array.from({length: 20}, (_, index) =>
+      `<svg width="120" height="80"><rect width="120" height="80" fill="hsl(${(id * 37 + index * 11) % 360},60%,50%)"/></svg>`).join('');
+    response.writeHead(200, {'content-type': 'text/html; charset=utf-8'});
+    response.end(`<!doctype html><title>Strona ${id}</title>${images}${paragraphs}
+      <script>const data = Array.from({length: 20000}, (_, i) => ({i, s: String(i)})); document.title += data.length;</script>`);
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({server, url: `http://127.0.0.1:${server.address().port}`})));
+}
+
+function launch(profile, port) {
+  return spawn(chromeBinary, [
+    '--headless',
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${profile}`,
+    '--no-first-run',
+    '--password-store=basic',
+    '--disable-background-networking',
+    'about:blank',
+  ], {stdio: 'ignore'});
+}
+
+async function connect(port, deadline) {
+  for (;;) {
+    try {
+      return await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+    } catch (error) {
+      if (Date.now() > deadline) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  }
+}
+
+// PSS (proporcjonalny udział pamięci, bez podwójnego liczenia współdzielonych stron) drzewa procesów.
+function treePssKb(rootPid) {
+  const children = new Map();
+  for (const entry of readdirSync('/proc')) {
+    if (!/^\d+$/.test(entry)) {
+      continue;
+    }
+    try {
+      const ppid = Number(/^PPid:\s+(\d+)/m.exec(readFileSync(`/proc/${entry}/status`, 'utf8'))[1]);
+      children.set(ppid, [...(children.get(ppid) ?? []), Number(entry)]);
+    } catch {
+      // Proces zakończył się w trakcie odczytu.
+    }
+  }
+  let total = 0;
+  const stack = [rootPid];
+  while (stack.length) {
+    const pid = stack.pop();
+    try {
+      total += Number(/^Pss:\s+(\d+)/m.exec(readFileSync(`/proc/${pid}/smaps_rollup`, 'utf8'))[1]);
+    } catch {
+      // Proces zakończył się w trakcie odczytu.
+    }
+    stack.push(...(children.get(pid) ?? []));
+  }
+  return total;
+}
+
+const pages = await startPages();
+const coldStarts = [];
+const newTabs = [];
+let memory = null;
+try {
+  for (let run = 0; run < RUNS; run += 1) {
+    const profile = mkdtempSync(join(tmpdir(), 'nexus-perf-'));
+    const port = 19500 + run;
+    const started = performance.now();
+    const chrome = launch(profile, port);
+    try {
+      const browser = await connect(port, Date.now() + 30_000);
+      const context = browser.contexts()[0];
+      const first = context.pages()[0] ?? await context.waitForEvent('page');
+      await first.waitForLoadState('load');
+      coldStarts.push(performance.now() - started);
+
+      // First Contentful Paint liczony od startu nawigacji (Paint Timing) — bez narzutu sterowania przez CDP.
+      const tab = await context.newPage();
+      await tab.goto('chrome://newtab/', {waitUntil: 'commit'});
+      newTabs.push(await tab.evaluate(() => new Promise((resolve) => {
+        new PerformanceObserver((list) => {
+          const paint = list.getEntriesByName('first-contentful-paint')[0];
+          if (paint) {
+            resolve(paint.startTime);
+          }
+        }).observe({type: 'paint', buffered: true});
+      })));
+
+      if (run === RUNS - 1) {
+        for (let index = 0; index < TABS; index += 1) {
+          const page = await context.newPage();
+          await page.goto(`${pages.url}/?id=${index}`, {waitUntil: 'load'});
+        }
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        memory = {tabs: TABS, pssMb: Math.round(treePssKb(chrome.pid) / 1024)};
+      }
+      await browser.close();
+    } finally {
+      chrome.kill('SIGTERM');
+      await new Promise((resolve) => chrome.once('exit', resolve));
+      rmSync(profile, {recursive: true, force: true});
+    }
+  }
+} finally {
+  pages.server.close();
+}
+
+const result = {
+  binary: chromeBinary,
+  runs: RUNS,
+  coldStartMs: {median: Math.round(median(coldStarts)), samples: coldStarts.map(Math.round)},
+  newTabMs: {median: Math.round(median(newTabs)), samples: newTabs.map(Math.round)},
+  memory,
+  budget: BUDGET,
+};
+console.log(JSON.stringify(result, null, 2));
+const failed = result.coldStartMs.median > BUDGET.coldStartMs || result.newTabMs.median > BUDGET.newTabMs;
+console.log(failed ? 'WYNIK NEGATYWNY: przekroczony budżet NF-1 lub NF-2' : 'WYNIK POZYTYWNY: budżety NF-1 i NF-2 spełnione');
+process.exit(failed ? 1 : 0);

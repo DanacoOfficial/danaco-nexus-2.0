@@ -1,0 +1,27 @@
+diff --git a/chrome/browser/signin/account_consistency_mode_manager.cc b/chrome/browser/signin/account_consistency_mode_manager.cc
+index 7d4c893cbc..7642886e94 100644
+--- a/chrome/browser/signin/account_consistency_mode_manager.cc
++++ b/chrome/browser/signin/account_consistency_mode_manager.cc
+@@ -95,6 +95,10 @@ signin::AccountConsistencyMethod ComputeAccountConsistencyMethod(
+ #if BUILDFLAG(ENABLE_MIRROR)
+   return AccountConsistencyMethod::kMirror;
+ #elif BUILDFLAG(ENABLE_DICE_SUPPORT)
++  // Nexus One: bez klienta OAuth Google nie ma spójności kont z ciasteczkami Gaia.
++  if (!CanEnableDiceForBuild()) {
++    return AccountConsistencyMethod::kDisabled;
++  }
+   if (!profile->GetPrefs()->GetBoolean(prefs::kSigninAllowed)) {
+     VLOG(1) << "Desktop Identity Consistency disabled as sign-in to Chrome "
+                "is not allowed";
+@@ -175,8 +179,9 @@ bool AccountConsistencyModeManager::IsDiceSignInAllowed(
+   bool is_oidc_sign_in_disallowed =
+       entry && !entry->GetProfileManagementOidcTokens().id_token.empty() &&
+       entry->IsDasherlessManagement();
+-  return CanEnableDiceForBuild() && IsBrowserSigninAllowedByCommandLine() &&
+-         !is_oidc_sign_in_disallowed &&
++  // Nexus One: logowanie do przeglądarki kontem Nexus nie wymaga klienta OAuth Google (ADR-0026) — brak klienta
++  // wyłącza wyłącznie DICE (ComputeAccountConsistencyMethod), nie samo logowanie.
++  return IsBrowserSigninAllowedByCommandLine() && !is_oidc_sign_in_disallowed &&
+          (!entry || entry->GetProfileManagementEnrollmentToken().empty());
+ }
+ #endif  // BUILDFLAG(ENABLE_DICE_SUPPORT)

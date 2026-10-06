@@ -1,0 +1,46 @@
+# Nexus One — strona chrome://nexus-workspaces (nexus://workspaces, ADR-0033).
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+assert(!is_android && !is_chromeos)
+
+mojom("mojo_bindings") {
+  sources = [ "nexus_workspaces.mojom" ]
+  webui_module_path = "/"
+}
+
+source_set("workspaces") {
+  sources = [ "nexus_workspaces_ui.h" ]
+  public_deps = [
+    ":mojo_bindings",
+    "//base",
+    "//content/public/browser",
+    "//mojo/public/cpp/bindings",
+    "//ui/webui",
+  ]
+}
+
+source_set("impl") {
+  sources = [
+    "nexus_workspaces_page_handler.cc",
+    "nexus_workspaces_page_handler.h",
+    "nexus_workspaces_ui.cc",
+  ]
+  public_deps = [ "//chrome/browser:browser_public_dependencies" ]
+  deps = [
+    ":mojo_bindings",
+    ":workspaces",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/tab_group_sync",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/saved_tab_groups/public",
+    "//components/tab_groups",
+    "//content/public/browser",
+    "//content/public/common",
+    "//nexus/app:nexus_strings",
+    "//nexus/browser/resources/workspaces:resources",
+    "//ui/base",
+    "//ui/webui",
+  ]
+}

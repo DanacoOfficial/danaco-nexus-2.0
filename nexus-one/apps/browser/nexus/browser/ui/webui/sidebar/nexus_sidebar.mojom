@@ -1,0 +1,125 @@
+// Nexus One — panel boczny Nexus: chmura, notatki i kolekcje z danymi w Nexus Cloud (ADR-0038). Strona nie ma
+// dostępu do sieci; wywołania usługi wykonuje proces przeglądarki z tokenem konta (zakres `cloud`).
+module nexus_sidebar.mojom;
+
+import "url/mojom/url.mojom";
+
+// Plik albo folder w Nexus Cloud.
+struct CloudNode {
+  string id;
+  string name;
+  bool is_folder;
+  int64 size;
+  // Data ostatniej zmiany w formacie ISO 8601.
+  string updated_at;
+};
+
+struct HistoryEntry {
+  url.mojom.Url url;
+  string title;
+  // Czas ostatniej wizyty w milisekundach od epoki Unix.
+  double visit_time;
+};
+
+struct CollectionItem {
+  url.mojom.Url url;
+  string title;
+  string added_at;
+};
+
+// Kolekcja: dokument JSON w folderze `Nexus/Kolekcje`.
+struct Collection {
+  string id;
+  string title;
+  array<CollectionItem> items;
+};
+
+// Ukończone pobranie profilu, którego plik nadal istnieje (CL-3, ADR-0040).
+struct Download {
+  string id;
+  string name;
+  int64 size;
+  // Czas zakończenia w milisekundach od epoki Unix.
+  double completed_at;
+};
+
+// Kopia zapasowa profilu zarejestrowana w Nexus Cloud.
+struct Backup {
+  string id;
+  string node_id;
+  string device_name;
+  string profile_name;
+  int64 size;
+  string created_at;
+};
+
+struct BackupExtension {
+  string id;
+  string name;
+  string version;
+};
+
+// Wynik przywrócenia kopii.
+struct RestoreSummary {
+  int32 settings_restored;
+  bool bookmarks_restored;
+  array<BackupExtension> extensions;
+};
+
+// Kody błędów: `not_signed_in`, `network`, `invalid_response`, `no_page` albo kod problemu z usługi
+// (np. `quota_exceeded`).
+struct Failure {
+  string code;
+};
+
+struct SidebarState {
+  // Adres e-mail zalogowanego konta; brak — przeglądarka nie jest zalogowana do konta Nexus.
+  string? email;
+};
+
+interface PageHandlerFactory {
+  CreatePageHandler(pending_receiver<PageHandler> handler);
+};
+
+interface PageHandler {
+  // Pokazuje panel po wczytaniu strony.
+  ShowUI();
+  GetState() => (SidebarState state);
+  // Otwiera stronę logowania do konta Nexus w nowej karcie.
+  OpenSignIn();
+
+  // Historia z lokalnej usługi historii profilu (bez sieci); pusty `query` — ostatnie wizyty.
+  QueryHistory(string query) => (array<HistoryEntry> entries);
+
+  // Chmura: zawartość folderu (brak identyfikatora — folder główny).
+  ListFolder(string? folder_id) => (array<CloudNode> nodes, Failure? failure);
+  // Pobranie pliku menedżerem pobierania przeglądarki (token w nagłówku, nie na stronie).
+  DownloadFile(string node_id);
+
+  // Notatki: pliki Markdown w folderze `Nexus/Notatki`.
+  ListNotes() => (array<CloudNode> notes, Failure? failure);
+  ReadNote(string note_id) => (string? text, Failure? failure);
+  // Brak identyfikatora — nowa notatka; inaczej nowa wersja istniejącego pliku.
+  SaveNote(string? note_id, string title, string text)
+      => (CloudNode? note, Failure? failure);
+
+  // Kolekcje: dokumenty JSON w folderze `Nexus/Kolekcje`.
+  ListCollections() => (array<Collection> collections, Failure? failure);
+  CreateCollection(string title) => (Collection? collection, Failure? failure);
+  // Dopisuje bieżącą kartę okna do kolekcji.
+  AddActiveTab(string collection_id) => (Collection? collection, Failure? failure);
+  // Otwiera adres z kolekcji w nowej karcie (tylko http i https).
+  OpenUrl(url.mojom.Url url);
+
+  // Pobrania (CL-3): ostatnie ukończone pobrania i zapis pliku w `Nexus/Pobrane` (wysyłka wieloczęściowa z dysku).
+  ListDownloads() => (array<Download> downloads);
+  SaveDownload(string download_id) => (CloudNode? node, Failure? failure);
+
+  // Kopie zapasowe profilu szyfrowane frazą synchronizacji (fraza nie jest zapisywana).
+  ListBackups() => (array<Backup> backups, Failure? failure);
+  CreateBackup(string passphrase) => (Backup? backup, Failure? failure);
+  RestoreBackup(string node_id, string passphrase)
+      => (RestoreSummary? summary, Failure? failure);
+  // Strona rozszerzenia z kopii w Chrome Web Store (nowa karta).
+  OpenExtensionPage(string extension_id);
+};

@@ -1,0 +1,10 @@
+# Reguły gitleaks repozytorium nexus-browser: domyślny zestaw z wyłączeniem danych testowych
+# (hasła kont testowych, klucze fikstur SAML generowane wyłącznie na potrzeby testów).
+title = "nexus-browser"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Dane testowe i fikstury"
+paths = ['''(^|/)test/''', '''\.test\.ts$''', '''\.spec\.ts$''']

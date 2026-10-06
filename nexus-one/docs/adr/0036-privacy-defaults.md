@@ -1,0 +1,29 @@
+# ADR-0036: Domyślne ustawienia prywatności i wyszukiwarki
+
+- Status: przyjęta
+- Data: 2026-09-30
+
+## Kontekst
+
+ADR-0010 wymaga, żeby przy pierwszym uruchomieniu nie była wstępnie wybrana wyszukiwarka Google, a usługi
+Google były domyślnie wyłączone. Test strony nowej karty (ADR-0034) pokazał, że domyślną wyszukiwarką jest
+Google, a Chromium pokazuje ekran wyboru wyszukiwarki tylko w budowach Google Chrome i tylko w regionie EOG.
+
+## Decyzja
+
+- Łatka `0009-nexus-privacy-defaults.patch`:
+  - `SearchEngineChoiceDialogServiceFactory`: ekran wyboru jak w budowach Chrome (`g_is_chrome_build`);
+  - `SearchEngineChoiceService::GetStaticChoiceScreenConditions`: bez warunku regionu, więc ekran wyboru
+    działa we wszystkich krajach. Lista wyszukiwarek pochodzi z listy regionalnej Chromium, a wybór należy
+    do użytkownika.
+  - `Profile::RegisterProfilePrefs`: `search.suggest_enabled` domyślnie `false`, czyli bez wysyłania wpisywanego
+    tekstu do wyszukiwarki podczas pisania. Użytkownik może włączyć podpowiedzi w ustawieniach.
+- Sprawdzanie pisowni online (`spellcheck.use_spelling_service`) jest w Chromium domyślnie wyłączone, a UMA
+  wymaga zgody (budowy bez marki Google jej nie pytają i nie wysyłają raportów), więc nie wymagają zmian.
+- Safe Browsing zostaje włączone. Chromium sprawdza adresy według list pobieranych lokalnie. Wyłączenie
+  ochrony przed zastąpieniem jej listą Nexus (F10) obniżyłoby bezpieczeństwo użytkowników (NF-5).
+
+## Konsekwencje
+
+- Tryb automatyzacji (`--no-first-run`) pomija ekran wyboru, jak w Chromium. Testy E2E działają bez zmian.
+- Przy pierwszym interaktywnym uruchomieniu profil nie ma wyszukiwarki, dopóki użytkownik jej nie wybierze.

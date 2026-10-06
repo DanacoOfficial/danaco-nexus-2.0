@@ -1,0 +1,50 @@
+import { Module, type DynamicModule } from '@nestjs/common';
+import type { Logger } from 'pino';
+import { InternalController } from './api/internal.controller.js';
+import { NexusTokenGuard, nexusJwksFactory } from './token-guard/nexus-token.guard.js';
+import { FIELD_CIPHER, FieldCipher } from './common/crypto.js';
+import { LOGGER } from './common/logger.js';
+import { MemoryRateLimiter, RATE_LIMITER } from './common/rate-limiter.js';
+import { APP_CONFIG, type AppConfig } from './config/config.js';
+import { DatabaseModule } from './database/database.module.js';
+import { HealthController } from './health/health.controller.js';
+import { SyncController } from './sync/sync.controller.js';
+import { SyncService } from './sync/sync.service.js';
+import { TokenBridgeController } from './token-bridge/token-bridge.controller.js';
+
+@Module({})
+export class CoreModule {
+  static forRoot(config: AppConfig, logger: Logger): DynamicModule {
+    return {
+      module: CoreModule,
+      global: true,
+      providers: [
+        { provide: APP_CONFIG, useValue: config },
+        { provide: LOGGER, useValue: logger },
+        { provide: FIELD_CIPHER, useValue: new FieldCipher(config.NEXUS_DATA_ENCRYPTION_KEYS) },
+      ],
+      exports: [APP_CONFIG, LOGGER, FIELD_CIPHER],
+    };
+  }
+}
+
+/**
+ * Serwer Sync Nexus One (ADR-0042): protokół Chromium Sync na tokenach Nexus Home, warstwa zgodności tokenów
+ * Chromium z OIDC Nexusa (ADR-0050), wywołania wewnętrzne Nexusa i sondy zdrowia.
+ */
+@Module({})
+export class AppModule {
+  static forRoot(config: AppConfig, logger: Logger): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [CoreModule.forRoot(config, logger), DatabaseModule],
+      controllers: [HealthController, SyncController, InternalController, TokenBridgeController],
+      providers: [
+        { provide: RATE_LIMITER, useValue: new MemoryRateLimiter() },
+        nexusJwksFactory,
+        NexusTokenGuard,
+        SyncService,
+      ],
+    };
+  }
+}

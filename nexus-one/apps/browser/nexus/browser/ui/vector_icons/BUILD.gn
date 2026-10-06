@@ -1,0 +1,19 @@
+# Nexus One — ikony wektorowe interfejsu przeglądarki. nexus_satellite.icon: jednobarwny sygnet (ADR-0046) jako
+# ikona asystenta na pasku narzędzi — kafel n = 4,6 z wyciętym pierścieniem „o” i punktem (reguła evenodd).
+
+import("//components/vector_icons/vector_icons.gni")
+
+aggregate_vector_icons("nexus_vector_icons") {
+  icon_directory = "."
+  sources = [ "nexus_satellite.icon" ]
+}
+
+source_set("vector_icons") {
+  sources = get_target_outputs(":nexus_vector_icons")
+  deps = [
+    ":nexus_vector_icons",
+    "//base",
+    "//skia",
+    "//ui/gfx",
+  ]
+}

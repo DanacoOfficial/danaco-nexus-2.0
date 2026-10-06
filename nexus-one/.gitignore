@@ -1,0 +1,23 @@
+# Drzewo Chromium i narzędzia pobierane skryptami.
+/chromium/
+/depot_tools/
+/logs/
+# Pliki systemowe Danaco w katalogu projektu.
+/.danaco/
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.env
+*.cover
+/apps/update-server/update-server
+.venv/
+.turbo/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+gate-report.json

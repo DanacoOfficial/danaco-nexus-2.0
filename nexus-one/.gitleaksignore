@@ -1,0 +1,9 @@
+# Dane testowe z historii kopii nexus-one (fikstury i hasła kont testowych, bez wartości produkcyjnych).
+# Odcisk: <commit>:<plik>:<reguła>:<linia>. Pliki znikną z drzewa w krokach one.02 i one.13; historia pozostaje.
+b5c77b78106270e6aed4a27e93bd8ea9129778d5:nexus-account/service/test/nexus-sync.test.ts:generic-api-key:25
+360a9e88a38da168a55a5a048ca0714c24442279:nexus-account/portal/test/unit/family-pages.test.tsx:generic-api-key:130
+bbfae1159bc4af0fd34c40532650fb619e26e9cb:nexus-account/portal/test/e2e/account.spec.ts:generic-api-key:6
+1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:222
+1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:278
+b492a3002a279048d41131f6c60b16eeff5638e8:nexus-account/service/test/fixtures/saml-idp.key:private-key:1
+3fd75eecf4a4e3321196cf980666a2052ece2711:nexus-account/service/test/passkeys.test.ts:generic-api-key:100

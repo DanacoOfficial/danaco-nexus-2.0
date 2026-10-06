@@ -1,0 +1,58 @@
+# Nexus One — strona nowej karty chrome://nexus-newtab (nexus://newtab, ADR-0034).
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+assert(!is_android && !is_chromeos)
+
+mojom("mojo_bindings") {
+  sources = [ "nexus_newtab.mojom" ]
+  webui_module_path = "/"
+}
+
+source_set("newtab") {
+  sources = [ "nexus_newtab_ui.h" ]
+  public_deps = [
+    ":mojo_bindings",
+    "//base",
+    "//content/public/browser",
+    "//mojo/public/cpp/bindings",
+    "//nexus/common:url_constants",
+    "//ui/webui",
+  ]
+}
+
+source_set("impl") {
+  sources = [
+    "nexus_newtab_page_handler.cc",
+    "nexus_newtab_page_handler.h",
+    "nexus_newtab_ui.cc",
+  ]
+  public_deps = [ "//chrome/browser:browser_public_dependencies" ]
+  deps = [
+    ":mojo_bindings",
+    ":newtab",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/search_engines",
+    "//chrome/browser/tab_group_sync",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/side_panel",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/favicon_base",
+    "//components/history/core/browser",
+    "//components/saved_tab_groups/public",
+    "//components/search_engines",
+    "//components/tab_groups",
+    "//content/public/browser",
+    "//content/public/common",
+    "//nexus/app:nexus_strings",
+    "//nexus/browser/policy:service",
+    "//nexus/browser/ui/webui/assistant:prompt_queue",
+    "//nexus/browser/weather",
+    "//nexus/browser/resources/newtab:resources",
+    "//services/network/public/mojom",
+    "//ui/base",
+    "//ui/webui",
+    "//url",
+  ]
+}
