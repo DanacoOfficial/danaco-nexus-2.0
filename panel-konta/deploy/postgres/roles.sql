@@ -28,3 +28,13 @@ ALTER DEFAULT PRIVILEGES FOR ROLE :"migrator_role" IN SCHEMA public
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO :"app_role";
 ALTER DEFAULT PRIVILEGES FOR ROLE :"migrator_role" IN SCHEMA public
     GRANT USAGE, SELECT ON SEQUENCES TO :"app_role";
+
+-- Schemat modułu powiadomień: tworzy go ten skrypt, żeby uprawnienia domyślne obowiązywały przed pierwszą migracją.
+CREATE SCHEMA IF NOT EXISTS notifications AUTHORIZATION :"migrator_role";
+REVOKE ALL ON SCHEMA notifications FROM PUBLIC;
+GRANT USAGE ON SCHEMA notifications TO :"app_role";
+
+ALTER DEFAULT PRIVILEGES FOR ROLE :"migrator_role" IN SCHEMA notifications
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO :"app_role";
+ALTER DEFAULT PRIVILEGES FOR ROLE :"migrator_role" IN SCHEMA notifications
+    GRANT USAGE, SELECT ON SEQUENCES TO :"app_role";

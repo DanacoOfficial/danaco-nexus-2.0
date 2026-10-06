@@ -57,7 +57,18 @@ async def test_models_match_migrations(migrated: Database) -> None:
     engine = create_async_engine(migrated.cluster.migrator_url(migrated.name))
     async with engine.connect() as connection:
         diff = await connection.run_sync(
-            lambda sync: compare_metadata(MigrationContext.configure(sync), Base.metadata)
+            lambda sync: compare_metadata(
+                MigrationContext.configure(
+                    sync,
+                    opts={
+                        "include_schemas": True,
+                        "include_name": lambda name, type_, _parents: (
+                            name in {None, "notifications"} if type_ == "schema" else True
+                        ),
+                    },
+                ),
+                Base.metadata,
+            )
         )
     await engine.dispose()
     assert diff == []

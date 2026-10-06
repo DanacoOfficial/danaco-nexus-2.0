@@ -45,6 +45,9 @@ class Cluster:
         )  # fmt: skip
         assert result.returncode == 0, result.stderr
 
+    def app_url(self, database: str) -> str:
+        return f"postgresql+asyncpg://{APP_ROLE}@/{database}?host={self.socket_dir}&port={PORT}"
+
     def migrator_url(self, database: str) -> str:
         return (
             f"postgresql+asyncpg://{MIGRATOR_ROLE}@/{database}?host={self.socket_dir}&port={PORT}"

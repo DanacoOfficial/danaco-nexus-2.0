@@ -19,7 +19,7 @@ def alembic_config(url: str | None) -> Config:
 
 def test_migrations_have_single_head() -> None:
     heads = ScriptDirectory.from_config(alembic_config(None)).get_heads()
-    assert heads == ["0001"]
+    assert heads == ["0002"]
 
 
 def test_upgrade_head_runs_offline(capsys: pytest.CaptureFixture[str]) -> None:
@@ -34,4 +34,4 @@ def test_missing_database_url_is_reported(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_metadata_contains_all_tables() -> None:
-    assert len(Base.metadata.tables) == 14
+    assert len(Base.metadata.tables) == 20
