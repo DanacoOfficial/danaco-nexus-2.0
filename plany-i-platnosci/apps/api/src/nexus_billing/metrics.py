@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from nexus_billing.config import COMPONENT
+from nexus_billing.credits import ledger
 from nexus_billing.stripe import metrics as stripe_metrics
 
 CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
@@ -27,4 +28,8 @@ def render(report: dict[str, Any], price_mismatches: int | None = None) -> str:
             "# TYPE nexus_billing_catalog_price_mismatch gauge",
             f"nexus_billing_catalog_price_mismatch {price_mismatches}",
         ]
+    lines += [
+        "# TYPE nexus_billing_charge_capped_total counter",
+        f"nexus_billing_charge_capped_total {ledger.charge_capped_total}",
+    ]
     return "\n".join(lines) + "\n" + stripe_metrics.render()

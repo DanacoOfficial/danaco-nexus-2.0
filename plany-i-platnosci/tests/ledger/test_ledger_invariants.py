@@ -12,7 +12,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
 from nexus_billing.credits import grants
-from nexus_billing.credits.ledger import Posting, Reason, book
+from nexus_billing.credits.ledger import InsufficientBalanceError, Posting, Reason, book
 
 pytestmark = pytest.mark.postgres
 
@@ -102,8 +102,11 @@ async def run_sequence(url: URL, sequence: list[Operation]) -> None:
     account = uuid.uuid4()
     try:
         for operation in sequence:
-            async with engine.begin() as connection:
-                await apply(connection, account, operation)
+            try:
+                async with engine.begin() as connection:
+                    await apply(connection, account, operation)
+            except InsufficientBalanceError:
+                continue
         async with engine.connect() as connection:
             await check_invariants(connection, account)
     finally:

@@ -8,6 +8,7 @@ pierwsze operacje świeżego konta nie kończą się błędem unikalności.
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -36,8 +37,21 @@ class RefType(StrEnum):
     MIGRATION = "migration"
 
 
+logger = logging.getLogger(__name__)
+
+
 class KeyReuseError(Exception):
     """Ten sam klucz idempotencji albo obiekt Stripe wskazuje wpis innego konta lub innej treści."""
+
+
+class InsufficientBalanceError(Exception):
+    """Obciążenie przekracza saldo konta; nic nie zostało zapisane."""
+
+    def __init__(self, account: uuid.UUID, requested: int, balance: int) -> None:
+        super().__init__(f"obciążenie {requested} przekracza saldo {balance}")
+        self.account = account
+        self.requested = requested
+        self.balance = balance
 
 
 @dataclass(frozen=True)
@@ -56,6 +70,13 @@ class Posting:
     idempotency_key: uuid.UUID | None = None
     stripe_object_id: str | None = None
     details: dict[str, Any] = field(default_factory=dict)
+    #: rozliczenie wywołania API już naliczonego przez Anthropic (rozdz. 4.5 reguła 4):
+    #: koszt ponad saldo księguje resztę salda zamiast odrzucenia
+    settlement: bool = False
+
+
+#: liczba rozliczeń przyciętych do salda (błąd szacowania kosztu, alert operatora)
+charge_capped_total = 0
 
 
 @dataclass(frozen=True)
@@ -64,7 +85,6 @@ class Entry:
     account: uuid.UUID
     delta: int
     balance_after: int
-    unpaid: int
     reason: Reason
     replayed: bool
 
@@ -77,7 +97,7 @@ _LOCK_BALANCE = text(
 )
 _FIND_BY_KEY = text(
     """
-    SELECT id, billing_account_sub, delta, balance_after, unpaid, reason, reservation_id
+    SELECT id, billing_account_sub, delta, balance_after, reason, reservation_id
     FROM credit_ledger
     WHERE (CAST(:idempotency_key AS uuid) IS NOT NULL AND idempotency_key = :idempotency_key)
        OR (CAST(:stripe_object_id AS text) IS NOT NULL AND stripe_object_id = :stripe_object_id)
@@ -85,7 +105,7 @@ _FIND_BY_KEY = text(
 )
 _FIND_OPENING = text(
     """
-    SELECT id, billing_account_sub, delta, balance_after, unpaid, reason, reservation_id
+    SELECT id, billing_account_sub, delta, balance_after, reason, reservation_id
     FROM credit_ledger WHERE billing_account_sub = :account AND reason = 'opening_balance'
     """
 )
@@ -101,10 +121,10 @@ _INSERT_ENTRY = text(
     """
     INSERT INTO credit_ledger (
         id, billing_account_sub, actor_sub, delta, balance_after, reason, description, service,
-        ref_type, ref_id, reservation_id, idempotency_key, stripe_object_id, unpaid, details
+        ref_type, ref_id, reservation_id, idempotency_key, stripe_object_id, details
     ) VALUES (
         :id, :account, :actor, :delta, :balance_after, :reason, :description, :service,
-        :ref_type, :ref_id, :reservation_id, :idempotency_key, :stripe_object_id, :unpaid,
+        :ref_type, :ref_id, :reservation_id, :idempotency_key, :stripe_object_id,
         CAST(:details AS jsonb)
     )
     """
@@ -128,7 +148,6 @@ def _entry(row: RowMapping, *, replayed: bool) -> Entry:
         account=row["billing_account_sub"],
         delta=row["delta"],
         balance_after=row["balance_after"],
-        unpaid=row["unpaid"],
         reason=Reason(row["reason"]),
         replayed=replayed,
     )
@@ -155,21 +174,31 @@ async def _find_existing(connection: AsyncConnection, posting: Posting) -> Entry
     return _entry(row, replayed=True)
 
 
-def _applied(delta: int, balance: int) -> tuple[int, int]:
-    """Zwraca (delta zaksięgowana, nadwyżka kosztu ponad saldo); saldo nie schodzi poniżej zera."""
-    if delta >= 0:
-        return delta, 0
-    charged = min(-delta, balance)
-    return -charged, -delta - charged
-
-
 async def book(connection: AsyncConnection, posting: Posting) -> Entry:
-    """Księguje ruch w transakcji wołającego; powtórzenie tego samego klucza zwraca wpis bez zmian."""
+    """Księguje ruch w transakcji wołającego; powtórzenie tego samego klucza zwraca wpis bez zmian.
+
+    Obciążenie większe niż saldo kończy się `InsufficientBalanceError` bez zapisu: nadwyżce
+    zapobiega kontrola przed wywołaniem. Wyjątek to rozliczenie wywołania już naliczonego
+    (`settlement`): księguje się reszta salda, zdarzenie trafia do `charge_capped_total`
+    i dziennika jako błąd krytyczny, a długu nie zapisuje się.
+    """
+    global charge_capped_total
     balance = await lock_balance(connection, posting.account)
     existing = await _find_existing(connection, posting)
     if existing is not None:
         return existing
-    delta, unpaid = _applied(posting.delta, balance)
+    delta = posting.delta
+    if -delta > balance:
+        if not posting.settlement:
+            raise InsufficientBalanceError(posting.account, -delta, balance)
+        charge_capped_total += 1
+        logger.critical(
+            "rozliczenie przycięte do salda: konto %s, koszt %s, saldo %s",
+            posting.account,
+            -delta,
+            balance,
+        )
+        delta = -balance
     entry_id = uuid.uuid4()
     await connection.execute(
         _UPDATE_BALANCE,
@@ -196,8 +225,7 @@ async def book(connection: AsyncConnection, posting: Posting) -> Entry:
             "reservation_id": posting.reservation_id,
             "idempotency_key": posting.idempotency_key,
             "stripe_object_id": posting.stripe_object_id,
-            "unpaid": unpaid,
             "details": json.dumps(posting.details),
         },
     )
-    return Entry(entry_id, posting.account, delta, balance + delta, unpaid, posting.reason, False)
+    return Entry(entry_id, posting.account, delta, balance + delta, posting.reason, False)

@@ -7,8 +7,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from nexus_billing.credits import grants
-from nexus_billing.credits.ledger import KeyReuseError, Posting, Reason, book
+from nexus_billing.credits import grants, ledger
+from nexus_billing.credits.ledger import (
+    InsufficientBalanceError,
+    KeyReuseError,
+    Posting,
+    Reason,
+    book,
+)
 from postgres_cluster import Cluster
 
 pytestmark = pytest.mark.postgres
@@ -141,17 +147,55 @@ async def test_opening_balance_is_single_per_account(
     assert await balance_row(ledger_engine, account) == (250, 250, 0)
 
 
-async def test_charge_beyond_balance_books_remainder_and_records_unpaid(
+async def test_charge_beyond_balance_is_rejected_without_booking(
     ledger_engine: AsyncEngine, account: uuid.UUID
 ) -> None:
     async with ledger_engine.begin() as connection:
         await grants.grant_opening_balance(connection, account, balance=5)
-        entry = await book(
-            connection,
-            Posting(account, -8, Reason.CHARGE, "Przebieg", idempotency_key=uuid.uuid4()),
-        )
-    assert (entry.delta, entry.unpaid, entry.balance_after) == (-5, 3, 0)
+    with pytest.raises(InsufficientBalanceError) as rejected:
+        async with ledger_engine.begin() as connection:
+            await book(
+                connection,
+                Posting(account, -8, Reason.CHARGE, "Przebieg", idempotency_key=uuid.uuid4()),
+            )
+    assert (rejected.value.requested, rejected.value.balance) == (8, 5)
+    assert await balance_row(ledger_engine, account) == (5, 5, 0)
+    assert await entry_count(ledger_engine, account) == 1
+
+
+async def test_balance_is_never_negative(ledger_engine: AsyncEngine, account: uuid.UUID) -> None:
+    async with ledger_engine.begin() as connection:
+        await grants.grant_opening_balance(connection, account, balance=5)
+    async with ledger_engine.begin() as connection:
+        await book(connection, Posting(account, -5, Reason.CHARGE, "Przebieg"))
+    for reason in (Reason.CHARGE, Reason.CORRECTION):
+        with pytest.raises(InsufficientBalanceError):
+            async with ledger_engine.begin() as connection:
+                await book(connection, Posting(account, -1, reason, "Ponad saldo"))
     assert await balance_row(ledger_engine, account) == (0, 5, 5)
+    async with ledger_engine.connect() as connection:
+        lowest = await connection.execute(
+            text("SELECT min(balance_after) FROM credit_ledger WHERE billing_account_sub = :a"),
+            {"a": account},
+        )
+        assert lowest.scalar_one() == 0
+
+
+async def test_replayed_charge_is_returned_even_when_balance_dropped_since(
+    ledger_engine: AsyncEngine, account: uuid.UUID
+) -> None:
+    key = uuid.uuid4()
+    async with ledger_engine.begin() as connection:
+        await grants.grant_opening_balance(connection, account, balance=5)
+    async with ledger_engine.begin() as connection:
+        first = await book(
+            connection, Posting(account, -5, Reason.CHARGE, "Przebieg", idempotency_key=key)
+        )
+    async with ledger_engine.begin() as connection:
+        again = await book(
+            connection, Posting(account, -5, Reason.CHARGE, "Przebieg", idempotency_key=key)
+        )
+    assert (again.replayed, again.id) == (True, first.id)
 
 
 async def test_charge_is_idempotent_by_key(ledger_engine: AsyncEngine, account: uuid.UUID) -> None:
@@ -186,3 +230,18 @@ def test_application_role_cannot_change_or_delete_entries(migrated: Cluster) -> 
             migrated.psql(
                 "-c", statement, database="nexus_billing_test", role="nexus_billing_test_app"
             )
+
+
+async def test_settlement_beyond_balance_books_rest_without_debt(
+    ledger_engine: AsyncEngine, account: uuid.UUID
+) -> None:
+    async with ledger_engine.begin() as connection:
+        await grants.grant_opening_balance(connection, account, balance=5)
+    before = ledger.charge_capped_total
+    async with ledger_engine.begin() as connection:
+        entry = await book(
+            connection, Posting(account, -8, Reason.CHARGE, "Wywołanie API", settlement=True)
+        )
+    assert (entry.delta, entry.balance_after) == (-5, 0)
+    assert ledger.charge_capped_total == before + 1
+    assert await balance_row(ledger_engine, account) == (0, 5, 5)
