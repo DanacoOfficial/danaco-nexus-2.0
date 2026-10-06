@@ -12,6 +12,9 @@ from typing import Any
 
 from nexus_agent.db import (
     ADMIN_OWNER,
+    Conversation,
+    Message,
+    Run,
 )
 
 logger = logging.getLogger(__name__)
@@ -88,3 +91,17 @@ class RunState:
     confirmation: str = ""
     #: Kontekst głównego agenta po ostatnim wywołaniu modelu (wejście z cache) — dla /context.
     context: int = 0
+
+
+@dataclass
+class RunJob:
+    """Dane zadania wczytane przed startem przebiegu."""
+
+    run: Run
+    conversation: Conversation | None
+    messages: list[Message]
+    meta: dict[str, Any]
+    mode: str
+    guest: bool
+    timeout_minutes: int
+    remaining_s: float

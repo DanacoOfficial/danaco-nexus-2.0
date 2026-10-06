@@ -4,25 +4,21 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import json
 import logging
-import os
 import time
 from collections import deque
+from typing import Any
 
 from nexus_agent.db import (
     ADMIN_OWNER,
     Conversation,
 )
 from nexus_agent.engine import accounts
-from nexus_agent.engine.cli_command import build_command, cli_in_sandbox, node_bin
+from nexus_agent.engine.accounts import Account
 from nexus_agent.engine.cli_constants import (
     ACCOUNT_SWITCH_PROMPT,
-    MCP_SERVER_NAME,
     STDERR_TAIL_LINES,
-    STREAM_LINE_LIMIT,
 )
-from nexus_agent.engine.cli_environment import cli_environment
 from nexus_agent.engine.run_errors import (
     CliFailure,
     JobError,
@@ -33,12 +29,7 @@ from nexus_agent.engine.run_errors import (
     RunStopped,
     RunTimedOut,
 )
-from nexus_agent.engine.run_files import (
-    copy_hooks,
-    mcp_config,
-    mcp_environment,
-    prepare_files,
-)
+from nexus_agent.engine.run_launch import prepare_launch, spawn
 from nexus_agent.engine.run_state import RunState
 from nexus_agent.engine.run_supervision import RunSupervision
 from nexus_agent.engine.run_usage import (
@@ -46,11 +37,10 @@ from nexus_agent.engine.run_usage import (
     collect_lines,
     conversation_account,
     error_text,
-    remove_tree,
     terminate,
 )
-from nexus_agent.sandbox import bwrap, mcp_bridge, network_proxy
-from nexus_agent.sandbox.policy import host_network_enabled, sandbox_active
+from nexus_agent.sandbox import bwrap
+from nexus_agent.sandbox.policy import sandbox_active
 
 logger = logging.getLogger(__name__)
 
@@ -68,10 +58,9 @@ class CliExecution(RunSupervision):
     ) -> None:
         """``_run_cli`` z przeniesieniem na kolejne konto Claude po limicie albo błędzie logowania.
 
-        Konto, które odmówiło, dostaje przerwę (``accounts.odsun``), a przebieg wznawia tę samą
+        Konto, które odmówiło, dostaje przerwę (``accounts.move_away``), a przebieg wznawia tę samą
         sesję CLI na następnym koncie. Gdy konta się skończą, zostaje błąd ostatniej próby.
         """
-        profile = self._settings.claude_profile_dir
         end = time.monotonic() + limit_s
         prompt_after_change: str | None = None
         while True:
@@ -88,41 +77,50 @@ class CliExecution(RunSupervision):
             except CliFailure as error:
                 failure, text = error, str(error)
             kind = accounts.error_kind(text) if text else None
-            if kind is None or not state.claude_account:
+            next_account = self._next_account(state, kind) if kind and state.claude_account else None
+            if next_account is None:
                 if failure is not None:
                     raise failure
                 return
-            accounts.move_away(profile, state.claude_account, kind)
-            next_ = accounts.choose(profile, skip=state.tried_account)
-            if next_ is None or accounts.pause_until(profile, next_.name):
-                logger.error(
-                    "Przebieg %s: konto Claude %s — %s; brak innego dostępnego konta",
-                    state.run_id,
-                    state.claude_account,
-                    kind,
-                )
-                if failure is not None:
-                    raise failure
-                return
-            logger.warning(
-                "Przebieg %s: konto Claude %s — %s; przechodzę na konto %s",
+            conversation, prompt_after_change = await self._prepare_switch(state, prompt)
+
+    def _next_account(self, state: RunState, kind: str) -> accounts.Account | None:
+        """Wyłącza konto, które odmówiło, i zwraca następne dostępne (``None`` — brak innego)."""
+        profile = self._settings.claude_profile_dir
+        accounts.move_away(profile, state.claude_account, kind)
+        next_account = accounts.choose(profile, skip=state.tried_account)
+        if next_account is None or accounts.pause_until(profile, next_account.name):
+            logger.error(
+                "Przebieg %s: konto Claude %s — %s; brak innego dostępnego konta",
                 state.run_id,
                 state.claude_account,
                 kind,
-                next_.name,
             )
-            # Dopiski wpisane na wejście, których poprzedni proces nie odebrał, idą z poleceniem:
-            # ich stan (przekazana) już się nie cofnie, więc nikt inny ich nie dostarczy.
-            overdue = [text for _, text in state.in_route]
-            # Narzędzia, których proces nie skończył, kończą się z nim; nowa próba ma własne.
-            await self._close_open_calls(state, "failed")
-            before_next_trial(state)
-            async with self._db.session() as session:
-                # Pierwsza próba mogła założyć sesję CLI — kolejna ma ją wznowić.
-                conversation = await session.get(Conversation, state.conversation_id)
-            prompt_after_change = ACCOUNT_SWITCH_PROMPT + prompt
-            if overdue:
-                prompt_after_change += "\n\nDopiski użytkownika z czasu pracy:\n\n" + "\n\n".join(overdue)
+            return None
+        logger.warning(
+            "Przebieg %s: konto Claude %s — %s; przechodzę na konto %s",
+            state.run_id,
+            state.claude_account,
+            kind,
+            next_account.name,
+        )
+        return next_account
+
+    async def _prepare_switch(self, state: RunState, prompt: str) -> tuple[Conversation | None, str]:
+        """Stan przebiegu przed próbą na nowym koncie: sesja z bazy i polecenie z zapowiedzią zmiany."""
+        # Dopiski wpisane na wejście, których poprzedni proces nie odebrał, idą z poleceniem:
+        # ich stan (przekazana) już się nie cofnie, więc nikt inny ich nie dostarczy.
+        overdue = [text for _, text in state.in_route]
+        # Narzędzia, których proces nie skończył, kończą się z nim; nowa próba ma własne.
+        await self._close_open_calls(state, "failed")
+        before_next_trial(state)
+        async with self._db.session() as session:
+            # Pierwsza próba mogła założyć sesję CLI — kolejna ma ją wznowić.
+            conversation = await session.get(Conversation, state.conversation_id)
+        prompt_after_change = ACCOUNT_SWITCH_PROMPT + prompt
+        if overdue:
+            prompt_after_change += "\n\nDopiski użytkownika z czasu pracy:\n\n" + "\n\n".join(overdue)
+        return conversation, prompt_after_change
 
     async def _run_cli(
         self,
@@ -146,8 +144,18 @@ class CliExecution(RunSupervision):
         session_id, resume, digest = await self._session_for(state, conversation)
         if resume and prompt_after_change:
             prompt = prompt_after_change
+        account = await self._pick_account(state, conversation)
+        launch = await prepare_launch(settings, state, options, session_id, resume, account)
+        try:
+            process = await spawn(launch)
+            await self._supervise(process, state, digest + prompt, limit_s)
+        finally:
+            await launch.release()
+
+    async def _pick_account(self, state: RunState, conversation: Conversation | None) -> Account | None:
+        """Wybiera konto Claude dla próby: preferowane z rozmowy, z pominięciem już wypróbowanych."""
         account = accounts.choose(
-            settings.claude_profile_dir,
+            self._settings.claude_profile_dir,
             skip=state.tried_account,
             preferred=conversation_account(conversation),
         )
@@ -155,132 +163,42 @@ class CliExecution(RunSupervision):
         if account is not None:
             state.tried_account.add(account.name)
             await self._save_account(state, account.name)
-        run_dir = settings.work_dir / f"cli-{state.run_id}"
-        run_dir.mkdir(parents=True, exist_ok=True)
-        cwd = options.workspace or settings.agent_dir
-        cwd.mkdir(parents=True, exist_ok=True)
-        config_path = run_dir / "mcp.json"
-        hooks = copy_hooks(settings, run_dir)
-        files = prepare_files(settings, options, run_dir, hooks)
-        command = build_command(settings, config_path, session_id, resume, options=options, files=files)
-        env = cli_environment(
-            settings, run_dir, code=options.mode == "code", account=account, owner=state.owner_id
-        )
-        session_project = options.workspace if options.mode == "code" else None
-        bridge: mcp_bridge.McpBridge | None = None
-        join: network_proxy.Join | None = None
-        pipe: int | None = None
-        env_process = env
-        if sandbox_active(settings):
-            # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
-            # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
-            bridge = mcp_bridge.McpBridge(
-                run_dir,
-                mcp_environment(
-                    state.run_id,
-                    state.conversation_id,
-                    state.owner_id,
-                    options.guest,
-                    project=session_project,
-                ),
-            )
-            await bridge.start()
-            config_path.write_text(
-                json.dumps(mcp_bridge.config_via_bridge(bridge, node_bin(settings), MCP_SERVER_NAME)),
-                encoding="utf-8",
-            )
-            if not host_network_enabled(settings):
-                # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
-                # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
-                join = network_proxy.Join()
-            try:
-                command, env_process, pipe = cli_in_sandbox(
-                    settings,
-                    command,
-                    env,
-                    cwd=cwd,
-                    run_dir=run_dir,
-                    socket_directory=bridge.socket_directory,
-                    join=join,
-                    extra_write=(options.project_git,) if options.project_git else (),
-                    extra_read=(hooks,),
-                )
-            except BaseException:
-                if join is not None:
-                    join.close()
-                raise
-        else:
-            config_path.write_text(
-                json.dumps(
-                    mcp_config(
-                        state.run_id,
-                        state.conversation_id,
-                        state.owner_id,
-                        options.guest,
-                        project=session_project,
-                    )
-                ),
-                encoding="utf-8",
-            )
-        try:
-            if join is not None:
-                # Pośrednik słucha, zanim w piaskownicy ruszą przekaźnik i CLI. Start trwa
-                # ułamek milisekundy i nie oddaje pętli, więc przerwanie nie zastanie go w połowie.
-                join.open_()
-            process = await asyncio.create_subprocess_exec(
-                *command,
-                cwd=cwd,
-                env=env_process,
-                stdin=asyncio.subprocess.PIPE,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-                limit=STREAM_LINE_LIMIT,
-                start_new_session=True,
-                pass_fds=(pipe,) if pipe is not None else (),
-            )
-        except BaseException:
-            if join is not None:
-                join.close()
-            raise
-        finally:
-            # Potok ma już CLI; po stronie serwera koniec do odczytu nie jest potrzebny.
-            if pipe is not None:
-                os.close(pipe)
+        return account
+
+    async def _supervise(
+        self, process: asyncio.subprocess.Process, state: RunState, text: str, limit_s: float
+    ) -> None:
+        """Czeka na koniec pracy CLI, pilnując anulowania, zatrzymania i limitu czasu."""
         stderr_tail: deque[str] = deque(maxlen=STDERR_TAIL_LINES)
         cancel = asyncio.Event()
-        watcher = asyncio.create_task(self._watch_cancel(state.run_id, cancel))
+        stopping = asyncio.Event()
         stderr_task = asyncio.create_task(collect_lines(process.stderr, stderr_tail))
         reader = asyncio.create_task(self._consume(process, state))
-        cancel_wait = asyncio.create_task(cancel.wait())
-        shutdown_wait = asyncio.create_task(self._shutdown.wait())
-        stopping = asyncio.Event()
-        guard = asyncio.create_task(self._guard(state, stopping))
-        wait_stopping = asyncio.create_task(stopping.wait())
+        helpers = {
+            "watcher": asyncio.create_task(self._watch_cancel(state.run_id, cancel)),
+            "cancel": asyncio.create_task(cancel.wait()),
+            "shutdown": asyncio.create_task(self._shutdown.wait()),
+            "guard": asyncio.create_task(self._guard(state, stopping)),
+            "stopping": asyncio.create_task(stopping.wait()),
+        }
         provider: asyncio.Task[None] | None = None
         try:
             assert process.stdin is not None
             # Wejście zostaje otwarte: zamyka je dopiero wynik tury, po którym nic nie
-            # trwa w tle i nic nie czeka (``_po_wyniku``) — inaczej dopisek nie miałby którędy
+            # trwa w tle i nic nie czeka (``_after_result``) — inaczej dopisek nie miałby którędy
             # dojść, a CLI nie zacząłby tury po zakończeniu pracy w tle.
             state.input_ = process.stdin
-            await self._write(state, digest + prompt)
+            await self._write(state, text)
             provider = asyncio.create_task(self._deliver_follow_ups(state))
             done, _ = await asyncio.wait(
-                {reader, cancel_wait, shutdown_wait, wait_stopping},
+                {reader, helpers["cancel"], helpers["shutdown"], helpers["stopping"]},
                 timeout=limit_s,
                 return_when=asyncio.FIRST_COMPLETED,
             )
             if reader not in done:
-                # Najpierw przerwanie tury (zapisana w sesji, wznawialna), dopiero potem sygnały.
-                await self._interrupt(process, state, reader)
-                reader.cancel()
-                with contextlib.suppress(asyncio.CancelledError, Exception):
-                    await reader
-                if cancel_wait in done:
-                    raise RunCancelled
-                if wait_stopping in done:
-                    raise RunStopped(state.end_reason)
-                raise RunInterrupted if shutdown_wait in done else RunTimedOut
+                await self._abort(
+                    process, state, reader, {name for name, task in helpers.items() if task in done}
+                )
             reader.result()
             returncode = await process.wait()
             await stderr_task
@@ -290,37 +208,49 @@ class CliExecution(RunSupervision):
             if state.result.get("is_error"):
                 state.result.setdefault("stderr", "\n".join(stderr_tail))
         finally:
-            watcher.cancel()
-            cancel_wait.cancel()
-            shutdown_wait.cancel()
-            guard.cancel()
-            wait_stopping.cancel()
-            state.closed_input = True
-            if provider is not None:
-                provider.cancel()
-                await asyncio.gather(provider, return_exceptions=True)
-            if process.returncode is None:
-                await terminate(process)
-            if not stderr_task.done():
-                stderr_task.cancel()
-            # `cancel()` samo niczego nie kończy — zaznacza tylko prośbę. Bez zebrania
-            # zadań wychodzimy z biegu, zanim `_watch_cancel` domknie swoją sesję bazy,
-            # i zostawiamy zadanie w trakcie wycofywania transakcji. W usłudze pętla
-            # działa dalej i zdąży je posprzątać; w testach pętla zamyka się zaraz po
-            # biegu i `asyncio.runners._cancel_all_tasks` potrafił na takim zadaniu
-            # stanąć na zawsze — cała bramka wydania wisiała wtedy do limitu czasu.
-            await asyncio.gather(
-                watcher,
-                cancel_wait,
-                shutdown_wait,
-                guard,
-                wait_stopping,
-                stderr_task,
-                return_exceptions=True,
-            )
-            if bridge is not None:
-                await bridge.close()
-            if join is not None:
-                join.close()
-            remove_tree(run_dir)
-            remove_tree(hooks)
+            await self._stop_helpers(process, state, [*helpers.values()], stderr_task, provider)
+
+    async def _abort(
+        self,
+        process: asyncio.subprocess.Process,
+        state: RunState,
+        reader: asyncio.Task[None],
+        reasons: set[str],
+    ) -> None:
+        """Kończy pracę przerwaną z zewnątrz i zgłasza powód wyjątkiem."""
+        # Najpierw przerwanie tury (zapisana w sesji, wznawialna), dopiero potem sygnały.
+        await self._interrupt(process, state, reader)
+        reader.cancel()
+        with contextlib.suppress(asyncio.CancelledError, Exception):
+            await reader
+        if "cancel" in reasons:
+            raise RunCancelled
+        if "stopping" in reasons:
+            raise RunStopped(state.end_reason)
+        raise RunInterrupted if "shutdown" in reasons else RunTimedOut
+
+    @staticmethod
+    async def _stop_helpers(
+        process: asyncio.subprocess.Process,
+        state: RunState,
+        helpers: list[asyncio.Task[Any]],
+        stderr_task: asyncio.Task[None],
+        provider: asyncio.Task[None] | None,
+    ) -> None:
+        for task in helpers:
+            task.cancel()
+        state.closed_input = True
+        if provider is not None:
+            provider.cancel()
+            await asyncio.gather(provider, return_exceptions=True)
+        if process.returncode is None:
+            await terminate(process)
+        if not stderr_task.done():
+            stderr_task.cancel()
+        # `cancel()` samo niczego nie kończy — zaznacza tylko prośbę. Bez zebrania
+        # zadań wychodzimy z biegu, zanim `_watch_cancel` domknie swoją sesję bazy,
+        # i zostawiamy zadanie w trakcie wycofywania transakcji. W usłudze pętla
+        # działa dalej i zdąży je posprzątać; w testach pętla zamyka się zaraz po
+        # biegu i `asyncio.runners._cancel_all_tasks` potrafił na takim zadaniu
+        # stanąć na zawsze — cała bramka wydania wisiała wtedy do limitu czasu.
+        await asyncio.gather(*helpers, stderr_task, return_exceptions=True)

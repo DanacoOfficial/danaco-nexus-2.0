@@ -216,3 +216,17 @@ AGENT_STATUS = {
 #: serwera narzędzi niesie drzewo dziedzin programów; ucięta na domyślnej granicy gubiła dziedziny
 #: z końca listy (model widział 8 z 15).
 MCP_DESCRIPTION_LIMIT = 16_000
+
+#: Wejście jako strumień wiadomości: pierwsza otwiera zadanie, kolejne to dopiski z czasu pracy
+#: (``engine.follow_ups``); echo mówi, kiedy agent je odebrał.
+STREAM_FLAGS = (
+    "-p",
+    "--input-format",
+    "stream-json",
+    "--replay-user-messages",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--include-partial-messages",
+    "--include-hook-events",
+)

@@ -69,3 +69,18 @@ class RunOptions:
     project_git: Path | None = None
     #: Konto próbne (gość) — ustalone raz na przebieg; steruje podpowiedzią systemową i serwerem MCP.
     guest: bool = False
+
+
+@dataclass
+class RunOutcome:
+    """Wynik jednego przebiegu: stan końcowy zapisywany w bazie i okoliczności jego rozliczenia."""
+
+    status: str = "done"
+    error: str = ""
+    end_reason: str = ""
+    #: Odmowa przed startem (np. bez piaskownicy): praca się nie odbyła, więc nie kosztuje nic.
+    denial: bool = False
+    #: Przebieg wraca do kolejki po restarcie procesu roboczego i wznawia sesję CLI.
+    resume: bool = False
+    #: Same polecenia „/”, na które odpowiada Nexus — CLI nie wystartowało.
+    without_cli: bool = False

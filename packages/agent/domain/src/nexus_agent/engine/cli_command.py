@@ -15,6 +15,7 @@ from nexus_agent.engine.cli_constants import (
     ALLOWED_TOOLS,
     CODE_BASH_DENY,
     DISALLOWED_TOOLS,
+    STREAM_FLAGS,
     WEB_TOOLS,
     WITHOUT_SETTINGS_FROM_FILE,
 )
@@ -34,6 +35,22 @@ from nexus_agent.sandbox import bwrap, network_proxy
 logger = logging.getLogger(__name__)
 
 
+def _profile_directories(settings: Settings, env: dict[str, str]) -> tuple[Path, Path, Path]:
+    """Profil CLI, katalog konfiguracji konta i katalog sesji tego konta (tworzony, jeśli brak).
+
+    Katalog konfiguracji konta leży w profilu (w środku pusty tmpfs); do zapisu wraca wyłącznie
+    katalog sesji tego konta (CLAUDE_CODE_PROJECT_DIR_NAME) — cudzych rozmów w nim nie ma.
+    """
+    profile = settings.claude_profile_dir.resolve()
+    config = Path(env.get("CLAUDE_CONFIG_DIR") or profile).resolve()
+    if not config.is_relative_to(profile):
+        # Katalog spoza profilu nie byłby przykryty tmpfs-em — wtedy zostaje sam profil.
+        config = profile
+    sessions = config / "projects" / (env.get("CLAUDE_CODE_PROJECT_DIR_NAME") or "nexus")
+    sessions.mkdir(parents=True, exist_ok=True)
+    return profile, config, sessions
+
+
 def cli_in_sandbox(
     settings: Settings,
     command: list[str],
@@ -51,20 +68,12 @@ def cli_in_sandbox(
     Potok (``pass_fds``) zamyka wywołujący po starcie procesu. Środowisko ``bwrap`` jest puste,
     bo proces ``bwrap`` jest w piaskownicy procesem 1 i jego ``/proc/1/environ`` da się odczytać.
     """
-    profile = settings.claude_profile_dir.resolve()
     if command and command[0] == settings.claude_bin:
         # Dowiązanie (np. /danaco/uslugi/claude/bin/claude-uslugi) prowadzi do katalogu wersji, a do
-        # piaskownicy wchodzi tylko ten katalog (katalog_cli) — w środku CLI startuje spod ścieżki
+        # piaskownicy wchodzi tylko ten katalog (cli_directory) — w środku CLI startuje spod ścieżki
         # docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
         command = [str(cli_path(settings)), *command[1:]]
-    # Katalog konfiguracji konta leży w profilu (w środku pusty tmpfs); do zapisu wraca wyłącznie
-    # katalog sesji tego konta (CLAUDE_CODE_PROJECT_DIR_NAME) — cudzych rozmów w nim nie ma.
-    config = Path(env.get("CLAUDE_CONFIG_DIR") or profile).resolve()
-    if not config.is_relative_to(profile):
-        # Katalog spoza profilu nie byłby przykryty tmpfs-em — wtedy zostaje sam profil.
-        config = profile
-    sessions = config / "projects" / (env.get("CLAUDE_CODE_PROJECT_DIR_NAME") or "nexus")
-    sessions.mkdir(parents=True, exist_ok=True)
+    profile, config, sessions = _profile_directories(settings, env)
     environment_inside, pipe = pipe_token(filter_cli_environment(env))
     # Ścieżka względna wskazywałaby w piaskownicy katalog projektu klienta, a nie tmpfs profilu.
     environment_inside["CLAUDE_CONFIG_DIR"] = str(config)
@@ -113,10 +122,25 @@ def cli_directory(settings: Settings) -> Path:
 
 def node_bin(settings: Settings) -> str:
     """Node uruchamiający przelotkę MCP w piaskownicy (obok binarki CLI albo z PATH)."""
-    obok = Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve().parent / "node"
-    if obok.exists():
-        return str(obok)
+    beside = Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve().parent / "node"
+    if beside.exists():
+        return str(beside)
     return shutil.which("node") or "node"
+
+
+def _tool_rules(settings: Settings, options: RunOptions) -> tuple[list[str], list[str], list[str]]:
+    """Narzędzia sesji oraz listy ``--allowed-tools`` i ``--disallowed-tools``."""
+    tools = session_tools(settings, options)
+    allowed = [*ALLOWED_TOOLS, *(tool for tool in tools if tool in ("Agent", "Workflow", *WEB_TOOLS))]
+    enabled = set(tools) | (AGENT_TOOLS if "Agent" in tools else set())
+    disallowed = [tool for tool in DISALLOWED_TOOLS if tool not in enabled]
+    if "Agent" in tools:
+        disallowed += AGENT_DENY
+    if "Bash" in tools:
+        # Polecenia Bash zatwierdza hook zgody z ustawień profilu kod (cli_profiles/hooks);
+        # reguły niżej to pas bezpieczeństwa — granicą jest piaskownica Nexusa.
+        disallowed += CODE_BASH_DENY
+    return tools, allowed, disallowed
 
 
 def build_command(
@@ -130,40 +154,20 @@ def build_command(
 ) -> list[str]:
     """Polecenie ``claude -p`` (treść zadania przekazywana na stdin).
 
-    Wszystko, co wiąże agenta, idzie mechanizmami CLI: instrukcja i fragment trybu w plikach
-    (``--system-prompt-file`` z granicą cache, ``--append-system-prompt-file``), dopisek dla
-    podagentów, plik ``--settings`` profilu (``cli_profiles``), definicje podagentów w pliku,
-    jawny tryb uprawnień i effort. Instrukcja jest budowana przy każdym żądaniu
-    (``--system-prompt-snapshot off``), więc wznowiona rozmowa dostaje bieżącą treść. Pliki
-    przebiegu zapisuje ``przygotuj_pliki`` (bez ``pliki`` — tutaj, obok ``mcp_config_path``).
+    Wszystko, co wiąże agenta, idzie mechanizmami CLI: instrukcja i fragment trybu w plikach,
+    plik ``--settings`` profilu (``cli_profiles``), definicje podagentów, jawny tryb uprawnień
+    i effort. Instrukcja jest budowana przy każdym żądaniu (``--system-prompt-snapshot off``),
+    więc wznowiona rozmowa dostaje bieżącą treść. Brakujące pliki przebiegu zapisuje
+    ``prepare_files`` obok ``mcp_config_path``.
     """
     options = options or RunOptions(voice=voice)
     if files is None:
         files = prepare_files(settings, options, mcp_config_path.parent)
-    tools = session_tools(settings, options)
+    tools, allowed, disallowed = _tool_rules(settings, options)
     code = "Bash" in tools
-    allowed = [*ALLOWED_TOOLS, *(tool for tool in tools if tool in ("Agent", "Workflow", *WEB_TOOLS))]
-    enabled = set(tools) | (AGENT_TOOLS if "Agent" in tools else set())
-    disallowed = [tool for tool in DISALLOWED_TOOLS if tool not in enabled]
-    if "Agent" in tools:
-        disallowed += AGENT_DENY
-    if code:
-        # Polecenia Bash zatwierdza hook zgody z ustawień profilu kod (cli_profiles/hooks);
-        # reguły niżej to pas bezpieczeństwa — granicą jest piaskownica Nexusa.
-        disallowed += CODE_BASH_DENY
     command = [
         settings.claude_bin,
-        "-p",
-        # Wejście jako strumień wiadomości: pierwsza otwiera zadanie, kolejne to dopiski
-        # z czasu pracy (``nexus.dopiski``); echo mówi, kiedy agent je odebrał.
-        "--input-format",
-        "stream-json",
-        "--replay-user-messages",
-        "--output-format",
-        "stream-json",
-        "--verbose",
-        "--include-partial-messages",
-        "--include-hook-events",
+        *STREAM_FLAGS,
         "--model",
         settings.claude_model,
         "--system-prompt-file",
@@ -191,6 +195,14 @@ def build_command(
         "--permission-prompts",
         "none",
     ]
+    command += _optional_flags(settings, options, files)
+    command += ["--resume", session_id] if resume else ["--session-id", session_id]
+    return command
+
+
+def _optional_flags(settings: Settings, options: RunOptions, files: RunFiles) -> list[str]:
+    """Flagi zależne od konfiguracji i trybu: dopisek trybu, podagenci, model zapasowy, effort, limit tur."""
+    command: list[str] = []
     if files.mode.is_file():
         command += ["--append-system-prompt-file", str(files.mode)]
     if settings.claude_subagents:
@@ -204,5 +216,4 @@ def build_command(
         command += ["--effort", effort]
     if settings.claude_max_turns > 0:
         command += ["--max-turns", str(settings.claude_max_turns)]
-    command += ["--resume", session_id] if resume else ["--session-id", session_id]
     return command
