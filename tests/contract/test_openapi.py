@@ -1,0 +1,28 @@
+"""`openapi/openapi.json` jest aktualnym opisem tras usługi, generowanym z kodu."""
+
+import json
+from dataclasses import replace
+from pathlib import Path
+
+from nexus_chat.openapi import build_document, render
+from support.runtime_factory import answering_runtime
+
+DOCUMENT = Path(__file__).resolve().parents[2] / "openapi" / "openapi.json"
+
+
+def test_file_matches_document_generated_from_code() -> None:
+    """Wersja dokumentu to wersja zastępcza generatora (`tools/generate-openapi.py`)."""
+    runtime = answering_runtime()
+    runtime.settings = replace(runtime.settings, version="0.0.0")
+    assert DOCUMENT.read_text(encoding="utf-8") == render(build_document(runtime))
+
+
+def test_document_is_openapi_3_1_with_health_and_metrics_routes() -> None:
+    document = json.loads(DOCUMENT.read_text(encoding="utf-8"))
+    assert document["openapi"].startswith("3.1")
+    assert {"/health/live", "/health/ready", "/metrics"} <= set(document["paths"])
+
+
+def test_document_describes_problem_schema() -> None:
+    document = json.loads(DOCUMENT.read_text(encoding="utf-8"))
+    assert document["components"]["schemas"]["Problem"]["title"] == "Problem"
