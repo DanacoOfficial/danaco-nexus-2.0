@@ -166,7 +166,8 @@ nexus-billing/
 │   ├── subscriptions/               stany, Checkout, Portal klienta, zmiana planu, okres miesięczny i roczny, kupony
 │   ├── webhooks/                    przyjęcie, dziennik, przejęcie, ponawianie, obsługa typów
 │   ├── credits/ledger.py            księga i saldo
-│   ├── credits/rates.py             przelicznik żetonów i KOSZT_NARZEDZI, stawki stałe (szybka akcja)
+│   ├── credits/pricing.py           cennik modeli Anthropic, marża z konfiguracji, koszt z pól usage, kontrola i rozliczenie wywołań API (rozdz. 4.7)
+│   ├── credits/rates.py             KOSZT_NARZEDZI (programy serwera) i jednostki mediów (S17)
 │   ├── credits/reservations.py      rezerwacje kredytów, limity w toku (wiersz limit_reservations przez entitlements/reservations.py w tej samej transakcji), obciążenia, zwolnienia, wygaszanie
 │   ├── credits/run_caps.py          pułapy jednego zadania (z pulapy.py)
 │   ├── credits/top_ups.py           doładowania kwotami z cennik.json
@@ -279,7 +280,9 @@ Trasy uprawnień dla konta na tym samym porcie — `GET /api/billing/v1/entitlem
 | POST | `/api/billing/v1/internal/credit-reservations/{reservation_id}/capture` | j.w. | j.w. | obciążenie za segment/narzędzie (wielokrotne, idempotentne); `final: true` zamyka rezerwację |
 | POST | `/api/billing/v1/internal/credit-reservations/{reservation_id}/release` | j.w. | j.w. | zwolnienie reszty blokady; bez obciążeń → `released`, z obciążeniami → `closed` |
 | GET | `/api/billing/v1/internal/credit-balances/{sub}` | j.w. | warstwa 3 | `{billing_account, balance, reserved, available, usage_share, period_end}` |
-| GET | `/api/billing/v1/internal/credit-rates` | j.w. | warstwa 3 (kosztorys, np. `?service=video`) | przelicznik żetonów, `KOSZT_NARZEDZI`, stawki stałe, `rates_version` |
+| POST | `/api/billing/v1/internal/credit-reservations/{reservation_id}/calls` | `nexus.billing.internal` | brama modelu `nexus-agent` | kontrola przed wywołaniem API: pokrycie wejścia i minimalnej odpowiedzi, `allowed_max_tokens`, blokada wywołania (rozdz. 4.7) |
+| POST | `/api/billing/v1/internal/credit-reservations/{reservation_id}/calls/{call_id}/settle` | `nexus.billing.internal` | brama modelu `nexus-agent` | rozliczenie wywołania z pól `usage` (także przerwanego, z błędem, odrzuconego) |
+| GET | `/api/billing/v1/internal/credit-rates` | `nexus.billing.internal` | warstwa 3 (kosztorys, np. `?service=video`) | cennik modeli (`pricing_version`), `KOSZT_NARZEDZI`, stawki jednostek, `rates_version`; bez mnożnika marży |
 | GET | `/api/billing/v1/entitlements/{sub}` | `nexus.billing.internal` | `nexus-identity` (oświadczenia), wszystkie składniki z backendem | migawka uprawnień: `plan`, `active`, `tier`, `org_id`, `state`, `services`, `limits`, `version` (semantyka część U rozdz. 2.6; pola wymagane przez `architektura-tozsamosc.md` rozdz. A.4.8) |
 | POST | `/api/billing/v1/internal/entitlements/lookups` | j.w. | `nexus-identity`, `nexus-platform/migracje` | migawki do 500 kont w jednym żądaniu `{subs: [sub]}` → `{items: [migawka], not_found: [sub]}` |
 | PUT, DELETE | `/api/billing/v1/internal/entitlements/{sub}/overrides/{feature}` | `nexus.billing.internal` | panel operatora (`nexus-platform-service`), polecenie `nexus-billing-cli` (`nexus-billing-service`) | nadpisania (część U rozdz. 2.6.2) |
@@ -367,9 +370,10 @@ Kwoty w jednostkach najmniejszych (`bigint`, kolumny `*_minor`) z `currency`, cz
 | `subscriptions` | `id`, `account_sub`, `source` (`stripe`/`operator`), `stripe_subscription_id`, `plan_code`, `period` (`month`/`year`), `status` (`none`, `active`, `past_due`, `canceled`, `incomplete`), `current_period_start`, `current_period_end`, `cancel_at_period_end`, `coupon_code`, `consents jsonb` (regulamin, zgoda na natychmiastowe świadczenie), `last_event_at`, `created_at`, `updated_at` | PK `id`; UNIQUE `account_sub`; UNIQUE `stripe_subscription_id` (gdy nie NULL); FK `plan_code` → `plans.code`; CHECK `source='operator' OR stripe_subscription_id IS NOT NULL OR status='none'` | `platnosci_subskrypcje` |
 | `subscription_items` | `stripe_item_id`, `subscription_id`, `stripe_price_id`, `kind` (`plan`), `quantity` | PK `stripe_item_id`; FK `subscription_id` → `subscriptions.id` ON DELETE CASCADE | nowe (dziś liczone z ładunku) |
 | `credit_balances` | `billing_account_sub`, `balance`, `granted`, `used`, `updated_at` | PK `billing_account_sub`; CHECK `balance >= 0` | `platnosci_kredyty` |
-| `credit_ledger` | `id`, `billing_account_sub`, `actor_sub` (konto wykonujące pracę; równe `billing_account_sub`), `delta`, `balance_after`, `reason` (`opening_balance`, `plan`, `renewal`, `test_account`, `top_up`, `charge`, `correction`), `description`, `service`, `ref_type` (`run`, `task`, `tool`, `quick_action`, `stripe`, `migration`), `ref_id`, `reservation_id`, `idempotency_key`, `stripe_object_id`, `unpaid` (część kosztu ponad saldo), `details jsonb` (m.in. `rates_version`), `created_at` | PK `id`; UNIQUE `idempotency_key` (gdy nie NULL); UNIQUE `stripe_object_id` (gdy nie NULL); idx `(billing_account_sub, created_at desc)`; FK `reservation_id` → `credit_reservations.id` | `platnosci_kredyty_ruchy` (po migracji: wpis `opening_balance`) |
+| `credit_ledger` | `id`, `billing_account_sub`, `actor_sub` (konto wykonujące pracę; równe `billing_account_sub`), `delta`, `balance_after`, `reason` (`opening_balance`, `plan`, `renewal`, `test_account`, `top_up`, `charge`, `correction`), `description`, `service`, `ref_type` (`run`, `task`, `tool`, `quick_action`, `stripe`, `migration`), `ref_id`, `reservation_id`, `idempotency_key`, `stripe_object_id`, `details jsonb` (m.in. `api_cost`, `pricing_version`, `rates_version`, `model`, `usage`, `request_id`), `created_at` | PK `id`; UNIQUE `idempotency_key` (gdy nie NULL); UNIQUE `stripe_object_id` (gdy nie NULL); idx `(billing_account_sub, created_at desc)`; FK `reservation_id` → `credit_reservations.id` | `platnosci_kredyty_ruchy` (po migracji: wpis `opening_balance`) |
 | `credit_ledger_history` | `id`, `billing_account_sub`, `delta`, `balance_after`, `reason`, `description`, `ref_id`, `stripe_key`, `source` (`nexus-ai`), `source_id`, `created_at` | PK `id`; UNIQUE `(source, source_id)`; UNIQUE `stripe_key` (gdy nie NULL); tylko odczyt (rola aplikacji bez `UPDATE`/`DELETE`) | `platnosci_kredyty_ruchy` (kontrakt `migracja`) |
 | `credit_reservations` | `id`, `billing_account_sub`, `actor_sub`, `service`, `kind` (`run`, `task`, `tool`, `quick_action`), `ref_id`, `hold`, `pending_cost`, `charged`, `run_cap`, `limit_reservation_id`, `status` (`active`, `closed`, `released`, `expired`), `expires_at`, `created_at`, `closed_at` | PK `id`; UNIQUE `(service, kind, ref_id)`; idx częściowy `(billing_account_sub, kind) WHERE status='active'`; idx `(expires_at) WHERE status='active'`; FK `limit_reservation_id` → `limit_reservations.id` (część U) | nowe (dziś `_w_toku` w pamięci `runner.py`) |
+| `credit_calls` | `id`, `reservation_id`, `billing_account_sub`, `actor_sub`, `model`, `anthropic_request_id` (nullable), `input_tokens_counted`, `allowed_max_tokens`, `hold`, `status` (`active`, `completed`, `aborted`, `error`, `rejected`, `reconcile`), `usage jsonb`, `api_cost numeric`, `ledger_entry_id`, `created_at`, `settled_at` | PK `id`; FK `reservation_id` → `credit_reservations.id`; FK `ledger_entry_id` → `credit_ledger.id`; idx `(billing_account_sub) WHERE status IN ('active','reconcile')` | nowe (rozdz. 4.7) |
 | `credit_charged_tool_calls` | `reservation_id`, `tool_call_id`, `ledger_entry_id` | PK `(reservation_id, tool_call_id)` | nowe (naprawa audytu nr 40) |
 | `invoices` | `id`, `stripe_invoice_id`, `account_sub`, `kind`, `number`, `amount_total_minor`, `tax_minor`, `currency`, `status` (`draft`, `open`, `paid`, `void`, `uncollectible`), `hosted_url`, `ksef_number`, `ksef_status` (przy S3 = KSeF), `issued_at`, `paid_at`, `created_at` | PK `id`; UNIQUE `stripe_invoice_id`; idx `(account_sub, issued_at desc)` | `platnosci_faktury` (+ `kind`, `tax_minor`; adres PDF nie jest przechowywany) |
 | `credit_notes` | `id`, `stripe_credit_note_id`, `invoice_id`, `account_sub`, `number`, `amount_minor`, `tax_minor`, `refund_minor`, `currency`, `reason`, `status` (`issued`/`void`), `issued_at` | PK `id`; UNIQUE `stripe_credit_note_id`; FK `invoice_id` → `invoices.id`; idx `(account_sub, issued_at desc)` | nowe — noty korygujące i zwroty (`solutions/03-r03.md` rozdz. 9.1) |
@@ -496,9 +500,10 @@ Do zbudowania od nowa: rezerwacje kredytów, noty korygujące (`credit_notes`), 
 |---|---|
 | konto rozliczeniowe (`billing_account`) | konto, z którego schodzą kredyty: zawsze konto użytkownika (każde konto płaci za siebie, także w organizacji Business); wywołujący podaje `actor_sub` |
 | rezerwacja | blokada na pracę jednego zlecenia: przebiegu agenta (`run`), zadania w tle (`task`), wywołania narzędzia bez rozmowy (`tool`, moduły Obrazy/Tłumacz/Wycinanie) albo szybkiej akcji rozszerzenia (`quick_action`) |
-| `hold` | kwota zablokowana przy rezerwacji: dla `tool` — koszt narzędzia z `KOSZT_NARZEDZI` (min. 1); dla `quick_action` — stawka stała (dziś 2); dla `run`/`task` — `estimate` wywołującego, nie mniej niż próg 1 |
-| dostępne saldo | `balance − Σ max(hold − charged, pending_cost, 0)` po aktywnych rezerwacjach konta rozliczeniowego (obciążenia są księgowane od razu) |
-| obciążenie (`capture`) | wpis `charge` w księdze z kluczem idempotencji; koszt liczy `nexus-billing` z przelicznika |
+| `hold` | kwota zablokowana przy rezerwacji: dla `tool` uruchamianego jako program serwera — koszt z `KOSZT_NARZEDZI` (min. 1; do decyzji S17); dla `run`, `task` i `quick_action` — `estimate` wywołującego, nie mniej niż próg 1; blokada ta jest tylko pułapem pracy, a pokrycie każdego wywołania API sprawdza osobna blokada wywołania (`call`, rozdz. 4.7) |
+| wywołanie API (`call`) | jedno żądanie do API Anthropic (także wewnętrzne wywołanie Agent SDK, wywołanie podagenta i `ToolContext.complete`) przypisane do użytkownika, który uruchomił czynność; ma własną blokadę kosztu maksymalnego, rozliczenie z pól `usage` odpowiedzi i zapis w księdze (rozdz. 4.7) |
+| dostępne saldo | `balance − Σ max(hold − charged, pending_cost, 0)` po aktywnych rezerwacjach konta rozliczeniowego `− Σ` blokady aktywnych wywołań API (`call`) tego konta (obciążenia są księgowane od razu) |
+| obciążenie (`capture`) | wpis `charge` w księdze z kluczem idempotencji; koszt wywołań modelu liczy `nexus-billing` z pól `usage` odpowiedzi, cennika modelu i mnożnika marży (rozdz. 4.7), koszt programów serwera i jednostek mediów — z przelicznika `credits/rates.py` |
 
 ### 4.2 Przebieg
 
@@ -514,12 +519,14 @@ POST /api/billing/v1/internal/credit-reservations/{id}/heartbeat ──▶ pendi
   {usage_cumulative, tools_since_last_capture}      ◀── {action: continue|stop, reason: credits|run_cap, available}
 koniec segmentu / narzędzia:
 POST /api/billing/v1/internal/credit-reservations/{id}/capture ────▶ koszt z przelicznika, wpis charge (Idempotency-Key)
-  {usage, tools, tool_call_ids, final: false}       ◀── 201 {ledger_entry_id, charged, unpaid, balance_after}
+  {usage, tools, tool_call_ids, final: false}       ◀── 201 {ledger_entry_id, charged, balance_after}
 koniec pracy:
 POST …/{id}/capture z final: true  albo  POST …/{id}/release ──▶ status closed, zwolnienie reszty hold
 praca nie ruszyła (odmowa piaskownicy, przebieg bez CLI):
 POST /api/billing/v1/internal/credit-reservations/{id}/release ────▶ status released, 0 obciążeń
 ```
+
+Przed każdym wywołaniem API w ramach rezerwacji obowiązuje dodatkowo kontrola wywołania (`calls`, `settle`) z rozdz. 4.7: pokrycie wejścia i minimalnej odpowiedzi, ograniczenie `max_tokens`, rozliczenie z `usage`. Sygnał `heartbeat` zostaje dla pracy niebędącej wywołaniem modelu (programy serwera, jednostki mediów) i dla pułapu `run_cap`.
 
 ### 4.3 Treść żądań i odpowiedzi
 
@@ -567,7 +574,7 @@ Dla `kind=tool`: `"tool": "upscale_image"` (hold = `KOSZT_NARZEDZI["upscale_imag
 
 ```json
 {
-  "usage": {"input_tokens": 9205, "cache_read_input_tokens": 3000, "output_tokens": 900},
+  "usage": {"input_tokens": 9205, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 3000, "output_tokens": 900, "server_tool_use": {"web_search_requests": 0}},
   "tools": ["web_search", "upscale_image"],
   "tool_call_ids": ["tc-1", "tc-2"],
   "rate_code": null,
@@ -576,7 +583,7 @@ Dla `kind=tool`: `"tool": "upscale_image"` (hold = `KOSZT_NARZEDZI["upscale_imag
 }
 ```
 
-Usługi mediów (`nexus-audio`, `nexus-video`, `nexus-studio`) podają w `capture` i `heartbeat` także `units` (`audio_s`, `chars`, `machine_s`), wyceniane stawkami z `GET /api/billing/v1/internal/credit-rates` (`solutions/03-r03.md` rozdz. 8.3). Odpowiedź `201`: `{"ledger_entry_id", "charged", "unpaid", "balance_after", "reservation_status"}`. Każdy `tool_call_id` jest rozliczany tylko raz w obrębie rezerwacji (PK `credit_charged_tool_calls (reservation_id, tool_call_id)`) — naprawa audytu nr 40 „po wznowieniu koszt narzędzi naliczany ponownie”.
+Usługi mediów (`nexus-audio`, `nexus-video`, `nexus-studio`) podają w `capture` i `heartbeat` także `units` (`audio_s`, `chars`, `machine_s`), wyceniane stawkami z `GET /api/billing/v1/internal/credit-rates` (`solutions/03-r03.md` rozdz. 8.3). Odpowiedź `201`: `{"ledger_entry_id", "charged", "balance_after", "reservation_status"}`. Każdy `tool_call_id` jest rozliczany tylko raz w obrębie rezerwacji (PK `credit_charged_tool_calls (reservation_id, tool_call_id)`) — naprawa audytu nr 40 „po wznowieniu koszt narzędzi naliczany ponownie”.
 
 `POST …/{id}/heartbeat`: `{"usage_cumulative": {…}, "tools_since_last_capture": ["…"]}` → `{"action": "continue"|"stop", "reason": null|"credits"|"run_cap", "available": 812, "expires_at": "…"}`. `stop` z `credits`, gdy `balance − Σ pending/hold innych rezerwacji − pending_cost tej < 0` (dzisiejsza reguła strażnika `runner.py:2061-2064`); z `run_cap`, gdy `charged + pending_cost > run_cap > 0`.
 
@@ -602,6 +609,7 @@ Błędy (typy z katalogu `architektura-nexus.md` zał. A.2):
 | utworzenie rezerwacji | `(service, kind, ref_id)` UNIQUE + `Idempotency-Key` | ta sama treść → ta sama odpowiedź, `Idempotent-Replayed: true`; inna treść → `422 klucz-idempotencji-uzyty` |
 | obciążenie | `credit_ledger.idempotency_key` UNIQUE | ta sama odpowiedź, `Idempotent-Replayed: true`, saldo bez zmian |
 | obciążenie narzędzia | `(reservation_id, tool_call_id)` PK | wywołanie narzędzia już rozliczone pomijane w koszcie nowego obciążenia |
+| kontrola i rozliczenie wywołania API | `<call_id>` (UUIDv5 z `<reservation_id>:<anthropic_request_ref>`), klucz `<call_id>:settle` | ta sama odpowiedź z `Idempotent-Replayed: true`; wywołanie rozliczane jeden raz |
 | zwolnienie, `capture` z `final` | stan rezerwacji | `closed`/`released` → `200` z tym samym stanem |
 | obciążenie po wygaśnięciu | — | przyjmowane (praca wykonana musi być rozliczona); rezerwacja `expired` przechodzi w `closed` |
 | przydział ze Stripe | `credit_ledger.stripe_object_id` UNIQUE | jak dziś `klucz_stripe` |
@@ -611,10 +619,10 @@ Błędy (typy z katalogu `architektura-nexus.md` zał. A.2):
 1. Rezerwacja, sygnał, obciążenie i zwolnienie wykonują się w jednej transakcji z `SELECT … FOR UPDATE` na `credit_balances` konta rozliczeniowego (wiersz założony wcześniej `INSERT … ON CONFLICT DO NOTHING`).
 2. Plan nie ogranicza liczby rezerwacji w toku (zał. A.14); jedynym ograniczeniem jest saldo kredytów okresu. Wywołujący nie zakłada osobnej rezerwacji limitu dla przebiegów.
 3. Brak kredytów → `402 brak-kredytow` z `upgrade_url` (propozycja wyższego planu) i `top_up_url`; plan bez AI → `402 wymagany-premium` (`reason=plan_without_ai`). Odpowiada to rozróżnieniu `credits_exhausted` / `premium_required` z `architektura-agent-nexus.md` D8.
-4. Saldo nie schodzi poniżej zera: obciążenie większe niż saldo księguje tyle, ile zostało, a nadwyżkę zapisuje w `unpaid` (dziś przycinane bez śladu, `kredyty.py:247`); metryka `nexus_billing_charge_unpaid_credits_total`.
+4. Saldo nigdy nie schodzi poniżej zera, a stanu „nieopłacone” nie ma: kolumny `unpaid` i zapisu o nadwyżce nie ma w modelu. Nadwyżce zapobiega kontrola przed wywołaniem z blokadą kosztu maksymalnego (rozdz. 4.7), nie przycinanie po fakcie. Gdyby mimo to koszt z `usage` przekroczył blokadę (błąd szacowania), księga księguje tyle, ile zostało na koncie, a zdarzenie jest błędem krytycznym: metryka `nexus_billing_charge_capped_total` (licznik zdarzeń, bez kwot na koncie użytkownika) i alert operatora; Danaco nie dopłaca za użytkownika i nie zapisuje długu.
 5. Rezerwacja bez sygnału i obciążenia przez 15 min → pętla w `danaco-nexus-billing-webhooks` ustawia `expired` i zwalnia `hold` (zabezpieczenie po awarii wywołującego). Przebieg dłuższy wysyła sygnał co 60 s.
 6. Przydziału startowego nie ma: konto z planem z AI dostaje przydział `plan` na okres, a konto bez AI nie dostaje kredytów; okresu próbnego nie ma (zał. A.14); dzisiejszy `pierwszy_przydzial` nie przechodzi (`solutions/03-r03.md` rozdz. 7.3 pkt 7).
-7. Przelicznik (`credits/rates.py`): stawki `1K_INPUT`=1, `1K_OUTPUT`=5, `MINIMUM`=1, `KOSZT_NARZEDZI` (14 pozycji), `quick_action`=2, `remove_background`/Wycinanie przez `run_program` — 1 do decyzji właściciela (audyt 06, S6); zmiana stawek tylko w repozytorium `nexus-billing` (wersja przelicznika w `details.rates_version` każdego obciążenia, `GET /api/billing/v1/internal/credit-rates`).
+7. Koszt wywołań modelu: cennik modelu użytego w wywołaniu (`credits/pricing.py`, plik `config/catalog/anthropic_prices.json`: wejście, wyjście, zapis i odczyt pamięci podręcznej, wyszukiwanie w sieci — wartości z cennika Anthropic, wersjonowane) × pola `usage` odpowiedzi × mnożnik marży z konfiguracji (rozdz. 4.7); stawki `1K_INPUT`, `1K_OUTPUT`, `MINIMUM` i stała `quick_action`=2 nie przechodzą. Pozycje niebędące kosztem Anthropic (`KOSZT_NARZEDZI` dla programów serwera, jednostki mediów `units`) zostają w `credits/rates.py` do decyzji S17; zmiana cen i stawek tylko w repozytorium `nexus-billing` (wersje w `details.pricing_version` i `details.rates_version` każdego obciążenia, `GET /api/billing/v1/internal/credit-rates`).
 8. Brak odpowiedzi `nexus-billing`: rezerwacja — wywołujący odmawia pracy (`503 usluga-niedostepna` do klienta); obciążenie — wywołujący ponawia z tym samym kluczem z własnej skrzynki nadawczej (`architektura-agent-nexus.md` rozdz. 7.6).
 9. `identity.account.deleted` → nowe rezerwacje konta (jako `actor_sub` i jako konto rozliczeniowe) `401 konto-nieaktywne`; aktywne rezerwacje przyjmują obciążenia za pracę już wykonaną (`capture` dalej działa) i są zamykane po ostatnim obciążeniu (identity zatrzymuje przebiegi `nexus-agent` i `nexus-agents` synchronicznie przez `stop-runs` przed blokadą konta — audyt nr 8). Po kopercie `identity.account.deleted` pozostałe rezerwacje mają stan `released`, a `capture` na nich → `404 nie-znaleziono` (praca po usunięciu konta nie jest rozliczana).
 
@@ -625,7 +633,7 @@ Błędy (typy z katalogu `architektura-nexus.md` zał. A.2):
 | K1 | rezerwacja `run` konta Free | `402 wymagany-premium`, 0 wierszy w `credit_reservations` i `limit_reservations` | Free bez AI |
 | K2 | zadanie `kind=tool` (`change_background`) od rezerwacji do `capture` z `final: true` | w księdze dokładnie jeden wpis `charge` = 6, `ref_type=tool`, `ref_id` = numer zadania | audyt 06 WYSOKI nr 57 (T5: brak ruchu w księdze) |
 | K3 | trzy równoległe rezerwacje `tool` jednego konta | `201`, `201`, `429 zbyt-wiele-zadan` (`kind=tool`, `limit=2`) | audyt 06 WYSOKI nr 57 (T5: 202/202/202) |
-| K4 | saldo 3, dwie równoległe rezerwacje `quick_action` (hold 2) | `201` i `402 brak-kredytow`; po `capture final` pierwszej saldo 1 | audyt 06 ŚREDNI nr 59 (T7: 200/200, obciążenie 1) |
+| K4 | saldo pokrywa jedno wywołanie modelu szybkiej akcji (blokada z kontroli wywołania), dwie równoległe wywołania | jedno `201`, drugie `402 brak-kredytow`; po rozliczeniu pierwszego saldo = saldo początkowe − koszt z `usage` × marża | audyt 06 ŚREDNI nr 59 (T7: 200/200, obciążenie 1) |
 | K5 | trzy równoległe `quick_action` przy dużym saldzie | `201`, `201`, `429 zbyt-wiele-zadan` | audyt 06 ŚREDNI nr 59 |
 | K6 | 50 równoległych pierwszych rezerwacji świeżego konta Premium | 0 błędów 500, jeden wiersz `credit_balances`, brak przydziału `start` | audyt 06 obserwacja `IntegrityError` |
 | K7 | przebieg wznowiony 2 razy: obciążenia segmentów z powtórzonymi `tool_call_ids` | każde wywołanie narzędzia w kosztach dokładnie raz | audyt 06 ŚREDNI nr 40 |
@@ -634,10 +642,41 @@ Błędy (typy z katalogu `architektura-nexus.md` zał. A.2):
 | K10 | dwa przebiegi tego samego konta naraz przy saldzie na jeden | drugi dostaje `402 brak-kredytow` z `upgrade_url`; brak odmowy z powodu liczby przebiegów | saldo |
 | K11 | sygnał przy `charged + pending_cost > run_cap` | `stop`, `reason=run_cap` | pułapy D12 |
 | K12 | `identity.account.deleted` w trakcie przebiegu: nowa rezerwacja, potem `capture final` trwającej | `401 konto-nieaktywne`; `capture` przyjęte (jeden wpis `charge`); po usunięciu danych konta (etap 2) kolejne `capture` → `404` | usuwanie konta |
+| K13 | kontrola wywołania przy saldzie za niskim na samo wejście i minimalną odpowiedź (`count_tokens` wykonane, atrapa API Anthropic liczy żądania `messages`) | `402 brak-kredytow`, 0 żądań `messages` w atrapie, 0 wpisów `charge`, czynność zatrzymana z komunikatem o braku kredytów | wymaganie rozliczeń pkt 4 |
+| K14 | kontrola wywołania przy saldzie pokrywającym wejście: odpowiedź zużywa całe dozwolone `max_tokens` (także z myśleniem i wyszukiwaniem w sieci do limitu `max_uses`) | `max_tokens` wysłane do API ≤ dozwolone z salda; koszt z `usage` × marża ≤ saldo przed wywołaniem; saldo po ≥ 0; test własności (Hypothesis) na losowych saldach, cennikach i `usage` | pkt 4, 5 |
+| K15 | wywołanie przerwane w trakcie strumienia (połączenie zerwane po N żetonach wyjścia; anulowanie przez użytkownika) | wpis `charge` za żetony wejścia i wyjścia odczytane do chwili przerwania, `settle` ze statusem `aborted`, blokada zwolniona; stan wątpliwy do uzgodnienia z raportem Anthropic oznaczony w `details` | pkt 3 |
+| K16 | wywołanie zakończone błędem lub odrzucone (429, 529, 4xx, `stop_reason=refusal` z `usage`) | naliczone dokładnie to, co wynika z `usage` odpowiedzi (0, gdy odpowiedź jej nie zawiera); `settle` ze statusem `error` albo `rejected`; blokada zwolniona | pkt 3 |
+| K17 | zestaw wywołań wielu użytkowników z zapisem pól `usage` (wejście, wyjście, zapis i odczyt pamięci podręcznej, `server_tool_use`) na różnych modelach | Σ naliczeń użytkowników ÷ marża = Σ kosztu z `usage` i cennika modeli (tolerancja: zaokrąglenie do najmniejszej jednostki salda × liczba wpisów); `details.api_cost` sumuje się dokładnie do kosztu z `usage` | pkt 6 |
+| K18 | wywołania wewnętrzne i podagenci (żądania z procesu Agent SDK, w tym modelu krótkiego i podagenta, równolegle z żądaniem głównym) dwóch użytkowników | każde wywołanie przypisane do użytkownika, który uruchomił czynność (`actor_sub`, `reservation_id`); żądanie bez ważnego tokenu przebiegu odrzucone przed wysłaniem do API; zużycie jednego użytkownika nie zmienia salda drugiego | pkt 1 |
+| K19 | zmiana mnożnika `NEXUS_BILLING_MARGIN` w konfiguracji; start bez wartości | naliczenie zmienia się proporcjonalnie bez zmiany kodu; brak wartości lub wartość ≤ 0 → usługa nie startuje, `/health/ready` 503 | pkt 2 |
+| K20 | 50 równoległych wywołań jednego konta przy saldzie na kilka | suma blokad ≤ saldo, część dostaje `402 brak-kredytow`, saldo po rozliczeniu ≥ 0, żaden wpis księgi nie przekracza salda sprzed niego | pkt 4, 5 |
 
-Te same przypadki K2–K5 usługi Premium powtarzają w swoich testach E2E (moduły Obrazy/Tłumacz/Wycinanie i szybka akcja) — kryteria ukończenia `agent-nexus.07` i zadań `kind=tool`; scenariusze są w `contracts/credits/` i w atrapie `nexus-billing-contract`.
+Przypadki K13–K20 uruchamia też atrapa API Anthropic w testach `nexus-agent` (brama modelu, `architektura-agent-nexus.md` rozdz. 4). Te same przypadki K2–K5 usługi Premium powtarzają w swoich testach E2E (moduły Obrazy/Tłumacz/Wycinanie i szybka akcja) — kryteria ukończenia `agent-nexus.07` i zadań `kind=tool`; scenariusze są w `contracts/credits/` i w atrapie `nexus-billing-contract`.
 
 ---
+
+### 4.7 Rozliczenie wywołań API Anthropic (jeden klucz, koszt z `usage`, brak salda ujemnego)
+
+Wiążące wymaganie właściciela (06.10.2026; `architektura-nexus.md` rozstrzygnięcie 27). Dotyczy każdego żądania do API Anthropic wykonanego w imieniu użytkownika, niezależnie od drogi: przebieg Agent SDK, wywołanie wewnętrzne SDK (np. model krótki, streszczanie kontekstu), podagent, `ToolContext.complete`.
+
+**Jedno konto, przypisanie do użytkownika.** Danaco ma jedno konto API Anthropic i jeden klucz (`architektura-agent-nexus.md` rozdz. 4). Przypisanie do użytkownika nie wynika z konta Anthropic, tylko z tokenu przebiegu, który brama modelu sprawdza przed każdym żądaniem: token wskazuje użytkownika, rezerwację i `billing_account`. Żądanie bez ważnego tokenu nie jest przekazywane do API. Każde wywołanie ma wiersz w `credit_calls` (rozdz. 2.5) powiązany z rezerwacją i wpisem księgi, z identyfikatorem żądania Anthropic (nagłówek odpowiedzi `request-id`) do uzgodnień.
+
+**Za co płaci użytkownik.** Za te same pozycje, które Anthropic nalicza Danaco: tokeny wejścia (prompt systemowy, historia, pliki, wyniki narzędzi), tokeny wyjścia (w tym myślenie), zapis i odczyt pamięci podręcznej (`cache_creation_input_tokens`, `cache_read_input_tokens`) i narzędzia po stronie Anthropic (`server_tool_use`, np. wyszukiwanie w sieci), według cennika modelu, którym wykonano wywołanie (pole `model` odpowiedzi).
+
+**Wzór.** `koszt_api = Σ pozycja × cena pozycji modelu` (cennik z `config/catalog/anthropic_prices.json`, wersja w `details.pricing_version`); `naliczenie = koszt_api × NEXUS_BILLING_MARGIN`, przeliczone na jednostkę salda (`NEXUS_BILLING_CREDITS_PER_USD`, S14) i zaokrąglone w górę do najmniejszej jednostki salda. Marża jest mnożnikiem z konfiguracji wydania, bez wartości domyślnej w kodzie; bez niej usługa nie startuje (K19). Dokładny `koszt_api` zapisuje się w `details.api_cost` (liczba dziesiętna), co pozwala sprawdzić, że suma naliczeń podzielona przez marżę odpowiada zużyciu z odpowiedzi API (K17).
+
+**Kontrola przed każdym wywołaniem (brama modelu, `credit-reservations/{id}/calls`).**
+
+1. Brama wylicza liczbę tokenów wejścia przez `POST /v1/messages/count_tokens` dla tego samego żądania (model, `system`, `messages`, `tools`) i wysyła do `nexus-billing`: `{model, input_tokens, requested_max_tokens, cache_write: bool, web_search_max_uses}`. Klucza Anthropic `nexus-billing` nie posiada (D21).
+2. `nexus-billing` liczy koszt wejścia (przy `cache_write=true` po stawce zapisu pamięci podręcznej, jako górne ograniczenie) i koszt minimalnej odpowiedzi (`NEXUS_BILLING_MIN_OUTPUT_TOKENS` w konfiguracji wydania) z marżą. Gdy dostępne saldo tego nie pokrywa: `402 brak-kredytow` z `reason=input_not_covered`; brama nie wysyła żądania do API, praca kończy się z `end_reason=credits`, a użytkownik widzi komunikat o braku kredytów z odnośnikiem do doładowania. Wywołanie nie kosztuje nic.
+3. Gdy pokrywa: odpowiedź `201 {call_id, allowed_max_tokens, allowed_web_search_uses, hold}`, gdzie `allowed_max_tokens = min(requested_max_tokens, ⌊(dostępne saldo − koszt wejścia) ÷ (cena żetonu wyjścia × marża)⌋)`; limit `max_uses` narzędzia wyszukiwania w sieci jest obniżany tak, aby suma kosztu wejścia, wyszukiwań i wyjścia mieściła się w saldzie. Brama zapisuje te wartości w żądaniu przed wysłaniem. Myślenie liczy się do `max_tokens`; gdy wybrany model przyjmuje budżet myślenia (`budget_tokens`), brama obniża go poniżej dozwolonego `max_tokens`, a gdy się nie da — traktuje saldo jako niewystarczające (pkt 2).
+4. `hold` = koszt wejścia + koszt `allowed_max_tokens` + koszt dozwolonych wyszukiwań, z marżą; zmniejsza dostępne saldo do chwili rozliczenia, więc równoległe wywołania jednego konta (podagenci) nie przekroczą salda razem (K20).
+
+**Rozliczenie (`credit-reservations/{id}/calls/{call_id}/settle`).** Brama po zakończeniu wywołania wysyła `{status: completed | aborted | error | rejected, usage, model, request_id}` z polami `usage` odpowiedzi (przy strumieniu: `message_start` i skumulowane `message_delta`). `nexus-billing` liczy naliczenie wzorem powyżej, księguje wpis `charge` z kluczem idempotencji `<call_id>:settle` i zwalnia resztę blokady. Naliczane jest wszystko, co Anthropic naliczył, także wywołania przerwane, zakończone błędem lub odrzucone: przy przerwanym strumieniu liczą się żetony wejścia i wyjścia odczytane do chwili przerwania, a gdy odpowiedź nie niesie `usage` (błąd przed przetworzeniem) — zero. Wywołanie, którego zużycia nie da się ustalić (zerwane połączenie bez zdarzeń końcowych), zostaje w stanie wymagającym uzgodnienia z dobowym raportem zużycia i kosztów Anthropic (S16); do tego czasu jego blokada nie jest zwalniana, a po wygaśnięciu (15 min) obciążenie obejmuje zużycie znane z kontroli (wejście) i odczytane z strumienia.
+
+**Saldo i brak długu.** Saldo nie schodzi poniżej zera (`CHECK balance >= 0`), nie istnieje stan „nieopłacone”, a Danaco nie pokrywa różnicy za użytkownika (reguła 4 w rozdz. 4.5). Kontrola przed wywołaniem sprawia, że dozwolony koszt maksymalny mieści się w saldzie. Limity wydatków `nexus-agent` (globalny, na aplikację, na użytkownika w USD) pozostają osobną barierą bezpieczeństwa platformy i nie zastępują salda: `max_budget_usd` przebiegu to mniejsza z wartości reszty limitów i dostępnego salda ÷ marża.
+
+**Pozycje spoza Anthropic.** Programy serwera (`KOSZT_NARZEDZI`) i jednostki mediów (`units`) nie są kosztem Anthropic; ich ceny zostają w `credits/rates.py` do decyzji S17.
 
 ## 5. Styk z Nexus Wallet
 
@@ -720,8 +759,8 @@ Rozliczenia są dziś częścią monolitu Nexus AI: Stripe przez REST bez biblio
 | Stripe przez REST (`httpx`) bez biblioteki `stripe` | kod działa produkcyjnie, atrapa protokołu w testach, pełna kontrola wersji API | oficjalna biblioteka — możliwa później przez inną implementację protokołu `KlientStripe` |
 | `cennik.json` w `nexus-billing/catalog` jako jedyne źródło cen; witryna bierze plik z artefaktu; liczby limitów jedynie w `tiers.yaml` (część U) i wstawiane do pliku dla witryny przy budowie; ceny Stripe weryfikowane przy starcie | każda liczba ma jedno miejsce zapisu; rozbieżność ze Stripe wykrywana maszynowo | ceny w zmiennych środowiska (`NEXUS_PLATNOSCI_KWOTY`) — dziś rozjechane z witryną; `cennik.json` w witrynie z bramką porównującą z katalogiem billing (dwa pliki z cenami) |
 | Kredyty z rezerwacją przed pracą i obciążeniem idempotentnym po pracy w `nexus-billing` | usuwa całą klasę błędów z audytu 06; usługi Premium nie liczą salda | obciążenie po fakcie bez rezerwacji (dzisiejszy stan — praca bez zapłaty przy wyścigu) |
-| Koszt liczy `nexus-billing` z raportu zużycia (żetony, narzędzia) | jeden przelicznik; zmiana stawek bez wydań usług | koszt liczony przez wywołującego |
-| Saldo nie schodzi poniżej zera, nadwyżka w `unpaid` | zachowuje dzisiejsze zachowanie dla użytkownika, daje miarę strat dla raportu marży | dług na koncie |
+| Koszt wywołań modelu liczy `nexus-billing` z pól `usage` odpowiedzi API, cennika modelu i mnożnika marży z konfiguracji (rozdz. 4.7) | użytkownik płaci za te same pozycje, które Anthropic nalicza Danaco; jedno miejsce cen; zmiana cen i marży bez wydań usług | stały przelicznik kredytów na żetony; koszt liczony przez wywołującego |
+| Kontrola przed każdym wywołaniem API (`count_tokens`, blokada kosztu maksymalnego, ograniczenie `max_tokens`); saldo nigdy poniżej zera, bez stanu „nieopłacone” | Danaco nie dopłaca za użytkownika; praca bez pokrycia nie rusza | przycinanie po fakcie z zapisem nadwyżki (`unpaid`); dług na koncie |
 | Ceny netto z VAT 23% doliczanym w Stripe (`tax_behavior=exclusive`), okres miesięczny albo roczny (11 × cena miesięczna), bez okresu próbnego (decyzja właściciela 04.10.2026) | jedna lista cen w `cennik.json`, dwie ceny Stripe na plan | okres próbny (odrzucony przez właściciela) |
 | Organizacje Business: członkostwo w `nexus-identity` (jedna organizacja na domenę), zaproszenia w `nexus-workspace`; każde konto ma własną subskrypcję Business, billing nie sprzedaje miejsc | rozdział tożsamości od pieniędzy; zgodne z ofertą (Business = plan jednej osoby) | plan grupowy z miejscami (wycofany 04.10.2026) |
 | Zdarzenia `billing.*` przez `event_outbox`; wiadomości wysyła notifier r07 | jedna droga powiadomień; zdarzenie nie ginie przy restarcie | wysyłka poczty z billing (dziś `powiadomienia.py`) |
@@ -762,7 +801,7 @@ Plan z rozdz. 3 (`plan-wykonawczy-platnosci.md` część P: 19 kroków, 62 osobo
 | D1 | Trasy klienta pod `/api/billing/v1/…` (port HTTP); kontrakty usług pod `/api/billing/v1/internal/…` na porcie wewnętrznym: kredyty `credit-reservations` (`capture`, `release`, `heartbeat`), uprawnienia w jednej przestrzeni `/api/billing/v1/internal/entitlements/*` (`/{sub}`, `POST /lookups`, `POST /{sub}/reservations`, `PUT /{sub}/usage/{metric}`, `POST /{sub}/usage/{metric}/increments`, `/{sub}/overrides/{feature}`) i `GET /api/billing/v1/entitlements/{sub}`; trasy operacyjne `/health/*` (port HTTP) i `/api/billing/v1/internal/queues*` | tak |
 | D2 | `cennik.json` przenosi się do `nexus-billing/config/catalog/`; witryna pobiera plik z artefaktu przypiętego w `components.lock.json`; treść ustala r14; liczby limitów tylko w `tiers.yaml` (część U) | tak |
 | D3 | Rezerwacja przed każdą pracą płatną (`run`, `task`, `tool`, `quick_action`); plan nie ogranicza liczby prac w toku (zał. A.14); koszt liczy billing | tak |
-| D4 | Obciążenie ponad saldo przycinane do zera, nadwyżka w `unpaid` | tak |
+| D4 | Saldo nigdy poniżej zera, bez stanu „nieopłacone” i bez zapisu nadwyżki; zapobiega temu kontrola przed wywołaniem (rozdz. 4.7), a nieprzewidziane przekroczenie to błąd krytyczny z alertem (decyzja właściciela 06.10.2026, zastępuje wcześniejszy zapis `unpaid`) | tak |
 | D5 | Wiadomości o płatnościach wysyła notifier r07 na podstawie `billing.*`; billing nie wysyła poczty | tak |
 | D6 | Jeden katalog zdarzeń `billing.*` (rozdz. 2.4.4, 12 typów, w tym `billing.credits.exhausted`, `billing.credits.topped_up`, `billing.invoice.paid`, `billing.credit_note.issued`, `billing.renewal.upcoming`, `billing.usage.changed`) w katalogu `architektura-nexus.md` zał. A.6; usługi Premium nie definiują własnych zdarzeń płatności | tak |
 | D7 | Organizacje Business: członkostwo w `nexus-identity` (jedna organizacja na zweryfikowaną domenę), zaproszenia w `nexus-workspace`; billing prowadzi tylko projekcję ról `org_roles`; miejsc i planu grupowego nie ma (decyzja właściciela 04.10.2026) | tak |
@@ -784,9 +823,12 @@ Plan z rozdz. 3 (`plan-wykonawczy-platnosci.md` część P: 19 kroków, 62 osobo
 | D23 | Bez okresu próbnego w żadnym planie (decyzja właściciela 04.10.2026); tabela `trial_usages` i przełącznik `NEXUS_BILLING_TRIAL_PER_CARD` nie powstają | tak |
 | D24 | Noty korygujące i zwroty w `credit_notes`, zdarzenie `billing.credit_note.issued`; trzy tryby VAT (`NEXUS_BILLING_TAX_MODE`: `exempt`, `inclusive_fixed`, `stripe_tax`) | tak |
 | D25 | `Stripe-Version` przypięty (`NEXUS_BILLING_STRIPE_API_VERSION`); uzupełnianie luk co 15 min z `GET /v1/events` (okno 72 h) i dobowe uzgadnianie subskrypcji ze Stripe | tak |
-| D26 | Koszt pracy liczony także z jednostek mediów `units` (`audio_s`, `chars`, `machine_s`) | tak |
+| D26 | Koszt pracy liczony z pól `usage` wywołań modelu (rozdz. 4.7) oraz z jednostek mediów `units` (`audio_s`, `chars`, `machine_s`) i programów serwera (stawki do decyzji S17) | tak |
 | D27 | Most przejściowy: od okna O1 do O3 monolit Nexus AI rozlicza pracę agenta i modułów przez `nexus-billing` (`nexus-billing-client`, przełącznik `NEXUS_KREDYTY_ZDALNE`), krok `platnosci.P19` | tak |
 | D28 | Przydziału startowego (`start`) nie ma; konto z planem z AI dostaje przydział `plan` na okres | tak |
+| D29 | Jedno konto i jeden klucz API Anthropic dla wszystkich użytkowników; każde wywołanie (także wewnętrzne i podagentów) przypisane przez token przebiegu do użytkownika, który uruchomił czynność (decyzja właściciela 06.10.2026) | tak |
+| D30 | Koszt = pola `usage` × cennik modelu wywołania × mnożnik marży z konfiguracji (`NEXUS_BILLING_MARGIN`, bez wartości domyślnej); płatne także wywołania przerwane, z błędem i odrzucone | tak |
+| D31 | Przed każdym wywołaniem: `count_tokens`, pokrycie wejścia i minimalnej odpowiedzi albo odmowa bez wysyłania, `max_tokens` ograniczone saldem (rozdz. 4.7) | tak |
 
 ### 8.2 Do decyzji właściciela
 
@@ -797,12 +839,16 @@ Plan z rozdz. 3 (`plan-wykonawczy-platnosci.md` część P: 19 kroków, 62 osobo
 | S3 | KSeF | (a) faktury B2B przez KSeF (moduł `invoices/ksef.py` z programem serwera z dziedziny `danaco`); (b) bez KSeF, jeśli spółka nie jest czynnym podatnikiem VAT | zależne od S2 |
 | S4 | Tryb live przed przełączeniem | **rozstrzygnięte 04.10.2026 (właściciel):** live od razu na środowisku testerów `test` (od `platnosci.P17`); przedsionek składnika zawsze testowy | (b) |
 | S5 | Rozliczenia w sklepach | **rozstrzygnięte 04.10.2026 (właściciel):** Google Play Billing i App Store (StoreKit 2) — sprzedaż komercyjna rusza w sklepach; zakup w przeglądarce (Stripe) zostaje dla witryny i testerów | (b) |
-| S6 | Cena Wycinania (`run_program` z SAM3) | dziś 1 kredyt (minimum) | wpis w `KOSZT_NARZEDZI` wg właściciela |
+| S6 | Cena Wycinania (`run_program` z SAM3) | dziś 1 kredyt (minimum) | wpis w `KOSZT_NARZEDZI` wg właściciela (dotyczy tylko programów serwera; zależne od S17) |
 | S7 | Okres przechowywania faktur i księgi po usunięciu konta | wg przepisów rachunkowych i r13 | NIEZNANE — do decyzji |
 | S8 | Konto właściciela instalacji (`ADMIN_OWNER`, plan `bez_limitu`) w Nexus Home | (a) zwykłe konto Nexus Home z subskrypcją `source='operator'`; (b) bez rozliczeń | (a) |
 | S9 | Kody planów (D22) | (a) nowe kody; (b) dotychczasowe `osobisty`, `pro`, `zespol`, `bez_limitu` | **rozstrzygnięte 04.10.2026:** kody z zał. A.14; bez mapowania (brak płacących klientów) |
 | S11 | Kumulacja kredytów z planu | (a) bez granicy (dziś); (b) saldo z przydziałów planu najwyżej 2 × `credits_per_period` | (b), granica konfigurowalna (S-r03-3) |
-| S12 | Stawki mediów `units.audio_s`, `units.chars`, `units.machine_s` | wartości z `solutions/03-r03.md` rozdz. 8.3 albo inne | wartości z rozdz. 8.3, korekta po 30 dniach raportu marży (S-r03-4) |
+| S12 | Stawki mediów `units.audio_s`, `units.chars`, `units.machine_s` | wartości z `solutions/03-r03.md` rozdz. 8.3 albo inne | wartości z rozdz. 8.3, korekta po 30 dniach raportu marży (S-r03-4); zależne od S17 |
+| S14 | Jednostka i kurs salda | (a) kredyt = stała wartość w USD (`NEXUS_BILLING_CREDITS_PER_USD`); (b) saldo w groszach (`amount_minor`, PLN) z kursem USD/PLN w konfiguracji | (a) z przeliczeniem przydziałów planów (`credits_per_period`) i doładowań na wartość pieniężną; wartość mnożnika marży i kursu ustala właściciel przed `platnosci.P07` |
+| S15 | Pokazywanie użytkownikowi kosztu pozycji | dziś liczby kredytów nie trafiają do klienta (zał. A.14); wymaganie „płaci za te same pozycje” sugeruje pokazanie kosztu wywołań | pokazać koszt pracy w historii (bez rozbicia na pozycje) albo rozbicie na pozycje; decyzja r14 |
+| S16 | Uzgodnienie wywołań ze stanem niepewnym (połączenie zerwane bez `usage`) | (a) dobowe uzgodnienie z raportem zużycia i kosztów Anthropic (API administracyjne, osobny klucz administracyjny, sekret poza `nexus-billing`); (b) obciążenie z danych znanych bramie | (a); trasy i pola raportu potwierdzić w dokumentacji Anthropic przed wdrożeniem |
+| S17 | Ceny pozycji niebędących kosztem Anthropic (programy serwera `KOSZT_NARZEDZI`, jednostki mediów) | (a) zostają stawki stałe; (b) koszt zasobów Danaco × ta sama marża | (a) do czasu decyzji; wymaganie właściciela dotyczy pozycji naliczanych przez Anthropic |
 | S13 | Ustawienia odzyskiwania płatności w panelu Stripe | Smart Retries 4 próby w 14 dni + anulowanie / inne | jak w `solutions/03-r03.md` rozdz. 7.4 (S-r03-5) |
 
 ---
