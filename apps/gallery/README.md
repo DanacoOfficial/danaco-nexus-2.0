@@ -12,6 +12,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform` (bramka), właściciel.
 | `index.html` | strona przykładowa | krok `design.04` | tak |
 | `src/` | punkt wejścia (`main.ts`) i arkusz `main.css` | krok `design.04` | tak |
 | `tests/preset-tokens.spec.ts` | test Playwright: wartości `--nx-*` z klas presetu | krok `design.04` | tak |
+| `react.html`, `src/react-gallery.tsx`, `src/react-gallery.css` | strona komponentów `@nexus/design-react`: przyciski, pola, przełączniki, zakładki, tabela, okno, panel, powiadomienie | krok `design.06` | tak |
+| `tests/react-components.spec.ts` | test Playwright: główne działania komponentów, zero błędów konsoli, zrzuty 360 i 1280 px (jasny, ciemny) | krok `design.06` | tak |
 | `tests/screenshots.spec.ts` | zrzuty 360 i 1280 px (jasny, ciemny); działa po ustawieniu `SCREENSHOT_DIR` | krok `design.04` | tak |
 | `playwright.config.ts`, `vite.config.ts`, `tsconfig.json`, `package.json` | konfiguracja | krok `design.04` | tak |
 | `dist/` | wynik budowy Vite | `vite build` | nie |

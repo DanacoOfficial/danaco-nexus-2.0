@@ -1,0 +1,66 @@
+/* Porównanie przed i po: dwa obrazy i uchwyt będący suwakiem. */
+.nx-compare {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-side);
+  block-size: var(--nx-compare-height, calc(var(--nx-layout-panel-wide) / 2));
+  user-select: none;
+}
+
+.nx-compare__image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.nx-compare__badge {
+  position: absolute;
+  inset-block-start: var(--nx-space-3);
+}
+
+.nx-compare__badge[data-side="before"] {
+  inset-inline-start: var(--nx-space-3);
+}
+
+.nx-compare__badge[data-side="after"] {
+  inset-inline-end: var(--nx-space-3);
+}
+
+.nx-compare__handle {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--nx-control-md);
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.nx-compare__handle:focus-visible {
+  outline: var(--nx-border-width-focus) solid var(--nx-focus-ring);
+  outline-offset: calc(var(--nx-border-width-focus-offset) * -1);
+}
+
+.nx-compare__line {
+  position: absolute;
+  inset-block: 0;
+  inline-size: var(--nx-border-width-thick);
+  background: var(--nx-color-white);
+  box-shadow: var(--nx-elevation-raised);
+}
+
+.nx-compare__knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--nx-space-8);
+  block-size: var(--nx-space-8);
+  border-radius: var(--nx-radius-pill);
+  background: var(--nx-color-white);
+  color: var(--nx-color-brand-ink);
+  box-shadow: var(--nx-elevation-raised);
+}

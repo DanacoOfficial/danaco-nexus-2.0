@@ -1,0 +1,74 @@
+/* Region powiadomień: stały obszar aria-live w rogu ekranu. */
+.nx-toast-region {
+  position: fixed;
+  inset-block-end: var(--nx-space-4);
+  inset-inline-end: var(--nx-space-4);
+  z-index: var(--nx-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--nx-space-2);
+  pointer-events: none;
+}
+
+.nx-toast {
+  display: flex;
+  gap: var(--nx-space-3);
+  inline-size: min(var(--nx-layout-toast), calc(100vw - var(--nx-space-8)));
+  padding: var(--nx-space-4);
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-raised);
+  box-shadow: var(--nx-elevation-floating);
+  pointer-events: auto;
+  animation: nx-toast-in var(--nx-duration-moderate) var(--nx-easing-enter);
+}
+
+.nx-toast__icon {
+  display: grid;
+  flex: none;
+  color: var(--nx-muted);
+}
+
+.nx-toast[data-variant="success"] .nx-toast__icon {
+  color: var(--nx-success);
+}
+
+.nx-toast[data-variant="error"] .nx-toast__icon {
+  color: var(--nx-danger);
+}
+
+.nx-toast[data-variant="warning"] .nx-toast__icon {
+  color: var(--nx-warning);
+}
+
+.nx-toast[data-variant="info"] .nx-toast__icon,
+.nx-toast[data-variant="progress"] .nx-toast__icon {
+  color: var(--nx-info);
+}
+
+.nx-toast__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--nx-space-1);
+  min-inline-size: 0;
+}
+
+.nx-toast__title {
+  margin: 0;
+  color: var(--nx-fg);
+  font: var(--nx-text-style-label);
+}
+
+.nx-toast__description {
+  margin: 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-body-sm);
+}
+
+.nx-toast__actions {
+  display: flex;
+  gap: var(--nx-space-2);
+  margin-block-start: var(--nx-space-1);
+}

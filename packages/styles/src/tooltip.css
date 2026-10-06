@@ -1,0 +1,51 @@
+.nx-tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Dymek jest ciemny w obu motywach: wyjątek opisany w specyfikacji komponentu. */
+.nx-tooltip {
+  position: absolute;
+  z-index: var(--nx-z-tooltip);
+  inline-size: max-content;
+  max-inline-size: var(--nx-layout-tooltip-max);
+  margin: var(--nx-space-1);
+  padding: var(--nx-space-1) var(--nx-space-2);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-color-neutral-800);
+  color: var(--nx-color-neutral-50);
+  box-shadow: var(--nx-elevation-raised);
+  font: var(--nx-text-style-caption);
+  pointer-events: none;
+  animation: nx-pop-in var(--nx-duration-fast) var(--nx-easing-enter);
+}
+
+.nx-tooltip[data-side="top"] {
+  inset-block-end: 100%;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+}
+
+.nx-tooltip[data-side="bottom"] {
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+}
+
+.nx-tooltip[data-side="left"] {
+  inset-inline-end: 100%;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.nx-tooltip[data-side="right"] {
+  inset-inline-start: 100%;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.nx-tooltip__content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+}

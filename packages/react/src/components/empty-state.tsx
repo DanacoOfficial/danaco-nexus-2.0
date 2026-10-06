@@ -1,0 +1,90 @@
+import { IconAiSparkle, IconFolder, IconSearch, IconStatusError } from "@nexus/design-icons/react";
+import { cx, type BaseProps, type IconSlot } from "../types.ts";
+import { Button } from "./button.tsx";
+
+export type EmptyStateVariant = "empty" | "no-results" | "error" | "first-run";
+
+export interface EmptyStateAction {
+  label: string;
+  icon?: IconSlot;
+  onSelect: () => void;
+}
+
+export interface EmptyStateProps extends BaseProps {
+  variant?: EmptyStateVariant;
+  icon?: IconSlot;
+  title: string;
+  description?: string;
+  /** Poziom nagłówka dopasowany do widoku. */
+  headingLevel?: 2 | 3 | 4;
+  primaryAction?: EmptyStateAction;
+  secondaryAction?: EmptyStateAction;
+  /** Działanie asystenta; wariant `ai` przycisku. */
+  aiAction?: EmptyStateAction;
+}
+
+const DEFAULT_ICON: Record<EmptyStateVariant, IconSlot> = {
+  empty: <IconFolder size={24} />,
+  "no-results": <IconSearch size={24} />,
+  error: <IconStatusError size={24} />,
+  "first-run": <IconAiSparkle size={24} />,
+};
+
+/** Pusty stan zawsze z następnym krokiem. */
+export function EmptyState({
+  variant = "empty",
+  icon,
+  title,
+  description,
+  headingLevel = 3,
+  primaryAction,
+  secondaryAction,
+  aiAction,
+  className,
+  ...rest
+}: EmptyStateProps) {
+  const Heading = `h${String(headingLevel)}` as "h2" | "h3" | "h4";
+  return (
+    <div
+      className={cx("nx-empty-state", className)}
+      data-variant={variant}
+      role={variant === "error" ? "alert" : undefined}
+      {...rest}
+    >
+      <span className="nx-empty-state__icon">{icon ?? DEFAULT_ICON[variant]}</span>
+      <Heading className="nx-empty-state__title">{title}</Heading>
+      {description ? <p className="nx-empty-state__description">{description}</p> : null}
+      {(primaryAction ?? secondaryAction ?? aiAction) ? (
+        <div className="nx-empty-state__actions">
+          {primaryAction ? (
+            <Button
+              variant="primary"
+              iconStart={primaryAction.icon}
+              onClick={primaryAction.onSelect}
+            >
+              {primaryAction.label}
+            </Button>
+          ) : null}
+          {secondaryAction ? (
+            <Button
+              variant="secondary"
+              iconStart={secondaryAction.icon}
+              onClick={secondaryAction.onSelect}
+            >
+              {secondaryAction.label}
+            </Button>
+          ) : null}
+          {aiAction ? (
+            <Button
+              variant="ai"
+              iconStart={aiAction.icon ?? <IconAiSparkle size={16} />}
+              onClick={aiAction.onSelect}
+            >
+              {aiAction.label}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

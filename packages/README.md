@@ -13,6 +13,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `design-tokens/` | pakiet `@nexus/design-tokens` (tokeny DTCG, generator wyjść, test kontrastu) | kroki `design.01`, `design.02` | tak |
 | `design-tailwind/` | pakiet `@nexus/design-tailwind` (preset Tailwind CSS 4 mapujący tokeny `--nx-*`) | krok `design.04` | tak |
 | `fonts/` | pakiet `@nexus/design-fonts` (kroje woff2, `fonts.css`) | krok `design.05` | tak |
+| `styles/` | pakiet `@nexus/design-styles` (CSS komponentów na tokenach `--nx-*`) | krok `design.06` | tak |
+| `react/` | pakiet `@nexus/design-react` (komponenty React 19) | krok `design.06` | tak |
 | `icons/` | pakiet `@nexus/design-icons` (ikony SVG, sprite, komponenty React i Lit) | krok `design.05` | tak |
 | `design-brand/` | pakiet `@nexus/design-brand` (znaki, generator zasobów, manifest) | krok `design.09` | tak |
 

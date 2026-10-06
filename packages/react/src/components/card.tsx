@@ -1,0 +1,60 @@
+import type { ReactNode } from "react";
+import { cx, type BaseProps } from "../types.ts";
+
+export interface CardProps extends BaseProps {
+  /** Cała karta jest jednym celem kliknięcia. */
+  onClick?: () => void;
+  href?: string;
+  selected?: boolean;
+  /** Uniesienie przy wskazaniu; domyślnie włączone dla kart klikalnych. */
+  interactive?: boolean;
+  header?: ReactNode;
+  footer?: ReactNode;
+  children?: ReactNode;
+}
+
+/** Wspólna powierzchnia treści. Karta z `href` jest odsyłaczem, z `onClick` przyciskiem. */
+export function Card({
+  onClick,
+  href,
+  selected = false,
+  interactive,
+  header,
+  footer,
+  className,
+  children,
+  ...rest
+}: CardProps) {
+  const clickable = interactive ?? Boolean(onClick ?? href);
+  const common = {
+    className: cx("nx-card", clickable && "nx-focusable", className),
+    "data-selected": selected ? "true" : undefined,
+    "data-interactive": clickable ? "" : undefined,
+  };
+  const inner = (
+    <div className="nx-card__inner">
+      {header}
+      {children}
+      {footer}
+    </div>
+  );
+  if (href) {
+    return (
+      <a href={href} aria-current={selected ? "true" : undefined} {...common} {...rest}>
+        {inner}
+      </a>
+    );
+  }
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} aria-pressed={selected} {...common} {...rest}>
+        {inner}
+      </button>
+    );
+  }
+  return (
+    <div {...common} {...rest}>
+      {inner}
+    </div>
+  );
+}

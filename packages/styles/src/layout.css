@@ -1,0 +1,104 @@
+/* Układ: stos pionowy, rząd z zawijaniem i panel boczny o regulowanej szerokości. */
+.nx-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-stack-gap, var(--nx-space-role-stack));
+}
+
+.nx-stack[data-align="start"] {
+  align-items: flex-start;
+}
+
+.nx-stack[data-align="center"] {
+  align-items: center;
+}
+
+.nx-stack[data-align="end"] {
+  align-items: flex-end;
+}
+
+.nx-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-cluster-gap, var(--nx-space-role-inline));
+}
+
+.nx-cluster[data-justify="between"] {
+  justify-content: space-between;
+}
+
+.nx-cluster[data-justify="end"] {
+  justify-content: flex-end;
+}
+
+.nx-cluster[data-justify="center"] {
+  justify-content: center;
+}
+
+.nx-side-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--nx-side-panel-width, var(--nx-layout-panel));
+  max-inline-size: 100%;
+  block-size: 100%;
+  border-inline-start: var(--nx-border-width-thin) solid var(--nx-line);
+  background: var(--nx-raised);
+  color: var(--nx-fg);
+  transition:
+    transform var(--nx-duration-slow) var(--nx-easing-exit),
+    opacity var(--nx-duration-slow) var(--nx-easing-exit);
+}
+
+.nx-side-panel[data-open="false"] {
+  opacity: 0;
+  transform: translateX(100%);
+  pointer-events: none;
+}
+
+.nx-side-panel[data-open="true"] {
+  transition-timing-function: var(--nx-easing-enter);
+}
+
+.nx-side-panel:dir(rtl)[data-open="false"] {
+  transform: translateX(-100%);
+}
+
+.nx-side-panel__header {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-3);
+  min-block-size: var(--nx-layout-topbar);
+  padding-inline: var(--nx-space-5) var(--nx-space-4);
+  border-block-end: var(--nx-border-width-thin) solid var(--nx-line);
+}
+
+.nx-side-panel__title {
+  flex: 1;
+  margin: 0;
+  font: var(--nx-text-style-title);
+}
+
+.nx-side-panel__content {
+  flex: 1;
+  padding: var(--nx-space-role-inset-panel);
+  overflow: auto;
+}
+
+.nx-side-panel__resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--nx-space-1) * -1);
+  inline-size: var(--nx-space-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+}
+
+.nx-side-panel__resizer:hover,
+.nx-side-panel__resizer:focus-visible {
+  background: var(--nx-focus-ring);
+  outline: 0;
+}

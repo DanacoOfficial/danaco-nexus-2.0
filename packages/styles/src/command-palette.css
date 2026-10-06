@@ -1,0 +1,188 @@
+.nx-command-palette {
+  inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.nx-command-palette::backdrop {
+  background: var(--nx-scrim);
+  animation: nx-fade-in var(--nx-duration-moderate) var(--nx-easing-enter);
+}
+
+.nx-command-palette__panel {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(var(--nx-layout-command), calc(100vw - var(--nx-space-8)));
+  max-block-size: calc(100vh - var(--nx-space-24));
+  margin: var(--nx-space-16) auto 0;
+  overflow: hidden;
+  border: var(--nx-border-width-thin) solid var(--nx-line-strong);
+  border-radius: var(--nx-radius-xl);
+  background: var(--nx-raised);
+  box-shadow: var(--nx-elevation-floating);
+}
+
+.nx-command-palette[open] > .nx-command-palette__panel {
+  animation: nx-scale-in var(--nx-duration-moderate) var(--nx-easing-enter);
+}
+
+.nx-command-palette__search {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-3);
+  block-size: var(--nx-space-12);
+  padding-inline: var(--nx-space-4);
+  border-block-end: var(--nx-border-width-thin) solid var(--nx-line);
+}
+
+.nx-command-palette__search-icon {
+  display: grid;
+  flex: none;
+  color: var(--nx-subtle);
+}
+
+.nx-command-palette__input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--nx-fg);
+  font-family: var(--nx-font-family-ui);
+  font-size: var(--nx-font-size-lg);
+}
+
+.nx-command-palette__input::placeholder {
+  color: var(--nx-subtle);
+}
+
+.nx-command-palette__semantic {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--nx-space-1);
+  block-size: var(--nx-control-xs);
+  padding-inline: var(--nx-space-2);
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-pill);
+  background: transparent;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+  cursor: pointer;
+}
+
+.nx-command-palette__semantic[aria-checked="true"] {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent);
+}
+
+.nx-command-palette__body {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.nx-command-palette__list {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--nx-space-2);
+  overflow: auto;
+  list-style: none;
+}
+
+.nx-command-palette__group-label {
+  margin: 0;
+  padding: var(--nx-space-2);
+  color: var(--nx-subtle);
+  font: var(--nx-text-style-overline);
+  letter-spacing: var(--nx-font-letter-spacing-caps);
+}
+
+.nx-command-palette__group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nx-command-palette__option {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+  block-size: var(--nx-control-lg);
+  padding-inline: var(--nx-space-2);
+  border-radius: var(--nx-radius-md);
+  cursor: default;
+}
+
+.nx-command-palette__option[aria-selected="true"] {
+  background: var(--nx-hover);
+}
+
+.nx-command-palette__option-icon {
+  display: grid;
+  flex: none;
+  color: var(--nx-muted);
+}
+
+.nx-command-palette__option-label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--nx-fg);
+  font: var(--nx-text-style-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nx-command-palette__option-description {
+  color: var(--nx-muted);
+}
+
+.nx-command-palette__option-meta {
+  flex: none;
+  color: var(--nx-subtle);
+  font: var(--nx-text-style-caption);
+}
+
+.nx-command-palette__preview {
+  display: none;
+  flex: none;
+  inline-size: var(--nx-layout-panel);
+  padding: var(--nx-space-4);
+  overflow: auto;
+  border-inline-start: var(--nx-border-width-thin) solid var(--nx-line);
+}
+
+@media (min-width: 1024px) {
+  .nx-command-palette__preview {
+    display: block;
+  }
+}
+
+.nx-command-palette__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-space-3);
+  padding: var(--nx-space-2) var(--nx-space-4);
+  border-block-start: var(--nx-border-width-thin) solid var(--nx-line);
+  color: var(--nx-subtle);
+  font: var(--nx-text-style-caption);
+}
+
+.nx-command-palette__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-space-1);
+}
+
+.nx-command-palette__hint[data-end] {
+  margin-inline-start: auto;
+}

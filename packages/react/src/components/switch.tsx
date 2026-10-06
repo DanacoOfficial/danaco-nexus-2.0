@@ -1,0 +1,66 @@
+import { useId, useState } from "react";
+import { cx, type BaseProps } from "../types.ts";
+import { Spinner } from "./progress.tsx";
+
+export interface SwitchProps extends BaseProps {
+  checked: boolean;
+  /** Gdy zwraca obietnicę, przełącznik pokazuje zapisywanie i blokuje kolejne kliknięcia. */
+  onChange: (checked: boolean) => void | Promise<void>;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+}
+
+/** Przełącznik ustawienia działającego natychmiast. */
+export function Switch({
+  checked,
+  onChange,
+  label,
+  description,
+  disabled = false,
+  className,
+  ...rest
+}: SwitchProps) {
+  const id = useId();
+  const [saving, setSaving] = useState(false);
+
+  const toggle = () => {
+    if (disabled || saving) return;
+    const result = onChange(!checked);
+    if (result instanceof Promise) {
+      setSaving(true);
+      void result.finally(() => {
+        setSaving(false);
+      });
+    }
+  };
+
+  return (
+    <div className={cx("nx-switch", className)} {...rest}>
+      <span className="nx-switch__text">
+        <label id={`${id}-label`} htmlFor={id} className="nx-switch__label">
+          {label}
+        </label>
+        {description ? (
+          <span id={`${id}-description`} className="nx-switch__description">
+            {description}
+          </span>
+        ) : null}
+      </span>
+      <button
+        type="button"
+        id={id}
+        role="switch"
+        className="nx-switch__track nx-focusable nx-transition nx-touch-target"
+        aria-checked={checked}
+        aria-labelledby={`${id}-label`}
+        aria-describedby={description ? `${id}-description` : undefined}
+        aria-busy={saving || undefined}
+        disabled={disabled || undefined}
+        onClick={toggle}
+      >
+        <span className="nx-switch__thumb">{saving ? <Spinner /> : null}</span>
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,52 @@
+import type { CSSProperties } from "react";
+import { cx, type BaseProps } from "../types.ts";
+
+export interface SkeletonProps extends BaseProps {
+  shape?: "text" | "circle" | "rect";
+  width?: string;
+  height?: string;
+  /** Liczba wierszy dla kształtu „text”. */
+  lines?: number;
+}
+
+const LINE_WIDTHS = ["92%", "76%", "84%", "60%"] as const;
+
+function dimensions(width: string | undefined, height: string | undefined): CSSProperties {
+  return {
+    ...(width ? { inlineSize: width } : {}),
+    ...(height ? { blockSize: height } : {}),
+  };
+}
+
+/** Szkielet treści; zawsze ukryty dla czytników, wczytywanie ogłasza region nadrzędny (aria-busy). */
+export function Skeleton({
+  shape = "text",
+  width,
+  height,
+  lines = 1,
+  className,
+  ...rest
+}: SkeletonProps) {
+  if (shape === "text" && lines > 1) {
+    return (
+      <div className={cx("nx-skeleton-lines", className)} aria-hidden="true" {...rest}>
+        {Array.from({ length: lines }, (_, index) => (
+          <span
+            key={index}
+            className="nx-skeleton"
+            style={dimensions(width ?? LINE_WIDTHS[index % LINE_WIDTHS.length], height)}
+          />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={cx("nx-skeleton", className)}
+      data-shape={shape}
+      style={dimensions(width, height)}
+      {...rest}
+    />
+  );
+}

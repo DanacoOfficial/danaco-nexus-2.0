@@ -1,0 +1,53 @@
+import type { CSSProperties, ElementType, ReactNode } from "react";
+import { cx, type BaseProps } from "../types.ts";
+
+export interface StackProps extends BaseProps {
+  as?: ElementType;
+  /** Odstęp jako nazwa tokenu `--nx-space-*` bez przedrostka, np. `4`; domyślnie rola `stack`. */
+  gap?: string;
+  align?: "start" | "center" | "end";
+  children?: ReactNode;
+}
+
+/** Układ pionowy z jednolitym odstępem. */
+export function Stack({
+  as: Element = "div",
+  gap,
+  align,
+  className,
+  children,
+  ...rest
+}: StackProps) {
+  const style = gap ? ({ "--nx-stack-gap": `var(--nx-space-${gap})` } as CSSProperties) : undefined;
+  return (
+    <Element className={cx("nx-stack", className)} data-align={align} style={style} {...rest}>
+      {children}
+    </Element>
+  );
+}
+
+export interface ClusterProps extends BaseProps {
+  as?: ElementType;
+  gap?: string;
+  justify?: "start" | "center" | "end" | "between";
+  children?: ReactNode;
+}
+
+/** Rząd elementów zawijany do kolejnych wierszy. */
+export function Cluster({
+  as: Element = "div",
+  gap,
+  justify,
+  className,
+  children,
+  ...rest
+}: ClusterProps) {
+  const style = gap
+    ? ({ "--nx-cluster-gap": `var(--nx-space-${gap})` } as CSSProperties)
+    : undefined;
+  return (
+    <Element className={cx("nx-cluster", className)} data-justify={justify} style={style} {...rest}>
+      {children}
+    </Element>
+  );
+}

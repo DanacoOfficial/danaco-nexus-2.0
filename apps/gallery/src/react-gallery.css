@@ -1,0 +1,32 @@
+@import "@nexus/design-tokens/css/tokens.css";
+@import "@nexus/design-fonts/fonts.css";
+@import "@nexus/design-styles/styles.css";
+
+body {
+  margin: 0;
+  background: var(--nx-app);
+  color: var(--nx-fg);
+  font-family: var(--nx-font-family-ui);
+}
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-6);
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--nx-space-4);
+}
+
+.gallery__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-3);
+}
+
+.gallery__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-space-3);
+}

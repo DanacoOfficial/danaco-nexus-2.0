@@ -1,0 +1,71 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useReducedMotion } from "./use-reduced-motion.ts";
+
+export interface RevealOptions {
+  /** Numer w kaskadzie; opóźnienie = min(index, 4) × --nx-stagger-step. */
+  index?: number;
+  /** Część elementu widoczna przed pokazaniem, 0–1. */
+  threshold?: number;
+  /** Pokazanie tylko raz; bez tego treść chowa się po wyjściu z kadru. */
+  once?: boolean;
+}
+
+export interface RevealResult {
+  ref: (element: HTMLElement | null) => void;
+  visible: boolean;
+  props: { className: string; "data-visible": "true" | "false"; style: CSSProperties };
+}
+
+const MAX_STAGGER_STEPS = 4;
+
+/**
+ * Wejście przy przewijaniu z kaskadą. Bez IntersectionObserver i przy ograniczonym ruchu
+ * treść jest widoczna od razu.
+ */
+export function useReveal({
+  index = 0,
+  threshold = 0.15,
+  once = true,
+}: RevealOptions = {}): RevealResult {
+  const reduced = useReducedMotion();
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const [intersecting, setIntersecting] = useState(false);
+  const observable = typeof IntersectionObserver !== "undefined";
+  const done = useRef(false);
+
+  useEffect(() => {
+    if (!element || reduced || !observable) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            done.current = true;
+            setIntersecting(true);
+          } else if (!once) {
+            setIntersecting(false);
+          }
+        }
+        if (once && done.current) observer.disconnect();
+      },
+      { threshold },
+    );
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [element, observable, once, reduced, threshold]);
+
+  const visible = reduced || !observable || intersecting;
+  const step = Math.min(index, MAX_STAGGER_STEPS);
+  const style =
+    step > 0
+      ? ({
+          "--nx-stagger-delay": `calc(var(--nx-stagger-step) * ${String(step)})`,
+        } as CSSProperties)
+      : {};
+  return {
+    ref: setElement,
+    visible,
+    props: { className: "nx-reveal", "data-visible": visible ? "true" : "false", style },
+  };
+}
