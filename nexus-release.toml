@@ -1,0 +1,5 @@
+id = "ai"
+repository = "nexus-ai"
+layer = "premium"
+kinds = ["service", "web", "client"]
+profiles = ["python", "node"]

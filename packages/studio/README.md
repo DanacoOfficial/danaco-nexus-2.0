@@ -10,6 +10,9 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `domain/` | stałe i typy domeny | krok studio.01 | tak |
+| `api/` | aplikacja HTTP | krok studio.01 | tak |
+| `ui/` | interfejs dla powłoki Nexus Home | krok studio.01 | tak |
 
 
 ## Sprzątanie

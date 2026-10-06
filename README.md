@@ -21,3 +21,15 @@ Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; e
 - `packages/studio/` — grafika
 - `packages/video/` — montaż i animacja
 - `packages/audio/` — mowa, transkrypcja, dźwięk
+
+## Pliki korzenia
+| Plik | Rola |
+|---|---|
+| `nexus-release.toml` | deklaracja składnika dla potoku |
+| `pyproject.toml`, `uv.lock` | obszar roboczy `uv` (pakiety Pythona), ustawienia ruff, mypy i pytest |
+| `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `eslint.config.mjs` | obszar roboczy pakietów JavaScript i reguły ESLint |
+| `.github/workflows/gate.yml` | bramka jakości CI (wspólny przepływ `nexus-platform`) |
+| `.github/workflows/main-without-pr.yml` | sygnał commita na `main` bez scalonego PR |
+| `.python-version`, `.nvmrc`, `.npmrc` | wersje interpreterów i rejestr pakietów `@nexus` |
+
+Polecenia lokalne w korzeniu: `uv sync --python 3.12`, `uv run ruff check .`, `uv run mypy --strict .`, `uv run pytest`, `pnpm install --frozen-lockfile`, `pnpm exec eslint . --max-warnings 0`.

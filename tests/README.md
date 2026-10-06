@@ -10,6 +10,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `e2e/studio/` | testy E2E modułu studio | krok studio.01 | tak |
 
 
 ## Sprzątanie
