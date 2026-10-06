@@ -232,12 +232,6 @@ class FromAppTemplateInput(ToolInput):
     )
 
 
-@registry.register(
-    "app_from_template",
-    """Zakłada nowy projekt z gotowego szablonu aplikacji i otwiera go w module Kod.
-Spis szablonów daje app_templates.""",
-    FromAppTemplateInput,
-)
 def _project_target(ctx: ToolContext, project: str) -> Path:
     """Katalog nowego projektu; nazwa musi być poprawna i wolna."""
     if not valid_project_name(project):
@@ -270,6 +264,12 @@ def _copy_template(ctx: ToolContext, source: Path, target: Path, files: list[Pat
     return size
 
 
+@registry.register(
+    "app_from_template",
+    """Zakłada nowy projekt z gotowego szablonu aplikacji i otwiera go w module Kod.
+Spis szablonów daje app_templates.""",
+    FromAppTemplateInput,
+)
 def app_from_template(ctx: ToolContext, args: FromAppTemplateInput) -> ToolResult:
     name = args.template.strip()
     if not NAME.fullmatch(name):

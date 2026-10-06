@@ -148,20 +148,10 @@ def _unpaper(ctx: ToolContext, image: np.ndarray) -> np.ndarray:
     return result
 
 
-@registry.register(
-    "enhance_document_scan",
-    """Doprowadza skan albo zdjęcie dokumentu do postaci, z której da się czytać i rozpoznawać \
-tekst.
-Prostuje kartkę i perspektywę, odszumia, wyrównuje oświetlenie i cienie, wybiela tło, usuwa
-czarne krawędzie, wyostrza tekst i na życzenie sprowadza stronę do czerni i bieli (opcjonalnie
-unpaper). Obsługuje obrazy i wielostronicowe PDF (wynik PDF). Dobierz opcje po inspect_files;
-potem możesz wykonać OCR.""",
-    ScanInput,
-)
 def _enhance_image_file(
     ctx: ToolContext, args: ScanInput, file: Any, used: set[str]
 ) -> tuple[Path, np.ndarray, int, dict[str, Any]]:
-    """Poprawia jeden obraz; zwraca plik wynikowy, poprawiony obraz, liczbę stron i zastosowane opcje."""
+    """Poprawia jeden obraz: plik wynikowy, poprawiony obraz, liczba stron i zastosowane opcje."""
     source = open_image(file.path)
     dpi = int(source.info.get("dpi", (SCAN_DPI,))[0] or SCAN_DPI)
     cleaned, applied = _clean_scan(ctx, imaging.pil_to_bgr(source), args, dpi)
@@ -202,6 +192,16 @@ def _enhance_pdf_file(
         return target, pages_out[0], document.page_count, applied
 
 
+@registry.register(
+    "enhance_document_scan",
+    """Doprowadza skan albo zdjęcie dokumentu do postaci, z której da się czytać i rozpoznawać \
+tekst.
+Prostuje kartkę i perspektywę, odszumia, wyrównuje oświetlenie i cienie, wybiela tło, usuwa
+czarne krawędzie, wyostrza tekst i na życzenie sprowadza stronę do czerni i bieli (opcjonalnie
+unpaper). Obsługuje obrazy i wielostronicowe PDF (wynik PDF). Dobierz opcje po inspect_files;
+potem możesz wykonać OCR.""",
+    ScanInput,
+)
 def enhance_document_scan(ctx: ToolContext, args: ScanInput) -> ToolResult:
     used: set[str] = set()
     outputs: list[OutputFile] = []

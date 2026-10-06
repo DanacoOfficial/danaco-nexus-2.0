@@ -1,4 +1,4 @@
-"""Zdarzenia stream-json atrapy Claude Code CLI: zapis na wyjście, wejście i wywołanie serwera MCP."""
+"""Zdarzenia stream-json atrapy CLI: zapis na wyjście, odczyt wejścia i wywołanie serwera MCP."""
 
 from __future__ import annotations
 

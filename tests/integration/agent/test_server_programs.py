@@ -47,6 +47,11 @@ def programs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return root
 
 
+def _entry(command: str, path: Path, area: str, **fields: str) -> dict[str, str]:
+    """Wpis rejestru programów serwera: polecenie, ścieżka, dziedzina i opisy."""
+    return {"polecenie": command, "sciezka": str(path), "dzial": area, **fields}
+
+
 @pytest.fixture
 def registry_dir(tmp_path: Path, programs: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     directory = tmp_path / "katalog" / "rejestr"
@@ -58,57 +63,22 @@ def registry_dir(tmp_path: Path, programs: Path, monkeypatch: pytest.MonkeyPatch
     systemowy = _program(tmp_path / "usr" / "bin" / "tar")
     program = _program(tmp_path / "program")
     entries = [
-        {
-            "polecenie": "lilypond",
-            "sciezka": str(lilypond),
-            "dzial": "dzwiek",
-            "krotki_opis": "Składa nuty z zapisu tekstowego do PDF i MIDI.",
-            "do_czego": "LilyPond: skład nut do PDF z zapisu tekstowego (.ly).",
-            "wywolanie": "lilypond -o nuty nuty.ly",
-        },
-        {
-            "polecenie": "pandoc",
-            "sciezka": str(pandoc),
-            "dzial": "dokumenty",
-            "do_czego": "Konwertuje dokumenty.",
-        },
-        {"polecenie": "psql", "sciezka": str(psql), "dzial": "dane", "krotki_opis": "Konsola SQL."},
-        {
-            "polecenie": "tar",
-            "sciezka": str(systemowy),
-            "dzial": "devops",
-            "krotki_opis": "Pakuje archiwa.",
-        },
-        {
-            "polecenie": "systemctl",
-            "sciezka": str(program),
-            "dzial": "devops",
-            "krotki_opis": "Usługi.",
-        },
-        {
-            "polecenie": "claude",
-            "sciezka": str(program),
-            "dzial": "ai",
-            "krotki_opis": "Silnik agenta.",
-        },
-        {
-            "polecenie": "stalwart",
-            "sciezka": str(program),
-            "dzial": "devops",
-            "krotki_opis": "Poczta.",
-        },
-        {
-            "polecenie": "stalwart-cli",
-            "sciezka": str(program),
-            "dzial": "devops",
-            "krotki_opis": "Poczta.",
-        },
-        {
-            "polecenie": "usuniety",
-            "sciezka": str(tmp_path / "nie-ma"),
-            "dzial": "dzwiek",
-            "krotki_opis": "x",
-        },
+        _entry(
+            "lilypond",
+            lilypond,
+            "dzwiek",
+            krotki_opis="Składa nuty z zapisu tekstowego do PDF i MIDI.",
+            do_czego="LilyPond: skład nut do PDF z zapisu tekstowego (.ly).",
+            wywolanie="lilypond -o nuty nuty.ly",
+        ),
+        _entry("pandoc", pandoc, "dokumenty", do_czego="Konwertuje dokumenty."),
+        _entry("psql", psql, "dane", krotki_opis="Konsola SQL."),
+        _entry("tar", systemowy, "devops", krotki_opis="Pakuje archiwa."),
+        _entry("systemctl", program, "devops", krotki_opis="Usługi."),
+        _entry("claude", program, "ai", krotki_opis="Silnik agenta."),
+        _entry("stalwart", program, "devops", krotki_opis="Poczta."),
+        _entry("stalwart-cli", program, "devops", krotki_opis="Poczta."),
+        _entry("usuniety", tmp_path / "nie-ma", "dzwiek", krotki_opis="x"),
     ]
     (directory / "rozne.json").write_text(json.dumps({"narzedzia": entries}), encoding="utf-8")
     (directory.parent / "dzialy.json").write_text(

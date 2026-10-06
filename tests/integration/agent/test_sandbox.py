@@ -409,8 +409,7 @@ def test_system_not_visible_from_code_terminal(tmp_path: Path, monkeypatch) -> N
     _check_view(result.stdout + result.stderr, project, settings.work_dir)
 
 
-# type: ignore[no-untyped-def]
-def test_system_not_visible_from_run_program(harness, monkeypatch) -> None:
+def test_system_not_visible_from_run_program(harness, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """``run_program``: prawdziwe narzędzie, z pośrednikiem sieci jak w rozmowie."""
     from nexus_agent.tools.base import registry
 
@@ -445,6 +444,22 @@ TRIAL_TOKEN = "sk-ant-oat01-" + "Q" * 12 + "W216ZNACZNIK"
 TOKEN_PATTERN = "Q{12}W216ZNACZNI[K]"
 
 
+def _token_probe_script(profile: Path, project: Path) -> str:
+    """Zastępca CLI: czyta token z deskryptora, a jego potomek szuka go wszędzie w piaskownicy."""
+    agent = (
+        f"grep -lE '{TOKEN_PATTERN}' /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null; "
+        "for f in /proc/[0-9]*/fd/*; do "
+        f'timeout 1 cat "$f" 2>/dev/null | grep -qaE \'{TOKEN_PATTERN}\' && echo "FD $f"; done; '
+        f"grep -rlE '{TOKEN_PATTERN}' {profile} {project} 2>/dev/null; "
+        f"env | grep -E '{TOKEN_PATTERN}'; ulimit -Hc; echo KONIEC-AGENTA"
+    )
+    return (
+        'token=$(cat <&"$CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR"); '
+        f"echo \"$token\" | grep -qE '^sk-ant-oat01-{TOKEN_PATTERN}$' && echo CLI-MA-TOKEN; "
+        f"/usr/bin/bash -c {shlex.quote(agent)}"
+    )
+
+
 def test_agent_command_cannot_reach_token(tmp_path: Path) -> None:
     """Token idzie do CLI potokiem; polecenie Bash agenta nie znajdzie go nigdzie w piaskownicy.
 
@@ -465,19 +480,7 @@ def test_agent_command_cannot_reach_token(tmp_path: Path) -> None:
     for directory in (settings.claude_profile_dir, project, run_dir, socket):
         directory.mkdir(parents=True)
     (settings.claude_profile_dir / "oauth-token").write_text(TRIAL_TOKEN + "\n", encoding="utf-8")
-    profile = settings.claude_profile_dir.resolve()
-    agent = (
-        f"grep -lE '{TOKEN_PATTERN}' /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null; "
-        "for f in /proc/[0-9]*/fd/*; do "
-        f'timeout 1 cat "$f" 2>/dev/null | grep -qaE \'{TOKEN_PATTERN}\' && echo "FD $f"; done; '
-        f"grep -rlE '{TOKEN_PATTERN}' {profile} {project.resolve()} 2>/dev/null; "
-        f"env | grep -E '{TOKEN_PATTERN}'; ulimit -Hc; echo KONIEC-AGENTA"
-    )
-    cli_substitute = (
-        'token=$(cat <&"$CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR"); '
-        f"echo \"$token\" | grep -qE '^sk-ant-oat01-{TOKEN_PATTERN}$' && echo CLI-MA-TOKEN; "
-        f"/usr/bin/bash -c {shlex.quote(agent)}"
-    )
+    cli_substitute = _token_probe_script(settings.claude_profile_dir.resolve(), project.resolve())
     command, srodowisko, pipe = cli_in_sandbox(
         settings,
         ["/usr/bin/bash", "-c", cli_substitute],
@@ -539,15 +542,12 @@ def test_cli_profile_shows_only_sessions_of_this_account(tmp_path: Path, monkeyp
         socket,
     ):
         directory.mkdir(parents=True)
-    (account_session_directory(profile, foreign) / "rozmowa.jsonl").write_text(
-        "cudza rozmowa\n", encoding="utf-8"
-    )
-    (profile / "projects" / "-stary-wspolny" / "rozmowa.jsonl").write_text(
-        "stara rozmowa\n", encoding="utf-8"
-    )
-    (profile / ".claude.json").write_text(
-        '{"oauthAccount": {"emailAddress": "wlasciciel@serwer"}}', encoding="utf-8"
-    )
+    for path, text in (
+        (account_session_directory(profile, foreign) / "rozmowa.jsonl", "cudza rozmowa\n"),
+        (profile / "projects" / "-stary-wspolny" / "rozmowa.jsonl", "stara rozmowa\n"),
+        (profile / ".claude.json", '{"oauthAccount": {"emailAddress": "wlasciciel@serwer"}}'),
+    ):
+        path.write_text(text, encoding="utf-8")
     sessions = account_session_directory(profile.resolve(), my)
     config = profile.resolve() / "konta" / account_key(my)
     script = (

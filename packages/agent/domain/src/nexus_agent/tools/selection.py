@@ -91,15 +91,6 @@ def _sam3_command(name: str, video: bool, data: dict) -> str:
     return " ".join(parts)
 
 
-@registry.register(
-    "ask_user_selection",
-    """Prosi użytkownika o zaznaczenie obiektu myszką na zdjęciu albo pierwszej klatce filmu:
-kliknięcia w obiekt, obszary do pominięcia i ramka. Czeka na odpowiedź i oddaje współrzędne
-w pikselach oryginału oraz gotowe polecenie sam3 do run_program. Używaj zawsze, gdy trzeba
-wskazać, co wyciąć, rozmyć, przebarwić albo zostawić — nie zgaduj obiektu sam. Po masce
-pokaż podgląd i zapytaj, czy pasuje; poprawki to kolejne wywołanie na podglądzie.""",
-    SelectionInput,
-)
 def _image_size(file: Any, video: bool) -> tuple[int, int]:
     """Wymiary obrazu albo pierwszej klatki filmu w pikselach."""
     if video:
@@ -131,6 +122,15 @@ def _selection_result(
     return ToolResult(result, description)
 
 
+@registry.register(
+    "ask_user_selection",
+    """Prosi użytkownika o zaznaczenie obiektu myszką na zdjęciu albo pierwszej klatce filmu:
+kliknięcia w obiekt, obszary do pominięcia i ramka. Czeka na odpowiedź i oddaje współrzędne
+w pikselach oryginału oraz gotowe polecenie sam3 do run_program. Używaj zawsze, gdy trzeba
+wskazać, co wyciąć, rozmyć, przebarwić albo zostawić — nie zgaduj obiektu sam. Po masce
+pokaż podgląd i zapytaj, czy pasuje; poprawki to kolejne wywołanie na podglądzie.""",
+    SelectionInput,
+)
 def ask_user_selection(ctx: ToolContext, args: SelectionInput) -> ToolResult:
     file = ctx.file(args.file_id)
     extension = file.path.suffix.lower()

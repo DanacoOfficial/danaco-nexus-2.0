@@ -114,13 +114,6 @@ class ResourcesInput(ToolInput):
     )
 
 
-@registry.register(
-    "site_vendor_assets",
-    """Ściąga na nasz serwer wszystko, co Twoja strona bierze z cudzych serwerów.
-Dotyczy skryptów i arkuszy z CDN-ów oraz zdjęć ze stocków; odwołania w kodzie strony zostają
-podmienione na własne.""",
-    ResourcesInput,
-)
 def _download_all(
     ctx: ToolContext, store: Any, site: str, queue: list[str], limit: int
 ) -> tuple[dict[str, str], list[dict[str, str]]]:
@@ -160,6 +153,13 @@ def _replace_references(
     return replaced
 
 
+@registry.register(
+    "site_vendor_assets",
+    """Ściąga na nasz serwer wszystko, co Twoja strona bierze z cudzych serwerów.
+Dotyczy skryptów i arkuszy z CDN-ów oraz zdjęć ze stocków; odwołania w kodzie strony zostają
+podmienione na własne.""",
+    ResourcesInput,
+)
 def site_vendor_assets(ctx: ToolContext, args: ResourcesInput) -> ToolResult:
     store = site_store(ctx.settings, ctx.owner_id)
     if not store.exists(args.site):

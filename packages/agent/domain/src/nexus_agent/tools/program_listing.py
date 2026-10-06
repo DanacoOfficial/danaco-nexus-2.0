@@ -59,17 +59,6 @@ def _position(entry: dict[str, Any]) -> dict[str, str]:
     return {"program": entry["polecenie"], "opis": program_catalog.short_description(entry)}
 
 
-@registry.register(
-    "server_programs",
-    """Katalog programów serwera – ponad 500 pozycji w dziedzinach: grafika i zdjęcia, dźwięk i \
-muzyka,
-nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Z polem dziedzina otwiera dziedzinę:
-wszystkie jej programy z krótkim opisem. Z polem szukaj wyszukuje programy po nazwie albo zadaniu
-we wszystkich dziedzinach. Bez pól podaje drzewo dziedzin z opisem zawartości. Opis szczegółowy
-programu i sposób wywołania daje program_instrukcja — obowiązkowo przed pierwszym użyciem programu
-w zadaniu.""",
-    ListInput,
-)
 def _area_listing(area: str, name: str, areas: dict[str, tuple[str, int]]) -> ToolResult:
     """Programy jednej dziedziny z krótkimi opisami."""
     if area not in areas:
@@ -131,6 +120,17 @@ def _search(entries: list[dict[str, Any]], phrase: str, args: ListInput) -> Tool
     )
 
 
+@registry.register(
+    "server_programs",
+    """Katalog programów serwera – ponad 500 pozycji w dziedzinach: grafika i zdjęcia, dźwięk i \
+muzyka,
+nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Z polem dziedzina otwiera dziedzinę:
+wszystkie jej programy z krótkim opisem. Z polem szukaj wyszukuje programy po nazwie albo zadaniu
+we wszystkich dziedzinach. Bez pól podaje drzewo dziedzin z opisem zawartości. Opis szczegółowy
+programu i sposób wywołania daje program_instrukcja — obowiązkowo przed pierwszym użyciem programu
+w zadaniu.""",
+    ListInput,
+)
 def server_programs(ctx: ToolContext, args: ListInput) -> ToolResult:
     try:
         areas = program_catalog.areas()

@@ -53,15 +53,6 @@ class KnowledgeSaveInput(ToolInput):
     note: str = Field("", max_length=20000, description="Opcjonalna notatka dołączona do źródła.")
 
 
-@registry.register(
-    "knowledge_save",
-    """Odkłada stronę, pracę naukową albo własny tekst do bazy wiedzy, w wybranej kolekcji.
-Kolekcję wskazujesz identyfikatorem albo nazwą; nieistniejąca kolekcja o podanej nazwie zostanie
-utworzona. Podaj url, aby pobrać i zapisać stronę, albo content z gotową treścią. Treść jest
-indeksowana, więc później można ją przeszukiwać (search_documents) i czytać (knowledge_read).
-Ten sam adres w kolekcji jest aktualizowany, nie duplikowany.""",
-    KnowledgeSaveInput,
-)
 def _page_meta(page: Any, url: str) -> dict[str, Any]:
     """Metadane pobranej strony; puste wartości są pomijane."""
     fields = {
@@ -88,6 +79,15 @@ def _citation_meta(args: KnowledgeSaveInput) -> dict[str, Any]:
     return {key: value for key, value in fields.items() if value}
 
 
+@registry.register(
+    "knowledge_save",
+    """Odkłada stronę, pracę naukową albo własny tekst do bazy wiedzy, w wybranej kolekcji.
+Kolekcję wskazujesz identyfikatorem albo nazwą; nieistniejąca kolekcja o podanej nazwie zostanie
+utworzona. Podaj url, aby pobrać i zapisać stronę, albo content z gotową treścią. Treść jest
+indeksowana, więc później można ją przeszukiwać (search_documents) i czytać (knowledge_read).
+Ten sam adres w kolekcji jest aktualizowany, nie duplikowany.""",
+    KnowledgeSaveInput,
+)
 def knowledge_save(ctx: ToolContext, args: KnowledgeSaveInput) -> ToolResult:
     if not args.url and not args.content:
         raise ToolError("Podaj adres (url) albo treść (content).")
@@ -160,14 +160,6 @@ class KnowledgeNotesInput(ToolInput):
     limit: int = Field(30, ge=1, le=200, description="Liczba notatek (list).")
 
 
-@registry.register(
-    "knowledge_notes",
-    """Dopisuje własne wnioski do kolekcji w bazie wiedzy i oddaje je na żądanie.
-Tryb action=add zapisuje notatkę (np. wnioski z badania, streszczenie źródła) w kolekcji,
-action=list zwraca notatki kolekcji (lub wszystkie), opcjonalnie filtrowane tekstem. Notatki są
-indeksowane razem ze źródłami.""",
-    KnowledgeNotesInput,
-)
 def _add_note(ctx: ToolContext, args: KnowledgeNotesInput) -> ToolResult:
     if not args.content.strip():
         raise ToolError("Notatka nie może być pusta.")
@@ -245,6 +237,14 @@ def _list_notes(ctx: ToolContext, args: KnowledgeNotesInput) -> ToolResult:
     return ToolResult(result, f"Notatki: {len(result['notes'])}")
 
 
+@registry.register(
+    "knowledge_notes",
+    """Dopisuje własne wnioski do kolekcji w bazie wiedzy i oddaje je na żądanie.
+Tryb action=add zapisuje notatkę (np. wnioski z badania, streszczenie źródła) w kolekcji,
+action=list zwraca notatki kolekcji (lub wszystkie), opcjonalnie filtrowane tekstem. Notatki są
+indeksowane razem ze źródłami.""",
+    KnowledgeNotesInput,
+)
 def knowledge_notes(ctx: ToolContext, args: KnowledgeNotesInput) -> ToolResult:
     return _add_note(ctx, args) if args.action == "add" else _list_notes(ctx, args)
 
@@ -259,14 +259,6 @@ class KnowledgeReadInput(ToolInput):
     max_chars: int = Field(30000, ge=500, le=60000, description="Ile znaków treści zwrócić.")
 
 
-@registry.register(
-    "knowledge_read",
-    """Otwiera to, co leży w bazie wiedzy: zapisane źródło, notatkę, spis kolekcji albo jej \
-zawartość.
-Z source_id wraca treść źródła (długie czytaj częściami: offset/next_offset), z note_id —
-notatka, z collection — spis źródeł i notatek kolekcji, bez parametrów — lista kolekcji.""",
-    KnowledgeReadInput,
-)
 async def _read_source(
     session: Any, ctx: ToolContext, args: KnowledgeReadInput
 ) -> tuple[dict[str, Any], str]:
@@ -333,6 +325,14 @@ async def _list_collections(database: Database, ctx: ToolContext) -> tuple[dict[
     return {"collections": listing}, f"Kolekcje: {len(listing)}"
 
 
+@registry.register(
+    "knowledge_read",
+    """Otwiera to, co leży w bazie wiedzy: zapisane źródło, notatkę, spis kolekcji albo jej \
+zawartość.
+Z source_id wraca treść źródła (długie czytaj częściami: offset/next_offset), z note_id —
+notatka, z collection — spis źródeł i notatek kolekcji, bez parametrów — lista kolekcji.""",
+    KnowledgeReadInput,
+)
 def knowledge_read(ctx: ToolContext, args: KnowledgeReadInput) -> ToolResult:
     async def action(database: Database) -> tuple[dict[str, Any], str]:
         async with database.session() as session:
