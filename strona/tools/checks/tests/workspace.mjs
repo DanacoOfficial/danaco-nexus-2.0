@@ -49,4 +49,4 @@ export function runCheck(script, workspace, args = [], env = {}) {
   return { code: result.status, output: `${result.stdout}${result.stderr}` };
 }
 
-export const SITE_URLS = { addresses: [{ address: "/", previous: ["/portal", "/start"] }, { address: "/kontakt", previous: ["/portal/kontakt"] }, { address: "/nexus-home", previous: [] }, { address: "/aplikacje", previous: [] }] };
+export const SITE_URLS = { addresses: [{ address: "/", previous: ["/portal", "/start"] }, { address: "/kontakt", previous: ["/portal/kontakt"] }, { address: "/nexus-home", previous: [] }, { address: "/aplikacje", previous: [] }, { address: "/pobierz", previous: [] }] };

@@ -1,7 +1,7 @@
 import products from "../data/products.json" with { type: "json" };
 import aliases from "../data/icon-aliases.json" with { type: "json" };
 
-const PLATFORM_LABELS = { web: "Przeglądarka", linux: "Linux", windows: "Windows", android: "Android", ios: "iOS" };
+export const PLATFORM_LABELS = { web: "Przeglądarka", linux: "Linux", windows: "Windows", android: "Android", ios: "iOS", macos: "macOS" };
 
 export const areas = [...products.obszary].sort((a, b) => a.kolejnosc - b.kolejnosc);
 export const homePage = products.strony.glowna;

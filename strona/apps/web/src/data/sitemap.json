@@ -2,17 +2,19 @@
   "navigation": [
     { "key": "apps", "label": "Aplikacje", "path": "/aplikacje" },
     { "key": "home", "label": "Nexus Home", "path": "/nexus-home" },
+    { "key": "download", "label": "Pobierz", "path": "/pobierz" },
     { "key": "contact", "label": "Kontakt", "path": "/kontakt" }
   ],
   "footer": [
     { "title": "Konto", "links": [{ "label": "Nexus Home", "path": "/nexus-home" }] },
-    { "title": "Aplikacje", "links": [{ "label": "Wszystkie aplikacje", "path": "/aplikacje" }] },
+    { "title": "Aplikacje", "links": [{ "label": "Wszystkie aplikacje", "path": "/aplikacje" }, { "label": "Pobierz", "path": "/pobierz" }] },
     { "title": "Pomoc", "links": [{ "label": "Kontakt", "path": "/kontakt" }] }
   ],
   "pages": [
     { "path": "/", "priority": "1.0", "changeFrequency": "weekly" },
     { "path": "/nexus-home", "priority": "0.9", "changeFrequency": "weekly" },
     { "path": "/aplikacje", "priority": "0.9", "changeFrequency": "weekly" },
+    { "path": "/pobierz", "priority": "0.8", "changeFrequency": "weekly" },
     { "path": "/kontakt", "priority": "0.5", "changeFrequency": "monthly" }
   ],
   "previousPaths": {

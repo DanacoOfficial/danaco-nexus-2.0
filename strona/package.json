@@ -9,7 +9,7 @@
     "build:both": "pnpm --filter web run build:both",
     "preview": "pnpm --filter web run preview",
     "lint": "eslint .",
-    "test": "node --test tools/checks/tests/",
+    "test": "node --test tools/checks/tests/ tests/",
     "check:data-schema": "node tools/checks/data-schema.mjs",
     "check:registry": "node tools/checks/registry.mjs",
     "check:free-without-ai": "node tools/checks/free-without-ai.mjs",

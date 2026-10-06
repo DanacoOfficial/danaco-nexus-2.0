@@ -33,3 +33,7 @@
 .faq p { margin-top: var(--space-3); color: var(--muted); max-width: var(--layout-prose); }
 .company { font-style: normal; color: var(--muted); line-height: var(--font-line-height-relaxed); }
 .not-found { padding-top: calc(var(--nav-height) + var(--space-24)); }
+.download__sum { display: flex; flex-direction: column; gap: var(--space-1); font: var(--text-style-label); }
+.download__sum code { overflow-wrap: anywhere; font: var(--text-style-code); color: var(--fg); }
+.download .button { align-self: flex-start; }
+.empty-state { align-items: flex-start; }

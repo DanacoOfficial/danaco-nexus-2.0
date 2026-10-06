@@ -60,7 +60,7 @@ describe("cta-parameters", () => {
 
 describe("addresses-covered", () => {
   const siteUrls = (value) => ({ "apps/web/dist/site-urls.json": value });
-  const pages = { "kontakt.html": page(), "nexus-home.html": page(), "aplikacje.html": page() };
+  const pages = { "kontakt.html": page(), "nexus-home.html": page(), "aplikacje.html": page(), "pobierz.html": page() };
   it("przepuszcza pełną mapę adresów", () => assert.equal(runCheck("addresses.mjs", workspace({ production: pages, extra: siteUrls(SITE_URLS) })).code, 0));
   it("odrzuca brak pliku site-urls.json", () => assert.equal(runCheck("addresses.mjs", workspace({ production: pages })).code, 1));
   it("odrzuca duplikat dawnego adresu", () => {
