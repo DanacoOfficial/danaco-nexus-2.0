@@ -20,6 +20,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `integration/builder/` | testy integracyjne modułu builder (PostgreSQL, Valkey, JWKS, procesy) | builder.01 | tak |
 | `workspace/` | testy modułu workspace (baza: migracje, ograniczenia, RLS, uprawnienia ról) | krok workspace.02 | tak |
 | `support/` | wspólne pomocnicze moduły testów integracyjnych | builder.01 | tak |
+| `integration/agent/` | testy modułu agent: przebieg przez atrapę CLI, piaskownica, narzędzia, programy serwera, API rozmów | krok `agent-nexus.01` | tak |
+| `e2e/agent/` | próba izolacji piaskownicy dla bramki przedsionka (`sandbox_isolation.py`) | krok `agent-nexus.01` | tak |
 
 
 ## Sprzątanie
