@@ -30,6 +30,15 @@ importers:
         specifier: ^4.1.11
         version: 4.1.11(vite@7.3.6)
 
+  packages/video/ui:
+    devDependencies:
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(vite@7.3.6)
+
 packages:
 
   '@esbuild/aix-ppc64@0.28.2':

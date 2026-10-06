@@ -2,7 +2,16 @@
 name = "nexus-ai"
 version = "0.0.0"
 requires-python = "==3.12.*"
-dependencies = ["nexus-imaging", "nexus-studio-api", "nexus-studio-domain", "studio-api"]
+dependencies = [
+    "nexus-imaging",
+    "nexus-media-core",
+    "nexus-studio-api",
+    "nexus-studio-domain",
+    "nexus-video-api",
+    "nexus-video-domain",
+    "studio-api",
+    "video-api",
+]
 
 [dependency-groups]
 dev = [
@@ -21,18 +30,26 @@ explicit = true
 
 [tool.uv.sources]
 nexus-imaging = { workspace = true }
+nexus-media-core = { workspace = true }
 nexus-studio-api = { workspace = true }
 nexus-studio-domain = { workspace = true }
+nexus-video-api = { workspace = true }
+nexus-video-domain = { workspace = true }
 studio-api = { workspace = true }
+video-api = { workspace = true }
 
 [tool.uv.workspace]
 # Każdy pakiet Pythona (apps/<nazwa>, packages/<nazwa> z własnym pyproject.toml) dopisuje się jawnie;
 # wzorzec katalogu nie działa w repozytoriach z pakietami JavaScript.
 members = [
     "apps/studio-api",
+    "apps/video-api",
     "packages/imaging",
+    "packages/media-core",
     "packages/studio/api",
     "packages/studio/domain",
+    "packages/video/api",
+    "packages/video/domain",
 ]
 
 [tool.ruff]
@@ -53,9 +70,13 @@ strict = true
 explicit_package_bases = true
 mypy_path = [
     "apps/studio-api/src",
+    "apps/video-api/src",
     "packages/imaging/src",
+    "packages/media-core/src",
     "packages/studio/api/src",
     "packages/studio/domain/src",
+    "packages/video/api/src",
+    "packages/video/domain/src",
 ]
 
 [tool.pytest.ini_options]

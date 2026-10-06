@@ -1,0 +1,17 @@
+# nexus-ai/packages/media-core
+
+## Cel
+Biblioteka `nexus-media-core` (pakiet `nexus_media`) wspólna dla modułów video i audio; podpakiety (oś czasu, graf ffmpeg, napisy) dodają kolejne kroki planu video.
+
+## Kto korzysta
+Moduły video i audio, potok `nexus-platform`.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `pyproject.toml` | pakiet `nexus-media-core` | krok video.01 | tak |
+| `src/nexus_media/` | kod biblioteki | krok video.01 | tak |
+| `tests/` | testy biblioteki | krok video.01 | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git i kroki planu.
