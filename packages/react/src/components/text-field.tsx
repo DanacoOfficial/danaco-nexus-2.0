@@ -14,8 +14,8 @@ export interface TextFieldProps extends BaseProps, NativeInputProps {
   value: string;
   onChange: (value: string) => void;
   hideLabel?: boolean;
-  description?: string;
-  error?: string;
+  description?: string | undefined;
+  error?: string | undefined;
   optional?: boolean;
   iconStart?: IconSlot;
   /** Dodatkowa kontrolka po prawej stronie pola (np. przycisk „Pokaż hasło”). */
@@ -183,12 +183,15 @@ export interface PasswordFieldProps extends Omit<
 > {
   /** Nowe hasło (rejestracja, zmiana) albo obecne (logowanie); steruje podpowiedzią menedżera haseł. */
   autoComplete?: "current-password" | "new-password";
+  /** Reguły haseł serwisu w składni atrybutu `passwordrules`; menedżery haseł generują zgodne hasło. */
+  passwordRules?: string;
 }
 
 /** Pole hasła z przyciskiem „Pokaż hasło”. Wklejanie jest dozwolone. */
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
-  function PasswordField({ autoComplete = "current-password", ...rest }, ref) {
+  function PasswordField({ autoComplete = "current-password", passwordRules, ...rest }, ref) {
     const [visible, setVisible] = useState(false);
+    const rulesAttribute = passwordRules ? { passwordrules: passwordRules } : {};
     return (
       <TextField
         ref={ref}
@@ -197,6 +200,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
+        {...rulesAttribute}
         endAction={
           <IconButton
             icon={visible ? <IconEyeOff size={16} /> : <IconEye size={16} />}

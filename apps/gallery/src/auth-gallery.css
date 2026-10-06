@@ -1,0 +1,44 @@
+@import "@nexus/design-tokens/css/tokens.css";
+@import "@nexus/design-fonts/fonts.css";
+@import "@nexus/design-styles/styles.css";
+
+body {
+  margin: 0;
+  background: var(--nx-app);
+  color: var(--nx-fg);
+  font-family: var(--nx-font-family-ui);
+}
+
+.auth-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-4);
+  max-inline-size: 32rem;
+  margin-inline: auto;
+  padding: var(--nx-space-6) var(--nx-space-4);
+}
+
+.auth-gallery__link,
+.auth-gallery__list a {
+  color: var(--nx-accent);
+}
+
+.auth-gallery__title {
+  margin: 0;
+  font: var(--nx-text-style-title);
+}
+
+.auth-gallery__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-2);
+  margin: 0;
+  padding-inline-start: var(--nx-space-5);
+}
+
+.auth-gallery__event {
+  min-block-size: 1lh;
+  margin: 0;
+  color: var(--nx-success);
+  font: var(--nx-text-style-body-sm);
+}
