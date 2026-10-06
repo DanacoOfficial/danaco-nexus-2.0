@@ -10,6 +10,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `test_retired_names.py` | testy kontroli nazw wycofanych i czystość repozytorium | krok `platforma.E27` | tak |
 | `contract/` | testy plików z `contracts/` (katalog błędów, schematy i rejestr zdarzeń, trasy, listy, schemat listy modułów natywnych) | krok `platforma.K01` | tak |
 | `paths.py` | ścieżki i wartości wspólne testów | krok `platforma.E10` | tak |
 | `test_registry.py` | rejestr: 26 składników, konwencja środowisk, porty, UID, nazwy, limity, `OnFailure` | krok `platforma.E10` | tak |

@@ -34,6 +34,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `extensions/fixtures/` | pliki wzorcowe poprawnych i niepoprawnych deklaracji punktów Premium | krok `r04.K01` | tak |
 | `examples/extensions.agent.json` | przykładowa rejestracja działań Agenta Nexus dla punktów Nexus Mail | krok `platforma.K02` | tak |
 | `retired-names.txt` | wzorce nazw wycofanych (rozdz. 18), jedno wyrażenie na wiersz | krok `platforma.E27` | tak |
+| `retired-names-exceptions.txt` | wyjątki kontroli nazw wycofanych: pliki blokad, negatywne materiały testów, liczby bez związku z portami | krok `platforma.E27` | tak |
 
 
 ## Sprzątanie
