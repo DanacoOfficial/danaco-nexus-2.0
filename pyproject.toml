@@ -82,6 +82,13 @@ mypy_path = [
     "packages/video/domain/src",
 ]
 
+[tool.coverage.run]
+source = ["packages/imaging/src/nexus_imaging"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
 [tool.pytest.ini_options]
 testpaths = ["apps", "packages", "tests"]
 addopts = "--import-mode=importlib"

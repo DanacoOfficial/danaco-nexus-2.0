@@ -3,7 +3,12 @@ name = "nexus-imaging"
 version = "0.0.0"
 description = "Deterministyczna biblioteka obróbki obrazów (bez modeli i bez programów serwera)."
 requires-python = "==3.12.*"
-dependencies = []
+dependencies = [
+    "numpy>=2.0",
+    "opencv-python-headless>=4.10",
+    "pillow>=11.0",
+    "pillow-heif>=0.20",
+]
 
 [build-system]
 requires = ["hatchling"]
