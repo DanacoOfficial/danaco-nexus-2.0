@@ -42,12 +42,16 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `values-units-staging.env` | wartości szablonów `apps/services/templates/ecosystem-units/` (konto `nexus-platform-test`, katalogi staging, programy) | krok `platforma.E14` | tak |
 | `database.py` | `python -m server.database render\|create\|check\|transfer`: `pg_hba.conf` i `pg_ident.conf` z rejestru, role i bazy składnika, kontrola `rola bazy`, przeniesienie baz przedsionka monolitu (domyślnie sam plan) | krok `platforma.E12` | tak |
 | `database_clusters.py` | klastry PostgreSQL 5433 i 5434, bazy składników z rejestru, bazy monolitu przenoszone do klastra przedsionków | krok `platforma.E12` | tak |
+| `ci_cluster.py` | klaster testowy CI (port 5435): `pg_hba.conf`, `pg_ident.conf`, rola `nexus_ci` z `CREATEDB`, SQL sprzątania baz starszych niż 6 godzin | krok `platforma.E32` | tak |
+| `ci_cluster_ops.py` | inicjalizacja danych klastra CI (`initdb`), zapis konfiguracji, rola, kontrola | krok `platforma.E32` | tak |
+| `ci_cluster_command.py` | `python -m server.ci_cluster_command render\|prepare\|role\|cleanup\|check` | krok `platforma.E32` | tak |
 | `database_access.py` | render `pg_hba.conf` i `pg_ident.conf` (mapa konto → rola, brak wpisu = odmowa) | krok `platforma.E12` | tak |
 | `database_sql.py` | zakładanie ról i baz bez superużytkownika, schemat `app`, prawa DML dla roli aplikacji i DDL dla roli migracji | krok `platforma.E12` | tak |
 | `database_psql.py` | wywołania `psql` przez gniazdo uniksowe | krok `platforma.E12` | tak |
 | `database_check.py` | kontrola `rola bazy`: superużytkownicy, uprawnienia, role i bazy poza rejestrem, reguły `pg_hba` | krok `platforma.E12` | tak |
 | `database_transfer.py` | przeniesienie baz `nexus_przedsionek` i `nextcloud_test` między klastrami (`pg_dump`, `pg_restore`, porównanie liczby wierszy) | krok `platforma.E12` | tak |
 | `values-postgres-staging.env` | wartości szablonu jednostki klastra PostgreSQL przedsionków (bez sekretów) | krok `platforma.E12` | tak |
+| `values-postgres-ci.env` | wartości szablonów jednostek klastra PostgreSQL testowego CI (bez sekretów) | krok `platforma.E32` | tak |
 | `environments_layout.py` | katalogi `environments/{production,test,staging}` (root 0755, bez ACL, bez zapisu dla `nexus-pipeline`) i ich opisy | krok `platforma.E28` | tak |
 | `environments_command.py` | podpolecenie `environments` instalatora | krok `platforma.E28` | tak |
 | `environments-docs/` | treść `README.md` katalogów środowisk (`production.md`, `test.md`, `staging.md`) | krok `platforma.E28` | tak |

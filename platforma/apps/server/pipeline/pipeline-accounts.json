@@ -41,7 +41,7 @@
       "uid": 1405,
       "katalog_domowy": "/danaco-projects/nexus-home/pipeline/postgres-ci",
       "runner": false,
-      "grupy": []
+      "grupy": ["danaco-nexus-sockets-ci"]
     }
   ]
 }

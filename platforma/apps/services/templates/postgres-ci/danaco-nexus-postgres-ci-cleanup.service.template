@@ -1,0 +1,22 @@
+[Unit]
+Description=Danaco Nexus 2.0 — usunięcie baz testowych CI starszych niż 6 godzin
+OnFailure=danaco-powiadom@%n.service
+After=danaco-nexus-postgres-ci.service
+Requires=danaco-nexus-postgres-ci.service
+RequiresMountsFor=@CLUSTER_MOUNTS@ @PROGRAMS_MOUNTS@
+
+[Service]
+Type=oneshot
+User=@CLUSTER_ACCOUNT@
+Group=@CLUSTER_GROUP@
+Environment=LD_LIBRARY_PATH=@POSTGRESQL_PROGRAMS_DIR@/usr/lib/x86_64-linux-gnu
+ExecStart=@POSTGRESQL_PROGRAMS_DIR@/usr/lib/postgresql/18/bin/psql -X -q -v ON_ERROR_STOP=1 \
+    -h @CLUSTER_SOCKET_DIR@ -p @CLUSTER_PORT@ -U @CLUSTER_ACCOUNT@ -d postgres \
+    -f @CLUSTER_CONFIG_DIR@/cleanup.sql
+TimeoutStartSec=5min
+MemoryMax=256M
+TasksMax=64
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

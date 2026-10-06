@@ -42,12 +42,16 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `test_qdrant_check.py` | ustalenia kontroli `qdrant` na prawdziwej instancji: zakres i termin tokenu, prawa i poprawność klucza, druga instancja przyjmująca token albo niedostępna | krok `platforma.E14` | tak |
 | `test_ecosystem_units.py` | jednostki `danaco-nexus-qdrant-staging` i `danaco-nexus-valkey-staging` oraz konfiguracja Qdranta: render, limity, utwardzenie, spójność wartości | krok `platforma.E14` | tak |
 | `sandbox_cluster.py` | prawdziwy klaster PostgreSQL 18 na gnieździe w katalogu tymczasowym (pomijany bez programów PostgreSQL) | krok `platforma.E12` | tak |
+| `ci_sandbox.py` | klaster próbny z plikami konfiguracji klastra CI (konto systemowe zastąpione kontem testu) | krok `platforma.E32` | tak |
 | `test_database_access.py` | klastry, nazwy ról i baz z rejestru (tabela 5.1.1), `pg_hba` i `pg_ident` | krok `platforma.E12` | tak |
 | `test_database_sql.py` | zakładanie ról i baz na klastrze próbnym: odmowy `pg_hba`, prawa DML i DDL | krok `platforma.E12` | tak |
 | `test_database_check.py` | kontrola `rola bazy` na klastrze próbnym | krok `platforma.E12` | tak |
 | `test_database_command.py` | polecenie `python -m server.database` | krok `platforma.E12` | tak |
 | `test_database_transfer.py` | przeniesienie baz monolitu między dwoma klastrami próbnymi | krok `platforma.E12` | tak |
 | `test_staging_cluster_unit.py` | jednostka klastra PostgreSQL przedsionków: konto, gniazda, ścieżki i limity | krok `platforma.E12` | tak |
+| `test_ci_cluster.py` | pliki klastra CI: `pg_hba`, `pg_ident`, rola, SQL sprzątania, polecenie `render` | krok `platforma.E32` | tak |
+| `test_ci_cluster_unit.py` | jednostki klastra CI i sprzątania: konto, port, gniazdo, limity, ścieżki, timer | krok `platforma.E32` | tak |
+| `test_ci_cluster_database.py` | klaster próbny: rola `nexus_ci`, odmowy `pg_hba`, usuwanie starych baz, kontrola | krok `platforma.E32` | tak |
 | `test_pipeline_accounts.py` | konta i grupy potoku, sudoers `danaco-nexus-pipeline`, tabela nftables runnerów, polecenie `potok` instalatora | krok `platforma.E29` | tak |
 | `switch_fixtures.py` | rejestr wydań, zamki, podpisy i atrapy poleceń do testów `services` | krok `platforma.E28` | tak |
 | `test_services_switch.py` | `services switch`: odmowy (wersja, podpis, zamek, sumy, środowisko), dowiązanie, `previous/1…5`, przerwanie przed `rename`, staging, `--ecosystem`, `--caddy` | krok `platforma.E28` | tak |

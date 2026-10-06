@@ -179,3 +179,8 @@ def test_polecenie_potok_z_wykonaj_wymaga_roota(
     monkeypatch.setattr("os.geteuid", lambda: 1000)
     assert install.main(["potok", "--wykonaj"]) == 1
     assert "wymaga uprawnień roota" in capsys.readouterr().err
+
+
+def test_konto_klastra_ci_nalezy_do_grupy_gniazd_ci(potok: pipeline_accounts.KontaPotoku) -> None:
+    konto = next(k for k in potok.plan.konta if k.nazwa == "nexus-postgres-ci")
+    assert konto.grupy == (accounts.GRUPA_GNIAZD["ci"],)

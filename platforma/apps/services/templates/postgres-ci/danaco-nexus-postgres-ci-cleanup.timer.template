@@ -1,0 +1,11 @@
+[Unit]
+Description=Danaco Nexus 2.0 — co godzinę usuwa bazy testowe CI starsze niż 6 godzin
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=2min
+Persistent=true
+Unit=danaco-nexus-postgres-ci-cleanup.service
+
+[Install]
+WantedBy=timers.target
