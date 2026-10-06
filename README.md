@@ -22,6 +22,9 @@ Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; e
 - `packages/video/` — montaż i animacja
 - `packages/audio/` — mowa, transkrypcja, dźwięk
 
+## Bramka jakości
+`make gate` uruchamia `nexus-releases gate --local` z `nexus-platform` (ruff, mypy, vulture, pytest z pokryciem, eslint, tsc, vitest, gitleaks, osv-scanner i pozostałe kontrole). Zależności: `UV_PROJECT_ENVIRONMENT=<katalog> uv sync --python 3.12`, `pnpm install --frozen-lockfile`; środowisko Pythona musi być dostępne jako `.venv` w korzeniu, a `node_modules/.bin` i `.venv/bin` w `PATH`.
+
 ## Pliki korzenia
 | Plik | Rola |
 |---|---|

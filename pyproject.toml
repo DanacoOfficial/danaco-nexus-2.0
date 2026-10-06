@@ -11,6 +11,9 @@ dependencies = [
   "nexus-video-domain",
   "studio-api",
   "video-api",
+  "nexus-workspace-api",
+  "nexus-workspace-domain",
+  "workspace-api",
 ]
 
 [[tool.uv.index]]
@@ -27,6 +30,7 @@ members = [
   "apps/builder-worker",
   "apps/studio-api",
   "apps/video-api",
+  "apps/workspace-api",
   "packages/builder/api",
   "packages/builder/domain",
   "packages/imaging",
@@ -35,6 +39,8 @@ members = [
   "packages/studio/domain",
   "packages/video/api",
   "packages/video/domain",
+  "packages/workspace/api",
+  "packages/workspace/domain",
 ]
 
 [tool.uv.sources]
@@ -48,6 +54,9 @@ nexus-media-core = { workspace = true }
 nexus-studio-api = { workspace = true }
 nexus-studio-domain = { workspace = true }
 nexus-video-api = { workspace = true }
+nexus-workspace-api = { workspace = true }
+nexus-workspace-domain = { workspace = true }
+workspace-api = { workspace = true }
 nexus-video-domain = { workspace = true }
 studio-api = { workspace = true }
 video-api = { workspace = true }
@@ -61,6 +70,8 @@ dev = [
   "psycopg[binary]>=3.2",
   "sqlalchemy>=2.0",
   "pytest>=9",
+  "pytest-asyncio>=1.0",
+  "httpx>=0.28",
   "pytest-cov>=7",
   "pytest-xdist>=3.6",
   "ruff>=0.15",
@@ -79,6 +90,8 @@ testpaths = ["apps", "packages", "tests", "tools"]
 pythonpath = ["packages/builder/api/tests", "tests/support", "tools"]
 addopts = "-ra --strict-markers --import-mode=importlib"
 anyio_mode = "auto"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 branch = true
@@ -89,6 +102,9 @@ source = [
   "apps/builder-api/src",
   "apps/builder-hosting/src",
   "apps/builder-worker/src",
+  "packages/workspace/domain/src/nexus_workspace_domain",
+  "packages/workspace/api/src/nexus_workspace_api",
+  "apps/workspace-api/src/workspace_api",
 ]
 
 [tool.coverage.report]
@@ -128,12 +144,15 @@ mypy_path = [
   "apps/builder-worker/src",
   "apps/studio-api/src",
   "apps/video-api/src",
+  "apps/workspace-api/src",
   "packages/imaging/src",
   "packages/media-core/src",
   "packages/studio/api/src",
   "packages/studio/domain/src",
   "packages/video/api/src",
   "packages/video/domain/src",
+  "packages/workspace/api/src",
+  "packages/workspace/domain/src",
 ]
 explicit_package_bases = true
 namespace_packages = true

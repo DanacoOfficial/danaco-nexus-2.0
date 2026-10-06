@@ -16,8 +16,11 @@ members = [
     "nexus-studio-domain",
     "nexus-video-api",
     "nexus-video-domain",
+    "nexus-workspace-api",
+    "nexus-workspace-domain",
     "studio-api",
     "video-api",
+    "workspace-api",
 ]
 
 [[package]]
@@ -508,8 +511,11 @@ dependencies = [
     { name = "nexus-studio-domain" },
     { name = "nexus-video-api" },
     { name = "nexus-video-domain" },
+    { name = "nexus-workspace-api" },
+    { name = "nexus-workspace-domain" },
     { name = "studio-api" },
     { name = "video-api" },
+    { name = "workspace-api" },
 ]
 
 [package.dev-dependencies]
@@ -518,6 +524,7 @@ dev = [
     { name = "builder-api-process" },
     { name = "builder-hosting-process" },
     { name = "builder-worker-process" },
+    { name = "httpx" },
     { name = "httpx2" },
     { name = "import-linter" },
     { name = "jsonschema" },
@@ -526,6 +533,7 @@ dev = [
     { name = "nexus-builder-domain" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pytest" },
+    { name = "pytest-asyncio" },
     { name = "pytest-cov" },
     { name = "pytest-xdist" },
     { name = "ruff" },
@@ -542,8 +550,11 @@ requires-dist = [
     { name = "nexus-studio-domain", editable = "packages/studio/domain" },
     { name = "nexus-video-api", editable = "packages/video/api" },
     { name = "nexus-video-domain", editable = "packages/video/domain" },
+    { name = "nexus-workspace-api", editable = "packages/workspace/api" },
+    { name = "nexus-workspace-domain", editable = "packages/workspace/domain" },
     { name = "studio-api", editable = "apps/studio-api" },
     { name = "video-api", editable = "apps/video-api" },
+    { name = "workspace-api", editable = "apps/workspace-api" },
 ]
 
 [package.metadata.requires-dev]
@@ -552,6 +563,7 @@ dev = [
     { name = "builder-api-process", editable = "apps/builder-api" },
     { name = "builder-hosting-process", editable = "apps/builder-hosting" },
     { name = "builder-worker-process", editable = "apps/builder-worker" },
+    { name = "httpx", specifier = ">=0.28" },
     { name = "httpx2" },
     { name = "import-linter", specifier = ">=2.9" },
     { name = "jsonschema", specifier = ">=4.23" },
@@ -560,6 +572,7 @@ dev = [
     { name = "nexus-builder-domain", editable = "packages/builder/domain" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "pytest", specifier = ">=9" },
+    { name = "pytest-asyncio", specifier = ">=1.0" },
     { name = "pytest-cov", specifier = ">=7" },
     { name = "pytest-xdist", specifier = ">=3.6" },
     { name = "ruff", specifier = ">=0.15" },
@@ -679,6 +692,38 @@ requires-dist = [
 name = "nexus-video-domain"
 version = "0.0.0"
 source = { editable = "packages/video/domain" }
+
+[[package]]
+name = "nexus-workspace-api"
+version = "0.0.0"
+source = { editable = "packages/workspace/api" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "nexus-workspace-domain" },
+    { name = "prometheus-client" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastapi", specifier = ">=0.130" },
+    { name = "nexus-workspace-domain", editable = "packages/workspace/domain" },
+    { name = "prometheus-client", specifier = ">=0.22" },
+]
+
+[[package]]
+name = "nexus-workspace-domain"
+version = "0.0.0"
+source = { editable = "packages/workspace/domain" }
+dependencies = [
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "pydantic-settings", specifier = ">=2.10" },
+]
 
 [[package]]
 name = "numpy"
@@ -884,6 +929,20 @@ wheels = [
 ]
 
 [[package]]
+name = "pydantic-settings"
+version = "2.15.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+    { name = "typing-inspection" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/68/ca/31c57507b13119d7d3cfa1576dad2911a4861e3be07b579395f4e9d393f9/pydantic_settings-2.15.0.tar.gz", hash = "sha256:694b793e84f766ba76a90ebdefc01d0a9a045dab0382bee70393da93712ad117", size = 261253, upload-time = "2026-08-07T09:24:57.419Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/30/a4/2bffa9f8e804325a09867f0e9d30795c80ea9f8d62560bd1b6ad6220eb2f/pydantic_settings-2.15.0-py3-none-any.whl", hash = "sha256:0ba092c291c94baceb5eff768aa0d56400a457585bc0175925a5a5510303da42", size = 69413, upload-time = "2026-08-07T09:24:55.839Z" },
+]
+
+[[package]]
 name = "pygments"
 version = "2.21.0"
 source = { registry = "https://pypi.org/simple" }
@@ -906,6 +965,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e4/47/b9efed96c114afcfa3c9d3fe98a76a1d14c74a9e266d397cf6eb64be5e01/pytest-9.1.1.tar.gz", hash = "sha256:1088fbde8f2b49d95a549a195707afa7a76a3ce9bcadc26b6d71f0ffda5fe313", size = 1636369, upload-time = "2026-06-19T10:58:32.857Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl", hash = "sha256:37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c", size = 386536, upload-time = "2026-06-19T10:58:31.347Z" },
+]
+
+[[package]]
+name = "pytest-asyncio"
+version = "1.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pytest" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/43/7c/d36d04db312ecf4298932ef77e6e4a9e8ad017906e24e34f0b0c361a2473/pytest_asyncio-1.4.0.tar.gz", hash = "sha256:c6c0d2259945122819f171a32ecea2c349ead889ee28176caaf492143424be42", size = 58514, upload-time = "2026-05-26T09:56:04.083Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/03/e2/08a497ef684b88559c9cc5f4ad53a37e7b99e727094a86d6ea32536d5d3c/pytest_asyncio-1.4.0-py3-none-any.whl", hash = "sha256:933ca923a23075a87fb7070c0ec272a6848489824d887c85c812670932835aa1", size = 16930, upload-time = "2026-05-26T09:56:02.576Z" },
 ]
 
 [[package]]
@@ -933,6 +1005,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/78/b4/439b179d1ff526791eb921115fca8e44e596a13efeda518b9d845a619450/pytest_xdist-3.8.0.tar.gz", hash = "sha256:7e578125ec9bc6050861aa93f2d59f1d8d085595d6551c2c90b6f4fad8d3a9f1", size = 88069, upload-time = "2025-07-01T13:30:59.346Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ca/31/d4e37e9e550c2b92a9cbc2e4d0b7420a27224968580b5a447f420847c975/pytest_xdist-3.8.0-py3-none-any.whl", hash = "sha256:202ca578cfeb7370784a8c33d6d05bc6e13b4f25b5053c30a152269fd10f0b88", size = 46396, upload-time = "2025-07-01T13:30:56.632Z" },
+]
+
+[[package]]
+name = "python-dotenv"
+version = "1.2.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/26/2fbeedb218a787a5eea551c7532cac4e009f83d689dd2faa0d0353473f86/python_dotenv-1.2.4.tar.gz", hash = "sha256:f0d53e69935a851c0dcc78f3ab7aaccd8cabef0b92382b576b824212902873c0", size = 60824, upload-time = "2026-10-01T05:36:10Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl", hash = "sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc", size = 23266, upload-time = "2026-10-01T05:36:08.633Z" },
 ]
 
 [[package]]
@@ -1167,4 +1248,21 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/66/3e/4d08c5903b2c0c70cad583c170cc4a663fc6a61e2ad00b711fcda61358cd/vulture-2.16.tar.gz", hash = "sha256:f8d9f6e2af03011664a3c6c240c9765b3f392917d3135fddca6d6a68d359f717", size = 52680, upload-time = "2026-03-25T14:41:27.141Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f5/be/f935130312330614811dae2ea9df3f395f6d63889eb6c2e68c14507152ee/vulture-2.16-py3-none-any.whl", hash = "sha256:6e0f1c312cef1c87856957e5c2ca9608834a7c794c2180477f30bf0e4cc58eee", size = 26993, upload-time = "2026-03-25T14:41:26.21Z" },
+]
+
+[[package]]
+name = "workspace-api"
+version = "0.0.0"
+source = { editable = "apps/workspace-api" }
+dependencies = [
+    { name = "nexus-workspace-api" },
+    { name = "nexus-workspace-domain" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "nexus-workspace-api", editable = "packages/workspace/api" },
+    { name = "nexus-workspace-domain", editable = "packages/workspace/domain" },
+    { name = "uvicorn", specifier = ">=0.35" },
 ]

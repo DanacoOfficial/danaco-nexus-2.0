@@ -1,0 +1,1 @@
+"""Aplikacja HTTP modułu workspace."""
