@@ -11,7 +11,9 @@ import pytest_asyncio
 from services import Cluster, ValkeyServer, postgres_cluster
 
 if TYPE_CHECKING:
+    from fastapi import FastAPI
     from nexus_identity.health import HealthRegistry
+    from nexus_identity.metrics import Metrics
 
 # Moduły pakietu importuje się wewnątrz fixtur: conftest ładuje się przed startem pomiaru pokrycia
 # bramki, więc import na poziomie modułu ukryłby przed nim definicje z pakietu.
@@ -47,6 +49,29 @@ async def broken_registry() -> HealthRegistry:
     registry.register("migrations", _fails, CheckKind.HEAVY)
     await registry.refresh()
     return registry
+
+
+@pytest.fixture
+def metrics() -> Metrics:
+    from nexus_identity.metrics import Metrics
+
+    return Metrics.create("0.1.0", "api", "test")
+
+
+@pytest.fixture
+def public_app(healthy_registry: HealthRegistry, metrics: Metrics) -> FastAPI:
+    from nexus_identity.app import create_public_app
+    from settings import make_settings
+
+    return create_public_app(make_settings(), healthy_registry, metrics)
+
+
+@pytest.fixture
+def internal_app(healthy_registry: HealthRegistry, metrics: Metrics) -> FastAPI:
+    from nexus_identity.app import create_internal_app
+    from settings import make_settings
+
+    return create_internal_app(make_settings(), healthy_registry, metrics)
 
 
 @pytest.fixture(scope="session")
