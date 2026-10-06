@@ -1,0 +1,42 @@
+"""Wspólne dla testów piaskownicy: wymóg ``bwrap``, pominięcie bez niego i uruchamianie poleceń w środku."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+from pathlib import Path
+
+import pytest
+from nexus_agent.sandbox import bwrap, bwrap_runtime
+
+REQUIRED = os.environ.get("NEXUS_REQUIRE_SANDBOX", "") == "1"
+
+sandbox_mark = pytest.mark.skipif(not REQUIRED and not bwrap_runtime.available(), reason="bwrap niedostępny")
+
+
+@pytest.fixture(autouse=True)
+def required_sandbox() -> None:
+    """Z ``NEXUS_REQUIRE_SANDBOX=1`` niedziałający ``bwrap`` to błąd, nie pominięcie.
+
+    Błąd w przygotowaniu testu, a nie przy imporcie modułu: błąd zbierania testów przerwałby
+    cały przebieg pytest i ukrył wyniki pozostałych plików.
+    """
+    if REQUIRED and not bwrap_runtime.available():
+        pytest.fail(
+            "NEXUS_REQUIRE_SANDBOX=1, a bwrap nie działa na tym serwerze — agent kont klientów "
+            "odmawia pracy. Sprawdź pakiet bubblewrap i sysctl "
+            "kernel.apparmor_restrict_unprivileged_userns (ma być 0).",
+            pytrace=False,
+        )
+
+
+def in_sandbox(command: str, project: Path) -> str:
+    """Uruchamia polecenie powłoki w piaskownicy z jednym katalogiem do zapisu."""
+    args = bwrap.command(
+        bwrap_runtime.find_bwrap(),
+        ["/usr/bin/sh", "-c", command],
+        cwd=project,
+        write=(project,),
+    )
+    result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
+    return result.stdout + result.stderr

@@ -17,7 +17,6 @@ import os
 import shlex
 import socket
 import subprocess
-import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -27,47 +26,16 @@ from nexus_agent.engine import runner
 from nexus_agent.sandbox import (
     bwrap,
     bwrap_constants,
-    bwrap_overlay,
     bwrap_runtime,
-    bwrap_secrets,
     sandbox_environment,
 )
 from nexus_agent.sandbox.policy import sandbox_active
+from support.sandbox import in_sandbox, required_sandbox, sandbox_mark  # noqa: F401
 
-REQUIRED = os.environ.get("NEXUS_WYMAGAJ_PIASKOWNICY", "") == "1"
-
-pytestmark = pytest.mark.skipif(not REQUIRED and not bwrap_runtime.available(), reason="bwrap niedostępny")
-
-
-@pytest.fixture(autouse=True)
-def _required_sandbox() -> None:
-    """Z ``NEXUS_WYMAGAJ_PIASKOWNICY=1`` niedziałający ``bwrap`` to błąd, nie pominięcie.
-
-    Błąd w przygotowaniu testu, a nie przy imporcie modułu: błąd zbierania testów przerwałby
-    cały przebieg pytest i ukrył wyniki pozostałych plików.
-    """
-    if REQUIRED and not bwrap_runtime.available():
-        pytest.fail(
-            "NEXUS_WYMAGAJ_PIASKOWNICY=1, a bwrap nie działa na tym serwerze — agent kont klientów "
-            "odmawia pracy. Sprawdź pakiet bubblewrap i sysctl "
-            "kernel.apparmor_restrict_unprivileged_userns (ma być 0).",
-            pytrace=False,
-        )
+pytestmark = sandbox_mark
 
 
 NEXUS_CODE = Path(runner.__file__).resolve()
-
-
-def in_sandbox(command: str, project: Path) -> str:
-    """Uruchamia polecenie powłoki w piaskownicy z jednym katalogiem do zapisu."""
-    args = bwrap.command(
-        bwrap_runtime.find_bwrap(),
-        ["/usr/bin/sh", "-c", command],
-        cwd=project,
-        write=(project,),
-    )
-    result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
-    return result.stdout + result.stderr
 
 
 def test_user_project_is_visible(tmp_path: Path) -> None:
@@ -253,12 +221,17 @@ HIDDEN = (
     "/home",
     "/var/log",
 )
+
+
 #: Jedyny katalog z ``/etc/danaco`` widoczny w piaskownicy: klucze darmowych API (decyzja
 #: właściciela). Wchodzi do ``_sprawdz_wglad`` jak katalog zamontowany, więc
 #: ``/etc/danaco`` może pokazać wyłącznie ten podkatalog.
 API_KEYS = Path("/etc/danaco/klucze")
+
+
 #: Znacznik zmiennej procesu roboczego — nie może się pojawić nigdzie w piaskownicy.
 SERVER_VARIABLE = ("NEXUS_PROBA_W216", "wartosc-serwera-w216")
+
 
 VIEW_SCRIPT = (
     "for p in " + " ".join(HIDDEN) + "; do "
@@ -442,6 +415,8 @@ def test_passwd_and_hosts_do_not_reveal_server(tmp_path: Path) -> None:
 # --- token subskrypcji Claude --------------------------------------------------------------
 
 TRIAL_TOKEN = "sk-ant-oat01-" + "Q" * 12 + "W216ZNACZNIK"
+
+
 #: Wzorzec znajduje token, ale sam go nie zawiera — inaczej trafiałby we własny wiersz polecenia.
 TOKEN_PATTERN = "Q{12}W216ZNACZNI[K]"
 
@@ -567,422 +542,3 @@ def test_cli_profile_shows_only_sessions_of_this_account(tmp_path: Path, monkeyp
         result.stdout + result.stderr
     )
     assert (sessions / "nowa.jsonl").read_text(encoding="utf-8") == "zapis\n"
-
-
-# --- sekrety łańcucha narzędzi (Z24) ------------------------------------------------------
-
-
-def _chain_with_secrets(directory: Path) -> dict[str, str]:
-    """Atrapa łańcucha narzędzi: pliki z sekretami i pliki potrzebne programom (ścieżka → treść)."""
-    files = {
-        "web/sklep/program/.env": "APP_SECRET=tajne\n",
-        "web/sklep/program/.env.example": "APP_SECRET=\n",
-        "web/sklep/program/config/credentials.yml": "klucz: tajne\n",
-        "web/calcom/program/gh.env": "GH_TOKEN=tajne\n",
-        "web/prywatny/.npmrc": "//registry.npmjs.org/:_authToken=tajne\n",
-        "web/plane/program/.npmrc": "node-linker=hoisted\n",
-        "kod/go/go/go.env": "GOTOOLCHAIN=local\n",
-        "obraz/model/tokenizer.json": '{"model": "bpe"}\n',
-        "bezpieczenstwo/semgrep/reguly/secrets/detected-generic-secret.yaml": "rules: []\n",
-        "zasoby/szablon/zrodlo/.env": "NEXT_PUBLIC_ADRES=http://localhost\n",
-        "bin/slowa-kluczowe": "#!/bin/sh\necho frazy\n",
-    }
-    for path, content in files.items():
-        file = directory / path
-        file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(content, encoding="utf-8")
-    (directory / "bin" / "slowa-kluczowe").chmod(0o755)
-    # Dowiązanie do sekretu: zasłania się sam plik, a dowiązanie nie psuje startu piaskownicy.
-    (directory / "web" / "sklep" / "program" / "link.env").symlink_to(".env")
-    return files
-
-
-def test_sandbox_masks_program_secrets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Pliki z sekretami łańcucha narzędzi są w piaskownicy puste; pliki potrzebne programom — nie.
-
-    ``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestru i plik ``credentials.yml``
-    znikają z zasięgu agenta. Zostają: ``go.env``, ``tokenizer.json``, ustawienia pnpm w ``.npmrc``,
-    reguły semgrep z „secret” w nazwie, program z „klucz” w nazwie, wzór ``.env.example``
-    i publiczne szablony z ``zasoby``.
-    """
-    chain, project = tmp_path / "programy", tmp_path / "projekt"
-    project.mkdir()
-    files = _chain_with_secrets(chain)
-    monkeypatch.setattr(bwrap_constants, "TOOLCHAIN", chain)
-    bwrap_secrets.forget_secrets()
-    try:
-        script = "; ".join(f"printf '%s %s\\n' {path} $(wc -c < {chain / path})" for path in files)
-        sizes = dict(line.split() for line in in_sandbox(script, project).splitlines())
-        covered = {path for path, size in sizes.items() if size == "0"}
-        assert covered == {
-            "web/sklep/program/.env",
-            "web/sklep/program/config/credentials.yml",
-            "web/calcom/program/gh.env",
-            "web/prywatny/.npmrc",
-        }, sizes
-        assert set(sizes) == set(files)
-        # Przez dowiązanie też widać pusty plik — i dowiązanie nie przerywa startu piaskownicy.
-        assert in_sandbox(f"wc -c < {chain}/web/sklep/program/link.env", project).strip() == "0"
-
-        # Przełącznik wyłącza maskowanie (wyjście awaryjne, gdy wzorzec zabrał plik programowi).
-        monkeypatch.setattr(bwrap_secrets, "enabled_masking", lambda: False)
-        assert in_sandbox(f"cat {chain}/web/sklep/program/.env", project).strip() == "APP_SECRET=tajne"
-    finally:
-        bwrap_secrets.forget_secrets()
-
-
-def test_secrets_list_cached_and_refreshed_in_background(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Start piaskownicy nie czeka na przeszukiwanie łańcucha: lista żyje kilka minut, potem
-    odświeża się w tle, a do tego czasu obowiązuje poprzednia."""
-    import time
-
-    chain = tmp_path / "programy"
-    _chain_with_secrets(chain)
-    bwrap_secrets.forget_secrets()
-    try:
-        first = bwrap_secrets.secret_files(chain)
-        assert chain / "web" / "calcom" / "program" / "gh.env" in first
-        new = chain / "web" / "nowy" / ".env"
-        new.parent.mkdir(parents=True)
-        new.write_text("HASLO=x\n", encoding="utf-8")
-        assert bwrap_secrets.secret_files(chain) == first, "świeża lista z pamięci"
-        monkeypatch.setattr(bwrap_constants, "SECRETS_VALIDITY_S", 0.0)
-        assert bwrap_secrets.secret_files(chain) == first, "przeterminowana — odświeżenie w tle"
-        for _ in range(100):
-            if new in bwrap_secrets.secret_files(chain):
-                break
-            time.sleep(0.05)
-        assert new in bwrap_secrets.secret_files(chain)
-    finally:
-        bwrap_secrets.forget_secrets()
-
-
-def test_first_secrets_scan_runs_once_for_parallel_calls(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Po starcie workera wiele zadań naraz pyta o listę sekretów: łańcuch przeszukuje się raz,
-    a pozostałe wywołania czekają na ten wynik (przegląd P1 — skan idzie w wątku, nie w pętli)."""
-    import threading
-    import time
-
-    chain = tmp_path / "programy"
-    searches: list[Path] = []
-
-    def free_search(root: Path) -> tuple[Path, ...]:
-        searches.append(root)
-        time.sleep(0.2)
-        return (root / "gh.env",)
-
-    monkeypatch.setattr(bwrap_secrets, "_search_secret", free_search)
-    # Świeży stan modułu na czas testu (monkeypatch przywraca poprzedni): przy zakleszczeniu sprzątanie
-    # nie czeka na blokadę, którą trzyma zawieszony wątek.
-    monkeypatch.setattr(bwrap_secrets, "_secrets", {})
-    monkeypatch.setattr(bwrap_secrets, "_refreshed_secrets", set())
-    monkeypatch.setattr(bwrap_secrets, "_secret_lock", threading.Lock())
-    monkeypatch.setattr(bwrap_secrets, "_first_search", threading.Lock())
-    results: list[tuple[Path, ...]] = []
-    errors: list[BaseException] = []
-
-    def call() -> None:
-        try:
-            results.append(bwrap_secrets.secret_files(chain))
-        except BaseException as error:  # noqa: BLE001 - błąd z wątku ma wyjść w teście, nie zginąć
-            errors.append(error)
-
-    # Wątki demoniczne: zakleszczenie oblewa test, zamiast zawiesić pytest (bramkę wydań).
-    threads = [threading.Thread(target=call, daemon=True) for _ in range(6)]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join(timeout=10)
-    assert not any(thread.is_alive() for thread in threads), "zakleszczenie przy pierwszym przeszukaniu"
-    assert errors == []
-    assert searches == [chain]
-    assert results == [(chain / "gh.env",)] * 6
-
-
-def test_search_error_does_not_leave_empty_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Nieudane przeszukanie zapisywało pustą listę na 10 minut — piaskownica bez żadnej zasłony.
-    Teraz błąd wychodzi do wywołującego (polecenie piaskownicy nie powstaje), a lista nie jest zapisana."""
-    chain = tmp_path / "programy"
-    attempts: list[int] = []
-
-    def search(root: Path) -> tuple[Path, ...]:
-        attempts.append(1)
-        if len(attempts) == 1:
-            raise PermissionError("katalog bez prawa odczytu")
-        return (root / "a.env",)
-
-    monkeypatch.setattr(bwrap_secrets, "_search_secret", search)
-    bwrap_secrets.forget_secrets()
-    try:
-        with pytest.raises(PermissionError):
-            bwrap_secrets.secret_files(chain)
-        assert bwrap_secrets.secret_files(chain) == (chain / "a.env",)
-    finally:
-        bwrap_secrets.forget_secrets()
-
-
-def test_file_without_check_permission_does_not_break_scan(tmp_path: Path) -> None:
-    """Katalog z prawem odczytu, ale bez prawa przejścia: ``stat`` jego plików zgłasza EACCES. Taki plik
-    jest pomijany (konto usługi i tak go nie przeczyta), a reszta łańcucha zostaje przeszukana."""
-    import os
-
-    chain = tmp_path / "programy"
-    _chain_with_secrets(chain)
-    closed = chain / "web" / "zamkniety"
-    closed.mkdir()
-    (closed / ".env").write_text("HASLO=x\n", encoding="utf-8")
-    closed.chmod(0o444)
-    try:
-        if os.geteuid() == 0:
-            pytest.skip("root przechodzi przez każdy katalog")
-        list_ = bwrap_secrets._search_secret(chain)
-        assert chain / "web" / "calcom" / "program" / "gh.env" in list_
-    finally:
-        closed.chmod(0o755)
-
-
-def test_secrets_preparation_does_not_block_event_loop(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Pierwsze przeszukanie w kodzie asynchronicznym (terminal modułu Kod, przebieg CLI) idzie
-    w wątku: w tym czasie pętla zdarzeń obsługuje inne zadania (przegląd P1, V3)."""
-    import asyncio
-    import time
-
-    chain = tmp_path / "programy"
-    chain.mkdir()
-    monkeypatch.setattr(bwrap_constants, "TOOLCHAIN", chain)
-    monkeypatch.setattr(bwrap_secrets, "enabled_masking", lambda: True)
-
-    def free(_root: Path) -> tuple[Path, ...]:
-        time.sleep(0.5)
-        return ()
-
-    monkeypatch.setattr(bwrap_secrets, "_search_secret", free)
-    bwrap_secrets.forget_secrets()
-
-    async def run() -> int:
-        bars = 0
-
-        async def heart() -> None:
-            nonlocal bars
-            while True:
-                await asyncio.sleep(0.05)
-                bars += 1
-
-        task = asyncio.create_task(heart())
-        await bwrap_secrets.prepare_secrets()
-        task.cancel()
-        return bars
-
-    try:
-        assert asyncio.run(run()) >= 5, "pętla zdarzeń stała w czasie przeszukania"
-    finally:
-        bwrap_secrets.forget_secrets()
-
-
-@pytest.mark.skipif(
-    not Path("/danaco/programy/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
-)
-def test_toolchain_programs_work_with_masking(tmp_path: Path) -> None:
-    """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,
-    a plik ``tokenizer.json`` modelu i ``go.env`` zostają czytelne."""
-    bwrap_secrets.forget_secrets()
-    tokenizer = next(Path("/danaco/programy/modele").glob("*/tokenizer.json"), None)
-    commands = [
-        "/danaco/programy/kod/go/go/bin/go version",
-        "/danaco/programy/kod/node/bin/node --version",
-        "/danaco/programy/kod/python/srodowiska/narzedzia/bin/python3 --version",
-        "test -s /danaco/programy/kod/go/go/go.env && echo GO-ENV",
-    ]
-    if tokenizer is not None:
-        commands.append(f"test -s {tokenizer} && echo TOKENIZER")
-    output = in_sandbox(" && ".join(commands), tmp_path)
-    assert "go version go" in output and "GO-ENV" in output, output
-    assert "Python 3" in output and "\nv" in f"\n{output}", output
-    if tokenizer is not None:
-        assert "TOKENIZER" in output
-
-
-# --- zapis programów w piaskownicy (audyt zapisu programów) ----------------------------------
-
-
-def test_programs_environment_redirects_writes_outside_toolchain(tmp_path: Path, monkeypatch) -> None:
-    """Zmienne /etc/environment wskazujące katalogi do zapisu dostają katalog uruchomienia,
-    zależności budów — pamięć konta; sekrety nie wchodzą wcale."""
-    system = tmp_path / "environment"
-    system.write_text(
-        'PATH="/danaco/programy/bin:/usr/bin"\n'
-        "CARGO_HOME=/danaco/programy/kod/rust/cargo\n"
-        "PNPM_CONFIG_STORE_DIR=/danaco/programy/zasoby/pnpm/store\n"
-        "GRADLE_USER_HOME=/danaco/cache/gradle\n"
-        "GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches\n"
-        "JAVA_HOME=/danaco/programy/kod/java/jdk-21\n"
-        "STRIPE_API_KEY=sk_live_nie\n",
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(bwrap_constants, "SYSTEM_ENVIRONMENT", system)
-    home, memory = tmp_path / "dom", tmp_path / "pamiec"
-
-    variables = sandbox_environment.program_environment(home, memory=memory)
-    assert variables["PATH"] == "/danaco/programy/bin:/usr/bin"
-    assert variables["CARGO_HOME"] == str(home / ".cargo")
-    assert variables["GRADLE_USER_HOME"] == str(memory / "gradle")
-    assert variables["PNPM_CONFIG_STORE_DIR"] == str(memory / "pnpm" / "store")
-    assert variables["npm_config_cache"] == str(memory / "npm")
-    maven = f"-Dmaven.repo.local={memory / 'maven'} -Dmaven.repo.local.tail=/danaco/cache/maven"
-    assert variables["MAVEN_OPTS"] == maven
-    # Wspólne pamięci tylko do odczytu i położenia SDK zostają.
-    assert variables["GRADLE_RO_DEP_CACHE"] == "/danaco/cache/gradle/caches"
-    assert variables["JAVA_HOME"] == "/danaco/programy/kod/java/jdk-21"
-    assert "STRIPE_API_KEY" not in variables
-    # Bez pamięci konta (konto próbne) zależności zostają w katalogu uruchomienia.
-    without_memory = sandbox_environment.program_environment(home)
-    assert without_memory["GRADLE_USER_HOME"].startswith(f"{home}/")
-    assert all(not value.startswith(str(memory)) for value in without_memory.values())
-
-
-def test_build_memory_separate_per_account_and_cleared_after_limit(tmp_path: Path, monkeypatch) -> None:
-    one, second = (sandbox_environment.build_memory(tmp_path, account) for account in ("konto-a", "konto-b"))
-    assert one != second and one.parent == second.parent
-    assert (one.stat().st_mode & 0o777) == 0o700
-    (one / "gradle").mkdir()
-    (one / "gradle" / "duzy.bin").write_bytes(b"x" * 4096)
-    (one / "dowiazanie").symlink_to("/usr/bin")  # nie liczone, nie śledzone
-    # W limicie albo przed upływem okna sprawdzania — pamięć zostaje.
-    monkeypatch.setattr(bwrap_constants, "BUILD_MEMORY_LIMIT_B", 1024)
-    assert (sandbox_environment.build_memory(tmp_path, "konto-a") / "gradle" / "duzy.bin").is_file()
-    monkeypatch.setattr(bwrap_constants, "BUILD_MEMORY_CHECK_S", 0.0)
-    after_limit = sandbox_environment.build_memory(tmp_path, "konto-a")
-    assert after_limit == one and after_limit.is_dir() and not (after_limit / "gradle").exists()
-    assert second.is_dir()
-    assert Path("/usr/bin").is_dir()
-
-
-def test_sdk_write_redirects_without_program_copy(tmp_path: Path) -> None:
-    """Blokada Fluttera (podpięty pusty plik) i warstwy overlay nad wtyczką Gradle Fluttera
-    i ``lighthouse/.tmp``: program dopisuje w swoim katalogu, zapis ląduje w katalogu zadania,
-    źródła zostają tylko do odczytu, a program w łańcuchu się nie zmienia — bez kopii programu."""
-    lock = bwrap_constants.SDK_WRITE[0][0]
-    plugin = bwrap_constants.GRADLE_PLUGIN
-    lighthouse = bwrap_constants.LIGHTHOUSE_TMP
-    if not (lock.is_file() and plugin.is_dir() and lighthouse.is_dir()):
-        pytest.skip("brak Fluttera i Lighthouse w łańcuchu narzędzi tej maszyny")
-    directory = tmp_path / "zadanie"
-    directory.mkdir()
-    place = bwrap_overlay.sdk_write(Path(tempfile.mkdtemp(dir=tmp_path)))
-    overlays = {m.target: m for m in place if isinstance(m, bwrap_overlay.Overlay)}
-    files = [m for m in place if not isinstance(m, bwrap_overlay.Overlay)]
-    assert [target for _, target in files] == [lock]
-    assert set(overlays) == {plugin, lighthouse}
-    # Nic nie jest kopiowane: blokada pusta, warstwy puste.
-    assert files[0][0].stat().st_size == 0
-    assert all(not any(n.upper.iterdir()) and not any(n.work.iterdir()) for n in overlays.values())
-    przed = sorted(p.name for p in plugin.iterdir())
-    before_lh = sorted(p.name for p in lighthouse.iterdir())
-    args = bwrap.command(
-        bwrap_runtime.find_bwrap(),
-        [
-            "/usr/bin/sh",
-            "-c",
-            f"touch {lock} && echo BLOKADA; "
-            f"mkdir -p {plugin}/build/proba {plugin}/.gradle && echo WTYCZKA; "
-            f"test -f {plugin}/settings.gradle.kts && echo SKRYPTY; "
-            f"touch {plugin}/settings.gradle.kts 2>/dev/null || echo ZRODLA_TYLKO_ODCZYT; "
-            f"echo raport > {lighthouse}/raport.json && echo LIGHTHOUSE",
-        ],
-        cwd=directory,
-        write=(directory,),
-        files=place,
-    )
-    assert "--overlay-src" in args
-    result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
-    expected = ["BLOKADA", "WTYCZKA", "SKRYPTY", "ZRODLA_TYLKO_ODCZYT", "LIGHTHOUSE"]
-    assert result.stdout.split() == expected, result.stdout + result.stderr
-    # Program w łańcuchu bez zmian, zapis w górnych warstwach zadania.
-    assert sorted(p.name for p in plugin.iterdir()) == przed
-    assert sorted(p.name for p in lighthouse.iterdir()) == before_lh
-    assert (overlays[plugin].upper / "build" / "proba").is_dir()
-    assert (overlays[lighthouse].upper / "raport.json").read_text() == "raport\n"
-    # Katalog roboczy overlay (jądro zakłada w nim ``work`` z prawami 000) też da się usunąć.
-    task = next(iter(overlays.values())).upper.parent.parent
-    bwrap_overlay.delete_tree(task)
-    assert not task.exists()
-
-
-def test_chrome_gpg_and_account_memory_in_sandbox(tmp_path: Path) -> None:
-    """Chrome działa z nakładki (bez własnej piaskownicy), gpg-agent ma katalog gniazd,
-    a pamięci kont serwera w /danaco/cache są puste."""
-    home = tmp_path / "dom"
-    variables = bwrap_overlay.chrome_overlay(home / ".bin")
-    if not variables:
-        pytest.skip("brak Chrome na tej maszynie")
-    assert {variables[name] for name in bwrap_constants.CHROME_VARIABLES} == {str(home / ".bin" / "chrome")}
-    script = (
-        '"$CHROME_PATH" --headless=new --dump-dom "data:text/html,<p>strona-ok</p>" 2>/dev/null; '
-        'test -d "/run/user/$(id -u)" && echo GNIAZDA; '
-        f"echo KONTA; ls -A {bwrap_constants.ACCOUNT_MEMORY}"
-    )
-    args = bwrap.command(
-        bwrap_runtime.find_bwrap(),
-        ["/usr/bin/sh", "-c", script],
-        cwd=tmp_path,
-        write=(tmp_path,),
-        read=(bwrap_constants.SERVER_MEMORY,),
-        process_environment=sandbox_environment.base_environment({**variables, "HOME": str(home)}),
-    )
-    result = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
-    assert "strona-ok" in result.stdout and "GNIAZDA" in result.stdout, result.stdout + result.stderr
-    # Widać najwyżej drogę do katalogu zadania, gdy test biegnie w pamięci konta (TMPDIR serwera).
-    route = (
-        {tmp_path.resolve().relative_to(bwrap_constants.ACCOUNT_MEMORY).parts[0]}
-        if tmp_path.resolve().is_relative_to(bwrap_constants.ACCOUNT_MEMORY)
-        else set()
-    )
-    assert set(result.stdout.split("KONTA")[-1].split()) <= route, "pamięci kont serwera mają być niewidoczne"
-
-
-def test_java_gets_network_relay(tmp_path: Path) -> None:
-    """Java nie czyta ``HTTPS_PROXY``: Maven dostaje przekaźnik w ``MAVEN_OPTS`` (transport
-    ``wagon``), Gradle — w ``gradle.properties``, zakładanym bez podążania za dowiązaniami."""
-    from nexus_agent.sandbox import network_proxy
-
-    join = network_proxy.Join()
-    try:
-        args = bwrap.command(
-            bwrap_runtime.find_bwrap(),
-            ["/usr/bin/true"],
-            cwd=tmp_path,
-            write=(tmp_path,),
-            proxy=join,
-            process_environment={"PATH": "/usr/bin", "MAVEN_OPTS": "-Dmaven.repo.local=/r"},
-        )
-    finally:
-        join.close()
-    maven = args[args.index("MAVEN_OPTS") + 1]
-    assert maven.startswith("-Dmaven.repo.local=/r ") and "-Dhttps.proxyPort=3128" in maven
-    assert "-Dmaven.resolver.transport=wagon" in maven
-
-    gradle = tmp_path / "pamiec" / "gradle"
-    sandbox_environment.gradle_settings(gradle)
-    content = (gradle / "gradle.properties").read_text(encoding="utf-8")
-    assert "systemProp.https.proxyHost=127.0.0.1" in content and "systemProp.https.proxyPort=3128" in content
-    (gradle / "gradle.properties").write_text("org.gradle.jvmargs=-Xmx1g\n", encoding="utf-8")
-    sandbox_environment.gradle_settings(gradle)  # plik użytkownika zostaje
-    assert (gradle / "gradle.properties").read_text(encoding="utf-8") == "org.gradle.jvmargs=-Xmx1g\n"
-    # Dowiązanie podłożone w miejscu katalogu (albo pliku) nie kieruje zapisu poza pamięć.
-    target = tmp_path / "poza"
-    target.mkdir()
-    substituted = tmp_path / "inna" / "gradle"
-    substituted.parent.mkdir()
-    substituted.symlink_to(target)
-    sandbox_environment.gradle_settings(substituted)
-    assert not (target / "gradle.properties").exists()
-    (gradle / "gradle.properties").unlink()
-    (gradle / "gradle.properties").symlink_to(target / "plik")
-    sandbox_environment.gradle_settings(gradle)
-    assert not (target / "plik").exists()
