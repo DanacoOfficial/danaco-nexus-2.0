@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from nexus_api_contracts import internal_routes, request_id, tokens
+from nexus_api_contracts.auth import AuthConfig, Principal, authenticate
 from nexus_api_contracts.problems import ProblemError, internal_error
 
 PREFIX = "/api/ref/v1"
@@ -120,6 +121,20 @@ def install_internal_routes(app: FastAPI, caller_type: Any, *, unlisted: bool) -
             return {}
 
 
+def install_native_routes(app: FastAPI, verifier: tokens.TokenVerifier) -> None:
+    config = AuthConfig(
+        app_id="ref",
+        verifier=verifier,
+        resolve_session=lambda value: None,
+        allowed_origins=frozenset(),
+    )
+
+    @app.get(f"{PREFIX}/native/whoami")
+    def whoami(request: Request) -> dict[str, str | None]:
+        principal: Principal = authenticate(request, config)
+        return {"sub": principal.sub, "client_id": principal.client_id}
+
+
 def create_reference_app(
     verifier: tokens.TokenVerifier, *, unlisted_internal_route: bool = False
 ) -> FastAPI:
@@ -130,4 +145,5 @@ def create_reference_app(
     install_account_routes(app, caller_type)
     install_restricted_routes(app, caller_type)
     install_internal_routes(app, caller_type, unlisted=unlisted_internal_route)
+    install_native_routes(app, verifier)
     return app

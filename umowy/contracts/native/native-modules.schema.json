@@ -1,0 +1,157 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/native-modules.schema.json",
+ "title": "Lista modułów natywnych v1",
+ "description": "Ładunek podpisanej listy modułów zwracanej przez GET /api/home/v1/native/modules (solutions/09-r09.md rozdz. 5.2); budowa główna składa go z registry/apps.json i artefaktów modułów.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "ecosystem_version",
+  "issued_at",
+  "min_supported_shell",
+  "modules"
+ ],
+ "properties": {
+  "ecosystem_version": {
+   "type": "string",
+   "pattern": "^[0-9A-Za-z][0-9A-Za-z._-]*$",
+   "maxLength": 64,
+   "description": "Wersja ekosystemu, z którego złożono listę."
+  },
+  "issued_at": {
+   "type": "string",
+   "format": "date-time",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+  },
+  "min_supported_shell": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "android",
+    "ios",
+    "desktop"
+   ],
+   "properties": {
+    "android": {
+     "type": "string",
+     "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "ios": {
+     "type": "string",
+     "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "desktop": {
+     "type": "string",
+     "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    }
+   },
+   "description": "Najstarsza wersja powłoki na nośnik; starsza pokazuje ekran aktualizacji."
+  },
+  "modules": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "$ref": "#/$defs/module"
+   }
+  }
+ },
+ "$defs": {
+  "module": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "app_id",
+    "version",
+    "plan",
+    "entry",
+    "sha256",
+    "size",
+    "native"
+   ],
+   "properties": {
+    "app_id": {
+     "enum": [
+      "home",
+      "mail",
+      "one",
+      "cloud",
+      "photos",
+      "calendar",
+      "contacts",
+      "password",
+      "wallet",
+      "chat",
+      "search",
+      "agent",
+      "ai",
+      "memory",
+      "workspace",
+      "builder",
+      "studio",
+      "video",
+      "audio",
+      "agents"
+     ]
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9A-Za-z][0-9A-Za-z._-]*$",
+     "maxLength": 64
+    },
+    "plan": {
+     "enum": [
+      "free",
+      "premium"
+     ]
+    },
+    "entry": {
+     "type": "string",
+     "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/-]+$",
+     "description": "Plik wejściowy względem katalogu modułu."
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "size": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "native": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "requires",
+      "min_shell_version"
+     ],
+     "properties": {
+      "requires": {
+       "type": "object",
+       "minProperties": 1,
+       "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "propertyNames": {
+        "pattern": "^[a-z]+$"
+       }
+      },
+      "optional": {
+       "type": "array",
+       "uniqueItems": true,
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z]+$"
+       }
+      },
+      "min_shell_version": {
+       "type": "string",
+       "pattern": "^\\d+\\.\\d+\\.\\d+$"
+      }
+     }
+    }
+   }
+  }
+ }
+}

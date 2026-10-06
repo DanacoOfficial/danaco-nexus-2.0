@@ -1,0 +1,30 @@
+/** Zdarzenie strumienia SSE. */
+export interface StreamEvent {
+  event: string;
+  data: string;
+  id?: string;
+}
+
+export interface StreamHandle {
+  close(): void;
+  /** Kończy się, gdy serwer zamknie strumień albo po `close()`; odrzucona przy błędzie odczytu. */
+  closed: Promise<void>;
+}
+
+export interface SocketConnection {
+  send(data: string): void;
+  close(): void;
+  onMessage(listener: (data: string) => void): void;
+  onClose(listener: () => void): void;
+}
+
+/**
+ * Warstwa sieciowa wstrzykiwana do klienta. W przeglądarce: `createWebTransport`
+ * (ciasteczko sesji BFF); w powłoce natywnej: adapter `net.fetch`, `net.stream`, `net.socket`
+ * z tokenem po stronie warstwy natywnej.
+ */
+export interface Transport {
+  fetch(appId: string, path: string, init: RequestInit): Promise<Response>;
+  stream(appId: string, path: string, init: RequestInit, onEvent: (event: StreamEvent) => void): Promise<StreamHandle>;
+  socket(appId: string, path: string): SocketConnection;
+}

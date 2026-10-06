@@ -1,12 +1,14 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
+  authenticate,
   bearerToken,
   checkClientAllowed,
   internalError,
   ProblemError,
   requireScope,
   resolveRequestId,
+  type AuthConfig,
   type TokenClaims,
   type TokenVerifier,
 } from "../src/index.js";
@@ -72,6 +74,22 @@ function routeTable(): Record<string, Handler> {
   };
 }
 
+const NATIVE_ROUTE = `GET ${PREFIX}/native/whoami`;
+
+async function nativeWhoami(request: IncomingMessage, verifier: TokenVerifier): Promise<unknown> {
+  const config: AuthConfig = {
+    appId: "ref",
+    verifier,
+    resolveSession: async () => null,
+    allowedOrigins: new Set(),
+  };
+  const principal = await authenticate(
+    { method: request.method ?? "GET", headers: request.headers, cookies: {} },
+    config,
+  );
+  return { sub: principal.sub, client_id: principal.clientId };
+}
+
 /** Usługa wzorcowa: najmniejsze API spełniające kontrakty wspólne, dla testu zał. A.1.7. */
 export function createReferenceServer(verifier: TokenVerifier): Server {
   const routes = routeTable();
@@ -79,10 +97,15 @@ export function createReferenceServer(verifier: TokenVerifier): Server {
     const path = new URL(request.url ?? "/", "http://localhost").pathname;
     const requestId = resolveRequestId(request.headers as Record<string, string>);
     try {
-      const handler = routes[`${request.method} ${path}`];
-      if (handler === undefined) throw new ProblemError("nie-znaleziono", "Nie znaleziono zasobu.");
-      const claims = await verifier.verify(bearerToken(request.headers.authorization));
-      const result = handler(claims, await readBody(request));
+      const route = `${request.method} ${path}`;
+      const handler = routes[route];
+      if (handler === undefined && route !== NATIVE_ROUTE) {
+        throw new ProblemError("nie-znaleziono", "Nie znaleziono zasobu.");
+      }
+      const result =
+        handler === undefined
+          ? await nativeWhoami(request, verifier)
+          : handler(await verifier.verify(bearerToken(request.headers.authorization)), await readBody(request));
       response.writeHead(200, { "Content-Type": "application/json", "X-Request-Id": requestId });
       response.end(JSON.stringify(result));
     } catch (error) {

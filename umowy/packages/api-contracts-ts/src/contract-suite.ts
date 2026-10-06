@@ -30,12 +30,16 @@ export interface ContractTarget {
   freeAccountPremium?: ContractCase;
 }
 
+export interface Sender {
+  send: (request: ContractCase) => Promise<ContractResponse>;
+}
+
 const label = (request: ContractCase): string => `${request.method} ${request.path}`;
 const header = (response: ContractResponse, name: string): string | undefined =>
   response.headers[name.toLowerCase()];
 
 export async function problemViolations(
-  target: ContractTarget,
+  target: Sender,
   request: ContractCase,
   expectedStatus: number,
 ): Promise<string[]> {

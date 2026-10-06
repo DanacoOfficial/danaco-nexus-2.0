@@ -1,0 +1,40 @@
+"""Test zgodności trybu tokenowego BFF (r09 rozdz. 5.4), uruchamiany przez repozytorium na własnym API.
+
+Repozytorium podaje dwa żądania do trasy chronionej `authenticate()`: z tokenem klienta natywnego
+(`azp` = `nexus-home-android`) oraz z tokenem klienta przeglądarkowego (`azp` = `nexus-<id>-web`)
+użytym jako Bearer.
+"""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from nexus_api_contracts.contract_suite import ContractCase, ContractResponse, problem_violations
+
+
+@dataclass(frozen=True)
+class NativeTokenTarget:
+    send: Callable[[ContractCase], ContractResponse]
+    native_accepted: ContractCase
+    web_client_rejected: ContractCase
+
+
+def native_token_violations(target: NativeTokenTarget) -> list[str]:
+    issues = []
+    accepted = target.send(target.native_accepted)
+    if not 200 <= accepted.status < 300:
+        issues.append(
+            f"token klienta natywnego odrzucony: status {accepted.status} zamiast 2xx "
+            f"({target.native_accepted.method} {target.native_accepted.path})"
+        )
+    issues += problem_violations(target, target.web_client_rejected, 401)
+    rejected = target.send(target.web_client_rejected)
+    document = rejected.body if isinstance(rejected.body, dict) else {}
+    if rejected.status == 401 and document.get("reason") != "token_invalid":
+        issues.append("odpowiedź 401 na token klienta przeglądarkowego bez reason=token_invalid")
+    return issues
+
+
+def assert_native_token(target: NativeTokenTarget) -> None:
+    issues = native_token_violations(target)
+    if issues:
+        raise AssertionError("naruszenia trybu tokenowego:\n" + "\n".join(issues))

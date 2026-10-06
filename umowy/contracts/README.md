@@ -16,6 +16,8 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `free-without-ai.json` | jedna lista „Free bez AI”: pakiety zakazane, adresy i porty warstwy 3 (rozdz. 4) | krok `platforma.K01` | tak |
 | `shell-context.schema.json` | schemat `ShellContext` v1 odpowiedzi `shell/context` | kroki `platforma.K01`, `design.18` | tak |
 | `shell-context/fixtures/` | pliki wzorcowe `ShellContext` v1: 6 poprawnych (Free, konto próbne, niepotwierdzone, Personal Premium, członek organizacji Business, `degraded: ["billing"]`) i odrzucane (`sub`, `org`, `picture`, `plan=premium` z `active=false`, adres `javascript:` itd.) | krok `design.18` | tak |
+| `native/native-modules.schema.json` | schemat ładunku podpisanej listy modułów natywnych `GET /api/home/v1/native/modules` (`solutions/09-r09.md` rozdz. 5.2) | krok `r09.14` | tak |
+| `native/native-modules.example.json` | przykładowy ładunek listy modułów (aplikacja Free i usługa Premium) | krok `r09.14` | tak |
 | `app-registry.schema.json` | schemat rejestru aplikacji `apps.<etap>.json` (`#/$defs/wpis`) i manifestu repozytorium `app.manifest.json` (`#/$defs/manifest`), zał. A.9 | krok `platforma.K02` | tak |
 | `examples/apps.json` | przykład rejestru 20 aplikacji (Home, 10 Free, 9 Premium), wszystkie `planned`; wzorzec przed pierwszą budową główną | krok `platforma.K02` | tak |
 | `examples/app.manifest.json` | szablon manifestu repozytorium z interfejsem (wypełniony dla Nexus Mail) | krok `platforma.K02` | tak |

@@ -6,7 +6,7 @@ i po jednym przypadku na oczekiwany status), a `assert_contract` zgłasza wszyst
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol
 
 from nexus_api_contracts.internal_routes import routes_without_clients
 from nexus_api_contracts.problems import MEDIA_TYPE, check_document
@@ -43,13 +43,15 @@ class ContractTarget:
     free_account_premium: ContractCase | None = None
 
 
+class Sender(Protocol):
+    send: Callable[[ContractCase], ContractResponse]
+
+
 def _header(response: ContractResponse, name: str) -> str | None:
     return next((v for k, v in response.headers.items() if k.lower() == name.lower()), None)
 
 
-def problem_violations(
-    target: ContractTarget, case: ContractCase, expected_status: int
-) -> list[str]:
+def problem_violations(target: Sender, case: ContractCase, expected_status: int) -> list[str]:
     response = target.send(case)
     label = f"{case.method} {case.path}"
     if response.status != expected_status:

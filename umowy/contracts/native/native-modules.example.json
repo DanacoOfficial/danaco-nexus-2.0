@@ -1,0 +1,46 @@
+{
+ "ecosystem_version": "20261020-100000-a81d77b0",
+ "issued_at": "2026-10-20T10:00:00Z",
+ "min_supported_shell": {
+  "android": "1.4.0",
+  "ios": "1.4.0",
+  "desktop": "1.4.0"
+ },
+ "modules": [
+  {
+   "app_id": "mail",
+   "version": "20261018-093000-ab12cd34",
+   "plan": "free",
+   "entry": "index.html",
+   "sha256": "9f2c000000000000000000000000000000000000000000000000000000000000",
+   "size": 2843311,
+   "native": {
+    "requires": {
+     "auth": 1,
+     "net": 1,
+     "push": 1,
+     "links": 1
+    },
+    "min_shell_version": "1.2.0"
+   }
+  },
+  {
+   "app_id": "agent",
+   "version": "20261018-094500-cd34ef56",
+   "plan": "premium",
+   "entry": "index.html",
+   "sha256": "7b1e000000000000000000000000000000000000000000000000000000000000",
+   "size": 1920044,
+   "native": {
+    "requires": {
+     "auth": 1,
+     "net": 1
+    },
+    "optional": [
+     "files"
+    ],
+    "min_shell_version": "1.2.0"
+   }
+  }
+ ]
+}
