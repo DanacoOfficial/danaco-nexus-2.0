@@ -8,6 +8,7 @@ import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from nexus_agent.programs import catalog as program_catalog
 from nexus_agent.sandbox import (
@@ -134,18 +135,10 @@ def _program_variables(home: Path, memory: Path | None) -> dict[str, str]:
     return extra
 
 
-def run_in_sandbox(
-    ctx: ToolContext,
-    args: StartInput,
-    program: str,
-    directory: Path,
-    home: Path,
-    project: Path | None,
-) -> ProgramRun:
-    """Uruchamia program w ``bwrap`` z siecią tylko przez pośrednika; wyjście trafia do plików w
-    ``home``."""
-    command = args.command.strip()
-    bwrap_binary = bwrap_runtime.find_bwrap()
+def _prepare_environment(
+    ctx: ToolContext, home: Path
+) -> tuple[Path | None, dict[str, str], tuple[Any, ...]]:
+    """Pamięć budów konta, zmienne środowiska programu i podpięcia zapisu SDK."""
     # Konto próbne bez trwałej pamięci budów: zależności w katalogu zadania.
     memory = (
         None
@@ -158,7 +151,24 @@ def run_in_sandbox(
     sandbox_environment.gradle_settings(Path(extra["GRADLE_USER_HOME"]))
     # Zapis Fluttera (blokada, katalogi robocze wtyczki Gradle) do katalogu zadania — bez kopii
     # programu.
-    copies = bwrap_overlay.sdk_write(home)
+    return memory, extra, bwrap_overlay.sdk_write(home)
+
+
+def run_in_sandbox(
+    ctx: ToolContext,
+    args: StartInput,
+    program: str,
+    directory: Path,
+    home: Path,
+    project: Path | None,
+) -> ProgramRun:
+    """Uruchamia program w ``bwrap`` z siecią tylko przez pośrednika.
+
+    Wyjście programu trafia do plików w katalogu ``home``.
+    """
+    command = args.command.strip()
+    bwrap_binary = bwrap_runtime.find_bwrap()
+    memory, extra, copies = _prepare_environment(ctx, home)
     # Sieć tylko przez pośrednika: adresy publiczne na dozwolonych portach tak, usługi i adresy
     # serwera nie — tą samą drogą, którą idą proces CLI agenta i terminal modułu Kod.
     join = network_proxy.Join()

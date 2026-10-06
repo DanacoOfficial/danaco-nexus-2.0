@@ -262,7 +262,7 @@ class KnowledgeReadInput(ToolInput):
 @registry.register(
     "knowledge_read",
     """Otwiera to, co leży w bazie wiedzy: zapisane źródło, notatkę, spis kolekcji albo jej \
-    zawartość.
+zawartość.
 Z source_id wraca treść źródła (długie czytaj częściami: offset/next_offset), z note_id —
 notatka, z collection — spis źródeł i notatek kolekcji, bez parametrów — lista kolekcji.""",
     KnowledgeReadInput,

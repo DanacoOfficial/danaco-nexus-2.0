@@ -56,7 +56,7 @@ from nexus_agent.tools.common import (
 #: w poleceniu, argumentach i skryptach z pliki_tekstowe — ciężki model wołany ze skryptu bash
 #: też zajmuje pamięć serwera.
 from nexus_agent.tools.program_input import StartInput
-from nexus_agent.tools.program_instructions import FILE_NAME
+from nexus_agent.tools.program_listing import FILE_NAME
 from nexus_agent.tools.program_results import (
     _file_tail,
     _previews,

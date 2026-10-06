@@ -151,13 +151,57 @@ def _unpaper(ctx: ToolContext, image: np.ndarray) -> np.ndarray:
 @registry.register(
     "enhance_document_scan",
     """Doprowadza skan albo zdjęcie dokumentu do postaci, z której da się czytać i rozpoznawać \
-    tekst.
+tekst.
 Prostuje kartkę i perspektywę, odszumia, wyrównuje oświetlenie i cienie, wybiela tło, usuwa
 czarne krawędzie, wyostrza tekst i na życzenie sprowadza stronę do czerni i bieli (opcjonalnie
 unpaper). Obsługuje obrazy i wielostronicowe PDF (wynik PDF). Dobierz opcje po inspect_files;
 potem możesz wykonać OCR.""",
     ScanInput,
 )
+def _enhance_image_file(
+    ctx: ToolContext, args: ScanInput, file: Any, used: set[str]
+) -> tuple[Path, np.ndarray, int, dict[str, Any]]:
+    """Poprawia jeden obraz; zwraca plik wynikowy, poprawiony obraz, liczbę stron i zastosowane opcje."""
+    source = open_image(file.path)
+    dpi = int(source.info.get("dpi", (SCAN_DPI,))[0] or SCAN_DPI)
+    cleaned, applied = _clean_scan(ctx, imaging.pil_to_bgr(source), args, dpi)
+    if args.output_format == "pdf":
+        suffix = ".pdf"
+    else:
+        suffix = _output_suffix(
+            file.name, None if args.output_format == "same" else args.output_format
+        )
+    target = ctx.output_path(unique_name(with_suffix(file.name, suffix, "_poprawiony"), used))
+    if suffix == ".pdf":
+        _images_to_pdf([cleaned], target, dpi)
+    else:
+        _save_bgr(cleaned, target, dpi)
+    return target, cleaned, 1, applied
+
+
+def _enhance_pdf_file(
+    ctx: ToolContext, args: ScanInput, file: Any, used: set[str]
+) -> tuple[Path, np.ndarray, int, dict[str, Any]]:
+    """Poprawia każdą stronę PDF i składa wynik w jeden PDF."""
+    target = ctx.output_path(unique_name(with_suffix(file.name, ".pdf", "_poprawiony"), used))
+    with pymupdf.open(file.path) as document:
+        if document.page_count > MAX_SCAN_PAGES:
+            raise ToolError(f"{file.name}: maks. {MAX_SCAN_PAGES} stron w jednym wywołaniu.")
+        pages_out = []
+        applied: dict[str, Any] = {}
+        for index in range(document.page_count):
+            ctx.check_cancelled()
+            ctx.progress(f"{file.name}: strona {index + 1}/{document.page_count}")
+            pixmap = document[index].get_pixmap(dpi=SCAN_DPI, alpha=False)
+            rgb = np.frombuffer(pixmap.samples, np.uint8).reshape(pixmap.height, pixmap.width, 3)
+            cleaned, applied = _clean_scan(
+                ctx, cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), args, SCAN_DPI
+            )
+            pages_out.append(cleaned)
+        _images_to_pdf(pages_out, target, SCAN_DPI)
+        return target, pages_out[0], document.page_count, applied
+
+
 def enhance_document_scan(ctx: ToolContext, args: ScanInput) -> ToolResult:
     used: set[str] = set()
     outputs: list[OutputFile] = []
@@ -168,50 +212,9 @@ def enhance_document_scan(ctx: ToolContext, args: ScanInput) -> ToolResult:
         file = ctx.file(file_id)
         kind = file_kind(file)
         if kind == "image":
-            source = open_image(file.path)
-            dpi = int(source.info.get("dpi", (SCAN_DPI,))[0] or SCAN_DPI)
-            cleaned, applied = _clean_scan(ctx, imaging.pil_to_bgr(source), args, dpi)
-            suffix = (
-                ".pdf"
-                if args.output_format == "pdf"
-                else _output_suffix(
-                    file.name, None if args.output_format == "same" else args.output_format
-                )
-            )
-            target = ctx.output_path(
-                unique_name(with_suffix(file.name, suffix, "_poprawiony"), used)
-            )
-            if suffix == ".pdf":
-                _images_to_pdf([cleaned], target, dpi)
-            else:
-                _save_bgr(cleaned, target, dpi)
-            pages = 1
+            target, cleaned, pages, applied = _enhance_image_file(ctx, args, file, used)
         elif kind == "pdf":
-            target = ctx.output_path(
-                unique_name(with_suffix(file.name, ".pdf", "_poprawiony"), used)
-            )
-            with pymupdf.open(file.path) as document:
-                if document.page_count > MAX_SCAN_PAGES:
-                    raise ToolError(
-                        f"{file.name}: maks. {MAX_SCAN_PAGES} stron w jednym wywołaniu."
-                    )
-                pages_out = []
-                applied = {}
-                for index in range(document.page_count):
-                    ctx.check_cancelled()
-                    ctx.progress(f"{file.name}: strona {index + 1}/{document.page_count}")
-                    page = document[index]
-                    pixmap = page.get_pixmap(dpi=SCAN_DPI, alpha=False)
-                    rgb = np.frombuffer(pixmap.samples, np.uint8).reshape(
-                        pixmap.height, pixmap.width, 3
-                    )
-                    cleaned, applied = _clean_scan(
-                        ctx, cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), args, SCAN_DPI
-                    )
-                    pages_out.append(cleaned)
-                _images_to_pdf(pages_out, target, SCAN_DPI)
-                pages = document.page_count
-                cleaned = pages_out[0]
+            target, cleaned, pages, applied = _enhance_pdf_file(ctx, args, file, used)
         else:
             raise ToolError(f"{file.name}: obsługiwane są obrazy i PDF.")
         if len(previews) < 4:

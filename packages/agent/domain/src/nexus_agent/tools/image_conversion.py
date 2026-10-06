@@ -47,7 +47,7 @@ class MagickInput(ToolInput):
 @registry.register(
     "imagemagick",
     """Wykonuje na obrazie obróbkę, której nie obejmuje żadne inne narzędzie: przycięcie, \
-    obramowanie,
+obramowanie,
 sepię, zmianę rozmiaru, korektę barw.
 Operacje wykonuje ImageMagick (magick); dozwolone są tylko bezpieczne operatory, a ścieżki
 dodawane są automatycznie.""",

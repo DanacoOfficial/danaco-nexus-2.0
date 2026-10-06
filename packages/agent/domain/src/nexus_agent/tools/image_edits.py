@@ -150,7 +150,7 @@ class ChangeBackgroundInput(ToolInput):
 @registry.register(
     "change_background",
     """Podmienia tło zdjęcia na jednolity kolor, gradient, inne zdjęcie albo rozmycie jak w \
-    portrecie.
+portrecie.
 Obiekt z pierwszego planu zostaje wycięty (rembg) i nałożony na nowe tło.""",
     ChangeBackgroundInput,
 )

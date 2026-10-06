@@ -53,6 +53,16 @@ class ProcessingCancelled(Exception):
     """Przetwarzanie przerwane na żądanie."""
 
 
+def _without_stale_layers(base: Path, analyses: list[PageAnalysis], temporary: Path) -> Path:
+    """PDF bez niewidocznej warstwy tekstowej stron, które trzeba rozpoznać od nowa."""
+    stale_layers = [item.index for item in analyses if item.needs_ocr and item.invisible_text_only]
+    if not stale_layers:
+        return base
+    stripped = temporary / "without_old_text_layer.pdf"
+    strip_invisible_text(base, stale_layers, stripped)
+    return stripped
+
+
 class _PageQueue:
     """Strony zlecone do OCR: wyniki wracają w dowolnej kolejności, eksporterzy dostają
     je po kolei."""
@@ -184,13 +194,7 @@ class DocumentProcessor:
                 result.status = DocumentStatus.SKIPPED
                 result.message = MESSAGE_TEXT_LAYER_PRESENT
                 return
-            stale_layers = [
-                item.index for item in analyses if item.needs_ocr and item.invisible_text_only
-            ]
-            if stale_layers:
-                stripped = temporary / "without_old_text_layer.pdf"
-                strip_invisible_text(base, stale_layers, stripped)
-                base = stripped
+            base = _without_stale_layers(base, analyses, temporary)
 
             sinks = self._create_sinks(targets, base)
             try:

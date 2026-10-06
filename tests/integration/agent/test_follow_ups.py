@@ -3,7 +3,7 @@
 Do 27 września 2026 każda wiadomość do rozmowy z trwającym zadaniem dostawała 409, a jedyną
 drogą, żeby coś agentowi powiedzieć, było zatrzymanie pracy. Teraz wiadomość idzie na wejście
 CLI i agent dostaje ją po bieżącym kroku; nieodebrana przechodzi do następnego zadania.
-Atrapa CLI (``tests/fake_claude.py``, scenariusz ``dopisek``) czeka w połowie tury na dopisek
+Atrapa CLI (``tests/fake_claude.py``, scenariusz ``follow_up``) czeka w połowie tury na dopisek
 i wplata go w pracę tak jak prawdziwe CLI 2.1.270.
 """
 
