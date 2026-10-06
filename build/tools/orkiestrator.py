@@ -51,7 +51,8 @@ WSPOLNE = f"""Zasady (wiążące):
 - Infrastruktura dostarczania (runnery, rejestr artefaktów, przedsionek, promocja) nie jest warunkiem: wdrożenie dopisujesz do {BUILD}/logs/deferred-delivery.md.
 - Claude w produkcie Nexus 2.0 wyłącznie przez Claude Agent SDK z kluczem API (sekret usługi, limit wydatków, zużycie na użytkownika i aplikację).
 - Teksty: kryterium „kompletne i poprawne językowo”, wpis w {BUILD}/logs/texts-for-approval.md. Decyzje podejmujesz sam i zapisujesz w {BUILD}/logs/decisions.md. Nie dodajesz procedur spoza karty kroku.
-- Oszczędny kontekst: wyniki testów do pliku, do rozmowy tylko błędy i podsumowanie; pliki czytasz fragmentami.
+- Testy w trakcie pracy: `bramka --json | jq -c '{{kod, powody, bledy: [.jezyki[] | {{nieudane: .testy.nieudane, kroki: [.kroki[] | select(.ok | not) | {{nazwa, opis}}]}}]}}'` (tryb szybki, tylko zmiany); do rozmowy bierzesz wyłącznie to podsumowanie, nie pełny wynik. Pełną bramkę przed scaleniem uruchamia orkiestrator. Pliki czytasz fragmentami.
+- Nie uruchamiasz bezpośrednio pytest, ruff, mypy, vitest ani tsc i nie wklejasz ich pełnego wyniku: testy, pokrycie, mutacje i wydmuszki sprawdza bramka; pełną bramkę po etapie uruchamia orkiestrator i przekazuje Ci tylko listę błędów.
 - Commit: git -c user.name="Danaco Admin" -c user.email=dnaharnowicz@naharnowicz.com.pl commit, komunikat po polsku ze stopką "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Bez kopii zapasowych."""
 
 blokada_zapisu = threading.Lock()
@@ -193,7 +194,7 @@ Plik postępu {p}:
 Zmiany na gałęzi względem bazy:
 {diff_stat(drzewo, k['base'])}
 {naprawa}
-Zadanie: jeśli plik postępu nie ma planu etapów, najpierw zapisz w nim plan (3–8 etapów, każdy na najwyżej ok. 30 tur). Potem wykonaj tylko jeden, pierwszy niezrobiony etap (albo naprawę błędów powyżej), uruchom testy dotyczące zmiany, zrób commit i zaktualizuj plik postępu (sekcje: Plan, Zrobione, Zostało, Ustalenia, Problemy). Nie zaczynaj kolejnego etapu.
+Zadanie: jeśli plik postępu nie ma planu etapów, najpierw zapisz w nim plan (3–8 etapów, każdy na najwyżej ok. 30 tur). Potem wykonaj tylko jeden, pierwszy niezrobiony etap (albo naprawę błędów powyżej), sprawdź zmianę jednym wywołaniem bramki w trybie szybkim (podsumowanie jak w zasadach), zrób commit i zaktualizuj plik postępu (sekcje: Plan, Zrobione, Zostało, Ustalenia, Problemy). Nie zaczynaj kolejnego etapu.
 Jeśli kroku nie da się wykonać, bo nie są gotowe inne kroki planu, nic nie zmieniaj i zwróć "czeka" z ich identyfikatorami.
 
 {WSPOLNE}
@@ -234,29 +235,89 @@ def odswiez_narzedzie_bramki() -> None:
     uruchom(["uv", "pip", "install", "-q", "--python", str(VENV_BRAMKI / "bin/python"), "-e", str(NARZEDZIE_BRAMKI / "apps/pipeline")])
 
 
+WYMAGA_WERYFIKATORA = re.compile(r"ekran|interfejs|widok|zrzut|Playwright|wygląd|formularz|\bUI\b|zgodn\w* z wymaganiami", re.IGNORECASE)
+
+
+def wymaga_weryfikatora(k: dict, notatki: dict) -> bool:
+    """Weryfikator-agent tylko dla kroków, których program nie sprawdzi (interfejs, wymagania produktu)."""
+    return k["plan"].endswith(("witryna.md", "design.md")) or bool(WYMAGA_WERYFIKATORA.search(karta(k, notatki)))
+
+
+def bledy_z_json(j: dict) -> str:
+    """Z wyniku `bramka --json` tylko to, co trzeba naprawić."""
+    out = []
+    for jz in j.get("jezyki", []):
+        out += [f"nieudany test: {x}" for x in (jz.get("testy") or {}).get("nieudane", [])]
+        for kr in jz.get("kroki", []):
+            if not kr.get("ok"):
+                out.append(f"{jz.get('jezyk')} {kr.get('nazwa')}: {kr.get('opis', '')}\n{(kr.get('log') or '')[-1500:]}")
+        pok = jz.get("pokrycie") or {}
+        if pok and not pok.get("ok"):
+            out.append(f"pokrycie zmian {pok.get('procent')}% < {pok.get('prog')}%, niepokryte: {', '.join(pok.get('niepokryte', [])[:40])}")
+        mut = jz.get("mutacje") or {}
+        if mut and not mut.get("ok"):
+            out.append(f"mutacje {mut.get('wynik')}% < {mut.get('prog')}%:")
+            out += [f"  przeżył {x['plik']}:{x['linia']} {x['zmiana']} | {x.get('kod', '')}"
+                    for x in mut.get("lista", []) if x.get("status") in ("przezyl", "niepokryty")][:40]
+        out += [f"wydmuszka {w['plik']}:{w['linia']} {w.get('test', '')}: {w.get('powod', '')}"
+                for w in jz.get("wydmuszki", []) if w.get("waga") == "blad"]
+    if not out and not j.get("ok"):
+        out.append("powody: " + ", ".join(j.get("powody", [])))
+    return "\n".join(out)[:8000]
+
+
+def testy_spoza_bramki(drzewo: Path, env: dict, wynik: dict) -> str:
+    """Testy JS spoza vitest (np. node --test): bramka ich nie widzi, więc uruchamia je skrypt `test` repozytorium."""
+    pakiet = drzewo / "package.json"
+    if not pakiet.exists() or "test" not in json.loads(pakiet.read_text()).get("scripts", {}):
+        return ""
+    js = [jz for jz in wynik.get("jezyki", []) if jz.get("jezyk") == "js"]
+    if js and (js[0].get("testy") or {}).get("wszystkie"):
+        return ""
+    t = uruchom(["pnpm", "run", "-s", "test"], cwd=drzewo, env=env)
+    if t.returncode == 0:
+        return ""
+    bledy = [l for l in (t.stdout + t.stderr).splitlines() if re.search(r"✖|not ok|FAIL|Error|error", l)]
+    return "\ntesty repozytorium (pnpm test) nieudane:\n" + "\n".join(bledy[:60])
+
+
 def bramka(k: dict, drzewo: Path) -> tuple[bool, str]:
+    """Bramka na serwerze: `bramka --przed-scaleniem --json`, w nexus-platform jego bramka `nexus-releases gate`."""
     env = dict(os.environ)
     venv = TMP / f"venv-{k['id']}"
     env["UV_PROJECT_ENVIRONMENT"] = str(venv)
     przygotowanie = []
     if (drzewo / "pyproject.toml").exists():
         przygotowanie.append(uruchom(["uv", "sync", "-q", "--all-groups"], cwd=drzewo, env=env))
+        env["BRAMKA_PYTHON"] = str(venv / "bin/python")
     if (drzewo / "pnpm-lock.yaml").exists():
         przygotowanie.append(uruchom(["pnpm", "install", "--frozen-lockfile", "--silent"], cwd=drzewo, env=env))
     env["PATH"] = f"{venv}/bin:{drzewo}/node_modules/.bin:{VENV_BRAMKI}/bin:{env['PATH']}"
-    raport = TMP / f"gate-{k['id']}.json"
-    polecenie = ["nexus-releases", "gate", "--event", "pr", "--report", str(raport)]
-    r = uruchom(polecenie, cwd=drzewo, env=env)
-    wyjscie = "\n".join(p.stdout + p.stderr for p in przygotowanie if p.returncode) + r.stdout + r.stderr
-    ok = r.returncode == 0 and all(p.returncode == 0 for p in przygotowanie)
+    katalog = LOGI / k["id"]
+    katalog.mkdir(parents=True, exist_ok=True)
+    bledy_przyg = "\n".join(f"przygotowanie środowiska: {(p.stdout + p.stderr)[-1500:]}" for p in przygotowanie if p.returncode)
+    if k["repo"] == "platform/nexus-platform":
+        polecenie = ["nexus-releases", "gate", "--event", "pr", "--report", str(katalog / "gate.json")]
+        r = uruchom(polecenie, cwd=drzewo, env=env)
+        wyjscie = r.stdout + r.stderr
+        bledy = "\n".join(l for l in wyjscie.splitlines() if re.search(r"CZERWONA|FAILED|ERROR|error:", l))[:8000]
+    else:
+        polecenie = ["bramka", "--przed-scaleniem", "--json"]
+        r = uruchom(polecenie, cwd=drzewo, env=env)
+        (katalog / "gate.json").write_text(r.stdout)
+        try:
+            wynik = json.loads(r.stdout)
+            bledy = bledy_z_json(wynik)
+        except json.JSONDecodeError:
+            wynik, bledy = {}, r.stderr[-3000:]
+        bledy += testy_spoza_bramki(drzewo, env, wynik)
+    ok = r.returncode == 0 and not bledy_przyg and "testy repozytorium" not in bledy
+    bledy = "\n".join(x for x in (bledy_przyg, bledy) if x)
     commit = git(drzewo, "rev-parse", "--short", "HEAD").stdout.strip()
-    (LOGI / k["id"]).mkdir(parents=True, exist_ok=True)
-    (LOGI / k["id"] / "gate.txt").write_text(
-        f"Polecenie: {' '.join(polecenie)} (PATH: venv repozytorium, node_modules/.bin, narzędzie bramki z nexus-platform main)\n"
-        f"Data: {teraz()}\nCommit: {commit}\nWynik: {'ZIELONA' if ok else 'CZERWONA'} (kod {r.returncode})\n\n{wyjscie}")
-    bledy = [l for l in wyjscie.splitlines() if re.search(r"CZERWONA|FAILED|ERROR|Error|error:|✗", l)]
-    podsumowanie = "\n".join(bledy[:80]) + "\n--- koniec wyniku ---\n" + "\n".join(wyjscie.splitlines()[-25:])
-    return ok, podsumowanie[-8000:]
+    (katalog / "gate.txt").write_text(
+        f"Polecenie: {' '.join(polecenie)}\nData: {teraz()}\nCommit: {commit}\n"
+        f"Wynik: {'ZIELONA' if ok else 'CZERWONA'} (kod {r.returncode})\nPełny wynik: {katalog / 'gate.json'}\n\n{bledy}\n")
+    return ok, bledy
 
 
 # ---------- gałąź, scalanie ----------
@@ -286,9 +347,9 @@ def scal(k: dict, drzewo: Path, czesc: bool) -> tuple[bool, str]:
             git(drzewo, "merge", "--abort")
             return False, f"Konflikt przy scaleniu origin/{k['base']}:\n{(m.stdout + m.stderr)[-3000:]}\nRozwiąż konflikt: scal origin/{k['base']} do gałęzi z zachowaniem zmian obu stron i zrób commit."
         if git(drzewo, "rev-parse", "HEAD").stdout.strip() != przed:
-            ok, wynik = bramka(k, drzewo)
+            ok, bledy = bramka(k, drzewo)
             if not ok:
-                return False, f"Bramka czerwona po scaleniu aktualnego main:\n{wynik}"
+                return False, f"Bramka czerwona po scaleniu aktualnego main — błędy do naprawy:\n{bledy}"
         p = git(drzewo, "push", "-q", "origin", f"HEAD:krok/{k['id']}", siec=True)
         if p.returncode != 0:
             return False, f"Push nieudany: {p.stderr[-1000:]}"
@@ -339,17 +400,18 @@ def wykonaj_krok(k: dict, notatki: dict) -> str:
             zapisz_stan(kid, stan="zablokowany", blokada=wynik.get("blokada", ""))
             return f"zablokowany: {wynik.get('blokada', '')}"
         przekroczony = tokeny > LIMIT_TOKENOW_KROKU
-        if wynik.get("wynik") != "gotowe" and not przekroczony:
-            bledy = ""
-            continue
-        ok, podsumowanie = bramka(k, drzewo)
+        ok, bledy_bramki = bramka(k, drzewo)
+        dopisz_postep(kid, f"bramka po etapie {nr}: {'zielona' if ok else 'czerwona'}")
         if not ok:
-            bledy = f"Bramka na serwerze czerwona:\n{podsumowanie}"
+            bledy = f"Bramka na serwerze czerwona — błędy do naprawy:\n{bledy_bramki}"
             if przekroczony:
                 break
             continue
-        if not przekroczony:
-            w, t = agent(kid, f"weryfikacja {nr}", "weryfikator", prompt_weryfikatora(k, notatki, drzewo, podsumowanie), drzewo)
+        bledy = ""
+        if wynik.get("wynik") != "gotowe" and not przekroczony:
+            continue
+        if not przekroczony and wymaga_weryfikatora(k, notatki):
+            w, t = agent(kid, f"weryfikacja {nr}", "weryfikator", prompt_weryfikatora(k, notatki, drzewo, "zielona"), drzewo)
             tokeny += t
             if w.get("wynik") != "ok":
                 bledy = "Błędy zgłoszone przez weryfikatora:\n" + ("\n".join(f"- {b}" for b in w.get("bledy", [])) or str(w))
