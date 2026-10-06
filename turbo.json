@@ -1,14 +1,10 @@
 {
-  "$schema": "https://turbo.build/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
   "tasks": {
-    "build": {
-      "outputs": [
-        "dist/**"
-      ]
-    },
-    "lint": {},
-    "typecheck": {},
-    "test": {}
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "lint": { "dependsOn": ["^lint"] },
+    "typecheck": { "dependsOn": ["^typecheck"] },
+    "test": { "dependsOn": ["^build"] }
   },
   "agentGuidance": false
 }

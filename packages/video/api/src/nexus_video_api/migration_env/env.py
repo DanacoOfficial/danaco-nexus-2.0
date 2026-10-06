@@ -3,7 +3,8 @@
 import os
 
 from alembic import context
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine
+from sqlalchemy.schema import CreateSchema
 
 SCHEMAS = ("media", "app")
 VERSION_SCHEMA = "media"
@@ -33,7 +34,7 @@ def run_migrations_online() -> None:
     engine = create_engine(database_url())
     with engine.connect() as connection:
         for schema in SCHEMAS:
-            connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema}"))
+            connection.execute(CreateSchema(schema, if_not_exists=True))
         connection.commit()
         context.configure(
             connection=connection,

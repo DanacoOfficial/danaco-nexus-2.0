@@ -10,9 +10,9 @@ Bramka kroków `workspace.*`, agenci budowy Nexus 2.0.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `conftest.py` | tymczasowy klaster, role platformy, baza z migracjami | krok `workspace.02` | tak |
-| `test_migrations.py` | `upgrade head`, `downgrade base`, polecenie `nexus-workspace-migrate` | krok `workspace.02` | tak |
-| `test_schema.py` | ograniczenia tabel | krok `workspace.02` | tak |
-| `test_row_level_security.py` | polityki RLS i funkcje zaproszeń | krok `workspace.02` | tak |
+| `test_workspace_migrations.py` | `upgrade head`, `downgrade base`, polecenie `nexus-workspace-migrate` | krok `workspace.02` | tak |
+| `test_workspace_schema.py` | ograniczenia tabel | krok `workspace.02` | tak |
+| `test_workspace_row_level_security.py` | polityki RLS i funkcje zaproszeń | krok `workspace.02` | tak |
 | `test_role_privileges.py` | uprawnienia ról aplikacji i utrzymania, niezmienność `audit_log` | krok `workspace.02` | tak |
 
 ## Sprzątanie

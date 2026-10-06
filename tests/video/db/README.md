@@ -11,12 +11,12 @@ Moduł video, potok `nexus-platform`.
 |---|---|---|---|
 | `README.md` | opis katalogu | krok video.03 | tak |
 | `conftest.py` | klaster i baza na test, konfiguracja Alembic, wstawianie wierszy | krok video.03 | tak |
-| `test_migrations.py` | migracja w górę i w dół na czystej bazie | krok video.03 | tak |
+| `test_video_migrations.py` | migracja w górę i w dół na czystej bazie | krok video.03 | tak |
 | `test_projects_schema.py` | tabele projects, timelines, clips | krok video.03 | tak |
 | `test_renders_schema.py` | tabele renders, render_tasks | krok video.03 | tak |
 | `test_voices_transcripts_schema.py` | tabele voice_consents, voices, transcripts, transcript_segments | krok video.03 | tak |
 | `test_accounting_schema.py` | tabele workspace_links, privacy_requests, audit_log, usage_outbox oraz schemat app | krok video.03 | tak |
-| `test_row_level_security.py` | polityki RLS na rolę aplikacji bez BYPASSRLS | krok video.03 | tak |
+| `test_video_row_level_security.py` | polityki RLS na rolę aplikacji bez BYPASSRLS | krok video.03 | tak |
 | `test_models_match_migrations.py` | zgodność modeli SQLAlchemy ze schematem z migracji | krok video.03 | tak |
 
 ## Sprzątanie

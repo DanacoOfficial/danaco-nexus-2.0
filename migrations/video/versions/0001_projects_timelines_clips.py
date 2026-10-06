@@ -1,3 +1,4 @@
+# phase: expand
 """Tabele projects, timelines i clips schematu media.
 
 Revision ID: 0001
@@ -42,14 +43,13 @@ def _create_projects() -> None:
             name="ck_projects_video_format",
         ),
         sa.CheckConstraint("timeline_version >= 1", name="ck_projects_timeline_version"),
+        sa.Index(
+            "ix_projects_user_updated",
+            "user_id",
+            sa.text("updated_at DESC"),
+            postgresql_where=sa.text("deleted_at IS NULL"),
+        ),
         schema=SCHEMA,
-    )
-    op.create_index(
-        "ix_projects_user_updated",
-        "projects",
-        ["user_id", sa.text("updated_at DESC")],
-        schema=SCHEMA,
-        postgresql_where=sa.text("deleted_at IS NULL"),
     )
 
 
@@ -100,10 +100,10 @@ def _create_clips() -> None:
         sa.CheckConstraint("media_kind IN ('image', 'video', 'audio')", name="ck_clips_media_kind"),
         sa.CheckConstraint("status IN ('ready', 'probing', 'missing')", name="ck_clips_status"),
         sa.CheckConstraint("duration_ms IS NULL OR duration_ms >= 0", name="ck_clips_duration"),
+        sa.Index("ix_clips_project", "project_id"),
+        sa.Index("ix_clips_cloud", "user_id", "cloud_file_id"),
         schema=SCHEMA,
     )
-    op.create_index("ix_clips_project", "clips", ["project_id"], schema=SCHEMA)
-    op.create_index("ix_clips_cloud", "clips", ["user_id", "cloud_file_id"], schema=SCHEMA)
 
 
 def upgrade() -> None:
@@ -113,6 +113,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table("clips", schema=SCHEMA)
-    op.drop_table("timelines", schema=SCHEMA)
-    op.drop_table("projects", schema=SCHEMA)
+    connection = op.get_bind()
+    for table in ("clips", "timelines", "projects"):
+        connection.exec_driver_sql(f"DROP TABLE {SCHEMA}.{table}")

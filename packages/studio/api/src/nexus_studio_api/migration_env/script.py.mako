@@ -1,3 +1,4 @@
+# phase: ${config.attributes.get("phase", "expand")}
 """${message}
 
 Revision ID: ${up_revision}

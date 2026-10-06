@@ -31,7 +31,7 @@ class EventOutbox(Base):
 
 class ProcessedEvent(Base):
     __tablename__ = "processed_events"
-    __table_args__ = {"schema": APP_SCHEMA}
+    __table_args__ = ({"schema": APP_SCHEMA},)
 
     group_name: Mapped[str] = mapped_column(Text, primary_key=True)
     event_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)

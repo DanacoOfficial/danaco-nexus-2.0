@@ -154,15 +154,17 @@ def test_account_sees_only_own_rows(migrated: Engine, app_role: str, table: str)
 
 @pytest.mark.usefixtures("seeded")
 def test_account_cannot_write_rows_of_another_account(migrated: Engine, app_role: str) -> None:
-    with _as_app(migrated, app_role, ALICE) as connection:
-        with pytest.raises(DBAPIError, match="row-level security"):
-            connection.execute(
-                text(
-                    "INSERT INTO media.privacy_requests (id, service, kind, user_id, status) "
-                    "VALUES (:i, 'video', 'export', :u, 'received')"
-                ),
-                {"i": str(uuid.uuid4()), "u": BOB},
-            )
+    with (
+        _as_app(migrated, app_role, ALICE) as connection,
+        pytest.raises(DBAPIError, match="row-level security"),
+    ):
+        connection.execute(
+            text(
+                "INSERT INTO media.privacy_requests (id, service, kind, user_id, status) "
+                "VALUES (:i, 'video', 'export', :u, 'received')"
+            ),
+            {"i": str(uuid.uuid4()), "u": BOB},
+        )
 
 
 @pytest.mark.usefixtures("seeded")

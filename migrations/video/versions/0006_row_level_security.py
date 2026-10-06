@@ -1,3 +1,4 @@
+# phase: expand
 """Polityki RLS na tabelach z identyfikatorem konta (druga linia izolacji, solutions/13-r13.md I6).
 
 Rola aplikacji ustawia na początku transakcji `SET LOCAL app.sub = '<uuid>'`; bez tego ustawienia
@@ -8,6 +9,7 @@ Revises: 0005
 """
 
 from alembic import op
+from sqlalchemy.engine import Connection
 
 revision = "0006"
 down_revision = "0005"
@@ -36,57 +38,61 @@ OWNED_THROUGH_PARENT = {
 POLICY_SUFFIX = "_owner"
 
 
-def _enable(table: str) -> None:
-    op.execute(f"ALTER TABLE {SCHEMA}.{table} ENABLE ROW LEVEL SECURITY")
+def _enable(connection: Connection, table: str) -> None:
+    connection.exec_driver_sql(f"ALTER TABLE {SCHEMA}.{table} ENABLE ROW LEVEL SECURITY")
 
 
-def _owner_policy(table: str, column: str) -> None:
-    _enable(table)
-    op.execute(
+def _owner_policy(connection: Connection, table: str, column: str) -> None:
+    _enable(connection, table)
+    connection.exec_driver_sql(
         f"CREATE POLICY {table}{POLICY_SUFFIX} ON {SCHEMA}.{table} "
         f"USING ({column} = {CURRENT_SUB}) WITH CHECK ({column} = {CURRENT_SUB})"
     )
 
 
-def _parent_policy(table: str, condition: str) -> None:
-    _enable(table)
-    op.execute(
+def _parent_policy(connection: Connection, table: str, condition: str) -> None:
+    _enable(connection, table)
+    connection.exec_driver_sql(
         f"CREATE POLICY {table}{POLICY_SUFFIX} ON {SCHEMA}.{table} "
         f"USING ({condition}) WITH CHECK ({condition})"
     )
 
 
-def _voice_policies() -> None:
-    _enable("voices")
-    op.execute(
+def _voice_policies(connection: Connection) -> None:
+    _enable(connection, "voices")
+    connection.exec_driver_sql(
         f"CREATE POLICY voices{POLICY_SUFFIX} ON {SCHEMA}.voices "
         f"USING (owner_user_id = {CURRENT_SUB}) WITH CHECK (owner_user_id = {CURRENT_SUB})"
     )
-    op.execute(
+    connection.exec_driver_sql(
         f"CREATE POLICY voices_builtin_read ON {SCHEMA}.voices FOR SELECT "
         "USING (owner_user_id IS NULL)"
     )
 
 
-def _audit_policies() -> None:
-    _enable("audit_log")
-    op.execute(
+def _audit_policies(connection: Connection) -> None:
+    _enable(connection, "audit_log")
+    connection.exec_driver_sql(
         f"CREATE POLICY audit_log_subject_read ON {SCHEMA}.audit_log FOR SELECT "
         f"USING (subject_sub = {CURRENT_SUB_TEXT})"
     )
-    op.execute(f"CREATE POLICY audit_log_insert ON {SCHEMA}.audit_log FOR INSERT WITH CHECK (true)")
+    connection.exec_driver_sql(
+        f"CREATE POLICY audit_log_insert ON {SCHEMA}.audit_log FOR INSERT WITH CHECK (true)"
+    )
 
 
 def upgrade() -> None:
+    connection = op.get_bind()
     for table, column in OWNED_BY_COLUMN.items():
-        _owner_policy(table, column)
+        _owner_policy(connection, table, column)
     for table, condition in OWNED_THROUGH_PARENT.items():
-        _parent_policy(table, condition)
-    _voice_policies()
-    _audit_policies()
+        _parent_policy(connection, table, condition)
+    _voice_policies(connection)
+    _audit_policies(connection)
 
 
 def downgrade() -> None:
+    connection = op.get_bind()
     policies = {
         **{table: [f"{table}{POLICY_SUFFIX}"] for table in OWNED_BY_COLUMN},
         **{table: [f"{table}{POLICY_SUFFIX}"] for table in OWNED_THROUGH_PARENT},
@@ -95,5 +101,5 @@ def downgrade() -> None:
     }
     for table, names in policies.items():
         for name in names:
-            op.execute(f"DROP POLICY {name} ON {SCHEMA}.{table}")
-        op.execute(f"ALTER TABLE {SCHEMA}.{table} DISABLE ROW LEVEL SECURITY")
+            connection.exec_driver_sql(f"DROP POLICY {name} ON {SCHEMA}.{table}")
+        connection.exec_driver_sql(f"ALTER TABLE {SCHEMA}.{table} DISABLE ROW LEVEL SECURITY")

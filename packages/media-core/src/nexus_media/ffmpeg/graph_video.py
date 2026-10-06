@@ -1,6 +1,7 @@
 """Ścieżka wideo montażu: ujęcia (zoompan, tpad/trim), twarde cięcia i przejścia `xfade`."""
 
 from collections.abc import Callable
+from itertools import pairwise
 
 from nexus_media.timeline import CameraMove, Canvas, ClipSource, Item
 
@@ -72,7 +73,7 @@ def _shot(
 
 def _check_sequence(items: list[Item]) -> None:
     previous_transition = 0
-    for before, current in zip(items, items[1:], strict=False):
+    for before, current in pairwise(items):
         transition = current.effects.transition_in
         overlap = before.end_ms - current.start_ms
         expected = transition.duration_ms if transition else 0
@@ -106,7 +107,7 @@ def build_video_track(
     ordered = sorted(items, key=lambda item: item.start_ms)
     _check_sequence(ordered)
     accumulated = _shot(builder, ordered[0], resolve(ordered[0]), canvas, options)
-    for before, current in zip(ordered, ordered[1:], strict=False):
+    for before, current in pairwise(ordered):
         shot = _shot(builder, current, resolve(current), canvas, options)
         transition = current.effects.transition_in
         if transition:

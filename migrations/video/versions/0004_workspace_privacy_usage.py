@@ -1,3 +1,4 @@
+# phase: expand
 """Tabele workspace_links, privacy_requests, audit_log i usage_outbox schematu media.
 
 Revision ID: 0004
@@ -31,12 +32,7 @@ def _create_workspace_links() -> None:
         sa.CheckConstraint(
             "resource_type IN ('project', 'render', 'transcript')", name="ck_links_resource_type"
         ),
-        schema=SCHEMA,
-    )
-    op.create_index(
-        "ix_links_resource",
-        "workspace_links",
-        ["service", "resource_type", "resource_id"],
+        sa.Index("ix_links_resource", "service", "resource_type", "resource_id"),
         schema=SCHEMA,
     )
 
@@ -86,21 +82,10 @@ def _create_audit_log() -> None:
         sa.CheckConstraint(
             "actor_type IN ('user', 'agent_run', 'operator', 'system')", name="ck_audit_actor_type"
         ),
+        sa.Index("ix_audit_subject", "subject_sub", sa.text("time DESC")),
+        sa.Index("ix_audit_action", "action", "time"),
+        sa.Index("ix_audit_pending", "time", postgresql_where=sa.text("forwarded_at IS NULL")),
         schema=SCHEMA,
-    )
-    op.create_index(
-        "ix_audit_subject",
-        "audit_log",
-        ["subject_sub", sa.text("time DESC")],
-        schema=SCHEMA,
-    )
-    op.create_index("ix_audit_action", "audit_log", ["action", "time"], schema=SCHEMA)
-    op.create_index(
-        "ix_audit_pending",
-        "audit_log",
-        ["time"],
-        schema=SCHEMA,
-        postgresql_where=sa.text("forwarded_at IS NULL"),
     )
 
 
@@ -124,14 +109,10 @@ def _create_usage_outbox() -> None:
         sa.CheckConstraint("service = 'audio'", name="ck_usage_service"),
         sa.CheckConstraint("route IN ('speech', 'transcriptions')", name="ck_usage_route"),
         sa.UniqueConstraint("idempotency_key", name="uq_usage_key"),
+        sa.Index(
+            "ix_usage_pending", "reported_at", postgresql_where=sa.text("reported_at IS NULL")
+        ),
         schema=SCHEMA,
-    )
-    op.create_index(
-        "ix_usage_pending",
-        "usage_outbox",
-        ["reported_at"],
-        schema=SCHEMA,
-        postgresql_where=sa.text("reported_at IS NULL"),
     )
 
 
@@ -143,7 +124,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table("usage_outbox", schema=SCHEMA)
-    op.drop_table("audit_log", schema=SCHEMA)
-    op.drop_table("privacy_requests", schema=SCHEMA)
-    op.drop_table("workspace_links", schema=SCHEMA)
+    connection = op.get_bind()
+    for table in ("usage_outbox", "audit_log", "privacy_requests", "workspace_links"):
+        connection.exec_driver_sql(f"DROP TABLE {SCHEMA}.{table}")

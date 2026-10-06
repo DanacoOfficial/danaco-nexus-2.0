@@ -34,7 +34,7 @@ def two_accounts(schema_database: Cluster) -> Cluster:
 
 
 def _count(connection: psycopg.Connection[tuple[object, ...]], table: str) -> object:
-    row = connection.execute(f"SELECT count(*) FROM builder.{table}").fetchone()  # noqa: S608
+    row = connection.execute(f"SELECT count(*) FROM builder.{table}").fetchone()
     return None if row is None else row[0]
 
 
@@ -56,13 +56,15 @@ def test_subject_sees_only_own_rows(two_accounts: Cluster) -> None:
 
 
 def test_subject_cannot_write_rows_of_other_account(two_accounts: Cluster) -> None:
-    with acting_as(two_accounts, "builder_app", FIRST) as connection:
-        with pytest.raises(errors.InsufficientPrivilege):
-            connection.execute(
-                "INSERT INTO builder.sites (user_id, address, title, kind) "
-                "VALUES (%s, 'cudza', 'Strona', 'site_static')",
-                (SECOND,),
-            )
+    with (
+        acting_as(two_accounts, "builder_app", FIRST) as connection,
+        pytest.raises(errors.InsufficientPrivilege),
+    ):
+        connection.execute(
+            "INSERT INTO builder.sites (user_id, address, title, kind) "
+            "VALUES (%s, 'cudza', 'Strona', 'site_static')",
+            (SECOND,),
+        )
 
 
 def test_child_tables_follow_parent_visibility(two_accounts: Cluster) -> None:
@@ -144,9 +146,11 @@ def test_hosting_role_reads_only_public_serving_tables(two_accounts: Cluster) ->
 
 
 def test_hosting_role_cannot_write(two_accounts: Cluster) -> None:
-    with acting_as(two_accounts, "builder_hosting") as connection:
-        with pytest.raises(errors.InsufficientPrivilege):
-            connection.execute("DELETE FROM builder.sites")
+    with (
+        acting_as(two_accounts, "builder_hosting") as connection,
+        pytest.raises(errors.InsufficientPrivilege),
+    ):
+        connection.execute("DELETE FROM builder.sites")
 
 
 def test_helper_role_sees_instances_but_not_sites(two_accounts: Cluster) -> None:

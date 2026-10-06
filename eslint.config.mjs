@@ -1,4 +1,5 @@
 import tseslint from "typescript-eslint";
+import { sizeRules } from "./eslint.rules.mjs";
 
 export default tseslint.config(
   { ignores: ["**/node_modules/**", "**/dist/**", "**/.turbo/**", "**/coverage/**"] },
@@ -7,13 +8,7 @@ export default tseslint.config(
     rules: {
       "no-unused-vars": "off",
       "@typescript-eslint/no-unused-vars": "error",
-      "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
-      "max-lines-per-function": ["error", { max: 60, skipBlankLines: true, skipComments: true }],
-      complexity: ["error", 10],
     },
   },
-  {
-    files: ["**/*.test.ts"],
-    rules: { "max-lines": ["error", { max: 600, skipBlankLines: true, skipComments: true }] },
-  },
+  ...sizeRules,
 );

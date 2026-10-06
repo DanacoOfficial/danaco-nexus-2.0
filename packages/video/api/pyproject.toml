@@ -3,7 +3,7 @@ name = "nexus-video-api"
 version = "0.0.0"
 description = "Moduł video aplikacji Nexus AI: aplikacja HTTP (FastAPI)."
 requires-python = "==3.12.*"
-dependencies = ["fastapi>=0.115", "nexus-video-domain"]
+dependencies = ["fastapi>=0.115", "nexus-video-domain", "alembic>=1.13", "sqlalchemy>=2.0"]
 
 [build-system]
 requires = ["hatchling"]

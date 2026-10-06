@@ -64,13 +64,19 @@ READ_POLICIES = (
 )
 HELPER_WRITE_POLICIES = ("app_instances", "app_instance_updates")
 STATIC_GRANTS = (
-    f"GRANT SELECT ON builder.sites, builder.deployments, builder.site_version_files,"
-    f" builder.domains TO {HOSTING}",
-    f"GRANT SELECT ON builder.app_instances, builder.app_instance_updates, builder.domains"
-    f" TO {HELPER}",
+    (
+        f"GRANT SELECT ON builder.sites, builder.deployments, builder.site_version_files,"
+        f" builder.domains TO {HOSTING}"
+    ),
+    (
+        f"GRANT SELECT ON builder.app_instances, builder.app_instance_updates, builder.domains"
+        f" TO {HELPER}"
+    ),
     f"GRANT UPDATE (status, updated_at, deleted_at) ON builder.app_instances TO {HELPER}",
-    f"GRANT UPDATE (status, started_at, finished_at, rollback_point_ref)"
-    f" ON builder.app_instance_updates TO {HELPER}",
+    (
+        f"GRANT UPDATE (status, started_at, finished_at, rollback_point_ref)"
+        f" ON builder.app_instance_updates TO {HELPER}"
+    ),
     f"GRANT SELECT, INSERT ON builder.audit_log TO {APP}, {MAINTENANCE}",
     f"GRANT UPDATE (forwarded_at) ON builder.audit_log TO {APP}",
     f"GRANT UPDATE (subject_sub, ip_prefix), DELETE ON builder.audit_log TO {MAINTENANCE}",
@@ -84,8 +90,10 @@ def _policies() -> list[tuple[str, str, str]]:
         (
             table,
             "owner_access",
-            f"CREATE POLICY owner_access ON builder.{table} FOR ALL TO {APP}"
-            f" USING ({condition}) WITH CHECK ({condition})",
+            (
+                f"CREATE POLICY owner_access ON builder.{table} FOR ALL TO {APP}"
+                f" USING ({condition}) WITH CHECK ({condition})"
+            ),
         )
         for table, condition in conditions.items()
     ]
@@ -93,8 +101,10 @@ def _policies() -> list[tuple[str, str, str]]:
         (
             table,
             f"{role}_read",
-            f"CREATE POLICY {role}_read ON builder.{table} FOR SELECT TO {role}"
-            f" USING ({condition})",
+            (
+                f"CREATE POLICY {role}_read ON builder.{table} FOR SELECT TO {role}"
+                f" USING ({condition})"
+            ),
         )
         for role, table, condition in READ_POLICIES
     ]
@@ -102,8 +112,10 @@ def _policies() -> list[tuple[str, str, str]]:
         (
             table,
             f"{HELPER}_update",
-            f"CREATE POLICY {HELPER}_update ON builder.{table} FOR UPDATE TO {HELPER}"
-            " USING (true) WITH CHECK (true)",
+            (
+                f"CREATE POLICY {HELPER}_update ON builder.{table} FOR UPDATE TO {HELPER}"
+                " USING (true) WITH CHECK (true)"
+            ),
         )
         for table in HELPER_WRITE_POLICIES
     ]

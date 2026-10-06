@@ -3,7 +3,8 @@
 import os
 
 from alembic import context
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine
+from sqlalchemy.schema import CreateSchema
 
 SCHEMA = "studio"
 DATABASE_URL_VARIABLE = "NEXUS_STUDIO_DATABASE_URL"
@@ -31,7 +32,7 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     engine = create_engine(database_url())
     with engine.connect() as connection:
-        connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}"))
+        connection.execute(CreateSchema(SCHEMA, if_not_exists=True))
         connection.commit()
         context.configure(
             connection=connection,

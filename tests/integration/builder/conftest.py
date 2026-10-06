@@ -49,14 +49,16 @@ def blob_store(tmp_path: Path) -> Path:
 
 
 @pytest.fixture(scope="session")
-def platform_roles(cluster: Cluster) -> None:
+def cluster_with_roles(cluster: Cluster) -> Cluster:
+    """Klaster z rolami platformy, których wymagają migracje modułu."""
     create_roles(cluster)
+    return cluster
 
 
 @pytest.fixture(scope="module")
-def schema_database(cluster: Cluster, platform_roles: None) -> Cluster:
+def schema_database(cluster_with_roles: Cluster) -> Cluster:
     """Baza z zastosowanymi wszystkimi migracjami modułu."""
-    created = database(cluster, "schema_check")
+    created = database(cluster_with_roles, "schema_check")
     command.upgrade(build_config(created.url, VERSIONS), "head")
     return created
 

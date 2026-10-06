@@ -114,9 +114,11 @@ def test_runtime_roles_work_on_event_and_privacy_tables(schema_database: Cluster
                 (str(uuid4()),),
             )
             for table in ("event_outbox", "privacy_requests", "processed_events"):
-                row = connection.execute(f"SELECT count(*) FROM workspace.{table}").fetchone()  # noqa: S608
+                row = connection.execute(f"SELECT count(*) FROM workspace.{table}").fetchone()
                 assert row is not None
-                assert row[0] >= 1, (role, table)
+                count = row[0]
+                assert isinstance(count, int)
+                assert count >= 1, (role, table)
 
 
 def test_security_definer_functions_are_not_executable_by_public(schema_database: Cluster) -> None:

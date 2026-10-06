@@ -10,7 +10,7 @@ Aplikacja HTTP modułu video (FastAPI): kontrola stanu `/health/live` i `/health
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `pyproject.toml` | pakiet `nexus-video-api` | krok video.01 | tak |
-| `src/nexus_video_api/` | fabryka aplikacji, kontrola stanu, ustawienia | krok video.01 | tak |
+| `src/nexus_video_api/` | fabryka aplikacji, kontrola stanu, ustawienia; `migration_env/` — środowisko Alembic i szablon rewizji schematów `media` i `app` | krok video.01, video.03 | tak |
 | `tests/` | testy API i ustawień | krok video.01 | tak |
 
 ## Sprzątanie

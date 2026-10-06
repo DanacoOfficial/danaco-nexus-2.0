@@ -1,3 +1,4 @@
+# phase: expand
 """Tabele voice_consents, voices, transcripts i transcript_segments schematu media.
 
 Revision ID: 0003
@@ -36,9 +37,9 @@ def _create_voice_consents() -> None:
         sa.Column("samples_purged_at", sa.TIMESTAMP(timezone=True), nullable=True),
         sa.Column("retention_until", sa.TIMESTAMP(timezone=True), nullable=True),
         sa.CheckConstraint("legal_basis IN ('art6_1a', 'art9_2a')", name="ck_consents_legal_basis"),
+        sa.Index("ix_consents_user", "user_id"),
         schema=SCHEMA,
     )
-    op.create_index("ix_consents_user", "voice_consents", ["user_id"], schema=SCHEMA)
 
 
 def _create_voices() -> None:
@@ -100,12 +101,7 @@ def _create_transcripts() -> None:
         sa.CheckConstraint(
             "duration_ms IS NULL OR duration_ms >= 0", name="ck_transcripts_duration"
         ),
-        schema=SCHEMA,
-    )
-    op.create_index(
-        "ix_transcripts_user_created",
-        "transcripts",
-        ["user_id", sa.text("created_at DESC")],
+        sa.Index("ix_transcripts_user_created", "user_id", sa.text("created_at DESC")),
         schema=SCHEMA,
     )
 
@@ -140,7 +136,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table("transcript_segments", schema=SCHEMA)
-    op.drop_table("transcripts", schema=SCHEMA)
-    op.drop_table("voices", schema=SCHEMA)
-    op.drop_table("voice_consents", schema=SCHEMA)
+    connection = op.get_bind()
+    for table in ("transcript_segments", "transcripts", "voices", "voice_consents"):
+        connection.exec_driver_sql(f"DROP TABLE {SCHEMA}.{table}")

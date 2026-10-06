@@ -38,13 +38,13 @@ def find_program(env_name: str, default_name: str) -> str:
 
 
 def find_playwright_modules(node: str) -> str:
-    """Katalog node_modules z Playwright: zmienna środowiska albo globalny katalog npm."""
+    """Katalog node_modules z Playwright: zmienna środowiska albo globalny katalog npm obok node."""
     configured = os.environ.get(PLAYWRIGHT_MODULES_ENV)
     if configured:
         return configured
-    npm = shutil.which("npm", path=str(Path(node).parent) + os.pathsep + os.environ.get("PATH", ""))
-    if npm is None:
-        raise RenderEnvironmentError(f"Brak npm; ustaw {PLAYWRIGHT_MODULES_ENV}.")
+    npm = Path(node).with_name("npm")
+    if not npm.is_file():
+        raise RenderEnvironmentError(f"Brak npm obok {node}; ustaw {PLAYWRIGHT_MODULES_ENV}.")
     result = subprocess.run([npm, "root", "-g"], capture_output=True, text=True, check=False)
     modules = result.stdout.strip()
     if result.returncode != 0 or not (Path(modules) / "playwright").is_dir():

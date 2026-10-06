@@ -113,9 +113,11 @@ POLICIES = (
         "members",
         "member_access",
         MEMBER_CONDITION,
-        f"{MEMBER_CONDITION} OR workspace.is_workspace_creator(workspace_id)"
-        " OR (user_id = workspace.current_subject()"
-        " AND workspace.holds_claimed_invitation(workspace_id, role))",
+        (
+            f"{MEMBER_CONDITION} OR workspace.is_workspace_creator(workspace_id)"
+            " OR (user_id = workspace.current_subject()"
+            " AND workspace.holds_claimed_invitation(workspace_id, role))"
+        ),
     ),
     *((table, "member_access", MEMBER_CONDITION, None) for table in MEMBERSHIP_TABLES),
     ("code_sessions", "member_access", CODE_SESSIONS_CONDITION, None),

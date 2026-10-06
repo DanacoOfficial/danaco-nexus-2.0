@@ -42,9 +42,9 @@ def test_upgrade_creates_seventeen_tables(schema_database: Cluster) -> None:
 
 
 def test_downgrade_to_base_and_upgrade_again_on_empty_database(
-    cluster: Cluster, platform_roles: None
+    cluster_with_roles: Cluster,
 ) -> None:
-    created = database(cluster, "schema_cycle")
+    created = database(cluster_with_roles, "schema_cycle")
     config = build_config(created.url, VERSIONS)
     command.upgrade(config, "head")
     command.downgrade(config, "base")

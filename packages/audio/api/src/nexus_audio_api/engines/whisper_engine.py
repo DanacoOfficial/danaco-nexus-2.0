@@ -4,7 +4,7 @@ import logging
 import threading
 from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, TypedDict, Unpack
 
 from .voice_engine import Transcript, VoiceUnavailable
 
@@ -26,17 +26,19 @@ class _Info(Protocol):
     def duration(self) -> float: ...
 
 
+class DecodingOptions(TypedDict):
+    """Ustawienia dekodowania przekazywane do `WhisperModel.transcribe`."""
+
+    beam_size: int
+    vad_filter: bool
+    vad_parameters: dict[str, int]
+    condition_on_previous_text: bool
+    without_timestamps: bool
+
+
 class SpeechRecognizer(Protocol):
     def transcribe(
-        self,
-        audio: str,
-        *,
-        language: str | None,
-        beam_size: int,
-        vad_filter: bool,
-        vad_parameters: dict[str, int],
-        condition_on_previous_text: bool,
-        without_timestamps: bool,
+        self, audio: str, *, language: str | None, **options: Unpack[DecodingOptions]
     ) -> tuple[Iterable[_Segment], _Info]: ...
 
 
@@ -90,14 +92,15 @@ class WhisperEngine:
         """Rozpoznaje wypowiedź z pliku audio (webm/opus, mp4/aac, wav…)."""
         with self._lock:
             model = self._load()
+            options: DecodingOptions = {
+                "beam_size": 1,
+                "vad_filter": True,
+                "vad_parameters": {"min_silence_duration_ms": MIN_SILENCE_MS},
+                "condition_on_previous_text": False,
+                "without_timestamps": True,
+            }
             segments, info = model.transcribe(
-                str(audio),
-                language=None if language == "auto" else language,
-                beam_size=1,
-                vad_filter=True,
-                vad_parameters={"min_silence_duration_ms": MIN_SILENCE_MS},
-                condition_on_previous_text=False,
-                without_timestamps=True,
+                str(audio), language=None if language == "auto" else language, **options
             )
             text = " ".join(segment.text.strip() for segment in segments).strip()
         return Transcript(text=text, language=info.language, duration=round(info.duration, 2))

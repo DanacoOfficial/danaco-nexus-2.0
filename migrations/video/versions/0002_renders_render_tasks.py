@@ -1,3 +1,4 @@
+# phase: expand
 """Tabele renders i render_tasks schematu media.
 
 Revision ID: 0002
@@ -68,13 +69,8 @@ def _create_renders() -> None:
         sa.CheckConstraint(
             "credits_estimated >= 0 AND credits_charged >= 0", name="ck_renders_credits"
         ),
-        schema=SCHEMA,
-    )
-    op.create_index("ix_renders_user_status", "renders", ["user_id", "status"], schema=SCHEMA)
-    op.create_index(
-        "ix_renders_project",
-        "renders",
-        ["project_id", sa.text("queued_at DESC")],
+        sa.Index("ix_renders_user_status", "user_id", "status"),
+        sa.Index("ix_renders_project", "project_id", sa.text("queued_at DESC")),
         schema=SCHEMA,
     )
 
@@ -111,15 +107,13 @@ def _create_render_tasks() -> None:
             name="ck_render_tasks_target",
         ),
         sa.CheckConstraint("credits_charged >= 0", name="ck_render_tasks_credits"),
+        sa.Index("uq_render_tasks_task", "task_id", unique=True),
+        sa.Index(
+            "ix_render_tasks_open",
+            "status",
+            postgresql_where=sa.text("status IN ('starting', 'running')"),
+        ),
         schema=SCHEMA,
-    )
-    op.create_index("uq_render_tasks_task", "render_tasks", ["task_id"], unique=True, schema=SCHEMA)
-    op.create_index(
-        "ix_render_tasks_open",
-        "render_tasks",
-        ["status"],
-        schema=SCHEMA,
-        postgresql_where=sa.text("status IN ('starting', 'running')"),
     )
 
 
@@ -129,5 +123,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table("render_tasks", schema=SCHEMA)
-    op.drop_table("renders", schema=SCHEMA)
+    connection = op.get_bind()
+    for table in ("render_tasks", "renders"):
+        connection.exec_driver_sql(f"DROP TABLE {SCHEMA}.{table}")

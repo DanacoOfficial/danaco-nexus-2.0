@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, ClassVar
 
 from sqlalchemy import MetaData, text
 from sqlalchemy.dialects import postgresql as pg
@@ -24,7 +24,7 @@ class Base(DeclarativeBase):
     """Wspólna definicja tabel; każda usługa zawęża `kind` i `service` w swojej migracji."""
 
     metadata = MetaData(schema=MEDIA_SCHEMA)
-    type_annotation_map = {
+    type_annotation_map: ClassVar[dict[Any, Any]] = {
         uuid.UUID: pg.UUID(as_uuid=True),
         datetime: pg.TIMESTAMP(timezone=True),
         dict[str, Any]: pg.JSONB,

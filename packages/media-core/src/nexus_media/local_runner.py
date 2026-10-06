@@ -26,7 +26,7 @@ class LocalRunner:
         for name, content in command.files.items():
             (self.workdir / name).write_text(content, encoding="utf-8")
         # Argumenty składa kod biblioteki z zaufanych pól planu, bez powłoki.
-        result = subprocess.run(  # noqa: S603
+        result = subprocess.run(  # noqa: S603 - argumenty z zaufanych pól planu, bez powłoki
             [self.executable, *command.arguments],
             cwd=self.workdir,
             capture_output=True,

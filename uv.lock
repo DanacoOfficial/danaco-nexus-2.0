@@ -827,14 +827,18 @@ name = "nexus-studio-api"
 version = "0.0.0"
 source = { editable = "packages/studio/api" }
 dependencies = [
+    { name = "alembic" },
     { name = "fastapi" },
     { name = "nexus-studio-domain" },
+    { name = "sqlalchemy" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "alembic", specifier = ">=1.13" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "nexus-studio-domain", editable = "packages/studio/domain" },
+    { name = "sqlalchemy", specifier = ">=2.0" },
 ]
 
 [[package]]
@@ -847,14 +851,18 @@ name = "nexus-video-api"
 version = "0.0.0"
 source = { editable = "packages/video/api" }
 dependencies = [
+    { name = "alembic" },
     { name = "fastapi" },
     { name = "nexus-video-domain" },
+    { name = "sqlalchemy" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "alembic", specifier = ">=1.13" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "nexus-video-domain", editable = "packages/video/domain" },
+    { name = "sqlalchemy", specifier = ">=2.0" },
 ]
 
 [[package]]

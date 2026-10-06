@@ -3,7 +3,7 @@ name = "nexus-studio-api"
 version = "0.0.0"
 description = "Moduł studio aplikacji Nexus AI: aplikacja HTTP (FastAPI)."
 requires-python = "==3.12.*"
-dependencies = ["fastapi>=0.115", "nexus-studio-domain"]
+dependencies = ["fastapi>=0.115", "nexus-studio-domain", "alembic>=1.13", "sqlalchemy>=2.0"]
 
 [build-system]
 requires = ["hatchling"]

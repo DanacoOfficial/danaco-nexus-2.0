@@ -1,3 +1,4 @@
+# phase: expand
 """Tabele projects, assets i renders schematu studio.
 
 Revision ID: 0001
@@ -61,16 +62,15 @@ def _create_projects() -> None:
         sa.Column("deleted_at", sa.TIMESTAMP(timezone=True), nullable=True),
         sa.CheckConstraint(f"kind IN ({_quoted(PROJECT_KINDS)})", name="ck_projects_kind"),
         sa.CheckConstraint("document_version >= 1", name="ck_projects_document_version"),
+        sa.Index(
+            "ix_projects_user_updated",
+            "user_id",
+            sa.text("updated_at DESC"),
+            postgresql_where=sa.text("deleted_at IS NULL"),
+        ),
+        sa.Index("ix_projects_workspace", "workspace_id"),
         schema=SCHEMA,
     )
-    op.create_index(
-        "ix_projects_user_updated",
-        "projects",
-        ["user_id", sa.text("updated_at DESC")],
-        schema=SCHEMA,
-        postgresql_where=sa.text("deleted_at IS NULL"),
-    )
-    op.create_index("ix_projects_workspace", "projects", ["workspace_id"], schema=SCHEMA)
 
 
 def _create_assets() -> None:
@@ -112,14 +112,12 @@ def _create_assets() -> None:
         sa.CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name="ck_assets_sha256"),
         sa.CheckConstraint("width IS NULL OR width > 0", name="ck_assets_width"),
         sa.CheckConstraint("height IS NULL OR height > 0", name="ck_assets_height"),
+        sa.Index("ix_assets_user_project", "user_id", "project_id"),
+        sa.Index("ix_assets_user_kind", "user_id", "kind"),
+        sa.Index("ux_assets_cloud", "user_id", "cloud_file_id", unique=True),
+        sa.Index("ix_assets_sha", "user_id", "sha256"),
         schema=SCHEMA,
     )
-    op.create_index("ix_assets_user_project", "assets", ["user_id", "project_id"], schema=SCHEMA)
-    op.create_index("ix_assets_user_kind", "assets", ["user_id", "kind"], schema=SCHEMA)
-    op.create_index(
-        "ux_assets_cloud", "assets", ["user_id", "cloud_file_id"], unique=True, schema=SCHEMA
-    )
-    op.create_index("ix_assets_sha", "assets", ["user_id", "sha256"], schema=SCHEMA)
     op.create_foreign_key(
         "fk_projects_cover_asset",
         "projects",
@@ -187,27 +185,14 @@ def _create_renders() -> None:
         ),
         sa.CheckConstraint("credits >= 0", name="ck_renders_credits"),
         sa.CheckConstraint("current_step >= 0", name="ck_renders_current_step"),
+        sa.Index("ix_renders_user_created", "user_id", sa.text("created_at DESC")),
+        sa.Index(
+            "ix_renders_active",
+            "status",
+            postgresql_where=sa.text("status IN ('starting', 'running')"),
+        ),
+        sa.Index("ix_renders_run", "run_id", postgresql_where=sa.text("run_id IS NOT NULL")),
         schema=SCHEMA,
-    )
-    op.create_index(
-        "ix_renders_user_created",
-        "renders",
-        ["user_id", sa.text("created_at DESC")],
-        schema=SCHEMA,
-    )
-    op.create_index(
-        "ix_renders_active",
-        "renders",
-        ["status"],
-        schema=SCHEMA,
-        postgresql_where=sa.text("status IN ('starting', 'running')"),
-    )
-    op.create_index(
-        "ix_renders_run",
-        "renders",
-        ["run_id"],
-        schema=SCHEMA,
-        postgresql_where=sa.text("run_id IS NOT NULL"),
     )
 
 
@@ -218,7 +203,10 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table("renders", schema=SCHEMA)
-    op.drop_constraint("fk_projects_cover_asset", "projects", schema=SCHEMA, type_="foreignkey")
-    op.drop_table("assets", schema=SCHEMA)
-    op.drop_table("projects", schema=SCHEMA)
+    connection = op.get_bind()
+    connection.exec_driver_sql(f"DROP TABLE {SCHEMA}.renders")
+    connection.exec_driver_sql(
+        f"ALTER TABLE {SCHEMA}.projects DROP CONSTRAINT fk_projects_cover_asset"
+    )
+    for table in ("assets", "projects"):
+        connection.exec_driver_sql(f"DROP TABLE {SCHEMA}.{table}")

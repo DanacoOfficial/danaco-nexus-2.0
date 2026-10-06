@@ -13,7 +13,7 @@ def _is_version_table(name: str | None) -> bool:
 
 
 def test_models_and_migrations_describe_the_same_schema(migrated: Engine) -> None:
-    def include_object(obj: object, name: str | None, type_: str, *_: object) -> bool:
+    def include_object(_object: object, name: str | None, type_: str, *_: object) -> bool:
         return not (type_ == "table" and _is_version_table(name))
 
     with migrated.connect() as connection:

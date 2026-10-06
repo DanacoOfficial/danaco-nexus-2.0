@@ -1,9 +1,10 @@
+# Hooki gita zarządzane szkieletem: szybka pętla przy commicie, jakość przy wypchnięciu.
 pre-commit:
-  commands:
-    bramka:
+  jobs:
+    - name: bramka
       run: bramka
 
 pre-push:
-  commands:
-    bramka-jakosc:
+  jobs:
+    - name: bramka-jakosc
       run: bramka --jakosc

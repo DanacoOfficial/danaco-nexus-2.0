@@ -1,3 +1,4 @@
+# phase: expand
 """Tabele event_outbox i processed_events schematu app (definicja wzorcowa zał. A.5).
 
 Revision ID: 0005
@@ -27,14 +28,10 @@ def upgrade() -> None:
         sa.Column("last_error", sa.Text, nullable=True),
         sa.Column("created_at", sa.TIMESTAMP(timezone=True), server_default=NOW, nullable=False),
         sa.Column("published_at", sa.TIMESTAMP(timezone=True), nullable=True),
+        sa.Index(
+            "event_outbox_pending", "created_at", postgresql_where=sa.text("published_at IS NULL")
+        ),
         schema=SCHEMA,
-    )
-    op.create_index(
-        "event_outbox_pending",
-        "event_outbox",
-        ["created_at"],
-        schema=SCHEMA,
-        postgresql_where=sa.text("published_at IS NULL"),
     )
     op.create_table(
         "processed_events",
@@ -46,5 +43,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table("processed_events", schema=SCHEMA)
-    op.drop_table("event_outbox", schema=SCHEMA)
+    connection = op.get_bind()
+    for table in ("processed_events", "event_outbox"):
+        connection.exec_driver_sql(f"DROP TABLE {SCHEMA}.{table}")

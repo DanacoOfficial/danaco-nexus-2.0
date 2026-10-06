@@ -1,11 +1,12 @@
 // Nagrywarka klatek strony HTML. Czas ustawia window.__seek, więc wynik nie zależy od szybkości
-// maszyny. Wywołanie: node renderer.mjs '<konfiguracja JSON>'. Ostatnia linia stdout to wynik JSON.
-// Pakiet playwright musi być dostępny przez NODE_PATH.
+// maszyny. Wywołanie: node renderer.mjs, konfiguracja JSON na stdin (adres strony nie trafia do
+// listy procesów). Ostatnia linia stdout to wynik JSON. Pakiet playwright musi być dostępny przez
+// NODE_PATH.
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
-const config = JSON.parse(process.argv[2]);
+const config = JSON.parse(readFileSync(0, "utf8"));
 const pageErrors = [];
 
 const browser = await chromium.launch({

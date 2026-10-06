@@ -140,7 +140,7 @@ class GoogleSpeech:
     def _pcm16k(self, audio: Path) -> bytes:
         command = [self._ffmpeg, "-loglevel", "error", "-i", str(audio)]
         command += ["-ac", "1", "-ar", "16000", "-f", "s16le", "-"]
-        completed = subprocess.run(  # noqa: S603 - polecenie składane z ustawień, bez powłoki
+        completed = subprocess.run(  # noqa: S603 - polecenie składane z zaufanej konfiguracji, bez powłoki
             command, capture_output=True, timeout=CONVERSION_TIMEOUT_SECONDS, check=False
         )
         if completed.returncode != 0:

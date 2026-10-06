@@ -11,7 +11,7 @@ Moduł studio, potok `nexus-platform`.
 |---|---|---|---|
 | `README.md` | opis katalogu | krok studio.03 | tak |
 | `conftest.py` | klaster i baza na test, konfiguracja Alembic | krok studio.03 | tak |
-| `test_schema.py` | testy schematu | krok studio.03 | tak |
+| `test_studio_schema.py` | testy schematu | krok studio.03 | tak |
 
 ## Sprzątanie
 Klaster i bazy są w katalogu tymczasowym pytest i znikają po testach.
