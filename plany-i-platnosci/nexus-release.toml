@@ -1,0 +1,8 @@
+id = "billing"
+repository = "nexus-billing"
+layer = "foundation"
+kinds = ["service", "web", "package"]
+profiles = ["python", "node", "free"]
+
+[migrations]
+command = ".venv/bin/python -m alembic -c migrations/alembic.ini upgrade head"

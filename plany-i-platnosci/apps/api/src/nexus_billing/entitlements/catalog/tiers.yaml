@@ -1,0 +1,109 @@
+version: 2
+tiers:
+  free:
+    level: free
+    sort_order: 0
+    upgrade_to: standard
+    limits:
+      storage.bytes: 0
+      mail.bytes: 52428800
+      wallet.files_bytes: 10485760
+      chat.attachment_max_bytes: 10485760
+      mail.mailboxes: 1
+      mail.aliases: 0
+      mail.send_per_day: 100
+      home.devices: 5
+      calendar.calendars: 10
+      contacts.entries: 5000
+      chat.group_members: 50
+      wallet.passes: 100
+      search.web_per_day: 200
+      agents.automations: 0
+  standard:
+    level: standard
+    sort_order: 10
+    upgrade_to: premium
+    limits:
+      storage.bytes: 104857600
+      chat.attachment_max_bytes: 104857600
+      mail.mailboxes: 1
+      mail.send_per_day: 300
+      home.devices: 10
+      calendar.calendars: 10
+      contacts.entries: 5000
+      chat.group_members: 50
+      wallet.passes: 100
+      search.web_per_day: 500
+      agents.automations: 0
+  premium:
+    level: premium
+    sort_order: 20
+    upgrade_to: professional
+    credits_per_period: 4000
+    limits:
+      storage.bytes: 1073741824
+      chat.attachment_max_bytes: 104857600
+      mail.mailboxes: 1
+      mail.send_per_day: 500
+      home.devices: 10
+      calendar.calendars: 10
+      contacts.entries: 5000
+      chat.group_members: 50
+      wallet.passes: 100
+      agents.automations: 20
+  professional:
+    level: premium
+    sort_order: 30
+    upgrade_to: ultra
+    credits_per_period: 20000
+    limits:
+      storage.bytes: 2147483648
+      chat.attachment_max_bytes: 104857600
+      mail.mailboxes: 1
+      mail.send_per_day: 1000
+      home.devices: 20
+      calendar.calendars: 10
+      contacts.entries: 5000
+      chat.group_members: 50
+      wallet.passes: 100
+      agents.automations: 100
+  business:
+    level: premium
+    sort_order: 40
+    upgrade_to: ultra
+    credits_per_period: 20000
+    limits:
+      storage.bytes: 4294967296
+      chat.attachment_max_bytes: 104857600
+      mail.mailboxes: 1
+      mail.custom_domain: true
+      mail.send_per_day: 1000
+      home.devices: 20
+      calendar.calendars: 10
+      contacts.entries: 5000
+      chat.group_members: 50
+      wallet.passes: 100
+      agents.automations: 100
+      org.shared_services: true
+  ultra:
+    level: premium
+    sort_order: 50
+    upgrade_to: null
+    credits_per_period: 80000
+    limits:
+      storage.bytes: 2147483648
+      chat.attachment_max_bytes: 104857600
+      mail.mailboxes: 1
+      mail.send_per_day: 1000
+      home.devices: 20
+      calendar.calendars: 10
+      contacts.entries: 5000
+      chat.group_members: 50
+      wallet.passes: 100
+      agents.automations: 100
+  internal_unlimited:
+    level: premium
+    sort_order: 99
+    sellable: false
+    credits_per_period: 1000000
+    limits: {}

@@ -1,0 +1,170 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "nexus-billing",
+    "version": "0.0.0"
+  },
+  "paths": {
+    "/api/billing/v1/catalog": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Get Catalog",
+        "operationId": "get_catalog_api_billing_v1_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogView"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CatalogView": {
+        "properties": {
+          "catalog_version": {
+            "type": "string",
+            "title": "Catalog Version"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "vat_rate": {
+            "type": "integer",
+            "title": "Vat Rate"
+          },
+          "prices_net": {
+            "type": "boolean",
+            "title": "Prices Net"
+          },
+          "year_months": {
+            "type": "integer",
+            "title": "Year Months"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanView"
+            },
+            "type": "array",
+            "title": "Plans"
+          },
+          "top_up_amounts_minor": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Top Up Amounts Minor"
+          },
+          "top_up_ai_plans_only": {
+            "type": "boolean",
+            "title": "Top Up Ai Plans Only"
+          }
+        },
+        "type": "object",
+        "required": [
+          "catalog_version",
+          "currency",
+          "vat_rate",
+          "prices_net",
+          "year_months",
+          "plans",
+          "top_up_amounts_minor",
+          "top_up_ai_plans_only"
+        ],
+        "title": "CatalogView"
+      },
+      "PlanView": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "price_month_minor": {
+            "type": "integer",
+            "title": "Price Month Minor"
+          },
+          "price_year_minor": {
+            "type": "integer",
+            "title": "Price Year Minor"
+          },
+          "sellable": {
+            "type": "boolean",
+            "title": "Sellable"
+          },
+          "featured": {
+            "type": "boolean",
+            "title": "Featured"
+          },
+          "includes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Includes"
+          },
+          "applications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Applications"
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "limits": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Limits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "group",
+          "price_month_minor",
+          "price_year_minor",
+          "sellable",
+          "featured",
+          "includes",
+          "applications",
+          "services",
+          "limits"
+        ],
+        "title": "PlanView"
+      }
+    }
+  }
+}

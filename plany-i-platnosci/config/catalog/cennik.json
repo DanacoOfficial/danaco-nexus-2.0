@@ -1,0 +1,93 @@
+{
+  "$schema": "https://danaco-nexus.pl/schematy/cennik.schema.json",
+  "wersjaSchematu": 3,
+  "wersjaKatalogu": "2026-10-04",
+  "decyzja": "Decyzja właściciela z 2026-10-04",
+  "waluta": "PLN",
+  "cenyNetto": true,
+  "vat": 23,
+  "rokZaMiesiecy": 11,
+  "plany": [
+    {
+      "kod": "free",
+      "nazwa": "Nexus Free",
+      "grupa": "free",
+      "cena": { "miesiac": 0, "rok": 0 },
+      "aplikacje": ["home", "mail", "one", "cloud", "photos", "calendar", "contacts", "password", "wallet", "chat", "search"],
+      "zawartosc": [
+        "Konto Nexus Home i adres @nexus.mail.pl",
+        "Przeglądarka Nexus One z synchronizacją",
+        "Kalendarz z zadaniami i notatkami, kontakty, hasła, Wallet, Chat i wyszukiwanie"
+      ]
+    },
+    {
+      "kod": "standard",
+      "nazwa": "Personal Standard",
+      "grupa": "personal",
+      "cena": { "miesiac": 8.5, "rok": 93.5 },
+      "stripeLookupKeys": { "miesiac": "nexus_standard_month", "rok": "nexus_standard_year" },
+      "zawartosc": [
+        "Wszystkie aplikacje Nexus z miejscem na pliki i zdjęcia"
+      ]
+    },
+    {
+      "kod": "premium",
+      "nazwa": "Personal Premium",
+      "grupa": "personal",
+      "cena": { "miesiac": 89, "rok": 979 },
+      "stripeLookupKeys": { "miesiac": "nexus_premium_month", "rok": "nexus_premium_year" },
+      "uslugi": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"],
+      "wyrozniony": true,
+      "zawartosc": [
+        "Agent Nexus we wszystkich aplikacjach — jedna pamięć, jeden kontekst, jedna historia",
+        "Czat, głos, analiza plików, OCR i multimedia",
+        "Workspace, Builder, Studio, Video, Audio i agenci specjalistyczni"
+      ]
+    },
+    {
+      "kod": "professional",
+      "nazwa": "Professional",
+      "grupa": "premium",
+      "cena": { "miesiac": 249, "rok": 2739 },
+      "stripeLookupKeys": { "miesiac": "nexus_professional_month", "rok": "nexus_professional_year" },
+      "uslugi": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"],
+      "zawartosc": [
+        "Wszystko z Personal Premium",
+        "Pięć razy większy zakres pracy Agenta Nexus"
+      ]
+    },
+    {
+      "kod": "business",
+      "nazwa": "Business",
+      "grupa": "premium",
+      "cena": { "miesiac": 449, "rok": 4939 },
+      "stripeLookupKeys": { "miesiac": "nexus_business_month", "rok": "nexus_business_year" },
+      "uslugi": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"],
+      "zawartosc": [
+        "Wszystko z Professional",
+        "Poczta we własnej domenie firmy",
+        "Wspólny dysk, czat firmowy i pokoje dyskusyjne z kontami Business Twojej firmy",
+        "Wspólne projekty i agenci firmy"
+      ]
+    },
+    {
+      "kod": "ultra",
+      "nazwa": "Ultra AI",
+      "grupa": "premium",
+      "cena": { "miesiac": 889, "rok": 9779 },
+      "stripeLookupKeys": { "miesiac": "nexus_ultra_month", "rok": "nexus_ultra_year" },
+      "uslugi": ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"],
+      "zawartosc": [
+        "Wszystko z Professional",
+        "Największy zakres pracy Agenta Nexus — dwadzieścia razy więcej niż w Personal Premium"
+      ]
+    }
+  ],
+  "wewnetrzne": [
+    { "kod": "internal_unlimited", "doKupienia": false }
+  ],
+  "przedluzenie": {
+    "kwoty": [20, 50, 100, 150, 200],
+    "tylkoPlanyZAI": true
+  }
+}

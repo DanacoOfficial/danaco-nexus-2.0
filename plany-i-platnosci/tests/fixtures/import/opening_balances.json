@@ -1,0 +1,569 @@
+[
+ {
+  "billing_account_sub": "fa541b26-53ae-5149-a0d8-500a84b658b8",
+  "balance": 1000000,
+  "granted": 1002000,
+  "used": 2000,
+  "source_balance_after_last": 1000000
+ },
+ {
+  "billing_account_sub": "df5d6bf2-b557-5dd1-a69a-5ed37ff2f788",
+  "balance": 52651,
+  "granted": 54651,
+  "used": 2000,
+  "source_balance_after_last": 52651
+ },
+ {
+  "billing_account_sub": "00000000-0000-0000-0000-0000000000a1",
+  "balance": 59638,
+  "granted": 61638,
+  "used": 2000,
+  "source_balance_after_last": 59638
+ },
+ {
+  "billing_account_sub": "0a5b3944-0ed2-5eb1-b90d-5253e349bc12",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "6451c222-cf7c-57d7-b185-da802c997527",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "fd1fb012-8e33-5856-ab73-edfedc3941cf",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "336c2ca8-c5ad-5131-ab3e-3bbe3a1bf1ec",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "5941c101-9506-55bf-ae62-4c15853e004a",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "a144b1ea-f256-5835-89b1-4dc161632fbb",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "82c6cc62-02f7-577b-90ea-c56d5570f21e",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "0d8a6e8f-8492-5b50-9832-61bf5e3e640f",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "45065bcb-6a85-5ef5-b4ba-7bfaeb41e1cd",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "69637da9-673e-52cd-b2a0-d78dfd529281",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "27ce63e8-2244-5a57-b3ad-4c9f25cd582d",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "4fc72e70-f979-53ce-8093-9c45d5e577b0",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "e5470f71-ed0d-5088-ae29-6aadaa9da543",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "907be46f-fdf1-5428-a684-7d0fa2938737",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "f7f5982c-19cb-5384-9310-fd544efdf897",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "5032258a-b9e9-532a-92ff-4dc686f2a960",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "9e4bc7ff-9009-5a5e-b9da-ca4347f7d00b",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "c9eb9f42-42d6-53bd-b60d-6a2585b00bda",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "6c8b2592-288a-55b3-a777-6717c6dbe92a",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "5f41f49c-20ab-5df4-b6a3-d22661fa9eb8",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "24d264e5-ecfb-57b9-9dca-b15999433dcd",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "77834cc7-8982-5fb5-b9f6-95405f764742",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "7d889768-d757-5fc0-9bfc-2baafe689a84",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "752bd1a0-f838-55c9-8b47-51356989ddca",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "ee586494-7e71-533e-8b6b-4032c69da6a7",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "d44c6bbf-cce7-5158-afa8-a8b06b33952a",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "fb266719-0c6a-5c86-8042-1231705ac219",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "67378afe-a9ac-5e68-9661-1dafaf5285dd",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "2b1fafe6-719d-5062-89c2-b11eeddf96c1",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "38ccf623-ec89-5c0d-86f4-57cf09e64ad6",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "4064e6c6-7837-5da2-b0c3-789bfdcf96b8",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "bfed42cd-b15a-5343-86d5-fac376219c30",
+  "balance": 548,
+  "granted": 2548,
+  "used": 2000,
+  "source_balance_after_last": 548
+ },
+ {
+  "billing_account_sub": "46741e30-0bf8-5af9-a66e-7f0558b01e19",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "ac252e0c-adc1-5f2d-9573-3b5cdf2cae6b",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "c8eeba2f-cb94-5fd2-9618-39e126fcb569",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "d5dead8e-51e2-5f00-a2ee-662f20c3a363",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "afd87e3b-d7e4-512c-9f6a-7d6a613094af",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "e4022950-2287-531b-a89c-e53c64249b0a",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "d8bf257f-bae2-56c3-8f4a-72b4936cd46f",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "2f39a8fc-110a-534f-a9bc-f4f4982b4187",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "6c2688ea-c4dd-558b-b4e6-b34d5cd2fa3b",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "c98bf7ca-832c-592d-875b-c61c7b9d813d",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "5d6c8003-8b4d-58a2-8a65-fbb8de9d6a95",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "eff569a4-6507-5b39-b096-965df81fa072",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "1f776efc-4af5-56cb-87cb-a3927b6c132f",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "309d5441-2ec0-58a7-bd9b-87892ab6a031",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "83f316d0-2ac0-5895-952e-3e75e8cc3e73",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "31485cac-ebfd-5a25-9e89-30be3190594c",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "cb60a4b9-c6cf-528e-be8f-705458945612",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "f073b119-fdfb-55d5-a84a-0fabba0c8e35",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "18a5da7f-c29d-5564-9f3f-937ff24a5f5a",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "d6fc4ca8-4155-5b4a-accf-816426642031",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "39b4f493-3770-5518-91b1-157790a8e62d",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "0d3c5dec-e385-5e86-b059-c195ca01e798",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "5283f3c0-98c0-51c5-a056-15be88a043bf",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "222f932c-7585-5c3f-a7ff-35c83226be7a",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "91d42114-5308-5eaa-af3d-8cb81340060b",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "094e7590-8a9a-512b-829d-6e7b7f670f67",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "119a5a78-58ab-5d71-93b6-87f3a5b06deb",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "77b73f82-adbe-5266-9190-606752a329db",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "81562af4-aba4-50f1-bfb8-c969b6c1e1fb",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "46edf799-5c69-5153-b6e9-564f0156935e",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "d19d36d1-3232-50ba-9033-2499b9af3ac1",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "86c972f3-92ef-54e6-8e81-9a7516354cc6",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "05b9e1e9-a113-5ae7-bf7d-e2280dc32970",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "a7cbbd2c-08a3-527f-af6d-fc65b5a5375c",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "10e15dd3-a35b-5d95-befa-68d535a4b402",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "b95fb8fb-dfc8-557b-9175-64e3b56c52a9",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "d2decf4e-e444-5275-950d-9190fca4d586",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "4f2ac098-6212-59e8-9eec-d3cb8df029a7",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "d2b1af51-68b6-51fd-bece-9d58c60f6094",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "924d09a2-8ed6-544d-b5d6-b72e4a0fdac3",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "97ef8e36-e962-503e-87a2-89dd5920aa4b",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "ed720c16-1c35-5292-a1ae-a7983fc1fc75",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "3d74c948-f8a1-5d21-96f9-8f5a461d8810",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "fcff45a5-281d-50ec-9bfd-4112d99090c0",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "a99e38b2-0bbc-52d5-868b-7070d951ad40",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ },
+ {
+  "billing_account_sub": "08c18fc5-e943-5730-822f-0ff13fc97c6a",
+  "balance": 547,
+  "granted": 2547,
+  "used": 2000,
+  "source_balance_after_last": 547
+ }
+]

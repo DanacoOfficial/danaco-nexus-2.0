@@ -1,0 +1,30 @@
+import type { Problem } from "./types.ts";
+
+export class BillingApiError extends Error {
+  readonly status: number;
+  readonly problem: Problem | null;
+  readonly requestId: string | null;
+
+  constructor(status: number, problem: Problem | null, requestId: string | null) {
+    super(problem?.title ?? `nexus-billing odpowiedział statusem ${status}`);
+    this.name = "BillingApiError";
+    this.status = status;
+    this.problem = problem;
+    this.requestId = requestId;
+  }
+}
+
+export class BillingNetworkError extends Error {
+  constructor(message: string, options: { cause: unknown }) {
+    super(message, options);
+    this.name = "BillingNetworkError";
+  }
+}
+
+export function isReauthenticationRequired(error: unknown): error is BillingApiError {
+  return (
+    error instanceof BillingApiError &&
+    error.status === 401 &&
+    error.problem?.["reason"] === "reauthentication"
+  );
+}
