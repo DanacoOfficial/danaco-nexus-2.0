@@ -3,7 +3,20 @@ name = "nexus-cloud-api"
 version = "0.0.0"
 description = "Usługa API Nexus Cloud (/api/cloud/v1)"
 requires-python = "==3.12.*"
-dependencies = []
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.34",
+  "httpx>=0.28",
+  "sqlalchemy[asyncio]>=2.0",
+  "psycopg[binary]>=3.2",
+  "nexus-api-contracts",
+  "nexus-events",
+  "alembic>=1.18",
+]
+
+[project.scripts]
+nexus-cloud-api = "nexus_cloud.server:main"
+nexus-cloud-worker = "nexus_cloud.worker:main"
 
 [build-system]
 requires = ["hatchling"]

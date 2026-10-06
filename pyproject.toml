@@ -2,7 +2,7 @@
 name = "nexus-cloud"
 version = "0.0.0"
 requires-python = "==3.12.*"
-dependencies = []
+dependencies = ["nexus-cloud-api"]
 
 [[tool.uv.index]]
 name = "nexus"
@@ -19,14 +19,18 @@ dev = ["pytest>=9", "pytest-cov>=7", "ruff>=0.15", "mypy>=1.19"]
 
 [tool.uv.sources]
 nexus-cloud-api = { workspace = true }
+nexus-api-contracts = { git = "https://github.com/DanacoGroup/nexus-platform", subdirectory = "packages/api-contracts-python", rev = "47722c0d4c466ed3a0df77b4923ec46cec866551" }
+nexus-events = { git = "https://github.com/DanacoGroup/nexus-platform", subdirectory = "packages/events-python", rev = "47722c0d4c466ed3a0df77b4923ec46cec866551" }
 
 [tool.pytest.ini_options]
-pythonpath = ["apps/api/src"]
+pythonpath = ["apps/api/src", "apps/api/tests"]
 testpaths = ["apps/api/tests", "tests"]
 addopts = "-ra --strict-markers --import-mode=importlib"
 
 [tool.coverage.run]
 branch = true
+parallel = true
+patch = ["subprocess"]
 source = ["nexus_cloud"]
 
 [tool.coverage.report]
@@ -42,11 +46,16 @@ src = ["apps/api/src", "apps/api/tests", "tests"]
 extend-select = ["C901", "PLR0915", "I", "S"]
 
 [tool.ruff.lint.per-file-ignores]
-"apps/api/tests/*" = ["S101"]
+"apps/api/tests/*" = ["S101", "S603", "S607"]
 "tests/*" = ["S101"]
 
 [tool.mypy]
 strict = true
-mypy_path = "apps/api/src"
+mypy_path = "apps/api/src:apps/api/tests"
 files = ["apps/api/src", "apps/api/tests", "tests"]
 explicit_package_bases = true
+
+# Pakiety nexus-platform nie dostarczają znacznika py.typed; analiza ich źródeł zastępuje stuby.
+[[tool.mypy.overrides]]
+module = ["nexus_api_contracts.*", "nexus_events.*", "valkey.*"]
+follow_untyped_imports = true

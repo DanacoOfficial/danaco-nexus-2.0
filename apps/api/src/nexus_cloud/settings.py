@@ -1,0 +1,141 @@
+"""Ustawienia usługi ze zmiennych środowiska, walidowane przy starcie (S14).
+
+Sekrety nie trafiają do zmiennych wprost: zmienna `*_FILE` wskazuje plik, a ścieżka względna
+jest liczona od `$CREDENTIALS_DIRECTORY` (systemd `LoadCredential`).
+"""
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+from importlib import metadata
+from pathlib import Path
+
+from nexus_events import config as bus_config
+from nexus_events.config import EventBusSettings
+
+from nexus_cloud import ports
+
+CREDENTIALS_DIRECTORY = "CREDENTIALS_DIRECTORY"
+ISSUER = "NEXUS_ISSUER"
+JWKS_URL = "NEXUS_JWKS_URL"
+DATABASE_URL_FILE = "NEXUS_CLOUD_DATABASE_URL_FILE"
+NEXTCLOUD_URL = "NEXUS_CLOUD_NEXTCLOUD_URL"
+CLAMD_SOCKET = "NEXUS_CLOUD_CLAMD_SOCKET"
+API_PORT = "NEXUS_CLOUD_API_PORT"
+INTERNAL_PORT = "NEXUS_CLOUD_INTERNAL_PORT"
+PROBE_USER = "NEXUS_CLOUD_PROBE_USER"
+PROBE_PASSWORD_FILE = "NEXUS_CLOUD_PROBE_PASSWORD_FILE"  # noqa: S105 - nazwa zmiennej
+VERSION = "NEXUS_CLOUD_VERSION"
+LISTEN_HOST = "127.0.0.1"
+PACKAGE_NAME = "nexus-cloud-api"
+REQUIRED = (
+    bus_config.ENVIRONMENT_VARIABLE,
+    bus_config.SOCKET_VARIABLE,
+    ISSUER,
+    DATABASE_URL_FILE,
+    NEXTCLOUD_URL,
+    CLAMD_SOCKET,
+)
+
+
+class SettingsError(ValueError):
+    """Niepoprawna konfiguracja; komunikat wymienia nazwy zmiennych, nigdy ich wartości."""
+
+
+@dataclass(frozen=True)
+class ProbeAccount:
+    user: str
+    password: str
+
+
+@dataclass(frozen=True)
+class Settings:
+    environment: str
+    version: str
+    api_port: int
+    internal_port: int
+    database_url: str
+    issuer: str
+    jwks_url: str
+    nextcloud_url: str
+    clamd_socket: str
+    event_bus: EventBusSettings
+    probe_account: ProbeAccount | None = None
+
+    @classmethod
+    def from_environment(cls, environ: Mapping[str, str] | None = None) -> "Settings":
+        environ = os.environ if environ is None else environ
+        problems = [f"brak zmiennej {name}" for name in REQUIRED if not environ.get(name)]
+        if problems:
+            raise SettingsError("; ".join(problems))
+        try:
+            return _build(environ)
+        except (OSError, ValueError) as error:
+            raise SettingsError(_describe(error)) from error
+
+
+def read_secret(environ: Mapping[str, str], variable: str) -> str:
+    """Treść pliku wskazanego zmienną; `OSError` niesie nazwę zmiennej, nie ścieżkę."""
+    path = Path(environ[variable])
+    if not path.is_absolute():
+        path = Path(environ.get(CREDENTIALS_DIRECTORY, "")) / path
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except OSError as error:
+        raise OSError(f"plik wskazany zmienną {variable} jest nieczytelny") from error
+
+
+def _describe(error: Exception) -> str:
+    if isinstance(error, OSError):
+        return str(error)
+    return f"niepoprawna wartość: {error}"
+
+
+def _port(environ: Mapping[str, str], variable: str, default: int) -> int:
+    raw = environ.get(variable)
+    if raw is None:
+        return default
+    if not raw.isdigit() or not 1024 <= int(raw) <= 65535:
+        raise ValueError(f"{variable} musi być portem 1024-65535")
+    return int(raw)
+
+
+def _event_bus(environ: Mapping[str, str]) -> EventBusSettings:
+    password_variable = bus_config.PASSWORD_FILE_VARIABLE
+    return EventBusSettings(
+        environment=environ[bus_config.ENVIRONMENT_VARIABLE],
+        valkey_socket=environ[bus_config.SOCKET_VARIABLE],
+        valkey_username=environ.get(bus_config.USERNAME_VARIABLE),
+        valkey_password=read_secret(environ, password_variable)
+        if environ.get(password_variable)
+        else None,
+    )
+
+
+def _probe_account(environ: Mapping[str, str]) -> ProbeAccount | None:
+    if not environ.get(PROBE_USER):
+        return None
+    if not environ.get(PROBE_PASSWORD_FILE):
+        raise ValueError(f"{PROBE_USER} wymaga {PROBE_PASSWORD_FILE}")
+    return ProbeAccount(environ[PROBE_USER], read_secret(environ, PROBE_PASSWORD_FILE))
+
+
+def _version(environ: Mapping[str, str]) -> str:
+    return environ.get(VERSION) or metadata.version(PACKAGE_NAME)
+
+
+def _build(environ: Mapping[str, str]) -> Settings:
+    issuer = environ[ISSUER].rstrip("/")
+    return Settings(
+        environment=environ[bus_config.ENVIRONMENT_VARIABLE],
+        version=_version(environ),
+        api_port=_port(environ, API_PORT, ports.API_PORT),
+        internal_port=_port(environ, INTERNAL_PORT, ports.INTERNAL_PORT),
+        database_url=read_secret(environ, DATABASE_URL_FILE),
+        issuer=issuer,
+        jwks_url=environ.get(JWKS_URL) or f"{issuer}/.well-known/jwks.json",
+        nextcloud_url=environ[NEXTCLOUD_URL].rstrip("/"),
+        clamd_socket=environ[CLAMD_SOCKET],
+        event_bus=_event_bus(environ),
+        probe_account=_probe_account(environ),
+    )

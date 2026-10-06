@@ -1,0 +1,51 @@
+"""Aplikacje FastAPI: API na porcie 9290 (`/api/cloud/v1/*`, `/health/*`) i aplikacja
+wewnętrzna na porcie 9291 (`/api/cloud/v1/internal/*`, `/metrics`), współdzielące zasoby procesu."""
+
+from collections.abc import Sequence
+
+from fastapi import APIRouter, FastAPI
+
+from nexus_cloud import ports
+from nexus_cloud.api import health, me
+from nexus_cloud.errors import install_error_handlers
+from nexus_cloud.http_metrics import HttpMetricsMiddleware
+from nexus_cloud.internal import metrics as metrics_routes
+from nexus_cloud.request_context import RequestIdMiddleware
+from nexus_cloud.runtime import Runtime
+
+INTERNAL_PREFIX = f"{ports.API_PREFIX}/internal"
+
+
+def _new_app(runtime: Runtime, title: str) -> FastAPI:
+    """Bez `/docs` i `/openapi.json`: opis kontraktu powstaje w pliku, a trasy spoza kontraktu
+    odpowiadają 404."""
+    app = FastAPI(
+        title=title,
+        version=runtime.settings.version,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+    app.state.runtime = runtime
+    app.state.token_verifier = runtime.verifier
+    install_error_handlers(app)
+    app.add_middleware(HttpMetricsMiddleware, metrics=runtime.metrics)
+    app.add_middleware(RequestIdMiddleware)
+    return app
+
+
+def create_api_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> FastAPI:
+    app = _new_app(runtime, "Nexus Cloud API")
+    app.include_router(health.router)
+    app.include_router(me.router, prefix=ports.API_PREFIX)
+    for router in routers:
+        app.include_router(router, prefix=ports.API_PREFIX)
+    return app
+
+
+def create_internal_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> FastAPI:
+    app = _new_app(runtime, "Nexus Cloud API (wewnętrzne)")
+    app.include_router(metrics_routes.router)
+    for router in routers:
+        app.include_router(router, prefix=INTERNAL_PREFIX)
+    return app

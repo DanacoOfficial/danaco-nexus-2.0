@@ -10,7 +10,7 @@ Kontrola 19 bramki, klienci API innych składników.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
-| `openapi.json` | opis API; szkielet ma puste trasy, zastępuje go opis generowany z kodu | szkielet repozytorium | tak |
+| `openapi.json` | opis API generowany z kodu przez `tools/generate-openapi.py`; test porównuje go z kodem | szkielet repozytorium | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

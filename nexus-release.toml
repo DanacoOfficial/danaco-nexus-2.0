@@ -3,3 +3,10 @@ repository = "nexus-cloud"
 layer = "free"
 kinds = ["service", "web"]
 profiles = ["python", "node", "free"]
+
+[smoke]
+ready = "/health/ready?kind=light"
+login = true
+
+[migrations]
+command = "alembic -c migrations/alembic.ini upgrade head"
