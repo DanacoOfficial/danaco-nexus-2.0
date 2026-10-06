@@ -81,13 +81,16 @@ async def test_ready_returns_503_when_schema_is_outdated(
             role=MIGRATOR_ROLE,
         )
 
+    original = migrated.psql(
+        "-c", "SELECT version_num FROM alembic_version", database=DATABASE, role=MIGRATOR_ROLE
+    ).strip()
     set_version("0000")
     try:
         app = application(database_url, secrets_directory, migrations_directory, engine)
         async with http_client(app) as http:
             response = await http.get("/health/ready")
     finally:
-        set_version("0001")
+        set_version(original)
     failed = [check["name"] for check in response.json()["checks"] if not check["ok"]]
     assert response.status_code == 503
     assert failed == ["migrations"]

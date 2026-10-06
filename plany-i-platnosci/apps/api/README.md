@@ -25,6 +25,7 @@ Agenci budowy Nexus 2.0, jednostki systemd `danaco-nexus-billing` i `danaco-nexu
 | `src/nexus_billing/stripe/signature.py` | podpis webhooka z listą sekretów (bieżący i poprzedni) | krok `platnosci.P02` | tak |
 | `src/nexus_billing/stripe/settings.py` | wersja API, klucz, sekrety webhooka, zgodność trybu klucza ze środowiskiem | krok `platnosci.P02` | tak |
 | `src/nexus_billing/stripe/form.py`, `metrics.py` | kodowanie formularza Stripe, metryki wywołań | krok `platnosci.P02` | tak |
+| `src/nexus_billing/credits/` | księga kredytów (`ledger.py`: saldo i ruchy w jednej transakcji) i przydziały (`grants.py`: plan, odnowienie, doładowanie, bilans otwarcia) | krok `platnosci.P05` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

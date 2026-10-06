@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from sqlalchemy.engine import URL
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES_SQL = ROOT / "deploy" / "postgres" / "roles.sql"
@@ -91,3 +92,14 @@ def alembic(cluster: Cluster, *arguments: str) -> subprocess.CompletedProcess[st
         ["python", "-m", "alembic", "-c", str(ROOT / "migrations" / "alembic.ini"), *arguments],
         check=False, capture_output=True, text=True, env=environment, cwd=ROOT,
     )  # fmt: skip
+
+
+def app_url(cluster: Cluster) -> URL:
+    """Adres bazy dla roli aplikacji na gnieździe uniksowym tymczasowego klastra."""
+    return URL.create(
+        "postgresql+asyncpg",
+        username=APP_ROLE,
+        database=DATABASE,
+        port=int(cluster.port),
+        query={"host": cluster.socket_dir},
+    )

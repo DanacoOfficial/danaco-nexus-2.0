@@ -30,7 +30,7 @@ def test_upgrade_is_repeatable(cluster: Cluster) -> None:
 
 
 def test_alembic_current_is_head(migrated: Cluster) -> None:
-    assert alembic(migrated, "current").stdout.split()[0] == "0001"
+    assert alembic(migrated, "current").stdout.split()[0] == "0002"
 
 
 @pytest.mark.parametrize("role", [APP_ROLE, MIGRATOR_ROLE])
