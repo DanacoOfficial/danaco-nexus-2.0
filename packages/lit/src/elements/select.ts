@@ -141,16 +141,7 @@ export class NxSelect extends NxElement {
     this.active = enabled[(position + delta + enabled.length) % enabled.length] ?? this.active;
   }
 
-  #onKeyDown(event: KeyboardEvent): void {
-    if (this.disabled) return;
-    const activating = event.key === "Enter" || event.key === " ";
-    if (!this.open) {
-      if (activating || event.key === "ArrowDown") {
-        event.preventDefault();
-        this.#setOpen(true);
-      }
-      return;
-    }
+  #onOpenKey(event: KeyboardEvent, activating: boolean): void {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       this.#moveActive(event.key === "ArrowDown" ? 1 : -1);
@@ -162,11 +153,25 @@ export class NxSelect extends NxElement {
       this.open = false;
       this.focusTarget()?.focus();
     } else if (event.key.length === 1) {
-      const letter = event.key.toLowerCase();
-      const found = this.options.findIndex(
-        (option) => !option.disabled && option.label.toLowerCase().startsWith(letter),
-      );
-      if (found >= 0) this.active = found;
+      this.#jumpToLetter(event.key.toLowerCase());
+    }
+  }
+
+  #jumpToLetter(letter: string): void {
+    const found = this.options.findIndex(
+      (option) => !option.disabled && option.label.toLowerCase().startsWith(letter),
+    );
+    if (found >= 0) this.active = found;
+  }
+
+  #onKeyDown(event: KeyboardEvent): void {
+    if (this.disabled) return;
+    const activating = event.key === "Enter" || event.key === " ";
+    if (this.open) {
+      this.#onOpenKey(event, activating);
+    } else if (activating || event.key === "ArrowDown") {
+      event.preventDefault();
+      this.#setOpen(true);
     }
   }
 

@@ -62,12 +62,19 @@ export class NxCheckbox extends NxElement {
     this.mixed = false;
   }
 
+  #describedIds(id: string): string {
+    const ids = [this.description ? `${id}-description` : null, this.describedBy || null];
+    return ids.filter(Boolean).join(" ");
+  }
+
+  #glyph(): unknown {
+    if (this.mixed) return renderIcon("minus", 12);
+    return this.checked ? renderIcon("check", 12) : nothing;
+  }
+
   override render(): TemplateResult {
     const id = this.#id;
     const hasLabel = this.label !== "" || this.hasSlotted();
-    const described = [this.description ? `${id}-description` : null, this.describedBy || null]
-      .filter(Boolean)
-      .join(" ");
     return html`<div class="nx-checkbox">
       <div class="nx-checkbox__row">
         <button
@@ -78,14 +85,14 @@ export class NxCheckbox extends NxElement {
           aria-checked=${this.mixed ? "mixed" : String(this.checked)}
           aria-label=${hasLabel ? nothing : attr(this.accessibleName)}
           aria-labelledby=${hasLabel ? `${id}-label` : nothing}
-          aria-describedby=${attr(described)}
+          aria-describedby=${attr(this.#describedIds(id))}
           aria-invalid=${ariaTrue(this.error !== "" || this.invalid)}
           ?disabled=${this.disabled}
           @click=${() => {
             this.#toggle();
           }}
         >
-          ${this.mixed ? renderIcon("minus", 12) : this.checked ? renderIcon("check", 12) : nothing}
+          ${this.#glyph()}
         </button>
         ${
           hasLabel

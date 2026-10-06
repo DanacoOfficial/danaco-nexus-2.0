@@ -65,49 +65,60 @@ function json(
   return route.fulfill({ status, contentType: type, body: JSON.stringify(body) });
 }
 
-async function handleApi(
-  route: Route,
-  bff: Bff,
-  state: { contexts: number; patches: number },
-): Promise<void> {
-  const url = new URL(route.request().url());
-  const method = route.request().method();
-  const { options } = bff;
-  if (url.pathname === `/api/${options.app}/v1/shell/context` && method === "GET") {
-    state.contexts += 1;
-    if (options.hold !== undefined && state.contexts === 1) await options.hold;
-    if (options.abortContext === true) return route.abort("internetdisconnected");
-    if (options.contextStatus !== undefined)
-      return json(route, options.contextStatus, { type: "about:blank" });
-    const raw =
-      typeof options.context === "function" ? options.context(state.contexts) : options.context;
-    return json(route, 200, options.skipValidation === true ? raw : assertValidContext(raw));
-  }
-  if (url.pathname === `/api/${options.app}/v1/shell/preferences` && method === "PATCH") {
-    const status = options.preferencesStatuses?.[state.patches] ?? 200;
-    state.patches += 1;
-    if (status !== 200) return json(route, status, { type: "warunek-niespelniony", status });
-    const theme = (JSON.parse(route.request().postData() ?? "{}") as Json)["theme"];
-    return json(route, 200, { version: 100 + state.patches, theme, reduced_motion: false });
-  }
-  if (url.pathname === `/api/${options.app}/v1/auth/logout` && method === "POST") {
-    return json(
-      route,
-      200,
-      options.logoutBody ?? { logout_url: "https://id.danaco-nexus.pl/wylogowano" },
-    );
-  }
-  if (url.pathname === `/api/${options.app}/v1/shell/avatar`) {
-    return route.fulfill({ status: 200, contentType: "image/svg+xml", body: AVATAR });
-  }
-  if (url.pathname.startsWith(`/api/${options.app}/v1/premium-extension-events`))
-    return route.fulfill({ status: 204 });
-  const demo = url.pathname.match(/\/v1\/demo\/(premium|limit)$/u)?.[1] as
+interface ApiState {
+  contexts: number;
+  patches: number;
+}
+
+async function handleContext(route: Route, options: BffOptions, state: ApiState): Promise<void> {
+  state.contexts += 1;
+  if (options.hold !== undefined && state.contexts === 1) await options.hold;
+  if (options.abortContext === true) return route.abort("internetdisconnected");
+  if (options.contextStatus !== undefined)
+    return json(route, options.contextStatus, { type: "about:blank" });
+  const raw =
+    typeof options.context === "function" ? options.context(state.contexts) : options.context;
+  return json(route, 200, options.skipValidation === true ? raw : assertValidContext(raw));
+}
+
+function handlePreferences(route: Route, options: BffOptions, state: ApiState): Promise<void> {
+  const status = options.preferencesStatuses?.[state.patches] ?? 200;
+  state.patches += 1;
+  if (status !== 200) return json(route, status, { type: "warunek-niespelniony", status });
+  const theme = (JSON.parse(route.request().postData() ?? "{}") as Json)["theme"];
+  return json(route, 200, { version: 100 + state.patches, theme, reduced_motion: false });
+}
+
+function handleDemo(route: Route, options: BffOptions, pathname: string): Promise<void> {
+  const demo = pathname.match(/\/v1\/demo\/(premium|limit)$/u)?.[1] as
     "premium" | "limit" | undefined;
   const problem = demo === undefined ? undefined : options.demo?.[demo];
   if (problem !== undefined)
     return json(route, problem.status, problem.body, "application/problem+json");
   return route.fulfill({ status: 404, body: "" });
+}
+
+async function handleApi(route: Route, bff: Bff, state: ApiState): Promise<void> {
+  const { pathname } = new URL(route.request().url());
+  const method = route.request().method();
+  const { options } = bff;
+  const base = `/api/${options.app}/v1`;
+  if (pathname === `${base}/shell/context` && method === "GET") {
+    return handleContext(route, options, state);
+  }
+  if (pathname === `${base}/shell/preferences` && method === "PATCH") {
+    return handlePreferences(route, options, state);
+  }
+  if (pathname === `${base}/auth/logout` && method === "POST") {
+    const fallback = { logout_url: "https://id.danaco-nexus.pl/wylogowano" };
+    return json(route, 200, options.logoutBody ?? fallback);
+  }
+  if (pathname === `${base}/shell/avatar`) {
+    return route.fulfill({ status: 200, contentType: "image/svg+xml", body: AVATAR });
+  }
+  if (pathname.startsWith(`${base}/premium-extension-events`))
+    return route.fulfill({ status: 204 });
+  return handleDemo(route, options, pathname);
 }
 
 async function handlePremium(route: Route): Promise<void> {

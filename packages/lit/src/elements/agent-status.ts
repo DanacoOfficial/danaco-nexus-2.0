@@ -36,18 +36,24 @@ export interface AgentRun {
 
 const MS_PER_SECOND = 1000;
 
-function headingOf(run: AgentRun): string {
+function progressOf(run: AgentRun): { label: string | undefined; number: number } {
   const running = run.steps.find((step) => step.state === "running");
   const done = run.steps.filter((step) => step.state === "done").length;
-  const number = running ? run.steps.indexOf(running) + 1 : done;
+  return { label: running?.label, number: running ? run.steps.indexOf(running) + 1 : done };
+}
+
+function queuedHeading(queuePosition: number | undefined): string {
+  return queuePosition ? `W kolejce · przed tym zadaniem: ${String(queuePosition)}` : "W kolejce";
+}
+
+function headingOf(run: AgentRun): string {
+  const { label, number } = progressOf(run);
   const total = String(run.steps.length);
   switch (run.state) {
     case "queued":
-      return run.queuePosition
-        ? `W kolejce · przed tym zadaniem: ${String(run.queuePosition)}`
-        : "W kolejce";
+      return queuedHeading(run.queuePosition);
     case "running":
-      return `${running?.label ?? "Pracuję…"} · krok ${String(number)} z ${total}`;
+      return `${label ?? "Pracuję…"} · krok ${String(number)} z ${total}`;
     case "done":
       return `Zakończono: ${total} kroków`;
     case "error":
@@ -57,6 +63,11 @@ function headingOf(run: AgentRun): string {
     case "awaiting-input":
       return run.question?.text ?? "Czekam na decyzję";
   }
+}
+
+function isLogVisible(step: AgentStepData): boolean {
+  const hasLog = (step.log?.length ?? 0) > 0;
+  return hasLog && (step.state === "running" || step.state === "error");
 }
 
 const STATE_TONE: Partial<Record<AgentRun["state"], [string, string]>> = {
@@ -254,9 +265,21 @@ export class NxAgentStatus extends NxElement {
     </div>`;
   }
 
+  #stepTitle(step: AgentStepData): TemplateResult {
+    return html`<div class="nx-agent-status__step-title">
+      <span class="nx-agent-status__step-label">${step.label}</span>
+      ${step.tool ? html`<nx-badge tone="ai">${step.tool}</nx-badge>` : nothing}
+      ${
+        step.durationMs === undefined
+          ? nothing
+          : html`<span class="nx-agent-status__step-meta"
+              >${(step.durationMs / MS_PER_SECOND).toFixed(1)} s</span
+            >`
+      }
+    </div>`;
+  }
+
   #step(step: AgentStepData): TemplateResult {
-    const showLog =
-      (step.log?.length ?? 0) > 0 && (step.state === "running" || step.state === "error");
     return html`<li class="nx-agent-status__step" data-state=${step.state}>
       <span class="nx-agent-status__step-icon"
         >${
@@ -264,17 +287,7 @@ export class NxAgentStatus extends NxElement {
         }</span
       >
       <div class="nx-agent-status__step-body">
-        <div class="nx-agent-status__step-title">
-          <span class="nx-agent-status__step-label">${step.label}</span>
-          ${step.tool ? html`<nx-badge tone="ai">${step.tool}</nx-badge>` : nothing}
-          ${
-            step.durationMs === undefined
-              ? nothing
-              : html`<span class="nx-agent-status__step-meta"
-                  >${(step.durationMs / MS_PER_SECOND).toFixed(1)} s</span
-                >`
-          }
-        </div>
+        ${this.#stepTitle(step)}
         ${step.detail ? html`<span class="nx-agent-status__detail">${step.detail}</span>` : nothing}
         ${
           step.state === "queued"
@@ -292,7 +305,7 @@ export class NxAgentStatus extends NxElement {
         }
         ${this.#stepError(step)}
         ${
-          showLog
+          isLogVisible(step)
             ? html`<pre class="nx-agent-status__log">
 ${step.log?.map((entry) => `${entry.at}  ${entry.text}`).join("\n")}</pre>`
             : nothing

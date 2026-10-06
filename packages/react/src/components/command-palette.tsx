@@ -53,21 +53,29 @@ interface PaletteKeyContext {
   activate: (sideBySide: boolean) => void;
 }
 
+function handleEnter(event: KeyboardEvent, ctx: PaletteKeyContext): void {
+  event.preventDefault();
+  if (event.ctrlKey || event.metaKey) {
+    ctx.props.onAskAssistant(ctx.props.query);
+    ctx.props.onOpenChange(false);
+  } else {
+    ctx.activate(event.shiftKey);
+  }
+}
+
+function moveActive(event: KeyboardEvent, ctx: PaletteKeyContext): void {
+  event.preventDefault();
+  const delta = event.key === "ArrowDown" ? 1 : -1;
+  ctx.setActive((index) => (ctx.count ? (index + delta + ctx.count) % ctx.count : 0));
+}
+
 /** Klawiatura palety: strzałki, Enter (Shift: obok, Ctrl: zapytaj asystenta), Tab zmienia tryb, Backspace go zdejmuje. */
 function handlePaletteKey(event: KeyboardEvent, ctx: PaletteKeyContext): void {
-  const { mode, query, onModeChange, onAskAssistant, onOpenChange } = ctx.props;
+  const { mode, query, onModeChange } = ctx.props;
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-    event.preventDefault();
-    const delta = event.key === "ArrowDown" ? 1 : -1;
-    ctx.setActive((index) => (ctx.count ? (index + delta + ctx.count) % ctx.count : 0));
+    moveActive(event, ctx);
   } else if (event.key === "Enter") {
-    event.preventDefault();
-    if (event.ctrlKey || event.metaKey) {
-      onAskAssistant(query);
-      onOpenChange(false);
-    } else {
-      ctx.activate(event.shiftKey);
-    }
+    handleEnter(event, ctx);
   } else if (event.key === "Tab") {
     event.preventDefault();
     onModeChange(MODE_ORDER[(MODE_ORDER.indexOf(mode) + 1) % MODE_ORDER.length] ?? "all");

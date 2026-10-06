@@ -152,21 +152,29 @@ export class NxCommandPalette extends NxElement {
     this.#setQuery(value);
   }
 
+  #onEnter(event: KeyboardEvent): void {
+    event.preventDefault();
+    if (event.ctrlKey || event.metaKey) {
+      this.#ask();
+      this.#setOpen(false);
+    } else {
+      this.#run(this.#flat[this.active], event.shiftKey);
+    }
+  }
+
+  #moveActive(event: KeyboardEvent): void {
+    event.preventDefault();
+    const count = this.#flat.length;
+    const delta = event.key === "ArrowDown" ? 1 : -1;
+    this.active = count ? (this.active + delta + count) % count : 0;
+  }
+
   /** Strzałki, Enter (Shift: obok, Ctrl: zapytaj asystenta), Tab zmienia tryb, Backspace go zdejmuje. */
   #onKeyDown(event: KeyboardEvent): void {
-    const count = this.#flat.length;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const delta = event.key === "ArrowDown" ? 1 : -1;
-      this.active = count ? (this.active + delta + count) % count : 0;
+      this.#moveActive(event);
     } else if (event.key === "Enter") {
-      event.preventDefault();
-      if (event.ctrlKey || event.metaKey) {
-        this.#ask();
-        this.#setOpen(false);
-      } else {
-        this.#run(this.#flat[this.active], event.shiftKey);
-      }
+      this.#onEnter(event);
     } else if (event.key === "Tab") {
       event.preventDefault();
       this.#setMode(MODE_ORDER[(MODE_ORDER.indexOf(this.mode) + 1) % MODE_ORDER.length] ?? "all");

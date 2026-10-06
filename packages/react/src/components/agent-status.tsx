@@ -84,18 +84,24 @@ const STEP_ICON: Record<AgentStepState, ReactNode> = {
   skipped: <IconCircleDashed size={20} />,
 };
 
-function headingOf(run: AgentRun): string {
+function progressOf(run: AgentRun): { label: string | undefined; number: number } {
   const running = run.steps.find((step) => step.state === "running");
   const done = run.steps.filter((step) => step.state === "done").length;
-  const number = running ? run.steps.indexOf(running) + 1 : done;
+  return { label: running?.label, number: running ? run.steps.indexOf(running) + 1 : done };
+}
+
+function queuedHeading(queuePosition: number | undefined): string {
+  return queuePosition ? `W kolejce · przed tym zadaniem: ${String(queuePosition)}` : "W kolejce";
+}
+
+function headingOf(run: AgentRun): string {
+  const { label, number } = progressOf(run);
   const total = String(run.steps.length);
   switch (run.state) {
     case "queued":
-      return run.queuePosition
-        ? `W kolejce · przed tym zadaniem: ${String(run.queuePosition)}`
-        : "W kolejce";
+      return queuedHeading(run.queuePosition);
     case "running":
-      return `${running?.label ?? "Pracuję…"} · krok ${String(number)} z ${total}`;
+      return `${label ?? "Pracuję…"} · krok ${String(number)} z ${total}`;
     case "done":
       return `Zakończono: ${total} kroków`;
     case "error":
@@ -178,22 +184,31 @@ function StepError({
   );
 }
 
+function StepTitle({ step }: { step: AgentStepData }) {
+  return (
+    <div className="nx-agent-status__step-title">
+      <span className="nx-agent-status__step-label">{step.label}</span>
+      {step.tool ? <Badge tone="ai">{step.tool}</Badge> : null}
+      {step.durationMs === undefined ? null : (
+        <span className="nx-agent-status__step-meta">
+          {(step.durationMs / MS_PER_SECOND).toFixed(1)} s
+        </span>
+      )}
+    </div>
+  );
+}
+
+function isLogVisible(step: AgentStepData): boolean {
+  const hasLog = (step.log?.length ?? 0) > 0;
+  return hasLog && (step.state === "running" || step.state === "error");
+}
+
 function Step({ step, onRetry, onSkip }: StepProps) {
-  const showLog =
-    (step.log?.length ?? 0) > 0 && (step.state === "running" || step.state === "error");
   return (
     <li className="nx-agent-status__step" data-state={step.state}>
       <span className="nx-agent-status__step-icon">{STEP_ICON[step.state]}</span>
       <div className="nx-agent-status__step-body">
-        <div className="nx-agent-status__step-title">
-          <span className="nx-agent-status__step-label">{step.label}</span>
-          {step.tool ? <Badge tone="ai">{step.tool}</Badge> : null}
-          {step.durationMs === undefined ? null : (
-            <span className="nx-agent-status__step-meta">
-              {(step.durationMs / MS_PER_SECOND).toFixed(1)} s
-            </span>
-          )}
-        </div>
+        <StepTitle step={step} />
         {step.detail ? <span className="nx-agent-status__detail">{step.detail}</span> : null}
         {step.state === "queued" ? (
           <span className="nx-agent-status__step-meta">w kolejce</span>
@@ -204,7 +219,7 @@ function Step({ step, onRetry, onSkip }: StepProps) {
         {step.error ? (
           <StepError step={{ ...step, error: step.error }} onRetry={onRetry} onSkip={onSkip} />
         ) : null}
-        {showLog ? (
+        {isLogVisible(step) ? (
           <pre className="nx-agent-status__log">
             {step.log?.map((entry) => `${entry.at}  ${entry.text}`).join("\n")}
           </pre>

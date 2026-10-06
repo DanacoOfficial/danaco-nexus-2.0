@@ -75,6 +75,12 @@ export class NxButton extends NxButtonBase {
     return html`<span class="nx-button__icon">${renderIcon(this.iconStart)}</span>`;
   }
 
+  #shortcutHint(): unknown {
+    if (!this.shortcut || this.loading) return nothing;
+    const plain = this.variant === "secondary" || this.variant === "ghost";
+    return kbd(this.shortcut, plain ? "default" : "on-accent");
+  }
+
   #label(): unknown {
     return this.loading && this.loadingLabel ? this.loadingLabel : this.slotted();
   }
@@ -82,8 +88,6 @@ export class NxButton extends NxButtonBase {
   override render(): TemplateResult {
     const softDisabled = this.disabled && this.disabledReason !== "";
     const inert = this.disabled || this.loading;
-    const onAccent =
-      this.variant === "secondary" || this.variant === "ghost" ? "default" : "on-accent";
     const button = html`<button
       type=${this.type}
       class="nx-button nx-focusable nx-pressable nx-transition"
@@ -98,9 +102,7 @@ export class NxButton extends NxButtonBase {
         guardClick(inert, event);
       }}
     >
-      ${this.#leading()}<span>${this.#label()}</span>${
-        this.shortcut && !this.loading ? kbd(this.shortcut, onAccent) : nothing
-      }${
+      ${this.#leading()}<span>${this.#label()}</span>${this.#shortcutHint()}${
         this.iconEnd
           ? html`<span class="nx-button__icon">${renderIcon(this.iconEnd)}</span>`
           : nothing

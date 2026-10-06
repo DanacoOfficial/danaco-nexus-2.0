@@ -14,6 +14,40 @@ import "./shell-demo.css";
 
 recordShellEvents();
 
+type Declaration = (typeof declarations)[number];
+
+function HostSlot({ declaration }: { declaration: Declaration }) {
+  const { placement } = declaration.place;
+  const teaserLabel = TEASER_LABELS[declaration.id];
+  const slot = (
+    <div data-testid={`slot-${placement}`}>
+      <ExtensionSlot
+        point={declaration.id}
+        placement={placement}
+        contextType="message"
+        contextId="m-1"
+        declaration={declaration}
+        {...(teaserLabel === undefined ? {} : { teaserLabel })}
+      />
+    </div>
+  );
+  return (
+    <section className="host__slot" aria-label={placement}>
+      <span className="host__slot-name">{placement}</span>
+      {placement === "context_menu" ? (
+        <div role="menu" aria-label="Menu kontekstowe">
+          <button type="button" role="menuitem" className="nx-menu__item nx-focusable">
+            Kopiuj
+          </button>
+          {slot}
+        </div>
+      ) : (
+        slot
+      )}
+    </section>
+  );
+}
+
 function Host() {
   const { app } = readParams();
   const dataSource = useMemo(
@@ -45,41 +79,9 @@ function Host() {
           </Button>
         </div>
         <div className="host__slots">
-          {declarations.map((declaration) => {
-            const slot = (
-              <div data-testid={`slot-${declaration.place.placement}`}>
-                <ExtensionSlot
-                  point={declaration.id}
-                  placement={declaration.place.placement}
-                  contextType="message"
-                  contextId="m-1"
-                  declaration={declaration}
-                  {...(TEASER_LABELS[declaration.id] === undefined
-                    ? {}
-                    : { teaserLabel: TEASER_LABELS[declaration.id] as string })}
-                />
-              </div>
-            );
-            return (
-              <section
-                key={declaration.id}
-                className="host__slot"
-                aria-label={declaration.place.placement}
-              >
-                <span className="host__slot-name">{declaration.place.placement}</span>
-                {declaration.place.placement === "context_menu" ? (
-                  <div role="menu" aria-label="Menu kontekstowe">
-                    <button type="button" role="menuitem" className="nx-menu__item nx-focusable">
-                      Kopiuj
-                    </button>
-                    {slot}
-                  </div>
-                ) : (
-                  slot
-                )}
-              </section>
-            );
-          })}
+          {declarations.map((declaration) => (
+            <HostSlot key={declaration.id} declaration={declaration} />
+          ))}
         </div>
       </main>
     </>
