@@ -9,20 +9,17 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from services.registry import wczytaj_rejestr
-
 from .pipeline.registry_layout import (
     PIPELINE_ACCOUNT,
     PROJECT_ROOT,
     Chown,
     Directory,
     apply_directories,
+    releasable_applications,
 )
 
-#: aplikacje z usługami w rejestrze `components.json` (katalogi elementów)
-APPLICATIONS = tuple(
-    sorted({c["repozytorium"] for c in wczytaj_rejestr() if c["repozytorium"].startswith("nexus-")})
-)
+#: katalogi elementów wszystkich 16 aplikacji (wydawalne wpisy rejestru `repositories.toml`)
+APPLICATIONS = tuple(f"nexus-{application}" for application in releasable_applications())
 _SUBDIRECTORIES = (
     ("wersje", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755),
     ("przedsionek", "root", "root", 0o755),

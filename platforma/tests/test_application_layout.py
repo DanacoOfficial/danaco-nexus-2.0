@@ -79,7 +79,7 @@ def test_staging_switch_keeps_no_history(paths: ServicePaths) -> None:
 
 def test_layout_has_application_directories_only() -> None:
     names = {d.path.split("/", 1)[0] for d in environments_layout.DIRECTORIES}
-    assert "nexus-home" in names and "nexus-ai" in names
+    assert len(names) == 16 and {"nexus-home", "nexus-ai", "nexus-desktop", "nexus-brand"} <= names
     assert not {"nexus-identity", "nexus-memory", "environments"} & names
     assert {d.path.split("/", 1)[1] for d in environments_layout.DIRECTORIES} == {
         "wersje",
