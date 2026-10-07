@@ -1,10 +1,10 @@
-# nexus-platform/contracts/shell-context/fixtures
+# umowy/contracts/shell-context/fixtures
 
 ## Cel
 Pliki wzorcowe dla schematu `shell-context.schema.json` (`ShellContext` v1, `solutions/08-r08.md` rozdz. 5.2). Każdy plik z `valid/` musi przejść walidację schematem, każdy plik z `invalid/` musi zostać odrzucony. Odpowiedzi atrapy BFF galerii `@nexus/design-shell` i test kontraktowy BFF aplikacji biorą kontekst z `valid/`.
 
 ## Kto korzysta
-Test `tests/contract/test_shell_context.py`, galeria i testy powłoki `nexus-design`, testy tras `shell/context` aplikacji.
+Test `umowy/tests/test_shell_context.py`, galeria i testy powłoki `nexus-design`, testy tras `shell/context` aplikacji.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

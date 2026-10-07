@@ -11,7 +11,7 @@ Właściciel serwera (instalacja jako root), agenci budowy Nexus 2.0, potok wyda
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `pyproject.toml` | projekt Pythona 3.12: zależności, konfiguracja pytest (także testy `../wydania/pipeline/tests` i `../umowy`), ruff i pokrycia | krok `platforma.E10` | tak |
 | `uv.lock` | blokada zależności | `uv lock` | tak |
 | `.python-version` | wersja interpretera dla `uv` | szablon repozytorium | tak |

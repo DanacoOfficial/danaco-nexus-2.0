@@ -1,4 +1,4 @@
-# nexus-platform/contracts/events
+# umowy/contracts/events
 
 ## Cel
 Rejestr typów zdarzeń i schematy JSON (2020-12) kopert zdarzeń fundamentu (`identity.*`, `billing.*`, `platform.*`, `home.*`; `architektura-nexus.md` zał. A.5 i A.6) oraz aplikacji Free (`mail.*`, `one.*`, `cloud.*`, `photos.*`, `calendar.*`, `contacts.*`, `password.*`, `wallet.*`, `chat.*`, `search.*`; nazwy z plików właścicieli, `solutions/04-r04.md` rozdz. 5.10). Plik `<typ>.v1.json` sprawdza całą kopertę: stałe `type` i `data_version`, wzorzec `source` wydawcy, `subject` oraz pola `data`; przykład z katalogu leży w polu `examples`.

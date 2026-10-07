@@ -1,10 +1,10 @@
-# nexus-platform/contracts/events/fixtures
+# umowy/contracts/events/fixtures
 
 ## Cel
 Pliki wzorcowe dla schematów `envelope.schema.json`, `forbidden-fields.json` i `registry.schema.json`. Każdy plik z `valid/` musi zostać przyjęty, każdy plik z `invalid/` odrzucony; sprawdzają to testy `pytest` (`jsonschema`) i `vitest` (`ajv`) na tych samych plikach.
 
 ## Kto korzysta
-Testy kontraktowe (`tests/contract`, `packages/api-contracts-ts/test`), bramka repozytoriów, autorzy bibliotek szyny zdarzeń.
+Testy kontraktowe (`umowy/tests/test_event_fixtures.py`, `packages/api-contracts-ts/test`), bramka repozytoriów, autorzy bibliotek szyny zdarzeń.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -113,3 +113,15 @@ def test_repair_rejects_unknown_id(tmp_path: Path) -> None:
 
 def test_new_files_are_managed() -> None:
     assert set(NEW_MANAGED) <= set(MANAGED_FILES)
+
+
+def test_repair_rejects_eslint_config_js(tmp_path: Path) -> None:
+    directory = skeleton_repository(tmp_path)
+    (directory / "eslint.config.js").write_text("export default [];\n", encoding="utf-8")
+    with pytest.raises(BladUzycia, match="przesłania"):
+        repair_repository(
+            directory,
+            load_registry(),
+            load_tool_versions(DEFAULT_TOOL_VERSIONS),
+            DEFAULT_TEMPLATE,
+        )

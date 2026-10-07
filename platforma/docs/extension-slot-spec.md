@@ -46,4 +46,4 @@ Punkt jest widoczny (tryb aktywny), gdy `context.plan = "premium"`, a `context.e
 
 ## Sprawdzenie
 
-Zestaw `defineSlotContract` z `@nexus/app-contract/testing` uruchamia opisane zachowania na adapterze `SlotHarness`. Galeria `nexus-design` dostarcza adapter dla React i Lit (`design.10`); w tym repozytorium adapter odniesienia w `jsdom` sprawdza sam zestaw: zgodny przechodzi, a każde z naruszeń wymienionych w `packages/app-contract-ts/test/` zostaje wykryte.
+Zestaw `defineSlotContract` z `@nexus/app-contract/testing` uruchamia opisane zachowania na adapterze `SlotHarness`. Adaptery dla React i Lit dostarczy galeria `nexus-design` (plan design); w tym repozytorium adapter odniesienia w `jsdom` sprawdza sam zestaw: zgodny przechodzi, a każde z naruszeń wymienionych w `packages/app-contract-ts/test/` zostaje wykryte.

@@ -9,7 +9,7 @@ Agenci budowy Nexus 2.0, bramka `nexus-releases gate` (kontrole testów), właś
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `test_retired_names.py` | testy kontroli nazw wycofanych i czystość repozytorium | krok `platforma.E27` | tak |
 | `paths.py` | ścieżki i wartości wspólne testów | krok `platforma.E10` | tak |
 | `test_registry.py` | rejestr: 26 składników, konwencja środowisk, porty, UID, nazwy, limity, `OnFailure` | krok `platforma.E10` | tak |

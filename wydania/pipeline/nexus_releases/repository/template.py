@@ -25,6 +25,26 @@ MANAGED_FILES = (
     "ruff.toml",
     "eslint.rules.mjs",
 )
+#: pliki Pythona szkieletu; repozytorium bez profilu `python` ich nie ma
+PYTHON_FILES = ("pyproject.toml", ".python-version", "ruff.toml")
+
+
+def uses_python(entry: RepositoryEntry) -> bool:
+    return "python" in entry.profiles
+
+
+def managed_files(entry: RepositoryEntry) -> tuple[str, ...]:
+    """Pliki zarządzane szablonem w repozytorium tego wpisu rejestru."""
+    if uses_python(entry):
+        return MANAGED_FILES
+    return tuple(name for name in MANAGED_FILES if name not in PYTHON_FILES)
+
+
+def skeleton_files(entry: RepositoryEntry, rendered: dict[str, str]) -> dict[str, str]:
+    """Pliki szkieletu dla wpisu rejestru: bez plików Pythona, gdy wpis nie ma profilu `python`."""
+    if uses_python(entry):
+        return rendered
+    return {name: text for name, text in rendered.items() if name not in PYTHON_FILES}
 
 
 def variables(entry: RepositoryEntry, tool_versions: dict[str, Any]) -> dict[str, str]:

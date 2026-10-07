@@ -137,3 +137,17 @@ def test_missing_pyproject_reports_missing_index(tmp_path: Path) -> None:
     assert _check(directory) == [
         "szablon: pyproject.toml nie ma indeksu `nexus` z rejestru pakietów"
     ]
+
+
+def test_repository_without_python_profile_has_no_python_files(tmp_path: Path) -> None:
+    directory = skeleton_repository(tmp_path, load_registry()["design"])
+    for name in ("pyproject.toml", ".python-version", "ruff.toml"):
+        assert not (directory / name).exists(), name
+    assert _check(directory) == []
+
+
+def test_eslint_config_js_shadowing_template_config_is_reported(tmp_path: Path) -> None:
+    directory = skeleton_repository(tmp_path)
+    (directory / "eslint.config.js").write_text("export default [];\n", encoding="utf-8")
+    _commit(directory)
+    assert _check(directory) == ["szablon: eslint.config.js przesłania eslint.config.mjs"]

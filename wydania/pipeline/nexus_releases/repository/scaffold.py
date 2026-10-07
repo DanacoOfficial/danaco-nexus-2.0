@@ -9,12 +9,14 @@ from typing import Any
 from ..errors import BladUzycia
 from ..gate.config import load_release
 from .registry import RepositoryEntry
-from .template import MANAGED_FILES, render, variables
+from .template import managed_files, render, variables
 from .template_match import structure_gaps
 
 PACKAGE_FILE = "package.json"
 ESLINT_FILE = "eslint.config.mjs"
 ESLINT_RULES_FILE = "eslint.rules.mjs"
+#: pliki, które ESLint czyta przed `eslint.config.mjs`, przez co reguły szablonu przestają działać
+ESLINT_SHADOWING_FILES = ("eslint.config.js", "eslint.config.cjs", "eslint.config.ts")
 ESLINT_IMPORT = f'import {{ sizeRules }} from "./{ESLINT_RULES_FILE}";\n'
 ESLINT_EXPORT_START = "export default ["
 PACKAGE_SECTIONS = ("scripts", "devDependencies")
@@ -48,6 +50,9 @@ def package_gaps(directory: Path, expected_text: str) -> list[str]:
 
 def eslint_gaps(directory: Path) -> list[str]:
     """Konfiguracja ESLint musi włączać reguły rozmiaru z `eslint.rules.mjs`."""
+    shadowing = [name for name in ESLINT_SHADOWING_FILES if (directory / name).is_file()]
+    if shadowing:
+        return [f"szablon: {name} przesłania {ESLINT_FILE}" for name in shadowing]
     file = directory / ESLINT_FILE
     if not file.is_file():
         return [f"szablon: brak pliku {ESLINT_FILE}"]
@@ -67,9 +72,9 @@ def _drifted(name: str, expected_text: str, actual_text: str) -> bool:
     return bool(gaps) if gaps is not None else actual_text != expected_text
 
 
-def _repair_managed(directory: Path, expected: dict[str, str]) -> list[str]:
+def _repair_managed(directory: Path, expected: dict[str, str], names: tuple[str, ...]) -> list[str]:
     changed = []
-    for name in MANAGED_FILES:
+    for name in names:
         file = directory / name
         if not file.is_file() or _drifted(name, expected[name], file.read_text(encoding="utf-8")):
             _write(directory, name, expected[name])
@@ -96,6 +101,11 @@ def _repair_package(directory: Path, expected_text: str) -> list[str]:
 def _repair_eslint(directory: Path, expected_text: str) -> list[str]:
     if not eslint_gaps(directory):
         return []
+    shadowing = [name for name in ESLINT_SHADOWING_FILES if (directory / name).is_file()]
+    if shadowing:
+        raise BladUzycia(
+            f"{', '.join(shadowing)} przesłania {ESLINT_FILE}; przenieś ustawienia do {ESLINT_FILE}."
+        )
     file = directory / ESLINT_FILE
     if not file.is_file():
         _write(directory, ESLINT_FILE, expected_text)
@@ -120,9 +130,10 @@ def repair_repository(
     release = load_release(directory)
     if release["id"] not in registry:
         raise BladUzycia(f"Id `{release['id']}` nie ma wpisu w rejestrze repozytoriów.")
-    expected = render(template, variables(registry[release["id"]], tool_versions))
+    entry = registry[release["id"]]
+    expected = render(template, variables(entry, tool_versions))
     return (
-        _repair_managed(directory, expected)
+        _repair_managed(directory, expected, managed_files(entry))
         + _repair_package(directory, expected[PACKAGE_FILE])
         + _repair_eslint(directory, expected[ESLINT_FILE])
     )

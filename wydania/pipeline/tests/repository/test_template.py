@@ -1,4 +1,4 @@
-"""Szkielet repozytorium: renderowanie szablonu dla wszystkich 25 repozytoriów."""
+"""Szkielet repozytorium: renderowanie szablonu dla wszystkich wpisów rejestru."""
 
 from __future__ import annotations
 
@@ -14,7 +14,10 @@ from nexus_releases.repository.registry import load_registry
 from nexus_releases.repository.template import (
     DEFAULT_TEMPLATE,
     MANAGED_FILES,
+    PYTHON_FILES,
+    managed_files,
     render,
+    skeleton_files,
     variables,
 )
 
@@ -76,3 +79,16 @@ def test_unknown_placeholder_and_missing_template_are_rejected(tmp_path: Path) -
         render(tmp_path, {})
     with pytest.raises(BladUzycia, match="Brak katalogu szablonu"):
         render(tmp_path / "brak", {})
+
+
+def test_python_files_only_for_python_profile() -> None:
+    registry = load_registry()
+    design, chat = registry["design"], registry["chat"]
+    assert not set(PYTHON_FILES) & set(skeleton_files(design, _render("design")))
+    assert set(PYTHON_FILES) <= set(skeleton_files(chat, _render("chat")))
+    assert "ruff.toml" not in managed_files(design)
+    assert managed_files(chat) == MANAGED_FILES
+
+
+def test_turbo_does_not_write_agent_guidance() -> None:
+    assert json.loads(_render("chat")["turbo.json"])["agentGuidance"] is False

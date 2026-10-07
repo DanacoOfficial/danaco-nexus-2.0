@@ -13,7 +13,7 @@ from typing import Any
 from ..errors import BladUzycia
 from ..gate.run import run_command
 from .registry import RepositoryEntry
-from .template import render, variables
+from .template import render, skeleton_files, uses_python, variables
 
 STEP_LIMIT_S = 300
 COMMIT_MESSAGE = "Szkielet repozytorium z szablonu"
@@ -42,9 +42,11 @@ def _write_missing(directory: Path, files: dict[str, str]) -> list[str]:
     return written
 
 
-def _create_locks(directory: Path) -> list[str]:
+def _create_locks(directory: Path, python: bool) -> list[str]:
     created = []
     for name, command in LOCK_STEPS:
+        if name == "uv.lock" and not python:
+            continue
         if not (directory / name).exists():
             _step(command, directory, " ".join(command))
             created.append(name)
@@ -61,12 +63,12 @@ def create_repository(
     """Dopisuje brakujące pliki szkieletu i blokady, zatwierdza je commitem; zwraca dopisane pliki."""
     if directory.exists() and not directory.is_dir():
         raise BladUzycia(f"{directory} nie jest katalogiem.")
-    files = render(template, variables(entry, tool_versions))
+    files = skeleton_files(entry, render(template, variables(entry, tool_versions)))
     directory.mkdir(parents=True, exist_ok=True)
     written = _write_missing(directory, files)
     if not (directory / ".git").exists():
         _step(["git", "init", "-q", "-b", "main"], directory, "git init")
-    added = written + _create_locks(directory)
+    added = written + _create_locks(directory, uses_python(entry))
     if added:
         _step(["git", "add", "--", *added], directory, "git add")
         # tylko dopisane pliki: zmiany przygotowane wcześniej w indeksie zostają poza commitem

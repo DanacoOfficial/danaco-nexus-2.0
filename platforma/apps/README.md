@@ -9,7 +9,7 @@ Właściciel serwera (instalacja jako root), potok wydań (`nexus-platform servi
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `server/` | instalator serwera: programy, konta, sekrety, ustawienia, bazy, Valkey, Qdrant, szyna zdarzeń, konta potoku i rejestr wydań | kroki `platforma.E11`–`E35`, `r04.R03` | tak |
 | `services/` | rejestr składników `components.json`, renderery jednostek i plików usług, przestawienie środowisk aplikacji | kroki `platforma.E10`, `E28` | tak |
 

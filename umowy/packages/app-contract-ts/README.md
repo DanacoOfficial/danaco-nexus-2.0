@@ -3,10 +3,10 @@
 ## Cel
 Strażnik wyjścia HTTP (warstwa 5 kontraktu aplikacji Free, `solutions/04-r04.md` rozdz. 15.2) dla `undici` i globalnego `fetch`: żądanie serwera aplikacji Free do hosta lub trasy usługi Premium z `premium-targets.json` jest zliczane w `nexus_app_contract_egress_violations_total` i, zależnie od `NEXUS_PREMIUM_EGRESS_GUARD` (`off`, `warn`, `fail`), zapisywane jako ostrzeżenie albo kończy się wyjątkiem `PremiumEgressViolation`.
 
-Podścieżka `@nexus/app-contract/testing` (krok `r04.K02`) zawiera testy kontraktowe slotu punktów rozszerzeń (`ExtensionSlot`, `nx-extension-slot`): zestaw `defineSlotContract` uruchamia opisane w `docs/extension-slot-spec.md` zachowania na dowolnej implementacji podłączonej przez adapter `SlotHarness`.
+Podścieżka `@nexus/app-contract/testing` (krok `r04.K02`) zawiera testy kontraktowe slotu punktów rozszerzeń (`ExtensionSlot`, `nx-extension-slot`): zestaw `defineSlotContract` uruchamia opisane w `platforma/docs/extension-slot-spec.md` zachowania na dowolnej implementacji podłączonej przez adapter `SlotHarness`.
 
 ## Kto korzysta
-Serwery aplikacji Free i `nexus-home` (wywołanie `activateEgressGuard` przy starcie), potok `nexus-platform`, galeria `nexus-design` (adapter slotu React i Lit, krok `design.10`).
+Serwery aplikacji Free i `nexus-home` (wywołanie `activateEgressGuard` przy starcie), potok wydań `nexus-releases`; adaptery slotu React i Lit w `nexus-design` (plan design).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

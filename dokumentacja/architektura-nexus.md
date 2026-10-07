@@ -1457,7 +1457,7 @@ Pakiety współdzielone są artefaktami rodzaju `package` potoku: powstają tylk
 |---|---|
 | npm | Verdaccio jako usługa `danaco-nexus-npm` (magazyn `/danaco/nexus/rejestr/npm/`), `http://127.0.0.1:4873/`, bez wystawienia w Caddy; zakres `@nexus` (`access: $all`, `publish: nexus-wydania`), bez łącza do npmjs.org dla `@nexus/*`; instalacja wymaga zgody właściciela (straż pakietów) |
 | Python | statyczny indeks PEP 503 `/danaco/nexus/rejestr/pakiety/python/simple/` budowany przez przyjęcie, podawany przez Caddy `file_server` na `http://127.0.0.1:4874/simple/`; w `pyproject.toml`: `[[tool.uv.index]] name = "nexus"`, `url = "http://127.0.0.1:4874/simple/"`, `explicit = true` i `[tool.uv.sources]` dla pakietów `nexus-*` |
-| Wersje | semver w pakiecie (release-please), wersja artefaktu `<RRRRMMDD>-<GGMMSS>-<commit 8>` w rejestrze; manifest łączy obie (`contracts.provides`, np. `design.shell`) |
+| Wersje | semver w pakiecie (pole `version`, podnoszone w kroku zmieniającym pakiet), wersja artefaktu `<RRRRMMDD>-<GGMMSS>-<commit 8>` w rejestrze; manifest łączy obie (`contracts.provides`, np. `design.shell`) |
 | Instalacja | `.npmrc` z wierszem `@nexus:registry=http://127.0.0.1:4873/`; bez tokenów przy odczycie; dostęp spoza serwera wyłącznie tunelem SSH |
 | Kontrola w bramce | profil `node`: `.npmrc` obecny, `pnpm-lock.yaml` bez `registry.npmjs.org` dla `@nexus/*`; profil `python`: `uv.lock` wskazuje indeks `nexus` dla `nexus-*`; osv-scanner dla każdej blokady |
 | Przypięcie | wersja pakietu `nexus-design` w `components.lock.json` jako kontrakt `design.shell`; jedna wersja główna `nexus-design` w całym ekosystemie |
