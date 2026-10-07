@@ -28,7 +28,7 @@ Procesy `api` i `worker` składników w TypeScripcie (nadawcy i konsumenci), kro
 | metryki | `new Metrics(component).render()` do `/metrics` szkieletu usługi |
 
 ## Testy
-`pnpm --filter @nexus/events test` uruchamia testy na prawdziwym Valkey i PostgreSQL (instancje na gniazdach w katalogu tymczasowym; bez `valkey-server`, `initdb` i `pg_ctl` w `PATH` testy z usługami są pomijane). `resilience.test.ts` trwa ponad 2 minuty (przejęcie wpisu po zabitym konsumencie, restart Valkey z AOF przy dziesięciu tysiącach zdarzeń, przerwa szyny 70 s; długość przerwy: `NEXUS_EVENTS_TEST_OUTAGE_SECONDS`). `cross-language.test.ts` używa partnera w Pythonie: `NEXUS_EVENTS_TEST_PYTHON` (interpreter z `nexus-events`) albo `uv run --python 3.12 --no-sync python` w projekcie Pythona `platforma/`.
+`pnpm --filter @nexus/events test` uruchamia testy na prawdziwym Valkey i PostgreSQL (instancje na gniazdach w katalogu tymczasowym; bez `valkey-server`, `initdb` i `pg_ctl` w `PATH` testy z usługami są pomijane). `resilience.test.ts` trwa ponad 2 minuty (przejęcie wpisu po zabitym konsumencie, restart Valkey z AOF przy dziesięciu tysiącach zdarzeń, przerwa szyny 70 s; długość przerwy: `NEXUS_EVENTS_TEST_OUTAGE_SECONDS`). `cross-language.test.ts` używa partnera w Pythonie: `NEXUS_EVENTS_TEST_PYTHON` (interpreter z `nexus-events`) albo `uv run --python 3.12 --no-sync python` w projekcie Pythona `platforma/` (po `uv sync --all-groups` w `platforma/`); gdy żaden interpreter nie importuje `nexus_events`, test jest pomijany.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -18,7 +18,14 @@ function pythonCommand(): string[] | null {
   const explicit = process.env["NEXUS_EVENTS_TEST_PYTHON"];
   if (explicit) return [explicit];
   const uv = spawnSync("sh", ["-c", "command -v uv"]).stdout.toString().trim();
-  return uv === "" ? null : [uv, "run", "--python", "3.12", "--no-sync", "python"];
+  if (uv === "") return null;
+  const command = [uv, "run", "--python", "3.12", "--no-sync", "python"];
+  // bez zsynchronizowanego środowiska platforma/ partner nie zaimportuje nexus_events: test pomijany, nie czerwony
+  const probe = spawnSync(command[0] as string, [...command.slice(1), "-c", "import nexus_events"], {
+    cwd: PYTHON_PROJECT,
+    timeout: 60_000,
+  });
+  return probe.status === 0 ? command : null;
 }
 
 const python = pythonCommand();
