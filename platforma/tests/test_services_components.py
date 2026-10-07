@@ -35,11 +35,11 @@ def test_every_component_renders_target_and_optional_migrations(env_name: str) -
 
 
 def test_unit_names_follow_environment_suffix() -> None:
-    assert target_name(ENVIRONMENTS["production"], "billing") == "danaco-nexus-billing.target"
-    assert target_name(ENVIRONMENTS["test"], "billing") == "danaco-nexus-billing-test.target"
+    assert target_name(ENVIRONMENTS["production"], "billing") == "danaco-nexus-2-billing.target"
+    assert target_name(ENVIRONMENTS["test"], "billing") == "danaco-nexus-2-billing-test.target"
     assert (
         migrations_unit_name(ENVIRONMENTS["staging"], "billing")
-        == "danaco-nexus-billing-migrations-staging.service"
+        == "danaco-nexus-2-billing-migrations-staging.service"
     )
 
 

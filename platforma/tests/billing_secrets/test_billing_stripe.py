@@ -131,7 +131,7 @@ def test_brak_prawa_do_restartu_daje_kod_3_bez_sudo_a_sekret_jest_zapisany(
     code = secrets.main(["--korzen", str(root), "zaloz", "billing", "stripe-secret-key"])
     assert code == 3
     assert "brak uprawnień do restartu" in capsys.readouterr().err
-    assert commands[0][1:] == ["restart", "danaco-nexus-billing.target"]
+    assert commands[0][1:] == ["restart", "danaco-nexus-2-billing.target"]
     assert "sudo" not in " ".join(commands[0])
     assert secret_path(root).read_text() == KEY
 

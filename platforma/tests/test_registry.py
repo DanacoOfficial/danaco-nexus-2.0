@@ -18,7 +18,9 @@ from services.registry import (
     jednostki_srodowiska,
     nazwa_jednostki,
     nazwy_wszystkich_jednostek,
+    porty_zajete,
     wczytaj_rejestr,
+    wszystkie_porty,
 )
 
 SLOWNIK_SKLADNIKOW = [
@@ -95,7 +97,7 @@ def test_konwencja_identyfikatory_kodu_poza_nazwami_zajetymi(rejestr):
     assert not set(kody) & SLOWA_ZAREZERWOWANE
     for kod in kody:
         assert re.fullmatch(r"[a-z]+", kod), kod
-        assert f"danaco-nexus-{kod}" not in JEDNOSTKI_ZAJETE
+        assert f"danaco-nexus-2-{kod}" not in JEDNOSTKI_ZAJETE
         assert f"nexus-{kod}" not in KONTA_ZAJETE
         assert f"nexus_{kod}" not in BAZY_I_ROLE_ZAJETE
 
@@ -181,7 +183,7 @@ def test_konwencja_nazwy_jednostek_z_identyfikatora_kodu_i_roli(rejestr):
                 }
                 continue
             rola = jednostka["rola"]
-            oczekiwana = f"danaco-nexus-{skladnik['id_kodu']}" + (f"-{rola}" if rola else "")
+            oczekiwana = f"danaco-nexus-2-{skladnik['id_kodu']}" + (f"-{rola}" if rola else "")
             assert jednostka["nazwa"] == oczekiwana
             assert set(jednostka["srodowiska"]) <= set(SRODOWISKA)
             assert jednostka["rodzaj"] in {"usluga", "jednorazowa"}
@@ -198,14 +200,15 @@ def test_nazwy_jednostek_sa_unikalne_i_poza_nazwami_zajetymi(rejestr):
     assert len(nazwy) == len(set(nazwy))
     assert not set(nazwy) & JEDNOSTKI_ZAJETE
     assert (
-        nazwa_jednostki({"nazwa": "danaco-nexus-mail-control", "srodowiska": ["test"]}, "test")
-        == "danaco-nexus-mail-control-test"
+        nazwa_jednostki({"nazwa": "danaco-nexus-2-mail-control", "srodowiska": ["test"]}, "test")
+        == "danaco-nexus-2-mail-control-test"
     )
     assert (
         nazwa_jednostki(
-            {"nazwa": "danaco-nexus-platform-doctor@", "nazwa_niestandardowa": True}, "przedsionek"
+            {"nazwa": "danaco-nexus-2-platform-doctor@", "nazwa_niestandardowa": True},
+            "przedsionek",
         )
-        == "danaco-nexus-platform-doctor@"
+        == "danaco-nexus-2-platform-doctor@"
     )
     zegary = [
         nazwa_jednostki(j, srodowisko) + ".timer"
@@ -214,7 +217,7 @@ def test_nazwy_jednostek_sa_unikalne_i_poza_nazwami_zajetymi(rejestr):
         if j.get("zegar")
         for srodowisko in j["srodowiska"]
     ]
-    assert "danaco-nexus-billing-raport-marzy-przedsionek.timer" in zegary
+    assert "danaco-nexus-2-billing-raport-marzy-przedsionek.timer" in zegary
     assert max(len(zegar) for zegar in zegary) <= 64
 
 
@@ -245,21 +248,21 @@ def test_limity_pamieci_high_nie_przekracza_max(rejestr):
 
 def test_wartosci_zadane_przez_wlascicieli_skladnikow_sa_w_rejestrze(rejestr):
     jednostki = {j["nazwa"]: j["limity"] for s in rejestr for j in s["jednostki"]}
-    assert jednostki["danaco-nexus-home"]["MemoryMax"] == "512M"
-    assert jednostki["danaco-nexus-home"]["TasksMax"] == 256
-    assert jednostki["danaco-nexus-home-events"]["MemoryMax"] == "256M"
-    assert jednostki["danaco-nexus-home-events"]["TasksMax"] == 64
-    agent = jednostki["danaco-nexus-agent-worker"]
+    assert jednostki["danaco-nexus-2-home"]["MemoryMax"] == "512M"
+    assert jednostki["danaco-nexus-2-home"]["TasksMax"] == 256
+    assert jednostki["danaco-nexus-2-home-events"]["MemoryMax"] == "256M"
+    assert jednostki["danaco-nexus-2-home-events"]["TasksMax"] == 64
+    agent = jednostki["danaco-nexus-2-agent-worker"]
     assert (agent["MemoryHigh"], agent["MemoryMax"], agent["TasksMax"], agent["CPUWeight"]) == (
         "32%",
         "40%",
         4096,
         50,
     )
-    assert jednostki["danaco-nexus-workspace-terminal"]["MemoryMax"] == "8G"
-    assert jednostki["danaco-nexus-cloud-nextcloud"]["MemoryMax"] == "4G"
-    assert jednostki["danaco-nexus-cloud-nextcloud"]["TasksMax"] == 1024
-    assert jednostki["danaco-nexus-mail-stalwart"]["MemoryMax"] == "3G"
+    assert jednostki["danaco-nexus-2-workspace-terminal"]["MemoryMax"] == "8G"
+    assert jednostki["danaco-nexus-2-cloud-nextcloud"]["MemoryMax"] == "4G"
+    assert jednostki["danaco-nexus-2-cloud-nextcloud"]["TasksMax"] == 1024
+    assert jednostki["danaco-nexus-2-mail-stalwart"]["MemoryMax"] == "3G"
 
 
 def test_wyjatki_utwardzenia_maja_uzasadnienie(rejestr):
@@ -269,7 +272,7 @@ def test_wyjatki_utwardzenia_maja_uzasadnienie(rejestr):
         for j in s["jednostki"]
         if "wyjatki_utwardzenia" in j
     }
-    assert set(z_wyjatkami) == {"danaco-nexus-agent-worker", "danaco-nexus-workspace-terminal"}
+    assert set(z_wyjatkami) == {"danaco-nexus-2-agent-worker", "danaco-nexus-2-workspace-terminal"}
     for wyjatki in z_wyjatkami.values():
         for wyjatek in wyjatki:
             assert wyjatek["opcje"] and len(wyjatek["uzasadnienie"]) > 40
@@ -345,8 +348,8 @@ def test_pula_przedsionkow_wskazuje_porty_dodatkowe_do_przydzialu(rejestr):
         porty = skladnik["porty"]
         pula = porty.get("pula_przedsionkow", [])
         dodatkowe = set(porty.get("produkcja", {})) - {"http", "wewnetrzny"}
-        publiczne = set(porty.get("publiczne", {}))
-        assert set(pula) <= dodatkowe | publiczne
+        lokalne = set(porty.get("lokalne", {}))
+        assert set(pula) <= dodatkowe | lokalne
         assert len(pula) == len(set(pula))
         liczba += len(pula)
     assert liczba == 31
@@ -420,3 +423,34 @@ def test_trwale_katalogi_danych_dla_skladnikow_z_kontem(rejestr):
             assert set(katalogi) <= {"dane", "uzytkownicy"}
     uzytkownicy = {w["id"] for w in rejestr if "uzytkownicy" in w["katalogi_trwale"]}
     assert uzytkownicy == {"cloud", "photos", "workspace", "builder", "studio", "video", "audio"}
+
+
+def test_porty_rejestru_poza_portami_zajetymi_i_uprzywilejowanymi(rejestr):
+    zajete = porty_zajete()
+    assert {25, 80, 443, 5433, 8981, 8991, 16379} <= zajete
+    porty = [numer for skladnik in rejestr for numer in wszystkie_porty(skladnik)]
+    assert not set(porty) & zajete
+    assert all(numer >= 1024 for numer in porty)
+
+
+def test_porty_lokalne_poczty_w_puli_przedsionkow_i_unikalne(rejestr):
+    mail = next(w for w in rejestr if w["id"] == "mail")
+    assert "publiczne" not in mail["porty"]
+    lokalne = list(mail["porty"]["lokalne"].values())
+    assert all(numer in PULA_PRZEDSIONKOW for numer in lokalne)
+    pozostale = [
+        numer
+        for skladnik in rejestr
+        for klucz, porty in skladnik["porty"].items()
+        if isinstance(porty, dict) and klucz != "lokalne"
+        for numer in porty.values()
+    ]
+    assert len(lokalne) == len(set(lokalne))
+    assert not set(lokalne) & set(pozostale)
+
+
+def test_nazwy_jednostek_ze_srodowiskami_nie_przecinaja_nazw_nexusa_1(rejestr):
+    nazwy = {nazwa for _, nazwa in nazwy_wszystkich_jednostek(rejestr)}
+    assert not nazwy & JEDNOSTKI_ZAJETE
+    assert not {nazwa + ".target" for nazwa in nazwy} & JEDNOSTKI_ZAJETE
+    assert all(n.startswith("danaco-nexus-2-") or "valkey-events" in n for n in nazwy)

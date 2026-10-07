@@ -10,8 +10,9 @@ Instalator serwera, potok wydań (polecenie `nexus-platform services …`), `doc
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E10` | tak |
+| `porty-zajete.json` | porty Nexusa 1.0 i usług serwera (stan z 2026-10-07), których rejestr nie może użyć; tylko do odczytu | audyt Nexusa 2.0 z 2026-10-07 | tak |
 | `components.json` | rejestr 26 składników: identyfikatory, konta i UID na środowisko, bazy i role PostgreSQL, użytkownicy Valkey, porty, jednostki z limitami i `OnFailure`, plik i hosty Caddy, nazwy sekretów, trwałe katalogi danych | krok `platforma.E10` | tak |
-| `registry.py` | wczytanie rejestru, nazwy jednostek według konwencji środowisk, przeliczanie limitów pamięci, nazwy zajęte przez Nexusa 1.0 (`JEDNOSTKI_ZAJETE`) | krok `platforma.E10` | tak |
+| `registry.py` | wczytanie rejestru, nazwy jednostek według konwencji środowisk, przeliczanie limitów pamięci, nazwy zajęte przez Nexusa 1.0 (`JEDNOSTKI_ZAJETE`), wykaz portów zajętych | krok `platforma.E10` | tak |
 | `render.py` | polecenie `python -m services.render` (jednostki i pliki usług) | krok `platforma.E10` | tak |
 | `units.py` | renderer jednostek systemd z szablonów `@NAZWA@` | krok `platforma.E10` | tak |
 | `configs.py` | renderer plików usług z szablonów `{{NAZWA}}` | krok `platforma.E10` | tak |
@@ -44,7 +45,7 @@ Potem: render jednostek wszystkich składników aplikacji, przestawienie dowiąz
 Polecenie `nexus-platform` w `/usr/local/bin` (cel reguł sudo) wywołuje `python -m services.cli` z instalacji platformy; instaluje je instalator platformy z `main` repozytorium `danaco-nexus-2.0` (rozstrzygnięcie 29 pkt 7), bo wykonuje się jako root i nie może wskazywać drzewa zapisywalnego dla agentów.
 
 ## Schemat rejestru
-Plik `components.json` jest listą składników w kolejności pozycji `n`. Pola wpisu: `id`, `id_kodu`, `n`, `repozytorium`, `warstwa`, `blok_portow`, `srodowiska` (konto, UID, baza, role, użytkownik Valkey na `produkcja`, `test`, `przedsionek`), `porty` (`produkcja` z nazwami portów, stałe `przedsionek` i `test`, `pula_przedsionkow` — nazwy portów procesów dodatkowych do przydziału z puli 9460–9499), `jednostki`, `qdrant`, `caddy`, `sekrety`, `katalogi_trwale`.
+Plik `components.json` jest listą składników w kolejności pozycji `n`. Pola wpisu: `id`, `id_kodu`, `n`, `repozytorium`, `warstwa`, `blok_portow`, `srodowiska` (konto, UID, baza, role, użytkownik Valkey na `produkcja`, `test`, `przedsionek`), `porty` (`produkcja` z nazwami portów, stałe `przedsionek` i `test`, `pula_przedsionkow` — nazwy portów procesów dodatkowych do przydziału z puli 9460–9499, `lokalne` — stałe porty lokalne z tej puli, np. porty poczty składnika `mail`), `jednostki`, `qdrant`, `caddy`, `sekrety`, `katalogi_trwale`.
 
 Jednostka ma `nazwa` (produkcja; przyrostek środowiska dodaje `rejestr.nazwa_jednostki`), `rola`, `rodzaj` (`usluga` albo `jednorazowa`), `porty` (nazwy z `porty.produkcja`), `zegar` (jednostka ma parę `.timer`), `srodowiska`, `limity` produkcji i `on_failure`. Limity przedsionków to połowa wartości produkcji (`rejestr.limity_przedsionkow`). Jednostki z `nazwa_niestandardowa` mają nazwę bez przyrostka środowiska (instancje `@<srod>`, jednostki tylko produkcji). Jednostki szyny zdarzeń (`danaco-nexus-valkey-events`, `danaco-nexus-valkey-events-staging`) są jednostkami `platform` z własnymi limitami; instancja `staging` obsługuje dwa środowiska, co opisuje pole `obsluguje_srodowiska`, a `srodowiska` zawiera tylko `przedsionek`, żeby nazwa jednostki nie powtarzała się w wykazie.
 

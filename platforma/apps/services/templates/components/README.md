@@ -10,8 +10,8 @@ Szablony jednostek systemd składników Nexusa 2.0 w środowiskach production, t
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E28` | tak |
-| `app.target.template` | cel składnika `danaco-nexus-<id>[-test\|-staging].target`, restartowany po przestawieniu | krok `platforma.E28` | tak |
-| `app-migrations.service.template` | jednostka migracji `danaco-nexus-<id>-migrations[-test\|-staging].service` uruchamiana rolą `_migrator` | krok `platforma.E28` | tak |
+| `app.target.template` | cel składnika `danaco-nexus-2-<id>[-test\|-staging].target`, restartowany po przestawieniu | krok `platforma.E28` | tak |
+| `app-migrations.service.template` | jednostka migracji `danaco-nexus-2-<id>-migrations[-test\|-staging].service` uruchamiana rolą `_migrator` | krok `platforma.E28` | tak |
 
 Szablony usług i workerów składników (`app-api`, `app-worker`) dopisuje krok `platforma.E23` razem z wierszami `Wants=` w celu składnika.
 

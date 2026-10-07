@@ -129,7 +129,7 @@ def test_valid_switch_sets_link_previous_units_and_calls_doctor(
     previous = paths.previous_dir(ENVIRONMENTS["production"], COMPONENT)
     assert (previous / "1").resolve() == paths.release_files(COMPONENT, OLD)
     systemctl = [call[1:] for call in commands.named("systemctl")]
-    assert ["restart", "danaco-nexus-chat.target"] in systemctl
+    assert ["restart", "danaco-nexus-2-chat.target"] in systemctl
     assert ["daemon-reload"] in systemctl
     assert commands.named("nexus-doctor")[-1][1:] == [
         "--environment",
@@ -138,7 +138,7 @@ def test_valid_switch_sets_link_previous_units_and_calls_doctor(
         COMPONENT,
     ]
     units = {path.name for path in (tmp_path / "systemd").iterdir()}
-    assert units == {"danaco-nexus-chat.target", "danaco-nexus-chat-migrations.service"}
+    assert units == {"danaco-nexus-2-chat.target", "danaco-nexus-2-chat-migrations.service"}
 
 
 def test_switch_to_current_version_still_reloads_and_restarts(
@@ -148,7 +148,7 @@ def test_switch_to_current_version_still_reloads_and_restarts(
     assert _production(deployment, OLD, lock) == 0
     commands.calls.clear()
     assert _production(deployment, OLD, lock) == 0
-    assert ["restart", "danaco-nexus-chat.target"] in [
+    assert ["restart", "danaco-nexus-2-chat.target"] in [
         call[1:] for call in commands.named("systemctl")
     ]
     assert commands.named("nexus-doctor")
@@ -242,8 +242,8 @@ def test_staging_units_use_staging_suffix(deployment: Deployment, tmp_path: Path
     assert _run(deployment, COMPONENT, "--environment", "staging", "--version", NEW) == 0
     units = {path.name for path in (tmp_path / "systemd").iterdir()}
     assert units == {
-        "danaco-nexus-chat-staging.target",
-        "danaco-nexus-chat-migrations-staging.service",
+        "danaco-nexus-2-chat-staging.target",
+        "danaco-nexus-2-chat-migrations-staging.service",
     }
 
 
@@ -258,11 +258,11 @@ def test_ecosystem_switches_components_in_lock_order_and_deploys_caddy(
     assert code == 0
     restarts = [c[2] for c in commands.named("systemctl") if c[1] == "restart"]
     assert restarts == [
-        "danaco-nexus-chat-test.target",
-        "danaco-nexus-home-test.target",
-        "danaco-nexus-identity-test.target",
-        "danaco-nexus-billing-test.target",
-        "danaco-nexus-website-test.target",
+        "danaco-nexus-2-chat-test.target",
+        "danaco-nexus-2-home-test.target",
+        "danaco-nexus-2-identity-test.target",
+        "danaco-nexus-2-billing-test.target",
+        "danaco-nexus-2-website-test.target",
     ]
     assert commands.named("nexus-platform")[-1][1:] == [
         "caddy",
