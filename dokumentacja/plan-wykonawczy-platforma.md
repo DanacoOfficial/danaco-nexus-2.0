@@ -1,5 +1,7 @@
 # Plan wykonawczy — platforma (`platforma`, repozytorium `nexus-platform`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 > **Decyzje właściciela 04.10.2026 i 07.10.2026:** Nexus 1.0 działa dalej bez zmian, a Nexus 2.0 jest całkowicie samodzielny. Kroki zmieniające Nexus 1.0 — naprawy audytu 06 `platforma.E01`–`E09` i `platforma.W01` — są poza planem i wykonywane wyłącznie na polecenie właściciela. Migracja danych i wygaszanie produkcji Nexusa 1.0 są poza planem budowy 2.0 (ewentualnie osobny projekt), dlatego kroki etapu przełączenia `platforma.W12`, `W13`, `W14`, `E25`, `E26` są usunięte z planu. Krok `platforma.E24` obejmuje wyłącznie własne instancje Nexusa 2.0 na adresach 127.0.0.1.
 
 | Pole | Wartość |

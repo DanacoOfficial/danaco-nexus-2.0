@@ -1,5 +1,7 @@
 # Słownik nazw w kodzie (rozstrzygnięcie wiążące 26)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 Data: 2026-10-05. Podstawa: `architektura-nexus.md` rozdz. 0.4, rozstrzygnięcia 23–26, zał. A.12 i A.13; standard katalogów właściciela z 03.10.2026. Liczba pozycji: 753.
 
 Zasady stosowania:
@@ -33,7 +35,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `--raport` | `--report` | flaga CLI | `--raport` — `architektura-agent-nexus.md` |
 | `--rejestr` | `--registry` | flaga CLI | `nexus-events acl --rejestr` — `architektura-chat.md` |
 | `--skladnik` | `--component` | flaga CLI | `doctor --skladnik` — `architektura-platforma.md` |
-| `--sprawdz-warunki` | `--check-conditions` | flaga CLI | `nexus-migracje okno <O> --sprawdz-warunki` — `solutions/10-r10.md` |
 | `--srodowisko` | `--environment` | flaga CLI | `uslugi przelacz --srodowisko przedsionek` — `architektura-platforma.md` |
 | `--teraz` | `--now` | flaga CLI | `--teraz` — `architektura-platforma.md` |
 | `--warstwa` | `--layer` | flaga CLI | `nexus-contract check-extensions --warstwa zaleznosci` — `solutions/04-r04.md` |
@@ -514,9 +515,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `zimny-start.md` | `cold-start.md` | plik | `zimny-start.md` — `solutions/15-r15.md` |
 | `zrzuty.mjs` | `screenshots.mjs` | plik | `narzedzia/porownanie/zrzuty.mjs` — `architektura-witryna.md` |
 | `zz-nexus-hosty-wspolne.caddy` | `zz-nexus-shared-hosts.caddy` | plik | `zz-nexus-hosty-wspolne.caddy` — `architektura-platforma.md` |
-| `okno` | `window` | podpolecenie nexus-migrations | `nexus-migracje okno <O> --sprawdz-warunki` — `solutions/10-r10.md` |
-| `przekierowania sprawdz` | `redirects check` | podpolecenie nexus-migrations | `nexus-migracje przekierowania sprawdz` — `architektura-witryna.md` |
-| `uzgodnij` | `reconcile` | podpolecenie nexus-migrations | `nexus-migracje uzgodnij` — `plan-wykonawczy-nexus.md` |
 | `caddy renderuj` | `caddy render` | podpolecenie nexus-platform | `nexus-platform caddy renderuj` — `architektura-platforma.md` |
 | `caddy wdroz` | `caddy deploy` | podpolecenie nexus-platform | `nexus-platform caddy wdroz --srodowisko <srod>` — `architektura-platforma.md` |
 | `podglad haslo` | `preview password` | podpolecenie nexus-platform | `nexus-platform podglad haslo` — `architektura-platforma.md` |

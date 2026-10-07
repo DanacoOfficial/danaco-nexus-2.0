@@ -1,5 +1,7 @@
 # Struktura ekosystemu Nexus 2.0 — perspektywa użytkownika i oferty
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `struktura-ekosystemu.md` — struktura ekosystemu z perspektywy użytkownika i oferty |
@@ -200,7 +202,7 @@ Niezmiennik wiążący: `nexus_plan=premium ⇒ nexus_active=true`; okresu prób
 |---|---|
 | aplikacje Free i ich dane | bez zmian |
 | działania w punktach rozszerzeń | wracają do stanu Free (`hidden` albo zaślepka) przy najbliższym odświeżeniu kontekstu powłoki |
-| rozmowy, pamięć, projekty Premium | zamrożone, tylko odczyt i eksport; usunięcie po 90 dniach z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md` rozdz. 9.4); konta Free przeniesione z Nexus AI z rozmowami i wiedzą — 180 dni od O3 (rozdz. 14 poz. N9) |
+| rozmowy, pamięć, projekty Premium | zamrożone, tylko odczyt i eksport; usunięcie po 90 dniach z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md` rozdz. 9.4) |
 | miejsce ponad limit planu (w Free każdy plik po zmianie planu) | stan „nad limitem” z banerem propozycji wyższego planu: odczyt, pobieranie i usuwanie działają, nowe pliki zablokowane; bez automatycznego usuwania |
 | prawa nabyte obecnych klientów (przestrzeń, skrzynki z dzisiejszych planów) | zachowane, dopóki trwa subskrypcja; pokazywane w Wallet jako „Warunki Twojej dotychczasowej subskrypcji” |
 
@@ -212,7 +214,7 @@ Adresy w wariancie poddomen (rekomendacja; decyzja właściciela — rozdz. 12).
 |---|---|---|---|---|---|---|---|---|
 | 0 | `home` | Nexus Home | fundament | Tożsamość | `nexus-home/kod/panel-konta` | `home.danaco-nexus.pl` | 9200–9209 | 1 (`home.dashboard.agent`) |
 | 7 | `mail` | Nexus Mail | Free | Komunikacja | `nexus-mail` | `mail.danaco-nexus.pl` | 9270–9279 | 5 |
-| 8 | `one` | Nexus One | Free | Internet | `nexus-one` | `one.danaco-nexus.pl` (strona i API; Sync pod `api.danaco-nexus.pl/nexus-one/*` do migracji klientów) | 9280–9289 | 8 |
+| 8 | `one` | Nexus One | Free | Internet | `nexus-one` | `one.danaco-nexus.pl` (strona i API; Sync pod `api.danaco-nexus.pl/nexus-one/*`) | 9280–9289 | 8 |
 | 9 | `cloud` | Nexus Cloud | Free | Dane | `nexus-cloud` | `cloud.danaco-nexus.pl` (istnieje) | 9290–9299 | 6 |
 | 10 | `photos` | Nexus Photos | Free | Zdjęcia | `nexus-photos` | `photos.danaco-nexus.pl` | 9300–9309 | 5 |
 | 11 | `calendar` | Nexus Calendar | Free | Organizacja | `nexus-calendar` | `calendar.danaco-nexus.pl` | 9310–9319 | 7 |
@@ -498,7 +500,7 @@ Termin decyzji: najpóźniej dzień 30 harmonogramu (`plan-wykonawczy-nexus.md` 
 | `mail.danaco-nexus.pl` | webmail i `/api/mail/v1/*`; ten sam host podaje JMAP (`/.well-known/jmap`), DAV Stalwarta i certyfikat portów 25/465/587/993 |
 | `/.well-known/caldav`, `/.well-known/carddav` + rekordy SRV `_caldavs._tcp`, `_carddavs._tcp` | autokonfiguracja Calendar i Contacts w telefonach |
 | `mta-sts.`, `autoconfig.` | po rekordach DNS strefy `nexus.mail.pl` (`mail.11`) |
-| `api.danaco-nexus.pl/nexus-one/*` | Sync i aktualizacje Nexus One do migracji klientów (proxy, bez przekierowań) |
+| `api.danaco-nexus.pl/nexus-one/*` | Sync i aktualizacje Nexus One (proxy, bez przekierowań) |
 | `chat.danaco-nexus.pl/api/chat/v1/ws` | WebSocket Nexus Chat |
 | `{search}/?q=` | adres wyszukiwarki dla ekranu wyboru w Nexus One |
 | `danaco-nexus.pl/pomoc/<aplikacja>/<adres>` | centrum pomocy |
@@ -587,7 +589,7 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 | N6 | „ostatnio używane” adresy | `POST /api/contacts/v1/suggestions/usage` z BFF webmaila | `architektura-contacts.md` K5, `architektura-mail.md` D13 |
 | N7 | usuwanie konta w `calendar`, `contacts`, `wallet` | konsument `identity.account.deleted` + `receipts/{skladnik}` (rozstrzygnięcie 4) | pliki tych składników |
 | N8 | metadane Stripe | `nexus_sub` | `architektura-platnosci.md`, pliki aplikacji |
-| N9 | okres przechowania danych Premium po utracie planu | 90 dni z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md` rozdz. 9.4); konta Free przeniesione z Nexus AI z rozmowami i wiedzą — 180 dni od O3 (W8) | decyzja D9 (rozdz. 16) potwierdza obie wartości |
+| N9 | okres przechowania danych Premium po utracie planu | 90 dni z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md` rozdz. 9.4) | decyzja D9 (rozdz. 16) potwierdza obie wartości |
 | N10 | wersje plików w Free | do decyzji właściciela (O-10), rekomendacja: tak | rozdz. 16, D6 |
 | N11 | ekran przestrzeni | sekcja „Przestrzeń i urządzenia” panelu Nexus Home ze skrótem do `{home}/billing` (`architektura-home.md` rozdz. 2.7) | `architektura-home.md` |
 | N12 | identyfikatory punktów | wiążąca jest deklaracja aplikacji (`extensions/premium.json`); usługi Premium rejestrują `extension_id` = identyfikator działania | `architektura-nexus.md` zał. A.8 |
