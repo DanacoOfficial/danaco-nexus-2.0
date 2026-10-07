@@ -423,13 +423,13 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 
 | Ścieżka | Sprawdzono |
 |---|---|
-| `/danaco/nexus/nexus-ai/backend/nexus/api/modules/cloud.py` | `PREVIEW_SIZES`, `MAX_CHUNK_BYTES` (odniesienie rozmiarów podglądów i kawałków) |
-| `/danaco/nexus/nexus-ai/backend/nexus/cloud_service.py` | `preview`, chunking v2 |
-| `/danaco/nexus/nexus-ai/backend/nexus/tools/imaging.py` | funkcje OpenCV (analiza i korekcja), brak generowania miniatur |
-| `/danaco/nexus/nexus-one-1/nexus-cloud/service/src/shares/shares.service.ts`, `docs/adr/0024-cloud-storage-encryption-and-scanning.md` | wzorzec linków: token jako SHA-256, Argon2id, wygaśnięcie |
-| `/danaco/nexus/aplikacja/produkcja/dane/nextcloud/nextcloud/{version.php,apps}` | Nextcloud 34.0.4; aplikacja `photos` obecna, `memories`, `recognize` nieobecne |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/api/modules/cloud.py` | `PREVIEW_SIZES`, `MAX_CHUNK_BYTES` (odniesienie rozmiarów podglądów i kawałków) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/cloud_service.py` | `preview`, chunking v2 |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/tools/imaging.py` | funkcje OpenCV (analiza i korekcja), brak generowania miniatur |
+| `/danaco-projects/danaco-nexus-1.0/nexus-one/kod/chmura/service/src/shares/shares.service.ts`, `docs/adr/0024-cloud-storage-encryption-and-scanning.md` | wzorzec linków: token jako SHA-256, Argon2id, wygaśnięcie |
+| `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud/nextcloud/{version.php,apps}` | Nextcloud 34.0.4; aplikacja `photos` obecna, `memories`, `recognize` nieobecne |
 | `vipsthumbnail --vips-version`, `/usr/lib/x86_64-linux-gnu/libheif.so.1.21.2` | libvips 8.18.0 z obsługą HEIC |
-| `/danaco/nexus/materialy/audyt/06-audyt-2026-10-03/AUDYT.md`, `PLAN-NAPRAWY.md` | miniatury usuniętych plików (§2.1) |
+| audyt 06 z 03.10.2026 (`AUDYT.md`, `PLAN-NAPRAWY.md`; materiał usunięty z serwera) | miniatury usuniętych plików (§2.1) |
 
 ## Załącznik 1. Kontrakt wspólny — wiersze dotyczące Nexus Photos (`solutions/04-r04.md` i kontrakt aplikacji Free)
 

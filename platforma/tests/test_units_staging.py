@@ -5,7 +5,7 @@ from __future__ import annotations
 from paths import SZABLONY, wartosci_ns341156, zapis
 from services.units import renderuj, renderuj_katalog
 
-PRODUKCJA = "/danaco/nexus/aplikacja/produkcja"
+PRODUKCJA = "/danaco-projects/danaco-nexus-1.0/nexus/produkcja"
 ODDZIELONE = {"GNIAZDA_WSPOLNE": "/run/danaco-nexus-gniazda"}
 
 

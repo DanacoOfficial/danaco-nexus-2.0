@@ -23,7 +23,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Qdrant | — |
 | Host i trasy publiczne | `workspace.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/workspace/v1/*`; przedsionek ekosystemu `workspace.test.danaco-nexus.pl`, przedsionek składnika `workspace.przedsionek.danaco-nexus.pl` |
 | Trasy wewnętrzne | `/api/workspace/v1/internal/*` i `/metrics` na porcie wewnętrznym `+1` (`127.0.0.1`), poza Caddy; `/health/live` i `/health/ready` na porcie HTTP (Caddy odpowiada na nie `404` z zewnątrz) |
-| Sekrety | `/danaco/nexus/aplikacja/srodowiska/<srod>/workspace/sekrety/` (pliki 0600), do procesu przez `LoadCredential` |
+| Sekrety | `/etc/danaco/nexus-home/<srodowisko>/workspace/secrets/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | jednostki przejściowe `nexus-workspace-cmd-<id>`, `nexus-workspace-clone-<id>` (biblioteka `nexus_agent_sandbox`) |
 
 Architektura i plan są parą (`plan-wykonawczy-workspace.md`). Kroki planu mają identyfikatory `workspace.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`architektura-nexus.md` rozdz. 0.5).
@@ -111,7 +111,7 @@ Nexus Workspace to przestrzenie projektowe Premium: jedna jednostka pracy, któr
 
 Źródła odczytane (narzędziem Read albo `wc`/`grep` po odczycie opisu programu):
 
-| Ścieżka (względem `/danaco/nexus/nexus-ai`) | Co ustalono |
+| Ścieżka (względem `/danaco-projects/danaco-nexus-1.0/nexus/kod`) | Co ustalono |
 |---|---|
 | `backend/nexus/platnosci/grupy.py` (521 w.) | mechanika Grupy: `konto_rozliczeniowe`, `miejsca_grupy` (miejsca z subskrypcji Stripe, zastępczo `limity["konta"]`), `zaloz`, `zapros`, `podglad_zaproszenia`, `przyjmij`, `usun_czlonka`, `przekaz_zalozyciela`, `rozwiaz`, `rozwiaz_po_zmianie_planu`, `konta_wspolnego_limitu_zadan`; `PLAN_GRUPY = "zespol"`; odsyłacz `/m/platnosci#zaproszenie=<token>` |
 | `backend/nexus/models/grupy.py` | tabele `grupy`, `grupy_czlonkowie` (unikat `uzytkownik_id` — konto w najwyżej jednej grupie), `grupy_zaproszenia` (PK `token_hash` SHA-256, `wygasa_at`, `przyjete_at`); role `zalozyciel`, `czlonek`; ważność zaproszenia 14 dni; `MIEJSC_DOMYSLNIE = 5` |

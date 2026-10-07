@@ -23,7 +23,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Qdrant | — |
 | Host i trasy publiczne | `audio.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/audio/v1/*`; przedsionek ekosystemu `audio.test.danaco-nexus.pl`, przedsionek składnika `audio.przedsionek.danaco-nexus.pl` |
 | Trasy wewnętrzne | `/api/audio/v1/internal/*` i `/metrics` na porcie wewnętrznym `+1` (`127.0.0.1`), poza Caddy; `/health/live` i `/health/ready` na porcie HTTP (Caddy odpowiada na nie `404` z zewnątrz) |
-| Sekrety | `/danaco/nexus/aplikacja/srodowiska/<srod>/audio/sekrety/` (pliki 0600), do procesu przez `LoadCredential` |
+| Sekrety | `/etc/danaco/nexus-home/<srodowisko>/audio/secrets/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | transkrypcja plików i synteza długa jako zadania `nexus-agent` (start od razu, bez kolejki); bez własnego procesu roboczego (korekta wiersza `architektura-platforma.md` część E 5.3) |
 
 Architektura i plan są parą (`plan-wykonawczy-audio.md`). Kroki planu mają identyfikatory `audio.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`architektura-nexus.md` rozdz. 0.5).
@@ -326,7 +326,7 @@ Odwzorowanie starych identyfikatorów `glos` (z `VOICE_NAMES` w `voice.py` i `vo
 ## 9. Migracja kodu
 
 
-| Ścieżka źródłowa (`/danaco/nexus/nexus-ai`) | Miejsce docelowe | Rodzaj |
+| Ścieżka źródłowa (`/danaco-projects/danaco-nexus-1.0/nexus/kod`) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `backend/nexus/voice.py` (`VoiceEngine`, `_synthesize`, `VOICE_NAMES`) | `nexus-audio/apps/api/nexus_audio/engines/{piper_engine,whisper_engine}.py`, dane `media.voices` | przenieść |
 | `backend/nexus/voice_google.py` | `nexus-audio/apps/api/nexus_audio/engines/google_provider.py` | przenieść (domyślnie wyłączony, D-A4) |

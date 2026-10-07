@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — Valkey/Redis (zdarzenia zadań, pamięć podręczna i blokady chmury; gniazdo dane/run)
-Documentation=file:///danaco/nexus/aplikacja/produkcja/biezaca/README.md
+Documentation=file:///danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/README.md
 OnFailure=danaco-powiadom@%n.service
 After=network.target
 RequiresMountsFor=/danaco
@@ -14,7 +14,7 @@ User=danaco-nexus
 Group=danaco-nexus
 UMask=0007
 Environment=LANG=C.UTF-8
-ExecStart=/danaco/uslugi/valkey/bin/valkey-server /danaco/nexus/aplikacja/produkcja/konfiguracja/valkey/valkey.conf
+ExecStart=/danaco/uslugi/valkey/bin/valkey-server /danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/valkey/valkey.conf
 Restart=on-failure
 RestartSec=5
 LimitNOFILE=65536
@@ -22,7 +22,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco/nexus/aplikacja/produkcja/dane/valkey /danaco/nexus/aplikacja/produkcja/dane/run
+ReadWritePaths=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/valkey /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run
 
 [Install]
 WantedBy=danaco-nexus.target

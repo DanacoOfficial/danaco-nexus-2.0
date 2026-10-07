@@ -472,7 +472,7 @@ Wallet nie wykonuje operacji finansowych, więc nie wymaga świeżego logowania.
 | Porty | rozdz. 0.1; nasłuch wyłącznie `127.0.0.1`; Caddy kieruje ruch tylko na port `+0` |
 | Caddy | `/etc/caddy/witryny/nexus-wallet.caddy`: host `wallet.danaco-nexus.pl`; `/api/wallet/v1/*` (bez `internal`) → 9340; reszta — statyczny `web/dist` |
 | Magazyny | PostgreSQL 5433 `nexus_wallet` (przedsionki: klaster 5434); Valkey środowiska (`wallet:*`); Valkey szyny (strumień `nexus:events:wallet`; grupa `wallet.events` na `nexus:events:billing`, `nexus:events:identity`); Nexus Cloud `/Wallet/` |
-| Sekrety (`/danaco/nexus/aplikacja/<srodowisko>/wallet/sekrety/`, `LoadCredential`) | `pass-encryption-key`, `pass-encryption-key-previous` (w trakcie rotacji), klucz prywatny klienta `klucz-uslugi.pem` (`nexus-wallet-service` i `nexus-wallet-web`, `private_key_jwt`), klucz sesji BFF, hasła Valkey; brak sekretów Stripe |
+| Sekrety (`/etc/danaco/nexus-home/<srodowisko>/wallet/secrets/`, `LoadCredential`) | `pass-encryption-key`, `pass-encryption-key-previous` (w trakcie rotacji), klucz prywatny klienta `klucz-uslugi.pem` (`nexus-wallet-service` i `nexus-wallet-web`, `private_key_jwt`), klucz sesji BFF, hasła Valkey; brak sekretów Stripe |
 | Zimny start | PostgreSQL → Valkey środowiska → Valkey szyny → `nexus-identity` (JWKS) → `nexus-billing` → `danaco-nexus-wallet-migracje` → `danaco-nexus-wallet` → zegar przypomnień; brak `nexus-cloud` nie blokuje startu |
 | Awaria `nexus-billing` | sekcje rozliczeń 503 z komunikatem, przepustki działają; kontrola `billing` z ostrzeżeniem, nie `ok=false` |
 | Awaria `nexus-cloud` | przepustki działają; PDF biletu → 503 „Pliki biletów są chwilowo niedostępne.”; kontrola `cloud` z ostrzeżeniem |
@@ -509,13 +509,13 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 | Ścieżka | Co potwierdza |
 |---|---|
-| `/danaco/nexus/nexus-ai/backend/nexus/platnosci/klient.py` | protokół `KlientStripe`, `utworz_sesje_portalu`, `lista_faktur` |
-| `/danaco/nexus/nexus-ai/backend/nexus/platnosci/uslugi.py` (w. 323–324, 849) | przepływ portalu `subscription_cancel` |
-| `/danaco/nexus/nexus-ai/backend/nexus/platnosci/powiadomienia.py` | `po_zdarzeniu` — korespondencja o płatnościach |
-| `/danaco/nexus/nexus-ai/backend/nexus/api/modules/platnosci.py` | trasy `/api/platnosci/*` (następca w `nexus-billing`) |
-| `/danaco/nexus/nexus-ai/docs/platnosci/README.md`, `KREDYTY.md` | trasy, stany, konfiguracja portalu, zasady kredytów |
-| `/danaco/nexus/nexus-ai/frontend/src/platnosci/` | ekrany i ich przeznaczenie (rozdz. 6) |
-| `/danaco/nexus/nexus-ai/frontend/src/modules/platnosci/index.tsx` | moduł `/m/platnosci` |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/klient.py` | protokół `KlientStripe`, `utworz_sesje_portalu`, `lista_faktur` |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/uslugi.py` (w. 323–324, 849) | przepływ portalu `subscription_cancel` |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/powiadomienia.py` | `po_zdarzeniu` — korespondencja o płatnościach |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/api/modules/platnosci.py` | trasy `/api/platnosci/*` (następca w `nexus-billing`) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/docs/platnosci/README.md`, `KREDYTY.md` | trasy, stany, konfiguracja portalu, zasady kredytów |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/frontend/src/platnosci/` | ekrany i ich przeznaczenie (rozdz. 6) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/frontend/src/modules/platnosci/index.tsx` | moduł `/m/platnosci` |
 
 ---
 

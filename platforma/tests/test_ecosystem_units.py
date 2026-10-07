@@ -23,7 +23,7 @@ QDRANT_VALUES = {
 }
 VALKEY_STAGING = wczytaj_wartosci(SERVER / "values-valkey-staging.env")
 # Katalog obecnego systemu; `/etc/danaco/nexus-home` (sekrety) nim nie jest.
-CURRENT_SYSTEM_PATH = re.compile(r"(?<![\w.-])/danaco/nexus\b")
+CURRENT_SYSTEM_PATH = re.compile(r"/danaco-projects/danaco-nexus-1\.0\b")
 
 
 def _units() -> dict[str, str]:

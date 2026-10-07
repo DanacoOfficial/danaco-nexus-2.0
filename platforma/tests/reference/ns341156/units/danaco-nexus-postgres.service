@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — PostgreSQL 18 (klaster projektu, gniazdo dane/run, port 5433)
-Documentation=file:///danaco/nexus/aplikacja/produkcja/biezaca/README.md
+Documentation=file:///danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/README.md
 OnFailure=danaco-powiadom@%n.service
 After=network.target
 RequiresMountsFor=/danaco
@@ -12,13 +12,13 @@ Type=notify
 CPUWeight=200
 User=danaco-nexus
 Group=danaco-nexus
-Environment=PGDATA=/danaco/nexus/aplikacja/produkcja/dane/postgres
+Environment=PGDATA=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/postgres
 Environment=LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
 Environment=LANG=C.UTF-8
 ExecStart=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin/postgres -D ${PGDATA} \
-    -c port=5433 -c listen_addresses= -c unix_socket_directories=/danaco/nexus/aplikacja/produkcja/dane/run \
-    -c hba_file=/danaco/nexus/aplikacja/produkcja/konfiguracja/postgres/pg_hba.conf \
-    -c ident_file=/danaco/nexus/aplikacja/produkcja/konfiguracja/postgres/pg_ident.conf \
+    -c port=5433 -c listen_addresses= -c unix_socket_directories=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run \
+    -c hba_file=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/postgres/pg_hba.conf \
+    -c ident_file=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/postgres/pg_ident.conf \
     -c shared_buffers=512MB -c max_connections=80
 ExecReload=/bin/kill -HUP $MAINPID
 KillMode=mixed
@@ -32,7 +32,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco/nexus/aplikacja/produkcja/dane/postgres /danaco/nexus/aplikacja/produkcja/dane/run
+ReadWritePaths=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/postgres /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run
 
 [Install]
 WantedBy=danaco-nexus.target

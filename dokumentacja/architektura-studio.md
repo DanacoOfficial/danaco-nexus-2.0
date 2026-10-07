@@ -23,7 +23,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Qdrant | — |
 | Host i trasy publiczne | `studio.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/studio/v1/*`; przedsionek ekosystemu `studio.test.danaco-nexus.pl`, przedsionek składnika `studio.przedsionek.danaco-nexus.pl` |
 | Trasy wewnętrzne | `/api/studio/v1/internal/*` i `/metrics` na porcie wewnętrznym `+1` (`127.0.0.1`), poza Caddy; `/health/live` i `/health/ready` na porcie HTTP (Caddy odpowiada na nie `404` z zewnątrz) |
-| Sekrety | `/danaco/nexus/aplikacja/srodowiska/<srod>/studio/sekrety/` (pliki 0600), do procesu przez `LoadCredential` |
+| Sekrety | `/etc/danaco/nexus-home/<srodowisko>/studio/secrets/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | rendery wykonuje `nexus-agent` jako zadania w tle (`kind=program`, start od razu, bez kolejki); bez własnego procesu roboczego (korekta wiersza `architektura-platforma.md` część E 5.3, który wymienia `danaco-nexus-studio-worker`) |
 
 Architektura i plan są parą (`plan-wykonawczy-studio.md`). Kroki planu mają identyfikatory `studio.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`architektura-nexus.md` rozdz. 0.5).
@@ -94,7 +94,7 @@ Nexus Studio to usługa Premium do pracy graficznej: projekty, generowanie obraz
 
 ### 1.5 Stan wyjściowy i źródła ustaleń
 
-Źródła odczytane (tylko odczyt, `main` `1166b63a`): `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/ZLECENIE.md`, `architektura-nexus.md`; `/danaco/nexus/nexus-ai/backend/nexus/tworczy/obrazy.py` (170 w.), `tworczy/zadania.py` (191 w.), `tools/images.py` (550 w.), `tools/imaging.py` (311 w.), `tools/obrazy.py` (225 w.), `tools/ikony.py` (260 w.), `tools/zasoby.py` (238 w.), `tools/__init__.py`, `tools/programy.py` (w. 55–214), `tools/files.py` (import `analyze_image`), `api/modules/obrazy.py` (151 w.), `pochodzenie.py` (165 w.), `platnosci/kredyty.py` (`KOSZT_NARZEDZI`), `agent/prompt.py` (w. 95–167), `config.py` (`tworczy_rembg_*`, `realesrgan_dir`), `file_service.py` (`store_outputs`), `biblioteki_serwera.py`; `frontend/src/modules/obrazy/index.tsx` (365 w.), `obrazy/MaskCanvas.tsx` (99 w.), `studio/index.tsx` (318 w.), `studio/Montaz.tsx` (312 w.), `modules/_tworczy/*`; testy `backend/tests/test_obrazy_gumka.py`, `test_tworczy.py`, `test_zasoby_biblioteki.py`, `test_pochodzenie.py`
+Źródła odczytane (tylko odczyt, `main` `1166b63a`): `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/ZLECENIE.md`, `architektura-nexus.md`; `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/tworczy/obrazy.py` (170 w.), `tworczy/zadania.py` (191 w.), `tools/images.py` (550 w.), `tools/imaging.py` (311 w.), `tools/obrazy.py` (225 w.), `tools/ikony.py` (260 w.), `tools/zasoby.py` (238 w.), `tools/__init__.py`, `tools/programy.py` (w. 55–214), `tools/files.py` (import `analyze_image`), `api/modules/obrazy.py` (151 w.), `pochodzenie.py` (165 w.), `platnosci/kredyty.py` (`KOSZT_NARZEDZI`), `agent/prompt.py` (w. 95–167), `config.py` (`tworczy_rembg_*`, `realesrgan_dir`), `file_service.py` (`store_outputs`), `biblioteki_serwera.py`; `frontend/src/modules/obrazy/index.tsx` (365 w.), `obrazy/MaskCanvas.tsx` (99 w.), `studio/index.tsx` (318 w.), `studio/Montaz.tsx` (312 w.), `modules/_tworczy/*`; testy `backend/tests/test_obrazy_gumka.py`, `test_tworczy.py`, `test_zasoby_biblioteki.py`, `test_pochodzenie.py`
 
 #### Fakty wyjściowe istotne dla projektu (z odczytu kodu)
 
@@ -436,7 +436,7 @@ Programy z katalogu **wyłączone** ze Studio w produkcji: `flux-kontext` (FLUX.
 ## 8. Migracja kodu z nexus-ai
 
 
-| Ścieżka źródłowa (`/danaco/nexus/nexus-ai/…`) | Miejsce docelowe | Rodzaj |
+| Ścieżka źródłowa (`/danaco-projects/danaco-nexus-1.0/nexus/kod/…`) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `backend/nexus/tools/imaging.py` (całość: analiza, korekty, geometria, skóra) | `nexus-studio/packages/imaging/nexus_imaging/{analysis,adjust,geometry,retouch}.py` | przenieść (wydzielić do pakietu) |
 | `backend/nexus/tworczy/obrazy.py`: `parse_color`, `cover_fit`, `linear_gradient`, `compose_background`, `_subject_free_background`, `erase_with_mask`, `regions_mask`, `has_transparency` | `nexus_imaging/compose.py`, `inpaint.py` | przenieść |

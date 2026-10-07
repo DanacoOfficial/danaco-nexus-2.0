@@ -38,7 +38,7 @@ def test_jednostki_nie_zaleza_od_drzewa_roboczego_ani_pustych_wpisow() -> None:
         # Przełączenie gałęzi w drzewie roboczym zmieniałoby produkcję.
         for obce in (
             "/danaco/projekty",
-            "/danaco/nexus/repozytorium",
+            "/danaco-projects/danaco-nexus-1.0/nexus/kod",
             "danaco-serwis",
             "danaco-projekty",
         ):

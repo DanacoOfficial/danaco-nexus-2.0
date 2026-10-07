@@ -82,7 +82,7 @@ Repozytorium `nexus-platform`, katalog `migrations/`. Python **3.12.14** (`.pyth
 ### 2.3 Inwentarz danych źródłowych
 
 Metody odczytu (wszystkie 2026-10-03, tylko odczyt):
-- **M1** — `sudo -u danaco-nexus psql -h /danaco/nexus/aplikacja/produkcja/dane/run -p 5433 -d <baza>` z `PGOPTIONS='-c default_transaction_read_only=on'`, `count(*)`/`sum`;
+- **M1** — `sudo -u danaco-nexus psql -h /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run -p 5433 -d <baza>` z `PGOPTIONS='-c default_transaction_read_only=on'`, `count(*)`/`sum`;
 - **M2** — `sudo -n find … -type f | wc -l`, `sudo -n du -sb` (bez nazw plików);
 - **M3** — `curl GET http://127.0.0.1:6335/collections[/<nazwa>]` (Qdrant);
 - **M4** — `docker exec <kontener> psql` z `PGOPTIONS='-c default_transaction_read_only=on'`;
