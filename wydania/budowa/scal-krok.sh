@@ -27,4 +27,6 @@ git -C "$KOD" "${G[@]}" merge -q --squash "krok/$K" && git -C "$KOD" "${G[@]}" c
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" || { echo "$K: scalenie do main nieudane"; exit 1; }
 git -C "$KOD" worktree remove "$D" && git -C "$KOD" branch -q -D "krok/$K"
 "$P/repozytorium/wydania/budowa/wyslij-element.sh" "$E" || exit 1
+# po scaleniu pliki kroku są zbędne (decyzje są w logs/decisions.md): dzienniki bramki, postęp, notatka
+rm -rf "$B/logs/$K" "$B/logs/$K"-* "$B/progress/$K.md" "$B/notes/$K.md"
 echo "$K: zielona, scalony do $E/kod ($(git -C "$KOD" rev-parse --short HEAD)), repozytorium/$E wypchnięte"
