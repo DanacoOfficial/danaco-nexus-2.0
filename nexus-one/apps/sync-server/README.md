@@ -9,6 +9,10 @@ Przeglądarka Nexus One (`apps/browser`), Nexus Home (usunięcie konta), potok b
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
+| `README.md` | opis katalogu | krok `one.02` | tak |
+| `package.json`, `tsconfig.json`, `tsconfig.build.json` | pakiet `@nexus/one-sync-server` i konfiguracja budowy | krok `one.02` | tak |
+| `drizzle.config.ts` | konfiguracja drizzle-kit (generowanie migracji) | krok `one.02` | tak |
+| `vitest.config.ts` | ustawienia testów i pokrycia | krok `one.02` | tak |
 | `src/main.ts` | punkt wejścia procesu: migracje, start serwera, zamykanie na sygnał | krok `one.02` | tak |
 | `src/bootstrap.ts`, `src/app.module.ts` | złożenie aplikacji Fastify i modułów NestJS | krok `one.02` | tak |
 | `src/config/` | konfiguracja ze zmiennych środowiska, walidowana przy starcie | krok `one.02` | tak |
