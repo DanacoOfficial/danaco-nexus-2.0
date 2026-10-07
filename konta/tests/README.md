@@ -13,6 +13,7 @@ Autorzy składnika, bramka.
 | `support/` | tymczasowy klaster PostgreSQL, serwer Valkey i ustawienia testowe | krok `tozsamosc.01` | tak |
 | `integration/` | kontrole zależności, migracje i procesy uruchomione na prawdziwych usługach | krok `tozsamosc.01` | tak |
 | `deploy/` | kontrola jednostek systemd | krok `tozsamosc.01` | tak |
+| `conftest.py` | wspólne fabryki ustawień i aplikacji dla testów | krok `tozsamosc.01` | tak |
 | `test_*.py` | testy szkieletu: trasy health, metryki, błędy, ustawienia, kontrole, procesy | krok `tozsamosc.01` | tak |
 
 ## Sprzątanie
