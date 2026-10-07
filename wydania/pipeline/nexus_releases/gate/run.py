@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import os
 import signal
 import subprocess
@@ -14,6 +15,7 @@ from typing import NamedTuple
 TOOL_MISSING_CODE = 127
 TIMEOUT_CODE = 124
 KILL_WAIT_S = 5.0
+PR_SET_CHILD_SUBREAPER = 36
 _LIVE_GROUPS: set[int] = set()
 
 
@@ -47,6 +49,50 @@ def _group_running(group: int) -> bool:
         if int(fields[2]) == group and fields[0] not in ("Z", "X"):
             return True
     return False
+
+
+def _children(parent: int) -> set[int]:
+    """Żyjące procesy potomne `parent` (z `/proc/<pid>/stat`, bez zombie)."""
+    found: set[int] = set()
+    for stat in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            fields = stat.read_text().rsplit(")", 1)[1].split()
+        except (OSError, IndexError):
+            continue
+        if int(fields[1]) == parent and fields[0] not in ("Z", "X"):
+            found.add(int(stat.parent.name))
+    return found
+
+
+def _set_subreaper(enabled: bool) -> bool:
+    """Linux: procesy osierocone w poddrzewie trafiają do procesu bramki zamiast do init.
+
+    Serwer podglądu uruchamiany przez `pnpm` zakłada własną sesję i przeżywa zabicie grupy,
+    gdy `pnpm` już się zakończył; bez przejęcia zostaje na porcie i psuje kolejne bramki.
+    """
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        return libc.prctl(PR_SET_CHILD_SUBREAPER, int(enabled), 0, 0, 0) == 0
+    except (OSError, AttributeError):
+        return False
+
+
+def _kill_adopted(before: set[int]) -> None:
+    """SIGKILL dla procesów przejętych przez bramkę (z poddrzewami) i zebranie ich statusu."""
+    adopted = _children(os.getpid()) - before
+    pending = list(adopted)
+    victims: set[int] = set()
+    while pending:
+        pid = pending.pop()
+        if pid not in victims:
+            victims.add(pid)
+            pending.extend(_children(pid))
+    for pid in victims:
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(pid, signal.SIGKILL)
+    for pid in adopted:
+        with contextlib.suppress(ChildProcessError):
+            os.waitpid(pid, 0)
 
 
 def run_command(
@@ -105,15 +151,23 @@ def tool_version(program: str, directory: Path, argument: str = "--version") -> 
 def in_background(
     command: Sequence[str], directory: Path, *, env: Mapping[str, str] | None = None
 ) -> Iterator[subprocess.Popen[str]]:
-    """Proces pomocniczy (serwer podglądu) w osobnej grupie; po bloku cała grupa jest zabijana."""
-    process = subprocess.Popen(  # noqa: S603
-        list(command),
-        cwd=directory,
-        env={**os.environ, **(env or {})},
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+    """Proces pomocniczy (serwer podglądu) w osobnej grupie; po bloku zabijana jest cała grupa
+    oraz procesy, które z niej uciekły do własnej sesji (przejęte dzięki `PR_SET_CHILD_SUBREAPER`)."""
+    before = _children(os.getpid())
+    adopting = _set_subreaper(True)
+    try:
+        process = subprocess.Popen(  # noqa: S603
+            list(command),
+            cwd=directory,
+            env={**os.environ, **(env or {})},
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except OSError:
+        if adopting:
+            _set_subreaper(False)
+        raise
     _LIVE_GROUPS.add(process.pid)
     try:
         yield process
@@ -121,3 +175,6 @@ def in_background(
         _kill_group(process.pid)
         process.wait()
         _LIVE_GROUPS.discard(process.pid)
+        if adopting:
+            _kill_adopted(before)
+            _set_subreaper(False)

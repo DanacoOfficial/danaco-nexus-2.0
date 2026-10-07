@@ -77,6 +77,24 @@ def test_preview_server_that_does_not_start(create_repository, run_checks) -> No
     assert "nie odpowiada" in check_notes(report, 21)
 
 
+def test_preview_port_taken_before_start(create_repository, run_checks) -> None:
+    server = HTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_port
+        extra = (
+            f'\n[accessibility]\npaths = ["/"]\nbase_url = "http://127.0.0.1:{port}"\n'
+            f'serve = "python3 -m http.server {port} --bind 127.0.0.1"\n'
+        )
+        report = run_checks(create_repository({"a.txt": "x\n"}, ["web"], extra), 21)
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert check_result(report, 21) == "red"
+    assert "port zajmuje inny proces" in check_notes(report, 21)
+
+
 def test_lighthouse_perfect_page(create_repository, run_checks) -> None:
     files, extra = serve_pages({"index.html": VALID_PAGE}, ["/index.html"])
     extra += 'public_paths = ["/index.html"]\n'
