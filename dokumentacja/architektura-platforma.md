@@ -183,9 +183,9 @@ Język: Python 3.12 (zgodnie z produkcją Nexus AI, `instalacja.sh:93` cpython-3
 | Qdrant: instancja, kolekcje (`memory`) | produkcji 6335; `nexus_memory_*` | przedsionków 6345; `test_memory_*` | przedsionków 6345; `przedsionek_memory_*` |
 | Porty: HTTP (API, `/health/*`) / wewnętrzny (`/metrics`, trasy usług) | `9200+10·n` / `+1` | `+7` / `+8` | `+5` / `+6` |
 | Host (wariant poddomen — decyzja właściciela, rozstrzygnięcie 18) | `<id>.danaco-nexus.pl`; `home.danaco-nexus.pl`; `danaco-nexus.pl` (witryna, wystawca OIDC, `/zaloguj*`) | `<id>.test.danaco-nexus.pl`; `home.test.danaco-nexus.pl`; `test.danaco-nexus.pl` (witryna i wystawca przedsionka) | `<id>.przedsionek.danaco-nexus.pl` (hasło `basic_auth`, `noindex`) |
-| Katalog środowiska składnika | `/danaco-projects/danaco-nexus-2.0/nexus-<id/produkcja kodu>/` | `/danaco-projects/danaco-nexus-2.0/nexus-<id/test kodu>/` | `/danaco-projects/danaco-nexus-2.0/nexus-<id/przedsionek kodu>/` |
+| Katalog środowiska składnika | `/danaco-projects/danaco-nexus-2.0/nexus-<id kodu>/produkcja/` | wstrzymane (rozstrzygnięcie 29 pkt 9; `nexus-<id kodu>/test/` powstaje po wskazaniu adresu przez właściciela) | `/danaco-projects/danaco-nexus-2.0/nexus-<id kodu>/przedsionek/` |
 | Skąd środowisko bierze wersję | wpis `<id>` w `rejestr/ekosystem/kanaly/produkcja/components.lock.json` | wpis `<id>` w `rejestr/ekosystem/kanaly/test/components.lock.json` | kanał `rejestr/skladniki/<id>/kanaly/przedsionek` (ustawia `nexus-wydania przedsionek`) |
-| Dowiązanie | `biezaca` → `/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/apps/<id>/versions/<w>/files`; przestawia wyłącznie `nexus-platform uslugi przelacz <id> --srodowisko <srod> --wersja <w> [--zamek]` | jw. | jw. |
+| Dowiązanie | `aplikacja` → `../wersje/<w>/files` (to samo co `materialy/potok/wydania/apps/<id>/versions/<w>/files`; dawniej `biezaca`); przestawia wyłącznie `nexus-platform uslugi przelacz <id> --srodowisko <srod> --wersja <w> [--zamek]` | jw. | jw. |
 | Uruchomienie | stałe (`multi-user.target` → `danaco-nexus-produkcja.target`) | stałe (`danaco-nexus-test.target`) | na żądanie potoku; zatrzymanie `danaco-nexus-platform-przedsionek-sprzatanie.timer` po 24 h bez przestawienia |
 
 Limity długości (test `testy/test_rejestr.py` dla 26 wpisów): najdłuższe konto `nexus-workspace-przedsionek` — 27 znaków (Linux: 32); najdłuższa rola `nexus_workspace_przedsionek_migrator` — 36 znaków (PostgreSQL: 63).
@@ -223,8 +223,8 @@ Dzisiejsze nazwy monolitu Nexus AI zostają do jego wygaszenia (`platforma.E25`)
 ├── nexus-<aplikacja>/                    16 aplikacji (rozstrzygnięcie 28)
 │   ├── kod/                              repozytorium wewnętrzne (git, bez zdalnego)
 │   ├── wersje/<wersja>/                  wydania przyjęte przez potok: files/, manifest.json, MANIFEST.sha256
-│   ├── przedsionek/                      aplikacja → ../wersje/<wersja>, konfiguracja/, dane/
-│   ├── produkcja/                        aplikacja → ../wersje/<wersja>, konfiguracja/, dane/
+│   ├── przedsionek/                      aplikacja → ../wersje/<wersja>/files, konfiguracja/, dane/
+│   ├── produkcja/                        aplikacja → ../wersje/<wersja>/files, konfiguracja/, dane/
 │   └── przywracanie/                     punkty cofnięcia 1…20 i bazowy (dowiązania na ../wersje/)
 ├── repozytorium/                         jedyne repozytorium GitHub (platforma, umowy, wydania, testy-e2e, dokumentacja)
 └── materialy/
@@ -250,7 +250,8 @@ Nazwy dawnego układu w dalszej części dokumentu i w innych dokumentach czyta 
 | `rejestr/skladniki/<id>/kanaly/*` | `materialy/potok/wydania/apps/<id>/channels/*` |
 | `rejestr/ekosystem/wersje/<we>`, `rejestr/ekosystem/kanaly/*` | `materialy/potok/wydania/ecosystem/<we>`, `materialy/potok/wydania/ecosystem/channels/*` |
 | `rejestr/przyjecia/{robocze,gotowe}` | `materialy/potok/wydania/incoming/{work,ready}` |
-| `rejestr/klucze/rejestr.pub`, `rejestr/dziennik` | `materialy/potok/wydania/keys/release-signing.pub`, `materialy/potok/wydania/log` |
+| `rejestr/klucze/rejestr.pub`, `rejestr/dziennik/zdarzenia.jsonl` | `materialy/potok/wydania/keys/release-signing.pub` (kopia klucza `/etc/danaco/nexus-home/pipeline/release-signing.pub`, zakładana przy instalacji narzędzia potoku), `materialy/potok/wydania/log/events.jsonl` |
+| `wykonanie/` | `materialy/budowa/` (warsztat budowy) |
 | `rejestr/npm`, `rejestr/pakiety/python`, `rejestr/pakiety/wydane.jsonl` | `materialy/potok/rejestry/npm`, `materialy/potok/rejestry/python`, `materialy/potok/rejestry/published.jsonl` |
 | `aplikacja/srodowiska/<srod>/<id>/` (`biezaca`, `konfiguracja/`, `dane/`) | `nexus-<id>/<przedsionek|produkcja>/` (`aplikacja`, `konfiguracja/`, `dane/`); środowisko `test` wstrzymane (rozstrzygnięcie 29 pkt 9) |
 | `aplikacja/srodowiska/<srod>/<id>/sekrety/` | `/etc/danaco/nexus-home/<production|test|staging>/<id>/secrets/` |
@@ -261,7 +262,7 @@ Nazwy dawnego układu w dalszej części dokumentu i w innych dokumentach czyta 
 | `runnery/<grupa>/`, `runnery/sekrety/`, `runnery/wydania-sekrety/` | `materialy/potok/runners/<grupa>/`, `/etc/danaco/nexus-home/runners/secrets/`, `/etc/danaco/nexus-home/runners/release-secrets/` |
 | `aplikacja/{produkcja,przedsionek,wersje}` (monolit) | `/danaco-projects/danaco-nexus-1.0/nexus/{produkcja,przedsionek,wersje}` |
 
-Ścieżki względne `materialy/…` i `nexus-<id>/…` liczy się od `/danaco-projects/danaco-nexus-2.0`; dla części i modułów `nexus-<id>` oznacza aplikację, do której należą (`website`, `identity`, `billing`, `home-app` → `nexus-home`; `agent`, `memory`, `agents`, `workspace`, `builder`, `studio`, `video`, `audio` → `nexus-ai`; rozstrzygnięcie 28 pkt 1), a usługi wspólne platformy trzymają dane w `nexus-home/<przedsionek|produkcja>/dane/`. Poniższy schemat to projekt sprzed rozstrzygnięcia 28, zostawiony jako opis zasad (jedno miejsce artefaktów, jedno dowiązanie środowiska, kanały w rejestrze).
+Ścieżki względne `materialy/…` i `nexus-<id>/…` liczy się od `/danaco-projects/danaco-nexus-2.0`; dla części i modułów `nexus-<id>` oznacza aplikację, do której należą (`website`, `identity`, `billing`, `home-app` → `nexus-home`; `agent`, `memory`, `agents`, `workspace`, `builder`, `studio`, `video`, `audio` → `nexus-ai`; rozstrzygnięcie 28 pkt 1) — tak samo w rejestrze wydań `materialy/potok/wydania/apps/<aplikacja>` (`home`, `ai`, …), a usługi wspólne platformy trzymają dane w `nexus-home/<przedsionek|produkcja>/dane/`. Poniższy schemat to projekt sprzed rozstrzygnięcia 28, zostawiony jako opis zasad (jedno miejsce artefaktów, jedno dowiązanie środowiska, kanały w rejestrze).
 
 Jedno miejsce artefaktów: **rejestr** (`/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/apps/<id>/versions/<wersja>/files/`, root, bez zapisu; `architektura-nexus.md` zał. A.12). Katalog `/danaco-projects/danaco-nexus-1.0/nexus/wersje/` nie powstaje dla składników; istniejący `aplikacja/wersje/` monolitu znika (przez kosz) w `platforma.E25`, gdy żadne dowiązanie monolitu go nie wskazuje. Katalog środowiska składnika `aplikacja/srodowiska/<srod>/<id>/` ma jedno dowiązanie `biezaca`, przestawiane wyłącznie przez `nexus-platform uslugi przelacz`; historia wersji i cofnięcie są w kanałach rejestru (`rejestr/skladniki/<id>/kanaly/*-poprzednie/1…5`, `rejestr/ekosystem/kanaly/{test,produkcja}-poprzednie/1…5`), nie w środowisku.
 
@@ -376,7 +377,7 @@ Limity składników (domyślne z rejestru, korekta po pomiarze `MemoryPeak` w pr
 
 ### 5.5 Sekrety: miejsca i rotacja
 
-Skrót `<srod>/<id>` = `/danaco-projects/danaco-nexus-2.0/nexus-<id/<srod> kodu>`.
+Skrót `<srod>/<id>` = `/danaco-projects/danaco-nexus-2.0/nexus-<id kodu>/<srod>`.
 
 | Sekret | Miejsce docelowe | Właściciel | Rotacja |
 |---|---|---|---|
@@ -1679,7 +1680,7 @@ Porażka kroku 3–8: przedsionek ekosystemu nie cofa się sam (jak przedsionek 
 | podpisy wszystkich składników i ekosystemu | `cosign verify-blob` |
 | język witryny `sprawdzony` | raport bramki `nexus-website` (wzorzec `WYDANIE-JEZYK`, `README.md` w. 163–179) |
 | cennik witryny zgodny z przypiętym `billing` (`website-cennik-zgodny`, `architektura-witryna.md` rozdz. 6.2) | `inputs.cennik.sha256` manifestu `website` = suma `pliki/catalog/cennik.json` wersji `billing` z tego samego zamka (sprawdzane już w 2.7.3 krok 1, powtórzone przed przełączeniem) |
-| **akceptacja właściciela witryny** (`architektura-witryna.md` rozdz. 11.1) — zmiana widoczna dla klienta | gdy wersja `website` w zamku kandydata ≠ wersja `website` w zamku `rejestr/ekosystem/kanaly/produkcja/components.lock.json`: (a) `content_only` policzone przez potok w chwili promocji (porównanie `MANIFEST.sha256` obu wersji: różnią się wyłącznie pliki stron z eksportu treści — `/pomoc/**`, `/wiedza/**`, `/blog/**`, `/strony/**`, mapa i kanały) jest `true` i decyzja W5 `architektura-witryna.md` = b) → warunek spełniony; (b) w przeciwnym razie musi istnieć `/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/apps/website/akceptacje/<wersja>.json` z `sha256_mapy_pokrycia` = `sha256sum` pliku `rejestr/skladniki/website/wersje/<wersja>/kontrola/porownanie/mapa-pokrycia.csv`; brak pliku, inna suma albo wersja → odmowa z kodem 1, komunikatem „Brak akceptacji treści witryny <wersja> przez właściciela” i wpisem `odmowa` w `operacje.jsonl`. Warunek nie ma obejścia flagą (także `--pilne`). Pierwsze przełączenie domeny (okno O3 `architektura-migracja.md`) zawsze wymaga wariantu (b). Do pierwszej akceptacji strona publiczna zostaje w aplikacji Nexus AI, a wersje witryny trafiają najwyżej do przedsionka ekosystemu |
+| **akceptacja właściciela witryny** (`architektura-witryna.md` rozdz. 11.1) — zmiana widoczna dla klienta | gdy wersja `website` w zamku kandydata ≠ wersja `website` w zamku `rejestr/ekosystem/kanaly/produkcja/components.lock.json`: (a) `content_only` policzone przez potok w chwili promocji (porównanie `MANIFEST.sha256` obu wersji: różnią się wyłącznie pliki stron z eksportu treści — `/pomoc/**`, `/wiedza/**`, `/blog/**`, `/strony/**`, mapa i kanały) jest `true` i decyzja W5 `architektura-witryna.md` = b) → warunek spełniony; (b) w przeciwnym razie musi istnieć `/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/apps/home/akceptacje/<wersja>.json` z `sha256_mapy_pokrycia` = `sha256sum` pliku `rejestr/skladniki/website/wersje/<wersja>/kontrola/porownanie/mapa-pokrycia.csv`; brak pliku, inna suma albo wersja → odmowa z kodem 1, komunikatem „Brak akceptacji treści witryny <wersja> przez właściciela” i wpisem `odmowa` w `operacje.jsonl`. Warunek nie ma obejścia flagą (także `--pilne`). Pierwsze przełączenie domeny (okno O3 `architektura-migracja.md`) zawsze wymaga wariantu (b). Do pierwszej akceptacji strona publiczna zostaje w aplikacji Nexus AI, a wersje witryny trafiają najwyżej do przedsionka ekosystemu |
 | zgodność rejestru aplikacji z zamkiem | `sha256` plików `registry/*.json` w wersji ekosystemu = `registry.*_sha256` w zamku |
 
 Akceptację zapisuje operator po decyzji właściciela w rozmowie: `nexus-wydania akceptacja website <wersja> --cytat "<decyzja właściciela>"` (konto `admin`; polecenie i pola wg `architektura-witryna.md` rozdz. 11: `skladnik`, `wersja`, `sha256_mapy_pokrycia`, `sha256_zestawienia`, `data`, `zapisal`, `decyzja_wlasciciela`; sumy liczy z plików wersji witryny w rejestrze, nie z pliku wskazanego ręcznie; odmawia, gdy wersja nie istnieje). Plik jest niezmienny (root, 0444); ponowna akceptacja tej samej wersji = nowy plik z przyrostkiem `-2`. Zapis akceptacji to wpis `akceptacja` w `operacje.jsonl` — nie zdarzenie na szynie (katalog `architektura-nexus.md` zał. A.6 nie ma typu akceptacji).
@@ -1906,7 +1907,7 @@ Retencja (model Vercel, `architektura-nexus.md` rozdz. 15.6): zostaje każda wer
 | Nexus One `security.yml` (semgrep, gitleaks) | kontrole 3 i 7 | przechodzi |
 | Nexus One `release-linux.yml` (runner `nexus-build`) | budowa Chromium w potoku wydań na serwerze (konto `nexus-build`) | przechodzi bez GitHub Actions |
 | Nexus One `nexus-infra/update-server` | składnik `one` (usługa) + kanały klientów 2.8 | przechodzi (własność `one`, użycie przez potok) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/wersje/<wersja>` (płaskie), `aplikacja/produkcja/poprzednie/1…5`, `aplikacja/przedsionek/wersja` | `/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/apps/danaco-nexus/versions/<wersja>/files/` (składnik przejściowy) z kanałami rejestru; dowiązania monolitu `aplikacja/produkcja/biezaca` i `aplikacja/przedsionek/wersja` przestawia `uslugi przelacz … --monolit` (rozdz. 5.2.1) do wygaszenia monolitu | przeniesienie bez przerwy wydań (`platforma.W13`, `platforma.W14`); `aplikacja/wersje/` znika w `platforma.E25` |
+| `/danaco-projects/danaco-nexus-1.0/nexus/wersje/<wersja>` (płaskie), `aplikacja/produkcja/poprzednie/1…5`, `aplikacja/przedsionek/wersja` | `/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/apps/danaco-nexus/versions/<wersja>/files/` (składnik przejściowy; katalogu jeszcze nie ma — powstaje w `platforma.W13`) z kanałami rejestru; dowiązania monolitu `aplikacja/produkcja/biezaca` i `aplikacja/przedsionek/wersja` przestawia `uslugi przelacz … --monolit` (rozdz. 5.2.1) do wygaszenia monolitu | przeniesienie bez przerwy wydań (`platforma.W13`, `platforma.W14`); `aplikacja/wersje/` znika w `platforma.E25` |
 | — | rejestr, przyjęcie z podpisem, kontrakty, budowa główna, E2E przekrojowe, obserwacja, cofnięcie składnika | zbudować od nowa |
 
 ### 2.14 Bezpieczeństwo i limity

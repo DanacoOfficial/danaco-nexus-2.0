@@ -10,7 +10,7 @@ Klucze publiczne podpisu wydań (`release-signing.pub`), czytelne dla każdego k
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E30` | tak |
-| `release-signing.pub` | klucz publiczny podpisu rejestru, 0644 | właściciel serwera, krok `platforma.W07` | tak |
+| `release-signing.pub` | klucz publiczny podpisu rejestru, 0644: kopia `/etc/danaco/nexus-home/pipeline/release-signing.pub` | instalacja narzędzia potoku (`pipeline/tool_install.py`, krok `platforma.W07`) | nie (powstaje przy instalacji narzędzia potoku) |
 
 ## Sprzątanie
 Plików nie czyści żaden proces; rotacja kluczy według zasad potoku.
