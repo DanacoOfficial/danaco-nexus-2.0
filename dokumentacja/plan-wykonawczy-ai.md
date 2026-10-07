@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `plan-wykonawczy-ai.md` (para: `architektura-ai.md`) |
 | Składnik | `ai` — Nexus AI, usługa Nexus Premium |
-| Repozytorium | `DanacoGroup/nexus-ai`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-ai/kod` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 18` (`architektura-nexus.md` rozdz. 0.3); wartości — `architektura-ai.md` rozdz. 0 |
 | Warstwa | usługi Nexus Premium (warstwa 3): Agent Nexus, AI, Memory, Workspace, Builder, Studio, Video, Audio, Agents |
 | Data | 2026-10-04 |
@@ -137,15 +137,15 @@ Nakład tych kroków nie wchodzi do 63 osd planu `ai`.
 
 ## 4. Repozytorium i potok wydań
 
-Potok według `r11` (`architektura-platforma.md` część W): każde repozytorium składowe ma ten sam szablon (`nexus-wydania repozytorium zaloz ai`), bramkę i przyjęcie do rejestru; budowa główna `nexus-home` przypina wersję składnika w `components.lock.json`.
+Potok według `r11` (`architektura-platforma.md` część W): aplikacja `nexus-ai` przechodzi bramkę na serwerze i jest wydawana w całości (`architektura-nexus.md` rozstrzygnięcie 29); wersję aplikacji przypina `components.lock.json` (zamek ekosystemu w `materialy/potok/wydania/ecosystem/`).
 
 | Etap | Co się dzieje | Kryterium przejścia (maszynowe) |
 |---|---|---|
-| 1. PR do `main` repozytorium `nexus-ai` | przepływ `bramka.yml` → `nexus-wydania bramka --profil premium`: lint, typy, testy jednostkowe i kontraktowe (`nexus-platform/pakiety`: problem+json, `X-Request-Id`, 404 dla cudzego zasobu, 402 `wymagany-premium` dla konta `free`), gitleaks, osv-scanner, Trivy, semgrep, kontrola schematów `app.manifest.json` i `extensions.json`, akcja `obserwowalnosc-bramka` (r12), testy kontraktowe `izolacja`, `kody-odpowiedzi`, `prywatnosc` (r13) | `bramka-raport.json` bez błędów; bramka czerwona blokuje scalenie |
-| 2. Scalenie do `main` | przepływ `wydanie.yml` na runnerze `nexus-wydania`: budowa artefaktu wersji `<RRRRMMDD>-<GGMMSS>-<commit 8 znaków>` z `manifest.json`, `MANIFEST.sha256`, SBOM; przesyłka do `/danaco/nexus/rejestr/przyjecia/nexus-ai/<run_id>/` | przyjęcie podpisuje manifest; zdarzenie `platform.release.accepted` |
+| 1. Gałąź kroku w `nexus-ai/kod` | bramka na serwerze (`repozytorium/wydania/budowa/bramka-kroku.sh`) → `nexus-wydania bramka --profil premium`: lint, typy, testy jednostkowe i kontraktowe (`nexus-platform/pakiety`: problem+json, `X-Request-Id`, 404 dla cudzego zasobu, 402 `wymagany-premium` dla konta `free`), gitleaks, osv-scanner, Trivy, semgrep, kontrola schematów `app.manifest.json` i `extensions.json`, akcja `obserwowalnosc-bramka` (r12), testy kontraktowe `izolacja`, `kody-odpowiedzi`, `prywatnosc` (r13) | `bramka-raport.json` bez błędów; bramka czerwona blokuje scalenie |
+| 2. Scalenie do `main` | scalenie lokalne do `main` w `nexus-ai/kod` po zielonej bramce wszystkich części aplikacji (`repozytorium/wydania/budowa/scal-krok.sh`, bez PR); budowa artefaktu całej aplikacji `nexus-ai` wersji `<RRRRMMDD>-<GGMMSS>-<commit 8 znaków>` z `manifest.json`, `MANIFEST.sha256`, SBOM; przesyłka `nexus-ai--<wersja>` do skrzynki przyjęć `/danaco/nexus/rejestr/przyjecia/` | przyjęcie podpisuje manifest; zdarzenie `platform.release.accepted` |
 | 3. Przedsionek składnika | `nexus-wydania przedsionek ai <wersja>` → `nexus-platform uslugi migruj` i `uslugi przelacz --srodowisko przedsionek` (`ai.przedsionek.danaco-nexus.pl`, porty 9385 / 9386), migracje rolą `nexus_ai_migrator`, test dymny `smoke.ready` (`GET /health/ready`) i logowanie kontem testowym (`smoke.login`, sondy `smoke.public_probes`), obserwacja co najmniej 30 min, E2E składnika z atrapami sąsiadów | `platform.release.staged` z wynikiem dymu; E2E zielone |
-| 4. Produkcja wewnętrzna | `nexus-wydania promuj` do kanału `wewnetrzna` rejestru (`/danaco/nexus/rejestr/skladniki/ai/wersje/<wersja>/pliki`), obserwacja po promocji | `platform.release.promoted`; potok otwiera PR zamka w `nexus-home` |
-| 5. Składnik budowy głównej | PR w `nexus-home` zmienia wpis `ai` w `components.lock.json`; `ekosystem.yml` weryfikuje zamek, kontrakty, `registry/apps.json` i `registry/extensions.json`; po scaleniu złożenie ekosystemu i przedsionek ekosystemu (`test.danaco-nexus.pl`, E2E przekrojowe), potem promocja publiczna | `platform.ecosystem.staged`, E2E przekrojowe zielone; `platform.ecosystem.promoted` |
+| 4. Produkcja wewnętrzna | `nexus-wydania promuj` do kanału `wewnetrzna` rejestru (`/danaco/nexus/rejestr/skladniki/ai/wersje/<wersja>/pliki`), obserwacja po promocji | `platform.release.promoted`; potok aktualizuje wpis aplikacji w zamku ekosystemu |
+| 5. Aplikacja w budowie głównej | potok zmienia wpis aplikacji `nexus-ai` w `components.lock.json` (zamek ekosystemu w `materialy/potok/wydania/ecosystem/`); `nexus-wydania ekosystem sprawdz` weryfikuje zamek, kontrakty, `registry/apps.json` i `registry/extensions.json`; potem złożenie ekosystemu i przedsionek ekosystemu (`test.danaco-nexus.pl`, E2E przekrojowe), potem promocja publiczna | `platform.ecosystem.staged`, E2E przekrojowe zielone; `platform.ecosystem.promoted` |
 | Cofnięcie | składnik: przełączenie dowiązania `aplikacja/srodowiska/<srod>/ai/biezaca` na poprzednią wersję z rejestru (`platform.component.rolled_back`); ekosystem: poprzednia wersja zamka (`platform.ecosystem.rolled_back`); migracje wyłącznie addytywne w obrębie jednego wydania | czas cofnięcia < 2 min, test dymny zielony po cofnięciu |
 
 Szczegóły artefaktów, testów E2E bramki i cofnięcia właściwe dla składnika podaje rozdział „Kroki wykonawcze” (podrozdziały o wydaniu).
@@ -154,7 +154,7 @@ Wartości z rejestru składników `nexus-platform/uslugi/skladniki.json` według
 
 | Element | Wartość |
 |---|---|
-| Repozytorium | `DanacoGroup/nexus-ai` (gałąź `main`, wydania przez PR) |
+| Repozytorium | `nexus-ai/kod` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją) |
 | Konta systemowe | `nexus-ai` (produkcja), `nexus-ai-test` (przedsionek ekosystemu), `nexus-ai-przedsionek` (przedsionek składnika) |
 | Baza PostgreSQL | `nexus_ai` (klaster produkcji 5433), role `nexus_ai_app` (DML) i `nexus_ai_migrator` (DDL, tylko jednostka `danaco-nexus-ai-migracje`); przedsionek ekosystemu `nexus_ai_test`, przedsionek składnika `nexus_ai_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_ai`, klucze `ai:*`; przedsionek ekosystemu `nexus_ai_test`, `test:ai:*`; przedsionek składnika `nexus_ai_przedsionek`, `przedsionek:ai:*` |

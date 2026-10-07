@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-agents.md` (para: `plan-wykonawczy-agents.md`) |
 | Składnik | `agents` — Nexus Agents, usługa Nexus Premium |
-| Repozytorium | `DanacoGroup/nexus-agents`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/agents` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 25` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | usługi Nexus Premium (warstwa 3): Agent Nexus, AI, Memory, Workspace, Builder, Studio, Video, Audio, Agents |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `agents`, 25 |
-| Repozytorium | `DanacoGroup/nexus-agents` (gałąź `main`, wydania przez PR) |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/agents` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-agents` (produkcja), `nexus-agents-test` (przedsionek ekosystemu), `nexus-agents-przedsionek` (przedsionek składnika) |
 | Baza PostgreSQL | `nexus_agents` (klaster produkcji 5433), role `nexus_agents_app` (DML), `nexus_agents_migrator` (DDL, tylko jednostka `danaco-nexus-agents-migracje`) i `nexus_agents_maintenance` (retencja, usuwanie, pseudonimizacja); przedsionek ekosystemu `nexus_agents_test`, przedsionek składnika `nexus_agents_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_agents`, klucze `agents:*`, strumień `nexus:events:agents`; przedsionek ekosystemu `nexus_agents_test`, `test:agents:*`; przedsionek składnika `nexus_agents_przedsionek`, `przedsionek:agents:*` |
@@ -356,7 +356,7 @@ Odpowiedź `GET /api/agents/v1/internal/resources/{resource_type}/{resource_id}/
 |---|---|---|
 | zatrzymanie (krok 2 procedury) | trasa `POST /api/agents/v1/internal/accounts/{sub}/stop-runs` wołana przez `nexus-identity`: najpierw flaga `agents:frozen:<sub>` w Valkey (scheduler i konsument wyzwalaczy pomijają konto, żeby wyścig z pętlą harmonogramu nie utworzył nowego uruchomienia), potem automatyzacje `status=disabled`, `pause_reason=account_deletion`; `browser_tasks` aktywne → `cancelled` z `task.stop`; kanały urządzeń zamknięte (4401); trwające przebiegi zatrzymuje `nexus-agent` własną trasą `stop-runs`; flaga usuwana po usunięciu danych | `tests/e2e/test_privacy.py::test_stop_before_delete_no_new_runs` — zdarzenie wyzwalające opublikowane po `stop-runs` nie tworzy `automation_runs`; `::test_stop_idempotent`; `::test_stop_409_when_device_does_not_ack` |
 | usunięcie (krok 4) | konsument `identity.account.deleted` (grupa `agents.events`; `subject`, `data.deletion_id`, `data.organization_ids`), idempotentny po `deletion_id` (`processed_events`); kolejność: `browser_task_steps` → `browser_tasks` → `automation_runs` → `automations` → `agent_versions` i `agent_definitions` (`scope=user`) → wiersze `event_outbox` konta; definicje `scope=org` zostają, `created_by` w definicjach i wersjach → `NULL`; zrzuty kroków w Cloud usuwa `cloud` (folder `Nexus/Agents/` należy do konta); wpis `account.purged` w `audit_log`, metryka `nexus_agents_account_purges_total`; potwierdzenie `POST /api/identity/v1/internal/deletions/{sub}/receipts/agents` z `{"deletion_id","result":"deleted"}` (także dla konta nieznanego) | `::test_delete_idempotent` (to samo zdarzenie dwa razy → jedno usunięcie i jedno potwierdzenie); `::test_delete_unknown_account_receipt`; po usunięciu 0 wierszy konta w tabelach schematu `agents` (poza `audit_log` z pseudonimem) |
-| błąd | zdarzenie nie jest potwierdzane w grupie i wraca do ponowienia; brak potwierdzenia w 24 h → `nexus-identity` publikuje zdarzenie ponownie | test kontraktowy `testy-kontraktowe/prywatnosc` (`r13.04`); E2E ekosystemu `nexus-home/e2e/usuniecie-konta.spec.ts` |
+| błąd | zdarzenie nie jest potwierdzane w grupie i wraca do ponowienia; brak potwierdzenia w 24 h → `nexus-identity` publikuje zdarzenie ponownie | test kontraktowy `testy-kontraktowe/prywatnosc` (`r13.04`); E2E ekosystemu `repozytorium/testy-e2e/usuniecie-konta.spec.ts` |
 | eksport | jedna funkcja `privacy/export.py` dla dwóch wejść: trasa użytkownika `GET /api/agents/v1/export` i część eksportu konta — konsument `identity.account.export_requested` (gdy `required_parts` zawiera `agents`) zapisuje ZIP `PUT /api/identity/v1/internal/exports/{id}/parts/agents` z nagłówkiem `Repr-Digest: sha-256=…` w terminie 72 h; pliki `README.txt`, `definitions.json` (definicje z wszystkimi wersjami), `automations.json`, `automation_runs.json` (90 dni), `browser_tasks.json` (90 dni, z krokami z ostatnich 30 dni bez wartości pól), `schema.json` | `::test_export_part_matches_schema`, `::test_export_has_no_field_values`, `::test_user_export_equals_part` |
 | rejestr odbiorców | wiersz `agents` w `deletion_consumers` `nexus-identity` (faza 1, `required=true`) i jeden z dwóch odbiorców `stop-runs` | wiersz sprawdzany przez E2E ekosystemu |
 | `audit_log` | tabela `agents.audit_log` w modelu `solutions/13-r13.md` rozdz. 8.2 (rozdz. 7 niżej), zapis w transakcji działania przez `nexus_security.audit`, przekazanie przez `audit_forwarder` | `tests/unit/test_audit.py::test_every_cataloged_action_writes_entry` |

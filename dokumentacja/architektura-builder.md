@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-builder.md` (para: `plan-wykonawczy-builder.md`) |
 | Składnik | `builder` — Nexus Builder, usługa Nexus Premium |
-| Repozytorium | `DanacoGroup/nexus-builder`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/builder` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 21` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | usługi Nexus Premium (warstwa 3): Agent Nexus, AI, Memory, Workspace, Builder, Studio, Video, Audio, Agents |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `builder`, 21 |
-| Repozytorium | `DanacoGroup/nexus-builder` (gałąź `main`, wydania przez PR) |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/builder` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-builder` (produkcja), `nexus-builder-test` (przedsionek ekosystemu), `nexus-builder-przedsionek` (przedsionek składnika) |
 | Baza PostgreSQL | `nexus_builder` (klaster produkcji 5433), role `nexus_builder_app` (DML) i `nexus_builder_migrator` (DDL, tylko jednostka `danaco-nexus-builder-migracje`); przedsionek ekosystemu `nexus_builder_test`, przedsionek składnika `nexus_builder_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_builder`, klucze `builder:*`, strumień `nexus:events:builder`; przedsionek ekosystemu `nexus_builder_test`, `test:builder:*`; przedsionek składnika `nexus_builder_przedsionek`, `przedsionek:builder:*` |
@@ -198,7 +198,7 @@ Procesy:
 ## 4. Narzędzia agenta site_* i kit_www — miejsce docelowe
 
 
-Mechanizm zgodny z `architektura-agent-nexus.md` rozdz. 6: Builder jest **właścicielem kodu** narzędzi i wydaje pakiet Pythona `nexus_builder_agent_tools` (katalog `apps/api/nexus_builder/agent_tools/`, punkt wejścia `nexus_agent.tools` — `architektura-agent-nexus.md` rozdz. 2, D28; nazwa `nexus.agent_tools` z wydania 1 wycofana); **miejscem wykonania** jest zawsze serwer narzędzi `nexus-agent` w kontekście przebiegu (piaskownica, kredyty, `run_id`, `owner_id` obowiązkowy). Narzędzie woła API Builder tokenem delegowanym przebiegu z zakresem `nexus.builder`. Wersja pakietu jest przypięta w budowie głównej `nexus-home` (plik `nexus-home/components.lock.json`). Nazwy narzędzi zostają (model ich używa, tryb `strona.md` je wymienia; stały prefiks pamięci podręcznej promptu wg `architektura-agent-nexus.md`).
+Mechanizm zgodny z `architektura-agent-nexus.md` rozdz. 6: Builder jest **właścicielem kodu** narzędzi i wydaje pakiet Pythona `nexus_builder_agent_tools` (katalog `apps/api/nexus_builder/agent_tools/`, punkt wejścia `nexus_agent.tools` — `architektura-agent-nexus.md` rozdz. 2, D28; nazwa `nexus.agent_tools` z wydania 1 wycofana); **miejscem wykonania** jest zawsze serwer narzędzi `nexus-agent` w kontekście przebiegu (piaskownica, kredyty, `run_id`, `owner_id` obowiązkowy). Narzędzie woła API Builder tokenem delegowanym przebiegu z zakresem `nexus.builder`. Wersja pakietu jest przypięta w budowie głównej (plik `components.lock.json` (zamek ekosystemu w `materialy/potok/wydania/ecosystem/`)). Nazwy narzędzi zostają (model ich używa, tryb `strona.md` je wymienia; stały prefiks pamięci podręcznej promptu wg `architektura-agent-nexus.md`).
 
 | Narzędzie (dziś) | Plik źródłowy | Zachowanie dziś | Miejsce docelowe | Wywołuje w Builder | Zmiana |
 |---|---|---|---|---|---|

@@ -26,7 +26,7 @@
 12. Warstwa Premium z Agentem Nexus
 13. Klienci natywni
 14. Bezpieczeństwo i RODO
-15. Układ repozytoriów i budowy (`nexus-home` jako repozytorium główne)
+15. Układ repozytoriów i budowy
 16. Co przechodzi z obecnych projektów, co wygasa
 17. Decyzje architektoniczne (ADR)
 18. Kontrola zgodności dokumentacji i kodu
@@ -47,7 +47,7 @@
 | Nazwa | Znaczenie w architekturze |
 |---|---|
 | **Nexus** | marka i środowisko cyfrowe użytkownika; nie aplikacja, nie AI, nie poczta, nie chmura |
-| **Nexus Home** | konto użytkownika i fundament ekosystemu; aplikacja konta i repozytorium główne `nexus-home`, które buduje cały ekosystem |
+| **Nexus Home** | konto użytkownika i fundament ekosystemu; aplikacja `nexus-home` (strona, konta, plany i płatności, panel konta) |
 | **aplikacja usługowa (Free)** | Mail, One, Cloud, Photos, Calendar (z notatkami), Contacts, Password, Wallet, Chat, Search — dostępne po założeniu konta, bez AI |
 | **Nexus Premium** | plan płatny; odblokowuje 9 usług: Agent Nexus, AI, Memory, Workspace, Builder, Studio, Video, Audio, Agents |
 | **Agent Nexus** | jeden asystent, jedna pamięć, jeden kontekst, jedna historia — warstwa Premium nad aplikacjami Free |
@@ -59,7 +59,7 @@
 |---|---|---|
 | przedsionek składnika (repozytorium) | środowisko podglądu jednego repozytorium po bramce jakości, host `<id>.przedsionek.danaco-nexus.pl` | `przedsionek` |
 | produkcja wewnętrzna | kanał `wewnetrzna` w rejestrze artefaktów `/danaco/nexus/rejestr/skladniki/<id>/`; gotowy składnik czeka na budowę główną | (kanał, nie środowisko uruchomieniowe) |
-| budowa główna | budowa `nexus-home` z wersji przypiętych w `components.lock.json` | — |
+| budowa główna | złożenie ekosystemu z wersji aplikacji przypiętych w zamek ekosystemu `components.lock.json` w `materialy/potok/wydania/ecosystem/` | — |
 | przedsionek ekosystemu | cały ekosystem z wersji zamka, `test.danaco-nexus.pl` | `test` |
 | produkcja końcowa publiczna | cały ekosystem, platforma i witryna pod `danaco-nexus.pl` | `produkcja` |
 
@@ -112,7 +112,7 @@ Każdy plik dokumentacji stosuje dokładnie te wersje. Inny wariant w dowolnym p
 | 22 | Działa i wygląda — warunek ukończenia każdego kroku z interfejsem | **polecenie właściciela 04.10.2026:** krok z interfejsem jest ukończony dopiero, gdy ekrany realnie działają i wyglądają jak wzorzec: (1) każda aplikacja ma wzorce kluczowych ekranów (`design.24`, katalog `screens/` w repozytorium aplikacji: plik `screens.json` z listą ekranów, danymi przykładowymi i stanami); (2) kontrola 33 bramki (`architektura-platforma.md` rozdz. 2.5.1) przechodzi przez ekrany w prawdziwej przeglądarce na podglądzie PR i porównuje zrzuty ze wzorcem; (3) PR kroku zawiera zrzuty ekranów (telefon 360 px i komputer 1280 px, motyw jasny i ciemny); (4) przy każdym kamieniu milowym orkiestrator publikuje pokaz dla właściciela: stronę ze zrzutami i odnośnikiem do `beta.danaco-nexus.pl` (`plan-wykonawczy-nexus.md` rozdz. 4.7) | wszystkie składniki z interfejsem | brak |
 | 23 | Układ projektu i katalogów | **decyzje właściciela 05.10.2026:** (1) wszystko, co dotyczy projektu, leży w `/danaco-projects/danaco-nexus-2.0`; (2) obszary z kodem: `products/apps/` (12 aplikacji: `nexus-home-app`, `nexus-mail`, `nexus-one`, `nexus-cloud`, `nexus-photos`, `nexus-calendar`, `nexus-contacts`, `nexus-password`, `nexus-wallet`, `nexus-chat`, `nexus-search`, `nexus-ai`), `products/native/` (`nexus-mobile`, `nexus-desktop`), `products/sites/` (`nexus-website`), `platform/` (`nexus-identity`, `nexus-billing`, `nexus-platform`), `design/` (`nexus-design`, `nexus-brand`), `content/` (`nexus-content`), `marketing/` (`nexus-marketing`), `delivery/` (`nexus-environments`), `quality/` (`nexus-quality`), `operations/` (`nexus-operations`), `models/` (`nexus-models`), `documentation/` (`nexus-docs`); w nich wyłącznie repozytoria; (3) obszary działające poza git (to, co służy budowie i wypychaniu na produkcję): `environments/{production,test,staging,previews}/<aplikacja>/{app,config,data}`, `releases/{apps,ecosystem,channels}`, `registries/{npm,python,models}`, `pipeline/{runs,locks,reports}`, `build/{state,logs,worktrees}`; poza projektem są wyłącznie programy wspólne serwera (Caddy, programy baz danych, kosz, Claude Code, środowiska uruchomieniowe) w `/danaco-services` — aplikacje wydane na produkcję i przedsionek oraz dane ich baz leżą w projekcie, w `environments/<etap>/<aplikacja>/{app,config,data}`, konfiguracja w `/etc` i dzienniki w `/danaco-services/logs/nexus-home/{production,test,staging,previews,pipeline}/`; (4) **Nexus AI to jedna aplikacja z modułami** w repozytorium `nexus-ai` (`packages/<moduł>/`): `chat`, `agent` (dawny składnik `agent-nexus`, repozytorium `nexus-agent`), `memory`, `agents`, `workspace`, `builder`, `studio`, `video`, `audio`; kroki planów tych składników wykonuje się w `nexus-ai` w module o tej nazwie; (5) ścieżki z wcześniejszych rozdziałów (`/danaco/nexus/rejestr/…`, `/danaco/nexus/aplikacja/srodowiska/…`, `/danaco/nexus/wykonanie/…`, `apps/<id>`) czyta się według punktów 2–3: rejestr → `releases/` i `registries/`, środowiska → `environments/`, wykonanie → `build/` | wszystkie składniki | brak |
 | 24 | Adres środowiska testerów | **decyzja wykonawcy 05.10.2026 (zgodna z rozstrzygnięciem 21):** `test.danaco-nexus.pl`, `mail.danaco-nexus.pl`, `cloud.danaco-nexus.pl`, `app.danaco-nexus.pl`, `api.danaco-nexus.pl` i `danaco-nexus.pl` należą do obecnego systemu i zostają bez zmian; środowisko testerów Nexus 2.0 (dawne `test` w dokumentach) działa pod `beta.danaco-nexus.pl`, a aplikacje pod `<id>.beta.danaco-nexus.pl` (hasło podglądu jak w rozdz. 15.7); przedsionki składników pod `<id>.staging.danaco-nexus.pl`, podglądy PR pod `pr-<n>.<id>.staging.danaco-nexus.pl`; adresy produkcji Nexus 2.0 przejmuje etap przełączenia | wszystkie składniki, `platforma.W08`, `W11`, `W20`, DNS | żadnego wpisu Caddy ani DNS istniejących hostów nie zmienia się |
-| 25 | Zasoby systemowe Nexus 2.0 (uzgodnione z planem przeprowadzki katalogów, 05.10.2026) | (1) każda ścieżka w jednostkach systemd, plikach Caddy i konfiguracji klastrów wskazuje `/danaco-projects/…` albo `/danaco-services/…`, nigdy `/danaco/…`; wyjątek: programy wspólne dostępne dziś tylko pod starą ścieżką (np. `/danaco/uslugi/postgresql`) — takie odwołanie zapisuje się z plikiem i wierszem; (2) klaster PostgreSQL przedsionków: dane w `/danaco-projects/danaco-nexus-2.0/<element>/przedsionek/dane` (miejsce danych produkcji czeka na decyzję właściciela); (3) każda jednostka ma `RequiresMountsFor=` z punktem montowania, z którego korzysta (`/danaco-projects` lub `/danaco-services`); (4) każdy utworzony zasób (konto, jednostka, port, ścieżki, pliki w `/etc`, odwołania do `/danaco/…`) agent dopisuje wierszem do `/danaco-projects/danaco-nexus-2.0/materialy/budowa/logs/system-resources.md` | kroki tworzące zasoby systemowe (`platforma.E*`, `W*`, wydania składników) | brak |
+| 25 | Zasoby systemowe Nexus 2.0 (uzgodnione z planem przeprowadzki katalogów, 05.10.2026) | (1) każda ścieżka w jednostkach systemd, plikach Caddy i konfiguracji klastrów wskazuje `/danaco-projects/…` albo `/danaco-services/…`, nigdy `/danaco/…`; wyjątek: programy wspólne dostępne dziś tylko pod starą ścieżką (np. `/danaco/uslugi/postgresql`) — takie odwołanie zapisuje się z plikiem i wierszem; (2) klaster PostgreSQL przedsionków: dane w `/danaco-projects/danaco-nexus-2.0/nexus-home/przedsionek/dane/postgres` (klaster wspólny wszystkich aplikacji) (miejsce danych produkcji czeka na decyzję właściciela); (3) każda jednostka ma `RequiresMountsFor=` z punktem montowania, z którego korzysta (`/danaco-projects` lub `/danaco-services`); (4) każdy utworzony zasób (konto, jednostka, port, ścieżki, pliki w `/etc`, odwołania do `/danaco/…`) agent dopisuje wierszem do `/danaco-projects/danaco-nexus-2.0/materialy/budowa/logs/system-resources.md` | kroki tworzące zasoby systemowe (`platforma.E*`, `W*`, wydania składników) | brak |
 | 26 | Nazwy w kodzie i układ wnętrza repozytoriów (05.10.2026, standard katalogów) | (1) w każdym repozytorium na najwyższym poziomie wyłącznie katalogi z zał. A.13 (`apps`, `packages`, `openapi`, `contracts`, `migrations`, `extensions`, `config`, `tests`, `tools`, `deploy`, `docs`); katalogi opisane w architekturach składników po polsku (np. w `nexus-platform`: `uslugi/`, `serwer/`, `potok/`, `panel/`, `szablon-repozytorium/`, `pakiety/`, `obserwowalnosc/`) stają się programami w `apps/<nazwa>` albo bibliotekami w `packages/<nazwa>`; (2) nazwy w kodzie (katalogi, pliki, pakiety, moduły, polecenia CLI, jednostki, konta, tabele, kolumny, zmienne) są angielskie według słownika `glossary-names.md` (wiążący); polska nazwa z dokumentacji, której brak w słowniku, dostaje angielski termin branżowy, a wykonawca zapisuje parę „polska → angielska” w `/danaco-projects/danaco-nexus-2.0/materialy/budowa/logs/naming-proposals.md`; (3) teksty dla ludzi (interfejs, dokumentacja, komunikaty, opisy PR) po polsku; (4) kod z polskimi nazwami w kodzie, który już powstał, przemianowuje się w następnym kroku danego repozytorium; (5) miejsca ujednolicone: E2E przekrojowe (w dokumentach `nexus-home/e2e/`) → repozytorium `quality/nexus-quality` (`tests/e2e/`); katalog `observability/` w repozytoriach → `config/observability/`; `screens/` i wzorce ekranów (rozstrzygnięcie 22) → `tests/visual/screens/` (`screens.json` i zrzuty wzorcowe); wynik budowy `registry/` i `obserwacja.toml` → `releases/ecosystem/<wersja>/`; skrót hasła podglądu jeden plik `/etc/danaco/caddy/staging-password` (oba warianty z dokumentów); zapis sesji CLI Memory (`/danaco/dane/nexus-memory/cli-store`) → `environments/<środowisko>/nexus-ai/data/cli-store/` | wszystkie repozytoria | brak |
 | 27 | Dostęp do modeli Claude | **decyzja właściciela 06.10.2026:** Nexus 2.0 korzysta z modeli Claude wyłącznie przez Claude Agent SDK rozliczany kluczem API Anthropic. Zakazane: Claude Code CLI jako silnik produktu, rotacja kont, konta subskrypcyjne i logowanie OAuth do Claude. Klucz API to sekret usługi (manifest sekretów, `/etc/danaco/nexus-home/<środowisko>/<składnik>/secrets/`, 0600), nigdy w kodzie ani dziennikach; obowiązkowy limit wydatków (globalny i na aplikację) i liczenie zużycia (tokeny, koszt) na użytkownika i aplikację w bazie składnika, dostępne dla rozliczeń (`nexus-billing`). **Zasada rozliczeń (decyzja właściciela 06.10.2026):** jedno konto API Anthropic Danaco i jeden klucz dla wszystkich użytkowników; każde wywołanie API — także wewnętrzne wywołania Agent SDK i podagenci — jest przypisane do użytkownika, który uruchomił czynność, i zapisane w jego rozliczeniu. Użytkownik płaci za te same pozycje, które Anthropic nalicza Danaco (tokeny wejścia z promptem systemowym, historią, plikami i wynikami narzędzi; tokeny wyjścia z myśleniem; zapis i odczyt pamięci podręcznej; narzędzia po stronie Anthropic), według cennika modelu użytego w wywołaniu: koszt = pola `usage` odpowiedzi API × mnożnik marży z konfiguracji (nie stała w kodzie), także dla wywołań przerwanych, zakończonych błędem i odrzuconych. Przed każdym wywołaniem liczy się tokeny wejścia (`count_tokens`) i sprawdza saldo; brak pokrycia wejścia i minimalnej odpowiedzi = wywołanie nie jest wysyłane, a czynność kończy się komunikatem o braku kredytów; w pozostałych przypadkach `max_tokens` ogranicza saldo. Saldo nie schodzi poniżej zera, nie ma stanu „nieopłacone”, Danaco nie dopłaca za użytkownika (`architektura-platnosci.md` rozdz. 4.7). Zapisy dokumentów zakładające CLI czyta się jako Agent SDK z tym samym zakresem funkcji | `nexus-ai` (moduły agent, builder, workspace, studio i pozostałe korzystające z modeli), `nexus-billing`, `platforma` (sekrety) | wszystkie kroki z Claude Code CLI wykonuje się na Agent SDK |
 | 28 | Układ projektu i repozytoriów Nexus 2.0 | **decyzja właściciela 06.10.2026 (zastępuje układ z rozstrzygnięcia 23 pkt 1–3):** układ jak w Nexus 1.0. (1) `/danaco-projects/danaco-nexus-2.0` nie jest repozytorium; elementy: `nexus-home` (strona, konta, plany i płatności, panel konta), `nexus-ai`, `nexus-mail`, `nexus-one`, `nexus-chat`, `nexus-cloud`, `nexus-calendar`, `nexus-contacts`, `nexus-photos`, `nexus-search`, `nexus-password`, `nexus-wallet`, `nexus-desktop`, `nexus-mobile`, `nexus-design`, `nexus-brand`; każdy ma `kod/` (repozytorium wewnętrzne, bez zdalnego), `wersje/`, `przedsionek/` i `produkcja/` (`aplikacja` → `../wersje/<wersja>`, `konfiguracja/`, `dane/`) oraz `przywracanie/` (punkty `1`…`20` i `bazowy`, dowiązania na `../wersje/`); `nexus-home/kod/` ma `strona/` (dawne `nexus-website`), `konta/` (`nexus-identity`), `plany-i-platnosci/` (`nexus-billing`), `panel-konta/` (`nexus-home-app`). (2) `repozytorium/` to jedyne repozytorium GitHub `DanacoGroup/danaco-nexus-2.0`: elementy przez git subtree z `<element>/kod` po każdym scaleniu, `platforma/` (serwer, usługi, Caddy, jednostki, kontrole — z `nexus-platform`), `umowy/` (kontrakty i pakiety kontraktowe), `testy-e2e/`, `dokumentacja/`, `wydania/` (potok wydań `nexus-releases`, szablon repozytorium, skrypty budowy). (3) `materialy/` poza gitem: marketing, treści, modele, Chromium, budowa, potok. (4) Dawne repozytoria `DanacoGroup/nexus-<id>` są zarchiwizowane; tam, gdzie dokumentacja mówi o „repozytorium `nexus-<id>`”, chodzi o `kod/` elementu albo katalog w `repozytorium/`; pole `repository` w `nexus-release.toml` i rejestrze zostaje identyfikatorem składnika. (5) Dzienniki: `/danaco-services/logs/danaco-nexus-2.0/<element>/<etap>/`. (6) W czasie budowy Nexus 2.0 nie zmienia DNS, Caddy ani certyfikatów domen `danaco-nexus.pl` i `nexus.mail.pl`; przedsionki i podgląd 2.0 tylko lokalnie (porty, tunel), chyba że właściciel wskaże osobny adres | wszystkie składniki | brak |
@@ -143,7 +143,7 @@ Użytkownik nie wybiera produktu, tylko zakłada konto. Odpowiedź na pytanie �
 
 ```
 NEXUS
-├── Nexus Home ............................ nexus-home (repozytorium główne), nexus-identity
+├── Nexus Home ............................ nexus-home (strona, konta, plany i płatności, panel konta)
 ├── Mail ......... nexus-mail       ├── Contacts ... nexus-contacts
 ├── One .......... nexus-one        ├── Password ... nexus-password
 ├── Cloud ........ nexus-cloud      ├── Wallet ..... nexus-wallet
@@ -181,7 +181,7 @@ Strzałka `A --> B` = „A korzysta z B”. Macierz zależności każdego skład
 ```mermaid
 flowchart TB
   subgraph W1["Warstwa 1: Nexus Home i tożsamość"]
-    home["Nexus Home · nexus-home<br/>(repozytorium główne)"]
+    home["Nexus Home · nexus-home"]
     identity["dostawca OIDC · nexus-identity"]
   end
   subgraph W2["Warstwa 2: aplikacje Free (bez AI)"]
@@ -266,11 +266,11 @@ flowchart TB
 
 ### 3.1 Rola
 
-Nexus Home (`architektura-home.md`) jest jednocześnie aplikacją konta i repozytorium głównym:
+Nexus Home (`architektura-home.md`) jest aplikacją konta całego ekosystemu:
 
 | Odpowiedzialność | Realizacja |
 |---|---|
-| Wejście do ekosystemu | ekran `/zaloguj*` (`nexus-home/nexus-home-app/apps/home-login`) podawany na hoście wystawcy `danaco-nexus.pl`, wywołuje API interakcji `/api/identity/v1/*`; rejestracja `prompt=create` → `/zaloguj/rejestracja?interakcja=<id>`; z witryny `GET {home}/api/home/v1/auth/login?screen=register&plan=&tier=&app=&source=&return_to=` |
+| Wejście do ekosystemu | ekran `/zaloguj*` (`nexus-home/kod/panel-konta/apps/home-login`) podawany na hoście wystawcy `danaco-nexus.pl`, wywołuje API interakcji `/api/identity/v1/*`; rejestracja `prompt=create` → `/zaloguj/rejestracja?interakcja=<id>`; z witryny `GET {home}/api/home/v1/auth/login?screen=register&plan=&tier=&app=&source=&return_to=` |
 | Konto | profil (firma, awatar; nazwa w `nexus-identity`), bezpieczeństwo (hasło, TOTP, passkeys, konta zewnętrzne — pośrednik do `nexus-identity`), urządzenia i sesje, eksport, usunięcie konta |
 | Ustawienia wspólne | `shared_preferences` (język, motyw `system`/`light`/`dark`, strefa czasowa, aplikacja startowa, format daty, początek tygodnia, powiadomienia); zdarzenie `home.preferences.changed`; jedyne źródło `locale` i `zoneinfo` w tokenach |
 | Ustawienia aplikacji | `app_settings` per (`sub`, `app_id`) ze schematami `contracts/ustawienia-aplikacji/<id>.json` rejestrowanymi przez potok (`PUT /api/home/v1/internal/apps/{app_id}/settings-schema`); także ustawienia usług Premium (np. `app_settings[ai].voice`) |
@@ -278,9 +278,9 @@ Nexus Home (`architektura-home.md`) jest jednocześnie aplikacją konta i repozy
 | Plan i płatności | ekran „Plan i płatności” nad API `nexus-billing` (zakup i zmiana planu, portal Stripe, faktury, zakres pracy); Nexus Wallet jest tylko widokiem i kieruje operacje zapisu tutaj |
 | Kontekst powłoki | `GET /api/home/v1/internal/accounts/{sub}/shell-context` dla BFF wszystkich aplikacji; każda aplikacja podaje go przeglądarce pod `GET /api/<id>/v1/shell/context` na własnym pochodzeniu |
 | Powiadomienia | moduł `notifier` (r07) w bloku portów `home` (9202/9203), procesy `@1`, `@2` z dzierżawą; źródła: zdarzenia aplikacji + podgląd `GET /api/<id>/v1/internal/notification-previews/{id}` |
-| Budowa główna | `components.lock.json`, złożenie `registry/apps.json` i `registry/extensions.json`, E2E przekrojowe `nexus-home/e2e/`, przepływ `.github/workflows/ekosystem.yml` (część `platforma` W 2.7) |
+| Budowa główna | odbiorca: zamek ekosystemu `components.lock.json` w `materialy/potok/wydania/ecosystem/` (wymienia aplikacje), złożenie `registry/apps.json` i `registry/extensions.json`, E2E przekrojowe w `repozytorium/testy-e2e`; wykonuje potok wydań na serwerze (część `platforma` W 2.7) |
 
-### 3.2 Moduły repozytorium
+### 3.2 Moduły repozytorium (`nexus-home/kod/panel-konta`)
 
 | Katalog | Zawartość |
 |---|---|
@@ -290,14 +290,13 @@ Nexus Home (`architektura-home.md`) jest jednocześnie aplikacją konta i repozy
 | `packages/preferences-client` | `@nexus/preferences-client` dla wszystkich aplikacji web (cache, kolejka offline, motyw) |
 | `packages/native-bridge` | `@nexus/native` — most powłok natywnych (zależnie od decyzji r09, rozdz. 13) |
 | `openapi/`, `contracts/` | `openapi/openapi.json`; `contracts/zdarzenia/` (schematy `home.*`), `contracts/ustawienia-aplikacji/`, `contracts/przekierowania/konto.json` (mapa adresów konta dla 301) |
-| `nexus-<id>/` (26 katalogów) i `nexus-home-app/` | aplikacje: podmoduły git repozytoriów ekosystemu o tych samych nazwach, a w `nexus-home-app/` własny kod Nexus Home (rozdz. 15.1) |
-| korzeń (budowa główna) | `components.lock.json`, `registry/` (wynik budowy), `e2e/` przekrojowe, `obserwacja.toml`, `.github/workflows/ekosystem.yml`, `package.json`, `turbo.json`, `pnpm-workspace.yaml` |
+| korzeń | `package.json`, `turbo.json`, `pnpm-workspace.yaml`; pozostałe części aplikacji `nexus-home` są w `nexus-home/kod/strona`, `konta`, `plany-i-platnosci` (rozdz. 15.1) |
 
 Model danych (`nexus_home`): `account_profile`, `shared_preferences`, `app_settings`, `app_settings_schema`, `app_tile_layout`, `app_maintenance`, `onboarding_state`, `onboarding_step`, `account_notice`, `export_part`, `share_item`, `idempotency_record`, `event_outbox`, `processed_events`. Nexus Home nie przechowuje pól tożsamości, haseł, sesji dostawcy, planu ani faktur.
 
 ### 3.3 Co odróżnia Nexus Home od pozostałych aplikacji
 
-1. Jest jedynym składnikiem, który zna wszystkie inne: rejestr aplikacji i zamek wersji.
+1. Jest jedynym składnikiem, który zna wszystkie inne: rejestr aplikacji.
 2. Jest jedyną aplikacją, którą każde konto ma zawsze (także konto próbne i niepotwierdzone — z ograniczeniami z rozdz. 6.3).
 3. Jest punktem wejścia procedur RODO dla klienta (eksport, usunięcie), ale właścicielem procedur jest `nexus-identity` (rozdz. 9.4).
 4. W Free nie zawiera ani jednego wywołania warstwy 3; karta agenta i element `shell.bar.agent` nie tworzą węzła DOM bez `plan=premium`.
@@ -681,7 +680,7 @@ Miejsca zadeklarowane przez aplikacje (lista wiążąca w plikach aplikacji Free
 | Python | `.python-version` = `3.12`, `requires-python = "==3.12.*"`, interpreter 3.12.14 (`nexus-platform/wersje-narzedzi.toml`) |
 | Node / pnpm / uv | 26.8.2 / 12.4.2 / 0.12.13 |
 | PostgreSQL / Stalwart | 18 / 0.16.24 |
-| Pakiety wspólne | npm `@nexus/*` (Verdaccio 127.0.0.1:4873), Python `nexus-*` (PEP 503 127.0.0.1:4874); wyłącznie z `main` po PR (zał. A.11) |
+| Pakiety wspólne | npm `@nexus/*` (Verdaccio 127.0.0.1:4873), Python `nexus-*` (PEP 503 127.0.0.1:4874); wyłącznie z `main` po zielonej bramce (zał. A.11) |
 | Pakiety kontraktowe | `@nexus/api-contracts` / `nexus-api-contracts`, `@nexus/identity-client` / `nexus-identity-client`, `@nexus/entitlements` / `nexus-entitlements`, `@nexus/billing-client` / `nexus-billing-client`, `@nexus/app-contract` / `nexus-app-contract` (kontrakt aplikacji Free: `delete_user_data`, `export_user_data`), `@nexus/events` / `events-python` (szyna r04), `@nexus/design-*`, `@nexus/preferences-client`, `@nexus/jmap-client`, `@nexus/sse-client`, `@nexus/agent-conversation`, `@nexus/agent-embed`, `nexus-media-core` |
 
 ---
@@ -780,7 +779,7 @@ Rekomendacja r09 (`architektura-ai.md` rozdz. r09): jeden kod interfejsu web (Re
 |---|---|---|
 | Internet → ekosystem | jedno wejście (Caddy, Stalwart), usługi tylko na `127.0.0.1`, nagłówki CSP/HSTS z szablonu, `404` na trasy wewnętrzne i `/health/*` | test renderu Caddy; `doctor` „port bez właściciela” |
 | Przeglądarka → aplikacja | BFF z ciasteczkiem `__Host-`, tokeny tylko po stronie serwera, CSRF `X-Nexus-Request` + `Origin`, osobne pochodzenia aplikacji (wariant poddomen); moduły usług Premium wołają `nexus-agent` przez pośrednika BFF swojego pochodzenia (`/api/<id>/v1/agent/*`), a punkty rozszerzeń w aplikacjach Free — BFF Agenta z CORS z poświadczeniami dla pochodzeń z `registry/apps.json` (zał. A.8) | test kontraktowy; E2E „żadne żądanie przeglądarki nie ma nagłówka `Authorization`” |
-| Konto → konto | `404` dla cudzych zasobów, `sub`/`owner_id` obowiązkowy w warstwie danych | test izolacji `nexus-home/e2e/izolacja` |
+| Konto → konto | `404` dla cudzych zasobów, `sub`/`owner_id` obowiązkowy w warstwie danych | test izolacji E2E przekrojowych w `repozytorium/testy-e2e` |
 | Usługa → usługa | `client_credentials` z `private_key_jwt`, `x-nexus-clients` na trasie, bez sekretów współdzielonych (zastępuje HMAC i `X-Nexus-Sekret`) | biblioteka `nexus-api-contracts`, test trasy bez listy klientów |
 | Free → Premium | rozdz. 4 | E2E „konto Free → 0 żądań do warstwy 3” |
 | Premium → dane Free | wymiana tokenu po zgodzie, dziennik dostępu z `act.sub`, treść jako dane (ochrona przed wstrzyknięciem poleceń), działania nieodwracalne tylko po zatwierdzeniu | korpus ≥ 50 prób wstrzyknięcia w CI |
@@ -811,30 +810,28 @@ Rekomendacja r09 (`architektura-ai.md` rozdz. r09): jeden kod interfejsu web (Re
 
 ### 15.1 Repozytoria
 
-25 repozytoriów w `DanacoGroup` (rozdz. 2.3): 6 fundamentu (`nexus-home`, `nexus-identity`, `nexus-platform`, `nexus-billing`, `nexus-design`, `nexus-website`), 10 aplikacji Free, 9 usług Premium. Profil bramki `free` mają repozytoria z `layer ≠ premium` (16); `layer = "premium"` — 9 repozytoriów usług Premium. Stan dziś: istnieje tylko `nexus-one` (prywatne) i `danaco-nexus-witryna` (zmiana nazwy na `nexus-website`); pozostałe powstają z szablonu `nexus-platform/szablon-repozytorium/`. Wydzielenie kodu z `danaco-nexus` z historią (`git filter-repo`). Konto GitHub (decyzja właściciela 04.10.2026, D1): obecne konto `DanacoGroup` na obecnym planie właściciela, bez organizacji i planu Team. Regułę „`main` tylko przez PR i zielone CI” egzekwuje serwer przy przyjęciu artefaktu (rozdz. 15.2); ochrona gałęzi na GitHubie jest drugą warstwą tylko wtedy, gdy plan konta ją daje. Runnery rejestruje się osobno w każdym repozytorium.
-
-**Repozytoria lokalne i repozytorium zbiorcze (decyzja właściciela 04.10.2026).** Każdy składnik ma własne repozytorium git ze zdalnym `DanacoGroup/<repozytorium>` na GitHubie; kopią roboczą na serwerze jest podmoduł w repozytorium głównym `/danaco-projects/danaco-nexus-2.0` (decyzja właściciela 04.10.2026, nowy układ katalogów); układ katalogów każdego repozytorium — zał. A.13 (model Vercel/Turborepo). Całość ekosystemu jest też jednym repozytorium git w tym samym układzie: `nexus-home` zawiera pozostałe repozytoria jako podmoduły git, każde w osobnym katalogu na najwyższym poziomie drzewa nazwanym tak jak repozytorium (decyzja właściciela 04.10.2026): `nexus-identity/`, `nexus-platform/`, `nexus-billing/`, `nexus-design/`, `nexus-website/`, `nexus-mail/`, `nexus-one/`, `nexus-cloud/`, `nexus-photos/`, `nexus-calendar/`, `nexus-contacts/`, `nexus-password/`, `nexus-wallet/`, `nexus-chat/`, `nexus-search/`, `nexus-agent/`, `nexus-ai/`, `nexus-memory/`, `nexus-workspace/`, `nexus-agents/`, `nexus-builder/`, `nexus-studio/`, `nexus-video/`, `nexus-audio/`, `nexus-mobile/`, `nexus-desktop/`; własny kod aplikacji Nexus Home leży w katalogu `nexus-home-app/` tego repozytorium (`apps/home-web`, `apps/home-login`, `apps/home-api`, `packages/*`). Obszar roboczy `pnpm-workspace.yaml` i `turbo.json` w `nexus-home` obejmuje tylko własny kod Nexus Home; podmoduły budują się we własnych repozytoriach. Każdy podmoduł wskazuje dokładnie commit przypięty w `components.lock.json`. PR aktualizacji zamka (`aktualizacja/<id>`) zmienia w jednym commicie wpis zamka i wskaźnik podmodułu; `nexus-wydania ekosystem sprawdz` odrzuca rozjazd (commit podmodułu różny od pola `commit` w zamku). `git clone --recurse-submodules` repozytorium `nexus-home` daje pełny kod ekosystemu w danej wersji ekosystemu. Budowa główna składa ekosystem z niezmiennych artefaktów rejestru, nie z podmodułów — podmoduły dają jeden widok całości i wspólną historię wersji.
+**Repozytoria (rozstrzygnięcia 28 i 29).** Jedynym repozytorium GitHub jest `DanacoGroup/danaco-nexus-2.0` (katalog `/danaco-projects/danaco-nexus-2.0/repozytorium/`); GitHub służy wyłącznie jako zdalne repozytorium, bez przepływów GitHub Actions i runnerów GitHuba. Dawne repozytoria `DanacoGroup/nexus-<id>` są zarchiwizowane. Każda z 16 aplikacji (`nexus-home`, `nexus-ai`, `nexus-mail`, `nexus-one`, `nexus-chat`, `nexus-cloud`, `nexus-calendar`, `nexus-contacts`, `nexus-photos`, `nexus-search`, `nexus-password`, `nexus-wallet`, `nexus-desktop`, `nexus-mobile`, `nexus-design`, `nexus-brand`) ma repozytorium wewnętrzne `nexus-<aplikacja>/kod` bez zdalnego; układ katalogów każdego repozytorium — zał. A.13 (model Vercel/Turborepo). Dawne osobne repozytoria składników są częściami albo modułami aplikacji: `nexus-home/kod/strona` (dawne `nexus-website`), `nexus-home/kod/konta` (`nexus-identity`), `nexus-home/kod/plany-i-platnosci` (`nexus-billing`), `nexus-home/kod/panel-konta` (`nexus-home-app`); `nexus-ai/kod/packages/<moduł>` (`agent`, `memory`, `agents`, `workspace`, `builder`, `studio`, `video`, `audio`). Kroki planu scala się do `main` repozytorium wewnętrznego lokalnie, po zielonej bramce na serwerze (`repozytorium/wydania/budowa/bramka-kroku.sh`, `scal-krok.sh`), bez PR i bez GitHuba; stan `main` aplikacji przechodzi do `repozytorium/<element>/` przez git subtree (`repozytorium/wydania/budowa/wyslij-element.sh`). W `repozytorium/` są też `platforma/` (dawne `nexus-platform`: serwer, usługi, Caddy, jednostki, kontrole), `umowy/` (kontrakty i pakiety kontraktowe), `wydania/` (potok wydań i szablon repozytorium), `testy-e2e/` i `dokumentacja/`; zmiany w nich idą przez PR w `DanacoGroup/danaco-nexus-2.0`. Profil bramki `free` mają części z `layer ≠ premium`. Wydzielenie kodu z `danaco-nexus` z historią (`git filter-repo`).
 
 ### 15.2 Potok
 
 ```mermaid
 flowchart LR
-  PR["PR do main<br/>repozytorium składowe"] -->|bramka PR| MAIN["main"]
+  PR["gałąź kroku<br/>nexus-&lt;aplikacja&gt;/kod"] -->|bramka na serwerze<br/>+ scalenie lokalne| MAIN["main"]
   MAIN -->|bramka pełna, artefakt, SBOM| ACC["przyjęcie do rejestru<br/>platform.release.accepted"]
   ACC --> PRZ["przedsionek składnika<br/>&lt;id&gt;.przedsionek.danaco-nexus.pl"]
   PRZ -->|gotowość + dym z logowaniem<br/>+ 30 min obserwacji| WEW["produkcja wewnętrzna<br/>kanał wewnetrzna<br/>platform.release.promoted"]
-  WEW -->|PR z components.lock.json| HOME["budowa główna nexus-home"]
+  WEW -->|wpis aplikacji w zamku ekosystemu| HOME["budowa główna"]
   HOME -->|kontrakty, apps.json, extensions.json, Caddy| TEST["przedsionek ekosystemu<br/>test.danaco-nexus.pl"]
   TEST -->|E2E przekrojowe + 30 min<br/>+ akceptacja treści witryny| PUB["produkcja publiczna<br/>danaco-nexus.pl<br/>platform.ecosystem.promoted"]
 ```
 
 | Etap | Ustalenie |
 |---|---|
-| Bramka | wspólny przepływ `bramka.yml` z `nexus-platform` na runnerze własnym na `danaco-nexus` (32 kontrole, raz na PR i raz na commit `main`; w trakcie pracy szybka pętla ≤ 5 s — `architektura-platforma.md` W 2.5.0: wersje narzędzi, blokady, gitleaks, osv-scanner, lintery, typy, testy z kontrolą liczby testów, „Free bez AI”, OpenAPI `oasdiff`, schematy zdarzeń, problem+json, WCAG, SBOM); profile `python`, `node`, `web`, `free`, `e2e`, `go`, `rust`, `chromium` |
+| Bramka | `nexus-wydania bramka` na serwerze `danaco-nexus` (`repozytorium/wydania/budowa/bramka-kroku.sh`; 32 kontrole, dla każdej części aplikacji przed scaleniem gałęzi kroku; w trakcie pracy szybka pętla ≤ 5 s — `architektura-platforma.md` W 2.5.0: wersje narzędzi, blokady, gitleaks, osv-scanner, lintery, typy, testy z kontrolą liczby testów, „Free bez AI”, OpenAPI `oasdiff`, schematy zdarzeń, problem+json, WCAG, SBOM); profile `python`, `node`, `web`, `free`, `e2e`, `go`, `rust`, `chromium` |
 | Artefakt | wersja `<RRRRMMDD>-<GGMMSS>-<commit 8>`, manifest SHA-256, utwardzenie root, `rename(2)` (wzorzec `deploy/wydania`); manifest `nexus-release.toml` z `smoke.ready`, `smoke.login`, `smoke.public_probes`, `migrations_required`, `contracts.provides/requires`, `rollback_floor` |
-| Przyjęcie | tylko commit ze scalonego PR do `main` z zielonymi kontrolami (egzekucja po stronie serwera) |
+| Przyjęcie | tylko commit z `main` repozytorium wewnętrznego aplikacji z zieloną bramką wszystkich części na tym commicie (egzekucja po stronie serwera, bez PR) |
 | Przełączenie | wyłącznie `nexus-platform uslugi przelacz <id> --srodowisko <srod> --wersja <w>` (konto `nexus-potok`); blokada środowiska na cały przebieg z cofnięciem |
-| Zamek | `nexus-home/components.lock.json`: wersja, commit, sumy, migracje, kontrakty, `rollback_floor`, `start_order` (`platform` 5, `identity` 10, `billing` 20, `design` 30, aplikacje 50, `home` 80, `website` 85, przejściowy `danaco-nexus` 90), pakiety, `package_constraints.same_major`, sumy rejestrów; PR aktualizacji z gałęzi `aktualizacja/*` scalane przez potok po zielonych kontrolach |
+| Zamek | `components.lock.json` w `materialy/potok/wydania/ecosystem/` (wpisy aplikacji): wersja, commit, sumy, migracje, kontrakty, `rollback_floor`, `start_order` (`platform` 5, `identity` 10, `billing` 20, `design` 30, aplikacje 50, `home` 80, `website` 85, przejściowy `danaco-nexus` 90), pakiety, `package_constraints.same_major`, sumy rejestrów; aktualizuje go potok po zielonych kontrolach |
 | Budowa główna | `nexus-wydania ekosystem sprawdz` (zgodność kontraktów SemVer, pakiety, Free bez AI), złożenie rejestrów, render Caddy z rejestru składników przypiętej wersji `platform`, testy kontraktowe (`schemathesis`, oczekiwania konsumentów), E2E przekrojowe, wersja ekosystemu `<RRRRMMDD>-<GGMMSS>-<commit nexus-home>` |
 | Promocja publiczna | po E2E na `test`, 30 min obserwacji i (dla zmian witryny) porównaniu treści 1:1 z akceptacją właściciela |
 | Cofnięcie | całość: zamek poprzedni (`platform.ecosystem.rolled_back`); składnik: zamek z jedną zmianą (`platform.component.rolled_back`), nie poniżej `rollback_floor`; migracje schematu wyłącznie w modelu `expand`/`contract` |
@@ -855,13 +852,13 @@ flowchart LR
 
 ### 15.4 Wydanie wewnętrzne a budowa główna
 
-Repozytorium składowe kończy pracę na kanale `wewnetrzna`; nic z niego nie trafia na produkcję publiczną inaczej niż przez zamek `nexus-home`. Dzięki temu każda zmiana ekosystemu jest jednym commitem `nexus-home` z listą wersji, a cofnięcie całości jest przestawieniem jednego dowiązania.
+Aplikacja kończy pracę na kanale `wewnetrzna`; nic z niej nie trafia na produkcję publiczną inaczej niż przez zamek ekosystemu. Dzięki temu każda zmiana ekosystemu jest jedną wersją zamka z listą wersji aplikacji, a cofnięcie całości jest przestawieniem jednego dowiązania.
 
 ### 15.5 Macierz zależności składników od fundamentu (skrót)
 
 | Grupa składników | OIDC i zakres | Klient usługi | Uprawnienia | Billing | Design i powłoka | Platforma i potok | Zdarzenia fundamentu obowiązkowe | Migracja |
 |---|---|---|---|---|---|---|---|---|
-| `home` | ● klient poufny | ● | ● | ● (ekran planu) | ● (właściciel treści panelu) | ● (repozytorium główne) | `identity.*`, `billing.*`, `platform.release.promoted` | ○ ustawienia |
+| `home` | ● klient poufny | ● | ● | ● (ekran planu) | ● (właściciel treści panelu) | ● | `identity.*`, `billing.*`, `platform.release.promoted` | ○ ustawienia |
 | `tozsamosc`, `platnosci` | ● (właściciele) | ● | ● | ● | ○ ekrany logowania | ● | wzajemnie `billing.*` / `identity.*` | ● konta, Stripe |
 | aplikacje Free | ● | ● | ● limity | ● zajętość (Mail, Cloud, Photos, Chat), Wallet — widok | ● | ● | `identity.account.*`, `identity.credentials.changed`, `identity.session.revoked`, `billing.entitlements.changed`, `home.preferences.changed` | ● Mail, One, Cloud; ○ Calendar, Contacts, Password |
 | usługi Premium | ● zakres premium | ● + wymiana tokenu, kredyty | ● premium | ● kredyty | ● | ● (+ piaskownica dla agenta) | `identity.account.deleted`, `billing.entitlements.changed`, `billing.credits.*` | ● Agent, Memory; ○ Workspace, Builder, AI, Agents |
@@ -874,10 +871,10 @@ Decyzja właściciela 04.10.2026: struktura katalogów, etapy wypuszczania i cof
 
 | Vercel | Nexus | Gdzie opisane |
 |---|---|---|
-| monorepo Turborepo (`apps/`, `packages/`, `turbo.json`) | układ zał. A.13 w każdym repozytorium; `nexus-home` jako repozytorium zbiorcze z podmodułami | rozdz. 15.1, zał. A.13 |
+| monorepo Turborepo (`apps/`, `packages/`, `turbo.json`) | układ zał. A.13 w każdym repozytorium wewnętrznym `nexus-<aplikacja>/kod`; całość w `DanacoGroup/danaco-nexus-2.0` przez git subtree | rozdz. 15.1, zał. A.13 |
 | Deployment — niezmienne wdrożenie z identyfikatorem | wersja artefaktu `<RRRRMMDD>-<GGMMSS>-<commit 8>` w `rejestr/skladniki/<id>/wersje/<w>/` (root, tylko odczyt) | `architektura-platforma.md` W 2.6 |
 | Preview Deployment gałęzi i PR | **podgląd PR**: interfejs z PR pod `pr-<numer>.<id>.przedsionek.danaco-nexus.pl` (pliki statyczne z budowy PR, API przedsionka składnika), adres w komentarzu PR; usuwany po scaleniu albo zamknięciu PR; **przedsionek składnika** = podgląd `main` | `architektura-platforma.md` W 2.6.7, `platforma.W20` |
-| Production Deployment | kanał `wewnetrzna` składnika → zamek `nexus-home` → przedsionek ekosystemu `test` → produkcja publiczna | rozdz. 15.2 |
+| Production Deployment | kanał `wewnetrzna` aplikacji → zamek ekosystemu → przedsionek ekosystemu `test` → produkcja publiczna | rozdz. 15.2 |
 | Promote | `nexus-wydania promuj <id>`; promocja ekosystemu po E2E na `test` | rozdz. 15.2 |
 | Instant Rollback | `nexus-wydania wewnetrzna cofnij <id> --do <wersja>` i `nexus-wydania ekosystem cofnij --do <wersja ekosystemu>` — przestawienie dowiązania na wersję już zbudowaną, bez przebudowy; dowolna przechowywana wersja nie starsza niż `rollback_floor` | `architektura-platforma.md` 2.10.1 |
 | lista wdrożeń | `nexus-wydania wersje <id>` i panel operatora: wersja, kanał, commit, PR, data, stan, możliwość cofnięcia | `architektura-platforma.md` 2.10.1 |
@@ -922,7 +919,7 @@ Migracja klientów (`architektura-migracja.md`, r10): bez ponownej rejestracji i
 |---|---|---|
 | 1 | Jedna tożsamość: dostawca OIDC Nexus Home (`nexus-identity`) z kodu Nexus AI; usługi przez `client_credentials`, działanie w imieniu konta tylko przez wymianę tokenu | wygaszenie `nexus-mail-accounts` i serwera kont `nexus-account`; zmiana znaczenia `nexus_plan` po wydaniu Nexus One z `nexus_tier` |
 | 2 | Jeden system projektowy i jedna powłoka (`nexus-design`) | jedna wersja główna `nexus-design` w budowie głównej |
-| 3 | Jedna platforma wydań (`nexus-platform`) na wzorcu `deploy/wydania`, natywny systemd bez Dockera na produkcji, wydania z `main` przez PR | naprawy potoku z audytu 06 raz dla 25 repozytoriów |
+| 3 | Jedna platforma wydań (`nexus-platform`) na wzorcu `deploy/wydania`, natywny systemd bez Dockera na produkcji, wydania z `main` po zielonej bramce na serwerze | naprawy potoku z audytu 06 raz dla 25 repozytoriów |
 | 4 | Baza na składnik, bez złączeń między bazami; magazyny specjalistyczne przy właścicielu (Stalwart — `mail`, Nextcloud — `cloud`, Qdrant — `memory`, Sync — `one`) | dane wspólne przez API i zdarzenia |
 | 5 | `sub` stabilny = `portal_users.id` | migracja bez przepisywania kluczy |
 | 6 | Notatki w Nexus Calendar | jeden magazyn notatek (Stalwart `Notes`), panel One przez API Calendar |
@@ -1326,7 +1323,7 @@ Kolumny „Odbiorcy” wskazują składniki, które obsługują zdarzenie w swoi
 |---|---|---|---|
 | `platform.release.accepted` / `platform.release.rejected` | wersja przyjęta do rejestru / odrzucona | `component`, `version`, `commit`, `pull_request`, `artifact_sha256` / `component`, `run_id`, `reason` | `platforma` (panel operatora), obserwowalność |
 | `platform.release.staged` | wersja w przedsionku składnika, test dymny wykonany | `component`, `version`, `smoke` (`ready`, `login`, `public_probes`), `url` | `platforma` |
-| `platform.release.promoted` | wersja w kanale `wewnetrzna` | `component`, `version`, `previous`, `observation_minutes` | `home` (potok otwiera PR zamka), `platforma`, `one` (kanał `beta` klienta) |
+| `platform.release.promoted` | wersja w kanale `wewnetrzna` | `component`, `version`, `previous`, `observation_minutes` | potok wydań (aktualizacja wpisu aplikacji w zamku ekosystemu), `platforma`, `one` (kanał `beta` klienta) |
 | `platform.ecosystem.staged` / `platform.ecosystem.promoted` | wersja ekosystemu w przedsionku ekosystemu / w produkcji publicznej | `ecosystem_version`, `changed_components`, `e2e` (`collected`, `passed`), `contracts` / `ecosystem_version`, `previous`, `changed_components`, `migrations_applied` | `platforma`, `witryna` (operacje SEO), `one` (kanał `stable`) |
 | `platform.ecosystem.rolled_back` / `platform.component.rolled_back` | cofnięcie całości / jednego składnika (także samego kanału `wewnetrzna`) | `from`, `to`, `reason` ∈ {`smoke_test_failed`, `observation_failed`, `operator`}, `initiator` / `component`, `from`, `to`, `ecosystem_version` (`null` = cofnięcie kanału `wewnetrzna`), `reason`, `initiator` | `platforma`, `home`, `one` (kanał `beta` klientów) |
 | `platform.doctor.failed` / `platform.doctor.recovered` | kontrola `doctor` w błędzie / wróciła do `ok` | `srodowisko`, `skladnik`, `kontrola`, `szczegoly` | `platforma` (alert) |
@@ -1410,7 +1407,7 @@ Rejestracja w usłudze Premium (`extensions.json`): `extension_id`, `action` (`m
 
 | Etap | Kto sprawdza | Warunek | Wynik przy niespełnieniu |
 |---|---|---|---|
-| Budowa | budowa główna `nexus-home` | `extension_id` istnieje w deklaracjach; rejestrujący składnik jest warstwy 3 i równy `premium_provider`; `requires.plan` = `premium`; `status: active` ma rejestrację | bramka czerwona |
+| Budowa | budowa główna | `extension_id` istnieje w deklaracjach; rejestrujący składnik jest warstwy 3 i równy `premium_provider`; `requires.plan` = `premium`; `status: active` ma rejestrację | bramka czerwona |
 | Pokazanie | powłoka w przeglądarce | kontekst powłoki z BFF gospodarza: `plan=premium` i `requires.service` ∈ `services` | slot bez węzła DOM; manifest i skrypty Premium niepobierane |
 | Wykonanie | API usługi Premium | token z `requires.scopes`, uprawnienie, zgoda, kredyty | `402 wymagany-premium` / `403 wymagana-zgoda` / `402 brak-kredytow` / `429 zbyt-wiele-zadan` |
 | Dostęp do danych | aplikacja Free (API) | token z wymiany z `act.sub` usługi Premium i zakresem wąskim | `403 brak-uprawnien` |
@@ -1419,7 +1416,7 @@ Wywołanie: przeglądarka → BFF Agenta `{agent}/api/agent/v1/actions` (ciastec
 
 ### A.9 Rejestr aplikacji
 
-Każde repozytorium z interfejsem ma `app.manifest.json`; budowa główna składa wpisy z przypiętych wersji w `nexus-home/registry/apps.json` (schemat `nexus-platform/contracts/rejestr-aplikacji.schema.json`). Powłoka w przeglądarce woła wyłącznie BFF aplikacji gospodarza: `GET /api/<id>/v1/shell/context`, `PATCH /api/<id>/v1/shell/preferences`; BFF składa odpowiedź z `GET /api/home/v1/internal/accounts/{sub}/shell-context` (schemat `nexus-platform/contracts/shell-context.schema.json`). Witryna czyta `apps.json` z kanału ekosystemu `test` przy budowie, a przed pierwszą budową główną — plik wzorcowy `nexus-platform/contracts/przyklady/apps.json`.
+Każde repozytorium z interfejsem ma `app.manifest.json`; budowa główna składa wpisy z przypiętych wersji w `registry/apps.json` wersji ekosystemu (`materialy/potok/wydania/ecosystem/<wersja>/`, rozstrzygnięcie 26 pkt 5) (schemat `nexus-platform/contracts/rejestr-aplikacji.schema.json`). Powłoka w przeglądarce woła wyłącznie BFF aplikacji gospodarza: `GET /api/<id>/v1/shell/context`, `PATCH /api/<id>/v1/shell/preferences`; BFF składa odpowiedź z `GET /api/home/v1/internal/accounts/{sub}/shell-context` (schemat `nexus-platform/contracts/shell-context.schema.json`). Witryna czyta `apps.json` z kanału ekosystemu `test` przy budowie, a przed pierwszą budową główną — plik wzorcowy `nexus-platform/contracts/przyklady/apps.json`.
 
 | Pole | Typ | Opis |
 |---|---|---|
@@ -1428,7 +1425,7 @@ Każde repozytorium z interfejsem ma `app.manifest.json`; budowa główna skład
 | `kind` | `home` \| `free` \| `premium` | warstwa |
 | `category` | napis | obszar ze zlecenia (Tożsamość, Komunikacja, Internet, Dane, Organizacja, Bezpieczeństwo, Finanse, Społeczność, Wyszukiwanie, Zdjęcia, Nexus Premium) |
 | `summary` | napis | krótki opis po polsku |
-| `repository` | napis | `DanacoGroup/nexus-<id>` |
+| `repository` | napis | `nexus-<aplikacja>` (element z repozytorium wewnętrznym `kod/`) |
 | `url` | adres | wypełniany przy budowie z `urls.production.json` / `urls.preview.json` |
 | `icon` | napis | `app-<id>` (plik `icons/app/<id>.svg` w `nexus-design`) |
 | `required_scope` | napis | zakres wejścia (`nexus.<id>`; Nexus Home — `openid`) |
@@ -1454,7 +1451,7 @@ Jedno źródło: `nexus-platform/wersje-narzedzi.toml` (kontrola 1 bramki). Plik
 
 ### A.11 Rejestr pakietów
 
-Pakiety współdzielone są artefaktami rodzaju `package` potoku: powstają tylko z `main` po PR, przechodzą przyjęcie (`nexus-wydania przyjmij`) i dopiero potem trafiają do rejestru.
+Pakiety współdzielone są artefaktami rodzaju `package` potoku: powstają tylko z `main` po zielonej bramce, przechodzą przyjęcie (`nexus-wydania przyjmij`) i dopiero potem trafiają do rejestru.
 
 | Element | Ustalenie |
 |---|---|
@@ -1637,7 +1634,7 @@ Oznaczenia: ● zależność obowiązkowa, ○ zależność częściowa (opis w 
 
 | Składnik | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `home` | ● klient poufny | ● | — | ● (gospodarz powłoki) | ● | ○ (ekran planu) | ○ (strona przestrzeni) | ● (właściciel treści panelu) | ● (repozytorium główne) | ● szyna, punkt `home.dashboard.agent` | ● | ○ ustawienia (`migracja.23`, O1) |
+| `home` | ● klient poufny | ● | — | ● (gospodarz powłoki) | ● | ○ (ekran planu) | ○ (strona przestrzeni) | ● (właściciel treści panelu) | ● | ● szyna, punkt `home.dashboard.agent` | ● | ○ ustawienia (`migracja.23`, O1) |
 | `tozsamosc` | wł. | ● | wł. (wystawca wymiany) | ○ (`/zaloguj` w `nexus-home`) | ● | — | — | ○ (ekrany logowania) | ● | ● szyna | wł. (koordynator) | ● konta, sesje, klucze (O1) |
 | `platforma` | ● (panel operatora) | ● | — | ● (moduł panelu w powłoce) | — | — | — | ● | wł. | wł. (instancje szyny, pakiety) | ● (moduł `support`) | ● (narzędzie `nexus-migracje`) |
 | `platnosci` | ● | ● | — | ○ (ekrany w Nexus Home) | wł. | wł. | wł. (licznik) | ○ | ● | ● szyna | ● (anonimizacja klienta Stripe) | ● Stripe, plany (O1) |

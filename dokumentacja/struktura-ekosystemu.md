@@ -210,7 +210,7 @@ Adresy w wariancie poddomen (rekomendacja; decyzja właściciela — rozdz. 12).
 
 | `n` | Id | Nazwa | Rodzaj | Obszar (`category` rejestru) | Repozytorium | Adres (poddomeny) | Blok portów | Działania Premium |
 |---|---|---|---|---|---|---|---|---|
-| 0 | `home` | Nexus Home | fundament | Tożsamość | `nexus-home` (repozytorium główne) | `home.danaco-nexus.pl` | 9200–9209 | 1 (`home.dashboard.agent`) |
+| 0 | `home` | Nexus Home | fundament | Tożsamość | `nexus-home/kod/panel-konta` | `home.danaco-nexus.pl` | 9200–9209 | 1 (`home.dashboard.agent`) |
 | 7 | `mail` | Nexus Mail | Free | Komunikacja | `nexus-mail` | `mail.danaco-nexus.pl` | 9270–9279 | 5 |
 | 8 | `one` | Nexus One | Free | Internet | `nexus-one` | `one.danaco-nexus.pl` (strona i API; Sync pod `api.danaco-nexus.pl/nexus-one/*` do migracji klientów) | 9280–9289 | 8 |
 | 9 | `cloud` | Nexus Cloud | Free | Dane | `nexus-cloud` | `cloud.danaco-nexus.pl` (istnieje) | 9290–9299 | 6 |
@@ -410,7 +410,7 @@ Wygaszane nośniki: Nexus Desktop (Electron), Nexus Mail mobile (Expo), Nexus Ma
 |---|---|---|
 | działanie w miejscu interfejsu (`<id>.<miejsce>.<działanie>`) | aplikacja Free (i Nexus Home dla panelu startowego) | `extensions/premium.json` w korzeniu repozytorium, lista `extensions[]` z polami `id`, `app`, `place` (`surface`, `view`, `anchor`, `placement`, `route`, `trigger`), `action`, `title_key`, `data` (wyłącznie identyfikatory), `user_input`, `required_scopes`, `free_behavior` (`hidden` / `teaser`), `funnel`, `premium_provider`, `status` (`planned` / `active`); schemat `nexus-platform/contracts/rozszerzenia/premium-extensions.schema.json` (`architektura-nexus.md` zał. A.8) |
 | rejestracja działania | usługa Premium | `extensions.json` w repozytorium usługi: `extension_id` = identyfikator działania aplikacji, `action` (`method`, `path`, `kind`), `requires` |
-| złożenie | budowa główna `nexus-home` | `registry/extensions.json`; kontekst powłoki zawiera pole `extensions` filtrowane po stronie serwera — konto Free dostaje pustą listę |
+| złożenie | budowa główna | `registry/extensions.json`; kontekst powłoki zawiera pole `extensions` filtrowane po stronie serwera — konto Free dostaje pustą listę |
 
 ### 10.2 Zachowanie
 

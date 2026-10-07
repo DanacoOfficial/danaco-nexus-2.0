@@ -172,7 +172,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `dane/` (src/dane) | `data/` | katalog w repozytorium | `src/dane/cennik.json` — `architektura-witryna.md` |
 | `decyzje/` | `decisions/` | katalog w repozytorium | `nexus-platform/docs/decyzje/` — `plan-wykonawczy-nexus.md` |
 | `dokumenty/` | `documents/` | katalog w repozytorium | `serwer/dokumenty/` — `architektura-platforma.md` |
-| `e2e/` (nexus-home/e2e) | `tests/e2e/` (repozytorium nexus-quality) | katalog w repozytorium | `e2e/` — `architektura-nexus.md` |
+| `e2e/` (E2E przekrojowe) | `tests/e2e/` (`repozytorium/testy-e2e`) | katalog w repozytorium | `e2e/` — `architektura-nexus.md` |
 | `eksport/` | `export/` | katalog w repozytorium | `eksport/<export_id>/home.json` — `architektura-home.md` |
 | `izolacja/` | `isolation/` | katalog w repozytorium | `izolacja` — `solutions/13-r13.md` |
 | `kody-odpowiedzi/` | `response-codes/` | katalog w repozytorium | `kody-odpowiedzi` — `plan-wykonawczy-memory.md` |
@@ -381,7 +381,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `kredyty.py` | `credits.py` | plik | `kredyty.py` — `solutions/03-r03.md` |
 | `.licencja.txt` | `.license.txt` | plik | `.licencja.txt` — `plan-wykonawczy-studio.md` |
 | `liczba_testow.py` | `test_count.py` | plik | `nexus_wydania/bramka/liczba_testow.py` — `architektura-platforma.md` |
-| `main-z-pr.yml` | `main-without-pr.yml` | plik | `.github/workflows/main-z-pr.yml` — `architektura-platforma.md` |
+| `main-z-pr.yml` | `main-without-pr.yml` | plik | `main-z-pr.yml` (dawny przepływ szablonu, usuwany przez `repository check --fix`) — `architektura-platforma.md` |
 | `mapa-pokrycia.csv` | `coverage-map.csv` | plik | `mapa-pokrycia.csv` — `architektura-platforma.md` |
 | `mapa-witryny.json` | `sitemap.json` | plik | `mapa-witryny.json` — `architektura-witryna.md` |
 | `marza.py` | `margin.py` | plik | `lejek/marza.py` — `architektura-platnosci.md` |
@@ -526,7 +526,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `uprawnienia.py` | `entitlements.py` | plik | `platnosci/uprawnienia.py` — `architektura-platnosci.md` |
 | `ustaw-dns.py` | `set-dns.py` | plik | `ustaw-dns.py` — `plan-wykonawczy-migracja.md` |
 | `ustawienia-home.json` | `home-settings.json` | plik | `ustawienia-home.json` — `architektura-migracja.md` |
-| `usuniecie-konta.spec.ts` | `account-deletion.spec.ts` | plik | `nexus-home/e2e/usuniecie-konta.spec.ts` — `architektura-agents.md` |
+| `usuniecie-konta.spec.ts` | `account-deletion.spec.ts` | plik | `repozytorium/testy-e2e/usuniecie-konta.spec.ts` — `architektura-agents.md` |
 | `usuwanie_konta.py` | `account_deletion.py` | plik | `usuwanie_konta.py` — `architektura-platnosci.md` |
 | `usuwanie_sync.py` | `sync_deletion.py` | plik | `kontrole/usuwanie_sync.py` — `architektura-tozsamosc.md` |
 | `valkey-haslo` | `valkey-password` | plik | `<srod>/<id>/sekrety/valkey-haslo` — `architektura-platforma.md` |
@@ -542,7 +542,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `wydanie.sh` | `release.sh` | plik | `wydanie.sh` — `architektura-one.md` |
 | `wydanie.yml` | `release.yml` | plik | `wydanie.yml` — `solutions/11-r11.md` |
 | `wyjatki.yaml` | `exceptions.yaml` | plik | `izolacja-wyjatki.yaml` — `solutions/13-r13.md` |
-| `WYLACZONE.toml` | `disabled.toml` | plik | `nexus-home/e2e/WYLACZONE.toml` — `plan-wykonawczy-platforma.md` |
+| `WYLACZONE.toml` | `disabled.toml` | plik | `repozytorium/testy-e2e/WYLACZONE.toml` — `plan-wykonawczy-platforma.md` |
 | `zagrozenia.md` | `threat-model.md` | plik | `docs/bezpieczenstwo/zagrozenia.md` — `solutions/13-r13.md` |
 | `zainstaluj.py` | `install.py` | plik | `uslugi/zainstaluj.py` — `architektura-platforma.md` |
 | `zaproszenie-i-dostep.spec.ts` | `invitation-and-access.spec.ts` | plik | `e2e/zaproszenie-i-dostep.spec.ts` — `plan-wykonawczy-workspace.md` |

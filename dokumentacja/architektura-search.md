@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-search.md` (para: `plan-wykonawczy-search.md`) |
 | Składnik | `search` — Nexus Search, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-search`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-search/kod` (repozytorium wewnętrzne aplikacji `nexus-search`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-search/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 16` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `search` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `search`, 16 |
-| Repozytorium | `DanacoGroup/nexus-search` |
+| Repozytorium | `nexus-search/kod` |
 | Porty | produkcja 9360 (HTTP) / 9361 (wewnętrzny) / 9362 (indeksator); przedsionek składnika 9365 / 9366; przedsionek ekosystemu 9367 / 9368 — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-search`, `nexus-search-test`, `nexus-search-przedsionek`; bazy `nexus_search`, `nexus_search_test`, `nexus_search_przedsionek`; role `nexus_search_app`, `nexus_search_migrator`; klucze Valkey `search:*` |
 | Hosty (wariant poddomen) | `search.danaco-nexus.pl`, `search.test.danaco-nexus.pl`, `search.przedsionek.danaco-nexus.pl` |
@@ -325,7 +325,7 @@ ALTER TEXT SEARCH CONFIGURATION polish
 | `index_failures` | `id bigint`, `user_id`, `source`, `source_id`, `event_id`, `attempts`, `last_error` (bez treści), `next_attempt_at`, `created_at` | PK `id`; `INDEX (next_attempt_at)` | ponowienia pobrań (1 s → 15 min, 8 prób) |
 | `reindex_runs` | `id uuid`, `user_id`, `sources text[]`, `requested_by` (`user`/`system`/`migration`), `started_at`, `finished_at`, `documents`, `failures` | PK `id`; `INDEX (user_id, started_at DESC)` | limit 1/24 h; źródło `search.reindex.*` |
 | `user_settings` | `user_id`, `disabled_sources text[]`, `web_safe_search` | PK `user_id` | ustawienia (część eksportu) |
-| `settings_catalog` | `id`, `title`, `keywords`, `deep_link`, `tsv` | PK `id` | katalog ustawień i pomocy (bez `user_id`), ładowany z artefaktu budowy `nexus-home` |
+| `settings_catalog` | `id`, `title`, `keywords`, `deep_link`, `tsv` | PK `id` | katalog ustawień i pomocy (bez `user_id`), ładowany z artefaktu budowy głównej |
 | `deletion_runs` | `deletion_id`, `user_id`, `received_at`, `completed_at`, `counts jsonb`, `receipt_sent_at` | PK `deletion_id`; `INDEX (user_id)`; bez RLS użytkownika, bez treści | idempotencja usunięcia, blokada zapisu (D-17); czyszczenie po 30 dniach |
 | `processed_events` | `group_name`, `event_id`, `processed_at` | PK `(group_name, event_id)` | idempotencja konsumentów; czyszczenie po 8 dniach |
 | `event_outbox` | DDL `architektura-nexus.md` zał. A.5 | indeks częściowy nieopublikowanych | publikacja `search.*` |
@@ -362,7 +362,7 @@ Nie zapisuje się: tekstu zapytań w bazie i dziennikach (metryki liczą tylko c
 | `platnosci` | korzysta z | API uprawnień (`platnosci.U04`): `search.web_per_day`, proponowany `search.web_agent_per_day`; `billing.entitlements.changed` (`platnosci.P10`) | `search.03`, `search.12` | twarda |
 | `platforma` | korzysta z | baza i role (`platforma.E12`), Valkey z ACL (`platforma.E13`), miejsce składnika (`platforma.E24`), `doctor` (`platforma.E17`); potok: szablon (`platforma.W06`), artefakt (`platforma.W07`), przedsionek repozytorium (`platforma.W08`), produkcja wewnętrzna (`platforma.W09`), budowa główna (`platforma.W10`), przedsionek ekosystemu (`platforma.W11`), promocja publiczna (`platforma.W12`); obserwowalność (`r12.02`, `r12.25`) | `search.01`, `search.02`, `search.16`, `search.18`, `search.19` | twarda |
 | `design` | korzysta z | `@nexus/design-react` i komponenty Lit (`design.06`, `design.07`), `@nexus/design-shell` z polem wyszukiwania powłoki (`shell/suggest`) i `ExtensionSlot` (`design.10`) | `search.13`, `search.14`, `search.15` | twarda |
-| `home` | korzysta z | rejestr aplikacji z adresami (`home.07`), kontekst powłoki (`home.15`), katalog ustawień z budowy `nexus-home` | `search.03`, `search.13`, `search.14` | twarda |
+| `home` | korzysta z | rejestr aplikacji z adresami (`home.07`), kontekst powłoki (`home.15`), katalog ustawień z budowy głównej | `search.03`, `search.13`, `search.14` | twarda |
 | `solutions/04-r04.md` | korzysta z | rejestr typów (`r04.R02`), Valkey szyny (`r04.R03`), `nexus-events` (`r04.R04`), `check-events` (`r04.R06`), zestawy usuwania i eksportu (`r04.R10`, `r04.R11`), deklaracja i kontrole punktów (`r04.K01`–`r04.K05`), szkielet (`r04.K07`), szablon (`r04.K08`) | `search.01`, `search.05`, `search.08`, `search.10`, `search.15` | twarda |
 | `mail` | korzysta z | `search-documents`, zdarzenia `mail.message.*`, `mail.mailbox.deleted` (`mail.05`) | `search.09` | twarda dla źródła `mail` |
 | `cloud` | korzysta z | `search-documents` z `content_url` i `path_prefix` (`cloud.14`), zdarzenia `cloud.file.*`, `cloud.folder.created`, `cloud.share.created`, `cloud.share.deleted` (`cloud.13`) | `search.07`, `search.09` | twarda dla źródła `cloud` |
@@ -559,7 +559,7 @@ Próbny klaster PostgreSQL 18.6 (`initdb --locale-provider=icu --icu-locale=pl-P
 | Nexus Contacts (`nexus-contacts`) | `contacts` | `contact`, `contact_group` | imię i nazwisko, organizacja, adresy e-mail, telefony, notatka | `group_ids`, `book_id` | pusty | `contacts.contact.created`, `.updated`, `.deleted`, `.merged`, `contacts.group.created`, `.updated`, `.deleted` | `GET /api/contacts/v1/internal/search-documents/{contact:<id>\|group:<id>}?user_id=` — `contacts.08` |
 | Nexus Calendar (`nexus-calendar`) | `calendar` | `event`, `task`, `note` | tytuł, opis, miejsce, uczestnicy; zadania; notatki (Nexus Notes, w tym notatki panelu Nexus One zapisywane przez API `nexus-calendar`) | `calendar_id`, `start_at`, `end_at`, `due_at`, `completed`, `list_id`, `folder` | `groups` = `calendar:calendar:<id>` | `calendar.event.*`, `calendar.task.created`, `.updated`, `.completed`, `.deleted`, `calendar.note.created`, `.updated`, `.deleted`, `calendar.calendar.shared`, `.unshared` — `calendar.09` | `…/search-documents/{event:<id>\|task:<id>\|note:<uuid>}` — `calendar.10`; wydarzenia powtarzalne jako jeden dokument |
 | Nexus Chat (`nexus-chat`) | `chat` | `message`, `conversation` | treść wiadomości; nazwa rozmowy; `people` autor | `conversation_id` | `groups` = `chat:conversation:<id>` | `chat.message.created`, `.edited`, `.deleted`, `chat.conversation.created`, `chat.member.added`, `chat.member.removed` | `GET /api/chat/v1/internal/search-documents/{message_id}?user_id=` (`user_id` = autor) — `chat.11` |
-| Nexus Home (`nexus-home`) | — | `setting` | katalog ustawień i pomocy | — | — | budowa `nexus-home` | plik w artefakcie, bez `user_id` |
+| Nexus Home (`nexus-home`) | — | `setting` | katalog ustawień i pomocy | — | — | budowa główna | plik w artefakcie, bez `user_id` |
 | Nexus One, Nexus Wallet, Nexus Password | — | — | poza indeksem (D-04, D-05) | — | — | — | — |
 
 Kolejność włączania źródeł: `mail` → `cloud` → `contacts` → `calendar` → `photos` → `chat`; brak jednego źródła nie blokuje wydania z pozostałymi.
@@ -592,7 +592,7 @@ Kolejność włączania źródeł: `mail` → `cloud` → `contacts` → `calend
 | `chat` | trasa, `search-acl-groups` z aktywnymi członkami rozmowy, zdarzenia `chat.*` | 2 (`chat.11`) |
 | `one` | brak trasy i zdarzeń (D-04); pozycja „Nexus Search” na liście wyszukiwarek (łatka 0009, adres `{app_base_url[search]}/?q={searchTerms}`), `<nexus-search-box>` z wynikami lokalnymi i podpowiedziami `/suggest` | 2 (`one.19`) |
 | `wallet`, `password` | brak (D-05); `wallet` po decyzji O-05 — `wallet.13` | 0 (≈ 1,5 po O-05) |
-| `home`, `design` | pole wyszukiwania w powłoce `@nexus/design-shell` z podpowiedziami przez BFF gospodarza (`shell/suggest`, `solutions/08-r08.md` R5), skróty `/` i Ctrl K, wstępny filtr `app:<bieżąca aplikacja>`, rola `combobox`; slot `search.box.ask_agent`; katalog ustawień i pomocy z budowy `nexus-home`; rejestr aplikacji z polem `url` | w planach `home` i `design` |
+| `home`, `design` | pole wyszukiwania w powłoce `@nexus/design-shell` z podpowiedziami przez BFF gospodarza (`shell/suggest`, `solutions/08-r08.md` R5), skróty `/` i Ctrl K, wstępny filtr `app:<bieżąca aplikacja>`, rola `combobox`; slot `search.box.ask_agent`; katalog ustawień i pomocy z budowy głównej; rejestr aplikacji z polem `url` | w planach `home` i `design` |
 | `platnosci` | `search.web_per_day`, proponowany `search.web_agent_per_day`; `billing.entitlements.changed` | w planie `platnosci` |
 | `tozsamosc` | klienci `nexus-search-web`, `nexus-search-service`; zakres `nexus.search.internal` dla klientów aplikacji z powłoką i `nexus-memory-service`; `deletion_consumers` z `search` | `tozsamosc.05`, `tozsamosc.16` |
 | `memory` | przyjęcie `nexus-search-service` na `access-log` i `grants/check`; konsumpcja `search.document.*` i `search.source.disabled` (grupa `memory.indexer`); pobieranie tekstu `/documents/{id}/text` | `memory.07`, `memory.08` |

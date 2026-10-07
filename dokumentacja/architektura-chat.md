@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-chat.md` (para: `plan-wykonawczy-chat.md`) |
 | Składnik | `chat` — Nexus Chat, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-chat`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-chat/kod` (repozytorium wewnętrzne aplikacji `nexus-chat`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-chat/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 15` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `chat` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `chat`, 15 |
-| Repozytorium | `DanacoGroup/nexus-chat` |
+| Repozytorium | `nexus-chat/kod` |
 | Porty | produkcja 9350 (HTTP) / 9351 (wewnętrzny); przedsionek składnika 9355 / 9356; przedsionek ekosystemu 9357 / 9358; procesy dodatkowe — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-chat`, `nexus-chat-test`, `nexus-chat-przedsionek`; bazy `nexus_chat`, `nexus_chat_test`, `nexus_chat_przedsionek`; role `nexus_chat_app`, `nexus_chat_migrator`; klucze Valkey `chat:*` |
 | Hosty (wariant poddomen) | `chat.danaco-nexus.pl`, `chat.test.danaco-nexus.pl`, `chat.przedsionek.danaco-nexus.pl` |

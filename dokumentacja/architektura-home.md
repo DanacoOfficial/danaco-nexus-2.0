@@ -3,8 +3,8 @@
 | Pole | Wartość |
 |---|---|
 | Dokument | `architektura-home.md` (para: `plan-wykonawczy-home.md`) |
-| Składnik | `home` — Nexus Home: konto, panel startowy, ustawienia wspólne, przełącznik aplikacji, ekrany logowania `/zaloguj*`; repozytorium główne budowy ekosystemu |
-| Repozytorium | `DanacoGroup/nexus-home` (repozytorium główne i zbiorcze: `components.lock.json`, podmoduły aplikacji w katalogach najwyższego poziomu (`nexus-<id>/`), `e2e/`, `registry/`, przepływ `ekosystem.yml`) |
+| Składnik | `home` — Nexus Home: konto, panel startowy, ustawienia wspólne, przełącznik aplikacji, ekrany logowania `/zaloguj*`; część `panel-konta` aplikacji `nexus-home` (`architektura-nexus.md` rozstrzygnięcie 28) |
+| Repozytorium | `nexus-home/kod/panel-konta` (repozytorium wewnętrzne aplikacji `nexus-home`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-home/` przez git subtree); zamek ekosystemu `components.lock.json` w `materialy/potok/wydania/ecosystem/`, E2E przekrojowe w `repozytorium/testy-e2e` |
 | Pozycja w tabeli składników | `n = 0` (`architektura-nexus.md` rozdz. 0.3); blok portów 9200–9209 |
 | Warstwa | fundament (warstwa 1): Nexus Home, tożsamość, platforma, płatności, system projektowy, witryna, migracja |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `home` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `home`, 0 |
-| Repozytorium | `DanacoGroup/nexus-home` — repozytorium główne ekosystemu |
+| Repozytorium | `nexus-home/kod/panel-konta` — część aplikacji `nexus-home`, wydawanej w całości (`architektura-nexus.md` rozstrzygnięcie 29) |
 | Porty produkcji | 9200 HTTP (BFF, trasy publiczne `/api/home/v1/*`, `/health/*`), 9201 wewnętrzny (`/api/home/v1/internal/*`, `/metrics`), 9202 i 9203 — procesy `notifier@1` i `notifier@2` centrum powiadomień (`solutions/07-r07.md`) |
 | Porty przedsionków | przedsionek składnika 9205 / 9206, przedsionek ekosystemu 9207 / 9208; `notifier` w obu przedsionkach z puli 9460–9499 |
 | Konta, bazy, Valkey | `nexus-home`, `nexus-home-test`, `nexus-home-przedsionek`; bazy `nexus_home`, `nexus_home_test`, `nexus_home_przedsionek`; role `nexus_home_app`, `nexus_home_migrator`; klucze `home:*` |
@@ -31,7 +31,7 @@ Numeracja rozdziałów jest wspólna dla pary plików: rozdziały 1, 2, 4 i 5 s�
 
 ### 1.1 Rola
 
-Nexus Home jest aplikacją konta całego ekosystemu i jego repozytorium głównym. Dla klienta: rejestracja i logowanie (ekrany `/zaloguj*` podawane na hoście wystawcy, kod w `nexus-home/nexus-home-app/apps/home-login`), panel startowy z kaflami aplikacji z rejestru, ustawienia wspólne (motyw, język, strefa czasowa, aplikacja startowa), urządzenia, bezpieczeństwo konta, plan i płatności (widok nad `nexus-billing`), eksport i usunięcie konta, udostępnianie (`POST /share-target`). Dla ekosystemu: kontekst powłoki dla każdej aplikacji (`GET /api/<id>/v1/shell/context`, wewnętrznie `GET /api/home/v1/internal/accounts/{sub}/shell-context`), rejestr aplikacji i rozszerzeń składany w budowie głównej oraz plik `components.lock.json`, który przypina wersje wszystkich składników.
+Nexus Home jest aplikacją konta całego ekosystemu. Dla klienta: rejestracja i logowanie (ekrany `/zaloguj*` podawane na hoście wystawcy, kod w `nexus-home/kod/panel-konta/apps/home-login`), panel startowy z kaflami aplikacji z rejestru, ustawienia wspólne (motyw, język, strefa czasowa, aplikacja startowa), urządzenia, bezpieczeństwo konta, plan i płatności (widok nad `nexus-billing`), eksport i usunięcie konta, udostępnianie (`POST /share-target`). Dla ekosystemu: kontekst powłoki dla każdej aplikacji (`GET /api/<id>/v1/shell/context`, wewnętrznie `GET /api/home/v1/internal/accounts/{sub}/shell-context`), rejestr aplikacji i rozszerzeń składany w budowie głównej; wersje aplikacji przypina zamek ekosystemu `components.lock.json` w `materialy/potok/wydania/ecosystem/`.
 
 ### 1.2 Zakres Free i Premium
 
@@ -67,7 +67,7 @@ Nexus Home jest pierwszym ekranem każdego użytkownika i odpowiada na pytanie z
 6. wyświetla panel startowy z kafelkami 10 aplikacji Free i sekcją Nexus Premium (w Free nieaktywną, bez jakiegokolwiek wywołania AI);
 7. jest osadzona w powłoce nawigacji z `nexus-design` i dostarcza powłokom wszystkich aplikacji dane konta: sama przez `GET /api/home/v1/shell/context`, innym BFF przez `GET /api/home/v1/internal/accounts/{sub}/shell-context`.
 
-Repozytorium `nexus-home` jest jednocześnie repozytorium głównym ekosystemu; katalog budowy głównej, `components.lock.json`, `obserwacja.toml`, `registry/` (wynik budowy), `e2e/` (E2E przekrojowe) i `.github/workflows/ekosystem.yml` opisuje `architektura-platforma.md` część W (styk `architektura-platforma.md` część W rozdz. 7, wiersz `home`). Ten dokument obejmuje wyłącznie kod aplikacji Nexus Home i układ repozytorium poza tymi elementami.
+Budowę główną — zamek ekosystemu `components.lock.json` (`materialy/potok/wydania/ecosystem/`), `obserwacja.toml` i `registry/` (wynik budowy, `materialy/potok/wydania/ecosystem/<wersja>/`, `architektura-nexus.md` rozstrzygnięcie 26 pkt 5) oraz E2E przekrojowe (`repozytorium/testy-e2e`) — opisuje `architektura-platforma.md` część W (styk `architektura-platforma.md` część W rozdz. 7, wiersz `home`); żaden z tych elementów nie leży w `nexus-home/kod`. Ten dokument obejmuje wyłącznie kod aplikacji Nexus Home (`nexus-home/kod/panel-konta`).
 
 ### 2.2 Stan wyjściowy i przypisanie istniejącego kodu
 
@@ -145,15 +145,15 @@ Oznaczenia kolumny „Decyzja”: **przenieść** — kod przechodzi do `nexus-h
 
 ### 2.3 Repozytorium i moduły
 
-#### 2.3.1 Układ katalogów `nexus-home` (poza elementami budowy głównej)
+#### 2.3.1 Układ katalogów `nexus-home/kod/panel-konta`
 
 ```
-nexus-home/
+panel-konta/
 ├── README.md                       opis repozytorium (wymóg zlecenia: README.md, nie OPIS.md)
 ├── .python-version                 3.12 (rozstrzygnięcie 13)
 ├── .nvmrc, .npmrc                  Node z nexus-platform/wersje-narzedzi.toml; @nexus:registry=http://127.0.0.1:4873/ (`architektura-nexus.md` zał. A.11)
 ├── package.json, turbo.json       obszar roboczy Turborepo: zadania build, lint, typecheck, test z pamięcią wyników (`architektura-nexus.md` zał. A.13)
-├── pnpm-workspace.yaml             apps/home-*, packages/preferences-client, packages/native-bridge (podmoduły poza obszarem roboczym)
+├── pnpm-workspace.yaml             apps/home-*, packages/preferences-client, packages/native-bridge
 ├── app.manifest.json               wpis rejestru aplikacji dla Nexus Home (kształt `architektura-nexus.md` zał. A.9, kind = home)
 ├── extensions/
 │   └── premium.json                deklaracja punktu Premium home.dashboard.agent (rozstrzygnięcie 16)
@@ -198,7 +198,7 @@ nexus-home/
 │           ├── lib/                identity-api.ts (@nexus/identity-client), view-from-query.ts (wybór widoku z parametrów)
 │           └── i18n/               pl.ts, en.ts
 ├── services/
-│   ├── home-api/                   BFF Nexus Home (FastAPI)
+│   └── home-api/                   BFF Nexus Home (FastAPI)
 │       ├── pyproject.toml          requires-python ==3.12.*; indeks nexus dla pakietów nexus-* (`architektura-nexus.md` zał. A.11)
 │       ├── home_api/
 │       │   ├── main.py             aplikacja HTTP na 127.0.0.1:9200: trasy publiczne /api/home/v1/*, wewnętrzne
@@ -233,15 +233,10 @@ nexus-home/
 │       │   └── rate_limit.py
 │       ├── migrations/             Alembic (env.py, versions/)
 │       └── tests/                  pytest: unit, api (httpx.AsyncClient), contract (schematy zdarzeń, problem+json)
-│   └── <id>/                       podmoduły git repozytoriów aplikacji i usług (repozytorium zbiorcze): identity, platform,
-│                                   billing, website, mail, one, cloud, photos, calendar, contacts, password, wallet, chat,
-│                                   search, agent, ai, memory, workspace, builder, studio, video, audio, agents —
-│                                   wskaźnik = pole commit w components.lock.json (`architektura-nexus.md` rozdz. 15.1)
 ├── packages/
 │   ├── preferences-client/         pakiet npm @nexus/preferences-client: odczyt preferencji, ruch, cache lokalny,
 │                                   kolejka offline (motyw: ponowny eksport @nexus/design-shell/theme)
-│   ├── native-bridge/              pakiet @nexus/native — most powłok natywnych (`solutions/09-r09.md`)
-│   └── design/                     podmoduł git repozytorium nexus-design (pakiety @nexus/design-*)
+│   └── native-bridge/              pakiet @nexus/native — most powłok natywnych (`solutions/09-r09.md`)
 ├── openapi/openapi.json            generowany z FastAPI (konwencja `architektura-nexus.md` zał. A.1.1); kontrola zgodności w bramce
 ├── contracts/
 │   ├── zdarzenia/                  schematy JSON zdarzeń home.* (publikowane) i kopie schematów odbieranych
@@ -250,12 +245,9 @@ nexus-home/
 ├── deploy/
 │   └── home/                       danaco-nexus-home.service, danaco-nexus-home-events.service (szablony dla `architektura-platforma.md` część E),
 │                                   wpis składnika dla rejestru nexus-platform/uslugi/skladniki.json (rozdz. 2.9.2)
-├── .github/workflows/              bramka repozytorium (szablon i kroki ustala `architektura-platforma.md` część W)
-└── elementy budowy głównej         components.lock.json, registry/ (wynik budowy), e2e/ (przekrojowe), obserwacja.toml,
-                                    .github/workflows/ekosystem.yml — należą do `architektura-platforma.md` część W, nie opisywane tutaj
 ```
 
-Rozdzielenie E2E: `apps/home-web/e2e/` i `apps/home-login/e2e/` to testy Nexus Home na przedsionku repozytorium (krok 11 planu); `nexus-home/e2e/` w korzeniu to E2E przekrojowe budowy głównej (`architektura-platforma.md` część W rozdz. 2.7) — scenariusze Nexus Home nie są tam powielane.
+Rozdzielenie E2E: `apps/home-web/e2e/` i `apps/home-login/e2e/` to testy Nexus Home na przedsionku repozytorium (krok 11 planu); `repozytorium/testy-e2e` to E2E przekrojowe budowy głównej (`architektura-platforma.md` część W rozdz. 2.7) — scenariusze Nexus Home nie są tam powielane.
 
 #### 2.3.2 Moduły i odpowiedzialności
 

@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-one.md` (para: `plan-wykonawczy-one.md`) |
 | Składnik | `one` — Nexus One, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-one`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-one/kod` (repozytorium wewnętrzne aplikacji `nexus-one`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-one/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 8` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `one` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `one`, 8 |
-| Repozytorium | `DanacoGroup/nexus-one` |
+| Repozytorium | `nexus-one/kod` |
 | Porty | produkcja 9280 (HTTP) / 9281 (wewnętrzny); przedsionek składnika 9285 / 9286; przedsionek ekosystemu 9287 / 9288; procesy dodatkowe — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-one`, `nexus-one-test`, `nexus-one-przedsionek`; bazy `nexus_one`, `nexus_one_test`, `nexus_one_przedsionek`; role `nexus_one_app`, `nexus_one_migrator`; klucze Valkey `one:*` |
 | Hosty (wariant poddomen) | `one.danaco-nexus.pl`, `one.test.danaco-nexus.pl`, `one.przedsionek.danaco-nexus.pl` |
@@ -81,7 +81,7 @@ Miejsce w ekosystemie: aplikacja Free (warstwa 2) na fundamencie (`nexus-identit
 | Pakiety Linux | potok `release-linux.yml` (deb/rpm z `//chrome/installer/linux`, ADR-0039, łatka 0012) | `dist/*.deb`, `*.rpm`, `*.tar.xz` 154.0.8037.57/1002/1003/1004, `dist/repo` (apt `dists/stable`, `pool/main`, `rpm/repodata`, `nexus-one.asc`, `nexus-one.repo`), `nexus-infra/deploy/publish-packages.sh` | potok z linii 1; **z linii 2 przechodzi**: schemat numeracji `MAJOR.MINOR.BUILD.(1000+n)`, układ repozytorium apt/rpm i skrypt `publish-packages.sh` (po przepięciu na klucz OpenPGP linii 1, ADR-0045) |
 | Windows | `win_x64_dev`, tożsamość Danaco Group\Nexus One, łatka 0018 (ADR-0051), budowa przerwana 01.10 | budowa krzyżowa (ADR-0039 linii 2), instalator `NexusOne2-…-win-x64.exe`, `publish-windows.sh` (CRX3 + `releases.json`), `UpdaterSetup.exe` (ADR-0050 linii 2, „proponowana”) | tożsamość instalacji z linii 1 (0018); **z linii 2 przechodzi**: procedura budowy krzyżowej, pakowanie CRX3 instalatora i podejście `UpdaterSetup.exe` — przepięte na katalog serwera Go (`update-server catalog publish`) |
 | Usługi na serwerze | `nexus-one-sync-przedsionek` (127.0.0.1:8970, aktywna); produkcja `nexus-one-sync` niezałożona | `nexus-one2@przedsionek`, `nexus-one2@produkcja` (Docker Compose: PostgreSQL 18, Valkey, `account-api`, `account-sync`, `update-server`; Sync produkcji na 127.0.0.1:8991 według audytu 06), `nexus-one2-zagrozenia@*.timer` | po przełączeniu wszystkie wygaszane; zostają wyłącznie jednostki `danaco-nexus-one-*` z rejestru składników `nexus-platform` |
-| Repozytorium | zdalne `DanacoGroup/nexus-one` (ADR-0052), `main` fb7b82f | to samo zdalne, kopia robocza z 2026-10-01 | `DanacoGroup/nexus-one` **jest** repozytorium docelowym (przebudowa przez PR, historia zachowana); katalog `/danaco/nexus/nexus-one-2` zostaje tylko do odczytu do czasu wygaszenia stosu linii 2, potem do kosza decyzją właściciela |
+| Repozytorium | zdalne `DanacoGroup/nexus-one` (ADR-0052; dziś zarchiwizowane — `architektura-nexus.md` rozstrzygnięcie 28), `main` fb7b82f | to samo zdalne, kopia robocza z 2026-10-01 | `nexus-one/kod` (repozytorium wewnętrzne aplikacji `nexus-one`) **jest** repozytorium docelowym (przebudowa krokami scalanymi lokalnie, historia zachowana); katalog `/danaco/nexus/nexus-one-2` zostaje tylko do odczytu do czasu wygaszenia stosu linii 2, potem do kosza decyzją właściciela |
 
 ### 1.2 Rozstrzygnięcie: los komponentów linii 1
 
@@ -100,7 +100,7 @@ Miejsce w ekosystemie: aplikacja Free (warstwa 2) na fundamencie (`nexus-identit
 
 ## 2. Repozytorium `nexus-one` i moduły
 
-Repozytorium: `DanacoGroup/nexus-one` (istniejące, prywatne). Przebudowa w miejscu przez PR (`git mv`), bez nowego repozytorium — historia wszystkich komponentów jest już w nim scalona (ADR-0052).
+Repozytorium: `nexus-one/kod` (repozytorium wewnętrzne aplikacji `nexus-one`, z historią dawnego repozytorium `nexus-one`). Przebudowa w miejscu krokami scalanymi lokalnie (`git mv`), bez nowego repozytorium — historia wszystkich komponentów jest już w nim scalona (ADR-0052).
 
 ```
 nexus-one/
@@ -143,9 +143,7 @@ nexus-one/
 │   ├── windows/                  # publish-windows.sh (z linii 2, przepięty na `update-server catalog publish`), UpdaterSetup
 │   └── android/                  # F15 (one.26): podpis AAB/APK, assetlinks
 ├── deploy/                       # z nexus-infra/sync: wydanie.sh, renderuj.sh, szablony jednostek danaco-nexus-one-*
-├── docs/                         # adr/, architecture/, contracts/ (sync-password.md), operations/runbook.md, security/, user/
-└── .github/workflows/            # sync-server.yml, update-server.yml, browser-linux.yml, browser-windows.yml,
-                                  #   password-vectors.yml, security.yml
+└── docs/                         # adr/, architecture/, contracts/ (sync-password.md), operations/runbook.md, security/, user/
 ```
 
 | Moduł | Technologia | Uzasadnienie z istniejącego kodu |
@@ -481,7 +479,7 @@ Zapis kroków według `architektura-nexus.md` rozdz. 0.5; kolumna „Wymagane w 
 | `platnosci` (`nexus-billing`, plan uprawnień `architektura-platnosci.md` część U) | korzysta z | katalog cech (`platnosci.U01`: `one.profile_backup.*`, `one.history_index.max_entries`), magazyn licznika i `GET /api/billing/v1/entitlements/me/usage` (`platnosci.U05`, `platnosci.U06`; D6 `solutions/04-r04.md`), oświadczenia `nexus_plan`, `nexus_active`, `nexus_tier` (`platnosci.U09`), migracja oświadczeń bez zrywania Nexus One i zakresy przejściowe (`platnosci.U10`), bramka „Free bez AI” (`platnosci.U13`); grupa `billing.funnel` konsumuje `one.premium_extension.*` | 3, 18, 21, 29 | twarda |
 | `design` (`nexus-design`) | korzysta z / dostarcza dla | tokeny z wyjściem Chromium (`design.02`), `@nexus/design-lit` wariant `webui` (`design.07`), `@nexus/design-shell` Lit ze slotem (`design.10`), migracja WebUI Nexus One (`design.16`, wykonywana w repozytorium `nexus-one`); Nexus One oddaje `nexus-design-system` (`design.17`) | 15, 21 | twarda |
 | `home` (`nexus-home`) | korzysta z / dostarcza dla | rejestr aplikacji dla przełącznika (`home.07`), centrum powiadomień — API i SSE (`r07.04`); Nexus One dostarcza `/api/one/v1/devices`, `/downloads`, `/channels`, `/sync/reset`, `/history-index/consent` | 6, 15, 20 / — | twarda / miękka |
-| `platforma` (`nexus-platform`) | korzysta z | brama `/nexus-one/*` (`platforma.E01`), konto poza `danaco-nexus` (`platforma.E05`), rejestr składników i portów (`platforma.E10`), klaster 5434 (`platforma.E12`), Valkey z ACL (`platforma.E13`), Caddy per składnik (`platforma.E15`), sekrety `LoadCredential` (`platforma.E16`), `doctor` i kontrakt gotowości `/api/one/v1/internal/*` (`platforma.E17`), przeniesienie stosu Nexus One z Dockera (`platforma.E24`); repozytoria i reguły `main` (`platforma.W02`), bramka wspólna (`platforma.W04`), runner `nexus-build` (`platforma.W05`), szablon repozytorium (`platforma.W06`), rejestr artefaktów (`platforma.W07`), przedsionek repozytorium (`platforma.W08`), produkcja wewnętrzna (`platforma.W09`), budowa główna (`platforma.W10`), przedsionek ekosystemu (`platforma.W11`), promocja publiczna (`platforma.W12`), kanały klientów Omahy (`platforma.W16`) | 1, 3, 4, 5, 9, 10, 24 | twarda |
+| `platforma` (`nexus-platform`) | korzysta z | brama `/nexus-one/*` (`platforma.E01`), konto poza `danaco-nexus` (`platforma.E05`), rejestr składników i portów (`platforma.E10`), klaster 5434 (`platforma.E12`), Valkey z ACL (`platforma.E13`), Caddy per składnik (`platforma.E15`), sekrety `LoadCredential` (`platforma.E16`), `doctor` i kontrakt gotowości `/api/one/v1/internal/*` (`platforma.E17`), przeniesienie stosu Nexus One z Dockera (`platforma.E24`); repozytorium `DanacoGroup/danaco-nexus-2.0` (`platforma.W02`), bramka wspólna na serwerze (`platforma.W04`), konto budowy `nexus-build` (`platforma.W05`), szablon repozytorium (`platforma.W06`), rejestr artefaktów (`platforma.W07`), przedsionek repozytorium (`platforma.W08`), produkcja wewnętrzna (`platforma.W09`), budowa główna (`platforma.W10`), przedsionek ekosystemu (`platforma.W11`), promocja publiczna (`platforma.W12`), kanały klientów Omahy (`platforma.W16`) | 1, 3, 4, 5, 9, 10, 24 | twarda |
 | szyna i kontrakt (`solutions/04-r04.md`) | korzysta z | schematy koperty i rejestru (`r04.R01`), rejestr typów (`r04.R02`), instancja Valkey szyny i ACL (`r04.R03`), biblioteka `@nexus/events` (`r04.R05`), `check-events` (`r04.R06`), specyfikacja licznika (`r04.R09`), zestawy usuwania i eksportu (`r04.R10`, `r04.R11`); schemat `extensions/premium.json` (`r04.K01`), wymagania slotu (`r04.K02`), `check-extensions` (`r04.K03`), generator E2E warstwy 4 (`r04.K04`), strażnik wyjścia HTTP (`r04.K05`), `conformance/service` (`r04.K07`), szablon bramki (`r04.K08`) | 1, 3, 5, 6, 7, 18, 21 | twarda |
 | `calendar` (`nexus-calendar`) | korzysta z | `/upcoming` (`calendar.03`), API notatek (`calendar.07`), pakiet `calendar-api-contract` i test kontraktowy w `nexus-one` (`calendar.12`), narzędzie migracji `notes-from-nextcloud` (`calendar.13`), API notatek na produkcji wewnętrznej — warunek wydania kroku `one.16` na produkcję (`calendar.15`) | 16, 17 | twarda |
 | `cloud` (`nexus-cloud`) | korzysta z | poświadczenia WebDAV urządzenia (`cloud.15`), WebDAV i odpowiedź 507 | 17, 18 | twarda |
@@ -507,10 +505,10 @@ Zapis kroków według `architektura-nexus.md` rozdz. 0.5; kolumna „Wymagane w 
 | `nexus-one-1/nexus-account/service/src/{common,database,rate-limit,config}` (część używana przez Sync) | `nexus-one/apps/sync-server/src/common/` | wydzielenie zależności `SyncService` |
 | `nexus-one-1/nexus-account/service/drizzle-sync/` | `nexus-one/apps/sync-server/drizzle/` | migracja 0000 bez zmian |
 | `nexus-one-1/nexus-account/service/test/{sync,nexus-sync}.test.ts`, `sync-client.ts`, `database.ts`, `containers.test.ts` | `nexus-one/apps/sync-server/test/` | Testcontainers na podmanie; `sync-client.ts` także jako klient testu wydania (krok `one.09`) |
-| `nexus-one-1/nexus-infra/update-server/` | `nexus-one/apps/update-server/` | moduł Go `github.com/DanacoGroup/nexus-one/update-server` |
+| `nexus-one-1/nexus-infra/update-server/` | `nexus-one/apps/update-server/` | moduł Go `apps/update-server` w `nexus-one/kod` |
 | `nexus-one-1/nexus-infra/sync/{wydanie.sh,renderuj.sh,szablony/}` | `nexus-one/deploy/` | jednostki przemianowane na `danaco-nexus-one-*`; wartości (konta, porty) z rejestru `nexus-platform` |
 | `nexus-one-1/docs/` | `nexus-one/docs/` | ADR zastąpione decyzjami Nexus 2.0 oznaczone |
-| `nexus-one-1/.github/workflows/{nexus-infra,security,release-linux}.yml` | `nexus-one/.github/workflows/{update-server,security,browser-linux}.yml` | przepływy wielokrotnego użytku z `nexus-platform` (`platforma.W04`) |
+| `nexus-one-1/.github/workflows/{nexus-infra,security,release-linux}.yml` | bramka na serwerze (`repozytorium/wydania/budowa/bramka-kroku.sh`, profile `go`, `chromium`) | przepływy GitHub Actions wygasają; ich kontrole przechodzą do bramki wspólnej (`platforma.W04`) |
 | `nexus-one-2/nexus-infra/deploy/publish-packages.sh` | `nexus-one/tools/packaging/linux/publish-packages.sh` | klucz OpenPGP linii 1, adresy `…/nexus-one/update/repo` |
 | `nexus-one-2/nexus-infra/deploy/publish-windows.sh` | `nexus-one/tools/packaging/windows/publish-windows.sh` | zamiast `releases.json` — `update-server catalog publish`; GUID z łatki 0018 linii 1 |
 | `nexus-one-2/docs/adr/0039-windows-cross-build-and-test-machine.md`, `0050-windows-auto-update.md` | `nexus-one/docs/adr/` jako wejście do nowej decyzji o `UpdaterSetup.exe` | maszyna testowa: `danaco-srodowisko windows` (zasady serwera) |
@@ -748,7 +746,7 @@ Porty według rejestru `nexus-platform/uslugi/skladniki.json` i rozstrzygnięcia
 | Sondy | `GET /health/live`, `GET /health/ready?rodzaj=lekka\|ciezka` (rozstrzygnięcie 10, `architektura-platforma.md` część E 6.3; serwer Sync 9280, serwer aktualizacji 9282; `doctor` i strona stanu r15 czytają `rodzaj=lekka`), `/metrics` (9281, 9283) | 9287 i port z puli / 9288 i port z puli | 9285 i port z puli / 9286 i port z puli |
 | Zimny start | 1. PostgreSQL i szyna Valkey aktywne; 2. migracje Drizzle (faza `expand` przy wydaniu); 3. start `danaco-nexus-one-sync`; 4. `curl -fsS '127.0.0.1:9280/health/ready?rodzaj=lekka'`; 5. start `danaco-nexus-one-update`, `curl -fsS '127.0.0.1:9282/health/ready?rodzaj=lekka'`; 6. Caddy przeładowany; 7. `nexus-events pending --group one.events` = 0 po ≤ 5 min; 8. `curl -fsS '127.0.0.1:9280/health/ready?rodzaj=ciezka'` (wiek outboksu, opóźnienie grupy) | jw. z portami przedsionka ekosystemu (9287, 9288 i pula) | jw. z portami przedsionka składnika (9285, 9286 i pula) |
 | Zależności zewnętrzne | JWKS i `/oauth/*` `nexus-identity` (przez pętlę zwrotną); źródła list zagrożeń (URLhaus, Phishing.Database); Chrome Web Store (rozszerzenia, ADR-0008); Open-Meteo (pogoda na nowej karcie, ADR-0048) | jw. | jw. |
-| Budowa przeglądarki | runner `nexus-build` (`platforma.W05`), drzewo Chromium poza gitem (`CHROMIUM_ROOT`), `depot_tools`, kompilacja `-j 24` z `nice -n 19 ionice -c3` (`CLAUDE.md` linii 1), MSVC + Windows SDK w `/danaco/programy/kod/msvc`, maszyna testowa `danaco-srodowisko windows` | — | — |
+| Budowa przeglądarki | konto `nexus-build` na serwerze (`platforma.W05`), drzewo Chromium poza gitem (`CHROMIUM_ROOT`), `depot_tools`, kompilacja `-j 24` z `nice -n 19 ionice -c3` (`CLAUDE.md` linii 1), MSVC + Windows SDK w `/danaco/programy/kod/msvc`, maszyna testowa `danaco-srodowisko windows` | — | — |
 | Rotacja sekretów | klucz CUP: nowa wersja = nowe wydanie przeglądarki (ADR-0045); `NEXUS_DATA_ENCRYPTION_KEYS`: dopisanie nowego klucza na początek listy (FieldCipher czyta wszystkie); klucz OpenPGP: nowy `nexus-one-archive-keyring` w pakiecie przed zmianą podpisu | — | — |
 | Cofnięcie | wydanie poprzedniej wersji serwera przez kanał rejestru (`platforma.W12`, `rollback_floor`); przeglądarka: `catalog rollout --rollout 0` dla wadliwej wersji (Omaha nie obniża wersji zainstalowanej) | — | — |
 
@@ -760,7 +758,7 @@ Porty według rejestru `nexus-platform/uslugi/skladniki.json` i rozstrzygnięcia
 | Nr | Decyzja przyjęta w zadaniu | Uzasadnienie | Odwracalna |
 |---|---|---|---|
 | D-01 | Linia 1 wiążąca; z linii 2 tylko `dist/` (układ repozytorium, numeracja), `publish-packages.sh`, `publish-windows.sh`, procedura budowy Windows i `UpdaterSetup.exe` | polecenie właściciela; linia 1 ma nowsze ADR (do 0052) | tak |
-| D-02 | Repozytorium docelowe `nexus-one` = istniejące `DanacoGroup/nexus-one`, przebudowane przez PR | historia komponentów już scalona (ADR-0052); nowe repozytorium gubiłoby ją | tak |
+| D-02 | Repozytorium docelowe `nexus-one` = istniejące repozytorium `nexus-one` (dziś `nexus-one/kod`), przebudowane w miejscu | historia komponentów już scalona (ADR-0052); nowe repozytorium gubiłoby ją | tak |
 | D-03 | Zakresy `nexus.one.sync` (protokół Sync) i `nexus.one.policy` (zasady profilu) zastępują `nexus.sync` i `nexus.browser_policy`; pozostałe trasy `nexus.one.read`/`.write`; odbiorca `nexus-one` (rozstrzygnięcie nr 9), `nexus-one-sync` i stare zakresy przyjmowane przejściowo ≥ 180 dni, zamknięcie w `one.27` | `architektura-tozsamosc.md` A.4.5, `architektura-nexus.md` zał. A.3 | tak |
 | D-04 | Tryb lokalny asystenta z Ollamą (ADR-0030) wygaszony | zasada „Free bez AI”; tryb działa bez konta, więc nie da się go ograniczyć planem | tak |
 | D-05 | Serwer Sync zostaje w TypeScript/NestJS | działa na przedsionku; protokół i testy zgodności gotowe | tak |

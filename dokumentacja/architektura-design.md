@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-design.md` (para: `plan-wykonawczy-design.md`) |
 | Składnik | `design` — system projektowy (tokeny, kroje, ikony, komponenty React i Lit), powłoka nawigacji między aplikacjami, znaki marki; temat r08 |
-| Repozytorium | `DanacoGroup/nexus-design` (pakiety `@nexus/design-*` publikowane do Verdaccio 127.0.0.1:4873; dokumentacja jako witryna statyczna) |
+| Repozytorium | `nexus-design/kod` (pakiety `@nexus/design-*` publikowane do Verdaccio 127.0.0.1:4873; dokumentacja jako witryna statyczna) |
 | Pozycja w tabeli składników | `n = 4` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | fundament (warstwa 1): Nexus Home, tożsamość, platforma, płatności, system projektowy, witryna, migracja |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `design` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `design`, 4 |
-| Repozytorium | `DanacoGroup/nexus-design`, rodzaj `package` w potoku (kontrakt `design.shell`) |
+| Repozytorium | `nexus-design/kod`, rodzaj `package` w potoku (kontrakt `design.shell`) |
 | Porty | blok 9240–9249 zarezerwowany, nieużywany (składnik bez usługi) |
 | Konta, bazy, Valkey | brak (bez danych osobowych i bez procesu serwerowego) |
 | Pakiety | 9 pakietów npm `@nexus/design-*` (wykaz 2.3.2) w Verdaccio `127.0.0.1:4873`; rastry znaków i pliki Chromium w katalogu wersji rejestru |
@@ -121,7 +121,7 @@ Zasada rozstrzygania: wygrywa wartość, która jest dziś na produkcji publiczn
 
 ### 2.3 Repozytorium i moduły
 
-Repozytorium `DanacoGroup/nexus-design`; profil bramki `node` (`architektura-platforma.md` część W rozdz. 2.5). Wersje narzędzi wyłącznie z `nexus-platform/wersje-narzedzi.toml` (`architektura-platforma.md` część W): **Node 26** (na serwerze 26.8.2), **pnpm 12** (na serwerze 12.4.2, magazyn `/danaco/programy/zasoby/pnpm/store`), TypeScript 6 (jak `nexus-one-1/nexus-design-system/package.json`). Plik `.nvmrc` = wersja z `wersje-narzedzi.toml`; kontrola 1 bramki `architektura-platforma.md` część W odrzuca różnicę. Pole `engines.node` w każdym pakiecie: `>=26`.
+Repozytorium `nexus-design/kod`; profil bramki `node` (`architektura-platforma.md` część W rozdz. 2.5). Wersje narzędzi wyłącznie z `nexus-platform/wersje-narzedzi.toml` (`architektura-platforma.md` część W): **Node 26** (na serwerze 26.8.2), **pnpm 12** (na serwerze 12.4.2, magazyn `/danaco/programy/zasoby/pnpm/store`), TypeScript 6 (jak `nexus-one-1/nexus-design-system/package.json`). Plik `.nvmrc` = wersja z `wersje-narzedzi.toml`; kontrola 1 bramki `architektura-platforma.md` część W odrzuca różnicę. Pole `engines.node` w każdym pakiecie: `>=26`.
 
 Wszystkie pakiety mają zakres npm **`@nexus`** i przedrostek nazwy `design-` — ten sam zakres co `@nexus/identity-client` (`architektura-tozsamosc.md`, `tozsamosc.07`) i `@nexus/entitlements` (`architektura-platnosci.md` część U). Przedrostek `design-` usuwa kolizję z niepublikowanymi pakietami obszaru roboczego Nexus One (`@nexus/tokens`, `@nexus/react`, `@nexus/lit`, `@nexus/styles`, `@nexus/brand`) w czasie migracji. Miejsce publikacji: rejestr npm produkcji wewnętrznej (rozdz. 2.3.1). Dokument używa wyłącznie pełnych nazw z wykazu 2.3.2; skróty bez zakresu nie występują.
 
@@ -494,7 +494,7 @@ Motyw — jedno miejsce kodu i jeden klucz (wspólnie z `architektura-home.md`):
 | `nexus-one-1/nexus-design-system/packages/{styles,lit,react}` | `packages/{styles,lit,react}` | przechodzi i scala z komponentami Nexus AI (Lit dostaje brakujące odpowiedniki AI) |
 | `nexus-one-1/nexus-design-system/packages/brand/src/*.ts` | `packages/brand/src/` | przechodzi (geometria, ICO, ICNS, macOS, rastry) |
 | `nexus-one-1/nexus-design-system/apps/{gallery,storybook}` | `apps/{gallery,docs}` | przechodzi |
-| `nexus-one-1/.github/workflows/nexus-design-system.yml` | `nexus-design/.github/workflows/` → wywołania `bramka.yml` i `wydanie.yml` z `nexus-platform` (`architektura-platforma.md` część W) | przechodzi (kroki testów i zrzutów jako kontrole profilu `node` + zadania własne repozytorium) |
+| `nexus-one-1/.github/workflows/nexus-design-system.yml` | bramka na serwerze (`repozytorium/wydania/budowa/bramka-kroku.sh`, `architektura-platforma.md` część W) | przechodzi (kroki testów i zrzutów jako kontrole profilu `node` + zadania własne repozytorium) |
 | `nexus-mail/nexus-mail/packages/design-system/src/themes.ts`, `themes.test.ts` | `packages/tokens/test/roles.test.ts` | przechodzi (test równości zestawu ról w motywach) |
 | `nexus-mail/nexus-mail/packages/design-system/scripts/build-tokens.mjs` (wyjście `native`) | `packages/tokens/scripts/formats/native.ts` | przechodzi warunkowo (r09) |
 | `nexus-mail/nexus-mail/packages/design-system/src/web/*` | `nexus-mail` (aplikacja) `packages/mail-ui` | zostaje w aplikacji Mail (komponenty dziedzinowe) |
