@@ -9,7 +9,7 @@ Platforma, aplikacje Nexus 2.0 (indeks pakietów `nexus`, rejestr npm), agenci b
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `api-contracts-python/` | pakiet `nexus-api-contracts` | krok `platforma.K01` | tak |
 | `api-contracts-ts/` | pakiet `@nexus/api-contracts` | krok `platforma.K01` | tak |
 | `app-contract-python/` | pakiet `nexus-app-contract` i polecenie `nexus-contract` (kontrakt aplikacji Free) | krok `r04.K01` | tak |

@@ -1,15 +1,15 @@
-# nexus-platform/contracts
+# umowy/contracts
 
 ## Cel
 Kontrakty wspólne ekosystemu Nexus 2.0 w postaci danych: katalog typów błędów, schematy zdarzeń, trasy, lista „Free bez AI”, schemat kontekstu powłoki wraz z plikami wzorcowymi, schematy rejestru aplikacji, adresów etapu i rozszerzeń Premium oraz wzorce nazw wycofanych. Źródło dla bibliotek `nexus-api-contracts` i `@nexus/api-contracts` oraz dla bramki.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `problems.json` | katalog 19 typów błędów RFC 9457 (`architektura-nexus.md` zał. A.2) | krok `platforma.K01` | tak |
 | `events/` | koperta, pola zakazane, rejestr typów `registry.json` i schematy `<typ>.v1.json` zdarzeń fundamentu (zał. A.5, A.6) i aplikacji Free | kroki `platforma.K01`, `r04.R01`, `r04.R02` | tak |
 | `routes.json` | prefiksy `/api/<id>/` i porty 23 składników z HTTP w trzech środowiskach (zał. A.1.1, A.12, B) | krok `platforma.K01` | tak |
@@ -32,6 +32,10 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `examples/premium-targets.json` | lista celów warstwy 3 wygenerowana z `examples/apps.json` poleceniem `nexus-contract premium-targets`; wzorzec przed pierwszą budową główną | krok `r04.K01` | tak |
 | `extensions/premium-targets.schema.json` | schemat `premium-targets.json` (hosty, ścieżki bazowe i prefiksy tras 9 usług Premium) | krok `r04.K01` | tak |
 | `extensions/fixtures/` | pliki wzorcowe poprawnych i niepoprawnych deklaracji punktów Premium | krok `r04.K01` | tak |
+| `extensions/README.md` | opis katalogu schematów rozszerzeń | krok `r04.K01` | tak |
+| `extensions/extensions-registry.schema.json` | schemat rejestru rozszerzeń `registry/extensions.json` składanego przez budowę główną (zał. A.8) | krok `r04.K06` | tak |
+| `extensions/funnel-catalog.schema.json` | schemat katalogu punktów styku lejka Free do Premium (`solutions/14-r14.md` rozdz. 6.4) | krok `r04.K06` | tak |
+| `examples/README.md`, `native/README.md`, `shell-context/README.md` | opisy katalogów | budowa Nexus 2.0 | tak |
 | `examples/extensions.agent.json` | przykładowa rejestracja działań Agenta Nexus dla punktów Nexus Mail | krok `platforma.K02` | tak |
 | `retired-names.txt` | wzorce nazw wycofanych (rozdz. 18), jedno wyrażenie na wiersz | krok `platforma.E27` | tak |
 | `retired-names-exceptions.txt` | wyjątki kontroli nazw wycofanych: pliki blokad, negatywne materiały testów, liczby bez związku z portami | krok `platforma.E27` | tak |

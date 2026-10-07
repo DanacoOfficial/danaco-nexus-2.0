@@ -7,7 +7,7 @@ from pathlib import Path
 
 from nexus_releases.gate.config import DEFAULT_TOOL_VERSIONS, load_tool_versions
 from nexus_releases.repository.registry import RepositoryEntry, load_registry
-from nexus_releases.repository.template import DEFAULT_TEMPLATE, render, variables
+from nexus_releases.repository.template import DEFAULT_TEMPLATE, render, skeleton_files, variables
 
 IDENTITY = {
     "GIT_AUTHOR_NAME": "Test",
@@ -31,7 +31,7 @@ def skeleton_repository(directory: Path, entry: RepositoryEntry | None = None) -
     """Repozytorium git z plikami szkieletu zatwierdzonymi jednym commitem."""
     entry = entry or load_registry()["identity"]
     values = variables(entry, load_tool_versions(DEFAULT_TOOL_VERSIONS))
-    for name, text in render(DEFAULT_TEMPLATE, values).items():
+    for name, text in skeleton_files(entry, render(DEFAULT_TEMPLATE, values)).items():
         (directory / name).parent.mkdir(parents=True, exist_ok=True)
         (directory / name).write_text(text, encoding="utf-8")
     git(directory, "init", "-q", "-b", "main")

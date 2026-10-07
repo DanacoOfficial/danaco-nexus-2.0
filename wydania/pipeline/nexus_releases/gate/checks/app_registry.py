@@ -12,7 +12,7 @@ from ..result import Outcome
 from ..run import run_command
 from .commands import tail
 
-#: (plik w repozytorium, schemat w `nexus-platform/contracts/`, warstwy dozwolone: None = każda,
+#: (plik w repozytorium, schemat w `umowy/contracts/`, warstwy dozwolone: None = każda,
 #: definicja w schemacie, którą waliduje plik: None = cały schemat)
 REGISTRY_FILES = (
     ("app.manifest.json", "app-registry.schema.json", None, "manifest"),

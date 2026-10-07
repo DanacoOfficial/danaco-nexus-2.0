@@ -9,13 +9,13 @@ Agenci budowy Nexus 2.0 (bramka i scalanie kroków), konta potoku na serwerze (`
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `pyproject.toml` | pakiet `nexus-releases` bez zależności zewnętrznych (koło z `pipeline/nexus_releases`, dane z `config/` i `repository-template/files`), ustawienia ruff | układ repozytorium (rozstrzygnięcie 28) | tak |
 | `.python-version` | wersja interpretera dla `uv` | układ repozytorium (rozstrzygnięcie 28) | tak |
 | `config/` | rejestr repozytoriów bramki i wersje narzędzi | kroki `platforma.W04`, `W06` | tak |
 | `pipeline/` | pakiet `nexus_releases` i jego testy | kroki `platforma.W03`–`W21` | tak |
 | `repository-template/` | szkielet repozytorium wewnętrznego `kod/` | krok `platforma.W06` | tak |
-| `budowa/` | skrypty budowy kroków: bramka, scalanie, przeniesienie do `repozytorium/`, zabezpieczenie pracy, stan budowy | orkiestracja Nexus 2.0 | tak |
+| `budowa/` | skrypty budowy kroków: bramka, scalanie, przeniesienie do `repozytorium/`, zabezpieczenie pracy, stan budowy | budowa Nexus 2.0 | tak |
 
 ## Uruchamianie
 Testy pakietu uruchamia `pytest` w `../platforma` (ścieżka `../wydania/pipeline/tests` w jego konfiguracji). Lint: `uvx ruff check . && uvx ruff format --check .` w tym katalogu.

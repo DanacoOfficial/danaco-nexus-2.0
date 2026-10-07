@@ -1,4 +1,4 @@
-"""Dostęp do plików kontraktów z `contracts/` repozytorium `nexus-platform`.
+"""Dostęp do plików kontraktów z `umowy/contracts/` repozytorium `danaco-nexus-2.0`.
 
 W zbudowanym pakiecie pliki leżą w katalogu `data/` obok kodu; w drzewie źródłowym
 czytane są wprost z `contracts/` korzenia repozytorium.

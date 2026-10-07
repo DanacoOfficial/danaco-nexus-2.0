@@ -29,7 +29,7 @@ def add_parser(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") 
     parser.add_argument(
         "--registry-only",
         action="store_true",
-        help="tylko schematy całego rejestru (bramka nexus-platform)",
+        help="tylko schematy całego rejestru (bramka nexus-releases)",
     )
     parser.set_defaults(handler=run)
 

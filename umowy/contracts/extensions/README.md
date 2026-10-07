@@ -1,4 +1,4 @@
-# nexus-platform/contracts/extensions
+# umowy/contracts/extensions
 
 ## Cel
 Schematy punktów rozszerzeń Premium (`architektura-nexus.md` zał. A.8): deklaracja aplikacji Free i Nexus Home, rejestracja działań w usłudze Premium oraz lista celów warstwy 3 generowana z rejestru aplikacji.
