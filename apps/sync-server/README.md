@@ -1,4 +1,4 @@
-# nexus-browser/apps/sync-server
+# nexus-one/apps/sync-server
 
 ## Cel
 Serwer protokołu Chromium Sync dla Nexus One (pakiet `@nexus/one-sync-server`): protokół Sync na tokenach Nexus Home, warstwa zgodności tokenów Chromium z OIDC Nexusa, wywołanie wewnętrzne usuwające dane konta i sondy zdrowia. Serwer przechowuje `specifics` jako nieprzezroczyste bajty, a dane wrażliwe przyjmuje wyłącznie zaszyfrowane po stronie klienta.

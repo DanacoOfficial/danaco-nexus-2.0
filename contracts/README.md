@@ -1,4 +1,4 @@
-# nexus-browser/contracts
+# nexus-one/contracts
 
 ## Cel
 Kontrakty własne składnika: schematy zdarzeń `events/<type>.v<n>.json` i oczekiwania wobec innych składników `expectations/*.json`.

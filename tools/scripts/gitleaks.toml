@@ -1,6 +1,6 @@
-# Reguły gitleaks repozytorium nexus-browser: domyślny zestaw z wyłączeniem danych testowych
+# Reguły gitleaks repozytorium nexus-one: domyślny zestaw z wyłączeniem danych testowych
 # (hasła kont testowych, klucze fikstur SAML generowane wyłącznie na potrzeby testów).
-title = "nexus-browser"
+title = "nexus-one"
 
 [extend]
 useDefault = true

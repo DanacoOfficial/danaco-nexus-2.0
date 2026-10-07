@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/catalog"
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/cup"
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/omaha"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/catalog"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/cup"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/omaha"
 )
 
 const appID = "{8a69d345-d564-463c-aff1-a69d9e530f96}"

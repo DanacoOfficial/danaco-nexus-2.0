@@ -8,6 +8,7 @@ import {
   encodeClientMessage,
   type ClientToServerMessage,
   type ClientToServerResponse,
+  type CommitEntryResponse,
   type SyncEntityMessage,
 } from '../src/protocol/protocol.js';
 
@@ -129,4 +130,31 @@ export class SyncTestClient {
   commit(entries: SyncEntityMessage[]) {
     return this.send({ message_contents: 1, commit: { entries, cache_guid: this.cacheGuid } });
   }
+}
+
+/** Sekcja GetUpdates odpowiedzi; jej brak przerywa test. */
+export function updatesOf(response: ClientToServerResponse) {
+  if (response.get_updates === undefined) throw new Error('odpowiedź bez get_updates');
+  return response.get_updates;
+}
+
+/** Pierwszy wynik commitu; brak przerywa test. */
+export function firstResult(response: ClientToServerResponse): CommitEntryResponse {
+  const result = response.commit?.entryResponse[0];
+  if (result === undefined) throw new Error('odpowiedź commit bez wyniku');
+  return result;
+}
+
+/** Wpis spełniający warunek; brak przerywa test. */
+export function entryWhere(
+  entries: SyncEntityMessage[],
+  predicate: (entry: SyncEntityMessage) => boolean,
+): SyncEntityMessage {
+  const entry = entries.find(predicate);
+  if (entry === undefined) throw new Error('brak oczekiwanego wpisu');
+  return entry;
+}
+
+export function sameBytes(actual: Uint8Array | undefined, expected: Uint8Array): boolean {
+  return actual !== undefined && Buffer.from(actual).equals(Buffer.from(expected));
 }

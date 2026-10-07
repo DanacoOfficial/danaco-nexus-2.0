@@ -1,7 +1,7 @@
-# nexus-browser/docs
+# nexus-one/docs
 
 ## Cel
-Dokumentacja składnika: `adr/`, `help/`, `runbooks/`.
+Dokumentacja Nexus One: decyzje (`adr/`), architektura linii 1 nadal obowiązująca, instrukcje dewelopera i operatora, badania drzewa Chromium, notatki historyczne.
 
 ## Kto korzysta
 Autorzy składnika, operatorzy, właściciel.
@@ -10,8 +10,8 @@ Autorzy składnika, operatorzy, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
-| `adr/, architecture/, development/, operations/, performance/, research/, security/, user/, validation/` | dokumentacja przeniesiona z nexus-one | krok `one.01` | tak |
-| `history/` | notatki robocze z czasów Nexusa 1.0 (postęp, blokady, decyzje, instrukcja robocza) | krok `one.01` | tak |
+| `adr/, architecture/, development/, operations/, performance/, research/, user/` | dokumentacja przeniesiona z nexus-one i uaktualniona do Nexusa 2.0 | krok `one.01`, porządki 07.10.2026 | tak |
+| `history/` | `BLOCKERS.md` (numery blokad B1–B14 cytowane w planie) i `deploy-sync-README.md` (wdrożenie Sync do kroku `one.04`) | krok `one.01` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

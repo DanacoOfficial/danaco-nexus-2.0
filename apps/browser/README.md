@@ -37,8 +37,8 @@ Katalog repozytorium projektu (ADR-0052); nie zawiera kodu Chromium. Zawiera:
 ## Praca
 
 ```bash
-export PATH=/danaco/nexus-one1/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
-CHROMIUM_ROOT=/danaco/nexus-one1/chromium scripts/sync.sh      # drzewo na przypiętym tagu
+export PATH=/danaco-projects/danaco-nexus-2.0/materialy/chromium/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
+CHROMIUM_ROOT=/danaco-projects/danaco-nexus-2.0/materialy/chromium/chromium scripts/sync.sh # drzewo na przypiętym tagu
 scripts/apply-patches.sh                                        # nexus/ + overrides/ + patches/series
 NEXUS_JOBS=24 scripts/build.sh linux_x64_dev chrome             # warianty: nexus/build/args/*.gn
 ```
@@ -85,7 +85,7 @@ Skrypt przygotowuje środowisko i sprawdza logowanie oraz synchronizację:
 Wszystkie testy przyjmują ścieżkę binarki jako pierwszy argument; usługi uruchamiają z katalogów `dist`.
 Testy `assistant-panel`, `family-policy`, `extension-cws`, `sidebar-panel` i `cloud-backup` korzystają
 z implementacji referencyjnych Nexus One (konto, chmura, brama modeli) i logowania sprzed ADR-0050 — do przepisania
-na API Nexusa razem z etapami E2–E6 (`docs/architecture/integracja-nexus.md`).
+na API Nexusa 2.0 w kroku `one.22` (`repozytorium/dokumentacja/plan-wykonawczy-one.md`).
 
 | Test | Sprawdza | Dodatkowe argumenty |
 |---|---|---|

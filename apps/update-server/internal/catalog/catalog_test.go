@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/catalog"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/catalog"
 )
 
 const valid = `{"apps":[{"appId":"{app}","channels":{"stable":[

@@ -1,4 +1,4 @@
-# nexus-browser/openapi
+# nexus-one/openapi
 
 ## Cel
 Opis API składnika generowany z kodu: `openapi.json` (OpenAPI 3.1).

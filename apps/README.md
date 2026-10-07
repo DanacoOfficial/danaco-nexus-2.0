@@ -1,7 +1,7 @@
-# nexus-browser/apps
+# nexus-one/apps
 
 ## Cel
-Każdy osobno budowany program repozytorium: interfejs `web`, usługa HTTP `api`, proces roboczy `worker` i inne. Jeden program to jeden katalog z własnym `package.json` albo `pyproject.toml`.
+Osobno budowane programy Nexus One: przeglądarka, serwer Sync i serwer aktualizacji. Jeden program to jeden katalog.
 
 ## Kto korzysta
 Autorzy składnika, potok budowy artefaktu.

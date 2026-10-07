@@ -1,4 +1,4 @@
-# nexus-browser/extensions
+# nexus-one/extensions
 
 ## Cel
 Deklaracja punktów rozszerzeń: `premium.json` (aplikacje Free i Nexus Home) albo `extensions.json` (usługi Premium).

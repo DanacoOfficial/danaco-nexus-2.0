@@ -1,7 +1,7 @@
 # Nexus One — funkcje rozszerzone (zakres zgłoszony przez właściciela 01.10.2026)
 
 Faza F16. Każda grupa przed wdrożeniem dostaje projekt (makietę) do akceptacji właściciela i ADR. Funkcje
-oznaczone „agent” wymagają asystenta Nexusa w przeglądarce (E1, `docs/architecture/integracja-nexus.md`).
+oznaczone „agent” wymagają asystenta Nexusa w przeglądarce (Agent Nexus, `repozytorium/dokumentacja/architektura-one.md`).
 
 ## 1. Karty i okna
 

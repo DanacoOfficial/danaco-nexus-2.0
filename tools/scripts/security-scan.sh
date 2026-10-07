@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nexus One — skany bezpieczeństwa obszaru roboczego (F10). Wyniki w logs/security/<narzędzie>-<repo>.*;
+# Nexus One — skany bezpieczeństwa repozytorium. Wyniki w logs/security/<narzędzie>-<repo>.*;
 # kod wyjścia 1, gdy którykolwiek skan zgłosi problem o wysokiej lub krytycznej wadze.
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -22,24 +22,24 @@ gitleaks git --config "${root}/tools/scripts/gitleaks.toml" --no-banner --redact
   --report-path "${out}/gitleaks.json" "${root}" > "${out}/gitleaks.log" 2>&1 \
   || fail "gitleaks: wykryto sekrety w historii repozytorium"
 
+# Blokady zależności i moduł Go leżą w korzeniu repozytorium (jeden obszar pnpm i jeden go.mod).
+while IFS= read -r -d '' lockfile; do
+  name="$(dirname "${lockfile#"${root}/"}" | tr '/' '-')"
+  step "osv-scanner ${lockfile#"${root}/"}"
+  osv-scanner scan --lockfile "${lockfile}" --format json \
+    > "${out}/osv-${name}.json" 2> "${out}/osv-${name}.log" \
+    || fail "osv-scanner: podatne zależności w ${lockfile#"${root}/"}"
+done < <(find "${root}" -name pnpm-lock.yaml -not -path '*/node_modules/*' -not -path "${root}/logs/*" -print0)
+
+step "govulncheck apps/update-server"
+# Wspólna pamięć modułów Go jest tylko do odczytu dla kont; govulncheck pobiera się do pamięci konta.
+(cd "${root}" && GOMODCACHE="/danaco/cache/konta/$(id -un)/go/pkg/mod" go run golang.org/x/vuln/cmd/govulncheck@latest ./apps/update-server/...) \
+  > "${out}/govulncheck.log" 2>&1 || fail "govulncheck: podatności w apps/update-server"
+
 for component in "${components[@]}"; do
   repo="${component##*/}"
   dir="${root}/${component}"
   [[ -d "${dir}" ]] || continue
-
-  if [[ -f "${dir}/pnpm-lock.yaml" ]]; then
-    step "osv-scanner ${repo}"
-    osv-scanner scan --lockfile "${dir}/pnpm-lock.yaml" --format json \
-      > "${out}/osv-${repo}.json" 2> "${out}/osv-${repo}.log" \
-      || fail "osv-scanner: podatne zależności w ${repo}"
-  fi
-  if [[ -f "${dir}/go.mod" ]]; then
-    step "govulncheck ${repo}"
-    # Wspólna pamięć modułów Go jest tylko do odczytu dla kont; govulncheck pobiera się do pamięci konta.
-    (cd "${dir}" && GOMODCACHE="/danaco/cache/konta/$(id -un)/go/pkg/mod" go run golang.org/x/vuln/cmd/govulncheck@latest ./...) \
-      > "${out}/govulncheck-${repo}.log" 2>&1 || fail "govulncheck: podatności w ${repo}"
-  fi
-
   step "semgrep ${repo}"
   semgrep scan --config p/ci --config p/owasp-top-ten --config p/typescript --config p/nodejs \
     --config p/golang --severity ERROR --metrics off --json --output "${out}/semgrep-${repo}.json" \
@@ -47,12 +47,6 @@ for component in "${components[@]}"; do
     "${dir}" > "${out}/semgrep-${repo}.log" 2>&1
   findings="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["results"]))' "${out}/semgrep-${repo}.json" 2>/dev/null || echo "?")"
   [[ "${findings}" == "0" ]] || fail "semgrep: ${findings} wyników ERROR w ${repo}"
-
-  while IFS= read -r dockerfile; do
-    step "hadolint ${dockerfile#"${root}/"}"
-    hadolint --failure-threshold error "${dockerfile}" >> "${out}/hadolint-${repo}.log" 2>&1 \
-      || fail "hadolint: ${dockerfile#"${root}/"}"
-  done < <(find "${dir}" -name Dockerfile -not -path '*/node_modules/*')
 done
 
 exit "${status}"

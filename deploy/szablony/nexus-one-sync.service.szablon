@@ -1,6 +1,6 @@
 [Unit]
 Description=Nexus One — serwer Sync (@ETAP@, 127.0.0.1:@PORT@)
-Documentation=file:///danaco/nexus-one1/docs/architecture/integracja-nexus.md
+Documentation=file:///danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/architektura-one.md
 After=network.target danaco-nexus-postgres.service
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=/danaco

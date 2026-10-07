@@ -34,7 +34,7 @@ Data pomiaru: 29.09.2026. Host: `danaco-nexus`.
 
 Kanał Stable dla Linux według `chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux`
 (odczyt 29.09.2026): **154.0.8037.57**, commit `73c14f6228d7cd537c855007e8f88678969cc0eb`,
-pozycja gałęzi głównej 1689415. Wersja przypięta w `nexus-one-browser/CHROMIUM_VERSION`.
+pozycja gałęzi głównej 1689415. Wersja przypięta w `apps/browser/CHROMIUM_VERSION`.
 
 Windows pokazywał w tym samym czasie 155.0.8059.12 w stopniowym wdrażaniu kanału Stable — linia 155
 nie jest jeszcze Stable na wszystkich platformach, dlatego przypięto 154.

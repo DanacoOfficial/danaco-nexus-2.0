@@ -7,10 +7,14 @@ import {
   bookmarkSpecifics,
   encryptedEntity,
   encryptedPassword,
+  entryWhere,
+  firstResult,
   lengthField,
   nigoriSpecifics,
   plaintextPassword,
   preferenceSpecifics,
+  sameBytes,
+  updatesOf,
 } from './sync-client.js';
 import type { Database } from '../src/database/database.module.js';
 import { syncEntities } from '../src/database/schema.js';
@@ -101,7 +105,7 @@ describe('synchronizacja dwóch klientów', () => {
     const initial = await withCustomPassphrase(laptop);
     // Bez GCM/FCM (ADR-0041) każda odpowiedź ustawia interwał odpytywania klienta.
     expect(initial.client_command?.set_sync_poll_interval).toBe(120);
-    const entries = initial.get_updates?.entries ?? [];
+    const entries = updatesOf(initial).entries;
     expect(entries.map((entry) => entry.server_defined_unique_tag).sort()).toEqual([
       'bookmark_bar',
       'google_chrome_bookmarks',
@@ -109,15 +113,18 @@ describe('synchronizacja dwóch klientów', () => {
       'other_bookmarks',
       'synced_bookmarks',
     ]);
-    const bookmarkBar = entries.find((entry) => entry.server_defined_unique_tag === 'bookmark_bar');
-    expect(bookmarkBar?.parent_id_string).toBe(`${DataTypeId.BOOKMARKS}_google_chrome_bookmarks`);
+    const bookmarkBar = entryWhere(
+      entries,
+      (entry) => entry.server_defined_unique_tag === 'bookmark_bar',
+    );
+    expect(bookmarkBar.parent_id_string).toBe(`${DataTypeId.BOOKMARKS}_google_chrome_bookmarks`);
 
     const folderId = randomUUID();
     const bookmarkId = randomUUID();
     const committed = await laptop.commit([
       {
         id_string: folderId,
-        parent_id_string: bookmarkBar?.id_string ?? '',
+        parent_id_string: bookmarkBar.id_string ?? '',
         version: 0,
         name: 'Projekty',
         folder: true,
@@ -142,38 +149,42 @@ describe('synchronizacja dwóch klientów', () => {
         specifics: encryptedPassword('ciphertext-of-S3cret-Passw0rd'),
       },
     ]);
-    const results = committed.commit?.entryResponse ?? [];
-    expect(results.map((result) => result.response_type)).toEqual([1, 1, 1]);
-    expect(results[0]?.id_string).toBe(`${DataTypeId.BOOKMARKS}_${folderId}`);
+    expect(committed.commit?.entryResponse.map((result) => result.response_type)).toEqual([
+      1, 1, 1,
+    ]);
+    expect(firstResult(committed).id_string).toBe(`${DataTypeId.BOOKMARKS}_${folderId}`);
 
     const received = await phone.getUpdates(TYPES);
-    const phoneEntries = received.get_updates?.entries ?? [];
-    const bookmark = phoneEntries.find((entry) => entry.originator_client_item_id === bookmarkId);
+    const phoneEntries = updatesOf(received).entries;
+    const bookmark = entryWhere(
+      phoneEntries,
+      (entry) => entry.originator_client_item_id === bookmarkId,
+    );
     expect(bookmark).toMatchObject({
       parent_id_string: `${DataTypeId.BOOKMARKS}_${folderId}`,
       originator_cache_guid: laptop.cacheGuid,
       client_tag_hash: 'bookmark-tag',
       name: 'Nexus',
     });
-    expect(
-      Buffer.from(bookmark?.specifics ?? []).equals(
-        Buffer.from(bookmarkSpecifics('Nexus', 'https://nexus.test/')),
-      ),
-    ).toBe(true);
-    const password = phoneEntries.find((entry) => entry.client_tag_hash === 'password-tag-1');
-    expect(
-      Buffer.from(password?.specifics ?? []).equals(
-        Buffer.from(encryptedPassword('ciphertext-of-S3cret-Passw0rd')),
-      ),
-    ).toBe(true);
-    const nigori = phoneEntries.find(
+    expect(sameBytes(bookmark.specifics, bookmarkSpecifics('Nexus', 'https://nexus.test/'))).toBe(
+      true,
+    );
+    const password = entryWhere(
+      phoneEntries,
+      (entry) => entry.client_tag_hash === 'password-tag-1',
+    );
+    expect(sameBytes(password.specifics, encryptedPassword('ciphertext-of-S3cret-Passw0rd'))).toBe(
+      true,
+    );
+    const nigori = entryWhere(
+      phoneEntries,
       (entry) => entry.server_defined_unique_tag === 'google_chrome_nigori',
     );
-    expect(specificsInfo(nigori?.specifics ?? new Uint8Array()).passphraseType).toBe(
+    expect(specificsInfo(nigori.specifics ?? new Uint8Array()).passphraseType).toBe(
       PassphraseType.CUSTOM,
     );
     // Fraza użytkownika: serwer nie wydaje klucza Keystore, jeśli klient o niego nie prosi.
-    expect(received.get_updates?.encryption_keys).toEqual([]);
+    expect(updatesOf(received).encryption_keys).toEqual([]);
 
     const stored = await db
       .select()
@@ -182,13 +193,14 @@ describe('synchronizacja dwóch klientów', () => {
         and(eq(syncEntities.userId, userId), eq(syncEntities.dataTypeId, DataTypeId.PASSWORDS)),
       );
     expect(stored).toHaveLength(1);
-    expect(stored[0]?.encrypted).toBe(true);
-    expect(specificsInfo(stored[0]?.specifics ?? Buffer.alloc(0)).encrypted).toBe(true);
-    expect(stored[0]?.specifics.includes(Buffer.from('S3cret-Passw0rd'))).toBe(true);
+    const [storedPassword] = stored;
+    if (storedPassword === undefined) throw new Error('brak hasła w bazie');
+    expect(storedPassword.encrypted).toBe(true);
+    expect(specificsInfo(storedPassword.specifics).encrypted).toBe(true);
+    expect(storedPassword.specifics.includes(Buffer.from('S3cret-Passw0rd'))).toBe(true);
     // Treść leży wyłącznie w polu EncryptedData — nie ma pól haseł jawnym tekstem (username/password_value).
-    const inner = readFields(
-      readFields(stored[0]?.specifics ?? Buffer.alloc(0))[0]?.value as Uint8Array,
-    );
+    const [encryptedData] = readFields(storedPassword.specifics);
+    const inner = readFields(encryptedData?.value as Uint8Array);
     expect(inner.map((field) => field.number)).toEqual([1]);
 
     // Przyrostowe pobranie po zmianie na laptopie zwraca tylko nowszą wersję.
@@ -199,10 +211,10 @@ describe('synchronizacja dwóch klientów', () => {
         name: 'Nexus One',
       },
     ]);
-    expect(updated.commit?.entryResponse[0]?.response_type).toBe(CommitResponseType.SUCCESS);
-    const incremental = await phone.getUpdates(TYPES);
-    expect(incremental.get_updates?.entries.map((entry) => entry.name)).toEqual(['Nexus One']);
-    expect(incremental.get_updates?.changes_remaining).toBe(0);
+    expect(firstResult(updated).response_type).toBe(CommitResponseType.SUCCESS);
+    const incremental = updatesOf(await phone.getUpdates(TYPES));
+    expect(incremental.entries.map((entry) => entry.name)).toEqual(['Nexus One']);
+    expect(incremental.changes_remaining).toBe(0);
   });
 
   it('wykrywa konflikty wersji i obsługuje przywrócenie po usunięciu', async () => {
@@ -220,8 +232,9 @@ describe('synchronizacja dwóch klientów', () => {
         specifics: preferenceSpecifics('theme', 'dark'),
       },
     ]);
-    const serverId = created.commit?.entryResponse[0]?.id_string ?? '';
-    const version = created.commit?.entryResponse[0]?.version ?? 0;
+    const createdResult = firstResult(created);
+    const serverId = createdResult.id_string ?? '';
+    const version = createdResult.version ?? 0;
     expect(serverId).toBe(`${PREFERENCES}_pref-theme`);
 
     const duplicate = await second.commit([
@@ -232,7 +245,7 @@ describe('synchronizacja dwóch klientów', () => {
         specifics: preferenceSpecifics('theme', 'light'),
       },
     ]);
-    expect(duplicate.commit?.entryResponse[0]).toMatchObject({
+    expect(firstResult(duplicate)).toMatchObject({
       response_type: CommitResponseType.CONFLICT,
       version,
     });
@@ -245,7 +258,7 @@ describe('synchronizacja dwóch klientów', () => {
         specifics: preferenceSpecifics('theme', 'light'),
       },
     ]);
-    expect(stale.commit?.entryResponse[0]?.response_type).toBe(CommitResponseType.CONFLICT);
+    expect(firstResult(stale).response_type).toBe(CommitResponseType.CONFLICT);
 
     const removed = await first.commit([
       {
@@ -256,9 +269,9 @@ describe('synchronizacja dwóch klientów', () => {
         specifics: preferenceSpecifics('theme', 'dark'),
       },
     ]);
-    expect(removed.commit?.entryResponse[0]?.response_type).toBe(CommitResponseType.SUCCESS);
+    expect(firstResult(removed).response_type).toBe(CommitResponseType.SUCCESS);
     const tombstones = await second.getUpdates([PREFERENCES]);
-    expect(tombstones.get_updates?.entries[0]).toMatchObject({
+    expect(updatesOf(tombstones).entries[0]).toMatchObject({
       id_string: serverId,
       deleted: true,
       client_tag_hash: 'pref-theme',
@@ -266,7 +279,7 @@ describe('synchronizacja dwóch klientów', () => {
 
     const fresh = new SyncTestClient({ app: testApp.app, token });
     const initial = await fresh.getUpdates([PREFERENCES]);
-    expect(initial.get_updates?.entries).toEqual([]);
+    expect(updatesOf(initial).entries).toEqual([]);
 
     const recreated = await second.commit([
       {
@@ -276,14 +289,15 @@ describe('synchronizacja dwóch klientów', () => {
         specifics: preferenceSpecifics('theme', 'system'),
       },
     ]);
-    expect(recreated.commit?.entryResponse[0]?.response_type).toBe(CommitResponseType.SUCCESS);
+    expect(firstResult(recreated).response_type).toBe(CommitResponseType.SUCCESS);
   });
 
   it('usunięcie folderu zakładek usuwa poddrzewo', async () => {
     const { token } = await account();
     const sync = new SyncTestClient({ app: testApp.app, token });
     const initial = await sync.getUpdates([DataTypeId.BOOKMARKS]);
-    const other = initial.get_updates?.entries.find(
+    const other = entryWhere(
+      updatesOf(initial).entries,
       (entry) => entry.server_defined_unique_tag === 'other_bookmarks',
     );
     const [folder, child, grandchild] = [randomUUID(), randomUUID(), randomUUID()];
@@ -312,41 +326,37 @@ describe('synchronizacja dwóch klientów', () => {
         specifics: bookmarkSpecifics('C', 'https://c.test/'),
       },
     ]);
-    const folderResult = created.commit?.entryResponse[0];
+    const folderResult = firstResult(created);
     await sync.getUpdates([DataTypeId.BOOKMARKS]);
     const deleted = await sync.commit([
       {
-        id_string: folderResult?.id_string ?? '',
-        version: folderResult?.version ?? 0,
+        id_string: folderResult.id_string ?? '',
+        version: folderResult.version ?? 0,
         deleted: true,
         specifics: bookmarkSpecifics('A'),
       },
     ]);
-    expect(deleted.commit?.entryResponse[0]?.response_type).toBe(CommitResponseType.SUCCESS);
+    expect(firstResult(deleted).response_type).toBe(CommitResponseType.SUCCESS);
     const updates = await sync.getUpdates([DataTypeId.BOOKMARKS]);
-    expect(updates.get_updates?.entries.filter((entry) => entry.deleted).length).toBe(3);
+    expect(updatesOf(updates).entries.filter((entry) => entry.deleted).length).toBe(3);
 
     const permanent = await sync.commit([
       {
-        id_string: other?.id_string ?? '',
-        version: other?.version ?? 0,
+        id_string: other.id_string ?? '',
+        version: other.version ?? 0,
         specifics: bookmarkSpecifics('x'),
       },
     ]);
-    expect(permanent.commit?.entryResponse[0]?.response_type).toBe(
-      CommitResponseType.INVALID_MESSAGE,
-    );
+    expect(firstResult(permanent).response_type).toBe(CommitResponseType.INVALID_MESSAGE);
     const badUuid = await sync.commit([
       {
         id_string: 'NIE-UUID',
-        parent_id_string: other?.id_string ?? '',
+        parent_id_string: other.id_string ?? '',
         version: 0,
         specifics: bookmarkSpecifics('x'),
       },
     ]);
-    expect(badUuid.commit?.entryResponse[0]?.response_type).toBe(
-      CommitResponseType.INVALID_MESSAGE,
-    );
+    expect(firstResult(badUuid).response_type).toBe(CommitResponseType.INVALID_MESSAGE);
   });
 });
 
@@ -354,17 +364,18 @@ describe('szyfrowanie end-to-end danych wrażliwych', () => {
   it('odrzuca hasła bez frazy synchronizacji, niezaszyfrowane i powrót z frazy do Keystore', async () => {
     const { token } = await account();
     const sync = new SyncTestClient({ app: testApp.app, token });
-    const initial = await sync.getUpdates(TYPES, { needKey: true });
-    expect(initial.get_updates?.encryption_keys).toHaveLength(1);
-    expect(initial.get_updates?.encryption_keys[0]).toHaveLength(16);
-    const nigori = initial.get_updates?.entries.find(
+    const initial = updatesOf(await sync.getUpdates(TYPES, { needKey: true }));
+    expect(initial.encryption_keys).toHaveLength(1);
+    expect(initial.encryption_keys[0]).toHaveLength(16);
+    const nigori = entryWhere(
+      initial.entries,
       (entry) => entry.server_defined_unique_tag === 'google_chrome_nigori',
     );
 
     const withoutPassphrase = await sync.commit([
       { id_string: 'x', version: 0, client_tag_hash: 'pw', specifics: encryptedPassword('c') },
     ]);
-    expect(withoutPassphrase.commit?.entryResponse[0]).toMatchObject({
+    expect(firstResult(withoutPassphrase)).toMatchObject({
       response_type: CommitResponseType.INVALID_MESSAGE,
       error_message: expect.stringContaining('Custom Passphrase'),
     });
@@ -373,20 +384,18 @@ describe('szyfrowanie end-to-end danych wrażliwych', () => {
     const keystore = await sync.commit([
       { ...nigori, specifics: nigoriSpecifics(PassphraseType.KEYSTORE) },
     ]);
-    const keystoreVersion = keystore.commit?.entryResponse[0]?.version ?? 0;
+    const keystoreVersion = firstResult(keystore).version ?? 0;
     const other = new SyncTestClient({ app: testApp.app, token });
-    expect((await other.getUpdates([DataTypeId.NIGORI])).get_updates?.encryption_keys).toHaveLength(
-      1,
-    );
+    expect(updatesOf(await other.getUpdates([DataTypeId.NIGORI])).encryption_keys).toHaveLength(1);
 
     const custom = await sync.commit([
       { ...nigori, version: keystoreVersion, specifics: nigoriSpecifics(PassphraseType.CUSTOM) },
     ]);
-    const customVersion = custom.commit?.entryResponse[0]?.version ?? 0;
+    const customVersion = firstResult(custom).version ?? 0;
     const plain = await sync.commit([
       { id_string: 'x', version: 0, client_tag_hash: 'pw', specifics: plaintextPassword('S3cret') },
     ]);
-    expect(plain.commit?.entryResponse[0]?.error_message).toContain('zaszyfrowane');
+    expect(firstResult(plain).error_message).toContain('zaszyfrowane');
     const autofill = await sync.commit([
       {
         id_string: 'a',
@@ -395,14 +404,14 @@ describe('szyfrowanie end-to-end danych wrażliwych', () => {
         specifics: encryptedEntity(DataTypeId.AUTOFILL_PROFILE, 'c'),
       },
     ]);
-    expect(autofill.commit?.entryResponse[0]?.response_type).toBe(CommitResponseType.SUCCESS);
+    expect(firstResult(autofill).response_type).toBe(CommitResponseType.SUCCESS);
 
     const downgrade = await sync.commit([
       { ...nigori, version: customVersion, specifics: nigoriSpecifics(PassphraseType.KEYSTORE) },
     ]);
-    expect(downgrade.commit?.entryResponse[0]?.error_message).toContain('resetu');
+    expect(firstResult(downgrade).error_message).toContain('resetu');
     const deletedNigori = await sync.commit([{ ...nigori, version: customVersion, deleted: true }]);
-    expect(deletedNigori.commit?.entryResponse[0]?.error_message).toContain('stałą');
+    expect(firstResult(deletedNigori).error_message).toContain('stałą');
   });
 });
 
@@ -417,39 +426,38 @@ describe('pola opcjonalne protokołu', () => {
         entries: [{ client_tag_hash: 'bez-wersji', specifics: preferenceSpecifics('a', '1') }],
       },
     });
-    const entry = created.commit?.entryResponse[0];
+    const entry = firstResult(created);
     expect(entry).toMatchObject({
       response_type: CommitResponseType.SUCCESS,
       id_string: `${PREFERENCES}_bez-wersji`,
     });
+    const entryId = entry.id_string ?? '';
 
     const updated = await sync.commit([
       {
-        id_string: entry?.id_string ?? '',
-        version: entry?.version ?? 0,
+        id_string: entryId,
+        version: entry.version ?? 0,
         specifics: preferenceSpecifics('a', '2'),
       },
     ]);
     const [row] = await db
       .select()
       .from(syncEntities)
-      .where(and(eq(syncEntities.userId, userId), eq(syncEntities.id, entry?.id_string ?? '')));
-    expect(row?.clientTagHash).toBe('bez-wersji');
+      .where(and(eq(syncEntities.userId, userId), eq(syncEntities.id, entryId)));
+    expect(row).toMatchObject({ clientTagHash: 'bez-wersji' });
 
     const tombstone = await sync.commit([
       {
-        id_string: entry?.id_string ?? '',
-        version: updated.commit?.entryResponse[0]?.version ?? 0,
+        id_string: entryId,
+        version: firstResult(updated).version ?? 0,
         deleted: true,
         collaboration: lengthField(1, 'collab-1'),
         specifics: preferenceSpecifics('a', '2'),
       },
     ]);
-    expect(tombstone.commit?.entryResponse[0]?.response_type).toBe(CommitResponseType.SUCCESS);
-    const updates = await sync.getUpdates([PREFERENCES]);
-    expect(Buffer.from(updates.get_updates?.entries[0]?.collaboration ?? []).toString()).toContain(
-      'collab-1',
-    );
+    expect(firstResult(tombstone).response_type).toBe(CommitResponseType.SUCCESS);
+    const [tombstoneEntry] = updatesOf(await sync.getUpdates([PREFERENCES])).entries;
+    expect(Buffer.from(tombstoneEntry?.collaboration ?? []).toString()).toContain('collab-1');
 
     const orphan = await sync.commit([
       {
@@ -459,7 +467,7 @@ describe('pola opcjonalne protokołu', () => {
         specifics: bookmarkSpecifics('x'),
       },
     ]);
-    expect(orphan.commit?.entryResponse[0]?.response_type).toBe(CommitResponseType.SUCCESS);
+    expect(firstResult(orphan).response_type).toBe(CommitResponseType.SUCCESS);
 
     const emptyCommit = await sync.send({ message_contents: 1 });
     expect(emptyCommit.commit?.entryResponse ?? []).toEqual([]);
@@ -468,7 +476,7 @@ describe('pola opcjonalne protokołu', () => {
       message_contents: 2,
       get_updates: { from_progress_marker: [{}] },
     });
-    expect(unknownType.get_updates?.entries).toEqual([]);
+    expect(updatesOf(unknownType).entries).toEqual([]);
   });
 });
 

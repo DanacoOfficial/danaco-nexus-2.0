@@ -9,7 +9,7 @@
 ## Kontekst
 
 Po ADR-0042 konta, MFA, passkeys i plany prowadzi Danaco Nexus. Nexus wystawia dostawcę OIDC (etap E1,
-raport `/danaco/nexus/audyt/nexus-one/e1/RAPORT-E1.md`): kod autoryzacji z PKCE S256, `iss` w powrocie,
+raport `audyt/nexus-one/e1/RAPORT-E1.md`, materiał usunięty z serwera): kod autoryzacji z PKCE S256, `iss` w powrocie,
 klient publiczny `nexus-one-desktop` z powrotem `<wystawca>/oauth/nexus-one/callback`, access token ES256
 `at+jwt` (15 min) z odbiorcami `nexus-api` i `nexus-one-sync`, refresh token rotowany przy każdym użyciu
 z unieważnieniem całej rodziny przy ponownym użyciu, bez okna tolerancji.
