@@ -4,7 +4,7 @@
 Testy przekrojowe modułu studio.
 
 ## Kto korzysta
-Moduł studio, potok `nexus-platform`.
+Moduł studio, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

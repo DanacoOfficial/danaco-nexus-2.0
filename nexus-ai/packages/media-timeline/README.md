@@ -11,7 +11,6 @@ Edytor osi czasu modułu video, moduł audio, agent Nexus (narzędzia `video_*`)
 |---|---|---|---|
 | `package.json` | opis pakietu i skrypty (`generate`, `check-generated`, `build`, `test`, `typecheck`) | krok video.02 | tak |
 | `tsconfig.json`, `tsconfig.build.json` | sprawdzanie typów i budowa do `dist/` | krok video.02 | tak |
-| `vitest.config.ts` | konfiguracja testów | krok video.02 | tak |
 | `scripts/generate-types.mjs` | generator `src/generated/timeline.ts` ze schematu | krok video.02 | tak |
 | `src/generated/` | typy wygenerowane (nie edytować ręcznie) | `pnpm generate` | tak |
 | `src/` | kod i testy pakietu | krok video.02 | tak |

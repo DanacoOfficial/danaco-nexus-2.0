@@ -4,7 +4,7 @@
 Proces API modułu studio (`studio-api`): uruchamia aplikację z `packages/studio/api` na porcie z `NEXUS_STUDIO_HTTP_PORT` (domyślnie 9420).
 
 ## Kto korzysta
-Jednostka systemd modułu studio, potok `nexus-platform`.
+Jednostka systemd modułu studio, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

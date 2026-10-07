@@ -1,10 +1,10 @@
 # nexus-ai/deploy/studio
 
 ## Cel
-Szablony wdrożenia procesu `studio-api` (jednostka systemd, konfiguracja); dodaje je krok wydania studio.18.
+Szablony wdrożenia procesu `studio-api` (jednostka systemd, konfiguracja); dodaje je krok studio.18; wydaje się całą aplikację `nexus-ai` (rozstrzygnięcie 29).
 
 ## Kto korzysta
-Potok `nexus-platform`, właściciel.
+Platforma (`repozytorium/platforma`) i potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

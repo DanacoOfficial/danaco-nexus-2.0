@@ -1,15 +1,15 @@
 # nexus-ai
 
-Nexus AI: czat, głos, analiza plików, OCR, tłumaczenie. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `products/apps/nexus-ai/`.
+Nexus AI: czat, agent, pamięć, przestrzeń robocza, budowa stron, grafika, wideo i dźwięk (moduły niżej). Składnik ekosystemu Nexus 2.0, repozytorium wewnętrzne `kod/` elementu `nexus-ai` (kopia w `repozytorium/nexus-ai`).
 
 ## Cel
-Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-ai.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-ai.md`.
+Kod składnika według architektury `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/architektura-ai.md` i kroków planu `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/plan-wykonawczy-ai.md`.
 
 ## Układ
-Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `kontrakty/`, `migracje/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`. Katalogi powstają w krokach planu; szkielet narzędzi zakłada `nexus-platform` (szablon repozytorium).
+Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `contracts/`, `migrations/`, `extensions/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`. Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
 
 ## Zasady
-Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej bramce (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
 
 ## Moduły
 - `packages/chat/` — czat, głos, analiza plików, OCR, tłumacz
@@ -23,16 +23,17 @@ Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; e
 - `packages/audio/` — mowa, transkrypcja, dźwięk
 
 ## Bramka jakości
-`make gate` uruchamia `nexus-releases gate --local` z `nexus-platform` (ruff, mypy, vulture, pytest z pokryciem, eslint, tsc, vitest, gitleaks, osv-scanner i pozostałe kontrole). Zależności: `UV_PROJECT_ENVIRONMENT=<katalog> uv sync --python 3.12`, `pnpm install --frozen-lockfile`; środowisko Pythona musi być dostępne jako `.venv` w korzeniu, a `node_modules/.bin` i `.venv/bin` w `PATH`.
+Bramka: `nexus-releases gate` z `repozytorium/wydania` (ruff, mypy, vulture, pytest z pokryciem, eslint, tsc, vitest, gitleaks, osv-scanner i pozostałe kontrole); przed scaleniem kroku uruchamia ją `repozytorium/wydania/budowa/bramka-kroku.sh`. Zależności: `UV_PROJECT_ENVIRONMENT=<katalog> uv sync --python 3.12`, `pnpm install --frozen-lockfile`; `node_modules/.bin` i bin środowiska Pythona w `PATH`.
 
 ## Pliki korzenia
 | Plik | Rola |
 |---|---|
 | `nexus-release.toml` | deklaracja składnika dla potoku |
-| `pyproject.toml`, `uv.lock` | obszar roboczy `uv` (pakiety Pythona), ustawienia ruff, mypy i pytest |
+| `pyproject.toml`, `uv.lock` | obszar roboczy `uv` (pakiety Pythona), ustawienia mypy i pytest |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `eslint.config.mjs` | obszar roboczy pakietów JavaScript i reguły ESLint |
-| `.github/workflows/gate.yml` | bramka jakości CI (wspólny przepływ `nexus-platform`) |
-| `.github/workflows/main-without-pr.yml` | sygnał commita na `main` bez scalonego PR |
+| `vitest.config.ts` | ustawienia Vitest dla pakietów TypeScript |
+| `.bramka.toml`, `lefthook.yml`, `ruff.toml`, `turbo.json`, `eslint.rules.mjs` | ustawienia bramki, haków gita, ruff, zadań Turborepo i reguł rozmiaru (pliki zarządzane szablonem) |
 | `.python-version`, `.nvmrc`, `.npmrc` | wersje interpreterów i rejestr pakietów `@nexus` |
+| `.gitignore` | pliki pomijane przez git |
 
 Polecenia lokalne w korzeniu: `uv sync --python 3.12`, `uv run ruff check .`, `uv run mypy --strict .`, `uv run pytest`, `pnpm install --frozen-lockfile`, `pnpm exec eslint . --max-warnings 0`.

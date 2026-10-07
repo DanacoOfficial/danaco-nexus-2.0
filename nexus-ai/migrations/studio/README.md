@@ -4,7 +4,7 @@
 Migracje schematu `studio` (Alembic). Tabela wersji `studio.alembic_version` leży w schemacie `studio`, więc moduł nie koliduje z migracjami innych modułów w tej samej bazie. Adres bazy: zmienna `NEXUS_STUDIO_DATABASE_URL` (np. `postgresql+psycopg://…`).
 
 ## Kto korzysta
-Moduł studio, potok `nexus-platform`.
+Moduł studio, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -4,12 +4,15 @@
 Moduł `builder` aplikacji Nexus AI: strony WWW i aplikacje biznesowe. Pakiety modułu: `domain/`, `api/`, `ui/`.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
+| `domain/` | pakiet `nexus-builder-domain` (opis w `domain/README.md`) | krok builder.01 | tak |
+| `api/` | pakiet `nexus-builder-api` (opis w `api/README.md`) | krok builder.01 | tak |
+| `ui/` | pakiet `@nexus/builder-ui` (opis w `ui/README.md`) | krok builder.01 | tak |
 | `domain/src/nexus_builder_domain/storage/` | walidacja adresów i ścieżek (`paths.py`), limity (`limits.py`), błąd (`errors.py`), bloby na dysku adresowane treścią w obrębie konta (`blobs.py`) | krok builder.03 | tak |
 | `api/src/nexus_builder_api/storage/` | strony (`sites.py`), szkic jako drzewo `site_files` (`drafts.py`), wersje jako manifesty z limitem 50 i ochroną wersji wdrożonych (`versions.py`), sprzątanie blobów (`cleanup.py`) | krok builder.03 | tak |
 

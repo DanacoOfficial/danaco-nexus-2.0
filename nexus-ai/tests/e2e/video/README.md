@@ -4,7 +4,7 @@
 Testy E2E modułu video (Playwright i testy API na przedsionku); scenariusze dodają kolejne kroki planu video.
 
 ## Kto korzysta
-Moduł video, potok `nexus-platform`.
+Moduł video, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
