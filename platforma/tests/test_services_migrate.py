@@ -128,12 +128,12 @@ def test_migrate_starts_unit_with_version_phase_and_release_dir(
 ) -> None:
     seen: list[str] = []
     original = deployment.run
-    drop_in = tmp_path / "run" / "danaco-nexus-chat-migrations.service.d" / "90-run.conf"
+    drop_in = tmp_path / "run" / "danaco-nexus-2-chat-migrations.service.d" / "90-run.conf"
 
     def run(command):
         if "start" in command:
             seen.append(drop_in.read_text(encoding="utf-8"))
-            assert command[-2:] == ["--wait", "danaco-nexus-chat-migrations.service"]
+            assert command[-2:] == ["--wait", "danaco-nexus-2-chat-migrations.service"]
         return original(command)
 
     deployment.run = run
@@ -145,7 +145,7 @@ def test_migrate_starts_unit_with_version_phase_and_release_dir(
     assert "Environment=NEXUS_MIGRATION_PHASE=data" in text
     assert f"WorkingDirectory={deployment.paths.release_files(COMPONENT, NEW)}" in text
     assert not drop_in.exists()
-    assert (tmp_path / "systemd" / "danaco-nexus-chat-migrations.service").is_file()
+    assert (tmp_path / "systemd" / "danaco-nexus-2-chat-migrations.service").is_file()
 
 
 def test_failed_unit_fails_command_and_removes_drop_in(
@@ -277,7 +277,7 @@ def test_part_migrates_from_its_subdirectory_of_application_release(
     add_release(deployment.paths, NEW, "home")
     seen: list[str] = []
     original = deployment.run
-    drop_in = tmp_path / "run" / "danaco-nexus-identity-migrations.service.d" / "90-run.conf"
+    drop_in = tmp_path / "run" / "danaco-nexus-2-identity-migrations.service.d" / "90-run.conf"
 
     def run(command):
         if "start" in command:

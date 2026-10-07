@@ -10,7 +10,7 @@ Szablon jednostki systemd klastra PostgreSQL 18 środowisk `test` i `przedsionek
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E12` | tak |
-| `danaco-nexus-postgres-staging.service.template` | klaster PostgreSQL 18 przedsionków (port 5434, gniazdo w `/run/danaco-nexus-sockets/staging`) | krok `platforma.E12` | tak |
+| `danaco-nexus-2-postgres-staging.service.template` | klaster PostgreSQL 18 przedsionków (port 5434, gniazdo w `/run/danaco-nexus-sockets/staging`) | krok `platforma.E12` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

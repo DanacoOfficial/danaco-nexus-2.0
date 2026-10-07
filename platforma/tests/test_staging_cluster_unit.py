@@ -13,7 +13,7 @@ from services.values import wczytaj_wartosci
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / "apps" / "services" / "templates" / "postgres-staging"
 VALUES = wczytaj_wartosci(ROOT / "apps" / "server" / "values-postgres-staging.env")
-NAME_PATTERN = "danaco-nexus-postgres-staging.service"
+NAME_PATTERN = "danaco-nexus-2-postgres-staging.service"
 CLUSTER = CLUSTERS["przedsionki"]
 
 
@@ -51,7 +51,7 @@ def test_limits_and_hardening_match_shared_services_table() -> None:
     lines = set(_unit().splitlines())
     assert {"MemoryHigh=2G", "MemoryMax=3G", "TasksMax=256", "MemorySwapMax=0"} <= lines
     assert {"NoNewPrivileges=true", "ProtectSystem=strict", "ProtectHome=true"} <= lines
-    assert "OnFailure=danaco-powiadom@%n.service" in lines
+    assert "OnFailure=danaco-nexus-2-powiadom@%n.service" in lines
 
 
 def test_writable_only_data_and_sockets() -> None:

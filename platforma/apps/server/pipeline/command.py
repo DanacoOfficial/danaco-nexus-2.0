@@ -12,7 +12,7 @@ from .. import accounts
 from ..errors import BladInstalacji
 from . import network, pipeline_accounts, registry_layout, registry_units, sudoers, tool_install
 
-JEDNOSTKA_SIECI = "danaco-nexus-runners-nft.service"
+JEDNOSTKA_SIECI = "danaco-nexus-2-runners-nft.service"
 
 
 def _wymagaj_roota() -> None:

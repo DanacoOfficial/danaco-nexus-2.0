@@ -19,7 +19,7 @@ from services.registry import SRODOWISKA
 KORZEN_SRODOWISK = Path("/danaco-projects/danaco-nexus-2.0/nexus-home")
 ETAP_SRODOWISKA = {"production": "produkcja", "staging": "przedsionek", "test": "test"}
 # Sekrety leżą poza projektem (rozstrzygnięcie 25): ten sam układ katalogów, inny korzeń.
-KORZEN_SEKRETOW = Path("/etc/danaco/nexus-home")
+KORZEN_SEKRETOW = Path("/etc/danaco/nexus-2")
 # Identyfikator środowiska w rejestrze → katalog środowiska (rozstrzygnięcie 23, glossary-names.md).
 KATALOG_SRODOWISKA = {"produkcja": "production", "test": "test", "przedsionek": "staging"}
 KATALOG_SEKRETOW = "secrets"

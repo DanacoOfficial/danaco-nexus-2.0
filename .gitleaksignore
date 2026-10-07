@@ -1,0 +1,14 @@
+# Odciski gitleaks dla danych testowych (fixtures i wartości w testach), sprawdzone przy audycie Nexus 2.0 07.10.2026.
+# Każdy wpis to plik w katalogu testów; prawdziwych sekretów w historii nie stwierdzono. Nowe wpisy tylko po sprawdzeniu.
+1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:222
+1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:278
+360a9e88a38da168a55a5a048ca0714c24442279:nexus-account/portal/test/unit/family-pages.test.tsx:generic-api-key:130
+3fd75eecf4a4e3321196cf980666a2052ece2711:nexus-account/service/test/passkeys.test.ts:generic-api-key:100
+52199eff53593b8da417aed1a71c1825ae93025c:plany-i-platnosci/tests/unit/test_stripe_client.py:generic-api-key:275
+a4dbf74026b37bf71ab0f22bff65707698570eca:umowy/packages/api-contracts-python/tests/test_idempotency.py:generic-api-key:6
+a4dbf74026b37bf71ab0f22bff65707698570eca:umowy/packages/api-contracts-ts/test/idempotency.test.ts:generic-api-key:4
+b492a3002a279048d41131f6c60b16eeff5638e8:nexus-account/service/test/fixtures/saml-idp.key:private-key:1
+b5c77b78106270e6aed4a27e93bd8ea9129778d5:nexus-account/service/test/nexus-sync.test.ts:generic-api-key:25
+bbfae1159bc4af0fd34c40532650fb619e26e9cb:nexus-account/portal/test/e2e/account.spec.ts:generic-api-key:6
+d3d8eb76b018a083be9a1ec0ade873feef0647ba:plany-i-platnosci/packages/billing-client-ts/tests/errors.test.ts:generic-api-key:34
+d3d8eb76b018a083be9a1ec0ade873feef0647ba:plany-i-platnosci/packages/billing-client-ts/tests/errors.test.ts:generic-api-key:43

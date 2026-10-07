@@ -98,7 +98,7 @@ def test_restart_czeka_na_gotowosc_i_zwraca_target() -> None:
     target = restart_component(
         BILLING, "produkcja", run=completed, ready=ready, sleep=lambda seconds: None
     )
-    assert target == "danaco-nexus-billing.target"
+    assert target == "danaco-nexus-2-billing.target"
     assert urls[0] == "http://127.0.0.1:9230/health/ready"
     assert len(urls) == 3
 
@@ -111,7 +111,7 @@ def test_restart_przedsionka_uzywa_targetu_i_portu_przedsionka() -> None:
         return completed(command)
 
     target = restart_component(BILLING, "przedsionek", run=run, ready=lambda url: "9235" in url)
-    assert target == "danaco-nexus-billing-staging.target"
+    assert target == "danaco-nexus-2-billing-staging.target"
     assert seen[0][-1] == target
 
 

@@ -1,6 +1,6 @@
 [Unit]
-Description=Danaco Nexus 2.0 — PostgreSQL 18, klaster przedsionków (port @CLUSTER_PORT@, gniazdo @CLUSTER_SOCKET_DIR@)
-OnFailure=danaco-powiadom@%n.service
+Description=Danaco Nexus 2.0 — PostgreSQL 18, klaster testowy CI (port @CLUSTER_PORT@, gniazdo @CLUSTER_SOCKET_DIR@)
+OnFailure=danaco-nexus-2-powiadom@%n.service
 After=network.target
 RequiresMountsFor=@CLUSTER_MOUNTS@ @PROGRAMS_MOUNTS@
 
@@ -10,15 +10,16 @@ User=@CLUSTER_ACCOUNT@
 Group=@CLUSTER_GROUP@
 Environment=PGDATA=@CLUSTER_DATA_DIR@
 Environment=LD_LIBRARY_PATH=@POSTGRESQL_PROGRAMS_DIR@/usr/lib/x86_64-linux-gnu
-# Gniazdo 0770 w grupie dostępu: klientami są konta składników środowisk test i przedsionek.
-# Reguły dostępu pochodzą z rejestru (apps/server/database_access.py), nie z ręcznej edycji.
+# Dane jednorazowe: bazy testów znikają po 6 godzinach, więc trwałość zapisu jest zbędna, a fsync=off przyspiesza testy.
+# Gniazdo 0770 w grupie runnerów; logowanie rolą nexus_ci wyłącznie przez mapę z pg_ident.conf.
 ExecStart=@POSTGRESQL_PROGRAMS_DIR@/usr/lib/postgresql/18/bin/postgres -D ${PGDATA} \
     -c port=@CLUSTER_PORT@ -c listen_addresses= \
     -c unix_socket_directories=@CLUSTER_SOCKET_DIR@ \
     -c unix_socket_group=@SOCKET_GROUP@ -c unix_socket_permissions=0770 \
     -c hba_file=@CLUSTER_CONFIG_DIR@/pg_hba.conf \
     -c ident_file=@CLUSTER_CONFIG_DIR@/pg_ident.conf \
-    -c shared_buffers=256MB -c max_connections=100
+    -c fsync=off -c synchronous_commit=off -c full_page_writes=off \
+    -c shared_buffers=256MB -c max_connections=200
 ExecReload=/bin/kill -HUP $MAINPID
 KillMode=mixed
 KillSignal=SIGINT
@@ -27,10 +28,10 @@ TimeoutStopSec=300
 Restart=on-failure
 RestartSec=5
 OOMPolicy=continue
-MemoryHigh=2G
-MemoryMax=3G
+MemoryHigh=3G
+MemoryMax=4G
 MemorySwapMax=0
-TasksMax=256
+TasksMax=512
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

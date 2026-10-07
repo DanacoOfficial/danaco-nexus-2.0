@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus 2.0 — Qdrant, instancja staging (127.0.0.1:@QDRANT_HTTP_PORT@)
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-nexus-2-powiadom@%n.service
 After=network.target
 RequiresMountsFor=@MOUNT_ROOT@ @QDRANT_PROGRAM_DIR@
 
