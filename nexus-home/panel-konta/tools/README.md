@@ -1,15 +1,15 @@
-# nexus-home-app/tools
+# nexus-home/panel-konta/tools
 
 ## Cel
 Skrypty deweloperskie, budowy i pakowania, bez logiki produkcyjnej.
 
 ## Kto korzysta
-Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.
+Agenci budowy Nexus 2.0 i potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `export-openapi.py` | zapis opisu API z aplikacji do `openapi/openapi.json` | krok `home.01` | tak |
 
 ## Sprzątanie

@@ -1,10 +1,10 @@
-# nexus-home-app/apps/home-web
+# nexus-home/panel-konta/apps/home-web
 
 ## Cel
 Interfejs Nexus Home (React, Vite), baza `/home/`.
 
 ## Kto korzysta
-Agenci orkiestracji Nexus 2.0.
+Agenci budowy Nexus 2.0.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

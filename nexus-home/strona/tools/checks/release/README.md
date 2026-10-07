@@ -1,10 +1,10 @@
-# nexus-website/tools/checks/release
+# nexus-home/strona/tools/checks/release
 
 ## Cel
 Elementy kontroli wersji (rozdz. 9.2).
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

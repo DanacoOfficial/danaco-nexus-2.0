@@ -1,4 +1,4 @@
-# nexus-identity/tools
+# nexus-home/konta/tools
 
 ## Cel
 Skrypty deweloperskie, budowy i pakowania, bez logiki produkcyjnej.

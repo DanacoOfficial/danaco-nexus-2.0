@@ -1,10 +1,10 @@
-# nexus-billing/tests
+# nexus-home/plany-i-platnosci/tests
 
 ## Cel
 Testy przekrojowe: contract, e2e, integration, vectors, visual.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

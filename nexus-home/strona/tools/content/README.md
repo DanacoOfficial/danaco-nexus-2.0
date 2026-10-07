@@ -1,10 +1,10 @@
-# nexus-website/tools/content
+# nexus-home/strona/tools/content
 
 ## Cel
 Przygotowanie treści centrum pomocy do budowy witryny: przejście z dzisiejszego eksportu portalu (`wersja: 1`) na kontrakt `version: 2` i zapis wejść budowy.
 
 ## Kto korzysta
-Budowa witryny (`pnpm run build`, `build:both`), potok `nexus-platform`.
+Budowa witryny (`pnpm run build`, `build:both`), potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

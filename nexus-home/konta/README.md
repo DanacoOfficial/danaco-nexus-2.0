@@ -1,10 +1,10 @@
-# nexus-identity
+# nexus-home/konta
 
 ## Cel
-Repozytorium składnika `identity` ekosystemu Nexus (warstwa `foundation`), założone ze szkieletu `nexus-releases repository create`. Układ katalogów, przepływy i pliki narzędzi zarządza szkielet; treść składnika opisuje `nexus-release.toml`.
+Repozytorium składnika `identity` ekosystemu Nexus (warstwa `foundation`), założone ze szkieletu `nexus-releases repository create`. Układ katalogów i pliki narzędzi zarządza szkielet; treść składnika opisuje `nexus-release.toml`.
 
 ## Kto korzysta
-Autorzy składnika, potok `nexus-platform`, właściciel.
+Autorzy składnika, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -14,8 +14,6 @@ Autorzy składnika, potok `nexus-platform`, właściciel.
 | `openapi/` | opis API generowany z kodu (`openapi.json` zaczyna się od pustych tras) | szkielet repozytorium | tak |
 | `contracts/` | kontrakty własne składnika | szkielet repozytorium | tak |
 | `migrations/` | migracje baz | szkielet repozytorium | tak |
-| `extensions/` | punkty rozszerzeń | szkielet repozytorium | tak |
-| `config/` | dane deklaratywne | szkielet repozytorium | tak |
 | `tests/` | testy przekrojowe | szkielet repozytorium | tak |
 | `tools/` | skrypty deweloperskie i budowy | szkielet repozytorium | tak |
 | `deploy/` | szablony jednostek | szkielet repozytorium | tak |

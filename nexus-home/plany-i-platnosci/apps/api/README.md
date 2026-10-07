@@ -1,10 +1,10 @@
-# nexus-billing/apps/api
+# nexus-home/plany-i-platnosci/apps/api
 
 ## Cel
 Pakiet `nexus_billing` (Python 3.12, FastAPI, SQLAlchemy 2 asyncio, asyncpg): trzy aplikacje na osobnych portach, wspólna konfiguracja, połączenie z bazą, uwierzytelnianie tokenami `nexus-identity`, `Idempotency-Key` w PostgreSQL i kontrole gotowości.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, jednostki systemd `danaco-nexus-billing` i `danaco-nexus-billing-webhooks`, potok `nexus-platform`.
+Agenci budowy Nexus 2.0, jednostki systemd `danaco-nexus-billing` i `danaco-nexus-billing-webhooks`, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -26,7 +26,6 @@ Agenci budowy Nexus 2.0, jednostki systemd `danaco-nexus-billing` i `danaco-nexu
 | `src/nexus_billing/stripe/settings.py` | wersja API, klucz, sekrety webhooka, zgodność trybu klucza ze środowiskiem | krok `platnosci.P02` | tak |
 | `src/nexus_billing/stripe/form.py`, `metrics.py` | kodowanie formularza Stripe, metryki wywołań | krok `platnosci.P02` | tak |
 | `src/nexus_billing/credits/` | księga kredytów (`ledger.py`: saldo i ruchy w jednej transakcji) i przydziały (`grants.py`: plan, odnowienie, doładowanie, bilans otwarcia) | krok `platnosci.P05` | tak |
-
 | `src/nexus_billing/catalog/` | cennik: wczytanie, walidator, budowa plików, zgodność cen Stripe, trasa `GET /api/billing/v1/catalog`, fakty planów | krok `platnosci.P03` | tak |
 | `src/nexus_billing/cli.py` | polecenie `nexus-billing-cli` (`catalog check`, `catalog build`, `catalog stripe-prices`) | krok `platnosci.P03` | tak |
 ## Sprzątanie

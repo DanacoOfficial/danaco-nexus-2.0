@@ -1,16 +1,16 @@
-# nexus-website/apps
+# nexus-home/strona/apps
 
 ## Cel
-Programy wdrażane: web (interfejs), api (serwer), worker (prace w tle).
+Program witryny produktu.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-| `web/` | witryna produktu (Astro); dziś tylko treść w `src/data/` | witryna.06 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
+| `web/` | witryna produktu (Astro): strony, treść w `src/data/`, budowa wariantów produkcji i przedsionka | witryna.02, witryna.06 | tak |
 
 
 ## Sprzątanie

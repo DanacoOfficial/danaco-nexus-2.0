@@ -1,7 +1,7 @@
-# nexus-home-app/contracts/platform
+# nexus-home/panel-konta/contracts/platform
 
 ## Cel
-Kopie schematów `app-registry.schema.json` i `premium-extensions.schema.json` z `nexus-platform/contracts`.
+Kopie schematów `app-registry.schema.json` i `premium-extensions.schema.json` z `repozytorium/umowy/contracts/`.
 
 ## Kto korzysta
 Testy deklaracji (`tests/contract`).

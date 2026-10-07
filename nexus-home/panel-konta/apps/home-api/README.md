@@ -1,10 +1,10 @@
-# nexus-home-app/apps/home-api
+# nexus-home/panel-konta/apps/home-api
 
 ## Cel
 Serwer BFF Nexus Home: trasy `/health/*` na porcie 9200, `/metrics` na porcie wewnętrznym 9201, migracje Alembic.
 
 ## Kto korzysta
-Agenci orkiestracji Nexus 2.0, potok `nexus-platform`.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

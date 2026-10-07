@@ -1,15 +1,15 @@
-# nexus-billing/packages
+# nexus-home/plany-i-platnosci/packages
 
 ## Cel
 Biblioteki repozytorium.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `entitlements-ts/` | pakiet `@nexus/entitlements` | krok `platnosci.U11` | tak |
 | `billing-client-ts/` | pakiet `@nexus/billing-client` (klient tras klienta i atrapa) | `platnosci.P13` | tak |
 

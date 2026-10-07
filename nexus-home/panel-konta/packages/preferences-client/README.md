@@ -1,4 +1,4 @@
-# nexus-home-app/packages/preferences-client
+# nexus-home/panel-konta/packages/preferences-client
 
 ## Cel
 Biblioteka `@nexus/preferences-client` dla aplikacji web ekosystemu.

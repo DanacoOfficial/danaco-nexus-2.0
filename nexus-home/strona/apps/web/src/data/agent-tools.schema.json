@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Katalog narzędzi Agenta Nexus (eksport rejestru nexus-agent dla witryny)",
+  "title": "Katalog narzędzi Agenta Nexus (eksport rejestru modułu agent nexus-ai dla witryny)",
   "type": "object",
   "additionalProperties": false,
   "required": ["wersja", "liczbaProgramow", "dziedziny"],

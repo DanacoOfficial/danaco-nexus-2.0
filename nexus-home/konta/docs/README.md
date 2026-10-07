@@ -1,4 +1,4 @@
-# nexus-identity/docs
+# nexus-home/konta/docs
 
 ## Cel
 Dokumentacja składnika: `adr/`, `help/`, `runbooks/`.

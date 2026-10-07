@@ -1,4 +1,4 @@
-# nexus-identity/openapi
+# nexus-home/konta/openapi
 
 ## Cel
 Opis API składnika generowany z kodu: `openapi.json` (OpenAPI 3.1).

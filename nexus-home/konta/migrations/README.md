@@ -1,4 +1,4 @@
-# nexus-identity/migrations
+# nexus-home/konta/migrations
 
 ## Cel
 Migracje baz danych z nagłówkiem fazy `expand`, `contract` albo `data`.
