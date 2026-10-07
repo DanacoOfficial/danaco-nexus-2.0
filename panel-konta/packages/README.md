@@ -1,15 +1,15 @@
-# nexus-home-app/packages
+# nexus-home/panel-konta/packages
 
 ## Cel
 Biblioteki Nexus Home (system projektowy jest w `nexus-design/`).
 
 ## Kto korzysta
-Agenci orkiestracji Nexus 2.0 i potok `nexus-platform`.
+Agenci budowy Nexus 2.0 i potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `preferences-client/` | pakiet `@nexus/preferences-client` | krok `home.01` | tak |
 
 ## Sprzątanie

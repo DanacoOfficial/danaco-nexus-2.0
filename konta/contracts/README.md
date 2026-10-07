@@ -1,4 +1,4 @@
-# nexus-identity/contracts
+# nexus-home/konta/contracts
 
 ## Cel
 Kontrakty własne składnika: schematy zdarzeń `events/<type>.v<n>.json` i oczekiwania wobec innych składników `expectations/*.json`.

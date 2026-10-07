@@ -1,10 +1,10 @@
-# nexus-billing/deploy
+# nexus-home/plany-i-platnosci/deploy
 
 ## Cel
 Szablony jednostek i wpis rejestru składników.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

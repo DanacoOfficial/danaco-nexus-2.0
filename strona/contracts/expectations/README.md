@@ -1,10 +1,10 @@
-# nexus-website/contracts/expectations
+# nexus-home/strona/contracts/expectations
 
 ## Cel
 Oczekiwania witryny wobec dostawców.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

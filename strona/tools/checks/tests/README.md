@@ -1,10 +1,10 @@
-# nexus-website/tools/checks/tests
+# nexus-home/strona/tools/checks/tests
 
 ## Cel
 Testy kontroli na celowo zepsutych danych (node --test).
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

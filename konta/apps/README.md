@@ -1,4 +1,4 @@
-# nexus-identity/apps
+# nexus-home/konta/apps
 
 ## Cel
 Każdy osobno budowany program repozytorium: interfejs `web`, usługa HTTP `api`, proces roboczy `worker` i inne. Jeden program to jeden katalog z własnym `package.json` albo `pyproject.toml`.

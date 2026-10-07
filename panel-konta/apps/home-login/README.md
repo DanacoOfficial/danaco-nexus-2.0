@@ -1,10 +1,10 @@
-# nexus-home-app/apps/home-login
+# nexus-home/panel-konta/apps/home-login
 
 ## Cel
 Ekran logowania `/zaloguj` (React, Vite), osobny punkt wejścia budowy.
 
 ## Kto korzysta
-Agenci orkiestracji Nexus 2.0.
+Agenci budowy Nexus 2.0.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -1,10 +1,10 @@
-# nexus-website/apps/web/src/lib
+# nexus-home/strona/apps/web/src/lib
 
 ## Cel
 Moduły logiki witryny.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

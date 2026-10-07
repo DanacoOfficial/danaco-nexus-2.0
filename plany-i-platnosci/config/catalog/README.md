@@ -1,10 +1,10 @@
-# nexus-billing/config/catalog
+# nexus-home/plany-i-platnosci/config/catalog
 
 ## Cel
 Jedyne źródło cen i parametrów handlowych planów (`cennik.json`) wraz ze schematem JSON.
 
 ## Kto korzysta
-Usługa `nexus-billing` (wczytanie przy starcie), budowa pliku dla witryny (`nexus-billing-cli catalog build`), potok `nexus-platform`, `nexus-website` (przez plik z artefaktu), właściciel.
+Usługa `nexus-billing` (wczytanie przy starcie), budowa pliku dla witryny (`nexus-billing-cli catalog build`), potok wydań `nexus-releases`, `nexus-website` (przez plik z artefaktu), właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

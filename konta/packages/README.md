@@ -1,4 +1,4 @@
-# nexus-identity/packages
+# nexus-home/konta/packages
 
 ## Cel
 Biblioteki repozytorium: klienci API, komponenty i logika współdzielona. Jedna odpowiedzialność na pakiet, własne testy, publiczne API przez jeden plik wejścia.

@@ -1,7 +1,7 @@
-# nexus-home-app/tests/contract
+# nexus-home/panel-konta/tests/contract
 
 ## Cel
-Testy zgodności deklaracji repozytorium ze schematami `nexus-platform`.
+Testy zgodności deklaracji repozytorium ze schematami z `repozytorium/umowy/contracts` (kopie w `contracts/platform/`).
 
 ## Kto korzysta
 Bramka repozytorium.

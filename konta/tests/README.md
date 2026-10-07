@@ -1,4 +1,4 @@
-# nexus-identity/tests
+# nexus-home/konta/tests
 
 ## Cel
 Testy przekrojowe repozytorium: `contract/`, `e2e/`, `integration/`, `vectors/`. Testy jednostkowe leżą przy kodzie w `apps/*` i `packages/*`.

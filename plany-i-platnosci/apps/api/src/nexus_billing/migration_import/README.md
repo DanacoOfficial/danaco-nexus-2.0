@@ -4,7 +4,7 @@
 Trasy importu danych Nexus AI `/api/billing/v1/internal/import/*` na porcie wewnętrznym (kontrakt `architektura-platnosci.md` część P rozdz. 6).
 
 ## Kto korzysta
-Skrypt migracji `nexus-platform/migracje` (klient `nexus-platform-migrations-service`, zakres `nexus.billing.internal`), tylko w oknie migracji.
+Skrypt migracji platformy (`repozytorium/platforma`, plan migracji r07) (klient `nexus-platform-migrations-service`, zakres `nexus.billing.internal`), tylko w oknie migracji.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

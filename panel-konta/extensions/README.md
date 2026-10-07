@@ -1,10 +1,10 @@
-# nexus-home-app/extensions
+# nexus-home/panel-konta/extensions
 
 ## Cel
 Deklaracja punktów rozszerzeń Premium Nexus Home (`premium.json`, zał. A.8).
 
 ## Kto korzysta
-Agenci orkiestracji Nexus 2.0, budowa główna, test deklaracji.
+Agenci budowy Nexus 2.0, budowa główna, test deklaracji.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

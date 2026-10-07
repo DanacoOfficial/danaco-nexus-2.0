@@ -1,10 +1,10 @@
-# nexus-billing/apps
+# nexus-home/plany-i-platnosci/apps
 
 ## Cel
 Programy wdrażane: web (interfejs), api (serwer), worker (prace w tle).
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

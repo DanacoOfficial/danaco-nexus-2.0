@@ -2,7 +2,7 @@ version: 1
 services:
   - {id: home, name: Nexus Home, repository: nexus-home, level: free}
   - {id: mail, name: Nexus Mail, repository: nexus-mail, level: free}
-  - {id: one, name: Nexus One, repository: nexus-browser, level: free}
+  - {id: one, name: Nexus One, repository: nexus-one, level: free}
   - {id: cloud, name: Nexus Cloud, repository: nexus-cloud, level: free}
   - {id: photos, name: Nexus Photos, repository: nexus-photos, level: free}
   - {id: calendar, name: Nexus Calendar, repository: nexus-calendar, level: free}
@@ -11,15 +11,15 @@ services:
   - {id: wallet, name: Nexus Wallet, repository: nexus-wallet, level: free}
   - {id: chat, name: Nexus Chat, repository: nexus-chat, level: free}
   - {id: search, name: Nexus Search, repository: nexus-search, level: free}
-  - {id: agent, name: Agent Nexus, repository: nexus-agent, level: premium}
+  - {id: agent, name: Agent Nexus, repository: nexus-ai, level: premium}
   - {id: ai, name: Nexus AI, repository: nexus-ai, level: premium}
-  - {id: memory, name: Nexus Memory, repository: nexus-memory, level: premium}
-  - {id: workspace, name: Nexus Workspace, repository: nexus-workspace, level: premium}
-  - {id: builder, name: Nexus Builder, repository: nexus-builder, level: premium}
-  - {id: studio, name: Nexus Studio, repository: nexus-studio, level: premium}
-  - {id: video, name: Nexus Video, repository: nexus-video, level: premium}
-  - {id: audio, name: Nexus Audio, repository: nexus-audio, level: premium}
-  - {id: agents, name: Nexus Agents, repository: nexus-agents, level: premium}
+  - {id: memory, name: Nexus Memory, repository: nexus-ai, level: premium}
+  - {id: workspace, name: Nexus Workspace, repository: nexus-ai, level: premium}
+  - {id: builder, name: Nexus Builder, repository: nexus-ai, level: premium}
+  - {id: studio, name: Nexus Studio, repository: nexus-ai, level: premium}
+  - {id: video, name: Nexus Video, repository: nexus-ai, level: premium}
+  - {id: audio, name: Nexus Audio, repository: nexus-ai, level: premium}
+  - {id: agents, name: Nexus Agents, repository: nexus-ai, level: premium}
 features:
   - {key: home.devices, service: home, kind: quota, unit: devices, premium_only: false, description: "Liczba aktywnych urządzeń konta"}
   - {key: mail.mailboxes, service: mail, kind: quota, unit: mailboxes, premium_only: false, description: "Liczba skrzynek pocztowych konta"}
