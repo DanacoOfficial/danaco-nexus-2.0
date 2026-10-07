@@ -1,12 +1,5 @@
 # nexus-mobile
 
-Aplikacja „Nexus” na Androida i iOS (Capacitor), zakup w aplikacji. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `products/native/nexus-mobile/`.
+Nexus Mobile: aplikacja na telefon (Capacitor, decyzja D17). Repozytorium wewnętrzne aplikacji Nexus 2.0 (rozstrzygnięcia 28 i 29 w `repozytorium/dokumentacja/architektura-nexus.md`).
 
-## Cel
-Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/rozwiazania/09-r09.md` i kroków planu `/danaco/nexus/materialy/nexus-2/rozwiazania/09-r09.md`.
-
-## Układ
-Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `kontrakty/`, `migracje/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`. Katalogi powstają w krokach planu; szkielet narzędzi zakłada `nexus-platform` (szablon repozytorium).
-
-## Zasady
-Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+Kod powstaje w krokach planu `r09.02`; pierwszy krok zakłada szkielet z szablonu (`nexus-releases repository create`). Zmiany przez gałąź kroku, zieloną bramkę i `repozytorium/wydania/budowa/scal-krok.sh`.
