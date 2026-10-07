@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # Buduje niezmienne wydanie serwera Sync Nexus One (apps/sync-server, ADR-0042) i ustawia je na etapie.
 # Użycie: deploy/wydanie.sh <przedsionek|produkcja> [katalog repozytorium Nexus One]
-# Wydanie: /danaco/uslugi/nexus-one/sync/wersje/<RRRRMMDD-GGMMSS-commit>, etap: dowiązanie
-# /danaco/uslugi/nexus-one/sync/<etap> (jednostka systemd czyta kod z dowiązania, nie z repozytorium).
+# Wydanie: /danaco-projects/danaco-nexus-2.0/nexus-one/wersje/sync/wydania/<RRRRMMDD-GGMMSS-commit>, etap: dowiązanie
+# /danaco-projects/danaco-nexus-2.0/nexus-one/wersje/sync/<etap> (jednostka danaco-nexus-2-nexus-one-sync-<etap>
+# czyta kod z dowiązania, nie z repozytorium).
 set -euo pipefail
 etap="${1:?Podaj etap: przedsionek albo produkcja}"
 [[ "${etap}" == przedsionek || "${etap}" == produkcja ]] || { echo "Nieznany etap: ${etap}" >&2; exit 1; }
 repo="${2:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-root="${NEXUS_ONE_USLUGI:-/danaco/uslugi/nexus-one}/sync"
+root="${NEXUS_ONE_WYDANIA:-/danaco-projects/danaco-nexus-2.0/nexus-one/wersje}/sync"
 [[ -z "$(git -C "${repo}" status --porcelain -- apps/sync-server)" ]] || {
   echo "Niezatwierdzone zmiany w ${repo}/apps/sync-server — wydanie powstaje wyłącznie z zatwierdzonego kodu" >&2
   exit 1
 }
 znacznik="$(date -u +%Y%m%d-%H%M%S)-$(git -C "${repo}" rev-parse --short HEAD)"
-cel="${root}/wersje/${znacznik}"
+cel="${root}/wydania/${znacznik}"
 robocze="$(mktemp -d)"
 trap '/usr/bin/rm -rf "${robocze}"' EXIT
 
@@ -32,7 +33,7 @@ for wymagany in dist/main.js drizzle/meta/_journal.json; do
 done
 git -C "${zrodla}" rev-parse HEAD > "${robocze}/sync/WYDANIE-COMMIT"
 
-sudo install -d -o root -g root -m 0755 "${root}/wersje"
+sudo install -d -o root -g root -m 0755 "${root}/wydania"
 sudo cp -a "${robocze}/sync" "${cel}"
 sudo chown -R root:root "${cel}"
 sudo chmod -R a-w,a+rX "${cel}"

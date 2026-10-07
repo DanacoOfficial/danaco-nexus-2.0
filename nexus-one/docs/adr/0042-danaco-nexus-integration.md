@@ -38,5 +38,5 @@ Kontrakt z Nexusem 2.0: `repozytorium/dokumentacja/architektura-one.md` (dokumen
 - Rejestracja, logowanie i płatności w `nexus-account`, cały `nexus-cloud` i brama `nexus-copilot` przestają
   być kodem produkcyjnym; testy tych części przestają być bramką wydania.
 - Łatki przeglądarki 0002/0003 (logowanie), 0005 (asystent), 0011 i CL-3 (chmura) wymagają przełączenia na API
-  Nexusa; E2E przechodzą na przedsionek `test.danaco-nexus.pl`.
+  Nexusa; E2E przechodzą na przedsionek tożsamości Nexusa.
 - Postęp zależy od wdrożenia dostawcy OIDC w Nexusie.

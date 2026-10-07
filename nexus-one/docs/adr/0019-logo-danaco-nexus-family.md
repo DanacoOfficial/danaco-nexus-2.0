@@ -6,7 +6,7 @@
 ## Kontekst i problem
 
 Właściciel polecił (2026-09-29) opracować nowy logotyp Nexus One spójny z tożsamością znaku Danaco Nexus
-(`/danaco-projects/danaco-nexus-1.0/nexus/kod/marka/logo/LOGO_CONCEPTS.md`, geometria normatywna `logo/zrodla/generuj.py`).
+(koncepcje logo i normatywny generator geometrii w katalogu marki repozytorium Nexusa 1.0).
 Monogram N z ADR-0015 (fiolet, zaokrąglony prostokąt, krój Inter) nie ma z nim wspólnego elementu.
 
 Tożsamość Danaco Nexus: kafel-superelipsa n = 4,6 (84 j. w siatce 96), gradient Aurora 135° (Apricot `#FF8A5B` →

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Renderuje jednostkę serwera Sync z szablonu i pliku wartości etapu (składnia @NAZWA@ jak w Nexusie;
-# pusta albo brakująca wartość to błąd). Użycie: deploy/renderuj.sh <przedsionek|produkcja> > <plik .service>
+# pusta albo brakująca wartość to błąd). Użycie: deploy/renderuj.sh <przedsionek|produkcja> > danaco-nexus-2-nexus-one-sync-<etap>.service
 set -euo pipefail
 katalog="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 etap="${1:?Podaj etap}"
