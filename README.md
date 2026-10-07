@@ -1,6 +1,5 @@
 # nexus-brand
 
-logo, znaki aplikacji, ikony, ilustracje. Repozytorium ekosystemu Nexus 2.0 (podmoduł repozytorium głównego `nexus-home`).
+Nexus Brand: znak, logo i materiały marki. Repozytorium wewnętrzne aplikacji Nexus 2.0 (rozstrzygnięcia 28 i 29 w `repozytorium/dokumentacja/architektura-nexus.md`).
 
-## Układ
-Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/`, `packages/`, `openapi/`, `contracts/`, `migrations/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`.
+Treść powstaje w pierwszym kroku, który wnosi materiały marki; ten krok zakłada szkielet z szablonu (`nexus-releases repository create`). Zmiany przez gałąź kroku, zieloną bramkę i `repozytorium/wydania/budowa/scal-krok.sh`.
