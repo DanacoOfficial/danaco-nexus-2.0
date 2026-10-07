@@ -9,6 +9,8 @@ Wszystkie interfejsy, witryna i budowy natywne (zasoby `assets/<id>/`), rejestr 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
+| `README.md` | opis katalogu | krok `design.09` | tak |
+| `package.json`, `tsconfig.json`, `tsconfig.build.json` | konfiguracja pakietu i budowy | krok `design.09` | tak |
 | `src/geometry/` | kafel, ścieżki, model glifu | krok `design.09` | tak |
 | `src/marks/` | definicje znaków (`<id>.ts`) | krok `design.09` | tak |
 | `src/render/` | składanie SVG: sygnet, logo poziome, plansze | krok `design.09` | tak |
