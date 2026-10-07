@@ -73,7 +73,7 @@ Miejsce w ekosystemie: aplikacja Free (warstwa 2) na fundamencie (`nexus-identit
 
 ### 1.1 Rozstrzygnięcie: linia 1 i linia 2
 
-| Element | Linia 1 `nexus-one-1` (usunięta 06.10.2026; przejęta do `nexus-one/kod`) | Linia 2 `/danaco-projects/danaco-nexus-1.0/nexus-one/kod` | Rozstrzygnięcie |
+| Element | Linia 1 `nexus-one-1` (przejęta 06.10.2026 do `/danaco-projects/danaco-nexus-2.0/nexus-one/kod`) | Linia 2 `/danaco-projects/danaco-nexus-1.0/nexus-one/kod` | Rozstrzygnięcie |
 |---|---|---|---|
 | Kod przeglądarki, łatki, WebUI | 18 łatek (`nexus-one-browser/patches/series`, 2514 wierszy), `//nexus` (C++ + Lit + Mojo), Chromium 154.0.8037.57 | 19 łatek innego kształtu (`010-build-hooks.patch` … `190-omnibox-ask.patch`), osobne WebUI (`webui/src/pages`) | **linia 1 wiążąca**; łatki linii 2 nie przechodzą |
 | Serwer Sync | NestJS, tryb Sync (`dist/sync-main.js`), tabele `sync_accounts`, `sync_entities`, tokeny Nexusa przez JWKS | NestJS z własnymi kontami (`apps/api`, schemat `account.*`, `sync.entities`, `sync.stores`) | **linia 1**; dane produkcyjne linii 2 migrowane albo odtwarzane (`architektura-migracja.md`, rozdz. 3 planu) |

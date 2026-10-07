@@ -11,7 +11,7 @@ Dzienniki rejestru wydań: zdarzenia `platform.*` i operacje potoku.
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E30` | tak |
 | `events.jsonl` | zdarzenia `platform.release.accepted` i `platform.release.rejected`, tylko dopisywanie (`chattr +a`), `nexus-pipeline` 0640 | krok `platforma.E30`, wpisy: `nexus-releases accept` | tak |
-| `operations.jsonl` | dziennik operacji potoku | `nexus-releases` (krok `platforma.W07`) | tak |
+| `operations.jsonl` | dziennik operacji potoku | `nexus-releases` (krok `platforma.W07`) | nie (powstaje przy pierwszej operacji potoku) |
 
 ## Sprzątanie
 Plików nie czyści żaden proces. Zmiana atrybutu `a` wymaga roota.

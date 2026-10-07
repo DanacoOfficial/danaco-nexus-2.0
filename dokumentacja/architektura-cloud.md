@@ -739,7 +739,7 @@ Sprawy NIEZNANE — do decyzji: zakres `quota-used-bytes` Nextcloud 34 (kosz, we
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/api/modules/cloud.py` | trasy, `MAX_CHUNK_BYTES`, `PREVIEW_SIZES`, `/do-rozmowy`, `/synchronizacja` |
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/cloud_service.py` | `CloudService`, tryb `/Konta/<owner>`, `quota`, `search`, `preview`, `create_share`, chunking v2 |
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/chmura_konta.py` | `uid_konta`, `zapewnij_konto`, `konto_wedlug_planu`, `uzgodnij_limit_po_zmianie_planu`, `occ_uslugi` |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/oidc/chmura.py`, `models/oidc.py` (`OidcHasloChmury`) | hasła aplikacji urządzeń |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/oidc/chmura.py`, `models/oidc.py` (`OidcHasloChmury`) (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | hasła aplikacji urządzeń |
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/api/modules/nexus_one.py` | `POST /api/nexus-one/chmura/dostep` |
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/api/files.py` | `zajete_miejsce`, `_blokada_przestrzeni` (za `solutions/04-r04.md` rozdz. 2 i `architektura-platnosci.md` część U) |
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/uprawnienia.py`, `plany.py` | `Limity.przestrzen_mb`, `synchronizacja` |
@@ -748,16 +748,16 @@ Sprawy NIEZNANE — do decyzji: zakres `quota-used-bytes` Nextcloud 34 (kosz, we
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/tools/imaging.py` | funkcje OpenCV (analiza i korekcja), brak generowania miniatur |
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/config.py` | `chmura_url`, `chmura_user`, `chmura_token_file`, `chmura_occ`, `chmura_konta_dir` |
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/deploy/chmura/` (`README.md`, `konfiguracja.sh`, `sso-sekret.caddy` i pozostałe) | instancje, porty 8940/8945, `user_saml`, `skeletondirectory` |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/deploy/caddy/danaco-nexus.caddy` | `forward_auth` do `/api/auth/sso`, `X-Nexus-User` |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/deploy/systemd/szablony/danaco-nexus-chmura*.szablon` | jednostki chmury |
+| `/danaco-projects/danaco-nexus-1.0/repozytorium/platforma/caddy/danaco-nexus.caddy` | `forward_auth` do `/api/auth/sso`, `X-Nexus-User` |
+| `/danaco-projects/danaco-nexus-1.0/repozytorium/platforma/jednostki/szablony/danaco-nexus-chmura*.szablon` | jednostki chmury |
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/frontend/src/modules/cloud/` | pliki i testy modułu |
 | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/tests/test_cloud.py`, `test_chmura_konta.py`, `test_chmura_klient.py`, `test_biuro_cloud.py` | testy |
 | `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy/{chmura,chmura-konta}` | 72 MB, tylko `admin`; `Konta` pusty; brak kont `nexus-<id>` |
 | `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud/nextcloud/{version.php,apps}` | Nextcloud 34.0.4; wykaz aplikacji |
-| `/danaco-projects/danaco-nexus-1.0/nexus-one/kod/chmura/README.md`, `service/src/{files,scanning,shares,backups,avatars,storage,plans,database}` | wzorce; brak protokołu tus |
-| `/danaco-projects/danaco-nexus-1.0/nexus-one/kod/docs/adr/0024-cloud-storage-encryption-and-scanning.md`, `0042-danaco-nexus-integration.md` | decyzje Nexus One |
-| `/danaco-projects/danaco-nexus-1.0/nexus-one/kod/docs/adr/0040-downloads-and-profile-backup.md` | zawartość i szyfrowanie kopii profilu, folder `Nexus/Pobrane` (odpowiedź dla `architektura-one.md`, rozdz. 0.6) |
-| `/danaco-projects/danaco-nexus-1.0/nexus-one/kod/docs/architecture/integracja-nexus.md` | WebDAV w przeglądarce, `chmura/dostep` |
+| `/danaco-projects/danaco-nexus-1.0/nexus-one/kod/chmura/README.md`, `apps/api/src/{files,scan,shares,backups,storage,database}` | wzorce; brak protokołu tus |
+| `/danaco-projects/danaco-nexus-2.0/nexus-one/kod/docs/adr/0024-cloud-storage-encryption-and-scanning.md`, `0042-danaco-nexus-integration.md` | decyzje Nexus One |
+| `/danaco-projects/danaco-nexus-2.0/nexus-one/kod/docs/adr/0040-downloads-and-profile-backup.md` | zawartość i szyfrowanie kopii profilu, folder `Nexus/Pobrane` (odpowiedź dla `architektura-one.md`, rozdz. 0.6) |
+| `nexus-one/kod/docs/architecture/integracja-nexus.md` (usunięty 07.10.2026; zastąpiony ADR 0042) | WebDAV w przeglądarce, `chmura/dostep` |
 | `/etc/clamav/clamd.conf`, jednostki `clamav-daemon`, `clamav-freshclam` | gniazdo, limity 25M |
 | audyt 06 z 03.10.2026 (`AUDYT.md`, `PLAN-NAPRAWY.md`; materiał usunięty z serwera) | limity jednostek chmury, usuwanie konta, rozdział przedsionka, miniatury usuniętych plików |
 
