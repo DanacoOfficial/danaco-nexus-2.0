@@ -9,9 +9,9 @@ from services.files import czytaj, zapisz_atomowo
 PLIK_NFT = "nftables.d/danaco-nexus-runners.nft"
 PLIK_JEDNOSTKI = "systemd/system/danaco-nexus-2-runners-nft.service"
 TABELA = "danaco_nexus_runners"
-# Bazy i Valkey (5433, 5434, 5436, 6335-6346), usługi (8000-8999, 9180, 9200-13999); rejestr pakietów
+# Bazy i Valkey (5433, 5434, 5436, 6335-6356), usługi (8000-8999, 9180, 9200-13999); rejestr pakietów
 # 4873 i 4874 pozostaje otwarty, bo runner z niego instaluje zależności.
-PORTY_ZABLOKOWANE = "5433, 5434, 5436, 6335-6346, 8000-8999, 9180, 9200-13999"
+PORTY_ZABLOKOWANE = "5433, 5434, 5436, 6335-6356, 8000-8999, 9180, 9200-13999"
 
 
 def renderuj_nft(runnery: tuple[str, ...]) -> str:

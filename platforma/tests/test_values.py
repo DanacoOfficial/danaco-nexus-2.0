@@ -11,6 +11,7 @@ import pytest
 from paths import WARTOSCI_SERWERA
 from services.errors import BladSzablonu
 from services.files import czytaj, roznica, zapisz_atomowo
+from services.registry import porty_zajete, wczytaj_rejestr, wszystkie_porty
 from services.values import wczytaj_wartosci, wczytaj_wiele
 
 
@@ -76,3 +77,24 @@ def test_nieudany_zapis_nie_zostawia_pliku_tymczasowego(tmp_path: Path) -> None:
 def test_roznica_jest_pusta_dla_rownych_tresci_i_wskazuje_zmiane() -> None:
     assert list(roznica("a\n", "a\n", "x", "y")) == []
     assert "+b\n" in list(roznica("a\n", "a\nb\n", "x", "y"))
+
+
+def test_porty_z_plikow_wartosci_nie_naleza_do_nexusa_1_0() -> None:
+    zajete = porty_zajete()
+    uzyte = {
+        (plik.name, klucz): int(wartosc)
+        for plik in WARTOSCI_SERWERA.glob("values-*.env")
+        for klucz, wartosc in wczytaj_wartosci(plik).items()
+        if klucz.endswith("_PORT")
+    }
+    assert uzyte
+    assert not {pozycja: port for pozycja, port in uzyte.items() if port in zajete}
+
+
+def test_porty_rejestru_skladnikow_nie_naleza_do_nexusa_1_0() -> None:
+    zajete = porty_zajete()
+    kolizje = {
+        skladnik["id"]: sorted(set(wszystkie_porty(skladnik)) & zajete)
+        for skladnik in wczytaj_rejestr()
+    }
+    assert not {id_skladnika: porty for id_skladnika, porty in kolizje.items() if porty}

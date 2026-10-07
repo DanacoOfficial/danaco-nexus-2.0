@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from services.units import renderuj_katalog
 from services.values import wczytaj_wartosci
 
@@ -11,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / "apps" / "services" / "templates" / "indeks-python"
 VALUES = wczytaj_wartosci(ROOT / "apps" / "server" / "values-indeks-python.env")
 NAME = "danaco-nexus-2-indeks-python.service"
+INSTALLED = Path("/etc/systemd/system") / NAME
 
 
 def _lines() -> list[str]:
@@ -41,3 +44,11 @@ def test_unit_does_not_touch_nexus_1_0() -> None:
     text = "\n".join(_lines())
     assert "/danaco-projects/danaco-nexus-1.0" not in text
     assert "caddy" not in text.lower()
+
+
+@pytest.mark.skipif(
+    not INSTALLED.is_file(), reason="jednostka nie jest zainstalowana na tym serwerze"
+)
+def test_rendered_unit_equals_installed_unit() -> None:
+    rendered = renderuj_katalog(TEMPLATES, VALUES, None)[NAME]
+    assert rendered == INSTALLED.read_text(encoding="utf-8")

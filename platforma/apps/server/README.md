@@ -40,7 +40,7 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `qdrant_tokens.py` | klucz administratora, JWT HS256 z dostępem `rw` do nazwanych kolekcji środowiska, prefiksy kolekcji (`nexus_`, `test_`, `staging_` + `<id>_`) | krok `platforma.E14` | tak |
 | `qdrant_check.py` | kontrola `qdrant`: 401 bez klucza, prawa klucza, zakres i termin tokenu, 403 na kolekcjach innych środowisk, odrzucenie tokenu przez drugą instancję | krok `platforma.E14` | tak |
 | `qdrant_client.py` | minimalny klient HTTP Qdranta na pętli zwrotnej | krok `platforma.E14` | tak |
-| `values-qdrant-production.env`, `values-qdrant-staging.env` | wartości szablonu `apps/services/templates/qdrant-ecosystem/config.yaml.template` (porty 6335/6336 i 6345/6346) | krok `platforma.E14` | tak |
+| `values-qdrant-production.env`, `values-qdrant-staging.env` | wartości szablonu `apps/services/templates/qdrant-ecosystem/config.yaml.template` (porty 6355/6356 i 6345/6346) | krok `platforma.E14` | tak |
 | `values-units-staging.env` | wartości szablonów `apps/services/templates/ecosystem-units/` (konto `nexus-platform-test`, katalogi staging, programy) | krok `platforma.E14` | tak |
 | `database.py` | `python -m server.database render\|create\|check`: `pg_hba.conf` i `pg_ident.conf` z rejestru, role i bazy składnika, kontrola `rola bazy` | krok `platforma.E12` | tak |
 | `database_clusters.py` | klastry PostgreSQL produkcji (5436) i przedsionków (5434), bazy składników z rejestru | krok `platforma.E12` | tak |

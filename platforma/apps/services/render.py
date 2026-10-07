@@ -1,6 +1,6 @@
 """Polecenie `python -m services.render`: jednostki systemd i pliki usług z szablonów.
 
-  jednostki --wartosci PLIK --do KATALOG [--szablony KATALOG] [--sprawdz] [--bez-naglowka]
+  jednostki --wartosci PLIK --szablony KATALOG --do KATALOG [--sprawdz] [--bez-naglowka]
       renderuje każdy `*.template` z katalogu szablonów do KATALOGU; z `--sprawdz` niczego nie zapisuje,
       tylko porównuje (kod 1 przy różnicy),
   konfiguracja SZABLON -w PLIK [-w PLIK …] [-o WYNIK] [--tryb 640] [--sprawdz]

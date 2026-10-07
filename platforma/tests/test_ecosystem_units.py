@@ -103,8 +103,8 @@ def test_qdrant_instance_ports_match_architecture() -> None:
         for key in ("QDRANT_HTTP_PORT", "QDRANT_GRPC_PORT")
     }
     assert ports == {
-        ("production", "QDRANT_HTTP_PORT"): "6335",
-        ("production", "QDRANT_GRPC_PORT"): "6336",
+        ("production", "QDRANT_HTTP_PORT"): "6355",
+        ("production", "QDRANT_GRPC_PORT"): "6356",
         ("staging", "QDRANT_HTTP_PORT"): "6345",
         ("staging", "QDRANT_GRPC_PORT"): "6346",
     }

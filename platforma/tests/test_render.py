@@ -18,7 +18,7 @@ def test_naglowek_wskazuje_szablon_wartosci_i_renderer(katalog: str) -> None:
     z_naglowkiem = renderuj_katalog(SZABLONY / katalog, wartosci_katalogu(katalog), plik_wartosci)
     bez_naglowka = renderuj_katalog(SZABLONY / katalog, wartosci_katalogu(katalog), None)
     for nazwa, tekst in z_naglowkiem.items():
-        zrodlo = f"{nazwa}.template"
+        zrodlo = f"{katalog}/{nazwa}.template"
         assert tekst.startswith(naglowek(zrodlo, plik_wartosci)), nazwa
         assert (
             f"apps/services/templates/{zrodlo} i wartości {plik_wartosci}" in tekst.splitlines()[0]

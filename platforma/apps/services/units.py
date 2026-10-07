@@ -81,6 +81,14 @@ def naglowek(szablon: str, plik_wartosci: str) -> str:
     )
 
 
+def _sciezka_szablonu(plik: Path) -> str:
+    """Ścieżka względem katalogu szablonów platformy (z podkatalogiem); obcy katalog daje samą nazwę."""
+    try:
+        return plik.resolve().relative_to(SZABLONY.resolve()).as_posix()
+    except ValueError:
+        return plik.name
+
+
 def renderuj_katalog(
     szablony: Path, wartosci: Mapping[str, str], plik_wartosci: str | None
 ) -> dict[str, str]:
@@ -92,7 +100,7 @@ def renderuj_katalog(
     for plik in pliki:
         tekst = renderuj(czytaj(plik), wartosci, plik.name)
         if plik_wartosci is not None:
-            tekst = naglowek(plik.name, plik_wartosci) + tekst
+            tekst = naglowek(_sciezka_szablonu(plik), plik_wartosci) + tekst
         jednostki[plik.name.removesuffix(ROZSZERZENIE)] = tekst
     return jednostki
 

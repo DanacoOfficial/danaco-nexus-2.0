@@ -40,7 +40,7 @@ class Instance:
 
 
 INSTANCES = {
-    "production": Instance("production", 6335, ("produkcja",)),
+    "production": Instance("production", 6355, ("produkcja",)),
     "staging": Instance("staging", 6345, ("test", "przedsionek")),
 }
 # Człon nazwy kolekcji na środowisko: `<człon>_<id kodu>_…` (architektura-platforma.md 5.1.1).
