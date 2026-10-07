@@ -3,7 +3,7 @@
 
 Dla każdego drzewa roboczego w materialy/budowa/drzewa: niezapisane zmiany trafiają do commitu na gałęzi
 kroku; gałąź repozytorium z GitHubem jest wypychana (kod/ elementów nie ma zdalnego), a brakujący plik
-materialy/budowa/progress/<krok>.md powstaje ze stanu kroku i historii gałęzi. Na koniec zapisuje build/logs/orchestration-state.json.
+materialy/budowa/progress/<krok>.md powstaje ze stanu kroku i historii gałęzi.
 """
 
 import datetime as dt
@@ -27,7 +27,6 @@ GIT = [
     "-c",
     "credential.helper=!gh auth git-credential",
 ]
-DO_KONTYNUACJI = ("w_toku", "przerwany", "do_weryfikacji", "czeka")
 
 
 def git(drzewo: Path, *argi: str) -> subprocess.CompletedProcess:
@@ -113,7 +112,6 @@ def plik_postepu(krok: str, drzewo: Path, galaz: str) -> None:
 
 def main() -> int:
     POSTEP.mkdir(exist_ok=True)
-    w_toku = {}
     for drzewo in sorted(p for p in DRZEWA.iterdir() if (p / ".git").exists()):
         galaz = git(drzewo, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
         if not galaz or galaz == "HEAD":
@@ -121,36 +119,9 @@ def main() -> int:
         krok = galaz.removeprefix("krok/") if galaz.startswith("krok/") else drzewo.name
         if ma_zdalne(drzewo):
             git(drzewo, "fetch", "-q", "origin")
-        dzialania = [x for x in (zapisz_zmiany(drzewo), wypchnij(drzewo, galaz)) if x]
+        zapisz_zmiany(drzewo)
+        wypchnij(drzewo, galaz)
         plik_postepu(krok, drzewo, galaz)
-        w_toku[drzewo.name] = {
-            "krok": krok,
-            "galaz": galaz,
-            "drzewo": str(drzewo),
-            "postep": str(POSTEP / f"{krok}.md"),
-            "ostatni_commit": git(drzewo, "rev-parse", "--short", "HEAD").stdout.strip(),
-            "zabezpieczenie": ", ".join(dzialania) or "bez zmian",
-        }
-    stany = [
-        s
-        for s in (json.loads(p.read_text()) for p in STAN.glob("*.json"))
-        if not s["krok"].startswith("naprawa.")
-    ]
-    gotowe = sorted(s["krok"] for s in stany if s.get("stan") == "zakonczony")
-    kontynuacja = sorted(s["krok"] for s in stany if s.get("stan") in DO_KONTYNUACJI)
-    (BUILD / "logs" / "orchestration-state.json").write_text(
-        json.dumps(
-            {
-                "czas": teraz(),
-                "gotowe": len(gotowe),
-                "razem": len(stany),
-                "w_toku": w_toku,
-                "do_kontynuacji": kontynuacja,
-            },
-            ensure_ascii=False,
-            indent=1,
-        )
-    )
     return 0
 
 
