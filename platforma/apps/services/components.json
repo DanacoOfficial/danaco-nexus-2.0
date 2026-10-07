@@ -18,7 +18,7 @@
       {"nazwa": "danaco-nexus-2-home-notifier", "rola": "notifier", "rodzaj": "usluga", "instancje": {"1": ["notifier-1"], "2": ["notifier-2"]}, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "128M", "MemoryMax": "256M", "TasksMax": 64, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-home-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-home.caddy", "hosty": ["home.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": ["danaco-nexus.pl"]},
+    "caddy": {"plik": "nexus-home.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "dym-konto-free.env", "dym-konto-premium.env"],
     "katalogi_trwale": ["dane"]
   },
@@ -40,7 +40,7 @@
       {"nazwa": "danaco-nexus-2-identity-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-identity-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-identity.caddy", "hosty": [], "fragmenty_hostow_wspolnych": ["danaco-nexus.pl"]},
+    "caddy": {"plik": "nexus-identity.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "one-sync-sekret"],
     "katalogi_trwale": ["dane"]
   },
@@ -70,7 +70,7 @@
       {"nazwa": "danaco-nexus-valkey-events-staging", "rola": "valkey-events-staging", "rodzaj": "usluga", "srodowiska": ["przedsionek"], "obsluguje_srodowiska": ["test", "przedsionek"], "limity": {"MemoryHigh": "448M", "MemoryMax": "512M", "TasksMax": 64, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service", "nazwa_niestandardowa": true},
       {"nazwa": "danaco-nexus-2-platform-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-platform.caddy", "hosty": ["status.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": ["danaco-nexus.pl"], "host_operatora_etap_2": "operator.danaco-nexus.internal"},
+    "caddy": {"plik": "nexus-platform.caddy", "hosty": [], "fragmenty_hostow_wspolnych": [], "host_operatora_etap_2": "operator.danaco-nexus.internal"},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "klucz-pipeline-uslugi.pem", "klucz-migrations-uslugi.pem", "klucz-operator-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -93,7 +93,7 @@
       {"nazwa": "danaco-nexus-2-billing-raport-marzy", "rola": "raport-marzy", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-billing-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-billing.caddy", "hosty": ["billing.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-billing.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "stripe-secret-key", "stripe-webhook-secret", "stripe-webhook-secret-previous"],
     "katalogi_trwale": ["dane"]
   },
@@ -122,7 +122,7 @@
       {"nazwa": "danaco-nexus-2-website-seo-agregaty", "rola": "seo-agregaty", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-website-seo-zgloszenie", "rola": "seo-zgloszenie", "rodzaj": "jednorazowa", "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-website.caddy", "hosty": ["www.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": ["danaco-nexus.pl", "test.danaco-nexus.pl"]},
+    "caddy": {"plik": "nexus-website.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": [],
     "katalogi_trwale": ["dane"]
   },
@@ -136,7 +136,7 @@
     "jednostki": [
       {"nazwa": "danaco-nexus-2-platform-migracja@", "rola": "migracja", "rodzaj": "jednorazowa", "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service", "nazwa_niestandardowa": true}
     ],
-    "caddy": {"plik": "nexus-migracja.caddy", "hosty": [], "fragmenty_hostow_wspolnych": ["danaco-nexus.pl", "api.danaco-nexus.pl", "app.danaco-nexus.pl"]},
+    "caddy": {"plik": "nexus-migracja.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": [],
     "katalogi_trwale": ["dane"]
   },
@@ -162,7 +162,7 @@
       {"nazwa": "danaco-nexus-2-mail-stalwart-logi", "rola": "stalwart-logi", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-mail-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-mail.caddy", "hosty": ["mail.danaco-nexus.pl", "nexus.mail.pl", "www.nexus.mail.pl"], "fragmenty_hostow_wspolnych": [], "hosty_po_dns": ["mta-sts.nexus.mail.pl", "autoconfig.nexus.mail.pl"]},
+    "caddy": {"plik": "nexus-mail.caddy", "hosty": [], "fragmenty_hostow_wspolnych": [], "hosty_po_dns": ["mta-sts.nexus.mail.pl", "autoconfig.nexus.mail.pl"]},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -184,7 +184,7 @@
       {"nazwa": "danaco-nexus-2-one-update", "rola": "update", "rodzaj": "usluga", "porty": ["update-http", "update-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-one-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-one.caddy", "hosty": ["one.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": ["danaco-nexus.pl", "api.danaco-nexus.pl"]},
+    "caddy": {"plik": "nexus-one.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "sync-sekret"],
     "katalogi_trwale": ["dane"]
   },
@@ -208,7 +208,7 @@
       {"nazwa": "danaco-nexus-2-cloud-nextcloud-cron", "rola": "nextcloud-cron", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-cloud-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-cloud.caddy", "hosty": ["cloud.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-cloud.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "chmura-sso-sekret", "chmura-token"],
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
@@ -230,7 +230,7 @@
       {"nazwa": "danaco-nexus-2-photos-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-photos-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-photos.caddy", "hosty": ["photos.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-photos.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
@@ -253,7 +253,7 @@
       {"nazwa": "danaco-nexus-2-calendar-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-calendar-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-calendar.caddy", "hosty": ["calendar.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-calendar.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -276,7 +276,7 @@
       {"nazwa": "danaco-nexus-2-contacts-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-contacts-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-contacts.caddy", "hosty": ["contacts.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-contacts.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -299,7 +299,7 @@
       {"nazwa": "danaco-nexus-2-password-breach-update", "rola": "breach-update", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-password-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-password.caddy", "hosty": ["password.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-password.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -321,7 +321,7 @@
       {"nazwa": "danaco-nexus-2-wallet-reminders", "rola": "reminders", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-wallet-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-wallet.caddy", "hosty": ["wallet.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-wallet.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -343,7 +343,7 @@
       {"nazwa": "danaco-nexus-2-chat-retencja", "rola": "retencja", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-chat-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-chat.caddy", "hosty": ["chat.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-chat.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -366,7 +366,7 @@
       {"nazwa": "danaco-nexus-2-search-reconcile", "rola": "reconcile", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-search-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-search.caddy", "hosty": ["search.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-search.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -388,7 +388,7 @@
       {"nazwa": "danaco-nexus-2-agent-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "32%", "MemoryMax": "40%", "TasksMax": 4096, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "wyjatki_utwardzenia": [{"opcje": ["ProtectKernelTunables", "ProtectKernelLogs", "ProtectHostname", "RestrictNamespaces"], "uzasadnienie": "Polecenia uruchamiane w piaskownicy bwrap montują własny /proc w nowych przestrzeniach nazw; te opcje zakrywają części /proc i blokują piaskownicę."}], "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-agent-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-agent.caddy", "hosty": ["agent.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-agent.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -409,7 +409,7 @@
       {"nazwa": "danaco-nexus-2-ai", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-ai-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-ai.caddy", "hosty": ["ai.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-ai.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
@@ -432,7 +432,7 @@
       {"nazwa": "danaco-nexus-2-memory-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
     "qdrant": {"token": "qdrant-token", "kolekcje": "memory"},
-    "caddy": {"plik": "nexus-memory.caddy", "hosty": ["memory.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-memory.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "qdrant-token"],
     "katalogi_trwale": ["dane"]
   },
@@ -455,7 +455,7 @@
       {"nazwa": "danaco-nexus-2-workspace-terminal", "rola": "terminal", "rodzaj": "usluga", "porty": ["terminal-http", "terminal-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "6G", "MemoryMax": "8G", "TasksMax": 4096, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "wyjatki_utwardzenia": [{"opcje": ["ProtectKernelTunables", "ProtectKernelLogs", "ProtectHostname", "RestrictNamespaces"], "uzasadnienie": "Polecenia uruchamiane w piaskownicy bwrap montują własny /proc w nowych przestrzeniach nazw; te opcje zakrywają części /proc i blokują piaskownicę."}], "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-workspace-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-workspace.caddy", "hosty": ["workspace.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-workspace.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
@@ -478,7 +478,7 @@
       {"nazwa": "danaco-nexus-2-builder-hosting", "rola": "hosting", "rodzaj": "usluga", "porty": ["hosting-http", "hosting-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-builder-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-builder.caddy", "hosty": ["builder.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-builder.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
@@ -500,7 +500,7 @@
       {"nazwa": "danaco-nexus-2-studio-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-studio-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-studio.caddy", "hosty": ["studio.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-studio.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
@@ -522,7 +522,7 @@
       {"nazwa": "danaco-nexus-2-video-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-video-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-video.caddy", "hosty": ["video.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-video.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
@@ -544,7 +544,7 @@
       {"nazwa": "danaco-nexus-2-audio-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-audio-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-audio.caddy", "hosty": ["audio.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-audio.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane", "uzytkownicy"]
   },
@@ -567,7 +567,7 @@
       {"nazwa": "danaco-nexus-2-agents-triggers", "rola": "triggers", "rodzaj": "usluga", "porty": ["triggers-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-agents-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-agents.caddy", "hosty": ["agents.danaco-nexus.pl"], "fragmenty_hostow_wspolnych": []},
+    "caddy": {"plik": "nexus-agents.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   }

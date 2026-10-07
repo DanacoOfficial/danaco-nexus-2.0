@@ -380,20 +380,13 @@ def test_plik_caddy_i_hosty_skladnikow(rejestr):
         h for s in rejestr for h in s["caddy"]["hosty"] if h.endswith(".danaco-nexus.pl")
     ]
     assert "danaco-nexus.pl" not in produkcyjne
-    wspolne = {h for s in rejestr for h in s["caddy"]["fragmenty_hostow_wspolnych"]}
-    assert wspolne == {
-        "danaco-nexus.pl",
-        "test.danaco-nexus.pl",
-        "api.danaco-nexus.pl",
-        "app.danaco-nexus.pl",
-    }
 
 
-def test_hosty_aplikacji_to_identyfikator_kodu_pod_domena_produktu(rejestr):
+def test_rejestr_nie_zaklada_domen_do_czasu_domen_2_0(rejestr):
+    # Domeny danaco-nexus.pl obsługuje Nexus 1.0; składniki 2.0 działają tylko na 127.0.0.1.
     for skladnik in rejestr:
-        if skladnik["id"] in {"design", "tozsamosc", "migracja", "witryna", "platforma", "mail"}:
-            continue
-        assert f"{skladnik['id_kodu']}.danaco-nexus.pl" in skladnik["caddy"]["hosty"]
+        assert skladnik["caddy"]["hosty"] == [], skladnik["id"]
+        assert skladnik["caddy"]["fragmenty_hostow_wspolnych"] == [], skladnik["id"]
 
 
 def test_qdrant_tylko_dla_memory(rejestr):

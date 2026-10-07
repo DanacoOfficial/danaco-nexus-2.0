@@ -14,7 +14,7 @@ from ..registry import check
 from ..result import Outcome
 from .pages import load_pages, preview_server
 
-SERVICE_URL = "http://127.0.0.1:8010"
+SERVICE_URL = "http://127.0.0.1:13010"
 URL_VARIABLE = "NEXUS_LANGUAGETOOL_URL"
 LANGUAGE = "pl-PL"
 SKIPPED_TAGS = {"script", "style", "code", "pre", "noscript", "svg"}

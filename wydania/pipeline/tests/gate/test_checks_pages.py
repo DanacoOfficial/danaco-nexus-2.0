@@ -10,6 +10,7 @@ from typing import ClassVar
 
 import pytest
 
+from nexus_releases.gate.checks import language as language_check
 from nexus_releases.gate.checks.accessibility import lighthouse_config
 from nexus_releases.gate.checks.language import page_text
 from nexus_releases.gate.checks.pages import Pages
@@ -195,3 +196,18 @@ def test_language_service_unavailable(
     report = run_checks(create_repository(files, ["web"], extra), 23, event=event)
     assert check_result(report, 23) == expected
     assert "niedostępna" in check_notes(report, 23)
+
+
+def test_language_default_service_is_nexus_2_instance() -> None:
+    assert language_check.SERVICE_URL == "http://127.0.0.1:13010"
+
+
+def test_language_without_variable_uses_default_service(
+    create_repository, run_checks, monkeypatch
+) -> None:
+    default = f"http://127.0.0.1:{free_port()}"
+    monkeypatch.delenv("NEXUS_LANGUAGETOOL_URL", raising=False)
+    monkeypatch.setattr(language_check, "SERVICE_URL", default)
+    files, extra = serve_pages({"index.html": VALID_PAGE}, ["/index.html"])
+    report = run_checks(create_repository(files, ["web"], extra), 23, event="pr")
+    assert f"usługa {default} niedostępna" in check_notes(report, 23)
