@@ -9,12 +9,12 @@ PORT_VARIABLE = re.compile(r"^Environment=(BUILDER_\w+_(?:HTTP|METRICS)_PORT)=(\
 
 def test_six_units_for_two_environments() -> None:
     assert [unit.name for unit in UNITS] == [
-        "danaco-nexus-builder-hosting-staging.service",
-        "danaco-nexus-builder-hosting.service",
-        "danaco-nexus-builder-staging.service",
-        "danaco-nexus-builder-worker-staging.service",
-        "danaco-nexus-builder-worker.service",
-        "danaco-nexus-builder.service",
+        "danaco-nexus-2-builder-hosting-staging.service",
+        "danaco-nexus-2-builder-hosting.service",
+        "danaco-nexus-2-builder-staging.service",
+        "danaco-nexus-2-builder-worker-staging.service",
+        "danaco-nexus-2-builder-worker.service",
+        "danaco-nexus-2-builder.service",
     ]
 
 

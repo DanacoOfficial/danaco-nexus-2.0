@@ -1,27 +1,26 @@
 [Unit]
-Description=Danaco Nexus Builder: API stron, wersji, domen i instancji (production)
+Description=Danaco Nexus Builder: proces roboczy (production)
 OnFailure=danaco-powiadom@%n.service
-After=network-online.target danaco-nexus-postgres.service danaco-nexus-valkey.service
+After=network-online.target danaco-nexus-2-postgres.service danaco-nexus-2-valkey.service
 Wants=network-online.target
-Requires=danaco-nexus-postgres.service
+Requires=danaco-nexus-2-postgres.service
 RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services
-PartOf=danaco-nexus.target
+PartOf=danaco-nexus-2.target
 
 [Service]
 Type=simple
-User=danaco-nexus
-Group=danaco-nexus
+User=nexus-ai
+Group=nexus-ai
 UMask=0027
 WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja
 EnvironmentFile=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/konfiguracja/builder.env
 Environment=BUILDER_ENVIRONMENT=production
-Environment=BUILDER_API_HTTP_PORT=9410
-Environment=BUILDER_API_METRICS_PORT=9411
+Environment=BUILDER_WORKER_METRICS_PORT=9413
 Environment=BUILDER_BLOB_STORE_PATH=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/dane/builder/blobs
 Environment=PYTHONUNBUFFERED=1
-LoadCredential=database-url:/etc/danaco/nexus-home/production/builder/secrets/database-url
-LoadCredential=valkey-url:/etc/danaco/nexus-home/production/builder/secrets/valkey-url
-ExecStart=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja/venv/bin/nexus-builder-api
+LoadCredential=database-url:/etc/danaco/nexus-2/production/builder/secrets/database-url
+LoadCredential=valkey-url:/etc/danaco/nexus-2/production/builder/secrets/valkey-url
+ExecStart=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja/venv/bin/nexus-builder-worker
 Restart=always
 RestartSec=5
 TimeoutStopSec=30
@@ -48,9 +47,9 @@ SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 ReadWritePaths=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/dane/builder
-MemoryHigh=4G
+MemoryHigh=2G
 MemorySwapMax=0
 TasksMax=512
 
 [Install]
-WantedBy=danaco-nexus.target
+WantedBy=danaco-nexus-2.target

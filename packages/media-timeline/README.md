@@ -14,6 +14,7 @@ Edytor osi czasu modułu video, moduł audio, agent Nexus (narzędzia `video_*`)
 | `scripts/generate-types.mjs` | generator `src/generated/timeline.ts` ze schematu | krok video.02 | tak |
 | `src/generated/` | typy wygenerowane (nie edytować ręcznie) | `pnpm generate` | tak |
 | `src/` | kod i testy pakietu | krok video.02 | tak |
+| `vitest.config.ts` | zakres testów vitest w pakiecie (`src/**/*.test.ts`) | porządki nexus-ai 07.10.2026 | tak |
 | `dist/` | wynik budowy, poza gitem | `pnpm build` | nie |
 
 ## Sprzątanie

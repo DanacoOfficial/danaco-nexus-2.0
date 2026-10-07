@@ -22,7 +22,7 @@ Polecenie `audio-doctor` wczytuje modele i wypisuje raport JSON: `status`, `mode
 | po syntezie ok. 40 s mowy i transkrypcji tego nagrania | 1 522 589 696 B (około 1,5 GB) |
 | szczyt procesu od startu (`ru_maxrss`), wczytywanie modeli i synteza | 2 020 147 200 B (około 2,0 GB) |
 
-Jednostka `danaco-nexus-audio.service` ma `MemoryHigh=2560M` i `MemoryMax=3G`: szczyt 2,0 GB plus zapas na dłuższe nagrania i równoległe żądania. Po zmianie zestawu modeli pomiar trzeba powtórzyć poleceniem `audio-doctor` i zaktualizować tę tabelę oraz limity jednostki.
+Jednostka `danaco-nexus-2-audio.service` ma `MemoryHigh=2560M` i `MemoryMax=3G`: szczyt 2,0 GB plus zapas na dłuższe nagrania i równoległe żądania. Po zmianie zestawu modeli pomiar trzeba powtórzyć poleceniem `audio-doctor` i zaktualizować tę tabelę oraz limity jednostki.
 
 ## Sprzątanie
 Dokument zarządzany przez git.

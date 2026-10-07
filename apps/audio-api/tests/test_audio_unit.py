@@ -1,7 +1,7 @@
 import configparser
 from pathlib import Path
 
-UNIT = Path(__file__).parents[3] / "deploy" / "audio" / "danaco-nexus-audio.service"
+UNIT = Path(__file__).parents[3] / "deploy" / "audio" / "danaco-nexus-2-audio.service"
 MEASURED_PEAK_BYTES = 2_020_147_200
 
 

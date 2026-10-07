@@ -1,16 +1,16 @@
 [Unit]
 Description=Danaco Nexus Builder: serwowanie opublikowanych stron (production)
 OnFailure=danaco-powiadom@%n.service
-After=network-online.target danaco-nexus-postgres.service danaco-nexus-valkey.service
+After=network-online.target danaco-nexus-2-postgres.service danaco-nexus-2-valkey.service
 Wants=network-online.target
-Requires=danaco-nexus-postgres.service
+Requires=danaco-nexus-2-postgres.service
 RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services
-PartOf=danaco-nexus.target
+PartOf=danaco-nexus-2.target
 
 [Service]
 Type=simple
-User=danaco-nexus
-Group=danaco-nexus
+User=nexus-ai
+Group=nexus-ai
 UMask=0027
 WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja
 EnvironmentFile=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/konfiguracja/builder.env
@@ -19,8 +19,8 @@ Environment=BUILDER_HOSTING_HTTP_PORT=9412
 Environment=BUILDER_HOSTING_METRICS_PORT=9414
 Environment=BUILDER_BLOB_STORE_PATH=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/dane/builder/blobs
 Environment=PYTHONUNBUFFERED=1
-LoadCredential=database-url:/etc/danaco/nexus-home/production/builder/secrets/database-url
-LoadCredential=valkey-url:/etc/danaco/nexus-home/production/builder/secrets/valkey-url
+LoadCredential=database-url:/etc/danaco/nexus-2/production/builder/secrets/database-url
+LoadCredential=valkey-url:/etc/danaco/nexus-2/production/builder/secrets/valkey-url
 ExecStart=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja/venv/bin/nexus-builder-hosting
 Restart=always
 RestartSec=5
@@ -53,4 +53,4 @@ MemorySwapMax=0
 TasksMax=512
 
 [Install]
-WantedBy=danaco-nexus.target
+WantedBy=danaco-nexus-2.target
