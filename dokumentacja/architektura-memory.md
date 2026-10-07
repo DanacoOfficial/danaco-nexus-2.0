@@ -20,7 +20,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Identyfikator kodu, pozycja `n` | `memory`, 19 |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/memory` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-memory` (produkcja), `nexus-memory-test` (przedsionek ekosystemu), `nexus-memory-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_memory` (klaster produkcji 5433), role `nexus_memory_app` (DML) i `nexus_memory_migrator` (DDL, tylko jednostka `danaco-nexus-memory-migracje`); przedsionek ekosystemu `nexus_memory_test`, przedsionek składnika `nexus_memory_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_memory` (klaster produkcji 5436), role `nexus_memory_app` (DML) i `nexus_memory_migrator` (DDL, tylko jednostka `danaco-nexus-memory-migracje`); przedsionek ekosystemu `nexus_memory_test`, przedsionek składnika `nexus_memory_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_memory`, klucze `memory:*`, strumień `nexus:events:memory`; przedsionek ekosystemu `nexus_memory_test`, `test:memory:*`; przedsionek składnika `nexus_memory_przedsionek`, `przedsionek:memory:*` |
 | Qdrant | kolekcje `memory_user_<hex>_minilm384`, `memory_space_<hex>_minilm384`; token JWT `rw` na kolekcje środowiska |
 | Host i trasy publiczne | `memory.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/memory/v1/*`; przedsionek ekosystemu `memory.test.danaco-nexus.pl`, przedsionek składnika `memory.przedsionek.danaco-nexus.pl` |

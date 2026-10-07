@@ -75,7 +75,7 @@ Wymagania `solutions/13-r13.md` (krok `r13.18`): pole `legal_ack_version` w `POS
 | **Rozbieżności** | `cennik.json` ma `zadaniaNaraz` 1 / 4 / 8, katalog aplikacji 4 / 8 / 8; kod planu Grupa: `grupa` (witryna) wobec `zespol` (aplikacja); witryna nie zna ceny rocznej | `cennik.json:15,42,66`; `plany.py:103,135,166` |
 | Kontrola spójności oferty | `fakty.py` buduje wiążące fakty z katalogu i porównuje liczby w tekstach powierzchni (aplikacja, portal, cennik) | `fakty.py:1-30, 939-1176` |
 | Oświadczenia planu dziś | `nexus_plan` = kod planu (`osobisty`/`pro`/`zespol`/`bez_limitu`) albo `null`; `nexus_active` tylko dla `aktywna` i `zalegla` (okres próbny i gość: `false`) | `oidc/roszczenia.py:21-75` |
-| Dane produkcji (inwentarz migracji) | 23 wiersze `platnosci_subskrypcje` (konto istniejące 1, właściciel instalacji 1 — `bez_limitu`, osierocone 21), **0 klientów i 0 subskrypcji Stripe**, 0 faktur, 0 Grup; 81 sald (suma 1 154 987, w tym osierocone 78 z sumą 42 698), 128 ruchów księgi (suma zmian = suma sald) | „migracja z Nexusa 1.0” (poza planem 2.0) rozdz. 2.3 |
+| Dane produkcji (inwentarz migracji) | 23 wiersze `platnosci_subskrypcje` (konto istniejące 1, właściciel instalacji 1 — `bez_limitu`, osierocone 21), **0 klientów i 0 subskrypcji Stripe**, 0 faktur, 0 Grup; 81 sald (suma 1 154 987, w tym osierocone 78 z sumą 42 698), 128 ruchów księgi (suma zmian = suma sald) | (migracja z Nexusa 1.0 – poza planem 2.0) rozdz. 2.3 |
 
 #### 2.1.2 Stany subskrypcji
 
@@ -220,7 +220,7 @@ Jednostki systemd i porty (rejestr `architektura-platforma.md` część E rozdz.
 | Jednostki | `danaco-nexus-billing`, `danaco-nexus-billing-webhooks`, `danaco-nexus-billing-raport-marzy.{service,timer}` | `danaco-nexus-billing-test`, `danaco-nexus-billing-webhooks-test`, `danaco-nexus-billing-raport-marzy-test.{service,timer}` | `danaco-nexus-billing-przedsionek`, `danaco-nexus-billing-webhooks-przedsionek`, `danaco-nexus-billing-raport-marzy-przedsionek.{service,timer}` |
 | `target` składnika | `danaco-nexus-billing.target` | `danaco-nexus-billing-test.target` | `danaco-nexus-billing-przedsionek.target` |
 | Konto systemowe | `nexus-billing` (UID 1103) | `nexus-billing-test` (UID 1203) | `nexus-billing-przedsionek` (UID 1303) |
-| Baza / klaster | `nexus_billing` (5433) | `nexus_billing_test` (5434) | `nexus_billing_przedsionek` (5434) |
+| Baza / klaster | `nexus_billing` (5436) | `nexus_billing_test` (5434) | `nexus_billing_przedsionek` (5434) |
 | Rola aplikacji / migracji | `nexus_billing_app` / `nexus_billing_migrator` | `nexus_billing_test_app` / `nexus_billing_test_migrator` | `nexus_billing_przedsionek_app` / `nexus_billing_przedsionek_migrator` |
 | Valkey: użytkownik, prefiks | `nexus_billing`, `billing:*` | `nexus_billing_test`, `test:billing:*` | `nexus_billing_przedsionek`, `przedsionek:billing:*` |
 | Porty: HTTP / wewnętrzny / webhooki | 9230 / 9231 / 9232 | 9237 / 9238 / z puli 9460–9499 | 9235 / 9236 / z puli 9460–9499 |

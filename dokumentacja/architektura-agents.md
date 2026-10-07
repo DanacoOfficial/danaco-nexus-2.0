@@ -18,7 +18,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Identyfikator kodu, pozycja `n` | `agents`, 25 |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/agents` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-agents` (produkcja), `nexus-agents-test` (przedsionek ekosystemu), `nexus-agents-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_agents` (klaster produkcji 5433), role `nexus_agents_app` (DML), `nexus_agents_migrator` (DDL, tylko jednostka `danaco-nexus-agents-migracje`) i `nexus_agents_maintenance` (retencja, usuwanie, pseudonimizacja); przedsionek ekosystemu `nexus_agents_test`, przedsionek składnika `nexus_agents_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_agents` (klaster produkcji 5436), role `nexus_agents_app` (DML), `nexus_agents_migrator` (DDL, tylko jednostka `danaco-nexus-agents-migracje`) i `nexus_agents_maintenance` (retencja, usuwanie, pseudonimizacja); przedsionek ekosystemu `nexus_agents_test`, przedsionek składnika `nexus_agents_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_agents`, klucze `agents:*`, strumień `nexus:events:agents`; przedsionek ekosystemu `nexus_agents_test`, `test:agents:*`; przedsionek składnika `nexus_agents_przedsionek`, `przedsionek:agents:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `agents.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/agents/v1/*`, kanał urządzeń `wss://agents.danaco-nexus.pl/api/agents/v1/browser/channel`; przedsionek ekosystemu `agents.test.danaco-nexus.pl`, przedsionek składnika `agents.przedsionek.danaco-nexus.pl` |

@@ -20,7 +20,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Identyfikator kodu, pozycja `n` | `workspace`, 20 |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/workspace` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-workspace` (produkcja), `nexus-workspace-test` (przedsionek ekosystemu), `nexus-workspace-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_workspace` (klaster produkcji 5433), role `nexus_workspace_app` (DML) i `nexus_workspace_migrator` (DDL, tylko jednostka `danaco-nexus-workspace-migracje`); przedsionek ekosystemu `nexus_workspace_test`, przedsionek składnika `nexus_workspace_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_workspace` (klaster produkcji 5436), role `nexus_workspace_app` (DML) i `nexus_workspace_migrator` (DDL, tylko jednostka `danaco-nexus-workspace-migracje`); przedsionek ekosystemu `nexus_workspace_test`, przedsionek składnika `nexus_workspace_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_workspace`, klucze `workspace:*`, strumień `nexus:events:workspace`; przedsionek ekosystemu `nexus_workspace_test`, `test:workspace:*`; przedsionek składnika `nexus_workspace_przedsionek`, `przedsionek:workspace:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `workspace.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/workspace/v1/*`; przedsionek ekosystemu `workspace.test.danaco-nexus.pl`, przedsionek składnika `workspace.przedsionek.danaco-nexus.pl` |

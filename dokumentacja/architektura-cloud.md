@@ -124,7 +124,7 @@ Miejsce w ekosystemie: Cloud jest magazynem prawdy plików i zdjęć (`solutions
 | Limity planu | `backend/nexus/platnosci/uprawnienia.py` (`Limity.przestrzen_mb`, `Limity.synchronizacja`), `backend/nexus/platnosci/plany.py` | przestrzeń i synchronizacja zaszyte w katalogu planów (`przestrzen_mb=1_024`/`2_048`, `probny_przestrzen_mb=100`); wersje i synchronizacja jako funkcje planów płatnych |
 | Jeden licznik w zalążku | `backend/nexus/api/files.py` (`zajete_miejsce`, wiersze 81–96, blokada `_blokada_przestrzeni` 99–106) | suma `StoredFile.size` + `Skrzynka.uzyte_bajty`; blokada działa tylko w jednym procesie — model `solutions/04-r04.md` rozdz. 6 zastępuje ją rezerwacjami |
 | Usuwanie konta | `backend/nexus/usuwanie_konta.py` | kroki „hasła chmury Nexus One” i „chmura” (`_usun_chmure`) po transakcji bazodanowej (naprawa z audytu 06) |
-| Wdrożenie Nextcloud | `deploy/chmura/` (`README.md`, `Caddyfile.szablon`, `php.szablon/nextcloud.ini.szablon`, `konfiguracja.sh`, `occ.sh`, `przedsionek.sh`, `sprawdz-sso-sekret.sh`, `sso-sekret.caddy`) | Nextcloud 34 na FrankenPHP (`/danaco/uslugi/frankenphp`), produkcja `127.0.0.1:8940` (`cloud.danaco-nexus.pl`), przedsionek `127.0.0.1:8945` (`test.danaco-nexus.pl/chmura/`); PostgreSQL 5433 (bazy `nextcloud`, `nextcloud_test`); Valkey baza 1 na produkcji; `skeletondirectory` puste |
+| Wdrożenie Nextcloud | `deploy/chmura/` (`README.md`, `Caddyfile.szablon`, `php.szablon/nextcloud.ini.szablon`, `konfiguracja.sh`, `occ.sh`, `przedsionek.sh`, `sprawdz-sso-sekret.sh`, `sso-sekret.caddy`) | Nextcloud 34 na FrankenPHP (`/danaco/uslugi/frankenphp`), produkcja `127.0.0.1:8940` (`cloud.danaco-nexus.pl`), przedsionek `127.0.0.1:8945` (`test.danaco-nexus.pl/chmura/`); PostgreSQL 5436 (bazy `nextcloud`, `nextcloud_test`); Valkey baza 1 na produkcji; `skeletondirectory` puste |
 | Logowanie jednokrotne | `deploy/chmura/konfiguracja.sh` (sekcja `user_saml`), `deploy/chmura/sso-sekret.caddy`, `deploy/caddy/danaco-nexus.caddy` (blok `cloud.` i `test.`), `backend/nexus/api/auth.py` (`GET /api/auth/sso`) | Caddy hosta `forward_auth` → `/api/auth/sso` → nagłówek `X-Nexus-User`; `user_saml` w trybie `environment-variable` (`HTTP_X_NEXUS_USER`), nagłówek przepuszczany tylko z sekretem `X-Nexus-Sekret` |
 | Jednostki | `deploy/systemd/szablony/danaco-nexus-chmura.service.szablon`, `danaco-nexus-chmura-cron.{service,timer}.szablon`, wersje `-przedsionek` | stan 2026-10-03: `danaco-nexus-chmura.service` i `danaco-nexus-chmura-test.service` aktywne; cron co 5 min (produkcja) i 15 min (przedsionek) |
 | Interfejs | `frontend/src/modules/cloud/` (`CloudPage.tsx`, `ListaChmury.tsx`, `PodgladChmury.tsx`, `EdycjaObrazuChmury.tsx`, `SyncPanel.tsx`, `dialogs.tsx`, `api.ts`, `index.tsx`; 2334 wiersze) + testy `__tests__/` (`CloudPage.test.tsx`, `EdycjaObrazuChmury.test.ts`, `kontener.test.ts`, `udostepnianie.test.tsx`) | React PWA; edycja PNG/JPEG z zapisem `PUT /api/cloud/plik` z `If-Match` |
@@ -501,7 +501,7 @@ Konsumowane:
 
 ### 6.1 Magazyn prawdy
 
-Nextcloud: baza `nexus_cloud_nextcloud` (rola `nexus_cloud_nextcloud_app`; dziś `nextcloud` — zmiana nazwy w `platforma.E24` i wymaganiu M1) w klastrze PostgreSQL platformy (produkcja 5433; przedsionki 5434, baza `nexus_cloud_nextcloud_test`) — tabele `oc_filecache`, `oc_share`, `oc_files_trash`, `oc_files_versions`, `oc_authtoken`; katalog danych `<środowisko>/cloud/uzytkownicy/<uid>/files` (układ `architektura-platforma.md` część E 5.2). `nexus-cloud` nie kopiuje metadanych plików do własnej bazy.
+Nextcloud: baza `nexus_cloud_nextcloud` (rola `nexus_cloud_nextcloud_app`; dziś `nextcloud` — zmiana nazwy w `platforma.E24` i wymaganiu M1) w klastrze PostgreSQL platformy (produkcja 5436; przedsionki 5434, baza `nexus_cloud_nextcloud_test`) — tabele `oc_filecache`, `oc_share`, `oc_files_trash`, `oc_files_versions`, `oc_authtoken`; katalog danych `<środowisko>/cloud/uzytkownicy/<uid>/files` (układ `architektura-platforma.md` część E 5.2). `nexus-cloud` nie kopiuje metadanych plików do własnej bazy.
 
 ### 6.2 Baza `nexus_cloud` (rola `nexus_cloud_app`; przedsionek `nexus_cloud_test`)
 
@@ -593,7 +593,7 @@ Integracja `user_oidc` z Nexus Home; tabela kont w bazie zamiast plików; pomiar
 |---|---|---|
 | Tryb konta technicznego `/Konta/<owner>` (`tools/cloud.py` `katalog_konta`, `CloudService._przedrostek`) | z przejściem kodu (`cloud.08`) | `rg -n "Konta" service/src` → brak trafień |
 | `user_saml`, nagłówek `X-Nexus-User`, `sso-sekret.caddy`, `sprawdz-sso-sekret.sh`, `/etc/danaco/caddy/chmura-sso-sekret*`, przejściowy `forward_auth` w `nexus-identity` | po `cloud.04` na produkcji publicznej (`cloud.22`) | `occ app:list` bez `user_saml`; żądanie z `X-Nexus-User` nie loguje |
-| `/api/cloud/*` w `nexus-ai` | po przełączeniu `nexus-home` na moduł `nexus-cloud` | odpowiedź 410 przez okres przejściowy ustalony w „migracja z Nexusa 1.0” (poza planem 2.0) |
+| `/api/cloud/*` w `nexus-ai` | po przełączeniu `nexus-home` na moduł `nexus-cloud` | odpowiedź 410 przez okres przejściowy ustalony w (migracja z Nexusa 1.0 – poza planem 2.0) |
 | `/api/nexus-one/chmura/dostep` | po przełączeniu łatki Nexus One (`one.17`) | brak wywołań w dzienniku przez 14 dni |
 | `oidc_hasla_chmury` (Nexus AI), `cloud_app_passwords` (przejściowo w `nexus-identity`) | po `cloud.15` | tabela pusta, migracja usuwająca w `nexus-identity` |
 | `nexus-one-1/nexus-cloud` | już wycofany (ADR-0042) | usunięcie z repozytorium w `one.01` |
@@ -698,7 +698,7 @@ Fragment deklaracji:
 | Konto systemowe | `nexus-cloud` | `nexus-cloud-test` | `nexus-cloud-przedsionek` |
 | Porty wewnętrzne (`architektura-platforma.md` część E 5.3, n = 9) | API 9290, wewnętrzny i metryki 9291, Nextcloud 9292 (dziś 8940) | 9297 / 9298, Nextcloud z puli 9460–9499 (dziś 8945) | 9295 / 9296, Nextcloud z puli 9460–9499 |
 | Adres publiczny | `cloud.danaco-nexus.pl` (WebDAV, Login Flow v2, linki `/s/<token>`); API pod adresem według rozstrzygnięcia 18 | `cloud.test.danaco-nexus.pl` | `cloud.przedsionek.danaco-nexus.pl` (rekord wieloznaczny — blokada zewnętrzna `architektura-platforma.md` część E) |
-| Magazyny | PostgreSQL 5433: `nexus_cloud`, `nexus_cloud_nextcloud`; pliki `produkcja/cloud/uzytkownicy`; Valkey: użytkownik `nexus_cloud` (blokady Nextcloud, jednorazowe `content_url`) + szyna `nexus:events:cloud` | PostgreSQL 5434: `nexus_cloud_test`, `nexus_cloud_nextcloud_test`; `przedsionek/cloud/uzytkownicy` | PostgreSQL 5434: `nexus_cloud_przedsionek`, `nexus_cloud_nextcloud_przedsionek`; dane testowe z `dane-testowe/` |
+| Magazyny | PostgreSQL 5436: `nexus_cloud`, `nexus_cloud_nextcloud`; pliki `produkcja/cloud/uzytkownicy`; Valkey: użytkownik `nexus_cloud` (blokady Nextcloud, jednorazowe `content_url`) + szyna `nexus:events:cloud` | PostgreSQL 5434: `nexus_cloud_test`, `nexus_cloud_nextcloud_test`; `przedsionek/cloud/uzytkownicy` | PostgreSQL 5434: `nexus_cloud_przedsionek`, `nexus_cloud_nextcloud_przedsionek`; dane testowe z `dane-testowe/` |
 | Kolejność zimnego startu | 1. PostgreSQL → 2. Valkey (pamięć podręczna) i Valkey szyny → 3. `clamav-daemon` → 4. `danaco-nexus-cloud-nextcloud` (`status.php` → `"installed":true`, `"maintenance":false`) → 5. `danaco-nexus-cloud` (`curl -s 127.0.0.1:9290/health/ready?rodzaj=lekka` = 200) → 6. `danaco-nexus-cloud-worker` → 7. timer cron | jw. | jw. |
 | Kontrole zdrowia | `curl -s 127.0.0.1:9292/status.php`, `curl -s 127.0.0.1:9290/health/live`, `curl -s '127.0.0.1:9290/health/ready?rodzaj=ciezka'`, `curl -s 127.0.0.1:9291/metrics`, test EICAR (`checks/antywirus.sh`), `occ background-job:list`, `nexus-events pending --group cloud.events`, `nexus-events pending --group cloud.storage`, wiek najstarszego wpisu `event_outbox` (`doctor`) | jw. z portami 9297, 9298 | jw. z portami 9295, 9296 |
 | Zależności zewnętrzne | DNS `cloud.danaco-nexus.pl` (istnieje), certyfikat TLS Caddy hosta, sygnatury `clamav-freshclam` (sieć do serwerów ClamAV), pakiety Nextcloud i aplikacji (`user_oidc`, `files_antivirus`) z weryfikacją `sha256sum` | brak dodatkowych | rekord `*.przedsionek.danaco-nexus.pl` |
@@ -730,7 +730,7 @@ Fragment deklaracji:
 | D-C14 | Trasy usługowe i wewnętrzne pod `/api/cloud/v1/internal/` na porcie wewnętrznym (rozstrzygnięcie 6) | odwracalna | — |
 | D-C15 | Dysk należy do konta użytkownika, który jest jego administratorem; innym kontom udostępnia folder albo cały dysk jako gościom z uprawnieniem `read`, `edit` albo `admin`; bez dysku organizacji (decyzja właściciela 04.10.2026, rozdz. 5.1a) | odwracalna | — |
 
-Sprawy NIEZNANE — do decyzji: zakres `quota-used-bytes` Nextcloud 34 (kosz, wersje — pomiar w `cloud.07`); zgłaszanie usunięcia z kosza przez `webhook_listeners` (pomiar w `cloud.13`); blokowanie przyjmowania udziałów przez konto (właściciel); przeniesienie plików rozmów Nexus AI do Cloud (M8, „migracja z Nexusa 1.0” (poza planem 2.0)).
+Sprawy NIEZNANE — do decyzji: zakres `quota-used-bytes` Nextcloud 34 (kosz, wersje — pomiar w `cloud.07`); zgłaszanie usunięcia z kosza przez `webhook_listeners` (pomiar w `cloud.13`); blokowanie przyjmowania udziałów przez konto (właściciel); przeniesienie plików rozmów Nexus AI do Cloud (M8, migracja z Nexusa 1.0 – poza planem 2.0).
 
 
 ## Załącznik A. Sprawdzone ścieżki źródłowe
@@ -768,7 +768,7 @@ Sprawy NIEZNANE — do decyzji: zakres `quota-used-bytes` Nextcloud 34 (kosz, we
 
 **Magazyn prawdy (`solutions/04-r04.md` rozdz. 3.1)**
 
-| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5433, baza aplikacji) | Fakty z kodu |
+| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5436, baza aplikacji) | Fakty z kodu |
 |---|---|---|---|---|---|
 | Nexus Cloud (`nexus-cloud`) | pliki, foldery, udostępnienia, wersje, kosz; także oryginały zdjęć (`/Zdjęcia/`), kopie załączników czatu zapisane przez odbiorcę (`/Nexus Chat/Zapisane/`), PDF Wallet (`/Wallet/`), eksporty Mail (`/Nexus Mail/`), kopie profilu Nexus One | Nextcloud 34: pliki `<środowisko>/cloud/uzytkownicy`, metadane w bazie `nexus_cloud_nextcloud` | WebDAV, REST | `nexus_cloud`: `cloud_accounts`, `device_webdav_credentials`, `upload_sessions`, `service_writes`, `scan_incidents`, `storage_usage_reports`, `event_outbox`, `processed_events` | `deploy/chmura/README.md`, `cloud_service.py` |
 

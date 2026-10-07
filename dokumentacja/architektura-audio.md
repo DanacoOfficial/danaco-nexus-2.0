@@ -20,7 +20,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Identyfikator kodu, pozycja `n` | `audio`, 24 |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/audio` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-audio` (produkcja), `nexus-audio-test` (przedsionek ekosystemu), `nexus-audio-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_audio` (klaster produkcji 5433), role `nexus_audio_app` (DML) i `nexus_audio_migrator` (DDL, tylko jednostka `danaco-nexus-audio-migracje`); przedsionek ekosystemu `nexus_audio_test`, przedsionek składnika `nexus_audio_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_audio` (klaster produkcji 5436), role `nexus_audio_app` (DML) i `nexus_audio_migrator` (DDL, tylko jednostka `danaco-nexus-audio-migracje`); przedsionek ekosystemu `nexus_audio_test`, przedsionek składnika `nexus_audio_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_audio`, klucze `audio:*`, strumień `nexus:events:audio`; przedsionek ekosystemu `nexus_audio_test`, `test:audio:*`; przedsionek składnika `nexus_audio_przedsionek`, `przedsionek:audio:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `audio.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/audio/v1/*`; przedsionek ekosystemu `audio.test.danaco-nexus.pl`, przedsionek składnika `audio.przedsionek.danaco-nexus.pl` |

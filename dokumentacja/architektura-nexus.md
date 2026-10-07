@@ -241,7 +241,7 @@ flowchart TB
 | 3 | `nexus-billing` | `service` + `web` + `package` | Nexus AI `backend/nexus/platnosci`, `lejek/`, `frontend/src/platnosci` | `architektura-platnosci.md` | 90,5 |
 | 4 | `nexus-design` | `package` + `web` | `nexus-ai/marka`, `design-tokens`; `nexus-design-system` (Nexus One); `packages/design-system`, `brand` (Nexus Mail) | `architektura-design.md` | 88,5 |
 | 5 | `nexus-website` | `web` (statyczny) | `danaco-nexus-pl` (Astro), portal treści Nexus AI | `architektura-witryna.md` | 58 |
-| 6 | (`nexus-platform/migracje`) | część artefaktu `nexus-platform` | dane Nexus AI, Nexus Mail, Nexus One | „migracja z Nexusa 1.0” (poza planem 2.0) | 33 (38 z rezerwą) |
+| 6 | (`nexus-platform/migracje`) | część artefaktu `nexus-platform` | dane Nexus AI, Nexus Mail, Nexus One | (migracja z Nexusa 1.0 – poza planem 2.0) | 33 (38 z rezerwą) |
 | 7 | `nexus-mail` | `service` + `web` + `client` | 6 repozytoriów `nexus-mail-*`; Nexus AI `skrzynki/`, `deploy/poczta` | `architektura-mail.md` | 80,5 |
 | 8 | `nexus-one` | `client` + `service` | `nexus-one-1` (wiążąca linia), `nexus-one-2/dist` | `architektura-one.md` | 143 (110 bez macOS i Androida) |
 | 9 | `nexus-cloud` | `service` + `web` | Nexus AI `cloud.py`, `cloud_service.py`, `chmura_konta.py`, `deploy/chmura` | `architektura-cloud.md` | 73,5 |
@@ -484,7 +484,7 @@ Sieć prywatna docelowo: vRack 10.10.0.0/24 i WireGuard do komputera właścicie
 | Jednostka | `danaco-nexus-<id>[-<rola>].service` | `…-test.service` | `…-przedsionek.service` (zatrzymywana po 24 h bez przestawienia) |
 | Migracja schematu | `danaco-nexus-<id>-migracje.service` (jedyna z rolą DDL) | `…-migracje-test.service` | `…-migracje-przedsionek.service` |
 | Konto (UID) | `nexus-<id>` (1100+n) | `nexus-<id>-test` (1200+n) | `nexus-<id>-przedsionek` (1300+n) |
-| Baza / rola DML / rola DDL | `nexus_<id>` (5433) / `nexus_<id>_app` / `nexus_<id>_migrator` | `nexus_<id>_test` (5434) / `_test_app` / `_test_migrator` | `nexus_<id>_przedsionek` (5434) / `_przedsionek_app` / `_przedsionek_migrator` |
+| Baza / rola DML / rola DDL | `nexus_<id>` (5436) / `nexus_<id>_app` / `nexus_<id>_migrator` | `nexus_<id>_test` (5434) / `_test_app` / `_test_migrator` | `nexus_<id>_przedsionek` (5434) / `_przedsionek_app` / `_przedsionek_migrator` |
 | Valkey | użytkownik `nexus_<id>`, klucze `<id>:*`, strumień `nexus:events:<id>` | `nexus_<id>_test`, `test:<id>:*` | `nexus_<id>_przedsionek`, `przedsionek:<id>:*` |
 | Port HTTP (API, BFF, `/health/*`) | `9200 + 10·n` | `9207 + 10·n` | `9205 + 10·n` |
 | Port wewnętrzny (`/metrics`, `/api/<id>/v1/internal/*`) | `9201 + 10·n` | `9208 + 10·n` | `9206 + 10·n` |
@@ -515,7 +515,7 @@ Zakres 8930–8999 i port 9180 są zajęte (dzisiejszy Nexus AI, Nexus One, diag
 | 17 | `agent` | 9370 / 9371 | `worker` — / 9373 |
 | 18–25 | `ai`, `memory`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents` | 9380 … 9450 / +1 | `memory-worker` — / 9393; `workspace` `events` — / 9403, `terminal` 9402 / 9404; `builder` `worker` — / 9413, `hosting` 9412 / 9414; `agents` `scheduler` — / 9453, `triggers` — / 9454 (zał. B) |
 
-Usługi wspólne poza blokiem: PostgreSQL 5433 (produkcja), 5434 (przedsionki), 5435 (testy CI); Qdrant 6335/6336 i 6345/6346 (wyłącznie `memory`, z kluczem); LanguageTool 8010; obserwowalność 13000–13008; Verdaccio 127.0.0.1:4873; indeks PEP 503 127.0.0.1:4874.
+Usługi wspólne poza blokiem: PostgreSQL 5436 (produkcja), 5434 (przedsionki), 5435 (testy CI); Qdrant 6335/6336 i 6345/6346 (wyłącznie `memory`, z kluczem); LanguageTool 8010; obserwowalność 13000–13008; Verdaccio 127.0.0.1:4873; indeks PEP 503 127.0.0.1:4874.
 
 ### 8.4 Usługi wspólne
 
@@ -970,7 +970,7 @@ Kontrole uzupełniające: komplet 52 plików składników i 15 rozwiązań; wyma
 
 ## 19. Sprawy do decyzji właściciela
 
-Sprawy przekrojowe. Sprawy składnikowe z wariantami są w rejestrach decyzji plików składników (`architektura-home.md` 4.2, `architektura-tozsamosc.md` D.2, `architektura-platnosci.md` P 8.2 i U 5.2, `architektura-design.md` 5.2, `architektura-witryna.md` 18, `architektura-platforma.md` E 16 i W 6.2, „migracja z Nexusa 1.0” (poza planem 2.0) 5.2, plany aplikacji Free i usług Premium).
+Sprawy przekrojowe. Sprawy składnikowe z wariantami są w rejestrach decyzji plików składników (`architektura-home.md` 4.2, `architektura-tozsamosc.md` D.2, `architektura-platnosci.md` P 8.2 i U 5.2, `architektura-design.md` 5.2, `architektura-witryna.md` 18, `architektura-platforma.md` E 16 i W 6.2, migracja z Nexusa 1.0 – poza planem 2.0 5.2, plany aplikacji Free i usług Premium).
 
 | Nr | Sprawa | Rekomendacja | Blokuje | Decyzja w `plan-wykonawczy-nexus.md` |
 |---|---|---|---|---|
@@ -1448,7 +1448,7 @@ Jedno źródło: `nexus-platform/wersje-narzedzi.toml` (kontrola 1 bramki). Plik
 | uv | 0.12.13 | `uv lock --check` obowiązkowy |
 | Node.js | 26.8.2 | jedna wersja dla profilu `node`; Nexus Mail przechodzi z 24 na 26 w `mail.01` |
 | pnpm | 12.4.2 | `pnpm-lock.yaml`, `pnpm install --frozen-lockfile`; `npm` tylko w repozytoriach przenoszonych do kroku migracji |
-| PostgreSQL | 18 | klastry 5433 (produkcja), 5434 (przedsionki i test), 5435 (testy CI) |
+| PostgreSQL | 18 | klastry 5436 (produkcja), 5434 (przedsionki i test), 5435 (testy CI) |
 | Stalwart | 0.16.24 | właściciel `mail` |
 
 ### A.11 Rejestr pakietów
@@ -1478,7 +1478,7 @@ Symbole: `<id>` — identyfikator kodu, `<rola>` — rola procesu z rejestru sk�
 | Jednostka migracji schematu (jedyna z rolą DDL) | `danaco-nexus-<id>-migracje.service` | `danaco-nexus-<id>-migracje-test.service` | `danaco-nexus-<id>-migracje-przedsionek.service` |
 | `target` składnika / środowiska | `danaco-nexus-<id>.target` / `danaco-nexus-produkcja.target` | `danaco-nexus-<id>-test.target` / `danaco-nexus-test.target` | `danaco-nexus-<id>-przedsionek.target`; zatrzymywany timerem `danaco-nexus-platform-przedsionek-sprzatanie.timer` po 24 h bez przestawienia |
 | Konto systemowe (UID) | `nexus-<id>` (`1100+n`) | `nexus-<id>-test` (`1200+n`) | `nexus-<id>-przedsionek` (`1300+n`) |
-| Baza PostgreSQL 18 (klaster) | `nexus_<id>` (5433) | `nexus_<id>_test` (5434) | `nexus_<id>_przedsionek` (5434) |
+| Baza PostgreSQL 18 (klaster) | `nexus_<id>` (5436) | `nexus_<id>_test` (5434) | `nexus_<id>_przedsionek` (5434) |
 | Rola DML / rola DDL | `nexus_<id>_app` / `nexus_<id>_migrator` | `nexus_<id>_test_app` / `nexus_<id>_test_migrator` | `nexus_<id>_przedsionek_app` / `nexus_<id>_przedsionek_migrator` |
 | Valkey: użytkownik ACL, klucze, kanały | `nexus_<id>`; `<id>:*`; `&<id>.*`; strumień `nexus:events:<id>` | `nexus_<id>_test`; `test:<id>:*`; `&test.<id>.*` | `nexus_<id>_przedsionek`; `przedsionek:<id>:*`; `&przedsionek.<id>.*` |
 | Qdrant (wyłącznie `memory`) | 6335/6336, kolekcje `nexus_memory_*` | 6345/6346, `test_memory_*` | 6345/6346, `przedsionek_memory_*` |
@@ -1628,7 +1628,7 @@ Wartości wynikają z konwencji zał. A.12 i bloku portów `9200 + 10·n` (rozst
 | 24 | `audio` | `audio` | `nexus-audio` | `nexus-audio` (1124) / `nexus-audio-test` (1224) / `nexus-audio-przedsionek` (1324) | `nexus_audio` / `nexus_audio_test` / `nexus_audio_przedsionek` | `nexus_audio`, `nexus_audio_test`, `nexus_audio_przedsionek` | 9440 / 9441 | — | 9445 / 9446 | 9447 / 9448 |
 | 25 | `agents` | `agents` | `nexus-agents` | `nexus-agents` (1125) / `nexus-agents-test` (1225) / `nexus-agents-przedsionek` (1325) | `nexus_agents` / `nexus_agents_test` / `nexus_agents_przedsionek` | `nexus_agents`, `nexus_agents_test`, `nexus_agents_przedsionek` | 9450 / 9451 | `scheduler` — / 9453; `triggers` — / 9454 | 9455 / 9456 | 9457 / 9458 |
 
-Procesy dodatkowe w przedsionkach dostają porty z puli 9460–9499 przydzielane w `nexus-platform/uslugi/skladniki.json` (krok `platforma.E24`). Port `+9` każdego bloku jest rezerwą; `+4` używają wyłącznie składniki z trzecim portem procesów dodatkowych (`mail` — webmail wewn. 9274, `workspace`, `builder`, `agents`). Usługi wspólne poza blokami: PostgreSQL 5433 (produkcja), 5434 (przedsionki), 5435 (testy CI); Qdrant 6335/6336 i 6345/6346; LanguageTool 8010; obserwowalność 13000–13008; Verdaccio 4873; indeks PEP 503 4874.
+Procesy dodatkowe w przedsionkach dostają porty z puli 9460–9499 przydzielane w `nexus-platform/uslugi/skladniki.json` (krok `platforma.E24`). Port `+9` każdego bloku jest rezerwą; `+4` używają wyłącznie składniki z trzecim portem procesów dodatkowych (`mail` — webmail wewn. 9274, `workspace`, `builder`, `agents`). Usługi wspólne poza blokami: PostgreSQL 5436 (produkcja), 5434 (przedsionki), 5435 (testy CI); Qdrant 6335/6336 i 6345/6346; LanguageTool 8010; obserwowalność 13000–13008; Verdaccio 4873; indeks PEP 503 4874.
 
 ## Załącznik C. Macierz zależności składników od fundamentu
 

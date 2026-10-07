@@ -287,7 +287,7 @@ Aplikacja nigdy nie żąda `nexus.agent` (`check-extensions`, zadanie `free-no-a
 
 ## 6. Model danych
 
-Magazyn prawdy: PostgreSQL (klaster produkcji `danaco-nexus-postgres`, port 5433; przedsionki klaster 5434 — `architektura-platforma.md` część E 5.4), baza `nexus_chat`, role `nexus_chat_app` i `nexus_chat_migrator` bez superużytkownika (`platforma.E12`, wniosek z audytu 06). Załączniki: przekaz w katalogu danych z terminem 7 dni (rozdz. 6.1). Valkey: wyłącznie dostarczanie, obecność, limity (rozdz. 6.2).
+Magazyn prawdy: PostgreSQL (klaster produkcji `danaco-nexus-2-postgres-production`, port 5436; przedsionki klaster 5434 — `architektura-platforma.md` część E 5.4), baza `nexus_chat`, role `nexus_chat_app` i `nexus_chat_migrator` bez superużytkownika (`platforma.E12`, wniosek z audytu 06). Załączniki: przekaz w katalogu danych z terminem 7 dni (rozdz. 6.1). Valkey: wyłącznie dostarczanie, obecność, limity (rozdz. 6.2).
 
 | Tabela | Klucz | Kolumny | Indeksy i ograniczenia |
 |---|---|---|---|
@@ -475,7 +475,7 @@ Do wydzielenia: nic (czat nie istnieje w żadnym projekcie). Do wygaszenia: nic 
 | Konta | `nexus-chat`, `nexus-chat-test`, `nexus-chat-przedsionek` (`architektura-platforma.md` część E 5.1) |
 | Porty | rozdz. 0.1; nasłuch wyłącznie `127.0.0.1`; Caddy kieruje ruch tylko na porty `+0` i `+2` |
 | Trasa publiczna | `chat.danaco-nexus.pl`: `/api/chat/v1/*` bez `internal` (z WebSocket `/api/chat/v1/ws`) → `least_conn` na instancje, kontrola `/health/ready`; reszta — statyczna aplikacja web |
-| Magazyny | PostgreSQL 5433 (przedsionki 5434), baza `nexus_chat`, role `nexus_chat_app`, `nexus_chat_migrator`; załączniki w przekazie (katalog danych, 7 dni); Valkey ulotny (ACL `nexus_chat`, `chat:*`); Valkey szyny (`nexus:events:chat`, grupa `chat.events`) |
+| Magazyny | PostgreSQL 5436 (przedsionki 5434), baza `nexus_chat`, role `nexus_chat_app`, `nexus_chat_migrator`; załączniki w przekazie (katalog danych, 7 dni); Valkey ulotny (ACL `nexus_chat`, `chat:*`); Valkey szyny (`nexus:events:chat`, grupa `chat.events`) |
 | Zależności przy starcie | PostgreSQL, Valkey ulotny i Valkey szyny (`After=`, `Wants=`; brak Valkey → tryb degradacji, nie awaria — rozdz. 5.3), JWKS `nexus-identity`, `nexus-cloud` (brak → odmowa załączników 503, wiadomości tekstowe działają) |
 | Zimny start | 1) PostgreSQL → `danaco-nexus-chat-migracje`; 2) Valkey ulotny i Valkey szyny; 3) `systemctl start danaco-nexus-chat@1 danaco-nexus-chat@2`; 4) `curl -fsS 127.0.0.1:9350/health/ready` i `127.0.0.1:9352/health/ready`; 5) klienci łączą się sami i dostają `resync_required`, jeśli strumienie zniknęły; 6) przekaźnik outboksu wysyła zaległe zdarzenia |
 | Limity procesu | `LimitNOFILE=65536` (połączenia WebSocket); `MemoryHigh`/`MemoryMax` z rejestru (`architektura-platforma.md` część E 5.4), korekta według pomiaru `MemoryPeak` z `chat.15` |

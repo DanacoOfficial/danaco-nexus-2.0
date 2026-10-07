@@ -574,7 +574,7 @@ Fragment deklaracji:
 
 **Magazyn prawdy (`solutions/04-r04.md` rozdz. 3.1)**
 
-| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5433, baza aplikacji) | Fakty z kodu |
+| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5436, baza aplikacji) | Fakty z kodu |
 |---|---|---|---|---|---|
 | Nexus Calendar (`nexus-calendar`) — kalendarz, zadania, notatki | wydarzenia, zadania (`@type: Task`), notatki (`Email` w skrzynce `Notes`, UUID w nagłówku) | Stalwart RocksDB (konto użytkownika) | JMAP Calendars, JMAP Mail (notatki), REST notatek dla Nexus One; CalDAV i IMAP `Notes` dla klientów zewnętrznych | `jmap_sync_state`, `reminder_schedule`, `note_index`, `task_lists`, `public_links`, `imports`, `search_changes`, `event_outbox`, `processed_events` | `calendars.ts`, `notes.ts`, rozdz. 6 |
 

@@ -77,7 +77,7 @@ Miejsce w ekosystemie: magazyn w Stalwarcie (`mail`); dostarcza podpowiedzi dla 
 | CardDAV | `nexus-mail/docs/api.md` (Stalwart: CardDAV), `nexus-mail-server/packages/dns-zone/src/records.ts` (SRV `_carddavs._tcp`) | brak testów CardDAV w repozytoriach Nexus Mail (przeszukane `nexus-mail-server`, `nexus-mail/tests`) |
 | Zaufanie filtra spamu | `nexus-mail-server/packages/stalwart-plan/src/plan.ts` `trustContacts: true` | kontakty obniżają ocenę spamu nadawcy — zmiana kontaktów wpływa na pocztę |
 | Nexus AI | przeszukane `backend/nexus`, `frontend/src` | brak modułu kontaktów i CardDAV |
-| Produkcja | `nexus-ai/deploy/poczta` | Stalwart produkcyjny bez publikacji JMAP/CardDAV (tylko `127.0.0.1:8080`) — kontakty produkcyjne mogą istnieć tylko z dodawania przez Stalwart (np. automatyczne); sprawdzenie w inwentarzu „migracja z Nexusa 1.0” (poza planem 2.0) (2 karty vCard w Nextcloud) |
+| Produkcja | `nexus-ai/deploy/poczta` | Stalwart produkcyjny bez publikacji JMAP/CardDAV (tylko `127.0.0.1:8080`) — kontakty produkcyjne mogą istnieć tylko z dodawania przez Stalwart (np. automatyczne); sprawdzenie w inwentarzu (migracja z Nexusa 1.0 – poza planem 2.0) (2 karty vCard w Nextcloud) |
 
 ## 3. Rozstrzygnięcia projektowe
 
@@ -373,7 +373,7 @@ Fragment deklaracji:
 
 **Magazyn prawdy (`solutions/04-r04.md` rozdz. 1)**
 
-| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5433, baza aplikacji) | Fakty z kodu |
+| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5436, baza aplikacji) | Fakty z kodu |
 |---|---|---|---|---|---|
 | Nexus Contacts (`nexus-contacts`) | karty, książki adresowe, grupy | Stalwart RocksDB | JMAP Contacts (RFC 9610); CardDAV | `jmap_sync_state`, `address_suggestions`, `duplicate_candidates`, `duplicate_dismissals`, `imports`, `search_changes`, `event_outbox`, `processed_events` | `contacts.ts`, rozdz. 6 |
 
