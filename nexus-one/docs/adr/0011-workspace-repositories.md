@@ -15,4 +15,4 @@ wykluczone w `.gitignore` obszaru.
 | Koszt commitu fazy | jeden commit w repozytorium | + commit wskaźnika w nadrzędnym | jeden |
 | Niezależne wersjonowanie i wydania (release-please) | tak | tak | wymaga konfiguracji wielu pakietów |
 
-Wersje zgodnych komponentów zapisuje `docs/architecture/compatibility-matrix.md`.
+Wersje aplikacji przypina zamek ekosystemu (rozstrzygnięcie 29 w dokumentacji projektu).
