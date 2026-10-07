@@ -9,8 +9,10 @@ command = "python3 tools/build_artifact.py"
 include = [
   "dist/wheels/",
   "packages/builder/ui/dist/",
-  "migrations/builder/",
-  "deploy/systemd/",
+  "packages/workspace/ui/dist/",
+  "packages/media-timeline/dist/",
+  "migrations/",
+  "deploy/",
   "uv.lock",
 ]
 
