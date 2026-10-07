@@ -28,7 +28,7 @@ def test_magazyn_skladnika_dzieli_jedna_blokade_miedzy_kanaly(tmp_path: Path) ->
 
 def test_magazyn_ekosystemu_ma_blokade_na_kanal(tmp_path: Path) -> None:
     magazyn = magazyn_ekosystemu(tmp_path / "releases", tmp_path / "locks")
-    assert magazyn.kanaly == tmp_path / "releases" / "channels"
+    assert magazyn.kanaly == tmp_path / "releases" / "ecosystem" / "channels"
     assert magazyn.sciezka_blokady("test") == tmp_path / "locks" / "test.lock"
     assert magazyn.sciezka_blokady("production") == tmp_path / "locks" / "production.lock"
 

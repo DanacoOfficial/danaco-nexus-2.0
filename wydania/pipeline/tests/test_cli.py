@@ -56,7 +56,7 @@ def test_ekosystem_uzywa_wlasnych_kanalow(
     (tmp_path / "releases" / "ecosystem" / wersja).mkdir(parents=True)
     argumenty = ["--releases", str(tmp_path / "releases"), "--locks", str(tmp_path / "b")]
     assert main([*argumenty, "--ecosystem", "set", "production", wersja]) == 0
-    assert (tmp_path / "releases" / "channels" / "production").is_symlink()
+    assert (tmp_path / "releases" / "ecosystem" / "channels" / "production").is_symlink()
     assert main([*argumenty, "--ecosystem", "set", "internal", wersja]) == 2
     assert "Nieznany kanał" in capsys.readouterr().err
 
