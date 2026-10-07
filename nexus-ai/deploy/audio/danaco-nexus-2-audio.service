@@ -4,12 +4,12 @@ OnFailure=danaco-powiadom@%n.service
 After=network-online.target
 Wants=network-online.target
 RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services /danaco/programy
-PartOf=danaco-nexus.target
+PartOf=danaco-nexus-2.target
 
 [Service]
 Type=simple
-User=danaco-nexus
-Group=danaco-nexus
+User=nexus-ai
+Group=nexus-ai
 UMask=0027
 WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja
 EnvironmentFile=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/konfiguracja/audio.env
@@ -48,4 +48,4 @@ MemorySwapMax=0
 TasksMax=512
 
 [Install]
-WantedBy=danaco-nexus.target
+WantedBy=danaco-nexus-2.target

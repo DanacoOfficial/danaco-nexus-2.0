@@ -11,6 +11,7 @@ Powłoka Nexus Home, potok wydań `nexus-releases`.
 |---|---|---|---|
 | `package.json` | pakiet `@nexus/video-ui` | krok video.01 | tak |
 | `src/` | kod i testy vitest | krok video.01 | tak |
+| `vitest.config.ts` | zakres testów vitest w pakiecie (`src/**/*.test.ts`) | porządki nexus-ai 07.10.2026 | tak |
 | `tsconfig.json` | konfiguracja | krok video.01 | tak |
 
 ## Sprzątanie

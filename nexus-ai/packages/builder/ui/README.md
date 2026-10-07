@@ -12,6 +12,7 @@ Interfejs Nexus AI, testy Vitest.
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `package.json, tsconfig.json, tsconfig.build.json` | opis pakietu i kompilacja | krok builder.01 | tak |
 | `src/` | kod i testy pakietu | krok builder.01 | tak |
+| `vitest.config.ts` | zakres testów vitest w pakiecie (`src/**/*.test.ts`) | porządki nexus-ai 07.10.2026 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.
