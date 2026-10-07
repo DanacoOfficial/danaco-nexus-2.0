@@ -8,3 +8,10 @@ __pycache__/
 .coverage
 gate-report.json
 coverage/
+
+# sekrety lokalne
+.env
+.env.*
+!.env.example
+*.pem
+*.key
