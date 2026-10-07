@@ -10,7 +10,7 @@ import {
 import { resetTabState } from "../src/core/extensions.ts";
 import type { NxExtensionResult, NxExtensionSlot } from "../src/element/index.ts";
 import { freeContext, jsonResponse, premiumContext } from "./support/fixtures.ts";
-import { click, listen, q } from "./support/lit-dom.ts";
+import { click, listen, q } from "../../lit/tests/support/dom.ts";
 import { mountElement, update } from "./support/lit-mount.ts";
 
 const PLACEMENTS: Placement[] = [

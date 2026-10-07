@@ -8,7 +8,7 @@ import {
 } from "../src/core/index.ts";
 import type { NexusShellElement } from "../src/element/index.ts";
 import { freeContext, jsonResponse, premiumContext } from "./support/fixtures.ts";
-import { click, input, key, listen, q } from "./support/lit-dom.ts";
+import { click, input, key, listen, q } from "../../lit/tests/support/dom.ts";
 import { mountElement, update } from "./support/lit-mount.ts";
 
 afterEach(() => {

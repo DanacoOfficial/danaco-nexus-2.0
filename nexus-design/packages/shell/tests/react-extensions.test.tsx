@@ -10,7 +10,7 @@ import {
 import { resetTabState } from "../src/core/extensions.ts";
 import { ExtensionResultPanel, ExtensionSlot } from "../src/react/index.ts";
 import { freeContext, jsonResponse, premiumContext } from "./support/fixtures.ts";
-import { click, mount, q, qa } from "./support/react-dom.tsx";
+import { click, mount, q, qa } from "../../react/tests/support/dom.tsx";
 
 const PLACEMENTS: Placement[] = [
   "toolbar",
