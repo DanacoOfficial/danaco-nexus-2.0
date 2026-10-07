@@ -19,9 +19,7 @@ S = [
     for d in (json.loads(Path(p).read_text()) for p in glob.glob(str(B / "kroki" / "*.json")))
     if not d["krok"].startswith("naprawa.")
 ]
-OPIS = {
-    k: v["opis"] for k, v in json.loads((B / "dane" / "harmonogram.json").read_text()).items()
-}
+OPIS = {k: v["opis"] for k, v in json.loads((B / "dane" / "harmonogram.json").read_text()).items()}
 c = collections.Counter(d["stan"] for d in S)
 w = ["# Stan budowy Nexus 2.0", "", f"Kroków razem: {len(S)}", "", "| Stan | Liczba |", "|---|---|"]
 w += [f"| {NAZWY.get(k, k)} | {v} |" for k, v in sorted(c.items(), key=lambda x: -x[1])]
