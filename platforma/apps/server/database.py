@@ -3,7 +3,6 @@
   render   [--cluster C] --to DIR [--check]        pg_hba.conf i pg_ident.conf z rejestru
   create   ID --environment E [--no-sudo]          role i bazy składnika w klastrze środowiska
   check    [--cluster C] [--no-sudo]               kontrola „rola bazy”: OK albo lista problemów
-  transfer [--execute] ...                         baza przedsionka obecnego systemu do klastra
 
 Połączenie z klastrem odbywa się przez `sudo -n -u <konto klastra>` (peer); `--no-sudo` przy
 uruchomieniu na koncie klastra. Kody wyjścia: 0 — wykonano albo OK, 1 — problemy kontroli albo
@@ -31,7 +30,6 @@ from .database_clusters import (
 )
 from .database_psql import Connection
 from .database_sql import create_component_database
-from .database_transfer import Report, plan, transfer
 from .errors import BladInstalacji
 
 FILES = (("pg_hba.conf", render_pg_hba), ("pg_ident.conf", render_pg_ident))
@@ -102,29 +100,6 @@ def _check(arguments: argparse.Namespace) -> int:
     return 1 if total_problems else 0
 
 
-def _print_reports(reports: list[Report]) -> None:
-    for report in reports:
-        print(f"baza {report.database}")
-        for step in report.steps:
-            print(f"  {step}")
-
-
-def _transfer(arguments: argparse.Namespace) -> int:
-    registry = wczytaj_rejestr(arguments.registry)
-    prefix = ("sudo", "-n", "-u", arguments.source_account) if arguments.source_account else ()
-    source = Connection(
-        arguments.source_socket_dir, arguments.source_port, arguments.source_role, prefix
-    )
-    target = connection(registry, CLUSTERS["przedsionki"], arguments.no_sudo)
-    _print_reports((transfer if arguments.execute else plan)(source, target))
-    if not arguments.execute:
-        print(
-            "transfer: sam plan, nic nie zmieniono "
-            "(--execute odtwarza bazy w klastrze przedsionków)"
-        )
-    return 0
-
-
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m server.database", description=__doc__.splitlines()[0]
@@ -148,21 +123,6 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("--cluster", choices=CLUSTERS)
     check.add_argument("--no-sudo", action="store_true")
     check.set_defaults(function=_check)
-
-    transfer_parser = subcommands.add_parser("transfer", help="bazy przedsionka obecnego systemu")
-    transfer_parser.add_argument(
-        "--source-socket-dir", required=True, help="katalog gniazda klastra źródłowego"
-    )
-    transfer_parser.add_argument("--source-port", type=int, required=True)
-    transfer_parser.add_argument(
-        "--source-role", required=True, help="rola z prawem odczytu pg_authid"
-    )
-    transfer_parser.add_argument(
-        "--source-account", help="konto systemowe, na które przełącza sudo (peer)"
-    )
-    transfer_parser.add_argument("--execute", action="store_true")
-    transfer_parser.add_argument("--no-sudo", action="store_true")
-    transfer_parser.set_defaults(function=_transfer)
     return parser
 
 

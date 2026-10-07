@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from .database_access import render_pg_hba
-from .database_clusters import MONOLITH_DATABASES, Cluster, cluster_account, cluster_databases
+from .database_clusters import Cluster, cluster_account, cluster_databases
 from .database_psql import Connection, run_sql
 
 PREFIX = "nexus_"
@@ -27,9 +27,6 @@ def _expected(registry: list[dict[str, Any]], cluster: Cluster) -> tuple[set[str
         b.migrator_role for b in databases if b.migrator_role
     }
     database_names = {b.database for b in databases}
-    if cluster.name == "przedsionki":
-        roles |= {m.role for m in MONOLITH_DATABASES}
-        database_names |= {m.database for m in MONOLITH_DATABASES}
     return roles, database_names
 
 

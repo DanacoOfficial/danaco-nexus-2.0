@@ -56,22 +56,6 @@ class ComponentDatabase:
     migrator_role: str | None
 
 
-@dataclass(frozen=True)
-class MonolithDatabase:
-    """Baza przedsionka obecnego systemu przenoszona do klastra przedsionków (nazwy bez zmian)."""
-
-    database: str
-    role: str
-    account: str | None
-
-
-MONOLITH_DATABASES = (
-    MonolithDatabase("nexus_przedsionek", "nexus_test_app", "danaco-nexus-test"),
-    MonolithDatabase("nextcloud_test", "nextcloud_test", None),
-)
-MONOLITH_MAP = "staging-monolith"
-
-
 def cluster_account(registry: list[dict[str, Any]], cluster: Cluster) -> str:
     """Konto systemowe procesu klastra i jedyny superużytkownik z prawem logowania."""
     for component in registry:

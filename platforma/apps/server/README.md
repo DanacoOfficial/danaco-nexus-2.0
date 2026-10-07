@@ -43,8 +43,8 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `qdrant_client.py` | minimalny klient HTTP Qdranta na pętli zwrotnej | krok `platforma.E14` | tak |
 | `values-qdrant-production.env`, `values-qdrant-staging.env` | wartości szablonu `apps/services/templates/qdrant-ecosystem/config.yaml.template` (porty 6335/6336 i 6345/6346) | krok `platforma.E14` | tak |
 | `values-units-staging.env` | wartości szablonów `apps/services/templates/ecosystem-units/` (konto `nexus-platform-test`, katalogi staging, programy) | krok `platforma.E14` | tak |
-| `database.py` | `python -m server.database render\|create\|check\|transfer`: `pg_hba.conf` i `pg_ident.conf` z rejestru, role i bazy składnika, kontrola `rola bazy`, przeniesienie baz przedsionka monolitu (domyślnie sam plan) | krok `platforma.E12` | tak |
-| `database_clusters.py` | klastry PostgreSQL 5433 i 5434, bazy składników z rejestru, bazy monolitu przenoszone do klastra przedsionków | krok `platforma.E12` | tak |
+| `database.py` | `python -m server.database render\|create\|check`: `pg_hba.conf` i `pg_ident.conf` z rejestru, role i bazy składnika, kontrola `rola bazy` | krok `platforma.E12` | tak |
+| `database_clusters.py` | klastry PostgreSQL 5433 i 5434, bazy składników z rejestru | krok `platforma.E12` | tak |
 | `ci_cluster.py` | klaster testowy CI (port 5435): `pg_hba.conf`, `pg_ident.conf`, rola `nexus_ci` z `CREATEDB`, SQL sprzątania baz starszych niż 6 godzin | krok `platforma.E32` | tak |
 | `ci_cluster_ops.py` | inicjalizacja danych klastra CI (`initdb`), zapis konfiguracji, rola, kontrola | krok `platforma.E32` | tak |
 | `ci_cluster_command.py` | `python -m server.ci_cluster_command render\|prepare\|role\|cleanup\|check` | krok `platforma.E32` | tak |
@@ -52,7 +52,6 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `database_sql.py` | zakładanie ról i baz bez superużytkownika, schemat `app`, prawa DML dla roli aplikacji i DDL dla roli migracji | krok `platforma.E12` | tak |
 | `database_psql.py` | wywołania `psql` przez gniazdo uniksowe | krok `platforma.E12` | tak |
 | `database_check.py` | kontrola `rola bazy`: superużytkownicy, uprawnienia, role i bazy poza rejestrem, reguły `pg_hba` | krok `platforma.E12` | tak |
-| `database_transfer.py` | przeniesienie baz `nexus_przedsionek` i `nextcloud_test` między klastrami (`pg_dump`, `pg_restore`, porównanie liczby wierszy) | krok `platforma.E12` | tak |
 | `values-postgres-staging.env` | wartości szablonu jednostki klastra PostgreSQL przedsionków (bez sekretów) | krok `platforma.E12` | tak |
 | `values-postgres-ci.env` | wartości szablonów jednostek klastra PostgreSQL testowego CI (bez sekretów) | krok `platforma.E32` | tak |
 | `environments_layout.py` | katalogi aplikacji `nexus-<aplikacja>/{wersje,przedsionek,produkcja,przywracanie}` (rozstrzygnięcia 28 i 29) | krok `platforma.E28` | tak |
@@ -72,7 +71,6 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 - `python -m server.database render [--cluster production|staging] --to KATALOG [--check]` zapisuje `pg_hba.conf` i `pg_ident.conf` (0640) z rejestru; z `--check` niczego nie zapisuje i kończy się kodem 1 przy różnicy.
 - `python -m server.database create ID --environment ŚRODOWISKO [--no-sudo]` zakłada role (`LOGIN NOSUPERUSER`, bez `CREATEDB`, `CREATEROLE`, `REPLICATION`, `BYPASSRLS`), bazę, prawa połączenia i schemat `app`; ponowne wywołanie niczego nie psuje.
 - `python -m server.database check [--cluster …] [--no-sudo]` to kontrola `rola bazy` (kod 1 przy problemie).
-- `python -m server.database transfer --source-socket-dir KATALOG --source-port PORT --source-role ROLA [--source-account KONTO] [--execute]` bez `--execute` wypisuje sam plan; z `--execute` odtwarza `nexus_przedsionek` i `nextcloud_test` w klastrze przedsionków i porównuje liczby wierszy. Źródło jest tylko czytane.
 
 - `python -m server.valkey_acl hasla INSTANCJA [--wykonaj]` zakłada brakujące hasła (48 znaków szesnastkowych): użytkowników z `/etc/danaco/nexus-2/<środowisko>/<id>/secrets/valkey-haslo` i administratora instancji z `/etc/danaco/nexus-2/<production|staging>/shared/secrets/valkey-admin`; istniejących nie zmienia. Instancje: `produkcja` (środowisko `produkcja`) i `przedsionki` (`test` i `przedsionek`).
 - `python -m server.valkey_acl render INSTANCJA [-o PLIK] [--sprawdz] [--grupa GRUPA]` zapisuje `nexus-home/<produkcja|przedsionek>/dane/valkey/users.acl` (0640): `user default off`, administrator `nexus_admin` bez kluczy i kanałów (tylko `ACL LOAD`), użytkownik składnika z `~<prefiks><id>:*`, `&<prefiks><id>.*` i poleceniami `+@all -@admin -@dangerous`. W pliku są wyłącznie skróty SHA-256; plik nie może zawierać komentarzy (Valkey odrzuca taki plik przy starcie).

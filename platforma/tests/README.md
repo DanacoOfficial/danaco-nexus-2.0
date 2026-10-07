@@ -49,7 +49,6 @@ Agenci budowy Nexus 2.0, bramka `nexus-releases gate` (kontrole testów), właś
 | `test_database_sql.py` | zakładanie ról i baz na klastrze próbnym: odmowy `pg_hba`, prawa DML i DDL | krok `platforma.E12` | tak |
 | `test_database_check.py` | kontrola `rola bazy` na klastrze próbnym | krok `platforma.E12` | tak |
 | `test_database_command.py` | polecenie `python -m server.database` | krok `platforma.E12` | tak |
-| `test_database_transfer.py` | przeniesienie baz monolitu między dwoma klastrami próbnymi | krok `platforma.E12` | tak |
 | `test_staging_cluster_unit.py` | jednostka klastra PostgreSQL przedsionków: konto, gniazda, ścieżki i limity | krok `platforma.E12` | tak |
 | `test_ci_cluster.py` | pliki klastra CI: `pg_hba`, `pg_ident`, rola, SQL sprzątania, polecenie `render` | krok `platforma.E32` | tak |
 | `test_ci_cluster_unit.py` | jednostki klastra CI i sprzątania: konto, port, gniazdo, limity, ścieżki, timer | krok `platforma.E32` | tak |

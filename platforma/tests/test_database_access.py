@@ -14,7 +14,7 @@ from server.database_clusters import (
     environment_cluster,
 )
 from server.errors import BladBlokady
-from services.registry import wczytaj_rejestr
+from services.registry import BAZY_I_ROLE_ZAJETE, KONTA_ZAJETE, wczytaj_rejestr
 
 REGISTRY = wczytaj_rejestr()
 STAGING = CLUSTERS["przedsionki"]
@@ -85,13 +85,19 @@ def test_staging_pg_hba_has_pairs_of_own_environment_only() -> None:
     assert all(w.split()[0] == "local" for w in lines)
 
 
-def test_staging_pg_hba_contains_monolith_databases() -> None:
-    lines = _rule_lines(render_pg_hba(REGISTRY, STAGING))
-    assert "local   nexus_przedsionek  nexus_test_app  peer map=staging-monolith" in lines
-    assert "local   nextcloud_test  nextcloud_test  scram-sha-256" in lines
+def test_staging_access_files_skip_names_of_current_system() -> None:
+    occupied = BAZY_I_ROLE_ZAJETE | KONTA_ZAJETE
+    for renderer in (render_pg_hba, render_pg_ident):
+        tokens = {
+            token.removeprefix("map=")
+            for line in _rule_lines(renderer(REGISTRY, STAGING))
+            for token in line.split()
+        }
+        assert not tokens & occupied, renderer.__name__
+        assert "staging-monolith" not in tokens
 
 
-def test_production_pg_hba_knows_neither_staging_nor_monolith() -> None:
+def test_production_pg_hba_has_no_staging_databases() -> None:
     text = render_pg_hba(REGISTRY, PRODUCTION)
     assert "nexus_home  nexus_home_app  peer map=nexus-home" in text
     assert not re.search(r"_test|_przedsionek|nextcloud_test", text)
@@ -111,7 +117,6 @@ def test_pg_ident_maps_account_to_app_and_migrator_roles_of_same_environment() -
     lines = _rule_lines(render_pg_ident(REGISTRY, STAGING))
     assert "nexus-home-test  nexus-home-test  nexus_home_test_app" in lines
     assert "nexus-home-test  nexus-home-test  nexus_home_test_migrator" in lines
-    assert "staging-monolith  danaco-nexus-test  nexus_test_app" in lines
     assert not any("nexus-home-test " in w and "przedsionek_app" in w for w in lines)
 
 
