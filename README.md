@@ -1,10 +1,10 @@
 # nexus-chat
 
 ## Cel
-Nexus Chat: rozmowy, grupy i przekaz plików (aplikacja Free, bez AI). Repozytorium składnika `chat` ekosystemu Nexus 2.0 (warstwa `free`), podmoduł repozytorium głównego `nexus-home` w `products/apps/nexus-chat/`. Układ katalogów i pliki narzędzi pochodzą ze szkieletu `nexus-platform/packages/repository-template`; treść składnika opisuje `nexus-release.toml`.
+Nexus Chat: rozmowy, grupy i przekaz plików (aplikacja Free, bez AI). Repozytorium składnika `chat` ekosystemu Nexus 2.0 (warstwa `free`), repozytorium wewnętrzne `kod/` elementu `nexus-chat` (kopia w `repozytorium/nexus-chat`). Układ katalogów i pliki narzędzi pochodzą ze szkieletu `repozytorium/wydania/repository-template`; treść składnika opisuje `nexus-release.toml`.
 
 ## Kto korzysta
-Autorzy składnika, potok `nexus-platform`, właściciel.
+Autorzy składnika, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -23,7 +23,8 @@ Autorzy składnika, potok `nexus-platform`, właściciel.
 | `nexus-release.toml` | deklaracja składnika: id, warstwa, rodzaje, profile bramki | szkielet repozytorium | tak |
 | `app.manifest.json` | wpis składnika w rejestrze aplikacji (zał. A.9 architektury) | krok `chat.01` | tak |
 | `package.json`, `pnpm-workspace.yaml`, `turbo.json` | obszar roboczy pakietów JavaScript i zadania Turborepo | szkielet repozytorium | tak |
-| `pyproject.toml`, `ruff.toml` | obszar roboczy `uv` i reguły ruff | szkielet repozytorium | tak |
+| `pyproject.toml`, `uv.lock`, `ruff.toml` | obszar roboczy `uv`, blokada zależności i reguły ruff | szkielet repozytorium | tak |
+| `pnpm-lock.yaml` | blokada zależności JavaScript | szkielet repozytorium | tak |
 | `eslint.config.mjs`, `eslint.rules.mjs` | konfiguracja ESLint i reguły rozmiaru kodu | szkielet repozytorium | tak |
 | `.bramka.toml`, `lefthook.yml` | konfiguracja szybkiej bramki i haków git | szkielet repozytorium | tak |
 | `.python-version`, `.nvmrc`, `.npmrc` | wersje interpreterów i rejestr pakietów `@nexus` | szkielet repozytorium | tak |
