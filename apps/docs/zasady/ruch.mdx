@@ -4,6 +4,8 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Wytyczne ruchu
 
+Źródło: wytyczne ruchu Nexus AI 1.0. Ścieżki `motion/…` i `design-tokens/…` wskazują katalog marki Nexusa 1.0 (`/danaco-projects/danaco-nexus-1.0/nexus/kod/marka/`), z którego pochodzą makiety; w Nexusie 2.0 wartości ruchu są w `packages/design-tokens/tokens/`, a nagrania znaku w mediach witryny (`materialy/budowa/media/witryna/ruch/`).
+
 ## 1. Czym jest ruch w Nexus
 
 Ruch w Nexus jest językiem zmiany stanu. Mówi użytkownikowi, skąd coś przyszło, dokąd
@@ -142,7 +144,7 @@ poniżej 0,3% drogi, niewidoczny. Czas ustalenia wynosi około 250 ms, czyli mie
 | Parametry tylko z tokenu `spring.default`.                                                 | jedna sprężyna w całym produkcie                                                     | osobna, „bardziej sprężysta” sprężyna dla arkusza dolnego |
 
 Warstwa kliencka czyta trzy zmienne sprężyny z `getComputedStyle` i liczy ruch w JavaScripcie
-(przykład w `motion/podglad/silnik.js`, funkcja `sprezyna`). Progi decyzji po puszczeniu:
+(wzór w rozdz. 3). Progi decyzji po puszczeniu:
 `--gesture-drawer-distance` 0,4 i `--gesture-drawer-velocity` 500 px/s (rozdz. 6.2).
 
 ---
@@ -694,8 +696,7 @@ i podstawia skalę 1; animacje sterowane skryptem (sprężyna, przewijanie) spra
 ## 16. Specyfikacja przekazania
 
 Nazwy zmiennych są nazwami z `design-tokens/dist/tokens.css`. Kolumna „Opóźnienie” liczy się od
-zdarzenia wyzwalającego wiersz. Wartości pochodzą z makiet w `motion/podglad/` — nagrania
-w `motion/przyklady/` są ich zapisem klatka po klatce.
+zdarzenia wyzwalającego wiersz. Wartości pochodzą z makiet ruchu Nexus AI 1.0.
 
 | Element                                   | Właściwość                            | Od                         | Do                                                                                          | Czas                          | Krzywa                             | Opóźnienie                                            |
 | ----------------------------------------- | ------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------- | ----------------------------------------------------- |
@@ -788,39 +789,6 @@ interface StanRuchu {
 
 ---
 
-## 17. Wzorce ruchu — pliki
-
-Nagrania powstały z makiet HTML podpiętych do `design-tokens/dist/tokens.css`: silnik
-`motion/podglad/silnik.js` buduje oś czasu na Web Animations API, nagrywarka
-`motion/podglad/nagraj.mjs` (Playwright, Chromium bez okna) ustawia czas każdej klatki
-i zapisuje PNG, `motion/podglad/koduj.sh` koduje klatki programem FFmpeg (H.264, 60 kl./s) i gifski
-(30 kl./s). Całość odtwarza `motion/podglad/zbuduj.sh <katalog-roboczy>`. Każdy plik HTML
-otwarty w przeglądarce odtwarza scenę w pętli; parametr `?t=ms` zatrzymuje ją w chwili `t`.
-
-| Wzorzec                                                       | Źródło                               | Nagranie                             | Wymiary · czas      |
-| ------------------------------------------------------------- | ------------------------------------ | ------------------------------------ | ------------------- |
-| intro znaku                                                   | znak-intro.html                      | MP4 · GIF · WebM z przezroczystością | 1920 × 1080 · 5,2 s |
-| ekran startowy PWA                                            | znak-pwa.html                        | MP4 · GIF                            | 786 × 1704 · 6,2 s  |
-| wskaźnik pracy agenta (pętla zamknięta)                       | wskaznik-pracy.html                  | MP4 · GIF                            | 1280 × 800 · 4,8 s  |
-| `AgentStatus` — odnowienie starego zdjęcia (wariant osobisty) | agent-status.html `?wariant=zdjecie` | MP4 · GIF                            | 1280 × 800 · 12,0 s |
-| `AgentStatus` — dokument: analiza, OCR, Real-ESRGAN           | agent-status.html                    | MP4 · GIF                            | 1280 × 800 · 10,8 s |
-| `AgentStatus` — błąd w kroku trzecim                          | agent-status.html `?wariant=blad`    | MP4 · GIF                            | 1280 × 800 · 9,6 s  |
-| wiadomość i strumieniowanie — plan weekendu                   | czat-strumien.html                   | MP4 · GIF                            | 1280 × 800 · 10,7 s |
-| wiadomość i strumieniowanie — blok kodu                       | czat-strumien.html `?wariant=kod`    | MP4 · GIF                            | 1280 × 800 · 11,0 s |
-| upuszczanie pliku, postęp, sukces, błąd                       | upuszczanie-pliku.html               | MP4 · GIF                            | 1280 × 800 · 10,6 s |
-| pasek boczny i paleta poleceń                                 | pasek-paleta.html                    | MP4 · GIF                            | 1280 × 800 · 9,9 s  |
-| szuflada na telefonie (gest, sprężyna, progi)                 | pasek-telefon.html                   | MP4 · GIF                            | 1280 × 800 · 7,0 s  |
-| mikrointerakcje (pętla zamknięta)                             | mikrointerakcje.html                 | MP4 · GIF                            | 1280 × 800 · 3,6 s  |
-| wykresy krzywych                                              | krzywe.py                            | SVG · PNG                            | 1840 × 1100         |
-| plansza ruchu                                                 | plansza.html                         | PNG                                  | 2560 × 3488         |
-
-Kursor strzałki i wskazanie klawiszy w nagraniach są elementami demonstracyjnymi, nie częścią
-interfejsu. Zdjęcie ślubne w wariancie osobistym (`podglad/zasoby/zdjecie-po.jpg`) wygenerował
-SDXL-Turbo; wersję „przed” uzyskano z niego postarzeniem w ImageMagick (sepia, szum, rysy,
-rozmycie). Para przed/po ilustruje ruch porównania, nie wynik GFPGAN ani Real-ESRGAN. Wersja 3D intro znaku (Blender) nie powstała w etapie 1 — rozdz. 18.
-
----
-
 ## 18. Braki w tokenach i sprawy otwarte
 
 Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamknął w
@@ -852,7 +820,6 @@ Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamkn
 | `prefers-reduced-motion: reduce` realizuje tabelę rozdz. 14 w całości                                                                                                                                        | emulacja w narzędziach deweloperskich; każdy wiersz tabeli sprawdzony                                                                                |
 | Żadna pętla nie trwa po zakończeniu stanu, który ją uruchomił                                                                                                                                                | test: po zakończeniu pracy agenta `document.getAnimations()` nie zawiera animacji oddechu                                                            |
 | Interfejs przyjmuje działanie w trakcie każdej animacji                                                                                                                                                      | test: wpisanie znaku w paletę w 50 ms od `Ctrl K` trafia do pola                                                                                     |
-| Nagrania w `motion/przyklady/` odpowiadają wartościom z tabeli rozdz. 16                                                                                                                                     | odtworzenie `zbuduj.sh` po zmianie tokenów i porównanie klatek kluczowych z planszą                                                                  |
 | Każda zasada ma parę „tak / nie”                                                                                                                                                                             | rozdz. 2, 4–13, 15                                                                                                                                   |
 | Odsyłacze rozwiązywalne                                                                                                                                                                                      | kontrola odsyłaczy standardu redakcyjnego                                                                                                            |
 
@@ -860,8 +827,7 @@ Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamkn
 
 ## 20. Praca agenta według narzędzia
 
-Pakiet etapu 1B: Animacje stanów aplikacji, kod `motion/stany/kod/narzedzia.js`,
-nagrania `motion/stany/wideo/<id>.mp4`, plansze 01–02. Rozdział uzupełnia rozdz. 9 i 10:
+Rozdział uzupełnia rozdz. 9 i 10:
 wskaźnik pracy (oddychający punkt) zostaje wskaźnikiem ogólnym („Myślę…”, „Planuję kolejne
 kroki…”), a gdy krok ma narzędzie, głowa `AgentStatus` pokazuje mikroanimację tego narzędzia.
 
@@ -907,7 +873,6 @@ się w materiałach promocyjnych jako funkcji dostępnej dziś.
 
 ## 21. Stany aplikacji
 
-Kod `motion/stany/kod/stany.js`, nagrania `motion/stany/wideo/<id>.mp4`, plansze 03–07.
 Znaczniki stanu (sukces, błąd, ostrzeżenie) obsługują dymki powiadomień, kroki i karty;
 momenty samego znaku marki (sukces, błąd, brak połączenia w nagłówku i awatarze) opisuje
 rozdz. 12.3 — nie należy ich zamieniać miejscami.
@@ -941,8 +906,7 @@ rozdz. 12.3 — nie należy ich zamieniać miejscami.
 
 ## 22. Przejścia widoków — rozszerzenie
 
-Kod `motion/stany/kod/przejscia.js`, nagrania `widoki.mp4`, `podglad-pliku.mp4`,
-`szuflada.mp4`, plansze 08–09. Rozdział uzupełnia rozdz. 6.2 i 13.
+Rozdział uzupełnia rozdz. 6.2 i 13.
 
 ```
  KARTA W SIATCE                                   PANEL PODGLĄDU
@@ -1127,179 +1091,3 @@ krycia w `--duration-fast`. Pętle nie startują; tekst statusu, procent i komun
 | powiadomienie               | lot punktu, kołysanie dzwonka            | dymek przez krycie; znacznik na dzwonku bez lotu                                                         |
 | „Skopiowano”, przypięcie    | łączenie kartek, wbicie, FLIP            | podmiana ikony i napisu przez krycie; wiersz od razu w nowym miejscu                                     |
 | przejścia widoków           | przesunięcia, lot miniatury              | krycie `fast`; szuflada: 1:1 z palcem, natychmiastowe domknięcie                                         |
-
----
-
-## 25. Wzorce ruchu — pliki etapu 1B
-
-| Wzorzec                    | Źródło                  | Nagranie i plansza                               |
-| -------------------------- | ----------------------- | ------------------------------------------------ |
-| praca agenta (10 narzędzi) | narzedzia.js            | `stany/wideo/<id>.mp4` · `.gif` · plansza 01, 02 |
-| stany (13)                 | stany.js                | jak wyżej · plansze 03–07                        |
-| przejścia widoków (3)      | przejscia.js            | jak wyżej · plansze 08–09                        |
-| galeria na żywo            | galeria.html            | —                                                |
-| showreel 45–75 s           | showreel.py             | showreel.mp4 · showreel.webm                     |
-| znak, start, logowanie     | Animacja znaku i startu | `start/wideo/`                                   |
-
----
-
-_Koniec dokumentu. Wytyczne ruchu — Specyfikacja docelowa, etap 1B, 2026-09-19._
-
-## 26. Gdzie ruch siedzi w aplikacji
-
-Wytyczne mówią, **czym** jest dany ruch; ta tabela mówi, **gdzie** go widać. Powstała
-20 września 2026 po pomiarze w przeglądarce: po wejściu do okna aplikacji nie odtwarzało się
-ani jedno ujęcie, choć pakiet był kompletny, a strona produktu korzystała z niego w pełni.
-
-| Moment / ujęcie                                                                                    | Kiedy widać                                                                                                           | Plik                                                                            |
-| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `uruchomienie-*` (pętla)                                                                           | otwarcie okna, minimum 820 ms                                                                                         | `shell/EkranStartowy.tsx`, próg w `App.tsx`                                     |
-| `logowanie-*`                                                                                      | po poprawnym logowaniu, jako przejście                                                                                | `components/Login.tsx` → `ruch/EkranPrzejscia.tsx`                              |
-| znak `spoczynek`                                                                                   | pusta rozmowa i ekran logowania — znak oddycha                                                                        | `shell/Workspace.tsx`, `components/Login.tsx`                                   |
-| znak `mysli` / `sukces` / `blad`                                                                   | awatar przy odpowiedzi, wg stanu tury; „sukces” tylko przy ostatniej                                                  | `components/Turns.tsx`                                                          |
-| `moment-sukces`                                                                                    | powiadomienie o skończonym zadaniu                                                                                    | `shell/Toasts.tsx`                                                              |
-| `moment-blad`                                                                                      | pasek błędu nad polem wiadomości                                                                                      | `shell/Workspace.tsx`                                                           |
-| `moment-brak-polaczenia`                                                                           | ekran utraconego połączenia                                                                                           | `shell/BezPolaczenia.tsx`                                                       |
-| `moment-wylogowanie`                                                                               | wyjście z konta                                                                                                       | `shell/EkranWylogowania.tsx`                                                    |
-| spinacz (podskok)                                                                                  | plik przeciągany nad oknem — ujęcie `stany/upuszczanie` to plansza z makietą okna, w nakładce 128 × 80 px nieczytelna | `shell/Workspace.tsx`                                                           |
-| praca agenta wg narzędzia — **kod** `ruch/stany` (10 animacji, wersja „duża” 160 px), nie nagrania | karta kroku w czasie pracy narzędzia; tylko rodzina „praca agenta”, stany i przejścia widoków nie trafiają do karty   | `components/NagranieKroku.tsx`, kopia 1:1 `motion/stany/kod` w `src/ruch/stany` |
-| przejście widoku                                                                                   | zmiana modułu w oknie                                                                                                 | `ruch/PrzejscieWidoku.tsx`                                                      |
-
-Poprawka z 27 września 2026: nagrania `motion/stany/wideo` to **plansze specyfikacji** (tytuł, podpisy
-skali, oś czasu, miniatura okna 1 : 1). Wpięte w kartę kroku i nakładkę upuszczania, przycięte do paska,
-pokazywały ucięty kadr z cudzym interfejsem — właściciel zgłosił to jako „zepsute animacje”. W oknie
-aplikacji gra wyłącznie kod referencyjny (`kod/`); nagrania zostają dla strony produktu i katalogu „Możliwości”.
-
-Pomiar powtórzony 21 września 2026 na wydaniu z przedsionka, przeglądarką, w czterech
-miejscach, o które pytał właściciel produktu:
-
-| Miejsce                | Co widać                                                                                                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| otwarcie witryny       | plansza marki trzyma do 600 ms, wtedy rusza przelot i kaskada strony — 15 animacji naraz; plansza schodzi o 1 s, ruch wygasa do jednej ciągłej (aurora) przez półtorej sekundy |
-| otwarcie logowania     | wejście formularza (`rise`) o 200 ms, znak oddycha dalej (`znak-oddech`, `znak-poswiata`, `znak-dryf`)                                                                         |
-| uruchomienie aplikacji | `ui-wejscie` plus znak; trzy animacje biegną przez cały pomiar                                                                                                                 |
-| zmiana modułu w oknie  | przejście widoku (`.ruch-widok[data-przejscie="true"]`) i 6–10 animacji w chwili kliknięcia                                                                                    |
-
-Uwaga do sposobu mierzenia: wejście na `/m/<modul>` przez pełne przeładowanie strony
-**nie** pokazuje przejścia widoku — klucz się wtedy nie zmienia, a zastępcze `.ui-widok`
-kończy się, zanim zdąży się wziąć drugą próbkę. Ruch w oknie trzeba mierzyć tak, jak
-wygląda praca: kliknięciem w pasku modułów, z próbką natychmiast po kliknięciu.
-
-Trzeci pomiar, 21 września wieczorem, na wydaniu `20260921-082213-f0a53ff` — liczba
-animacji biegnących w chwili pomiaru:
-
-| Miejsce                        | Animacji | Co biegnie                                                                             |
-| ------------------------------ | -------- | -------------------------------------------------------------------------------------- |
-| otwarcie witryny, 0,7 s        | 15       | `luk-rysuje`, `punkt-opada`, `punkt-oddycha`, `wejscie`, `wejscie-slowo`, `ui-wejscie` |
-| ta sama witryna, 2,2 s         | 8        | ruch wygasa: zostaje łuk, punkt i kaskada słów                                         |
-| otwarcie logowania, 0,5 s      | 15       | te same wejścia plus `ui-wejscie` formularza                                           |
-| uruchomienie aplikacji, 0,6 s  | 4        | `znak-zapala`, `znak-rysuje`, `znak-opada`                                             |
-| zmiana modułu — Pliki          | 18       | przejście widoku plus `znak-oddech`, `znak-poswiata`, `znak-dryf`                      |
-| zmiana modułu — Obrazy, Wiedza | 6        | przejście widoku                                                                       |
-
-W każdym przypadku `.ruch-widok` miał `data-przejscie="true"`.
-
-Czwarty pomiar, 21 września, na wydaniu `20260921-100926-f0a53ff`, kliknięciem w pasku
-modułów (nie przeładowaniem adresu): Pliki 11 animacji w szczycie, Obrazy 11, Studio 11,
-w każdym przypadku `.ruch-widok` z `data-przejscie="true"` i pełną grupą migawek
-`-ua-view-transition-*`. Zmiana modułu w oknie **rusza się**.
-
-Ten sam pomiar pokazał, czego w oknie nie ma: **treść, która dociera po zmianie modułu,
-wchodzi bez ruchu**. Lista plików po odpowiedzi serwera, karty stron, gotowy obraz po
-pracy narzędzia — wszystko pojawiało się skokiem. Kaskada `Stagger` z biblioteki
-(`frontend/src/ui/Stagger.tsx`) miała testy i nie była użyta w aplikacji ani razu; żyła
-tylko na stronie produktu i w portalu.
-
-Od 21 września 2026 kaskada obejmuje treść **dochodzącą**, nie treść wchodzącą razem
-z widokiem:
-
-| Miejsce                                          | Klasa                              | Dlaczego tu, a nie wyżej                                                        |
-| ------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------- |
-| siatka plików (`modules/pliki/PlikiPage.tsx`)    | `Stagger as="ul"`                  | lista przychodzi po odpowiedzi serwera, długo po końcu przejścia widoku         |
-| karty stron (`modules/strony/SiteList.tsx`)      | `Stagger`                          | jak wyżej                                                                       |
-| gotowy obraz (`modules/obrazy/index.tsx`)        | `ui-wejscie`                       | wynik zjawia się po pracy narzędzia, w środku sesji                             |
-| wyniki wyszukiwania (`modules/wiedza/index.tsx`) | `ui-wejscie` + `opoznienieKaskady` | odpowiedź na zapytanie — kaskada mówi, że to nowy wynik, a nie odświeżony stary |
-
-Sam dobór miejsc jednak nie wystarcza. Pomiar na zbudowanym interfejsie (atrapa serwera
-z ośmioma plikami, `.logs/kaskada-atrapa.log`) pokazał, że przy szybkiej odpowiedzi lista
-jest na miejscu **natychmiast** — i kaskada ruszała równocześnie z przejściem widoku: przez
-pierwsze 480 ms osiem pozycji animowało się przy `data-przejscie="true"`. Dlatego kaskada
-ma od 21 września 2026 własne wyciszenie na czas przejścia:
-
-```css
-.ruch-widok[data-przejscie="true"] .ui-wejscie {
-  animation: none;
-}
-```
-
-Po zdjęciu znacznika reguła przestaje obowiązywać, animacja wraca i rusza od początku —
-czyli najpierw przejście, potem kaskada. Pomiar po poprawce: 0 animacji kaskady w czasie
-przejścia, 8 w chwili jego zakończenia (`.logs/kaskada-atrapa2.log`).
-
-Granica jest ostra i wynika wprost z rozdz. 13: **nie wolno dokładać kaskady do treści,
-która montuje się razem z widokiem** — wtedy biegnie razem z przejściem i czyta się jak
-usterka, dokładnie tak, jak opisuje reguła „dwa ruchy na jednej zmianie”. Statyczne
-zastosowania w pustym stanie modułu (np. `ZASTOSOWANIA` w Obrazach) zostają bez ruchu
-z tego właśnie powodu.
-
-Przy okazji wyszła usterka starsza niż kaskada w oknie: **ograniczenie ruchu zerowało
-czas trwania, ale nie opóźnienie**. Pomiar na wydaniu, tryb `reduce`: `transition-duration`
-0,00001 s, a `transition-delay` dalej 0,08 / 0,16 / 0,24 / 0,32 s. Z `fill: both` pozycja
-stoi wtedy na kryciu 0 przez całe opóźnienie i wyskakuje skokiem — treść wchodzi schodkami,
-czyli robi dokładnie to, przed czym ograniczenie ruchu ma chronić. Od 21 września 2026 obie
-gałęzie (`@media (prefers-reduced-motion: reduce)` i `:root[data-ruch="ograniczony"]`)
-zerują również `animation-delay` i `transition-delay`. Reguła ogólna do rozdz. 14:
-**wyciszenie ruchu obejmuje cały przebieg, a opóźnienie jest jego częścią** — nie wystarczy
-skrócić samo trwanie.
-
-Kaskada trzyma się kluczy Reacta: pozycje mają `key` po identyfikatorze, więc przy
-filtrowaniu listy animują się **tylko nowe** pozycje, a te, które już były, stoją. Gdyby
-klucz był indeksem, cała lista mrugałaby przy każdym znaku wpisanym w wyszukiwarkę.
-
-Ujęcia `moment-mysli` (przy odpowiedzi) i stany `pusta-rozmowa`/`brak-wynikow` (pasek boczny)
-zostały z aplikacji zdjęte po obejrzeniu wyniku: pierwsze dublowało znak przy tej samej
-odpowiedzi, drugie jest ujęciem pełnoklatkowym i w pasku szerokim na 112 px czyta się jak
-ciemny prostokąt. Ujęcie ma pomagać rozumieć stan, nie zapełniać miejsce.
-
-**Ekran ładowania edytuje się w `landing/ladowanie/`, nie w `frontend/public/`.**
-`frontend/public/ladowanie/ladowanie.js` i `.css` to **kopie** robione przez
-`frontend/scripts/zasoby.py` przy każdym `predev`/`prebuild`; katalog jest w `.gitignore`
-(wyjątkiem jest `opcje.js`, który jest źródłem i leży tam na stałe). Poprawka naniesiona
-na kopię znika przy najbliższej budowie — i znika po cichu, bo `git status` nic nie pokaże.
-
-**Przelot ekranu ładowania ma cel tylko na stronie produktu.** Plansza kończy się
-przelotem: łuk znaku wlatuje w łuk nagłówka hero (`mierzBrame()` szuka go selektorem).
-Na logowaniu i w oknie aplikacji takiego łuku nie ma — a zapasowy cel miał promień
-0,7 szerokości ekranu, więc znak rozdymał się w biały pałąk przez cały ekran i szedł
-w poprzek karty logowania. Od 21 września 2026 **bez bramy nie ma przelotu**: cel jest
-tożsamy ze znakiem, znak gaśnie w miejscu. Zasada na przyszłość: ruch, który celuje
-w element strony, musi mieć wariant „celu nie ma” — i tym wariantem nie może być ten
-sam ruch w większej skali.
-
-Z tego samego wynika różnica w zwalnianiu treści: strona produktu wchodzi przy **początku**
-przelotu (znak wtapia się w łuk hero — oba ruchy mają się zazębić), a logowanie dopiero
-przy **końcu** planszy, bo nie ma w co wtapiać. Służy do tego `useOtwarcie(doKonca)`
-w `frontend/src/ruch/otwarcie.ts`.
-
-Ruch, który nie kończy się sam, ma od 21 września 2026 **własny hamulec** — ograniczenie
-ruchu w systemie to za mało, bo dotyczy tylko tych, którzy je sobie ustawili. Dwa takie
-miejsca na stronie produktu:
-
-| Miejsce                                               | Hamulec                                                                                                                                                                                    |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| nagranie w hero (`autoplay loop`, obieg 2,9 s)        | przycisk „Wstrzymaj pokaz / Wznów pokaz” w lewym dolnym rogu sceny; wstrzymanie ma pierwszeństwo przed obserwatorem widoczności i przed `autoPlay` elementu                                |
-| pasek „Powiedz to własnymi słowami” (obieg 70 i 80 s) | przycisk „Wstrzymaj / Wznów” w prawym górnym rogu sekcji; dodatkowo tory stają poza kadrem (`[data-widoczny="false"] .pasek-tor`) — wcześniej atrybut był, ale żadna reguła go nie czytała |
-
-Reguła: **nowe ujęcie w pętli, które nie jest wskaźnikiem postępu ani drobnym wskaźnikiem
-stanu, dostaje przycisk zatrzymania razem z ujęciem.** Samo `:hover`/`:focus-within` nim nie
-jest, jeżeli w zatrzymywanym obszarze nie ma niczego, co może przyjąć fokus.
-
-Ograniczenie ruchu ma **jedno** źródło: `ograniczonyRuch()` w `src/preferencje.ts` (ustawienie
-systemu **albo** przełącznik konta). `zastosujRuch()` przenosi je na `data-ruch` korzenia
-dokumentu, pod który podpięte są te same wyłączenia co pod `prefers-reduced-motion` —
-inaczej przełącznik w Ustawieniach wyciszałby wyłącznie nagrania, a kaskady i ruch znaku
-szłyby dalej.
-
----
-
-_Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-group.pl_

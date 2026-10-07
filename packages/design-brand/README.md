@@ -4,7 +4,7 @@
 Znaki Nexusa: geometria sygnetów (kafel superelipsa n = 4,6, siatka 84 j., kreska 12 j.), definicje 22 znaków, generator zasobów (SVG, rastry, ikony systemowe) i `manifest.json` z wykazem plików.
 
 ## Kto korzysta
-Wszystkie interfejsy, witryna i budowy natywne (zasoby `assets/<id>/`), rejestr aplikacji (`icons/app/<id>.svg`), potok `nexus-platform` (rastry w katalogu wersji rejestru).
+Wszystkie interfejsy, witryna i budowy natywne (zasoby `assets/<id>/`), rejestr aplikacji (`icons/app/<id>.svg`), potok wydań `nexus-releases` (rastry w katalogu wersji rejestru).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -40,6 +40,24 @@ smoke_import = "@nexus/design-tailwind/theme.css"
 
 [[packages]]
 ecosystem = "npm"
+path = "packages/styles"
+name = "@nexus/design-styles"
+smoke_import = "@nexus/design-styles"
+
+[[packages]]
+ecosystem = "npm"
+path = "packages/react"
+name = "@nexus/design-react"
+smoke_import = "@nexus/design-react"
+
+[[packages]]
+ecosystem = "npm"
+path = "packages/lit"
+name = "@nexus/design-lit"
+smoke_import = "@nexus/design-lit"
+
+[[packages]]
+ecosystem = "npm"
 path = "packages/shell"
 name = "@nexus/design-shell"
 smoke_import = "@nexus/design-shell/core"
@@ -48,4 +66,4 @@ smoke_import = "@nexus/design-shell/core"
 provides = { "design.shell" = "0.1.0" }
 
 [tests]
-full_run_paths = ["pnpm-lock.yaml", "package.json", "vitest.config.ts", ".github/"]
+full_run_paths = ["pnpm-lock.yaml", "package.json", "vitest.config.ts"]

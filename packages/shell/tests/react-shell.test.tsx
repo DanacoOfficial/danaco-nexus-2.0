@@ -8,7 +8,7 @@ import {
 } from "../src/core/index.ts";
 import { NexusShell, PlanLimitBanner, PremiumRequiredBanner } from "../src/react/index.ts";
 import { freeContext, jsonResponse, premiumContext } from "./support/fixtures.ts";
-import { click, mount, q, qa, typeInto } from "./support/react-dom.tsx";
+import { click, mount, q, qa, typeInto } from "../../react/tests/support/dom.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();

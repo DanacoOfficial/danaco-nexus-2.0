@@ -1,4 +1,4 @@
-import { settle } from "./lit-dom.ts";
+import { settle } from "../../../lit/tests/support/dom.ts";
 
 /** Montuje element z właściwościami JS (kontekst, źródło danych) i czeka na rysowanie. */
 export async function mountElement<T extends HTMLElement>(

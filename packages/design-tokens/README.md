@@ -4,7 +4,7 @@
 Tokeny wizualne Nexusa w formacie W3C Design Tokens 2025 oraz generator ich wyjść: CSS (`--nx-*`), moduł JavaScript z typami, JSON z wartościami rozwiązanymi i nagłówek C++ dla Chromium. Źródłem wartości są tokeny Nexus AI (produkcja); od Nexus One przejęto mechanizmy: DTCG 2025, Style Dictionary, `data-theme`, test kontrastu i wyjście Chromium.
 
 ## Kto korzysta
-Pakiety `@nexus/design-*`, interfejsy Nexusa, witryna, przeglądarka Nexus One (nagłówek Chromium), potok `nexus-platform`.
+Pakiety `@nexus/design-*`, interfejsy Nexusa, witryna, przeglądarka Nexus One (nagłówek Chromium), potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -15,7 +15,7 @@ Pakiety `@nexus/design-*`, interfejsy Nexusa, witryna, przeglądarka Nexus One (
 | `tokens/` | źródła tokenów DTCG: `base/`, `brand/`, `themes/` | krok `design.02` | tak |
 | `src/` | `index.ts` (motywy), `contrast.ts`, `contrast-pairs.ts`, `generator/` (Style Dictionary, formaty wyjść i warstwy zgodności `compat.ts`) | kroki `design.01`, `design.02` | tak |
 | `scripts/build.ts` | uruchomienie generatora (`pnpm --filter @nexus/design-tokens build`) | krok `design.02` | tak |
-| `tests/` | testy: kontrast WCAG, równość ról w motywach, zgodność z Nexus AI, formaty wyjść; `fixtures/` zawiera kopię `nexus-ai/design-tokens/dist/tokens.css` i skróconą kopię `nexus-mail/packages/design-system/dist/css/tokens.css` (motyw jasny w całości, pozostałe motywy tylko role) | kroki `design.01`–`design.03` | tak |
+| `tests/` | testy: kontrast WCAG, równość ról w motywach, zgodność z Nexus AI, formaty wyjść; `fixtures/` zawiera kopię `nexus-ai/design-tokens/dist/tokens.css` z Nexusa 1.0 (repozytorium `danaco-nexus`) i skróconą kopię `nexus-mail/packages/design-system/dist/css/tokens.css` (motyw jasny w całości, pozostałe motywy tylko role) | kroki `design.01`–`design.03` | tak |
 | `dist/` | wynik budowy: `css/` (w tym `css/compat/`), `js/`, `json/`, `chromium/` oraz skompilowany `index` | `pnpm build` | nie |
 
 ## Sprzątanie
