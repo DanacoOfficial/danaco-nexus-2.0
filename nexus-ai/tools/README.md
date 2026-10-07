@@ -10,8 +10,8 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `build_artifact.py` | budowa artefaktu modułu builder: koła Pythona i paczka interfejsu | builder.01 | tak |
-| `test_build_artifact.py` | testy budowy artefaktu | builder.01 | tak |
+| `build_artifact.py` | budowa artefaktu całej aplikacji (rozstrzygnięcie 29): koła wszystkich pakietów przestrzeni uv i interfejsy wszystkich modułów | builder.01, porządki 07.10.2026 | tak |
+| `test_build_artifact.py` | testy budowy artefaktu i zakresu `[build] include` | builder.01, porządki 07.10.2026 | tak |
 
 
 ## Sprzątanie

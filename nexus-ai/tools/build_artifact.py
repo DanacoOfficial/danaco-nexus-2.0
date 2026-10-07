@@ -1,30 +1,39 @@
-"""Budowa artefaktu modułu builder: koła Pythona i paczka interfejsu."""
+"""Budowa artefaktu całej aplikacji nexus-ai: koła wszystkich pakietów Pythona i interfejsy."""
 
 from __future__ import annotations
 
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WHEEL_PACKAGES = (
-    "nexus-builder-domain",
-    "nexus-builder-api",
-    "builder-api-process",
-    "builder-hosting-process",
-    "builder-worker-process",
-)
-BUILD_STEPS: tuple[tuple[str, ...], ...] = (
-    *(
-        ("uv", "build", "--package", package, "--wheel", "--out-dir", "dist/wheels")
-        for package in WHEEL_PACKAGES
-    ),
-    ("pnpm", "--filter", "@nexus/builder-ui", "run", "build"),
-)
+
+
+def wheel_packages(root: Path = ROOT) -> tuple[str, ...]:
+    """Nazwy wszystkich członków przestrzeni uv — wydanie obejmuje każdy moduł aplikacji."""
+    workspace = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    members = workspace["tool"]["uv"]["workspace"]["members"]
+    return tuple(
+        tomllib.loads((root / member / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+            "name"
+        ]
+        for member in members
+    )
+
+
+def build_steps(root: Path = ROOT) -> tuple[tuple[str, ...], ...]:
+    return (
+        *(
+            ("uv", "build", "--package", package, "--wheel", "--out-dir", "dist/wheels")
+            for package in wheel_packages(root)
+        ),
+        ("pnpm", "--recursive", "--if-present", "run", "build"),
+    )
 
 
 def main() -> int:
-    for step in BUILD_STEPS:
+    for step in build_steps():
         completed = subprocess.run(step, cwd=ROOT, check=False)
         if completed.returncode != 0:
             return completed.returncode
