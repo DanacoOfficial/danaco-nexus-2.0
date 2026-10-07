@@ -42,7 +42,9 @@ Krok `wallet.13` (dokumenty dla Nexus Search) jest **warunkowy**: wykonuje się 
 
 `wallet.01` (+1 względem wcześniejszego szacunku) obejmuje BFF z sesją serwerową i kontekstem powłoki; `wallet.03` (+1) — własne widoki tylko do odczytu, bo `packages/billing-ui` nie powstaje (`architektura-platnosci.md` D14). Największy krok `wallet.07` (6 osobodni) obejmuje cztery ścieżki wejścia przepustek (ręczne, obraz, `.pkpass`, PDF przez Cloud) i szyfrowanie z rotacją klucza.
 
-## 3. Wymagania migracyjne (`architektura-migracja.md`)
+## 3. Wymagania migracyjne (poza planem 2.0)
+
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
 
 | Co | Skąd | Dokąd | Kolejność |
 |---|---|---|---|
@@ -103,7 +105,6 @@ Pojęcia i polecenia według `architektura-platforma.md` część W: artefakt `n
 | `r04.K01`–`r04.K08` | `solutions/04-r04.md` rozdz. 15 | schemat deklaracji, wymagania slotu, `check-extensions`, generator testu warstwy 4, strażnik wyjścia, `conformance/service`, wpięcie kontraktu w szablon | `wallet.01`, `wallet.09` |
 | `r07.04`, `r07.09`, `r07.10` | `solutions/07-r07.md` | API centrum powiadomień i kanał w aplikacji; wiersze katalogu rodzajów `wallet.*`; kontrakt `notification-previews` | `wallet.08` |
 | `design.06`, `design.10` | `plan-wykonawczy-design.md` | `@nexus/design-react`; `@nexus/design-shell` z `ExtensionSlot`, banerem 402 i `links.premium` | `wallet.03`, `wallet.09`, `wallet.10` |
-| `migracja.07`, `migracja.14`, `migracja.18` | `plan-wykonawczy-migracja.md` | skrypt `platnosci`; mapa przekierowań; okno O1 | rozdz. 3, `wallet.12` |
 
 ### 6.2 Kroki Nexus Wallet, na które czekają inni
 

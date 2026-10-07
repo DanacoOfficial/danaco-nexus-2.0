@@ -552,7 +552,6 @@ Koordynatorem usunięcia jest `nexus-identity`: publikuje `identity.account.dele
 | `search` (`architektura-search.md`) | korzysta z / dostarcza dla | pakiet `packages/search-contract` (testy kontraktowe w bramce Cloud) / `search-documents` z `content_url` i `path_prefix`, zdarzenia z `node_type` | `cloud.14` ← `search.08` / `search.07` ← `cloud.14`; `search.09` ← `cloud.13`, `cloud.14` | miękka |
 | `notifier` (`solutions/07-r07.md`, r07, grupa `home.notifier`) | dostarcza dla | `cloud.file.quarantined`, `cloud.share.created` (typ `user`); progi przestrzeni publikuje `billing.usage.threshold_reached` (nie Cloud) | `r07.09` ← `cloud.13` | miękka |
 | `agent-nexus`, `ai`, `memory`, `studio` (usługi Premium) | dostarcza dla | działania punktów rozszerzeń (rozdz. 9), API `/api/cloud/v1` tokenem z wymiany (`tozsamosc.20`) z zakresem `nexus.cloud.write` | po `cloud.18` | miękka |
-| `migracja` (`architektura-migracja.md`) | dostarcza dla | wymagania migracyjne (`plan-wykonawczy-cloud.md` rozdz. 3) | `cloud.22` ← `migracja.08`, `migracja.20` | twarda dla przełączenia |
 | `calendar` (`architektura-calendar.md`) | dostarcza dla | brak CalDAV/CardDAV dla nowych kont, kolejność wyłączenia (W-C1 `architektura-calendar.md`) | `plan-wykonawczy-calendar.md` 2.3 wiersze 1 i 8 ← `cloud.03` (przedsionek), `cloud.22` (produkcja) | twarda dla okna O2 |
 
 ## 8. Przejście kodu
@@ -592,7 +591,7 @@ Integracja `user_oidc` z Nexus Home; tabela kont w bazie zamiast plików; pomiar
 |---|---|---|
 | Tryb konta technicznego `/Konta/<owner>` (`tools/cloud.py` `katalog_konta`, `CloudService._przedrostek`) | z przejściem kodu (`cloud.08`) | `rg -n "Konta" service/src` → brak trafień |
 | `user_saml`, nagłówek `X-Nexus-User`, `sso-sekret.caddy`, `sprawdz-sso-sekret.sh`, `/etc/danaco/caddy/chmura-sso-sekret*`, przejściowy `forward_auth` w `nexus-identity` | po `cloud.04` na produkcji publicznej (`cloud.22`) | `occ app:list` bez `user_saml`; żądanie z `X-Nexus-User` nie loguje |
-| `/api/cloud/*` w `nexus-ai` | po przełączeniu `nexus-home` na moduł `nexus-cloud` | odpowiedź 410 przez okres przejściowy ustalony w `architektura-migracja.md` |
+| `/api/cloud/*` w `nexus-ai` | po przełączeniu `nexus-home` na moduł `nexus-cloud` | odpowiedź 410 przez okres przejściowy ustalony w „migracja z Nexusa 1.0” (poza planem 2.0) |
 | `/api/nexus-one/chmura/dostep` | po przełączeniu łatki Nexus One (`one.17`) | brak wywołań w dzienniku przez 14 dni |
 | `oidc_hasla_chmury` (Nexus AI), `cloud_app_passwords` (przejściowo w `nexus-identity`) | po `cloud.15` | tabela pusta, migracja usuwająca w `nexus-identity` |
 | `nexus-one-1/nexus-cloud` | już wycofany (ADR-0042) | usunięcie z repozytorium w `one.01` |
@@ -729,7 +728,7 @@ Fragment deklaracji:
 | D-C14 | Trasy usługowe i wewnętrzne pod `/api/cloud/v1/internal/` na porcie wewnętrznym (rozstrzygnięcie 6) | odwracalna | — |
 | D-C15 | Dysk należy do konta użytkownika, który jest jego administratorem; innym kontom udostępnia folder albo cały dysk jako gościom z uprawnieniem `read`, `edit` albo `admin`; bez dysku organizacji (decyzja właściciela 04.10.2026, rozdz. 5.1a) | odwracalna | — |
 
-Sprawy NIEZNANE — do decyzji: zakres `quota-used-bytes` Nextcloud 34 (kosz, wersje — pomiar w `cloud.07`); zgłaszanie usunięcia z kosza przez `webhook_listeners` (pomiar w `cloud.13`); blokowanie przyjmowania udziałów przez konto (właściciel); przeniesienie plików rozmów Nexus AI do Cloud (M8, `architektura-migracja.md`).
+Sprawy NIEZNANE — do decyzji: zakres `quota-used-bytes` Nextcloud 34 (kosz, wersje — pomiar w `cloud.07`); zgłaszanie usunięcia z kosza przez `webhook_listeners` (pomiar w `cloud.13`); blokowanie przyjmowania udziałów przez konto (właściciel); przeniesienie plików rozmów Nexus AI do Cloud (M8, „migracja z Nexusa 1.0” (poza planem 2.0)).
 
 
 ## Załącznik A. Sprawdzone ścieżki źródłowe

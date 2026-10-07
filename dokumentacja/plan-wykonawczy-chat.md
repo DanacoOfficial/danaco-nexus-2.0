@@ -43,7 +43,9 @@ Treść kroków innych składników — rozdz. 6.1.
 
 **61 osobodni** (`chat.02` obejmuje BFF z sesją serwerową i kontekstem powłoki). Pozycje powyżej 5 osobodni: `chat.06` (6) — brama na wielu procesach z przeciwciśnieniem i pakietem klienta wspólnym dla web i natywnych; `chat.13` (8) — pełny interfejs komunikatora z grupami, załącznikami, moderacją i dostępnością. Ścieżka krytyczna: `chat.01` → `chat.03` → `chat.04` → `chat.05` → `chat.06` → `chat.07` → `chat.15` → `chat.18` → `chat.19` (27 osobodni) równolegle z gałęzią `chat.08` → `chat.13` → `chat.14` → `chat.16` (15 osobodni) i `chat.09` → `chat.11` → `chat.12` (10 osobodni). Poza sumą: moduł czatu w klientach natywnych (`r09.02`, `r09.03`) i ewentualne rozmowy szyfrowane E3 (ok. 30 osobodni, decyzja właściciela). Wpięcie kontraktu `solutions/04-r04.md` jest zawarte w `chat.01`, `chat.11`, `chat.12`, `chat.14`.
 
-## 3. Wymagania migracyjne (`architektura-migracja.md`)
+## 3. Wymagania migracyjne (poza planem 2.0)
+
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
 
 Brak danych do przeniesienia: żaden obecny projekt nie ma czatu między kontami. Wymagania: (1) konta Nexus Home muszą istnieć z ostatecznym `sub` przed otwarciem czatu (krok przeniesienia kont `tozsamosc.10`, okno O1 `migracja.18`); (2) rozmowy z agentem z Nexus AI (`conversations`, `messages`) nie trafiają do `nexus_chat`; (3) instancja szyny `danaco-nexus-valkey-events` i trasy usługowe Cloud (`cloud.12`) działają przed włączeniem załączników.
 
@@ -101,7 +103,6 @@ Etapy według `architektura-platforma.md` część W; nazwa wersji `<RRRRMMDD>-<
 | `r07.10` | `solutions/07-r07.md` | kontrakt `notification-previews` | `chat.11` |
 | `r15.11` | `solutions/15-r15.md` | panel operatora — moduł zgłoszeń czatu | `chat.10` |
 | `design.06`, `design.10` | `plan-wykonawczy-design.md` | `@nexus/design-react`; `@nexus/design-shell` z `ExtensionSlot` | `chat.13`, `chat.14` |
-| `migracja.18` | `plan-wykonawczy-migracja.md` | okno O1 (stałe `sub`) | rozdz. 3 |
 
 ### 6.2 Kroki Nexus Chat, na które czekają inni
 

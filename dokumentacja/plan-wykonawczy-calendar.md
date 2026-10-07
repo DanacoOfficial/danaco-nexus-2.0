@@ -58,11 +58,13 @@ Kolejność wykonania: `calendar.17` po `calendar.09` (równolegle z `calendar.1
 
 **80 osobodni** (2 + 2,5 + 7 + 4 + 5 + 3 + 6,5 + 16 + 7 + 2 + 4 + 2 + 6 + 3 + 3 + 2 + 3 + 2).
 
-## 3. Wymagania migracyjne (`architektura-migracja.md`)
+## 3. Wymagania migracyjne (poza planem 2.0)
+
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
 
 | Dane | Źródło | Cel | Kolejność i warunki |
 |---|---|---|---|
-| Stan źródła (inwentarz, `architektura-migracja.md` rozdz. 2.3) | Nextcloud: `oc_calendars` 8 (7 kalendarzy użytkowych i 1 systemowy), 11 obiektów VEVENT, `oc_cards` 2; wszystkie w koncie technicznym — przypisanie do właściciela rozstrzyga właściciel (sprawa W7 `architektura-migracja.md`) | — | liczby są kryterium kontrolnym kroku `calendar.13` i `migracja.09` |
+| Stan źródła (inwentarz, „migracja z Nexusa 1.0” (poza planem 2.0) rozdz. 2.3) | Nextcloud: `oc_calendars` 8 (7 kalendarzy użytkowych i 1 systemowy), 11 obiektów VEVENT, `oc_cards` 2; wszystkie w koncie technicznym — przypisanie do właściciela rozstrzyga właściciel (sprawa W7 „migracja z Nexusa 1.0” (poza planem 2.0)) | — | liczby są kryterium kontrolnym kroku `calendar.13` i `migracja.09` |
 | Kalendarze kont bez planu z synchronizacją | Nextcloud, konto techniczne `chmura_user`, kolekcje `konto-<owner>-*` (`calendar.py` `przedrostek_konta`) | konto Stalwarta użytkownika (`sub` po odwzorowaniu `portal_users` → `nexus-identity`) | po założeniu konta Stalwarta (mail) i odwzorowaniu kont (`migracja.04`); przeniesienie surowego ICS przez CalDAV `PUT` do Stalwarta z zachowaniem `UID`, `RRULE`, `EXDATE`, `VALARM`; nazwa kalendarza bez przedrostka. Zapis surowym CalDAV `PUT` (nie `CalendarEvent/set`) — surowy ICS zachowuje właściwości `X-*` i `VALARM` bez przekładu na JSCalendar |
 | Kalendarze kont z planem Pro/Grupa | własne konta Nextcloud klientów (`chmura_konta.konto_chmury`) | jw. | jw.; po migracji klient musi przełączyć telefon (DAVx5, Apple) na nowy adres CalDAV — komunikat migracji (`migracja.15`) i ekran `/sync-info` |
 | Kalendarze właściciela instalacji (`ADMIN_OWNER`) | konto techniczne bez przedrostka | konto Stalwarta właściciela | ręczne potwierdzenie listy kolekcji przed migracją |
@@ -71,7 +73,7 @@ Kolejność wykonania: `calendar.17` po `calendar.09` (równolegle z `calendar.1
 | Ustawienia | `kalendarz_timezone` (globalne) | preferencja strefy konta w `nexus-home` | domyślnie `Europe/Warsaw` |
 | Okno przełączenia | moduł Kalendarz Nexus AI tylko do odczytu od rozpoczęcia migracji konta do jej końca; CalDAV Nextcloud tylko do odczytu 30 dni; cofnięcie = powrót odczytu z Nextcloud (dane źródłowe nienaruszone do końca okna) | | |
 
-Kolejność migracji CalDAV z Nextclouda (`architektura-migracja.md`, `architektura-cloud.md`):
+Kolejność migracji CalDAV z Nextclouda (migracja z Nexusa 1.0 — poza planem 2.0):
 
 | Lp. | Czynność | Krok | Warunek przejścia |
 |---|---|---|---|
@@ -82,7 +84,7 @@ Kolejność migracji CalDAV z Nextclouda (`architektura-migracja.md`, `architekt
 | 5 | Migracja kalendarzy i 2 kart vCard skryptem `kalendarze-kontakty` wywołującym `nexus-calendar-migrate calendars-from-nextcloud` i `nexus-contacts-migrate contacts-from-nextcloud` | `migracja.09` w oknie `migracja.19` | liczba VEVENT i zbiór `UID` źródło = cel; karty: 2 = 2 |
 | 6 | Komunikat do klientów z planem z synchronizacją (zmiana adresu CalDAV w DAVx5 i Apple) | `migracja.15` | wysyłka potwierdzona w dzienniku `notifier` |
 | 7 | Odczyt CalDAV Nextclouda dostępny 30 dni (cofnięcie = powrót do Nextclouda, dane źródłowe nienaruszone) | `migracja.21` (obserwacja 14 dni) i do 30 dni od O2 | brak ruchu zapisu do Nextclouda, uzgodnienie dobowe `nexus-migracje uzgodnij` bez różnic |
-| 8 | Całkowite wyłączenie CalDAV/CardDAV Nextclouda dla kont migrowanych i usunięcie kolekcji (kosz Nextclouda) | `migracja.22` (decyzja W9 `architektura-migracja.md`); w `architektura-cloud.md` — osobna czynność po `migracja.22` i po przełączeniu z Nexus AI `cloud.22`, nie w ramach `cloud.22` (wniosek W-C1) | `PROPFIND /remote.php/dav/calendars/` dla każdego konta → 404 |
+| 8 | Całkowite wyłączenie CalDAV/CardDAV Nextclouda dla kont migrowanych i usunięcie kolekcji (kosz Nextclouda) | `migracja.22` (decyzja W9 „migracja z Nexusa 1.0” (poza planem 2.0)); w `architektura-cloud.md` — osobna czynność po `migracja.22` i po przełączeniu z Nexus AI `cloud.22`, nie w ramach `cloud.22` (wniosek W-C1) | `PROPFIND /remote.php/dav/calendars/` dla każdego konta → 404 |
 
 Okno O2 (`migracja.19`) poprzedza O3 (`migracja.20`, przełączenie chmury z Nexus AI — `cloud.22`), więc kalendarze opuszczają Nextcloud, zanim `nexus-cloud` przejmie instancję; notatki panelu Nexus One z Nextclouda (`Nexus/Notatki`) migrują w O3 razem z chmurą (architektura rozdz. 10.4).
 
@@ -138,7 +140,6 @@ Okno O2 (`migracja.19`) poprzedza O3 (`migracja.20`, przełączenie chmury z Nex
 | `design.06`, `design.10` | `plan-wykonawczy-design.md` | `@nexus/design-react`; `@nexus/design-shell` | aplikacja webowa w powłoce, sloty Premium |
 | `platforma.E17`, `platforma.E22`, `platforma.E24`, `platforma.W06`–`platforma.W12` | `plan-wykonawczy-platforma.md` | `doctor` i kontrakt gotowości; przedsionek repozytorium; miejsce składnika; potok wydań | środowiska, porty, wydania (rozdz. 5) |
 | `home.07` | `plan-wykonawczy-home.md` | rejestr aplikacji i panel startowy | `GET /upcoming` na panelu startowym |
-| `migracja.01`, `migracja.04`, `migracja.09`, `migracja.15`, `migracja.16`, `migracja.19`–`migracja.22` | `plan-wykonawczy-migracja.md` | szkielet, konta, skrypt `kalendarze-kontakty`, komunikaty, próba A, okna O2 i O3, obserwacja, wygaszenie | rozdz. 3 |
 | `agent-nexus.13` | `plan-wykonawczy-agent-nexus.md` | łączniki danych aplikacji Free | warunek `calendar.16` |
 
 ### 6.2 Kroki Nexus Calendar, na które czekają inni
