@@ -33,13 +33,14 @@ def _write(tmp_path: Path, text: str) -> Path:
     return path
 
 
-def test_registry_has_25_repositories_matching_components() -> None:
+def test_registry_has_components_and_applications_without_services() -> None:
     registry = load_registry()
     components = [
         c for c in json.loads(COMPONENTS.read_text(encoding="utf-8")) if c["id"] != "migracja"
     ]
-    assert len(registry) == 25
-    assert {e.id: e.repository for e in registry.values()} == {
+    without_services = {"desktop", "mobile", "brand"}
+    assert len(registry) == 28
+    assert {e.id: e.repository for e in registry.values() if e.id not in without_services} == {
         c["id_kodu"]: c["repozytorium"] for c in components
     }
     assert {c["id_kodu"]: c.get("czesc") for c in components if c.get("czesc")} == {
@@ -49,13 +50,13 @@ def test_registry_has_25_repositories_matching_components() -> None:
         "website": "strona",
     }
     assert {c["id_kodu"]: LAYER_OF_TIER[c["warstwa"]] for c in components} == {
-        e.id: e.layer for e in registry.values()
+        e.id: e.layer for e in registry.values() if e.id not in without_services
     }
 
 
-def test_free_profile_split_is_16_and_9() -> None:
+def test_free_profile_split_is_19_and_9() -> None:
     entries = load_registry().values()
-    assert sum("free" in e.profiles for e in entries) == 16
+    assert sum("free" in e.profiles for e in entries) == 19
     assert sum(e.layer == "premium" for e in entries) == 9
 
 
@@ -112,6 +113,9 @@ def test_application_entry_is_releasable() -> None:
         "password",
         "wallet",
         "design",
+        "desktop",
+        "mobile",
+        "brand",
     }
 
 

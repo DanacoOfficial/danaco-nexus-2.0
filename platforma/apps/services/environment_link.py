@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import re
+from pathlib import Path
 
 from nexus_releases.symlinks import bez_powtorzen, nazwa_wersji, poprzednie, przestaw
 
@@ -20,6 +22,11 @@ def previous_versions(paths: ServicePaths, env: Environment, code_id: str) -> li
     return [] if directory is None else poprzednie(directory, 1, PREVIOUS_LIMIT)
 
 
+def _relative(link: Path, target: Path) -> Path:
+    """Cel dowiązania względem jego katalogu: `aplikacja` → `../wersje/<wersja>/files` (jak w 1.0)."""
+    return Path(os.path.relpath(target, link.parent))
+
+
 def _write_previous(
     paths: ServicePaths, env: Environment, code_id: str, versions: list[str]
 ) -> None:
@@ -29,7 +36,8 @@ def _write_previous(
     directory.mkdir(parents=True, exist_ok=True)
     kept = versions[:PREVIOUS_LIMIT]
     for number, version in enumerate(kept, start=1):
-        przestaw(directory / str(number), paths.release_files(code_id, version))
+        point = directory / str(number)
+        przestaw(point, _relative(point, paths.release_files(code_id, version)))
     for entry in directory.iterdir():
         if entry.is_symlink() and _NUMBER.fullmatch(entry.name) and int(entry.name) > len(kept):
             entry.unlink()
@@ -52,7 +60,7 @@ def switch_link(paths: ServicePaths, env: Environment, code_id: str, version: st
     history = bez_powtorzen([before, *previous_versions(paths, env, code_id)])
     _write_previous(paths, env, code_id, [old for old in history if old != version])
     _keep_base(paths, env, code_id, version)
-    przestaw(link, target)
+    przestaw(link, _relative(link, target))
     return before
 
 
@@ -63,4 +71,4 @@ def _keep_base(paths: ServicePaths, env: Environment, code_id: str, version: str
     base = directory / BASE_LINK
     if not base.is_symlink():
         directory.mkdir(parents=True, exist_ok=True)
-        przestaw(base, paths.release_files(code_id, version))
+        przestaw(base, _relative(base, paths.release_files(code_id, version)))

@@ -114,14 +114,10 @@ def apply_directories(
 
 
 def releasable_applications() -> tuple[str, ...]:
-    """Aplikacje wydawane przez potok: składnik o identyfikatorze aplikacji (rozstrzygnięcie 29)."""
-    from services.registry import wczytaj_rejestr
+    """Aplikacje wydawane przez potok: wydawalne wpisy rejestru `repositories.toml` (rozstrzygnięcie 29)."""
+    from nexus_releases.repository.registry import DEFAULT_REGISTRY, load_registry
 
-    return tuple(
-        sorted(
-            c["id_kodu"] for c in wczytaj_rejestr() if c["repozytorium"] == f"nexus-{c['id_kodu']}"
-        )
-    )
+    return tuple(sorted(e.id for e in load_registry(DEFAULT_REGISTRY).values() if e.releasable))
 
 
 def link_versions(root: Path = PROJECT_ROOT) -> list[str]:

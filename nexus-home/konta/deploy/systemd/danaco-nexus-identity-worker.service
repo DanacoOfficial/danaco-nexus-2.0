@@ -4,7 +4,7 @@ OnFailure=danaco-powiadom@%n.service
 After=network-online.target danaco-nexus-postgres.service danaco-nexus-valkey.service
 Wants=network-online.target
 Requires=danaco-nexus-postgres.service danaco-nexus-valkey.service
-RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services
+RequiresMountsFor=/danaco-projects/nexus-home /danaco-services
 PartOf=danaco-nexus-identity.target
 
 [Service]
@@ -12,12 +12,12 @@ Type=simple
 User=nexus-identity
 Group=nexus-identity
 UMask=0027
-WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-home/produkcja/aplikacja/konta
-EnvironmentFile=/danaco-projects/danaco-nexus-2.0/nexus-home/produkcja/konfiguracja/identity.env
+WorkingDirectory=/danaco-projects/nexus-home/environments/production/identity/app
+EnvironmentFile=/danaco-projects/nexus-home/environments/production/identity/config/identity.env
 Environment=NEXUS_IDENTITY_ENVIRONMENT=production
 Environment=PYTHONUNBUFFERED=1
 LoadCredential=valkey-password:/etc/danaco/nexus-home/production/identity/secrets/valkey-haslo
-ExecStart=/danaco-projects/danaco-nexus-2.0/nexus-home/produkcja/aplikacja/konta/.venv/bin/nexus-identity-worker
+ExecStart=/danaco-projects/nexus-home/environments/production/identity/app/.venv/bin/nexus-identity-worker
 Restart=always
 RestartSec=5
 TimeoutStopSec=30
@@ -43,7 +43,7 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-ReadWritePaths=/danaco-projects/danaco-nexus-2.0/nexus-home/produkcja/dane/identity
+ReadWritePaths=/danaco-projects/nexus-home/environments/production/identity/data
 MemoryHigh=2G
 MemoryMax=4G
 MemorySwapMax=0

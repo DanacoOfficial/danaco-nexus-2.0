@@ -125,9 +125,9 @@ def test_valid_switch_sets_link_previous_units_and_calls_doctor(
     assert _production(deployment, OLD, _lock(deployment, OLD)) == 0
     assert _production(deployment, NEW, _lock(deployment, NEW, "20261121-000000-cccccccc")) == 0
     paths = deployment.paths
-    assert _link(deployment).readlink() == paths.release_files(COMPONENT, NEW)
+    assert _link(deployment).resolve() == paths.release_files(COMPONENT, NEW)
     previous = paths.previous_dir(ENVIRONMENTS["production"], COMPONENT)
-    assert (previous / "1").readlink() == paths.release_files(COMPONENT, OLD)
+    assert (previous / "1").resolve() == paths.release_files(COMPONENT, OLD)
     systemctl = [call[1:] for call in commands.named("systemctl")]
     assert ["restart", "danaco-nexus-chat.target"] in systemctl
     assert ["daemon-reload"] in systemctl
@@ -232,7 +232,7 @@ def test_staging_requires_channel_and_accepted_event(deployment: Deployment) -> 
     assert _run(deployment, *arguments) == 1
     accept(deployment.paths, NEW)
     assert _run(deployment, *arguments) == 0
-    assert _link(deployment, "staging").readlink() == deployment.paths.release_files(COMPONENT, NEW)
+    assert _link(deployment, "staging").resolve() == deployment.paths.release_files(COMPONENT, NEW)
     assert _run(deployment, COMPONENT, "--environment", "staging", "--version", OLD) == 1
 
 

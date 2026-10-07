@@ -30,7 +30,7 @@ def nazwa_wersji(dowiazanie: Path) -> str | None:
     if not dowiazanie.is_symlink():
         return None
     cel = dowiazanie.resolve()
-    # Dowiązanie środowiska wskazuje na `wersje/<wersja>/pliki`, kanał na `wersje/<wersja>`.
+    # Dowiązanie środowiska wskazuje na `wersje/<wersja>/files`, kanał na `wersje/<wersja>`.
     return cel.parent.name if cel.name == _KATALOG_PLIKOW else cel.name
 
 

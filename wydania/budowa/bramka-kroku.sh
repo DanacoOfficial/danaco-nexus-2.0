@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bramka gałęzi kroku: nexus-releases gate z narzędziem z repozytorium/wydania (main).
 # Użycie: bramka-kroku.sh <katalog składnika w drzewie roboczym> <identyfikator kroku>
-# Pełny wynik: build/logs/<krok>/gate.txt i gate.json; na ekran tylko kontrole czerwone i wynik.
+# Pełny wynik: materialy/budowa/logs/<krok>/gate.txt i gate.json; na ekran tylko czerwone kontrole.
 set -uo pipefail
 DRZEWO=$1
 KROK=$2
