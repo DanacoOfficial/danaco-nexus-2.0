@@ -22,7 +22,7 @@ QDRANT_VALUES = {
     for name in ("production", "staging")
 }
 VALKEY_STAGING = wczytaj_wartosci(SERVER / "values-valkey-staging.env")
-# Katalog obecnego systemu; `/etc/danaco/nexus-home` (sekrety) nim nie jest.
+# Katalog obecnego systemu; `/etc/danaco/nexus-2` (sekrety) nim nie jest.
 CURRENT_SYSTEM_PATH = re.compile(r"/danaco-projects/danaco-nexus-1\.0\b")
 
 
@@ -36,8 +36,8 @@ def _lines(name: str) -> list[str]:
 
 def test_units_exist_for_qdrant_and_valkey_staging() -> None:
     assert sorted(_units()) == [
-        "danaco-nexus-qdrant-staging.service",
-        "danaco-nexus-valkey-staging.service",
+        "danaco-nexus-2-qdrant-staging.service",
+        "danaco-nexus-2-valkey-staging.service",
     ]
 
 
@@ -45,7 +45,7 @@ def test_units_run_as_shared_staging_account() -> None:
     for name in _units():
         lines = _lines(name)
         assert "User=nexus-platform-test" in lines and "Group=nexus-platform-test" in lines
-        assert "OnFailure=danaco-powiadom@%n.service" in lines
+        assert "OnFailure=danaco-nexus-2-powiadom@%n.service" in lines
         assert "UMask=0077" in lines and "NoNewPrivileges=true" in lines
 
 
@@ -55,7 +55,7 @@ def test_units_do_not_use_current_system_directory() -> None:
 
 
 def test_qdrant_reads_key_from_credential_not_config() -> None:
-    lines = _lines("danaco-nexus-qdrant-staging.service")
+    lines = _lines("danaco-nexus-2-qdrant-staging.service")
     key_file = UNIT_VALUES["QDRANT_KEY_FILE"]
     assert f"LoadCredential=qdrant-api-key:{key_file}" in lines
     start = next(line for line in lines if line.startswith("ExecStart="))
@@ -65,24 +65,24 @@ def test_qdrant_reads_key_from_credential_not_config() -> None:
 
 
 def test_limits_match_architecture_table_5_4() -> None:
-    qdrant = _lines("danaco-nexus-qdrant-staging.service")
-    valkey = _lines("danaco-nexus-valkey-staging.service")
+    qdrant = _lines("danaco-nexus-2-qdrant-staging.service")
+    valkey = _lines("danaco-nexus-2-valkey-staging.service")
     assert {"MemoryHigh=1G", "MemoryMax=2G", "CPUWeight=512", "MemorySwapMax=0"} <= set(qdrant)
     assert {"MemoryHigh=384M", "MemoryMax=512M", "CPUWeight=64", "MemorySwapMax=0"} <= set(valkey)
 
 
 def test_write_paths_limited_and_valkey_unix_socket_only() -> None:
     assert f"ReadWritePaths={UNIT_VALUES['QDRANT_DATA']}" in _lines(
-        "danaco-nexus-qdrant-staging.service"
+        "danaco-nexus-2-qdrant-staging.service"
     )
-    valkey = _lines("danaco-nexus-valkey-staging.service")
+    valkey = _lines("danaco-nexus-2-valkey-staging.service")
     assert f"ReadWritePaths={UNIT_VALUES['VALKEY_DATA']} {UNIT_VALUES['SOCKET_DIR']}" in valkey
     assert "RestrictAddressFamilies=AF_UNIX" in valkey
 
 
 def test_units_require_project_and_program_mounts() -> None:
-    qdrant = _lines("danaco-nexus-qdrant-staging.service")
-    valkey = _lines("danaco-nexus-valkey-staging.service")
+    qdrant = _lines("danaco-nexus-2-qdrant-staging.service")
+    valkey = _lines("danaco-nexus-2-valkey-staging.service")
     root = UNIT_VALUES["MOUNT_ROOT"]
     assert f"RequiresMountsFor={root} {UNIT_VALUES['QDRANT_PROGRAM_DIR']}" in qdrant
     assert f"RequiresMountsFor={root} {UNIT_VALUES['VALKEY_PROGRAM_DIR']}" in valkey

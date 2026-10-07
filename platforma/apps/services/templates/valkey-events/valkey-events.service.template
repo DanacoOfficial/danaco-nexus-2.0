@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — szyna zdarzeń Valkey ({{EVENTS_INSTANCE}}: AOF, noeviction, tylko gniazdo)
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-nexus-2-powiadom@%n.service
 RequiresMountsFor={{EVENTS_PROJECT_ROOT}} {{VALKEY_PROGRAM}}
 
 [Service]

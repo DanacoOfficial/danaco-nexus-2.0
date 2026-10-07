@@ -13,10 +13,10 @@
       "pula_przedsionkow": ["notifier-1", "notifier-2"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-home", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "384M", "MemoryMax": "512M", "TasksMax": 256, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-home-events", "rola": "events", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "192M", "MemoryMax": "256M", "TasksMax": 64, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-home-notifier", "rola": "notifier", "rodzaj": "usluga", "instancje": {"1": ["notifier-1"], "2": ["notifier-2"]}, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "128M", "MemoryMax": "256M", "TasksMax": 64, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-home-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-home", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "384M", "MemoryMax": "512M", "TasksMax": 256, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-home-events", "rola": "events", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "192M", "MemoryMax": "256M", "TasksMax": 64, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-home-notifier", "rola": "notifier", "rodzaj": "usluga", "instancje": {"1": ["notifier-1"], "2": ["notifier-2"]}, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "128M", "MemoryMax": "256M", "TasksMax": 64, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-home-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-home.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "dym-konto-free.env", "dym-konto-premium.env"],
@@ -36,9 +36,9 @@
       "pula_przedsionkow": []
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-identity", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-identity-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-identity-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-identity", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-identity-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-identity-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-identity.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "one-sync-sekret"],
@@ -58,17 +58,17 @@
       "pula_przedsionkow": ["support-http", "support-metryki"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-platform", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-platform-support", "rola": "support", "rodzaj": "usluga", "porty": ["support-http", "support-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-platform-support-import", "rola": "support-import", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-platform-support-sla", "rola": "support-sla", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-platform-status", "rola": "status", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-platform-doctor@", "rola": "doctor", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service", "nazwa_niestandardowa": true},
-      {"nazwa": "danaco-nexus-2-platform-doctor-ostrzezenia", "rola": "doctor-ostrzezenia", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-platform-przedsionek-sprzatanie", "rola": "przedsionek-sprzatanie", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-valkey-events", "rola": "valkey-events", "rodzaj": "usluga", "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "1792M", "MemoryMax": "2G", "TasksMax": 64, "CPUWeight": 200, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service", "nazwa_niestandardowa": true},
-      {"nazwa": "danaco-nexus-valkey-events-staging", "rola": "valkey-events-staging", "rodzaj": "usluga", "srodowiska": ["przedsionek"], "obsluguje_srodowiska": ["test", "przedsionek"], "limity": {"MemoryHigh": "448M", "MemoryMax": "512M", "TasksMax": 64, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service", "nazwa_niestandardowa": true},
-      {"nazwa": "danaco-nexus-2-platform-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-platform", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-platform-support", "rola": "support", "rodzaj": "usluga", "porty": ["support-http", "support-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-platform-support-import", "rola": "support-import", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-platform-support-sla", "rola": "support-sla", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-platform-status", "rola": "status", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-platform-doctor@", "rola": "doctor", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service", "nazwa_niestandardowa": true},
+      {"nazwa": "danaco-nexus-2-platform-doctor-ostrzezenia", "rola": "doctor-ostrzezenia", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-platform-przedsionek-sprzatanie", "rola": "przedsionek-sprzatanie", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-valkey-events", "rola": "valkey-events", "rodzaj": "usluga", "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "1792M", "MemoryMax": "2G", "TasksMax": 64, "CPUWeight": 200, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service", "nazwa_niestandardowa": true},
+      {"nazwa": "danaco-nexus-2-valkey-events-staging", "rola": "valkey-events-staging", "rodzaj": "usluga", "srodowiska": ["przedsionek"], "obsluguje_srodowiska": ["test", "przedsionek"], "limity": {"MemoryHigh": "448M", "MemoryMax": "512M", "TasksMax": 64, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service", "nazwa_niestandardowa": true},
+      {"nazwa": "danaco-nexus-2-platform-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-platform.caddy", "hosty": [], "fragmenty_hostow_wspolnych": [], "host_operatora_etap_2": "operator.danaco-nexus.internal"},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "klucz-pipeline-uslugi.pem", "klucz-migrations-uslugi.pem", "klucz-operator-uslugi.pem"],
@@ -88,10 +88,10 @@
       "pula_przedsionkow": ["webhooks-http"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-billing", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-billing-webhooks", "rola": "webhooks", "rodzaj": "usluga", "porty": ["webhooks-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-billing-raport-marzy", "rola": "raport-marzy", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-billing-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-billing", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-billing-webhooks", "rola": "webhooks", "rodzaj": "usluga", "porty": ["webhooks-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-billing-raport-marzy", "rola": "raport-marzy", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-billing-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-billing.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "stripe-secret-key", "stripe-webhook-secret", "stripe-webhook-secret-previous"],
@@ -119,8 +119,8 @@
       "zarezerwowane": true
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-website-seo-agregaty", "rola": "seo-agregaty", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-website-seo-zgloszenie", "rola": "seo-zgloszenie", "rodzaj": "jednorazowa", "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-website-seo-agregaty", "rola": "seo-agregaty", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-website-seo-zgloszenie", "rola": "seo-zgloszenie", "rodzaj": "jednorazowa", "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-website.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": [],
@@ -134,7 +134,7 @@
       "zarezerwowane": true
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-platform-migracja@", "rola": "migracja", "rodzaj": "jednorazowa", "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service", "nazwa_niestandardowa": true}
+      {"nazwa": "danaco-nexus-2-platform-migracja@", "rola": "migracja", "rodzaj": "jednorazowa", "srodowiska": ["produkcja"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service", "nazwa_niestandardowa": true}
     ],
     "caddy": {"plik": "nexus-migracja.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": [],
@@ -155,12 +155,12 @@
       "lokalne": {"smtp": 9496, "submissions": 9497, "submission": 9498, "imaps": 9499}
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-mail", "rola": null, "rodzaj": "usluga", "porty": ["http", "webmail-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-mail-control", "rola": "control", "rodzaj": "usluga", "porty": ["wewnetrzny", "control-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-mail-stalwart", "rola": "stalwart", "rodzaj": "usluga", "porty": ["stalwart-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "3G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-mail-stalwart-cert", "rola": "stalwart-cert", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-mail-stalwart-logi", "rola": "stalwart-logi", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-mail-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-mail", "rola": null, "rodzaj": "usluga", "porty": ["http", "webmail-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-mail-control", "rola": "control", "rodzaj": "usluga", "porty": ["wewnetrzny", "control-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-mail-stalwart", "rola": "stalwart", "rodzaj": "usluga", "porty": ["stalwart-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "3G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-mail-stalwart-cert", "rola": "stalwart-cert", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-mail-stalwart-logi", "rola": "stalwart-logi", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-mail-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-mail.caddy", "hosty": [], "fragmenty_hostow_wspolnych": [], "hosty_po_dns": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -180,9 +180,9 @@
       "pula_przedsionkow": ["update-http", "update-metryki"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-one-sync", "rola": "sync", "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-one-update", "rola": "update", "rodzaj": "usluga", "porty": ["update-http", "update-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-one-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-one-sync", "rola": "sync", "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-one-update", "rola": "update", "rodzaj": "usluga", "porty": ["update-http", "update-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-one-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-one.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "sync-sekret"],
@@ -202,11 +202,11 @@
       "pula_przedsionkow": ["nextcloud-http"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-cloud", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-cloud-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-cloud-nextcloud", "rola": "nextcloud", "rodzaj": "usluga", "porty": ["nextcloud-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "3G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-cloud-nextcloud-cron", "rola": "nextcloud-cron", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-cloud-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-cloud", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-cloud-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-cloud-nextcloud", "rola": "nextcloud", "rodzaj": "usluga", "porty": ["nextcloud-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "3G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-cloud-nextcloud-cron", "rola": "nextcloud-cron", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-cloud-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-cloud.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem", "chmura-sso-sekret", "chmura-token"],
@@ -226,9 +226,9 @@
       "pula_przedsionkow": []
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-photos", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-photos-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-photos-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-photos", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-photos-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-photos-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-photos.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -248,10 +248,10 @@
       "pula_przedsionkow": ["api-http", "worker-metryki"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-calendar-web", "rola": "web", "rodzaj": "usluga", "porty": ["http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-calendar-api", "rola": "api", "rodzaj": "usluga", "porty": ["wewnetrzny", "api-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-calendar-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-calendar-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-calendar-web", "rola": "web", "rodzaj": "usluga", "porty": ["http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-calendar-api", "rola": "api", "rodzaj": "usluga", "porty": ["wewnetrzny", "api-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-calendar-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-calendar-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-calendar.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -271,10 +271,10 @@
       "pula_przedsionkow": ["api-http", "worker-metryki"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-contacts-web", "rola": "web", "rodzaj": "usluga", "porty": ["http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-contacts-api", "rola": "api", "rodzaj": "usluga", "porty": ["wewnetrzny", "api-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-contacts-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-contacts-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-contacts-web", "rola": "web", "rodzaj": "usluga", "porty": ["http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-contacts-api", "rola": "api", "rodzaj": "usluga", "porty": ["wewnetrzny", "api-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-contacts-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-contacts-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-contacts.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -294,10 +294,10 @@
       "pula_przedsionkow": ["breach-http"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-password", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-password-breach", "rola": "breach", "rodzaj": "usluga", "porty": ["breach-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-password-breach-update", "rola": "breach-update", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-password-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-password", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-password-breach", "rola": "breach", "rodzaj": "usluga", "porty": ["breach-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-password-breach-update", "rola": "breach-update", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-password-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-password.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -317,9 +317,9 @@
       "pula_przedsionkow": []
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-wallet", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-wallet-reminders", "rola": "reminders", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-wallet-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-wallet", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-wallet-reminders", "rola": "reminders", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-wallet-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-wallet.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -339,9 +339,9 @@
       "pula_przedsionkow": []
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-chat", "rola": null, "rodzaj": "usluga", "instancje": {"1": ["http", "wewnetrzny"], "2": ["instancja-2-http", "instancja-2-metryki"]}, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-chat-retencja", "rola": "retencja", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-chat-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-chat", "rola": null, "rodzaj": "usluga", "instancje": {"1": ["http", "wewnetrzny"], "2": ["instancja-2-http", "instancja-2-metryki"]}, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-chat-retencja", "rola": "retencja", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-chat-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-chat.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -361,10 +361,10 @@
       "pula_przedsionkow": ["indexer-http"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-search", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-search-indexer", "rola": "indexer", "rodzaj": "usluga", "porty": ["indexer-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-search-reconcile", "rola": "reconcile", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-search-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-search", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-search-indexer", "rola": "indexer", "rodzaj": "usluga", "porty": ["indexer-http"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-search-reconcile", "rola": "reconcile", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-search-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-search.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -384,9 +384,9 @@
       "pula_przedsionkow": ["worker-metryki"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-agent", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-agent-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "32%", "MemoryMax": "40%", "TasksMax": 4096, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "wyjatki_utwardzenia": [{"opcje": ["ProtectKernelTunables", "ProtectKernelLogs", "ProtectHostname", "RestrictNamespaces"], "uzasadnienie": "Polecenia uruchamiane w piaskownicy bwrap montują własny /proc w nowych przestrzeniach nazw; te opcje zakrywają części /proc i blokują piaskownicę."}], "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-agent-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-agent", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-agent-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "32%", "MemoryMax": "40%", "TasksMax": 4096, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "wyjatki_utwardzenia": [{"opcje": ["ProtectKernelTunables", "ProtectKernelLogs", "ProtectHostname", "RestrictNamespaces"], "uzasadnienie": "Polecenia uruchamiane w piaskownicy bwrap montują własny /proc w nowych przestrzeniach nazw; te opcje zakrywają części /proc i blokują piaskownicę."}], "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-agent-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-agent.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -406,8 +406,8 @@
       "pula_przedsionkow": []
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-ai", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-ai-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-ai", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-ai-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-ai.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -427,9 +427,9 @@
       "pula_przedsionkow": ["worker-metryki"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-memory", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-memory-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-memory-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-memory", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-memory-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-memory-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "qdrant": {"token": "qdrant-token", "kolekcje": "memory"},
     "caddy": {"plik": "nexus-memory.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
@@ -450,10 +450,10 @@
       "pula_przedsionkow": ["terminal-http", "events-metryki", "terminal-metryki"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-workspace", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-workspace-events", "rola": "events", "rodzaj": "usluga", "porty": ["events-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-workspace-terminal", "rola": "terminal", "rodzaj": "usluga", "porty": ["terminal-http", "terminal-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "6G", "MemoryMax": "8G", "TasksMax": 4096, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "wyjatki_utwardzenia": [{"opcje": ["ProtectKernelTunables", "ProtectKernelLogs", "ProtectHostname", "RestrictNamespaces"], "uzasadnienie": "Polecenia uruchamiane w piaskownicy bwrap montują własny /proc w nowych przestrzeniach nazw; te opcje zakrywają części /proc i blokują piaskownicę."}], "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-workspace-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-workspace", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-workspace-events", "rola": "events", "rodzaj": "usluga", "porty": ["events-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-workspace-terminal", "rola": "terminal", "rodzaj": "usluga", "porty": ["terminal-http", "terminal-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "6G", "MemoryMax": "8G", "TasksMax": 4096, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "wyjatki_utwardzenia": [{"opcje": ["ProtectKernelTunables", "ProtectKernelLogs", "ProtectHostname", "RestrictNamespaces"], "uzasadnienie": "Polecenia uruchamiane w piaskownicy bwrap montują własny /proc w nowych przestrzeniach nazw; te opcje zakrywają części /proc i blokują piaskownicę."}], "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-workspace-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-workspace.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -473,10 +473,10 @@
       "pula_przedsionkow": ["hosting-http", "worker-metryki", "hosting-metryki"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-builder", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-builder-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-builder-hosting", "rola": "hosting", "rodzaj": "usluga", "porty": ["hosting-http", "hosting-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-builder-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-builder", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-builder-worker", "rola": "worker", "rodzaj": "usluga", "porty": ["worker-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-builder-hosting", "rola": "hosting", "rodzaj": "usluga", "porty": ["hosting-http", "hosting-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-builder-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-builder.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -496,9 +496,9 @@
       "pula_przedsionkow": []
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-studio", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-studio-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-studio-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-studio", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-studio-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-studio-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-studio.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -518,9 +518,9 @@
       "pula_przedsionkow": []
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-video", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-video-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-video-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-video", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-video-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-video-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-video.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -540,9 +540,9 @@
       "pula_przedsionkow": []
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-audio", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-audio-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-audio-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-audio", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-audio-worker", "rola": "worker", "rodzaj": "usluga", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-audio-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-audio.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
@@ -562,10 +562,10 @@
       "pula_przedsionkow": ["scheduler-metryki", "triggers-metryki"]
     },
     "jednostki": [
-      {"nazwa": "danaco-nexus-2-agents", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-agents-scheduler", "rola": "scheduler", "rodzaj": "usluga", "porty": ["scheduler-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-agents-triggers", "rola": "triggers", "rodzaj": "usluga", "porty": ["triggers-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
-      {"nazwa": "danaco-nexus-2-agents-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
+      {"nazwa": "danaco-nexus-2-agents", "rola": null, "rodzaj": "usluga", "porty": ["http", "wewnetrzny"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "1G", "MemoryMax": "2G", "TasksMax": 512, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-agents-scheduler", "rola": "scheduler", "rodzaj": "usluga", "porty": ["scheduler-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-agents-triggers", "rola": "triggers", "rodzaj": "usluga", "porty": ["triggers-metryki"], "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "2G", "MemoryMax": "4G", "TasksMax": 1024, "CPUWeight": 100, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"},
+      {"nazwa": "danaco-nexus-2-agents-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-nexus-2-powiadom@%n.service"}
     ],
     "caddy": {"plik": "nexus-agents.caddy", "hosty": [], "fragmenty_hostow_wspolnych": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],

@@ -1,8 +1,8 @@
 [Unit]
 Description=Danaco Nexus 2.0 — usunięcie baz testowych CI starszych niż 6 godzin
-OnFailure=danaco-powiadom@%n.service
-After=danaco-nexus-postgres-ci.service
-Requires=danaco-nexus-postgres-ci.service
+OnFailure=danaco-nexus-2-powiadom@%n.service
+After=danaco-nexus-2-postgres-ci.service
+Requires=danaco-nexus-2-postgres-ci.service
 RequiresMountsFor=@CLUSTER_MOUNTS@ @PROGRAMS_MOUNTS@
 
 [Service]

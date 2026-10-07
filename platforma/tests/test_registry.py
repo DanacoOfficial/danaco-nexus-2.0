@@ -225,7 +225,7 @@ def test_kazda_jednostka_ma_limity_i_on_failure(rejestr):
     for skladnik in rejestr:
         for jednostka in skladnik["jednostki"]:
             miejsce = jednostka["nazwa"]
-            assert jednostka["on_failure"] == "danaco-powiadom@%n.service", miejsce
+            assert jednostka["on_failure"] == "danaco-nexus-2-powiadom@%n.service", miejsce
             limity = jednostka["limity"]
             assert tuple(limity) == KLUCZE_LIMITOW, miejsce
             assert limity["MemorySwapMax"] == "0"

@@ -24,7 +24,9 @@ class Cluster:
     @property
     def unit(self) -> str:
         suffix = PODKATALOG_KLASTRA[self.name]
-        return "danaco-nexus-postgres" + ("" if self.name == "produkcja" else f"-{suffix}")
+        if self.name == "produkcja":
+            return "danaco-nexus-postgres"
+        return f"danaco-nexus-2-postgres-{suffix}"
 
     @property
     def socket_dir(self) -> str:

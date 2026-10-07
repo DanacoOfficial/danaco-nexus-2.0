@@ -23,8 +23,8 @@ VALUES = KORZEN / "apps" / "server"
 RAM = 125 * 1024**3
 PLATFORM = next(c for c in COMPONENTS if c["id_kodu"] == "platform")
 UNIT_NAMES = {
-    "production": "danaco-nexus-valkey-events",
-    "staging": "danaco-nexus-valkey-events-staging",
+    "production": "danaco-nexus-2-valkey-events",
+    "staging": "danaco-nexus-2-valkey-events-staging",
 }
 # Instancja → środowisko rejestru, którego konto uruchamia proces, i klaster grupy gniazd.
 OWNER_ENVIRONMENT = {"production": "produkcja", "staging": "test"}
@@ -69,7 +69,7 @@ def test_jednostka_dziala_na_koncie_i_grupie_gniazd_klastra(instance: str) -> No
     assert f"Group={GRUPA_GNIAZD[SOCKET_CLUSTER[instance]]}\n" in unit
     assert "RestrictAddressFamilies=AF_UNIX\n" in unit
     assert "RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco/uslugi/valkey\n" in unit
-    assert "OnFailure=danaco-powiadom@%n.service\n" in unit
+    assert "OnFailure=danaco-nexus-2-powiadom@%n.service\n" in unit
     assert not [line for line in unit.splitlines() if "/danaco-projects/danaco-nexus-1.0" in line]
 
 

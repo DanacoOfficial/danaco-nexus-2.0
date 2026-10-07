@@ -10,9 +10,9 @@ Szablony jednostek klastra PostgreSQL 18 testowego CI (port 5435) i godzinowego 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E32` | tak |
-| `danaco-nexus-postgres-ci.service.template` | klaster testowy CI (port 5435, gniazdo w `/run/danaco-nexus-sockets/ci`, `fsync=off`, 3G/4G) | krok `platforma.E32` | tak |
-| `danaco-nexus-postgres-ci-cleanup.service.template` | jednorazowe uruchomienie `cleanup.sql` kontem klastra | krok `platforma.E32` | tak |
-| `danaco-nexus-postgres-ci-cleanup.timer.template` | uruchomienie sprzątania co godzinę | krok `platforma.E32` | tak |
+| `danaco-nexus-2-postgres-ci.service.template` | klaster testowy CI (port 5435, gniazdo w `/run/danaco-nexus-sockets/ci`, `fsync=off`, 3G/4G) | krok `platforma.E32` | tak |
+| `danaco-nexus-2-postgres-ci-cleanup.service.template` | jednorazowe uruchomienie `cleanup.sql` kontem klastra | krok `platforma.E32` | tak |
+| `danaco-nexus-2-postgres-ci-cleanup.timer.template` | uruchomienie sprzątania co godzinę | krok `platforma.E32` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.
