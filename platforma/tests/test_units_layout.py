@@ -1,19 +1,19 @@
-"""Układ jednostek usług wspólnych serwera ns341156: konta, ścieżki, programy i limity.
-
-Testy przeniesione z nexus-ai (`backend/tests/test_jednostki_systemd.py`) i rozbite na tematy.
-"""
+"""Układ jednostek Nexusa 2.0: konta, ścieżki, programy, powiadomienie o awarii."""
 
 from __future__ import annotations
 
 import re
 
-from paths import KORZEN, jednostki_ns341156, uslugi_ns341156, wartosci_ns341156, wiersze
+from paths import KORZEN, jednostki_2_0, wiersze
 
-
-def test_bazy_maja_pierwszenstwo() -> None:
-    for nazwa in ("postgres", "valkey", "qdrant"):
-        assert "CPUWeight=200" in wiersze(f"danaco-nexus-{nazwa}.service"), nazwa
-    assert "RequiresMountsFor=/danaco" in wiersze("danaco-nexus-languagetool.service")
+POWIADOMIENIE = "OnFailure=danaco-nexus-2-powiadom@%n.service"
+JEDNOSTKI_PO_AWARII = (
+    "danaco-nexus-2-postgres-production.service",
+    "danaco-nexus-2-postgres-staging.service",
+    "danaco-nexus-2-postgres-ci.service",
+    "danaco-nexus-2-qdrant-staging.service",
+    "danaco-nexus-2-valkey-staging.service",
+)
 
 
 def test_bez_ukladu_starego_serwera() -> None:
@@ -33,64 +33,44 @@ def test_bez_ukladu_starego_serwera() -> None:
     assert not ze_starym_kontem, ze_starym_kontem
 
 
-def test_jednostki_nie_zaleza_od_drzewa_roboczego_ani_pustych_wpisow() -> None:
-    for nazwa, tekst in jednostki_ns341156().items():
-        # Przełączenie gałęzi w drzewie roboczym zmieniałoby produkcję.
+def test_jednostki_nie_zaleza_od_nexusa_1_0_ani_pustych_wpisow() -> None:
+    for nazwa, tekst in jednostki_2_0().items():
         for obce in (
             "/danaco/projekty",
-            "/danaco-projects/danaco-nexus-1.0/nexus/kod",
+            "/danaco-projects/danaco-nexus-1.0",
             "danaco-serwis",
             "danaco-projekty",
+            "danaco-nexus.target",
         ):
             assert not [w for w in tekst.splitlines() if obce in w], f"{nazwa}: {obce}"
+        assert "User=danaco-nexus" not in tekst.splitlines(), nazwa
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
-        # Wyjątek zamierzony: pusty CapabilityBoundingSet= to pusty zbiór uprawnień.
         puste = re.findall(r"^([A-Za-z]+)=[ \t]*$", tekst, re.MULTILINE)
         assert not [klucz for klucz in puste if klucz != "CapabilityBoundingSet"], nazwa
 
 
-def test_programy_uslug_leza_w_katalogach_z_pliku_wartosci() -> None:
-    wartosci = wartosci_ns341156()
-    dozwolone = tuple(f"{w}/" for k, w in wartosci.items() if k.startswith("PROGRAMY_"))
-    for nazwa, tekst in jednostki_ns341156().items():
-        for program in re.findall(r"/danaco/(?:programy|uslugi)/[^\s]+", tekst):
-            assert f"{program}/".startswith(dozwolone), f"{nazwa}: {program}"
-    assert not {
-        p for t in uslugi_ns341156().values() for p in re.findall(r"/danaco/programy/[^\s]+", t)
-    }
+def test_nazwy_jednostek_maja_prefiks_2_0() -> None:
+    zle = [n for n in jednostki_2_0() if not n.startswith("danaco-nexus-2-")]
+    assert not zle, zle
 
 
-def test_uslugi_uruchamiaja_programy_z_katalogu_uslug() -> None:
-    for nazwa, usluga in (
-        ("danaco-nexus-postgres.service", "postgresql"),
-        ("danaco-nexus-valkey.service", "valkey"),
-        ("danaco-nexus-qdrant.service", "qdrant"),
-        ("danaco-nexus-languagetool.service", "languagetool"),
-    ):
-        start = [w for w in wiersze(nazwa) if w.startswith("ExecStart=")]
-        assert len(start) == 1 and f"/danaco/uslugi/{usluga}/" in start[0], f"{nazwa}: {start}"
-    (start,) = [
-        w for w in wiersze("danaco-nexus-languagetool.service") if w.startswith("ExecStart=")
-    ]
-    assert start.startswith("ExecStart=/danaco/uslugi/java/jdk-21/bin/java "), start
+def test_programy_usług_leza_w_katalogu_uslug() -> None:
+    for nazwa, tekst in jednostki_2_0().items():
+        assert not re.findall(r"/danaco/programy/[^\s]+", tekst), nazwa
 
 
-def test_kazda_usluga_ma_konto_jezyk_i_powiadomienie_o_awarii() -> None:
-    wartosci = wartosci_ns341156()
-    assert len(jednostki_ns341156()) == 6 and len(uslugi_ns341156()) == 4
-    powiadom = wiersze("danaco-powiadom@.service")
+def test_klastry_postgresql_uruchamiaja_program_z_katalogu_uslug() -> None:
+    for nazwa in jednostki_2_0():
+        if not nazwa.startswith("danaco-nexus-2-postgres-") or "cleanup" in nazwa:
+            continue
+        (start,) = [w for w in wiersze(nazwa) if w.startswith("ExecStart=")]
+        assert start.startswith("ExecStart=/danaco/uslugi/postgresql/"), f"{nazwa}: {start}"
+
+
+def test_jednostki_usług_zgłaszają_upadek_powiadomieniem_2_0() -> None:
+    for nazwa in JEDNOSTKI_PO_AWARII:
+        assert POWIADOMIENIE in wiersze(nazwa), nazwa
+    powiadomienie = wiersze("danaco-nexus-2-powiadom@.service")
     # Powiadomienie działa jako root (hasło poczty w pliku roota, stan każdej jednostki).
-    assert not [w for w in powiadom if w.startswith(("User=", "OnFailure="))]
-    assert "ExecStart=/usr/local/sbin/danaco-powiadom %i" in powiadom
-    for nazwa in uslugi_ns341156():
-        w = wiersze(nazwa)
-        konto = wartosci["NEXUS_UZYTKOWNIK"]
-        grupa = wartosci["NEXUS_GRUPA"]
-        assert f"User={konto}" in w and f"Group={grupa}" in w, nazwa
-        assert "Environment=LANG=C.UTF-8" in w, nazwa
-        # Każda usługa zgłasza upadek e-mailem — także przy samoczynnym restarcie.
-        assert "OnFailure=danaco-powiadom@%n.service" in w, nazwa
-        assert [x for x in w if x.startswith("RequiresMountsFor=")] in (
-            [],
-            ["RequiresMountsFor=/danaco"],
-        )
+    assert not [w for w in powiadomienie if w.startswith(("User=", "OnFailure="))]
+    assert "ExecStart=/usr/local/sbin/danaco-nexus-2-powiadom %i" in powiadomienie

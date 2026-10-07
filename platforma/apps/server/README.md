@@ -10,7 +10,6 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E10` | tak |
-| `values-ns341156.env` | wartości szablonów usług wspólnych serwera ns341156 bez sekretów (konto, ścieżki, montowanie, programy) | krok `platforma.E10` | tak |
 | `__init__.py` | oznaczenie pakietu | krok `platforma.E16` | tak |
 | `secrets.py` | polecenie `python -m server.secrets`: `zaloz`, `rotuj` (z `--generuj` dla kluczy klientów usług), `usun` (koniec okresu nakładania), `sprawdz`, `poswiadczenia`, `przenies`; od kroku `platforma.E33` także miejsca potoku (`pipeline`, `releases` zamiast ID składnika) i `przygotuj-pipeline`; zapis tylko jako root, restart składnika po zapisie, kody wyjścia 2, 3, 4, 5 | krok `platforma.E16`, `platforma.E33`, `platnosci.P14` | tak |
 | `secrets_manifest.py` | manifest nazw sekretów z rejestru: ścieżki w `/etc/danaco/nexus-2/<production|test|staging>/<id>/secrets/` (poza projektem), właściciele plików, okresy rotacji | krok `platforma.E16` | tak |
@@ -41,10 +40,10 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `qdrant_tokens.py` | klucz administratora, JWT HS256 z dostępem `rw` do nazwanych kolekcji środowiska, prefiksy kolekcji (`nexus_`, `test_`, `staging_` + `<id>_`) | krok `platforma.E14` | tak |
 | `qdrant_check.py` | kontrola `qdrant`: 401 bez klucza, prawa klucza, zakres i termin tokenu, 403 na kolekcjach innych środowisk, odrzucenie tokenu przez drugą instancję | krok `platforma.E14` | tak |
 | `qdrant_client.py` | minimalny klient HTTP Qdranta na pętli zwrotnej | krok `platforma.E14` | tak |
-| `values-qdrant-production.env`, `values-qdrant-staging.env` | wartości szablonu `apps/services/templates/qdrant-ecosystem/config.yaml.template` (porty 6335/6336 i 6345/6346) | krok `platforma.E14` | tak |
+| `values-qdrant-production.env`, `values-qdrant-staging.env` | wartości szablonu `apps/services/templates/qdrant-ecosystem/config.yaml.template` (porty 6355/6356 i 6345/6346) | krok `platforma.E14` | tak |
 | `values-units-staging.env` | wartości szablonów `apps/services/templates/ecosystem-units/` (konto `nexus-platform-test`, katalogi staging, programy) | krok `platforma.E14` | tak |
 | `database.py` | `python -m server.database render\|create\|check`: `pg_hba.conf` i `pg_ident.conf` z rejestru, role i bazy składnika, kontrola `rola bazy` | krok `platforma.E12` | tak |
-| `database_clusters.py` | klastry PostgreSQL 5433 i 5434, bazy składników z rejestru | krok `platforma.E12` | tak |
+| `database_clusters.py` | klastry PostgreSQL produkcji (5436) i przedsionków (5434), bazy składników z rejestru | krok `platforma.E12` | tak |
 | `ci_cluster.py` | klaster testowy CI (port 5435): `pg_hba.conf`, `pg_ident.conf`, rola `nexus_ci` z `CREATEDB`, SQL sprzątania baz starszych niż 6 godzin | krok `platforma.E32` | tak |
 | `ci_cluster_ops.py` | inicjalizacja danych klastra CI (`initdb`), zapis konfiguracji, rola, kontrola | krok `platforma.E32` | tak |
 | `ci_cluster_command.py` | `python -m server.ci_cluster_command render\|prepare\|role\|cleanup\|check` | krok `platforma.E32` | tak |
@@ -52,6 +51,8 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `database_sql.py` | zakładanie ról i baz bez superużytkownika, schemat `app`, prawa DML dla roli aplikacji i DDL dla roli migracji | krok `platforma.E12` | tak |
 | `database_psql.py` | wywołania `psql` przez gniazdo uniksowe | krok `platforma.E12` | tak |
 | `database_check.py` | kontrola `rola bazy`: superużytkownicy, uprawnienia, role i bazy poza rejestrem, reguły `pg_hba` | krok `platforma.E12` | tak |
+| `values-postgres-production.env` | wartości szablonu jednostki klastra PostgreSQL produkcji Nexusa 2.0 (port 5436, bez sekretów) | porządki platformy | tak |
+| `values-indeks-python.env` | wartości szablonu jednostki indeksu pakietów Pythona (127.0.0.1:4874) | krok `platforma.E35` | tak |
 | `values-postgres-staging.env` | wartości szablonu jednostki klastra PostgreSQL przedsionków (bez sekretów) | krok `platforma.E12` | tak |
 | `values-postgres-ci.env` | wartości szablonów jednostek klastra PostgreSQL testowego CI (bez sekretów) | krok `platforma.E32` | tak |
 | `environments_layout.py` | katalogi aplikacji `nexus-<aplikacja>/{wersje,przedsionek,produkcja,przywracanie}` (rozstrzygnięcia 28 i 29) | krok `platforma.E28` | tak |

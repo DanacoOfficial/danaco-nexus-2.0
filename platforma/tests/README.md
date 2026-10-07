@@ -1,7 +1,7 @@
 # platforma/tests
 
 ## Cel
-Testy platformy: rejestr składników i renderery z `apps/services/`, wzorce renderu usług wspólnych serwera ns341156, przestawianie środowisk aplikacji, sekrety i instalator serwera z `apps/server/`. Testy kontraktów leżą w `../umowy/tests`, testy potoku wydań w `../wydania/pipeline/tests` (uruchamia je ten sam `pytest`).
+Testy platformy: rejestr składników i renderery z `apps/services/`, jednostki systemd Nexusa 2.0 (klastry PostgreSQL, indeks Pythona, powiadomienia), przestawianie środowisk aplikacji, sekrety i instalator serwera z `apps/server/`. Testy kontraktów leżą w `../umowy/tests`, testy potoku wydań w `../wydania/pipeline/tests` (uruchamia je ten sam `pytest`).
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, bramka `nexus-releases gate` (kontrole testów), właściciel.
@@ -11,14 +11,14 @@ Agenci budowy Nexus 2.0, bramka `nexus-releases gate` (kontrole testów), właś
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `test_retired_names.py` | testy kontroli nazw wycofanych i czystość repozytorium | krok `platforma.E27` | tak |
-| `paths.py` | ścieżki i wartości wspólne testów | krok `platforma.E10` | tak |
+| `paths.py` | ścieżki, mapa katalog szablonów → plik wartości i jednostki 2.0 wyrenderowane z nich | krok `platforma.E10` | tak |
 | `test_registry.py` | rejestr: 26 składników, konwencja środowisk, porty, UID, nazwy, limity, `OnFailure` | krok `platforma.E10` | tak |
 | `test_registry_functions.py` | funkcje modułu `apps/services/registry.py` | krok `platforma.E10` | tak |
-| `test_render.py` | render usług wspólnych ns341156 równy wzorcom | krok `platforma.E10` | tak |
+| `test_render.py` | nagłówek renderu, układ katalogu szablonów i polecenie `jednostki` dla każdego katalogu szablonów 2.0 | krok `platforma.E10` | tak |
 | `test_render_command.py` | polecenie `python -m services.render` | krok `platforma.E10` | tak |
-| `test_values.py`, `test_values_templates.py` | plik wartości serwera i zgodność symboli szablonów | krok `platforma.E10` | tak |
-| `test_units_renderer.py`, `test_units_layout.py`, `test_units_paths.py`, `test_units_staging.py` | renderer jednostek i układ wyrenderowanych jednostek usług wspólnych | krok `platforma.E10` | tak |
-| `test_configs_renderer.py`, `test_configs_reference.py` | renderer plików usług i ich wzorce | krok `platforma.E10` | tak |
+| `test_values.py`, `test_values_templates.py` | pliki wartości serwera (powłoka i renderer czytają to samo) i zgodność symboli szablonów | krok `platforma.E10` | tak |
+| `test_units_renderer.py`, `test_units_layout.py`, `test_units_paths.py`, `test_units_staging.py` | renderer jednostek, układ wyrenderowanych jednostek 2.0 (brak ścieżek i kont 1.0, powiadomienie o awarii), ścieżki klastra produkcji, rozdzielenie klastrów | krok `platforma.E10` | tak |
+| `test_configs_renderer.py` | renderer plików usług | krok `platforma.E10` | tak |
 | `test_secrets.py` | zapis atomowy, `umask 077`, filtr znaków, `zaloz`, `rotuj`, `--generuj` | krok `platforma.E16` | tak |
 | `billing_secrets/` | sekrety Stripe składnika billing: wymagania z audytu nr 25 (`test_billing_stripe.py`), rotacja sekretu webhooka, wzorce manifestu, restart po zapisie (`test_webhook_rotation.py`) | krok `platnosci.P14` | tak |
 | `test_secrets_pipeline.py` | miejsca klucza podpisu wydań, tokenu publikacji i kluczy klientów: katalogi, zapis, kontrola, polecenie `secrets` | krok `platforma.E33` | tak |
@@ -50,6 +50,8 @@ Agenci budowy Nexus 2.0, bramka `nexus-releases gate` (kontrole testów), właś
 | `test_database_check.py` | kontrola `rola bazy` na klastrze próbnym | krok `platforma.E12` | tak |
 | `test_database_command.py` | polecenie `python -m server.database` | krok `platforma.E12` | tak |
 | `test_staging_cluster_unit.py` | jednostka klastra PostgreSQL przedsionków: konto, gniazda, ścieżki i limity | krok `platforma.E12` | tak |
+| `test_production_cluster_unit.py` | jednostka klastra PostgreSQL produkcji 2.0 (port 5436): konto, gniazda, ścieżki, limity, brak kolizji z 1.0 | porządki platformy | tak |
+| `test_index_python_unit.py` | jednostka indeksu pakietów Pythona `danaco-nexus-2-indeks-python` (127.0.0.1:4874, tylko odczyt) | krok `platforma.E35` | tak |
 | `test_ci_cluster.py` | pliki klastra CI: `pg_hba`, `pg_ident`, rola, SQL sprzątania, polecenie `render` | krok `platforma.E32` | tak |
 | `test_ci_cluster_unit.py` | jednostki klastra CI i sprzątania: konto, port, gniazdo, limity, ścieżki, timer | krok `platforma.E32` | tak |
 | `test_ci_cluster_database.py` | klaster próbny: rola `nexus_ci`, odmowy `pg_hba`, usuwanie starych baz, kontrola | krok `platforma.E32` | tak |
@@ -65,7 +67,6 @@ Agenci budowy Nexus 2.0, bramka `nexus-releases gate` (kontrole testów), właś
 | `test_release_paths.py` | domyślne ścieżki potoku wydań zgodne z manifestem sekretów i układem rejestru | krok `platforma.W07` | tak |
 | `test_release_seal.py` | nakładka utwardzająca wersje: dowiązania twarde, prawa, `rename`, odmowy | krok `platforma.W07` | tak |
 | `test_release_tool_install.py` | instalacja `nexus-releases` i nakładki utwardzającej (bez zapisu do `/usr/local`) | krok `platforma.W07` | tak |
-| `reference/` | wzorce renderu usług wspólnych serwera ns341156 | krok `platforma.E10` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

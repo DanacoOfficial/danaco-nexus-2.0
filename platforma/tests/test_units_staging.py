@@ -1,30 +1,40 @@
-"""Klaster PostgreSQL usług wspólnych z drugim katalogiem gniazd dla oddzielonego przedsionka."""
+"""Rozdzielenie klastrów PostgreSQL produkcji i przedsionków: porty, gniazda, dane i konta."""
 
 from __future__ import annotations
 
-from paths import SZABLONY, wartosci_ns341156, zapis
-from services.units import renderuj, renderuj_katalog
+import pytest
 
-PRODUKCJA = "/danaco-projects/danaco-nexus-1.0/nexus/produkcja"
-ODDZIELONE = {"GNIAZDA_WSPOLNE": "/run/danaco-nexus-gniazda"}
+from paths import jednostki_2_0, wiersze, zapis
 
-
-def _jednostki_oddzielone() -> dict[str, str]:
-    return renderuj_katalog(SZABLONY, {**wartosci_ns341156(), **ODDZIELONE}, None)
-
-
-def test_postgres_dostaje_katalog_gniazd_przedsionka_bez_ryzyka_dla_produkcji() -> None:
-    postgres = _jednostki_oddzielone()["danaco-nexus-postgres.service"]
-    assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in postgres
-    # Z „-”: brak katalogu gniazd przedsionka nie może zatrzymać bazy produkcji.
-    assert "-/run/danaco-nexus-gniazda" in zapis(postgres)
+PRODUKCJA = "danaco-nexus-2-postgres-production.service"
+PRZEDSIONKI = "danaco-nexus-2-postgres-staging.service"
+CI = "danaco-nexus-2-postgres-ci.service"
+KLASTRY = (PRODUKCJA, PRZEDSIONKI, CI)
 
 
-def test_przed_oddzieleniem_postgres_ma_jeden_katalog_gniazd() -> None:
-    wartosci = wartosci_ns341156()
-    assert wartosci["GNIAZDA_WSPOLNE"] == ""
-    szablon = (SZABLONY / "danaco-nexus-postgres.service.template").read_text(encoding="utf-8")
-    jednostka = renderuj(szablon, wartosci)
-    assert (
-        "danaco-nexus-gniazda" not in jednostka and jednostka.count("unix_socket_directories=") == 1
-    )
+def _wartosc(nazwa: str, klucz: str) -> str:
+    (wiersz,) = [w for w in wiersze(nazwa) if w.startswith(f"{klucz}=")]
+    return wiersz.removeprefix(f"{klucz}=")
+
+
+@pytest.mark.parametrize("nazwa", KLASTRY)
+def test_klaster_ma_jeden_katalog_gniazd_i_nie_slucha_na_tcp(nazwa: str) -> None:
+    jednostka = jednostki_2_0()[nazwa]
+    assert jednostka.count("unix_socket_directories=") == 1
+    assert "listen_addresses= " in jednostka
+
+
+def test_klastry_nie_dziela_portu_gniazda_ani_danych() -> None:
+    teksty = {nazwa: jednostki_2_0()[nazwa] for nazwa in KLASTRY}
+    porty = {nazwa: tekst.split("-c port=")[1].split()[0] for nazwa, tekst in teksty.items()}
+    assert len(set(porty.values())) == len(KLASTRY), porty
+    katalogi = [zapis(tekst) for tekst in teksty.values()]
+    for numer, pierwszy in enumerate(katalogi):
+        for drugi in katalogi[numer + 1 :]:
+            assert not pierwszy & drugi
+
+
+def test_klaster_produkcji_nie_siega_do_danych_przedsionkow() -> None:
+    assert "przedsionek" not in jednostki_2_0()[PRODUKCJA]
+    assert "/staging" not in jednostki_2_0()[PRODUKCJA]
+    assert "/production" not in jednostki_2_0()[PRZEDSIONKI]

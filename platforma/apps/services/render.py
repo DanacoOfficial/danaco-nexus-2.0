@@ -1,6 +1,6 @@
 """Polecenie `python -m services.render`: jednostki systemd i pliki usług z szablonów.
 
-  jednostki --wartosci PLIK --do KATALOG [--szablony KATALOG] [--sprawdz] [--bez-naglowka]
+  jednostki --wartosci PLIK --szablony KATALOG --do KATALOG [--sprawdz] [--bez-naglowka]
       renderuje każdy `*.template` z katalogu szablonów do KATALOGU; z `--sprawdz` niczego nie zapisuje,
       tylko porównuje (kod 1 przy różnicy),
   konfiguracja SZABLON -w PLIK [-w PLIK …] [-o WYNIK] [--tryb 640] [--sprawdz]
@@ -30,7 +30,7 @@ def _parser() -> argparse.ArgumentParser:
     j = podpolecenia.add_parser("jednostki", help="jednostki systemd (@NAZWA@)")
     j.add_argument("--wartosci", type=Path, required=True, help="plik NAZWA=wartość serwera")
     j.add_argument("--do", dest="cel", type=Path, required=True, help="katalog na gotowe jednostki")
-    j.add_argument("--szablony", type=Path, default=units.SZABLONY, help="katalog *.template")
+    j.add_argument("--szablony", type=Path, required=True, help="katalog *.template")
     j.add_argument("--sprawdz", action="store_true", help="tylko porównanie z katalogiem --do")
     j.add_argument("--bez-naglowka", action="store_true", help="bez komentarza o pochodzeniu")
 

@@ -483,7 +483,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `usuwanie_sync.py` | `sync_deletion.py` | plik | `kontrole/usuwanie_sync.py` — `architektura-tozsamosc.md` |
 | `valkey-haslo` | `valkey-password` | plik | `<srod>/<id>/sekrety/valkey-haslo` — `architektura-platforma.md` |
 | `vulture_wyjatki.py` | `vulture_allowlist.py` | plik | `vulture <pakiet> vulture_wyjatki.py --min-confidence 80` — `architektura-platforma.md` |
-| `wartosci-ns341156.env` | `values-ns341156.env` | plik | `serwer/wartosci-ns341156.env` — `architektura-platforma.md` |
 | `wersje-narzedzi.toml` | `config/tool-versions.toml` | plik | `wersje-narzedzi.toml` — `solutions/11-r11.md` |
 | `wezwania.mjs` | `cta.mjs` | plik | `narzedzia/kontrola/wezwania.mjs` — `architektura-witryna.md` |
 | `wiadomosci.json` | `messages.json` | plik | `wiadomosci.json` — `solutions/07-r07.md` |
