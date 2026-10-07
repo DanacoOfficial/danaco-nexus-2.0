@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from nexus_releases.gate.checks import testing_other
-from nexus_releases.gate.checks.testing_pytest import collected_count, summary
+from nexus_releases.gate.checks.testing_pytest import collected_count, failed_tests, summary
 from nexus_releases.gate.run import CommandResult
 
 from .conftest import check_notes, check_result
@@ -157,6 +157,15 @@ def test_pytest_parsers() -> None:
         "deselected": 1,
     }
     assert summary("brak podsumowania") == {}
+    report = (
+        "=== short test summary info ===\n"
+        "FAILED tests/test_a.py::test_x - AssertionError: 1 != 2\n"
+        "ERROR tests/test_b.py::test_y - RuntimeError\n"
+        "FAILED tests/test_a.py::test_x - AssertionError: 1 != 2\n"
+        "1 failed, 1 error, 3 passed in 0.10s"
+    )
+    assert failed_tests(report) == ["tests/test_a.py::test_x", "tests/test_b.py::test_y"]
+    assert failed_tests("3 passed in 0.10s") == []
 
 
 def test_vitest_read_report_json_and_coverage(

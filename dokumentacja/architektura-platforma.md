@@ -999,7 +999,7 @@ Bramka biegnie na serwerze danaco-nexus, na tych samych programach co produkcja 
 
 | Kiedy | Polecenie | Wynik |
 |---|---|---|
-| gałąź kroku przed scaleniem | `repozytorium/wydania/budowa/bramka-kroku.sh <katalog części> <krok>` → `nexus-wydania bramka` narzędziem z `main` `repozytorium/wydania` | `materialy/budowa/logs/<krok>/gate.txt` i `gate.json`; kod 0 = zielona |
+| gałąź kroku przed scaleniem | `repozytorium/wydania/budowa/bramka-kroku.sh <katalog części> <krok>` → `nexus-wydania bramka` narzędziem z `main` `repozytorium/wydania` | `materialy/budowa/dzienniki/<krok>/gate.txt` i `gate.json`; kod 0 = zielona |
 | scalenie kroku | `repozytorium/wydania/budowa/scal-krok.sh <element> <krok>`: bramka każdej części z `parts`, scalenie lokalne, git subtree, wypchnięcie `DanacoGroup/danaco-nexus-2.0` | nowy commit `main` repozytorium wewnętrznego; czerwona bramka = brak scalenia |
 | wydanie aplikacji | `nexus-wydania artefakt zbuduj` z commita `main` po zielonej bramce wszystkich części (`architektura-nexus.md` rozstrzygnięcie 29 pkt 2) | przesyłka `<repozytorium>--<wersja>` w skrzynce przyjęć (2.6.2) |
 
