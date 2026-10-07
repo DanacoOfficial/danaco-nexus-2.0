@@ -1,10 +1,10 @@
 # nexus-cloud
 
 ## Cel
-Nexus Cloud: pliki, udostępnianie i dysk z gośćmi (aplikacja Free, bez AI). Repozytorium składnika `cloud` ekosystemu Nexus 2.0 (warstwa `free`), podmoduł repozytorium głównego `nexus-home` w `products/apps/nexus-cloud/`, założone ze szkieletu `nexus-releases repository create`. Układ katalogów, przepływy i pliki narzędzi zarządza szkielet; treść składnika opisuje `nexus-release.toml`.
+Nexus Cloud: pliki, udostępnianie i dysk z gośćmi (aplikacja Free, bez AI). Repozytorium składnika `cloud` ekosystemu Nexus 2.0 (warstwa `free`), repozytorium wewnętrzne `kod/` elementu `nexus-cloud` (kopia w `repozytorium/nexus-cloud`), założone ze szkieletu `nexus-releases repository create`. Układ katalogów i pliki narzędzi zarządza szkielet; treść składnika opisuje `nexus-release.toml`.
 
 ## Kto korzysta
-Autorzy składnika, potok `nexus-platform`, właściciel.
+Autorzy składnika, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -20,14 +20,12 @@ Autorzy składnika, potok `nexus-platform`, właściciel.
 | `tools/` | skrypty deweloperskie i budowy | szkielet repozytorium | tak |
 | `deploy/` | szablony jednostek | szkielet repozytorium | tak |
 | `docs/` | dokumentacja | szkielet repozytorium | tak |
-| `.github/workflows/gate.yml` | wywołanie wspólnej bramki; zmienia się tylko przypięty skrót | szkielet repozytorium | tak |
-| `.github/workflows/main-without-pr.yml` | sygnał commita na `main` bez scalonego PR | szkielet repozytorium | tak |
-| `.github/actionlint.yaml` | etykieta runnera `nexus-ci` dla `actionlint` | szkielet repozytorium | tak |
 | `nexus-release.toml` | deklaracja składnika: id, warstwa, rodzaje, profile bramki | szkielet repozytorium | tak |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | obszar roboczy pakietów JavaScript | szkielet repozytorium | tak |
 | `pyproject.toml`, `uv.lock` | obszar roboczy `uv` i źródło pakietów wewnętrznych | szkielet repozytorium | tak |
 | `.python-version`, `.nvmrc`, `.npmrc` | wersje interpretera i rejestr pakietów `@nexus` | szkielet repozytorium | tak |
 | `eslint.config.mjs` | podstawowa konfiguracja ESLint dla profilu `node` | szkielet repozytorium | tak |
+| `.bramka.toml`, `lefthook.yml`, `turbo.json`, `ruff.toml`, `eslint.rules.mjs` | ustawienia bramki, haków gita, zadań Turborepo, ruff i reguł rozmiaru (pliki zarządzane szablonem) | szkielet repozytorium | tak |
 | `.gitignore` | pliki pomijane przez git | szkielet repozytorium | tak |
 
 ## Sprzątanie
