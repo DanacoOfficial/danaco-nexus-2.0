@@ -4,7 +4,7 @@
 Biblioteka `nexus-media-core` (pakiet `nexus_media`) wspólna dla modułów video i audio; podpakiety (oś czasu, graf ffmpeg, napisy) dodają kolejne kroki planu video.
 
 ## Kto korzysta
-Moduły video i audio, potok `nexus-platform`.
+Moduły video i audio, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

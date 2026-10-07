@@ -1,15 +1,15 @@
 # nexus-ai/tests
 
 ## Cel
-Testy przekrojowe: contract, e2e, integration, vectors, visual.
+Testy przekrojowe aplikacji: integracyjne, E2E, baz modułów i jednostek wdrożenia.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `integration/workspace/` | testy punktów zdrowia modułu workspace na tymczasowym klastrze PostgreSQL | krok `workspace.01` | tak |
 | `deploy/` | testy jednostek systemd | builder.01 | tak |
 | `e2e/video/` | testy E2E modułu video | krok video.01 | tak |

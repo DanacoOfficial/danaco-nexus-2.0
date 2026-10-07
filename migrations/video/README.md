@@ -4,7 +4,7 @@
 Migracje schematu `media` bazy `nexus_video` (Alembic); tabele i indeksy dodaje krok video.03. Tabela wersji Alembic leży w schemacie `media`.
 
 ## Kto korzysta
-Moduł video, potok `nexus-platform`.
+Moduł video, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

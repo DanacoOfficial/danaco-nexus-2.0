@@ -4,7 +4,7 @@
 Proces API modułu video (`video-api`): uruchamia aplikację z `packages/video/api` na porcie z `NEXUS_VIDEO_HTTP_PORT` (domyślnie 9430).
 
 ## Kto korzysta
-Jednostka systemd modułu video, potok `nexus-platform`.
+Jednostka systemd modułu video, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

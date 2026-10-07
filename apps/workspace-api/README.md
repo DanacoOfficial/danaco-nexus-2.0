@@ -4,7 +4,7 @@
 Proces `workspace-api`: API modułu workspace na porcie HTTP i `/metrics` na porcie wewnętrznym.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

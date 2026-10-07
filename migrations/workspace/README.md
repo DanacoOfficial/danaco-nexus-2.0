@@ -4,7 +4,7 @@
 Migracje schematu `workspace` bazy PostgreSQL `nexus_workspace` modułu workspace (Alembic). Każda migracja ma w pierwszym wierszu nagłówek `# phase: expand|contract|data`; faza `expand` zawiera wyłącznie zmiany addytywne.
 
 ## Kto korzysta
-Polecenie `nexus-workspace-migrate` (rola bazy `nexus_workspace_migrator`, tylko jednostka migracji), potok `nexus-platform`, agenci budowy Nexus 2.0.
+Polecenie `nexus-workspace-migrate` (rola bazy `nexus_workspace_migrator`, tylko jednostka migracji), potok wydań `nexus-releases`, agenci budowy Nexus 2.0.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

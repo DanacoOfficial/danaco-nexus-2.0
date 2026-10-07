@@ -1,10 +1,10 @@
 # nexus-ai/deploy/audio
 
 ## Cel
-Szablony wdrożenia procesu `audio-api` (jednostka systemd, konfiguracja, `artifact.json`); dodają je kroki wydania planu audio.
+Szablony wdrożenia procesu `audio-api` (jednostka systemd, konfiguracja, `artifact.json`); dodają je kroki planu audio; wydaje się całą aplikację `nexus-ai` (rozstrzygnięcie 29).
 
 ## Kto korzysta
-Potok `nexus-platform`, właściciel.
+Platforma (`repozytorium/platforma`) i potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

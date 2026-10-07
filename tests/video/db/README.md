@@ -4,7 +4,7 @@
 Testy migracji i schematu `media` oraz `app`: `alembic upgrade head`, `downgrade base`, indeksy, ograniczenia CHECK, klucze obce, RLS i zgodność modeli z migracją. Fixture w `conftest.py` uruchamia tymczasowy klaster PostgreSQL (`initdb`, `pg_ctl` z PATH) na gnieździe uniksowym i zatrzymuje go po testach.
 
 ## Kto korzysta
-Moduł video, potok `nexus-platform`.
+Moduł video, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

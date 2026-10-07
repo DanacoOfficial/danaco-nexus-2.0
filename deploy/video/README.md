@@ -1,10 +1,10 @@
 # nexus-ai/deploy/video
 
 ## Cel
-Szablony wdrożenia procesu `video-api` (jednostka systemd, konfiguracja, `artifact.json`); dodają je kroki wydania planu video.
+Szablony wdrożenia procesu `video-api` (jednostka systemd, konfiguracja, `artifact.json`); dodają je kroki planu video; wydaje się całą aplikację `nexus-ai` (rozstrzygnięcie 29).
 
 ## Kto korzysta
-Potok `nexus-platform`, właściciel.
+Platforma (`repozytorium/platforma`) i potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
