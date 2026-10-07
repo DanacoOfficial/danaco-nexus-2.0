@@ -2,7 +2,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { agentToolsPath, collectStrings, isCustomerText, legalContentPath, productsPath, readJson } from "./shared.mjs";
 
-const LANGUAGETOOL_URL = process.env.LANGUAGETOOL_URL ?? "http://127.0.0.1:8010";
+const LANGUAGETOOL_URL = process.env.LANGUAGETOOL_URL ?? "http://127.0.0.1:13010";
 const CHUNK_CHARS = 12000;
 const exceptions = readJson(join(dirname(fileURLToPath(import.meta.url)), "language-exceptions.json"));
 
