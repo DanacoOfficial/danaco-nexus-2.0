@@ -27,6 +27,7 @@ class SuiteRun:
     output: str = ""
     coverage: float | None = None
     notes: list[str] = field(default_factory=list)
+    failed_tests: list[str] = field(default_factory=list)
 
     @property
     def executed(self) -> int:

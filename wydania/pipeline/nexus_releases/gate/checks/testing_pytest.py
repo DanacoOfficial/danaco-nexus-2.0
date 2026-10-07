@@ -13,6 +13,7 @@ from .test_outcome import SuiteRun, sum_counts, xdist_workers
 
 RESULTS = ("passed", "failed", "skipped", "xfailed", "xpassed", "error", "errors", "deselected")
 COLLECTED = re.compile(r"(\d+)(?:/\d+)? tests? collected")
+FAILED_LINE = re.compile(r"^(?:FAILED|ERROR) (\S+)", re.MULTILINE)
 SUMMARY_COUNTS = re.compile(
     r"\d+ (?:passed|failed|skipped|error|errors|deselected|xfailed|xpassed)"
 )
@@ -50,10 +51,15 @@ def summary(output: str) -> dict[str, int]:
 
 
 def _options(context: Context, python: str) -> list[str]:
-    options = ["-p", "no:cacheprovider", "-q"]
+    options = ["-p", "no:cacheprovider", "-q", "-rfE"]
     if _has_module(context, python, "xdist"):
         options += ["-n", str(xdist_workers()), "--dist", "loadgroup"]
     return options
+
+
+def failed_tests(output: str) -> list[str]:
+    """Identyfikatory niezaliczonych testów z krótkiego podsumowania pytest (-rfE)."""
+    return list(dict.fromkeys(FAILED_LINE.findall(output)))
 
 
 def _coverage(context: Context, file: Path) -> float | None:
@@ -114,6 +120,7 @@ def run_pytest(context: Context) -> SuiteRun:
         code=result.code,
         output=tail(result.output),
         coverage=_coverage(context, report),
+        failed_tests=failed_tests(result.output),
     )
     if not counts:
         suite_run.notes.append(

@@ -35,7 +35,8 @@ def tests(context: Context) -> Outcome:
         passed += suite_run.passed
         notes += suite_run.notes
         if suite_run.failed:
-            notes.append(f"{suite_run.language}: niezaliczone testy: {suite_run.failed}")
+            names = ", ".join(suite_run.failed_tests) or "nazwy niedostępne"
+            notes.append(f"{suite_run.language}: niezaliczone testy: {suite_run.failed}: {names}")
         elif suite_run.code != 0 and not suite_run.notes:
             notes.append(
                 f"{suite_run.language}: testy zakończone kodem {suite_run.code}: {suite_run.output}"
