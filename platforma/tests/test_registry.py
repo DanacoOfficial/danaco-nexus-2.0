@@ -372,7 +372,8 @@ def test_plik_caddy_i_hosty_skladnikow(rejestr):
         else:
             assert caddy["plik"] == f"nexus-{skladnik['id_kodu']}.caddy"
         hosty.update(caddy["hosty"] + caddy.get("hosty_po_dns", []))
-    assert max(hosty.values()) == 1
+    # do czasu domen 2.0 hosty są puste; gdy wrócą, żaden nie może się powtarzać
+    assert max(hosty.values(), default=1) == 1
     for skladnik in rejestr:
         for host in skladnik["caddy"]["hosty"]:
             assert re.fullmatch(r"[a-z0-9.-]+", host)
