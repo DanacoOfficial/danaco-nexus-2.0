@@ -23,10 +23,7 @@ class Cluster:
 
     @property
     def unit(self) -> str:
-        suffix = PODKATALOG_KLASTRA[self.name]
-        if self.name == "produkcja":
-            return "danaco-nexus-postgres"
-        return f"danaco-nexus-2-postgres-{suffix}"
+        return f"danaco-nexus-2-postgres-{PODKATALOG_KLASTRA[self.name]}"
 
     @property
     def socket_dir(self) -> str:
@@ -41,7 +38,7 @@ class Cluster:
 
 
 CLUSTERS = {
-    "produkcja": Cluster("produkcja", 5433, ("produkcja",), "produkcja"),
+    "produkcja": Cluster("produkcja", 5436, ("produkcja",), "produkcja"),
     "przedsionki": Cluster("przedsionki", 5434, ("test", "przedsionek"), "test"),
 }
 

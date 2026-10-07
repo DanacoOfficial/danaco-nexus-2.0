@@ -9,34 +9,34 @@ from services.units import renderuj_katalog
 from services.values import wczytaj_wartosci
 
 KORZEN = Path(__file__).resolve().parents[1]
-WARTOSCI_NS341156 = KORZEN / "apps" / "server" / "values-ns341156.env"
+WARTOSCI_SERWERA = KORZEN / "apps" / "server"
 SZABLONY = KORZEN / "apps" / "services" / "templates"
-SZABLONY_KONFIGURACJI = SZABLONY / "configs"
-WZORCE = Path(__file__).resolve().parent / "reference" / "ns341156"
+# Katalog szablonów jednostek `@NAZWA@` → plik wartości, z którego renderuje je instalator.
+WARTOSCI_JEDNOSTEK = {
+    "ecosystem-units": "values-units-staging.env",
+    "indeks-python": "values-indeks-python.env",
+    "postgres-ci": "values-postgres-ci.env",
+    "postgres-production": "values-postgres-production.env",
+    "postgres-staging": "values-postgres-staging.env",
+    "powiadom": "values-units-staging.env",
+}
+
+
+def wartosci_katalogu(katalog: str) -> dict[str, str]:
+    return wczytaj_wartosci(WARTOSCI_SERWERA / WARTOSCI_JEDNOSTEK[katalog])
 
 
 @cache
-def wartosci_ns341156() -> dict[str, str]:
-    return wczytaj_wartosci(WARTOSCI_NS341156)
-
-
-@cache
-def jednostki_ns341156() -> dict[str, str]:
-    """Wszystkie jednostki wyrenderowane z wartości ns341156, bez nagłówka o pochodzeniu."""
-    return renderuj_katalog(SZABLONY, wartosci_ns341156(), None)
-
-
-def uslugi_ns341156() -> dict[str, str]:
-    """Jednostki `*.service` bez powiadomienia o awarii (jedynej usługi roota)."""
-    return {
-        nazwa: tekst
-        for nazwa, tekst in jednostki_ns341156().items()
-        if nazwa.endswith(".service") and nazwa != "danaco-powiadom@.service"
-    }
+def jednostki_2_0() -> dict[str, str]:
+    """Wszystkie jednostki Nexusa 2.0 wyrenderowane z szablonów i wartości, bez nagłówka."""
+    wynik: dict[str, str] = {}
+    for katalog in WARTOSCI_JEDNOSTEK:
+        wynik |= renderuj_katalog(SZABLONY / katalog, wartosci_katalogu(katalog), None)
+    return wynik
 
 
 def wiersze(nazwa: str) -> list[str]:
-    return jednostki_ns341156()[nazwa].splitlines()
+    return jednostki_2_0()[nazwa].splitlines()
 
 
 def zapis(jednostka: str) -> set[str]:
@@ -47,13 +47,3 @@ def zapis(jednostka: str) -> set[str]:
         if wiersz.startswith("ReadWritePaths=")
         for sciezka in wiersz.removeprefix("ReadWritePaths=").split()
     }
-
-
-def zaleznosci(jednostka: str) -> dict[str, set[str]]:
-    """Jednostki z wierszy After=, Wants= i Requires= (wszystkie wystąpienia)."""
-    wynik: dict[str, set[str]] = {"After": set(), "Wants": set(), "Requires": set()}
-    for wiersz in jednostka.splitlines():
-        klucz, _, wartosc = wiersz.partition("=")
-        if klucz in wynik:
-            wynik[klucz].update(wartosc.split())
-    return wynik

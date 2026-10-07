@@ -8,16 +8,19 @@ from pathlib import Path
 
 import pytest
 
-from paths import WARTOSCI_NS341156, wartosci_ns341156
+from paths import WARTOSCI_SERWERA
 from services.errors import BladSzablonu
 from services.files import czytaj, roznica, zapisz_atomowo
 from services.values import wczytaj_wartosci, wczytaj_wiele
 
 
-def test_powloka_i_renderer_czytaja_te_same_wartosci() -> None:
-    wartosci = wartosci_ns341156()
+@pytest.mark.parametrize(
+    "plik", sorted(WARTOSCI_SERWERA.glob("values-*.env")), ids=lambda p: p.name
+)
+def test_powloka_i_renderer_czytaja_te_same_wartosci(plik: Path) -> None:
+    wartosci = wczytaj_wartosci(plik)
     wypisz = f'for n in {" ".join(wartosci)}; do printf "%s=%s\\n" "$n" "${{!n}}"; done'
-    skrypt = f'set -euo pipefail; set -a; . "{WARTOSCI_NS341156}"; {wypisz}'
+    skrypt = f'set -euo pipefail; set -a; . "{plik}"; {wypisz}'
     wynik = subprocess.run(["bash", "-c", skrypt], capture_output=True, text=True, check=False)
     assert wynik.returncode == 0, wynik.stderr[-300:]
     assert wynik.stdout.splitlines() == [f"{n}={w}" for n, w in wartosci.items()]

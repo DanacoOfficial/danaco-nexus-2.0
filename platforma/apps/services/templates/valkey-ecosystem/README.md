@@ -1,7 +1,7 @@
 # platforma/apps/services/templates/valkey-ecosystem
 
 ## Cel
-Szablon konfiguracji instancji Valkey ekosystemu Nexus 2.0 (`produkcja` i `przedsionki`) z plikiem ACL. Leży osobno od `../configs/` (usługi wspólne serwera ns341156).
+Szablon konfiguracji instancji Valkey ekosystemu Nexus 2.0 (`produkcja` i `przedsionki`) z plikiem ACL.
 
 ## Kto korzysta
 `apps/services/render.py konfiguracja` z plikami wartości `apps/server/values-valkey-production.env` i `apps/server/values-valkey-staging.env`, testy w `tests/`.

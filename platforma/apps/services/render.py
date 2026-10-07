@@ -30,7 +30,7 @@ def _parser() -> argparse.ArgumentParser:
     j = podpolecenia.add_parser("jednostki", help="jednostki systemd (@NAZWA@)")
     j.add_argument("--wartosci", type=Path, required=True, help="plik NAZWA=wartość serwera")
     j.add_argument("--do", dest="cel", type=Path, required=True, help="katalog na gotowe jednostki")
-    j.add_argument("--szablony", type=Path, default=units.SZABLONY, help="katalog *.template")
+    j.add_argument("--szablony", type=Path, required=True, help="katalog *.template")
     j.add_argument("--sprawdz", action="store_true", help="tylko porównanie z katalogiem --do")
     j.add_argument("--bez-naglowka", action="store_true", help="bez komentarza o pochodzeniu")
 

@@ -147,7 +147,7 @@ def test_tabela_nft_odrzuca_porty_uslug_tylko_dla_runnerow(
     tresc = network.renderuj_nft(potok.runnery)
     assert 'meta skuid { "nexus-ci", "nexus-releases", "nexus-build" }' in tresc
     assert "nexus-pipeline" not in tresc.replace("nexus-pipeline-", "")
-    for port in ("5433", "5434", "6335-6346", "8000-8999", "9180", "9200-13999"):
+    for port in ("5433", "5434", "5436", "6335-6346", "8000-8999", "9180", "9200-13999"):
         assert port in tresc
     assert "4873" not in tresc and "4874" not in tresc
     assert "flush ruleset" not in tresc
