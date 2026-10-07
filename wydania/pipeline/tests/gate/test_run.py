@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from pathlib import Path
 
 from nexus_releases.gate import run as module
 from nexus_releases.gate.result import CheckResult, Outcome, Report
-from nexus_releases.gate.run import TIMEOUT_CODE, TOOL_MISSING_CODE, run_command, tool_version
+from nexus_releases.gate.run import (
+    TIMEOUT_CODE,
+    TOOL_MISSING_CODE,
+    in_background,
+    run_command,
+    tool_version,
+)
 
 
 def test_returns_code_and_output(tmp_path: Path) -> None:
@@ -40,6 +47,19 @@ def _alive(pid: int) -> bool:
         return False
     state = Path(f"/proc/{pid}/stat")
     return state.exists() and state.read_text().split()[2] != "Z"
+
+
+def test_background_kills_process_that_left_the_group(tmp_path: Path) -> None:
+    """Jak `pnpm run preview`: rodzic kończy się, a serwer żyje dalej we własnej sesji."""
+    marker = tmp_path / "serwer.pid"
+    script = f"setsid sleep 60 & echo $! > {marker}"
+    with in_background(["sh", "-c", script], tmp_path):
+        deadline = time.monotonic() + 5
+        while not marker.exists() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        pid = int(marker.read_text())
+        assert _alive(pid)
+    assert not _alive(pid)
 
 
 def test_terminate_processes_without_live_groups() -> None:
