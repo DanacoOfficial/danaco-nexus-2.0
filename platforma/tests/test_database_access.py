@@ -27,7 +27,7 @@ def _rule_lines(text: str) -> list[str]:
 
 def test_clusters_have_ports_sockets_and_units_from_architecture() -> None:
     assert (PRODUCTION.port, STAGING.port) == (5433, 5434)
-    assert STAGING.unit == "danaco-nexus-postgres-staging"
+    assert STAGING.unit == "danaco-nexus-2-postgres-staging"
     assert PRODUCTION.unit == "danaco-nexus-postgres"
     assert STAGING.socket() == "/run/danaco-nexus-sockets/staging/.s.PGSQL.5434"
     assert PRODUCTION.socket_group == "danaco-nexus-sockets-production"

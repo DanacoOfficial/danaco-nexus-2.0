@@ -9,12 +9,12 @@ from services.files import czytaj, zapisz_atomowo
 from .registry_layout import PIPELINE_ACCOUNT, PROJECT_ROOT
 
 UNITS_DIR = "systemd/system"
-INTAKE_SERVICE = "danaco-nexus-releases-intake.service"
-CLEANUP_SERVICE = "danaco-nexus-releases-intake-cleanup.service"
+INTAKE_SERVICE = "danaco-nexus-2-releases-intake.service"
+CLEANUP_SERVICE = "danaco-nexus-2-releases-intake-cleanup.service"
 ENABLED_UNITS = (
-    "danaco-nexus-releases-intake.path",
-    "danaco-nexus-releases-intake.timer",
-    "danaco-nexus-releases-intake-cleanup.timer",
+    "danaco-nexus-2-releases-intake.path",
+    "danaco-nexus-2-releases-intake.timer",
+    "danaco-nexus-2-releases-intake-cleanup.timer",
 )
 RELEASES_DIR = PROJECT_ROOT / "materialy" / "potok" / "wydania"
 INBOX = RELEASES_DIR / "incoming"
@@ -50,7 +50,7 @@ def render_intake_service() -> str:
 Description=Przyjęcie artefaktów ze skrzynki rejestru wydań Nexusa
 Documentation=file://{RELEASES_DIR}/incoming/README.md
 RequiresMountsFor={RELEASES_DIR}
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-nexus-2-powiadom@%n.service
 
 [Service]
 Type=oneshot
@@ -89,7 +89,7 @@ def render_cleanup_service() -> str:
 [Unit]
 Description=Sprzątanie przesyłek porzuconych w katalogu work skrzynki rejestru wydań Nexusa
 RequiresMountsFor={RELEASES_DIR} /danaco
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-nexus-2-powiadom@%n.service
 
 [Service]
 Type=oneshot
@@ -119,11 +119,11 @@ WantedBy=timers.target
 
 def units() -> dict[str, str]:
     return {
-        "danaco-nexus-releases-intake.path": render_path(),
+        "danaco-nexus-2-releases-intake.path": render_path(),
         INTAKE_SERVICE: render_intake_service(),
-        "danaco-nexus-releases-intake.timer": render_intake_timer(),
+        "danaco-nexus-2-releases-intake.timer": render_intake_timer(),
         CLEANUP_SERVICE: render_cleanup_service(),
-        "danaco-nexus-releases-intake-cleanup.timer": render_cleanup_timer(),
+        "danaco-nexus-2-releases-intake-cleanup.timer": render_cleanup_timer(),
     }
 
 

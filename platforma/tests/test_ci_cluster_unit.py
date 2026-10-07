@@ -13,16 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / "apps" / "services" / "templates" / "postgres-ci"
 VALUES = wczytaj_wartosci(ROOT / "apps" / "server" / "values-postgres-ci.env")
 UNITS = renderuj_katalog(TEMPLATES, VALUES, None)
-SERVICE = UNITS["danaco-nexus-postgres-ci.service"]
-CLEANUP = UNITS["danaco-nexus-postgres-ci-cleanup.service"]
-TIMER = UNITS["danaco-nexus-postgres-ci-cleanup.timer"]
+SERVICE = UNITS["danaco-nexus-2-postgres-ci.service"]
+CLEANUP = UNITS["danaco-nexus-2-postgres-ci-cleanup.service"]
+TIMER = UNITS["danaco-nexus-2-postgres-ci-cleanup.timer"]
 
 
 def test_templates_render_exactly_three_units() -> None:
     assert sorted(UNITS) == [
-        "danaco-nexus-postgres-ci-cleanup.service",
-        "danaco-nexus-postgres-ci-cleanup.timer",
-        "danaco-nexus-postgres-ci.service",
+        "danaco-nexus-2-postgres-ci-cleanup.service",
+        "danaco-nexus-2-postgres-ci-cleanup.timer",
+        "danaco-nexus-2-postgres-ci.service",
     ]
 
 
@@ -46,7 +46,7 @@ def test_limits_and_hardening_match_shared_services_table() -> None:
     lines = set(SERVICE.splitlines())
     assert {"MemoryHigh=3G", "MemoryMax=4G", "TasksMax=512", "MemorySwapMax=0"} <= lines
     assert {"NoNewPrivileges=true", "ProtectSystem=strict", "ProtectHome=true"} <= lines
-    assert "OnFailure=danaco-powiadom@%n.service" in lines
+    assert "OnFailure=danaco-nexus-2-powiadom@%n.service" in lines
     writable = next(w for w in lines if w.startswith("ReadWritePaths="))
     assert writable == f"ReadWritePaths={ci_cluster.DATA_DIR} {ci_cluster.SOCKET_DIR}"
 
@@ -65,12 +65,12 @@ def test_paths_outside_programs_point_to_project_or_run() -> None:
 
 def test_cleanup_runs_cleanup_sql_as_cluster_account_after_cluster() -> None:
     assert "User=nexus-postgres-ci\n" in CLEANUP
-    assert "Requires=danaco-nexus-postgres-ci.service\n" in CLEANUP
+    assert "Requires=danaco-nexus-2-postgres-ci.service\n" in CLEANUP
     assert f"-f {ci_cluster.CONFIG_DIR}/cleanup.sql" in CLEANUP
     assert "-U nexus-postgres-ci -d postgres" in CLEANUP
 
 
 def test_timer_runs_hourly_and_triggers_cleanup() -> None:
     assert "OnCalendar=hourly\n" in TIMER
-    assert "Unit=danaco-nexus-postgres-ci-cleanup.service\n" in TIMER
+    assert "Unit=danaco-nexus-2-postgres-ci-cleanup.service\n" in TIMER
     assert "WantedBy=timers.target\n" in TIMER

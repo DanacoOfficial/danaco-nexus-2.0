@@ -150,7 +150,7 @@ def test_registry_command_without_execute_prints_plan(
         f"{tmp_path}/materialy/potok/wydania/incoming/ready nexus-pipeline:nexus-intake 2770"
         in output
     )
-    assert "jednostka danaco-nexus-releases-intake.path" in output
+    assert "jednostka danaco-nexus-2-releases-intake.path" in output
     assert "bez --wykonaj nic nie zmieniono" in output
     assert not (tmp_path / "materialy" / "potok" / "wydania").exists()
 

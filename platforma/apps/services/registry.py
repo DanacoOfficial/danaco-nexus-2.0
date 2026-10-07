@@ -17,6 +17,7 @@ LICZBA_SKLADNIKOW = 26
 POCZATEK_BLOKU_PORTOW = 9200
 ROZMIAR_BLOKU_PORTOW = 10
 PULA_PRZEDSIONKOW = range(9460, 9500)
+PLIK_PORTOW_ZAJETYCH = Path(__file__).resolve().parent / "porty-zajete.json"
 KLUCZE_LIMITOW = ("MemoryHigh", "MemoryMax", "TasksMax", "CPUWeight", "MemorySwapMax", "OOMPolicy")
 KLUCZE_PAMIECI = ("MemoryHigh", "MemoryMax", "TasksMax")
 _JEDNOSTKI_PAMIECI = {"K": 1024, "M": 1024**2, "G": 1024**3}
@@ -44,6 +45,15 @@ JEDNOSTKI_ZAJETE = frozenset(
         "danaco-nexus-seo-agregaty",
         "danaco-poczta",
         "danaco-diagnostyka",
+        "danaco-nexus-home",
+        "danaco-nexus-home-przedsionek",
+        "danaco-nexus-valkey-przedsionek",
+        "danaco-nexus-chmura-przedsionek",
+        "danaco-nexus-chmura-cron-przedsionek",
+        "danaco-nexus.target",
+        "nexus-one@",
+        "nexus-one-zagrozenia@",
+        "danaco-powiadom@",
     }
 )
 KONTA_ZAJETE = frozenset(
@@ -125,3 +135,26 @@ def limity_przedsionkow(limity: dict[str, Any]) -> dict[str, Any]:
 
 def porty_produkcji(skladnik: dict[str, Any]) -> dict[str, int]:
     return dict(skladnik["porty"].get("produkcja", {}))
+
+
+def porty_zajete(sciezka: Path = PLIK_PORTOW_ZAJETYCH) -> frozenset[int]:
+    """Porty Nexusa 1.0 i serwera z `porty-zajete.json` (pojedyncze numery i zakresy `od-do`)."""
+    try:
+        wpisy = json.loads(sciezka.read_text(encoding="utf-8"))["porty"]
+    except (json.JSONDecodeError, KeyError) as blad:
+        raise BladSzablonu(f"{sciezka.name}: niepoprawny wykaz portów ({blad})") from blad
+    porty: set[int] = set()
+    for wpis in wpisy:
+        if isinstance(wpis, int):
+            porty.add(wpis)
+            continue
+        od, do = (int(czesc) for czesc in str(wpis).split("-"))
+        porty.update(range(od, do + 1))
+    return frozenset(porty)
+
+
+def wszystkie_porty(skladnik: dict[str, Any]) -> Iterator[int]:
+    """Każdy numer portu składnika: środowiska i porty lokalne."""
+    for porty in skladnik["porty"].values():
+        if isinstance(porty, dict):
+            yield from porty.values()

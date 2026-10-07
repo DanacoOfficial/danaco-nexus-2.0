@@ -130,11 +130,11 @@ def find_component(registry: list[dict[str, Any]], code_id: str) -> dict[str, An
 
 
 def target_name(env: Environment, code_id: str) -> str:
-    return f"danaco-nexus-{code_id}{env.unit_suffix}.target"
+    return f"danaco-nexus-2-{code_id}{env.unit_suffix}.target"
 
 
 def migrations_unit_name(env: Environment, code_id: str) -> str:
-    return f"danaco-nexus-{code_id}-migrations{env.unit_suffix}.service"
+    return f"danaco-nexus-2-{code_id}-migrations{env.unit_suffix}.service"
 
 
 def _registry_entries() -> dict[str, dict[str, Any]]:

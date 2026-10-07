@@ -26,7 +26,7 @@ LAUNCHER = Path("/usr/local/bin/nexus-releases")
 SEAL_OVERLAY = Path("/usr/local/sbin/danaco-nexus-releases-seal")
 SEAL_SOURCE = Path(__file__).with_name("seal.py")
 SEAL_SHEBANG = "#!/usr/bin/python3 -I\n"
-PUBLIC_KEY_SOURCE = Path("/etc/danaco/nexus-home/pipeline/release-signing.pub")
+PUBLIC_KEY_SOURCE = Path("/etc/danaco/nexus-2/pipeline/release-signing.pub")
 PUBLIC_KEY_TARGET = (
     PROJECT_ROOT / "materialy" / "potok" / "wydania" / "keys" / "release-signing.pub"
 )

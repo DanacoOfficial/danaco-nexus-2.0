@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus 2.0 — Valkey, instancja staging (gniazdo @SOCKET_DIR@/valkey.sock)
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-nexus-2-powiadom@%n.service
 After=network.target
 RequiresMountsFor=@MOUNT_ROOT@ @VALKEY_PROGRAM_DIR@
 

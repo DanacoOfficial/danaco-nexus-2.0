@@ -10,8 +10,8 @@ Szablony jednostek systemd instancji `staging` usług wspólnych ekosystemu Nexu
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E14` | tak |
-| `danaco-nexus-qdrant-staging.service.template` | Qdrant staging na 127.0.0.1:6345, klucz administratora przez `LoadCredential`, limity 1G/2G/512 | krok `platforma.E14` | tak |
-| `danaco-nexus-valkey-staging.service.template` | Valkey staging z plikiem ACL z kroku `platforma.E13`, limity 384M/512M/64 | krok `platforma.E14` | tak |
+| `danaco-nexus-2-qdrant-staging.service.template` | Qdrant staging na 127.0.0.1:6345, klucz administratora przez `LoadCredential`, limity 1G/2G/512 | krok `platforma.E14` | tak |
+| `danaco-nexus-2-valkey-staging.service.template` | Valkey staging z plikiem ACL z kroku `platforma.E13`, limity 384M/512M/64 | krok `platforma.E14` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.
