@@ -162,7 +162,7 @@
       {"nazwa": "danaco-nexus-2-mail-stalwart-logi", "rola": "stalwart-logi", "rodzaj": "jednorazowa", "zegar": true, "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "256M", "MemoryMax": "512M", "TasksMax": 128, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"},
       {"nazwa": "danaco-nexus-2-mail-migracje", "rola": "migracje", "rodzaj": "jednorazowa", "srodowiska": ["produkcja", "test", "przedsionek"], "limity": {"MemoryHigh": "512M", "MemoryMax": "1G", "TasksMax": 256, "CPUWeight": 50, "MemorySwapMax": "0", "OOMPolicy": "continue"}, "on_failure": "danaco-powiadom@%n.service"}
     ],
-    "caddy": {"plik": "nexus-mail.caddy", "hosty": [], "fragmenty_hostow_wspolnych": [], "hosty_po_dns": ["mta-sts.nexus.mail.pl", "autoconfig.nexus.mail.pl"]},
+    "caddy": {"plik": "nexus-mail.caddy", "hosty": [], "fragmenty_hostow_wspolnych": [], "hosty_po_dns": []},
     "sekrety": ["valkey-haslo", "klucz-uslugi.pem"],
     "katalogi_trwale": ["dane"]
   },
