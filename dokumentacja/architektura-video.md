@@ -1,5 +1,7 @@
 # Architektura — Nexus Video (`video`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `architektura-video.md` (para: `plan-wykonawczy-video.md`) |
@@ -341,7 +343,7 @@ Spot i intro dźwiękowe są projektami `kind='audio'` na tej samej osi czasu (�
 ## 9. Migracja kodu
 
 
-| Ścieżka źródłowa (`/danaco-projects/danaco-nexus-1.0/nexus/kod`) | Miejsce docelowe | Rodzaj |
+| Ścieżka źródłowa (względem kodu Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `frontend/src/modules/studio/Montaz.tsx` (`MontazPanel`, `RUCHY`, `KADRY`, `NASTROJE`, `PRZEJSCIA`, `MONTAZ_ACCEPT`) | `nexus-video/apps/web/src/montaz/` | przenieść; `montazPrompt` zastąpić zapisem osi czasu przez API |
 | `frontend/src/modules/studio/index.tsx` (część „Nagranie” dla wideo: `trim`, `convert`, `compress`) | `nexus-video/apps/web/src/operacje/` | wydzielić |

@@ -1,5 +1,7 @@
 # Architektura — tożsamość (`tozsamosc`, repozytorium `nexus-identity`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `architektura-tozsamosc.md` (para: `plan-wykonawczy-tozsamosc.md`) |
@@ -75,7 +77,7 @@ Składnik nie wywołuje modeli AI (zasada „Free bez AI”, `architektura-nexus
 
 | Cecha | Nexus AI (produkcja) | `nexus-mail-accounts` (Nexus Mail) | `nexus-account` (Nexus One) |
 |---|---|---|---|
-| Ścieżka | `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/{oidc,api/auth.py,api/oidc.py,portal/konta.py}` | `nexus-mail-accounts/src` (stan z 03.10.2026; repozytorium usunięty później w Nexusie 1.0) | `nexus-one-1/nexus-account/service/src` (linia 1, usunięta 06.10.2026) |
+| Ścieżka | kod Nexusa AI 1.0 (`zrodla-z-nexus-1-0.md`): `backend/nexus/{oidc,api/auth.py,api/oidc.py,portal/konta.py}` | `nexus-mail-accounts/src` (stan z 03.10.2026; repozytorium usunięty później w Nexusie 1.0) | `nexus-one-1/nexus-account/service/src` (linia 1, usunięta 06.10.2026) |
 | Stos | Python, FastAPI, SQLAlchemy, PostgreSQL 5433 (`nexus`), Valkey | NestJS + `oidc-provider` (`src/oidc/provider.factory.ts`), Kysely, PostgreSQL, Valkey | NestJS 12 (Fastify), Drizzle, PostgreSQL, Redis |
 | Stan wdrożenia | produkcja `danaco-nexus.pl` (commit `1166b63a`), dostawca OIDC działa dla Nexus One (`docs/architektura/NEXUS-ONE-OIDC.md`); na produkcji 2 konta portalu, 0 wierszy w tabelach `oidc_*` (inwentarz „migracja z Nexusa 1.0” (poza planem 2.0) rozdz. 2.3.1) | wyłącznie stos deweloperski Nexus Mail, `127.0.0.1:13001` (README) | jako dostawca kont **niewdrożony** (ADR-0042: konta prowadzi Nexus); na produkcji działa tylko **tryb serwera Sync** (`src/nexus-sync/*`, `sync-main.ts`) weryfikujący tokeny Nexusa przez JWKS |
 | Wystawca | `wystawca(settings)` = `NEXUS_OIDC_WYSTAWCA` albo `NEXUS_PUBLIC_URL` (`oidc/tokeny.py:37-39`), produkcja `https://danaco-nexus.pl` | `${PUBLIC_URL}/oidc`; ADR-0008: `https://accounts.danaco-nexus.pl` | własny (`tokens/jwks.controller.ts`, `/.well-known/nexus-configuration`) |

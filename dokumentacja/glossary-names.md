@@ -1,6 +1,8 @@
 # Słownik nazw w kodzie (rozstrzygnięcie wiążące 26)
 
-Data: 2026-10-05. Podstawa: `architektura-nexus.md` rozdz. 0.4, rozstrzygnięcia 23–26, zał. A.12 i A.13; standard katalogów właściciela z 03.10.2026. Liczba pozycji: 753.
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
+Data: 2026-10-05. Podstawa: `architektura-nexus.md` rozdz. 0.4, rozstrzygnięcia 23–26, zał. A.12 i A.13; standard katalogów właściciela z 03.10.2026. Liczba pozycji: 678.
 
 Zasady stosowania:
 
@@ -28,12 +30,10 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `--pelna` | `--full` | flaga CLI | `bramka --pelna` — `architektura-platforma.md` |
 | `--pilne` | `--urgent` | flaga CLI | `--pilne` — `architektura-platforma.md` |
 | `--podglad` | `--preview` | flaga CLI | `--podglad` — `architektura-platforma.md` |
-| `--potwierdz` | `--confirm` | flaga CLI | `--potwierdz <skrót>` — `solutions/10-r10.md` |
 | `--profil` | `--profile` | flaga CLI | `nexus-wydania bramka --profil premium` — `plan-wykonawczy-agent-nexus.md` |
 | `--raport` | `--report` | flaga CLI | `--raport` — `architektura-agent-nexus.md` |
 | `--rejestr` | `--registry` | flaga CLI | `nexus-events acl --rejestr` — `architektura-chat.md` |
 | `--skladnik` | `--component` | flaga CLI | `doctor --skladnik` — `architektura-platforma.md` |
-| `--sprawdz-warunki` | `--check-conditions` | flaga CLI | `nexus-migracje okno <O> --sprawdz-warunki` — `solutions/10-r10.md` |
 | `--srodowisko` | `--environment` | flaga CLI | `uslugi przelacz --srodowisko przedsionek` — `architektura-platforma.md` |
 | `--teraz` | `--now` | flaga CLI | `--teraz` — `architektura-platforma.md` |
 | `--warstwa` | `--layer` | flaga CLI | `nexus-contract check-extensions --warstwa zaleznosci` — `solutions/04-r04.md` |
@@ -158,7 +158,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `srodowiska/` | `environments/` | katalog środowiska | `aplikacja/srodowiska/<srod>/<id>/biezaca` — `solutions/11-r11.md` |
 | `strona-produkcja` | `site-production` | katalog środowiska | `strona-produkcja/` — `architektura-witryna.md` |
 | `strona-przedsionek` | `site-staging` | katalog środowiska | `strona-przedsionek/` — `architektura-witryna.md` |
-| `uzytkownicy/` | `user-data/` | katalog środowiska | `uzytkownicy/pliki` — `solutions/10-r10.md` |
 | `wspolne/` | `shared/` | katalog środowiska | `wspolne/<produkcja\\|przedsionki>/valkey/users.acl` — `architektura-platforma.md` |
 | `zewnetrzni/` | `external-providers/` | katalog środowiska | `<srod>/identity/sekrety/zewnetrzni/*` — `plan-wykonawczy-tozsamosc.md` |
 | `awatary/` | `avatars/` | katalog w repozytorium | `<środowisko>/home/dane/awatary/` — `architektura-home.md` |
@@ -514,9 +513,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `zimny-start.md` | `cold-start.md` | plik | `zimny-start.md` — `solutions/15-r15.md` |
 | `zrzuty.mjs` | `screenshots.mjs` | plik | `narzedzia/porownanie/zrzuty.mjs` — `architektura-witryna.md` |
 | `zz-nexus-hosty-wspolne.caddy` | `zz-nexus-shared-hosts.caddy` | plik | `zz-nexus-hosty-wspolne.caddy` — `architektura-platforma.md` |
-| `okno` | `window` | podpolecenie nexus-migrations | `nexus-migracje okno <O> --sprawdz-warunki` — `solutions/10-r10.md` |
-| `przekierowania sprawdz` | `redirects check` | podpolecenie nexus-migrations | `nexus-migracje przekierowania sprawdz` — `architektura-witryna.md` |
-| `uzgodnij` | `reconcile` | podpolecenie nexus-migrations | `nexus-migracje uzgodnij` — `plan-wykonawczy-nexus.md` |
 | `caddy renderuj` | `caddy render` | podpolecenie nexus-platform | `nexus-platform caddy renderuj` — `architektura-platforma.md` |
 | `caddy wdroz` | `caddy deploy` | podpolecenie nexus-platform | `nexus-platform caddy wdroz --srodowisko <srod>` — `architektura-platforma.md` |
 | `podglad haslo` | `preview password` | podpolecenie nexus-platform | `nexus-platform podglad haslo` — `architektura-platforma.md` |
@@ -667,8 +663,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `lektor-omnivoice` | `voiceover-omnivoice` | środowisko Pythona | `lektor-omnivoice` — `architektura-agent-nexus.md` |
 | `python-lektor-*` | `python-voiceover-*` | środowisko Pythona | `python-lektor-*` — `architektura-agent-nexus.md` |
 | `python-mowa` | `python-speech` | środowisko Pythona | `python-mowa` — `architektura-agent-nexus.md` |
-| `przebiegi` | `runs` | tabela | `przebiegi` — `solutions/10-r10.md` |
-| `punkty_cofniecia` | `restore_points` | tabela | `punkty_cofniecia` — `solutions/10-r10.md` |
 | `blad` | `error` | wartość wyliczeniowa | `blad` — `architektura-mail.md` |
 | `ciezka` | `heavy` | wartość wyliczeniowa | `/health/ready?rodzaj=ciezka` — `solutions/04-r04.md` |
 | `cofniecie` | `rollback` | wartość wyliczeniowa | `cofniecie` — `architektura-platforma.md` |

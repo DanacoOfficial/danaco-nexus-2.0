@@ -1,5 +1,7 @@
 # Architektura — Nexus Calendar (`calendar`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `architektura-calendar.md` (para: `plan-wykonawczy-calendar.md`) |
@@ -65,7 +67,7 @@ Miejsce w ekosystemie: korzysta z Nexus Mail (Stalwart, `jmap-client`), tożsamo
 
 ## 2. Stan wyjściowy (inwentarz, ścieżki sprawdzone 2026-10-03)
 
-### 2.1 Nexus Mail F8 (`/danaco-projects/danaco-nexus-1.0/nexus-mail/kod`)
+### 2.1 Nexus Mail F8 (kod Nexus Mail 1.0, `zrodla-z-nexus-1-0.md`)
 
 | Element | Ścieżka | Fakty |
 |---|---|---|
@@ -83,7 +85,7 @@ Miejsce w ekosystemie: korzysta z Nexus Mail (Stalwart, `jmap-client`), tożsamo
 | Plan Stalwarta | `nexus-mail-server/packages/stalwart-plan/src/plan.ts`; `packages/stalwart-client/src/client.ts` `SUSPENDED_PERMISSIONS` (`calendarAlarmsSend`, `calendarSchedulingSend`) | plan nie konfiguruje planowania kalendarza (wartości domyślne Stalwarta: `autoAddInvitations` = false, wymóg DMARC); webhook Stalwarta przesyła wyłącznie zdarzenia kolejki, dostarczenia i SMTP (`WEBHOOK_EVENTS`) |
 | DNS | `nexus-mail-server/packages/dns-zone/src/records.ts` | rekordy SRV `_caldavs._tcp`, `_carddavs._tcp` i TXT `path=/.well-known/caldav` |
 
-### 2.2 Nexus AI (`/danaco-projects/danaco-nexus-1.0/nexus/kod`)
+### 2.2 Nexus AI (kod Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`)
 
 | Element | Ścieżka | Fakty |
 |---|---|---|

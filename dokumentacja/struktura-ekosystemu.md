@@ -1,5 +1,7 @@
 # Struktura ekosystemu Nexus 2.0 — perspektywa użytkownika i oferty
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `struktura-ekosystemu.md` — struktura ekosystemu z perspektywy użytkownika i oferty |
@@ -200,7 +202,7 @@ Niezmiennik wiążący: `nexus_plan=premium ⇒ nexus_active=true`; okresu prób
 |---|---|
 | aplikacje Free i ich dane | bez zmian |
 | działania w punktach rozszerzeń | wracają do stanu Free (`hidden` albo zaślepka) przy najbliższym odświeżeniu kontekstu powłoki |
-| rozmowy, pamięć, projekty Premium | zamrożone, tylko odczyt i eksport; usunięcie po 90 dniach z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md` rozdz. 9.4); konta Free przeniesione z Nexus AI z rozmowami i wiedzą — 180 dni od O3 (rozdz. 14 poz. N9) |
+| rozmowy, pamięć, projekty Premium | zamrożone, tylko odczyt i eksport; usunięcie po 90 dniach z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md` rozdz. 9.4) |
 | miejsce ponad limit planu (w Free każdy plik po zmianie planu) | stan „nad limitem” z banerem propozycji wyższego planu: odczyt, pobieranie i usuwanie działają, nowe pliki zablokowane; bez automatycznego usuwania |
 | prawa nabyte obecnych klientów (przestrzeń, skrzynki z dzisiejszych planów) | zachowane, dopóki trwa subskrypcja; pokazywane w Wallet jako „Warunki Twojej dotychczasowej subskrypcji” |
 
@@ -212,7 +214,7 @@ Adresy w wariancie poddomen (rekomendacja; decyzja właściciela — rozdz. 12).
 |---|---|---|---|---|---|---|---|---|
 | 0 | `home` | Nexus Home | fundament | Tożsamość | `nexus-home/kod/panel-konta` | `home.danaco-nexus.pl` | 9200–9209 | 1 (`home.dashboard.agent`) |
 | 7 | `mail` | Nexus Mail | Free | Komunikacja | `nexus-mail` | `mail.danaco-nexus.pl` | 9270–9279 | 5 |
-| 8 | `one` | Nexus One | Free | Internet | `nexus-one` | `one.danaco-nexus.pl` (strona i API; Sync pod `api.danaco-nexus.pl/nexus-one/*` do migracji klientów) | 9280–9289 | 8 |
+| 8 | `one` | Nexus One | Free | Internet | `nexus-one` | `one.danaco-nexus.pl` (strona, API i Sync) | 9280–9289 | 8 |
 | 9 | `cloud` | Nexus Cloud | Free | Dane | `nexus-cloud` | `cloud.danaco-nexus.pl` (istnieje) | 9290–9299 | 6 |
 | 10 | `photos` | Nexus Photos | Free | Zdjęcia | `nexus-photos` | `photos.danaco-nexus.pl` | 9300–9309 | 5 |
 | 11 | `calendar` | Nexus Calendar | Free | Organizacja | `nexus-calendar` | `calendar.danaco-nexus.pl` | 9310–9319 | 7 |
@@ -498,7 +500,7 @@ Termin decyzji: najpóźniej dzień 30 harmonogramu (`plan-wykonawczy-nexus.md` 
 | `mail.danaco-nexus.pl` | webmail i `/api/mail/v1/*`; ten sam host podaje JMAP (`/.well-known/jmap`), DAV Stalwarta i certyfikat portów 25/465/587/993 |
 | `/.well-known/caldav`, `/.well-known/carddav` + rekordy SRV `_caldavs._tcp`, `_carddavs._tcp` | autokonfiguracja Calendar i Contacts w telefonach |
 | `mta-sts.`, `autoconfig.` | po rekordach DNS strefy `nexus.mail.pl` (`mail.11`) |
-| `api.danaco-nexus.pl/nexus-one/*` | Sync i aktualizacje Nexus One do migracji klientów (proxy, bez przekierowań) |
+| `one.danaco-nexus.pl/nexus-one/*` | Sync i aktualizacje Nexus One (proxy, bez przekierowań) |
 | `chat.danaco-nexus.pl/api/chat/v1/ws` | WebSocket Nexus Chat |
 | `{search}/?q=` | adres wyszukiwarki dla ekranu wyboru w Nexus One |
 | `danaco-nexus.pl/pomoc/<aplikacja>/<adres>` | centrum pomocy |
@@ -527,12 +529,12 @@ Witryna nie ma stron `/zaloguj` ani `/rejestracja`; ścieżki `/home`, `/<id>` 1
 
 | Dziś | Co to jest | Dokąd przechodzi w Nexus 2.0 |
 |---|---|---|
-| Nexus AI (`/danaco-projects/danaco-nexus-1.0/nexus/kod`, aplikacja `danaco-nexus.pl`) | produkt AI z portalem, kontem, płatnościami, chmurą i pocztą | rozpad na składniki: konto i portal → `nexus-home`, `nexus-identity`; płatności i lejek → `nexus-billing`; wydania i serwer → `nexus-platform`; landing i portal treści → `nexus-website`; marka → `nexus-design`; moduł cloud i Nextcloud → `nexus-cloud`; moduł poczty i Stalwart produkcji → `nexus-mail`; moduł kalendarza → `nexus-calendar`; agent, kolejka, narzędzia, MCP → `nexus-agent`; czat, głos, OCR, tłumacz, research → `nexus-ai`; wiedza → `nexus-memory`; grupy i kod → `nexus-workspace`; strony → `nexus-builder`; obrazy i studio → `nexus-studio`, `nexus-video`, `nexus-audio`; agenci → `nexus-agents` |
-| Nexus Mail (`/danaco-projects/danaco-nexus-1.0/nexus-mail/kod`, 6 repozytoriów) | poczta z JMAP, kalendarzami, kontaktami, notatkami | `nexus-mail` (webmail, Stalwart, `control-plane`); kalendarze, zadania, notatki → `nexus-calendar`; kontakty → `nexus-contacts`; `nexus-mail-accounts` wygaszony (jedno OIDC); `nexus-mail-copilot` wygaszony (Agent Nexus); `nexus-mail-admin` → panel operatora `nexus-platform`; `nexus-mail-infra` → wzorzec monitoringu w `nexus-platform` |
-| Nexus One 1 i 2 (linia 1 przejęta 06.10.2026 do `/danaco-projects/danaco-nexus-2.0/nexus-one/kod`; linia 2 `/danaco-projects/danaco-nexus-1.0/nexus-one/kod`) | przeglądarka Chromium z kontem i Sync | `nexus-one` (linia 1 wiążąca); `nexus-account` (serwer Sync) zostaje w `nexus-one` z tokenami Nexus Home; `nexus-cloud` (S3) zastąpiony przez Nexus Cloud; `nexus-copilot` → Agent Nexus; `nexus-design-system` → `nexus-design`; serwer aktualizacji → `nexus-one`; `dist/` i budowa Windows z linii 2 → pakowanie `nexus-one` |
+| Nexus AI (kod Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`; aplikacja `danaco-nexus.pl`) | produkt AI z portalem, kontem, płatnościami, chmurą i pocztą | rozpad na składniki: konto i portal → `nexus-home`, `nexus-identity`; płatności i lejek → `nexus-billing`; wydania i serwer → `nexus-platform`; landing i portal treści → `nexus-website`; marka → `nexus-design`; moduł cloud i Nextcloud → `nexus-cloud`; moduł poczty i Stalwart produkcji → `nexus-mail`; moduł kalendarza → `nexus-calendar`; agent, kolejka, narzędzia, MCP → `nexus-agent`; czat, głos, OCR, tłumacz, research → `nexus-ai`; wiedza → `nexus-memory`; grupy i kod → `nexus-workspace`; strony → `nexus-builder`; obrazy i studio → `nexus-studio`, `nexus-video`, `nexus-audio`; agenci → `nexus-agents` |
+| Nexus Mail (kod Nexus Mail 1.0, `zrodla-z-nexus-1-0.md`, 6 repozytoriów) | poczta z JMAP, kalendarzami, kontaktami, notatkami | `nexus-mail` (webmail, Stalwart, `control-plane`); kalendarze, zadania, notatki → `nexus-calendar`; kontakty → `nexus-contacts`; `nexus-mail-accounts` wygaszony (jedno OIDC); `nexus-mail-copilot` wygaszony (Agent Nexus); `nexus-mail-admin` → panel operatora `nexus-platform`; `nexus-mail-infra` → wzorzec monitoringu w `nexus-platform` |
+| Nexus One 1 i 2 (linia 1 przejęta 06.10.2026 do `/danaco-projects/danaco-nexus-2.0/nexus-one/kod`; linia 2 w kodzie Nexus One linii 2, `zrodla-z-nexus-1-0.md`) | przeglądarka Chromium z kontem i Sync | `nexus-one` (linia 1 wiążąca); `nexus-account` (serwer Sync) zostaje w `nexus-one` z tokenami Nexus Home; `nexus-cloud` (S3) zastąpiony przez Nexus Cloud; `nexus-copilot` → Agent Nexus; `nexus-design-system` → `nexus-design`; serwer aktualizacji → `nexus-one`; `dist/` i budowa Windows z linii 2 → pakowanie `nexus-one` |
 | chmura (Nextcloud w Nexus AI) | pliki klientów, SSO `forward_auth` | Nexus Cloud na tej samej instancji (adopcja na miejscu), logowanie OIDC zamiast `forward_auth` |
 | witryna `danaco-nexus-pl` (Astro) | strona rodziny produktów | `nexus-website`: strona ekosystemu; przełączenie publiczne dopiero po porównaniu treści 1:1 i akceptacji właściciela |
-| aplikacja działająca (`/danaco-projects/danaco-nexus-1.0/nexus`) | wydania, produkcja, przedsionek | wzorzec układu wydań w `nexus-platform`; środowiska `aplikacja/srodowiska/<srod>/<id>/biezaca` |
+| aplikacja działająca 1.0 (`zrodla-z-nexus-1-0.md`) | wydania, produkcja, przedsionek | wzorzec układu wydań w `nexus-platform`; środowiska `aplikacja/srodowiska/<srod>/<id>/biezaca` |
 | klienci natywni | Android (Capacitor), Nexus Desktop (Electron), rozszerzenie, Nexus Mail Tauri i Expo | jedna aplikacja „Nexus” (Capacitor mobile, Tauri desktop) z modułami; rozszerzenie przeglądarki → Nexus AI (Premium); Electron i Expo wygaszone |
 
 ### 13.2 Trzy systemy wspólne → jeden
@@ -587,7 +589,7 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 | N6 | „ostatnio używane” adresy | `POST /api/contacts/v1/suggestions/usage` z BFF webmaila | `architektura-contacts.md` K5, `architektura-mail.md` D13 |
 | N7 | usuwanie konta w `calendar`, `contacts`, `wallet` | konsument `identity.account.deleted` + `receipts/{skladnik}` (rozstrzygnięcie 4) | pliki tych składników |
 | N8 | metadane Stripe | `nexus_sub` | `architektura-platnosci.md`, pliki aplikacji |
-| N9 | okres przechowania danych Premium po utracie planu | 90 dni z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md` rozdz. 9.4); konta Free przeniesione z Nexus AI z rozmowami i wiedzą — 180 dni od O3 (W8) | decyzja D9 (rozdz. 16) potwierdza obie wartości |
+| N9 | okres przechowania danych Premium po utracie planu | 90 dni z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md` rozdz. 9.4) | decyzja D9 (rozdz. 16) potwierdza tę wartość |
 | N10 | wersje plików w Free | do decyzji właściciela (O-10), rekomendacja: tak | rozdz. 16, D6 |
 | N11 | ekran przestrzeni | sekcja „Przestrzeń i urządzenia” panelu Nexus Home ze skrótem do `{home}/billing` (`architektura-home.md` rozdz. 2.7) | `architektura-home.md` |
 | N12 | identyfikatory punktów | wiążąca jest deklaracja aplikacji (`extensions/premium.json`); usługi Premium rejestrują `extension_id` = identyfikator działania | `architektura-nexus.md` zał. A.8 |
@@ -636,7 +638,7 @@ Pełna lista: `plan-wykonawczy-nexus.md` rozdz. 11 i `architektura-nexus.md` roz
 | D6 | wersje plików w Free (O-10) | tak / nie | tak — Premium odblokowuje Agenta, nie funkcje magazynu | `cloud.10` | D14 |
 | D7 | domena hostingu stron Builder | osobna domena rejestrowalna | zakup przed `builder.08` | publikacja stron klientów | D21 |
 | D8 | historia Nexus One i przepustki Wallet w Search (O-04, O-05) | lokalnie / indeks serwerowy za zgodą | lokalnie i poza indeksem w etapie 1 | `one.29`, `wallet.13` | D36 |
-| D9 | okres przechowania danych Premium po utracie planu (N9) | 90 / 180 dni | 90 dni dla nowych utrat Premium, 180 dni jednorazowo dla kont objętych migracją | regulamin, komunikaty | D24 |
+| D9 | okres przechowania danych Premium po utracie planu (N9) | 90 dni | 90 dni dla utraty Premium | regulamin, komunikaty | D24 |
 | D10 | płatność Premium w aplikacjach sklepowych | zakup w aplikacji / wyłącznie witryna i Nexus Home | wyłącznie witryna i Nexus Home | publikacja w sklepach | D28 |
 | D11 | wyszukiwanie w sieci bez AI (O-07) | płatne API / SearXNG / tylko przekierowanie | płatne API z limitem dziennym i budżetem z wyłącznikiem | `search.12` | D19 |
 | D12 | rozmowy szyfrowane w Chat (O-11) | bez E2E / opcjonalne 1:1 (ok. 30 osd) | bez E2E w pierwszym wydaniu, z jawnym komunikatem | nakład Chat | D33 |

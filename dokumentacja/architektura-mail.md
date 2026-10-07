@@ -1,5 +1,7 @@
 # Architektura — Nexus Mail (`mail`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `architektura-mail.md` (para: `plan-wykonawczy-mail.md`) |
@@ -60,7 +62,7 @@ Co dostaje użytkownik Free:
 |---|---|
 | Adres `@nexus.mail.pl` zakładany samoobsługowo, sprawdzanie dostępności na żywo, reguły adresów (RFC 5321, nazwy zarezerwowane, homoglify) | `nexus-mail-server/apps/control-plane/src/mailboxes/address-policy.ts`, `nexus-ai/backend/nexus/skrzynki/adresy.py` (propozycje bez polskich znaków) |
 | Konto danych w Stalwarcie dla kalendarzy, zadań, notatek i kontaktów od założenia konta Nexus Home, bez obowiązku zakładania adresu | nowe (D21); mechanizm zakładania kont `stalwart-client/src/client.ts` (`createUser`), konto przed pierwszym logowaniem OIDC (`tests/integration/oidc-directory.test.ts`) |
-| Webmail: lista wirtualna, wątki, wyszukiwanie z operatorami, bezpieczny czytnik HTML z proxy obrazów, redaktor z cofnięciem wysyłki i wysyłką planowaną, załączniki, podpisy, odpowiedź automatyczna, reguły Sieve, skróty klawiszowe, praca offline (IndexedDB) | `nexus-mail/apps/web`, `packages/domain`, `packages/sync` (F7, ADR-0020, ADR-0021, ADR-0003, ADR-0004 w `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod/docs/adr`) |
+| Webmail: lista wirtualna, wątki, wyszukiwanie z operatorami, bezpieczny czytnik HTML z proxy obrazów, redaktor z cofnięciem wysyłki i wysyłką planowaną, załączniki, podpisy, odpowiedź automatyczna, reguły Sieve, skróty klawiszowe, praca offline (IndexedDB) | `nexus-mail/apps/web`, `packages/domain`, `packages/sync` (F7, ADR-0020, ADR-0021, ADR-0003, ADR-0004 w `docs/adr` kodu Nexus Mail 1.0, `zrodla-z-nexus-1-0.md`) |
 | Odświeżanie na żywo (JMAP push SSE) | `packages/jmap-client/src/push.ts` (F10, opóźnienie 0,3–0,45 s) |
 | Podpowiedzi adresatów z książki adresowej i ostatnio używanych | `nexus-contacts` (`architektura-contacts.md`) przez `suggest-client`, `GET /api/contacts/v1/suggestions` i `POST /api/contacts/v1/suggestions/usage` (`architektura-contacts.md` K5); dziś `apps/web/src/components/mail-app.tsx` `suggestAddresses` (wiersz 86) na `ContactsApi.search` |
 | Powiadomienia o nowej poczcie w tle | `notifier` (`architektura-chat.md`) zasilany zdarzeniem `mail.message.received`, wycofanie po `mail.message.updated` z `seen = true` |
@@ -385,7 +387,7 @@ Kwota konta jest ustawiana w Stalwarcie (`stalwart-client` `setQuota`) i odbijan
 
 ## 7. Tabela przejścia kodu
 
-Wszystkie ścieżki źródłowe sprawdzone 2026-10-03 (istnienie pliku lub katalogu). Przedrostek `nexus-mail/…` = `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod/aplikacja/…` (dokumenty `docs/…` = `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod/docs/…`), `nexus-ai/…` = `/danaco-projects/danaco-nexus-1.0/nexus/kod/…`.
+Wszystkie ścieżki źródłowe sprawdzone 2026-10-03 (istnienie pliku lub katalogu). Przedrostek `nexus-mail/…` = katalog `aplikacja/…` kodu Nexus Mail 1.0 (dokumenty `docs/…` = katalog `docs/…` tego kodu), `nexus-ai/…` = kod Nexusa AI 1.0 (ścieżki: `zrodla-z-nexus-1-0.md`).
 
 ### 7.1 Co przechodzi
 
@@ -397,7 +399,7 @@ Wszystkie ścieżki źródłowe sprawdzone 2026-10-03 (istnienie pliku lub katal
 | `nexus-mail/nexus-mail/packages/sync` | `packages/sync` → `@nexus/sync` | `MailBackend` (`engine.ts` wiersz 18) uogólniony do `JmapTypeBackend<T>`; IndexedDB z przestrzenią na typ; `onConflict` |
 | `nexus-mail/nexus-mail/packages/domain` | `packages/domain` | bez zmian (wewnętrzny) |
 | `nexus-mail/nexus-mail/apps/desktop`, `apps/mobile` | `apps/desktop`, `apps/mobile` | zamrożone do r09; `clientId` `nexus-mail-desktop`, `nexus-mail-mobile` i wystawca Nexus Home |
-| `nexus-mail/nexus-mail/tests/e2e` (15 plików `*.spec.ts`), `tests/integration`, `tests/perf` | `tests/e2e`, `tests/integration`, `tests/perf` | usunięte: `assistant.spec.ts`, `admin.spec.ts`, `account-center.spec.ts` (zastąpiony scenariuszem zakładania w webmailu); `calendar`, `notes`, `invitations` przechodzą do `architektura-calendar.md` po przejęciu paneli; `contacts.spec.ts` zostaje ze scenariuszem „suggests a recipient” na nowym API; lista scenariuszy w `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod/docs/testy-e2e.md` przenoszona do `tests/e2e/README.md` |
+| `nexus-mail/nexus-mail/tests/e2e` (15 plików `*.spec.ts`), `tests/integration`, `tests/perf` | `tests/e2e`, `tests/integration`, `tests/perf` | usunięte: `assistant.spec.ts`, `admin.spec.ts`, `account-center.spec.ts` (zastąpiony scenariuszem zakładania w webmailu); `calendar`, `notes`, `invitations` przechodzą do `architektura-calendar.md` po przejęciu paneli; `contacts.spec.ts` zostaje ze scenariuszem „suggests a recipient” na nowym API; lista scenariuszy w `docs/testy-e2e.md` kodu Nexus Mail 1.0 przenoszona do `tests/e2e/README.md` |
 | `nexus-mail/nexus-mail-server/apps/control-plane` | `apps/control-plane` | nowe moduły: `public-api`, `stalwart-accounts`, `entitlements`, `lifecycle`, `account-lifecycle`, `events`, `outbox`, `usage`, `exports`, `search-documents`, `notification-previews`, `premium-prompts`, `upload-reservations`, `health` (kontrakt `architektura-platforma.md` część E); drugi nasłuch wewnętrzny |
 | `nexus-mail/nexus-mail-server/packages/stalwart-plan`, `stalwart-client`, `dns-zone` | `packages/…` | środowiska `production`, `test`, `przedsionek`; domena techniczna i rola `account-without-mailbox` (D21); role i klucze usługowe (D11, D20); ustawienia dla Calendar i Contacts (rozdz. 4.2); `claimUsername` = `nexus_mail_account` |
 | `nexus-mail/nexus-mail-server/tests/integration` (`mail-server`, `oidc-directory`, `control-plane`, `quarantine`, `retention`) | `tests/integration` | wystawca OIDC Nexus Home w stosie testowym; nowe `events`, `stalwart-permissions`, `stalwart-accounts` |
@@ -691,7 +693,7 @@ Trasy `/mail/thread/e2e-thread` i `/mail/message/e2e-message` są aliasami danyc
 | API zarządzania | tylko pętla zwrotna (port 9272, dziś 8080), klucz administracyjny wyłącznie w `control-plane`; administrator logowany tylko z pętli zwrotnej | `deploy/poczta/README.md` wiersz 4 |
 | Sekrety | klucze DKIM, klucze API Stalwarta, `WEBHOOK_SECRET`, sekrety klientów OIDC, sekret tras `upload-reservations` — pliki 0600 w katalogu `sekrety/` składnika (`platforma.E16`, `LoadCredential`), nigdy w repozytorium | `config.ts` (walidacja przy starcie, `solutions/04-r04.md` S14) |
 | Free bez AI | `nexus-contract check-extensions` (warstwa 3), wygenerowany `premium-free-guard.spec.ts` (warstwa 4), strażnik wyjścia `NEXUS_PREMIUM_EGRESS_GUARD=fail` (warstwa 5), zadanie `free-no-ai` (warstwy 1–2, `platnosci.U13`) | `architektura-nexus.md` zał. A.8, `solutions/04-r04.md` rozdz. 15 |
-| Skany | gitleaks, osv-scanner, Semgrep, CodeQL, Trivy, testssl, ZAP, test open relay — w bramce repozytorium | F14 (raporty `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod/docs/security/skany/`) |
+| Skany | gitleaks, osv-scanner, Semgrep, CodeQL, Trivy, testssl, ZAP, test open relay — w bramce repozytorium | F14 (raporty `docs/security/skany/` kodu Nexus Mail 1.0) |
 
 ## 10. Dane do runbooka
 
