@@ -1,4 +1,4 @@
-# nexus-home/releases/log
+# materialy/potok/wydania/log
 
 ## Cel
 Dzienniki rejestru wydań: zdarzenia `platform.*` i operacje potoku.

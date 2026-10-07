@@ -1,7 +1,7 @@
 """Miejsca klucza podpisu wydań i tokenów potoku poza środowiskami składników.
 
 Nazwy, właściciele i okresy rotacji pochodzą z `secrets_manifest.py` (architektura-platforma.md
-rozdz. 5.5, krok `platforma.E33`). Wartości wystawia właściciel (GitHub, `cosign generate-key-pair`)
+rozdz. 5.5, krok `platforma.E33`). Wartości wystawia właściciel (`cosign generate-key-pair`, rejestr pakietów)
 i zapisuje poleceniem `secrets zaloz`; ten moduł przygotowuje katalogi, zapisuje i kontroluje pliki.
 """
 

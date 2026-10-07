@@ -25,12 +25,6 @@ MANAGED_FILES = (
     "ruff.toml",
     "eslint.rules.mjs",
 )
-#: pliki dawnego szkieletu z przepływami GitHub Actions; `repository check --fix` je usuwa
-RETIRED_FILES = (
-    ".github/workflows/gate.yml",
-    ".github/workflows/main-without-pr.yml",
-    ".github/actionlint.yaml",
-)
 
 
 def variables(entry: RepositoryEntry, tool_versions: dict[str, Any]) -> dict[str, str]:

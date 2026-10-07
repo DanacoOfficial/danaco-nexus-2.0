@@ -19,11 +19,6 @@ from .factory import skeleton_repository
 NEW_MANAGED = (".bramka.toml", "lefthook.yml", "turbo.json", "ruff.toml", "eslint.rules.mjs")
 LEGACY_PACKAGE = '{"name": "nexus-identity", "private": true}\n'
 LEGACY_ESLINT = 'export default [{ rules: { "no-unused-vars": "error" } }];\n'
-RETIRED = (
-    ".github/workflows/gate.yml",
-    ".github/workflows/main-without-pr.yml",
-    ".github/actionlint.yaml",
-)
 
 
 def _legacy(directory: Path) -> Path:
@@ -118,14 +113,3 @@ def test_repair_rejects_unknown_id(tmp_path: Path) -> None:
 
 def test_new_files_are_managed() -> None:
     assert set(NEW_MANAGED) <= set(MANAGED_FILES)
-
-
-def test_repair_removes_github_actions_of_old_skeleton(tmp_path: Path, capsys) -> None:
-    directory = skeleton_repository(tmp_path)
-    for name in RETIRED:
-        (directory / name).parent.mkdir(parents=True, exist_ok=True)
-        (directory / name).write_text("name: stary\n", encoding="utf-8")
-    assert _fix(directory) == 0
-    output = capsys.readouterr().out
-    assert all(f"naprawiono: {name}" in output for name in RETIRED)
-    assert not any((directory / name).exists() for name in RETIRED)

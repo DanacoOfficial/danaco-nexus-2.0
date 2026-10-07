@@ -1,30 +1,30 @@
-# nexus-platform
-
-Platforma: potok wydań, bramka, rejestr artefaktów, środowiska, kontrakty wspólne, panel operatora. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `platform/nexus-platform/`.
+# platforma
 
 ## Cel
-Kod składnika według architektury `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/architektura-platforma.md` i kroków planu `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/plan-wykonawczy-platforma.md`; nazwy w kodzie według `glossary-names.md` (rozstrzygnięcie 26).
+Platforma Nexus 2.0 (dawny składnik `nexus-platform`, rozstrzygnięcie 28): instalator serwera, rejestr składników i renderery jednostek systemd, plików usług i Caddy, sekrety, klastry baz, szyna zdarzeń, konta potoku i rejestr wydań. Platforma nie jest aplikacją: instaluje się ją z `main` repozytorium `danaco-nexus-2.0`, a jej dane środowisk leżą w `nexus-home/<przedsionek|produkcja>/dane` (rozstrzygnięcie 29 pkt 7). Potok wydań i bramka leżą w `../wydania/`.
 
-## Układ
-Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `contracts/`, `migrations/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`; potok wydań (pakiet `nexus_releases`) leży w `apps/pipeline/`, instalator serwera w `apps/server/`, rejestr składników i renderery w `apps/services/`. Katalogi powstają w krokach planu; szkielet narzędzi zakłada `nexus-platform` (szablon repozytorium).
+Architektura: `../dokumentacja/architektura-platforma.md` (część W czyta się według rozstrzygnięcia 29), kroki: `../dokumentacja/plan-wykonawczy-platforma.md`, nazwy w kodzie: `../dokumentacja/glossary-names.md`.
 
-Plik `config/tool-versions.toml` to jedyne źródło wersji interpretera i narzędzi dla kontroli 1 bramki i szablonu repozytoriów.
+## Kto korzysta
+Właściciel serwera (instalacja jako root), agenci budowy Nexus 2.0, potok wydań (`services switch`, `services migrate`), testy.
 
-## Potok wydań
-Pakiet `nexus_releases` (`apps/pipeline/`): wersje niezmienne z manifestem SHA-256, kanały z blokadą i cofnięciem do pięciu poprzednich wersji, kontrola integralności wszystkich wersji wskazanych kanałami (`check`) oraz sprzątanie z ochroną okna cofnięcia (`prune`). Układ rejestru, kontrola i retencja: `docs/releases-registry.md`; polecenia i testy: `apps/pipeline/README.md`.
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `pyproject.toml` | projekt Pythona 3.12: zależności, konfiguracja pytest (także testy `../wydania/pipeline/tests` i `../umowy`), ruff i pokrycia | krok `platforma.E10` | tak |
+| `uv.lock` | blokada zależności | `uv lock` | tak |
+| `.python-version` | wersja interpretera dla `uv` | szablon repozytorium | tak |
+| `.bramka.toml` | ustawienia bramki `nexus-releases gate` dla platformy | szablon repozytorium | tak |
+| `apps/` | programy: instalator serwera (`server/`), rejestr składników i renderery (`services/`) | kroki `platforma.E*` | tak |
+| `deploy/` | szablony wdrożeniowe (fragmenty Caddy) | krok `r09.14` | tak |
+| `docs/` | opisy rejestru wydań i specyfikacje | kroki `platforma.W17`, `r04.K02` | tak |
+| `tests/` | testy platformy | kroki planu | tak |
+| `tools/` | narzędzia kontroli repozytorium | krok `platforma.E27` | tak |
 
-## Zasady
-Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+## Uruchamianie
+- Testy (platforma, potok wydań i umowy): `UV_PROJECT_ENVIRONMENT=$TMPDIR/venv-platforma uv run pytest -q` w tym katalogu.
+- Lint: `uvx ruff check . && uvx ruff format --check .`.
 
-## Konfiguracja GitHuba (krok `platforma.W02`)
-Decyzja DW-02 (04.10.2026): konto `DanacoGroup` jako użytkownik, na obecnym planie, bez organizacji. Stan sprawdzony 04.10.2026 przez `gh api`:
-
-| Repozytorium | Ochrona `main` na GitHubie | Skutek |
-|---|---|---|
-| `danaco-nexus` | niedostępna (HTTP 403, wymagany GitHub Pro lub repozytorium publiczne) | egzekucja tylko po stronie serwera |
-| `danaco-nexus-witryna` | niedostępna (HTTP 403) | egzekucja tylko po stronie serwera |
-| `nexus-one` | niedostępna (HTTP 403) | egzekucja tylko po stronie serwera |
-
-Decyzja: egzekucja tylko po stronie serwera. Przyjęcie artefaktu do rejestru (`architektura-platforma.md` rozdz. 2.6.3) odmawia commitu bez scalonego PR do `main` i bez zaliczonych kontroli. Ochrona gałęzi na GitHubie wróci jako druga warstwa po zmianie planu konta. Ustawień istniejących repozytoriów nie zmieniano (rozstrzygnięcie 21).
-
-GitHub Actions są wyłączone (decyzja właściciela 06.10.2026): GitHub służy wyłącznie jako zdalne repozytorium, a bramka `nexus-releases gate` działa na serwerze. Repozytorium i szkielet nie zawierają przepływów `.github/workflows/`.
+## Sprzątanie
+Zawartość zarządzana przez git i kroki planu.

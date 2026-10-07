@@ -9,8 +9,8 @@
   przenies --zrodlo KATALOG [--srodowisko S] [--wykonaj]   pliki z `produkcja/konfiguracja`
 
 Zamiast ID składnika `zaloz`, `rotuj` i `sprawdz` przyjmują miejsca potoku: `pipeline` (klucz podpisu
-wydań, tokeny GitHub, token publikacji), `runners` (token rejestracji runnerów) i `releases`
-(klucze podpisu klientów); `sprawdz` bez ID obejmuje składniki i wszystkie miejsca potoku.
+wydań, token publikacji) i `releases` (klucze podpisu klientów); `sprawdz` bez ID obejmuje składniki
+i wszystkie miejsca potoku.
 
 Wartość jest czytana z terminala bez echa (`getpass`) albo ze standardowego wejścia; nigdy nie
 trafia na ekran, do dziennika ani do argumentów procesu. `--generuj` zakłada klucz prywatny ES256

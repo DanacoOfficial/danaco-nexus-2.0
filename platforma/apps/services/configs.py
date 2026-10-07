@@ -1,4 +1,4 @@
-"""Pliki usług (PostgreSQL, Valkey, Qdrant, chmura) z szablonów i wartości serwera.
+"""Pliki usług (PostgreSQL, Valkey, Qdrant) z szablonów i wartości serwera.
 
 PostgreSQL, Valkey i Qdrant nie rozwijają zmiennych w swoich plikach, więc niepełny wynik nie może
 powstać: symbol bez wartości albo ``{{`` bez poprawnego symbolu kończy pracę błędem bez zapisu.

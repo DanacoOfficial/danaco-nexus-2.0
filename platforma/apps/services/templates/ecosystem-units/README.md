@@ -1,7 +1,7 @@
-# nexus-platform/apps/services/templates/ecosystem-units
+# platforma/apps/services/templates/ecosystem-units
 
 ## Cel
-Szablony jednostek systemd instancji `staging` usług wspólnych ekosystemu Nexus 2.0 (Qdrant i Valkey). Leżą osobno od szablonów ns341156, bo tamte odtwarzają dzisiejszy serwer, który działa bez zmian (rozstrzygnięcie 21).
+Szablony jednostek systemd instancji `staging` usług wspólnych ekosystemu Nexus 2.0 (Qdrant i Valkey). Leżą osobno od szablonów usług wspólnych serwera ns341156 w katalogu nadrzędnym.
 
 ## Kto korzysta
 `apps/services/render.py jednostki --szablony apps/services/templates/ecosystem-units --wartosci apps/server/values-units-staging.env`, testy w `tests/`.

@@ -29,7 +29,6 @@ LAYOUT_DIRECTORIES = frozenset(
         "docs",
     }
 )
-HIDDEN_DIRECTORIES = frozenset({".github"})
 SOURCE_REPOSITORY = "platform"
 
 
@@ -46,7 +45,7 @@ def check_layout(tracked: list[str]) -> list[str]:
     top = {name.split("/", 1)[0] for name in tracked if "/" in name}
     findings = [
         f"układ: katalog `{name}/` na najwyższym poziomie jest niedozwolony (zał. A.13)"
-        for name in sorted(top - LAYOUT_DIRECTORIES - HIDDEN_DIRECTORIES)
+        for name in sorted(top - LAYOUT_DIRECTORIES)
     ]
     findings += [
         f"układ: katalog `{name}/` nie ma README.md"
@@ -105,7 +104,7 @@ def check_template(
 ) -> list[str]:
     """Dryf plików zarządzanych szablonem.
 
-    `nexus-platform` jest źródłem przepływów i szablonu, więc sam dryfu nie podlega.
+    Platforma (`platform`) jest źródłem szablonu, więc sama dryfu nie podlega.
     """
     if entry.id == SOURCE_REPOSITORY:
         return []

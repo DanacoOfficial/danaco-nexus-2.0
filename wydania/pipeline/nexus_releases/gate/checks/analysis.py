@@ -1,4 +1,4 @@
-"""Kontrole 7 i 15: analiza statyczna bezpieczeństwa (semgrep) i przepływy CI."""
+"""Kontrola 7: analiza statyczna bezpieczeństwa (semgrep)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,6 @@ LANGUAGE_CONFIGS = {
     "rust": "p/rust",
 }
 CONFIG_VARIABLE = "NEXUS_SEMGREP_CONFIGS"
-WORKFLOWS_DIRECTORY = ".github/workflows"
 
 
 def _semgrep_configs(context: Context) -> list[str]:
@@ -38,29 +37,3 @@ def semgrep(context: Context) -> Outcome:
     for config in _semgrep_configs(context):
         arguments += ["--config", config]
     return execute(context, "semgrep", [Command([*arguments, "."])])
-
-
-def _workflows(context: Context) -> list[str]:
-    directory = context.directory / WORKFLOWS_DIRECTORY
-    if not directory.is_dir():
-        return []
-    return sorted(
-        context.relative(file)
-        for file in context.tracked(f"{WORKFLOWS_DIRECTORY}/*")
-        if file.suffix in (".yml", ".yaml")
-    )
-
-
-@check(15, "Przepływy CI")
-def ci_workflows(context: Context) -> Outcome:
-    files = _workflows(context)
-    if not files:
-        return Outcome.green("actionlint, zizmor", workflows=0)
-    # składnik w podkatalogu repozytorium: actionlint szuka konfiguracji w korzeniu gita, więc wskazujemy ją wprost
-    config = context.directory / ".github" / "actionlint.yaml"
-    options = ["-config-file", ".github/actionlint.yaml"] if config.is_file() else []
-    commands = [
-        Command(["actionlint", *options, *files]),
-        Command(["zizmor", "--offline", "--persona", "pedantic", WORKFLOWS_DIRECTORY]),
-    ]
-    return execute(context, "actionlint, zizmor", commands, workflows=len(files))

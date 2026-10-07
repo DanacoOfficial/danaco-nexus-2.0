@@ -1,19 +1,17 @@
-# nexus-platform/apps
+# platforma/apps
 
 ## Cel
-Programy wdrażane: web (interfejs), api (serwer), worker (prace w tle).
+Programy platformy: instalator serwera i rejestr składników z rendererami plików serwera.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Właściciel serwera (instalacja jako root), potok wydań (`nexus-platform services …`), agenci budowy Nexus 2.0, testy w `../tests/`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
-| `pipeline/` | potok wydań: pakiet `nexus_releases` (kanały, blokady, wersje, sprzątanie) | krok `platforma.W03` | tak |
-| `server/` | instalator serwera: programy, konta, sekrety, ustawienia, Valkey ACL, konta potoku | kroki `platforma.E11`, `E13`, `E16`, `E29` | tak |
-| `services/` | rejestr składników `components.json` i renderery jednostek oraz plików usług | krok `platforma.E10` | tak |
-
+| `server/` | instalator serwera: programy, konta, sekrety, ustawienia, bazy, Valkey, Qdrant, szyna zdarzeń, konta potoku i rejestr wydań | kroki `platforma.E11`–`E35`, `r04.R03` | tak |
+| `services/` | rejestr składników `components.json`, renderery jednostek i plików usług, przestawienie środowisk aplikacji | kroki `platforma.E10`, `E28` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

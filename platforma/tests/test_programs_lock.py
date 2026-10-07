@@ -16,7 +16,7 @@ from server.programs import FORMATY, PLIK_BLOKADY, wczytaj_blokade
 WYMAGANE_PROGRAMY = {
     "valkey", "nextcloud", "qdrant", "frankenphp", "stalwart", "caddy", "languagetool", "jdk",
     "prometheus", "alertmanager", "loki", "alloy", "tempo", "grafana", "blackbox-exporter",
-    "github-runner", "node",
+    "node",
 }  # fmt: skip
 
 

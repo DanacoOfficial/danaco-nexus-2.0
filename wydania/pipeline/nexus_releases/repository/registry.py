@@ -33,7 +33,6 @@ class RepositoryEntry:
     layer: str
     kinds: tuple[str, ...]
     profiles: tuple[str, ...]
-    runner_group: str
 
     @property
     def releasable(self) -> bool:
@@ -55,7 +54,7 @@ def _strings(
 
 def _entry(raw: dict[str, Any], position: int) -> RepositoryEntry:
     where = f"repositories.toml, wpis {position}"
-    fields = ("id", "repository", "layer", "runner_group")
+    fields = ("id", "repository", "layer")
     missing = [f for f in fields if not isinstance(raw.get(f), str)]
     if missing:
         raise BladUzycia(f"{where}: brak pól {', '.join(missing)}.")
@@ -76,7 +75,6 @@ def _entry(raw: dict[str, Any], position: int) -> RepositoryEntry:
         layer,
         _strings(raw, "kinds", KINDS, where),
         profiles,
-        raw["runner_group"],
     )
 
 
@@ -87,7 +85,6 @@ TRIAL = RepositoryEntry(
     "foundation",
     ("service",),
     ("python", "node", "shell", "free"),
-    "nexus-ci",
 )
 
 

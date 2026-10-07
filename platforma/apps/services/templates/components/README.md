@@ -1,4 +1,4 @@
-# nexus-platform/apps/services/templates/components
+# platforma/apps/services/templates/components
 
 ## Cel
 Szablony jednostek systemd składników Nexusa 2.0 w środowiskach production, test i staging. Symbole `@NAZWA@` i wiersze warunkowe `@?NAZWA@` wypełnia `apps/services/component_units.py` wartościami z rejestru `components.json` i z układu środowiska.

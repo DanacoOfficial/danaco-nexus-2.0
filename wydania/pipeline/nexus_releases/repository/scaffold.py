@@ -9,7 +9,7 @@ from typing import Any
 from ..errors import BladUzycia
 from ..gate.config import load_release
 from .registry import RepositoryEntry
-from .template import MANAGED_FILES, RETIRED_FILES, render, variables
+from .template import MANAGED_FILES, render, variables
 from .template_match import structure_gaps
 
 PACKAGE_FILE = "package.json"
@@ -77,17 +77,6 @@ def _repair_managed(directory: Path, expected: dict[str, str]) -> list[str]:
     return changed
 
 
-def _remove_retired(directory: Path) -> list[str]:
-    """Usuwa przepływy GitHub Actions dawnego szkieletu (GitHub wyłącznie jako zdalne repozytorium)."""
-    removed = []
-    for name in RETIRED_FILES:
-        file = directory / name
-        if file.is_file():
-            file.unlink()
-            removed.append(name)
-    return removed
-
-
 def _repair_package(directory: Path, expected_text: str) -> list[str]:
     actual = _read_package(directory)
     if actual is None:
@@ -133,8 +122,7 @@ def repair_repository(
         raise BladUzycia(f"Id `{release['id']}` nie ma wpisu w rejestrze repozytoriów.")
     expected = render(template, variables(registry[release["id"]], tool_versions))
     return (
-        _remove_retired(directory)
-        + _repair_managed(directory, expected)
+        _repair_managed(directory, expected)
         + _repair_package(directory, expected[PACKAGE_FILE])
         + _repair_eslint(directory, expected[ESLINT_FILE])
     )
