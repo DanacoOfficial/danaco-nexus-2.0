@@ -47,7 +47,9 @@ Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 
 Suma kontrolna: 2 + 5 + 6 + 1 + 10 + 3 + 6 + 6 + 9 + 5 + 5 + 3 + 2 + 8 + 3 + 3 + 1 + 3 + 2 = 83. Największy krok `password.05` (10 osobodni) obejmuje cały interfejs sejfu z 14 scenariuszami E2E i wymaganiami dostępności. Nakład wpięcia kontraktu `solutions/04-r04.md` po stronie aplikacji mieści się w krokach `password.01`, `password.10`, `password.15` i `password.18`.
 
-## 3. Wymagania migracyjne (`architektura-migracja.md`)
+## 3. Wymagania migracyjne (poza planem 2.0)
+
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
 
 | Nr | Co | Skąd | Kolejność i warunek |
 |---|---|---|---|
@@ -122,7 +124,6 @@ Wzorzec: `architektura-platforma.md` część W (`nexus-wydania`), konwencje śr
 | `r09.02`, `r09.03` | `plan-wykonawczy-ai.md` (rozwiązanie r09) | powłoka mobilna Android i iOS (Capacitor 8, moduły natywne) | `password.13` |
 | `r13.02`, `r13.12`, `r13.22` | `solutions/13-r13.md` | ZAP po wdrożeniu do przedsionka; kontrakt prywatności aplikacji Free; `zagrozenia.md` i `asvs-l2.md` | `password.14`, `password.18` |
 | `search.05`, `search.08` | `plan-wykonawczy-search.md` | indeksator; pakiet kontraktu `search-contract` | `password.17` |
-| `migracja.13`, `migracja.18` | `plan-wykonawczy-migracja.md` | skrypty `nexus-one` i kolejka usunięć Sync; okno O1 | rozdz. 3 |
 | `witryna.06` | `plan-wykonawczy-witryna.md` | strony aplikacji Free w ofercie | opis Nexus Password (`password.19`) |
 
 ### 6.2 Kroki Nexus Password, na które czekają inni

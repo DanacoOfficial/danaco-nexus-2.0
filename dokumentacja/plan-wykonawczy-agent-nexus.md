@@ -41,7 +41,7 @@ Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | A1. API v1 i start zadań na przedsionku repozytorium | `.06`, `.09` | integracja usług Premium (`architektura-ai.md`–`architektura-video.md`) na atrapie Agent SDK |
 | A2. Agent Nexus na produkcji wewnętrznej | `.21` (po `.10` — piaskownica 23/23) | wpis `agent` w `components.lock.json`; wejście każdej usługi Premium na produkcję wewnętrzną |
 | A3. Punkty rozszerzeń w aplikacjach Free | `.16`, `.17` | działania Premium w Mail, Cloud, Photos, Calendar, Contacts, Chat, Search, One i w Nexus Home |
-| A4. Przełączenie produkcji i wygaszenie bram modeli | `.22`, `.18`, `.19` | koniec okresu zgodności `nexus.assistant`; okno migracji O3 (`architektura-migracja.md` krok 20) |
+| A4. Przełączenie produkcji i wygaszenie bram modeli | `.22`, `.18`, `.19` | koniec okresu zgodności `nexus.assistant`; okno migracji O3 (migracja z Nexusa 1.0 — poza planem 2.0) |
 
 ## 2. Kroki wykonawcze
 

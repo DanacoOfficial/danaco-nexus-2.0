@@ -75,7 +75,7 @@ Miejsce w ekosystemie: magazyn w Stalwarcie (`mail`); dostarcza podpowiedzi dla 
 | CardDAV | `nexus-mail/docs/api.md` (Stalwart: CardDAV), `nexus-mail-server/packages/dns-zone/src/records.ts` (SRV `_carddavs._tcp`) | brak testów CardDAV w repozytoriach Nexus Mail (przeszukane `nexus-mail-server`, `nexus-mail/tests`) |
 | Zaufanie filtra spamu | `nexus-mail-server/packages/stalwart-plan/src/plan.ts` `trustContacts: true` | kontakty obniżają ocenę spamu nadawcy — zmiana kontaktów wpływa na pocztę |
 | Nexus AI | przeszukane `backend/nexus`, `frontend/src` | brak modułu kontaktów i CardDAV |
-| Produkcja | `nexus-ai/deploy/poczta` | Stalwart produkcyjny bez publikacji JMAP/CardDAV (tylko `127.0.0.1:8080`) — kontakty produkcyjne mogą istnieć tylko z dodawania przez Stalwart (np. automatyczne); sprawdzenie w inwentarzu `architektura-migracja.md` (2 karty vCard w Nextcloud) |
+| Produkcja | `nexus-ai/deploy/poczta` | Stalwart produkcyjny bez publikacji JMAP/CardDAV (tylko `127.0.0.1:8080`) — kontakty produkcyjne mogą istnieć tylko z dodawania przez Stalwart (np. automatyczne); sprawdzenie w inwentarzu „migracja z Nexusa 1.0” (poza planem 2.0) (2 karty vCard w Nextcloud) |
 
 ## 3. Rozstrzygnięcia projektowe
 

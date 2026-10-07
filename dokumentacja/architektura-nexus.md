@@ -239,7 +239,7 @@ flowchart TB
 | 3 | `nexus-billing` | `service` + `web` + `package` | Nexus AI `backend/nexus/platnosci`, `lejek/`, `frontend/src/platnosci` | `architektura-platnosci.md` | 90,5 |
 | 4 | `nexus-design` | `package` + `web` | `nexus-ai/marka`, `design-tokens`; `nexus-design-system` (Nexus One); `packages/design-system`, `brand` (Nexus Mail) | `architektura-design.md` | 88,5 |
 | 5 | `nexus-website` | `web` (statyczny) | `danaco-nexus-pl` (Astro), portal treści Nexus AI | `architektura-witryna.md` | 58 |
-| 6 | (`nexus-platform/migracje`) | część artefaktu `nexus-platform` | dane Nexus AI, Nexus Mail, Nexus One | `architektura-migracja.md` | 33 (38 z rezerwą) |
+| 6 | (`nexus-platform/migracje`) | część artefaktu `nexus-platform` | dane Nexus AI, Nexus Mail, Nexus One | „migracja z Nexusa 1.0” (poza planem 2.0) | 33 (38 z rezerwą) |
 | 7 | `nexus-mail` | `service` + `web` + `client` | 6 repozytoriów `nexus-mail-*`; Nexus AI `skrzynki/`, `deploy/poczta` | `architektura-mail.md` | 80,5 |
 | 8 | `nexus-one` | `client` + `service` | `nexus-one-1` (wiążąca linia), `nexus-one-2/dist` | `architektura-one.md` | 143 (110 bez macOS i Androida) |
 | 9 | `nexus-cloud` | `service` + `web` | Nexus AI `cloud.py`, `cloud_service.py`, `chmura_konta.py`, `deploy/chmura` | `architektura-cloud.md` | 73,5 |
@@ -907,9 +907,9 @@ Decyzja właściciela 04.10.2026: bieżący podgląd na `*.test.danaco-nexus.pl`
 | Nexus One linia 1 (`nexus-one-1`) | `nexus-one`: przeglądarka, serwer Sync, serwer aktualizacji; `nexus-design-system` → `nexus-design` | `nexus-account` jako serwer kont, `nexus-cloud` (S3; wzorce tus, ClamAV, wersje do oceny w Cloud), `nexus-copilot` (→ `nexus-agent`) |
 | Nexus One linia 2 (`nexus-one-2`) | `dist/` (pakiety, budowa Windows) jako wkład do pakowania `nexus-one` | kopia robocza po przeniesieniu |
 | Witryna (`danaco-nexus-pl`, Astro) | `nexus-website` (zmiana nazwy repozytorium, strona ekosystemu, `cennik.json` z artefaktu `billing`) | układ `/danaco-projects/danaco-nexus-1.0/nexus/witryna/{wersje,przedsionek,produkcja}` → potok wspólny |
-| Działająca aplikacja (`/danaco-projects/danaco-nexus-1.0/nexus`) | wzorzec układu wydań; dane klientów migrowane oknami O1–O3 (`architektura-migracja.md`) | układ monolitu po wydzieleniu |
+| Działająca aplikacja (`/danaco-projects/danaco-nexus-1.0/nexus`) | wzorzec układu wydań; dane klientów migrowane oknami O1–O3 (migracja z Nexusa 1.0 — poza planem 2.0) | układ monolitu po wydzieleniu |
 
-Migracja klientów (`architektura-migracja.md`, r10): bez ponownej rejestracji i nowego hasła; źródła tylko do odczytu do punktu bez powrotu; Stalwart i Nextcloud adoptowane w miejscu; okna O1 (tożsamość, płatności, profil), O2 (poczta, kalendarze, kontakty), O3 (chmura, rozmowy, wiedza, przestrzenie, strony) są oknami przełączenia właścicieli składników; przekierowania 301 tylko dla stron, `/api/*`, `/oauth/*`, Sync — przez proxy; każdy skrypt ma tryb próbny i raport zgodności; punkty cofnięcia (kopie) wyłącznie po zatwierdzeniu właściciela.
+Migracja klientów (migracja z Nexusa 1.0 — poza planem 2.0): bez ponownej rejestracji i nowego hasła; źródła tylko do odczytu do punktu bez powrotu; Stalwart i Nextcloud adoptowane w miejscu; okna O1 (tożsamość, płatności, profil), O2 (poczta, kalendarze, kontakty), O3 (chmura, rozmowy, wiedza, przestrzenie, strony) są oknami przełączenia właścicieli składników; przekierowania 301 tylko dla stron, `/api/*`, `/oauth/*`, Sync — przez proxy; każdy skrypt ma tryb próbny i raport zgodności; punkty cofnięcia (kopie) wyłącznie po zatwierdzeniu właściciela.
 
 ---
 
@@ -968,7 +968,7 @@ Kontrole uzupełniające: komplet 52 plików składników i 15 rozwiązań; wyma
 
 ## 19. Sprawy do decyzji właściciela
 
-Sprawy przekrojowe. Sprawy składnikowe z wariantami są w rejestrach decyzji plików składników (`architektura-home.md` 4.2, `architektura-tozsamosc.md` D.2, `architektura-platnosci.md` P 8.2 i U 5.2, `architektura-design.md` 5.2, `architektura-witryna.md` 18, `architektura-platforma.md` E 16 i W 6.2, `architektura-migracja.md` 5.2, plany aplikacji Free i usług Premium).
+Sprawy przekrojowe. Sprawy składnikowe z wariantami są w rejestrach decyzji plików składników (`architektura-home.md` 4.2, `architektura-tozsamosc.md` D.2, `architektura-platnosci.md` P 8.2 i U 5.2, `architektura-design.md` 5.2, `architektura-witryna.md` 18, `architektura-platforma.md` E 16 i W 6.2, „migracja z Nexusa 1.0” (poza planem 2.0) 5.2, plany aplikacji Free i usług Premium).
 
 | Nr | Sprawa | Rekomendacja | Blokuje | Decyzja w `plan-wykonawczy-nexus.md` |
 |---|---|---|---|---|
