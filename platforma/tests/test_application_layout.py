@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -99,3 +100,15 @@ def test_release_store_points_at_application_versions(tmp_path: Path) -> None:
     assert link.resolve() == (tmp_path / "nexus-home" / "wersje").resolve()
     assert registry_layout.link_versions(tmp_path) == []
     assert "identity" not in registry_layout.releasable_applications()
+    assert {"desktop", "mobile", "brand"} <= set(registry_layout.releasable_applications())
+    assert not os.path.isabs(os.readlink(link))
+
+
+def test_application_links_are_relative(paths: ServicePaths) -> None:
+    production = environment("production")
+    _release(paths, "20261101-000001-00000001")
+    environment_link.switch_link(paths, production, "chat", "20261101-000001-00000001")
+    link = paths.app_link(production, "chat")
+    assert os.readlink(link) == "../wersje/20261101-000001-00000001/files"
+    base = paths.previous_dir(production, "chat") / "bazowy"
+    assert os.readlink(base) == "../wersje/20261101-000001-00000001/files"

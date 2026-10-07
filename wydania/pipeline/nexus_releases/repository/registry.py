@@ -80,7 +80,7 @@ def _entry(raw: dict[str, Any], position: int) -> RepositoryEntry:
     )
 
 
-#: repozytorium próbne: tylko lokalne, poza rejestrem 25 repozytoriów
+#: repozytorium próbne: tylko lokalne, poza rejestrem składników
 TRIAL = RepositoryEntry(
     "trial",
     "nexus-trial",

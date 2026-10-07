@@ -25,7 +25,7 @@ def test_memory_limits_cover_measured_peak() -> None:
 
 def test_unit_requires_project_mounts_and_serves_audio_port() -> None:
     text = UNIT.read_text(encoding="utf-8")
-    assert "RequiresMountsFor=/danaco-projects/danaco-nexus-2.0" in text
+    assert "RequiresMountsFor=/danaco-projects/nexus-home" in text
     assert "NEXUS_AUDIO_HTTP_PORT=9440" in text
     assert "/danaco/nexus" not in text
     assert "OnFailure=danaco-powiadom@%n.service" in text

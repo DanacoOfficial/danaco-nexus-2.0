@@ -1,0 +1,12 @@
+# Wyniki budowy, testów i bramki — w każdym katalogu repozytorium
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.lighthouseci/
+.turbo/
+coverage/
+gate-report.json

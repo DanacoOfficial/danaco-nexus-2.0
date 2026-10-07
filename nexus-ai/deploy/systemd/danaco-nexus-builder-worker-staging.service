@@ -4,7 +4,7 @@ OnFailure=danaco-powiadom@%n.service
 After=network-online.target danaco-nexus-postgres.service danaco-nexus-valkey.service
 Wants=network-online.target
 Requires=danaco-nexus-postgres.service
-RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services
+RequiresMountsFor=/danaco-projects/nexus-home /danaco-services
 PartOf=danaco-nexus.target
 
 [Service]
@@ -12,15 +12,15 @@ Type=simple
 User=danaco-nexus
 Group=danaco-nexus
 UMask=0027
-WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-ai/przedsionek/aplikacja
-EnvironmentFile=/danaco-projects/danaco-nexus-2.0/nexus-ai/przedsionek/konfiguracja/builder.env
+WorkingDirectory=/danaco-projects/nexus-home/environments/staging/nexus-ai/app
+EnvironmentFile=/danaco-projects/nexus-home/environments/staging/nexus-ai/config/builder.env
 Environment=BUILDER_ENVIRONMENT=staging
 Environment=BUILDER_WORKER_METRICS_PORT=9472
-Environment=BUILDER_BLOB_STORE_PATH=/danaco-projects/danaco-nexus-2.0/nexus-ai/przedsionek/dane/builder/blobs
+Environment=BUILDER_BLOB_STORE_PATH=/danaco-projects/nexus-home/environments/staging/nexus-ai/data/builder/blobs
 Environment=PYTHONUNBUFFERED=1
 LoadCredential=database-url:/etc/danaco/nexus-home/staging/builder/secrets/database-url
 LoadCredential=valkey-url:/etc/danaco/nexus-home/staging/builder/secrets/valkey-url
-ExecStart=/danaco-projects/danaco-nexus-2.0/nexus-ai/przedsionek/aplikacja/venv/bin/nexus-builder-worker
+ExecStart=/danaco-projects/nexus-home/environments/staging/nexus-ai/app/venv/bin/nexus-builder-worker
 Restart=always
 RestartSec=5
 TimeoutStopSec=30
@@ -46,7 +46,7 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-ReadWritePaths=/danaco-projects/danaco-nexus-2.0/nexus-ai/przedsionek/dane/builder
+ReadWritePaths=/danaco-projects/nexus-home/environments/staging/nexus-ai/data/builder
 MemoryHigh=1G
 MemorySwapMax=0
 TasksMax=512

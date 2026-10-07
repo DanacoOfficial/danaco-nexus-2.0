@@ -22,12 +22,12 @@ def test_six_units_for_two_environments() -> None:
 def test_unit_is_hardened_and_independent_of_old_paths(unit: Path) -> None:
     text = unit.read_text(encoding="utf-8")
 
-    assert "RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services" in text
+    assert "RequiresMountsFor=/danaco-projects/nexus-home /danaco-services" in text
     assert "OnFailure=danaco-powiadom@%n.service" in text
     assert "NoNewPrivileges=true" in text
     assert "CapabilityBoundingSet=\n" in text
     assert not re.search(r"(?<![\w-])/danaco/", text)
-    assert "/danaco-projects/danaco-nexus-2.0/nexus-ai/" in text
+    assert "/danaco-projects/nexus-home/environments/" in text
 
 
 def test_ports_are_unique_across_units() -> None:

@@ -57,7 +57,7 @@ def test_worker_unit_has_no_ports(name: str, expected: tuple[str, str]) -> None:
 @pytest.mark.parametrize("name", [*API_UNITS, *WORKER_UNITS])
 def test_every_unit_follows_resource_rules(name: str) -> None:
     text = "\n".join(lines(name))
-    assert "RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services" in text
+    assert "RequiresMountsFor=/danaco-projects/nexus-home /danaco-services" in text
     assert "OnFailure=danaco-powiadom@%n.service" in text
     assert "NoNewPrivileges=true" in text
     assert "MemorySwapMax=0" in text
