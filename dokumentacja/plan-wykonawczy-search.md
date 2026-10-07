@@ -55,7 +55,7 @@ Treść kroków innych składników — rozdz. 7. Kroki przekrojowe rozwiązania
 |---|---|---|---|
 | Brak danych do przeniesienia | Nexus AI nie ma indeksu pełnotekstowego danych użytkownika (wyszukiwanie IMAP `SEARCH` i WebDAV `SEARCH` działa na żywo, bez indeksu) | — | indeks powstaje od nowa w `search.17` |
 | Ustawienie wyszukiwarki w sieci | `NEXUS_RESEARCH_SEARXNG_URL` w środowisku Nexus AI | przy wdrożeniu `search.12` | zmienna nieustawiona ani w konfiguracji produkcji, ani przedsionka Nexusa 1.0 (`zrodla-z-nexus-1-0.md`; `nexus.env`, `produkcja.env`, sprawdzone 2026-10-03) — dziś działa gałąź DuckDuckGo |
-| Indeksowanie początkowe | aplikacje źródłowe po migracji skrzynek, plików, kontaktów i kalendarzy | po przełączeniu każdej aplikacji w oknach migracji; z ograniczeniem 50 dokumentów/s na źródło | aplikacja może być aktywna, zanim indeks się zapełni; `/sources` pokazuje postęp |
+| Indeksowanie początkowe | indeks narasta od zera wraz z danymi 2.0 | od pierwszego dokumentu aplikacji źródłowej; z ograniczeniem 50 dokumentów/s na źródło | aplikacja może być aktywna, zanim indeks się zapełni; `/sources` pokazuje postęp |
 | Historia Nexus One, przepustki Wallet | nie dotyczy — poza indeksem (D-04, D-05) | — | historia przeszukiwana lokalnie w przeglądarce; przepustki filtrowane w Wallet |
 
 ## 4. Ryzyka i blokady zewnętrzne

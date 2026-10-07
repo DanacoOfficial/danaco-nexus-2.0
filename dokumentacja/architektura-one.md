@@ -417,7 +417,7 @@ Koordynatorem usunięcia jest `nexus-identity` (`architektura-tozsamosc.md` A.8,
 | po usunięciu | Sync (`/v1/sync/command`), kontrakt REST, indeks historii i `/api/one/v1/*` z tokenem tego `sub` → 401 `konto-nieaktywne` (`solutions/04-r04.md` rozdz. 7.1 wym. 5; wpis `sync_account_tombstones` blokuje ponowne założenie konta przez `lockAccount`); trasy `search-documents` dla tego `sub` → 404 (indeksator usuwa wpisy) |
 | eksport | grupa `one.events` na `nexus:events:identity`: `identity.account.export_requested` `{export_id, deadline}` → część `one` jako ZIP: `README.txt` (jak wyeksportować zakładki z `chrome://bookmarks` i hasła z Nexus Password — serwer nie zna klucza frazy), `devices.json` (z nieszyfrowanych encji `DEVICE_INFO` i `device_links`), `sync-summary.json` (liczby encji na typ, daty), `history.json` (wyłącznie gdy zgoda na indeks historii jest włączona — wpisy `history_index_entries`: `url`, `title`, `last_visit_at`, `visit_count`); `PUT /api/identity/v1/internal/exports/{id}/parts/one` z `Content-Type: application/zip` i `Repr-Digest: sha-256=:<base64>:` (RFC 9530), token usługi klienta `nexus-one-service` z `aud = nexus-identity`; 201 przy przyjęciu, 200 przy powtórzeniu z tym samym skrótem; konto bez danych Sync → część pusta (ZIP z samym `README.txt`, zał. A.7); wpis `account_lifecycle_runs` (`kind = export`) |
 | zawartość części | bez `bookmarks.html`: zakładki są zaszyfrowane frazą i serwer nie może ich odczytać |
-| okres przejściowy | dzisiejsza trasa `POST /wewnetrzne/konta/<sub>/usun` (`nexus-sync/internal.controller.ts`, sekret `X-Nexus-One-Sekret`) obsługuje kolejkę `nexus_one_usuniecia_sync` Nexus AI do kroku `one.27`; wykonuje tę samą funkcję `delete_user_data` i zapisuje `account_lifecycle_runs` |
+| okres przejściowy | dzisiejsza trasa `POST /wewnetrzne/konta/<sub>/usun` (`nexus-sync/internal.controller.ts`, sekret `X-Nexus-One-Sekret`) obsługuje kolejkę `nexus_one_usuniecia_sync` Nexus AI (krok `one.27` usunięty z planu); wykonuje tę samą funkcję `delete_user_data` i zapisuje `account_lifecycle_runs` |
 
 ### 3.8 Indeks historii dla Nexus Search (wariant warunkowy — decyzja właściciela S-1)
 
@@ -457,7 +457,7 @@ Klucze i szyfrowanie:
 | fraza synchronizacji użytkownika → klucz Nigori (scrypt `8192/8/11`, sól w `NigoriSpecifics`) | wyłącznie urządzenia użytkownika i klient Nexus Password | szyfruje wszystkie typy (tryb `CUSTOM_PASSPHRASE`, ADR-0014); utrata frazy = reset Sync (ze świeżym MFA) |
 | klucz Keystore konta (16 B) | `sync_accounts.keystore_key_encrypted` | wydawany na żądanie bootstrapu Nigori (ADR-0022); nie chroni danych wrażliwych |
 | `NEXUS_DATA_ENCRYPTION_KEYS` (koperta AES-256-GCM, `FieldCipher` z `src/common/crypto.ts`) | sekret jednostki przez `LoadCredential` (`platforma.E16`), dziś plik środowiska | szyfruje klucze Keystore w bazie; musi przejść razem z danymi (migracja z Nexusa 1.0 — poza planem 2.0) |
-| sekret `X-Nexus-One-Sekret` | `/etc/danaco/nexus-one/sync-sekret` (dziś), potem `LoadCredential` | ścieżka ręczna `/wewnetrzne/*` do kroku `one.27`, potem wygaszony |
+| sekret `X-Nexus-One-Sekret` | `/etc/danaco/nexus-one/sync-sekret` (dziś), potem `LoadCredential` | ścieżka ręczna `/wewnetrzne/*` (wygaszenie — krok `one.27` usunięty z planu) |
 | klucz HMAC kursorów API (`solutions/04-r04.md` S4) | `LoadCredential` | podpis kursorów `/api/one/v1/*` |
 
 Serwer aktualizacji (`update-server`):
@@ -502,7 +502,7 @@ Zapis kroków według `architektura-nexus.md` rozdz. 0.5; kolumna „Wymagane w 
 | `nexus-one-1/nexus-one-browser/` (całość) | `nexus-one/apps/browser/` | łatki 0001–0018 bez zmian w kroku `one.01` |
 | `nexus-one-1/nexus-account/service/src/sync/{protocol,sync.service,sync.controller}.ts` | `nexus-one/apps/sync-server/src/{protocol,sync}/` | rdzeń protokołu |
 | `nexus-one-1/nexus-account/service/src/nexus-sync/*.ts` | `nexus-one/apps/sync-server/src/{auth,token-bridge,health}/`, `main.ts` | `config.ts`, `nexus-token.guard.ts`, `gaia-bridge.controller.ts`, `sync-bootstrap.ts`, `memory-rate-limiter.ts`; `sync-health.controller.ts` przepisany na `/health/live`, `/health/ready` (rozstrzygnięcie 10) |
-| `nexus-one-1/nexus-account/service/src/nexus-sync/internal.controller.ts` | `nexus-one/apps/sync-server/src/api/internal.controller.ts` | do `one.27` (potem zastąpiony protokołem usunięcia, rozstrzygnięcie 4) |
+| `nexus-one-1/nexus-account/service/src/nexus-sync/internal.controller.ts` | `nexus-one/apps/sync-server/src/api/internal.controller.ts` | zastąpiony protokołem usunięcia, rozstrzygnięcie 4 (krok `one.27` usunięty z planu) |
 | `nexus-one-1/nexus-account/service/src/{common,database,rate-limit,config}` (część używana przez Sync) | `nexus-one/apps/sync-server/src/common/` | wydzielenie zależności `SyncService` |
 | `nexus-one-1/nexus-account/service/drizzle-sync/` | `nexus-one/apps/sync-server/drizzle/` | migracja 0000 bez zmian |
 | `nexus-one-1/nexus-account/service/test/{sync,nexus-sync}.test.ts`, `sync-client.ts`, `database.ts`, `containers.test.ts` | `nexus-one/apps/sync-server/test/` | Testcontainers na podmanie; `sync-client.ts` także jako klient testu wydania (krok `one.09`) |
@@ -555,10 +555,10 @@ Zapis kroków według `architektura-nexus.md` rozdz. 0.5; kolumna „Wymagane w 
 | tryb lokalny asystenta z Ollamą (ADR-0030) i test `assistant-local.mjs`; konsument `nexus_assistant` (→ `nexus_agent`), adres `nexus_assistant_url` (`assistant.nexus-one.danaco.pl`) | krok `one.13` | brak połączeń z `127.0.0.1:11434`; `rg -l 'nexus_assistant_url\|v1/assistant' browser` → 0 |
 | adres `nexus_cloud_url` (`cloud.nexus-one.danaco.pl`) i konsument `nexus_cloud` | krok `one.17` | `grep -r "nexus-one.danaco.pl" browser/` → 0 |
 | notatki jako pliki `Nexus/Notatki/*.md` | krok `one.16` | `grep -rn "kNotesFolder" browser/nexus` → 0 |
-| `POST /wewnetrzne/konta/<sub>/usun`, sekret `X-Nexus-One-Sekret`, kolejka `nexus_one_usuniecia_sync` w Nexus AI | `one.27` (po migracji, „migracja z Nexusa 1.0” (poza planem 2.0)) | `curl` na trasę → 404; tabela w `nexus-ai` pusta |
+| `POST /wewnetrzne/konta/<sub>/usun`, sekret `X-Nexus-One-Sekret`, kolejka `nexus_one_usuniecia_sync` w Nexus AI | `one.27` — krok usunięty z planu (Nexus 2.0 bez migracji z 1.0) | `curl` na trasę → 404; tabela w `nexus-ai` pusta |
 | jednostka `nexus-one-sync-przedsionek` (port 8970), konto systemowe `nexus-one-sync` | `one.04` (zastąpione `danaco-nexus-one-sync-test` na 9287, konto `nexus-one-test`) | `systemctl list-units 'nexus-one-sync*'` → brak; `ss -ltn 'sport = :8970'` → brak nasłuchu |
-| stos linii 2: `nexus-one2@przedsionek`, `nexus-one2@produkcja`, `nexus-one2-zagrozenia@*.timer`, trasy Caddy `nexus-one2/*`, `/etc/danaco/nexus-one2/` | `one.27`, po migracji danych Sync linii 2 (migracja z Nexusa 1.0 — poza planem 2.0) | `systemctl list-units 'nexus-one2*'` → brak; `curl -I https://api.danaco-nexus.pl/nexus-one2/update/repo/` → 301 na `…/nexus-one/update/repo/` albo 410 |
-| zakresy przejściowe `nexus.sync`, `nexus.browser_policy`, `nexus.assistant`; odbiorcy `nexus-api` i `nexus-one-sync` dla klientów Nexus One | krok `one.27` | metryka `nexus_one_legacy_scope_total` = 0 przez 14 dni; wpis klienta w `nexus-identity` bez tych zakresów |
+| stos linii 2: `nexus-one2@przedsionek`, `nexus-one2@produkcja`, `nexus-one2-zagrozenia@*.timer`, trasy Caddy `nexus-one2/*`, `/etc/danaco/nexus-one2/` | `one.27` — krok usunięty z planu (Nexus 2.0 bez migracji z 1.0) | `systemctl list-units 'nexus-one2*'` → brak; `curl -I https://api.danaco-nexus.pl/nexus-one2/update/repo/` → 301 na `…/nexus-one/update/repo/` albo 410 |
+| zakresy przejściowe `nexus.sync`, `nexus.browser_policy`, `nexus.assistant`; odbiorcy `nexus-api` i `nexus-one-sync` dla klientów Nexus One | krok `one.27` (usunięty z planu) | metryka `nexus_one_legacy_scope_total` = 0 przez 14 dni; wpis klienta w `nexus-identity` bez tych zakresów |
 | `nexus-design-system` w `nexus-one` | `design.17` | `import-design-tokens.sh` czyta z `nexus-design` |
 
 ## 7. Punkty rozszerzeń Premium
@@ -733,7 +733,7 @@ Porty według rejestru `nexus-platform/uslugi/skladniki.json` i rozstrzygnięcia
 |---|---|---|---|
 | Serwer Sync i API | `danaco-nexus-one-sync.service`, 127.0.0.1:9280 (Sync, `/api/one/v1`, `/health/*`), 9281 (`/api/one/v1/internal/*`, `/metrics`) | `danaco-nexus-one-sync-test.service`, 9287 / 9288 | `danaco-nexus-one-sync-przedsionek.service`, 9285 / 9286 |
 | Serwer aktualizacji | `danaco-nexus-one-update.service`, 9282 (Omaha `service/update2/json`, `repo/`, `/health/*`), 9283 (`/api/one/v1/internal/*`, `/metrics`) | `danaco-nexus-one-update-test.service`, dwa porty z puli 9460–9499 | `danaco-nexus-one-update-przedsionek.service`, dwa porty z puli 9460–9499 |
-| Porty zajęte dziś (do zwolnienia) | 8960/8961 — martwy import Caddy `danaco-nexus-one` (`platforma.E01`: `respond 404`); 8991 — Sync linii 2 produkcji w Dockerze (krok `one.27`) | **8970 — aktywna `nexus-one-sync-przedsionek`** (zajęty do kroku `one.04`; po przełączeniu wolny) | — |
+| Porty zajęte dziś (do zwolnienia) | 8960/8961 — martwy import Caddy `danaco-nexus-one` (`platforma.E01`: `respond 404`); 8991 — Sync linii 2 produkcji w Dockerze (krok `one.27` usunięty z planu) | **8970 — aktywna `nexus-one-sync-przedsionek`** (zajęty do kroku `one.04`; po przełączeniu wolny) | — |
 | Publikacja zdarzeń | w procesie serwera Sync (`OutboxRelay` nad `event_outbox`, odpytywanie co 1 s), strumień `nexus:events:one` | jw. (instancja szyny przedsionka) | jw. |
 | Konsument | grupa `one.events` w procesie serwera Sync (`nexus:events:identity`) | jw. | jw. |
 | Konsument usunięcia konta | grupa `one.events` w procesie serwera Sync (strumień `nexus:events:identity`), potwierdzenie `receipts` | jw. | jw. |
