@@ -11,7 +11,8 @@ import json
 import subprocess
 from pathlib import Path
 
-BUILD = Path("/danaco-projects/danaco-nexus-2.0/materialy/budowa")
+PROJEKT = Path("/danaco-projects/danaco-nexus-2.0")
+BUILD = PROJEKT / "materialy" / "budowa"
 DRZEWA = BUILD / "drzewa"
 POSTEP = BUILD / "progress"
 STAN = BUILD / "state"
@@ -67,6 +68,14 @@ def zapisz_zmiany(drzewo: Path) -> str:
     return "commit" if r.returncode == 0 else f"commit nieudany: {r.stderr.strip()[:120]}"
 
 
+def w_projekcie(drzewo: Path) -> bool:
+    """Drzewo podmienione dowiązaniem albo z repozytorium spoza Nexus 2.0 nie jest zapisywane."""
+    wspolny = git(drzewo, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
+    return bool(wspolny) and all(
+        p.resolve().is_relative_to(PROJEKT) for p in (drzewo, Path(wspolny))
+    )
+
+
 def ma_zdalne(drzewo: Path) -> bool:
     return bool(git(drzewo, "remote").stdout.strip())
 
@@ -113,6 +122,8 @@ def plik_postepu(krok: str, drzewo: Path, galaz: str) -> None:
 def main() -> int:
     POSTEP.mkdir(exist_ok=True)
     for drzewo in sorted(p for p in DRZEWA.iterdir() if (p / ".git").exists()):
+        if not w_projekcie(drzewo):
+            continue
         galaz = git(drzewo, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
         if not galaz or galaz == "HEAD":
             continue

@@ -10,29 +10,34 @@ LOG=$B/logs/$KROK
 VENV=$TMPDIR/venv-$KROK
 mkdir -p "$LOG"
 cd "$DRZEWO" || exit 2
-# kod/ elementów nie ma zdalnego: bazą PR dla kontroli bramki jest lokalny main
-git remote | grep -q . || git update-ref refs/remotes/origin/main main
+# kod/ elementów nie ma zdalnego: bazą PR dla kontroli bramki jest lokalny main; ref istnieje tylko
+# na czas bramki, bo nieaktualny origin/main zafałszowałby diff kolejnej bramki
+if ! git remote | grep -q .; then
+  git update-ref refs/remotes/origin/main main
+  trap 'git update-ref -d refs/remotes/origin/main' EXIT
+fi
 export UV_PROJECT_ENVIRONMENT=$VENV
 # media witryny są poza gitem (materialy/budowa/media); strona kopiuje je przy budowie
 export NEXUS_MEDIA_DIR=${NEXUS_MEDIA_DIR:-$B/media/witryna}
+PRZYG=0
 {
-  [ -f pyproject.toml ] && uv sync -q --frozen --all-groups
-  [ -f pnpm-lock.yaml ] && pnpm install --frozen-lockfile --silent
+  if [ -f pyproject.toml ]; then uv sync -q --frozen --all-groups || PRZYG=1; fi
+  if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile --silent || PRZYG=1; fi
   # pakiety przestrzeni roboczej muszą być zbudowane, zanim kontrole typów zobaczą ich deklaracje
-  [ -f pnpm-workspace.yaml ] && pnpm -r --if-present --silent build
+  if [ -f pnpm-workspace.yaml ]; then pnpm -r --if-present --silent build || PRZYG=1; fi
 } > "$LOG/przygotowanie.txt" 2>&1
-PRZYG=$?
 export PATH=$VENV/bin:$DRZEWO/node_modules/.bin:$B/venvs/gate-tool/bin:$PATH
 nexus-releases gate --event pr --report "$LOG/gate.json" > "$LOG/gate-wyjscie.txt" 2>&1
 KOD=$?
 {
-  echo "Polecenie: nexus-releases gate --event pr (narzędzie: repozytorium/wydania $(git -C $B/../../repozytorium rev-parse --short origin/main))"
+  echo "Polecenie: nexus-releases gate --event pr (narzędzie: repozytorium/wydania $(git -C "$B/../../repozytorium" rev-parse --short origin/main))"
   echo "Data: $(date -u '+%Y-%m-%d %H:%M UTC')"
   echo "Commit: $(git rev-parse --short HEAD)"
-  echo "Wynik: $([ $KOD -eq 0 ] && [ $PRZYG -eq 0 ] && echo ZIELONA || echo CZERWONA) (kod $KOD, przygotowanie $PRZYG)"
+  if [ "$KOD" -eq 0 ] && [ "$PRZYG" -eq 0 ]; then WYNIK=ZIELONA; else WYNIK=CZERWONA; fi
+  echo "Wynik: $WYNIK (kod $KOD, przygotowanie $PRZYG)"
   echo
   cat "$LOG/przygotowanie.txt" "$LOG/gate-wyjscie.txt"
 } > "$LOG/gate.txt"
 grep -E 'CZERWONA|BLAD|FAILED|Wynik:' "$LOG/gate.txt" | head -40
-[ $PRZYG -ne 0 ] && tail -5 "$LOG/przygotowanie.txt"
+if [ "$PRZYG" -ne 0 ]; then tail -5 "$LOG/przygotowanie.txt"; fi
 exit $(( KOD || PRZYG ))
