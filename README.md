@@ -1,5 +1,6 @@
 # nexus-one
 
+## Cel
 Nexus One w Nexusie 2.0: przeglądarka na Chromium 154 (nakładka), serwer Sync, serwer aktualizacji i pakowanie. Repozytorium powstało jako kopia historii dawnego `nexus-one` (Nexus 1.0, który pozostaje bez zmian) i jest przebudowywane według `architektura-one.md` rozdz. 2. Wartości składnika w rejestrze platformy mają identyfikator `one`.
 
 | Katalog | Zawartość |
@@ -20,3 +21,40 @@ Znacznik `nexus-account-specyfikacja` wskazuje ostatni stan z modułami kont, po
 - Node 26 i pnpm: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test`; Go dla `apps/update-server`: `go vet ./... && go test ./...`.
 - Bramka jakości: `nexus-releases gate` z `repozytorium/wydania` (profile `go`, `node`, `free` z `nexus-release.toml`).
 - Drzewo Chromium i `depot_tools/` leżą poza gitem w `materialy/chromium/`, `logs/` jest pomijany przez git: drzewo pobiera `apps/browser/scripts/sync.sh`, nakładkę nakłada `apps/browser/scripts/apply-patches.sh`.
+
+## Kto korzysta
+Użytkownicy przeglądarki Nexus One (Sync, aktualizacje), zespół budowy (kroki `one.*`), potok wydań.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `.bramka.toml` | konfiguracja lokalnej bramki jakości | szkielet repozytorium i kroki planu | tak |
+| `.gitignore` | pliki pomijane przez git | szkielet repozytorium i kroki planu | tak |
+| `.gitleaksignore` | wyjątki skanu sekretów gitleaks | szkielet repozytorium i kroki planu | tak |
+| `.npmrc` | rejestr pakietów `@nexus` | szkielet repozytorium i kroki planu | tak |
+| `.nvmrc` | wersja Node | szkielet repozytorium i kroki planu | tak |
+| `.prettierignore` | pliki pomijane przez Prettier | szkielet repozytorium i kroki planu | tak |
+| `.prettierrc.json` | ustawienia Prettier | szkielet repozytorium i kroki planu | tak |
+| `LICENSE` | licencja | szkielet repozytorium i kroki planu | tak |
+| `README.md` | opis katalogu | szkielet repozytorium i kroki planu | tak |
+| `apps/` | programy (osobno budowane i wdrażane) | szkielet repozytorium i kroki planu | tak |
+| `config/` | konfiguracja i przykładowe ustawienia środowiska (bez sekretów) | szkielet repozytorium i kroki planu | tak |
+| `contracts/` | kontrakty i oczekiwania wobec innych składników | szkielet repozytorium i kroki planu | tak |
+| `deploy/` | wdrożenie: szablony jednostek, wartości etapów, wydanie | szkielet repozytorium i kroki planu | tak |
+| `docs/` | dokumentacja: ADR, architektura, instrukcje | szkielet repozytorium i kroki planu | tak |
+| `eslint.config.mjs` | konfiguracja ESLint | szkielet repozytorium i kroki planu | tak |
+| `eslint.rules.mjs` | reguły rozmiaru i granic warstw (zał. A.13), zarządzane szablonem | szkielet repozytorium i kroki planu | tak |
+| `extensions/` | deklaracja punktów rozszerzeń Premium | szkielet repozytorium i kroki planu | tak |
+| `go.mod` | moduł Go (`apps/update-server`) | szkielet repozytorium i kroki planu | tak |
+| `lefthook.yml` | haki git przed zatwierdzeniem | szkielet repozytorium i kroki planu | tak |
+| `nexus-release.toml` | deklaracja składnika dla potoku wydań | szkielet repozytorium i kroki planu | tak |
+| `openapi/` | opis API generowany z kodu | szkielet repozytorium i kroki planu | tak |
+| `package.json` | obszar roboczy pnpm i skrypty | szkielet repozytorium i kroki planu | tak |
+| `pnpm-lock.yaml` | zamek zależności pnpm | szkielet repozytorium i kroki planu | tak |
+| `pnpm-workspace.yaml` | pakiety obszaru roboczego pnpm | szkielet repozytorium i kroki planu | tak |
+| `tools/` | narzędzia budowy, kontroli i pakowania | szkielet repozytorium i kroki planu | tak |
+| `turbo.json` | zadania Turborepo | szkielet repozytorium i kroki planu | tak |
+| `vitest.config.ts` | ustawienia Vitest | szkielet repozytorium i kroki planu | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git; nowy plik lub katalog w korzeniu dopisuje się do wykazu.
