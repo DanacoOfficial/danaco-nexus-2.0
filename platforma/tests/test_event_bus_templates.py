@@ -70,7 +70,7 @@ def test_jednostka_dziala_na_koncie_i_grupie_gniazd_klastra(instance: str) -> No
     assert "RestrictAddressFamilies=AF_UNIX\n" in unit
     assert "RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco/uslugi/valkey\n" in unit
     assert "OnFailure=danaco-powiadom@%n.service\n" in unit
-    assert not [line for line in unit.splitlines() if "/danaco/nexus" in line]
+    assert not [line for line in unit.splitlines() if "/danaco-projects/danaco-nexus-1.0" in line]
 
 
 @pytest.mark.parametrize("instance", sorted(INSTANCES))

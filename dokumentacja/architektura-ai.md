@@ -23,7 +23,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Qdrant | — |
 | Host i trasy publiczne | `ai.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/ai/v1/*`; przedsionek ekosystemu `ai.test.danaco-nexus.pl`, przedsionek składnika `ai.przedsionek.danaco-nexus.pl` |
 | Trasy wewnętrzne | `/api/ai/v1/internal/*` i `/metrics` na porcie wewnętrznym `+1` (`127.0.0.1`), poza Caddy; `/health/live` i `/health/ready` na porcie HTTP (Caddy odpowiada na nie `404` z zewnątrz) |
-| Sekrety | `/danaco/nexus/aplikacja/srodowiska/<srod>/ai/sekrety/` (pliki 0600), do procesu przez `LoadCredential` |
+| Sekrety | `/etc/danaco/nexus-home/<srodowisko>/ai/secrets/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | — |
 
 Architektura i plan są parą (`plan-wykonawczy-ai.md`). Kroki planu mają identyfikatory `ai.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`architektura-nexus.md` rozdz. 0.5).
@@ -433,7 +433,7 @@ Tabele dzisiejsze, które **nie** przechodzą do schematu `ai`: `conversations`,
 
 ### 6.1 Ścieżki dotyczące Nexus AI (czat, głos, OCR, pliki, tłumacz, tryb badawczy, wycinanie)
 
-| Ścieżka źródłowa (`/danaco/nexus/nexus-ai`) | Miejsce docelowe | Rodzaj |
+| Ścieżka źródłowa (`/danaco-projects/danaco-nexus-1.0/nexus/kod`) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `frontend/src/shell/plikiDoRozmowy.ts`, `zalacznikDoRozmowy.ts`, `Incognito.tsx`, `TasksPanel.tsx`, `useEscZatrzymaj.ts`, `polecenia.ts` | `nexus-ai/frontend/src/chat/` | przenieść; adresy na `/api/ai/v1` (w tym pośrednik `/api/ai/v1/agent/*`); obsługa `429 zbyt-wiele-zadan` w pasku zadań |
 | `frontend/src/shell/WidokRozmowy.tsx`, `useChat.ts`, `useRozmowa.ts`, `turnDisplay.ts` | `nexus-agent/packages/agent-client/agent-conversation` (`@nexus/agent-conversation`, `architektura-agent-nexus.md` rozdz. 9.4 i 12, krok `agent-nexus.28`); `nexus-ai/frontend/src/chat/` składa z nich widok czatu i dokłada własne akcje (załączniki, incognito, tryb głosowy, polecenia „/”) | wydzielić; obsługa `message.accepted`, `interaction.requested`, `auth.expired` w pakiecie |
@@ -636,7 +636,7 @@ Binaria są budowane i podpisywane w potoku wydań na serwerze (`nexus-wydania a
 
 ### 10.7 Sklepy, podpisywanie i aktualizacje
 
-`solutions/09-r09.md` rozdz. 9–10: serwer aktualizacji zostaje w `nexus-one` (trasy `/api/one/v1/updates/…`, `r09.09`); sekrety podpisu w `/danaco/nexus/runnery/wydania-sekrety/` (0700 `nexus-wydania`, `architektura-platforma.md`); metryka awarii `nexus_home_native_crash_reports_total`; płatność Premium w aplikacjach sklepowych — decyzja D28 planu głównego.
+`solutions/09-r09.md` rozdz. 9–10: serwer aktualizacji zostaje w `nexus-one` (trasy `/api/one/v1/updates/…`, `r09.09`); sekrety podpisu w `/etc/danaco/nexus-home/runners/release-secrets/` (0700 `nexus-wydania`, `architektura-platforma.md`); metryka awarii `nexus_home_native_crash_reports_total`; płatność Premium w aplikacjach sklepowych — decyzja D28 planu głównego.
 
 Elementy składnika `ai`:
 

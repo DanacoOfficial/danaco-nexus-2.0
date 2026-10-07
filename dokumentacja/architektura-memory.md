@@ -23,7 +23,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Qdrant | kolekcje `memory_user_<hex>_minilm384`, `memory_space_<hex>_minilm384`; token JWT `rw` na kolekcje środowiska |
 | Host i trasy publiczne | `memory.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/memory/v1/*`; przedsionek ekosystemu `memory.test.danaco-nexus.pl`, przedsionek składnika `memory.przedsionek.danaco-nexus.pl` |
 | Trasy wewnętrzne | `/api/memory/v1/internal/*` i `/metrics` na porcie wewnętrznym `+1` (`127.0.0.1`), poza Caddy; `/health/live` i `/health/ready` na porcie HTTP (Caddy odpowiada na nie `404` z zewnątrz) |
-| Sekrety | `/danaco/nexus/aplikacja/srodowiska/<srod>/memory/sekrety/` (pliki 0600), do procesu przez `LoadCredential` |
+| Sekrety | `/etc/danaco/nexus-home/<srodowisko>/memory/secrets/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | — |
 
 Architektura i plan są parą (`plan-wykonawczy-memory.md`). Kroki planu mają identyfikatory `memory.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`architektura-nexus.md` rozdz. 0.5).

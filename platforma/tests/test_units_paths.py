@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from paths import jednostki_ns341156, uslugi_ns341156, wiersze
 
-PRODUKCJA = "/danaco/nexus/aplikacja/produkcja"
+PRODUKCJA = "/danaco-projects/danaco-nexus-1.0/nexus/produkcja"
 
 
 def test_konfiguracje_uslug_leza_w_konfiguracji_produkcji() -> None:

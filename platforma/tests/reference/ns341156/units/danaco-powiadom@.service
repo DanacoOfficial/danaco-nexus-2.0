@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco — powiadomienie e-mail o awarii %i
-Documentation=file:///danaco/nexus/aplikacja/produkcja/biezaca/deploy/serwer/POWIADOMIENIA.md
+Documentation=file:///danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/deploy/serwer/POWIADOMIENIA.md
 
 [Service]
 Type=oneshot

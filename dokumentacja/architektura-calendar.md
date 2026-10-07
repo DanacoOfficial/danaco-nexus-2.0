@@ -65,7 +65,7 @@ Miejsce w ekosystemie: korzysta z Nexus Mail (Stalwart, `jmap-client`), tożsamo
 
 ## 2. Stan wyjściowy (inwentarz, ścieżki sprawdzone 2026-10-03)
 
-### 2.1 Nexus Mail F8 (`/danaco/nexus/nexus-mail`)
+### 2.1 Nexus Mail F8 (`/danaco-projects/danaco-nexus-1.0/nexus-mail/kod`)
 
 | Element | Ścieżka | Fakty |
 |---|---|---|
@@ -83,7 +83,7 @@ Miejsce w ekosystemie: korzysta z Nexus Mail (Stalwart, `jmap-client`), tożsamo
 | Plan Stalwarta | `nexus-mail-server/packages/stalwart-plan/src/plan.ts`; `packages/stalwart-client/src/client.ts` `SUSPENDED_PERMISSIONS` (`calendarAlarmsSend`, `calendarSchedulingSend`) | plan nie konfiguruje planowania kalendarza (wartości domyślne Stalwarta: `autoAddInvitations` = false, wymóg DMARC); webhook Stalwarta przesyła wyłącznie zdarzenia kolejki, dostarczenia i SMTP (`WEBHOOK_EVENTS`) |
 | DNS | `nexus-mail-server/packages/dns-zone/src/records.ts` | rekordy SRV `_caldavs._tcp`, `_carddavs._tcp` i TXT `path=/.well-known/caldav` |
 
-### 2.2 Nexus AI (`/danaco/nexus/nexus-ai`)
+### 2.2 Nexus AI (`/danaco-projects/danaco-nexus-1.0/nexus/kod`)
 
 | Element | Ścieżka | Fakty |
 |---|---|---|
@@ -96,7 +96,7 @@ Miejsce w ekosystemie: korzysta z Nexus Mail (Stalwart, `jmap-client`), tożsamo
 | Interfejs | `frontend/src/modules/kalendarz/` (`KalendarzPage.tsx` 637, `EventDialog.tsx` 294, `grid.ts` 148, `PanelBoczny.tsx` 155, `api.ts` 73, `index.tsx` 14) | React 19 + Vite 8; siatka tygodnia i miesiąca, okno wydarzenia, kolumna boczna z podpowiedziami dla agenta |
 | Testy | `backend/tests/test_biuro_kalendarz.py` (10 testów) | |
 
-### 2.3 Nexus One (`/danaco/nexus/nexus-one-1`)
+### 2.3 Nexus One (`/danaco-projects/danaco-nexus-1.0/nexus-one/kod`)
 
 | Element | Ścieżka | Fakty |
 |---|---|---|

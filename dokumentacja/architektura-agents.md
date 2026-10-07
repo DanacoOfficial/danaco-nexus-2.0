@@ -23,7 +23,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Qdrant | — |
 | Host i trasy publiczne | `agents.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/agents/v1/*`, kanał urządzeń `wss://agents.danaco-nexus.pl/api/agents/v1/browser/channel`; przedsionek ekosystemu `agents.test.danaco-nexus.pl`, przedsionek składnika `agents.przedsionek.danaco-nexus.pl` |
 | Trasy wewnętrzne | `/api/agents/v1/internal/*` i `/metrics` na porcie wewnętrznym `+1` (`127.0.0.1`), poza Caddy; `/health/live` i `/health/ready` na porcie HTTP (Caddy odpowiada na nie `404` z zewnątrz) |
-| Sekrety | `/danaco/nexus/aplikacja/srodowiska/<srod>/agents/sekrety/` (pliki 0600), do procesu przez `LoadCredential` |
+| Sekrety | `/etc/danaco/nexus-home/<srodowisko>/agents/secrets/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | — |
 
 Architektura i plan są parą (`plan-wykonawczy-agents.md`). Kroki planu mają identyfikatory `agents.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`architektura-nexus.md` rozdz. 0.5).

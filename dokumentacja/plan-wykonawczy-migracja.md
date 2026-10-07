@@ -153,7 +153,7 @@ Punkty cofnięcia — **każdy wymaga zatwierdzenia właściciela** (zasada: kop
 
 | Id | Co | Kiedy | Rozmiar (dziś) | Miejsce | Usunięcie | Zatwierdzenie |
 |---|---|---|---|---|---|---|
-| P-C1 | zrzut logiczny bazy `nexus` (`pg_dump -Fc`) | tuż przed O1 | ok. 13 MB | `/danaco/nexus/aplikacja/kopie/<data>-migracja/nexus.dump` (0600) | po P6 | **wymagane — właściciel** |
+| P-C1 | zrzut logiczny bazy `nexus` (`pg_dump -Fc`) | tuż przed O1 | ok. 13 MB | `/danaco-projects/danaco-nexus-1.0/nexus/kopie/<data>-migracja/nexus.dump` (0600) | po P6 | **wymagane — właściciel** |
 | P-C2 | migawka magazynu Stalwarta (`/danaco/poczta/dane` przy zatrzymanym serwerze) i eksport planu | tuż przed P3 | ok. 12 MB | jak wyżej, `stalwart-dane.tar.zst` | O2 + 28 dni | **wymagane — właściciel** (ten sam punkt wskazuje `architektura-mail.md`) |
 | P-C3 | zrzut bazy `nextcloud` (`pg_dump -Fc`) | tuż przed O3 | ok. 22 MB | jak wyżej, `nextcloud.dump` | O3 + 28 dni | **wymagane — właściciel** |
 | P-C4 | eksport stanu Stripe (lista klientów i subskrypcji z `metadata.nexus_sub`/`uzytkownik`; odczyt przez `nexus-billing`, bo migracja nie zna klucza Stripe — `architektura-platnosci.md` część P U8) | tuż przed O1 | dziś 0 obiektów | jak wyżej, JSON | po P6 | **wymagane — właściciel** (pominięty, gdy 0 obiektów) |

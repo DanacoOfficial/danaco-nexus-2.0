@@ -40,7 +40,7 @@ Przedsionki działają na jednej instancji (`@1`); druga instancja istnieje tylk
 
 | Sprawa | Ustalenie |
 |---|---|
-| Magazyn załączników | **przekaz** w katalogu danych `nexus-chat` (`/danaco/nexus/aplikacja/srodowiska/<srod>/chat/dane/przekaz/`): plik czeka na pobranie przez odbiorców najwyżej 7 dni, potem jest usuwany; nie trafia do Nexus Cloud nadawcy i nie liczy się do miejsca planu; rozmiar pliku wg `chat.attachment_max_bytes` (Free 10 MB, plany płatne 100 MB — `architektura-nexus.md` zał. A.14); odbiorca zapisuje plik na urządzeniu albo — gdy ma miejsce w planie — w swoim Nexus Cloud (rozdz. 6.1) |
+| Magazyn załączników | **przekaz** w katalogu danych `nexus-chat` (`/danaco-projects/danaco-nexus-2.0/nexus-chat/<srod>/dane/przekaz/`): plik czeka na pobranie przez odbiorców najwyżej 7 dni, potem jest usuwany; nie trafia do Nexus Cloud nadawcy i nie liczy się do miejsca planu; rozmiar pliku wg `chat.attachment_max_bytes` (Free 10 MB, plany płatne 100 MB — `architektura-nexus.md` zał. A.14); odbiorca zapisuje plik na urządzeniu albo — gdy ma miejsce w planie — w swoim Nexus Cloud (rozdz. 6.1) |
 | Usunięcie konta i eksport | konsument `identity.account.deleted` i `identity.account.export_requested` w grupie `chat.events` (rozstrzygnięcia 4 i 5, zał. A.7) |
 | Grupa konsumentów | jedna grupa `chat.events` |
 | Zgłoszenia nadużyć | kolejka i rozstrzygnięcia w panelu operatora przez trasy wewnętrzne czatu (`solutions/15-r15.md` rozdz. 5.1 i 11.3); zdarzenie `chat.report.created` dla grupy `platform.support` |

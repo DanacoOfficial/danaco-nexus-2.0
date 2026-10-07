@@ -12,7 +12,7 @@ from services import configs
 from services.files import czytaj
 
 WZORCE_KONFIGURACJI = WZORCE / "configs"
-DANE_NS341156 = "/danaco/nexus/aplikacja/produkcja/dane/"
+DANE_NS341156 = "/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/"
 SZABLONY = sorted(
     p.relative_to(SZABLONY_KONFIGURACJI) for p in SZABLONY_KONFIGURACJI.rglob("*.template")
 )

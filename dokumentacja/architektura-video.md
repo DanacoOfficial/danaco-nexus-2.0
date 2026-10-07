@@ -23,7 +23,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Qdrant | — |
 | Host i trasy publiczne | `video.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/video/v1/*`; przedsionek ekosystemu `video.test.danaco-nexus.pl`, przedsionek składnika `video.przedsionek.danaco-nexus.pl` |
 | Trasy wewnętrzne | `/api/video/v1/internal/*` i `/metrics` na porcie wewnętrznym `+1` (`127.0.0.1`), poza Caddy; `/health/live` i `/health/ready` na porcie HTTP (Caddy odpowiada na nie `404` z zewnątrz) |
-| Sekrety | `/danaco/nexus/aplikacja/srodowiska/<srod>/video/sekrety/` (pliki 0600), do procesu przez `LoadCredential` |
+| Sekrety | `/etc/danaco/nexus-home/<srodowisko>/video/secrets/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | rendery wykonuje `nexus-agent` jako zadania w tle (start od razu, bez kolejki); bez własnego procesu roboczego (korekta wiersza `architektura-platforma.md` część E 5.3) |
 
 Architektura i plan są parą (`plan-wykonawczy-video.md`). Kroki planu mają identyfikatory `video.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`architektura-nexus.md` rozdz. 0.5).
@@ -341,7 +341,7 @@ Spot i intro dźwiękowe są projektami `kind='audio'` na tej samej osi czasu (�
 ## 9. Migracja kodu
 
 
-| Ścieżka źródłowa (`/danaco/nexus/nexus-ai`) | Miejsce docelowe | Rodzaj |
+| Ścieżka źródłowa (`/danaco-projects/danaco-nexus-1.0/nexus/kod`) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `frontend/src/modules/studio/Montaz.tsx` (`MontazPanel`, `RUCHY`, `KADRY`, `NASTROJE`, `PRZEJSCIA`, `MONTAZ_ACCEPT`) | `nexus-video/apps/web/src/montaz/` | przenieść; `montazPrompt` zastąpić zapisem osi czasu przez API |
 | `frontend/src/modules/studio/index.tsx` (część „Nagranie” dla wideo: `trim`, `convert`, `compress`) | `nexus-video/apps/web/src/operacje/` | wydzielić |
