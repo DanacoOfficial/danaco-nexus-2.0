@@ -1,9 +1,9 @@
 [Unit]
 Description=Danaco Nexus Identity: serwer OIDC i API konta (production)
 OnFailure=danaco-powiadom@%n.service
-After=network-online.target danaco-nexus-postgres.service danaco-nexus-valkey.service
+After=network-online.target danaco-nexus-2-postgres-production.service danaco-nexus-valkey.service
 Wants=network-online.target
-Requires=danaco-nexus-postgres.service danaco-nexus-valkey.service
+Requires=danaco-nexus-2-postgres-production.service danaco-nexus-valkey.service
 RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services
 PartOf=danaco-nexus-identity.target
 

@@ -1,9 +1,9 @@
 [Unit]
 Description=Danaco Nexus Identity: serwer OIDC i API konta (test)
 OnFailure=danaco-powiadom@%n.service
-After=network-online.target danaco-nexus-postgres-staging.service danaco-nexus-valkey-test.service
+After=network-online.target danaco-nexus-2-postgres-staging.service danaco-nexus-valkey-test.service
 Wants=network-online.target
-Requires=danaco-nexus-postgres-staging.service danaco-nexus-valkey-test.service
+Requires=danaco-nexus-2-postgres-staging.service danaco-nexus-valkey-test.service
 RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services
 PartOf=danaco-nexus-identity-test.target
 
