@@ -3,7 +3,7 @@
 
 Dla każdego drzewa roboczego w materialy/budowa/drzewa: niezapisane zmiany trafiają do commitu na gałęzi
 kroku; gałąź repozytorium z GitHubem jest wypychana (kod/ elementów nie ma zdalnego), a brakujący plik
-materialy/budowa/progress/<krok>.md powstaje ze stanu kroku i historii gałęzi.
+materialy/budowa/postep/<krok>.md powstaje ze stanu kroku i historii gałęzi.
 """
 
 import datetime as dt
@@ -14,8 +14,8 @@ from pathlib import Path
 PROJEKT = Path("/danaco-projects/danaco-nexus-2.0")
 BUILD = PROJEKT / "materialy" / "budowa"
 DRZEWA = BUILD / "drzewa"
-POSTEP = BUILD / "progress"
-STAN = BUILD / "state"
+POSTEP = BUILD / "postep"
+STAN = BUILD / "kroki"
 MAKS_PLIK = 5 * 1024 * 1024
 GIT = [
     "git",

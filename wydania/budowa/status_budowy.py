@@ -1,4 +1,4 @@
-"""Zestawienie stanu budowy Nexus 2.0 dla właściciela: materialy/budowa/logs/status.md."""
+"""Zestawienie stanu budowy Nexus 2.0 dla właściciela: materialy/budowa/dzienniki/stan-budowy.md."""
 
 import collections
 import glob
@@ -16,11 +16,11 @@ NAZWY = {
 }
 S = [
     d
-    for d in (json.loads(Path(p).read_text()) for p in glob.glob(str(B / "state" / "*.json")))
+    for d in (json.loads(Path(p).read_text()) for p in glob.glob(str(B / "kroki" / "*.json")))
     if not d["krok"].startswith("naprawa.")
 ]
 OPIS = {
-    k: v["opis"] for k, v in json.loads((B / "dane" / "harmonogram-wynik.json").read_text()).items()
+    k: v["opis"] for k, v in json.loads((B / "dane" / "harmonogram.json").read_text()).items()
 }
 c = collections.Counter(d["stan"] for d in S)
 w = ["# Stan budowy Nexus 2.0", "", f"Kroków razem: {len(S)}", "", "| Stan | Liczba |", "|---|---|"]
@@ -37,5 +37,5 @@ for stan in ["zakonczony", "w_toku", "do_weryfikacji", "czeka", "zablokowany"]:
                 else ""
             )
             w.append(f"- `{d['krok']}` {opis}{dop}")
-(B / "logs" / "status.md").write_text("\n".join(w) + "\n")
+(B / "dzienniki" / "stan-budowy.md").write_text("\n".join(w) + "\n")
 print(dict(c))

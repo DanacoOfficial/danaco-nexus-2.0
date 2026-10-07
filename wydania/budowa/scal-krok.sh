@@ -34,6 +34,6 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; then
 fi
 git -C "$KOD" worktree remove "$D" && git -C "$KOD" branch -q -D "krok/$K"
 "$P/repozytorium/wydania/budowa/wyslij-element.sh" "$E" || exit 1
-# po scaleniu pliki kroku są zbędne (decyzje są w logs/decisions.md): dzienniki bramki, postęp, notatka
-rm -rf "$B/logs/$K" "$B/logs/$K"-* "$B/progress/$K.md" "$B/notes/$K.md"
+# po scaleniu pliki kroku są zbędne (decyzje są w dzienniki/decyzje.md): dzienniki bramki, postęp, notatka
+rm -rf "$B/dzienniki/$K" "$B/dzienniki/$K"-* "$B/postep/$K.md" "$B/ustalenia/$K.md"
 echo "$K: zielona, scalony do $E/kod ($(git -C "$KOD" rev-parse --short HEAD)), repozytorium/$E wypchnięte"

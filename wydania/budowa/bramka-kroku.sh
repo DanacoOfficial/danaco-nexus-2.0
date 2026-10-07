@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Bramka gałęzi kroku: nexus-releases gate z narzędziem z repozytorium/wydania (main).
 # Użycie: bramka-kroku.sh <katalog składnika w drzewie roboczym> <identyfikator kroku>
-# Pełny wynik: materialy/budowa/logs/<krok>/gate.txt i gate.json; na ekran tylko czerwone kontrole.
+# Pełny wynik: materialy/budowa/dzienniki/<krok>/gate.txt i gate.json; na ekran tylko czerwone kontrole.
 set -uo pipefail
 DRZEWO=$1
 KROK=$2
 B=/danaco-projects/danaco-nexus-2.0/materialy/budowa
-LOG=$B/logs/$KROK
+LOG=$B/dzienniki/$KROK
 VENV=$TMPDIR/venv-$KROK
 mkdir -p "$LOG"
 cd "$DRZEWO" || exit 2
@@ -26,7 +26,7 @@ PRZYG=0
   # pakiety przestrzeni roboczej muszą być zbudowane, zanim kontrole typów zobaczą ich deklaracje
   if [ -f pnpm-workspace.yaml ]; then pnpm -r --if-present --silent build || PRZYG=1; fi
 } > "$LOG/przygotowanie.txt" 2>&1
-export PATH=$VENV/bin:$DRZEWO/node_modules/.bin:$B/venvs/gate-tool/bin:$PATH
+export PATH=$VENV/bin:$DRZEWO/node_modules/.bin:$B/srodowiska-python/narzedzie-bramki/bin:$PATH
 nexus-releases gate --event pr --report "$LOG/gate.json" > "$LOG/gate-wyjscie.txt" 2>&1
 KOD=$?
 {
