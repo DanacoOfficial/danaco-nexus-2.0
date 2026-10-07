@@ -1,7 +1,7 @@
-# nexus-platform/apps/server/pipeline
+# platforma/apps/server/pipeline
 
 ## Cel
-Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, runnerów i rejestru pakietów (`architektura-platforma.md` część E rozdz. 5.8, kroki `platforma.E29` i `platforma.E30`) oraz katalogi rejestru wydań, skrzynka przyjęć i jednostki jej obsługi.
+Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, kont bramki (runnerów) i rejestru pakietów (`architektura-platforma.md` część E rozdz. 5.8, kroki `platforma.E29` i `platforma.E30`) oraz katalogi rejestru wydań, skrzynka przyjęć i jednostki jej obsługi.
 
 ## Kto korzysta
 `python -m server.install potok` i `registry` (właściciel serwera, root), kroki `platforma.E31`–`E33`, `E35`, `W05`, `W07`.
@@ -16,10 +16,10 @@ Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, runnerów i reje
 | `sudoers.py` | render, sprawdzenie `visudo -cf` i zapis `/etc/sudoers.d/danaco-nexus-pipeline` (0440) | krok `platforma.E29` | tak |
 | `network.py` | render `/etc/nftables.d/danaco-nexus-runners.nft` (tabela `inet danaco_nexus_runners`) i jednostki `danaco-nexus-runners-nft.service` | krok `platforma.E29` | tak |
 | `command.py` | podpolecenia `potok` i `registry` instalatora | krok `platforma.E29`, `platforma.E30` | tak |
-| `registry_layout.py` | katalogi `releases/{incoming,apps,ecosystem,log,keys}`, `registries/{npm,python}` i `pipeline/locks` z właścicielami, trybami i bez ACL; dziennik `events.jsonl` z `chattr +a`; zapis opisów katalogów | krok `platforma.E30` | tak |
+| `registry_layout.py` | katalogi `materialy/potok/wydania/{incoming,apps,ecosystem,log,keys}`, `materialy/potok/rejestry/{npm,python}` i `materialy/potok/locks` z właścicielami, trybami i bez ACL; dziennik `events.jsonl` z `chattr +a`; zapis opisów katalogów | krok `platforma.E30` | tak |
 | `registry_units.py` | `danaco-nexus-releases-intake.{path,service,timer}` i `danaco-nexus-releases-intake-cleanup.{service,timer}` | krok `platforma.E30` | tak |
 | `seal.py` | nakładka `danaco-nexus-releases-seal` (root przez sudo): `--prepare <składnik>`, `<składnik> <wersja>`, `--ecosystem <wersja>`; dowiązania twarde do poprzedniej wersji, właściciel `root`, odebrany zapis, `rename(2)`; plik samodzielny kopiowany do `/usr/local/sbin` | krok `platforma.W07` | tak |
-| `tool_install.py` | środowisko `pipeline/tool/venv` z koła repozytorium, wywołanie `/usr/local/bin/nexus-releases`, kopia nakładki i klucz publiczny w `releases/keys/` | krok `platforma.W07` | tak |
+| `tool_install.py` | środowisko `materialy/potok/tool/venv` z koła `../wydania`, wywołanie `/usr/local/bin/nexus-releases`, kopia nakładki i klucz publiczny w `materialy/potok/wydania/keys/` | krok `platforma.W07` | tak |
 | `registry-docs/` | treści `README.md` katalogów `incoming`, `log` i `keys` | krok `platforma.E30` | tak |
 
 ## Polecenia
@@ -27,11 +27,11 @@ Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, runnerów i reje
 - `python -m server.install potok --wykonaj` (root) zakłada grupy i konta, zapisuje sudoers po kontroli `visudo`, zapisuje tabelę nftables i jednostkę, włącza ją i ładuje.
 
 - `python -m server.install registry` wypisuje katalogi z prawami i jednostki, nic nie zmienia.
-- `python -m server.install tool` wypisuje, co zostanie zainstalowane; `tool --wykonaj` (root) buduje koło `nexus_platform`, zakłada środowisko `pipeline/tool/venv`, zapisuje `/usr/local/bin/nexus-releases` i `/usr/local/sbin/danaco-nexus-releases-seal` oraz kopiuje klucz publiczny podpisu do `releases/keys/`.
+- `python -m server.install tool` wypisuje, co zostanie zainstalowane; `tool --wykonaj` (root) buduje koło `nexus-releases`, zakłada środowisko `materialy/potok/tool/venv`, zapisuje `/usr/local/bin/nexus-releases` i `/usr/local/sbin/danaco-nexus-releases-seal` oraz kopiuje klucz publiczny podpisu do `materialy/potok/wydania/keys/`.
 - `python -m server.install registry --wykonaj` (root; wymaga wcześniejszego `potok --wykonaj`) zakłada katalogi pod `/danaco-projects/danaco-nexus-2.0`, zapisuje opisy katalogów, zakłada dziennik zdarzeń z `chattr +a`, zapisuje jednostki i włącza ścieżkę oraz oba timery.
 
 ## Skrzynka przyjęć
-Runner zapisuje przesyłkę w `releases/incoming/work/<repozytorium>--<run_id>/` i przenosi ją `rename(2)` do `releases/incoming/ready/`. Niepusty `ready/` uruchamia usługę przyjęcia jako `nexus-pipeline`; pusta skrzynka pomija uruchomienie. Polecenie `nexus-releases accept --all` i nakładkę utwardzającą instaluje `python -m server.install tool --wykonaj` (krok `platforma.W07`); bez zainstalowanego narzędzia usługa kończy się błędem po wpisaniu nazwy przyjęcia do dziennika systemd, a po awarii czeka 5 s, żeby jednostka ścieżki nie przekroczyła limitu uruchomień. Sprzątanie `work/` (wpisy starsze niż 6 h, przez kosz serwera) działa co godzinę.
+`nexus-releases artifact build` zapisuje przesyłkę aplikacji w `materialy/potok/wydania/incoming/work/nexus-<aplikacja>--<wersja>/` i przenosi ją `rename(2)` do `incoming/ready/`. Niepusty `ready/` uruchamia usługę przyjęcia jako `nexus-pipeline`; pusta skrzynka pomija uruchomienie. Polecenie `nexus-releases accept --all` i nakładkę utwardzającą instaluje `python -m server.install tool --wykonaj` (krok `platforma.W07`); bez zainstalowanego narzędzia usługa kończy się błędem po wpisaniu nazwy przyjęcia do dziennika systemd, a po awarii czeka 5 s, żeby jednostka ścieżki nie przekroczyła limitu uruchomień. Sprzątanie `work/` (wpisy starsze niż 6 h, przez kosz serwera) działa co godzinę.
 
 ## Sieć
 Tabela jest własna i wczytywana bez `flush ruleset`, więc reguły ufw i innych tabel zostają. Usługa `nftables.service` pozostaje wyłączona.

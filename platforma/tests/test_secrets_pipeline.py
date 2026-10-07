@@ -54,10 +54,7 @@ def test_manifest_zawiera_pliki_z_planu() -> None:
     assert nazwy == {
         ("pipeline", "release-signing.key"),
         ("pipeline", "release-signing.password"),
-        ("pipeline", "github-read.token"),
-        ("pipeline", "github-write.token"),
         ("pipeline", "npm-publish.token"),
-        ("runners", "github-runners.token"),
     }
     assert secrets_pipeline.MIEJSCA_POTOKU["releases"].katalog == "runners/release-secrets"
 
@@ -93,32 +90,32 @@ def test_kontrola_zglasza_brak_plikow_i_katalogu(tmp_path: Path) -> None:
     bledy = komunikaty(secrets_pipeline.sprawdz(tmp_path), "blad")
     assert "pipeline: brak katalogu sekrety/" in bledy
     bledy = komunikaty(secrets_pipeline.sprawdz(tmp_path.parent / "brak"), "blad")
-    assert "runners: brak katalogu sekrety/" in bledy
+    assert "releases: brak katalogu sekrety/" in bledy
 
 
 def test_kontrola_zglasza_brak_pliku_prawa_i_pusty_plik(korzen: Path) -> None:
     wypelnij(korzen)
     katalog = korzen / "pipeline/secrets"
-    (katalog / "github-write.token").unlink()
-    (katalog / "github-read.token").chmod(0o644)
+    (katalog / "release-signing.password").unlink()
+    (katalog / "release-signing.key").chmod(0o644)
     (katalog / "npm-publish.token").write_text("", encoding="utf-8")
     (katalog / "npm-publish.token").chmod(0o600)
     bledy = komunikaty(secrets_pipeline.sprawdz(korzen, "pipeline"), "blad")
-    assert "pipeline/github-write.token: brak pliku" in bledy
-    assert "pipeline/github-read.token: prawa 0644, wymagane 0600" in bledy
+    assert "pipeline/release-signing.password: brak pliku" in bledy
+    assert "pipeline/release-signing.key: prawa 0644, wymagane 0600" in bledy
     assert "pipeline/npm-publish.token: plik jest pusty" in bledy
 
 
 def test_kontrola_ostrzega_o_wieku_tokenu_i_nadmiarowym_pliku(korzen: Path) -> None:
     wypelnij(korzen)
-    token = korzen / "pipeline/secrets/github-read.token"
-    stary = time.time() - 91 * DOBA
+    token = korzen / "pipeline/secrets/npm-publish.token"
+    stary = time.time() - 181 * DOBA
     os.utime(token, (stary, stary))
-    (korzen / "runners/secrets/obcy").write_text("x", encoding="utf-8")
+    (korzen / "pipeline/secrets/obcy").write_text("x", encoding="utf-8")
     wyniki = secrets_pipeline.sprawdz(korzen)
     ostrzezenia = komunikaty(wyniki, "ostrzezenie")
-    assert "pipeline/github-read.token: wiek 91 dni przekracza okres rotacji 90" in ostrzezenia
-    assert "runners/obcy: plik poza manifestem sekretów" in ostrzezenia
+    assert "pipeline/npm-publish.token: wiek 181 dni przekracza okres rotacji 180" in ostrzezenia
+    assert "pipeline/obcy: plik poza manifestem sekretów" in ostrzezenia
     assert komunikaty(wyniki, "blad") == []
 
 
@@ -175,12 +172,12 @@ def test_polecenie_zaloz_czyta_wartosc_ze_standardowego_wejscia(
     korzen: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr("sys.stdin", io.StringIO(WARTOSC))
-    kod = secrets.main(["--korzen", str(korzen), "zaloz", "runners", "github-runners.token"])
+    kod = secrets.main(["--korzen", str(korzen), "zaloz", "pipeline", "npm-publish.token"])
     assert kod == 0
     wyjscie = capsys.readouterr().out
     assert "ZAPISANO" in wyjscie
     assert WARTOSC not in wyjscie
-    assert (korzen / "runners/secrets/github-runners.token").read_text() == WARTOSC
+    assert (korzen / "pipeline/secrets/npm-publish.token").read_text() == WARTOSC
 
 
 def test_polecenie_odrzuca_generuj_i_nieznana_nazwe_potoku(

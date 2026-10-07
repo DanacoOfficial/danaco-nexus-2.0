@@ -32,8 +32,6 @@ def _wpisy(szablon: str) -> list[list[str]]:
 
 def test_sa_wszystkie_szablony_uslug() -> None:
     assert [str(p) for p in SZABLONY] == [
-        "cloud/Caddyfile.template",
-        "cloud/php/nextcloud.ini.template",
         "postgres/pg_hba.conf.template",
         "postgres/pg_ident.conf.template",
         "qdrant/config.yaml.template",

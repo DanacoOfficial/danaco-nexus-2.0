@@ -36,14 +36,13 @@ OKRES_STRIPE_DNI = 365
 NAZWY_STRIPE = frozenset({"stripe-secret-key", "stripe-webhook-secret"})
 _KLUCZ_USLUGI = re.compile(r"klucz(-[a-z]+)?-uslugi\.pem")
 POPRZEDNI = "-previous"
-OKRES_TOKENU_GITHUB_DNI = 90
 OKRES_KLUCZA_PODPISU_DNI = 365
 OKRES_TOKENU_NPM_DNI = 180
 
 
 @dataclass(frozen=True)
 class MiejsceSekretow:
-    """Katalog sekretów potoku, rejestru wydań i runnerów, wskazywany w poleceniach nazwą `grupa`."""
+    """Katalog sekretów potoku i kluczy podpisu klientów, wskazywany w poleceniach nazwą `grupa`."""
 
     grupa: str
     katalog: str
@@ -70,14 +69,12 @@ KATALOGI_POTOKU = (
     KatalogPotoku("pipeline", "nexus-pipeline", 0o700),
     KatalogPotoku("pipeline/secrets", "nexus-pipeline", 0o700),
     KatalogPotoku("runners", "root", 0o700),
-    KatalogPotoku("runners/secrets", "root", 0o700),
     KatalogPotoku("runners/release-secrets", "nexus-releases", 0o700),
 )
 MIEJSCA_POTOKU = {
     m.grupa: m
     for m in (
         MiejsceSekretow("pipeline", "pipeline/secrets", "nexus-pipeline"),
-        MiejsceSekretow("runners", "runners/secrets", "root"),
         MiejsceSekretow("releases", "runners/release-secrets", "nexus-releases"),
     )
 }
@@ -85,10 +82,7 @@ MIEJSCA_POTOKU = {
 SEKRETY_POTOKU = (
     SekretPotoku("pipeline", "release-signing.key", OKRES_KLUCZA_PODPISU_DNI),
     SekretPotoku("pipeline", "release-signing.password", OKRES_KLUCZA_PODPISU_DNI),
-    SekretPotoku("pipeline", "github-read.token", OKRES_TOKENU_GITHUB_DNI),
-    SekretPotoku("pipeline", "github-write.token", OKRES_TOKENU_GITHUB_DNI),
     SekretPotoku("pipeline", "npm-publish.token", OKRES_TOKENU_NPM_DNI, wymagany=False),
-    SekretPotoku("runners", "github-runners.token", OKRES_TOKENU_GITHUB_DNI),
 )
 # Klucz publiczny podpisu wydań leży obok katalogu sekretów i jest czytelny dla wszystkich kont.
 KLUCZ_PUBLICZNY_PODPISU = "pipeline/release-signing.pub"

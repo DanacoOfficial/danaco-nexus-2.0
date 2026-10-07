@@ -76,7 +76,8 @@ def test_forbidden_top_level_directory_is_reported(tmp_path: Path, name: str) ->
 
 def test_layout_directory_without_readme_is_reported() -> None:
     assert check_layout(["apps/README.md", "tests/a.py", ".github/x.yml"]) == [
-        "układ: katalog `tests/` nie ma README.md"
+        "układ: katalog `.github/` na najwyższym poziomie jest niedozwolony (zał. A.13)",
+        "układ: katalog `tests/` nie ma README.md",
     ]
 
 

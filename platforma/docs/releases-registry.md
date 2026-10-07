@@ -1,29 +1,32 @@
 # Rejestr wydań
 
 ## Cel
-Opis układu katalogu wydań (`/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania`, poza git), zasad niezmienności, kontroli integralności i sprzątania. Kod: pakiet `nexus_releases` w `apps/pipeline/`.
+Opis rejestru wydań aplikacji Nexus 2.0 (rozstrzygnięcie 29): katalog rejestru `/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania` (poza git), katalogi wersji i środowisk w elementach aplikacji, niezmienność wersji, kontrola integralności i sprzątanie. Kod: pakiet `nexus_releases` w `../../wydania/pipeline/` i polecenie `nexus-platform services` w `../apps/services/`.
 
 ## Kto korzysta
-Potok `nexus-platform` (przedsionek, promocja, cofnięcie), kontrola cykliczna, operator.
+Potok wydań (przyjęcie, przedsionek, produkcja, cofnięcie), kontrola cykliczna, właściciel serwera.
+
+## Jednostka wydania
+Wydaje się całą aplikację, czyli element z jednym repozytorium wewnętrznym `kod/`: 16 aplikacji (`home`, `ai`, `mail`, `one`, `chat`, `cloud`, `calendar`, `contacts`, `photos`, `search`, `password`, `wallet`, `desktop`, `mobile`, `design`, `brand`), każda z jedną wersją `RRRRMMDD-GGMMSS-<skrót commita>`. Części aplikacji (np. `identity`, `billing`, `website` w `nexus-home`) mają wpisy w `../../wydania/config/repositories.toml` tylko dla bramki; wydawalny jest wpis o identyfikatorze aplikacji. Platforma nie jest aplikacją i nie przechodzi przez rejestr.
 
 ## Układ
 | Ścieżka | Zawartość |
 |---|---|
-| `apps/<id>/versions/<wersja>/files/` | pliki wersji składnika; wersja ma nazwę `RRRRMMDD-GGMMSS-<skrót commita>` |
-| `apps/<id>/versions/<wersja>/MANIFEST.sha256` | suma SHA-256 każdego pliku z `files/` w formacie `sha256sum` |
-| `apps/<id>/versions/<wersja>/manifest.json` | dane wydania; pole `files_manifest_sha256` to suma `MANIFEST.sha256` |
-| `apps/<id>/channels/{staging,internal}` | dowiązania kanałów na `versions/<wersja>` |
-| `apps/<id>/channels/<kanał>-previous/1..5` | pięć poprzednich wersji kanału, od najnowszej |
-| `ecosystem/<wersja ekosystemu>/components.lock.json` | zamek: wersje składników tworzących ekosystem |
-| `channels/{test,production}` i `channels/<kanał>-previous/1..5` | kanały ekosystemu |
+| `materialy/potok/wydania/incoming/{work,ready}/` | skrzynka przyjęć przesyłek `nexus-<aplikacja>--<wersja>/` |
+| `materialy/potok/wydania/apps/<aplikacja>/versions/<wersja>/` | wersja przyjęta przez `nexus-releases accept`: `files/`, `MANIFEST.sha256`, `manifest.json` z podpisem `manifest.json.bundle`, `sbom.cdx.json`, `gate-report.json`, `SHA256SUMS` |
+| `materialy/potok/wydania/apps/<aplikacja>/channels/{staging,internal}` | kanały rejestru; `<kanał>-previous/1..5` to poprzednie wersje kanału |
+| `materialy/potok/wydania/ecosystem/<wersja>/components.lock.json` | podpisany zamek ekosystemu: wersje aplikacji (nie części) |
+| `materialy/potok/wydania/log/events.jsonl` | zdarzenia `platform.release.accepted` i `platform.release.rejected` |
+| `materialy/potok/wydania/keys/release-signing.pub` | klucz publiczny podpisu wydań |
+| `<element>/wersje/<wersja>/files/` | wersja aplikacji, z której działają środowiska |
+| `<element>/przedsionek/aplikacja`, `<element>/produkcja/aplikacja` | dowiązanie względne `../wersje/<wersja>/files`; obok `konfiguracja/` i `dane/` (część aplikacji ma dane w `dane/<składnik>`) |
+| `<element>/przywracanie/1…20` | poprzednie wersje produkcji, od najnowszej; przedsionek nie ma punktów cofnięcia |
+| `<element>/przywracanie/bazowy` | pierwsza wersja produkcyjna, nie przesuwa się |
 
-Wersja jest niezmienna: po przyjęciu nie ma prawa zapisu, a zmiana kanału przestawia dowiązanie jednym `rename(2)`.
-
-## Przyjęcie
-Wersje powstają wyłącznie przez `nexus-releases accept` (opis w `apps/pipeline/README.md`). Przyjęta wersja ma `files/`, `manifest.json` z podpisem `manifest.json.bundle`, `sbom.cdx.json`, `gate-report.json`, `MANIFEST.sha256` i `SHA256SUMS`; `.venv` w korzeniu `files/` nie wchodzi do `MANIFEST.sha256`. Pliki niezmienione względem poprzedniej wersji składnika są dowiązaniami twardymi (`stat -c %h` co najmniej 2).
+Wersja jest niezmienna: po przyjęciu należy do roota i nie ma prawa zapisu (`danaco-nexus-releases-seal`); pliki niezmienione względem poprzedniej wersji są dowiązaniami twardymi. Przestawienie środowiska zmienia jedno dowiązanie jednym `rename(2)` i restartuje usługi wszystkich składników aplikacji (`nexus-platform services switch`, opis w `../apps/services/README.md`). Środowisko `test` jest wstrzymane (rozstrzygnięcie 29 pkt 9).
 
 ## Kontrola integralności
-`python -m nexus_releases --releases <katalog> --locks <katalog> --all check [--json]` przelicza sumy każdej wersji, na którą wskazuje kanał albo lista poprzednich, każdego składnika (`--component <id>` zawęża kontrolę do jednego, `--ecosystem` do ekosystemu).
+`python -m nexus_releases --releases <katalog> --locks <katalog> --all check [--json]` przelicza sumy każdej wersji wskazanej kanałem rejestru albo listą poprzednich (`--component <id>` zawęża kontrolę do jednej aplikacji, `--ecosystem` do ekosystemu).
 
 | Sprawdzane | Czerwony wynik |
 |---|---|
@@ -32,15 +35,15 @@ Wersje powstają wyłącznie przez `nexus-releases accept` (opis w `apps/pipelin
 | wersja wskazana kanałem | brak katalogu wersji, manifestu albo `files/` |
 | wersja ekosystemu wskazana kanałem | brak albo niepoprawny `components.lock.json` |
 
-Polecenie niczego nie zapisuje, kończy się kodem 1 przy pierwszej rozbieżności w którejkolwiek wersji i wypisuje wszystkie. Polecenie jest przeznaczone do uruchamiania z timera co godzinę, wtedy zmiana bajtu w wersji dostępnej do cofnięcia jest widoczna najpóźniej po godzinie. Jednostki timera nie ma jeszcze w repozytorium; instaluje się ją razem z rejestrem na serwerze.
+Polecenie niczego nie zapisuje, kończy się kodem 1 przy rozbieżności i wypisuje wszystkie rozbieżności. Jest przeznaczone do uruchamiania z timera co godzinę; jednostki timera nie ma jeszcze w repozytorium.
 
-## Sprzątanie
+## Sprzątanie rejestru
 `python -m nexus_releases --component <id> prune [--keep-latest N] [--execute]` bez `--execute` tylko pokazuje plan. Zostaje wersja:
-- wskazana kanałem składnika albo jego poprzednimi 1-5,
-- przypięta w `components.lock.json` dowolnej wersji ekosystemu wskazanej przez kanały `test` i `production` albo ich poprzednie 1-5 (okno cofnięcia),
+- wskazana kanałem rejestru albo jego poprzednimi 1-5,
+- przypięta w `components.lock.json` wersji ekosystemu wskazanej kanałami `test` i `production` albo ich poprzednimi 1-5,
 - jedna z `N` najnowszych (domyślnie 20).
 
-Brak `components.lock.json` w wersji ekosystemu wskazanej kanałem przerywa sprzątanie błędem integralności, bo nie wiadomo wtedy, co chroni okno cofnięcia. Plan i usuwanie biegną pod blokadami kanałów składnika i ekosystemu, więc promocja nie przestawi kanału w trakcie. Usuwanie idzie przez kosz serwera (`NEXUS_TRASH_RM`), utwardzone wersje przez `sudo -n`.
+Brak `components.lock.json` w wersji ekosystemu wskazanej kanałem przerywa sprzątanie błędem integralności. Plan i usuwanie biegną pod blokadami kanałów, więc promocja nie przestawi kanału w trakcie. Usuwanie idzie przez kosz serwera (`NEXUS_TRASH_RM`), utwardzone wersje przez `sudo -n`.
 
-## Sprzątanie katalogu
-Wersje usuwa wyłącznie `prune`; blokady kanałów zostają w katalogu blokad.
+## Sprzątanie
+Wersje usuwa wyłącznie `prune`; blokady kanałów zostają w `materialy/potok/locks`. Plik zmienia się razem z układem rejestru w kodzie.

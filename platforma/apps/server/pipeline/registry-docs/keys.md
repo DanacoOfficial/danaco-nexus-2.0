@@ -1,7 +1,7 @@
-# nexus-home/releases/keys
+# materialy/potok/wydania/keys
 
 ## Cel
-Klucze publiczne podpisu wydań (`release-signing.pub`), czytelne dla każdego konta, które weryfikuje wersję przed przełączeniem. Klucz prywatny leży poza projektem, w `/etc/danaco/nexus-home/pipeline/`.
+Klucze publiczne podpisu wydań (`release-signing.pub`), czytelne dla każdego konta, które weryfikuje wersję przed przełączeniem. Klucz prywatny leży poza projektem, w `/etc/danaco/nexus-home/pipeline/secrets/`.
 
 ## Kto korzysta
 `nexus-releases` (weryfikacja `cosign verify-blob`), `nexus-platform` (`services switch`), właściciel serwera.

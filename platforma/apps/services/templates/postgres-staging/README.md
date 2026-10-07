@@ -1,7 +1,7 @@
-# nexus-platform/apps/services/templates/postgres-staging
+# platforma/apps/services/templates/postgres-staging
 
 ## Cel
-Szablon jednostki systemd klastra PostgreSQL 18 środowisk `test` i `przedsionek` (port 5434), osobny od szablonów monolitu w katalogu nadrzędnym. Symbole `@NAZWA@` wypełnia `python -m services.render jednostki --szablony <ten katalog>` wartościami z `apps/server/values-postgres-staging.env`.
+Szablon jednostki systemd klastra PostgreSQL 18 środowisk `test` i `przedsionek` (port 5434), osobny od klastra 5433 z katalogu nadrzędnego. Symbole `@NAZWA@` wypełnia `python -m services.render jednostki --szablony <ten katalog>` wartościami z `apps/server/values-postgres-staging.env`.
 
 ## Kto korzysta
 `apps/services/render.py`, krok `platforma.E12`, test `tests/test_staging_cluster_unit.py`.

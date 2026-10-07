@@ -1,4 +1,4 @@
-# nexus-platform/apps/services/templates/postgres-ci
+# platforma/apps/services/templates/postgres-ci
 
 ## Cel
 Szablony jednostek klastra PostgreSQL 18 testowego CI (port 5435) i godzinowego sprzątania jego baz. Symbole `@NAZWA@` wypełnia `python -m services.render jednostki --szablony <ten katalog>` wartościami z `apps/server/values-postgres-ci.env`.

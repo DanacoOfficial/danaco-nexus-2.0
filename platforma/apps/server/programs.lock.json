@@ -146,17 +146,6 @@
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
-      "nazwa": "github-runner",
-      "wersja": "v2.337.0",
-      "adres": "https://github.com/actions/runner/releases/download/v2.337.0/actions-runner-linux-x64-2.337.0.tar.gz",
-      "sha256": "70920811a4f8ad4328818682bca5c6469c1c942fab52448868071d0063816613",
-      "rozmiar": 226430031,
-      "format": "tar.gz",
-      "pomin_poziomy": 0,
-      "katalog": "/danaco/uslugi/github-runner/v2.337.0",
-      "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
-    },
-    {
       "nazwa": "node",
       "wersja": "v26.8.2",
       "adres": "https://nodejs.org/dist/v26.8.2/node-v26.8.2-linux-x64.tar.xz",

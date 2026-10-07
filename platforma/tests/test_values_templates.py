@@ -6,10 +6,6 @@ import re
 
 from paths import SZABLONY, SZABLONY_KONFIGURACJI, wartosci_ns341156
 
-#: Wartości, które nie są symbolami szablonów, tylko ustawieniami czytanymi przez inny kod:
-#: kontrolę „limit czasu zadania” w `doctor` i skrypt przedsionka chmury w nexus-ai.
-POZA_SZABLONAMI = {"LIMIT_CZASU_ZADANIA_MIN", "PRZEDSIONEK_CHMURA_ADRES"}
-
 
 def _symbole() -> set[str]:
     symbole: set[str] = set()
@@ -24,4 +20,4 @@ def test_kazdy_symbol_szablonow_ma_wartosc_a_wartosc_ma_czytelnika() -> None:
     symbole = _symbole()
     wartosci = set(wartosci_ns341156())
     assert symbole <= wartosci, symbole - wartosci
-    assert wartosci - symbole == POZA_SZABLONAMI, (wartosci - symbole) ^ POZA_SZABLONAMI
+    assert wartosci == symbole, wartosci - symbole

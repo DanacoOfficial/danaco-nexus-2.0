@@ -1,7 +1,7 @@
-# nexus-platform/apps/services/templates/valkey-events
+# platforma/apps/services/templates/valkey-events
 
 ## Cel
-Szablony instancji szyny zdarzeń Nexusa 2.0 (Valkey Streams): konfiguracja z AOF `everysec`, `noeviction`, samym gniazdem uniksowym i plikiem ACL oraz jednostka systemd (`solutions/04-r04.md` 5.2). Leżą osobno od szablonów ns341156 i `valkey-ecosystem/`, bo szyna ma inne ustawienia trwałości niż Valkey pamięci podręcznej.
+Szablony instancji szyny zdarzeń Nexusa 2.0 (Valkey Streams): konfiguracja z AOF `everysec`, `noeviction`, samym gniazdem uniksowym i plikiem ACL oraz jednostka systemd (`solutions/04-r04.md` 5.2). Leżą osobno od szablonów usług wspólnych i `valkey-ecosystem/`, bo szyna ma inne ustawienia trwałości niż Valkey pamięci podręcznej.
 
 ## Kto korzysta
 `apps/services/render.py konfiguracja` z plikami wartości `apps/server/values-valkey-events-production.env` (jednostka `danaco-nexus-valkey-events`) i `apps/server/values-valkey-events-staging.env` (jednostka `danaco-nexus-valkey-events-staging` dla środowisk `test` i `przedsionek`), instalator serwera, testy w `tests/`.

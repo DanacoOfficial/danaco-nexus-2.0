@@ -71,7 +71,7 @@ def test_polecenie_sprawdz_nie_widzi_roznicy_ze_wzorcami_jednostek() -> None:
         cwd=KORZEN / "apps",
     )
     assert wynik.returncode == 0, wynik.stdout[-1500:]
-    assert wynik.stdout.count("OK       ") == 21 and "RÓŻNICA" not in wynik.stdout
+    assert wynik.stdout.count("OK       ") == 6 and "RÓŻNICA" not in wynik.stdout
 
 
 @pytest.mark.parametrize(

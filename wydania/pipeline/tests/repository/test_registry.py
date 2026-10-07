@@ -1,4 +1,4 @@
-"""Rejestr repozytoriów: 25 wpisów zgodnych z rejestrem składników i walidacja błędów."""
+"""Rejestr repozytoriów: 28 wpisów zgodnych z rejestrem składników i walidacja błędów."""
 
 from __future__ import annotations
 
@@ -23,7 +23,6 @@ repository = "nexus-alpha"
 layer = "free"
 kinds = ["service"]
 profiles = ["python", "free"]
-runner_group = "nexus-ci"
 """
 
 
@@ -79,7 +78,7 @@ def test_valid_entry_loads(tmp_path: Path) -> None:
         ('["python", "free"]', '["python"]', "profil `free` wymagany"),
         ('["python", "free"]', '["python", "free", "ruby"]', "nieznane wartości `profiles`"),
         ('id = "alpha"', 'id = "Alpha"', "nie jest nazwą małymi literami"),
-        ('runner_group = "nexus-ci"', "", "brak pól runner_group"),
+        ('layer = "free"', "", "brak pól layer"),
         ("schema = 1", "schema = 2", "nieobsługiwana wartość `schema`"),
         ('kinds = ["service"]', "kinds = []", "niepustą listą"),
     ],

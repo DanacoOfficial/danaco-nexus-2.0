@@ -1,4 +1,9 @@
-"""Zakładanie repozytorium ze szkieletu (`repository create`)."""
+"""Zakładanie szkieletu repozytorium wewnętrznego `kod/` (`repository create`).
+
+Repozytorium jest lokalne, bez zdalnego (rozstrzygnięcie 28 w `dokumentacja/architektura-nexus.md`).
+Istniejący katalog, np. `kod/` z samym README, przyjmuje się z jego plikami: brakujące pliki
+szablonu są dopisywane, a pliki już obecne zostają bez zmian.
+"""
 
 from __future__ import annotations
 
@@ -10,8 +15,13 @@ from ..gate.run import run_command
 from .registry import RepositoryEntry
 from .template import render, variables
 
-GITHUB_OWNER = "DanacoGroup"
 STEP_LIMIT_S = 300
+COMMIT_MESSAGE = "Szkielet repozytorium z szablonu"
+#: blokady zależności zakładane tylko wtedy, gdy repozytorium ich nie ma
+LOCK_STEPS = (
+    ("uv.lock", ["uv", "lock"]),
+    ("pnpm-lock.yaml", ["pnpm", "install", "--lockfile-only"]),
+)
 
 
 def _step(command: list[str], directory: Path, what: str) -> None:
@@ -20,13 +30,25 @@ def _step(command: list[str], directory: Path, what: str) -> None:
         raise BladUzycia(f"{what} nie powiodło się: {result.output.strip()}")
 
 
-def _write(directory: Path, files: dict[str, str]) -> None:
-    if directory.exists() and any(directory.iterdir()):
-        raise BladUzycia(f"Katalog {directory} nie jest pusty.")
+def _write_missing(directory: Path, files: dict[str, str]) -> list[str]:
+    written = []
     for name, text in files.items():
         target = directory / name
+        if target.exists() or target.is_symlink():
+            continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
+        written.append(name)
+    return written
+
+
+def _create_locks(directory: Path) -> list[str]:
+    created = []
+    for name, command in LOCK_STEPS:
+        if not (directory / name).exists():
+            _step(command, directory, " ".join(command))
+            created.append(name)
+    return created
 
 
 def create_repository(
@@ -35,32 +57,19 @@ def create_repository(
     *,
     tool_versions: dict[str, Any],
     template: Path,
-    remote: bool,
-) -> None:
-    """Pliki szkieletu, blokady zależności, pierwszy commit na `main` i opcjonalnie GitHub."""
+) -> list[str]:
+    """Dopisuje brakujące pliki szkieletu i blokady, zatwierdza je commitem; zwraca dopisane pliki."""
+    if directory.exists() and not directory.is_dir():
+        raise BladUzycia(f"{directory} nie jest katalogiem.")
     files = render(template, variables(entry, tool_versions))
-    _write(directory, files)
-    _step(["git", "init", "-q", "-b", "main"], directory, "git init")
-    _step(["uv", "lock"], directory, "uv lock")
-    _step(["pnpm", "install", "--lockfile-only"], directory, "pnpm install --lockfile-only")
-    _step(["git", "add", "-A"], directory, "git add")
-    _step(
-        ["git", "commit", "-q", "-m", "Szkielet repozytorium z szablonu"], directory, "git commit"
-    )
-    if remote:
-        _step(
-            [
-                "gh",
-                "repo",
-                "create",
-                f"{GITHUB_OWNER}/{entry.repository}",
-                "--private",
-                "--source",
-                ".",
-                "--remote",
-                "origin",
-                "--push",
-            ],
-            directory,
-            "gh repo create",
-        )
+    directory.mkdir(parents=True, exist_ok=True)
+    written = _write_missing(directory, files)
+    if not (directory / ".git").exists():
+        _step(["git", "init", "-q", "-b", "main"], directory, "git init")
+    added = written + _create_locks(directory)
+    if added:
+        _step(["git", "add", "--", *added], directory, "git add")
+        # tylko dopisane pliki: zmiany przygotowane wcześniej w indeksie zostają poza commitem
+        commit = ["git", "commit", "-q", "-m", COMMIT_MESSAGE, "--", *added]
+        _step(commit, directory, "git commit")
+    return added

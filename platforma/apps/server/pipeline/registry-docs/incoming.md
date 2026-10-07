@@ -1,7 +1,7 @@
-# nexus-home/releases/incoming
+# materialy/potok/wydania/incoming
 
 ## Cel
-Skrzynka przyjęć artefaktów z potoku wydań. Runner składa przesyłkę w `work/<repozytorium>--<run_id>/`, a po zapisaniu wszystkich plików przenosi katalog `rename(2)` do `ready/`. Niepusty `ready/` uruchamia `danaco-nexus-releases-intake.path`, a ta jednostka usługę przyjęcia, która widzi wyłącznie kompletne przesyłki.
+Skrzynka przyjęć artefaktów aplikacji (rozstrzygnięcie 29). `nexus-releases artifact build` składa przesyłkę w `work/nexus-<aplikacja>--<wersja>/`, a po zapisaniu wszystkich plików przenosi katalog `rename(2)` do `ready/`. Niepusty `ready/` uruchamia `danaco-nexus-releases-intake.path`, a ta jednostka usługę przyjęcia, która widzi wyłącznie kompletne przesyłki.
 
 ## Kto korzysta
 `nexus-releases` i `nexus-build` (zapis do `work/` i przeniesienie do `ready/`), `nexus-pipeline` (przyjęcie: `nexus-releases accept --all`), właściciel serwera.
@@ -14,4 +14,4 @@ Skrzynka przyjęć artefaktów z potoku wydań. Runner składa przesyłkę w `wo
 | `ready/` | kompletne przesyłki po `rename(2)`, `nexus-pipeline:nexus-intake` 2770 | krok `platforma.E30` | tak |
 
 ## Sprzątanie
-`work/` czyści timer po 6 h (przez kosz serwera). `ready/` opróżnia przyjęcie po zapisaniu wersji w `releases/apps/`.
+`work/` czyści timer po 6 h (przez kosz serwera). `ready/` opróżnia przyjęcie po zapisaniu wersji w rejestrze (`materialy/potok/wydania/apps/`).

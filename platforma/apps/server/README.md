@@ -1,4 +1,4 @@
-# nexus-platform/apps/server
+# platforma/apps/server
 
 ## Cel
 Wartości serwera, sekrety składników (zapis, rotacja, kontrola, `LoadCredential`) oraz instalator: programy z przypiętymi sumami SHA-256, konta i grupy usług z rejestru, katalogi gniazd (`tmpfiles.d`) i parametry jądra (`sysctl`).
@@ -10,19 +10,19 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E10` | tak |
-| `values-ns341156.env` | wartości serwera ns341156 bez sekretów (UID, ścieżki, montowanie, programy) | krok `platforma.E10` | tak |
+| `values-ns341156.env` | wartości szablonów usług wspólnych serwera ns341156 bez sekretów (konto, ścieżki, montowanie, programy) | krok `platforma.E10` | tak |
 | `__init__.py` | oznaczenie pakietu | krok `platforma.E16` | tak |
-| `secrets.py` | polecenie `python -m server.secrets`: `zaloz`, `rotuj` (z `--generuj` dla kluczy klientów usług), `usun` (koniec okresu nakładania), `sprawdz`, `poswiadczenia`, `przenies`; od kroku `platforma.E33` także miejsca potoku (`pipeline`, `runners`, `releases` zamiast ID składnika) i `przygotuj-pipeline`; zapis tylko jako root, restart składnika po zapisie, kody wyjścia 2, 3, 4, 5 | krok `platforma.E16`, `platforma.E33`, `platnosci.P14` | tak |
+| `secrets.py` | polecenie `python -m server.secrets`: `zaloz`, `rotuj` (z `--generuj` dla kluczy klientów usług), `usun` (koniec okresu nakładania), `sprawdz`, `poswiadczenia`, `przenies`; od kroku `platforma.E33` także miejsca potoku (`pipeline`, `releases` zamiast ID składnika) i `przygotuj-pipeline`; zapis tylko jako root, restart składnika po zapisie, kody wyjścia 2, 3, 4, 5 | krok `platforma.E16`, `platforma.E33`, `platnosci.P14` | tak |
 | `secrets_manifest.py` | manifest nazw sekretów z rejestru: ścieżki w `/etc/danaco/nexus-home/<production|test|staging>/<id>/secrets/` (poza projektem), właściciele plików, okresy rotacji | krok `platforma.E16` | tak |
 | `secrets_write.py` | zapis atomowy pliku 0600 w katalogu 0700 przy `umask 077`, filtr znaków `$`, `` ` ``, `\`, `"` | krok `platforma.E16` | tak |
 | `secrets_check.py` | kontrola `sekrety`: obecność nazw, prawa, właściciel, wiek, plik poza manifestem, sekret w `.env` | krok `platforma.E16` | tak |
-| `secrets_pipeline.py` | miejsca klucza podpisu wydań i tokenów potoku pod `/etc/danaco/nexus-home/`: `pipeline/secrets/` (0700 `nexus-pipeline`), `runners/secrets/` (0700 root), `runners/release-secrets/` (0700 `nexus-releases`), klucz publiczny `pipeline/release-signing.pub` (0644 root); przygotowanie katalogów, zapis i kontrola (manifest w `secrets_manifest.py`) | krok `platforma.E33` | tak |
+| `secrets_pipeline.py` | miejsca klucza podpisu wydań i tokenów potoku pod `/etc/danaco/nexus-home/`: `pipeline/secrets/` (0700 `nexus-pipeline`), `runners/release-secrets/` (0700 `nexus-releases`, klucze podpisu klientów), klucz publiczny `pipeline/release-signing.pub` (0644 root); przygotowanie katalogów, zapis i kontrola (manifest w `secrets_manifest.py`) | krok `platforma.E33` | tak |
 | `secrets_patterns.py` | wzorce wartości z `deploy/secrets.json` bieżącego wydania składnika | krok `platnosci.P14` | tak |
 | `secrets_restart.py` | restart `target` składnika bez `sudo` i czekanie na `GET /health/ready` po zmianie sekretu | krok `platnosci.P14` | tak |
 | `secrets_migrate.py` | przeniesienie plików z `produkcja/konfiguracja` obecnego systemu (domyślnie sam plan) | krok `platforma.E16` | tak |
 | `service_keys.py` | generowanie klucza ES256 klienta usługi bez wypisywania klucza prywatnego | krok `platforma.E16` | tak |
 | `credentials.py` | wiersze `LoadCredential=` jednostek systemd z manifestu sekretów | krok `platforma.E16` | tak |
-| `programs.lock.json` | 17 programów usług: wersja, adres HTTPS, rozmiar, SHA-256, format, katalog `/danaco/uslugi/<program>/<wersja>` | krok `platforma.E11` | tak |
+| `programs.lock.json` | 16 programów usług: wersja, adres HTTPS, rozmiar, SHA-256, format, katalog `/danaco/uslugi/<program>/<wersja>` | krok `platforma.E11` | tak |
 | `programs.py` | wczytanie i walidacja pliku blokady | krok `platforma.E11` | tak |
 | `install.py` | `python -m server.install programy\|konta\|ustawienia\|potok\|registry\|environments`; suma sprawdzana przed rozpakowaniem (kod 3) | krok `platforma.E11` | tak |
 | `archive.py` | rozpakowanie tar i zip bez wyjścia poza katalog docelowy | krok `platforma.E11` | tak |
@@ -57,7 +57,7 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `values-postgres-ci.env` | wartości szablonów jednostek klastra PostgreSQL testowego CI (bez sekretów) | krok `platforma.E32` | tak |
 | `environments_layout.py` | katalogi aplikacji `nexus-<aplikacja>/{wersje,przedsionek,produkcja,przywracanie}` (rozstrzygnięcia 28 i 29) | krok `platforma.E28` | tak |
 | `environments_command.py` | podpolecenie `environments` instalatora | krok `platforma.E28` | tak |
-| `apps/pipeline/` | konta potoku i runnerów, sudoers, tabela nftables (opis w `apps/pipeline/README.md`) | krok `platforma.E29` | tak |
+| `pipeline/` | konta potoku i kont bramki, sudoers, tabela nftables, katalogi rejestru wydań i skrzynka przyjęć (opis w `pipeline/README.md`) | kroki `platforma.E29`, `E30`, `W07` | tak |
 | `errors.py` | wyjątki i kody wyjścia (1 błąd, 2 argumenty i blokada, 3 suma) | krok `platforma.E11` | tak |
 
 ## Polecenia
@@ -65,7 +65,7 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 - `python -m server.install konta [--wykonaj]` bez `--wykonaj` wypisuje polecenia i niczego nie zmienia; z `--wykonaj` wymaga roota i odmawia przy konflikcie UID, GID lub członków grup gniazd.
 - `python -m server.install potok [--wykonaj]` zakłada konta potoku (UID 1400–1405), sudoers `danaco-nexus-pipeline` i tabelę nftables runnerów `danaco-nexus-runners.nft` (root).
 - `python -m server.install registry [--wykonaj]` zakłada katalogi rejestru wydań i skrzynki przyjęć pod `/danaco-projects/danaco-nexus-2.0`, dziennik zdarzeń tylko do dopisywania i jednostki przyjęcia `danaco-nexus-releases-intake*` (root).
-- `python -m server.install environments [--korzen KATALOG] [--wykonaj]` ustawia katalogi `environments/production`, `test` i `staging` na roota 0755 bez ACL i zapisuje ich `README.md` (root); katalogów wewnątrz środowisk nie zmienia.
+- `python -m server.install environments [--korzen KATALOG] [--wykonaj]` zakłada w każdym z 16 elementów aplikacji `wersje/` (`nexus-pipeline`), `przedsionek/` i `produkcja/` z `konfiguracja/` i `dane/` oraz `przywracanie/` (root 0755, bez ACL); bez `--wykonaj` tylko wypisuje plan.
 - `python -m server.install ustawienia [--katalog-etc /etc] [--aktywuj]` zapisuje `tmpfiles.d/danaco-nexus-sockets.conf` i `sysctl.d/90-danaco-nexus.conf`.
 - `python -m server.program_checksums` kończy się kodem 1 przy rozbieżności; niezainstalowane programy są tylko wymienione.
 
@@ -75,7 +75,7 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 - `python -m server.database transfer --source-socket-dir KATALOG --source-port PORT --source-role ROLA [--source-account KONTO] [--execute]` bez `--execute` wypisuje sam plan; z `--execute` odtwarza `nexus_przedsionek` i `nextcloud_test` w klastrze przedsionków i porównuje liczby wierszy. Źródło jest tylko czytane.
 
 - `python -m server.valkey_acl hasla INSTANCJA [--wykonaj]` zakłada brakujące hasła (48 znaków szesnastkowych): użytkowników z `/etc/danaco/nexus-home/<środowisko>/<id>/secrets/valkey-haslo` i administratora instancji z `/etc/danaco/nexus-home/<production|staging>/shared/secrets/valkey-admin`; istniejących nie zmienia. Instancje: `produkcja` (środowisko `produkcja`) i `przedsionki` (`test` i `przedsionek`).
-- `python -m server.valkey_acl render INSTANCJA [-o PLIK] [--sprawdz] [--grupa GRUPA]` zapisuje `environments/<production|staging>/shared/valkey/users.acl` (0640): `user default off`, administrator `nexus_admin` bez kluczy i kanałów (tylko `ACL LOAD`), użytkownik składnika z `~<prefiks><id>:*`, `&<prefiks><id>.*` i poleceniami `+@all -@admin -@dangerous`. W pliku są wyłącznie skróty SHA-256; plik nie może zawierać komentarzy (Valkey odrzuca taki plik przy starcie).
+- `python -m server.valkey_acl render INSTANCJA [-o PLIK] [--sprawdz] [--grupa GRUPA]` zapisuje `nexus-home/<produkcja|przedsionek>/dane/valkey/users.acl` (0640): `user default off`, administrator `nexus_admin` bez kluczy i kanałów (tylko `ACL LOAD`), użytkownik składnika z `~<prefiks><id>:*`, `&<prefiks><id>.*` i poleceniami `+@all -@admin -@dangerous`. W pliku są wyłącznie skróty SHA-256; plik nie może zawierać komentarzy (Valkey odrzuca taki plik przy starcie).
 - `python -m server.valkey_acl kontrola INSTANCJA [--plik PLIK] [--gniazdo GNIAZDO]` to kontrola `valkey acl` (kod 1 przy problemie); z `--gniazdo` sprawdza też prawa gniazda (najwyżej 0770) i `NOAUTH` na `PING`.
 - `python -m server.valkey_acl zaladuj INSTANCJA --gniazdo GNIAZDO` wykonuje `ACL LOAD` jako administrator. Rotacja hasła składnika: `server.secrets rotuj <id> valkey-haslo --srodowisko <srod>`, `render`, `zaladuj`, restart `target` składnika.
 - Konfiguracja instancji: `python -m services.render konfiguracja apps/services/templates/valkey-ecosystem/valkey.conf.template -w apps/server/values-valkey-<production|staging>.env -o <valkey.conf>`. Jednostka `danaco-nexus-valkey-staging` (krok `platforma.E14`) ładuje plik ACL; hasła składników czytają same składniki, serwer zna tylko skróty z `users.acl`.
@@ -87,14 +87,14 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 
 ### Szyna zdarzeń (`r04.R03`)
 - `python -m server.event_bus_acl passwords INSTANCE [--execute]` zakłada brakujące hasła składników (te same pliki `valkey-haslo` co w Valkey ekosystemu) i administratora szyny `/etc/danaco/nexus-home/<production|staging>/shared/secrets/valkey-events-admin`. `INSTANCE` to `production` albo `staging` (instancja `staging` obsługuje `test` i `przedsionek`).
-- `python -m server.event_bus_acl render INSTANCE [-o PLIK] [--check] [--group GRUPA]` zapisuje `environments/<production|staging>/shared/valkey-events/users.acl` (0640). Uprawnienia składnika wynikają z rejestru typów: `XADD` tylko do `nexus:events:<id>`, odczyt strumieni typów konsumowanych przez jego grupy, `XADD` do `nexus:events:dead:<grupa>`, `SET` na `nexus:dedup:<id>.*`; każde uprawnienie to osobny selektor ACL, bo klucze zwykłego użytkownika obowiązują dla wszystkich jego poleceń. Prefiks środowiska (`test:`, `staging:`) dostają użytkownicy instancji `staging`. Administrator `nexus_admin` ma tylko `ACL`, `PING`, `INFO` i `CONFIG GET`.
+- `python -m server.event_bus_acl render INSTANCE [-o PLIK] [--check] [--group GRUPA]` zapisuje `nexus-home/<produkcja|przedsionek>/dane/valkey-events/users.acl` (0640). Uprawnienia składnika wynikają z rejestru typów: `XADD` tylko do `nexus:events:<id>`, odczyt strumieni typów konsumowanych przez jego grupy, `XADD` do `nexus:events:dead:<grupa>`, `SET` na `nexus:dedup:<id>.*`; każde uprawnienie to osobny selektor ACL, bo klucze zwykłego użytkownika obowiązują dla wszystkich jego poleceń. Prefiks środowiska (`test:`, `staging:`) dostają użytkownicy instancji `staging`. Administrator `nexus_admin` ma tylko `ACL`, `PING`, `INFO` i `CONFIG GET`.
 - `python -m server.event_bus_acl check INSTANCE [--file PLIK] [--socket GNIAZDO]` porównuje plik z rejestrem; z `--socket` sprawdza też prawa gniazda, `NOAUTH`, `CONFIG GET` (`appendonly`, `appendfsync`, `maxmemory-policy`, `port`, `maxmemory`) i macierz uprawnień przez `ACL DRYRUN`.
 - `python -m server.event_bus_acl load INSTANCE [--socket GNIAZDO]` wykonuje `ACL LOAD` jako administrator szyny.
 - `python -m server.event_bus_check --environment production|test|staging` to kontrola „szyna zdarzeń” dla `doctor` (kod 1 przy problemie); dla `test` i `staging` sprawdza instancję `staging`, ale tylko użytkowników danego środowiska.
 - Konfiguracja i jednostka: `python -m services.render konfiguracja apps/services/templates/valkey-events/valkey-events.conf.template -w apps/server/values-valkey-events-<production|staging>.env -o <plik>` oraz to samo dla `valkey-events.service.template`.
 
 ## Wymiana wersji programu
-Zmiana wersji to zmiana wpisu w `programs.lock.json` przez PR: nowy adres, rozmiar i SHA-256 obliczone z pobranego archiwum (przy sumie wydawcy — porównane z nią). Programu bez sumy wydawcy (`languagetool`) nie wolno przypiąć bez własnego obliczenia sumy.
+Zmiana wersji to zmiana wpisu w `programs.lock.json`: nowy adres, rozmiar i SHA-256 obliczone z pobranego archiwum (przy sumie wydawcy — porównane z nią). Programu bez sumy wydawcy (`languagetool`) nie wolno przypiąć bez własnego obliczenia sumy.
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

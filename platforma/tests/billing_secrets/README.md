@@ -1,10 +1,10 @@
-# nexus-platform/tests/billing_secrets
+# platforma/tests/billing_secrets
 
 ## Cel
 Testy polecenia `python -m server.secrets` dla sekretów składnika billing: wymagania z audytu nr 25, rotacja sekretu webhooka Stripe, wzorce wartości z manifestu składnika i restart po zapisie.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`.
+Agenci budowy Nexus 2.0, `pytest` w `platforma/`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
