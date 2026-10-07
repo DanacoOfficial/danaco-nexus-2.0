@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/catalog"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/catalog"
 )
 
 func TestCatalogCommandPublishAndRollout(t *testing.T) {

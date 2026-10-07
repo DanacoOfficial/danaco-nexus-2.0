@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/catalog"
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/cup"
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/omaha"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/catalog"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/cup"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/omaha"
 )
 
 // CatalogStore trzyma bieżący katalog i przeładowuje go po zmianie pliku; błędny plik nie zastępuje poprawnego.

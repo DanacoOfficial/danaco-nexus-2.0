@@ -1,6 +1,6 @@
 # Pomiary wydajności przeglądarki (F11)
 
-Scenariusz i polecenie: `nexus-one-browser/test/e2e/perf-metrics.mjs <chrome> [próby]`. Skrypt zwraca JSON,
+Scenariusz i polecenie: `apps/browser/test/e2e/perf-metrics.mjs <chrome> [próby]`. Skrypt zwraca JSON,
 a przy przekroczeniu budżetu NF-1 lub NF-2 kończy się kodem 1.
 
 | Metryka | Definicja | Budżet (PRD) |
@@ -68,27 +68,3 @@ Wyniki surowe: `logs/perf-nexus-perfbuild.json`, `logs/perf-edge-b10b.json`.
 Przy porównywalnych optymalizacjach Nexus One zużywa o 305 MB mniej pamięci niż Edge i startuje szybciej.
 Nadwyżka z budowy deweloperskiej wynikała z `dcheck_always_on` i braku optymalizacji. Budowa oficjalna
 (`linux_x64_official`) ma te same flagi optymalizacji i różni się kluczem CUP (B11), który nie wpływa na pamięć.
-
-## NF-7: API Nexus Account (p95 < 200 ms przy 1000 żądań/s)
-
-Polecenie: `node scripts/load/run-account-load.mjs` (k6, `constant-arrival-rate` 1000/s przez 60 s, mieszanka
-`/v1/me`, `/v1/me/sessions`, `/.well-known/jwks.json` z tokenem; jedna instancja usługi, PostgreSQL i Redis
-w podmanie na tym samym hoście). Wynik k6: `logs/load/account-summary.json`.
-
-| Bieg | Żądania/s | p95 | p99 | Błędy | Próg |
-|---|---|---|---|---|---|
-| przed optymalizacją | 980 | 367 ms | 1,33 s | 0% | niespełniony |
-| po optymalizacji | 999 | 9,3 ms | 34,7 ms | 0% | spełniony |
-| powtórzenie 2026-09-30, host bez obciążenia (load 5) | 998 | 6,4 ms | 58,8 ms | 0% (59 940 żądań) | spełniony |
-
-Profil CPU (`--cpu-prof`) wskazał dwa koszty stałe każdego żądania:
-
-- synchroniczny zapis linii logu na stdout (`writev`, ok. 14% czasu CPU) — logger pino pisze teraz przez
-  bufor (`pino.destination({ sync: false, periodicFlush: 1000 })`), opróżniany co sekundę i synchronicznie
-  przy wyjściu procesu — przy małym ruchu wpisy trafiają do logów najpóźniej po 1 s;
-- import klucza publicznego JWK przy każdej weryfikacji tokenu (ok. 7%) — `TokenService` trzyma zbiór
-  kluczy zbudowany raz na wersję listy z pamięci podręcznej `SigningKeyService`; rotacja klucza tworzy
-  nową listę, więc zbiór odświeża się bez opóźnienia (test rotacji w `mfa-and-me.test.ts`).
-
-Pierwszy bieg wykonany równolegle z testami E2E przeglądarki i z `nice -n 19` osiągnął tylko 360 żądań/s —
-pomiar NF-7 wymaga hosta bez innego obciążenia.

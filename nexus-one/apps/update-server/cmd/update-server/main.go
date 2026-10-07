@@ -24,8 +24,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/cup"
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/server"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/cup"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/server"
 )
 
 func main() {

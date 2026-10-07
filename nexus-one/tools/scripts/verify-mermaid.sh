@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Bramka F2: każdy blok ```mermaid w docs/**/*.md musi się wyrenderować (mmdc, Mermaid CLI).
+# Kontrola dokumentacji: każdy blok ```mermaid w docs/**/*.md musi się wyrenderować (mmdc, Mermaid CLI).
 set -euo pipefail
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 total=0

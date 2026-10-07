@@ -1,26 +1,20 @@
 # Nexus One — przewodnik dewelopera
 
-Dokument opisuje pracę z kodem wszystkich komponentów. Decyzje stoją w `docs/adr/`, stan prac w `PROGRESS.md`,
-blokady zewnętrzne w `BLOCKERS.md`.
+Dokument opisuje pracę z kodem repozytorium `nexus-one/kod` (Nexus 2.0). Decyzje stoją w `docs/adr/`, blokady zewnętrzne
+w `docs/history/BLOCKERS.md`, architektura i plan w `repozytorium/dokumentacja/architektura-one.md` i `plan-wykonawczy-one.md`.
 
 ## Komponenty
 
-Wszystkie komponenty są katalogami jednego repozytorium `https://github.com/DanacoGroup/nexus-one` (ADR-0052);
-CI każdego komponentu: `.github/workflows/<katalog>.yml`.
-
 | Katalog | Zawartość | Stos |
 |---|---|---|
-| `nexus-one-browser/` | nakładka na Chromium: łatki, nadpisania, kod `//nexus`, testy E2E | C++, TypeScript + Lit, GN |
-| `nexus-account/` | konta, uwierzytelnianie, rodziny, organizacje, serwer Sync, portal | NestJS, React |
-| `nexus-cloud/` | pliki, wersje, kosz, udostępnianie, kopie profilu | NestJS, S3, ClamAV |
-| `nexus-copilot/` | brama modeli asystenta (`assistant`, ADR-0009) | NestJS |
-| `nexus-design-system/` | tokeny, komponenty, motywy, znak | Lit, React |
-| `nexus-infra/` | serwer aktualizacji, Compose, Helm, Terraform, Nginx | Go, Helm, Terraform |
+| `apps/browser/` | nakładka na Chromium: łatki, nadpisania, kod `//nexus`, testy E2E | C++, TypeScript + Lit, GN |
+| `apps/sync-server/` | serwer protokołu Chromium Sync | NestJS |
+| `apps/update-server/` | serwer aktualizacji Omaha 4 | Go |
 
 ## Środowisko
 
 ```bash
-export PATH=/danaco/nexus-one1/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
+export PATH=/danaco-projects/danaco-nexus-2.0/materialy/chromium/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
 . /etc/profile.d/51-danaco-cache.sh
 export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock TESTCONTAINERS_RYUK_DISABLED=true
 ```
@@ -33,7 +27,7 @@ Kontenery testów uruchamia bezrootowy podman przez gniazdo zgodne z Docker API 
 
 Drzewo Chromium (`chromium/src`) nie jest wersjonowane w repozytorium projektu. Nakładka ma trzy warstwy:
 
-1. **Kod `//nexus`** — katalog `nexus-one-browser/nexus` dowiązany jako `chromium/src/nexus`: strony WebUI,
+1. **Kod `//nexus`** — katalog `apps/browser/nexus` dowiązany jako `chromium/src/nexus`: strony WebUI,
    panele, usługi profilu, zasoby i napisy (`nexus/app/nexus_strings.grd`).
 2. **Łatki** — `patches/NNNN-opis.patch` w kolejności z `patches/series`. Łatka zawiera wyłącznie wywołania
    kodu `//nexus`, rejestracje i zmiany, których nie da się zrobić z zewnątrz.
@@ -51,14 +45,14 @@ Drzewo Chromium (`chromium/src`) nie jest wersjonowane w repozytorium projektu. 
    ```bash
    export GIT_INDEX_FILE=$(mktemp)
    git -C chromium/src read-tree HEAD
-   for p in $(grep -v '^#' nexus-one-browser/patches/series); do
-     git -C chromium/src apply --cached nexus-one-browser/patches/$p
+   for p in $(grep -v '^#' apps/browser/patches/series); do
+     git -C chromium/src apply --cached apps/browser/patches/$p
    done
-   git -C chromium/src diff -- <pliki> > nexus-one-browser/patches/NNNN-opis.patch
+   git -C chromium/src diff -- <pliki> > apps/browser/patches/NNNN-opis.patch
    ```
 
 3. Sprawdź, że cała seria z nową łatką nakłada się na czyste drzewo (`git apply --cached` w pętli).
-4. Dopisz łatkę do `patches/series` i do tabeli w `nexus-one-browser/README.md`.
+4. Dopisz łatkę do `patches/series` i do tabeli w `apps/browser/README.md`.
 
 ### Strony WebUI (ADR-0002, ADR-0026)
 
@@ -79,7 +73,7 @@ Nowy napis: wpis w `nexus/app/nexus_strings.grd` (angielski), tłumaczenie w
 ### Budowa
 
 ```bash
-NEXUS_JOBS=24 nexus-one-browser/scripts/build.sh linux_x64_dev chrome
+NEXUS_JOBS=24 apps/browser/scripts/build.sh linux_x64_dev chrome
 ```
 
 Na serwerze produkcyjnym budowa idzie w tle: `nohup nice -n 19 ionice -c3 … > logs/<nazwa>.log 2>&1 &`.
@@ -88,35 +82,27 @@ zmienną `NEXUS_GN_ARGS`.
 
 ### Testy E2E
 
-`nexus-one-browser/test/e2e` (Playwright przez CDP na zbudowanej binarce). Tabela testów jest w README
+`apps/browser/test/e2e` (Playwright przez CDP na zbudowanej binarce). Tabela testów jest w README
 nakładki. Harness uruchamia usługi z katalogów `dist`, więc przed testem zbuduj usługi (`pnpm build`).
 
-## Usługi (Account, Cloud, Assistant)
+## Serwer Sync i serwer aktualizacji
 
 ```bash
-pnpm install && pnpm build && pnpm lint && pnpm typecheck && pnpm test
+pnpm install --frozen-lockfile && pnpm lint && pnpm test
+go vet ./... && go test -coverpkg=./apps/update-server/internal/... ./apps/update-server/...
 ```
 
-- Testy działają na prawdziwych zależnościach w kontenerach (PostgreSQL, Redis, Mailpit, MinIO z KMS, ClamAV).
-- Próg pokrycia: 95% linii i gałęzi, egzekwowany w konfiguracji Vitest.
-- Kontrakt OpenAPI: `node service/dist/openapi.js packages/api-client/openapi.json`. Klient API generuje się
-  z kontraktu.
+- Serwer Sync: `apps/sync-server` (opis w `apps/sync-server/README.md`).
+- Serwer aktualizacji i katalog wydań: `apps/update-server/README.md` (`update-server catalog publish|rollout`).
+- Bramka jakości: `nexus-releases gate` z `repozytorium/wydania` (profile z `nexus-release.toml`).
 
-## Infrastruktura
+## Bezpieczeństwo
 
-- Serwer aktualizacji: `cd nexus-infra/update-server && go test -coverpkg=./internal/... ./...`.
-- Katalog wydań: `update-server catalog publish|rollout` (runbook, sekcja 4).
-- Helm: `helm lint` w kontenerze `alpine/helm`. Nginx: `nginx -t` w kontenerze `nginx:1.29-alpine`.
-
-## Bezpieczeństwo i wydajność
-
-- `scripts/security-scan.sh` — gitleaks, osv-scanner, govulncheck, semgrep, hadolint, checkov, trivy.
-- `node scripts/dast/run-zap.mjs <account|assistant>` — DAST uwierzytelniony według kontraktu OpenAPI.
-- `node scripts/load/run-account-load.mjs` — NF-7 (k6). Mierz na hoście bez innego obciążenia.
+- `tools/scripts/security-scan.sh` — gitleaks, osv-scanner, govulncheck, semgrep.
 
 ## Zasady
 
-- Każda istotna decyzja: ADR w formacie MADR i wiersz w `DECISIONS.md`.
+- Każda istotna decyzja: ADR w formacie MADR w `docs/adr/`.
 - Conventional Commits. Commit po każdej zamkniętej bramce.
 - W kodzie produkcyjnym nie ma atrap ani `TODO`. Test doubles są tylko w testach.
 - Identyfikatory w kodzie po angielsku, dokumentacja po polsku.

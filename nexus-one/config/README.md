@@ -1,4 +1,4 @@
-# nexus-browser/config
+# nexus-one/config
 
 ## Cel
 Dane deklaratywne bez kodu, walidowane schematem w bramce.

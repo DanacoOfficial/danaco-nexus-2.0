@@ -78,7 +78,7 @@ przeglądarki. Szczegóły decyzji są w ADR, a polecenia deweloperskie w `CLAUD
 ## 7. Bezpieczeństwo operacyjne
 
 - Skany przed wydaniem: `scripts/security-scan.sh` i DAST `node scripts/dast/run-zap.mjs account`
-  (docs/security/przeglad-f10.md). Wydanie wymaga braku ustaleń o wadze wysokiej i krytycznej (NF-5).
+  (`tools/scripts/security-scan.sh`). Wydanie wymaga braku ustaleń o wadze wysokiej i krytycznej (NF-5).
 - Dostęp administracyjny do klastra i baz: konta imienne z MFA, dziennik audytu.
 - Incydent z wyciekiem klucza danych: rotacja według sekcji 3 i ponowne zaszyfrowanie. Tokeny linków Cloud
   i poświadczenia przeglądarki są przechowywane jako skróty, więc wyciek bazy nie ujawnia ich wartości.

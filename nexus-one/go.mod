@@ -1,4 +1,4 @@
-module github.com/DanacoGroup/nexus-browser
+module github.com/DanacoGroup/nexus-one
 
 go 1.26
 

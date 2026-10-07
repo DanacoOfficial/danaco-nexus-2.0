@@ -1,4 +1,4 @@
-# nexus-browser/tools/packaging
+# nexus-one/tools/packaging
 
 ## Cel
 Skrypty pakowania i publikacji wydań przeglądarki: `linux/`, `windows/`, `android/` (kroki `one.09`, `one.12`, `one.26`).

@@ -15,8 +15,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/catalog"
-	"github.com/DanacoGroup/nexus-browser/apps/update-server/internal/cup"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/catalog"
+	"github.com/DanacoGroup/nexus-one/apps/update-server/internal/cup"
 )
 
 // MaxRequestBytes ogranicza rozmiar żądania (klient wysyła kilka KiB).

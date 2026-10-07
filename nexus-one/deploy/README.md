@@ -1,10 +1,10 @@
-# nexus-browser/deploy
+# nexus-one/deploy
 
 ## Cel
-Szablony jednostek systemd i wpis rejestru składników, renderowane przez `nexus-platform`.
+Szablony jednostek systemd i wpis rejestru składników, renderowane przez `deploy/renderuj.sh` (do kroku `one.04`, potem platforma `repozytorium/platforma`).
 
 ## Kto korzysta
-Potok `nexus-platform`.
+Wydanie serwera Sync (`deploy/wydanie.sh`), platforma Nexus 2.0 od kroku `one.04`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
