@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-wallet.md` (para: `plan-wykonawczy-wallet.md`) |
 | Składnik | `wallet` — Nexus Wallet, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-wallet`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-wallet/kod` (repozytorium wewnętrzne aplikacji `nexus-wallet`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-wallet/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 14` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `wallet` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `wallet`, 14 |
-| Repozytorium | `DanacoGroup/nexus-wallet` |
+| Repozytorium | `nexus-wallet/kod` |
 | Porty | produkcja 9340 (HTTP) / 9341 (wewnętrzny); przedsionek składnika 9345 / 9346; przedsionek ekosystemu 9347 / 9348 — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-wallet`, `nexus-wallet-test`, `nexus-wallet-przedsionek`; bazy `nexus_wallet`, `nexus_wallet_test`, `nexus_wallet_przedsionek`; role `nexus_wallet_app`, `nexus_wallet_migrator`; klucze Valkey `wallet:*` |
 | Hosty (wariant poddomen) | `wallet.danaco-nexus.pl`, `wallet.test.danaco-nexus.pl`, `wallet.przedsionek.danaco-nexus.pl`; w tekście `{wallet}` = adres Wallet etapu, `{home}` = adres Nexus Home etapu |

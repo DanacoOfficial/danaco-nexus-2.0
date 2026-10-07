@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-memory.md` (para: `plan-wykonawczy-memory.md`) |
 | Składnik | `memory` — Nexus Memory, usługa Nexus Premium |
-| Repozytorium | `DanacoGroup/nexus-memory`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/memory` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 19` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | usługi Nexus Premium (warstwa 3): Agent Nexus, AI, Memory, Workspace, Builder, Studio, Video, Audio, Agents |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `memory`, 19 |
-| Repozytorium | `DanacoGroup/nexus-memory` (gałąź `main`, wydania przez PR) |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/memory` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-memory` (produkcja), `nexus-memory-test` (przedsionek ekosystemu), `nexus-memory-przedsionek` (przedsionek składnika) |
 | Baza PostgreSQL | `nexus_memory` (klaster produkcji 5433), role `nexus_memory_app` (DML) i `nexus_memory_migrator` (DDL, tylko jednostka `danaco-nexus-memory-migracje`); przedsionek ekosystemu `nexus_memory_test`, przedsionek składnika `nexus_memory_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_memory`, klucze `memory:*`, strumień `nexus:events:memory`; przedsionek ekosystemu `nexus_memory_test`, `test:memory:*`; przedsionek składnika `nexus_memory_przedsionek`, `przedsionek:memory:*` |
@@ -761,7 +761,7 @@ Wymagania memory wobec r10: identyfikatory kont Nexus AI odwzorowane na `sub` Ne
 | kompletność dziennika | test zgodności decyzji i raportów z `memory.13`; test `search.15` (liczba wpisów = liczba żądań) |
 | brak pamięci w Free | test: token `nexus_plan=free` na każdej trasie „P” → 402; brak kolekcji Qdrant dla konta Free; test `search.15` „Free bez sieci” |
 | utrata Premium | test z przesuniętym zegarem z `memory.11` (powiadomienia w dniach 0, 60, 76 i 89, usunięcie w dniu 90) |
-| eksport i usunięcie konta | testy `memory.10`; test E2E `nexus-home/e2e/usuniecie-konta.spec.ts` (procedura `nexus-identity`; po potwierdzeniu 0 wierszy konta w tabelach schematu `memory`, brak kolekcji Qdrant i katalogu `agent_session_store` konta) i `eksport.spec.ts` (`solutions/13-r13.md`) z częścią memory |
+| eksport i usunięcie konta | testy `memory.10`; test E2E `repozytorium/testy-e2e/usuniecie-konta.spec.ts` (procedura `nexus-identity`; po potwierdzeniu 0 wierszy konta w tabelach schematu `memory`, brak kolekcji Qdrant i katalogu `agent_session_store` konta) i `eksport.spec.ts` (`solutions/13-r13.md`) z częścią memory |
 
 ### 9.12 Ustalenia z innymi dokumentami
 

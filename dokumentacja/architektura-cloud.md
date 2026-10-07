@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-cloud.md` (para: `plan-wykonawczy-cloud.md`) |
 | Składnik | `cloud` — Nexus Cloud, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-cloud`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-cloud/kod` (repozytorium wewnętrzne aplikacji `nexus-cloud`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-cloud/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 9` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `cloud` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `cloud`, 9 |
-| Repozytorium | `DanacoGroup/nexus-cloud` |
+| Repozytorium | `nexus-cloud/kod` |
 | Porty | produkcja 9290 (HTTP) / 9291 (wewnętrzny); przedsionek składnika 9295 / 9296; przedsionek ekosystemu 9297 / 9298; procesy dodatkowe — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-cloud`, `nexus-cloud-test`, `nexus-cloud-przedsionek`; bazy `nexus_cloud`, `nexus_cloud_test`, `nexus_cloud_przedsionek`; role `nexus_cloud_app`, `nexus_cloud_migrator`; klucze Valkey `cloud:*` |
 | Hosty (wariant poddomen) | `cloud.danaco-nexus.pl`, `cloud.test.danaco-nexus.pl`, `cloud.przedsionek.danaco-nexus.pl` |
@@ -199,10 +199,9 @@ nexus-cloud/
 │   ├── src/                           # z frontend/src/modules/cloud
 │   └── e2e/                           # Playwright: przedsionek repozytorium, premium-free-guard.spec.ts (generowany)
 ├── packages/cloud-api-client/         # @nexus/cloud-api-client (OpenAPI → TS)
-├── deploy/
-│   ├── systemd/                       # szablony jednostek (rozdz. 12)
-│   └── caddy/nexus-cloud.caddy        # plik tras składnika (`architektura-platforma.md` część E 5.3, `platforma.E15`)
-└── .github/workflows/                 # bramka.yml z nexus-platform (`architektura-platforma.md` część W)
+└── deploy/
+    ├── systemd/                       # szablony jednostek (rozdz. 12)
+    └── caddy/nexus-cloud.caddy        # plik tras składnika (`architektura-platforma.md` część E 5.3, `platforma.E15`)
 ```
 
 ### 3.2 Technologie i uzasadnienie
@@ -535,7 +534,7 @@ Koordynatorem usunięcia jest `nexus-identity`: publikuje `identity.account.dele
 
 | Składnik | Kierunek | Interfejs | Wymagane w kroku | Charakter |
 |---|---|---|---|---|
-| `platforma` (`architektura-platforma.md` część W) | korzysta z | szablon repozytorium i bramka (`bramka.yml`), artefakt, przedsionek repozytorium, promocja, budowa główna, przedsionek ekosystemu, promocja publiczna | `cloud.01` ← `platforma.W06`; `cloud.20` ← `platforma.W08`, `platforma.W09`; `cloud.21` ← `platforma.W10`, `platforma.W11`, `platforma.W12` | twarda |
+| `platforma` (`architektura-platforma.md` część W) | korzysta z | szablon repozytorium i bramka na serwerze, artefakt, przedsionek repozytorium, promocja, budowa główna, przedsionek ekosystemu, promocja publiczna | `cloud.01` ← `platforma.W06`; `cloud.20` ← `platforma.W08`, `platforma.W09`; `cloud.21` ← `platforma.W10`, `platforma.W11`, `platforma.W12` | twarda |
 | `platforma` (`architektura-platforma.md` część E) | korzysta z | miejsce składnika (konta `nexus-cloud[-test|-przedsionek]`, bazy, Valkey, Caddy, jednostki, porty 9290–9291), klaster przedsionka 5434, ACL Valkey szyny, sekrety `LoadCredential`, kontrakt gotowości `/health/ready` i `doctor` | `cloud.03` ← `platforma.E12`, `platforma.E13`, `platforma.E15`, `platforma.E16`, `platforma.E24`; `cloud.02` ← `platforma.E17` | twarda |
 | `tozsamosc` (`architektura-tozsamosc.md`) | korzysta z | pakiet `nexus-identity-client` (JWKS), rejestr klientów (`nexus-cloud-web`, `nexus-cloud-service`, klienci usługowi z `nexus-wallet-service`, zakresy), OIDC na przedsionku, kontrakt `user_oidc`, zdarzenia `identity.*` na `nexus:events:identity`, procedura usunięcia i wpis `deletion_consumers` | `cloud.02` ← `tozsamosc.07`; `cloud.04` ← `tozsamosc.05`, `tozsamosc.08`, `tozsamosc.17`; `cloud.05`, `cloud.15` ← `tozsamosc.04`; `cloud.12` ← `tozsamosc.05`; `cloud.16` ← `tozsamosc.16` | twarda |
 | `tozsamosc` (`architektura-tozsamosc.md`) | dostarcza dla | `GET /api/cloud/v1/internal/accounts/{sub}` (przejściowy `forward_auth`), przedsionek chmury do testu `test_nextcloud_user_oidc.py`, konsument `identity.account.deleted` (grupa `cloud.events`) | `tozsamosc.08` ← `cloud.05`; `tozsamosc.17` ← `cloud.04`; `tozsamosc.16` (lista odbiorców) ← `cloud.16` | twarda |

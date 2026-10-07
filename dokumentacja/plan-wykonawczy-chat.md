@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `plan-wykonawczy-chat.md` (para: `architektura-chat.md`) |
 | Składnik | `chat` — Nexus Chat, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-chat`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-chat/kod` (repozytorium wewnętrzne aplikacji `nexus-chat`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-chat/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 15` (`architektura-nexus.md` rozdz. 0.3); wartości — `architektura-chat.md` rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -65,7 +65,7 @@ Etapy według `architektura-platforma.md` część W; nazwa wersji `<RRRRMMDD>-<
 
 | Etap | Kontrola przejścia | Polecenie | Warunek |
 |---|---|---|---|
-| 1–2. PR i `main` | bramka jakości | `bramka.yml` (profile python, node, free) | lint, typy, testy jednostkowe i API, gitleaks, osv, semgrep, `check-events`, `check-extensions`, `free-no-ai` — zielone |
+| 1–2. Gałąź kroku i `main` | bramka jakości | `repozytorium/wydania/budowa/bramka-kroku.sh` na serwerze (profile python, node, free), scalenie lokalne | lint, typy, testy jednostkowe i API, gitleaks, osv, semgrep, `check-events`, `check-extensions`, `free-no-ai` — zielone |
 | 3. Przyjęcie do rejestru | artefakt | `nexus-wydania przyjmij` | podpis, sumy, `meta/premium-extensions.json` i `meta/openapi.json` obecne i poprawne (`check-extensions --manifest`, walidacja OpenAPI 3.1) |
 | 4. Przedsionek repozytorium | migracje | `danaco-nexus-chat-migracje-przedsionek` | kod 0; wyłącznie migracje `expand` |
 | | zdrowie | `curl -fsS 127.0.0.1:9355/health/ready` | 200 |
@@ -74,7 +74,7 @@ Etapy według `architektura-platforma.md` część W; nazwa wersji `<RRRRMMDD>-<
 | | strażnik Premium | `playwright test tests/e2e/premium-free-guard.spec.ts` | zielone, zero naruszeń |
 | | obserwacja | `nexus-wydania przedsionek` | ≥ 30 min bez alertów |
 | 5. Produkcja wewnętrzna | promocja | `nexus-wydania promuj chat` | warunki 4 + zgodność kontraktów (zdarzenia `chat.*` w rejestrze, OpenAPI bez zmian łamiących — `oasdiff`) z kanałem `wewnetrzna` pozostałych składników |
-| 6. Budowa główna `nexus-home` | przypięcie | PR `aktualizacja/chat` z `components.lock.json`, `ekosystem sprawdz` | zakresy `nexus.chat*` zarejestrowane w `nexus-identity`; grupa `chat.events` i konsumenci `chat.*` zgodni z rejestrem zdarzeń; deklaracje scalone bez duplikatów `extensions[].id` (`r04.K06`) |
+| 6. Budowa główna | przypięcie | PR `aktualizacja/chat` z `components.lock.json`, `ekosystem sprawdz` | zakresy `nexus.chat*` zarejestrowane w `nexus-identity`; grupa `chat.events` i konsumenci `chat.*` zgodni z rejestrem zdarzeń; deklaracje scalone bez duplikatów `extensions[].id` (`r04.K06`) |
 | 7. Przedsionek ekosystemu | migracje | `danaco-nexus-chat-migracje-test` | kod 0 |
 | | dym czatu | scenariusz E2E przekrojowy: logowanie w Nexus Home → przełącznik → Nexus Chat → wiadomość między dwoma kontami → powiadomienie w centrum Nexus Home → trafienie w Nexus Search | zielony |
 | | obciążenie skrócone | `k6 run tests/load/connections.js -e VUS=500 -e DURATION=2m` na porcie 9357 | p95 < 300 ms, błędy < 0,1% |

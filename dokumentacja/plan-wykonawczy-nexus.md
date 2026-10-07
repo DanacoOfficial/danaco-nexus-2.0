@@ -47,7 +47,7 @@ Plan używa wyłącznie wersji z rozstrzygnięć wiążących (`architektura-nex
 | Przeglądarka | BFF z ciasteczkiem `__Host-`, tokeny tylko po stronie serwera, `X-Nexus-Request` + `Origin`; moduły usług Premium wołają `nexus-agent` przez pośrednika BFF swojego pochodzenia; punkty rozszerzeń w aplikacjach Free — BFF Agenta (zał. A.8, rozdz. 14.1) |
 | Błędy | RFC 9457, `type = https://danaco-nexus.pl/problemy/<kod>`; 19 kodów z zał. A.2 |
 | Porty | `9200 + 10·n` (n — pozycja w `architektura-nexus.md` rozdz. 0.3): produkcja `+0`/`+1`, przedsionek składnika `+5`/`+6`, przedsionek ekosystemu `test` `+7`/`+8`, procesy dodatkowe `+2`/`+3` (zał. B) |
-| Środowiska | `produkcja`, `test` (przedsionek ekosystemu, `test.danaco-nexus.pl`), `przedsionek` (przedsionek składnika, `<id>.przedsionek.danaco-nexus.pl`); przypięcie wersji: `nexus-home/components.lock.json` (zał. A.12) |
+| Środowiska | `produkcja`, `test` (przedsionek ekosystemu, `test.danaco-nexus.pl`), `przedsionek` (przedsionek składnika, `<id>.przedsionek.danaco-nexus.pl`); przypięcie wersji: `components.lock.json` (zamek ekosystemu w `materialy/potok/wydania/ecosystem/`) (zał. A.12) |
 | Punkty Premium | `extensions/premium.json` w aplikacji Free i Nexus Home; `extensions.json` w usłudze Premium; zdarzenia `<id>.premium_extension.viewed` / `.activated` (zał. A.8, kontrakt `solutions/04-r04.md` rozdz. 15) |
 | Pakiety | `@nexus/*` (Verdaccio `127.0.0.1:4873`) i `nexus-*` (PEP 503 `127.0.0.1:4874`), zał. A.11 |
 | Python | 3.12 (`.python-version` = `3.12`, `requires-python = "==3.12.*"`), zał. A.10 |
@@ -82,7 +82,7 @@ Wynikiem jest ekosystem Nexus 2.0 pod kontem Nexus Home, wydawany jedną budową
 
 | Warstwa | Składniki | Repozytoria |
 |---|---|---|
-| 1. Nexus Home i tożsamość | `home`, `tozsamosc` | `nexus-home` (repozytorium główne), `nexus-identity` |
+| 1. Nexus Home i tożsamość | `home`, `tozsamosc` | `nexus-home/kod/panel-konta`, `nexus-home/kod/konta` |
 | 2. Aplikacje Free (bez AI) | `mail`, `one`, `cloud`, `photos`, `calendar` (z notatkami), `contacts`, `password`, `wallet`, `chat`, `search` | `nexus-<id>` (10) |
 | 3. Nexus Premium | `agent-nexus`, `ai`, `memory`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents` | `nexus-agent`, `nexus-<id>` (9) |
 | 4. Platforma i elementy wspólne | `platforma`, `platnosci`, `design`, `witryna`, `migracja` | `nexus-platform` (z `migrations/`), `nexus-billing`, `nexus-design`, `nexus-website` |
@@ -380,28 +380,27 @@ Wniosek: drugi wykonawca części E platformy przyspiesza wszystkie kamienie o o
 
 ## 6. Potok repozytoriów
 
-### 6.1 Przepływ: składnik → przedsionek → produkcja wewnętrzna → budowa `nexus-home` → przedsionek ekosystemu → produkcja publiczna
+### 6.1 Przepływ: składnik → przedsionek → produkcja wewnętrzna → budowa główna → przedsionek ekosystemu → produkcja publiczna
 
 | Etap | Miejsce | Warunek przejścia (maszynowy) | Polecenie | Cofnięcie |
 |---|---|---|---|---|
-| 1. PR | gałąź tematyczna repozytorium `DanacoGroup/nexus-<id>` | bramka PR zielona (kontrole 1–24, 28–31 i 33 „działa i wygląda”, w tym „Free bez AI” z `nexus-platform/contracts/free-bez-ai.json` dla 16 repozytoriów warstw 1, 2, 4 oraz kontrola `wycofane-nazwy`) | `.github/workflows/bramka.yml` → przepływ wielokrotnego użytku `nexus-platform`, runner `nexus-ci` | zamknięcie PR |
-| 2. `main` | scalony PR | pełne testy z kontrolą liczby, kontrole 25–27 | `bramka.yml` + `wydanie.yml`, runner `nexus-wydania` | `git revert` przez PR |
-| 3. Przyjęcie | `/danaco/nexus/rejestr/przyjecia/gotowe/` → `rejestr/skladniki/<id>/wersje/<RRRRMMDD>-<GGMMSS>-<commit>/` | PR scalony, bramka `success`, sumy, podpis, manifest wersji 1 | `nexus-wydania przyjmij`; zdarzenie `platform.release.accepted` | wersja nieprzyjęta, `platform.release.rejected` |
+| 1. Gałąź kroku | gałąź kroku w repozytorium wewnętrznym aplikacji `nexus-<aplikacja>/kod` | bramka zielona (kontrole 1–24, 28–31 i 33 „działa i wygląda”, w tym „Free bez AI” z `nexus-platform/contracts/free-bez-ai.json` dla 16 repozytoriów warstw 1, 2, 4 oraz kontrola `wycofane-nazwy`) | `repozytorium/wydania/budowa/bramka-kroku.sh` na serwerze (bramka każdej części aplikacji) | porzucenie gałęzi kroku |
+| 2. `main` | `main` repozytorium wewnętrznego aplikacji po scaleniu lokalnym (bez PR i bez GitHuba) | zielona bramka wszystkich części aplikacji na tym samym commicie, pełne testy z kontrolą liczby, kontrole 25–27 | `repozytorium/wydania/budowa/scal-krok.sh` (scalenie, potem `git subtree` do `repozytorium/<element>` i wypchnięcie `DanacoGroup/danaco-nexus-2.0`) | `git revert` w `nexus-<aplikacja>/kod` |
+| 3. Przyjęcie | `/danaco/nexus/rejestr/przyjecia/gotowe/` → `rejestr/skladniki/<id>/wersje/<RRRRMMDD>-<GGMMSS>-<commit>/` | commit na `main` repozytorium wewnętrznego aplikacji, bramka `success`, sumy, podpis, manifest wersji 1 | `nexus-wydania przyjmij`; zdarzenie `platform.release.accepted` | wersja nieprzyjęta, `platform.release.rejected` |
 | 4. Przedsionek składnika | `<id>.przedsionek.danaco-nexus.pl`, środowisko `przedsionek`, baza `nexus_<id>_przedsionek` | migracje `expand` kod 0, `GET /health/ready` 200, sondy publiczne 200, logowanie kontem testowym, obserwacja ≥ 30 min, E2E repozytorium | `nexus-wydania przedsionek <id> <wersja>` → `nexus-platform uslugi migruj`, `uslugi przelacz --srodowisko przedsionek`; `platform.release.staged` | `nexus-wydania przedsionek <id> <poprzednia>` |
 | 5. Produkcja wewnętrzna | kanał `rejestr/skladniki/<id>/kanaly/wewnetrzna`; pakiety `latest` w Verdaccio i PEP 503 | warunki 4, podpis, zgodność kontraktów z kanałami `wewnetrzna` pozostałych, `consumes` w `wydane.jsonl` | `nexus-wydania promuj`; `platform.release.promoted` | `nexus-wydania wewnetrzna cofnij <id> [N]` |
-| 6. Budowa `nexus-home` | PR `aktualizacja/<id>` zmieniający `components.lock.json` | `nexus-wydania ekosystem sprawdz` (zakresy, `oasdiff`, pakiety `same_major`, `consumes` bez `free-bez-ai`, zgodność `nexus-media-core` w `video` i `audio` — `solutions/11-r11.md` W-R11-1), CI `nexus-home` zielone, `registry/apps.json` i `registry/extensions.json` zgodne ze schematami, `caddy validate` | `ekosystem.yml`, `nexus-wydania ekosystem zloz` → `rejestr/ekosystem/wersje/<wersja>/` | `git revert` zamka przez PR |
+| 6. Budowa główna | zmiana wpisu aplikacji w zamek ekosystemu `components.lock.json` w `materialy/potok/wydania/ecosystem/` | `nexus-wydania ekosystem sprawdz` (zakresy, `oasdiff`, pakiety `same_major`, `consumes` bez `free-bez-ai`, zgodność `nexus-media-core` w `video` i `audio` — `solutions/11-r11.md` W-R11-1), `registry/apps.json` i `registry/extensions.json` zgodne ze schematami, `caddy validate` | `nexus-wydania ekosystem sprawdz`, `nexus-wydania ekosystem zloz` → `rejestr/ekosystem/wersje/<wersja>/` | poprzednia wersja zamka |
 | 7. Przedsionek ekosystemu | `test.danaco-nexus.pl` (wariant poddomen: `<id>.test.danaco-nexus.pl`), środowisko `test`, kanał `rejestr/ekosystem/kanaly/test` | `uslugi przelacz --zamek` dla każdej zmiany, gotowość i dym wszystkich składników z logowaniem, E2E przekrojowe 100% (w tym „Free bez AI”: 0 żądań do warstwy 3), kontrakty, dostępność, Lighthouse, obserwacja ≥ 30 min | `nexus-wydania ekosystem test`; `platform.ecosystem.staged` | poprzednia wersja ekosystemu w kanale `test` |
-| 8. Produkcja publiczna | `danaco-nexus.pl` i poddomeny, środowisko `produkcja`, kanał `rejestr/ekosystem/kanaly/produkcja` | warunki 7, commit `nexus-home` z PR, podpisy, `website-cennik-zgodny`, akceptacja witryny właściciela (`rejestr/skladniki/website/akceptacje/<wersja>.json`) przy zmianie treści | `nexus-wydania ekosystem promuj`; `platform.ecosystem.promoted` | automatycznie przy porażce dymu (`platform.ecosystem.rolled_back`); ręcznie `nexus-wydania ekosystem cofnij [N]` albo `--skladnik <id>` |
+| 8. Produkcja publiczna | `danaco-nexus.pl` i poddomeny, środowisko `produkcja`, kanał `rejestr/ekosystem/kanaly/produkcja` | warunki 7, podpisy, `website-cennik-zgodny`, akceptacja witryny właściciela (`rejestr/skladniki/website/akceptacje/<wersja>.json`) przy zmianie treści | `nexus-wydania ekosystem promuj`; `platform.ecosystem.promoted` | automatycznie przy porażce dymu (`platform.ecosystem.rolled_back`); ręcznie `nexus-wydania ekosystem cofnij [N]` albo `--skladnik <id>` |
 | 9. Klienci natywni | kanały serwera aktualizacji Nexus One `dev` → `beta` → `stable` (10 → 50 → 100%) | etapy 4, 5, 8 | `update-server catalog publish\|rollout` | `rollback_allowed`, wstrzymanie wdrażania |
 
-Zasady wspólne: wydania wyłącznie z `main` przez PR (także zamek ekosystemu); wersje tylko w rejestrze, w środowisku wyłącznie dowiązanie `biezaca`; migracje schematu `expand`/`contract`; trasy Caddy wyłącznie z `nexus-platform/uslugi/skladniki.json`; sekrety w `aplikacja/srodowiska/<srod>/<id>/sekrety/` (`LoadCredential`).
+Zasady wspólne: wydania wyłącznie z `main` repozytorium wewnętrznego aplikacji po zielonej bramce, jednostką wydania jest cała aplikacja (`architektura-nexus.md` rozstrzygnięcie 29); wersje tylko w rejestrze, w środowisku wyłącznie dowiązanie `biezaca`; migracje schematu `expand`/`contract`; trasy Caddy wyłącznie z `nexus-platform/uslugi/skladniki.json`; sekrety w `aplikacja/srodowiska/<srod>/<id>/sekrety/` (`LoadCredential`).
 
 ### 6.2 Pliki potoku w każdym repozytorium składnika
 
 | Plik | Treść | Źródło |
 |---|---|---|
 | `nexus-release.toml` | rodzaj artefaktu (`service`, `web`, `package`, `client`, `tool`, `ecosystem`), `provides`, `requires`, `consumes`, profil bramki | szablon `nexus-wydania repozytorium zaloz` (`platforma.W06`) |
-| `.github/workflows/bramka.yml`, `wydanie.yml`, `main-z-pr.yml` | wywołania przepływów `nexus-platform` | jw. |
 | `.python-version` = `3.12`, `.nvmrc` | wersje z `wersje-narzedzi.toml` | `architektura-nexus.md` zał. A.10 |
 | `extensions/premium.json` (aplikacje Free, Nexus Home) / `extensions.json` (usługi Premium) | deklaracje miejsc i rejestracje działań | `r04.K01`, `architektura-nexus.md` zał. A.8 |
 | `app.manifest.json` | wpis rejestru aplikacji (nazwa produktu, `url`, ikona, warstwa) | `platforma.K02`, zał. A.9 |
@@ -549,7 +548,7 @@ Punkty cofnięcia P-C1 (zrzut `nexus`), P-C2 (magazyn Stalwarta), P-C3 (zrzut `n
 | 4 | Brak kopii zapasowych (O-12) | utrata poczty i plików przy awarii dysku w czasie okien | decyzja D30 przed O1 | właściciel |
 | 5 | Straż pakietów: Verdaccio, `libseccomp`, Prometheus, Alertmanager, Loki, Alloy, Tempo, Grafana, Qdrant ≥ 1.11 | blokada `design.01` (dzień 17), `agent-nexus.10` (31), `platforma.E35` (49,5), `platforma.E18` (64,5), `memory.03` (88) | zatwierdzenie pakietów przez właściciela (`sudo danaco-zatwierdz-pakiet`) w etapie E0 | właściciel |
 | 6 | Konto `DanacoGroup` jest kontem użytkownika | ochrona gałęzi tylko, jeśli daje ją plan konta | egzekucja PR po stronie serwera (decyzja D1 z 04.10.2026: obecne konto i plan) | `platforma` |
-| 7 | Zasoby jednego serwera (125 GB RAM): 26 składników × 3 środowiska, budowy Chromium, renderowanie wideo, modele mowy | spadek wydajności produkcji przy budowach | przedsionki składników zatrzymywane timerem po 24 h; runnery `nexus-build` z limitami cgroup; budowy Chromium poza godzinami okien; rola `danaco-server` (D4) | platforma |
+| 7 | Zasoby jednego serwera (125 GB RAM): 26 składników × 3 środowiska, budowy Chromium, renderowanie wideo, modele mowy | spadek wydajności produkcji przy budowach | przedsionki składników zatrzymywane timerem po 24 h; budowy na koncie `nexus-build` z limitami cgroup; budowy Chromium poza godzinami okien; rola `danaco-server` (D4) | platforma |
 | 8 | Limity wydatków klucza API Anthropic i pojemność serwera | po wyczerpaniu limitu wydatków (globalnego, aplikacji albo użytkownika) albo pamięci nowe przebiegi dostają komunikat błędu „Nie udało się uruchomić zadania. Spróbuj ponownie za chwilę.” (kolejki nie ma) | decyzja D20; rozliczenie zużycia na użytkownika i aplikację w `nexus-billing`; alert przy zbliżaniu się do limitu wydatków (`agent-nexus.04`) i przy zajętości pamięci ≥ 70%; podniesienie limitu wydatków lub dołożenie pamięci | właściciel |
 | 9 | Audyt kryptograficzny Nexus Password | przesunięcie wydania publicznego Password o 3–6 tygodni | zamówienie audytu przy `password.08` (dzień 123) | właściciel |
 | 10 | Sklepy (Google Play, Apple Developer, Microsoft Store) | Nexus One Android/macOS, klienci natywni, FCM/APNs, wygaszenie `nxd_` | poza ścieżką Free; decyzje D17, D29 | właściciel |
@@ -559,7 +558,7 @@ Punkty cofnięcia P-C1 (zrzut `nexus`), P-C2 (magazyn Stalwarta), P-C3 (zrzut `n
 | 14 | Wspólne konto Stripe z innymi produktami | przypisanie cudzych zdarzeń | filtr `metadata.nexus_sub` i `client_reference_id` (UUID) | `platnosci` |
 | 15 | Sieć prywatna vRack po awarii 03.10 | panel operatora tylko tunelem SSH | decyzja D9; etap 2 panelu po potwierdzeniu | właściciel |
 | 16 | Skala obsady (47 + 2 stanowiska) i 609 kroków | rozjazd kontraktów, kolizje w `nexus-platform` | jeden właściciel kontraktów (`nexus-platform/kontrakty`), zamrożenie po `r04.K09`, cotygodniowe przeliczenie harmonogramu (załącznik B) | koordynator |
-| 17 | Nazwa `nexus-ai` (lokalny katalog `/danaco/nexus/nexus-ai` to repozytorium `danaco-nexus`) | pomyłki przy wydzieleniu | nowe repozytorium `DanacoGroup/nexus-ai` zakładane dopiero w `ai.01`; monolit zostaje `danaco-nexus` do archiwizacji | `ai` |
+| 17 | Nazwa `nexus-ai` (lokalny katalog `/danaco/nexus/nexus-ai` to repozytorium `danaco-nexus`) | pomyłki przy wydzieleniu | nowe repozytorium `nexus-ai/kod` zakładane dopiero w `ai.01`; monolit zostaje `danaco-nexus` do archiwizacji | `ai` |
 | 18 | Dostawca wyszukiwania w sieci (O-07) | koszt rośnie z liczbą kont Free | limit `search.web_per_day`, budżet z wyłącznikiem | właściciel |
 | 19 | Jeden wykonawca `ai` na ścieżce O3 (63 osd od dnia 109) | każde opóźnienie `ai` przesuwa O3 | drugi wykonawca `ai` od dnia ok. 109 (O3 w dniu 152) | koordynator usług Premium |
 
@@ -571,7 +570,7 @@ Termin = dzień roboczy, w którym zaczyna się pierwszy blokowany krok (wariant
 
 | Nr | Sprawa | Rekomendacja | Blokuje | Termin |
 |---|---|---|---|---|
-| D1 | Konto GitHub i repozytoria | **rozstrzygnięte 04.10.2026:** obecne konto `DanacoGroup` na obecnym planie właściciela, bez organizacji i planu Team; każdy składnik ma własne repozytorium git na serwerze i na GitHubie, całość także jako jedno repozytorium w układzie Vercel/Turborepo (`nexus-home` z aplikacjami w osobnych katalogach najwyższego poziomu (`nexus-<id>/`, podmoduły git), `architektura-nexus.md` rozdz. 15.1 i zał. A.13); podpisane commity — bez zmian do czasu kluczy właściciela | `platforma.W02`, `platforma.W06`, `platforma.W10` | — |
+| D1 | Konto GitHub i repozytoria | **rozstrzygnięte 04.10.2026:** obecne konto `DanacoGroup` na obecnym planie właściciela, bez organizacji i planu Team; każdy składnik ma własne repozytorium git na serwerze i na GitHubie, całość także jako jedno repozytorium w układzie Vercel/Turborepo (`nexus-home` z aplikacjami w osobnych katalogach najwyższego poziomu (`nexus-<id>/`, podmoduły git), `architektura-nexus.md` rozdz. 15.1 i zał. A.13); podpisane commity — bez zmian do czasu kluczy właściciela. Układ repozytoriów zastąpiony przez `architektura-nexus.md` rozstrzygnięcia 28 i 29 (repozytoria wewnętrzne aplikacji, jedno repozytorium GitHub `DanacoGroup/danaco-nexus-2.0`, bez podmodułów) | `platforma.W02`, `platforma.W06`, `platforma.W10` | — |
 | D2 | Adresy aplikacji | **rozstrzygnięte 04.10.2026:** poddomeny `<id>.danaco-nexus.pl`; wystawca i `/zaloguj` na `danaco-nexus.pl`; adresy skrzynek w osobnej domenie `@nexus.mail.pl` | `platforma.E15` (render Caddy), `migracja.14` (mapa 301), `redirect_uris` | — |
 | D3 | DNS i certyfikaty | **rozstrzygnięte 04.10.2026:** rekordy wieloznaczne `*.test`, `*.przedsionek` i poddomeny produkcji zakłada potok przez API OVH; certyfikaty na nazwę HTTP-01; podglądy `test` i przedsionków za hasłem właściciela (`architektura-nexus.md` rozdz. 15.7) | `platforma.W08`, `platforma.E22`, `platforma.W20` | — |
 | D4 | Rola `danaco-server` | **przyjęte 04.10.2026 według rekomendacji:** brak roli do czasu decyzji; kandydat na runner `nexus-build` | `platforma.W05` | 21 |

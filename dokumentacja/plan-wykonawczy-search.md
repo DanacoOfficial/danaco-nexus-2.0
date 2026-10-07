@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `plan-wykonawczy-search.md` (para: `architektura-search.md`) |
 | Składnik | `search` — Nexus Search, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-search`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-search/kod` (repozytorium wewnętrzne aplikacji `nexus-search`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-search/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 16` (`architektura-nexus.md` rozdz. 0.3); wartości — `architektura-search.md` rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -37,7 +37,7 @@ Treść kroków innych składników — rozdz. 7. Kroki przekrojowe rozwiązania
 | `search.16` | Obserwowalność i obciążenie: metryki `nexus_search_*`, alerty (zaległość, błędy, `index_failures`, strumienie martwych, wiek outboksu), k6 | `r12.25` | `promtool check rules` bez błędów; k6 na korpusie 5 mln dokumentów / 2 000 kont (konto największe 200 000): p95 `/search` ≤ 250 ms, p95 `/suggest` ≤ 120 ms przy 50 zapytaniach/s, 0 błędów 5xx | `search.09`, `r12.02` | 3 |
 | `search.17` | Indeksowanie początkowe kont przeniesionych przy migracji | zadanie `migration` w `reindex_runs` | po przełączeniu aplikacji w oknach migracji: `source_state.reindex_state = idle` dla 100% kont z danymi; różnica liczby dokumentów indeks ↔ źródła = 0 (raport uzgadniania) | `search.06`, `migracja.18`, `migracja.19` | 2 |
 | `search.18` | Wydanie: przedsionek repozytorium → produkcja wewnętrzna, cofnięcie | artefakt `<RRRRMMDD>-<GGMMSS>-<commit>` w rejestrze | kontrole z rozdz. 5 (etapy 1–4) zielone; próba cofnięcia przywraca poprzednią wersję < 2 min | wszystkie powyższe, `platforma.W07`, `platforma.W08`, `platforma.W09` | 2 |
-| `search.19` | Przedsionek ekosystemu i produkcja publiczna: składnik w budowie głównej `nexus-home` | wpis `nexus-search` w `components.lock.json`, scenariusze przekrojowe | E2E przedsionka ekosystemu (rozdz. 5, etap 5) zielone; po promocji publicznej test dymny produkcji: `curl -fsS '127.0.0.1:9360/health/ready?rodzaj=lekka'` → 200, zapytanie konta kontrolnego zwraca dokument kontrolny, `nexus_search_indexer_lag_seconds` < 30 s przez 30 min | `search.18`, `platforma.W10`, `platforma.W11`, `platforma.W12` | 1 |
+| `search.19` | Przedsionek ekosystemu i produkcja publiczna: składnik w budowie głównej | wpis `nexus-search` w `components.lock.json`, scenariusze przekrojowe | E2E przedsionka ekosystemu (rozdz. 5, etap 5) zielone; po promocji publicznej test dymny produkcji: `curl -fsS '127.0.0.1:9360/health/ready?rodzaj=lekka'` → 200, zapytanie konta kontrolnego zwraca dokument kontrolny, `nexus_search_indexer_lag_seconds` < 30 s przez 30 min | `search.18`, `platforma.W10`, `platforma.W11`, `platforma.W12` | 1 |
 | | **Razem** | | | | **77** |
 
 
@@ -77,7 +77,7 @@ Blokady zewnętrzne: umowa i klucz API dostawcy wyszukiwania w sieci (O-07); prz
 | 1. Bramka jakości | kontrole bramki wspólnej (ruff, mypy, pytest, testy kontraktowe, gitleaks, osv-scanner, Trivy, tsc, eslint), **zestaw trafności (progi `search.04`)**, **testy izolacji (`search.11`)**, `nexus-contract check-events`, `check-extensions`, `free-no-ai`, `conformance/service`, `conformance/account-deletion`, `conformance/account-export` |
 | 2. Artefakt | wersja `<RRRRMMDD>-<GGMMSS>-<commit 8 znaków>`, niezmienny (wzorzec `nexus-ai/deploy/wydania`, `platforma.W07`); w artefakcie `meta/openapi.json`, `meta/premium-extensions.json` |
 | 3. Przedsionek repozytorium (`search.przedsionek.danaco-nexus.pl`, `-przedsionek`, `platforma.W08`) | migracje na bazie przedsionka; E2E: sześć źródeł na atrapach aplikacji z pakietu kontraktu, usunięcie konta zdarzeniem `identity.account.deleted` (`search.10`), `/web` na SearXNG; `127.0.0.1:9365/health/ready?rodzaj=lekka` 200; zaległość indeksatora < 30 s |
-| 4. Produkcja wewnętrzna | artefakt w rejestrze, kanał `wewnetrzna` (`platforma.W09`); wydania wyłącznie z `main` przez PR |
+| 4. Produkcja wewnętrzna | artefakt w rejestrze, kanał `wewnetrzna` (`platforma.W09`); wydania wyłącznie z `main` po zielonej bramce na serwerze (scalanie lokalne, bez PR) |
 | 5. Przedsionek ekosystemu (`search.beta.danaco-nexus.pl`, `-test`, `platforma.W11`) | `nexus-home` przypina wersję w `components.lock.json` (`platforma.W10`); E2E przekrojowe z prawdziwymi aplikacjami: dla każdego włączonego źródła utworzenie → trafienie ≤ 10 s i usunięcie → brak trafienia ≤ 10 s; Ctrl K w trzech różnych aplikacjach; usunięcie konta testowego → potwierdzenie `receipts/search` z `result=deleted` i `identity.account.purged`; konto Free → 0 żądań do usług Premium |
 | 6. Produkcja publiczna | promocja `platforma.W12`; test dymny `search.19` (`ready`, zapytanie konta kontrolnego, zaległość < 30 s przez 30 min); przy niepowodzeniu — cofnięcie składnika przez `ekosystem cofnij` z kontrolą `rollback_floor` |
 | Cofnięcie | poprzedni artefakt; migracje wyłącznie zgodne wstecz w obrębie dwóch wersji (fazy `expand` / `data` / `contract`, kolumny dodawane, nie usuwane) |

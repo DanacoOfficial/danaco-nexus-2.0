@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-photos.md` (para: `plan-wykonawczy-photos.md`) |
 | Składnik | `photos` — Nexus Photos, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-photos`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-photos/kod` (repozytorium wewnętrzne aplikacji `nexus-photos`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-photos/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 10` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `photos` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `photos`, 10 |
-| Repozytorium | `DanacoGroup/nexus-photos` |
+| Repozytorium | `nexus-photos/kod` |
 | Porty | produkcja 9300 (HTTP) / 9301 (wewnętrzny); przedsionek składnika 9305 / 9306; przedsionek ekosystemu 9307 / 9308; procesy dodatkowe — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-photos`, `nexus-photos-test`, `nexus-photos-przedsionek`; bazy `nexus_photos`, `nexus_photos_test`, `nexus_photos_przedsionek`; role `nexus_photos_app`, `nexus_photos_migrator`; klucze Valkey `photos:*` |
 | Hosty (wariant poddomen) | `photos.danaco-nexus.pl`, `photos.test.danaco-nexus.pl`, `photos.przedsionek.danaco-nexus.pl` |
@@ -106,8 +106,7 @@ nexus-photos/
 ├── apps/web/                               # React + Vite, `@nexus/design-react`; oś czasu, albumy, przeglądarka, przesyłanie, strona publiczna
 │   └── e2e/
 ├── packages/photos-api-client/        # @nexus/photos-api-client
-├── deploy/systemd/, deploy/caddy/nexus-photos.caddy
-└── .github/workflows/
+└── deploy/systemd/, deploy/caddy/nexus-photos.caddy
 ```
 
 ### 4.2 Technologie

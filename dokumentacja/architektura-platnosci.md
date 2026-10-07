@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-platnosci.md` (para: `plan-wykonawczy-platnosci.md`) |
 | Składnik | `platnosci` (identyfikator techniczny `billing`) — subskrypcje Stripe, kredyty, faktury, Nexus Wallet (styk), moduł uprawnień Free/Premium (temat r02) i rozliczenia (temat r03) |
-| Repozytorium | `DanacoGroup/nexus-billing` (moduł uprawnień `apps/api/src/nexus_billing/entitlements/`) |
+| Repozytorium | `nexus-home/kod/plany-i-platnosci` (moduł uprawnień `apps/api/src/nexus_billing/entitlements/`) |
 | Pozycja w tabeli składników | `n = 3` (`architektura-nexus.md` rozdz. 0.3); blok portów 9230–9239: produkcja 9230 (API), 9231 (wewnętrzny), 9232 (webhooki Stripe, proces `danaco-nexus-billing-webhooks`), przedsionek składnika 9235/9236, przedsionek ekosystemu 9237/9238 |
 | Warstwa | fundament (warstwa 1): Nexus Home, tożsamość, platforma, płatności, system projektowy, witryna, migracja |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `platnosci` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `billing`, 3 |
-| Repozytorium | `DanacoGroup/nexus-billing` (moduł uprawnień `apps/api/src/nexus_billing/entitlements/`) |
+| Repozytorium | `nexus-home/kod/plany-i-platnosci` (moduł uprawnień `apps/api/src/nexus_billing/entitlements/`) |
 | Porty produkcji | 9230 HTTP (trasy klienta `/api/billing/v1/*`, `/api/billing/v1/entitlements/me*`, `/health/*`), 9231 wewnętrzny (`/api/billing/v1/internal/*`, `GET /api/billing/v1/entitlements/{sub}`, `/metrics`), 9232 — proces `webhooks` (`POST /api/billing/v1/webhooks/stripe` i pętle w tle) |
 | Porty przedsionków | przedsionek składnika 9235 / 9236, przedsionek ekosystemu 9237 / 9238; proces `webhooks` w obu przedsionkach z puli 9460–9499 |
 | Konta, bazy, Valkey | `nexus-billing` (UID 1103), `nexus-billing-test`, `nexus-billing-przedsionek`; bazy `nexus_billing`, `nexus_billing_test`, `nexus_billing_przedsionek`; role `nexus_billing_app`, `nexus_billing_migrator`; klucze `billing:*` |
@@ -145,7 +145,7 @@ Faktury wystawia Stripe; Nexus przechowuje kopię (`platnosci_faktury`: numer, k
 
 ### 2.3 Repozytorium i moduły
 
-Repozytorium `DanacoGroup/nexus-billing`; **Python 3.12.14** (wersja z `nexus-platform/wersje-narzedzi.toml`, kontrola 1 bramki `architektura-platforma.md` część W; `pyproject.toml`: `requires-python = "==3.12.*"`, `.python-version` = `3.12`, `uv.lock`), FastAPI, SQLAlchemy 2 (async), asyncpg, Alembic, Pydantic 2, `httpx`; bez biblioteki `stripe` (decyzja z `docs/platnosci/README.md` rozdz. 1 utrzymana). Repozytorium nie zawiera ekranów; zawiera generowanych klientów API i klientów uprawnień (część U). Pakietu interfejsu w `nexus-billing` nie ma: widoki „Plan i płatności” powstają wyłącznie w `nexus-home/nexus-home-app/apps/home-web/src/features/plan/` (`home.09`) i wołają `nexus-billing` przez BFF Nexus Home klientem `@nexus/billing-client`.
+Repozytorium `nexus-home/kod/plany-i-platnosci`; **Python 3.12.14** (wersja z `nexus-platform/wersje-narzedzi.toml`, kontrola 1 bramki `architektura-platforma.md` część W; `pyproject.toml`: `requires-python = "==3.12.*"`, `.python-version` = `3.12`, `uv.lock`), FastAPI, SQLAlchemy 2 (async), asyncpg, Alembic, Pydantic 2, `httpx`; bez biblioteki `stripe` (decyzja z `docs/platnosci/README.md` rozdz. 1 utrzymana). Repozytorium nie zawiera ekranów; zawiera generowanych klientów API i klientów uprawnień (część U). Pakietu interfejsu w `nexus-billing` nie ma: widoki „Plan i płatności” powstają wyłącznie w `nexus-home/nexus-home-app/apps/home-web/src/features/plan/` (`home.09`) i wołają `nexus-billing` przez BFF Nexus Home klientem `@nexus/billing-client`.
 
 ```
 nexus-billing/
@@ -1403,7 +1403,7 @@ Teksty `detail` nie zawierają nazw silnika, modelu ani dostawcy (zasada z `docs
 | Element | Ustalenie |
 |---|---|
 | Deklaracja punktu | repozytorium aplikacji Free: plik `extensions/premium.json` (rozstrzygnięcie wiążące 16; format `solutions/04-r04.md` rozdz. 15.1.2: `schema_version`, `app`, `extensions[]` z polami `id` = `<app>.<miejsce>.<rodzaj>`, `place.placement`, `data`, `required_scopes`, `free_behavior`, `funnel`, `premium_provider`, `status`); przykłady punktów: `mail.message.actions`, `mail.compose.assist`, `cloud.file.actions`, `photos.photo.actions`, `calendar.event.actions`, `one.newtab.ask`, `one.sidepanel.agent`, `search.results.actions`, `home.dashboard.agent` (`architektura-home.md` rozdz. 2.7.2) |
-| Rejestracja działania | repozytorium usługi Premium: plik `extensions.json` (`service`, `extensions[]` z `point`, `label`, `icon`, `action` → trasa `/api/<service>/v1/…` usługi Premium, `requires`: `plan`, `service`, `scopes`, `consent`) — `architektura-nexus.md` zał. A.8; budowa główna `nexus-home` składa je w `registry/extensions.json` |
+| Rejestracja działania | repozytorium usługi Premium: plik `extensions.json` (`service`, `extensions[]` z `point`, `label`, `icon`, `action` → trasa `/api/<service>/v1/…` usługi Premium, `requires`: `plan`, `service`, `scopes`, `consent`) — `architektura-nexus.md` zał. A.8; budowa główna składa je w `registry/extensions.json` |
 | Zdarzenia lejka | aplikacja Free publikuje `<id>.premium_extension.viewed` (punkt pokazany) i `<id>.premium_extension.activated` (punkt użyty) — rozstrzygnięcie wiążące 16; `data`: `extension_id`, `plan`, `surface`, `session_id`, w `activated` także `target` (`offer` dla Free, `service` dla Premium); odbiorca: grupa `billing.funnel` (`solutions/14-r14.md` rozdz. 6.2); zdarzenia nie niosą treści danych |
 | Warunek pokazania (powłoka) | `plan = "premium"` **i** `active = true` **i** `requires.service ∈ services` z kontekstu powłoki (`architektura-nexus.md` zał. A.8; `architektura-design.md` rozdz. 2.4.3.1, `architektura-home.md` rozdz. 2.7.2). Przy nowym znaczeniu `nexus_active` (2.4) rozstrzygające jest `plan`; `active` dodatkowo wyklucza konta niepotwierdzone. W Free i dla konta próbnego slot nie tworzy węzła DOM z działaniem, nie pobiera manifestu ani skryptów Premium; może pokazać wyłącznie `PremiumRequiredBanner` (2.8.3) |
 | Warunek wykonania (usługa Premium) | token z `requires.scopes`, uprawnienie z API uprawnień (`require_service`), zgoda (r05), kredyty; odmowy: 402 `wymagany-premium` / 403 `wymagana-zgoda` / 402 `brak-kredytow` / 429 `zbyt-wiele-zadan` |

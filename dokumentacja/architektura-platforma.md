@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-platforma.md` (para: `plan-wykonawczy-platforma.md`) |
 | Składnik | `platforma` (identyfikator techniczny `platform`) — usługi serwera, środowiska, izolacja, sekrety, Caddy, obserwowalność, panel operatora (część E) oraz potok repozytoriów i wydań, rejestr artefaktów i pakietów, budowa główna (część W, temat r11) |
-| Repozytorium | `DanacoGroup/nexus-platform` (katalogi `uslugi/`, `panel/`, `potok/`, `szablon-repozytorium/`, `contracts/`, `migrations/`, `dns/`) |
+| Repozytorium | `repozytorium/platforma` (katalogi `uslugi/`, `panel/`, `migrations/`, `dns/`); potok wydań i szablon repozytorium — `repozytorium/wydania`; kontrakty (`contracts/`) — `repozytorium/umowy` |
 | Pozycja w tabeli składników | `n = 2` (`architektura-nexus.md` rozdz. 0.3); porty i nazwy środowisk — rozdz. 0 |
 | Warstwa | fundament (warstwa 1): Nexus Home, tożsamość, platforma, płatności, system projektowy, witryna, migracja |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `platforma` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `platform`, 2 |
-| Repozytorium | `DanacoGroup/nexus-platform` (katalogi `uslugi/`, `serwer/`, `doctor/`, `operator/`, `obserwowalnosc/`, `potok/`, `szablon-repozytorium/`, `contracts/`, `pakiety/`, `migrations/`, `dns/`) |
+| Repozytorium | `repozytorium/platforma` (katalogi `uslugi/`, `serwer/`, `doctor/`, `operator/`, `obserwowalnosc/`, `migrations/`, `dns/`); potok wydań i szablon repozytorium — `repozytorium/wydania`; kontrakty i pakiety kontraktowe (`contracts/`, `pakiety/`) — `repozytorium/umowy` |
 | Porty produkcji | 9220 HTTP (panel operatora, `/api/platform/v1/operator/*`, `/api/platform/v1/*`, `/health/*`), 9221 wewnętrzny (`/api/platform/v1/internal/*`, `/metrics`), 9222 HTTP i 9223 wewnętrzny — proces `danaco-nexus-platform-support` (moduły `support` i `help`, `solutions/15-r15.md` D3); usługi wspólne — rozdz. 5.4 (PostgreSQL 5433/5434/5435, Valkey, Qdrant 6335/6336 i 6345/6346, LanguageTool 8010, obserwowalność 13000–13008, rejestr pakietów 4873/4874) |
 | Porty przedsionków | przedsionek składnika 9225 / 9226, przedsionek ekosystemu 9227 / 9228; proces `support` w obu przedsionkach z puli 9460–9499 |
 | Konta, bazy, Valkey | `nexus-platform` (właściciel usług wspólnych), `nexus-platform-test`, `nexus-platform-przedsionek`; bazy `nexus_platform`, `nexus_platform_test`, `nexus_platform_przedsionek`; role `nexus_platform_app`, `nexus_platform_migrator`; klucze `platform:*`; konta potoku i runnerów `nexus-ci`, `nexus-wydania`, `nexus-build`, `nexus-potok`, `nexus-npm`, `nexus-postgres-ci` (UID 1400–1405, rozdz. 5.8) |
@@ -49,7 +49,7 @@ Co platforma przejmuje z `nexus-ai/deploy` (wydania, Caddy, jednostki, diagnosty
 
 ## 2. Cel i miejsce w ekosystemie
 
-`nexus-platform` (część eksploatacyjna) odpowiada na pytanie **gdzie i jak działa każdy z 26 składników**: jednostka systemd, konto systemowe, katalogi, baza i rola PostgreSQL, użytkownik Valkey, token Qdranta, plik tras Caddy, limity zasobów, sekrety, kontrole gotowości, panel operatora i miejsce zbierania dzienników, metryk i śladów. Jak artefakt dociera do środowiska (CI, bramka, rejestr produkcji wewnętrznej, budowa główna `nexus-home`, promocja, cofnięcie) opisuje część W; część E podaje wyłącznie styk (rozdz. 9.2).
+`nexus-platform` (część eksploatacyjna) odpowiada na pytanie **gdzie i jak działa każdy z 26 składników**: jednostka systemd, konto systemowe, katalogi, baza i rola PostgreSQL, użytkownik Valkey, token Qdranta, plik tras Caddy, limity zasobów, sekrety, kontrole gotowości, panel operatora i miejsce zbierania dzienników, metryk i śladów. Jak artefakt dociera do środowiska (CI, bramka, rejestr produkcji wewnętrznej, budowa główna, promocja, cofnięcie) opisuje część W; część E podaje wyłącznie styk (rozdz. 9.2).
 
 Zasada przewodnia: **jeden rejestr składników** (`nexus-platform/uslugi/skladniki.json`) jest jedynym źródłem nazw jednostek, kont, portów, baz, użytkowników Valkey, tokenów Qdranta, hostów i tras Caddy oraz limitów. Renderer jednostek, renderer konfiguracji usług, renderer plików tras Caddy (jedyne źródło konfiguracji bramy — rozdz. 5.7), `doctor`, panel operatora i polecenia wołane przez potok (część W) czytają ten sam rejestr; testy pilnują, że rejestr ma 26 wpisów i że nic na serwerze nie działa poza nim (naprawa klasy błędu „diagnostyka pod portem Sync”).
 
@@ -254,7 +254,7 @@ Jedno miejsce artefaktów: **rejestr** (`/danaco/nexus/rejestr/skladniki/<id>/we
 │   └── robocze/      0700 nexus-potok                obserwacja.json, blokady/<srod>.blokada, blokady/przedsionek/<id>.blokada
 └── runnery/                                          rozdz. 5.8
     ├── README.md
-    ├── sekrety/      0700 root                       token do rejestracji runnerów (0600)
+    ├── sekrety/      0700 root                       token do rejestracji runnerów (0600) — usunięty z planem `platforma.E31`
     ├── ci/<n>/  wydania/<n>/  build/<n>/             katalogi robocze jednorazowe (właściciel: konto grupy runnera)
     └── wydania-sekrety/  0700 nexus-wydania          klucze podpisu klientów (Authenticode, Android), 0600
 ```
@@ -345,7 +345,7 @@ Skrót `<srod>/<id>` = `/danaco/nexus/aplikacja/srodowiska/<srod>/<id kodu>`.
 | klucz prywatny podpisu rejestru | `/danaco/nexus/potok/sekrety/rejestr-podpis.key` (0600 `nexus-potok`) | potok (część W) | co 12 miesięcy, dwa klucze publiczne w `rejestr/klucze/` |
 | tokeny GitHub potoku (odczyt, zapis) | `/danaco/nexus/potok/sekrety/github-token-odczyt`, `github-token-zapis` (0600 `nexus-potok`) | potok (część W) | co 90 dni (ważność tokenów fine-grained) |
 | token publikacji do Verdaccio (użytkownik `nexus-wydania`) | `/danaco/nexus/potok/sekrety/npm-publikacja` (0600 `nexus-potok`); skrót hasła w `wspolne/sekrety/npm-htpasswd` (0600 `nexus-npm`) | `platforma` | co 180 dni; odczyt pakietów bez tokenu (pętla zwrotna, `architektura-nexus.md` zał. A.11) |
-| token do rejestracji runnerów | `/danaco/nexus/runnery/sekrety/github-token-runnery` (0600 root; czyta tylko `ExecStartPre=+` jednostki runnera) | `platforma` | co 90 dni; tokeny rejestracyjne jednorazowe nie są zapisywane na dysk poza `$RUNTIME_DIRECTORY` runnera |
+| token do rejestracji runnerów | **usunięte z planu** decyzją właściciela 06.10.2026 (`platforma.W05`, `platforma.E31`; runnery GitHuba nie powstają, bramka działa na serwerze) | — | — |
 | klucze podpisu klientów (Authenticode, Android) | `/danaco/nexus/runnery/wydania-sekrety/` (0700/0600 `nexus-wydania`) | potok (część W) | wg D23/D24 |
 | hasło przedsionka (Caddy) | `/etc/danaco/caddy/przedsionek-haslo` — od 04.10.2026 skrót argon2id hasła właściciela dla bramki podglądów (`architektura-nexus.md` rozdz. 15.7) | `platforma` | `nexus-platform podglad haslo` |
 
@@ -386,12 +386,12 @@ W obu etapach logowanie jest przez `nexus-identity` z MFA (rozdz. 6.1), a proces
 | Konto rejestru pakietów | `nexus-npm` (UID 1404): wyłącznie jednostka `danaco-nexus-npm`, katalog `/danaco/nexus/rejestr/npm/` (0750) |
 | Konto klastra testowego | `nexus-postgres-ci` (UID 1405) |
 | Sudoers potoku | `/etc/sudoers.d/danaco-nexus-potok` (0440, `visudo -c`): `nexus-potok ALL=(root) NOPASSWD:` wyłącznie: `/usr/local/sbin/danaco-nexus-rejestr-utrwal` (`chown -R root:root`, `chmod -R a-w` i `rename(2)` jednej wersji wskazanej argumentem, z walidacją ścieżki `rejestr/skladniki/<id>/wersje/<wersja>.tmp`), `/usr/local/bin/nexus-platform uslugi przelacz *`, `/usr/local/bin/nexus-platform uslugi migruj *`, `/usr/local/sbin/danaco-nexus-rejestr-usun` (usunięcie wersji przez kosz po kontroli retencji rozdz. 2.11); `Defaults!… env_reset, !setenv`; nakładki i `nexus-platform` sprawdzają argumenty wyrażeniem regularnym (`<id>` z rejestru, `<srod>` ∈ {`produkcja`, `test`, `przedsionek`}, wersja `^[0-9]{8}-[0-9]{6}-[0-9a-f]{8}$`) przed działaniem |
-| Jednostki runnerów | szablon `danaco-nexus-runner@.service`, instancje `danaco-nexus-runner@ci-1…4`, `@wydania-1…2`, `@build-1`; `User=` konta grupy, `ExecStartPre=+/usr/local/sbin/danaco-nexus-runner-zarejestruj %i` (pobiera token rejestracyjny tokenem z `runnery/sekrety/`, `config.sh --unattended --ephemeral --labels self-hosted,linux,x64,nexus-<grupa> --work <katalog>`; token tylko w `$RUNTIME_DIRECTORY`), `ExecStart=run.sh`, `ExecStopPost=+` usuwa katalog roboczy (`/danaco/programy/bin/rm -rf` — przez kosz) i wyrejestrowuje runner, `Restart=always`, `RestartSec=5` (nowy runner po każdym zadaniu); program runnera z `programy.lock.json` (wersja i SHA-256) |
+| Jednostki runnerów | **usunięte z planu** decyzją właściciela 06.10.2026 (`platforma.W05`, `platforma.E31`; runnery GitHuba nie powstają, bramka działa na serwerze). Pierwotny zakres: szablon `danaco-nexus-runner@.service`, instancje `danaco-nexus-runner@ci-1…4`, `@wydania-1…2`, `@build-1`; `User=` konta grupy, `ExecStartPre=+/usr/local/sbin/danaco-nexus-runner-zarejestruj %i` (pobiera token rejestracyjny tokenem z `runnery/sekrety/`, `config.sh --unattended --ephemeral --labels self-hosted,linux,x64,nexus-<grupa> --work <katalog>`; token tylko w `$RUNTIME_DIRECTORY`), `ExecStart=run.sh`, `ExecStopPost=+` usuwa katalog roboczy (`/danaco/programy/bin/rm -rf` — przez kosz) i wyrejestrowuje runner, `Restart=always`, `RestartSec=5` (nowy runner po każdym zadaniu); program runnera z `programy.lock.json` (wersja i SHA-256) |
 | Limity runnerów | plaster `danaco-nexus-runnery.slice`: `MemoryHigh=40G`, `MemoryMax=48G`, `CPUWeight=20`, `AllowedCPUs=8-31` (rdzenie 0–7 zostają usługom); `nexus-ci`: `MemoryHigh=6G`, `MemoryMax=8G`, `TasksMax=4096`; `nexus-wydania`: 8G/12G/4096; `nexus-build` (Chromium): `MemoryHigh=24G`, `MemoryMax=32G`, `TasksMax=8192`, `CPUWeight=10`; wszystkie `MemorySwapMax=0`, `OOMPolicy=kill`; czas zadania 45 min egzekwuje przepływ (`timeout-minutes`), jednostka ma `RuntimeMaxSec=4h` jako zabezpieczenie (Chromium 8h) |
 | Utwardzenie runnerów | `ProtectSystem=strict`, `ReadWritePaths=/danaco/nexus/runnery/<grupa>/%i /danaco/cache/konta/<konto>`, dla `nexus-wydania` i `nexus-build` dodatkowo `/danaco/nexus/rejestr/przyjecia/robocze /danaco/nexus/rejestr/przyjecia/gotowe`; `InaccessiblePaths=/danaco/nexus/aplikacja /danaco/nexus/potok /danaco/nexus/runnery/sekrety` (dla `nexus-ci` także `/danaco/nexus/runnery/wydania-sekrety`); `ReadOnlyPaths=/danaco/programy`; `NoNewPrivileges=yes`, `PrivateTmp=yes` |
 | Sieć runnerów | `nftables` (`/etc/nftables.d/danaco-nexus-runnery.nft`, łańcuch `output`): `meta skuid { nexus-ci, nexus-wydania, nexus-build } ip daddr 127.0.0.0/8 tcp dport { 5433, 5434, 6335-6346, 8000-8999, 9180, 9200-13999 } reject`; porty rejestru pakietów 4873 i 4874 dozwolone (odczyt pakietów bez tokenu, `architektura-nexus.md` zał. A.11); gniazda uniksowe produkcji i przedsionków niedostępne przez prawa grup; wychodzące HTTPS dozwolone |
-| Rejestr — katalog i prawa | `/danaco/nexus/rejestr` (root 0755); `przyjecia/` (root:`nexus-przyjecia` 0750), `przyjecia/robocze/` i `przyjecia/gotowe/` (`nexus-potok:nexus-przyjecia` 2770, runner zapisuje z `umask 0007`); `skladniki/`, `ekosystem/` (root 0755, wersje root bez zapisu, `kanaly/` własność `nexus-potok`); `npm/` (`nexus-npm` 0750); `pakiety/python/` (`nexus-potok` 0755); `dziennik/` (`nexus-potok` 0750, `chattr +a` na `zdarzenia.jsonl`); `klucze/` (root 0755, pliki 0644); grupa `nexus-rejestr-odczyt` z odczytem `skladniki/*/wersje/` |
-| Skrzynka przyjęć i jednostka ścieżki | runner zapisuje do `przyjecia/robocze/<repozytorium>--<run_id>/`, a po zapisaniu wszystkich plików przenosi katalog `rename(2)` do `przyjecia/gotowe/` (jednostka ścieżki widzi tylko kompletne przyjęcia); `danaco-nexus-rejestr-przyjecie.path` (`DirectoryNotEmpty=/danaco/nexus/rejestr/przyjecia/gotowe`) → `danaco-nexus-rejestr-przyjecie.service` (`User=nexus-potok`, `ExecStart=nexus-wydania przyjmij --wszystkie`, `Type=oneshot`, limity 2G/4G/512); zapasowo `danaco-nexus-rejestr-przyjecie.timer` co 15 min; wpisy `robocze/` starsze niż 6 h usuwa timer sprzątania |
+| Rejestr — katalog i prawa | `/danaco/nexus/rejestr` (root 0755); `przyjecia/` (root:`nexus-przyjecia` 0750), `przyjecia/robocze/` i `przyjecia/gotowe/` (`nexus-potok:nexus-przyjecia` 2770, potok zapisuje z `umask 0007`); `skladniki/`, `ekosystem/` (root 0755, wersje root bez zapisu, `kanaly/` własność `nexus-potok`); `npm/` (`nexus-npm` 0750); `pakiety/python/` (`nexus-potok` 0755); `dziennik/` (`nexus-potok` 0750, `chattr +a` na `zdarzenia.jsonl`); `klucze/` (root 0755, pliki 0644); grupa `nexus-rejestr-odczyt` z odczytem `skladniki/*/wersje/` |
+| Skrzynka przyjęć i jednostka ścieżki | potok zapisuje do `przyjecia/robocze/<repozytorium>--<wersja>/`, a po zapisaniu wszystkich plików przenosi katalog `rename(2)` do `przyjecia/gotowe/` (jednostka ścieżki widzi tylko kompletne przyjęcia); `danaco-nexus-rejestr-przyjecie.path` (`DirectoryNotEmpty=/danaco/nexus/rejestr/przyjecia/gotowe`) → `danaco-nexus-rejestr-przyjecie.service` (`User=nexus-potok`, `ExecStart=nexus-wydania przyjmij --wszystkie`, `Type=oneshot`, limity 2G/4G/512); zapasowo `danaco-nexus-rejestr-przyjecie.timer` co 15 min; wpisy `robocze/` starsze niż 6 h usuwa timer sprzątania |
 | Klaster PostgreSQL testowy CI | `danaco-nexus-postgres-ci` (PostgreSQL 18 z `/danaco/uslugi/postgresql`, port 5435, tylko gniazdo `/run/danaco-nexus-gniazda/ci/`, dane `aplikacja/wspolne/ci/postgres`, `fsync=off`, `synchronous_commit=off`, `full_page_writes=off` — dane jednorazowe); rola `nexus_ci` z `LOGIN CREATEDB NOSUPERUSER NOCREATEROLE`, `pg_ident`: konta `nexus-ci`, `nexus-wydania`, `nexus-build` → `nexus_ci`; `danaco-nexus-postgres-ci-sprzatanie.timer` (co godzinę) usuwa bazy starsze niż 6 h; bez danych produkcji i przedsionków |
 | Miejsce klucza podpisu i tokenów GitHub | rozdz. 5.5 (`/danaco/nexus/potok/sekrety/`, `/danaco/nexus/runnery/sekrety/`, `/danaco/nexus/runnery/wydania-sekrety/`) |
 
@@ -643,7 +643,7 @@ Izolacja między środowiskami — kryteria (kontrole `doctor`): konto `-test`/`
 | `nexus-ai/deploy/caddy/danaco-nexus.caddy`, `poczta.caddy`, `deploy/chmura/sso-sekret.caddy` | `serwer/caddy/00-nexus-wspolne.caddy` (stałe fragmenty) + pola `caddy` wpisów rejestru (hosty i trasy) renderowane do `nexus-<id>.caddy` i `zz-nexus-hosty-wspolne.caddy` | wydzielić: treść tras do rejestru, fragmenty wspólne do pliku |
 | `nexus-ai/deploy/wydania/uklad.sh` (`przestaw`: `ln -s` + `rename`) | `uslugi/zainstaluj.py` (dowiązania środowisk) | przechodzi (część dotycząca środowisk) |
 | `nexus-ai/deploy/wydania/przedsionek-zaloz.sh`, `*.env.example` (część W rozdz. 2.13) | `uslugi/zainstaluj.py` (zakładanie środowiska `przedsionek` składnika przy pierwszym przestawieniu) + wzory `.env.example` w repozytoriach składników | przechodzi |
-| `nexus-one-1/.github/workflows/release-linux.yml` (runner `nexus-build`, wzorzec) | `serwer/potok/` (konto `nexus-build`, jednostka `danaco-nexus-runner@build-1`) | zbudować na wzorcu |
+| przepływ GitHub Actions `release-linux.yml` z `nexus-one-1` (runner `nexus-build`, wzorzec) | `serwer/potok/` (konto `nexus-build`; budowa na serwerze, bez runnera GitHuba) | zbudować na wzorcu |
 | `nexus-ai/deploy/serwer/{ZIMNY-START,ROTACJA-SEKRETOW,POWIADOMIENIA,ODDZIELENIE-PRZEDSIONKA}.md`, `danaco-powiadom`, `po-starcie.sh`, `sysctl-danaco-nexus.conf` | `serwer/dokumenty/`, `serwer/` | przechodzi |
 | `nexus-ai/deploy/zapisz-*.sh` (Qdrant, Stripe, token, poczta, Google, Semantic Scholar) | `serwer/sekrety.py` | zastąpić |
 | `nexus-ai/backend/nexus/doctor.py` (kontrole infrastruktury: baza, kolejka, Valkey, Qdrant, miejsce, LanguageTool, programy) i `kontrole/{rola_bazy,przedsionek,sumy_programow,integralnosc_wydania,kopia,konfiguracja,poczta,poczta_logi}.py` | `nexus-platform/doctor/` | wydzielić |
@@ -737,7 +737,7 @@ Kroki tematu r13 (nakład w temacie przekrojowym planu głównego, `solutions/13
 7. Usługi `danaco-diagnostyka-proba` i `danaco-diagnostyka-proba-akcji` (`127.0.0.1:18971`): zostają czy do usunięcia.
 8. Docelowy serwer Sync produkcji dla usuwania danych kont (z audytu; wykonanie `architektura-tozsamosc.md`/`architektura-migracja.md`, tu tylko kolejka w panelu).
 9. Klaster PostgreSQL przedsionków 5434 (decyzja 4) — akceptacja kosztu pamięci (ok. 3 GiB) zamiast pozostania przy Z30.
-10. Wystawienie tokenów GitHub (odczyt, zapis, rejestracja runnerów), klucza podpisu rejestru i tokenu publikacji pakietów (`platforma.E33`, `platforma.E35`) — wartości wprowadza właściciel przez `sekrety.py zaloz`.
+10. Wystawienie poświadczenia GitHub do wypychania `DanacoGroup/danaco-nexus-2.0`, klucza podpisu rejestru i tokenu publikacji pakietów (`platforma.E33`, `platforma.E35`) — wartości wprowadza właściciel przez `sekrety.py zaloz`.
 11. Instalacja Verdaccio jako usługi `danaco-nexus-npm` (nowy program na serwerze) — blokuje `platforma.E35`, a przez niego `design.01` i `platforma.W18`. Rekomendacja (`architektura-nexus.md` zał. A.11): Verdaccio.
 12. Potwierdzenie sieci prywatnej (vRack, WireGuard) — warunek etapu 2 `platforma.E34`; do tego czasu panel wyłącznie przez tunel SSH.
 
@@ -768,7 +768,7 @@ Potok odpowiada na wymaganie zlecenia: każdy z elementów ekosystemu jest osobn
 
 Potok jest częścią składnika `platforma` (repozytorium `nexus-platform`). Dostarcza:
 
-1. wspólną bramkę jakości (wielokrotnego użytku przepływ GitHub Actions i polecenie `nexus-wydania bramka`),
+1. wspólną bramkę jakości (polecenie `nexus-wydania bramka` uruchamiane na serwerze),
 2. szablon repozytorium,
 3. format artefaktu i rejestr produkcji wewnętrznej,
 4. kanały rejestru (niezmienne wersje, dowiązania kanałów, `rename(2)`) i decyzję, która wersja ma stać w środowisku — samo przestawienie dowiązania środowiska wykonuje polecenie `platforma` `nexus-platform uslugi przelacz` (rozdz. 2.6.3),
@@ -781,11 +781,11 @@ Przepływ całości:
 
 ```mermaid
 flowchart LR
-  PR["PR do main<br/>(repozytorium składowe)"] -->|bramka PR zielona<br/>+ scalenie| MAIN["main"]
-  MAIN -->|bramka wydania pełna<br/>+ artefakt + SBOM| PRZ["przyjęcie do rejestru<br/>(weryfikacja PR/CI, podpis)<br/>platform.release.accepted"]
+  PR["gałąź kroku<br/>(nexus-&lt;aplikacja&gt;/kod)"] -->|bramka na serwerze zielona<br/>+ scalenie lokalne| MAIN["main"]
+  MAIN -->|bramka wydania pełna<br/>+ artefakt + SBOM| PRZ["przyjęcie do rejestru<br/>(weryfikacja pochodzenia z main, podpis)<br/>platform.release.accepted"]
   PRZ --> PREP["przedsionek repozytorium<br/>&lt;id&gt;.przedsionek.danaco-nexus.pl<br/>kanał kanaly/przedsionek"]
   PREP -->|gotowość + dym z logowaniem<br/>platform.release.staged<br/>+ 30 min obserwacji| WEW["produkcja wewnętrzna<br/>(kanał kanaly/wewnetrzna w rejestrze)"]
-  WEW -->|platform.release.promoted<br/>→ PR z components.lock.json| HOME["budowa główna nexus-home<br/>(main po PR)"]
+  WEW -->|platform.release.promoted<br/>→ wpis aplikacji w zamku| HOME["budowa główna<br/>(zamek ekosystemu)"]
   HOME -->|kontrakty + składanie<br/>(Caddy z rejestru składników,<br/>apps.json, extensions.json)| PEKO["przedsionek ekosystemu<br/>test.danaco-nexus.pl<br/>ekosystem/kanaly/test"]
   PEKO -->|E2E przekrojowe + dym<br/>platform.ecosystem.staged<br/>+ 30 min obserwacji<br/>+ akceptacja witryny| PUB["produkcja publiczna<br/>danaco-nexus.pl<br/>ekosystem/kanaly/produkcja<br/>platform.ecosystem.promoted"]
   PREP -. "cofnięcie: kanaly/przedsionek<br/>na poprzednią + uslugi przelacz" .-> PREP
@@ -804,105 +804,88 @@ flowchart LR
 | Cofnięcie przez przestawienie | `cofnij.sh` w. 21–55 | `biezaca` ← `poprzednie/N`, wycofana i nowsze wypadają z listy, restart dwóch jednostek | sekundy, bez budowania; nie cofa bazy, konfiguracji, jednostek (`README.md` w. 545–561) | **przechodzi**; lista poprzednich żyje w kanale rejestru, nie w środowisku; restart jednostek i `doctor` wykonuje `nexus-platform uslugi przelacz <id> --srodowisko <s> --wersja <poprzednia>` |
 | Blokada etapów | `wypchnij.sh` w. 378–386, `cofnij.sh` w. 37–38 | `flock` na `produkcja/poprzednie/.blokada`, **zwalniany przed testem dymnym i cofnięciem**; gałąź przedsionka bez blokady | błąd audytu 06 (w. 5101) | **przechodzi poprawione**: blokada na cały przebieg, dziedziczona przez cofnięcie automatyczne, ograniczone oczekiwanie (rozdz. 4.2, błąd 3) |
 | Test dymny | `dym.sh` | do 60 s na aktywne jednostki i `GET /api/health`, strona główna, logowanie kontem z `dym-konto.env` (prawa 600) i `GET /api/auth/me`; **bez pliku konta logowanie pomijane** | 64 z 65 przebiegów bez logowania (audyt w. 4222) | **przechodzi uogólniony**: każdy składnik deklaruje swoje próby w `nexus-release.toml [smoke]` (`health`, `login`, `probes` — nazwy pól `architektura-nexus.md` zał. A.1.8 i 3.4.2); logowanie kontem testowym obowiązkowe w każdym przedsionku i na produkcji |
-| Test dymny izolacji | `dym-izolacji.py` | dwa konta `@example.com`, B nie widzi danych A, usunięcie obu przez portal; piaskownica terminala | wartościowy test przekrojowy | **przechodzi** do E2E przekrojowych budowy głównej (`nexus-home/e2e/izolacja`) — po rozpadzie dotyczy wielu aplikacji naraz |
+| Test dymny izolacji | `dym-izolacji.py` | dwa konta `@example.com`, B nie widzi danych A, usunięcie obu przez portal; piaskownica terminala | wartościowy test przekrojowy | **przechodzi** do E2E przekrojowych budowy głównej (`repozytorium/testy-e2e/izolacja`) — po rozpadzie dotyczy wielu aplikacji naraz |
 | Kontrola liczby testów | `kontrola-liczby-testow.py` | zaliczone + niezaliczone + pominięte + xfail/xpass + błędy = zebrane − odznaczone jawnie | dobra, ale **pomijana przy testmon** (`zbuduj.sh:344-372`) | **przechodzi** i obejmuje także vitest, `node --test`, `go test` (parsery wyników) |
 | Zgodność środowiska z blokadą | `zgodnosc-blokady.py` | `uv pip freeze` wersji = eksport `uv.lock` (znaczniki platformy ocenione) | działa | **przechodzi** bez zmian dla repozytoriów Pythona |
-| Czysta kopia z `origin/main` | `kopia-budowy.sh` | `git worktree` z odłączonym HEAD, `npm ci --prefer-offline`, dowiązanie `.venv` | potrzebna, bo budowa szła na serwerze z drzewa wspólnego | **wygasa**: na runnerze własnym `actions/checkout` daje czysty klon; `.venv` budowane z blokady w zadaniu |
-| Wydanie tylko ze stanu zatwierdzonego (Z45) | `zbuduj.sh` w. 198–220 | odmowa przy brudnym drzewie, plikach nieśledzonych, commicie spoza gałęzi zdalnych; `--podglad` | konieczne przy budowie z drzewa wspólnego | **przechodzi w innej postaci**: artefakt do rejestru wyłącznie z przepływu `push` na `main`; `--podglad` zostaje tylko lokalnie (`podglad=tak` w manifeście, rejestr odmawia) |
-| Odcisk źródeł | `zbuduj.sh` w. 111–126 | suma treści źródeł na starcie i przed kopiowaniem | chronił przed zmianą drzewa wspólnego w trakcie bramki | **wygasa** na runnerze (czysty klon, nikt nie pisze w trakcie); zostaje w trybie lokalnym |
+| Czysta kopia z `origin/main` | `kopia-budowy.sh` | `git worktree` z odłączonym HEAD, `npm ci --prefer-offline`, dowiązanie `.venv` | potrzebna, bo budowa szła na serwerze z drzewa wspólnego | **wygasa**: bramka biegnie w osobnym drzewie roboczym gałęzi kroku (`git worktree`); `.venv` budowane z blokady w przebiegu |
+| Wydanie tylko ze stanu zatwierdzonego (Z45) | `zbuduj.sh` w. 198–220 | odmowa przy brudnym drzewie, plikach nieśledzonych, commicie spoza gałęzi zdalnych; `--podglad` | konieczne przy budowie z drzewa wspólnego | **przechodzi w innej postaci**: artefakt do rejestru wyłącznie z commita `main` repozytorium wewnętrznego aplikacji; `--podglad` zostaje tylko lokalnie (`podglad=tak` w manifeście, rejestr odmawia) |
+| Odcisk źródeł | `zbuduj.sh` w. 111–126 | suma treści źródeł na starcie i przed kopiowaniem | chronił przed zmianą drzewa wspólnego w trakcie bramki | **wygasa** w drzewie roboczym gałęzi kroku (nikt inny w nim nie pisze); zostaje w trybie lokalnym |
 | Bramka | `zbuduj.sh` (20 kroków, tabela `README.md` w. 125–149) | dryf `node_modules`, gitleaks, `uv lock --check`, osv-scanner (tylko `backend/uv.lock`), ruff, vulture, pytest (xdist, testmon), tsc/vitest, testy klientów, zapadka komentarzy, programy narzędzi, budowa, prerender, LanguageTool, klienci natywni | szeroka, ale z lukami z audytu 06 | **przechodzi** jako bramka wspólna z profilami (rozdz. 2.5) |
-| Blokada bramki | `zbuduj.sh` w. 63–77 (`BRAMKA_LOCK`) | jeden przebieg testów naraz (zakleszczenia atrapy CLI) | potrzebna na wspólnym serwerze | **przechodzi** jako `concurrency` przepływu + limit zadań na runnerze (rozdz. 2.4.4) |
+| Blokada bramki | `zbuduj.sh` w. 63–77 (`BRAMKA_LOCK`) | jeden przebieg testów naraz (zakleszczenia atrapy CLI) | potrzebna na wspólnym serwerze | **przechodzi** jako osobne drzewo robocze i środowisko bramki na gałąź kroku (rozdz. 2.4.4) |
 | Klienci natywni | `klienci.sh`, `README.md` w. 338–383 | rozszerzenie zawsze, pulpit z Authenticode (D23), Android z kluczem (D24); `pobieranie/MANIFEST.json` | dobry wzorzec „bez podpisu — pominięty z powodem” | **przechodzi** jako rodzaj artefaktu `client` (rozdz. 2.8) |
 | Promocja | `wypchnij.sh` w. 336–412 | podgląd nigdzie, język witryny, `origin/main` (tylko przodek), obserwacja (`NEXUS_MIN_OBSERWACJA_MIN:-0`), porównanie Caddy, indeksy schematu, przełączenie, dym, cofnięcie automatyczne, powiadomienie, tag `wydanie-<znacznik>` | brak kontroli PR i CI, obserwacja wyłączona | **przechodzi poprawiona** jako `nexus-wydania promuj` (rozdz. 2.7, 4.2) |
 | Przedsionek | `przedsionek-zaloz.sh` | własna baza, dane, kolekcja Qdrant, baza Valkey, profil Claude; odmowa przy zasobie produkcji | izolacja niepełna (audyt: to samo konto, superużytkownik) — naprawa należy do `platforma` | **nie przechodzi do potoku**: zakładanie zasobów środowiska to `platforma`; potok tylko przestawia wersję i uruchamia próby |
 | Sprzątanie | `sprzataj.sh` | zostawia 5 najnowszych i wskazane dowiązaniami; `--wykonaj` przez `sudo … rm` do kosza | działa | **przechodzi**: rejestr chroni wersje wskazane przez dowolny kanał i dowolny `components.lock.json` z okna cofnięcia; usunięcie wersji root wykonuje nakładka `platforma` `danaco-nexus-rejestr-usun` (przez kosz) |
-| CI | `.github/workflows/ci.yml` | runnery GitHub `ubuntu-24.04`, Python **3.13** (w. 93), shellcheck 4 wzorców (w. 54), `gitleaks detect` (w. 48), pytest `-n auto` na wspólnej bazie PostgreSQL → stale czerwony | błędy audytu 06 | **zastępuje go** wspólny przepływ `bramka.yml` na runnerze własnym |
-| Sygnał „main tylko przez PR” | `.github/workflows/main-z-pr.yml` | `gh api …/commits/<sha>/pulls`, czerwony przebieg bez scalonego PR | sygnał, nie blokada (konto bez ochrony gałęzi, D25) | **przechodzi** do szablonu; dodatkowo egzekwowany przy przyjęciu do rejestru (rozdz. 2.6.3) |
+| CI | przepływ GitHub Actions `ci.yml` | runnery GitHub `ubuntu-24.04`, Python **3.13** (w. 93), shellcheck 4 wzorców (w. 54), `gitleaks detect` (w. 48), pytest `-n auto` na wspólnej bazie PostgreSQL → stale czerwony | błędy audytu 06 | **zastępuje go** bramka na serwerze (`repozytorium/wydania/budowa/bramka-kroku.sh`) |
+| Sygnał „main tylko przez PR” | przepływ GitHub Actions `main-z-pr.yml` | `gh api …/commits/<sha>/pulls`, czerwony przebieg bez scalonego PR | sygnał, nie blokada (konto bez ochrony gałęzi, D25) | **wygasa**: aplikacje nie mają PR; pochodzenie commita z `main` repozytorium wewnętrznego sprawdza przyjęcie do rejestru (rozdz. 2.6.3) |
 | Drugi układ: witryna | `danaco-nexus-pl/wydania/uklad.sh`, `/danaco/nexus/witryna/{wersje,przedsionek,produkcja,kontrola}` | ten sam wzorzec dowiązań, wersja z 7-znakowym skrótem, raporty axe/pa11y/Lighthouse w `kontrola/<znacznik>` | dwa kody tego samego wzorca | **scalony**: witryna (`nexus-website`) używa tego samego `nexus_wydania` |
 
 #### 2.2.2 Ocena
 
 - Wzorzec jest dojrzały i sprawdzony na produkcji: niezmienne wersje, `rename(2)`, manifest SHA-256, utwardzenie root, pięć poprzednich, cofnięcie w sekundach. Przenosi się w całości, zmienia się tylko jednostka: zamiast jednej aplikacji — **składnik** w rejestrze i **ekosystem** jako zestaw wersji składników.
-- Słabości wynikają z tego, że bramka biegnie na drzewie wspólnym serwera, a CI na runnerach GitHub bez narzędzi serwera: dwie różne bramki (różny Python, inny zakres shellcheck, osv tylko w jednej), testmon skracający wydanie do 2 testów, brak powiązania promocji z PR i CI. Nowy potok ma **jedną** bramkę uruchamianą na runnerze własnym na danaco-nexus (te same programy co produkcja), a przejście na produkcję zależy od sprawdzenia PR i CI po stronie serwera.
-- Logika jest dziś w Bashu (3454 wiersze skryptów). W `nexus-platform` część wspólna powstaje jako pakiet Pythona 3.12 `nexus_wydania` z testami pytest (logika dowiązań, list poprzednich, blokad, manifestów, rejestru), a Bash zostaje tylko w cienkich nakładkach poleceń. Uzasadnienie: 25 repozytoriów korzysta z tej samej logiki, a jej błędy (np. blokada) wymagają testów jednostkowych, które w Bashu były atrapami.
+- Słabości wynikają z tego, że bramka biegnie na drzewie wspólnym serwera, a CI na runnerach GitHub bez narzędzi serwera: dwie różne bramki (różny Python, inny zakres shellcheck, osv tylko w jednej), testmon skracający wydanie do 2 testów, brak powiązania promocji z PR i CI. Nowy potok ma **jedną** bramkę uruchamianą na serwerze danaco-nexus (te same programy co produkcja), a przejście na produkcję zależy od sprawdzenia pochodzenia z `main` i bramki po stronie serwera.
+- Logika jest dziś w Bashu (3454 wiersze skryptów). W `repozytorium/wydania` część wspólna powstaje jako pakiet Pythona 3.12 `nexus_wydania` z testami pytest (logika dowiązań, list poprzednich, blokad, manifestów, rejestru), a Bash zostaje tylko w cienkich nakładkach poleceń. Uzasadnienie: 16 aplikacji korzysta z tej samej logiki, a jej błędy (np. blokada) wymagają testów jednostkowych, które w Bashu były atrapami.
 
-### 2.3 Repozytoria w `DanacoGroup`
+### 2.3 Repozytoria (`architektura-nexus.md` rozstrzygnięcia 28 i 29)
 
-#### 2.3.1 Lista repozytoriów
+#### 2.3.1 Aplikacje i miejsce kodu składników
 
-Ekosystem ma 26 **składników** (`architektura-nexus.md` rozdz. 0.3) i **25 repozytoriów**: składnik `migracja` nie ma własnego repozytorium (skrypty w `nexus-platform/migracje`). Zlecenie mówi o „26 repozytoriach (nexus-home + 25)”; rozstrzygnięcie — decyzja DW-01. Poniższa tabela ma 26 wierszy składników i 25 repozytoriów.
+Ekosystem ma 26 **składników** (`architektura-nexus.md` rozdz. 0.3) i 16 **aplikacji** (rozstrzygnięcie 29). Każda aplikacja ma repozytorium wewnętrzne `nexus-<aplikacja>/kod` bez zdalnego; składniki będące częściami albo modułami aplikacji leżą w jej repozytorium. Jedynym repozytorium GitHub jest `DanacoGroup/danaco-nexus-2.0` (`/danaco-projects/danaco-nexus-2.0/repozytorium/`): stan `main` każdej aplikacji trafia do `repozytorium/<element>/` przez git subtree, a `platforma/`, `umowy/`, `wydania/`, `testy-e2e/` i `dokumentacja/` leżą w nim bezpośrednio. Dawne repozytoria `DanacoGroup/nexus-<id>` są zarchiwizowane. Jednostką wydania jest aplikacja: wpisy części w `repozytorium/wydania/config/repositories.toml` służą bramce, wydawalny jest tylko wpis o identyfikatorze aplikacji. Składnik `migracja` nie ma własnego miejsca (decyzja DW-01).
 
-| Nr | Składnik (id) | Repozytorium | Grupa | Rodzaj artefaktu | Profil bramki | Stan na GitHubie (2026-10-03) | Źródło |
-|---|---|---|---|---|---|---|---|
-| 1 | `home` | `DanacoGroup/nexus-home` | fundament | `ecosystem` + `service` + `web` + `package` (`@nexus/preferences-client`) | python, node, e2e, free | nie istnieje | nowe |
-| 2 | `tozsamosc` | `DanacoGroup/nexus-identity` | fundament | `service` + `package` (`nexus-identity-client`, `@nexus/identity-client`) | python, node, free | nie istnieje | wydzielenie z `danaco-nexus` |
-| 3 | `platforma` | `DanacoGroup/nexus-platform` | fundament | `tool` (potok, migracje, szablony usług) + `service` (operator, `doctor`) + `package` (`nexus-api-contracts`, `@nexus/api-contracts` — `platforma.K01`) | python, node, shell, free | nie istnieje | wydzielenie `deploy/` z `danaco-nexus` |
-| 4 | `platnosci` | `DanacoGroup/nexus-billing` | fundament | `service` + `web` + `package` (`nexus-entitlements`, `@nexus/entitlements`, `nexus-billing-client`, `@nexus/billing-client`) | python, node, free | nie istnieje | wydzielenie z `danaco-nexus` |
-| 5 | `design` | `DanacoGroup/nexus-design` | fundament | `package` (npm `@nexus/design-*`) + `web` (zasoby statyczne `/zasoby/design/<wersja>/`, dokumentacja) | node, web, free | nie istnieje | scalenie trzech systemów |
-| 6 | `witryna` | `DanacoGroup/nexus-website` | fundament | `web` (statyczny) | node, static | `danaco-nexus-witryna` (prywatne) — zmiana nazwy | `danaco-nexus-pl` |
-| 7 | `migracja` | — (katalog `nexus-platform/migracje`) | fundament | część artefaktu `nexus-platform` | python | — | — |
-| 8 | `mail` | `DanacoGroup/nexus-mail` | Free | `service` + `web` + `client` | node, rust | brak zdalnego (`git remote` w `/danaco/nexus/nexus-mail/*`: „Nie ma takiego zdalnego repozytorium”) | 6 repozytoriów `nexus-mail-*` |
-| 9 | `one` | `DanacoGroup/nexus-one` | Free | `client` + `service` (Sync, serwer aktualizacji) | go, node, chromium | istnieje (prywatne) | `nexus-one-1` |
-| 10 | `cloud` | `DanacoGroup/nexus-cloud` | Free | `service` + `web` | python, php | nie istnieje | wydzielenie z `danaco-nexus` |
-| 11 | `photos` | `DanacoGroup/nexus-photos` | Free | `service` + `web` | wg architektury aplikacji | nie istnieje | nowe |
-| 12 | `calendar` | `DanacoGroup/nexus-calendar` | Free | `service` + `web` | wg architektury aplikacji | nie istnieje | Nexus Mail F8 + `danaco-nexus` |
-| 13 | `contacts` | `DanacoGroup/nexus-contacts` | Free | `service` + `web` | wg architektury aplikacji | nie istnieje | Nexus Mail F8 |
-| 14 | `password` | `DanacoGroup/nexus-password` | Free | `service` + `web` | wg architektury aplikacji | nie istnieje | nowe |
-| 15 | `wallet` | `DanacoGroup/nexus-wallet` | Free | `web` | wg architektury aplikacji | nie istnieje | nowe |
-| 16 | `chat` | `DanacoGroup/nexus-chat` | Free | `service` + `web` | wg architektury aplikacji | nie istnieje | nowe |
-| 17 | `search` | `DanacoGroup/nexus-search` | Free | `service` + `web` | wg architektury aplikacji | nie istnieje | nowe |
-| 18 | `agent-nexus` | `DanacoGroup/nexus-agent` | Premium | `service` | python | nie istnieje | wydzielenie z `danaco-nexus` |
-| 19 | `ai` | `DanacoGroup/nexus-ai` | Premium | `service` + `web` + `client` | python, node | nie istnieje (lokalny katalog `/danaco/nexus/nexus-ai` to repozytorium `danaco-nexus`) | wydzielenie z `danaco-nexus` |
-| 20 | `memory` | `DanacoGroup/nexus-memory` | Premium | `service` | python | nie istnieje | wydzielenie + nowe |
-| 21 | `workspace` | `DanacoGroup/nexus-workspace` | Premium | `service` + `web` | python, node | nie istnieje | wydzielenie |
-| 22 | `builder` | `DanacoGroup/nexus-builder` | Premium | `service` + `web` | python, node | nie istnieje | wydzielenie |
-| 23 | `studio` | `DanacoGroup/nexus-studio` | Premium | `service` + `web` | python, node | nie istnieje | wydzielenie |
-| 24 | `video` | `DanacoGroup/nexus-video` | Premium | `service` + `web` | python, node | nie istnieje | wydzielenie |
-| 25 | `audio` | `DanacoGroup/nexus-audio` | Premium | `service` + `web` | python, node | nie istnieje | wydzielenie |
-| 26 | `agents` | `DanacoGroup/nexus-agents` | Premium | `service` + `web` | python, node | nie istnieje | wydzielenie |
+| Nr | Składnik (id) | Miejsce kodu | Grupa | Rodzaj artefaktu | Profil bramki | Źródło |
+|---|---|---|---|---|---|---|
+| 1 | `home` | `nexus-home/kod/panel-konta` | fundament | `ecosystem` + `service` + `web` + `package` (`@nexus/preferences-client`) | python, node, e2e, free | nowe |
+| 2 | `tozsamosc` | `nexus-home/kod/konta` | fundament | `service` + `package` (`nexus-identity-client`, `@nexus/identity-client`) | python, node, free | wydzielenie z `danaco-nexus` |
+| 3 | `platforma` | `repozytorium/platforma` (potok i szablon: `repozytorium/wydania`; kontrakty: `repozytorium/umowy`) | fundament | `tool` (potok, migracje, szablony usług) + `service` (operator, `doctor`) + `package` (`nexus-api-contracts`, `@nexus/api-contracts` — `platforma.K01`) | python, node, shell, free | wydzielenie `deploy/` z `danaco-nexus` |
+| 4 | `platnosci` | `nexus-home/kod/plany-i-platnosci` | fundament | `service` + `web` + `package` (`nexus-entitlements`, `@nexus/entitlements`, `nexus-billing-client`, `@nexus/billing-client`) | python, node, free | wydzielenie z `danaco-nexus` |
+| 5 | `design` | `nexus-design/kod` | fundament | `package` (npm `@nexus/design-*`) + `web` (zasoby statyczne `/zasoby/design/<wersja>/`, dokumentacja) | node, web, free | scalenie trzech systemów |
+| 6 | `witryna` | `nexus-home/kod/strona` | fundament | `web` (statyczny) | node, static | `danaco-nexus-pl` |
+| 7 | `migracja` | — (migracje w `repozytorium/platforma`) | fundament | część artefaktu `nexus-platform` | python | — |
+| 8 | `mail` | `nexus-mail/kod` | Free | `service` + `web` + `client` | node, rust | 6 repozytoriów `nexus-mail-*` |
+| 9 | `one` | `nexus-one/kod` | Free | `client` + `service` (Sync, serwer aktualizacji) | go, node, chromium | `nexus-one-1` |
+| 10 | `cloud` | `nexus-cloud/kod` | Free | `service` + `web` | python, php | wydzielenie z `danaco-nexus` |
+| 11 | `photos` | `nexus-photos/kod` | Free | `service` + `web` | wg architektury aplikacji | nowe |
+| 12 | `calendar` | `nexus-calendar/kod` | Free | `service` + `web` | wg architektury aplikacji | Nexus Mail F8 + `danaco-nexus` |
+| 13 | `contacts` | `nexus-contacts/kod` | Free | `service` + `web` | wg architektury aplikacji | Nexus Mail F8 |
+| 14 | `password` | `nexus-password/kod` | Free | `service` + `web` | wg architektury aplikacji | nowe |
+| 15 | `wallet` | `nexus-wallet/kod` | Free | `web` | wg architektury aplikacji | nowe |
+| 16 | `chat` | `nexus-chat/kod` | Free | `service` + `web` | wg architektury aplikacji | nowe |
+| 17 | `search` | `nexus-search/kod` | Free | `service` + `web` | wg architektury aplikacji | nowe |
+| 18 | `agent-nexus` | `nexus-ai/kod/packages/agent` | Premium | `service` | python | wydzielenie z `danaco-nexus` |
+| 19 | `ai` | `nexus-ai/kod` | Premium | `service` + `web` + `client` | python, node | wydzielenie z `danaco-nexus` |
+| 20 | `memory` | `nexus-ai/kod/packages/memory` | Premium | `service` | python | wydzielenie + nowe |
+| 21 | `workspace` | `nexus-ai/kod/packages/workspace` | Premium | `service` + `web` | python, node | wydzielenie |
+| 22 | `builder` | `nexus-ai/kod/packages/builder` | Premium | `service` + `web` | python, node | wydzielenie |
+| 23 | `studio` | `nexus-ai/kod/packages/studio` | Premium | `service` + `web` | python, node | wydzielenie |
+| 24 | `video` | `nexus-ai/kod/packages/video` | Premium | `service` + `web` | python, node | wydzielenie |
+| 25 | `audio` | `nexus-ai/kod/packages/audio` | Premium | `service` + `web` | python, node | wydzielenie |
+| 26 | `agents` | `nexus-ai/kod/packages/agents` | Premium | `service` + `web` | python, node | wydzielenie |
 
-Profil `free` (kontrola 6, rozdz. 2.5.4) dostają automatycznie wszystkie repozytoria z polem `layer` ≠ `premium` w `rejestr-repozytoriow.toml` — 16 repozytoriów fundamentu i aplikacji Free (wiersze 1–6 i 8–17); 9 repozytoriów usług Premium (wiersze 18–26) ma `layer = "premium"`. Rodzaj `package` mają dziś repozytoria 1–5 oraz pakiety Premium (`@nexus/agent-embed`, `@nexus/agent-conversation`, `@nexus/sse-client` z `nexus-agent` — `architektura-agent-nexus.md` rozdz. 9.4). Profil `free` obejmuje także `nexus-platform`.
+Profil `free` (kontrola 6, rozdz. 2.5.4) dostają automatycznie wszystkie wpisy z polem `layer` ≠ `premium` w `repozytorium/wydania/config/repositories.toml` — 16 składników fundamentu i aplikacji Free (wiersze 1–6 i 8–17); 9 składników usług Premium (wiersze 18–26) ma `layer = "premium"`. Rodzaj `package` mają dziś składniki 1–5 oraz pakiety Premium (`@nexus/agent-embed`, `@nexus/agent-conversation`, `@nexus/sse-client` z modułu `agent` — `architektura-agent-nexus.md` rozdz. 9.4). Profil `free` obejmuje także `repozytorium/platforma`.
 
 Repozytoria wygaszane (archiwizacja na GitHubie po przeniesieniu ostatniego składnika; kroki w planach składników i `architektura-migracja.md`): `danaco-nexus` (po rozpadzie), `nexus-mail-accounts`, `nexus-mail-copilot` (lokalne, bez zdalnego). Repozytorium przejściowe w `components.lock.json`: `danaco-nexus` jako składnik `danaco-nexus` z flagą `transitional: true`, dopóki usługi nie są wydzielone (rozdz. 2.7.1).
 
-Zmiana nazwy `danaco-nexus-witryna` → `nexus-website`: `gh api -X PATCH repos/DanacoGroup/danaco-nexus-witryna -f name=nexus-website` (GitHub utrzymuje przekierowanie starego adresu); zdalne `git@github-witryna:` w `/danaco/nexus/danaco-nexus-pl` i `/danaco/nexus/witryna/repozytorium` wymaga aktualizacji adresu — krok w `plan-wykonawczy-witryna.md` (`architektura-witryna.md`).
+Witryna: kod przenosi się do `nexus-home/kod/strona` (`witryna.01`); repozytorium `danaco-nexus-witryna` i katalog `/danaco/nexus/danaco-nexus-pl` zostają tylko do odczytu, bez zmiany nazwy.
 
-#### 2.3.2 Konto GitHub, ochrona `main`, PR obowiązkowy
+#### 2.3.2 GitHub i scalanie zmian
 
-Stan faktyczny: `DanacoGroup` jest kontem **użytkownika** (`gh api users/DanacoGroup` → `type: User`), na planie bezpłatnym. Skutki (`deploy/wydania/README.md` w. 413–440, decyzja D25):
+GitHub służy wyłącznie jako zdalne repozytorium `DanacoGroup/danaco-nexus-2.0` (`architektura-nexus.md` rozstrzygnięcie 28): bez przepływów GitHub Actions i runnerów GitHuba; ochrona gałęzi nie jest warunkiem wydania. Konto `DanacoGroup` zostaje kontem użytkownika na obecnym planie właściciela (DW-02).
 
-| Funkcja | Konto użytkownika, plan bezpłatny | Organizacja, plan bezpłatny | Organizacja, plan Team |
-|---|---|---|---|
-| Ochrona gałęzi / zestawy reguł dla repozytoriów prywatnych | brak (API 403) | brak | jest (zestaw reguł dla wszystkich 25 repozytoriów jednym wpisem) |
-| Runnery własne wspólne dla wielu repozytoriów | brak — runner rejestrowany osobno w każdym repozytorium | jest (grupy runnerów organizacji) | jest |
-| Wymagany przegląd innej osoby | niemożliwy przy jednym koncie | — | wymaga drugiego konta (recenzent) |
-| Wielokrotnego użytku przepływy z prywatnego `nexus-platform` | tak (ustawienie dostępu w repozytorium) | tak | tak |
-| GitHub Packages prywatne | 500 MB łącznie | 500 MB | 2 GB |
+| Zmiana | Gdzie powstaje | Jak trafia do `main` |
+|---|---|---|
+| kod aplikacji | gałąź kroku w `nexus-<aplikacja>/kod` (drzewo robocze `materialy/budowa/drzewa/<krok>`) | `repozytorium/wydania/budowa/scal-krok.sh`: zielona bramka `bramka-kroku.sh` każdej części z pola `parts` w `kod/nexus-release.toml` → scalenie lokalne do `main` (bez PR i bez GitHuba) → `wyslij-element.sh` (git subtree do `repozytorium/<element>/` i wypchnięcie `main`) |
+| `platforma/`, `umowy/`, `wydania/`, `testy-e2e/`, `dokumentacja/` | gałąź w `repozytorium/` | PR w `DanacoGroup/danaco-nexus-2.0` |
 
-Ustalenie potoku (niezależne od decyzji o planie): **egzekucja „main tylko przez PR i zielone CI” jest po stronie serwera** — przyjęcie artefaktu do rejestru (rozdz. 2.6.3) odmawia commitu bez scalonego PR do `main` i bez zaliczonych wymaganych kontroli. Ochrona gałęzi na GitHubie (gdy plan na to pozwoli) jest drugą warstwą. Decyzja właściciela 04.10.2026 (DW-02, plan główny D1): obecne konto `DanacoGroup` na obecnym planie właściciela, bez organizacji i planu Team; obowiązuje kolumna „Konto użytkownika” zgodnie z rzeczywistym planem konta (przy planie z ochroną gałęzi — także ochrona `main` jako druga warstwa).
+Regułę „wydanie tylko z `main` po zielonej bramce” egzekwuje serwer: przyjęcie artefaktu (rozdz. 2.6.3) odmawia commitu spoza `main` repozytorium wewnętrznego aplikacji (`git merge-base --is-ancestor`), przesyłki z `source.pull_request` ≠ `null` i raportu bramki z budowy lokalnej.
 
-Reguły dla `main` każdego repozytorium (zestaw reguł organizacji albo ochrona gałęzi; do tego czasu — egzekucja po stronie przyjęcia i sygnał `main-z-pr.yml`):
+### 2.4 Szablon repozytorium i bramka na serwerze
 
-| Reguła | Wartość |
-|---|---|
-| Wymagany PR | tak; bezpośrednie wypchnięcie na `main` zablokowane, także dla administratora (`enforce_admins: true`) |
-| Wymagane kontrole | `bramka / bramka` (zadanie przepływu wielokrotnego użytku), `main tylko przez PR` tylko dla `push` |
-| Gałąź aktualna wobec `main` przed scaleniem | tak (`strict: true`) |
-| Przegląd | 1 zatwierdzenie (właściciel albo konto recenzenta); PR aktualizujące `components.lock.json` w `nexus-home` z gałęzi `aktualizacja/*` — bez przeglądu, scalane przez potok po zielonych kontrolach (DW-05) |
-| Historia | liniowa (scalenie przez „squash” albo „rebase”), bez wymuszonego wypchnięcia, bez usuwania `main` |
-| Podpisane commity | nie wymagane (brak infrastruktury kluczy u właściciela; NIEZNANE — do decyzji właściciela) |
+#### 2.4.1 Szablon (`repozytorium/wydania/repository-template/`)
 
-### 2.4 Szablon repozytorium i CI na runnerze własnym
-
-#### 2.4.1 Szablon (`nexus-platform/szablon-repozytorium/`)
-
-Szablon repozytorium to **szkielet techniczny** budowany od zera dla Nexusa: układ katalogów zał. A.13 `architektura-nexus.md`, konfiguracja narzędzi (lint, typy, testy, Turborepo, `uv`), przepływ CI i pliki zasad. Nie zawiera kodu interfejsu ani gotowych motywów — interfejsy powstają z komponentów `nexus-design`. Polecenie `nexus-wydania repozytorium zaloz <id>` zakłada repozytorium (`gh repo create DanacoGroup/nexus-<id> --private`), wypełnia je szkieletem i rejestruje w `nexus-platform/rejestr-repozytoriow.toml`. Polecenie `nexus-wydania repozytorium sprawdz` porównuje pliki zarządzane szablonem z wersją szablonu i zgłasza dryf (kontrola w bramce).
+Szablon repozytorium to **szkielet techniczny** budowany od zera dla Nexusa: układ katalogów zał. A.13 `architektura-nexus.md`, konfiguracja narzędzi (lint, typy, testy, Turborepo, `uv`) i pliki zasad. Nie zawiera kodu interfejsu ani gotowych motywów — interfejsy powstają z komponentów `nexus-design` — ani przepływów GitHub Actions. Polecenie `nexus-wydania repozytorium zaloz <id>` zakłada repozytorium lokalnie (bez GitHuba), wypełnia je szkieletem i rejestruje w `repozytorium/wydania/config/repositories.toml`. Polecenie `nexus-wydania repozytorium sprawdz` porównuje pliki zarządzane szablonem z wersją szablonu i zgłasza dryf (kontrola w bramce); `repozytorium sprawdz --napraw` dogrywa pliki do repozytoriów założonych wcześniej i usuwa przepływy GitHub Actions dawnego szkieletu.
 
 | Plik w repozytorium składowym | Rola | Zarządzany szablonem |
 |---|---|---|
-| `.github/workflows/bramka.yml` | wywołanie wspólnej bramki: `uses: DanacoGroup/nexus-platform/.github/workflows/bramka.yml@<sha>` na `pull_request` i `push` do `main` | tak (zmienia się tylko przypięty `<sha>`) |
-| zadanie `wydanie` w `.github/workflows/bramka.yml` | na `push` do `main` po zielonym zadaniu `bramka` (`needs: bramka` w tym samym pliku): `uses: DanacoGroup/nexus-platform/.github/workflows/wydanie.yml@<sha>` — budowa artefaktu i złożenie w skrzynce przyjęć | tak |
-| `.github/workflows/main-z-pr.yml` | sygnał commita bez PR (kopia obecnego z `danaco-nexus`) | tak |
 | `nexus-release.toml` | deklaracja składnika: id, rodzaj, profile bramki, polecenia budowy, ścieżki w artefakcie, próby dymne, kontrakty, migracje, ścieżki dostępności | nie (treść składnika), schemat sprawdzany |
 | `openapi/openapi.json` i `contracts/` | `openapi/openapi.json` (OpenAPI 3.1, generowany z kodu), `contracts/zdarzenia/<type>.v<data_version>.json` (JSON Schema 2020-12), `contracts/oczekiwania/*.json` (czego składnik oczekuje od innych) | nie |
 | `migrations/` | migracje baz z nagłówkiem fazy (`expand`, `contract`, `data`) | nie |
@@ -959,80 +942,67 @@ requires = { "billing.entitlements" = ">=1.0.0,<2.0.0" }
 paths = []
 
 [tests]
-full_run_paths = ["migrations/", "uv.lock", "pyproject.toml", ".github/"]
+full_run_paths = ["migrations/", "uv.lock", "pyproject.toml"]
 ```
 
-#### 2.4.2 Wspólne przepływy (`nexus-platform/.github/workflows/`)
+#### 2.4.2 Uruchamianie bramki
 
-| Przepływ | Wyzwalacz w repozytorium składowym | Runner | Uprawnienia `GITHUB_TOKEN` | Sekrety | Wynik |
-|---|---|---|---|---|---|
-| `bramka.yml` (`workflow_call`) | `pull_request`, `push` na `main` | grupa `nexus-ci` | `contents: read` | brak | zadanie `bramka`; raport `bramka-raport.json` jako artefakt przebiegu |
-| `wydanie.yml` (`workflow_call`, tylko w `nexus-platform`) | zadanie `wydanie` pliku `bramka.yml` repozytorium składowego: `push` na `main`, `needs: bramka` | grupa `nexus-wydania` | `contents: read` | brak (zapis do skrzynki przyjęć przez uprawnienia konta runnera) | archiwum, manifest, SBOM zapisane w `/danaco/nexus/rejestr/przyjecia/robocze/<repozytorium>--<run_id>/`, po zapisaniu wszystkich plików przeniesione `rename(2)` do `przyjecia/gotowe/` (rozdz. 5.8 — jednostka ścieżki widzi tylko kompletne przyjęcia) |
-| `main-z-pr.yml` | `push` na `main` | grupa `nexus-ci` | `contents: read`, `pull-requests: read` | brak | sygnał |
-| `ekosystem.yml` (tylko `nexus-home`) | `pull_request` z `components.lock.json`, `push` na `main` | grupa `nexus-wydania` | `contents: read` | brak | weryfikacja zamka, testy kontraktowe; po `push` — złożenie ekosystemu w skrzynce przyjęć |
+Bramka biegnie na serwerze danaco-nexus, na tych samych programach co produkcja (`/danaco/programy`):
 
-Akcje przypięte skrótem commita, kontrola `actionlint` i `zizmor --persona pedantic` bez zgłoszeń (praktyka z `deploy/wydania/README.md` w. 392–393 i `witryna/README.md`).
+| Kiedy | Polecenie | Wynik |
+|---|---|---|
+| gałąź kroku przed scaleniem | `repozytorium/wydania/budowa/bramka-kroku.sh <katalog części> <krok>` → `nexus-wydania bramka` narzędziem z `main` `repozytorium/wydania` | `materialy/budowa/logs/<krok>/gate.txt` i `gate.json`; kod 0 = zielona |
+| scalenie kroku | `repozytorium/wydania/budowa/scal-krok.sh <element> <krok>`: bramka każdej części z `parts`, scalenie lokalne, git subtree, wypchnięcie `DanacoGroup/danaco-nexus-2.0` | nowy commit `main` repozytorium wewnętrznego; czerwona bramka = brak scalenia |
+| wydanie aplikacji | `nexus-wydania artefakt zbuduj` z commita `main` po zielonej bramce wszystkich części (`architektura-nexus.md` rozstrzygnięcie 29 pkt 2) | przesyłka `<repozytorium>--<wersja>` w skrzynce przyjęć (2.6.2) |
 
-#### 2.4.3 Runner własny
+#### 2.4.3 Izolacja bramki i budowy
 
-Stan: 0 runnerów w `danaco-nexus` (`gh api …/actions/runners` → `total_count: 0`); `nexus-one` odwołuje się do runnera `[self-hosted, linux, x64, nexus-build]` (`release-linux.yml` w. 28), na danaco-nexus nie ma jednostki runnera (`systemctl list-units --all` bez wpisu). CI Nexus AI i Nexus Mail biegną dziś na runnerach GitHub — bez programów serwera, stąd dwie bramki.
-
-Ustalenie: CI wszystkich 25 repozytoriów biegnie na runnerach własnych na danaco-nexus, w dwóch grupach o różnym zaufaniu:
-
-| Grupa | Etykiety | Co uruchamia | Dostęp | Liczba równoległych |
-|---|---|---|---|---|
-| `nexus-ci` | `self-hosted, linux, x64, nexus-ci` | bramka PR i `push`, sygnał PR | odczyt `/danaco/programy`, własny katalog roboczy, klaster PostgreSQL testowy CI (port 5435, rozdz. 5.8 — nie produkcji ani przedsionków), odczyt `rejestr/skladniki/*/wersje/` (grupa `nexus-rejestr-odczyt`; testy N−1, `oasdiff`), rejestr pakietów `127.0.0.1:4873` i `127.0.0.1:4874`, sieć wychodząca HTTPS; **bez** zapisu do rejestru, **bez** dostępu do `/danaco/nexus/aplikacja/srodowiska`, `/danaco/nexus/potok` i sekretów | 4 (limit CPU: rdzenie − 8 dzielone, wzorzec `PYTEST_XDIST_N`) |
-| `nexus-wydania` | `self-hosted, linux, x64, nexus-wydania` | `wydanie.yml`, `ekosystem.yml` — tylko `push` na `main` | jak `nexus-ci` + zapis do `/danaco/nexus/rejestr/przyjecia/{robocze,gotowe}/` (grupa `nexus-przyjecia`) | 2 |
-| `nexus-build` (istniejący wzorzec Nexus One) | `self-hosted, linux, x64, nexus-build` | budowa Chromium (`one`) | jak `nexus-wydania`, dysk roboczy budowy Chromium | 1 |
-
-Runner działa w trybie jednorazowym (`--ephemeral`): każde zadanie dostaje świeży katalog roboczy, po zadaniu runner się wyrejestrowuje i jednostka zakłada nowy. Konto systemowe, jednostki, limity i reguły `nftables` runnera projektuje `platforma` (wymagania w rozdz. 2.9 i 7; zaprojektowane w rozdz. 5.8: konta `nexus-ci`, `nexus-wydania`, `nexus-build`, jednostki `danaco-nexus-runner@.service`). Porty rejestru pakietów 4873 i 4874 nie należą do zakresów blokowanych przez `nftables` runnerów (rozdz. 5.8: 5433, 5434, 6335–6346, 8000–8999, 9180, 9200–13999) — runner instaluje z nich bez dodatkowej reguły. Rejestracja: przy koncie użytkownika — osobny runner na repozytorium (25 rejestracji, token rejestracyjny z `gh api -X POST repos/DanacoGroup/<repo>/actions/runners/registration-token`); przy organizacji — jedna grupa na organizację.
-
-Bezpieczeństwo runnera wobec PR: repozytoria są prywatne, PR z rozwidleń nie występują; mimo to przepływ PR nie dostaje sekretów ani zapisu do rejestru, a zadanie `wydanie.yml` ma warunek `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`.
+Bramka nie ma dostępu do środowisk uruchomieniowych, sekretów ani zapisu do rejestru; wymagania kont potoku (`nexus-ci` — bramka, `nexus-wydania` — budowa i podpis artefaktu, `nexus-build` — budowa Chromium) podaje rozdz. 2.9, a konta i reguły `nftables` — część E rozdz. 5.8. Runnery GitHuba i jednostki `danaco-nexus-runner@` nie powstają (decyzja właściciela 06.10.2026: kroki `platforma.W05` i `platforma.E31` usunięte z planu).
 
 #### 2.4.4 Równoległość
 
-`concurrency: { group: bramka-${{ github.repository }}-${{ github.ref }}, cancel-in-progress: true }` dla PR; dla `push` na `main` `cancel-in-progress: false` (każdy commit `main` ma pełny przebieg). Limit zadań na runner zastępuje `BRAMKA_LOCK` (`zbuduj.sh` w. 63–77); zasoby dzielone przez testy (np. zakresy systemd terminala, `WSPOLNE_ZASOBY` w `backend/tests/conftest.py`) zostają w gestii testów repozytorium.
+Każda gałąź kroku ma własne drzewo robocze (`materialy/budowa/drzewa/<krok>`) i własne środowisko bramki (`$TMPDIR/venv-<krok>`), więc bramki kroków biegną równolegle. Zasoby dzielone przez testy (np. zakresy systemd terminala, `WSPOLNE_ZASOBY` w `backend/tests/conftest.py`) zostają w gestii testów repozytorium.
 
 ### 2.5 Bramka jakości wspólna
 
-Bramka CI (poziom 3 z rozdz. 2.5.0) to polecenie `nexus-wydania bramka --profil <profile z nexus-release.toml>` uruchamiane przez `bramka.yml`. Każda kontrola zapisuje wynik do `bramka-raport.json` (nazwa, narzędzie, wersja narzędzia, wynik, liczby, czas). Ten sam raport trafia do manifestu artefaktu (`gate`). Lokalnie (stanowisko dewelopera) to samo polecenie z `--lokalnie` (bez wymogu czystego klonu, wynik oznaczony `podglad=tak`).
+Bramka (poziom 3 z rozdz. 2.5.0) to polecenie `nexus-wydania bramka --profil <profile z nexus-release.toml>` uruchamiane na serwerze przez `repozytorium/wydania/budowa/bramka-kroku.sh`. Każda kontrola zapisuje wynik do `bramka-raport.json` (nazwa, narzędzie, wersja narzędzia, wynik, liczby, czas). Ten sam raport trafia do manifestu artefaktu (`gate`). Lokalnie (stanowisko dewelopera) to samo polecenie z `--lokalnie` (bez wymogu czystego klonu, wynik oznaczony `podglad=tak`).
 
 #### 2.5.0 Trzy poziomy kontroli (decyzja właściciela 04.10.2026)
 
-Zasada: kod sprawdza się na bieżąco małymi krokami, żeby błędy nie narastały. Duża bramka CI (kontrole 1–33) nie jest pętlą pracy — uruchamia się raz na PR i raz na commit `main`.
+Zasada: kod sprawdza się na bieżąco małymi krokami, żeby błędy nie narastały. Duża bramka (kontrole 1–33) nie jest pętlą pracy — uruchamia się raz na gałąź kroku przed scaleniem i raz na commit `main`.
 
 | Poziom | Kiedy | Co | Limit czasu | Narzędzie |
 |---|---|---|---|---|
 | 1. Pętla zmiany | po każdej małej zmianie (jedna funkcja, komponent albo moduł; zwykle ≤ 50 zmienionych linii) | lint i typy zmienionych plików, testy dotknięte zmianą (mapa importów, graf modułów vite, pakiety Go/Rust), wyniki niezmienionych testów z pamięci | **≤ 5 s** | `bramka` (program serwera `/danaco/programy/bin/bramka`, tryb szybki) albo `bramka --czuwaj` |
 | 2. Commit etapu | przy każdym commicie etapu (≤ 150 zmienionych linii kodu poza testami) | poziom 1 + **wszystkie testy jednostkowe repozytorium** (`bramka --pelna`; program serwera wykonuje ok. 2000 testów w ok. 4 s, więc pełny zestaw mieści się w limicie i wyłapuje błędy, których mapa importów nie widzi — pliki danych, importy dynamiczne) + pokrycie zmienionych linii 100 %, testy mutacyjne zmienionych linii ≥ 80 %, wykrywanie testów-wydmuszek, rozmiar plików i funkcji (zał. A.13) | **≤ 5 s** | `bramka --pelna` i `bramka --jakosc` (hook `pre-commit` z `lefthook.yml`) |
-| 3. PR i `main` | raz na PR (krok albo jego część ≤ 400 zmienionych linii kodu) i raz na commit `main` | kontrole 1–33 z rozdz. 2.5.1, pełne testy na `push` | jak w 2.5.1 | `nexus-wydania bramka` w `bramka.yml` |
+| 3. Gałąź kroku i `main` | raz na gałąź kroku przed scaleniem (krok albo jego część ≤ 400 zmienionych linii kodu) i raz na commit `main` | kontrole 1–33 z rozdz. 2.5.1, pełne testy na `push` | jak w 2.5.1 | `nexus-wydania bramka` przez `repozytorium/wydania/budowa/bramka-kroku.sh` |
 
 Reguły pracy:
 - Przekroczenie 5 s na poziomie 1 albo 2 oznacza za dużą zmianę albo wolny test: zmianę dzieli się na mniejsze, a test wolniejszy niż 0,5 s przenosi do `tests/integration/` (poziom 3); limitu nie podnosi się w konfiguracji.
-- Limity 150 i 400 linii dotyczą wielkości zmiany, nie czasu testów: mała zmiana daje czytelny commit, PR do przejrzenia w kilka minut i łatwe cofnięcie, gdy coś się zepsuje.
+- Limity 150 i 400 linii dotyczą wielkości zmiany, nie czasu testów: mała zmiana daje czytelny commit, zmianę do przejrzenia w kilka minut i łatwe cofnięcie, gdy coś się zepsuje.
 - Na poziomie 1 i 2 nie uruchamia się E2E, skanów bezpieczeństwa, Lighthouse ani budowy artefaktu — należą do poziomu 3.
 - Commit wolno zrobić tylko przy zielonym poziomie 2; czerwony wynik naprawia się przed następną zmianą.
-- PR większy niż 400 zmienionych linii kodu (bez testów, plików generowanych i blokad) bramka odrzuca (kontrola 32); krok dłuższy dzieli się na kilka PR.
+- Zmianę kroku większą niż 400 zmienionych linii kodu (bez testów, plików generowanych i blokad) bramka odrzuca (kontrola 32); krok dłuższy dzieli się na kilka części scalanych osobno.
 
 #### 2.5.1 Lista kontroli
 
-| Nr | Kontrola | Narzędzie i wywołanie | Próg (przerywa przy) | Profil | PR | `push` main |
+| Nr | Kontrola | Narzędzie i wywołanie | Próg (przerywa przy) | Profil | gałąź kroku | `main` |
 |---|---|---|---|---|---|---|
-| 1 | Wersja interpretera i narzędzi | `python --version`, `node --version`, `uv --version`, `pnpm --version` wobec `nexus-platform/wersje-narzedzi.toml` (rozdz. 2.5.3 = `architektura-nexus.md` zał. A.10: Python `3.12.14` — `deploy/instalacja.sh:93`; Node `26.8.2`; `uv` `0.12.13`; `pnpm` `12.4.2`); `.python-version` = `3.12`, `.nvmrc` = `26.8.2`, `requires-python` = `==3.12.*` (dokładnie ten napis), `engines.node` = `>=26 <27` | jakakolwiek różnica wersji interpretera na runnerze wobec pliku; `.python-version` ≠ `3.12`; `requires-python` ≠ `==3.12.*`; `.nvmrc` ≠ `26.8.2`; `engines.node` ≠ `>=26 <27` | python, node | tak | tak |
+| 1 | Wersja interpretera i narzędzi | `python --version`, `node --version`, `uv --version`, `pnpm --version` wobec `nexus-platform/wersje-narzedzi.toml` (rozdz. 2.5.3 = `architektura-nexus.md` zał. A.10: Python `3.12.14` — `deploy/instalacja.sh:93`; Node `26.8.2`; `uv` `0.12.13`; `pnpm` `12.4.2`); `.python-version` = `3.12`, `.nvmrc` = `26.8.2`, `requires-python` = `==3.12.*` (dokładnie ten napis), `engines.node` = `>=26 <27` | jakakolwiek różnica wersji interpretera na serwerze wobec pliku; `.python-version` ≠ `3.12`; `requires-python` ≠ `==3.12.*`; `.nvmrc` ≠ `26.8.2`; `engines.node` ≠ `>=26 <27` | python, node | tak | tak |
 | 2 | Pliki szablonu | `nexus-wydania repozytorium sprawdz` | dryf pliku zarządzanego szablonem | wszystkie | tak | tak |
-| 3 | Sekrety w historii | `gitleaks git --no-banner --redact` (8.30.1, cała historia, `fetch-depth: 0`), wyjątki `.gitleaks.toml` tylko dla reguły `generic-api-key` | ≥ 1 znalezisko | wszystkie | tak | tak |
+| 3 | Sekrety w historii | `gitleaks git --no-banner --redact` (8.30.1, cała historia), wyjątki `.gitleaks.toml` tylko dla reguły `generic-api-key` | ≥ 1 znalezisko | wszystkie | tak | tak |
 | 4 | Blokady zależności aktualne | `uv lock --check`; `npm ci --no-audit --no-fund`; `pnpm install --frozen-lockfile`; `go mod verify`; `cargo metadata --locked` | niezgodność blokady | wg profilu | tak | tak |
 | 5 | Podatności zależności | `osv-scanner scan source` z `-L` dla **każdego** śledzonego pliku blokady: `git ls-files '*uv.lock' '*package-lock.json' '*pnpm-lock.yaml' '*go.sum' '*Cargo.lock'` | ≥ 1 podatność spoza `osv-scanner.toml`; wyjątek bez `ignoreUntil` albo po terminie; liczba `-L` ≠ liczba blokad | wszystkie | tak | tak |
 | 6 | Zależności Free bez AI | `nexus-wydania bramka free-bez-ai` — **jedna lista**: `nexus-platform/contracts/free-bez-ai.json` (rozdz. 2.5.4; ta sama, którą wskazują `architektura-nexus.md` rozdz. 4 i `architektura-platnosci.md` część U rozdz. 2.8.4; plik `forbidden-free-deps.txt` z `architektura-agent-nexus.md` rozdz. 9.4 nie powstaje — jego wpisy są w tej liście); sprawdzane wszystkie pakiety (także przechodnie) ze wszystkich blokad repozytorium, adresy i porty usług warstwy 3 w plikach konfiguracji i `*.env.example`; wersja listy przypięta w raporcie bramki | ≥ 1 trafienie pakietu, wzorca nazwy, hosta albo portu z listy | free (wszystkie repozytoria z `layer` ≠ `premium`) | tak | tak |
-| 7 | Analiza statyczna bezpieczeństwa | `semgrep scan --config p/ci --config p/owasp-top-ten` + język, `--severity ERROR --metrics off --error` (wzorzec `nexus-one-1/.github/workflows/security.yml`) | ≥ 1 wynik ERROR | wszystkie | tak | tak |
+| 7 | Analiza statyczna bezpieczeństwa | `semgrep scan --config p/ci --config p/owasp-top-ten` + język, `--severity ERROR --metrics off --error` (wzorzec: przepływ `security.yml` z `nexus-one-1`) | ≥ 1 wynik ERROR | wszystkie | tak | tak |
 | 8 | Lint Pythona | `ruff check .` | ≥ 1 zgłoszenie | python | tak | tak |
 | 9 | Typy Pythona | `mypy --strict` w nowych repozytoriach; w repozytoriach wydzielonych z `danaco-nexus` zapadka: liczba błędów `mypy` ≤ zapisanej w `kontrola/mypy.prog` | błąd (nowe) / wzrost liczby (wydzielone) | python | tak | tak |
 | 10 | Martwy kod Pythona | `vulture <pakiet> vulture_wyjatki.py --min-confidence 80` | ≥ 1 zgłoszenie | python | tak | tak |
 | 11 | Lint i typy TS | `eslint .` (0 błędów), `tsc --noEmit` | ≥ 1 błąd | node | tak | tak |
 | 12 | Go | `gofmt -l .` puste, `go vet ./...` | wyjście niepuste / kod ≠ 0 | go | tak | tak |
-| 13 | Rust | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` (wzorzec `nexus-mail/.github/workflows/ci.yml`) | kod ≠ 0 | rust | tak | tak |
+| 13 | Rust | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` (wzorzec: przepływ `ci.yml` z `nexus-mail`) | kod ≠ 0 | rust | tak | tak |
 | 14 | Skrypty powłoki | `git ls-files -z '*.sh' \| xargs -0 shellcheck -x` oraz pliki śledzone bez rozszerzenia z linią `#!` wskazującą `sh`/`bash` (wykrywane `git ls-files` + odczyt pierwszego wiersza) | ≥ 1 zgłoszenie; skrypt z `#!…sh` spoza listy | wszystkie | tak | tak |
-| 15 | Przepływy CI | `actionlint`, `zizmor --persona pedantic .github/workflows` | ≥ 1 zgłoszenie | wszystkie | tak | tak |
+| 15 | Przepływy GitHub Actions | `actionlint`, `zizmor --persona pedantic` na plikach przepływów GitHub Actions, jeżeli repozytorium je zawiera (szkielet ich nie ma — GitHub służy wyłącznie jako zdalne repozytorium); bez plików — zielona | ≥ 1 zgłoszenie | wszystkie | tak | tak |
 | 16 | Testy jednostkowe i integracyjne | pytest (`-n <rdzenie−8>`, `--dist loadgroup`, osobna baza PostgreSQL na proces xdist), vitest, `node --test`, `go test ./...`, `cargo test` | ≥ 1 niezaliczony; przekroczenie limitu czasu (`LIMIT_TESTOW_S`, domyślnie 900 s) | wg profilu | tak (z testmon — rozdz. 2.5.2) | tak (**zawsze pełny**) |
 | 17 | Liczba testów | `kontrola-liczby-testow.py` uogólniony: zaliczone + niezaliczone + pominięte + xfail/xpass + błędy = zebrane − odznaczone jawnie (`nexus-release.toml [tests] deselect`) | jakakolwiek różnica | wg profilu | tylko przebieg pełny | tak |
 | 18 | Pokrycie | `pytest --cov` / `vitest --coverage` / `go test -cover`; zapadka wobec wersji z kanału `wewnetrzna` | spadek > 0,5 pkt proc. | wg profilu | tak | tak |
@@ -1040,17 +1010,17 @@ Reguły pracy:
 | 20 | Migracje wstecznie zgodne | migracje `expand` tylko dodające (nowa tabela; kolumna z `DEFAULT` albo bez `NOT NULL`; indeks `CONCURRENTLY`) — uogólnienie `backend/tests/test_schemat_dodajacy.py`; test N−1: testy integracyjne wersji z kanału `wewnetrzna` na schemacie po migracjach kandydata | migracja `expand` niedodająca; niezaliczony test N−1 | service z bazą | tak | tak |
 | 21 | Dostępność | Playwright + `axe` na ścieżkach z `[accessibility] paths`; `pa11y-ci --standard WCAG2AA` | ≥ 1 naruszenie `serious`/`critical` (axe); ≥ 1 błąd (pa11y) | web | tak | tak |
 | 22 | Lighthouse | `lhci autorun` na tych samych ścieżkach (emulacja mobilna) | witryna: każda kategoria < 1,00 (stan dziś 100/100); aplikacje: wydajność < 0,85, dostępność < 0,95, dobre praktyki < 0,95, SEO < 0,90 (tylko strony publiczne) | web | tak | tak |
-| 23 | Język tekstów publicznych | LanguageTool (`deploy/seo/languagetool_witryny.py`, usługa `127.0.0.1:8010`) | ≥ 1 błąd; usługa niedostępna na `push` = błąd (wynik musi być `sprawdzony`) | web | ostrzeżenie | tak |
+| 23 | Język tekstów publicznych | LanguageTool (`deploy/seo/languagetool_witryny.py`, usługa `127.0.0.1:8010`) | ≥ 1 błąd; usługa niedostępna na `main` = błąd (wynik musi być `sprawdzony`) | web | ostrzeżenie | tak |
 | 24 | Budowa | polecenie `[build] command` | kod ≠ 0; zmiana pliku śledzonego przez budowę (`git status --porcelain` niepusty — wzorzec Z45) | wszystkie | tak | tak |
-| 25 | Skan artefaktu | `trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1` na rozpakowanym artefakcie (wzorzec Trivy z `nexus-mail/.github/workflows/release.yml`) | ≥ 1 wynik | wszystkie | nie | tak |
+| 25 | Skan artefaktu | `trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1` na rozpakowanym artefakcie (wzorzec Trivy z przepływu `release.yml` w `nexus-mail`) | ≥ 1 wynik | wszystkie | nie | tak |
 | 26 | SBOM | `syft dir:<artefakt> -o cyclonedx-json` | brak pliku albo 0 komponentów przy niepustej blokadzie | wszystkie | nie | tak |
-| 27 | Sprzątanie | pułapka `EXIT` usuwa katalogi tymczasowe bramki i kończy procesy testów w tle (łatka audytu w. 5958); runner jednorazowy usuwa resztę | pozostałość w `$RUNNER_TEMP` po zadaniu (kontrola w kroku końcowym) | wszystkie | tak | tak |
-| 28 | Źródło pakietów wewnętrznych (`architektura-nexus.md` zał. A.11 „Kontrola w bramce”) | profil `node`: `.npmrc` zawiera wiersz `@nexus:registry=http://127.0.0.1:4873/`; `pnpm-lock.yaml` i `package-lock.json` bez `registry.npmjs.org/@nexus` (w `package-lock.json` każdy `@nexus/*` ma `resolved` z prefiksem `http://127.0.0.1:4873/`); `integrity` każdego `@nexus/*` w blokadzie = `integrity` tej wersji w `rejestr/pakiety/wydane.jsonl` (rozdz. 2.6.6). Profil `python`: `pyproject.toml` ma `[[tool.uv.index]] name = "nexus"`, `url = "http://127.0.0.1:4874/simple/"`, `explicit = true` i `[tool.uv.sources]` z `index = "nexus"` dla każdego `nexus-*` z indeksu; w `uv.lock` każdy taki pakiet ma `source = { registry = "http://127.0.0.1:4874/simple/" }` i sumę = `wydane.jsonl` | pakiet wewnętrzny z innego źródła albo z inną sumą (ochrona przed podstawieniem nazwy z publicznego rejestru); na `push` do `main` także wersja nieobecna w `wydane.jsonl` (kandydat, który nie przeszedł promocji); w PR kandydat = ostrzeżenie | python, node | tak | tak |
+| 27 | Sprzątanie | pułapka `EXIT` usuwa katalogi tymczasowe bramki (`nexus-gate-*`) i kończy procesy testów w tle (łatka audytu w. 5958) | pozostałość katalogu tymczasowego bramki po przebiegu (kontrola w kroku końcowym) | wszystkie | tak | tak |
+| 28 | Źródło pakietów wewnętrznych (`architektura-nexus.md` zał. A.11 „Kontrola w bramce”) | profil `node`: `.npmrc` zawiera wiersz `@nexus:registry=http://127.0.0.1:4873/`; `pnpm-lock.yaml` i `package-lock.json` bez `registry.npmjs.org/@nexus` (w `package-lock.json` każdy `@nexus/*` ma `resolved` z prefiksem `http://127.0.0.1:4873/`); `integrity` każdego `@nexus/*` w blokadzie = `integrity` tej wersji w `rejestr/pakiety/wydane.jsonl` (rozdz. 2.6.6). Profil `python`: `pyproject.toml` ma `[[tool.uv.index]] name = "nexus"`, `url = "http://127.0.0.1:4874/simple/"`, `explicit = true` i `[tool.uv.sources]` z `index = "nexus"` dla każdego `nexus-*` z indeksu; w `uv.lock` każdy taki pakiet ma `source = { registry = "http://127.0.0.1:4874/simple/" }` i sumę = `wydane.jsonl` | pakiet wewnętrzny z innego źródła albo z inną sumą (ochrona przed podstawieniem nazwy z publicznego rejestru); na `main` także wersja nieobecna w `wydane.jsonl` (kandydat, który nie przeszedł promocji); na gałęzi kroku kandydat = ostrzeżenie | python, node | tak | tak |
 | 29 | Niezmienność wersji pakietu | dla każdego `[[packages]]`: zbudowany `.tgz` porównany z `npm view <nazwa>@<wersja> dist.integrity --registry http://127.0.0.1:4873/`, koło `.whl` — z sumą `#sha256=` w `http://127.0.0.1:4874/simple/<nazwa>/` (`nexus-wydania pakiet sprawdz-wersje`) | ten sam numer wersji z inną sumą treści (zmiana bez podniesienia wersji); wersja niższa niż najwyższa opublikowana w tej samej gałęzi głównej | package | tak | tak |
 | 30 | Schematy rejestru aplikacji i rozszerzeń | walidacja `app.manifest.json`, `extensions/premium.json`, `extensions.json` schematami z przypiętej wersji `nexus-platform/contracts/` (`rejestr-aplikacji.schema.json`, `premium-extensions.schema.json`, `rozszerzenia.schema.json`); `extensions.json` dozwolony wyłącznie przy `layer = "premium"`, `extensions/premium.json` wyłącznie przy `layer` ≠ `premium` | błąd schematu; plik w repozytorium niewłaściwej warstwy | web, service | tak | tak |
 | 31 | Wzór środowiska | każda zmienna czytana przez kod (manifest `srodowisko.json` w artefakcie, rozdz. 6.3 kontrola „wzór środowiska”) ma wpis w `*.env.example` repozytorium (audyt 06, błąd 35) | zmienna bez wpisu | service | tak | tak |
-| 32 | Układ i rozmiar kodu | `nexus-wydania repozytorium sprawdz` (katalogi niedozwolone, zał. A.13), `nexus-wydania repozytorium rozmiar` (pliki ≤ 400 linii, testy ≤ 600, pliki zbiorcze ≤ 150), reguły ruff `C901`/`PLR0915` i ESLint `max-lines-per-function`/`complexity`/`react/no-multi-comp`, granice warstw (`import-linter`, `eslint-plugin-boundaries`); rozmiar PR ≤ 400 zmienionych linii kodu | ≥ 1 przekroczenie | wszystkie | tak | tak |
-| 33 | Działa i wygląda (rozstrzygnięcie wiążące 22) | Playwright na podglądzie PR (`pr-<n>.<id>.przedsionek…`, rozdz. 2.6.7) przechodzi przez każdy ekran z `screens/screens.json` aplikacji: logowanie kontem testowym, otwarcie ekranu, główne działania ekranu (kliknięcia i formularze opisane w `screens.json`), stany: pusty, ładowanie, błąd, pełny; zrzuty 360 i 1280 px w motywie jasnym i ciemnym porównane ze wzorcem (`pixelmatch`, próg 0,5% różnych pikseli; zmiana zamierzona = nowy wzorzec w tym samym PR); w konsoli przeglądarki 0 błędów; 0 odpowiedzi 5xx i 0 nieoczekiwanych 4xx; 0 tekstów zastępczych i kluczy tłumaczeń widocznych na ekranie (`lorem`, `TODO`, `undefined`, `null`, `[object Object]`, klucz `app.*`); brak przewijania w poziomie na 360 px; elementy dotykowe ≥ 44 px; zrzuty dołączane do PR jako artefakt | ≥ 1 ekran niezgodny ze wzorcem, błąd konsoli, 5xx, tekst zastępczy albo przewijanie w poziomie | web | tak | tak |
+| 32 | Układ i rozmiar kodu | `nexus-wydania repozytorium sprawdz` (katalogi niedozwolone, zał. A.13), `nexus-wydania repozytorium rozmiar` (pliki ≤ 400 linii, testy ≤ 600, pliki zbiorcze ≤ 150), reguły ruff `C901`/`PLR0915` i ESLint `max-lines-per-function`/`complexity`/`react/no-multi-comp`, granice warstw (`import-linter`, `eslint-plugin-boundaries`); rozmiar zmiany kroku ≤ 400 zmienionych linii kodu | ≥ 1 przekroczenie | wszystkie | tak | tak |
+| 33 | Działa i wygląda (rozstrzygnięcie wiążące 22) | Playwright na podglądzie PR (`pr-<n>.<id>.przedsionek…`, rozdz. 2.6.7) przechodzi przez każdy ekran z `screens/screens.json` aplikacji: logowanie kontem testowym, otwarcie ekranu, główne działania ekranu (kliknięcia i formularze opisane w `screens.json`), stany: pusty, ładowanie, błąd, pełny; zrzuty 360 i 1280 px w motywie jasnym i ciemnym porównane ze wzorcem (`pixelmatch`, próg 0,5% różnych pikseli; zmiana zamierzona = nowy wzorzec w tym samym kroku); w konsoli przeglądarki 0 błędów; 0 odpowiedzi 5xx i 0 nieoczekiwanych 4xx; 0 tekstów zastępczych i kluczy tłumaczeń widocznych na ekranie (`lorem`, `TODO`, `undefined`, `null`, `[object Object]`, klucz `app.*`); brak przewijania w poziomie na 360 px; elementy dotykowe ≥ 44 px; zrzuty dołączane do PR jako artefakt | ≥ 1 ekran niezgodny ze wzorcem, błąd konsoli, 5xx, tekst zastępczy albo przewijanie w poziomie | web | tak | tak |
 
 #### 2.5.2 Testmon — warunki
 
@@ -1058,14 +1028,14 @@ Audyt 06 (w. 3973) pokazał wydanie po 2 testach z 2598. Ustalenie:
 
 | Przebieg | Testmon | Warunek pełnego przebiegu |
 |---|---|---|
-| PR | dozwolony (`pytest-testmon`, baza `.testmondata` w pamięci podręcznej runnera na repozytorium) | pełny (`--testmon-noselect`), gdy: zmiana w ścieżkach `[tests] full_run_paths` (zawsze `deploy/`, `.github/`, `migrations/`, pliki blokad i `pyproject.toml`) od ostatniej wersji kanału `wewnetrzna`; brak commita tej wersji w historii; ostatni pełny zielony przebieg starszy niż `NEXUS_BRAMKA_PELNA_CO_H` (24 h) — warunki z audytu |
-| `push` na `main` (wydanie) | **zakazany** | zawsze pełny + kontrola liczby testów; artefakt bez kontroli 17 nie przechodzi przyjęcia |
+| gałąź kroku | dozwolony (`pytest-testmon`, baza `.testmondata` w pamięci podręcznej bramki na repozytorium) | pełny (`--testmon-noselect`), gdy: zmiana w ścieżkach `[tests] full_run_paths` (zawsze `deploy/`, `migrations/`, pliki blokad i `pyproject.toml`) od ostatniej wersji kanału `wewnetrzna`; brak commita tej wersji w historii; ostatni pełny zielony przebieg starszy niż `NEXUS_BRAMKA_PELNA_CO_H` (24 h) — warunki z audytu |
+| `main` (wydanie) | **zakazany** | zawsze pełny + kontrola liczby testów; artefakt bez kontroli 17 nie przechodzi przyjęcia |
 
-Uzasadnienie: cel właściciela „wydanie w około minutę” (`deploy/wydania/README.md` w. 225) dotyczy pętli PR; wydanie trafiające do produkcji wewnętrznej ma pełny przebieg (dziś ok. 115 s przy `-n 24`, `README.md` w. 233).
+Uzasadnienie: cel właściciela „wydanie w około minutę” (`deploy/wydania/README.md` w. 225) dotyczy pętli gałęzi kroku; wydanie trafiające do produkcji wewnętrznej ma pełny przebieg (dziś ok. 115 s przy `-n 24`, `README.md` w. 233).
 
 #### 2.5.3 `nexus-platform/wersje-narzedzi.toml` — wersje wiążące
 
-Jeden plik wersji dla 25 repozytoriów, bramki (kontrola 1), szablonu (`.python-version`, `.nvmrc`) i środowisk uruchomieniowych `platforma`. Zmiana pliku = PR w `nexus-platform` + PR szablonu do 25 repozytoriów (`nexus-wydania repozytorium aktualizuj-szablon`).
+Jeden plik wersji (dziś `repozytorium/wydania/config/tool-versions.toml`) dla wszystkich repozytoriów, bramki (kontrola 1), szablonu (`.python-version`, `.nvmrc`) i środowisk uruchomieniowych `platforma`. Zmiana pliku = PR w `DanacoGroup/danaco-nexus-2.0` + aktualizacja szablonu w repozytoriach wewnętrznych aplikacji (`nexus-wydania repozytorium aktualizuj-szablon`, kroki scalane lokalnie).
 
 ```toml
 schema = 1
@@ -1073,7 +1043,7 @@ schema = 1
 [python]
 version = "3.12.14"          # .python-version w każdym repozytorium; produkcja: deploy/instalacja.sh:93 (cpython-3.12.14)
 requires_python = "==3.12.*" # napis wpisywany do pyproject.toml przez szablon (`architektura-nexus.md` zał. A.10); dotyczy także nexus-billing (`architektura-platnosci.md` część P) i nexus-platform/migracje (`architektura-migracja.md`)
-program = "/danaco/programy/kod/python/uv/wersje"   # źródło interpretera dla uv na runnerze
+program = "/danaco/programy/kod/python/uv/wersje"   # źródło interpretera dla uv na serwerze
 
 [node]
 version = "26.8.2"           # .nvmrc w każdym repozytorium (`architektura-nexus.md` zał. A.10); wiążąca dla wszystkich frontów i pakietów npm
@@ -1128,7 +1098,7 @@ Plik `nexus-platform/contracts/free-bez-ai.json` jest jedynym źródłem dla: ko
 
 | Pole | Znaczenie | Kto zmienia |
 |---|---|---|
-| `packages.python`, `packages.npm` | nazwy i wzorce (`*`) pakietów zakazanych w repozytoriach z `layer` ≠ `premium`; sprawdzane wszystkie wpisy blokad (zależności przechodnie) | PR w `nexus-platform` z przeglądem właściciela; regułę utrzymuje `architektura-nexus.md` rozdz. 4 |
+| `packages.python`, `packages.npm` | nazwy i wzorce (`*`) pakietów zakazanych w repozytoriach z `layer` ≠ `premium`; sprawdzane wszystkie wpisy blokad (zależności przechodnie) | PR w `DanacoGroup/danaco-nexus-2.0` (`repozytorium/umowy`) z przeglądem właściciela; regułę utrzymuje `architektura-nexus.md` rozdz. 4 |
 | `packages.derived` | pakiety opublikowane z repozytoriów warstwy 3 są zakazane automatycznie — lista nie wymaga dopisywania nowych pakietów Premium | potok (z `rejestr/pakiety/wydane.jsonl`, pole `layer`) |
 | `layer3.hosts`, `path_prefixes` | adresy warstwy 3 w obu wariantach r08 (`architektura-nexus.md` rozdz. 7.4); zakazane w konfiguracji i `*.env.example` repozytoriów Free; lista żądań w E2E | `architektura-nexus.md` rozdz. 7.4 / r08 |
 | `layer3.ports` | porty z rejestru składników `platforma` (`9200 + 10·n`, n = 17–25) | wyliczane |
@@ -1138,17 +1108,17 @@ Plik `nexus-platform/contracts/free-bez-ai.json` jest jedynym źródłem dla: ko
 
 #### 2.6.1 Wersja
 
-Wersja składnika: `<RRRRMMDD>-<GGMMSS>-<commit 8 znaków>` w UTC (`architektura-nexus.md` rozdz. 0.4; wzorzec `/danaco/nexus/aplikacja/wersje`, np. `20261003-113837-1166b63a`). Czas = czas zakończenia bramki na `push`. Witryna przechodzi z 7 na 8 znaków skrótu. Wersja klientów natywnych dla sklepów i Omahy: `1.<wersja główna kontraktu>.<liczba commitów main>` (wzorzec `klienci.sh`: `1.0.<git rev-list --count>`), zapisywana w manifeście obok wersji składnika.
+Wersja składnika: `<RRRRMMDD>-<GGMMSS>-<commit 8 znaków>` w UTC (`architektura-nexus.md` rozdz. 0.4; wzorzec `/danaco/nexus/aplikacja/wersje`, np. `20261003-113837-1166b63a`). Czas = czas zakończenia bramki na `main`. Witryna przechodzi z 7 na 8 znaków skrótu. Wersja klientów natywnych dla sklepów i Omahy: `1.<wersja główna kontraktu>.<liczba commitów main>` (wzorzec `klienci.sh`: `1.0.<git rev-list --count>`), zapisywana w manifeście obok wersji składnika.
 
 #### 2.6.2 Format artefaktu
 
-Artefakt ma dwie postaci: **przesyłkę** (to, co runner składa w skrzynce przyjęć) i **wersję** (to, co po przyjęciu leży w rejestrze — jedynym miejscu artefaktów, `architektura-nexus.md` zał. A.12 i rozdz. 5.2).
+Artefakt ma dwie postaci: **przesyłkę** (to, co potok składa w skrzynce przyjęć) i **wersję** (to, co po przyjęciu leży w rejestrze — jedynym miejscu artefaktów, `architektura-nexus.md` zał. A.12 i rozdz. 5.2).
 
 Przesyłka w skrzynce przyjęć (zapis i przeniesienie wg rozdz. 5.8):
 
 ```
-/danaco/nexus/rejestr/przyjecia/robocze/<repozytorium>--<run_id>/     runner zapisuje pliki (umask 0007)
-/danaco/nexus/rejestr/przyjecia/gotowe/<repozytorium>--<run_id>/      ten sam katalog po rename(2) — widzi go jednostka ścieżki (część E rozdz. 5.8)
+/danaco/nexus/rejestr/przyjecia/robocze/<repozytorium>--<wersja>/     potok zapisuje pliki (umask 0007)
+/danaco/nexus/rejestr/przyjecia/gotowe/<repozytorium>--<wersja>/      ten sam katalog po rename(2) — widzi go jednostka ścieżki (część E rozdz. 5.8)
   artefakt.tar.zst          archiwum plików składnika (tar --sort=name --mtime=@<czas commita> --owner=0 --group=0, zstd -19)
   pakiety/                  *.tgz (pnpm pack / npm pack) i *.whl (uv build) pakietów z [[packages]] — tylko rodzaj package
   manifest.json             opis wersji (niżej)
@@ -1181,7 +1151,7 @@ Manifest (`manifest.json`, klucze po angielsku — plik czytany przez kod wielu 
 {
   "schema": "https://danaco-nexus.pl/schematy/nexus-release-manifest/1.json",
   "component": "identity",
-  "repository": "DanacoGroup/nexus-identity",
+  "repository": "nexus-home",
   "layer": "foundation",
   "version": "20261118-142233-9c0d11aa",
   "client_version": null,
@@ -1190,8 +1160,7 @@ Manifest (`manifest.json`, klucze po angielsku — plik czytany przez kod wielu 
   "built_at": "2026-11-18T14:22:33Z",
   "source": {
     "ref": "refs/heads/main",
-    "pull_request": 41,
-    "workflow_run_id": 38211457720,
+    "pull_request": null,
     "preview": false
   },
   "artifact": { "file": "artefakt.tar.zst", "sha256": "4f1c…e09a", "size": 48211234 },
@@ -1253,17 +1222,16 @@ Przykład pól `web`, `inputs`, `content_only` dla witryny (`architektura-witryn
 
 | Pole | Znaczenie | Kontrola przy przyjęciu |
 |---|---|---|
-| `component`, `repository` | id składnika i repozytorium z `rejestr-repozytoriow.toml` | para musi istnieć w rejestrze repozytoriów |
+| `component`, `repository` | id składnika i element aplikacji z `repozytorium/wydania/config/repositories.toml` | para musi istnieć w rejestrze repozytoriów |
 | `version`, `commit` | wersja wg 2.6.1; pełny SHA | 8 znaków `version` = prefiks `commit` |
-| `source.pull_request` | numer scalonego PR, z którego pochodzi commit | `gh api repos/<repo>/commits/<commit>/pulls` → PR `merged_at != null`, `base.ref == "main"` |
-| `source.workflow_run_id` | przebieg `wydanie.yml` | przebieg należy do repozytorium, `event == push`, `head_sha == commit`, kontrola `bramka` dla `commit` ma `conclusion == success` |
+| `source.pull_request` | zawsze `null` — aplikacje nie mają PR (repozytorium wewnętrzne) | `null`; `source.ref == "refs/heads/main"`, a `commit` należy do `main` w `<element>/kod` (`git merge-base --is-ancestor`); raport bramki z `main`, nie z budowy lokalnej |
 | `source.preview` | budowa lokalna | `true` = odmowa |
 | `artifact.sha256`, `files_manifest_sha256` | suma archiwum i suma listy plików (`sha256sum` każdego pliku, wzorzec `MANIFEST.sha256` Z52) | przeliczone przez przyjęcie |
 | `gate` | skrót raportu bramki | `tests.full_run == true`, `executed == collected − deselected`, `failed == 0`, liczba blokad `osv.lockfiles` = liczba blokad w archiwum |
 | `contracts` | wersje kontraktów udostępnianych i zakresy wymaganych (SemVer) | składnia; zgodność sprawdza budowa główna |
 | `migrations` | migracje wnoszone przez wersję z fazą | `contract` wymaga `rollback_floor` |
 | `rollback_floor` | najstarsza wersja składnika, do której wolno cofnąć po tej wersji (po migracji `contract` — wersja, która działa na nowym schemacie) | wersja istnieje w rejestrze |
-| `layer` | `foundation` / `free` / `premium` — z `rejestr-repozytoriow.toml` | zgodne z rejestrem repozytoriów; `premium` nie może mieć `extension_points`, inne warstwy nie mogą mieć `extensions` |
+| `layer` | `foundation` / `free` / `premium` — z `repozytorium/wydania/config/repositories.toml` | zgodne z rejestrem repozytoriów; `premium` nie może mieć `extension_points`, inne warstwy nie mogą mieć `extensions` |
 | `smoke.ready` | ścieżka gotowości na porcie HTTP usługi `+0` (`/health/ready`, tylko `127.0.0.1`, **bez tokenu**); potok woła ją bezpośrednio na porcie HTTP podanym przez `nexus-platform uslugi port <id> --srodowisko <s>` (część E rozdz. 9.2), bez nagłówków pośrednika | dla rodzaju `service` napis zaczyna się od `/health/ready` |
 | `smoke.login` | logowanie kontem testowym środowiska | `true` dla składników z interfejsem logowania |
 | `smoke.public_probes` | ścieżki publiczne sprawdzane przez Caddy (oczekiwane 200) | ścieżki względne, bez hosta |
@@ -1291,13 +1259,13 @@ Manifest z polem spoza schematu 1 jest odrzucany przy przyjęciu. Konfiguracja b
 | Istniejące narzędzia | manifest Z52, utwardzenie root, kontrola cykliczna integralności, `sprzataj.sh` | Nexus Mail ma przepływ GHCR + cosign, ale dla obrazów Docker, których produkcja Nexusa nie używa |
 | Dostępność przy awarii GitHuba | promocja i cofnięcie działają | promocja stoi |
 
-**Wybór: katalog na serwerze.** GitHub zostaje źródłem kodu i miejscem CI; rejestrem prawdy o wersjach jest serwer. Obrazy OCI nie są potrzebne, bo usługi nie działają w kontenerach (jednostki systemd `danaco-nexus-*`).
+**Wybór: katalog na serwerze.** GitHub jest wyłącznie zdalnym repozytorium (`DanacoGroup/danaco-nexus-2.0`), bez CI; rejestrem prawdy o wersjach jest serwer. Obrazy OCI nie są potrzebne, bo usługi nie działają w kontenerach (jednostki systemd `danaco-nexus-*`).
 
 **Jedno miejsce wersji, kanały i dowiązania środowisk (`architektura-nexus.md` zał. A.12, część E rozdz. 5.2).** Artefakty wyłącznie w `rejestr/skladniki/<id>/wersje/<wersja>/pliki/`, historia wersji i cofnięcie w kanałach rejestru (`*-poprzednie/1…5`), środowisko ma wyłącznie dowiązanie `biezaca`. Katalog `aplikacja/wersje/` obsługuje tylko monolit do `platforma.W14`.
 
 | Co | Jedyne miejsce | Kto pisze | Kto czyta |
 |---|---|---|---|
-| Wersje składników (niezmienne) | `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>/` (`pliki/` + metadane 2.6.2) | `nexus-wydania przyjmij` (konto `nexus-potok`); utwardzenie i `rename(2)` `<wersja>.tmp` → `<wersja>` przez `sudo -n /usr/local/sbin/danaco-nexus-rejestr-utrwal` (rozdz. 5.8) | jednostki `platforma` (przez `biezaca`), potok, runnery (grupa `nexus-rejestr-odczyt`), kontrola integralności |
+| Wersje składników (niezmienne) | `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>/` (`pliki/` + metadane 2.6.2) | `nexus-wydania przyjmij` (konto `nexus-potok`); utwardzenie i `rename(2)` `<wersja>.tmp` → `<wersja>` przez `sudo -n /usr/local/sbin/danaco-nexus-rejestr-utrwal` (rozdz. 5.8) | jednostki `platforma` (przez `biezaca`), potok, bramka (grupa `nexus-rejestr-odczyt`), kontrola integralności |
 | Kanał przedsionka repozytorium | `rejestr/skladniki/<id>/kanaly/przedsionek` → `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>`; `kanaly/przedsionek-poprzednie/1…5` | potok (`nexus-wydania przedsionek`) | `uslugi przelacz --srodowisko przedsionek` (sprawdza, że kanał wskazuje wersję), `doctor` |
 | Kanał produkcji wewnętrznej | `rejestr/skladniki/<id>/kanaly/wewnetrzna`, `kanaly/wewnetrzna-poprzednie/1…5` | potok (`nexus-wydania promuj`, `wewnetrzna cofnij`) | budowa główna, bramka (testy N−1, `oasdiff`), witryna (`cennik.json` z `billing` — `architektura-witryna.md` rozdz. 6.2) |
 | Blokada kanałów składnika | `/danaco/nexus/potok/robocze/blokady/przedsionek/<id>.blokada` (kanały `przedsionek` i `wewnetrzna` składnika) | potok | potok |
@@ -1305,7 +1273,7 @@ Manifest z polem spoza schematu 1 jest odrzucany przy przyjęciu. Konfiguracja b
 | Kanały ekosystemu | `rejestr/ekosystem/kanaly/test` (przedsionek ekosystemu), `kanaly/produkcja` (produkcja publiczna), `kanaly/{test,produkcja}-poprzednie/1…5` | potok (`ekosystem test`, `promuj`, `cofnij`) | panel operatora (`kanaly/produkcja/components.lock.json`), `nexus-home` i powłoka (`kanaly/<kanał>/registry/`), witryna (`kanaly/test/registry/apps.preview.json` — `architektura-witryna.md` rozdz. 6.2), `doctor` |
 | Blokady kanałów ekosystemu | `/danaco/nexus/potok/robocze/blokady/test.blokada`, `…/blokady/produkcja.blokada` | potok | potok, `doctor` (rozdz. niżej) |
 | Dowiązanie środowiska | `/danaco/nexus/aplikacja/srodowiska/<srodowisko>/<id>/biezaca` → `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>/pliki` | **wyłącznie** `nexus-platform uslugi przelacz` (rozdz. 5.2.1), wołane przez potok przez `sudo -n` z konta `nexus-potok` | jednostki `platforma` |
-| Pakiety | Verdaccio `danaco-nexus-npm` (magazyn `/danaco/nexus/rejestr/npm/`), indeks PEP 503 `/danaco/nexus/rejestr/pakiety/python/simple/`, wykaz `rejestr/pakiety/wydane.jsonl` (rozdz. 2.6.6) | potok (publikacja w przyjęciu, promocja w `promuj`) | runnery i deweloperzy przez `127.0.0.1:4873` i `127.0.0.1:4874` |
+| Pakiety | Verdaccio `danaco-nexus-npm` (magazyn `/danaco/nexus/rejestr/npm/`), indeks PEP 503 `/danaco/nexus/rejestr/pakiety/python/simple/`, wykaz `rejestr/pakiety/wydane.jsonl` (rozdz. 2.6.6) | potok (publikacja w przyjęciu, promocja w `promuj`) | bramka i deweloperzy przez `127.0.0.1:4873` i `127.0.0.1:4874` |
 | Akceptacje witryny | `rejestr/skladniki/website/akceptacje/<wersja>.json` (`architektura-witryna.md` rozdz. 11.1) | `nexus-wydania akceptacja website` (konto `admin`) | potok (2.7.6) |
 | Dzienniki | `rejestr/dziennik/zdarzenia.jsonl` (`chattr +a`), `rejestr/dziennik/operacje.jsonl` | potok | panel operatora, szyna r04 |
 | Klucz publiczny podpisu | `rejestr/klucze/rejestr.pub` | root | wszyscy |
@@ -1337,11 +1305,11 @@ Potok nie składa nazw jednostek, kont, baz ani portów — dostaje je od polece
 
 Kanały rejestru przestawia wyłącznie potok, dowiązania środowisk wyłącznie `uslugi przelacz`. Przy porażce kroku 4 w przedsionku repozytorium potok przywraca `kanaly/przedsionek` na wersję sprzed kroku 2, więc kanał i środowisko nie rozjeżdżają się.
 
-Klucz prywatny podpisu leży w `/danaco/nexus/potok/sekrety/` (0600, `nexus-potok`; rozdz. 5.5), nigdy w rejestrze ani w CI.
+Klucz prywatny podpisu leży w `/danaco/nexus/potok/sekrety/` (0600, `nexus-potok`; rozdz. 5.5), nigdy w rejestrze ani w bramce.
 
 **Przyjęcie do rejestru** (`nexus-wydania przyjmij --wszystkie`, uruchamiane przez `danaco-nexus-rejestr-przyjecie.service` po pojawieniu się katalogu w `przyjecia/gotowe/` — rozdz. 5.8):
 
-1. Kontrola manifestu wg tabeli 2.6.2 (w tym PR scalony i zielona bramka — zapytania `gh api` tokenem tylko do odczytu, schemat 1 bez pól dodatkowych).
+1. Kontrola manifestu wg tabeli 2.6.2 (w tym commit na `main` repozytorium wewnętrznego aplikacji, `source.pull_request == null` i zielona bramka; schemat 1 bez pól dodatkowych).
 2. Przeliczenie sum, rozpakowanie do `rejestr/skladniki/<id>/wersje/<wersja>.tmp/pliki/`, zapis metadanych obok `pliki/`, zapis `MANIFEST.sha256` i porównanie jego sumy z `files_manifest_sha256`.
 3. Dla `python_venv`: `.venv` w `pliki/` z blokady z `--require-hashes` + `zgodnosc-blokady.py` (wzorzec `zbuduj.sh`).
 4. Podpis: `cosign sign-blob --key /danaco/nexus/potok/sekrety/rejestr.key --bundle manifest.json.bundle manifest.json`; weryfikacja przy każdym przestawieniu: `cosign verify-blob --key /danaco/nexus/rejestr/klucze/rejestr.pub --bundle … manifest.json` oraz `sha256sum -c MANIFEST.sha256` (w `pliki/`).
@@ -1349,7 +1317,7 @@ Klucz prywatny podpisu leży w `/danaco/nexus/potok/sekrety/` (0600, `nexus-poto
 6. Pakiety z `packages` (po utrwaleniu, żeby nie opublikować pakietu wersji odrzuconej): kontrola 29 ponownie po stronie serwera, publikacja do rejestru pakietów (rozdz. 2.6.6).
 7. Zdarzenie `platform.release.accepted` (`component`, `version`, `commit`, `pull_request`, `artifact_sha256` — `architektura-nexus.md` zał. A.6) w `dziennik/zdarzenia.jsonl`, wpis `przyjecie` w `operacje.jsonl`, usunięcie katalogu z `przyjecia/gotowe/`. Odmowa = zdarzenie `platform.release.rejected` (`component`, `run_id`, `reason`), wpis `odmowa` w `operacje.jsonl` i e-mail (alias `root`); katalog przesyłki przeniesiony do kosza.
 
-Podpis potwierdza „przyjęte do rejestru po sprawdzeniu PR, CI i sum”, a nie tożsamość runnera; klucz nie jest dostępny dla żadnego zadania CI.
+Podpis potwierdza „przyjęte do rejestru po sprawdzeniu pochodzenia z `main`, bramki i sum”, a nie tożsamość budującego; klucz nie jest dostępny dla bramki.
 
 #### 2.6.4 Przedsionek repozytorium
 
@@ -1374,11 +1342,11 @@ Podpis potwierdza „przyjęte do rejestru po sprawdzeniu PR, CI i sum”, a nie
 | test dymny przedsionka zielony, z logowaniem | zdarzenie `platform.release.staged` dla tej wersji z `smoke.ready == "ok"`, `smoke.login == "ok"`, każdy wpis `smoke.public_probes` = `ok` |
 | obserwacja ≥ 30 min zielona | `obserwacja.json`: `minutes >= 30`, `health_failures == 0`, `error_rate < 0.01` |
 | podpis i sumy | `cosign verify-blob`, `sha256sum -c SHA256SUMS`, `sha256sum -c MANIFEST.sha256` |
-| PR i CI | ponowne sprawdzenie `gh api` (stan mógł się zmienić — np. cofnięty commit) |
+| pochodzenie z `main` | ponowne sprawdzenie, że commit należy do `main` repozytorium wewnętrznego aplikacji (stan mógł się zmienić — np. cofnięty commit) |
 | zgodność kontraktów z kanałem `wewnetrzna` pozostałych składników | zakresy `requires` kandydata spełnione przez `provides` wersji `wewnetrzna` pozostałych; `provides` kandydata spełnia `requires` pozostałych (ten sam algorytm co 2.7.2) |
 | pakiety konsumowane wydane | każdy wpis `consumes` jest w `rejestr/pakiety/wydane.jsonl` z tą sumą i `withdrawn == false` |
 
-Skutek: `kanaly/wewnetrzna` → wersja, poprzednia do `wewnetrzna-poprzednie/1`; promocja pakietów wersji (rozdz. 2.6.6: `latest` w Verdaccio, wpis w `wydane.jsonl`); zdarzenie `platform.release.promoted` (`component`, `version`, `previous`, `observation_minutes` — `architektura-nexus.md` zał. A.6); tag `wydanie-<wersja>` w repozytorium składnika; PR do `nexus-home` (2.7.4). Produkcja wewnętrzna **nie jest** środowiskiem uruchomieniowym — to kanał w rejestrze, z którego bierze budowa główna.
+Skutek: `kanaly/wewnetrzna` → wersja, poprzednia do `wewnetrzna-poprzednie/1`; promocja pakietów wersji (rozdz. 2.6.6: `latest` w Verdaccio, wpis w `wydane.jsonl`); zdarzenie `platform.release.promoted` (`component`, `version`, `previous`, `observation_minutes` — `architektura-nexus.md` zał. A.6); tag `wydanie-<wersja>` w repozytorium wewnętrznym aplikacji; aktualizacja wpisu aplikacji w zamku ekosystemu (2.7.4). Produkcja wewnętrzna **nie jest** środowiskiem uruchomieniowym — to kanał w rejestrze, z którego bierze budowa główna.
 
 #### 2.6.6 Pakiety npm i Python (rodzaj artefaktu `package`)
 
@@ -1386,13 +1354,13 @@ Biblioteki wspólne, które instalują inne repozytoria (zależność w blokadzi
 
 | Pakiet | Ekosystem | Repozytorium i ścieżka | Konsumenci |
 |---|---|---|---|
-| `@nexus/design-*` (`design-tokens`, `design-shell`, `design-react`, `design-lit`, `design-brand`, `design-icons` i pozostałe z `architektura-design.md`) | npm | `nexus-design/packages/*` | wszystkie fronty (16 repozytoriów z `web`), WebUI Nexus One |
-| `@nexus/preferences-client` | npm | `nexus-home/packages/preferences-client` | wszystkie fronty |
-| `nexus-identity-client` / `@nexus/identity-client` | Python / npm | `nexus-identity/packages/nexus-identity-client`, `packages/identity-client-ts` | każdy serwer zasobów (25 repozytoriów poza `design`, `website`) |
-| `nexus-entitlements` / `@nexus/entitlements` | Python / npm | `nexus-billing/packages/entitlements-python`, `packages/entitlements-ts` | `home`, `identity`, 9 usług Premium, aplikacje Free z limitami |
-| `nexus-billing-client` / `@nexus/billing-client` | Python / npm | `nexus-billing/packages/billing-client-*` | `home`, usługi Premium (rezerwacje kredytów) |
-| `nexus-api-contracts` / `@nexus/api-contracts` | Python / npm | `nexus-platform/pakiety/api-contracts-python`, `pakiety/api-contracts-ts` (`platforma.K01`: błędy RFC 9457, `X-Request-Id`, koperta zdarzeń, token usługi, `Idempotency-Key`, test kontraktowy wspólny) | wszystkie 25 repozytoriów |
-| `@nexus/agent-embed`, `@nexus/agent-conversation`, `@nexus/sse-client` | npm | `nexus-agent/packages/*` | tylko usługi Premium (zakazane w Free — 2.5.4) |
+| `@nexus/design-*` (`design-tokens`, `design-shell`, `design-react`, `design-lit`, `design-brand`, `design-icons` i pozostałe z `architektura-design.md`) | npm | `nexus-design/kod/packages/*` | wszystkie fronty (16 repozytoriów z `web`), WebUI Nexus One |
+| `@nexus/preferences-client` | npm | `nexus-home/kod/panel-konta/packages/preferences-client` | wszystkie fronty |
+| `nexus-identity-client` / `@nexus/identity-client` | Python / npm | `nexus-home/kod/konta/packages/nexus-identity-client`, `packages/identity-client-ts` | każdy serwer zasobów (25 repozytoriów poza `design`, `website`) |
+| `nexus-entitlements` / `@nexus/entitlements` | Python / npm | `nexus-home/kod/plany-i-platnosci/packages/entitlements-python`, `packages/entitlements-ts` | `home`, `identity`, 9 usług Premium, aplikacje Free z limitami |
+| `nexus-billing-client` / `@nexus/billing-client` | Python / npm | `nexus-home/kod/plany-i-platnosci/packages/billing-client-*` | `home`, usługi Premium (rezerwacje kredytów) |
+| `nexus-api-contracts` / `@nexus/api-contracts` | Python / npm | `repozytorium/umowy` (`pakiety/api-contracts-python`, `pakiety/api-contracts-ts`; `platforma.K01`: błędy RFC 9457, `X-Request-Id`, koperta zdarzeń, token usługi, `Idempotency-Key`, test kontraktowy wspólny) | wszystkie 25 repozytoriów |
+| `@nexus/agent-embed`, `@nexus/agent-conversation`, `@nexus/sse-client` | npm | `nexus-ai/kod/packages/agent` | tylko usługi Premium (zakazane w Free — 2.5.4) |
 
 **Rejestr pakietów (`architektura-nexus.md` zał. A.11) i rola potoku:**
 
@@ -1401,7 +1369,7 @@ Biblioteki wspólne, które instalują inne repozytoria (zależność w blokadzi
 | npm | Verdaccio jako usługa `danaco-nexus-npm` (`/danaco/uslugi/npm-rejestr`, magazyn `/danaco/nexus/rejestr/npm/`), `http://127.0.0.1:4873/`, bez wystawienia w Caddy; zakres `@nexus` (`access: $all`, `publish: nexus-wydania`), **bez** łącza do npmjs.org dla `@nexus/*`; instalacja przez `platforma.E35` po zgodzie właściciela | przyjęcie: `pnpm publish <plik>.tgz --registry http://127.0.0.1:4873/ --tag next --no-git-checks` poświadczeniem użytkownika Verdaccio `nexus-wydania` z pliku `/danaco/nexus/potok/sekrety/verdaccio.npmrc` (0600, `nexus-potok`); promocja: `npm dist-tag add <nazwa>@<wersja> latest --registry http://127.0.0.1:4873/`; uprawnienie `unpublish` w konfiguracji Verdaccio nie przyznane nikomu (`platforma.E35` sprawdza obsługę tego klucza w instalowanej wersji Verdaccio) |
 | Python | statyczny indeks PEP 503 `/danaco/nexus/rejestr/pakiety/python/simple/` budowany przez przyjęcie, podawany przez Caddy `file_server` na `http://127.0.0.1:4874/simple/` | przyjęcie: kopia `.whl` do `python/simple/<nazwa>/`, przebudowa `index.html` nazwy (odnośniki z `#sha256=`) i indeksu głównego (`nexus-wydania pakiet indeksuj`); wycofanie: atrybut `data-yanked` w odnośniku (PEP 592), plik zostaje |
 | Instalacja w repozytoriach | `.npmrc` z wierszem `@nexus:registry=http://127.0.0.1:4873/`; `[[tool.uv.index]] name = "nexus"`, `url = "http://127.0.0.1:4874/simple/"`, `explicit = true`, `[tool.uv.sources]`; bez tokenów przy odczycie; dostęp spoza serwera tunelem SSH | pliki zarządzane szablonem (2.4.1), kontrola 28 |
-| Wersje | semver w pakiecie (release-please), wersja artefaktu w rejestrze; manifest łączy obie | kontrola 29 (niezmienność numeru) |
+| Wersje | semver w pakiecie (podnoszony w kroku), wersja artefaktu w rejestrze; manifest łączy obie | kontrola 29 (niezmienność numeru) |
 
 **Wykaz pakietów wydanych** `rejestr/pakiety/wydane.jsonl` (tylko dopisywanie, konto `nexus-potok`). Verdaccio publikuje kandydata już w przyjęciu (`architektura-nexus.md` zał. A.11: „publikacja wyłącznie przez przyjęcie”), więc samo istnienie wersji w rejestrze nie znaczy, że przeszła przedsionek; o tym rozstrzyga wykaz. Wiersz:
 
@@ -1411,7 +1379,7 @@ Biblioteki wspólne, które instalują inne repozytoria (zależność w blokadzi
  "promoted_at": "2026-11-19T09:12:03Z", "withdrawn": false}
 ```
 
-Wycofanie dopisuje wiersz z `withdrawn: true` (ostatni wiersz dla pary nazwa–wersja rozstrzyga). Z wykazu korzystają: kontrola 28 (na `push` do `main` blokady wskazują wyłącznie wersje wydane), przyjęcie (`consumes`), `ekosystem sprawdz` (2.7.1) i lista `packages.derived` „Free bez AI” (pole `layer`).
+Wycofanie dopisuje wiersz z `withdrawn: true` (ostatni wiersz dla pary nazwa–wersja rozstrzyga). Z wykazu korzystają: kontrola 28 (na `main` blokady wskazują wyłącznie wersje wydane), przyjęcie (`consumes`), `ekosystem sprawdz` (2.7.1) i lista `packages.derived` „Free bez AI” (pole `layer`).
 
 Konfiguracja w repozytorium konsumenta (zarządzana szablonem):
 
@@ -1434,33 +1402,33 @@ nexus-entitlements = { index = "nexus" }
 nexus-billing-client = { index = "nexus" }
 ```
 
-Runner instaluje bez poświadczeń (rejestry na pętli zwrotnej, runnery na danaco-nexus); deweloper — przez `ssh -L 4873:127.0.0.1:4873 -L 4874:127.0.0.1:4874 nexus`. Zapis do rejestru ma wyłącznie konto `nexus-potok`.
+Bramka instaluje bez poświadczeń (rejestry na pętli zwrotnej, bramka na danaco-nexus); deweloper — przez `ssh -L 4873:127.0.0.1:4873 -L 4874:127.0.0.1:4874 nexus`. Zapis do rejestru ma wyłącznie konto `nexus-potok`.
 
 Przebieg pakietu w potoku:
 
 | Etap | Co się dzieje | Kryterium przejścia |
 |---|---|---|
-| Bramka (PR, `push`) | budowa `.tgz`/`.whl`, testy pakietu, kontrole 28–29 | zielone |
+| Bramka (gałąź kroku, `main`) | budowa `.tgz`/`.whl`, testy pakietu, kontrole 28–29 | zielone |
 | Przyjęcie | publikacja `.tgz` w Verdaccio z dist-tagiem `next`, koło w indeksie PEP 503 | sumy zgodne z manifestem, wersja nieopublikowana wcześniej z inną treścią |
-| Przedsionek pakietu (zamiast środowiska uruchomieniowego) | `nexus-wydania pakiet proba <id>`: w czystym katalogu na runnerze `pnpm add <nazwa>@<wersja>` / `uv pip install --index-url http://127.0.0.1:4874/simple/ <nazwa>==<wersja>`, import `smoke_import`, `tsc --noEmit` na pliku próbnym z typami; budowa repozytoriów z `consumers_smoke` (domyślnie `nexus-home`) z podmienioną wersją pakietu i ich testami jednostkowymi | wszystkie kody 0; zdarzenie `platform.release.staged` z `smoke.ready = null`, `smoke.login = null`, `smoke.public_probes` = wyniki próby instalacji i konsumentów |
+| Przedsionek pakietu (zamiast środowiska uruchomieniowego) | `nexus-wydania pakiet proba <id>`: w czystym katalogu na serwerze `pnpm add <nazwa>@<wersja>` / `uv pip install --index-url http://127.0.0.1:4874/simple/ <nazwa>==<wersja>`, import `smoke_import`, `tsc --noEmit` na pliku próbnym z typami; budowa repozytoriów z `consumers_smoke` (domyślnie `nexus-home`) z podmienioną wersją pakietu i ich testami jednostkowymi | wszystkie kody 0; zdarzenie `platform.release.staged` z `smoke.ready = null`, `smoke.login = null`, `smoke.public_probes` = wyniki próby instalacji i konsumentów |
 | Produkcja wewnętrzna | `latest` w Verdaccio, wiersz w `wydane.jsonl` | warunki 2.6.5 (bez obserwacji 30 min dla składnika wyłącznie `package`; składnik mieszany przechodzi obserwację usługi) |
-| Konsumenci | PR podnoszące wersję w repozytoriach konsumentów otwiera `nexus-wydania pakiet aktualizuj <nazwa> <wersja>` (gałąź `aktualizacja/<nazwa>`); zwykła bramka i potok konsumenta | — |
+| Konsumenci | gałąź `aktualizacja/<nazwa>` podnoszącą wersję w repozytoriach wewnętrznych konsumentów zakłada `nexus-wydania pakiet aktualizuj <nazwa> <wersja>`; zwykła bramka, scalenie lokalne i potok konsumenta | — |
 | Budowa główna | wersje pakietów przypięte w `components.lock.json` (2.7.1), kontrola spójności | 2.7.1 `package_constraints` |
 
 #### 2.6.7 Podgląd PR, przechowywanie wersji i lista wdrożeń (model Vercel, `architektura-nexus.md` rozdz. 15.6)
 
 | Element | Ustalenie |
 |---|---|
-| Podgląd PR | zadanie `podglad` przepływu `bramka.yml` dla PR w repozytoriach z interfejsem: budowa `apps/web` (i `apps/home-web`, `apps/home-login` w `nexus-home`) z bazą API przedsionka składnika, zapis do `/danaco/nexus/rejestr/podglady/<id>/pr-<numer>/` (konto `nexus-potok`), host `pr-<numer>.<id>.przedsionek.danaco-nexus.pl` z rejestru składników, komentarz w PR z adresem (`gh pr comment`); usuwanie po scaleniu albo zamknięciu PR i po 14 dniach |
+| Podgląd PR | zadanie `podglad` bramki na serwerze dla gałęzi kroku w repozytoriach z interfejsem: budowa `apps/web` (i `apps/home-web`, `apps/home-login` w `nexus-home/kod/panel-konta`) z bazą API przedsionka składnika, zapis do `/danaco/nexus/rejestr/podglady/<id>/pr-<numer>/` (konto `nexus-potok`), host `pr-<numer>.<id>.przedsionek.danaco-nexus.pl` z rejestru składników, adres w raporcie bramki kroku; usuwanie po scaleniu albo porzuceniu gałęzi kroku i po 14 dniach |
 | Przechowywanie wersji | wersje z kanału `wewnetrzna` albo z produkcji ekosystemu w ostatnich 90 dniach + zawsze 20 ostatnich wersji kanału; wersje wyłącznie przedsionkowe 14 dni; `nexus-wydania sprzataj --wykonaj` z `danaco-nexus-rejestr-sprzataj.timer` raz na dobę, usuwanie przez kosz; wersja wskazana przez którekolwiek dowiązanie albo zamek nie jest usuwana |
-| Lista wdrożeń | `nexus-wydania wersje <id> [--json]`: wersja, kanały (bieżąca i poprzednie), commit, numer PR, data przyjęcia, `rollback_floor`, czy dostępna do cofnięcia; ten sam widok w panelu operatora |
+| Lista wdrożeń | `nexus-wydania wersje <id> [--json]`: wersja, kanały (bieżąca i poprzednie), commit, data przyjęcia, `rollback_floor`, czy dostępna do cofnięcia; ten sam widok w panelu operatora |
 | Dostęp do podglądów | bramka hasła `architektura-nexus.md` rozdz. 15.7: `forward_auth` w Caddy dla hostów `*.test.danaco-nexus.pl`, `*.przedsionek.danaco-nexus.pl`, formularz `/_dostep`, polecenie `nexus-platform podglad haslo` |
 
-### 2.7 Budowa główna `nexus-home`
+### 2.7 Budowa główna
 
 #### 2.7.1 `components.lock.json`
 
-Plik w korzeniu repozytorium `nexus-home`, zmieniany wyłącznie przez PR. Przykład:
+Zamek ekosystemu leży w `materialy/potok/wydania/ecosystem/` (poza gitem; `architektura-nexus.md` rozstrzygnięcia 28 i 29); zmienia go wyłącznie potok (`nexus-wydania ekosystem aktualizuj`, 2.7.4). Wpisy w `components` dotyczą aplikacji, nie ich części (rozstrzygnięcie 29 pkt 6); przykład niżej pokazuje format wpisu. Przykład:
 
 ```json
 {
@@ -1472,7 +1440,7 @@ Plik w korzeniu repozytorium `nexus-home`, zmieniany wyłącznie przez PR. Przyk
   },
   "components": {
     "identity": {
-      "repository": "DanacoGroup/nexus-identity",
+      "repository": "nexus-home",
       "version": "20261118-142233-9c0d11aa",
       "commit": "9c0d11aa5e3f7c2b8d41a0e6f1c2d3e4f5a6b7c8",
       "artifact_sha256": "4f1c…e09a",
@@ -1496,7 +1464,7 @@ Plik w korzeniu repozytorium `nexus-home`, zmieniany wyłącznie przez PR. Przyk
       ]
     },
     "platform": {
-      "repository": "DanacoGroup/nexus-platform",
+      "repository": "repozytorium/platforma",
       "version": "20261116-081500-77ab12cd",
       "commit": "77ab12cd…",
       "artifact_sha256": "e3b0…44a1",
@@ -1512,7 +1480,7 @@ Plik w korzeniu repozytorium `nexus-home`, zmieniany wyłącznie przez PR. Przyk
       "consumes": []
     },
     "design": {
-      "repository": "DanacoGroup/nexus-design",
+      "repository": "nexus-design",
       "version": "20261115-101010-3e4f5a6b",
       "commit": "3e4f5a6b…",
       "artifact_sha256": "b7c8…d9e0",
@@ -1528,7 +1496,7 @@ Plik w korzeniu repozytorium `nexus-home`, zmieniany wyłącznie przez PR. Przyk
       "consumes": []
     },
     "billing": {
-      "repository": "DanacoGroup/nexus-billing",
+      "repository": "nexus-home",
       "version": "20261117-091502-5e7d3b21",
       "commit": "5e7d3b21…",
       "artifact_sha256": "91aa…3c4d",
@@ -1573,7 +1541,7 @@ Plik w korzeniu repozytorium `nexus-home`, zmieniany wyłącznie przez PR. Przyk
 | Pole | Znaczenie |
 |---|---|
 | `schema` | wersja formatu pliku |
-| `ecosystem.previous` | wersja ekosystemu, na której stała produkcja publiczna, gdy PR powstawał (cel cofnięcia całości) |
+| `ecosystem.previous` | wersja ekosystemu, na której stała produkcja publiczna, gdy zamek był aktualizowany (cel cofnięcia całości) |
 | `components.<id>` | jeden wpis na składnik w ekosystemie; klucz = identyfikator kodu składnika (`architektura-nexus.md` rozdz. 0.3) |
 | `repository`, `version`, `commit` | przypięta wersja z kanału `wewnetrzna` |
 | `artifact_sha256`, `manifest_sha256` | sumy z rejestru — budowa odmawia, gdy rejestr ma inną sumę (podmiana wersji) |
@@ -1585,22 +1553,22 @@ Plik w korzeniu repozytorium `nexus-home`, zmieniany wyłącznie przez PR. Przyk
 | `components.platform` | wersja `nexus-platform` przypięta w ekosystemie — z niej pochodzi rejestr składników `platforma` (`uslugi/skladniki.json`), więc **trasy Caddy całego ekosystemu** i schematy z `contracts/` (w tym `free-bez-ai.json`, schematy rejestru aplikacji i rozszerzeń) |
 | `components.<id>.packages` | pakiety opublikowane przez wersję składnika (kopia z manifestu: nazwa, wersja, suma) — przypięcie pakietów w ekosystemie |
 | `components.<id>.consumes` | pakiety wewnętrzne, z którymi zbudowano wersję składnika (z jego blokad) |
-| `package_constraints.same_major` | pakiety, których wszyscy konsumenci w jednym ekosystemie muszą używać tej samej wersji głównej co wersja opublikowana przez składnik z zamka (wymóg `architektura-design.md` i `architektura-nexus.md` ADR 2: jedna wersja główna `nexus-design` w budowie `nexus-home`; tożsamość i `nexus-api-contracts` — jeden kształt tokenu i błędów) |
+| `package_constraints.same_major` | pakiety, których wszyscy konsumenci w jednym ekosystemie muszą używać tej samej wersji głównej co wersja opublikowana przez składnik z zamka (wymóg `architektura-design.md` i `architektura-nexus.md` ADR 2: jedna wersja główna `nexus-design` w budowie głównej; tożsamość i `nexus-api-contracts` — jeden kształt tokenu i błędów) |
 | `registry` | sumy `registry/apps.json` i `registry/extensions.json` złożonych z tej wersji zamka (2.7.3) i pliki adresów etapów (`architektura-nexus.md` zał. A.9) |
 | `compatibility` | wynik `nexus-wydania ekosystem sprawdz` zapisany przy aktualizacji pliku; `unsatisfied` i `package_mismatches` muszą być puste |
 
 Kontrola spójności pakietów (`ekosystem sprawdz`, część „pakiety”): dla każdego wpisu `consumes` (1) pakiet jest w `rejestr/pakiety/wydane.jsonl` z tą sumą i `withdrawn == false`; (2) jeżeli pakiet jest na liście `same_major`, jego wersja główna = wersja główna pakietu w `packages` składnika-wydawcy w tym zamku; (3) składnik z `layer` ≠ `premium` nie konsumuje pakietu z `free-bez-ai.json`. Naruszenie → wpis w `package_mismatches` i kod 1. Wersja pomocnicza i poprawkowa mogą się różnić (zgodność wsteczna w obrębie wersji głównej jest kontraktem pakietu, sprawdzanym przez próbę konsumentów w 2.6.6).
 
-Wersja ekosystemu: `<RRRRMMDD>-<GGMMSS>-<commit nexus-home 8 znaków>` — nadawana przy budowie z `main` (nie zapisywana w pliku, bo plik jest częścią commita).
+Wersja ekosystemu: `<RRRRMMDD>-<GGMMSS>-<8 znaków>`, nadawana przy budowie głównej. Dawny przyrostek z commita `nexus-home` przestał istnieć razem z zamkiem w `nexus-home`; źródło ośmiu znaków — NIEZNANE, do decyzji właściciela (DW-11).
 
 #### 2.7.2 Testy kontraktowe między składnikami
 
 | Poziom | Kiedy | Narzędzie | Kryterium |
 |---|---|---|---|
-| Zgodność zakresów | PR w `nexus-home`, promocja do `wewnetrzna` | `nexus-wydania ekosystem sprawdz` (SemVer: każdy `requires` spełniony przez dokładnie jeden `provides`) | `unsatisfied == []` |
-| Zmiany łamiące OpenAPI | bramka składnika (kontrola 19), PR w `nexus-home` | `oasdiff breaking <openapi wewnetrzna> <openapi kandydata>` | brak zmian łamiących albo podniesiona wersja główna kontraktu i wszyscy konsumenci mają nowy zakres |
+| Zgodność zakresów | aktualizacja zamka, promocja do `wewnetrzna` | `nexus-wydania ekosystem sprawdz` (SemVer: każdy `requires` spełniony przez dokładnie jeden `provides`) | `unsatisfied == []` |
+| Zmiany łamiące OpenAPI | bramka składnika (kontrola 19), aktualizacja zamka | `oasdiff breaking <openapi wewnetrzna> <openapi kandydata>` | brak zmian łamiących albo podniesiona wersja główna kontraktu i wszyscy konsumenci mają nowy zakres |
 | Zgodność dostawcy z OpenAPI | przedsionek ekosystemu | `schemathesis run openapi/openapi.json --base-url https://test.danaco-nexus.pl/<ścieżka>` z tokenem konta testowego | 0 niezgodności statusu i schematu odpowiedzi |
-| Zgodność `nexus-media-core` (`architektura-video.md` D-V1, D-V2) | PR w `nexus-home`, promocja do `wewnetrzna` | `nexus-wydania ekosystem sprawdz` czyta `deploy/artifact.json` artefaktów `nexus-video` i `nexus-audio` z zamka (pole `compatibility.media_core`) | `nexus-video.nexus_media_core` = `nexus-audio.nexus_media_core` i `nexus-audio.media_schema_required` ≤ `nexus-video.media_schema_head`; inaczej kod 1 z nazwami obu składników |
+| Zgodność `nexus-media-core` (`architektura-video.md` D-V1, D-V2) | aktualizacja zamka, promocja do `wewnetrzna` | `nexus-wydania ekosystem sprawdz` czyta `deploy/artifact.json` artefaktów `nexus-video` i `nexus-audio` z zamka (pole `compatibility.media_core`) | `nexus-video.nexus_media_core` = `nexus-audio.nexus_media_core` i `nexus-audio.media_schema_required` ≤ `nexus-video.media_schema_head`; inaczej kod 1 z nazwami obu składników |
 | Oczekiwania konsumentów | przedsionek ekosystemu | `nexus-wydania ekosystem oczekiwania` — odtwarza `contracts/oczekiwania/*.json` konsumentów (trasa, metoda, schemat fragmentu odpowiedzi) wobec dostawcy | 100% oczekiwań spełnionych |
 | Zdarzenia | przedsionek ekosystemu | wydawca publikuje przykład każdego zdarzenia z `contracts/zdarzenia/`; odbiorca waliduje JSON Schema i potwierdza idempotencję po `id` (koperta `architektura-nexus.md` zał. A.5) | 0 odrzuceń; powtórzone `id` nie zmienia stanu |
 
@@ -1608,7 +1576,7 @@ Kontrakty minimalne do testów od pierwszego dnia (`architektura-nexus.md` zał.
 
 #### 2.7.3 Składanie ekosystemu
 
-`nexus-wydania ekosystem zloz` (przepływ `ekosystem.yml` na `push` w `nexus-home`, wynik do skrzynki przyjęć, przyjęcie jak 2.6.3):
+`nexus-wydania ekosystem zloz` (uruchamiany przez potok na serwerze po aktualizacji zamka, wynik do skrzynki przyjęć, przyjęcie jak 2.6.3):
 
 1. Dla każdego składnika z pliku: wersja istnieje w `/danaco/nexus/rejestr/skladniki/<id>/wersje/`, `manifest_sha256` i `artifact_sha256` zgodne, podpis ważny, wersja jest lub była w kanale `kanaly/wewnetrzna` (nie wolno przypiąć wersji, która nie przeszła przedsionka repozytorium; dowód: zdarzenie `platform.release.promoted` tej wersji w `dziennik/zdarzenia.jsonl`); `ekosystem sprawdz` (kontrakty i pakiety, 2.7.1) zielony; warunek `website-cennik-zgodny` (`architektura-witryna.md` rozdz. 6.2): `inputs.cennik.sha256` w manifeście `website` = suma `pliki/catalog/cennik.json` wersji `billing` z tego samego zamka, a `inputs.cennik.version` = ta wersja `billing`.
 2. Usługi: lista par (składnik, wersja, `start_order`) dla `platforma` — bez jednostek w ekosystemie; jednostki wynikają z szablonów `nexus-platform` (wersja `components.platform`) i środowiska.
@@ -1616,7 +1584,7 @@ Kontrakty minimalne do testów od pierwszego dnia (`architektura-nexus.md` zał.
 4. **Rejestr aplikacji** `registry/apps.json` (`architektura-nexus.md` zał. A.9–3.6.2): `nexus-wydania ekosystem rejestr aplikacje`:
    1. zbiera `app.manifest.json` z wersji wszystkich składników zamka (`registry_files.app_manifest` w manifeście);
    2. ustawia `status: "available"` dla składników obecnych w zamku; wpisy składników bez wersji w zamku bierze z `nexus-platform/contracts/rejestr-aplikacji.przyklad.json` (wersja `components.platform`) ze `status: "planned"`;
-   3. wypełnia `url` z `nexus-home/registry/urls.preview.json` (przedsionek ekosystemu) albo `urls.production.json` (produkcja) — dwa pliki wynikowe `apps.preview.json`, `apps.production.json`;
+   3. wypełnia `url` z pliku adresów etapu `registry/urls.preview.json` (przedsionek ekosystemu) albo `urls.production.json` (produkcja) — dwa pliki wynikowe `apps.preview.json`, `apps.production.json`;
    4. ustawia `generated_from_lock` = `sha256` pliku `components.lock.json`;
    5. waliduje schematem `nexus-platform/contracts/rejestr-aplikacji.schema.json` (JSON Schema 2020-12) oraz regułami spoza schematu: jeden wpis `kind: "home"`; `id` unikalne i równe kluczowi składnika w zamku; `repository` = `repository` z zamka; `kind: "premium"` ⇔ `layer: "premium"` w manifeście; `plan: "premium"` ⇔ `kind: "premium"`; `required_scope` = `nexus.<id>` (wyjątek `home`: `openid`); `icon` istnieje w pakiecie `@nexus/design-icons` (ikony `icons/app/<id>.svg`) w wersji `design` z zamka; `product_name` z listy nazw zlecenia (`architektura-nexus.md` rozdz. 0); `order` unikalne. Błąd → kod 1, budowa przerwana.
 5. **Rejestr rozszerzeń** `registry/extensions.json` (`architektura-nexus.md` zał. A.8–3.5.3): `nexus-wydania ekosystem rejestr rozszerzenia`:
@@ -1626,15 +1594,15 @@ Kontrakty minimalne do testów od pierwszego dnia (`architektura-nexus.md` zał.
    4. łączy w jeden plik `{ "schema_version": 1, "generated_from_lock": "sha256:…", "points": [...], "extensions": [...] }` (punkty bez zarejestrowanych działań zostają — powłoka pokazuje pusty slot tylko w Premium);
    5. dopisuje hosty i trasy `action.path` do listy żądań warstwy 3 w danych scenariusza E2E „Free bez AI” (`platnosci.U13`).
 6. Konfiguracja Caddy (**jedno źródło: rejestr składników `platforma`**, rozdz. 5.7): `nexus-platform caddy renderuj --srodowisko test --zamek <components.lock.json> --do <wynik>/caddy/test/` i to samo dla `--srodowisko produkcja` — z wersji `components.platform` zamka; katalog podawany dla składnika `web` bierze render z pola `pliki.korzen` wpisu składnika w rejestrze. Potok wykonuje `caddy validate --config` i `caddy adapt` na migawce z `00-nexus-wspolne.caddy`; różnica wobec `/etc/caddy/witryny/nexus-*.caddy` trafia do `e2e-raport.json`. Potok nie składa Caddy z fragmentów artefaktów i nie pisze do `/etc/caddy`: wdrożenie wykonuje `sudo -n nexus-platform caddy wdroz --z /danaco/nexus/rejestr/ekosystem/wersje/<we>/caddy/<s>/` (rozdz. 5.7: `caddy validate`, `install` przez `rename(2)`, `systemctl reload danaco-caddy`, `curl -sI` każdego hosta, przy błędzie przywrócenie plików z wersji ekosystemu w kanale sprzed zmiany), wołane przez potok w kroku przełączenia; kod ≠ 0 przerywa przełączenie.
-7. Wynik: `rejestr/ekosystem/wersje/<wersja>/` z `components.lock.json`, `components.lock.json.bundle`, `registry/apps.preview.json`, `registry/apps.production.json`, `registry/extensions.json`, `caddy/test/`, `caddy/produkcja/`, `e2e-raport.json` i `obserwacja.json` (dopisywane przez przedsionek ekosystemu przed utrwaleniem — rozdz. niżej), `SHA256SUMS`, podpis. Sumy `apps.*.json` i `extensions.json` zapisuje też `registry` w zamku na gałęzi `aktualizacja/*` (2.7.4), więc różnica rejestru jest widoczna w PR.
+7. Wynik: `rejestr/ekosystem/wersje/<wersja>/` z `components.lock.json`, `components.lock.json.bundle`, `registry/apps.preview.json`, `registry/apps.production.json`, `registry/extensions.json`, `caddy/test/`, `caddy/produkcja/`, `e2e-raport.json` i `obserwacja.json` (dopisywane przez przedsionek ekosystemu przed utrwaleniem — rozdz. niżej), `SHA256SUMS`, podpis. Sumy `apps.*.json` i `extensions.json` zapisuje też `registry` w zamku (2.7.4), więc różnica rejestru jest widoczna między wersjami zamka.
 
 Wersja ekosystemu przechodzi przyjęcie dwuetapowo: po złożeniu katalog `rejestr/ekosystem/wersje/<we>.tmp/` (zapis `nexus-potok`) dostaje zamek, rejestry i migawki Caddy; po przedsionku ekosystemu potok dopisuje `e2e-raport.json` i `obserwacja.json` i dopiero wtedy `danaco-nexus-rejestr-utrwal --ekosystem <we>` utwardza katalog i nadaje mu nazwę końcową. Promocja publiczna przyjmuje wyłącznie wersję utrwaloną (raporty podpisane razem z zamkiem). Przełączenie przedsionka ekosystemu używa `--zamek` z katalogu `<we>.tmp` — `uslugi przelacz` (część E) dopuszcza zamek z `rejestr/ekosystem/wersje/*.tmp/` wyłącznie dla `--srodowisko test`.
 
 Publikacja rejestrów aplikacji: `nexus-home` (`app_registry/loader.py`, `architektura-home.md`) i powłoka czytają je z kanału ekosystemu środowiska: produkcja — `/danaco/nexus/rejestr/ekosystem/kanaly/produkcja/registry/apps.production.json`, przedsionek ekosystemu — `/danaco/nexus/rejestr/ekosystem/kanaly/test/registry/apps.preview.json` (ścieżka w zmiennej środowiska usługi, którą ustawia rejestr składników; Caddy podaje plik jako zasób statyczny powłoki pod trasą `nexus-home` z rejestru składników); witryna (`architektura-witryna.md` rozdz. 6.2) czyta `apps.preview.json` z `/danaco/nexus/rejestr/ekosystem/kanaly/test/registry/` — ścieżka `architektura-witryna.md` obowiązuje bez zmian.
 
-#### 2.7.4 Aktualizacja zamka przez PR
+#### 2.7.4 Aktualizacja zamka
 
-Zdarzenie `platform.release.promoted` (wersja w kanale `wewnetrzna`; `architektura-nexus.md` zał. A.6: odbiorca `home` — potok otwiera PR zamka) uruchamia `nexus-wydania ekosystem aktualizuj <id> <wersja>`: gałąź `aktualizacja/<id>` w `nexus-home`, zmiana wpisu, przestawienie podmodułu `nexus-<id>/` na commit wersji (`git -C nexus-<id> checkout <commit>`, `git add apps/<id>` — jeden commit z wpisem zamka), `compatibility` przeliczone, PR (`gh pr create --base main --head aktualizacja/<id> --title "<id>: <wersja>" --body …`). Kolejna promocja tego samego składnika przed scaleniem aktualizuje ten sam PR. Kilka składników w krótkim czasie: osobne PR, scalane kolejno (każde scalenie = osobna budowa ekosystemu; brak zbiorczych zmian ukrywających winowajcę). Wyjątek z warunku `website-cennik-zgodny` (`architektura-witryna.md` rozdz. 6.2): promocja `billing` ze zmianą `catalog/cennik.json` uruchamia budowę `nexus-website` z `main`, a PR zamka obejmuje obie wersje (`billing` i `website`) — gałąź `aktualizacja/billing+website`. Scalenie: po zielonych kontrolach (`gh pr checks`) potok scala `gh pr merge --squash` — zgodnie z DW-05; inaczej czeka na przegląd właściciela.
+Zdarzenie `platform.release.promoted` (wersja aplikacji w kanale `wewnetrzna`; `architektura-nexus.md` zał. A.6) uruchamia `nexus-wydania ekosystem aktualizuj <id> <wersja>`: potok zmienia wpis aplikacji w zamku ekosystemu (`materialy/potok/wydania/ecosystem/`), przelicza `compatibility` i uruchamia budowę główną (2.7.3). Zamek nie ma gałęzi `aktualizacja/*` ani PR (`architektura-nexus.md` rozstrzygnięcia 28 i 29). Kilka aplikacji w krótkim czasie: osobne aktualizacje wykonywane kolejno (każda = osobna budowa ekosystemu; brak zbiorczych zmian ukrywających winowajcę). Warunek `website-cennik-zgodny` (`architektura-witryna.md` rozdz. 6.2) dotyczy dwóch części tej samej aplikacji: `billing` i `website` wchodzą do jednego wydania `nexus-home` (rozstrzygnięcie 29 pkt 1), więc zamek dostaje obie wersje w jednej zmianie.
 
 #### 2.7.5 Przedsionek ekosystemu i E2E przekrojowe
 
@@ -1644,10 +1612,10 @@ Zdarzenie `platform.release.promoted` (wersja w kanale `wewnetrzna`; `architektu
 | 2 | migracje `expand` wszystkich składników z `migrations_required` na bazach przedsionka ekosystemu (`nexus_<id>_test`, klaster 5434 — `architektura-nexus.md` zał. A.12): `sudo -n nexus-platform uslugi migruj <id> --srodowisko test --wersja <w> --faza expand`, w kolejności `start_order` | każda migracja kod 0; wpis `migracja` w `dziennik/operacje.jsonl` |
 | 3 | przełączenie składników ze zmianą (najpierw `platform`, gdy się zmienia): `sudo -n nexus-platform uslugi przelacz <id> --srodowisko test --wersja <w> --zamek /danaco/nexus/rejestr/ekosystem/wersje/<we>.tmp/components.lock.json`; potem `sudo -n nexus-platform caddy wdroz --z /danaco/nexus/rejestr/ekosystem/wersje/<we>.tmp/caddy/test/`; na końcu `rejestr/ekosystem/kanaly/test` → nowa wersja ekosystemu (rejestry aplikacji i rozszerzeń widoczne dla powłoki) | kod 0 każdego wywołania (`uslugi przelacz` kończy się `doctor --skladnik`); `readlink -f aplikacja/srodowiska/test/<id>/biezaca` = wersja z zamka |
 | 4 | test dymny każdego składnika: `smoke.ready` na porcie HTTP usługi (`uslugi port <id> --srodowisko test`), `smoke.public_probes` przez `test.danaco-nexus.pl` (albo `<id>.test.danaco-nexus.pl` w wariancie B r08), logowanie kontem testowym ekosystemu | 100% prób zielonych |
-| 5 | E2E przekrojowe (`nexus-home/e2e/`, Playwright, przeglądarka bez okna): rejestracja konta Free → panel startowy → przełącznik aplikacji otwiera każdą aplikację Free bez ponownego logowania; konto Free nie widzi punktów rozszerzeń Premium i dostaje 402 z API Premium; rejestr żądań przeglądarki konta Free przez 10 aplikacji ma 0 żądań do hostów i tras z `free-bez-ai.json` (`layer3`) i z `action.path` w `registry/extensions.json` (`architektura-nexus.md` rozdz. 4, `platnosci.U13`); przełącznik aplikacji pokazuje dokładnie wpisy `available` z `registry/apps.preview.json`; konto Premium otwiera Agenta Nexus; zmiana hasła unieważnia sesje we wszystkich aplikacjach (`identity.credentials.changed`); usunięcie konta usuwa dane we wszystkich aplikacjach (`identity.account.deleted` + potwierdzenia odbiorców); izolacja kont (uogólniony `dym-izolacji.py`); wylogowanie globalne | 0 niezaliczonych; liczba wykonanych = zebranych |
+| 5 | E2E przekrojowe (`repozytorium/testy-e2e/`, Playwright, przeglądarka bez okna): rejestracja konta Free → panel startowy → przełącznik aplikacji otwiera każdą aplikację Free bez ponownego logowania; konto Free nie widzi punktów rozszerzeń Premium i dostaje 402 z API Premium; rejestr żądań przeglądarki konta Free przez 10 aplikacji ma 0 żądań do hostów i tras z `free-bez-ai.json` (`layer3`) i z `action.path` w `registry/extensions.json` (`architektura-nexus.md` rozdz. 4, `platnosci.U13`); przełącznik aplikacji pokazuje dokładnie wpisy `available` z `registry/apps.preview.json`; konto Premium otwiera Agenta Nexus; zmiana hasła unieważnia sesje we wszystkich aplikacjach (`identity.credentials.changed`); usunięcie konta usuwa dane we wszystkich aplikacjach (`identity.account.deleted` + potwierdzenia odbiorców); izolacja kont (uogólniony `dym-izolacji.py`); wylogowanie globalne | 0 niezaliczonych; liczba wykonanych = zebranych |
 | 6 | testy kontraktowe 2.7.2 (Schemathesis, oczekiwania, zdarzenia) | jak w tabeli 2.7.2 |
 | 7 | dostępność i Lighthouse na ścieżkach panelu Nexus Home i witryny (progi z kontroli 21–22) | progi spełnione |
-| 8 | obserwacja 30 min: co 60 s `smoke.ready` wszystkich składników na portach HTTP środowiska `test` i `nexus-doctor --srodowisko test` (kontrola `platforma` „gotowość składników”), odsetek 5xx z dziennika bramy dla `test.danaco-nexus.pl`, liczba wpisów błędów w dziennikach usług przedsionka ekosystemu (źródło dzienników — r12; do tego czasu `journalctl -u 'danaco-nexus-*-test.service' -p err` — przyrostek `-test` = przedsionek ekosystemu wg `architektura-nexus.md` rozdz. 8.2 i zał. A.12; wzorzec nie obejmuje jednostek `…-przedsionek.service`) | `health_failures == 0`, `error_rate < 0.01`, przyrost wpisów `err` ≤ próg z `nexus-home/obserwacja.toml` (domyślnie 0) |
+| 8 | obserwacja 30 min: co 60 s `smoke.ready` wszystkich składników na portach HTTP środowiska `test` i `nexus-doctor --srodowisko test` (kontrola `platforma` „gotowość składników”), odsetek 5xx z dziennika bramy dla `test.danaco-nexus.pl`, liczba wpisów błędów w dziennikach usług przedsionka ekosystemu (źródło dzienników — r12; do tego czasu `journalctl -u 'danaco-nexus-*-test.service' -p err` — przyrostek `-test` = przedsionek ekosystemu wg `architektura-nexus.md` rozdz. 8.2 i zał. A.12; wzorzec nie obejmuje jednostek `…-przedsionek.service`) | `health_failures == 0`, `error_rate < 0.01`, przyrost wpisów `err` ≤ próg z `obserwacja.toml` wersji ekosystemu (`architektura-nexus.md` rozstrzygnięcie 26 pkt 5; domyślnie 0) |
 | 9 | wyniki E2E, kontraktów i obserwacji zapisane w `e2e-raport.json` i `obserwacja.json` wersji ekosystemu, utrwalenie wersji ekosystemu (`danaco-nexus-rejestr-utrwal --ekosystem <we>`); zdarzenie `platform.ecosystem.staged` (`ecosystem_version`, `changed_components`, `e2e` {`collected`, `passed`}, `contracts` — `architektura-nexus.md` zał. A.6) | wersja utrwalona; `cosign verify-blob` zamka → 0 |
 
 Porażka kroku 3–8: przedsionek ekosystemu nie cofa się sam (jak przedsionek repozytorium — do obejrzenia); zdarzenie `platform.ecosystem.staged` z wynikami (`e2e.passed < e2e.collected` albo `contracts` z błędami) i wpis `odmowa`; wersja ekosystemu zostaje nieutrwalona (`<we>.tmp`, sprzątanie po 7 dniach). Kolejna zielona budowa główna nadpisuje stan przedsionka ekosystemu.
@@ -1660,7 +1628,7 @@ Porażka kroku 3–8: przedsionek ekosystemu nie cofa się sam (jak przedsionek 
 |---|---|
 | wersja ekosystemu stoi w przedsionku ekosystemu | `readlink -f /danaco/nexus/rejestr/ekosystem/kanaly/test` = `/danaco/nexus/rejestr/ekosystem/wersje/<wersja>` (wersja utrwalona, bez `.tmp`) |
 | E2E, kontrakty, dym z logowaniem, obserwacja ≥ 30 min zielone | `e2e-raport.json`, `obserwacja.json` w wersji ekosystemu (podpisane razem z wersją); zdarzenie `platform.ecosystem.staged` z `e2e.passed == e2e.collected` |
-| commit `nexus-home` ze scalonego PR, CI zielone | `gh api repos/DanacoGroup/nexus-home/commits/<sha>/pulls`, `…/check-runs` |
+| każda aplikacja zamka z commita `main` repozytorium wewnętrznego i z zieloną bramką | manifest wersji: `source.ref == "refs/heads/main"`, `source.pull_request == null`, `gate.tests.full_run == true` (sprawdzone przy przyjęciu, powtórzone przed przełączeniem) |
 | podpisy wszystkich składników i ekosystemu | `cosign verify-blob` |
 | język witryny `sprawdzony` | raport bramki `nexus-website` (wzorzec `WYDANIE-JEZYK`, `README.md` w. 163–179) |
 | cennik witryny zgodny z przypiętym `billing` (`website-cennik-zgodny`, `architektura-witryna.md` rozdz. 6.2) | `inputs.cennik.sha256` manifestu `website` = suma `pliki/catalog/cennik.json` wersji `billing` z tego samego zamka (sprawdzane już w 2.7.3 krok 1, powtórzone przed przełączeniem) |
@@ -1669,18 +1637,18 @@ Porażka kroku 3–8: przedsionek ekosystemu nie cofa się sam (jak przedsionek 
 
 Akceptację zapisuje operator po decyzji właściciela w rozmowie: `nexus-wydania akceptacja website <wersja> --cytat "<decyzja właściciela>"` (konto `admin`; polecenie i pola wg `architektura-witryna.md` rozdz. 11: `skladnik`, `wersja`, `sha256_mapy_pokrycia`, `sha256_zestawienia`, `data`, `zapisal`, `decyzja_wlasciciela`; sumy liczy z plików wersji witryny w rejestrze, nie z pliku wskazanego ręcznie; odmawia, gdy wersja nie istnieje). Plik jest niezmienny (root, 0444); ponowna akceptacja tej samej wersji = nowy plik z przyrostkiem `-2`. Zapis akceptacji to wpis `akceptacja` w `operacje.jsonl` — nie zdarzenie na szynie (katalog `architektura-nexus.md` zał. A.6 nie ma typu akceptacji).
 
-Kolejność: blokada `/danaco/nexus/potok/robocze/blokady/produkcja.blokada` na cały przebieg → migracje `expand` na bazach produkcji (`uslugi migruj … --srodowisko produkcja`) → przełączenie składników ze zmianą w kolejności `start_order` (każdy: `sudo -n nexus-platform uslugi przelacz <id> --srodowisko produkcja --wersja <w> --zamek /danaco/nexus/rejestr/ekosystem/wersje/<we>/components.lock.json` + `uslugi/renderuj.py --sprawdz` po stronie `platforma` + test dymny składnika) → `sudo -n nexus-platform caddy wdroz --z /danaco/nexus/rejestr/ekosystem/wersje/<we>/caddy/produkcja/` → test dymny całości z logowaniem kontem testowym produkcji (obowiązkowe) → `rejestr/ekosystem/kanaly/produkcja` → nowa wersja ekosystemu, poprzednia do `produkcja-poprzednie/1` → zdarzenie `platform.ecosystem.promoted` (`ecosystem_version`, `previous`, `changed_components`, `migrations_applied`) → tag `ekosystem-<wersja>` w `nexus-home`. Porażka dowolnego kroku po pierwszym przełączeniu → cofnięcie całości (2.7.7) pod tą samą blokadą (dziedziczony deskryptor — wzorzec łatki audytu w. 5101), powiadomienie e-mail (wzorzec `wypchnij.sh`: sendmail → alias `root`), kod 1.
+Kolejność: blokada `/danaco/nexus/potok/robocze/blokady/produkcja.blokada` na cały przebieg → migracje `expand` na bazach produkcji (`uslugi migruj … --srodowisko produkcja`) → przełączenie składników ze zmianą w kolejności `start_order` (każdy: `sudo -n nexus-platform uslugi przelacz <id> --srodowisko produkcja --wersja <w> --zamek /danaco/nexus/rejestr/ekosystem/wersje/<we>/components.lock.json` + `uslugi/renderuj.py --sprawdz` po stronie `platforma` + test dymny składnika) → `sudo -n nexus-platform caddy wdroz --z /danaco/nexus/rejestr/ekosystem/wersje/<we>/caddy/produkcja/` → test dymny całości z logowaniem kontem testowym produkcji (obowiązkowe) → `rejestr/ekosystem/kanaly/produkcja` → nowa wersja ekosystemu, poprzednia do `produkcja-poprzednie/1` → zdarzenie `platform.ecosystem.promoted` (`ecosystem_version`, `previous`, `changed_components`, `migrations_applied`). Porażka dowolnego kroku po pierwszym przełączeniu → cofnięcie całości (2.7.7) pod tą samą blokadą (dziedziczony deskryptor — wzorzec łatki audytu w. 5101), powiadomienie e-mail (wzorzec `wypchnij.sh`: sendmail → alias `root`), kod 1.
 
 #### 2.7.7 Cofnięcie
 
 | Rodzaj | Polecenie | Mechanizm | Ograniczenia | Zdarzenie i skutki |
 |---|---|---|---|---|
-| Całość ekosystemu | `nexus-wydania ekosystem cofnij [N]` (także automatycznie przy porażce promocji) | zamek z `rejestr/ekosystem/kanaly/produkcja-poprzednie/N`; `uslugi przelacz … --srodowisko produkcja --zamek <zamek docelowy>` w odwrotnej kolejności `start_order` tylko dla składników, które się różnią; Caddy przez `caddy wdroz --z rejestr/ekosystem/wersje/<docelowa>/caddy/produkcja/`; na końcu `rejestr/ekosystem/kanaly/produkcja` → wersja docelowa (rejestry aplikacji i rozszerzeń wracają razem z zamkiem) | wersja docelowa każdego składnika ≥ jego `rollback_floor` w bieżącej wersji (inaczej odmowa z listą składników) | **`platform.ecosystem.rolled_back`** (`from`, `to` — wersje ekosystemu, `reason` ∈ {`smoke_test_failed`, `observation_failed`, `operator`}, `initiator` — `pipeline` albo konto operatora); wpis `cofniecie`; potok otwiera PR w `nexus-home` przywracający zamek do stanu produkcji (`main` = prawda o produkcji) w ciągu 1 h |
-| Jeden składnik | `nexus-wydania ekosystem cofnij --skladnik <id> [--do <wersja>]` (domyślnie wersja z poprzedniej wersji ekosystemu) | zamek = bieżący z jedną zmianą; `ekosystem sprawdz` (kontrakty i pakiety) musi przejść; nowa wersja ekosystemu złożona jak 2.7.3 (bez nowego commita — zamek zapisany w wersji, PR po fakcie) i utrwalona; `uslugi przelacz <id> --srodowisko produkcja` + dym; kanał `produkcja` → nowa wersja ekosystemu | `rollback_floor`; zgodność kontraktów z pozostałymi; pakiety `same_major` | **`platform.component.rolled_back`** (`component`, `from`, `to` — wersje składnika, `ecosystem_version` — nowa wersja ekosystemu z cofniętym składnikiem, `reason`); wpis `cofniecie`; PR jak wyżej |
+| Całość ekosystemu | `nexus-wydania ekosystem cofnij [N]` (także automatycznie przy porażce promocji) | zamek z `rejestr/ekosystem/kanaly/produkcja-poprzednie/N`; `uslugi przelacz … --srodowisko produkcja --zamek <zamek docelowy>` w odwrotnej kolejności `start_order` tylko dla składników, które się różnią; Caddy przez `caddy wdroz --z rejestr/ekosystem/wersje/<docelowa>/caddy/produkcja/`; na końcu `rejestr/ekosystem/kanaly/produkcja` → wersja docelowa (rejestry aplikacji i rozszerzeń wracają razem z zamkiem) | wersja docelowa każdego składnika ≥ jego `rollback_floor` w bieżącej wersji (inaczej odmowa z listą składników) | **`platform.ecosystem.rolled_back`** (`from`, `to` — wersje ekosystemu, `reason` ∈ {`smoke_test_failed`, `observation_failed`, `operator`}, `initiator` — `pipeline` albo konto operatora); wpis `cofniecie`; potok przywraca zamek ekosystemu (`materialy/potok/wydania/ecosystem/`) do stanu produkcji |
+| Jeden składnik | `nexus-wydania ekosystem cofnij --skladnik <id> [--do <wersja>]` (domyślnie wersja z poprzedniej wersji ekosystemu) | zamek = bieżący z jedną zmianą; `ekosystem sprawdz` (kontrakty i pakiety) musi przejść; nowa wersja ekosystemu złożona jak 2.7.3 (zamek zapisany w wersji ekosystemu) i utrwalona; `uslugi przelacz <id> --srodowisko produkcja` + dym; kanał `produkcja` → nowa wersja ekosystemu | `rollback_floor`; zgodność kontraktów z pozostałymi; pakiety `same_major` | **`platform.component.rolled_back`** (`component`, `from`, `to` — wersje składnika, `ecosystem_version` — nowa wersja ekosystemu z cofniętym składnikiem, `reason`); wpis `cofniecie`; zamek jak wyżej |
 | Przedsionek repozytorium | `nexus-wydania przedsionek <id> <wersja>` | `kanaly/przedsionek` na wersję wskazaną + `uslugi przelacz <id> --srodowisko przedsionek` | — | brak zdarzenia na szynie (katalog `architektura-nexus.md` zał. A.6 go nie przewiduje); `platform.release.staged` dla wersji wskazanej po teście dymnym; wpis `cofniecie` |
-| Kanał `wewnetrzna` | `nexus-wydania wewnetrzna cofnij <id> [N]` | `kanaly/wewnetrzna` ← `wewnetrzna-poprzednie/N`; pakiety: `latest` w Verdaccio → wersja pakietu z wersji docelowej, `npm deprecate` wersji wycofanej, `data-yanked` w indeksie PEP 503, wiersz `withdrawn: true` w `wydane.jsonl` (pliki zostają) | nie zmienia produkcji publicznej | wpis `cofniecie`; zdarzenie `platform.component.rolled_back` z `ecosystem_version: null` (cofnięcie kanału `wewnetrzna`; odbiorca `one` cofa kanał `beta` klientów; DW-21); PR do `nexus-home` tylko gdy zamek wskazuje wycofaną wersję |
+| Kanał `wewnetrzna` | `nexus-wydania wewnetrzna cofnij <id> [N]` | `kanaly/wewnetrzna` ← `wewnetrzna-poprzednie/N`; pakiety: `latest` w Verdaccio → wersja pakietu z wersji docelowej, `npm deprecate` wersji wycofanej, `data-yanked` w indeksie PEP 503, wiersz `withdrawn: true` w `wydane.jsonl` (pliki zostają) | nie zmienia produkcji publicznej | wpis `cofniecie`; zdarzenie `platform.component.rolled_back` z `ecosystem_version: null` (cofnięcie kanału `wewnetrzna`; odbiorca `one` cofa kanał `beta` klientów; DW-21); aktualizacja zamka tylko gdy wskazuje wycofaną wersję |
 
-Cofnięcie nie jest wydaniem: wraca do stanu już wydanego z `main`, więc nie wymaga PR przed wykonaniem; PR przywracający zgodność `main` z produkcją powstaje automatycznie po wykonaniu. Bazy, dane i konfiguracja nie są cofane (jak dziś — `README.md` w. 547–552).
+Cofnięcie nie jest wydaniem: wraca do stanu już wydanego z `main`, więc nie wymaga nowej bramki przed wykonaniem; zamek ekosystemu wraca do stanu produkcji automatycznie po wykonaniu. Bazy, dane i konfiguracja nie są cofane (jak dziś — `README.md` w. 547–552).
 
 #### 2.7.8 Migracje baz: expand/contract
 
@@ -1699,41 +1667,38 @@ Decyzja o stosie klientów należy do r09 (`solutions/09-r09.md`). Potok daje mi
 | Element | Ustalenie potoku |
 |---|---|
 | Rodzaj artefaktu | `client` z polem `client_version` (2.6.1) i plikami pakietów w `pliki/pobieranie/` + `MANIFEST.json` (wzorzec `klienci.sh`: nazwa, rozmiar, sha256, `pominiete` z powodem) |
-| Podpis pakietów | podpis platformy (Authenticode D23, klucz Android D24, podpis rozszerzenia D22) w zadaniu `wydanie.yml` na runnerze `nexus-wydania`; bez podpisu — klient pominięty z powodem, niepodpisany pakiet nie trafia do rejestru (wzorzec `README.md` w. 349–353) |
+| Podpis pakietów | podpis platformy (Authenticode D23, klucz Android D24, podpis rozszerzenia D22) w potoku wydań na serwerze (konto `nexus-wydania`); bez podpisu — klient pominięty z powodem, niepodpisany pakiet nie trafia do rejestru (wzorzec `README.md` w. 349–353) |
 | Kanały aktualizacji | serwer Omaha Nexus One (`nexus-infra/update-server`, kanały `stable`, `beta`, `dev`, rollout 0–100%, rollback — `catalog.go` w. 56, `publish.go`) jako wzór dla wszystkich klientów aktualizowanych przez Nexus |
 | Odwzorowanie etapów na kanały | przedsionek repozytorium → `dev` (po `platform.release.staged` z zielonym dymem); produkcja wewnętrzna → `beta` (po `platform.release.promoted`; `architektura-nexus.md` zał. A.6: odbiorca `one`); produkcja publiczna → `stable` (po `platform.ecosystem.promoted`, gdy składnik klienta jest w `changed_components`) z rolloutem 10% → 50% (po 24 h) → 100% (po kolejnych 24 h) przez `update-server catalog rollout --catalog <plik> --app <appId> --channel stable --version <wersja> …` |
 | Cofnięcie klienta | `rollback_allowed` Omahy + `targetversionprefix`; cofnięcie ekosystemu nie cofa klientów zainstalowanych — zamek przechowuje `clients.<id>.min_api_contract`, a usługi zachowują zgodność z najstarszym klientem w kanale `stable` (kontrola: `requires` klienta spełnione przez `provides` usług docelowych) |
 | `/pobierz` | serwowanie paczek z wersji (wzorzec `NEXUS_POBIERANIE_Z_WYDANIA`, `README.md` w. 368–376) |
 | Sklepy (Google Play, App Store, Microsoft Store) | poza potokiem do decyzji r09; potok udostępnia podpisany pakiet w rejestrze |
 
-### 2.9 Sekrety w CI i środowiskach, uprawnienia runnera
+### 2.9 Sekrety potoku i środowisk, uprawnienia kont potoku
 
 | Sekret | Gdzie | Kto czyta | Zasada |
 |---|---|---|---|
-| Sekrety środowisk (bazy, Stripe, OIDC, SMTP, Valkey, Qdrant) | `aplikacja/srodowiska/<s>/<id>/sekrety/` (0700 root, pliki 0600, `LoadCredential` — rozdz. 5.5) | usługi środowiska | nigdy w artefakcie (w repozytorium tylko `*.env.example`), nigdy w CI; konto `nexus-potok` nie ma do nich dostępu |
-| Klucz prywatny podpisu rejestru | `/danaco/nexus/potok/sekrety/rejestr.key` (0600, `nexus-potok`; rozdz. 5.5, 5.8) | `nexus-wydania przyjmij` | nigdy dostępny dla runnerów (`InaccessiblePaths=/danaco/nexus/potok`); rotacja co 12 miesięcy z okresem dwóch kluczy publicznych w `rejestr/klucze/` |
-| Token GitHub potoku (do odczytu) | `/danaco/nexus/potok/sekrety/github-odczyt.token` (0600) | przyjęcie, promocja (sprawdzenie PR i CI) | fine-grained, repozytoria `DanacoGroup/nexus-*`: `actions:read`, `checks:read`, `pull_requests:read`, `contents:read`; ważność 90 dni |
-| Token GitHub potoku (do zapisu) | `/danaco/nexus/potok/sekrety/github-zapis.token` (0600) | tagi `wydanie-*`, `ekosystem-*`, PR i scalenie w `nexus-home` | fine-grained: `contents:write` na wszystkie repozytoria (tagi), `pull_requests:write` tylko `nexus-home`; ważność 90 dni |
-| Token rejestracji runnera | token do pobierania tokenów rejestracyjnych w `/danaco/nexus/runnery/sekrety/` (0600 root); token rejestracyjny jednorazowy, ważny 1 h, tylko w `$RUNTIME_DIRECTORY` jednostki (rozdz. 5.8) | `danaco-nexus-runner-zarejestruj` | przy organizacji — token aplikacji GitHub do rejestracji jednorazowych runnerów (NIEZNANE — do decyzji właściciela razem z DW-02) |
+| Sekrety środowisk (bazy, Stripe, OIDC, SMTP, Valkey, Qdrant) | `aplikacja/srodowiska/<s>/<id>/sekrety/` (0700 root, pliki 0600, `LoadCredential` — rozdz. 5.5) | usługi środowiska | nigdy w artefakcie (w repozytorium tylko `*.env.example`), nigdy w bramce; konto `nexus-potok` nie ma do nich dostępu |
+| Klucz prywatny podpisu rejestru | `/danaco/nexus/potok/sekrety/rejestr.key` (0600, `nexus-potok`; rozdz. 5.5, 5.8) | `nexus-wydania przyjmij` | nigdy dostępny dla bramki (`InaccessiblePaths=/danaco/nexus/potok`); rotacja co 12 miesięcy z okresem dwóch kluczy publicznych w `rejestr/klucze/` |
+| Poświadczenie GitHub (zapis) | `gh auth` konta wykonującego scalenie kroku | `repozytorium/wydania/budowa/wyslij-element.sh` (wypchnięcie `main` `DanacoGroup/danaco-nexus-2.0`) | nigdy w bramce ani w artefakcie |
 | Konta testowe dymu i E2E | pliki `dym-konto-*.env` środowiska (0600), jedyne pliki środowisk czytelne dla `nexus-potok` (rozdz. 5.8) | test dymny, E2E | hasło nie trafia do argumentów procesów ani dzienników (wzorzec `dym.sh` w. 14) |
-| Klucze podpisu klientów (Authenticode, Android) | `/danaco/nexus/runnery/wydania-sekrety/` (0700 `nexus-wydania`, pliki 0600; niedostępne dla `nexus-ci` — rozdz. 5.8) | zadanie podpisu klienta | tylko w przepływie `push` na `main`; nie w PR |
-| Odczyt rejestru pakietów | brak sekretu: Verdaccio `127.0.0.1:4873` i indeks `127.0.0.1:4874` słuchają tylko na pętli zwrotnej, odczyt bez poświadczeń (`architektura-nexus.md` zał. A.11) | `pnpm`, `npm`, `uv` w zadaniach | dostęp spoza serwera wyłącznie tunelem SSH |
-| Publikacja w rejestrze pakietów | poświadczenie użytkownika Verdaccio `nexus-wydania` w `/danaco/nexus/potok/sekrety/verdaccio.npmrc` (0600, `nexus-potok`); indeks PEP 503 — zapis plików przez `nexus-potok` | `nexus-wydania przyjmij`, `promuj`, `wewnetrzna cofnij` | runner nie ma poświadczenia publikacji i nie może opublikować pakietu |
-| `GITHUB_TOKEN` przepływów | GitHub | zadania | `permissions: contents: read` domyślnie; żaden przepływ nie ma `write` poza `release-please` (wygaszany w Nexus Mail) |
-| Sekrety w repozytoriach GitHub (`secrets.*`) | — | — | **brak**; przepływy nie korzystają z sekretów GitHuba (wszystko po stronie serwera) |
+| Klucze podpisu klientów (Authenticode, Android) | `/danaco/nexus/runnery/wydania-sekrety/` (0700 `nexus-wydania`, pliki 0600; niedostępne dla `nexus-ci` — rozdz. 5.8) | podpis klienta w potoku wydań | tylko przy budowie artefaktu z `main`; nigdy w bramce gałęzi kroku |
+| Odczyt rejestru pakietów | brak sekretu: Verdaccio `127.0.0.1:4873` i indeks `127.0.0.1:4874` słuchają tylko na pętli zwrotnej, odczyt bez poświadczeń (`architektura-nexus.md` zał. A.11) | `pnpm`, `npm`, `uv` w bramce i budowie | dostęp spoza serwera wyłącznie tunelem SSH |
+| Publikacja w rejestrze pakietów | poświadczenie użytkownika Verdaccio `nexus-wydania` w `/danaco/nexus/potok/sekrety/verdaccio.npmrc` (0600, `nexus-potok`); indeks PEP 503 — zapis plików przez `nexus-potok` | `nexus-wydania przyjmij`, `promuj`, `wewnetrzna cofnij` | bramka nie ma poświadczenia publikacji i nie może opublikować pakietu |
+| Sekrety GitHuba | — | — | **brak**; GitHub służy wyłącznie jako zdalne repozytorium, bez przepływów i sekretów `secrets.*` (wszystko po stronie serwera) |
 
-Uprawnienia runnera (wymagania do `platforma`, który projektuje konta i jednostki):
+Uprawnienia kont bramki i budowy (wymagania do `platforma`, który projektuje konta i jednostki):
 
 | Uprawnienie | `nexus-ci` | `nexus-wydania` |
 |---|---|---|
 | `sudo` | nie | nie |
 | odczyt `/danaco/programy` | tak | tak |
-| dostęp do `/danaco/nexus/aplikacja/srodowiska` (środowiska, konfiguracja, sekrety, dane), `/danaco/nexus/potok`, `/danaco/nexus/runnery/sekrety` (`InaccessiblePaths` — rozdz. 5.8) | nie | nie |
+| dostęp do `/danaco/nexus/aplikacja/srodowiska` (środowiska, konfiguracja, sekrety, dane), `/danaco/nexus/potok` (`InaccessiblePaths` — rozdz. 5.8) | nie | nie |
 | zapis `/danaco/nexus/rejestr/przyjecia/{robocze,gotowe}/` (grupa `nexus-przyjecia`) | nie | tak |
 | odczyt wersji składników `/danaco/nexus/rejestr/skladniki/*/wersje/` (grupa `nexus-rejestr-odczyt`; testy N−1 i porównanie OpenAPI na wersji wskazanej przez `kanaly/wewnetrzna`) | tak | tak |
-| odczyt rejestru pakietów `http://127.0.0.1:4873/` i `http://127.0.0.1:4874/simple/` (porty poza zakresami blokowanymi przez `nftables` runnerów) | tak | tak |
+| odczyt rejestru pakietów `http://127.0.0.1:4873/` i `http://127.0.0.1:4874/simple/` (porty poza zakresami blokowanymi przez reguły `nftables` z rozdz. 5.8) | tak | tak |
 | PostgreSQL | klaster testowy CI `danaco-nexus-postgres-ci` (port 5435, rola `nexus_ci` z `CREATEDB`; osobna baza na proces xdist) | jak `nexus-ci` |
-| sieć | wychodząca HTTPS do rejestrów pakietów i GitHuba; na pętli zwrotnej odrzucone porty usług i baz (`nftables`: 5433, 5434, 6335–6346, 8000–8999, 9180, 9200–13999 — rozdz. 5.8) | jak `nexus-ci` |
+| sieć | wychodząca HTTPS do rejestrów pakietów; na pętli zwrotnej odrzucone porty usług i baz (`nftables`: 5433, 5434, 6335–6346, 8000–8999, 9180, 9200–13999 — rozdz. 5.8) | jak `nexus-ci` |
 | limity | pamięć i CPU na zadanie (wartości `platforma`), czas zadania 45 min (Chromium: osobno) | jak `nexus-ci` |
 | katalog roboczy | jednorazowy na zadanie, usuwany po zadaniu | jak `nexus-ci` |
 
@@ -1741,30 +1706,30 @@ Uprawnienia konta potoku `nexus-potok` (wykonuje przyjęcie, przedsionki, promoc
 
 ### 2.10 Interfejsy
 
-#### 2.10.1 Polecenia (`nexus-wydania`, pakiet `nexus_wydania` w `nexus-platform/potok`)
+#### 2.10.1 Polecenia (`nexus-wydania`, pakiet `nexus_wydania` w `repozytorium/wydania/pipeline`)
 
 | Polecenie | Wejście | Wyjście / kod |
 |---|---|---|
 | `bramka [--profil …] [--lokalnie]` | katalog repozytorium | `bramka-raport.json`; 0 zielona, 1 czerwona |
 | `bramka free-bez-ai` | blokady i konfiguracja repozytorium, `free-bez-ai.json` z wersji `wewnetrzna` składnika `platform` | lista trafień; 0/1 |
-| `pakiet sprawdz-wersje` / `pakiet indeksuj` / `pakiet proba <id>` / `pakiet aktualizuj <nazwa> <wersja>` | pakiety z `[[packages]]`, Verdaccio `127.0.0.1:4873`, indeks `127.0.0.1:4874`, `wydane.jsonl` | kontrola 29 / indeks PEP 503 (`index.html` z `#sha256=`, `data-yanked`) / próba instalacji i konsumentów / PR w repozytoriach konsumentów |
+| `pakiet sprawdz-wersje` / `pakiet indeksuj` / `pakiet proba <id>` / `pakiet aktualizuj <nazwa> <wersja>` | pakiety z `[[packages]]`, Verdaccio `127.0.0.1:4873`, indeks `127.0.0.1:4874`, `wydane.jsonl` | kontrola 29 / indeks PEP 503 (`index.html` z `#sha256=`, `data-yanked`) / próba instalacji i konsumentów / gałąź `aktualizacja/<nazwa>` w repozytoriach konsumentów |
 | `ekosystem rejestr aplikacje\|rozszerzenia` | zamek, wersje składników, schematy `nexus-platform/contracts/` | `registry/apps.{preview,production}.json`, `registry/extensions.json`; 0/1 |
 | `akceptacja website <wersja> --cytat <tekst>` (`architektura-witryna.md` rozdz. 11) | wersja witryny, decyzja właściciela | `rejestr/skladniki/website/akceptacje/<wersja>.json`; wpis `akceptacja` w `operacje.jsonl`; 1 gdy wersja nie istnieje |
 | `artefakt zbuduj` | repozytorium po bramce | `artefakt.tar.zst`, `manifest.json`, `sbom.cdx.json` |
 | `przyjmij --wszystkie` / `przyjmij <katalog>` | `rejestr/przyjecia/gotowe/` | wersja w `rejestr/skladniki/<id>/wersje/<wersja>/`; `platform.release.accepted`; 1 odmowa z powodem (`platform.release.rejected`) |
 | `przedsionek <id> [<wersja>]` | wersja | `kanaly/przedsionek` + `uslugi przelacz --srodowisko przedsionek`; `platform.release.staged` |
-| `promuj <id> [--teraz]` | przedsionek repozytorium | `kanaly/wewnetrzna`, `latest` pakietów, `wydane.jsonl`; `platform.release.promoted`; PR do `nexus-home` |
+| `promuj <id> [--teraz]` | przedsionek repozytorium | `kanaly/wewnetrzna`, `latest` pakietów, `wydane.jsonl`; `platform.release.promoted`; aktualizacja zamka ekosystemu |
 | `wewnetrzna cofnij <id> [N \| --do <wersja>]` | rejestr | `kanaly/wewnetrzna` ← `wewnetrzna-poprzednie/N` albo dowolna przechowywana wersja (`architektura-nexus.md` rozdz. 15.6), nie starsza niż `rollback_floor`; wycofanie pakietów; wpis `cofniecie` (zdarzenie — 2.10.2) |
 | `ekosystem sprawdz [<zamek>]` | `components.lock.json` | `unsatisfied`, `package_mismatches`; 0/1 |
-| `ekosystem aktualizuj <id> <wersja>` | zdarzenie `platform.release.promoted` | PR w `nexus-home` |
-| `ekosystem zloz` | `nexus-home` na `main` | `rejestr/ekosystem/wersje/<we>.tmp/` |
+| `ekosystem aktualizuj <id> <wersja>` | zdarzenie `platform.release.promoted` | wpis aplikacji w zamku ekosystemu (`materialy/potok/wydania/ecosystem/`) |
+| `ekosystem zloz` | zamek ekosystemu | `rejestr/ekosystem/wersje/<we>.tmp/` |
 | `ekosystem test <we>` | wersja ekosystemu | `rejestr/ekosystem/kanaly/test`; `platform.ecosystem.staged` |
 | `ekosystem promuj` | `kanaly/przedsionek` ekosystemu | `rejestr/ekosystem/kanaly/produkcja`; `platform.ecosystem.promoted` |
 | `ekosystem cofnij [N]` / `ekosystem cofnij --skladnik <id> [--do <wersja>]` | rejestr | `kanaly/produkcja`; `platform.ecosystem.rolled_back` / `platform.component.rolled_back` |
 | `migruj <id> --srodowisko <s> --faza expand\|data\|contract` | wersja | wywołanie `nexus-platform uslugi migruj`; wpis `migracja` |
 | `wersje [--json]` | rejestr | co gdzie stoi: kanały składników i ekosystemu, dowiązania środowisk (następca `wersje.sh`) |
 | `sprzataj [--wykonaj]` | rejestr | lista / usunięcie przez kosz (`sudo -n /usr/local/sbin/danaco-nexus-rejestr-usun`) |
-| `repozytorium zaloz <id>` / `sprawdz` / `aktualizuj-szablon` | szablon | repozytorium / dryf / PR w 25 repozytoriach |
+| `repozytorium zaloz <id>` / `sprawdz` / `aktualizuj-szablon` | szablon | repozytorium lokalne / dryf / aktualizacja szablonu w repozytoriach wewnętrznych aplikacji |
 
 #### 2.10.2 Zdarzenia (katalog `architektura-nexus.md` zał. A.6; koperta zał. A.5; transport r04; do czasu szyny — skrzynka `rejestr/dziennik/zdarzenia.jsonl`)
 
@@ -1775,7 +1740,7 @@ Potok publikuje zdarzenia `platform.*` **wyłącznie z katalogu `architektura-ne
 | `platform.release.accepted` | wersja przyjęta do rejestru (2.6.3 krok 7) | `component`, `version`, `commit`, `pull_request`, `artifact_sha256` | `przyjmij` | `platforma` (panel), r12 |
 | `platform.release.rejected` | przesyłka odrzucona przy przyjęciu | `component`, `run_id`, `reason` | `przyjmij` | `platforma`, r12 |
 | `platform.release.staged` | wersja w przedsionku repozytorium, test dymny wykonany (także nieudany) | `component`, `version`, `smoke` {`health`, `login`, `probes`} z wartościami `ok`/`failed` (dla składnika wyłącznie `package`: `health` i `login` = `null`, `probes` = wyniki próby instalacji i konsumentów), `url` | `przedsionek` | `platforma` |
-| `platform.release.promoted` | wersja w kanale `wewnetrzna` | `component`, `version`, `previous`, `observation_minutes` | `promuj` | `home` (PR zamka), `platforma`, `one` (kanał `beta`), r12 |
+| `platform.release.promoted` | wersja w kanale `wewnetrzna` | `component`, `version`, `previous`, `observation_minutes` | `promuj` | potok (aktualizacja zamka), `platforma`, `one` (kanał `beta`), r12 |
 | `platform.ecosystem.staged` | wersja ekosystemu w przedsionku ekosystemu, E2E i kontrakty wykonane | `ecosystem_version`, `changed_components`, `e2e` {`collected`, `passed`}, `contracts` | `ekosystem test` | `platforma`, `witryna`, `one`, r12 |
 | `platform.ecosystem.promoted` | wersja ekosystemu w produkcji publicznej | `ecosystem_version`, `previous`, `changed_components`, `migrations_applied` | `ekosystem promuj` | `platforma`, `witryna` (operacje SEO), `one` (kanał `stable` z rolloutem), r12 |
 | `platform.ecosystem.rolled_back` | cofnięcie całości produkcji publicznej | `from`, `to`, `reason`, `initiator` | `ekosystem cofnij [N]`, cofnięcie automatyczne w `ekosystem promuj` | `platforma`, `home`, r12 |
@@ -1835,7 +1800,7 @@ Potok przechowuje stan w plikach rejestru (źródło prawdy) — bez bazy. Klucz
 
 | Obiekt | Plik | Klucz | Pola kluczowe |
 |---|---|---|---|
-| Repozytorium | `nexus-platform/rejestr-repozytoriow.toml` | `id` | `repository`, `component`, `layer`, `kinds`, `runner_group` |
+| Wpis bramki i wydania | `repozytorium/wydania/config/repositories.toml` | `id` | `repository` (element aplikacji), `layer`, `kinds`, `profiles`, `runner_group` |
 | Wersja składnika | `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>/manifest.json` (obok `pliki/`) | (`component`, `version`) | 2.6.2 |
 | Wersja w środowisku | dowiązanie `/danaco/nexus/aplikacja/srodowiska/<srodowisko>/<id>/biezaca` (bez list poprzednich — historia w kanałach) | (`srodowisko`, `component`) | cel dowiązania; zapis wyłącznie `uslugi przelacz` (`platforma`) |
 | Kanały składnika | dowiązania `rejestr/skladniki/<id>/kanaly/{przedsionek,wewnetrzna}`, `kanaly/{przedsionek,wewnetrzna}-poprzednie/1…5`, blokada `potok/robocze/blokady/przedsionek/<id>.blokada` | (`component`, `kanal`) | cel dowiązania |
@@ -1854,7 +1819,7 @@ Retencja (model Vercel, `architektura-nexus.md` rozdz. 15.6): zostaje każda wer
 | Od | Co | Kierunek |
 |---|---|---|
 | `platforma` (platforma eksploatacyjna) | środowiska uruchomieniowe (przedsionek repozytorium, przedsionek ekosystemu, produkcja), jednostki, konta (`nexus-ci`, `nexus-wydania`, `nexus-build`, `nexus-potok`), bazy przedsionków, polecenia `nexus-platform uslugi przelacz`, `uslugi migruj`, `uslugi port`, `caddy renderuj`, `caddy wdroz`, nakładki `danaco-nexus-rejestr-utrwal` i `danaco-nexus-rejestr-usun`, usługa Verdaccio `danaco-nexus-npm` i `file_server` indeksu PEP 503 na 4874 (`platforma.E35`), DNS | potok wymaga |
-| `architektura-home.md` (`nexus-home`) | układ repozytorium `nexus-home` poza budową; potok dodaje `components.lock.json`, `e2e/`, `obserwacja.toml`, `.github/workflows/ekosystem.yml` | wspólne repozytorium |
+| `architektura-home.md` (`nexus-home`) | układ `nexus-home/kod/panel-konta`; zamek ekosystemu, `obserwacja.toml` i wynik budowy w `materialy/potok/wydania/ecosystem/`, E2E przekrojowe w `repozytorium/testy-e2e` (poza `nexus-home/kod`) | potok wymaga |
 | `architektura-tozsamosc.md` (`nexus-identity`) | konta testowe środowisk, przepływ OIDC z PKCE dla testu dymnego, kontrakt `identity.oidc`, zdarzenia `identity.*` w E2E | potok wymaga |
 | `architektura-platnosci.md` część U, `architektura-platnosci.md` część P | kontrakt `billing.entitlements`, odpowiedź 402, plan konta testowego | potok wymaga |
 | `architektura-design.md` (`nexus-design`) | rodzaj `package`: pakiety `@nexus/design-*` w Verdaccio (2.6.6), wersja główna powłoki jednakowa w ekosystemie (`same_major`), kontrakt `design.shell`; ikony i lista `placement` dla walidacji rejestrów | potok obsługuje |
@@ -1867,7 +1832,7 @@ Retencja (model Vercel, `architektura-nexus.md` rozdz. 15.6): zostaje każda wer
 | r08 | adresy aplikacji (ścieżki albo poddomeny) | wpływa na `web.mount` i adresy przedsionków repozytoriów |
 | r09 | stos klientów, sklepy | wpływa na rodzaj `client` |
 | r12 | metryki i dzienniki dla obserwacji | do czasu r12 — gotowość `smoke.ready` (`/health/ready`), `nexus-doctor` i dziennik bramy |
-| GitHub | repozytoria, PR, przepływy, API | zewnętrzne |
+| GitHub | zdalne repozytorium `DanacoGroup/danaco-nexus-2.0` (kopia kodu poza serwerem; PR tylko dla `platforma/`, `umowy/`, `wydania/`, `testy-e2e/`, `dokumentacja/`) | zewnętrzne |
 
 ### 2.13 Przechodzi / wydzielić / zbudować / wygasić
 
@@ -1879,20 +1844,20 @@ Retencja (model Vercel, `architektura-nexus.md` rozdz. 15.6): zostaje każda wer
 | `deploy/wydania/zbuduj.sh` (kroki bramki, manifest, utwardzenie, `.venv` z blokady) | `nexus_wydania/bramka/`, `nexus_wydania/artefakt.py`, `nexus_wydania/rejestr.py` | wydzielić: część wspólna do `nexus-platform`, część specyficzna Nexus AI (programy narzędzi, prerender, katalog narzędzi) zostaje w repozytoriach składników jako kontrole własne w `nexus-release.toml` |
 | `deploy/wydania/kontrola-liczby-testow.py`, `zgodnosc-blokady.py` | `nexus_wydania/bramka/liczba_testow.py`, `zgodnosc_blokady.py` | przechodzi (+ parsery vitest, `node --test`, `go test`) |
 | `deploy/wydania/dym.sh` | `nexus_wydania/dym.py` | przechodzi uogólniony (próby z manifestu, logowanie OIDC obowiązkowe) |
-| `deploy/wydania/dym-izolacji.py` | `nexus-home/e2e/izolacja/` | przechodzi jako E2E przekrojowe |
+| `deploy/wydania/dym-izolacji.py` | `repozytorium/testy-e2e/izolacja/` | przechodzi jako E2E przekrojowe |
 | `deploy/wydania/klienci.sh`, `testy-klientow.sh` | `nexus_wydania/klienci.py` + kontrole profilu node | przechodzi |
 | `deploy/wydania/sprzataj.sh`, `wersje.sh` | `nexus_wydania` (`sprzataj`, `wersje`) | przechodzi |
-| `deploy/wydania/kopia-budowy.sh` | — | wygasić po przeniesieniu (runner robi czysty klon) |
+| `deploy/wydania/kopia-budowy.sh` | — | wygasić po przeniesieniu (bramka biegnie w drzewie roboczym gałęzi kroku) |
 | `deploy/wydania/przedsionek-zaloz.sh`, `*.env.example` | `platforma` | nie należy do potoku |
 | `deploy/wydania/witryna/*.patch`, `danaco-nexus-pl/wydania/*.sh` | `nexus_wydania` (witryna jako składnik `web`) | wygasić po przeniesieniu witryny |
-| `.github/workflows/ci.yml` (Nexus AI) | `nexus-platform/.github/workflows/bramka.yml` | zastąpić |
-| `.github/workflows/main-z-pr.yml` | `nexus-platform/szablon-repozytorium/.github/workflows/main-z-pr.yml` | przechodzi |
+| przepływ GitHub Actions `ci.yml` (Nexus AI) | bramka na serwerze (`repozytorium/wydania/budowa/bramka-kroku.sh`) | zastąpić |
+| przepływ GitHub Actions `main-z-pr.yml` | — | wygasić (aplikacje nie mają PR; pochodzenie z `main` sprawdza przyjęcie) |
 | Nexus Mail `release.yml` (release-please, GHCR, Trivy, cosign) | — | wygasić; zostaje wzorzec Trivy i podpisu |
-| Plan `architektura-design.md` „publikacja `@nexus/nexus-*` do GitHub Packages z CI (`--provenance`, `NPM_TOKEN`)” | Verdaccio `danaco-nexus-npm` (`architektura-nexus.md` zał. A.11, `architektura-design.md`), publikacja wyłącznie przez `nexus-wydania przyjmij`, `latest` po promocji do `wewnetrzna` | zastąpić; release-please w `nexus-design` może zostać wyłącznie do podnoszenia wersji w PR (bez publikacji) |
+| Plan `architektura-design.md` „publikacja `@nexus/nexus-*` do GitHub Packages z CI (`--provenance`, `NPM_TOKEN`)” | Verdaccio `danaco-nexus-npm` (`architektura-nexus.md` zał. A.11, `architektura-design.md`), publikacja wyłącznie przez `nexus-wydania przyjmij`, `latest` po promocji do `wewnetrzna` | zastąpić; release-please wygasa razem z GitHub Actions, wersję pakietu podnosi krok |
 | `nexus-ai/deploy/caddy/danaco-nexus.caddy`, fragmenty Caddy w artefaktach (pierwsza wersja `platforma`: `caddy_fragment`) | rejestr składników `platforma` + `nexus-platform caddy renderuj`/`caddy wdroz` | nie przechodzi do potoku — jedno źródło tras po stronie `platforma` |
 | Nexus Mail `ci.yml` (pnpm, Rust, `openapi:check`) | profil node/rust bramki; `openapi:check` → kontrola 19 | przechodzi |
 | Nexus One `security.yml` (semgrep, gitleaks) | kontrole 3 i 7 | przechodzi |
-| Nexus One `release-linux.yml` (runner `nexus-build`) | `nexus-one/.github/workflows/wydanie.yml` z wywołaniem `wydanie.yml` po budowie Chromium | przechodzi |
+| Nexus One `release-linux.yml` (runner `nexus-build`) | budowa Chromium w potoku wydań na serwerze (konto `nexus-build`) | przechodzi bez GitHub Actions |
 | Nexus One `nexus-infra/update-server` | składnik `one` (usługa) + kanały klientów 2.8 | przechodzi (własność `one`, użycie przez potok) |
 | `/danaco/nexus/aplikacja/wersje/<wersja>` (płaskie), `aplikacja/produkcja/poprzednie/1…5`, `aplikacja/przedsionek/wersja` | `/danaco/nexus/rejestr/skladniki/danaco-nexus/wersje/<wersja>/pliki/` (składnik przejściowy) z kanałami rejestru; dowiązania monolitu `aplikacja/produkcja/biezaca` i `aplikacja/przedsionek/wersja` przestawia `uslugi przelacz … --monolit` (rozdz. 5.2.1) do wygaszenia monolitu | przeniesienie bez przerwy wydań (`platforma.W13`, `platforma.W14`); `aplikacja/wersje/` znika w `platforma.E25` |
 | — | rejestr, przyjęcie z podpisem, kontrakty, budowa główna, E2E przekrojowe, obserwacja, cofnięcie składnika | zbudować od nowa |
@@ -1901,44 +1866,44 @@ Retencja (model Vercel, `architektura-nexus.md` rozdz. 15.6): zostaje każda wer
 
 | Obszar | Ustalenie |
 |---|---|
-| Łańcuch dostaw | artefakt tylko z `push` na `main` po scalonym PR i zielonej bramce, sprawdzone po stronie serwera; sumy i podpis sprawdzane przy każdym przestawieniu; wersje root bez zapisu; kontrola cykliczna integralności (wzorzec `integralnosc_wydania.py`) obejmuje wszystkie wersje wskazane przez kanały |
-| Akcje GitHub | przypięte skrótem commita; `actionlint`, `zizmor`; `permissions: contents: read` |
-| Narzędzia pobierane w CI | runner własny korzysta z programów serwera (`/danaco/programy`); pobieranie binarek tylko z sumą SHA-256 (wzorzec gitleaks i osv w łatkach audytu) |
-| Izolacja CI | runnery bez sudo, bez dostępu do środowisk i sekretów; PR bez zapisu do rejestru |
+| Łańcuch dostaw | artefakt tylko z commita `main` repozytorium wewnętrznego aplikacji po zielonej bramce wszystkich części, sprawdzone po stronie serwera; sumy i podpis sprawdzane przy każdym przestawieniu; wersje root bez zapisu; kontrola cykliczna integralności (wzorzec `integralnosc_wydania.py`) obejmuje wszystkie wersje wskazane przez kanały |
+| GitHub | wyłącznie zdalne repozytorium; bez przepływów GitHub Actions i sekretów GitHuba; kontrola 15 sprawdza przepływy, gdyby się pojawiły |
+| Narzędzia bramki | bramka korzysta z programów serwera (`/danaco/programy`); pobieranie binarek tylko z sumą SHA-256 (wzorzec gitleaks i osv w łatkach audytu) |
+| Izolacja bramki | bramka bez sudo, bez dostępu do środowisk i sekretów; gałąź kroku bez zapisu do rejestru |
 | Free bez AI | kontrola 6 w bramce wszystkich repozytoriów spoza warstwy 3 z jedną listą `free-bez-ai.json`; kontrola `consumes` w budowie głównej; E2E: konto Free dostaje 402 z API Premium, nie widzi punktów rozszerzeń i nie wysyła żądań do warstwy 3 |
 | Podstawienie pakietu (dependency confusion) | Verdaccio bez łącza do npmjs.org dla `@nexus/*` (`architektura-nexus.md` zał. A.11), `.npmrc` kierujący zakres `@nexus` na `127.0.0.1:4873`, indeks Pythona `explicit = true` z `[tool.uv.sources]`; kontrola 28: brak `registry.npmjs.org/@nexus` w blokadach i suma każdego pakietu wewnętrznego = `wydane.jsonl`; publikacja wyłącznie z konta `nexus-potok` |
 | Rejestry aplikacji i rozszerzeń | wyłącznie z wersji składników przypiętych w zamku, walidacja schematem i regułami `architektura-nexus.md` zał. A.8; działanie Premium zarejestrowane przez składnik spoza warstwy 3 = bramka czerwona |
-| Limity | artefakt ≤ 2 GB (odmowa przyjęcia powyżej; wyjątek `one` — pakiety Chromium ≤ 4 GB); bramka PR ≤ 15 min (cel), limit 30 min; wydanie ≤ 45 min; obserwacja 30 min; oczekiwanie na blokadę 900 s; równoległe zadania: 4 `nexus-ci`, 2 `nexus-wydania`, 1 `nexus-build` |
+| Limity | artefakt ≤ 2 GB (odmowa przyjęcia powyżej; wyjątek `one` — pakiety Chromium ≤ 4 GB); bramka gałęzi kroku ≤ 15 min (cel), limit 30 min; wydanie ≤ 45 min; obserwacja 30 min; oczekiwanie na blokadę 900 s; równoległe zadania: 4 `nexus-ci`, 2 `nexus-wydania`, 1 `nexus-build` |
 | Dziennik | każda odmowa, tryb pilny, obejście, akceptacja, cofnięcie — wpis w `dziennik/operacje.jsonl` z nazwą zlecającego; cofnięcia produkcji publicznej także jako zdarzenia `platform.ecosystem.rolled_back` / `platform.component.rolled_back` |
 
 ## 5. Rozwiązanie r11 — potok repozytoriów i wydań
 
 ### 5.1 Problem
 
-Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, bramka na serwerze + CI na runnerach GitHub o innym zakresie), witryna (`danaco-nexus-pl/wydania`, ten sam wzorzec skopiowany), Nexus Mail i Nexus One (CI na GitHubie, wydania jako obrazy GHCR albo pakiety Chromium, bez przedsionka na serwerze). Nexus 2.0 ma 25 repozytoriów i jeden ekosystem; bez wspólnego potoku powstałoby 25 odmian, a jakość ekosystemu zależałaby od najsłabszej.
+Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, bramka na serwerze + CI na runnerach GitHub o innym zakresie), witryna (`danaco-nexus-pl/wydania`, ten sam wzorzec skopiowany), Nexus Mail i Nexus One (CI na GitHubie, wydania jako obrazy GHCR albo pakiety Chromium, bez przedsionka na serwerze). Nexus 2.0 ma 16 aplikacji (26 składników) i jeden ekosystem; bez wspólnego potoku powstałoby 16 odmian, a jakość ekosystemu zależałaby od najsłabszej.
 
 ### 5.2 Rozwiązanie w skrócie
 
-1. **Jedno narzędzie**: `nexus-wydania` (`nexus-platform/potok`) — wzorzec `deploy/wydania` przeniesiony na Pythona z testami, z poprawkami audytu 06.
-2. **Jedna bramka** na runnerach własnych danaco-nexus (te same programy i ten sam Python 3.12.14 co produkcja, `requires-python = "==3.12.*"`, Node 26.8.2 — `wersje-narzedzi.toml` = `architektura-nexus.md` zał. A.10), wywoływana z każdego repozytorium przez przepływ wielokrotnego użytku; 32 kontrole z progami, w tym „Free bez AI” z jedną listą `free-bez-ai.json`; na `main` zawsze pełne testy z kontrolą liczby.
-3. **Produkcja wewnętrzna na serwerze**: niezmienne, podpisane wersje składników w jedynym miejscu artefaktów `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>/pliki/` (`architektura-nexus.md` zał. A.12, rozdz. 5.2), kanały `kanaly/przedsionek` i `kanaly/wewnetrzna` z listami poprzednich; środowiska mają tylko dowiązanie `biezaca`, które przestawia `nexus-platform uslugi przelacz` (`platforma`) na polecenie potoku; przyjęcie sprawdza PR, CI, sumy.
+1. **Jedno narzędzie**: `nexus-wydania` (`repozytorium/wydania`) — wzorzec `deploy/wydania` przeniesiony na Pythona z testami, z poprawkami audytu 06.
+2. **Jedna bramka** na serwerze danaco-nexus (te same programy i ten sam Python 3.12.14 co produkcja, `requires-python = "==3.12.*"`, Node 26.8.2 — `wersje-narzedzi.toml` = `architektura-nexus.md` zał. A.10), uruchamiana dla każdej gałęzi kroku przez `repozytorium/wydania/budowa/bramka-kroku.sh`; 32 kontrole z progami, w tym „Free bez AI” z jedną listą `free-bez-ai.json`; na `main` zawsze pełne testy z kontrolą liczby.
+3. **Produkcja wewnętrzna na serwerze**: niezmienne, podpisane wersje składników w jedynym miejscu artefaktów `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>/pliki/` (`architektura-nexus.md` zał. A.12, rozdz. 5.2), kanały `kanaly/przedsionek` i `kanaly/wewnetrzna` z listami poprzednich; środowiska mają tylko dowiązanie `biezaca`, które przestawia `nexus-platform uslugi przelacz` (`platforma`) na polecenie potoku; przyjęcie sprawdza pochodzenie z `main`, bramkę i sumy.
 4. **Rejestr pakietów** `architektura-nexus.md` zał. A.11: Verdaccio `danaco-nexus-npm` (`127.0.0.1:4873`, zakres `@nexus`, bez łącza do npmjs.org) i indeks PEP 503 (`127.0.0.1:4874`); publikacja tylko w przyjęciu, wydanie pakietu (`latest`, `wydane.jsonl`) tylko w promocji; pakiety przypięte w zamku ekosystemu.
 5. **Dwa poziomy przedsionka**: przedsionek repozytorium (`<id>.przedsionek.danaco-nexus.pl`, środowisko `przedsionek`, kandydat na tle ekosystemu) i przedsionek ekosystemu (`test.danaco-nexus.pl`, środowisko `test`, cały zamek); oba z gotowością `smoke.ready` (`/health/ready` bez tokenu), testem dymnym z logowaniem i 30 min obserwacji.
-6. **Budowa główna** z `components.lock.json` w `nexus-home`, aktualizowanego wyłącznie przez PR, z testami kontraktowymi i E2E przekrojowymi; składa rejestr aplikacji i rejestr rozszerzeń Premium; trasy Caddy z jednego źródła (rejestr składników `platforma`); publikacja publiczna zmiany witryny tylko z akceptacją właściciela.
+6. **Budowa główna** z zamka ekosystemu `components.lock.json` w `materialy/potok/wydania/ecosystem/` (wpisy aplikacji), aktualizowanego wyłącznie przez potok, z testami kontraktowymi i E2E przekrojowymi; składa rejestr aplikacji i rejestr rozszerzeń Premium; trasy Caddy z jednego źródła (rejestr składników `platforma`); publikacja publiczna zmiany witryny tylko z akceptacją właściciela.
 7. **Cofnięcie w sekundach** — całości (poprzedni zamek, `platform.ecosystem.rolled_back`) albo jednego składnika (zamek z jedną zmianą, `platform.component.rolled_back`), ograniczone `rollback_floor` i zgodnością kontraktów; migracje tylko expand/contract.
 
 ### 5.3 Tabela przepływu z warunkami przejścia i cofnięciem
 
 | Etap | Wejście | Warunek przejścia dalej (maszynowy) | Kto/co wykonuje | Cofnięcie |
 |---|---|---|---|---|
-| 1. Repozytorium (PR) | gałąź tematyczna | bramka PR zielona (kontrole 1–24, 28–31 i 33, testmon wg 2.5.2); przegląd wg reguł `main` | `bramka.yml`, runner `nexus-ci` | zamknięcie PR |
-| 2. `main` | scalony PR | bramka `push` zielona (pełne testy, kontrola liczby, 25–27) | `bramka.yml` + `wydanie.yml`, runner `nexus-wydania` | `git revert` przez PR |
-| 3. Przyjęcie | `rejestr/przyjecia/gotowe/` | PR scalony do `main`, bramka `success` dla commita, sumy, `preview == false`, schemat manifestu 1, rozmiar ≤ limit, pakiety bez nadpisania wersji; podpis | `nexus-wydania przyjmij` (konto `nexus-potok`) → `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>/`; pakiety do Verdaccio (`next`) i indeksu PEP 503; `platform.release.accepted` | wersja nieprzyjęta (`platform.release.rejected`); nic nie zmienia się w środowiskach i kanałach |
+| 1. Gałąź kroku | gałąź kroku w `nexus-<aplikacja>/kod` | bramka zielona dla każdej części aplikacji (kontrole 1–24, 28–31 i 33, testmon wg 2.5.2) | `repozytorium/wydania/budowa/bramka-kroku.sh` na serwerze | porzucenie gałęzi |
+| 2. `main` | gałąź kroku po zielonej bramce | scalenie lokalne (bez PR); bramka pełna zielona (pełne testy, kontrola liczby, 25–27) | `repozytorium/wydania/budowa/scal-krok.sh`, potem `nexus-wydania artefakt zbuduj` | `git revert` w repozytorium wewnętrznym |
+| 3. Przyjęcie | `rejestr/przyjecia/gotowe/` | commit na `main` repozytorium wewnętrznego aplikacji (`source.pull_request == null`), bramka `success` dla commita, sumy, `preview == false`, schemat manifestu 1, rozmiar ≤ limit, pakiety bez nadpisania wersji; podpis | `nexus-wydania przyjmij` (konto `nexus-potok`) → `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>/`; pakiety do Verdaccio (`next`) i indeksu PEP 503; `platform.release.accepted` | wersja nieprzyjęta (`platform.release.rejected`); nic nie zmienia się w środowiskach i kanałach |
 | 4. Przedsionek repozytorium (`<id>.przedsionek.danaco-nexus.pl`, środowisko `przedsionek`) | wersja przyjęta | migracje `expand` kod 0, `uslugi przelacz` kod 0, `smoke.ready` 200 na porcie HTTP usługi (bez tokenu), `smoke.public_probes` 200, logowanie kontem testowym OK, obserwacja ≥ 30 min zielona; dla samego `package` — próba instalacji i konsumentów | `nexus-wydania przedsionek`: `kanaly/przedsionek` → wersja, `sudo -n nexus-platform uslugi migruj` i `uslugi przelacz` (`platforma`); `platform.release.staged` | `nexus-wydania przedsionek <id> <poprzednia>` (bez samoczynnego cofania — do obejrzenia); wpis `cofniecie` |
-| 5. Produkcja wewnętrzna (kanał `rejestr/skladniki/<id>/kanaly/wewnetrzna`) | `kanaly/przedsionek` = `aplikacja/srodowiska/przedsionek/<id>/biezaca` | warunki 4 + podpis + ponowne sprawdzenie PR/CI + zgodność kontraktów z kanałem `wewnetrzna` pozostałych + `consumes` w `wydane.jsonl` | `nexus-wydania promuj`; `latest` pakietów, `wydane.jsonl`; `platform.release.promoted` | `nexus-wydania wewnetrzna cofnij <id> [N]`; wpis `cofniecie`; `platform.component.rolled_back` z `ecosystem_version: null` |
-| 6. Budowa `nexus-home` | PR `aktualizacja/<id>` z `components.lock.json` | `ekosystem sprawdz` (zakresy, `oasdiff`, pakiety `same_major`, `consumes` bez `free-bez-ai`), CI `nexus-home` zielone, scalenie; złożenie: sumy i podpisy składników, `website-cennik-zgodny`, `registry/apps.*.json` i `registry/extensions.json` zgodne ze schematami i regułami `architektura-nexus.md` zał. A.8, A.9, migawki Caddy (`caddy renderuj` dla `test` i `produkcja`) przechodzą `caddy validate` | `ekosystem.yml`, `nexus-wydania ekosystem zloz` → `rejestr/ekosystem/wersje/<we>.tmp/` | `git revert` zamka przez PR |
+| 5. Produkcja wewnętrzna (kanał `rejestr/skladniki/<id>/kanaly/wewnetrzna`) | `kanaly/przedsionek` = `aplikacja/srodowiska/przedsionek/<id>/biezaca` | warunki 4 + podpis + ponowne sprawdzenie pochodzenia z `main` + zgodność kontraktów z kanałem `wewnetrzna` pozostałych + `consumes` w `wydane.jsonl` | `nexus-wydania promuj`; `latest` pakietów, `wydane.jsonl`; `platform.release.promoted` | `nexus-wydania wewnetrzna cofnij <id> [N]`; wpis `cofniecie`; `platform.component.rolled_back` z `ecosystem_version: null` |
+| 6. Budowa główna | zmiana wpisu aplikacji w zamku ekosystemu | `ekosystem sprawdz` (zakresy, `oasdiff`, pakiety `same_major`, `consumes` bez `free-bez-ai`); złożenie: sumy i podpisy składników, `website-cennik-zgodny`, `registry/apps.*.json` i `registry/extensions.json` zgodne ze schematami i regułami `architektura-nexus.md` zał. A.8, A.9, migawki Caddy (`caddy renderuj` dla `test` i `produkcja`) przechodzą `caddy validate` | `nexus-wydania ekosystem aktualizuj`, `ekosystem zloz` → `rejestr/ekosystem/wersje/<we>.tmp/` | poprzednia wersja zamka |
 | 7. Przedsionek ekosystemu (`test.danaco-nexus.pl`, środowisko `test`, kanał `rejestr/ekosystem/kanaly/test`) | wersja ekosystemu | migracje `expand`, `uslugi przelacz --zamek` każdego składnika ze zmianą, `caddy wdroz`, gotowość i dym wszystkich składników z logowaniem, E2E przekrojowe 100% (w tym „Free bez AI”: 0 żądań do warstwy 3), kontrakty (Schemathesis, oczekiwania, zdarzenia), dostępność, Lighthouse, obserwacja ≥ 30 min; utrwalenie wersji ekosystemu | `nexus-wydania ekosystem test`; `platform.ecosystem.staged` | kanał `test` ekosystemu i `uslugi przelacz` na poprzednią wersję ekosystemu (ręcznie) |
-| 8. Produkcja publiczna (`danaco-nexus.pl`, środowisko `produkcja`, kanał `rejestr/ekosystem/kanaly/produkcja`) | `rejestr/ekosystem/kanaly/test` | warunki 7 + commit `nexus-home` z PR i zielonym CI + podpisy + język witryny `sprawdzony` + `website-cennik-zgodny` + akceptacja witryny (`content_only` albo `rejestr/skladniki/website/akceptacje/<wersja>.json` z sumą mapy pokrycia); po przełączeniu dym całości z logowaniem | `nexus-wydania ekosystem promuj` (`uslugi przelacz --srodowisko produkcja`, `caddy wdroz`); `platform.ecosystem.promoted` | automatycznie przy porażce dymu: cofnięcie całości (`platform.ecosystem.rolled_back`, `reason=smoke_test_failed`); ręcznie: `ekosystem cofnij [N]` albo `--skladnik <id>` (`platform.component.rolled_back`); potem PR przywracający `main` |
+| 8. Produkcja publiczna (`danaco-nexus.pl`, środowisko `produkcja`, kanał `rejestr/ekosystem/kanaly/produkcja`) | `rejestr/ekosystem/kanaly/test` | warunki 7 + aplikacje zamka z `main` po zielonej bramce + podpisy + język witryny `sprawdzony` + `website-cennik-zgodny` + akceptacja witryny (`content_only` albo `rejestr/skladniki/website/akceptacje/<wersja>.json` z sumą mapy pokrycia); po przełączeniu dym całości z logowaniem | `nexus-wydania ekosystem promuj` (`uslugi przelacz --srodowisko produkcja`, `caddy wdroz`); `platform.ecosystem.promoted` | automatycznie przy porażce dymu: cofnięcie całości (`platform.ecosystem.rolled_back`, `reason=smoke_test_failed`); ręcznie: `ekosystem cofnij [N]` albo `--skladnik <id>` (`platform.component.rolled_back`); potem zamek ekosystemu wraca do stanu produkcji |
 | 9. Klienci natywni | wersja `client` | kanał `dev` (etap 4, `platform.release.staged`), `beta` (etap 5, `platform.release.promoted`), `stable` z rolloutem 10→50→100% (etap 8, `platform.ecosystem.promoted`, po 24 h każdy krok) | `update-server catalog publish\|rollout` | `rollback_allowed` + `targetversionprefix`; wstrzymanie rolloutu |
 
 ### 5.4 Środowiska w potoku
@@ -1955,17 +1920,17 @@ Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, 
 
 | Decyzja | Uzasadnienie (fakt) |
 |---|---|
-| Runner własny zamiast runnerów GitHub | dzisiejsze CI i bramka różnią się Pythonem (3.13 vs 3.12.14) i zakresem (osv, shellcheck, programy serwera) — audyt w. 5835, `README.md` w. 402–411; jedna bramka na tych samych programach usuwa rozjazd |
+| Bramka na serwerze zamiast runnerów GitHub | dzisiejsze CI i bramka różnią się Pythonem (3.13 vs 3.12.14) i zakresem (osv, shellcheck, programy serwera) — audyt w. 5835, `README.md` w. 402–411; jedna bramka na tych samych programach usuwa rozjazd; GitHub służy wyłącznie jako zdalne repozytorium (decyzja właściciela 06.10.2026) |
 | Rejestr na serwerze zamiast GHCR | rozmiar wersji (nagrania ~589 MB), uruchamianie z katalogu wersji przez systemd, cofnięcie bez sieci, limit 500 MB pakietów prywatnych |
-| Egzekucja PR/CI po stronie serwera | konto `DanacoGroup` (User, plan bezpłatny) nie ma ochrony gałęzi (D25); commit `59088c9f` spoza PR był na produkcji (audyt w. 4222) |
+| Egzekucja pochodzenia z `main` po stronie serwera | konto `DanacoGroup` (User, plan bezpłatny) nie ma ochrony gałęzi (D25); commit `59088c9f` spoza PR był na produkcji (audyt w. 4222); repozytoria wewnętrzne aplikacji nie mają zdalnego |
 | Pełne testy na `main` | wydanie po 2 testach z 2598 (audyt w. 3973) |
 | Obserwacja 30 min i logowanie w dymie obowiązkowe | przedsionek → produkcja w 10 s, 64/65 dymów bez logowania (audyt w. 4222) |
-| Zamek przez PR | zasada właściciela: wydania wyłącznie z `origin/main` przez PR (pamięć „Wydania z main przez PR”); zamek jest wydaniem ekosystemu |
-| Cofnięcie bez PR, PR po fakcie | cofnięcie musi trwać sekundy (dziś `cofnij.sh`); `main` przywracany do prawdy o produkcji automatycznie |
+| Zamek aktualizowany przez potok | zamek leży poza gitem (`materialy/potok/wydania/ecosystem/`, `architektura-nexus.md` rozstrzygnięcia 28 i 29); każda zmiana to nowa podpisana wersja ekosystemu |
+| Cofnięcie bez nowej bramki | cofnięcie musi trwać sekundy (dziś `cofnij.sh`); zamek przywracany do stanu produkcji automatycznie |
 | expand/contract | wydanie nie cofa bazy (`README.md` w. 557–561); dziś zasada „tylko dodające” sprawdzana `test_schemat_dodajacy.py` — uogólniona na wszystkie składniki i fazę usuwającą |
 | Wersje wyłącznie w rejestrze, kanały w rejestrze, w środowisku tylko `biezaca` | jedno miejsce artefaktów dla potoku i części E (`architektura-nexus.md` zał. A.12, część E rozdz. 5.2); historia i cofnięcie w kanałach rejestru, więc środowisko nie prowadzi drugiej listy poprzednich; podział „kanał przestawia potok, środowisko przestawia `uslugi przelacz`” daje jedno polecenie z prawem `sudo` dla konta `nexus-potok` |
 | Caddy tylko z rejestru składników `platforma` | dwa źródła tras (fragmenty w artefaktach i render `platforma`) dawałyby rozjazd, który audyt 06 opisał jako „trasy na wolne porty” i „nazwy bez DNS” |
-| Pakiety w Verdaccio i indeksie PEP 503 na pętli zwrotnej (`architektura-nexus.md` zał. A.11), nie w GitHub Packages | GitHub Packages nie ma rejestru Pythona, wymaga tokenu klasycznego i ma limit 500 MB; Verdaccio bez łącza do npmjs.org dla `@nexus/*` chroni przed podstawieniem nazwy; odczyt bez poświadczeń, bo runnery działają na tym samym serwerze |
+| Pakiety w Verdaccio i indeksie PEP 503 na pętli zwrotnej (`architektura-nexus.md` zał. A.11), nie w GitHub Packages | GitHub Packages nie ma rejestru Pythona, wymaga tokenu klasycznego i ma limit 500 MB; Verdaccio bez łącza do npmjs.org dla `@nexus/*` chroni przed podstawieniem nazwy; odczyt bez poświadczeń, bo bramka działa na tym samym serwerze |
 | Osiem typów zdarzeń `platform.*` z katalogu `architektura-nexus.md` zał. A.6 v2 | katalog jest wiążący dla wszystkich odbiorców; osobny typ na etap pozwala odbiorcy (`one`, `witryna`, `home`, r12) subskrybować tylko potrzebny etap bez filtrowania po polu |
 
 ---
@@ -1976,7 +1941,7 @@ Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, 
 
 | Nr | Decyzja | Odwracalna |
 |---|---|---|
-| DW-01 | Repozytoriów jest 25 (`nexus-home` + 24), nie 26: składnik `migracja` żyje w `nexus-platform/migracje` (`architektura-nexus.md` rozdz. 2). Lista ma 26 wierszy składników. Jeżeli właściciel chce 26 repozytoriów, wariant: `nexus-migration` (rodzaj `tool`, przejściowe, archiwizowane po migracji) — zmiana w tabeli 2.3.1 i `rejestr-repozytoriow.toml` | tak |
+| DW-01 | Repozytoriów jest 25 (`nexus-home` + 24), nie 26: składnik `migracja` żyje w `nexus-platform/migracje` (`architektura-nexus.md` rozdz. 2). Lista ma 26 wierszy składników. Jeżeli właściciel chce 26 repozytoriów, wariant: `nexus-migration` (rodzaj `tool`, przejściowe, archiwizowane po migracji) — zmiana w tabeli 2.3.1 i `rejestr-repozytoriow.toml`; zastąpione przez `architektura-nexus.md` rozstrzygnięcia 28 i 29 (16 aplikacji, jedno repozytorium GitHub) | tak |
 | DW-03 | Rejestr produkcji wewnętrznej na serwerze wg `architektura-nexus.md` zał. A.12 i części E rozdz. 5.2: wersje wyłącznie w `/danaco/nexus/rejestr/skladniki/<id>/wersje/<wersja>/pliki/` z metadanymi obok, kanały składników i ekosystemu w rejestrze, w środowisku tylko `aplikacja/srodowiska/<s>/<id>/biezaca` przestawiane `uslugi przelacz` (2.6.3) | tak (format manifestu niezależny od miejsca) |
 | DW-12 | Host przedsionka repozytorium `<id>.przedsionek.danaco-nexus.pl` (`architektura-nexus.md` zał. A.12) | tak |
 | DW-13 | Jedno źródło tras Caddy: rejestr składników z wersji `platform` przypiętej w zamku; artefakty nie niosą konfiguracji bramy | tak |
@@ -1988,12 +1953,12 @@ Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, 
 | DW-19 | Jedna lista „Free bez AI”: `nexus-platform/contracts/free-bez-ai.json`; pakiety warstwy 3 zakazane automatycznie | tak |
 | DW-20 | Wersje wiążące wg `architektura-nexus.md` zał. A.10: Python 3.12.14 (`requires-python = "==3.12.*"`) dla wszystkich repozytoriów, w tym `nexus-billing` i `nexus-platform/migracje`; Node 26.8.2 dla wszystkich frontów i pakietów npm | tak (PR w `wersje-narzedzi.toml`) |
 | DW-06 | Klucze plików potoku (`manifest.json`, `components.lock.json`) po angielsku — pliki czytane przez kod wielu repozytoriów (`architektura-nexus.md` rozdz. 0.4: nazwy techniczne po angielsku w kodzie); katalogi na serwerze po polsku jak dziś | tak |
-| DW-07 | Na `push` do `main` zawsze pełny przebieg testów; testmon tylko w PR z warunkami audytu | tak |
+| DW-07 | Na `main` zawsze pełny przebieg testów; testmon tylko na gałęzi kroku z warunkami audytu | tak |
 | DW-08 | Podpis `cosign sign-blob` kluczem potoku (nie bezkluczowy): atestacje GitHuba dla repozytoriów prywatnych wymagają planu Enterprise | tak |
 | DW-09 | Obserwacja 30 min w obu przedsionkach; logowanie kontem testowym obowiązkowe wszędzie | tak (wartość w konfiguracji potoku) |
 | DW-10 | Logika potoku w Pythonie 3.12 (`nexus_wydania`), Bash tylko w nakładkach | tak |
-| DW-11 | Wersja ekosystemu = `<RRRRMMDD>-<GGMMSS>-<commit nexus-home 8 znaków>`; wersje w UTC | tak |
-| DW-22 | Wykaz `rejestr/pakiety/wydane.jsonl` rozstrzyga, która wersja pakietu przeszła promocję (Verdaccio publikuje kandydata już w przyjęciu); kontrola 28 na `push` do `main`, przyjęcie (`consumes`) i `ekosystem sprawdz` przyjmują tylko wersje z wykazu | tak |
+| DW-11 | Wersja ekosystemu = `<RRRRMMDD>-<GGMMSS>-<commit nexus-home 8 znaków>`; wersje w UTC (przyrostek z commita `nexus-home` przestał istnieć — rozdz. 2.7.1) | tak |
+| DW-22 | Wykaz `rejestr/pakiety/wydane.jsonl` rozstrzyga, która wersja pakietu przeszła promocję (Verdaccio publikuje kandydata już w przyjęciu); kontrola 28 na `main`, przyjęcie (`consumes`) i `ekosystem sprawdz` przyjmują tylko wersje z wykazu | tak |
 | DW-23 | Metadane wersji (manifest, podpis, SBOM, raport bramki, `MANIFEST.sha256`, `kontrola/`) obok `pliki/`, nie wewnątrz; wersja ekosystemu utrwalana dopiero po przedsionku ekosystemu, z raportami E2E i obserwacji w podpisanym katalogu | tak |
 | DW-24 | Konwencja środowisk w potoku wg `architektura-nexus.md` zał. A.12: `--srodowisko` ∈ {`produkcja`, `test`, `przedsionek`}, katalog nadrzędny `aplikacja/srodowiska/` jako parametr; nazwy jednostek, kont, baz i portów wyłącznie z poleceń części E | tak (trzy identyfikatory w konfiguracji) |
 | DW-21 | Cofnięcie kanału `wewnetrzna` ogłasza `platform.component.rolled_back` z `ecosystem_version: null` (odbiorca `one` cofa kanał `beta` klientów bez czytania rejestru) | tak |
@@ -2002,13 +1967,13 @@ Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, 
 
 | Nr | Sprawa | Warianty | Rekomendacja |
 |---|---|---|---|
-| DW-02 | Konto GitHub `DanacoGroup` | (a) zostaje użytkownikiem, egzekucja tylko po stronie serwera; (b) GitHub Pro; (c) organizacja + plan Team | **rozstrzygnięte 04.10.2026:** obecne konto `DanacoGroup` na obecnym planie właściciela, bez organizacji i planu Team (wariant a, a jeśli plan konta daje ochronę gałęzi — także ochrona `main`) |
+| DW-02 | Konto GitHub `DanacoGroup` | (a) zostaje użytkownikiem, egzekucja tylko po stronie serwera; (b) GitHub Pro; (c) organizacja + plan Team | **rozstrzygnięte 04.10.2026:** obecne konto `DanacoGroup` na obecnym planie właściciela, bez organizacji i planu Team (wariant a, a jeśli plan konta daje ochronę gałęzi — także ochrona `main`); GitHub wyłącznie jako zdalne repozytorium `DanacoGroup/danaco-nexus-2.0` (`architektura-nexus.md` rozstrzygnięcie 28) |
 | DW-04 | Certyfikaty przedsionków repozytoriów (`*.przedsionek.danaco-nexus.pl`) | (a) rekord wieloznaczny A/AAAA + certyfikat na nazwę HTTP-01; (b) certyfikat wieloznaczny DNS-01 | **rozstrzygnięte 04.10.2026:** (a); rekordy wieloznaczne zakłada potok przez API OVH (`nexus-platform/dns/`), podglądy chronione hasłem (`architektura-nexus.md` rozdz. 15.7) |
-| DW-05 | Scalanie PR aktualizacji zamka (`aktualizacja/<id>`) w `nexus-home` | (a) automatycznie po zielonych kontrolach; (b) zawsze przegląd właściciela | (a) — składnik przeszedł już przegląd w swoim repozytorium, przedsionek i obserwację; PR zostaje śladem |
+| DW-05 | Scalanie PR aktualizacji zamka (`aktualizacja/<id>`) w `nexus-home` | (a) automatycznie po zielonych kontrolach; (b) zawsze przegląd właściciela | (a) — składnik przeszedł już przegląd w swoim repozytorium, przedsionek i obserwację; nieaktualne od rozstrzygnięć 28 i 29: zamek aktualizuje potok bez PR |
 | —  | Instalacja Verdaccio jako usługi `danaco-nexus-npm` (nowy program, straż pakietów) | zgoda / brak zgody (pakiety `@nexus/*` tylko na gałęziach próbnych z `file:`) | zgoda — warunek `platforma.W18` i pierwszych wydań repozytoriów z frontem |
-| D26 (otwarta, `README.md` w. 481–485) | Tryb pilny `--pilne` | (a) brak trybu pilnego; (b) tylko właściciel, omija wyłącznie obserwację, nigdy dymu, E2E i kontroli PR/CI | (b) |
+| D26 (otwarta, `README.md` w. 481–485) | Tryb pilny `--pilne` | (a) brak trybu pilnego; (b) tylko właściciel, omija wyłącznie obserwację, nigdy dymu, E2E i kontroli pochodzenia i bramki | (b) |
 | — | Podpisane commity na `main` | wymagane / niewymagane | niewymagane do czasu kluczy właściciela |
-| — | Miejsce runnerów przy przeciążeniu danaco-nexus | danaco-nexus / danaco-server | danaco-nexus (programy serwera tylko tam — zasady serwera); ponowna ocena po pomiarze w `platforma.W05` |
+| — | Miejsce bramki i budowy przy przeciążeniu danaco-nexus | danaco-nexus / danaco-server | danaco-nexus (programy serwera tylko tam — zasady serwera) |
 
 ---
 
@@ -2016,13 +1981,13 @@ Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, 
 
 | Z kim | Oddaje `platforma` | Oczekuje `platforma` |
 |---|---|---|
-| `platforma` (platforma eksploatacyjna) | kanały rejestru i decyzja, która wersja stoi w środowisku; wywołania `sudo -n nexus-platform uslugi przelacz`, `uslugi migruj`, `caddy wdroz` pod blokadą kanału; kolejność (`start_order`); wymagania uprawnień runnerów i konta `nexus-potok` (2.9); zdarzenia `platform.*` i dziennik operacji dla panelu operatora; API 2.10.3 | konta `nexus-ci`, `nexus-wydania`, `nexus-build`, `nexus-potok` z sudoers z 5.8; jednostki runnerów jednorazowych, `nftables`; jednostka ścieżki `przyjecia/gotowe/`; `danaco-nexus-rejestr-utrwal` z `--link-dest` i `--ekosystem`; `danaco-nexus-rejestr-usun`; środowiska `przedsionek` (×25, host `<id>.przedsionek.danaco-nexus.pl`), `test` i `produkcja` wg `architektura-nexus.md` zał. A.12; `uslugi przelacz` (z zamkiem `*.tmp` dla `test`), `uslugi migruj`, `uslugi port [--wewnetrzny]`, `caddy renderuj --zamek --do`, `caddy wdroz`; `doctor` „dowiązania zgodne z kanałami” z obsługą zajętej blokady; klaster PostgreSQL testowy CI 5435; `platforma.E35`: Verdaccio `danaco-nexus-npm` i `file_server` na `127.0.0.1:4874`; DNS i certyfikaty `*.przedsionek.danaco-nexus.pl`; pliki kluczy i tokenów w `potok/sekrety/`, `runnery/sekrety/`, `runnery/wydania-sekrety/` |
-| `architektura-home.md` (`nexus-home`) | w repozytorium `nexus-home`: `components.lock.json`, `e2e/`, `obserwacja.toml`, `registry/urls.preview.json`, `registry/urls.production.json`, `.github/workflows/ekosystem.yml`; złożone `registry/apps.<etap>.json` i `registry/extensions.json` w `rejestr/ekosystem/kanaly/<kanał>/registry/`; publikacja `@nexus/preferences-client` | układ katalogów repozytorium poza budową; ekrany i trasy używane w E2E (rejestracja, panel startowy, przełącznik aplikacji); `app_registry/loader.py` czytający `apps.<etap>.json` ze ścieżki kanału ekosystemu (zmienna środowiska usługi); `app.manifest.json` i `extensions/premium.json` (`home.dashboard.agent`) w repozytorium; `[[packages]]` dla `@nexus/preferences-client` |
+| `platforma` (platforma eksploatacyjna) | kanały rejestru i decyzja, która wersja stoi w środowisku; wywołania `sudo -n nexus-platform uslugi przelacz`, `uslugi migruj`, `caddy wdroz` pod blokadą kanału; kolejność (`start_order`); wymagania uprawnień kont bramki i budowy oraz konta `nexus-potok` (2.9); zdarzenia `platform.*` i dziennik operacji dla panelu operatora; API 2.10.3 | konta `nexus-ci`, `nexus-wydania`, `nexus-build`, `nexus-potok` z sudoers z 5.8; `nftables`; jednostka ścieżki `przyjecia/gotowe/`; `danaco-nexus-rejestr-utrwal` z `--link-dest` i `--ekosystem`; `danaco-nexus-rejestr-usun`; środowiska `przedsionek` (×25, host `<id>.przedsionek.danaco-nexus.pl`), `test` i `produkcja` wg `architektura-nexus.md` zał. A.12; `uslugi przelacz` (z zamkiem `*.tmp` dla `test`), `uslugi migruj`, `uslugi port [--wewnetrzny]`, `caddy renderuj --zamek --do`, `caddy wdroz`; `doctor` „dowiązania zgodne z kanałami” z obsługą zajętej blokady; klaster PostgreSQL testowy CI 5435; `platforma.E35`: Verdaccio `danaco-nexus-npm` i `file_server` na `127.0.0.1:4874`; DNS i certyfikaty `*.przedsionek.danaco-nexus.pl`; pliki kluczy w `potok/sekrety/`, `runnery/wydania-sekrety/` |
+| `architektura-home.md` (`nexus-home`) | zamek ekosystemu, `obserwacja.toml` i wynik budowy w `materialy/potok/wydania/ecosystem/`, E2E przekrojowe w `repozytorium/testy-e2e`, pliki adresów etapów `registry/urls.preview.json` i `registry/urls.production.json`; złożone `registry/apps.<etap>.json` i `registry/extensions.json` w `rejestr/ekosystem/kanaly/<kanał>/registry/`; publikacja `@nexus/preferences-client` | układ katalogów repozytorium poza budową; ekrany i trasy używane w E2E (rejestracja, panel startowy, przełącznik aplikacji); `app_registry/loader.py` czytający `apps.<etap>.json` ze ścieżki kanału ekosystemu (zmienna środowiska usługi); `app.manifest.json` i `extensions/premium.json` (`home.dashboard.agent`) w repozytorium; `[[packages]]` dla `@nexus/preferences-client` |
 | `architektura-tozsamosc.md` (`nexus-identity`) | test dymny OIDC z PKCE, E2E zmiany hasła i usunięcia konta; publikacja `nexus-identity-client` i `@nexus/identity-client` | klient OIDC testu dymnego (bez sekretu, PKCE, `redirect_uri` na pętli zwrotnej), konta testowe środowisk (Free i Premium), wystawca przedsionka repozytorium `identity.przedsionek.danaco-nexus.pl`, kontrakt `identity.oidc` i `events.identity` z wersjami SemVer, idempotentni odbiorcy `identity.account.deleted` w E2E; nazwa pakietu TS `@nexus/identity-client` bez zmian (`architektura-nexus.md` zał. A.11) |
 | `architektura-platnosci.md` część U, `architektura-platnosci.md` część P | E2E: Free → 402, Premium → dostęp; publikacja `nexus-entitlements`, `@nexus/entitlements`, `nexus-billing-client`, `@nexus/billing-client`; wykonanie listy `free-bez-ai.json` w bramce i E2E; warunek `website-cennik-zgodny` na `catalog/cennik.json` | kontrakt `billing.entitlements`, sposób nadania planu `premium` kontu testowemu przedsionka bez Stripe (tryb testowy); przypadki „Free bez AI” (`platnosci.U13`); usunięcie `forbidden-free-deps.txt`; `architektura-platnosci.md` część P: Python 3.12 (`==3.12.*`) w `nexus-billing` (2.5.3), `pliki/catalog/cennik.json` w artefakcie `billing` |
-| `architektura-design.md` (`nexus-design`) | publikacja `@nexus/design-*` do Verdaccio przez przyjęcie, `latest` po promocji, kontrola jednej wersji głównej (`same_major`), wersja pakietu w zamku; walidacja ikon (`@nexus/design-icons`) i `placement` w rejestrach | kontrakt `design.shell` z wersją; ścieżki do testów dostępności powłoki; plan publikacji bez GitHub Packages i `NPM_TOKEN` (wariant C `architektura-design.md` = `architektura-nexus.md` zał. A.11; release-please tylko do podnoszenia wersji); Node 26.8.2 (`engines.node ">=26 <27"`) |
-| `architektura-witryna.md` (`nexus-website`) | potok witryny (`platforma.W15`), progi Lighthouse 1,00, LanguageTool; pola `inputs`, `content_only`; warunki `website-cennik-zgodny` i akceptacji (2.7.6); polecenie `nexus-wydania akceptacja website`; `apps.preview.json` z `rejestr/ekosystem/kanaly/test/registry/` (ścieżka `architektura-witryna.md` bez zmian) | zmiana nazwy repozytorium, `nexus-release.toml` witryny; `mapa-pokrycia.csv` jako `kontrola/porownanie/mapa-pokrycia.csv` wersji witryny w rejestrze; zapis akceptacji w `operacje.jsonl`; artefakt bez fragmentu Caddy |
-| `architektura-migracja.md` (migracja) | blokada `/danaco/nexus/potok/robocze/blokady/produkcja.blokada` i polecenia migracji (`migruj`), zdarzenie `platform.ecosystem.promoted` dla okien przełączenia | harmonogram okien migracji wobec promocji publicznych (okno O1 po `platforma.W12` — `plan-wykonawczy-nexus.md`); skrypty `nexus-platform/migracje` przechodzą tę samą bramkę i działają na Pythonie 3.12.14 (`==3.12.*`, jedna blokada repozytorium `nexus-platform`) zamiast 3.13 |
+| `architektura-design.md` (`nexus-design`) | publikacja `@nexus/design-*` do Verdaccio przez przyjęcie, `latest` po promocji, kontrola jednej wersji głównej (`same_major`), wersja pakietu w zamku; walidacja ikon (`@nexus/design-icons`) i `placement` w rejestrach | kontrakt `design.shell` z wersją; ścieżki do testów dostępności powłoki; plan publikacji bez GitHub Packages i `NPM_TOKEN` (wariant C `architektura-design.md` = `architektura-nexus.md` zał. A.11; bez release-please); Node 26.8.2 (`engines.node ">=26 <27"`) |
+| `architektura-witryna.md` (`nexus-website`) | potok witryny (`platforma.W15`), progi Lighthouse 1,00, LanguageTool; pola `inputs`, `content_only`; warunki `website-cennik-zgodny` i akceptacji (2.7.6); polecenie `nexus-wydania akceptacja website`; `apps.preview.json` z `rejestr/ekosystem/kanaly/test/registry/` (ścieżka `architektura-witryna.md` bez zmian) | kod w `nexus-home/kod/strona`, deklaracja wydania aplikacji `nexus-home/kod/nexus-release.toml`; `mapa-pokrycia.csv` jako `kontrola/porownanie/mapa-pokrycia.csv` wersji witryny w rejestrze; zapis akceptacji w `operacje.jsonl`; artefakt bez fragmentu Caddy |
+| `architektura-migracja.md` (migracja) | blokada `/danaco/nexus/potok/robocze/blokady/produkcja.blokada` i polecenia migracji (`migruj`), zdarzenie `platform.ecosystem.promoted` dla okien przełączenia | harmonogram okien migracji wobec promocji publicznych (okno O1 po `platforma.W12` — `plan-wykonawczy-nexus.md`); skrypty `nexus-platform/migracje` przechodzą tę samą bramkę i działają na Pythonie 3.12.14 (`==3.12.*`, jedna blokada `repozytorium/platforma`) zamiast 3.13 |
 | `architektura-nexus.md` (kontrakty wspólne) | katalog kontraktów testowanych w budowie głównej; format zamka; wykonanie reguł zał. A.8 i A.9 w budowie; zdarzenia wyłącznie z katalogu zał. A.6 | lista kontraktów wspólnych i ich wersji; schematy (`platforma.K01`, `platforma.K02`), w tym `zdarzenia/*.v1.json` z wyliczeniem `reason`; konwencja środowisk zał. A.12 z katalogiem `aplikacja/srodowiska/` |
 | aplikacje Free, r04, r07, r15 | szablon repozytorium, bramka z profilem `free` (lista `free-bez-ai.json`), przedsionek repozytorium, rejestr pakietów, kanały klientów dla `one` i `mail`; zdarzenia `platform.*` dla powiadomień (r07) i runbooków cofnięcia (r15) | `nexus-release.toml`, `app.manifest.json` i `extensions/premium.json` każdej aplikacji (kontrakty, próby, ścieżki dostępności); transport zdarzeń (r04); serwer aktualizacji Omaha na produkcji (`one`) nasłuchujący `platform.release.promoted` i `platform.ecosystem.promoted`; migracja Nexus Mail na Node 26.8.2 (wyjątek terminowy w bramce) |
-| usługi Premium, r09, r12, r13 | ten sam potok; miejsce dla klientów natywnych (2.8); publikacja `@nexus/agent-embed`, `@nexus/agent-conversation`, `@nexus/sse-client` (zakazane w Free automatycznie przez `packages.derived`); skany CI (gitleaks, semgrep, osv, Trivy) dla r13 | `extensions.json` każdej usługi Premium; `architektura-agent-nexus.md`: odwołanie do `free-bez-ai.json` zamiast `forbidden-free-deps.txt`; decyzja o stosie klientów i sklepach (r09); metryki i dzienniki do obserwacji (r12) — do tego czasu `smoke.ready` i dziennik bramy; wymagania skanów dodatkowych (np. ZAP) z r13 jako nowe kontrole bramki |
+| usługi Premium, r09, r12, r13 | ten sam potok; miejsce dla klientów natywnych (2.8); publikacja `@nexus/agent-embed`, `@nexus/agent-conversation`, `@nexus/sse-client` (zakazane w Free automatycznie przez `packages.derived`); skany bramki (gitleaks, semgrep, osv, Trivy) dla r13 | `extensions.json` każdej usługi Premium; `architektura-agent-nexus.md`: odwołanie do `free-bez-ai.json` zamiast `forbidden-free-deps.txt`; decyzja o stosie klientów i sklepach (r09); metryki i dzienniki do obserwacji (r12) — do tego czasu `smoke.ready` i dziennik bramy; wymagania skanów dodatkowych (np. ZAP) z r13 jako nowe kontrole bramki |

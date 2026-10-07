@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `plan-wykonawczy-mail.md` (para: `architektura-mail.md`) |
 | Składnik | `mail` — Nexus Mail, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-mail`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-mail/kod` (repozytorium wewnętrzne aplikacji `nexus-mail`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-mail/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 7` (`architektura-nexus.md` rozdz. 0.3); wartości — `architektura-mail.md` rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -45,7 +45,7 @@ Numer kroku nie wyznacza kolejności wykonania; kolejność — ścieżka krytyc
 
 | Zapis | Treść kroku |
 |---|---|
-| `platforma.W04` | bramka wspólna `nexus-wydania bramka` z profilami, `bramka.yml` |
+| `platforma.W04` | bramka wspólna `nexus-wydania bramka` z profilami, uruchamiana na serwerze |
 | `platforma.W05` | runnery własne `nexus-ci`, `nexus-wydania`, `nexus-build` |
 | `platforma.W06` | szablon repozytorium i `nexus-wydania repozytorium zaloz` |
 | `platforma.W07` | artefakt i rejestr, skrzynka przyjęć, publikacja |
@@ -185,13 +185,13 @@ command = "node apps/control-plane/dist/fixtures/load.js --e2e-thread --e2e-mess
 
 | Etap | Kontrole przejścia |
 |---|---|
-| Bramka jakości (każdy PR do `main`) | `nexus-wydania bramka --profil node,web,free`: `typecheck`, `lint`, testy jednostkowe (gałęzie ≥ 95%), integracja serwera na stosie testowym, E2E Playwright na żywym stosie, testy kontraktowe (zdarzenia `solutions/04-r04.md`, `search-documents` `architektura-search.md`, `notification-previews` `solutions/07-r07.md`, konsument usunięcia `architektura-tozsamosc.md`, `@nexus/*` konsument), `nexus-contract check-events`, `nexus-contract check-extensions`, `conformance/service`, zadanie `free-no-ai`, gitleaks, osv-scanner, Semgrep, Trivy (obraz stosu testowego), `stalwart-plan` wobec schematu przypiętej wersji, migracje `expand` tylko dodające (kontrola 20 `architektura-platforma.md` część W) |
+| Bramka jakości (każda gałąź kroku przed scaleniem do `main`) | `nexus-wydania bramka --profil node,web,free`: `typecheck`, `lint`, testy jednostkowe (gałęzie ≥ 95%), integracja serwera na stosie testowym, E2E Playwright na żywym stosie, testy kontraktowe (zdarzenia `solutions/04-r04.md`, `search-documents` `architektura-search.md`, `notification-previews` `solutions/07-r07.md`, konsument usunięcia `architektura-tozsamosc.md`, `@nexus/*` konsument), `nexus-contract check-events`, `nexus-contract check-extensions`, `conformance/service`, zadanie `free-no-ai`, gitleaks, osv-scanner, Semgrep, Trivy (obraz stosu testowego), `stalwart-plan` wobec schematu przypiętej wersji, migracje `expand` tylko dodające (kontrola 20 `architektura-platforma.md` część W) |
 | Artefakt | wersja `<RRRRMMDD>-<GGMMSS>-<commit 8>` (`architektura-platforma.md` część W): zbudowany `apps/web` (Next.js standalone), `apps/control-plane` (`dist`), `deploy/` (szablony jednostek, Caddy, `www/`, plany środowisk), `meta/premium-extensions.json`, `meta/openapi.json`, `MANIFEST.sha256`; `@nexus/jmap-client`, `@nexus/bff`, `@nexus/sync` publikowane osobno z wersją semver |
 | Przedsionek repozytorium | `nexus-wydania przedsionek mail <wersja>`: migracje `expand` na bazie przedsionka, `/health/ready` 200 (dwa procesy), Stalwart przedsionka `/health/live/ready`, plan bez różnic, E2E na przedsionku zielone (konto Stalwarta po `identity.account.created`, założenie skrzynki z limitem 1, wysyłka i odbiór, hasło aplikacji przez IMAP, `mail.message.received` w strumieniu przedsionka, `premium-free-guard.spec.ts`), testssl bez High, open relay negatywny, obserwacja 30 min bez czerwonej kontroli |
 | Produkcja wewnętrzna | `nexus-wydania promuj mail <wersja>` → kanał `wewnetrzna`; artefakt w rejestrze z wynikami kontroli; PR `ekosystem aktualizuj` do `nexus-home` (wpis `mail` w `components.lock.json`); migracje zgodne wstecz o jedną wersję (test N−1) |
-| Budowa główna `nexus-home` | `ekosystem sprawdz` kod 0: `requires` Nexus Mail spełnione przez `provides` składników zamka, `provides` Nexus Mail spełniają `requires` `calendar`, `contacts`, `search`, `home` (`jmap.server`, `events.mail`, `mail.search-documents`); deklaracja punktów rozszerzeń scalona bez duplikatów (`nexus-contract check-extensions --manifest`, `solutions/04-r04.md` rozdz. 15.2.2); ta sama wersja główna pakietu kontraktu we wszystkich składnikach (`nexus-contract check-events --lock components.lock.json`) |
+| Budowa główna | `ekosystem sprawdz` kod 0: `requires` Nexus Mail spełnione przez `provides` składników zamka, `provides` Nexus Mail spełniają `requires` `calendar`, `contacts`, `search`, `home` (`jmap.server`, `events.mail`, `mail.search-documents`); deklaracja punktów rozszerzeń scalona bez duplikatów (`nexus-contract check-extensions --manifest`, `solutions/04-r04.md` rozdz. 15.2.2); ta sama wersja główna pakietu kontraktu we wszystkich składnikach (`nexus-contract check-events --lock components.lock.json`) |
 | Przedsionek ekosystemu `test.danaco-nexus.pl` | migracje `expand` na `nexus_mail_test` w kolejności `start_order`; próby dymne Nexus Mail z kroku `mail.20` (konto `dym-mail@przedsionek.danaco-nexus.pl`, plan `free` i drugie `premium`); E2E przekrojowe `architektura-platforma.md` część W 2.7.5 z udziałem poczty; obserwacja 30 min |
 | Produkcja końcowa publiczna | `ekosystem promuj`: migracje `expand` na bazie produkcji, przełączenie `mail` w kolejności `start_order`, test dymny z logowaniem kontem testowym produkcji (`/health/ready`, `/.well-known/jmap`, `GET /api/mail/v1/mailbox`), kanał `rejestr/ekosystem/kanaly/produkcja`; porażka → `ekosystem cofnij` całości z kontrolą `rollback_floor`; migracje `contract` najwcześniej 7 dni po wersji `expand` i tylko gdy żadna wersja w `produkcja-poprzednie/1…5` nie czyta usuwanych obiektów |
 | Zmiana planu Stalwarta na produkcji | osobna czynność wydania po przełączeniu kodu: `stalwart-cli apply --dry-run` z listą zmian w raporcie wydania, potem zastosowanie i `ReloadSettings`; cofnięcie = plan poprzedniej wersji artefaktu; zmiana katalogu OIDC lub nasłuchów tylko w oknie ogłoszonym klientom |
 
-Wydania wyłącznie z `main` przez PR.
+Wydania wyłącznie z `main` po zielonej bramce na serwerze (scalanie lokalne, bez PR).

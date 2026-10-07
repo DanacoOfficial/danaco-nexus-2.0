@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-migracja.md` (para: `plan-wykonawczy-migracja.md`) |
 | Składnik | `migracja` — skrypty, mapy danych, raporty zgodności i przekierowania przenoszące konta, poświadczenia, płatności, pocztę, pliki, rozmowy i adresy publiczne z Nexus AI, Nexus Mail, Nexus One i `danaco-nexus-pl` do Nexus 2.0; temat r10 |
-| Repozytorium | `DanacoGroup/nexus-platform`, katalog `migrations/` (pakiet `nexus_migracje`, polecenie `nexus-migracje`) |
+| Repozytorium | `repozytorium/platforma`, katalog `migrations/` (pakiet `nexus_migracje`, polecenie `nexus-migracje`) |
 | Pozycja w tabeli składników | `n = 6` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | fundament (warstwa 1): Nexus Home, tożsamość, platforma, płatności, system projektowy, witryna, migracja |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `migracja` |
 |---|---|
 | Identyfikator, pozycja `n` | `migracja`, 6 (bez identyfikatora usługi; skrypty w `nexus-platform`) |
-| Repozytorium | `DanacoGroup/nexus-platform`, katalog `migrations/` (pakiet `nexus_migracje`, polecenie `nexus-migracje`); bez osobnego repozytorium (`architektura-platforma.md` część W, DW-01) |
+| Repozytorium | `repozytorium/platforma`, katalog `migrations/` (pakiet `nexus_migracje`, polecenie `nexus-migracje`); bez osobnego repozytorium (`architektura-platforma.md` część W, DW-01) |
 | Porty | blok 9260–9269 zarezerwowany, nieużywany |
 | Jednostki, konta, bazy | `danaco-nexus-platform-migracja@<krok>.service` (`oneshot`, konto składnika docelowego); schemat `migrations` w bazie `nexus_platform`; role `nexus_<id>_migrator` składników docelowych z prawem zapisu tylko w oknach |
 | Tokeny | klient `nexus-platform-migrations-service` (`private_key_jwt`, `client_credentials`) z zakresami `nexus.billing.internal` i `nexus.<id>.internal` składników z trasami importu; `enabled=false` poza oknami i próbami |
