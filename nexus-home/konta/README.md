@@ -9,6 +9,7 @@ Autorzy składnika, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
+| `README.md` | opis katalogu | szkielet repozytorium | tak |
 | `apps/` | osobno budowane programy | szkielet repozytorium | tak |
 | `packages/` | biblioteki | szkielet repozytorium | tak |
 | `openapi/` | opis API generowany z kodu (`openapi.json` zaczyna się od pustych tras) | szkielet repozytorium | tak |
@@ -25,6 +26,10 @@ Autorzy składnika, potok wydań `nexus-releases`, właściciel.
 | `eslint.config.mjs` | podstawowa konfiguracja ESLint dla profilu `node` | szkielet repozytorium | tak |
 | `.gitignore` | pliki pomijane przez git | szkielet repozytorium | tak |
 | `.bramka.toml` | konfiguracja lokalnej bramki jakości (`bramka`) | krok `tozsamosc.01` | tak |
+| `eslint.rules.mjs` | reguły rozmiaru i granic warstw (zał. A.13), plik zarządzany szkieletem | szkielet repozytorium | tak |
+| `lefthook.yml` | haki git: kontrole przed zatwierdzeniem | szkielet repozytorium | tak |
+| `ruff.toml` | konfiguracja ruff (lint i formatowanie Pythona) | szkielet repozytorium | tak |
+| `turbo.json` | zadania Turborepo obszaru roboczego | szkielet repozytorium | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git.

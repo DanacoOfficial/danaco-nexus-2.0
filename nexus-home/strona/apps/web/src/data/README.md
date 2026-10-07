@@ -20,6 +20,11 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | `legal-content.json` | źródło treści dokumentów prawnych (`document`, `version`, `effective_from`, `content`); strony `/prywatnosc`, `/regulamin`, `/cookies` i API Nexus Home | witryna.11 | tak |
 | `agent-tools.json` | katalog narzędzi Agenta Nexus dla `/premium/agent/narzedzia` (eksport rejestru, do czasu modułu `agent` w `nexus-ai/kod` kopia z katalogu narzędzi Nexusa 1.0) | witryna.08 | tak |
 | `agent-tools.schema.json` | schemat katalogu narzędzi | witryna.08 | tak |
+| `site.json` | dane witryny: nazwa, język, opis, producent | witryna.02, witryna.11 | tak |
+| `seller.json` | dane sprzedawcy (Danaco Holding Group: adres, KRS, NIP, REGON) do dokumentów i stopki | witryna.02 | tak |
+| `sitemap.json` | nawigacja i struktura stron witryny | witryna.02, witryna.08 | tak |
+| `urls.production.json`, `urls.staging.json` | adresy etapów budowy: witryna, Nexus Home, indeksowanie | witryna.02 | tak |
+| `icon-aliases.json` | mapa nazw ikon na ikony systemu projektowego | witryna.02 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

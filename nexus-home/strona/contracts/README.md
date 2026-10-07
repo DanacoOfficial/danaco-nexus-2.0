@@ -11,6 +11,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `downloads.schema.json` | schemat manifestu pobierania aplikacji (`inputs/downloads.json`) | witryna.10 | tak |
+| `expectations/` | oczekiwania witryny wobec dostawców (`reserved-routes.json`); opis w `expectations/README.md` | witryna.02 | tak |
 
 
 ## Sprzątanie

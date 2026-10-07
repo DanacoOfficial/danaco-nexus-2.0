@@ -12,10 +12,10 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `app.manifest.json` | wpis rejestru aplikacji Nexus Home | krok `home.01` | tak |
 | `extensions/` | deklaracja punktów rozszerzeń Premium | krok `home.01` | tak |
-| `pyproject.toml, uv.lock` | obszar roboczy uv, ustawienia mypy i pytest | krok `home.01` | tak |
-| `package.json, pnpm-workspace.yaml, pnpm-lock.yaml, turbo.json` | obszar roboczy pnpm i zadania Turborepo | krok `home.01` | tak |
-| `nexus-release.toml, .bramka.toml, lefthook.yml, ruff.toml, eslint.config.mjs, eslint.rules.mjs, tsconfig.base.json` | pliki narzędzi i bramki (część zarządzana szkieletem repozytorium) | krok `home.01` | tak |
-| `.python-version, .nvmrc, .npmrc` | wersje narzędzi i rejestr pakietów | krok `home.01` | tak |
+| `pyproject.toml`, `uv.lock` | obszar roboczy uv, ustawienia mypy i pytest | krok `home.01` | tak |
+| `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json` | obszar roboczy pnpm i zadania Turborepo | krok `home.01` | tak |
+| `nexus-release.toml`, `.bramka.toml`, `lefthook.yml`, `ruff.toml`, `eslint.config.mjs`, `eslint.rules.mjs`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` | pliki narzędzi, bramki, TypeScriptu i testów (część zarządzana szkieletem repozytorium) | krok `home.01` | tak |
+| `.python-version`, `.nvmrc`, `.npmrc`, `.gitignore` | wersje narzędzi, rejestr pakietów i pliki pomijane przez git | krok `home.01` | tak |
 | `apps/` | programy wdrażane: web (interfejs), api (serwer), worker (prace w tle) | kroki `home.*` | tak |
 | `packages/` | biblioteki repozytorium | kroki `home.*` | tak |
 | `openapi/` | opis API generowany z kodu | kroki `home.*` | tak |

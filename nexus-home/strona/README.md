@@ -10,3 +10,31 @@ Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy),
 
 ## Zasady
 Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej bramce (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+
+## Kto korzysta
+Zespół budowy Nexus 2.0 (kroki `witryna.*`), potok wydań `nexus-releases`, Nexus Home (wejście ze strony).
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `.bramka.toml` | konfiguracja lokalnej bramki jakości | szkielet repozytorium i kroki planu | tak |
+| `.gitignore` | pliki pomijane przez git | szkielet repozytorium i kroki planu | tak |
+| `.npmrc` | rejestr pakietów `@nexus` | szkielet repozytorium i kroki planu | tak |
+| `.nvmrc` | wersja Node | szkielet repozytorium i kroki planu | tak |
+| `README.md` | opis katalogu | szkielet repozytorium i kroki planu | tak |
+| `apps/` | programy (osobno budowane i wdrażane) | szkielet repozytorium i kroki planu | tak |
+| `contracts/` | kontrakty i oczekiwania wobec innych składników | szkielet repozytorium i kroki planu | tak |
+| `deploy/` | wdrożenie: szablony jednostek, wartości etapów, wydanie | szkielet repozytorium i kroki planu | tak |
+| `eslint.config.mjs` | konfiguracja ESLint | szkielet repozytorium i kroki planu | tak |
+| `eslint.rules.mjs` | reguły rozmiaru i granic warstw (zał. A.13), zarządzane szablonem | szkielet repozytorium i kroki planu | tak |
+| `lefthook.yml` | haki git przed zatwierdzeniem | szkielet repozytorium i kroki planu | tak |
+| `nexus-release.toml` | deklaracja składnika dla potoku wydań | szkielet repozytorium i kroki planu | tak |
+| `package.json` | obszar roboczy pnpm i skrypty | szkielet repozytorium i kroki planu | tak |
+| `pnpm-lock.yaml` | zamek zależności pnpm | szkielet repozytorium i kroki planu | tak |
+| `pnpm-workspace.yaml` | pakiety obszaru roboczego pnpm | szkielet repozytorium i kroki planu | tak |
+| `tests/` | testy przekrojowe | szkielet repozytorium i kroki planu | tak |
+| `tools/` | narzędzia budowy, kontroli i pakowania | szkielet repozytorium i kroki planu | tak |
+| `turbo.json` | zadania Turborepo | szkielet repozytorium i kroki planu | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git; nowy plik lub katalog w korzeniu dopisuje się do wykazu.

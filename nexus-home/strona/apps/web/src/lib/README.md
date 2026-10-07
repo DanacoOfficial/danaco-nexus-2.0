@@ -9,6 +9,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
+| `README.md` | opis katalogu | witryna.02 | tak |
 | `stage.js` | wariant budowy z urls.<stage>.json | witryna.02 | tak |
 | `urls.js` | adresy stron i wezwań do Nexus Home | witryna.02 | tak |
 | `products.js` | dostęp do treści produktów i obszarów | witryna.02 | tak |
@@ -22,6 +23,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | `markdown.js` | render treści dokumentów prawnych (akapity, listy, tabele) na HTML | witryna.11 | tak |
 | `legal.js` | dostęp do `legal-content.json` i mapy dokumentów prawnych | witryna.11 | tak |
 | `media.js` | adresy i lista plików mediów filmów (wideo, plakat, napisy) | witryna.08 | tak |
+| `downloads.js` | manifest pobierania aplikacji: wczytanie, kolejność platform, rozmiary plików | witryna.10 | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.
