@@ -10,3 +10,12 @@ __pycache__/
 .turbo/
 coverage/
 gate-report.json
+.mypy_cache/
+test-results/
+
+# Sekrety lokalne — nigdy w repozytorium (przykłady konfiguracji jako *.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key

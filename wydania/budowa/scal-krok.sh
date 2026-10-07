@@ -22,9 +22,16 @@ for C in ${CZESCI:-.}; do
   "$P/repozytorium/wydania/budowa/bramka-kroku.sh" "$D/$C" "$ID" || { echo "$K: bramka CZERWONA ($C)"; exit 1; }
 done
 [ -z "$(git -C "$KOD" status --porcelain)" ] || { echo "$E/kod: niezapisane zmiany na main"; exit 1; }
-git -C "$KOD" "${G[@]}" merge -q --squash "krok/$K" && git -C "$KOD" "${G[@]}" commit -q -m "$K: $(git -C "$D" log -1 --format=%s)
+# tytuł z ostatniego commitu pracy, nie z automatycznego zapisu zabezpieczającego (zabezpiecz_prace.py)
+TYTUL=$(git -C "$D" log --no-merges --format=%s main..HEAD | grep -v -m 1 '^Zapis zabezpieczający')
+if ! git -C "$KOD" "${G[@]}" merge -q --squash "krok/$K"; then
+  echo "$K: scalenie do main nieudane"; git -C "$KOD" reset -q --merge; exit 1
+fi
+if ! git -C "$KOD" "${G[@]}" commit -q -m "$K: ${TYTUL:-scalenie kroku}
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" || { echo "$K: scalenie do main nieudane"; exit 1; }
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; then
+  echo "$K: commit scalenia nieudany"; git -C "$KOD" reset -q --merge; exit 1
+fi
 git -C "$KOD" worktree remove "$D" && git -C "$KOD" branch -q -D "krok/$K"
 "$P/repozytorium/wydania/budowa/wyslij-element.sh" "$E" || exit 1
 # po scaleniu pliki kroku są zbędne (decyzje są w logs/decisions.md): dzienniki bramki, postęp, notatka
