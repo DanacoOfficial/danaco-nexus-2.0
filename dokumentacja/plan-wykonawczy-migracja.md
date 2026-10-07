@@ -6,7 +6,7 @@
 |---|---|
 | Dokument | `plan-wykonawczy-migracja.md` (para: `architektura-migracja.md`) |
 | Składnik | `migracja` — skrypty, mapy danych, raporty zgodności i przekierowania przenoszące konta, poświadczenia, płatności, pocztę, pliki, rozmowy i adresy publiczne z Nexus AI, Nexus Mail, Nexus One i `danaco-nexus-pl` do Nexus 2.0; temat r10 |
-| Repozytorium | `DanacoGroup/nexus-platform`, katalog `migrations/` (pakiet `nexus_migracje`, polecenie `nexus-migracje`); bez osobnego repozytorium (decyzja DW-01) |
+| Repozytorium | `repozytorium/platforma`, katalog `migrations/` (pakiet `nexus_migracje`, polecenie `nexus-migracje`); bez osobnego repozytorium (decyzja DW-01) |
 | Pozycja w tabeli składników | `n = 6` (`architektura-nexus.md` rozdz. 0.3); wartości — `architektura-migracja.md` rozdz. 0 |
 | Warstwa | fundament (warstwa 1): Nexus Home, tożsamość, platforma, płatności, system projektowy, witryna, migracja |
 | Data | 2026-10-04 |
@@ -21,7 +21,7 @@ Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 |---|---|
 | Nakład | 33 osobodni (`migracja.01`–`migracja.23`, rozdz. 3.1), z rezerwą 15%: 38; skrypt `migrations/tozsamosc` liczony w `tozsamosc.10`, narzędzia składników i ich testy — w planach właścicieli (rozstrzygnięcie 17) |
 | Okna | O1 (tożsamość i płatności: `tozsamosc.10`, `platnosci.P18`, profil Home), O2 (poczta i kalendarze: `mail.13`, `calendar.13`, MX `nexus.mail.pl`), O3 (chmura, AI, strony, witryna: `cloud.22`, `agent-nexus.22`, `memory.15`, `ai.16`, `agents.12`, `workspace.16`, `builder.19`, `witryna.17`); rekomendacja: niedziele 03:00–05:00 co 7 dni (W12) |
-| Repozytorium | `DanacoGroup/nexus-platform`, katalog `migrations/` |
+| Repozytorium | `repozytorium/platforma`, katalog `migrations/` |
 | Potok wydań | bramka `nexus-platform` (Python 3.12, `.python-version` = `3.12`) → przedsionek składnika `platform` (próba A na danych syntetycznych) → produkcja wewnętrzna → przypięcie w `components.lock.json` → przedsionek ekosystemu (próby A i B) → produkcja; każde okno uruchamia skrypty z przypiętej wersji artefaktu |
 | Zależności krytyczne | `tozsamosc` (`tozsamosc.04`, `tozsamosc.05`, `tozsamosc.08`–`tozsamosc.11`, `tozsamosc.16`, `tozsamosc.17`, `tozsamosc.21`), `platnosci` (`platnosci.P04`, `platnosci.P15`, `platnosci.P17`, `platnosci.P18`), `home` (`home.03`, `home.04`, `home.12`), `platforma` (`platforma.E12`, `platforma.E15`, `platforma.E19`, `platforma.E28`; `platforma.W04`, `platforma.W11`, `platforma.W12`), `witryna` (`witryna.09`, `witryna.15`–`witryna.17`), aplikacje Free i usługi Premium (narzędzia migracji), moduły r15 (`r15.08`, `r15.14`) |
 
@@ -89,7 +89,7 @@ Skrypt `migrations/tozsamosc/{przenies,sprawdz}.py` jest wspólnym artefaktem li
 
 ### 3.4 Wydanie
 
-Skrypty i artefakt Caddy są częścią `nexus-platform`: bramka jakości (Python 3.12.14, lint, typy, testy z kroku `migracja.01`, gitleaks, osv) → przedsionek repozytorium (próba A na danych syntetycznych) → produkcja wewnętrzna (artefakt `nexus-platform` w wersji `<RRRRMMDD>-<GGMMSS>-<commit>`) → budowa `nexus-home` przypina wersję w `components.lock.json` → przedsionek ekosystemu (próby A i B) → produkcja publiczna. Każde okno uruchamia skrypty i narzędzia składników z przypiętych wersji artefaktów, nie z kopii roboczych (`przebiegi.wersja_artefaktu`). Cofnięcie przekierowań = poprzednia wersja artefaktu `nexus-platform` (bez kopii pliku Caddy).
+Skrypty i artefakt Caddy są częścią `nexus-platform`: bramka jakości (Python 3.12.14, lint, typy, testy z kroku `migracja.01`, gitleaks, osv) → przedsionek repozytorium (próba A na danych syntetycznych) → produkcja wewnętrzna (artefakt `nexus-platform` w wersji `<RRRRMMDD>-<GGMMSS>-<commit>`) → budowa główna przypina wersję w `components.lock.json` → przedsionek ekosystemu (próby A i B) → produkcja publiczna. Każde okno uruchamia skrypty i narzędzia składników z przypiętych wersji artefaktów, nie z kopii roboczych (`przebiegi.wersja_artefaktu`). Cofnięcie przekierowań = poprzednia wersja artefaktu `nexus-platform` (bez kopii pliku Caddy).
 
 ---
 
@@ -147,7 +147,7 @@ Cofnięcie na każdym etapie:
 | O1 | ruch `/.well-known/*`, `/oauth/*`, `/zaloguj*` z powrotem do dostawcy OIDC Nexus AI (poprzednia wersja artefaktu Caddy), Nexus AI z powrotem na własne logowanie; tabele kont z powrotem do zapisu (`GRANT`); sesje i klucze działają (te same skróty w obu miejscach); `nexus-billing`: adres webhooka z powrotem na Nexus AI (Z4), punkt Nexus AI z 410 na 200 | `tozsamosc --odwrotnie`, potem jak obok; P2 — zdarzenia z `stripe_events` odtwarzane w Nexus AI; Nexus One: brak zmian (wystawca i JWKS te same) |
 | O2 | przywrócenie planu Stalwarta z repozytorium `nexus-ai/deploy/poczta` (`zastosuj.sh` — `architektura-mail.md` zachowuje go jako punkt cofnięcia do końca obserwacji) | P3: przywrócenie P-C2 (zatrzymany Stalwart, podmiana katalogu `/danaco/poczta/dane`); P4: przywrócenie MX OVH (`ustaw-dns.py` poprzedni etap), poczta z okresu zostaje w Stalwarcie i jest udostępniana klientom przez IMAP |
 | O3 | Caddy: poprzednia wersja artefaktu (moduły wracają do Nexus AI); Nexus AI z powrotem do zapisu; konta Nextcloud: przywrócenie `quota` z raportu kroku `migracja.08` (`occ user:setting … quota`) | P5: eksport nowych rozmów z `nexus-agent` do formatu `conversations`/`messages` (`agent-i-pamiec --odwrotnie`, wymóg do `agent-nexus.22`); baza `nexus_cloud_nextcloud` — z P-C3 |
-| witryna (`witryna.17`) | Caddy: poprzednia wersja artefaktu (portal aplikacji podaje wszystkie dawne strony); cofnięcie produkcji publicznej przez budowę `nexus-home` z poprzednim przypięciem (`architektura-witryna.md` rozdz. 10.4); przekierowania z `Cache-Control: no-cache` przez pierwsze 4 tygodnie | — |
+| witryna (`witryna.17`) | Caddy: poprzednia wersja artefaktu (portal aplikacji podaje wszystkie dawne strony); cofnięcie produkcji publicznej przez budowę główną z poprzednim przypięciem (`architektura-witryna.md` rozdz. 10.4); przekierowania z `Cache-Control: no-cache` przez pierwsze 4 tygodnie | — |
 
 Punkty cofnięcia — **każdy wymaga zatwierdzenia właściciela** (zasada: kopie tylko w zatwierdzonej automatyzacji albo jako punkt cofnięcia w planie). Bez zatwierdzenia dany etap korzysta wyłącznie z cofnięcia „przed punktem bez powrotu” z tabeli wyżej, a odpowiedni punkt bez powrotu nie jest przekraczany do czasu decyzji.
 

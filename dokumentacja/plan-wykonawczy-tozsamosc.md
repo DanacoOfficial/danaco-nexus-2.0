@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `plan-wykonawczy-tozsamosc.md` (para: `architektura-tozsamosc.md`) |
 | Składnik | `tozsamosc` (identyfikator techniczny `identity`) — jeden dostawca OIDC całego ekosystemu, konta, sesje, MFA, urządzenia, organizacje, procedury usunięcia i eksportu; temat r01 |
-| Repozytorium | `DanacoGroup/nexus-identity` |
+| Repozytorium | `nexus-home/kod/konta` |
 | Pozycja w tabeli składników | `n = 1` (`architektura-nexus.md` rozdz. 0.3); blok portów 9210–9219: produkcja 9210 (API publiczne, OIDC) i 9211 (wewnętrzny), przedsionek składnika 9215/9216, przedsionek ekosystemu 9217/9218 |
 | Warstwa | fundament (warstwa 1): Nexus Home, tożsamość, platforma, płatności, system projektowy, witryna, migracja |
 | Data | 2026-10-04 |
@@ -19,8 +19,8 @@ Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 |---|---|
 | Nakład | 94 osobodni (kroki `tozsamosc.01`–`tozsamosc.21`, rozdz. B.1) |
 | Kolejność | `tozsamosc.01` → `tozsamosc.11` (wydzielenie, skrypt migracji i pierwsze wydanie), potem `tozsamosc.12`–`tozsamosc.15` (mogą biec równolegle po `tozsamosc.04`, drugi wykonawca) i `tozsamosc.16`–`tozsamosc.21` (C.4) |
-| Repozytorium | `DanacoGroup/nexus-identity` z szablonu `nexus-platform/szablon-repozytorium/` |
-| Potok wydań | bramka → przedsionek składnika `identity.przedsionek.danaco-nexus.pl` (wystawca przedsionka, porty 9215/9216) → produkcja wewnętrzna (`rejestr/skladniki/identity/kanaly/wewnetrzna`) → PR `aktualizacja/identity` w `nexus-home` → przedsionek ekosystemu `test.danaco-nexus.pl` (porty 9217/9218) → produkcja (wystawca `https://danaco-nexus.pl`) |
+| Repozytorium | `nexus-home/kod/konta` z szablonu `nexus-platform/szablon-repozytorium/` |
+| Potok wydań | bramka → przedsionek składnika `identity.przedsionek.danaco-nexus.pl` (wystawca przedsionka, porty 9215/9216) → produkcja wewnętrzna (`rejestr/skladniki/identity/kanaly/wewnetrzna`) → aktualizacja wpisu aplikacji w zamku ekosystemu → przedsionek ekosystemu `test.danaco-nexus.pl` (porty 9217/9218) → produkcja (wystawca `https://danaco-nexus.pl`) |
 | Przed oknem O1 | `tozsamosc.01`–`tozsamosc.09` działają wyłącznie na przedsionkach z własną bazą `nexus_identity_*`; produkcję do okna O1 obsługuje dostawca OIDC Nexus AI (D23) |
 | Migracja | okno O1: skrypt bazodanowy `nexus-platform/migrations/tozsamosc/{przenies,sprawdz}.py` z `tozsamosc.10`, wykonanie `migracja.18`; raport zgodności i E2E `migracja.04`–`migracja.06`; rola `nexus_identity_migrator` z dostępem do bazy `nexus` tylko w oknie; sesje przeglądarkowe przenoszone 1:1, klucze `nxd_` ważne do warunku W7 (B.4) |
 | Zależności krytyczne | `platforma` (część E: środowiska i role; część W: szablon i bramka), `home` (ekrany `/zaloguj*`, `home.14`), `platnosci` (migawka uprawnień, `platnosci.U04`, `platnosci.U09`), `design` (komponenty ekranów logowania, `design.08`) |
@@ -115,8 +115,8 @@ Uwaga do kolejności: błędy 1–10 dotyczą dzisiejszej produkcji Nexus AI. Ł
 |---|---|---|
 | Bramka repozytorium | ruff, mypy, pytest (pełny przebieg przy zmianach w `deploy/`, zależnościach i co 24 h — audyt 06), gitleaks git, osv-scanner dla `uv.lock` i `pnpm-lock.yaml` (pakiet TS), Trivy, kontrola „Free bez AI”, `oasdiff breaking` dla `openapi/openapi.json`, walidacja schematów zdarzeń, test kontraktowy wspólny `architektura-nexus.md` zał. A.1.7 | wszystko zielone; liczba testów nie mniejsza niż w poprzednim wydaniu |
 | Przedsionek repozytorium | `danaco-nexus-identity-przedsionek` z wystawcą przedsionka, bazą `nexus_identity_przedsionek`, własnym katalogiem kluczy i zestawem klientów przedsionka; ekrany `/zaloguj` z przypiętej wersji artefaktu `nexus-home` | `GET /health/ready?rodzaj=ciezka` → 200; E2E kroków `tozsamosc.08`, `tozsamosc.09`, `tozsamosc.13` zielone; test dymny z logowaniem kontem testowym; obserwacja 30 min (audyt 06) |
-| Produkcja wewnętrzna | artefakt `<RRRRMMDD>-<GGMMSS>-<commit>` w rejestrze (`architektura-platforma.md` część W), wpis w `components.lock.json` `nexus-home` | budowa główna `nexus-home` przypina wersję; przedsionek ekosystemu przechodzi E2E logowania wszystkich aplikacji |
-| Produkcja publiczna | przez budowę `nexus-home` | test dymny z logowaniem; automatyczne cofnięcie przy czerwonym teście; migracje schematu wyłącznie „rozszerz → przenieś → zawęź” |
+| Produkcja wewnętrzna | artefakt `<RRRRMMDD>-<GGMMSS>-<commit>` w rejestrze (`architektura-platforma.md` część W), wpis w `components.lock.json` (zamek ekosystemu) | budowa główna przypina wersję; przedsionek ekosystemu przechodzi E2E logowania wszystkich aplikacji |
+| Produkcja publiczna | przez budowę główną | test dymny z logowaniem; automatyczne cofnięcie przy czerwonym teście; migracje schematu wyłącznie „rozszerz → przenieś → zawęź” |
 
 ---
 

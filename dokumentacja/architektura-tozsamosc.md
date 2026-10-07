@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-tozsamosc.md` (para: `plan-wykonawczy-tozsamosc.md`) |
 | Składnik | `tozsamosc` (identyfikator techniczny `identity`) — jeden dostawca OIDC całego ekosystemu, konta, sesje, MFA, urządzenia, organizacje, procedury usunięcia i eksportu; temat r01 |
-| Repozytorium | `DanacoGroup/nexus-identity` |
+| Repozytorium | `nexus-home/kod/konta` |
 | Pozycja w tabeli składników | `n = 1` (`architektura-nexus.md` rozdz. 0.3); blok portów 9210–9219 |
 | Warstwa | fundament (warstwa 1): Nexus Home, tożsamość, platforma, płatności, system projektowy, witryna, migracja |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `tozsamosc` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `identity`, 1 |
-| Repozytorium | `DanacoGroup/nexus-identity` |
+| Repozytorium | `nexus-home/kod/konta` |
 | Porty produkcji | 9210 HTTP (OIDC `/.well-known/*`, `/oauth/*`, `/api/identity/v1/*`, `/health/*`), 9211 wewnętrzny (`/api/identity/v1/internal/*`, trasy operatora, `/metrics`); proces roboczy bez portu HTTP |
 | Porty przedsionków | przedsionek składnika 9215 / 9216 (własny wystawca `https://identity.przedsionek.danaco-nexus.pl`), przedsionek ekosystemu 9217 / 9218 (wystawca `https://test.danaco-nexus.pl`) |
 | Konta, bazy, Valkey | `nexus-identity`, `nexus-identity-test`, `nexus-identity-przedsionek`; bazy `nexus_identity`, `nexus_identity_test`, `nexus_identity_przedsionek`; role `nexus_identity_app`, `nexus_identity_migrator`; klucze `identity:*` |
@@ -156,7 +156,7 @@ Składnik nie wywołuje modeli AI (zasada „Free bez AI”, `architektura-nexus
 
 ## A.3 Repozytorium i moduły
 
-Repozytorium `DanacoGroup/nexus-identity`. Stos: Python 3.12 (jak produkcja Nexus AI, audyt 06 „CI na innym Pythonie”; wersja z `architektura-nexus.md` zał. A.10), FastAPI, SQLAlchemy 2 async, Alembic, PostgreSQL (baza `nexus_identity`, rola `nexus_identity_app`, przedsionek `nexus_identity_test`, przedsionek repozytorium `nexus_identity_przedsionek`), Valkey (użytkownik ACL `nexus_identity`: liczniki, pamięć uprawnień, wyzwania, lista cofnięć). Brak interfejsu użytkownika w repozytorium: ekrany `/zaloguj…` buduje `nexus-home` (`architektura-home.md` rozdz. 2.8). Uzasadnienie stosu: kod produkcyjny dostawcy jest w Pythonie i działa dla Nexus One; przepisanie na NestJS (stos `nexus-mail-accounts`) zerwałoby ciągłość produkcji (decyzja D1).
+Repozytorium `nexus-home/kod/konta`. Stos: Python 3.12 (jak produkcja Nexus AI, audyt 06 „CI na innym Pythonie”; wersja z `architektura-nexus.md` zał. A.10), FastAPI, SQLAlchemy 2 async, Alembic, PostgreSQL (baza `nexus_identity`, rola `nexus_identity_app`, przedsionek `nexus_identity_test`, przedsionek repozytorium `nexus_identity_przedsionek`), Valkey (użytkownik ACL `nexus_identity`: liczniki, pamięć uprawnień, wyzwania, lista cofnięć). Brak interfejsu użytkownika w repozytorium: ekrany `/zaloguj…` buduje `nexus-home` (`architektura-home.md` rozdz. 2.8). Uzasadnienie stosu: kod produkcyjny dostawcy jest w Pythonie i działa dla Nexus One; przepisanie na NestJS (stos `nexus-mail-accounts`) zerwałoby ciągłość produkcji (decyzja D1).
 
 ```
 nexus-identity/

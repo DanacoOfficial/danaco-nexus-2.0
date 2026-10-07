@@ -1,7 +1,7 @@
 # nexus-2
 
 ## Cel
-Projekt i plan wykonawczy Nexus 2.0: przeorganizowanie marki Nexus w jeden ekosystem pod kontem użytkownika Nexus Home (10 aplikacji usługowych Free i 9 usług Premium), z osobnymi repozytoriami składników budowanymi pod repozytorium głównym `nexus-home`.
+Projekt i plan wykonawczy Nexus 2.0: przeorganizowanie marki Nexus w jeden ekosystem pod kontem użytkownika Nexus Home (10 aplikacji usługowych Free i 9 usług Premium), z 16 aplikacjami w repozytoriach wewnętrznych `nexus-<aplikacja>/kod` i jednym repozytorium GitHub `DanacoGroup/danaco-nexus-2.0` (`architektura-nexus.md` rozstrzygnięcia 28 i 29).
 
 ## Kto korzysta
 Właściciel (decyzje, kolejność prac), konta `admin` i `agent` przy realizacji planu.

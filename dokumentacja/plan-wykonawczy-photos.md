@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `plan-wykonawczy-photos.md` (para: `architektura-photos.md`) |
 | Składnik | `photos` — Nexus Photos, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-photos`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-photos/kod` (repozytorium wewnętrzne aplikacji `nexus-photos`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-photos/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 10` (`architektura-nexus.md` rozdz. 0.3); wartości — `architektura-photos.md` rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -66,11 +66,11 @@ Pozycje powyżej 10 osobodni: brak. `photos.09` (10 osobodni): pełny interfejs 
 
 | Etap | Kontrola przejścia |
 |---|---|
-| 1. Bramka jakości (PR do `main`) | profil `python` + `web` + `free`: lint, typy, testy jednostkowe i kontraktowe, zestaw wzorcowy EXIF i usuwania lokalizacji, gitleaks, osv-scanner, `check-events`, `check-extensions`, `free-no-ai`, „brak rozpoznawania treści”, `conformance/*`, testy `search-contract` |
+| 1. Bramka jakości (gałąź kroku przed scaleniem do `main`) | profil `python` + `web` + `free`: lint, typy, testy jednostkowe i kontraktowe, zestaw wzorcowy EXIF i usuwania lokalizacji, gitleaks, osv-scanner, `check-events`, `check-extensions`, `free-no-ai`, „brak rozpoznawania treści”, `conformance/*`, testy `search-contract` |
 | 2. Budowa artefaktu | `<RRRRMMDD>-<GGMMSS>-<commit>`, niezmienny, podpisany; `meta/openapi.json`, `meta/premium-extensions.json`, plik GeoNames z sumą |
 | 3. Przedsionek repozytorium (`photos.przedsionek.danaco-nexus.pl`, porty 9305–9306) | wymaga przedsionka `nexus-cloud` w wersji spełniającej kontrakt `@nexus/cloud-api-client`; `/health/ready?rodzaj=lekka` = 200 (test dymny potoku); test dymny z logowaniem OIDC; E2E zielone; test usuwania lokalizacji na żywych linkach; reindeksacja konta testowego; obserwacja 30 min |
 | 4. Produkcja wewnętrzna | `nexus-wydania promuj` → kanał `wewnetrzna`; migracje Alembic wyłącznie `expand`; PR `ekosystem aktualizuj` do `nexus-home` |
-| 5. Budowa główna `nexus-home` | wersja `photos` przypięta w `components.lock.json` razem z wersją `cloud` spełniającą kontrakt (kontrola `oasdiff` klienta Cloud używanego przez Photos) |
+| 5. Budowa główna | wersja `photos` przypięta w `components.lock.json` razem z wersją `cloud` spełniającą kontrakt (kontrola `oasdiff` klienta Cloud używanego przez Photos) |
 | 6. Przedsionek ekosystemu (`photos.test.danaco-nexus.pl`, porty 9307–9308) | testy dymne swoiste Photos: przesłanie zdjęcia przez powłokę → widoczne w osi czasu ≤ 10 s; link publiczny bez lokalizacji; rozbicie `used_by_source.photos` w `GET /api/cloud/v1/quota` wzrosło o rozmiar zdjęcia; wyszukanie zdjęcia po nazwie miejsca w Nexus Search; obserwacja 30 min |
 | 7. Produkcja publiczna | `ekosystem promuj`; migracje `contract` po oknie cofnięcia; test dymny produkcji; cofnięcie `ekosystem cofnij --skladnik photos` (miniatury zgodne wstecz — format WebP i ścieżki bez zmian) |
 

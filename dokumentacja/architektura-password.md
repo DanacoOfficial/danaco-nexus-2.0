@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-password.md` (para: `plan-wykonawczy-password.md`) |
 | Składnik | `password` — Nexus Password, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-password`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-password/kod` (repozytorium wewnętrzne aplikacji `nexus-password`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-password/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 13` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `password` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `password`, 13 |
-| Repozytorium | `DanacoGroup/nexus-password` |
+| Repozytorium | `nexus-password/kod` |
 | Porty | produkcja 9330 (HTTP) / 9331 (wewnętrzny); przedsionek składnika 9335 / 9336; przedsionek ekosystemu 9337 / 9338; procesy dodatkowe — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-password`, `nexus-password-test`, `nexus-password-przedsionek`; bazy `nexus_password`, `nexus_password_test`, `nexus_password_przedsionek`; role `nexus_password_app`, `nexus_password_migrator`; klucze Valkey `password:*` |
 | Hosty (wariant poddomen) | `password.danaco-nexus.pl`, `password.test.danaco-nexus.pl`, `password.przedsionek.danaco-nexus.pl` |

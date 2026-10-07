@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-studio.md` (para: `plan-wykonawczy-studio.md`) |
 | Składnik | `studio` — Nexus Studio, usługa Nexus Premium |
-| Repozytorium | `DanacoGroup/nexus-studio`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/studio` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 22` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | usługi Nexus Premium (warstwa 3): Agent Nexus, AI, Memory, Workspace, Builder, Studio, Video, Audio, Agents |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `studio`, 22 |
-| Repozytorium | `DanacoGroup/nexus-studio` (gałąź `main`, wydania przez PR) |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/studio` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-studio` (produkcja), `nexus-studio-test` (przedsionek ekosystemu), `nexus-studio-przedsionek` (przedsionek składnika) |
 | Baza PostgreSQL | `nexus_studio` (klaster produkcji 5433), role `nexus_studio_app` (DML) i `nexus_studio_migrator` (DDL, tylko jednostka `danaco-nexus-studio-migracje`); przedsionek ekosystemu `nexus_studio_test`, przedsionek składnika `nexus_studio_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_studio`, klucze `studio:*`, strumień `nexus:events:studio`; przedsionek ekosystemu `nexus_studio_test`, `test:studio:*`; przedsionek składnika `nexus_studio_przedsionek`, `przedsionek:studio:*` |
@@ -298,7 +298,7 @@ Przykład `background_blur@1`: krok `cut` — `rembg` (`i -m birefnet-general {i
 
 Wersje: render w toku zawsze kończy się na swoim zrzucie `job_spec`, więc wydanie nowej specyfikacji (albo cofnięcie Studio) nie zmienia renderów trwających; wersję operacji zapisuje para `operation` + `spec_version` w `renders`.
 
-Lista dozwolona programów: plik `allowlist/studio.yaml` (programy wszystkich specyfikacji, `heavy_allowed` dla `rembg`, `transparent-background`, `realesrgan`, `iopaint`, `sd-cpp`, `sd-cpp-serwer`, `danaco-twarze`, `logo3d`, `mockup`, `ocena-estetyki`), wydawany w artefakcie `nexus-studio` i wczytywany przez `nexus-agent` do `agent.service_program_allowlist` (wiersze `service=studio`) z manifestu budowy głównej `nexus-home`. Mechanizm wczytania: `architektura-agent-nexus.md` rozdz. 8.4 (U-01).
+Lista dozwolona programów: plik `allowlist/studio.yaml` (programy wszystkich specyfikacji, `heavy_allowed` dla `rembg`, `transparent-background`, `realesrgan`, `iopaint`, `sd-cpp`, `sd-cpp-serwer`, `danaco-twarze`, `logo3d`, `mockup`, `ocena-estetyki`), wydawany w artefakcie `nexus-studio` i wczytywany przez `nexus-agent` do `agent.service_program_allowlist` (wiersze `service=studio`) z manifestu budowy głównej. Mechanizm wczytania: `architektura-agent-nexus.md` rozdz. 8.4 (U-01).
 
 Ciągłość uprawnień: kroki 2+ startują po zakończeniu poprzedniego, kiedy token użytkownika z żądania może już wygasnąć (access token 15 min). Studio zleca je trasą `POST /api/agent/v1/internal/tasks` tokenem usługi `nexus-studio-service` (`client_credentials`) z polami `on_behalf_of_user_id` i `parent_task_id`, przyjmowaną tylko, gdy `parent_task_id` należy do tego samego użytkownika i usługi i zakończył się w ostatnich 10 min (`architektura-agent-nexus.md` rozdz. 7.2, U-02).
 
@@ -688,5 +688,5 @@ Wymagania z opracowania r12 (`solutions/12-r12.md`), odfiltrowane do wierszy dot
 | D-25 | (zmienione 2026-10-04 według rozstrzygnięcia wiążącego 4) Jedynym wyzwalaczem usunięcia danych konta w Studio jest zdarzenie `identity.account.deleted` (konsument w grupie `studio.events`) z potwierdzeniem `POST /api/identity/v1/internal/deletions/{sub}/receipts/studio`; rejestracja odbiorcy w `deletion_consumers` `nexus-identity` | koordynator procedury jest jeden (`nexus-identity`); usunięcie przed zatrzymaniem przebiegów i transakcją tożsamości (krok 2) otwierałoby okno niespójności | nie — po wdrożeniu usunięte dane nie wracają; sama zmiana projektu odwracalna |
 | D-26 | Punkty zdrowia Studio: `/health/live` i `/health/ready` na porcie HTTP, `/metrics` na porcie wewnętrznym (`solutions/12-r12.md`, D16, rozstrzygnięcie wiążące 10) | jedna sonda blackbox i jedno `doctor --ekosystem` dla wszystkich procesów ekosystemu | tak |
 | D-27 | Pakiet narzędzi agenta rejestrowany punktem wejścia `nexus_agent.tools`, tryby `studio_logo`, `studio_image` przez `nexus_agent.modes` (`architektura-agent-nexus.md` D28) | jedna konwencja nazw grup punktów wejścia w ekosystemie | tak |
-| D-28 | Wydanie Studio kończy się przypięciem wpisu `components.studio` w `nexus-home/components.lock.json` przez PR potoku (`architektura-platforma.md` część W 2.7.1, 2.7.4); ten wpis jest jedynym źródłem wersji pakietu narzędzi agenta, listy dozwolonej i `nexus-imaging` dla innych składników | budowa główna składa ekosystem wyłącznie z zamka; cofnięcie przez poprzedni wpis zamka | tak |
+| D-28 | Wydanie Studio kończy się przypięciem wpisu `components.studio` w `components.lock.json` (zamek ekosystemu w `materialy/potok/wydania/ecosystem/`) przez potok (`architektura-platforma.md` część W 2.7.1, 2.7.4); ten wpis jest jedynym źródłem wersji pakietu narzędzi agenta, listy dozwolonej i `nexus-imaging` dla innych składników | budowa główna składa ekosystem wyłącznie z zamka; cofnięcie przez poprzedni wpis zamka | tak |
 

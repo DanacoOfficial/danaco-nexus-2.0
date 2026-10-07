@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-ai.md` (para: `plan-wykonawczy-ai.md`) |
 | Składnik | `ai` — Nexus AI, usługa Nexus Premium |
-| Repozytorium | `DanacoGroup/nexus-ai`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-ai/kod` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 18` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | usługi Nexus Premium (warstwa 3): Agent Nexus, AI, Memory, Workspace, Builder, Studio, Video, Audio, Agents |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `ai`, 18 |
-| Repozytorium | `DanacoGroup/nexus-ai` (gałąź `main`, wydania przez PR) |
+| Repozytorium | `nexus-ai/kod` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją) |
 | Konta systemowe | `nexus-ai` (produkcja), `nexus-ai-test` (przedsionek ekosystemu), `nexus-ai-przedsionek` (przedsionek składnika) |
 | Baza PostgreSQL | `nexus_ai` (klaster produkcji 5433), role `nexus_ai_app` (DML) i `nexus_ai_migrator` (DDL, tylko jednostka `danaco-nexus-ai-migracje`); przedsionek ekosystemu `nexus_ai_test`, przedsionek składnika `nexus_ai_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_ai`, klucze `ai:*`, strumień `nexus:events:ai`; przedsionek ekosystemu `nexus_ai_test`, `test:ai:*`; przedsionek składnika `nexus_ai_przedsionek`, `przedsionek:ai:*` |
@@ -282,7 +282,7 @@ Kody odpowiedzi agenta obsługiwane przez Nexus AI:
 | `429` | `zbyt-wiele-zadan` | komunikat „Masz już maksymalną liczbę zadań w toku” z listą z paska zadań; nowa wiadomość nie jest gubiona (zostaje w polu edycji) |
 | `404` | — | rozmowa lub przebieg niedostępne (cudzy albo usunięty) |
 
-Wtyczka narzędzi: pakiet `nexus_ai_agent_tools` (nazwa według `architektura-agent-nexus.md` rozdz. 6: `nexus_<id>_agent_tools`) rejestruje narzędzia przez punkt wejścia **`nexus_agent.tools`**, a instrukcje trybów przez `nexus_agent.modes` (`architektura-agent-nexus.md` D28: przestrzeń nazw pakietu, który grupę czyta); `nexus-agent` ładuje go w wersji przypiętej w budowie głównej `nexus-home` (krok `agent-nexus.12`, tryby — `agent-nexus.24`). Kolizja nazwy narzędzia lub trybu z innym pakietem przerywa start serwera narzędzi (`/health/ready` 503). Narzędzia pakietu: 11 pozycji przypisanych do `ai` w tabeli `architektura-agent-nexus.md` rozdz. 6 oraz 3 nowe — razem 14 (7 widocznych, 7 ukrytych):
+Wtyczka narzędzi: pakiet `nexus_ai_agent_tools` (nazwa według `architektura-agent-nexus.md` rozdz. 6: `nexus_<id>_agent_tools`) rejestruje narzędzia przez punkt wejścia **`nexus_agent.tools`**, a instrukcje trybów przez `nexus_agent.modes` (`architektura-agent-nexus.md` D28: przestrzeń nazw pakietu, który grupę czyta); `nexus-agent` ładuje go w wersji przypiętej w budowie głównej (krok `agent-nexus.12`, tryby — `agent-nexus.24`). Kolizja nazwy narzędzia lub trybu z innym pakietem przerywa start serwera narzędzi (`/health/ready` 503). Narzędzia pakietu: 11 pozycji przypisanych do `ai` w tabeli `architektura-agent-nexus.md` rozdz. 6 oraz 3 nowe — razem 14 (7 widocznych, 7 ukrytych):
 
 | Narzędzie | Nr w `architektura-agent-nexus.md` | Widoczne dla agenta | Wywołanie przez moduł okna | Źródło |
 |---|---|---|---|---|
@@ -624,7 +624,7 @@ Moduł każdej aplikacji deklaruje potrzeby natywne w sekcji `native` pliku `app
 
 #### 10.4.2 Wejście artefaktów klientów do budowy głównej i przedsionka ekosystemu
 
-Binaria są budowane i podpisywane w potoku repozytorium klienta (`wydanie.yml`, runner `nexus-wydania`, `architektura-platforma.md` 2.8, rodzaj `client`); budowa główna `nexus-home` przypina je w `components.lock.json` i sprawdza zgodność `native-manifest.json` z sekcjami `native` (`r09.13`). Kanały: `dev` = przedsionek repozytorium, `beta` = produkcja wewnętrzna, `stable` = produkcja publiczna.
+Binaria są budowane i podpisywane w potoku wydań na serwerze (`nexus-wydania artefakt zbuduj` po scaleniu do `main` repozytorium wewnętrznego aplikacji klienta, `architektura-platforma.md` 2.8, rodzaj `client`); budowa główna przypina je w `components.lock.json` i sprawdza zgodność `native-manifest.json` z sekcjami `native` (`r09.13`). Kanały: `dev` = przedsionek repozytorium, `beta` = produkcja wewnętrzna, `stable` = produkcja publiczna.
 
 ### 10.5 Macierz: aplikacja × platforma
 
@@ -769,6 +769,6 @@ Wymagania z opracowania r12 (`solutions/12-r12.md`), odfiltrowane do wierszy dot
 | D-r09-6 | Klucze urządzeń `nxd_…` (Android, desktop, rozszerzenie, przekaźnik komputera) zastąpione tokenami OIDC z PKCE (klienci publiczni) | jedna tożsamość (r01); dziś rozszerzenie wymaga ręcznego wklejenia klucza; `architektura-home.md` sprawa 4.2 nr 5, wariant (c) | nie (po migracji) |
 | D-r09-7 | Szkice SMS (`READ_SMS`) tylko w wariancie APK spoza Google Play | polityka Play dopuszcza `READ_SMS` dla domyślnych aplikacji SMS | tak |
 | D-r09-8 | Płatność Premium w aplikacjach sklepowych: NIEZNANE — do decyzji w `r03`/`r14`; rekomendacja: zakup wyłącznie w witrynie, aplikacje odblokowują Premium po zalogowaniu | prowizja sklepów i zgodność z modelem „konto jako fundament”; ryzyko przeglądu opisane w 10.7.4 | tak |
-| D-r09-9 | Powłoki w osobnych repozytoriach `nexus-mobile` i `nexus-desktop` (właściciel: składnik `home`), most `@nexus/native` w `nexus-home/packages/native-bridge`, rozszerzenie w `nexus-ai/clients/extension`; potoki repozytoriów klientów wydają artefakt źródłowy z `native-manifest.json`, a binaria sklepowe powstają w etapie „klienci natywne” budowy głównej `nexus-home` i przechodzą przedsionek ekosystemu → produkcja publiczna bez ponownej budowy | zasada zlecenia „każdy element to osobne repozytorium”; różne łańcuchy narzędzi i sekrety; binaria muszą zawierać powłokę web z budowy głównej; wariant repozytoriów jest decyzją właściciela (`architektura-nexus.md` rozdz. 19, nr 12), od niej zależy miejsce wykonawcy `pc_*` (rozdz. 10.4.1) | tak |
+| D-r09-9 | Powłoki w osobnych repozytoriach `nexus-mobile` i `nexus-desktop` (właściciel: składnik `home`), most `@nexus/native` w `nexus-home/packages/native-bridge`, rozszerzenie w `nexus-ai/clients/extension`; potoki repozytoriów klientów wydają artefakt źródłowy z `native-manifest.json`, a binaria sklepowe powstają w etapie „klienci natywne” budowy głównej i przechodzą przedsionek ekosystemu → produkcja publiczna bez ponownej budowy | zasada zlecenia „każdy element to osobne repozytorium”; różne łańcuchy narzędzi i sekrety; binaria muszą zawierać powłokę web z budowy głównej; wariant repozytoriów jest decyzją właściciela (`architektura-nexus.md` rozdz. 19, nr 12), od niej zależy miejsce wykonawcy `pc_*` (rozdz. 10.4.1) | tak |
 | D-r09-10 | Sekrety podpisu sklepów dostępne wyłącznie budowie głównej; przedsionki repozytoriów klientów podpisują kluczem testowym | jedno miejsce przechowywania i użycia kluczy wydania; mniejsza powierzchnia wycieku | tak |
 

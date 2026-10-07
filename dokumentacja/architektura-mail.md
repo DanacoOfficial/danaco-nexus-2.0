@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-mail.md` (para: `plan-wykonawczy-mail.md`) |
 | Składnik | `mail` — Nexus Mail, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-mail`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-mail/kod` (repozytorium wewnętrzne aplikacji `nexus-mail`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-mail/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 7` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `mail` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `mail`, 7 |
-| Repozytorium | `DanacoGroup/nexus-mail` |
+| Repozytorium | `nexus-mail/kod` |
 | Porty | produkcja 9270 (HTTP) / 9271 (wewnętrzny); przedsionek składnika 9275 / 9276; przedsionek ekosystemu 9277 / 9278; procesy dodatkowe — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-mail`, `nexus-mail-test`, `nexus-mail-przedsionek`; bazy `nexus_mail`, `nexus_mail_test`, `nexus_mail_przedsionek`; role `nexus_mail_app`, `nexus_mail_migrator`; klucze Valkey `mail:*` |
 | Hosty (wariant poddomen) | `mail.danaco-nexus.pl`, `mail.test.danaco-nexus.pl`, `mail.przedsionek.danaco-nexus.pl` |

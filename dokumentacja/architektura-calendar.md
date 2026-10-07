@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-calendar.md` (para: `plan-wykonawczy-calendar.md`) |
 | Składnik | `calendar` — Nexus Calendar, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-calendar`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-calendar/kod` (repozytorium wewnętrzne aplikacji `nexus-calendar`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-calendar/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 11` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `calendar` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `calendar`, 11 |
-| Repozytorium | `DanacoGroup/nexus-calendar` |
+| Repozytorium | `nexus-calendar/kod` |
 | Porty | produkcja 9310 (HTTP) / 9311 (wewnętrzny); przedsionek składnika 9315 / 9316; przedsionek ekosystemu 9317 / 9318; procesy dodatkowe — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-calendar`, `nexus-calendar-test`, `nexus-calendar-przedsionek`; bazy `nexus_calendar`, `nexus_calendar_test`, `nexus_calendar_przedsionek`; role `nexus_calendar_app`, `nexus_calendar_migrator`; klucze Valkey `calendar:*` |
 | Hosty (wariant poddomen) | `calendar.danaco-nexus.pl`, `calendar.test.danaco-nexus.pl`, `calendar.przedsionek.danaco-nexus.pl` |

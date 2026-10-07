@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | `architektura-contacts.md` (para: `plan-wykonawczy-contacts.md`) |
 | Składnik | `contacts` — Nexus Contacts, aplikacja usługowa Free (bez AI) |
-| Repozytorium | `DanacoGroup/nexus-contacts`, budowane pod repozytorium głównym `nexus-home` |
+| Repozytorium | `nexus-contacts/kod` (repozytorium wewnętrzne aplikacji `nexus-contacts`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-contacts/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 12` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `contacts` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `contacts`, 12 |
-| Repozytorium | `DanacoGroup/nexus-contacts` |
+| Repozytorium | `nexus-contacts/kod` |
 | Porty | produkcja 9320 (HTTP) / 9321 (wewnętrzny); przedsionek składnika 9325 / 9326; przedsionek ekosystemu 9327 / 9328; procesy dodatkowe — rozdz. 0.1 |
 | Konta, bazy, Valkey | `nexus-contacts`, `nexus-contacts-test`, `nexus-contacts-przedsionek`; bazy `nexus_contacts`, `nexus_contacts_test`, `nexus_contacts_przedsionek`; role `nexus_contacts_app`, `nexus_contacts_migrator`; klucze Valkey `contacts:*` |
 | Hosty (wariant poddomen) | `contacts.danaco-nexus.pl`, `contacts.test.danaco-nexus.pl`, `contacts.przedsionek.danaco-nexus.pl` |
