@@ -1,10 +1,10 @@
-# nexus-platform/packages
+# umowy/packages
 
 ## Cel
-Biblioteki repozytorium.
+Pakiety kontraktowe Nexus 2.0 (Python i TypeScript): kontrakty API, kontrakt aplikacji, szyna zdarzeń.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Platforma, aplikacje Nexus 2.0 (indeks pakietów `nexus`, rejestr npm), agenci budowy.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -16,7 +16,6 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `events-python/` | pakiet `nexus-events` i polecenie `nexus-events` (szyna zdarzeń) | krok `r04.R04` | tak |
 | `events-ts/` | pakiet `@nexus/events` (szyna zdarzeń, odpowiednik `events-python`) | krok `r04.R05` | tak |
 | `app-contract-ts/` | pakiet `@nexus/app-contract` (strażnik wyjścia HTTP warstwy 5) | krok `r04.K05` | tak |
-| `repository-template/` | szkielet repozytoriów Nexusa (pliki `.tmpl`) dla `nexus-releases repository create` | krok `platforma.W06` | tak |
 
 
 ## Sprzątanie

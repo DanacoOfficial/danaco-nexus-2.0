@@ -75,10 +75,10 @@ def magazyn_skladnika(rejestr: Path, identyfikator: str, blokady: Path) -> Magaz
 
 
 def magazyn_ekosystemu(rejestr: Path, blokady: Path) -> Magazyn:
-    """Wersje w `releases/ecosystem/`, kanały w `releases/channels/`; każdy kanał ma blokadę `<kanał>.lock`."""
+    """Wersje w `wydania/ecosystem/`, kanały w `wydania/ecosystem/channels/`; każdy kanał ma blokadę `<kanał>.lock`."""
     return Magazyn(
         wersje=rejestr / "ecosystem",
-        kanaly=rejestr / "channels",
+        kanaly=rejestr / "ecosystem" / "channels",
         blokady=blokady,
         kanaly_dozwolone=KANALY_EKOSYSTEMU,
     )

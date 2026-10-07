@@ -12,6 +12,8 @@ from .errors import BladIntegralnosci
 from .storage import Magazyn
 from .symlinks import nazwa_wersji
 
+KATALOG_KANALOW = "channels"
+
 NAZWA_MANIFESTU_WYDANIA = "manifest.json"
 _PODPIS_MANIFESTU = "manifest.json.bundle"
 
@@ -31,13 +33,17 @@ class InformacjaOWersji:
 
 
 def lista_wersji(katalog_wersji: Path) -> list[str]:
-    """Wersje od najstarszej; pomija wpisy ukryte i katalogi `<wersja>.tmp` w trakcie przyjęcia."""
+    """Wersje od najstarszej; pomija wpisy ukryte, katalogi `<wersja>.tmp` w trakcie przyjęcia
+    i katalog kanałów ekosystemu (`ecosystem/channels`)."""
     if not katalog_wersji.is_dir():
         return []
     return sorted(
         wpis.name
         for wpis in katalog_wersji.iterdir()
-        if wpis.is_dir() and not wpis.name.startswith(".") and not wpis.name.endswith(".tmp")
+        if wpis.is_dir()
+        and not wpis.name.startswith(".")
+        and not wpis.name.endswith(".tmp")
+        and wpis.name != KATALOG_KANALOW
     )
 
 
