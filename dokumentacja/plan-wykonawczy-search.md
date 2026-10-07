@@ -45,7 +45,9 @@ Treść kroków innych składników — rozdz. 7. Kroki przekrojowe rozwiązania
 
 77 osobodni po stronie `nexus-search` (`search.01` obejmuje BFF). Żadna pozycja nie przekracza 10 osobodni. Nakład aplikacji źródłowych na kontrakt i zdarzenia (architektura rozdz. 10.6.1) liczy się w ich planach; kroki przekrojowe r06 (2,5 osd) — `solutions/06-r06.md` rozdz. 12.2. Przy decyzji właściciela przywracającej historię One (O-04) albo przepustki (O-05): +0,5 osobodnia na źródło w `search.09`.
 
-## 3. Wymagania migracyjne (`architektura-migracja.md`)
+## 3. Wymagania migracyjne (poza planem 2.0)
+
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
 
 | Co | Skąd | Kolejność | Uwagi |
 |---|---|---|---|
@@ -111,7 +113,6 @@ Blokady zewnętrzne: umowa i klucz API dostawcy wyszukiwania w sieci (O-07); prz
 | `mail.05`, `cloud.13`, `cloud.14`, `photos.10`, `calendar.09`, `calendar.10`, `contacts.08`, `chat.11` | plany aplikacji | trasy `search-documents`, `search-acl-groups` i zdarzenia źródeł | `search.07`, `search.09` |
 | `one.19` | `plan-wykonawczy-one.md` | pozycja „Nexus Search” i pole nowej karty | `search.14` |
 | `memory.07`, `memory.08` | `plan-wykonawczy-memory.md` | zgody i dziennik dostępu; indeksowanie semantyczne | `search.15` |
-| `migracja.18`, `migracja.19` | `plan-wykonawczy-migracja.md` | okna przełączenia aplikacji | `search.17` |
 | `r12.02`, `r12.25` | `solutions/12-r12.md` | obserwowalność | `search.16` |
 
 ### 7.2 Kroki Nexus Search, na które czekają inni

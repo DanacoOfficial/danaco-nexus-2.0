@@ -41,7 +41,9 @@ Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 
 Pozycje powyżej 10 osobodni: brak. `photos.09` (10 osobodni): pełny interfejs od nowa z wirtualizowaną osią czasu, przeglądarką zdjęć i filmów, albumami, udostępnianiem, stroną publiczną i przesyłaniem, wraz z testami dostępności i wydajności.
 
-## 3. Wymagania migracyjne (`architektura-migracja.md`)
+## 3. Wymagania migracyjne (poza planem 2.0)
+
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
 
 | Nr | Co | Skąd | Dokąd | Kolejność / warunek |
 |---|---|---|---|---|

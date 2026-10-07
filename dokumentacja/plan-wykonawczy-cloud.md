@@ -49,18 +49,20 @@ Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 
 Pozycje powyżej 10 osobodni: brak. Największa — `cloud.17` (8 osobodni): przeniesienie 2334 wierszy interfejsu na komponenty `@nexus/design-react`, nowe widoki udziałów i braku miejsca oraz testy dostępności.
 
-## 3. Wymagania migracyjne (`architektura-migracja.md`)
+## 3. Wymagania migracyjne (poza planem 2.0)
+
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
 
 | Nr | Co przenieść | Skąd | Dokąd | Kolejność / warunek |
 |---|---|---|---|---|
-| M1 | Instancja Nextcloud produkcji (kod, `config.php`, baza, katalog danych) | `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud`, `produkcja/uzytkownicy/chmura`, PostgreSQL 5433 `nextcloud` | ta sama instancja zarządzana przez `nexus-cloud/nextcloud`; zmiana nazwy bazy i roli na `nexus_cloud_nextcloud` / `nexus_cloud_nextcloud_app` (`ALTER DATABASE … RENAME`, zmiana `dbname` w `config.php`), katalog danych do `produkcja/cloud/uzytkownicy` (`mv` w obrębie `/danaco`, zmiana `datadirectory`), port 8940 → 9292 — **bez kopiowania danych** | okno O3 (`migracja.20`), przy trybie serwisowym `occ maintenance:mode --on`; przed przełączeniem SSO; po wyłączeniu `deploy/instalacja.sh` dla chmury w `nexus-ai` |
+| M1 | **Usunięty z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0). Pierwotny zakres: przejęcie instancji Nextcloud produkcji Nexusa 1.0 | — (krok usunięty) | — (krok usunięty) | — |
 | M2 | Pliki konta właściciela (`admin`, 72 MB, w tym pliki przykładowe Nextcloud do usunięcia decyzją właściciela) | `uzytkownicy/chmura/admin/files` | konto `uid` = `sub` właściciela w Nexus Home | po założeniu tożsamości właściciela (`migracja.04`); `occ files:transfer-ownership admin <sub>` (wewnątrz instancji, bez kopii obok) |
 | M3 | Pliki klientów z trybu konta technicznego | `chmura/admin/files/Konta/<owner>` | — | stan 2026-10-03: **brak danych**; kontrola przed przełączeniem: `ls Konta` pusty, inaczej `transfer-ownership` per konto na `uid` = `sub` |
 | M4 | Własne konta Nextcloud klientów `nexus-<owner.hex>` | `uzytkownicy/chmura-konta/` (hasła), konta w Nextcloud | konta `uid` = `sub` | stan 2026-10-03: **brak kont**; jeśli powstaną przed przełączeniem — `transfer-ownership` z mapowaniem `owner_id` → `sub` (skrypt `chmura`, `migracja.08`) |
 | M5 | Kalendarze CalDAV w Nextcloud (konto techniczne, `przenies_kalendarze`) | Nextcloud `dav` (konto `admin`) | Stalwart (`nexus-calendar`, `architektura-calendar.md`) | skrypt `kalendarze-kontakty` (`migracja.09`) w oknie O2, **przed** wyłączeniem CalDAV w `cloud.03` na produkcji (kolejność: `migracja.09` → `cloud.21`) |
 | M6 | Hasła aplikacji urządzeń Nexus One (`oidc_hasla_chmury`) | baza `nexus` | nie migrować — urządzenia pobierają nowe poświadczenia przez `POST /devices/{device_id}/webdav-credentials`; stare hasła cofnąć `occ user:auth-tokens:delete` | razem z przełączeniem łatki chmury Nexus One (`one.17`) |
 | M7 | Instancja przedsionka (`nextcloud_test`) | `przedsionek/dane/nextcloud` | przedsionek ekosystemu na klastrze 5434 (`platforma.E12`) | bez migracji danych (dane testowe); zakładana od nowa przez `przedsionek.sh` |
-| M8 | Pliki modułu „Pliki” Nexus AI (`uzytkownicy/pliki`, załączniki rozmów) | `produkcja/uzytkownicy/pliki` | folder `Nexus AI/` konta w Nexus Cloud (składowa `cloud`) i powiązania `ai.attachments` (`architektura-migracja.md`, `ai.16`) | skrypt `chmura` (`migracja.08`) przez WebDAV jako właściciel konta, `sha256` sprawdzany po zapisie; stan 2026-10-03: 33 pliki, 1 885 949 B |
+| M8 | Pliki modułu „Pliki” Nexus AI (`uzytkownicy/pliki`, załączniki rozmów) | `produkcja/uzytkownicy/pliki` | folder `Nexus AI/` konta w Nexus Cloud (składowa `cloud`) i powiązania `ai.attachments` (migracja z Nexusa 1.0 — poza planem 2.0) | skrypt `chmura` (`migracja.08`) przez WebDAV jako właściciel konta, `sha256` sprawdzany po zapisie; stan 2026-10-03: 33 pliki, 1 885 949 B |
 | M9 | Licznik przestrzeni — stan początkowy | `api/files.py` `zajete_miejsce`, `Skrzynka.uzyte_bajty` | `nexus-billing` `usage_counters` metryki `storage.bytes`: składowa `cloud` z pomiaru `nexus-cloud`, `mail` z raportu Mail, `agent_files` z `nexus-agent` | po M1–M4: `POST /api/cloud/v1/internal/users/{sub}/reconcile` dla każdego konta — pomiar, raport składowej `cloud`, kwota; konta ponad limit planu (w Free każde konto z plikami) → stan `exceeded` w `nexus-billing` (architektura rozdz. 4.3) |
 
 ## 4. Ryzyka i blokady zewnętrzne
@@ -101,7 +103,6 @@ Pozycje powyżej 10 osobodni: brak. Największa — `cloud.17` (8 osobodni): prz
 | `home.07` | `plan-wykonawczy-home.md` | rejestr aplikacji i panel startowy |
 | `design.06`, `design.10` | `plan-wykonawczy-design.md` | `@nexus/design-styles` + `@nexus/design-react`; `@nexus/design-shell` |
 | `platnosci.U04`, `platnosci.U05`, `platnosci.U06`, `platnosci.U07` | `plan-wykonawczy-platnosci.md` część U | API uprawnień z migawką `GET /api/billing/v1/entitlements/{sub}`; rezerwacje i liczniki `usage_counters` (magazyn licznika `storage.bytes`, `solutions/04-r04.md` D10) z raportem `PUT /api/billing/v1/internal/entitlements/{sub}/usage/{metric}`; zdarzenia `billing.entitlements.changed`, `billing.usage.threshold_reached`, `billing.usage.changed`; biblioteka `nexus-entitlements` (`report_usage`) |
-| `migracja.04`, `migracja.08`, `migracja.09`, `migracja.20` | `architektura-migracja.md` 3.1 | skrypt `konta`; skrypt `chmura`; skrypt `kalendarze-kontakty`; okno O3 |
 | `r04.R02`, `r04.R04`, `r04.R06`, `r04.R08`, `r04.R09`, `r04.R10`, `r04.R11` | `solutions/04-r04.md` rozdz. 9 | rejestr typów; biblioteka szyny Python; `check-events`; specyfikacja mostu Nextclouda; specyfikacja składowych licznika i test przekrojowy; zestawy usuwania (konsument `identity.account.deleted`) i eksportu |
 | `r04.K01`–`r04.K05`, `r04.K07`, `r04.K08` | `solutions/04-r04.md` rozdz. 15 | schemat `extensions/premium.json` i `premium-targets.json`; wymagania slotu dla `@nexus/design-shell`; `check-extensions`; generator E2E; strażnik wyjścia; `conformance/service`; szablon wpięcia kontraktu |
 | `mail.04`, `mail.05` | `architektura-mail.md` | moduły `exports`; `usage` i `events` |

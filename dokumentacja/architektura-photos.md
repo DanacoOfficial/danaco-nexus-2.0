@@ -286,7 +286,6 @@ Uwierzytelnienie: token `nexus-search-indexer` z `nexus.photos.internal`, parame
 | `platnosci` (lejek, grupa `billing.funnel`, `solutions/14-r14.md`) | dostarcza dla | `photos.premium_extension.*` | `photos.11` | miękka |
 | r09 (`solutions/09-r09.md`) | korzysta z / dostarcza dla | powłoka natywna (kolejka przesyłania w tle) / API przesyłania i wymagania T1–T9 | `photos.08` (PWA niezależnie) / `r09.02`, `r09.03` ← `photos.08` | twarda dla kopii z aparatu w aplikacji natywnej |
 | `studio`, `agent-nexus`, `memory`, `ai` (usługi Premium) | dostarcza dla | działania punktów rozszerzeń (rozdz. 9) | po `photos.11` | miękka |
-| `migracja` (`architektura-migracja.md`) | dostarcza dla | wymagania P1–P4 | `migracja.20` ← `photos.14` | twarda dla okna O3 |
 
 ## 8. Przejście kodu
 

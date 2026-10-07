@@ -555,7 +555,9 @@ Witryna nie ma stron `/zaloguj` ani `/rejestracja`; ścieżki `/home`, `/<id>` 1
 
 Płacących klientów nie ma, więc planów nie mapuje się i nie ma praw nabytych (decyzja właściciela 04.10.2026).
 
-### 13.4 Dzisiejsze adresy aplikacji → nowe (wybór, pełna tabela `architektura-migracja.md` 4.3)
+### 13.4 Dzisiejsze adresy aplikacji → nowe (wybór, pełna tabela poza planem 2.0 4.3)
+
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
 
 | Dziś | Nowy adres (poddomeny) | Okno |
 |---|---|---|
@@ -569,7 +571,7 @@ Płacących klientów nie ma, więc planów nie mapuje się i nie ma praw nabyty
 | `/portal/*` treści, `/nexus` | strony witryny (`/blog`, `/wiedza`, `/pomoc`, `/premium`) | O3 |
 | `/api/*`, `/oauth/*`, `/.well-known/*`, Sync Nexus One | bez przekierowań (proxy) | — |
 
-Okna przełączenia (`plan-wykonawczy-migracja.md`): O1 — tożsamość, płatności, profil Home; O2 — poczta, kalendarze, MX `nexus.mail.pl`; O3 — chmura, AI, strony, witryna. Rekomendacja: niedziele 03:00–05:00 co 7 dni (W12). Klienci dostają wiadomość co najmniej 14 dni przed zmianą warunków umowy.
+Okna przełączenia (migracja z Nexusa 1.0 — poza planem 2.0): O1 — tożsamość, płatności, profil Home; O2 — poczta, kalendarze, MX `nexus.mail.pl`; O3 — chmura, AI, strony, witryna. Rekomendacja: niedziele 03:00–05:00 co 7 dni (W12). Klienci dostają wiadomość co najmniej 14 dni przed zmianą warunków umowy.
 
 ## 14. Stan ujednolicenia plików
 
