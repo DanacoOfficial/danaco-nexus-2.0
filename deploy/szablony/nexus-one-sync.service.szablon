@@ -1,19 +1,16 @@
 [Unit]
 Description=Nexus One — serwer Sync (@ETAP@, 127.0.0.1:@PORT@)
 Documentation=file:///danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/architektura-one.md
-After=network.target danaco-nexus-postgres.service
-Requires=danaco-nexus-postgres.service
-RequiresMountsFor=/danaco
+After=network.target
+RequiresMountsFor=/danaco /danaco-projects
 
 [Service]
 Type=simple
-User=nexus-one-sync
-Group=nexus-one-sync
-# Gniazdo PostgreSQL Nexusa (katalog 0750 danaco-nexus).
-SupplementaryGroups=danaco-nexus
+User=@KONTO@
+Group=@KONTO@
 UMask=0077
-# Kod z niezmiennego wydania (sync/wydanie.sh), nie z repozytorium.
-WorkingDirectory=/danaco/uslugi/nexus-one/sync/@ETAP@
+# Kod z niezmiennego wydania (deploy/wydanie.sh), nie z repozytorium.
+WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-one/wersje/sync/@ETAP@
 EnvironmentFile=@ENV_BAZY@
 EnvironmentFile=@ENV_KLUCZY@
 Environment=NODE_ENV=production
@@ -53,7 +50,7 @@ SystemCallFilter=~@privileged @resources @mount @clock @cpu-emulation @module @o
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 MemoryHigh=768M
 MemoryMax=1G
-# Połączenie z gniazdem bazy wymaga zapisu w katalogu gniazda (jak przedsionek Nexusa).
+# Połączenie z gniazdem PostgreSQL przedsionków 2.0 wymaga zapisu w katalogu gniazda.
 ReadWritePaths=@GNIAZDA@
 
 [Install]

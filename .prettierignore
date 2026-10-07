@@ -6,3 +6,4 @@ apps/browser/
 docs/
 *.md
 tools/scripts/
+eslint.rules.mjs
