@@ -1,0 +1,3 @@
+# Właściciel całego repozytorium Nexus One (ADR-0052). DanacoGroup jest kontem użytkownika GitHub, nie organizacją,
+# więc nie ma zespołów — wcześniejsze pliki CODEOWNERS komponentów wskazywały nieistniejące zespoły @danaco/*.
+* @DanacoGroup

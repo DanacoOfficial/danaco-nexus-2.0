@@ -1,0 +1,36 @@
+# Sygnał commita na main, który nie przyszedł przez scalony PR. Prywatne repozytorium na planie
+# bezpłatnym nie ma ochrony gałęzi, więc wypchnięcie z pominięciem PR kończy ten przebieg na czerwono.
+name: main only through PR
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: main-without-pr-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Commit na main pochodzi ze scalonego PR
+    runs-on: [self-hosted, linux, x64, nexus-ci]
+    timeout-minutes: 5
+    permissions:
+      contents: read # commit, którego dotyczy sprawdzenie
+      pull-requests: read # lista PR powiązanych z commitem
+    steps:
+      - name: Scalony PR z tym commitem
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          merged="$(gh api "repos/${REPOSITORY}/commits/${COMMIT}/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main")] | length')"
+          if [ "${merged:-0}" -eq 0 ]; then
+            echo "::error::Commit ${COMMIT} trafił na main bez scalonego PR."
+            exit 1
+          fi
+          echo "Commit ${COMMIT}: scalony PR do main (${merged})."
