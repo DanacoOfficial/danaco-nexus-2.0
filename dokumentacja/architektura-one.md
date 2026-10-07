@@ -73,7 +73,7 @@ Miejsce w ekosystemie: aplikacja Free (warstwa 2) na fundamencie (`nexus-identit
 
 ### 1.1 Rozstrzygnięcie: linia 1 i linia 2
 
-| Element | Linia 1 `nexus-one-1` (przejęta 06.10.2026 do `/danaco-projects/danaco-nexus-2.0/nexus-one/kod`) | Linia 2 `/danaco-projects/danaco-nexus-1.0/nexus-one/kod` | Rozstrzygnięcie |
+| Element | Linia 1 `nexus-one-1` (przejęta 06.10.2026 do `/danaco-projects/danaco-nexus-2.0/nexus-one/kod`) | Linia 2 (kod Nexus One linii 2, `zrodla-z-nexus-1-0.md`) | Rozstrzygnięcie |
 |---|---|---|---|
 | Kod przeglądarki, łatki, WebUI | 18 łatek (`nexus-one-browser/patches/series`, 2514 wierszy), `//nexus` (C++ + Lit + Mojo), Chromium 154.0.8037.57 | 19 łatek innego kształtu (`010-build-hooks.patch` … `190-omnibox-ask.patch`), osobne WebUI (`webui/src/pages`) | **linia 1 wiążąca**; łatki linii 2 nie przechodzą |
 | Serwer Sync | NestJS, tryb Sync (`dist/sync-main.js`), tabele `sync_accounts`, `sync_entities`, tokeny Nexusa przez JWKS | NestJS z własnymi kontami (`apps/api`, schemat `account.*`, `sync.entities`, `sync.stores`) | **linia 1**; dane produkcyjne linii 2 migrowane albo odtwarzane (migracja z Nexusa 1.0 — poza planem 2.0) |
@@ -81,7 +81,7 @@ Miejsce w ekosystemie: aplikacja Free (warstwa 2) na fundamencie (`nexus-identit
 | Pakiety Linux | potok `release-linux.yml` (deb/rpm z `//chrome/installer/linux`, ADR-0039, łatka 0012) | `dist/*.deb`, `*.rpm`, `*.tar.xz` 154.0.8037.57/1002/1003/1004, `dist/repo` (apt `dists/stable`, `pool/main`, `rpm/repodata`, `nexus-one.asc`, `nexus-one.repo`), `nexus-infra/deploy/publish-packages.sh` | potok z linii 1; **z linii 2 przechodzi**: schemat numeracji `MAJOR.MINOR.BUILD.(1000+n)`, układ repozytorium apt/rpm i skrypt `publish-packages.sh` (po przepięciu na klucz OpenPGP linii 1, ADR-0045) |
 | Windows | `win_x64_dev`, tożsamość Danaco Group\Nexus One, łatka 0018 (ADR-0051), budowa przerwana 01.10 | budowa krzyżowa (ADR-0039 linii 2), instalator `NexusOne2-…-win-x64.exe`, `publish-windows.sh` (CRX3 + `releases.json`), `UpdaterSetup.exe` (ADR-0050 linii 2, „proponowana”) | tożsamość instalacji z linii 1 (0018); **z linii 2 przechodzi**: procedura budowy krzyżowej, pakowanie CRX3 instalatora i podejście `UpdaterSetup.exe` — przepięte na katalog serwera Go (`update-server catalog publish`) |
 | Usługi na serwerze | `nexus-one-sync-przedsionek` (127.0.0.1:8970, aktywna); produkcja `nexus-one-sync` niezałożona | `nexus-one2@przedsionek`, `nexus-one2@produkcja` (Docker Compose: PostgreSQL 18, Valkey, `account-api`, `account-sync`, `update-server`; Sync produkcji na 127.0.0.1:8991 według audytu 06), `nexus-one2-zagrozenia@*.timer` | po przełączeniu wszystkie wygaszane; zostają wyłącznie jednostki `danaco-nexus-one-*` z rejestru składników `nexus-platform` |
-| Repozytorium | zdalne `DanacoGroup/nexus-one` (ADR-0052; dziś zarchiwizowane — `architektura-nexus.md` rozstrzygnięcie 28), `main` fb7b82f | to samo zdalne, kopia robocza z 2026-10-01 | `nexus-one/kod` (repozytorium wewnętrzne aplikacji `nexus-one`) **jest** repozytorium docelowym (przebudowa krokami scalanymi lokalnie, historia zachowana); katalog `/danaco-projects/danaco-nexus-1.0/nexus-one/kod` zostaje tylko do odczytu do czasu wygaszenia stosu linii 2, potem do kosza decyzją właściciela |
+| Repozytorium | zdalne `DanacoGroup/nexus-one` (ADR-0052; dziś zarchiwizowane — `architektura-nexus.md` rozstrzygnięcie 28), `main` fb7b82f | to samo zdalne, kopia robocza z 2026-10-01 | `nexus-one/kod` (repozytorium wewnętrzne aplikacji `nexus-one`) **jest** repozytorium docelowym (przebudowa krokami scalanymi lokalnie, historia zachowana); kod linii 2 (`zrodla-z-nexus-1-0.md`) nie jest składnikiem 2.0 i pozostaje poza zakresem planu |
 
 ### 1.2 Rozstrzygnięcie: los komponentów linii 1
 
@@ -783,7 +783,6 @@ Porty według rejestru `nexus-platform/uslugi/skladniki.json` i rozstrzygnięcia
 | S-2 | Passkeys w Nexus Password | (a) etap 1 `architektura-password.md`: wykaz i usuwanie; (b) wariant 2 `architektura-password.md`: łatka Nexus One z lokalnym uwierzytelniaczem (wysoki nakład, osobny plan); (c) własna usługa enklawy | (a) teraz, (b) po ADR `architektura-password.md` |
 | S-3 | Kolejność platform | desktop Linux + Windows (110 osd) → Android (25) → macOS (8) | jak w wariancie; macOS i Android po usunięciu blokad B2/B4/B13 |
 | S-4 | Licencje Widevine i kodeków | bez zmian / zakup | bez zmian do decyzji biznesowej |
-| S-5 | Usunięcie katalogu `/danaco-projects/danaco-nexus-1.0/nexus-one/kod` po `one.27` | do kosza / zostawić tylko do odczytu | do kosza po wygaszeniu stosu linii 2 (historia jest w zdalnym repozytorium) |
 | S-6 | Powiadomienia przy zamkniętej przeglądarce | (a) brak — SSE przy uruchomionej przeglądarce; (b) własna usługa push Nexus zamiast GCM (łatka `gcm_driver`, serwer push — nowy składnik) | (a); (b) dopiero przy wymaganiu produktowym |
 | S-7 | Kopia profilu w Free | (a) z limitami `architektura-cloud.md` (D-15); (b) wyłączona w Free | (a) |
 

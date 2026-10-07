@@ -326,7 +326,7 @@ Odwzorowanie starych identyfikatorów `glos` (z `VOICE_NAMES` w `voice.py` i `vo
 ## 9. Migracja kodu
 
 
-| Ścieżka źródłowa (`/danaco-projects/danaco-nexus-1.0/nexus/kod`) | Miejsce docelowe | Rodzaj |
+| Ścieżka źródłowa (względem kodu Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `backend/nexus/voice.py` (`VoiceEngine`, `_synthesize`, `VOICE_NAMES`) | `nexus-audio/apps/api/nexus_audio/engines/{piper_engine,whisper_engine}.py`, dane `media.voices` | przenieść |
 | `backend/nexus/voice_google.py` | `nexus-audio/apps/api/nexus_audio/engines/google_provider.py` | przenieść (domyślnie wyłączony, D-A4) |

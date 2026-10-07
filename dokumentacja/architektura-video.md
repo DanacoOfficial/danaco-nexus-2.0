@@ -341,7 +341,7 @@ Spot i intro dźwiękowe są projektami `kind='audio'` na tej samej osi czasu (�
 ## 9. Migracja kodu
 
 
-| Ścieżka źródłowa (`/danaco-projects/danaco-nexus-1.0/nexus/kod`) | Miejsce docelowe | Rodzaj |
+| Ścieżka źródłowa (względem kodu Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `frontend/src/modules/studio/Montaz.tsx` (`MontazPanel`, `RUCHY`, `KADRY`, `NASTROJE`, `PRZEJSCIA`, `MONTAZ_ACCEPT`) | `nexus-video/apps/web/src/montaz/` | przenieść; `montazPrompt` zastąpić zapisem osi czasu przez API |
 | `frontend/src/modules/studio/index.tsx` (część „Nagranie” dla wideo: `trim`, `convert`, `compress`) | `nexus-video/apps/web/src/operacje/` | wydzielić |

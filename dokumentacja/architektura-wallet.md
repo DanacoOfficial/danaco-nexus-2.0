@@ -507,15 +507,17 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 ## 11. Ścieżki źródłowe sprawdzone
 
+Ścieżki bez przedrostka są względne wobec kodu Nexusa AI 1.0; pozostałe korzenie oznaczono nazwą (`zrodla-z-nexus-1-0.md`).
+
 | Ścieżka | Co potwierdza |
 |---|---|
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/klient.py` (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | protokół `KlientStripe`, `utworz_sesje_portalu`, `lista_faktur` |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/uslugi.py` (w. 323–324, 849) (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | przepływ portalu `subscription_cancel` |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/powiadomienia.py` (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | `po_zdarzeniu` — korespondencja o płatnościach |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/api/modules/platnosci.py` | trasy `/api/platnosci/*` (następca w `nexus-billing`) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/docs/platnosci/README.md`, `KREDYTY.md` | trasy, stany, konfiguracja portalu, zasady kredytów |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/frontend/src/platnosci/` | ekrany i ich przeznaczenie (rozdz. 6) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/frontend/src/modules/platnosci/index.tsx` | moduł `/m/platnosci` |
+| `backend/nexus/platnosci/klient.py` (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | protokół `KlientStripe`, `utworz_sesje_portalu`, `lista_faktur` |
+| `backend/nexus/platnosci/uslugi.py` (w. 323–324, 849) (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | przepływ portalu `subscription_cancel` |
+| `backend/nexus/platnosci/powiadomienia.py` (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | `po_zdarzeniu` — korespondencja o płatnościach |
+| `backend/nexus/api/modules/platnosci.py` | trasy `/api/platnosci/*` (następca w `nexus-billing`) |
+| `docs/platnosci/README.md`, `KREDYTY.md` | trasy, stany, konfiguracja portalu, zasady kredytów |
+| `frontend/src/platnosci/` | ekrany i ich przeznaczenie (rozdz. 6) |
+| `frontend/src/modules/platnosci/index.tsx` | moduł `/m/platnosci` |
 
 ---
 

@@ -558,7 +558,7 @@ Punkty cofnięcia P-C1 (zrzut `nexus`), P-C2 (magazyn Stalwarta), P-C3 (zrzut `n
 | 14 | Wspólne konto Stripe z innymi produktami | przypisanie cudzych zdarzeń | filtr `metadata.nexus_sub` i `client_reference_id` (UUID) | `platnosci` |
 | 15 | Sieć prywatna vRack po awarii 03.10 | panel operatora tylko tunelem SSH | decyzja D9; etap 2 panelu po potwierdzeniu | właściciel |
 | 16 | Skala obsady (47 + 2 stanowiska) i 609 kroków | rozjazd kontraktów, kolizje w `nexus-platform` | jeden właściciel kontraktów (`nexus-platform/kontrakty`), zamrożenie po `r04.K09`, cotygodniowe przeliczenie harmonogramu (załącznik B) | koordynator |
-| 17 | Nazwa `nexus-ai` (lokalny katalog `/danaco-projects/danaco-nexus-1.0/nexus/kod` to repozytorium `danaco-nexus`) | pomyłki przy wydzieleniu | nowe repozytorium `nexus-ai/kod` zakładane dopiero w `ai.01`; monolit zostaje `danaco-nexus` do archiwizacji | `ai` |
+| 17 | Nazwa `nexus-ai` (kod Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`, to repozytorium `danaco-nexus`) | pomyłki przy wydzieleniu | nowe repozytorium `nexus-ai/kod` zakładane dopiero w `ai.01`; monolit zostaje `danaco-nexus` do archiwizacji | `ai` |
 | 18 | Dostawca wyszukiwania w sieci (O-07) | koszt rośnie z liczbą kont Free | limit `search.web_per_day`, budżet z wyłącznikiem | właściciel |
 | 19 | Jeden wykonawca `ai` na ścieżce O3 (63 osd od dnia 109) | każde opóźnienie `ai` przesuwa O3 | drugi wykonawca `ai` od dnia ok. 109 (O3 w dniu 152) | koordynator usług Premium |
 

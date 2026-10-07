@@ -65,7 +65,7 @@ Miejsce w ekosystemie: korzysta z Nexus Mail (Stalwart, `jmap-client`), tożsamo
 
 ## 2. Stan wyjściowy (inwentarz, ścieżki sprawdzone 2026-10-03)
 
-### 2.1 Nexus Mail F8 (`/danaco-projects/danaco-nexus-1.0/nexus-mail/kod`)
+### 2.1 Nexus Mail F8 (kod Nexus Mail 1.0, `zrodla-z-nexus-1-0.md`)
 
 | Element | Ścieżka | Fakty |
 |---|---|---|
@@ -83,7 +83,7 @@ Miejsce w ekosystemie: korzysta z Nexus Mail (Stalwart, `jmap-client`), tożsamo
 | Plan Stalwarta | `nexus-mail-server/packages/stalwart-plan/src/plan.ts`; `packages/stalwart-client/src/client.ts` `SUSPENDED_PERMISSIONS` (`calendarAlarmsSend`, `calendarSchedulingSend`) | plan nie konfiguruje planowania kalendarza (wartości domyślne Stalwarta: `autoAddInvitations` = false, wymóg DMARC); webhook Stalwarta przesyła wyłącznie zdarzenia kolejki, dostarczenia i SMTP (`WEBHOOK_EVENTS`) |
 | DNS | `nexus-mail-server/packages/dns-zone/src/records.ts` | rekordy SRV `_caldavs._tcp`, `_carddavs._tcp` i TXT `path=/.well-known/caldav` |
 
-### 2.2 Nexus AI (`/danaco-projects/danaco-nexus-1.0/nexus/kod`)
+### 2.2 Nexus AI (kod Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`)
 
 | Element | Ścieżka | Fakty |
 |---|---|---|
