@@ -18,4 +18,4 @@ public_paths = ["/", "/nexus-home", "/aplikacje", "/aplikacje/mail", "/aplikacje
 provides = { "website.addresses" = "1.0.0" }
 
 [tests]
-full_run_paths = ["pnpm-lock.yaml", "package.json", "apps/web/astro.config.mjs", ".github/"]
+full_run_paths = ["pnpm-lock.yaml", "package.json", "apps/web/astro.config.mjs"]
