@@ -1559,7 +1559,7 @@ Zamek ekosystemu leży w `materialy/potok/wydania/ecosystem/` (poza gitem; `arch
 
 Kontrola spójności pakietów (`ekosystem sprawdz`, część „pakiety”): dla każdego wpisu `consumes` (1) pakiet jest w `rejestr/pakiety/wydane.jsonl` z tą sumą i `withdrawn == false`; (2) jeżeli pakiet jest na liście `same_major`, jego wersja główna = wersja główna pakietu w `packages` składnika-wydawcy w tym zamku; (3) składnik z `layer` ≠ `premium` nie konsumuje pakietu z `free-bez-ai.json`. Naruszenie → wpis w `package_mismatches` i kod 1. Wersja pomocnicza i poprawkowa mogą się różnić (zgodność wsteczna w obrębie wersji głównej jest kontraktem pakietu, sprawdzanym przez próbę konsumentów w 2.6.6).
 
-Wersja ekosystemu: `<RRRRMMDD>-<GGMMSS>-<8 znaków>`, nadawana przy budowie głównej. Dawny przyrostek z commita `nexus-home` przestał istnieć razem z zamkiem w `nexus-home`; źródło ośmiu znaków — NIEZNANE, do decyzji właściciela (DW-11).
+Wersja ekosystemu: `<RRRRMMDD>-<GGMMSS>-<8 znaków>`, nadawana przy budowie głównej. Osiem znaków to skrót commita `main` repozytorium `danaco-nexus-2.0`, na którym potok składa zamek ekosystemu (decyzja admina 07.10.2026, DW-11; dawny przyrostek z commita `nexus-home` przestał istnieć).
 
 #### 2.7.2 Testy kontraktowe między składnikami
 
