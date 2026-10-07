@@ -73,7 +73,6 @@ video-api = { workspace = true }
 [dependency-groups]
 dev = [
   "alembic>=1.13",
-  "httpx2",
   "jsonschema>=4.23",
   "types-jsonschema>=4.23",
   "psycopg[binary]>=3.2",

@@ -15,7 +15,6 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `pyproject.toml, uv.lock` | obszar roboczy uv, ustawienia mypy i pytest | krok `home.01` | tak |
 | `package.json, pnpm-workspace.yaml, pnpm-lock.yaml, turbo.json` | obszar roboczy pnpm i zadania Turborepo | krok `home.01` | tak |
 | `nexus-release.toml, .bramka.toml, lefthook.yml, ruff.toml, eslint.config.mjs, eslint.rules.mjs, tsconfig.base.json` | pliki narzędzi i bramki (część zarządzana szkieletem repozytorium) | krok `home.01` | tak |
-| `.github/` | przepływy bramki | krok `home.01` | tak |
 | `.python-version, .nvmrc, .npmrc` | wersje narzędzi i rejestr pakietów | krok `home.01` | tak |
 | `apps/` | programy wdrażane: web (interfejs), api (serwer), worker (prace w tle) | kroki `home.*` | tak |
 | `packages/` | biblioteki repozytorium | kroki `home.*` | tak |
