@@ -4,12 +4,12 @@
 Testy przekrojowe: contract, e2e, integration, vectors, visual.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | orkiestracja Nexus 2.0 | tak |
+| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
 | `contract/` | testy kontraktów: OpenAPI i deklaracje składnika | krok `chat.01` | tak |
 | `api/` | testy tras HTTP usługi | krok `chat.01` | tak |
 | `unit/` | testy jednostkowe modułów usługi | krok `chat.01` | tak |
