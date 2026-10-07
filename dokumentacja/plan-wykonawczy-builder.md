@@ -1,5 +1,7 @@
 # Plan wykonawczy — Nexus Builder (`builder`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `plan-wykonawczy-builder.md` (para: `architektura-builder.md`) |
@@ -137,7 +139,7 @@ Wartości z rejestru składników `nexus-platform/uslugi/skladniki.json` według
 |---|---|
 | Repozytorium | `nexus-ai/kod`, moduł `packages/builder` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-builder` (produkcja), `nexus-builder-test` (przedsionek ekosystemu), `nexus-builder-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_builder` (klaster produkcji 5433), role `nexus_builder_app` (DML) i `nexus_builder_migrator` (DDL, tylko jednostka `danaco-nexus-builder-migracje`); przedsionek ekosystemu `nexus_builder_test`, przedsionek składnika `nexus_builder_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_builder` (klaster produkcji 5436), role `nexus_builder_app` (DML) i `nexus_builder_migrator` (DDL, tylko jednostka `danaco-nexus-builder-migracje`); przedsionek ekosystemu `nexus_builder_test`, przedsionek składnika `nexus_builder_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_builder`, klucze `builder:*`, strumień `nexus:events:builder`; przedsionek ekosystemu `nexus_builder_test`, `test:builder:*`; przedsionek składnika `nexus_builder_przedsionek`, `przedsionek:builder:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `builder.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/builder/v1/*` (wariant poddomen; w wariancie ścieżek `https://danaco-nexus.pl/builder/` i ten sam prefiks API — decyzja właściciela, rozstrzygnięcie 18); przedsionek ekosystemu `builder.test.danaco-nexus.pl`, przedsionek składnika `builder.przedsionek.danaco-nexus.pl` |

@@ -1,9 +1,11 @@
 # Plan wykonawczy Nexus 2.0 — całość
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Zlecenie | `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/ZLECENIE.md` (właściciel, 2026-10-03) |
-| Rola dokumentu | plan wykonania całego przedsięwzięcia: etapy, kolejność 26 składników, harmonogram, ścieżka krytyczna, potok repozytoriów, migracja klientów, kamienie milowe, kryteria ukończenia, nakład, ryzyka, decyzje właściciela |
+| Rola dokumentu | plan wykonania całego przedsięwzięcia: etapy, kolejność 26 składników, harmonogram, ścieżka krytyczna, potok repozytoriów, start bez migracji danych, kamienie milowe, kryteria ukończenia, nakład, ryzyka, decyzje właściciela |
 | Data | 2026-10-04 |
 | Podstawa | `architektura-nexus.md` (rozstrzygnięcia wiążące rozdz. 0.4, kontrakty zał. A), `struktura-ekosystemu.md`, 26 plików `plan-wykonawczy-<id>.md` i 26 plików `architektura-<id>.md`, rozwiązania przekrojowe `solutions/01-r01.md`–`solutions/15-r15.md` |
 | Hierarchia przy sprzeczności | `ZLECENIE.md` → rozstrzygnięcia wiążące (`architektura-nexus.md` rozdz. 0.4) → `architektura-nexus.md` → ten dokument → pliki składników i rozwiązań |
@@ -18,7 +20,7 @@
 4. Kolejność składników i harmonogram
 5. Ścieżka krytyczna
 6. Potok repozytoriów
-7. Migracja obecnych klientów i projektów
+7. Obecny system i start bez migracji
 8. Kamienie milowe
 9. Kryteria ukończenia całości
 10. Ryzyka
@@ -51,7 +53,7 @@ Plan używa wyłącznie wersji z rozstrzygnięć wiążących (`architektura-nex
 | Punkty Premium | `extensions/premium.json` w aplikacji Free i Nexus Home; `extensions.json` w usłudze Premium; zdarzenia `<id>.premium_extension.viewed` / `.activated` (zał. A.8, kontrakt `solutions/04-r04.md` rozdz. 15) |
 | Pakiety | `@nexus/*` (Verdaccio `127.0.0.1:4873`) i `nexus-*` (PEP 503 `127.0.0.1:4874`), zał. A.11 |
 | Python | 3.12 (`.python-version` = `3.12`, `requires-python = "==3.12.*"`), zał. A.10 |
-| Obecny system (decyzja właściciela 04.10.2026) | obecny Nexus AI (`danaco-nexus.pl`, repozytorium `danaco-nexus`, jego baza, Stalwart, Nextcloud i płatności Stripe) działa dalej bez zmian i służy testerom; Nexus 2.0 powstaje wyłącznie w nowych repozytoriach i nowych środowiskach; żaden krok tego planu nie zmienia obecnego systemu; przełączenie, migracja danych i wygaszenia to osobny etap przełączenia (rozdz. 7), uruchamiany poleceniem właściciela po testach |
+| Obecny system (decyzja właściciela 04.10.2026) | obecny Nexus AI (`danaco-nexus.pl`, repozytorium `danaco-nexus`, jego baza, Stalwart, Nextcloud i płatności Stripe) działa dalej bez zmian i służy testerom; Nexus 2.0 powstaje wyłącznie w nowych repozytoriach i nowych środowiskach; żaden krok tego planu nie zmienia obecnego systemu; Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; rozdz. 7) |
 | Środowisko testerów | `beta.danaco-nexus.pl` (przedsionek ekosystemu) z bramką hasła podglądu (`architektura-nexus.md` rozdz. 15.7; hasło przekazuje testerom właściciel); od pierwszej budowy ekosystemu (kamień M7) Stripe w trybie live — testerzy płacą prawdziwymi kartami; konta zakładane od nowa; poczta testerów w domenie `test.nexus.mail.pl` |
 
 ### 0.2 Stan ujednolicenia dokumentów
@@ -87,7 +89,7 @@ Wynikiem jest ekosystem Nexus 2.0 pod kontem Nexus Home, wydawany jedną budową
 | 3. Nexus Premium | `agent-nexus`, `ai`, `memory`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents` | `nexus-agent`, `nexus-<id>` (9) |
 | 4. Platforma i elementy wspólne | `platforma`, `platnosci`, `design`, `witryna`, `migracja` | `nexus-platform` (z `migrations/`), `nexus-billing`, `nexus-design`, `nexus-website` |
 
-Razem 26 składników i 25 repozytoriów w `DanacoGroup` (27 z `nexus-mobile` i `nexus-desktop` — decyzja D17). Wynik tego planu: cały ekosystem działa dla testerów na `beta.danaco-nexus.pl` z prawdziwymi płatnościami (od dnia 97,5) oraz sprzedaż w Google Play i App Store. Obecny system działa w tym czasie bez zmian. Przełączenie `danaco-nexus.pl`, przeniesienie danych obecnych klientów i wygaszenie starych systemów to etap przełączenia (rozdz. 7) — poza harmonogramem, na polecenie właściciela.
+Razem 26 składników i 25 repozytoriów w `DanacoGroup` (27 z `nexus-mobile` i `nexus-desktop` — decyzja D17). Wynik tego planu: cały ekosystem działa dla testerów na `beta.danaco-nexus.pl` z prawdziwymi płatnościami (od dnia 97,5) oraz sprzedaż w Google Play i App Store. Obecny system działa w tym czasie bez zmian. Nexus 2.0 startuje bez migracji danych z Nexusa 1.0: klienci zakładają konta w 2.0 na pustych danych (rozdz. 7).
 
 ---
 
@@ -156,7 +158,7 @@ Zmiany względem poprzedniej wersji planu: BFF z trasami powłoki i pośrednikie
 | usługi Premium | 713 |
 | tematy przekrojowe | 450,5 |
 | **Razem (wszystkie kroki planów)** | **2533** |
-| w tym etap przełączenia (rozdz. 7; poza harmonogramem, na polecenie właściciela) | 126,5 (+ 5 rezerwy migracji) |
+| etap przełączenia — **usunięty z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0; rozdz. 7); pierwotnie 126,5 (+ 5 rezerwy migracji) | — |
 | w tym naprawy obecnego systemu (`platforma.E01`–`E09`, `W01`; poza planem, wyłącznie na polecenie właściciela) | 8,5 |
 | **Do wykonania w tym planie** | **2398** |
 | wariant bez Nexus One na macOS i Androidzie (`one.25`, `one.26` po wydaniu Free) | 2365 |
@@ -180,7 +182,7 @@ Dni — wariant zalecany (rozdz. 4.2).
 | **E5. Agent Nexus i usługi Premium** | `nexus-agent` (API v1, start przebiegów i zadań bez kolejki, piaskownica P1–P24, rejestr narzędzi, konektory, punkty rozszerzeń, wygaszenie bram modeli), `nexus-memory`, `nexus-ai`, `nexus-workspace`, `nexus-agents`, `nexus-builder`, `nexus-studio`, `nexus-video`, `nexus-audio`; klienci natywni r09 | plany usług Premium; `r09.01`–`r09.15` | 17–150,5 | `tests/piaskownica/` zielone na serwerze z `NEXUS_WYMAGAJ_PIASKOWNICY=1`; 9 wpisów Premium w `components.lock.json`; każde działanie `active` w `extensions/premium.json` ma rejestrację dostawcy (`r04.K06`) |
 | **E6. Sprzedaż w sklepach i nowa witryna dla testerów** | Google Play Billing i App Store w `nexus-billing` oraz w aplikacji „Nexus” (`platnosci.P21`, `P22`, `r09.16`); nowa witryna na `beta.danaco-nexus.pl` (obecna `danaco-nexus.pl` bez zmian) | `platnosci.P21`, `P22`; `r09.16`; `witryna.01`–`.15`, `.19` | 68–161,5 | zakup testowy w Play i Sandbox App Store → plan w migawce; witryna na `test` z Lighthouse 100 |
 | **E7. Platformy dodatkowe** | Nexus One macOS i Android, klienci natywni w sklepach | `one.25`, `one.26`; `r09.10`–`r09.12` | 133,5–164,5 | podpisane pakiety w kanale `stable`; wersje w ścieżkach testów sklepów |
-| **Etap przełączenia (poza planem, na polecenie właściciela)** | przeniesienie danych obecnych klientów (okna O1–O3), przełączenie `danaco-nexus.pl`, wygaszenie monolitu i starych systemów | rozdz. 7 | po testach | rozdz. 7.2 |
+| **Start bez migracji** | brak przenoszenia danych obecnych klientów; konta zakładane w 2.0 na pustych danych | rozdz. 7 | — | rozdz. 7.2 |
 
 ---
 
@@ -425,13 +427,13 @@ Zasady wspólne: wydania wyłącznie z `main` repozytorium wewnętrznego aplikac
 | `nexus-agent`, `nexus-ai`, `nexus-memory`, `nexus-workspace`, `nexus-agents`, `nexus-builder`, `nexus-studio`, `nexus-video`, `nexus-audio` | 3 | wydzielenie z `danaco-nexus` (źródło: `zrodla-z-nexus-1-0.md`) | nie istnieją |
 | `nexus-mobile`, `nexus-desktop` | — | decyzja D17 (wariant C) | — |
 
-Archiwizowane po przeniesieniu: `danaco-nexus` (monolit), `nexus-mail-accounts`, `nexus-mail-copilot`, `nexus-mail-admin`, `nexus-mail-infra` (tylko do odczytu); w `nexus-one` usuwane moduły `nexus-cloud`, `nexus-copilot`, `nexus-design-system` i funkcje kont `nexus-account`.
+Archiwizowane po przeniesieniu: `danaco-nexus` (monolit), `nexus-mail-accounts`, `nexus-mail-copilot`, `nexus-mail-admin`, `nexus-mail-infra` (tylko do odczytu; archiwizacja repozytoriów Nexusa 1.0 wymaga osobnej decyzji właściciela i nie należy do kroków planu); w `nexus-one` usuwane moduły `nexus-cloud`, `nexus-copilot`, `nexus-design-system` i funkcje kont `nexus-account`.
 
 ---
 
-## 7. Obecny system i etap przełączenia
+## 7. Obecny system i start bez migracji
 
-**Decyzja właściciela 04.10.2026:** obecny system (`danaco-nexus.pl`, Nexus AI, jego dane, poczta i płatności) działa dalej bez zmian i służy testerom. Nexus 2.0 powstaje obok, w nowych repozytoriach i na `beta.danaco-nexus.pl`. Wszystko poniżej (rozdz. 7.1–7.4) to **etap przełączenia**: wykonuje się dopiero na polecenie właściciela, po testach; jego kroki są poza harmonogramem i sumą tego planu (2.3). Kroki etapu przełączenia: `migracja.01`–`.23`, `tozsamosc.09`, `.10`, `.21`, `platnosci.P15`, `P18`, `P19`, `mail.10`, `.13`, `.14`, `calendar.13`, `.16`, `cloud.22`, `agent-nexus.18`, `.19`, `.22`, `ai.16`, `ai.18`, `memory.15`, `agents.12`, `workspace.16`, `builder.19`, `studio.19`, `video.16`, `audio.13`, `design.17`, `home.13`, `one.27`, `witryna.16`–`.18`, `platforma.W12`–`W14`, `E25`, `E26` oraz część kroku `builder.20` dotycząca wygaszenia modułu Strony w Nexus AI. Do etapu przełączenia każdy krok, którego kryterium mówi o produkcji publicznej, kończy się na środowisku testerów. Dni podane w rozdz. 7.1–7.2 pochodzą z poprzedniej wersji harmonogramu i zostaną przeliczone przy uruchomieniu etapu.
+**Decyzja właściciela 04.10.2026:** obecny system (`danaco-nexus.pl`, Nexus AI, jego dane, poczta i płatności) działa dalej bez zmian i służy testerom. Nexus 2.0 powstaje obok, w nowych repozytoriach i na `beta.danaco-nexus.pl`. **Decyzja właściciela 07.10.2026:** Nexus 2.0 jest samodzielny i startuje bez migracji danych z Nexusa 1.0; nie ma etapu przełączenia ani okien przenoszenia danych. Kroki zapisane w planach składników jako migracja danych z Nexusa 1.0 (`migracja.01`–`.23` i kroki okien) są materiałem informacyjnym: nie wchodzą do harmonogramu i nie są zależnością żadnego kroku.
 
 Poza planem (wyłącznie na polecenie właściciela, bo zmieniają obecny system): naprawy audytu 06 w `danaco-nexus` — `platforma.E01`–`E09`, `platforma.W01` (8,5 osd).
 
@@ -455,40 +457,9 @@ Poza planem (wyłącznie na polecenie właściciela, bo zmieniają obecny system
 | Witryna `danaco-nexus-pl` | Astro, `cennik.json`, strony prawne, portal treści | `nexus-website`; ceny z `nexus-billing/config/catalog/cennik.json` | `witryna.01`–`.03` (10,5–98) |
 | Działająca aplikacja Nexusa 1.0 (`zrodla-z-nexus-1-0.md`) | układ wersji i dowiązań | `aplikacja/srodowiska/<srod>/<id>/biezaca` + rejestr; Nexus 1.0 działa dalej bez zmian | `platforma.E28` (3–6) |
 
-### 7.2 Dane klientów — okna przełączenia
+### 7.2 Dane klientów
 
-| Okno | Dzień (wariant zalecany) | Kroki migracji | Kroki właścicieli danych | Warunki wejścia | Przerwa dla klientów |
-|---|---|---|---|---|---|
-| O1 tożsamość i płatności | 102–103 | `migracja.18` (wykonuje `migracja.04`–`.07`, `.13`, `.23`; przekierowania konta z `migracja.14`) | `tozsamosc.10` przeniesienie danych identity, `platnosci.P18` przełączenie Stripe (`nexus_sub`, adres webhooka) | `tozsamosc.09` (Nexus AI jako klient `nexus-ai-web`) na produkcji, wydanie `tozsamosc.11`; `platnosci.P15` cień 7 dni z 0 różnic, `platnosci.P17`; `platforma.W12`; `home.12`; próba A (`migracja.16`), próba B po zatwierdzeniu P-C5; P-C1, P-C4 zatwierdzone | `/oauth/token` 503 ≤ 5 min; zakupy wstrzymane do końca `platnosci.P18` |
-| O2 poczta i kalendarze | 127,5–128,5 | `migracja.19` (wykonuje `migracja.09`, `migracja.10`) | `mail.13` (adopcja Stalwarta planem Nexus Mail, wyłączenie modułu `skrzynki` Nexus AI), `calendar.13` (CalDAV/CardDAV → JMAP, notatki) | O1 zamknięte; `mail.10` próba adopcji; wydania `mail.15`, `calendar.15`, `contacts.11`; blokady Z1–Z3 (DNS `nexus.mail.pl`, skrzynki OVH, PTR); P-C2 zatwierdzony; próba A zakresu O2 na przedsionku ekosystemu | wysyłka i IMAP ok. 15 min |
-| O3 chmura, AI, strony, witryna | 154–157 | `migracja.20` (wykonuje `migracja.08`, `.11`, `.12`; przekierowania aplikacji i witryny) | `cloud.22`, `agent-nexus.22`, `memory.15`, `ai.16`, `agents.12`, `workspace.16`, `builder.19`, `witryna.17` | wydania 9 usług Premium i `cloud.20`; `witryna.16` porównanie treści 1:1 przekazane i `akceptacja.json` właściciela; narzędzia z trybem próbnym i raportem; przebiegi agenta w toku = 0; P-C3 zatwierdzony; próba A zakresu O3 | moduły AI i chmura ok. 60 min, przyjmowanie przebiegów agenta wstrzymane |
-| po O3 | 155,5–161 (+ oczekiwania 4.4) | `migracja.21` (14 dni uzgodnień dobowych), `migracja.22` (wygaszenie źródeł) | `tozsamosc.21` (`nexus-mail-accounts`, konta `nexus-account`, klucze `nxd_` po `r09.12`), `calendar.16`, `one.27` | 14 raportów `nexus-migracje uzgodnij` = 0 rozbieżności; decyzja W9 | brak |
-
-Dane dziś (inwentarz `migracja.02`): 2 konta portalu (bez konta operatora), 0 obiektów Stripe, 0 subskrypcji Web Push, baza `nexus` ok. 13 MB, Stalwart ok. 12 MB, baza `nextcloud` ok. 22 MB. Inwentarz powtarza się w T-7, T-1 i T-0 każdego okna (`nexus-migracje inwentarz`).
-
-### 7.3 Zasady dla klientów
-
-| Sprawa | Zasada |
-|---|---|
-| Logowanie | ten sam adres e-mail i hasło; wystawca `https://danaco-nexus.pl`, `/.well-known/*`, `/oauth/*` bez zmian (Nexus One loguje się bez aktualizacji); sesje i klucze urządzeń przeniesione skrótami |
-| Plan | dzisiejsze plany `osobisty`, `pro`, `zespol`, `bez_limitu` mapowane na Free/Premium według `mapy/plany.json` (`solutions/14-r14.md`, decyzja D24) |
-| Konta Free z rozmowami i wiedzą | dane AI zachowane do odczytu i eksportu, nowe rozmowy tylko w Premium; przypomnienia o eksporcie 150 i 173 dni po O3 (retencja W8) |
-| Nexus Cloud ponad limit planu (w Free każdy plik) | odczyt i pobieranie działają, nowe pliki zablokowane, baner z propozycją planu; informacja w wiadomości dnia okna O3 |
-| Klienci natywni | klucze `nxd_` ważne do wydania nowych wersji w sklepach (r09) i 30 dni bez aktywności |
-| Komunikacja | e-mail z `noreply@danaco-nexus.pl` i baner przed każdym oknem: O − 14, O − 3, O, O + 1 (O = dzień okna O1, O2 — tylko konta ze skrzynką, O3); treść bez nazw technicznych; tekst prawny ustala właściciel (W10) |
-
-### 7.4 Punkty bez powrotu i punkty cofnięcia
-
-| Punkt bez powrotu | Kiedy | Cofnięcie przed punktem | Cofnięcie po punkcie |
-|---|---|---|---|
-| P1 pierwsze zmiany kont w `nexus_identity` | O1 + ok. 1 h | konfiguracja połączenia z poprzedniej wersji artefaktu, tabele kont z powrotem do zapisu | `nexus-migracje tozsamosc --odwrotnie` |
-| P2 pierwsze zakupy przez webhook `nexus-billing` | po zmianie adresu webhooka (Z4) | adres webhooka z powrotem na Nexus AI | odtworzenie zdarzeń z `stripe_events` |
-| P3 plan Nexus Mail na produkcyjnym Stalwarcie | O2 | plan z `nexus-ai/deploy/poczta` (`zastosuj.sh`) | wyłącznie z P-C2 |
-| P4 zmiana MX `nexus.mail.pl` | O2 | poprzedni etap DNS | poczta z okresu zostaje w Stalwarcie |
-| P5 pierwsze rozmowy i pliki w `nexus-agent` i `nexus-cloud` | O3 + ok. 1 h | Caddy z poprzedniej wersji artefaktu, Nexus AI z powrotem do zapisu | `agent-i-pamiec --odwrotnie`, P-C3 |
-| P6 usunięcie tabel źródłowych | po `migracja.21` i decyzji W9 | — | **nieodwracalne** |
-
-Punkty cofnięcia P-C1 (zrzut `nexus`), P-C2 (magazyn Stalwarta), P-C3 (zrzut `nextcloud`), P-C4 (stan Stripe), P-C5 (kopia danych produkcji na przedsionek do próby B) powstają **wyłącznie po zatwierdzeniu właściciela** (decyzje D30–D34). Bez zatwierdzenia etap korzysta tylko z cofnięcia przed punktem bez powrotu, a punkt bez powrotu nie jest przekraczany.
+Dane klientów Nexusa 1.0 nie są przenoszone. Nexus 2.0 zaczyna z pustymi bazami, skrzynkami i przestrzeniami, a klient zakłada konto w 2.0 w Nexus Home i wybiera plan od zera. Okien przełączenia, punktów bez powrotu ani punktów cofnięcia migracji nie ma.
 
 ---
 
@@ -510,8 +481,8 @@ Punkty cofnięcia P-C1 (zrzut `nexus`), P-C2 (magazyn Stalwarta), P-C3 (zrzut `n
 | M11 | Punkty rozszerzeń Premium | 96,5 | `agent-nexus.16`, `.17` | testy kontraktowe slotów; konto Free: 0 żądań do warstwy 3; konto Premium: działanie wykonane przez BFF Agenta | działania Premium w 10 aplikacjach i Nexus One |
 | M12 | Sprzedaż w Google Play i App Store | 161,5 | `platnosci.P21`, `P22`; `r09.16` | zakup testowy Play i Sandbox App Store → plan w migawce | sprzedaż komercyjna w sklepach po zatwierdzeniu wersji (`r09.10`) |
 | M13 | 10 aplikacji Free dla testerów | 146,5 | `mail.20`, `one.24`, `cloud.21`, `photos.15`, `calendar.18`, `contacts.14`, `password.19`, `wallet.12`, `chat.19`, `search.19` | wpisy w zamku; E2E „konto Free przechodzi przez 10 aplikacji” na `beta.danaco-nexus.pl` | oferta Free na witrynie |
-| M14 | 9 usług Premium i nowa witryna dla testerów | 150,5 | wydania 9 usług Premium; `witryna.15`, `.19` | E2E Premium na `beta.danaco-nexus.pl`; witryna na `test` z Lighthouse 100 | etap przełączenia na polecenie właściciela |
-| M15 | Wygaszenia | etap przełączenia (rozdz. 7) | `migracja.22`, `design.17`, `tozsamosc.21`, `agent-nexus.18`, `.19` | jak w etapie przełączenia | — |
+| M14 | 9 usług Premium i nowa witryna dla testerów | 150,5 | wydania 9 usług Premium; `witryna.15`, `.19` | E2E Premium na `beta.danaco-nexus.pl`; witryna na `test` z Lighthouse 100 | — (etap przełączenia usunięty z planu) |
+| M15 | Wygaszenia — **usunięty z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) | — (kamień usunięty) | — | — | — |
 | M16 | Nexus One macOS i Android | 141,5 (macOS), 158,5 (Android) | `one.25`, `one.26` | podpisane pakiety w kanale `stable` | — |
 
 ---
@@ -527,7 +498,7 @@ Punkty cofnięcia P-C1 (zrzut `nexus`), P-C2 (magazyn Stalwarta), P-C3 (zrzut `n
 | 5 | Jedna tożsamość | `nexus-mail-accounts` zarchiwizowane; `nexus-account` bez funkcji kont; jedno JWKS (`https://danaco-nexus.pl/.well-known/jwks.json`) w konfiguracji wszystkich składników |
 | 6 | Jeden system projektowy | `rg -l '@nexus-mail/design-system\|nexus-design-system\|design-tokens/' --glob '!**/node_modules/**'` w repozytoriach = 0 |
 | 7 | Jedna chmura, jedna poczta, jeden agent | `nexus-copilot`, `nexus-mail-copilot` wygaszone; jeden Stalwart z planem `nexus-mail`; jeden Nextcloud w `nexus-cloud` |
-| 8 | Migracja | `nexus-migracje uzgodnij` 14 dni = 0 rozbieżności; P6 wykonany po decyzji W9 |
+| 8 | Samodzielność | brak odczytu i zapisu działających zasobów 1.0 |
 | 9 | Usunięcie i eksport konta | E2E: usunięcie konta testowego → `receipts` od wszystkich odbiorców z `deletion_consumers` → `identity.account.purged`; eksport z częściami wszystkich składników |
 | 10 | Obserwowalność | `nexus-doctor` zielony we wszystkich środowiskach; metryki `nexus_<id>_*` każdego składnika w Prometheusie; alerty z testami `promtool` |
 | 11 | Bezpieczeństwo | skany semgrep, gitleaks, osv, Trivy, ZAP bez ustaleń krytycznych i wysokich; piaskownica P1–P24 zielona; raport audytu kryptograficznego Password bez ustaleń krytycznych i wysokich |
@@ -558,7 +529,7 @@ Punkty cofnięcia P-C1 (zrzut `nexus`), P-C2 (magazyn Stalwarta), P-C3 (zrzut `n
 | 14 | Wspólne konto Stripe z innymi produktami | przypisanie cudzych zdarzeń | filtr `metadata.nexus_sub` i `client_reference_id` (UUID) | `platnosci` |
 | 15 | Sieć prywatna vRack po awarii 03.10 | panel operatora tylko tunelem SSH | decyzja D9; etap 2 panelu po potwierdzeniu | właściciel |
 | 16 | Skala obsady (47 + 2 stanowiska) i 609 kroków | rozjazd kontraktów, kolizje w `nexus-platform` | jeden właściciel kontraktów (`nexus-platform/kontrakty`), zamrożenie po `r04.K09`, cotygodniowe przeliczenie harmonogramu (załącznik B) | koordynator |
-| 17 | Nazwa `nexus-ai` (lokalny katalog `/danaco-projects/danaco-nexus-1.0/nexus/kod` to repozytorium `danaco-nexus`) | pomyłki przy wydzieleniu | nowe repozytorium `nexus-ai/kod` zakładane dopiero w `ai.01`; monolit zostaje `danaco-nexus` do archiwizacji | `ai` |
+| 17 | Nazwa `nexus-ai` (kod Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`, to repozytorium `danaco-nexus`) | pomyłki przy wydzieleniu | nowe repozytorium `nexus-ai/kod` zakładane dopiero w `ai.01`; monolit zostaje `danaco-nexus` do archiwizacji | `ai` |
 | 18 | Dostawca wyszukiwania w sieci (O-07) | koszt rośnie z liczbą kont Free | limit `search.web_per_day`, budżet z wyłącznikiem | właściciel |
 | 19 | Jeden wykonawca `ai` na ścieżce O3 (63 osd od dnia 109) | każde opóźnienie `ai` przesuwa O3 | drugi wykonawca `ai` od dnia ok. 109 (O3 w dniu 152) | koordynator usług Premium |
 
@@ -599,12 +570,12 @@ Termin = dzień roboczy, w którym zaczyna się pierwszy blokowany krok (wariant
 | D27 | Umowy powierzenia (Anthropic, Google, Stripe, dostawca serwera), IOD, DPIA Agent + Memory | **przyjęte 04.10.2026 według rekomendacji:** warunek sprzedaży Premium; po stronie właściciela pozostaje tylko czynność: podpisanie umów | M14 (O3) | 154 |
 | D28 | Płatność Premium w aplikacjach sklepowych | **rozstrzygnięte 04.10.2026 (właściciel):** sprzedaż Premium także w Google Play i App Store (zakup w aplikacji); start sprzedaży komercyjnej w sklepach; ceny brutto jak w witrynie, w App Store najbliższy próg cenowy nie niższy (`platnosci.P21`, `P22`, `r09.16`) | `r09.10` | 150 |
 | D29 | Kolejność platform Nexus One (O-14), Widevine (O-15) | **przyjęte 04.10.2026 według rekomendacji:** desktop Linux + Windows → Android → macOS; bez zmian w licencjach | `one.25`, `one.26` | 135 |
-| D30 | Kopie zapasowe (O-12) i punkt cofnięcia P-C1 (zrzut `nexus`), P-C4 (stan Stripe) | **przyjęte 04.10.2026 według rekomendacji:** automatyzacja zatwierdzona przez właściciela; P-C1 tak | O1 | etap przełączenia |
-| D31 | P-C5: kopia danych produkcji na przedsionek ekosystemu (próba B) | **przyjęte 04.10.2026 według rekomendacji:** zgoda | `migracja.17` | etap przełączenia |
-| D32 | P-C2: migawka magazynu Stalwarta | **przyjęte 04.10.2026 według rekomendacji:** zgoda | O2 (`mail.13`) | etap przełączenia |
-| D33 | P-C3: zrzut `nextcloud`; rozmowy szyfrowane Nexus Chat (O-11) | **przyjęte 04.10.2026 według rekomendacji:** P-C3 tak; Chat bez E2E w pierwszym wydaniu | O3; `chat.03` | etap przełączenia / 19 |
-| D34 | Usunięcie tabel źródłowych (W9) — **nieodwracalne** | **przyjęte 04.10.2026 według rekomendacji:** po 14 dniach zgodnych uzgodnień; po stronie właściciela pozostaje tylko czynność: potwierdzenie w dniu operacji (nieodwracalna) | `migracja.22` (P6) | etap przełączenia |
-| D35 | Okna w niedziele 03:00–05:00 co 7 dni (W12); tekst prawny komunikatów (W10) | **przyjęte 04.10.2026 według rekomendacji:** zgoda | O1 | etap przełączenia |
+| D30 | Kopie zapasowe (O-12) i punkt cofnięcia P-C1 (zrzut `nexus`), P-C4 (stan Stripe) | **Usunięte z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) | — | — |
+| D31 | P-C5: kopia danych produkcji na przedsionek ekosystemu (próba B) | **Usunięte z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) | — | — |
+| D32 | P-C2: migawka magazynu Stalwarta | **Usunięte z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) | — | — |
+| D33 | Rozmowy szyfrowane Nexus Chat (O-11); P-C3 (zrzut `nextcloud`) usunięty z planu | **przyjęte 04.10.2026 według rekomendacji:** Chat bez E2E w pierwszym wydaniu; część o P-C3 usunięta z planu decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) | `chat.03` | 19 |
+| D34 | Usunięcie tabel źródłowych (W9) | **Usunięte z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) | — | — |
+| D35 | Okna w niedziele 03:00–05:00 co 7 dni (W12); tekst prawny komunikatów (W10) | **Usunięte z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) | — | — |
 | D36 | Historia Nexus One w Search (O-04), przepustki Wallet w Search (O-05) | **przyjęte 04.10.2026 według rekomendacji:** wyłącznie lokalnie; poza indeksem | `one.29`, `wallet.13` (kroki warunkowe poza harmonogramem) | — |
 | D37 | Passkeys w Nexus Password (O-13), historia wersji notatek (O-21) | **przyjęte 04.10.2026 według rekomendacji:** etap 1: wykaz i usuwanie; bez historii w pierwszym wydaniu | `calendar.07`, `password.12` | 79 / 130 |
 | D38 | Konta zewnętrzne IMAP użytkowników Nexus AI (O-20) | **przyjęte 04.10.2026 według rekomendacji:** informacja i wygaszenie dla Free; źródła danych Agenta w Premium | O2 | 127 |
@@ -612,7 +583,7 @@ Termin = dzień roboczy, w którym zaczyna się pierwszy blokowany krok (wariant
 | D40 | Sprawy witryny W1–W8 (`architektura-witryna.md` rozdz. 18) | **przyjęte 04.10.2026 według rekomendacji:** W1 = a (teksty AI tylko na `/premium`), W5 = b (szybka ścieżka dla artykułów pomocy); W2, W3, W4, W7, W8 jak rozstrzygnięto | `witryna.09` | E0 |
 | D41 | Potwierdzenie rozstrzygnięć planu głównego (rozdz. 12) i rejestrów decyzji plików składników | **przyjęte 04.10.2026 według rekomendacji:** potwierdzić | start prac | E0 |
 
-Sprawy składnikowe z pełnymi wariantami: `architektura-home.md` 4.2, `architektura-tozsamosc.md` D.2 (S1–S12, m.in. klucze dostawców S9 przed `tozsamosc.14`), `architektura-platnosci.md` P 8.2 i U 5.2, `architektura-design.md` 5.2, `architektura-witryna.md` 18, `architektura-platforma.md` E 16 i W 6.2, „migracja z Nexusa 1.0” (poza planem 2.0) 5.2 (W1–W14), plany aplikacji Free (O-01–O-22), `architektura-nexus.md` rozdz. 19.
+Sprawy składnikowe z pełnymi wariantami: `architektura-home.md` 4.2, `architektura-tozsamosc.md` D.2 (S1–S12, m.in. klucze dostawców S9 przed `tozsamosc.14`), `architektura-platnosci.md` P 8.2 i U 5.2, `architektura-design.md` 5.2, `architektura-witryna.md` 18, `architektura-platforma.md` E 16 i W 6.2, (migracja z Nexusa 1.0 – poza planem 2.0) 5.2 (W1–W14), plany aplikacji Free (O-01–O-22), `architektura-nexus.md` rozdz. 19.
 
 ---
 
@@ -627,7 +598,7 @@ Sprawy składnikowe z pełnymi wariantami: `architektura-home.md` 4.2, `architek
 | P5 | `one.03` wymaga etapu A `platnosci.U10` (dodanie `nexus_tier`), nie etapu B (wydanie Nexus One czytającego `nexus_tier`) | cykl `one.03` → `platnosci.U10` → `one.13` → `one.03` | tak |
 | P6 | `agent-nexus.06` startuje na atrapie `/grants/check` z pliku kontraktu do `memory.07`; wydanie `agent-nexus.21` czeka na `memory.07` | skraca drogę do API v1 o ok. 7 dni | tak |
 | P7 | Kroki okien migracji (`mail.13`, `calendar.13`, `cloud.22`, `agent-nexus.22`, `memory.15`, `ai.16`, `agents.12`, `workspace.16`, `builder.19`, `platnosci.P18`, `tozsamosc.10`) zależą od gotowości narzędzi; okna `migracja.18`–`.20` zależą od nich i od wydań składników | jedno okno wykonuje przygotowane kroki wielu składników | — |
-| P8 | Próba A (`migracja.16`) przed O1 obejmuje zakres O1; zakres O2 i O3 powtarza się na przedsionku ekosystemu przed tymi oknami (warunek wejścia okna w rozdz. 7.2) | narzędzia O2 i O3 powstają po O1; wymaganie pełnej próby przed O1 przesuwało O1 do okna O3 | tak |
+| P8 | Próba A (`migracja.16`) przed O1 obejmuje zakres O1; zakres O2 i O3 powtarza się na przedsionku ekosystemu przed tymi oknami | narzędzia O2 i O3 powstają po O1; wymaganie pełnej próby przed O1 przesuwało O1 do okna O3 | tak |
 | P9 | Nakład r12 i r13 liczony netto; r07 i r09 liczone raz jako tematy | rozstrzygnięcie 17 (nakład raz) | — |
 | P10 | Zalecana obsada 47 stanowisk w harmonogramie + 2 przekrojowe; stanowisko = agent orkiestracji (D7, rozdz. 4.7) | 43 stanowiska dają 10 aplikacji Free publicznie w dniu 179; 47 — w dniu 148 | tak |
 | P11 | Harmonogram listowy z priorytetem najdłuższej ścieżki do końca (ogona); naprawy audytu 06 (`platforma.E01`–`E09`, `W01`) mają pierwszeństwo | priorytet według kolejności w planie opóźniał kroki ścieżki krytycznej; naprawy audytu dotyczą bezpieczeństwa obecnej produkcji | tak |

@@ -1,5 +1,7 @@
 # Plan wykonawczy — Nexus Agents (`agents`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `plan-wykonawczy-agents.md` (para: `architektura-agents.md`) |
@@ -165,7 +167,7 @@ Wartości z rejestru składników `nexus-platform/uslugi/skladniki.json` według
 | Identyfikator kodu, pozycja `n` | `agents`, 25 |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/agents` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-agents` (produkcja), `nexus-agents-test` (przedsionek ekosystemu), `nexus-agents-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_agents` (klaster produkcji 5433), role `nexus_agents_app` (DML), `nexus_agents_migrator` (DDL, tylko jednostka `danaco-nexus-agents-migracje`) i `nexus_agents_maintenance` (retencja, usuwanie, pseudonimizacja); przedsionek ekosystemu `nexus_agents_test`, przedsionek składnika `nexus_agents_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_agents` (klaster produkcji 5436), role `nexus_agents_app` (DML), `nexus_agents_migrator` (DDL, tylko jednostka `danaco-nexus-agents-migracje`) i `nexus_agents_maintenance` (retencja, usuwanie, pseudonimizacja); przedsionek ekosystemu `nexus_agents_test`, przedsionek składnika `nexus_agents_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_agents`, klucze `agents:*`, strumień `nexus:events:agents`; przedsionek ekosystemu `nexus_agents_test`, `test:agents:*`; przedsionek składnika `nexus_agents_przedsionek`, `przedsionek:agents:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `agents.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/agents/v1/*`, kanał urządzeń `wss://agents.danaco-nexus.pl/api/agents/v1/browser/channel`; przedsionek ekosystemu `agents.test.danaco-nexus.pl`, przedsionek składnika `agents.przedsionek.danaco-nexus.pl` |

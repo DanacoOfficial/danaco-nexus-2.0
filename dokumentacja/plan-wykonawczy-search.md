@@ -1,5 +1,7 @@
 # Plan wykonawczy — Nexus Search (`search`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `plan-wykonawczy-search.md` (para: `architektura-search.md`) |
@@ -52,8 +54,8 @@ Treść kroków innych składników — rozdz. 7. Kroki przekrojowe rozwiązania
 | Co | Skąd | Kolejność | Uwagi |
 |---|---|---|---|
 | Brak danych do przeniesienia | Nexus AI nie ma indeksu pełnotekstowego danych użytkownika (wyszukiwanie IMAP `SEARCH` i WebDAV `SEARCH` działa na żywo, bez indeksu) | — | indeks powstaje od nowa w `search.17` |
-| Ustawienie wyszukiwarki w sieci | `NEXUS_RESEARCH_SEARXNG_URL` w środowisku Nexus AI | przy wdrożeniu `search.12` | zmienna nieustawiona ani w `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja` (`nexus.env`, `produkcja.env`), ani w `przedsionek/konfiguracja` (sprawdzone 2026-10-03) — dziś działa gałąź DuckDuckGo |
-| Indeksowanie początkowe | aplikacje źródłowe po migracji skrzynek, plików, kontaktów i kalendarzy | po przełączeniu każdej aplikacji w oknach migracji; z ograniczeniem 50 dokumentów/s na źródło | aplikacja może być aktywna, zanim indeks się zapełni; `/sources` pokazuje postęp |
+| Ustawienie wyszukiwarki w sieci | `NEXUS_RESEARCH_SEARXNG_URL` w środowisku Nexus AI | przy wdrożeniu `search.12` | zmienna nieustawiona ani w konfiguracji produkcji, ani przedsionka Nexusa 1.0 (`zrodla-z-nexus-1-0.md`; `nexus.env`, `produkcja.env`, sprawdzone 2026-10-03) — dziś działa gałąź DuckDuckGo |
+| Indeksowanie początkowe | indeks narasta od zera wraz z danymi 2.0 | od pierwszego dokumentu aplikacji źródłowej; z ograniczeniem 50 dokumentów/s na źródło | aplikacja może być aktywna, zanim indeks się zapełni; `/sources` pokazuje postęp |
 | Historia Nexus One, przepustki Wallet | nie dotyczy — poza indeksem (D-04, D-05) | — | historia przeszukiwana lokalnie w przeglądarce; przepustki filtrowane w Wallet |
 
 ## 4. Ryzyka i blokady zewnętrzne

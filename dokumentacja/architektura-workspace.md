@@ -1,5 +1,7 @@
 # Architektura — Nexus Workspace (`workspace`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `architektura-workspace.md` (para: `plan-wykonawczy-workspace.md`) |
@@ -18,7 +20,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Identyfikator kodu, pozycja `n` | `workspace`, 20 |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/workspace` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-workspace` (produkcja), `nexus-workspace-test` (przedsionek ekosystemu), `nexus-workspace-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_workspace` (klaster produkcji 5433), role `nexus_workspace_app` (DML) i `nexus_workspace_migrator` (DDL, tylko jednostka `danaco-nexus-workspace-migracje`); przedsionek ekosystemu `nexus_workspace_test`, przedsionek składnika `nexus_workspace_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_workspace` (klaster produkcji 5436), role `nexus_workspace_app` (DML) i `nexus_workspace_migrator` (DDL, tylko jednostka `danaco-nexus-workspace-migracje`); przedsionek ekosystemu `nexus_workspace_test`, przedsionek składnika `nexus_workspace_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_workspace`, klucze `workspace:*`, strumień `nexus:events:workspace`; przedsionek ekosystemu `nexus_workspace_test`, `test:workspace:*`; przedsionek składnika `nexus_workspace_przedsionek`, `przedsionek:workspace:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `workspace.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/workspace/v1/*`; przedsionek ekosystemu `workspace.test.danaco-nexus.pl`, przedsionek składnika `workspace.przedsionek.danaco-nexus.pl` |
@@ -111,7 +113,7 @@ Nexus Workspace to przestrzenie projektowe Premium: jedna jednostka pracy, któr
 
 Źródła odczytane (narzędziem Read albo `wc`/`grep` po odczycie opisu programu):
 
-| Ścieżka (względem `/danaco-projects/danaco-nexus-1.0/nexus/kod`) | Co ustalono |
+| Ścieżka (względem kodu Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`) | Co ustalono |
 |---|---|
 | `backend/nexus/platnosci/grupy.py` (521 w.) | mechanika Grupy: `konto_rozliczeniowe`, `miejsca_grupy` (miejsca z subskrypcji Stripe, zastępczo `limity["konta"]`), `zaloz`, `zapros`, `podglad_zaproszenia`, `przyjmij`, `usun_czlonka`, `przekaz_zalozyciela`, `rozwiaz`, `rozwiaz_po_zmianie_planu`, `konta_wspolnego_limitu_zadan`; `PLAN_GRUPY = "zespol"`; odsyłacz `/m/platnosci#zaproszenie=<token>` |
 | `backend/nexus/models/grupy.py` | tabele `grupy`, `grupy_czlonkowie` (unikat `uzytkownik_id` — konto w najwyżej jednej grupie), `grupy_zaproszenia` (PK `token_hash` SHA-256, `wygasa_at`, `przyjete_at`); role `zalozyciel`, `czlonek`; ważność zaproszenia 14 dni; `MIEJSC_DOMYSLNIE = 5` |

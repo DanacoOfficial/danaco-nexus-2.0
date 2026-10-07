@@ -1,5 +1,7 @@
 # Plan wykonawczy — Nexus AI (`ai`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `plan-wykonawczy-ai.md` (para: `architektura-ai.md`) |
@@ -156,7 +158,7 @@ Wartości z rejestru składników `nexus-platform/uslugi/skladniki.json` według
 |---|---|
 | Repozytorium | `nexus-ai/kod` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją) |
 | Konta systemowe | `nexus-ai` (produkcja), `nexus-ai-test` (przedsionek ekosystemu), `nexus-ai-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_ai` (klaster produkcji 5433), role `nexus_ai_app` (DML) i `nexus_ai_migrator` (DDL, tylko jednostka `danaco-nexus-ai-migracje`); przedsionek ekosystemu `nexus_ai_test`, przedsionek składnika `nexus_ai_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_ai` (klaster produkcji 5436), role `nexus_ai_app` (DML) i `nexus_ai_migrator` (DDL, tylko jednostka `danaco-nexus-ai-migracje`); przedsionek ekosystemu `nexus_ai_test`, przedsionek składnika `nexus_ai_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_ai`, klucze `ai:*`; przedsionek ekosystemu `nexus_ai_test`, `test:ai:*`; przedsionek składnika `nexus_ai_przedsionek`, `przedsionek:ai:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `ai.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/ai/v1/*` (wariant poddomen; w wariancie ścieżek `https://danaco-nexus.pl/ai/` i ten sam prefiks API — decyzja właściciela, rozstrzygnięcie 18); przedsionek ekosystemu `ai.test.danaco-nexus.pl`, przedsionek składnika `ai.przedsionek.danaco-nexus.pl` |

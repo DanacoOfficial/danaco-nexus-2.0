@@ -10,3 +10,10 @@ gate-report.json
 dist/
 coverage/
 test-results/
+
+# sekrety lokalne
+.env
+.env.*
+!.env.example
+*.pem
+*.key

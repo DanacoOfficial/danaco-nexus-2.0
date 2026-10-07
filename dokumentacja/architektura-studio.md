@@ -18,7 +18,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Identyfikator kodu, pozycja `n` | `studio`, 22 |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/studio` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-studio` (produkcja), `nexus-studio-test` (przedsionek ekosystemu), `nexus-studio-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_studio` (klaster produkcji 5433), role `nexus_studio_app` (DML) i `nexus_studio_migrator` (DDL, tylko jednostka `danaco-nexus-studio-migracje`); przedsionek ekosystemu `nexus_studio_test`, przedsionek składnika `nexus_studio_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_studio` (klaster produkcji 5436), role `nexus_studio_app` (DML) i `nexus_studio_migrator` (DDL, tylko jednostka `danaco-nexus-studio-migracje`); przedsionek ekosystemu `nexus_studio_test`, przedsionek składnika `nexus_studio_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_studio`, klucze `studio:*`, strumień `nexus:events:studio`; przedsionek ekosystemu `nexus_studio_test`, `test:studio:*`; przedsionek składnika `nexus_studio_przedsionek`, `przedsionek:studio:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `studio.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/studio/v1/*`; przedsionek ekosystemu `studio.test.danaco-nexus.pl`, przedsionek składnika `studio.przedsionek.danaco-nexus.pl` |
@@ -94,7 +94,7 @@ Nexus Studio to usługa Premium do pracy graficznej: projekty, generowanie obraz
 
 ### 1.5 Stan wyjściowy i źródła ustaleń
 
-Źródła odczytane (tylko odczyt, `main` `1166b63a`): `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/ZLECENIE.md`, `architektura-nexus.md`; `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/tworczy/obrazy.py` (170 w.), `tworczy/zadania.py` (191 w.), `tools/images.py` (550 w.), `tools/imaging.py` (311 w.), `tools/obrazy.py` (225 w.), `tools/ikony.py` (260 w.), `tools/zasoby.py` (238 w.), `tools/__init__.py`, `tools/programy.py` (w. 55–214), `tools/files.py` (import `analyze_image`), `api/modules/obrazy.py` (151 w.), `pochodzenie.py` (165 w.), `platnosci/kredyty.py` (`KOSZT_NARZEDZI`), `agent/prompt.py` (w. 95–167), `config.py` (`tworczy_rembg_*`, `realesrgan_dir`), `file_service.py` (`store_outputs`), `biblioteki_serwera.py`; `frontend/src/modules/obrazy/index.tsx` (365 w.), `obrazy/MaskCanvas.tsx` (99 w.), `studio/index.tsx` (318 w.), `studio/Montaz.tsx` (312 w.), `modules/_tworczy/*`; testy `backend/tests/test_obrazy_gumka.py`, `test_tworczy.py`, `test_zasoby_biblioteki.py`, `test_pochodzenie.py`
+Źródła odczytane (tylko odczyt, `main` `1166b63a`): `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/ZLECENIE.md`, `architektura-nexus.md`; kod Nexusa AI 1.0 (`zrodla-z-nexus-1-0.md`): `backend/nexus/tworczy/obrazy.py` (170 w.), `tworczy/zadania.py` (191 w.), `tools/images.py` (550 w.), `tools/imaging.py` (311 w.), `tools/obrazy.py` (225 w.), `tools/ikony.py` (260 w.), `tools/zasoby.py` (238 w.), `tools/__init__.py`, `tools/programy.py` (w. 55–214), `tools/files.py` (import `analyze_image`), `api/modules/obrazy.py` (151 w.), `pochodzenie.py` (165 w.), `platnosci/kredyty.py` (`KOSZT_NARZEDZI`), `agent/prompt.py` (w. 95–167), `config.py` (`tworczy_rembg_*`, `realesrgan_dir`), `file_service.py` (`store_outputs`), `biblioteki_serwera.py`; `frontend/src/modules/obrazy/index.tsx` (365 w.), `obrazy/MaskCanvas.tsx` (99 w.), `studio/index.tsx` (318 w.), `studio/Montaz.tsx` (312 w.), `modules/_tworczy/*`; testy `backend/tests/test_obrazy_gumka.py`, `test_tworczy.py`, `test_zasoby_biblioteki.py`, `test_pochodzenie.py`
 
 #### Fakty wyjściowe istotne dla projektu (z odczytu kodu)
 
@@ -436,7 +436,7 @@ Programy z katalogu **wyłączone** ze Studio w produkcji: `flux-kontext` (FLUX.
 ## 8. Migracja kodu z nexus-ai
 
 
-| Ścieżka źródłowa (`/danaco-projects/danaco-nexus-1.0/nexus/kod/…`) | Miejsce docelowe | Rodzaj |
+| Ścieżka źródłowa (względem kodu Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `backend/nexus/tools/imaging.py` (całość: analiza, korekty, geometria, skóra) | `nexus-studio/packages/imaging/nexus_imaging/{analysis,adjust,geometry,retouch}.py` | przenieść (wydzielić do pakietu) |
 | `backend/nexus/tworczy/obrazy.py`: `parse_color`, `cover_fit`, `linear_gradient`, `compose_background`, `_subject_free_background`, `erase_with_mask`, `regions_mask`, `has_transparency` | `nexus_imaging/compose.py`, `inpaint.py` | przenieść |

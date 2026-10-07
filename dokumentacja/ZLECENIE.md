@@ -77,10 +77,6 @@ Razem: Nexus Home, 10 aplikacji usługowych (Mail, One, Cloud, Photos, Calendar,
 - Opis katalogu, jeżeli powstaje, nazywa się `README.md` (nie `OPIS.md`).
 
 ## Stan wyjściowy (do przeczytania, tylko odczyt)
-- `/danaco-projects/danaco-nexus-1.0/README.md` — opis drzewa projektu.
-- `/danaco-projects/danaco-nexus-1.0/nexus/kod` — Nexus AI (backend FastAPI, frontend React PWA, Android, desktop, rozszerzenie, chmura Nextcloud, poczta Stalwart, wydania przez przedsionek: `deploy/wydania`).
-- `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod` — Nexus Mail (repozytoria `nexus-mail-*`).
-- `/danaco-projects/danaco-nexus-2.0/nexus-one/kod` (linia 1 `nexus-one-1`, przejęta 06.10.2026) i `/danaco-projects/danaco-nexus-1.0/nexus-one/kod` (linia 2) — Nexus One (przeglądarka Chromium, konto, Sync, aktualizacje).
-- `/danaco-projects/danaco-nexus-1.0/nexus/kod/witryna` — witryna rodziny produktów (Astro).
-- `/danaco-projects/danaco-nexus-1.0/nexus` — działająca aplikacja (produkcja, przedsionek, wydania).
+- Źródła z Nexusa 1.0 (ścieżki w `zrodla-z-nexus-1-0.md`): opis drzewa projektu; Nexus AI (backend FastAPI, frontend React PWA, Android, desktop, rozszerzenie, chmura Nextcloud, poczta Stalwart, wydania przez przedsionek: `deploy/wydania`); Nexus Mail (repozytoria `nexus-mail-*`); Nexus One linii 2; witryna rodziny produktów (Astro); działająca aplikacja (produkcja, przedsionek, wydania).
+- `/danaco-projects/danaco-nexus-2.0/nexus-one/kod` (linia 1 `nexus-one-1`, przejęta 06.10.2026) — Nexus One (przeglądarka Chromium, konto, Sync, aktualizacje).
 - audyt 06 z 03.10.2026 (`AUDYT.md`, `PLAN-NAPRAWY.md`) — materiał nie jest już przechowywany na serwerze; ustalenia przeniesiono do architektur i planów (zał. D `architektura-nexus.md`).

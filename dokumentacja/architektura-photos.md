@@ -397,7 +397,7 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 | Jednostki | `danaco-nexus-photos.service` (API), `danaco-nexus-photos-worker.service` (indeksowanie, miniatury, przekaźnik outboksu); przedsionek ekosystemu — przyrostek `-test`, przedsionek składnika — `-przedsionek` |
 | Konto systemowe | `nexus-photos` (`nexus-photos-test`, `nexus-photos-przedsionek`) |
 | Porty wewnętrzne (`architektura-platforma.md` część E 5.3, n = 10) | według tabeli 0.1: `+0` 9300 (przedsionki 9305, 9307) — API `/api/photos/v1/*`, `/health/*`; `+1` 9301 (9306, 9308) — port wewnętrzny: `/api/photos/v1/internal/*`, `/metrics`; nasłuch wyłącznie `127.0.0.1`; Caddy kieruje ruch tylko na `+0` |
-| Magazyny | PostgreSQL 5433 `nexus_photos` (przedsionki 5434: `nexus_photos_test`, `nexus_photos_przedsionek`); `<środowisko>/photos/dane/renditions`; Valkey użytkownik `nexus_photos` (limity prób linków) i szyna `nexus:events:photos` |
+| Magazyny | PostgreSQL 5436 `nexus_photos` (przedsionki 5434: `nexus_photos_test`, `nexus_photos_przedsionek`); `<środowisko>/photos/dane/renditions`; Valkey użytkownik `nexus_photos` (limity prób linków) i szyna `nexus:events:photos` |
 | Zimny start | po `nexus-cloud` (`architektura-cloud.md` rozdz. 12): PostgreSQL → Valkey → `danaco-nexus-cloud` (`127.0.0.1:9290/health/ready?rodzaj=lekka`) → `danaco-nexus-photos` (`127.0.0.1:9300/health/ready?rodzaj=lekka`) → `danaco-nexus-photos-worker` |
 | Odtworzenie | utrata `renditions/` — `POST /api/photos/v1/internal/renditions/rebuild` (port 9301) (leniwe odtworzenie przy odczycie); utrata bazy — pełna reindeksacja z Cloud (albumy i linki tylko z kopii zatwierdzonej automatyzacji właściciela) |
 | Dane wspólne | `geo_places` ładowane z pliku `cities1000.zip` przypiętego sumą SHA-256 (`db/geo_places_load.py`, raz na wydanie) |
@@ -420,13 +420,15 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 
 ## Załącznik A. Sprawdzone ścieżki źródłowe
 
+Ścieżki bez przedrostka są względne wobec kodu Nexusa AI 1.0; pozostałe korzenie oznaczono nazwą (`zrodla-z-nexus-1-0.md`).
+
 | Ścieżka | Sprawdzono |
 |---|---|
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/api/modules/cloud.py` | `PREVIEW_SIZES`, `MAX_CHUNK_BYTES` (odniesienie rozmiarów podglądów i kawałków) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/cloud_service.py` | `preview`, chunking v2 |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/tools/imaging.py` | funkcje OpenCV (analiza i korekcja), brak generowania miniatur |
-| `/danaco-projects/danaco-nexus-1.0/nexus-one/kod/chmura/apps/api/src/shares/shares.service.ts`, `/danaco-projects/danaco-nexus-2.0/nexus-one/kod/docs/adr/0024-cloud-storage-encryption-and-scanning.md` | wzorzec linków: token jako SHA-256, Argon2id, wygaśnięcie |
-| `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud/nextcloud/{version.php,apps}` | Nextcloud 34.0.4; aplikacja `photos` obecna, `memories`, `recognize` nieobecne |
+| `backend/nexus/api/modules/cloud.py` | `PREVIEW_SIZES`, `MAX_CHUNK_BYTES` (odniesienie rozmiarów podglądów i kawałków) |
+| `backend/nexus/cloud_service.py` | `preview`, chunking v2 |
+| `backend/nexus/tools/imaging.py` | funkcje OpenCV (analiza i korekcja), brak generowania miniatur |
+| Nexus One linia 2: `chmura/apps/api/src/shares/shares.service.ts`, `/danaco-projects/danaco-nexus-2.0/nexus-one/kod/docs/adr/0024-cloud-storage-encryption-and-scanning.md` | wzorzec linków: token jako SHA-256, Argon2id, wygaśnięcie |
+| produkcja 1.0: `dane/nextcloud/nextcloud/{version.php,apps}` | Nextcloud 34.0.4; aplikacja `photos` obecna, `memories`, `recognize` nieobecne |
 | `vipsthumbnail --vips-version`, `/usr/lib/x86_64-linux-gnu/libheif.so.1.21.2` | libvips 8.18.0 z obsługą HEIC |
 | audyt 06 z 03.10.2026 (`AUDYT.md`, `PLAN-NAPRAWY.md`; materiał usunięty z serwera) | miniatury usuniętych plików (§2.1) |
 
@@ -434,7 +436,7 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 
 **Magazyn prawdy (`solutions/04-r04.md` rozdz. 3.1)**
 
-| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5433, baza aplikacji) | Fakty z kodu |
+| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5436, baza aplikacji) | Fakty z kodu |
 |---|---|---|---|---|---|
 | Nexus Photos (`nexus-photos`) | zdjęcia i filmy (oryginały), albumy, linki | oryginały: Nextcloud (folder `/Zdjęcia` konta); indeks, albumy, linki: PostgreSQL `nexus_photos` | REST; oryginały przez trasy usługowe Nexus Cloud | `photos`, `albums`, `album_items`, `shares`, `renditions` (miniatury na dysku środowiska, poza licznikiem), `upload_intents`, `event_outbox`, `processed_events` | rozdz. 6 |
 

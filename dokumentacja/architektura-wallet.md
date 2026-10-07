@@ -1,5 +1,7 @@
 # Architektura — Nexus Wallet (`wallet`)
 
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+
 | Pole | Wartość |
 |---|---|
 | Dokument | `architektura-wallet.md` (para: `plan-wykonawczy-wallet.md`) |
@@ -471,7 +473,7 @@ Wallet nie wykonuje operacji finansowych, więc nie wymaga świeżego logowania.
 | Konta systemowe | `nexus-wallet`, `nexus-wallet-test`, `nexus-wallet-przedsionek`; UID 1114, 1214, 1314 (`architektura-platforma.md` część E 5.1) |
 | Porty | rozdz. 0.1; nasłuch wyłącznie `127.0.0.1`; Caddy kieruje ruch tylko na port `+0` |
 | Caddy | `/etc/caddy/witryny/nexus-wallet.caddy`: host `wallet.danaco-nexus.pl`; `/api/wallet/v1/*` (bez `internal`) → 9340; reszta — statyczny `web/dist` |
-| Magazyny | PostgreSQL 5433 `nexus_wallet` (przedsionki: klaster 5434); Valkey środowiska (`wallet:*`); Valkey szyny (strumień `nexus:events:wallet`; grupa `wallet.events` na `nexus:events:billing`, `nexus:events:identity`); Nexus Cloud `/Wallet/` |
+| Magazyny | PostgreSQL 5436 `nexus_wallet` (przedsionki: klaster 5434); Valkey środowiska (`wallet:*`); Valkey szyny (strumień `nexus:events:wallet`; grupa `wallet.events` na `nexus:events:billing`, `nexus:events:identity`); Nexus Cloud `/Wallet/` |
 | Sekrety (`/etc/danaco/nexus-home/<srodowisko>/wallet/secrets/`, `LoadCredential`) | `pass-encryption-key`, `pass-encryption-key-previous` (w trakcie rotacji), klucz prywatny klienta `klucz-uslugi.pem` (`nexus-wallet-service` i `nexus-wallet-web`, `private_key_jwt`), klucz sesji BFF, hasła Valkey; brak sekretów Stripe |
 | Zimny start | PostgreSQL → Valkey środowiska → Valkey szyny → `nexus-identity` (JWKS) → `nexus-billing` → `danaco-nexus-wallet-migracje` → `danaco-nexus-wallet` → zegar przypomnień; brak `nexus-cloud` nie blokuje startu |
 | Awaria `nexus-billing` | sekcje rozliczeń 503 z komunikatem, przepustki działają; kontrola `billing` z ostrzeżeniem, nie `ok=false` |
@@ -507,15 +509,17 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 ## 11. Ścieżki źródłowe sprawdzone
 
+Ścieżki bez przedrostka są względne wobec kodu Nexusa AI 1.0; pozostałe korzenie oznaczono nazwą (`zrodla-z-nexus-1-0.md`).
+
 | Ścieżka | Co potwierdza |
 |---|---|
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/klient.py` (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | protokół `KlientStripe`, `utworz_sesje_portalu`, `lista_faktur` |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/uslugi.py` (w. 323–324, 849) (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | przepływ portalu `subscription_cancel` |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/platnosci/powiadomienia.py` (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | `po_zdarzeniu` — korespondencja o płatnościach |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/backend/nexus/api/modules/platnosci.py` | trasy `/api/platnosci/*` (następca w `nexus-billing`) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/docs/platnosci/README.md`, `KREDYTY.md` | trasy, stany, konfiguracja portalu, zasady kredytów |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/frontend/src/platnosci/` | ekrany i ich przeznaczenie (rozdz. 6) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/kod/frontend/src/modules/platnosci/index.tsx` | moduł `/m/platnosci` |
+| `backend/nexus/platnosci/klient.py` (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | protokół `KlientStripe`, `utworz_sesje_portalu`, `lista_faktur` |
+| `backend/nexus/platnosci/uslugi.py` (w. 323–324, 849) (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | przepływ portalu `subscription_cancel` |
+| `backend/nexus/platnosci/powiadomienia.py` (stan z 03.10.2026; plik usunięty później w Nexusie 1.0) | `po_zdarzeniu` — korespondencja o płatnościach |
+| `backend/nexus/api/modules/platnosci.py` | trasy `/api/platnosci/*` (następca w `nexus-billing`) |
+| `docs/platnosci/README.md`, `KREDYTY.md` | trasy, stany, konfiguracja portalu, zasady kredytów |
+| `frontend/src/platnosci/` | ekrany i ich przeznaczenie (rozdz. 6) |
+| `frontend/src/modules/platnosci/index.tsx` | moduł `/m/platnosci` |
 
 ---
 
@@ -523,7 +527,7 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 **Magazyn prawdy (`solutions/04-r04.md` rozdz. 3.1)**
 
-| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5433, baza aplikacji) | Fakty z kodu |
+| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5436, baza aplikacji) | Fakty z kodu |
 |---|---|---|---|---|---|
 | Nexus Wallet (`nexus-wallet`) | **przepustki**, przypomnienia; widok płatności | przepustki: PostgreSQL `nexus_wallet`; PDF biletów w Nexus Cloud (`/Wallet/`); płatności: `nexus-billing` i Stripe | REST przez BFF | `wallet_passes`, `wallet_pass_reminders`, `wallet_preferences`, `event_outbox`, `processed_events`, `account_deletions`, `export_parts`; Valkey `wallet:summary:{sub}` (TTL 60 s) | rozdz. 4 |
 
