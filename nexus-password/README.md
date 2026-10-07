@@ -1,12 +1,5 @@
 # nexus-password
 
-Nexus Password: menedżer haseł. Składnik ekosystemu Nexus 2.0, podmoduł repozytorium głównego `nexus-home` w `products/apps/nexus-password/`.
+Nexus Password: menedżer haseł. Repozytorium wewnętrzne aplikacji Nexus 2.0 (rozstrzygnięcia 28 i 29 w `repozytorium/dokumentacja/architektura-nexus.md`).
 
-## Cel
-Kod składnika według architektury `/danaco/nexus/materialy/nexus-2/architektura-password.md` i kroków planu `/danaco/nexus/materialy/nexus-2/plan-wykonawczy-password.md`.
-
-## Układ
-Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `kontrakty/`, `migracje/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`. Katalogi powstają w krokach planu; szkielet narzędzi zakłada `nexus-platform` (szablon repozytorium).
-
-## Zasady
-Zmiany wyłącznie przez PR do `main` z zieloną bramką; pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+Kod powstaje w krokach planu `repozytorium/dokumentacja/plan-wykonawczy-password.md`; pierwszy krok zakłada szkielet z szablonu (`nexus-releases repository create`). Zmiany przez gałąź kroku, zieloną bramkę i `repozytorium/wydania/budowa/scal-krok.sh`.
