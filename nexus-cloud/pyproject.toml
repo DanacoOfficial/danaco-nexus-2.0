@@ -43,7 +43,7 @@ mypy_path = "apps/api/src:apps/api/tests"
 files = ["apps/api/src", "apps/api/tests", "tests"]
 explicit_package_bases = true
 
-# Pakiety nexus-platform nie dostarczają znacznika py.typed; analiza ich źródeł zastępuje stuby.
+# Pakiety z repozytorium/umowy/packages nie dostarczają znacznika py.typed; analiza ich źródeł zastępuje stuby.
 [[tool.mypy.overrides]]
 module = ["nexus_api_contracts.*", "nexus_events.*", "valkey.*"]
 follow_untyped_imports = true
