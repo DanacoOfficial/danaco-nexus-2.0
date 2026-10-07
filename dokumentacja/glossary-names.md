@@ -25,18 +25,14 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `--kontrola` | `--check` | flaga CLI | `nexus-doctor --kontrola sekrety` — `plan-wykonawczy-platforma.md` |
 | `--lokalnie` | `--local` | flaga CLI | `--lokalnie` — `architektura-platforma.md` |
 | `--monolit` | `--monolith` | flaga CLI | `uslugi przelacz … --monolit` — `architektura-platforma.md` |
-| `--odwrotnie` | `--reverse` | flaga CLI | `tozsamosc --odwrotnie` — `plan-wykonawczy-migracja.md` |
 | `--pelna` | `--full` | flaga CLI | `bramka --pelna` — `architektura-platforma.md` |
 | `--pilne` | `--urgent` | flaga CLI | `--pilne` — `architektura-platforma.md` |
 | `--podglad` | `--preview` | flaga CLI | `--podglad` — `architektura-platforma.md` |
 | `--potwierdz` | `--confirm` | flaga CLI | `--potwierdz <skrót>` — `solutions/10-r10.md` |
-| `--proba` | `--dry-run` | flaga CLI | `--proba` — `architektura-migracja.md` |
 | `--profil` | `--profile` | flaga CLI | `nexus-wydania bramka --profil premium` — `plan-wykonawczy-agent-nexus.md` |
 | `--raport` | `--report` | flaga CLI | `--raport` — `architektura-agent-nexus.md` |
 | `--rejestr` | `--registry` | flaga CLI | `nexus-events acl --rejestr` — `architektura-chat.md` |
 | `--skladnik` | `--component` | flaga CLI | `doctor --skladnik` — `architektura-platforma.md` |
-| `--sprawdz` | `--check` | flaga CLI | `--sprawdz` — `architektura-migracja.md` |
-| `--sprawdz-schemat` | `--check-schema` | flaga CLI | `nexus-migracje nexus-one --sprawdz-schemat` — `plan-wykonawczy-migracja.md` |
 | `--sprawdz-warunki` | `--check-conditions` | flaga CLI | `nexus-migracje okno <O> --sprawdz-warunki` — `solutions/10-r10.md` |
 | `--srodowisko` | `--environment` | flaga CLI | `uslugi przelacz --srodowisko przedsionek` — `architektura-platforma.md` |
 | `--teraz` | `--now` | flaga CLI | `--teraz` — `architektura-platforma.md` |
@@ -79,7 +75,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `publiczna-poprzednie` | `public-previous` | identyfikator kanału | `publiczna-poprzednie` — `plan-wykonawczy-calendar.md` |
 | `wewnetrzna` | `internal` | identyfikator kanału | `wewnetrzna` — `architektura-platforma.md` |
 | `wewnetrzna-poprzednie` | `internal-previous` | identyfikator kanału | `wewnetrzna-poprzednie/N` — `architektura-platforma.md` |
-| `migracja` | `migration` | identyfikator składnika | `danaco-nexus-platform-migracja@<krok>.service` — `architektura-migracja.md` |
 | `platforma` | `platform` | identyfikator składnika | `platforma` — `architektura-platforma.md` |
 | `platnosci` | `billing` | identyfikator składnika | `platnosci` — `architektura-nexus.md` |
 | `tozsamosc` | `identity` | identyfikator składnika | `tozsamosc` — `solutions/13-r13.md` |
@@ -98,7 +93,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `danaco-nexus-mail-stalwart-logi` | `danaco-nexus-mail-stalwart-logs` | jednostka systemd | `danaco-nexus-mail-stalwart-logi.service/.timer` — `architektura-platforma.md` |
 | `danaco-nexus-obs-raport` | `danaco-nexus-obs-report` | jednostka systemd | `danaco-nexus-obs-raport.timer` — `solutions/12-r12.md` |
 | `danaco-nexus-platform-doctor-ostrzezenia` | `danaco-nexus-platform-doctor-warnings` | jednostka systemd | `danaco-nexus-platform-doctor-ostrzezenia.timer` — `architektura-platforma.md` |
-| `danaco-nexus-platform-migracja@<krok>.service` | `danaco-nexus-platform-migration@<step>.service` | jednostka systemd | `danaco-nexus-platform-migracja@<krok>.service` — `architektura-migracja.md` |
 | `danaco-nexus-platform-przedsionek-sprzatanie` | `danaco-nexus-platform-staging-cleanup` | jednostka systemd | `danaco-nexus-platform-przedsionek-sprzatanie.timer` — `architektura-platforma.md` |
 | `danaco-nexus-platform-skany` | `danaco-nexus-platform-scans` | jednostka systemd | `danaco-nexus-platform-skany` — `solutions/13-r13.md` |
 | `danaco-nexus-postgres-ci-sprzatanie` | `danaco-nexus-postgres-ci-cleanup` | jednostka systemd | `danaco-nexus-postgres-ci-sprzatanie.timer` — `architektura-platforma.md` |
@@ -121,7 +115,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `wydania-sekrety/` | `release-secrets/` | katalog na serwerze | `/danaco/nexus/runnery/wydania-sekrety/` — `architektura-platforma.md` |
 | `budowa/` | `build/` | katalog nexus-platform | `budowa/` — `architektura-platforma.md` |
 | `dane-testowe/` | `packages/test-data/` | katalog nexus-platform | `dane-testowe/` — `architektura-platforma.md` |
-| `dns/` | `apps/dns/` | katalog nexus-platform | `nexus-platform/dns/` — `architektura-migracja.md` |
 | `doctor/` | `apps/doctor/` | katalog nexus-platform | `doctor/ — pakiet nexus_platform.doctor` — `architektura-platforma.md` |
 | `nexus_wydania/bramka/` | `nexus_releases/gate/` | katalog nexus-platform | `nexus_wydania/bramka/` — `architektura-platforma.md` |
 | `obserwowalnosc/` | `config/observability/` | katalog nexus-platform | `obserwowalnosc/` — `architektura-platforma.md` |
@@ -177,7 +170,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `izolacja/` | `isolation/` | katalog w repozytorium | `izolacja` — `solutions/13-r13.md` |
 | `kody-odpowiedzi/` | `response-codes/` | katalog w repozytorium | `kody-odpowiedzi` — `plan-wykonawczy-memory.md` |
 | `kontrakty/` | `contracts/` | katalog w repozytorium | `nexus-platform/kontrakty` — `plan-wykonawczy-nexus.md` |
-| `mapy/` | `maps/` | katalog w repozytorium | `mapy/plany.json` — `architektura-migracja.md` |
 | `migracje/` | `migrations/` | katalog w repozytorium | `nexus-platform/migracje` — `architektura-platforma.md` |
 | `narzedzia/` | `tools/` | katalog w repozytorium | `narzedzia/zasoby.sh` — `architektura-design.md` |
 | `narzedzia/kontrola/` | `tools/checks/` | katalog w repozytorium | `narzedzia/kontrola/` — `architektura-witryna.md` |
@@ -189,7 +181,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `przekierowania/` | `redirects/` | katalog w repozytorium | `contracts/przekierowania/konto.json` — `plan-wykonawczy-home.md` |
 | `runbooki/` | `runbooks/` | katalog w repozytorium | `nexus-platform/docs/runbooki/` — `solutions/15-r15.md` |
 | `screens/` | `tests/visual/screens/` | katalog w repozytorium | `apps/home-login/src/screens/` — `architektura-home.md` |
-| `skrypty/` | `tools/` | katalog w repozytorium | `migrations/nexus_migrations/skrypty/*.py` — `architektura-migracja.md` |
 | `testy-kontraktowe/` | `tests/contract/` | katalog w repozytorium | `testy-kontraktowe/prywatnosc` — `plan-wykonawczy-agents.md` |
 | `testy/` | `tests/` | katalog w repozytorium | `testy/test_rejestr.py` — `architektura-nexus.md` |
 | `tworczy/` | `creative/` | katalog w repozytorium | `tworczy/zadania.py` — `architektura-studio.md` |
@@ -226,33 +217,13 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `zbyt-wiele-zadan` | `too-many-requests` | kod błędu RFC 9457 | `zbyt-wiele-zadan` — `architektura-platnosci.md` |
 | `zlosliwe-oprogramowanie` | `malware-detected` | kod błędu RFC 9457 | `zlosliwe-oprogramowanie` — `architektura-nexus.md` |
 | `przedsionek_memory_*` | `staging_memory_*` | kolekcja Qdrant | `przedsionek_memory_*` — `architektura-nexus.md` |
-| `id_celu` | `target_id` | kolumna | `id_celu` — `architektura-migracja.md` |
-| `id_zrodla` | `source_id` | kolumna | `id_zrodla` — `architektura-migracja.md` |
-| `koniec_at` | `end_at` | kolumna | `koniec_at` — `architektura-migracja.md` |
 | `kontrola` | `check` | kolumna | `doctor_results: srodowisko, skladnik, kontrola, ok, ostrzezenie, szczegoly` — `architektura-platforma.md` |
-| `kroki_powiazane` | `related_steps` | kolumna | `kroki_powiazane` — `architektura-migracja.md` |
 | `od` (doctor_state) | `since` | kolumna | `doctor_state: srodowisko, skladnik, kontrola, ok, od` — `architektura-platforma.md` |
-| `okno` (kolumna) | `window` | kolumna | `okno` — `architektura-migracja.md` |
 | `ostrzezenie` | `warning` | kolumna | `{skladnik, wersja, kontrole: [{nazwa, ok, ostrzezenie, szczegoly}]}` — `architektura-chat.md` |
-| `plan_do` | `planned_to` | kolumna | `plan_do` — `architektura-migracja.md` |
-| `plan_od` | `planned_from` | kolumna | `plan_od` — `architektura-migracja.md` |
 | `powod` | `justification` | kolumna | `powod` — `architektura-platforma.md` |
-| `przebieg_id` | `run_id` | kolumna | `przebieg_id` — `architektura-migracja.md` |
-| `raport` | `report` | kolumna | `raport` — `architektura-migracja.md` |
-| `rozpoczety_at` | `started_at` | kolumna | `rozpoczety_at` — `architektura-migracja.md` |
 | `skladnik` | `component` | kolumna | `doctor_results: srodowisko, skladnik, kontrola, ok, ostrzezenie, szczegoly` — `architektura-platforma.md` |
-| `skrot_planu` | `plan_hash` | kolumna | `skrot_planu` — `architektura-migracja.md` |
-| `skrypt` | `script` | kolumna | `skrypt` — `architektura-migracja.md` |
 | `srodowisko` | `environment` | kolumna | `srodowisko` — `architektura-platforma.md` |
 | `szczegoly` | `details` | kolumna | `szczegoly` — `architektura-nexus.md` |
-| `tryb` | `mode` | kolumna | `przebiegi: skrypt, tryb (proba/wykonaj), skrot_planu, okno` — `architektura-migracja.md` |
-| `usunac_po` | `delete_after` | kolumna | `usunac_po` — `architektura-migracja.md` |
-| `utworzone_at` | `created_at` | kolumna | `utworzone_at` — `architektura-migracja.md` |
-| `wersja_artefaktu` | `artifact_version` | kolumna | `wersja_artefaktu` — `architektura-migracja.md` |
-| `wynik` | `result` | kolumna | `wynik` — `architektura-migracja.md` |
-| `zakonczony_at` | `finished_at` | kolumna | `zakonczony_at` — `architektura-migracja.md` |
-| `zatwierdzony_at` | `approved_at` | kolumna | `zatwierdzony_at` — `architektura-migracja.md` |
-| `zatwierdzony_przez` | `approved_by` | kolumna | `zatwierdzony_przez` — `architektura-migracja.md` |
 | `DokumentPrawny` | `LegalDocument` | komponent interfejsu | `src/components/DokumentPrawny.astro` — `architektura-witryna.md` |
 | `Gradienty` | `Gradients` | komponent interfejsu | `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,Brama,LukHero,Gradienty,Ikony}.astro` — `architektura-witryna.md` |
 | `KartaWpisu` | `PostCard` | komponent interfejsu | `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,Brama,LukHero,Gradienty,Ikony}.astro` — `architektura-witryna.md` |
@@ -283,7 +254,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `obserwowalnosc-bramka` | `observability-gate` | nazwa kontroli | `obserwowalnosc-bramka` — `solutions/12-r12.md` |
 | `rejestr-zgodny` | `registry-consistent` | nazwa kontroli | `rejestr-zgodny` — `architektura-witryna.md` |
 | `website-cennik-zgodny` | `website-pricing-consistent` | nazwa kontroli | `website-cennik-zgodny` — `architektura-platforma.md` |
-| `nexus_migracje` | `nexus_migrations` | pakiet Python | `nexus_migracje` — `architektura-migracja.md` |
 | `nexus_wydania` | `nexus_releases` | pakiet Python | `nexus_wydania` — `architektura-platforma.md` |
 | `{kolejka}` | `{queue}` | parametr trasy | `…/queues/{kolejka}/items` — `architektura-home.md` |
 | `{skladnik}` | `{component}` | parametr trasy | `POST /api/identity/v1/internal/deletions/{sub}/receipts/{skladnik}` — `architektura-nexus.md` |
@@ -292,13 +262,11 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `rodzaj` | `kind` | parametr zapytania | `/health/ready?rodzaj=lekka` — `architektura-platforma.md` |
 | `stan` | `state` | parametr zapytania | `/api/billing/v1/internal/queues/{kolejka}/items?stan=&po=` — `architektura-platnosci.md` |
 | `00-nexus-wspolne.caddy` | `00-nexus-shared.caddy` | plik | `00-nexus-wspolne.caddy` — `architektura-platforma.md` |
-| `adresy-witryny.json` | `site-urls.json` | plik | `adresy-witryny.json` — `architektura-migracja.md` |
 | `adresy.<srodowisko>.json` | `urls.<environment>.json` | plik | `adresy.<srodowisko>.json` — `architektura-witryna.md` |
 | `adresy.js` | `urls.js` | plik | `adresy.js` — `architektura-witryna.md` |
 | `agenci.py` | `agents.py` | plik | `api/modules/agenci.py` — `architektura-agents.md` |
 | `agent-i-pamiec.md` | `agent-and-memory.md` | plik | `nexus-home/docs/zgodnosc/dpia/{agent-i-pamiec,klony-glosu,sterowanie-przegladarka}.md` — `solutions/13-r13.md` |
 | `agregaty_dziennika.py` | `log_aggregates.py` | plik | `agregaty_dziennika.py` — `architektura-platforma.md` |
-| `akceptacja.json` | `approval.json` | plik | `akceptacja.json` — `plan-wykonawczy-migracja.md` |
 | `alarm_przydzialu.py` | `quota_alarm.py` | plik | `alarm_przydzialu.py` — `architektura-platnosci.md` |
 | `antywirus.sh` | `antivirus.sh` | plik | `checks/antywirus.sh` — `architektura-cloud.md` |
 | `aplikacja-api.service.szablon` | `app-api.service.template` | plik | `uslugi/szablony/aplikacja-api.service.szablon` — `architektura-platforma.md` |
@@ -312,7 +280,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `bramka-raport.json` | `gate-report.json` | plik | `bramka-raport.json` — `architektura-platforma.md` |
 | `bramka.yml` | `gate.yml` | plik | `bramka.yml` — `architektura-platforma.md` |
 | `buduj.sh` | `build.sh` | plik | `clients/extension/buduj.sh` — `solutions/09-r09.md` |
-| `cele.py` | `targets.py` | plik | `migrations/nexus_migrations/cele.py` — `architektura-migracja.md` |
 | `cennik.js` | `pricing.js` | plik | `src/lib/cennik.js` — `architektura-witryna.md` |
 | `cennik.json` | `pricing.json` | plik | `cennik.json` — `architektura-platnosci.md` |
 | `cennik.schema.json` | `pricing.schema.json` | plik | `cennik.schema.json` — `architektura-witryna.md` |
@@ -387,18 +354,15 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `marza.py` | `margin.py` | plik | `lejek/marza.py` — `architektura-platnosci.md` |
 | `materialy.py` | `materials.py` | plik | `portal/materialy.py` — `solutions/15-r15.md` |
 | `metryki.txt` | `metrics.txt` | plik | `observability/metryki.txt` — `plan-wykonawczy-agent-nexus.md` |
-| `migracje.env` | `migrations.env` | plik | `/etc/danaco/nexus-platform/migracje.env` — `architektura-migracja.md` |
 | `model_krotki.py` | `quick_model.py` | plik | `model_krotki.py` — `architektura-agent-nexus.md` |
 | `modele.schema.json` | `models.schema.json` | plik | `schemas/modele.schema.json` — `architektura-agent-nexus.md` |
 | `modele.yaml` | `models.yaml` | plik | `modele.yaml` — `architektura-agent-nexus.md` |
-| `moduly-adresy.json` | `module-urls.json` | plik | `moduly-adresy.json` — `architektura-migracja.md` |
 | `montaz.py` | `editing.py` | plik | `montaz.py` — `architektura-video.md` |
 | `Montaz.tsx` | `Editor.tsx` | plik | `Montaz.tsx` — `architektura-video.md` |
 | `motyw.js` | `theme.js` | plik | `/motyw.js` — `architektura-witryna.md` |
 | `Naglowek.test.tsx` | `Header.test.tsx` | plik | `ustawienia/__tests__/Naglowek.test.tsx` — `architektura-home.md` |
 | `nagraj.mjs` | `record.mjs` | plik | `nagraj.mjs` — `architektura-video.md` |
 | `narzedzia-agenta.json` | `agent-tools.json` | plik | `narzedzia-agenta.json` — `architektura-witryna.md` |
-| `narzedzia.py` | `tools.py` | plik | `migrations/nexus_migrations/narzedzia.py` — `architektura-migracja.md` |
 | `Nawigacja.astro` | `Navigation.astro` | plik | `src/components/Nawigacja.astro` — `architektura-witryna.md` |
 | `nexus-migracja.caddy` | `nexus-migration.caddy` | plik | `nexus-migracja.caddy` — `architektura-platforma.md` |
 | `NN-adres.md` | `NN-<slug>.md` | plik | `docs/pomoc/NN-adres.md` — `solutions/15-r15.md` |
@@ -415,7 +379,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `osadzanie.py` | `embedding.py` | plik | `api/modules/osadzanie.py` — `architektura-ai.md` |
 | `PANEL-OPERATORA.md` | `operator-panel.md` | plik | `serwer/dokumenty/PANEL-OPERATORA.md` — `plan-wykonawczy-platforma.md` |
 | `piaskownica.py` | `sandbox.py` | plik | `test_git_piaskownica.py` — `plan-wykonawczy-workspace.md` |
-| `plany.json` | `plans.json` | plik | `mapy/plany.json` — `architektura-migracja.md` |
 | `plany.py` | `plans.py` | plik | `plany.py` — `solutions/14-r14.md` |
 | `pobieranie.json` | `downloads.json` | plik | `wejscia/pobieranie.json` — `architektura-witryna.md` |
 | `pobierz-moduly.mjs` | `fetch-modules.mjs` | plik | `scripts/pobierz-moduly.mjs` — `solutions/09-r09.md` |
@@ -453,16 +416,10 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `przedsionek.sh` | `staging.sh` | plik | `przedsionek.sh` — `architektura-cloud.md` |
 | `przegladarka.py` | `browser.py` | plik | `tworczy/przegladarka.py` — `architektura-agents.md` |
 | `przegladarka_na_zywo.py` | `live_browser.py` | plik | `api/modules/przegladarka_na_zywo.py` — `architektura-agents.md` |
-| `przekierowania-migracji.caddy` | `migration-redirects.caddy` | plik | `caddy/przekierowania-migracji.caddy` — `architektura-migracja.md` |
-| `przekierowania.json` | `redirects.json` | plik | `migrations/mapy/przekierowania.json` — `architektura-migracja.md` |
-| `przekierowania.py` | `redirects.py` | plik | `nexus_migrations/skrypty/przekierowania.py` — `architektura-migracja.md` |
 | `przelew.mjs` | `overflow.mjs` | plik | `przelew.mjs` — `architektura-witryna.md` |
 | `przenies-tresc-prawna.mjs` | `migrate-legal-content.mjs` | plik | `narzedzia/przenies-tresc-prawna.mjs` — `architektura-witryna.md` |
-| `przenies.py` | `migrate.py` | plik | `przenies.py` — `architektura-migracja.md` |
 | `pseudonimizacja-klucz` | `pseudonymization-key` | plik | `pseudonimizacja-klucz` — `solutions/13-r13.md` |
 | `publikacja.py` | `publishing.py` | plik | `publikacja.py` — `architektura-builder.md` |
-| `raport-inwentarz.json` | `inventory-report.json` | plik | `nexus-migracje syntetyczne --wg raport-inwentarz.json` — `plan-wykonawczy-migracja.md` |
-| `raport.py` | `report.py` | plik | `migrations/nexus_migrations/raport.py` — `architektura-migracja.md` |
 | `rejestr-aplikacji.json` | `app-registry.json` | plik | `wejscia/rejestr-aplikacji.json` — `architektura-witryna.md` |
 | `rejestr-aplikacji.przyklad.json` | `app-registry.example.json` | plik | `nexus-platform/contracts/rejestr-aplikacji.przyklad.json` — `architektura-platforma.md` |
 | `rejestr-aplikacji.schema.json` | `app-registry.schema.json` | plik | `nexus-platform/contracts/rejestr-aplikacji.schema.json` — `architektura-nexus.md` |
@@ -492,7 +449,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `sprawdz-free-bez-ai.mjs` | `check-free-without-ai.mjs` | plik | `scripts/sprawdz-free-bez-ai.mjs` — `solutions/09-r09.md` |
 | `sprawdz-licencje-modeli.py` | `check-model-licenses.py` | plik | `sprawdz-licencje-modeli.py` — `plan-wykonawczy-studio.md` |
 | `sprawdz-rejestr.py` | `check-registry.py` | plik | `sprawdz-rejestr.py` — `solutions/13-r13.md` |
-| `sprawdz.py` | `verify.py` | plik | `sprawdz.py` — `plan-wykonawczy-migracja.md` |
 | `sprzedawca.json` | `seller.json` | plik | `sprzedawca.json` — `architektura-witryna.md` |
 | `srodowisko.target.szablon` | `environment.target.template` | plik | `srodowisko.target.szablon` — `architektura-platforma.md` |
 | `stan.json` | `status.json` | plik | `stan.json` — `solutions/15-r15.md` |
@@ -512,7 +468,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `tlumacz.py` | `translator.py` | plik | `tools/tlumacz.py` — `architektura-ai.md` |
 | `tlumacz.spec.ts` | `translator.spec.ts` | plik | `tlumacz.spec.ts` — `plan-wykonawczy-ai.md` |
 | `tlumaczenie.py` | `translation.py` | plik | `tworczy/tlumaczenie.py` — `architektura-agent-nexus.md` |
-| `tozsamosc-usuniecia.json` | `identity-deletions.json` | plik | `mapy/tozsamosc-usuniecia.json` — `architektura-migracja.md` |
 | `transkrypcja_proces.py` | `transcription_worker.py` | plik | `transkrypcja_proces.py` — `architektura-audio.md` |
 | `trasy-zarezerwowane.json` | `reserved-routes.json` | plik | `trasy-zarezerwowane.json` — `architektura-witryna.md` |
 | `trasy.json` | `routes.json` | plik | `trasy.json` — `architektura-tozsamosc.md` |
@@ -524,8 +479,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `uczestnicy.yaml` | `participants.yaml` | plik | `uczestnicy.yaml` — `architektura-builder.md` |
 | `Uklad.astro` | `Layout.astro` | plik | `Uklad.astro` — `plan-wykonawczy-witryna.md` |
 | `uprawnienia.py` | `entitlements.py` | plik | `platnosci/uprawnienia.py` — `architektura-platnosci.md` |
-| `ustaw-dns.py` | `set-dns.py` | plik | `ustaw-dns.py` — `plan-wykonawczy-migracja.md` |
-| `ustawienia-home.json` | `home-settings.json` | plik | `ustawienia-home.json` — `architektura-migracja.md` |
 | `usuniecie-konta.spec.ts` | `account-deletion.spec.ts` | plik | `repozytorium/testy-e2e/usuniecie-konta.spec.ts` — `architektura-agents.md` |
 | `usuwanie_konta.py` | `account_deletion.py` | plik | `usuwanie_konta.py` — `architektura-platnosci.md` |
 | `usuwanie_sync.py` | `sync_deletion.py` | plik | `kontrole/usuwanie_sync.py` — `architektura-tozsamosc.md` |
@@ -554,21 +507,15 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `zaznaczenia.py` | `selections.py` | plik | `zaznaczenia.py` — `architektura-memory.md` |
 | `zbuduj.sh` | `build.sh` | plik | `zbuduj.sh` — `architektura-platforma.md` |
 | `zdarzenia.jsonl` | `events.jsonl` | plik | `rejestr/dziennik/zdarzenia.jsonl` — `architektura-platforma.md` |
-| `zdarzenia.py` | `events.py` | plik | `migrations/nexus_migrations/zdarzenia.py` — `architektura-migracja.md` |
 | `ZESTAWIENIE.md` | `comparison.md` | plik | `ZESTAWIENIE.md` — `architektura-witryna.md` |
 | `zgodnosc_blokady.py` | `lockfile_consistency.py` | plik | `zgodnosc_blokady.py` — `architektura-platforma.md` |
 | `zgody.json` | `consents.json` | plik | `zgody.json` — `architektura-memory.md` |
 | `ZIMNY-START.md` | `cold-start.md` | plik | `ZIMNY-START.md` — `architektura-platforma.md` |
 | `zimny-start.md` | `cold-start.md` | plik | `zimny-start.md` — `solutions/15-r15.md` |
-| `zrodla.py` | `sources.py` | plik | `migrations/nexus_migrations/zrodla.py` — `architektura-migracja.md` |
 | `zrzuty.mjs` | `screenshots.mjs` | plik | `narzedzia/porownanie/zrzuty.mjs` — `architektura-witryna.md` |
 | `zz-nexus-hosty-wspolne.caddy` | `zz-nexus-shared-hosts.caddy` | plik | `zz-nexus-hosty-wspolne.caddy` — `architektura-platforma.md` |
-| `inwentarz` | `inventory` | podpolecenie nexus-migrations | `nexus-migracje inwentarz` — `architektura-migracja.md` |
-| `klienci-oidc` | `oidc-clients` | podpolecenie nexus-migrations | `nexus-migracje klienci-oidc --proba` — `plan-wykonawczy-migracja.md` |
 | `okno` | `window` | podpolecenie nexus-migrations | `nexus-migracje okno <O> --sprawdz-warunki` — `solutions/10-r10.md` |
-| `przekierowania generuj` | `redirects generate` | podpolecenie nexus-migrations | `nexus-migracje przekierowania generuj` — `architektura-migracja.md` |
 | `przekierowania sprawdz` | `redirects check` | podpolecenie nexus-migrations | `nexus-migracje przekierowania sprawdz` — `architektura-witryna.md` |
-| `syntetyczne` | `synthetic` | podpolecenie nexus-migrations | `nexus-migracje syntetyczne --wg raport-inwentarz.json` — `plan-wykonawczy-migracja.md` |
 | `uzgodnij` | `reconcile` | podpolecenie nexus-migrations | `nexus-migracje uzgodnij` — `plan-wykonawczy-nexus.md` |
 | `caddy renderuj` | `caddy render` | podpolecenie nexus-platform | `nexus-platform caddy renderuj` — `architektura-platforma.md` |
 | `caddy wdroz` | `caddy deploy` | podpolecenie nexus-platform | `nexus-platform caddy wdroz --srodowisko <srod>` — `architektura-platforma.md` |
@@ -637,7 +584,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `limit_tresci` | `body_limit` | pole JSON | `{sciezka, cel, limit_tresci, websocket, bez_hasla_przedsionka}` — `architektura-platforma.md` |
 | `limity` | `limits` | pole JSON | `limity` — `solutions/14-r14.md` |
 | `najstarszy_s` | `oldest_s` | pole JSON | `[{"kolejka", "oczekujace", "w_toku", "nieudane", "najstarszy_s"}]` — `architektura-platforma.md` |
-| `nazwa` | `name` | pole JSON | `nazwa` — `architektura-migracja.md` |
 | `nieudane` | `failed` | pole JSON | `[{"kolejka", "oczekujace", "w_toku", "nieudane", "najstarszy_s"}]` — `architektura-platforma.md` |
 | `obowiazuje_od` | `effective_from` | pole JSON | `obowiazuje_od` — `solutions/13-r13.md` |
 | `oczekujace` | `pending` | pole JSON | `oczekujace` — `architektura-calendar.md` |
@@ -657,11 +603,8 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `przekazanie_poza_eog` | `transfer_outside_eea` | pole JSON | `przekazanie_poza_eog` — `solutions/13-r13.md` |
 | `repozytorium` | `repository` | pole JSON | `nexus-wydania repozytorium sprawdz` — `architektura-platforma.md` |
 | `role` | `roles` | pole JSON | `role` — `architektura-workspace.md` |
-| `rozbieznosci` | `discrepancies` | pole JSON | `rozbieznosci` — `architektura-migracja.md` |
-| `sciezka` | `path` | pole JSON | `sciezka` — `architektura-migracja.md` |
 | `sha256_mapy_pokrycia` | `coverage_map_sha256` | pole JSON | `sha256_mapy_pokrycia` — `architektura-platforma.md` |
 | `sha256_zestawienia` | `comparison_sha256` | pole JSON | `sha256_zestawienia` — `architektura-platforma.md` |
-| `sumy` | `checksums` | pole JSON | `sumy` — `architektura-migracja.md` |
 | `trasy` | `routes` | pole JSON | `"caddy": {"hosty", "trasy", "odrzuc", "domyslna", "pliki", "trasy_zarezerwowane"}` — `architektura-platforma.md` |
 | `trasy_zarezerwowane` | `reserved_routes` | pole JSON | `trasy_zarezerwowane` — `architektura-platforma.md` |
 | `tresc_md` | `body_md` | pole JSON | `tresc_md` — `solutions/15-r15.md` |
@@ -670,11 +613,8 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `w_toku` | `in_progress` | pole JSON | `w_toku` — `plan-wykonawczy-nexus.md` |
 | `wersja` | `version` | pole JSON | `{"skladnik","usluga","wersja","srodowisko","tryb",…}` — `architektura-platforma.md` |
 | `zapisal` | `recorded_by` | pole JSON | `zapisal` — `architektura-platforma.md` |
-| `zgodnosc_licznosci_procent` | `count_match_percent` | pole JSON | `zgodnosc_licznosci_procent = 100` — `architektura-migracja.md` |
 | `zrodla_migracji` | `migration_sources` | pole JSON | `zrodla_migracji` — `architektura-platforma.md` |
-| `zrodlo` | `source` | pole JSON | `zrodlo` — `architektura-migracja.md` |
 | `component = "tozsamosc"` | `component = "identity"` | pole TOML | `component = "tozsamosc" (nexus-release.toml)` — `architektura-platforma.md` |
-| `nexus-migracje` | `nexus-migrations` | polecenie CLI | `nexus-migracje` — `architektura-migracja.md` |
 | `nexus-platform podglad` | `nexus-platform preview` | polecenie CLI | `nexus-platform podglad haslo` — `architektura-platforma.md` |
 | `nexus-platform serwer` | `nexus-platform server` | polecenie CLI | `nexus-platform serwer/sekrety.py` — `architektura-nexus.md` |
 | `nexus-platform uslugi` | `nexus-platform services` | polecenie CLI | `nexus-platform uslugi migruj` — `architektura-platforma.md` |
@@ -727,23 +667,16 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `lektor-omnivoice` | `voiceover-omnivoice` | środowisko Pythona | `lektor-omnivoice` — `architektura-agent-nexus.md` |
 | `python-lektor-*` | `python-voiceover-*` | środowisko Pythona | `python-lektor-*` — `architektura-agent-nexus.md` |
 | `python-mowa` | `python-speech` | środowisko Pythona | `python-mowa` — `architektura-agent-nexus.md` |
-| `mapowania` | `mappings` | tabela | `mapowania` — `plan-wykonawczy-migracja.md` |
-| `okna` | `windows` | tabela | `okna` — `architektura-migracja.md` |
 | `przebiegi` | `runs` | tabela | `przebiegi` — `solutions/10-r10.md` |
 | `punkty_cofniecia` | `restore_points` | tabela | `punkty_cofniecia` — `solutions/10-r10.md` |
 | `blad` | `error` | wartość wyliczeniowa | `blad` — `architektura-mail.md` |
 | `ciezka` | `heavy` | wartość wyliczeniowa | `/health/ready?rodzaj=ciezka` — `solutions/04-r04.md` |
 | `cofniecie` | `rollback` | wartość wyliczeniowa | `cofniecie` — `architektura-platforma.md` |
 | `lekka` | `light` | wartość wyliczeniowa | `/health/ready?rodzaj=lekka` — `architektura-platforma.md` |
-| `nad_limitem` | `over_limit` | wartość wyliczeniowa | `nad_limitem` — `architektura-migracja.md` |
-| `niezgodny` | `mismatch` | wartość wyliczeniowa | `niezgodny` — `architektura-migracja.md` |
 | `oczekuje_na_uzytkownika` | `waiting_on_user` | wartość wyliczeniowa | `oczekuje_na_uzytkownika` — `solutions/15-r15.md` |
 | `prace_serwisowe` | `maintenance` | wartość wyliczeniowa | `prace_serwisowe` — `solutions/15-r15.md` |
-| `proba` | `dry_run` | wartość wyliczeniowa | `proba` — `architektura-migracja.md` |
 | `w_trakcie` | `in_progress` | wartość wyliczeniowa | `w_trakcie` — `solutions/15-r15.md` |
 | `wspolny:<nazwa>` | `shared:<name>` | wartość wyliczeniowa | `wspolny:<nazwa>` — `architektura-platforma.md` |
-| `wykonaj` | `execute` | wartość wyliczeniowa | `wykonaj` — `architektura-migracja.md` |
-| `zgodny` | `match` | wartość wyliczeniowa | `zgodny` — `architektura-migracja.md` |
 | `kasa_otwarta` | `checkout_opened` | zdarzenie lejka | `kasa_otwarta` — `solutions/14-r14.md` |
 | `plany_obejrzane` | `plans_viewed` | zdarzenie lejka | `plany_obejrzane` — `solutions/14-r14.md` |
 | `platnosc_udana` | `payment_succeeded` | zdarzenie lejka | `platnosc_udana` — `solutions/14-r14.md` |

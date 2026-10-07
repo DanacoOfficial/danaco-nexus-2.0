@@ -139,7 +139,7 @@ Instalacja w `wersje/<wersja>` z dowiązaniem `biezaca`, baza `nexus_agents_prze
 
 | Źródło | Docelowo | Uwagi |
 |---|---|---|
-| `nexus-ai` PostgreSQL, tabela `agenci_uzytkownika` | `agents.agent_definitions` + `agents.agent_versions` | `owner_id` → `user_id` przez mapę kont (`architektura-migracja.md`); tylko konta z planem Premium po migracji mają aktywne definicje, pozostałe `status=archived` (dostępne po zakupie) |
+| `nexus-ai` PostgreSQL, tabela `agenci_uzytkownika` | `agents.agent_definitions` + `agents.agent_versions` | `owner_id` → `user_id` przez mapę kont (migracja z Nexusa 1.0 — poza planem 2.0); tylko konta z planem Premium po migracji mają aktywne definicje, pozostałe `status=archived` (dostępne po zakupie) |
 | projekty modułu Kod (`dane/app/kod/<nazwa>`) wskazywane w `projekt` | `workspace_project_id` | mapa nazw → identyfikatorów z `architektura-workspace.md` |
 | przebiegi i rozmowy zleceń agentów | `nexus-agent` / `memory` (`architektura-agent-nexus.md`, `architektura-memory.md`) | `agents` nie przenosi historii przebiegów |
 

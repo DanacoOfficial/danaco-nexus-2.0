@@ -73,7 +73,7 @@ Wymagania `solutions/13-r13.md` (krok `r13.18`): pole `legal_ack_version` w `POS
 | **Rozbieżności** | `cennik.json` ma `zadaniaNaraz` 1 / 4 / 8, katalog aplikacji 4 / 8 / 8; kod planu Grupa: `grupa` (witryna) wobec `zespol` (aplikacja); witryna nie zna ceny rocznej | `cennik.json:15,42,66`; `plany.py:103,135,166` |
 | Kontrola spójności oferty | `fakty.py` buduje wiążące fakty z katalogu i porównuje liczby w tekstach powierzchni (aplikacja, portal, cennik) | `fakty.py:1-30, 939-1176` |
 | Oświadczenia planu dziś | `nexus_plan` = kod planu (`osobisty`/`pro`/`zespol`/`bez_limitu`) albo `null`; `nexus_active` tylko dla `aktywna` i `zalegla` (okres próbny i gość: `false`) | `oidc/roszczenia.py:21-75` |
-| Dane produkcji (inwentarz migracji) | 23 wiersze `platnosci_subskrypcje` (konto istniejące 1, właściciel instalacji 1 — `bez_limitu`, osierocone 21), **0 klientów i 0 subskrypcji Stripe**, 0 faktur, 0 Grup; 81 sald (suma 1 154 987, w tym osierocone 78 z sumą 42 698), 128 ruchów księgi (suma zmian = suma sald) | `architektura-migracja.md` rozdz. 2.3 |
+| Dane produkcji (inwentarz migracji) | 23 wiersze `platnosci_subskrypcje` (konto istniejące 1, właściciel instalacji 1 — `bez_limitu`, osierocone 21), **0 klientów i 0 subskrypcji Stripe**, 0 faktur, 0 Grup; 81 sald (suma 1 154 987, w tym osierocone 78 z sumą 42 698), 128 ruchów księgi (suma zmian = suma sald) | „migracja z Nexusa 1.0” (poza planem 2.0) rozdz. 2.3 |
 
 #### 2.1.2 Stany subskrypcji
 
@@ -108,7 +108,7 @@ Wymagania `solutions/13-r13.md` (krok `r13.18`): pole `legal_ack_version` w `POS
 
 #### 2.1.4 Grupa
 
-`grupy`, `grupy_czlonkowie` (UNIQUE `uzytkownik_id`), `grupy_zaproszenia` (PK `token_hash`) w `models/grupy.py`. Konto rozliczeniowe członka = założyciel (`grupy.konto_rozliczeniowe`, `:145`); miejsca = ilość pozycji ceny `miejsca:<okres>` w subskrypcji (`uslugi._miejsca_subskrypcji`, `:905`), zakres 2–20 (`uslugi.py:336-337`); zmiana planu z Grupą i na Grupę za przełącznikiem `NEXUS_PLATNOSCI_ZMIANA_GRUPY` (domyślnie wyłączona, `konfiguracja.py:96-99`). Na produkcji 0 Grup (`architektura-migracja.md` rozdz. 2.3).
+`grupy`, `grupy_czlonkowie` (UNIQUE `uzytkownik_id`), `grupy_zaproszenia` (PK `token_hash`) w `models/grupy.py`. Konto rozliczeniowe członka = założyciel (`grupy.konto_rozliczeniowe`, `:145`); miejsca = ilość pozycji ceny `miejsca:<okres>` w subskrypcji (`uslugi._miejsca_subskrypcji`, `:905`), zakres 2–20 (`uslugi.py:336-337`); zmiana planu z Grupą i na Grupę za przełącznikiem `NEXUS_PLATNOSCI_ZMIANA_GRUPY` (domyślnie wyłączona, `konfiguracja.py:96-99`). Na produkcji 0 Grup (migracja z Nexusa 1.0 — poza planem 2.0).
 
 #### 2.1.5 Webhooki
 
@@ -342,7 +342,7 @@ Zdarzenia odbierane:
 
 #### 2.4.5 Adresy powrotu ze Stripe
 
-Adresy ustala serwer; klient nie podaje adresu. `NEXUS_BILLING_HOME_URL` = adres Nexus Home etapu z pliku `urls.<etap>.json` (jedyne miejsce zmiany adresów): wariant ścieżek `https://danaco-nexus.pl/home`, wariant poddomen (rekomendacja, decyzja właściciela — rozstrzygnięcie 18) `https://home.danaco-nexus.pl`; przedsionek ekosystemu `https://home.test.danaco-nexus.pl` (B); przedsionek repozytorium — adres atrapy Home z konfiguracji testu E2E. Nie jest to domena główna z dopisanym `/home/billing`. Ekran „Plan i płatności” to trasa `/billing` w `nexus-home/nexus-home-app/apps/home-web/src/features/plan/` (`home.09`); przekierowanie `/m/platnosci` → `<adres Home>/billing` (`architektura-migracja.md` rozdz. 4.3). Przy starcie `nexus-billing` sprawdza, że `NEXUS_BILLING_HOME_URL` jest adresem `https` bez końcowego `/` i bez ścieżki `/billing` (inaczej kod wyjścia 78):
+Adresy ustala serwer; klient nie podaje adresu. `NEXUS_BILLING_HOME_URL` = adres Nexus Home etapu z pliku `urls.<etap>.json` (jedyne miejsce zmiany adresów): wariant ścieżek `https://danaco-nexus.pl/home`, wariant poddomen (rekomendacja, decyzja właściciela — rozstrzygnięcie 18) `https://home.danaco-nexus.pl`; przedsionek ekosystemu `https://home.test.danaco-nexus.pl` (B); przedsionek repozytorium — adres atrapy Home z konfiguracji testu E2E. Nie jest to domena główna z dopisanym `/home/billing`. Ekran „Plan i płatności” to trasa `/billing` w `nexus-home/nexus-home-app/apps/home-web/src/features/plan/` (`home.09`); przekierowanie `/m/platnosci` → `<adres Home>/billing` (migracja z Nexusa 1.0 — poza planem 2.0). Przy starcie `nexus-billing` sprawdza, że `NEXUS_BILLING_HOME_URL` jest adresem `https` bez końcowego `/` i bez ścieżki `/billing` (inaczej kod wyjścia 78):
 
 | Przepływ | Adres |
 |---|---|
@@ -696,7 +696,9 @@ Zdarzenia dla Wallet (odświeżenie widoku; powiadomienia przez r07): `billing.i
 
 ---
 
-## 6. Migracja subskrypcji Stripe — kontrakt danych dla `architektura-migracja.md`
+## 6. Migracja subskrypcji Stripe — kontrakt danych dla poza planem 2.0
+
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
 
 Wykonanie (kolejność, okna, cofnięcie, komunikacja, skrypty w `nexus-platform/migracje`) należy do planu `migracja`; tu wyłącznie kontrakt. Stan danych z inwentarza migracji: 0 klientów i 0 subskrypcji Stripe, 0 faktur, 0 Grup; konta klientów przechodzą na `free`, konto właściciela na `internal_unlimited` (zał. A.14, bez mapowania planów); do przeniesienia: subskrypcja właściciela instalacji (`bez_limitu`, `aktywna`) i historia ruchów kredytów kont istniejących; 21 subskrypcji i 78 sald osieroconych nie przechodzi (wykazane licznością i sumą w raporcie).
 
@@ -720,7 +722,7 @@ Klucz Stripe pozostaje wyłącznie w `nexus-billing`; skrypt migracji nie potrze
 
 | Źródło | Cel | Reguły |
 |---|---|---|
-| `platnosci_subskrypcje.uzytkownik` (String 100: UUID z łącznikami, adres e-mail albo login administratora) | `account_sub`, `stripe_customers.legacy_reference` | UUID → `sub` bez zmiany (`architektura-nexus.md` rozdz. 17, ADR 5); e-mail → `portal_users.id` po adresie; login administratora i `ADMIN_OWNER` `00000000-0000-0000-0000-0000000000a1` → `sub` rekordu konta właściciela (`architektura-migracja.md`); nierozpoznane → raport, bez importu |
+| `platnosci_subskrypcje.uzytkownik` (String 100: UUID z łącznikami, adres e-mail albo login administratora) | `account_sub`, `stripe_customers.legacy_reference` | UUID → `sub` bez zmiany (`architektura-nexus.md` rozdz. 17, ADR 5); e-mail → `portal_users.id` po adresie; login administratora i `ADMIN_OWNER` `00000000-0000-0000-0000-0000000000a1` → `sub` rekordu konta właściciela (migracja z Nexusa 1.0 — poza planem 2.0); nierozpoznane → raport, bez importu |
 | `platnosci_subskrypcje.stripe_customer_id` | `stripe_customers.stripe_customer_id` | bez zmiany; konflikt dwóch kont na jednym kliencie → raport |
 | `platnosci_subskrypcje.stripe_subscription_id`, `plan_kod`, `status`, `okres`, `okres_od`, `okres_do`, `anuluj_na_koniec`, `kupon`, `zdarzenie_at` | `subscriptions.*` | `plan_kod`: `bez_limitu` → `internal_unlimited`; każdy inny kod i stan → konto `free` bez wiersza subskrypcji (brak płacących klientów, zał. A.14; `migrations/mapy/plany.json` z dwoma wpisami); `aktywna` → `active` |
 | subskrypcja właściciela (`bez_limitu`, `aktywna`, bez Stripe) | `subscriptions` z `source='operator'`, `stripe_subscription_id` NULL | `engine.py` (część U) daje `plan=premium`, `tier` = `internal_unlimited` (D10 części U) |
@@ -864,7 +866,6 @@ Plan z rozdz. 3 (`plan-wykonawczy-platnosci.md` część P: 19 kroków, 62 osobo
 | `witryna` (`architektura-witryna.md`) | `dist/catalog/cennik.json` w artefakcie `nexus-billing` | kopiowanie pliku z artefaktu przy budowie (`wejscia/cennik.json`), kontrola budowy głównej `website-cennik-zgodny` |
 | `platforma` część E (`architektura-platforma.md`) | jednostki systemd (`danaco-nexus-billing`, `-webhooks`, timer raportu marży, `-migracje`; warianty `-test`, `-przedsionek`), manifest `deploy/sekrety.json`, `/health/*`, kontrakt kolejek (`stripe-webhooks`, `outbox`), `GET /api/billing/v1/internal/accounts/{sub}`, `POST /api/billing/v1/internal/credit-grants` | wpis w rejestrze (porty 9230–9232), konto usługi, `serwer/sekrety.py`, `LoadCredential`, Caddy (`billing.danaco-nexus.pl`: `/api/billing/v1/*`, `/api/billing/v1/webhooks/stripe`; 404 dla `/health/*` i tras `internal`), Valkey `nexus_billing`, panel operatora |
 | `platforma` część W (potok) | artefakt, test dymny, `openapi/openapi.json`, schematy zdarzeń | szablon bramki (Python 3.12.14), rejestr artefaktów i pakietów, `components.lock.json` |
-| `migracja` (`architektura-migracja.md`) | kontrakt rozdz. 6, trasy `/api/billing/v1/internal/import/*`, `shadow-compare`, most monolitu (`platnosci.P19`) | okno przełączenia O1 (`platnosci.P18`), mapa planów `migrations/mapy/plany.json` (dwa wpisy: `bez_limitu` → `internal_unlimited`, pozostałe → `free`) |
 | `architektura-nexus.md` (kontrakty wspólne) | trasy, zdarzenia `billing.*` (15 typów) i odbiorcy w brzmieniu tego pliku | konwencje zał. A bez zmian w trakcie wykonania |
 | `wallet` (`architektura-wallet.md`, r14) | trasy odczytu rozdz. 5; `catalog` | treść `cennik.json`, mapowanie planów na Free/Premium, decyzja o pokazywaniu liczby kredytów, taksonomia lejka; Wallet bez tras zapisu |
 | r04 (`solutions/04-r04.md`) | zdarzenia w `event_outbox` | transport szyny, definicja licznika `storage.bytes` |
@@ -1632,7 +1633,6 @@ Produkcja nie ma płacących klientów (0 subskrypcji Stripe), więc plany nie s
 | `home` (`architektura-home.md`) | `/me`, `/me/usage` do panelu planu, przestrzeni i urządzeń; `paid_state` do banerów anulowania i zaległości; `upgrade_to` do banerów propozycji planu; ekran listy urządzeń jako cel 429 `limit-planu` dla `home.devices` | ekrany planu (miesiąc albo rok, kwota z VAT), zużycia, organizacji Business (z `nexus-identity`) i urządzeń; `GET /api/home/v1/shell/context`; punkt `home.dashboard.agent` widoczny w planach z AI |
 | `platforma` część E (`architektura-platforma.md`) | wymagania: baza `nexus_billing` (PostgreSQL 18), jednostki `danaco-nexus-billing` i `-webhooks`, trasy `/internal/` niepublikowane | środowiska, panel operatora z RBAC dla nadpisań (klient `nexus-platform-service`) |
 | `platforma` część W (potok) | zadania CI `entitlements-contract` i `free-no-ai-e2e`, przypadki kontraktowe | szablon bramki z kontrolą zależności według `nexus-platform/contracts/free-bez-ai.json`, włączenie zadań do bramki 25 repozytoriów, rejestr pakietów, `wersje-narzedzi.toml` (Python 3.12.14, Node 26.8.2, PostgreSQL 18) |
-| `migracja` (`architektura-migracja.md`) | mapowanie 2.16, utworzenie migawek (`platnosci.U16`, `reason=migration`), wartość `kind='trial'` | konta klientów na `free`, konto właściciela na `internal_unlimited`, okno przełączenia oświadczeń (etap A/B `platnosci.U10`) |
 | `architektura-nexus.md` (kontrakty wspólne) | semantyka oświadczeń i zakresów (zał. A.3), lista klientów tras `nexus-billing` (zał. A.4), schemat `billing.entitlements.changed` (zał. A.6) | katalog `problemy.json` (zał. A.2), konwencje zał. A.1 i A.5 |
 | r04 (`solutions/04-r04.md`) | definicja metryki `storage.bytes` i składowych | transport zdarzeń, uzgodnienie zajętości magazynów |
 | r14 (`solutions/14-r14.md`) | mapowanie 2.16, katalog cech bez cen, klucze i struktura `tiers.yaml`, odbiór zdarzeń `<id>.premium_extension.*` w grupie `billing.funnel` | treść oferty z zał. A.14, teksty banerów propozycji planu |

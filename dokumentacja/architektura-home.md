@@ -73,7 +73,7 @@ Budowę główną — zamek ekosystemu `components.lock.json` (`materialy/potok/
 
 Dziś funkcje konta są rozproszone w trzech miejscach Nexus AI (portal klienta pod `/portal/konto` z ekranami logowania i rejestracji, moduł „Ustawienia” `/m/ustawienia`, moduł „Urządzenia”, widoki płatności `frontend/src/platnosci`) i w Nexus Mail (`apps/account-center`, Next.js 16 na porcie 13101, z panelem bezpieczeństwa korzystającym z `nexus-mail-accounts` przez `/v1/me/*`). Preferencje konta istnieją jako jeden dokument JSON na konto w tabeli `ustawienia_konta` (`models/ustawienia.py`), z wykazem dozwolonych kluczy `POLA` (`konto.py`, w. 44–53: `motyw` ∈ {`system`, `dark`, `light`} domyślnie `dark`, `ograniczony_ruch`, `wysylka` ∈ {`enter`, `ctrl-enter`}, `modul_startowy` domyślnie `chat`, `glos`) i kopią w `localStorage` (`preferencje.ts`, klucz `nexus:preferencje`). Ekrany konta portalu przyjmują dziś parametry `?widok=rejestracja|odzyskiwanie`, `?next=`, `?token=` (nowe hasło) i `?potwierdzenie=` (potwierdzenie adresu) — `Konto.tsx` w. 56–62, 87–99.
 
-Oznaczenia kolumny „Decyzja”: **przenieść** — kod przechodzi do `nexus-home` z dostosowaniem; **wydzielić** — część pliku przechodzi do `nexus-home`, reszta do innego składnika; **inny składnik** — w całości poza Nexus Home; **od nowa** — w Nexus Home budowane od zera, istniejący kod jest tylko specyfikacją zachowania; **wygasić** — kod zostaje w Nexus AI do przełączenia i jest usuwany w ramach migracji (`architektura-migracja.md`).
+Oznaczenia kolumny „Decyzja”: **przenieść** — kod przechodzi do `nexus-home` z dostosowaniem; **wydzielić** — część pliku przechodzi do `nexus-home`, reszta do innego składnika; **inny składnik** — w całości poza Nexus Home; **od nowa** — w Nexus Home budowane od zera, istniejący kod jest tylko specyfikacją zachowania; **wygasić** — kod zostaje w Nexus AI do przełączenia i jest usuwany w ramach migracji (migracja z Nexusa 1.0 — poza planem 2.0).
 
 #### 2.2.1 Nexus AI — backend
 
@@ -86,11 +86,11 @@ Oznaczenia kolumny „Decyzja”: **przenieść** — kod przechodzi do `nexus-h
 | `konto.py` `GET /api/konto/sesje`, `POST /sesje/zakoncz-pozostale` (w. 227–267) | lista zalogowanych przeglądarek, wylogowanie pozostałych | inny składnik + ekran | dane i operacje → `nexus-identity` `GET /api/identity/v1/me/sessions`, `POST …/sessions/revoke-others`; ekran → `features/devices/SessionsList.tsx` |
 | `konto.py` `GET /api/konto/eksport` (w. 270–300) | profil, preferencje i spis rozmów w JSON (RODO art. 20) | od nowa | koordynacja eksportu → `nexus-identity` (rozstrzygnięcie 5: `identity.account.export_requested` → części → `identity.account.export_ready`); w Nexus Home: przepływ interfejsu `features/privacy/ExportFlow.tsx` i budowa części `home` w `home_api/account/export_part.py`; spis rozmów → część eksportu `nexus-ai`/`nexus-memory` (usługi Premium, `solutions/13-r13.md`) |
 | `backend/nexus/api/modules/urzadzenia.py` `GET/POST/DELETE /api/urzadzenia` | klucze urządzeń `nxd_…`, urządzenia OIDC Nexus One, cofanie z końcem sesji okna i hasła aplikacji chmury | inny składnik + ekran | dane, wydawanie i cofanie → `nexus-identity` `GET/PATCH/DELETE /api/identity/v1/me/devices*`, `POST /api/identity/v1/me/device-keys` (`architektura-tozsamosc.md`); lista i cofanie w interfejsie → `features/devices/DevicesList.tsx` |
-| `backend/nexus/models/ustawienia.py` (`ustawienia_konta`: `owner_id` PK, `dane` JSON, `updated_at`) | jeden wiersz preferencji na konto | przenieść (dane) | tabele `nexus_home.shared_preferences` i `nexus_home.app_settings` (rozdz. 2.5); skrypt `architektura-migracja.md` według odwzorowania z rozdz. 2.6.4 |
-| `backend/nexus/models/portal.py` `portal_users` (w. 70–85: `id`, `email`, `name`, `company`, `plan`, `email_confirmed_at`, `last_login_at`) | konto klienta | wydzielić | konto, `email`, `name`, potwierdzenie → `nexus-identity` (`architektura-migracja.md` rozdz. 2.4.2); `company` → `nexus_home.account_profile.company`; `plan` → `nexus-billing` |
+| `backend/nexus/models/ustawienia.py` (`ustawienia_konta`: `owner_id` PK, `dane` JSON, `updated_at`) | jeden wiersz preferencji na konto | przenieść (dane) | tabele `nexus_home.shared_preferences` i `nexus_home.app_settings` (rozdz. 2.5); skrypt „migracja z Nexusa 1.0” (poza planem 2.0) według odwzorowania z rozdz. 2.6.4 |
+| `backend/nexus/models/portal.py` `portal_users` (w. 70–85: `id`, `email`, `name`, `company`, `plan`, `email_confirmed_at`, `last_login_at`) | konto klienta | wydzielić | konto, `email`, `name`, potwierdzenie → `nexus-identity` (migracja z Nexusa 1.0 — poza planem 2.0); `company` → `nexus_home.account_profile.company`; `plan` → `nexus-billing` |
 | `backend/nexus/api/modules/portal.py` router `konto` `/api/portal/konto/*` (w. 54, 660–949): `rejestracja`, `logowanie`, `wylogowanie`, `ja`, `sesja`, `profil`, `haslo`, `usuniecie`, `potwierdzenie`, `odzyskiwanie` | konto klienta portalu | inny składnik + ekran | logika → `nexus-identity` (`/api/identity/v1/registrations*`, `/sessions*`, `/password-resets*`, `/me*`); ekrany rejestracji, logowania, potwierdzenia, odzyskiwania → `apps/home-login/src/screens/` (rozdz. 2.8); `profil` → `features/profile`; `usuniecie` (w. 818–869: hasło, słowo potwierdzenia, 409 przy opłacanym planie, `usun_dane_konta`) → procedura `POST /api/identity/v1/me/deletion`, przepływ interfejsu `features/account/DeleteAccountFlow.tsx` |
 | `backend/nexus/usuwanie_konta.py` `usun_dane_konta` (w. 76) | kasuje rozmowy, pliki, wiedzę, strony, projekty, skrzynki, kalendarze, chmurę | inny składnik | odbiorcy `identity.account.deleted` w każdym składniku (rozstrzygnięcie 4); w Nexus Home konsument `home_api/events/consumers.py` kasuje dane Home i potwierdzają w `nexus-identity` |
-| `backend/nexus/api/modules/push.py` `/api/push/*` | subskrypcje Web Push przeglądarki | przenieść (moduł r07) | moduł `home_api/notifications` w `nexus-home` (rozdz. 2.10, `solutions/07-r07.md`); dane `push_subscriptions` przenosi skrypt migracji (`architektura-migracja.md`) do tabeli `notification_devices` |
+| `backend/nexus/api/modules/push.py` `/api/push/*` | subskrypcje Web Push przeglądarki | przenieść (moduł r07) | moduł `home_api/notifications` w `nexus-home` (rozdz. 2.10, `solutions/07-r07.md`); dane `push_subscriptions` przenosi skrypt migracji (migracja z Nexusa 1.0 — poza planem 2.0) do tabeli `notification_devices` |
 | `backend/nexus/oidc/klienci.py` (`ZAKRESY`, `KLIENCI`) | dwa klienty publiczne Nexus One, zakresy `nexus.sync`, `nexus.assistant`, … | inny składnik | `nexus-identity` (`clients/clients.json`); Nexus Home zgłasza tam klientów `nexus-home-web` i `nexus-home-service` (rozdz. 2.4.3) |
 | `backend/nexus/platnosci/*` (`klient.py`, `plany.py`, Stripe, kredyty, Grupa) | logika płatności | inny składnik | `nexus-billing` (`architektura-platnosci.md` część P); Nexus Home woła jego API przez pakiet `nexus-billing-client` (`architektura-nexus.md` zał. A.11) — bez kopii logiki |
 
@@ -118,7 +118,7 @@ Oznaczenia kolumny „Decyzja”: **przenieść** — kod przechodzi do `nexus-h
 | `frontend/src/platnosci/Grupa.tsx` | członkowie i zaproszenia dzisiejszej Grupy | wygasić | widok miejsc wygasa (plan grupowy nie istnieje, `architektura-nexus.md` zał. A.14); członkowie organizacji Business → `nexus-workspace` (`GET /api/home/v1/plan/group/seats` nie powstaje); członkowie, role i zaproszenia → `nexus-workspace` (`architektura-platnosci.md` część P D7, usługi Premium) |
 | `frontend/src/shell/EkranStartowy.tsx`, `ModuleNav.tsx`, `Paleta.tsx` | ekran uruchomienia, nawigacja modułów, paleta poleceń | inny składnik | `nexus-design` (`@nexus/design-shell`, `architektura-design.md`); Nexus Home używa ekranu uruchomienia z pakietu |
 | `frontend/src/modules/registry.ts`, `metadane.tsx` | rejestr modułów Nexus AI (`/m/<id>`, leniwe ładowanie) | wzorzec | wzorzec leniwego ładowania sekcji w `apps/home-web/src/app/routes.tsx`; rejestr aplikacji ekosystemu to dane `architektura-nexus.md` (`registry/apps.json`) |
-| cel udostępniania PWA `/share-target` (manifest PWA Nexus AI) | przyjęcie plików i tekstu z systemu do rozmowy | od nowa | `POST /share-target` w BFF Home i ekran `features/share/ShareTargetPage.tsx` z wyborem miejsca (Nexus Cloud, Nexus Mail; Agent Nexus tylko w Premium) — przekierowanie 308 ze starego adresu wykonuje `architektura-migracja.md` |
+| cel udostępniania PWA `/share-target` (manifest PWA Nexus AI) | przyjęcie plików i tekstu z systemu do rozmowy | od nowa | `POST /share-target` w BFF Home i ekran `features/share/ShareTargetPage.tsx` z wyborem miejsca (Nexus Cloud, Nexus Mail; Agent Nexus tylko w Premium) — przekierowanie 308 ze starego adresu wykonuje „migracja z Nexusa 1.0” (poza planem 2.0) |
 
 #### 2.2.3 Nexus Mail
 
@@ -131,7 +131,7 @@ Oznaczenia kolumny „Decyzja”: **przenieść** — kod przechodzi do `nexus-h
 | `account-center/src/app/auth/{login,callback,logout}/route.ts`, `src/proxy.ts` | logowanie BFF do Nexus Accounts | od nowa | `home_api/auth/` na kliencie `nexus-home-web` dostawcy `nexus-identity` |
 | `nexus-mail/packages/bff/src/session.ts` (148 w.), `crypto.ts` (39 w.), `csp.ts` (32 w.), `oidc.ts` (152 w.) | sesja BFF w Valkey (klucz sesji, zaszyfrowane tokeny, odświeżanie 30 s przed wygaśnięciem — `REFRESH_MARGIN_MS`), nagłówki CSP | przenieść (wzorzec, przepisanie na Python) | `home_api/auth/session.py`, `home_api/auth/crypto.py`, `home_api/security_headers.py` |
 | `account-center/src/i18n/messages.ts` | teksty interfejsu | od nowa | `apps/home-web/src/i18n/pl.ts`, `en.ts`; `apps/home-login/src/i18n/pl.ts`, `en.ts` (pl domyślny) |
-| `account-center` jako całość (Next.js 16, port 13101) | centrum konta poczty | wygasić | po przełączeniu adres centrum konta przekierowuje na Nexus Home `/security` albo ustawienia Mail; kolejność w `architektura-migracja.md` |
+| `account-center` jako całość (Next.js 16, port 13101) | centrum konta poczty | wygasić | po przełączeniu adres centrum konta przekierowuje na Nexus Home `/security` albo ustawienia Mail; kolejność w „migracja z Nexusa 1.0” (poza planem 2.0) |
 
 #### 2.2.4 Podsumowanie
 
@@ -241,7 +241,7 @@ panel-konta/
 ├── contracts/
 │   ├── zdarzenia/                  schematy JSON zdarzeń home.* (publikowane) i kopie schematów odbieranych
 │   ├── ustawienia-aplikacji/       schematy JSON ustawień aplikacji przekazane przez repozytoria składowe
-│   └── przekierowania/konto.json     mapa starych adresów konta → trasy Nexus Home (wejście dla `architektura-migracja.md`)
+│   └── przekierowania/konto.json     mapa starych adresów konta → trasy Nexus Home (wejście dla „migracja z Nexusa 1.0” (poza planem 2.0))
 ├── deploy/
 │   └── home/                       danaco-nexus-home.service, danaco-nexus-home-events.service (szablony dla `architektura-platforma.md` część E),
 │                                   wpis składnika dla rejestru nexus-platform/uslugi/skladniki.json (rozdz. 2.9.2)
@@ -404,7 +404,7 @@ Adresy powrotu Checkoutu i Portalu Stripe (wejście dla `architektura-platnosci.
 
 | Metoda | Trasa | Opis | Odpowiedź |
 |---|---|---|---|
-| GET (ekran) | `{home}/organization/join?invitation=<token>` | ekran przyjęcia zaproszenia do organizacji Business (wymaga planu Business w domenie organizacji, inaczej oferta planu Business; cel przekierowania `architektura-migracja.md` z `/portal/grupa?zaproszenie=`); wymaga zalogowania; po potwierdzeniu przeglądarka przechodzi na adres przyjęcia zaproszenia właściciela zaproszeń (`nexus-workspace` wg `architektura-platnosci.md` część P D7) — backend Home nie wywołuje warstwy 3 | — |
+| GET (ekran) | `{home}/organization/join?invitation=<token>` | ekran przyjęcia zaproszenia do organizacji Business (wymaga planu Business w domenie organizacji, inaczej oferta planu Business; cel przekierowania „migracja z Nexusa 1.0” (poza planem 2.0) z `/portal/grupa?zaproszenie=`); wymaga zalogowania; po potwierdzeniu przeglądarka przechodzi na adres przyjęcia zaproszenia właściciela zaproszeń (`nexus-workspace` wg `architektura-platnosci.md` część P D7) — backend Home nie wywołuje warstwy 3 | — |
 | POST | `{home}/share-target` | cel udostępniania PWA (`multipart/form-data`: `title`, `text`, `url`, `files[]`; ≤ 20 MB łącznie, ≤ 10 plików); bez sesji → zapis do 15 min pod kluczem jednorazowym i logowanie; zapis `share_item` z ważnością 1 h | 303 → `{home}/share?id=<id>`; 413; 415 |
 | GET | `/api/home/v1/share/{id}` | lista elementów do udostępnienia | 200 `{ "id", "title", "text", "url", "files": [{ "name", "type", "size" }], "targets": ["cloud", "mail"], "expires_at" }`; 404 |
 | POST | `/api/home/v1/share/{id}/deliver` | `{ "target": "cloud"\|"mail" }`: `cloud` — zapis plików do folderu `/Udostępnione/` trasą usługową `POST /api/cloud/v1/internal/users/{sub}/files` (klient `nexus-home-service`, `cloud.12`); `mail` — szkic wiadomości z załącznikami trasą `POST /api/mail/v1/internal/share-drafts` (klient `nexus-home-service`, `mail.04`), `redirect_url` = `compose_url`; cel `mail` widoczny tylko dla konta ze skrzynką; cel `agent` nie jest obsługiwany przez backend Home — ekran przekazuje go przeglądarce do usługi Premium tylko przy `plan=premium ∧ active ∧ "agent" ∈ services` | 200 `{ "redirect_url" }`; 404; 422 nieznany cel |
@@ -452,7 +452,7 @@ Atrybucję rejestracji niesie `signup_context` w `identity.account.created` (`ar
 
 | Typ | Źródło | Reakcja Nexus Home |
 |---|---|---|
-| `identity.account.created` | `nexus-identity` | założenie `account_profile`, `shared_preferences` (`language` z pola `locale` zdarzenia, `time_zone` = `Europe/Warsaw`, motyw `system`), `onboarding_state` (`stage` = `new`); przy `method=migration` — `account_notice` rodzaju `migrated` (baner `migracja.15`) i pominięcie wartości domyślnych, jeśli skrypt `architektura-migracja.md` już zapisał preferencje |
+| `identity.account.created` | `nexus-identity` | założenie `account_profile`, `shared_preferences` (`language` z pola `locale` zdarzenia, `time_zone` = `Europe/Warsaw`, motyw `system`), `onboarding_state` (`stage` = `new`); przy `method=migration` — `account_notice` rodzaju `migrated` (baner `migracja.15`) i pominięcie wartości domyślnych, jeśli skrypt „migracja z Nexusa 1.0” (poza planem 2.0) już zapisał preferencje |
 | `identity.account.updated` | `nexus-identity` | unieważnienie `home:cache:context:<sub>` przy zmianie `name`; zmiany `locale`/`time_zone` pochodzące z kopii (echo `home.preferences.changed`) są ignorowane — źródłem jest Home |
 | `identity.account.email_changed`, `identity.account.email_verified` | `nexus-identity` | unieważnienie kontekstu; usunięcie komunikatu „adres niepotwierdzony” |
 | `identity.account.disabled`, `identity.account.enabled` | `nexus-identity` | usunięcie sesji BFF konta (`disabled`); odrzucanie zapisów 401 `konto-nieaktywne` |
@@ -493,7 +493,7 @@ Nexus Home jako serwer zasobów (`aud=nexus-home`):
 
 ### 2.5 Model danych
 
-Baza `nexus_home` (PostgreSQL 18), rola `nexus_home_app` (prawa DML, bez DDL; migracje rolą `nexus_home_migrator`); przedsionek repozytorium `nexus_home_przedsionek`, przedsionek ekosystemu `nexus_home_test`. Klucz konta: `sub` (UUID, dla kont istniejących równy `portal_users.id` — `architektura-migracja.md` rozdz. 2.4.1). Brak kluczy obcych do innych baz. Nexus Home nie przechowuje pól tożsamości (nazwa, adres e-mail, potwierdzenie, czynniki logowania); przechowuje firmę, awatar, język i strefę czasową.
+Baza `nexus_home` (PostgreSQL 18), rola `nexus_home_app` (prawa DML, bez DDL; migracje rolą `nexus_home_migrator`); przedsionek repozytorium `nexus_home_przedsionek`, przedsionek ekosystemu `nexus_home_test`. Klucz konta: `sub` (UUID, dla kont istniejących równy `portal_users.id` — „migracja z Nexusa 1.0” (poza planem 2.0) rozdz. 2.4.1). Brak kluczy obcych do innych baz. Nexus Home nie przechowuje pól tożsamości (nazwa, adres e-mail, potwierdzenie, czynniki logowania); przechowuje firmę, awatar, język i strefę czasową.
 
 | Tabela | Klucz główny | Kolumny | Indeksy i ograniczenia |
 |---|---|---|---|
@@ -568,9 +568,11 @@ Zasada podziału: do `shared_preferences` trafia ustawienie, które ma ten sam s
 6. Zmiana schematu ustawień aplikacji: nowe `schema_version` musi być wstecznie zgodne (tylko nowe klucze z domyślnymi wartościami); niezgodna zmiana → 409 przy rejestracji schematu i migracja dokumentów skryptem w repozytorium aplikacji, uruchamianym przez potok (`architektura-platforma.md` część W).
 7. Kopia w identity nie jest źródłem konfliktów: identity nigdy nie zmienia `locale`/`time_zone` z własnej inicjatywy po rejestracji.
 
-#### 2.6.4 Odwzorowanie `ustawienia_konta` i `portal_users.company` przy migracji (wejście dla `architektura-migracja.md`)
+#### 2.6.4 Odwzorowanie `ustawienia_konta` i `portal_users.company` przy migracji (wejście dla poza planem 2.0)
 
-Skrypt `nexus-platform/migrations/home/przenies.py` (rola `nexus_home_migrator` z prawem zapisu tylko w oknie O1, `migracja.23`; droga zapisu — `architektura-migracja.md` rozdz. 2.5.2) używa schematu z `apps/home-api/home_api/preferences/schema.py`:
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
+
+Skrypt `nexus-platform/migrations/home/przenies.py` (rola `nexus_home_migrator` z prawem zapisu tylko w oknie O1, `migracja.23`; droga zapisu — „migracja z Nexusa 1.0” (poza planem 2.0) rozdz. 2.5.2) używa schematu z `apps/home-api/home_api/preferences/schema.py`:
 
 | Klucz źródłowy | Tabela i kolumna docelowa | Przekształcenie wartości |
 |---|---|---|
@@ -703,7 +705,7 @@ Wymagania do `architektura-tozsamosc.md` wynikające z ekranu: obsługa `prompt=
 | `nexus-design` (`architektura-design.md`) | `@nexus/design-shell` (`/core`, `/theme`, `/react`, `/theme-boot.js`), `@nexus/design-react` (z `/auth`), `@nexus/design-tokens`, `@nexus/design-tailwind`, `@nexus/design-icons`; `Skeleton`, komponent slotu rozszerzeń, ekran uruchomienia | r08 |
 | `nexus-platform` (`architektura-platforma.md` część E, `architektura-platforma.md` część W) | PostgreSQL, Valkey z ACL, Caddy z rejestru `skladniki.json`, sekrety (`LoadCredential`), jednostki systemd, porty; potok bramka → przedsionek repozytorium → produkcja wewnętrzna; `registry/apps.json` z budowy głównej; rejestr pakietów; pakiety `nexus-api-contracts`, `@nexus/api-contracts`; katalog problemów | r11 |
 | `architektura-nexus.md` | schemat rejestru, `shell-context.schema.json`, katalog problemów, koperta zdarzeń, kontrakt punktu rozszerzenia, topologia adresów (`urls.<etap>.json`) | `architektura-nexus.md` |
-| `architektura-migracja.md` | przeniesienie `ustawienia_konta` i `portal_users.company` według rozdz. 2.6.4; przekierowania starych adresów na trasy Home | r10 |
+| „migracja z Nexusa 1.0” (poza planem 2.0) | przeniesienie `ustawienia_konta` i `portal_users.company` według rozdz. 2.6.4; przekierowania starych adresów na trasy Home | r10 |
 | r04 | transport zdarzeń (biblioteka szyny, instancja Valkey szyny) | `solutions/04-r04.md` |
 | r07 | moduł `notifications` w tym samym repozytorium (rozdz. 2.10) | `solutions/07-r07.md` |
 | r13 | format części eksportu ze wszystkich aplikacji | `solutions/13-r13.md` |
@@ -799,7 +801,7 @@ Centrum powiadomień ekosystemu działa w repozytorium `nexus-home`; projekt szc
 | 20 | Jednostka `danaco-nexus-home-events`; kontrola stanu `/health/live`, `/health/ready`, metryki `/metrics` na 9201; Caddy: Home tylko `/home*` (ścieżki) albo `home.` (poddomeny) oraz `/zaloguj` na hoście wystawcy — strona główna należy do witryny | rozstrzygnięcie 10 | tak |
 | 21 | Awatar w katalogu danych składnika Home, nie w Nexus Cloud | brak zależności fundamentu od aplikacji Free | tak |
 | 22 | Usunięcie konta: konsument `identity.account.deleted` z potwierdzeniem `receipts/home`; Nexus Home nie publikuje własnych zdarzeń o usunięciu konta | rozstrzygnięcie 4, `architektura-nexus.md` zał. A.6 | tak |
-| 23 | Trasy SPA Home zgodne z przekierowaniami `architektura-migracja.md`: `/account`, `/security`, `/devices`, `/settings`, `/billing`, `/premium`, `/support`, `/notifications`, `/notifications/preferences`, `/share-target`, `/organization/join` (względem `{home}`) | jeden zestaw adresów dla migracji i aplikacji | tak |
+| 23 | Trasy SPA Home zgodne z przekierowaniami „migracja z Nexusa 1.0” (poza planem 2.0): `/account`, `/security`, `/devices`, `/settings`, `/billing`, `/premium`, `/support`, `/notifications`, `/notifications/preferences`, `/share-target`, `/organization/join` (względem `{home}`) | jeden zestaw adresów dla migracji i aplikacji | tak |
 | 24 | Zapis tras według rozstrzygnięcia 6 (`/api/home/v1/…`, `/api/home/v1/internal/…`), trasy innych składników w tym samym zapisie (`/api/identity/v1/…`, `/api/billing/v1/…`) | `architektura-nexus.md` zał. A.1.1 | tak (zmiana prefiksu w jednym miejscu routera) |
 | 25 | Porty 9200 (HTTP: trasy publiczne, `/health/*`), 9201 (wewnętrzny: `/api/home/v1/internal/*`, `/metrics`), 9202–9203 (`notifier`), przedsionek składnika 9205/9206, przedsionek ekosystemu 9207/9208 | rozstrzygnięcie 11; `home` ma `n = 0` | tak |
 | 26 | Zakres wewnętrzny jeden: `nexus.home.internal`, z listą klientów per operacja | rozstrzygnięcie 9 (`nexus.<id>.internal`) | tak |
@@ -850,7 +852,7 @@ Centrum powiadomień ekosystemu działa w repozytorium `nexus-home`; projekt szc
 | `nexus-calendar` | `time_zone`, `week_start`, `date_format` jako jedno źródło | odczyt z kontekstu albo zdarzenia; brak własnej kopii strefy w ustawieniach Calendar |
 | eksport i usunięcie (wszystkie aplikacje) | — | części eksportu do `PUT /api/identity/v1/internal/exports/{id}/parts/{skladnik}` po `identity.account.export_requested`; usunięcie danych po `identity.account.deleted` z potwierdzeniem `receipts/{skladnik}` w `nexus-identity` (`architektura-nexus.md` zał. A.7); Nexus Home nie przyjmuje części innych składników |
 | r04 | `event_outbox` i koperty zdarzeń `home.*` (rozstrzygnięcia 1, 2) | transport, gwarancje dostarczenia, nazwa strumienia dla kolumny `stream` |
-| r07 | `notifications` z rozdz. 2.6.1 jako jedyne źródło preferencji powiadomień; przeniesienie `push_subscriptions` do centrum powiadomień (`architektura-migracja.md`) | komponent subskrypcji push tej przeglądarki do osadzenia w `NotificationsSection`; licznik nieprzeczytanych dla powłoki |
+| r07 | `notifications` z rozdz. 2.6.1 jako jedyne źródło preferencji powiadomień; przeniesienie `push_subscriptions` do centrum powiadomień (migracja z Nexusa 1.0 — poza planem 2.0) | komponent subskrypcji push tej przeglądarki do osadzenia w `NotificationsSection`; licznik nieprzeczytanych dla powłoki |
 | r14 | zdarzenia `home.onboarding.completed`, `home.premium_extension.viewed`, `home.premium_extension.activated`; punkty styku w panelu (przycisk „Zobacz plany”), banery propozycji planu przy limitach | treść i ceny planów (przez `nexus-billing`, zał. A.14) |
 | r15 | odsyłacz „Pomoc” w menu konta, strony typów problemów | adres centrum pomocy i strony stanu usług |
 
