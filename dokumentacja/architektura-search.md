@@ -304,7 +304,7 @@ Widoczność przez organizację (`acl.orgs`) jest liczona z oświadczenia `nexus
 
 ## 4. Model danych
 
-Baza `nexus_search` w instancji PostgreSQL platformy (5433; przedsionki w klastrze 5434), rola DML `nexus_search_app` bez `BYPASSRLS` i bez własności tabel, rola DDL `nexus_search_migrator`; migracje Alembic w fazach `expand` / `data` / `contract`. Indeks jest **danymi pochodnymi**: można go w całości odbudować z aplikacji źródłowych (`POST /reindex`, `reindex.py`), więc nie jest magazynem prawdy żadnej informacji.
+Baza `nexus_search` w instancji PostgreSQL platformy (5436; przedsionki w klastrze 5434), rola DML `nexus_search_app` bez `BYPASSRLS` i bez własności tabel, rola DDL `nexus_search_migrator`; migracje Alembic w fazach `expand` / `data` / `contract`. Indeks jest **danymi pochodnymi**: można go w całości odbudować z aplikacji źródłowych (`POST /reindex`, `reindex.py`), więc nie jest magazynem prawdy żadnej informacji.
 
 Konfiguracja wyszukiwania pełnotekstowego (migracja Alembic, sprawdzona na PostgreSQL 18.6 serwera — rozdz. 10.3):
 

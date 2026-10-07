@@ -188,7 +188,7 @@ Reguły wspólne protokołu i kontraktu REST (nowe w kroku `one.08`):
 | zdarzenia po zmianach kluczy | `CLEAR_SERVER_DATA` i `POST /api/one/v1/sync/reset` publikują `one.sync.reset`, a zapis węzła `NIGORI` (protokół albo `PUT /sync/keys`) — `one.sync.keys_changed` (KS7); oba w tej samej transakcji co zmiana (`event_outbox`) |
 | jedna ścieżka zapisu | trasy REST wywołują publiczną metodę `SyncService.commitForTypes(userId, entities, allowedTypes)`, która w tej samej transakcji i pod tą samą blokadą wiersza konta (`lockAccount`) wywołuje prywatne dziś `commitEntity` (`sync.service.ts:307`); reguły `SENSITIVE_TYPES` (w. 326) i wykrywanie konfliktów są wspólne dla obu kanałów |
 
-Adresy publiczne Sync wkompilowane w wydane przeglądarki: `https://api.danaco-nexus.pl/nexus-one/sync/` (produkcja), `https://test.danaco-nexus.pl/nexus-one/sync/` (przedsionek ekosystemu); przeglądarka bierze je z argumentów GN `nexus_account_url`, `nexus_sync_url` (`browser/nexus/build/config.gni`) i przełączników `--google-apis-url`, `--sync-url`. Trasa `/nexus-one/sync/*` na hoście `api.danaco-nexus.pl` zostaje w obu wariantach adresów (rozstrzygnięcie 18; rejestr `architektura-platforma.md` część E 5.3).
+Adresy publiczne Sync wkompilowane w wydane przeglądarki: `https://one.danaco-nexus.pl/nexus-one/sync/` (produkcja), `https://test.danaco-nexus.pl/nexus-one/sync/` (przedsionek ekosystemu); przeglądarka bierze je z argumentów GN `nexus_account_url`, `nexus_sync_url` (`browser/nexus/build/config.gni`) i przełączników `--google-apis-url`, `--sync-url`. Trasa `/nexus-one/sync/*` na hoście `one.danaco-nexus.pl` zostaje w obu wariantach adresów (rozstrzygnięcie 18; rejestr `architektura-platforma.md` część E 5.3).
 
 Typy danych synchronizowane (numer pola w `EntitySpecifics` — `components/sync/protocol/entity_specifics.proto` Chromium 154):
 
@@ -740,10 +740,10 @@ Porty według rejestru `nexus-platform/uslugi/skladniki.json` i rozstrzygnięcia
 | Zadania nocne | `danaco-nexus-one-history-retention.timer` (wpisy indeksu historii starsze niż 90 dni, rozdz. 3.8; warunkowo — S-1) | `danaco-nexus-one-history-retention-test.timer` | — |
 | Timer list zagrożeń | `danaco-nexus-one-threats.timer` (dobowo) | `danaco-nexus-one-threats-test.timer` | — |
 | Konto systemowe | `nexus-one` (bez grupy `danaco-nexus`) | `nexus-one-test` | `nexus-one-przedsionek` |
-| Baza | PostgreSQL 5433, `nexus_one`, rola `nexus_one_app` | PostgreSQL 5434, `nexus_one_test` | PostgreSQL 5434, `nexus_one_przedsionek` |
+| Baza | PostgreSQL 5436, `nexus_one`, rola `nexus_one_app` | PostgreSQL 5434, `nexus_one_test` | PostgreSQL 5434, `nexus_one_przedsionek` |
 | Valkey | szyna zdarzeń (`solutions/04-r04.md` rozdz. 5.2), użytkownik ACL `nexus_one` generowany z rejestru (`r04.R03`): `XADD nexus:events:one`, odczyt i grupa `one.events` na `nexus:events:identity` | instancja przedsionka | użytkownik `nexus_one_przedsionek` z prefiksem `repo:one:*` (`architektura-platforma.md` część E 5.4) |
 | Konfiguracja i sekrety | zmienne `NEXUS_ISSUER`, `SYNC_POLL_INTERVAL_SECONDS=120`, `CATALOG_PATH`, `CUP_KEY_VERSION`; sekrety przez `LoadCredential` (`platforma.E16`): `NEXUS_DATA_ENCRYPTION_KEYS`, klucz CUP, hasło bazy, klucz kursorów | `*-test` | `*-przedsionek` |
-| Adresy publiczne | `https://api.danaco-nexus.pl/nexus-one/sync/`, `…/nexus-one/update/` (`service/update2/json`, `repo/`), `/api/one/v1/*` (host według rozstrzygnięcia 18) | `https://test.danaco-nexus.pl/nexus-one/sync/`, `…/nexus-one/update/` | `one.przedsionek.danaco-nexus.pl` (`platforma.W08`) |
+| Adresy publiczne | `https://one.danaco-nexus.pl/nexus-one/sync/`, `…/nexus-one/update/` (`service/update2/json`, `repo/`), `/api/one/v1/*` (host według rozstrzygnięcia 18) | `https://test.danaco-nexus.pl/nexus-one/sync/`, `…/nexus-one/update/` | `one.przedsionek.danaco-nexus.pl` (`platforma.W08`) |
 | Sondy | `GET /health/live`, `GET /health/ready?rodzaj=lekka\|ciezka` (rozstrzygnięcie 10, `architektura-platforma.md` część E 6.3; serwer Sync 9280, serwer aktualizacji 9282; `doctor` i strona stanu r15 czytają `rodzaj=lekka`), `/metrics` (9281, 9283) | 9287 i port z puli / 9288 i port z puli | 9285 i port z puli / 9286 i port z puli |
 | Zimny start | 1. PostgreSQL i szyna Valkey aktywne; 2. migracje Drizzle (faza `expand` przy wydaniu); 3. start `danaco-nexus-one-sync`; 4. `curl -fsS '127.0.0.1:9280/health/ready?rodzaj=lekka'`; 5. start `danaco-nexus-one-update`, `curl -fsS '127.0.0.1:9282/health/ready?rodzaj=lekka'`; 6. Caddy przeładowany; 7. `nexus-events pending --group one.events` = 0 po ≤ 5 min; 8. `curl -fsS '127.0.0.1:9280/health/ready?rodzaj=ciezka'` (wiek outboksu, opóźnienie grupy) | jw. z portami przedsionka ekosystemu (9287, 9288 i pula) | jw. z portami przedsionka składnika (9285, 9286 i pula) |
 | Zależności zewnętrzne | JWKS i `/oauth/*` `nexus-identity` (przez pętlę zwrotną); źródła list zagrożeń (URLhaus, Phishing.Database); Chrome Web Store (rozszerzenia, ADR-0008); Open-Meteo (pogoda na nowej karcie, ADR-0048) | jw. | jw. |
@@ -792,7 +792,7 @@ Porty według rejestru `nexus-platform/uslugi/skladniki.json` i rozstrzygnięcia
 
 **Magazyn prawdy (`solutions/04-r04.md` rozdz. 3.1)**
 
-| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5433, baza aplikacji) | Fakty z kodu |
+| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5436, baza aplikacji) | Fakty z kodu |
 |---|---|---|---|---|---|
 | Nexus One (`nexus-one`) | zakładki, hasła, passkeys, lista czytelnicza, karty, urządzenia, ustawienia przeglądarki | serwer Chromium Sync: PostgreSQL `nexus_one` (`sync_accounts`, `sync_entities`) | protokół Chromium Sync (`/v1/sync/command`); REST `/api/one/v1/sync/*` dla Nexus Password (rozdz. 3.2) | `device_links`, `account_lifecycle_runs`, `history_index_consent` i `history_index_entries` (warunkowo, S-1), `event_outbox`, `processed_events` | `schema.ts`, `sync.service.ts` |
 

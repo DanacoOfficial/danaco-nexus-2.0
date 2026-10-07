@@ -20,7 +20,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Identyfikator kodu, pozycja `n` | `video`, 23 |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/video` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-video` (produkcja), `nexus-video-test` (przedsionek ekosystemu), `nexus-video-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_video` (klaster produkcji 5433), role `nexus_video_app` (DML) i `nexus_video_migrator` (DDL, tylko jednostka `danaco-nexus-video-migracje`); przedsionek ekosystemu `nexus_video_test`, przedsionek składnika `nexus_video_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_video` (klaster produkcji 5436), role `nexus_video_app` (DML) i `nexus_video_migrator` (DDL, tylko jednostka `danaco-nexus-video-migracje`); przedsionek ekosystemu `nexus_video_test`, przedsionek składnika `nexus_video_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_video`, klucze `video:*`, strumień `nexus:events:video`; przedsionek ekosystemu `nexus_video_test`, `test:video:*`; przedsionek składnika `nexus_video_przedsionek`, `przedsionek:video:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `video.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/video/v1/*`; przedsionek ekosystemu `video.test.danaco-nexus.pl`, przedsionek składnika `video.przedsionek.danaco-nexus.pl` |
@@ -336,7 +336,7 @@ Spot i intro dźwiękowe są projektami `kind='audio'` na tej samej osi czasu (�
 | `tozsamosc` | tokeny, JWKS, zakres `nexus.video`, oświadczenia planu, klienci `nexus-video-web` i `nexus-video-service`; procedura usunięcia konta i eksport (`architektura-tozsamosc.md` A.8) | OIDC; zdarzenia `identity.account.deleted`, `identity.account.export_requested`; trasy `receipts/video` i `parts/video`; wiersz `video` w `deletion_consumers` |
 | `platnosci` (`architektura-platnosci.md`) | cennik kredytów usługi `video` do kosztorysu (rozliczenie prowadzi `nexus-agent` przez rezerwacje) | `GET /api/billing/v1/internal/credit-rates?service=video` |
 | `design` (`architektura-design.md`) | komponenty, tokeny, powłoka; pakiety marki (źródła kampanii — patrz D-V5) | pakiety npm `@nexus/*`; `design.10` |
-| `platforma` (`architektura-platforma.md`) | potok, przedsionek, produkcja wewnętrzna, PostgreSQL 5433 (baza `nexus_video` ze schematem `media`) | `deploy/` według części W |
+| `platforma` (`architektura-platforma.md`) | potok, przedsionek, produkcja wewnętrzna, PostgreSQL 5436 (baza `nexus_video` ze schematem `media`) | `deploy/` według części W |
 | `memory` (`architektura-memory.md`) | opcjonalne: odnotowanie projektów i wyników w pamięci za zgodą | zdarzenia `video.*` |
 | szyna (`solutions/04-r04.md`) | publikacja i odbiór zdarzeń | Valkey |
 

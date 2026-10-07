@@ -187,7 +187,7 @@ Wartości z rejestru składników `nexus-platform/uslugi/skladniki.json` według
 |---|---|
 | Repozytorium | `nexus-ai/kod`, moduł `packages/agent` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-agent` (produkcja), `nexus-agent-test` (przedsionek ekosystemu), `nexus-agent-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_agent` (klaster produkcji 5433), role `nexus_agent_app` (DML) i `nexus_agent_migrator` (DDL, tylko jednostka `danaco-nexus-agent-migracje`); przedsionek ekosystemu `nexus_agent_test`, przedsionek składnika `nexus_agent_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_agent` (klaster produkcji 5436), role `nexus_agent_app` (DML) i `nexus_agent_migrator` (DDL, tylko jednostka `danaco-nexus-agent-migracje`); przedsionek ekosystemu `nexus_agent_test`, przedsionek składnika `nexus_agent_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_agent`, klucze `agent:*`, strumień `nexus:events:agent`; przedsionek ekosystemu `nexus_agent_test`, `test:agent:*`; przedsionek składnika `nexus_agent_przedsionek`, `przedsionek:agent:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `agent.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/agent/v1/*` (wariant poddomen; w wariancie ścieżek `https://danaco-nexus.pl/agent/` i ten sam prefiks API — decyzja właściciela, rozstrzygnięcie 18); przedsionek ekosystemu `agent.test.danaco-nexus.pl`, przedsionek składnika `agent.przedsionek.danaco-nexus.pl` |

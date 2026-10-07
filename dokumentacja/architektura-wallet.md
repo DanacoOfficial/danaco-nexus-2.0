@@ -473,7 +473,7 @@ Wallet nie wykonuje operacji finansowych, więc nie wymaga świeżego logowania.
 | Konta systemowe | `nexus-wallet`, `nexus-wallet-test`, `nexus-wallet-przedsionek`; UID 1114, 1214, 1314 (`architektura-platforma.md` część E 5.1) |
 | Porty | rozdz. 0.1; nasłuch wyłącznie `127.0.0.1`; Caddy kieruje ruch tylko na port `+0` |
 | Caddy | `/etc/caddy/witryny/nexus-wallet.caddy`: host `wallet.danaco-nexus.pl`; `/api/wallet/v1/*` (bez `internal`) → 9340; reszta — statyczny `web/dist` |
-| Magazyny | PostgreSQL 5433 `nexus_wallet` (przedsionki: klaster 5434); Valkey środowiska (`wallet:*`); Valkey szyny (strumień `nexus:events:wallet`; grupa `wallet.events` na `nexus:events:billing`, `nexus:events:identity`); Nexus Cloud `/Wallet/` |
+| Magazyny | PostgreSQL 5436 `nexus_wallet` (przedsionki: klaster 5434); Valkey środowiska (`wallet:*`); Valkey szyny (strumień `nexus:events:wallet`; grupa `wallet.events` na `nexus:events:billing`, `nexus:events:identity`); Nexus Cloud `/Wallet/` |
 | Sekrety (`/etc/danaco/nexus-home/<srodowisko>/wallet/secrets/`, `LoadCredential`) | `pass-encryption-key`, `pass-encryption-key-previous` (w trakcie rotacji), klucz prywatny klienta `klucz-uslugi.pem` (`nexus-wallet-service` i `nexus-wallet-web`, `private_key_jwt`), klucz sesji BFF, hasła Valkey; brak sekretów Stripe |
 | Zimny start | PostgreSQL → Valkey środowiska → Valkey szyny → `nexus-identity` (JWKS) → `nexus-billing` → `danaco-nexus-wallet-migracje` → `danaco-nexus-wallet` → zegar przypomnień; brak `nexus-cloud` nie blokuje startu |
 | Awaria `nexus-billing` | sekcje rozliczeń 503 z komunikatem, przepustki działają; kontrola `billing` z ostrzeżeniem, nie `ok=false` |
@@ -527,7 +527,7 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 **Magazyn prawdy (`solutions/04-r04.md` rozdz. 3.1)**
 
-| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5433, baza aplikacji) | Fakty z kodu |
+| Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5436, baza aplikacji) | Fakty z kodu |
 |---|---|---|---|---|---|
 | Nexus Wallet (`nexus-wallet`) | **przepustki**, przypomnienia; widok płatności | przepustki: PostgreSQL `nexus_wallet`; PDF biletów w Nexus Cloud (`/Wallet/`); płatności: `nexus-billing` i Stripe | REST przez BFF | `wallet_passes`, `wallet_pass_reminders`, `wallet_preferences`, `event_outbox`, `processed_events`, `account_deletions`, `export_parts`; Valkey `wallet:summary:{sub}` (TTL 60 s) | rozdz. 4 |
 

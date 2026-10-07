@@ -20,7 +20,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Identyfikator kodu, pozycja `n` | `ai`, 18 |
 | Repozytorium | `nexus-ai/kod` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją) |
 | Konta systemowe | `nexus-ai` (produkcja), `nexus-ai-test` (przedsionek ekosystemu), `nexus-ai-przedsionek` (przedsionek składnika) |
-| Baza PostgreSQL | `nexus_ai` (klaster produkcji 5433), role `nexus_ai_app` (DML) i `nexus_ai_migrator` (DDL, tylko jednostka `danaco-nexus-ai-migracje`); przedsionek ekosystemu `nexus_ai_test`, przedsionek składnika `nexus_ai_przedsionek` (klaster 5434) |
+| Baza PostgreSQL | `nexus_ai` (klaster produkcji 5436), role `nexus_ai_app` (DML) i `nexus_ai_migrator` (DDL, tylko jednostka `danaco-nexus-ai-migracje`); przedsionek ekosystemu `nexus_ai_test`, przedsionek składnika `nexus_ai_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_ai`, klucze `ai:*`, strumień `nexus:events:ai`; przedsionek ekosystemu `nexus_ai_test`, `test:ai:*`; przedsionek składnika `nexus_ai_przedsionek`, `przedsionek:ai:*` |
 | Qdrant | — |
 | Host i trasy publiczne | `ai.danaco-nexus.pl` — `/` (moduł interfejsu w powłoce Nexus Home), `/api/ai/v1/*`; przedsionek ekosystemu `ai.test.danaco-nexus.pl`, przedsionek składnika `ai.przedsionek.danaco-nexus.pl` |

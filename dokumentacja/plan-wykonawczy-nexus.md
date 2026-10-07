@@ -583,7 +583,7 @@ Termin = dzień roboczy, w którym zaczyna się pierwszy blokowany krok (wariant
 | D40 | Sprawy witryny W1–W8 (`architektura-witryna.md` rozdz. 18) | **przyjęte 04.10.2026 według rekomendacji:** W1 = a (teksty AI tylko na `/premium`), W5 = b (szybka ścieżka dla artykułów pomocy); W2, W3, W4, W7, W8 jak rozstrzygnięto | `witryna.09` | E0 |
 | D41 | Potwierdzenie rozstrzygnięć planu głównego (rozdz. 12) i rejestrów decyzji plików składników | **przyjęte 04.10.2026 według rekomendacji:** potwierdzić | start prac | E0 |
 
-Sprawy składnikowe z pełnymi wariantami: `architektura-home.md` 4.2, `architektura-tozsamosc.md` D.2 (S1–S12, m.in. klucze dostawców S9 przed `tozsamosc.14`), `architektura-platnosci.md` P 8.2 i U 5.2, `architektura-design.md` 5.2, `architektura-witryna.md` 18, `architektura-platforma.md` E 16 i W 6.2, „migracja z Nexusa 1.0” (poza planem 2.0) 5.2 (W1–W14), plany aplikacji Free (O-01–O-22), `architektura-nexus.md` rozdz. 19.
+Sprawy składnikowe z pełnymi wariantami: `architektura-home.md` 4.2, `architektura-tozsamosc.md` D.2 (S1–S12, m.in. klucze dostawców S9 przed `tozsamosc.14`), `architektura-platnosci.md` P 8.2 i U 5.2, `architektura-design.md` 5.2, `architektura-witryna.md` 18, `architektura-platforma.md` E 16 i W 6.2, (migracja z Nexusa 1.0 – poza planem 2.0) 5.2 (W1–W14), plany aplikacji Free (O-01–O-22), `architektura-nexus.md` rozdz. 19.
 
 ---
 
