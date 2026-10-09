@@ -18,6 +18,7 @@ Właściciel (decyzje, kolejność prac), konta `admin` i `agent` przy realizacj
 | `plan-wykonawczy-<składnik>.md` | plan wykonawczy pojedynczego składnika: kroki `<składnik>.<nn>`, zależności, kryteria, nakład | orkiestracja wf_617bf945-6aa, sesja `admin` a7cb2acc | tak |
 | `glossary-names.md` | wiążący słownik nazw w kodzie „polska → angielska” (rozstrzygnięcie 26) | orkiestracja Nexus 2.0 | tak |
 | `solutions/` | 15 rozwiązań przekrojowych `NN-rNN.md` (r01–r15) z krokami `rNN.<nn>` | orkiestracja wf_617bf945-6aa; `12-r12.md` i ujednolicenie pozostałych: sesja `admin` a7cb2acc | tak |
+| `obszary/` | opisy obszarów bez elementu z kodem (szkielety dawnych `nexus-content`, `nexus-environments`, `nexus-marketing`, `nexus-models`, `nexus-operations`); opis w `obszary/README.md` | sesja `admin` 3c1783df | tak |
 
 ## Sprzątanie
 Opracowania cząstkowe orkiestracji (`robocze/`) usunięte 04.10.2026 za zgodą właściciela. Pozostałe pliki zostają jako dokumentacja projektu.
