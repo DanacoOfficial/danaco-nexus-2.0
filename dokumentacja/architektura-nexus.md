@@ -515,7 +515,7 @@ Zakres 8930–8999 i port 9180 są zajęte (dzisiejszy Nexus AI, Nexus One, diag
 | 17 | `agent` | 9370 / 9371 | `worker` — / 9373 |
 | 18–25 | `ai`, `memory`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents` | 9380 … 9450 / +1 | `memory-worker` — / 9393; `workspace` `events` — / 9403, `terminal` 9402 / 9404; `builder` `worker` — / 9413, `hosting` 9412 / 9414; `agents` `scheduler` — / 9453, `triggers` — / 9454 (zał. B) |
 
-Usługi wspólne poza blokiem: PostgreSQL 5436 (produkcja), 5434 (przedsionki), 5435 (testy CI); Qdrant 6335/6336 i 6345/6346 (wyłącznie `memory`, z kluczem); LanguageTool 8010; obserwowalność 13000–13008; Verdaccio 127.0.0.1:4873; indeks PEP 503 127.0.0.1:4874.
+Usługi wspólne poza blokiem: PostgreSQL 5436 (produkcja), 5434 (przedsionki), 5435 (testy CI); Qdrant 6355/6356 i 6345/6346 (wyłącznie `memory`, z kluczem); LanguageTool `127.0.0.1:13010`; obserwowalność 13000–13008; Verdaccio 127.0.0.1:4873; indeks PEP 503 127.0.0.1:4874.
 
 ### 8.4 Usługi wspólne
 
@@ -1481,7 +1481,7 @@ Symbole: `<id>` — identyfikator kodu, `<rola>` — rola procesu z rejestru sk�
 | Baza PostgreSQL 18 (klaster) | `nexus_<id>` (5436) | `nexus_<id>_test` (5434) | `nexus_<id>_przedsionek` (5434) |
 | Rola DML / rola DDL | `nexus_<id>_app` / `nexus_<id>_migrator` | `nexus_<id>_test_app` / `nexus_<id>_test_migrator` | `nexus_<id>_przedsionek_app` / `nexus_<id>_przedsionek_migrator` |
 | Valkey: użytkownik ACL, klucze, kanały | `nexus_<id>`; `<id>:*`; `&<id>.*`; strumień `nexus:events:<id>` | `nexus_<id>_test`; `test:<id>:*`; `&test.<id>.*` | `nexus_<id>_przedsionek`; `przedsionek:<id>:*`; `&przedsionek.<id>.*` |
-| Qdrant (wyłącznie `memory`) | 6335/6336, kolekcje `nexus_memory_*` | 6345/6346, `test_memory_*` | 6345/6346, `przedsionek_memory_*` |
+| Qdrant (wyłącznie `memory`) | 6355/6356, kolekcje `nexus_memory_*` | 6345/6346, `test_memory_*` | 6345/6346, `przedsionek_memory_*` |
 | Port HTTP (API, BFF, `/health/*`) | `9200 + 10·n` | `9207 + 10·n` | `9205 + 10·n` |
 | Port wewnętrzny (`/metrics`, `/api/<id>/v1/internal/*`, trasy usługowe) | `9201 + 10·n` | `9208 + 10·n` | `9206 + 10·n` |
 | Procesy dodatkowe | `9202 + 10·n`, `9203 + 10·n`, `9204 + 10·n` (zał. B) | pula 9460–9499 | pula 9460–9499 |
@@ -1628,7 +1628,7 @@ Wartości wynikają z konwencji zał. A.12 i bloku portów `9200 + 10·n` (rozst
 | 24 | `audio` | `audio` | `nexus-audio` | `nexus-audio` (1124) / `nexus-audio-test` (1224) / `nexus-audio-przedsionek` (1324) | `nexus_audio` / `nexus_audio_test` / `nexus_audio_przedsionek` | `nexus_audio`, `nexus_audio_test`, `nexus_audio_przedsionek` | 9440 / 9441 | — | 9445 / 9446 | 9447 / 9448 |
 | 25 | `agents` | `agents` | `nexus-agents` | `nexus-agents` (1125) / `nexus-agents-test` (1225) / `nexus-agents-przedsionek` (1325) | `nexus_agents` / `nexus_agents_test` / `nexus_agents_przedsionek` | `nexus_agents`, `nexus_agents_test`, `nexus_agents_przedsionek` | 9450 / 9451 | `scheduler` — / 9453; `triggers` — / 9454 | 9455 / 9456 | 9457 / 9458 |
 
-Procesy dodatkowe w przedsionkach dostają porty z puli 9460–9499 przydzielane w `nexus-platform/uslugi/skladniki.json` (krok `platforma.E24`). Port `+9` każdego bloku jest rezerwą; `+4` używają wyłącznie składniki z trzecim portem procesów dodatkowych (`mail` — webmail wewn. 9274, `workspace`, `builder`, `agents`). Usługi wspólne poza blokami: PostgreSQL 5436 (produkcja), 5434 (przedsionki), 5435 (testy CI); Qdrant 6335/6336 i 6345/6346; LanguageTool 8010; obserwowalność 13000–13008; Verdaccio 4873; indeks PEP 503 4874.
+Procesy dodatkowe w przedsionkach dostają porty z puli 9460–9499 przydzielane w `nexus-platform/uslugi/skladniki.json` (krok `platforma.E24`). Port `+9` każdego bloku jest rezerwą; `+4` używają wyłącznie składniki z trzecim portem procesów dodatkowych (`mail` — webmail wewn. 9274, `workspace`, `builder`, `agents`). Usługi wspólne poza blokami: PostgreSQL 5436 (produkcja), 5434 (przedsionki), 5435 (testy CI); Qdrant 6355/6356 i 6345/6346; LanguageTool `127.0.0.1:13010`; obserwowalność 13000–13008; Verdaccio 4873; indeks PEP 503 4874.
 
 ## Załącznik C. Macierz zależności składników od fundamentu
 
