@@ -26,5 +26,5 @@ if [[ -n "${NEXUS_GN_ARGS:-}" ]]; then
 fi
 gn gen "${out_dir}"
 # Wspólna lokalna pamięć akcji siso między drzewami i katalogami out/ (use_siso=true, bez zdalnego serwera).
-siso_cache="${NEXUS_SISO_CACHE:-/danaco/cache/siso}"
+siso_cache="${NEXUS_SISO_CACHE:-/danaco-nexus/danaco-cache/siso}"
 autoninja -C "${out_dir}" -j "${NEXUS_JOBS:-$(nproc)}" -local_cache_enable -cache_dir="${siso_cache}" "${targets[@]}"

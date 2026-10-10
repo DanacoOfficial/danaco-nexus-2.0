@@ -30,7 +30,7 @@ rsvg-convert -w 600 -h 600 "${brand}/logo/symbol.svg" -o "${theme}/win/tiles/Log
 rsvg-convert -w 176 -h 176 "${brand}/logo/symbol.svg" -o "${theme}/win/tiles/SmallLogo.png"
 # Strona nowej karty (ADR-0047): sygnet i Figtree znaku słownego w WOFF2 (format obsługiwany przez źródła WebUI).
 newtab="${repo_dir}/nexus/browser/resources/newtab"
-fonttools="${NEXUS_FONTTOOLS_PYTHON:-/danaco/cache/konta/admin/venv-fonttools/bin/python}"
+fonttools="${NEXUS_FONTTOOLS_PYTHON:-/danaco-nexus/danaco-cache/konta/admin/venv-fonttools/bin/python}"
 cp -- "${brand}/logo/symbol.svg" "${newtab}/nexus_symbol.svg"
 cp -- "${brand}/logo/symbol.svg" "${repo_dir}/nexus/browser/resources/assistant/nexus_symbol.svg"
 # Skrót wbudowany „Nexus” (ADR-0047): znak macierzysty Danaco Nexus (kopia wzorca w @nexus/brand).
