@@ -20,15 +20,15 @@ from ..errors import BladInstalacji
 from .registry_layout import PROJECT_ROOT
 
 REPOSITORY = Path(__file__).resolve().parents[4] / "wydania"
-TOOL_DIRECTORY = PROJECT_ROOT / "materialy" / "potok" / "tool"
+TOOL_DIRECTORY = PROJECT_ROOT / "environments" / "pipeline" / "tool"
 VENV_DIRECTORY = TOOL_DIRECTORY / "venv"
 LAUNCHER = Path("/usr/local/bin/nexus-releases")
 SEAL_OVERLAY = Path("/usr/local/sbin/danaco-nexus-releases-seal")
 SEAL_SOURCE = Path(__file__).with_name("seal.py")
 SEAL_SHEBANG = "#!/usr/bin/python3 -I\n"
-PUBLIC_KEY_SOURCE = Path("/etc/danaco/nexus-2/pipeline/release-signing.pub")
+PUBLIC_KEY_SOURCE = Path("/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0/pipeline/release-signing.pub")
 PUBLIC_KEY_TARGET = (
-    PROJECT_ROOT / "materialy" / "potok" / "wydania" / "keys" / "release-signing.pub"
+    PROJECT_ROOT / "environments" / "pipeline" / "wydania" / "keys" / "release-signing.pub"
 )
 PYTHON_VERSION = "3.12"
 

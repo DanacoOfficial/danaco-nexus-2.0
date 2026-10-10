@@ -427,7 +427,7 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 | `backend/nexus/api/modules/cloud.py` | `PREVIEW_SIZES`, `MAX_CHUNK_BYTES` (odniesienie rozmiarów podglądów i kawałków) |
 | `backend/nexus/cloud_service.py` | `preview`, chunking v2 |
 | `backend/nexus/tools/imaging.py` | funkcje OpenCV (analiza i korekcja), brak generowania miniatur |
-| Nexus One linia 2: `chmura/apps/api/src/shares/shares.service.ts`, `/danaco-projects/danaco-nexus-2.0/nexus-one/kod/docs/adr/0024-cloud-storage-encryption-and-scanning.md` | wzorzec linków: token jako SHA-256, Argon2id, wygaśnięcie |
+| Nexus One linia 2: `chmura/apps/api/src/shares/shares.service.ts`, `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/nexus-one/docs/adr/0024-cloud-storage-encryption-and-scanning.md` | wzorzec linków: token jako SHA-256, Argon2id, wygaśnięcie |
 | produkcja 1.0: `dane/nextcloud/nextcloud/{version.php,apps}` | Nextcloud 34.0.4; aplikacja `photos` obecna, `memories`, `recognize` nieobecne |
 | `vipsthumbnail --vips-version`, `/usr/lib/x86_64-linux-gnu/libheif.so.1.21.2` | libvips 8.18.0 z obsługą HEIC |
 | audyt 06 z 03.10.2026 (`AUDYT.md`, `PLAN-NAPRAWY.md`; materiał usunięty z serwera) | miniatury usuniętych plików (§2.1) |

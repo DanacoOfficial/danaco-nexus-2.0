@@ -184,7 +184,7 @@ def test_interrupted_before_rename_keeps_old_version(
     real_replace = os.replace
 
     def fail_on_link(source: str | Path, target: str | Path) -> None:
-        if Path(target).name == "aplikacja":
+        if Path(target).name == "app":
             raise KeyboardInterrupt
         real_replace(source, target)
 

@@ -1,10 +1,10 @@
 """Środowiska składników (production, test, staging) i ścieżki wydań oraz środowisk.
 
-Układ jak w Nexus 1.0 (rozstrzygnięcia 28 i 29): wydaje się całą aplikację, czyli element
-`<projekt>/nexus-<aplikacja>`: wersje w `wersje/<wersja>`, środowisko w `przedsionek/` albo
-`produkcja/` (dowiązanie `aplikacja`, `konfiguracja/`, `dane/`), punkty cofnięcia produkcji
-w `przywracanie/1…20` i `bazowy`. Składnik będący częścią aplikacji (pole `czesc` rejestru) działa
-z podkatalogu wydania i ma dane w `dane/<id składnika>`.
+Układ projektu (rozstrzygnięcia 28 i 29, przebudowa wnętrza 10.10.2026): wydaje się całą aplikację,
+czyli element `nexus-<aplikacja>`: wersje w `releases/nexus-<aplikacja>/<wersja>`, środowisko
+w `environments/{production,staging}/nexus-<aplikacja>/` (dowiązanie `app`, `config/`, `data/`),
+punkty cofnięcia produkcji w `releases/nexus-<aplikacja>/rollback/1…20` i `bazowy`. Składnik będący
+częścią aplikacji (pole `czesc` rejestru) działa z podkatalogu wydania i ma dane w `data/<id składnika>`.
 """
 
 from __future__ import annotations
@@ -17,14 +17,17 @@ from typing import Any
 
 from .errors import BladSzablonu
 
-PROJECT_ROOT = Path("/danaco-projects/danaco-nexus-2.0")
+PROJECT_ROOT = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0")
 ENVIRONMENTS_DIR_VARIABLE = "NEXUS_ENVIRONMENTS_DIR"
 RELEASES_DIR_VARIABLE = "NEXUS_RELEASES_DIR"
 LOCKS_DIR_VARIABLE = "NEXUS_LOCKS_DIR"
 PREVIOUS_LIMIT = 20
 BASE_LINK = "bazowy"
-#: katalog środowiska w elemencie
-STAGE_DIRECTORY = {"production": "produkcja", "staging": "przedsionek", "test": "test"}
+#: katalog etapu w `environments/`
+STAGE_DIRECTORY = {"production": "production", "staging": "staging", "test": "test"}
+ENVIRONMENTS_SUBDIRECTORY = "environments"
+RELEASES_SUBDIRECTORY = "releases"
+ROLLBACK_DIRECTORY = "rollback"
 
 
 class UnknownEnvironment(ValueError):
@@ -73,20 +76,22 @@ class ServicePaths:
             Path(values.get(ENVIRONMENTS_DIR_VARIABLE) or PROJECT_ROOT),
             Path(
                 values.get(RELEASES_DIR_VARIABLE)
-                or PROJECT_ROOT / "materialy" / "potok" / "wydania"
+                or PROJECT_ROOT / "environments" / "pipeline" / "wydania"
             ),
-            Path(values.get(LOCKS_DIR_VARIABLE) or PROJECT_ROOT / "materialy" / "potok" / "locks"),
+            Path(values.get(LOCKS_DIR_VARIABLE) or PROJECT_ROOT / "environments" / "pipeline" / "locks"),
         )
 
-    def element_dir(self, code_id: str) -> Path:
-        """Katalog aplikacji (elementu), do której należy składnik."""
-        return self.environments / application_of(code_id)
-
     def component_dir(self, env: Environment, code_id: str) -> Path:
-        return self.element_dir(code_id) / STAGE_DIRECTORY[env.name]
+        """Katalog środowiska aplikacji (elementu), do której należy składnik."""
+        return (
+            self.environments
+            / ENVIRONMENTS_SUBDIRECTORY
+            / STAGE_DIRECTORY[env.name]
+            / application_of(code_id)
+        )
 
     def app_link(self, env: Environment, code_id: str) -> Path:
-        return self.component_dir(env, code_id) / "aplikacja"
+        return self.component_dir(env, code_id) / "app"
 
     def app_dir(self, env: Environment, code_id: str) -> Path:
         """Katalog, z którego działa składnik: wydanie aplikacji albo jego podkatalog części."""
@@ -94,16 +99,16 @@ class ServicePaths:
         return self.app_link(env, code_id) / part if part else self.app_link(env, code_id)
 
     def data_dir(self, env: Environment, code_id: str) -> Path:
-        return self.component_dir(env, code_id) / "dane" / code_id
+        return self.component_dir(env, code_id) / "data" / code_id
 
     def previous_dir(self, env: Environment, code_id: str) -> Path | None:
-        """Punkty cofnięcia ma produkcja (`przywracanie/`); przedsionek przełącza się dowolnie."""
+        """Punkty cofnięcia ma produkcja (`rollback/`); przedsionek przełącza się dowolnie."""
         if env.name != "production":
             return None
-        return self.element_dir(code_id) / "przywracanie"
+        return self.release_versions(code_id) / ROLLBACK_DIRECTORY
 
     def release_versions(self, code_id: str) -> Path:
-        return self.element_dir(code_id) / "wersje"
+        return self.environments / RELEASES_SUBDIRECTORY / application_of(code_id)
 
     def release_files(self, code_id: str, version: str) -> Path:
         return self.release_versions(code_id) / version / "files"

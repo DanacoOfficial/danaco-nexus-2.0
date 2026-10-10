@@ -1,7 +1,7 @@
 # Rejestr wydań
 
 ## Cel
-Opis rejestru wydań aplikacji Nexus 2.0 (rozstrzygnięcie 29): katalog rejestru `/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania` (poza git), katalogi wersji i środowisk w elementach aplikacji, niezmienność wersji, kontrola integralności i sprzątanie. Kod: pakiet `nexus_releases` w `../../wydania/pipeline/` i polecenie `nexus-platform services` w `../apps/services/`.
+Opis rejestru wydań aplikacji Nexus 2.0 (rozstrzygnięcie 29): katalog rejestru `/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania` (poza git), katalogi wersji i środowisk w elementach aplikacji, niezmienność wersji, kontrola integralności i sprzątanie. Kod: pakiet `nexus_releases` w `../../wydania/pipeline/` i polecenie `nexus-platform services` w `../apps/services/`.
 
 ## Kto korzysta
 Potok wydań (przyjęcie, przedsionek, produkcja, cofnięcie), kontrola cykliczna, właściciel serwera.
@@ -12,12 +12,12 @@ Wydaje się całą aplikację, czyli element z jednym repozytorium wewnętrznym 
 ## Układ
 | Ścieżka | Zawartość |
 |---|---|
-| `materialy/potok/wydania/incoming/{work,ready}/` | skrzynka przyjęć przesyłek `nexus-<aplikacja>--<wersja>/` |
-| `materialy/potok/wydania/apps/<aplikacja>/versions/<wersja>/` | wersja przyjęta przez `nexus-releases accept`: `files/`, `MANIFEST.sha256`, `manifest.json` z podpisem `manifest.json.bundle`, `sbom.cdx.json`, `gate-report.json`, `SHA256SUMS` |
-| `materialy/potok/wydania/apps/<aplikacja>/channels/{staging,internal}` | kanały rejestru; `<kanał>-previous/1..5` to poprzednie wersje kanału |
-| `materialy/potok/wydania/ecosystem/<wersja>/components.lock.json` | podpisany zamek ekosystemu: wersje aplikacji (nie części) |
-| `materialy/potok/wydania/log/events.jsonl` | zdarzenia `platform.release.accepted` i `platform.release.rejected` |
-| `materialy/potok/wydania/keys/release-signing.pub` | klucz publiczny podpisu wydań |
+| `environments/pipeline/wydania/incoming/{work,ready}/` | skrzynka przyjęć przesyłek `nexus-<aplikacja>--<wersja>/` |
+| `environments/pipeline/wydania/apps/<aplikacja>/versions/<wersja>/` | wersja przyjęta przez `nexus-releases accept`: `files/`, `MANIFEST.sha256`, `manifest.json` z podpisem `manifest.json.bundle`, `sbom.cdx.json`, `gate-report.json`, `SHA256SUMS` |
+| `environments/pipeline/wydania/apps/<aplikacja>/channels/{staging,internal}` | kanały rejestru; `<kanał>-previous/1..5` to poprzednie wersje kanału |
+| `environments/pipeline/wydania/ecosystem/<wersja>/components.lock.json` | podpisany zamek ekosystemu: wersje aplikacji (nie części) |
+| `environments/pipeline/wydania/log/events.jsonl` | zdarzenia `platform.release.accepted` i `platform.release.rejected` |
+| `environments/pipeline/wydania/keys/release-signing.pub` | klucz publiczny podpisu wydań |
 | `<element>/wersje/<wersja>/files/` | wersja aplikacji, z której działają środowiska |
 | `<element>/przedsionek/aplikacja`, `<element>/produkcja/aplikacja` | dowiązanie względne `../wersje/<wersja>/files`; obok `konfiguracja/` i `dane/` (część aplikacji ma dane w `dane/<składnik>`) |
 | `<element>/przywracanie/1…20` | poprzednie wersje produkcji, od najnowszej; przedsionek nie ma punktów cofnięcia |
@@ -46,4 +46,4 @@ Polecenie niczego nie zapisuje, kończy się kodem 1 przy rozbieżności i wypis
 Brak `components.lock.json` w wersji ekosystemu wskazanej kanałem przerywa sprzątanie błędem integralności. Plan i usuwanie biegną pod blokadami kanałów, więc promocja nie przestawi kanału w trakcie. Usuwanie idzie przez kosz serwera (`NEXUS_TRASH_RM`), utwardzone wersje przez `sudo -n`.
 
 ## Sprzątanie
-Wersje usuwa wyłącznie `prune`; blokady kanałów zostają w `materialy/potok/locks`. Plik zmienia się razem z układem rejestru w kodzie.
+Wersje usuwa wyłącznie `prune`; blokady kanałów zostają w `environments/pipeline/locks`. Plik zmienia się razem z układem rejestru w kodzie.

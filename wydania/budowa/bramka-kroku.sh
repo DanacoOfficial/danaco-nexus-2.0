@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
-# Bramka gałęzi kroku: nexus-releases gate z narzędziem z repozytorium/wydania (main).
+# Bramka gałęzi kroku: nexus-releases gate z narzędziem z repositories/danaco-nexus-2.0/wydania (main).
 # Użycie: bramka-kroku.sh <katalog składnika w drzewie roboczym> <identyfikator kroku>
-# Każdy przebieg zapisuje się do materialy/budowa/dzienniki/<krok>/<czas UTC>/ (gate.txt, gate.json, wyjścia);
+# Każdy przebieg zapisuje się do build/workspace/dzienniki/<krok>/<czas UTC>/ (gate.txt, gate.json, wyjścia);
 # kopia ostatniego gate.txt i gate.json leży w dzienniki/<krok>/. Na ekran tylko czerwone kontrole.
 set -uo pipefail
 DRZEWO=$1
 KROK=$2
-B=/danaco-projects/danaco-nexus-2.0/materialy/budowa
+B=/danaco-nexus/danaco-projects/danaco-nexus-2.0/build/workspace
 KATALOG=$B/dzienniki/$KROK
 LOG=$KATALOG/$(date -u +%Y%m%d-%H%M%S)
 VENV=$TMPDIR/venv-$KROK
 mkdir -p "$LOG"
 cd "$DRZEWO" || exit 2
-# kod/ elementów nie ma zdalnego: bazą PR dla kontroli bramki jest lokalny main; ref istnieje tylko
+# repozytoria elementów (repositories/nexus-<element>) nie mają zdalnego: bazą PR dla kontroli bramki jest lokalny main; ref istnieje tylko
 # na czas bramki, bo nieaktualny origin/main zafałszowałby diff kolejnej bramki
 if ! git remote | grep -q .; then
   git update-ref refs/remotes/origin/main main
   trap 'git update-ref -d refs/remotes/origin/main' EXIT
 fi
 export UV_PROJECT_ENVIRONMENT=$VENV
-# media witryny są poza gitem (materialy/budowa/media); strona kopiuje je przy budowie
+# media witryny są poza gitem (build/workspace/media); strona kopiuje je przy budowie
 export NEXUS_MEDIA_DIR=${NEXUS_MEDIA_DIR:-$B/media/witryna}
 PRZYG=0
 {
@@ -32,7 +32,7 @@ export PATH=$VENV/bin:$DRZEWO/node_modules/.bin:$B/srodowiska-python/narzedzie-b
 nexus-releases gate --event pr --report "$LOG/gate.json" > "$LOG/gate-wyjscie.txt" 2>&1
 KOD=$?
 {
-  echo "Polecenie: nexus-releases gate --event pr (narzędzie: repozytorium/wydania $(git -C "$B/../../repozytorium" rev-parse --short origin/main))"
+  echo "Polecenie: nexus-releases gate --event pr (narzędzie: repositories/danaco-nexus-2.0/wydania $(git -C "$B/../../repositories/danaco-nexus-2.0" rev-parse --short origin/main))"
   echo "Data: $(date -u '+%Y-%m-%d %H:%M UTC')"
   echo "Commit: $(git rev-parse --short HEAD)"
   if [ "$KOD" -eq 0 ] && [ "$PRZYG" -eq 0 ]; then WYNIK=ZIELONA; else WYNIK=CZERWONA; fi

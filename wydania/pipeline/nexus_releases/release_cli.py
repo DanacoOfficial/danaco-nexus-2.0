@@ -13,11 +13,11 @@ from .errors import BladWydania
 from .events import ReleaseLog
 from .intake import IntakeSettings, accept_all, accept_one, default_checks, describe
 
-PROJECT_ROOT = Path("/danaco-projects/danaco-nexus-2.0")
-SECRETS_DIRECTORY = Path("/etc/danaco/nexus-2/pipeline")
-DEFAULT_RELEASES = PROJECT_ROOT / "materialy" / "potok" / "wydania"
-DEFAULT_LOCKS = PROJECT_ROOT / "materialy" / "potok" / "locks"
-DEFAULT_PUBLISHED = PROJECT_ROOT / "materialy" / "potok" / "rejestry" / "published.jsonl"
+PROJECT_ROOT = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0")
+SECRETS_DIRECTORY = Path("/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0/pipeline")
+DEFAULT_RELEASES = PROJECT_ROOT / "environments" / "pipeline" / "wydania"
+DEFAULT_LOCKS = PROJECT_ROOT / "environments" / "pipeline" / "locks"
+DEFAULT_PUBLISHED = PROJECT_ROOT / "environments" / "pipeline" / "rejestry" / "published.jsonl"
 SIGNING_KEY = SECRETS_DIRECTORY / "secrets" / "release-signing.key"
 SIGNING_PASSWORD = SECRETS_DIRECTORY / "secrets" / "release-signing.password"
 PUBLIC_KEY = DEFAULT_RELEASES / "keys" / "release-signing.pub"
@@ -43,7 +43,7 @@ def _artifact_parser() -> argparse.ArgumentParser:
         help="gate-report.json z `gate`; w aplikacji z częściami domyślnie <część>/gate-report.json",
     )
     parser.add_argument("--incoming", type=Path, help="skrzynka przyjęć (releases/incoming)")
-    parser.add_argument("--published", type=Path, help="materialy/potok/rejestry/published.jsonl")
+    parser.add_argument("--published", type=Path, help="environments/pipeline/rejestry/published.jsonl")
     return parser
 
 
@@ -75,7 +75,7 @@ def _accept_parser() -> argparse.ArgumentParser:
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--all", action="store_true", help="wszystkie przesyłki z incoming/ready")
     target.add_argument("directory", nargs="?", type=Path, help="jedna przesyłka")
-    parser.add_argument("--published", type=Path, help="materialy/potok/rejestry/published.jsonl")
+    parser.add_argument("--published", type=Path, help="environments/pipeline/rejestry/published.jsonl")
     return parser
 
 

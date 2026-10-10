@@ -23,7 +23,7 @@ def git(directory: Path, *arguments: str) -> None:
         cwd=directory,
         check=True,
         capture_output=True,
-        env={"PATH": "/usr/bin:/bin:/danaco/programy/bin", "HOME": str(directory), **IDENTITY},
+        env={"PATH": "/usr/bin:/bin:/danaco-nexus/danaco-programs/bin", "HOME": str(directory), **IDENTITY},
     )
 
 

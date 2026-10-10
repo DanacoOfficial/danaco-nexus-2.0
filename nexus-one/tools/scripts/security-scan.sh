@@ -33,7 +33,7 @@ done < <(find "${root}" -name pnpm-lock.yaml -not -path '*/node_modules/*' -not 
 
 step "govulncheck apps/update-server"
 # Wspólna pamięć modułów Go jest tylko do odczytu dla kont; govulncheck pobiera się do pamięci konta.
-(cd "${root}" && GOMODCACHE="/danaco/cache/konta/$(id -un)/go/pkg/mod" go run golang.org/x/vuln/cmd/govulncheck@latest ./apps/update-server/...) \
+(cd "${root}" && GOMODCACHE="/danaco-nexus/danaco-cache/konta/$(id -un)/go/pkg/mod" go run golang.org/x/vuln/cmd/govulncheck@latest ./apps/update-server/...) \
   > "${out}/govulncheck.log" 2>&1 || fail "govulncheck: podatności w apps/update-server"
 
 for component in "${components[@]}"; do

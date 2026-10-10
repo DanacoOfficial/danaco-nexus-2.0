@@ -14,7 +14,7 @@ w `docs/history/BLOCKERS.md`, architektura i plan w `repozytorium/dokumentacja/a
 ## Środowisko
 
 ```bash
-export PATH=/danaco-projects/danaco-nexus-2.0/materialy/chromium/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
+export PATH=/danaco-nexus/danaco-projects/danaco-nexus-2.0/build/chromium/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
 . /etc/profile.d/51-danaco-cache.sh
 export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock TESTCONTAINERS_RYUK_DISABLED=true
 ```

@@ -9,7 +9,7 @@
       "rozmiar": 39989361,
       "format": "tar.gz",
       "pomin_poziomy": 1,
-      "katalog": "/danaco/uslugi/valkey/9.1.2",
+      "katalog": "/danaco-nexus/danaco-services/valkey/9.1.2",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -20,7 +20,7 @@
       "rozmiar": 245790982,
       "format": "tar.bz2",
       "pomin_poziomy": 1,
-      "katalog": "/danaco/uslugi/nextcloud/34.0.4",
+      "katalog": "/danaco-nexus/danaco-services/nextcloud/34.0.4",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -31,7 +31,7 @@
       "rozmiar": 32172790,
       "format": "tar.gz",
       "pomin_poziomy": 0,
-      "katalog": "/danaco/uslugi/qdrant/v1.19.1",
+      "katalog": "/danaco-nexus/danaco-services/qdrant/v1.19.1",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -42,7 +42,7 @@
       "rozmiar": 174588224,
       "format": "plik",
       "pomin_poziomy": 0,
-      "katalog": "/danaco/uslugi/frankenphp/v1.12.7",
+      "katalog": "/danaco-nexus/danaco-services/frankenphp/v1.12.7",
       "nazwa_pliku": "frankenphp",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
@@ -54,7 +54,7 @@
       "rozmiar": 42044201,
       "format": "tar.gz",
       "pomin_poziomy": 0,
-      "katalog": "/danaco/uslugi/stalwart/v0.16.24",
+      "katalog": "/danaco-nexus/danaco-mail/server/app/v0.16.24",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -65,7 +65,7 @@
       "rozmiar": 17238873,
       "format": "tar.gz",
       "pomin_poziomy": 0,
-      "katalog": "/danaco/uslugi/caddy/v2.11.4",
+      "katalog": "/danaco-nexus/danaco-services/caddy/v2.11.4",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -76,7 +76,7 @@
       "rozmiar": 457508545,
       "format": "tar.gz",
       "pomin_poziomy": 1,
-      "katalog": "/danaco/uslugi/grafana/13.2.2",
+      "katalog": "/danaco-nexus/danaco-services/grafana/13.2.2",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -87,7 +87,7 @@
       "rozmiar": 111651578,
       "format": "tar.gz",
       "pomin_poziomy": 1,
-      "katalog": "/danaco/uslugi/prometheus/v3.15.0",
+      "katalog": "/danaco-nexus/danaco-services/prometheus/v3.15.0",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -98,7 +98,7 @@
       "rozmiar": 39222281,
       "format": "tar.gz",
       "pomin_poziomy": 1,
-      "katalog": "/danaco/uslugi/alertmanager/v0.34.1",
+      "katalog": "/danaco-nexus/danaco-services/alertmanager/v0.34.1",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -109,7 +109,7 @@
       "rozmiar": 16148437,
       "format": "tar.gz",
       "pomin_poziomy": 1,
-      "katalog": "/danaco/uslugi/blackbox-exporter/v0.28.0",
+      "katalog": "/danaco-nexus/danaco-services/blackbox-exporter/v0.28.0",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -120,7 +120,7 @@
       "rozmiar": 46214710,
       "format": "zip",
       "pomin_poziomy": 0,
-      "katalog": "/danaco/uslugi/loki/v3.7.8",
+      "katalog": "/danaco-nexus/danaco-services/loki/v3.7.8",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -131,7 +131,7 @@
       "rozmiar": 167053453,
       "format": "zip",
       "pomin_poziomy": 0,
-      "katalog": "/danaco/uslugi/alloy/v1.20.1",
+      "katalog": "/danaco-nexus/danaco-services/alloy/v1.20.1",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -142,7 +142,7 @@
       "rozmiar": 72855328,
       "format": "tar.gz",
       "pomin_poziomy": 0,
-      "katalog": "/danaco/uslugi/tempo/v3.1.0",
+      "katalog": "/danaco-nexus/danaco-services/tempo/v3.1.0",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -153,7 +153,7 @@
       "rozmiar": 33720236,
       "format": "tar.xz",
       "pomin_poziomy": 1,
-      "katalog": "/danaco/uslugi/node/v26.8.2",
+      "katalog": "/danaco-nexus/danaco-services/node/v26.8.2",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     },
     {
@@ -164,7 +164,7 @@
       "rozmiar": 251998221,
       "format": "zip",
       "pomin_poziomy": 1,
-      "katalog": "/danaco/uslugi/languagetool/6.6",
+      "katalog": "/danaco-nexus/danaco-services/languagetool/6.6",
       "zrodlo_sumy": "wydawca nie publikuje sumy; obliczona przy przypięciu"
     },
     {
@@ -175,7 +175,7 @@
       "rozmiar": 207473347,
       "format": "tar.gz",
       "pomin_poziomy": 1,
-      "katalog": "/danaco/uslugi/jdk/21.0.12.1+1",
+      "katalog": "/danaco-nexus/danaco-services/jdk/21.0.12.1+1",
       "zrodlo_sumy": "suma wydawcy zgodna z obliczoną"
     }
   ]

@@ -94,7 +94,7 @@ Nexus Studio to usługa Premium do pracy graficznej: projekty, generowanie obraz
 
 ### 1.5 Stan wyjściowy i źródła ustaleń
 
-Źródła odczytane (tylko odczyt, `main` `1166b63a`): `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/ZLECENIE.md`, `architektura-nexus.md`; kod Nexusa AI 1.0 (`zrodla-z-nexus-1-0.md`): `backend/nexus/tworczy/obrazy.py` (170 w.), `tworczy/zadania.py` (191 w.), `tools/images.py` (550 w.), `tools/imaging.py` (311 w.), `tools/obrazy.py` (225 w.), `tools/ikony.py` (260 w.), `tools/zasoby.py` (238 w.), `tools/__init__.py`, `tools/programy.py` (w. 55–214), `tools/files.py` (import `analyze_image`), `api/modules/obrazy.py` (151 w.), `pochodzenie.py` (165 w.), `platnosci/kredyty.py` (`KOSZT_NARZEDZI`), `agent/prompt.py` (w. 95–167), `config.py` (`tworczy_rembg_*`, `realesrgan_dir`), `file_service.py` (`store_outputs`), `biblioteki_serwera.py`; `frontend/src/modules/obrazy/index.tsx` (365 w.), `obrazy/MaskCanvas.tsx` (99 w.), `studio/index.tsx` (318 w.), `studio/Montaz.tsx` (312 w.), `modules/_tworczy/*`; testy `backend/tests/test_obrazy_gumka.py`, `test_tworczy.py`, `test_zasoby_biblioteki.py`, `test_pochodzenie.py`
+Źródła odczytane (tylko odczyt, `main` `1166b63a`): `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/ZLECENIE.md`, `architektura-nexus.md`; kod Nexusa AI 1.0 (`zrodla-z-nexus-1-0.md`): `backend/nexus/tworczy/obrazy.py` (170 w.), `tworczy/zadania.py` (191 w.), `tools/images.py` (550 w.), `tools/imaging.py` (311 w.), `tools/obrazy.py` (225 w.), `tools/ikony.py` (260 w.), `tools/zasoby.py` (238 w.), `tools/__init__.py`, `tools/programy.py` (w. 55–214), `tools/files.py` (import `analyze_image`), `api/modules/obrazy.py` (151 w.), `pochodzenie.py` (165 w.), `platnosci/kredyty.py` (`KOSZT_NARZEDZI`), `agent/prompt.py` (w. 95–167), `config.py` (`tworczy_rembg_*`, `realesrgan_dir`), `file_service.py` (`store_outputs`), `biblioteki_serwera.py`; `frontend/src/modules/obrazy/index.tsx` (365 w.), `obrazy/MaskCanvas.tsx` (99 w.), `studio/index.tsx` (318 w.), `studio/Montaz.tsx` (312 w.), `modules/_tworczy/*`; testy `backend/tests/test_obrazy_gumka.py`, `test_tworczy.py`, `test_zasoby_biblioteki.py`, `test_pochodzenie.py`
 
 #### Fakty wyjściowe istotne dla projektu (z odczytu kodu)
 
@@ -272,7 +272,7 @@ Rozstrzygnięcie uwagi 1 weryfikatora: Studio **nie** rejestruje szablonów w `n
 | `params_schema` | JSON Schema | parametry od klienta (walidacja przed zleceniem) |
 | `steps[]` | lista | kroki wykonywane kolejno |
 | `steps[].id` | text | np. `cut`, `refine`, `compose`, `mark` |
-| `steps[].program` | text | nazwa programu z katalogu `/danaco/programy` (musi być w `allowlist/studio.yaml`) |
+| `steps[].program` | text | nazwa programu z katalogu `/danaco-nexus/danaco-programs` (musi być w `allowlist/studio.yaml`) |
 | `steps[].args[]` | lista | argumenty z podstawieniami `{input}`, `{prev.<id>.out}`, `{param.<nazwa>}`, `{out}`; podstawienia tylko wartościami po walidacji schematem (bez powłoki) |
 | `steps[].inputs` | `source` \| `prev:<id>` | pliki wejściowe kroku: wejście renderu albo wynik poprzedniego kroku |
 | `steps[].output_patterns[]` | lista | wzorce plików wynikowych (przekazywane do `architektura-agent-nexus.md`) |
@@ -334,7 +334,7 @@ Koperta według `architektura-nexus.md` rozdz. 10.4: `id` (UUID), `type`, `data_
 | Metoda | Ścieżka | Wołający (zakres `nexus.studio.internal`, lista `x-nexus-clients`) | Opis |
 |---|---|---|---|
 | GET | `/api/studio/v1/internal/resources/{resource_type}/{resource_id}/access?user_id=` | `nexus-workspace` (`architektura-workspace.md` rozdz. 6.1) | `resource_type` ∈ {`project`, `asset`}; 200 `{"title","owner_user_id"}`, gdy `user_id` jest właścicielem albo zasób ma `workspace_id`, a `GET /api/workspace/v1/internal/access` zwraca rolę; w każdym innym przypadku 404 (także dla usuniętych miękko) |
-| GET | `/api/studio/v1/internal/library/search?dzial=&rodzaj=&q=&license=` | `nexus-video-service`, `nexus-audio-service` (`architektura-video.md`, `architektura-audio.md`) | wyszukiwanie w katalogu biblioteki serwera, działy `grafika`, `media`, `ruch`; pozycja: `item_id`, `dzial`, `rodzaj`, `title`, `path` (względem `/danaco/programy/zasoby`), `license` (SPDX), `attribution_required`, `attribution`, `duration_ms` (media) |
+| GET | `/api/studio/v1/internal/library/search?dzial=&rodzaj=&q=&license=` | `nexus-video-service`, `nexus-audio-service` (`architektura-video.md`, `architektura-audio.md`) | wyszukiwanie w katalogu biblioteki serwera, działy `grafika`, `media`, `ruch`; pozycja: `item_id`, `dzial`, `rodzaj`, `title`, `path` (względem `/danaco-nexus/danaco-programs/zasoby`), `license` (SPDX), `attribution_required`, `attribution`, `duration_ms` (media) |
 | GET | `/api/studio/v1/internal/library/items/{item_id}` | jw. | jedna pozycja z licencją i podpisem autora — sprawdzenie przy planowaniu renderu `video`/`audio`; nieznana pozycja → 404 |
 | GET, HEAD | `/health/live` (port HTTP, poza prefiksem API) | sonda blackbox, `doctor --ekosystem` | proces żyje, bez sprawdzania zależności, < 50 ms; z zewnątrz Caddy odpowiada `404` |
 | GET, HEAD | `/health/ready` (port HTTP) | jw. | wynik lekkich kontroli zależności z pamięci podręcznej ≤ 30 s: baza, Valkey, API Cloud, API `nexus-agent`; 200 albo 503 z listą nazw nieudanych kontroli, bez szczegółów |

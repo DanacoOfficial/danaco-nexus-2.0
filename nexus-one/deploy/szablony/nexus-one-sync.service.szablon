@@ -1,8 +1,8 @@
 [Unit]
 Description=Nexus One — serwer Sync (@ETAP@, 127.0.0.1:@PORT@)
-Documentation=file:///danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/architektura-one.md
+Documentation=file:///danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/architektura-one.md
 After=network.target
-RequiresMountsFor=/danaco /danaco-projects
+RequiresMountsFor=/danaco-nexus /danaco-nexus/danaco-projects
 
 [Service]
 Type=simple
@@ -10,7 +10,7 @@ User=@KONTO@
 Group=@KONTO@
 UMask=0077
 # Kod z niezmiennego wydania (deploy/wydanie.sh), nie z repozytorium.
-WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-one/wersje/sync/@ETAP@
+WorkingDirectory=/danaco-nexus/danaco-projects/danaco-nexus-2.0/releases/nexus-one/sync/@ETAP@
 EnvironmentFile=@ENV_BAZY@
 EnvironmentFile=@ENV_KLUCZY@
 Environment=NODE_ENV=production
@@ -23,7 +23,7 @@ Environment=NEXUS_USERINFO_URL=@USERINFO@
 Environment=NEXUS_REVOKE_URL=@REVOKE@
 Environment=NEXUS_ONE_SYNC_SECRET_FILE=@SEKRET@
 Environment=LOG_LEVEL=info
-ExecStart=/danaco/programy/kod/node/bin/node dist/main.js
+ExecStart=/danaco-nexus/danaco-programs/kod/node/bin/node dist/main.js
 Restart=always
 RestartSec=5
 NoNewPrivileges=true

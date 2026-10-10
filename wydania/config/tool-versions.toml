@@ -3,12 +3,12 @@ schema = 1
 [python]
 version = "3.12.14"
 requires_python = "==3.12.*"
-program = "/danaco/programy/kod/python/uv/wersje"
+program = "/danaco-nexus/danaco-programs/kod/python/uv/wersje"
 
 [node]
 version = "26.8.2"
 engines = ">=26 <27"
-program = "/danaco/programy/bin/node"
+program = "/danaco-nexus/danaco-programs/bin/node"
 
 [tools]
 uv = "0.12.13"

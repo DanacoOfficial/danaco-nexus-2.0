@@ -28,7 +28,7 @@ def test_server_listens_only_on_loopback_and_serves_registry_directory() -> None
     (start,) = [w for w in _lines() if w.startswith("ExecStart=")]
     assert start == (
         "ExecStart=/usr/bin/python3 -m http.server 4874 --bind 127.0.0.1 "
-        "--directory /danaco-projects/danaco-nexus-2.0/materialy/potok/rejestry/python"
+        "--directory /danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/rejestry/python"
     )
 
 
@@ -42,7 +42,7 @@ def test_unit_runs_as_pipeline_account_without_write_access() -> None:
 
 def test_unit_does_not_touch_nexus_1_0() -> None:
     text = "\n".join(_lines())
-    assert "/danaco-projects/danaco-nexus-1.0" not in text
+    assert "/danaco-nexus/danaco-projects/danaco-nexus-1.0" not in text
     assert "caddy" not in text.lower()
 
 

@@ -17,7 +17,7 @@ Data pomiaru: 29.09.2026. Host: `danaco-nexus`.
 | python3 | 3.13.15 | |
 | node | 26.8.2 | |
 | pnpm | 12.4.2 | |
-| go | dostępny (`/danaco/programy/kod/go`) | |
+| go | dostępny (`/danaco-nexus/danaco-programs/kod/go`) | |
 | ninja | 1.13.2 | Chromium używa własnego `ninja`/`siso` z depot_tools |
 | clang | systemowy | Chromium używa własnego clang pobieranego przez `gclient runhooks` |
 | docker | brak | zastąpiony bezrootowym podmanem (ADR-0012) |
@@ -25,7 +25,7 @@ Data pomiaru: 29.09.2026. Host: `danaco-nexus`.
 | trivy | 0.74.0 | skan kontenerów |
 | gitleaks | 8.30.1 | skan sekretów |
 | osv-scanner | 2.6.0 | SCA |
-| semgrep, codeql, zap, axe | dostępne w `/danaco/programy/bin` | F10 |
+| semgrep, codeql, zap, axe | dostępne w `/danaco-nexus/danaco-programs/bin` | F10 |
 | psql, valkey-server | dostępne | lokalne bazy poza kontenerami |
 | ollama | brak | instalacja w F7 |
 | Microsoft Edge | brak | porównanie wydajności w F11 |

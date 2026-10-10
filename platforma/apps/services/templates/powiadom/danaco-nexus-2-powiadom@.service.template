@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus 2.0 — powiadomienie e-mail o awarii %i
-Documentation=file://@MOUNT_ROOT@/repozytorium/platforma/apps/services/templates/powiadom/README.md
+Documentation=file://@MOUNT_ROOT@/repositories/danaco-nexus-2.0/platforma/apps/services/templates/powiadom/README.md
 
 [Service]
 Type=oneshot

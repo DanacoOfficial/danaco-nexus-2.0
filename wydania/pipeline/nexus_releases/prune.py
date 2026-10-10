@@ -17,7 +17,7 @@ from .symlinks import nazwa_wersji
 from .versions import lista_wersji, wskazania_kanalow
 
 ZMIENNA_POLECENIA_USUWANIA = "NEXUS_TRASH_RM"
-POLECENIE_USUWANIA_DOMYSLNE = "/danaco/programy/bin/rm"
+POLECENIE_USUWANIA_DOMYSLNE = "/danaco-nexus/danaco-programs/bin/rm"
 NAJNOWSZYCH_DOMYSLNIE = 20
 
 

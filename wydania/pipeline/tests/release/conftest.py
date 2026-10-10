@@ -157,7 +157,7 @@ def key_pair(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Path
 def environment(tmp_path: Path, key_pair: tuple[Path, Path, Path]) -> Iterator[Environment]:
     key, public, password = key_pair
     root = tmp_path / "work"
-    repository = root / "nexus-chat" / "kod"
+    repository = root / "repositories" / "nexus-chat"
     repository.mkdir(parents=True)
     (repository / "nexus-release.toml").write_text(RELEASE_TOML, encoding="utf-8")
     (repository / "app.py").write_text("print('chat')\n", encoding="utf-8")

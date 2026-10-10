@@ -8,8 +8,8 @@ DEFAULT_HTTP_PORT = 9440
 HTTP_PORT_VARIABLE = "NEXUS_AUDIO_HTTP_PORT"
 HOST = "127.0.0.1"
 
-DEFAULT_STT_MODEL_DIR = Path("/danaco/programy/modele/whisper-large-v3-turbo")
-DEFAULT_TTS_DIR = Path("/danaco/programy/modele/piper")
+DEFAULT_STT_MODEL_DIR = Path("/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo")
+DEFAULT_TTS_DIR = Path("/danaco-nexus/danaco-programs/modele/piper")
 DEFAULT_THREADS = 16
 TRUE_VALUES = frozenset({"1", "true", "yes", "on"})
 FALSE_VALUES = frozenset({"0", "false", "no", "off"})

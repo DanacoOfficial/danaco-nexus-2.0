@@ -3,7 +3,7 @@
 Nexus AI: czat, agent, pamięć, przestrzeń robocza, budowa stron, grafika, wideo i dźwięk (moduły niżej). Składnik ekosystemu Nexus 2.0, repozytorium wewnętrzne `kod/` elementu `nexus-ai` (kopia w `repozytorium/nexus-ai`).
 
 ## Cel
-Kod składnika według architektury `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/architektura-ai.md` i kroków planu `/danaco-projects/danaco-nexus-2.0/repozytorium/dokumentacja/plan-wykonawczy-ai.md`.
+Kod składnika według architektury `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/architektura-ai.md` i kroków planu `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/plan-wykonawczy-ai.md`.
 
 ## Układ
 Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `contracts/`, `migrations/`, `extensions/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`. Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).

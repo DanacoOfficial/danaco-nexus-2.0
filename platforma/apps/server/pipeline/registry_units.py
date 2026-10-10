@@ -16,7 +16,7 @@ ENABLED_UNITS = (
     "danaco-nexus-2-releases-intake.timer",
     "danaco-nexus-2-releases-intake-cleanup.timer",
 )
-RELEASES_DIR = PROJECT_ROOT / "materialy" / "potok" / "wydania"
+RELEASES_DIR = PROJECT_ROOT / "environments" / "pipeline" / "wydania"
 INBOX = RELEASES_DIR / "incoming"
 INTAKE_COMMAND = "/usr/local/bin/nexus-releases"
 WORK_MAX_AGE_MIN = 360
@@ -88,14 +88,14 @@ def render_cleanup_service() -> str:
     return f"""\
 [Unit]
 Description=Sprzątanie przesyłek porzuconych w katalogu work skrzynki rejestru wydań Nexusa
-RequiresMountsFor={RELEASES_DIR} /danaco
+RequiresMountsFor={RELEASES_DIR} /danaco-nexus
 OnFailure=danaco-nexus-2-powiadom@%n.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/find {work} -mindepth 1 -maxdepth 1 -mmin +{WORK_MAX_AGE_MIN} -exec /danaco/programy/bin/rm -rf -- {{}} +
+ExecStart=/usr/bin/find {work} -mindepth 1 -maxdepth 1 -mmin +{WORK_MAX_AGE_MIN} -exec /danaco-nexus/danaco-programs/bin/rm -rf -- {{}} +
 ProtectSystem=strict
-ReadWritePaths={work} /danaco/kosz
+ReadWritePaths={work} /danaco-nexus/danaco-trash
 ProtectHome=yes
 PrivateTmp=yes
 NoNewPrivileges=yes

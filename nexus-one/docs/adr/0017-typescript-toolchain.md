@@ -18,5 +18,5 @@ TypeScript `>=4.8.4 <6.1.0`. ESLint z regułami typowanymi jest wymagany (standa
 | Vitest | 5 | testy i pokrycie v8 z progami 95% |
 | Prettier / ESLint | 3.9 / 10 | formatowanie i lint (`typescript-eslint` strict) |
 
-Na hoście deweloperskim magazyn pnpm konta: `PNPM_CONFIG_STORE_DIR=/danaco/cache/konta/admin/pnpm-store`
-(wspólny magazyn `/danaco/programy/zasoby/pnpm/store` jest tylko do odczytu dla konta).
+Na hoście deweloperskim magazyn pnpm konta: `PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-cache/konta/admin/pnpm-store`
+(wspólny magazyn `/danaco-nexus/danaco-programs/zasoby/pnpm/store` jest tylko do odczytu dla konta).

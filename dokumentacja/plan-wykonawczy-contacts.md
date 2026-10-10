@@ -48,7 +48,7 @@ Calendar z notatkami (80) i Contacts (47) razem: 127 osobodni.
 
 | Dane | Źródło | Cel | Kolejność i warunki |
 |---|---|---|---|
-| Kontakty skrzynek `@nexus.mail.pl` | produkcyjny Stalwart `nexus-ai/deploy/poczta` (RocksDB `/danaco/poczta/dane/`) | Stalwart z planem Nexus Mail | przenoszone razem z kontem pocztowym przez `mail` (bez osobnego kroku Contacts); po przeniesieniu `worker --rebuild` dla przeniesionych kont |
+| Kontakty skrzynek `@nexus.mail.pl` | produkcyjny Stalwart `nexus-ai/deploy/poczta` (RocksDB `/danaco-nexus/danaco-mail/server/dane/`) | Stalwart z planem Nexus Mail | przenoszone razem z kontem pocztowym przez `mail` (bez osobnego kroku Contacts); po przeniesieniu `worker --rebuild` dla przeniesionych kont |
 | Kontakty Nexus AI | brak modułu kontaktów | — | brak migracji |
 | Karty CardDAV w Nextcloud (inwentarz migracja z Nexusa 1.0 – poza planem 2.0: `oc_cards` 2, konto techniczne) | Nextcloud `/remote.php/dav/addressbooks/` | Stalwart, książka domyślna konta wskazanego przez właściciela (sprawa W7 migracja z Nexusa 1.0 – poza planem 2.0) | w oknie O2 (`migracja.19`) skryptem `kalendarze-kontakty` (`migracja.09`) wywołującym `nexus-contacts-migrate contacts-from-nextcloud` (`contacts.12`); zapis CardDAV Nextclouda zablokowany od startu O2, odczyt 30 dni, wyłączenie po `migracja.22` — ta sama kolejność co kalendarze (`plan-wykonawczy-calendar.md` rozdz. 3) |
 | Kontakty Nexus One (Chromium Sync) | Sync przechowuje autouzupełnianie formularzy, nie kontakty | — | brak migracji; ewentualny import adresów z autouzupełniania — poza zakresem v1 |

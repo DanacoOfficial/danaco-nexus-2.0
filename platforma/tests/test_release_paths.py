@@ -15,8 +15,8 @@ def test_secret_paths_come_from_the_secrets_manifest() -> None:
     assert release_cli.SIGNING_PASSWORD == root / place.katalog / "release-signing.password"
     assert release_cli.PUBLIC_KEY.relative_to(registry_layout.PROJECT_ROOT) == (
         registry_layout.PROJECT_ROOT
-        / "materialy"
-        / "potok"
+        / "environments"
+        / "pipeline"
         / "wydania"
         / "keys"
         / secrets_manifest.KLUCZ_PUBLICZNY_PODPISU.split("/")[1]
@@ -26,7 +26,7 @@ def test_secret_paths_come_from_the_secrets_manifest() -> None:
 def test_directories_match_the_registry_layout() -> None:
     assert release_cli.DEFAULT_RELEASES == registry_units.RELEASES_DIR
     assert (
-        release_cli.DEFAULT_LOCKS == registry_layout.PROJECT_ROOT / "materialy" / "potok" / "locks"
+        release_cli.DEFAULT_LOCKS == registry_layout.PROJECT_ROOT / "environments" / "pipeline" / "locks"
     )
     assert seal.RELEASES == registry_units.RELEASES_DIR
     assert seal.PIPELINE_ACCOUNT == registry_layout.PIPELINE_ACCOUNT == sudoers.KONTO_POTOKU

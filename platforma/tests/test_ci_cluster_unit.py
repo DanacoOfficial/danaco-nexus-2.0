@@ -57,10 +57,14 @@ def test_paths_outside_programs_point_to_project_or_run() -> None:
         foreign = {
             s
             for s in paths
-            if not s.startswith(("/danaco-projects/", "/run/danaco-nexus-sockets/"))
+            if not s.startswith(("/danaco-nexus/danaco-projects/", "/run/danaco-nexus-sockets/"))
         }
-        assert all(s.startswith("/danaco/uslugi/postgresql") or s == "/danaco" for s in foreign)
-        assert "RequiresMountsFor=/danaco-projects /danaco\n" in text
+        assert all(
+            s.startswith("/danaco-nexus/danaco-services/postgresql")
+            or s in ("/danaco-nexus", "/danaco-nexus/danaco-projects")
+            for s in foreign
+        )
+        assert "RequiresMountsFor=/danaco-nexus/danaco-projects /danaco-nexus\n" in text
 
 
 def test_cleanup_runs_cleanup_sql_as_cluster_account_after_cluster() -> None:

@@ -1,11 +1,11 @@
-"""Zestawienie stanu budowy Nexus 2.0 dla właściciela: materialy/budowa/dzienniki/stan-budowy.md."""
+"""Zestawienie stanu budowy Nexus 2.0 dla właściciela: build/workspace/dzienniki/stan-budowy.md."""
 
 import collections
 import glob
 import json
 from pathlib import Path
 
-B = Path("/danaco-projects/danaco-nexus-2.0/materialy/budowa")
+B = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0/build/workspace")
 NAZWY = {
     "oczekuje": "czeka na kolejkę",
     "w_toku": "w toku",

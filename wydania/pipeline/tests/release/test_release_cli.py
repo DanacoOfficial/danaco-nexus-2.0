@@ -54,6 +54,6 @@ def test_artifact_build_reports_missing_report_as_error(
 
 def test_default_paths_point_at_the_server_layout() -> None:
     assert release_cli.DEFAULT_RELEASES == Path(
-        "/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania"
+        "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania"
     )
     assert release_cli.PUBLIC_KEY.name == "release-signing.pub"

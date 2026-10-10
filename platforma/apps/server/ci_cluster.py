@@ -15,7 +15,7 @@ from .system_settings import KATALOG_GNIAZD, PODKATALOG_KLASTRA, WLASCICIEL_CI
 CI_PORT = 5435
 CI_ROLE = "nexus_ci"
 IDENT_MAP = "ci-runners"
-CLUSTER_HOME = Path("/danaco-projects/danaco-nexus-2.0/materialy/potok/postgres-ci")
+CLUSTER_HOME = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/postgres-ci")
 DATA_DIR = CLUSTER_HOME / "data"
 CONFIG_DIR = CLUSTER_HOME / "config"
 SOCKET_DIR = f"{KATALOG_GNIAZD}/{PODKATALOG_KLASTRA['ci']}"

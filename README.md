@@ -1,6 +1,6 @@
 # danaco-nexus-2.0 — repozytorium Nexus 2.0
 
-Jedyne repozytorium GitHub projektu Nexus 2.0 (decyzja właściciela 06.10.2026, rozstrzygnięcie 28 w `dokumentacja/architektura-nexus.md`). Na serwerze: `/danaco-projects/danaco-nexus-2.0/repozytorium`.
+Jedyne repozytorium GitHub projektu Nexus 2.0 (decyzja właściciela 06.10.2026, rozstrzygnięcie 28 w `dokumentacja/architektura-nexus.md`). Na serwerze: `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0`.
 
 | Katalog | Zawartość |
 |---|---|

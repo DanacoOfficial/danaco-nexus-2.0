@@ -11,7 +11,9 @@ from typing import Any
 from .errors import BladBlokady
 
 PLIK_BLOKADY = Path(__file__).resolve().parent / "programs.lock.json"
-KORZEN_PROGRAMOW = Path("/danaco/uslugi")
+KORZEN_PROGRAMOW = Path("/danaco-nexus/danaco-services")
+#: Programy instalowane poza KORZEN_PROGRAMOW/<nazwa>: Stalwart leży w katalogu programu poczty serwera.
+KATALOGI_WLASNE = {"stalwart": Path("/danaco-nexus/danaco-mail/server/app")}
 FORMATY = ("tar.gz", "tar.bz2", "tar.xz", "zip", "plik")
 SCHEMAT = 1
 _SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -55,15 +57,24 @@ def _wpis_programu(surowy: Any, korzen: Path) -> Program:
         raise BladBlokady(f"{miejsce}: rozmiar musi być dodatnią liczbą całkowitą")
     if not isinstance(poziomy, int) or isinstance(poziomy, bool) or not 0 <= poziomy <= 1:
         raise BladBlokady(f"{miejsce}: pomin_poziomy musi być 0 albo 1")
-    katalog = korzen / surowy["nazwa"] / surowy["wersja"]
-    if Path(surowy["katalog"]) != KORZEN_PROGRAMOW / surowy["nazwa"] / surowy["wersja"]:
-        raise BladBlokady(f"{miejsce}: katalog musi być /danaco/uslugi/<nazwa>/<wersja>")
+    katalog = katalog_programu(surowy["nazwa"], surowy["wersja"], korzen)
+    if Path(surowy["katalog"]) != katalog_programu(surowy["nazwa"], surowy["wersja"]):
+        raise BladBlokady(
+            f"{miejsce}: katalog musi być /danaco-nexus/danaco-services/<nazwa>/<wersja>"
+        )
     return Program(
         nazwa=surowy["nazwa"], wersja=surowy["wersja"], adres=surowy["adres"],
         sha256=surowy["sha256"], rozmiar=rozmiar, format=surowy["format"],
         pomin_poziomy=poziomy, katalog=katalog, zrodlo_sumy=surowy["zrodlo_sumy"],
         nazwa_pliku=surowy.get("nazwa_pliku"),
     )  # fmt: skip
+
+
+def katalog_programu(nazwa: str, wersja: str, korzen: Path = KORZEN_PROGRAMOW) -> Path:
+    """Katalog wersji programu; inny `korzen` (testy, inne układy) zawsze daje <korzen>/<nazwa>/<wersja>."""
+    if korzen == KORZEN_PROGRAMOW and nazwa in KATALOGI_WLASNE:
+        return KATALOGI_WLASNE[nazwa] / wersja
+    return korzen / nazwa / wersja
 
 
 def _sprawdz_pola_tekstowe(surowy: dict[str, Any], miejsce: str) -> None:
@@ -87,7 +98,7 @@ def _sprawdz_pola_tekstowe(surowy: dict[str, Any], miejsce: str) -> None:
 def wczytaj_blokade(
     sciezka: Path = PLIK_BLOKADY, korzen: Path = KORZEN_PROGRAMOW
 ) -> dict[str, Program]:
-    """Programy z pliku blokady wg nazwy; `korzen` zastępuje /danaco/uslugi (testy, inne układy)."""
+    """Programy z pliku blokady wg nazwy; `korzen` zastępuje /danaco-nexus/danaco-services (testy, inne układy)."""
     try:
         dane = json.loads(sciezka.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as blad:

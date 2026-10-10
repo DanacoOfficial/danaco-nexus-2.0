@@ -18,7 +18,7 @@ from services import configs
 from services.files import czytaj
 
 TEMPLATE = SZABLONY / "qdrant-ecosystem" / "config.yaml.template"
-FALLBACK_BINARY = Path("/danaco/uslugi/qdrant/qdrant")
+FALLBACK_BINARY = Path("/danaco-nexus/danaco-services/qdrant/qdrant")
 START_ATTEMPTS = 200
 START_RETRIES = 3
 LISTEN = "0A"

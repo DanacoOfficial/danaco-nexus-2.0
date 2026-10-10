@@ -37,8 +37,8 @@ Katalog repozytorium projektu (ADR-0052); nie zawiera kodu Chromium. Zawiera:
 ## Praca
 
 ```bash
-export PATH=/danaco-projects/danaco-nexus-2.0/materialy/chromium/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
-CHROMIUM_ROOT=/danaco-projects/danaco-nexus-2.0/materialy/chromium/chromium scripts/sync.sh # drzewo na przypiętym tagu
+export PATH=/danaco-nexus/danaco-projects/danaco-nexus-2.0/build/chromium/depot_tools:$PATH DEPOT_TOOLS_METRICS=0
+CHROMIUM_ROOT=/danaco-nexus/danaco-projects/danaco-nexus-2.0/build/chromium/chromium scripts/sync.sh # drzewo na przypiętym tagu
 scripts/apply-patches.sh                                        # nexus/ + overrides/ + patches/series
 NEXUS_JOBS=24 scripts/build.sh linux_x64_dev chrome             # warianty: nexus/build/args/*.gn
 ```

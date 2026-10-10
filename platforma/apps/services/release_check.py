@@ -19,7 +19,7 @@ from .errors import SwitchError
 
 RELEASE_MANIFEST = "manifest.json"
 FILES_SUM_FIELD = "files_manifest_sha256"
-COSIGN_FALLBACK = Path("/danaco/programy/bin/cosign")
+COSIGN_FALLBACK = Path("/danaco-nexus/danaco-programs/bin/cosign")
 SIGNATURE_TIMEOUT_S = 60
 _WRITE_BITS = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH
 

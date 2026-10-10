@@ -14,11 +14,11 @@ from services.files import czytaj, zapisz_atomowo
 
 from ..errors import BladInstalacji
 
-PROJECT_ROOT = Path("/danaco-projects/danaco-nexus-2.0")
+PROJECT_ROOT = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0")
 DOCS_DIR = Path(__file__).resolve().parent / "registry-docs"
 PIPELINE_ACCOUNT = "nexus-pipeline"
 INTAKE_GROUP = "nexus-intake"
-EVENTS_FILE = "materialy/potok/wydania/log/events.jsonl"
+EVENTS_FILE = "environments/pipeline/wydania/log/events.jsonl"
 DOCUMENTED_DIRS = ("incoming", "log", "keys")
 
 Chown = Callable[[Path, int, int], None]
@@ -33,19 +33,19 @@ class Directory:
 
 
 DIRECTORIES = (
-    Directory("materialy/potok/wydania/incoming", "root", INTAKE_GROUP, 0o750),
-    Directory("materialy/potok/wydania/incoming/work", PIPELINE_ACCOUNT, INTAKE_GROUP, 0o2770),
-    Directory("materialy/potok/wydania/incoming/ready", PIPELINE_ACCOUNT, INTAKE_GROUP, 0o2770),
-    Directory("materialy/potok/wydania/apps", "root", "root", 0o755),
-    Directory("materialy/potok/wydania/ecosystem", "root", "root", 0o755),
+    Directory("environments/pipeline/wydania/incoming", "root", INTAKE_GROUP, 0o750),
+    Directory("environments/pipeline/wydania/incoming/work", PIPELINE_ACCOUNT, INTAKE_GROUP, 0o2770),
+    Directory("environments/pipeline/wydania/incoming/ready", PIPELINE_ACCOUNT, INTAKE_GROUP, 0o2770),
+    Directory("environments/pipeline/wydania/apps", "root", "root", 0o755),
+    Directory("environments/pipeline/wydania/ecosystem", "root", "root", 0o755),
     Directory(
-        "materialy/potok/wydania/ecosystem/channels", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755
+        "environments/pipeline/wydania/ecosystem/channels", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755
     ),
-    Directory("materialy/potok/wydania/log", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
-    Directory("materialy/potok/wydania/keys", "root", "root", 0o755),
-    Directory("materialy/potok/rejestry/npm", "nexus-npm", "nexus-npm", 0o750),
-    Directory("materialy/potok/rejestry/python", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755),
-    Directory("materialy/potok/locks", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
+    Directory("environments/pipeline/wydania/log", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
+    Directory("environments/pipeline/wydania/keys", "root", "root", 0o755),
+    Directory("environments/pipeline/rejestry/npm", "nexus-npm", "nexus-npm", 0o750),
+    Directory("environments/pipeline/rejestry/python", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755),
+    Directory("environments/pipeline/locks", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
 )
 
 
@@ -121,15 +121,15 @@ def releasable_applications() -> tuple[str, ...]:
 
 
 def link_versions(root: Path = PROJECT_ROOT) -> list[str]:
-    """Magazyn wersji aplikacji w rejestrze wskazuje `<element>/wersje`; zwraca nowe dowiązania.
+    """Magazyn wersji aplikacji w rejestrze wskazuje `releases/nexus-<aplikacja>`; zwraca nowe dowiązania.
 
-    `wydania/apps/<aplikacja>/versions` → `nexus-<aplikacja>/wersje`: potok zapisuje wersje tam,
-    gdzie przełącza je platforma, a układ elementu zostaje jak w Nexus 1.0.
+    `wydania/apps/<aplikacja>/versions` → `releases/nexus-<aplikacja>` (dowiązanie względne): potok
+    zapisuje wersje tam, gdzie przełącza je platforma.
     """
     created = []
     for application in releasable_applications():
-        link = root / "materialy" / "potok" / "wydania" / "apps" / application / "versions"
-        target = root / f"nexus-{application}" / "wersje"
+        link = root / "environments" / "pipeline" / "wydania" / "apps" / application / "versions"
+        target = root / "releases" / f"nexus-{application}"
         if link.is_symlink() and link.resolve() == target.resolve():
             continue
         link.parent.mkdir(parents=True, exist_ok=True)
@@ -142,12 +142,12 @@ def write_docs(root: Path = PROJECT_ROOT) -> list[str]:
     """`README.md` katalogów `incoming`, `log` i `keys` (root, 0644); zwraca zapisane."""
     written = []
     for name in DOCUMENTED_DIRS:
-        target = root / "materialy" / "potok" / "wydania" / name / "README.md"
+        target = root / "environments" / "pipeline" / "wydania" / name / "README.md"
         content = czytaj(DOCS_DIR / f"{name}.md")
         if target.exists() and czytaj(target) == content:
             continue
         zapisz_atomowo(target, content, 0o644)
-        written.append(f"materialy/potok/wydania/{name}/README.md")
+        written.append(f"environments/pipeline/wydania/{name}/README.md")
     return written
 
 

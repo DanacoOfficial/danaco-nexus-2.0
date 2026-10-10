@@ -93,8 +93,8 @@ def check_source(manifest: dict[str, Any], settings: CheckSettings) -> None:
 
 
 def on_main(project: Path, repository: str, commit: str) -> bool:
-    """Commit jest na `main` w `<projekt>/<element>/kod` (scalony krok; rozstrzygnięcie 29)."""
-    code = project / repository.removeprefix(f"{REPOSITORY_ROOT}/") / "kod"
+    """Commit jest na `main` w `<projekt>/repositories/<element>` (scalony krok; rozstrzygnięcie 29)."""
+    code = project / "repositories" / repository.removeprefix(f"{REPOSITORY_ROOT}/")
     if not code.is_dir():
         return False
     result = run_command(

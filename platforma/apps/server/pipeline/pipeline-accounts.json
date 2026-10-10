@@ -4,42 +4,42 @@
     {
       "nazwa": "nexus-ci",
       "uid": 1400,
-      "katalog_domowy": "/danaco-projects/danaco-nexus-2.0/materialy/potok/runners/ci",
+      "katalog_domowy": "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/runners/ci",
       "runner": true,
       "grupy": ["danaco-nexus-sockets-ci", "nexus-releases-read"]
     },
     {
       "nazwa": "nexus-releases",
       "uid": 1401,
-      "katalog_domowy": "/danaco-projects/danaco-nexus-2.0/materialy/potok/runners/releases",
+      "katalog_domowy": "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/runners/releases",
       "runner": true,
       "grupy": ["danaco-nexus-sockets-ci", "nexus-releases-read", "nexus-intake"]
     },
     {
       "nazwa": "nexus-build",
       "uid": 1402,
-      "katalog_domowy": "/danaco-projects/danaco-nexus-2.0/materialy/potok/runners/build",
+      "katalog_domowy": "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/runners/build",
       "runner": true,
       "grupy": ["danaco-nexus-sockets-ci", "nexus-releases-read", "nexus-intake"]
     },
     {
       "nazwa": "nexus-pipeline",
       "uid": 1403,
-      "katalog_domowy": "/danaco-projects/danaco-nexus-2.0/materialy/potok",
+      "katalog_domowy": "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline",
       "runner": false,
       "grupy": ["nexus-intake", "nexus-releases-read"]
     },
     {
       "nazwa": "nexus-npm",
       "uid": 1404,
-      "katalog_domowy": "/danaco-projects/danaco-nexus-2.0/materialy/potok/rejestry/npm",
+      "katalog_domowy": "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/rejestry/npm",
       "runner": false,
       "grupy": []
     },
     {
       "nazwa": "nexus-postgres-ci",
       "uid": 1405,
-      "katalog_domowy": "/danaco-projects/danaco-nexus-2.0/materialy/potok/postgres-ci",
+      "katalog_domowy": "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/postgres-ci",
       "runner": false,
       "grupy": ["danaco-nexus-sockets-ci"]
     }

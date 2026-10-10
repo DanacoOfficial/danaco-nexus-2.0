@@ -12,7 +12,7 @@ Zasady stosowania:
 - Identyfikator środowiska testerów w katalogach, jednostkach, kontach i bazach pozostaje `test` (rozstrzygnięcie 23: `environments/test`); `beta` jest wyłącznie członem hosta (rozstrzygnięcie 24).
 - Rejestr wydań składników leży w `releases/apps/` (rozstrzygnięcie 23); poza tym katalogiem pojęcie „składnik” w kodzie to `component` (`components.json`, `--component`, pole `component`).
 - Poza słownikiem zostają: nazwy stanu wyjściowego obecnego systemu Nexus AI (np. `backend/nexus/platnosci/uslugi.py`, `/danaco/nexus/nexus-ai/...`, tabele monolitu `platnosci_*`, `poczta_skrzynki*`), które opisują stary kod; ścieżki publicznych adresów stron widoczne dla klienta (np. `/zaloguj`, `/cennik`, `/pomoc`) — to tekst dla ludzi, a parametry zapytań i trasy API podlegają słownikowi; nazwy narzędzi wspólnych serwera spoza repozytoriów Nexus 2.0 (program `bramka` z plikiem `.bramka.toml` i jego kluczami, `danaco-powiadom@`, `/etc/caddy/witryny/`).
-- Polska nazwa z dokumentacji, której brak w tabeli, dostaje angielski termin branżowy, a wykonawca zapisuje parę „polska → angielska” w `/danaco-projects/danaco-nexus-2.0/materialy/budowa/dzienniki/propozycje-nazw.md` (rozstrzygnięcie 26 pkt 2).
+- Polska nazwa z dokumentacji, której brak w tabeli, dostaje angielski termin branżowy, a wykonawca zapisuje parę „polska → angielska” w `/danaco-nexus/danaco-projects/danaco-nexus-2.0/build/workspace/dzienniki/propozycje-nazw.md` (rozstrzygnięcie 26 pkt 2).
 
 Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej nazwy.
 

@@ -13,6 +13,8 @@ from .storage import Magazyn
 from .symlinks import nazwa_wersji
 
 KATALOG_KANALOW = "channels"
+#: punkty cofnięcia produkcji leżą obok wersji (`releases/<element>/rollback`) i nie są wersją
+KATALOG_COFNIEC = "rollback"
 
 NAZWA_MANIFESTU_WYDANIA = "manifest.json"
 _PODPIS_MANIFESTU = "manifest.json.bundle"
@@ -34,7 +36,7 @@ class InformacjaOWersji:
 
 def lista_wersji(katalog_wersji: Path) -> list[str]:
     """Wersje od najstarszej; pomija wpisy ukryte, katalogi `<wersja>.tmp` w trakcie przyjęcia
-    i katalog kanałów ekosystemu (`ecosystem/channels`)."""
+    katalog kanałów ekosystemu (`ecosystem/channels`) i punkty cofnięcia (`rollback`)."""
     if not katalog_wersji.is_dir():
         return []
     return sorted(
@@ -43,7 +45,7 @@ def lista_wersji(katalog_wersji: Path) -> list[str]:
         if wpis.is_dir()
         and not wpis.name.startswith(".")
         and not wpis.name.endswith(".tmp")
-        and wpis.name != KATALOG_KANALOW
+        and wpis.name not in (KATALOG_KANALOW, KATALOG_COFNIEC)
     )
 
 

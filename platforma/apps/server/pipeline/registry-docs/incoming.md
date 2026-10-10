@@ -1,4 +1,4 @@
-# materialy/potok/wydania/incoming
+# environments/pipeline/wydania/incoming
 
 ## Cel
 Skrzynka przyjęć artefaktów aplikacji (rozstrzygnięcie 29). `nexus-releases artifact build` składa przesyłkę w `work/nexus-<aplikacja>--<wersja>/`, a po zapisaniu wszystkich plików przenosi katalog `rename(2)` do `ready/`. Niepusty `ready/` uruchamia `danaco-nexus-2-releases-intake.path`, a ta jednostka usługę przyjęcia, która widzi wyłącznie kompletne przesyłki.
@@ -14,4 +14,4 @@ Skrzynka przyjęć artefaktów aplikacji (rozstrzygnięcie 29). `nexus-releases 
 | `ready/` | kompletne przesyłki po `rename(2)`, `nexus-pipeline:nexus-intake` 2770 | krok `platforma.E30` | tak |
 
 ## Sprzątanie
-`work/` czyści timer po 6 h (przez kosz serwera). `ready/` opróżnia przyjęcie po zapisaniu wersji w rejestrze (`materialy/potok/wydania/apps/`).
+`work/` czyści timer po 6 h (przez kosz serwera). `ready/` opróżnia przyjęcie po zapisaniu wersji w rejestrze (`environments/pipeline/wydania/apps/`).

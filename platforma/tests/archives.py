@@ -51,7 +51,7 @@ def wpis_blokady(nazwa_programu: str, archiwum: Path, **zmiany: Any) -> dict[str
         "rozmiar": archiwum.stat().st_size,
         "format": format_,
         "pomin_poziomy": 1,
-        "katalog": f"/danaco/uslugi/{nazwa_programu}/1.0.0",
+        "katalog": f"/danaco-nexus/danaco-services/{nazwa_programu}/1.0.0",
         "zrodlo_sumy": "test",
     }
     wpis.update(zmiany)

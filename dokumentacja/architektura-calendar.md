@@ -98,7 +98,7 @@ Miejsce w ekosystemie: korzysta z Nexus Mail (Stalwart, `jmap-client`), tożsamo
 | Interfejs | `frontend/src/modules/kalendarz/` (`KalendarzPage.tsx` 637, `EventDialog.tsx` 294, `grid.ts` 148, `PanelBoczny.tsx` 155, `api.ts` 73, `index.tsx` 14) | React 19 + Vite 8; siatka tygodnia i miesiąca, okno wydarzenia, kolumna boczna z podpowiedziami dla agenta |
 | Testy | `backend/tests/test_biuro_kalendarz.py` (10 testów) | |
 
-### 2.3 Nexus One (linia 1, dziś `/danaco-projects/danaco-nexus-2.0/nexus-one/kod`)
+### 2.3 Nexus One (linia 1, dziś `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/nexus-one`)
 
 | Element | Ścieżka | Fakty |
 |---|---|---|

@@ -1,4 +1,4 @@
-"""Dowiązanie `aplikacja` środowiska i punkty cofnięcia produkcji `przywracanie/1…20` i `bazowy`."""
+"""Dowiązanie `app` środowiska i punkty cofnięcia produkcji `rollback/1…20` i `bazowy`."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def previous_versions(paths: ServicePaths, env: Environment, code_id: str) -> li
 
 
 def _relative(link: Path, target: Path) -> Path:
-    """Cel dowiązania względem jego katalogu: `aplikacja` → `../wersje/<wersja>/files` (jak w 1.0)."""
+    """Cel dowiązania względem jego katalogu: `app` → `../../../releases/<element>/<wersja>/files`."""
     return Path(os.path.relpath(target, link.parent))
 
 
@@ -44,9 +44,9 @@ def _write_previous(
 
 
 def switch_link(paths: ServicePaths, env: Environment, code_id: str, version: str) -> str | None:
-    """Kieruje `aplikacja` na wydanie jednym `rename(2)`; zwraca wersję stojącą tam dotychczas.
+    """Kieruje `app` na wydanie jednym `rename(2)`; zwraca wersję stojącą tam dotychczas.
 
-    Pierwsza wersja produkcji zostaje punktem `przywracanie/bazowy` i nie przesuwa się.
+    Pierwsza wersja produkcji zostaje punktem `rollback/bazowy` i nie przesuwa się.
 
     Najpierw lista poprzednich, potem dowiązanie: przerwanie w połowie zostawia dowiązanie
     na starej wersji, a ta jest już na liście, więc cofnięcie nadal działa.

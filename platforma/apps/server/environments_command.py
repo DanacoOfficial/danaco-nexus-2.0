@@ -31,7 +31,7 @@ def _command(arguments: argparse.Namespace) -> int:
 
 def dodaj_polecenie(podpolecenia: Any) -> None:
     parser = podpolecenia.add_parser(
-        "environments", help="katalogi aplikacji: wersje, przedsionek, produkcja, przywracanie"
+        "environments", help="katalogi aplikacji: releases (z rollback), environments/staging, environments/production"
     )
     parser.add_argument("--korzen", type=Path, default=PROJECT_ROOT)
     parser.add_argument("--wykonaj", action="store_true", help="zastosuj zmiany (root)")

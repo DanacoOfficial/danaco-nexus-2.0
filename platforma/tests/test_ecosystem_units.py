@@ -22,8 +22,8 @@ QDRANT_VALUES = {
     for name in ("production", "staging")
 }
 VALKEY_STAGING = wczytaj_wartosci(SERVER / "values-valkey-staging.env")
-# Katalog obecnego systemu; `/etc/danaco/nexus-2` (sekrety) nim nie jest.
-CURRENT_SYSTEM_PATH = re.compile(r"/danaco-projects/danaco-nexus-1\.0\b")
+# Katalog obecnego systemu; `/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0` (sekrety) nim nie jest.
+CURRENT_SYSTEM_PATH = re.compile(r"/danaco-nexus/danaco-projects/danaco-nexus-1\.0\b")
 
 
 def _units() -> dict[str, str]:
@@ -119,7 +119,7 @@ def test_qdrant_config_has_jwt_rbac_loopback_and_instance_directory(name: str) -
     assert f"  http_port: {values['QDRANT_HTTP_PORT']}\n" in text
     assert f"storage_path: {values['QDRANT_DATA']}/storage\n" in text
     assert "api_key" not in text, "klucz administratora nie może leżeć w pliku konfiguracji"
-    assert "/danaco/" not in text.replace("/danaco-projects/", "")
+    assert "/danaco/" not in text.replace("/danaco-nexus/danaco-projects/", "")
 
 
 @pytest.mark.skipif(shutil.which("systemd-analyze") is None, reason="brak systemd-analyze")

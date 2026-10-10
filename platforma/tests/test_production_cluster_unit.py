@@ -50,15 +50,19 @@ def test_port_and_account_do_not_collide_with_nexus_1_0() -> None:
 
 def test_paths_outside_programs_point_to_nexus_2_0_or_run() -> None:
     text = _unit()
-    assert "/danaco-projects/danaco-nexus-1.0" not in text
+    assert "/danaco-nexus/danaco-projects/danaco-nexus-1.0" not in text
     paths = set(re.findall(r"(?<![\w-])/(?:danaco[\w-]*|run)/[\w./-]*", text))
     foreign = {
-        s for s in paths if not s.startswith(("/danaco-projects/", "/run/danaco-nexus-sockets/"))
+        s
+        for s in paths
+        if not s.startswith(("/danaco-nexus/danaco-projects/", "/run/danaco-nexus-sockets/"))
     }
-    assert all(s.startswith("/danaco/uslugi/postgresql") or s == "/danaco" for s in foreign), (
-        foreign
-    )
-    assert "RequiresMountsFor=/danaco-projects /danaco\n" in text
+    assert all(
+        s.startswith("/danaco-nexus/danaco-services/postgresql")
+        or s in ("/danaco-nexus", "/danaco-nexus/danaco-projects")
+        for s in foreign
+    ), foreign
+    assert "RequiresMountsFor=/danaco-nexus/danaco-projects /danaco-nexus\n" in text
 
 
 def test_limits_and_hardening_match_shared_services_table() -> None:
@@ -75,8 +79,8 @@ def test_writable_only_data_and_sockets() -> None:
 
 def test_cluster_data_lives_in_production_environment() -> None:
     assert VALUES["CLUSTER_DATA_DIR"].startswith(
-        "/danaco-projects/danaco-nexus-2.0/nexus-home/produkcja/"
+        "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-home/"
     )
     assert VALUES["CLUSTER_CONFIG_DIR"].startswith(
-        "/danaco-projects/danaco-nexus-2.0/nexus-home/produkcja/"
+        "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-home/"
     )

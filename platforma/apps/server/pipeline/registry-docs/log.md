@@ -1,4 +1,4 @@
-# materialy/potok/wydania/log
+# environments/pipeline/wydania/log
 
 ## Cel
 Dzienniki rejestru wydań: zdarzenia `platform.*` i operacje potoku.

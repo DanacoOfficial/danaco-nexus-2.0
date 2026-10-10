@@ -224,7 +224,7 @@ Jednostki systemd i porty (rejestr `architektura-platforma.md` część E rozdz.
 | Rola aplikacji / migracji | `nexus_billing_app` / `nexus_billing_migrator` | `nexus_billing_test_app` / `nexus_billing_test_migrator` | `nexus_billing_przedsionek_app` / `nexus_billing_przedsionek_migrator` |
 | Valkey: użytkownik, prefiks | `nexus_billing`, `billing:*` | `nexus_billing_test`, `test:billing:*` | `nexus_billing_przedsionek`, `przedsionek:billing:*` |
 | Porty: HTTP / wewnętrzny / webhooki | 9230 / 9231 / 9232 | 9237 / 9238 / z puli 9460–9499 | 9235 / 9236 / z puli 9460–9499 |
-| Katalog środowiska i sekrety | `/danaco-projects/danaco-nexus-2.0/nexus-home/produkcja` (`sekrety/`) | `…/srodowiska/test/billing/` | `…/srodowiska/przedsionek/billing/` |
+| Katalog środowiska i sekrety | `/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-home` (`sekrety/`) | `…/srodowiska/test/billing/` | `…/srodowiska/przedsionek/billing/` |
 | Klucz Stripe | `rk_live_…` (etap przełączenia) | `rk_live_…` — środowisko testerów z prawdziwymi płatnościami (decyzja właściciela 04.10.2026, S4); własny punkt webhooka i filtr `metadata.nexus_env=test` | wyłącznie `rk_test_…` |
 | Uruchomienie | stałe | stałe (`danaco-nexus-test.target`) | na żądanie potoku, sprzątane po 24 h |
 

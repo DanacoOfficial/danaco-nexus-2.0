@@ -76,7 +76,7 @@ def test_migration_unit_connects_with_migrator_role_of_environment() -> None:
         service = _unit(env_name)["Service"]
         assert service["User"] == settings["konto"]
         assert service["Type"] == "oneshot"
-        assert service["WorkingDirectory"] == f"/e/nexus-chat/{STAGE_DIRECTORY[env_name]}/aplikacja"
+        assert service["WorkingDirectory"] == f"/e/environments/{STAGE_DIRECTORY[env_name]}/nexus-chat/app"
 
 
 def test_staging_unit_limits_are_half_of_production() -> None:

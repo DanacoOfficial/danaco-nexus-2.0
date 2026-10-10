@@ -55,7 +55,7 @@ def test_plan_tworzy_grupy_wspolne_przed_kontami(potok: pipeline_accounts.KontaP
     pierwszy_useradd = next(i for i, p in enumerate(polecenia) if p[0] == "useradd")
     assert all(p[0] == "groupadd" for p in polecenia[:pierwszy_useradd])
     assert (
-        "/danaco-projects/danaco-nexus-2.0/materialy/potok/runners/ci"
+        "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/runners/ci"
         in polecenia[pierwszy_useradd]
     )
 

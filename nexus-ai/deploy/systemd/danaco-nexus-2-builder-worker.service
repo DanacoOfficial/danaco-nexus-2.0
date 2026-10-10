@@ -4,7 +4,7 @@ OnFailure=danaco-powiadom@%n.service
 After=network-online.target danaco-nexus-2-postgres.service danaco-nexus-2-valkey.service
 Wants=network-online.target
 Requires=danaco-nexus-2-postgres.service
-RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services
+RequiresMountsFor=/danaco-nexus/danaco-projects/danaco-nexus-2.0 /danaco-nexus/danaco-services
 PartOf=danaco-nexus-2.target
 
 [Service]
@@ -12,15 +12,15 @@ Type=simple
 User=nexus-ai
 Group=nexus-ai
 UMask=0027
-WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja
-EnvironmentFile=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/konfiguracja/builder.env
+WorkingDirectory=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-ai/app
+EnvironmentFile=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-ai/config/builder.env
 Environment=BUILDER_ENVIRONMENT=production
 Environment=BUILDER_WORKER_METRICS_PORT=9413
-Environment=BUILDER_BLOB_STORE_PATH=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/dane/builder/blobs
+Environment=BUILDER_BLOB_STORE_PATH=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-ai/data/builder/blobs
 Environment=PYTHONUNBUFFERED=1
-LoadCredential=database-url:/etc/danaco/nexus-2/production/builder/secrets/database-url
-LoadCredential=valkey-url:/etc/danaco/nexus-2/production/builder/secrets/valkey-url
-ExecStart=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja/venv/bin/nexus-builder-worker
+LoadCredential=database-url:/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0/production/builder/secrets/database-url
+LoadCredential=valkey-url:/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0/production/builder/secrets/valkey-url
+ExecStart=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-ai/app/venv/bin/nexus-builder-worker
 Restart=always
 RestartSec=5
 TimeoutStopSec=30
@@ -46,7 +46,7 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-ReadWritePaths=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/dane/builder
+ReadWritePaths=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-ai/data/builder
 MemoryHigh=2G
 MemorySwapMax=0
 TasksMax=512

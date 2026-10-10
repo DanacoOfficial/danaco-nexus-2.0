@@ -37,7 +37,7 @@ def test_jednostki_nie_zaleza_od_nexusa_1_0_ani_pustych_wpisow() -> None:
     for nazwa, tekst in jednostki_2_0().items():
         for obce in (
             "/danaco/projekty",
-            "/danaco-projects/danaco-nexus-1.0",
+            "/danaco-nexus/danaco-projects/danaco-nexus-1.0",
             "danaco-serwis",
             "danaco-projekty",
             "danaco-nexus.target",
@@ -56,7 +56,7 @@ def test_nazwy_jednostek_maja_prefiks_2_0() -> None:
 
 def test_programy_usług_leza_w_katalogu_uslug() -> None:
     for nazwa, tekst in jednostki_2_0().items():
-        assert not re.findall(r"/danaco/programy/[^\s]+", tekst), nazwa
+        assert not re.findall(r"/danaco-nexus/danaco-programs/[^\s]+", tekst), nazwa
 
 
 def test_klastry_postgresql_uruchamiaja_program_z_katalogu_uslug() -> None:
@@ -64,7 +64,7 @@ def test_klastry_postgresql_uruchamiaja_program_z_katalogu_uslug() -> None:
         if not nazwa.startswith("danaco-nexus-2-postgres-") or "cleanup" in nazwa:
             continue
         (start,) = [w for w in wiersze(nazwa) if w.startswith("ExecStart=")]
-        assert start.startswith("ExecStart=/danaco/uslugi/postgresql/"), f"{nazwa}: {start}"
+        assert start.startswith("ExecStart=/danaco-nexus/danaco-services/postgresql/"), f"{nazwa}: {start}"
 
 
 def test_jednostki_usług_zgłaszają_upadek_powiadomieniem_2_0() -> None:

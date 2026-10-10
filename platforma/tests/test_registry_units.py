@@ -30,7 +30,7 @@ def test_path_watches_ready_and_starts_intake_service() -> None:
     path_unit = _parse(units.render_path())["Path"]
     assert (
         path_unit["DirectoryNotEmpty"]
-        == "/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/incoming/ready"
+        == "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania/incoming/ready"
     )
     assert path_unit["Unit"] == units.INTAKE_SERVICE
 
@@ -54,10 +54,10 @@ def test_cleanup_removes_entries_older_than_6_h_through_trash() -> None:
     content = units.render_cleanup_service()
     line = next(w for w in content.splitlines() if w.startswith("ExecStart="))
     assert "-mmin +360" in line
-    assert "/danaco/programy/bin/rm" in line and "/usr/bin/rm" not in line
-    assert "/danaco-projects/danaco-nexus-2.0/materialy/potok/wydania/incoming/work" in line
+    assert "/danaco-nexus/danaco-programs/bin/rm" in line and "/usr/bin/rm" not in line
+    assert "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania/incoming/work" in line
     assert "ready" not in line
-    assert "/danaco/kosz" in _parse(content)["Service"]["ReadWritePaths"]
+    assert "/danaco-nexus/danaco-trash" in _parse(content)["Service"]["ReadWritePaths"]
 
 
 def test_every_unit_is_installable_or_a_service() -> None:

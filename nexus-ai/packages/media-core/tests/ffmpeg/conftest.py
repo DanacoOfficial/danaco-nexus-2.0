@@ -8,7 +8,7 @@ import pytest
 from nexus_media.ffmpeg import MediaFile, MontageOptions, TransitionCatalog, load_custom_transitions
 
 FONT_FILE = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-TRANSITIONS_FILE = Path("/danaco/programy/zasoby/media/przejscia/xfade-danaco/przejscia.tsv")
+TRANSITIONS_FILE = Path("/danaco-nexus/danaco-programs/zasoby/media/przejscia/xfade-danaco/przejscia.tsv")
 
 requires_ffmpeg = pytest.mark.skipif(
     shutil.which("ffmpeg") is None or not Path(FONT_FILE).exists(),

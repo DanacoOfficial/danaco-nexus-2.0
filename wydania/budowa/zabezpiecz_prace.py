@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Zabezpieczenie pracy w toku budowy Nexus 2.0 przed urwaniem sesji (limit konta).
 
-Dla każdego drzewa roboczego w materialy/budowa/drzewa: niezapisane zmiany trafiają do commitu na gałęzi
-kroku; gałąź repozytorium z GitHubem jest wypychana (kod/ elementów nie ma zdalnego), a brakujący plik
-materialy/budowa/postep/<krok>.md powstaje ze stanu kroku i historii gałęzi.
+Dla każdego drzewa roboczego w build/workspace/drzewa: niezapisane zmiany trafiają do commitu na gałęzi
+kroku; gałąź repozytorium z GitHubem jest wypychana (repozytoria elementów w repositories/ nie mają zdalnego), a brakujący plik
+build/workspace/postep/<krok>.md powstaje ze stanu kroku i historii gałęzi.
 """
 
 import datetime as dt
@@ -11,8 +11,8 @@ import json
 import subprocess
 from pathlib import Path
 
-PROJEKT = Path("/danaco-projects/danaco-nexus-2.0")
-BUILD = PROJEKT / "materialy" / "budowa"
+PROJEKT = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0")
+BUILD = PROJEKT / "build" / "workspace"
 DRZEWA = BUILD / "drzewa"
 POSTEP = BUILD / "postep"
 STAN = BUILD / "kroki"

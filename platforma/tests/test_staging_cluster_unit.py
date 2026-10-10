@@ -39,12 +39,16 @@ def test_account_port_and_socket_dir_match_registry_and_model() -> None:
 def test_paths_outside_programs_point_to_project_or_run() -> None:
     paths = set(re.findall(r"(?<![\w-])/(?:danaco[\w-]*|run)/[\w./-]*", _unit()))
     foreign = {
-        s for s in paths if not s.startswith(("/danaco-projects/", "/run/danaco-nexus-sockets/"))
+        s
+        for s in paths
+        if not s.startswith(("/danaco-nexus/danaco-projects/", "/run/danaco-nexus-sockets/"))
     }
-    assert all(s.startswith("/danaco/uslugi/postgresql") or s == "/danaco" for s in foreign), (
-        foreign
-    )
-    assert "RequiresMountsFor=/danaco-projects /danaco\n" in _unit()
+    assert all(
+        s.startswith("/danaco-nexus/danaco-services/postgresql")
+        or s in ("/danaco-nexus", "/danaco-nexus/danaco-projects")
+        for s in foreign
+    ), foreign
+    assert "RequiresMountsFor=/danaco-nexus/danaco-projects /danaco-nexus\n" in _unit()
 
 
 def test_limits_and_hardening_match_shared_services_table() -> None:
@@ -61,5 +65,5 @@ def test_writable_only_data_and_sockets() -> None:
 
 def test_cluster_data_lives_in_staging_environment() -> None:
     assert VALUES["CLUSTER_DATA_DIR"].startswith(
-        "/danaco-projects/danaco-nexus-2.0/nexus-home/przedsionek/"
+        "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/staging/nexus-home/"
     )

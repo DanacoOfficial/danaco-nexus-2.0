@@ -1,4 +1,4 @@
-"""Układ aplikacji (rozstrzygnięcia 28 i 29): wersje, środowiska i punkty cofnięcia elementu."""
+"""Układ aplikacji (rozstrzygnięcia 28 i 29, przebudowa 10.10.2026): wersje, środowiska i punkty cofnięcia."""
 
 from __future__ import annotations
 
@@ -15,17 +15,17 @@ from services.environments import ServicePaths, environment
 
 @pytest.fixture
 def paths(tmp_path: Path) -> ServicePaths:
-    return ServicePaths(tmp_path, tmp_path / "materialy" / "potok" / "wydania", tmp_path / "locks")
+    return ServicePaths(tmp_path, tmp_path / "environments" / "pipeline" / "wydania", tmp_path / "locks")
 
 
 def test_part_runs_from_subdirectory_of_application_release(paths: ServicePaths) -> None:
     staging = environment("staging")
-    assert paths.app_link(staging, "identity") == paths.environments / "nexus-home" / (
-        "przedsionek/aplikacja"
+    assert paths.app_link(staging, "identity") == paths.environments / (
+        "environments/staging/nexus-home/app"
     )
     assert paths.app_dir(staging, "identity") == paths.app_link(staging, "identity") / "konta"
-    assert paths.data_dir(staging, "identity").parts[-3:] == ("przedsionek", "dane", "identity")
-    assert paths.release_versions("billing") == paths.environments / "nexus-home" / "wersje"
+    assert paths.data_dir(staging, "identity").parts[-3:] == ("nexus-home", "data", "identity")
+    assert paths.release_versions("billing") == paths.environments / "releases" / "nexus-home"
 
 
 def test_module_of_ai_shares_the_application_release(paths: ServicePaths) -> None:
@@ -37,7 +37,7 @@ def test_module_of_ai_shares_the_application_release(paths: ServicePaths) -> Non
 def test_only_production_has_restore_points(paths: ServicePaths) -> None:
     assert paths.previous_dir(environment("staging"), "chat") is None
     assert paths.previous_dir(environment("production"), "chat") == (
-        paths.environments / "nexus-chat" / "przywracanie"
+        paths.environments / "releases" / "nexus-chat" / "rollback"
     )
 
 
@@ -73,31 +73,39 @@ def test_staging_switch_keeps_no_history(paths: ServicePaths) -> None:
     for version in ("20261101-000001-00000001", "20261101-000002-00000002"):
         _release(paths, version)
         environment_link.switch_link(paths, staging, "chat", version)
-    assert not (paths.environments / "nexus-chat" / "przywracanie").exists()
+    assert not (paths.environments / "releases" / "nexus-chat" / "rollback").exists()
     assert environment_link.current_version(paths, staging, "chat") == "20261101-000002-00000002"
 
 
 def test_layout_has_application_directories_only() -> None:
-    names = {d.path.split("/", 1)[0] for d in environments_layout.DIRECTORIES}
+    names = {
+        d.path.split("/")[1]
+        for d in environments_layout.DIRECTORIES
+        if d.path.startswith("releases/")
+    }
     assert len(names) == 16 and {"nexus-home", "nexus-ai", "nexus-desktop", "nexus-brand"} <= names
-    assert not {"nexus-identity", "nexus-memory", "environments"} & names
-    assert {d.path.split("/", 1)[1] for d in environments_layout.DIRECTORIES} == {
-        "wersje",
-        "przedsionek",
-        "przedsionek/konfiguracja",
-        "przedsionek/dane",
-        "produkcja",
-        "produkcja/konfiguracja",
-        "produkcja/dane",
-        "przywracanie",
+    assert not {"nexus-identity", "nexus-memory"} & names
+    assert {
+        d.path.replace("nexus-home", "<aplikacja>")
+        for d in environments_layout.DIRECTORIES
+        if "nexus-home" in d.path
+    } == {
+        "releases/<aplikacja>",
+        "environments/staging/<aplikacja>",
+        "environments/staging/<aplikacja>/config",
+        "environments/staging/<aplikacja>/data",
+        "environments/production/<aplikacja>",
+        "environments/production/<aplikacja>/config",
+        "environments/production/<aplikacja>/data",
+        "releases/<aplikacja>/rollback",
     }
 
 
 def test_release_store_points_at_application_versions(tmp_path: Path) -> None:
     created = registry_layout.link_versions(tmp_path)
-    link = tmp_path / "materialy" / "potok" / "wydania" / "apps" / "home" / "versions"
+    link = tmp_path / "environments" / "pipeline" / "wydania" / "apps" / "home" / "versions"
     assert str(link.relative_to(tmp_path)) in created
-    assert link.resolve() == (tmp_path / "nexus-home" / "wersje").resolve()
+    assert link.resolve() == (tmp_path / "releases" / "nexus-home").resolve()
     assert registry_layout.link_versions(tmp_path) == []
     assert "identity" not in registry_layout.releasable_applications()
     assert {"desktop", "mobile", "brand"} <= set(registry_layout.releasable_applications())
@@ -109,6 +117,6 @@ def test_application_links_are_relative(paths: ServicePaths) -> None:
     _release(paths, "20261101-000001-00000001")
     environment_link.switch_link(paths, production, "chat", "20261101-000001-00000001")
     link = paths.app_link(production, "chat")
-    assert os.readlink(link) == "../wersje/20261101-000001-00000001/files"
+    assert os.readlink(link) == "../../../releases/nexus-chat/20261101-000001-00000001/files"
     base = paths.previous_dir(production, "chat") / "bazowy"
-    assert os.readlink(base) == "../wersje/20261101-000001-00000001/files"
+    assert os.readlink(base) == "../20261101-000001-00000001/files"

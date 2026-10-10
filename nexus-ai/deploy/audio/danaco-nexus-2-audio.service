@@ -3,7 +3,7 @@ Description=Danaco Nexus Audio: synteza i rozpoznawanie mowy w procesie (product
 OnFailure=danaco-powiadom@%n.service
 After=network-online.target
 Wants=network-online.target
-RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services /danaco/programy
+RequiresMountsFor=/danaco-nexus/danaco-projects/danaco-nexus-2.0 /danaco-nexus/danaco-services /danaco-nexus/danaco-programs
 PartOf=danaco-nexus-2.target
 
 [Service]
@@ -11,13 +11,13 @@ Type=simple
 User=nexus-ai
 Group=nexus-ai
 UMask=0027
-WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja
-EnvironmentFile=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/konfiguracja/audio.env
+WorkingDirectory=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-ai/app
+EnvironmentFile=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-ai/config/audio.env
 Environment=NEXUS_AUDIO_HTTP_PORT=9440
-Environment=NEXUS_AUDIO_STT_MODEL_DIR=/danaco/programy/modele/whisper-large-v3-turbo
-Environment=NEXUS_AUDIO_TTS_DIR=/danaco/programy/modele/piper
+Environment=NEXUS_AUDIO_STT_MODEL_DIR=/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo
+Environment=NEXUS_AUDIO_TTS_DIR=/danaco-nexus/danaco-programs/modele/piper
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/danaco-projects/danaco-nexus-2.0/nexus-ai/produkcja/aplikacja/venv/bin/audio-api
+ExecStart=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/production/nexus-ai/app/venv/bin/audio-api
 Restart=always
 RestartSec=5
 TimeoutStopSec=30

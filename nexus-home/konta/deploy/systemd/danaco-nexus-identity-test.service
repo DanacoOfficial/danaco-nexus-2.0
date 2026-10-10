@@ -4,7 +4,7 @@ OnFailure=danaco-powiadom@%n.service
 After=network-online.target danaco-nexus-2-postgres-staging.service danaco-nexus-valkey-test.service
 Wants=network-online.target
 Requires=danaco-nexus-2-postgres-staging.service danaco-nexus-valkey-test.service
-RequiresMountsFor=/danaco-projects/danaco-nexus-2.0 /danaco-services
+RequiresMountsFor=/danaco-nexus/danaco-projects/danaco-nexus-2.0 /danaco-nexus/danaco-services
 PartOf=danaco-nexus-identity-test.target
 
 [Service]
@@ -12,14 +12,14 @@ Type=simple
 User=nexus-identity-test
 Group=nexus-identity-test
 UMask=0027
-WorkingDirectory=/danaco-projects/danaco-nexus-2.0/nexus-home/test/aplikacja/konta
-EnvironmentFile=/danaco-projects/danaco-nexus-2.0/nexus-home/test/konfiguracja/identity.env
+WorkingDirectory=/danaco-nexus/danaco-projects/danaco-nexus-2.0/nexus-home/test/aplikacja/konta
+EnvironmentFile=/danaco-nexus/danaco-projects/danaco-nexus-2.0/nexus-home/test/konfiguracja/identity.env
 Environment=NEXUS_IDENTITY_ENVIRONMENT=test
 Environment=NEXUS_IDENTITY_HTTP_PORT=9217
 Environment=NEXUS_IDENTITY_INTERNAL_PORT=9218
 Environment=PYTHONUNBUFFERED=1
 LoadCredential=valkey-password:/etc/danaco/nexus-home/test/identity/secrets/valkey-haslo
-ExecStart=/danaco-projects/danaco-nexus-2.0/nexus-home/test/aplikacja/konta/.venv/bin/nexus-identity-api
+ExecStart=/danaco-nexus/danaco-projects/danaco-nexus-2.0/nexus-home/test/aplikacja/konta/.venv/bin/nexus-identity-api
 Restart=always
 RestartSec=5
 TimeoutStopSec=30
@@ -45,7 +45,7 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-ReadWritePaths=/danaco-projects/danaco-nexus-2.0/nexus-home/test/dane/identity
+ReadWritePaths=/danaco-nexus/danaco-projects/danaco-nexus-2.0/nexus-home/test/dane/identity
 MemoryHigh=1G
 MemoryMax=2G
 MemorySwapMax=0

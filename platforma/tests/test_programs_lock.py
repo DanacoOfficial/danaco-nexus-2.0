@@ -11,7 +11,7 @@ from archives import wpis_blokady, zapisz_blokade, zrob_tar
 from paths import KORZEN
 from server import install
 from server.errors import KOD_SUMA, BladBlokady
-from server.programs import FORMATY, PLIK_BLOKADY, wczytaj_blokade
+from server.programs import FORMATY, KATALOGI_WLASNE, PLIK_BLOKADY, wczytaj_blokade
 
 WYMAGANE_PROGRAMY = {
     "valkey", "nextcloud", "qdrant", "frankenphp", "stalwart", "caddy", "languagetool", "jdk",
@@ -39,7 +39,8 @@ def test_blokada_obejmuje_programy_z_planu() -> None:
 
 def test_programy_maja_katalog_nazwa_wersja_i_znany_format() -> None:
     for nazwa, program in wczytaj_blokade().items():
-        assert program.katalog == Path("/danaco/uslugi") / nazwa / program.wersja
+        korzen = KATALOGI_WLASNE.get(nazwa, Path("/danaco-nexus/danaco-services") / nazwa)
+        assert program.katalog == korzen / program.wersja
         assert program.format in FORMATY
         assert program.rozmiar > 0
 
@@ -58,7 +59,7 @@ def test_sumy_sa_unikalne() -> None:
         ({"format": "rar"}, "format"),
         ({"rozmiar": 0}, "rozmiar"),
         ({"pomin_poziomy": 2}, "pomin_poziomy"),
-        ({"katalog": "/danaco/uslugi/inny/1.0.0"}, "katalog"),
+        ({"katalog": "/danaco-nexus/danaco-services/inny/1.0.0"}, "katalog"),
         ({"nazwa": "Zla Nazwa"}, "nazwa"),
         ({"nieznane": 1}, "nieznane pola"),
         ({"nazwa_pliku": "plik"}, "nazwa_pliku"),

@@ -51,7 +51,7 @@ def test_sciezka_sekretu_ma_ukad_katalogow_srodowiska(tmp_path: Path) -> None:
 def test_sekrety_serwera_leza_poza_projektem() -> None:
     sekret = znajdz(REJESTR, "przedsionek", "billing", "stripe-secret-key")
     assert sekret is not None
-    assert sekret.sciezka() == Path("/etc/danaco/nexus-2/staging/billing/secrets/stripe-secret-key")
+    assert sekret.sciezka() == Path("/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0/staging/billing/secrets/stripe-secret-key")
     assert (
         katalog_sekretow(KORZEN_SRODOWISK, "test", "home") == KORZEN_SEKRETOW / "test/home/secrets"
     )

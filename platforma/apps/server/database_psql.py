@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .errors import BladInstalacji
 
-POSTGRESQL_PROGRAMS = Path("/danaco/uslugi/postgresql")
+POSTGRESQL_PROGRAMS = Path("/danaco-nexus/danaco-services/postgresql")
 COMMAND_TIMEOUT_S = 120
 
 

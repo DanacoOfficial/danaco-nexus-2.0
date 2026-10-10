@@ -1,4 +1,4 @@
-"""Katalogi aplikacji: wersje, przedsionek, produkcja, przywracanie (rozstrzygnięcia 28 i 29)."""
+"""Katalogi aplikacji: releases (z rollback) i environments/{staging,production} (rozstrzygnięcia 28 i 29)."""
 
 from __future__ import annotations
 
@@ -22,27 +22,26 @@ def own_ids(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_environment_directories_are_root_owned_and_versions_belong_to_pipeline() -> None:
     for directory in layout.DIRECTORIES:
         assert directory.mode & 0o022 == 0
-        expected = "nexus-pipeline" if directory.path.endswith("/wersje") else "root"
+        is_versions = directory.path.startswith("releases/") and directory.path.count("/") == 1
+        expected = "nexus-pipeline" if is_versions else "root"
         assert (directory.owner, directory.group) == (expected, expected)
 
 
 def test_apply_creates_directories_and_is_idempotent(tmp_path: Path, own_ids: None) -> None:
-    for application in layout.APPLICATIONS:
-        (tmp_path / application).mkdir()
     assert len(layout.apply_layout(tmp_path)) == len(layout.DIRECTORIES)
-    mode = stat.S_IMODE((tmp_path / "nexus-home" / "przedsionek" / "dane").stat().st_mode)
+    staging = tmp_path / "environments" / "staging" / "nexus-home"
+    mode = stat.S_IMODE((staging / "data").stat().st_mode)
     assert mode == 0o755
     assert layout.apply_layout(tmp_path) == []
 
 
 def test_apply_tightens_mode_of_existing_directory(tmp_path: Path, own_ids: None) -> None:
-    for application in layout.APPLICATIONS:
-        (tmp_path / application).mkdir()
-    (tmp_path / "nexus-home" / "przedsionek" / "dane" / "postgres").mkdir(parents=True)
-    (tmp_path / "nexus-home" / "przedsionek").chmod(0o2775)
+    staging = tmp_path / "environments" / "staging" / "nexus-home"
+    (staging / "data" / "postgres").mkdir(parents=True)
+    staging.chmod(0o2775)
     layout.apply_layout(tmp_path)
-    assert stat.S_IMODE((tmp_path / "nexus-home" / "przedsionek").stat().st_mode) == 0o755
-    assert (tmp_path / "nexus-home" / "przedsionek" / "dane" / "postgres").is_dir()
+    assert stat.S_IMODE(staging.stat().st_mode) == 0o755
+    assert (staging / "data" / "postgres").is_dir()
 
 
 def test_command_without_execute_changes_nothing(
@@ -50,9 +49,10 @@ def test_command_without_execute_changes_nothing(
 ) -> None:
     assert install.main(["environments", "--korzen", str(tmp_path)]) == 0
     output = capsys.readouterr().out
-    assert "nexus-home/przedsionek root:root 0755" in output
-    assert "nexus-home/wersje nexus-pipeline:nexus-pipeline 0755" in output
-    assert not (tmp_path / "nexus-home").exists()
+    assert "environments/staging/nexus-home root:root 0755" in output
+    assert "releases/nexus-home nexus-pipeline:nexus-pipeline 0755" in output
+    assert not (tmp_path / "environments").exists()
+    assert not (tmp_path / "releases").exists()
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="test dla konta bez uprawnień roota")
