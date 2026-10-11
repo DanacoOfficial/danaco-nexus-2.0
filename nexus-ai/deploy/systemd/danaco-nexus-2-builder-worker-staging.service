@@ -18,8 +18,8 @@ Environment=BUILDER_ENVIRONMENT=staging
 Environment=BUILDER_WORKER_METRICS_PORT=9472
 Environment=BUILDER_BLOB_STORE_PATH=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/staging/nexus-ai/data/builder/blobs
 Environment=PYTHONUNBUFFERED=1
-LoadCredential=database-url:/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0/staging/builder/secrets/database-url
-LoadCredential=valkey-url:/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0/staging/builder/secrets/valkey-url
+LoadCredential=database-url:/etc/danaco/secrets/danaco-nexus-2.0/staging/builder/secrets/database-url
+LoadCredential=valkey-url:/etc/danaco/secrets/danaco-nexus-2.0/staging/builder/secrets/valkey-url
 ExecStart=/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/staging/nexus-ai/app/venv/bin/nexus-builder-worker
 Restart=always
 RestartSec=5
