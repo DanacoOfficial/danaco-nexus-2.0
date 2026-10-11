@@ -14,7 +14,7 @@ from .events import ReleaseLog
 from .intake import IntakeSettings, accept_all, accept_one, default_checks, describe
 
 PROJECT_ROOT = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0")
-SECRETS_DIRECTORY = Path("/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0/pipeline")
+SECRETS_DIRECTORY = Path("/etc/danaco/secrets/danaco-nexus-2.0/pipeline")
 DEFAULT_RELEASES = PROJECT_ROOT / "environments" / "pipeline" / "wydania"
 DEFAULT_LOCKS = PROJECT_ROOT / "environments" / "pipeline" / "locks"
 DEFAULT_PUBLISHED = PROJECT_ROOT / "environments" / "pipeline" / "rejestry" / "published.jsonl"

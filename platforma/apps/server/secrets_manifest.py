@@ -21,7 +21,7 @@ KORZEN_SRODOWISK = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0/environm
 ELEMENT_USLUG_WSPOLNYCH = "nexus-home"
 ETAP_SRODOWISKA = {"production": "production", "staging": "staging", "test": "test"}
 # Sekrety leżą poza projektem (rozstrzygnięcie 25): ten sam układ katalogów, inny korzeń.
-KORZEN_SEKRETOW = Path("/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0")
+KORZEN_SEKRETOW = Path("/etc/danaco/secrets/danaco-nexus-2.0")
 # Identyfikator środowiska w rejestrze → katalog środowiska (rozstrzygnięcie 23, glossary-names.md).
 KATALOG_SRODOWISKA = {"produkcja": "production", "test": "test", "przedsionek": "staging"}
 KATALOG_SEKRETOW = "secrets"

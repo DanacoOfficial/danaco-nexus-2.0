@@ -22,7 +22,7 @@ QDRANT_VALUES = {
     for name in ("production", "staging")
 }
 VALKEY_STAGING = wczytaj_wartosci(SERVER / "values-valkey-staging.env")
-# Katalog obecnego systemu; `/danaco-nexus/danaco-config/secrets/danaco-nexus-2.0` (sekrety) nim nie jest.
+# Katalog obecnego systemu; `/etc/danaco/secrets/danaco-nexus-2.0` (sekrety) nim nie jest.
 CURRENT_SYSTEM_PATH = re.compile(r"/danaco-nexus/danaco-projects/danaco-nexus-1\.0\b")
 
 
