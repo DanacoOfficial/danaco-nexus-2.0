@@ -4,15 +4,26 @@
 # z tym plikiem albo kopia do .git/hooks/pre-push (prawo wykonania).
 # Odrzuca: push do main z sesji nieodblokowanej, push nadpisujący historię (cel nie jest przodkiem wypychanego
 # commita — odpowiednik --force), usunięcie gałęzi main, wypchnięcie zakresu z trafieniem gitleaks. gitleaks działa tylko na danaco-nexus, więc na innym
-# serwerze zakres commitów jedzie strumieniem przez SSH (`gitleaks stdin --redact`; wartości nie wracają na ekran).
+# serwerze zakres commitów jest skanowany `gitleaks git` (z .gitleaksignore repozytorium) na danaco-nexus, a bez klonu tam — strumieniem przez SSH (`gitleaks stdin --redact`; wartości nie wracają na ekran).
 # Obejście `--no-verify` jest dozwolone wyłącznie na polecenie Danaco Official (zasada 10 planu).
+# Procedura push (klucz deploy czyta tylko konto danaco-agent): `sudo danaco-git-push <katalog-klonu> [origin main]`
+# z sesji Code CLI — push jako danaco-agent w zakresie danaco-agent-danaco-official-git-push-<id>, którego znacznik
+# dziedziczy stan odblokowania wywołującego; repozytorium na drugim serwerze: `danaco-git-push --zdalnie <serwer> …`.
+# Ten hook rozstrzyga dalej sam według znacznika; zwykły `git push` z ssh bez uruchamiacza (bez zakresu) nie przejdzie do main.
 set -euo pipefail
 ZDALNE=$1
 ZERO=0000000000000000000000000000000000000000
 BLEDY=0
 skan() { # zakres commitów -> kod 0, gdy gitleaks nie znalazł sekretów
+	# Skan idzie przez `gitleaks git` w katalogu repozytorium: uwzględnia .gitleaksignore i .gitleaks.toml repozytorium
+	# (zatwierdzone wyjątki dla fałszywych trafień); strumień `gitleaks stdin` nie zna ścieżek plików, więc wyjątków
+	# z .gitleaksignore nie stosuje. Na serwerze bez gitleaks klon jest skanowany na danaco-nexus tylko, gdy istnieje tam
+	# ten sam katalog; w pozostałych przypadkach zostaje strumień przez SSH.
+	local ROOT; ROOT=$(git rev-parse --show-toplevel)
 	if command -v gitleaks >/dev/null 2>&1; then
-		git log -p --no-color "$1" | gitleaks stdin --no-banner --redact >/dev/null 2>&1
+		gitleaks git --no-banner --redact --log-opts="$1" "$ROOT" >/dev/null 2>&1
+	elif ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus "test -d '$ROOT/.git' -o -f '$ROOT/.git'" 2>/dev/null; then
+		ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus "cd '$ROOT' && gitleaks git --no-banner --redact --log-opts='$1' ." >/dev/null 2>&1
 	else
 		git log -p --no-color "$1" | ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus 'gitleaks stdin --no-banner --redact' >/dev/null 2>&1
 	fi
