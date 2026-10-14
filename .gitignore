@@ -45,3 +45,7 @@ id_rsa*
 .vscode/
 *.swp
 .DS_Store
+
+# Uzupełnienie wzorca template-monorepo (G3, 14.10.2026)
+*.log
+!.env.przyklad
