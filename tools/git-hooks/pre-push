@@ -1,0 +1,57 @@
+#!/bin/bash
+# Hook pre-push repozytorium projektu w układzie monorepo (wzorzec P11; ochrona `main` proceduralna — R-14 wariant B,
+# bo plan konta GitHub nie pozwala na reguły gałęzi). Instalacja w klonie: `git config core.hooksPath` na katalog
+# z tym plikiem albo kopia do .git/hooks/pre-push (prawo wykonania).
+# Odrzuca: push do main z sesji nieodblokowanej, push nadpisujący historię (cel nie jest przodkiem wypychanego
+# commita — odpowiednik --force), usunięcie gałęzi main, wypchnięcie zakresu z trafieniem gitleaks. gitleaks działa tylko na danaco-nexus, więc na innym
+# serwerze zakres commitów jedzie strumieniem przez SSH (`gitleaks stdin --redact`; wartości nie wracają na ekran).
+# Obejście `--no-verify` jest dozwolone wyłącznie na polecenie Danaco Official (zasada 10 planu).
+set -euo pipefail
+ZDALNE=$1
+ZERO=0000000000000000000000000000000000000000
+BLEDY=0
+skan() { # zakres commitów -> kod 0, gdy gitleaks nie znalazł sekretów
+	if command -v gitleaks >/dev/null 2>&1; then
+		git log -p --no-color "$1" | gitleaks stdin --no-banner --redact >/dev/null 2>&1
+	else
+		git log -p --no-color "$1" | ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus 'gitleaks stdin --no-banner --redact' >/dev/null 2>&1
+	fi
+}
+# Push do main tylko z sesji odblokowanej (plan P11.n krok 5): znacznik /run/danaco-sessions/<zakres> sesji
+# (zakres systemd danaco-agent-* procesu; zapis danaco-session-namespace) z `zawsze_odblokowane` albo ważnym
+# `odblokowana_do` — ta sama reguła co danaco-session-check i guards/session_marker.py.
+sesja_odblokowana() {
+	/usr/bin/python3 -I -c '
+import json, re, sys, time
+m = re.search(r"/(danaco-agent-[A-Za-z0-9_.:-]+)\.scope$", open("/proc/self/cgroup").read(), re.M)
+if not m: sys.exit(1)
+try: z = json.load(open("/run/danaco-sessions/" + m.group(1)))
+except Exception: sys.exit(1)
+do = z.get("odblokowana_do")
+sys.exit(0 if z.get("zawsze_odblokowane") or (isinstance(do, (int, float)) and time.time() < do) else 1)'
+}
+while read -r lokalna_ref lokalny_sha zdalna_ref zdalny_sha; do
+	[ -n "${zdalna_ref:-}" ] || continue
+	if [ "$zdalna_ref" = refs/heads/main ] && ! sesja_odblokowana; then
+		echo "pre-push: push do main na $ZDALNE wymaga sesji odblokowanej przez /haslo (albo miejsca zawsze odblokowanego)" >&2
+		BLEDY=1; continue
+	fi
+	if [ "$lokalny_sha" = "$ZERO" ]; then
+		[ "$zdalna_ref" != refs/heads/main ] || { echo "pre-push: usunięcie main na $ZDALNE jest zakazane" >&2; BLEDY=1; }
+		continue
+	fi
+	if [ "$zdalny_sha" != "$ZERO" ]; then
+		if ! git cat-file -e "$zdalny_sha^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$zdalny_sha" "$lokalny_sha"; then
+			echo "pre-push: $zdalna_ref na $ZDALNE nie jest przodkiem wypychanego commita — nadpisanie historii zakazane (pobierz i scal)" >&2
+			BLEDY=1; continue
+		fi
+		zakres=$zdalny_sha..$lokalny_sha
+	else
+		zakres=$lokalny_sha
+	fi
+	if ! skan "$zakres"; then
+		echo "pre-push: gitleaks zgłasza trafienia albo nie działa dla $zdalna_ref ($zakres) — push wstrzymany; raport: gitleaks git --redact na danaco-nexus" >&2
+		BLEDY=1
+	fi
+done
+exit "$BLEDY"
