@@ -38,15 +38,15 @@ def test_intake_permissions_follow_architecture() -> None:
     for name in ("work", "ready"):
         directory = by_path[f"environments/pipeline/wydania/incoming/{name}"]
         assert (directory.owner, directory.group, directory.mode) == (
-            "nexus-pipeline",
-            "nexus-intake",
+            "danaco-nexus-pipeline",
+            "danaco-nexus-intake",
             0o2770,
         )
     incoming = by_path["environments/pipeline/wydania/incoming"]
-    assert (incoming.owner, incoming.group, incoming.mode) == ("root", "nexus-intake", 0o750)
+    assert (incoming.owner, incoming.group, incoming.mode) == ("root", "danaco-nexus-intake", 0o750)
     assert by_path["environments/pipeline/rejestry/npm"].mode == 0o750
     assert by_path["environments/pipeline/wydania/log"].mode == 0o750
-    assert by_path["environments/pipeline/locks"].owner == "nexus-pipeline"
+    assert by_path["environments/pipeline/locks"].owner == "danaco-nexus-pipeline"
 
 
 def test_parent_directory_precedes_child_within_managed_paths() -> None:

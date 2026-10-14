@@ -11,7 +11,7 @@ Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, kont bramki (run
 |---|---|---|---|
 | `README.md` | opis katalogu | krok `platforma.E29` | tak |
 | `__init__.py` | oznaczenie pakietu | krok `platforma.E29` | tak |
-| `pipeline-accounts.json` | sześć kont (UID 1400–1405), grupy `nexus-intake`, `nexus-releases-read`, członkostwa, katalogi domowe pod `/danaco-nexus/danaco-projects/danaco-nexus-2.0/`, znacznik runnera | krok `platforma.E29` | tak |
+| `pipeline-accounts.json` | sześć kont (UID 1400–1405), grupy `danaco-nexus-intake`, `nexus-releases-read`, członkostwa, katalogi domowe pod `/danaco-nexus/danaco-projects/danaco-nexus-2.0/`, znacznik runnera | krok `platforma.E29` | tak |
 | `pipeline_accounts.py` | wczytanie opisu, kontrola kolizji z rejestrem składników i obecnym systemem, plan kont | krok `platforma.E29` | tak |
 | `sudoers.py` | render, sprawdzenie `visudo -cf` i zapis `/etc/sudoers.d/danaco-nexus-pipeline` (0440) | krok `platforma.E29` | tak |
 | `network.py` | render `/etc/nftables.d/danaco-nexus-runners.nft` (tabela `inet danaco_nexus_runners`) i jednostki `danaco-nexus-2-runners-nft.service` | krok `platforma.E29` | tak |

@@ -36,7 +36,7 @@ def test_clusters_have_ports_sockets_and_units_from_architecture() -> None:
 
 def test_cluster_account_is_shared_services_account_of_environment() -> None:
     assert cluster_account(REGISTRY, PRODUCTION) == "nexus-platform"
-    assert cluster_account(REGISTRY, STAGING) == "nexus-platform-test"
+    assert cluster_account(REGISTRY, STAGING) == "danaco-nexus-platform-test"
 
 
 def test_registry_without_shared_services_is_rejected() -> None:

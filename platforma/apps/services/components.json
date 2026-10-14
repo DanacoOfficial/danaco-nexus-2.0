@@ -48,7 +48,7 @@
     "id": "platforma", "id_kodu": "platform", "n": 2, "repozytorium": "repozytorium/platforma", "warstwa": 4, "blok_portow": [9220, 9229],
     "srodowiska": {
       "produkcja": {"konto": "nexus-platform", "uid": 1102, "baza": "nexus_platform", "rola_app": "nexus_platform_app", "rola_migrator": "nexus_platform_migrator", "valkey": "nexus_platform"},
-      "test": {"konto": "nexus-platform-test", "uid": 1202, "baza": "nexus_platform_test", "rola_app": "nexus_platform_test_app", "rola_migrator": "nexus_platform_test_migrator", "valkey": "nexus_platform_test"},
+      "test": {"konto": "danaco-nexus-platform-test", "uid": 1202, "baza": "nexus_platform_test", "rola_app": "nexus_platform_test_app", "rola_migrator": "nexus_platform_test_migrator", "valkey": "nexus_platform_test"},
       "przedsionek": {"konto": "nexus-platform-przedsionek", "uid": 1302, "baza": "nexus_platform_przedsionek", "rola_app": "nexus_platform_przedsionek_app", "rola_migrator": "nexus_platform_przedsionek_migrator", "valkey": "nexus_platform_przedsionek"}
     },
     "porty": {

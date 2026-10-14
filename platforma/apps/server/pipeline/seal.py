@@ -1,6 +1,6 @@
 """Nakładka `danaco-nexus-releases-seal`: utwardza wersję rejestru wydań po przyjęciu.
 
-Uruchamia ją root przez sudo dla konta `nexus-pipeline` (`sudoers.py`). Plik jest samodzielny
+Uruchamia ją root przez sudo dla konta `danaco-nexus-pipeline` (`sudoers.py`). Plik jest samodzielny
 (tylko biblioteka standardowa), bo na serwerze leży jako kopia w `/usr/local/sbin`, poza
 repozytorium, które nie jest zaufane dla roota. Jedna operacja: katalog `<wersja>.tmp` składnika
 (albo wersji ekosystemu) dostaje dowiązania twarde do niezmienionych plików poprzedniej wersji,
@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 RELEASES = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania")
-PIPELINE_ACCOUNT = "nexus-pipeline"
+PIPELINE_ACCOUNT = "danaco-nexus-pipeline"
 COMPONENT = re.compile(r"[a-z][a-z0-9-]*")
 VERSION = re.compile(r"[0-9]{8}-[0-9]{6}-[0-9a-f]{8}")
 WRITE_BITS = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH

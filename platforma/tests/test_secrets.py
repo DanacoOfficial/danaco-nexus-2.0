@@ -132,7 +132,7 @@ def test_wlasciciel_jest_ustawiany_wg_manifestu(
     monkeypatch.setattr(secrets_write, "ustaw_wlasciciela", lambda d, konto: konta.append(konto))
     secrets.zaloz(REJESTR, tmp_path, "produkcja", "home", "dym-konto-free.env", "A=1")
     secrets.zaloz(REJESTR, tmp_path, "produkcja", "home", "valkey-haslo", WARTOSC)
-    assert konta == ["nexus-pipeline", "root"]
+    assert konta == ["danaco-nexus-pipeline", "root"]
 
 
 def test_zmiana_wlasciciela_bez_roota_jest_bledem(monkeypatch: pytest.MonkeyPatch) -> None:

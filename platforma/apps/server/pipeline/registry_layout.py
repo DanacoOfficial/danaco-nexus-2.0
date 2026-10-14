@@ -16,8 +16,8 @@ from ..errors import BladInstalacji
 
 PROJECT_ROOT = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0")
 DOCS_DIR = Path(__file__).resolve().parent / "registry-docs"
-PIPELINE_ACCOUNT = "nexus-pipeline"
-INTAKE_GROUP = "nexus-intake"
+PIPELINE_ACCOUNT = "danaco-nexus-pipeline"
+INTAKE_GROUP = "danaco-nexus-intake"
 EVENTS_FILE = "environments/pipeline/wydania/log/events.jsonl"
 DOCUMENTED_DIRS = ("incoming", "log", "keys")
 
@@ -43,7 +43,7 @@ DIRECTORIES = (
     ),
     Directory("environments/pipeline/wydania/log", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
     Directory("environments/pipeline/wydania/keys", "root", "root", 0o755),
-    Directory("environments/pipeline/rejestry/npm", "nexus-npm", "nexus-npm", 0o750),
+    Directory("environments/pipeline/rejestry/npm", "danaco-nexus-npm", "danaco-nexus-npm", 0o750),
     Directory("environments/pipeline/rejestry/python", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o755),
     Directory("environments/pipeline/locks", PIPELINE_ACCOUNT, PIPELINE_ACCOUNT, 0o750),
 )

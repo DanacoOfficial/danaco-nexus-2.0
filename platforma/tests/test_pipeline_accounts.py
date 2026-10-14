@@ -14,12 +14,12 @@ from server.pipeline import network, pipeline_accounts, sudoers
 from tests.test_accounts import StanProbny
 
 OCZEKIWANE_UID = {
-    "nexus-ci": 1400,
-    "nexus-releases": 1401,
-    "nexus-build": 1402,
-    "nexus-pipeline": 1403,
-    "nexus-npm": 1404,
-    "nexus-postgres-ci": 1405,
+    "danaco-nexus-ci": 1400,
+    "danaco-nexus-releases": 1401,
+    "danaco-nexus-build": 1402,
+    "danaco-nexus-pipeline": 1403,
+    "danaco-nexus-npm": 1404,
+    "danaco-nexus-postgres-ci": 1405,
 }
 GNIAZDA_USLUG = {accounts.GRUPA_GNIAZD["produkcja"], accounts.GRUPA_GNIAZD["przedsionki"]}
 
@@ -34,7 +34,7 @@ def test_konta_maja_uid_z_planu(potok: pipeline_accounts.KontaPotoku) -> None:
 
 
 def test_runnery_to_trzy_konta_bez_grup_gniazd_uslug(potok: pipeline_accounts.KontaPotoku) -> None:
-    assert potok.runnery == ("nexus-ci", "nexus-releases", "nexus-build")
+    assert potok.runnery == ("danaco-nexus-ci", "danaco-nexus-releases", "danaco-nexus-build")
     for konto in potok.plan.konta:
         assert not set(konto.grupy) & GNIAZDA_USLUG
 
@@ -42,16 +42,16 @@ def test_runnery_to_trzy_konta_bez_grup_gniazd_uslug(potok: pipeline_accounts.Ko
 def test_skrzynka_przyjec_tylko_dla_wydan_budowy_i_potoku(
     potok: pipeline_accounts.KontaPotoku,
 ) -> None:
-    czlonkowie = {k.nazwa for k in potok.plan.konta if "nexus-intake" in k.grupy}
-    assert czlonkowie == {"nexus-releases", "nexus-build", "nexus-pipeline"}
-    odczyt = {k.nazwa for k in potok.plan.konta if "nexus-releases-read" in k.grupy}
-    assert odczyt == {"nexus-ci", "nexus-releases", "nexus-build", "nexus-pipeline"}
+    czlonkowie = {k.nazwa for k in potok.plan.konta if "danaco-nexus-intake" in k.grupy}
+    assert czlonkowie == {"danaco-nexus-releases", "danaco-nexus-build", "danaco-nexus-pipeline"}
+    odczyt = {k.nazwa for k in potok.plan.konta if "danaco-nexus-releases-read" in k.grupy}
+    assert odczyt == {"danaco-nexus-ci", "danaco-nexus-releases", "danaco-nexus-build", "danaco-nexus-pipeline"}
 
 
 def test_plan_tworzy_grupy_wspolne_przed_kontami(potok: pipeline_accounts.KontaPotoku) -> None:
     polecenia = accounts.polecenia(potok.plan, StanProbny())
     nazwy = [p[-1] for p in polecenia if p[0] == "groupadd"]
-    assert nazwy[:3] == ["nexus-intake", "nexus-releases-read", accounts.GRUPA_GNIAZD["ci"]]
+    assert nazwy[:3] == ["danaco-nexus-intake", "danaco-nexus-releases-read", accounts.GRUPA_GNIAZD["ci"]]
     pierwszy_useradd = next(i for i, p in enumerate(polecenia) if p[0] == "useradd")
     assert all(p[0] == "groupadd" for p in polecenia[:pierwszy_useradd])
     assert (
@@ -105,7 +105,7 @@ def test_konto_z_uid_konta_uslugi_nie_przechodzi() -> None:
 def test_sudoers_ma_cztery_polecenia_i_jedno_konto() -> None:
     tresc = sudoers.renderuj_sudoers()
     assert tresc.count("NOPASSWD") == 1
-    assert "nexus-pipeline ALL=(root) NOPASSWD: POLECENIA_POTOKU" in tresc
+    assert "danaco-nexus-pipeline ALL=(root) NOPASSWD: POLECENIA_POTOKU" in tresc
     assert "Defaults!POLECENIA_POTOKU env_reset, !setenv" in tresc
     for polecenie in sudoers.POLECENIA:
         assert polecenie in tresc
@@ -116,7 +116,7 @@ def test_sudoers_ma_cztery_polecenia_i_jedno_konto() -> None:
 def test_sudoers_przechodzi_visudo_a_bledny_nie() -> None:
     sudoers.sprawdz_skladnie(sudoers.renderuj_sudoers())
     with pytest.raises(BladInstalacji):
-        sudoers.sprawdz_skladnie("nexus-pipeline ALL=(root NOPASSWD ???\n")
+        sudoers.sprawdz_skladnie("danaco-nexus-pipeline ALL=(root NOPASSWD ???\n")
 
 
 def test_zainstaluj_sudoers_zapisuje_0440_i_nie_zmienia_drugi_raz(
@@ -145,8 +145,8 @@ def test_tabela_nft_odrzuca_porty_uslug_tylko_dla_runnerow(
     potok: pipeline_accounts.KontaPotoku,
 ) -> None:
     tresc = network.renderuj_nft(potok.runnery)
-    assert 'meta skuid { "nexus-ci", "nexus-releases", "nexus-build" }' in tresc
-    assert "nexus-pipeline" not in tresc.replace("nexus-pipeline-", "")
+    assert 'meta skuid { "danaco-nexus-ci", "danaco-nexus-releases", "danaco-nexus-build" }' in tresc
+    assert "danaco-nexus-pipeline" not in tresc.replace("nexus-pipeline-", "")
     for port in ("5433", "5434", "5436", "6335-6356", "8000-8999", "9180", "9200-13999"):
         assert port in tresc
     assert "4873" not in tresc and "4874" not in tresc
@@ -161,7 +161,7 @@ def test_jednostka_sieci_laduje_i_usuwa_tylko_wlasna_tabele(tmp_path: Path) -> N
 
 
 def test_zainstaluj_siec_zapisuje_dwa_pliki_i_jest_idempotentne(tmp_path: Path) -> None:
-    runnery = ("nexus-ci",)
+    runnery = ("danaco-nexus-ci",)
     assert len(network.zainstaluj(runnery, tmp_path)) == 2
     assert network.zainstaluj(runnery, tmp_path) == []
 
@@ -185,5 +185,5 @@ def test_polecenie_potok_z_wykonaj_wymaga_roota(
 
 
 def test_konto_klastra_ci_nalezy_do_grupy_gniazd_ci(potok: pipeline_accounts.KontaPotoku) -> None:
-    konto = next(k for k in potok.plan.konta if k.nazwa == "nexus-postgres-ci")
+    konto = next(k for k in potok.plan.konta if k.nazwa == "danaco-nexus-postgres-ci")
     assert konto.grupy == (accounts.GRUPA_GNIAZD["ci"],)

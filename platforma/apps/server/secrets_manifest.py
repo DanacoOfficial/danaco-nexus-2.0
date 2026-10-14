@@ -28,8 +28,8 @@ KATALOG_SEKRETOW = "secrets"
 WLASCICIEL_DOMYSLNY = "root"
 # Plik czyta test dymny uruchamiany przez konto potoku (architektura-platforma.md 5.5).
 WLASCICIELE_WYJATKI = {
-    "dym-konto-free.env": "nexus-pipeline",
-    "dym-konto-premium.env": "nexus-pipeline",
+    "dym-konto-free.env": "danaco-nexus-pipeline",
+    "dym-konto-premium.env": "danaco-nexus-pipeline",
 }
 OKRES_VALKEY_DNI = 180
 OKRES_KLUCZA_USLUGI_DNI = 365
@@ -68,16 +68,16 @@ class KatalogPotoku:
 
 # Układ pod `KORZEN_SEKRETOW` (architektura-platforma.md rozdz. 5.5, rozstrzygnięcie 25).
 KATALOGI_POTOKU = (
-    KatalogPotoku("pipeline", "nexus-pipeline", 0o700),
-    KatalogPotoku("pipeline/secrets", "nexus-pipeline", 0o700),
+    KatalogPotoku("pipeline", "danaco-nexus-pipeline", 0o700),
+    KatalogPotoku("pipeline/secrets", "danaco-nexus-pipeline", 0o700),
     KatalogPotoku("runners", "root", 0o700),
-    KatalogPotoku("runners/release-secrets", "nexus-releases", 0o700),
+    KatalogPotoku("runners/release-secrets", "danaco-nexus-releases", 0o700),
 )
 MIEJSCA_POTOKU = {
     m.grupa: m
     for m in (
-        MiejsceSekretow("pipeline", "pipeline/secrets", "nexus-pipeline"),
-        MiejsceSekretow("releases", "runners/release-secrets", "nexus-releases"),
+        MiejsceSekretow("pipeline", "pipeline/secrets", "danaco-nexus-pipeline"),
+        MiejsceSekretow("releases", "runners/release-secrets", "danaco-nexus-releases"),
     )
 }
 # Token npm powstaje w kroku platforma.E35, więc do tego czasu jego brak nie jest błędem.

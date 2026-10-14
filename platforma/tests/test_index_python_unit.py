@@ -34,7 +34,7 @@ def test_server_listens_only_on_loopback_and_serves_registry_directory() -> None
 
 def test_unit_runs_as_pipeline_account_without_write_access() -> None:
     lines = set(_lines())
-    assert {"User=nexus-pipeline", "Group=nexus-pipeline"} <= lines
+    assert {"User=danaco-nexus-pipeline", "Group=danaco-nexus-pipeline"} <= lines
     assert f"ReadOnlyPaths={VALUES['INDEX_DIR']}" in lines
     assert {"ProtectSystem=strict", "ProtectHome=true", "NoNewPrivileges=true"} <= lines
     assert not [w for w in lines if w.startswith("ReadWritePaths=")]

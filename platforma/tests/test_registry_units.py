@@ -38,7 +38,7 @@ def test_path_watches_ready_and_starts_intake_service() -> None:
 def test_intake_service_runs_as_pipeline_account_with_limits() -> None:
     service = _parse(units.render_intake_service())["Service"]
     assert service["Type"] == "oneshot"
-    assert service["User"] == "nexus-pipeline"
+    assert service["User"] == "danaco-nexus-pipeline"
     assert service["ExecStart"] == "/usr/local/bin/nexus-releases accept --all"
     assert (service["MemoryHigh"], service["MemoryMax"], service["TasksMax"]) == ("2G", "4G", "512")
     assert "NoNewPrivileges" not in service, "przyjęcie wywołuje sudo (nakładka utrwalenia wersji)"

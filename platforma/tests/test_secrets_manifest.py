@@ -82,7 +82,7 @@ def test_okres_rotacji(nazwa: str, okres: int | None) -> None:
 
 
 def test_pliki_testu_dymnego_naleza_do_konta_potoku() -> None:
-    assert wlasciciel_pliku("dym-konto-free.env") == "nexus-pipeline"
+    assert wlasciciel_pliku("dym-konto-free.env") == "danaco-nexus-pipeline"
     assert wlasciciel_pliku("valkey-haslo") == "root"
 
 

@@ -43,7 +43,7 @@ JEDNOSTKI_ZAJETE = frozenset(
         "danaco-nexus-kontrola",
         "danaco-nexus-raport-marzy",
         "danaco-nexus-seo-agregaty",
-        "danaco-poczta",
+        "danaco-mail",
         "danaco-mail-server",
         "danaco-diagnostyka",
         "danaco-nexus-home",
@@ -58,7 +58,7 @@ JEDNOSTKI_ZAJETE = frozenset(
     }
 )
 KONTA_ZAJETE = frozenset(
-    {"danaco-nexus", "danaco-nexus-test", "danaco-poczta", "nexus-one-sync", "caddy"}
+    {"danaco-nexus", "danaco-nexus-test", "danaco-mail", "nexus-one-sync", "caddy"}
 )
 BAZY_I_ROLE_ZAJETE = frozenset(
     {

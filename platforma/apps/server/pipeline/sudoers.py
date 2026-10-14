@@ -11,7 +11,7 @@ from services.files import czytaj, zapisz_atomowo
 from ..errors import BladInstalacji
 
 PLIK_SUDOERS = "sudoers.d/danaco-nexus-pipeline"
-KONTO_POTOKU = "nexus-pipeline"
+KONTO_POTOKU = "danaco-nexus-pipeline"
 POLECENIA = (
     "/usr/local/sbin/danaco-nexus-releases-seal",
     "/usr/local/sbin/danaco-nexus-releases-remove",

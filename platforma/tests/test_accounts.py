@@ -145,7 +145,7 @@ def test_zastosowanie_wykonuje_polecenia_jako_root(
 
 
 def test_ci_moze_miec_czlonkow_spoza_planu(plan: accounts.PlanKont) -> None:
-    stan = StanProbny(czlonkowie={accounts.GRUPA_GNIAZD["ci"]: {"nexus-ci"}})
+    stan = StanProbny(czlonkowie={accounts.GRUPA_GNIAZD["ci"]: {"danaco-nexus-ci"}})
     assert accounts.rozbieznosci(plan, stan) == []
 
 

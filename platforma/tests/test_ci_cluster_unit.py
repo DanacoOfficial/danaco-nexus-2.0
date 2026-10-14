@@ -35,7 +35,7 @@ def test_values_match_cluster_model() -> None:
 
 
 def test_service_listens_only_on_socket_with_disposable_data_settings() -> None:
-    assert "User=nexus-postgres-ci\n" in SERVICE
+    assert "User=danaco-nexus-postgres-ci\n" in SERVICE
     assert "-c port=5435 -c listen_addresses= " in SERVICE
     assert "unix_socket_directories=/run/danaco-nexus-sockets/ci " in SERVICE
     assert "unix_socket_group=danaco-nexus-sockets-ci " in SERVICE
@@ -68,7 +68,7 @@ def test_paths_outside_programs_point_to_project_or_run() -> None:
 
 
 def test_cleanup_runs_cleanup_sql_as_cluster_account_after_cluster() -> None:
-    assert "User=nexus-postgres-ci\n" in CLEANUP
+    assert "User=danaco-nexus-postgres-ci\n" in CLEANUP
     assert "Requires=danaco-nexus-2-postgres-ci.service\n" in CLEANUP
     assert f"-f {ci_cluster.CONFIG_DIR}/cleanup.sql" in CLEANUP
     assert "-U nexus-postgres-ci -d postgres" in CLEANUP

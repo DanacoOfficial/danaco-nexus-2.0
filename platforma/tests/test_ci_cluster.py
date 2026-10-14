@@ -7,7 +7,7 @@ from pathlib import Path
 from server import ci_cluster, ci_cluster_command
 from server.ci_cluster import CI_ROLE, IDENT_MAP
 
-EXPECTED_RUNNERS = ("nexus-ci", "nexus-releases", "nexus-build")
+EXPECTED_RUNNERS = ("danaco-nexus-ci", "danaco-nexus-releases", "danaco-nexus-build")
 
 
 def test_runner_accounts_come_from_pipeline_accounts() -> None:
@@ -17,7 +17,7 @@ def test_runner_accounts_come_from_pipeline_accounts() -> None:
 def test_pg_hba_allows_only_cluster_account_and_ci_role() -> None:
     rules = [w for w in ci_cluster.render_pg_hba().splitlines() if w and not w.startswith("#")]
     assert rules == [
-        "local   all  nexus-postgres-ci  peer",
+        "local   all  danaco-nexus-postgres-ci  peer",
         f"local   all  {CI_ROLE}  peer map={IDENT_MAP}",
     ]
 

@@ -44,7 +44,7 @@ def test_units_exist_for_qdrant_and_valkey_staging() -> None:
 def test_units_run_as_shared_staging_account() -> None:
     for name in _units():
         lines = _lines(name)
-        assert "User=nexus-platform-test" in lines and "Group=nexus-platform-test" in lines
+        assert "User=danaco-nexus-platform-test" in lines and "Group=danaco-nexus-platform-test" in lines
         assert "OnFailure=danaco-nexus-2-powiadom@%n.service" in lines
         assert "UMask=0077" in lines and "NoNewPrivileges=true" in lines
 

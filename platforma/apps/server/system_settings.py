@@ -19,7 +19,7 @@ PODKATALOG_KLASTRA = {"produkcja": "production", "przedsionki": "staging", "ci":
 PLIK_TMPFILES = "tmpfiles.d/danaco-nexus-sockets.conf"
 PLIK_SYSCTL = "sysctl.d/90-danaco-nexus.conf"
 # Konto klastra PostgreSQL testowego CI zakłada krok platforma.E29.
-WLASCICIEL_CI = "nexus-postgres-ci"
+WLASCICIEL_CI = "danaco-nexus-postgres-ci"
 KONTO_USLUG_WSPOLNYCH = "platforma"
 SYSCTL = """\
 # Ustawienia jądra Danaco Nexus. Instaluje apps/server/install.py jako /etc/sysctl.d/90-danaco-nexus.conf

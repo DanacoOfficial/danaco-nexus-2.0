@@ -23,7 +23,7 @@ def test_environment_directories_are_root_owned_and_versions_belong_to_pipeline(
     for directory in layout.DIRECTORIES:
         assert directory.mode & 0o022 == 0
         is_versions = directory.path.startswith("releases/") and directory.path.count("/") == 1
-        expected = "nexus-pipeline" if is_versions else "root"
+        expected = "danaco-nexus-pipeline" if is_versions else "root"
         assert (directory.owner, directory.group) == (expected, expected)
 
 
@@ -50,7 +50,7 @@ def test_command_without_execute_changes_nothing(
     assert install.main(["environments", "--korzen", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert "environments/staging/nexus-home root:root 0755" in output
-    assert "releases/nexus-home nexus-pipeline:nexus-pipeline 0755" in output
+    assert "releases/nexus-home danaco-nexus-pipeline:danaco-nexus-pipeline 0755" in output
     assert not (tmp_path / "environments").exists()
     assert not (tmp_path / "releases").exists()
 
