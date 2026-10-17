@@ -4,7 +4,7 @@
 Cennik planów: wczytanie `cennik.json`, walidacja, budowa plików dla witryny i Stripe, zgodność cen Stripe z cennikiem, publiczna trasa katalogu i fakty o planach.
 
 ## Kto korzysta
-Aplikacja publiczna `nexus-billing`, polecenie `nexus-billing-cli catalog`, bramka repozytorium, budowa artefaktu.
+Aplikacja publiczna `nexus-billing`, polecenie `nexus-billing-cli catalog`, kontrola jakości repozytorium, budowa artefaktu.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

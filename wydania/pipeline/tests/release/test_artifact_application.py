@@ -77,7 +77,7 @@ def test_application_with_parts_is_one_artifact(environment: Environment, tmp_pa
 def test_red_gate_of_one_part_blocks_the_application(environment: Environment) -> None:
     code, commit = _application(environment.root)
     _reports(code, commit, result="red")
-    with pytest.raises(BladWydania, match="bramka nie jest zielona"):
+    with pytest.raises(BladWydania, match="kontrola jakości nie jest zielona"):
         _build(environment, code)
 
 
@@ -85,5 +85,5 @@ def test_missing_part_report_blocks_the_application(environment: Environment) ->
     code, commit = _application(environment.root)
     _reports(code, commit)
     (code / "strona" / "gate-report.json").unlink()
-    with pytest.raises(BladWydania, match="Brak raportu bramki części"):
+    with pytest.raises(BladWydania, match="Brak raportu kontroli jakości części"):
         _build(environment, code)

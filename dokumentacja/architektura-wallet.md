@@ -347,7 +347,7 @@ Walidacja przepustek (`passes/validation.py`): wartość kodu i numer członkows
 | Część eksportu `wallet` | ZIP: `README.txt` (opis pól), `passes.json` — nieusunięte przepustki z **odszyfrowanymi** wartościami kodu i numerem członkowskim (art. 20 RODO) i ścieżką pliku PDF w Cloud (`/Wallet/<pass_id>.pdf`; plik jest w części `cloud`), `preferences.json`; konto bez przepustek → ZIP z samym `README.txt` |
 | Czego część nie zawiera | faktur i historii transakcji — eksportuje je część `billing` |
 | Przesłanie | `PUT /api/identity/v1/internal/exports/{export_id}/parts/wallet` (`Content-Type: application/zip`, `Repr-Digest: sha-256=:<base64>:` — RFC 9530); 201 przy przyjęciu, powtórzenie z tym samym skrótem → 200 |
-| Testy | `conformance/account-deletion` (`r04.R10`), `conformance/account-export` (`r04.R11`) w bramce; scenariusz przekrojowy na przedsionku ekosystemu (plan rozdz. 5, etap 6) |
+| Testy | `conformance/account-deletion` (`r04.R10`), `conformance/account-export` (`r04.R11`) w kontroli jakości; scenariusz przekrojowy na przedsionku ekosystemu (plan rozdz. 5, etap 6) |
 
 ## 5. Zależności
 
@@ -364,7 +364,7 @@ Walidacja przepustek (`passes/validation.py`): wartość kodu i numer członkows
 | `r04` i kontrakt aplikacji Free | korzysta z | szyna, `event_outbox`, `processed_events`, rejestr typów, biblioteka `nexus-events`, zestawy usuwania i eksportu (`r04.R02`, `r04.R04`, `r04.R10`, `r04.R11`); schemat deklaracji, `check-extensions`, generator testu warstwy 4, strażnik wyjścia, `conformance/service`, szablon wpięcia (`r04.K01`–`r04.K05`, `r04.K07`, `r04.K08`) | `wallet.01`, `wallet.06`, `wallet.09` | twarda |
 | `notifier` (`solutions/07-r07.md`) | dostarcza dla | `wallet.pass.event_upcoming`, `wallet.pass.expiring`, trasa podglądu, adresy docelowe — `r07.04`, `r07.09`, `r07.10` | `wallet.08` | miękka |
 | `design` | korzysta z | `@nexus/design-react` (`design.06`), `@nexus/design-shell` z `ExtensionSlot`, banerem 402 i `links.premium` (`design.10`) | `wallet.03`, `wallet.09`, `wallet.10` | twarda |
-| `platforma` | korzysta z | bramka (`platforma.W04`), szablon (`platforma.W06`), artefakt i potok (`platforma.W07`–`platforma.W12`); miejsce n = 14 (`platforma.E24`), `doctor` i kontrakt gotowości (`platforma.E17`), przedsionek repozytorium (`platforma.E22`) | `wallet.01`, `wallet.11`, `wallet.12` | twarda |
+| `platforma` | korzysta z | kontrola jakości (`platforma.W04`), szablon (`platforma.W06`), artefakt i potok (`platforma.W07`–`platforma.W12`); miejsce n = 14 (`platforma.E24`), `doctor` i kontrakt gotowości (`platforma.E17`), przedsionek repozytorium (`platforma.E22`) | `wallet.01`, `wallet.11`, `wallet.12` | twarda |
 | `migracja` | korzysta z | przekierowanie `/m/platnosci` → `{home}/billing`, `/m/platnosci?widok=faktury` → `{wallet}/invoices` — `migracja.14` | `wallet.12` | miękka |
 | `agent-nexus` | dostarcza dla | działania z rozdz. 7 (aktywne tylko w Premium; rejestracja w `extensions.json` usługi) | `wallet.09` | miękka |
 | `solutions/14-r14.md` | korzysta z | treść `cennik.json` (`GET /api/billing/v1/catalog`), parametr `from=wallet`, działania `teaser` Wallet w lejku | `wallet.03`, `wallet.09` | miękka |
@@ -439,7 +439,7 @@ Fragment deklaracji:
 ### 8.1 PCI DSS i dane płatnicze
 
 - Zakres SAQ A: dane karty wyłącznie na stronach Stripe (Checkout, Customer Portal, strona faktury). Wallet nie osadza `js.stripe.com`.
-- Test `tests/test_no_card_data.py` przeszukuje schemat bazy `nexus_wallet`, zawartość kluczy Valkey `wallet:*` po teście i odpowiedzi API pod kątem wartości pasujących do PAN (Luhn, 13–19 cyfr) — zero trafień; bramka blokuje zależności `stripe`, `@stripe/*`.
+- Test `tests/test_no_card_data.py` przeszukuje schemat bazy `nexus_wallet`, zawartość kluczy Valkey `wallet:*` po teście i odpowiedzi API pod kątem wartości pasujących do PAN (Luhn, 13–19 cyfr) — zero trafień; kontrola jakości blokuje zależności `stripe`, `@stripe/*`.
 
 ### 8.2 Świeże uwierzytelnienie
 
@@ -560,7 +560,7 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 **Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
 
-| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole w bramce | Krok w planie aplikacji |
+| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
 | Wallet | FastAPI — Python | 4 | tak / tak | 429 dla PDF | konsument `identity.account.deleted` + `passes.json` | wszystkie | `wallet.09` |
 

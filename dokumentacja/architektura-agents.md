@@ -16,7 +16,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `agents`, 25 |
-| Repozytorium | `nexus-ai/kod`, moduł `packages/agents` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/agents` (gałąź `main`, scalanie lokalne po zielonej kontroli jakości; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-agents` (produkcja), `nexus-agents-test` (przedsionek ekosystemu), `nexus-agents-przedsionek` (przedsionek składnika) |
 | Baza PostgreSQL | `nexus_agents` (klaster produkcji 5436), role `nexus_agents_app` (DML), `nexus_agents_migrator` (DDL, tylko jednostka `danaco-nexus-agents-migracje`) i `nexus_agents_maintenance` (retencja, usuwanie, pseudonimizacja); przedsionek ekosystemu `nexus_agents_test`, przedsionek składnika `nexus_agents_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_agents`, klucze `agents:*`, strumień `nexus:events:agents`; przedsionek ekosystemu `nexus_agents_test`, `test:agents:*`; przedsionek składnika `nexus_agents_przedsionek`, `przedsionek:agents:*` |
@@ -132,7 +132,7 @@ nexus-agents/
 ├── apps/api/src/nexus_agents/
 │   ├── app.py                        # aplikacja FastAPI, routery /api/agents/v1 i /api/agents/v1/internal
 │   ├── bff/                          # logowanie nexus-agents-web, sesja w Valkey, ciasteczko __Host-nexus_agents_session, shell/*, pośrednik /agent/*
-│   ├── auth.py                       # weryfikacja tokenu OIDC (JWKS nexus-identity), zakresy, bramka 402
+│   ├── auth.py                       # weryfikacja tokenu OIDC (JWKS nexus-identity), zakresy, kontrola planu (402)
 │   ├── config.py                     # ustawienia NEXUS_AGENTS_* (limity, adresy usług)
 │   ├── db.py                         # silnik, sesje, schemat `agents`
 │   ├── models/
@@ -679,7 +679,7 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 
 | Nr | Wymaganie | Test (asercja) | Źródło |
 |---|---|---|---|
-| P24 | zadanie przeglądarki agenta na urządzeniu (Nexus One) nie przechodzi przez piaskownicę serwera, ale żadne działanie z klas potwierdzenia 1–10 nie wykona się bez zdarzenia `confirmation.response` z gestem użytkownika | `tests/e2e/test_browser_contract.py` (`architektura-agents.md` `agents.10`) w bramce przedsionka `nexus-agents` | zagrożenie 52 |
+| P24 | zadanie przeglądarki agenta na urządzeniu (Nexus One) nie przechodzi przez piaskownicę serwera, ale żadne działanie z klas potwierdzenia 1–10 nie wykona się bez zdarzenia `confirmation.response` z gestem użytkownika | `tests/e2e/test_browser_contract.py` (`architektura-agents.md` `agents.10`) w kontroli jakości przedsionka `nexus-agents` | zagrożenie 52 |
 
 ### 13.3 Katalog działań rejestrowanych (minimum) (`solutions/13-r13.md` rozdz. 8.3)
 

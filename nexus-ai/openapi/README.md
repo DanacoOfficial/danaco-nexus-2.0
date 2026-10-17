@@ -1,7 +1,7 @@
 # nexus-ai/openapi
 
 ## Cel
-Opis API aplikacji (`openapi.json`, kontrola 19 bramki); trasy dopisują kroki modułów.
+Opis API aplikacji (`openapi.json`, kontrola jakości 19); trasy dopisują kroki modułów.
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.

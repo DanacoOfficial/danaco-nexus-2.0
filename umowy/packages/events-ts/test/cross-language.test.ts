@@ -29,7 +29,7 @@ function pythonCommand(): string[] | null {
 }
 
 const python = pythonCommand();
-// bramka pełna ustawia NEXUS_EVENTS_TEST_REQUIRE_PYTHON=1: brak partnera Pythona jest wtedy błędem, nie pominięciem
+// pełna kontrola jakości ustawia NEXUS_EVENTS_TEST_REQUIRE_PYTHON=1: brak partnera Pythona jest wtedy błędem, nie pominięciem
 if (python === null && process.env["NEXUS_EVENTS_TEST_REQUIRE_PYTHON"] === "1") {
   throw new Error("test krzyżowy wymaga interpretera z nexus_events (NEXUS_EVENTS_TEST_PYTHON albo uv sync w platforma/)");
 }

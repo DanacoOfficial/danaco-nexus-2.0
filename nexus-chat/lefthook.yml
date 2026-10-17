@@ -1,10 +1,10 @@
 # Hooki gita zarządzane szkieletem: szybka pętla przy commicie, jakość przy wypchnięciu.
 pre-commit:
   jobs:
-    - name: bramka
-      run: bramka
+    - name: kontrola-szybka
+      run: danaco-quality-check
 
 pre-push:
   jobs:
-    - name: bramka-jakosc
-      run: bramka --jakosc
+    - name: kontrola-jakosc
+      run: danaco-quality-check --jakosc

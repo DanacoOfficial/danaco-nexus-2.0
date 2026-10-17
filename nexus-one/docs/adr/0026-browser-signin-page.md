@@ -11,7 +11,7 @@ ADR-0023 ustala, że przeglądarka dostaje poświadczenie urządzenia z Nexus Ac
 Ustalenia z Chromium 154:
 
 - Renderer strony WebUI z powiązaniami Mojo nie ma dostępu do sieci. `WebUIURLLoaderFactory` odrzuca inne
-  schematy niż `chrome://` i zabija renderer (`bad Mojo message: Incorrect scheme`). Potwierdził to test bramki F5.
+  schematy niż `chrome://` i zabija renderer (`bad Mojo message: Incorrect scheme`). Potwierdził to test kontroli F5.
 - Włączenie Sync-the-feature na desktopie wymaga dwóch kroków (jak w `turn_sync_on_helper.cc`):
   1. `SetPrimaryAccount(…, ConsentLevel::kSync)`;
   2. `SetInitialSyncFeatureSetupComplete()`.

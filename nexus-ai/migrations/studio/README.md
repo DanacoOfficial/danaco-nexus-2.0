@@ -10,7 +10,7 @@ Moduł studio, potok wydań `nexus-releases`.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | krok studio.01 | tak |
-| `alembic.ini` | konfiguracja Alembic; środowisko (schemat i tabela wersji) i szablon rewizji w `nexus_studio_api.migration_env`, rewizje w `versions/` | krok studio.03, naprawa bramki | tak |
+| `alembic.ini` | konfiguracja Alembic; środowisko (schemat i tabela wersji) i szablon rewizji w `nexus_studio_api.migration_env`, rewizje w `versions/` | krok studio.03, naprawa kontroli jakości | tak |
 | `versions/` | migracje; `0001` tworzy `projects`, `assets`, `renders` | krok studio.03 | tak |
 
 ## Sprzątanie

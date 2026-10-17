@@ -1,4 +1,4 @@
-# Wyniki budowy, testów i bramki — w każdym katalogu repozytorium
+# Wyniki budowy, testów i kontroli jakości — w każdym katalogu repozytorium
 node_modules/
 dist/
 .venv/

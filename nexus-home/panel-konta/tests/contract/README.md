@@ -4,7 +4,7 @@
 Testy zgodności deklaracji repozytorium ze schematami z `repozytorium/umowy/contracts` (kopie w `contracts/platform/`).
 
 ## Kto korzysta
-Bramka repozytorium.
+Kontrola jakości repozytorium.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

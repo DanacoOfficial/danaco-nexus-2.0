@@ -57,7 +57,7 @@ Renderery z `apps/services/`, instalator serwera, `doctor` (kontrole `sekrety` i
 | `values-postgres-ci.env` | wartości szablonów jednostek klastra PostgreSQL testowego CI (bez sekretów) | krok `platforma.E32` | tak |
 | `environments_layout.py` | katalogi aplikacji `nexus-<aplikacja>/{wersje,przedsionek,produkcja,przywracanie}` (rozstrzygnięcia 28 i 29) | krok `platforma.E28` | tak |
 | `environments_command.py` | podpolecenie `environments` instalatora | krok `platforma.E28` | tak |
-| `pipeline/` | konta potoku i kont bramki, sudoers, tabela nftables, katalogi rejestru wydań i skrzynka przyjęć (opis w `pipeline/README.md`) | kroki `platforma.E29`, `E30`, `W07` | tak |
+| `pipeline/` | konta potoku i kont kontroli jakości, sudoers, tabela nftables, katalogi rejestru wydań i skrzynka przyjęć (opis w `pipeline/README.md`) | kroki `platforma.E29`, `E30`, `W07` | tak |
 | `errors.py` | wyjątki i kody wyjścia (1 błąd, 2 argumenty i blokada, 3 suma) | krok `platforma.E11` | tak |
 
 ## Polecenia

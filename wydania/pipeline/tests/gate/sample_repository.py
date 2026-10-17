@@ -1,4 +1,4 @@
-"""Wspólne elementy repozytorium próbnego bramki: pliki czystego repozytorium i celowe błędy."""
+"""Wspólne elementy repozytorium próbnego kontroli jakości: pliki czystego repozytorium i celowe błędy."""
 
 from __future__ import annotations
 

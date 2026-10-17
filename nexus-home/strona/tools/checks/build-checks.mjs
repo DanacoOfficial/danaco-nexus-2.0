@@ -7,7 +7,7 @@ const directory = dirname(fileURLToPath(import.meta.url));
 const production = distDirectory();
 const staging = join(production, "..", "site-staging");
 
-/** Kontrole bramki budowy (architektura-witryna.md rozdz. 9.1), każda w osobnym procesie; [skrypt, argumenty]. */
+/** Kontrole jakości budowy (architektura-witryna.md rozdz. 9.1), każda w osobnym procesie; [skrypt, argumenty]. */
 const CHECKS = [
   ["prices.mjs", ["--dist", production]],
   ["routes.mjs", ["--dist", production]],

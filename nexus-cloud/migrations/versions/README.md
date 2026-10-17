@@ -4,7 +4,7 @@
 Rewizje Alembic bazy `nexus_cloud`, każda z nagłówkiem fazy.
 
 ## Kto korzysta
-Polecenie migracji z `nexus-release.toml`, kontrola 20 bramki.
+Polecenie migracji z `nexus-release.toml`, kontrola jakości 20.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

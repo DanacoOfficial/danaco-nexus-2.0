@@ -4,7 +4,7 @@
 Kontrakty własne składnika: schematy zdarzeń `events/<type>.v<n>.json` i oczekiwania wobec innych składników `expectations/*.json`.
 
 ## Kto korzysta
-Kontrola 19 bramki, budowa główna ekosystemu.
+Kontrola jakości 19, budowa główna ekosystemu.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -1,4 +1,4 @@
-"""Składnik w podkatalogu repozytorium wspólnego: bramka ocenia tylko pliki składnika."""
+"""Składnik w podkatalogu repozytorium wspólnego: kontrola jakości ocenia tylko pliki składnika."""
 
 from __future__ import annotations
 

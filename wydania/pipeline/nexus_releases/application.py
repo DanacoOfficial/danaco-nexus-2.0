@@ -2,7 +2,7 @@
 
 Aplikacja ma jedno repozytorium wewnętrzne `<element>/kod` i jedną wersję. `nexus-release.toml`
 w korzeniu `kod/` deklaruje wydanie; gdy ma pole `parts`, każda część (podkatalog z własnym
-`nexus-release.toml` i własną bramką) trafia do artefaktu w podkatalogu o tej samej nazwie.
+`nexus-release.toml` i własną kontrolą jakości) trafia do artefaktu w podkatalogu o tej samej nazwie.
 """
 
 from __future__ import annotations

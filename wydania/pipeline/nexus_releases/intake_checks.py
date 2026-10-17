@@ -109,17 +109,20 @@ def check_gate(manifest: dict[str, Any], directory: Path) -> None:
     report_file = directory / submission.REPORT_FILE
     _require(
         suma_pliku(report_file) == manifest["gate"]["report_sha256"],
-        "suma raportu bramki różni się od manifestu",
+        "suma raportu kontroli jakości różni się od manifestu",
     )
     report = json.loads(report_file.read_text(encoding="utf-8"))
-    _require(report.get("result") == "green", "raport bramki nie jest zielony")
+    _require(report.get("result") == "green", "raport kontroli jakości nie jest zielony")
     _require(
-        report.get("event") == "push" and not report.get("preview"), "raport bramki spoza `push`"
+        report.get("event") == "push" and not report.get("preview"),
+        "raport kontroli jakości spoza `push`",
     )
-    _require(report.get("commit") == manifest["commit"], "raport bramki dotyczy innego commita")
+    _require(
+        report.get("commit") == manifest["commit"], "raport kontroli jakości dotyczy innego commita"
+    )
     tests = manifest["gate"]["tests"]
-    _require(tests["full_run"] is True, "bramka nie wykonała pełnego przebiegu testów")
-    _require(tests["failed"] == 0, "bramka ma niezaliczone testy")
+    _require(tests["full_run"] is True, "kontrola jakości nie wykonała pełnego przebiegu testów")
+    _require(tests["failed"] == 0, "kontrola jakości ma niezaliczone testy")
     _require(
         tests["executed"] == tests["collected"] - tests["deselected"],
         f"gate.tests.executed ({tests['executed']}) różni się od zebranych minus odznaczone "
@@ -127,7 +130,8 @@ def check_gate(manifest: dict[str, Any], directory: Path) -> None:
     )
     gate = manifest["gate"]
     _require(
-        gate["osv"]["findings"] == 0 and gate["gitleaks"]["findings"] == 0, "bramka ma ustalenia"
+        gate["osv"]["findings"] == 0 and gate["gitleaks"]["findings"] == 0,
+        "kontrola jakości ma ustalenia",
     )
     _require(
         gate["trivy"]["high"] == 0 and gate["trivy"]["critical"] == 0, "skan artefaktu ma ustalenia"

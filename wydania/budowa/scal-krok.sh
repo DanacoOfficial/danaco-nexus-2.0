@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Scala gałąź kroku do main w repositories/<element> (repozytorium wewnętrzne, bez zdalnego) po zielonej bramce,
+# Scala gałąź kroku do main w repositories/<element> (repozytorium wewnętrzne, bez zdalnego) po zielonej kontroli jakości,
 # przenosi stan elementu do repositories/danaco-nexus-2.0/<element> (git subtree) i wypycha go na GitHub.
 # Użycie: scal-krok.sh <element> <krok>
-# Bramka obejmuje całą aplikację: każdą część z pola `parts` w nexus-release.toml repozytorium elementu albo jego korzeń.
+# Kontrola jakości obejmuje całą aplikację: każdą część z pola `parts` w nexus-release.toml repozytorium elementu albo jego korzeń.
 set -uo pipefail
 E=$1; K=$2
 P=/danaco-nexus/danaco-projects/danaco-nexus-2.0
@@ -19,7 +19,7 @@ fi
 CZESCI=$(python3 -c 'import sys, tomllib; print(" ".join(tomllib.load(open(sys.argv[1], "rb")).get("parts", [])))' "$D/nexus-release.toml" 2>/dev/null)
 for C in ${CZESCI:-.}; do
   ID=$K; [ "$C" = . ] || ID="$K-$C"
-  "$P/repositories/danaco-nexus-2.0/wydania/budowa/bramka-kroku.sh" "$D/$C" "$ID" || { echo "$K: bramka CZERWONA ($C)"; exit 1; }
+  "$P/repositories/danaco-nexus-2.0/wydania/budowa/kontrola-kroku.sh" "$D/$C" "$ID" || { echo "$K: kontrola jakości CZERWONA ($C)"; exit 1; }
 done
 [ -z "$(git -C "$KOD" status --porcelain)" ] || { echo "repositories/$E: niezapisane zmiany na main"; exit 1; }
 # tytuł z ostatniego commitu pracy, nie z automatycznego zapisu zabezpieczającego (zabezpiecz_prace.py)
@@ -34,7 +34,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; then
 fi
 git -C "$KOD" worktree remove "$D" && git -C "$KOD" branch -q -D "krok/$K"
 "$P/repositories/danaco-nexus-2.0/wydania/budowa/wyslij-element.sh" "$E" || exit 1
-# po scaleniu zbędne są zielone przebiegi bramki, postęp i notatka kroku; przebiegi czerwone zostają
+# po scaleniu zbędne są zielone przebiegi kontroli jakości, postęp i notatka kroku; przebiegi czerwone zostają
 # w dzienniki/<krok>/<czas>/ jako ślad (np. niestabilnych testów)
 for P in "$B/dzienniki/$K"/*/ "$B/dzienniki/$K"-*/*/; do
   [ -f "$P/gate.txt" ] && grep -q '^Wynik: ZIELONA' "$P/gate.txt" && rm -rf "$P"

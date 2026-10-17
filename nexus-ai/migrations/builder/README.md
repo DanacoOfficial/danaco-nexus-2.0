@@ -1,7 +1,7 @@
 # nexus-ai/migrations/builder
 
 ## Cel
-Migracje schematu `builder` bazy PostgreSQL modułu builder (Alembic). Każda migracja ma w pierwszych wierszach nagłówek `# phase: expand|contract|data`; faza `expand` zawiera wyłącznie zmiany addytywne (kontrola 20 bramki).
+Migracje schematu `builder` bazy PostgreSQL modułu builder (Alembic). Każda migracja ma w pierwszych wierszach nagłówek `# phase: expand|contract|data`; faza `expand` zawiera wyłącznie zmiany addytywne (kontrola jakości 20).
 
 ## Kto korzysta
 Polecenie `nexus-builder-migrate` (rola bazy `nexus_builder_migrator`, tylko jednostka migracji), potok wydań `nexus-releases`, agenci budowy Nexus 2.0.

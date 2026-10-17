@@ -4,7 +4,7 @@
 Testy modułu uprawnień.
 
 ## Kto korzysta
-Bramka repozytorium.
+Kontrola jakości repozytorium.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

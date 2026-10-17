@@ -83,7 +83,7 @@ def _extract(
     locks = count_archive_locks(files)
     if locks != manifest["gate"]["osv"]["lockfiles"]:
         raise Rejected(
-            f"archiwum ma {locks} blokad, a bramka przeskanowała "
+            f"archiwum ma {locks} blokad, a kontrola jakości przeskanowała "
             f"{manifest['gate']['osv']['lockfiles']}"
         )
     python = manifest["runtime"]["python"]

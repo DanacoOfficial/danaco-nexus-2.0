@@ -173,7 +173,7 @@ def switch_ecosystem(
 
 
 def deploy_caddy(env_name: str, deployment: Deployment) -> None:
-    """Wdrożenie bramy HTTP środowiska poleceniem `caddy deploy` (render i przeładowanie)."""
+    """Wdrożenie serwera Caddy środowiska poleceniem `caddy deploy` (render i przeładowanie)."""
     result = deployment.run([platform_command(), "caddy", "deploy", "--environment", env_name])
     if result.returncode != 0:
         raise SwitchError(f"caddy deploy dla {env_name} zakończone błędem")

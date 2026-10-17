@@ -29,7 +29,7 @@ z inną kompilacją Chromium.
   i bez PGO bywają wolniejsze o kilkadziesiąt procent. Na tej podstawie nie wolno jednak deklarować spełnienia
   NF-2. Rozstrzygają dwa działania:
   1. pomiar na budowie wydania (`linux_x64_official`: ThinLTO, PGO) z renderowaniem GPU na hoście z
-     wyświetlaczem — bramka F14;
+     wyświetlaczem — kontrola F14;
   2. własna strona nowej karty Nexus (F9, BR-2): lekki szablon Lit bez modułów zdalnych, z budżetem
      wydajności w teście.
 - NF-3: wynik bazowy do porównania z Microsoft Edge na tym samym scenariuszu (B10).

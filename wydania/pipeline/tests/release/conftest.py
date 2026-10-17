@@ -1,4 +1,4 @@
-"""Repozytorium z commitem, raportem bramki, kluczami podpisu i ustawieniami przyjęcia."""
+"""Repozytorium z commitem, raportem kontroli jakości, kluczami podpisu i ustawieniami przyjęcia."""
 
 from __future__ import annotations
 

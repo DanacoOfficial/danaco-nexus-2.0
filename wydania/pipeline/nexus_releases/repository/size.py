@@ -1,4 +1,4 @@
-"""Rozmiar kodu (kontrola 32 bramki, zał. A.13): pliki, pliki zbiorcze i rozmiar PR."""
+"""Rozmiar kodu (kontrola jakości 32, zał. A.13): pliki, pliki zbiorcze i rozmiar PR."""
 
 from __future__ import annotations
 

@@ -405,7 +405,7 @@ Fragment deklaracji:
 
 **Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
 
-| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole w bramce | Krok w planie aplikacji |
+| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
 | Contacts | NestJS — TypeScript | 4 | tak / tak | kontrola przed zapisem zdjęcia, 429 | konsument `identity.account.deleted` + `.vcf` | wszystkie | `contacts.09` |
 

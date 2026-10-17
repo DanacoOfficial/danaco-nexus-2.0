@@ -1,4 +1,4 @@
-"""`artifact build`: przesyłka ze skrzynki, raport bramki i determinizm archiwum."""
+"""`artifact build`: przesyłka ze skrzynki, raport kontroli jakości i determinizm archiwum."""
 
 from __future__ import annotations
 

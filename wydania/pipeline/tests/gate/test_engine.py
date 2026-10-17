@@ -1,4 +1,4 @@
-"""Testy silnika bramki na kontrolach próbnych."""
+"""Testy silnika kontroli jakości na kontrolach próbnych."""
 
 from __future__ import annotations
 
@@ -155,7 +155,7 @@ def test_run_via_module(create_repository: RepositoryFactory, tmp_path: Path) ->
         env={"PYTHONPATH": str(Path(__file__).resolve().parents[2])},
     )
     assert result.code == 0, result.output
-    assert "Bramka: zielona" in result.output
+    assert "Kontrola jakości: zielona" in result.output
     assert time.monotonic() - start < 30
 
 

@@ -20,16 +20,16 @@ Autorzy składnika, potok wydań `nexus-releases`, właściciel.
 | `tools/` | skrypty deweloperskie i budowy | szkielet repozytorium | tak |
 | `deploy/` | szablony jednostek | szkielet repozytorium | tak |
 | `docs/` | dokumentacja | szkielet repozytorium | tak |
-| `nexus-release.toml` | deklaracja składnika: id, warstwa, rodzaje, profile bramki | szkielet repozytorium | tak |
+| `nexus-release.toml` | deklaracja składnika: id, warstwa, rodzaje, profile kontroli jakości | szkielet repozytorium | tak |
 | `app.manifest.json` | wpis składnika w rejestrze aplikacji (zał. A.9 architektury) | krok `chat.01` | tak |
 | `package.json`, `pnpm-workspace.yaml`, `turbo.json` | obszar roboczy pakietów JavaScript i zadania Turborepo | szkielet repozytorium | tak |
 | `pyproject.toml`, `uv.lock`, `ruff.toml` | obszar roboczy `uv`, blokada zależności i reguły ruff | szkielet repozytorium | tak |
 | `pnpm-lock.yaml` | blokada zależności JavaScript | szkielet repozytorium | tak |
 | `eslint.config.mjs`, `eslint.rules.mjs` | konfiguracja ESLint i reguły rozmiaru kodu | szkielet repozytorium | tak |
-| `.bramka.toml`, `lefthook.yml` | konfiguracja szybkiej bramki i haków git | szkielet repozytorium | tak |
+| `.quality-check.toml`, `lefthook.yml` | konfiguracja szybkiej kontroli jakości (`danaco-quality-check`) i haków git | szkielet repozytorium | tak |
 | `.python-version`, `.nvmrc`, `.npmrc` | wersje interpreterów i rejestr pakietów `@nexus` | szkielet repozytorium | tak |
 | `vitest.config.ts` | zakres testów i pokrycia vitest | krok `chat.01` | tak |
 | `.gitignore` | pliki pomijane przez git | szkielet repozytorium | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu. Przepływy GitHub Actions nie są częścią repozytorium: bramka działa na serwerze.
+Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu. Przepływy GitHub Actions nie są częścią repozytorium: kontrola jakości działa na serwerze.

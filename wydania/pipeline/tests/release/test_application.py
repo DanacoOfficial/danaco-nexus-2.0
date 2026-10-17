@@ -1,4 +1,4 @@
-"""Aplikacja jako jednostka wydania: deklaracja z częściami i raport bramki aplikacji."""
+"""Aplikacja jako jednostka wydania: deklaracja z częściami i raport kontroli jakości aplikacji."""
 
 from __future__ import annotations
 

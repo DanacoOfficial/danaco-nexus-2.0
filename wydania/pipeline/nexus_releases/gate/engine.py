@@ -1,4 +1,4 @@
-"""Silnik bramki: dobór kontroli do profili, uruchomienie, raport, sprzątanie."""
+"""Silnik kontroli jakości: dobór kontroli do profili, uruchomienie, raport, sprzątanie."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def _execute_check(check: Check, context: Context) -> CheckResult:
         try:
             outcome = check.function(context)
         except CHECK_ERRORS as error:
-            outcome = Outcome.red("bramka", [f"{type(error).__name__}: {error}"])
+            outcome = Outcome.red("kontrola-jakosci", [f"{type(error).__name__}: {error}"])
     return CheckResult(
         check.number,
         check.name,
@@ -68,7 +68,7 @@ def _require_clean_tree(directory: Path) -> None:
 
 
 def _head_commit(directory: Path) -> str:
-    """Pełny skrót commita, na którym działa bramka; pusty poza repozytorium git."""
+    """Pełny skrót commita, na którym działa kontrola jakości; pusty poza repozytorium git."""
     head = run_command(["git", "rev-parse", "HEAD"], directory, limit_s=60)
     return head.output.strip() if head.code == 0 else ""
 
@@ -133,5 +133,5 @@ def summary(report: Report) -> str:
         marker = "CZERWONA" if entry.result == RED else "zielona"
         lines.append(f"{entry.number:>2} {entry.name}: {marker} ({entry.time_s:.1f} s)")
         lines.extend(f"     - {note}" for note in entry.notes[:20])
-    lines.append("Bramka: " + ("zielona" if report.green else "CZERWONA"))
+    lines.append("Kontrola jakości: " + ("zielona" if report.green else "CZERWONA"))
     return "\n".join(lines)

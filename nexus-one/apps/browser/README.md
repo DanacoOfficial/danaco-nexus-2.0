@@ -60,7 +60,7 @@ Przedsionek Nexusa: `--nexus-oidc-issuer=https://test.danaco-nexus.pl`,
 `--google-apis-url=https://test.danaco-nexus.pl/nexus-one/sync/`,
 `--sync-url=https://test.danaco-nexus.pl/nexus-one/sync/v1/sync`.
 
-## Test bramki F5 (dwa profile, logowanie kontem Nexus)
+## Test kontroli F5 (dwa profile, logowanie kontem Nexus)
 
 ```bash
 cd test/e2e && pnpm install
@@ -84,7 +84,7 @@ Skrypt przygotowuje środowisko i sprawdza logowanie oraz synchronizację:
 
 Wszystkie testy przyjmują ścieżkę binarki jako pierwszy argument; usługi uruchamiają z katalogów `dist`.
 Testy `assistant-panel`, `family-policy`, `extension-cws`, `sidebar-panel` i `cloud-backup` korzystają
-z implementacji referencyjnych Nexus One (konto, chmura, brama modeli) i logowania sprzed ADR-0050 — do przepisania
+z implementacji referencyjnych Nexus One (konto, chmura, pośrednik modeli) i logowania sprzed ADR-0050 — do przepisania
 na API Nexusa 2.0 w kroku `one.22` (`repozytorium/dokumentacja/plan-wykonawczy-one.md`).
 
 | Test | Sprawdza | Dodatkowe argumenty |

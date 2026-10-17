@@ -1,7 +1,7 @@
-"""`nexus-releases artifact build`: przesyłka z artefaktem aplikacji, manifestem i dowodami bramki.
+"""`nexus-releases artifact build`: przesyłka z artefaktem aplikacji, manifestem i dowodami kontroli jakości.
 
 Artefakt obejmuje całą aplikację z `<element>/kod` (rozstrzygnięcie 29); części aplikacji trafiają
-do podkatalogów artefaktu, a ich raporty bramki składają się w jeden raport aplikacji.
+do podkatalogów artefaktu, a ich raporty kontroli jakości składają się w jeden raport aplikacji.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def _reports(request: BuildRequest, application: Application) -> list[dict]:
     files = [part.directory / GATE_REPORT for part in application.parts]
     missing = [str(file) for file in files if not file.is_file()]
     if missing:
-        raise BladWydania("Brak raportu bramki części: " + ", ".join(missing))
+        raise BladWydania("Brak raportu kontroli jakości części: " + ", ".join(missing))
     return [json.loads(file.read_text(encoding="utf-8")) for file in files]
 
 
@@ -128,7 +128,7 @@ def _check_locks(results: dict, lock_count: int) -> None:
     reported = results[5]["counts"].get("locks", 0)
     if reported != lock_count:
         raise BladWydania(
-            f"Bramka przeskanowała {reported} blokad, a artefakt zawiera {lock_count}."
+            f"Kontrola jakości przeskanowała {reported} blokad, a artefakt zawiera {lock_count}."
         )
 
 

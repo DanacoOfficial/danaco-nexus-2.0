@@ -27,4 +27,4 @@ kompilacja Nexus One (linia 2, repozytorium Nexus One) z tożsamością „Danac
 - Instalacje obu kompilacji Nexus One na jednej maszynie nie nadpisują się (poza nazwą skrótu „Nexus One”).
 - Podpis Authenticode instalatora wymaga certyfikatu (B3); bez niego SmartScreen ostrzega przy instalacji.
 - `chrome/test/mini_installer/variable_expander.py` zawiera stare CLSID Chromium — testy `mini_installer`
-  Chromium nie są uruchamiane w bramkach Nexus One.
+  Chromium nie są uruchamiane w kontrolach jakości Nexus One.

@@ -4,7 +4,7 @@
 Testy schematu `workspace` na prawdziwym PostgreSQL: migracje w górę i w dół, ograniczenia, izolacja wierszy (RLS) i uprawnienia ról.
 
 ## Kto korzysta
-Bramka kroków `workspace.*`, agenci budowy Nexus 2.0.
+Kontrola jakości kroków `workspace.*`, agenci budowy Nexus 2.0.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

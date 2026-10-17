@@ -1,4 +1,4 @@
-"""Katalogi tymczasowe, które przebieg bramki może zostawić w repozytorium."""
+"""Katalogi tymczasowe, które przebieg kontroli jakości może zostawić w repozytorium."""
 
 from __future__ import annotations
 

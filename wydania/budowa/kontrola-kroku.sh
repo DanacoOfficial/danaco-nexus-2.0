@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Bramka gałęzi kroku: nexus-releases gate z narzędziem z repositories/danaco-nexus-2.0/wydania (main).
-# Użycie: bramka-kroku.sh <katalog składnika w drzewie roboczym> <identyfikator kroku>
+# Kontrola jakości gałęzi kroku: nexus-releases gate z narzędziem z repositories/danaco-nexus-2.0/wydania (main).
+# Użycie: kontrola-kroku.sh <katalog składnika w drzewie roboczym> <identyfikator kroku>
 # Każdy przebieg zapisuje się do build/workspace/dzienniki/<krok>/<czas UTC>/ (gate.txt, gate.json, wyjścia);
 # kopia ostatniego gate.txt i gate.json leży w dzienniki/<krok>/. Na ekran tylko czerwone kontrole.
 set -uo pipefail
@@ -12,8 +12,8 @@ LOG=$KATALOG/$(date -u +%Y%m%d-%H%M%S)
 VENV=$TMPDIR/venv-$KROK
 mkdir -p "$LOG"
 cd "$DRZEWO" || exit 2
-# repozytoria elementów (repositories/nexus-<element>) nie mają zdalnego: bazą PR dla kontroli bramki jest lokalny main; ref istnieje tylko
-# na czas bramki, bo nieaktualny origin/main zafałszowałby diff kolejnej bramki
+# repozytoria elementów (repositories/nexus-<element>) nie mają zdalnego: bazą PR dla kontroli jakości jest lokalny main; ref istnieje tylko
+# na czas kontroli jakości, bo nieaktualny origin/main zafałszowałby diff kolejnego przebiegu
 if ! git remote | grep -q .; then
   git update-ref refs/remotes/origin/main main
   trap 'git update-ref -d refs/remotes/origin/main' EXIT

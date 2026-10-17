@@ -65,10 +65,10 @@ def _children(parent: int) -> set[int]:
 
 
 def _set_subreaper(enabled: bool) -> bool:
-    """Linux: procesy osierocone w poddrzewie trafiają do procesu bramki zamiast do init.
+    """Linux: procesy osierocone w poddrzewie trafiają do procesu kontroli jakości zamiast do init.
 
     Serwer podglądu uruchamiany przez `pnpm` zakłada własną sesję i przeżywa zabicie grupy,
-    gdy `pnpm` już się zakończył; bez przejęcia zostaje na porcie i psuje kolejne bramki.
+    gdy `pnpm` już się zakończył; bez przejęcia zostaje na porcie i psuje kolejne przebiegi kontroli jakości.
     """
     try:
         libc = ctypes.CDLL(None, use_errno=True)
@@ -78,7 +78,7 @@ def _set_subreaper(enabled: bool) -> bool:
 
 
 def _kill_adopted(before: set[int]) -> None:
-    """SIGKILL dla procesów przejętych przez bramkę (z poddrzewami) i zebranie ich statusu."""
+    """SIGKILL dla procesów przejętych przez kontrolę jakości (z poddrzewami) i zebranie ich statusu."""
     adopted = _children(os.getpid()) - before
     pending = list(adopted)
     victims: set[int] = set()

@@ -13,7 +13,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | `media/manifest.mjs` | budowa i weryfikacja manifestu sum SHA-256 mediów (`buduj`, `sprawdz`) oraz kontrola budżetów R9 (`budzety`) | krok `witryna.08` | tak |
 | `build-both.mjs` | budowa obu wariantów i site-urls.json | witryna.02 | tak |
 | `screenshots.mjs` | zrzuty ekranów w dwóch szerokościach i motywach | witryna.02 | tak |
-| `checks/` | kontrole bramki i kontrola wersji | witryna.02 | tak |
+| `checks/` | kontrole jakości i kontrola wersji | witryna.02 | tak |
 | `content/` | adapter eksportu treści wersji 1 na 2 i przygotowanie wejść budowy | witryna.09 | tak |
 | `schema.mjs` | walidator podzbioru JSON Schema dla kontraktów | witryna.10 | tak |
 | `downloads.mjs` | wczytanie manifestu pobierania, walidacja i sprawdzanie adresów | witryna.10 | tak |

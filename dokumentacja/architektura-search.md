@@ -193,7 +193,7 @@ Zakres na wszystkich trasach: `nexus.search.internal`.
 
 #### 3.3.1 Trasy
 
-Implementują: `nexus-mail`, `nexus-cloud`, `nexus-photos`, `nexus-calendar`, `nexus-contacts`, `nexus-chat`. Pakiet `packages/search-contract` (schemat, OpenAPI, polecenie `nexus-search-contract test --base-url <adres>`) wchodzi do bramki jakości każdej z tych aplikacji.
+Implementują: `nexus-mail`, `nexus-cloud`, `nexus-photos`, `nexus-calendar`, `nexus-contacts`, `nexus-chat`. Pakiet `packages/search-contract` (schemat, OpenAPI, polecenie `nexus-search-contract test --base-url <adres>`) wchodzi do kontroli jakości każdej z tych aplikacji.
 
 | Metoda | Trasa w aplikacji źródłowej | Zasada | Uwierzytelnienie |
 |---|---|---|---|
@@ -584,7 +584,7 @@ Kolejność włączania źródeł: `mail` → `cloud` → `contacts` → `calend
 
 | Aplikacja / składnik | Co musi dostarczyć | Nakład po stronie aplikacji (w jej planie) |
 |---|---|---|
-| `mail` | trasa `search-documents` (dokument, lista z kursorem stanu JMAP), zdarzenia `mail.message.*`, `mail.mailbox.deleted`, `sensitivity` dla E2E, test kontraktowy w bramce | 3 (`mail.05`) |
+| `mail` | trasa `search-documents` (dokument, lista z kursorem stanu JMAP), zdarzenia `mail.message.*`, `mail.mailbox.deleted`, `sensitivity` dla E2E, test kontraktowy w kontroli jakości | 3 (`mail.05`) |
 | `cloud` | zdarzenia `cloud.file.*` (z `node_type`), `cloud.folder.created`, `cloud.share.created` / `.deleted` z `file_id` i `recipient_user_id` (także przy wygaśnięciu udziału) — `cloud.13`; trasa z `content_url` i `path_prefix`, `acl.users` z udziałów — `cloud.14` | 3 (`cloud.13`, `cloud.14`) |
 | `photos` | trasa `search-documents`, zdarzenia `photos.photo.*`, `photos.album.*`; nazwa miejsca bez współrzędnych | 1,5 (`photos.10`) |
 | `calendar` | trasa dla `event`, `task`, `note`; `search-acl-groups`; zdarzenia `calendar.calendar.shared` / `.unshared` | 2,5 (`calendar.09`, `calendar.10`) |
@@ -600,7 +600,7 @@ Kolejność włączania źródeł: `mail` → `cloud` → `contacts` → `calend
 
 #### 10.6.2 Pozycje do kryteriów kroków aplikacji
 
-Wspólny test: `nexus-search-contract test --base-url <aplikacja na przedsionku>` z pakietu `search.08` zielony w bramce aplikacji.
+Wspólny test: `nexus-search-contract test --base-url <aplikacja na przedsionku>` z pakietu `search.08` zielony w kontroli jakości aplikacji.
 
 | Krok aplikacji | Pozycja | Test |
 |---|---|---|
@@ -655,7 +655,7 @@ Wspólny test: `nexus-search-contract test --base-url <aplikacja na przedsionku>
 
 **Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
 
-| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole w bramce | Krok w planie aplikacji |
+| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
 | Search | FastAPI — Python | 4 | tak / tak (największy konsument) | nieliczony | konsument `identity.account.deleted` + `settings.json` | wszystkie | `search.15` |
 

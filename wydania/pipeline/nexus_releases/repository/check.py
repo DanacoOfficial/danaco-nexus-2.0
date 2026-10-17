@@ -1,4 +1,4 @@
-"""Kontrola repozytorium (`repository check`, kontrola 2 bramki): układ, deklaracja i dryf szablonu."""
+"""Kontrola repozytorium (`repository check`, kontrola jakości 2): układ, deklaracja i dryf szablonu."""
 
 from __future__ import annotations
 

@@ -2,7 +2,7 @@
 # id jest identyfikatorem składnika z platforma/apps/services/components.json (pole id_kodu).
 # repository to aplikacja, czyli katalog elementu z repozytorium wewnętrznym kod/ (rozstrzygnięcie 29):
 # wydanie obejmuje całą aplikację; składnik o id równym nazwie aplikacji bez `nexus-` jest jej deklaracją wydania.
-# Profil `free` mają wszystkie repozytoria z layer różnym od `premium` (kontrola 6 bramki).
+# Profil `free` mają wszystkie repozytoria z layer różnym od `premium` (kontrola jakości 6).
 schema = 1
 
 [[repository]]

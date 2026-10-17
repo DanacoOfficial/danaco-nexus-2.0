@@ -16,10 +16,10 @@ DEFAULT_TEMPLATE = binding_file(
 )
 SUFFIX = ".tmpl"
 PLACEHOLDER = re.compile(r"\{%([a-z_]+)%\}")
-#: pliki, których treść jest w całości zarządzana szablonem (kontrola 2 bramki)
+#: pliki, których treść jest w całości zarządzana szablonem (kontrola jakości 2)
 MANAGED_FILES = (
     ".npmrc",
-    ".bramka.toml",
+    ".quality-check.toml",
     "lefthook.yml",
     "turbo.json",
     "ruff.toml",

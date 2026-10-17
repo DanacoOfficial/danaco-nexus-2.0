@@ -1,4 +1,4 @@
-"""Kontrole bramki; import pakietu rejestruje wszystkie kontrole."""
+"""Kontrole jakości; import pakietu rejestruje wszystkie kontrole."""
 
 from . import (  # noqa: F401
     accessibility,

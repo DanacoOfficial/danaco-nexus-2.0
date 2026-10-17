@@ -11,7 +11,7 @@ Zasady stosowania:
 - Pierwszeństwo mają decyzje już podjęte: `contracts/`, `migrations/`, `events/`, `expectations/`, `redirects/`, `help/`, `decisions/`, `tools/`, `repository-template/` (zał. A.13); `staging` zamiast „przedsionek”, `previews` dla podglądów PR, `releases/` i `registries/` zamiast „rejestr”, `environments/<środowisko>/<aplikacja>/{app,config,data}`, `pipeline/{runs,locks,reports}`, `build/{state,logs,worktrees}` (rozstrzygnięcie 23); host `beta.danaco-nexus.pl` i `<id>.beta.danaco-nexus.pl` dla środowiska testerów, `<id>.staging.danaco-nexus.pl` dla przedsionków składników (rozstrzygnięcie 24); `config/observability/`, `tests/visual/screens/`, `/etc/danaco/caddy/staging-password` (rozstrzygnięcie 26 pkt 5).
 - Identyfikator środowiska testerów w katalogach, jednostkach, kontach i bazach pozostaje `test` (rozstrzygnięcie 23: `environments/test`); `beta` jest wyłącznie członem hosta (rozstrzygnięcie 24).
 - Rejestr wydań składników leży w `releases/apps/` (rozstrzygnięcie 23); poza tym katalogiem pojęcie „składnik” w kodzie to `component` (`components.json`, `--component`, pole `component`).
-- Poza słownikiem zostają: nazwy stanu wyjściowego obecnego systemu Nexus AI (np. `backend/nexus/platnosci/uslugi.py`, `/danaco/nexus/nexus-ai/...`, tabele monolitu `platnosci_*`, `poczta_skrzynki*`), które opisują stary kod; ścieżki publicznych adresów stron widoczne dla klienta (np. `/zaloguj`, `/cennik`, `/pomoc`) — to tekst dla ludzi, a parametry zapytań i trasy API podlegają słownikowi; nazwy narzędzi wspólnych serwera spoza repozytoriów Nexus 2.0 (program `bramka` z plikiem `.bramka.toml` i jego kluczami, `danaco-powiadom@`, `/etc/caddy/witryny/`).
+- Poza słownikiem zostają: nazwy stanu wyjściowego obecnego systemu Nexus AI (np. `backend/nexus/platnosci/uslugi.py`, `/danaco/nexus/nexus-ai/...`, tabele monolitu `platnosci_*`, `poczta_skrzynki*`), które opisują stary kod; ścieżki publicznych adresów stron widoczne dla klienta (np. `/zaloguj`, `/cennik`, `/pomoc`) — to tekst dla ludzi, a parametry zapytań i trasy API podlegają słownikowi; nazwy narzędzi wspólnych serwera spoza repozytoriów Nexus 2.0 (program `danaco-quality-check` z plikiem `.quality-check.toml` i jego kluczami, `danaco-powiadom@`, `/etc/caddy/witryny/`).
 - Polska nazwa z dokumentacji, której brak w tabeli, dostaje angielski termin branżowy, a wykonawca zapisuje parę „polska → angielska” w `/danaco-nexus/danaco-projects/danaco-nexus-2.0/build/workspace/dzienniki/propozycje-nazw.md` (rozstrzygnięcie 26 pkt 2).
 
 Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej nazwy.
@@ -27,10 +27,10 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `--kontrola` | `--check` | flaga CLI | `nexus-doctor --kontrola sekrety` — `plan-wykonawczy-platforma.md` |
 | `--lokalnie` | `--local` | flaga CLI | `--lokalnie` — `architektura-platforma.md` |
 | `--monolit` | `--monolith` | flaga CLI | `uslugi przelacz … --monolit` — `architektura-platforma.md` |
-| `--pelna` | `--full` | flaga CLI | `bramka --pelna` — `architektura-platforma.md` |
+| `--pelna` | `--full` | flaga CLI | `danaco-quality-check --pelna` — `architektura-platforma.md` |
 | `--pilne` | `--urgent` | flaga CLI | `--pilne` — `architektura-platforma.md` |
 | `--podglad` | `--preview` | flaga CLI | `--podglad` — `architektura-platforma.md` |
-| `--profil` | `--profile` | flaga CLI | `nexus-wydania bramka --profil premium` — `plan-wykonawczy-agent-nexus.md` |
+| `--profil` | `--profile` | flaga CLI | `nexus-wydania kontrola --profil premium` — `plan-wykonawczy-agent-nexus.md` |
 | `--raport` | `--report` | flaga CLI | `--raport` — `architektura-agent-nexus.md` |
 | `--rejestr` | `--registry` | flaga CLI | `nexus-events acl --rejestr` — `architektura-chat.md` |
 | `--skladnik` | `--component` | flaga CLI | `doctor --skladnik` — `architektura-platforma.md` |
@@ -116,7 +116,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `budowa/` | `build/` | katalog nexus-platform | `budowa/` — `architektura-platforma.md` |
 | `dane-testowe/` | `packages/test-data/` | katalog nexus-platform | `dane-testowe/` — `architektura-platforma.md` |
 | `doctor/` | `apps/doctor/` | katalog nexus-platform | `doctor/ — pakiet nexus_platform.doctor` — `architektura-platforma.md` |
-| `nexus_wydania/bramka/` | `nexus_releases/gate/` | katalog nexus-platform | `nexus_wydania/bramka/` — `architektura-platforma.md` |
+| `nexus_wydania/kontrola/` | `nexus_releases/gate/` | katalog nexus-platform | `nexus_wydania/kontrola/` — `architektura-platforma.md` |
 | `obserwowalnosc/` | `config/observability/` | katalog nexus-platform | `obserwowalnosc/` — `architektura-platforma.md` |
 | `obserwowalnosc/powiadom/` | `config/observability/notify/` | katalog nexus-platform | `nexus-platform/obserwowalnosc/powiadom/` — `solutions/12-r12.md` |
 | `operator/` | `apps/operator/` | katalog nexus-platform | `operator/api/` — `architektura-platforma.md` |
@@ -224,9 +224,9 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `srodowisko` | `environment` | kolumna | `srodowisko` — `architektura-platforma.md` |
 | `szczegoly` | `details` | kolumna | `szczegoly` — `architektura-nexus.md` |
 | `DokumentPrawny` | `LegalDocument` | komponent interfejsu | `src/components/DokumentPrawny.astro` — `architektura-witryna.md` |
-| `Gradienty` | `Gradients` | komponent interfejsu | `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,Brama,LukHero,Gradienty,Ikony}.astro` — `architektura-witryna.md` |
-| `KartaWpisu` | `PostCard` | komponent interfejsu | `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,Brama,LukHero,Gradienty,Ikony}.astro` — `architektura-witryna.md` |
-| `Okruszki` | `Breadcrumbs` | komponent interfejsu | `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,Brama,LukHero,Gradienty,Ikony}.astro` — `architektura-witryna.md` |
+| `Gradienty` | `Gradients` | komponent interfejsu | `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,LukHero,Gradienty,Ikony}.astro` — `architektura-witryna.md` |
+| `KartaWpisu` | `PostCard` | komponent interfejsu | `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,LukHero,Gradienty,Ikony}.astro` — `architektura-witryna.md` |
+| `Okruszki` | `Breadcrumbs` | komponent interfejsu | `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,LukHero,Gradienty,Ikony}.astro` — `architektura-witryna.md` |
 | `nexus-<id>-przedsionek` | `nexus-<id>-staging` | konto systemowe | `nexus-<id>-przedsionek` — `architektura-platforma.md` |
 | `nexus-potok` | `nexus-pipeline` | konto systemowe | `nexus-potok` — `architektura-platforma.md` |
 | `nexus-wydania` (konto) | `nexus-releases` | konto systemowe | `nexus-wydania` — `architektura-platforma.md` |
@@ -250,7 +250,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `martwe-zdarzenia` | `dead-letter-events` | nazwa kolejki | `martwe-zdarzenia` — `architektura-chat.md` |
 | `05-witryna-spojnosc` | `05-website-consistency` | nazwa kontroli | `05-witryna-spojnosc/PLAN.md` — `architektura-witryna.md` |
 | `ceny-zgodne` | `prices-consistent` | nazwa kontroli | `ceny-zgodne` — `architektura-witryna.md` |
-| `obserwowalnosc-bramka` | `observability-gate` | nazwa kontroli | `obserwowalnosc-bramka` — `solutions/12-r12.md` |
+| `kontrola-obserwowalnosci` | `observability-gate` | nazwa kontroli | `kontrola-obserwowalnosci` — `solutions/12-r12.md` |
 | `rejestr-zgodny` | `registry-consistent` | nazwa kontroli | `rejestr-zgodny` — `architektura-witryna.md` |
 | `website-cennik-zgodny` | `website-pricing-consistent` | nazwa kontroli | `website-cennik-zgodny` — `architektura-platforma.md` |
 | `nexus_wydania` | `nexus_releases` | pakiet Python | `nexus_wydania` — `architektura-platforma.md` |
@@ -276,8 +276,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `badania.spec.ts` | `research.spec.ts` | plik | `badania.spec.ts` — `plan-wykonawczy-ai.md` |
 | `billing-cennik.json` | `billing-pricing.json` | plik | `contracts/oczekiwania/billing-cennik.json` — `architektura-witryna.md` |
 | `.blokada` | `.lock` | plik | `/danaco/nexus/potok/robocze/blokady/przedsionek/<id>.blokada` — `architektura-platforma.md` |
-| `bramka-raport.json` | `gate-report.json` | plik | `bramka-raport.json` — `architektura-platforma.md` |
-| `bramka.yml` | `gate.yml` | plik | `bramka.yml` — `architektura-platforma.md` |
 | `buduj.sh` | `build.sh` | plik | `clients/extension/buduj.sh` — `solutions/09-r09.md` |
 | `cennik.js` | `pricing.js` | plik | `src/lib/cennik.js` — `architektura-witryna.md` |
 | `cennik.json` | `pricing.json` | plik | `cennik.json` — `architektura-platnosci.md` |
@@ -343,10 +341,11 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `kontakt.js` | `contact.js` | plik | `src/skrypty/kontakt.js` — `architektura-witryna.md` |
 | `konto.json` | `account.json` | plik | `contracts/przekierowania/konto.json` — `plan-wykonawczy-home.md` |
 | `kontrast.mjs` | `contrast.mjs` | plik | `kontrast.mjs` — `architektura-witryna.md` |
+| `kontrola.yml` | `gate.yml` | plik | `kontrola.yml` — `architektura-platforma.md` |
 | `korespondencja.py` | `correspondence.py` | plik | `korespondencja.py` — `solutions/07-r07.md` |
 | `kredyty.py` | `credits.py` | plik | `kredyty.py` — `solutions/03-r03.md` |
 | `.licencja.txt` | `.license.txt` | plik | `.licencja.txt` — `plan-wykonawczy-studio.md` |
-| `liczba_testow.py` | `test_count.py` | plik | `nexus_wydania/bramka/liczba_testow.py` — `architektura-platforma.md` |
+| `liczba_testow.py` | `test_count.py` | plik | `nexus_wydania/kontrola/liczba_testow.py` — `architektura-platforma.md` |
 | `main-z-pr.yml` | `main-without-pr.yml` | plik | `main-z-pr.yml` (dawny przepływ szablonu, usuwany przez `repository check --fix`) — `architektura-platforma.md` |
 | `mapa-pokrycia.csv` | `coverage-map.csv` | plik | `mapa-pokrycia.csv` — `architektura-platforma.md` |
 | `mapa-witryny.json` | `sitemap.json` | plik | `mapa-witryny.json` — `architektura-witryna.md` |
@@ -419,6 +418,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `przenies-tresc-prawna.mjs` | `migrate-legal-content.mjs` | plik | `narzedzia/przenies-tresc-prawna.mjs` — `architektura-witryna.md` |
 | `pseudonimizacja-klucz` | `pseudonymization-key` | plik | `pseudonimizacja-klucz` — `solutions/13-r13.md` |
 | `publikacja.py` | `publishing.py` | plik | `publikacja.py` — `architektura-builder.md` |
+| `raport-kontroli.json` | `gate-report.json` | plik | `raport-kontroli.json` — `architektura-platforma.md` |
 | `rejestr-aplikacji.json` | `app-registry.json` | plik | `wejscia/rejestr-aplikacji.json` — `architektura-witryna.md` |
 | `rejestr-aplikacji.przyklad.json` | `app-registry.example.json` | plik | `nexus-platform/contracts/rejestr-aplikacji.przyklad.json` — `architektura-platforma.md` |
 | `rejestr-aplikacji.schema.json` | `app-registry.schema.json` | plik | `nexus-platform/contracts/rejestr-aplikacji.schema.json` — `architektura-nexus.md` |
@@ -527,9 +527,6 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `uslugi zainstaluj` | `services install` | podpolecenie nexus-platform | `nexus-platform uslugi zainstaluj` — `plan-wykonawczy-agents.md` |
 | `akceptacja` | `approve` | podpolecenie nexus-releases | `nexus-wydania akceptacja website` — `architektura-platforma.md` |
 | `artefakt zbuduj` | `artifact build` | podpolecenie nexus-releases | `nexus-wydania artefakt zbuduj` — `solutions/11-r11.md` |
-| `bramka` (podpolecenie) | `gate` | podpolecenie nexus-releases | `nexus-wydania bramka --profil premium` — `plan-wykonawczy-agent-nexus.md` |
-| `bramka bezpieczenstwo-kontrakty` | `gate security-contracts` | podpolecenie nexus-releases | `nexus-wydania bramka bezpieczenstwo-kontrakty` — `solutions/13-r13.md` |
-| `bramka free-bez-ai` | `gate free-without-ai` | podpolecenie nexus-releases | `nexus-wydania bramka free-bez-ai` — `architektura-platforma.md` |
 | `cofnij` | `rollback` | podpolecenie nexus-releases | `nexus-wydania ekosystem cofnij --skladnik website` — `architektura-witryna.md` |
 | `ekosystem aktualizuj` | `ecosystem update` | podpolecenie nexus-releases | `nexus-wydania ekosystem aktualizuj` — `plan-wykonawczy-studio.md` |
 | `ekosystem cofnij` | `ecosystem rollback` | podpolecenie nexus-releases | `nexus-wydania ekosystem cofnij` — `architektura-platforma.md` |
@@ -542,6 +539,9 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `ekosystem test` | `ecosystem test` | podpolecenie nexus-releases | `nexus-wydania ekosystem test` — `architektura-platforma.md` |
 | `ekosystem zloz` | `ecosystem assemble` | podpolecenie nexus-releases | `nexus-wydania ekosystem zloz` — `architektura-platforma.md` |
 | `ekrany pokaz` | `screens show` | podpolecenie nexus-releases | `nexus-wydania ekrany pokaz` — `plan-wykonawczy-platforma.md` |
+| `kontrola` (podpolecenie) | `gate` | podpolecenie nexus-releases | `nexus-wydania kontrola --profil premium` — `plan-wykonawczy-agent-nexus.md` |
+| `kontrola bezpieczenstwo-kontrakty` | `gate security-contracts` | podpolecenie nexus-releases | `nexus-wydania kontrola bezpieczenstwo-kontrakty` — `solutions/13-r13.md` |
+| `kontrola free-bez-ai` | `gate free-without-ai` | podpolecenie nexus-releases | `nexus-wydania kontrola free-bez-ai` — `architektura-platforma.md` |
 | `migruj` | `migrate` | podpolecenie nexus-releases | `nexus-wydania migruj <id> --srodowisko produkcja --faza data` — `architektura-platforma.md` |
 | `pakiet aktualizuj` | `package update` | podpolecenie nexus-releases | `nexus-wydania pakiet aktualizuj <nazwa> <wersja>` — `architektura-platforma.md` |
 | `pakiet indeksuj` | `package index` | podpolecenie nexus-releases | `nexus-wydania pakiet indeksuj` — `architektura-platforma.md` |
@@ -674,7 +674,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `plany_obejrzane` | `plans_viewed` | zdarzenie lejka | `plany_obejrzane` — `solutions/14-r14.md` |
 | `platnosc_udana` | `payment_succeeded` | zdarzenie lejka | `platnosc_udana` — `solutions/14-r14.md` |
 | `NEXUS_BILLING_ENVIRONMENT=przedsionek` | `NEXUS_BILLING_ENVIRONMENT=staging` | zmienna środowiska | `NEXUS_BILLING_ENVIRONMENT=przedsionek` — `plan-wykonawczy-platnosci.md` |
-| `NEXUS_BRAMKA_PELNA_CO_H` | `NEXUS_FULL_GATE_INTERVAL_H` | zmienna środowiska | `NEXUS_BRAMKA_PELNA_CO_H` — `architektura-platforma.md` |
+| `NEXUS_KONTROLA_PELNA_CO_H` | `NEXUS_FULL_GATE_INTERVAL_H` | zmienna środowiska | `NEXUS_KONTROLA_PELNA_CO_H` — `architektura-platforma.md` |
 | `NEXUS_KREDYT_1K_WEJSCIE` | `NEXUS_CREDITS_PER_1K_INPUT` | zmienna środowiska | `NEXUS_KREDYT_1K_WEJSCIE` — `solutions/14-r14.md` |
 | `NEXUS_KREDYTY_ZDALNE` | `NEXUS_REMOTE_CREDITS` | zmienna środowiska | `NEXUS_KREDYTY_ZDALNE=1` — `solutions/03-r03.md` |
 | `NEXUS_MIN_OBSERWACJA_MIN` | `NEXUS_MIN_OBSERVATION_MIN` | zmienna środowiska | `NEXUS_MIN_OBSERWACJA_MIN` — `plan-wykonawczy-one.md` |

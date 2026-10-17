@@ -9,7 +9,7 @@ Kod składnika według architektury `/danaco-nexus/danaco-projects/danaco-nexus-
 Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `contracts/`, `migrations/`, `extensions/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`. Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
 
 ## Zasady
-Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej bramce (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
 
 ## Moduły
 - `packages/chat/` — czat, głos, analiza plików, OCR, tłumacz
@@ -22,8 +22,8 @@ Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej bramce
 - `packages/video/` — montaż i animacja
 - `packages/audio/` — mowa, transkrypcja, dźwięk
 
-## Bramka jakości
-Bramka: `nexus-releases gate` z `repozytorium/wydania` (ruff, mypy, vulture, pytest z pokryciem, eslint, tsc, vitest, gitleaks, osv-scanner i pozostałe kontrole); przed scaleniem kroku uruchamia ją `repozytorium/wydania/budowa/bramka-kroku.sh`. Zależności: `UV_PROJECT_ENVIRONMENT=<katalog> uv sync --python 3.12`, `pnpm install --frozen-lockfile`; `node_modules/.bin` i bin środowiska Pythona w `PATH`.
+## Kontrola jakości
+Kontrola jakości: `nexus-releases gate` z `repozytorium/wydania` (ruff, mypy, vulture, pytest z pokryciem, eslint, tsc, vitest, gitleaks, osv-scanner i pozostałe kontrole); przed scaleniem kroku uruchamia ją `repozytorium/wydania/budowa/kontrola-kroku.sh`. Zależności: `UV_PROJECT_ENVIRONMENT=<katalog> uv sync --python 3.12`, `pnpm install --frozen-lockfile`; `node_modules/.bin` i bin środowiska Pythona w `PATH`.
 
 ## Pliki korzenia
 | Plik | Rola |
@@ -32,7 +32,7 @@ Bramka: `nexus-releases gate` z `repozytorium/wydania` (ruff, mypy, vulture, pyt
 | `pyproject.toml`, `uv.lock` | obszar roboczy `uv` (pakiety Pythona), ustawienia mypy i pytest |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `eslint.config.mjs` | obszar roboczy pakietów JavaScript i reguły ESLint |
 | `vitest.config.ts` | ustawienia Vitest dla pakietów TypeScript |
-| `.bramka.toml`, `lefthook.yml`, `ruff.toml`, `turbo.json`, `eslint.rules.mjs` | ustawienia bramki, haków gita, ruff, zadań Turborepo i reguł rozmiaru (pliki zarządzane szablonem) |
+| `.quality-check.toml`, `lefthook.yml`, `ruff.toml`, `turbo.json`, `eslint.rules.mjs` | ustawienia kontroli jakości, haków gita, ruff, zadań Turborepo i reguł rozmiaru (pliki zarządzane szablonem) |
 | `.python-version`, `.nvmrc`, `.npmrc` | wersje interpreterów i rejestr pakietów `@nexus` |
 | `.gitignore` | pliki pomijane przez git |
 

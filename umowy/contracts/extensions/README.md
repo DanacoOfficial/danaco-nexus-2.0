@@ -4,7 +4,7 @@
 Schematy punktów rozszerzeń Premium (`architektura-nexus.md` zał. A.8): deklaracja aplikacji Free i Nexus Home, rejestracja działań w usłudze Premium oraz lista celów warstwy 3 generowana z rejestru aplikacji.
 
 ## Kto korzysta
-Biblioteka `nexus-app-contract` (polecenie `nexus-contract`), budowa główna `nexus-home`, repozytoria aplikacji Free (bramka), usługi Premium.
+Biblioteka `nexus-app-contract` (polecenie `nexus-contract`), budowa główna `nexus-home`, repozytoria aplikacji Free (kontrola jakości), usługi Premium.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -153,9 +153,9 @@ nexus-calendar/
 └── docs/adr/                   ADR aplikacji (C1–C10)
 ```
 
-Katalogi `contracts/`, `migrations/` i plik `nexus-release.toml` wynikają z szablonu repozytorium składowego `architektura-platforma.md` część W 2.4.1; `extensions/premium.json` i kroki bramki `nexus-contract check-events`, `nexus-contract check-extensions` — z szablonu wpięcia kontraktu `solutions/04-r04.md` (krok `r04.K08`).
+Katalogi `contracts/`, `migrations/` i plik `nexus-release.toml` wynikają z szablonu repozytorium składowego `architektura-platforma.md` część W 2.4.1; `extensions/premium.json` i kroki kontroli jakości `nexus-contract check-events`, `nexus-contract check-extensions` — z szablonu wpięcia kontraktu `solutions/04-r04.md` (krok `r04.K08`).
 
-Zależności pakietowe (wersje przypięte dokładnie, aktualizacja przez PR z bramką):
+Zależności pakietowe (wersje przypięte dokładnie, aktualizacja przez PR z kontrolą jakości):
 
 | Pakiet | Właściciel, krok | Użycie w `nexus-calendar` | Krok `calendar`, w którym jest potrzebny |
 |---|---|---|---|
@@ -533,8 +533,8 @@ Fragment deklaracji:
 | Import ICS | limit rozmiaru i liczby obiektów (klucze konfiguracji `CALENDAR_IMPORT_MAX_BYTES`, `CALENDAR_IMPORT_MAX_OBJECTS`, propozycja 10 MiB i 5000), rozbiór przez `CalendarEvent/parse` Stalwarta, bez pobierania zasobów zewnętrznych (`ATTACH` z URL pomijane) |
 | Notatki | sanityzacja HTML przy zapisie i odczycie (Apple może zapisać dowolny HTML); Markdown renderowany bez surowego HTML; CSP aplikacji `connect-src 'self'` |
 | Zaproszenia | `autoAddInvitations = false`; zaproszenia zewnętrzne tylko do decyzji użytkownika; limit wysyłki zaproszeń przez limity SMTP Stalwarta (`mail`) |
-| Dane w zdarzeniach | wyłącznie identyfikatory i metadane (`solutions/04-r04.md` rozdz. 5.4): bez tytułów, opisów, miejsc, uczestników, adresów, nazw kalendarzy i folderów, treści notatek; test bramki: schematy ładunków `contracts/zdarzenia/*.schema.json` z `additionalProperties: false` i test negatywny „ładunek z polem `title` → odrzucony” |
-| Podglądy powiadomień | `GET /internal/notification-previews/{object_id}` tylko na porcie wewnętrznym, tylko token klienta `nexus-home-service` z zakresem `nexus.calendar.internal` (kontrakt `solutions/07-r07.md`), `user_id` z parametru porównany z właścicielem obiektu albo odbiorcą udostępnienia (brak dostępu → 404); `title` przycięty do 120 znaków Unicode, `body` = `null`; odpowiedź bez opisu, miejsca i uczestników; `Cache-Control: no-store`; dziennik dostępu z `request_id` bez treści; test zgodności `contracts/notifications/tests/preview-contract.test` (`r07.10`) w bramce |
+| Dane w zdarzeniach | wyłącznie identyfikatory i metadane (`solutions/04-r04.md` rozdz. 5.4): bez tytułów, opisów, miejsc, uczestników, adresów, nazw kalendarzy i folderów, treści notatek; test kontroli jakości: schematy ładunków `contracts/zdarzenia/*.schema.json` z `additionalProperties: false` i test negatywny „ładunek z polem `title` → odrzucony” |
+| Podglądy powiadomień | `GET /internal/notification-previews/{object_id}` tylko na porcie wewnętrznym, tylko token klienta `nexus-home-service` z zakresem `nexus.calendar.internal` (kontrakt `solutions/07-r07.md`), `user_id` z parametru porównany z właścicielem obiektu albo odbiorcą udostępnienia (brak dostępu → 404); `title` przycięty do 120 znaków Unicode, `body` = `null`; odpowiedź bez opisu, miejsca i uczestników; `Cache-Control: no-store`; dziennik dostępu z `request_id` bez treści; test zgodności `contracts/notifications/tests/preview-contract.test` (`r07.10`) w kontroli jakości |
 | Przekroczenie przestrzeni (`solutions/04-r04.md` rozdz. 6.4, D15) | zapis wydarzeń, zadań i tekstu notatek działa przy każdym stanie licznika (dane małe, chroni je bezpiecznik Stalwarta `maxDiskQuota`); obraz w notatce — odmowa `429 limit-planu` (`solutions/04-r04.md` rozdz. 6.3: `limit_name`, `limit`, `used`, `requested`, `manage_url`), gdy `used + rozmiar > limit` metryki `storage.bytes` z `GET /api/billing/v1/entitlements/{sub}` (biblioteka `nexus-entitlements`, `platnosci.U08`; pamięć podręczna 60 s, unieważniana przez `billing.entitlements.changed`); niedostępność `nexus-billing` → obraz przyjmowany (błąd licznika nie blokuje pracy; metryka `calendar_storage_check_unavailable_total`); usuwanie obrazów i notatek zawsze dozwolone; import ICS przy przekroczeniu — dozwolony (bez załączników `ATTACH`). `nexus-calendar` nie raportuje zużycia — dane kalendarza są w składowej `mail` licznika (`solutions/04-r04.md` rozdz. 6.1, pomiar `usedDiskQuota` — `mail.05`, sprawdzenie `r04.R09`) |
 | Limity Free | brak limitów liczbowych w kodzie; zajętość kalendarzy i notatek wlicza się do przydziału konta Stalwarta (`quota`), składowa `mail` licznika; liczba kalendarzy `calendar.calendars` (`architektura-platnosci.md` część U: 10, do decyzji właściciela W6) czytana z API uprawnień `nexus-billing` (`platnosci.U04`), przekroczenie → `429 limit-planu` (`architektura-nexus.md` zał. A.2) według kontraktu banerów `platnosci.U11` |
 | Dziennik | JSON z `request_id`, bez treści wydarzeń i notatek (`solutions/12-r12.md`) |
@@ -566,7 +566,7 @@ Fragment deklaracji:
 | Eksport — nazwy plików | z tytułu: usunięte znaki `/ \ : * ? " < > \|` i sterujące, przycięcie do 120 znaków UTF-8, pusty tytuł → `bez-tytulu`, kolizje → przyrostek ` (2)`, ` (3)` |
 | Eksport — przesłanie | strumieniowo `PUT /api/identity/v1/internal/exports/{id}/parts/calendar` (token usługi `nexus-calendar-service`, `Content-Type: application/zip`, nagłówek `Repr-Digest: sha-256=:<base64>:` RFC 9530) → **201** przy przyjęciu, **200** przy powtórzeniu z tym samym skrótem (`solutions/04-r04.md` rozdz. 7.3 krok 2); plik roboczy w `$TMPDIR` usługi, usuwany po przesłaniu |
 | Eksport — dostęp do danych | odczyt kont kluczem usługowym `svc-calendar-reminders` (C6) — bez sesji użytkownika |
-| Zgodność | zestawy `conformance/account-deletion` (`r04.R10`) i `conformance/account-export` (`r04.R11`) w bramce; `.ics` walidowany przez `icalendar` (`r04.R11`); funkcje szkieletu S11 `delete_user_data(subject) -> counts`, `export_user_data(subject, writer) -> formats` z `@nexus/app-contract` |
+| Zgodność | zestawy `conformance/account-deletion` (`r04.R10`) i `conformance/account-export` (`r04.R11`) w kontroli jakości; `.ics` walidowany przez `icalendar` (`r04.R11`); funkcje szkieletu S11 `delete_user_data(subject) -> counts`, `export_user_data(subject, writer) -> formats` z `@nexus/app-contract` |
 
 ---
 
@@ -608,7 +608,7 @@ Fragment deklaracji:
 
 **Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
 
-| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole w bramce | Krok w planie aplikacji |
+| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
 | Calendar | NestJS — TypeScript | 7 | tak / tak | kontrola przed zapisem obrazu, 429 | konsument `identity.account.deleted` + część eksportu | wszystkie | `calendar.14` |
 

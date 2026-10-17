@@ -1,7 +1,7 @@
 [project]
 name = "nexus-releases"
 version = "0.0.0"
-description = "Potok wydań Nexus 2.0: bramka, artefakty, rejestr wydań, szablon repozytorium"
+description = "Potok wydań Nexus 2.0: kontrola jakości, artefakty, rejestr wydań, szablon repozytorium"
 requires-python = "==3.12.*"
 dependencies = []
 

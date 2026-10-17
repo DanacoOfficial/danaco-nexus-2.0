@@ -276,7 +276,7 @@ NIEZNANE — do sprawdzenia w `cloud.07`: czy `quota-used-bytes` Nextcloud 34 ob
 
 | Element | Zasada |
 |---|---|
-| Limit | `storage.bytes` z migawki `GET /api/billing/v1/entitlements/{sub}` (`platnosci.U04`, zakres `nexus.billing.internal`) przez `nexus-entitlements`; w kodzie brak stałych limitów (kontrola w bramce `rg -n "52428800|50 \* 1024" service/src` → 0) |
+| Limit | `storage.bytes` z migawki `GET /api/billing/v1/entitlements/{sub}` (`platnosci.U04`, zakres `nexus.billing.internal`) przez `nexus-entitlements`; w kodzie brak stałych limitów (sprawdzane w kontroli jakości: `rg -n "52428800|50 \* 1024" service/src` → 0) |
 | Kwota Nextclouda (twarda) | `quota = max(0, limit − Σ składowych innych niż cloud − aktywne rezerwacje storage.bytes)` z pól `usage.storage.bytes.components` i `reserved` migawki; ustawiana przez API provisioning Nextclouda (`PUT /ocs/v1.php/cloud/users/{uid}`, klucz `quota`; `solutions/04-r04.md` rozdz. 6.3 podaje `occ user:setting` — skutek ten sam, API nie wymaga procesu PHP CLI na żądanie); obejmuje WebDAV, klienta desktop i aplikacje Nextcloud |
 | Wyzwalacze przeliczenia | grupa `cloud.storage`: `billing.entitlements.changed` (zmiana planu, limitu) i `billing.usage.changed` (`{metric, component, used, limit}`, `architektura-platnosci.md` część U, `platnosci.U06`); nie częściej niż raz na 60 s na konto; uzgodnienie co 15 min dla kont z przeliczeniem starszym niż 15 min |
 | Zapisy przez API i trasy usługowe | odrzucenie z góry: deklarowany rozmiar (`size` w `POST /uploads`, `Content-Length` w `PUT /files/content` i w trasie usługowej) > `quota-available-bytes` konta → 429 `limit-planu` bez przyjęcia treści; równoległe strumienie rozstrzyga kwota Nextclouda przy składaniu pliku (507 z Nextclouda przekazany w tej samej postaci). Rezerwacji `nexus-billing` Cloud nie używa — `solutions/04-r04.md` rozdz. 6.3 zastrzega je dla zapisów omijających kwotę magazynu |
@@ -536,7 +536,7 @@ Koordynatorem usunięcia jest `nexus-identity`: publikuje `identity.account.dele
 
 | Składnik | Kierunek | Interfejs | Wymagane w kroku | Charakter |
 |---|---|---|---|---|
-| `platforma` (`architektura-platforma.md` część W) | korzysta z | szablon repozytorium i bramka na serwerze, artefakt, przedsionek repozytorium, promocja, budowa główna, przedsionek ekosystemu, promocja publiczna | `cloud.01` ← `platforma.W06`; `cloud.20` ← `platforma.W08`, `platforma.W09`; `cloud.21` ← `platforma.W10`, `platforma.W11`, `platforma.W12` | twarda |
+| `platforma` (`architektura-platforma.md` część W) | korzysta z | szablon repozytorium i kontrola jakości na serwerze, artefakt, przedsionek repozytorium, promocja, budowa główna, przedsionek ekosystemu, promocja publiczna | `cloud.01` ← `platforma.W06`; `cloud.20` ← `platforma.W08`, `platforma.W09`; `cloud.21` ← `platforma.W10`, `platforma.W11`, `platforma.W12` | twarda |
 | `platforma` (`architektura-platforma.md` część E) | korzysta z | miejsce składnika (konta `nexus-cloud[-test|-przedsionek]`, bazy, Valkey, Caddy, jednostki, porty 9290–9291), klaster przedsionka 5434, ACL Valkey szyny, sekrety `LoadCredential`, kontrakt gotowości `/health/ready` i `doctor` | `cloud.03` ← `platforma.E12`, `platforma.E13`, `platforma.E15`, `platforma.E16`, `platforma.E24`; `cloud.02` ← `platforma.E17` | twarda |
 | `tozsamosc` (`architektura-tozsamosc.md`) | korzysta z | pakiet `nexus-identity-client` (JWKS), rejestr klientów (`nexus-cloud-web`, `nexus-cloud-service`, klienci usługowi z `nexus-wallet-service`, zakresy), OIDC na przedsionku, kontrakt `user_oidc`, zdarzenia `identity.*` na `nexus:events:identity`, procedura usunięcia i wpis `deletion_consumers` | `cloud.02` ← `tozsamosc.07`; `cloud.04` ← `tozsamosc.05`, `tozsamosc.08`, `tozsamosc.17`; `cloud.05`, `cloud.15` ← `tozsamosc.04`; `cloud.12` ← `tozsamosc.05`; `cloud.16` ← `tozsamosc.16` | twarda |
 | `tozsamosc` (`architektura-tozsamosc.md`) | dostarcza dla | `GET /api/cloud/v1/internal/accounts/{sub}` (przejściowy `forward_auth`), przedsionek chmury do testu `test_nextcloud_user_oidc.py`, konsument `identity.account.deleted` (grupa `cloud.events`) | `tozsamosc.08` ← `cloud.05`; `tozsamosc.17` ← `cloud.04`; `tozsamosc.16` (lista odbiorców) ← `cloud.16` | twarda |
@@ -551,7 +551,7 @@ Koordynatorem usunięcia jest `nexus-identity`: publikuje `identity.account.dele
 | `photos` (`architektura-photos.md`) | dostarcza dla | trasy usługowe, przesyłanie wznawialne, zdarzenia `cloud.*`, `GET /quota` | `photos.02` ← `cloud.05`, `cloud.12`; `photos.03` ← `cloud.13`; `photos.08` ← `cloud.06`, `cloud.07`, `cloud.09`; `photos.14` ← `cloud.20`; `photos.15` ← `cloud.21` | twarda |
 | `wallet` (`architektura-wallet.md`) | dostarcza dla | trasy usługowe w korzeniu `/Wallet/` (zapis, odczyt, usunięcie, stan przestrzeni) dla klienta `nexus-wallet-service` (rozdz. 0.3) | `wallet.07` ← `cloud.12` | miękka (bez Cloud — przepustki bez PDF) |
 | `chat` (`architektura-chat.md`) | dostarcza dla | zapis kopii załącznika w `/Nexus Chat/Zapisane/` odbiorcy trasą usługową, 429 `limit-planu` (rozdz. 0.4) | `chat.09` ← `cloud.12` | miękka |
-| `search` (`architektura-search.md`) | korzysta z / dostarcza dla | pakiet `packages/search-contract` (testy kontraktowe w bramce Cloud) / `search-documents` z `content_url` i `path_prefix`, zdarzenia z `node_type` | `cloud.14` ← `search.08` / `search.07` ← `cloud.14`; `search.09` ← `cloud.13`, `cloud.14` | miękka |
+| `search` (`architektura-search.md`) | korzysta z / dostarcza dla | pakiet `packages/search-contract` (testy kontraktowe w kontroli jakości Cloud) / `search-documents` z `content_url` i `path_prefix`, zdarzenia z `node_type` | `cloud.14` ← `search.08` / `search.07` ← `cloud.14`; `search.09` ← `cloud.13`, `cloud.14` | miękka |
 | `notifier` (`solutions/07-r07.md`, r07, grupa `home.notifier`) | dostarcza dla | `cloud.file.quarantined`, `cloud.share.created` (typ `user`); progi przestrzeni publikuje `billing.usage.threshold_reached` (nie Cloud) | `r07.09` ← `cloud.13` | miękka |
 | `agent-nexus`, `ai`, `memory`, `studio` (usługi Premium) | dostarcza dla | działania punktów rozszerzeń (rozdz. 9), API `/api/cloud/v1` tokenem z wymiany (`tozsamosc.20`) z zakresem `nexus.cloud.write` | po `cloud.18` | miękka |
 | `calendar` (`architektura-calendar.md`) | dostarcza dla | brak CalDAV/CardDAV dla nowych kont, kolejność wyłączenia (W-C1 `architektura-calendar.md`) | `plan-wykonawczy-calendar.md` 2.3 wiersze 1 i 8 ← `cloud.03` (przedsionek), `cloud.22` (produkcja) | twarda dla okna O2 |
@@ -675,9 +675,9 @@ Fragment deklaracji:
 | XML | wyłącznie `defusedxml` | `rg "xml.etree" service/src` → brak |
 | Zasoby usługi | `danaco-nexus-cloud-nextcloud` 3G/4G/1024, `danaco-nexus-cloud` 1G/2G/512, `danaco-nexus-cloud-worker` 2G/4G/1024 (`architektura-platforma.md` część E 5.4) | `systemctl show … -p MemoryHigh,MemoryMax,TasksMax` |
 | Rozdział przedsionka | konto `nexus-cloud-test`, klaster 5434, Valkey przedsionka z ACL (`platforma.E12`, `platforma.E13`) | `checks/przedsionek-izolacja.sh` |
-| Sekrety | hasło bazy, sekret webhooków, klucz szyfrowania haseł aplikacji, klucz HMAC `content_url`, sekret klienta `nexus-cloud-web`, sekret klienta usługowego — pliki 0600 w `<srod>/cloud/sekrety/`, `LoadCredential` | gitleaks w bramce |
+| Sekrety | hasło bazy, sekret webhooków, klucz szyfrowania haseł aplikacji, klucz HMAC `content_url`, sekret klienta `nexus-cloud-web`, sekret klienta usługowego — pliki 0600 w `<srod>/cloud/sekrety/`, `LoadCredential` | gitleaks w kontroli jakości |
 | Audyt działań nieodwracalnych (r13) | `audit_log`: `file.deleted_permanently`, `trash.emptied`, `share.public_created`, `share.revoked` (`solutions/13-r13.md`) | test obecności wpisów |
-| Brak AI | warstwy 1–6 kontroli „Free bez AI” (`solutions/04-r04.md` rozdz. 15: (`free-no-ai`, `nexus-contract check-extensions`, `premium-free-guard.spec.ts`, strażnik wyjścia); w kodzie brak identyfikatorów usług Premium poza `extensions/premium.json` | bramka CI i E2E warstwy 4 |
+| Brak AI | warstwy 1–6 kontroli „Free bez AI” (`solutions/04-r04.md` rozdz. 15: (`free-no-ai`, `nexus-contract check-extensions`, `premium-free-guard.spec.ts`, strażnik wyjścia); w kodzie brak identyfikatorów usług Premium poza `extensions/premium.json` | kontrola jakości w CI i E2E warstwy 4 |
 | Wersje (D-C4) | dostępność według `cloud.versions`; `architektura-platnosci.md` część U przyjmuje „nie” w Free; zlecenie wskazuje, że Premium odblokowuje Agenta, a nie funkcje magazynu — sprawa do decyzji właściciela (W5 `architektura-platnosci.md` część U); rekomendacja: wersje w Free (retencja globalna, Nextcloud i tak je przechowuje i usuwa przy braku miejsca) | test kontraktowy dla obu wartości uprawnienia |
 
 ## 11. Wymagania wobec innych składników wynikające z architektury Cloud
@@ -800,7 +800,7 @@ Sprawy NIEZNANE — do decyzji: zakres `quota-used-bytes` Nextcloud 34 (kosz, we
 
 **Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
 
-| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole w bramce | Krok w planie aplikacji |
+| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
 | Cloud | FastAPI (Python 3.12) | 6 | tak / tak | raport składowej `cloud`, kwota dynamiczna, `GET /quota` | konsument `identity.account.deleted` + część eksportu | wszystkie | `cloud.18` |
 

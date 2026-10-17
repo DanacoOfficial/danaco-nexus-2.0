@@ -4,7 +4,7 @@
 Testy przekrojowe repozytorium: `contract/`, `e2e/`, `integration/`, `vectors/`. Testy jednostkowe leżą przy kodzie w `apps/*` i `packages/*`.
 
 ## Kto korzysta
-Autorzy składnika, bramka.
+Autorzy składnika, kontrola jakości.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

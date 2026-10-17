@@ -1,7 +1,7 @@
 # platforma/apps/server/pipeline
 
 ## Cel
-Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, kont bramki (runnerów) i rejestru pakietów (`architektura-platforma.md` część E rozdz. 5.8, kroki `platforma.E29` i `platforma.E30`) oraz katalogi rejestru wydań, skrzynka przyjęć i jednostki jej obsługi.
+Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, kont kontroli jakości (runnerów) i rejestru pakietów (`architektura-platforma.md` część E rozdz. 5.8, kroki `platforma.E29` i `platforma.E30`) oraz katalogi rejestru wydań, skrzynka przyjęć i jednostki jej obsługi.
 
 ## Kto korzysta
 `python -m server.install potok` i `registry` (właściciel serwera, root), kroki `platforma.E31`–`E33`, `E35`, `W05`, `W07`.

@@ -4,7 +4,7 @@
 Testy integracyjne modułu builder na tymczasowych PostgreSQL, Valkey i JWKS: procesy, zależności, schemat, migracje, magazyn stron.
 
 ## Kto korzysta
-Pełne testy repozytorium, bramka.
+Pełne testy repozytorium, kontrola jakości.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

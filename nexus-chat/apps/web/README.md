@@ -1,7 +1,7 @@
 # nexus-chat/apps/web
 
 ## Cel
-Aplikacja web Nexus Chat (React, TypeScript, Vite) pod adresem `chat.danaco-nexus.pl`: szkielet łączący się z bramą WebSocket przez `@nexus/chat-protocol`. Osadzenie w powłoce `@nexus/design-shell` i pełny interfejs dostarcza krok `chat.13`.
+Aplikacja web Nexus Chat (React, TypeScript, Vite) pod adresem `chat.danaco-nexus.pl`: szkielet łączący się z pośrednikiem WebSocket przez `@nexus/chat-protocol`. Osadzenie w powłoce `@nexus/design-shell` i pełny interfejs dostarcza krok `chat.13`.
 
 ## Kto korzysta
 Autorzy składnika, użytkownicy końcowi (po zbudowaniu).

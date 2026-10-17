@@ -34,7 +34,7 @@ def tracked_files(directory: Path, *patterns: str) -> list[Path]:
 
 
 def lock_files(directory: Path) -> list[Path]:
-    """Pliki blokad śledzone przez git (te same nazwy co w kontroli 5 bramki)."""
+    """Pliki blokad śledzone przez git (te same nazwy co w kontroli jakości 5)."""
     found = [
         file
         for name in LOCKFILE_NAMES

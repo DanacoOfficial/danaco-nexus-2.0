@@ -1,4 +1,4 @@
-"""Repozytorium próbne: czyste przechodzi bramkę, a każdy z 11 błędów ją zatrzymuje właściwą kontrolą."""
+"""Repozytorium próbne: czyste przechodzi kontrolę jakości, a każdy z 11 błędów ją zatrzymuje właściwą kontrolą."""
 
 from __future__ import annotations
 

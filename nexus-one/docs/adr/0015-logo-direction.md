@@ -13,7 +13,7 @@ w karcie, ikona w Docku/pasku zadań, tło jasne i ciemne).
 |---|---|---|
 | Monogram | geometryczne N na zaokrąglonym kafelku; przekątna jako „wiązka” iris → cyan | inicjał marki; przekątna łączy dwa filary — „nexus” jako połączenie |
 | Węzeł | trzy połączone punkty w okręgu | sieć, synchronizacja urządzeń |
-| Portal | pierścień przecięty skosem | brama do sieci |
+| Portal | pierścień przecięty skosem | wejście do sieci |
 | Wstęga | wstęga złożona w N (dwie płaszczyzny) | ciągłość, jedna nić przez urządzenia |
 
 ## Ocena (skala 1–5, na podstawie makiety)

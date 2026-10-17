@@ -1,4 +1,4 @@
-"""Składanie manifestu wersji z `nexus-release.toml`, raportu bramki i zbudowanych plików."""
+"""Składanie manifestu wersji z `nexus-release.toml`, raportu kontroli jakości i zbudowanych plików."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from .errors import BladWydania
 from .manifest import SCHEMA_URL
 from .version import suma_pliku
 
-#: kontrole bramki, bez których wersja nie ma dowodu jakości (numery z `gate/checks`)
+#: kontrole jakości, bez których wersja nie ma dowodu jakości (numery z `gate/checks`)
 REQUIRED_CHECKS = {3: "sekrety", 5: "podatności", 16: "testy", 17: "liczba testów"}
 REQUIRED_PUSH_CHECKS = {25: "skan artefaktu", 26: "SBOM"}
 REGISTRY_FILES = ("app_manifest", "extension_points", "extensions")
@@ -26,7 +26,7 @@ def require_gate(report: dict[str, Any], commit: str) -> dict[int, dict[str, Any
     """Raport musi dotyczyć tego commita i być zielony, z pełnym zestawem kontroli `push`."""
     problems = []
     if report.get("result") != "green":
-        problems.append("bramka nie jest zielona")
+        problems.append("kontrola jakości nie jest zielona")
     if report.get("event") != "push":
         problems.append("raport nie pochodzi z przebiegu `push`")
     if report.get("preview"):
@@ -38,7 +38,9 @@ def require_gate(report: dict[str, Any], commit: str) -> dict[int, dict[str, Any
         if results.get(number, {}).get("result") != "green":
             problems.append(f"brak zielonej kontroli {number} ({name})")
     if problems:
-        raise BladWydania("Raport bramki nie uprawnia do artefaktu: " + "; ".join(problems))
+        raise BladWydania(
+            "Raport kontroli jakości nie uprawnia do artefaktu: " + "; ".join(problems)
+        )
     return results
 
 

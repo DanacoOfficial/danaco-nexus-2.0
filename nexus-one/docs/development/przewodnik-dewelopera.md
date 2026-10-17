@@ -94,7 +94,7 @@ go vet ./... && go test -coverpkg=./apps/update-server/internal/... ./apps/updat
 
 - Serwer Sync: `apps/sync-server` (opis w `apps/sync-server/README.md`).
 - Serwer aktualizacji i katalog wydań: `apps/update-server/README.md` (`update-server catalog publish|rollout`).
-- Bramka jakości: `nexus-releases gate` z `repozytorium/wydania` (profile z `nexus-release.toml`).
+- Kontrola jakości: `nexus-releases gate` z `repozytorium/wydania` (profile z `nexus-release.toml`).
 
 ## Bezpieczeństwo
 
@@ -103,6 +103,6 @@ go vet ./... && go test -coverpkg=./apps/update-server/internal/... ./apps/updat
 ## Zasady
 
 - Każda istotna decyzja: ADR w formacie MADR w `docs/adr/`.
-- Conventional Commits. Commit po każdej zamkniętej bramce.
+- Conventional Commits. Commit po każdej zamkniętej kontroli.
 - W kodzie produkcyjnym nie ma atrap ani `TODO`. Test doubles są tylko w testach.
 - Identyfikatory w kodzie po angielsku, dokumentacja po polsku.

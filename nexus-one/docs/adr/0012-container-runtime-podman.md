@@ -6,7 +6,7 @@
 ## Kontekst i problem
 
 Host deweloperski (`danaco-nexus`) nie ma środowiska kontenerów, a jest serwerem produkcyjnym (poczta,
-brama HTTPS, API). Testcontainers i `docker compose` wymagają API Dockera.
+serwer Caddy, API). Testcontainers i `docker compose` wymagają API Dockera.
 
 ## Porównanie wariantów
 

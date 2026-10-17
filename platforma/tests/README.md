@@ -4,7 +4,7 @@
 Testy platformy: rejestr składników i renderery z `apps/services/`, jednostki systemd Nexusa 2.0 (klastry PostgreSQL, indeks Pythona, powiadomienia), przestawianie środowisk aplikacji, sekrety i instalator serwera z `apps/server/`. Testy kontraktów leżą w `../umowy/tests`, testy potoku wydań w `../wydania/pipeline/tests` (uruchamia je ten sam `pytest`).
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0, bramka `nexus-releases gate` (kontrole testów), właściciel.
+Agenci budowy Nexus 2.0, kontrola jakości `nexus-releases gate` (kontrole testów), właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

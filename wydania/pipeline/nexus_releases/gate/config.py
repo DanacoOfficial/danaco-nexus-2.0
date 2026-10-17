@@ -77,7 +77,7 @@ def load_tool_versions(path: Path) -> dict[str, Any]:
 
 
 def load_free_list(path: Path) -> tuple[dict[str, Any], str]:
-    """Zwraca listę i jej sumę SHA-256 (wersja listy przypięta w raporcie bramki)."""
+    """Zwraca listę i jej sumę SHA-256 (wersja listy przypięta w raporcie kontroli jakości)."""
     try:
         raw = path.read_bytes()
     except FileNotFoundError:

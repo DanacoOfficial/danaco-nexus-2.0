@@ -1,5 +1,5 @@
 # Wydanie aplikacji Nexus Home jako całości (rozstrzygnięcie 29): jedna wersja z całego kod/.
-# Części mają własne nexus-release.toml z profilami bramki; artefakt składa je w podkatalogach.
+# Części mają własne nexus-release.toml z profilami kontroli jakości; artefakt składa je w podkatalogach.
 id = "home"
 repository = "nexus-home"
 layer = "foundation"

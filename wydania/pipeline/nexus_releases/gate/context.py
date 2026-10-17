@@ -1,4 +1,4 @@
-"""Dane wspólne kontroli jednego przebiegu bramki."""
+"""Dane wspólne kontroli jednego przebiegu kontroli jakości."""
 
 from __future__ import annotations
 

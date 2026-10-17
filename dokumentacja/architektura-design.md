@@ -43,7 +43,7 @@ Numeracja rozdziałów jest wspólna dla pary plików: rozdziały 1, 2, 4–6 s�
 
 ### 1.3 Bezpieczeństwo i RODO w skrócie
 
-Składnik nie przechowuje danych osobowych (pakiety i dokumentacja statyczna); nie jest odbiorcą `identity.account.deleted` ani eksportu. Powłoka zapisuje preferencje wyłącznie przez trasę aplikacji do Nexus Home i w `localStorage` pod kluczem `nexus:preferences` (bez danych identyfikujących). Dostępność WCAG 2.2 AA jest testem bramki (rozdz. 4.5).
+Składnik nie przechowuje danych osobowych (pakiety i dokumentacja statyczna); nie jest odbiorcą `identity.account.deleted` ani eksportu. Powłoka zapisuje preferencje wyłącznie przez trasę aplikacji do Nexus Home i w `localStorage` pod kluczem `nexus:preferences` (bez danych identyfikujących). Dostępność WCAG 2.2 AA jest testem kontroli jakości (rozdz. 4.5).
 
 Co składnik przejmuje z trzech obecnych systemów wyglądu (Nexus AI, Nexus Mail, witryna) — rozdział 2.2 i 2.7.
 
@@ -70,7 +70,7 @@ Zasada nadrzędna przeniesiona z `design-tokens/README.md` Nexus AI: wartość w
 | Motywy | jasny, ciemny | light, dark, amoled, midnight | light, dark, amoled, midnight | jasny, ciemny |
 | Ograniczenie ruchu | w komponentach (`ui/useReducedMotion.ts`) | `@media (prefers-reduced-motion)` w tokenach | `prefers-reduced-motion` zeruje czasy w tokenach | arkusze witryny |
 | Test kontrastu | brak testu maszynowego tokenów (zasady w `marka/design-system/DESIGN_SYSTEM.md`) | `packages/tokens/src/contrast-pairs.ts` + `test/contrast.test.ts`, WCAG 2.2 AA we wszystkich motywach | `src/themes.ts` + `src/themes.test.ts`: tekst 4,5:1, obramowania, fokus i wypełnienie akcentu 3:1 | Lighthouse 100/100  |
-| Komponenty | React 19: 28 w `frontend/src/ui` (Button, Badge, Card, Checkbox, CommandPalette, Dialog, EmptyState, Field, Input, Kbd, Menu, Progress, Select, Sheet, Skeleton, Switch, Table, Tabs, Textarea, Toast, Tooltip, AgentStatus, BeforeAfterCompare, GranicaBledu, ObszarOgloszen, PageTransition, Stagger, Icons) + powłoka `frontend/src/shell` (ModuleNav, Paleta, Toasts, PasekKontaProbnego, BezPolaczenia) | Lit 3: 16 elementów `nx-*` (`nx-avatar`, `nx-badge`, `nx-button`, `nx-card`, `nx-checkbox`, `nx-dialog`, `nx-empty-state`, `nx-menu`, `nx-menu-item`, `nx-progress`, `nx-side-panel`, `nx-spinner`, `nx-switch`, `nx-tabs`, `nx-text-field`, `nx-toast-region`); React: te same 15 (`packages/react/src/index.ts`); wspólny CSS `packages/styles/src` (13 plików) | `src/web`: Avatar, MessageList (wirtualizowana, `@tanstack/react-virtual`) — komponenty dziedzinowe poczty | komponenty Astro (`Nawigacja`, `Stopka`, `LukHero`, `Brama`, …) |
+| Komponenty | React 19: 28 w `frontend/src/ui` (Button, Badge, Card, Checkbox, CommandPalette, Dialog, EmptyState, Field, Input, Kbd, Menu, Progress, Select, Sheet, Skeleton, Switch, Table, Tabs, Textarea, Toast, Tooltip, AgentStatus, BeforeAfterCompare, GranicaBledu, ObszarOgloszen, PageTransition, Stagger, Icons) + powłoka `frontend/src/shell` (ModuleNav, Paleta, Toasts, PasekKontaProbnego, BezPolaczenia) | Lit 3: 16 elementów `nx-*` (`nx-avatar`, `nx-badge`, `nx-button`, `nx-card`, `nx-checkbox`, `nx-dialog`, `nx-empty-state`, `nx-menu`, `nx-menu-item`, `nx-progress`, `nx-side-panel`, `nx-spinner`, `nx-switch`, `nx-tabs`, `nx-text-field`, `nx-toast-region`); React: te same 15 (`packages/react/src/index.ts`); wspólny CSS `packages/styles/src` (13 plików) | `src/web`: Avatar, MessageList (wirtualizowana, `@tanstack/react-virtual`) — komponenty dziedzinowe poczty | komponenty Astro (`Nawigacja`, `Stopka`, `LukHero`, …) |
 | Dokumentacja | `marka/design-system/DESIGN_SYSTEM.md`, `marka/ui-kit/COMPONENT_LIBRARY.md`, `marka/motion/MOTION_GUIDELINES.md`, plansze PNG, brand book PDF | Storybook (`apps/storybook`), galeria (`apps/gallery`), `docs/design-system/*.md` | Storybook 10 (`storybook-static/`), port 13106 | — |
 | Testy regresji wizualnej i dostępności | `@axe-core` w `frontend/package.json` (`scripts/kopiuj-axe.mjs`) | `apps/gallery/tests/visual.spec.ts`: zrzuty Playwright + `AxeBuilder` (brak naruszeń serious/critical) | brak regresji wizualnej | Lighthouse |
 | Publikacja | brak (kopia plików) | brak — pakiety `@nexus/*` (`@nexus/tokens`, `@nexus/styles`, `@nexus/lit`, `@nexus/react`, `@nexus/brand`) tylko w obszarze roboczym pnpm; CI `nexus-one-1/.github/workflows/nexus-design-system.yml` buduje, testuje, robi zrzuty, nie publikuje | brak — `@nexus-mail/design-system` ma `"private": true` | — |
@@ -123,7 +123,7 @@ Zasada rozstrzygania: wygrywa wartość, która jest dziś na produkcji publiczn
 
 ### 2.3 Repozytorium i moduły
 
-Repozytorium `nexus-design/kod`; profil bramki `node` (`architektura-platforma.md` część W rozdz. 2.5). Wersje narzędzi wyłącznie z `nexus-platform/wersje-narzedzi.toml` (`architektura-platforma.md` część W): **Node 26** (na serwerze 26.8.2), **pnpm 12** (na serwerze 12.4.2, magazyn `/danaco-nexus/danaco-programs/zasoby/pnpm/store`), TypeScript 6 (jak `nexus-one-1/nexus-design-system/package.json`). Plik `.nvmrc` = wersja z `wersje-narzedzi.toml`; kontrola 1 bramki `architektura-platforma.md` część W odrzuca różnicę. Pole `engines.node` w każdym pakiecie: `>=26`.
+Repozytorium `nexus-design/kod`; profil kontroli jakości `node` (`architektura-platforma.md` część W rozdz. 2.5). Wersje narzędzi wyłącznie z `nexus-platform/wersje-narzedzi.toml` (`architektura-platforma.md` część W): **Node 26** (na serwerze 26.8.2), **pnpm 12** (na serwerze 12.4.2, magazyn `/danaco-nexus/danaco-programs/zasoby/pnpm/store`), TypeScript 6 (jak `nexus-one-1/nexus-design-system/package.json`). Plik `.nvmrc` = wersja z `wersje-narzedzi.toml`; kontrola jakości 1 `architektura-platforma.md` część W odrzuca różnicę. Pole `engines.node` w każdym pakiecie: `>=26`.
 
 Wszystkie pakiety mają zakres npm **`@nexus`** i przedrostek nazwy `design-` — ten sam zakres co `@nexus/identity-client` (`architektura-tozsamosc.md`, `tozsamosc.07`) i `@nexus/entitlements` (`architektura-platnosci.md` część U). Przedrostek `design-` usuwa kolizję z niepublikowanymi pakietami obszaru roboczego Nexus One (`@nexus/tokens`, `@nexus/react`, `@nexus/lit`, `@nexus/styles`, `@nexus/brand`) w czasie migracji. Miejsce publikacji: rejestr npm produkcji wewnętrznej (rozdz. 2.3.1). Dokument używa wyłącznie pełnych nazw z wykazu 2.3.2; skróty bez zakresu nie występują.
 
@@ -154,7 +154,7 @@ Pakiety `@nexus/*` są publikowane do rejestru npm na serwerze (Verdaccio), zasi
 | Zakres | `packages: '@nexus/*': { access: $all, publish: nexus-wydania }` bez `proxy` (brak łącza do npmjs.org — ochrona przed podstawieniem pakietu o tej samej nazwie w publicznym rejestrze); wszystkie inne nazwy `access: none` (pakiety publiczne instalowane bezpośrednio z npmjs.org przez pnpm) |
 | Publikacja | wyłącznie `nexus-wydania przyjmij` (`architektura-platforma.md` część W) dla składników rodzaju `package`: archiwum wersji zawiera wynik `pnpm pack` każdego pakietu; po przyjęciu do `skladniki/design/wersje/<wersja>/` program publikuje pliki `.tgz` z tokenem konta potoku (plik 0600, `architektura-platforma.md` część W rozdz. 2.9). CI nie ma tokenu publikacji. `npm publish --provenance` nie dotyczy (brak rejestru zewnętrznego); pochodzenie zapewnia podpis rejestru `architektura-platforma.md` część W |
 | Wersja npm a wersja artefaktu | artefakt w rejestrze: `<RRRRMMDD>-<GGMMSS>-<commit 8>`; pakiety npm: semver w `package.json` pakietu, podnoszony w kroku zmieniającym pakiet (rozdz. 3.3); manifest wersji (`architektura-platforma.md` część W rozdz. 2.6.2) ma pole `contracts.design.shell` = wersja semver |
-| Kontrola w bramce | kontrola 28 profilu `node` (`architektura-platforma.md` część W): `.npmrc` zawiera `@nexus:registry=http://127.0.0.1:4873/`; `pnpm-lock.yaml` nie zawiera adresu `registry.npmjs.org` dla nazw `@nexus/*` |
+| Kontrola jakości | kontrola 28 profilu `node` (`architektura-platforma.md` część W): `.npmrc` zawiera `@nexus:registry=http://127.0.0.1:4873/`; `pnpm-lock.yaml` nie zawiera adresu `registry.npmjs.org` dla nazw `@nexus/*` |
 | Pakiety objęte | 9 pakietów `@nexus/design-*` z wykazu 2.3.2, `@nexus/identity-client` (`architektura-tozsamosc.md`), `@nexus/entitlements` (`architektura-platnosci.md` część U), `@nexus/preferences-client` (`architektura-home.md`), `@nexus/billing-client`, `@nexus/api-contracts` (`architektura-nexus.md` zał. A.11) |
 
 #### 2.3.2 Wykaz nazw pakietów npm
@@ -173,7 +173,7 @@ Jedyna dopuszczalna postać nazwy w `package.json`, instrukcjach `import` i doku
 | `@nexus/design-shell` | `/core`, `/theme`, `/react`, `/element`, `/theme-boot.js` | `@nexus/design-shell`, `nx-premium-required`, `nx-plan-limit`, `nx-extension-slot`, `nx-extension-result` | każda aplikacja z powłoką; `@nexus/preferences-client` (import `/theme`) |
 | `@nexus/design-brand` | `/assets/<id>/*`, `/icons/app/<id>.svg`, `/manifest.json` | — | wszystkie interfejsy, witryna, budowy natywne |
 
-Nie są nazwami pakietów i zostają: element `<nexus-shell>`, klucz `localStorage["nexus-shell-v1"]`, zdarzenie `nexus-shell-error`. Kontrola w bramce profilu `node`: `rg -n "@nexus/nexus-|from ['\"]nexus-shell" --glob '*.{ts,tsx,js,mjs,json}' --glob '!**/node_modules/**'` = 0 w każdym repozytorium; pakiety obszarów roboczych Nexus One i Nexus Mail (`@nexus/tokens`, `@nexus/styles`, `@nexus/lit`, `@nexus/react`, `@nexus/brand`, `@nexus-mail/design-system`, `@nexus-mail/brand`) wygasają w `design.17`.
+Nie są nazwami pakietów i zostają: element `<nexus-shell>`, klucz `localStorage["nexus-shell-v1"]`, zdarzenie `nexus-shell-error`. Kontrola jakości w profilu `node`: `rg -n "@nexus/nexus-|from ['\"]nexus-shell" --glob '*.{ts,tsx,js,mjs,json}' --glob '!**/node_modules/**'` = 0 w każdym repozytorium; pakiety obszarów roboczych Nexus One i Nexus Mail (`@nexus/tokens`, `@nexus/styles`, `@nexus/lit`, `@nexus/react`, `@nexus/brand`, `@nexus-mail/design-system`, `@nexus-mail/brand`) wygasają w `design.17`.
 
 ### 2.4 Interfejsy
 
@@ -211,7 +211,7 @@ Kto wystawia endpoint:
 | Każda inna aplikacja i usługa Premium (BFF aplikacji) | `GET /api/<id>/v1/shell/context` — przekazanie do API wewnętrznego Nexus Home `GET /api/home/v1/internal/accounts/{sub}/shell-context` (klient `nexus-<id>-service`, `client_credentials`, zakres `nexus.home.internal` — `architektura-nexus.md` zał. A.4); `sub` z sesji BFF; BFF podstawia `links.logout` = `/api/<id>/v1/auth/logout` i `user.picture_url` = `/api/<id>/v1/shell/avatar`; pamięć podręczna BFF do zdarzenia `billing.entitlements.changed` lub `home.preferences.changed`, maks. 60 s; pomocnik w `@nexus/api-contracts` / `nexus-api-contracts` (`architektura-nexus.md` zał. A.11) | `PATCH /api/<id>/v1/shell/preferences` — przekazanie do `PATCH /api/home/v1/internal/accounts/{sub}/preferences` (zakres `nexus.home.internal`) |
 | Witryna (`nexus-website`) | brak — witryna nie osadza powłoki (strony publiczne bez sesji) | — |
 
-Schemat odpowiedzi trafia do `nexus-platform/contracts/shell-context.schema.json` (kontrakt `design.shell`; plik wykonuje `platforma.K02`, pełny schemat v1 — `solutions/08-r08.md` rozdz. 5.2), a test kontraktowy do bramki każdego repozytorium z interfejsem. Przykład dla powłoki osadzonej w Nexus Mail (konto z planem Personal Premium, wariant adresów C):
+Schemat odpowiedzi trafia do `nexus-platform/contracts/shell-context.schema.json` (kontrakt `design.shell`; plik wykonuje `platforma.K02`, pełny schemat v1 — `solutions/08-r08.md` rozdz. 5.2), a test kontraktowy do kontroli jakości każdego repozytorium z interfejsem. Przykład dla powłoki osadzonej w Nexus Mail (konto z planem Personal Premium, wariant adresów C):
 
 ```json
 {
@@ -357,7 +357,7 @@ Warunek jest równoważny warunkowi `architektura-nexus.md` zał. A.8 i `archite
 Kombinacja `plan = "premium"` i `active = false` nie występuje (niezmiennik); gdyby BFF ją zwrócił, test kontraktowy schematu `shell-context.schema.json` odrzuca odpowiedź (reguła `if plan = premium then active = true` w schemacie `platforma.K02`).
 
 - W Free w DOM nie powstaje żaden węzeł ani pusty kontener slotu.
-- `@nexus/design-shell` nie importuje żadnego kodu agenta. Kod panelu Agenta dostarcza `nexus-agent` jako osobny pakiet ładowany dynamicznie przez aplikację dopiero po zdarzeniu `nexus-agent-open`; test bramki sprawdza, że w paczce aplikacji Free nie ma modułu agenta (`design.10`).
+- `@nexus/design-shell` nie importuje żadnego kodu agenta. Kod panelu Agenta dostarcza `nexus-agent` jako osobny pakiet ładowany dynamicznie przez aplikację dopiero po zdarzeniu `nexus-agent-open`; test kontroli jakości sprawdza, że w paczce aplikacji Free nie ma modułu agenta (`design.10`).
 - Wygląd: przycisk 40 × 40 px ze znakiem Agenta Nexus (kafel Night, glif w Aurora), etykieta dostępna „Agent Nexus”; efekt `--nx-effect-glow-premium` tylko tu.
 
 ##### 2.4.3.1 Komponent slotu punktów rozszerzeń (`ExtensionSlot` / `nx-extension-slot`)
@@ -496,7 +496,7 @@ Motyw — jedno miejsce kodu i jeden klucz (wspólnie z `architektura-home.md`):
 | `nexus-one-1/nexus-design-system/packages/{styles,lit,react}` | `packages/{styles,lit,react}` | przechodzi i scala z komponentami Nexus AI (Lit dostaje brakujące odpowiedniki AI) |
 | `nexus-one-1/nexus-design-system/packages/brand/src/*.ts` | `packages/brand/src/` | przechodzi (geometria, ICO, ICNS, macOS, rastry) |
 | `nexus-one-1/nexus-design-system/apps/{gallery,storybook}` | `apps/{gallery,docs}` | przechodzi |
-| `nexus-one-1/.github/workflows/nexus-design-system.yml` | bramka na serwerze (`repozytorium/wydania/budowa/bramka-kroku.sh`, `architektura-platforma.md` część W) | przechodzi (kroki testów i zrzutów jako kontrole profilu `node` + zadania własne repozytorium) |
+| `nexus-one-1/.github/workflows/nexus-design-system.yml` | kontrola jakości na serwerze (`repozytorium/wydania/budowa/kontrola-kroku.sh`, `architektura-platforma.md` część W) | przechodzi (kroki testów i zrzutów jako kontrole profilu `node` + zadania własne repozytorium) |
 | `nexus-mail/nexus-mail/packages/design-system/src/themes.ts`, `themes.test.ts` | `packages/tokens/test/roles.test.ts` | przechodzi (test równości zestawu ról w motywach) |
 | `nexus-mail/nexus-mail/packages/design-system/scripts/build-tokens.mjs` (wyjście `native`) | `packages/tokens/scripts/formats/native.ts` | przechodzi warunkowo (r09) |
 | `nexus-mail/nexus-mail/packages/design-system/src/web/*` | `nexus-mail` (aplikacja) `packages/mail-ui` | zostaje w aplikacji Mail (komponenty dziedzinowe) |
@@ -517,8 +517,8 @@ Motyw — jedno miejsce kodu i jeden klucz (wspólnie z `architektura-home.md`):
 | Zawartość z rejestru | nazwy i adresy renderowane jako tekst; `url` tylko `https:` (w środowisku `dev` także `http://localhost`) | test: wpis z `javascript:` odrzucony i pominięty |
 | Free bez AI | slot `agent` bez węzła bez usługi `agent`; brak importu kodu agenta | test E2E w galerii + kontrola paczki (`design.10`) |
 | Ekrany logowania | pola w drzewie światła, `autocomplete` zgodne z tabelą 2.4.6, wklejanie dozwolone | test jednostkowy `auth/*.test.tsx`: atrybuty `autocomplete` każdego pola; zdarzenie `paste` nie jest blokowane |
-| Rozmiar | `@nexus/design-shell/element` ≤ 30 kB gzip (z Lit), `@nexus/design-shell/react` ≤ 12 kB gzip (bez React), `tokens.css` ≤ 12 kB gzip, `@nexus/design-lit` ≤ 45 kB gzip, `@nexus/design-react/auth` ≤ 15 kB gzip | `size-limit` w bramce |
-| Łańcuch dostaw | publikacja wyłącznie przez `nexus-wydania przyjmij` (rozdz. 2.3.1); zależności przypięte w `pnpm-lock.yaml`; `osv-scanner` dla każdej blokady i `pnpm audit --audit-level high` (bramka `architektura-platforma.md` część W); zakres `@nexus` bez łącza do publicznego rejestru | bramka; kontrola `.npmrc` |
+| Rozmiar | `@nexus/design-shell/element` ≤ 30 kB gzip (z Lit), `@nexus/design-shell/react` ≤ 12 kB gzip (bez React), `tokens.css` ≤ 12 kB gzip, `@nexus/design-lit` ≤ 45 kB gzip, `@nexus/design-react/auth` ≤ 15 kB gzip | `size-limit` w kontroli jakości |
+| Łańcuch dostaw | publikacja wyłącznie przez `nexus-wydania przyjmij` (rozdz. 2.3.1); zależności przypięte w `pnpm-lock.yaml`; `osv-scanner` dla każdej blokady i `pnpm audit --audit-level high` (kontrola jakości `architektura-platforma.md` część W); zakres `@nexus` bez łącza do publicznego rejestru | kontrola jakości; kontrola `.npmrc` |
 | Zasoby czcionek | wyłącznie OFL; pliki licencji w pakiecie | test obecności `*-OFL.txt` |
 
 ---
@@ -536,7 +536,7 @@ Motyw — jedno miejsce kodu i jeden klucz (wspólnie z `architektura-home.md`):
 | Pakiety | zakres `@nexus`, rejestr npm na serwerze zasilany z rejestru produkcji wewnętrznej (2.3.1) |
 | Adresy | warianty A/B/C z konsekwencjami (4.3); rekomendacja: C (poddomeny); decyzja właściciela — rozstrzygnięcie 18 (4.3.1) |
 | Znaki | rodzina glifów na wspólnym kaflu, gradient według rodziny barw, Premium w kaflu Night z glifem w Aurora (4.4) |
-| Dostępność | WCAG 2.2 AA jako testy bramki (4.5) |
+| Dostępność | WCAG 2.2 AA jako testy kontroli jakości (4.5) |
 
 ### 4.2 Powłoka — kierunki wizualne i rekomendacja
 
@@ -649,9 +649,9 @@ Glify (wszystkie z kreski 12 j. i zakończeń półkolistych; geometria w `packa
 
 Plansze kierunków 1–3 (każdy znak w 512, 64, 32 i 16 px na tle jasnym i ciemnym) powstają w `design.09` przed akceptacją; po akceptacji generator tworzy komplet zasobów z tabeli 2.3.
 
-### 4.5 Dostępność WCAG 2.2 AA — kryteria jako testy bramki
+### 4.5 Dostępność WCAG 2.2 AA — kryteria jako testy kontroli jakości
 
-| Kryterium WCAG 2.2 | Wymaganie w `nexus-design` | Test w bramce (`nexus-design` i aplikacje) | Próg |
+| Kryterium WCAG 2.2 | Wymaganie w `nexus-design` | Test w kontroli jakości (`nexus-design` i aplikacje) | Próg |
 |---|---|---|---|
 | 1.4.3 Kontrast (minimum) | tekst 4,5:1, tekst duży (≥ 24 px lub ≥ 18,66 px pogrubiony) 3:1 | `packages/tokens/test/contrast.test.ts` dla każdej pary z `contrast-pairs.ts` w `light`, `dark`, `amoled` | 0 par poniżej progu |
 | 1.4.11 Kontrast elementów nietekstowych | obramowania pól (`--nx-line-control`), pierścień fokusu, wypełnienie akcentu, glif znaku na kaflu 3:1 | jak wyżej + test znaków w `packages/brand/test/contrast.test.ts` | 0 |
@@ -734,7 +734,7 @@ Narzędzia: `@axe-core/playwright` (już w `apps/gallery/tests/visual.spec.ts` N
 | `platnosci` część U (`architektura-platnosci.md`) | `PremiumRequiredBanner`, `PlanLimitBanner` i `bannerPropsFromProblem` (teksty 2.4.4.1); elementy Lit `nx-premium-required`, `nx-plan-limit`; element `shell.bar.agent` warunkowany `services` | stały `type` problemu 402, pola `detail`, `reason`, `service`, `upgrade_url`; zgodność listy `services` z zakresami tokenu |
 | `witryna` (`architektura-witryna.md`) | tokeny, kroje, znaki, warstwa zgodności (`design.13`) | wpięcie `design.13` w plan witryny |
 | `platforma` część E | wymagania usługi `danaco-nexus-npm` (Verdaccio, `127.0.0.1:4873`, magazyn `/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/rejestry/npm/`) | instalacja i jednostka (`platforma.E35`); bloki Caddy według decyzji adresów |
-| `platforma` część W | wykaz pakietów 2.3.2, publikacja przez `nexus-wydania przyjmij`, test kontraktowy `shell-context.schema.json` (kontrakt `design.shell`), katalog `pliki/{chromium,webui,brand}` w wersji składnika | szablon repozytorium, bramka z kontrolą 28, przyjęcie, `wersje-narzedzi.toml` (Node 26, pnpm 12), przedsionek repozytorium dla dokumentacji, lista pochodzeń usług Premium na punkt do CSP aplikacji (wariant C) |
+| `platforma` część W | wykaz pakietów 2.3.2, publikacja przez `nexus-wydania przyjmij`, test kontraktowy `shell-context.schema.json` (kontrakt `design.shell`), katalog `pliki/{chromium,webui,brand}` w wersji składnika | szablon repozytorium, kontrola jakości z kontrolą 28, przyjęcie, `wersje-narzedzi.toml` (Node 26, pnpm 12), przedsionek repozytorium dla dokumentacji, lista pochodzeń usług Premium na punkt do CSP aplikacji (wariant C) |
 | `architektura-nexus.md` (kontrakty wspólne) | lista pakietów `@nexus/design-*` (zał. A.11), zbiór `placement` z `dashboard_card` (zał. A.8), schemat `ShellContext` z regułą `plan=premium ⇒ active=true` (`platforma.K02`) | rozstrzygnięcie 18 (adresy); pliki `urls.<etap>.json` (zał. A.9) |
-| aplikacje Free, r06, r07 | `@nexus/design-shell`, `ExtensionSlot` (trzy tryby), komponenty, znaki, gradienty rodzin barw, kryteria WCAG dla bramek, kontrakt tras `shell/context`, `shell/preferences`, `shell/suggest`, `auth/logout` do wystawienia w BFF każdej aplikacji (`solutions/08-r08.md` rozdz. 5.3) | `unread_count` i adres centrum powiadomień (r07, przez Nexus Home); podpowiedzi wyszukiwania `GET /api/search/v1/internal/accounts/{sub}/suggest` (r06); listy tras do `pa11y-ci` w manifestach; `design.15`–`design.16` w repozytoriach `nexus-mail` i `nexus-one` |
+| aplikacje Free, r06, r07 | `@nexus/design-shell`, `ExtensionSlot` (trzy tryby), komponenty, znaki, gradienty rodzin barw, kryteria WCAG dla kontroli jakości, kontrakt tras `shell/context`, `shell/preferences`, `shell/suggest`, `auth/logout` do wystawienia w BFF każdej aplikacji (`solutions/08-r08.md` rozdz. 5.3) | `unread_count` i adres centrum powiadomień (r07, przez Nexus Home); podpowiedzi wyszukiwania `GET /api/search/v1/internal/accounts/{sub}/suggest` (r06); listy tras do `pa11y-ci` w manifestach; `design.15`–`design.16` w repozytoriach `nexus-mail` i `nexus-one` |
 | usługi Premium, r09 | element `shell.bar.agent`, `ExtensionSlot`, `ExtensionResultPanel`, znaki usług Premium, efekt `glow-premium`, kontrakt `ShellContext` dla BFF usług Premium | działania w `extensions.json` usług; CORS z `Access-Control-Allow-Credentials` dla pochodzeń aplikacji z punktami; pakiet `@nexus/agent-embed` ładowany po `nexus-agent-open`; decyzja r09 o formacie natywnym i `amoled`; przejęcie `AgentStatus`, `BeforeAfterCompare` |

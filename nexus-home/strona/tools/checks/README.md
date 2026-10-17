@@ -1,7 +1,7 @@
 # nexus-home/strona/tools/checks
 
 ## Cel
-Kontrole bramki witryny: `pnpm run check:content` (treść) i `pnpm run check:build` (zbudowane warianty, rozdz. 9.1), `pnpm run check:release` (progi wersji, rozdz. 9.2).
+Kontrole jakości witryny: `pnpm run check:content` (treść) i `pnpm run check:build` (zbudowane warianty, rozdz. 9.1), `pnpm run check:release` (progi wersji, rozdz. 9.2).
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.

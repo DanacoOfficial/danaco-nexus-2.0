@@ -72,7 +72,7 @@ Nexusa każde drugie równoległe odświeżenie albo pierwsze po restarcie uniew
 - Funkcje Chromium oparte na kontach Google (możliwości konta, udostępnianie haseł, `chrome.identity`
   w rozszerzeniach) nie działają z kontem Nexus; nowy konsument tokenów Nexusa wymaga wpisu na liście z pkt 7.
 - Testy jednostkowe Chromium `OAuth2AccessTokenManager` z dowolnymi identyfikatorami konsumentów nie
-  odpowiadają już zachowaniu nakładki (nie są uruchamiane w bramkach Nexus One).
+  odpowiadają już zachowaniu nakładki (nie są uruchamiane w kontrolach jakości Nexus One).
 - Usługi Nexus Account, Cloud i Copilot z ADR-0020–0024 przestają być używane przez przeglądarkę; asystent
   (ADR-0049), chmura i polityki rodzinne przechodzą na API Nexusa w kolejnych etapach (E2–E6). Testy E2E
   `assistant-panel`, `cloud-backup`, `family-policy` dotyczą starego układu i zostaną przepisane razem z nimi.

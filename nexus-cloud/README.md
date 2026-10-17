@@ -20,12 +20,12 @@ Autorzy składnika, potok wydań `nexus-releases`, właściciel.
 | `tools/` | skrypty deweloperskie i budowy | szkielet repozytorium | tak |
 | `deploy/` | szablony jednostek | szkielet repozytorium | tak |
 | `docs/` | dokumentacja | szkielet repozytorium | tak |
-| `nexus-release.toml` | deklaracja składnika: id, warstwa, rodzaje, profile bramki | szkielet repozytorium | tak |
+| `nexus-release.toml` | deklaracja składnika: id, warstwa, rodzaje, profile kontroli jakości | szkielet repozytorium | tak |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | obszar roboczy pakietów JavaScript | szkielet repozytorium | tak |
 | `pyproject.toml`, `uv.lock` | obszar roboczy `uv` i źródło pakietów wewnętrznych | szkielet repozytorium | tak |
 | `.python-version`, `.nvmrc`, `.npmrc` | wersje interpretera i rejestr pakietów `@nexus` | szkielet repozytorium | tak |
 | `eslint.config.mjs` | podstawowa konfiguracja ESLint dla profilu `node` | szkielet repozytorium | tak |
-| `.bramka.toml`, `lefthook.yml`, `turbo.json`, `ruff.toml`, `eslint.rules.mjs` | ustawienia bramki, haków gita, zadań Turborepo, ruff i reguł rozmiaru (pliki zarządzane szablonem) | szkielet repozytorium | tak |
+| `.quality-check.toml`, `lefthook.yml`, `turbo.json`, `ruff.toml`, `eslint.rules.mjs` | ustawienia kontroli jakości, haków gita, zadań Turborepo, ruff i reguł rozmiaru (pliki zarządzane szablonem) | szkielet repozytorium | tak |
 | `.gitignore` | pliki pomijane przez git | szkielet repozytorium | tak |
 
 ## Sprzątanie

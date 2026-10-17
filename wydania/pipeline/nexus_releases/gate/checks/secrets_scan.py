@@ -41,7 +41,7 @@ def _shallow_clone(context: Context) -> bool:
 def secrets(context: Context) -> Outcome:
     notes = _config_notes(context)
     if not context.local and _shallow_clone(context):
-        notes.append("płytki klon: bramka wymaga pełnej historii (fetch-depth: 0)")
+        notes.append("płytki klon: kontrola jakości wymaga pełnej historii (fetch-depth: 0)")
     report = context.work_dir / "gitleaks.json"
     command = ["gitleaks", "git", "--no-banner", "--redact", "--report-format", "json"]
     command += ["--report-path", str(report)]

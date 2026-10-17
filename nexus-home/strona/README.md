@@ -9,7 +9,7 @@ Kod składnika według architektury `/danaco-nexus/danaco-projects/danaco-nexus-
 Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `contracts/` (kontrakty), `tests/` (testy), `tools/` (narzędzia), `deploy/` (wdrożenie). Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
 
 ## Zasady
-Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej bramce (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
 
 ## Kto korzysta
 Zespół budowy Nexus 2.0 (kroki `witryna.*`), potok wydań `nexus-releases`, Nexus Home (wejście ze strony).
@@ -17,7 +17,7 @@ Zespół budowy Nexus 2.0 (kroki `witryna.*`), potok wydań `nexus-releases`, Ne
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `.bramka.toml` | konfiguracja lokalnej bramki jakości | szkielet repozytorium i kroki planu | tak |
+| `.quality-check.toml` | konfiguracja lokalnej kontroli jakości | szkielet repozytorium i kroki planu | tak |
 | `.gitignore` | pliki pomijane przez git | szkielet repozytorium i kroki planu | tak |
 | `.npmrc` | rejestr pakietów `@nexus` | szkielet repozytorium i kroki planu | tak |
 | `.nvmrc` | wersja Node | szkielet repozytorium i kroki planu | tak |

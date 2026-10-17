@@ -17,4 +17,4 @@ Budowa Nexus 2.0 (kroki `witryna.*`, `tozsamosc.*`, `platnosci.*`, `home.*`), po
 | `panel-konta/` | panel konta i aplikacji (dawne `nexus-home-app`) | kroki `home.*` | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git. Każda część ma własny opis `README.md` i deklarację bramki `nexus-release.toml`.
+Zawartość zarządzana przez git. Każda część ma własny opis `README.md` i deklarację kontroli jakości `nexus-release.toml`.

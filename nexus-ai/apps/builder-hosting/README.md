@@ -4,7 +4,7 @@
 Punkt wejścia: proces publikujący wdrożone strony modułu builder; składa aplikację z pakietów `packages/builder/`.
 
 ## Kto korzysta
-Jednostki systemd modułu builder (`deploy/systemd/`), testy, bramka.
+Jednostki systemd modułu builder (`deploy/systemd/`), testy, kontrola jakości.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

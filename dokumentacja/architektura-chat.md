@@ -173,7 +173,7 @@ Format według `architektura-nexus.md` zał. A.1: JSON, błędy RFC 9457 z katal
 | POST | `/reports` | zgłoszenie nadużycia (`conversation_id`, `message_ids`, `reason`, `comment`) | `nexus.chat.write` |
 | GET, PUT | `/settings` | potwierdzenia odczytu, widoczność obecności, kto może pisać | `nexus.chat.write` |
 | POST | `/premium-extension-events` | zdarzenie lejka (zał. A.8): `{extension_id, kind: "viewed"\|"activated", surface, session_id}` → `chat.premium_extension.viewed` / `.activated` w `event_outbox`; `extension_id` spoza deklaracji → 422 `walidacja` | `nexus.chat.write` |
-| GET | `/ws` | WebSocket bramy (rozdz. 5.2) | sesja albo token klienta natywnego |
+| GET | `/ws` | WebSocket pośrednika (rozdz. 5.2) | sesja albo token klienta natywnego |
 
 Kontrola stanu na porcie usługi (`+0`, `+2`): `GET /health/live`, `GET /health/ready?rodzaj=lekka|ciezka` (rozstrzygnięcie 10) — odpowiedź `{skladnik, wersja, kontrole: [{nazwa, ok, ostrzezenie, szczegoly}]}`; kontrole: `postgres`, `valkey` (ulotny), `valkey-events` (szyna), `jwks`, `nexus-cloud` (przy `ok=false` odmowa samych załączników, dlatego ostrzeżenie), `outbox` (najstarszy nieopublikowany wpis > 30 min → `ok=false`), `opoznienie-konsumentow` grupy `chat.events` (> 300 s ostrzeżenie, > 1800 s `ok=false`), `martwe-zdarzenia` (> 0 → ostrzeżenie); 503, gdy którakolwiek `ok=false`. Caddy nie wystawia `/health/*`.
 
@@ -189,7 +189,7 @@ Trasy na porcie wewnętrznym (`+1`, `+3`; tylko `127.0.0.1`, nigdy w Caddy). Zak
 | POST | `/api/chat/v1/internal/reports/{id}/resolution` | `{decision, powod, until?}`; `decision` ∈ {`dismiss`, `remove_content`, `mute`, `suspend`}; `mute`/`suspend` zakłada wiersz `chat_sanctions` | `nexus-platform-service` |
 | GET | `/metrics` | Prometheus | sieć wewnętrzna |
 
-### 5.2 Protokół bramy WebSocket
+### 5.2 Protokół pośrednika WebSocket
 
 Koperta (JSON, jeden obiekt na ramkę): `{"v": 1, "type": "<typ>", "id": "<id korelacji klienta, opcjonalny>", "data": {…}}`. Maksymalny rozmiar ramki od klienta 64 KiB (załączniki idą przez REST, nie przez gniazdo — inaczej niż `MAX_MESSAGE_BYTES = 16 MiB` w `pulpit.py`, gdzie przez gniazdo płyną zrzuty ekranu).
 
@@ -210,7 +210,7 @@ Koperta (JSON, jeden obiekt na ramkę): `{"v": 1, "type": "<typ>", "id": "<id ko
 
 Kody zamknięcia: `4401` brak sesji albo nieważny token (jak w `pulpit.py`), `4403` konto zawieszone w czacie albo w trakcie usuwania, `4408` brak `ping`, `4413` za duża ramka, `4429` przekroczony limit ramek, `1013` przeciążenie (przepełniona kolejka wysyłki), `1012` restart procesu (klient łączy się ponownie natychmiast, z losowym opóźnieniem 0–2 s).
 
-### 5.3 Wiele procesów, Valkey jako szyna procesów bramy, wznowienie, numeracja
+### 5.3 Wiele procesów, Valkey jako szyna procesów pośrednika, wznowienie, numeracja
 
 Dwie instancje Valkey o różnej roli (`solutions/04-r04.md` rozdz. 3.2, `architektura-platforma.md` część E 5.4):
 
@@ -240,7 +240,7 @@ klient A ──WS──┐                                  ┌──WS── kl
 | Przeciwciśnienie | kolejka wysyłki na połączenie do 1000 ramek; przepełnienie → zamknięcie `1013`, klient wznawia od `stream_id` | wolny klient nie zatrzymuje procesu |
 | Rozkład obciążenia | Caddy `reverse_proxy` na instancje `danaco-nexus-chat@1..N`, `lb_policy least_conn`, kontrola zdrowia `/health/ready`; bez sesji przyklejonych | stan połączenia odtwarzalny z Valkey i PostgreSQL |
 | Restart procesu | `SIGTERM` → ramka zamknięcia `1012` do wszystkich klientów, opróżnienie kolejek do 5 s | wydanie bez utraty zdarzeń |
-| Brak Valkey ulotnego | brama przechodzi na odpytywanie `GET /messages?after_seq` co 2 s przez klienta (`resync_required` z `reason = stream_lost`); zapis wiadomości działa | wzorzec zapasowego odpytywania z `events.py` |
+| Brak Valkey ulotnego | pośrednik WebSocket przechodzi na odpytywanie `GET /messages?after_seq` co 2 s przez klienta (`resync_required` z `reason = stream_lost`); zapis wiadomości działa | wzorzec zapasowego odpytywania z `events.py` |
 | Brak Valkey szyny | zapis wiadomości działa, zdarzenia czekają w `event_outbox` (`solutions/04-r04.md` rozdz. 5.1); `/health/ready` zgłasza degradację, nie awarię | brak cichego przejścia na pub/sub (`solutions/04-r04.md`) |
 
 ### 5.4 Zdarzenia publikowane i konsumowane (szyna `solutions/04-r04.md`)
@@ -334,7 +334,7 @@ Załącznik nie należy do żadnego magazynu konta: usunięcie konta nadawcy usu
 | Klucz | Instancja | Typ | Czas życia | Rola |
 |---|---|---|---|---|
 | `chat:inbox:{sub}` | ulotna `danaco-nexus-valkey` | strumień, `MAXLEN ~ 2000` | 7 dni bez aktywności | wznowienie połączeń |
-| `chat.wake.{sub}` | ulotna | kanał pub/sub | — | budzenie procesu bramy |
+| `chat.wake.{sub}` | ulotna | kanał pub/sub | — | budzenie procesu pośrednika |
 | `chat:presence:{sub}` | ulotna | hash `{connection_id: last_ping}` | 90 s (wzorzec `ONLINE_STALE_SECONDS`) | obecność; centrum powiadomień zna ją wyłącznie z pola `recipient_active` trasy podglądu |
 | `chat:typing:{conversation_id}` | ulotna | hash | 8 s | „pisze…” |
 | `chat:rl:{sub}:{rodzaj}` | ulotna | licznik okna | długość okna | limity antyspamowe |
@@ -442,7 +442,7 @@ Po `identity.account.export_requested` czat buduje część `chat`: ZIP z `READM
 | `tozsamosc` (`nexus-identity`) | korzysta z | JWKS i `nexus-identity-client` (`tozsamosc.07`), rejestr klientów `nexus-chat-web`, `nexus-chat-service` i zakresu `nexus.chat.internal` (`tozsamosc.05`), `POST /api/identity/v1/internal/accounts/lookup`, zdarzenia `identity.session.revoked`, `identity.device.revoked`, `identity.account.disabled`, koordynator usunięcia i eksportu (`tozsamosc.16`), wymiana tokenu dla Premium (`tozsamosc.20`) | `chat.02`, `chat.04`, `chat.12`, `chat.14` | twarda |
 | `platnosci` (`nexus-billing`) | korzysta z | API uprawnień i `nexus-entitlements` (`platnosci.U04`, `platnosci.U07`), zdarzenia `billing.entitlements.changed`, `billing.usage.threshold_reached` (`platnosci.P10`) | `chat.04`, `chat.09` | twarda |
 | `platforma` — część E | korzysta z | role PostgreSQL (`platforma.E12`), Valkey z ACL (`platforma.E13`), Caddy (`platforma.E15`), sekrety (`platforma.E16`), `doctor` (`platforma.E17`), miejsce składnika (`platforma.E24`) | `chat.03`, `chat.06`, `chat.17` | twarda |
-| `platforma` — część W | korzysta z | szablon i bramka (`platforma.W06`), przedsionek repozytorium (`platforma.W08`), produkcja wewnętrzna (`platforma.W09`), budowa główna i przedsionek ekosystemu (`platforma.W10`, `platforma.W11`), promocja publiczna i cofnięcie (`platforma.W12`) | `chat.01`, `chat.18`, `chat.19` | twarda |
+| `platforma` — część W | korzysta z | szablon i kontrola jakości (`platforma.W06`), przedsionek repozytorium (`platforma.W08`), produkcja wewnętrzna (`platforma.W09`), budowa główna i przedsionek ekosystemu (`platforma.W10`, `platforma.W11`), promocja publiczna i cofnięcie (`platforma.W12`) | `chat.01`, `chat.18`, `chat.19` | twarda |
 | `platforma` — wsparcie (`solutions/15-r15.md`) | dostarcza dla | `chat.report.created` (grupa `platform.support`) i trasy `/api/chat/v1/internal/reports*` dla panelu operatora (`r15.06`, `r15.11`) | `chat.10` | miękka |
 | `solutions/04-r04.md` | korzysta z | szyna z ACL (`r04.R03`), rejestr typów (`r04.R02`), `nexus-events` (`r04.R04`), `check-events` (`r04.R06`), zestawy usuwania i eksportu (`r04.R10`, `r04.R11`), schemat deklaracji i `check-extensions`, generator warstwy 4, strażnik wyjścia (`r04.K01`–`r04.K05`), `conformance/service` (`r04.K07`), szablon wpięcia (`r04.K08`) | `chat.01`, `chat.11`, `chat.12`, `chat.14` | twarda |
 | `design` | korzysta z | `@nexus/design-react` (`design.06`), `@nexus/design-shell` z `ExtensionSlot` (`design.10`) | `chat.13`, `chat.14` | twarda |
@@ -521,7 +521,7 @@ Do wydzielenia: nic (czat nie istnieje w żadnym projekcie). Do wygaszenia: nic 
 
 **Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
 
-| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole w bramce | Krok w planie aplikacji |
+| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
 | Chat | FastAPI — Python | 4 | tak / tak | 429 z Cloud | konsument `identity.account.deleted` + `conversations.json` | wszystkie | `chat.14` |
 

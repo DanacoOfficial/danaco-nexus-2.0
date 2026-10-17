@@ -4,7 +4,7 @@
 Opis API składnika generowany z kodu: `openapi.json` (OpenAPI 3.1).
 
 ## Kto korzysta
-Kontrola 19 bramki, klienci API innych składników.
+Kontrola jakości 19, klienci API innych składników.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

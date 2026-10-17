@@ -18,7 +18,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `memory`, 19 |
-| Repozytorium | `nexus-ai/kod`, moduł `packages/memory` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/memory` (gałąź `main`, scalanie lokalne po zielonej kontroli jakości; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-memory` (produkcja), `nexus-memory-test` (przedsionek ekosystemu), `nexus-memory-przedsionek` (przedsionek składnika) |
 | Baza PostgreSQL | `nexus_memory` (klaster produkcji 5436), role `nexus_memory_app` (DML) i `nexus_memory_migrator` (DDL, tylko jednostka `danaco-nexus-memory-migracje`); przedsionek ekosystemu `nexus_memory_test`, przedsionek składnika `nexus_memory_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_memory`, klucze `memory:*`, strumień `nexus:events:memory`; przedsionek ekosystemu `nexus_memory_test`, `test:memory:*`; przedsionek składnika `nexus_memory_przedsionek`, `przedsionek:memory:*` |

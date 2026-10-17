@@ -9,7 +9,7 @@ Jedyne repozytorium GitHub projektu Nexus 2.0 (decyzja właściciela 06.10.2026,
 | `umowy/` | kontrakty API i zdarzeń oraz pakiety kontraktowe Python i TypeScript |
 | `testy-e2e/` | testy przekrojowe (dawne `nexus-quality`) |
 | `dokumentacja/` | architektura, plany wykonawcze, karty kroków (dawne `nexus-docs`) |
-| `wydania/` | potok wydań `nexus-releases` (bramka, artefakty, rejestr), szablon repozytorium, skrypty budowy (`budowa/`) |
+| `wydania/` | potok wydań `nexus-releases` (kontrola jakości, artefakty, rejestr), szablon repozytorium, skrypty budowy (`budowa/`) |
 | `.gitignore`, `.gitleaksignore` | wyniki budowy i sekrety lokalne poza gitem; odciski gitleaks danych testowych (sprawdzone 07.10.2026) |
 
 Testy platformy, umów i wydań: `cd platforma && uv sync --all-groups && uv run pytest` (konfiguracja obejmuje `../wydania` i `../umowy`).

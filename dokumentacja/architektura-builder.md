@@ -18,7 +18,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `builder`, 21 |
-| Repozytorium | `nexus-ai/kod`, moduł `packages/builder` (gałąź `main`, scalanie lokalne po zielonej bramce; wydanie z całą aplikacją `nexus-ai`) |
+| Repozytorium | `nexus-ai/kod`, moduł `packages/builder` (gałąź `main`, scalanie lokalne po zielonej kontroli jakości; wydanie z całą aplikacją `nexus-ai`) |
 | Konta systemowe | `nexus-builder` (produkcja), `nexus-builder-test` (przedsionek ekosystemu), `nexus-builder-przedsionek` (przedsionek składnika) |
 | Baza PostgreSQL | `nexus_builder` (klaster produkcji 5436), role `nexus_builder_app` (DML) i `nexus_builder_migrator` (DDL, tylko jednostka `danaco-nexus-builder-migracje`); przedsionek ekosystemu `nexus_builder_test`, przedsionek składnika `nexus_builder_przedsionek` (klaster 5434) |
 | Valkey | użytkownik ACL `nexus_builder`, klucze `builder:*`, strumień `nexus:events:builder`; przedsionek ekosystemu `nexus_builder_test`, `test:builder:*`; przedsionek składnika `nexus_builder_przedsionek`, `przedsionek:builder:*` |
@@ -55,7 +55,7 @@ Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnik
 Nexus Builder to usługa Premium, w której Agent Nexus buduje dla klienta strony WWW i uruchamia gotowe aplikacje biznesowe (sklep, CRM, PMS), a klient je podgląda, poprawia, publikuje pod własną domeną i utrzymuje. Builder:
 
 - przechowuje projekty stron (szkic, wersje, publikacje) i instancje aplikacji klienta;
-- nie ma własnego modelu językowego ani bramy modeli — generowanie i edycja treści idą wyłącznie przez przebieg Agenta Nexus (`POST /api/agent/v1/runs`, `source_app=builder`);
+- nie ma własnego modelu językowego ani pośrednika modeli — generowanie i edycja treści idą wyłącznie przez przebieg Agenta Nexus (`POST /api/agent/v1/runs`, `source_app=builder`);
 - nie uruchamia programów serwera samodzielnie przy budowie stron — budowa (Astro, Pagefind, obróbka obrazów) idzie do `nexus-agent` jako zadanie `kind=program` (start od razu, bez kolejki) z listy dozwolonej usługi `builder` (rozdz. 8.1), w piaskownicy bwrap;
 - hostuje opublikowane strony (dziś `/s/<adres>/`, docelowo subdomena hostingu i domeny własne z TLS);
 - zakłada, aktualizuje i usuwa izolowane instancje wzorcowych aplikacji z dziedziny `web` programów serwera;
@@ -508,7 +508,7 @@ Konfiguracja Caddy (jedna zmiana za zgodą właściciela, potem bez ręcznych ed
 |---|---|
 | konto systemowe | `bi-<8 znaków id>` bez powłoki i bez sudo, katalog `<BUILDER_DATA_DIR>/instances/<id>` 0750 |
 | proces | `danaco-nexus-builder-instance@<id>.service`: `User=bi-…`, `ProtectSystem=strict`, `ReadWritePaths=` tylko katalog instancji, `PrivateTmp`, `NoNewPrivileges`, `ProtectHome`, `RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX`, `MemoryMax`, `CPUQuota`, `TasksMax`, `IOWeight` z `resource_profile` |
-| sieć | nasłuch tylko `127.0.0.1:<port>` (zakres 30000–39999 przydzielany w `app_instances.port`, wpisany do wykazu portów `porty.yaml` platformy — `solutions/13-r13.md` STRIDE nr 1); ruch wychodzący do internetu dozwolony (bramki płatności, kurierzy), ale filtr `nftables` (`deploy/nftables/builder-instances.nft`, dopasowanie `meta skgid` grupy `nexus-builder-instances`) odrzuca połączenia wychodzące do `127.0.0.0/8`, `::1`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `fc00::/7` i publicznych adresów serwera — instancja nie dosięgnie API Nexusa, Qdranta, Valkey ani innej instancji po TCP |
+| sieć | nasłuch tylko `127.0.0.1:<port>` (zakres 30000–39999 przydzielany w `app_instances.port`, wpisany do wykazu portów `porty.yaml` platformy — `solutions/13-r13.md` STRIDE nr 1); ruch wychodzący do internetu dozwolony (operatorzy płatności, kurierzy), ale filtr `nftables` (`deploy/nftables/builder-instances.nft`, dopasowanie `meta skgid` grupy `nexus-builder-instances`) odrzuca połączenia wychodzące do `127.0.0.0/8`, `::1`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `fc00::/7` i publicznych adresów serwera — instancja nie dosięgnie API Nexusa, Qdranta, Valkey ani innej instancji po TCP |
 | baza | wyłącznie przez gniazda uniksowe (filtr TCP wyżej): PostgreSQL — baza `bi_<id>` i rola `bi_<id>` z `CONNECT` tylko do własnej bazy, `REVOKE ALL ON DATABASE … FROM PUBLIC`, wpis `pg_hba.conf` `local bi_<id> bi_<id> peer`; MariaDB — baza i użytkownik `bi_<id>@localhost` (`unix_socket`) z `GRANT ALL` tylko na własną bazę; Valkey — użytkownik ACL z prefiksem kluczy `bi:<id>:*` i bez poleceń `CONFIG`, `KEYS`, `FLUSHALL`, `MODULE` |
 | sekrety | hasła bazy, klucze aplikacji (`APP_KEYS`, `JWT_SECRET`, `COOKIE_SECRET`) w `<katalog instancji>/secrets.env` 0600 właściciela instancji; nigdy w odpowiedzi API ani w dzienniku |
 | kod | kopia wydania wzorcowego z `/danaco-nexus/danaco-programs/web/<program>` do `<katalog instancji>/app/<wersja>` (wydania wzorcowe są tylko do odczytu i część aplikacji zapisuje w katalogu kodu — README Saleor, Plane); dowiązanie `current` |
@@ -665,7 +665,7 @@ Krok `r12.32` (`solutions/12-r12.md`, 2,5 osd) jest standardem i kryterium odbio
 - Instancje: konto systemowe na instancję, utwardzona jednostka, baza z uprawnieniami tylko do siebie, sekrety 0600, pomocnik sudo czytający parametry z bazy.
 - `audit_log` według modelu `solutions/13-r13.md` rozdz. 8.2, działania z rozdz. 7.1 tego dokumentu (minimum `solutions/13-r13.md`: `site.published`, `site.unpublished`, `site.deleted`, `domain.attached`; dodatkowo `instance.deleted`).
 - Retencja: wersje — 50 na stronę; po utracie Premium — karencja i retencja wg `r13`/`r14`; usunięcie konta — kontrakt prywatności (rozdz. 15.2).
-- Typ E w ASVS `solutions/13-r13.md` (wykonanie kodu niezaufanego): strony użytkownika i instancje aplikacji; plik `docs/bezpieczenstwo/asvs-l2.md` i `docs/bezpieczenstwo/zagrozenia.md` w repozytorium (bramka `r11`).
+- Typ E w ASVS `solutions/13-r13.md` (wykonanie kodu niezaufanego): strony użytkownika i instancje aplikacji; plik `docs/bezpieczenstwo/asvs-l2.md` i `docs/bezpieczenstwo/zagrozenia.md` w repozytorium (kontrola jakości `r11`).
 - Licencje wzorcowych aplikacji (do potwierdzenia w plikach `LICENSE` wydań): WordPress/WooCommerce GPL, EspoCRM AGPL-3.0, QloApps OSL-3.0, Odoo i OCA LGPL-3.0/AGPL-3.0 (moduły OCA), Medusa MIT, PocketBase MIT; hosting AGPL bez zmian w kodzie nie rodzi obowiązku publikacji, każda łatka Danaco do AGPL wymaga udostępnienia źródeł użytkownikom instancji.
 
 ### 15.2 Kontrakt prywatności (`solutions/13-r13.md` rozdz. 10–11)
@@ -682,11 +682,11 @@ Builder jest odbiorcą fazy 1 procedury usunięcia konta prowadzonej przez `nexu
 | Kopie zapasowe | Builder nie tworzy kopii; dane usunięte znikają z kopii automatyzacji właściciela po jej okresie retencji (`solutions/13-r13.md` rozdz. 9: 14 dni) |
 | Eksport (`identity.account.export_requested` z `builder` w `required_parts`) | część `builder` składana w `$TMPDIR` procesu roboczego i zapisywana jako ZIP trasą `PUT /api/identity/v1/internal/exports/{id}/parts/builder` z nagłówkiem `Repr-Digest`, w terminie 72 h; zawartość: `strony.zip` — na każdą stronę katalog `<adres>/szkic/` (pliki szkicu), `<adres>/opublikowana/` (pliki aktywnego wdrożenia), `<adres>/meta.json` (tytuł, opis, adresy, domeny, lista wersji z datami, bez treści wersji niewdrożonych); `instancje.json` (typ, wersja, adres, domeny, daty); dane biznesowe instancji (zamówienia, klienci sklepu, leady CRM, rezerwacje) — zrzut bazy instancji poleceniem pomocnika `export` do `instancje/<nazwa>.sql.zst` **na żądanie użytkownika w eksporcie**, nie jako kopia zapasowa; włączenie zrzutu instancji do eksportu art. 20 — NIEZNANE, do decyzji `r13` (Danaco jest tu podmiotem przetwarzającym danych klientów końcowych — CZ-15) |
 | Potwierdzenie eksportu | przyjęcie części przez `nexus-identity` (odpowiedź `201` trasy `parts/builder`); limit części: rozmiar sum stron konta + zrzutów instancji, bez limitu planu (magazyn eksportów poza przestrzenią planu) |
-| Kryterium | test kontraktowy `testy-kontraktowe/prywatnosc` z `nexus-platform` zielony w bramce repozytorium (krok `builder.21`) |
+| Kryterium | test kontraktowy `testy-kontraktowe/prywatnosc` z `nexus-platform` zielony w kontroli jakości repozytorium (krok `builder.21`) |
 
 ### 15.3 Pomocnik `danaco-builder-instancja` i instancje klientów — wymagania bezpieczeństwa
 
-Pomocnik z sudo i instancje z kodem obcym (WordPress, PrestaShop/QloApps, EspoCRM, Odoo, Medusa, PocketBase) to świadome odstępstwo od zasady „programy serwera wyłącznie jako zadania `nexus-agent`” (`architektura-nexus.md` rozdz. 12; D8). Model zagrożeń `solutions/13-r13.md` rozdz. 4 nie zawiera dziś tych pozycji — zgłoszenie do `solutions/13-r13.md` nowych wierszy STRIDE (granice: G1 brama, G3 izolacja kont, G6 wykonanie kodu; numeracja do nadania przez `solutions/13-r13.md`):
+Pomocnik z sudo i instancje z kodem obcym (WordPress, PrestaShop/QloApps, EspoCRM, Odoo, Medusa, PocketBase) to świadome odstępstwo od zasady „programy serwera wyłącznie jako zadania `nexus-agent`” (`architektura-nexus.md` rozdz. 12; D8). Model zagrożeń `solutions/13-r13.md` rozdz. 4 nie zawiera dziś tych pozycji — zgłoszenie do `solutions/13-r13.md` nowych wierszy STRIDE (granice: G1 serwer Caddy, G3 izolacja kont, G6 wykonanie kodu; numeracja do nadania przez `solutions/13-r13.md`):
 
 | Zagrożenie (S/T/R/I/D/E) | Przeciwdziałanie w Builder | Sprawdzenie (kryterium maszynowe) |
 |---|---|---|
@@ -732,7 +732,7 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 | `builder` | wersje strony | 50 na stronę | `architektura-builder.md` 7 |
 | `builder` | domeny (`domains`), także `removed` | rekord `removed` 90 dni (ochrona przed ponownym przejęciem nazwy), potem usunięcie (nowe) | zagrożenie 47 |
 | `builder` | instancje aplikacji, bazy `bi_<id>`, sekrety instancji | do usunięcia przez użytkownika; po utracie Premium wg rozdz. 8.1; usunięcie bazy, roli, konta `bi-<id>`, fragmentu Caddy i katalogu instancji | `architektura-builder.md` 10–11 |
-| `builder` | dzienniki hostingu z IP odwiedzających strony klienta | 14 dni (jak dzienniki bramy) | art. 6 ust. 1 lit. f |
+| `builder` | dzienniki hostingu z IP odwiedzających strony klienta | 14 dni (jak dzienniki serwera Caddy) | art. 6 ust. 1 lit. f |
 | `builder` | `usage_reports` | 5 lat (podstawa rozliczenia) | jak `platnosci` |
 
 ### 16.4 Utrata Premium — jedna oś czasu dla wszystkich usług Premium (`solutions/13-r13.md` rozdz. 9.4)

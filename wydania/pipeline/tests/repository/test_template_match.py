@@ -37,9 +37,12 @@ def _edit(directory: Path, name: str, old: str, new: str) -> None:
 def test_repository_with_extra_settings_passes(tmp_path: Path) -> None:
     directory = skeleton_repository(tmp_path)
     _edit(
-        directory, ".bramka.toml", '[".", "apps", "packages"]', '[".", "apps", "packages", "tools"]'
+        directory,
+        ".quality-check.toml",
+        '[".", "apps", "packages"]',
+        '[".", "apps", "packages", "tools"]',
     )
-    _edit(directory, ".bramka.toml", "[jakosc]", '[ignoruj]\nsciezki = ["gen"]\n\n[jakosc]')
+    _edit(directory, ".quality-check.toml", "[jakosc]", '[ignoruj]\nsciezki = ["gen"]\n\n[jakosc]')
     _edit(
         directory,
         "ruff.toml",
@@ -65,13 +68,23 @@ def test_repository_with_extra_settings_passes(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("name", "old", "new", "path"),
     [
-        (".bramka.toml", "pokrycie_min = 100.0", "pokrycie_min = 90.0", "jakosc.pokrycie_min"),
-        (".bramka.toml", "mutacje_min = 80.0\n", "", "jakosc.mutacje_min"),
-        (".bramka.toml", '[".", "apps", "packages"]', '[".", "apps"]', "python.zrodla[2]"),
+        (
+            ".quality-check.toml",
+            "pokrycie_min = 100.0",
+            "pokrycie_min = 90.0",
+            "jakosc.pokrycie_min",
+        ),
+        (".quality-check.toml", "mutacje_min = 80.0\n", "", "jakosc.mutacje_min"),
+        (".quality-check.toml", '[".", "apps", "packages"]', '[".", "apps"]', "python.zrodla[2]"),
         ("ruff.toml", "max-complexity = 10", "max-complexity = 20", "lint.mccabe.max-complexity"),
         ("ruff.toml", '"PLR0915", ', "", "lint.extend-select[1]"),
         ("turbo.json", '"typecheck": { "dependsOn": ["^typecheck"] },', "", "tasks.typecheck"),
-        ("lefthook.yml", "run: bramka --jakosc", "run: bramka --szybko", "pre-push.jobs[0]"),
+        (
+            "lefthook.yml",
+            "run: danaco-quality-check --jakosc",
+            "run: danaco-quality-check --szybko",
+            "pre-push.jobs[0]",
+        ),
     ],
 )
 def test_missing_or_changed_template_setting_fails(
@@ -112,12 +125,12 @@ def test_eslint_config_only_needs_size_rules(tmp_path: Path) -> None:
 
 def test_repair_keeps_compliant_files_and_restores_drifted_ones(tmp_path: Path) -> None:
     directory = skeleton_repository(tmp_path)
-    _edit(directory, ".bramka.toml", "[jakosc]", '[ignoruj]\nsciezki = ["gen"]\n\n[jakosc]')
+    _edit(directory, ".quality-check.toml", "[jakosc]", '[ignoruj]\nsciezki = ["gen"]\n\n[jakosc]')
     _edit(directory, "ruff.toml", "max-complexity = 10", "max-complexity = 20")
     tool_versions = load_tool_versions(DEFAULT_TOOL_VERSIONS)
     changed = repair_repository(directory, load_registry(), tool_versions, DEFAULT_TEMPLATE)
     assert changed == ["ruff.toml"]
-    assert "[ignoruj]" in (directory / ".bramka.toml").read_text(encoding="utf-8")
+    assert "[ignoruj]" in (directory / ".quality-check.toml").read_text(encoding="utf-8")
     assert _check(directory) == []
 
 

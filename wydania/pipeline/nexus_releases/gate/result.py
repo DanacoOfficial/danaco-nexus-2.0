@@ -1,4 +1,4 @@
-"""Wynik kontroli i raport bramki (`gate-report.json`)."""
+"""Wynik kontroli i raport kontroli jakości (`gate-report.json`)."""
 
 from __future__ import annotations
 

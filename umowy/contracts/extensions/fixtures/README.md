@@ -4,7 +4,7 @@
 Pliki wzorcowe dla schematu `premium-extensions.schema.json`. Każdy plik z `valid/` musi zostać przyjęty, każdy plik z `invalid/` odrzucony z komunikatem wskazującym `architektura-nexus.md` zał. A.8; sprawdzają to testy pakietu `nexus-app-contract` (`packages/app-contract-python/tests/test_extensions.py`). Karta panelu startowego jest sprawdzana przykładem `examples/premium-extensions.home.json` (`tests/test_example_declarations.py`).
 
 ## Kto korzysta
-Testy pakietu `nexus-app-contract`, bramka repozytoriów, autorzy deklaracji `extensions/premium.json`.
+Testy pakietu `nexus-app-contract`, kontrola jakości repozytoriów, autorzy deklaracji `extensions/premium.json`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -1,10 +1,10 @@
 # nexus-one/config
 
 ## Cel
-Dane deklaratywne bez kodu, walidowane schematem w bramce.
+Dane deklaratywne bez kodu, walidowane schematem w kontroli jakości.
 
 ## Kto korzysta
-Autorzy składnika, bramka.
+Autorzy składnika, kontrola jakości.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

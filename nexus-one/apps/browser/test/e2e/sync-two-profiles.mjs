@@ -1,4 +1,4 @@
-// Nexus One — test bramki F5, BR-5, BR-7, SY-1 i SY-2 oraz logowania kontem Danaco Nexus (ADR-0042, ADR-0050):
+// Nexus One — test kontroli F5, BR-5, BR-7, SY-1 i SY-2 oraz logowania kontem Danaco Nexus (ADR-0042, ADR-0050):
 // dwa profile przeglądarki synchronizują zakładkę, hasło, ustawienie, otwarte karty i workspace przez serwer Sync
 // Nexus One z tokenami dostawcy OIDC Nexusa.
 //

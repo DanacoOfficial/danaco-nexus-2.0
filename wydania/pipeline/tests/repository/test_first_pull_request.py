@@ -1,4 +1,4 @@
-"""Repozytorium próbne `trial`: szkielet z pierwszym PR przechodzi całą bramkę."""
+"""Repozytorium próbne `trial`: szkielet z pierwszym PR przechodzi całą kontrolę jakości."""
 
 from __future__ import annotations
 

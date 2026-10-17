@@ -9,7 +9,7 @@ Kod składnika według architektury `/danaco-nexus/danaco-projects/danaco-nexus-
 Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (dokumentacja Storybook i galeria), `packages/` (biblioteki), `contracts/` (kopie kontraktów), `extensions/`, `tests/`, `tools/` (codemody), `deploy/`. Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
 
 ## Zasady
-Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej bramce (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
 
 ## Narzędzia
 Obszar roboczy pnpm (`pnpm-workspace.yaml`), Node z `.nvmrc`, TypeScript, ESLint, Prettier i Vitest z progiem pokrycia 90%. Polecenia w korzeniu: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build`. Wersje pakietów (`version` w `package.json`) podnosi krok zmieniający pakiet. Deklaracja składnika (rodzaj `package`, kontrakt `design.shell`) jest w `nexus-release.toml`.
@@ -20,7 +20,7 @@ Wszystkie aplikacje Nexus 2.0 (pakiety `@nexus/*`), zespół budowy (kroki `desi
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `.bramka.toml` | konfiguracja lokalnej bramki jakości | szkielet repozytorium i kroki planu | tak |
+| `.quality-check.toml` | konfiguracja lokalnej kontroli jakości | szkielet repozytorium i kroki planu | tak |
 | `.gitignore` | pliki pomijane przez git | szkielet repozytorium i kroki planu | tak |
 | `.npmrc` | rejestr pakietów `@nexus` | szkielet repozytorium i kroki planu | tak |
 | `.nvmrc` | wersja Node | szkielet repozytorium i kroki planu | tak |

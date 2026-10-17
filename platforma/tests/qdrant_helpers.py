@@ -41,7 +41,7 @@ def free_port() -> int:
 def qdrant_instance(name: str, admin_key: str | None) -> Iterator[int]:
     """Instancja z szablonu `qdrant-ecosystem`; zwraca port HTTP, po wyjściu zatrzymuje proces.
 
-    Port z `free_port` może zająć inny proces przed startem Qdranta (równoległe bramki), więc
+    Port z `free_port` może zająć inny proces przed startem Qdranta (równoległe kontrole jakości), więc
     gotowość wymaga gniazda nasłuchującego należącego do uruchomionego procesu; gdy proces
     zakończy się przy starcie, próba jest powtarzana na nowych portach.
     """

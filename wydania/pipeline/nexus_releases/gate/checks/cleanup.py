@@ -1,4 +1,4 @@
-"""Kontrola 27: po przebiegu nie zostają procesy ani katalogi tymczasowe bramki."""
+"""Kontrola 27: po przebiegu nie zostają procesy ani katalogi tymczasowe kontroli jakości."""
 
 from __future__ import annotations
 
@@ -32,5 +32,5 @@ def cleanup(context: Context) -> Outcome:
         _remove(target)
     notes = [f"nie udało się usunąć: {target.name}" for target in targets if target.exists()]
     return Outcome.from_notes(
-        "bramka", notes, processes=processes, removed=len(targets) - len(notes)
+        "kontrola-jakosci", notes, processes=processes, removed=len(targets) - len(notes)
     )

@@ -280,7 +280,7 @@ Uwierzytelnienie: token `nexus-search-indexer` z `nexus.photos.internal`, parame
 | `design` (`architektura-design.md`) | korzysta z | `@nexus/design-react`, `@nexus/design-shell` (z komponentem slotu punktów rozszerzeń) | `photos.09`, `photos.11` ← `design.06`, `design.10` | twarda |
 | `platnosci` (`architektura-platnosci.md` część U) | korzysta z | uprawnienia (`storage.bytes` pośrednio przez Cloud, `photos.face_grouping` = nie) | `photos.11` ← `platnosci.U04` | miękka |
 | r04 i kontrakt (`solutions/04-r04.md`) | korzysta z | `nexus-events` (`r04.R04`), rejestr (`r04.R02`), `check-events` (`r04.R06`), zestawy cyklu życia (`r04.R10`, `r04.R11`), deklaracja, slot i kontrole Premium (`r04.K01`–`r04.K05`), `conformance/service` (`r04.K07`), szablon (`r04.K08`) | `photos.01` ← `r04.R04`, `r04.K07`, `r04.K08`; `photos.10` ← `r04.R02`, `r04.R06`; `photos.11` ← `r04.K01`–`r04.K05`; `photos.12` ← `r04.R10`, `r04.R11` | twarda |
-| `platforma` (`architektura-platforma.md` część E, `architektura-platforma.md` część W) | korzysta z | miejsce składnika (n = 10: porty 9300/9301, konto `nexus-photos`, baza, Valkey `nexus_photos`), kontrakt gotowości (`platforma.E17`), szablon i bramka, przedsionek repozytorium, promocja, budowa główna | `photos.01` ← `platforma.W06`, `platforma.E17`, `platforma.E24`; `photos.14` ← `platforma.W08`, `platforma.W09`; `photos.15` ← `platforma.W10`–`platforma.W12` (`architektura-platforma.md` część W) | twarda |
+| `platforma` (`architektura-platforma.md` część E, `architektura-platforma.md` część W) | korzysta z | miejsce składnika (n = 10: porty 9300/9301, konto `nexus-photos`, baza, Valkey `nexus_photos`), kontrakt gotowości (`platforma.E17`), szablon i kontrola jakości, przedsionek repozytorium, promocja, budowa główna | `photos.01` ← `platforma.W06`, `platforma.E17`, `platforma.E24`; `photos.14` ← `platforma.W08`, `platforma.W09`; `photos.15` ← `platforma.W10`–`platforma.W12` (`architektura-platforma.md` część W) | twarda |
 | `search` (`architektura-search.md`) | korzysta z / dostarcza dla | pakiet `search-contract` / `search-documents`, zdarzenia `photos.*` | `photos.10` ← `search.08` / `search.09` ← `photos.10` | miękka |
 | `notifier` (`solutions/07-r07.md`, grupa `home.notifier`) | dostarcza dla | `photos.upload.completed`, `photos.share.created`, `photos.share.deleted` | `r07.09` ← `photos.10` | miękka |
 | `platnosci` (lejek, grupa `billing.funnel`, `solutions/14-r14.md`) | dostarcza dla | `photos.premium_extension.*` | `photos.11` | miękka |
@@ -361,7 +361,7 @@ Fragment deklaracji:
 }
 ```
 
-W Free nie istnieje żaden kod rozpoznawania twarzy, obiektów ani scen, nie są instalowane modele ani aplikacje Nextcloud `recognize`/`memories`. Kontrola w bramce: `rg -n "face|recogn|detect|embedding|clip|onnx|torch" service/src web/src` → brak trafień poza `extensions/premium.json` oraz `nexus-contract check-extensions` i `free-no-ai` (`solutions/04-r04.md` rozdz. 15).
+W Free nie istnieje żaden kod rozpoznawania twarzy, obiektów ani scen, nie są instalowane modele ani aplikacje Nextcloud `recognize`/`memories`. Sprawdzenie w kontroli jakości: `rg -n "face|recogn|detect|embedding|clip|onnx|torch" service/src web/src` → brak trafień poza `extensions/premium.json` oraz `nexus-contract check-extensions` i `free-no-ai` (`solutions/04-r04.md` rozdz. 15).
 
 ## 10. Bezpieczeństwo, prywatność i limity Free
 
@@ -374,7 +374,7 @@ W Free nie istnieje żaden kod rozpoznawania twarzy, obiektów ani scen, nie są
 | Pliki wejściowe | limit pikseli libvips (ochrona przed bombą dekompresyjną), limit czasu przetwarzania 30 s/plik, przetwarzanie w `danaco-nexus-photos-worker` z `MemoryMax=4G` (`architektura-platforma.md` część E 5.4: worker 2G/4G/1024) | test z plikiem 30000×30000 → odrzucony bez awarii |
 | Limit | klient przed paczką czyta `GET /api/cloud/v1/quota` (`available_bytes`, `state`); `POST /api/photos/v1/uploads` wywołuje `POST /api/cloud/v1/uploads` tokenem użytkownika, a Cloud odrzuca z góry 429 `limit-planu` — Photos przekazuje odpowiedź klientowi bez zmian (`solutions/04-r04.md` S12); Photos nie czyta licznika tokenem usługowym | test E2E |
 | Audyt (`solutions/13-r13.md`) | `audit_log`: `share.public_created`, `share.revoked`, `file.deleted_permanently` (przy trwałym usunięciu przez Photos) | test obecności wpisów |
-| Brak AI | bramka CI (rozdz. 9), punkty rozszerzeń bez wywołań sieciowych w Free | Playwright z przechwyceniem sieci (`premium-free-guard.spec.ts`) |
+| Brak AI | kontrola jakości w CI (rozdz. 9), punkty rozszerzeń bez wywołań sieciowych w Free | Playwright z przechwyceniem sieci (`premium-free-guard.spec.ts`) |
 
 Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`, `r09.03`, oraz PWA):
 
@@ -468,7 +468,7 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 
 **Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
 
-| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole w bramce | Krok w planie aplikacji |
+| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
 | Photos | FastAPI (Python 3.12) | 5 | tak / tak | 429 z Cloud | konsument `identity.account.deleted` + `albums.json` | wszystkie | `photos.11` |
 
@@ -484,4 +484,4 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Zimny start | po Nexus Cloud: PostgreSQL → Valkey → `danaco-nexus-cloud` (`ready`) → `danaco-nexus-photos` (`9300/health/ready`) → `danaco-nexus-photos-worker` |
 | Rotacja sekretów | sekret klienta usługowego `nexus-photos-service` (trasy usługowe Cloud) |
 | Odtworzenie | utrata `renditions/` → `POST /api/photos/v1/internal/renditions/rebuild` (leniwe odtworzenie przy odczycie); utrata bazy → pełna reindeksacja z Cloud; albumy i linki — tylko z kopii zatwierdzonej automatyzacji właściciela |
-| Swoiste awarie | zaległość indeksowania (`nexus-events pending --group photos.ingest`); publiczny link z lokalizacją → incydent bezpieczeństwa (test zestawu wzorcowego w bramce, `photos.07`) |
+| Swoiste awarie | zaległość indeksowania (`nexus-events pending --group photos.ingest`); publiczny link z lokalizacją → incydent bezpieczeństwa (test zestawu wzorcowego w kontroli jakości, `photos.07`) |

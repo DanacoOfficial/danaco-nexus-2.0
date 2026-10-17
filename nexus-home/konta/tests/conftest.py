@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from nexus_identity.metrics import Metrics
 
 # Moduły pakietu importuje się wewnątrz fixtur: conftest ładuje się przed startem pomiaru pokrycia
-# bramki, więc import na poziomie modułu ukryłby przed nim definicje z pakietu.
+# kontroli jakości, więc import na poziomie modułu ukryłby przed nim definicje z pakietu.
 
 
 async def _passes() -> None:

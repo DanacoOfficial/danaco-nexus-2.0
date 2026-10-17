@@ -79,7 +79,7 @@ Poza zakresem: hasło do konta Nexus Home, MFA i passkeys logowania do Nexus Hom
 | Uwierzytelnienie Sync | token Nexusa przez JWKS, ES256, `typ: at+jwt`, odbiorca `nexus-one-sync`, zakres `nexus.sync`; `userId` = `sub` konta Nexusa; stałe `SYNC_AUDIENCE`, `SYNC_SCOPE` (`architektura-one.md` 3.1 zmienia je w macierz odbiorców w `one.08`) | `nexus-account/service/src/nexus-sync/nexus-token.guard.ts:16–17` |
 | Dostawca OIDC Nexusa | zakresy `nexus.sync`, `nexus.assistant`, `nexus.cloud.write`, `nexus.browser_policy`, `nexus.calendar.write`; `AUD_SYNC = "nexus-one-sync"`; klienci `nexus-one-desktop`, `nexus-one-android` | `nexus-ai/backend/nexus/oidc/klienci.py`, `nexus-ai/docs/architektura/NEXUS-ONE-OIDC.md` |
 | Wdrożenie Sync | **tylko przedsionek**: `nexus-one-sync-przedsionek.service`, `127.0.0.1:8970`, wystawca `https://test.danaco-nexus.pl`; brak produkcji | `/etc/systemd/system/nexus-one-sync-przedsionek.service` |
-| Bramka E2E Sync | dwa profile `linux_x64_dev`: zakładka i hasło z profilu A pojawiają się w profilu B — WYNIK POZYTYWNY 2026-09-30 | `nexus-one-browser/test/e2e/sync-two-profiles.mjs`, `nexus-one-1/PROGRESS.md` (F5) |
+| Kontrola E2E Sync | dwa profile `linux_x64_dev`: zakładka i hasło z profilu A pojawiają się w profilu B — WYNIK POZYTYWNY 2026-09-30 | `nexus-one-browser/test/e2e/sync-two-profiles.mjs`, `nexus-one-1/PROGRESS.md` (F5) |
 | Fraza przy logowaniu | WebUI `chrome://nexus-signin`: `CompleteSignIn(passphrase)`, fraza ustawiana na pierwszym urządzeniu | ADR-0026, łatka `0002-nexus-signin-webui.patch` |
 | Kryptografia Nigori (Chromium) | scrypt `N=8192, r=8, p=11`, 32 B wyjścia dzielone na `Kenc` 16 B i `Kmac` 16 B; AES-128-CBC z losowym IV; HMAC-SHA256 (nad IV‖szyfrogram przy `kSyncNigoriAuthenticateIV`, inaczej nad szyfrogramem); nazwa klucza `Permute[Kenc,Kmac]("nigori-key")`; metody `PBKDF2_HMAC_SHA1_1003` (stara) i `SCRYPT_8192_8_11` | `chromium/src/components/sync/model/crypto/nigori.cc:41, 148–170, 222–265`, `nigori.h:111–118`, `protocol/nigori_specifics.proto:234–256` |
 | Struktura hasła w Sync | `PasswordSpecifics{encrypted=1, client_only_encrypted_data=2 (nigdy w sieci), unencrypted_metadata=3 (pusta przy pełnym szyfrowaniu), encrypted_notes_backup=5}`; `PasswordSpecificsData` z `origin`, `signon_realm`, `username_value`, `password_value`, `notes`, `password_issues` | `chromium/src/components/sync/protocol/password_specifics.proto` |
@@ -101,7 +101,7 @@ Wniosek: Nexus Password nie ma kodu do przeniesienia 1:1, ale ma gotowy, przetes
 
 | Kryterium | A. Serwer Chromium Sync jako magazyn prawdy (widok webowy jako klient Sync) | B. Własny sejf E2E (`nexus-password-api`) z synchronizacją do Chromium | C. Dwa magazyny: sejf dla webu i mobilnych, Sync dla Nexus One, scalanie u klienta |
 |---|---|---|---|
-| Kod istniejący | serwer, szyfrowanie, autouzupełnianie, bramka E2E — gotowe | tylko wzorce (`SecretBox`, NXBK1) | jak A + B |
+| Kod istniejący | serwer, szyfrowanie, autouzupełnianie, kontrola E2E — gotowe | tylko wzorce (`SecretBox`, NXBK1) | jak A + B |
 | Autouzupełnianie w Nexus One | natywne, bez łatek | wymaga łatki C++ zastępującej `PasswordStoreBackend` w Chromium albo stałego przepisywania haseł do Sync | natywne, ale dane rozjeżdżają się między magazynami |
 | Wiedza zerowa | spełniona dziś (ADR-0014, ADR-0022, test na poziomie bazy) | do zbudowania | wymaga dwóch modeli kluczy |
 | Konflikty i offline | silnik Chromium (wersje, `CONFLICT`) | do napisania | dwa niezależne mechanizmy plus scalanie |
@@ -417,7 +417,7 @@ Część zawsze zawiera `README.txt` (zał. A.7). Zaszyfrowane encje sejfu trafi
 | `home` | korzysta z | kontekst powłoki `GET /api/home/v1/internal/accounts/{sub}/shell-context` (zakres `nexus.home.internal`) dla trasy `GET /api/password/v1/shell/context` | `password.05` | twarda |
 | `mail` | korzysta z | biblioteka `@nexus/bff` (OIDC z PKCE, sesja serwerowa, CSRF) — `mail.16` | `password.05` | twarda |
 | `platnosci` | korzysta z | oświadczenia `nexus_plan`, `nexus_active` w tokenie (sloty Premium bez wywołań sieciowych) — `platnosci.U09`; lejek `password.premium_extension.viewed` / `.activated` (grupa `billing.funnel`) | `password.15` | miękka |
-| `platforma` | korzysta z | szablon repozytorium i bramka, przedsionek repozytorium, promocja do `wewnetrzna`, budowa główna i promocja publiczna (`architektura-platforma.md` część W); konto `nexus-password`, baza `nexus_password`, użytkownik Valkey, plik Caddy, porty z rozdz. 0.1, `nexus-doctor` i kontrakt gotowości (część E) | `password.01`, `password.10`, `password.16`, `password.19` | twarda |
+| `platforma` | korzysta z | szablon repozytorium i kontrola jakości, przedsionek repozytorium, promocja do `wewnetrzna`, budowa główna i promocja publiczna (`architektura-platforma.md` część W); konto `nexus-password`, baza `nexus_password`, użytkownik Valkey, plik Caddy, porty z rozdz. 0.1, `nexus-doctor` i kontrakt gotowości (część E) | `password.01`, `password.10`, `password.16`, `password.19` | twarda |
 | `design` | korzysta z | `@nexus/design-react` (`design.06`), `@nexus/design-shell` z powłoką i komponentem `ExtensionSlot` (`design.10`) | `password.01`, `password.05`, `password.15` | twarda |
 | `r04` i kontrakt aplikacji Free (`solutions/04-r04.md`) | korzysta z | `@nexus/events` (`r04.R05`), rejestr typów i `check-events` (`r04.R02`, `r04.R06`), zestawy `conformance/account-deletion`, `conformance/account-export` (`r04.R10`, `r04.R11`), schemat deklaracji i `check-extensions`, generator testu warstwy 4, strażnik wyjścia HTTP, `conformance/service`, szablon wpięcia (`r04.K01`–`r04.K08`) | `password.01`, `password.10`, `password.15`, `password.18` | twarda |
 | `notifier` (`solutions/07-r07.md`, grupa `home.notifier`) | dostarcza dla | zdarzenia `password.*` z katalogiem rodzajów (rozdz. 5.3.1) — `r07.09` | `password.18` | miękka |
@@ -531,7 +531,7 @@ Wspólne kryterium dla klientów natywnych: przejście 100% wektorów `test-vect
 | S | przejęcie konta Nexus Home | szyfrogramy, możliwość usunięcia | MFA w `nexus-identity`; świeże uwierzytelnienie z MFA (`auth_time` ≤ 300 s, `amr` z drugim składnikiem) dla kopert, zmiany frazy i resetu; powiadomienia `password.*` (`urgent` dla użycia kodu i zmiany frazy); cofnięcie `agent_shares` po `identity.credentials.changed` | E2E: koperta bez `auth_time` ≤ 300 s albo bez drugiego składnika → 401 |
 | S | phishing autouzupełniania w aplikacjach mobilnych | hasła | dopasowanie domeny/aplikacji (Digital Asset Links, Associated Domains) | test `r09.02`, `r09.03` |
 | T | serwer podmienia lub cofa encje | integralność | HMAC każdej encji; wersje encji; brak ochrony przed cofnięciem całego stanu — ryzyko zaakceptowane, opisane | wektory: zmieniony bajt → odrzucenie |
-| T | złośliwy kod aplikacji webowej | fraza | osobne źródło, CSP, Trusted Types, SRI, niezmienne artefakty | test nagłówków w bramce; skan ZAP |
+| T | złośliwy kod aplikacji webowej | fraza | osobne źródło, CSP, Trusted Types, SRI, niezmienne artefakty | test nagłówków w kontroli jakości; skan ZAP |
 | R | zaprzeczenie eksportu lub użycia kodu | ślad | `transfer_log`, zdarzenia, `audit_log` platformy | test API |
 | I | kradzież bazy Sync | frazy (atak słownikowy) | wymóg siły frazy; scrypt | test walidacji frazy |
 | I | prefiks SHA-1 i rozmiar odpowiedzi | hasło | 5 znaków prefiksu; wypełnienie odpowiedzi; usługa własna (bez podmiotu trzeciego) | test: stała liczba wierszy |
@@ -792,7 +792,7 @@ Chromium ma typ `PASSWORD_SHARING_INVITATION` i klucze `cross_user_sharing` w Ni
 | Endpoint `search-documents` | nie istnieje w `/api/password/v1/` |
 | Zdarzenia zmian dla indeksatora | nie są publikowane (zdarzenia `password.*` nie niosą identyfikatorów pozycji) |
 | Indeksator `architektura-search.md` | decyzja D-05 `architektura-search.md` („`password`, `wallet` — wyłączone z indeksu”), tabela źródeł `architektura-search.md`: `password` — brak dokumentów; grupa `search.indexer` nie czyta `nexus:events:password` (rejestr `solutions/04-r04.md` rozdz. 5.10: żaden typ `password.*` nie ma konsumenta `search.indexer`); test kontraktowy w `nexus-search` (`search.08`) i w `nexus-password` (`password.17`) |
-| Bramka `nexus-contract check-events` | wpis rejestru z `search.indexer` jako konsumentem typu `password.*` → kod 1 (`password.17`) |
+| Kontrola jakości `nexus-contract check-events` | wpis rejestru z `search.indexer` jako konsumentem typu `password.*` → kod 1 (`password.17`) |
 | Wyszukiwarka powłoki Nexus Home | może pokazać wyłącznie skrót „Otwórz Nexus Password”; wyszukiwanie w sejfie tylko lokalnie w aplikacji, po odblokowaniu |
 | Nexus Memory i Agent Nexus | brak dostępu do sejfu (rozdz. 9) |
 
@@ -852,7 +852,7 @@ Uzasadnienie: serwer nie zna treści (wiedza zerowa), więc nie ma czego indekso
 
 **Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
 
-| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole w bramce | Krok w planie aplikacji |
+| Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
 | Password | NestJS — TypeScript; Go dla `nexus-password-breach` | 3 | tak / tak | nieliczony | konsument `identity.account.deleted` + część eksportu | wszystkie | `password.15` |
 

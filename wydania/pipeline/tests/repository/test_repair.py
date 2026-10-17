@@ -16,7 +16,7 @@ from nexus_releases.repository.template import DEFAULT_TEMPLATE, MANAGED_FILES
 
 from .factory import skeleton_repository
 
-NEW_MANAGED = (".bramka.toml", "lefthook.yml", "turbo.json", "ruff.toml", "eslint.rules.mjs")
+NEW_MANAGED = (".quality-check.toml", "lefthook.yml", "turbo.json", "ruff.toml", "eslint.rules.mjs")
 LEGACY_PACKAGE = '{"name": "nexus-identity", "private": true}\n'
 LEGACY_ESLINT = 'export default [{ rules: { "no-unused-vars": "error" } }];\n'
 
@@ -75,7 +75,9 @@ def test_repair_restores_edited_managed_file(tmp_path: Path) -> None:
     directory = skeleton_repository(tmp_path)
     (directory / "lefthook.yml").write_text("pre-commit: {}\n", encoding="utf-8")
     assert _fix(directory) == 0
-    assert "bramka --jakosc" in (directory / "lefthook.yml").read_text(encoding="utf-8")
+    assert "danaco-quality-check --jakosc" in (directory / "lefthook.yml").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_repair_writes_missing_package_and_eslint_files(tmp_path: Path) -> None:

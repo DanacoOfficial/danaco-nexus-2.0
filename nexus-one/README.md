@@ -14,12 +14,12 @@ Nexus One w Nexusie 2.0: przeglądarka na Chromium 154 (nakładka), serwer Sync,
 | `extensions/premium.json` | deklaracja punktów rozszerzeń Premium |
 | `docs/` | ADR, architektura, bezpieczeństwo, instrukcje; `docs/history/` zawiera blokady B1–B14 i opis wdrożenia Sync z linii 1 |
 
-Znacznik `nexus-account-specyfikacja` wskazuje ostatni stan z modułami kont, portalem, chmurą i bramą modeli sprzed przebudowy.
+Znacznik `nexus-account-specyfikacja` wskazuje ostatni stan z modułami kont, portalem, chmurą i pośrednikiem modeli sprzed przebudowy.
 
 ## Praca
 
 - Node 26 i pnpm: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test`; Go dla `apps/update-server`: `go vet ./... && go test ./...`.
-- Bramka jakości: `nexus-releases gate` z `repozytorium/wydania` (profile `go`, `node`, `free` z `nexus-release.toml`).
+- Kontrola jakości: `nexus-releases gate` z `repozytorium/wydania` (profile `go`, `node`, `free` z `nexus-release.toml`).
 - Drzewo Chromium i `depot_tools/` leżą poza gitem w `materialy/chromium/`, `logs/` jest pomijany przez git: drzewo pobiera `apps/browser/scripts/sync.sh`, nakładkę nakłada `apps/browser/scripts/apply-patches.sh`.
 
 ## Kto korzysta
@@ -28,7 +28,7 @@ Użytkownicy przeglądarki Nexus One (Sync, aktualizacje), zespół budowy (krok
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `.bramka.toml` | konfiguracja lokalnej bramki jakości | szkielet repozytorium i kroki planu | tak |
+| `.quality-check.toml` | konfiguracja lokalnej kontroli jakości | szkielet repozytorium i kroki planu | tak |
 | `.gitignore` | pliki pomijane przez git | szkielet repozytorium i kroki planu | tak |
 | `.gitleaksignore` | wyjątki skanu sekretów gitleaks | szkielet repozytorium i kroki planu | tak |
 | `.npmrc` | rejestr pakietów `@nexus` | szkielet repozytorium i kroki planu | tak |

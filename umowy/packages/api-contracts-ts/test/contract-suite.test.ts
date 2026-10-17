@@ -90,7 +90,7 @@ describe("test kontraktowy wspólny", () => {
     await assertContract(await buildTarget());
   });
 
-  it("trasa wewnętrzna bez x-nexus-clients zapala bramkę na czerwono", async () => {
+  it("trasa wewnętrzna bez x-nexus-clients zapala kontrolę jakości na czerwono", async () => {
     await expect(assertContract(await buildTarget(true))).rejects.toThrow(/x-nexus-clients/);
   });
 

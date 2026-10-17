@@ -4,7 +4,7 @@
 Migracje baz danych z nagłówkiem fazy `expand`, `contract` albo `data`.
 
 ## Kto korzysta
-Kontrola 20 bramki, polecenie migracji potoku.
+Kontrola jakości 20, polecenie migracji potoku.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

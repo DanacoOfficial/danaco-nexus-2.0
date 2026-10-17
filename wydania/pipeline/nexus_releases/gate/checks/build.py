@@ -67,7 +67,7 @@ def copy_artifact(
 
 
 def artifact(context: Context) -> Path:
-    """Katalog artefaktu zbudowany raz na przebieg bramki."""
+    """Katalog artefaktu zbudowany raz na przebieg kontroli jakości."""
     if ARTIFACT_KEY in context.shared:
         return context.shared[ARTIFACT_KEY]
     directory = context.work_dir / "artifact"

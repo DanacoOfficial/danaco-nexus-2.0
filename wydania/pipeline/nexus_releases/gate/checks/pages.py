@@ -64,7 +64,7 @@ def preview_server(context: Context, pages: Pages) -> Iterator[None]:
     if _responds(pages.url):
         raise BladWydania(
             f"{pages.url} odpowiada przed startem serwera podglądu `{pages.server}`: "
-            "port zajmuje inny proces (np. podgląd z wcześniejszej bramki); zatrzymaj go."
+            "port zajmuje inny proces (np. podgląd z wcześniejszej kontroli jakości); zatrzymaj go."
         )
     with in_background(shlex.split(pages.server), context.directory) as process:
         deadline = time.monotonic() + SERVER_STARTUP_TIMEOUT_S

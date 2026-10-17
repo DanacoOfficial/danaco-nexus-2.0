@@ -1,10 +1,10 @@
 # nexus-app-contract (Python)
 
 ## Cel
-Biblioteka i polecenie `nexus-contract` kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15): walidacja deklaracji punktów rozszerzeń Premium `extensions/premium.json` z komunikatami wskazującymi `architektura-nexus.md` zał. A.8 oraz złożenie rejestru `registry/extensions.json` (`build-registry`, opcjonalnie z katalogiem lejka `--catalog`), generator listy celów warstwy 3 `premium-targets.json` z rejestru aplikacji, strażnik wyjścia HTTP warstwy 5 dla `httpx` (moduł `premium`) oraz bramkę zdarzeń `check-events`: publikacje (typ z rejestru, `source` z jego listy, właściciel typu), grupy konsumentów (grupa z `groups`, wpis na liście konsumentów typu) i pola zakazane w schematach `data`, z deklaracji `contracts/events.json` i ze skanu wywołań `build_event` i `Consumer` w kodzie Pythona. Kod 0 = zgodne, 1 = naruszenie (komunikaty na stderr). Skan nie obejmuje jeszcze kodu TypeScript.
+Biblioteka i polecenie `nexus-contract` kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15): walidacja deklaracji punktów rozszerzeń Premium `extensions/premium.json` z komunikatami wskazującymi `architektura-nexus.md` zał. A.8 oraz złożenie rejestru `registry/extensions.json` (`build-registry`, opcjonalnie z katalogiem lejka `--catalog`), generator listy celów warstwy 3 `premium-targets.json` z rejestru aplikacji, strażnik wyjścia HTTP warstwy 5 dla `httpx` (moduł `premium`) oraz kontrolę zdarzeń `check-events`: publikacje (typ z rejestru, `source` z jego listy, właściciel typu), grupy konsumentów (grupa z `groups`, wpis na liście konsumentów typu) i pola zakazane w schematach `data`, z deklaracji `contracts/events.json` i ze skanu wywołań `build_event` i `Consumer` w kodzie Pythona. Kod 0 = zgodne, 1 = naruszenie (komunikaty na stderr). Skan nie obejmuje jeszcze kodu TypeScript.
 
 ## Kto korzysta
-Repozytoria aplikacji Free i `nexus-home` (bramka), budowa główna `nexus-home`, potok wydań `nexus-releases`.
+Repozytoria aplikacji Free i `nexus-home` (kontrola jakości), budowa główna `nexus-home`, potok wydań `nexus-releases`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -4,7 +4,7 @@
 Kontrakty wspólne Nexusa 2.0 (API, zdarzenia, rozszerzenia Premium, kontekst powłoki, rejestr aplikacji) oraz pakiety kontraktowe w Pythonie i TypeScripcie, z których korzystają aplikacje i platforma (`architektura-nexus.md` zał. A, rozstrzygnięcie 28).
 
 ## Kto korzysta
-Aplikacje Nexusa 2.0 (pakiety z indeksu `nexus`), platforma (`repozytorium/platforma`), potok wydań `nexus-releases` (kontrole bramki), budowa Nexus 2.0.
+Aplikacje Nexusa 2.0 (pakiety z indeksu `nexus`), platforma (`repozytorium/platforma`), potok wydań `nexus-releases` (kontrole jakości), budowa Nexus 2.0.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

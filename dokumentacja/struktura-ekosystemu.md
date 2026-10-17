@@ -38,7 +38,7 @@
 |---|---|
 | Nexus jest marką i środowiskiem cyfrowym, nie aplikacją, nie AI, nie pocztą, nie chmurą | witryna `danaco-nexus.pl` opowiada kolejno: konto → 10 aplikacji w obszarach → połączenia między nimi → Premium → cennik (`architektura-witryna.md` 5.1); żaden ekran Free nie pokazuje AI poza ramką oferty Premium |
 | Nexus Home jest fundamentem i punktem startu | każde logowanie kończy się w Nexus Home (`{home}/`); konto, profil, ustawienia, urządzenia, plan i płatności, eksport i usunięcie konta są tylko tam (`architektura-home.md` 2.1) |
-| Free nie ma AI | żadna z 10 aplikacji i Nexus Home nie wywołuje Agenta Nexus, modeli ani bram modeli; repozytoria Free nie zawierają kodu AI (rozstrzygnięcie wiążące 14); bramka `free-no-ai` w każdym repozytorium |
+| Free nie ma AI | żadna z 10 aplikacji i Nexus Home nie wywołuje Agenta Nexus, modeli ani pośredników modeli; repozytoria Free nie zawierają kodu AI (rozstrzygnięcie wiążące 14); kontrola jakości `free-no-ai` w każdym repozytorium |
 | Premium odblokowuje Agenta Nexus, nie „więcej GB” | oferta Premium (cennik, strony, banery, Wallet) nie wymienia przestrzeni ani skrzynek; limity techniczne Premium istnieją tylko w katalogu uprawnień `nexus-billing` |
 | Aplikacje działają jak naczynia połączone | jedno konto i jedno logowanie, wspólne dane bez kopii (poczta, kalendarz, kontakty i notatki w jednym Stalwarcie; pliki i zdjęcia w jednym Nextcloud), jeden licznik miejsca planu, jedno wyszukiwanie, jedno centrum powiadomień, jedna powłoka nawigacji (rozdz. 6–7) |
 
@@ -543,7 +543,7 @@ Witryna nie ma stron `/zaloguj` ani `/rejestracja`; ścieżki `/home`, `/<id>` 1
 |---|---|
 | 3 systemy kont (Nexus AI OIDC, `nexus-mail-accounts`, `nexus-account`) | jedno OIDC Nexus Home (`nexus-identity`) na bazie produkcyjnego kodu Nexus AI; MFA, passkeys, logowanie zewnętrzne przeniesione |
 | 3 systemy projektowe | jeden `nexus-design` (tokeny DTCG, React i Lit, znaki, powłoka) |
-| 2 bramy modeli + agent CLI | jeden Agent Nexus |
+| 2 pośredniki modeli + agent CLI | jeden Agent Nexus |
 | 2 chmury | jedna Nexus Cloud na Nextcloud |
 | 2 Stalwarty | jeden Stalwart z planem Nexus Mail |
 
@@ -602,7 +602,7 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 
 | Etap | Co użytkownik dostaje | Składniki | Dzień roboczy | Kryterium przejścia |
 |---|---|---|---|---|
-| 0 | nic widocznego — fundament | `nexus-platform` (potok, szyna zdarzeń, pakiety kontraktu), `nexus-identity`, `nexus-billing` (uprawnienia i licznik), `nexus-design`, `nexus-home` z `notifier` | 0–97,5 | token OIDC przedsionka z `nexus_plan`; repozytorium próbne przechodzi bramkę i przedsionek; zdarzenie testowe przechodzi szynę; kontrakt aplikacji Free 1.0 (`r04.K09`) |
+| 0 | nic widocznego — fundament | `nexus-platform` (potok, szyna zdarzeń, pakiety kontraktu), `nexus-identity`, `nexus-billing` (uprawnienia i licznik), `nexus-design`, `nexus-home` z `notifier` | 0–97,5 | token OIDC przedsionka z `nexus_plan`; repozytorium próbne przechodzi kontrolę jakości i przedsionek; zdarzenie testowe przechodzi szynę; kontrakt aplikacji Free 1.0 (`r04.K09`) |
 | 1 | testerzy: konto, logowanie, plan i płatności prawdziwą kartą na `beta.danaco-nexus.pl` (obecny system działa dalej) | Nexus Home, `nexus-identity`, `nexus-billing` | 97,5 | zakup planu kartą na `test` → plan w migawce |
 | 2 | aplikacje Free kolejno w produkcji wewnętrznej | Cloud (104,5), Calendar (115), Wallet (119), Mail (121,5), Contacts (126,5), Photos (128), Search (132,5), One (135), Chat (140), Password (143) | 104,5–143 | wydania `cloud.20`, `calendar.15`, `wallet.11`, `mail.15`, `contacts.11`, `photos.14`, `search.18`, `one.24`, `chat.18`, `password.16`; przepływy P01–P25 na przedsionku ekosystemu |
 | 3 | sprzedaż w Google Play i App Store | `nexus-billing`, aplikacja „Nexus” | 161,5 | zakup testowy w obu sklepach → plan w migawce |

@@ -4,7 +4,7 @@
 Wejścia budowy pobierane z innych składników; poza gitem.
 
 ## Kto korzysta
-Kontrole bramki (`tools/checks`) i budowa witryny.
+Kontrole jakości (`tools/checks`) i budowa witryny.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

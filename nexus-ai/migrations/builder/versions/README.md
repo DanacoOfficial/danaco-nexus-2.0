@@ -4,7 +4,7 @@
 Rewizje Alembic schematu `builder`, numerowane kolejno (`0001_<opis>.py`).
 
 ## Kto korzysta
-Polecenie `nexus-builder-migrate`, kontrola 20 bramki.
+Polecenie `nexus-builder-migrate`, kontrola jakości 20.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

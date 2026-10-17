@@ -4,7 +4,7 @@
 Rejestr typów zdarzeń i schematy JSON (2020-12) kopert zdarzeń fundamentu (`identity.*`, `billing.*`, `platform.*`, `home.*`; `architektura-nexus.md` zał. A.5 i A.6) oraz aplikacji Free (`mail.*`, `one.*`, `cloud.*`, `photos.*`, `calendar.*`, `contacts.*`, `password.*`, `wallet.*`, `chat.*`, `search.*`; nazwy z plików właścicieli, `solutions/04-r04.md` rozdz. 5.10). Plik `<typ>.v1.json` sprawdza całą kopertę: stałe `type` i `data_version`, wzorzec `source` wydawcy, `subject` oraz pola `data`; przykład z katalogu leży w polu `examples`.
 
 ## Kto korzysta
-Wydawcy i odbiorcy zdarzeń (biblioteki `nexus-api-contracts` i `@nexus/api-contracts`), bramka repozytoriów, potok (`platform.*` do `zdarzenia.jsonl`).
+Wydawcy i odbiorcy zdarzeń (biblioteki `nexus-api-contracts` i `@nexus/api-contracts`), kontrola jakości repozytoriów, potok (`platform.*` do `zdarzenia.jsonl`).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

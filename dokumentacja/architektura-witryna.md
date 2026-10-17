@@ -18,7 +18,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Element | Wartość dla `witryna` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `website`, 5 |
-| Repozytorium | `nexus-home/kod/strona` (dziś `danaco-nexus-pl`; zmiana nazwy w `witryna.01`), rodzaj `web` (pliki statyczne), profile bramki `node` i `static` |
+| Repozytorium | `nexus-home/kod/strona` (dziś `danaco-nexus-pl`; zmiana nazwy w `witryna.01`), rodzaj `web` (pliki statyczne), profile kontroli jakości `node` i `static` |
 | Porty | blok 9250–9259 zarezerwowany, nieużywany (witrynę podaje Caddy z katalogu wersji) |
 | Konta, bazy, Valkey | konto `nexus-website` wyłącznie w produkcji (jednostki SEO, rozdz. 8.1); bez bazy, Valkey i kont w środowiskach `test` i `przedsionek` |
 | Jednostki | `danaco-nexus-website-seo-agregaty.{service,timer}`, `danaco-nexus-website-seo-zgloszenie.service` (tylko produkcja) |
@@ -41,7 +41,7 @@ Witryna jest publiczna i jednakowa dla wszystkich odwiedzających. Rozróżnieni
 ### 1.3 Bezpieczeństwo i RODO w skrócie
 
 - Witryna nie przetwarza danych kont; formularz kontaktowy wysyła zgłoszenie do `POST /api/platform/v1/support/kontakt` (moduł `support` w `nexus-platform`, `solutions/15-r15.md`) z ograniczeniem liczby żądań i bez zapisu w witrynie.
-- Bez skryptów śledzących stron trzecich; nagłówki CSP i HSTS z szablonu Caddy; przedsionki z `X-Robots-Tag: noindex` i bramką hasła podglądów (`architektura-nexus.md` rozdz. 15.7).
+- Bez skryptów śledzących stron trzecich; nagłówki CSP i HSTS z szablonu Caddy; przedsionki z `X-Robots-Tag: noindex` i ochroną hasłem podglądów (`architektura-nexus.md` rozdz. 15.7).
 - Zmiana treści widocznej dla klienta wymaga porównania treści 1:1 i akceptacji właściciela przed promocją publiczną (rozdz. 11; decyzja właściciela z 29.09.2026, pamięć „Rozdział witryny tylko 1:1”).
 
 Co witryna przejmuje z `danaco-nexus-pl` i portalu Nexus AI — rozdział 3.6.
@@ -67,7 +67,7 @@ Granice:
 | Witryna Astro (etap 1) | kod witryny 1.0 (`zrodla-z-nexus-1-0.md`; Astro 7.3.5, `package.json` `danaco-nexus-witryna` 0.1.0, zależności `astro`, `marked` 18.0.14, `sanitize-html` 2.17.7, Node ≥ 24) | wdrożona 28.09.2026 23:12 UTC (Z31) i **cofnięta 29.09.2026 00:17 UTC na polecenie właściciela**: strona główna miała ok. 1/3 treści dawnej (5060 px wobec 15 659 px). Decyzja właściciela (pamięć „Rozdział witryny tylko 1:1”): nowej witryny Astro nie wdrażać bez porównania treści i akceptacji |
 | Wydania witryny | katalog wydań witryny 1.0 (`zrodla-z-nexus-1-0.md`): `wersje/` (7 wersji 20260928-145806-03200a8 … 20260928-231354-6f316db), `przedsionek/wersja` i `produkcja/biezaca` → `20260928-231354-6f316db`, `kontrola/<znacznik>`, `repozytorium` → `../danaco-nexus-pl` | dowiązanie `produkcja/biezaca` istnieje, ale Caddy go nie podaje (etap 4 nieprzełączony — cofnięty) |
 
-Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest strona aplikacji (landing + portal), nie witryna Astro**. Witryna Astro daje szkielet techniczny (budowa, wydania, bramki, SEO), a nie treść.
+Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest strona aplikacji (landing + portal), nie witryna Astro**. Witryna Astro daje szkielet techniczny (budowa, wydania, kontrole jakości, SEO), a nie treść.
 
 ### 3.2 Repozytorium `danaco-nexus-pl` — gałęzie
 
@@ -77,7 +77,7 @@ Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest st
 | `etap-1/szkielet` (bieżąca) | `ec6deeb` | 18 | 7 commitów przed `origin/etap-1/szkielet` (`870384a`), niewypchnięte |
 | `seo/wdrozenie-planu` (= origin) | `6f316db` | 28 | łatki SEO 0001–0010 z `nexus-ai/deploy/seo/witryna/`; z niej zbudowana wersja `20260928-231354-6f316db` |
 
-Łatki niezałożone: `nexus-ai/deploy/wydania/witryna/0001-Z45-…patch` (wersja tylko ze stanu zatwierdzonego i wypchniętego) i `0002-Z46-…patch` (CI GitHub Actions: budowa z migawki, bramka odnośników, vnu).
+Łatki niezałożone: `nexus-ai/deploy/wydania/witryna/0001-Z45-…patch` (wersja tylko ze stanu zatwierdzonego i wypchniętego) i `0002-Z46-…patch` (CI GitHub Actions: budowa z migawki, kontrola odnośników, vnu).
 
 ### 3.3 Drzewo stron witryny Astro
 
@@ -100,9 +100,9 @@ Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest st
 | Adresy | `src/dane/witryna.json` — `adres` `https://danaco-nexus.pl`, `aplikacja.adres` + ścieżki `/wyprobuj`, `/zaloguj`, `/m/platnosci`, `/portal/konto` |
 | Przekierowania | `src/dane/przekierowania.json` → `#PRZEKIEROWANIA#` w `wydania/caddy/witryna.szablon.caddy` (10 wpisów 301) |
 | Eksport treści | `narzedzia/eksport-tresci.sh` → `deploy/nexus-cli.sh eksport-tresci-portalu` na koncie `danaco-nexus` (odczyt bazy produkcji), format `wersja: 1`, cztery rodzaje; Markdown przez `marked` + `sanitize-html` |
-| Budowa | `wydania/zbuduj.sh` (eksport → `pnpm install --offline` → `astro build` → bramka `narzedzia/kontrola/odnosniki.mjs` → `wersje/<RRRRMMDD-GGMMSS-commit7>`, plik `caddy/witryna.caddy`, `WYDANIE-*`); blokada `flock` |
+| Budowa | `wydania/zbuduj.sh` (eksport → `pnpm install --offline` → `astro build` → kontrola jakości `narzedzia/kontrola/odnosniki.mjs` → `wersje/<RRRRMMDD-GGMMSS-commit7>`, plik `caddy/witryna.caddy`, `WYDANIE-*`); blokada `flock` |
 | Promocja | `wydania/wypchnij.sh przedsionek|produkcja`, `cofnij.sh [N]`, `wersje.sh`, `sprzataj.sh`; dowiązania przestawiane `mv -T` (`uklad.sh: przestaw`) |
-| Kontrola | `wydania/kontrola.sh` — vnu, podglądy 1440/390, axe, kontrast na pikselach, przewijanie w poziomie (320/360/390), pa11y, Lighthouse 13.4.1; **raportuje, nie blokuje** (np. `vnu … || true`); jedyną bramką blokującą w `zbuduj.sh` są odnośniki |
+| Kontrola | `wydania/kontrola.sh` — vnu, podglądy 1440/390, axe, kontrast na pikselach, przewijanie w poziomie (320/360/390), pa11y, Lighthouse 13.4.1; **raportuje, nie blokuje** (np. `vnu … || true`); jedyną kontrolą jakości blokującą w `zbuduj.sh` są odnośniki |
 | Wynik kontroli (wersja `03200a8`) | Lighthouse telefon 99–100 we wszystkich kategoriach, LCP telefon 1,50–1,89 s, CLS 0, TBT 0 ms; vnu 0 błędów (35 stron); axe 0 naruszeń (56 przebiegów); pa11y 0 błędów, 843 ostrzeżenia; kontrast min. 5,05:1; formularz 16/16; odnośniki 2179/0 błędów (`README.md` rozdz. 9) |
 | Operacje SEO poza witryną | Nexus AI `deploy/seo/`: `indexnow.py`, `gsc_konto_uslugi.py` (domena `sc-domain:danaco-nexus.pl` zweryfikowana), `agregaty_dziennika.py` + jednostki `danaco-nexus-seo-agregaty.{service,timer}`, `languagetool_witryny.py`, `jezyk_witryny.py` |
 | Stopka | Astro `src/components/Stopka.astro` — bez adresu siedziby; aplikacja `frontend/src/witryna/Stopka.tsx` + `frontend/src/portal/sprzedawca.ts` (`oznaczeniaRejestrowe`: KRS, NIP, REGON; `adresSiedziby` osobno). Decyzja właściciela 29.09.2026: stopka strony produktu **bez adresu siedziby**; nazwa spółki, KRS, NIP, REGON zostają |
@@ -122,10 +122,10 @@ Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest st
 |---|---|---|
 | `danaco-nexus-pl/astro.config.mjs`, `package.json`, `pnpm-*.yaml` | przechodzi (zmiana nazwy pakietu na `nexus-website`) | korzeń repozytorium |
 | `wydania/{uklad,zbuduj,wypchnij,cofnij,wersje,sprzataj,podglad,kontrola}.sh` | budowa i kontrola przechodzą do poleceń `pnpm run buduj:oba` i `narzedzia/kontrola/`; przestawianie wersji i promocja **wygasają** na rzecz `nexus_wydania` (`architektura-platforma.md` część W, `platforma.W15`) | `package.json` (skrypty), `narzedzia/kontrola/`; promocja — `nexus-platform` |
-| `narzedzia/kontrola/{odnosniki,axe,kontrast,przelew,formularz,lighthouse,podglady}.mjs` | przechodzi; z raportu robią się bramką z progami (rozdz. 9) | `narzedzia/kontrola/` |
+| `narzedzia/kontrola/{odnosniki,axe,kontrast,przelew,formularz,lighthouse,podglady}.mjs` | przechodzi; z raportu robią się kontrolą jakości z progami (rozdz. 9) | `narzedzia/kontrola/` |
 | `narzedzia/caddy.mjs`, `wydania/caddy/witryna.szablon.caddy` | **wygasić**: artefakt nie niesie konfiguracji Caddy (`architektura-platforma.md` część W rozdz. 2.6.2). Reguły podawania plików (`try_files`, adres kanoniczny bez `.html` i ukośnika, pamięć podręczna `/_astro/*`, 404, `noindex` przedsionków) przechodzą do wpisu witryny w rejestrze `nexus-platform/uslugi/skladniki.json` (rozdz. 10.3, `architektura-platforma.md` część E rozdz. 5.7); sekcja `#PRZEKIEROWANIA#` — do (migracja z Nexusa 1.0 – poza planem 2.0) | wpis `website` w `nexus-platform/uslugi/skladniki.json` |
 | `src/lib/{seo,kanaly,markdown,tresci,cennik}.js` | przechodzi, rozszerzenie typów danych strukturalnych | `src/lib/` |
-| `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,Brama,LukHero,Gradienty,Ikony}.astro`, `public/tla/*`, `public/ladowanie/*` | przechodzi; wygląd z tokenów `nexus-design` | `src/components/`, `public/` |
+| `src/components/{Okruszki,DokumentPrawny,ListaPortalu,PozycjaPortalu,KartaWpisu,LukHero,Gradienty,Ikony}.astro`, `public/tla/*`, `public/ladowanie/*` | przechodzi; wygląd z tokenów `nexus-design` | `src/components/`, `public/` |
 | `src/style/tokens.css`, `narzedzia/zasoby.sh`, `narzedzia/ikony.mjs`, `public/marka/*`, `public/kroje/*` | wygasić; zastępuje pakiet `nexus-design` (tokeny, kroje, znaki aplikacji) | zależność od `nexus-design` |
 | `src/dane/produkty.json` (v1) | przebudować do v2 (rozdz. 6.1) | `src/dane/produkty.json` |
 | `src/dane/cennik.json` | **wydzielić** do `nexus-billing` (decyzja `architektura-platnosci.md` część P D2: właściciel pliku — billing, treść — r14); witryna przestaje go trzymać w gicie i czyta go przy budowie z artefaktu `nexus-billing` w produkcji wewnętrznej (rozdz. 6.2) | `nexus-billing/config/catalog/cennik.json` → w witrynie `wejscia/cennik.json` (poza gitem) |
@@ -141,14 +141,14 @@ Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest st
 | Nexus AI `backend/nexus/portal/{tresc,repozytorium,materialy}.py`, `docs/portal/tresci-*` | wydzielić do centrum pomocy r15 (moduł `help` w `nexus-platform`) — źródło eksportu `wersja: 2` | poza witryną |
 | Nexus AI `backend/nexus/portal/zgloszenia.py`, `POST /api/portal/kontakt` (`api/modules/portal.py:345`) | wydzielić do modułu `support` r15 | poza witryną; witryna zna tylko kontrakt (rozdz. 7.4) |
 | Nexus AI `frontend/src/portal/strony/{Konto,PanelKlienta,PanelAdministratora}.tsx` | nie należą do witryny | `nexus-home` (`architektura-home.md`), panel operatora `nexus-platform` (`architektura-platforma.md` część E) |
-| Nexus AI `deploy/seo/{languagetool_witryny,jezyk_witryny}.py` + pliki wyjątków | przechodzi do bramki witryny | `narzedzia/kontrola/` |
+| Nexus AI `deploy/seo/{languagetool_witryny,jezyk_witryny}.py` + pliki wyjątków | przechodzi do kontroli jakości witryny | `narzedzia/kontrola/` |
 | Nexus AI `deploy/seo/{indexnow,gsc_konto_uslugi,agregaty_dziennika}.py`, jednostki `danaco-nexus-seo-agregaty.*` | przechodzi do **`nexus-website`** (decyzja D15, zgodna z `architektura-platforma.md` część E rozdz. 5.3 i tabelą przejścia): kod w repozytorium witryny, jednostki renderuje platforma z wpisu `website` rejestru składników | `operacje/seo/` w `nexus-website`; jednostki `danaco-nexus-website-seo-agregaty.{service,timer}`, `danaco-nexus-website-seo-zgloszenie.service`, konto `nexus-website` (rozdz. 8.1) |
 | Nexus AI `deploy/wydania/witryna/0001-Z45`, `0002-Z46` | nałożyć w `witryna.01` | `wydania/zbuduj.sh`, `.github/workflows/ci.yml` |
 | Nexus AI `deploy/caddy/przelaczenie-domeny.caddy.projekt` | wydzielić do (migracja z Nexusa 1.0 – poza planem 2.0) i `architektura-platforma.md` część E | poza witryną |
 
 ## 4. Repozytorium i moduły
 
-Repozytorium: część `strona/` repozytorium wewnętrznego `nexus-home/kod` (`architektura-nexus.md` rozstrzygnięcie 28), gałąź wydań `main`, scalanie lokalne po zielonej bramce na serwerze (bez PR); stary kod witryny 1.0 (`zrodla-z-nexus-1-0.md`) tylko do odczytu (`witryna.01`).
+Repozytorium: część `strona/` repozytorium wewnętrznego `nexus-home/kod` (`architektura-nexus.md` rozstrzygnięcie 28), gałąź wydań `main`, scalanie lokalne po zielonej kontroli jakości na serwerze (bez PR); stary kod witryny 1.0 (`zrodla-z-nexus-1-0.md`) tylko do odczytu (`witryna.01`).
 
 ```
 nexus-website/
@@ -193,7 +193,7 @@ Moduły (`src/lib`):
 
 ### 5.1 Zasada
 
-Strona główna odpowiada na „Co dostajesz po założeniu konta”, nie sprzedaje AI. Kolejność opowieści: konto (Nexus Home) → 10 aplikacji Free pogrupowanych w obszary ze zlecenia (Tożsamość, Komunikacja, Internet, Dane, Organizacja, Bezpieczeństwo, Finanse, Społeczność, Wyszukiwanie, Zdjęcia) → „naczynia połączone” (jedno konto, jedna synchronizacja, jedno miejsce na dane) → Nexus Premium jako Agent Nexus nad wszystkimi aplikacjami → cennik → pobieranie. Na stronach Free AI nie występuje poza wydzieloną ramką Premium (bramka 9.3).
+Strona główna odpowiada na „Co dostajesz po założeniu konta”, nie sprzedaje AI. Kolejność opowieści: konto (Nexus Home) → 10 aplikacji Free pogrupowanych w obszary ze zlecenia (Tożsamość, Komunikacja, Internet, Dane, Organizacja, Bezpieczeństwo, Finanse, Społeczność, Wyszukiwanie, Zdjęcia) → „naczynia połączone” (jedno konto, jedna synchronizacja, jedno miejsce na dane) → Nexus Premium jako Agent Nexus nad wszystkimi aplikacjami → cennik → pobieranie. Na stronach Free AI nie występuje poza wydzieloną ramką Premium (kontrola jakości 9.3).
 
 ### 5.2 Prefiksy adresów (decyzja D1) i podział hosta
 
@@ -201,7 +201,7 @@ Strony marketingowe aplikacji stoją pod prefiksami `/aplikacje/<id>` i `/premiu
 
 **Zgodność z rozstrzygnięciem 18.** Wybór między ścieżkami a poddomenami jest decyzją właściciela (rekomendacja: poddomeny — `architektura-nexus.md` rozdz. 7.4 i 19). Niezależnie od wyniku: witryna zawsze stoi pod `https://danaco-nexus.pl/`, Nexus Home nigdy pod `/` domeny głównej, a dostawca OIDC i ekran logowania `/zaloguj` są na hoście wystawcy `danaco-nexus.pl`. W wariancie poddomen Nexus Home stoi pod `home.danaco-nexus.pl`, aplikacje i usługi pod `<id>.danaco-nexus.pl`; w wariancie ścieżek — Nexus Home pod `danaco-nexus.pl/home/`, aplikacje i usługi Premium pod `danaco-nexus.pl/<id>/` (bez `/premium/`). Przedsionek ekosystemu: `test.danaco-nexus.pl` (witryna i OIDC przedsionka), w wariancie poddomen dodatkowo `home.test.danaco-nexus.pl` i `<id>.test.danaco-nexus.pl`. Witryna jest na `danaco-nexus.pl` **obsługą domyślną** (ostatni `handle`, pole `domyslna` wpisu `website` w rejestrze `architektura-platforma.md` część E, rozdz. 10.3): podaje każdą ścieżkę, której nie zajmuje inny składnik.
 
-Ścieżki zarezerwowane, pod którymi witrynie nie wolno wygenerować żadnego pliku (bramka `trasy-zarezerwowane`, rozdz. 9.1). Lista ma jedno źródło — `nexus-platform/contracts/trasy-zarezerwowane.json` (utrzymuje `architektura-platforma.md` część E; pierwszą wersję wnosi PR z `witryna.05`); witryna pobiera ją przy budowie do `wejscia/trasy-zarezerwowane.json`, a test `testy/test_caddy.py` w `nexus-platform` sprawdza, że każdą ścieżkę z listy zajmuje wskazany składnik.
+Ścieżki zarezerwowane, pod którymi witrynie nie wolno wygenerować żadnego pliku (kontrola jakości `trasy-zarezerwowane`, rozdz. 9.1). Lista ma jedno źródło — `nexus-platform/contracts/trasy-zarezerwowane.json` (utrzymuje `architektura-platforma.md` część E; pierwszą wersję wnosi PR z `witryna.05`); witryna pobiera ją przy budowie do `wejscia/trasy-zarezerwowane.json`, a test `testy/test_caddy.py` w `nexus-platform` sprawdza, że każdą ścieżkę z listy zajmuje wskazany składnik.
 
 | Ścieżka na `danaco-nexus.pl` | Właściciel | Wariant adresów | Źródło |
 |---|---|---|---|
@@ -230,7 +230,7 @@ Kształt pliku `trasy-zarezerwowane.json` (wersja 1):
 }
 ```
 
-`dopasowanie`: `dokladne` (tylko ta ścieżka), `prefiks` (ścieżka kończy się `/`, wszystko pod nią), `dokladne-i-prefiks` (`/x` i `/x/*`). `warianty` mówi, w którym wariancie adresów (`poddomeny`, `sciezki`) trasa istnieje w Caddy; bramka witryny sprawdza wszystkie wiersze bez względu na wariant. Strona `/pobierz` (dokładnie ta ścieżka) i pliki `/pobierz/*` współistnieją: wiersz `/pobierz/` ma dopasowanie `prefiks`, a witryna nie generuje plików pod `/pobierz/`.
+`dopasowanie`: `dokladne` (tylko ta ścieżka), `prefiks` (ścieżka kończy się `/`, wszystko pod nią), `dokladne-i-prefiks` (`/x` i `/x/*`). `warianty` mówi, w którym wariancie adresów (`poddomeny`, `sciezki`) trasa istnieje w Caddy; kontrola jakości witryny sprawdza wszystkie wiersze bez względu na wariant. Strona `/pobierz` (dokładnie ta ścieżka) i pliki `/pobierz/*` współistnieją: wiersz `/pobierz/` ma dopasowanie `prefiks`, a witryna nie generuje plików pod `/pobierz/`.
 
 ### 5.3 Mapa stron (pełna)
 
@@ -327,13 +327,13 @@ Liczba pozycji `strona` w eksporcie: migawka witryny (`tresci/tresci-portalu.jso
 - Jedna nawigacja i jedna stopka na każdej stronie (rozstrzygnięcie R6 z `05-witryna-spojnosc/PLAN.md`), odsyłacze z `mapa-witryny.json`.
 - Pasek: znak Nexus, „Aplikacje”, „Premium”, „Cennik”, „Pomoc”, „Pobierz”; po prawej „Zaloguj się” i „Załóż konto”.
 - Stopka: kolumny Aplikacje (10), Premium, Konto i plany (Nexus Home, cennik, pobieranie), Pomoc (pomoc, wiedza, blog, kontakt, stan usług); wiersz prawny: `© <rok> Danaco Holding Group Sp. z o.o.`, KRS, NIP, REGON z `sprzedawca.json`, odsyłacze prawne, przełącznik motywu i „Wycisz animacje”.
-- **Stopka nie zawiera adresu siedziby** (decyzja właściciela 29.09.2026: `danaco-nexus.pl` to strona produktu, nie strona spółki). Adres siedziby występuje wyłącznie na `/kontakt` i w dokumentach prawnych. Kontrola maszynowa: bramka 9.3, warunek `stopka-bez-adresu`.
+- **Stopka nie zawiera adresu siedziby** (decyzja właściciela 29.09.2026: `danaco-nexus.pl` to strona produktu, nie strona spółki). Adres siedziby występuje wyłącznie na `/kontakt` i w dokumentach prawnych. Kontrola maszynowa: kontrola jakości 9.3, warunek `stopka-bez-adresu`.
 
 ## 6. Model danych
 
 ### 6.1 Schemat `produkty.json` (wersja 2)
 
-Rejestr aplikacji (identyfikator, nazwa, adres aplikacji, znak, rodzaj) ma jedno źródło: rejestr aplikacji `nexus-home` (dane przełącznika aplikacji, `architektura-nexus.md`). `produkty.json` trzyma wyłącznie treść marketingową kluczowaną tym samym `id`. Bramka wymaga równości zbiorów `id` (decyzja D3).
+Rejestr aplikacji (identyfikator, nazwa, adres aplikacji, znak, rodzaj) ma jedno źródło: rejestr aplikacji `nexus-home` (dane przełącznika aplikacji, `architektura-nexus.md`). `produkty.json` trzyma wyłącznie treść marketingową kluczowaną tym samym `id`. Kontrola jakości wymaga równości zbiorów `id` (decyzja D3).
 
 Korzeń:
 
@@ -365,7 +365,7 @@ Korzeń:
 | `seo` | `{ tytul ≤ 60, opis 70–160, obrazOg? }` | tak | metadane strony |
 | `kolejnosc` | liczba | tak | kolejność w siatkach |
 
-Nie ma w `produkty.json`: nazwy wyświetlanej, adresu aplikacji i znaku (rejestr aplikacji), cen i liczb limitów (`cennik.json`), adresów pobierania (MP). Plik `produkty.schema.json` (JSON Schema 2020-12) jest walidowany w bramce.
+Nie ma w `produkty.json`: nazwy wyświetlanej, adresu aplikacji i znaku (rejestr aplikacji), cen i liczb limitów (`cennik.json`), adresów pobierania (MP). Plik `produkty.schema.json` (JSON Schema 2020-12) jest walidowany w kontroli jakości.
 
 ### 6.2 Rola `cennik.json`
 
@@ -381,7 +381,7 @@ Nie ma w `produkty.json`: nazwy wyświetlanej, adresu aplikacji i znaku (rejestr
 | Zgodność witryny z przypiętym billing | budowa główna odmawia złożenia, gdy `inputs.cennik.sha256` witryny ≠ suma `catalog/cennik.json` wersji billing przypiętej w tym samym `components.lock.json` (warunek `website-cennik-zgodny`, `architektura-platforma.md` część W rozdz. 2.7.3) |
 | Zmiana ceny | zmiana w `nexus-home/kod/plany-i-platnosci` → promocja billing do `wewnetrzna` → zdarzenie `platform.release.promoted` (`component: billing`) → potok uruchamia budowę `nexus-website` z `main` → nowa wersja witryny → aktualizacja zamka obejmuje **obie** wersje (billing i website) w jednej zmianie, bo warunek `website-cennik-zgodny` nie przepuści jednej bez drugiej |
 | Czas działania | witryna nigdy nie pobiera cen w czasie działania; `GET /api/billing/v1/catalog` (`architektura-platnosci.md` część P) służy tylko testowi dymnemu przedsionka ekosystemu (porównanie kwot na `/cennik` z odpowiedzią katalogu) |
-| Okres przejściowy | dopóki `nexus-billing` nie ma wersji w `wewnetrzna`, `pobierz-wejscia.sh --zastepczy` bierze plik z `danaco-nexus-pl` (stan dzisiejszy) i zapisuje `inputs.cennik.component = "zastepczy"`; przyjęcie do `wewnetrzna` odmawia takiej wersji (bramka `ceny-zgodne`) — budowy zastępcze służą tylko przedsionkowi repozytorium |
+| Okres przejściowy | dopóki `nexus-billing` nie ma wersji w `wewnetrzna`, `pobierz-wejscia.sh --zastepczy` bierze plik z `danaco-nexus-pl` (stan dzisiejszy) i zapisuje `inputs.cennik.component = "zastepczy"`; przyjęcie do `wewnetrzna` odmawia takiej wersji (kontrola jakości `ceny-zgodne`) — budowy zastępcze służą tylko przedsionkowi repozytorium |
 
 ### 6.3 Pozostałe pliki danych
 
@@ -389,7 +389,7 @@ Nie ma w `produkty.json`: nazwy wyświetlanej, adresu aplikacji i znaku (rejestr
 |---|---|---|
 | `adresy.przedsionek.json`, `adresy.produkcja.json` | `etap` (`preview` \| `production` — który plik `urls.<etap>.json` czytać), `kontakt` (ścieżka API), `stanUslug`, `pobieranie` | razem z `urls.<etap>.json` jedyna różnica między dwiema budowami w artefakcie (rozdz. 10.2); wartości w rozdz. 7.1 |
 | `wejscia/urls.production.json`, `wejscia/urls.preview.json` | adresy witryny, Nexus Home i każdej aplikacji (`architektura-nexus.md` rozdz. 7.4): kopia `registry/urls.<etap>.json` z bieżącej wersji ekosystemu w kanale `test` (źródło `nexus-home/registry/`, `architektura-platforma.md` część W rozdz. 2.7.3); przed pierwszą budową główną — wzorce z `nexus-platform/contracts/` (`platforma.K02`) | jedyne miejsce zmiany adresów i wariantu adresów; witryna nie powtarza adresów Home ani aplikacji we własnych plikach |
-| `wejscia/trasy-zarezerwowane.json` | `nexus-platform/contracts/trasy-zarezerwowane.json` | bramka `trasy-zarezerwowane` (5.2, 9.1) |
+| `wejscia/trasy-zarezerwowane.json` | `nexus-platform/contracts/trasy-zarezerwowane.json` | kontrola jakości `trasy-zarezerwowane` (5.2, 9.1) |
 | `wejscia/cennik.json` | plik `catalog/cennik.json` z artefaktu `nexus-billing` | spoza gita; rozdz. 6.2 |
 | `wejscia/rejestr-aplikacji.json` | `registry/apps.json` (`architektura-nexus.md` zał. A.9) z bieżącej wersji ekosystemu w kanale `test` (`/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania/ecosystem/channels/test`); przed pierwszą budową główną — plik wzorcowy `nexus-platform/contracts/rejestr-aplikacji.przyklad.json` | witryna budowana jest przed budową główną, więc czyta rejestr poprzedniej wersji ekosystemu; zmiana listy aplikacji dochodzi do witryny przez jej przebudowę po `platform.ecosystem.promoted` (`architektura-nexus.md` zał. A.6) |
 | `wejscia/problemy.json` | `nexus-platform/contracts/problemy.json` z przypiętej wersji `nexus-platform` | strony `/problemy/<typ>` |
@@ -491,7 +491,7 @@ Wariant `strona-przedsionek` podaje ten sam katalog na dwóch hostach: przedsion
 | Instalacja | `.npmrc` `@nexus:registry=http://127.0.0.1:4873/` (`architektura-design.md` rozdz. 2.3.1); `pnpm install --offline --frozen-lockfile` z magazynu zasilonego z tego rejestru | budowa bez sieci zewnętrznej |
 | Wersja | wspólna wersja wszystkich pakietów (`architektura-design.md` decyzja 6), przypięta dokładnie w `package.json`; numer trafia do `manifest.json` artefaktu | `witryna.04` — wersja przedpremierowa `0.y.z` po `design.06`; przepięcie na `1.0.0` (po `design.12`) w `witryna.14` |
 
-Wersja przedpremierowa (`plan-wykonawczy-nexus.md`, decyzja 17): witryna jest na ścieżce krytycznej, a `nexus-design` 1.0.0 powstaje dopiero w dniu 61,5 harmonogramu. `witryna.04` korzysta więc z wersji `0.y.z` opublikowanej w rejestrze npm po `design.06` (tokeny, kroje, ikony, znaki i style komponentów już stabilne co do nazw klas). Zmiany wersji `0.y` mogą łamać zgodność — każde podbicie to osobny krok witryny z pełną bramką 9.1 i kontrolą 9.2 (axe i kontrast w obu motywach, zrzuty `/`, `/cennik`). `witryna.04` jest wykonaniem kroku `design.13` („Migracja witryny”) w repozytorium witryny: kryteria obu kroków sprawdza się razem, a nakład liczy się raz, w `design.13` (rozstrzygnięcie 17).
+Wersja przedpremierowa (`plan-wykonawczy-nexus.md`, decyzja 17): witryna jest na ścieżce krytycznej, a `nexus-design` 1.0.0 powstaje dopiero w dniu 61,5 harmonogramu. `witryna.04` korzysta więc z wersji `0.y.z` opublikowanej w rejestrze npm po `design.06` (tokeny, kroje, ikony, znaki i style komponentów już stabilne co do nazw klas). Zmiany wersji `0.y` mogą łamać zgodność — każde podbicie to osobny krok witryny z pełną kontrolą jakości 9.1 i kontrolą 9.2 (axe i kontrast w obu motywach, zrzuty `/`, `/cennik`). `witryna.04` jest wykonaniem kroku `design.13` („Migracja witryny”) w repozytorium witryny: kryteria obu kroków sprawdza się razem, a nakład liczy się raz, w `design.13` (rozstrzygnięcie 17).
 
 ### 7.3 Dane planu (`nexus-billing`)
 
@@ -568,7 +568,7 @@ Jeden właściciel jednostki agregatów SEO: **`nexus-website`**, jedna nazwa je
 
 ## 9. Kryteria jakości jako progi maszynowe
 
-### 9.1 Bramka budowy (blokuje powstanie wersji; `wydania/zbuduj.sh` i CI)
+### 9.1 Kontrola jakości budowy (blokuje powstanie wersji; `wydania/zbuduj.sh` i CI)
 
 | Warunek | Narzędzie | Próg |
 |---|---|---|
@@ -586,13 +586,13 @@ Jeden właściciel jednostki agregatów SEO: **`nexus-website`**, jedna nazwa je
 | `jezyk` | `languagetool_witryny.py`, `jezyk_witryny.py` (z `deploy/seo`) | 0 zgłoszeń poza plikami wyjątków |
 | `bez-zastepczych` | wyszukanie w HTML | 0 wystąpień „lorem”, „TODO”, „Tekst tutaj”, nazw plików i identyfikatorów technicznych w treści |
 | `dwie-budowy` | `diff` `strona-przedsionek/` ↔ `strona-produkcja/` | różnice wyłącznie w wartościach z `adresy.*.json` |
-| sekrety, zależności | `gitleaks`, `osv-scanner` na `pnpm-lock.yaml` (bramka wspólna r11) | 0 znalezisk |
+| sekrety, zależności | `gitleaks`, `osv-scanner` na `pnpm-lock.yaml` (wspólna kontrola jakości r11) | 0 znalezisk |
 
 ### 9.2 Kontrola wersji (blokuje promocję do produkcji wewnętrznej; `wydania/kontrola.sh` z kodem wyjścia ≠ 0 przy przekroczeniu)
 
 | Warunek | Zakres | Próg |
 |---|---|---|
-| Lighthouse telefon | strony: `/`, `/nexus-home`, `/aplikacje`, 2 strony aplikacji, `/premium`, `/premium/agent`, `/cennik`, `/pomoc`, artykuł pomocy, `/pobierz`, `/kontakt`, `/regulamin`; mediana z 3 przebiegów | wszystkie kategorie = 100 (próg wspólnej bramki `architektura-platforma.md` część W, kontrola 22: każda kategoria < 1,00 = błąd; stan dziś 99–100); LCP ≤ 2,0 s; CLS ≤ 0,02; TBT ≤ 150 ms |
+| Lighthouse telefon | strony: `/`, `/nexus-home`, `/aplikacje`, 2 strony aplikacji, `/premium`, `/premium/agent`, `/cennik`, `/pomoc`, artykuł pomocy, `/pobierz`, `/kontakt`, `/regulamin`; mediana z 3 przebiegów | wszystkie kategorie = 100 (próg wspólnej kontroli jakości `architektura-platforma.md` część W, kontrola 22: każda kategoria < 1,00 = błąd; stan dziś 99–100); LCP ≤ 2,0 s; CLS ≤ 0,02; TBT ≤ 150 ms |
 | Lighthouse komputer | te same strony, `--preset=desktop` | wszystkie kategorie ≥ 98; LCP ≤ 1,0 s |
 | Waga | każda strona, pierwsze wczytanie bez mediów po kliknięciu | HTML+CSS+JS skompresowane ≤ 350 kB; JS ≤ 150 kB |
 | WCAG 2.2 A i AA — axe-core | wszystkie strony stałe + po jednej z każdego rodzaju treści × motyw ciemny i jasny × 1440 i 390 px | 0 naruszeń |
@@ -616,16 +616,16 @@ Jeden właściciel jednostki agregatów SEO: **`nexus-website`**, jedna nazwa je
 | przedsionek ekosystemu (`test`) | `test.danaco-nexus.pl` (host wspólny z OIDC przedsionka i `/zaloguj` `nexus-home`) | `strona-przedsionek/` | jw. |
 | produkcja publiczna (`produkcja`) | `danaco-nexus.pl` (host wspólny z `nexus-identity` i `/zaloguj` `nexus-home`) | `strona-produkcja/` | Nexus Home produkcji |
 
-Hosty `home.test.danaco-nexus.pl` i `<id>.test.danaco-nexus.pl` należą do przedsionka ekosystemu tylko w wariancie poddomen; w wariancie ścieżek wszystko jest pod `test.danaco-nexus.pl`. Rekord DNS przedsionków repozytoriów: rekord wieloznaczny A/AAAA + certyfikat na nazwę HTTP-01 (`platforma.E22`, sprawa W7); do tego czasu wariant zastępczy ścieżkowy `test.danaco-nexus.pl/przedsionek/website/` (witryna budowana z `base: '/przedsionek/website'` tylko w tym wariancie; bramka `dwie-budowy` porównuje wtedy z pominięciem prefiksu).
+Hosty `home.test.danaco-nexus.pl` i `<id>.test.danaco-nexus.pl` należą do przedsionka ekosystemu tylko w wariancie poddomen; w wariancie ścieżek wszystko jest pod `test.danaco-nexus.pl`. Rekord DNS przedsionków repozytoriów: rekord wieloznaczny A/AAAA + certyfikat na nazwę HTTP-01 (`platforma.E22`, sprawa W7); do tego czasu wariant zastępczy ścieżkowy `test.danaco-nexus.pl/przedsionek/website/` (witryna budowana z `base: '/przedsionek/website'` tylko w tym wariancie; kontrola jakości `dwie-budowy` porównuje wtedy z pominięciem prefiksu).
 
 ### 10.2 Kontrakt artefaktu — zgodny z manifestem `architektura-platforma.md` część W rozdz. 2.6.2
 
-Witryna jest składnikiem rodzaju `web` i nie ma własnego formatu artefaktu: oddaje `artefakt.tar.zst`, `manifest.json`, `sbom.cdx.json`, `bramka-raport.json`, podpis i `SHA256SUMS` dokładnie jak każdy składnik; w rejestrze stoi w `/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania/apps/home/versions/<wersja>/`, wersja z **8** znakami skrótu (`architektura-platforma.md` część W rozdz. 2.6.1). Zawartość archiwum (`pliki/` po rozpakowaniu):
+Witryna jest składnikiem rodzaju `web` i nie ma własnego formatu artefaktu: oddaje `artefakt.tar.zst`, `manifest.json`, `sbom.cdx.json`, `raport-kontroli.json`, podpis i `SHA256SUMS` dokładnie jak każdy składnik; w rejestrze stoi w `/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania/apps/home/versions/<wersja>/`, wersja z **8** znakami skrótu (`architektura-platforma.md` część W rozdz. 2.6.1). Zawartość archiwum (`pliki/` po rozpakowaniu):
 
 | Ścieżka w `pliki/` | Zawartość |
 |---|---|
 | `strona-produkcja/` | pliki WWW z `adresy.produkcja.json` |
-| `strona-przedsionek/` | pliki WWW z `adresy.przedsionek.json` (ten sam commit i te same wejścia; bramka `dwie-budowy`) |
+| `strona-przedsionek/` | pliki WWW z `adresy.przedsionek.json` (ten sam commit i te same wejścia; kontrola jakości `dwie-budowy`) |
 | `adresy-witryny.json` | adresy i dawne adresy (rozdz. 5.4) — wejście generatora 301 (migracja z Nexusa 1.0 – poza planem 2.0) |
 | `zrodla/` | `cennik.json`, `rejestr-aplikacji.json`, `urls.production.json`, `urls.preview.json`, `trasy-zarezerwowane.json`, `tresci.json`, `pobieranie.json`, `problemy.json`, `narzedzia-agenta.json` użyte w budowie |
 | `kontrola/` | `podsumowanie.json` z wynikami 9.1 i 9.2 (raporty Lighthouse, axe, vnu) |
@@ -676,7 +676,7 @@ Pola manifestu (`manifest.json`, `architektura-platforma.md` część W rozdz. 2
 
 ### 10.3 Wpis witryny w rejestrze składników `nexus-platform/uslugi/skladniki.json`
 
-Brama HTTP jest renderowana wyłącznie z rejestru (`architektura-platforma.md` część E rozdz. 5.7: pole `caddy` z kluczami `hosty`, `trasy`, `odrzuc`, `domyslna` — tylko `website`, `pliki` — tylko `cel: plik`, `csp`), a wersja `nexus-platform` z rejestrem jest przypięta w zamku budowy głównej. Wpis witryny wnosi PR do repozytorium `nexus-platform` (`witryna.05`, `witryna.15`; właściciel rejestru: część E; przegląd: część W, bo potok podaje katalogi wersji).
+Konfiguracja serwera Caddy jest renderowana wyłącznie z rejestru (`architektura-platforma.md` część E rozdz. 5.7: pole `caddy` z kluczami `hosty`, `trasy`, `odrzuc`, `domyslna` — tylko `website`, `pliki` — tylko `cel: plik`, `csp`), a wersja `nexus-platform` z rejestrem jest przypięta w zamku budowy głównej. Wpis witryny wnosi PR do repozytorium `nexus-platform` (`witryna.05`, `witryna.15`; właściciel rejestru: część E; przegląd: część W, bo potok podaje katalogi wersji).
 
 ```json
 {
@@ -715,9 +715,9 @@ Brama HTTP jest renderowana wyłącznie z rejestru (`architektura-platforma.md` 
 | `domyslna: true` | witryna jest **ostatnim** `handle` bloku hosta wspólnego, bez dopasowania ścieżki; dokładnie jeden składnik z `domyslna` na host — kontrola w `testy/test_caddy.py` |
 | kolejność w bloku hosta wspólnego | `identity` → `home` (`/zaloguj*`) → `platform` (`/api/platform/v1/support/kontakt`) → `one` (przejściowe `/nexus-one/*`) → `migracja` (przekierowania migracja z Nexusa 1.0 – poza planem 2.0) → `website` (`architektura-platforma.md` część E rozdz. 5.3) |
 | `pliki.korzen[srodowisko]` | `root` = `/danaco-nexus/danaco-projects/danaco-nexus-2.0/nexus-home/<srodowisko>/aplikacja/<korzen>` (`biezaca` → `pliki/` wersji z rejestru, rozstrzygnięcie 12) |
-| `pliki.noindex` | `header X-Robots-Tag "noindex"` w środowiskach `test` i `przedsionek`; bramkę hasła podglądów (`forward_auth`, `architektura-nexus.md` rozdz. 15.7) dokłada szablon `architektura-platforma.md` część E jak dla każdego składnika |
+| `pliki.noindex` | `header X-Robots-Tag "noindex"` w środowiskach `test` i `przedsionek`; ochronę hasłem podglądów (`forward_auth`, `architektura-nexus.md` rozdz. 15.7) dokłada szablon `architektura-platforma.md` część E jak dla każdego składnika |
 | `csp` | CSP witryny; skrypt motywu jako plik `/motyw.js` (bez skryptu wbudowanego), więc rejestr nie przechowuje skrótów zmieniających się z wersją witryny; HSTS i nagłówki wspólne z `00-nexus-wspolne.caddy` |
-| `trasy_zarezerwowane` | odsyłacz do listy z 5.2 w tym samym repozytorium `nexus-platform`; test `architektura-platforma.md` część E sprawdza, że każdą ścieżkę z listy zajmuje wskazany składnik, a bramka witryny — że witryna nie ma pod nią plików |
+| `trasy_zarezerwowane` | odsyłacz do listy z 5.2 w tym samym repozytorium `nexus-platform`; test `architektura-platforma.md` część E sprawdza, że każdą ścieżkę z listy zajmuje wskazany składnik, a kontrola jakości witryny — że witryna nie ma pod nią plików |
 | `jednostki` | jednostki SEO tylko w produkcji (8.1); w środowiskach `test` i `przedsionek` konta `nexus-website-test`, `nexus-website-przedsionek` nie powstają, bo witryna nie ma tam procesów |
 
 Kryterium przyjęcia wpisu (`witryna.15`): `nexus-platform caddy renderuj --srodowisko przedsionek --skladnik website --do <katalog>` → plik z blokiem `website.przedsionek.danaco-nexus.pl`; `pytest -q testy/test_caddy.py` → `website` ostatnia na `danaco-nexus.pl` i `test.danaco-nexus.pl`, jedna `domyslna` na host, `/zaloguj*` w `home`; `caddy validate` na konfiguracji próbnej → 0; `curl` próby `smoke.public_probes` (`architektura-platforma.md` część W rozdz. 2.6.2).
@@ -776,10 +776,10 @@ Zasady dodatkowe: warunek nie ma obejścia flagą (także `--pilne`, sprawa D26 
 - Witryna statyczna: brak kont, ciasteczek (poza `localStorage` motywu), sekretów i dostępu do baz w czasie działania. Eksport treści przy budowie tylko do odczytu.
 - Nagłówki bezpieczeństwa (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, HSTS) ze wspólnego fragmentu `nexus-naglowki` `architektura-platforma.md` część E; wpis witryny w rejestrze (10.3) dokłada tylko pamięć podręczną, `noindex` przedsionków i CSP. CSP: `script-src 'self'` bez skrótów (skrypt motywu jako plik `/motyw.js` ładowany w `<head>`); `connect-src 'self'` (formularz); bez zewnętrznych skryptów i fontów.
 - Treści z eksportu przez `sanitize-html` (lista dozwolonych znaczników jak dziś); odsyłacze zewnętrzne `rel="noopener"`.
-- Parametr `return_to` tylko z listy adresów rejestru aplikacji albo ścieżka względna Nexus Home (7.1, bramka `parametry-wezwan`); ostateczną walidację robi Nexus Home (`architektura-home.md` rozdz. 2.8.3) — witryna jej nie zastępuje.
+- Parametr `return_to` tylko z listy adresów rejestru aplikacji albo ścieżka względna Nexus Home (7.1, kontrola jakości `parametry-wezwan`); ostateczną walidację robi Nexus Home (`architektura-home.md` rozdz. 2.8.3) — witryna jej nie zastępuje.
 - Akceptacja treści zapisywana poza artefaktem, plik 0444 root, zapis tylko z konta `admin` (11.1).
 - Formularz: pole-pułapka, limit po stronie usługi (dziś `contact_attempts` na adres IP), problem+json bez ujawniania przyczyny odrzucenia automatu.
-- Budowa bez sieci (`pnpm install --offline --frozen-lockfile`), zależności przypięte; gitleaks i osv w bramce.
+- Budowa bez sieci (`pnpm install --offline --frozen-lockfile`), zależności przypięte; gitleaks i osv w kontroli jakości.
 - Limity: rozmiary stron i mediów z 9.2 i rozdz. 8.
 
 ---
@@ -797,18 +797,18 @@ Wymagania `solutions/13-r13.md` (krok `r13.20`): dokumenty prawne 2.0 w `src/dan
 | D3 | Tożsamość aplikacji (id, nazwa, adres, znak, rodzaj) wyłącznie z rejestru aplikacji `nexus-home`; `produkty.json` tylko treść marketingowa | jedno źródło rejestru dla przełącznika aplikacji i witryny | tak |
 | D4 | Witryna nie jest klientem OIDC i nie wykrywa sesji; przyciski prowadzą do Nexus Home z dozwolonymi parametrami | witryna statyczna bez ciasteczek; mniejsza powierzchnia ataku | tak |
 | D5 | Witryna jednojęzyczna (pl), bez `hreflang` | brak treści w innych językach; zgodne z dzisiejszym `inLanguage: pl-PL` | tak |
-| D6 | Artefakt zawiera dwa warianty budowy (przedsionek, produkcja) różniące się tylko adresami | przedsionek ekosystemu ma prowadzić do Nexus Home przedsionka; bramka `dwie-budowy` pilnuje równości treści | tak |
+| D6 | Artefakt zawiera dwa warianty budowy (przedsionek, produkcja) różniące się tylko adresami | przedsionek ekosystemu ma prowadzić do Nexus Home przedsionka; kontrola jakości `dwie-budowy` pilnuje równości treści | tak |
 | D7 | Przekierowania 301 i plik `przekierowania.json` opuszczają repozytorium witryny (migracja z Nexusa 1.0 — poza planem 2.0) | podział zadań `witryna` ↔ `migracja`: przekierowania należą do migracji | tak |
 | D8 | Porównanie 1:1 = pełne rozliczenie każdej sekcji dawnej strony + akceptacja właściciela zapisana z sumą mapy pokrycia; promocja publiczna blokowana bez niej | decyzje właściciela 29.09.2026; Nexus 2.0 zmienia przekaz, więc identyczność treści nie jest możliwa | nie dotyczy (zasada) |
-| D9 | Stopka bez adresu siedziby, z KRS/NIP/REGON; adres tylko `/kontakt` i dokumenty prawne; bramka `stopka-bez-adresu` | decyzja właściciela 29.09.2026 | tak |
-| D10 | Bramki jakości blokują (dziś raport) | kryteria ukończenia muszą być maszynowe | tak |
+| D9 | Stopka bez adresu siedziby, z KRS/NIP/REGON; adres tylko `/kontakt` i dokumenty prawne; kontrola jakości `stopka-bez-adresu` | decyzja właściciela 29.09.2026 | tak |
+| D10 | Kontrole jakości blokują (dziś raport) | kryteria ukończenia muszą być maszynowe | tak |
 | D11 | `cennik.json` należy do `nexus-billing` (`catalog/`), witryna czyta go z artefaktu billing w `wewnetrzna`; zgodność wersji w zamku pilnuje budowa główna (`website-cennik-zgodny`) | uzgodnienie z `architektura-platnosci.md` część P D2; jedna liczba w kasie, aplikacji i witrynie; brak drugiej kopii w gicie witryny | tak |
 | D12 | Wezwania do działania prowadzą do **jednej** trasy BFF Nexus Home `GET {home}/api/home/v1/auth/login` (`architektura-home.md` rozdz. 2.4); rejestracja = `screen=register` (→ `prompt=create`); parametry wyłącznie `screen`, `plan`, `app`, `tier`, `source`, `return_to`; brak trasy `auth/login?screen=register` i brak odsyłaczy do ekranów `/zaloguj*`; atrybucja w `signup_context {plan, app, tier, source}` → `identity.account.created` | trasa istnieje w `architektura-home.md`; nazwy równe polom zdarzenia (`architektura-nexus.md` zał. A.6) — jedna nazwa każdej wartości od odsyłacza do lejka; niezależność od podziału ekranów `/zaloguj` | tak |
 | D13 | Hosty: przedsionek repozytorium `website.przedsionek.danaco-nexus.pl`, przedsionek ekosystemu `test.danaco-nexus.pl` (w wariancie poddomen Home `home.test.`), produkcja `danaco-nexus.pl`; wariant `strona-przedsionek` prowadzi do Nexus Home przedsionka ekosystemu | rozstrzygnięcie 12, `architektura-platforma.md` część E rozdz. 5.1.1 | tak |
-| D14 | Artefakt witryny w formacie `architektura-platforma.md` część W z dwoma katalogami (`strona-produkcja/`, `strona-przedsionek/`), **bez** konfiguracji Caddy; obsługa domyślna, katalogi środowisk, reguły plików i CSP — wpis `website` w `nexus-platform/uslugi/skladniki.json` (10.3) | jedno źródło konfiguracji bramy (`architektura-platforma.md` część E rozdz. 5.7) | tak |
+| D14 | Artefakt witryny w formacie `architektura-platforma.md` część W z dwoma katalogami (`strona-produkcja/`, `strona-przedsionek/`), **bez** konfiguracji Caddy; obsługa domyślna, katalogi środowisk, reguły plików i CSP — wpis `website` w `nexus-platform/uslugi/skladniki.json` (10.3) | jedno źródło konfiguracji serwera Caddy (`architektura-platforma.md` część E rozdz. 5.7) | tak |
 | D15 | Operacje SEO należą do `nexus-website`; jedna nazwa jednostki `danaco-nexus-website-seo-agregaty` (+ `danaco-nexus-website-seo-zgloszenie`), konto `nexus-website`, wpis w rejestrze `architektura-platforma.md` część E | dane i decyzje SEO należą do witryny; zgodne z `architektura-platforma.md` część E rozdz. 5.3; platforma odpowiada tylko za naprawę audytu | tak |
 | D16 | Promocja publiczna bez `akceptacja.json` dla wersji witryny ze zmianą widoczną (`content_only == false`) jest blokowana warunkiem w `architektura-platforma.md` część W rozdz. 2.7.6, bez obejścia flagą | decyzje właściciela 29.09.2026; warunek DW-18 `architektura-platforma.md` część W | nie dotyczy (zasada) |
-| D17 | Lighthouse telefon: wszystkie kategorie = 100 | jeden próg z bramką wspólną `architektura-platforma.md` część W (kontrola 22) | tak |
+| D17 | Lighthouse telefon: wszystkie kategorie = 100 | jeden próg ze wspólną kontrolą jakości `architektura-platforma.md` część W (kontrola 22) | tak |
 | D18 | Ścieżki zarezerwowane w jednym pliku `nexus-platform/contracts/trasy-zarezerwowane.json`, w tym `/zaloguj*` (`nexus-home`), `/home` i 19 identyfikatorów `/<id>` w obu wariantach adresów; bez `/logowanie*` i `/userinfo` jako tras `nexus-identity` | rezerwacja w obu wariantach adresów eliminuje przenoszenie stron po decyzji właściciela | tak |
 | D19 | Witryna używa `nexus-design` wyłącznie jako CSS i zasobów (`design-tokens`, `-fonts`, `-icons`, `-styles`, `-brand`), bez React/Lit; `witryna.04` na wersji przedpremierowej `0.y.z`, przepięcie na `1.0.0` w `witryna.14` | `plan-wykonawczy-nexus.md`; zero JS komponentów na stronach statycznych; brak zależności od integracji React w budowie bez sieci | tak |
 | D20 | Formularz kontaktowy: `POST /api/platform/v1/support/kontakt` (moduł `support` w `nexus-platform`) | rozstrzygnięcie 6 (prefiks `/api/<id>/v1/` z identyfikatorem składnika `platform`); `solutions/15-r15.md` D2 | tak |
@@ -821,7 +821,7 @@ Wymagania `solutions/13-r13.md` (krok `r13.20`): dokumenty prawne 2.0 w `src/dan
 | W2 | Zmiana adresów treści `/portal/blog\|wiedza\|dokumentacja\|s` | a) nowe adresy D2 + 301 w oknie O3 (5.4.1); b) zachowanie `/portal/*` | **rozstrzygnięte 04.10.2026:** (a) — `/blog`, `/wiedza`, `/pomoc`, `/strony` z przekierowaniami 301 |
 | W3 | Wersja angielska witryny | a) tylko polska (D5); b) `/en/` z `hreflang` | **rozstrzygnięte 04.10.2026:** na początek tylko polska; wersja angielska później, osobną decyzją |
 | W4 | Które aplikacje i usługi mają publiczne strony w dniu przełączenia | a) wszystkie 20 ze stanem „w przygotowaniu”; b) tylko dostępne | **rozstrzygnięte 04.10.2026:** nic „w przygotowaniu” — budujemy na gotowo; w dniu przełączenia (O3) wszystkie 20 produktów są wydane i mają pełne strony |
-| W5 | Przebudowa witryny po publikacji artykułu pomocy | a) pełna ścieżka przez `nexus-home`; b) ścieżka szybka tylko dla zmian treści (ta sama bramka, bez porównania 1:1) | **przyjęte 04.10.2026:** b — porównanie 1:1 dotyczy zmian stron i układu, nie nowego artykułu |
+| W5 | Przebudowa witryny po publikacji artykułu pomocy | a) pełna ścieżka przez `nexus-home`; b) ścieżka szybka tylko dla zmian treści (ta sama kontrola jakości, bez porównania 1:1) | **przyjęte 04.10.2026:** b — porównanie 1:1 dotyczy zmian stron i układu, nie nowego artykułu |
 | W6 | Ceny brutto i okres roczny (otwarte z `README.md` rozdz. 10) | w ramach r14 | — |
 | W7 | Rekord DNS przedsionków repozytoriów (`*.przedsionek.danaco-nexus.pl`) — warunek D13 | a) rekord wieloznaczny + certyfikat DNS-01; b) rekord wieloznaczny A/AAAA + certyfikat na nazwę HTTP-01 | **rozstrzygnięte 04.10.2026:** (b); rekordy `*.test` i `*.przedsionek` zakłada potok przez API OVH (`platforma.W20`), podglądy za hasłem właściciela (`architektura-nexus.md` rozdz. 15.7) |
 | W8 | Ścieżki czy poddomeny dla aplikacji (rozstrzygnięcie 18) — sprawa wspólna, tu tylko skutek dla witryny | ścieżki; poddomeny | **rozstrzygnięte 04.10.2026 (D2): poddomeny**; witryna działa bez zmiany stron (5.2, 7.1) |
@@ -843,6 +843,6 @@ Wymagania `solutions/13-r13.md` (krok `r13.20`): dokumenty prawne 2.0 w `src/dan
 | `platforma`, moduły `support`, `help`, `status` (r15) | miejsce `/pomoc`, `/pomoc/szukaj`, `/wiedza`, `/blog`, `/strony`, `/problemy`, render; formularz zgodny z kontraktem 7.4 | eksport `wersja: 2` z `dawne_adresy`, przydział `aplikacja` 9 artykułów dokumentacji, teksty stron problemów, `POST /api/platform/v1/support/kontakt`, strona stanu usług, zdarzenie publikacji treści |
 | `migracja` | `adresy-witryny.json` z `poprzednie` (jedno źródło par adresów treści); narzędzie porównania 1:1 | mapa 301 generowana z `adresy-witryny.json`, korekta wierszy 4.3 A wg 5.4.1, przełączenie Caddy w O3 po akceptacji, wygaszenie stron w aplikacji |
 | `architektura-nexus.md` | identyfikator `website`, brak publikowanych zdarzeń, strony `/problemy/<typ>` | `problemy.json` (`platforma.K01`), wzorce `urls.<etap>.json` i schemat rejestru aplikacji (`platforma.K02`) |
-| `platnosci` i `solutions/14-r14.md` (cennik) | miejsce i render `/cennik`, bramka zgodności, `source` w atrybucji | treść `cennik.json` (w `nexus-billing`), mapowanie planów, taksonomia `source` lejka |
+| `platnosci` i `solutions/14-r14.md` (cennik) | miejsce i render `/cennik`, kontrola zgodności, `source` w atrybucji | treść `cennik.json` (w `nexus-billing`), mapowanie planów, taksonomia `source` lejka |
 | aplikacje Free | strony `/aplikacje/<id>` | `architektura-<id>.md` (fakty, limity Free, punkty rozszerzeń Premium), zrzuty interfejsu |
 | usługi Premium, `solutions/09-r09.md`, `solutions/13-r13.md` | strony `/premium/<id>`, `/pobierz` | fakty usług, eksport rejestru narzędzi agenta, manifest pobierania, dokumenty prawne |
