@@ -45,7 +45,7 @@ Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnik
 | Sprawa | Ustalenie |
 |---|---|
 | Procesy i porty | rozdz. 0.1, 3, 14; wiersz `builder` w rejestrze `architektura-platforma.md` część E 5.3 z procesami roboczym i hostingu |
-| Przeglądarka i BFF | klient poufny `nexus-builder-web`, pośrednik do `nexus-agent` (rozdz. 6.1) |
+| Przeglądarka i BFF | klient poufny `nexus-builder-web`, proxy do `nexus-agent` (rozdz. 6.1) |
 | Strony klientów | rozdz. 9 |
 | Budowa strony | rozdz. 8, krok `builder.07` |
 
@@ -55,7 +55,7 @@ Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnik
 Nexus Builder to usługa Premium, w której Agent Nexus buduje dla klienta strony WWW i uruchamia gotowe aplikacje biznesowe (sklep, CRM, PMS), a klient je podgląda, poprawia, publikuje pod własną domeną i utrzymuje. Builder:
 
 - przechowuje projekty stron (szkic, wersje, publikacje) i instancje aplikacji klienta;
-- nie ma własnego modelu językowego ani pośrednika modeli — generowanie i edycja treści idą wyłącznie przez przebieg Agenta Nexus (`POST /api/agent/v1/runs`, `source_app=builder`);
+- nie ma własnego modelu językowego ani proxy modeli — generowanie i edycja treści idą wyłącznie przez przebieg Agenta Nexus (`POST /api/agent/v1/runs`, `source_app=builder`);
 - nie uruchamia programów serwera samodzielnie przy budowie stron — budowa (Astro, Pagefind, obróbka obrazów) idzie do `nexus-agent` jako zadanie `kind=program` (start od razu, bez kolejki) z listy dozwolonej usługi `builder` (rozdz. 8.1), w piaskownicy bwrap;
 - hostuje opublikowane strony (dziś `/s/<adres>/`, docelowo subdomena hostingu i domeny własne z TLS);
 - zakłada, aktualizuje i usuwa izolowane instancje wzorcowych aplikacji z dziedziny `web` programów serwera;
@@ -142,7 +142,7 @@ nexus-builder/
       usage.py            # stan limitów i zużycia
       internal.py         # /api/builder/v1/internal: tls/ask, hosts, resources/.../access, builds/.../artifact,
                           # app-templates/.../archive
-      bff.py              # logowanie nexus-builder-web, sesja w Valkey, ciasteczko __Host-nexus_builder_session, shell/*, pośrednik /agent/*
+      bff.py              # logowanie nexus-builder-web, sesja w Valkey, ciasteczko __Host-nexus_builder_session, shell/*, proxy /agent/*
       health.py           # /health/live, /health/ready (standard `solutions/12-r12.md` D-09, rozstrzygnięcie wiążące 10)
     privacy/
       purge.py            # konsument identity.account.deleted: wycofanie, domeny, instancje, strony, bloby; potwierdzenie receipts/builder
@@ -265,7 +265,7 @@ Znaczenie „PMS” w zleceniu jest niejednoznaczne (hotel albo nieruchomości) 
 
 ### 6.1 REST `/api/builder/v1`
 
-Przeglądarka uwierzytelnia się sesją BFF: klient poufny `nexus-builder-web`, ciasteczko `__Host-nexus_builder_session`, `X-Nexus-Request` i kontrola `Origin` (`architektura-nexus.md` rozdz. 5.2 i 14.1); tokeny wyłącznie po stronie serwera. Klienci natywni wołają te same trasy tokenem OIDC z PKCE w nagłówku `Authorization`. Każda trasa wymaga zakresu `nexus.builder` i oświadczeń `nexus_plan=premium`, `nexus_active=true`; brak Premium → 402 `wymagany-premium` (`service=builder`); obiekt innego konta → 404 `nie-znaleziono`; błędy według katalogu `architektura-nexus.md` zał. A.2. Rozmowa edytora z agentem (panel `@nexus/agent-embed`) idzie przez pośrednika BFF `/api/builder/v1/agent/*` do `/api/agent/v1/*` (token z wymiany RFC 8693, SSE bez buforowania; zasada `architektura-ai.md` D-ai-1). Trasy powłoki w BFF (zał. A.9): `GET /api/builder/v1/shell/context`, `PATCH …/shell/preferences`, `GET …/shell/suggest`, `GET …/shell/avatar`, `GET …/auth/login`, `GET …/auth/callback`, `POST …/auth/logout`; klient `nexus-builder-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność `home.15`, `design.10`.
+Przeglądarka uwierzytelnia się sesją BFF: klient poufny `nexus-builder-web`, ciasteczko `__Host-nexus_builder_session`, `X-Nexus-Request` i kontrola `Origin` (`architektura-nexus.md` rozdz. 5.2 i 14.1); tokeny wyłącznie po stronie serwera. Klienci natywni wołają te same trasy tokenem OIDC z PKCE w nagłówku `Authorization`. Każda trasa wymaga zakresu `nexus.builder` i oświadczeń `nexus_plan=premium`, `nexus_active=true`; brak Premium → 402 `wymagany-premium` (`service=builder`); obiekt innego konta → 404 `nie-znaleziono`; błędy według katalogu `architektura-nexus.md` zał. A.2. Rozmowa edytora z agentem (panel `@nexus/agent-embed`) idzie przez proxy BFF `/api/builder/v1/agent/*` do `/api/agent/v1/*` (token z wymiany RFC 8693, SSE bez buforowania; zasada `architektura-ai.md` D-ai-1). Trasy powłoki w BFF (zał. A.9): `GET /api/builder/v1/shell/context`, `PATCH …/shell/preferences`, `GET …/shell/suggest`, `GET …/shell/avatar`, `GET …/auth/login`, `GET …/auth/callback`, `POST …/auth/logout`; klient `nexus-builder-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność `home.15`, `design.10`.
 
 | Metoda | Ścieżka | Zakres | Opis |
 |---|---|---|---|
@@ -443,7 +443,7 @@ Builder **nie wprowadza nowego rodzaju zadania** — korzysta z `kind=program` z
 | `payload` | `{"program":"pnpm","args":["run","build"],"site_id":"<id>","site_mode":"build","site_output_dir":"dist","text_files":{"package.json":"<plik z kluczem scripts.build ustawionym przez Builder>"},"limit_s":900}`; `source_service="builder"` |
 | Skrypt `build` | ustawia Builder (nie agent): `pnpm install --offline --frozen-lockfile && astro build && pagefind --site dist --silent` — zgodny z `kit/core/package.json`, poprzedzony instalacją z magazynu `/danaco-nexus/danaco-programs/zasoby/pnpm/store` (KONTRAKT Web Kit: zależności wyłącznie z magazynu, instalacja offline); nadpisanie `package.json` przez `text_files` uniemożliwia podmianę skryptu przez treść szkicu |
 | Lista dozwolona | wiersz `agent.service_program_allowlist`: `service='builder'`, `pattern='pnpm'`, `heavy_allowed=false`; `astro` i `pagefind` są wywoływane przez `pnpm` z `node_modules` wewnątrz piaskownicy i nie wymagają osobnych wpisów |
-| Sieć | piaskownica bez sieci (`--unshare-net`, bez pośrednika) — instalacja offline z magazynu; brak pobrań w czasie budowy |
+| Sieć | piaskownica bez sieci (`--unshare-net`, bez proxy) — instalacja offline z magazynu; brak pobrań w czasie budowy |
 | Limity | jednostka przejściowa „zadanie `program` lekkie” z `architektura-agent-nexus.md` rozdz. 8.3 (4G, 200%, 256 zadań), `limit_s=900`; bez limitu równoczesnych budów konta (zał. A.14), start od razu (`architektura-agent-nexus.md` rozdz. 8.3) |
 | Wynik | `site_mode="build"`: `nexus-agent` nie zapisuje `dist/` do Cloud ani do szkicu, tylko wysyła archiwum `tar.zst` na `PUT /api/builder/v1/internal/builds/{build_id}/artifact`; Builder tworzy wersję wyjściową (`site_versions.created_by='system'`, `note='build <build_id>'`) |
 | Zakończenie | `agent.task.completed` / `agent.task.failed` z `source_service="builder"` → `builds.status`, zdarzenie `builder.build.completed` / `builder.build.failed` |
@@ -709,7 +709,7 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 
 | Nr | Granica | S/T/R/I/D/E | Zagrożenie | Przeciwdziałanie | Składnik odpowiedzialny | Sprawdzenie | Audyt |
 |---|---|---|---|---|---|---|---|
-| 28 | G7 | S | SSRF z narzędzi sieciowych poza pośrednikiem | jedna implementacja kontroli adresu (biblioteka w `nexus-platform`), używana przez pośrednik, `research`, `search`, `mail`, `builder` (pobieranie zasobów) | `platforma`, `ai`, `search` | test: adres własny serwera, 10.0.0.0/8, 127.0.0.0/8, `[::1]`, adres po przekierowaniu → odmowa | §4.12 |
+| 28 | G7 | S | SSRF z narzędzi sieciowych poza proxy | jedna implementacja kontroli adresu (biblioteka w `nexus-platform`), używana przez proxy, `research`, `search`, `mail`, `builder` (pobieranie zasobów) | `platforma`, `ai`, `search` | test: adres własny serwera, 10.0.0.0/8, 127.0.0.0/8, `[::1]`, adres po przekierowaniu → odmowa | §4.12 |
 | 43 | G13 | E | wstrzyknięcie argumentów lub ścieżek do pomocnika `sudo` (`danaco-builder-instancja`) przez pola instancji | pomocnik przyjmuje wyłącznie `<polecenie> <instance_id>` (UUID), parametry czyta z bazy; wpis `sudoers` z pełną ścieżką i wzorcem argumentów `^(create\|start\|stop\|update\|delete\|caddy-sync) [0-9a-f-]{36}$`; pomocnik należy do `root:root` 0755 w `/usr/local/sbin`; `system_user` i `data_path` walidowane wzorcem przed użyciem | `builder`, `platforma` | test: `sudo -n danaco-builder-instancja create 'x; id'` → odmowa sudo; rekord z `data_path='/etc'` → pomocnik kończy kodem ≠ 0 bez zmian w systemie; `visudo -c` i porównanie wpisu ze wzorcem w `doctor` | — (`architektura-builder.md` 10.1) |
 | 44 | G13 | I | instancja klienta (podatna wtyczka WordPress, Odoo) sięga do usług wewnętrznych przez pętlę zwrotną (PostgreSQL Nexusa, Valkey, Qdrant, API `/internal/*`) | jednostka instancji: `IPAddressDeny=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7`, baza i Valkey wyłącznie przez gniazdo uniksowe z prawami grupy instancji; `RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6`; nasłuch instancji tylko dla Caddy przez `IPAddressAllow` po stronie gniazda | `builder`, `platforma` | test z wnętrza instancji (`systemd-run -p User=bi-test …`): `curl 127.0.0.1:5436`, `:6335`, `:8940`, `10.77.0.1` → błąd połączenia; `psql` przez gniazdo do cudzej bazy `bi_<inny>` → odmowa | — |
 | 45 | G13 | E | instancja odczytuje pliki innej instancji lub usługi Builder | konto `bi-<id>` bez powłoki, katalog 0750, `ProtectSystem=strict`, `ProtectHome`, `ReadWritePaths` tylko katalog instancji, `NoNewPrivileges`, `PrivateTmp`, `UMask=0077`; `secrets.env` 0600 | `builder` | test: proces instancji A czyta `instances/<B>/secrets.env` → `EACCES`; `systemd-analyze security nexus-builder-instance@test` ≤ 4,0 („OK”) | — |

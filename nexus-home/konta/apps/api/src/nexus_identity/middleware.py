@@ -1,4 +1,4 @@
-"""Warstwy pośrednie: pomiar żądań i odrzucanie kontroli stanu przekazanych przez pośrednika."""
+"""Warstwy pośrednie: pomiar żądań i odrzucanie kontroli stanu przekazanych przez proxy."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def metrics_middleware(metrics: Metrics) -> Callable[[Request, Next], Awaitable[
 
 
 async def reject_proxied_health(request: Request, call_next: Next) -> Response:
-    """Kontrola stanu jest tylko lokalna: żądanie z nagłówkiem pośrednika dostaje 403."""
+    """Kontrola stanu jest tylko lokalna: żądanie z nagłówkiem proxy dostaje 403."""
     if request.url.path.startswith(HEALTH_PREFIX) and any(
         name in request.headers for name in PROXY_HEADERS
     ):

@@ -326,7 +326,7 @@ Ekrany korzystające z tych tras projektuje `architektura-home.md` (BFF Nexus Ho
 | GET, POST | `/api/identity/v1/organizations/{id}/sso` | admin | połączenia SSO (OIDC, SAML); `identity.organization.sso_changed` |
 | PATCH, DELETE | `/api/identity/v1/organizations/{id}/sso/{connection_id}` | admin | zmiana, wyłączenie; `identity.organization.sso_changed` |
 
-**API wewnętrzne** (`architektura-nexus.md` zał. A.1.1 „Trasy wewnętrzne”) — prefiks `/api/identity/v1/internal/`, port `127.0.0.1:9211`, Caddy go nie publikuje; uwierzytelnienie tokenem `client_credentials` (`aud` `nexus-identity`) z zakresem z kolumny „Zakres”, klient z listy `x-nexus-clients` trasy (kolumna „Kto woła”, A.4.9); żądanie z nagłówkami pośrednika (`X-Forwarded-For`, `Forwarded`, `Via`) → 403.
+**API wewnętrzne** (`architektura-nexus.md` zał. A.1.1 „Trasy wewnętrzne”) — prefiks `/api/identity/v1/internal/`, port `127.0.0.1:9211`, Caddy go nie publikuje; uwierzytelnienie tokenem `client_credentials` (`aud` `nexus-identity`) z zakresem z kolumny „Zakres”, klient z listy `x-nexus-clients` trasy (kolumna „Kto woła”, A.4.9); żądanie z nagłówkami proxy (`X-Forwarded-For`, `Forwarded`, `Via`) → 403.
 
 | Metoda | Ścieżka | Zakres | Kto woła | Opis |
 |---|---|---|---|---|
@@ -357,7 +357,7 @@ Ekrany korzystające z tych tras projektuje `architektura-home.md` (BFF Nexus Ho
 
 | Metoda | Ścieżka | Port | Uwierzytelnienie | Opis |
 |---|---|---|---|---|
-| GET | `/health/live` | 9210 (`127.0.0.1`) | brak; nagłówki pośrednika → 403 | `200 {"status": "ok"}` (systemd, `doctor`) |
+| GET | `/health/live` | 9210 (`127.0.0.1`) | brak; nagłówki proxy → 403 | `200 {"status": "ok"}` (systemd, `doctor`) |
 | GET | `/health/ready?rodzaj=lekka\|ciezka` | 9210 | jw. | `200\|503 {"skladnik":"tozsamosc","wersja","kontrole":[{"nazwa","ok","ostrzezenie","szczegoly"}]}`; kontrole lekkie: baza, Valkey, klucz `current` i `next` obecne, skrzynka nadawcza < 5 min opóźnienia; ciężkie: najstarsze niepotwierdzone usunięcie (> 6 h ostrzeżenie, > 48 h błąd), odbiorca z `last_status=404`, ważność `client_secret` Apple, zgodność rejestru klientów z zasiewem, użycie wartości zastępczej planu; `smoke.ready` potoku (`architektura-platforma.md` część W rozdz. 2.6.4) |
 | GET, POST | `/api/identity/v1/internal/queues`, `/api/identity/v1/internal/queues/{kolejka}/items`, `…/{id}/retry`, `…/{id}/discard` | 9211 | `nexus-platform-service`, zakres `nexus.identity.internal`; bez tokenu → 401 | kolejki `deletion_receipts` (potwierdzenia usunięć) i `event_outbox` (kształt `architektura-platforma.md` część E rozdz. 6.4) |
 | GET | `/metrics` | 9211 | brak | metryki Prometheus (r12) |
@@ -718,7 +718,7 @@ Implementacje po stronie aplikacji należą do planów `nexus-cloud`, `nexus-mai
 | Dostawcy zewnętrzni | tylko HTTPS w produkcji; `state`, `nonce`, PKCE; łączenie z istniejącym kontem tylko przy potwierdzonym adresie u dostawcy; Apple i Microsoft włączane wyłącznie z kompletem konfiguracji (`oauth.test.ts:219`) |
 | Klienci usług | `private_key_jwt` z `jti` jednorazowym (`client_assertion_jti`), `exp` asercji ≤ 5 min; zakresy `nexus.<id>.internal` nigdy w tokenach użytkownika; token przedsionka odrzucany przez produkcję (inny wystawca i klucze); klient spoza `x-nexus-clients` trasy → `403 brak-uprawnien` |
 | Wymiana tokenu | wyłącznie dla klientów warstwy 3 z listy `x-nexus-clients` (A.4.9), konta Premium i zakresu ze zgodą; `aud` wyłącznie aplikacji Free; każda wymiana w `security_events` |
-| Izolacja | cudze zasoby → 404 (organizacje, urządzenia, sesje); API wewnętrzne, trasy operatora i operacyjne tylko na `127.0.0.1:9211`, odrzucenie nagłówków pośrednika |
+| Izolacja | cudze zasoby → 404 (organizacje, urządzenia, sesje); API wewnętrzne, trasy operatora i operacyjne tylko na `127.0.0.1:9211`, odrzucenie nagłówków proxy |
 | Przedsionek | osobne konto systemowe, baza `nexus_identity_test`, Valkey przedsionka z hasłem, osobny katalog kluczy i wystawca (audyt 06) |
 | Nagłówki | `Cache-Control: no-store` dla `/oauth/*` i `/api/identity/v1/*`, HSTS także na 401 (audyt 06 „nagłówki”); CSP ekranów `/zaloguj` ustawia Caddy dla plików `nexus-home` (`architektura-home.md`) |
 | Dzienniki | maskowanie `code`, `id_token_hint`, `client_assertion`, `subject_token`, `actor_token`, tokenów w adresach (stan dziś); dziennik bezpieczeństwa w `security_events`, retencja 400 dni (S4) |

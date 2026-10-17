@@ -12,7 +12,7 @@ PROXY_HEADERS = ("x-forwarded-for", "forwarded", "via")
 
 
 def reject_proxied_request(request: Request) -> None:
-    """Gotowość jest tylko dla pętli zwrotnej; ślad pośrednika oznacza żądanie z zewnątrz."""
+    """Gotowość jest tylko dla pętli zwrotnej; ślad proxy oznacza żądanie z zewnątrz."""
     if any(name in request.headers for name in PROXY_HEADERS):
         raise ProblemError(
             "brak-uprawnien",

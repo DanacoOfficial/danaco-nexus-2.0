@@ -96,7 +96,7 @@ Miejsce w ekosystemie: aplikacja Free (warstwa 2) na fundamencie (`nexus-identit
 | `nexus-infra/sync` (`wydanie.sh`, `renderuj.sh`, `szablony/`) | przechodzi po dostosowaniu do `nexus-platform` | `nexus-one/deploy` | — |
 | `nexus-infra/compose`, `helm`, `terraform`, `nginx` | **wygaszane** (od ADR-0042 tylko referencyjne) | — | krok `one.01` |
 | `nexus-cloud` | **wygaszany** (ADR-0042); wzorce tus, wersji i ClamAV ocenione przez `architektura-cloud.md` (1.2.2: ClamAV jako `files_antivirus`, reszta odrzucona) | — | krok `one.01` |
-| `nexus-copilot` | **wygaszany** (ADR-0042); pośrednik modeli nie przechodzi — Agent Nexus (`architektura-agent-nexus.md`) zastępuje go w całości; kryterium `agent-nexus.19` (`rg -l 'nexus_assistant_url\|v1/assistant'` w `nexus-one` = 0) spełniają `one.01` i `one.13` | — | krok `one.01` |
+| `nexus-copilot` | **wygaszany** (ADR-0042); proxy modeli nie przechodzi — Agent Nexus (`architektura-agent-nexus.md`) zastępuje go w całości; kryterium `agent-nexus.19` (`rg -l 'nexus_assistant_url\|v1/assistant'` w `nexus-one` = 0) spełniają `one.01` i `one.13` | — | krok `one.01` |
 | `nexus-design-system` (`packages/tokens`, `lit`, `react`, `styles`, `brand`, `apps/storybook`, `apps/gallery`) | **wkład do `nexus-design`** (`architektura-design.md`): tokeny W3C, komponenty Lit (jedyne użyteczne w WebUI Chromium), znak „satelita” (ADR-0046) | `nexus-design` | `design.17` usuwa `nexus-one/nexus-design-system` po migracji WebUI (`design.16`) |
 | `docs/` (ADR 0001–0052, research, runbook) | przechodzi; ADR zastąpione decyzjami Nexus 2.0 dostają status „zastąpiona” | `nexus-one/docs` | — |
 

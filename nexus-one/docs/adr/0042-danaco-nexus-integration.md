@@ -6,7 +6,7 @@
 
 ## Kontekst
 
-Nexus One powstał z własnymi usługami konta (`nexus-account`), chmury (`nexus-cloud`) i pośrednika modeli
+Nexus One powstał z własnymi usługami konta (`nexus-account`), chmury (`nexus-cloud`) i proxy modeli
 (`nexus-copilot`) pod osobną domeną. Właściciel wdraża już na danaco-nexus usługę **Danaco Nexus**: konta
 klientów z portalu, plany i płatności Stripe, chmurę osobistą Nextcloud (`cloud.danaco-nexus.pl`) i agenta AI.
 Klienci Nexusa mają dostawać także przeglądarkę, więc dwa systemy kont oznaczałyby dwa loginy, dwie płatności
@@ -21,7 +21,7 @@ i dwie chmury dla tej samej osoby.
   Wdraża je zespół Nexusa na podstawie implementacji referencyjnej i testów z `nexus-account`.
 - **Chmura**: Nextcloud Nexusa przez WebDAV; `nexus-cloud` wycofany.
 - **Asystent**: panel przeglądarki rozmawia z agentem Nexusa, rozliczanym kredytami planu; `nexus-copilot`
-  wycofany jako pośrednik modeli. Tryb lokalny z Ollamą (ADR-0030) zostaje.
+  wycofany jako proxy modeli. Tryb lokalny z Ollamą (ADR-0030) zostaje.
 - **Konto bez usługi Nexus**: asystent i chmura pozostają widoczne; każda próba użycia pokazuje baner o braku
   aktywnej usługi Nexus z propozycją zakupu (odpowiedź 402 z `zakup_url`).
 - **Zostaje w Nexus One**: serwer Chromium Sync (ufa tokenom Nexusa przez JWKS) i serwer aktualizacji.
@@ -35,7 +35,7 @@ Kontrakt z Nexusem 2.0: `repozytorium/dokumentacja/architektura-one.md` (dokumen
 
 - B6 i B9 przechodzą do Nexusa (Nexus ma już Stripe); B5 znika (agent Nexusa nie używa kluczy API); B8
   sprowadza się do dwóch tras Caddy i bazy w klastrze PostgreSQL Nexusa.
-- Rejestracja, logowanie i płatności w `nexus-account`, cały `nexus-cloud` i pośrednik `nexus-copilot` przestają
+- Rejestracja, logowanie i płatności w `nexus-account`, cały `nexus-cloud` i proxy `nexus-copilot` przestają
   być kodem produkcyjnym; testy tych części przestają być częścią kontroli jakości wydania.
 - Łatki przeglądarki 0002/0003 (logowanie), 0005 (asystent), 0011 i CL-3 (chmura) wymagają przełączenia na API
   Nexusa; E2E przechodzą na przedsionek tożsamości Nexusa.

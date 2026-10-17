@@ -32,7 +32,7 @@ afterEach(() => {
   vi.resetModules();
 });
 
-it("main montuje aplikację w #root i łączy z pośrednikiem WebSocket", async () => {
+it("main montuje aplikację w #root i łączy z brokerem WebSocket", async () => {
   await act(async () => {
     await import("../src/main.tsx");
   });

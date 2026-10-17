@@ -1,4 +1,4 @@
-"""Szkielet HTTP: kontrole stanu bez tokenu, ochrona przed nagłówkami pośrednika, metryki, błędy."""
+"""Szkielet HTTP: kontrole stanu bez tokenu, ochrona przed nagłówkami proxy, metryki, błędy."""
 
 import dataclasses
 

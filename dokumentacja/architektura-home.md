@@ -221,8 +221,8 @@ panel-konta/
 │       │   ├── dashboard/          routes.py, assembler.py (rejestr + uprawnienia + wdrożenie + komunikaty)
 │       │   ├── onboarding/         routes.py, steps.py
 │       │   ├── premium_points/     routes.py (POST /premium-extension-events), manifest.py (extensions/premium.json)
-│       │   ├── security/           routes.py (pośrednik do nexus-identity)
-│       │   ├── devices/            routes.py (pośrednik do nexus-identity)
+│       │   ├── security/           routes.py (proxy do nexus-identity)
+│       │   ├── devices/            routes.py (proxy do nexus-identity)
 │       │   ├── plan/               routes.py (trasy /api/home/v1/plan/*), service.py (nexus-billing-client)
 │       │   ├── account/            export.py (zlecenie i stan przez nexus-identity), export_part.py (część home),
 │       │   │                       deletion.py (przepływ interfejsu), deletion_consumer.py (odbiorca identity.account.deleted)
@@ -265,7 +265,7 @@ Rozdzielenie E2E: `apps/home-web/e2e/` i `apps/home-login/e2e/` to testy Nexus H
 | `home_api.apps` + `dashboard` | stan aplikacji dla konta (`available`, `locked`, `maintenance`, `hidden`), układ kafelków, przerwa techniczna, złożenie panelu startowego | `app_tile_layout`, `app_maintenance`; rejestr — dane `architektura-nexus.md` |
 | `home_api.onboarding` | stan wdrożenia konta, komunikaty konta | `onboarding_state`, `onboarding_step`, `account_notice` |
 | `home_api.premium_points` | przyjęcie zdarzeń wyświetlenia i kliknięcia punktu Premium w panelu (lejek r14) — bez wywołań warstwy 3 | `event_outbox` |
-| `home_api.security`, `devices` | pośrednik do API `nexus-identity` (bez własnych danych) | `nexus-identity` |
+| `home_api.security`, `devices` | proxy do API `nexus-identity` (bez własnych danych) | `nexus-identity` |
 | `home_api.plan` | trasy ekranu planu i płatności na API `nexus-billing` (bez własnych danych planu) | `nexus-billing` |
 | `home_api.account` | przepływy interfejsu eksportu i usunięcia; budowa części `home` eksportu; odbiorca usunięcia konta | `export_part`; procedury — `nexus-identity` |
 | `home_api.share` | przyjęcie plików z celu udostępniania PWA, przechowanie do 1 h | `share_item` |
@@ -347,7 +347,7 @@ Wpisy `apps` w kontekście odwołują się po `id` do statycznego `registry/apps
 | POST | `/api/home/v1/notices/{id}/dismiss` | zamknięcie komunikatu konta | 204; 404 |
 | POST | `/api/home/v1/premium-extension-events` | zapis wyświetlenia albo kliknięcia punktu Premium w panelu (kontrakt rozstrzygnięcia 16): `{ "extension_id", "kind": "viewed"\|"activated", "surface", "session_id" }` (zał. A.8), `extension_id` z deklaracji `extensions/premium.json` repozytorium `nexus-home` (np. działania punktu `home.dashboard.agent`); publikacja `home.premium_extension.viewed` / `.activated`; limit 1 zdarzenie `viewed` na działanie i dzień | 202; 422 `walidacja` dla `extension_id` spoza deklaracji |
 
-**Bezpieczeństwo i urządzenia (pośrednik do `nexus-identity` `/api/identity/v1/me/*`, `architektura-tozsamosc.md` rozdz. A.4.3)**
+**Bezpieczeństwo i urządzenia (proxy do `nexus-identity` `/api/identity/v1/me/*`, `architektura-tozsamosc.md` rozdz. A.4.3)**
 
 | Metoda | Trasa Home | Trasa `nexus-identity` | Odpowiedź |
 |---|---|---|---|
@@ -651,7 +651,7 @@ Punkt rozszerzenia `home.dashboard.agent` jest deklarowany w **`extensions/premi
 
 #### 2.7.4 Free bez AI
 
-1. `home-api` nie ma klienta HTTP do `nexus-agent`, `nexus-ai`, `nexus-memory` ani żadnej usługi warstwy 3 i pośrednika modeli; zależności Pythona i npm nie zawierają SDK modeli. Kontrola jakości repozytorium uruchamia profil `free` z listą `nexus-platform/contracts/free-bez-ai.json` oraz wyszukanie adresów usług warstwy 3 w `services/`, `apps/home-web/src` i `apps/home-login/src`.
+1. `home-api` nie ma klienta HTTP do `nexus-agent`, `nexus-ai`, `nexus-memory` ani żadnej usługi warstwy 3 i proxy modeli; zależności Pythona i npm nie zawierają SDK modeli. Kontrola jakości repozytorium uruchamia profil `free` z listą `nexus-platform/contracts/free-bez-ai.json` oraz wyszukanie adresów usług warstwy 3 w `services/`, `apps/home-web/src` i `apps/home-login/src`.
 2. Punkt `home.dashboard.agent` w `features/dashboard/PremiumSection.tsx` jest komponentem slotu `@nexus/design-shell`; renderuje się i pobiera rejestr działań wyłącznie, gdy kontekst ma `plan=premium`, `active=true` i `"agent" ∈ services`. W Free w DOM nie powstaje węzeł slotu, a żaden kod warstwy 3 nie jest pobierany (test E2E sprawdza rejestr żądań).
 3. Opisy usług Premium w panelu Free pochodzą z rejestru (`summary`, tekst statyczny), nie z modelu. Zdarzenia `home.premium_extension.*` zapisuje Home we własnej bazie — bez wywołań warstwy 3.
 4. `GET /api/home/v1/shell/context`, `GET /apps` i `GET /dashboard` dla konta Free nie wykonują żadnego wywołania poza `nexus-identity`, `nexus-billing` i bazą Home — sprawdzane testem kontraktowym z atrapami klientów HTTP, które rejestrują każde wywołanie.
@@ -740,7 +740,7 @@ Trasy Caddy (jedno źródło: wpis `home` w `nexus-platform/uslugi/skladniki.jso
 | Uwierzytelnienie klienta | `private_key_jwt` dla `nexus-home-web` i `nexus-home-service`; brak sekretów współdzielonych |
 | CSRF | `SameSite=Lax` + wymagany nagłówek **`X-Nexus-Request: 1`** + zgodny nagłówek **`Origin`** (lista pochodzeń z rejestru etapu) dla metod zmieniających stan; `POST /share-target` (bez nagłówka — wysyła system) przyjmowany tylko z `Sec-Fetch-Site` ∈ {`same-origin`, `none`} |
 | Nagłówki | CSP bez `unsafe-inline` dla skryptów (wzorzec `packages/bff/src/csp.ts`, `theme-boot.js` jako plik), `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (audyt 06: nagłówki bezpieczeństwa — `architektura-platforma.md` część E dla Caddy, `import nexus-naglowki`) |
-| Trasy wewnętrzne | `/api/home/v1/internal/*` wyłącznie na porcie 9201, token z zakresem `nexus.home.internal`, `aud=nexus-home` i klient z listy `x-nexus-clients`; Caddy zwraca 404; `/health/*` (port 9200) i `/metrics` (port 9201) bez tokenu, tylko `127.0.0.1`, odrzucenie żądań z nagłówkami pośrednika |
+| Trasy wewnętrzne | `/api/home/v1/internal/*` wyłącznie na porcie 9201, token z zakresem `nexus.home.internal`, `aud=nexus-home` i klient z listy `x-nexus-clients`; Caddy zwraca 404; `/health/*` (port 9200) i `/metrics` (port 9201) bez tokenu, tylko `127.0.0.1`, odrzucenie żądań z nagłówkami proxy |
 | Izolacja kont | każde zapytanie filtrowane po `sub` z sesji; cudze `export_id`, `device_id`, `share_id`, `notice_id` → 404 `nie-znaleziono` |
 | Operacje wrażliwe | świeże uwierzytelnienie ≤ 600 s dla hasła, adresu, MFA, passkeys, kont zewnętrznych, kluczy urządzeń, usunięcia konta i eksportu; 401 `wymagane-logowanie` z `max_age` i `login_url` |
 | `return_to` | tylko ścieżki względne Nexus Home lub adresy z `registry/apps.json` bieżącego etapu (ochrona przed otwartym przekierowaniem); walidacja w BFF |

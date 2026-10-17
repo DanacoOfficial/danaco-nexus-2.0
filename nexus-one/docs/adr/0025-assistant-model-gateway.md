@@ -1,4 +1,4 @@
-# ADR-0025: Asystent — pośrednik modeli, klucze użytkownika, model zapasowy i limity w PostgreSQL
+# ADR-0025: Asystent — proxy modeli, klucze użytkownika, model zapasowy i limity w PostgreSQL
 
 - Status: przyjęta
 - Data: 2026-09-30

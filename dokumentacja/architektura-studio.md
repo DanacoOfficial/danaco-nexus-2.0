@@ -44,7 +44,7 @@ Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnik
 | Koperta zdarzeń | rozdz. 4.4, D-21 |
 | Zdarzenia zadań | rozdz. 4.4 |
 | Proces roboczy | brak osobnego procesu: rendery wykonuje `nexus-agent` jako zadania w tle, uzgadnianie i retencja działają w procesie API (rozdz. 4.3) |
-| Przeglądarka i BFF | klient poufny `nexus-studio-web`, pośrednik do `nexus-agent` (rozdz. 4.1) |
+| Przeglądarka i BFF | klient poufny `nexus-studio-web`, proxy do `nexus-agent` (rozdz. 4.1) |
 | Procesy i porty | rozdz. 0.1, 10 |
 
 ## 1. Cel i miejsce w ekosystemie
@@ -55,11 +55,11 @@ Nexus Studio to usługa Premium do pracy graficznej: projekty graficzne, generow
 - pakiet `nexus-imaging` (biblioteka deterministyczna, bez modeli) — używany w procesie przez Studio i Nexus AI (oba Premium); Nexus Photos (Free) w wersji 1 go nie używa (miniatury ma własne na libvips, `architektura-cloud.md` rozdz. 3), a ewentualne przejęcie przez Photos opisuje D-17;
 - API operacji `/api/studio/v1/ops/...` — operacje z modelami (tło, powiększanie, generowanie, edycja opisem) dla Nexus AI; Nexus Photos dociera do Studio wyłącznie przez punkt rozszerzenia `photos.photo.actions` (przebieg Agenta Nexus z narzędziem `studio_render`), bez wywołań z kodu `nexus-photos`.
 
-Studio nie ma własnego pośrednika modeli, kolejki ani piaskownicy (`nexus-agent` też nie ma kolejki — prace startują od razu): modele językowe tylko przez przebieg Agenta Nexus, programy serwera tylko przez zadania `kind=program` w `nexus-agent` (`architektura-nexus.md` rozdz. 12; `architektura-agent-nexus.md` rozdz. 8.1). Wieloetapowość operacji (np. wycięcie → kompozycja → kompresja) prowadzi Studio własną specyfikacją `JobSpec` (rozdz. 4.3) — `nexus-agent` nie musi znać szablonów Studio.
+Studio nie ma własnego proxy modeli, kolejki ani piaskownicy (`nexus-agent` też nie ma kolejki — prace startują od razu): modele językowe tylko przez przebieg Agenta Nexus, programy serwera tylko przez zadania `kind=program` w `nexus-agent` (`architektura-nexus.md` rozdz. 12; `architektura-agent-nexus.md` rozdz. 8.1). Wieloetapowość operacji (np. wycięcie → kompozycja → kompresja) prowadzi Studio własną specyfikacją `JobSpec` (rozdz. 4.3) — `nexus-agent` nie musi znać szablonów Studio.
 
 ### 1.1 Rola w ekosystemie
 
-Nexus Studio to usługa Premium do pracy graficznej: projekty, generowanie obrazów, logo i identyfikacja wizualna, ikony, edycja obrazów (tło, powiększanie, kadrowanie, gumka, edycja opisem), eksport ekranowy i drukowy, biblioteka zasobów użytkownika w `Nexus/Studio/`. Studio jest jedynym właścicielem przetwarzania obrazów w ekosystemie: deterministyczna biblioteka `nexus-imaging` (używana w procesie przez Studio i Nexus AI) oraz API operacji z modelami (`/api/studio/v1/ops/*`). Studio nie ma własnego pośrednika modeli, kolejki ani piaskownicy (`nexus-agent` też nie ma kolejki — prace startują od razu): model językowy tylko przez przebieg Agenta Nexus (tryby `studio_logo`, `studio_image`), programy serwera tylko przez zadania `kind=program` z wieloetapową specyfikacją `JobSpec` prowadzoną przez Studio.
+Nexus Studio to usługa Premium do pracy graficznej: projekty, generowanie obrazów, logo i identyfikacja wizualna, ikony, edycja obrazów (tło, powiększanie, kadrowanie, gumka, edycja opisem), eksport ekranowy i drukowy, biblioteka zasobów użytkownika w `Nexus/Studio/`. Studio jest jedynym właścicielem przetwarzania obrazów w ekosystemie: deterministyczna biblioteka `nexus-imaging` (używana w procesie przez Studio i Nexus AI) oraz API operacji z modelami (`/api/studio/v1/ops/*`). Studio nie ma własnego proxy modeli, kolejki ani piaskownicy (`nexus-agent` też nie ma kolejki — prace startują od razu): model językowy tylko przez przebieg Agenta Nexus (tryby `studio_logo`, `studio_image`), programy serwera tylko przez zadania `kind=program` z wieloetapową specyfikacją `JobSpec` prowadzoną przez Studio.
 
 ### 1.2 Zakres funkcji: Free i Premium
 
@@ -172,7 +172,7 @@ nexus-studio/
 ├── apps/api/
 │   └── nexus_studio/
 │       ├── app.py                   # FastAPI, router /api/studio/v1 i /api/studio/v1/internal
-│       ├── bff/                     # logowanie nexus-studio-web, sesja w Valkey, ciasteczko __Host-nexus_studio_session, shell/*, pośrednik /agent/*
+│       ├── bff/                     # logowanie nexus-studio-web, sesja w Valkey, ciasteczko __Host-nexus_studio_session, shell/*, proxy /agent/*
 │       ├── auth.py                  # weryfikacja tokenu OIDC (JWKS nexus-identity), zakresy, 402
 │       ├── db/                      # SQLAlchemy, migracje Alembic schematu studio
 │       ├── projects/                # projekty, wersje projektu, plik projektu w Cloud
@@ -211,7 +211,7 @@ nexus-studio/
 | `nexus.studio.internal` (klient `nexus-ai-service` na liście `x-nexus-clients` tras `/ops`) | konto usługi `nexus-ai` (token usługi + token użytkownika delegowany, RFC 8693) | wywołanie API operacji; nadal wymaga `nexus_plan=premium`, `nexus_active=true` w tokenie użytkownika; `nexus-photos` tego zakresu nie dostaje (rozdz. 2, zasada 1) |
 | `nexus.studio.internal` | konta usług `nexus-workspace` (sprawdzenie dostępu), `nexus-video` i `nexus-audio` (katalog biblioteki), każdy klient na liście `x-nexus-clients` trasy; `client_credentials`, `aud=nexus-studio` | wyłącznie trasy `/api/studio/v1/internal/*` (rozdz. 4.5); bez dostępu do `/api/studio/v1` |
 
-Przeglądarka uwierzytelnia się sesją BFF: klient poufny `nexus-studio-web`, ciasteczko `__Host-nexus_studio_session`, `X-Nexus-Request` i kontrola `Origin` (`architektura-nexus.md` rozdz. 5.2 i 14.1); tokeny wyłącznie po stronie serwera; klienci natywni wołają te same trasy tokenem OIDC z PKCE. Panel rozmowy edytora (`@nexus/agent-embed`) idzie przez pośrednika BFF `/api/studio/v1/agent/*` do `/api/agent/v1/*` (token z wymiany RFC 8693, SSE bez buforowania; zasada `architektura-ai.md` D-ai-1). Trasy powłoki w BFF (zał. A.9): `GET /api/studio/v1/shell/context`, `PATCH …/shell/preferences`, `GET …/shell/suggest`, `GET …/shell/avatar`, `GET …/auth/login`, `GET …/auth/callback`, `POST …/auth/logout`; klient `nexus-studio-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność `home.15`, `design.10`. Błędy według katalogu `architektura-nexus.md` zał. A.2.
+Przeglądarka uwierzytelnia się sesją BFF: klient poufny `nexus-studio-web`, ciasteczko `__Host-nexus_studio_session`, `X-Nexus-Request` i kontrola `Origin` (`architektura-nexus.md` rozdz. 5.2 i 14.1); tokeny wyłącznie po stronie serwera; klienci natywni wołają te same trasy tokenem OIDC z PKCE. Panel rozmowy edytora (`@nexus/agent-embed`) idzie przez proxy BFF `/api/studio/v1/agent/*` do `/api/agent/v1/*` (token z wymiany RFC 8693, SSE bez buforowania; zasada `architektura-ai.md` D-ai-1). Trasy powłoki w BFF (zał. A.9): `GET /api/studio/v1/shell/context`, `PATCH …/shell/preferences`, `GET …/shell/suggest`, `GET …/shell/avatar`, `GET …/auth/login`, `GET …/auth/callback`, `POST …/auth/logout`; klient `nexus-studio-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność `home.15`, `design.10`. Błędy według katalogu `architektura-nexus.md` zał. A.2.
 
 Brak Premium → 402 `wymagany-premium` z polami `service`. Brak kredytów → 402 `brak-kredytow` z polami `service` (jak `architektura-agent-nexus.md` D8). Zasób innego konta → `404`. Wygasły Premium (`nexus_active=false`) → tryb tylko do odczytu: `GET` działa, pobieranie z Cloud działa, `POST /renders` zwraca 402.
 

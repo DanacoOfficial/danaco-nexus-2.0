@@ -157,7 +157,7 @@ nexus-password/
 │   │   ├── src/recovery/        kod odzyskiwania, zmiana frazy, wykrycie zmiany klucza
 │   │   └── src/premium/         kotwice `ExtensionSlot` z `@nexus/design-shell` (`design.10`) dla punktów z deklaracji
 │   ├── api/                     `nexus-password-api`: NestJS + Fastify + Drizzle (PostgreSQL); szkielet S1–S15 `solutions/04-r04.md`
-│   │   ├── src/bff/             `@nexus/bff`: logowanie OIDC, sesja `__Host-`, CSRF, pośrednik `/api/password/v1/sync/*` → `/api/one/v1/sync/*`, kontekst powłoki
+│   │   ├── src/bff/             `@nexus/bff`: logowanie OIDC, sesja `__Host-`, CSRF, proxy `/api/password/v1/sync/*` → `/api/one/v1/sync/*`, kontekst powłoki
 │   │   ├── src/account-lifecycle/  konsument `identity.account.deleted` (grupa `password.events`), `delete_user_data`, `export_user_data`
 │   │   ├── src/events/          konsument grupy `password.events`: `identity.account.deleted` (wyzwalacz usunięcia), `identity.credentials.changed`, `identity.account.export_requested`, `one.sync.reset`, `one.sync.keys_changed` (KS7)
 │   │   └── src/agent-shares/    udziały dla Agenta Nexus (domeny wskazane przez użytkownika, rozdz. 9)
@@ -226,7 +226,7 @@ Zasada: API nie przyjmuje i nie zwraca żadnej jawnej treści sejfu (hasło, naz
 | GET | `/api/password/v1/shell/context` | kontekst powłoki z `GET /api/home/v1/internal/accounts/{sub}/shell-context` (zał. A.9) | sesja |
 | PATCH | `/api/password/v1/shell/preferences` | zmiana preferencji powłoki przekazywana do Nexus Home (zał. A.9) | sesja |
 | GET | `/api/password/v1/shell/suggest`, `/api/password/v1/shell/avatar` | podpowiedzi pola wyszukiwania powłoki (przez `GET /api/search/v1/internal/accounts/{sub}/suggest`, `nexus.search.internal`) i awatar konta (`solutions/08-r08.md` rozdz. 5) | sesja |
-| GET, PUT, POST | `/api/password/v1/sync/keys`, `/sync/credentials`, `/sync/credentials:commit`, `/sync/status` | pośrednik do `/api/one/v1/sync/*` (rozdz. 5.1) | token `nexus-one` z sesji |
+| GET, PUT, POST | `/api/password/v1/sync/keys`, `/sync/credentials`, `/sync/credentials:commit`, `/sync/status` | proxy do `/api/one/v1/sync/*` (rozdz. 5.1) | token `nexus-one` z sesji |
 | GET | `/api/password/v1/settings` | ustawienia: sprawdzanie wycieków włączone, domyślne parametry generatora, czas blokady | `nexus.password.read` |
 | PUT | `/api/password/v1/settings` | zapis ustawień (`If-Match`, S5) | `nexus.password.write` |
 | GET | `/api/password/v1/recovery-envelopes` | metadane kopert (id, `key_name_hash`, `state`, `created_at`, `revoked_at`) | `nexus.password.read` |

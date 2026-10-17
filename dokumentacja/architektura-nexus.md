@@ -172,7 +172,7 @@ Oferta widziana przez użytkownika (pakiety, nazwy w nawigacji, adresy, ceny, pr
 | Warstwa | Składniki (repozytorium) | Co daje | Czego nie robi |
 |---|---|---|---|
 | 1. Nexus Home i tożsamość | `nexus-home`, `nexus-identity` | konto, logowanie OIDC, profil, ustawienia, urządzenia, panel startowy, kontekst powłoki, budowa główna ekosystemu | nie wywołuje modeli; nie przechowuje danych aplikacji |
-| 2. Aplikacje Free (10) | `nexus-mail`, `nexus-one`, `nexus-cloud`, `nexus-photos`, `nexus-calendar`, `nexus-contacts`, `nexus-password`, `nexus-wallet`, `nexus-chat`, `nexus-search` | komunikacja, przeglądarka, pliki i zdjęcia (od planu Personal Standard), organizacja z notatkami, hasła, finanse, czat, wyszukiwanie | żadnego wywołania agenta, modeli ani pośredników modeli; punkty rozszerzeń Premium tylko zadeklarowane |
+| 2. Aplikacje Free (10) | `nexus-mail`, `nexus-one`, `nexus-cloud`, `nexus-photos`, `nexus-calendar`, `nexus-contacts`, `nexus-password`, `nexus-wallet`, `nexus-chat`, `nexus-search` | komunikacja, przeglądarka, pliki i zdjęcia (od planu Personal Standard), organizacja z notatkami, hasła, finanse, czat, wyszukiwanie | żadnego wywołania agenta, modeli ani proxy modeli; punkty rozszerzeń Premium tylko zadeklarowane |
 | 3. Nexus Premium (9) | `nexus-agent`, `nexus-ai`, `nexus-memory`, `nexus-workspace`, `nexus-builder`, `nexus-studio`, `nexus-video`, `nexus-audio`, `nexus-agents` | jeden Agent Nexus z jedną pamięcią i historią; usługi twórcze i agenci specjalistyczni | nie zastępuje aplikacji Free; nie ma własnych kont ani płatności |
 | 4. Platforma i elementy wspólne | `nexus-platform` (z `migrations/`), `nexus-billing`, `nexus-design`, `nexus-website` | środowiska, izolacja, potok wydań, panel operatora, obserwowalność; plan, uprawnienia, Stripe, kredyty; tokeny i powłoka; witryna publiczna | nie zawiera logiki aplikacji |
 
@@ -273,7 +273,7 @@ Nexus Home (`architektura-home.md`) jest aplikacją konta całego ekosystemu:
 | Odpowiedzialność | Realizacja |
 |---|---|
 | Wejście do ekosystemu | ekran `/zaloguj*` (`nexus-home/kod/panel-konta/apps/home-login`) podawany na hoście wystawcy `danaco-nexus.pl`, wywołuje API interakcji `/api/identity/v1/*`; rejestracja `prompt=create` → `/zaloguj/rejestracja?interakcja=<id>`; z witryny `GET {home}/api/home/v1/auth/login?screen=register&plan=&tier=&app=&source=&return_to=` |
-| Konto | profil (firma, awatar; nazwa w `nexus-identity`), bezpieczeństwo (hasło, TOTP, passkeys, konta zewnętrzne — pośrednik do `nexus-identity`), urządzenia i sesje, eksport, usunięcie konta |
+| Konto | profil (firma, awatar; nazwa w `nexus-identity`), bezpieczeństwo (hasło, TOTP, passkeys, konta zewnętrzne — proxy do `nexus-identity`), urządzenia i sesje, eksport, usunięcie konta |
 | Ustawienia wspólne | `shared_preferences` (język, motyw `system`/`light`/`dark`, strefa czasowa, aplikacja startowa, format daty, początek tygodnia, powiadomienia); zdarzenie `home.preferences.changed`; jedyne źródło `locale` i `zoneinfo` w tokenach |
 | Ustawienia aplikacji | `app_settings` per (`sub`, `app_id`) ze schematami `contracts/ustawienia-aplikacji/<id>.json` rejestrowanymi przez potok (`PUT /api/home/v1/internal/apps/{app_id}/settings-schema`); także ustawienia usług Premium (np. `app_settings[ai].voice`) |
 | Panel startowy | kafle z `registry/apps.json`; stan kafla `available` / `locked` (Premium bez uprawnienia) / `maintenance` / `hidden`; karta `home.dashboard.agent` (punkt `dashboard_card`) tylko w Premium |
@@ -307,7 +307,7 @@ Model danych (`nexus_home`): `account_profile`, `shared_preferences`, `app_setti
 
 ## 4. Reguła „Free bez AI”
 
-Żaden składnik warstw 1, 2 i 4 nie wywołuje modelu, pośrednika modeli, Agenta Nexus ani usługi Premium. Aplikacja Free może wyłącznie **zadeklarować** punkt rozszerzenia (`extensions/premium.json`); wypełnia go usługa Premium (`extensions.json`), a uruchamia przeglądarka konta `premium` bezpośrednio wobec API warstwy 3. Warstwa 3 czyta dane aplikacji Free wyłącznie tokenem z wymiany (RFC 8693), który `nexus-identity` wydaje tylko kontu `premium` i tylko po decyzji zgody w Nexus Memory.
+Żaden składnik warstw 1, 2 i 4 nie wywołuje modelu, proxy modeli, Agenta Nexus ani usługi Premium. Aplikacja Free może wyłącznie **zadeklarować** punkt rozszerzenia (`extensions/premium.json`); wypełnia go usługa Premium (`extensions.json`), a uruchamia przeglądarka konta `premium` bezpośrednio wobec API warstwy 3. Warstwa 3 czyta dane aplikacji Free wyłącznie tokenem z wymiany (RFC 8693), który `nexus-identity` wydaje tylko kontu `premium` i tylko po decyzji zgody w Nexus Memory.
 
 | Poziom | Mechanizm | Właściciel | Kryterium maszynowe |
 |---|---|---|---|
@@ -754,12 +754,12 @@ Szczegóły: `architektura-agent-nexus.md`, `architektura-memory.md` (z r05) i p
 
 | Element | Ustalenie |
 |---|---|
-| Jeden silnik | Agent Nexus (`nexus-agent`) jest jedynym miejscem wywołania modelu: biblioteka Claude Agent SDK w procesie usługi, rozliczana kluczem API (sekret usługi), z limitami wydatków (globalnym, na aplikację, na użytkownika) i rozliczeniem zużycia na użytkownika i aplikację w `nexus-billing` (rozstrzygnięcie 27); przebiegi i zadania startują od razu, bez kolejki (decyzja właściciela 04.10.2026, `architektura-agent-nexus.md` rozdz. 8.3); `ToolContext.complete` dla krótkich wywołań z narzędzi; pośredniki `nexus-mail-copilot` i `nexus-copilot` wygaszane |
+| Jeden silnik | Agent Nexus (`nexus-agent`) jest jedynym miejscem wywołania modelu: biblioteka Claude Agent SDK w procesie usługi, rozliczana kluczem API (sekret usługi), z limitami wydatków (globalnym, na aplikację, na użytkownika) i rozliczeniem zużycia na użytkownika i aplikację w `nexus-billing` (rozstrzygnięcie 27); przebiegi i zadania startują od razu, bez kolejki (decyzja właściciela 04.10.2026, `architektura-agent-nexus.md` rozdz. 8.3); `ToolContext.complete` dla krótkich wywołań z narzędzi; proxy `nexus-mail-copilot` i `nexus-copilot` wygaszane |
 | API | przebiegi (`conversation_id`, `source_app`, `mode`, `input`, `context_refs[]` w postaci `{app, type, id}`, `incognito`, `agent_definition_id`, `credit_limit_per_run`, `parent_run_id`), SSE z `Last-Event-ID`, prośby `…/interactions/{id}`, działania punktów rozszerzeń `…/actions` |
 | Kolejka | `kind` ∈ {`agent_run`, `program`, `tool`, `vm_session`}; prace usług jako `program` z `job_type` (`builder.site.build`, `studio.*`, `media.*`, `audio.*`, `ai.*`); `JobSpec` 1–20 kroków; listy dozwolone programów `allowlist/<usługa>.yaml` |
 | Tryby | `chat`, `research`, `code`, `site`, `documents`, `translate`, `studio_logo`, `studio_image`; głos jako pole `voice` |
 | Rejestr narzędzi | 83 narzędzia (rdzeń i łączniki 26, `ai` 14, `builder` 18, `memory` 5, `agents` 6, `audio` 5, `video` 4, `studio` 4, `workspace` 1) jako pakiety usług z punktami wejścia `nexus_agent.tools`, `nexus_agent.modes`, `nexus_agent.routers` |
-| Piaskownica | bwrap z pośrednikiem sieci i seccomp, konto `nexus-sandbox`, jednostki przejściowe `nexus-agent-run-<run_id>` i `nexus-agent-task-<task_id>` w `nexus-agent-runs.slice`; biblioteka `nexus_agent_sandbox` dla Workspace (git, terminal); wymagania P1–P23 (r13); programy serwera `/danaco-nexus/danaco-programs` tylko przez kolejkę |
+| Piaskownica | bwrap z proxy sieci i seccomp, konto `nexus-sandbox`, jednostki przejściowe `nexus-agent-run-<run_id>` i `nexus-agent-task-<task_id>` w `nexus-agent-runs.slice`; biblioteka `nexus_agent_sandbox` dla Workspace (git, terminal); wymagania P1–P23 (r13); programy serwera `/danaco-nexus/danaco-programs` tylko przez kolejkę |
 | Pamięć i zgody | Nexus Memory: jedyny klient Qdrant, kolekcja na konto i przestrzeń Workspace, zgody i dziennik dostępu (12 miesięcy), migawki sesji Agent SDK `tar.zst`, incognito bez migawek |
 | Licencje i oznaczanie | rejestr `modele.yaml` (`commercial_ok`), kontrola jakości odrzuca szablon z wagami niekomercyjnymi; oznaczanie IPTC `trainedAlgorithmicMedia` (AI Act art. 50), C2PA po decyzji |
 | Usługi | Nexus AI (interfejs rozmowy, głos, OCR, tłumaczenie, tryb badawczy; właściciel kontraktu klientów natywnych), Workspace (przestrzenie `personal`/`project`/`team`, moduł Kod), Builder (strony, sklepy, CRM, PMS, hosting), Studio (grafika, `nexus-imaging`), Video (oś czasu, rendery, `nexus-media-core`), Audio (synteza, transkrypcja, muzyka, jedyne źródło zużycia głosu), Agents (agenci, automatyzacje, zadania w przeglądarce) |
@@ -780,12 +780,12 @@ Rekomendacja r09 (`architektura-ai.md` rozdz. r09): jeden kod interfejsu web (Re
 | Granica | Zasada | Sprawdzenie |
 |---|---|---|
 | Internet → ekosystem | jedno wejście (Caddy, Stalwart), usługi tylko na `127.0.0.1`, nagłówki CSP/HSTS z szablonu, `404` na trasy wewnętrzne i `/health/*` | test renderu Caddy; `doctor` „port bez właściciela” |
-| Przeglądarka → aplikacja | BFF z ciasteczkiem `__Host-`, tokeny tylko po stronie serwera, CSRF `X-Nexus-Request` + `Origin`, osobne pochodzenia aplikacji (wariant poddomen); moduły usług Premium wołają `nexus-agent` przez pośrednika BFF swojego pochodzenia (`/api/<id>/v1/agent/*`), a punkty rozszerzeń w aplikacjach Free — BFF Agenta z CORS z poświadczeniami dla pochodzeń z `registry/apps.json` (zał. A.8) | test kontraktowy; E2E „żadne żądanie przeglądarki nie ma nagłówka `Authorization`” |
+| Przeglądarka → aplikacja | BFF z ciasteczkiem `__Host-`, tokeny tylko po stronie serwera, CSRF `X-Nexus-Request` + `Origin`, osobne pochodzenia aplikacji (wariant poddomen); moduły usług Premium wołają `nexus-agent` przez proxy BFF swojego pochodzenia (`/api/<id>/v1/agent/*`), a punkty rozszerzeń w aplikacjach Free — BFF Agenta z CORS z poświadczeniami dla pochodzeń z `registry/apps.json` (zał. A.8) | test kontraktowy; E2E „żadne żądanie przeglądarki nie ma nagłówka `Authorization`” |
 | Konto → konto | `404` dla cudzych zasobów, `sub`/`owner_id` obowiązkowy w warstwie danych | test izolacji E2E przekrojowych w `repozytorium/testy-e2e` |
 | Usługa → usługa | `client_credentials` z `private_key_jwt`, `x-nexus-clients` na trasie, bez sekretów współdzielonych (zastępuje HMAC i `X-Nexus-Sekret`) | biblioteka `nexus-api-contracts`, test trasy bez listy klientów |
 | Free → Premium | rozdz. 4 | E2E „konto Free → 0 żądań do warstwy 3” |
 | Premium → dane Free | wymiana tokenu po zgodzie, dziennik dostępu z `act.sub`, treść jako dane (ochrona przed wstrzyknięciem poleceń), działania nieodwracalne tylko po zatwierdzeniu | korpus ≥ 50 prób wstrzyknięcia w CI |
-| Agent → serwer | piaskownica bwrap, konto `nexus-sandbox`, limity cgroup, pośrednik sieci (SSRF), most MCP z limitem połączeń | P1–P23 |
+| Agent → serwer | piaskownica bwrap, konto `nexus-sandbox`, limity cgroup, proxy sieci (SSRF), most MCP z limitem połączeń | P1–P23 |
 | Środowiska | konto, baza, Valkey i Qdrant osobne dla `produkcja`, `test`, `przedsionek`; token przedsionka odrzucany przez produkcję; runnery bez dostępu do środowisk (`nftables` blokuje 9200–9499 i 13000–13999) | kontrole `doctor` „środowisko bez dostępu do produkcji” |
 | Operator | panel tylko tunelem SSH/siecią prywatną, MFA, RBAC, `operator_audit`, `X-Nexus-Operator` w `security_events` | kontrola `panel tylko lokalnie` |
 
@@ -1119,7 +1119,7 @@ Każde repozytorium uruchamia w kontroli jakości zestaw testów z `nexus-platfo
 
 | Trasa | Port | Uwierzytelnienie | Odpowiedź | Kto woła |
 |---|---|---|---|---|
-| `GET /health/live` | HTTP usługi (`+0`, `+5`, `+7`), `127.0.0.1` | brak; Caddy odpowiada `404` na `/health/*` z zewnątrz; żądanie z nagłówkiem pośrednika (`X-Forwarded-For`, `Forwarded`, `Via`) → `403` | `200 {"status": "ok"}` | systemd (`ExecStartPost`), `nexus-doctor` |
+| `GET /health/live` | HTTP usługi (`+0`, `+5`, `+7`), `127.0.0.1` | brak; Caddy odpowiada `404` na `/health/*` z zewnątrz; żądanie z nagłówkiem proxy (`X-Forwarded-For`, `Forwarded`, `Via`) → `403` | `200 {"status": "ok"}` | systemd (`ExecStartPost`), `nexus-doctor` |
 | `GET /health/ready?rodzaj=lekka\|ciezka` | jw. | jw. | `200\|503 {"status", "skladnik", "srodowisko", "wersja", "kontrole": [{"nazwa", "ok", "ostrzezenie", "szczegoly"}]}`; `szczegoly` bez ścieżek, adresów i treści wyjątków | `nexus-doctor`, potok (pole manifestu `smoke.ready`) |
 | `GET /metrics` | wewnętrzny (`+1`, `+6`, `+8`) | brak; port poza Caddy i zablokowany dla kont runnerów w `nftables` | format Prometheus; nazwy `nexus_<id>_<miara>_<jednostka>` (np. `nexus_billing_webhook_events_total`, `nexus_identity_login_duration_seconds`); etykiety `srodowisko`, `status_class` | Prometheus (`solutions/12-r12.md`) |
 | `GET /api/<id>/v1/internal/queues`, `GET …/queues/{kolejka}/items`, `POST …/items/{id}/retry`, `POST …/items/{id}/discard` | wewnętrzny | `client_credentials` klienta `nexus-platform-service`, zakres `nexus.<id>.internal` | lista kolejek i pozycji | panel operatora |
@@ -1654,7 +1654,7 @@ Oznaczenia: ● zależność obowiązkowa, ○ zależność częściowa (opis w 
 | `chat` | ● | ● | ○ | ● | ● limity | — | ○ (załączniki w Cloud) | ● | ● | ● kontrakt Free | ● | — |
 | `search` | ● | ● | ○ | ● | ● limity | — | — | ● | ● | ● kontrakt Free, grupa `search.indexer` | ● | — |
 | `agent-nexus` | ● zakres Premium | ● | ● | ● (BFF Agenta dla punktów rozszerzeń) | ● Premium | ● | ○ (wyniki w Cloud) | ● | ● (+ piaskownica) | ● szyna, `extensions.json` | ● (+ `stop-runs`) | ● rozmowy i przebiegi (O3) |
-| `ai` | ● zakres Premium | ● | ● | ● (+ pośrednik do Agenta i głosu) | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● (O3) |
+| `ai` | ● zakres Premium | ● | ● | ● (+ proxy do Agenta i głosu) | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● (O3) |
 | `memory` | ● zakres Premium | ● | ● | ● | ● Premium | ○ | — | ● | ● (+ Qdrant) | ● szyna, grupa `memory.indexer` | ● | ● wiedza (O3) |
 | `workspace` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● (+ piaskownica terminala) | ● szyna | ● | ● kod (O3) |
 | `builder` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● strony (O3) |
@@ -1715,7 +1715,7 @@ Oznaczenia: ● zależność obowiązkowa, ○ zależność częściowa (opis w 
 | 44 | ŚREDNI | wznowienie bez zapisu sesji CLI gubi treść | `agent-nexus` | `agent-nexus.03` |
 | 45 | NISKI | błąd przed startem CLI zostawia most MCP | `agent-nexus` | `agent-nexus.03` |
 | 46 | NISKI | błędny wpis rejestru programów zatrzymuje przebiegi | `agent-nexus` | `agent-nexus.03` |
-| 47 | NISKI | `research/web.py` nie blokuje adresów serwera | `ai`, `agent-nexus` | `ai.09` (pośrednik sieci `nexus-agent`) |
+| 47 | NISKI | `research/web.py` nie blokuje adresów serwera | `ai`, `agent-nexus` | `ai.09` (proxy sieci `nexus-agent`) |
 | 48 | ŚREDNI | treść wyjątków narzędzi do modelu i na ekran | `agent-nexus` | `agent-nexus.12` |
 | 49 | NISKI | wyścig pobierania zadań | `agent-nexus` | `agent-nexus.03` |
 | 50 | NISKI | zbyt szerokie wzorce limitu konta Claude | `agent-nexus` | `agent-nexus.04` |

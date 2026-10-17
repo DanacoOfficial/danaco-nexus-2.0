@@ -1,7 +1,7 @@
 # nexus-chat/packages/chat-protocol
 
 ## Cel
-Pakiet `@nexus/chat-protocol`: typy ramek, kodek i klient protokołu pośrednika WebSocket (architektura chat, rozdz. 5.2), wspólny dla aplikacji web i klientów natywnych.
+Pakiet `@nexus/chat-protocol`: typy ramek, kodek i klient protokołu brokera WebSocket (architektura chat, rozdz. 5.2), wspólny dla aplikacji web i klientów natywnych.
 
 ## Kto korzysta
 `apps/web`, klienci natywni, autorzy składnika.

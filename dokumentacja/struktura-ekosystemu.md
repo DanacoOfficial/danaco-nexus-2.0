@@ -38,7 +38,7 @@
 |---|---|
 | Nexus jest marką i środowiskiem cyfrowym, nie aplikacją, nie AI, nie pocztą, nie chmurą | witryna `danaco-nexus.pl` opowiada kolejno: konto → 10 aplikacji w obszarach → połączenia między nimi → Premium → cennik (`architektura-witryna.md` 5.1); żaden ekran Free nie pokazuje AI poza ramką oferty Premium |
 | Nexus Home jest fundamentem i punktem startu | każde logowanie kończy się w Nexus Home (`{home}/`); konto, profil, ustawienia, urządzenia, plan i płatności, eksport i usunięcie konta są tylko tam (`architektura-home.md` 2.1) |
-| Free nie ma AI | żadna z 10 aplikacji i Nexus Home nie wywołuje Agenta Nexus, modeli ani pośredników modeli; repozytoria Free nie zawierają kodu AI (rozstrzygnięcie wiążące 14); kontrola jakości `free-no-ai` w każdym repozytorium |
+| Free nie ma AI | żadna z 10 aplikacji i Nexus Home nie wywołuje Agenta Nexus, modeli ani proxy modeli; repozytoria Free nie zawierają kodu AI (rozstrzygnięcie wiążące 14); kontrola jakości `free-no-ai` w każdym repozytorium |
 | Premium odblokowuje Agenta Nexus, nie „więcej GB” | oferta Premium (cennik, strony, banery, Wallet) nie wymienia przestrzeni ani skrzynek; limity techniczne Premium istnieją tylko w katalogu uprawnień `nexus-billing` |
 | Aplikacje działają jak naczynia połączone | jedno konto i jedno logowanie, wspólne dane bez kopii (poczta, kalendarz, kontakty i notatki w jednym Stalwarcie; pliki i zdjęcia w jednym Nextcloud), jeden licznik miejsca planu, jedno wyszukiwanie, jedno centrum powiadomień, jedna powłoka nawigacji (rozdz. 6–7) |
 
@@ -543,7 +543,7 @@ Witryna nie ma stron `/zaloguj` ani `/rejestracja`; ścieżki `/home`, `/<id>` 1
 |---|---|
 | 3 systemy kont (Nexus AI OIDC, `nexus-mail-accounts`, `nexus-account`) | jedno OIDC Nexus Home (`nexus-identity`) na bazie produkcyjnego kodu Nexus AI; MFA, passkeys, logowanie zewnętrzne przeniesione |
 | 3 systemy projektowe | jeden `nexus-design` (tokeny DTCG, React i Lit, znaki, powłoka) |
-| 2 pośredniki modeli + agent CLI | jeden Agent Nexus |
+| 2 proxy modeli + agent CLI | jeden Agent Nexus |
 | 2 chmury | jedna Nexus Cloud na Nextcloud |
 | 2 Stalwarty | jeden Stalwart z planem Nexus Mail |
 

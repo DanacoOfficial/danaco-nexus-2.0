@@ -14,7 +14,7 @@ Nexus One w Nexusie 2.0: przeglądarka na Chromium 154 (nakładka), serwer Sync,
 | `extensions/premium.json` | deklaracja punktów rozszerzeń Premium |
 | `docs/` | ADR, architektura, bezpieczeństwo, instrukcje; `docs/history/` zawiera blokady B1–B14 i opis wdrożenia Sync z linii 1 |
 
-Znacznik `nexus-account-specyfikacja` wskazuje ostatni stan z modułami kont, portalem, chmurą i pośrednikiem modeli sprzed przebudowy.
+Znacznik `nexus-account-specyfikacja` wskazuje ostatni stan z modułami kont, portalem, chmurą i proxy modeli sprzed przebudowy.
 
 ## Praca
 

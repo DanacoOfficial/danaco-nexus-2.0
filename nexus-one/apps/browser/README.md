@@ -84,7 +84,7 @@ Skrypt przygotowuje środowisko i sprawdza logowanie oraz synchronizację:
 
 Wszystkie testy przyjmują ścieżkę binarki jako pierwszy argument; usługi uruchamiają z katalogów `dist`.
 Testy `assistant-panel`, `family-policy`, `extension-cws`, `sidebar-panel` i `cloud-backup` korzystają
-z implementacji referencyjnych Nexus One (konto, chmura, pośrednik modeli) i logowania sprzed ADR-0050 — do przepisania
+z implementacji referencyjnych Nexus One (konto, chmura, proxy modeli) i logowania sprzed ADR-0050 — do przepisania
 na API Nexusa 2.0 w kroku `one.22` (`repozytorium/dokumentacja/plan-wykonawczy-one.md`).
 
 | Test | Sprawdza | Dodatkowe argumenty |

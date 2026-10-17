@@ -46,7 +46,7 @@ Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnik
 | Usunięcie danych i eksport konta | konsument `identity.account.deleted` i `identity.account.export_requested` (rozstrzygnięcia wiążące 4 i 5; rozdz. 4.6) |
 | Odbiorca tokenu kanału przeglądarki | rozdz. 6, krok `agents.10` |
 | Trasa przebiegu automatyzacji | rozdz. 4.1a |
-| Przeglądarka i BFF | klient poufny `nexus-agents-web`, pośrednik do `nexus-agent` (rozdz. 4.1) |
+| Przeglądarka i BFF | klient poufny `nexus-agents-web`, proxy do `nexus-agent` (rozdz. 4.1) |
 
 ## 1. Cel i miejsce w ekosystemie
 
@@ -131,7 +131,7 @@ nexus-agents/
 ├── pyproject.toml                    # pakiet nexus_agents (Python 3.12, FastAPI, SQLAlchemy 2, Alembic)
 ├── apps/api/src/nexus_agents/
 │   ├── app.py                        # aplikacja FastAPI, routery /api/agents/v1 i /api/agents/v1/internal
-│   ├── bff/                          # logowanie nexus-agents-web, sesja w Valkey, ciasteczko __Host-nexus_agents_session, shell/*, pośrednik /agent/*
+│   ├── bff/                          # logowanie nexus-agents-web, sesja w Valkey, ciasteczko __Host-nexus_agents_session, shell/*, proxy /agent/*
 │   ├── auth.py                       # weryfikacja tokenu OIDC (JWKS nexus-identity), zakresy, kontrola planu (402)
 │   ├── config.py                     # ustawienia NEXUS_AGENTS_* (limity, adresy usług)
 │   ├── db.py                         # silnik, sesje, schemat `agents`
@@ -179,7 +179,7 @@ nexus-agents/
 │   ├── pyproject.toml
 │   └── src/nexus_agents_agent_tools/
 │       ├── server_browser/
-│       │   ├── driver.py             # z tworczy/przegladarka.py (Przegladarka, gniazdo_konta, check_url, Lacze pośrednika)
+│       │   ├── driver.py             # z tworczy/przegladarka.py (Przegladarka, gniazdo_konta, check_url, Lacze proxy)
 │       │   ├── driver.mjs            # z tworczy/przegladarka.mjs (proces Node, CDP)
 │       │   ├── tools.py              # z tools/przegladarka.py: browser_open, browser_click, browser_type, browser_scroll, browser_back
 │       │   └── live_view.py          # z api/modules/przegladarka_na_zywo.py (router WebSocket podglądu, „Przejmij / Oddaj agentowi”), montowany pod /api/agent/v1/ext/agents/browser-live
@@ -224,7 +224,7 @@ Definicja (`agent_definitions`) to tożsamość agenta; treść jest w **niezmie
 
 ### 4.1 REST `/api/agents/v1`
 
-Uwierzytelnienie: przeglądarka (moduł Agents w powłoce) — sesja BFF klienta poufnego `nexus-agents-web` (ciasteczko `__Host-nexus_agents_session`, `X-Nexus-Request` i kontrola `Origin` — `architektura-nexus.md` rozdz. 5.2 i 14.1), tokeny wyłącznie po stronie serwera; Nexus One i powłoki natywne — token OIDC z PKCE w nagłówku `Authorization`. Odbiorca tokenu: `aud=nexus-agents` (`architektura-nexus.md` rozdz. 10.3; odbiorca per API, RFC 8707) — klient Nexus One pobiera osobny token z parametrem `resource=https://agents.danaco-nexus.pl/api/agents/v1`. Wywołania `nexus-agents` → `nexus-agent` w imieniu użytkownika idą tokenem z wymiany RFC 8693 (`audience=nexus-agent`, zachowany `sub`, `act.client_id=nexus-agents-service`); w pracy bez użytkownika (automatyzacje) — token usługi na trasie wewnętrznej `POST /api/agent/v1/internal/runs` (rozdz. 4.1a). Moduł w przeglądarce widzi przebiegi przez pośrednika BFF `/api/agents/v1/agent/*` (do `/api/agent/v1/*`, SSE bez buforowania; zasada jak `architektura-ai.md` D-ai-1). Trasy powłoki w BFF (zał. A.9): `GET /api/agents/v1/shell/context`, `PATCH …/shell/preferences`, `GET …/shell/suggest`, `GET …/shell/avatar`, `GET …/auth/login`, `GET …/auth/callback`, `POST …/auth/logout`; klient `nexus-agents-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność `home.15`, `design.10`. Błędy według katalogu `architektura-nexus.md` zał. A.2.
+Uwierzytelnienie: przeglądarka (moduł Agents w powłoce) — sesja BFF klienta poufnego `nexus-agents-web` (ciasteczko `__Host-nexus_agents_session`, `X-Nexus-Request` i kontrola `Origin` — `architektura-nexus.md` rozdz. 5.2 i 14.1), tokeny wyłącznie po stronie serwera; Nexus One i powłoki natywne — token OIDC z PKCE w nagłówku `Authorization`. Odbiorca tokenu: `aud=nexus-agents` (`architektura-nexus.md` rozdz. 10.3; odbiorca per API, RFC 8707) — klient Nexus One pobiera osobny token z parametrem `resource=https://agents.danaco-nexus.pl/api/agents/v1`. Wywołania `nexus-agents` → `nexus-agent` w imieniu użytkownika idą tokenem z wymiany RFC 8693 (`audience=nexus-agent`, zachowany `sub`, `act.client_id=nexus-agents-service`); w pracy bez użytkownika (automatyzacje) — token usługi na trasie wewnętrznej `POST /api/agent/v1/internal/runs` (rozdz. 4.1a). Moduł w przeglądarce widzi przebiegi przez proxy BFF `/api/agents/v1/agent/*` (do `/api/agent/v1/*`, SSE bez buforowania; zasada jak `architektura-ai.md` D-ai-1). Trasy powłoki w BFF (zał. A.9): `GET /api/agents/v1/shell/context`, `PATCH …/shell/preferences`, `GET …/shell/suggest`, `GET …/shell/avatar`, `GET …/auth/login`, `GET …/auth/callback`, `POST …/auth/logout`; klient `nexus-agents-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność `home.15`, `design.10`. Błędy według katalogu `architektura-nexus.md` zał. A.2.
 
 Zakresy: `nexus.agents` (odczyt i zapis własnych zasobów), `nexus.agents.browser` (kanał urządzenia i zadania przeglądarki — nadawany wyłącznie klientowi Nexus One, w tokenie powiązanym z kluczem urządzenia, rozdz. 6.7), rola organizacji `org_admin` z oświadczeń tożsamości do zapisu agentów organizacji.
 

@@ -39,7 +39,7 @@ class ReadyResponse(BaseModel):
 
 
 def reject_proxied_request(request: Request) -> None:
-    """Trasy /health/* są tylko dla pętli zwrotnej; nagłówek pośrednika oznacza ruch z zewnątrz."""
+    """Trasy /health/* są tylko dla pętli zwrotnej; nagłówek proxy oznacza ruch z zewnątrz."""
     if any(header in request.headers for header in PROXY_HEADERS):
         raise HTTPException(status_code=403)
 

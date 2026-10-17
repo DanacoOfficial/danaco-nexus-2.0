@@ -28,7 +28,7 @@ PRZYG=0
   # pakiety przestrzeni roboczej muszą być zbudowane, zanim kontrole typów zobaczą ich deklaracje
   if [ -f pnpm-workspace.yaml ]; then pnpm -r --if-present --silent build || PRZYG=1; fi
 } > "$LOG/przygotowanie.txt" 2>&1
-export PATH=$VENV/bin:$DRZEWO/node_modules/.bin:$B/srodowiska-python/narzedzie-bramki/bin:$PATH
+export PATH=$VENV/bin:$DRZEWO/node_modules/.bin:$B/srodowiska-python/nexus-releases/bin:$PATH
 nexus-releases gate --event pr --report "$LOG/gate.json" > "$LOG/gate-wyjscie.txt" 2>&1
 KOD=$?
 {
