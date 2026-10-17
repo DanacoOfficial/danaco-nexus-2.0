@@ -391,7 +391,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `podswietlanie.ts` | `highlighting.ts` | plik | `podswietlanie.ts` — `architektura-workspace.md` |
 | `polaczenie.ts` | `connection.ts` | plik | `polaczenie.ts` — `architektura-workspace.md` |
 | `porty.yaml` | `ports.yaml` | plik | `porty.yaml` — `plan-wykonawczy-builder.md` |
-| `posrednik_sieci.py` | `network_proxy.py` | plik | `posrednik_sieci.py` — `architektura-agent-nexus.md` |
+| `proxy_sieci.py` | `network_proxy.py` | plik | `proxy_sieci.py` — `architektura-agent-nexus.md` |
 | `Potwierdzenie.tsx` | `Confirmation.tsx` | plik | `Potwierdzenie.tsx` — `architektura-workspace.md` |
 | `powiadom@.service.szablon` | `notify@.service.template` | plik | `powiadom@.service.szablon` — `architektura-platforma.md` |
 | `POWIADOMIENIA.md` | `notifications.md` | plik | `POWIADOMIENIA.md` — `architektura-platforma.md` |
@@ -683,7 +683,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `NEXUS_PLATNOSCI_CENY` | `NEXUS_BILLING_PRICES` | zmienna środowiska | `NEXUS_PLATNOSCI_CENY` — `architektura-platnosci.md` |
 | `NEXUS_PLATNOSCI_KWOTY` | `NEXUS_BILLING_AMOUNTS` | zmienna środowiska | `NEXUS_PLATNOSCI_KWOTY` — `architektura-platnosci.md` |
 | `NEXUS_POBIERANIE_Z_WYDANIA` | `NEXUS_DOWNLOADS_FROM_RELEASE` | zmienna środowiska | `NEXUS_POBIERANIE_Z_WYDANIA` — `architektura-platforma.md` |
-| `NEXUS_POSREDNIK_PORTY` | `NEXUS_PROXY_PORTS` | zmienna środowiska | `NEXUS_POSREDNIK_PORTY` — `architektura-agent-nexus.md` |
+| `NEXUS_PROXY_PORTY` | `NEXUS_PROXY_PORTS` | zmienna środowiska | `NEXUS_PROXY_PORTY` — `architektura-agent-nexus.md` |
 | `NEXUS_PROMOCJA_CZEKAJ_S` | `NEXUS_PROMOTION_WAIT_S` | zmienna środowiska | `NEXUS_PROMOCJA_CZEKAJ_S` — `architektura-platforma.md` |
 | `NEXUS_PULAP_PRZEBIEGU` | `NEXUS_RUN_CREDIT_CAP` | zmienna środowiska | `NEXUS_PULAP_PRZEBIEGU` — `architektura-platnosci.md` |
 | `NEXUS_REJESTR_DIR` | `NEXUS_RELEASES_DIR` | zmienna środowiska | `NEXUS_REJESTR_DIR` — `plan-wykonawczy-platforma.md` |

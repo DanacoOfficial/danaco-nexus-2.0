@@ -107,7 +107,7 @@ Limity planu wynikają z cech w `nexus-billing` (`agent.run_credit_cap`); plan n
 
 ### 1.5 Stan wyjściowy i źródła ustaleń
 
-Źródła odczytane (Nexus AI, `main` `1166b63a`, tylko odczyt): `backend/nexus/agent/runner.py`, `konta.py`, `piaskownica.py`, `most_mcp.py`, `posrednik_sieci.py`, `polecenia.py`, `prompt.py`, `przestrzenie.py`, `sesje_kodu.py`, `tryby/` (`code.md`, `research.md`, `strona.md`); `backend/nexus/worker.py`, `kolejka_zadan.py`, `mcp_server.py`, `events.py`, `programy_serwera.py`, `config.py`, `db.py` (modele `Conversation`, `Message`, `Run`, `RunEvent`, `ToolCall`); `backend/nexus/api/runs.py`, `api/conversations.py`, `api/modules/terminal.py`; `backend/nexus/tools/__init__.py`, `base.py`, `common.py`, `programy.py` i nagłówki wszystkich 24 modułów narzędzi; `backend/nexus/oidc/klienci.py`, `oidc/usluga.py`; `backend/nexus/platnosci/kredyty.py` (sygnatury); `deploy/systemd/szablony/danaco-nexus-worker.service.szablon`; `deploy/wydania/` (wykaz skryptów); `backend/tests/` (wykaz)
+Źródła odczytane (Nexus AI, `main` `1166b63a`, tylko odczyt): `backend/nexus/agent/runner.py`, `konta.py`, `piaskownica.py`, `most_mcp.py`, `proxy_sieci.py`, `polecenia.py`, `prompt.py`, `przestrzenie.py`, `sesje_kodu.py`, `tryby/` (`code.md`, `research.md`, `strona.md`); `backend/nexus/worker.py`, `kolejka_zadan.py`, `mcp_server.py`, `events.py`, `programy_serwera.py`, `config.py`, `db.py` (modele `Conversation`, `Message`, `Run`, `RunEvent`, `ToolCall`); `backend/nexus/api/runs.py`, `api/conversations.py`, `api/modules/terminal.py`; `backend/nexus/tools/__init__.py`, `base.py`, `common.py`, `programy.py` i nagłówki wszystkich 24 modułów narzędzi; `backend/nexus/oidc/klienci.py`, `oidc/usluga.py`; `backend/nexus/platnosci/kredyty.py` (sygnatury); `deploy/systemd/szablony/danaco-nexus-worker.service.szablon`; `deploy/wydania/` (wykaz skryptów); `backend/tests/` (wykaz)
 
 Ustalenia faktyczne, które korygują dane wejściowe:
 - Rejestr narzędzi liczy **71** narzędzia (nie 70): 71 rejestracji `@registry.register` w 24 modułach `backend/nexus/tools/*.py`; 14 z nich jest ukrytych przed agentem (`UKRYTE_PRZED_AGENTEM` w `tools/__init__.py`), agent widzi 57.
@@ -157,7 +157,7 @@ nexus-agent/
 │   ├── sandbox/
 │   │   ├── bwrap.py                  # z agent/piaskownica.py
 │   │   ├── seccomp.py                # nowe: program BPF (P15 z `solutions/13-r13.md`), przekazywany przez bwrap --seccomp <fd>
-│   │   ├── network_proxy.py          # z agent/posrednik_sieci.py
+│   │   ├── network_proxy.py          # z agent/proxy_sieci.py
 │   │   ├── model_gateway.py          # nowe: proxy modelu na łączu proxy — podmiana tokenu przebiegu na klucz API, kontrola limitów wydatków, tylko api.anthropic.com
 │   │   ├── mcp_bridge.py             # z agent/most_mcp.py (4 połączenia, 32 uruchomienia na przebieg)
 │   │   ├── transient_units.py        # nowe: systemd-run --scope w nexus-agent-runs.slice na przebieg i zadanie
@@ -294,7 +294,7 @@ Stan dzisiejszy (`agent/piaskownica.py:823-958`, funkcja `polecenie`) — zostaj
 | Przestrzenie nazw | `--unshare-all`, `--die-with-parent`, własne `/proc`, `/dev`, `tmpfs` na `/tmp` i `/run`, nazwa hosta `nexus` |
 | Środowisko | `--clearenv`, do środka tylko `ZMIENNE_DOZWOLONE` (`PATH`, `HOME`, `LANG`, `LC_ALL`, `TERM`, `TMPDIR`, `TZ`, `USER`, `LOGNAME`) plus jawnie podane |
 | System plików | `/usr` tylko do odczytu; z `/etc` wyłącznie wykaz `ETC_DOZWOLONE` (certyfikaty, kroje, DNS, `danaco/klucze`); `/danaco-nexus/danaco-programs` tylko do odczytu z plikami sekretów przykrytymi pustym plikiem (`pliki_sekretow`, wzorce `SEKRETY_NAZWY`, `.env`, `.npmrc` z logowaniem); do zapisu tylko katalog roboczy zadania, katalog projektu, katalog sesji Agent SDK konta |
-| Sieć | pusta przestrzeń sieciowa; internet wyłącznie przez `posrednik_sieci.Lacze` (gniazdo uniksowe, `CONNECT` i HTTP, tylko adresy `is_global`, porty `NEXUS_POSREDNIK_PORTY` = 80, 443, odmowa dla adresów własnych serwera); `--share-net` tylko jako wyjście awaryjne `NEXUS_PIASKOWNICA_SIEC=host` |
+| Sieć | pusta przestrzeń sieciowa; internet wyłącznie przez `proxy_sieci.Lacze` (gniazdo uniksowe, `CONNECT` i HTTP, tylko adresy `is_global`, porty `NEXUS_PROXY_PORTY` = 80, 443, odmowa dla adresów własnych serwera); `--share-net` tylko jako wyjście awaryjne `NEXUS_PIASKOWNICA_SIEC=host` |
 | Zasoby | `prlimit --core=0:0`; poza tym limit jednostki procesu roboczego |
 | Narzędzia Nexusa | serwer MCP poza piaskownicą, w piaskownicy przelotka Node łącząca stdio z gniazdem (`most_mcp.py`) |
 | Brak piaskownicy | `BrakPiaskownicy` — proces wykonawczy nie startuje, przebieg kończy się z zużyciem 0 |
@@ -951,7 +951,7 @@ Pliki rozmów (`StoredFile`) nie wchodzą do schematu `agent`: magazynem plików
 | `nexus-ai/backend/nexus/agent/runner.py` (bez budowy polecenia `claude`, parsera `stream-json` i `_run_cli_na_kontach`) | `nexus-agent/apps/api/src/nexus_agent/engine/runner.py` (+ `sdk_options.py`, `message_mapper.py`, `run_state.py` pisane od nowa na Claude Agent SDK) | przenieść część niezależną od Claude, resztę przepisać |
 | `nexus-ai/backend/nexus/agent/konta.py`, `deploy/zapisz-token.sh`, `deploy/claude/`, `backend/nexus/kontrole/konfiguracja_cli.py`, `doctor.py` `check_claude_cli` | — (zastępuje je `engine/model_access.py`, sekret `anthropic_api_key` i kontrola `doctor` obecności klucza, rozdz. 4) | nie przenosić |
 | `nexus-ai/backend/nexus/agent/piaskownica.py` | `sandbox/bwrap.py` | przenieść |
-| `nexus-ai/backend/nexus/agent/posrednik_sieci.py` | `sandbox/network_proxy.py` (także w kole `nexus_agent_sandbox` dla `nexus-workspace`) | przenieść |
+| `nexus-ai/backend/nexus/agent/proxy_sieci.py` | `sandbox/network_proxy.py` (także w kole `nexus_agent_sandbox` dla `nexus-workspace`) | przenieść |
 | `nexus-ai/backend/nexus/agent/most_mcp.py` | `sandbox/mcp_bridge.py` | przenieść |
 | — | `sandbox/transient_units.py` | zbudować od nowa |
 | `nexus-ai/backend/nexus/agent/prompt.py` | `engine/prompt.py` (tożsamość „Agent Nexus” zamiast „Danaco Nexus”) | przenieść |
@@ -981,7 +981,7 @@ Pliki rozmów (`StoredFile`) nie wchodzą do schematu `agent`: magazynem plików
 | `nexus-ai/backend/tests/test_agent.py`, `test_agent_odmowa_goscia.py`, `test_api_polecenia.py`, `test_dopiski.py`, `test_most_mcp.py`, `test_piaskownica.py`, `test_klon_piaskownica.py`, `test_polecenie_programy.py`, `test_programy.py`, `test_programy_serwera.py`, `test_narzedzie_srodowisko.py`, `test_przegladarka_agenta.py`, `test_tools.py` | `nexus-agent/tests/` (narzędzia pakietów — do repozytoriów właścicieli); testy oparte na atrapie CLI (`make_fake_cli`) przepisane na atrapę Agent SDK; `test_konta_claude.py` i `test_konfiguracja_cli.py` nie są przenoszone | przenieść |
 | `nexus-ai/deploy/wydania/dym-izolacji.py` | `nexus-agent/tests/e2e/sandbox_isolation.py` (kontrola jakości przedsionka) | przenieść |
 | `nexus-ai/deploy/systemd/szablony/danaco-nexus-worker*.service.szablon` | `nexus-agent/deploy/systemd/danaco-nexus-agent-worker*.service.szablon` | przenieść |
-| `nexus-ai/backend/nexus/agent/piaskownica.py`, `posrednik_sieci.py` (część wykonawcza) | `packages/sandbox` → koło `nexus_agent_sandbox` dla `nexus-workspace` (`architektura-workspace.md` D5) | wydzielić |
+| `nexus-ai/backend/nexus/agent/piaskownica.py`, `proxy_sieci.py` (część wykonawcza) | `packages/sandbox` → koło `nexus_agent_sandbox` dla `nexus-workspace` (`architektura-workspace.md` D5) | wydzielić |
 | — | `sandbox/seccomp.py`, szablon `deploy/systemd/nexus-agent-runs.slice`, konto systemowe `nexus-sandbox` (P15, P21) | zbudować od nowa |
 | `nexus-ai/backend/nexus/pochodzenie.py` (`generatywny`, `oznacz`, `polecenie_exiftool`, `polecenie_ffmpeg`) | `sandbox/provenance.py` (krok wyjścia `run_program` i kroków `JobSpec` z `generative=true`; `architektura-studio.md` D-11, `architektura-video.md`) | przenieść |
 | `nexus-ai/backend/tests/test_pochodzenie.py` | `nexus-agent/tests/sandbox/test_provenance.py` | przenieść |
