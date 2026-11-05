@@ -947,8 +947,8 @@ Szablon repozytorium to **szkielet techniczny** budowany od zera dla Nexusa: uk�
 | `README.md` | opis repozytorium (zlecenie: opis katalogu to `README.md`) | szkielet |
 | układ katalogów | `apps/`, `packages/`, `openapi/`, `contracts/`, `migrations/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/` (`architektura-nexus.md` zał. A.13) | tak (kontrola katalogów niedozwolonych) |
 | `package.json`, `pnpm-workspace.yaml`, `turbo.json`, obszar roboczy `uv` w `pyproject.toml` | zadania `build`, `lint`, `typecheck`, `test` z pamięcią wyników Turborepo; obszar roboczy obejmuje `apps/*` i `packages/*` | tak (szkielet), treść zadań składnika |
-| `.quality-check.toml` | konfiguracja szybkiej kontroli jakości serwera (`danaco-quality-check`, rozdz. 2.5.0): progi `pokrycie_min = 100`, `mutacje_min = 80`, korzenie źródeł `apps/*`, `packages/*` | tak |
-| `lefthook.yml` | `pre-commit`: `danaco-quality-check` (tryb szybki); `pre-push`: `danaco-quality-check --jakosc` | tak |
+| `.quality-check.toml` | konfiguracja szybkiej kontroli jakości serwera (`danaco-quality-check`, rozdz. 2.5.0): progi `coverage_min = 100`, `mutation_score_min = 80`, korzenie źródeł `apps/*`, `packages/*` | tak |
+| `lefthook.yml` | `pre-commit`: `danaco-quality-check` (tryb szybki); `pre-push`: `danaco-quality-check --quality` | tak |
 | reguły rozmiaru kodu | konfiguracja ruff (`C901`, `PLR0915`), ESLint (`max-lines`, `max-lines-per-function`, `complexity`, `react/no-multi-comp`), `import-linter` / `eslint-plugin-boundaries` (zał. A.13) | tak |
 
 Przykład `nexus-release.toml` (składnik usługowy):
@@ -1022,8 +1022,8 @@ Zasada: kod sprawdza się na bieżąco małymi krokami, żeby błędy nie narast
 
 | Poziom | Kiedy | Co | Limit czasu | Narzędzie |
 |---|---|---|---|---|
-| 1. Pętla zmiany | po każdej małej zmianie (jedna funkcja, komponent albo moduł; zwykle ≤ 50 zmienionych linii) | lint i typy zmienionych plików, testy dotknięte zmianą (mapa importów, graf modułów vite, pakiety Go/Rust), wyniki niezmienionych testów z pamięci | **≤ 5 s** | `danaco-quality-check` (program serwera `/danaco-nexus/danaco-programs/bin/danaco-quality-check`, tryb szybki) albo `danaco-quality-check --czuwaj` |
-| 2. Commit etapu | przy każdym commicie etapu (≤ 150 zmienionych linii kodu poza testami) | poziom 1 + **wszystkie testy jednostkowe repozytorium** (`danaco-quality-check --pelna`; program serwera wykonuje ok. 2000 testów w ok. 4 s, więc pełny zestaw mieści się w limicie i wyłapuje błędy, których mapa importów nie widzi — pliki danych, importy dynamiczne) + pokrycie zmienionych linii 100 %, testy mutacyjne zmienionych linii ≥ 80 %, wykrywanie testów-wydmuszek, rozmiar plików i funkcji (zał. A.13) | **≤ 5 s** | `danaco-quality-check --pelna` i `danaco-quality-check --jakosc` (hook `pre-commit` z `lefthook.yml`) |
+| 1. Pętla zmiany | po każdej małej zmianie (jedna funkcja, komponent albo moduł; zwykle ≤ 50 zmienionych linii) | lint i typy zmienionych plików, testy dotknięte zmianą (mapa importów, graf modułów vite, pakiety Go/Rust), wyniki niezmienionych testów z pamięci | **≤ 5 s** | `danaco-quality-check` (program serwera `/danaco-nexus/danaco-programs/bin/danaco-quality-check`, tryb szybki) albo `danaco-quality-check --watch` |
+| 2. Commit etapu | przy każdym commicie etapu (≤ 150 zmienionych linii kodu poza testami) | poziom 1 + **wszystkie testy jednostkowe repozytorium** (`danaco-quality-check --full`; program serwera wykonuje ok. 2000 testów w ok. 4 s, więc pełny zestaw mieści się w limicie i wyłapuje błędy, których mapa importów nie widzi — pliki danych, importy dynamiczne) + pokrycie zmienionych linii 100 %, testy mutacyjne zmienionych linii ≥ 80 %, wykrywanie testów-wydmuszek, rozmiar plików i funkcji (zał. A.13) | **≤ 5 s** | `danaco-quality-check --full` i `danaco-quality-check --quality` (hook `pre-commit` z `lefthook.yml`) |
 | 3. Gałąź kroku i `main` | raz na gałąź kroku przed scaleniem (krok albo jego część ≤ 400 zmienionych linii kodu) i raz na commit `main` | kontrole 1–33 z rozdz. 2.5.1, pełne testy na `push` | jak w 2.5.1 | `nexus-wydania kontrola` przez `repozytorium/wydania/budowa/kontrola-kroku.sh` |
 
 Reguły pracy:

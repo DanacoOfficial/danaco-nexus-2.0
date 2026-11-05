@@ -75,7 +75,7 @@ def test_repair_restores_edited_managed_file(tmp_path: Path) -> None:
     directory = skeleton_repository(tmp_path)
     (directory / "lefthook.yml").write_text("pre-commit: {}\n", encoding="utf-8")
     assert _fix(directory) == 0
-    assert "danaco-quality-check --jakosc" in (directory / "lefthook.yml").read_text(
+    assert "danaco-quality-check --quality" in (directory / "lefthook.yml").read_text(
         encoding="utf-8"
     )
 

@@ -1,14 +1,14 @@
 # Konfiguracja szybkiej kontroli jakości serwera (`danaco-quality-check`, rozdział 2.5.0 architektury platformy); plik zarządzany szkieletem.
-[kontrola]
-od = "HEAD"
+[check]
+base = "HEAD"
 # Rewizje i środowisko Alembic ładuje alembic z pliku, a nie import w procesie testu, więc danaco-quality-check
 # nie umie wstrzyknąć w nie mutantów ani zmierzyć ich pokrycia; poprawność sprawdzają testy na
 # prawdziwym PostgreSQL.
-ignoruj = ["migrations/**", "apps/api/src/nexus_identity/migration_env/**"]
+ignore = ["migrations/**", "apps/api/src/nexus_identity/migration_env/**"]
 
 [python]
-zrodla = [".", "apps", "packages", "apps/api/src", "tools"]
+source_roots = [".", "apps", "packages", "apps/api/src", "tools"]
 
-[jakosc]
-pokrycie_min = 100.0
-mutacje_min = 80.0
+[quality]
+coverage_min = 100.0
+mutation_score_min = 80.0

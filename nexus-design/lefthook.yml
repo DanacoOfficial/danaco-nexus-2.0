@@ -7,4 +7,4 @@ pre-commit:
 pre-push:
   jobs:
     - name: kontrola-jakosc
-      run: danaco-quality-check --jakosc
+      run: danaco-quality-check --quality

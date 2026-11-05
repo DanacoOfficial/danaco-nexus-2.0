@@ -1,10 +1,10 @@
 # Konfiguracja szybkiej kontroli jakości serwera (`danaco-quality-check`, rozdział 2.5.0 architektury platformy).
-[kontrola]
-od = "HEAD"
+[check]
+base = "HEAD"
 
 [python]
-zrodla = [".", "apps"]
+source_roots = [".", "apps"]
 
-[jakosc]
-pokrycie_min = 100.0
-mutacje_min = 80.0
+[quality]
+coverage_min = 100.0
+mutation_score_min = 80.0
