@@ -1,4 +1,4 @@
-"""Rozpoznawanie żądań do hostów i tras warstwy 3 na podstawie `premium-targets.json`."""
+"""Rozpoznawanie żądań do hostów i tras usług Premium na podstawie `premium-targets.json`."""
 
 import json
 import posixpath

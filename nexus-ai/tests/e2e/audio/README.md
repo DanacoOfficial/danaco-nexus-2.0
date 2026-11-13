@@ -9,7 +9,7 @@ Moduł audio, potok wydań `nexus-releases`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok audio.01 | tak |
+| `README.md` | opis katalogu | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

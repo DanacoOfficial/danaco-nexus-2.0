@@ -1,4 +1,4 @@
-"""`services migrate`, `run-migration` i jednostka migracji (krok platforma.E28)."""
+"""`services migrate`, `run-migration` i jednostka migracji (krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/”)."""
 
 from __future__ import annotations
 

@@ -12,7 +12,7 @@ export interface VersionLifecycle {
   successor?: string;
 }
 
-/** Sprawdza minimalny okres wycofania dla danych odbiorców (zał. A.1.6). */
+/** Sprawdza minimalny okres wycofania dla danych odbiorców (architektura-nexus.md, załącznik „Konwencje API”, sekcja „Wersjonowanie i wycofywanie”). */
 export function assertLifecycle(lifecycle: VersionLifecycle): VersionLifecycle {
   const days = (lifecycle.sunsetAt.getTime() - lifecycle.deprecatedAt.getTime()) / DAY_MS;
   if (days < MINIMUM_DAYS[lifecycle.audience]) {

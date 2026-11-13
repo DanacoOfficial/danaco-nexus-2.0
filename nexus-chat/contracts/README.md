@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `events.json` | deklaracja zdarzeń składnika (publikowane typy i grupy konsumentów), sprawdzana przez `nexus-contract check-events` | krok `chat.01` | tak |
+| `events.json` | deklaracja zdarzeń składnika (publikowane typy i grupy konsumentów), sprawdzana przez `nexus-contract check-events` | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
 
 
 ## Sprzątanie

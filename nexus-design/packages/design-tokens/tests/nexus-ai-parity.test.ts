@@ -10,7 +10,7 @@ const LEGACY_CSS = readFileSync(
   "utf8",
 );
 
-/** Zmiany nazw z tabeli 2.2.3 architektura-design.md (cienie, efekty, warstwy). */
+/** Zmiany nazw z tabeli „Konflikty wartości tokenów i rozstrzygnięcia” w architektura-design.md (cienie, efekty, warstwy). */
 const RENAMED: Readonly<Record<string, string>> = {
   "--shadow-soft": "--nx-elevation-flat",
   "--shadow-medium": "--nx-elevation-raised",
@@ -22,7 +22,7 @@ const RENAMED: Readonly<Record<string, string>> = {
   "--z-dialog": "--nx-z-modal",
 };
 
-/** Warstwy przejęte ze skali Nexus One: różnią się wartością (tabela 2.2.3, wiersz „Warstwy”). */
+/** Warstwy przejęte ze skali Nexus One: różnią się wartością (tabela „Konflikty wartości tokenów i rozstrzygnięcia”, wiersz „Warstwy”). */
 const CHANGED_VALUES = ["--z-drop-overlay", "--z-popover", "--z-toast", "--z-tooltip"];
 
 function newName(legacy: string): string {

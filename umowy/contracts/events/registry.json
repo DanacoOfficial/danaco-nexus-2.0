@@ -44,7 +44,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "mail.events", "calendar.events", "contacts.events", "wallet.events", "chat.events", "search.events", "one.events", "cloud.provisioning", "billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.account.updated",
@@ -55,7 +55,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "mail.events", "contacts.events", "chat.events", "cloud.events", "one.events", "agent.events", "memory.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.account.email_changed",
@@ -66,7 +66,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "mail.events", "contacts.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.account.email_verified",
@@ -77,7 +77,7 @@
    "object_id_required": false,
    "consumers": ["billing.events", "mail.events", "wallet.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.account.disabled",
@@ -88,7 +88,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "platform.events", "mail.events", "one.events", "cloud.events", "photos.events", "calendar.events", "contacts.events", "password.events", "wallet.events", "chat.events", "search.events", "agent.events", "ai.events", "memory.events", "workspace.events", "builder.events", "studio.events", "video.events", "audio.events", "agents.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.account.enabled",
@@ -99,7 +99,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "platform.events", "mail.events", "one.events", "cloud.events", "photos.events", "calendar.events", "contacts.events", "password.events", "wallet.events", "chat.events", "search.events", "agent.events", "ai.events", "memory.events", "workspace.events", "builder.events", "studio.events", "video.events", "audio.events", "agents.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.credentials.changed",
@@ -110,7 +110,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "mail.events", "cloud.events", "one.events", "password.events", "ai.events", "agent.events", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.session.created",
@@ -121,7 +121,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.session.revoked",
@@ -132,7 +132,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "platform.events", "mail.events", "one.events", "cloud.events", "photos.events", "calendar.events", "contacts.events", "password.events", "wallet.events", "chat.events", "search.events", "agent.events", "ai.events", "memory.events", "workspace.events", "builder.events", "studio.events", "video.events", "audio.events", "agents.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.device.registered",
@@ -143,7 +143,7 @@
    "object_id_required": false,
    "consumers": ["home.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.device.revoked",
@@ -154,7 +154,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "one.events", "mail.events", "ai.events", "chat.events", "cloud.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.account.deleted",
@@ -165,7 +165,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "platform.events", "mail.events", "one.events", "cloud.events", "photos.events", "calendar.events", "contacts.events", "password.events", "wallet.events", "chat.events", "search.events", "agent.events", "ai.events", "memory.events", "workspace.events", "builder.events", "studio.events", "video.events", "audio.events", "agents.events", "platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.account.purged",
@@ -176,7 +176,7 @@
    "object_id_required": false,
    "consumers": ["platform.audit", "search.events", "memory.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.account.export_requested",
@@ -187,7 +187,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "platform.events", "mail.events", "one.events", "cloud.events", "photos.events", "calendar.events", "contacts.events", "password.events", "wallet.events", "chat.events", "search.events", "agent.events", "ai.events", "memory.events", "workspace.events", "builder.events", "studio.events", "video.events", "audio.events", "agents.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.account.export_ready",
@@ -198,7 +198,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.organization.membership_changed",
@@ -209,7 +209,7 @@
    "object_id_required": false,
    "consumers": ["billing.events", "home.events", "cloud.events", "chat.events", "workspace.events", "memory.events", "agents.events", "search.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.organization.sso_changed",
@@ -220,7 +220,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "one.events", "cloud.events", "workspace.events", "mail.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "identity.signing_key.rotated",
@@ -231,7 +231,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "billing.events", "platform.events", "mail.events", "one.events", "cloud.events", "photos.events", "calendar.events", "contacts.events", "password.events", "wallet.events", "chat.events", "search.events", "agent.events", "ai.events", "memory.events", "workspace.events", "builder.events", "studio.events", "video.events", "audio.events", "agents.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.subscription.changed",
@@ -242,7 +242,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "wallet.events", "workspace.events", "identity.events", "billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.entitlements.changed",
@@ -253,7 +253,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "platform.events", "mail.events", "one.events", "cloud.events", "photos.events", "calendar.events", "contacts.events", "password.events", "wallet.events", "chat.events", "search.events", "agent.events", "ai.events", "memory.events", "workspace.events", "builder.events", "studio.events", "video.events", "audio.events", "agents.events", "identity.events", "cloud.storage"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.usage.threshold_reached",
@@ -264,7 +264,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier", "mail.events", "photos.events", "chat.events", "one.events", "cloud.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.usage.changed",
@@ -275,7 +275,7 @@
    "object_id_required": false,
    "consumers": ["cloud.storage"],
    "status": "proposed",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.credits.low",
@@ -286,7 +286,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "wallet.events", "agent.events", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.credits.exhausted",
@@ -297,7 +297,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "wallet.events", "agent.events", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.credits.topped_up",
@@ -308,7 +308,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "wallet.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.invoice.issued",
@@ -319,7 +319,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "wallet.events", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.invoice.paid",
@@ -330,7 +330,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "wallet.events", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.credit_note.issued",
@@ -341,7 +341,7 @@
    "object_id_required": false,
    "consumers": ["wallet.events", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.payment.failed",
@@ -352,7 +352,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "wallet.events", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "billing.renewal.upcoming",
@@ -363,7 +363,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.release.accepted",
@@ -374,7 +374,7 @@
    "object_id_required": false,
    "consumers": ["platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.release.rejected",
@@ -385,7 +385,7 @@
    "object_id_required": false,
    "consumers": ["platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.release.staged",
@@ -396,7 +396,7 @@
    "object_id_required": false,
    "consumers": ["platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.release.promoted",
@@ -407,7 +407,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "one.events", "platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.ecosystem.staged",
@@ -418,7 +418,7 @@
    "object_id_required": false,
    "consumers": ["platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.ecosystem.promoted",
@@ -429,7 +429,7 @@
    "object_id_required": false,
    "consumers": ["one.events", "platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.ecosystem.rolled_back",
@@ -440,7 +440,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "one.events", "platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.component.rolled_back",
@@ -451,7 +451,7 @@
    "object_id_required": false,
    "consumers": ["home.events", "one.events", "platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.doctor.failed",
@@ -462,7 +462,7 @@
    "object_id_required": false,
    "consumers": ["platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.doctor.recovered",
@@ -473,7 +473,7 @@
    "object_id_required": false,
    "consumers": ["platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.operator_role.changed",
@@ -484,7 +484,7 @@
    "object_id_required": false,
    "consumers": ["platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.migration_step.completed",
@@ -495,7 +495,7 @@
    "object_id_required": false,
    "consumers": ["platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.support_ticket.created",
@@ -506,7 +506,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.support_ticket.answered",
@@ -517,7 +517,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.support_ticket.sla_breached",
@@ -528,7 +528,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.incident.opened",
@@ -539,7 +539,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier", "home.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.incident.updated",
@@ -550,7 +550,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier", "home.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.incident.resolved",
@@ -561,7 +561,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier", "home.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.maintenance.scheduled",
@@ -572,7 +572,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.alert.fired",
@@ -583,7 +583,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "platform.help_export.published",
@@ -594,7 +594,7 @@
    "object_id_required": false,
    "consumers": ["platform.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "home.preferences.changed",
@@ -605,7 +605,7 @@
    "object_id_required": false,
    "consumers": ["mail.events", "one.events", "cloud.events", "photos.events", "calendar.events", "contacts.events", "password.events", "wallet.events", "chat.events", "search.events", "identity.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "home.settings.changed",
@@ -616,7 +616,7 @@
    "object_id_required": false,
    "consumers": ["mail.events", "one.events", "cloud.events", "photos.events", "calendar.events", "contacts.events", "password.events", "wallet.events", "chat.events", "search.events", "ai.events", "agent.events", "memory.events", "workspace.events", "builder.events", "studio.events", "video.events", "audio.events", "agents.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "home.profile.changed",
@@ -627,7 +627,7 @@
    "object_id_required": false,
    "consumers": ["billing.events", "mail.events", "chat.events", "contacts.events"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "home.onboarding.completed",
@@ -638,7 +638,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "home.premium_offer.viewed",
@@ -649,7 +649,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "home.premium_extension.viewed",
@@ -660,7 +660,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "home.premium_extension.activated",
@@ -671,7 +671,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-nexus.md` zał. A.6"
+   "defined_in": "`architektura-nexus.md`, załącznik „Katalog zdarzeń fundamentu”"
   },
   {
    "type": "mail.mailbox.created",
@@ -682,7 +682,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer", "home.events"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.mailbox.suspended",
@@ -693,7 +693,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier", "home.events"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.mailbox.resumed",
@@ -704,7 +704,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier", "home.events"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.mailbox.deletion_scheduled",
@@ -715,7 +715,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.mailbox.deleted",
@@ -726,7 +726,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.message.received",
@@ -737,7 +737,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier", "search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.message.updated",
@@ -748,7 +748,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.message.deleted",
@@ -759,7 +759,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.message.quarantined",
@@ -770,7 +770,7 @@
    "object_id_required": true,
    "consumers": ["home.events"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.delivery.failed",
@@ -781,7 +781,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.sending.throttled",
@@ -792,7 +792,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier", "platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.quota.exceeded",
@@ -803,7 +803,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.premium_extension.viewed",
@@ -814,7 +814,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "mail.premium_extension.activated",
@@ -825,7 +825,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-mail.md` 4.3"
+   "defined_in": "`architektura-mail.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "one.device.registered",
@@ -836,7 +836,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-one.md` 3.4"
+   "defined_in": "`architektura-one.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "one.device.removed",
@@ -847,7 +847,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-one.md` 3.4"
+   "defined_in": "`architektura-one.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "one.sync.reset",
@@ -858,7 +858,7 @@
    "object_id_required": false,
    "consumers": ["password.events", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-one.md` 3.4"
+   "defined_in": "`architektura-one.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "one.sync.keys_changed",
@@ -869,7 +869,7 @@
    "object_id_required": false,
    "consumers": ["password.events"],
    "status": "active",
-   "defined_in": "`architektura-one.md` 3.4"
+   "defined_in": "`architektura-one.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "one.history.changed",
@@ -880,7 +880,7 @@
    "object_id_required": false,
    "consumers": ["search.indexer"],
    "status": "proposed",
-   "defined_in": "`architektura-one.md` 3.4"
+   "defined_in": "`architektura-one.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "one.premium_extension.viewed",
@@ -891,7 +891,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-one.md` 3.4"
+   "defined_in": "`architektura-one.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "one.premium_extension.activated",
@@ -902,7 +902,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-one.md` 3.4"
+   "defined_in": "`architektura-one.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.account.provisioned",
@@ -913,7 +913,7 @@
    "object_id_required": true,
    "consumers": ["photos.ingest", "home.events"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.file.created",
@@ -924,7 +924,7 @@
    "object_id_required": true,
    "consumers": ["photos.ingest", "search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.file.updated",
@@ -935,7 +935,7 @@
    "object_id_required": true,
    "consumers": ["photos.ingest", "search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.file.moved",
@@ -946,7 +946,7 @@
    "object_id_required": true,
    "consumers": ["photos.ingest", "search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.file.deleted",
@@ -957,7 +957,7 @@
    "object_id_required": true,
    "consumers": ["photos.ingest", "search.indexer", "chat.events"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.file.restored",
@@ -968,7 +968,7 @@
    "object_id_required": true,
    "consumers": ["photos.ingest", "search.indexer", "chat.events"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.file.purged",
@@ -979,7 +979,7 @@
    "object_id_required": true,
    "consumers": ["photos.ingest", "search.indexer", "chat.events"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.folder.created",
@@ -990,7 +990,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.file.quarantined",
@@ -1001,7 +1001,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier", "platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.share.created",
@@ -1012,7 +1012,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer", "platform.audit", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.share.deleted",
@@ -1023,7 +1023,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer", "platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.premium_extension.viewed",
@@ -1034,7 +1034,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "cloud.premium_extension.activated",
@@ -1045,7 +1045,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-cloud.md` 5.5"
+   "defined_in": "`architektura-cloud.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.photo.created",
@@ -1056,7 +1056,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.photo.updated",
@@ -1067,7 +1067,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.photo.deleted",
@@ -1078,7 +1078,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.album.created",
@@ -1089,7 +1089,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.album.updated",
@@ -1100,7 +1100,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.album.deleted",
@@ -1111,7 +1111,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.share.created",
@@ -1122,7 +1122,7 @@
    "object_id_required": true,
    "consumers": ["platform.audit", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.share.deleted",
@@ -1133,7 +1133,7 @@
    "object_id_required": true,
    "consumers": ["platform.audit", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.upload.completed",
@@ -1144,7 +1144,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.premium_extension.viewed",
@@ -1155,7 +1155,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "photos.premium_extension.activated",
@@ -1166,7 +1166,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-photos.md` 5.3"
+   "defined_in": "`architektura-photos.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.event.created",
@@ -1177,7 +1177,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.event.updated",
@@ -1188,7 +1188,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.event.deleted",
@@ -1199,7 +1199,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.event.reminder_due",
@@ -1210,7 +1210,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.task.created",
@@ -1221,7 +1221,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.task.updated",
@@ -1232,7 +1232,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.task.completed",
@@ -1243,7 +1243,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.task.deleted",
@@ -1254,7 +1254,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.task.due",
@@ -1265,7 +1265,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.note.created",
@@ -1276,7 +1276,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.note.updated",
@@ -1287,7 +1287,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.note.deleted",
@@ -1298,7 +1298,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.calendar.shared",
@@ -1309,7 +1309,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier", "search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.calendar.unshared",
@@ -1320,7 +1320,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier", "search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.invitation.received",
@@ -1331,7 +1331,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.invitation.replied",
@@ -1342,7 +1342,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.import.completed",
@@ -1353,7 +1353,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.premium_extension.viewed",
@@ -1364,7 +1364,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "calendar.premium_extension.activated",
@@ -1375,7 +1375,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-calendar.md` 5.3"
+   "defined_in": "`architektura-calendar.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.contact.created",
@@ -1386,7 +1386,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.contact.updated",
@@ -1397,7 +1397,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.contact.deleted",
@@ -1408,7 +1408,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.contact.merged",
@@ -1419,7 +1419,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.group.created",
@@ -1430,7 +1430,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.group.updated",
@@ -1441,7 +1441,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.group.deleted",
@@ -1452,7 +1452,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.import.completed",
@@ -1463,7 +1463,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.duplicates.detected",
@@ -1474,7 +1474,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.premium_extension.viewed",
@@ -1485,7 +1485,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "contacts.premium_extension.activated",
@@ -1496,7 +1496,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-contacts.md` 5.3"
+   "defined_in": "`architektura-contacts.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.vault.passphrase_set",
@@ -1507,7 +1507,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.vault.passphrase_changed",
@@ -1518,7 +1518,7 @@
    "object_id_required": false,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.recovery.envelope_created",
@@ -1529,7 +1529,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.recovery.envelope_used",
@@ -1540,7 +1540,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.recovery.envelope_invalidated",
@@ -1551,7 +1551,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.import.completed",
@@ -1562,7 +1562,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.export.completed",
@@ -1573,7 +1573,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.checkup.completed",
@@ -1584,7 +1584,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.premium_extension.viewed",
@@ -1595,7 +1595,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "password.premium_extension.activated",
@@ -1606,7 +1606,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-password.md` 5.3"
+   "defined_in": "`architektura-password.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "wallet.pass.event_upcoming",
@@ -1617,7 +1617,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-wallet.md` 3.3"
+   "defined_in": "`architektura-wallet.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "wallet.pass.expiring",
@@ -1628,7 +1628,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-wallet.md` 3.3"
+   "defined_in": "`architektura-wallet.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "wallet.pass.created",
@@ -1639,7 +1639,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "proposed",
-   "defined_in": "`architektura-wallet.md` 3.3"
+   "defined_in": "`architektura-wallet.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "wallet.pass.updated",
@@ -1650,7 +1650,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "proposed",
-   "defined_in": "`architektura-wallet.md` 3.3"
+   "defined_in": "`architektura-wallet.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "wallet.pass.deleted",
@@ -1661,7 +1661,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "proposed",
-   "defined_in": "`architektura-wallet.md` 3.3"
+   "defined_in": "`architektura-wallet.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "wallet.premium_extension.viewed",
@@ -1672,7 +1672,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-wallet.md` 3.3"
+   "defined_in": "`architektura-wallet.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "wallet.premium_extension.activated",
@@ -1683,7 +1683,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-wallet.md` 3.3"
+   "defined_in": "`architektura-wallet.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "chat.conversation.created",
@@ -1694,7 +1694,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.member.added",
@@ -1705,7 +1705,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.member.removed",
@@ -1716,7 +1716,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.conversation.read",
@@ -1727,7 +1727,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.message.created",
@@ -1738,7 +1738,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier", "search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.message.edited",
@@ -1749,7 +1749,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.message.deleted",
@@ -1760,7 +1760,7 @@
    "object_id_required": true,
    "consumers": ["search.indexer", "home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.request.created",
@@ -1771,7 +1771,7 @@
    "object_id_required": true,
    "consumers": ["home.notifier"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.report.created",
@@ -1782,7 +1782,7 @@
    "object_id_required": true,
    "consumers": ["platform.audit"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.premium_extension.viewed",
@@ -1793,7 +1793,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "chat.premium_extension.activated",
@@ -1804,7 +1804,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-chat.md` 5.4"
+   "defined_in": "`architektura-chat.md`, rozdział „Zdarzenia publikowane i konsumowane”"
   },
   {
    "type": "search.document.indexed",
@@ -1815,7 +1815,7 @@
    "object_id_required": true,
    "consumers": ["memory.indexer"],
    "status": "active",
-   "defined_in": "`architektura-search.md` 3.5"
+   "defined_in": "`architektura-search.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "search.document.deleted",
@@ -1826,7 +1826,7 @@
    "object_id_required": true,
    "consumers": ["memory.indexer"],
    "status": "active",
-   "defined_in": "`architektura-search.md` 3.5"
+   "defined_in": "`architektura-search.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "search.source.disabled",
@@ -1837,7 +1837,7 @@
    "object_id_required": false,
    "consumers": ["memory.indexer"],
    "status": "active",
-   "defined_in": "`architektura-search.md` 3.5"
+   "defined_in": "`architektura-search.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "search.web.limit_reached",
@@ -1848,7 +1848,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-search.md` 3.5"
+   "defined_in": "`architektura-search.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "search.premium_extension.viewed",
@@ -1859,7 +1859,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-search.md` 3.5"
+   "defined_in": "`architektura-search.md`, rozdział „Zdarzenia”"
   },
   {
    "type": "search.premium_extension.activated",
@@ -1870,7 +1870,7 @@
    "object_id_required": false,
    "consumers": ["billing.funnel"],
    "status": "active",
-   "defined_in": "`architektura-search.md` 3.5"
+   "defined_in": "`architektura-search.md`, rozdział „Zdarzenia”"
   }
  ]
 }

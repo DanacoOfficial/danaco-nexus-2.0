@@ -1,4 +1,4 @@
-"""Kontrola 29: niezmienność wersji pakietu wobec rejestru."""
+"""Kontrola „Niezmienność wersji pakietu”: niezmienność wersji pakietu wobec rejestru."""
 
 from __future__ import annotations
 

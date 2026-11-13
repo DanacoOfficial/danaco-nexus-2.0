@@ -1,4 +1,4 @@
-// Nexus One — strona Workspaces: zapisane grupy kart, ich odtwarzanie i zapis bieżącego okna (BR-5, ADR-0033).
+// Nexus One — strona Workspaces: zapisane grupy kart, ich odtwarzanie i zapis bieżącego okna (wymaganie PRD „Workspaces”, ADR-0033).
 // Synchronizację między urządzeniami zapewnia typ SAVED_TAB_GROUP konta Nexus.
 
 import {I18nMixinLit} from '//resources/cr_elements/i18n_mixin_lit.js';

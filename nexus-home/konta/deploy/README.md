@@ -10,7 +10,7 @@ Platforma (`repozytorium/platforma`) i potok wydań `nexus-releases`.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
-| `systemd/` | jednostki serwera i procesu roboczego dla produkcji, testu i przedsionka (`danaco-nexus-identity[-worker][-test|-staging].service`) | krok `tozsamosc.01` | tak |
+| `systemd/` | jednostki serwera i procesu roboczego dla produkcji, testu i przedsionka (`danaco-nexus-identity[-worker][-test|-staging].service`) | krok „Szkielet repozytorium nexus-identity” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

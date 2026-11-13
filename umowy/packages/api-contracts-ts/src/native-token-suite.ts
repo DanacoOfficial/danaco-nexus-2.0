@@ -1,9 +1,8 @@
 import { problemViolations, type ContractCase, type Sender } from "./contract-suite.js";
 
 /**
- * Test zgodności trybu tokenowego BFF (r09 rozdz. 5.4), uruchamiany przez repozytorium na własnym API.
- * Dwa żądania do trasy chronionej `authenticate()`: z tokenem klienta natywnego (`azp` =
- * `nexus-home-android`) oraz z tokenem klienta przeglądarkowego użytym jako Bearer.
+ * Test zgodności trybu tokenowego BFF (dokument „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”, rozdział „Tryb tokenowy BFF”), uruchamiany przez repozytorium.
+ * Żądania do `authenticate()`: z tokenem klienta natywnego (`azp` = `nexus-home-android`) i przeglądarkowego jako Bearer.
  */
 export interface NativeTokenTarget extends Sender {
   nativeAccepted: ContractCase;

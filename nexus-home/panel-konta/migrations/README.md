@@ -10,9 +10,9 @@ Agenci budowy Nexus 2.0 i potok wydań `nexus-releases`.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `env.py` | środowisko Alembic (połączenie asynchroniczne, rola migratora, schematy `public` i `notifications`) | krok `home.01` | tak |
-| `script.py.mako` | szablon migracji z nagłówkiem fazy | krok `home.01` | tak |
-| `versions/` | wersje migracji (`0001` — model danych z rozdz. 2.5; `0002` — schemat `notifications`) | kroki `home.02`, `r07.01` | tak |
+| `env.py` | środowisko Alembic (połączenie asynchroniczne, rola migratora, schematy `public` i `notifications`) | krok „Szkielet repozytorium nexus-home” | tak |
+| `script.py.mako` | szablon migracji z nagłówkiem fazy | krok „Szkielet repozytorium nexus-home” | tak |
+| `versions/` | wersje migracji (`0001` — model danych z rozdziału „Model danych” architektury panelu konta; `0002` — schemat `notifications`) | kroki „Model danych i migracje panelu konta” i „Schemat powiadomień” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

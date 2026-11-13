@@ -41,7 +41,7 @@ def check(
     kinds: Iterable[str] | None = None,
     events: Iterable[str] = EVENTS,
 ) -> Callable[[CheckFunction], CheckFunction]:
-    """Rejestruje funkcję jako kontrolę jakości o danym numerze (rozdz. 2.5.1)."""
+    """Rejestruje funkcję jako kontrolę jakości o danym numerze (architektura-platforma.md, rozdział „Lista kontroli”)."""
 
     def decorator(function: CheckFunction) -> CheckFunction:
         if number in CHECKS:

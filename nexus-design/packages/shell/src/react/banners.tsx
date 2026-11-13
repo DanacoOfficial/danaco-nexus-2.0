@@ -90,7 +90,7 @@ function BannerComponent({ kind, ...props }: BannerComponentProps & { kind: Bann
   );
 }
 
-/** Baner 402 `wymagany-premium`; tytuł i przycisk wynikają z `reason` (tabela 2.4.4.1). */
+/** Baner 402 `wymagany-premium`; tytuł i przycisk wynikają z `reason` (tabela „Teksty banera według `reason`” architektury design). */
 export function PremiumRequiredBanner(props: BannerComponentProps) {
   return <BannerComponent kind="premium-required" {...props} />;
 }

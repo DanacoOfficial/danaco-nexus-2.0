@@ -1,4 +1,4 @@
-"""Kontrola repozytorium (`repository check`, kontrola jakości 2): układ, deklaracja i dryf szablonu."""
+"""Kontrola repozytorium (`repository check`, kontrola jakości „Pliki szablonu”): układ, deklaracja i dryf szablonu."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def tracked_files(directory: Path) -> list[str]:
 
 
 def check_layout(tracked: list[str]) -> list[str]:
-    """Na najwyższym poziomie wyłącznie katalogi z zał. A.13, każdy z `README.md`."""
+    """Na najwyższym poziomie wyłącznie katalogi z załącznika „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”, każdy z `README.md`."""
     top = {name.split("/", 1)[0] for name in tracked if "/" in name}
     findings = [
         f"układ: katalog `{name}/` na najwyższym poziomie jest niedozwolony (zał. A.13)"

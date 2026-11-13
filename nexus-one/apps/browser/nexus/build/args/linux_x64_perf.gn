@@ -1,4 +1,4 @@
-# Linux x64 — budowa pomiarowa (F11: NF-1..NF-3, porównanie z Microsoft Edge): te same optymalizacje co wydanie
+# Linux x64 — budowa pomiarowa (pomiary wydajności: zimny start, nowa karta i pamięć, porównanie z Microsoft Edge): te same optymalizacje co wydanie
 # (is_official_build, ThinLTO, PGO), ale nie jest artefaktem wydania. Klucz CUP pochodzi z NEXUS_GN_ARGS i jest
 # jednorazowym kluczem testowym — aktualizacje takiej budowy nie działają z serwerem produkcyjnym.
 import("//nexus/build/args/common.gni")

@@ -1,4 +1,4 @@
-"""Kontrole 11, 12 i 13: TypeScript, Go i Rust."""
+"""Kontrole „Lint i typy TypeScript”, „Go” i „Rust”: TypeScript, Go i Rust."""
 
 from __future__ import annotations
 

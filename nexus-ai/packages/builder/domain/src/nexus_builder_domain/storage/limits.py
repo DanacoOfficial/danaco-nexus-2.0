@@ -1,4 +1,4 @@
-"""Limity magazynu stron; wartości domyślne z rozdz. 11 architektury modułu."""
+"""Limity magazynu stron; wartości domyślne z rozdziału „Limity i rozliczenie zużycia” architektury modułu."""
 
 from dataclasses import dataclass
 

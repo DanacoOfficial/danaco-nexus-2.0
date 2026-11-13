@@ -1,4 +1,4 @@
-"""Kontrola 6: zależności i konfiguracja Free bez AI (`contracts/free-without-ai.json`)."""
+"""Kontrola „Zależności Free bez AI”: zależności i konfiguracja Free bez AI (`contracts/free-without-ai.json`)."""
 
 from __future__ import annotations
 

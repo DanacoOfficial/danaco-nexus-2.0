@@ -1,4 +1,4 @@
-"""Model danych Nexus Home: tabele z rozdziału 2.5 architektury
+"""Model danych Nexus Home: tabele z rozdziału „Model danych” architektury
 
 Faza: expand
 Revision ID: 0001

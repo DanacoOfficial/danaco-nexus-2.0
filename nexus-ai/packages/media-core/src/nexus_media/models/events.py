@@ -1,4 +1,7 @@
-"""Tabele szyny zdarzeń schematu app (definicja wzorcowa z architektura-nexus.md zał. A.5)."""
+"""Tabele szyny zdarzeń schematu app.
+
+Definicja wzorcowa: architektura-nexus.md, rozdział „Koperta zdarzeń i publikacja”.
+"""
 
 from __future__ import annotations
 

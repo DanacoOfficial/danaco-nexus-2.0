@@ -1,4 +1,4 @@
-"""Katalogi aplikacji: releases (z rollback) i environments/{staging,production} (rozstrzygnięcia 28 i 29)."""
+"""Katalogi aplikacji: releases (z rollback) i environments/{staging,production} (rozstrzygnięcia „Układ projektu i repozytoriów Nexus 2.0” oraz „Wydanie całej aplikacji”)."""
 
 from __future__ import annotations
 

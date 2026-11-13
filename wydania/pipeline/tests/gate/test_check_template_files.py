@@ -1,4 +1,4 @@
-"""Kontrola 2: w PR liczą się uwagi szablonu wprowadzone przez PR."""
+"""Kontrola „Pliki szablonu”: w PR liczą się uwagi szablonu wprowadzone przez PR."""
 
 from __future__ import annotations
 

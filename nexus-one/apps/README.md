@@ -10,9 +10,9 @@ Autorzy składnika, potok budowy artefaktu.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
-| `browser/` | nakładka na Chromium (łatki, kod `//nexus`, skrypty budowy, testy E2E) | krok `one.01` | tak |
-| `sync-server/` | serwer protokołu Chromium Sync (NestJS), wyłącznie tryb Sync | kroki `one.01`, `one.02` | tak |
-| `update-server/` | serwer aktualizacji Omaha 4 (Go) | krok `one.01` | tak |
+| `browser/` | nakładka na Chromium (łatki, kod `//nexus`, skrypty budowy, testy E2E) | krok „Przebudowa repozytorium nexus-one” | tak |
+| `sync-server/` | serwer protokołu Chromium Sync (NestJS), wyłącznie tryb Sync | kroki „Przebudowa repozytorium nexus-one” i „Wydzielenie serwera Sync z nexus-account” | tak |
+| `update-server/` | serwer aktualizacji Omaha 4 (Go) | krok „Przebudowa repozytorium nexus-one” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

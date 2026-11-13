@@ -17,7 +17,7 @@ namespace nexus {
 
 inline constexpr char kNexusSidebarHost[] = "nexus-sidebar.top-chrome";
 inline constexpr char kNexusSidebarUrl[] = "chrome://nexus-sidebar.top-chrome/";
-// Ten sam interfejs jako pełne strony `nexus://cloud` i `nexus://collections` (BR-2, alias ADR-0029).
+// Ten sam interfejs jako pełne strony `nexus://cloud` i `nexus://collections` (wymaganie PRD „Strony wewnętrzne pod `nexus://`”, alias ADR-0029).
 inline constexpr char kNexusCloudPageHost[] = "cloud";
 inline constexpr char kNexusCollectionsPageHost[] = "collections";
 

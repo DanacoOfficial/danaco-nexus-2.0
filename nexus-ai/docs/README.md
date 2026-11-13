@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `audio/` | runbook modułu audio (silniki, kontrola, pomiar pamięci) | krok audio.02 | tak |
+| `audio/` | runbook modułu audio (silniki, kontrola, pomiar pamięci) | krok „Silniki w procesie” planu audio | tak |
 
 
 ## Sprzątanie

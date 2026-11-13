@@ -1,4 +1,6 @@
-"""Ustawienia usługi ze zmiennych środowiska, walidowane przy starcie (S14).
+"""Ustawienia usługi ze zmiennych środowiska, walidowane przy starcie.
+
+Obsługa sekretów zgodnie z zasadą sekretów kontraktu aplikacji Free.
 
 Sekrety nie trafiają do zmiennych wprost: zmienna `*_FILE` wskazuje plik, a ścieżka względna
 jest liczona od `$CREDENTIALS_DIRECTORY` (systemd `LoadCredential`).

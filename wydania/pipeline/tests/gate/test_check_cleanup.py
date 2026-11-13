@@ -1,4 +1,4 @@
-"""Kontrola 27: sprzątanie po przebiegu."""
+"""Kontrola „Sprzątanie”: sprzątanie po przebiegu."""
 
 from __future__ import annotations
 

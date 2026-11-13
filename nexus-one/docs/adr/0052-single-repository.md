@@ -17,7 +17,7 @@ repozytorium na GitHubie.
   (`--allow-unrelated-histories`); pliki komponentów pozostały w tych samych ścieżkach.
 - Zdalne repozytorium: prywatne `https://github.com/DanacoGroup/nexus-one`, gałąź `main`.
 - CI w `.github/workflows/`: potok na komponent, uruchamiany zmianami w jego katalogu; `security.yml`
-  (semgrep z regułami F10, gitleaks) dla całego repozytorium — CodeQL wymaga licencji GitHub Code Security dla
+  (semgrep z regułami przeglądu bezpieczeństwa, gitleaks) dla całego repozytorium — CodeQL wymaga licencji GitHub Code Security dla
   repozytoriów prywatnych; `release-linux.yml` uruchamiany ręcznie. Obrazy usług skanowane Trivy przed publikacją
   w `ghcr.io/danacogroup`.
 - Skrypt wydań serwera Sync (`nexus-infra/sync/wydanie.sh`) klonuje całe repozytorium.

@@ -1,4 +1,4 @@
-# Środowisko wykonawcze (Faza 0)
+# Środowisko wykonawcze (rozpoznanie wstępne przed pracą)
 
 Data pomiaru: 29.09.2026. Host: `danaco-nexus`.
 
@@ -21,14 +21,14 @@ Data pomiaru: 29.09.2026. Host: `danaco-nexus`.
 | ninja | 1.13.2 | Chromium używa własnego `ninja`/`siso` z depot_tools |
 | clang | systemowy | Chromium używa własnego clang pobieranego przez `gclient runhooks` |
 | docker | brak | zastąpiony bezrootowym podmanem (ADR-0012) |
-| actionlint | 1.7.12 | kontrola F12 |
+| actionlint | 1.7.12 | kontrola pakietów i wydań (CI) |
 | trivy | 0.74.0 | skan kontenerów |
 | gitleaks | 8.30.1 | skan sekretów |
 | osv-scanner | 2.6.0 | SCA |
-| semgrep, codeql, zap, axe | dostępne w `/danaco-nexus/danaco-programs/bin` | F10 |
+| semgrep, codeql, zap, axe | dostępne w `/danaco-nexus/danaco-programs/bin` | przegląd bezpieczeństwa |
 | psql, valkey-server | dostępne | lokalne bazy poza kontenerami |
-| ollama | brak | instalacja w F7 |
-| Microsoft Edge | brak | porównanie wydajności w F11 |
+| ollama | brak | instalacja w fazie asystenta |
+| Microsoft Edge | brak | porównanie wydajności w pomiarach wydajności |
 
 ## Wersja Chromium
 

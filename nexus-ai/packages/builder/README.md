@@ -10,11 +10,11 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `domain/` | pakiet `nexus-builder-domain` (opis w `domain/README.md`) | krok builder.01 | tak |
-| `api/` | pakiet `nexus-builder-api` (opis w `api/README.md`) | krok builder.01 | tak |
-| `ui/` | pakiet `@nexus/builder-ui` (opis w `ui/README.md`) | krok builder.01 | tak |
-| `domain/src/nexus_builder_domain/storage/` | walidacja adresów i ścieżek (`paths.py`), limity (`limits.py`), błąd (`errors.py`), bloby na dysku adresowane treścią w obrębie konta (`blobs.py`) | krok builder.03 | tak |
-| `api/src/nexus_builder_api/storage/` | strony (`sites.py`), szkic jako drzewo `site_files` (`drafts.py`), wersje jako manifesty z limitem 50 i ochroną wersji wdrożonych (`versions.py`), sprzątanie blobów (`cleanup.py`) | krok builder.03 | tak |
+| `domain/` | pakiet `nexus-builder-domain` (opis w `domain/README.md`) | krok „Repozytorium nexus-builder” planu builder | tak |
+| `api/` | pakiet `nexus-builder-api` (opis w `api/README.md`) | krok „Repozytorium nexus-builder” planu builder | tak |
+| `ui/` | pakiet `@nexus/builder-ui` (opis w `ui/README.md`) | krok „Repozytorium nexus-builder” planu builder | tak |
+| `domain/src/nexus_builder_domain/storage/` | walidacja adresów i ścieżek (`paths.py`), limity (`limits.py`), błąd (`errors.py`), bloby na dysku adresowane treścią w obrębie konta (`blobs.py`) | krok „Magazyn” planu builder | tak |
+| `api/src/nexus_builder_api/storage/` | strony (`sites.py`), szkic jako drzewo `site_files` (`drafts.py`), wersje jako manifesty z limitem 50 i ochroną wersji wdrożonych (`versions.py`), sprzątanie blobów (`cleanup.py`) | krok „Magazyn” planu builder | tak |
 
 
 ## Magazyn stron

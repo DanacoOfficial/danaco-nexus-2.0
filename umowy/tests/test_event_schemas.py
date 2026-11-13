@@ -13,7 +13,7 @@ from contracts_helpers import (
     wyjatek_dotyczy,
 )
 
-KATALOG_A6 = {
+FOUNDATION_EVENT_CATALOG = {
     "identity": [
         "account.created",
         "account.updated",
@@ -81,7 +81,9 @@ KATALOG_A6 = {
         "premium_extension.activated",
     ],
 }
-TYPY = sorted(f"{wydawca}.{nazwa}" for wydawca, nazwy in KATALOG_A6.items() for nazwa in nazwy)
+TYPY = sorted(
+    f"{wydawca}.{nazwa}" for wydawca, nazwy in FOUNDATION_EVENT_CATALOG.items() for nazwa in nazwy
+)
 
 
 def walidator(schemat, rejestr):
@@ -89,7 +91,9 @@ def walidator(schemat, rejestr):
 
 
 def test_plik_na_kazdy_typ_z_katalogu_a6():
-    fundament = {typ for typ in schematy_zdarzen() if typ.split(".")[0] in KATALOG_A6}
+    fundament = {
+        typ for typ in schematy_zdarzen() if typ.split(".")[0] in FOUNDATION_EVENT_CATALOG
+    }
     assert sorted(fundament) == TYPY
 
 

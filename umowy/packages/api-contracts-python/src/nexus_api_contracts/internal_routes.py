@@ -1,4 +1,4 @@
-"""Trasy wewnętrzne i lista klientów `x-nexus-clients` (zał. A.1.1, A.4)."""
+"""Trasy wewnętrzne i lista klientów `x-nexus-clients` (architektura-nexus.md, załączniki „Konwencje API”, sekcja „Adresy, format, opis”, oraz „Uwierzytelnianie między usługami”)."""
 
 import re
 from collections.abc import Mapping, Sequence

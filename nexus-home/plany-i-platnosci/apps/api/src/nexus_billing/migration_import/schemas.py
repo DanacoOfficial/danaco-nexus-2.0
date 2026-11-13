@@ -1,4 +1,4 @@
-"""Treść wsadów importu (kontrakt `architektura-platnosci.md` część P rozdz. 6)."""
+"""Treść wsadów importu (kontrakt `architektura-platnosci.md`, rozdział „Migracja subskrypcji Stripe — kontrakt danych dla poza planem 2.0”)."""
 
 from __future__ import annotations
 

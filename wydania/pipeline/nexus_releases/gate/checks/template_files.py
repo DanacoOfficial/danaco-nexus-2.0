@@ -1,4 +1,4 @@
-"""Kontrola 2: pliki zarządzane szkieletem repozytorium, układ katalogów i deklaracja składnika."""
+"""Kontrola „Pliki szablonu”: pliki zarządzane szkieletem repozytorium, układ katalogów i deklaracja składnika."""
 
 from __future__ import annotations
 

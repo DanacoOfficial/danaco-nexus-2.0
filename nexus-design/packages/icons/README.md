@@ -17,15 +17,15 @@ Wszystkie interfejsy Nexusa i witryna.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `svg/*.svg` | źródło ikon, jedna ikona na plik | krok `design.05`, dalej ręcznie | tak |
-| `icons.json` | wykaz ikon z kategoriami, opisami i dawnymi nazwami | krok `design.05`, dalej ręcznie | tak |
+| `svg/*.svg` | źródło ikon, jedna ikona na plik | krok „@nexus/design-fonts, @nexus/design-icons”, dalej ręcznie | tak |
+| `icons.json` | wykaz ikon z kategoriami, opisami i dawnymi nazwami | krok „@nexus/design-fonts, @nexus/design-icons”, dalej ręcznie | tak |
 | `sprite.svg` | sprite generowany z `svg/` | `pnpm --filter @nexus/design-icons generate` | tak (zatwierdzony, test pilnuje zgodności) |
 | `src/generated/` | dane ikon i komponenty React generowane z `svg/` | `pnpm --filter @nexus/design-icons generate` | tak (zatwierdzone, test pilnuje zgodności) |
-| `src/generator/` | wczytanie wykazu, kontrola ikon, sprite, moduły generowane | krok `design.05` | tak |
-| `src/react/`, `src/lit/` | komponenty React i element `nx-icon` | krok `design.05` | tak |
-| `src/svg.ts`, `src/names.ts` | parser SVG i nazwy ikon | krok `design.05` | tak |
-| `scripts/generate.ts` | polecenie generujące | krok `design.05` | tak |
-| `tests/` | testy pakietu | krok `design.05` | tak |
+| `src/generator/` | wczytanie wykazu, kontrola ikon, sprite, moduły generowane | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
+| `src/react/`, `src/lit/` | komponenty React i element `nx-icon` | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
+| `src/svg.ts`, `src/names.ts` | parser SVG i nazwy ikon | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
+| `scripts/generate.ts` | polecenie generujące | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
+| `tests/` | testy pakietu | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
 | `dist/` | wynik budowy (`pnpm build`) | `tsc` | nie |
 
 ## Sprzątanie

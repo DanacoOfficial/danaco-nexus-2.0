@@ -1,4 +1,4 @@
-"""Kontrola 7: analiza statyczna bezpieczeństwa (semgrep)."""
+"""Kontrola „Analiza statyczna bezpieczeństwa”: analiza statyczna bezpieczeństwa (semgrep)."""
 
 from __future__ import annotations
 

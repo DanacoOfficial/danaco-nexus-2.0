@@ -5,7 +5,7 @@ function checkSchema(schema: string): string {
   return schema;
 }
 
-/** Wzorcowa migracja tabel `event_outbox` i `processed_events` (zał. A.5), odpowiednik wersji Alembic. */
+/** Wzorcowa migracja tabel `event_outbox` i `processed_events` (architektura-nexus.md, załącznik „Koperta zdarzeń i publikacja”), odpowiednik wersji Alembic. */
 export function outboxUpgradeSql(schema = "app"): string {
   const s = checkSchema(schema);
   return `CREATE TABLE ${s}.event_outbox (

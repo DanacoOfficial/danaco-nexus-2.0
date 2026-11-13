@@ -1,4 +1,4 @@
-"""Kontrola 30: schematy rejestru aplikacji i rozszerzeń (`app.manifest.json`, `extensions*.json`)."""
+"""Kontrola „Schematy rejestru aplikacji i rozszerzeń”: schematy rejestru aplikacji i rozszerzeń (`app.manifest.json`, `extensions*.json`)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-// Nexus One — strona chrome://nexus-workspaces (nexus://workspaces, BR-5, ADR-0033).
+// Nexus One — strona chrome://nexus-workspaces (nexus://workspaces, wymaganie PRD „Workspaces”, ADR-0033).
 //
 // Workspace to zapisana grupa kart Chromium (TabGroupSyncService): zapis, odtworzenie i synchronizacja
 // (typ SAVED_TAB_GROUP) należą do mechanizmu Chromium, strona jest widokiem i punktem sterowania.

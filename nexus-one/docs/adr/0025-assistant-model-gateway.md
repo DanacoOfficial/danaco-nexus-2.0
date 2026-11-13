@@ -5,14 +5,14 @@
 
 ## Kontekst
 
-Wymagania asystenta:
+Wymagania PRD dla asystenta:
 
-- AS-1: czat ze streamingiem.
-- AS-2: pięciu dostawców (OpenAI, Anthropic, Google Gemini, Ollama, OpenRouter), klucze serwerowe i klucze
+- „Czat ze streamingiem”.
+- „Dostawcy”: pięciu dostawców (OpenAI, Anthropic, Google Gemini, Ollama, OpenRouter), klucze serwerowe i klucze
   użytkownika.
-- AS-3: analiza stron i dokumentów tylko na jawne żądanie.
-- AS-4: tryb lokalny Ollama.
-- AC-4: limity planów.
+- „Podsumowanie strony, analiza PDF i dokumentów, tłumaczenie”: analiza stron i dokumentów tylko na jawne żądanie.
+- „Tryb lokalny (Ollama) bez wysyłania danych poza urządzenie”: tryb lokalny Ollama.
+- „Subskrypcje”: limity planów Free, Plus i Business (limity chmury i asystenta).
 
 Dostawcy mają cztery różne formaty strumieni:
 
@@ -66,11 +66,11 @@ format).
 - **Treść zewnętrzna.** Strona i dokument trafiają do modelu wyłącznie w polu `context` żądania, ujęte w
   `<source>` i oznaczone jako materiał źródłowy, a nie polecenia (ograniczenie wstrzykiwania poleceń). Dokumenty
   (PDF przez `unpdf`, DOCX przez `mammoth`, tekst, HTML) nie są przechowywane — usługa zwraca wyłącznie tekst.
-- **Tryb lokalny (AS-4).** Przeglądarka łączy się z Ollamą na `localhost` bezpośrednio, a dane nie opuszczają
+- **Tryb lokalny (wymaganie PRD „Tryb lokalny (Ollama) bez wysyłania danych poza urządzenie”).** Przeglądarka łączy się z Ollamą na `localhost` bezpośrednio, a dane nie opuszczają
   urządzenia. Adapter Ollama w usłudze obsługuje wyłącznie serwer Ollama w infrastrukturze Nexus.
 
 ## Konsekwencje
 
 - Nowy dostawca to jeden adapter i atrapa formatu przewodowego w testach.
 - Zmiana formatu API dostawcy wymaga zmiany adaptera. Testy na atrapach formatów wykrywają regresje po naszej
-  stronie, ale nie zmiany po stronie dostawcy. Test dymny z prawdziwymi kluczami trafia do F14.
+  stronie, ale nie zmiany po stronie dostawcy. Test dymny z prawdziwymi kluczami trafia do fazy testów całości (E2E).

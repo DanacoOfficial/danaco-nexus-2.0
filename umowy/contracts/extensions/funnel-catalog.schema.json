@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://danaco-nexus.pl/schematy/rozszerzenia/funnel-catalog.schema.json",
  "title": "Katalog punktów styku lejka Premium v1",
- "description": "Lista punktów styku lejka Free do Premium (solutions/14-r14.md rozdz. 6.4) używana przez nexus-contract build-registry --catalog: dla każdej aplikacji punkty teaser, które muszą istnieć w deklaracjach, i dozwolonych dostawców Premium.",
+ "description": "Lista punktów styku lejka Free do Premium (dokument „Cennik i lejek”, rozdział „Punkty styku w aplikacjach”) używana przez nexus-contract build-registry --catalog: dla każdej aplikacji punkty teaser, które muszą istnieć w deklaracjach, i dozwolonych dostawców Premium.",
  "type": "object",
  "additionalProperties": false,
  "required": ["schema_version", "apps"],

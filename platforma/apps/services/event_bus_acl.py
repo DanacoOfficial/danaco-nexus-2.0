@@ -1,6 +1,6 @@
 """Plik `users.acl` instancji szyny zdarzeń Valkey, wyprowadzany z rejestru typów zdarzeń.
 
-Uprawnienia składnika wynikają z `contracts/events/registry.json` (solutions/04-r04.md 5.2, 5.3):
+Uprawnienia składnika wynikają z `contracts/events/registry.json` (solutions/04-r04.md, rozdziały „Instancje i środowiska” oraz „Strumienie i grupy konsumentów”):
 publikuje tylko do strumienia `nexus:events:<id>`, czyta strumienie typów, które konsumują jego
 grupy, zapisuje martwe wpisy swoich grup i klucze deduplikacji. Każde uprawnienie to osobny
 selektor ACL, bo klucze zwykłego użytkownika obowiązują dla wszystkich jego poleceń naraz.
@@ -28,7 +28,7 @@ from .valkey_acl import (
 EVENT_REGISTRY_FILE = (
     Path(__file__).resolve().parents[3] / "umowy" / "contracts" / "events" / "registry.json"
 )
-# Nazwa instancji szyny → instancja Valkey z E13 (obsługiwane środowiska rejestru).
+# Nazwa instancji szyny → instancja Valkey z kroku „Valkey z ACL na środowisko” (obsługiwane środowiska rejestru).
 INSTANCES = {"production": "produkcja", "staging": "przedsionki"}
 # Wartości pliku wartości instancji; kontrola na żywo porównuje z nimi `CONFIG GET maxmemory`.
 MAXMEMORY_BYTES = {"production": 1536 * 1024**2, "staging": 384 * 1024**2}

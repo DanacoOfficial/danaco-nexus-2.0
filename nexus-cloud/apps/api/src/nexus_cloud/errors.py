@@ -1,4 +1,7 @@
-"""Błędy `application/problem+json` z katalogu `problems.json` (zał. A.2) i ich obsługa w FastAPI."""
+"""Błędy `application/problem+json` z katalogu `problems.json` i ich obsługa w FastAPI.
+
+Katalog zgodnie z rozdziałem „Katalog typów błędów (RFC 9457)” w architektura-nexus.md.
+"""
 
 import logging
 

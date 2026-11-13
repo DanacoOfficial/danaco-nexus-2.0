@@ -1,4 +1,4 @@
-"""Kontrole 4 i 5: aktualność blokad zależności i podatności z bazy OSV."""
+"""Kontrole „Blokady zależności aktualne” i „Podatności zależności”: aktualność blokad zależności i podatności z bazy OSV."""
 
 from __future__ import annotations
 

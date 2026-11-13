@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Nexus One: generuje pliki .xtb z tłumaczeń utrzymywanych w JSON (NF-8).
+"""Nexus One: generuje pliki .xtb z tłumaczeń utrzymywanych w JSON (wymaganie lokalizacji interfejsu: polski i angielski).
 
 Tłumacze edytują `nexus/app/translations/nexus_strings_<język>.json` ({nazwa komunikatu: tekst}). Plik .xtb
 wymaga identyfikatora-odcisku treści angielskiej, który wylicza parser GRIT z drzewa Chromium. Skrypt
 kończy się błędem, gdy tłumaczenie wskazuje nieistniejący komunikat albo komunikat nie ma tłumaczenia
-(pełne pokrycie języków NF-8).
+(pełne pokrycie języków wymaganych przez lokalizację interfejsu).
 
 Użycie: update-translations.py <katalog src Chromium>
 """

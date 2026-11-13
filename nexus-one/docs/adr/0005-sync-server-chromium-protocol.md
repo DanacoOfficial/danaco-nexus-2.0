@@ -26,7 +26,7 @@ rozszerzenia i profile. Chromium zawiera kompletny silnik synchronizacji po stro
 
 ## Wynik decyzji
 
-Wariant 1, jako moduł `SyncModule` w `nexus-account` (osobny kontroler `/sync/command/`,
+Wariant „Serwer protokołu Chromium Sync”, jako moduł `SyncModule` w `nexus-account` (osobny kontroler `/sync/command/`,
 osobne tabele, osobny limit zapytań), wydzielalny do osobnego wdrożenia tym samym obrazem z innym
 zestawem modułów (`NEXUS_MODULES=sync`).
 

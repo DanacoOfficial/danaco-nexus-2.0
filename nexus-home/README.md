@@ -1,7 +1,7 @@
 # nexus-home/kod
 
 ## Cel
-Repozytorium wewnętrzne aplikacji Nexus Home: platforma główna Nexusa 2.0 (strona, konta, plany i płatności, panel konta). Aplikację wydaje się jako całość (rozstrzygnięcie 29); kopia trafia do `repozytorium/nexus-home` repozytorium `DanacoGroup/danaco-nexus-2.0` (rozstrzygnięcie 28).
+Repozytorium wewnętrzne aplikacji Nexus Home: platforma główna Nexusa 2.0 (strona, konta, plany i płatności, panel konta). Aplikację wydaje się jako całość (rozstrzygnięcie „Wydanie całej aplikacji”); kopia trafia do `repozytorium/nexus-home` repozytorium `DanacoGroup/danaco-nexus-2.0` (rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0”).
 
 ## Kto korzysta
 Budowa Nexus 2.0 (kroki `witryna.*`, `tozsamosc.*`, `platnosci.*`, `home.*`), potok wydań `nexus-releases`, właściciel.

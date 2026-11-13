@@ -1,4 +1,7 @@
-"""`X-Request-Id` (zał. A.1.3): nadanie, zwrot w odpowiedzi i dostęp z kodu usługi."""
+"""`X-Request-Id`: nadanie, zwrot w odpowiedzi i dostęp z kodu usługi.
+
+Zgodnie z rozdziałem „`X-Request-Id`” konwencji API w architektura-nexus.md.
+"""
 
 from contextvars import ContextVar
 

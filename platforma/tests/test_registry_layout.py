@@ -1,4 +1,4 @@
-"""Katalogi rejestru wydań i potoku, dziennik zdarzeń i opisy katalogów (krok platforma.E30)."""
+"""Katalogi rejestru wydań i potoku, dziennik zdarzeń i opisy katalogów (krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki”)."""
 
 from __future__ import annotations
 

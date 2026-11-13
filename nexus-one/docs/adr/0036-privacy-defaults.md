@@ -21,7 +21,7 @@ Google, a Chromium pokazuje ekran wyboru wyszukiwarki tylko w budowach Google Ch
 - Sprawdzanie pisowni online (`spellcheck.use_spelling_service`) jest w Chromium domyślnie wyłączone, a UMA
   wymaga zgody (budowy bez marki Google jej nie pytają i nie wysyłają raportów), więc nie wymagają zmian.
 - Safe Browsing zostaje włączone. Chromium sprawdza adresy według list pobieranych lokalnie. Wyłączenie
-  ochrony przed zastąpieniem jej listą Nexus (F10) obniżyłoby bezpieczeństwo użytkowników (NF-5).
+  ochrony przed zastąpieniem jej listą Nexus (przegląd bezpieczeństwa) obniżyłoby bezpieczeństwo użytkowników (wymaganie PRD „Bezpieczeństwo”: OWASP ASVS 5.0 poziom 2, zero ustaleń High/Critical w skanach).
 
 ## Konsekwencje
 

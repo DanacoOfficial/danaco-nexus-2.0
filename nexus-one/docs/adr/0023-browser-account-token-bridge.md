@@ -37,4 +37,4 @@ Opcja C.
 ## Konsekwencje
 
 - Silnik synchronizacji, magazyn poświadczeń i obsługa błędów uwierzytelniania pozostają kodem Chromium.
-- Test dwóch profili (kontrola F5) wymaga łatek F8: zasilenia konta, adresów i strony `nexus://signin`.
+- Test dwóch profili (kontrola serwera Sync i współpracy z przeglądarką) wymaga łatek z fazy budowy przeglądarki na platformy: zasilenia konta, adresów i strony `nexus://signin`.

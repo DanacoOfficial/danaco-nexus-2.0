@@ -1,7 +1,7 @@
 """Manifest nazw sekretów: które pliki leżą w katalogu `secrets/` składnika i kto je czyta.
 
 Źródłem nazw jest pole `sekrety` wpisów `apps/services/components.json`; tu dochodzą tylko właściciele
-plików i okresy rotacji z architektura-platforma.md rozdz. 5.5.
+plików i okresy rotacji z architektura-platforma.md, rozdział „Sekrety: miejsca i rotacja”.
 """
 
 from __future__ import annotations
@@ -15,18 +15,18 @@ from typing import Any
 from services.registry import SRODOWISKA
 
 # Usługi wspólne środowisk (PostgreSQL, Qdrant, Valkey) należą do platformy głównej nexus-home
-# (rozstrzygnięcie 28): dane w environments/<staging|production>/nexus-home/data.
+# (rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0”): dane w environments/<staging|production>/nexus-home/data.
 KORZEN_SRODOWISK = Path("/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments")
 #: element, do którego należą usługi wspólne środowiska
 ELEMENT_USLUG_WSPOLNYCH = "nexus-home"
 ETAP_SRODOWISKA = {"production": "production", "staging": "staging", "test": "test"}
-# Sekrety leżą poza projektem (rozstrzygnięcie 25): ten sam układ katalogów, inny korzeń.
+# Sekrety leżą poza projektem (rozstrzygnięcie „Zasoby systemowe Nexus 2.0”): ten sam układ katalogów, inny korzeń.
 KORZEN_SEKRETOW = Path("/etc/danaco/secrets/danaco-nexus-2.0")
-# Identyfikator środowiska w rejestrze → katalog środowiska (rozstrzygnięcie 23, glossary-names.md).
+# Identyfikator środowiska w rejestrze → katalog środowiska (rozstrzygnięcie „Układ projektu i katalogów”, glossary-names.md).
 KATALOG_SRODOWISKA = {"produkcja": "production", "test": "test", "przedsionek": "staging"}
 KATALOG_SEKRETOW = "secrets"
 WLASCICIEL_DOMYSLNY = "root"
-# Plik czyta test dymny uruchamiany przez konto potoku (architektura-platforma.md 5.5).
+# Plik czyta test dymny uruchamiany przez konto potoku (architektura-platforma.md, rozdział „Sekrety: miejsca i rotacja”).
 WLASCICIELE_WYJATKI = {
     "dym-konto-free.env": "danaco-nexus-pipeline",
     "dym-konto-premium.env": "danaco-nexus-pipeline",
@@ -66,7 +66,7 @@ class KatalogPotoku:
     tryb: int
 
 
-# Układ pod `KORZEN_SEKRETOW` (architektura-platforma.md rozdz. 5.5, rozstrzygnięcie 25).
+# Układ pod `KORZEN_SEKRETOW` (architektura-platforma.md, rozdział „Sekrety: miejsca i rotacja”; rozstrzygnięcie „Zasoby systemowe Nexus 2.0”).
 KATALOGI_POTOKU = (
     KatalogPotoku("pipeline", "danaco-nexus-pipeline", 0o700),
     KatalogPotoku("pipeline/secrets", "danaco-nexus-pipeline", 0o700),
@@ -80,7 +80,7 @@ MIEJSCA_POTOKU = {
         MiejsceSekretow("releases", "runners/release-secrets", "danaco-nexus-releases"),
     )
 }
-# Token npm powstaje w kroku platforma.E35, więc do tego czasu jego brak nie jest błędem.
+# Token npm powstaje w kroku „Rejestr pakietów (architektura-nexus.md, załącznik „Rejestr pakietów”)”, więc do tego czasu jego brak nie jest błędem.
 SEKRETY_POTOKU = (
     SekretPotoku("pipeline", "release-signing.key", OKRES_KLUCZA_PODPISU_DNI),
     SekretPotoku("pipeline", "release-signing.password", OKRES_KLUCZA_PODPISU_DNI),

@@ -1,4 +1,7 @@
-"""Metryki Prometheus usługi (S8): metryki HTTP w jednym rejestrze procesu."""
+"""Metryki Prometheus usługi: metryki HTTP w jednym rejestrze procesu.
+
+Zgodnie z zasadą metryk kontraktu aplikacji Free.
+"""
 
 from prometheus_client import CollectorRegistry, Counter, Histogram
 

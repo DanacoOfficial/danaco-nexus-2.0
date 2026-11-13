@@ -1,4 +1,4 @@
-// Nexus One — kopia zapasowa profilu (CL-3, ADR-0040).
+// Nexus One — kopia zapasowa profilu (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”, ADR-0040).
 
 #include "nexus/browser/cloud/profile_backup.h"
 

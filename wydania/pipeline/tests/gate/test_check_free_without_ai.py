@@ -1,4 +1,4 @@
-"""Kontrola 6: Free bez AI."""
+"""Kontrola „Zależności Free bez AI”: Free bez AI."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Idempotency-Key (zał. A.1.5) na tabeli `idempotency_requests`."""
+"""Idempotency-Key (architektura-nexus.md, załącznik „Konwencje API”, rozdział „Idempotencja (`Idempotency-Key`)”) na tabeli `idempotency_requests`."""
 
 import asyncio
 import uuid

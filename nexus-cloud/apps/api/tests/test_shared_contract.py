@@ -1,4 +1,7 @@
-"""Test kontraktowy wspólny (zał. A.1.7) uruchomiony na prawdziwej aplikacji usługi."""
+"""Test kontraktowy wspólny uruchomiony na prawdziwej aplikacji usługi.
+
+Zgodnie z rozdziałem „Test kontraktowy wspólny” konwencji API w architektura-nexus.md.
+"""
 
 from collections.abc import Iterator, Mapping
 from typing import Any

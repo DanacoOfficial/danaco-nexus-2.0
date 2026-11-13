@@ -1,4 +1,4 @@
-"""Wzorcowa migracja Alembic tabel `event_outbox` i `processed_events` (zał. A.5).
+"""Wzorcowa migracja Alembic tabel `event_outbox` i `processed_events` (architektura-nexus.md, załącznik „Koperta zdarzeń i publikacja”).
 
 Wywołanie z migracji składnika: `from nexus_api_contracts.outbox_migration import upgrade, downgrade`
 i `upgrade(op)` w funkcji `upgrade()` rewizji. Wymaga zależności opcjonalnej `migrations`.

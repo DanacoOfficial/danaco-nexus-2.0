@@ -1,4 +1,4 @@
-"""Kontrole 19, 30 i 31: kontrakty, rejestr aplikacji i rozszerzeń, wzór środowiska."""
+"""Kontrole „Schematy kontraktów”, „Schematy rejestru aplikacji i rozszerzeń” i „Wzór środowiska”: kontrakty, rejestr aplikacji i rozszerzeń, wzór środowiska."""
 
 from __future__ import annotations
 

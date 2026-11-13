@@ -1,4 +1,4 @@
-"""Kontrole 16, 17 i 18: testy, liczba testów, pokrycie."""
+"""Kontrole „Testy”, „Liczba testów” i „Pokrycie”: testy, liczba testów, pokrycie."""
 
 from __future__ import annotations
 

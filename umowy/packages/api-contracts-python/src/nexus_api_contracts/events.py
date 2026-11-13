@@ -1,4 +1,4 @@
-"""Koperta zdarzeń (zał. A.5): budowa, walidacja schematami z `contracts/events/` i pola zakazane."""
+"""Koperta zdarzeń (architektura-nexus.md, załącznik „Koperta zdarzeń i publikacja”): budowa, walidacja schematami z `contracts/events/` i pola zakazane."""
 
 import json
 import os

@@ -1,4 +1,4 @@
-"""Ścieżki stron z `[accessibility]` i serwer podglądu uruchamiany na czas kontroli 21-23."""
+"""Ścieżki stron z `[accessibility]` i serwer podglądu uruchamiany na czas kontroli „Dostępność”, „Lighthouse” i „Język tekstów publicznych”."""
 
 from __future__ import annotations
 

@@ -1,4 +1,5 @@
-"""Katalogi aplikacji Nexus 2.0 w układzie projektu (rozstrzygnięcia 28 i 29, przebudowa 10.10.2026).
+"""Katalogi aplikacji Nexus 2.0 w układzie projektu (rozstrzygnięcia „Układ projektu i repozytoriów Nexus 2.0” oraz „Wydanie całej aplikacji”,
+przebudowa 10.10.2026).
 
 Każda aplikacja (element `nexus-<aplikacja>`) ma `releases/nexus-<aplikacja>/` (wersje, zapisuje potok)
 z `rollback/` (punkty cofnięcia produkcji) oraz `environments/{staging,production}/nexus-<aplikacja>/`

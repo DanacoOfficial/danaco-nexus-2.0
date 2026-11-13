@@ -6,7 +6,7 @@ const LEGACY_PREFIX = { blog: "/portal/blog", wiedza: "/portal/wiedza", dokument
 /** Rodzaj z eksportu wersji 1 na rodzaj kontraktu wersji 2 i aplikację: dokumentacja portalu dotyczy dziś Nexus AI. */
 const KIND_MAP = { blog: ["blog", null], wiedza: ["wiedza", null], dokumentacja: ["pomoc", "ai"], strona: ["strona", null] };
 
-/** Dawne adresy portalu w treści pozycji na adresy witryny według uzgodnionej listy par (architektura witryny, rozdz. 5.4.1). */
+/** Dawne adresy portalu w treści pozycji na adresy witryny według uzgodnionej listy par (architektura witryny, rozdział „Uzgodniona lista par adresów treści”). */
 const LEGACY_PATH_REWRITES = [
   [/\/portal\/dokumentacja\/([a-z0-9-]+)/g, "/pomoc/ai/$1"],
   [/\/portal\/(blog|wiedza)(?![\w-])/g, "/$1"],

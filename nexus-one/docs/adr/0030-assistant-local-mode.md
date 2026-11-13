@@ -5,8 +5,8 @@
 
 ## Kontekst
 
-AS-4 wymaga trybu lokalnego (Ollama), w którym dane nie opuszczają urządzenia. Usługa `nexus-copilot` obsługuje
-Ollamę jako dostawcę serwerowego (ADR-0025), ale wtedy treść rozmowy przechodzi przez serwery Nexus. Tego AS-4
+Wymaganie PRD „Tryb lokalny (Ollama) bez wysyłania danych poza urządzenie” wymaga trybu lokalnego (Ollama), w którym dane nie opuszczają urządzenia. Usługa `nexus-copilot` obsługuje
+Ollamę jako dostawcę serwerowego (ADR-0025), ale wtedy treść rozmowy przechodzi przez serwery Nexus. Tego wymaganie PRD „Tryb lokalny (Ollama) bez wysyłania danych poza urządzenie”
 zabrania. Panel asystenta (ADR-0028) prowadzi całą komunikację z procesu przeglądarki, więc to proces
 przeglądarki może rozmawiać bezpośrednio z Ollamą na urządzeniu.
 

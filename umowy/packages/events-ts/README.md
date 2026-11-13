@@ -1,12 +1,12 @@
 # @nexus/events (TypeScript)
 
 ## Cel
-Biblioteka szyny zdarzeń Nexusa 2.0 (`solutions/04-r04.md` rozdz. 5) dla składników z backendem w TypeScripcie. Odpowiada 1:1 bibliotece `nexus-events` (Python): publikacja przez tabelę `event_outbox` w transakcji składnika, przekaźnik do Valkey Streams budzony `LISTEN/NOTIFY`, konsument grupy z idempotencją po `processed_events` (albo kluczem deduplikacji w Valkey), przejmowanie porzuconych wpisów (`XAUTOCLAIM`), strumień martwych wpisów po 10 nieudanych dostarczeniach, prefiks środowiska w nazwach strumieni, moduł cyklu życia konta (usunięcie i eksport z potwierdzeniem w `nexus-identity`) oraz metryki `nexus_events_*`.
+Biblioteka szyny zdarzeń Nexusa 2.0 (dokument „Wspólne dane i synchronizacja”, rozdział „Szyna zdarzeń na Valkey”) dla składników z backendem w TypeScripcie. Odpowiada 1:1 bibliotece `nexus-events` (Python): publikacja przez tabelę `event_outbox` w transakcji składnika, przekaźnik do Valkey Streams budzony `LISTEN/NOTIFY`, konsument grupy z idempotencją po `processed_events` (albo kluczem deduplikacji w Valkey), przejmowanie porzuconych wpisów (`XAUTOCLAIM`), strumień martwych wpisów po 10 nieudanych dostarczeniach, prefiks środowiska w nazwach strumieni, moduł cyklu życia konta (usunięcie i eksport z potwierdzeniem w `nexus-identity`) oraz metryki `nexus_events_*`.
 
 Klient Valkey to `iovalkey` przez gniazdo uniksowe. Koperta i rejestr typów pochodzą z `@nexus/api-contracts`, niczego nie dublujemy. Polecenia operatora (`tail`, `pending`, `requeue`, `emit`, `acl`) zostają w Pythonie (`nexus-events`).
 
 ## Kto korzysta
-Procesy `api` i `worker` składników w TypeScripcie (nadawcy i konsumenci), kroki `r04.R10` i `r04.K07` (zestawy zgodności).
+Procesy `api` i `worker` składników w TypeScripcie (nadawcy i konsumenci) oraz zestawy zgodności usunięcia konta i szkieletu usługi.
 
 ## Konfiguracja
 | Zmienna | Znaczenie |
@@ -33,15 +33,15 @@ Procesy `api` i `worker` składników w TypeScripcie (nadawcy i konsumenci), kro
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `package.json`, `tsconfig*.json`, `vitest.config.ts` | opis pakietu, kompilacja, testy | krok `r04.R05` | tak |
-| `src/config.ts`, `streams.ts`, `connection.ts`, `timing.ts`, `logger.ts`, `valkey-reply.ts` | ustawienia, nazwy strumieni, klient Valkey, pomocnicze | krok `r04.R05` | tak |
-| `src/registry.ts`, `envelope.ts` | rejestr typów, budowa i odczyt koperty | krok `r04.R05` | tak |
-| `src/sql.ts`, `transaction.ts`, `outbox.ts`, `relay.ts` | schemat, transakcja, zapis w outboksie, przekaźnik | krok `r04.R05` | tak |
-| `src/consumer.ts`, `monitoring.ts` | konsument grupy, odczyt stanu grup | krok `r04.R05` | tak |
-| `src/account-lifecycle.ts`, `identity-receipts.ts` | usunięcie i eksport konta, klient HTTP tras `nexus-identity` | krok `r04.R05` | tak |
-| `src/metrics.ts`, `health.ts` | metryki Prometheusa, kontrola gotowości | krok `r04.R05` | tak |
-| `test/` | testy modułów, scenariuszy awarii i test krzyżowy z Pythonem | krok `r04.R05` | tak |
-| `test/support/` | instancje Valkey i PostgreSQL, fixtury, partner Python `python/cross_peer.py` | krok `r04.R05` | tak |
+| `package.json`, `tsconfig*.json`, `vitest.config.ts` | opis pakietu, kompilacja, testy | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `src/config.ts`, `streams.ts`, `connection.ts`, `timing.ts`, `logger.ts`, `valkey-reply.ts` | ustawienia, nazwy strumieni, klient Valkey, pomocnicze | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `src/registry.ts`, `envelope.ts` | rejestr typów, budowa i odczyt koperty | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `src/sql.ts`, `transaction.ts`, `outbox.ts`, `relay.ts` | schemat, transakcja, zapis w outboksie, przekaźnik | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `src/consumer.ts`, `monitoring.ts` | konsument grupy, odczyt stanu grup | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `src/account-lifecycle.ts`, `identity-receipts.ts` | usunięcie i eksport konta, klient HTTP tras `nexus-identity` | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `src/metrics.ts`, `health.ts` | metryki Prometheusa, kontrola gotowości | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `test/` | testy modułów, scenariuszy awarii i test krzyżowy z Pythonem | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `test/support/` | instancje Valkey i PostgreSQL, fixtury, partner Python `python/cross_peer.py` | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu. `dist/` i `node_modules/` powstają przy budowie i nie są w repozytorium. Instancje próbne testów znikają po teście.

@@ -1,4 +1,4 @@
-"""Kontrola 32: układ i rozmiar kodu, rozmiar PR oraz granice warstw (zał. A.13)."""
+"""Kontrola „Układ i rozmiar kodu”: układ i rozmiar kodu, rozmiar PR oraz granice warstw (załącznik „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”)."""
 
 from __future__ import annotations
 

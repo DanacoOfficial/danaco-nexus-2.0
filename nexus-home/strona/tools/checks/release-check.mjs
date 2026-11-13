@@ -15,7 +15,7 @@ function lighthousePaths() {
 }
 
 /**
- * Kontrola wersji (architektura-witryna.md rozdz. 9.2): kod wyjścia 1 przy przekroczeniu któregokolwiek progu.
+ * Kontrola wersji (architektura-witryna.md, rozdział „Kontrola wersji”): kod wyjścia 1 przy przekroczeniu któregokolwiek progu.
  * `--only` wybiera części: weight, browser, lighthouse (domyślnie wszystkie); `--runs` to liczba przebiegów Lighthouse.
  */
 const dist = distDirectory();

@@ -6,10 +6,10 @@ System projektowy: tokeny, komponenty, powłoka aplikacji, znaki. Składnik ekos
 Kod składnika według architektury `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/architektura-design.md` i kroków planu `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/plan-wykonawczy-design.md`.
 
 ## Układ
-Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (dokumentacja Storybook i galeria), `packages/` (biblioteki), `contracts/` (kopie kontraktów), `extensions/`, `tests/`, `tools/` (codemody), `deploy/`. Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
+Model Vercel/Turborepo (`architektura-nexus.md`, załącznik „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”): `apps/` (dokumentacja Storybook i galeria), `packages/` (biblioteki), `contracts/` (kopie kontraktów), `extensions/`, `tests/`, `tools/` (codemody), `deploy/`. Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
 
 ## Zasady
-Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie „Wydanie całej aplikacji” z `architektura-nexus.md`: jednostką wydania jest aplikacja z jednym repozytorium wewnętrznym `kod/`); pliki ≤ 400 linii; ekrany z kontrolą jakości „działa i wygląda” (kontrola `ekrany`: przejście ekranów i działań, zrzuty ze wzorcem, konsola i odpowiedzi HTTP).
 
 ## Narzędzia
 Obszar roboczy pnpm (`pnpm-workspace.yaml`), Node z `.nvmrc`, TypeScript, ESLint, Prettier i Vitest z progiem pokrycia 90%. Polecenia w korzeniu: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build`. Wersje pakietów (`version` w `package.json`) podnosi krok zmieniający pakiet. Deklaracja składnika (rodzaj `package`, kontrakt `design.shell`) jest w `nexus-release.toml`.
@@ -31,7 +31,7 @@ Wszystkie aplikacje Nexus 2.0 (pakiety `@nexus/*`), zespół budowy (kroki `desi
 | `contracts/` | kontrakty i oczekiwania wobec innych składników | szkielet repozytorium i kroki planu | tak |
 | `deploy/` | wdrożenie: szablony jednostek, wartości etapów, wydanie | szkielet repozytorium i kroki planu | tak |
 | `eslint.config.mjs` | konfiguracja ESLint | szkielet repozytorium i kroki planu | tak |
-| `eslint.rules.mjs` | reguły rozmiaru i granic warstw (zał. A.13), zarządzane szablonem | szkielet repozytorium i kroki planu | tak |
+| `eslint.rules.mjs` | reguły rozmiaru i granic warstw (załącznik „Układ repozytorium i struktura kodu” architektury Nexus), zarządzane szablonem | szkielet repozytorium i kroki planu | tak |
 | `extensions/` | deklaracja punktów rozszerzeń Premium | szkielet repozytorium i kroki planu | tak |
 | `lefthook.yml` | haki git przed zatwierdzeniem | szkielet repozytorium i kroki planu | tak |
 | `nexus-release.toml` | deklaracja składnika dla potoku wydań | szkielet repozytorium i kroki planu | tak |

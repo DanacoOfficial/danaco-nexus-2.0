@@ -1,5 +1,5 @@
 // Nexus One — wspólna podstawa panelu bocznego: stan operacji, błędy, pobrania i kopie zapasowe w Nexus Cloud
-// (CL-3, ADR-0040). Sekcje historii, notatek i kolekcji dokłada NexusSidebarAppElement.
+// (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”, ADR-0040). Sekcje historii, notatek i kolekcji dokłada NexusSidebarAppElement.
 
 import {I18nMixinLit} from '//resources/cr_elements/i18n_mixin_lit.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
@@ -41,7 +41,7 @@ export class NexusSidebarBackupElement extends NexusSidebarBackupElementBase {
     return true;
   }
 
-  // Pobrania i kopie zapasowe (CL-3, ADR-0040).
+  // Pobrania i kopie zapasowe (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”, ADR-0040).
   protected async loadCloudExtras_() {
     this.downloads_ = await this.proxy_.listDownloads();
     const {backups, failure} = await this.proxy_.listBackups();

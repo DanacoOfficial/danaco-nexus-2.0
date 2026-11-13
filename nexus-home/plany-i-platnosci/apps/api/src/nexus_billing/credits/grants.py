@@ -1,6 +1,6 @@
 """Przydziały kredytów: plan, odnowienie, doładowanie i bilans otwarcia.
 
-Przydziału startowego nie ma (D28): konto z planem z AI dostaje przydział `plan` za pierwszą
+Przydziału startowego nie ma (decyzja o braku przydziału startowego `start`): konto z planem z AI dostaje przydział `plan` za pierwszą
 opłaconą fakturę, a plan bez kredytów okresu (`credits_per_period` puste lub 0) nie księguje nic.
 Idempotencję daje identyfikator obiektu Stripe (`in_…` faktury, `cs_…` sesji płatności).
 """
@@ -61,7 +61,7 @@ async def grant_renewal(
 ) -> Entry | None:
     """Dopisuje przydział okresu; saldo po odnowieniu nie przekracza `cap_periods × credits_per_period`.
 
-    Granica (S-r03-3, wariant b) ogranicza tylko odnowienie; doładowania nie mają granicy.
+    Granica (kumulacja kredytów z planu) ogranicza tylko odnowienie; doładowania nie mają granicy.
     Powtórzenie tej samej faktury zwraca wpis bez zmian, także gdy granica obcięłaby przydział.
     """
     if not credits_per_period:

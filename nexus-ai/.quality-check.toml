@@ -1,4 +1,4 @@
-# Konfiguracja szybkiej kontroli jakości serwera (`danaco-quality-check`, rozdział 2.5.0 architektury platformy); plik zarządzany szkieletem.
+# Konfiguracja szybkiej kontroli jakości serwera (`danaco-quality-check`, rozdział „Trzy poziomy kontroli” architektury platformy); plik zarządzany szkieletem.
 [check]
 base = "HEAD"
 # Rewizje Alembic ładuje alembic z pliku, a nie import w procesie testu, więc danaco-quality-check nie umie

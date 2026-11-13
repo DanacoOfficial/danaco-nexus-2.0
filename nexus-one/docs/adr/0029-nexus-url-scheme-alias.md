@@ -5,7 +5,7 @@
 
 ## Kontekst
 
-PRD (BR-2) wymaga stron wewnętrznych pod `nexus://`, np. `nexus://settings` lub `nexus://nexus-signin`. W Chromium strony WebUI działają pod schematem `chrome://`. Ten schemat jest
+PRD (wymaganie „Strony wewnętrzne pod `nexus://`”) wymaga stron pod `nexus://`, np. `nexus://settings` lub `nexus://nexus-signin`. W Chromium strony WebUI działają pod schematem `chrome://`. Ten schemat jest
 zakodowany w bezpieczeństwie procesu (`ChildProcessSecurityPolicy`), rejestrze WebUI, polityce CSP
 i w setkach testów. Rozważone warianty:
 
@@ -18,7 +18,7 @@ i w setkach testów. Rozważone warianty:
 
 ## Decyzja
 
-Wariant 2. Łatka `0006-nexus-url-scheme-alias.patch` zmienia cztery miejsca:
+Wariant „Alias w warstwie omniboksu”. Łatka `0006-nexus-url-scheme-alias.patch` zmienia cztery miejsca:
 
 - `components/url_formatter/url_fixer.cc` — schemat `nexus` jest traktowany jak `about`/`chrome` i
   przepisywany na `chrome://` (także bez hosta, np. `nexus:` → `chrome://version`);

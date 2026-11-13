@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `web/` | witryna produktu (Astro): strony, treść w `src/data/`, budowa wariantów produkcji i przedsionka | witryna.02, witryna.06 | tak |
+| `web/` | witryna produktu (Astro): strony, treść w `src/data/`, budowa wariantów produkcji i przedsionka | kroki „Potok kontroli jakości witryny” i „Teksty witryny” | tak |
 
 
 ## Sprzątanie

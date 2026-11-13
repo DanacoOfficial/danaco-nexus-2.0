@@ -1,4 +1,4 @@
-"""Kontrola 4: blokady zależności aktualne."""
+"""Kontrola „Blokady zależności aktualne”: blokady zależności aktualne."""
 
 from __future__ import annotations
 

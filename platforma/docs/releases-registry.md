@@ -1,7 +1,7 @@
 # Rejestr wydań
 
 ## Cel
-Opis rejestru wydań aplikacji Nexus 2.0 (rozstrzygnięcie 29): katalog rejestru `/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania` (poza git), katalogi wersji i środowisk w elementach aplikacji, niezmienność wersji, kontrola integralności i sprzątanie. Kod: pakiet `nexus_releases` w `../../wydania/pipeline/` i polecenie `nexus-platform services` w `../apps/services/`.
+Opis rejestru wydań aplikacji Nexus 2.0 (rozstrzygnięcie „Wydanie całej aplikacji”): katalog rejestru `/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/wydania` (poza git), katalogi wersji i środowisk w elementach aplikacji, niezmienność wersji, kontrola integralności i sprzątanie. Kod: pakiet `nexus_releases` w `../../wydania/pipeline/` i polecenie `nexus-platform services` w `../apps/services/`.
 
 ## Kto korzysta
 Potok wydań (przyjęcie, przedsionek, produkcja, cofnięcie), kontrola cykliczna, właściciel serwera.
@@ -23,7 +23,7 @@ Wydaje się całą aplikację, czyli element z jednym repozytorium wewnętrznym 
 | `<element>/przywracanie/1…20` | poprzednie wersje produkcji, od najnowszej; przedsionek nie ma punktów cofnięcia |
 | `<element>/przywracanie/bazowy` | pierwsza wersja produkcyjna, nie przesuwa się |
 
-Wersja jest niezmienna: po przyjęciu należy do roota i nie ma prawa zapisu (`danaco-nexus-releases-seal`); pliki niezmienione względem poprzedniej wersji są dowiązaniami twardymi. Przestawienie środowiska zmienia jedno dowiązanie jednym `rename(2)` i restartuje usługi wszystkich składników aplikacji (`nexus-platform services switch`, opis w `../apps/services/README.md`). Środowisko `test` jest wstrzymane (rozstrzygnięcie 29 pkt 9).
+Wersja jest niezmienna: po przyjęciu należy do roota i nie ma prawa zapisu (`danaco-nexus-releases-seal`); pliki niezmienione względem poprzedniej wersji są dowiązaniami twardymi. Przestawienie środowiska zmienia jedno dowiązanie jednym `rename(2)` i restartuje usługi wszystkich składników aplikacji (`nexus-platform services switch`, opis w `../apps/services/README.md`). Środowisko `test` jest wstrzymane (rozstrzygnięcie „Wydanie całej aplikacji”, punkt o wstrzymanym środowisku `test`).
 
 ## Kontrola integralności
 `python -m nexus_releases --releases <katalog> --locks <katalog> --all check [--json]` przelicza sumy każdej wersji wskazanej kanałem rejestru albo listą poprzednich (`--component <id>` zawęża kontrolę do jednej aplikacji, `--ecosystem` do ekosystemu).

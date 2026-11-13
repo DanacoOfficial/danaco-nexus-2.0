@@ -1,4 +1,4 @@
-"""Scenariusze awarii na prawdziwym Valkey i PostgreSQL (kryteria kroku r04.R04)."""
+"""Scenariusze awarii na prawdziwym Valkey i PostgreSQL (kryteria ukończenia biblioteki szyny zdarzeń w Pythonie)."""
 
 import asyncio
 import os

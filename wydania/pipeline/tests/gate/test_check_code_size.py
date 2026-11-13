@@ -1,4 +1,4 @@
-"""Kontrola 32: układ i rozmiar kodu, rozmiar PR, granice warstw."""
+"""Kontrola „Układ i rozmiar kodu”: układ i rozmiar kodu, rozmiar PR, granice warstw."""
 
 from __future__ import annotations
 

@@ -77,7 +77,7 @@ NEXUS_JOBS=24 apps/browser/scripts/build.sh linux_x64_dev chrome
 ```
 
 Na serwerze produkcyjnym budowa idzie w tle: `nohup nice -n 19 ionice -c3 … > logs/<nazwa>.log 2>&1 &`.
-Warianty są w `nexus/build/args/`. Budowy oficjalne wymagają klucza CUP (B11), który potok wydań przekazuje
+Warianty są w `nexus/build/args/`. Budowy oficjalne wymagają klucza CUP (blokada „Klucz CUP serwera aktualizacji”), który potok wydań przekazuje
 zmienną `NEXUS_GN_ARGS`.
 
 ### Testy E2E

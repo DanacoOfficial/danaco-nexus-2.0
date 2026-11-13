@@ -6,10 +6,10 @@ Płatności i uprawnienia: plany, Stripe, Google Play, App Store, kredyty, limit
 Kod składnika według architektury `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/architektura-platnosci.md` i kroków planu `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/plan-wykonawczy-platnosci.md`.
 
 ## Układ
-Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `packages/` (biblioteki), `openapi/` (opis API), `contracts/` (kontrakty), `migrations/` (migracje), `config/` (dane deklaratywne), `tests/` (testy), `deploy/` (wdrożenie), `docs/` (dokumentacja). Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
+Model Vercel/Turborepo (`architektura-nexus.md`, załącznik „Układ repozytorium i struktura kodu”): `apps/` (programy), `packages/` (biblioteki), `openapi/` (opis API), `contracts/` (kontrakty), `migrations/` (migracje), `config/` (dane deklaratywne), `tests/` (testy), `deploy/` (wdrożenie), `docs/` (dokumentacja). Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
 
 ## Zasady
-Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie „Wydanie całej aplikacji”); pliki ≤ 400 linii; ekrany z kontrolą jakości „Działa i wygląda” (rozstrzygnięcie „Działa i wygląda”).
 
 ## Testy
 `UV_PROJECT_ENVIRONMENT=$TMPDIR/venv-billing uv sync --python 3.12`, potem `uv run pytest` (testy PostgreSQL uruchamiają tymczasowy klaster przez `initdb` i `pg_ctl`) oraz `node --test tests/contract`. Zależność `nexus-api-contracts` pochodzi z indeksu pakietów `nexus` (`http://127.0.0.1:4874/simple/`).
@@ -33,7 +33,7 @@ Zespół budowy Nexus 2.0 (kroki `platnosci.*`), potok wydań, Nexus Home i apli
 | `deploy/` | wdrożenie: szablony jednostek, wartości etapów, wydanie | szkielet repozytorium i kroki planu | tak |
 | `docs/` | dokumentacja: ADR, architektura, instrukcje | szkielet repozytorium i kroki planu | tak |
 | `eslint.config.mjs` | konfiguracja ESLint | szkielet repozytorium i kroki planu | tak |
-| `eslint.rules.mjs` | reguły rozmiaru i granic warstw (zał. A.13), zarządzane szablonem | szkielet repozytorium i kroki planu | tak |
+| `eslint.rules.mjs` | reguły rozmiaru i granic warstw (architektura-nexus.md, załącznik „Układ repozytorium i struktura kodu”), zarządzane szablonem | szkielet repozytorium i kroki planu | tak |
 | `lefthook.yml` | haki git przed zatwierdzeniem | szkielet repozytorium i kroki planu | tak |
 | `migrations/` | migracje bazy | szkielet repozytorium i kroki planu | tak |
 | `nexus-release.toml` | deklaracja składnika dla potoku wydań | szkielet repozytorium i kroki planu | tak |

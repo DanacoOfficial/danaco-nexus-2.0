@@ -1,11 +1,11 @@
-// Nexus One — pomiary wydajności przeglądarki (F11, PRD NF-1..NF-3) na zbudowanej binarce.
+// Nexus One — pomiary wydajności przeglądarki (wymagania PRD „Zimny start przeglądarki”, „Otwarcie nowej karty” i „Pamięć”) na zbudowanej binarce.
 //
-//   NF-1  zimny start: od uruchomienia procesu do gotowości punktu CDP i załadowania pierwszej karty
+//   zimny start (poniżej 2 s): od uruchomienia procesu do gotowości punktu CDP i załadowania pierwszej karty
 //         (mediana z N prób, każdy start na nowym profilu);
-//   NF-2  nowa karta: First Contentful Paint strony chrome://newtab liczony od startu nawigacji;
-//   NF-3  pamięć: suma PSS wszystkich procesów przeglądarki po otwarciu 10 kart z lokalnego serwera stron.
+//   nowa karta (poniżej 300 ms): First Contentful Paint strony chrome://newtab liczony od startu nawigacji;
+//   pamięć (mniej niż Microsoft Edge w tym samym scenariuszu): suma PSS wszystkich procesów przeglądarki po otwarciu 10 kart z lokalnego serwera stron.
 //
-// Wynik: JSON na stdout (do docs/performance/). Kod wyjścia 1, gdy mediana przekracza budżet NF-1 lub NF-2.
+// Wynik: JSON na stdout (do docs/performance/). Kod wyjścia 1, gdy mediana przekracza budżet zimnego startu lub nowej karty.
 // Użycie: node browser-metrics.mjs <binarka chrome> [liczba prób, domyślnie 7]
 
 import {spawn} from 'node:child_process';
@@ -30,7 +30,7 @@ const median = (values) => {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
-// Strony testowe NF-3: typowa treść (tekst, obrazy SVG, skrypt) serwowana lokalnie — pomiar bez sieci.
+// Strony testowe pomiaru pamięci: typowa treść (tekst, obrazy SVG, skrypt) serwowana lokalnie — pomiar bez sieci.
 function startPages() {
   const server = createServer((request, response) => {
     const id = Number(new URL(request.url, 'http://x').searchParams.get('id') ?? 0);

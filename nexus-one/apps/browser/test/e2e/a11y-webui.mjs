@@ -1,4 +1,4 @@
-// Nexus One — audyt dostępności stron Nexus (NF-4: WCAG 2.2 AA, brak naruszeń axe o wadze serious/critical).
+// Nexus One — audyt dostępności stron Nexus (wymaganie PRD „Dostępność”: WCAG 2.2 AA we wszystkich widokach i motywach, brak naruszeń axe o wadze serious/critical).
 // Strony: nowa karta, Workspaces, logowanie, panel asystenta, panel Nexus oraz jego pełne strony nexus://cloud
 // i nexus://collections — w motywie jasnym i ciemnym.
 //

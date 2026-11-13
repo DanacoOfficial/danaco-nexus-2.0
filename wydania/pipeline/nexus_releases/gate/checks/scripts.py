@@ -1,4 +1,4 @@
-"""Kontrola 14: shellcheck na każdym śledzonym skrypcie powłoki."""
+"""Kontrola „Skrypty powłoki”: shellcheck na każdym śledzonym skrypcie powłoki."""
 
 from __future__ import annotations
 

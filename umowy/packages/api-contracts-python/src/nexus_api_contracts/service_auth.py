@@ -1,4 +1,4 @@
-"""Token usługi `client_credentials` z `private_key_jwt` (RFC 7523), zał. A.4."""
+"""Token usługi `client_credentials` z `private_key_jwt` (RFC 7523), architektura-nexus.md, załącznik „Uwierzytelnianie między usługami”."""
 
 import time
 import uuid

@@ -5,7 +5,7 @@
 
 ## Kontekst
 
-PRD wymaga panelu bocznego z asystentem (BR-3, AS-1, AS-3). W Chromium 154:
+PRD wymaga panelu bocznego z asystentem (wymagania PRD „Sidebar z modułami”, „Czat ze streamingiem” i „Podsumowanie strony, analiza PDF i dokumentów, tłumaczenie”). W Chromium 154:
 
 - panele boczne to wpisy `SidePanelEntry` rejestrowane w `SidePanelHelper::PopulateGlobalEntries`, z akcją
   paska narzędzi w `BrowserActions`;
@@ -27,14 +27,14 @@ PRD wymaga panelu bocznego z asystentem (BR-3, AS-1, AS-3). W Chromium 154:
   (`SimpleURLLoader::DownloadAsStream`) i przekazuje stronie zdarzenia `OnStreamStart/Delta/Done/Error`.
   Przerwanie przez użytkownika zamyka połączenie, a usługa zapisuje odpowiedź częściową jako `cancelled`.
 - „Podsumuj stronę” i „Przetłumacz stronę” pobierają tekst bieżącej karty (`content_extraction::GetInnerText`)
-  wyłącznie po kliknięciu (AS-3). Tekst trafia do usługi w polu `context` jako materiał źródłowy.
+  wyłącznie po kliknięciu (wymaganie PRD „Podsumowanie strony, analiza PDF i dokumentów, tłumaczenie”: treść strony tylko na jawne żądanie). Tekst trafia do usługi w polu `context` jako materiał źródłowy.
 - Adres usługi: argument GN `nexus_assistant_url`, a w testach przełącznik `--nexus-assistant-url`.
 - Napisy interfejsu (nazwa asystenta, tytuł, podpowiedź, wpisy menedżera zadań) pochodzą z własnego zasobu GRIT
   `nexus/app/nexus_strings.grd` z tłumaczeniem polskim (ADR-0009).
 
 ## Konsekwencje
 
-- Tryb lokalny Ollama (AS-4, bez wysyłania danych poza urządzenie) jest osobną ścieżką w F9. Wymaga połączenia
+- Tryb lokalny Ollama (wymaganie PRD „Tryb lokalny (Ollama) bez wysyłania danych poza urządzenie”) jest osobną ścieżką w fazie stron Nexus (WebUI). Wymaga połączenia
   z `localhost` z procesu przeglądarki i ustawienia w panelu.
 - Nazwa WebUI `NexusAssistant` jest dopisana do wariantów `WebUIName` w
   `tools/metrics/histograms/metadata/page/histograms.xml`. Z tej listy generowany jest `webui_name_variants.h`,

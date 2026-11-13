@@ -1,4 +1,4 @@
-"""Kontrola 20: migracje fazy expand tylko addące."""
+"""Kontrola „Migracje wstecznie zgodne”: migracje fazy expand tylko addące."""
 
 from __future__ import annotations
 

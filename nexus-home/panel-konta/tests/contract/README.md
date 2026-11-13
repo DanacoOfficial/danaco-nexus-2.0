@@ -9,8 +9,8 @@ Kontrola jakości repozytorium.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok `home.01` | tak |
-| `test_declarations.py` | manifest, deklaracja Premium, wersja Pythona | krok `home.01` | tak |
+| `README.md` | opis katalogu | krok „Szkielet repozytorium nexus-home” | tak |
+| `test_declarations.py` | manifest, deklaracja Premium, wersja Pythona | krok „Szkielet repozytorium nexus-home” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

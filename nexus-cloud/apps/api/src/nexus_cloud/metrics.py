@@ -1,4 +1,7 @@
-"""Metryki Prometheus usługi (S8): metryki szyny zdarzeń i metryki HTTP w jednym rejestrze."""
+"""Metryki Prometheus usługi: metryki szyny zdarzeń i metryki HTTP w jednym rejestrze.
+
+Zgodnie z zasadą metryk kontraktu aplikacji Free.
+"""
 
 from nexus_events import Metrics
 from prometheus_client import CollectorRegistry, Counter, Histogram

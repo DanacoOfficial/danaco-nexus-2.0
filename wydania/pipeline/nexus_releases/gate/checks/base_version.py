@@ -1,4 +1,4 @@
-"""Wersja składnika z kanału `internal` jako punkt odniesienia kontroli 18, 19 i 20."""
+"""Wersja składnika z kanału `internal` jako punkt odniesienia kontroli „Pokrycie”, „Schematy kontraktów” i „Migracje wstecznie zgodne”."""
 
 from __future__ import annotations
 

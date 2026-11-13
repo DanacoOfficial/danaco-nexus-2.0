@@ -9,4 +9,4 @@
 ## Reguła Nexus
 
 Nakładka nie zmienia żadnego pliku w `sandbox/`. Kod Nexus działa w procesie przeglądarki albo w rendererze WebUI
-(standardowy sandbox renderera). Test F10 uruchamia `chrome://sandbox` (Linux) i porównuje z buildem Chromium bez nakładki.
+(standardowy sandbox renderera). Test przeglądu bezpieczeństwa uruchamia `chrome://sandbox` (Linux) i porównuje z buildem Chromium bez nakładki.

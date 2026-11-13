@@ -33,11 +33,11 @@ ADR-0007 wybrał `//chrome/updater` z własnym serwerem Omaha 4 (`nexus-infra/up
     weryfikacji, więc aktualizacje są wyłączone (fail-closed), a nie przyjmowane bez podpisu.
   - Podpis ML-DSA (`kPqcCupSigning`) pozostaje dla klucza Chromium. Serwer Nexus podpisuje ECDSA.
 - **Raporty awarii i telemetria updatera.** Adresy są puste (`crash_upload_url`, `updater_event_logging_url`) —
-  brak usług Google, a serwer raportów Nexus to decyzja F10/F12.
+  brak usług Google, a serwer raportów Nexus to decyzja fazy przeglądu bezpieczeństwa i fazy pakietów i wydań (CI).
 
 ## Konsekwencje
 
 - Klucz prywatny CUP istnieje wyłącznie w menedżerze sekretów wdrożenia (Secret `cup.pem` serwera aktualizacji).
-  Jego wygenerowanie i wpisanie klucza publicznego do argumentów budów oficjalnych należy do właściciela — BLOCKERS B11.
+  Jego wygenerowanie i wpisanie klucza publicznego do argumentów budów oficjalnych należy do właściciela — BLOCKERS, blokada „Klucz CUP serwera aktualizacji”.
 - Zmiana klucza oznacza nową wersję klucza: serwer odrzuca `cup2key` z nieznaną wersją (403), a klient nowej wersji
   przeglądarki wysyła nową wersję.

@@ -10,8 +10,8 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `FAKTY.md` | fakty o planach (ceny, limity) generowane z cennika i `tiers.yaml` | krok `platnosci.P03` | tak |
-| `runbook-secrets.md` | zakładanie, rotacja i kontrola sekretów Stripe, kody wyjścia `server.secrets` | krok `platnosci.P14` | tak |
+| `FAKTY.md` | fakty o planach (ceny, limity) generowane z cennika i `tiers.yaml` | krok „Katalog cennika” | tak |
+| `runbook-secrets.md` | zakładanie, rotacja i kontrola sekretów Stripe, kody wyjścia `server.secrets` | krok „Sekrety usługi płatności” | tak |
 
 
 ## Sprzątanie

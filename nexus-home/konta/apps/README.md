@@ -10,7 +10,7 @@ Autorzy składnika, potok budowy artefaktu.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
-| `api/` | pakiet `nexus-identity-api`: serwer HTTP (porty publiczny i wewnętrzny), proces roboczy, migracje Alembic; kod w `src/nexus_identity/` | krok `tozsamosc.01` | tak |
+| `api/` | pakiet `nexus-identity-api`: serwer HTTP (porty publiczny i wewnętrzny), proces roboczy, migracje Alembic; kod w `src/nexus_identity/` | krok „Szkielet repozytorium nexus-identity” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

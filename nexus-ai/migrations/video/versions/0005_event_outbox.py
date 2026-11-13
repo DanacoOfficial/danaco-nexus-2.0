@@ -1,5 +1,7 @@
 # phase: expand
-"""Tabele event_outbox i processed_events schematu app (definicja wzorcowa zał. A.5).
+"""Tabele event_outbox i processed_events schematu app.
+
+Definicja wzorcowa: architektura-nexus.md, rozdział „Koperta zdarzeń i publikacja”.
 
 Revision ID: 0005
 Revises: 0004

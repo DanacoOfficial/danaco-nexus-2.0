@@ -10,12 +10,12 @@ Platforma, aplikacje Nexus 2.0 (indeks pakietów `nexus`, rejestr npm), agenci b
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `api-contracts-python/` | pakiet `nexus-api-contracts` | krok `platforma.K01` | tak |
-| `api-contracts-ts/` | pakiet `@nexus/api-contracts` | krok `platforma.K01` | tak |
-| `app-contract-python/` | pakiet `nexus-app-contract` i polecenie `nexus-contract` (kontrakt aplikacji Free) | krok `r04.K01` | tak |
-| `events-python/` | pakiet `nexus-events` i polecenie `nexus-events` (szyna zdarzeń) | krok `r04.R04` | tak |
-| `events-ts/` | pakiet `@nexus/events` (szyna zdarzeń, odpowiednik `events-python`) | krok `r04.R05` | tak |
-| `app-contract-ts/` | pakiet `@nexus/app-contract` (strażnik wyjścia HTTP warstwy 5) | krok `r04.K05` | tak |
+| `api-contracts-python/` | pakiet `nexus-api-contracts` | krok kontraktów wspólnych platformy | tak |
+| `api-contracts-ts/` | pakiet `@nexus/api-contracts` | krok kontraktów wspólnych platformy | tak |
+| `app-contract-python/` | pakiet `nexus-app-contract` i polecenie `nexus-contract` (kontrakt aplikacji Free) | krok schematu deklaracji rozszerzeń Premium i generatora listy celów | tak |
+| `events-python/` | pakiet `nexus-events` i polecenie `nexus-events` (szyna zdarzeń) | krok biblioteki szyny zdarzeń w Pythonie | tak |
+| `events-ts/` | pakiet `@nexus/events` (szyna zdarzeń, odpowiednik `events-python`) | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `app-contract-ts/` | pakiet `@nexus/app-contract` (strażnik wyjścia HTTP po stronie serwera) | krok strażnika wyjścia HTTP aplikacji Free | tak |
 
 
 ## Sprzątanie

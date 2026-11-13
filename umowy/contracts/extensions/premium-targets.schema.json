@@ -1,8 +1,8 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://danaco-nexus.pl/schematy/rozszerzenia/premium-targets.schema.json",
- "title": "Cele warstwy 3 (Premium) v1",
- "description": "Lista premium-targets.json generowana z rejestru aplikacji (wpisy kind=premium). Żądanie aplikacji Free jest naruszeniem warstw 4 i 5 kontraktu (solutions/04-r04.md rozdz. 15.2), gdy jego host jest równy host celu i ścieżka zaczyna się od base_path (gdy niepusty), albo gdy jego ścieżka zaczyna się od api_prefix celu na dowolnym hoście. Przejście nawigacyjne do {home}/premium nie jest celem.",
+ "title": "Cele usług Premium v1",
+ "description": "Lista premium-targets.json generowana z rejestru aplikacji (wpisy kind=premium). Żądanie aplikacji Free jest naruszeniem kontroli przeglądarkowej i serwerowej ochrony „Free bez AI” (dokument „Wspólne dane i synchronizacja”, rozdział „Pięć warstw ochrony”), gdy jego host jest równy host celu i ścieżka zaczyna się od base_path (gdy niepusty), albo gdy jego ścieżka zaczyna się od api_prefix celu na dowolnym hoście. Przejście nawigacyjne do {home}/premium nie jest celem.",
  "type": "object",
  "additionalProperties": false,
  "required": ["schema_version", "actions_path", "targets"],

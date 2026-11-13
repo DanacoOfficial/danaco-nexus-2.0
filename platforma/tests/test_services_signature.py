@@ -1,4 +1,4 @@
-"""Podpis manifestu wydania sprawdzany prawdziwym `cosign verify-blob` (krok platforma.E28)."""
+"""Podpis manifestu wydania sprawdzany prawdziwym `cosign verify-blob` (krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/”)."""
 
 from __future__ import annotations
 

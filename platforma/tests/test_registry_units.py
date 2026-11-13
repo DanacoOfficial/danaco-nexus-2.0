@@ -1,4 +1,4 @@
-"""Jednostki skrzynki przyjęć rejestru: treść, warunek niepustej skrzynki, zapis (krok platforma.E30)."""
+"""Jednostki skrzynki przyjęć rejestru: treść, warunek niepustej skrzynki, zapis (krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki”)."""
 
 from __future__ import annotations
 

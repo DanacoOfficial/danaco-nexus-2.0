@@ -14,7 +14,7 @@ from .version import suma_pliku
 REQUIRED_CHECKS = {3: "sekrety", 5: "podatności", 16: "testy", 17: "liczba testów"}
 REQUIRED_PUSH_CHECKS = {25: "skan artefaktu", 26: "SBOM"}
 REGISTRY_FILES = ("app_manifest", "extension_points", "extensions")
-#: aplikacje mają repozytoria wewnętrzne `<element>/kod` w projekcie danaco-nexus-2.0 (rozstrzygnięcie 29)
+#: aplikacje mają repozytoria wewnętrzne `<element>/kod` w projekcie danaco-nexus-2.0 (rozstrzygnięcie „Wydanie całej aplikacji”)
 REPOSITORY_ROOT = "danaco-nexus-2.0"
 
 

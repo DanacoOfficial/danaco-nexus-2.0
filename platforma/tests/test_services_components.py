@@ -1,4 +1,4 @@
-"""Jednostki składników z rejestru: render dla każdego składnika i środowiska (krok platforma.E28)."""
+"""Jednostki składników z rejestru: render dla każdego składnika i środowiska (krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/”)."""
 
 from __future__ import annotations
 

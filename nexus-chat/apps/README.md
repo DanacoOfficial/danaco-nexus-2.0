@@ -10,8 +10,8 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `web/` | aplikacja web (React, Vite) | krok `chat.01` | tak |
-| `api/` | usługa FastAPI `/api/chat/v1` (pakiet `nexus_chat`) | krok `chat.01` | tak |
+| `web/` | aplikacja web (React, Vite) | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
+| `api/` | usługa FastAPI `/api/chat/v1` (pakiet `nexus_chat`) | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
 
 
 ## Sprzątanie

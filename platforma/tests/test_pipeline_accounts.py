@@ -1,4 +1,4 @@
-"""Konta potoku, sudoers i tabela nftables runnerów (krok platforma.E29)."""
+"""Konta potoku, sudoers i tabela nftables runnerów (krok „Konta potoku, runnerów i rejestru pakietów, sudoers, sieć”)."""
 
 from __future__ import annotations
 

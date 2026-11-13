@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, test `tests/test_retired_names.py`.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `check_retired_names.py` | kontrola nazw wycofanych z `contracts/retired-names.txt` (kod 1 przy trafieniu) | krok `platforma.E27` | tak |
+| `check_retired_names.py` | kontrola nazw wycofanych z `contracts/retired-names.txt` (kod 1 przy trafieniu) | krok „Kontrola zgodności dokumentacji i rejestru przed budową (bez zmian na serwerze)” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

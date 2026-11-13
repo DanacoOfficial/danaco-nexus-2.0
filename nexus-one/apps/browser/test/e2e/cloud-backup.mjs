@@ -1,4 +1,4 @@
-// Nexus One — test CL-3 (ADR-0040): pobrany plik zapisany z panelu Nexus w chmurze (`Nexus/Pobrane`), kopia
+// Nexus One — test wymagania PRD „Zapis pobrań do chmury, kopia zapasowa profilu” (ADR-0040): pobrany plik zapisany z panelu Nexus w chmurze (`Nexus/Pobrane`), kopia
 // zapasowa profilu szyfrowana frazą synchronizacji i przywrócenie zakładek oraz ustawień z kopii.
 //
 // Użycie: node cloud-backup.mjs <chrome> <apps/sync-server> <nexus-cloud/service>
@@ -62,7 +62,7 @@ await new Harness('backup').run(async (harness) => {
     const app = panel.locator('nexus-sidebar-app');
     await app.locator('nav button[data-section="cloud"]').click();
 
-    // CL-3a: zapis pobranego pliku w chmurze.
+    // Zapis pobranego pliku w chmurze (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”).
     const downloadRow = app.locator('.downloads li', {hasText: 'raport.txt'});
     await downloadRow.waitFor({timeout: 30_000});
     await downloadRow.locator('button.save-download').click();
@@ -77,7 +77,7 @@ await new Harness('backup').run(async (harness) => {
     }
     console.log('[panel] pobrany plik zapisany w chmurze: Nexus/Pobrane/raport.txt');
 
-    // CL-3b: kopia profilu szyfrowana frazą synchronizacji.
+    // Kopia profilu szyfrowana frazą synchronizacji (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”).
     await app.locator('input[name=backup-passphrase]').fill(passphrase);
     await app.locator('button.create-backup').click();
     await app.locator('.backups li').first().waitFor({timeout: 60_000});

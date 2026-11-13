@@ -1,5 +1,8 @@
 # phase: expand
-"""Tabele szyny zdarzeń `event_outbox` i `processed_events` w schemacie `app` (zał. A.5)."""
+"""Tabele szyny zdarzeń `event_outbox` i `processed_events` w schemacie `app`.
+
+Definicja zgodna z rozdziałem „Koperta zdarzeń i publikacja” w architektura-nexus.md.
+"""
 
 from alembic import op
 from nexus_api_contracts import outbox_migration

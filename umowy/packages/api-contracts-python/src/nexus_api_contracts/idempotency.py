@@ -1,4 +1,4 @@
-"""`Idempotency-Key` (zał. A.1.5): UUID od klienta, odpowiedź zapisana na 24 h, powtórka bez skutku."""
+"""`Idempotency-Key` (architektura-nexus.md, załącznik „Konwencje API”, sekcja „Idempotencja”): UUID od klienta, odpowiedź zapisana na 24 h, powtórka bez skutku."""
 
 import hashlib
 import re

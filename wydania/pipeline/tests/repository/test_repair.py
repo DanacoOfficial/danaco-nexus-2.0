@@ -22,7 +22,7 @@ LEGACY_ESLINT = 'export default [{ rules: { "no-unused-vars": "error" } }];\n'
 
 
 def _legacy(directory: Path) -> Path:
-    """Repozytorium w stanie sprzed `platforma.W21`: bez nowych plików i bez zadań w package.json."""
+    """Repozytorium w stanie sprzed kroku „Szybka pętla i standard kodu w szkielecie”: bez nowych plików i bez zadań w package.json."""
     skeleton_repository(directory)
     for name in NEW_MANAGED:
         (directory / name).unlink()

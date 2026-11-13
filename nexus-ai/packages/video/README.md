@@ -10,9 +10,9 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `domain/` | stałe i typy domeny (`nexus-video-domain`) | krok video.01 | tak |
-| `api/` | aplikacja HTTP (`nexus-video-api`) | krok video.01 | tak |
-| `ui/` | interfejs (`@nexus/video-ui`) | krok video.01 | tak |
+| `domain/` | stałe i typy domeny (`nexus-video-domain`) | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
+| `api/` | aplikacja HTTP (`nexus-video-api`) | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
+| `ui/` | interfejs (`@nexus/video-ui`) | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
 
 
 ## Sprzątanie

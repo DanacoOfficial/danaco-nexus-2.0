@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { serve } from "./checks/release/serve.mjs";
 
 /**
- * Zrzuty ekranów (rozstrzygnięcie 22): wskazane strony w szerokościach 360 i 1280 px, w motywie jasnym i ciemnym,
+ * Zrzuty ekranów (rozstrzygnięcie „Działa i wygląda”): wskazane strony w szerokościach 360 i 1280 px, w motywie jasnym i ciemnym,
  * z przejściem głównych działań (menu na telefonie, przełącznik motywu, pytanie). Błąd konsoli kończy proces kodem 1.
  * Użycie: node tools/screenshots.mjs <katalog wariantu> <katalog wyników> [ścieżki...]
  */

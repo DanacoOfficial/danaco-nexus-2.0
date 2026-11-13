@@ -1,4 +1,4 @@
-// Nexus One — test skrótów paneli bocznych (BR-3, ADR-0038): Alt+Shift+S przełącza panel Nexus, Alt+Shift+K panel
+// Nexus One — test skrótów paneli bocznych (wymaganie PRD „Sidebar z modułami”, ADR-0038): Alt+Shift+S przełącza panel Nexus, Alt+Shift+K panel
 // asystenta. Skróty przeglądarki reagują wyłącznie na zdarzenia systemowe (zdarzenia z DevTools ich nie wyzwalają),
 // dlatego przeglądarka działa z oknem na serwerze Xvfb, a klawisze wysyła xdotool. Zrzuty ekranu po każdym kroku
 // trafiają do katalogu diagnostycznego testu.

@@ -1,4 +1,7 @@
-"""Kontrola gotowości usługi (kontrakt gotowości, zał. A.1.8 i część E 6.3).
+"""Kontrola gotowości usługi.
+
+Kontrakt gotowości: architektura-nexus.md, rozdział „Kontrola stanu, metryki i trasy operacyjne”,
+oraz architektura-platforma.md, rozdział „Kontrakt gotowości i kontrole `doctor`”.
 
 Każda kontrola ma limit czasu, a awaria zależności zamienia się w `ok=false`.
 """

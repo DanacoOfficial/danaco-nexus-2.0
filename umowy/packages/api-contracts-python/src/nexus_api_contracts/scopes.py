@@ -1,4 +1,4 @@
-"""Zakresy tokenów (zał. A.3): zakres aplikacji, zakresy wąskie i aliasy okresu przejściowego."""
+"""Zakresy tokenów (architektura-nexus.md, załącznik „Tokeny użytkownika i oświadczenia planu”): zakres aplikacji, zakresy wąskie i aliasy okresu przejściowego."""
 
 from collections.abc import Iterable
 

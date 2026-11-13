@@ -1,4 +1,4 @@
-"""Strażnik wyjścia HTTP aplikacji Free (warstwa 5 kontraktu, solutions/04-r04.md rozdz. 15.2)."""
+"""Strażnik wyjścia HTTP aplikacji Free (serwerowa warstwa ochrony „Free bez AI”, dokument „Wspólne dane i synchronizacja”, rozdział „Pięć warstw ochrony”)."""
 
 from nexus_app_contract.premium.activation import activate_egress_guard
 from nexus_app_contract.premium.guard import (

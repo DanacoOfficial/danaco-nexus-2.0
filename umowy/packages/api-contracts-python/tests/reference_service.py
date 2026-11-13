@@ -1,4 +1,4 @@
-"""Usługa wzorcowa: najmniejsze API spełniające kontrakty wspólne, dla testu zał. A.1.7."""
+"""Usługa wzorcowa: najmniejsze API spełniające kontrakty wspólne, dla testu kontraktowego wspólnego (architektura-nexus.md, załącznik „Konwencje API”)."""
 
 import logging
 from typing import Annotated, Any

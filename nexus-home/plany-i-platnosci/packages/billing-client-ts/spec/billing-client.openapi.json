@@ -3,7 +3,7 @@
   "info": {
     "title": "nexus-billing-client-routes",
     "version": "0.1.0",
-    "description": "Trasy klienta nexus-billing (architektura-platnosci.md rozdz. 2.4.1), z których korzystają BFF Nexus Home i BFF Nexus Wallet."
+    "description": "Trasy klienta nexus-billing (architektura-platnosci.md, rozdział „Trasy klienta”), z których korzystają BFF Nexus Home i BFF Nexus Wallet."
   },
   "servers": [{"url": "/"}],
   "security": [{"bearer": []}],

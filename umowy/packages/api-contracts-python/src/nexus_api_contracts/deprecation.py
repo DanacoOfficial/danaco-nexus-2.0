@@ -1,4 +1,4 @@
-"""Wycofywanie wersji API (zał. A.1.6): nagłówki `Deprecation`, `Sunset`, `Link` i `410 wersja-wycofana`."""
+"""Wycofywanie wersji API (architektura-nexus.md, załącznik „Konwencje API”, sekcja „Wersjonowanie i wycofywanie”): nagłówki `Deprecation`, `Sunset`, `Link` i `410 wersja-wycofana`."""
 
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta

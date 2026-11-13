@@ -1,12 +1,12 @@
 # Struktura ekosystemu Nexus 2.0 — perspektywa użytkownika i oferty
 
-> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
 
 | Pole | Wartość |
 |---|---|
 | Dokument | `struktura-ekosystemu.md` — struktura ekosystemu z perspektywy użytkownika i oferty |
 | Zlecenie | `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/ZLECENIE.md` (właściciel, 2026-10-03) |
-| Podstawa | rozstrzygnięcia wiążące (`architektura-nexus.md` rozdz. 0.4), pliki `architektura-<id>.md` i `plan-wykonawczy-<id>.md` 26 składników, rozwiązania `solutions/01-r01.md`–`15-r15.md` |
+| Podstawa | rozstrzygnięcia wiążące (`architektura-nexus.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”), pliki `architektura-<id>.md` i `plan-wykonawczy-<id>.md` 26 składników, rozwiązania `solutions/01-r01.md`–`15-r15.md` |
 | Pliki powiązane | `architektura-nexus.md` (architektura całości), `plan-wykonawczy-nexus.md` (harmonogram całości) |
 | Data | 2026-10-04 |
 | Hierarchia przy sprzeczności | `ZLECENIE.md` → rozstrzygnięcia wiążące → `architektura-nexus.md` → pliki składników → ten dokument |
@@ -80,7 +80,7 @@ NEXUS (marka, środowisko cyfrowe)
 
 Rozstrzygnięcie Nexus Notes: notatki są częścią Nexus Calendar (repozytorium `nexus-calendar`), nie osobną aplikacją. W magazynie leżą w Stalwarcie obok kalendarzy i zadań (skrzynka `Notes`, zgodność z notatkami IMAP Apple i Thunderbird); panel boczny Nexus One czyta i pisze je przez API `nexus-calendar`. W przełączniku aplikacji pozycji „Notatki” nie ma — kafelek Calendar ma opis „Kalendarz, zadania i notatki”.
 
-Pod spodem pracuje 7 elementów fundamentu, których użytkownik nie widzi jako produktów: `nexus-identity` (logowanie), `nexus-billing` (plan, płatności, uprawnienia), `nexus-design` (wygląd i powłoka), `nexus-website` (witryna), `nexus-platform` (budowa, wydania, serwer, wsparcie), migracja (skrypty w `nexus-platform/migracje`) i sam `nexus-home`. Razem 26 składników, 25 repozytoriów (`architektura-nexus.md` rozdz. 0.3; liczba repozytoriów rośnie do 27 przy decyzji o klientach natywnych — rozdz. 16, poz. D4).
+Pod spodem pracuje 7 elementów fundamentu, których użytkownik nie widzi jako produktów: `nexus-identity` (logowanie), `nexus-billing` (plan, płatności, uprawnienia), `nexus-design` (wygląd i powłoka), `nexus-website` (witryna), `nexus-platform` (budowa, wydania, serwer, wsparcie), migracja (skrypty w `nexus-platform/migracje`) i sam `nexus-home`. Razem 26 składników, 25 repozytoriów (`architektura-nexus.md`, rozdział „Identyfikatory składników”; liczba repozytoriów rośnie do 27 przy decyzji o klientach natywnych — rozdział „Decyzje właściciela dotyczące struktury i oferty”, pozycja „repozytoria klientów natywnych”).
 
 ## 3. Konto Free — co dostaje użytkownik
 
@@ -100,7 +100,7 @@ Pod spodem pracuje 7 elementów fundamentu, których użytkownik nie widzi jako 
 | Społeczność | Nexus Chat | rozmowy 1:1 i grupowe między kontami Nexus, prośby o rozmowę od nieznajomych, pliki do 10 MB w Free (przekaz z urządzenia na urządzenie, bez zapisu w chmurze), potwierdzenia odczytu i obecność z ustawieniami prywatności, blokowanie i zgłaszanie; pierwsze wydanie bez szyfrowania end-to-end, z jawnym komunikatem | `nexus_chat`; załączniki w Nexus Cloud nadawcy (`/Nexus Chat/`) | `architektura-chat.md` |
 | Wyszukiwanie | Nexus Search | jedno pole w powłoce każdej aplikacji i strona wyników: poczta, pliki, zdjęcia (metadane), kontakty, wydarzenia, zadania, notatki, rozmowy czatu, z polską odmianą i bez znaków diakrytycznych; wyszukiwanie w sieci z limitem dziennym | indeks pochodny `nexus_search` (odtwarzalny ze źródeł) | `architektura-search.md` |
 
-Poza indeksem Nexus Search zawsze: Nexus Password (całość), dane finansowe Wallet, zakładki Nexus One. Historia Nexus One i przepustki Wallet — poza indeksem do decyzji właściciela (O-04, O-05; rozdz. 16).
+Poza indeksem Nexus Search zawsze: Nexus Password (całość), dane finansowe Wallet, zakładki Nexus One. Historia Nexus One i przepustki Wallet — poza indeksem do decyzji właściciela (rozdz. 16, sprawa „historia Nexus One i przepustki Wallet w Search”).
 
 ### 3.2 Funkcje Free, które wyglądają na „inteligentne”, a działają bez modeli
 
@@ -122,22 +122,22 @@ Wartości są wyłącznie w katalogu uprawnień `nexus-billing` (`catalog/tiers.
 
 | Klucz | Wartość Free | Dotyczy | Status |
 |---|---|---|---|
-| `storage.bytes` | 0 — bez plików i zdjęć; wejście do Cloud i Photos pokazuje baner z propozycją planu Personal Standard | Cloud, Photos | decyzja właściciela 04.10.2026 (`architektura-nexus.md` zał. A.14) |
+| `storage.bytes` | 0 — bez plików i zdjęć; wejście do Cloud i Photos pokazuje baner z propozycją planu Personal Standard | Cloud, Photos | decyzja właściciela 04.10.2026 (`architektura-nexus.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”) |
 | `mail.bytes` | 52 428 800 (50 MB) z załącznikami | Mail, Calendar, Contacts (dane w Stalwarcie) | decyzja właściciela 04.10.2026 |
 | `wallet.files_bytes` | 10 485 760 (10 MB) — bilety i karty PDF | Wallet | decyzja właściciela 04.10.2026 |
 | `chat.attachment_max_bytes` | 10 MB na plik (przekaz z urządzenia na urządzenie) | Chat | decyzja właściciela 04.10.2026 |
 | `mail.mailboxes` | 1 (we wszystkich planach) | Mail | decyzja właściciela 04.10.2026 |
-| `mail.send_per_day` | 100; konto młodsze niż 14 dni: 20 | Mail | decyzja właściciela (W4 w `architektura-platnosci.md`) |
-| `home.devices` | 5 aktywnych urządzeń | Nexus Home, One | decyzja właściciela (W3) |
-| `calendar.calendars` | 10 | Calendar | decyzja właściciela (O-16) |
-| `contacts.entries` | 5 000 | Contacts | decyzja właściciela (W6) |
-| `chat.group_members` | 50 | Chat | decyzja właściciela (O-16) |
-| `wallet.passes` | 100 | Wallet | decyzja właściciela (O-16) |
-| `search.web_per_day` | 200 | Search | decyzja właściciela (O-16) |
+| `mail.send_per_day` | 100; konto młodsze niż 14 dni: 20 | Mail | decyzja właściciela (decyzja „Limity wysyłki poczty Free i domeny własne w Premium” w `architektura-platnosci.md`) |
+| `home.devices` | 5 aktywnych urządzeń | Nexus Home, One | decyzja właściciela (decyzja „Liczba urządzeń Free / Premium” w `architektura-platnosci.md`) |
+| `calendar.calendars` | 10 | Calendar | decyzja właściciela (sprawa „limity Free”, rozdz. 16) |
+| `contacts.entries` | 5 000 | Contacts | decyzja właściciela (decyzja „Limity Calendar, Contacts, Password (współdzielenie), Chat, Search” w `architektura-platnosci.md`) |
+| `chat.group_members` | 50 | Chat | decyzja właściciela (sprawa „limity Free”, rozdz. 16) |
+| `wallet.passes` | 100 | Wallet | decyzja właściciela (sprawa „limity Free”, rozdz. 16) |
+| `search.web_per_day` | 200 | Search | decyzja właściciela (sprawa „limity Free”, rozdz. 16) |
 | `password.entries` | bez limitu | Password | propozycja `architektura-platnosci.md` |
 | usługi Premium | brak zakresu | wszystkie | ze zlecenia |
 
-Przekroczenie dowolnego limitu — w Free i w każdym planie płatnym — pokazuje baner z propozycją wyższego planu (`architektura-nexus.md` zał. A.14).
+Przekroczenie dowolnego limitu — w Free i w każdym planie płatnym — pokazuje baner z propozycją wyższego planu (`architektura-nexus.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”).
 
 Rejestracja Free nie wymaga karty. Skrzynka Free działa po potwierdzeniu adresu kontaktowego, a młode konto ma niższy limit wysyłki — to ochrona domeny `nexus.mail.pl` przed kontami masowymi i warunek wejścia poczty do oferty Free.
 
@@ -168,7 +168,7 @@ Zasady obowiązujące w całej warstwie Premium:
 
 ### 4.2 Plany i ceny (decyzja właściciela 04.10.2026)
 
-Wartości wiążące — `architektura-nexus.md` zał. A.14; jedyne źródło cen w kodzie: `nexus-billing/config/catalog/cennik.json` (artefakt czytany przez witrynę, Nexus Home i Wallet), limity — `tiers.yaml`. Ceny Stripe porównywane z plikiem przy starcie `nexus-billing` — rozjazd blokuje sprzedaż planu.
+Wartości wiążące — `architektura-nexus.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”; jedyne źródło cen w kodzie: `nexus-billing/config/catalog/cennik.json` (artefakt czytany przez witrynę, Nexus Home i Wallet), limity — `tiers.yaml`. Ceny Stripe porównywane z plikiem przy starcie `nexus-billing` — rozjazd blokuje sprzedaż planu.
 
 | Parametr | Free | Personal Standard | Personal Premium | Professional | Business | Ultra AI |
 |---|---|---|---|---|---|---|
@@ -208,7 +208,7 @@ Niezmiennik wiążący: `nexus_plan=premium ⇒ nexus_active=true`; okresu prób
 
 ## 5. Mapa aplikacji i usług
 
-Adresy w wariancie poddomen (rekomendacja; decyzja właściciela — rozdz. 12). Porty według rozstrzygnięcia wiążącego 11 (`architektura-nexus.md` zał. B): blok `9200 + 10·n`, produkcja `+0` API i `+1` port wewnętrzny, przedsionek składnika `+5`/`+6`, przedsionek ekosystemu `+7`/`+8`.
+Adresy w wariancie poddomen (rekomendacja; decyzja właściciela — rozdział „Adresy i domeny”). Porty według rozstrzygnięcia wiążącego „Porty” (`architektura-nexus.md`, załącznik „Porty, konta i bazy 26 składników”): blok `9200 + 10·n`, produkcja `+0` API i `+1` port wewnętrzny, przedsionek składnika `+5`/`+6`, przedsionek ekosystemu `+7`/`+8`.
 
 | `n` | Id | Nazwa | Rodzaj | Obszar (`category` rejestru) | Repozytorium | Adres (poddomeny) | Blok portów | Działania Premium |
 |---|---|---|---|---|---|---|---|---|
@@ -227,7 +227,7 @@ Adresy w wariancie poddomen (rekomendacja; decyzja właściciela — rozdz. 12).
 | 18 | `ai` | Nexus AI | Premium | Nexus Premium | `nexus-ai` | `ai.danaco-nexus.pl` | 9380–9389 | dostawca |
 | 19 | `memory` | Nexus Memory | Premium | Nexus Premium | `nexus-memory` | `memory.danaco-nexus.pl` | 9390–9399 | dostawca |
 | 20 | `workspace` | Nexus Workspace | Premium | Nexus Premium | `nexus-workspace` | `workspace.danaco-nexus.pl` | 9400–9409 | — |
-| 21 | `builder` | Nexus Builder | Premium | Nexus Premium | `nexus-builder` | `builder.danaco-nexus.pl` + domena hostingu stron klientów (decyzja D7) | 9410–9419 | — |
+| 21 | `builder` | Nexus Builder | Premium | Nexus Premium | `nexus-builder` | `builder.danaco-nexus.pl` + domena hostingu stron klientów (decyzja „domena hostingu stron Builder”, rozdz. 16) | 9410–9419 | — |
 | 22 | `studio` | Nexus Studio | Premium | Nexus Premium | `nexus-studio` | `studio.danaco-nexus.pl` | 9420–9429 | dostawca |
 | 23 | `video` | Nexus Video | Premium | Nexus Premium | `nexus-video` | `video.danaco-nexus.pl` | 9430–9439 | — |
 | 24 | `audio` | Nexus Audio | Premium | Nexus Premium | `nexus-audio` | `audio.danaco-nexus.pl` | 9440–9449 | — |
@@ -257,12 +257,12 @@ Każde konto Nexus Home ma konto Stalwarta od chwili założenia — także bez 
 | Logowanie jednokrotne | jeden ekran logowania `danaco-nexus.pl/zaloguj`; przejście między aplikacjami bez ponownego logowania | `nexus-identity` (logika), `nexus-home/nexus-home-app/apps/home-login` (ekrany) | OIDC (wystawca `https://danaco-nexus.pl`), sesja dostawcy `__Host-nexus_id`, w aplikacjach sesje BFF `__Host-nexus_<id>_session` po `prompt=none` |
 | Powłoka | ten sam pasek górny w Nexus Home i każdej aplikacji | `nexus-design` (`@nexus/design-shell`, React i Lit) | `GET /api/<id>/v1/shell/context` na pochodzeniu aplikacji (BFF pyta Nexus Home `GET /api/home/v1/internal/accounts/{sub}/shell-context`) |
 | Wyszukiwanie | pole „Szukaj” w pasku każdej aplikacji (`/` lub Ctrl K), wstępny filtr bieżącej aplikacji | `nexus-search` | strona wyników `{search}/?q=` |
-| Powiadomienia | dzwonek z licznikiem w pasku, centrum powiadomień w Nexus Home, Web Push, powiadomienia natywne (FCM/APNs bez treści w ładunku), e-mail z `noreply@`; ciche godziny i preferencje na aplikację | moduł `notifier` w `nexus-home` (r07) | aplikacja publikuje zdarzenie; `notifier` pobiera podgląd `GET /api/<id>/v1/internal/notification-previews/{object_id}` |
+| Powiadomienia | dzwonek z licznikiem w pasku, centrum powiadomień w Nexus Home, Web Push, powiadomienia natywne (FCM/APNs bez treści w ładunku), e-mail z `noreply@`; ciche godziny i preferencje na aplikację | moduł `notifier` w `nexus-home` (temat „Powiadomienia w ekosystemie Nexus”) | aplikacja publikuje zdarzenie; `notifier` pobiera podgląd `GET /api/<id>/v1/internal/notification-previews/{object_id}` |
 | Miejsce | pasek zajętości miejsca planu (w Free — poczty i biletów) w panelu Nexus Home i w Cloud; przy progach 80 % i 100 % baner z propozycją wyższego planu | `nexus-billing` (licznik), `nexus-cloud` i `nexus-mail` (pomiar) | `billing.usage.threshold_reached` |
 | Plan i płatności | ekran „Plan i płatności” w Nexus Home (zakup, zmiana karty, rezygnacja); widok faktur i historii w Wallet | `nexus-billing` + Stripe | Stripe Checkout, Customer Portal |
-| Pomoc | pozycja „Pomoc” w menu konta każdej aplikacji (zawsze w tym samym miejscu), centrum pomocy `danaco-nexus.pl/pomoc/<aplikacja>` | `nexus-website` (strony), eksport treści r15 | — |
+| Pomoc | pozycja „Pomoc” w menu konta każdej aplikacji (zawsze w tym samym miejscu), centrum pomocy `danaco-nexus.pl/pomoc/<aplikacja>` | `nexus-website` (strony), eksport treści tematu „Wsparcie i eksploatacja” | — |
 | Zgłoszenia | „Zgłoś problem” w menu konta, formularz `/kontakt` w witrynie, zgłoszenie nadużycia w czacie | moduł `support` w `nexus-platform` (`solutions/15-r15.md`) | `POST /api/platform/v1/support/kontakt`, zdarzenie `chat.report.created` |
-| Stan usług | kafelek „Przerwa w działaniu” w panelu i przełączniku, strona stanu | Nexus Home (`app_maintenance`), r15 | rekomendacja r15: `status.danaco-nexus.pl` |
+| Stan usług | kafelek „Przerwa w działaniu” w panelu i przełączniku, strona stanu | Nexus Home (`app_maintenance`), temat „Wsparcie i eksploatacja” | rekomendacja tego tematu: `status.danaco-nexus.pl` |
 | Eksport i usunięcie konta | jeden przycisk w Nexus Home dla wszystkich aplikacji | `nexus-identity` koordynuje, każdy składnik wykonuje | rozdz. 8.5–8.6 |
 
 ## 7. Naczynia połączone — przepływy między aplikacjami
@@ -271,42 +271,42 @@ Przepływ = to, co użytkownik widzi jako „aplikacje działają razem”. Żad
 
 | Nr | Z → do | Akcja użytkownika | Mechanizm | Kroki (dostawca → odbiorca) |
 |---|---|---|---|---|
-| P01 | Mail → Cloud | „Zapisz załącznik w Cloud” | BFF webmaila pobiera blob przez JMAP i zapisuje go trasą `POST /api/cloud/v1/internal/users/{sub}/files` w folderze `/Nexus Mail/`; skan antywirusowy, rezerwacja przestrzeni; brak miejsca → 429 `limit-planu` | `cloud.12` → `mail.06` |
-| P02 | Cloud → Mail | „Wyślij odnośnik” | `POST /api/cloud/v1/shares` (link z hasłem i datą) → adres `https://cloud.danaco-nexus.pl/s/<token>` w szkicu webmaila | `cloud.10` → `mail.06` |
-| P03 | Mail → Calendar | zaproszenie w wiadomości → „Odpowiedz” / „Otwórz w kalendarzu” | Stalwart przetwarza iTIP; Calendar czyta zaproszenia (`GET /api/calendar/v1/invitations`), odpowiedź `POST /api/calendar/v1/events/{event_id}/rsvp` | `mail.03` → `calendar.05` → `mail.06` |
-| P04 | Calendar → Mail | zaproszenie uczestników | `POST /api/calendar/v1/events` z `invite: true` → iMIP przez SMTP Stalwarta | `mail.03` → `calendar.05` |
-| P05 | Contacts → Mail, Calendar, Chat | podpowiedź adresu | `GET /api/contacts/v1/suggestions?q=&context=mail\|calendar\|chat` przez pakiet `suggest-client` (p95 < 50 ms) | `contacts.05` → `mail.06`, `calendar.08`, `chat.13` |
-| P06 | Mail → Contacts | „Dodaj nadawcę do kontaktów” | `POST /api/contacts/v1/contacts/from-address`, idempotentne po adresie | `contacts.05` → `mail.06` |
-| P07 | Photos ↔ Cloud | każde zdjęcie jest plikiem w Cloud | oryginały w `/Zdjęcia`; Photos konsumuje `cloud.file.*` (grupa `photos.ingest`) i czyta oryginał `GET /api/cloud/v1/internal/users/{sub}/files/{file_id}/content`; usunięcie w Photos = kosz Cloud | `cloud.05`, `cloud.12`, `cloud.13` → `photos.02`, `photos.03` |
-| P08 | telefon → Photos | wysłanie zdjęć z telefonu | zamiar przesłania z SHA-256 (deduplikacja) → kawałki przesyłaniem wznawialnym Cloud → zatwierdzenie; `photos.upload.completed` → powiadomienie | `cloud.06`, `cloud.09` → `photos.08` |
-| P09 | One ↔ Password | hasła zapisane w przeglądarce widoczne i edytowalne w Nexus Password | magazyn = serwer Sync (szyfrogramy, odszyfrowanie tylko u klienta); Password używa kontraktu REST `/api/one/v1/sync/*` (odbiorca `nexus-one`); reset danych Sync → `one.sync.reset` | `one.08` → `password.03`, `password.04`; `one.09` → `password.16` |
-| P10 | One → Calendar | notatki w panelu bocznym przeglądarki | łatka panelu: `GET /api/calendar/v1/notes`, `POST /notes` (`Idempotency-Key`), `PUT /notes/{note_id}` (`If-Match`, 412 → konflikt w panelu); migracja plików `Nexus/Notatki/*.md` narzędziem `notes-from-nextcloud` | `calendar.07`, `calendar.12`, `calendar.15` → `one.16` |
-| P11 | Calendar → One, Nexus Home | karta „Następne” na nowej karcie i na panelu startowym | `GET /api/calendar/v1/upcoming` | `calendar.03` → `one.17`, `home.07` |
-| P12 | Wallet ↔ `nexus-billing` ↔ Nexus Home | widok planu i faktur; zakup Premium, zmiana karty | Wallet czyta `/api/billing/v1/*` (odbiorca `nexus-billing`, tylko `GET`); zapisy wykonuje Nexus Home; zdarzenia `billing.subscription.changed`, `billing.entitlements.changed`, `billing.invoice.paid`, `billing.payment.failed` → Wallet i `notifier` | `platnosci.P08`–`platnosci.P13` → `wallet.02`–`wallet.06` |
-| P13 | Wallet → Cloud | import biletu PDF | zapis w `/Wallet/` trasą usługową Cloud; plik liczy się do limitu biletów w Free (10 MB) albo do miejsca planu; Wallet sprawdza miejsce `GET /api/cloud/v1/internal/users/{sub}/quota` | `cloud.12` → `wallet.07` |
-| P14 | Chat → Cloud | wysłanie pliku w rozmowie | załącznik w Cloud nadawcy, folder `/Nexus Chat/`, trasa usługowa zapisu z prawem trwałego usunięcia; skan i kwota Nextclouda | `cloud.12`, `cloud.13` → `chat.09` |
-| P15 | One → Search | zapytanie z paska adresu i nowej karty | „Nexus Search” na liście wyszukiwarek (`{search}/?q={searchTerms}`); pole `<nexus-search-box>` z `GET /api/search/v1/suggest`, wyniki lokalne historii i zakładek dokładane w przeglądarce, bez wysyłania na serwer | `search.13` → `one.19` → `search.14` |
-| P16 | wszystkie → Search | „Szukaj wszędzie” | zdarzenia zmian → indeksator (grupa `search.indexer`) → `GET /api/<id>/v1/internal/search-documents/{id}`; włączanie źródeł: mail → cloud → contacts → calendar → photos → chat | `mail.05`, `cloud.13`, `cloud.14`, `contacts.08`, `calendar.09`, `calendar.10`, `photos.10`, `chat.11` → `search.09` |
-| P17 | wszystkie → powiadomienia | nowa poczta, przypomnienie, wiadomość czatu, płatność, nowe logowanie | zdarzenie na szynie Valkey Streams → `notifier` (grupa `home.notifier`) → kanały według preferencji; treść tylko przez trasę podglądu aplikacji | źródła → `r07.09`, `r07.10` |
-| P18 | Contacts → Calendar | wybór uczestników | `GET /api/contacts/v1/suggestions?context=calendar`, grupy rozwijane do adresów | `contacts.05` → `calendar.08` |
-| P19 | Mail → Cloud | eksport skrzynki (na żądanie i przed skasowaniem po 30 dniach karencji) | `POST /api/mail/v1/exports` → archiwum w `/Nexus Mail/`; brak miejsca → archiwum do pobrania `GET /api/mail/v1/exports/{id}/download` | `cloud.12` → `mail.04` |
-| P20 | One → Cloud | panel plików, zapis pobrań, kopia profilu przeglądarki | WebDAV z hasłem aplikacji urządzenia `POST /api/cloud/v1/devices/{device_id}/webdav-credentials`; kopia profilu ≤ 1 MiB, 3 kopie na konto | `cloud.15` → `one.17`, `one.18` |
-| P21 | Mail, Cloud, Chat, Photos, Wallet, One → Nexus Home | pasek przestrzeni | jeden licznik `storage.bytes` w `nexus-billing`; składowe raportują `nexus-cloud` i `nexus-mail`; progi → `billing.usage.threshold_reached` | `cloud.06`, `cloud.07`, `mail.05` → `home.07` |
-| P22 | Nexus Home → wszystkie | zmiana imienia, języka, strefy czasowej, motywu | `home.preferences.changed`, `home.settings.changed`, `home.profile.changed` + `@nexus/preferences-client` | `home.04`, `home.06` → aplikacje |
-| P23 | Mail → Contacts | „Ostatnio używane” adresy | BFF webmaila po wysyłce woła `POST /api/contacts/v1/suggestions/usage` z adresami odbiorców | `contacts.05` → `mail.06` (rozbieżność w `architektura-contacts.md` — rozdz. 14 poz. N6) |
-| P24 | Chat, Nexus Home, witryna → wsparcie | „Zgłoś problem”, zgłoszenie nadużycia | formularz → moduł `support` w `nexus-platform`; `chat.report.created` | `chat.10`, `chat.11` → `r15.06` |
-| P25 | Nexus Home → Cloud, Mail | „Udostępnij do Nexus” z telefonu lub innej aplikacji | `POST {home}/share-target` (cel udostępniania PWA i powłok natywnych) → dostarczenie do Cloud albo Mail; w Premium także do rozmowy z Agentem | `home.17` → `cloud.12`, `mail.06` |
+| P01 | Mail → Cloud | „Zapisz załącznik w Cloud” | BFF webmaila pobiera blob przez JMAP i zapisuje go trasą `POST /api/cloud/v1/internal/users/{sub}/files` w folderze `/Nexus Mail/`; skan antywirusowy, rezerwacja przestrzeni; brak miejsca → 429 `limit-planu` | „Trasy usługowe dla aplikacji” (Cloud) → „Webmail w powłoce Nexus Home” (Mail) |
+| P02 | Cloud → Mail | „Wyślij odnośnik” | `POST /api/cloud/v1/shares` (link z hasłem i datą) → adres `https://cloud.danaco-nexus.pl/s/<token>` w szkicu webmaila | „Kosz, wersje, udostępnianie” (Cloud) → „Webmail w powłoce Nexus Home” (Mail) |
+| P03 | Mail → Calendar | zaproszenie w wiadomości → „Odpowiedz” / „Otwórz w kalendarzu” | Stalwart przetwarza iTIP; Calendar czyta zaproszenia (`GET /api/calendar/v1/invitations`), odpowiedź `POST /api/calendar/v1/events/{event_id}/rsvp` | „Środowiska planu `production`, `test`, `przedsionek` w `stalwart-plan`” (Mail) → „Zaproszenia iTIP/iMIP” (Calendar) → „Webmail w powłoce Nexus Home” (Mail) |
+| P04 | Calendar → Mail | zaproszenie uczestników | `POST /api/calendar/v1/events` z `invite: true` → iMIP przez SMTP Stalwarta | „Środowiska planu `production`, `test`, `przedsionek` w `stalwart-plan`” (Mail) → „Zaproszenia iTIP/iMIP” (Calendar) |
+| P05 | Contacts → Mail, Calendar, Chat | podpowiedź adresu | `GET /api/contacts/v1/suggestions?q=&context=mail\|calendar\|chat` przez pakiet `suggest-client` (p95 < 50 ms) | „Podpowiedzi adresów” (Contacts) → „Webmail w powłoce Nexus Home” (Mail), „Aplikacja webowa” (Calendar), „Aplikacja web w powłoce `@nexus/design-shell`” (Chat) |
+| P06 | Mail → Contacts | „Dodaj nadawcę do kontaktów” | `POST /api/contacts/v1/contacts/from-address`, idempotentne po adresie | „Podpowiedzi adresów” (Contacts) → „Webmail w powłoce Nexus Home” (Mail) |
+| P07 | Photos ↔ Cloud | każde zdjęcie jest plikiem w Cloud | oryginały w `/Zdjęcia`; Photos konsumuje `cloud.file.*` (grupa `photos.ingest`) i czyta oryginał `GET /api/cloud/v1/internal/users/{sub}/files/{file_id}/content`; usunięcie w Photos = kosz Cloud | „Zakładanie kont i tabela `cloud_accounts`” (Cloud), „Trasy usługowe dla aplikacji” (Cloud), „Most Nextclouda i zdarzenia `cloud.*`” (Cloud) → „Folder zdjęć i dostęp do Cloud” (Photos), „Indeksowanie i EXIF” (Photos) |
+| P08 | telefon → Photos | wysłanie zdjęć z telefonu | zamiar przesłania z SHA-256 (deduplikacja) → kawałki przesyłaniem wznawialnym Cloud → zatwierdzenie; `photos.upload.completed` → powiadomienie | „Składowa `cloud` licznika” (Cloud), „Przesyłanie wznawialne” (Cloud) → „Przesyłanie z telefonu (API i PWA)” (Photos) |
+| P09 | One ↔ Password | hasła zapisane w przeglądarce widoczne i edytowalne w Nexus Password | magazyn = serwer Sync (szyfrogramy, odszyfrowanie tylko u klienta); Password używa kontraktu REST `/api/one/v1/sync/*` (odbiorca `nexus-one`); reset danych Sync → `one.sync.reset` | „Kontrakt REST dla Nexus Password” (One) → „BFF i dostęp do Sync” (Password), „Testy kontraktu dostępu do Sync po stronie Nexus Password” (Password); „Pierwsze wydanie serwera Sync do produkcji wewnętrznej” (One) → „Wydanie do produkcji wewnętrznej” (Password) |
+| P10 | One → Calendar | notatki w panelu bocznym przeglądarki | łatka panelu: `GET /api/calendar/v1/notes`, `POST /notes` (`Idempotency-Key`), `PUT /notes/{note_id}` (`If-Match`, 412 → konflikt w panelu); migracja plików `Nexus/Notatki/*.md` narzędziem `notes-from-nextcloud` | „Notatki” (Calendar), „Kontrakt dla Nexus One i Nexus Home” (Calendar), „Wydanie” (Calendar) → „Notatki panelu bocznego przez API `nexus-calendar`” (One) |
+| P11 | Calendar → One, Nexus Home | karta „Następne” na nowej karcie i na panelu startowym | `GET /api/calendar/v1/upcoming` | „Rdzeń API i BFF” (Calendar) → „Chmura i kalendarz w przeglądarce na API aplikacji Free” (One), „Rejestr, stan aplikacji i panel startowy” (Nexus Home) |
+| P12 | Wallet ↔ `nexus-billing` ↔ Nexus Home | widok planu i faktur; zakup Premium, zmiana karty | Wallet czyta `/api/billing/v1/*` (odbiorca `nexus-billing`, tylko `GET`); zapisy wykonuje Nexus Home; zdarzenia `billing.subscription.changed`, `billing.entitlements.changed`, `billing.invoice.paid`, `billing.payment.failed` → Wallet i `notifier` | kroki od „Paczka kontraktowa dla usług Premium” (Płatności) do „Klienci dla ekranów” (Płatności) → kroki od „Odczyt `nexus-billing` i testy kontraktowe” (Wallet) do „Zdarzenia i cykl życia konta” (Wallet) |
+| P13 | Wallet → Cloud | import biletu PDF | zapis w `/Wallet/` trasą usługową Cloud; plik liczy się do limitu biletów w Free (10 MB) albo do miejsca planu; Wallet sprawdza miejsce `GET /api/cloud/v1/internal/users/{sub}/quota` | „Trasy usługowe dla aplikacji” (Cloud) → „Przepustki” (Wallet) |
+| P14 | Chat → Cloud | wysłanie pliku w rozmowie | załącznik w Cloud nadawcy, folder `/Nexus Chat/`, trasa usługowa zapisu z prawem trwałego usunięcia; skan i kwota Nextclouda | „Trasy usługowe dla aplikacji” (Cloud), „Most Nextclouda i zdarzenia `cloud.*`” (Cloud) → „Załączniki jako przekaz” (Chat) |
+| P15 | One → Search | zapytanie z paska adresu i nowej karty | „Nexus Search” na liście wyszukiwarek (`{search}/?q={searchTerms}`); pole `<nexus-search-box>` z `GET /api/search/v1/suggest`, wyniki lokalne historii i zakładek dokładane w przeglądarce, bez wysyłania na serwer | „Interfejs” (Search) → „Nexus Search w przeglądarce” (One) → „Osadzenie w powłoce i w Nexus One” (Search) |
+| P16 | wszystkie → Search | „Szukaj wszędzie” | zdarzenia zmian → indeksator (grupa `search.indexer`) → `GET /api/<id>/v1/internal/search-documents/{id}`; włączanie źródeł: mail → cloud → contacts → calendar → photos → chat | „Zdarzenia i trasy dla innych składników” (Mail), „Most Nextclouda i zdarzenia `cloud.*`” (Cloud), „Dokumenty dla indeksu Search” (Cloud), „Zdarzenia `contacts.*`” (Contacts), „Proces `worker`” (Calendar), „Dokumenty wyszukiwania” (Calendar), „Zdarzenia `photos.*` i dokumenty Search” (Photos), „Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień” (Chat) → „Odwzorowania sześciu źródeł” (Search) |
+| P17 | wszystkie → powiadomienia | nowa poczta, przypomnienie, wiadomość czatu, płatność, nowe logowanie | zdarzenie na szynie Valkey Streams → `notifier` (grupa `home.notifier`) → kanały według preferencji; treść tylko przez trasę podglądu aplikacji | źródła → kroki tematu „Powiadomienia w ekosystemie Nexus”: „Pełny katalog źródeł”, „Kontrakt `notification-previews`” |
+| P18 | Contacts → Calendar | wybór uczestników | `GET /api/contacts/v1/suggestions?context=calendar`, grupy rozwijane do adresów | „Podpowiedzi adresów” (Contacts) → „Aplikacja webowa” (Calendar) |
+| P19 | Mail → Cloud | eksport skrzynki (na żądanie i przed skasowaniem po 30 dniach karencji) | `POST /api/mail/v1/exports` → archiwum w `/Nexus Mail/`; brak miejsca → archiwum do pobrania `GET /api/mail/v1/exports/{id}/download` | „Trasy usługowe dla aplikacji” (Cloud) → „`control-plane`” (Mail) |
+| P20 | One → Cloud | panel plików, zapis pobrań, kopia profilu przeglądarki | WebDAV z hasłem aplikacji urządzenia `POST /api/cloud/v1/devices/{device_id}/webdav-credentials`; kopia profilu ≤ 1 MiB, 3 kopie na konto | „Poświadczenia WebDAV urządzeń” (Cloud) → „Chmura i kalendarz w przeglądarce na API aplikacji Free” (One), „Kopia profilu w granicach przestrzeni Free” (One) |
+| P21 | Mail, Cloud, Chat, Photos, Wallet, One → Nexus Home | pasek przestrzeni | jeden licznik `storage.bytes` w `nexus-billing`; składowe raportują `nexus-cloud` i `nexus-mail`; progi → `billing.usage.threshold_reached` | „Składowa `cloud` licznika” (Cloud), „Kwota dynamiczna Nextclouda” (Cloud), „Zdarzenia i trasy dla innych składników” (Mail) → „Rejestr, stan aplikacji i panel startowy” (Nexus Home) |
+| P22 | Nexus Home → wszystkie | zmiana imienia, języka, strefy czasowej, motywu | `home.preferences.changed`, `home.settings.changed`, `home.profile.changed` + `@nexus/preferences-client` | „Profil” (Nexus Home), „Pakiet `@nexus/preferences-client`” (Nexus Home) → aplikacje |
+| P23 | Mail → Contacts | „Ostatnio używane” adresy | BFF webmaila po wysyłce woła `POST /api/contacts/v1/suggestions/usage` z adresami odbiorców | „Podpowiedzi adresów” (Contacts) → „Webmail w powłoce Nexus Home” (Mail) (rozbieżność w `architektura-contacts.md` — rozdz. 14 poz. „ostatnio używane” adresy) |
+| P24 | Chat, Nexus Home, witryna → wsparcie | „Zgłoś problem”, zgłoszenie nadużycia | formularz → moduł `support` w `nexus-platform`; `chat.report.created` | „Moderacja i ochrona przed spamem” (Chat), „Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień” (Chat) → „Moduł `support`” (temat „Wsparcie i eksploatacja”) |
+| P25 | Nexus Home → Cloud, Mail | „Udostępnij do Nexus” z telefonu lub innej aplikacji | `POST {home}/share-target` (cel udostępniania PWA i powłok natywnych) → dostarczenie do Cloud albo Mail; w Premium także do rozmowy z Agentem | „Organizacja Business i udostępnianie” (Nexus Home) → „Trasy usługowe dla aplikacji” (Cloud), „Webmail w powłoce Nexus Home” (Mail) |
 
 Przepływy wyłącznie Premium (Agent Nexus jako „jedna inteligencja”):
 
 | Nr | Przepływ | Mechanizm |
 |---|---|---|
-| Q1 | „Zapytaj Agenta Nexus” w kontekście obiektu dowolnej aplikacji | slot powłoki → `POST {agent}/api/agent/v1/actions` do BFF Agenta (`extension_id`, `context` z samymi identyfikatorami, `input`); Agent czyta treść przez API aplikacji tokenem delegowanym wydanym przez `nexus-identity` po decyzji `allow` w Memory |
-| Q2 | Agent przygotowuje szkic odpowiedzi w Mail, wydarzenie w Calendar z wiadomości, zadania z notatki | wynik jako prośba do zatwierdzenia (`agent.interactions`, `kind=approval`); zapis wykonuje aplikacja po decyzji użytkownika |
-| Q3 | jedna pamięć między aplikacjami | Memory składa kontekst `GET /api/memory/v1/context`; zgody per aplikacja w trybach `on_demand` i `indexed`; dziennik dostępu w Memory |
-| Q4 | automatyzacje na zdarzeniach aplikacji | Nexus Agents konsumuje zdarzenia szyny tylko dla kont Premium (np. nowa faktura w Mail → przepustka w Wallet) |
-| Q5 | film lub grafika z Photos i Cloud | działania `photos.*`, `cloud.*` rejestrowane przez Agenta; render w kolejce `nexus-agent`, wynik w `Nexus/Video` albo `Nexus/Studio` w Cloud użytkownika |
-| Q6 | Agent w przeglądarce | panel boczny i karta „Zapytaj Nexus” w Nexus One; zadania w przeglądarce z potwierdzeniami (`one.browser.actor`, Nexus Agents) |
+| 1 | „Zapytaj Agenta Nexus” w kontekście obiektu dowolnej aplikacji | slot powłoki → `POST {agent}/api/agent/v1/actions` do BFF Agenta (`extension_id`, `context` z samymi identyfikatorami, `input`); Agent czyta treść przez API aplikacji tokenem delegowanym wydanym przez `nexus-identity` po decyzji `allow` w Memory |
+| 2 | Agent przygotowuje szkic odpowiedzi w Mail, wydarzenie w Calendar z wiadomości, zadania z notatki | wynik jako prośba do zatwierdzenia (`agent.interactions`, `kind=approval`); zapis wykonuje aplikacja po decyzji użytkownika |
+| 3 | jedna pamięć między aplikacjami | Memory składa kontekst `GET /api/memory/v1/context`; zgody per aplikacja w trybach `on_demand` i `indexed`; dziennik dostępu w Memory |
+| 4 | automatyzacje na zdarzeniach aplikacji | Nexus Agents konsumuje zdarzenia szyny tylko dla kont Premium (np. nowa faktura w Mail → przepustka w Wallet) |
+| 5 | film lub grafika z Photos i Cloud | działania `photos.*`, `cloud.*` rejestrowane przez Agenta; render w kolejce `nexus-agent`, wynik w `Nexus/Video` albo `Nexus/Studio` w Cloud użytkownika |
+| 6 | Agent w przeglądarce | panel boczny i karta „Zapytaj Nexus” w Nexus One; zadania w przeglądarce z potwierdzeniami (`one.browser.actor`, Nexus Agents) |
 
 ## 8. Ścieżki użytkownika
 
@@ -314,16 +314,16 @@ Przepływy wyłącznie Premium (Agent Nexus jako „jedna inteligencja”):
 
 | Krok | Gdzie | Co widzi użytkownik | Co dzieje się technicznie | Kryterium (E2E) |
 |---|---|---|---|---|
-| 1 | witryna, np. `danaco-nexus.pl/aplikacje/mail` | „Załóż konto” | `GET {home}/api/home/v1/auth/login?screen=register&plan=free&app=mail&source=witryna-<strona>` → `/oauth/authorize?prompt=create` | `witryna.12`: przycisk kończy się na ekranie rejestracji z kontekstem `plan=free&app=mail` |
+| 1 | witryna, np. `danaco-nexus.pl/aplikacje/mail` | „Załóż konto” | `GET {home}/api/home/v1/auth/login?screen=register&plan=free&app=mail&source=witryna-<strona>` → `/oauth/authorize?prompt=create` | krok „Wezwania do działania” (Witryna): przycisk kończy się na ekranie rejestracji z kontekstem `plan=free&app=mail` |
 | 2 | `danaco-nexus.pl/zaloguj/rejestracja?interakcja=<id>` | formularz: imię, adres kontaktowy, hasło (min. 12 znaków), zgody | `POST /api/identity/v1/registrations`; `identity.account.created` z `signup_context` | konto w `nexus_identity`, zdarzenie w strumieniu `nexus:events:identity` |
 | 3 | wiadomość e-mail | odnośnik potwierdzenia | `/zaloguj/potwierdzenie?token=<t>` → `POST /api/identity/v1/registrations/verify`; `identity.account.email_verified` → `nexus_active=true` | po potwierdzeniu token zawiera zakresy `nexus.mail`, `nexus.one` |
-| 4 | Nexus Home `{home}/` | panel: 10 kafelków, sekcja Nexus Premium (zablokowana, jedna oferta), pasek zajętości poczty („0 MB z 50 MB”), lista „Pierwsze kroki” (profil, adres `@nexus.mail.pl`, drugi składnik) | rejestr aplikacji `registry/apps.json` + migawka uprawnień | `home.11` (E2E 1): rejestracja z witryny → panel Free → 10 kafelków, 9 usług zablokowanych |
-| 5 | Nexus Mail (pierwsze wejście albo karta w Home) | wybór adresu `@nexus.mail.pl` z podpowiedziami i sprawdzaniem dostępności | `GET /api/mail/v1/mailbox/availability?local_part=`, `POST /api/mail/v1/mailbox` (druga skrzynka w Free → odmowa z limitu `mail.mailboxes`); `control-plane` zakłada skrzynkę w istniejącym koncie Stalwarta i zapisuje adres w `nexus-identity`; `mail.mailbox.created`; wiadomość powitalna | `mail.06`: założenie adresu → wysyłka i odbiór |
-| 6 | Calendar, Contacts | domyślny kalendarz „Kalendarz”, lista „Zadania”, książka adresowa | obiekty zakładane leniwie przy pierwszym żądaniu (10 równoległych żądań → jeden komplet) | `calendar.03`, `contacts.02` |
-| 7 | Cloud, Photos | w Free baner z propozycją planu Personal Standard; od planu Standard pusta przestrzeń i folder `/Zdjęcia` | konto Nextcloud zakładane idempotentnie (`cloud.provisioning` albo przy pierwszym żądaniu); `cloud.account.provisioned` → Photos zakłada `/Zdjęcia` | `cloud.05` (20 równoczesnych żądań → jedno konto), `photos.02` (≤ 30 s) |
+| 4 | Nexus Home `{home}/` | panel: 10 kafelków, sekcja Nexus Premium (zablokowana, jedna oferta), pasek zajętości poczty („0 MB z 50 MB”), lista „Pierwsze kroki” (profil, adres `@nexus.mail.pl`, drugi składnik) | rejestr aplikacji `registry/apps.json` + migawka uprawnień | krok „Testy E2E Playwright” (Nexus Home) (E2E 1): rejestracja z witryny → panel Free → 10 kafelków, 9 usług zablokowanych |
+| 5 | Nexus Mail (pierwsze wejście albo karta w Home) | wybór adresu `@nexus.mail.pl` z podpowiedziami i sprawdzaniem dostępności | `GET /api/mail/v1/mailbox/availability?local_part=`, `POST /api/mail/v1/mailbox` (druga skrzynka w Free → odmowa z limitu `mail.mailboxes`); `control-plane` zakłada skrzynkę w istniejącym koncie Stalwarta i zapisuje adres w `nexus-identity`; `mail.mailbox.created`; wiadomość powitalna | krok „Webmail w powłoce Nexus Home” (Mail): założenie adresu → wysyłka i odbiór |
+| 6 | Calendar, Contacts | domyślny kalendarz „Kalendarz”, lista „Zadania”, książka adresowa | obiekty zakładane leniwie przy pierwszym żądaniu (10 równoległych żądań → jeden komplet) | kroki „Rdzeń API i BFF” (Calendar), „Rdzeń API i BFF” (Contacts) |
+| 7 | Cloud, Photos | w Free baner z propozycją planu Personal Standard; od planu Standard pusta przestrzeń i folder `/Zdjęcia` | konto Nextcloud zakładane idempotentnie (`cloud.provisioning` albo przy pierwszym żądaniu); `cloud.account.provisioned` → Photos zakłada `/Zdjęcia` | krok „Zakładanie kont i tabela `cloud_accounts`” (Cloud) (20 równoczesnych żądań → jedno konto), krok „Folder zdjęć i dostęp do Cloud” (Photos) (≤ 30 s) |
 | 8 | przejście do dowolnej aplikacji | aplikacja otwiera się bez ekranu logowania | BFF aplikacji: OIDC kod + PKCE z `prompt=none` przy aktywnej sesji dostawcy | E2E: Home → Mail bez ekranu logowania |
-| 9 | Cloud na komputerze i telefonie | „Połącz komputer” z kodem QR | Login Flow v2 Nextclouda z `user_oidc` (klient `nexus-cloud-web`); dzisiejsze `forward_auth` i `user_saml` wygaszane | `cloud.04` |
-| 10 | Nexus One | instalacja z `danaco-nexus.pl/pobierz`, logowanie kontem Nexus, fraza synchronizacji (≥ 12 znaków) | OIDC z PKCE (klient `nexus-one-desktop`, odbiorca `nexus-one`); `one.device.registered` | `one.13`, `one.14` |
+| 9 | Cloud na komputerze i telefonie | „Połącz komputer” z kodem QR | Login Flow v2 Nextclouda z `user_oidc` (klient `nexus-cloud-web`); dzisiejsze `forward_auth` i `user_saml` wygaszane | krok „Logowanie do Nextcloud przez `user_oidc` z klientem `nexus-cloud-web`” (Cloud) |
+| 10 | Nexus One | instalacja z `danaco-nexus.pl/pobierz`, logowanie kontem Nexus, fraza synchronizacji (≥ 12 znaków) | OIDC z PKCE (klient `nexus-one-desktop`, odbiorca `nexus-one`); `one.device.registered` | kroki „Przeglądarka” (One), „Fraza synchronizacji” (One) |
 
 ### 8.2 Przełączanie aplikacji
 
@@ -402,7 +402,7 @@ Pasek: znak Nexus, „Aplikacje”, „Premium”, „Cennik”, „Pomoc”, �
 | Nexus na komputer (Windows, macOS, Linux — Tauri 2) | ta sama powłoka i moduły; zasobnik, powiadomienia, skojarzenia `mailto:`, `.ics`, `.vcf` | jw. |
 | Nexus One | osobna aplikacja (Chromium) z panelem bocznym Nexus Home: przełącznik, notatki, wydarzenia, wyszukiwanie, powiadomienia; w Premium karta „Zapytaj Nexus” i panel Agenta | `architektura-one.md` |
 
-Wygaszane nośniki: Nexus Desktop (Electron), Nexus Mail mobile (Expo), Nexus Mail desktop jako osobna aplikacja (Tauri — kod przechodzi do powłoki). Płatność Premium wyłącznie w witrynie i Nexus Home; aplikacje sklepowe odblokowują Premium po zalogowaniu (`solutions/09-r09.md`, decyzja właściciela D10).
+Wygaszane nośniki: Nexus Desktop (Electron), Nexus Mail mobile (Expo), Nexus Mail desktop jako osobna aplikacja (Tauri — kod przechodzi do powłoki). Płatność Premium wyłącznie w witrynie i Nexus Home; aplikacje sklepowe odblokowują Premium po zalogowaniu (`solutions/09-r09.md`, decyzja właściciela „płatność Premium w aplikacjach sklepowych”, rozdz. 16).
 
 ## 10. Punkty rozszerzeń Premium w aplikacjach Free
 
@@ -410,7 +410,7 @@ Wygaszane nośniki: Nexus Desktop (Electron), Nexus Mail mobile (Expo), Nexus Ma
 
 | Pojęcie | Kto definiuje | Gdzie |
 |---|---|---|
-| działanie w miejscu interfejsu (`<id>.<miejsce>.<działanie>`) | aplikacja Free (i Nexus Home dla panelu startowego) | `extensions/premium.json` w korzeniu repozytorium, lista `extensions[]` z polami `id`, `app`, `place` (`surface`, `view`, `anchor`, `placement`, `route`, `trigger`), `action`, `title_key`, `data` (wyłącznie identyfikatory), `user_input`, `required_scopes`, `free_behavior` (`hidden` / `teaser`), `funnel`, `premium_provider`, `status` (`planned` / `active`); schemat `nexus-platform/contracts/rozszerzenia/premium-extensions.schema.json` (`architektura-nexus.md` zał. A.8) |
+| działanie w miejscu interfejsu (`<id>.<miejsce>.<działanie>`) | aplikacja Free (i Nexus Home dla panelu startowego) | `extensions/premium.json` w korzeniu repozytorium, lista `extensions[]` z polami `id`, `app`, `place` (`surface`, `view`, `anchor`, `placement`, `route`, `trigger`), `action`, `title_key`, `data` (wyłącznie identyfikatory), `user_input`, `required_scopes`, `free_behavior` (`hidden` / `teaser`), `funnel`, `premium_provider`, `status` (`planned` / `active`); schemat `nexus-platform/contracts/rozszerzenia/premium-extensions.schema.json` (`architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”) |
 | rejestracja działania | usługa Premium | `extensions.json` w repozytorium usługi: `extension_id` = identyfikator działania aplikacji, `action` (`method`, `path`, `kind`), `requires` |
 | złożenie | budowa główna | `registry/extensions.json`; kontekst powłoki zawiera pole `extensions` filtrowane po stronie serwera — konto Free dostaje pustą listę |
 
@@ -422,7 +422,7 @@ Wygaszane nośniki: Nexus Desktop (Electron), Nexus Mail mobile (Expo), Nexus Ma
 | Free, `teaser` | zaślepka z `data-testid` = `trigger` punktu; zdarzenia lejka do własnego API aplikacji; przejście do oferty Premium w Nexus Home z `from=<id działania>` |
 | Premium | slot powłoki wysyła `POST {agent}/api/agent/v1/actions` do BFF Agenta (ciasteczko sesji Agenta, CORS dla pochodzeń z rejestru aplikacji); wynik w panelu Agenta powłoki; tekst prośby użytkownika (`user_input: true`) zbiera panel powłoki, nie aplikacja |
 | serwer aplikacji Free | nigdy nie woła usług Premium |
-| kontrola | pięć warstw „Free bez AI” (`solutions/04-r04.md` rozdz. 15.2): zależności i kod (`nexus-contract check-extensions`, lista `nexus-platform/contracts/free-bez-ai.json`), deklaracja i budowa główna, test E2E konta Free generowany z deklaracji, strażnik wyjścia HTTP serwera |
+| kontrola | pięć warstw „Free bez AI” (`solutions/04-r04.md`, rozdział „Pięć warstw ochrony „Free bez AI””): zależności i kod (`nexus-contract check-extensions`, lista `nexus-platform/contracts/free-bez-ai.json`), deklaracja i budowa główna, test E2E konta Free generowany z deklaracji, strażnik wyjścia HTTP serwera |
 
 ### 10.3 Katalog działań (50 w aplikacjach + 1 w Nexus Home)
 
@@ -440,7 +440,7 @@ Wygaszane nośniki: Nexus Desktop (Electron), Nexus Mail mobile (Expo), Nexus Ma
 | Chat (4) | **`chat.thread.summarize`**, **`chat.message.translate`**, `chat.compose.draft_assist`, `chat.conversation.ask_agent` | Agent Nexus, Nexus AI |
 | Search (4) | **`search.results.answer`**, **`search.results.semantic`**, `search.box.ask_agent`, `search.result.summarize` | Agent Nexus, Nexus Memory |
 
-Razem 23 działania `teaser` i 27 `hidden` w aplikacjach oraz `home.dashboard.agent` (`hidden`). Katalog jest wiążący w deklaracjach aplikacji; zestawienie z dostawcami — `architektura-agent-nexus.md` rozdz. 9.1. Wszystkie działania mają w deklaracjach `status: planned`; przejście na `active` następuje po rejestracji dostawcy w `extensions.json` (rozdz. 15).
+Razem 23 działania `teaser` i 27 `hidden` w aplikacjach oraz `home.dashboard.agent` (`hidden`). Katalog jest wiążący w deklaracjach aplikacji; zestawienie z dostawcami — `architektura-agent-nexus.md`, rozdział „Katalog działań Agenta w aplikacjach Free”. Wszystkie działania mają w deklaracjach `status: planned`; przejście na `active` następuje po rejestracji dostawcy w `extensions.json` (rozdz. 15).
 
 ## 11. Nazewnictwo
 
@@ -491,7 +491,7 @@ Nazwy wycofane (nie używać w interfejsie i dokumentach): Nexus AI jako nazwa c
 | Nexus Password | `password.danaco-nexus.pl` | **niedopuszczalne** — sejf odszyfrowywany w przeglądarce wymaga osobnego pochodzenia; Password dostaje poddomenę w każdym wariancie |
 | Nexus Cloud | `cloud.danaco-nexus.pl` (istnieje) | interfejs pod ścieżką, WebDAV i linki `/s/<token>` zostają na `cloud.danaco-nexus.pl` |
 
-Termin decyzji: najpóźniej dzień 30 harmonogramu (`plan-wykonawczy-nexus.md` D2; konfiguracja przedsionka ekosystemu, mapa 301, `redirect_uris`). Po wydaniu publicznym zmiana wymaga ponownej instalacji PWA, nowych adresów powrotu i drugiej rundy przekierowań.
+Termin decyzji: najpóźniej dzień 30 harmonogramu (`plan-wykonawczy-nexus.md`, decyzja „Adresy aplikacji”; konfiguracja przedsionka ekosystemu, mapa 301, `redirect_uris`). Po wydaniu publicznym zmiana wymaga ponownej instalacji PWA, nowych adresów powrotu i drugiej rundy przekierowań.
 
 ### 12.3 Adresy specjalne
 
@@ -499,14 +499,14 @@ Termin decyzji: najpóźniej dzień 30 harmonogramu (`plan-wykonawczy-nexus.md` 
 |---|---|
 | `mail.danaco-nexus.pl` | webmail i `/api/mail/v1/*`; ten sam host podaje JMAP (`/.well-known/jmap`), DAV Stalwarta i certyfikat portów 25/465/587/993 |
 | `/.well-known/caldav`, `/.well-known/carddav` + rekordy SRV `_caldavs._tcp`, `_carddavs._tcp` | autokonfiguracja Calendar i Contacts w telefonach |
-| `mta-sts.`, `autoconfig.` | po rekordach DNS strefy `nexus.mail.pl` (`mail.11`) |
+| `mta-sts.`, `autoconfig.` | po rekordach DNS strefy `nexus.mail.pl` (krok „Bezpieczeństwo poczty” planu Mail) |
 | `one.danaco-nexus.pl/nexus-one/*` | Sync i aktualizacje Nexus One (proxy, bez przekierowań) |
 | `chat.danaco-nexus.pl/api/chat/v1/ws` | WebSocket Nexus Chat |
 | `{search}/?q=` | adres wyszukiwarki dla ekranu wyboru w Nexus One |
 | `danaco-nexus.pl/pomoc/<aplikacja>/<adres>` | centrum pomocy |
 | `danaco-nexus.pl/problemy/<kod>` | opis typu błędu dla klienta |
-| `status.danaco-nexus.pl` | strona stanu usług (rekomendacja r15: host niezależny od aplikacji) |
-| domena hostingu stron Builder | osobna domena rejestrowalna (decyzja właściciela D7); `/s/<adres>` → 301 na host hostingu po `builder.19` |
+| `status.danaco-nexus.pl` | strona stanu usług (rekomendacja tematu „Wsparcie i eksploatacja”: host niezależny od aplikacji) |
+| domena hostingu stron Builder | osobna domena rejestrowalna (decyzja właściciela „domena hostingu stron Builder”); `/s/<adres>` → 301 na host hostingu po kroku „Migracja stron z Nexus AI” (Builder) |
 
 ### 12.4 Mapa stron witryny
 
@@ -517,7 +517,7 @@ Termin decyzji: najpóźniej dzień 30 harmonogramu (`plan-wykonawczy-nexus.md` 
 | `/aplikacje`, `/aplikacje/<id>` (10) | przegląd i strony aplikacji Free |
 | `/premium`, `/premium/<id>` (9), `/premium/agent/narzedzia` | Nexus Premium, strony usług, katalog narzędzi Agenta |
 | `/cennik` | Free 0 zł i Premium z `cennik.json` |
-| `/pomoc`, `/pomoc/szukaj`, `/pomoc/<aplikacja>[/<adres>]`, `/wiedza`, `/blog` | pomoc i treści (eksport r15) |
+| `/pomoc`, `/pomoc/szukaj`, `/pomoc/<aplikacja>[/<adres>]`, `/wiedza`, `/blog` | pomoc i treści (eksport tematu „Wsparcie i eksploatacja”) |
 | `/pobierz` | Nexus One, aplikacja Nexus (mobile, desktop), instalacja PWA |
 | `/kontakt`, `/prywatnosc`, `/regulamin`, `/cookies` | kontakt (jedyne miejsce z adresem siedziby poza dokumentami prawnymi) i dokumenty prawne |
 
@@ -563,17 +563,17 @@ Płacących klientów nie ma, więc planów nie mapuje się i nie ma praw nabyty
 
 | Dziś | Nowy adres (poddomeny) | Okno |
 |---|---|---|
-| `/zaloguj` | bez zmiany — ekran logowania Nexus Home na hoście wystawcy | O1 |
-| `/wyprobuj` | `{home}/api/home/v1/auth/login?screen=register&plan=free&source=witryna-wyprobuj` | O1 |
-| `/portal/konto`, `/portal/panel`, `/m/ustawienia`, `/m/urzadzenia`, `/m/platnosci` | `{home}/account`, `{home}/`, `{home}/settings`, `{home}/devices`, `{home}/billing` | O1 |
-| `/m/poczta`, `/m/kalendarz` | `mail.danaco-nexus.pl`, `calendar.danaco-nexus.pl` | O2 |
-| `/m/cloud`, `/cloud`, `/chmura`, `/m/pliki` | `cloud.danaco-nexus.pl` | O3 |
-| `/czat`, `/c/<id>`, `/m/tlumacz`, `/m/research` | `ai.danaco-nexus.pl` (Premium; konto Free — odczyt i eksport historii) | O3 |
-| `/m/wiedza`, `/m/kod`, `/m/strony`, `/m/obrazy`, `/m/studio`, `/m/agenci` | `memory.`, `workspace.`, `builder.`, `studio.`, `agents.danaco-nexus.pl` | O3 |
-| `/portal/*` treści, `/nexus` | strony witryny (`/blog`, `/wiedza`, `/pomoc`, `/premium`) | O3 |
+| `/zaloguj` | bez zmiany — ekran logowania Nexus Home na hoście wystawcy | tożsamość, płatności, profil Home |
+| `/wyprobuj` | `{home}/api/home/v1/auth/login?screen=register&plan=free&source=witryna-wyprobuj` | tożsamość, płatności, profil Home |
+| `/portal/konto`, `/portal/panel`, `/m/ustawienia`, `/m/urzadzenia`, `/m/platnosci` | `{home}/account`, `{home}/`, `{home}/settings`, `{home}/devices`, `{home}/billing` | tożsamość, płatności, profil Home |
+| `/m/poczta`, `/m/kalendarz` | `mail.danaco-nexus.pl`, `calendar.danaco-nexus.pl` | poczta, kalendarze, MX `nexus.mail.pl` |
+| `/m/cloud`, `/cloud`, `/chmura`, `/m/pliki` | `cloud.danaco-nexus.pl` | chmura, AI, strony, witryna |
+| `/czat`, `/c/<id>`, `/m/tlumacz`, `/m/research` | `ai.danaco-nexus.pl` (Premium; konto Free — odczyt i eksport historii) | chmura, AI, strony, witryna |
+| `/m/wiedza`, `/m/kod`, `/m/strony`, `/m/obrazy`, `/m/studio`, `/m/agenci` | `memory.`, `workspace.`, `builder.`, `studio.`, `agents.danaco-nexus.pl` | chmura, AI, strony, witryna |
+| `/portal/*` treści, `/nexus` | strony witryny (`/blog`, `/wiedza`, `/pomoc`, `/premium`) | chmura, AI, strony, witryna |
 | `/api/*`, `/oauth/*`, `/.well-known/*`, Sync Nexus One | bez przekierowań (proxy) | — |
 
-Okna przełączenia (migracja z Nexusa 1.0 — poza planem 2.0): O1 — tożsamość, płatności, profil Home; O2 — poczta, kalendarze, MX `nexus.mail.pl`; O3 — chmura, AI, strony, witryna. Rekomendacja: niedziele 03:00–05:00 co 7 dni (W12). Klienci dostają wiadomość co najmniej 14 dni przed zmianą warunków umowy.
+Okna przełączenia (migracja z Nexusa 1.0 — poza planem 2.0): O1 — tożsamość, płatności, profil Home; O2 — poczta, kalendarze, MX `nexus.mail.pl`; O3 — chmura, AI, strony, witryna. Rekomendacja: niedziele 03:00–05:00 co 7 dni (sprawa „Okna w niedziele”). Klienci dostają wiadomość co najmniej 14 dni przed zmianą warunków umowy.
 
 ## 14. Stan ujednolicenia plików
 
@@ -581,20 +581,20 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 
 | Nr | Sprawa | Wersja obowiązująca | Gdzie zapisana |
 |---|---|---|---|
-| N1 | adres oferty Premium w Nexus Home | `{home}/premium?from=<extension_id>` (z powłoki `from=shell`, z banera `from=banner:<id>`) | `architektura-nexus.md` zał. A.8, `architektura-design.md`, `architektura-platnosci.md` część U |
-| N2 | trasy, porty i zakresy usług Premium | `/api/<id>/v1/…`, `/health/*`, blok `9200 + 10·n` (agent 9370 … agents 9450), `nexus.<id>.internal`, `wymagany-premium`, `extensions/premium.json` | pliki usług Premium, `architektura-nexus.md` zał. B |
-| N3 | pakiety kontraktu | `@nexus/events`, `@nexus/app-contract`, `@nexus/design-shell` z Verdaccio | `architektura-nexus.md` zał. A.11 |
-| N4 | oświadczenia adresu pocztowego | `nexus_mail_account` (nazwa logowania w Stalwarcie, w tokenie `aud=nexus-mail`) i `nexus_mailbox` (adres skrzynki w profilu konta) — dwa pola o różnym znaczeniu | `architektura-mail.md` D4, `architektura-tozsamosc.md` |
-| N5 | trasy centrum powiadomień | `/api/home/v1/notifications/*` | `solutions/07-r07.md` D11, `architektura-one.md` |
-| N6 | „ostatnio używane” adresy | `POST /api/contacts/v1/suggestions/usage` z BFF webmaila | `architektura-contacts.md` K5, `architektura-mail.md` D13 |
+| N1 | adres oferty Premium w Nexus Home | `{home}/premium?from=<extension_id>` (z powłoki `from=shell`, z banera `from=banner:<id>`) | `architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”, `architektura-design.md`, `architektura-platnosci.md`, część „Model uprawnień Free/Premium” |
+| N2 | trasy, porty i zakresy usług Premium | `/api/<id>/v1/…`, `/health/*`, blok `9200 + 10·n` (agent 9370 … agents 9450), `nexus.<id>.internal`, `wymagany-premium`, `extensions/premium.json` | pliki usług Premium, `architektura-nexus.md`, załącznik „Porty, konta i bazy 26 składników” |
+| N3 | pakiety kontraktu | `@nexus/events`, `@nexus/app-contract`, `@nexus/design-shell` z Verdaccio | `architektura-nexus.md`, załącznik „Rejestr pakietów” |
+| N4 | oświadczenia adresu pocztowego | `nexus_mail_account` (nazwa logowania w Stalwarcie, w tokenie `aud=nexus-mail`) i `nexus_mailbox` (adres skrzynki w profilu konta) — dwa pola o różnym znaczeniu | `architektura-mail.md`, decyzja „Nazwa użytkownika w Stalwarcie = oświadczenie `nexus_mail_account`”, `architektura-tozsamosc.md` |
+| N5 | trasy centrum powiadomień | `/api/home/v1/notifications/*` | `solutions/07-r07.md`, decyzja „Prefiks tras `/api/home/v1/notifications/*`”, `architektura-one.md` |
+| N6 | „ostatnio używane” adresy | `POST /api/contacts/v1/suggestions/usage` z BFF webmaila | `architektura-contacts.md`, decyzja o zasilaniu „ostatnio używanych” adresów trasą `POST /api/contacts/v1/suggestions/usage`, `architektura-mail.md`, decyzja „Brak zdarzenia `mail.message.sent`” |
 | N7 | usuwanie konta w `calendar`, `contacts`, `wallet` | konsument `identity.account.deleted` + `receipts/{skladnik}` (rozstrzygnięcie 4) | pliki tych składników |
 | N8 | metadane Stripe | `nexus_sub` | `architektura-platnosci.md`, pliki aplikacji |
-| N9 | okres przechowania danych Premium po utracie planu | 90 dni z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md` rozdz. 9.4) | decyzja D9 (rozdz. 16) potwierdza tę wartość |
-| N10 | wersje plików w Free | do decyzji właściciela (O-10), rekomendacja: tak | rozdz. 16, D6 |
+| N9 | okres przechowania danych Premium po utracie planu | 90 dni z powiadomieniami w dniach 0, 60, 76, 89 (`solutions/13-r13.md`, rozdział „Utrata Premium — jedna oś czasu”) | decyzja „okres przechowania danych Premium po utracie planu” (rozdział „Decyzje właściciela dotyczące struktury i oferty”) potwierdza tę wartość |
+| N10 | wersje plików w Free | do decyzji właściciela (sprawa „wersje plików w Free”), rekomendacja: tak | rozdz. 16, sprawa „wersje plików w Free” |
 | N11 | ekran przestrzeni | sekcja „Przestrzeń i urządzenia” panelu Nexus Home ze skrótem do `{home}/billing` (`architektura-home.md` rozdz. 2.7) | `architektura-home.md` |
-| N12 | identyfikatory punktów | wiążąca jest deklaracja aplikacji (`extensions/premium.json`); usługi Premium rejestrują `extension_id` = identyfikator działania | `architektura-nexus.md` zał. A.8 |
-| N13 | zakres Agenta w deklaracjach | `required_scopes` zawsze `nexus.agent` + zakres wąski aplikacji | `architektura-nexus.md` zał. A.8 |
-| N14 | okres próbny | brak w każdym planie (decyzja właściciela 04.10.2026) | `architektura-nexus.md` zał. A.14 |
+| N12 | identyfikatory punktów | wiążąca jest deklaracja aplikacji (`extensions/premium.json`); usługi Premium rejestrują `extension_id` = identyfikator działania | `architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium” |
+| N13 | zakres Agenta w deklaracjach | `required_scopes` zawsze `nexus.agent` + zakres wąski aplikacji | `architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium” |
+| N14 | okres próbny | brak w każdym planie (decyzja właściciela 04.10.2026) | `architektura-nexus.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” |
 
 ## 15. Kolejność udostępniania aplikacji i zależności
 
@@ -602,14 +602,14 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 
 | Etap | Co użytkownik dostaje | Składniki | Dzień roboczy | Kryterium przejścia |
 |---|---|---|---|---|
-| 0 | nic widocznego — fundament | `nexus-platform` (potok, szyna zdarzeń, pakiety kontraktu), `nexus-identity`, `nexus-billing` (uprawnienia i licznik), `nexus-design`, `nexus-home` z `notifier` | 0–97,5 | token OIDC przedsionka z `nexus_plan`; repozytorium próbne przechodzi kontrolę jakości i przedsionek; zdarzenie testowe przechodzi szynę; kontrakt aplikacji Free 1.0 (`r04.K09`) |
+| 0 | nic widocznego — fundament | `nexus-platform` (potok, szyna zdarzeń, pakiety kontraktu), `nexus-identity`, `nexus-billing` (uprawnienia i licznik), `nexus-design`, `nexus-home` z `notifier` | 0–97,5 | token OIDC przedsionka z `nexus_plan`; repozytorium próbne przechodzi kontrolę jakości i przedsionek; zdarzenie testowe przechodzi szynę; kontrakt aplikacji Free 1.0 (krok „Potok pakietów kontraktu i szyny” tematu „Wspólne dane i synchronizacja”) |
 | 1 | testerzy: konto, logowanie, plan i płatności prawdziwą kartą na `beta.danaco-nexus.pl` (obecny system działa dalej) | Nexus Home, `nexus-identity`, `nexus-billing` | 97,5 | zakup planu kartą na `test` → plan w migawce |
-| 2 | aplikacje Free kolejno w produkcji wewnętrznej | Cloud (104,5), Calendar (115), Wallet (119), Mail (121,5), Contacts (126,5), Photos (128), Search (132,5), One (135), Chat (140), Password (143) | 104,5–143 | wydania `cloud.20`, `calendar.15`, `wallet.11`, `mail.15`, `contacts.11`, `photos.14`, `search.18`, `one.24`, `chat.18`, `password.16`; przepływy P01–P25 na przedsionku ekosystemu |
+| 2 | aplikacje Free kolejno w produkcji wewnętrznej | Cloud (104,5), Calendar (115), Wallet (119), Mail (121,5), Contacts (126,5), Photos (128), Search (132,5), One (135), Chat (140), Password (143) | 104,5–143 | kroki „Wydanie” (Cloud), „Wydanie” (Calendar), „Wydanie” (Wallet), „Wydanie” (Mail), „Wydanie” (Contacts), „Wydanie” (Photos), „Wydanie” (Search), „Potok wszystkich artefaktów do produkcji publicznej” (One), „Wydanie” (Chat), „Wydanie do produkcji wewnętrznej” (Password); przepływy z rozdz. 7 na przedsionku ekosystemu |
 | 3 | sprzedaż w Google Play i App Store | `nexus-billing`, aplikacja „Nexus” | 161,5 | zakup testowy w obu sklepach → plan w migawce |
 | 4 | 10 aplikacji Free dla testerów | wszystkie aplikacje Free | 146,5 | E2E „konto Free przechodzi przez 10 aplikacji” na `test` |
 | 5 | Nexus Premium i nowa witryna dla testerów; przełączenie `danaco-nexus.pl` — etap przełączenia na polecenie właściciela | 9 usług Premium; aktywacja działań (`status: active`) | 150,5 | każde działanie `active` ma dostawcę; konto Free nie wywołuje usług Premium |
 
-Ścieżki krytyczne (`plan-wykonawczy-nexus.md` rozdz. 5): fundament — łańcuch `nexus-platform` → `nexus-billing` → uprawnienia → Nexus Home do O1 (dzień 103); aplikacje Free — Nexus One → Nexus Password (dzień 148, przy 6-tygodniowym audycie kryptograficznym 160,5); Premium — `nexus-agent` → Memory → Nexus AI do O3 (dzień 155,5); Nexus One na Androidzie — dzień 160. Nakład 10 aplikacji: 738 osd (732,5 bez kroków warunkowych `one.29`, `wallet.13`).
+Ścieżki krytyczne (`plan-wykonawczy-nexus.md` rozdz. 5): fundament — łańcuch `nexus-platform` → `nexus-billing` → uprawnienia → Nexus Home do okna przełączenia „tożsamość, płatności, profil Home” (dzień 103); aplikacje Free — Nexus One → Nexus Password (dzień 148, przy 6-tygodniowym audycie kryptograficznym 160,5); Premium — `nexus-agent` → Memory → Nexus AI do okna przełączenia „chmura, AI, strony, witryna” (dzień 155,5); Nexus One na Androidzie — dzień 160. Nakład 10 aplikacji: 738 osd (732,5 bez kroków warunkowych „Indeks historii dla Nexus Search za zgodą” (One), „Dokumenty dla Nexus Search” (Wallet)).
 
 ### 15.2 Zależności aplikacji widoczne dla użytkownika
 
@@ -626,22 +626,22 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 
 ## 16. Decyzje właściciela dotyczące struktury i oferty
 
-Pełna lista: `plan-wykonawczy-nexus.md` rozdz. 11 i `architektura-nexus.md` rozdz. 19. Tu sprawy, które zmieniają to, co widzi użytkownik.
+Pełna lista: `plan-wykonawczy-nexus.md`, rozdział „Decyzje właściciela” i `architektura-nexus.md`, rozdział „Sprawy do decyzji właściciela”. Tu sprawy, które zmieniają to, co widzi użytkownik.
 
 | Nr | Sprawa | Warianty | Rekomendacja | Blokuje | Decyzja w `plan-wykonawczy-nexus.md` |
 |---|---|---|---|---|---|
-| D1 | adresy aplikacji (rozstrzygnięcie 18, O-01) | poddomeny / ścieżki | poddomeny | przedsionek ekosystemu, mapa 301, `redirect_uris`; najpóźniej dzień 30 | D2 |
-| D2 | cena i parametry Premium (O-22) | **rozstrzygnięte 04.10.2026:** `architektura-nexus.md` zał. A.14 | jak rozdz. 4.2 | `cennik.json`, strony cennika, Wallet | D13 |
-| D3 | poczta w Free (O-09) | **rozstrzygnięte 04.10.2026:** osobny limit 50 MB w Free; w planach płatnych poczta w miejscu planu | osobna metryka `mail.bytes` | kwota Stalwarta, komunikaty oferty | D14 |
-| D4 | repozytoria klientów natywnych (`architektura-nexus.md` rozdz. 19 nr 12) | osobne `nexus-mobile` i `nexus-desktop` / w `nexus-home/clients/*` | osobne repozytoria (25 → 27) | aplikacja „Nexus” w sklepach | D17 |
-| D5 | limity Free (O-16, W3–W6) | wartości z rozdz. 3.3 | jak w tabeli | `tiers.yaml` | D14 |
-| D6 | wersje plików w Free (O-10) | tak / nie | tak — Premium odblokowuje Agenta, nie funkcje magazynu | `cloud.10` | D14 |
-| D7 | domena hostingu stron Builder | osobna domena rejestrowalna | zakup przed `builder.08` | publikacja stron klientów | D21 |
-| D8 | historia Nexus One i przepustki Wallet w Search (O-04, O-05) | lokalnie / indeks serwerowy za zgodą | lokalnie i poza indeksem w etapie 1 | `one.29`, `wallet.13` | D36 |
-| D9 | okres przechowania danych Premium po utracie planu (N9) | 90 dni | 90 dni dla utraty Premium | regulamin, komunikaty | D24 |
-| D10 | płatność Premium w aplikacjach sklepowych | zakup w aplikacji / wyłącznie witryna i Nexus Home | wyłącznie witryna i Nexus Home | publikacja w sklepach | D28 |
-| D11 | wyszukiwanie w sieci bez AI (O-07) | płatne API / SearXNG / tylko przekierowanie | płatne API z limitem dziennym i budżetem z wyłącznikiem | `search.12` | D19 |
-| D12 | rozmowy szyfrowane w Chat (O-11) | bez E2E / opcjonalne 1:1 (ok. 30 osd) | bez E2E w pierwszym wydaniu, z jawnym komunikatem | nakład Chat | D33 |
-| D13 | znaczenie punktu w znaku marki | punkt = „Twoja AI” / punkt = „Ty” | „Ty”; AI wyraża osobny znak Agenta Nexus | znaki aplikacji (`design.09`) | D16 |
-| D14 | kopie zapasowe (O-12) | brak / automatyzacja zatwierdzona przez właściciela | decyzja wyłącznie właściciela; ryzyko utraty poczty i plików przy awarii dysku | okna przełączenia O2, O3 | D30 |
-| D15 | teksty dla użytkownika | odpowiedź z rozdz. 1, opisy kafelków, strona główna witryny | do akceptacji właściciela (porównanie treści 1:1 przed podmianą strony publicznej) | wydanie publiczne witryny | D13, `witryna.16`–`.17` |
+| D1 | adresy aplikacji (rozstrzygnięcie 18) | poddomeny / ścieżki | poddomeny | przedsionek ekosystemu, mapa 301, `redirect_uris`; najpóźniej dzień 30 | decyzja 2 „Adresy aplikacji” |
+| D2 | cena i parametry Premium | **rozstrzygnięte 04.10.2026:** `architektura-nexus.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” | jak rozdz. 4.2 | `cennik.json`, strony cennika, Wallet | decyzja 13 „Cennik i plany” |
+| D3 | poczta w Free | **rozstrzygnięte 04.10.2026:** osobny limit 50 MB w Free; w planach płatnych poczta w miejscu planu | osobna metryka `mail.bytes` | kwota Stalwarta, komunikaty oferty | decyzja 14 „Limity Free” |
+| D4 | repozytoria klientów natywnych (`architektura-nexus.md` rozdz. 19 nr 12) | osobne `nexus-mobile` i `nexus-desktop` / w `nexus-home/clients/*` | osobne repozytoria (25 → 27) | aplikacja „Nexus” w sklepach | decyzja 17 „Repozytoria klientów natywnych” |
+| D5 | limity Free (decyzje z `architektura-platnosci.md`: „Liczba urządzeń Free / Premium”, „Limity wysyłki poczty Free i domeny własne w Premium”, „Synchronizacja chmury z komputerem w Free”, „Limity Calendar, Contacts, Password (współdzielenie), Chat, Search”) | wartości z rozdz. 3.3 | jak w tabeli | `tiers.yaml` | decyzja 14 „Limity Free” |
+| D6 | wersje plików w Free | tak / nie | tak — Premium odblokowuje Agenta, nie funkcje magazynu | krok „Kosz, wersje, udostępnianie” (Cloud) | decyzja 14 „Limity Free” |
+| D7 | domena hostingu stron Builder | osobna domena rejestrowalna | zakup przed krokiem „Domena hostingu” (Builder) | publikacja stron klientów | decyzja 21 „Domena hostingu stron klientów Builder i klucz DNS-01” |
+| D8 | historia Nexus One i przepustki Wallet w Search | lokalnie / indeks serwerowy za zgodą | lokalnie i poza indeksem w etapie 1 | „Indeks historii dla Nexus Search za zgodą” (One), „Dokumenty dla Nexus Search” (Wallet) | decyzja 36 „Historia Nexus One w Search, przepustki Wallet w Search” |
+| D9 | okres przechowania danych Premium po utracie planu (rozdz. 14) | 90 dni | 90 dni dla utraty Premium | regulamin, komunikaty | decyzja 24 „Mapowanie planów obecnych klientów i retencje” |
+| D10 | płatność Premium w aplikacjach sklepowych | zakup w aplikacji / wyłącznie witryna i Nexus Home | wyłącznie witryna i Nexus Home | publikacja w sklepach | decyzja 28 „Płatność Premium w aplikacjach sklepowych” |
+| D11 | wyszukiwanie w sieci bez AI | płatne API / SearXNG / tylko przekierowanie | płatne API z limitem dziennym i budżetem z wyłącznikiem | krok „Wyszukiwanie w sieci” (Search) | decyzja 19 „Wyszukiwanie w sieci bez AI” |
+| D12 | rozmowy szyfrowane w Chat | bez E2E / opcjonalne 1:1 (ok. 30 osd) | bez E2E w pierwszym wydaniu, z jawnym komunikatem | nakład Chat | decyzja 33 „Rozmowy szyfrowane Nexus Chat” |
+| D13 | znaczenie punktu w znaku marki | punkt = „Twoja AI” / punkt = „Ty” | „Ty”; AI wyraża osobny znak Agenta Nexus | znaki aplikacji (krok „`@nexus/design-brand`” planu Design) | decyzja 16 „Znaki marki aplikacji” |
+| D14 | kopie zapasowe | brak / automatyzacja zatwierdzona przez właściciela | decyzja wyłącznie właściciela; ryzyko utraty poczty i plików przy awarii dysku | okna przełączenia „poczta, kalendarze, MX `nexus.mail.pl`” i „chmura, AI, strony, witryna” | decyzja 30 „Kopie zapasowe i punkt cofnięcia” (usunięta z planu decyzją właściciela 07.10.2026) |
+| D15 | teksty dla użytkownika | odpowiedź z rozdz. 1, opisy kafelków, strona główna witryny | do akceptacji właściciela (porównanie treści 1:1 przed podmianą strony publicznej) | wydanie publiczne witryny | decyzja 13 „Cennik i plany”, kroki „Porównanie treści 1:1” (Witryna) do „Akceptacja właściciela” (Witryna) |

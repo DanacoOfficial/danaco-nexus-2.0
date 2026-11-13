@@ -5,7 +5,7 @@
 
 ## Kontekst
 
-BR-5 wymaga Workspaces, czyli grup kart i sesji zapisywanych, odtwarzanych i synchronizowanych, a BR-2 strony
+Wymaganie PRD „Workspaces” obejmuje grupy kart i sesje zapisywane, odtwarzane i synchronizowane, a wymaganie PRD „Strony wewnętrzne pod `nexus://`” — strony
 `nexus://workspaces`. Chromium 154 ma na desktopie zapisane grupy kart (`TabGroupSyncService`). Każda grupa
 kart jest zapisywana z tytułem, kolorem i kartami, a po zamknięciu można ją odtworzyć. Zapisane grupy
 synchronizuje typ danych `SAVED_TAB_GROUP`, który serwer Sync Nexus Account obsługuje jak każdy inny typ

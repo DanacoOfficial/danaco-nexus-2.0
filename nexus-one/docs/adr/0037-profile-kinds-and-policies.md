@@ -5,7 +5,7 @@
 
 ## Kontekst
 
-BR-4 wymaga profili prywatnych, biznesowych i rodzinnych. Każdy ma mieć osobne dane, rozszerzenia,
+Wymaganie PRD „Profile prywatne, biznesowe, rodzinne” wymaga profili prywatnych, biznesowych i rodzinnych. Każdy ma mieć osobne dane, rozszerzenia,
 ustawienia i konto synchronizacji. Rodzic potrzebuje filtrowania treści i listy dozwolonych stron (persona
 „Rodzic”), a organizacja zasad dla profili firmowych. Chromium ma już osobne profile, więc dane,
 rozszerzenia, ustawienia i konto synchronizacji są rozdzielone per profil. Brakuje rodzaju profilu i

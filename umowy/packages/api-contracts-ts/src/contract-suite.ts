@@ -2,7 +2,7 @@ import { routesWithoutClients, type OpenApiDocument } from "./internal-routes.js
 import { checkProblemDocument, PROBLEM_MEDIA_TYPE } from "./problems.js";
 import { isValidRequestId, REQUEST_ID_HEADER } from "./request-id.js";
 
-/** Test kontraktowy wspólny (zał. A.1.7), uruchamiany przez repozytorium na własnym API. */
+/** Test kontraktowy wspólny (architektura-nexus.md, załącznik „Konwencje API”, sekcja „Test kontraktowy wspólny”), uruchamiany przez repozytorium na własnym API. */
 export interface ContractCase {
   method: string;
   path: string;

@@ -9,10 +9,10 @@ Aplikacje web Nexusa.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok `home.01` | tak |
-| `src/` | kod biblioteki | krok `home.01` | tak |
-| `tests/` | testy (Vitest) | krok `home.01` | tak |
-| `package.json`, `tsconfig.json`, `tsconfig.build.json`, `vite.config.ts` | konfiguracja pakietu i budowy | krok `home.01` | tak |
+| `README.md` | opis katalogu | krok „Szkielet repozytorium nexus-home” | tak |
+| `src/` | kod biblioteki | krok „Szkielet repozytorium nexus-home” | tak |
+| `tests/` | testy (Vitest) | krok „Szkielet repozytorium nexus-home” | tak |
+| `package.json`, `tsconfig.json`, `tsconfig.build.json`, `vite.config.ts` | konfiguracja pakietu i budowy | krok „Szkielet repozytorium nexus-home” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

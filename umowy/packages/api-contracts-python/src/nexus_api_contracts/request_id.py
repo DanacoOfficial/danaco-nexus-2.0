@@ -1,4 +1,4 @@
-"""Nagłówek `X-Request-Id` (zał. A.1.3): UUID kanoniczny, małe litery."""
+"""Nagłówek `X-Request-Id` (architektura-nexus.md, załącznik „Konwencje API”, sekcja `X-Request-Id`): UUID kanoniczny, małe litery."""
 
 import re
 import uuid

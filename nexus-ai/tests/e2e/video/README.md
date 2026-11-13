@@ -9,7 +9,7 @@ Moduł video, potok wydań `nexus-releases`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok video.01 | tak |
+| `README.md` | opis katalogu | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

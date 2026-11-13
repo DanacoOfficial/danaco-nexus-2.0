@@ -1,4 +1,4 @@
-"""Walidacja deklaracji `extensions/premium.json` według schematu zał. A.8."""
+"""Walidacja deklaracji `extensions/premium.json` według schematu (architektura-nexus.md, załącznik „Punkty rozszerzeń Premium”)."""
 
 import json
 from collections.abc import Callable

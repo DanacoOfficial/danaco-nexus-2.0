@@ -1,4 +1,8 @@
-"""Odpowiedź `/health/ready` (kontrakt gotowości, zał. A.1.8 i część E 6.3): kształt `Check`."""
+"""Odpowiedź `/health/ready`: kształt `Check`.
+
+Kontrakt gotowości: architektura-nexus.md, rozdział „Kontrola stanu, metryki i trasy operacyjne”,
+oraz architektura-platforma.md, rozdział „Kontrakt gotowości i kontrole `doctor`”.
+"""
 
 from collections.abc import Sequence
 from dataclasses import dataclass

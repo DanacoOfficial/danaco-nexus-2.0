@@ -1,4 +1,4 @@
-"""Kontrola 23: język tekstów publicznych (LanguageTool)."""
+"""Kontrola „Język tekstów publicznych”: język tekstów publicznych (LanguageTool)."""
 
 from __future__ import annotations
 

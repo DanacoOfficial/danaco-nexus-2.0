@@ -1,4 +1,4 @@
-"""Układ aplikacji (rozstrzygnięcia 28 i 29, przebudowa 10.10.2026): wersje, środowiska i punkty cofnięcia."""
+"""Układ aplikacji (rozstrzygnięcia „Układ projektu i repozytoriów Nexus 2.0” oraz „Wydanie całej aplikacji”, przebudowa 10.10.2026): wersje, środowiska i punkty cofnięcia."""
 
 from __future__ import annotations
 

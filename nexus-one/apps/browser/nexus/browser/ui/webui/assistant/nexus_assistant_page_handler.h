@@ -145,7 +145,7 @@ class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
   // Format strumienia odpowiedzi: SSE usługi asystenta albo NDJSON Ollamy (tryb lokalny).
   enum class StreamFormat { kSse, kNdjson };
 
-  // Tekst bieżącej karty (AS-3); `callback` dostaje tytuł, adres i tekst albo nullopt.
+  // Tekst bieżącej karty (wymaganie PRD „Podsumowanie strony, analiza PDF i dokumentów, tłumaczenie”); `callback` dostaje tytuł, adres i tekst albo nullopt.
   using PageTextCallback = base::OnceCallback<
       void(std::string title, std::string url, std::optional<std::string> text)>;
   void ReadActiveTabText(PageTextCallback callback);

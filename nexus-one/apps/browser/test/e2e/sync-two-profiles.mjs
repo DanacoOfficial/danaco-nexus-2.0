@@ -1,4 +1,6 @@
-// Nexus One — test kontroli F5, BR-5, BR-7, SY-1 i SY-2 oraz logowania kontem Danaco Nexus (ADR-0042, ADR-0050):
+// Nexus One — test kontroli serwera Sync i współpracy z przeglądarką (wymagania PRD „Workspaces”, „Menedżer haseł i passkeys
+// zsynchronizowane E2E”, „Typy” synchronizowanych danych i „Hasła i dane wrażliwe szyfrowane po stronie klienta”) oraz logowania kontem Danaco Nexus
+// (ADR-0042, ADR-0050):
 // dwa profile przeglądarki synchronizują zakładkę, hasło, ustawienie, otwarte karty i workspace przez serwer Sync
 // Nexus One z tokenami dostawcy OIDC Nexusa.
 //
@@ -57,7 +59,7 @@ await new Harness('f5').run(async (harness) => {
     }
     console.log('[B] zakładka zsynchronizowana');
 
-    // BR-7: hasło zapisane w A trafia do B zaszyfrowane frazą synchronizacji.
+    // Menedżer haseł i passkeys synchronizowane E2E: hasło zapisane w A trafia do B zaszyfrowane frazą synchronizacji.
     const username = `uzytkownik-${harness.suffix}`;
     const passwordsA = await profileA.newPage();
     await passwordsA.goto('chrome://password-manager/passwords');
@@ -75,7 +77,7 @@ await new Harness('f5').run(async (harness) => {
     }, 240_000);
     console.log('[B] hasło zsynchronizowane');
 
-    // SY-2: synchronizowane ustawienie (przycisk strony głównej) z A obowiązuje w B.
+    // Szyfrowanie po stronie klienta (serwer nie zna treści): synchronizowane ustawienie (przycisk strony głównej) z A obowiązuje w B.
     const settingsA = await profileA.newPage();
     await settingsA.goto('chrome://settings/appearance');
     await settingsA.evaluate(() => chrome.settingsPrivate.setPref('browser.show_home_button', true));
@@ -87,7 +89,7 @@ await new Harness('f5').run(async (harness) => {
     120_000);
     console.log('[B] ustawienie zsynchronizowane');
 
-    // SY-1: otwarte karty — strona otwarta w A widoczna w B na liście kart z innych urządzeń.
+    // Typy synchronizowanych danych: otwarte karty — strona otwarta w A widoczna w B na liście kart z innych urządzeń.
     const tabTitle = `Karta Nexus ${harness.suffix}`;
     const tabServer = createServer((request, response) => {
       response.writeHead(200, {'content-type': 'text/html; charset=utf-8'});
@@ -119,7 +121,7 @@ await new Harness('f5').run(async (harness) => {
     }, 180_000);
     console.log('[B] karta z profilu A widoczna');
 
-    // BR-5: workspace (zapisana grupa kart) z profilu A dostępny w profilu B.
+    // Wymaganie Workspaces (grupy kart synchronizowane): workspace (zapisana grupa kart) z profilu A dostępny w profilu B.
     const workspaceTitle = `Workspace ${harness.suffix}`;
     const workspacesA = await profileA.newPage();
     await workspacesA.goto('chrome://nexus-workspaces/');

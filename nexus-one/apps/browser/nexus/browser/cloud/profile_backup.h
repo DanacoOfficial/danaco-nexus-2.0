@@ -1,4 +1,4 @@
-// Nexus One — kopia zapasowa profilu (CL-3, ADR-0040): archiwum zakładek, wybranych ustawień i listy rozszerzeń
+// Nexus One — kopia zapasowa profilu (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”, ADR-0040): archiwum zakładek, wybranych ustawień i listy rozszerzeń
 // szyfrowane frazą synchronizacji; przywracanie zakładek (importer plików HTML) i ustawień.
 
 #ifndef NEXUS_BROWSER_CLOUD_PROFILE_BACKUP_H_

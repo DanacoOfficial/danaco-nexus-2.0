@@ -1,4 +1,4 @@
-"""Reguła zgodności katalogu (architektura-platnosci.md rozdz. 2.3.3)."""
+"""Reguła zgodności katalogu (architektura-platnosci.md, rozdział „Reguła zgodności katalogu”)."""
 
 from collections.abc import Mapping
 

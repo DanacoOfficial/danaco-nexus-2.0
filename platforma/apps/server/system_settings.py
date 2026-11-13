@@ -18,7 +18,7 @@ KATALOG_GNIAZD = "/run/danaco-nexus-sockets"
 PODKATALOG_KLASTRA = {"produkcja": "production", "przedsionki": "staging", "ci": "ci"}
 PLIK_TMPFILES = "tmpfiles.d/danaco-nexus-sockets.conf"
 PLIK_SYSCTL = "sysctl.d/90-danaco-nexus.conf"
-# Konto klastra PostgreSQL testowego CI zakłada krok platforma.E29.
+# Konto klastra PostgreSQL testowego CI zakłada krok „Konta potoku, runnerów i rejestru pakietów, sudoers, sieć”.
 WLASCICIEL_CI = "danaco-nexus-postgres-ci"
 KONTO_USLUG_WSPOLNYCH = "platforma"
 SYSCTL = """\

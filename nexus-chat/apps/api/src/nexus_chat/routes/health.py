@@ -1,4 +1,7 @@
-"""`GET /health/live` i `GET /health/ready` (rozstrzygnięcie 10) na porcie usługi, bez tokenu."""
+"""`GET /health/live` i `GET /health/ready` na porcie usługi, bez tokenu.
+
+Zgodnie z rozstrzygnięciem „Kontrola stanu i metryki” z architektura-nexus.md.
+"""
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse

@@ -79,7 +79,7 @@ await new Harness('scheme').run(async (harness) => {
       throw new Error(`Strona wersji bez nazwy Nexus One: ${text.slice(0, 200)}`);
     }
   });
-  // Pełna strona panelu Nexus pod aliasem (BR-2, ADR-0038). Kontroler panelu jest WebUI górnego paska, więc karta
+  // Pełna strona panelu Nexus pod aliasem (wymaganie PRD „Strony wewnętrzne pod `nexus://`”, ADR-0038). Kontroler panelu jest WebUI górnego paska, więc karta
   // ma w DevTools typ `browser_ui` i Playwright nie zwraca jej jako strony — test sprawdza listę celów przeglądarki.
   await openAliasTarget('nexus://collections', 'chrome://collections/', 'Panel Nexus');
   console.log('WYNIK POZYTYWNY: alias nexus:// otwiera strony wewnętrzne');

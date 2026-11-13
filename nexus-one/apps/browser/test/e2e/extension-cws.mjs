@@ -1,4 +1,4 @@
-// Nexus One — test BR-6: rozszerzenie MV3 instalowane z Chrome Web Store. Organizacja w Nexus Account
+// Nexus One — test wymagania PRD „Rozszerzenia MV3”: rozszerzenie MV3 instalowane z Chrome Web Store. Organizacja w Nexus Account
 // wymusza instalację rozszerzenia zasadą ExtensionInstallForcelist (adres aktualizacji CWS); przeglądarka
 // zalogowana kontem członka pobiera zasady profilu (łatka 0010) i instaluje rozszerzenie z CWS.
 // Wymaga dostępu hosta do chromewebstore.google.com i clients2.google.com.

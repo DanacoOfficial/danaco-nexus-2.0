@@ -5,7 +5,7 @@
 
 ## Kontekst
 
-NF-8 wymaga polskiego i angielskiego interfejsu w przeglądarce i portalach. Strony Nexus (`nexus-signin`,
+Wymaganie PRD „Lokalizacja” wymaga polskiego i angielskiego interfejsu w przeglądarce i portalach. Strony Nexus (`nexus-signin`,
 `nexus-assistant`, `nexus-workspaces`, `nexus-newtab`) miały teksty wpisane po polsku w szablony Lit. Chromium
 lokalizuje WebUI przez napisy GRIT przekazywane stronie jako `loadTimeData` (`strings.m.js`). Tłumaczenia są
 w plikach `.xtb`, a ich identyfikatory to odciski treści angielskiej.

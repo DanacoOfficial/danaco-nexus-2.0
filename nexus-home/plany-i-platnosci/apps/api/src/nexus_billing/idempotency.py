@@ -1,4 +1,4 @@
-"""`Idempotency-Key` (zał. A.1.5) w tabeli `idempotency_requests`: odpowiedź zapisana na 24 h."""
+"""`Idempotency-Key` (architektura-nexus.md, załącznik „Konwencje API”, rozdział „Idempotencja (`Idempotency-Key`)”) w tabeli `idempotency_requests`: odpowiedź zapisana na 24 h."""
 
 from __future__ import annotations
 

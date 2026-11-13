@@ -1,7 +1,7 @@
 {
   "name": "@nexus/app-contract",
   "version": "1.0.0",
-  "description": "Kontrakt aplikacji Free Nexus: strażnik wyjścia HTTP warstwy 5 dla undici i fetch oraz testy kontraktowe slotu punktów rozszerzeń",
+  "description": "Kontrakt aplikacji Free Nexus: strażnik wyjścia HTTP po stronie serwera dla undici i fetch oraz testy kontraktowe slotu punktów rozszerzeń",
   "type": "module",
   "license": "UNLICENSED",
   "engines": { "node": ">=26 <27" },

@@ -26,13 +26,13 @@ import "@nexus/design-lit"; // rejestruje elementy nx-*
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `src/base/` | klasa `NxElement`, style współdzielone, dyrektywa `inlineStyle`, ruch, pomocniki szablonów, okno modalne | krok `design.07` | tak |
-| `src/elements/` | elementy `nx-*`, po jednym pliku na rodzinę | krok `design.07` | tak |
-| `src/components.ts` | wykaz parytetu z `@nexus/design-react` | krok `design.07` | tak |
-| `src/index.ts` | publiczny interfejs pakietu i rejestracja elementów | krok `design.07` | tak |
-| `scripts/webui-bundle.ts` | budowa pliku `webui` z Lit jako importem zewnętrznym | krok `design.07` | tak |
-| `scripts/build-webui.ts` | zapisuje `dist/webui/nexus-lit.webui.js` i sprawdza brak kodu Lit | krok `design.07` | tak |
-| `tests/` | testy jednostkowe (Vitest, happy-dom), parytetu i pliku `webui` | krok `design.07` | tak |
+| `src/base/` | klasa `NxElement`, style współdzielone, dyrektywa `inlineStyle`, ruch, pomocniki szablonów, okno modalne | krok „@nexus/design-lit” | tak |
+| `src/elements/` | elementy `nx-*`, po jednym pliku na rodzinę | krok „@nexus/design-lit” | tak |
+| `src/components.ts` | wykaz parytetu z `@nexus/design-react` | krok „@nexus/design-lit” | tak |
+| `src/index.ts` | publiczny interfejs pakietu i rejestracja elementów | krok „@nexus/design-lit” | tak |
+| `scripts/webui-bundle.ts` | budowa pliku `webui` z Lit jako importem zewnętrznym | krok „@nexus/design-lit” | tak |
+| `scripts/build-webui.ts` | zapisuje `dist/webui/nexus-lit.webui.js` i sprawdza brak kodu Lit | krok „@nexus/design-lit” | tak |
+| `tests/` | testy jednostkowe (Vitest, happy-dom), parytetu i pliku `webui` | krok „@nexus/design-lit” | tak |
 
 ## Sprzątanie
 `dist/` powstaje z budowy i nie wchodzi do repozytorium.

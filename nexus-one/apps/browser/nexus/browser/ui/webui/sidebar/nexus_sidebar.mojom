@@ -34,7 +34,7 @@ struct Collection {
   array<CollectionItem> items;
 };
 
-// Ukończone pobranie profilu, którego plik nadal istnieje (CL-3, ADR-0040).
+// Ukończone pobranie profilu, którego plik nadal istnieje (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”, ADR-0040).
 struct Download {
   string id;
   string name;
@@ -111,7 +111,7 @@ interface PageHandler {
   // Otwiera adres z kolekcji w nowej karcie (tylko http i https).
   OpenUrl(url.mojom.Url url);
 
-  // Pobrania (CL-3): ostatnie ukończone pobrania i zapis pliku w `Nexus/Pobrane` (wysyłka wieloczęściowa z dysku).
+  // Pobrania (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”): ostatnie ukończone pobrania i zapis pliku w `Nexus/Pobrane` (wysyłka wieloczęściowa z dysku).
   ListDownloads() => (array<Download> downloads);
   SaveDownload(string download_id) => (CloudNode? node, Failure? failure);
 

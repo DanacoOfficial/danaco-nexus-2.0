@@ -1,5 +1,5 @@
 // Nexus One — dostawca OIDC Danaco Nexus w testach E2E (dublet testowy). Odwzorowuje zachowanie opisane w raporcie
-// E1 Nexusa (raport `audyt/nexus-one/e1/RAPORT-E1.md`, materiał usunięty z serwera): kod autoryzacji z PKCE S256 ważny 60 s
+// etapu Nexusa „Dostawca OIDC i API Nexusa” (raport `audyt/nexus-one/e1/RAPORT-E1.md`, materiał usunięty z serwera): kod autoryzacji z PKCE S256 ważny 60 s
 // i jednorazowy, `iss` w powrocie (RFC 9207), access token ES256 `at+jwt` z odbiorcami według zakresów,
 // ID token z `nonce` i oświadczeniami planu, refresh token rotowany przy każdym użyciu — ponowne użycie unieważnia
 // całą rodzinę (urządzenie), tak samo unieważnienie przez `/oauth/revoke` (RFC 7009). Ekran logowania ma przyciski

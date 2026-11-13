@@ -9,19 +9,19 @@ Moduł studio (operacje `crop`, `rotate`, `resize`, `adjust`, `retouch_portrait`
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `pyproject.toml` | pakiet `nexus-imaging`, zależności: numpy, opencv-python-headless, pillow, pillow-heif | krok studio.01, studio.02 | tak |
-| `src/nexus_imaging/analysis.py` | metryki jakości obrazu i wnioski słowne | krok studio.02 | tak |
-| `src/nexus_imaging/adjust.py` | balans bieli, poziomy, ekspozycja, cienie i światła, kontrast lokalny, nasycenie, temperatura, ostrość, odszumianie | krok studio.02 | tak |
-| `src/nexus_imaging/geometry.py` | kadr, obrót, skala, proporcje, prostowanie pionów, wykrywanie i prostowanie dokumentu | krok studio.02 | tak |
-| `src/nexus_imaging/retouch.py` | maska skóry, wygładzenie, retusz portretu | krok studio.02 | tak |
-| `src/nexus_imaging/compose.py` | tło: kolor, gradient, obraz, rozmycie | krok studio.02 | tak |
-| `src/nexus_imaging/inpaint.py` | gumka (cv2.inpaint), maska z prostokątów | krok studio.02 | tak |
-| `src/nexus_imaging/formats.py` | otwieranie (w tym HEIC i AVIF), kodowanie, konwersja, miniatura, usuwanie metadanych | krok studio.02 | tak |
-| `src/nexus_imaging/limits.py` | limity pikseli i masek, dekodowanie maski z data URL | krok studio.02 | tak |
-| `src/nexus_imaging/document.py` | pomiary skanu: szum, pochylenie, tło, krawędzie skanera | krok studio.02 | tak |
-| `src/nexus_imaging/scan.py` | czyszczenie skanu dokumentu | krok studio.02 | tak |
-| `src/nexus_imaging/arrays.py`, `errors.py` | konwersje Pillow i OpenCV, wyjątki | krok studio.02 | tak |
-| `tests/` | testy: funkcje, brak modeli, niezależność od modułu studio, determinizm 12 operacji | krok studio.02 | tak |
+| `pyproject.toml` | pakiet `nexus-imaging`, zależności: numpy, opencv-python-headless, pillow, pillow-heif | kroki „Repozytorium nexus-ai/kod (moduł packages/studio)” i „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/analysis.py` | metryki jakości obrazu i wnioski słowne | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/adjust.py` | balans bieli, poziomy, ekspozycja, cienie i światła, kontrast lokalny, nasycenie, temperatura, ostrość, odszumianie | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/geometry.py` | kadr, obrót, skala, proporcje, prostowanie pionów, wykrywanie i prostowanie dokumentu | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/retouch.py` | maska skóry, wygładzenie, retusz portretu | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/compose.py` | tło: kolor, gradient, obraz, rozmycie | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/inpaint.py` | gumka (cv2.inpaint), maska z prostokątów | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/formats.py` | otwieranie (w tym HEIC i AVIF), kodowanie, konwersja, miniatura, usuwanie metadanych | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/limits.py` | limity pikseli i masek, dekodowanie maski z data URL | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/document.py` | pomiary skanu: szum, pochylenie, tło, krawędzie skanera | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/scan.py` | czyszczenie skanu dokumentu | krok „Pakiet nexus-imaging” planu studio | tak |
+| `src/nexus_imaging/arrays.py`, `errors.py` | konwersje Pillow i OpenCV, wyjątki | krok „Pakiet nexus-imaging” planu studio | tak |
+| `tests/` | testy: funkcje, brak modeli, niezależność od modułu studio, determinizm 12 operacji | krok „Pakiet nexus-imaging” planu studio | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu. Test pokrycia: `uv run pytest packages/imaging --cov` (próg 90% w `pyproject.toml` w korzeniu).

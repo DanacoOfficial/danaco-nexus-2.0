@@ -9,16 +9,16 @@ Szablony jednostek systemd i plików usług. Każdy podkatalog to osobna grupa j
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok `platforma.E10` | tak |
-| `components/` | szablony jednostek składników Nexusa 2.0 (cel, migracje) renderowane z rejestru przez `component_units.py` | krok `platforma.E28` | tak |
+| `README.md` | opis katalogu | krok „Szkielet nexus-platform” | tak |
+| `components/` | szablony jednostek składników Nexusa 2.0 (cel, migracje) renderowane z rejestru przez `component_units.py` | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
 | `postgres-production/` | szablon jednostki klastra PostgreSQL produkcji (port 5436, `apps/server/database_clusters.py`) | porządki platformy | tak |
-| `indeks-python/` | szablon jednostki indeksu pakietów Pythona PEP 503 (127.0.0.1:4874, tylko odczyt) | krok `platforma.E35` | tak |
-| `postgres-staging/` | szablon jednostki klastra PostgreSQL przedsionków (port 5434) | krok `platforma.E12` | tak |
-| `postgres-ci/` | szablony jednostki klastra PostgreSQL testowego CI (port 5435) i sprzątania jego baz | krok `platforma.E32` | tak |
-| `valkey-ecosystem/` | szablon konfiguracji instancji Valkey z plikiem ACL | krok `platforma.E13` | tak |
-| `qdrant-ecosystem/` | szablon konfiguracji instancji Qdrant z `jwt_rbac: true` | krok `platforma.E14` | tak |
-| `ecosystem-units/` | jednostki `danaco-nexus-2-qdrant-staging` i `danaco-nexus-2-valkey-staging` | krok `platforma.E14` | tak |
-| `valkey-events/` | szablony konfiguracji i jednostki instancji szyny zdarzeń (AOF, `noeviction`) | krok `r04.R03` | tak |
+| `indeks-python/` | szablon jednostki indeksu pakietów Pythona PEP 503 (127.0.0.1:4874, tylko odczyt) | krok „Rejestr pakietów (architektura-nexus.md, załącznik „Rejestr pakietów”)” | tak |
+| `postgres-staging/` | szablon jednostki klastra PostgreSQL przedsionków (port 5434) | krok „Klaster PostgreSQL przedsionków 5434 i role per składnik i środowisko (konwencja środowisk)” | tak |
+| `postgres-ci/` | szablony jednostki klastra PostgreSQL testowego CI (port 5435) i sprzątania jego baz | krok „Klaster PostgreSQL testowy CI” | tak |
+| `valkey-ecosystem/` | szablon konfiguracji instancji Valkey z plikiem ACL | krok „Valkey z ACL na środowisko” | tak |
+| `qdrant-ecosystem/` | szablon konfiguracji instancji Qdrant z `jwt_rbac: true` | krok „Qdrant przedsionków 6345 i tokeny” | tak |
+| `ecosystem-units/` | jednostki `danaco-nexus-2-qdrant-staging` i `danaco-nexus-2-valkey-staging` | krok „Qdrant przedsionków 6345 i tokeny” | tak |
+| `valkey-events/` | szablony konfiguracji i jednostki instancji szyny zdarzeń (AOF, `noeviction`) | krok „Instancje szyny” | tak |
 | `powiadom/` | szablon `danaco-nexus-2-powiadom@.service` (`OnFailure` jednostek Nexusa 2.0; program `/usr/local/sbin/danaco-nexus-2-powiadom` do zainstalowania, opis w `powiadom/README.md`) | porządki prefiksu 2.0 | tak |
 
 ## Sprzątanie

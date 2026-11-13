@@ -111,7 +111,7 @@ function Brand({
   );
 }
 
-/** Pasek górny Nexusa (React): kontrakt `architektura-design.md` rozdz. 2.4.2. */
+/** Pasek górny Nexusa (React): kontrakt `architektura-design.md` (rozdział „Powłoka nawigacji — kontrakt”). */
 export function NexusShell(props: NexusShellProps) {
   const shell = useShell(props);
   const { view, emit, navigateTo } = shell;

@@ -14,13 +14,13 @@ Jeden zestaw CSS komponentów Nexusa, wspólny dla `@nexus/design-react` i `@nex
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `src/*.css` | źródła arkuszy: reguły wspólne, ruch, przyciski, pola, nakładki, dane i stany, układ, karta agenta, porównanie | krok `design.06` | tak |
-| `src/shell.css`, `src/banner.css`, `src/extension.css` | pasek powłoki i przełącznik aplikacji, banery planu, slot punktów rozszerzeń i panel wyniku | krok `design.10` | tak |
-| `src/index.ts` | `componentCss`, `bundleCss`, `createStyleSheet` | krok `design.06` | tak |
+| `src/*.css` | źródła arkuszy: reguły wspólne, ruch, przyciski, pola, nakładki, dane i stany, układ, karta agenta, porównanie | krok „@nexus/design-styles + @nexus/design-react” | tak |
+| `src/shell.css`, `src/banner.css`, `src/extension.css` | pasek powłoki i przełącznik aplikacji, banery planu, slot punktów rozszerzeń i panel wyniku | krok „@nexus/design-shell” | tak |
+| `src/index.ts` | `componentCss`, `bundleCss`, `createStyleSheet` | krok „@nexus/design-styles + @nexus/design-react” | tak |
 | `src/generated/` | moduł z treścią arkuszy; powstaje z `src/*.css` poleceniem `pnpm generate` | generator | tak |
-| `src/generator/` | generator modułu i plików `dist/*.css` | krok `design.06` | tak |
-| `scripts/` | `generate.ts`, `emit-css.ts` | krok `design.06` | tak |
-| `tests/` | kontrola braku kolorów wprost, definicji zmiennych i animacji, zgodność modułu generowanego | krok `design.06` | tak |
+| `src/generator/` | generator modułu i plików `dist/*.css` | krok „@nexus/design-styles + @nexus/design-react” | tak |
+| `scripts/` | `generate.ts`, `emit-css.ts` | krok „@nexus/design-styles + @nexus/design-react” | tak |
+| `tests/` | kontrola braku kolorów wprost, definicji zmiennych i animacji, zgodność modułu generowanego | krok „@nexus/design-styles + @nexus/design-react” | tak |
 
 ## Sprzątanie
 `dist/` powstaje z budowy i nie wchodzi do repozytorium. Po zmianie `src/*.css` uruchom `pnpm generate`.

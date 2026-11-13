@@ -9,8 +9,8 @@ Szablon konfiguracji instancji Qdrant ekosystemu Nexus 2.0 (`production` na 6355
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok `platforma.E14` | tak |
-| `config.yaml.template` | pętla zwrotna, porty instancji, katalogi danych, `jwt_rbac: true`, bez klucza w pliku | krok `platforma.E14` | tak |
+| `README.md` | opis katalogu | krok „Qdrant przedsionków 6345 i tokeny” | tak |
+| `config.yaml.template` | pętla zwrotna, porty instancji, katalogi danych, `jwt_rbac: true`, bez klucza w pliku | krok „Qdrant przedsionków 6345 i tokeny” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

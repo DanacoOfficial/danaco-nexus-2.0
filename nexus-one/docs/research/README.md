@@ -17,4 +17,4 @@ sprawdza je ponownie po zmianie wersji.
 | [sandbox.md](sandbox.md) | sandbox na Windows, macOS, Linux |
 | [site-isolation.md](site-isolation.md) | model bezpieczeństwa: Site Isolation, ORB, polityka bezpieczeństwa procesów potomnych |
 | [build-system.md](build-system.md) | GN, Ninja, siso, toolchainy |
-| [environment.md](environment.md) | host budowy (Faza 0) |
+| [environment.md](environment.md) | host budowy (rozpoznanie wstępne przed pracą) |

@@ -16,7 +16,7 @@ export function signupSource(path) {
 /** Logowanie: trasa BFF Nexus Home bez parametrów. */
 export const loginUrl = () => `${urls.home}${HOME_LOGIN_PATH}`;
 
-/** Rejestracja konta Free: ta sama trasa z parametrami z listy dozwolonej (architektura-witryna.md rozdz. 7.1). */
+/** Rejestracja konta Free: ta sama trasa z parametrami z listy dozwolonej (architektura-witryna.md, rozdział „Logowanie i rejestracja”). */
 export function signupUrl({ page, app }) {
   const source = signupSource(page);
   if (!SOURCE_PATTERN.test(source)) throw new Error(`Niepoprawny parametr source: ${source}`);

@@ -9,11 +9,11 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok `home.01` | tak |
-| `src/home_api/` | kod serwera | krok `home.01` | tak |
-| `tests/` | testy jednostkowe i API; `tests/db/` — migracje, role i ograniczenia na tymczasowym klastrze PostgreSQL 18; `tests/notifications/` — schemat i retencja powiadomień | kroki `home.01`, `home.02`, `r07.01` | tak |
-| `alembic.ini` | konfiguracja Alembic wskazująca `migrations/` | krok `home.01` | tak |
-| `pyproject.toml` | pakiet `nexus-home-api` | krok `home.01` | tak |
+| `README.md` | opis katalogu | krok „Szkielet repozytorium nexus-home” | tak |
+| `src/home_api/` | kod serwera | krok „Szkielet repozytorium nexus-home” | tak |
+| `tests/` | testy jednostkowe i API; `tests/db/` — migracje, role i ograniczenia na tymczasowym klastrze PostgreSQL 18; `tests/notifications/` — schemat i retencja powiadomień | kroki „Szkielet repozytorium nexus-home”, „Model danych i migracje panelu konta” i „Schemat powiadomień” | tak |
+| `alembic.ini` | konfiguracja Alembic wskazująca `migrations/` | krok „Szkielet repozytorium nexus-home” | tak |
+| `pyproject.toml` | pakiet `nexus-home-api` | krok „Szkielet repozytorium nexus-home” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

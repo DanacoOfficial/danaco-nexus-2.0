@@ -1,7 +1,7 @@
 # environments/pipeline/wydania/incoming
 
 ## Cel
-Skrzynka przyjęć artefaktów aplikacji (rozstrzygnięcie 29). `nexus-releases artifact build` składa przesyłkę w `work/nexus-<aplikacja>--<wersja>/`, a po zapisaniu wszystkich plików przenosi katalog `rename(2)` do `ready/`. Niepusty `ready/` uruchamia `danaco-nexus-2-releases-intake.path`, a ta jednostka usługę przyjęcia, która widzi wyłącznie kompletne przesyłki.
+Skrzynka przyjęć artefaktów aplikacji (rozstrzygnięcie „Wydanie całej aplikacji”). `nexus-releases artifact build` składa przesyłkę w `work/nexus-<aplikacja>--<wersja>/`, a po zapisaniu wszystkich plików przenosi katalog `rename(2)` do `ready/`. Niepusty `ready/` uruchamia `danaco-nexus-2-releases-intake.path`, a ta jednostka usługę przyjęcia, która widzi wyłącznie kompletne przesyłki.
 
 ## Kto korzysta
 `nexus-releases` i `nexus-build` (zapis do `work/` i przeniesienie do `ready/`), `nexus-pipeline` (przyjęcie: `nexus-releases accept --all`), właściciel serwera.
@@ -9,9 +9,9 @@ Skrzynka przyjęć artefaktów aplikacji (rozstrzygnięcie 29). `nexus-releases 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok `platforma.E30` | tak |
-| `work/` | przesyłki w trakcie zapisu, `nexus-pipeline:nexus-intake` 2770; wpisy starsze niż 6 h usuwa `danaco-nexus-2-releases-intake-cleanup.timer` | krok `platforma.E30` | tak |
-| `ready/` | kompletne przesyłki po `rename(2)`, `nexus-pipeline:nexus-intake` 2770 | krok `platforma.E30` | tak |
+| `README.md` | opis katalogu | krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
+| `work/` | przesyłki w trakcie zapisu, `nexus-pipeline:nexus-intake` 2770; wpisy starsze niż 6 h usuwa `danaco-nexus-2-releases-intake-cleanup.timer` | krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
+| `ready/` | kompletne przesyłki po `rename(2)`, `nexus-pipeline:nexus-intake` 2770 | krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
 
 ## Sprzątanie
 `work/` czyści timer po 6 h (przez kosz serwera). `ready/` opróżnia przyjęcie po zapisaniu wersji w rejestrze (`environments/pipeline/wydania/apps/`).

@@ -185,7 +185,7 @@ def package_json() -> str:
 
 
 def clean_files(sample_base: SampleBase) -> dict[str, str]:
-    """Szkielet repozytorium z kodem i blokadami pierwszego PR; kod leży w układzie zał. A.13."""
+    """Szkielet repozytorium z kodem i blokadami pierwszego PR; kod leży w układzie z załącznika „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”."""
     return skeleton_files() | {
         ".env.example": "NEXUS_URL=http://127.0.0.1:9201\n",
         "pyproject.toml": pyproject("==3.12.*", ("nexus-api-contracts",)),

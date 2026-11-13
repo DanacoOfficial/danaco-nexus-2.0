@@ -436,7 +436,7 @@ void NexusAssistantPageHandler::ReadActiveTabText(PageTextCallback callback) {
     page_->OnStreamError("no_page");
     return;
   }
-  // Tekst strony tylko na jawne żądanie użytkownika (AS-3) i tylko z bieżącej karty.
+  // Tekst strony tylko na jawne żądanie użytkownika (wymaganie PRD „Podsumowanie strony, analiza PDF i dokumentów, tłumaczenie”) i tylko z bieżącej karty.
   std::string title = base::UTF16ToUTF8(tab->GetTitle());
   std::string url = tab->GetLastCommittedURL().spec();
   content_extraction::GetInnerText(

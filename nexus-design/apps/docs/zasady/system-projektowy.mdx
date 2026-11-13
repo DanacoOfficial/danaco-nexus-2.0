@@ -15,7 +15,7 @@ Raycast, Arc, Notion, Perplexity — spokojne powierzchnie, gęsta, lecz czyteln
 praca agenta pokazana jawnie.
 
 ```
-             ┌─────────────── marka C3 „Przestrzeń” ───────────────┐
+             ┌─ marka „Przestrzeń” (trzecia koncepcja zespołu C) ──┐
              │  łuk + punkt · Aurora · Figtree · ciepło, spokój      │
              └───────────────────────────┬──────────────────────────┘
                                          ▼
@@ -64,7 +64,7 @@ Tokeny projektowe.
 | `Tooltip`                                           | `--color-neutral-800` (ciemny), `--color-neutral-900` (jasny), tekst `--color-neutral-50` | dymek podpowiedzi jest ciemny w obu motywach, czytelny na każdej powierzchni |
 | `Avatar` użytkownika                                | `--color-primary-700`, tekst `--color-white`                                              | wypełnienie inicjałów niezależne od motywu (biel 7,06:1)                     |
 | `BeforeAfterCompare`                                | `--color-white` (uchwyt)                                                                  | uchwyt musi być widoczny na każdym obrazie                                   |
-| `Avatar` asystenta, przycisk wysyłki, `AgentStatus` | `--color-brand-*`                                                                         | warstwa marki (rozdz. 4.2)                                                   |
+| `Avatar` asystenta, przycisk wysyłki, `AgentStatus` | `--color-brand-*`                                                                         | warstwa marki (rozdział „Aurora i delikatny neon”)                           |
 
 **Tak:** `background: var(--raised); border: var(--border-width-thin) solid var(--line);`
 **Nie:** `background: var(--color-neutral-900);` w komponencie karty — w motywie jasnym
@@ -573,7 +573,7 @@ w Bibliotece komponentów.
 
 | Wymóg                                                    | Realizacja                                                                                                                                            |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kontrast tekstu ≥ 4,5:1, elementów ≥ 3:1 (1.4.3, 1.4.11) | tabela rozdz. 4.4; obrys kontrolek `line-control`                                                                                                     |
+| Kontrast tekstu ≥ 4,5:1, elementów ≥ 3:1 (1.4.3, 1.4.11) | tabela z rozdziału „Tabela kontrastów”; obrys kontrolek `line-control`                                                                                |
 | Fokus widoczny (2.4.7) i niezasłonięty (2.4.11)          | `focus-ring` 2 px + 2 px odsunięcia; przyklejone pole wiadomości i pasek górny nie przykrywają elementu z fokusem (`scroll-padding` = wysokość paska) |
 | Cel dotykowy (2.5.8, AA: 24 px; produkt: 44 px)          | `--control-touch-target` 44 px przy `pointer: coarse`; mniejsza kontrolka dostaje obszar trafienia przez `::after`                                    |
 | Ograniczenie ruchu (2.3.3)                               | `prefers-reduced-motion: reduce` — czasy > 200 ms do 0, pętle oddechu wyłączone, zostają zmiany krycia                                                |
@@ -714,18 +714,18 @@ Makiety referencyjne (HTML podpięty do `tokens.css`, render 2×, oba motywy w j
 
 ## 17. Kryteria odbioru
 
-| Kryterium                                                 | Sposób sprawdzenia                                                             |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------ | ------- | -------------------------------------------------------- |
-| Każda para semantyczna spełnia WCAG 2.2 AA w obu motywach | tabela rozdz. 4.4 bez pozycji „NIE”                                            |
-| Komponenty nie odwołują się do skal kolorów bazowych      | przegląd kodu: `var(--color-(neutral                                           | primary | …)-` poza warstwą semantyczną tylko w wyjątkach rozdz. 3 |
-| Aurora występuje wyłącznie w miejscach z rozdz. 4.2       | przegląd ekranów „Produkt i UX”                                                |
-| Każda zasada ma parę „tak / nie”                          | rozdz. 2                                                                       |
-| Makiety odpowiadają tokenom                               | makiety renderowane z `dist/tokens.css`, zero wartości kolorów w `podglad.css` |
-| Odsyłacze rozwiązywalne                                   | kontrola odsyłaczy standardu redakcyjnego                                      |
+| Kryterium                                                                    | Sposób sprawdzenia                                                             |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------- |
+| Każda para semantyczna spełnia WCAG 2.2 AA w obu motywach                    | tabela z rozdziału „Tabela kontrastów” bez pozycji „NIE”                       |
+| Komponenty nie odwołują się do skal kolorów bazowych                         | przegląd kodu: `var(--color-(neutral                                           | primary | …)-` poza warstwą semantyczną tylko w wyjątkach z rozdziału „Architektura tokenów” |
+| Aurora występuje wyłącznie w miejscach z rozdziału „Aurora i delikatny neon” | przegląd ekranów „Produkt i UX”                                                |
+| Każda zasada ma parę „tak / nie”                                             | rozdział „Zasady projektowe”                                                   |
+| Makiety odpowiadają tokenom                                                  | makiety renderowane z `dist/tokens.css`, zero wartości kolorów w `podglad.css` |
+| Odsyłacze rozwiązywalne                                                      | kontrola odsyłaczy standardu redakcyjnego                                      |
 
 ---
 
-_Koniec dokumentu. System projektowy — Specyfikacja docelowa, etap 1, 2026-09-19._
+_Koniec dokumentu. System projektowy — Specyfikacja docelowa, pierwszy etap, 2026-09-19._
 
 ---
 

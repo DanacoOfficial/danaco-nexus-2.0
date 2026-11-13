@@ -11,14 +11,14 @@ Nexus — w Danaco Nexus i w przeglądarce Nexus One — pełni rolę agentowej 
 
 ## Konsekwencje dla Nexus One
 
-- Asystent w przeglądarce to interfejs agenta Nexusa (przebiegi `runs` z narzędziami i zdarzeniami SSE, E1),
+- Asystent w przeglądarce to interfejs agenta Nexusa (przebiegi `runs` z narzędziami i zdarzeniami SSE, etap Nexusa „Dostawca OIDC i API Nexusa”),
   rozszerzony o narzędzia przeglądarki: odczyt i działanie na stronie (wypełnianie pól, klikanie, przewijanie,
   wyszukiwanie), karty i workspace'y, pobieranie plików, automatyzacje uruchamiane na żądanie
   (framework `chrome/browser/actor` Chromium 154 po stronie przeglądarki).
 - Każda czynność agenta widoczna w panelu (dziennik kroków), z możliwością przerwania; potwierdzenie
   użytkownika przed płatnością, wysłaniem danych osobowych, pobraniem i uruchomieniem programu, instalacją;
-  agent nie ma dostępu do haseł ani danych płatniczych. Szczegóły w ADR przed wdrożeniem narzędzi (F16).
+  agent nie ma dostępu do haseł ani danych płatniczych. Szczegóły w ADR przed wdrożeniem narzędzi (faza funkcji rozszerzonych).
 - Wejścia do agenta: pole „Zapytaj Nexus” na nowej karcie, panel asystenta, menu kontekstowe, pasek przy
   zaznaczeniu, polecenia głosowe (po wyborze usługi mowy bez Google, ADR-0010).
 - Kontrakt z Nexusem dostaje etap narzędzi przeglądarki: agent Nexusa wywołuje narzędzia wykonywane lokalnie
-  w przeglądarce użytkownika (do uzgodnienia z zespołem Nexusa po E1).
+  w przeglądarce użytkownika (do uzgodnienia z zespołem Nexusa po etapie „Dostawca OIDC i API Nexusa”).

@@ -1,4 +1,4 @@
-"""Kontrola 28: pakiety wewnętrzne `@nexus/*` i `nexus-*` tylko z rejestru pakietów."""
+"""Kontrola „Źródło pakietów wewnętrznych”: pakiety wewnętrzne `@nexus/*` i `nexus-*` tylko z rejestru pakietów."""
 
 from __future__ import annotations
 

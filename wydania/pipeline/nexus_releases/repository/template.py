@@ -16,7 +16,7 @@ DEFAULT_TEMPLATE = binding_file(
 )
 SUFFIX = ".tmpl"
 PLACEHOLDER = re.compile(r"\{%([a-z_]+)%\}")
-#: pliki, których treść jest w całości zarządzana szablonem (kontrola jakości 2)
+#: pliki, których treść jest w całości zarządzana szablonem (kontrola jakości „Pliki szablonu”)
 MANAGED_FILES = (
     ".npmrc",
     ".quality-check.toml",

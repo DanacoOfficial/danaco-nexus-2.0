@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://danaco-nexus.pl/schematy/rozszerzenia/rozszerzenia.schema.json",
  "title": "Rejestracja działań usługi Premium v1",
- "description": "Plik extensions.json usługi Premium: rejestracja działań dla punktów zadeklarowanych przez aplikacje (architektura-nexus.md zał. A.8). Dozwolony wyłącznie w repozytorium warstwy 3; extension_id musi wskazywać punkt z extensions/premium.json aplikacji.",
+ "description": "Plik extensions.json usługi Premium: rejestracja działań dla punktów zadeklarowanych przez aplikacje (architektura-nexus.md, załącznik „Punkty rozszerzeń Premium”). Dozwolony wyłącznie w repozytorium usługi Premium; extension_id musi wskazywać punkt z extensions/premium.json aplikacji.",
  "type": "object",
  "additionalProperties": false,
  "required": ["schema_version", "service", "extensions"],

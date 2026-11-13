@@ -1,6 +1,6 @@
 # Nexus One — funkcje rozszerzone (zakres zgłoszony przez właściciela 01.10.2026)
 
-Faza F16. Każda grupa przed wdrożeniem dostaje projekt (makietę) do akceptacji właściciela i ADR. Funkcje
+Faza funkcji rozszerzonych. Każda grupa przed wdrożeniem dostaje projekt (makietę) do akceptacji właściciela i ADR. Funkcje
 oznaczone „agent” wymagają asystenta Nexusa w przeglądarce (Agent Nexus, `repozytorium/dokumentacja/architektura-one.md`).
 
 ## 1. Karty i okna
@@ -43,9 +43,9 @@ programu; brak dostępu agenta do haseł i danych płatniczych; dziennik czynno�
 | Funkcja | Uwagi |
 |---|---|
 | Zrzut ekranu z adnotacjami | narzędzie zrzutów Chromium + zapis do Cloud |
-| Notatki przypięte do strony | notatki Nexus (Cloud, E2) powiązane z adresem |
+| Notatki przypięte do strony | notatki Nexus (Cloud, etap Nexusa „Chmura WebDAV i zasady profilu”) powiązane z adresem |
 | Edytor PDF | adnotacje w przeglądarce PDF Chromium |
-| Zapis strony do Cloud jednym kliknięciem | PDF lub archiwum strony w `Nexus/Zapisane` (E2) |
+| Zapis strony do Cloud jednym kliknięciem | PDF lub archiwum strony w `Nexus/Zapisane` (etap Nexusa „Chmura WebDAV i zasady profilu”) |
 
 ## 5. Prywatność, wygoda, rozszerzenia, ustawienia
 

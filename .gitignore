@@ -20,7 +20,7 @@ test-results/
 *.pem
 *.key
 
-# --- P11 (wzorzec template-monorepo, danaco-config gałąź p11-monorepo) — reguły dopisane do istniejących ---
+# --- Faza 11 planu przebudowy katalogów i nazw (wzorzec template-monorepo, danaco-config gałąź p11-monorepo) — reguły dopisane do istniejących ---
 # Katalogi o nazwach ogólnych zakotwiczone w korzeniu; kontrola: `git ls-files -ci --exclude-standard` bez nowych trafień.
 .pnpm-store/
 .venv-*/
@@ -46,6 +46,6 @@ id_rsa*
 *.swp
 .DS_Store
 
-# Uzupełnienie wzorca template-monorepo (G3, 14.10.2026)
+# Uzupełnienie wzorca template-monorepo z 14.10.2026
 *.log
 !.env.przyklad

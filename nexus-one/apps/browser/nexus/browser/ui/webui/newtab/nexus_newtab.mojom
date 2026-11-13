@@ -1,4 +1,4 @@
-// Nexus One — strona nowej karty chrome://nexus-newtab (nexus://newtab, BR-2, NF-2, ADR-0034).
+// Nexus One — strona nowej karty chrome://nexus-newtab (nexus://newtab, wymagania PRD „Strony wewnętrzne pod `nexus://`” i „Otwarcie nowej karty”, ADR-0034).
 //
 // Strona nie wykonuje wywołań sieciowych: kafelki pochodzą z lokalnej historii (TopSites), a zapytanie
 // z pola wyszukiwania zamienia na adres proces przeglądarki (domyślna wyszukiwarka profilu).

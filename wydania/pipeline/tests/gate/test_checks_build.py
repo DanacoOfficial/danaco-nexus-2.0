@@ -1,4 +1,4 @@
-"""Kontrole 24-26: budowa, skan artefaktu i SBOM."""
+"""Kontrole „Budowa”, „Skan artefaktu” i „SBOM”: budowa, skan artefaktu i SBOM."""
 
 from __future__ import annotations
 

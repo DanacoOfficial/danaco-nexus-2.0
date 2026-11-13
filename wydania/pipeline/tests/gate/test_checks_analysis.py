@@ -1,4 +1,4 @@
-"""Kontrola 7: semgrep."""
+"""Kontrola „Analiza statyczna bezpieczeństwa”: semgrep."""
 
 from __future__ import annotations
 

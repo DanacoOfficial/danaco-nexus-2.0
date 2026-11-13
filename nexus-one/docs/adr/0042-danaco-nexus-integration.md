@@ -33,10 +33,10 @@ Kontrakt z Nexusem 2.0: `repozytorium/dokumentacja/architektura-one.md` (dokumen
 
 ## Konsekwencje
 
-- B6 i B9 przechodzą do Nexusa (Nexus ma już Stripe); B5 znika (agent Nexusa nie używa kluczy API); B8
+- Blokady „OAuth / SSO” i „Płatności” przechodzą do Nexusa (Nexus ma już Stripe); blokada „Klucze dostawców AI” znika (agent Nexusa nie używa kluczy API); blokada „Hosting usług Nexus One”
   sprowadza się do dwóch tras Caddy i bazy w klastrze PostgreSQL Nexusa.
 - Rejestracja, logowanie i płatności w `nexus-account`, cały `nexus-cloud` i proxy `nexus-copilot` przestają
   być kodem produkcyjnym; testy tych części przestają być częścią kontroli jakości wydania.
-- Łatki przeglądarki 0002/0003 (logowanie), 0005 (asystent), 0011 i CL-3 (chmura) wymagają przełączenia na API
+- Łatki przeglądarki 0002/0003 (logowanie), 0005 (asystent), 0011 i wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu” (chmura) wymagają przełączenia na API
   Nexusa; E2E przechodzą na przedsionek tożsamości Nexusa.
 - Postęp zależy od wdrożenia dostawcy OIDC w Nexusie.

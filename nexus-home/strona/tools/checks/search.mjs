@@ -9,7 +9,7 @@ const KIND_PATHS = { wiedza: "/wiedza", blog: "/blog", strona: "/strony" };
 const itemPath = (item) => (item.kind === "pomoc" ? `/pomoc/${item.app}/${item.slug}` : `${KIND_PATHS[item.kind]}/${item.slug}`);
 
 /**
- * Wyszukiwarka /pomoc/szukaj (architektura-witryna.md rozdz. 7.5): fraza z tytułu każdej indeksowanej pozycji
+ * Wyszukiwarka /pomoc/szukaj (architektura-witryna.md, rozdział „Centrum pomocy — miejsce i kontrakt treści”): fraza z tytułu każdej indeksowanej pozycji
  * zwraca tę pozycję wśród pierwszych wyników; zapytanie bez trafień daje komunikat, a strona nie zgłasza błędów konsoli.
  */
 const contentPath = join(inputsDirectory, "content.json");

@@ -5,7 +5,7 @@
 
 ## Kontekst
 
-BR-3 wymaga panelu bocznego z modułami: asystent, zakładki, historia, kolekcje, notatki, chmura. Wymaga też
+Wymaganie PRD „Sidebar z modułami” wymaga panelu bocznego z modułami: asystent, zakładki, historia, kolekcje, notatki, chmura. Wymaga też
 zmiany szerokości, przypinania i skrótów. W Chromium 154:
 
 - panele zakładek (`chrome://bookmarks-side-panel.top-chrome`) i listy czytelniczej
@@ -55,7 +55,7 @@ Nexus Cloud udostępnia foldery, pliki z wersjami, kosz, udostępnianie, skan an
 ## Konsekwencje
 
 - Notatki i kolekcje korzystają z wersjonowania, kosza, udostępniania, skanu ClamAV i szyfrowania Cloud.
-  Przegląd bezpieczeństwa F10 obejmuje je bez dodatkowego zakresu.
+  Przegląd bezpieczeństwa (faza przeglądu bezpieczeństwa) obejmuje je bez dodatkowego zakresu.
 - Zapis notatki albo kolekcji kończy się dopiero po skanie ClamAV (Cloud skanuje przy zakończeniu wysyłki,
   fail-closed). Gdy skaner jest niedostępny, zapis się nie udaje (`scan_unavailable`), a panel pokazuje błąd i
   zachowuje treść w formularzu.

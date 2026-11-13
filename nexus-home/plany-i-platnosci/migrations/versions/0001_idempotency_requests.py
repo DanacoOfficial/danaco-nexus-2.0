@@ -1,5 +1,5 @@
 # phase: expand
-"""Tabela idempotency_requests (zał. A.1.5): odpowiedzi na Idempotency-Key przez 24 h.
+"""Tabela idempotency_requests (architektura-nexus.md, załącznik „Konwencje API”, rozdział „Idempotencja (`Idempotency-Key`)”): odpowiedzi na Idempotency-Key przez 24 h.
 
 Migracje są tylko w przód (expand, data, contract); cofnięcie wdrożenia to wydanie poprzedniej wersji.
 """

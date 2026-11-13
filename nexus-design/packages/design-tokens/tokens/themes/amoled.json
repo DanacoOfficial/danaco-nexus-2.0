@@ -117,7 +117,7 @@
   "danger-fill-hover": {
     "$type": "color",
     "$value": "{color.error.700}",
-    "$description": "Wypełnienie przycisku destrukcyjnego pod kursorem [dodano w etapie 1: brakowało stanu wskazania]"
+    "$description": "Wypełnienie przycisku destrukcyjnego pod kursorem [dodano w pierwszym etapie specyfikacji systemu projektowego (19.09.2026): brakowało stanu wskazania]"
   },
   "danger-soft": {
     "$type": "color",

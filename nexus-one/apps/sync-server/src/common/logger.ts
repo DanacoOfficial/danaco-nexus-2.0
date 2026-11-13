@@ -19,7 +19,7 @@ export function createLogger(level: string, destination?: DestinationStream): Lo
     },
   };
   // Domyślnie zapis buforowany: synchroniczny zapis każdej linii na stdout zajmował ok. 14% czasu CPU
-  // w teście obciążeniowym NF-7. Bufor opróżnia się co sekundę (przy małym ruchu linie nie czekają
+  // w teście wydajności API (p95 poniżej 200 ms, 1000 żądań/s). Bufor opróżnia się co sekundę (przy małym ruchu linie nie czekają
   // na zapełnienie) i synchronicznie przy wyjściu procesu.
   return pino(
     options,

@@ -46,5 +46,5 @@ dostarcza access token (JWT) z `nexus-account`; serwer sync weryfikuje go przez 
 ## Wnioski dla Nexus
 
 - Serwer Nexus Sync implementuje dokładnie powyższą semantykę; test zgodności porównuje zachowanie z `fake_server.cc`.
-- Adres serwera zmieniany łatką w `GetSyncServiceURL` (krok 3 — adres domyślny) na adres Nexus z pliku konfiguracyjnego budowy.
+- Adres serwera zmieniany łatką w `GetSyncServiceURL` (trzeci, ostatni element kolejności ustalania adresu z tabeli powyżej: adres domyślny) na adres Nexus z pliku konfiguracyjnego budowy.
   Chromium 154 nie ma polityki zmieniającej adres sync — dla firm adres ustawia się przełącznikiem w pliku `initial_preferences`/skrócie.

@@ -1,4 +1,4 @@
-"""Kontrola 3: sekrety w całej historii git (gitleaks)."""
+"""Kontrola „Sekrety w historii”: sekrety w całej historii git (gitleaks)."""
 
 from __future__ import annotations
 

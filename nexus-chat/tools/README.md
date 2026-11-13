@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `generate-openapi.py` | zapisuje `openapi/openapi.json` wygenerowany z kodu usługi | krok `chat.01` | tak |
+| `generate-openapi.py` | zapisuje `openapi/openapi.json` wygenerowany z kodu usługi | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
 
 
 ## Sprzątanie

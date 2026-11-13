@@ -1,6 +1,7 @@
 """Środowiska składników (production, test, staging) i ścieżki wydań oraz środowisk.
 
-Układ projektu (rozstrzygnięcia 28 i 29, przebudowa wnętrza 10.10.2026): wydaje się całą aplikację,
+Układ projektu (rozstrzygnięcia „Układ projektu i repozytoriów Nexus 2.0” oraz „Wydanie całej aplikacji”,
+przebudowa wnętrza 10.10.2026): wydaje się całą aplikację,
 czyli element `nexus-<aplikacja>`: wersje w `releases/nexus-<aplikacja>/<wersja>`, środowisko
 w `environments/{production,staging}/nexus-<aplikacja>/` (dowiązanie `app`, `config/`, `data/`),
 punkty cofnięcia produkcji w `releases/nexus-<aplikacja>/rollback/1…20` i `bazowy`. Składnik będący
@@ -36,14 +37,14 @@ class UnknownEnvironment(ValueError):
 
 @dataclass(frozen=True)
 class Environment:
-    """Środowisko według konwencji 5.1.1; `registry_key` to jego klucz w `components.json`."""
+    """Środowisko według konwencji środowisk; `registry_key` to jego klucz w `components.json`."""
 
     name: str
     registry_key: str
     unit_suffix: str
 
 
-# Rejestr z kroku platforma.E10 ma jeszcze klucze `produkcja` i `przedsionek`; tabela znika
+# Rejestr z kroku „Szkielet nexus-platform” ma jeszcze klucze `produkcja` i `przedsionek`; tabela znika
 # razem z przemianowaniem rejestru według słownika.
 ENVIRONMENTS = {
     "production": Environment("production", "produkcja", ""),

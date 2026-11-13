@@ -9,7 +9,7 @@ Kontrola jakości repozytorium.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `test_catalog.py` | schematy, reguła zgodności i wartości katalogu cech oraz limitów | krok platnosci.U01 | tak |
+| `test_catalog.py` | schematy, reguła zgodności i wartości katalogu cech oraz limitów | krok „Katalog cech uprawnień” | tak |
 
 ## Sprzątanie
 Brak plików tymczasowych.

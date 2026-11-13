@@ -8,7 +8,7 @@
 
 ## Kontekst
 
-Po ADR-0042 konta, MFA, passkeys i plany prowadzi Danaco Nexus. Nexus wystawia dostawcę OIDC (etap E1,
+Po ADR-0042 konta, MFA, passkeys i plany prowadzi Danaco Nexus. Nexus wystawia dostawcę OIDC (etap Nexusa „Dostawca OIDC i API Nexusa”,
 raport `audyt/nexus-one/e1/RAPORT-E1.md`, materiał usunięty z serwera): kod autoryzacji z PKCE S256, `iss` w powrocie,
 klient publiczny `nexus-one-desktop` z powrotem `<wystawca>/oauth/nexus-one/callback`, access token ES256
 `at+jwt` (15 min) z odbiorcami `nexus-api` i `nexus-one-sync`, refresh token rotowany przy każdym użyciu
@@ -70,11 +70,11 @@ Nexusa każde drugie równoległe odświeżenie albo pierwsze po restarcie uniew
 
 - Hasło Nexusa nie przechodzi przez kod Nexus One; MFA, passkeys i logowanie społecznościowe działają w Nexusie.
 - Funkcje Chromium oparte na kontach Google (możliwości konta, udostępnianie haseł, `chrome.identity`
-  w rozszerzeniach) nie działają z kontem Nexus; nowy konsument tokenów Nexusa wymaga wpisu na liście z pkt 7.
+  w rozszerzeniach) nie działają z kontem Nexus; nowy konsument tokenów Nexusa wymaga wpisu na liście z punktu „Tokeny wyłącznie dla usług Nexusa”.
 - Testy jednostkowe Chromium `OAuth2AccessTokenManager` z dowolnymi identyfikatorami konsumentów nie
   odpowiadają już zachowaniu nakładki (nie są uruchamiane w kontrolach jakości Nexus One).
 - Usługi Nexus Account, Cloud i Copilot z ADR-0020–0024 przestają być używane przez przeglądarkę; asystent
-  (ADR-0049), chmura i polityki rodzinne przechodzą na API Nexusa w kolejnych etapach (E2–E6). Testy E2E
+  (ADR-0049), chmura i polityki rodzinne przechodzą na API Nexusa w kolejnych etapach Nexusa („Chmura WebDAV i zasady profilu”, logowanie dostawcami, „Organizacje, rodziny i zasady profilu”, „Następne wydarzenia”). Testy E2E
   `assistant-panel`, `cloud-backup`, `family-policy` dotyczą starego układu i zostaną przepisane razem z nimi.
 - Cofnięcie urządzenia w Nexusie działa po wygaśnięciu tokenu dostępu (do 15 min).
 - Test `sync-two-profiles` sprawdza odmowę zgody, logowanie dwóch profili, synchronizację i ponowne

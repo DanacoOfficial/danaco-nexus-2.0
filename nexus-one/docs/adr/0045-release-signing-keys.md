@@ -5,7 +5,7 @@
 
 ## Kontekst
 
-B11 (klucz CUP serwera aktualizacji) i B12 (klucz OpenPGP repozytorium apt/yum) czekały na klucze od
+Blokady „Klucz CUP serwera aktualizacji” (klucz CUP serwera aktualizacji) i „Repozytorium apt/yum Nexus One” (klucz OpenPGP repozytorium apt/yum) czekały na klucze od
 właściciela, z zaleceniem HSM/KMS.
 
 ## Decyzja (właściciel, 2026-09-30)
@@ -21,7 +21,7 @@ Klucze generuje wykonawca na danaco-nexus:
 
 ## Konsekwencje
 
-- Budowy oficjalne przechodzą `gn gen` z kluczem CUP; BR-8 można walidować end-to-end.
+- Budowy oficjalne przechodzą `gn gen` z kluczem CUP; wymaganie PRD „Automatyczne aktualizacje” (kanały Stable/Beta/Dev z rollbackiem) można walidować end-to-end.
 - Klucze bez sprzętowej ochrony: bezpieczeństwo zależy od konta admin na danaco-nexus i kopii zapasowej
   `~/.sekrety`. Zmiana klucza CUP wymaga nowej wersji (`nexus_cup_key_version`) i wydania przeglądarki.
 - Przedłużenie klucza OpenPGP przed 2029-09-29.

@@ -1,4 +1,4 @@
-"""Katalogi rejestru wydań, skrzynki przyjęć i blokad potoku z prawami z rozdz. 5.8 architektury platformy."""
+"""Katalogi rejestru wydań, skrzynki przyjęć i blokad potoku z prawami z rozdziału „Potok i runnery: konta, jednostki, rejestr, klaster testowy” architektury platformy."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def apply_directories(
 
 
 def releasable_applications() -> tuple[str, ...]:
-    """Aplikacje wydawane przez potok: wydawalne wpisy rejestru `repositories.toml` (rozstrzygnięcie 29)."""
+    """Aplikacje wydawane przez potok: wydawalne wpisy rejestru `repositories.toml` (rozstrzygnięcie „Wydanie całej aplikacji”)."""
     from nexus_releases.repository.registry import DEFAULT_REGISTRY, load_registry
 
     return tuple(sorted(e.id for e in load_registry(DEFAULT_REGISTRY).values() if e.releasable))

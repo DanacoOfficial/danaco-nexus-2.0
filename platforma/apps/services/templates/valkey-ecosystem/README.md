@@ -9,8 +9,8 @@ Szablon konfiguracji instancji Valkey ekosystemu Nexus 2.0 (`produkcja` i `przed
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok `platforma.E13` | tak |
-| `valkey.conf.template` | gniazdo uniksowe 0770, `aclfile`, limit pamięci, bez zapisu na dysk | krok `platforma.E13` | tak |
+| `README.md` | opis katalogu | krok „Valkey z ACL na środowisko” | tak |
+| `valkey.conf.template` | gniazdo uniksowe 0770, `aclfile`, limit pamięci, bez zapisu na dysk | krok „Valkey z ACL na środowisko” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

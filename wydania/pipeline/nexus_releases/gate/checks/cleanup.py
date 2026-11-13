@@ -1,4 +1,4 @@
-"""Kontrola 27: po przebiegu nie zostają procesy ani katalogi tymczasowe kontroli jakości."""
+"""Kontrola „Sprzątanie”: po przebiegu nie zostają procesy ani katalogi tymczasowe kontroli jakości."""
 
 from __future__ import annotations
 

@@ -5,25 +5,25 @@
 | Dokument | `architektura-search.md` (para: `plan-wykonawczy-search.md`) |
 | Składnik | `search` — Nexus Search, aplikacja usługowa Free (bez AI) |
 | Repozytorium | `nexus-search/kod` (repozytorium wewnętrzne aplikacji `nexus-search`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-search/` przez git subtree) |
-| Pozycja w tabeli składników | `n = 16` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
+| Pozycja w tabeli składników | `n = 16` (rozdział „Identyfikatory składników” w `architektura-nexus.md`); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
 
 ## 0. Kontrakty wspólne, wartości składnika i oznaczenia
 
-Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdz. 0.4 i zał. A): kopertę zdarzeń i tabelę `event_outbox`, nazwy zdarzeń, protokół usunięcia konta i eksportu, prefiksy tras, katalog błędów RFC 9457, odbiorców i zakresy tokenów, kontrolę stanu i metryki, konwencję środowisk, wersje narzędzi (Python 3.12), punkty rozszerzeń Premium (zał. A.8) i regułę „Free bez AI” (łączniki narzędzi agenta `search_*` są w `nexus-agent`). Transport zdarzeń i kontrakt aplikacji Free opisuje `solutions/04-r04.md`, rozwiązanie przekrojowe wyszukiwania — `solutions/06-r06.md`. Kontraktów nie powtarza się tutaj; tabela podaje wartości tego składnika.
+Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdział „Rozstrzygnięcia wiążące (2026-10-04)” i załącznik „Kontrakty wspólne — treść pełna”): kopertę zdarzeń i tabelę `event_outbox`, nazwy zdarzeń, protokół usunięcia konta i eksportu, prefiksy tras, katalog błędów RFC 9457, odbiorców i zakresy tokenów, kontrolę stanu i metryki, konwencję środowisk, wersje narzędzi (Python 3.12), punkty rozszerzeń Premium (załącznik „Punkty rozszerzeń Premium”) i regułę „Free bez AI” (łączniki narzędzi agenta `search_*` są w `nexus-agent`). Transport zdarzeń i kontrakt aplikacji Free opisuje `solutions/04-r04.md`, rozwiązanie przekrojowe wyszukiwania — `solutions/06-r06.md`. Kontraktów nie powtarza się tutaj; tabela podaje wartości tego składnika.
 
 | Element | Wartość dla `search` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `search`, 16 |
 | Repozytorium | `nexus-search/kod` |
-| Porty | produkcja 9360 (HTTP) / 9361 (wewnętrzny) / 9362 (indeksator); przedsionek składnika 9365 / 9366; przedsionek ekosystemu 9367 / 9368 — rozdz. 0.1 |
+| Porty | produkcja 9360 (HTTP) / 9361 (wewnętrzny) / 9362 (indeksator); przedsionek składnika 9365 / 9366; przedsionek ekosystemu 9367 / 9368 — rozdział „Porty składnika” |
 | Konta, bazy, Valkey | `nexus-search`, `nexus-search-test`, `nexus-search-przedsionek`; bazy `nexus_search`, `nexus_search_test`, `nexus_search_przedsionek`; role `nexus_search_app`, `nexus_search_migrator`; klucze Valkey `search:*` |
 | Hosty (wariant poddomen) | `search.danaco-nexus.pl`, `search.test.danaco-nexus.pl`, `search.przedsionek.danaco-nexus.pl` |
-| Tokeny | `aud` = `nexus-search`; zakres aplikacji `nexus.search` (= `nexus.search.read` + `nexus.search.write`, zał. A.3); zakres wewnętrzny `nexus.search.internal` z listą `x-nexus-clients`; klienci `nexus-search-web` (BFF), `nexus-search-service` (API i indeksator) |
+| Tokeny | `aud` = `nexus-search`; zakres aplikacji `nexus.search` (= `nexus.search.read` + `nexus.search.write`, załącznik „Tokeny użytkownika i oświadczenia planu”); zakres wewnętrzny `nexus.search.internal` z listą `x-nexus-clients`; klienci `nexus-search-web` (BFF), `nexus-search-service` (API i indeksator) |
 | Zdarzenia | wydawca `search.*` (strumień `nexus:events:search`, `source` = `nexus-search/api` albo `nexus-search/indexer`); grupy odbiorcze `search.indexer` (strumienie aplikacji źródłowych) i `search.events` (cykl życia konta, plan, preferencje, zgody); lejek `search.premium_extension.viewed` / `.activated` (`POST /api/search/v1/premium-extension-events`) |
 
-Architektura i plan są parą (`plan-wykonawczy-search.md`). Kroki planu mają identyfikatory `search.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r04.K01`, `r06.01` … (`architektura-nexus.md` rozdz. 0.5).
+Architektura i plan są parą (`plan-wykonawczy-search.md`). Kroki planu mają identyfikatory `search.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Schemat deklaracji premium-extensions.schema.json”, krok „Publikacja kontraktu search-documents i search-acl-groups” … (rozdział „Oznaczenia kroków planów” w `architektura-nexus.md`).
 
 ### 0.1 Porty składnika
 
@@ -39,11 +39,11 @@ Procesy dodatkowe przedsionków dostają porty z puli 9460–9499 przydzielane w
 
 | Sprawa | Ustalenie |
 |---|---|
-| Historia Nexus One w indeksie | **decyzja właściciela O-04** (`plan-wykonawczy-nexus.md`, sprawa D36); rekomendacja i stan obowiązujący do decyzji: wyłącznie lokalnie w przeglądarce (D-04); krok `one.29` warunkowy |
-| Przepustki Wallet w indeksie | **decyzja właściciela O-05**; rekomendacja i stan obowiązujący do decyzji: poza indeksem (D-05); krok `wallet.13` warunkowy |
-| Wyszukiwanie w sieci | **decyzja właściciela O-07** (D-06); rekomendacja: płatne API niezależnego indeksu, przekierowanie do wyszukiwarki zewnętrznej jako rezerwa |
-| Usunięcie konta i eksport | konsument `identity.account.deleted` i `identity.account.export_requested` wyłącznie w grupie `search.events` (rozstrzygnięcia 4 i 5, zał. A.7; D-16) |
-| Podpowiedzi w polu powłoki innych aplikacji | przez BFF aplikacji gospodarza: `GET /api/<id>/v1/shell/suggest` → `GET /api/search/v1/internal/accounts/{sub}/suggest` (`solutions/08-r08.md` R5); przeglądarka nie wysyła tokenów do Search, CORS nie jest potrzebny |
+| Historia Nexus One w indeksie | **decyzja właściciela „historia Nexus One w indeksie”** (`plan-wykonawczy-nexus.md`, sprawa „Historia Nexus One w Search, przepustki Wallet w Search”); rekomendacja i stan obowiązujący do decyzji: wyłącznie lokalnie w przeglądarce (decyzja „historia i zakładki Nexus One wyłącznie lokalnie”); krok „Indeks historii dla Nexus Search za zgodą” warunkowy |
+| Przepustki Wallet w indeksie | **decyzja właściciela „indeksować przepustki”**; rekomendacja i stan obowiązujący do decyzji: poza indeksem (decyzja „wyłączenia z indeksu”); krok „Dokumenty dla Nexus Search” warunkowy |
+| Wyszukiwanie w sieci | **decyzja właściciela „Wyszukiwanie w sieci bez AI”** (decyzja „wyszukiwanie w sieci przez adapter WebSearchProvider”); rekomendacja: płatne API niezależnego indeksu, przekierowanie do wyszukiwarki zewnętrznej jako rezerwa |
+| Usunięcie konta i eksport | konsument `identity.account.deleted` i `identity.account.export_requested` wyłącznie w grupie `search.events` (rozstrzygnięcia „Usunięcie konta” i „Eksport danych”, załącznik „Usunięcie konta i eksport danych”; decyzja „podział grup konsumentów search.indexer i search.events”) |
+| Podpowiedzi w polu powłoki innych aplikacji | przez BFF aplikacji gospodarza: `GET /api/<id>/v1/shell/suggest` → `GET /api/search/v1/internal/accounts/{sub}/suggest` (`solutions/08-r08.md`, rozstrzygnięcie „Podpowiedzi wyszukiwania przez BFF gospodarza”); przeglądarka nie wysyła tokenów do Search, CORS nie jest potrzebny |
 | Zakres indeksatora | indeksator woła trasy `…/internal/search-documents` aplikacji źródłowej tokenem `nexus-search-service` z zakresem `nexus.<id>.internal` tej aplikacji (rozstrzygnięcie 9) |
 
 ## 1. Cel i miejsce w ekosystemie
@@ -56,7 +56,7 @@ Nexus Search jest aplikacją usługową Free. Użytkownik po założeniu konta N
 | Wyszukiwanie w sieci | zakładka „Sieć” na stronie wyników i pozycja „Nexus Search” na liście wyszukiwarek Nexus One | brak |
 | Wyszukiwanie ustawień i pomocy | pozycje „Zmień hasło”, „Urządzenia”, „Przestrzeń w Cloud” w podpowiedziach (katalog wspólny, nie dane użytkownika) | brak |
 
-Historia przeglądania i zakładki Nexus One są przeszukiwane wyłącznie lokalnie w przeglądarce (pole `<nexus-search-box>` na nowej karcie łączy wyniki lokalne z podpowiedziami indeksu — `one.19`, D-04). Przepustki Nexus Wallet są poza indeksem (D-05).
+Historia przeglądania i zakładki Nexus One są przeszukiwane wyłącznie lokalnie w przeglądarce (pole `<nexus-search-box>` na nowej karcie łączy wyniki lokalne z podpowiedziami indeksu — krok „Nexus Search w przeglądarce”, decyzja „historia i zakładki Nexus One wyłącznie lokalnie”). Przepustki Nexus Wallet są poza indeksem (decyzja „wyłączenia z indeksu”).
 
 Nexus Search jest właścicielem **jedynego indeksu pełnotekstowego danych aplikacji** w ekosystemie (rozgraniczenie z `architektura-memory.md`: Memory nie buduje indeksu pełnotekstowego, Search nie buduje indeksu wektorowego). Żadna aplikacja Free nie buduje własnego indeksu przekrojowego; wyszukiwanie wewnątrz jednej aplikacji (operatory `from:` w webmailu przez JMAP `Email/query`, wyszukiwanie po nazwie w Cloud, podpowiedzi adresów w Contacts, filtr listy przepustek w Wallet, historia w Nexus One) zostaje w tej aplikacji.
 
@@ -64,7 +64,7 @@ W Premium ten sam indeks obsługuje Agenta Nexus (token z wymiany z oświadczeni
 
 ## 2. Repozytorium `nexus-search` i moduły
 
-Technologia: Python 3.12 + FastAPI + SQLAlchemy 2 (async, `asyncpg`) + Alembic — ten sam stos co backend Nexus AI i Nexus Memory, co pozwala przenieść kod `research/web.py` i `research/store.extract_file_text` bez przepisywania; biblioteka szyny `nexus-events` (`solutions/04-r04.md` rozdz. 5.11), pakiet `nexus-app-contract` (szkielet S1–S15, zestawy zgodności), BFF według wzorca `home-api` (moduł `auth`, `architektura-home.md`). Interfejs: React + TypeScript + Vite, komponenty i tokeny z `nexus-design`; komponent pola wyszukiwania także jako element Lit dla WebUI Nexus One.
+Technologia: Python 3.12 + FastAPI + SQLAlchemy 2 (async, `asyncpg`) + Alembic — ten sam stos co backend Nexus AI i Nexus Memory, co pozwala przenieść kod `research/web.py` i `research/store.extract_file_text` bez przepisywania; biblioteka szyny `nexus-events` (`solutions/04-r04.md`, rozdział „Biblioteka szyny”), pakiet `nexus-app-contract` (szkielet S1–S15, zestawy zgodności), BFF według wzorca `home-api` (moduł `auth`, `architektura-home.md`). Interfejs: React + TypeScript + Vite, komponenty i tokeny z `nexus-design`; komponent pola wyszukiwania także jako element Lit dla WebUI Nexus One.
 
 ```
 nexus-search/
@@ -87,14 +87,14 @@ nexus-search/
 │   │   │   ├── builder.py            # tsquery polish + simple/unaccent, pg_trgm, filtry, kursor; user_id obowiązkowy
 │   │   │   ├── ranking.py            # wagi pól, świeżość, wagi źródeł (konfiguracja)
 │   │   │   ├── suggest.py            # prefiksy tytułów, kontakty, katalog ustawień
-│   │   │   ├── links.py              # adres wyniku = adres aplikacji z rejestru Nexus Home + deep_link (rozdz. 3.3.3)
+│   │   │   ├── links.py              # adres wyniku = adres aplikacji z rejestru Nexus Home + deep_link (rozdział „Adresy elementów: deep_link w obu wariantach adresów”)
 │   │   │   └── merge.py              # scalanie RRF z wynikami Memory (tylko Premium)
 │   │   ├── indexer/
 │   │   │   ├── consumer.py           # nexus_events.Consumer: grupy search.indexer i search.events, XACK po skutku
 │   │   │   ├── coalesce.py           # łączenie zmian (user_id, source, source_id) w oknie 2 s
 │   │   │   ├── fetch.py              # GET search-documents w aplikacji źródłowej, 404/410 → usunięcie
-│   │   │   ├── upsert.py             # zapis idempotentny po source_version; blokada po żądaniu usunięcia (D-17)
-│   │   │   ├── acl_groups.py         # członkostwa grup udostępnień (rozdz. 3.3.4)
+│   │   │   ├── upsert.py             # zapis idempotentny po source_version; blokada po żądaniu usunięcia (decyzja „blokada zapisu po żądaniu usunięcia”)
+│   │   │   ├── acl_groups.py         # członkostwa grup udostępnień (rozdział „Grupy udostępnień”)
 │   │   │   ├── retry.py              # ponowienia z wykładniczym odstępem, index_failures
 │   │   │   ├── reindex.py            # pełna reindeksacja użytkownika/źródła, uzgadnianie (sieroty, członkostwa)
 │   │   │   └── purge.py              # usunięcie źródła, elementu, gałęzi folderu
@@ -110,7 +110,7 @@ nexus-search/
 │   │   │   └── tika.py               # z tools/files._tika_text (DOCX, ODT, XLSX…), proces z limitem pamięci
 │   │   ├── web/
 │   │   │   ├── provider.py           # interfejs WebSearchProvider, wynik WebResult
-│   │   │   ├── providers/            # searxng.py (z research/web.py; dev i przedsionki), dostawca produkcyjny po decyzji O-07
+│   │   │   ├── providers/            # searxng.py (z research/web.py; dev i przedsionki), dostawca produkcyjny po decyzji właściciela „Wyszukiwanie w sieci bez AI”
 │   │   │   ├── quota.py              # licznik dzienny (Valkey), budżet miesięczny, wyłącznik
 │   │   │   └── fallback.py           # przejście do wyszukiwarki zewnętrznej po wyczerpaniu limitu
 │   │   ├── premium/
@@ -131,7 +131,7 @@ nexus-search/
 │   ├── search-ui/                    # @nexus/search-ui: wyniki i pole dla strony Search, <nexus-search-box> (Lit) dla Nexus One
 │   └── search-contract/              # schemat JSON SearchDocument, OpenAPI tras źródła, polecenie nexus-search-contract
 ├── apps/web/                              # strona wyników (React, Vite) w powłoce @nexus/design-shell
-├── extensions/premium.json           # deklaracja punktów rozszerzeń (zał. A.8)
+├── extensions/premium.json           # deklaracja punktów rozszerzeń (załącznik „Punkty rozszerzeń Premium”)
 ├── deploy/systemd/                   # danaco-nexus-search, -search-indexer, -search-reconcile.timer, -search-migracje (warianty środowisk)
 └── docs/adr/
 ```
@@ -140,22 +140,22 @@ nexus-search/
 
 ### 3.1 API publiczne `/api/search/v1/` (port 9360)
 
-Przeglądarka na stronie Search uwierzytelnia się sesją BFF (ciasteczko `__Host-nexus_search_session`, `X-Nexus-Request` i kontrola `Origin` — `architektura-nexus.md` rozdz. 14); BFF sprawdza token `aud=nexus-search` z sesji. Nexus One i Agent Nexus wołają te same trasy tokenem w nagłówku `Authorization` (klient natywny przeglądarki, token z wymiany). Błędy RFC 9457 z katalogu zał. A.2, zawsze z `request_id`.
+Przeglądarka na stronie Search uwierzytelnia się sesją BFF (ciasteczko `__Host-nexus_search_session`, `X-Nexus-Request` i kontrola `Origin` — `architektura-nexus.md`, rozdział „Bezpieczeństwo i RODO”); BFF sprawdza token `aud=nexus-search` z sesji. Nexus One i Agent Nexus wołają te same trasy tokenem w nagłówku `Authorization` (klient natywny przeglądarki, token z wymiany). Błędy RFC 9457 z załącznika „Katalog typów błędów (RFC 9457)”, zawsze z `request_id`.
 
 | Metoda | Trasa | Opis | Zakres | Plan |
 |---|---|---|---|---|
 | GET | `/auth/login`, `/auth/callback`; POST `/auth/logout`; GET `/me` | logowanie klienta poufnego `nexus-search-web`, sesja serwerowa | — / sesja | Free |
-| GET | `/shell/context`; PATCH `/shell/preferences`; GET `/shell/suggest` | kontekst powłoki i preferencje (zał. A.9); podpowiedzi pola powłoki na stronie Search | sesja | Free |
-| GET | `/search` | `q` (≤ 400 znaków, operatory z rozdz. 3.4), `apps` (`mail,cloud,photos,contacts,calendar,chat`), `kind`, `after`, `before`, `cursor`, `limit` ≤ 50, `semantic` (`0`/`1`, tylko Premium); odpowiedź: `results[]` (`document_id`, `source`, `kind`, `title`, `snippet` z `<mark>`, `people`, `updated_at`, `url` — adres złożony według rozdz. 3.3.3, `facets`), `facet_counts`, `next_cursor`; w Premium przy `semantic=1`: `semantic` {`status`: `ok`/`timeout`/`unavailable`, `results[]` z `match` = `fulltext`/`semantic`/`both`} | `nexus.search.write` albo `nexus.search.read` | Free (pole `semantic` Premium) |
-| GET | `/suggest` | `q` ≥ 2 znaki, `limit` ≤ 10; tytuły dokumentów (prefiks i trygramy), kontakty, katalog ustawień; bez podpowiedzi z sieci (D-08); wołane także z nowej karty Nexus One | jw. | Free |
+| GET | `/shell/context`; PATCH `/shell/preferences`; GET `/shell/suggest` | kontekst powłoki i preferencje (załącznik „Rejestr aplikacji”); podpowiedzi pola powłoki na stronie Search | sesja | Free |
+| GET | `/search` | `q` (≤ 400 znaków, operatory z rozdziału „Składnia zapytań”), `apps` (`mail,cloud,photos,contacts,calendar,chat`), `kind`, `after`, `before`, `cursor`, `limit` ≤ 50, `semantic` (`0`/`1`, tylko Premium); odpowiedź: `results[]` (`document_id`, `source`, `kind`, `title`, `snippet` z `<mark>`, `people`, `updated_at`, `url` — adres złożony według rozdziału „Adresy elementów: deep_link w obu wariantach adresów”, `facets`), `facet_counts`, `next_cursor`; w Premium przy `semantic=1`: `semantic` {`status`: `ok`/`timeout`/`unavailable`, `results[]` z `match` = `fulltext`/`semantic`/`both`} | `nexus.search.write` albo `nexus.search.read` | Free (pole `semantic` Premium) |
+| GET | `/suggest` | `q` ≥ 2 znaki, `limit` ≤ 10; tytuły dokumentów (prefiks i trygramy), kontakty, katalog ustawień; bez podpowiedzi z sieci (decyzja „bez zapisu zapytań po stronie serwera i bez podpowiedzi z sieci”); wołane także z nowej karty Nexus One | jw. | Free |
 | GET | `/web` | `q`, `page` ≤ 5, `safe` (`off`/`moderate`/`strict`, domyślnie z ustawień); odpowiedź `results[]` (`title`, `url`, `snippet`), `quota` {`used`, `limit`}, `fallback_url` po wyczerpaniu limitu | jw. | Free |
 | GET | `/sources` | stan na źródło: `enabled`, `documents`, `last_indexed_at`, `reindex_state` | `nexus.search.write` | Free |
 | PATCH | `/settings` | `disabled_sources[]` (wyłączenie źródła = usunięcie jego dokumentów z indeksu), `web_safe_search` | `nexus.search.write` | Free |
 | POST | `/reindex` | `sources[]` (opcjonalnie); najwyżej 1 na 24 h, inaczej 429 `zbyt-wiele-zadan` z `Retry-After` | `nexus.search.write` | Free |
-| POST | `/premium-extension-events` | zdarzenie lejka (zał. A.8): `{extension_id, kind: "viewed"\|"activated", surface, session_id}` → `search.premium_extension.viewed` / `.activated`; `extension_id` spoza deklaracji → 422 `walidacja` | `nexus.search.write` | Free |
+| POST | `/premium-extension-events` | zdarzenie lejka (załącznik „Punkty rozszerzeń Premium”): `{extension_id, kind: "viewed"\|"activated", surface, session_id}` → `search.premium_extension.viewed` / `.activated`; `extension_id` spoza deklaracji → 422 `walidacja` | `nexus.search.write` | Free |
 | POST | `/queries` | kontekst działania Premium: `q`, `apps`, filtry, do 10 odwołań `{source, source_id}` z bieżących wyników → `query_id` (UUIDv7), Valkey 600 s; wołane wyłącznie przez stronę wyników przy aktywnym slocie; token Free → 402 `wymagany-premium` | `nexus.search.write` | Premium |
 | GET | `/queries/{query_id}` | odczyt kontekstu przez Agenta Nexus albo Memory (ten sam `sub`, token z `act`); po 600 s → 404 | `nexus.search.read` + `act` | Premium |
-| GET | `/documents/{document_id}/text` | `body_text` dokumentu dla indeksowania semantycznego w Memory (jedna ekstrakcja tekstu w ekosystemie, D-10) | `nexus.<source>.read` (token z wymiany `nexus-memory-service`) | Premium |
+| GET | `/documents/{document_id}/text` | `body_text` dokumentu dla indeksowania semantycznego w Memory (jedna ekstrakcja tekstu w ekosystemie, decyzja „jedna ekstrakcja tekstu w ekosystemie — nexus-search”) | `nexus.<source>.read` (token z wymiany `nexus-memory-service`) | Premium |
 
 | Sytuacja | Kod i typ |
 |---|---|
@@ -175,9 +175,9 @@ Kontrola stanu na porcie 9360 (i 9362 dla indeksatora): `GET /health/live`, `GET
 
 | Metoda | Trasa | Klient (`x-nexus-clients`) | Opis |
 |---|---|---|---|
-| GET | `/api/search/v1/internal/accounts/{sub}/suggest?q=&app=` | `nexus-<id>-service` każdej aplikacji z powłoką, `nexus-home-service` (pomocnik `shell_suggest` z `nexus-api-contracts`) | podpowiedzi dla pola powłoki w innych aplikacjach (`solutions/08-r08.md` R5); ten sam wynik co `/suggest`; limit 10/s na `sub` |
-| POST | `/api/search/v1/internal/extract` | `nexus-memory-service` (D-10) | ekstrakcja tekstu pliku (PDF, DOCX, ODT, XLSX, HTML, tekst), ≤ 10 MB (`NEXUS_SEARCH_EXTRACT_MAX_MB`) i 200 000 znaków; zwraca `text`, `truncated` |
-| GET | `/metrics` | Prometheus | metryki `nexus_search_*` (`solutions/06-r06.md` rozdz. 5.7) i metryki szyny `nexus_events_*` |
+| GET | `/api/search/v1/internal/accounts/{sub}/suggest?q=&app=` | `nexus-<id>-service` każdej aplikacji z powłoką, `nexus-home-service` (pomocnik `shell_suggest` z `nexus-api-contracts`) | podpowiedzi dla pola powłoki w innych aplikacjach (`solutions/08-r08.md`, rozstrzygnięcie „Podpowiedzi wyszukiwania przez BFF gospodarza”); ten sam wynik co `/suggest`; limit 10/s na `sub` |
+| POST | `/api/search/v1/internal/extract` | `nexus-memory-service` (decyzja „jedna ekstrakcja tekstu w ekosystemie — nexus-search”) | ekstrakcja tekstu pliku (PDF, DOCX, ODT, XLSX, HTML, tekst), ≤ 10 MB (`NEXUS_SEARCH_EXTRACT_MAX_MB`) i 200 000 znaków; zwraca `text`, `truncated` |
+| GET | `/metrics` | Prometheus | metryki `nexus_search_*` (`solutions/06-r06.md`, rozdział „Metryki (/metrics, prefiks nexus_search_)”) i metryki szyny `nexus_events_*` |
 
 Zakres na wszystkich trasach: `nexus.search.internal`.
 
@@ -187,7 +187,7 @@ Zakres na wszystkich trasach: `nexus.search.internal`.
 | `nexus-billing` | `GET /api/billing/v1/entitlements/{sub}` | `nexus.billing.internal` | brak wpisu w pamięci podręcznej planu |
 | `nexus-identity` | `POST /api/identity/v1/internal/deletions/{sub}/receipts/search`, `PUT /api/identity/v1/internal/exports/{export_id}/parts/search` | `nexus.identity.internal` | usunięcie i eksport konta |
 | `nexus-home` | `GET /api/home/v1/internal/accounts/{sub}/shell-context` | `nexus.home.internal` | kontekst powłoki strony Search |
-| `nexus-memory` (Premium) | `GET /api/memory/v1/internal/grants/check`, `POST /api/memory/v1/internal/access-log`; `POST /api/memory/v1/search` | `nexus.memory.internal`; dla wyszukiwania — token użytkownika z wymiany (`aud = nexus-memory`, `nexus.memory.read`, `tozsamosc.20`) | wyłącznie `nexus_plan=premium` |
+| `nexus-memory` (Premium) | `GET /api/memory/v1/internal/grants/check`, `POST /api/memory/v1/internal/access-log`; `POST /api/memory/v1/search` | `nexus.memory.internal`; dla wyszukiwania — token użytkownika z wymiany (`aud = nexus-memory`, `nexus.memory.read`, krok „Wymiana tokenu RFC 8693”) | wyłącznie `nexus_plan=premium` |
 
 ### 3.3 Kontrakt aplikacji źródłowej (implementuje każda aplikacja z tabeli 10.4)
 
@@ -200,8 +200,8 @@ Implementują: `nexus-mail`, `nexus-cloud`, `nexus-photos`, `nexus-calendar`, `n
 | GET | `/api/<id>/v1/internal/search-documents/{source_id}?user_id=<sub>` | jeden dokument `SearchDocument`; `user_id` obowiązkowy (brak → 400); dokument tylko, gdy `user_id` jest właścicielem elementu; inaczej 404; 404 albo 410 → indeksator usuwa wpis | token `nexus-search-service` z zakresem `nexus.<id>.internal`; tylko sieć wewnętrzna; brak zakresu → 403 |
 | GET | `/api/<id>/v1/internal/search-documents?user_id=&cursor=&limit=` | lista do pełnej reindeksacji i uzgadniania, ≤ 500 na stronę, kursor nieprzezroczysty (Mail: stan JMAP `Email/changes`; Cloud: `fileid` rosnąco; Calendar: pozycja dziennika zmian) | jw. |
 | GET | `/api/cloud/v1/internal/search-documents?user_id=&path_prefix=&cursor=` | tylko Cloud: gałąź folderu (po przeniesieniu i po przywróceniu z kosza) | jw. |
-| GET | `/api/<id>/v1/internal/search-acl-groups?user_id=` oraz `?cursor=&limit=` | tylko `chat` i `calendar` (później `photos` przy udostępnianiu albumów kontom): klucze grup użytkownika albo wszystkie pary `{group_key, member_user_id}` (rozdz. 3.3.4) | jw. |
-| GET | `content_url` z dokumentu (tylko Cloud) | `GET /api/cloud/v1/internal/search-documents/{file_id}/content?user_id=&exp=&nonce=&sig=` (`architektura-cloud.md` rozdz. 5.4): podpis HMAC-SHA256 nad (`file_id`, `user_id`, `etag`, `exp`, `nonce`), ważny 300 s, jednorazowy (drugie użycie → 403 `brak-uprawnien`), zmieniony plik → 409 `konflikt` | podpis w adresie, tylko sieć wewnętrzna |
+| GET | `/api/<id>/v1/internal/search-acl-groups?user_id=` oraz `?cursor=&limit=` | tylko `chat` i `calendar` (później `photos` przy udostępnianiu albumów kontom): klucze grup użytkownika albo wszystkie pary `{group_key, member_user_id}` (rozdział „Grupy udostępnień”) | jw. |
+| GET | `content_url` z dokumentu (tylko Cloud) | `GET /api/cloud/v1/internal/search-documents/{file_id}/content?user_id=&exp=&nonce=&sig=` (`architektura-cloud.md`, rozdział „Dokumenty dla indeksu Search”): podpis HMAC-SHA256 nad (`file_id`, `user_id`, `etag`, `exp`, `nonce`), ważny 300 s, jednorazowy (drugie użycie → 403 `brak-uprawnien`), zmieniony plik → 409 `konflikt` | podpis w adresie, tylko sieć wewnętrzna |
 
 #### 3.3.2 Schemat `SearchDocument`
 
@@ -211,7 +211,7 @@ Plik `packages/search-contract/search-document.schema.json` (JSON Schema 2020-12
 |---|---|---|---|
 | `schema_version` | int | tak | 1 |
 | `user_id` | uuid | tak | `sub` właściciela elementu; indeksator odrzuca dokument, którego `user_id` ≠ `subject` koperty zdarzenia albo ≠ parametrowi wywołania |
-| `source` | enum | tak | `mail`, `cloud`, `photos`, `contacts`, `calendar`, `chat`; nowe źródło (np. `wallet` po decyzji O-05) = nowa wartość wyliczenia i zmiana minor pakietu |
+| `source` | enum | tak | `mail`, `cloud`, `photos`, `contacts`, `calendar`, `chat`; nowe źródło (np. `wallet` po decyzji „indeksować przepustki”) = nowa wartość wyliczenia i zmiana minor pakietu |
 | `source_id` | string ≤ 200 | tak | równy `data.object_id` koperty zdarzeń źródła (`<accountId>:<emailId>`, `fileid`, `event:<id>`, `task:<id>`, `note:<uuid>`, `contact:<id>`, `group:<id>`, UUIDv7 wiadomości czatu) |
 | `kind` | enum na źródło | tak | tabela 10.4 |
 | `title` | string ≤ 500 | tak | temat, nazwa pliku, imię i nazwisko, tytuł wydarzenia |
@@ -228,16 +228,16 @@ Plik `packages/search-contract/search-document.schema.json` (JSON Schema 2020-12
 
 #### 3.3.3 Adresy elementów: `deep_link` w obu wariantach adresów
 
-Indeks nie przechowuje adresów bezwzględnych aplikacji. Adres wyniku składa `query/links.py`: `url = app_base_url[source] + deep_link`, gdzie `app_base_url` pochodzi z rejestru aplikacji Nexus Home (`home.07`, pole `url` wpisu aplikacji, zał. A.9), wczytywanego przy starcie i po zmianie rejestru.
+Indeks nie przechowuje adresów bezwzględnych aplikacji. Adres wyniku składa `query/links.py`: `url = app_base_url[source] + deep_link`, gdzie `app_base_url` pochodzi z rejestru aplikacji Nexus Home (krok „Rejestr, stan aplikacji i panel startowy”, pole `url` wpisu aplikacji, załącznik „Rejestr aplikacji”), wczytywanego przy starcie i po zmianie rejestru.
 
 | Sprawa | Wariant ścieżek (`danaco-nexus.pl/<id>`) | Wariant poddomen (`<id>.danaco-nexus.pl`, rekomendacja `architektura-design.md` decyzja 8) |
 |---|---|---|
 | `app_base_url[mail]` | `https://danaco-nexus.pl/mail` | `https://mail.danaco-nexus.pl` |
 | adres wyniku dla `deep_link` = `/message/A1:M9` | `https://danaco-nexus.pl/mail/message/A1:M9` | `https://mail.danaco-nexus.pl/message/A1:M9` |
 | strona wyników Nexus Search | `https://danaco-nexus.pl/search/?q=` | `https://search.danaco-nexus.pl/?q=` |
-| wpis „Nexus Search” na liście wyszukiwarek Nexus One (`one.19`) | `{app_base_url[search]}/?q={searchTerms}` — wartość wstawiana przy budowie łatki 0009 z rejestru | jak obok |
-| podpowiedzi z pola powłoki innej aplikacji | BFF gospodarza → `GET /api/search/v1/internal/accounts/{sub}/suggest` (rozdz. 3.2); bez CORS | jak obok |
-| historia ostatnich wyszukiwań (`localStorage` komponentu pola) | wspólna dla wszystkich aplikacji | osobna na aplikację (pamięć przeglądarki jest per pochodzenie) — przyjęte; serwerowej historii nie ma (D-08) |
+| wpis „Nexus Search” na liście wyszukiwarek Nexus One (krok „Nexus Search w przeglądarce”) | `{app_base_url[search]}/?q={searchTerms}` — wartość wstawiana przy budowie łatki 0009 z rejestru | jak obok |
+| podpowiedzi z pola powłoki innej aplikacji | BFF gospodarza → `GET /api/search/v1/internal/accounts/{sub}/suggest` (rozdział „API wewnętrzne (port 9361, token usługi) i wywołania wychodzące”); bez CORS | jak obok |
+| historia ostatnich wyszukiwań (`localStorage` komponentu pola) | wspólna dla wszystkich aplikacji | osobna na aplikację (pamięć przeglądarki jest per pochodzenie) — przyjęte; serwerowej historii nie ma (decyzja „bez zapisu zapytań po stronie serwera i bez podpowiedzi z sieci”) |
 | zmiana wariantu po wydaniu | zmiana rejestru aplikacji; **bez reindeksacji** | jak obok |
 
 Aplikacja źródłowa otwiera element pod `deep_link` i sama sprawdza uprawnienie użytkownika (indeks nie jest źródłem uprawnień przy otwarciu).
@@ -287,8 +287,8 @@ Koperta (rozstrzygnięcie 1): `id` (UUIDv7), `type`, `source` = `nexus-search/ap
 
 | Grupa | Strumienie | Typy i reakcja |
 |---|---|---|
-| `search.indexer` | `nexus:events:mail`, `:cloud`, `:photos`, `:calendar`, `:contacts`, `:chat` | typy z tabeli 10.4: tworzenie i zmiana (`*.created`, `*.updated`, `*.received`, `*.edited`, `*.restored`, `*.moved`, `*.completed`) → pobranie dokumentu i zapis; `*.deleted`, `*.purged` → usunięcie; `mail.mailbox.deleted` → usunięcie dokumentów z tą skrzynką w `facets.mailbox_ids`, potem uzgadnianie źródła; `cloud.file.deleted` z `node_type = folder` → usunięcie folderu i dokumentów o prefiksie jego `facets.path`; `cloud.file.moved` dla folderu → ponowne pobranie gałęzi `?path_prefix=`; `contacts.contact.merged` → usunięcie źródłowych, pobranie celu; `cloud.share.created`, `cloud.share.deleted` → ponowne pobranie dokumentu; `chat.member.*`, `calendar.calendar.shared` / `.unshared` → członkostwa grup (rozdz. 3.3.4) |
-| `search.events` | `nexus:events:identity`, `:billing`, `:home`, `:memory` | `identity.account.created` → `user_settings` z wartościami domyślnymi; `identity.account.deleted` → usunięcie (rozdz. 10.5); `identity.account.export_requested` → część eksportu; `identity.organization.membership_changed` → `search:org_revoked:<sub>:<org_id>` na 15 min; `billing.entitlements.changed` → pamięć podręczna planu i limitu `search.web_per_day`, start i stop publikacji `search.document.*`; `home.preferences.changed` → domyślne `web_safe_search` i język katalogu; `memory.grant.created`, `.updated`, `.revoked`, `.expired`, `.suspended`, `.resumed` → unieważnienie pamięci podręcznej zgód |
+| `search.indexer` | `nexus:events:mail`, `:cloud`, `:photos`, `:calendar`, `:contacts`, `:chat` | typy z tabeli 10.4: tworzenie i zmiana (`*.created`, `*.updated`, `*.received`, `*.edited`, `*.restored`, `*.moved`, `*.completed`) → pobranie dokumentu i zapis; `*.deleted`, `*.purged` → usunięcie; `mail.mailbox.deleted` → usunięcie dokumentów z tą skrzynką w `facets.mailbox_ids`, potem uzgadnianie źródła; `cloud.file.deleted` z `node_type = folder` → usunięcie folderu i dokumentów o prefiksie jego `facets.path`; `cloud.file.moved` dla folderu → ponowne pobranie gałęzi `?path_prefix=`; `contacts.contact.merged` → usunięcie źródłowych, pobranie celu; `cloud.share.created`, `cloud.share.deleted` → ponowne pobranie dokumentu; `chat.member.*`, `calendar.calendar.shared` / `.unshared` → członkostwa grup (rozdział „Grupy udostępnień”) |
+| `search.events` | `nexus:events:identity`, `:billing`, `:home`, `:memory` | `identity.account.created` → `user_settings` z wartościami domyślnymi; `identity.account.deleted` → usunięcie (rozdział „Izolacja per użytkownik i usuwanie danych”); `identity.account.export_requested` → część eksportu; `identity.organization.membership_changed` → `search:org_revoked:<sub>:<org_id>` na 15 min; `billing.entitlements.changed` → pamięć podręczna planu i limitu `search.web_per_day`, start i stop publikacji `search.document.*`; `home.preferences.changed` → domyślne `web_safe_search` i język katalogu; `memory.grant.created`, `.updated`, `.revoked`, `.expired`, `.suspended`, `.resumed` → unieważnienie pamięci podręcznej zgód |
 
 Widoczność przez organizację (`acl.orgs`) jest liczona z oświadczenia `nexus_org` bieżącego tokenu z odjęciem organizacji odebranych w ciągu ostatnich 15 min.
 
@@ -299,14 +299,14 @@ Widoczność przez organizację (`acl.orgs`) jest liczona z oświadczenia `nexus
 | `nexus.search.write` | klient `nexus-search-web` (BFF strony wyników, `architektura-tozsamosc.md` A.4.5) | wszystkie trasy publiczne poza `/queries/{id}` i `/documents/{id}/text` |
 | `nexus.search.read` | Nexus One (bez `act`): `/suggest`, `/search`, `/web`; Agent Nexus (token z wymiany z `act`, Premium): `/search`, `/web`, `/queries/{id}` | odczyt; dla `act` wyniki tylko ze źródeł z aktywną zgodą |
 | `nexus.<source>.read` | `nexus-memory-service` (token z wymiany) | `/documents/{id}/text` dla dokumentów źródła objętego zgodą `indexed` |
-| `nexus.search.internal` | `nexus-memory-service` (`/internal/extract`); `nexus-<id>-service` aplikacji z powłoką i `nexus-home-service` (`/internal/accounts/{sub}/suggest`) | trasy z rozdz. 3.2 |
-| klient poufny `nexus-search-service` | API i indeksator `nexus-search` | zakresy `nexus.mail.internal`, `nexus.cloud.internal`, `nexus.photos.internal`, `nexus.contacts.internal`, `nexus.calendar.internal`, `nexus.chat.internal`, `nexus.billing.internal`, `nexus.identity.internal`, `nexus.home.internal`, `nexus.memory.internal`; wymiana tokenu (RFC 8693, `tozsamosc.20`) na `aud = nexus-memory`, `nexus.memory.read` tylko przy `nexus_plan=premium` |
+| `nexus.search.internal` | `nexus-memory-service` (`/internal/extract`); `nexus-<id>-service` aplikacji z powłoką i `nexus-home-service` (`/internal/accounts/{sub}/suggest`) | trasy z rozdziału „API wewnętrzne (port 9361, token usługi) i wywołania wychodzące” |
+| klient poufny `nexus-search-service` | API i indeksator `nexus-search` | zakresy `nexus.mail.internal`, `nexus.cloud.internal`, `nexus.photos.internal`, `nexus.contacts.internal`, `nexus.calendar.internal`, `nexus.chat.internal`, `nexus.billing.internal`, `nexus.identity.internal`, `nexus.home.internal`, `nexus.memory.internal`; wymiana tokenu (RFC 8693, krok „Wymiana tokenu RFC 8693”) na `aud = nexus-memory`, `nexus.memory.read` tylko przy `nexus_plan=premium` |
 
 ## 4. Model danych
 
 Baza `nexus_search` w instancji PostgreSQL platformy (5436; przedsionki w klastrze 5434), rola DML `nexus_search_app` bez `BYPASSRLS` i bez własności tabel, rola DDL `nexus_search_migrator`; migracje Alembic w fazach `expand` / `data` / `contract`. Indeks jest **danymi pochodnymi**: można go w całości odbudować z aplikacji źródłowych (`POST /reindex`, `reindex.py`), więc nie jest magazynem prawdy żadnej informacji.
 
-Konfiguracja wyszukiwania pełnotekstowego (migracja Alembic, sprawdzona na PostgreSQL 18.6 serwera — rozdz. 10.3):
+Konfiguracja wyszukiwania pełnotekstowego (migracja Alembic, sprawdzona na PostgreSQL 18.6 serwera — rozdział „Weryfikacja słownika polskiego (wykonana 2026-10-03)”):
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS unaccent;
@@ -326,9 +326,9 @@ ALTER TEXT SEARCH CONFIGURATION polish
 | `reindex_runs` | `id uuid`, `user_id`, `sources text[]`, `requested_by` (`user`/`system`/`migration`), `started_at`, `finished_at`, `documents`, `failures` | PK `id`; `INDEX (user_id, started_at DESC)` | limit 1/24 h; źródło `search.reindex.*` |
 | `user_settings` | `user_id`, `disabled_sources text[]`, `web_safe_search` | PK `user_id` | ustawienia (część eksportu) |
 | `settings_catalog` | `id`, `title`, `keywords`, `deep_link`, `tsv` | PK `id` | katalog ustawień i pomocy (bez `user_id`), ładowany z artefaktu budowy głównej |
-| `deletion_runs` | `deletion_id`, `user_id`, `received_at`, `completed_at`, `counts jsonb`, `receipt_sent_at` | PK `deletion_id`; `INDEX (user_id)`; bez RLS użytkownika, bez treści | idempotencja usunięcia, blokada zapisu (D-17); czyszczenie po 30 dniach |
+| `deletion_runs` | `deletion_id`, `user_id`, `received_at`, `completed_at`, `counts jsonb`, `receipt_sent_at` | PK `deletion_id`; `INDEX (user_id)`; bez RLS użytkownika, bez treści | idempotencja usunięcia, blokada zapisu (decyzja „blokada zapisu po żądaniu usunięcia”); czyszczenie po 30 dniach |
 | `processed_events` | `group_name`, `event_id`, `processed_at` | PK `(group_name, event_id)` | idempotencja konsumentów; czyszczenie po 8 dniach |
-| `event_outbox` | DDL `architektura-nexus.md` zał. A.5 | indeks częściowy nieopublikowanych | publikacja `search.*` |
+| `event_outbox` | DDL `architektura-nexus.md`, załącznik „Koperta zdarzeń i publikacja” | indeks częściowy nieopublikowanych | publikacja `search.*` |
 
 Izolacja w bazie (druga granica obok warunku `user_id` w każdym zapytaniu — `query/builder.py` nie ma wersji funkcji bez użytkownika):
 
@@ -358,29 +358,29 @@ Nie zapisuje się: tekstu zapytań w bazie i dziennikach (metryki liczą tylko c
 
 | Składnik | Kierunek | Interfejs | Kroki Search | Charakter |
 |---|---|---|---|---|
-| `tozsamosc` | korzysta z | JWKS i `nexus-identity-client` (`tozsamosc.07`), klienci `nexus-search-web` i `nexus-search-service` z zakresami z rozdz. 3.6, zakres `nexus.search.internal` dla klientów aplikacji (`tozsamosc.05`), koordynator usunięcia i eksportu (`tozsamosc.16`), wymiana tokenu (`tozsamosc.20`); zdarzenia `identity.*` | `search.01`, `search.05`, `search.10`, `search.15` | twarda |
-| `platnosci` | korzysta z | API uprawnień (`platnosci.U04`): `search.web_per_day`, proponowany `search.web_agent_per_day`; `billing.entitlements.changed` (`platnosci.P10`) | `search.03`, `search.12` | twarda |
-| `platforma` | korzysta z | baza i role (`platforma.E12`), Valkey z ACL (`platforma.E13`), miejsce składnika (`platforma.E24`), `doctor` (`platforma.E17`); potok: szablon (`platforma.W06`), artefakt (`platforma.W07`), przedsionek repozytorium (`platforma.W08`), produkcja wewnętrzna (`platforma.W09`), budowa główna (`platforma.W10`), przedsionek ekosystemu (`platforma.W11`), promocja publiczna (`platforma.W12`); obserwowalność (`r12.02`, `r12.25`) | `search.01`, `search.02`, `search.16`, `search.18`, `search.19` | twarda |
-| `design` | korzysta z | `@nexus/design-react` i komponenty Lit (`design.06`, `design.07`), `@nexus/design-shell` z polem wyszukiwania powłoki (`shell/suggest`) i `ExtensionSlot` (`design.10`) | `search.13`, `search.14`, `search.15` | twarda |
-| `home` | korzysta z | rejestr aplikacji z adresami (`home.07`), kontekst powłoki (`home.15`), katalog ustawień z budowy głównej | `search.03`, `search.13`, `search.14` | twarda |
-| `solutions/04-r04.md` | korzysta z | rejestr typów (`r04.R02`), Valkey szyny (`r04.R03`), `nexus-events` (`r04.R04`), `check-events` (`r04.R06`), zestawy usuwania i eksportu (`r04.R10`, `r04.R11`), deklaracja i kontrole punktów (`r04.K01`–`r04.K05`), szkielet (`r04.K07`), szablon (`r04.K08`) | `search.01`, `search.05`, `search.08`, `search.10`, `search.15` | twarda |
-| `mail` | korzysta z | `search-documents`, zdarzenia `mail.message.*`, `mail.mailbox.deleted` (`mail.05`) | `search.09` | twarda dla źródła `mail` |
-| `cloud` | korzysta z | `search-documents` z `content_url` i `path_prefix` (`cloud.14`), zdarzenia `cloud.file.*`, `cloud.folder.created`, `cloud.share.created`, `cloud.share.deleted` (`cloud.13`) | `search.07`, `search.09` | twarda dla źródła `cloud` |
-| `photos` | korzysta z | `search-documents`, zdarzenia `photos.photo.*`, `photos.album.*` (`photos.10`) | `search.09` | miękka |
-| `calendar` | korzysta z | `search-documents` (wydarzenia, zadania, notatki), `search-acl-groups`, zdarzenia `calendar.*` (`calendar.09`, `calendar.10`) | `search.09` | twarda dla źródła `calendar` |
-| `contacts` | korzysta z | `search-documents`, zdarzenia `contacts.contact.*`, `contacts.group.*` (`contacts.08`) | `search.09` | twarda dla źródła `contacts` |
-| `chat` | korzysta z | `search-documents`, `search-acl-groups`, zdarzenia `chat.message.*`, `chat.conversation.created`, `chat.member.*` (`chat.11`) | `search.09` | miękka |
-| `one` | dostarcza dla | `<nexus-search-box>` (Lit, `search.13`) i `/suggest`; Nexus One dostarcza pozycję „Nexus Search” na liście wyszukiwarek (`one.19`) | `search.14` | miękka |
-| `memory` | korzysta z / dostarcza dla | korzysta: `grants/check`, `access-log` (`memory.07`), `POST /api/memory/v1/search`, zdarzenia `memory.grant.*`; dostarcza: `search.document.*`, `search.source.disabled`, `/documents/{id}/text`, `/internal/extract` (`memory.08`) | `search.15` | twarda dla Premium, brak w Free |
-| `agent-nexus` | dostarcza dla | `/search`, `/web`, `/queries/{id}` tokenem z wymiany `nexus.search.read` (konektor `search` w `architektura-agent-nexus.md`) | `search.15` | miękka |
-| `wallet`, `password` | brak | poza indeksem (D-05); `wallet` po decyzji O-05 | — | — |
+| `tozsamosc` | korzysta z | JWKS i `nexus-identity-client` (krok „Pakiety klienckie nexus-identity-client i @nexus/identity-client”), klienci `nexus-search-web` i `nexus-search-service` z zakresami z rozdziału „Zakresy OIDC i klienci”, zakres `nexus.search.internal` dla klientów aplikacji (krok „Rejestr klientów i serwerów zasobów w bazie”), koordynator usunięcia i eksportu (krok „Procedura usunięcia konta”), wymiana tokenu (krok „Wymiana tokenu RFC 8693”); zdarzenia `identity.*` | krok „Repozytorium nexus-search z szablonu, szkielet FastAPI”, krok „Indeksator”, krok „Cykl życia konta”, krok „Wejście Premium” | twarda |
+| `platnosci` | korzysta z | API uprawnień (krok „API uprawnień”): `search.web_per_day`, proponowany `search.web_agent_per_day`; `billing.entitlements.changed` (krok „Zdarzenia, integracja z entitlements i usuwanie konta”) | krok „Usługa zapytań”, krok „Wyszukiwanie w sieci” | twarda |
+| `platforma` | korzysta z | baza i role (krok „Klaster PostgreSQL przedsionków 5434 i role per składnik i środowisko (konwencja środowisk)”), Valkey z ACL (krok „Valkey z ACL na środowisko”), miejsce składnika (krok „Miejsca dla aplikacji Free i usług Premium”), `doctor` (krok „doctor/: kontrole platformy”); potok: szablon (krok „Szkielet repozytorium”), artefakt (krok „Artefakt i rejestr”), przedsionek repozytorium (krok „Przedsionek repozytorium”), produkcja wewnętrzna (krok „Promocja do produkcji wewnętrznej”), budowa główna (krok „Budowa główna”), przedsionek ekosystemu (krok „Przedsionek ekosystemu test.danaco-nexus.pl”), promocja publiczna (krok „Promocja publiczna i cofnięcie”); obserwowalność (krok „Moduł observability pakietu nexus-api-contracts”, krok „Typ API i worker indeksowania”) | krok „Repozytorium nexus-search z szablonu, szkielet FastAPI”, krok „Schemat i konfiguracja FTS”, krok „Obserwowalność i obciążenie”, krok „Wydanie: przedsionek repozytorium → produkcja wewnętrzna, cofnięcie”, krok „Przedsionek ekosystemu i produkcja publiczna” | twarda |
+| `design` | korzysta z | `@nexus/design-react` i komponenty Lit (krok „@nexus/design-styles + @nexus/design-react”, krok „@nexus/design-lit”), `@nexus/design-shell` z polem wyszukiwania powłoki (`shell/suggest`) i `ExtensionSlot` (krok „@nexus/design-shell”) | krok „Interfejs: strona wyników w powłoce”, krok „Osadzenie w powłoce i w Nexus One”, krok „Wejście Premium” | twarda |
+| `home` | korzysta z | rejestr aplikacji z adresami (krok „Rejestr, stan aplikacji i panel startowy”), kontekst powłoki (krok „Kontekst powłoki i API wewnętrzne powłoki”), katalog ustawień z budowy głównej | krok „Usługa zapytań”, krok „Interfejs: strona wyników w powłoce”, krok „Osadzenie w powłoce i w Nexus One” | twarda |
+| `solutions/04-r04.md` | korzysta z | rejestr typów (krok „Rejestr typów i schematy data”), Valkey szyny (krok „Instancje szyny”), `nexus-events` (krok „events-python (nexus-events)”), `check-events` (krok „nexus-contract check-events w kontroli jakości nadawcy i konsumenta”), zestawy usuwania i eksportu (krok „Usunięcie: zestaw conformance/account-deletion”, krok „Eksport: zestaw conformance/account-export”), deklaracja i kontrole punktów (krok „Schemat deklaracji premium-extensions.schema.json”–krok „Strażnik wyjścia HTTP (warstwa 5)”), szkielet (krok „Zestaw zgodności conformance/service szkieletu usługi”), szablon (krok „Wpięcie kontraktu w szablon repozytorium”) | krok „Repozytorium nexus-search z szablonu, szkielet FastAPI”, krok „Indeksator”, krok „Pakiet kontraktu dla aplikacji”, krok „Cykl życia konta”, krok „Wejście Premium” | twarda |
+| `mail` | korzysta z | `search-documents`, zdarzenia `mail.message.*`, `mail.mailbox.deleted` (krok „Zdarzenia i trasy dla innych składników”) | krok „Odwzorowania sześciu źródeł” | twarda dla źródła `mail` |
+| `cloud` | korzysta z | `search-documents` z `content_url` i `path_prefix` (krok „Dokumenty dla indeksu Search”), zdarzenia `cloud.file.*`, `cloud.folder.created`, `cloud.share.created`, `cloud.share.deleted` (krok „Most Nextclouda i zdarzenia cloud.*”) | krok „Ekstrakcja tekstu plików”, krok „Odwzorowania sześciu źródeł” | twarda dla źródła `cloud` |
+| `photos` | korzysta z | `search-documents`, zdarzenia `photos.photo.*`, `photos.album.*` (krok „Zdarzenia photos.* i dokumenty Search”) | krok „Odwzorowania sześciu źródeł” | miękka |
+| `calendar` | korzysta z | `search-documents` (wydarzenia, zadania, notatki), `search-acl-groups`, zdarzenia `calendar.*` (krok „Proces worker”, krok „Dokumenty wyszukiwania”) | krok „Odwzorowania sześciu źródeł” | twarda dla źródła `calendar` |
+| `contacts` | korzysta z | `search-documents`, zdarzenia `contacts.contact.*`, `contacts.group.*` (krok „Zdarzenia contacts.* i dokumenty wyszukiwania”) | krok „Odwzorowania sześciu źródeł” | twarda dla źródła `contacts` |
+| `chat` | korzysta z | `search-documents`, `search-acl-groups`, zdarzenia `chat.message.*`, `chat.conversation.created`, `chat.member.*` (krok „Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień”) | krok „Odwzorowania sześciu źródeł” | miękka |
+| `one` | dostarcza dla | `<nexus-search-box>` (Lit, krok „Interfejs: strona wyników w powłoce”) i `/suggest`; Nexus One dostarcza pozycję „Nexus Search” na liście wyszukiwarek (krok „Nexus Search w przeglądarce”) | krok „Osadzenie w powłoce i w Nexus One” | miękka |
+| `memory` | korzysta z / dostarcza dla | korzysta: `grants/check`, `access-log` (krok „Zgody i punkt decyzji”), `POST /api/memory/v1/search`, zdarzenia `memory.grant.*`; dostarcza: `search.document.*`, `search.source.disabled`, `/documents/{id}/text`, `/internal/extract` (krok „Indeksowanie danych aplikacji Free po zgodzie mode=indexed”) | krok „Wejście Premium” | twarda dla Premium, brak w Free |
+| `agent-nexus` | dostarcza dla | `/search`, `/web`, `/queries/{id}` tokenem z wymiany `nexus.search.read` (konektor `search` w `architektura-agent-nexus.md`) | krok „Wejście Premium” | miękka |
+| `wallet`, `password` | brak | poza indeksem (decyzja „wyłączenia z indeksu”); `wallet` po decyzji „indeksować przepustki” | — | — |
 
 ## 6. Przejście kodu
 
 | Ścieżka źródłowa | Miejsce docelowe | Działanie |
 |---|---|---|
 | `nexus-ai/backend/nexus/research/web.py:505–597` (`_DuckDuckGoParser`, `_unwrap_ddg`, `web_search`) | `nexus_search/web/providers/searxng.py` (gałąź SearXNG, deduplikacja, limity 300/1000/500 znaków) | przenieść gałąź SearXNG; parser DuckDuckGo HTML **wygasić** (nieoficjalne pobieranie strony wyników, okresowe blokady — `docs/moduly/research.md:98`) |
-| `nexus-ai/backend/nexus/research/web.py:1–502` (`fetch_page`, `check_url`, ochrona SSRF) | rdzeń `nexus-agent` (D-12, `architektura-agent-nexus.md` D31) | Search nie pobiera stron |
+| `nexus-ai/backend/nexus/research/web.py:1–502` (`fetch_page`, `check_url`, ochrona SSRF) | rdzeń `nexus-agent` (decyzja „pobieranie stron w rdzeniu nexus-agent”, `architektura-agent-nexus.md`, decyzja „Przypisania sporne”) | Search nie pobiera stron |
 | `nexus-ai/backend/nexus/tools/research.py:106–124` (`WebSearchInput`, `web_search_tool`) | `nexus-agent`: konektor `web_search` wołający `GET /api/search/v1/web` | przenosi `agent-nexus`; Search dostarcza API |
 | `nexus-ai/backend/nexus/config.py:219` `research_searxng_url` | `NEXUS_SEARCH_WEB_SEARXNG_URL` | przenieść |
 | `nexus-ai/backend/nexus/research/store.py:316–346` `extract_file_text` | `nexus_search/extract/text.py` | przenieść (PDF, HTML, tekst) |
@@ -394,9 +394,9 @@ Nie zapisuje się: tekstu zapytań w bazie i dziennikach (metryki liczą tylko c
 
 Do zbudowania od nowa: BFF, indeksator, schemat i konfiguracja FTS, grupy udostępnień, usługa zapytań i podpowiedzi, składanie adresów z rejestru aplikacji, kontrakt `search-documents` i `search-acl-groups`, odwzorowania sześciu źródeł, cykl życia konta, zestaw wzorcowy trafności, interfejs wyników, `@nexus/search-ui`, adapter dostawcy wyszukiwania w sieci, wejście Premium.
 
-## 7. Punkty rozszerzeń Premium (`architektura-nexus.md` zał. A.8)
+## 7. Punkty rozszerzeń Premium (`architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”)
 
-W kotwicy aplikacja umieszcza wyłącznie komponent `ExtensionSlot` z `@nexus/design-shell` (`design.10`); widoczność ustala powłoka z kontekstu powłoki. W Free `hidden` nie tworzy węzła DOM, `teaser` renderuje zaślepkę z `data-testid` = `place.trigger`; pokazanie wysyła `kind: "viewed"` (raz na sesję), kliknięcie `kind: "activated"` do `POST /api/search/v1/premium-extension-events` i przenosi na `{home}/premium?from=<extension_id>`. Tekst zapytania nie przechodzi przez `data` (tylko identyfikatory i parametry) — usługa Premium czyta go przez `GET /api/search/v1/queries/{query_id}`; `query_id` powstaje wyłącznie w Premium, gdy powłoka zgłosi aktywny slot. Wywołanie działania wykonuje powłoka (`POST /api/agent/v1/actions`); serwer Search nie woła usług Premium poza ścieżką Memory z rozdz. 7.1.
+W kotwicy aplikacja umieszcza wyłącznie komponent `ExtensionSlot` z `@nexus/design-shell` (krok „@nexus/design-shell”); widoczność ustala powłoka z kontekstu powłoki. W Free `hidden` nie tworzy węzła DOM, `teaser` renderuje zaślepkę z `data-testid` = `place.trigger`; pokazanie wysyła `kind: "viewed"` (raz na sesję), kliknięcie `kind: "activated"` do `POST /api/search/v1/premium-extension-events` i przenosi na `{home}/premium?from=<extension_id>`. Tekst zapytania nie przechodzi przez `data` (tylko identyfikatory i parametry) — usługa Premium czyta go przez `GET /api/search/v1/queries/{query_id}`; `query_id` powstaje wyłącznie w Premium, gdy powłoka zgłosi aktywny slot. Wywołanie działania wykonuje powłoka (`POST /api/agent/v1/actions`); serwer Search nie woła usług Premium poza ścieżką Memory z rozdziału „Dostęp Agenta Nexus i Memory do indeksu”.
 
 | `id` | `place` (`view`, `placement`, `anchor`, `route`) | `action` | `data` | `user_input` | `required_scopes` | `free_behavior` | `premium_provider` |
 |---|---|---|---|---|---|---|---|
@@ -449,36 +449,36 @@ Fragment deklaracji:
 
 Każde wywołanie z tokenem z wymiany (`/search`, `/web`, `/queries/{id}`, `/documents/{id}/text`): token z `act` przy `nexus_plan=free` → 402; `grant_id` na liście cofnięć `memory:revoked_grant:<grant_id>` → 403 `wymagana-zgoda`; sprawdzenie zgody (`GET /api/memory/v1/internal/grants/check`, pamięć podręczna 60 s unieważniana zdarzeniami `memory.grant.*`) i odfiltrowanie źródeł bez zgody; wpis w dzienniku dostępu Memory (`POST /api/memory/v1/internal/access-log`: `service=search`, `operation=search`/`read`, `app`, `object_refs` = zwrócone `{source, source_id}`, `run_id` z tokenu, `grant_id`, `result`). Wpis wysyła Search niezależnie od raportu agenta — agent nie może go pominąć.
 
-Źródła dostępne dla agenta to wyłącznie sześć źródeł indeksu (rozdz. 10.4), każde za zgodą z katalogu zgód Memory. Dane Nexus Password, Nexus Wallet i historia Nexus One nie są w indeksie, więc nie są dostępne przez Search także w Premium. Scalanie z wyszukiwaniem semantycznym (Reciprocal Rank Fusion, limit czasu Memory 400 ms, sekcja „Z pamięci”) — `solutions/06-r06.md` rozdz. 9.3.
+Źródła dostępne dla agenta to wyłącznie sześć źródeł indeksu (rozdział „Źródła indeksu i kontrakt dostarczania na aplikację”), każde za zgodą z katalogu zgód Memory. Dane Nexus Password, Nexus Wallet i historia Nexus One nie są w indeksie, więc nie są dostępne przez Search także w Premium. Scalanie z wyszukiwaniem semantycznym (Reciprocal Rank Fusion, limit czasu Memory 400 ms, sekcja „Z pamięci”) — `solutions/06-r06.md`, rozdział „Wyszukiwanie semantyczne (scalanie z Memory)”.
 
 ## 8. Bezpieczeństwo i limity Free
 
 | Sprawa | Ustalenie |
 |---|---|
-| Izolacja | warunek `user_id` obowiązkowy w `builder.py` + RLS `FORCE` + 404 dla cudzych dokumentów; testy w `tests/isolation` (`search.11`) |
+| Izolacja | warunek `user_id` obowiązkowy w `builder.py` + RLS `FORCE` + 404 dla cudzych dokumentów; testy w `tests/isolation` (krok „Zestaw testów izolacji”) |
 | Udostępnienia | widoczność przez `acl_users`, `acl_orgs`, `acl_groups` dostarczane przez źródło; odebranie dostępu = zdarzenie aplikacji → natychmiastowe usunięcie członkostwa albo ponowne pobranie dokumentu; nadanie dostępu tylko po potwierdzeniu w źródle |
 | Dane szyfrowane E2E | tylko `metadata_only`; treść nigdy nie trafia do indeksu |
 | `deep_link` | wyłącznie ścieżki względne wobec korzenia aplikacji; adres bezwzględny składany z rejestru aplikacji (brak otwartego przekierowania); wyniki z sieci nie są zapisywane |
 | Ekstrakcja tekstu | pliki ≤ 10 MB, tekst ≤ 200 000 znaków (`NEXUS_SEARCH_EXTRACT_MAX_MB`, wartość wspólna z Memory; w Nexus AI `research_page_max_mb = 8`), Tika w osobnym procesie z `MemoryMax` jednostki i limitem czasu 60 s; obrazy, audio i wideo — tylko metadane (OCR i transkrypcja to Premium) |
-| Limity Free | wartości wyłącznie z API uprawnień `nexus-billing`: `search.web_per_day` (`struktura-ekosystemu.md` 3.3, decyzja O-16); indeks własnych danych bez limitu liczby dokumentów — ochrona techniczna przez `body_text` ≤ 16 000 znaków; limit zapytań API na minutę jako konfiguracja usługi (`NEXUS_SEARCH_RATE_LIMIT_PER_MINUTE`) |
+| Limity Free | wartości wyłącznie z API uprawnień `nexus-billing`: `search.web_per_day` (`struktura-ekosystemu.md`, rozdział „Limity Free”, decyzja O-16); indeks własnych danych bez limitu liczby dokumentów — ochrona techniczna przez `body_text` ≤ 16 000 znaków; limit zapytań API na minutę jako konfiguracja usługi (`NEXUS_SEARCH_RATE_LIMIT_PER_MINUTE`) |
 | Wyszukiwanie w sieci | zapytanie do dostawcy wysyłane przez serwer bez identyfikatora użytkownika, adresu IP klienta i ciasteczek; adresy wyników bezpośrednie |
 | Dzienniki | bez tekstu zapytań i treści dokumentów; `request_id`, czas, liczba wyników, źródła |
 | Sesja i tokeny | BFF z ciasteczkiem `__Host-`; tokeny tylko po stronie serwera; podpowiedzi z innych aplikacji przez ich BFF (bez CORS) |
-| Konto usunięte | po przyjęciu usunięcia każde żądanie z tokenem tego `sub` → 401 `konto-nieaktywne`; spóźnione zdarzenia aplikacji nie odtwarzają dokumentów (D-17) |
+| Konto usunięte | po przyjęciu usunięcia każde żądanie z tokenem tego `sub` → 401 `konto-nieaktywne`; spóźnione zdarzenia aplikacji nie odtwarzają dokumentów (decyzja „blokada zapisu po żądaniu usunięcia”) |
 
 ## 9. Dane do runbooka
 
 | Pozycja | Wartość |
 |---|---|
 | Usługi | `danaco-nexus-search.service` (uvicorn: API i BFF na 9360, wewnętrzne na 9361), `danaco-nexus-search-indexer.service` (grupy `search.indexer` i `search.events`, ponowienia, przekaźnik `event_outbox`; `/health/*` i `/metrics` na 9362), `danaco-nexus-search-reconcile.timer` + `.service` (uzgadnianie nocne 03:30 UTC: listy `search-documents` i `search-acl-groups` wobec indeksu, usunięcie sierot), `danaco-nexus-search-migracje.service`; przyrostki: przedsionek ekosystemu `-test`, przedsionek składnika `-przedsionek` |
-| Konta | `nexus-search`, `nexus-search-test`, `nexus-search-przedsionek` (`architektura-platforma.md` część E 5.1) |
-| Porty | rozdz. 0.1; nasłuch wyłącznie `127.0.0.1`; Caddy kieruje ruch tylko na port `+0` |
+| Konta | `nexus-search`, `nexus-search-test`, `nexus-search-przedsionek` (`architektura-platforma.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Konwencje (wiążące dla 26 składników)”) |
+| Porty | rozdział „Porty składnika”; nasłuch wyłącznie `127.0.0.1`; Caddy kieruje ruch tylko na port `+0` |
 | Kontrola zdrowia | `curl -fsS 127.0.0.1:9360/health/live`; `curl -fsS '127.0.0.1:9360/health/ready?rodzaj=lekka'`; `curl -fsS 127.0.0.1:9362/health/ready`; `nexus-doctor --kontrola search` |
-| Magazyny | PostgreSQL `nexus_search` (przedsionki: klaster 5434); Valkey szyny: grupy `search.indexer`, `search.events`, strumienie martwych; Valkey składnika (`nexus_search`): klucze z rozdz. 4 |
-| Sekrety | klucz prywatny klientów `nexus-search-web` i `nexus-search-service` (`private_key_jwt`), klucz sesji BFF, klucz API dostawcy wyszukiwania w sieci (po decyzji O-07) — przez `LoadCredential` (`platforma.E16`) |
+| Magazyny | PostgreSQL `nexus_search` (przedsionki: klaster 5434); Valkey szyny: grupy `search.indexer`, `search.events`, strumienie martwych; Valkey składnika (`nexus_search`): klucze z rozdziału „Model danych” |
+| Sekrety | klucz prywatny klientów `nexus-search-web` i `nexus-search-service` (`private_key_jwt`), klucz sesji BFF, klucz API dostawcy wyszukiwania w sieci (po decyzji właściciela „Wyszukiwanie w sieci bez AI”) — przez `LoadCredential` (krok „Sekrety”) |
 | Zimny start | PostgreSQL → `danaco-nexus-search-migracje` → API (`ready` czeka na załadowanie słownika ispell w puli) → indeksator (wznawia od ostatniego `XACK`; oczekujące przejmuje `XAUTOCLAIM`; przekaźnik wysyła zaległe `event_outbox`); może startować przed źródłami |
-| Odbudowa indeksu | `nexus-search-cli reindex --all --rate 50/s` (pełna odbudowa z aplikacji źródłowych; indeks nie wymaga kopii zapasowej — rekomendacja D-11) |
-| Zależności zewnętrzne | dostawca wyszukiwania w sieci (D-06) |
+| Odbudowa indeksu | `nexus-search-cli reindex --all --rate 50/s` (pełna odbudowa z aplikacji źródłowych; indeks nie wymaga kopii zapasowej — rekomendacja z decyzji „indeks bez kopii zapasowej”) |
+| Zależności zewnętrzne | dostawca wyszukiwania w sieci (decyzja „wyszukiwanie w sieci przez adapter WebSearchProvider”) |
 | Objawy i reakcje | rosnąca zaległość (`nexus_events_lag_seconds{group="search.indexer"}`, `nexus_search_indexer_lag_seconds`) → sprawdzić dostępność API źródła; `index_failures` > 1 000 → alert, `nexus-search-cli failures retry`; wpisy w strumieniu martwych → `nexus-events requeue --group search.indexer` (albo `search.events`); `ready` 503 z `slownik-polish-ispell` `ok=false` → plik `pl_pl.dict` w `tsearch_data` instalacji PostgreSQL; `outbox` `ok=false` → przekaźnik indeksatora; brak potwierdzenia usunięcia > 48 h → błąd `doctor` koordynatora — sprawdzić `lifecycle.deletion` i `deletion_runs` |
 
 ## 10. Rozstrzygnięcia projektowe (`solutions/06-r06.md`)
@@ -504,7 +504,7 @@ Wniosek: dziś nie istnieje żadne wyszukiwanie przekrojowe; każde wyszukiwanie
 
 ### 10.2 Decyzje
 
-Pełne uzasadnienia i warianty odrzucone: `solutions/06-r06.md` rozdz. 3. Porównanie silników (D-02), które rozstrzygnęło wybór:
+Pełne uzasadnienia i warianty odrzucone: `solutions/06-r06.md`, rozdział „Decyzje projektowe”. Porównanie silników (decyzja „silnik PostgreSQL 18 FTS”), które rozstrzygnęło wybór:
 
 | Kryterium | **PostgreSQL 18 FTS** (`polish_ispell` + `unaccent` + `pg_trgm`) | Meilisearch 1.54 CE | Typesense 30.2 | OpenSearch | Tantivy | SQLite FTS5 |
 |---|---|---|---|---|---|---|
@@ -519,27 +519,27 @@ Pełne uzasadnienia i warianty odrzucone: `solutions/06-r06.md` rozdz. 3. Porów
 
 | Nr | Decyzja (skrót) |
 |---|---|
-| D-01 | jeden indeks centralny w `nexus-search`, zasilany zdarzeniami i trasą `search-documents` |
-| D-02 | silnik PostgreSQL 18 FTS; punkt rewizji: p95 `/suggest` > 120 ms albo słaba trafność literówek → podpowiedzi (tylko tytuły i kontakty) na Meilisearch z tokenami najemcy, pełne wyszukiwanie zostaje w PostgreSQL |
-| D-03 | zdarzenie niesie tylko identyfikator; indeksator pobiera bieżący dokument; uzgadnianie nocne |
-| D-04 | historia i zakładki Nexus One wyłącznie lokalnie (`<nexus-search-box>`); serwerowy indeks historii tylko po decyzji O-04 (krok `one.29`) |
-| D-05 | wyłączenia: Password całkowicie; Wallet (przepustki do decyzji O-05, dane finansowe zawsze); historia i zakładki One; treści E2E tylko `metadata_only`; współrzędne GPS zdjęć nigdy (najwyżej `place_name`); dane usług Premium poza indeksem Free; zawartość obrazów, audio i wideo poza Free |
-| D-06 | wyszukiwanie w sieci przez adapter `WebSearchProvider`; rekomendacja: płatne API niezależnego indeksu z limitem dziennym na konto i budżetem miesięcznym z wyłącznikiem, przekierowanie jako rezerwa; SearXNG wyłącznie dev i przedsionki; dla agenta osobny licznik `search.web_agent_per_day` — **decyzja właściciela O-07** |
-| D-07 | udostępnienia przez `acl` dokumentu właściciela i grupy udostępnień; odebranie natychmiast, nadanie po potwierdzeniu |
-| D-08 | bez zapisu zapytań po stronie serwera i bez podpowiedzi z sieci; wyjątek: `query_id` 600 s w Premium |
-| D-09 | `body_text` ≤ 16 000 znaków w indeksie |
-| D-10 | jedna ekstrakcja tekstu w ekosystemie — `nexus-search`; Memory woła `/internal/extract` (`architektura-memory.md` D-08) |
-| D-11 | indeks bez kopii zapasowej (dane pochodne); rekomendacja — decyzja o automatyzacji kopii należy do właściciela |
-| D-12 | pobieranie stron (`web_fetch_page`) w rdzeniu `nexus-agent`, nie w Search (`architektura-agent-nexus.md` D31) |
-| D-13 | `deep_link` względny wobec korzenia aplikacji; adres z rejestru aplikacji Nexus Home |
-| D-14 | zakresy: `nexus.search.write` (BFF strony Search), `nexus.search.read` (Nexus One bez `act`, Agent Nexus z `act`), `nexus.search.internal` (podpowiedzi powłoki, ekstrakcja), `nexus.<id>.internal` (indeksator wobec aplikacji); jeden klient `nexus-search-service` |
-| D-15 | zdarzenia własne `search.*` tylko z odbiorcami w rejestrze (rozdz. 3.5) |
-| D-16 | grupa `search.indexer` czyta wyłącznie strumienie aplikacji źródłowych; `search.events` — `identity`, `billing`, `home`, `memory` |
-| D-17 | blokada zapisu po żądaniu usunięcia: `upsert` odrzuca dokument, gdy `sub` jest w `deletion_runs` albo w `search:deleted:<sub>` |
+| 1 | jeden indeks centralny w `nexus-search`, zasilany zdarzeniami i trasą `search-documents` |
+| 2 | silnik PostgreSQL 18 FTS; punkt rewizji: p95 `/suggest` > 120 ms albo słaba trafność literówek → podpowiedzi (tylko tytuły i kontakty) na Meilisearch z tokenami najemcy, pełne wyszukiwanie zostaje w PostgreSQL |
+| 3 | zdarzenie niesie tylko identyfikator; indeksator pobiera bieżący dokument; uzgadnianie nocne |
+| 4 | historia i zakładki Nexus One wyłącznie lokalnie (`<nexus-search-box>`); serwerowy indeks historii tylko po decyzji „historia Nexus One w indeksie” (krok „Indeks historii dla Nexus Search za zgodą”) |
+| 5 | wyłączenia: Password całkowicie; Wallet (przepustki do decyzji „indeksować przepustki”, dane finansowe zawsze); historia i zakładki One; treści E2E tylko `metadata_only`; współrzędne GPS zdjęć nigdy (najwyżej `place_name`); dane usług Premium poza indeksem Free; zawartość obrazów, audio i wideo poza Free |
+| 6 | wyszukiwanie w sieci przez adapter `WebSearchProvider`; rekomendacja: płatne API niezależnego indeksu z limitem dziennym na konto i budżetem miesięcznym z wyłącznikiem, przekierowanie jako rezerwa; SearXNG wyłącznie dev i przedsionki; dla agenta osobny licznik `search.web_agent_per_day` — **decyzja właściciela „Wyszukiwanie w sieci bez AI”** |
+| 7 | udostępnienia przez `acl` dokumentu właściciela i grupy udostępnień; odebranie natychmiast, nadanie po potwierdzeniu |
+| 8 | bez zapisu zapytań po stronie serwera i bez podpowiedzi z sieci; wyjątek: `query_id` 600 s w Premium |
+| 9 | `body_text` ≤ 16 000 znaków w indeksie |
+| 10 | jedna ekstrakcja tekstu w ekosystemie — `nexus-search`; Memory woła `/internal/extract` (`architektura-memory.md` D-08) |
+| 11 | indeks bez kopii zapasowej (dane pochodne); rekomendacja — decyzja o automatyzacji kopii należy do właściciela |
+| 12 | pobieranie stron (`web_fetch_page`) w rdzeniu `nexus-agent`, nie w Search (`architektura-agent-nexus.md`, decyzja „Przypisania sporne”) |
+| 13 | `deep_link` względny wobec korzenia aplikacji; adres z rejestru aplikacji Nexus Home |
+| 14 | zakresy: `nexus.search.write` (BFF strony Search), `nexus.search.read` (Nexus One bez `act`, Agent Nexus z `act`), `nexus.search.internal` (podpowiedzi powłoki, ekstrakcja), `nexus.<id>.internal` (indeksator wobec aplikacji); jeden klient `nexus-search-service` |
+| 15 | zdarzenia własne `search.*` tylko z odbiorcami w rejestrze (rozdział „Zdarzenia”) |
+| 16 | grupa `search.indexer` czyta wyłącznie strumienie aplikacji źródłowych; `search.events` — `identity`, `billing`, `home`, `memory` |
+| 17 | blokada zapisu po żądaniu usunięcia: `upsert` odrzuca dokument, gdy `sub` jest w `deletion_runs` albo w `search:deleted:<sub>` |
 
 ### 10.3 Weryfikacja słownika polskiego (wykonana 2026-10-03)
 
-Próbny klaster PostgreSQL 18.6 (`initdb --locale-provider=icu --icu-locale=pl-PL` w `$TMPDIR`, usunięty po próbie), konfiguracja z rozdz. 4:
+Próbny klaster PostgreSQL 18.6 (`initdb --locale-provider=icu --icu-locale=pl-PL` w `$TMPDIR`, usunięty po próbie), konfiguracja z rozdziału „Model danych”:
 
 | Sprawdzenie | Wynik |
 |---|---|
@@ -553,14 +553,14 @@ Próbny klaster PostgreSQL 18.6 (`initdb --locale-provider=icu --icu-locale=pl-P
 
 | Aplikacja (repozytorium) | `source` | `kind` | `title` / treść indeksowana | `facets` | `acl` | Zdarzenia zmian | Trasa dokumentu (krok aplikacji) |
 |---|---|---|---|---|---|---|---|
-| Nexus Mail (`nexus-mail`) | `mail` | `message` | temat; tekst treści (część `text/plain` albo HTML po oczyszczeniu) ≤ 16 000 znaków; `people` | `mailbox_ids`, `has_attachment`, `thread_id` | pusty (Free: jedna skrzynka) | `mail.message.received`, `.updated`, `.deleted`, `mail.mailbox.deleted` | `GET /api/mail/v1/internal/search-documents/{accountId:emailId}?user_id=` — `mail.05`; E2E → `metadata_only` |
-| Nexus Cloud (`nexus-cloud`) | `cloud` | `file`, `folder` | nazwa, ścieżka; tekst z ekstrakcji (`content_url`) | `mime`, `path`, `size` | `users` = odbiorcy udziałów typu `user` bez wygasłych | `cloud.file.created`, `.updated`, `.moved`, `.deleted` (także `node_type = folder`), `.restored`, `.purged`, `cloud.folder.created`, `cloud.share.created`, `cloud.share.deleted` — `cloud.13` | `GET /api/cloud/v1/internal/search-documents/{fileid}?user_id=`, lista z `path_prefix`, `content_url` — `cloud.14` |
-| Nexus Photos (`nexus-photos`) | `photos` | `photo`, `album` | nazwa pliku, nazwa albumu, opis użytkownika, nazwa miejsca (bez GPS) | `taken_at`, `album_ids`, `mime`, `place_name` | pusty w Free 1.0 | `photos.photo.created`, `.updated`, `.deleted`, `photos.album.created`, `.updated`, `.deleted` | `GET /api/photos/v1/internal/search-documents/{photo_id}?user_id=` — `photos.10` |
-| Nexus Contacts (`nexus-contacts`) | `contacts` | `contact`, `contact_group` | imię i nazwisko, organizacja, adresy e-mail, telefony, notatka | `group_ids`, `book_id` | pusty | `contacts.contact.created`, `.updated`, `.deleted`, `.merged`, `contacts.group.created`, `.updated`, `.deleted` | `GET /api/contacts/v1/internal/search-documents/{contact:<id>\|group:<id>}?user_id=` — `contacts.08` |
-| Nexus Calendar (`nexus-calendar`) | `calendar` | `event`, `task`, `note` | tytuł, opis, miejsce, uczestnicy; zadania; notatki (Nexus Notes, w tym notatki panelu Nexus One zapisywane przez API `nexus-calendar`) | `calendar_id`, `start_at`, `end_at`, `due_at`, `completed`, `list_id`, `folder` | `groups` = `calendar:calendar:<id>` | `calendar.event.*`, `calendar.task.created`, `.updated`, `.completed`, `.deleted`, `calendar.note.created`, `.updated`, `.deleted`, `calendar.calendar.shared`, `.unshared` — `calendar.09` | `…/search-documents/{event:<id>\|task:<id>\|note:<uuid>}` — `calendar.10`; wydarzenia powtarzalne jako jeden dokument |
-| Nexus Chat (`nexus-chat`) | `chat` | `message`, `conversation` | treść wiadomości; nazwa rozmowy; `people` autor | `conversation_id` | `groups` = `chat:conversation:<id>` | `chat.message.created`, `.edited`, `.deleted`, `chat.conversation.created`, `chat.member.added`, `chat.member.removed` | `GET /api/chat/v1/internal/search-documents/{message_id}?user_id=` (`user_id` = autor) — `chat.11` |
+| Nexus Mail (`nexus-mail`) | `mail` | `message` | temat; tekst treści (część `text/plain` albo HTML po oczyszczeniu) ≤ 16 000 znaków; `people` | `mailbox_ids`, `has_attachment`, `thread_id` | pusty (Free: jedna skrzynka) | `mail.message.received`, `.updated`, `.deleted`, `mail.mailbox.deleted` | `GET /api/mail/v1/internal/search-documents/{accountId:emailId}?user_id=` — krok „Zdarzenia i trasy dla innych składników”; E2E → `metadata_only` |
+| Nexus Cloud (`nexus-cloud`) | `cloud` | `file`, `folder` | nazwa, ścieżka; tekst z ekstrakcji (`content_url`) | `mime`, `path`, `size` | `users` = odbiorcy udziałów typu `user` bez wygasłych | `cloud.file.created`, `.updated`, `.moved`, `.deleted` (także `node_type = folder`), `.restored`, `.purged`, `cloud.folder.created`, `cloud.share.created`, `cloud.share.deleted` — krok „Most Nextclouda i zdarzenia cloud.*” | `GET /api/cloud/v1/internal/search-documents/{fileid}?user_id=`, lista z `path_prefix`, `content_url` — krok „Dokumenty dla indeksu Search” |
+| Nexus Photos (`nexus-photos`) | `photos` | `photo`, `album` | nazwa pliku, nazwa albumu, opis użytkownika, nazwa miejsca (bez GPS) | `taken_at`, `album_ids`, `mime`, `place_name` | pusty w Free 1.0 | `photos.photo.created`, `.updated`, `.deleted`, `photos.album.created`, `.updated`, `.deleted` | `GET /api/photos/v1/internal/search-documents/{photo_id}?user_id=` — krok „Zdarzenia photos.* i dokumenty Search” |
+| Nexus Contacts (`nexus-contacts`) | `contacts` | `contact`, `contact_group` | imię i nazwisko, organizacja, adresy e-mail, telefony, notatka | `group_ids`, `book_id` | pusty | `contacts.contact.created`, `.updated`, `.deleted`, `.merged`, `contacts.group.created`, `.updated`, `.deleted` | `GET /api/contacts/v1/internal/search-documents/{contact:<id>\|group:<id>}?user_id=` — krok „Zdarzenia contacts.* i dokumenty wyszukiwania” |
+| Nexus Calendar (`nexus-calendar`) | `calendar` | `event`, `task`, `note` | tytuł, opis, miejsce, uczestnicy; zadania; notatki (Nexus Notes, w tym notatki panelu Nexus One zapisywane przez API `nexus-calendar`) | `calendar_id`, `start_at`, `end_at`, `due_at`, `completed`, `list_id`, `folder` | `groups` = `calendar:calendar:<id>` | `calendar.event.*`, `calendar.task.created`, `.updated`, `.completed`, `.deleted`, `calendar.note.created`, `.updated`, `.deleted`, `calendar.calendar.shared`, `.unshared` — krok „Proces worker” | `…/search-documents/{event:<id>\|task:<id>\|note:<uuid>}` — krok „Dokumenty wyszukiwania”; wydarzenia powtarzalne jako jeden dokument |
+| Nexus Chat (`nexus-chat`) | `chat` | `message`, `conversation` | treść wiadomości; nazwa rozmowy; `people` autor | `conversation_id` | `groups` = `chat:conversation:<id>` | `chat.message.created`, `.edited`, `.deleted`, `chat.conversation.created`, `chat.member.added`, `chat.member.removed` | `GET /api/chat/v1/internal/search-documents/{message_id}?user_id=` (`user_id` = autor) — krok „Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień” |
 | Nexus Home (`nexus-home`) | — | `setting` | katalog ustawień i pomocy | — | — | budowa główna | plik w artefakcie, bez `user_id` |
-| Nexus One, Nexus Wallet, Nexus Password | — | — | poza indeksem (D-04, D-05) | — | — | — | — |
+| Nexus One, Nexus Wallet, Nexus Password | — | — | poza indeksem (decyzje „historia i zakładki Nexus One wyłącznie lokalnie” i „wyłączenia z indeksu”) | — | — | — | — |
 
 Kolejność włączania źródeł: `mail` → `cloud` → `contacts` → `calendar` → `photos` → `chat`; brak jednego źródła nie blokuje wydania z pozostałymi.
 
@@ -568,13 +568,13 @@ Kolejność włączania źródeł: `mail` → `cloud` → `contacts` → `calend
 
 | Zdarzenie | Działanie | Termin |
 |---|---|---|
-| Zapytanie | `SET LOCAL search.user_id`, `search.org_ids` z tokenu (bez organizacji odebranych w ostatnich 15 min); warunek w zapytaniu + RLS; 404 dla cudzych `document_id` | test `search.11` |
+| Zapytanie | `SET LOCAL search.user_id`, `search.org_ids` z tokenu (bez organizacji odebranych w ostatnich 15 min); warunek w zapytaniu + RLS; 404 dla cudzych `document_id` | test z kroku „Zestaw testów izolacji” |
 | Usunięcie elementu w aplikacji | zdarzenie usunięcia → `DELETE`; zgubione zdarzenie → 404 przy uzgadnianiu → `DELETE` | p95 ≤ 10 s, najgorzej ≤ 24 h |
 | Usunięcie folderu Cloud | `cloud.file.deleted` z `node_type = folder` → `DELETE` folderu i dokumentów o prefiksie jego `facets.path` | ≤ 10 s |
 | Odebranie udostępnienia | `cloud.share.deleted` (także przy wygaśnięciu udziału) → ponowne pobranie dokumentu; `chat.member.removed`, `calendar.calendar.unshared` → usunięcie członkostwa bez weryfikacji | ≤ 10 s |
 | Odejście z organizacji | `identity.organization.membership_changed` → organizacja odfiltrowana także z tokenów sprzed zmiany | ≤ 10 s |
 | Wyłączenie źródła | `PATCH /settings` → `DELETE` dokumentów źródła; `search.source.disabled` (tylko konta Premium) | ≤ 60 s |
-| Usunięcie konta | `identity.account.deleted` (grupa `search.events`) → wpis `deletion_runs` i `search:deleted:<sub>` (blokada zapisu, D-17) → jedna transakcja z `SET LOCAL` usuwanego `sub`: `documents`, `acl_group_members`, `source_state`, `index_failures`, `reindex_runs`, `user_settings`; Valkey: `search:query:<sub>:*`, `search:quota:<sub>:*`, `search:plan:<sub>` → `POST /api/identity/v1/internal/deletions/{sub}/receipts/search` z `{"deletion_id", "result": "deleted"}` (także dla konta nieznanego) → `XACK`; ponowienie → bez drugiego skutku; magazyn niedostępny → brak `XACK`, zdarzenie wraca do grupy; potem 401 `konto-nieaktywne` dla tokenów tego `sub`; identyfikator usuniętego użytkownika w `acl` cudzych dokumentów znika po usunięciu konta w aplikacjach źródłowych i najpóźniej po uzgadnianiu nocnym | potwierdzenie ≤ 15 min (konto 200 000 dokumentów ≤ 60 min) |
+| Usunięcie konta | `identity.account.deleted` (grupa `search.events`) → wpis `deletion_runs` i `search:deleted:<sub>` (blokada zapisu, decyzja „blokada zapisu po żądaniu usunięcia”) → jedna transakcja z `SET LOCAL` usuwanego `sub`: `documents`, `acl_group_members`, `source_state`, `index_failures`, `reindex_runs`, `user_settings`; Valkey: `search:query:<sub>:*`, `search:quota:<sub>:*`, `search:plan:<sub>` → `POST /api/identity/v1/internal/deletions/{sub}/receipts/search` z `{"deletion_id", "result": "deleted"}` (także dla konta nieznanego) → `XACK`; ponowienie → bez drugiego skutku; magazyn niedostępny → brak `XACK`, zdarzenie wraca do grupy; potem 401 `konto-nieaktywne` dla tokenów tego `sub`; identyfikator usuniętego użytkownika w `acl` cudzych dokumentów znika po usunięciu konta w aplikacjach źródłowych i najpóźniej po uzgadnianiu nocnym | potwierdzenie ≤ 15 min (konto 200 000 dokumentów ≤ 60 min) |
 | Eksport konta | `identity.account.export_requested` (grupa `search.events`) → ZIP z `README.txt` i `settings.json` (`disabled_sources`, `web_safe_search`; indeks pochodny nie jest eksportowany) → `PUT /api/identity/v1/internal/exports/{export_id}/parts/search` z `Repr-Digest: sha-256=:<base64>:`; 201 przy przyjęciu, 200 przy powtórzeniu z tym samym skrótem | ≤ 30 min |
 | Utrata Premium | indeks bez zmian (należy do Free); trasy i pola Premium → 402; publikacja `search.document.*` zatrzymana po `billing.entitlements.changed` | natychmiast |
 
@@ -584,80 +584,80 @@ Kolejność włączania źródeł: `mail` → `cloud` → `contacts` → `calend
 
 | Aplikacja / składnik | Co musi dostarczyć | Nakład po stronie aplikacji (w jej planie) |
 |---|---|---|
-| `mail` | trasa `search-documents` (dokument, lista z kursorem stanu JMAP), zdarzenia `mail.message.*`, `mail.mailbox.deleted`, `sensitivity` dla E2E, test kontraktowy w kontroli jakości | 3 (`mail.05`) |
-| `cloud` | zdarzenia `cloud.file.*` (z `node_type`), `cloud.folder.created`, `cloud.share.created` / `.deleted` z `file_id` i `recipient_user_id` (także przy wygaśnięciu udziału) — `cloud.13`; trasa z `content_url` i `path_prefix`, `acl.users` z udziałów — `cloud.14` | 3 (`cloud.13`, `cloud.14`) |
-| `photos` | trasa `search-documents`, zdarzenia `photos.photo.*`, `photos.album.*`; nazwa miejsca bez współrzędnych | 1,5 (`photos.10`) |
-| `calendar` | trasa dla `event`, `task`, `note`; `search-acl-groups`; zdarzenia `calendar.calendar.shared` / `.unshared` | 2,5 (`calendar.09`, `calendar.10`) |
-| `contacts` | trasa i zdarzenia | 1,5 (`contacts.08`) |
-| `chat` | trasa, `search-acl-groups` z aktywnymi członkami rozmowy, zdarzenia `chat.*` | 2 (`chat.11`) |
-| `one` | brak trasy i zdarzeń (D-04); pozycja „Nexus Search” na liście wyszukiwarek (łatka 0009, adres `{app_base_url[search]}/?q={searchTerms}`), `<nexus-search-box>` z wynikami lokalnymi i podpowiedziami `/suggest` | 2 (`one.19`) |
-| `wallet`, `password` | brak (D-05); `wallet` po decyzji O-05 — `wallet.13` | 0 (≈ 1,5 po O-05) |
-| `home`, `design` | pole wyszukiwania w powłoce `@nexus/design-shell` z podpowiedziami przez BFF gospodarza (`shell/suggest`, `solutions/08-r08.md` R5), skróty `/` i Ctrl K, wstępny filtr `app:<bieżąca aplikacja>`, rola `combobox`; slot `search.box.ask_agent`; katalog ustawień i pomocy z budowy głównej; rejestr aplikacji z polem `url` | w planach `home` i `design` |
+| `mail` | trasa `search-documents` (dokument, lista z kursorem stanu JMAP), zdarzenia `mail.message.*`, `mail.mailbox.deleted`, `sensitivity` dla E2E, test kontraktowy w kontroli jakości | 3 (krok „Zdarzenia i trasy dla innych składników”) |
+| `cloud` | zdarzenia `cloud.file.*` (z `node_type`), `cloud.folder.created`, `cloud.share.created` / `.deleted` z `file_id` i `recipient_user_id` (także przy wygaśnięciu udziału) — krok „Most Nextclouda i zdarzenia cloud.*”; trasa z `content_url` i `path_prefix`, `acl.users` z udziałów — krok „Dokumenty dla indeksu Search” | 3 (krok „Most Nextclouda i zdarzenia cloud.*”, krok „Dokumenty dla indeksu Search”) |
+| `photos` | trasa `search-documents`, zdarzenia `photos.photo.*`, `photos.album.*`; nazwa miejsca bez współrzędnych | 1,5 (krok „Zdarzenia photos.* i dokumenty Search”) |
+| `calendar` | trasa dla `event`, `task`, `note`; `search-acl-groups`; zdarzenia `calendar.calendar.shared` / `.unshared` | 2,5 (krok „Proces worker”, krok „Dokumenty wyszukiwania”) |
+| `contacts` | trasa i zdarzenia | 1,5 (krok „Zdarzenia contacts.* i dokumenty wyszukiwania”) |
+| `chat` | trasa, `search-acl-groups` z aktywnymi członkami rozmowy, zdarzenia `chat.*` | 2 (krok „Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień”) |
+| `one` | brak trasy i zdarzeń (decyzja „historia i zakładki Nexus One wyłącznie lokalnie”); pozycja „Nexus Search” na liście wyszukiwarek (łatka 0009, adres `{app_base_url[search]}/?q={searchTerms}`), `<nexus-search-box>` z wynikami lokalnymi i podpowiedziami `/suggest` | 2 (krok „Nexus Search w przeglądarce”) |
+| `wallet`, `password` | brak (decyzja „wyłączenia z indeksu”); `wallet` po decyzji „indeksować przepustki” — krok „Dokumenty dla Nexus Search” | 0 (≈ 1,5 po decyzji „indeksować przepustki”) |
+| `home`, `design` | pole wyszukiwania w powłoce `@nexus/design-shell` z podpowiedziami przez BFF gospodarza (`shell/suggest`, `solutions/08-r08.md`, rozstrzygnięcie „Podpowiedzi wyszukiwania przez BFF gospodarza”), skróty `/` i Ctrl K, wstępny filtr `app:<bieżąca aplikacja>`, rola `combobox`; slot `search.box.ask_agent`; katalog ustawień i pomocy z budowy głównej; rejestr aplikacji z polem `url` | w planach `home` i `design` |
 | `platnosci` | `search.web_per_day`, proponowany `search.web_agent_per_day`; `billing.entitlements.changed` | w planie `platnosci` |
-| `tozsamosc` | klienci `nexus-search-web`, `nexus-search-service`; zakres `nexus.search.internal` dla klientów aplikacji z powłoką i `nexus-memory-service`; `deletion_consumers` z `search` | `tozsamosc.05`, `tozsamosc.16` |
-| `memory` | przyjęcie `nexus-search-service` na `access-log` i `grants/check`; konsumpcja `search.document.*` i `search.source.disabled` (grupa `memory.indexer`); pobieranie tekstu `/documents/{id}/text` | `memory.07`, `memory.08` |
+| `tozsamosc` | klienci `nexus-search-web`, `nexus-search-service`; zakres `nexus.search.internal` dla klientów aplikacji z powłoką i `nexus-memory-service`; `deletion_consumers` z `search` | krok „Rejestr klientów i serwerów zasobów w bazie”, krok „Procedura usunięcia konta” |
+| `memory` | przyjęcie `nexus-search-service` na `access-log` i `grants/check`; konsumpcja `search.document.*` i `search.source.disabled` (grupa `memory.indexer`); pobieranie tekstu `/documents/{id}/text` | krok „Zgody i punkt decyzji”, krok „Indeksowanie danych aplikacji Free po zgodzie mode=indexed” |
 | `agent-nexus` | konektor `search` (`web_search`, wyszukiwanie danych, `/queries/{id}`) tokenem z wymiany `nexus.search.read` | w planie `agent-nexus` |
 
 #### 10.6.2 Pozycje do kryteriów kroków aplikacji
 
-Wspólny test: `nexus-search-contract test --base-url <aplikacja na przedsionku>` z pakietu `search.08` zielony w kontroli jakości aplikacji.
+Wspólny test: `nexus-search-contract test --base-url <aplikacja na przedsionku>` z pakietu z kroku „Pakiet kontraktu dla aplikacji” zielony w kontroli jakości aplikacji.
 
 | Krok aplikacji | Pozycja | Test |
 |---|---|---|
-| `mail.05` | `?user_id=` obowiązkowy, element innego konta → 404; zakres `nexus.mail.internal`; `acl` pusty; `sensitivity=metadata_only` dla OpenPGP/S/MIME; `deep_link` względny; zdarzenie `mail.message.updated` | test kontraktowy; wiadomość zaszyfrowana → `body_text` pusty |
-| `one.19` | pozycja „Nexus Search” z adresem z rejestru aplikacji; `<nexus-search-box>` z `@nexus/search-ui` (Lit); żadne żądanie do API Search nie zawiera adresów ani tytułów z historii | `newtab.mjs` |
-| `cloud.13` | usunięcie folderu → jedno `cloud.file.deleted` z `node_type = folder`; `cloud.share.deleted` z `file_id`, `share_type`, `recipient_user_id`, także przy wygaśnięciu udziału | wygaśnięcie udziału → `cloud.share.deleted` ≤ 60 s |
-| `cloud.14` | `?user_id=`; `content_url` podpisany HMAC-SHA256, ważny 300 s, jednorazowy; lista `?path_prefix=` zwraca wyłącznie gałąź folderu; `acl.users` bez udziałów wygasłych | drugie użycie → 403, zmiana pliku → 409, plik w koszu → 404 |
-| `photos.10` | `?user_id=`; dokument bez GPS (`place_name`); `photos.album.*` bez `title` | test kontraktowy |
-| `calendar.09`, `calendar.10` | `calendar.calendar.unshared`; `search.indexer` w konsumentach `calendar.calendar.shared`; `acl.groups` = `calendar:calendar:<id>`; `search-acl-groups` | `DELETE /calendars/{id}/shares/{principal}` → `calendar.calendar.unshared` ≤ 60 s; test kontraktowy |
-| `contacts.08` | `?user_id=`; `acl` pusty | test kontraktowy |
-| `chat.11` | `?user_id=` = autor wiadomości; `acl.groups` = `chat:conversation:<id>`; `search-acl-groups` = aktywni członkowie | test kontraktowy |
+| krok „Zdarzenia i trasy dla innych składników” | `?user_id=` obowiązkowy, element innego konta → 404; zakres `nexus.mail.internal`; `acl` pusty; `sensitivity=metadata_only` dla OpenPGP/S/MIME; `deep_link` względny; zdarzenie `mail.message.updated` | test kontraktowy; wiadomość zaszyfrowana → `body_text` pusty |
+| krok „Nexus Search w przeglądarce” | pozycja „Nexus Search” z adresem z rejestru aplikacji; `<nexus-search-box>` z `@nexus/search-ui` (Lit); żadne żądanie do API Search nie zawiera adresów ani tytułów z historii | `newtab.mjs` |
+| krok „Most Nextclouda i zdarzenia cloud.*” | usunięcie folderu → jedno `cloud.file.deleted` z `node_type = folder`; `cloud.share.deleted` z `file_id`, `share_type`, `recipient_user_id`, także przy wygaśnięciu udziału | wygaśnięcie udziału → `cloud.share.deleted` ≤ 60 s |
+| krok „Dokumenty dla indeksu Search” | `?user_id=`; `content_url` podpisany HMAC-SHA256, ważny 300 s, jednorazowy; lista `?path_prefix=` zwraca wyłącznie gałąź folderu; `acl.users` bez udziałów wygasłych | drugie użycie → 403, zmiana pliku → 409, plik w koszu → 404 |
+| krok „Zdarzenia photos.* i dokumenty Search” | `?user_id=`; dokument bez GPS (`place_name`); `photos.album.*` bez `title` | test kontraktowy |
+| krok „Proces worker”, krok „Dokumenty wyszukiwania” | `calendar.calendar.unshared`; `search.indexer` w konsumentach `calendar.calendar.shared`; `acl.groups` = `calendar:calendar:<id>`; `search-acl-groups` | `DELETE /calendars/{id}/shares/{principal}` → `calendar.calendar.unshared` ≤ 60 s; test kontraktowy |
+| krok „Zdarzenia contacts.* i dokumenty wyszukiwania” | `?user_id=`; `acl` pusty | test kontraktowy |
+| krok „Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień” | `?user_id=` = autor wiadomości; `acl.groups` = `chat:conversation:<id>`; `search-acl-groups` = aktywni członkowie | test kontraktowy |
 
 ## 11. Rejestr decyzji i sprawy do decyzji właściciela
 
 | Id | Decyzja | Stan |
 |---|---|---|
-| D-01–D-03, D-07–D-10, D-13–D-17 | rozdz. 10.2 | przyjęte |
-| D-04 | historia i zakładki Nexus One wyłącznie lokalnie | przyjęta do decyzji właściciela O-04 (rekomendacja: lokalnie) |
-| D-05 | wyłączenia z indeksu | przyjęta; przepustki Wallet — decyzja właściciela O-05 (rekomendacja: poza indeksem) |
-| D-06 | dostawca wyszukiwania w sieci, limity i budżet | **decyzja właściciela O-07** (rekomendacja: płatne API niezależnego indeksu + przekierowanie jako rezerwa) |
-| D-11 | indeks poza kopiami zapasowymi | rekomendacja; decyzja właściciela |
-| D-12 | pobieranie stron w `nexus-agent` | przyjęta (`architektura-agent-nexus.md` D31) |
-| — | koperta zdarzeń, protokół usuwania i eksportu, kontrola zdrowia, outbox, deklaracja punktów | według `architektura-nexus.md` zał. A (rozstrzygnięcia 1–16) |
+| 1–3, 7–10, 13–17 | rozdział „Decyzje” | przyjęte |
+| 4 | historia i zakładki Nexus One wyłącznie lokalnie | przyjęta do decyzji właściciela „historia Nexus One w indeksie” (rekomendacja: lokalnie) |
+| 5 | wyłączenia z indeksu | przyjęta; przepustki Wallet — decyzja właściciela „indeksować przepustki” (rekomendacja: poza indeksem) |
+| 6 | dostawca wyszukiwania w sieci, limity i budżet | **decyzja właściciela „Wyszukiwanie w sieci bez AI”** (rekomendacja: płatne API niezależnego indeksu + przekierowanie jako rezerwa) |
+| 11 | indeks poza kopiami zapasowymi | rekomendacja; decyzja właściciela |
+| 12 | pobieranie stron w `nexus-agent` | przyjęta (`architektura-agent-nexus.md`, decyzja „Przypisania sporne”) |
+| — | koperta zdarzeń, protokół usuwania i eksportu, kontrola zdrowia, outbox, deklaracja punktów | według `architektura-nexus.md`, załącznik „Kontrakty wspólne — treść pełna” (rozstrzygnięcia od „Koperta zdarzeń” do „Punkty Premium w aplikacjach Free”) |
 
 ## Załącznik 1. Kontrakt wspólny — wiersze dotyczące Nexus Search (`solutions/04-r04.md` i kontrakt aplikacji Free)
 
-**Magazyn prawdy (`solutions/04-r04.md` rozdz. 3.1)**
+**Magazyn prawdy (`solutions/04-r04.md`, rozdział „Mapa”)**
 
 | Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy | Fakty z kodu |
 |---|---|---|---|---|---|
-| Nexus Search (`nexus-search`) | indeks przekrojowy | **brak magazynu prawdy** — indeks pochodny w PostgreSQL `nexus_search` | REST przez BFF; Nexus One i agent tokenem | dokumenty indeksu, `acl_group_members`, `index_failures`, `deletion_runs`, `processed_events`, `event_outbox` | rozdz. 4 |
+| Nexus Search (`nexus-search`) | indeks przekrojowy | **brak magazynu prawdy** — indeks pochodny w PostgreSQL `nexus_search` | REST przez BFF; Nexus One i agent tokenem | dokumenty indeksu, `acl_group_members`, `index_failures`, `deletion_runs`, `processed_events`, `event_outbox` | rozdział „Model danych” |
 
-**Rejestr typów zdarzeń (`solutions/04-r04.md` rozdz. 5.10)** — typy nadawcy `nexus-search`, ładunki i konsumenci: tabela w rozdz. 3.5 (jedno źródło).
+**Rejestr typów zdarzeń (`solutions/04-r04.md`, rozdział „Rejestr typów — stan na 2026-10-04 (nazwy nadawców)”)** — typy nadawcy `nexus-search`, ładunki i konsumenci: tabela w rozdziale „Zdarzenia” (jedno źródło).
 
-**Zachowanie przy przekroczeniu przestrzeni (`solutions/04-r04.md` rozdz. 6.4)**
+**Zachowanie przy przekroczeniu przestrzeni (`solutions/04-r04.md`, rozdział „Zachowanie aplikacji przy przekroczeniu”)**
 
 | Aplikacja | `warning` | `exceeded` | Kod i komunikat | Skąd aplikacja zna stan |
 |---|---|---|---|---|
 | Nexus Search | — | bez zmian; wyniki dostępne | — | — |
 
-**Usuwanie konta — zakres danych (`solutions/04-r04.md` rozdz. 7.2)**
+**Usuwanie konta — zakres danych (`solutions/04-r04.md`, rozdział „Co usuwa każdy odbiorca”)**
 
 | Dzisiejszy krok w `usun_dane_konta` | Odbiorca (`deletion_consumers`) | Co usuwa w Nexus 2.0 |
 |---|---|---|
-| — (nowa aplikacja) | `search` | rozdz. 10.5 |
+| — (nowa aplikacja) | `search` | rozdział „Izolacja per użytkownik i usuwanie danych” |
 
-**Wpływ `solutions/04-r04.md` na aplikację (rozdz. 10)**
+**Wpływ `solutions/04-r04.md` na aplikację (rozdział „Wpływ na aplikacje i usługi”)**
 
 | Aplikacja | Magazyn prawdy | Publikuje | Konsumuje | Licznik przestrzeni | Offline | Usuwanie / eksport | Kroki w planie aplikacji |
 |---|---|---|---|---|---|---|---|
-| Search | indeks pochodny | `search.*` (`nexus-search/api`, `nexus-search/indexer`) | `search.indexer`: zdarzenia sześciu źródeł; `search.events`: `identity.*`, `billing.entitlements.changed`, `home.preferences.changed`, `memory.grant.*` | nieliczony | brak | konsument `identity.account.deleted`; `settings.json` | `search.05`, `search.10` |
+| Search | indeks pochodny | `search.*` (`nexus-search/api`, `nexus-search/indexer`) | `search.indexer`: zdarzenia sześciu źródeł; `search.events`: `identity.*`, `billing.entitlements.changed`, `home.preferences.changed`, `memory.grant.*` | nieliczony | brak | konsument `identity.account.deleted`; `settings.json` | krok „Indeksator”, krok „Cykl życia konta” |
 
-**Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
+**Wpływ kontraktu aplikacji Free (`solutions/04-r04.md`, rozdział „Kontrakt aplikacji Free”)**
 
 | Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
-| Search | FastAPI — Python | 4 | tak / tak (największy konsument) | nieliczony | konsument `identity.account.deleted` + `settings.json` | wszystkie | `search.15` |
+| Search | FastAPI — Python | 4 | tak / tak (największy konsument) | nieliczony | konsument `identity.account.deleted` + `settings.json` | wszystkie | krok „Wejście Premium” |
 
 ## Załącznik 2. Runbook Nexus Search — elementy swoiste (`solutions/15-r15.md`)
 
@@ -666,9 +666,9 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Sekcja | Treść |
 |---|---|
 | Usługi | `danaco-nexus-search.service` (API i BFF), `danaco-nexus-search-indexer.service` (grupy `search.indexer`, `search.events`, ponowienia), `danaco-nexus-search-reconcile.timer` + `.service` (uzgadnianie nocne, usuwanie sierot), `danaco-nexus-search-migracje.service` |
-| Porty | rozdz. 0.1 |
-| Magazyny | pochodny: PostgreSQL `nexus_search` (RLS `FORCE`); Valkey szyny: grupy i strumienie martwych `nexus:events:dead:search.*`; Valkey `nexus_search`: `search:quota:*`, `search:query:*` (600 s), sesje BFF; indeks w całości odtwarzalny — bez kopii (D-11) |
+| Porty | rozdział „Porty składnika” |
+| Magazyny | pochodny: PostgreSQL `nexus_search` (RLS `FORCE`); Valkey szyny: grupy i strumienie martwych `nexus:events:dead:search.*`; Valkey `nexus_search`: `search:quota:*`, `search:query:*` (600 s), sesje BFF; indeks w całości odtwarzalny — bez kopii (decyzja „indeks bez kopii zapasowej”) |
 | Zimny start | PostgreSQL → `-migracje` → API (`ready` czeka na słownik `polish_ispell` w puli) → indeksator (wznawia od `XACK`, oczekujące przejmuje `XAUTOCLAIM`); może startować przed źródłami |
-| Rotacja sekretów | klucz klientów `nexus-search-web` i `nexus-search-service`, klucz sesji BFF, klucz API dostawcy wyszukiwania w sieci (po decyzji O-07) |
+| Rotacja sekretów | klucz klientów `nexus-search-web` i `nexus-search-service`, klucz sesji BFF, klucz API dostawcy wyszukiwania w sieci (po decyzji właściciela „Wyszukiwanie w sieci bez AI”) |
 | Odbudowa | `nexus-search-cli reindex --all --rate 50/s`; zaległe błędy `nexus-search-cli failures retry` (`index_failures` > 1000 → alert) |
-| Swoiste awarie | `ready` 503 przy braku słownika → plik `pl_pl.dict` w `tsearch_data` PostgreSQL; wynik z danych innego konta → incydent bezpieczeństwa, natychmiastowe zatrzymanie API (`systemctl stop danaco-nexus-search`), test izolacji `search.11`; brak potwierdzenia `receipts/search` po 15 min → alert koordynatora |
+| Swoiste awarie | `ready` 503 przy braku słownika → plik `pl_pl.dict` w `tsearch_data` PostgreSQL; wynik z danych innego konta → incydent bezpieczeństwa, natychmiastowe zatrzymanie API (`systemctl stop danaco-nexus-search`), test izolacji z kroku „Zestaw testów izolacji”; brak potwierdzenia `receipts/search` po 15 min → alert koordynatora |

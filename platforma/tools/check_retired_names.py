@@ -1,4 +1,4 @@
-"""Kontrola nazw wycofanych (architektura-nexus.md rozdz. 18).
+"""Kontrola nazw wycofanych (architektura-nexus.md, rozdział „Kontrola zgodności dokumentacji i kodu”).
 
 Każdy wiersz pliku contracts/retired-names.txt to jedno wyrażenie regularne.
 Wyjątki (materiał negatywnych testów, pliki blokad, liczby bez związku z portami)

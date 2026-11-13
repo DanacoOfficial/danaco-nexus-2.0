@@ -1,6 +1,6 @@
 """`nexus-releases artifact build`: przesyłka z artefaktem aplikacji, manifestem i dowodami kontroli jakości.
 
-Artefakt obejmuje całą aplikację z `<element>/kod` (rozstrzygnięcie 29); części aplikacji trafiają
+Artefakt obejmuje całą aplikację z `<element>/kod` (rozstrzygnięcie „Wydanie całej aplikacji”); części aplikacji trafiają
 do podkatalogów artefaktu, a ich raporty kontroli jakości składają się w jeden raport aplikacji.
 """
 

@@ -60,7 +60,7 @@ Przedsionek Nexusa: `--nexus-oidc-issuer=https://test.danaco-nexus.pl`,
 `--google-apis-url=https://test.danaco-nexus.pl/nexus-one/sync/`,
 `--sync-url=https://test.danaco-nexus.pl/nexus-one/sync/v1/sync`.
 
-## Test kontroli F5 (dwa profile, logowanie kontem Nexus)
+## Test kontroli serwera Sync i współpracy z przeglądarką (dwa profile, logowanie kontem Nexus)
 
 ```bash
 cd test/e2e && pnpm install
@@ -85,11 +85,11 @@ Skrypt przygotowuje środowisko i sprawdza logowanie oraz synchronizację:
 Wszystkie testy przyjmują ścieżkę binarki jako pierwszy argument; usługi uruchamiają z katalogów `dist`.
 Testy `assistant-panel`, `family-policy`, `extension-cws`, `sidebar-panel` i `cloud-backup` korzystają
 z implementacji referencyjnych Nexus One (konto, chmura, proxy modeli) i logowania sprzed ADR-0050 — do przepisania
-na API Nexusa 2.0 w kroku `one.22` (`repozytorium/dokumentacja/plan-wykonawczy-one.md`).
+na API Nexusa 2.0 w kroku „Przepisanie testów E2E na przedsionek ekosystemu” (`repozytorium/dokumentacja/plan-wykonawczy-one.md`).
 
 | Test | Sprawdza | Dodatkowe argumenty |
 |---|---|---|
-| `newtab.mjs` | strona nowej karty, FCP w budżecie NF-2, wyszukiwanie | — |
+| `newtab.mjs` | strona nowej karty, FCP w budżecie otwarcia nowej karty (poniżej 300 ms), wyszukiwanie | — |
 | `workspaces.mjs` | zapisane grupy kart | — |
 | `nexus-scheme.mjs` | alias `nexus://`: `nexus://version` i pełna strona `nexus://collections` | — |
 | `assistant-panel.mjs` | panel asystenta z usługą `nexus-copilot` | `nexus-account/service`, `nexus-copilot/service` |
@@ -100,9 +100,9 @@ na API Nexusa 2.0 w kroku `one.22` (`repozytorium/dokumentacja/plan-wykonawczy-o
 | `native-side-panels.mjs` | panele zakładek i listy czytelniczej | — |
 | `sidebar-panel.mjs` | panel Nexus: historia, chmura, notatki, kolekcje; pełne strony `nexus://cloud` i `nexus://collections` | `nexus-account/service`, `nexus-cloud/service` |
 | `sidebar-shortcuts.mjs` | skróty Alt+Shift+S i Alt+Shift+K (okno na Xvfb, klawisze z xdotool, stan z histogramów `SidePanel.*`) | uruchamiać przez `xvfb-run -a -s "-screen 0 1600x1000x24"` |
-| `cloud-backup.mjs` | zapis pobrań w chmurze, szyfrowana kopia profilu i przywracanie (CL-3) | `nexus-account/service`, `nexus-cloud/service` |
+| `cloud-backup.mjs` | zapis pobrań w chmurze, szyfrowana kopia profilu i przywracanie (zapis pobrań w chmurze i kopia zapasowa profilu) | `nexus-account/service`, `nexus-cloud/service` |
 | `a11y-webui.mjs` | axe na stronach Nexus (w tym panel Nexus, Cloud, Collections) w motywie jasnym i ciemnym | — |
-| `perf-metrics.mjs` | NF-1..NF-3 (zimny start, FCP nowej karty, pamięć 10 kart) | liczba prób |
+| `perf-metrics.mjs` | wymagania wydajności: zimny start, FCP nowej karty, pamięć 10 kart | liczba prób |
 
 Pakiet deb sprawdza `scripts/verify-linux-package.sh <pakiet .deb>` (instalacja w czystym kontenerze Debiana).
 

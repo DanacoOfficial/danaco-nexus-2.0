@@ -9,7 +9,7 @@ Kontrola gotowości (`readiness/`), trasy usługowe i zapisu plików.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `clamd.py` | `ping` demona przez gniazdo uniksowe | krok `cloud.02` | tak |
+| `clamd.py` | `ping` demona przez gniazdo uniksowe | krok „Szkielet usługi” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik dopisuje się do wykazu.

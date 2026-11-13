@@ -10,7 +10,7 @@ Test `umowy/tests/test_shell_context.py`, testy powłoki `nexus-design`, trasy `
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `fixtures/` | konteksty poprawne (`valid/`) i odrzucane (`invalid/`); opis w `fixtures/README.md` | krok `design.18` | tak |
+| `fixtures/` | konteksty poprawne (`valid/`) i odrzucane (`invalid/`); opis w `fixtures/README.md` | krok schematu kontekstu powłoki w planie systemu projektowego | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git.

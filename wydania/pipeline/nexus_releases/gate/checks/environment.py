@@ -1,4 +1,4 @@
-"""Kontrola 31: każda zmienna środowiska czytana przez kod ma wpis w `*.env.example`."""
+"""Kontrola „Wzór środowiska”: każda zmienna środowiska czytana przez kod ma wpis w `*.env.example`."""
 
 from __future__ import annotations
 

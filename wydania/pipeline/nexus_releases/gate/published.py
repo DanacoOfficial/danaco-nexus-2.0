@@ -1,4 +1,4 @@
-"""Wykaz pakietów wydanych `registries/published.jsonl` (rozdz. 2.6.6)."""
+"""Wykaz pakietów wydanych `registries/published.jsonl` (architektura-platforma.md, rozdział „Pakiety npm i Python (rodzaj artefaktu `package`)”)."""
 
 from __future__ import annotations
 

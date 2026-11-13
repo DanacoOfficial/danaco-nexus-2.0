@@ -11,7 +11,7 @@ Monogram N z ADR-0015 (fiolet, zaokrąglony prostokąt, krój Inter) nie ma z ni
 
 Tożsamość Danaco Nexus: kafel-superelipsa n = 4,6 (84 j. w siatce 96), gradient Aurora 135° (Apricot `#FF8A5B` →
 Rose `#F2528F` → Iris `#7B5CFF` → Sky `#3BA7FF`) z blaskiem, biały łuk o grubości 12 j. czytany jako „n”, punkt
-r 6,5 j. w środku okręgu łuku, logotyp Figtree małymi literami (Medium + Bold). Zakazy znaku (rozdz. 10)
+r 6,5 j. w środku okręgu łuku, logotyp Figtree małymi literami (Medium + Bold). Zakazy znaku (rozdział „Zakazy — tak i nie” w `znak.mdx`)
 obowiązują także znak produktu.
 
 ## Czynniki decyzji
@@ -19,7 +19,7 @@ obowiązują także znak produktu.
 1. Spójność z rodziną Danaco Nexus — wspólne elementy konstrukcji, nie tylko barwy.
 2. Odrębność od znaku macierzystego widoczna w 32 px (znak produktu nie może być mylony z marką parasolową).
 3. Rozpoznawalność w 16 px, czytelność w monochromii, unikalność wobec Edge / Chrome / Brave / Arc / Opera,
-   skalowalność (kryteria zlecenia, F3 pkt 1).
+   skalowalność (kryteria zlecenia z fazy projektu znaku, punkt pierwszy).
 
 ## Rozważone kierunki
 

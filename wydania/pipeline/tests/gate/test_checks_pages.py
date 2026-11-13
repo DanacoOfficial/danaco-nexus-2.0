@@ -1,4 +1,4 @@
-"""Kontrole 21, 22 i 23: dostępność, Lighthouse i język na stronach z serwera podglądu."""
+"""Kontrole „Dostępność”, „Lighthouse” i „Język tekstów publicznych”: dostępność, Lighthouse i język na stronach z serwera podglądu."""
 
 from __future__ import annotations
 

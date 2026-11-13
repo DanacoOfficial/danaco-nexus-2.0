@@ -2,7 +2,7 @@
 
 - Status: przyjęta
 - Data: 2026-10-01
-- Dotyczy: B1 (`BLOCKERS.md`), ADR-0043 (platformy)
+- Dotyczy: blokada „Buildy Windows x64 / ARM64” (`BLOCKERS.md`), ADR-0043 (platformy)
 
 ## Kontekst
 
@@ -25,6 +25,6 @@ kompilacja Nexus One (linia 2, repozytorium Nexus One) z tożsamością „Danac
 ## Konsekwencje
 
 - Instalacje obu kompilacji Nexus One na jednej maszynie nie nadpisują się (poza nazwą skrótu „Nexus One”).
-- Podpis Authenticode instalatora wymaga certyfikatu (B3); bez niego SmartScreen ostrzega przy instalacji.
+- Podpis Authenticode instalatora wymaga certyfikatu (blokada „Podpis Authenticode”); bez niego SmartScreen ostrzega przy instalacji.
 - `chrome/test/mini_installer/variable_expander.py` zawiera stare CLSID Chromium — testy `mini_installer`
   Chromium nie są uruchamiane w kontrolach jakości Nexus One.

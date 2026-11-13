@@ -1,4 +1,4 @@
-"""Kontrole 21 i 22: dostępność (axe, pa11y-ci) i Lighthouse na ścieżkach z `[accessibility]`."""
+"""Kontrole „Dostępność” i „Lighthouse”: dostępność (axe, pa11y-ci) i Lighthouse na ścieżkach z `[accessibility]`."""
 
 from __future__ import annotations
 

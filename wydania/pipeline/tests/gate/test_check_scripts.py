@@ -1,4 +1,4 @@
-"""Kontrola 14: shellcheck, także dla skryptów bez rozszerzenia."""
+"""Kontrola „Skrypty powłoki”: shellcheck, także dla skryptów bez rozszerzenia."""
 
 from __future__ import annotations
 

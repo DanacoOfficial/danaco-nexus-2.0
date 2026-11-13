@@ -1,4 +1,4 @@
-"""Test kontraktowy wspólny (zał. A.1.7), uruchamiany przez repozytorium na własnym API.
+"""Test kontraktowy wspólny (architektura-nexus.md, załącznik „Konwencje API”, sekcja „Test kontraktowy wspólny”), uruchamiany przez repozytorium na własnym API.
 
 Repozytorium opisuje swoje API obiektem `ContractTarget` (jak wywołać żądanie, dokument OpenAPI
 i po jednym przypadku na oczekiwany status), a `assert_contract` zgłasza wszystkie naruszenia naraz.

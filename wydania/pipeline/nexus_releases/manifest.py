@@ -200,6 +200,6 @@ def validate_manifest(manifest: Any) -> None:
 
 
 def new_version(commit: str, moment: datetime | None = None) -> str:
-    """`<RRRRMMDD>-<GGMMSS>-<commit 8 znaków>` w UTC (rozdz. 2.6.1)."""
+    """`<RRRRMMDD>-<GGMMSS>-<commit 8 znaków>` w UTC (architektura-platforma.md, rozdział „Wersja”)."""
     moment = moment or datetime.now(UTC)
     return f"{moment.astimezone(UTC):%Y%m%d-%H%M%S}-{commit[:8]}"

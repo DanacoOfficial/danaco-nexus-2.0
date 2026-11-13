@@ -26,7 +26,7 @@ dni, nie miesięcy. Trzeba wybrać sposób przechowywania zmian Nexus względem 
 
 ## Wynik decyzji
 
-Wariant 1. Struktura `nexus-one-browser`:
+Wariant „Nakładka”. Struktura `nexus-one-browser`:
 
 | Ścieżka | Zawartość |
 |---|---|

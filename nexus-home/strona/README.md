@@ -6,10 +6,10 @@ Witryna produktu (Astro): strony, cennik, pomoc. Składnik ekosystemu Nexus 2.0,
 Kod składnika według architektury `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/architektura-witryna.md` i kroków planu `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/plan-wykonawczy-witryna.md`.
 
 ## Układ
-Model Vercel/Turborepo (`architektura-nexus.md` zał. A.13): `apps/` (programy), `contracts/` (kontrakty), `tests/` (testy), `tools/` (narzędzia), `deploy/` (wdrożenie). Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
+Model Vercel/Turborepo (`architektura-nexus.md`, załącznik „Układ repozytorium i struktura kodu”): `apps/` (programy), `contracts/` (kontrakty), `tests/` (testy), `tools/` (narzędzia), `deploy/` (wdrożenie). Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
 
 ## Zasady
-Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie 29); pliki ≤ 400 linii; ekrany z kontrolą 33 „działa i wygląda”.
+Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie „Wydanie całej aplikacji”); pliki ≤ 400 linii; ekrany z kontrolą jakości „Działa i wygląda” (rozstrzygnięcie „Działa i wygląda”).
 
 ## Kto korzysta
 Zespół budowy Nexus 2.0 (kroki `witryna.*`), potok wydań `nexus-releases`, Nexus Home (wejście ze strony).
@@ -26,7 +26,7 @@ Zespół budowy Nexus 2.0 (kroki `witryna.*`), potok wydań `nexus-releases`, Ne
 | `contracts/` | kontrakty i oczekiwania wobec innych składników | szkielet repozytorium i kroki planu | tak |
 | `deploy/` | wdrożenie: szablony jednostek, wartości etapów, wydanie | szkielet repozytorium i kroki planu | tak |
 | `eslint.config.mjs` | konfiguracja ESLint | szkielet repozytorium i kroki planu | tak |
-| `eslint.rules.mjs` | reguły rozmiaru i granic warstw (zał. A.13), zarządzane szablonem | szkielet repozytorium i kroki planu | tak |
+| `eslint.rules.mjs` | reguły rozmiaru i granic warstw (architektura-nexus.md, załącznik „Układ repozytorium i struktura kodu”), zarządzane szablonem | szkielet repozytorium i kroki planu | tak |
 | `lefthook.yml` | haki git przed zatwierdzeniem | szkielet repozytorium i kroki planu | tak |
 | `nexus-release.toml` | deklaracja składnika dla potoku wydań | szkielet repozytorium i kroki planu | tak |
 | `package.json` | obszar roboczy pnpm i skrypty | szkielet repozytorium i kroki planu | tak |

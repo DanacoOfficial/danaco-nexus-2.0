@@ -1,6 +1,6 @@
 # Specyfikacja zachowania slotu punktów rozszerzeń
 
-Dokument opisuje zachowanie komponentów `ExtensionSlot` (React) i `nx-extension-slot` (Lit) z pakietu `@nexus/design-shell`, które sprawdzają testy kontraktowe z `packages/app-contract-ts/src/testing/`. Źródła: `architektura-nexus.md` zał. A.8, `architektura-design.md` rozdz. 2.4.3.1, `solutions/08-r08.md` R7, `solutions/04-r04.md` rozdz. 15.1 pkt 2 i 3 oraz 15.2 warstwa 4. Implementację komponentów wykonuje krok `design.10`; ta specyfikacja i zestaw testów są od niej niezależne.
+Dokument opisuje zachowanie komponentów `ExtensionSlot` (React) i `nx-extension-slot` (Lit) z pakietu `@nexus/design-shell`, które sprawdzają testy kontraktowe z `packages/app-contract-ts/src/testing/`. Źródła: `architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”, `architektura-design.md`, rozdział „Komponent slotu punktów rozszerzeń (`ExtensionSlot` / `nx-extension-slot`)”, `solutions/08-r08.md`, rozstrzygnięcie „`ExtensionSlot` ma trzy tryby”, `solutions/04-r04.md`, rozdział „Składniki kontraktu” (obowiązki „Wyłącznie komponent `ExtensionSlot`…” oraz „Lejek…”) i rozdział „Pięć warstw ochrony „Free bez AI”” (warstwa „Przeglądarka”). Implementację komponentów wykonuje krok „@nexus/design-shell”; ta specyfikacja i zestaw testów są od niej niezależne.
 
 ## Wejście
 

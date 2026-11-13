@@ -87,7 +87,7 @@ def run_doctor(env: Environment, code_id: str, deployment: Deployment) -> None:
 
 
 def application_components(application: str, deployment: Deployment) -> list[dict]:
-    """Składniki aplikacji (rozstrzygnięcie 29): przełącza się całą aplikację, nie jej część."""
+    """Składniki aplikacji (rozstrzygnięcie „Wydanie całej aplikacji”): przełącza się całą aplikację, nie jej część."""
     _, entry = resolve("production", application, deployment)
     element = entry["repozytorium"]
     if element != f"nexus-{application}":

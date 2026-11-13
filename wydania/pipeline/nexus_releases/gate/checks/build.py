@@ -1,4 +1,4 @@
-"""Kontrole 24, 25 i 26: budowa, skan artefaktu (trivy) i SBOM (syft)."""
+"""Kontrole „Budowa”, „Skan artefaktu” i „SBOM”: budowa, skan artefaktu (trivy) i SBOM (syft)."""
 
 from __future__ import annotations
 

@@ -9,7 +9,7 @@ Klient GCM Chromium (`components/gcm_driver`) łączy się z serwerami Google. R
 połączenie MCS. Log przeglądarki Nexus One pokazuje te połączenia także w profilu, który nie był zalogowany do
 żadnego konta (`registration_request.cc: PHONE_REGISTRATION_ERROR`, `QUOTA_EXCEEDED`,
 `mcs_client.cc: Authentication Failed`). Jest to połączenie z usługą Google przy każdej instalacji, wbrew ADR-0010
-(ustalenie S14 przeglądu F10).
+(ustalenie przeglądu bezpieczeństwa o kliencie GCM).
 
 GCM w Chromium służy do:
 
@@ -43,5 +43,5 @@ PRD nie wymaga Web Push (BR-*, SY-*, AS-*).
   pojawi się wymaganie produktowe.
 - Obciążenie serwera Sync: przy N aktywnych przeglądarkach odpytywanie daje około N / 120 żądań GetUpdates na
   sekundę (100 tys. przeglądarek ≈ 830 żądań/s). Interwał można zwiększyć zmienną bez wydania przeglądarki.
-  Pomiar NF-7 (1000 żądań/s na instancję Account) obejmuje prostsze żądania, więc skalowanie Sync jest
-  sprawdzane osobno przed wdrożeniem (B8).
+  Pomiar wydajności API (p95 poniżej 200 ms przy 1000 żądań/s na instancję Account) obejmuje prostsze żądania, więc skalowanie Sync jest
+  sprawdzane osobno przed wdrożeniem (blokada „Hosting usług Nexus One”).

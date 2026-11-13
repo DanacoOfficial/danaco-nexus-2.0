@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "description": "Rejestr prefiksów tras /api/<id>/ i portów składników z HTTP (architektura-nexus.md zał. A.1.1, A.12, B). Host null: składnik bez publicznego hosta (panel operatora tylko na 127.0.0.1).",
+ "description": "Rejestr prefiksów tras /api/<id>/ i portów składników z HTTP (architektura-nexus.md, załączniki „Konwencje API” (sekcja „Adresy, format, opis”), „Konwencja środowisk” oraz „Porty, konta i bazy 26 składników”). Host null: składnik bez publicznego hosta (panel operatora tylko na 127.0.0.1).",
  "port_formula": {
   "produkcja": {"http": "9200 + 10*n", "internal": "9201 + 10*n"},
   "przedsionek": {"http": "9205 + 10*n", "internal": "9206 + 10*n"},

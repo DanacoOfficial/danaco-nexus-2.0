@@ -1,4 +1,4 @@
-"""Kontrole przesyłki przy przyjęciu (rozdz. 2.6.2 i 2.6.3): każda niezgodność to odmowa z powodem."""
+"""Kontrole przesyłki przy przyjęciu (architektura-platforma.md, rozdziały „Format artefaktu” oraz „Rejestr produkcji wewnętrznej, kanały i środowiska”): każda niezgodność to odmowa z powodem."""
 
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def check_source(manifest: dict[str, Any], settings: CheckSettings) -> None:
 
 
 def on_main(project: Path, repository: str, commit: str) -> bool:
-    """Commit jest na `main` w `<projekt>/repositories/<element>` (scalony krok; rozstrzygnięcie 29)."""
+    """Commit jest na `main` w `<projekt>/repositories/<element>` (scalony krok; rozstrzygnięcie „Wydanie całej aplikacji”)."""
     code = project / "repositories" / repository.removeprefix(f"{REPOSITORY_ROOT}/")
     if not code.is_dir():
         return False

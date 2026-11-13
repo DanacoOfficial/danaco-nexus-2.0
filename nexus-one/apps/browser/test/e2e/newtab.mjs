@@ -1,5 +1,5 @@
 // Nexus One — test strony nowej karty (ADR-0034, projekt okna ADR-0047): `chrome://newtab` otwiera stronę Nexus,
-// pierwsze wyrenderowanie mieści się w budżecie NF-2 (300 ms od startu nawigacji), strona pokazuje znak, godzinę
+// pierwsze wyrenderowanie mieści się w budżecie otwarcia nowej karty (poniżej 300 ms od startu nawigacji), strona pokazuje znak, godzinę
 // i tryby pola; „Zapytaj Nexus” otwiera panel asystenta (wyzwalacz kNewTabPage), a „Szukaj w sieci” prowadzi
 // do wyników domyślnej wyszukiwarki profilu.
 //
@@ -12,7 +12,7 @@ if (!chromeBinary) {
   console.error('Użycie: node newtab.mjs <chrome>');
   process.exit(2);
 }
-const NF2_BUDGET_MS = 300;
+const NEW_TAB_BUDGET_MS = 300;
 const RUNS = 7;
 
 await new Harness('newtab').run(async (harness) => {
@@ -96,8 +96,8 @@ await new Harness('newtab').run(async (harness) => {
   await input.press('Enter');
   console.log(`[newtab] wyszukiwanie → ${new URL((await searched).url()).origin}`);
 
-  if (median > NF2_BUDGET_MS) {
-    throw new Error(`FCP nowej karty ${median} ms przekracza budżet NF-2 (${NF2_BUDGET_MS} ms)`);
+  if (median > NEW_TAB_BUDGET_MS) {
+    throw new Error(`FCP nowej karty ${median} ms przekracza budżet NF-2 (${NEW_TAB_BUDGET_MS} ms)`);
   }
   console.log('WYNIK POZYTYWNY: strona nowej karty Nexus, FCP w budżecie NF-2, znak i godzina, „Zapytaj Nexus” otwiera panel, wyszukiwanie działa');
 });

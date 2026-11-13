@@ -1,4 +1,4 @@
-"""Kontrola 3: gitleaks na całej historii."""
+"""Kontrola „Sekrety w historii”: gitleaks na całej historii."""
 
 from __future__ import annotations
 

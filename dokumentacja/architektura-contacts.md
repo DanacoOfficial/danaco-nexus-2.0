@@ -1,31 +1,31 @@
 # Architektura — Nexus Contacts (`contacts`)
 
-> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
 
 | Pole | Wartość |
 |---|---|
 | Dokument | `architektura-contacts.md` (para: `plan-wykonawczy-contacts.md`) |
 | Składnik | `contacts` — Nexus Contacts, aplikacja usługowa Free (bez AI) |
 | Repozytorium | `nexus-contacts/kod` (repozytorium wewnętrzne aplikacji `nexus-contacts`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-contacts/` przez git subtree) |
-| Pozycja w tabeli składników | `n = 12` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
+| Pozycja w tabeli składników | `n = 12` (rozdział „Identyfikatory składników” w `architektura-nexus.md`); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
 | Warstwa | aplikacje Free (warstwa 2): Mail, One, Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search |
 | Data | 2026-10-04 |
 
 ## 0. Kontrakty wspólne, wartości składnika i oznaczenia
 
-Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdz. 0.4 i zał. A): kopertę zdarzeń i tabelę `event_outbox`, nazwy zdarzeń, protokół usunięcia konta i eksportu, prefiksy tras, katalog błędów RFC 9457, odbiorców i zakresy tokenów, kontrolę stanu i metryki, konwencję środowisk, wersje narzędzi (Python 3.12), punkty rozszerzeń Premium (zał. A.8) i regułę „Free bez AI” (łączniki narzędzi agenta `contacts_*` są w `nexus-agent`). Transport zdarzeń, licznik przestrzeni i kontrakt aplikacji Free opisuje `solutions/04-r04.md`. Kontraktów nie powtarza się tutaj; tabela podaje wartości tego składnika.
+Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdział „Rozstrzygnięcia wiążące (2026-10-04)” i załącznik „Kontrakty wspólne — treść pełna”): kopertę zdarzeń i tabelę `event_outbox`, nazwy zdarzeń, protokół usunięcia konta i eksportu, prefiksy tras, katalog błędów RFC 9457, odbiorców i zakresy tokenów, kontrolę stanu i metryki, konwencję środowisk, wersje narzędzi (Python 3.12), punkty rozszerzeń Premium (załącznik „Punkty rozszerzeń Premium”) i regułę „Free bez AI” (łączniki narzędzi agenta `contacts_*` są w `nexus-agent`). Transport zdarzeń, licznik przestrzeni i kontrakt aplikacji Free opisuje `solutions/04-r04.md`. Kontraktów nie powtarza się tutaj; tabela podaje wartości tego składnika.
 
 | Element | Wartość dla `contacts` |
 |---|---|
 | Identyfikator kodu, pozycja `n` | `contacts`, 12 |
 | Repozytorium | `nexus-contacts/kod` |
-| Porty | produkcja 9320 (HTTP) / 9321 (wewnętrzny); przedsionek składnika 9325 / 9326; przedsionek ekosystemu 9327 / 9328; procesy dodatkowe — rozdz. 0.1 |
+| Porty | produkcja 9320 (HTTP) / 9321 (wewnętrzny); przedsionek składnika 9325 / 9326; przedsionek ekosystemu 9327 / 9328; procesy dodatkowe — rozdział „Porty składnika” |
 | Konta, bazy, Valkey | `nexus-contacts`, `nexus-contacts-test`, `nexus-contacts-przedsionek`; bazy `nexus_contacts`, `nexus_contacts_test`, `nexus_contacts_przedsionek`; role `nexus_contacts_app`, `nexus_contacts_migrator`; klucze Valkey `contacts:*` |
 | Hosty (wariant poddomen) | `contacts.danaco-nexus.pl`, `contacts.test.danaco-nexus.pl`, `contacts.przedsionek.danaco-nexus.pl` |
-| Tokeny | `aud` = `nexus-contacts`; zakres aplikacji `nexus.contacts` (= `nexus.contacts.read` + `nexus.contacts.write`, zał. A.3); zakres wewnętrzny `nexus.contacts.internal` z listą `x-nexus-clients`; klienci `nexus-contacts-web` (BFF), `nexus-contacts-service` |
+| Tokeny | `aud` = `nexus-contacts`; zakres aplikacji `nexus.contacts` (= `nexus.contacts.read` + `nexus.contacts.write`, załącznik „Tokeny użytkownika i oświadczenia planu”); zakres wewnętrzny `nexus.contacts.internal` z listą `x-nexus-clients`; klienci `nexus-contacts-web` (BFF), `nexus-contacts-service` |
 | Zdarzenia | wydawca `contacts.*` (strumień `nexus:events:contacts`); grupa odbiorcza `contacts.events`; lejek `contacts.premium_extension.viewed` / `.activated` (`POST /api/contacts/v1/premium-extension-events`) |
 
-Architektura i plan są parą (`plan-wykonawczy-contacts.md`); numeracja rozdziałów pochodzi z opracowania źródłowego. Kroki planu mają identyfikatory `contacts.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r04.K01`, `r07.01` … (`architektura-nexus.md` rozdz. 0.5).
+Architektura i plan są parą (`plan-wykonawczy-contacts.md`); numeracja rozdziałów pochodzi z opracowania źródłowego. Kroki planu mają w planie identyfikatory w postaci `<składnik>.<numer>`, zachowane jako klucze; w tym pliku kroki własne i kroki innych planów podaje się tytułem z tabeli kroków właściwego planu, a kroki rozwiązań przekrojowych — od kroku „Schematy” i kroku „Schemat deklaracji premium-extensions.schema.json” do kroku „Schemat notifications” (rozdział „Oznaczenia kroków planów” w `architektura-nexus.md`).
 
 ### 0.1 Porty składnika
 
@@ -36,18 +36,18 @@ Architektura i plan są parą (`plan-wykonawczy-contacts.md`); numeracja rozdzia
 | `+2` | 9322 | z puli 9460–9499 | z puli 9460–9499 | `api` — API publiczne `/api/contacts/v1/*`, `/health/*` |
 | `+3` | 9323 | z puli 9460–9499 | z puli 9460–9499 | `worker` — port wewnętrzny: `/health/*`, `/metrics` |
 
-Przesunięcia `+0` i `+1` mają w przedsionkach stałe porty `+5`/`+6` (składnik) i `+7`/`+8` (ekosystem); procesy dodatkowe przedsionków dostają porty z puli 9460–9499 przydzielane w rejestrze składników `nexus-platform/uslugi/skladniki.json` (rozstrzygnięcie 11).
+Przesunięcia `+0` i `+1` mają w przedsionkach stałe porty `+5`/`+6` (składnik) i `+7`/`+8` (ekosystem); procesy dodatkowe przedsionków dostają porty z puli 9460–9499 przydzielane w rejestrze składników `nexus-platform/uslugi/skladniki.json` (rozstrzygnięcie „Porty”).
 
 ### 0.2 Uzgodnienia z innymi dokumentami
 
 | Sprawa | Ustalenie obowiązujące |
 |---|---|
-| Usunięcie konta | konsument `identity.account.deleted` w grupie `contacts.events` i potwierdzenie `receipts` (rozstrzygnięcie nr 4) |
+| Usunięcie konta | konsument `identity.account.deleted` w grupie `contacts.events` i potwierdzenie `receipts` (rozstrzygnięcie „Usunięcie konta”) |
 | Publikacja zdarzeń `contacts.*` | bez zmian: nadawcą `contacts.*` jest `nexus-contacts`; Mail nie publikuje typów `contacts.*` |
-| Przekroczenie przestrzeni (obraz w notatce, zdjęcie kontaktu) | API REST: 429 `limit-planu` (rozstrzygnięcie nr 8) |
-| Porty | `+0` web, `+1` wewnętrzny API z `/metrics`, `+2` API publiczne, `+3` worker (tabela 0.1) |
-| Dostęp do Stalwarta | BFF: token użytkownika z odbiorcą `nexus-mail` (`resource`, RFC 8707); usługa API: klucz `svc-contacts-api` na koncie wyznaczonym z `sub` (K4); procesy w tle: klucz tylko do odczytu `svc-contacts-indexer` — `architektura-mail.md` rozdz. 4.2 |
-| „Ostatnio używane” | `POST /api/contacts/v1/suggestions/usage` wywoływane przez BFF webmaila po wysyłce (`architektura-mail.md` D13, K5); zdarzenie `mail.message.sent` nie powstaje |
+| Przekroczenie przestrzeni (obraz w notatce, zdjęcie kontaktu) | API REST: 429 `limit-planu` (rozstrzygnięcie „Błędy HTTP”) |
+| Porty | `+0` web, `+1` wewnętrzny API z `/metrics`, `+2` API publiczne, `+3` worker (tabela w rozdziale „Porty składnika”) |
+| Dostęp do Stalwarta | BFF: token użytkownika z odbiorcą `nexus-mail` (`resource`, RFC 8707); usługa API: klucz `svc-contacts-api` na koncie wyznaczonym z `sub` (decyzja „Usługa API w TypeScript (NestJS 11), aplikacja webowa Next.js 16 + React 19 z BFF na @nexus/bff”); procesy w tle: klucz tylko do odczytu `svc-contacts-indexer` — `architektura-mail.md`, rozdział „Protokoły standardowe” |
+| „Ostatnio używane” | `POST /api/contacts/v1/suggestions/usage` wywoływane przez BFF webmaila po wysyłce (`architektura-mail.md`, decyzja „Brak zdarzenia `mail.message.sent`”; decyzja o zasilaniu pozycji „ostatnio używane” trasą `POST /api/contacts/v1/suggestions/usage`); zdarzenie `mail.message.sent` nie powstaje |
 
 ## 1. Cel i miejsce w ekosystemie
 
@@ -83,14 +83,14 @@ Miejsce w ekosystemie: magazyn w Stalwarcie (`mail`); dostarcza podpowiedzi dla 
 
 | Nr | Decyzja | Uzasadnienie | Odrzucone warianty |
 |---|---|---|---|
-| K1 | Kontakty i grupy wyłącznie w Stalwarcie (JMAP Contacts, RFC 9610; JSContact, RFC 9553) | jeden magazyn, CardDAV i `trustContacts` działają na tych samych danych | baza kontaktów w PostgreSQL — dublowanie i utrata CardDAV |
-| K2 | Podpowiedzi adresów z indeksu pomocniczego w PostgreSQL (`address_suggestions`), zasilanego zmianami `ContactCard/changes` i zgłoszeniami użycia adresów (`POST /suggestions/usage`, K5) | dziś każde wpisanie znaku pobiera do 1000 kart (`ContactsApi.search`); indeks daje odpowiedź < 50 ms i wspólne API dla Mail, Calendar i Chat | wyszukiwanie przez `ContactCard/query` — filtr Stalwarta dopasowuje tylko całe słowa |
-| K3 | Grupy = karty `kind: group` z `members` (identyfikatory `uid` kart) | standard JSContact, zgodność z CardDAV (vCard 4 `KIND:group`; Apple używa `X-ADDRESSBOOKSERVER-KIND` — zgodność do sprawdzenia w kroku `contacts.07`) | kategorie (`keywords`) — brak zgodności z grupami Apple |
-| K4 | Usługa API w TypeScript (NestJS 11), aplikacja webowa Next.js 16 + React 19 z BFF na bibliotece `@nexus/bff` (`mail.16`, klient `nexus-contacts-web`, prefiks sesji `contacts:`, trasy `/api/contacts/v1/auth/*`, `/api/contacts/v1/jmap/*`, token odbiorcy `nexus-mail` przez `resource`) i trybem offline na `@nexus/sync` (`mail.17`, `JmapTypeBackend<ContactCard>`); usługa API sięga do Stalwarta kluczem `svc-contacts-api` (zapis wyłącznie `AddressBook`, `ContactCard`, `Blob`) na koncie wyznaczonym z `sub` tokenu (`GET /api/mail/v1/internal/stalwart-accounts/{sub}`), z kontrolą `myRights` udostępnionych książek | jak calendar (C3, C4, C5); `architektura-mail.md` D18, rozdz. 4.2 | własna kopia BFF — odrzucona w `architektura-mail.md` D18; wymiana tokenu RFC 8693 — zarezerwowana dla usług Premium |
-| K5 | „Ostatnio używane” zasila trasa `POST /api/contacts/v1/suggestions/usage` `{addresses: [{address, display_name}] (≤ 100), context}` wywoływana przez BFF webmaila po udanym `EmailSubmission/set` tokenem użytkownika (odbiorca `nexus-contacts`, zakres `nexus.contacts.read`; `architektura-mail.md` D13); moduł API aktualizuje `address_suggestions` (źródło `recent`, `use_count`, `last_used_at`); błąd lub 503 nie wpływa na wysyłkę | adresy korespondentów nie trafiają na szynę (`solutions/04-r04.md` rozdz. 5.4); wywołanie synchroniczne nie wymaga dostępu konta usługowego do poczty; jedno API dla Mail i Calendar | zdarzenie `mail.message.sent` + trasa `sent-recipients` — odrzucone: typ nie powstaje (`solutions/04-r04.md` rozdz. 5.10), osobny zakres i klient tylko dla jednej funkcji; odczyt „Wysłanych” kluczem usługowym — rozszerza uprawnienia na treść poczty. Ograniczenie: wiadomości wysłane z klientów IMAP/SMTP nie zasilają „ostatnio używanych” |
-| K6 | Nadawcą zmian `contacts.*` jest proces `worker` repozytorium `nexus-contacts` (moduł `contacts-events`: `ContactCard/changes`, `AddressBook/changes` przez `changes-feed`; dostęp kluczem `svc-contacts-indexer`); zdarzenia własnych operacji API (`contacts.contact.merged`, `contacts.import.completed`, lejek) publikuje proces `api` przez ten sam `event_outbox` — jak `architektura-calendar.md` C9 | rejestr `solutions/04-r04.md` rozdz. 5.10 (`nexus-contacts/worker`); jedno źródło bez duplikatów | moduł `events` `control-plane` (`architektura-mail.md` D11 — publikuje wyłącznie `mail.*`) |
-| K7 | Zakres podpowiedzi: `GET /suggestions` przyjmuje **`nexus.contacts.read`** ; token z odbiorcą `nexus-contacts` uzyskują klienci `nexus-mail-web`, `nexus-calendar-web`, `nexus-chat-web` parametrem `resource` (RFC 8707; `architektura-tozsamosc.md` A.4.5) | konwencja zakresów `nexus.<id>` / `nexus.<id>.read` (rozstrzygnięcie 9); `architektura-chat.md` już wywołuje `/suggestions` z `nexus.contacts.read`; ograniczenie ujawnianych danych zapewnia kształt odpowiedzi (bez telefonów, notatek i pełnych kart), limit `q` i limit żądań, nie osobny zakres | osobny zakres podpowiedzi — trzeci rodzaj zakresu bez potrzeby; `nexus.chat.read` jako zakres wywołania Contacts (`architektura-chat.md` tabela API) — zakres innego serwera zasobów |
-| K8 | Domyślna książka adresowa zakładana leniwie przy pierwszym żądaniu (jak `architektura-calendar.md` C10); konto Stalwarta zakłada `nexus-mail` po `identity.account.created` bez adresu (`architektura-mail.md` D21) | jak C10 | konsumpcja `mail.mailbox.created` (`architektura-mail.md` D14) — nie powstaje u użytkownika bez adresu; `mail.account.provisioned` — typ odrzucony w `architektura-mail.md` D14 |
+| 1 | Kontakty i grupy wyłącznie w Stalwarcie (JMAP Contacts, RFC 9610; JSContact, RFC 9553) | jeden magazyn, CardDAV i `trustContacts` działają na tych samych danych | baza kontaktów w PostgreSQL — dublowanie i utrata CardDAV |
+| 2 | Podpowiedzi adresów z indeksu pomocniczego w PostgreSQL (`address_suggestions`), zasilanego zmianami `ContactCard/changes` i zgłoszeniami użycia adresów (`POST /suggestions/usage`, decyzja 5 w tej tabeli) | dziś każde wpisanie znaku pobiera do 1000 kart (`ContactsApi.search`); indeks daje odpowiedź < 50 ms i wspólne API dla Mail, Calendar i Chat | wyszukiwanie przez `ContactCard/query` — filtr Stalwarta dopasowuje tylko całe słowa |
+| 3 | Grupy = karty `kind: group` z `members` (identyfikatory `uid` kart) | standard JSContact, zgodność z CardDAV (vCard 4 `KIND:group`; Apple używa `X-ADDRESSBOOKSERVER-KIND` — zgodność do sprawdzenia w kroku „Duplikaty” w `plan-wykonawczy-contacts.md`) | kategorie (`keywords`) — brak zgodności z grupami Apple |
+| 4 | Usługa API w TypeScript (NestJS 11), aplikacja webowa Next.js 16 + React 19 z BFF na bibliotece `@nexus/bff` (krok „Publikacja @nexus/bff”, klient `nexus-contacts-web`, prefiks sesji `contacts:`, trasy `/api/contacts/v1/auth/*`, `/api/contacts/v1/jmap/*`, token odbiorcy `nexus-mail` przez `resource`) i trybem offline na `@nexus/sync` (krok „Uogólnienie packages/sync do JmapTypeBackend<T>”, `JmapTypeBackend<ContactCard>`); usługa API sięga do Stalwarta kluczem `svc-contacts-api` (zapis wyłącznie `AddressBook`, `ContactCard`, `Blob`) na koncie wyznaczonym z `sub` tokenu (`GET /api/mail/v1/internal/stalwart-accounts/{sub}`), z kontrolą `myRights` udostępnionych książek | jak calendar (`architektura-calendar.md`, decyzje „Aplikacja webowa mówi JMAP przez własny BFF zbudowany na bibliotece @nexus/bff”, „Usługa API w TypeScript (NestJS 11, pg), aplikacja webowa Next.js 16 + React 19” i „Dostęp usługi API do Stalwarta”); `architektura-mail.md`, decyzja „packages/bff i packages/sync są bibliotekami publikowanymi” i rozdział „Protokoły standardowe” | własna kopia BFF — odrzucona w `architektura-mail.md`, decyzja „packages/bff i packages/sync są bibliotekami publikowanymi”; wymiana tokenu RFC 8693 — zarezerwowana dla usług Premium |
+| 5 | „Ostatnio używane” zasila trasa `POST /api/contacts/v1/suggestions/usage` `{addresses: [{address, display_name}] (≤ 100), context}` wywoływana przez BFF webmaila po udanym `EmailSubmission/set` tokenem użytkownika (odbiorca `nexus-contacts`, zakres `nexus.contacts.read`; `architektura-mail.md`, decyzja „Brak zdarzenia `mail.message.sent`”); moduł API aktualizuje `address_suggestions` (źródło `recent`, `use_count`, `last_used_at`); błąd lub 503 nie wpływa na wysyłkę | adresy korespondentów nie trafiają na szynę (`solutions/04-r04.md`, rozdział „Koperta (wiążąca)”); wywołanie synchroniczne nie wymaga dostępu konta usługowego do poczty; jedno API dla Mail i Calendar | zdarzenie `mail.message.sent` + trasa `sent-recipients` — odrzucone: typ nie powstaje (`solutions/04-r04.md`, rozdział „Rejestr typów — stan na 2026-10-04 (nazwy nadawców)”), osobny zakres i klient tylko dla jednej funkcji; odczyt „Wysłanych” kluczem usługowym — rozszerza uprawnienia na treść poczty. Ograniczenie: wiadomości wysłane z klientów IMAP/SMTP nie zasilają „ostatnio używanych” |
+| 6 | Nadawcą zmian `contacts.*` jest proces `worker` repozytorium `nexus-contacts` (moduł `contacts-events`: `ContactCard/changes`, `AddressBook/changes` przez `changes-feed`; dostęp kluczem `svc-contacts-indexer`); zdarzenia własnych operacji API (`contacts.contact.merged`, `contacts.import.completed`, lejek) publikuje proces `api` przez ten sam `event_outbox` — jak `architektura-calendar.md`, decyzja „Jedynym nadawcą `calendar.*` jest proces `worker`” | rejestr `solutions/04-r04.md`, rozdział „Rejestr typów — stan na 2026-10-04 (nazwy nadawców)” (`nexus-contacts/worker`); jedno źródło bez duplikatów | moduł `events` `control-plane` (`architektura-mail.md`, decyzja „Zdarzenia ze Stalwarta bez osobnego procesu mostu” — publikuje wyłącznie `mail.*`) |
+| 7 | Zakres podpowiedzi: `GET /suggestions` przyjmuje **`nexus.contacts.read`** ; token z odbiorcą `nexus-contacts` uzyskują klienci `nexus-mail-web`, `nexus-calendar-web`, `nexus-chat-web` parametrem `resource` (RFC 8707; `architektura-tozsamosc.md`, rozdział „Rejestr klientów OIDC (25 repozytoriów)”) | konwencja zakresów `nexus.<id>` / `nexus.<id>.read` (rozstrzygnięcie „Tokeny”); `architektura-chat.md` już wywołuje `/suggestions` z `nexus.contacts.read`; ograniczenie ujawnianych danych zapewnia kształt odpowiedzi (bez telefonów, notatek i pełnych kart), limit `q` i limit żądań, nie osobny zakres | osobny zakres podpowiedzi — trzeci rodzaj zakresu bez potrzeby; `nexus.chat.read` jako zakres wywołania Contacts (`architektura-chat.md` tabela API) — zakres innego serwera zasobów |
+| 8 | Domyślna książka adresowa zakładana leniwie przy pierwszym żądaniu (jak `architektura-calendar.md`, decyzja „Domyślny kalendarz „Kalendarz”, lista zadań „Zadania” i skrzynka `Notes` zakładane leniwie”); konto Stalwarta zakłada `nexus-mail` po `identity.account.created` bez adresu (`architektura-mail.md`, decyzja „Konto Stalwarta dla każdego konta Nexus Home”) | jak w decyzji o leniwym zakładaniu domyślnego kalendarza | konsumpcja `mail.mailbox.created` (`architektura-mail.md`, decyzja „Zakładanie obiektów domyślnych”) — nie powstaje u użytkownika bez adresu; `mail.account.provisioned` — typ odrzucony w `architektura-mail.md`, decyzja „Zakładanie obiektów domyślnych” |
 
 ## 4. Repozytorium `nexus-contacts` i moduły
 
@@ -98,9 +98,9 @@ Miejsce w ekosystemie: magazyn w Stalwarcie (`mail`); dostarcza podpowiedzi dla 
 nexus-contacts/
 ├── apps/
 │   ├── web/                    Next.js 16, React 19: lista, karta, edycja, grupy, import/eksport, duplikaty; BFF (/api/contacts/v1/auth/*, /api/contacts/v1/jmap/*); powłoka Nexus Home
-│   ├── api/                    NestJS 11: REST /api/contacts/v1/ (port publiczny, w tym POST /suggestions/usage) i trasy usługowe (port wewnętrzny), OpenAPI 3.1, klucz svc-contacts-api (K4)
+│   ├── api/                    NestJS 11: REST /api/contacts/v1/ (port publiczny, w tym POST /suggestions/usage) i trasy usługowe (port wewnętrzny), OpenAPI 3.1, klucz svc-contacts-api (decyzja 4 w tabeli „Rozstrzygnięcia projektowe”)
 │   └── worker/                 proces w tle, jedna instancja z dzierżawą w Valkey; moduły:
-│                                 contacts-events    — ContactCard/changes, AddressBook/changes (changes-feed, push JMAP, klucz svc-contacts-indexer), publikacja contacts.* (K6), aktualizacja address_suggestions, kandydaci duplikatów
+│                                 contacts-events    — ContactCard/changes, AddressBook/changes (changes-feed, push JMAP, klucz svc-contacts-indexer), publikacja contacts.* (decyzja 6 w tabeli „Rozstrzygnięcia projektowe”), aktualizacja address_suggestions, kandydaci duplikatów
 │                                 account-lifecycle  — grupa contacts.events: identity.account.export_requested (część eksportu .vcf), identity.account.deleted (usunięcie danych pomocniczych i potwierdzenie receipts)
 │                                 outbox-relay       — przekaźnik event_outbox → nexus:events:contacts
 ├── packages/
@@ -108,26 +108,26 @@ nexus-contacts/
 │   ├── contacts-api-contract/  OpenAPI i typy TS klienta (dla nexus-mail, nexus-calendar, nexus-chat)
 │   ├── suggest-client/         lekki klient podpowiedzi z pamięcią podręczną i anulowaniem żądań (dla pól adresatów w Mail, Calendar, Chat)
 │   └── migration/              CLI nexus-contacts-migrate: contacts-from-nextcloud (CardDAV Nextcloud → Stalwart), tryb --sprawdz; wywoływane przez skrypt kalendarze-kontakty (migracja.09)
-├── extensions/premium.json       deklaracja punktów rozszerzeń (format architektura-nexus.md zał. A.8); w artefakcie meta/premium-extensions.json
+├── extensions/premium.json       deklaracja punktów rozszerzeń (format architektura-nexus.md, załącznik „Punkty rozszerzeń Premium”); w artefakcie meta/premium-extensions.json
 ├── contracts/                  zdarzenia/*.schema.json, oczekiwania/*.json
 ├── migrations/                   migracje PostgreSQL bazy nexus_contacts (expand / contract / data)
 ├── nexus-release.toml
 ├── tests/ (contract, e2e, interop)
 ├── deploy/
-└── docs/adr/                   ADR K1–K8
+└── docs/adr/                   ADR (decyzje 1–8 z tabeli „Rozstrzygnięcia projektowe”)
 ```
 
-Telefony: normalizacja do E.164 biblioteką `libphonenumber-js` — **do potwierdzenia w kroku `contacts.01`** (wersja z rejestru npm; biblioteka nie jest dziś zależnością projektów Nexus).
+Telefony: normalizacja do E.164 biblioteką `libphonenumber-js` — **do potwierdzenia w kroku „Repozytorium nexus-contacts z szablonu, kontrola jakości” w `plan-wykonawczy-contacts.md`** (wersja z rejestru npm; biblioteka nie jest dziś zależnością projektów Nexus).
 
-Zależności pakietowe jak w `nexus-calendar` (`architektura-calendar.md` rozdz. 4): `@nexus/jmap-client` (`mail.07`, `ContactsApi`, `changes-feed`) — `contacts.02`; `@nexus/bff` (`mail.16`) — `contacts.02` (BFF i sesja w testach integracyjnych) i `contacts.06`; `@nexus/sync` (`mail.17`, `JmapTypeBackend<ContactCard>`) — `contacts.06` (tryb offline); `@nexus/events` (`r04.R05`) — `contacts.08`; `@nexus/app-contract` (`r04.K03`–`r04.K07`) — `contacts.01`; `@nexus/design-react`, `@nexus/design-shell` (`design.06`, `design.10`) — `contacts.06`, `contacts.09`; `@nexus/identity-client`, `@nexus/entitlements` (`tozsamosc.07`, `platnosci.U08`) — `contacts.02`. Przy opóźnieniu `mail.16` albo `mail.17` — przypięta wersja przedpremierowa `0.x`, bez kopii kodu.
+Zależności pakietowe jak w `nexus-calendar` (`architektura-calendar.md`, rozdział „Repozytorium `nexus-calendar` i moduły”): `@nexus/jmap-client` (krok „Publikacja @nexus/jmap-client w rejestrze pakietów platformy”, `ContactsApi`, `changes-feed`) — krok „Rdzeń API i BFF”; `@nexus/bff` (krok „Publikacja @nexus/bff”) — krok „Rdzeń API i BFF” (BFF i sesja w testach integracyjnych) i krok „Aplikacja webowa”; `@nexus/sync` (krok „Uogólnienie packages/sync do JmapTypeBackend<T>”, `JmapTypeBackend<ContactCard>`) — krok „Aplikacja webowa” (tryb offline); `@nexus/events` (krok „events-ts”) — krok „Zdarzenia contacts.*”; `@nexus/app-contract` (kroki od „nexus-contract check-extensions — warstwy 1 i 2 z listą free-bez-ai.json” do „Zestaw zgodności conformance/service szkieletu usługi”) — krok „Repozytorium nexus-contacts z szablonu, kontrola jakości”; `@nexus/design-react`, `@nexus/design-shell` (kroki „@nexus/design-styles + @nexus/design-react”, „@nexus/design-shell”) — kroki „Aplikacja webowa”, „Punkty rozszerzeń Premium”; `@nexus/identity-client`, `@nexus/entitlements` (kroki „Pakiety klienckie nexus-identity-client”, „Biblioteka @nexus/entitlements”) — krok „Rdzeń API i BFF” (kroki własne w `plan-wykonawczy-contacts.md`). Przy opóźnieniu kroku „Publikacja @nexus/bff” albo „Uogólnienie packages/sync do JmapTypeBackend<T>” — przypięta wersja przedpremierowa `0.x`, bez kopii kodu.
 
 ## 5. Interfejsy
 
 ### 5.1 API REST `/api/contacts/v1/`
 
-Trasy powłoki w BFF (zał. A.9, `solutions/08-r08.md` rozdz. 5): `GET /api/contacts/v1/shell/context`, `PATCH /api/contacts/v1/shell/preferences`, `GET /api/contacts/v1/shell/suggest` (podpowiedzi Nexus Search przez `GET /api/search/v1/internal/accounts/{sub}/suggest`), `GET /api/contacts/v1/shell/avatar`, `POST /api/contacts/v1/auth/logout`; pomocniki `nexus-api-contracts` / `@nexus/api-contracts`; klient `nexus-contacts-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność `home.15`, `design.10`.
+Trasy powłoki w BFF (załącznik „Rejestr aplikacji” w `architektura-nexus.md`, `solutions/08-r08.md`, rozdział „Powłoka Nexus Home — kontrakt”): `GET /api/contacts/v1/shell/context`, `PATCH /api/contacts/v1/shell/preferences`, `GET /api/contacts/v1/shell/suggest` (podpowiedzi Nexus Search przez `GET /api/search/v1/internal/accounts/{sub}/suggest`), `GET /api/contacts/v1/shell/avatar`, `POST /api/contacts/v1/auth/logout`; pomocniki `nexus-api-contracts` / `@nexus/api-contracts`; klient `nexus-contacts-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność od kroków „Kontekst powłoki i API wewnętrzne powłoki” i „@nexus/design-shell”.
 
-Konwencje jak w `architektura-calendar.md` rozdz. 5.1 (dwa nasłuchy procesu `api`: publiczny `+2` z `/health/*` i wewnętrzny `+1` z trasami usługowymi i `/metrics`; błędy z katalogu `problemy.json`). Zakresy (K7, rozstrzygnięcie 9): `nexus.contacts.write` (odczyt i zapis), `nexus.contacts.read` (odczyt, w tym podpowiedzi i zgłoszenie użycia dla Mail, Calendar i Chat), wewnętrzny `nexus.contacts.internal` (klient `nexus-search-service`).
+Konwencje jak w `architektura-calendar.md`, rozdział „API REST `/api/calendar/v1/`” (dwa nasłuchy procesu `api`: publiczny `+2` z `/health/*` i wewnętrzny `+1` z trasami usługowymi i `/metrics`; błędy z katalogu `problemy.json`). Zakresy (decyzja „Zakres podpowiedzi” w tabeli „Rozstrzygnięcia projektowe”, rozstrzygnięcie „Tokeny”): `nexus.contacts.write` (odczyt i zapis), `nexus.contacts.read` (odczyt, w tym podpowiedzi i zgłoszenie użycia dla Mail, Calendar i Chat), wewnętrzny `nexus.contacts.internal` (klient `nexus-search-service`).
 
 | Metoda | Trasa | Opis | Zakres |
 |---|---|---|---|
@@ -139,7 +139,7 @@ Konwencje jak w `architektura-calendar.md` rozdz. 5.1 (dwa nasłuchy procesu `ap
 | PATCH | `/contacts/{contact_id}` | częściowa zmiana (JSON Merge Patch → `ContactCard/set` `update`), `If-Match` | `nexus.contacts.write` |
 | DELETE | `/contacts/{contact_id}` | usunięcie (usuwa też z `members` grup) | `nexus.contacts.write` |
 | GET | `/contacts/{contact_id}/photo` | zdjęcie (blob JMAP) | `nexus.contacts.read` |
-| PUT | `/contacts/{contact_id}/photo` | zdjęcie kontaktu (JPEG, PNG, WebP; `CONTACTS_PHOTO_MAX_BYTES`, propozycja 1 MiB; serwer zmniejsza do 512 px i usuwa metadane EXIF); `If-Match` karty; gdy `used + rozmiar > limit` metryki `storage.bytes` (`GET /api/billing/v1/entitlements/{sub}` przez `@nexus/entitlements`) → `429 limit-planu` (`solutions/04-r04.md` rozdz. 6.3, D15: `limit_name`, `limit`, `used`, `requested`, `manage_url`) | `nexus.contacts.write` |
+| PUT | `/contacts/{contact_id}/photo` | zdjęcie kontaktu (JPEG, PNG, WebP; `CONTACTS_PHOTO_MAX_BYTES`, propozycja 1 MiB; serwer zmniejsza do 512 px i usuwa metadane EXIF); `If-Match` karty; gdy `used + rozmiar > limit` metryki `storage.bytes` (`GET /api/billing/v1/entitlements/{sub}` przez `@nexus/entitlements`) → `429 limit-planu` (`solutions/04-r04.md`, rozdział „Egzekwowanie”, decyzja o odpowiedzi 429: `limit_name`, `limit`, `used`, `requested`, `manage_url`) | `nexus.contacts.write` |
 | DELETE | `/contacts/{contact_id}/photo` | usunięcie zdjęcia (zawsze dozwolone) | `nexus.contacts.write` |
 | GET | `/groups` | grupy | `nexus.contacts.read` |
 | POST / PATCH / DELETE | `/groups`, `/groups/{group_id}` | grupy (`name`, `members`) | `nexus.contacts.write` |
@@ -151,17 +151,17 @@ Konwencje jak w `architektura-calendar.md` rozdz. 5.1 (dwa nasłuchy procesu `ap
 | POST | `/duplicates/merge` | scalenie: `{target_id, source_ids[], field_choices}` → karta docelowa zaktualizowana, źródła usunięte, członkostwa grup przeniesione — jedno żądanie JMAP | `nexus.contacts.write` |
 | POST | `/duplicates/dismiss` | oznaczenie pary jako różne osoby | `nexus.contacts.write` |
 | GET | `/suggestions` | podpowiedzi: `q` (≥ 1 znak), `limit` ≤ 20, `context` (`mail`, `calendar`, `chat`); wynik `[{display_name, address, contact_id, source, group_id}]`, `source`: `contact` albo `recent`; grupy zwracane jako jedna pozycja rozwijana do adresów; dla `context=chat` tylko adresy kont Nexus (pole `nexus_account: true`, sprawdzenie przez `Principal/query` z pamięcią 10 min) | `nexus.contacts.read` |
-| POST | `/suggestions/usage` | zgłoszenie użytych adresów po wysyłce `{"addresses": [{"address", "display_name"}] (≤ 100), "context": "mail"\|"calendar"}` → aktualizacja `address_suggestions` (źródło `recent`, `use_count`, `last_used_at`); 204; wywołuje BFF webmaila (`architektura-mail.md` D13) | `nexus.contacts.read` |
+| POST | `/suggestions/usage` | zgłoszenie użytych adresów po wysyłce `{"addresses": [{"address", "display_name"}] (≤ 100), "context": "mail"\|"calendar"}` → aktualizacja `address_suggestions` (źródło `recent`, `use_count`, `last_used_at`); 204; wywołuje BFF webmaila (`architektura-mail.md`, decyzja „Brak zdarzenia `mail.message.sent`”) | `nexus.contacts.read` |
 | POST | `/contacts/from-address` | „Dodaj do kontaktów” z nagłówka wiadomości (`display_name`, `address`); idempotentne po adresie | `nexus.contacts.write` |
-| POST | `/premium-extension-events` | zdarzenie lejka `{extension_id, kind: viewed|activated, surface, session_id}` → `contacts.premium_extension.<kind>` (`architektura-nexus.md` zał. A.8); `extension_id` spoza deklaracji → 422 `walidacja` | `nexus.contacts.read` |
+| POST | `/premium-extension-events` | zdarzenie lejka `{extension_id, kind: viewed|activated, surface, session_id}` → `contacts.premium_extension.<kind>` (`architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”); `extension_id` spoza deklaracji → 422 `walidacja` | `nexus.contacts.read` |
 | GET | `/sync-info` | adres CardDAV i instrukcja | `nexus.contacts.read` |
 
 Trasy usługowe (port wewnętrzny):
 
 | Metoda | Trasa | Opis | Zakres |
 |---|---|---|---|
-| GET | `/internal/search-documents?user_id=&since=&cursor=`, `/internal/search-documents/{document_id}?user_id=` | dokumenty indeksu w formacie pakietu `search-contract` (`architektura-search.md`, `search.08`): `contact:<jmap_id>`, `group:<jmap_id>`; 404/410 dla usuniętych | `nexus.contacts.internal` |
-| GET | `/health/live`, `/health/ready?rodzaj=lekka\|ciezka` | kontrola zdrowia `architektura-platforma.md` część E 6.3 (rozstrzygnięcie 10): lekka — PostgreSQL, Valkey szyny, JWKS; ciężka — dodatkowo Stalwart, opóźnienie grup `contacts.*`, wiek `event_outbox`, wpisy w strumieniu martwych; `{skladnik: "contacts", wersja, kontrole}`; na porcie usługi każdego procesu | — (Caddy nie wystawia) |
+| GET | `/internal/search-documents?user_id=&since=&cursor=`, `/internal/search-documents/{document_id}?user_id=` | dokumenty indeksu w formacie pakietu `search-contract` (`architektura-search.md`, krok „Pakiet kontraktu dla aplikacji”): `contact:<jmap_id>`, `group:<jmap_id>`; 404/410 dla usuniętych | `nexus.contacts.internal` |
+| GET | `/health/live`, `/health/ready?rodzaj=lekka\|ciezka` | kontrola zdrowia `architektura-platforma.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Kontrakt gotowości i kontrole `doctor`” (rozstrzygnięcie „Kontrola stanu i metryki”): lekka — PostgreSQL, Valkey szyny, JWKS; ciężka — dodatkowo Stalwart, opóźnienie grup `contacts.*`, wiek `event_outbox`, wpisy w strumieniu martwych; `{skladnik: "contacts", wersja, kontrole}`; na porcie usługi każdego procesu | — (Caddy nie wystawia) |
 
 ### 5.2 Protokoły standardowe
 
@@ -174,7 +174,7 @@ Trasy usługowe (port wewnętrzny):
 
 ### 5.3 Zdarzenia
 
-Strumień `nexus:events:contacts` (użytkownik ACL Valkey `nexus_contacts`, prawo `XADD` tylko do tego strumienia), publikacja wyłącznie przez `event_outbox` bazy `nexus_contacts` i `outbox-relay` procesu `worker` (K6). Koperta jak w `architektura-calendar.md` rozdz. 5.3 (`source` = `nexus-contacts/worker` albo `nexus-contacts/api`, `subject` = `sub`, `data.object_id` = `<accountId>:<id JMAP>`). W `data` bez imion, nazw, adresów, telefonów i nazw grup (`solutions/04-r04.md` rozdz. 5.4). Wiersze rejestru `nexus-platform/contracts/zdarzenia/registry.json`:
+Strumień `nexus:events:contacts` (użytkownik ACL Valkey `nexus_contacts`, prawo `XADD` tylko do tego strumienia), publikacja wyłącznie przez `event_outbox` bazy `nexus_contacts` i `outbox-relay` procesu `worker` (decyzja „Nadawcą zmian `contacts.*` jest proces `worker`”). Koperta jak w `architektura-calendar.md`, rozdział „Zdarzenia” (`source` = `nexus-contacts/worker` albo `nexus-contacts/api`, `subject` = `sub`, `data.object_id` = `<accountId>:<id JMAP>`). W `data` bez imion, nazw, adresów, telefonów i nazw grup (`solutions/04-r04.md`, rozdział „Koperta (wiążąca)”). Wiersze rejestru `nexus-platform/contracts/zdarzenia/registry.json`:
 
 | Typ | Proces logiczny | `data.object_id` | `data` | Konsumenci (grupy) |
 |---|---|---|---|---|
@@ -185,17 +185,17 @@ Strumień `nexus:events:contacts` (użytkownik ACL Valkey `nexus_contacts`, praw
 | `contacts.duplicates.detected` | `contacts-events` | — (zdarzenie konta; `subject` = `sub`) | `candidate_groups` (liczba) | `home.notifier` (najwyżej raz na dobę) |
 | `contacts.premium_extension.viewed` / `.activated` | `api` | — | `extension_id`, `plan`, `surface`, `session_id`; w `activated` także `target` | `billing.funnel` |
 
-Katalog powiadomień `solutions/07-r07.md` nie ma źródeł Contacts w pierwszym wydaniu; `contacts.import.completed` i `contacts.duplicates.detected` są źródłami drugiego wydania. Do tego czasu stan importu pokazuje aplikacja (`GET /imports/{id}`), a liczbę duplikatów — plakietka w widoku „Duplikaty”.
+Katalog powiadomień `solutions/07-r07.md` (rozstrzygnięcie „Powiadomienia w ekosystemie Nexus”) nie ma źródeł Contacts w pierwszym wydaniu; `contacts.import.completed` i `contacts.duplicates.detected` są źródłami drugiego wydania. Do tego czasu stan importu pokazuje aplikacja (`GET /imports/{id}`), a liczbę duplikatów — plakietka w widoku „Duplikaty”.
 
 Konsumowane (idempotencja przez `processed_events`):
 
 | Typ | Strumień | Grupa | Działanie |
 |---|---|---|---|
-| `identity.account.export_requested` | `nexus:events:identity` | `contacts.events` | protokół eksportu `solutions/04-r04.md` rozdz. 7.3 — rozdz. 13 |
-| `identity.account.deleted` | `nexus:events:identity` | `contacts.events` | usunięcie danych pomocniczych i potwierdzenie `receipts` — rozdz. 13 |
+| `identity.account.export_requested` | `nexus:events:identity` | `contacts.events` | protokół eksportu `solutions/04-r04.md`, rozdział „Eksport (rozstrzygnięcie 5)” — rozdział „Cykl życia konta: usuwanie i eksport” |
+| `identity.account.deleted` | `nexus:events:identity` | `contacts.events` | usunięcie danych pomocniczych i potwierdzenie `receipts` — rozdział „Cykl życia konta: usuwanie i eksport” |
 | `billing.entitlements.changed` | `nexus:events:billing` | `contacts.events` | unieważnienie pamięci limitów `contacts.entries`, `storage.bytes` |
 
-Nie konsumowane: `billing.usage.threshold_reached` (stan licznika z migawki `nexus-billing`), `mail.mailbox.created` (zakładanie leniwe, K8).
+Nie konsumowane: `billing.usage.threshold_reached` (stan licznika z migawki `nexus-billing`), `mail.mailbox.created` (zakładanie leniwe, decyzja „Domyślna książka adresowa zakładana leniwie”).
 
 ## 6. Model danych
 
@@ -212,51 +212,51 @@ Nie konsumowane: `billing.usage.threshold_reached` (stan licznika z migawki `nex
 | Tabela | Klucz | Kolumny | Rola |
 |---|---|---|---|
 | `jmap_sync_state` | (`user_id`, `data_type`) | `state`, `updated_at` | stan `ContactCard/changes` |
-| `address_suggestions` | (`user_id`, `address`) | `display_name`, `contact_id` (null dla `recent`), `source`, `use_count`, `last_used_at`, `search_terms` (`tsvector` + indeks trigramowy `pg_trgm` po imieniu, nazwisku i adresie) | podpowiedzi (K2); odtwarzalne z JMAP (poza `recent`) |
+| `address_suggestions` | (`user_id`, `address`) | `display_name`, `contact_id` (null dla `recent`), `source`, `use_count`, `last_used_at`, `search_terms` (`tsvector` + indeks trigramowy `pg_trgm` po imieniu, nazwisku i adresie) | podpowiedzi (decyzja „Podpowiedzi adresów z indeksu pomocniczego w PostgreSQL”); odtwarzalne z JMAP (poza `recent`) |
 | `duplicate_candidates` | `id` UUIDv7 | `user_id`, `contact_ids` (tablica posortowana), `reason`, `detected_at` | wyniki wykrywania |
 | `duplicate_dismissals` | (`user_id`, `contact_uid_a`, `contact_uid_b`) | `dismissed_at` | pary oznaczone jako różne osoby |
 | `imports` | `id` UUIDv7 | `user_id`, `book_id`, `format`, `status`, `accepted`, `merged`, `rejected`, `errors` JSONB, `created_at`, `finished_at` | importy |
 | `search_changes` | `id` bigserial | `user_id`, `document_id`, `change`, `changed_at` | dziennik zmian dla indeksatora (7 dni) |
-| `event_outbox` | `id` | DDL `architektura-nexus.md` zał. A.5 | outbox transakcyjny |
+| `event_outbox` | `id` | DDL `architektura-nexus.md`, załącznik „Koperta zdarzeń i publikacja” | outbox transakcyjny |
 | `processed_events` | (`group_name`, `event_id`) | `processed_at` | idempotencja grupy `contacts.events` |
-| `account_lifecycle_runs` | (`kind`, `operation_id`) | `user_id`, `status`, `counts`, `sha256`, `completed_at` | idempotentne usuwanie i eksport, jak w `nexus_calendar` (`architektura-calendar.md` rozdz. 6.2) |
+| `account_lifecycle_runs` | (`kind`, `operation_id`) | `user_id`, `status`, `counts`, `sha256`, `completed_at` | idempotentne usuwanie i eksport, jak w `nexus_calendar` (`architektura-calendar.md`, rozdział „Dane pomocnicze — PostgreSQL, baza `nexus_calendar`”) |
 
 ## 7. Zależności 
 
 | Składnik | Kierunek | Interfejs | Wymagane w kroku | Charakter |
 |---|---|---|---|---|
-| `mail` | korzysta z | Stalwart: JMAP Contacts, CardDAV — plan z katalogiem OIDC (`mail.03`) i stos testowy (`mail.08`); klucze usługowe `svc-contacts-indexer` i `svc-contacts-api` (K4), trasa `GET /api/mail/v1/internal/stalwart-accounts/{sub}` (`mail.03`, `mail.21`); konto Stalwarta bez adresu po `identity.account.created` (`mail.21`) | `contacts.02`, `contacts.05` | twarda |
-| `mail` | korzysta z | `@nexus/jmap-client` (`ContactsApi`, `changes-feed`) opublikowany (`mail.07`) | `contacts.02` | twarda |
-| `mail` | korzysta z | biblioteka `@nexus/bff` (`mail.16`) | `contacts.02`, `contacts.06` | twarda (zastępczo przypięta wersja `0.x`) |
-| `mail` | korzysta z | biblioteka `@nexus/sync` z `JmapTypeBackend<ContactCard>` (`mail.17`) | `contacts.06` | miękka (bez niej widoki tylko online; scenariusz offline kroku 6 czeka na `mail.17`) |
-| `mail` | korzysta z | publikacja CardDAV przez Caddy (`mail.12`) | `contacts.10` | twarda |
-| `mail` | dostarcza dla | panel „Kontakty” gotowy do przejęcia z webmaila; `GET /suggestions`, `POST /suggestions/usage` (K5), `POST /contacts/from-address`, pakiet `suggest-client` (zastępuje `suggestAddresses` w `mail-app.tsx`, `architektura-mail.md` D19) — `mail.06` czeka na `contacts.06` (panel) i `contacts.05` (podpowiedzi) | `contacts.05`, `contacts.06` | twarda (dla `architektura-mail.md`) |
-| `calendar` | dostarcza dla | `GET /suggestions` (`context=calendar`) | `contacts.05` | miękka |
-| `chat` | dostarcza dla | `GET /suggestions` (`context=chat`) — zakres `nexus.contacts.read` (K7); kroki `architektura-chat.md` `chat.10`, `chat.13` | `contacts.05` | miękka |
-| `search` | dostarcza dla | zdarzenia `contacts.*`, `GET /internal/search-documents*` — `search.09` czeka na `contacts.08` | `contacts.08` | miękka |
-| `search` | korzysta z | pakiet `search-contract` (`search.08`) | `contacts.08` | twarda |
-| `tozsamosc` | korzysta z | klienci `nexus-contacts-web` (poufny, BFF), `nexus-contacts-service` (`client_credentials`), serwer zasobów `nexus-contacts` (`tozsamosc.05`); `@nexus/identity-client` (`tozsamosc.07`); odbiorca `nexus-mail` na liście zasobów `nexus-contacts-web` (`resource`); wpis `contacts` w `deletion_consumers` i część eksportu (`tozsamosc.16`) | `contacts.02`, `contacts.13` | twarda |
-| `platnosci` | korzysta z | zakresy `nexus.contacts.write`, `nexus.contacts.read` dla klientów Mail, Calendar, Chat; oświadczenia planu (`platnosci.U09`); `@nexus/entitlements` (`platnosci.U08`) — limit `contacts.entries`, `storage.bytes` | `contacts.02`, `contacts.09` | twarda |
-| `platforma` | korzysta z | miejsce składnika: konto, baza `nexus_contacts` z `pg_trgm`, użytkownik Valkey, Caddy, porty z rozdz. 12 (`platforma.E24`); przedsionek repozytorium (`platforma.E22`); kontrakt gotowości (`platforma.E17`) | `contacts.01`, `contacts.02`, `contacts.11` | twarda |
-| `platforma` | korzysta z | `platforma.W06` (szablon), `platforma.W07`–`platforma.W09` (artefakt, przedsionek repozytorium, promocja wewnętrzna), `platforma.W10`–`platforma.W12` (budowa główna, przedsionek ekosystemu, produkcja publiczna) | `contacts.01`, `contacts.11`, `contacts.14` | twarda |
-| `design` | korzysta z | `@nexus/design-react` (`design.06`), `@nexus/design-shell` ze slotem punktów rozszerzeń (`design.10`) | `contacts.06`, `contacts.09` | twarda |
-| `home` | dostarcza dla | składnik budowy głównej, wpis w rejestrze aplikacji (`home.07`) | `contacts.14` | miękka |
-| r04 (`solutions/04-r04.md`) | korzysta z | `@nexus/events` (`r04.R05`), `check-events` (`r04.R06`), `changes-feed` (`r04.R07`), testy konfliktów (`r04.R12`), zestawy cyklu życia (`r04.R10`, `r04.R11`) | `contacts.08`, `contacts.06`, `contacts.13` | twarda |
-| r04 (kontrakt aplikacji Free) | korzysta z | `r04.K01`–`r04.K05` (deklaracja, slot, `check-extensions`, generator E2E, strażnik wyjścia), `r04.K07` (`conformance/service`), `r04.K08` (szablon wpięcia) | `contacts.01`, `contacts.02`, `contacts.09` | twarda |
-| `r07` (`notifier`) | dostarcza dla | `contacts.import.completed`, `contacts.duplicates.detected` — źródła drugiego wydania `solutions/07-r07.md` | `contacts.08` | miękka |
-| `cloud` | dostarcza dla | wymaganie: CardDAV wyłączony dla nowych kont w instancji Nextclouda (`cloud.03`), zapis CardDAV zablokowany od O2 (W-C1) | `contacts.12` | twarda (dla migracji) |
-| `agent-nexus` | dostarcza dla | punkty rozszerzeń (rozdz. 10), API z zakresem agenta — konektor `contacts` w `agent-nexus.13` | `contacts.09` | miękka |
-| `migracja` | dostarcza dla | CLI `nexus-contacts-migrate` dla skryptu `kalendarze-kontakty` (`migracja.09`, okno `migracja.19`); wymagania z `plan-wykonawczy-contacts.md` rozdz. 3 | `contacts.12` | twarda (dla migracji) |
+| `mail` | korzysta z | Stalwart: JMAP Contacts, CardDAV — plan z katalogiem OIDC (krok „Środowiska planu production, test, przedsionek w stalwart-plan” w `plan-wykonawczy-mail.md`) i stos testowy (krok „Stos kontroli jakości”); klucze usługowe `svc-contacts-indexer` i `svc-contacts-api` (decyzja „Usługa API w TypeScript (NestJS 11), aplikacja webowa Next.js 16 + React 19 z BFF na @nexus/bff”), trasa `GET /api/mail/v1/internal/stalwart-accounts/{sub}` (kroki „Środowiska planu production, test, przedsionek w stalwart-plan”, „Konta Stalwarta dla wszystkich kont Nexus Home”); konto Stalwarta bez adresu po `identity.account.created` (krok „Konta Stalwarta dla wszystkich kont Nexus Home”) | kroki „Rdzeń API i BFF”, „Podpowiedzi adresów” w `plan-wykonawczy-contacts.md` | twarda |
+| `mail` | korzysta z | `@nexus/jmap-client` (`ContactsApi`, `changes-feed`) opublikowany (krok „Publikacja @nexus/jmap-client w rejestrze pakietów platformy”) | krok „Rdzeń API i BFF” | twarda |
+| `mail` | korzysta z | biblioteka `@nexus/bff` (krok „Publikacja @nexus/bff”) | kroki „Rdzeń API i BFF”, „Aplikacja webowa” | twarda (zastępczo przypięta wersja `0.x`) |
+| `mail` | korzysta z | biblioteka `@nexus/sync` z `JmapTypeBackend<ContactCard>` (krok „Uogólnienie packages/sync do JmapTypeBackend<T>”) | krok „Aplikacja webowa” | miękka (bez niej widoki tylko online; scenariusz offline kroku „Aplikacja webowa” czeka na krok „Uogólnienie packages/sync do JmapTypeBackend<T>”) |
+| `mail` | korzysta z | publikacja CardDAV przez Caddy (krok „deploy/”) | krok „Zgodność CardDAV i integracja z Mail” | twarda |
+| `mail` | dostarcza dla | panel „Kontakty” gotowy do przejęcia z webmaila; `GET /suggestions`, `POST /suggestions/usage` (decyzja „„Ostatnio używane” zasila trasa `POST /api/contacts/v1/suggestions/usage`”), `POST /contacts/from-address`, pakiet `suggest-client` (zastępuje `suggestAddresses` w `mail-app.tsx`, `architektura-mail.md`, decyzja „Podpowiedzi adresów w webmailu przechodzą na `suggest-client` i `GET /api/contacts/v1/suggestions`”) — krok „Webmail w powłoce Nexus Home” czeka na krok „Aplikacja webowa” (panel) i krok „Podpowiedzi adresów” (podpowiedzi) | kroki „Podpowiedzi adresów”, „Aplikacja webowa” | twarda (dla `architektura-mail.md`) |
+| `calendar` | dostarcza dla | `GET /suggestions` (`context=calendar`) | krok „Podpowiedzi adresów” | miękka |
+| `chat` | dostarcza dla | `GET /suggestions` (`context=chat`) — zakres `nexus.contacts.read` (decyzja „Zakres podpowiedzi”); kroki `architektura-chat.md` „Moderacja i ochrona przed spamem”, „Aplikacja web w powłoce @nexus/design-shell” | krok „Podpowiedzi adresów” | miękka |
+| `search` | dostarcza dla | zdarzenia `contacts.*`, `GET /internal/search-documents*` — krok „Odwzorowania sześciu źródeł” czeka na krok „Zdarzenia contacts.*” | krok „Zdarzenia contacts.*” | miękka |
+| `search` | korzysta z | pakiet `search-contract` (krok „Pakiet kontraktu dla aplikacji”) | krok „Zdarzenia contacts.*” | twarda |
+| `tozsamosc` | korzysta z | klienci `nexus-contacts-web` (poufny, BFF), `nexus-contacts-service` (`client_credentials`), serwer zasobów `nexus-contacts` (krok „Rejestr klientów i serwerów zasobów w bazie”); `@nexus/identity-client` (krok „Pakiety klienckie nexus-identity-client”); odbiorca `nexus-mail` na liście zasobów `nexus-contacts-web` (`resource`); wpis `contacts` w `deletion_consumers` i część eksportu (krok „Procedura usunięcia konta”) | kroki „Rdzeń API i BFF”, „Cykl życia konta” | twarda |
+| `platnosci` | korzysta z | zakresy `nexus.contacts.write`, `nexus.contacts.read` dla klientów Mail, Calendar, Chat; oświadczenia planu (krok „Reguła zakresów i przypadki oświadczeń dla nexus-identity”); `@nexus/entitlements` (krok „Biblioteka @nexus/entitlements”) — limit `contacts.entries`, `storage.bytes` | kroki „Rdzeń API i BFF”, „Punkty rozszerzeń Premium” | twarda |
+| `platforma` | korzysta z | miejsce składnika: konto, baza `nexus_contacts` z `pg_trgm`, użytkownik Valkey, Caddy, porty z rozdziału „Kontrakty wspólne, wartości składnika i oznaczenia” (krok „Miejsca dla aplikacji Free i usług Premium (19 składników), wyłącznie własne instancje Nexusa 2.0”); przedsionek repozytorium (krok „Przedsionek repozytorium (środowisko przedsionek)”); kontrakt gotowości (krok „doctor/”) | kroki „Repozytorium nexus-contacts z szablonu, kontrola jakości”, „Rdzeń API i BFF”, „Wydanie” | twarda |
+| `platforma` | korzysta z | krok „Szkielet repozytorium” (szablon), kroki od „Artefakt i rejestr” do „Promocja do produkcji wewnętrznej” (artefakt, przedsionek repozytorium, promocja wewnętrzna), kroki od „Budowa główna” do „Promocja publiczna i cofnięcie” (budowa główna, przedsionek ekosystemu, produkcja publiczna) | kroki „Repozytorium nexus-contacts z szablonu, kontrola jakości”, „Wydanie”, „Budowa główna i produkcja publiczna” | twarda |
+| `design` | korzysta z | `@nexus/design-react` (krok „@nexus/design-styles + @nexus/design-react”), `@nexus/design-shell` ze slotem punktów rozszerzeń (krok „@nexus/design-shell”) | kroki „Aplikacja webowa”, „Punkty rozszerzeń Premium” | twarda |
+| `home` | dostarcza dla | składnik budowy głównej, wpis w rejestrze aplikacji (krok „Rejestr, stan aplikacji i panel startowy”) | krok „Budowa główna i produkcja publiczna” | miękka |
+| rozstrzygnięcie „Wspólne dane i synchronizacja” (`solutions/04-r04.md`) | korzysta z | `@nexus/events` (krok „events-ts”), `check-events` (krok „nexus-contract check-events w kontroli jakości nadawcy i konsumenta”), `changes-feed` (krok „Źródła Stalwarta”), testy konfliktów (krok „Silnik offline @nexus/jmap-sync”), zestawy cyklu życia (kroki „Usunięcie”, „Eksport”) | kroki „Zdarzenia contacts.*”, „Aplikacja webowa”, „Cykl życia konta” | twarda |
+| rozstrzygnięcie „Wspólne dane i synchronizacja” (kontrakt aplikacji Free) | korzysta z | kroki od „Schemat deklaracji premium-extensions.schema.json” do „Strażnik wyjścia HTTP” (deklaracja, slot, `check-extensions`, generator E2E, strażnik wyjścia), krok „Zestaw zgodności conformance/service szkieletu usługi” (`conformance/service`), krok „Wpięcie kontraktu w szablon repozytorium” (szablon wpięcia) | kroki „Repozytorium nexus-contacts z szablonu, kontrola jakości”, „Rdzeń API i BFF”, „Punkty rozszerzeń Premium” | twarda |
+| rozstrzygnięcie „Powiadomienia w ekosystemie Nexus” (`notifier`) | dostarcza dla | `contacts.import.completed`, `contacts.duplicates.detected` — źródła drugiego wydania `solutions/07-r07.md` | krok „Zdarzenia contacts.*” | miękka |
+| `cloud` | dostarcza dla | wymaganie: CardDAV wyłączony dla nowych kont w instancji Nextclouda (krok „Instancja Nextcloud w nextcloud/ i jednostki w miejscu składnika”), zapis CardDAV zablokowany od startu okna przełączenia migracji: poczta, kalendarze, MX `nexus.mail.pl` (`W-C1`) | krok „Narzędzie migracji packages/migration” | twarda (dla migracji) |
+| `agent-nexus` | dostarcza dla | punkty rozszerzeń (rozdział „Punkty rozszerzeń Premium”), API z zakresem agenta — konektor `contacts` w kroku „Konektory danych aplikacji Free” | krok „Punkty rozszerzeń Premium” | miękka |
+| `migracja` | dostarcza dla | CLI `nexus-contacts-migrate` dla skryptu `kalendarze-kontakty` (`migracja.09`, okno `migracja.19`); wymagania z `plan-wykonawczy-contacts.md`, rozdział „Wymagania migracyjne (poza planem 2.0)” | krok „Narzędzie migracji packages/migration” | twarda (dla migracji) |
 
 ## 8. Wymagania do planu Stalwarta (realizuje `mail`)
 
 | Wymaganie | Uzasadnienie |
 |---|---|
 | Publikacja CardDAV (`/.well-known/carddav`) przez Caddy | synchronizacja klientów zewnętrznych |
-| Klucz API konta usługowego `svc-contacts-indexer` tylko do odczytu (`AddressBook/get`, `ContactCard/get`, `ContactCard/changes`), `allowedIps` = `127.0.0.1`, plik 0600 przez `LoadCredential` konta `nexus-contacts` (`architektura-mail.md` D11, D20, krok `mail.03`) | indeks podpowiedzi, duplikaty, zdarzenia, eksport |
-| Klucz API konta usługowego `svc-contacts-api` z zapisem `AddressBook`, `ContactCard`, `Blob` (`architektura-mail.md` rozdz. 4.2) | usługa API (K4) |
+| Klucz API konta usługowego `svc-contacts-indexer` tylko do odczytu (`AddressBook/get`, `ContactCard/get`, `ContactCard/changes`), `allowedIps` = `127.0.0.1`, plik 0600 przez `LoadCredential` konta `nexus-contacts` (`architektura-mail.md`, decyzje „Zdarzenia ze Stalwarta bez osobnego procesu mostu” i „Konta systemowe jako interfejsy dla innych składników”, krok „Środowiska planu production, test, przedsionek w stalwart-plan”) | indeks podpowiedzi, duplikaty, zdarzenia, eksport |
+| Klucz API konta usługowego `svc-contacts-api` z zapisem `AddressBook`, `ContactCard`, `Blob` (`architektura-mail.md`, rozdział „Protokoły standardowe”) | usługa API (decyzja „Usługa API w TypeScript (NestJS 11), aplikacja webowa Next.js 16 + React 19 z BFF na @nexus/bff”) |
 | Limit rozmiaru zdjęcia kontaktu w planie (wartość z `nexus-billing`) | przydział Free |
-| Moduł `events` `control-plane` nie publikuje zdarzeń dla `AddressBook` i `ContactCard` (K6, `architektura-mail.md` D11) | jeden nadawca `contacts.*` |
+| Moduł `events` `control-plane` nie publikuje zdarzeń dla `AddressBook` i `ContactCard` (decyzja „Nadawcą zmian `contacts.*` jest proces `worker`”, `architektura-mail.md`, decyzja „Zdarzenia ze Stalwarta bez osobnego procesu mostu”) | jeden nadawca `contacts.*` |
 | `trustContacts: true` pozostaje (`stalwart-plan/src/plan.ts`) | spójność z dzisiejszym planem; scalanie i import wpływają na filtr spamu — opis w pomocy (`solutions/15-r15.md`) |
 
 ## 9. Tabela przejścia kodu
@@ -265,20 +265,20 @@ Nie konsumowane: `billing.usage.threshold_reached` (stan licznika z migawki `nex
 |---|---|---|
 | `nexus-mail/packages/jmap-client/src/contacts.ts` | zostaje w `@nexus/jmap-client` (właściciel `mail`) | rozszerzenia przez PR do `mail`: `AddressBook/set`, `ContactCard/changes`, `ContactCard/parse`, pola `addresses`, `media`, `members`, `kind`; `search` zostaje dla trybu offline |
 | `nexus-mail/apps/web/src/components/contacts-panel.tsx` (+ test) | `nexus-contacts/apps/web` | punkt wyjścia widoku listy |
-| `nexus-mail/apps/web/src/components/mail-app.tsx` `suggestAddresses` | zastąpione `suggest-client` → `GET /api/contacts/v1/suggestions` w webmailu (zmienia `architektura-mail.md`, D19, `mail.06`) | wydzielić |
+| `nexus-mail/apps/web/src/components/mail-app.tsx` `suggestAddresses` | zastąpione `suggest-client` → `GET /api/contacts/v1/suggestions` w webmailu (zmienia `architektura-mail.md`, decyzja „Podpowiedzi adresów w webmailu przechodzą na `suggest-client` i `GET /api/contacts/v1/suggestions`”, krok „Webmail w powłoce Nexus Home”) | wydzielić |
 | `nexus-mail/tests/e2e/contacts.spec.ts` | test panelu → `nexus-contacts/tests/e2e`; test podpowiedzi adresata zostaje w `nexus-mail` (sprawdza integrację) | rozdzielić |
 
-Do zbudowania od nowa: `apps/api`, `apps/worker`, `packages/contacts-domain`, `packages/migration`, grupy, import i eksport vCard/CSV, wykrywanie i scalanie duplikatów, indeks podpowiedzi zasilany kontaktami i trasą `POST /suggestions/usage`, edycja pełnej karty (adresy, daty, zdjęcie z kontrolą przestrzeni), testy zgodności CardDAV, deklaracja `extensions/premium.json`, konsument usuwania konta, część eksportu `.vcf`. BFF i tryb offline — biblioteki `@nexus/bff`, `@nexus/sync` (`mail.16`, `mail.17`), nie kod `nexus-contacts`.
+Do zbudowania od nowa: `apps/api`, `apps/worker`, `packages/contacts-domain`, `packages/migration`, grupy, import i eksport vCard/CSV, wykrywanie i scalanie duplikatów, indeks podpowiedzi zasilany kontaktami i trasą `POST /suggestions/usage`, edycja pełnej karty (adresy, daty, zdjęcie z kontrolą przestrzeni), testy zgodności CardDAV, deklaracja `extensions/premium.json`, konsument usuwania konta, część eksportu `.vcf`. BFF i tryb offline — biblioteki `@nexus/bff`, `@nexus/sync` (kroki „Publikacja @nexus/bff”, „Uogólnienie packages/sync do JmapTypeBackend<T>”), nie kod `nexus-contacts`.
 
 Do wygaszenia: panel „Kontakty” w webmailu (zastąpiony odnośnikiem do Nexus Contacts i okienkiem „Dodaj do kontaktów” w czytniku). W Nexus AI nie ma kodu kontaktów do wygaszenia.
 
-## 10. Punkty rozszerzeń Premium (`architektura-nexus.md` zał. A.8)
+## 10. Punkty rozszerzeń Premium (`architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”)
 
-Mechanizm jak w `architektura-calendar.md` rozdz. 11 (komponent `ExtensionSlot` z `@nexus/design-shell`, lejek `POST /api/contacts/v1/premium-extension-events` → `contacts.premium_extension.viewed` / `.activated`, przejście do `{home}/premium?from=<extension_id>`); źródłem prawdy jest `extensions/premium.json` w korzeniu `nexus-contacts`. `data` nie zawiera adresów ani tekstu swobodnego — adresy karty usługa Premium pobiera z API Contacts tokenem z wymiany.
+Mechanizm jak w `architektura-calendar.md`, rozdział „Punkty rozszerzeń Premium” (komponent `ExtensionSlot` z `@nexus/design-shell`, lejek `POST /api/contacts/v1/premium-extension-events` → `contacts.premium_extension.viewed` / `.activated`, przejście do `{home}/premium?from=<extension_id>`); źródłem prawdy jest `extensions/premium.json` w korzeniu `nexus-contacts`. `data` nie zawiera adresów ani tekstu swobodnego — adresy karty usługa Premium pobiera z API Contacts tokenem z wymiany.
 
 | `id` | `place` (`view`, `placement`, `anchor`, `route`) | `trigger` | `action` | `data` | `required_scopes` | `free_behavior` | Uwagi |
 |---|---|---|---|---|---|---|---|
-| `contacts.contact.enrich` | `contact_card`, `toolbar`, `header.actions`, `/contacts/:contact_id` | `premium-contacts-contact-enrich` | `enrich` | `contact_id` (`jmap-id`, wymagane) | `nexus.agent`, `nexus.contacts.write`, `nexus.mail.read` | `teaser` | agent proponuje pola (organizacja, stanowisko, telefon) z podpisów wiadomości użytkownika przez API Mail w granicach zgód r05; zapis do karty dopiero po akceptacji pól (`PATCH /contacts/{id}`) |
+| `contacts.contact.enrich` | `contact_card`, `toolbar`, `header.actions`, `/contacts/:contact_id` | `premium-contacts-contact-enrich` | `enrich` | `contact_id` (`jmap-id`, wymagane) | `nexus.agent`, `nexus.contacts.write`, `nexus.mail.read` | `teaser` | agent proponuje pola (organizacja, stanowisko, telefon) z podpisów wiadomości użytkownika przez API Mail w granicach zgód z rozstrzygnięcia „Pamięć agenta między aplikacjami (Nexus Memory)”; zapis do karty dopiero po akceptacji pól (`PATCH /contacts/{id}`) |
 | `contacts.duplicates.resolve_assist` | `duplicates`, `toolbar`, `toolbar.end`, `/contacts/duplicates` | `premium-contacts-duplicates-resolve-assist` | `resolve_assist` | `candidate_group_id` (`uuid`, wymagane) | `nexus.agent`, `nexus.contacts.write` | `hidden` | `candidate_group_id` = wiersz `duplicate_candidates` |
 | `contacts.group.suggest` | `groups`, `toolbar`, `toolbar.end`, `/contacts/groups` | `premium-contacts-group-suggest` | `suggest` | `address_book_id` (`jmap-id`) | `nexus.agent`, `nexus.contacts.write` | `hidden` | agent czyta karty przez API |
 | `contacts.contact.relationship_brief` | `contact_card`, `side_panel`, `sidebar.end`, `/contacts/:contact_id` | `premium-contacts-contact-relationship-brief` | `relationship_brief` | `contact_id` (`jmap-id`, wymagane) | `nexus.agent`, `nexus.contacts.read`, `nexus.mail.read`, `nexus.calendar.read` | `teaser` | adresy karty agent pobiera z API Contacts, korespondencję i wydarzenia z API Mail i Calendar |
@@ -334,89 +334,89 @@ Fragment deklaracji:
 
 | Obszar | Rozwiązanie |
 |---|---|
-| Uwierzytelnienie i izolacja | jak `architektura-calendar.md` rozdz. 12 (klucz `svc-contacts-api` wyłącznie na koncie wyznaczonym z `sub`, kontrola `myRights`); `GET /suggestions` przyjmuje `nexus.contacts.read` (K7); odpowiedź podpowiedzi celowo wąska: bez pełnych kart |
+| Uwierzytelnienie i izolacja | jak `architektura-calendar.md`, rozdział „Bezpieczeństwo i limity Free” (klucz `svc-contacts-api` wyłącznie na koncie wyznaczonym z `sub`, kontrola `myRights`); `GET /suggestions` przyjmuje `nexus.contacts.read` (decyzja „Zakres podpowiedzi”); odpowiedź podpowiedzi celowo wąska: bez pełnych kart |
 | Wyliczanie kontaktów | `/suggestions` wymaga `q`, zwraca ≤ 20 pozycji, limit 30 żądań/s na użytkownika (pisanie w polu adresata), odpowiedź bez telefonów i notatek |
-| Przekroczenie przestrzeni (`solutions/04-r04.md` rozdz. 6.4, D15) | zapis kart, grup, import vCard bez zdjęć działa przy każdym stanie licznika; zdjęcie kontaktu (`PUT /contacts/{id}/photo` i zdjęcia `PHOTO` w imporcie `.vcf`) — odmowa `429 limit-planu`, gdy `used + rozmiar > limit` metryki `storage.bytes` (`GET /api/billing/v1/entitlements/{sub}` przez `@nexus/entitlements`, pamięć 60 s unieważniana przez `billing.entitlements.changed`); import przy przekroczeniu przyjmuje karty bez zdjęć i raportuje w `GET /imports/{id}` liczbę pominiętych zdjęć (`photos_skipped_quota`); niedostępność `nexus-billing` → zdjęcie przyjęte; usuwanie zawsze dozwolone |
+| Przekroczenie przestrzeni (`solutions/04-r04.md`, rozdział „Zachowanie aplikacji przy przekroczeniu”) | zapis kart, grup, import vCard bez zdjęć działa przy każdym stanie licznika; zdjęcie kontaktu (`PUT /contacts/{id}/photo` i zdjęcia `PHOTO` w imporcie `.vcf`) — odmowa `429 limit-planu`, gdy `used + rozmiar > limit` metryki `storage.bytes` (`GET /api/billing/v1/entitlements/{sub}` przez `@nexus/entitlements`, pamięć 60 s unieważniana przez `billing.entitlements.changed`); import przy przekroczeniu przyjmuje karty bez zdjęć i raportuje w `GET /imports/{id}` liczbę pominiętych zdjęć (`photos_skipped_quota`); niedostępność `nexus-billing` → zdjęcie przyjęte; usuwanie zawsze dozwolone |
 | Import | limity konfiguracji `CONTACTS_IMPORT_MAX_BYTES`, `CONTACTS_IMPORT_MAX_CARDS` (propozycja 10 MiB, 10 000); zdjęcia z URL w vCard (`PHOTO;VALUE=uri`) pomijane — bez pobierania zasobów zewnętrznych (SSRF); CSV: ochrona przed wstrzyknięciem formuł w eksporcie CSV (prefiks `'` dla `=`, `+`, `-`, `@`) |
 | Scalanie | jedno żądanie JMAP (`update` + `destroy`), wynik zapisany w dzienniku `contacts.contact.merged`; brak cofnięcia w v1 — okno potwierdzenia z podglądem karty wynikowej |
 | Dane w zdarzeniach | bez imion, adresów i telefonów |
-| PostgreSQL | `address_suggestions` zawiera adresy i imiona (dane osobowe, w tym adresy korespondentów zgłoszone przez `POST /suggestions/usage`) — szyfrowanie dysku platformy, usuwanie przez konsumenta usuwania konta (rozdz. 13), retencja `recent` 365 dni od ostatniego użycia; adresy nie są zapisywane w dziennikach |
+| PostgreSQL | `address_suggestions` zawiera adresy i imiona (dane osobowe, w tym adresy korespondentów zgłoszone przez `POST /suggestions/usage`) — szyfrowanie dysku platformy, usuwanie przez konsumenta usuwania konta (rozdział „Cykl życia konta: usuwanie i eksport”), retencja `recent` 365 dni od ostatniego użycia; adresy nie są zapisywane w dziennikach |
 | Limity Free | bez limitów liczbowych w kodzie; zajętość wlicza się do przydziału konta Stalwarta (składowa `mail` licznika); wartości z `nexus-billing` |
 
 ## 12. Dane do runbooka
 
 | Pozycja | Wartość |
 |---|---|
-| Jednostki systemd (konwencja `architektura-platforma.md` część E 5.1) | `danaco-nexus-contacts-web.service`, `danaco-nexus-contacts-api.service` (dwa nasłuchy), `danaco-nexus-contacts-worker.service` (jedna instancja, dzierżawa w Valkey `contacts:worker:lease`), `danaco-nexus-contacts-migracje.service` (`oneshot`), `danaco-nexus-contacts.target`; przedsionki `…-test`, `…-przedsionek` |
+| Jednostki systemd (konwencja `architektura-platforma.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Konwencje (wiążące dla 26 składników)”) | `danaco-nexus-contacts-web.service`, `danaco-nexus-contacts-api.service` (dwa nasłuchy), `danaco-nexus-contacts-worker.service` (jedna instancja, dzierżawa w Valkey `contacts:worker:lease`), `danaco-nexus-contacts-migracje.service` (`oneshot`), `danaco-nexus-contacts.target`; przedsionki `…-test`, `…-przedsionek` |
 | Konta i baza | konto `nexus-contacts` (`-test`, `-przedsionek`); baza `nexus_contacts` / rola `nexus_contacts_app` (przedsionki `_test`, `_przedsionek`); użytkownik Valkey `nexus_contacts` z prawem `XADD nexus:events:contacts` |
-| Porty (`127.0.0.1`, n = 12; tabela miejsc `architektura-platforma.md` część E 5.3) | według tabeli 0.1: `+0` 9320 (przedsionki 9325, 9327) — web i BFF, `/health/*`; `+1` 9321 (9326, 9328) — `api`, port wewnętrzny `/api/contacts/v1/internal/*`, `/metrics`; `+2` 9322 — `api` publiczne `/api/contacts/v1/*`, `/health/*`; `+3` 9323 — `worker`: `/health/*`, `/metrics`; `+2` i `+3` przedsionków z puli 9460–9499; nasłuch wyłącznie `127.0.0.1` |
+| Porty (`127.0.0.1`, n = 12; tabela miejsc `architektura-platforma.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Tabela docelowa: 26 składników”) | według tabeli w rozdziale „Porty składnika”: `+0` 9320 (przedsionki 9325, 9327) — web i BFF, `/health/*`; `+1` 9321 (9326, 9328) — `api`, port wewnętrzny `/api/contacts/v1/internal/*`, `/metrics`; `+2` 9322 — `api` publiczne `/api/contacts/v1/*`, `/health/*`; `+3` 9323 — `worker`: `/health/*`, `/metrics`; `+2` i `+3` przedsionków z puli 9460–9499; nasłuch wyłącznie `127.0.0.1` |
 | Magazyny | Stalwart (prawda), PostgreSQL — baza `nexus_contacts` (rozszerzenie `pg_trgm`), Valkey środowiska, instancja szyny `danaco-nexus-valkey-events` |
 | Zimny start | PostgreSQL, Valkey, Valkey szyny, Stalwart, JWKS `nexus-identity` → `danaco-nexus-contacts-migracje` → `api` → `worker` (przekaźnik outboksu, nadrabia `ContactCard/changes`) → `web` |
 | Skutki awarii | `worker` zatrzymany → podpowiedzi z opóźnieniem (stary indeks), CRUD działa, zdarzenia czekają w `event_outbox`; PostgreSQL niedostępny → `POST /suggestions/usage` 503 (wysyłka poczty działa, zgłoszenie pominięte), a → `/suggestions` przełącza się na `ContactCard/query` z ograniczeniem do 200 kart (tryb awaryjny, metryka `contacts_suggest_fallback_total`); wysyłka poczty nie zależy od Contacts |
 | Odtworzenie | `worker --rebuild` (pełny skan `ContactCard/query` kont, odbudowa `address_suggestions` ze źródłem `contact`; `recent` z kopii platformy według automatyzacji zatwierdzonej przez właściciela) |
 | Zależności zewnętrzne | brak |
-| Kontrole | `GET /health/live`, `GET /health/ready?rodzaj=lekka\|ciezka` (kontrakt `architektura-platforma.md` część E 6.3, rozstrzygnięcie 10) na porcie usługi każdego procesu (`web` 9320, `api` 9322, `worker` 9323; Caddy nie wystawia `/health/*`), odpytywane przez `nexus-doctor`; próby dymne `nexus-release.toml`: logowanie, `GET /api/contacts/v1/suggestions?q=a` = 200, `PROPFIND /.well-known/carddav` = 301/207; metryki `contacts_suggest_latency_seconds` (p95 < 50 ms), `contacts_worker_lag_seconds`, `nexus_events_lag_seconds{group}` |
+| Kontrole | `GET /health/live`, `GET /health/ready?rodzaj=lekka\|ciezka` (kontrakt `architektura-platforma.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Kontrakt gotowości i kontrole `doctor`”, rozstrzygnięcie „Kontrola stanu i metryki”) na porcie usługi każdego procesu (`web` 9320, `api` 9322, `worker` 9323; Caddy nie wystawia `/health/*`), odpytywane przez `nexus-doctor`; próby dymne `nexus-release.toml`: logowanie, `GET /api/contacts/v1/suggestions?q=a` = 200, `PROPFIND /.well-known/carddav` = 301/207; metryki `contacts_suggest_latency_seconds` (p95 < 50 ms), `contacts_worker_lag_seconds`, `nexus_events_lag_seconds{group}` |
 
-## 13. Cykl życia konta: usuwanie i eksport (rozstrzygnięcia 4 i 5)
+## 13. Cykl życia konta: usuwanie i eksport (rozstrzygnięcia „Usunięcie konta” i „Eksport danych”)
 
 | Element | Zachowanie `nexus-contacts` |
 |---|---|
-| Usunięcie — wyzwalacz | zdarzenie `identity.account.deleted` (`subject` = `sub`, `data.deletion_id`) na `nexus:events:identity`, grupa `contacts.events`; koordynator `nexus-identity` (`architektura-tozsamosc.md` A.8, krok `tozsamosc.16`) blokuje konto przed publikacją (rozstrzygnięcie wiążące nr 4) |
-| Usunięcie — zakres | z `nexus_contacts` wiersze `address_suggestions` (w tym `recent` — dane osobowe korespondentów), `duplicate_candidates`, `duplicate_dismissals`, `imports`, `search_changes`, `jmap_sync_state`, niewysłane wpisy `event_outbox`; sesje BFF `contacts:*`; karty w Stalwarcie znikają z kontem Stalwarta (odbiorca `nexus-mail`, `solutions/04-r04.md` rozdz. 7.2) |
+| Usunięcie — wyzwalacz | zdarzenie `identity.account.deleted` (`subject` = `sub`, `data.deletion_id`) na `nexus:events:identity`, grupa `contacts.events`; koordynator `nexus-identity` (`architektura-tozsamosc.md`, krok „Procedura usunięcia konta”) blokuje konto przed publikacją (rozstrzygnięcie wiążące „Usunięcie konta”) |
+| Usunięcie — zakres | z `nexus_contacts` wiersze `address_suggestions` (w tym `recent` — dane osobowe korespondentów), `duplicate_candidates`, `duplicate_dismissals`, `imports`, `search_changes`, `jmap_sync_state`, niewysłane wpisy `event_outbox`; sesje BFF `contacts:*`; karty w Stalwarcie znikają z kontem Stalwarta (odbiorca `nexus-mail`, `solutions/04-r04.md`, rozdział „Co usuwa każdy odbiorca”) |
 | Usunięcie — potwierdzenie | po zakończeniu `POST /api/identity/v1/internal/deletions/{sub}/receipts/contacts` (token `nexus-contacts-service`, zakres `nexus.identity.internal`) z `result=deleted` (także dla konta nieznanego), najpóźniej 15 min od zdarzenia; powtórzone zdarzenie z tym samym `deletion_id` → bez drugiego skutku; baza niedostępna → brak `XACK`, zdarzenie wraca do grupy; po usunięciu token tego `sub` → 401 `konto-nieaktywne` |
-| Eksport | po `identity.account.export_requested` (grupa `contacts.events`): `address-books/<nazwa książki>.vcf` — vCard 4.0 (RFC 6350) per książka, grupy jako karty `KIND:group` z `MEMBER`, zdjęcia osadzone (`PHOTO:data:`); `manifest.json` z sumami; konto bez kart → część pusta (ZIP z `README.txt`); przesłanie `PUT /api/identity/v1/internal/exports/{id}/parts/contacts` z `Repr-Digest: sha-256=:<base64>:` → 201 (powtórzenie z tym samym skrótem → 200); `.vcf` walidowany przez `vobject` (zestaw `r04.R11`) |
-| Dostęp | odczyt kont kluczem usługowym `svc-contacts-indexer` (C6) |
+| Eksport | po `identity.account.export_requested` (grupa `contacts.events`): `address-books/<nazwa książki>.vcf` — vCard 4.0 (RFC 6350) per książka, grupy jako karty `KIND:group` z `MEMBER`, zdjęcia osadzone (`PHOTO:data:`); `manifest.json` z sumami; konto bez kart → część pusta (ZIP z `README.txt`); przesłanie `PUT /api/identity/v1/internal/exports/{id}/parts/contacts` z `Repr-Digest: sha-256=:<base64>:` → 201 (powtórzenie z tym samym skrótem → 200); `.vcf` walidowany przez `vobject` (zestaw z kroku „Eksport”) |
+| Dostęp | odczyt kont kluczem usługowym `svc-contacts-indexer` (`architektura-calendar.md`, decyzja „Dostęp procesów w tle”) |
 
 ---
 
 ## Załącznik 1. Kontrakt wspólny — wiersze dotyczące Nexus Contacts (`solutions/04-r04.md` i kontrakt aplikacji Free)
 
-**Magazyn prawdy (`solutions/04-r04.md` rozdz. 1)**
+**Magazyn prawdy (`solutions/04-r04.md`, rozdział „Decyzje w skrócie”)**
 
 | Aplikacja (repozytorium) | Byty | Magazyn prawdy | Protokół dostępu klientów | Magazyn pomocniczy (PostgreSQL 5436, baza aplikacji) | Fakty z kodu |
 |---|---|---|---|---|---|
-| Nexus Contacts (`nexus-contacts`) | karty, książki adresowe, grupy | Stalwart RocksDB | JMAP Contacts (RFC 9610); CardDAV | `jmap_sync_state`, `address_suggestions`, `duplicate_candidates`, `duplicate_dismissals`, `imports`, `search_changes`, `event_outbox`, `processed_events` | `contacts.ts`, rozdz. 6 |
+| Nexus Contacts (`nexus-contacts`) | karty, książki adresowe, grupy | Stalwart RocksDB | JMAP Contacts (RFC 9610); CardDAV | `jmap_sync_state`, `address_suggestions`, `duplicate_candidates`, `duplicate_dismissals`, `imports`, `search_changes`, `event_outbox`, `processed_events` | `contacts.ts`, rozdział „Model danych” |
 
-**Klienci offline i konflikty (`solutions/04-r04.md` rozdz. 4.2)**
+**Klienci offline i konflikty (`solutions/04-r04.md`, rozdział „Reguły offline i konfliktów”)**
 
 | Typ danych | Zapis offline | Wykrycie konfliktu | Rozstrzygnięcie | Ziarnistość scalania |
 |---|---|---|---|---|
 | kontakty | tak | `ifInState` / `If-Match` | łatka JMAP na `ContactCard`; konflikt tej samej właściwości → późniejszy zapis serwera; scalanie duplikatów tylko na polecenie użytkownika (`contacts.contact.merged`) | właściwość |
 
-**Rejestr typów zdarzeń (`solutions/04-r04.md` rozdz. 5.10)** — typy nadawcy `nexus-contacts`, ładunki i konsumenci: tabela w rozdz. 5.3 (jedno źródło).
+**Rejestr typów zdarzeń (`solutions/04-r04.md`, rozdział „Rejestr typów — stan na 2026-10-04 (nazwy nadawców)”)** — typy nadawcy `nexus-contacts`, ładunki i konsumenci: tabela w rozdziale „Zdarzenia” (jedno źródło).
 
-**Zachowanie przy przekroczeniu przestrzeni (`solutions/04-r04.md` rozdz. 6.4)**
+**Zachowanie przy przekroczeniu przestrzeni (`solutions/04-r04.md`, rozdział „Zachowanie aplikacji przy przekroczeniu”)**
 
 | Aplikacja | `warning` | `exceeded` | Kod i komunikat | Skąd aplikacja zna stan |
 |---|---|---|---|---|
 | Nexus Contacts | — | zapis działa; zdjęcie kontaktu — odmowa | 429 `limit-planu` dla zdjęcia | migawka `GET /api/billing/v1/entitlements/{sub}` przed zapisem zdjęcia |
 
-**Usuwanie konta — zakres danych (`solutions/04-r04.md` rozdz. 7.2)**
+**Usuwanie konta — zakres danych (`solutions/04-r04.md`, rozdział „Co usuwa każdy odbiorca”)**
 
 | Dzisiejszy krok w `usun_dane_konta` | Odbiorca (`deletion_consumers`) | Co usuwa w Nexus 2.0 |
 |---|---|---|
-| — (nowa aplikacja) | `contacts` | `jmap_sync_state`, `address_suggestions`, `duplicate_*`, `imports`, `search_changes` (rozdz. 13); karty znikają z kontem Stalwarta (odbiorca `mail`) |
+| — (nowa aplikacja) | `contacts` | `jmap_sync_state`, `address_suggestions`, `duplicate_*`, `imports`, `search_changes` (rozdział „Cykl życia konta: usuwanie i eksport”); karty znikają z kontem Stalwarta (odbiorca `mail`) |
 
-**Wpływ `solutions/04-r04.md` na aplikację (rozdz. 10)**
+**Wpływ `solutions/04-r04.md` na aplikację (rozdział „Wpływ na aplikacje i usługi”)**
 
 | Aplikacja | Magazyn prawdy | Publikuje | Konsumuje (grupa `contacts.events`) | Licznik przestrzeni | Offline | Usuwanie / eksport | Kroki w planie aplikacji |
 |---|---|---|---|---|---|---|---|
-| Contacts | Stalwart | `contacts.*` (`nexus-contacts/worker`, `nexus-contacts/api`) | `identity.account.deleted`, `identity.account.export_requested`, `billing.entitlements.changed` | w składowej `mail`; kontrola przed zapisem zdjęcia | `@nexus/sync` | konsument `identity.account.deleted`; `.vcf` | `contacts.08`, `contacts.13` |
+| Contacts | Stalwart | `contacts.*` (`nexus-contacts/worker`, `nexus-contacts/api`) | `identity.account.deleted`, `identity.account.export_requested`, `billing.entitlements.changed` | w składowej `mail`; kontrola przed zapisem zdjęcia | `@nexus/sync` | konsument `identity.account.deleted`; `.vcf` | kroki „Zdarzenia contacts.*”, „Cykl życia konta” |
 
-**Wpływ kontraktu aplikacji Free (`solutions/04-r04.md` rozdz. 15)**
+**Wpływ kontraktu aplikacji Free (`solutions/04-r04.md`, rozdział „Kontrakt aplikacji Free”)**
 
 | Aplikacja | Backend | Punkty rozszerzeń | Szyna: publikacja / konsumpcja | Licznik przestrzeni | Cykl życia konta | Kontrole jakości | Krok w planie aplikacji |
 |---|---|---|---|---|---|---|---|
-| Contacts | NestJS — TypeScript | 4 | tak / tak | kontrola przed zapisem zdjęcia, 429 | konsument `identity.account.deleted` + `.vcf` | wszystkie | `contacts.09` |
+| Contacts | NestJS — TypeScript | 4 | tak / tak | kontrola przed zapisem zdjęcia, 429 | konsument `identity.account.deleted` + `.vcf` | wszystkie | krok „Punkty rozszerzeń Premium” |
 
-## Załącznik 2. Runbook Nexus Contacts — elementy swoiste (r15, `solutions/15-r15.md`)
+## Załącznik 2. Runbook Nexus Contacts — elementy swoiste (rozstrzygnięcie „Wsparcie i eksploatacja”, `solutions/15-r15.md`)
 
-Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspólnego wzoru runbooka r15 (kopie wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela).
+Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspólnego wzoru runbooka z rozstrzygnięcia „Wsparcie i eksploatacja” (kopie wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela).
 
 | Sekcja | Treść |
 |---|---|
 | Usługi | `danaco-nexus-contacts-web.service`, `danaco-nexus-contacts-api.service` (dwa nasłuchy), `danaco-nexus-contacts-worker.service` (jedna instancja z dzierżawą: `address_suggestions`, duplikaty, publikacja `contacts.*`), `danaco-nexus-contacts-migracje.service`, `danaco-nexus-contacts.target` |
-| Porty | według tabeli 0.1: `+0` 9320 (przedsionki 9325, 9327) — web i BFF, `/health/*`; `+1` 9321 (9326, 9328) — `api`, port wewnętrzny `/api/contacts/v1/internal/*`, `/metrics`; `+2` 9322 — `api` publiczne `/api/contacts/v1/*`, `/health/*`; `+3` 9323 — `worker`: `/health/*`, `/metrics`; `+2` i `+3` przedsionków z puli 9460–9499; nasłuch wyłącznie `127.0.0.1` |
+| Porty | według tabeli w rozdziale „Porty składnika”: `+0` 9320 (przedsionki 9325, 9327) — web i BFF, `/health/*`; `+1` 9321 (9326, 9328) — `api`, port wewnętrzny `/api/contacts/v1/internal/*`, `/metrics`; `+2` 9322 — `api` publiczne `/api/contacts/v1/*`, `/health/*`; `+3` 9323 — `worker`: `/health/*`, `/metrics`; `+2` i `+3` przedsionków z puli 9460–9499; nasłuch wyłącznie `127.0.0.1` |
 | Magazyny | prawda: Stalwart (`AddressBook`, `ContactCard`); pomocnicze: `nexus_contacts` (z `pg_trgm`) |
 | Zimny start | PostgreSQL, Valkey, Valkey szyny, Stalwart, JWKS → `-migracje` → `-api` → `-worker` (nadrabia `ContactCard/changes`) → `-web` |
 | Rotacja sekretów | sekret klienta `nexus-contacts-web` (BFF), `nexus-contacts-service`; klucze kont usługowych Stalwarta `svc-contacts-indexer` i `svc-contacts-api` |

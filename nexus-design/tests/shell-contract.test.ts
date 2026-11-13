@@ -8,7 +8,7 @@ import {
   readFixture,
 } from "../apps/gallery/tests/shell/contracts.ts";
 
-/** Przykład z architektury design, rozdz. 2.4.2: powłoka w Nexus Mail, konto z planem Personal Premium. */
+/** Przykład z architektury design, rozdział „Powłoka nawigacji — kontrakt”: powłoka w Nexus Mail, konto z planem Personal Premium. */
 const EXAMPLE_FROM_ARCHITECTURE = {
   context_version: 1,
   user: {

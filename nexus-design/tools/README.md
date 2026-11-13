@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `codemods/` | pakiet codemodów (`nexus-ai-vars`, `theme-class`, `nexus-one-space`) dla kroków migracji `design.13`–`design.16` | krok `design.03` | tak |
+| `codemods/` | pakiet codemodów (`nexus-ai-vars`, `theme-class`, `nexus-one-space`) dla kroków migracji witryny, Nexus AI, Nexus Mail i Nexus One | krok „warstwy zgodności i codemody” | tak |
 
 
 ## Sprzątanie

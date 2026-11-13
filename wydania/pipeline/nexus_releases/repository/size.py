@@ -1,4 +1,4 @@
-"""Rozmiar kodu (kontrola jakości 32, zał. A.13): pliki, pliki zbiorcze i rozmiar PR."""
+"""Rozmiar kodu (kontrola jakości „Układ i rozmiar kodu”, załącznik „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”): pliki, pliki zbiorcze i rozmiar PR."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def pull_request_code_lines(directory: Path, base_commit: str) -> int:
 
 
 def check_pull_request_size(directory: Path, base: str) -> list[str]:
-    """PR ≤ 400 zmienionych linii kodu (kontrola 32); brak gałęzi bazowej jest uwagą."""
+    """PR ≤ 400 zmienionych linii kodu (kontrola „Układ i rozmiar kodu”); brak gałęzi bazowej jest uwagą."""
     commit = merge_base(directory, base)
     if commit is None:
         return [f"rozmiar PR: nie można ustalić wspólnego przodka z `{base}`"]

@@ -1,4 +1,4 @@
-"""Weryfikacja tokenów dostępu (ES256, JWKS wystawcy) i kontrola zakresów (zał. A.3, A.4)."""
+"""Weryfikacja tokenów dostępu (ES256, JWKS wystawcy) i kontrola zakresów (architektura-nexus.md, załączniki „Tokeny użytkownika i oświadczenia planu” oraz „Uwierzytelnianie między usługami”)."""
 
 import time
 from collections.abc import Callable, Mapping

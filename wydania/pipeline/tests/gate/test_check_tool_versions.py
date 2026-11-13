@@ -1,4 +1,4 @@
-"""Kontrola 1: wersje interpretera i narzędzi."""
+"""Kontrola „Wersje narzędzi”: wersje interpretera i narzędzi."""
 
 from __future__ import annotations
 

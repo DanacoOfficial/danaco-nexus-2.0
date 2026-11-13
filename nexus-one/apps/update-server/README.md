@@ -15,7 +15,7 @@ go test -coverpkg=./apps/update-server/internal/... ./apps/update-server/...
 CATALOG_PATH=catalog.json CUP_PRIVATE_KEY_PATH=cup.pem CUP_KEY_VERSION=1 go run ./apps/update-server/cmd/update-server
 ```
 
-Wdrożenie na platformie Nexus 2.0 opisuje `architektura-one.md` (kroki `one.10`, `one.24`).
+Wdrożenie na platformie Nexus 2.0 opisuje `architektura-one.md` (kroki „Serwer aktualizacji na platformie” i „Potok wszystkich artefaktów do produkcji publicznej”).
 
 ## Kto korzysta
 Przeglądarka Nexus One (klient aktualizacji), potok wydań, autorzy aplikacji.
@@ -24,11 +24,11 @@ Przeglądarka Nexus One (klient aktualizacji), potok wydań, autorzy aplikacji.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `cmd/update-server/` | program i polecenia `catalog publish`, `catalog rollout` | krok `one.01` | tak |
-| `internal/catalog/` | katalog wydań: odczyt, walidacja, publikacja | krok `one.01` | tak |
-| `internal/cup/` | podpis odpowiedzi CUP | krok `one.01` | tak |
-| `internal/omaha/` | protokół Omaha 4.0 | krok `one.01` | tak |
-| `internal/server/` | serwer HTTP, kontrole stanu i metryki | krok `one.01` | tak |
+| `cmd/update-server/` | program i polecenia `catalog publish`, `catalog rollout` | krok „Przebudowa repozytorium nexus-one” | tak |
+| `internal/catalog/` | katalog wydań: odczyt, walidacja, publikacja | krok „Przebudowa repozytorium nexus-one” | tak |
+| `internal/cup/` | podpis odpowiedzi CUP | krok „Przebudowa repozytorium nexus-one” | tak |
+| `internal/omaha/` | protokół Omaha 4.0 | krok „Przebudowa repozytorium nexus-one” | tak |
+| `internal/server/` | serwer HTTP, kontrole stanu i metryki | krok „Przebudowa repozytorium nexus-one” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

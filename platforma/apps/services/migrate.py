@@ -1,6 +1,6 @@
 """`nexus-platform services migrate`: start jednostki migracji składnika rolą `_migrator`.
 
-Wersja jest wersją aplikacji (rozstrzygnięcie 29); część aplikacji migruje z podkatalogu wydania.
+Wersja jest wersją aplikacji (rozstrzygnięcie „Wydanie całej aplikacji”); część aplikacji migruje z podkatalogu wydania.
 """
 
 from __future__ import annotations

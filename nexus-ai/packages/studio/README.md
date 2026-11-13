@@ -10,9 +10,9 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `domain/` | stałe i typy domeny | krok studio.01 | tak |
-| `api/` | aplikacja HTTP | krok studio.01 | tak |
-| `ui/` | interfejs dla powłoki Nexus Home | krok studio.01 | tak |
+| `domain/` | stałe i typy domeny | krok „Repozytorium nexus-ai/kod (moduł packages/studio)” planu studio | tak |
+| `api/` | aplikacja HTTP | krok „Repozytorium nexus-ai/kod (moduł packages/studio)” planu studio | tak |
+| `ui/` | interfejs dla powłoki Nexus Home | krok „Repozytorium nexus-ai/kod (moduł packages/studio)” planu studio | tak |
 
 
 ## Sprzątanie

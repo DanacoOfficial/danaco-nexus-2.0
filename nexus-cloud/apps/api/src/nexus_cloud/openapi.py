@@ -1,4 +1,7 @@
-"""Opis OpenAPI 3.1 składnika generowany z kodu obu aplikacji (zał. A.1.1)."""
+"""Opis OpenAPI 3.1 składnika generowany z kodu obu aplikacji.
+
+Zgodnie z rozdziałem „Adresy, format, opis” konwencji API w architektura-nexus.md.
+"""
 
 import json
 from typing import Any

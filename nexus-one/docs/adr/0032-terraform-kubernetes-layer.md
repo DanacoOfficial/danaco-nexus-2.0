@@ -7,7 +7,7 @@
 
 Usługi Nexus wdraża wykres Helm `nexus-platform`. Wykres oczekuje istniejących obiektów Secret, ConfigMap
 katalogu wydań i Secret TLS. Docelowa infrastruktura (dostawca chmury, klaster, zarządzane PostgreSQL, Redis,
-S3, strefa DNS) nie jest jeszcze wskazana (B8). Kod zależny od konkretnego dostawcy (AWS, GCP, Hetzner, OVH)
+S3, strefa DNS) nie jest jeszcze wskazana (blokada „Hosting usług Nexus One”). Kod zależny od konkretnego dostawcy (AWS, GCP, Hetzner, OVH)
 napisany teraz byłby zgadywaniem, a jego wymiana później kosztowna.
 
 ## Decyzja

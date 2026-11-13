@@ -8,7 +8,7 @@ const galleryDir = dirname(fileURLToPath(import.meta.url));
 const iconsDir = resolve(galleryDir, "../../packages/design-brand/dist/icons/app");
 const themeBootFile = resolve(galleryDir, "../../packages/shell/dist/theme-boot.js");
 
-/** Polityka aplikacji z powłoką (architektura design, rozdz. 2.8): bez `unsafe-inline`; wariant C dopisuje pochodzenie usługi Premium. */
+/** Polityka aplikacji z powłoką (architektura design, rozdział „Bezpieczeństwo i limity”): bez `unsafe-inline`; wariant „pochodzenie na aplikację” dopisuje pochodzenie usługi Premium. */
 const SHELL_CSP = [
   "default-src 'self'",
   "script-src 'self'",

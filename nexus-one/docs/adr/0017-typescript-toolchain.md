@@ -6,7 +6,7 @@
 ## Kontekst
 
 Na 29.09.2026 najnowszy TypeScript to 7.0.2 (kompilator natywny), ale `typescript-eslint` 8.71 obsługuje
-TypeScript `>=4.8.4 <6.1.0`. ESLint z regułami typowanymi jest wymagany (standard kodu, rozdz. 7 zlecenia).
+TypeScript `>=4.8.4 <6.1.0`. ESLint z regułami typowanymi jest wymagany (standard kodu, rozdział zlecenia o standardzie kodu).
 
 ## Wynik decyzji
 

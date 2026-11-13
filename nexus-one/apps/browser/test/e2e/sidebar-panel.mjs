@@ -1,4 +1,4 @@
-// Nexus One — test panelu Nexus (BR-3, ADR-0038): historia z lokalnej usługi historii, pliki Nexus Cloud, notatka
+// Nexus One — test panelu Nexus (wymaganie PRD „Sidebar z modułami”, ADR-0038): historia z lokalnej usługi historii, pliki Nexus Cloud, notatka
 // zapisana jako plik Markdown i kolekcja z bieżącą kartą zapisana jako dokument JSON w chmurze konta. Usługa Cloud
 // działa jak w produkcji: PostgreSQL, MinIO z kluczem KMS i ClamAV.
 //
@@ -110,7 +110,7 @@ await new Harness('sidebar').run(async (harness) => {
       throw new Error(`Dokument kolekcji w chmurze: ${JSON.stringify(collection)}`);
     }
     console.log('[panel] kolekcja zapisana w chmurze: Nexus/Kolekcje/Lektury.json z bieżącą kartą');
-    // BR-2: nexus://collections i nexus://cloud — ten sam interfejs jako pełne strony, z własną sekcją.
+    // Wymaganie stron wewnętrznych pod `nexus://`: nexus://collections i nexus://cloud — ten sam interfejs jako pełne strony, z własną sekcją.
     const collectionsPage = await browser.newPage();
     await collectionsPage.goto('chrome://collections/');
     const collectionsApp = collectionsPage.locator('nexus-sidebar-app');

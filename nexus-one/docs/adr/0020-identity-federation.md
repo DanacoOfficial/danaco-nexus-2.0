@@ -35,11 +35,11 @@ Wiązanie kont: (1) zawsze po adresie, (2) nigdy automatycznie, (3) tylko po adr
   SAML: SP-initiated, wymagany podpis asercji, `InResponseTo` śledzone w Redis (działa przy wielu replikach),
   metadane SP pod `/v1/auth/sso/{id}/saml/metadata`. Ustawienia połączeń (w tym sekret klienta OIDC) szyfrowane
   kopertą AES-256-GCM z AAD `sso:<id>`.
-- Dostawcy publiczni są włączani zmiennymi środowiskowymi; brak zmiennych = dostawca niedostępny (BLOCKERS.md B6).
+- Dostawcy publiczni są włączani zmiennymi środowiskowymi; brak zmiennych = dostawca niedostępny (BLOCKERS.md, blokada „OAuth / SSO”).
 
 ## Konsekwencje
 
 - Tokeny Nexus nigdy nie pojawiają się w adresie URL.
 - Konto z MFA wymaga drugiego składnika także po logowaniu zewnętrznym (`amr` = `sso` + metoda MFA).
 - Testy integracyjne używają lokalnego IdP OIDC (discovery, JWKS, id_token ES256) i IdP SAML z podpisem xml-crypto;
-  zgodność z konkretnymi dostawcami produkcyjnymi weryfikuje się po rejestracji aplikacji (B6).
+  zgodność z konkretnymi dostawcami produkcyjnymi weryfikuje się po rejestracji aplikacji (blokada „OAuth / SSO”).

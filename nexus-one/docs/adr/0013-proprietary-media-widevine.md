@@ -9,7 +9,7 @@ Domyślny build: `proprietary_codecs=false`, `ffmpeg_branding="Chromium"`, `enab
 Obsługiwane są kodeki otwarte: VP8, VP9, AV1, Opus, Vorbis, FLAC, oraz H.264 dekodowany sprzętowo przez system,
 gdy dostępny (VA-API na Linux, Media Foundation na Windows, VideoToolbox na macOS — nie wymaga licencji po stronie Nexus).
 
-Procedura włączenia (po uzyskaniu licencji, `BLOCKERS.md` B7):
+Procedura włączenia (po uzyskaniu licencji, `BLOCKERS.md`, blokada „Widevine, kodeki własnościowe”):
 
 1. Licencja Widevine (umowa z Google, Widevine CDM Component) — dostęp do `third_party/widevine/cdm` z podpisem VMP.
 2. `args.gn`: `enable_widevine=true`, `bundle_widevine_cdm=true` (Linux/Windows), `ignore_missing_widevine_signing_cert=false`.

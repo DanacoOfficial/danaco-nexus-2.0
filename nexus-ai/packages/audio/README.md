@@ -10,9 +10,9 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `domain/` | stałe i typy domeny (`nexus-audio-domain`) | krok audio.01 | tak |
-| `api/` | aplikacja HTTP (`nexus-audio-api`) | krok audio.01 | tak |
-| `ui/` | interfejs (`@nexus/audio-ui`) | krok audio.01 | tak |
+| `domain/` | stałe i typy domeny (`nexus-audio-domain`) | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
+| `api/` | aplikacja HTTP (`nexus-audio-api`) | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
+| `ui/` | interfejs (`@nexus/audio-ui`) | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
 
 
 ## Sprzątanie

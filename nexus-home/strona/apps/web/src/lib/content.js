@@ -19,7 +19,7 @@ export const KINDS = {
 
 const CONTENT_PATH = process.env.CONTENT_FILE ?? resolve(process.cwd(), "inputs/content.json");
 
-/** Adres strony pozycji według rodzaju (architektura witryny, rozdz. 5.3). */
+/** Adres strony pozycji według rodzaju (architektura witryny, rozdział „Mapa stron”). */
 export const itemPath = (kind, app, slug) => (kind === "pomoc" ? `/pomoc/${app}/${slug}` : `${KINDS[kind].path}/${slug}`);
 
 function loadItems() {

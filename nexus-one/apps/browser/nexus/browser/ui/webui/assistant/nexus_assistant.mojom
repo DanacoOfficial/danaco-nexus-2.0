@@ -2,7 +2,7 @@
 //
 // Strona nie ma dostępu do sieci ani tokenów: rozmowę z usługą asystenta (nexus-copilot) prowadzi proces
 // przeglądarki z tokenem konta Nexus (zakres `assistant`). Treść bieżącej karty trafia do modelu wyłącznie po
-// jawnym działaniu użytkownika (AS-3).
+// jawnym działaniu użytkownika (wymaganie PRD „Podsumowanie strony, analiza PDF i dokumentów, tłumaczenie”).
 
 module nexus_assistant.mojom;
 

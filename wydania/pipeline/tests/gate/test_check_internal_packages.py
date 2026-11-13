@@ -1,4 +1,4 @@
-"""Kontrola 28: źródło pakietów wewnętrznych."""
+"""Kontrola „Źródło pakietów wewnętrznych”: źródło pakietów wewnętrznych."""
 
 from __future__ import annotations
 

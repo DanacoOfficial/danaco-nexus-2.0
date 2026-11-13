@@ -1,4 +1,4 @@
-// Nexus One — strona nowej karty (BR-2, NF-2, ADR-0034, projekt okna ADR-0047). Pierwsze wyrenderowanie nie
+// Nexus One — strona nowej karty (wymagania PRD „Strony wewnętrzne pod `nexus://`” i „Otwarcie nowej karty”, ADR-0034, projekt okna ADR-0047). Pierwsze wyrenderowanie nie
 // czeka na dane: znak, pole i tryby są w szablonie, kafelki i karta workspace'u dochodzą po odpowiedzi
 // przeglądarki. Pogoda z Open-Meteo dopiero po wyborze miasta (ADR-0048); elementy bez źródła danych
 // (kalendarz, Cloud) nie są wyświetlane.

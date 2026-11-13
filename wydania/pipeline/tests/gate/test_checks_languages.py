@@ -1,4 +1,4 @@
-"""Kontrole 8-13: lint, typy i martwy kod Pythona, TypeScript, Go i Rust."""
+"""Kontrole „Lint Pythona”, „Typy Pythona”, „Martwy kod Pythona”, „Lint i typy TypeScript”, „Go” i „Rust”: lint, typy i martwy kod Pythona, TypeScript, Go i Rust."""
 
 from __future__ import annotations
 

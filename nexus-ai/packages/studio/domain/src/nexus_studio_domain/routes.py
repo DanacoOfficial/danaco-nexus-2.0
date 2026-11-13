@@ -1,4 +1,4 @@
-"""Identyfikator modułu i prefiksy tras (architektura-studio.md, rozdz. 0 i 4)."""
+"""Identyfikator modułu i prefiksy tras (architektura-studio.md, rozdziały „Kontrakty wspólne, wartości składnika i oznaczenia” oraz „Interfejsy”)."""
 
 COMPONENT_ID = "studio"
 API_PREFIX = "/api/studio/v1"

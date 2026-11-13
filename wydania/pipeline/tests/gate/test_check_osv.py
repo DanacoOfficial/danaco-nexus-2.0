@@ -1,4 +1,4 @@
-"""Kontrola 5: podatności zależności (osv-scanner)."""
+"""Kontrola „Podatności zależności”: podatności zależności (osv-scanner)."""
 
 from __future__ import annotations
 

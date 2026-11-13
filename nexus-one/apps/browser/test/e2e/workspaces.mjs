@@ -1,4 +1,4 @@
-// Nexus One — test strony Workspaces (BR-5, ADR-0033): karty bieżącego okna zapisane jako workspace pojawiają
+// Nexus One — test strony Workspaces (wymaganie PRD „Workspaces”, ADR-0033): karty bieżącego okna zapisane jako workspace pojawiają
 // się na liście z liczbą kart i stanem „otwarty”, a usunięcie zdejmuje workspace z listy.
 //
 // Użycie: node workspaces.mjs <binarka chrome>

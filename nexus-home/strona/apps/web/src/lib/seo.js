@@ -98,7 +98,7 @@ export function metaDescription(text) {
 
 const ARTICLE_TYPES = { pomoc: "TechArticle", wiedza: "Article", blog: "BlogPosting", strona: "WebPage" };
 
-/** Graf strony pozycji treści: typ według rodzaju (architektura witryny, rozdz. 5.3). */
+/** Graf strony pozycji treści: typ według rodzaju (architektura witryny, rozdział „Mapa stron”). */
 export const contentItem = (entry) => ({
   "@type": ARTICLE_TYPES[entry.kind],
   "@id": `${absoluteUrl(entry.path)}#content`,

@@ -1,4 +1,4 @@
-"""Wynik jednego przebiegu testów repozytorium (wspólny dla kontroli 16, 17 i 18)."""
+"""Wynik jednego przebiegu testów repozytorium (wspólny dla kontroli „Testy”, „Liczba testów” i „Pokrycie”)."""
 
 from __future__ import annotations
 

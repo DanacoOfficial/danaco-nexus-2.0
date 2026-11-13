@@ -22,7 +22,7 @@ Rozważone warianty:
 
 ## Decyzja
 
-Wariant 3: `scripts/rebrand-strings.py`, wywoływany przez `scripts/apply-patches.sh` po łatkach.
+Wariant „Skrypt generujący zmianę”: `scripts/rebrand-strings.py`, wywoływany przez `scripts/apply-patches.sh` po łatkach.
 
 - W treści komunikatów „Chromium” → „Nexus One”. Wyjątkiem są komunikaty o autorach i prawach autorskich
   (`IDS_ABOUT_VERSION_COMPANY_NAME`, `IDS_ABOUT_VERSION_COPYRIGHT`, `IDS_ABOUT_TERMS_OF_SERVICE`), gdzie

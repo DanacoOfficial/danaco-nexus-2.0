@@ -1,4 +1,4 @@
-"""Generator listy celów warstwy 3 `premium-targets.json` z rejestru aplikacji."""
+"""Generator listy celów usług Premium `premium-targets.json` z rejestru aplikacji."""
 
 from typing import Any
 from urllib.parse import urlsplit

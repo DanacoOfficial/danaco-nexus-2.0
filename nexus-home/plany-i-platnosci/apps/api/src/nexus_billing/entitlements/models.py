@@ -1,4 +1,4 @@
-"""Modele tabel uprawnień (architektura-platnosci.md, rozdz. 2.11); schemat: migracja 0005."""
+"""Modele tabel uprawnień (architektura-platnosci.md, rozdział „Model danych (wspólny z `platnosci`, baza `nexus_billing`)”); schemat: migracja 0005."""
 
 from __future__ import annotations
 

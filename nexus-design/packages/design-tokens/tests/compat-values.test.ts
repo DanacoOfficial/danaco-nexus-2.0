@@ -28,7 +28,7 @@ const IDENTICAL = /^--nm-(font-weight-|motion-easing-(standard|enter|exit)$)/;
 
 /**
  * Poza porównaniem: wygaszony motyw midnight, krój pisma (Inter zamiast Figtree), pełne zaokrąglenie
- * (`pill` ma inną wartość) i krzywa emphasized (rozstrzygnięcie 2.2.3: wygrywa Nexus AI).
+ * (`pill` ma inną wartość) i krzywa emphasized (rozstrzygnięcie z rozdziału „Konflikty wartości tokenów i rozstrzygnięcia” architektury design: wygrywa Nexus AI).
  */
 const NOT_COMPARED = /^--nm-(color-midnight-|font-family-|radius-full|motion-easing-emphasized)/;
 
@@ -86,7 +86,7 @@ describe.each(["light", "dark", "amoled"] as const)(
   },
 );
 
-/** Warstwy przejęte ze skali Nexus One (tabela 2.2.3, wiersz „Warstwy”): jedyne zmiany wartości. */
+/** Warstwy przejęte ze skali Nexus One (tabela „Konflikty wartości tokenów i rozstrzygnięcia”, wiersz „Warstwy”): jedyne zmiany wartości. */
 const AI_CHANGED_VALUES = ["--z-drop-overlay", "--z-popover", "--z-toast", "--z-tooltip"];
 
 function aiValues(theme: "light" | "dark"): Map<string, string> {

@@ -4,7 +4,7 @@ import { przekroczenia, suma } from "../media/manifest.mjs";
 import { readUsedMedia } from "../media/used.mjs";
 import { finish, option, root } from "./shared.mjs";
 
-/** Pliki mediów użyte na stronach: wpis w manifeście, budżety R9 i (gdy katalog mediów jest dostępny) zgodne sumy. */
+/** Pliki mediów użyte na stronach: wpis w manifeście, limity rozmiaru mediów i (gdy katalog mediów jest dostępny) zgodne sumy. */
 const mediaRoot = option("media", process.env.NEXUS_MEDIA_DIR ?? join(root, "apps/web/inputs/media"));
 const { files, manifest } = readUsedMedia(root);
 const bySha = new Map(manifest.pliki.map((entry) => [entry.sciezka, entry]));

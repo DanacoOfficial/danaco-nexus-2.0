@@ -1,4 +1,4 @@
-"""Test zgodności trybu tokenowego BFF (r09 rozdz. 5.4), uruchamiany przez repozytorium na własnym API.
+"""Test zgodności trybu tokenowego BFF (dokument „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”, rozdział „Tryb tokenowy BFF”), uruchamiany przez repozytorium na własnym API.
 
 Repozytorium podaje dwa żądania do trasy chronionej `authenticate()`: z tokenem klienta natywnego
 (`azp` = `nexus-home-android`) oraz z tokenem klienta przeglądarkowego (`azp` = `nexus-<id>-web`)

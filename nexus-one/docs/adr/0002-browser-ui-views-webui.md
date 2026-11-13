@@ -25,7 +25,7 @@ dla obu warstw i sposób komunikacji stron z przeglądarką.
 
 ## Wynik decyzji
 
-Wariant 1.
+Wariant „Views dla ramy i WebUI dla stron”.
 
 - Rama: Views, rozszerzana przez klasy w `src/nexus/browser/ui/views/` i minimalne łatki w
   `chrome/browser/ui/views/frame/`, `chrome/browser/ui/views/side_panel/`.

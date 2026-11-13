@@ -70,7 +70,7 @@ class Posting:
     idempotency_key: uuid.UUID | None = None
     stripe_object_id: str | None = None
     details: dict[str, Any] = field(default_factory=dict)
-    #: rozliczenie wywołania API już naliczonego przez Anthropic (rozdz. 4.5 reguła 4):
+    #: rozliczenie wywołania API już naliczonego przez Anthropic (reguła salda nieujemnego):
     #: koszt ponad saldo księguje resztę salda zamiast odrzucenia
     settlement: bool = False
 

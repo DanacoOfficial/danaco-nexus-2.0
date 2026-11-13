@@ -14,21 +14,21 @@ Autorzy składnika, potok wydań `nexus-releases`, właściciel.
 | `openapi/` | opis API generowany z kodu | szkielet repozytorium | tak |
 | `contracts/` | kontrakty własne składnika | szkielet repozytorium | tak |
 | `migrations/` | migracje baz | szkielet repozytorium | tak |
-| `extensions/` | deklaracja punktów rozszerzeń Premium (`premium.json`) | krok `chat.01` | tak |
+| `extensions/` | deklaracja punktów rozszerzeń Premium (`premium.json`) | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
 | `config/` | dane deklaratywne | szkielet repozytorium | tak |
 | `tests/` | testy przekrojowe | szkielet repozytorium | tak |
 | `tools/` | skrypty deweloperskie i budowy | szkielet repozytorium | tak |
 | `deploy/` | szablony jednostek | szkielet repozytorium | tak |
 | `docs/` | dokumentacja | szkielet repozytorium | tak |
 | `nexus-release.toml` | deklaracja składnika: id, warstwa, rodzaje, profile kontroli jakości | szkielet repozytorium | tak |
-| `app.manifest.json` | wpis składnika w rejestrze aplikacji (zał. A.9 architektury) | krok `chat.01` | tak |
+| `app.manifest.json` | wpis składnika w rejestrze aplikacji (załącznik „Rejestr aplikacji” architektury) | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
 | `package.json`, `pnpm-workspace.yaml`, `turbo.json` | obszar roboczy pakietów JavaScript i zadania Turborepo | szkielet repozytorium | tak |
 | `pyproject.toml`, `uv.lock`, `ruff.toml` | obszar roboczy `uv`, blokada zależności i reguły ruff | szkielet repozytorium | tak |
 | `pnpm-lock.yaml` | blokada zależności JavaScript | szkielet repozytorium | tak |
 | `eslint.config.mjs`, `eslint.rules.mjs` | konfiguracja ESLint i reguły rozmiaru kodu | szkielet repozytorium | tak |
 | `.quality-check.toml`, `lefthook.yml` | konfiguracja szybkiej kontroli jakości (`danaco-quality-check`) i haków git | szkielet repozytorium | tak |
 | `.python-version`, `.nvmrc`, `.npmrc` | wersje interpreterów i rejestr pakietów `@nexus` | szkielet repozytorium | tak |
-| `vitest.config.ts` | zakres testów i pokrycia vitest | krok `chat.01` | tak |
+| `vitest.config.ts` | zakres testów i pokrycia vitest | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
 | `.gitignore` | pliki pomijane przez git | szkielet repozytorium | tak |
 
 ## Sprzątanie

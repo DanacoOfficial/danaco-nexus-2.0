@@ -1,11 +1,11 @@
-# ADR-0040: Zapis pobrań w chmurze i kopia zapasowa profilu (CL-3)
+# ADR-0040: Zapis pobrań w chmurze i kopia zapasowa profilu (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”)
 
 - Status: przyjęta
 - Data: 2026-09-30
 
 ## Kontekst
 
-CL-3 wymaga zapisu pobranych plików w chmurze i kopii zapasowej profilu. Nexus Cloud ma:
+Wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu” wymaga zapisu pobranych plików w chmurze i kopii zapasowej profilu. Nexus Cloud ma:
 
 - wysyłkę wieloczęściową (`POST /v1/uploads`, części `PUT …/parts/:n`, `POST …/complete`) z limitami planu
   (`file_too_large`, `quota_exceeded`) i skanem ClamAV;

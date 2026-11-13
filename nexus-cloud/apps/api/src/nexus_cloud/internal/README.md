@@ -9,8 +9,8 @@ Aplikacja wewnętrzna (`app.py`), Prometheus.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok `cloud.02` | tak |
-| `metrics.py` | `GET /metrics` w formacie Prometheus; wskaźniki szyny odświeżane przy odczycie | krok `cloud.02` | tak |
+| `README.md` | opis katalogu | krok „Szkielet usługi” | tak |
+| `metrics.py` | `GET /metrics` w formacie Prometheus; wskaźniki szyny odświeżane przy odczycie | krok „Szkielet usługi” | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik dopisuje się do wykazu.

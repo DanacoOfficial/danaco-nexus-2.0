@@ -1,19 +1,19 @@
 # Architektura — Nexus Builder (`builder`)
 
-> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy okien O1–O3, kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
+> Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
 
 | Pole | Wartość |
 |---|---|
 | Dokument | `architektura-builder.md` (para: `plan-wykonawczy-builder.md`) |
 | Składnik | `builder` — Nexus Builder, usługa Nexus Premium |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/builder` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `DanacoGroup/danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
-| Pozycja w tabeli składników | `n = 21` (`architektura-nexus.md` rozdz. 0.3); wartości — rozdz. 0 |
+| Pozycja w tabeli składników | `n = 21` (rozdział „Identyfikatory składników” w `architektura-nexus.md`); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
 | Warstwa | usługi Nexus Premium (warstwa 3): Agent Nexus, AI, Memory, Workspace, Builder, Studio, Video, Audio, Agents |
 | Data | 2026-10-04 |
 
 ## 0. Kontrakty wspólne, wartości składnika i oznaczenia
 
-Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdz. 0.4 i zał. A): kopertę zdarzeń i tabelę `event_outbox`, nazwy zdarzeń, protokół usunięcia konta i eksportu, prefiksy tras, katalog błędów RFC 9457, odbiorców i zakresy tokenów (w tym wymianę tokenu RFC 8693 dla usług warstwy 3 — `tozsamosc.20`), kontrolę stanu i metryki, konwencję środowisk, wersje narzędzi (Python 3.12), kontrakt kredytów (`architektura-platnosci.md` część P rozdz. 4) i punkty rozszerzeń Premium (zał. A.8; rejestracja działań w `extensions.json` usługi). Transport zdarzeń opisuje `solutions/04-r04.md`, obserwowalność — `solutions/12-r12.md`, bezpieczeństwo i RODO — `solutions/13-r13.md`. Kontraktów nie powtarza się tutaj; tabela podaje wartości tego składnika.
+Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdział „Rozstrzygnięcia wiążące (2026-10-04)” i załącznik „Kontrakty wspólne — treść pełna”): kopertę zdarzeń i tabelę `event_outbox`, nazwy zdarzeń, protokół usunięcia konta i eksportu, prefiksy tras, katalog błędów RFC 9457, odbiorców i zakresy tokenów (w tym wymianę tokenu RFC 8693 dla usług warstwy 3 — krok „Wymiana tokenu RFC 8693”), kontrolę stanu i metryki, konwencję środowisk, wersje narzędzi (Python 3.12), kontrakt kredytów (`architektura-platnosci.md`, część „Płatności, kredyty i rozliczenia”, rozdział „Kontrakt kredytów dla usług Premium (rezerwacja, obciążenie, idempotencja, limity w toku)”) i punkty rozszerzeń Premium (załącznik „Punkty rozszerzeń Premium”; rejestracja działań w `extensions.json` usługi). Transport zdarzeń opisuje `solutions/04-r04.md`, obserwowalność — `solutions/12-r12.md`, bezpieczeństwo i RODO — `solutions/13-r13.md`. Kontraktów nie powtarza się tutaj; tabela podaje wartości tego składnika.
 
 | Element | Wartość |
 |---|---|
@@ -28,7 +28,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Sekrety | `/etc/danaco/nexus-home/<srodowisko>/builder/secrets/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | instancje aplikacji klientów `danaco-nexus-builder-instance@<id>` (bez portu publicznego, stan zbiorczo z procesu roboczego) |
 
-Architektura i plan są parą (`plan-wykonawczy-builder.md`). Kroki planu mają identyfikatory `builder.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`architektura-nexus.md` rozdz. 0.5).
+Architektura i plan są parą (`plan-wykonawczy-builder.md`). Kroki planu mają identyfikatory `builder.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Warunek wejścia: naprawy audytu 06 dotyczące kontroli cyklicznej i powiadomień w obecnym układzie”, krok „Kontrola 7 z migawką reguł i regułami własnymi” … (rozdział „Oznaczenia kroków planów” w `architektura-nexus.md`).
 
 ### 0.1 Porty i procesy składnika
 
@@ -44,10 +44,10 @@ Jednostki przedsionka ekosystemu mają przyrostek `-test`, przedsionka składnik
 
 | Sprawa | Ustalenie |
 |---|---|
-| Procesy i porty | rozdz. 0.1, 3, 14; wiersz `builder` w rejestrze `architektura-platforma.md` część E 5.3 z procesami roboczym i hostingu |
-| Przeglądarka i BFF | klient poufny `nexus-builder-web`, proxy do `nexus-agent` (rozdz. 6.1) |
-| Strony klientów | rozdz. 9 |
-| Budowa strony | rozdz. 8, krok `builder.07` |
+| Procesy i porty | rozdziały „Porty i procesy składnika”, „Repozytorium i moduły”, „Obserwowalność”; wiersz `builder` w rejestrze `architektura-platforma.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Tabela docelowa: 26 składników” z procesami roboczym i hostingu |
+| Przeglądarka i BFF | klient poufny `nexus-builder-web`, proxy do `nexus-agent` (rozdział „REST /api/builder/v1”) |
+| Strony klientów | rozdział „Publikacja, adresy docelowe i domeny własne” |
+| Budowa strony | rozdział „Generowanie, edycja i podgląd”, krok „Budowa Web Kit przez zadanie kind=program” |
 
 ## 1. Cel i miejsce w ekosystemie
 
@@ -56,7 +56,7 @@ Nexus Builder to usługa Premium, w której Agent Nexus buduje dla klienta stron
 
 - przechowuje projekty stron (szkic, wersje, publikacje) i instancje aplikacji klienta;
 - nie ma własnego modelu językowego ani proxy modeli — generowanie i edycja treści idą wyłącznie przez przebieg Agenta Nexus (`POST /api/agent/v1/runs`, `source_app=builder`);
-- nie uruchamia programów serwera samodzielnie przy budowie stron — budowa (Astro, Pagefind, obróbka obrazów) idzie do `nexus-agent` jako zadanie `kind=program` (start od razu, bez kolejki) z listy dozwolonej usługi `builder` (rozdz. 8.1), w piaskownicy bwrap;
+- nie uruchamia programów serwera samodzielnie przy budowie stron — budowa (Astro, Pagefind, obróbka obrazów) idzie do `nexus-agent` jako zadanie `kind=program` (start od razu, bez kolejki) z listy dozwolonej usługi `builder` (rozdział „Budowa Web Kit jako zadanie kind=program (uzgodnienie z architektura-agent-nexus.md)”), w piaskownicy bwrap;
 - hostuje opublikowane strony (dziś `/s/<adres>/`, docelowo subdomena hostingu i domeny własne z TLS);
 - zakłada, aktualizuje i usuwa izolowane instancje wzorcowych aplikacji z dziedziny `web` programów serwera;
 - raportuje zużycie (miejsce, instancje, ruch, budowy) do `nexus-billing`.
@@ -80,7 +80,7 @@ Nexus Builder to usługa Premium, w której Agent Nexus buduje dla klienta stron
 
 | Składnik | Interfejs | Cel |
 |---|---|---|
-| `home` (Nexus Home) | moduł Builder w powłoce, trasy powłoki BFF (`/api/builder/v1/shell/*`, zał. A.9) | interfejs |
+| `home` (Nexus Home) | moduł Builder w powłoce, trasy powłoki BFF (`/api/builder/v1/shell/*`, załącznik „Rejestr aplikacji”) | interfejs |
 | `agent-nexus` | `POST /api/agent/v1/runs` (`source_app=builder`, tryb `site`), zadania `kind=program` (`job_type=builder.site.build`, wywołanie zwrotne `PUT /api/builder/v1/internal/builds/{build_id}/artifact`), pakiet `nexus_builder_agent_tools` (18 narzędzi), `allowlist/builder.yaml` (`pnpm`) | generowanie, edycja i budowa stron |
 | `workspace` | `GET /api/builder/v1/internal/resources/{type}/{id}/access`, `GET /api/builder/v1/internal/app-templates/{template_id}/archive` | strony i instancje jako zasoby przestrzeni; szablony projektów kodu |
 | `studio` | zasoby graficzne (`asset_to_site`), biblioteka | grafika na stronach |
@@ -95,7 +95,7 @@ Nexus Builder to usługa Premium, w której Agent Nexus buduje dla klienta stron
 | `tworczy/strony.py`, `tools/strony.py` (`site_*`), `tools/kit_www.py`, `tools/zewnetrzne.py`, `tools/zasoby.py` (`asset_to_site`), `tools/aplikacje.py` (`app_templates`) | pakiet `nexus_builder_agent_tools` i magazyn stron | przenieść |
 | `api/modules/strony.py` (`/s/…`), `publikacja.py` | proces hostingu i API publikacji | przenieść ze zmianą |
 | `frontend/src/modules/strony`, `PanelPodgladuWww` | moduł Builder w powłoce | przenieść |
-| dane `<dane>/strony/.meta`, szkice, `.wersje` | `sites`, `site_files`, `site_versions` (krok `builder.19`) | migracja r10 |
+| dane `<dane>/strony/.meta`, szkice, `.wersje` | `sites`, `site_files`, `site_versions` (krok „Migracja stron z Nexus AI”) | migracja danych (`solutions/10-r10.md`) |
 | programy serwera dziedziny `web` (wzorcowe CRM, ERP, sklepy) | recepty instancji | zbudować od nowa |
 
 ### 1.5 Stan wyjściowy i źródła ustaleń
@@ -117,7 +117,7 @@ Nexus Builder to usługa Premium, w której Agent Nexus buduje dla klienta stron
 | Limity planu | `NEXUS_STRONY_LIMITY` (liczba opublikowanych stron na plan, okres próbny 0), 402 przy przekroczeniu; pętla `wycofaj_ponad_limit` z karencją `NEXUS_STRONY_KARENCJA_DNI` i wiadomością `strony-wycofanie` | `platnosci/publikacja.py` |
 | Uwagi przed publikacją | wykrywanie zasobów z cudzych serwerów i cudzego `canonical` (`do_sprzatniecia`) | `tworczy/uwagi_witryny.py`, `tools/strony.py` w. 189–205 |
 | Katalog szablonów | Danaco Web Kit (Astro + Tailwind 4): 12 presetów branżowych, 52 motywy, 261 sekcji w 34 rodzinach, 2 aplikacje (`landing-single`, `next-dashboard`); kolekcja 1032 szablonów otwartych, 79 z gotową witryną | `tools/kit_www.py`, `/danaco-nexus/danaco-programs/zasoby/web/kit`, `…/kolekcja/szablony` (odczyt 2026-10-03) |
-| Szablony aplikacji | `app_templates`, `app_from_template` — kopia do projektu modułu Kod (zestaw Danaco + pozycje kolekcji z `charakter` ∈ {aplikacja, panel}); docelowo `app_templates` w `builder`, `app_from_template` w `workspace` (`architektura-agent-nexus.md` D31, `architektura-workspace.md`) | `tools/aplikacje.py` |
+| Szablony aplikacji | `app_templates`, `app_from_template` — kopia do projektu modułu Kod (zestaw Danaco + pozycje kolekcji z `charakter` ∈ {aplikacja, panel}); docelowo `app_templates` w `builder`, `app_from_template` w `workspace` (`architektura-agent-nexus.md`, decyzja „Przypisania sporne”, `architektura-workspace.md`) | `tools/aplikacje.py` |
 | Programy na stronie | `run_program` z parametrem `strona`: szkic kopiowany do `strona/` katalogu roboczego, zmiany wracają przez magazyn z kontrolą limitów | `tools/programy.py` w. 678–682, 792–880 |
 | Tryb rozmowy | `agent/tryby/strona.md`: strona statyczna bez kroku budowy, CDN skryptów z listy CSP, zakaz `localStorage` (piaskownica) | `agent/tryby/strona.md` |
 | Sieć | `/s/*` obsługuje aplikacja (Caddy `@aplikacja`), `noindex, nofollow`; decyzja o `/s/*` przy rozdziale witryny otwarta | `deploy/caddy/przelaczenie-domeny.caddy.projekt` w. 52–60 |
@@ -143,7 +143,7 @@ nexus-builder/
       internal.py         # /api/builder/v1/internal: tls/ask, hosts, resources/.../access, builds/.../artifact,
                           # app-templates/.../archive
       bff.py              # logowanie nexus-builder-web, sesja w Valkey, ciasteczko __Host-nexus_builder_session, shell/*, proxy /agent/*
-      health.py           # /health/live, /health/ready (standard `solutions/12-r12.md` D-09, rozstrzygnięcie wiążące 10)
+      health.py           # /health/live, /health/ready (standard `solutions/12-r12.md`, decyzja „punkty HTTP każdego procesu z portem”, rozstrzygnięcie wiążące „Kontrola stanu i metryki”)
     privacy/
       purge.py            # konsument identity.account.deleted: wycofanie, domeny, instancje, strony, bloby; potwierdzenie receipts/builder
       export.py           # konsument identity.account.export_requested: część eksportu (strony ZIP, metadane instancji), PUT do nexus-identity
@@ -169,7 +169,7 @@ nexus-builder/
       recipes/            # woocommerce.py, medusa.py, espocrm.py, qloapps.py, odoo_pms.py, pocketbase.py
       provisioner.py      # zlecenia do pomocnika uprzywilejowanego
       updates.py          # aktualizacje instancji
-    packages/agent-tools/          # pakiet nexus_builder_agent_tools (punkt wejścia nexus_agent.tools, `architektura-agent-nexus.md` rozdz. 2 i 6, D28):
+    packages/agent-tools/          # pakiet nexus_builder_agent_tools (punkt wejścia nexus_agent.tools, `architektura-agent-nexus.md`, rozdziały „Repozytorium i moduły” i „Rejestr narzędzi i ich składniki docelowe”, decyzja „Punkty wejścia pakietów”):
                           # 18 narzędzi: site_*, site_kit_catalog, app_templates, asset_to_site, instance_*, domain_status
     limits.py             # limity planu (z platnosci/publikacja.py)
     usage.py              # raporty zużycia do nexus-billing
@@ -180,7 +180,7 @@ nexus-builder/
     systemd/              # danaco-nexus-builder.service, danaco-nexus-builder-hosting.service,
                           # danaco-nexus-builder-worker.service, danaco-nexus-builder-instance@.service
     sbin/danaco-builder-instancja   # pomocnik uprzywilejowany (useradd, baza, jednostka, Caddy)
-    sudoers/nexus-builder # jedyny wpis sudo konta usługi (rozdz. 15.3)
+    sudoers/nexus-builder # jedyny wpis sudo konta usługi (rozdział „Pomocnik danaco-builder-instancja i instancje klientów — wymagania bezpieczeństwa”)
     nftables/builder-instances.nft  # filtr ruchu wychodzącego grupy kont instancji
     caddy/builder.caddy   # blok TLS na żądanie i import fragmentów instancji
   observability/          # alerts.yml, slo.yml, dashboard.json (standard `solutions/12-r12.md`)
@@ -200,7 +200,7 @@ Procesy:
 ## 4. Narzędzia agenta site_* i kit_www — miejsce docelowe
 
 
-Mechanizm zgodny z `architektura-agent-nexus.md` rozdz. 6: Builder jest **właścicielem kodu** narzędzi i wydaje pakiet Pythona `nexus_builder_agent_tools` (katalog `apps/api/nexus_builder/agent_tools/`, punkt wejścia `nexus_agent.tools` — `architektura-agent-nexus.md` rozdz. 2, D28; nazwa `nexus.agent_tools` z wydania 1 wycofana); **miejscem wykonania** jest zawsze serwer narzędzi `nexus-agent` w kontekście przebiegu (piaskownica, kredyty, `run_id`, `owner_id` obowiązkowy). Narzędzie woła API Builder tokenem delegowanym przebiegu z zakresem `nexus.builder`. Wersja pakietu jest przypięta w budowie głównej (plik `components.lock.json` (zamek ekosystemu w `materialy/potok/wydania/ecosystem/`)). Nazwy narzędzi zostają (model ich używa, tryb `strona.md` je wymienia; stały prefiks pamięci podręcznej promptu wg `architektura-agent-nexus.md`).
+Mechanizm zgodny z `architektura-agent-nexus.md`, rozdział „Rejestr narzędzi i ich składniki docelowe”: Builder jest **właścicielem kodu** narzędzi i wydaje pakiet Pythona `nexus_builder_agent_tools` (katalog `apps/api/nexus_builder/agent_tools/`, punkt wejścia `nexus_agent.tools` — `architektura-agent-nexus.md`, rozdział „Repozytorium i moduły”, decyzja „Punkty wejścia pakietów”; nazwa `nexus.agent_tools` z wydania 1 wycofana); **miejscem wykonania** jest zawsze serwer narzędzi `nexus-agent` w kontekście przebiegu (piaskownica, kredyty, `run_id`, `owner_id` obowiązkowy). Narzędzie woła API Builder tokenem delegowanym przebiegu z zakresem `nexus.builder`. Wersja pakietu jest przypięta w budowie głównej (plik `components.lock.json` (zamek ekosystemu w `materialy/potok/wydania/ecosystem/`)). Nazwy narzędzi zostają (model ich używa, tryb `strona.md` je wymienia; stały prefiks pamięci podręcznej promptu wg `architektura-agent-nexus.md`).
 
 | Narzędzie (dziś) | Plik źródłowy | Zachowanie dziś | Miejsce docelowe | Wywołuje w Builder | Zmiana |
 |---|---|---|---|---|---|
@@ -214,11 +214,11 @@ Mechanizm zgodny z `architektura-agent-nexus.md` rozdz. 6: Builder jest **właś
 | `site_unpublish` | `tools/strony.py` | wycofanie publikacji od razu | `packages/agent-tools/sites.py` | `POST /sites/{site_id}/unpublish` | operacja odwracalna, zapis w `audit_log` |
 | `site_kit_catalog` | `tools/kit_www.py` | katalog Web Kit i kolekcji, wyszukiwanie szablonów i sekcji | `packages/agent-tools/catalog.py` + `catalog.py` | `GET /catalog/templates`, `/catalog/sections`, `/catalog/presets` | ścieżki z `sciezki_programow` przechodzą jako konfiguracja `BUILDER_KIT_DIR`, `BUILDER_COLLECTION_DIR` |
 | `app_templates` | `tools/aplikacje.py` | spis szablonów aplikacji | `packages/agent-tools/catalog.py` | `GET /catalog/app-templates` | — |
-| `app_from_template` | `tools/aplikacje.py` | kopia szablonu do projektu modułu Kod | **poza pakietem Builder**: pakiet `nexus_workspace_agent_tools` repozytorium `nexus-workspace` (właściciel kodu `workspace` — `architektura-agent-nexus.md` poz. 2 i D31, `architektura-workspace.md` rozdz. 3 i tabela migracji) | nic w API publicznym Builder; `nexus-workspace` pobiera szablon trasą `GET /api/builder/v1/internal/app-templates/{template_id}/archive` przy obsłudze `POST /api/workspace/v1/workspaces/{workspace_id}/code-projects` z `template_id` | projekt kodu powstaje i należy do `nexus-workspace`; Builder dostarcza wyłącznie katalog i archiwum szablonu; wynik budowy wraca przez `site_deploy_build` |
-| `asset_to_site` | `tools/zasoby.py` w. 206–241 | materiał z biblioteki serwera (`grafika`, `ruch`, `media`) do szkicu | `packages/agent-tools/sites.py` (`architektura-studio.md` D-06: wygaszone w Studio, właściciel `builder`) | odczyt materiału z biblioteki Studio (trasa biblioteki `architektura-studio.md`, `GET /api/studio/v1/library/...`), zapis `PUT /sites/{site_id}/files/{path}` | sprawdzenie typu i rozmiaru po stronie Builder (`check_file_path`) |
+| `app_from_template` | `tools/aplikacje.py` | kopia szablonu do projektu modułu Kod | **poza pakietem Builder**: pakiet `nexus_workspace_agent_tools` repozytorium `nexus-workspace` (właściciel kodu `workspace` — `architektura-agent-nexus.md` poz. 2 i decyzja „Przypisania sporne”, `architektura-workspace.md`, rozdział „Repozytorium i moduły” i tabela migracji) | nic w API publicznym Builder; `nexus-workspace` pobiera szablon trasą `GET /api/builder/v1/internal/app-templates/{template_id}/archive` przy obsłudze `POST /api/workspace/v1/workspaces/{workspace_id}/code-projects` z `template_id` | projekt kodu powstaje i należy do `nexus-workspace`; Builder dostarcza wyłącznie katalog i archiwum szablonu; wynik budowy wraca przez `site_deploy_build` |
+| `asset_to_site` | `tools/zasoby.py` w. 206–241 | materiał z biblioteki serwera (`grafika`, `ruch`, `media`) do szkicu | `packages/agent-tools/sites.py` (`architektura-studio.md`, decyzja „asset_to_site i zapis do_strony wygaszone w Studio”: wygaszone w Studio, właściciel `builder`) | odczyt materiału z biblioteki Studio (trasa biblioteki `architektura-studio.md`, `GET /api/studio/v1/library/...`), zapis `PUT /sites/{site_id}/files/{path}` | sprawdzenie typu i rozmiaru po stronie Builder (`check_file_path`) |
 | `site_vendor_assets` | `tools/zewnetrzne.py` w. 118–199 | pobranie skryptów, arkuszy i zdjęć z cudzych serwerów do szkicu, podmiana odwołań | `packages/agent-tools/sites.py` | `GET /sites/{site_id}/files`, `GET`/`PUT /sites/{site_id}/files/{path}` | pobieranie w `nexus-agent` przez wspólną kontrolę adresu `nexus-platform` (`solutions/13-r13.md` STRIDE nr 28, zastępuje `check_url` z `research/web.py`); limit rozmiaru i liczby plików bez zmian |
 | `run_program` z `strona` | `tools/programy.py` | szkic do `strona/`, zmiany wracają do szkicu | zostaje w `nexus-agent` (`architektura-agent-nexus.md`) | `GET /sites/{site_id}/archive`, `PUT /sites/{site_id}/files:batch` | wymiana przez API zamiast bezpośredniego `site_store` |
-| — (nowe) `site_build` | — | — | `packages/agent-tools/sites.py` | `POST /sites/{site_id}/builds` | budowa strony z Web Kit (Astro + Pagefind) jako zadanie `kind=program` (`program=pnpm`) z listy dozwolonej usługi `builder` — rozdz. 8.1 |
+| — (nowe) `site_build` | — | — | `packages/agent-tools/sites.py` | `POST /sites/{site_id}/builds` | budowa strony z Web Kit (Astro + Pagefind) jako zadanie `kind=program` (`program=pnpm`) z listy dozwolonej usługi `builder` — rozdział „Budowa Web Kit jako zadanie kind=program (uzgodnienie z architektura-agent-nexus.md)” |
 | — (nowe) `site_deploy_build` | — | — | `packages/agent-tools/sites.py` | `POST /sites/{site_id}/files:batch` z katalogu wyniku projektu Workspace (`GET /api/workspace/v1/code-projects/{project_id}/archive`) | statyczny wynik aplikacji (`dist/`) jako szkic strony typu `app_static` |
 | — (nowe) `site_rollback` | — | — | `packages/agent-tools/sites.py` | `POST /sites/{site_id}/rollback-requests` | tylko prośba; cofa użytkownik |
 | — (nowe) `instance_request` | — | — | `packages/agent-tools/instances.py` | `POST /instances` z `status=awaiting_confirmation` | agent proponuje instancję, zakłada użytkownik |
@@ -227,7 +227,7 @@ Mechanizm zgodny z `architektura-agent-nexus.md` rozdz. 6: Builder jest **właś
 
 ### 4.1 Wpis do rejestru narzędzi `architektura-agent-nexus.md` (zgłoszenie korekty)
 
-Rejestr `architektura-agent-nexus.md` rozdz. 6 przypisuje do `builder` 12 narzędzi dzisiejszego rejestru (poz. 1, 22, 59–66, 69, 71); poz. 2 `app_from_template` należy do `workspace` (`architektura-agent-nexus.md` D31, `architektura-workspace.md`). Nowe pozycje rejestru (widoczne dla agenta, składnik `builder`, sposób „pakiet”) są już w `architektura-agent-nexus.md` rozdz. 6 pod numerami 72–77 — tabela niżej potwierdza ich zakres:
+Rejestr `architektura-agent-nexus.md`, rozdział „Rejestr narzędzi i ich składniki docelowe” przypisuje do `builder` 12 narzędzi dzisiejszego rejestru (poz. 1, 22, 59–66, 69, 71); poz. 2 `app_from_template` należy do `workspace` (`architektura-agent-nexus.md`, decyzja „Przypisania sporne”, `architektura-workspace.md`). Nowe pozycje rejestru (widoczne dla agenta, składnik `builder`, sposób „pakiet”) są już w `architektura-agent-nexus.md`, rozdział „Rejestr narzędzi i ich składniki docelowe”, pod numerami 72–77 — tabela niżej potwierdza ich zakres:
 
 | Nowa pozycja | Narzędzie | Widoczne | Składnik | Sposób | Działanie nieodwracalne |
 |---|---|---|---|---|---|
@@ -238,7 +238,7 @@ Rejestr `architektura-agent-nexus.md` rozdz. 6 przypisuje do `builder` 12 narzę
 | 76 | `instance_status` | tak | `builder` | pakiet; odczyt | nie |
 | 77 | `domain_status` | tak | `builder` | pakiet; odczyt | nie |
 
-Stan zgodny z `architektura-agent-nexus.md`: pakiet `nexus_builder_agent_tools` ma **18 narzędzi** (12 przeniesionych + 6 nowych); rejestr docelowy całości liczy 88 narzędzi (74 widoczne, 14 ukrytych) i to kryterium kroku `agent-nexus.12` zostaje bez zmian — `architektura-builder.md` nie zgłasza do niego korekty. Żadne narzędzie Builder nie publikuje, nie cofa publikacji, nie zakłada ani nie usuwa instancji bez akcji użytkownika — wyjątkiem pozostaje `site_unpublish` (działanie odwracalne, wpis `audit_log` z `actor_type=agent_run`), zgodnie z dzisiejszym zachowaniem.
+Stan zgodny z `architektura-agent-nexus.md`: pakiet `nexus_builder_agent_tools` ma **18 narzędzi** (12 przeniesionych + 6 nowych); rejestr docelowy całości liczy 88 narzędzi (74 widoczne, 14 ukrytych) i to kryterium kroku „Rejestr narzędzi z pakietów składników” zostaje bez zmian — `architektura-builder.md` nie zgłasza do niego korekty. Żadne narzędzie Builder nie publikuje, nie cofa publikacji, nie zakłada ani nie usuwa instancji bez akcji użytkownika — wyjątkiem pozostaje `site_unpublish` (działanie odwracalne, wpis `audit_log` z `actor_type=agent_run`), zgodnie z dzisiejszym zachowaniem.
 
 ## 5. Typy projektów i program serwera bazowy
 
@@ -258,14 +258,14 @@ Wybór oparty na odczytanych README wydań wzorcowych. Kryteria: zgodność z ko
 | aplikacja z zapleczem (`app_pocketbase`) | PocketBase (`serwery/pocketbase`, program `pocketbase`) + front `app_static` | jedna binarka + SQLite w katalogu instancji | konta, kolekcje z regułami, pliki, REST — zaplecze bez pisania serwera | Directus 12, Strapi 5, Payload 3 (cięższe; do drugiego wydania) |
 | poza pierwszym wydaniem | Odoo 19 (ERP), Cal.com, Easy!Appointments (rezerwacje wizyt), InvoiceShelf (faktury), Ghost 6 (blog i newsletter), Vikunja/Plane/OpenProject (projekty) | — | katalog receptur rozszerzalny bez zmiany schematu (`app_type` jako tekst sprawdzany z `instances/catalog.py`) | — |
 
-Znaczenie „PMS” w zleceniu jest niejednoznaczne (hotel albo nieruchomości) — **NIEZNANE — do decyzji właściciela**; plan zakłada QloApps jako domyślny, Odoo + OCA pms jako drugi wariant (krok `builder.15`).
+Znaczenie „PMS” w zleceniu jest niejednoznaczne (hotel albo nieruchomości) — **NIEZNANE — do decyzji właściciela**; plan zakłada QloApps jako domyślny, Odoo + OCA pms jako drugi wariant (krok „Receptury PMS”).
 
 ## 6. Interfejsy
 
 
 ### 6.1 REST `/api/builder/v1`
 
-Przeglądarka uwierzytelnia się sesją BFF: klient poufny `nexus-builder-web`, ciasteczko `__Host-nexus_builder_session`, `X-Nexus-Request` i kontrola `Origin` (`architektura-nexus.md` rozdz. 5.2 i 14.1); tokeny wyłącznie po stronie serwera. Klienci natywni wołają te same trasy tokenem OIDC z PKCE w nagłówku `Authorization`. Każda trasa wymaga zakresu `nexus.builder` i oświadczeń `nexus_plan=premium`, `nexus_active=true`; brak Premium → 402 `wymagany-premium` (`service=builder`); obiekt innego konta → 404 `nie-znaleziono`; błędy według katalogu `architektura-nexus.md` zał. A.2. Rozmowa edytora z agentem (panel `@nexus/agent-embed`) idzie przez proxy BFF `/api/builder/v1/agent/*` do `/api/agent/v1/*` (token z wymiany RFC 8693, SSE bez buforowania; zasada `architektura-ai.md` D-ai-1). Trasy powłoki w BFF (zał. A.9): `GET /api/builder/v1/shell/context`, `PATCH …/shell/preferences`, `GET …/shell/suggest`, `GET …/shell/avatar`, `GET …/auth/login`, `GET …/auth/callback`, `POST …/auth/logout`; klient `nexus-builder-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność `home.15`, `design.10`.
+Przeglądarka uwierzytelnia się sesją BFF: klient poufny `nexus-builder-web`, ciasteczko `__Host-nexus_builder_session`, `X-Nexus-Request` i kontrola `Origin` (`architektura-nexus.md`, rozdziały „Ustalenia” i „Granice zaufania i zasady”); tokeny wyłącznie po stronie serwera. Klienci natywni wołają te same trasy tokenem OIDC z PKCE w nagłówku `Authorization`. Każda trasa wymaga zakresu `nexus.builder` i oświadczeń `nexus_plan=premium`, `nexus_active=true`; brak Premium → 402 `wymagany-premium` (`service=builder`); obiekt innego konta → 404 `nie-znaleziono`; błędy według katalogu `architektura-nexus.md`, załącznik „Katalog typów błędów (RFC 9457)”. Rozmowa edytora z agentem (panel `@nexus/agent-embed`) idzie przez proxy BFF `/api/builder/v1/agent/*` do `/api/agent/v1/*` (token z wymiany RFC 8693, SSE bez buforowania; zasada `architektura-ai.md`, decyzja „Klient czatu łączy się ze strumieniem SSE nexus-agent przez proxy BFF nexus-ai”). Trasy powłoki w BFF (załącznik „Rejestr aplikacji”): `GET /api/builder/v1/shell/context`, `PATCH …/shell/preferences`, `GET …/shell/suggest`, `GET …/shell/avatar`, `GET …/auth/login`, `GET …/auth/callback`, `POST …/auth/logout`; klient `nexus-builder-service` z zakresami `nexus.home.internal` i `nexus.search.internal`; zależność: krok „Kontekst powłoki i API wewnętrzne powłoki”, krok „@nexus/design-shell”.
 
 | Metoda | Ścieżka | Zakres | Opis |
 |---|---|---|---|
@@ -294,14 +294,14 @@ Przeglądarka uwierzytelnia się sesją BFF: klient poufny `nexus-builder-web`, 
 | POST | `/api/builder/v1/sites/{site_id}/rollback` | `nexus.builder` | cofnięcie publikacji do wskazanej wersji (`version_id`) albo poprzedniego wdrożenia; zmiana wskaźnika, bez kopiowania plików |
 | POST | `/api/builder/v1/sites/{site_id}/rollback-requests` | `nexus.builder` | prośba agenta o cofnięcie (zatwierdza użytkownik) |
 | POST | `/api/builder/v1/sites/{site_id}/unpublish` | `nexus.builder` | wycofanie publikacji (szkic i wersje zostają) |
-| POST | `/api/builder/v1/sites/{site_id}/builds` | `nexus.builder` | budowa Web Kit: `POST /api/agent/v1/tasks` z `kind=program` (rozdz. 8.1); zwraca `build_id`, `task_id`, `run_id?`; 409, gdy trwa inna budowa strony |
+| POST | `/api/builder/v1/sites/{site_id}/builds` | `nexus.builder` | budowa Web Kit: `POST /api/agent/v1/tasks` z `kind=program` (rozdział „Budowa Web Kit jako zadanie kind=program (uzgodnienie z architektura-agent-nexus.md)”); zwraca `build_id`, `task_id`, `run_id?`; 409, gdy trwa inna budowa strony |
 | GET | `/api/builder/v1/builds/{build_id}` | `nexus.builder` | stan budowy, dziennik (z `GET /api/agent/v1/tasks/{task_id}`), `output_version_id` |
 | POST | `/api/builder/v1/builds/{build_id}/cancel` | `nexus.builder` | anulowanie (`POST /api/agent/v1/tasks/{task_id}/cancel`) |
 | GET | `/api/builder/v1/catalog/templates` | `nexus.builder` | szablony kolekcji (`q`, `ready_only`, `limit`) |
 | GET | `/api/builder/v1/catalog/sections` | `nexus.builder` | sekcje Web Kit (`q`, `limit`) |
 | GET | `/api/builder/v1/catalog/presets` | `nexus.builder` | presety branżowe i motywy (nazwy polskie z `NAZWY_PRESETOW`) |
 | GET | `/api/builder/v1/catalog/app-templates` | `nexus.builder` | szablony aplikacji |
-| GET | `/api/builder/v1/catalog/app-types` | `nexus.builder` | typy instancji z tabeli rozdz. 5, wymagania planu, profil zasobów |
+| GET | `/api/builder/v1/catalog/app-types` | `nexus.builder` | typy instancji z tabeli rozdziału „Typy projektów i program serwera bazowy”, wymagania planu, profil zasobów |
 | GET | `/api/builder/v1/domains` | `nexus.builder` | domeny konta |
 | POST | `/api/builder/v1/domains` | `nexus.builder` | dodanie domeny (`hostname`, `target_kind`, `site_id`/`instance_id`, `redirect_www`); zwraca wymagane rekordy DNS |
 | GET | `/api/builder/v1/domains/{domain_id}` | `nexus.builder` | stan DNS, certyfikatu, brakujące rekordy |
@@ -321,7 +321,7 @@ Przeglądarka uwierzytelnia się sesją BFF: klient poufny `nexus-builder-web`, 
 | DELETE | `/api/builder/v1/instances/{instance_id}` | `nexus.builder` | usunięcie instancji z bazą i danymi (nieodwracalne, `confirm=name`, `audit_log`) |
 | GET | `/api/builder/v1/usage` | `nexus.builder` | limity planu i bieżące zużycie |
 
-Uprawnienia w przestrzeniach (zasoby dołączone w `nexus-workspace`): właściciel (`user_id`) ma pełny dostęp; członek przestrzeni, do której zasób dołączono (`workspace_links`, rozdz. 7), dostaje uprawnienia z roli `architektura-workspace.md`: `viewer` — odczyt strony, plików, wersji, wdrożeń, stanu instancji; `editor` — dodatkowo zapis szkicu, wersje, prośby agenta, budowy; `admin`/`owner` przestrzeni — dodatkowo publikacja, cofnięcie, wycofanie, domeny i działania instancji. Usunięcie strony lub instancji wyłącznie właściciel zasobu. Rolę Builder pobiera z `GET /api/workspace/v1/internal/access?user_id=&workspace_id=` (pamięć podręczna 60 s, unieważniana zdarzeniami `workspace.member.*`); brak roli → 404.
+Uprawnienia w przestrzeniach (zasoby dołączone w `nexus-workspace`): właściciel (`user_id`) ma pełny dostęp; członek przestrzeni, do której zasób dołączono (`workspace_links`, rozdział „Model danych — schemat builder (PostgreSQL)”), dostaje uprawnienia z roli `architektura-workspace.md`: `viewer` — odczyt strony, plików, wersji, wdrożeń, stanu instancji; `editor` — dodatkowo zapis szkicu, wersje, prośby agenta, budowy; `admin`/`owner` przestrzeni — dodatkowo publikacja, cofnięcie, wycofanie, domeny i działania instancji. Usunięcie strony lub instancji wyłącznie właściciel zasobu. Rolę Builder pobiera z `GET /api/workspace/v1/internal/access?user_id=&workspace_id=` (pamięć podręczna 60 s, unieważniana zdarzeniami `workspace.member.*`); brak roli → 404.
 
 Trasy wewnętrzne — dwie grupy. Trasy hostingu (`tls/ask`, `hosts`) przyjmują wyłącznie połączenia z `127.0.0.1` bez tokenu (Caddy nie przesyła tokenu w zapytaniu `ask`). Pozostałe trasy wymagają tokenu usługi (OAuth `client_credentials` z `nexus-identity`) z zakresem `nexus.builder.internal` i wykazem klientów `x-nexus-clients` na każdej trasie (klient spoza wykazu → 403 `brak-uprawnien`); są tylko na porcie wewnętrznym, poza Caddy.
 
@@ -329,7 +329,7 @@ Trasy wewnętrzne — dwie grupy. Trasy hostingu (`tls/ask`, `hosts`) przyjmują
 |---|---|---|---|---|
 | GET | `/api/builder/v1/internal/tls/ask?domain=<host>` | Caddy (`on_demand_tls ask`) | tylko pętla zwrotna | 200 tylko dla subdomeny hostingu z aktywną stroną albo domeny w stanie `verified`/`active`; inaczej 404 |
 | GET | `/api/builder/v1/internal/hosts/{host}` | proces hostingu | tylko pętla zwrotna | rozwiązanie `Host` → `deployment_id` + manifest (pamięć podręczna w Valkey, 60 s) |
-| GET | `/api/builder/v1/internal/resources/{resource_type}/{resource_id}/access?user_id=` | `nexus-workspace` (`architektura-workspace.md` rozdz. 6, krok `workspace.08`) | `nexus.builder.internal` | kontrakt sprawdzenia zasobu `architektura-workspace.md`; `resource_type` ∈ {`site`, `app_instance`}; 200 `{"title","owner_user_id","role":"owner"\|"workspace"}`, gdy `user_id` jest właścicielem albo ma dostęp przez inną przestrzeń; inaczej 404 (także dla nieistniejącego i usuniętego zasobu) |
+| GET | `/api/builder/v1/internal/resources/{resource_type}/{resource_id}/access?user_id=` | `nexus-workspace` (`architektura-workspace.md`, rozdział „Zależności od innych składników”, krok „Zasoby”) | `nexus.builder.internal` | kontrakt sprawdzenia zasobu `architektura-workspace.md`; `resource_type` ∈ {`site`, `app_instance`}; 200 `{"title","owner_user_id","role":"owner"\|"workspace"}`, gdy `user_id` jest właścicielem albo ma dostęp przez inną przestrzeń; inaczej 404 (także dla nieistniejącego i usuniętego zasobu) |
 | GET | `/api/builder/v1/internal/app-templates/{template_id}/archive` | `nexus-workspace` (obsługa `POST …/code-projects` z `template_id`, wołana także przez narzędzie `app_from_template` pakietu `nexus_workspace_agent_tools`) | `nexus.builder.internal` | archiwum `tar.zst` szablonu aplikacji (zestaw Danaco albo pozycja kolekcji), `sha256` w nagłówku `Repr-Digest` |
 | PUT | `/api/builder/v1/internal/builds/{build_id}/artifact` | `nexus-agent` (koniec zadania `kind=program` z `site_mode=build`) | `nexus.builder.internal` | wynik `dist/` jako `tar.zst`; Builder zapisuje bloby i tworzy wersję wyjściową; idempotentne po `build_id` |
 | GET | `/api/builder/v1/internal/observability/instances` | proces roboczy (lokalnie), `doctor` | `nexus.builder.internal` | stan zdrowia instancji zbiorczo (`app_type`, `status`, liczba porażek testu zdrowia) — bez adresów i identyfikatorów kont |
@@ -340,17 +340,17 @@ Trasy publiczne procesu hostingu (bez sesji):
 |---|---|---|
 | GET | `https://<adres>.<domena-hostingu>/<path>` | strona opublikowana |
 | GET | `https://<domena-klienta>/<path>` | strona opublikowana pod domeną własną |
-| GET | `https://danaco-nexus.pl/s/<adres>/<path>` | 301 na `https://<adres>.<domena-hostingu>/<path>` po kroku `builder.08`; do tego czasu serwowanie jak dziś |
+| GET | `https://danaco-nexus.pl/s/<adres>/<path>` | 301 na `https://<adres>.<domena-hostingu>/<path>` po kroku „Domena hostingu”; do tego czasu serwowanie jak dziś |
 | GET | `https://preview.<domena-hostingu>/<site_id>/<token>/<path>` | podgląd szkicu (token HMAC) |
 
 ### 6.2 Zdarzenia
 
-Szyna `r04` (Valkey). Koperta według `architektura-nexus.md` rozdz. 10.4: `id` (UUID), `type`, `data_version`, `source` (repozytorium wydawcy), `subject` (`sub` konta albo `null`), `time` (RFC 3339 UTC), `request_id`, `data`; `org_id`, `run_id` i `traceparent` (W3C, `solutions/12-r12.md`) przenoszone w `data`. Wysyłka przez tabelę `builder.event_outbox` (rozstrzygnięcie wiążące 2) zapisywaną w tej samej transakcji co zmiana stanu; dostarczanie co najmniej raz; odbiór idempotentny po `id` (tabela `builder.processed_events`).
+Szyna z `solutions/04-r04.md` (Valkey). Koperta według `architektura-nexus.md`, rozdział „Zdarzenia”: `id` (UUID), `type`, `data_version`, `source` (repozytorium wydawcy), `subject` (`sub` konta albo `null`), `time` (RFC 3339 UTC), `request_id`, `data`; `org_id`, `run_id` i `traceparent` (W3C, `solutions/12-r12.md`) przenoszone w `data`. Wysyłka przez tabelę `builder.event_outbox` (rozstrzygnięcie wiążące 2) zapisywaną w tej samej transakcji co zmiana stanu; dostarczanie co najmniej raz; odbiór idempotentny po `id` (tabela `builder.processed_events`).
 
 | Zdarzenie emitowane | `data` | Odbiorcy |
 |---|---|---|
 | `builder.site.created` | `site_id`, `address`, `kind` | `nexus-memory` (projekt), `nexus-search` (Premium) |
-| `builder.site.deleted` | `resource_type="site"`, `resource_id`, `site_id`, `address`, `workspace_ids[]` | `nexus-workspace` (odwołania `workspace_resources.deleted_at`, krok `workspace.08`), `nexus-memory`, `nexus-search` |
+| `builder.site.deleted` | `resource_type="site"`, `resource_id`, `site_id`, `address`, `workspace_ids[]` | `nexus-workspace` (odwołania `workspace_resources.deleted_at`, krok „Zasoby”), `nexus-memory`, `nexus-search` |
 | `builder.instance.deleted` | `resource_type="app_instance"`, `resource_id`, `instance_id`, `app_type`, `workspace_ids[]`, `reason` (`user`, `retention`, `account_purge`) | `nexus-workspace`, `nexus-billing`, powiadomienia |
 | `builder.account.purge_failed` | `deletion_id`, `error_code` (`instance_delete_failed`, `caddy_sync_failed`, `storage_error`), `retryable` | obserwowalność (alert `BuilderPurgeIncomplete`); zdarzenie `identity.account.deleted` nie jest potwierdzane w grupie i wraca do ponowienia; po 24 h bez potwierdzenia `nexus-identity` publikuje je ponownie |
 | `builder.draft.changed` | `site_id`, `paths[]` | interfejs Builder (odświeżenie podglądu przez SSE powłoki) |
@@ -368,14 +368,14 @@ Szyna `r04` (Valkey). Koperta według `architektura-nexus.md` rozdz. 10.4: `id` 
 | `builder.instance.updated` / `builder.instance.update_failed` | `instance_id`, `from_version`, `to_version` | powiadomienia |
 | `builder.instance.suspended` | `instance_id`, `reason` (`plan_limit`, `abuse`, `retention`) | powiadomienia, `nexus-billing` |
 
-Nazwy zdarzeń odbieranych według `architektura-nexus.md` rozdz. 10.4, `architektura-platnosci.md` część U, `architektura-agent-nexus.md` rozdz. 7.4 i `architektura-workspace.md` rozdz. 4.8.
+Nazwy zdarzeń odbieranych według `architektura-nexus.md`, rozdział „Zdarzenia”, `architektura-platnosci.md`, część „Model uprawnień Free/Premium”, `architektura-agent-nexus.md`, rozdział „Zdarzenia na szynie (r04) — agent.*” i `architektura-workspace.md`, rozdział „Zdarzenia”.
 
 | Zdarzenie odbierane | Źródło | Reakcja |
 |---|---|---|
 | `agent.task.completed`, `agent.task.failed` (filtr `source_service="builder"`) | `nexus-agent` | zamknięcie budowy (`builds.status`); przy `completed` bez wcześniejszego `PUT …/artifact` → `failed` z `reason=artifact_missing` |
-| `billing.entitlements.changed` (`plan`, `active`, `previous`, `changed_features`, `version`) | `nexus-billing` (`architektura-platnosci.md` część U) | odświeżenie limitów z API uprawnień; `active=false` albo plan bez Builder → `retire_after` z karencją dla publikacji i instancji; powrót Premium przed upływem karencji → `retire_after = null`; zdarzenie o `version` niższej niż zapamiętana pomijane |
-| `identity.account.deleted` (`id`, `subject`, `data.deletion_id`, `data.organization_ids`) | `nexus-identity` — konsument w grupie `builder.events` (rozstrzygnięcie wiążące 4) | procedura `privacy/purge.py` (rozdz. 15.2), potwierdzenie `POST /api/identity/v1/internal/deletions/{sub}/receipts/builder` z `{"deletion_id","result":"deleted"}`; przy błędzie informacyjne `builder.account.purge_failed` (zastępuje `usuwanie_konta._usun_strony`) |
-| `identity.account.export_requested` (`subject`, `data.export_id`, `data.required_parts[]` zawiera `builder`) | `nexus-identity` (rozstrzygnięcie wiążące 5) | część eksportu (rozdz. 15.2) zapisana `PUT /api/identity/v1/internal/exports/{id}/parts/builder` |
+| `billing.entitlements.changed` (`plan`, `active`, `previous`, `changed_features`, `version`) | `nexus-billing` (`architektura-platnosci.md`, część „Model uprawnień Free/Premium”) | odświeżenie limitów z API uprawnień; `active=false` albo plan bez Builder → `retire_after` z karencją dla publikacji i instancji; powrót Premium przed upływem karencji → `retire_after = null`; zdarzenie o `version` niższej niż zapamiętana pomijane |
+| `identity.account.deleted` (`id`, `subject`, `data.deletion_id`, `data.organization_ids`) | `nexus-identity` — konsument w grupie `builder.events` (rozstrzygnięcie wiążące „Usunięcie konta”) | procedura `privacy/purge.py` (rozdział „Kontrakt prywatności”), potwierdzenie `POST /api/identity/v1/internal/deletions/{sub}/receipts/builder` z `{"deletion_id","result":"deleted"}`; przy błędzie informacyjne `builder.account.purge_failed` (zastępuje `usuwanie_konta._usun_strony`) |
+| `identity.account.export_requested` (`subject`, `data.export_id`, `data.required_parts[]` zawiera `builder`) | `nexus-identity` (rozstrzygnięcie wiążące „Eksport danych”) | część eksportu (rozdział „Kontrakt prywatności”) zapisana `PUT /api/identity/v1/internal/exports/{id}/parts/builder` |
 | `workspace.resource.attached` / `workspace.resource.detached` (`service="builder"`) | `nexus-workspace` | wpis albo usunięcie w `workspace_links` |
 | `workspace.workspace.deleted` | `nexus-workspace` | usunięcie wszystkich `workspace_links` przestrzeni (zasoby zostają u właściciela) |
 | `workspace.member.removed`, `workspace.member.role_changed` | `nexus-workspace` | unieważnienie pamięci podręcznej ról; kolejne żądania członka usuniętego → 404 |
@@ -383,7 +383,7 @@ Nazwy zdarzeń odbieranych według `architektura-nexus.md` rozdz. 10.4, `archite
 ## 7. Model danych — schemat `builder` (PostgreSQL)
 
 
-Każda tabela z danymi użytkownika ma `user_id` (właściciel) i `org_id` (opcjonalnie, przestrzeń zespołu z `nexus-workspace`). Pliki stron nie leżą w bazie: magazyn adresowany treścią **w obrębie konta** `<BUILDER_DATA_DIR>/blobs/<user_id>/<sha[0:2]>/<sha[2:4]>/<sha256>` (zapis atomowy jak `_write_atomic`). Deduplikacja tylko w ramach jednego konta: brak kanału bocznego „czy taki plik istnieje u kogoś” i proste usunięcie danych konta (katalog konta). Druga linia izolacji: RLS PostgreSQL na wszystkich tabelach z `user_id` (`solutions/13-r13.md` rozdz. 6.1 nr 4), rola aplikacji `builder_app` bez `BYPASSRLS`, zadania systemowe (sprzątanie, usuwanie konta, retencja) przez `nexus_builder_maintenance`; proces hostingu przez `builder_hosting` z `SELECT` wyłącznie na `sites`, `deployments`, `site_version_files`, `domains`.
+Każda tabela z danymi użytkownika ma `user_id` (właściciel) i `org_id` (opcjonalnie, przestrzeń zespołu z `nexus-workspace`). Pliki stron nie leżą w bazie: magazyn adresowany treścią **w obrębie konta** `<BUILDER_DATA_DIR>/blobs/<user_id>/<sha[0:2]>/<sha[2:4]>/<sha256>` (zapis atomowy jak `_write_atomic`). Deduplikacja tylko w ramach jednego konta: brak kanału bocznego „czy taki plik istnieje u kogoś” i proste usunięcie danych konta (katalog konta). Druga linia izolacji: RLS PostgreSQL na wszystkich tabelach z `user_id` (`solutions/13-r13.md`, rozdział „Zasady”, pozycja 4), rola aplikacji `builder_app` bez `BYPASSRLS`, zadania systemowe (sprzątanie, usuwanie konta, retencja) przez `nexus_builder_maintenance`; proces hostingu przez `builder_hosting` z `SELECT` wyłącznie na `sites`, `deployments`, `site_version_files`, `domains`.
 
 | Tabela | Kolumny (typ) | Klucze i ograniczenia | Indeksy |
 |---|---|---|---|
@@ -400,7 +400,7 @@ Każda tabela z danymi użytkownika ma `user_id` (właściciel) i `org_id` (opcj
 | `app_instance_updates` | `id uuid`, `instance_id uuid`, `from_version text`, `to_version text`, `status text` (`scheduled`, `running`, `succeeded`, `failed`, `reverted`), `rollback_point_ref text null`, `log_ref text`, `scheduled_for`, `started_at`, `finished_at` | PK `id`; FK `instance_id` → `app_instances` ON DELETE CASCADE | `(instance_id, scheduled_for desc)` |
 | `usage_reports` | `id uuid`, `user_id uuid`, `org_id uuid null`, `metric text`, `quantity numeric`, `period_start`, `period_end`, `billing_ref text null`, `reported_at null` | PK `id`; UNIQUE `(user_id, metric, period_start)` (idempotencja raportu do `nexus-billing`) | `(reported_at) WHERE reported_at IS NULL` |
 | `workspace_links` | `workspace_id uuid`, `resource_type text` (`site`, `app_instance`), `resource_id uuid`, `user_id uuid` (właściciel zasobu), `attached_by uuid`, `attached_at` | PK `(workspace_id, resource_type, resource_id)`; CHECK `resource_type IN ('site','app_instance')`; brak FK między typami — usunięcie zasobu kasuje wiersze w tej samej transakcji | `(resource_type, resource_id)` |
-| `audit_log` | model `solutions/13-r13.md` rozdz. 8.2 bez zmian: `id uuid` (v7), `time`, `component` (=`builder`), `action`, `outcome` (`success`, `denied`, `failed`), `actor_type` (`user`, `agent_run`, `operator`, `system`), `actor_id uuid null`, `subject_sub uuid`, `org_id uuid null`, `run_id uuid null`, `request_id text`, `target_type text`, `target_id text`, `details jsonb`, `ip_prefix cidr null`, `auth_context jsonb`, `prev_hash bytea`, `entry_hash bytea`, `forwarded_at null` | PK `id`; rola `builder_app`: wyłącznie `INSERT`, `SELECT`; pseudonimizacja i retencja przez `nexus_builder_maintenance` | `(subject_sub, time desc)`, `(action, time)`, `(forwarded_at) WHERE forwarded_at IS NULL` |
+| `audit_log` | model `solutions/13-r13.md`, rozdział „Model wpisu (jeden DDL w 25 repozytoriach, migracja wzorcowa w nexus-security)” bez zmian: `id uuid` (v7), `time`, `component` (=`builder`), `action`, `outcome` (`success`, `denied`, `failed`), `actor_type` (`user`, `agent_run`, `operator`, `system`), `actor_id uuid null`, `subject_sub uuid`, `org_id uuid null`, `run_id uuid null`, `request_id text`, `target_type text`, `target_id text`, `details jsonb`, `ip_prefix cidr null`, `auth_context jsonb`, `prev_hash bytea`, `entry_hash bytea`, `forwarded_at null` | PK `id`; rola `builder_app`: wyłącznie `INSERT`, `SELECT`; pseudonimizacja i retencja przez `nexus_builder_maintenance` | `(subject_sub, time desc)`, `(action, time)`, `(forwarded_at) WHERE forwarded_at IS NULL` |
 | `event_outbox` | `id uuid` (= `id` koperty), `stream text`, `envelope jsonb`, `attempts int`, `last_error text null`, `created_at`, `published_at null` (rozstrzygnięcie wiążące 2) | PK `id` | `(created_at) WHERE published_at IS NULL` |
 | `processed_events` | `group_name text`, `event_id uuid`, `processed_at` | PK `(group_name, event_id)` (idempotencja odbiorcy, `architektura-nexus.md` 10.4; usunięcie konta dodatkowo po `deletion_id` w `privacy_requests`) | `(processed_at)` (czyszczenie po 30 dniach) |
 | `privacy_requests` | `id uuid` (= `deletion_id` albo `export_id`), `kind text` (`purge`, `export`), `user_id uuid`, `status text` (`running`, `completed`, `failed`), `counts jsonb`, `error_code text null`, `started_at`, `finished_at null` | PK `id` | `(user_id)`, `(status)` |
@@ -429,13 +429,13 @@ Wpis powstaje w tej samej transakcji co działanie (biblioteka `nexus_security.a
 
 1. Użytkownik zakłada stronę w module Builder (tytuł, opis, opcjonalnie preset, motyw albo szablon z katalogu) → `POST /sites` → `POST /sites/{id}/conversation` → przebieg Agenta Nexus w trybie `strona` z `context_refs=[builder:site:<id>, builder:template:<ref>]` (zastępuje dzisiejszy znacznik `[Strona: …]`/`[Wzorzec: …]`).
 2. Agent pisze pliki narzędziami `site_*`; każdy zapis emituje `builder.draft.changed`; interfejs przeładowuje ramkę podglądu.
-3. Strona `site_kit`: agent kopiuje preset i sekcje do szkicu (źródła Astro), `site_build` (albo przycisk „Zbuduj”) woła `POST /sites/{id}/builds`; podgląd pokazuje wersję wyjściową, edycja dotyczy źródeł. Przebieg budowy opisuje rozdz. 8.1.
+3. Strona `site_kit`: agent kopiuje preset i sekcje do szkicu (źródła Astro), `site_build` (albo przycisk „Zbuduj”) woła `POST /sites/{id}/builds`; podgląd pokazuje wersję wyjściową, edycja dotyczy źródeł. Przebieg budowy opisuje rozdział „Budowa Web Kit jako zadanie kind=program (uzgodnienie z architektura-agent-nexus.md)”.
 4. Podgląd: podpisany token HMAC (klucz w menedżerze sekretów usługi zamiast pliku `strony/.klucz`), TTL 12 h, osobne pochodzenie `preview.<domena-hostingu>` — ramka podglądu nie dzieli pochodzenia z powłoką Nexus Home. Skrypt narzędzi inspekcji (`?narzedzia=1`) przechodzi bez zmian, tylko w podglądzie.
 5. Wersje: `site_save_version` i każda publikacja tworzą manifest (`site_version_files`) bez kopiowania plików; limit 50 wersji na stronę (jak `MAX_VERSIONS`), wersje z wdrożeniami nie są usuwane.
 
 ### 8.1 Budowa Web Kit jako zadanie `kind=program` (uzgodnienie z `architektura-agent-nexus.md`)
 
-Builder **nie wprowadza nowego rodzaju zadania** — korzysta z `kind=program` z `architektura-agent-nexus.md` rozdz. 8.1 (decyzja D7 w wydaniu 2). Uzasadnienie: `architektura-agent-nexus.md` przewiduje dokładnie cztery rodzaje (`agent_run`, `program`, `tool`, `vm_session`), `program` już przyjmuje `site_id` i ma listę dozwoloną na usługę; budowa to jedno wywołanie programu w piaskownicy.
+Builder **nie wprowadza nowego rodzaju zadania** — korzysta z `kind=program` z `architektura-agent-nexus.md`, rozdział „Rodzaje zadań — zamknięta lista kind (rozstrzygnięcie dla wszystkich usług)” (decyzja „budowa stron Web Kit jako zadanie kind=program” w wydaniu 2). Uzasadnienie: `architektura-agent-nexus.md` przewiduje dokładnie cztery rodzaje (`agent_run`, `program`, `tool`, `vm_session`), `program` już przyjmuje `site_id` i ma listę dozwoloną na usługę; budowa to jedno wywołanie programu w piaskownicy.
 
 | Element | Ustalenie |
 |---|---|
@@ -444,7 +444,7 @@ Builder **nie wprowadza nowego rodzaju zadania** — korzysta z `kind=program` z
 | Skrypt `build` | ustawia Builder (nie agent): `pnpm install --offline --frozen-lockfile && astro build && pagefind --site dist --silent` — zgodny z `kit/core/package.json`, poprzedzony instalacją z magazynu `/danaco-nexus/danaco-programs/zasoby/pnpm/store` (KONTRAKT Web Kit: zależności wyłącznie z magazynu, instalacja offline); nadpisanie `package.json` przez `text_files` uniemożliwia podmianę skryptu przez treść szkicu |
 | Lista dozwolona | wiersz `agent.service_program_allowlist`: `service='builder'`, `pattern='pnpm'`, `heavy_allowed=false`; `astro` i `pagefind` są wywoływane przez `pnpm` z `node_modules` wewnątrz piaskownicy i nie wymagają osobnych wpisów |
 | Sieć | piaskownica bez sieci (`--unshare-net`, bez proxy) — instalacja offline z magazynu; brak pobrań w czasie budowy |
-| Limity | jednostka przejściowa „zadanie `program` lekkie” z `architektura-agent-nexus.md` rozdz. 8.3 (4G, 200%, 256 zadań), `limit_s=900`; bez limitu równoczesnych budów konta (zał. A.14), start od razu (`architektura-agent-nexus.md` rozdz. 8.3) |
+| Limity | jednostka przejściowa „zadanie `program` lekkie” z `architektura-agent-nexus.md`, rozdział „Start bez kolejki i pojemność serwera (decyzja właściciela 04.10.2026)” (4G, 200%, 256 zadań), `limit_s=900`; bez limitu równoczesnych budów konta (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”), start od razu (`architektura-agent-nexus.md`, rozdział „Start bez kolejki i pojemność serwera (decyzja właściciela 04.10.2026)”) |
 | Wynik | `site_mode="build"`: `nexus-agent` nie zapisuje `dist/` do Cloud ani do szkicu, tylko wysyła archiwum `tar.zst` na `PUT /api/builder/v1/internal/builds/{build_id}/artifact`; Builder tworzy wersję wyjściową (`site_versions.created_by='system'`, `note='build <build_id>'`) |
 | Zakończenie | `agent.task.completed` / `agent.task.failed` z `source_service="builder"` → `builds.status`, zdarzenie `builder.build.completed` / `builder.build.failed` |
 | Rozliczenie | kredyty za czas maszyny rozlicza `nexus-agent` (`service=builder`, `task_id`) — Builder niczego nie liczy |
@@ -464,19 +464,19 @@ Zgłoszenie do `architektura-agent-nexus.md` (rozszerzenie `payload` zadania `pr
 | cofnięcie | `POST /rollback {version_id}` → nowe wdrożenie wskazujące starszą wersję, bieżące `rolled_back` | jedna transakcja; bez kopiowania plików (pliki są w `blobs`) |
 | wycofanie | `POST /unpublish` → wdrożenie `unpublished`, `active_deployment_id = null` | transakcja |
 
-Proces hostingu czyta manifest wdrożenia aktywnego i serwuje plik z `blobs` (`sendfile`), nagłówki z `hosting/headers.py`: `ETag = sha256`, `Cache-Control: public, max-age=300` dla HTML, `immutable` dla zasobów z `sha256` w nazwie, CSP jak `SITE_CSP`. Po przeniesieniu na osobną domenę hostingu (pkt 9.2) dyrektywa `sandbox` w CSP przestaje być konieczna do ochrony ciasteczek aplikacji — **decyzja D6**: zostaje `sandbox allow-same-origin allow-scripts allow-forms allow-popups`, co odblokowuje `localStorage` i Service Worker stron klientów, a tryb `strona.md` dostaje odpowiednią zmianę zasad.
+Proces hostingu czyta manifest wdrożenia aktywnego i serwuje plik z `blobs` (`sendfile`), nagłówki z `hosting/headers.py`: `ETag = sha256`, `Cache-Control: public, max-age=300` dla HTML, `immutable` dla zasobów z `sha256` w nazwie, CSP jak `SITE_CSP`. Po przeniesieniu na osobną domenę hostingu (pkt 9.2) dyrektywa `sandbox` w CSP przestaje być konieczna do ochrony ciasteczek aplikacji — **decyzja „CSP strony z sandbox allow-same-origin na domenie hostingu”**: zostaje `sandbox allow-same-origin allow-scripts allow-forms allow-popups`, co odblokowuje `localStorage` i Service Worker stron klientów, a tryb `strona.md` dostaje odpowiednią zmianę zasad.
 
 ### 9.2 Adresy docelowe
 
 | Adres | Kiedy | TLS |
 |---|---|---|
-| `danaco-nexus.pl/s/<adres>/` | dziś; po `builder.08` tylko 301 na nowy adres | certyfikat domeny głównej (istniejący) |
-| `<adres>.<domena-hostingu>` | od `builder.08` — adres domyślny każdej publikacji | jeden certyfikat wieloznaczny `*.<domena-hostingu>` przez ACME DNS-01 |
-| `preview.<domena-hostingu>` | od `builder.08` — podgląd szkiców | ten sam certyfikat |
+| `danaco-nexus.pl/s/<adres>/` | dziś; po kroku „Domena hostingu” tylko 301 na nowy adres | certyfikat domeny głównej (istniejący) |
+| `<adres>.<domena-hostingu>` | od kroku „Domena hostingu” — adres domyślny każdej publikacji | jeden certyfikat wieloznaczny `*.<domena-hostingu>` przez ACME DNS-01 |
+| `preview.<domena-hostingu>` | od kroku „Domena hostingu” — podgląd szkiców | ten sam certyfikat |
 | `<instancja>.app.<domena-hostingu>` | domyślny adres instancji aplikacji | certyfikat wieloznaczny `*.app.<domena-hostingu>` (DNS-01) |
 | domena klienta (`www.firma.pl`, `firma.pl`) | po weryfikacji (pkt 9.3) | certyfikat na żądanie (HTTP-01/TLS-ALPN-01) |
 
-`<domena-hostingu>` to osobna domena rejestrowalna, nie poddomena `danaco-nexus.pl` — strony klientów nie mogą być „same-site” z kontem Nexus Home (ciasteczka sesji, ochrona CSRF oparta na `SameSite`). Nazwa domeny: **NIEZNANE — do decyzji właściciela** (zakup). Do czasu zakupu `builder.08` może ruszyć na `*.s.danaco-nexus.pl` jako rozwiązanie przejściowe tylko po potwierdzeniu w `r01`, że żadne ciasteczko Nexus Home nie ma atrybutu `Domain=danaco-nexus.pl`.
+`<domena-hostingu>` to osobna domena rejestrowalna, nie poddomena `danaco-nexus.pl` — strony klientów nie mogą być „same-site” z kontem Nexus Home (ciasteczka sesji, ochrona CSRF oparta na `SameSite`). Nazwa domeny: **NIEZNANE — do decyzji właściciela** (zakup). Do czasu zakupu krok „Domena hostingu” może ruszyć na `*.s.danaco-nexus.pl` jako rozwiązanie przejściowe tylko po potwierdzeniu w `r01`, że żadne ciasteczko Nexus Home nie ma atrybutu `Domain=danaco-nexus.pl`.
 
 Wymagania TLS:
 
@@ -515,7 +515,7 @@ Konfiguracja Caddy (jedna zmiana za zgodą właściciela, potem bez ręcznych ed
 | poczta wychodząca | konto nadawcze w Nexus Mail dla domeny instancji albo SMTP klienta — zależność od `mail`, do uzgodnienia |
 | logowanie administratora | jednorazowy link (`admin-link`); OIDC Nexus Home tam, gdzie aplikacja je obsługuje (EspoCRM, WordPress przez wtyczkę, Odoo) — klient OIDC rejestrowany w `nexus-identity` na instancję |
 
-Tworzenie, aktualizację i usuwanie wykonuje pomocnik `/usr/local/sbin/danaco-builder-instancja <polecenie> <instance_id>` (polecenia: `create`, `start`, `stop`, `update`, `delete`, `caddy-sync`, `export`), jedyny wpis sudo konta usługi Builder; pomocnik czyta parametry z bazy po `instance_id`, nie z argumentów. Wymagania bezpieczeństwa pomocnika i instancji — rozdz. 15.3.
+Tworzenie, aktualizację i usuwanie wykonuje pomocnik `/usr/local/sbin/danaco-builder-instancja <polecenie> <instance_id>` (polecenia: `create`, `start`, `stop`, `update`, `delete`, `caddy-sync`, `export`), jedyny wpis sudo konta usługi Builder; pomocnik czyta parametry z bazy po `instance_id`, nie z argumentów. Wymagania bezpieczeństwa pomocnika i instancji — rozdział „Pomocnik danaco-builder-instancja i instancje klientów — wymagania bezpieczeństwa”.
 
 ### 10.2 Aktualizacje
 
@@ -537,7 +537,7 @@ Builder **nie tworzy własnych kopii** (zasada właściciela). Instancje i magaz
 | zrzut MariaDB | **brak** w `danaco-kopia-przed.sh` | blokada typów `shop_woocommerce` i `pms_qloapps` na produkcji do decyzji właściciela o rozszerzeniu automatyzacji |
 | katalogi `<BUILDER_DATA_DIR>/blobs` i `instances` | kopia całego serwera (Veeam) | potwierdzić brak wykluczeń |
 | punkt cofnięcia przed aktualizacją instancji | nie istnieje | propozycja dla właściciela: wywołanie zrzutu jednej bazy przez automatyzację kopii (hak w `nexus-platform`); do decyzji |
-| stan kopii | 2026-10-03: kopie wyłączone, czekają na pakiety | blokada wydania instancji klientom (`builder.12`) |
+| stan kopii | 2026-10-03: kopie wyłączone, czekają na pakiety | blokada wydania instancji klientom (krok „Pomocnik danaco-builder-instancja”) |
 
 ## 11. Limity i rozliczenie zużycia
 
@@ -552,7 +552,7 @@ Builder **nie tworzy własnych kopii** (zasada właściciela). Instancje i magaz
 | ruch wychodzący | brak pomiaru | miernik z dziennika procesu hostingu i Caddy | raport dobowy |
 | budowy | brak (strony bez budowy) | czas budowy w kredytach przez `nexus-agent` | rozlicza `nexus-agent` (`run_id`) |
 
-Raport zużycia do `nexus-billing` (`r03`): proces roboczy co godzinę wylicza i wysyła idempotentnie (`usage_reports`): `builder.storage.gb_hours` (bloby unikalne konta), `builder.instance.hours` z `resource_profile`, `builder.egress.gb`, `builder.domains.active`. Praca agenta i budowy są raportowane przez `nexus-agent` z `service=builder` i `run_id` (`architektura-nexus.md` rozdz. 6.4). Utrata Premium (zdarzenie `billing.entitlements.changed` z `active=false` albo planem bez usługi Builder): publikacje i instancje dostają `retire_after` (karencja), potem strony są wycofywane, instancje zatrzymywane (`suspended`), a po okresie retencji (NIEZNANE — do decyzji, `r13`; `solutions/13-r13.md` rozdz. 9 podaje dla `builder` „do wycofania publikacji / usunięcia” bez okresu po utracie planu) usuwane z zapowiedzią e-mail (`instance.deleted` i `site.deleted` z `reason=retention` w `audit_log`).
+Raport zużycia do `nexus-billing` (`r03`): proces roboczy co godzinę wylicza i wysyła idempotentnie (`usage_reports`): `builder.storage.gb_hours` (bloby unikalne konta), `builder.instance.hours` z `resource_profile`, `builder.egress.gb`, `builder.domains.active`. Praca agenta i budowy są raportowane przez `nexus-agent` z `service=builder` i `run_id` (`architektura-nexus.md`, rozdział „Kredyty (kontrakt dla warstwy 3)”). Utrata Premium (zdarzenie `billing.entitlements.changed` z `active=false` albo planem bez usługi Builder): publikacje i instancje dostają `retire_after` (karencja), potem strony są wycofywane, instancje zatrzymywane (`suspended`), a po okresie retencji (NIEZNANE — do decyzji, rozwiązanie bezpieczeństwa i RODO; `solutions/13-r13.md`, rozdział „Retencja danych” podaje dla `builder` „do wycofania publikacji / usunięcia” bez okresu po utracie planu) usuwane z zapowiedzią e-mail (`instance.deleted` i `site.deleted` z `reason=retention` w `audit_log`).
 
 ## 12. Zależności od innych składników
 
@@ -569,9 +569,9 @@ Raport zużycia do `nexus-billing` (`r03`): proces roboczy co godzinę wylicza i
 | `agent-nexus` (`nexus-agent`) | przebiegi, zadania `kind=program` (lista dozwolona `builder → pnpm`, `site_mode=build`), rejestr narzędzi (pakiet `nexus_builder_agent_tools`), `run_program` z parametrem strony | oba |
 | `memory` (`nexus-memory`) | kontekst projektu strony (marka, preferencje klienta) przez API pamięci | wejście |
 | `workspace` (`nexus-workspace`) | przestrzenie zespołu (`org_id`, role), `GET /api/workspace/v1/internal/access`, zdarzenia `workspace.resource.*`, `workspace.member.*`, projekty kodu z szablonu (`template_id`; narzędzie `app_from_template` w pakiecie `nexus_workspace_agent_tools`); Builder dostarcza trasę `…/resources/{type}/{id}/access`, archiwum szablonu `…/app-templates/{template_id}/archive` i zdarzenia usunięcia | oba |
-| `studio` (`nexus-studio`) | logo, grafiki, ikony do stron, biblioteka zasobów dla `asset_to_site` (`architektura-studio.md` D-06) | wejście |
+| `studio` (`nexus-studio`) | logo, grafiki, ikony do stron, biblioteka zasobów dla `asset_to_site` (`architektura-studio.md`, decyzja „wstawianie do stron należy do Builder, wygaszenie `asset_to_site` w Studio”) | wejście |
 | r12 (`solutions/12-r12.md`) | moduł `observability` pakietu `nexus-api-contracts`, wpis w `uslugi/skladniki.json`, standard punktów `/health/live`, `/health/ready` i metryk | wejście |
-| r13 (`solutions/13-r13.md`) | `nexus_security.audit`, `nexus_security.isolation`, kontrola adresu wychodzącego, model zagrożeń i wymagania dla pomocnika i instancji (rozdz. 15.3), przegląd bezpieczeństwa przed `builder.12` | wejście |
+| r13 (`solutions/13-r13.md`) | `nexus_security.audit`, `nexus_security.isolation`, kontrola adresu wychodzącego, model zagrożeń i wymagania dla pomocnika i instancji (rozdział „Pomocnik danaco-builder-instancja i instancje klientów — wymagania bezpieczeństwa”), przegląd bezpieczeństwa przed krokiem „Pomocnik danaco-builder-instancja” | wejście |
 | `cloud` (`nexus-cloud`) | import plików, eksport wersji `Nexus/Builder/` | oba |
 | `mail` (`nexus-mail`) | konto nadawcze instancji, wiadomości o wycofaniu | wejście |
 | `witryna` (`nexus-website`) | rozstrzygnięcie losu `/s/*` przy rozdziale witryny (dziś „decyzja otwarta”) | uzgodnienie |
@@ -589,9 +589,9 @@ Raport zużycia do `nexus-billing` (`r03`): proces roboczy co godzinę wylicza i
 | `tools/kit_www.py` (`site_kit_catalog`) | `catalog.py` + `packages/agent-tools/catalog.py` | przenieść |
 | `tools/aplikacje.py` — `app_templates` | `catalog.py` + `packages/agent-tools/catalog.py` | przenieść |
 | `tools/aplikacje.py` — `app_from_template` | poza Builder: `nexus-workspace` (`code/templates.py` i pakiet `nexus_workspace_agent_tools`, `architektura-workspace.md` tabela migracji); Builder przejmuje z tego pliku tylko `_szablony` (katalog dla `app_templates`) i dostarcza archiwum szablonu trasą wewnętrzną | przenosi `architektura-workspace.md` (Builder: wyłącznie katalog i archiwum) |
-| `tools/zasoby.py` — `asset_to_site` | `packages/agent-tools/sites.py` (odczyt materiału przez API biblioteki Studio) | przenieść (`architektura-studio.md` D-06) |
+| `tools/zasoby.py` — `asset_to_site` | `packages/agent-tools/sites.py` (odczyt materiału przez API biblioteki Studio) | przenieść (`architektura-studio.md`, decyzja „wstawianie do stron należy do Builder, wygaszenie `asset_to_site` w Studio”) |
 | `tools/zewnetrzne.py` — `site_vendor_assets`, `_adresy`, `_nazwa_lokalna`, `_pobierz` | `packages/agent-tools/sites.py`; `check_url`/`safe_client` zastąpione kontrolą adresu z `nexus-platform` | przenieść |
-| `api/modules/strony.py` — `SITE_CSP`, `_site_response`, `_not_found` importowane przez moduł Kod (`architektura-workspace.md` rozdz. 7, sprawa otwarta) | moduł `static_sandbox` pakietu `nexus-security` w `nexus-platform` (używają `nexus-builder` i `nexus-workspace`) | wydzielić (decyzja D19) |
+| `api/modules/strony.py` — `SITE_CSP`, `_site_response`, `_not_found` importowane przez moduł Kod (`architektura-workspace.md`, rozdział „Migracja kodu”, sprawa otwarta) | moduł `static_sandbox` pakietu `nexus-security` w `nexus-platform` (używają `nexus-builder` i `nexus-workspace`) | wydzielić (decyzja „moduł static_sandbox pakietu nexus-security”) |
 | `tools/programy.py` — `_strona_do_katalogu`, `_strona_z_katalogu` | zostają w `nexus-agent`, wołają `archive` i `files:batch` | wydzielić (zamiana `site_store` na klienta API) |
 | `api/modules/strony.py` — trasy `/api/strony/*` | `api/sites.py`, `deployments.py`, `catalog.py` (`/api/builder/v1`) | przenieść ze zmianą adresów |
 | `api/modules/strony.py` — `SITE_CSP`, `_site_response`, `_serve`, `_katalog_bez_kreski`, `_z_narzedziami`, tokeny podglądu | `hosting/headers.py`, `hosting/app.py`, `hosting/preview.py` | przenieść |
@@ -605,12 +605,12 @@ Raport zużycia do `nexus-billing` (`r03`): proces roboczy co godzinę wylicza i
 | `backend/tests/test_publikacja_stron.py`, `test_aplikacje.py`, `test_podglad_www.py`, przypadki stron w `test_tools.py`, `test_bezpieczenstwo.py` | `tests/` | przenieść jako specyfikację zachowania |
 | `deploy/caddy/…` — `/s/*` w `@aplikacja` | blok hostingu w `nexus-platform`, 301 z `/s/*` | zbudować od nowa |
 | — | `domains/`, `instances/`, `deploy/sbin/danaco-builder-instancja`, `deploy/sudoers/`, `deploy/nftables/`, `usage.py`, `builds`, `privacy/`, `access/`, `audit.py`, `outbox.py`, `api/health.py` | zbudować od nowa |
-| moduł Strony w Nexus AI | — | wygasić po `builder.17` |
+| moduł Strony w Nexus AI | — | wygasić po kroku „Limity i zużycie” |
 
 ## 14. Obserwowalność
 
 
-Moduł `observability` pakietu `nexus-api-contracts` (`solutions/12-r12.md`), metryki obowiązkowe typów API i worker z `solutions/12-r12.md` rozdz. 5 (`nexus_builder_http_requests_total{method,route,status_class}`, `…_http_request_duration_seconds`, `…_http_requests_in_flight`, `…_auth_failures_total`, `…_premium_denied_total`, `…_db_pool_connections`, `…_jobs_total{kind,status}`, `…_job_duration_seconds`, `…_queue_depth`, `…_queue_oldest_age_seconds`, `…_last_success_timestamp_seconds{kind}`, `…_build_info`, `…_dependency_up`) oraz metryki własne niżej. Etykiety bez `user_id`, `org_id`, adresów, nazw domen i identyfikatorów instancji (`solutions/12-r12.md` rozdz. 5).
+Moduł `observability` pakietu `nexus-api-contracts` (`solutions/12-r12.md`), metryki obowiązkowe typów API i worker z `solutions/12-r12.md`, rozdział „Metryki obowiązkowe” (`nexus_builder_http_requests_total{method,route,status_class}`, `…_http_request_duration_seconds`, `…_http_requests_in_flight`, `…_auth_failures_total`, `…_premium_denied_total`, `…_db_pool_connections`, `…_jobs_total{kind,status}`, `…_job_duration_seconds`, `…_queue_depth`, `…_queue_oldest_age_seconds`, `…_last_success_timestamp_seconds{kind}`, `…_build_info`, `…_dependency_up`) oraz metryki własne niżej. Etykiety bez `user_id`, `org_id`, adresów, nazw domen i identyfikatorów instancji (`solutions/12-r12.md`, rozdział „Metryki obowiązkowe”).
 
 | Metryka własna | Typ | Etykiety |
 |---|---|---|
@@ -628,7 +628,7 @@ Moduł `observability` pakietu `nexus-api-contracts` (`solutions/12-r12.md`), me
 | `nexus_builder_instance_health_failures_total` | licznik | `app_type` |
 | `nexus_builder_helper_runs_total` | licznik (kolektor plików tekstowych) | `command`, `result` (`ok`, `denied`, `failed`) |
 | `nexus_builder_privacy_requests_total` | licznik | `kind` (`purge`, `export`), `result` |
-| `nexus_builder_retention_deleted_total` | licznik | `object` (`site`, `instance`) — wymóg `solutions/13-r13.md` rozdz. 9 |
+| `nexus_builder_retention_deleted_total` | licznik | `object` (`site`, `instance`) — wymóg `solutions/13-r13.md`, rozdział „Retencja danych” |
 
 SLO: API `/api/builder/v1` — 99,5% odpowiedzi nie-5xx (`solutions/12-r12.md`: wartość dla API usług Premium) i p95 < 500 ms; hosting stron — 99,9% dostępności, p95 TTFB < 200 ms z serwera; publikacja i cofnięcie — 99% < 3 s od żądania do serwowania nowej wersji. Dzienniki JSON z `request_id`, `run_id`, `task_id`; `site_id` i `instance_id` tylko w polach dziennika, nigdy w etykietach metryk.
 
@@ -636,7 +636,7 @@ Punkty zdrowia (`solutions/12-r12.md`, rozstrzygnięcie wiążące 10): każdy p
 
 ### 14.1 Wpis Buildera w rejestrze obserwowalności
 
-Builder ma proces hostingu z ruchem publicznym, proces roboczy z zadaniami cyklicznymi i instancje aplikacji klientów (`solutions/12-r12.md` rozdz. 3, wiersz 21, D19). Wpis w rejestrze `nexus-platform/uslugi/skladniki.json`:
+Builder ma proces hostingu z ruchem publicznym, proces roboczy z zadaniami cyklicznymi i instancje aplikacji klientów (`solutions/12-r12.md`, rozdział „Rejestr składników, procesów, typów i portów metryk”, wiersz składnika `builder`; decyzja „jednostki systemd z prefiksem danaco-”). Wpis w rejestrze `nexus-platform/uslugi/skladniki.json`:
 
 | Pole | Wartość |
 |---|---|
@@ -649,7 +649,7 @@ Builder ma proces hostingu z ruchem publicznym, proces roboczy z zadaniami cykli
 | alerty własne | `BuilderHostingErrors` (5xx hostingu > 1% przez 10 min), `BuilderCertificateExpiring` (< 14 dni), `BuilderInstanceFailed` (`status=failed` > 10 min), `BuilderPurgeIncomplete` (`purge` > 1 h), `BuilderHelperDenied` (wzrost `helper_runs_total{result="denied"}`) |
 | instancje | bez własnych celów Prometheus (kod obcy, liczność nieograniczona); stan zbiorczy z procesu roboczego |
 
-Krok `r12.32` (`solutions/12-r12.md`, 2,5 osd) jest standardem i kryterium odbioru kroku `builder.18` (3 osd); dopłata r12 = 0 (reguła odliczania nakładu r12).
+Krok `r12.32` (`solutions/12-r12.md`, 2,5 osd) jest standardem i kryterium odbioru kroku „Obserwowalność i audyt” (3 osd); dopłata r12 = 0 (reguła odliczania nakładu r12).
 
 ## 15. Bezpieczeństwo i limity
 
@@ -663,12 +663,12 @@ Krok `r12.32` (`solutions/12-r12.md`, 2,5 osd) jest standardem i kryterium odbio
 - Domeny: dowód TXT, rewizja co 24 h, `ask` tylko dla zweryfikowanych — ochrona przed przejęciem i przed wyczerpaniem limitów wystawcy; lista zablokowanych nazw (domeny Nexus, znane marki do ręcznego zatwierdzenia).
 - Nadużycia (phishing, złośliwe pliki): zgłoszenie `POST /api/builder/v1/abuse-reports` (publiczne, z limitem szybkości), zawieszenie strony przez operatora (`suspended_reason`, `audit_log`, zdarzenie `builder.site.unpublished` z `reason=abuse`); skan ClamAV plików binarnych przy imporcie — wzorzec z `nexus-cloud`, do uzgodnienia.
 - Instancje: konto systemowe na instancję, utwardzona jednostka, baza z uprawnieniami tylko do siebie, sekrety 0600, pomocnik sudo czytający parametry z bazy.
-- `audit_log` według modelu `solutions/13-r13.md` rozdz. 8.2, działania z rozdz. 7.1 tego dokumentu (minimum `solutions/13-r13.md`: `site.published`, `site.unpublished`, `site.deleted`, `domain.attached`; dodatkowo `instance.deleted`).
-- Retencja: wersje — 50 na stronę; po utracie Premium — karencja i retencja wg `r13`/`r14`; usunięcie konta — kontrakt prywatności (rozdz. 15.2).
+- `audit_log` według modelu `solutions/13-r13.md`, rozdział „Model wpisu (jeden DDL w 25 repozytoriach, migracja wzorcowa w nexus-security)”, działania z rozdziału „audit_log — działania rejestrowane” tego dokumentu (minimum `solutions/13-r13.md`: `site.published`, `site.unpublished`, `site.deleted`, `domain.attached`; dodatkowo `instance.deleted`).
+- Retencja: wersje — 50 na stronę; po utracie Premium — karencja i retencja wg `r13`/`r14`; usunięcie konta — kontrakt prywatności (rozdział „Kontrakt prywatności”).
 - Typ E w ASVS `solutions/13-r13.md` (wykonanie kodu niezaufanego): strony użytkownika i instancje aplikacji; plik `docs/bezpieczenstwo/asvs-l2.md` i `docs/bezpieczenstwo/zagrozenia.md` w repozytorium (kontrola jakości `r11`).
 - Licencje wzorcowych aplikacji (do potwierdzenia w plikach `LICENSE` wydań): WordPress/WooCommerce GPL, EspoCRM AGPL-3.0, QloApps OSL-3.0, Odoo i OCA LGPL-3.0/AGPL-3.0 (moduły OCA), Medusa MIT, PocketBase MIT; hosting AGPL bez zmian w kodzie nie rodzi obowiązku publikacji, każda łatka Danaco do AGPL wymaga udostępnienia źródeł użytkownikom instancji.
 
-### 15.2 Kontrakt prywatności (`solutions/13-r13.md` rozdz. 10–11)
+### 15.2 Kontrakt prywatności (`solutions/13-r13.md`, rozdziały „Usunięcie konta we wszystkich aplikacjach — jedna procedura” i „Eksport danych (art. 15 ust. 3 i art. 20 RODO)”)
 
 Builder jest odbiorcą fazy 1 procedury usunięcia konta prowadzonej przez `nexus-identity` (wpis `builder` w tabeli `deletion_consumers`: `phase=1`, `required=true`) oraz uczestnikiem eksportu koordynowanego przez `nexus-identity` (rozstrzygnięcia wiążące 4 i 5, `architektura-nexus.md` 9.4). Moduł `privacy` i plik `uczestnicy.yaml` w `nexus-home` są wycofane i Builder od nich nie zależy.
 
@@ -679,69 +679,69 @@ Builder jest odbiorcą fazy 1 procedury usunięcia konta prowadzonej przez `nexu
 | Strony w przestrzeni organizacji | strona należąca do usuwanego konta jest usuwana także wtedy, gdy była dołączona do przestrzeni zespołu (zasób nie jest kopiowany — `architektura-workspace.md`); przekazanie strony innemu członkowi przed usunięciem konta — NIEZNANE, do decyzji `r13` (dziś brak funkcji przekazania) |
 | Potwierdzenie | wiążące dla `nexus-identity`: `POST /api/identity/v1/internal/deletions/{sub}/receipts/builder` z `{"deletion_id","result":"deleted"}` dopiero po zakończeniu kroków 1–6; także dla konta nieznanego. Informacyjne (obserwowalność): metryka `nexus_builder_account_purges_total` i przy błędzie `builder.account.purge_failed` z `error_code` i `retryable`; przy błędzie zdarzenie wraca do ponowienia w grupie, a po 24 h bez potwierdzenia `nexus-identity` publikuje je ponownie |
 | Wpisy pozostające | `audit_log` (pseudonimizacja `subject_sub` w fazie 2 — po `identity.account.purged` — wykonuje `platforma`), `usage_reports` przekazane do `nexus-billing` (dane rozliczeniowe, retencja `platnosci`) — usuwane z `builder` po potwierdzeniu wysyłki |
-| Kopie zapasowe | Builder nie tworzy kopii; dane usunięte znikają z kopii automatyzacji właściciela po jej okresie retencji (`solutions/13-r13.md` rozdz. 9: 14 dni) |
-| Eksport (`identity.account.export_requested` z `builder` w `required_parts`) | część `builder` składana w `$TMPDIR` procesu roboczego i zapisywana jako ZIP trasą `PUT /api/identity/v1/internal/exports/{id}/parts/builder` z nagłówkiem `Repr-Digest`, w terminie 72 h; zawartość: `strony.zip` — na każdą stronę katalog `<adres>/szkic/` (pliki szkicu), `<adres>/opublikowana/` (pliki aktywnego wdrożenia), `<adres>/meta.json` (tytuł, opis, adresy, domeny, lista wersji z datami, bez treści wersji niewdrożonych); `instancje.json` (typ, wersja, adres, domeny, daty); dane biznesowe instancji (zamówienia, klienci sklepu, leady CRM, rezerwacje) — zrzut bazy instancji poleceniem pomocnika `export` do `instancje/<nazwa>.sql.zst` **na żądanie użytkownika w eksporcie**, nie jako kopia zapasowa; włączenie zrzutu instancji do eksportu art. 20 — NIEZNANE, do decyzji `r13` (Danaco jest tu podmiotem przetwarzającym danych klientów końcowych — CZ-15) |
+| Kopie zapasowe | Builder nie tworzy kopii; dane usunięte znikają z kopii automatyzacji właściciela po jej okresie retencji (`solutions/13-r13.md`, rozdział „Retencja danych”: 14 dni) |
+| Eksport (`identity.account.export_requested` z `builder` w `required_parts`) | część `builder` składana w `$TMPDIR` procesu roboczego i zapisywana jako ZIP trasą `PUT /api/identity/v1/internal/exports/{id}/parts/builder` z nagłówkiem `Repr-Digest`, w terminie 72 h; zawartość: `strony.zip` — na każdą stronę katalog `<adres>/szkic/` (pliki szkicu), `<adres>/opublikowana/` (pliki aktywnego wdrożenia), `<adres>/meta.json` (tytuł, opis, adresy, domeny, lista wersji z datami, bez treści wersji niewdrożonych); `instancje.json` (typ, wersja, adres, domeny, daty); dane biznesowe instancji (zamówienia, klienci sklepu, leady CRM, rezerwacje) — zrzut bazy instancji poleceniem pomocnika `export` do `instancje/<nazwa>.sql.zst` **na żądanie użytkownika w eksporcie**, nie jako kopia zapasowa; włączenie zrzutu instancji do eksportu art. 20 — NIEZNANE, do decyzji `r13` (Danaco jest tu podmiotem przetwarzającym danych klientów końcowych — czynność przetwarzania „strony użytkownika”) |
 | Potwierdzenie eksportu | przyjęcie części przez `nexus-identity` (odpowiedź `201` trasy `parts/builder`); limit części: rozmiar sum stron konta + zrzutów instancji, bez limitu planu (magazyn eksportów poza przestrzenią planu) |
-| Kryterium | test kontraktowy `testy-kontraktowe/prywatnosc` z `nexus-platform` zielony w kontroli jakości repozytorium (krok `builder.21`) |
+| Kryterium | test kontraktowy `testy-kontraktowe/prywatnosc` z `nexus-platform` zielony w kontroli jakości repozytorium (krok „Kontrakt prywatności”) |
 
 ### 15.3 Pomocnik `danaco-builder-instancja` i instancje klientów — wymagania bezpieczeństwa
 
-Pomocnik z sudo i instancje z kodem obcym (WordPress, PrestaShop/QloApps, EspoCRM, Odoo, Medusa, PocketBase) to świadome odstępstwo od zasady „programy serwera wyłącznie jako zadania `nexus-agent`” (`architektura-nexus.md` rozdz. 12; D8). Model zagrożeń `solutions/13-r13.md` rozdz. 4 nie zawiera dziś tych pozycji — zgłoszenie do `solutions/13-r13.md` nowych wierszy STRIDE (granice: G1 serwer Caddy, G3 izolacja kont, G6 wykonanie kodu; numeracja do nadania przez `solutions/13-r13.md`):
+Pomocnik z sudo i instancje z kodem obcym (WordPress, PrestaShop/QloApps, EspoCRM, Odoo, Medusa, PocketBase) to świadome odstępstwo od zasady „programy serwera wyłącznie jako zadania `nexus-agent`” (`architektura-nexus.md`, rozdział „Warstwa Premium z Agentem Nexus”; decyzja „pomocnik uprzywilejowany danaco-builder-instancja”). Model zagrożeń `solutions/13-r13.md`, rozdział „Model zagrożeń STRIDE” nie zawiera dziś tych pozycji — zgłoszenie do `solutions/13-r13.md` nowych wierszy STRIDE (granice: Internet → serwer Caddy, izolacja kont, wykonanie kodu — nazwy granic z rozdziału „Model zagrożeń STRIDE”; numeracja do nadania przez `solutions/13-r13.md`):
 
 | Zagrożenie (S/T/R/I/D/E) | Przeciwdziałanie w Builder | Sprawdzenie (kryterium maszynowe) |
 |---|---|---|
 | S — przejęcie domeny: klient usuwa stronę, a CNAME zostaje; inne konto podpina tę samą nazwę | domena przypięta do konta przez TXT `_nexus-builder.<hostname>` z losowym tokenem na każde dodanie; po `removed` nowe dodanie wymaga nowego tokenu; rewizja dobowa, 3 porażki → `failed` i `ask` 404; nazwy domen Nexus i lista zablokowanych odrzucane | test: konto B dodaje nazwę konta A bez nowego TXT → `pending_dns` i `ask` 404; po usunięciu CNAME przez 3 rewizje → `failed` |
 | D — nadużycie TLS na żądanie (zalew nazw, wyczerpanie limitów Let's Encrypt) | `ask` 200 wyłącznie dla nazw `verified`/`active` i subdomen hostingu z aktywną stroną; limit 10 nowych domen na minutę na konto i 50 na dobę na konto; zapasowy wystawca ZeroSSL | test: 1000 zapytań `ask` o losowe nazwy → 0 odpowiedzi 200; 11. domena w minucie → 429 |
 | E — wstrzyknięcie do pomocnika (argumenty, zmienne środowiska, ścieżki) | sudoers: `nexus-builder ALL=(root) NOPASSWD: /usr/local/sbin/danaco-builder-instancja` bez symboli wieloznacznych w ścieżce, `Defaults!/usr/local/sbin/danaco-builder-instancja env_reset, secure_path=…, !setenv`; pomocnik przyjmuje dokładnie 2 argumenty, polecenie z zamkniętej listy, `instance_id` zgodny z `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`; wszystkie pozostałe parametry (program, wersja, port, nazwy kont i baz) czyta z bazy własną rolą `builder_helper` (tylko `SELECT` na `app_instances`) i ponownie waliduje wzorcami (`bi-[0-9a-f]{8}`, port 30000–39999, `program_name` z katalogu receptur); polecenia zewnętrzne jako lista argumentów, nigdy przez powłokę; plik pomocnika `root:root 0755`, katalog nadrzędny nie do zapisu przez konto usługi | test `tests/security/test_pomocnik.py`: `instance_id` z `;`, `$(…)`, `` ` ``, `../`, spacją, znakiem nowej linii, 37 znakami, nieistniejący UUID → kod wyjścia 2, zero zmian w systemie (porównanie `getent passwd`, listy baz, `/etc/caddy/builder/`), wpis `helper.denied`; `sudo -l -U nexus-builder` zwraca dokładnie jeden wpis; `visudo -cf deploy/sudoers/nexus-builder` kod 0; pomocnik uruchomiony z `LD_PRELOAD`/`PATH` ustawionymi przez wołającego nie dziedziczy ich (`env` w procesie potomnym) |
-| E — instancja przejęta przez podatność aplikacji (np. wtyczka WordPress) atakuje serwer | jednostka utwardzona (rozdz. 10.1) z dodatkowo `ProtectKernelTunables`, `ProtectKernelModules`, `ProtectControlGroups`, `ProtectProc=invisible`, `SystemCallFilter=@system-service`, `CapabilityBoundingSet=` (puste), `LockPersonality`, `MemoryDenyWriteExecute` tam, gdzie interpreter na to pozwala (PHP z JIT wyłączonym; Node — wyjątek opisany w recepturze); filtr `nftables` ruchu do adresów wewnętrznych; brak dostępu do `/danaco-nexus/danaco-projects`, `/danaco/dane` poza katalogiem instancji | `systemd-analyze security danaco-nexus-builder-instance@<id>` ≤ 3,0; z konta instancji: `curl 127.0.0.1:<port API Nexus>` → odmowa połączenia, `cat /danaco-nexus/danaco-projects/...` → `EACCES`/`ENOENT` |
+| E — instancja przejęta przez podatność aplikacji (np. wtyczka WordPress) atakuje serwer | jednostka utwardzona (rozdział „Izolacja na klienta”) z dodatkowo `ProtectKernelTunables`, `ProtectKernelModules`, `ProtectControlGroups`, `ProtectProc=invisible`, `SystemCallFilter=@system-service`, `CapabilityBoundingSet=` (puste), `LockPersonality`, `MemoryDenyWriteExecute` tam, gdzie interpreter na to pozwala (PHP z JIT wyłączonym; Node — wyjątek opisany w recepturze); filtr `nftables` ruchu do adresów wewnętrznych; brak dostępu do `/danaco-nexus/danaco-projects`, `/danaco/dane` poza katalogiem instancji | `systemd-analyze security danaco-nexus-builder-instance@<id>` ≤ 3,0; z konta instancji: `curl 127.0.0.1:<port API Nexus>` → odmowa połączenia, `cat /danaco-nexus/danaco-projects/...` → `EACCES`/`ENOENT` |
 | I — instancja A czyta dane instancji B | osobne konto systemowe, katalog 0750, baza i rola na instancję, gniazda bazy z uwierzytelnieniem `peer`, ACL Valkey z prefiksem | test 2 instancji: pliki, baza, klucze Valkey i port HTTP drugiej instancji niedostępne (`EACCES`, `permission denied`, `NOPERM`, odmowa połączenia) |
 | T — podmienione wydanie wzorcowe aplikacji | kopia kodu z `/danaco-nexus/danaco-programs/web/<program>` (root, tylko odczyt) z sumą SHA-256 zapisaną w katalogu receptur; pomocnik porównuje sumę przed `create` i `update` (`solutions/13-r13.md` STRIDE nr 39) | test: zmieniony plik wydania → `create` odmawia, kod 3 |
 | R — działania pomocnika bez śladu | każde wywołanie: wpis w dzienniku JSON (`request_id`, polecenie, wynik), metryka `helper_runs_total`, odmowy w `audit_log` (`helper.denied`) | test: każde polecenie tworzy wpis dziennika z `request_id` przekazanym w zmiennej `BUILDER_REQUEST_ID` (jedyna przepuszczona zmienna, walidowana wzorcem) |
 | Zgodność licencyjna (AGPL-3.0: EspoCRM, moduły OCA) | brak łatek w kodzie aplikacji AGPL; konfiguracja wyłącznie ustawieniami i rozszerzeniami; stopka panelu z odnośnikiem do źródeł wydania; wykaz licencji w `instances/catalog.py` z polem `license` i `source_url` | test: katalog receptur ma `license` i `source_url` dla każdego `app_type`; skrypt porównuje sumy plików instancji AGPL z wydaniem wzorcowym (bez różnic poza katalogami danych) |
 
-Warunek uruchomienia instancji dla klientów: akceptacja tych wierszy przez `solutions/13-r13.md` (dopisanie do STRIDE i do kroku `r13.13`) i przegląd bezpieczeństwa pomocnika przed `builder.12` (D8).
+Warunek uruchomienia instancji dla klientów: akceptacja tych wierszy przez `solutions/13-r13.md` (dopisanie do STRIDE i do kroku `r13.13`) i przegląd bezpieczeństwa pomocnika przed krokiem „Pomocnik danaco-builder-instancja” (decyzja „pomocnik uprzywilejowany danaco-builder-instancja”).
 
 ## 16. Bezpieczeństwo i dane osobowe — wymagania `solutions/13-r13.md` dla składnika
 
 Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dotyczących składnika. Zasady wspólne dla wszystkich usług (izolacja kont, `audit_log`, retencja, procedura usunięcia konta i eksportu) — rozdział „Ujednolicenia przy scaleniu” i temat r13.
 
-### 16.1 Model zagrożeń STRIDE (`solutions/13-r13.md` rozdz. 4)
+### 16.1 Model zagrożeń STRIDE (`solutions/13-r13.md`, rozdział „Model zagrożeń STRIDE”)
 
 | Nr | Granica | S/T/R/I/D/E | Zagrożenie | Przeciwdziałanie | Składnik odpowiedzialny | Sprawdzenie | Audyt |
 |---|---|---|---|---|---|---|---|
-| 28 | G7 | S | SSRF z narzędzi sieciowych poza proxy | jedna implementacja kontroli adresu (biblioteka w `nexus-platform`), używana przez proxy, `research`, `search`, `mail`, `builder` (pobieranie zasobów) | `platforma`, `ai`, `search` | test: adres własny serwera, 10.0.0.0/8, 127.0.0.0/8, `[::1]`, adres po przekierowaniu → odmowa | §4.12 |
-| 43 | G13 | E | wstrzyknięcie argumentów lub ścieżek do pomocnika `sudo` (`danaco-builder-instancja`) przez pola instancji | pomocnik przyjmuje wyłącznie `<polecenie> <instance_id>` (UUID), parametry czyta z bazy; wpis `sudoers` z pełną ścieżką i wzorcem argumentów `^(create\|start\|stop\|update\|delete\|caddy-sync) [0-9a-f-]{36}$`; pomocnik należy do `root:root` 0755 w `/usr/local/sbin`; `system_user` i `data_path` walidowane wzorcem przed użyciem | `builder`, `platforma` | test: `sudo -n danaco-builder-instancja create 'x; id'` → odmowa sudo; rekord z `data_path='/etc'` → pomocnik kończy kodem ≠ 0 bez zmian w systemie; `visudo -c` i porównanie wpisu ze wzorcem w `doctor` | — (`architektura-builder.md` 10.1) |
-| 44 | G13 | I | instancja klienta (podatna wtyczka WordPress, Odoo) sięga do usług wewnętrznych przez pętlę zwrotną (PostgreSQL Nexusa, Valkey, Qdrant, API `/internal/*`) | jednostka instancji: `IPAddressDeny=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7`, baza i Valkey wyłącznie przez gniazdo uniksowe z prawami grupy instancji; `RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6`; nasłuch instancji tylko dla Caddy przez `IPAddressAllow` po stronie gniazda | `builder`, `platforma` | test z wnętrza instancji (`systemd-run -p User=bi-test …`): `curl 127.0.0.1:5436`, `:6335`, `:8940`, `10.77.0.1` → błąd połączenia; `psql` przez gniazdo do cudzej bazy `bi_<inny>` → odmowa | — |
-| 45 | G13 | E | instancja odczytuje pliki innej instancji lub usługi Builder | konto `bi-<id>` bez powłoki, katalog 0750, `ProtectSystem=strict`, `ProtectHome`, `ReadWritePaths` tylko katalog instancji, `NoNewPrivileges`, `PrivateTmp`, `UMask=0077`; `secrets.env` 0600 | `builder` | test: proces instancji A czyta `instances/<B>/secrets.env` → `EACCES`; `systemd-analyze security nexus-builder-instance@test` ≤ 4,0 („OK”) | — |
-| 46 | G13 | T | aktualizacja instancji psuje dane klienta bez możliwości cofnięcia | aktualizacja `minor` tylko z punktem cofnięcia z zatwierdzonej automatyzacji kopii (`architektura-builder.md` 10.2–10.3); zapis `instance.updated` w `audit_log` | `builder` | test: brak `rollback_point_ref` → aktualizacja `minor` odrzucona; `patch` z migracją schematu odrzucona | — |
-| 47 | G14 | S | przejęcie domeny klienta po zmianie DNS (wiszący rekord) i wystawienie certyfikatu dla cudzej nazwy | dowód TXT `_nexus-builder.<host>`, rewizja co 24 h, `ask` zwraca 200 wyłącznie dla `verified`/`active`, 3 porażki → `failed` i 404 w `ask`; lista nazw zablokowanych (domeny Nexus, znane marki do ręcznego zatwierdzenia) | `builder` | test: domena bez TXT → `ask` 404; usunięcie TXT → po 3 rewizjach (czas symulowany) `ask` 404 i zdarzenie `builder.domain.failed`; `ask` dla `*.danaco-nexus.pl` → 404 | — |
-| 48 | G14 | D | wyczerpanie limitów wystawcy ACME (Let's Encrypt: certyfikaty na domenę, nieudane walidacje) masowym dodawaniem domen | limit `ask` 10 nowych domen na minutę na konto i globalny licznik w Valkey; wystawca zapasowy ZeroSSL; alarm `nexus_builder_certificate_expiry_seconds` < 14 dni | `builder`, `platforma` | test: 11. domena w minucie → `ask` 429 bez kontaktu z ACME | — |
-| 50 | G14 | I | strona klienta czyta ciasteczka sesji Nexus Home (strona „same-site”) | strony i instancje na osobnej domenie rejestrowalnej (`<domena-hostingu>`), nie poddomenie `danaco-nexus.pl`; do zakupu — warunek `architektura-builder.md` 9.2 (żadne ciasteczko z `Domain=danaco-nexus.pl`) | `builder`, `tozsamosc` | test: `Set-Cookie` wszystkich odpowiedzi `nexus-identity` i `nexus-home` bez atrybutu `Domain`; skrypt strony klienta nie widzi `document.cookie` z sesją | — |
+| 28 | piaskownica → internet | S | SSRF z narzędzi sieciowych poza proxy | jedna implementacja kontroli adresu (biblioteka w `nexus-platform`), używana przez proxy, `research`, `search`, `mail`, `builder` (pobieranie zasobów) | `platforma`, `ai`, `search` | test: adres własny serwera, 10.0.0.0/8, 127.0.0.0/8, `[::1]`, adres po przekierowaniu → odmowa | §4.12 |
+| 43 | instancje klientów Builder → serwer | E | wstrzyknięcie argumentów lub ścieżek do pomocnika `sudo` (`danaco-builder-instancja`) przez pola instancji | pomocnik przyjmuje wyłącznie `<polecenie> <instance_id>` (UUID), parametry czyta z bazy; wpis `sudoers` z pełną ścieżką i wzorcem argumentów `^(create\|start\|stop\|update\|delete\|caddy-sync) [0-9a-f-]{36}$`; pomocnik należy do `root:root` 0755 w `/usr/local/sbin`; `system_user` i `data_path` walidowane wzorcem przed użyciem | `builder`, `platforma` | test: `sudo -n danaco-builder-instancja create 'x; id'` → odmowa sudo; rekord z `data_path='/etc'` → pomocnik kończy kodem ≠ 0 bez zmian w systemie; `visudo -c` i porównanie wpisu ze wzorcem w `doctor` | — (`architektura-builder.md` 10.1) |
+| 44 | instancje klientów Builder → serwer | I | instancja klienta (podatna wtyczka WordPress, Odoo) sięga do usług wewnętrznych przez pętlę zwrotną (PostgreSQL Nexusa, Valkey, Qdrant, API `/internal/*`) | jednostka instancji: `IPAddressDeny=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7`, baza i Valkey wyłącznie przez gniazdo uniksowe z prawami grupy instancji; `RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6`; nasłuch instancji tylko dla Caddy przez `IPAddressAllow` po stronie gniazda | `builder`, `platforma` | test z wnętrza instancji (`systemd-run -p User=bi-test …`): `curl 127.0.0.1:5436`, `:6335`, `:8940`, `10.77.0.1` → błąd połączenia; `psql` przez gniazdo do cudzej bazy `bi_<inny>` → odmowa | — |
+| 45 | instancje klientów Builder → serwer | E | instancja odczytuje pliki innej instancji lub usługi Builder | konto `bi-<id>` bez powłoki, katalog 0750, `ProtectSystem=strict`, `ProtectHome`, `ReadWritePaths` tylko katalog instancji, `NoNewPrivileges`, `PrivateTmp`, `UMask=0077`; `secrets.env` 0600 | `builder` | test: proces instancji A czyta `instances/<B>/secrets.env` → `EACCES`; `systemd-analyze security nexus-builder-instance@test` ≤ 4,0 („OK”) | — |
+| 46 | instancje klientów Builder → serwer | T | aktualizacja instancji psuje dane klienta bez możliwości cofnięcia | aktualizacja `minor` tylko z punktem cofnięcia z zatwierdzonej automatyzacji kopii (`architektura-builder.md` 10.2–10.3); zapis `instance.updated` w `audit_log` | `builder` | test: brak `rollback_point_ref` → aktualizacja `minor` odrzucona; `patch` z migracją schematu odrzucona | — |
+| 47 | domena klienta → serwer Caddy | S | przejęcie domeny klienta po zmianie DNS (wiszący rekord) i wystawienie certyfikatu dla cudzej nazwy | dowód TXT `_nexus-builder.<host>`, rewizja co 24 h, `ask` zwraca 200 wyłącznie dla `verified`/`active`, 3 porażki → `failed` i 404 w `ask`; lista nazw zablokowanych (domeny Nexus, znane marki do ręcznego zatwierdzenia) | `builder` | test: domena bez TXT → `ask` 404; usunięcie TXT → po 3 rewizjach (czas symulowany) `ask` 404 i zdarzenie `builder.domain.failed`; `ask` dla `*.danaco-nexus.pl` → 404 | — |
+| 48 | domena klienta → serwer Caddy | D | wyczerpanie limitów wystawcy ACME (Let's Encrypt: certyfikaty na domenę, nieudane walidacje) masowym dodawaniem domen | limit `ask` 10 nowych domen na minutę na konto i globalny licznik w Valkey; wystawca zapasowy ZeroSSL; alarm `nexus_builder_certificate_expiry_seconds` < 14 dni | `builder`, `platforma` | test: 11. domena w minucie → `ask` 429 bez kontaktu z ACME | — |
+| 50 | domena klienta → serwer Caddy | I | strona klienta czyta ciasteczka sesji Nexus Home (strona „same-site”) | strony i instancje na osobnej domenie rejestrowalnej (`<domena-hostingu>`), nie poddomenie `danaco-nexus.pl`; do zakupu — warunek `architektura-builder.md` 9.2 (żadne ciasteczko z `Domain=danaco-nexus.pl`) | `builder`, `tozsamosc` | test: `Set-Cookie` wszystkich odpowiedzi `nexus-identity` i `nexus-home` bez atrybutu `Domain`; skrypt strony klienta nie widzi `document.cookie` z sesją | — |
 
-### 16.2 Katalog działań rejestrowanych (minimum) (`solutions/13-r13.md` rozdz. 8.3)
+### 16.2 Katalog działań rejestrowanych (minimum) (`solutions/13-r13.md`, rozdział „Katalog działań rejestrowanych (minimum)”)
 
 | Składnik | `action` |
 |---|---|
 | `builder` | `site.published`, `site.unpublished`, `site.deleted`, `site.suspended` (nadużycie, z `reason`), `deployment.rolled_back`, `domain.added`, `domain.verified`, `domain.removed`, `domain.revoked` (3 porażki rewizji DNS), `instance.created`, `instance.updated` (z `from_version`, `to_version`, kanałem), `instance.update_reverted`, `instance.suspended`, `instance.deleted`, `instance.admin_link_issued`, `sudo_helper.invoked` (polecenie, `instance_id`, kod wyjścia) |
 
-### 16.3 Retencja danych na składnik (`solutions/13-r13.md` rozdz. 9)
+### 16.3 Retencja danych na składnik (`solutions/13-r13.md`, rozdział „Retencja danych”)
 
 | Składnik | Dane | Okres | Mechanizm / podstawa |
 |---|---|---|---|
-| `builder` | strony, publikacje `/s/…` | do wycofania publikacji / usunięcia | CZ-15 |
+| `builder` | strony, publikacje `/s/…` | do wycofania publikacji / usunięcia | czynność przetwarzania „strony użytkownika” |
 | `builder` | wersje strony | 50 na stronę | `architektura-builder.md` 7 |
 | `builder` | domeny (`domains`), także `removed` | rekord `removed` 90 dni (ochrona przed ponownym przejęciem nazwy), potem usunięcie (nowe) | zagrożenie 47 |
 | `builder` | instancje aplikacji, bazy `bi_<id>`, sekrety instancji | do usunięcia przez użytkownika; po utracie Premium wg rozdz. 8.1; usunięcie bazy, roli, konta `bi-<id>`, fragmentu Caddy i katalogu instancji | `architektura-builder.md` 10–11 |
 | `builder` | dzienniki hostingu z IP odwiedzających strony klienta | 14 dni (jak dzienniki serwera Caddy) | art. 6 ust. 1 lit. f |
 | `builder` | `usage_reports` | 5 lat (podstawa rozliczenia) | jak `platnosci` |
 
-### 16.4 Utrata Premium — jedna oś czasu dla wszystkich usług Premium (`solutions/13-r13.md` rozdz. 9.4)
+### 16.4 Utrata Premium — jedna oś czasu dla wszystkich usług Premium (`solutions/13-r13.md`, rozdział „Utrata Premium — jedna oś czasu”)
 
 | Dzień | Stan | Powiadomienie (r07) | Dotyczy |
 |---|---|---|---|
 | 0 | dane tylko do odczytu, eksport i usuwanie dostępne; przetwarzanie zatrzymane (indeksowanie, automatyzacje `paused`/`plan_inactive`, przebiegi odrzucane 402); publikacje Builder wycofane po karencji z `r14`, instancje `suspended` | e-mail i centrum powiadomień: termin usunięcia, odnośnik do eksportu | `memory`, `agents`, `agent-nexus`, `builder`, `workspace`, `studio`, `video`, `audio`, `ai` |
 
-### 16.5 Kontrakt prywatności — trasy i zdarzenia na składnik (`solutions/13-r13.md` rozdz. 10.4)
+### 16.5 Kontrakt prywatności — trasy i zdarzenia na składnik (`solutions/13-r13.md`, rozdział „Co usuwa każdy odbiorca”)
 
 | Trasa / zdarzenie | Wołający | Odpowiedź |
 |---|---|---|
@@ -750,53 +750,53 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 
 | Składnik | Odbiorca usunięcia | usuwa (konsument `identity.account.deleted`) | `stop-runs` | Część eksportu (zawartość, formaty) | Trasa użytkownika w opracowaniu (zostaje) | Potwierdzenie informacyjne |
 |---|---|---|---|---|---|---|
-| `builder` | faza 1 | strony, wersje, wdrożenia, bloby bez odwołań, domeny (rekord `removed`), instancje (pomocnik `delete`: baza, rola, konto `bi-*`, fragment Caddy, katalog); potwierdzenie `receipts/builder` | — | strony ZIP (ostatnia wersja i szkic), wykaz domen, dane instancji: zrzut bazy instancji (SQL) i katalog przesłanych plików (ZIP, `parts/builder`) | `POST /api/builder/v1/sites/{site_id}/export` (rozdz. 6.1) | — |
+| `builder` | faza 1 | strony, wersje, wdrożenia, bloby bez odwołań, domeny (rekord `removed`), instancje (pomocnik `delete`: baza, rola, konto `bi-*`, fragment Caddy, katalog); potwierdzenie `receipts/builder` | — | strony ZIP (ostatnia wersja i szkic), wykaz domen, dane instancji: zrzut bazy instancji (SQL) i katalog przesłanych plików (ZIP, `parts/builder`) | `POST /api/builder/v1/sites/{site_id}/export` (rozdział „REST /api/builder/v1”) | — |
 
-### 16.6 Rejestr czynności — nowy układ (`solutions/13-r13.md` rozdz. 13.1)
+### 16.6 Rejestr czynności — nowy układ (`solutions/13-r13.md`, rozdział „Rejestr czynności”)
 
 | Czynność (dziś) | Nowa czynność | Składnik | Zmiana |
 |---|---|---|---|
-| CZ-15 strony użytkownika | Hosting stron Nexus Builder | `builder` | + sklepy, CRM, PMS jako instancje aplikacji klientów (`app_instances`, bazy `bi_<id>`), domeny własne (`domains`), dzienniki hostingu z IP odwiedzających: Danaco jako podmiot przetwarzający danych klientów końcowych użytkownika — wymagana umowa powierzenia w regulaminie Builder; kategorie: dane klientów sklepów, gości obiektów (PMS), kontaktów CRM |
+| Strony użytkownika | Hosting stron Nexus Builder | `builder` | + sklepy, CRM, PMS jako instancje aplikacji klientów (`app_instances`, bazy `bi_<id>`), domeny własne (`domains`), dzienniki hostingu z IP odwiedzających: Danaco jako podmiot przetwarzający danych klientów końcowych użytkownika — wymagana umowa powierzenia w regulaminie Builder; kategorie: dane klientów sklepów, gości obiektów (PMS), kontaktów CRM |
 
 ## 17. Obserwowalność — standard `solutions/12-r12.md` dla składnika
 
 Wymagania z opracowania r12 (`solutions/12-r12.md`), odfiltrowane do wierszy dotyczących składnika; porty metryk według rozdziału „Umiejscowienie w infrastrukturze ekosystemu”, punkty gotowości `/health/live` i `/health/ready` na porcie HTTP, `/metrics` na porcie wewnętrznym (rozstrzygnięcie wiążące 10).
 
-### 17.1 Rejestr składników, procesów, typów i portów metryk (`solutions/12-r12.md` rozdz. 3)
+### 17.1 Rejestr składników, procesów, typów i portów metryk (`solutions/12-r12.md`, rozdział „Rejestr składników, procesów, typów i portów metryk”)
 
 | `n` | Id | Repozytorium | Prefiks metryk | Procesy (jednostka) → typ → port metryk produkcji | Pulpit |
 |---|---|---|---|---|---|
-| 21 | `builder` | `nexus-builder` | `nexus_builder_` | `danaco-nexus-builder` → API → 9411; `danaco-nexus-builder-worker` (domeny, certyfikaty, instancje, zużycie, magazyn) → worker + zdarzenia → 9413; `danaco-nexus-builder-hosting` → hosting → 9414; `danaco-nexus-builder-instance@<id>` → bez portu, stan zbiorczo z workera (D19) | Builder |
+| 21 | `builder` | `nexus-builder` | `nexus_builder_` | `danaco-nexus-builder` → API → 9411; `danaco-nexus-builder-worker` (domeny, certyfikaty, instancje, zużycie, magazyn) → worker + zdarzenia → 9413; `danaco-nexus-builder-hosting` → hosting → 9414; `danaco-nexus-builder-instance@<id>` → bez portu, stan zbiorczo z workera (decyzja „jednostki systemd z prefiksem danaco-”) | Builder |
 
-### 17.2 Metryki procesów usług Premium (zgodność z opracowaniami `architektura-ai.md`–`architektura-video.md`) (`solutions/12-r12.md` rozdz. 5.2)
+### 17.2 Metryki procesów usług Premium (zgodność z opracowaniami `architektura-ai.md`–`architektura-video.md`) (`solutions/12-r12.md`, rozdział „Metryki procesów usług Premium (zgodność z architekturami usług Premium)”)
 
 | Składnik | Proces → port | Metryki własne z opracowania (zachowane) | Dopisane przez standard r12 | Zmiana w opracowaniu |
 |---|---|---|---|---|
-| `builder` | API → 9411 | `deployments_total{result}`, `builds_duration_seconds{result}` | zestaw API | `architektura-builder.md` rozdz. 14: `http_requests_total{route,status}` → `{method,route,status_class}` |
+| `builder` | API → 9411 | `deployments_total{result}`, `builds_duration_seconds{result}` | zestaw API | `architektura-builder.md`, rozdział „Obserwowalność”: `http_requests_total{route,status}` → `{method,route,status_class}` |
 | `builder` | hosting `danaco-nexus-builder-hosting` → 9414 | `hosting_requests_total{kind,status}`, `hosting_egress_bytes_total` | `hosting_request_duration_seconds{kind}` (SLO TTFB p95 < 200 ms z `architektura-builder.md` nie ma dziś metryki źródłowej), `hosting_host_lookup_failures_total` (brak wdrożenia dla `Host`) | `architektura-builder.md`: dopisać histogram TTFB; `hosting_requests_total{status}` → `{status_class}` |
-| `builder` | worker `danaco-nexus-builder-worker` → 9413 | `domains{status}`, `certificate_expiry_seconds` (najbliższe wygaśnięcie), `instances{app_type,status}`, `instance_updates_total{app_type,result}`, `blob_store_bytes` | zestaw worker (`last_success_timestamp_seconds{kind}` dla `domain_revision`, `certificate_check`, `usage_report`, `blob_gc`, `instance_update`); `certificates_expiring{within="14d"\|"3d"}` (liczba certyfikatów, nie tylko najbliższy); `instance_probe_failures_total{app_type}` (sonda HTTP instancji przez worker co 1 min); zestaw zdarzenia | `architektura-builder.md` rozdz. 14: przypisać metryki do procesów, dopisać trzy metryki z tej kolumny |
+| `builder` | worker `danaco-nexus-builder-worker` → 9413 | `domains{status}`, `certificate_expiry_seconds` (najbliższe wygaśnięcie), `instances{app_type,status}`, `instance_updates_total{app_type,result}`, `blob_store_bytes` | zestaw worker (`last_success_timestamp_seconds{kind}` dla `domain_revision`, `certificate_check`, `usage_report`, `blob_gc`, `instance_update`); `certificates_expiring{within="14d"\|"3d"}` (liczba certyfikatów, nie tylko najbliższy); `instance_probe_failures_total{app_type}` (sonda HTTP instancji przez worker co 1 min); zestaw zdarzenia | `architektura-builder.md`, rozdział „Obserwowalność”: przypisać metryki do procesów, dopisać trzy metryki z tej kolumny |
 | `builder` | instancje `danaco-nexus-builder-instance@<id>` | — | brak portu i brak instrumentacji kodu aplikacji klientów (WooCommerce, Odoo, EspoCRM i in.); stan zbiorczo z workera; sonda blackbox `tls_connect` na stronę wzorcową hostingu i na `preview.<domena-hostingu>` | brak |
 
-### 17.3 Certyfikaty (`solutions/12-r12.md` rozdz. 5.3)
+### 17.3 Certyfikaty (`solutions/12-r12.md`, rozdział „Certyfikaty”)
 
 | Źródło | Metryka / sonda | Zakres |
 |---|---|---|
 | hosting Buildera (subdomeny i domeny klientów, TLS na żądanie Caddy) | `nexus_builder_certificate_expiry_seconds`, `nexus_builder_certificates_expiring{within}`, `last_success_timestamp_seconds{kind="certificate_check"}` (proces `domains/monitor.py`) | wszystkie certyfikaty wystawione przez `on_demand_tls` dla domen `verified`/`active`; nazwa domeny klienta tylko w bazie i w `doctor`, nie w etykiecie |
-| certyfikat wieloznaczny hostingu (`*.<domena-hostingu>`, DNS-01 przez `caddy-dns/ovh`) | sonda blackbox `tls_connect` na stronę wzorcową | krok `builder.08` |
+| certyfikat wieloznaczny hostingu (`*.<domena-hostingu>`, DNS-01 przez `caddy-dns/ovh`) | sonda blackbox `tls_connect` na stronę wzorcową | krok „Domena hostingu” |
 
-### 17.4 SLO (`solutions/12-r12.md` rozdz. 9)
+### 17.4 SLO (`solutions/12-r12.md`, rozdział „SLO”)
 
 | Usługa | Wskaźnik (SLI) | Cel | Budżet błędów (30 dni) | Źródło metryki |
 |---|---|---|---|---|
 | API usług Premium (`ai`, `memory`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents`, API `nexus-agent`) | odsetek odpowiedzi nie-5xx | 99,5% | 3 h 36 min | `nexus_<x>_http_requests_total` |
-| Nexus Builder | hosting stron — odpowiedzi nie-5xx (`architektura-builder.md` rozdz. 14) | 99,9% | 43 min | `nexus_builder_hosting_requests_total` |
+| Nexus Builder | hosting stron — odpowiedzi nie-5xx (`architektura-builder.md`, rozdział „Obserwowalność”) | 99,9% | 43 min | `nexus_builder_hosting_requests_total` |
 | Nexus Builder | TTFB hostingu p95 z serwera | < 200 ms | — | `nexus_builder_hosting_request_duration_seconds` |
 
-### 17.5 Alerty (`solutions/12-r12.md` rozdz. 10)
+### 17.5 Alerty (`solutions/12-r12.md`, rozdział „Alerty”)
 
 | Alert | Wyrażenie / próg | Czas trwania | Ważność | Adresat |
 |---|---|---|---|---|
-| `BuilderHostingErrors` | 5xx hostingu > 1% ruchu (`architektura-builder.md` `builder.18`) | 10 min | krytyczny | `danaco-powiadom@` |
+| `BuilderHostingErrors` | 5xx hostingu > 1% ruchu (`architektura-builder.md`, krok „Obserwowalność i audyt”) | 10 min | krytyczny | `danaco-powiadom@` |
 | `BuilderCertificateExpiring` | `nexus_builder_certificates_expiring{within="14d"} > 0`; `{within="3d"} > 0` | 1 h | ostrzeżenie; < 3 dni — krytyczny | raport zbiorczy / `danaco-powiadom@` |
 | `BuilderInstanceFailed` | `nexus_builder_instances{status="failed"} > 0` lub `increase(nexus_builder_instance_probe_failures_total[10m]) >= 5` | 10 min | krytyczny | `danaco-powiadom@` |
 
@@ -804,28 +804,28 @@ Wymagania z opracowania r12 (`solutions/12-r12.md`), odfiltrowane do wierszy dot
 
 | Nr | Decyzja | Uzasadnienie | Odwracalność | Odstępstwo od kontraktu `architektura-nexus.md` |
 |---|---|---|---|---|
-| D1 | Pliki stron w magazynie Buildera (bloby adresowane treścią + manifesty w PostgreSQL), nie w Nexus Cloud; Cloud służy do importu i eksportu (`Nexus/Builder/`) | hosting wymaga szybkiego, niezmiennego dostępu do plików i atomowego przełączania wersji; WebDAV Nextcloud się do tego nie nadaje; manifesty usuwają pełne kopie 50 wersji | odwracalna | tak — kontrakt „wyniki w `Nexus/<Usługa>/` w Cloud”; spełniony przez eksport |
-| D2 | Publikacja i cofnięcie jako zmiana wskaźnika wdrożenia w transakcji zamiast kopiowania katalogów | atomowość, cofnięcie < 3 s, brak katalogów `.nowa`/`.stara` | odwracalna | nie |
-| D3 | Cofnięcie dotyczy publikacji (nowe wdrożenie starszej wersji), a przywrócenie wersji — szkicu; oba w API | dziś istnieje tylko przywrócenie szkicu; kryterium E2E wymaga cofnięcia publikacji | odwracalna | nie |
-| D4 | Osobna domena rejestrowalna hostingu stron i podglądu; nazwa do decyzji właściciela | izolacja ciasteczek i pochodzenia od Nexus Home | odwracalna (przekierowania) | nie |
-| D5 | Domeny własne przez TLS na żądanie Caddy z `ask` i weryfikację TXT; certyfikaty wieloznaczne przez DNS-01 OVH po przebudowie Caddy | moduł `tls.permission.http` jest w Caddy 2.11.4, `dns.providers.ovh` brak | odwracalna | nie |
-| D6 | Na domenie hostingu CSP strony z `sandbox allow-same-origin` (dostęp do `localStorage`, Service Worker) | izolację zapewnia osobna domena; dziś zakaz w `strona.md` wynika z dzielenia pochodzenia z aplikacją | odwracalna | nie |
-| D7 | Budowa stron Web Kit jako zadanie `kind=program` (`program=pnpm`, skrypt `build` ustawiany przez Builder, `site_mode=build`) z listy dozwolonej usługi `builder`; bez nowego rodzaju zadania | `architektura-agent-nexus.md` zna cztery rodzaje zadań, `program` przyjmuje `site_id` i ma listę dozwoloną na usługę; budowa to jedno wywołanie programu; zastępuje `kind=builder.site.build` | odwracalna | nie (wymaga rozszerzenia `payload` w `architektura-agent-nexus.md` — „Uzgodnienia”) |
-| D8 | Zakładanie, aktualizacja i usuwanie instancji przez pomocnik uprzywilejowany `danaco-builder-instancja` (sudo tylko na ten plik), nie jako zadanie agenta; warunkiem wydania instancji klientom są wymagania rozdz. 15.3 przyjęte przez `solutions/13-r13.md` (STRIDE, `r13.13`) i przegląd pomocnika | operacje wymagają roota (konta systemowe, bazy, jednostki, Caddy, nftables); bwrap ich nie wykona; instancje to usługi długotrwałe, nie zadania | odwracalna | tak — kontrakt „programy serwera wyłącznie jako zadania `nexus-agent`”; dotyczy tylko infrastruktury instancji |
-| D9 | Programy bazowe: WooCommerce (sklep domyślny), Medusa (sklep z frontem Web Kit), EspoCRM (CRM), QloApps (PMS hotelowy), Odoo + OCA pms (PMS nieruchomości), PocketBase (zaplecze aplikacji) | kryteria z rozdz. 5: kopie PostgreSQL, lekkość, język polski, licencje | odwracalna (receptury) | nie |
-| D10 | Znaczenie „PMS” — hotel (QloApps) jako domyślne | zlecenie nie rozstrzyga; QloApps to jedyny gotowy PMS hotelowy na serwerze | **do decyzji właściciela** | nie |
-| D11 | Builder nie tworzy własnych kopii; punkt cofnięcia przed aktualizacją instancji tylko z automatyzacji zatwierdzonej przez właściciela; bez niej aktualizacje z migracją schematu nie startują automatycznie | zasada właściciela (zakaz samodzielnych kopii) | — | nie |
-| D12 | Typy z MariaDB (WooCommerce, QloApps) nie trafią do klientów, dopóki zrzuty MariaDB nie wejdą do `danaco-kopia-przed.sh` | dziś zrzuty obejmują PostgreSQL, Qdrant, Valkey | odwracalna | nie |
-| D13 | Właścicielem kodu `app_from_template` jest `workspace` (pakiet `nexus_workspace_agent_tools`, `architektura-agent-nexus.md` poz. 2 i D31, `architektura-workspace.md`); Builder ma katalog `app_templates` i wystawia archiwum szablonu trasą `GET /api/builder/v1/internal/app-templates/{template_id}/archive` dla `nexus-workspace`; Builder hostuje wynik budowy aplikacji (`site_deploy_build`); pakiet `nexus_builder_agent_tools` liczy 18 narzędzi | projekt kodu należy do Workspace (`architektura-nexus.md` rozdz. 2), więc narzędzie, które go zakłada, też; rejestr `architektura-agent-nexus.md` jest źródłem przypisań; zastępuje wcześniejsze przypisanie („właściciel `builder`”), które błędnie powoływałoo się na `architektura-agent-nexus.md` | odwracalna | nie |
-| D14 | Nazwy narzędzi agenta (`site_*`, `site_kit_catalog`, `app_templates`) zostają | ciągłość trybu `strona` i zachowania modelu | odwracalna | nie |
-| D15 | Adres strony pozostaje globalnie unikalny (48 znaków, ten sam wzorzec) | adres jest subdomeną hostingu; zgodność z istniejącymi `/s/<adres>/` | — | nie |
-| D16 | Wartości limitów domen, instancji i retencji po utracie Premium — NIEZNANE, do `r14`/`r13` | cennik i retencja należą do `solutions/14-r14.md` i `solutions/13-r13.md` | — | nie |
-| D17 | (zmienione 2026-10-04 według rozstrzygnięć wiążących 3–5) Zdarzenia odbierane według `architektura-nexus.md` rozdz. 10.4: `billing.entitlements.changed` (zmiana planu i utrata Premium), `identity.account.deleted` i `identity.account.export_requested` z szyny (grupa `builder.events`), `workspace.*`, `agent.task.*` | spójność z `architektura-nexus.md` 9.4, `architektura-workspace.md`, `architektura-agent-nexus.md`; `billing.subscription.changed` nie niesie stanu uprawnień | odwracalna | nie |
-| D18 | Bloby adresowane treścią w obrębie konta (`blobs` z PK `(user_id, sha256)`, katalog na konto) zamiast magazynu wspólnego | brak kanału bocznego „plik istnieje u innego konta”, proste i weryfikowalne usuwanie konta (katalog na konto), RLS na `blobs` | odwracalna (migracja danych) | nie |
-| D19 | Funkcja podawania plików w piaskownicy CSP (`SITE_CSP`, `_site_response`, `_not_found`) jako moduł `static_sandbox` pakietu `nexus-security` w `nexus-platform`, nie pakiet `nexus-builder` (odpowiedź na sprawę otwartą `architektura-workspace.md`) | Workspace nie zależy w czasie działania od wydań Buildera; jedna implementacja nagłówków dla dwóch składników | odwracalna | nie |
-| D20 | Dostęp do zasobów Builder z przestrzeni przez `workspace_links` zasilane zdarzeniami `workspace.resource.*` i rolę z `GET /api/workspace/v1/internal/access`; kolumna `sites.workspace_id` usunięta | zasób może być dołączony do wielu przestrzeni (`architektura-workspace.md`: UNIQUE na parę przestrzeń–zasób); jedno źródło prawdy o członkostwie w `architektura-workspace.md` | odwracalna | nie |
-| D21 | Builder ma trzy procesy własne (API, hosting, worker) z `/health/live`, `/health/ready` i osobnymi portami metryk (9411, 9414, 9413); instancje bez celów Prometheus, stan zbiorczy z procesu roboczego | hosting ma ruch publiczny i inne SLO niż API; zadania cykliczne nie są programami serwera; liczność instancji nieograniczona (zakaz etykiet o dużej liczności `solutions/12-r12.md`) | odwracalna | tak — wobec `solutions/12-r12.md` rozdz. 3 (typ „API”, brak workera); zgłoszone w rozdz. 14.1 |
-| D22 | Zrzut bazy instancji w eksporcie RODO tylko na żądanie użytkownika w procedurze eksportu (polecenie pomocnika `export`), nigdy jako kopia zapasowa; włączenie do eksportu art. 20 — do decyzji `r13` | dane biznesowe instancji należą do klienta (administratora), Danaco przetwarza je (CZ-15); zasada właściciela zakazuje kopii z własnej inicjatywy — eksport jest działaniem zleconym przez użytkownika | odwracalna | nie |
-| D23 | Jednostki systemd z prefiksem `danaco-`: `danaco-nexus-builder`, `danaco-nexus-builder-hosting`, `danaco-nexus-builder-worker`, szablon `danaco-nexus-builder-instance@`; pomocnik `danaco-builder-instancja` bez zmian | zasady serwera (jednostki z prefiksem `danaco-`), `solutions/12-r12.md` R5 i wzorzec `danaco-nexus-<repo>-<proces>`; warunek jednostki kontroli i `OnFailure=` z `solutions/12-r12.md` | odwracalna (zmiana nazw przed pierwszym wydaniem) | nie |
-| D24 | (zmienione 2026-10-04 według rozstrzygnięcia wiążącego 4) Jedynym wyzwalaczem usunięcia danych konta w Builder jest zdarzenie `identity.account.deleted` (konsument w grupie `builder.events`); potwierdzeniem jest `POST /api/identity/v1/internal/deletions/{sub}/receipts/builder` | jeden koordynator (`nexus-identity`), jedna nazwa sygnału usunięcia (`architektura-nexus.md` 9.4) | odwracalna | nie |
+| 1 | Pliki stron w magazynie Buildera (bloby adresowane treścią + manifesty w PostgreSQL), nie w Nexus Cloud; Cloud służy do importu i eksportu (`Nexus/Builder/`) | hosting wymaga szybkiego, niezmiennego dostępu do plików i atomowego przełączania wersji; WebDAV Nextcloud się do tego nie nadaje; manifesty usuwają pełne kopie 50 wersji | odwracalna | tak — kontrakt „wyniki w `Nexus/<Usługa>/` w Cloud”; spełniony przez eksport |
+| 2 | Publikacja i cofnięcie jako zmiana wskaźnika wdrożenia w transakcji zamiast kopiowania katalogów | atomowość, cofnięcie < 3 s, brak katalogów `.nowa`/`.stara` | odwracalna | nie |
+| 3 | Cofnięcie dotyczy publikacji (nowe wdrożenie starszej wersji), a przywrócenie wersji — szkicu; oba w API | dziś istnieje tylko przywrócenie szkicu; kryterium E2E wymaga cofnięcia publikacji | odwracalna | nie |
+| 4 | Osobna domena rejestrowalna hostingu stron i podglądu; nazwa do decyzji właściciela | izolacja ciasteczek i pochodzenia od Nexus Home | odwracalna (przekierowania) | nie |
+| 5 | Domeny własne przez TLS na żądanie Caddy z `ask` i weryfikację TXT; certyfikaty wieloznaczne przez DNS-01 OVH po przebudowie Caddy | moduł `tls.permission.http` jest w Caddy 2.11.4, `dns.providers.ovh` brak | odwracalna | nie |
+| 6 | Na domenie hostingu CSP strony z `sandbox allow-same-origin` (dostęp do `localStorage`, Service Worker) | izolację zapewnia osobna domena; dziś zakaz w `strona.md` wynika z dzielenia pochodzenia z aplikacją | odwracalna | nie |
+| 7 | Budowa stron Web Kit jako zadanie `kind=program` (`program=pnpm`, skrypt `build` ustawiany przez Builder, `site_mode=build`) z listy dozwolonej usługi `builder`; bez nowego rodzaju zadania | `architektura-agent-nexus.md` zna cztery rodzaje zadań, `program` przyjmuje `site_id` i ma listę dozwoloną na usługę; budowa to jedno wywołanie programu; zastępuje `kind=builder.site.build` | odwracalna | nie (wymaga rozszerzenia `payload` w `architektura-agent-nexus.md` — „Uzgodnienia”) |
+| 8 | Zakładanie, aktualizacja i usuwanie instancji przez pomocnik uprzywilejowany `danaco-builder-instancja` (sudo tylko na ten plik), nie jako zadanie agenta; warunkiem wydania instancji klientom są wymagania z rozdziału „Pomocnik danaco-builder-instancja i instancje klientów — wymagania bezpieczeństwa” przyjęte przez `solutions/13-r13.md` (STRIDE, `r13.13`) i przegląd pomocnika | operacje wymagają roota (konta systemowe, bazy, jednostki, Caddy, nftables); bwrap ich nie wykona; instancje to usługi długotrwałe, nie zadania | odwracalna | tak — kontrakt „programy serwera wyłącznie jako zadania `nexus-agent`”; dotyczy tylko infrastruktury instancji |
+| 9 | Programy bazowe: WooCommerce (sklep domyślny), Medusa (sklep z frontem Web Kit), EspoCRM (CRM), QloApps (PMS hotelowy), Odoo + OCA pms (PMS nieruchomości), PocketBase (zaplecze aplikacji) | kryteria z rozdziału „Typy projektów i program serwera bazowy”: kopie PostgreSQL, lekkość, język polski, licencje | odwracalna (receptury) | nie |
+| 10 | Znaczenie „PMS” — hotel (QloApps) jako domyślne | zlecenie nie rozstrzyga; QloApps to jedyny gotowy PMS hotelowy na serwerze | **do decyzji właściciela** | nie |
+| 11 | Builder nie tworzy własnych kopii; punkt cofnięcia przed aktualizacją instancji tylko z automatyzacji zatwierdzonej przez właściciela; bez niej aktualizacje z migracją schematu nie startują automatycznie | zasada właściciela (zakaz samodzielnych kopii) | — | nie |
+| 12 | Typy z MariaDB (WooCommerce, QloApps) nie trafią do klientów, dopóki zrzuty MariaDB nie wejdą do `danaco-kopia-przed.sh` | dziś zrzuty obejmują PostgreSQL, Qdrant, Valkey | odwracalna | nie |
+| 13 | Właścicielem kodu `app_from_template` jest `workspace` (pakiet `nexus_workspace_agent_tools`, `architektura-agent-nexus.md`, wiersz `app_from_template` rejestru „Rejestr narzędzi i ich składniki docelowe” i decyzja „Przypisania sporne”, `architektura-workspace.md`); Builder ma katalog `app_templates` i wystawia archiwum szablonu trasą `GET /api/builder/v1/internal/app-templates/{template_id}/archive` dla `nexus-workspace`; Builder hostuje wynik budowy aplikacji (`site_deploy_build`); pakiet `nexus_builder_agent_tools` liczy 18 narzędzi | projekt kodu należy do Workspace (`architektura-nexus.md`, rozdział „Warstwy i składniki”), więc narzędzie, które go zakłada, też; rejestr `architektura-agent-nexus.md` jest źródłem przypisań; zastępuje wcześniejsze przypisanie („właściciel `builder`”), które błędnie powoływałoo się na `architektura-agent-nexus.md` | odwracalna | nie |
+| 14 | Nazwy narzędzi agenta (`site_*`, `site_kit_catalog`, `app_templates`) zostają | ciągłość trybu `strona` i zachowania modelu | odwracalna | nie |
+| 15 | Adres strony pozostaje globalnie unikalny (48 znaków, ten sam wzorzec) | adres jest subdomeną hostingu; zgodność z istniejącymi `/s/<adres>/` | — | nie |
+| 16 | Wartości limitów domen, instancji i retencji po utracie Premium — NIEZNANE, do `r14`/`r13` | cennik i retencja należą do `solutions/14-r14.md` i `solutions/13-r13.md` | — | nie |
+| 17 | (zmienione 2026-10-04 według rozstrzygnięć wiążących „Nazwy zdarzeń”, „Usunięcie konta” i „Eksport danych”) Zdarzenia odbierane według `architektura-nexus.md`, rozdział „Zdarzenia”: `billing.entitlements.changed` (zmiana planu i utrata Premium), `identity.account.deleted` i `identity.account.export_requested` z szyny (grupa `builder.events`), `workspace.*`, `agent.task.*` | spójność z `architektura-nexus.md` 9.4, `architektura-workspace.md`, `architektura-agent-nexus.md`; `billing.subscription.changed` nie niesie stanu uprawnień | odwracalna | nie |
+| 18 | Bloby adresowane treścią w obrębie konta (`blobs` z PK `(user_id, sha256)`, katalog na konto) zamiast magazynu wspólnego | brak kanału bocznego „plik istnieje u innego konta”, proste i weryfikowalne usuwanie konta (katalog na konto), RLS na `blobs` | odwracalna (migracja danych) | nie |
+| 19 | Funkcja podawania plików w piaskownicy CSP (`SITE_CSP`, `_site_response`, `_not_found`) jako moduł `static_sandbox` pakietu `nexus-security` w `nexus-platform`, nie pakiet `nexus-builder` (odpowiedź na sprawę otwartą `architektura-workspace.md`) | Workspace nie zależy w czasie działania od wydań Buildera; jedna implementacja nagłówków dla dwóch składników | odwracalna | nie |
+| 20 | Dostęp do zasobów Builder z przestrzeni przez `workspace_links` zasilane zdarzeniami `workspace.resource.*` i rolę z `GET /api/workspace/v1/internal/access`; kolumna `sites.workspace_id` usunięta | zasób może być dołączony do wielu przestrzeni (`architektura-workspace.md`: UNIQUE na parę przestrzeń–zasób); jedno źródło prawdy o członkostwie w `architektura-workspace.md` | odwracalna | nie |
+| 21 | Builder ma trzy procesy własne (API, hosting, worker) z `/health/live`, `/health/ready` i osobnymi portami metryk (9411, 9414, 9413); instancje bez celów Prometheus, stan zbiorczy z procesu roboczego | hosting ma ruch publiczny i inne SLO niż API; zadania cykliczne nie są programami serwera; liczność instancji nieograniczona (zakaz etykiet o dużej liczności `solutions/12-r12.md`) | odwracalna | tak — wobec `solutions/12-r12.md`, rozdział „Rejestr składników, procesów, typów i portów metryk” (typ „API”, brak workera); zgłoszone w rozdziale „Wpis Buildera w rejestrze obserwowalności” |
+| 22 | Zrzut bazy instancji w eksporcie RODO tylko na żądanie użytkownika w procedurze eksportu (polecenie pomocnika `export`), nigdy jako kopia zapasowa; włączenie do eksportu art. 20 — do decyzji `r13` | dane biznesowe instancji należą do klienta (administratora), Danaco przetwarza je (czynność przetwarzania „strony użytkownika”); zasada właściciela zakazuje kopii z własnej inicjatywy — eksport jest działaniem zleconym przez użytkownika | odwracalna | nie |
+| 23 | Jednostki systemd z prefiksem `danaco-`: `danaco-nexus-builder`, `danaco-nexus-builder-hosting`, `danaco-nexus-builder-worker`, szablon `danaco-nexus-builder-instance@`; pomocnik `danaco-builder-instancja` bez zmian | zasady serwera (jednostki z prefiksem `danaco-`), `solutions/12-r12.md` R5 i wzorzec `danaco-nexus-<repo>-<proces>`; warunek jednostki kontroli i `OnFailure=` z `solutions/12-r12.md` | odwracalna (zmiana nazw przed pierwszym wydaniem) | nie |
+| 24 | (zmienione 2026-10-04 według rozstrzygnięcia wiążącego „Usunięcie konta”) Jedynym wyzwalaczem usunięcia danych konta w Builder jest zdarzenie `identity.account.deleted` (konsument w grupie `builder.events`); potwierdzeniem jest `POST /api/identity/v1/internal/deletions/{sub}/receipts/builder` | jeden koordynator (`nexus-identity`), jedna nazwa sygnału usunięcia (`architektura-nexus.md` 9.4) | odwracalna | nie |
 

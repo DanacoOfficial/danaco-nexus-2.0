@@ -1,4 +1,4 @@
-"""Kontrola 20: migracje fazy `expand` są wyłącznie addące (wsteczna zgodność schematu)."""
+"""Kontrola „Migracje wstecznie zgodne”: migracje fazy `expand` są wyłącznie addące (wsteczna zgodność schematu)."""
 
 from __future__ import annotations
 

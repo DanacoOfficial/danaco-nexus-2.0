@@ -1,4 +1,4 @@
-"""Kontrola 1: wersje interpretera i narzędzi wobec `tool-versions.toml`."""
+"""Kontrola „Wersje narzędzi”: wersje interpretera i narzędzi wobec `tool-versions.toml`."""
 
 from __future__ import annotations
 

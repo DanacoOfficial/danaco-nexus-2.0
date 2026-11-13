@@ -1,5 +1,5 @@
 # phase: contract
-"""Usunięcie kolumny `credit_ledger.unpaid`: stanu „nieopłacone” nie ma (rozliczenia, reguła 4)."""
+"""Usunięcie kolumny `credit_ledger.unpaid`: stanu „nieopłacone” nie ma (rozliczenia, reguła salda nieujemnego)."""
 
 from alembic import op
 

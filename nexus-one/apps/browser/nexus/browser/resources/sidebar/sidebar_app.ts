@@ -1,4 +1,4 @@
-// Nexus One — panel boczny Nexus: historia (lokalna), chmura, notatki i kolekcje w Nexus Cloud (BR-3, ADR-0038).
+// Nexus One — panel boczny Nexus: historia (lokalna), chmura, notatki i kolekcje w Nexus Cloud (wymaganie PRD „Sidebar z modułami”, ADR-0038).
 
 import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
 

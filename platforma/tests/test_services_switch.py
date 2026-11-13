@@ -1,4 +1,4 @@
-"""`services switch`: kontrole wydania i zamka, przestawienie dowiązania, rotacja, jednostki (krok platforma.E28)."""
+"""`services switch`: kontrole wydania i zamka, przestawienie dowiązania, rotacja, jednostki (krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/”)."""
 
 from __future__ import annotations
 

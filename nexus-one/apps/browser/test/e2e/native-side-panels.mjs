@@ -1,4 +1,4 @@
-// Nexus One — test BR-3 (moduły z Chromium): panele boczne zakładek i listy czytelniczej działają
+// Nexus One — test wymagania PRD „Sidebar z modułami” (moduły z Chromium): panele boczne zakładek i listy czytelniczej działają
 // w budowie Nexus One i pokazują dane profilu (ADR-0038).
 //
 // Użycie: node native-side-panels.mjs <chrome>
@@ -71,7 +71,7 @@ await new Harness('panels').run(async (harness) => {
       }
       console.log(`[panel] ${name}: działa${expected ? `, widoczne „${expected}”` : ''}`);
     }
-    // S14 (ADR-0041): klient GCM nie łączy się z serwerami Google — w logu przeglądarki brak wpisów silnika GCM.
+    // Ustalenie przeglądu bezpieczeństwa o kliencie GCM (ADR-0041): klient GCM nie łączy się z serwerami Google — w logu przeglądarki brak wpisów silnika GCM.
     const chromeLog = readFileSync(join(harness.workDir, 'profile.chrome.log'), 'utf8');
     const gcmLines = chromeLog.split('\n').filter((line) => line.includes('google_apis/gcm/engine'));
     if (gcmLines.length > 0) {

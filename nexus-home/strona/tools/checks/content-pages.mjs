@@ -7,7 +7,7 @@ const KIND_PATHS = { wiedza: "/wiedza", blog: "/blog", strona: "/strony" };
 const itemFile = (item) => (item.kind === "pomoc" ? `pomoc/${item.app}/${item.slug}.html` : `${KIND_PATHS[item.kind].slice(1)}/${item.slug}.html`);
 
 /**
- * Strony treści (architektura-witryna.md rozdz. 5.3): każda pozycja eksportu ma stronę w obu wariantach,
+ * Strony treści (architektura-witryna.md, rozdział „Mapa stron”): każda pozycja eksportu ma stronę w obu wariantach,
  * strona kategorii pomocy powstaje dla każdej aplikacji z artykułami, a liczba stron /problemy/* równa się liczbie typów w katalogu.
  */
 const dist = distDirectory();

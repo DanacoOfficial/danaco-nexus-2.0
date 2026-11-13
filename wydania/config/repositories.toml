@@ -1,8 +1,8 @@
-# Rejestr 28 składników i aplikacji Nexusa (architektura-platforma.md rozdz. 2.3.1; składnik migracja nie ma wpisu).
+# Rejestr 28 składników i aplikacji Nexusa (architektura-platforma.md, rozdział „Aplikacje i miejsce kodu składników”; składnik migracja nie ma wpisu).
 # id jest identyfikatorem składnika z platforma/apps/services/components.json (pole id_kodu).
-# repository to aplikacja, czyli katalog elementu z repozytorium wewnętrznym kod/ (rozstrzygnięcie 29):
+# repository to aplikacja, czyli katalog elementu z repozytorium wewnętrznym kod/ (rozstrzygnięcie „Wydanie całej aplikacji”):
 # wydanie obejmuje całą aplikację; składnik o id równym nazwie aplikacji bez `nexus-` jest jej deklaracją wydania.
-# Profil `free` mają wszystkie repozytoria z layer różnym od `premium` (kontrola jakości 6).
+# Profil `free` mają wszystkie repozytoria z layer różnym od `premium` (kontrola jakości „Zależności Free bez AI”).
 schema = 1
 
 [[repository]]
@@ -180,7 +180,7 @@ layer = "premium"
 kinds = ["service", "web"]
 profiles = ["python", "node"]
 
-# Aplikacje bez usług w components.json: klienci natywni (decyzja D17, kroki r09.02 i r09.05) i marka.
+# Aplikacje bez usług w components.json: klienci natywni (decyzja o repozytoriach klientów natywnych w architektura-nexus.md, rozdział „Sprawy do decyzji właściciela”; kroki deklaracji wydania nexus-desktop i nexus-mobile) i marka.
 [[repository]]
 id = "desktop"
 repository = "nexus-desktop"

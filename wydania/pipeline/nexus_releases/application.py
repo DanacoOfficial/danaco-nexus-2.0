@@ -1,4 +1,4 @@
-"""Aplikacja jako jednostka wydania (rozstrzygnięcie 29): deklaracja z korzenia `kod/` i jej części.
+"""Aplikacja jako jednostka wydania (rozstrzygnięcie „Wydanie całej aplikacji”): deklaracja z korzenia `kod/` i jej części.
 
 Aplikacja ma jedno repozytorium wewnętrzne `<element>/kod` i jedną wersję. `nexus-release.toml`
 w korzeniu `kod/` deklaruje wydanie; gdy ma pole `parts`, każda część (podkatalog z własnym

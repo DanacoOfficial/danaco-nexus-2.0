@@ -251,7 +251,7 @@ export class Harness {
       // Ekran wyboru wyszukiwarki i tak wyłącza --no-first-run; test search-choice przywraca go przełącznikiem.
       ignoreDefaultArgs: [
         '--disable-sync', '--disable-background-networking', '--disable-search-engine-choice-screen',
-        // Test rozszerzeń (BR-6) potrzebuje instalacji z Chrome Web Store.
+        // Test rozszerzeń (wymaganie PRD „Rozszerzenia MV3”) potrzebuje instalacji z Chrome Web Store.
         ...(allowExtensions ? ['--disable-extensions', '--disable-component-update'] : []),
       ],
       args: [

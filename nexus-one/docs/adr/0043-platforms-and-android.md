@@ -15,12 +15,12 @@ o Androida.
   karty), strona nowej karty, prywatne ustawienia domyślne (ADR-0010, ADR-0044) i asystent Nexusa jako
   osobny ekran. Funkcje typowo desktopowe (panel boczny, Workspaces w wersji WebUI) nie są przenoszone 1:1.
 - Dystrybucja Androida: Google Play oraz podpisany APK do pobrania ze strony Nexus z własnym kanałem aktualizacji.
-- Android to nowa faza (F15) po domknięciu desktopu: `target_os = ["android"]` w `.gclient`, osobne argumenty
+- Android to nowa faza (faza Androida) po domknięciu desktopu: `target_os = ["android"]` w `.gclient`, osobne argumenty
   `android_arm64_*.gn`, łatki w wariantach Androida, testy na emulatorze (na danaco-nexus działają `adb`
   i emulator).
 
 ## Konsekwencje
 
-- Nowe blokady: konto Google Play Console (B13); klucz podpisu aplikacji generowany na danaco-nexus.
+- Nowe blokady: konto Google Play Console (blokada „Android w Google Play”); klucz podpisu aplikacji generowany na danaco-nexus.
 - Dodatkowe około 40 GB drzewa Chromium i osobne budowy.
 - PRD do uzupełnienia o wymagania Androida.

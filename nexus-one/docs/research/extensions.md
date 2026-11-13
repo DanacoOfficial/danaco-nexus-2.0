@@ -12,7 +12,7 @@
 
 - Strona `chromewebstore.google.com` wywołuje `chrome.webstorePrivate` — API jest dostępne w Chromium bez kluczy Google.
 - Rozszerzenia z CWS aktualizują się z `https://clients2.google.com/service/update2/crx` (ADR-0008).
-- Nexus nie zmienia API rozszerzeń; test E2E (F8) instaluje rozszerzenie MV3 i wywołuje jego service worker.
+- Nexus nie zmienia API rozszerzeń; test E2E (faza budowy przeglądarki na platformy) instaluje rozszerzenie MV3 i wywołuje jego service worker.
 
 ## Zarządzanie per profil
 

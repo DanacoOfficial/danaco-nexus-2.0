@@ -1,4 +1,4 @@
-"""Uwierzytelnienie żądania w BFF aplikacji: ciasteczko sesji albo token natywny (r09 rozdz. 5.4)."""
+"""Uwierzytelnienie żądania w BFF aplikacji: ciasteczko sesji albo token natywny (dokument „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”, rozdział „Tryb tokenowy BFF”)."""
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-"""Sekrety Stripe składnika billing: wymagania wobec `server.secrets` z audytu nr 25."""
+"""Sekrety Stripe składnika billing: wymagania wobec `server.secrets` z audytu 06 (naprawa `deploy/zapisz-stripe.sh`)."""
 
 from __future__ import annotations
 

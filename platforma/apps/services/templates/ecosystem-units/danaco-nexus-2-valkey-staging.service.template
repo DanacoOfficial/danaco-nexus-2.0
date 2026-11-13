@@ -10,7 +10,7 @@ User=@SERVICE_USER@
 Group=@SERVICE_GROUP@
 UMask=0077
 WorkingDirectory=@VALKEY_DATA@
-# Użytkownicy i skróty haseł są w pliku ACL z kroku platforma.E13 (`aclfile` w konfiguracji); hasła
+# Użytkownicy i skróty haseł są w pliku ACL z kroku „Valkey z ACL na środowisko” (`aclfile` w konfiguracji); hasła
 # składników czytają same składniki ze swoich katalogów sekretów, instancja ich nie zna.
 ExecStart=@VALKEY_PROGRAM_DIR@/bin/valkey-server @VALKEY_CONFIG@
 Restart=on-failure

@@ -1,4 +1,4 @@
-"""Kontrole 8, 9 i 10: lint, typy i martwy kod Pythona."""
+"""Kontrole „Lint Pythona”, „Typy Pythona” i „Martwy kod Pythona”: lint, typy i martwy kod Pythona."""
 
 from __future__ import annotations
 

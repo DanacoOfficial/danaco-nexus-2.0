@@ -72,7 +72,7 @@ def _need(value: str | None, name: str) -> str:
 
 
 def register_checks(settings: Settings, health: HealthRegistry) -> None:
-    """Zestaw kontroli według roli procesu (rozdz. 3 i 14 architektury modułu)."""
+    """Zestaw kontroli według roli procesu (rozdziały „Repozytorium i moduły” oraz „Obserwowalność” architektury modułu)."""
     health.register("database", database_check(_need(settings.database_url, "baza danych")))
     health.register("valkey", valkey_check(_need(settings.valkey_url, "Valkey")))
     if settings.role is Role.API:

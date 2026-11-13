@@ -1,4 +1,4 @@
-"""Kontrole 19 i 30: schematy kontraktów (OpenAPI, zdarzenia) oraz rejestru aplikacji i rozszerzeń."""
+"""Kontrole „Schematy kontraktów” oraz „Schematy rejestru aplikacji i rozszerzeń”: schematy kontraktów (OpenAPI, zdarzenia) oraz rejestru aplikacji i rozszerzeń."""
 
 from __future__ import annotations
 

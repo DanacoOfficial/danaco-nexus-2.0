@@ -1,4 +1,4 @@
-"""Zgodność deklaracji z katalogiem punktów styku lejka (solutions/14-r14.md rozdz. 6.4)."""
+"""Zgodność deklaracji z katalogiem punktów styku lejka (dokument „Cennik i lejek”, rozdział „Punkty styku w aplikacjach”)."""
 
 import json
 from collections.abc import Mapping
