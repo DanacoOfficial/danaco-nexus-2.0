@@ -106,7 +106,8 @@ def test_konwencja_nazwy_kont_uid_baz_i_rol(rejestr):
     for skladnik in rejestr:
         kod, n = skladnik["id_kodu"], skladnik["n"]
         for srodowisko, dane in skladnik["srodowiska"].items():
-            assert dane["konto"] == f"nexus-{kod}{PRZYROSTEK_KONTA[srodowisko]}"
+            przedrostek = "danaco-nexus" if (kod, srodowisko) == ("platform", "test") else "nexus"
+            assert dane["konto"] == f"{przedrostek}-{kod}{PRZYROSTEK_KONTA[srodowisko]}"
             assert dane["uid"] == PODSTAWA_UID[srodowisko] + n
             if "baza" not in dane:
                 continue
@@ -142,7 +143,7 @@ def test_konta_i_uid_sa_unikalne_i_w_limitach(rejestr):
     assert max(len(nazwa) for nazwa in nazwy) == 27
     assert max(nazwy, key=len) == "nexus-workspace-przedsionek"
     assert all(len(nazwa) <= 32 for nazwa in nazwy)
-    assert all(re.fullmatch(r"nexus-[a-z]+(-test|-przedsionek)?", nazwa) for nazwa in nazwy)
+    assert all(re.fullmatch(r"(danaco-)?nexus-[a-z]+(-test|-przedsionek)?", nazwa) for nazwa in nazwy)
     assert all(1100 <= u <= 1325 for u in uid)
     assert not set(nazwy) & KONTA_ZAJETE
 

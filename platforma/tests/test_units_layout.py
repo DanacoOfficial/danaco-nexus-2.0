@@ -17,7 +17,7 @@ JEDNOSTKI_PO_AWARII = (
 
 
 def test_bez_ukladu_starego_serwera() -> None:
-    """Gotowe jednostki starego serwera (danaco-server, konto danaco-serwis) nie wracają do repozytorium."""
+    """Gotowe jednostki starego serwera (dawny serwer drugi, konto danaco-serwis) nie wracają do repozytorium."""
     gotowe = [
         p.name
         for p in (KORZEN / "apps" / "services").iterdir()

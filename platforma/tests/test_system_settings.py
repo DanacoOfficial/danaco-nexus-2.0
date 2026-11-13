@@ -15,8 +15,8 @@ OCZEKIWANY_TMPFILES = """\
 # Katalogi gniazd PostgreSQL i Valkey. Plik z apps/server/system_settings.py (nie edytować ręcznie).
 d /run/danaco-nexus-sockets 0755 root root -
 d /run/danaco-nexus-sockets/production 0750 nexus-platform danaco-nexus-sockets-production -
-d /run/danaco-nexus-sockets/staging 0750 nexus-platform-test danaco-nexus-sockets-staging -
-d /run/danaco-nexus-sockets/ci 0750 nexus-postgres-ci danaco-nexus-sockets-ci -
+d /run/danaco-nexus-sockets/staging 0750 danaco-nexus-platform-test danaco-nexus-sockets-staging -
+d /run/danaco-nexus-sockets/ci 0750 danaco-nexus-postgres-ci danaco-nexus-sockets-ci -
 """
 
 

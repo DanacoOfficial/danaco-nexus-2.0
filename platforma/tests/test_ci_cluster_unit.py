@@ -71,7 +71,7 @@ def test_cleanup_runs_cleanup_sql_as_cluster_account_after_cluster() -> None:
     assert "User=danaco-nexus-postgres-ci\n" in CLEANUP
     assert "Requires=danaco-nexus-2-postgres-ci.service\n" in CLEANUP
     assert f"-f {ci_cluster.CONFIG_DIR}/cleanup.sql" in CLEANUP
-    assert "-U nexus-postgres-ci -d postgres" in CLEANUP
+    assert "-U danaco-nexus-postgres-ci -d postgres" in CLEANUP
 
 
 def test_timer_runs_hourly_and_triggers_cleanup() -> None:

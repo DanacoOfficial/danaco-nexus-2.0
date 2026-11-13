@@ -147,7 +147,7 @@ def test_registry_command_without_execute_prints_plan(
     assert install.main(["registry", "--korzen", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert (
-        f"{tmp_path}/environments/pipeline/wydania/incoming/ready nexus-pipeline:nexus-intake 2770"
+        f"{tmp_path}/environments/pipeline/wydania/incoming/ready danaco-nexus-pipeline:danaco-nexus-intake 2770"
         in output
     )
     assert "jednostka danaco-nexus-2-releases-intake.path" in output
