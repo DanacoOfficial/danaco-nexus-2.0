@@ -9,10 +9,10 @@ Polecenia `nexus-releases repository create`, `repository check` i `repository c
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Szkielet repozytorium” | tak |
-| `files/` | pliki szkieletu z przyrostkiem `.tmpl`; dołączane do koła `nexus-releases` jako dane | krok „Szkielet repozytorium” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `files/` | pliki szkieletu z przyrostkiem `.tmpl`; dołączane do koła `nexus-releases` jako dane | danaco-official | tak |
 
 Zmienne: `id`, `repository`, `layer`, `kinds`, `profiles` (z `../config/repositories.toml`), `python_minor`, `requires_python`, `node_version`, `node_engines`, `pnpm_version`, `turbo_version` (z `../config/tool-versions.toml`). Pliki zarządzane szkieletem (dryf wykrywa kontrola „Pliki szablonu”): `.npmrc`, `.quality-check.toml`, `lefthook.yml`, `turbo.json`, `ruff.toml`, `eslint.rules.mjs`; `package.json` i `eslint.config.mjs` kontrola sprawdza pod kątem zadań Turborepo i reguł rozmiaru. `repository create` w istniejącym katalogu dopisuje tylko brakujące pliki, a `repository check --fix` dogrywa pliki zarządzane do repozytoriów założonych wcześniej. Wersje interpreterów sprawdza kontrola „Wersje narzędzi”.
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

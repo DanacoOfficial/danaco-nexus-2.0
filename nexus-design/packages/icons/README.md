@@ -17,16 +17,16 @@ Wszystkie interfejsy Nexusa i witryna.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `svg/*.svg` | źródło ikon, jedna ikona na plik | krok „@nexus/design-fonts, @nexus/design-icons”, dalej ręcznie | tak |
-| `icons.json` | wykaz ikon z kategoriami, opisami i dawnymi nazwami | krok „@nexus/design-fonts, @nexus/design-icons”, dalej ręcznie | tak |
+| `svg/*.svg` | źródło ikon, jedna ikona na plik | danaco-official | tak |
+| `icons.json` | wykaz ikon z kategoriami, opisami i dawnymi nazwami | danaco-official | tak |
 | `sprite.svg` | sprite generowany z `svg/` | `pnpm --filter @nexus/design-icons generate` | tak (zatwierdzony, test pilnuje zgodności) |
 | `src/generated/` | dane ikon i komponenty React generowane z `svg/` | `pnpm --filter @nexus/design-icons generate` | tak (zatwierdzone, test pilnuje zgodności) |
-| `src/generator/` | wczytanie wykazu, kontrola ikon, sprite, moduły generowane | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
-| `src/react/`, `src/lit/` | komponenty React i element `nx-icon` | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
-| `src/svg.ts`, `src/names.ts` | parser SVG i nazwy ikon | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
-| `scripts/generate.ts` | polecenie generujące | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
-| `tests/` | testy pakietu | krok „@nexus/design-fonts, @nexus/design-icons” | tak |
+| `src/generator/` | wczytanie wykazu, kontrola ikon, sprite, moduły generowane | danaco-official | tak |
+| `src/react/`, `src/lit/` | komponenty React i element `nx-icon` | danaco-official | tak |
+| `src/svg.ts`, `src/names.ts` | parser SVG i nazwy ikon | danaco-official | tak |
+| `scripts/generate.ts` | polecenie generujące | danaco-official | tak |
+| `tests/` | testy pakietu | danaco-official | tak |
 | `dist/` | wynik budowy (`pnpm build`) | `tsc` | nie |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu. Nową ikonę dodaje się plikiem w `svg/` (obrys 2, siatka 24, `currentColor`, tylko elementy `path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`), wpisem w `icons.json` i poleceniem `generate`; test kontroluje spójność.
+Zawartość zarządzana przez git. Nową ikonę dodaje się plikiem w `svg/` (obrys 2, siatka 24, `currentColor`, tylko elementy `path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`), wpisem w `icons.json` i poleceniem `generate`; test kontroluje spójność.

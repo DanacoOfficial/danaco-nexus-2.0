@@ -9,7 +9,7 @@ Potok budowy przeglądarki.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Przebudowa repozytorium nexus-one” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

@@ -11,13 +11,13 @@ Serwery aplikacji Free i `nexus-home` (wywołanie `activateEgressGuard` przy sta
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `package.json`, `tsconfig.json`, `tsconfig.build.json` | opis pakietu i budowa | krok strażnika wyjścia HTTP aplikacji Free | tak |
-| `src/premium/` | tryb, dopasowanie celów, strażnik i licznik, wpięcie w `undici` i `fetch`, aktywacja | krok strażnika wyjścia HTTP aplikacji Free | tak |
-| `src/contracts-data.ts` | odczyt schematów z `contracts/` albo z `data/` zbudowanego pakietu | krok strażnika wyjścia HTTP aplikacji Free | tak |
-| `src/testing/` | specyfikacja wykonywalna (`slot-spec.ts`), adapter `SlotHarness`, rejestrator sieci, scenariusze z plików wzorcowych, sprawdzenia trybów hidden, teaser i aktywnego, powiązanie z vitest | krok testów kontraktowych slotu rozszerzeń | tak |
-| `scripts/copy-contracts.mjs` | kopiuje schemat listy celów do `data/` przy budowie | krok strażnika wyjścia HTTP aplikacji Free | tak |
-| `test/` | testy jednostkowe, testy na lokalnym serwerze odbiorczym, implementacja odniesienia slotu w jsdom (`reference-slot.ts`) z naruszeniami i testy zestawu kontraktowego slotu | kroki strażnika wyjścia HTTP aplikacji Free oraz testów kontraktowych slotu rozszerzeń | tak |
+| `package.json`, `tsconfig.json`, `tsconfig.build.json` | opis pakietu i budowa | danaco-official | tak |
+| `src/premium/` | tryb, dopasowanie celów, strażnik i licznik, wpięcie w `undici` i `fetch`, aktywacja | danaco-official | tak |
+| `src/contracts-data.ts` | odczyt schematów z `contracts/` albo z `data/` zbudowanego pakietu | danaco-official | tak |
+| `src/testing/` | specyfikacja wykonywalna (`slot-spec.ts`), adapter `SlotHarness`, rejestrator sieci, scenariusze z plików wzorcowych, sprawdzenia trybów hidden, teaser i aktywnego, powiązanie z vitest | danaco-official | tak |
+| `scripts/copy-contracts.mjs` | kopiuje schemat listy celów do `data/` przy budowie | danaco-official | tak |
+| `test/` | testy jednostkowe, testy na lokalnym serwerze odbiorczym, implementacja odniesienia slotu w jsdom (`reference-slot.ts`) z naruszeniami i testy zestawu kontraktowego slotu | danaco-official | tak |
 | `dist/`, `data/`, `node_modules/` | Zawartość zarządzana przez budowę i pnpm. | pnpm, `pnpm build` | nie |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

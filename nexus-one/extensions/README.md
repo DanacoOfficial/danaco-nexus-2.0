@@ -9,8 +9,8 @@ Kontrola jakości schematu deklaracji punktów rozszerzeń, rejestr rozszerzeń 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
-| `premium.json` | deklaracja 8 punktów rozszerzeń Premium aplikacji `one` | krok „Przebudowa repozytorium nexus-one” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `premium.json` | deklaracja 8 punktów rozszerzeń Premium aplikacji `one` | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

@@ -9,12 +9,12 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `domain/` | pakiet `nexus-builder-domain` (opis w `domain/README.md`) | krok „Repozytorium nexus-builder” planu builder | tak |
-| `api/` | pakiet `nexus-builder-api` (opis w `api/README.md`) | krok „Repozytorium nexus-builder” planu builder | tak |
-| `ui/` | pakiet `@nexus/builder-ui` (opis w `ui/README.md`) | krok „Repozytorium nexus-builder” planu builder | tak |
-| `domain/src/nexus_builder_domain/storage/` | walidacja adresów i ścieżek (`paths.py`), limity (`limits.py`), błąd (`errors.py`), bloby na dysku adresowane treścią w obrębie konta (`blobs.py`) | krok „Magazyn” planu builder | tak |
-| `api/src/nexus_builder_api/storage/` | strony (`sites.py`), szkic jako drzewo `site_files` (`drafts.py`), wersje jako manifesty z limitem 50 i ochroną wersji wdrożonych (`versions.py`), sprzątanie blobów (`cleanup.py`) | krok „Magazyn” planu builder | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `domain/` | pakiet `nexus-builder-domain` (opis w `domain/README.md`) | danaco-official | tak |
+| `api/` | pakiet `nexus-builder-api` (opis w `api/README.md`) | danaco-official | tak |
+| `ui/` | pakiet `@nexus/builder-ui` (opis w `ui/README.md`) | danaco-official | tak |
+| `domain/src/nexus_builder_domain/storage/` | walidacja adresów i ścieżek (`paths.py`), limity (`limits.py`), błąd (`errors.py`), bloby na dysku adresowane treścią w obrębie konta (`blobs.py`) | danaco-official | tak |
+| `api/src/nexus_builder_api/storage/` | strony (`sites.py`), szkic jako drzewo `site_files` (`drafts.py`), wersje jako manifesty z limitem 50 i ochroną wersji wdrożonych (`versions.py`), sprzątanie blobów (`cleanup.py`) | danaco-official | tak |
 
 
 ## Magazyn stron
@@ -27,4 +27,4 @@ plik i wiersz oraz pliki bez wiersza starsze niż 24 h. Wersje z wdrożeniem nie
 samych wersjach wdrożonych liczba wersji może przekroczyć limit 50.
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

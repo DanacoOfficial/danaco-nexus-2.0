@@ -9,8 +9,8 @@ Agenci budowy Nexus 2.0 i potok wydań `nexus-releases`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `preferences-client/` | pakiet `@nexus/preferences-client` | krok „Szkielet repozytorium nexus-home” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `preferences-client/` | pakiet `@nexus/preferences-client` | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

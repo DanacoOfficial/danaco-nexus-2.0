@@ -9,10 +9,10 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `serve.mjs` | serwer statyczny wariantu | krok „Potok kontroli jakości witryny” | tak |
-| `weight.mjs` | waga HTML, CSS i JS | krok „Potok kontroli jakości witryny” | tak |
-| `browser.mjs` | axe, przewijanie w poziomie, klawiatura, cele dotyku | krok „Potok kontroli jakości witryny” | tak |
-| `lighthouse.mjs` | pomiar i progi Lighthouse | krok „Potok kontroli jakości witryny” | tak |
+| `serve.mjs` | serwer statyczny wariantu | danaco-official | tak |
+| `weight.mjs` | waga HTML, CSS i JS | danaco-official | tak |
+| `browser.mjs` | axe, przewijanie w poziomie, klawiatura, cele dotyku | danaco-official | tak |
+| `lighthouse.mjs` | pomiar i progi Lighthouse | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

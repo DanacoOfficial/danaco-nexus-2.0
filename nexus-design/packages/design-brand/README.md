@@ -9,15 +9,15 @@ Wszystkie interfejsy, witryna i budowy natywne (zasoby `assets/<id>/`), rejestr 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „@nexus/design-brand” | tak |
-| `package.json`, `tsconfig.json`, `tsconfig.build.json` | konfiguracja pakietu i budowy | krok „@nexus/design-brand” | tak |
-| `src/geometry/` | kafel, ścieżki, model glifu | krok „@nexus/design-brand” | tak |
-| `src/marks/` | definicje znaków (`<id>.ts`) | krok „@nexus/design-brand” | tak |
-| `src/render/` | składanie SVG: sygnet, logo poziome, plansze | krok „@nexus/design-brand” | tak |
-| `src/generator/` | plan zasobów, manifest, zapis do `dist/` | krok „@nexus/design-brand” | tak |
-| `src/raster/` | rastry i kontenery ikon (PNG, ICO, ICNS, Android, iOS) | krok „@nexus/design-brand” | tak |
-| `fonts/` | Figtree 500 i 700 (licencja OFL) do konturów napisu w logo | krok „@nexus/design-brand” | tak |
-| `tests/` | testy geometrii, kontrastu, generatora | krok „@nexus/design-brand” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `package.json`, `tsconfig.json`, `tsconfig.build.json` | konfiguracja pakietu i budowy | danaco-official | tak |
+| `src/geometry/` | kafel, ścieżki, model glifu | danaco-official | tak |
+| `src/marks/` | definicje znaków (`<id>.ts`) | danaco-official | tak |
+| `src/render/` | składanie SVG: sygnet, logo poziome, plansze | danaco-official | tak |
+| `src/generator/` | plan zasobów, manifest, zapis do `dist/` | danaco-official | tak |
+| `src/raster/` | rastry i kontenery ikon (PNG, ICO, ICNS, Android, iOS) | danaco-official | tak |
+| `fonts/` | Figtree 500 i 700 (licencja OFL) do konturów napisu w logo | danaco-official | tak |
+| `tests/` | testy geometrii, kontrastu, generatora | danaco-official | tak |
 | `dist/` | wynik budowy: `assets/<id>/`, `icons/app/`, `manifest.json` | `pnpm build` | nie (`.gitignore`) |
 
 ## Sprzątanie

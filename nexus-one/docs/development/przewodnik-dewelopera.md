@@ -1,7 +1,7 @@
 # Nexus One — przewodnik dewelopera
 
 Dokument opisuje pracę z kodem repozytorium `nexus-one/kod` (Nexus 2.0). Decyzje stoją w `docs/adr/`, blokady zewnętrzne
-w `docs/history/BLOCKERS.md`, architektura i plan w `repozytorium/dokumentacja/architektura-one.md` i `plan-wykonawczy-one.md`.
+w `docs/history/BLOCKERS.md`, architektura i plan w `dokumentacja/architektura-one.md` i `plan-wykonawczy-one.md`.
 
 ## Komponenty
 
@@ -94,7 +94,7 @@ go vet ./... && go test -coverpkg=./apps/update-server/internal/... ./apps/updat
 
 - Serwer Sync: `apps/sync-server` (opis w `apps/sync-server/README.md`).
 - Serwer aktualizacji i katalog wydań: `apps/update-server/README.md` (`update-server catalog publish|rollout`).
-- Kontrola jakości: `nexus-releases gate` z `repozytorium/wydania` (profile z `nexus-release.toml`).
+- Kontrola jakości: `nexus-releases gate` z `wydania` (profile z `nexus-release.toml`).
 
 ## Bezpieczeństwo
 

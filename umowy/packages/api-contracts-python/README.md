@@ -9,9 +9,9 @@ Backendy aplikacji Nexus 2.0 w Pythonie; potok wydań `nexus-releases` (kontrole
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `pyproject.toml` | opis pakietu, dołączenie plików z `contracts/` przy budowie | krok kontraktów wspólnych platformy | tak |
-| `src/nexus_api_contracts/` | kod biblioteki; `auth.py` (uwierzytelnienie żądania BFF) i `native_token_suite.py` (test zgodności trybu tokenowego) od kroku pakietów kontraktowych klientów natywnych | kroki kontraktów wspólnych platformy oraz pakietów kontraktowych klientów natywnych | tak |
-| `tests/` | testy jednostkowe biblioteki | krok kontraktów wspólnych platformy | tak |
+| `pyproject.toml` | opis pakietu, dołączenie plików z `contracts/` przy budowie | danaco-official | tak |
+| `src/nexus_api_contracts/` | kod biblioteki; `auth.py` (uwierzytelnienie żądania BFF) i `native_token_suite.py` (test zgodności trybu tokenowego) od kroku pakietów kontraktowych klientów natywnych | danaco-official | tak |
+| `tests/` | testy jednostkowe biblioteki | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

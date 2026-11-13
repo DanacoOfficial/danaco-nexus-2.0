@@ -9,8 +9,8 @@ Platforma przy wdrożeniu aplikacji `nexus-ai`, test `tests/deploy/test_systemd_
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `danaco-nexus-2-builder*.service` | jednostki produkcji i przedsionka (`-staging`) | krok „Repozytorium nexus-builder” planu builder, naprawa ścieżek 07.10.2026 | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `danaco-nexus-2-builder*.service` | jednostki produkcji i przedsionka (`-staging`) | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

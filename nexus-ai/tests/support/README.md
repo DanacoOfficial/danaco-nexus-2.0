@@ -9,10 +9,10 @@ Testy w `tests/integration/builder` (w tym `builder_schema`), `tests/workspace/d
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Repozytorium nexus-builder” planu builder | tak |
-| `builder_services.py` | uruchamianie zależności modułu builder na czas testów | krok „Repozytorium nexus-builder” planu builder | tak |
-| `builder_schema.py` | role i baza z prawami migratora w testach schematu builder | krok „Schemat builder” planu builder | tak |
-| `workspace_schema.py` | role platformy, baza z prawami migratora i praca w imieniu roli w testach schematu workspace | krok „Baza nexus_workspace” planu workspace | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `builder_services.py` | uruchamianie zależności modułu builder na czas testów | danaco-official | tak |
+| `builder_schema.py` | role i baza z prawami migratora w testach schematu builder | danaco-official | tak |
+| `workspace_schema.py` | role platformy, baza z prawami migratora i praca w imieniu roli w testach schematu workspace | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

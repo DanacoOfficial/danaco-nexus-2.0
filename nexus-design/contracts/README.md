@@ -9,14 +9,14 @@ Testy i galeria `nexus-design` (`apps/gallery`, `packages/shell`), agenci budowy
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „@nexus/design-shell” | tak |
-| `shell-context.schema.json` | schemat `ShellContext` v1 (kopia z `repozytorium/umowy/contracts/shell-context.schema.json`) | krok „@nexus/design-shell” | tak |
-| `shell-context/valid/*.json` | konteksty poprawne: Free, próbne, niepotwierdzone, Premium, członek Business, rozliczenia niedostępne | krok „@nexus/design-shell” | tak |
-| `shell-context/invalid/*.json` | konteksty odrzucane przez schemat | krok „@nexus/design-shell” | tak |
-| `problems.json` | katalog typów problemów (`wymagany-premium`, `limit-planu`, …) | krok „@nexus/design-shell” | tak |
-| `premium-extensions.schema.json` | schemat pliku `extensions/premium.json` aplikacji | krok „@nexus/design-shell” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `shell-context.schema.json` | schemat `ShellContext` v1 (kopia z `umowy/contracts/shell-context.schema.json`) | danaco-official | tak |
+| `shell-context/valid/*.json` | konteksty poprawne: Free, próbne, niepotwierdzone, Premium, członek Business, rozliczenia niedostępne | danaco-official | tak |
+| `shell-context/invalid/*.json` | konteksty odrzucane przez schemat | danaco-official | tak |
+| `problems.json` | katalog typów problemów (`wymagany-premium`, `limit-planu`, …) | danaco-official | tak |
+| `premium-extensions.schema.json` | schemat pliku `extensions/premium.json` aplikacji | danaco-official | tak |
 
-Źródłem prawdy jest `repozytorium/umowy/contracts/` (przykłady kontekstu leżą tam w `shell-context/fixtures/{valid,invalid}`, schemat rozszerzeń w `extensions/premium-extensions.schema.json`); pliki kopiuje się bez zmian (są w `.prettierignore`), a rozbieżność poprawia się przez ponowne skopiowanie.
+Źródłem prawdy jest `umowy/contracts/` (przykłady kontekstu leżą tam w `shell-context/fixtures/{valid,invalid}`, schemat rozszerzeń w `extensions/premium-extensions.schema.json`); pliki kopiuje się bez zmian (są w `.prettierignore`), a rozbieżność poprawia się przez ponowne skopiowanie.
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

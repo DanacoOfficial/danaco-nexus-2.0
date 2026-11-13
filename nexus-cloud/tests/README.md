@@ -9,9 +9,9 @@ Autorzy składnika, kontrola jakości.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
-| `contract/` | testy kontraktowe repozytorium (deklaracja `extensions/premium.json`) | krok „Repozytorium nexus-cloud z szablonu i kontrola jakości” | tak |
-| `contract/test_internal_surface.py` | port wewnętrzny i `/metrics` poza Caddy, brak tras `healthz`/`readyz` | krok „Szkielet usługi” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `contract/` | testy kontraktowe repozytorium (deklaracja `extensions/premium.json`) | danaco-official | tak |
+| `contract/test_internal_surface.py` | port wewnętrzny i `/metrics` poza Caddy, brak tras `healthz`/`readyz` | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

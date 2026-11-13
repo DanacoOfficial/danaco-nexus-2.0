@@ -9,8 +9,8 @@ Galeria i testy powłoki `nexus-design`, kontrola jakości profilu `web`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „@nexus/design-shell” | tak |
-| `premium.json` | deklaracje punktów galerii (`home.gallery.*`) w formacie `premium-extensions.schema.json` | krok „@nexus/design-shell” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `premium.json` | deklaracje punktów galerii (`home.gallery.*`) w formacie `premium-extensions.schema.json` | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

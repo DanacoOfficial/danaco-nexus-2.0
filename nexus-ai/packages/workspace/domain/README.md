@@ -9,8 +9,8 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `pyproject.toml` | pakiet `nexus-workspace-domain` | krok „Repozytorium nexus-ai/kod (moduł packages/workspace)” planu workspace | tak |
-| `src/nexus_workspace_domain/` | kod pakietu (`settings.py`, `readiness.py`, `checks.py`, `database.py`) | kroki „Repozytorium nexus-ai/kod (moduł packages/workspace)” i „Baza nexus_workspace” planu workspace | tak |
+| `pyproject.toml` | pakiet `nexus-workspace-domain` | danaco-official | tak |
+| `src/nexus_workspace_domain/` | kod pakietu (`settings.py`, `readiness.py`, `checks.py`, `database.py`) | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

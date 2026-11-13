@@ -9,17 +9,17 @@ Pakiety `@nexus/design-*`, interfejsy Nexusa, witryna, przeglądarka Nexus One (
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis pakietu | krok „@nexus/design-tokens” | tak |
-| `package.json`, `tsconfig.json`, `tsconfig.build.json` | konfiguracja pakietu i budowy | kroki „Repozytorium nexus-design/kod z szablonu” i „@nexus/design-tokens” | tak |
-| `compat/` | mapy warstw zgodności: `nexus-ai.json`, `nexus-mail.json` (stara zmienna CSS → zmienna `--nx-*`); źródło arkuszy `dist/css/compat/*.css` i narzędzi `tools/codemods` | krok „Warstwy zgodności” | tak, do wersji 2.0.0 |
-| `tokens/` | źródła tokenów DTCG: `base/`, `brand/`, `themes/` | krok „@nexus/design-tokens” | tak |
-| `src/` | `index.ts` (motywy), `contrast.ts`, `contrast-pairs.ts`, `generator/` (Style Dictionary, formaty wyjść i warstwy zgodności `compat.ts`) | kroki „Repozytorium nexus-design/kod z szablonu” i „@nexus/design-tokens” | tak |
-| `scripts/build.ts` | uruchomienie generatora (`pnpm --filter @nexus/design-tokens build`) | krok „@nexus/design-tokens” | tak |
-| `tests/` | testy: kontrast WCAG, równość ról w motywach, zgodność z Nexus AI, formaty wyjść; `fixtures/` zawiera kopię `nexus-ai/design-tokens/dist/tokens.css` z Nexusa 1.0 (repozytorium `danaco-nexus`) i skróconą kopię `nexus-mail/packages/design-system/dist/css/tokens.css` (motyw jasny w całości, pozostałe motywy tylko role) | kroki „Repozytorium nexus-design/kod z szablonu”, „@nexus/design-tokens” i „Warstwy zgodności” | tak |
+| `README.md` | opis pakietu | danaco-official | tak |
+| `package.json`, `tsconfig.json`, `tsconfig.build.json` | konfiguracja pakietu i budowy | danaco-official | tak |
+| `compat/` | mapy warstw zgodności: `nexus-ai.json`, `nexus-mail.json` (stara zmienna CSS → zmienna `--nx-*`); źródło arkuszy `dist/css/compat/*.css` i narzędzi `tools/codemods` | danaco-official | tak, do wersji 2.0.0 |
+| `tokens/` | źródła tokenów DTCG: `base/`, `brand/`, `themes/` | danaco-official | tak |
+| `src/` | `index.ts` (motywy), `contrast.ts`, `contrast-pairs.ts`, `generator/` (Style Dictionary, formaty wyjść i warstwy zgodności `compat.ts`) | danaco-official | tak |
+| `scripts/build.ts` | uruchomienie generatora (`pnpm --filter @nexus/design-tokens build`) | danaco-official | tak |
+| `tests/` | testy: kontrast WCAG, równość ról w motywach, zgodność z Nexus AI, formaty wyjść; `fixtures/` zawiera kopię `nexus-ai/design-tokens/dist/tokens.css` z Nexusa 1.0 (repozytorium `danaco-nexus`) i skróconą kopię `nexus-mail/packages/design-system/dist/css/tokens.css` (motyw jasny w całości, pozostałe motywy tylko role) | danaco-official | tak |
 | `dist/` | wynik budowy: `css/` (w tym `css/compat/`), `js/`, `json/`, `chromium/` oraz skompilowany `index` | `pnpm build` | nie |
 
 ## Sprzątanie
-`dist/` jest wynikiem budowy i nie trafia do gita. Reszta jest zarządzana przez git i kroki planu.
+`dist/` jest wynikiem budowy i nie trafia do gita. Reszta jest zarządzana przez git.
 
 ## Typy poza standardem DTCG
 Wartości, których DTCG 2025 nie obejmuje, mają typ `string`: odstęp liter w `em`, promień ikony w `%`, styl obrysu, zakończenia linii ikon i `tabular-nums`. Skale i role są nazwane jak w Nexus AI, z przedrostkiem `--nx-`.

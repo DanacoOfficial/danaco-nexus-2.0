@@ -9,11 +9,11 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `domain/` | stałe i typy domeny (`nexus-video-domain`) | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
-| `api/` | aplikacja HTTP (`nexus-video-api`) | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
-| `ui/` | interfejs (`@nexus/video-ui`) | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `domain/` | stałe i typy domeny (`nexus-video-domain`) | danaco-official | tak |
+| `api/` | aplikacja HTTP (`nexus-video-api`) | danaco-official | tak |
+| `ui/` | interfejs (`@nexus/video-ui`) | danaco-official | tak |
 
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

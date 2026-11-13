@@ -9,9 +9,9 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `codemods/` | pakiet codemodów (`nexus-ai-vars`, `theme-class`, `nexus-one-space`) dla kroków migracji witryny, Nexus AI, Nexus Mail i Nexus One | krok „warstwy zgodności i codemody” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `codemods/` | pakiet codemodów (`nexus-ai-vars`, `theme-class`, `nexus-one-space`) dla kroków migracji witryny, Nexus AI, Nexus Mail i Nexus One | danaco-official | tak |
 
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

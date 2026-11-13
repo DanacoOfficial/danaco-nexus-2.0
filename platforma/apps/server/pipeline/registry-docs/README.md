@@ -9,9 +9,9 @@ Treści `README.md` katalogów `incoming`, `log` i `keys` rejestru wydań; insta
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `incoming.md` | opis skrzynki przyjęć | krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
-| `log.md` | opis dzienników rejestru | krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
-| `keys.md` | opis katalogu kluczy publicznych | krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
+| `incoming.md` | opis skrzynki przyjęć | danaco-official | tak |
+| `log.md` | opis dzienników rejestru | danaco-official | tak |
+| `keys.md` | opis katalogu kluczy publicznych | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

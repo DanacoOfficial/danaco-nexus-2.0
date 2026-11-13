@@ -9,9 +9,9 @@ Domena modułu audio: identyfikator modułu i prefiksy tras współdzielone prze
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `pyproject.toml` | pakiet `nexus-audio-domain` | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
-| `src/nexus_audio_domain/` | kod domeny | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
-| `tests/` | testy domeny | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
+| `pyproject.toml` | pakiet `nexus-audio-domain` | danaco-official | tak |
+| `src/nexus_audio_domain/` | kod domeny | danaco-official | tak |
+| `tests/` | testy domeny | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

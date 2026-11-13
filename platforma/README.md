@@ -11,20 +11,20 @@ Właściciel serwera (instalacja jako root), agenci budowy Nexus 2.0, potok wyda
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `pyproject.toml` | projekt Pythona 3.12: zależności, konfiguracja pytest (także testy `../wydania/pipeline/tests` i `../umowy`), ruff i pokrycia | krok „Szkielet nexus-platform” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `pyproject.toml` | projekt Pythona 3.12: zależności, konfiguracja pytest (także testy `../wydania/pipeline/tests` i `../umowy`), ruff i pokrycia | danaco-official | tak |
 | `uv.lock` | blokada zależności | `uv lock` | tak |
-| `.python-version` | wersja interpretera dla `uv` | szablon repozytorium | tak |
-| `.quality-check.toml` | ustawienia szybkiej kontroli jakości (`danaco-quality-check`) dla platformy | szablon repozytorium | tak |
-| `apps/` | programy: instalator serwera (`server/`), rejestr składników i renderery (`services/`) | kroki części „Usługi serwera, środowiska, izolacja, panel operatora” planu platformy | tak |
-| `deploy/` | szablony wdrożeniowe (fragmenty Caddy) | krok „nexus-platform (pakiety kontraktowe, conformance/service, szablon Caddy, schematy)” | tak |
-| `docs/` | opisy rejestru wydań i specyfikacje | kroki „Kontrola cykliczna integralności rejestru” oraz „Specyfikacja zachowania slotu i testy kontraktowe slotu” | tak |
-| `tests/` | testy platformy | kroki planu | tak |
-| `tools/` | narzędzia kontroli repozytorium | krok „Kontrola zgodności dokumentacji i rejestru przed budową (bez zmian na serwerze)” | tak |
+| `.python-version` | wersja interpretera dla `uv` | danaco-official | tak |
+| `.quality-check.toml` | ustawienia szybkiej kontroli jakości (`danaco-quality-check`) dla platformy | danaco-official | tak |
+| `apps/` | programy: instalator serwera (`server/`), rejestr składników i renderery (`services/`) | danaco-official | tak |
+| `deploy/` | szablony wdrożeniowe (fragmenty Caddy) | danaco-official | tak |
+| `docs/` | opisy rejestru wydań i specyfikacje | danaco-official | tak |
+| `tests/` | testy platformy | danaco-official | tak |
+| `tools/` | narzędzia kontroli repozytorium | danaco-official | tak |
 
 ## Uruchamianie
 - Testy (platforma, potok wydań i umowy): `UV_PROJECT_ENVIRONMENT=$TMPDIR/venv-platforma uv run pytest -q` w tym katalogu.
 - Lint: `uvx ruff check . && uvx ruff format --check .`.
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

@@ -9,9 +9,9 @@ Autorzy składnika, potok budowy.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
-| `build_artifact.py` | budowa koła `nexus-identity-api` do `dist/wheels/` | krok „Szkielet repozytorium nexus-identity” | tak |
-| `test_build_artifact.py` | test budowy artefaktu | krok „Szkielet repozytorium nexus-identity” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `build_artifact.py` | budowa koła `nexus-identity-api` do `dist/wheels/` | danaco-official | tak |
+| `test_build_artifact.py` | test budowy artefaktu | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

@@ -34,10 +34,10 @@ Wariant `dark:` obejmuje `data-theme="dark"`, `data-theme="amoled"` oraz prefere
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis pakietu | krok „preset CSS Tailwind 4” | tak |
-| `package.json`, `tsconfig.json` | konfiguracja pakietu i testów | krok „preset CSS Tailwind 4” | tak |
-| `theme.css` | preset: import tokenów, wariant `dark`, mapowanie na zmienne Tailwinda | krok „preset CSS Tailwind 4” | tak |
-| `tests/` | testy: kompilacja klas, pokrycie tokenów, zgodność punktów przerwania | krok „preset CSS Tailwind 4” | tak |
+| `README.md` | opis pakietu | danaco-official | tak |
+| `package.json`, `tsconfig.json` | konfiguracja pakietu i testów | danaco-official | tak |
+| `theme.css` | preset: import tokenów, wariant `dark`, mapowanie na zmienne Tailwinda | danaco-official | tak |
+| `tests/` | testy: kompilacja klas, pokrycie tokenów, zgodność punktów przerwania | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

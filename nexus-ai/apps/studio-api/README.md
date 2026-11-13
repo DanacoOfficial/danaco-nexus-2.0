@@ -9,9 +9,9 @@ Jednostka systemd modułu studio, potok wydań `nexus-releases`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `pyproject.toml` | pakiet i polecenie `studio-api` | krok „Repozytorium nexus-ai/kod (moduł packages/studio)” planu studio | tak |
-| `src/studio_api/main.py` | punkt wejścia procesu | krok „Repozytorium nexus-ai/kod (moduł packages/studio)” planu studio | tak |
-| `tests/` | testy punktu wejścia | krok „Repozytorium nexus-ai/kod (moduł packages/studio)” planu studio | tak |
+| `pyproject.toml` | pakiet i polecenie `studio-api` | danaco-official | tak |
+| `src/studio_api/main.py` | punkt wejścia procesu | danaco-official | tak |
+| `tests/` | testy punktu wejścia | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

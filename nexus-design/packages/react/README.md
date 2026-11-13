@@ -21,12 +21,12 @@ import { Button, TextField, ToastProvider } from "@nexus/design-react";
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `src/components/` | komponenty, po jednym pliku na rodzinę | krok „@nexus/design-styles + @nexus/design-react” | tak |
-| `src/hooks/` | `useReducedMotion`, `useReveal`, `useDialogElement` | krok „@nexus/design-styles + @nexus/design-react” | tak |
-| `src/types.ts` | typy wspólne, `cx`, skróty klawiszowe | krok „@nexus/design-styles + @nexus/design-react” | tak |
-| `src/index.ts` | publiczny interfejs pakietu | krok „@nexus/design-styles + @nexus/design-react” | tak |
-| `scripts/emit-styles.ts` | zapisuje `dist/styles.css` z `@nexus/design-styles` | krok „@nexus/design-styles + @nexus/design-react” | tak |
-| `tests/` | testy jednostkowe (Vitest, happy-dom) | krok „@nexus/design-styles + @nexus/design-react” | tak |
+| `src/components/` | komponenty, po jednym pliku na rodzinę | danaco-official | tak |
+| `src/hooks/` | `useReducedMotion`, `useReveal`, `useDialogElement` | danaco-official | tak |
+| `src/types.ts` | typy wspólne, `cx`, skróty klawiszowe | danaco-official | tak |
+| `src/index.ts` | publiczny interfejs pakietu | danaco-official | tak |
+| `scripts/emit-styles.ts` | zapisuje `dist/styles.css` z `@nexus/design-styles` | danaco-official | tak |
+| `tests/` | testy jednostkowe (Vitest, happy-dom) | danaco-official | tak |
 
 ## Sprzątanie
 `dist/` powstaje z budowy i nie wchodzi do repozytorium.

@@ -23,12 +23,12 @@ Przeglądarka Nexus One (klient aktualizacji), potok wydań, autorzy aplikacji.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `cmd/update-server/` | program i polecenia `catalog publish`, `catalog rollout` | krok „Przebudowa repozytorium nexus-one” | tak |
-| `internal/catalog/` | katalog wydań: odczyt, walidacja, publikacja | krok „Przebudowa repozytorium nexus-one” | tak |
-| `internal/cup/` | podpis odpowiedzi CUP | krok „Przebudowa repozytorium nexus-one” | tak |
-| `internal/omaha/` | protokół Omaha 4.0 | krok „Przebudowa repozytorium nexus-one” | tak |
-| `internal/server/` | serwer HTTP, kontrole stanu i metryki | krok „Przebudowa repozytorium nexus-one” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `cmd/update-server/` | program i polecenia `catalog publish`, `catalog rollout` | danaco-official | tak |
+| `internal/catalog/` | katalog wydań: odczyt, walidacja, publikacja | danaco-official | tak |
+| `internal/cup/` | podpis odpowiedzi CUP | danaco-official | tak |
+| `internal/omaha/` | protokół Omaha 4.0 | danaco-official | tak |
+| `internal/server/` | serwer HTTP, kontrole stanu i metryki | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

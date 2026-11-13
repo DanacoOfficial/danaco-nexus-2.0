@@ -9,12 +9,12 @@ Powłoka `@nexus/design-shell`, aplikacje Nexusa i usługi Premium.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `src/problems.ts` | typy i strażniki problemów 402 i 429 | krok „Kontrakt banerów” | tak |
-| `src/banner.ts` | `bannerPropsFromProblem` | krok „Kontrakt banerów” | tak |
-| `src/messages.ts` | słownik tekstów banerów, nazw usług i planów | krok „Kontrakt banerów” | tak |
-| `src/usage.ts` | formatowanie zużycia limitu | krok „Kontrakt banerów” | tak |
-| `src/index.ts` | publiczny interfejs pakietu | krok „Kontrakt banerów” | tak |
-| `tests/` | testy migawek, strażników i zależności | krok „Kontrakt banerów” | tak |
+| `src/problems.ts` | typy i strażniki problemów 402 i 429 | danaco-official | tak |
+| `src/banner.ts` | `bannerPropsFromProblem` | danaco-official | tak |
+| `src/messages.ts` | słownik tekstów banerów, nazw usług i planów | danaco-official | tak |
+| `src/usage.ts` | formatowanie zużycia limitu | danaco-official | tak |
+| `src/index.ts` | publiczny interfejs pakietu | danaco-official | tak |
+| `tests/` | testy migawek, strażników i zależności | danaco-official | tak |
 | `dist/` | wynik budowy | `pnpm build` | nie |
 
 ## Sprzątanie

@@ -9,12 +9,12 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `package.json` | zależności i skrypty aplikacji | krok „Potok kontroli jakości witryny” | tak |
-| `astro.config.mjs` | konfiguracja budowy; wariant wybiera zmienna SITE_STAGE | krok „Potok kontroli jakości witryny” | tak |
-| `src/` | kod stron, układu, danych i stylów | krok „Potok kontroli jakości witryny” | tak |
-| `public/` | pliki kopiowane bez zmian: marka, kroje, sprite ikon, motyw | krok „Potok kontroli jakości witryny” | tak |
-| `inputs/` | wejścia budowy spoza gita (cennik, rejestr aplikacji, trasy zarezerwowane) | krok „Potok kontroli jakości witryny” | tak |
-| `dist/` | wynik budowy: site-production, site-staging, site-urls.json, checks | krok „Potok kontroli jakości witryny” | nie |
+| `package.json` | zależności i skrypty aplikacji | danaco-official | tak |
+| `astro.config.mjs` | konfiguracja budowy; wariant wybiera zmienna SITE_STAGE | danaco-official | tak |
+| `src/` | kod stron, układu, danych i stylów | danaco-official | tak |
+| `public/` | pliki kopiowane bez zmian: marka, kroje, sprite ikon, motyw | danaco-official | tak |
+| `inputs/` | wejścia budowy spoza gita (cennik, rejestr aplikacji, trasy zarezerwowane) | danaco-official | tak |
+| `dist/` | wynik budowy: site-production, site-staging, site-urls.json, checks | danaco-official | nie |
 
 ## Sprzątanie
 Wejścia i wynik budowy są poza gitem (`.gitignore`); `dist/` usuwa się poleceniem rm.

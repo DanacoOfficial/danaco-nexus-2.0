@@ -1,6 +1,6 @@
 # Runbook: sekrety nexus-billing
 
-Sekrety składnika zapisuje wyłącznie platforma (`repozytorium/platforma/apps/server/secrets.py`) poleceniem `python -m server.secrets` (jako root, bez `sudo` w środku). Manifest `deploy/secrets.json` wskazuje nazwy plików, wzorce wartości i jednostki, które je ładują; jednostki dostają je przez `LoadCredential=` i czytają z `$CREDENTIALS_DIRECTORY`. Sekretów nie ma w `*.env`, w repozytorium ani w dzienniku. Wartość wpisuje się w terminalu bez echa albo przekazuje przez standardowe wejście; nie podaje się jej jako argumentu.
+Sekrety składnika zapisuje wyłącznie platforma (`platforma/apps/server/secrets.py`) poleceniem `python -m server.secrets` (jako root, bez `sudo` w środku). Manifest `deploy/secrets.json` wskazuje nazwy plików, wzorce wartości i jednostki, które je ładują; jednostki dostają je przez `LoadCredential=` i czytają z `$CREDENTIALS_DIRECTORY`. Sekretów nie ma w `*.env`, w repozytorium ani w dzienniku. Wartość wpisuje się w terminalu bez echa albo przekazuje przez standardowe wejście; nie podaje się jej jako argumentu.
 
 Środowisko: `--srodowisko produkcja|test|przedsionek` (domyślnie `produkcja`). Po zapisie polecenie restartuje `danaco-nexus-billing[-test|-staging].target` i czeka na `GET /health/ready`; `--bez-restartu` pomija restart.
 

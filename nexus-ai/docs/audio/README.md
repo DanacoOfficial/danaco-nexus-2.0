@@ -9,8 +9,8 @@ Operatorzy, autorzy modułu audio.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `runbook.md` | silniki mowy, `audio-doctor`, pomiar pamięci, postępowanie przy awariach | krok „Silniki w procesie” planu audio | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `runbook.md` | silniki mowy, `audio-doctor`, pomiar pamięci, postępowanie przy awariach | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

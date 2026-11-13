@@ -9,10 +9,10 @@ Polecenie `nexus-builder-migrate` (rola bazy `nexus_builder_migrator`, tylko jed
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Repozytorium nexus-builder” planu builder | tak |
-| `versions/` | rewizje Alembic modułu (od kroku „Schemat builder” planu builder); ścieżka w zmiennej `BUILDER_MIGRATIONS_PATH` | kroki planu | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `versions/` | rewizje Alembic modułu (od kroku „Schemat builder” planu builder); ścieżka w zmiennej `BUILDER_MIGRATIONS_PATH` | danaco-official | tak |
 
 Środowisko Alembic (`env.py`, szablon rewizji) leży w pakiecie `packages/builder/api` (`nexus_builder_api/migration_env`), tablica wersji w schemacie `builder`.
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

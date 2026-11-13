@@ -9,21 +9,21 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `app.manifest.json` | wpis rejestru aplikacji Nexus Home | krok „Szkielet repozytorium nexus-home” | tak |
-| `extensions/` | deklaracja punktów rozszerzeń Premium | krok „Szkielet repozytorium nexus-home” | tak |
-| `pyproject.toml`, `uv.lock` | obszar roboczy uv, ustawienia mypy i pytest | krok „Szkielet repozytorium nexus-home” | tak |
-| `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json` | obszar roboczy pnpm i zadania Turborepo | krok „Szkielet repozytorium nexus-home” | tak |
-| `nexus-release.toml`, `.quality-check.toml`, `lefthook.yml`, `ruff.toml`, `eslint.config.mjs`, `eslint.rules.mjs`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` | pliki narzędzi, kontroli jakości, TypeScriptu i testów (część zarządzana szkieletem repozytorium) | krok „Szkielet repozytorium nexus-home” | tak |
-| `.python-version`, `.nvmrc`, `.npmrc`, `.gitignore` | wersje narzędzi, rejestr pakietów i pliki pomijane przez git | krok „Szkielet repozytorium nexus-home” | tak |
-| `apps/` | programy wdrażane: web (interfejs), api (serwer), worker (prace w tle) | kroki planu Nexus Home | tak |
-| `packages/` | biblioteki repozytorium | kroki planu Nexus Home | tak |
-| `openapi/` | opis API generowany z kodu | kroki planu Nexus Home | tak |
-| `contracts/` | zdarzenia i oczekiwania wobec innych aplikacji | kroki planu Nexus Home | tak |
-| `migrations/` | migracje bazy | kroki planu Nexus Home | tak |
-| `tests/` | testy przekrojowe: contract, e2e, integration, vectors, visual | kroki planu Nexus Home | tak |
-| `tools/` | skrypty budowy i pakowania | kroki planu Nexus Home | tak |
-| `deploy/` | szablony jednostek i wpis rejestru składników | kroki planu Nexus Home | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `app.manifest.json` | wpis rejestru aplikacji Nexus Home | danaco-official | tak |
+| `extensions/` | deklaracja punktów rozszerzeń Premium | danaco-official | tak |
+| `pyproject.toml`, `uv.lock` | obszar roboczy uv, ustawienia mypy i pytest | danaco-official | tak |
+| `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json` | obszar roboczy pnpm i zadania Turborepo | danaco-official | tak |
+| `nexus-release.toml`, `.quality-check.toml`, `lefthook.yml`, `ruff.toml`, `eslint.config.mjs`, `eslint.rules.mjs`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` | pliki narzędzi, kontroli jakości, TypeScriptu i testów (część zarządzana szkieletem repozytorium) | danaco-official | tak |
+| `.python-version`, `.nvmrc`, `.npmrc`, `.gitignore` | wersje narzędzi, rejestr pakietów i pliki pomijane przez git | danaco-official | tak |
+| `apps/` | programy wdrażane: web (interfejs), api (serwer), worker (prace w tle) | danaco-official | tak |
+| `packages/` | biblioteki repozytorium | danaco-official | tak |
+| `openapi/` | opis API generowany z kodu | danaco-official | tak |
+| `contracts/` | zdarzenia i oczekiwania wobec innych aplikacji | danaco-official | tak |
+| `migrations/` | migracje bazy | danaco-official | tak |
+| `tests/` | testy przekrojowe: contract, e2e, integration, vectors, visual | danaco-official | tak |
+| `tools/` | skrypty budowy i pakowania | danaco-official | tak |
+| `deploy/` | szablony jednostek i wpis rejestru składników | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git.

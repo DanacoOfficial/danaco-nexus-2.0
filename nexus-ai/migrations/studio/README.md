@@ -9,9 +9,9 @@ Moduł studio, potok wydań `nexus-releases`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Repozytorium nexus-ai/kod (moduł packages/studio)” planu studio | tak |
-| `alembic.ini` | konfiguracja Alembic; środowisko (schemat i tabela wersji) i szablon rewizji w `nexus_studio_api.migration_env`, rewizje w `versions/` | krok „Schemat studio” planu studio, naprawa kontroli jakości | tak |
-| `versions/` | migracje; `0001` tworzy `projects`, `assets`, `renders` | krok „Schemat studio” planu studio | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `alembic.ini` | konfiguracja Alembic; środowisko (schemat i tabela wersji) i szablon rewizji w `nexus_studio_api.migration_env`, rewizje w `versions/` | danaco-official | tak |
+| `versions/` | migracje; `0001` tworzy `projects`, `assets`, `renders` | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

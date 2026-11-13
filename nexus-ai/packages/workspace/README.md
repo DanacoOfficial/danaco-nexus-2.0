@@ -9,11 +9,11 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `domain/` | pakiet Pythona `nexus_workspace_domain`: ustawienia (`WORKSPACE_*`), kontrole gotowości | krok „Repozytorium nexus-ai/kod (moduł packages/workspace)” planu workspace | tak |
-| `api/` | pakiet Pythona `nexus_workspace_api`: fabryka aplikacji FastAPI, `/health/live`, `/health/ready`, metryki | krok „Repozytorium nexus-ai/kod (moduł packages/workspace)” planu workspace | tak |
-| `ui/` | pakiet interfejsu (Vite, TypeScript): ścieżki API modułu | krok „Repozytorium nexus-ai/kod (moduł packages/workspace)” planu workspace | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `domain/` | pakiet Pythona `nexus_workspace_domain`: ustawienia (`WORKSPACE_*`), kontrole gotowości | danaco-official | tak |
+| `api/` | pakiet Pythona `nexus_workspace_api`: fabryka aplikacji FastAPI, `/health/live`, `/health/ready`, metryki | danaco-official | tak |
+| `ui/` | pakiet interfejsu (Vite, TypeScript): ścieżki API modułu | danaco-official | tak |
 
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

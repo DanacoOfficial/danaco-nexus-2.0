@@ -9,10 +9,10 @@ Jednostki systemd modułu builder (`deploy/systemd/`), testy, kontrola jakości.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `pyproject.toml` | pakiet procesu i polecenie startowe | krok „Repozytorium nexus-builder” planu builder | tak |
-| `src/builder_api_process/` | uruchomienie procesu | krok „Repozytorium nexus-builder” planu builder | tak |
-| `tests/` | testy uruchomienia procesu | krok „Repozytorium nexus-builder” planu builder | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `pyproject.toml` | pakiet procesu i polecenie startowe | danaco-official | tak |
+| `src/builder_api_process/` | uruchomienie procesu | danaco-official | tak |
+| `tests/` | testy uruchomienia procesu | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

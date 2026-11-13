@@ -9,13 +9,13 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `video/` | migracje schematu `media` modułu video | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
-| `audio/` | migracje schematu `media` modułu audio | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
-| `studio/` | migracje schematu `studio` | krok „Repozytorium nexus-ai/kod (moduł packages/studio)” planu studio | tak |
-| `builder/` | migracje schematu `builder` | krok „Repozytorium nexus-builder” planu builder | tak |
-| `workspace/` | migracje schematu `workspace` | krok „Baza nexus_workspace” planu workspace | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `video/` | migracje schematu `media` modułu video | danaco-official | tak |
+| `audio/` | migracje schematu `media` modułu audio | danaco-official | tak |
+| `studio/` | migracje schematu `studio` | danaco-official | tak |
+| `builder/` | migracje schematu `builder` | danaco-official | tak |
+| `workspace/` | migracje schematu `workspace` | danaco-official | tak |
 
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

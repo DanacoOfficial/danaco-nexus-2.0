@@ -10,7 +10,7 @@ Kroki planu z testami przekrojowymi (np. krok „Przedsionek ekosystemu `test.da
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git. Kroki planu dodające pierwsze testy zakładają potrzebne podkatalogi i dopisują je do wykazu.

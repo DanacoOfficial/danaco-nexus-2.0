@@ -9,8 +9,8 @@ Test `umowy/tests/test_shell_context.py`, testy powłoki `nexus-design`, trasy `
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `fixtures/` | konteksty poprawne (`valid/`) i odrzucane (`invalid/`); opis w `fixtures/README.md` | krok schematu kontekstu powłoki w planie systemu projektowego | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `fixtures/` | konteksty poprawne (`valid/`) i odrzucane (`invalid/`); opis w `fixtures/README.md` | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git.

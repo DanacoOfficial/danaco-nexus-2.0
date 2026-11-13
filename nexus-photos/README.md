@@ -1,5 +1,9 @@
 # nexus-photos
 
-Nexus Photos: zdjęcia. Repozytorium wewnętrzne aplikacji Nexus 2.0 (rozstrzygnięcia 28 i 29 w `repozytorium/dokumentacja/architektura-nexus.md`).
+Nexus Photos: zdjęcia.
 
-Kod powstaje w krokach planu `repozytorium/dokumentacja/plan-wykonawczy-photos.md`; pierwszy krok zakłada szkielet z szablonu (`nexus-releases repository create`). Zmiany przez gałąź kroku, zieloną kontrolę jakości i `repozytorium/wydania/budowa/scal-krok.sh`.
+Katalog zawiera wyłącznie ten opis; kod aplikacji nie został jeszcze założony.
+
+## Dokumentacja
+- Architektura: `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/architektura-photos.md`
+- Plan wykonawczy: `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/plan-wykonawczy-photos.md`

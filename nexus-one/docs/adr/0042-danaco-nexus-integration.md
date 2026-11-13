@@ -29,7 +29,7 @@ i dwie chmury dla tej samej osoby.
   adresy pod `api.danaco-nexus.pl/nexus-one/…`. Compose, Helm, Terraform i nginx z `nexus-infra` schodzą
   do roli referencyjnej.
 
-Kontrakt z Nexusem 2.0: `repozytorium/dokumentacja/architektura-one.md` (dokument linii 1 `integracja-nexus.md` zastąpiony).
+Kontrakt z Nexusem 2.0: `dokumentacja/architektura-one.md` (dokument linii 1 `integracja-nexus.md` zastąpiony).
 
 ## Konsekwencje
 

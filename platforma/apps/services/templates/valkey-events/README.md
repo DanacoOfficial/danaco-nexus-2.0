@@ -9,9 +9,9 @@ Szablony instancji szyny zdarzeń Nexusa 2.0 (Valkey Streams): konfiguracja z AO
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Instancje szyny” | tak |
-| `valkey-events.conf.template` | konfiguracja instancji: `port 0`, gniazdo 0770, `aclfile`, `appendonly yes`, `appendfsync everysec`, `maxmemory-policy noeviction` | krok „Instancje szyny” | tak |
-| `valkey-events.service.template` | jednostka: konto i grupa gniazd klastra, limity z rejestru, utwardzenie (`RestrictAddressFamilies=AF_UNIX`) | krok „Instancje szyny” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `valkey-events.conf.template` | konfiguracja instancji: `port 0`, gniazdo 0770, `aclfile`, `appendonly yes`, `appendfsync everysec`, `maxmemory-policy noeviction` | danaco-official | tak |
+| `valkey-events.service.template` | jednostka: konto i grupa gniazd klastra, limity z rejestru, utwardzenie (`RestrictAddressFamilies=AF_UNIX`) | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

@@ -9,12 +9,12 @@ BFF Nexus Home, BFF Nexus Wallet, testy kontraktowe tych składników (podście�
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `spec/billing-client.openapi.json` | opis 17 tras klienta (OpenAPI 3.1); źródło typów | krok „Klienci dla ekranów” | tak |
-| `scripts/` | generowanie `src/generated/schema.ts` poleceniem `pnpm generate` | krok „Klienci dla ekranów” | tak |
+| `spec/billing-client.openapi.json` | opis 17 tras klienta (OpenAPI 3.1); źródło typów | danaco-official | tak |
+| `scripts/` | generowanie `src/generated/schema.ts` poleceniem `pnpm generate` | danaco-official | tak |
 | `src/generated/schema.ts` | typy wygenerowane ze specyfikacji; nie edytować ręcznie | `pnpm generate` | tak |
-| `src/client.ts`, `src/transport.ts`, `src/errors.ts`, `src/types.ts` | klient, transport, błędy, typy | krok „Klienci dla ekranów” | tak |
-| `src/testing/` | atrapa `nexus-billing` do testów BFF: token testowy, dane przykładowe, zapis wywołań, powtórzenia idempotentne | krok „Klienci dla ekranów” | tak |
-| `tests/` | vitest: każda trasa klienta, błędy, idempotencja, zgodność typów ze specyfikacją, kontrakt BFF Home | krok „Klienci dla ekranów” | tak |
+| `src/client.ts`, `src/transport.ts`, `src/errors.ts`, `src/types.ts` | klient, transport, błędy, typy | danaco-official | tak |
+| `src/testing/` | atrapa `nexus-billing` do testów BFF: token testowy, dane przykładowe, zapis wywołań, powtórzenia idempotentne | danaco-official | tak |
+| `tests/` | vitest: każda trasa klienta, błędy, idempotencja, zgodność typów ze specyfikacją, kontrakt BFF Home | danaco-official | tak |
 
 ## Sprzątanie
 `dist/` i `coverage/` są tworzone przez budowę i ignorowane przez git.

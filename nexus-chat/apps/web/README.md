@@ -9,10 +9,10 @@ Autorzy składnika, użytkownicy końcowi (po zbudowaniu).
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `package.json`, `tsconfig.json`, `vite.config.ts` | konfiguracja pakietu, kompilatora i budowy | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
-| `index.html` | dokument startowy | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
-| `src/` | kod aplikacji: `main.tsx`, `root.tsx`, `app.tsx`, `gateway-url.ts`, `connection-status.ts` | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
-| `test/` | testy vitest | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
+| `package.json`, `tsconfig.json`, `vite.config.ts` | konfiguracja pakietu, kompilatora i budowy | danaco-official | tak |
+| `index.html` | dokument startowy | danaco-official | tak |
+| `src/` | kod aplikacji: `main.tsx`, `root.tsx`, `app.tsx`, `gateway-url.ts`, `connection-status.ts` | danaco-official | tak |
+| `test/` | testy vitest | danaco-official | tak |
 
 ## Sprzątanie
 Katalog `dist/` powstaje przy budowie i jest pomijany przez git.

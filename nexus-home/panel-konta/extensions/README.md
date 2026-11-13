@@ -9,8 +9,8 @@ Agenci budowy Nexus 2.0, budowa główna, test deklaracji.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Szkielet repozytorium nexus-home” | tak |
-| `premium.json` | punkt `home.dashboard.agent` na panelu startowym | krok „Szkielet repozytorium nexus-home” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `premium.json` | punkt `home.dashboard.agent` na panelu startowym | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

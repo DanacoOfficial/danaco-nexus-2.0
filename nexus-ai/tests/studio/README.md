@@ -9,8 +9,8 @@ Moduł studio, potok wydań `nexus-releases`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Schemat studio” planu studio | tak |
-| `db/` | testy schematu bazy (tymczasowy klaster PostgreSQL) | krok „Schemat studio” planu studio | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `db/` | testy schematu bazy (tymczasowy klaster PostgreSQL) | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

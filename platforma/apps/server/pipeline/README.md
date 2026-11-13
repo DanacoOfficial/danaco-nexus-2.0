@@ -9,18 +9,18 @@ Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, kont kontroli ja
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Konta potoku, runnerów i rejestru pakietów, sudoers, sieć” | tak |
-| `__init__.py` | oznaczenie pakietu | krok „Konta potoku, runnerów i rejestru pakietów, sudoers, sieć” | tak |
-| `pipeline-accounts.json` | sześć kont (UID 1400–1405), grupy `danaco-nexus-intake`, `nexus-releases-read`, członkostwa, katalogi domowe pod `/danaco-nexus/danaco-projects/danaco-nexus-2.0/`, znacznik runnera | krok „Konta potoku, runnerów i rejestru pakietów, sudoers, sieć” | tak |
-| `pipeline_accounts.py` | wczytanie opisu, kontrola kolizji z rejestrem składników i obecnym systemem, plan kont | krok „Konta potoku, runnerów i rejestru pakietów, sudoers, sieć” | tak |
-| `sudoers.py` | render, sprawdzenie `visudo -cf` i zapis `/etc/sudoers.d/danaco-nexus-pipeline` (0440) | krok „Konta potoku, runnerów i rejestru pakietów, sudoers, sieć” | tak |
-| `network.py` | render `/etc/nftables.d/danaco-nexus-runners.nft` (tabela `inet danaco_nexus_runners`) i jednostki `danaco-nexus-2-runners-nft.service` | krok „Konta potoku, runnerów i rejestru pakietów, sudoers, sieć” | tak |
-| `command.py` | podpolecenia `potok` i `registry` instalatora | kroki „Konta potoku, runnerów i rejestru pakietów, sudoers, sieć” oraz „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
-| `registry_layout.py` | katalogi `environments/pipeline/wydania/{incoming,apps,ecosystem,log,keys}`, `environments/pipeline/rejestry/{npm,python}` i `environments/pipeline/locks` z właścicielami, trybami i bez ACL; dziennik `events.jsonl` z `chattr +a`; zapis opisów katalogów | krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
-| `registry_units.py` | `danaco-nexus-2-releases-intake.{path,service,timer}` i `danaco-nexus-2-releases-intake-cleanup.{service,timer}` | krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
-| `seal.py` | nakładka `danaco-nexus-releases-seal` (root przez sudo): `--prepare <składnik>`, `<składnik> <wersja>`, `--ecosystem <wersja>`; dowiązania twarde do poprzedniej wersji, właściciel `root`, odebrany zapis, `rename(2)`; plik samodzielny kopiowany do `/usr/local/sbin` | krok „Artefakt i rejestr” | tak |
-| `tool_install.py` | środowisko `environments/pipeline/tool/venv` z koła `../wydania`, wywołanie `/usr/local/bin/nexus-releases`, kopia nakładki i klucz publiczny w `environments/pipeline/wydania/keys/` | krok „Artefakt i rejestr” | tak |
-| `registry-docs/` | treści `README.md` katalogów `incoming`, `log` i `keys` | krok „Katalog rejestru, skrzynka przyjęć, jednostka ścieżki” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `__init__.py` | oznaczenie pakietu | danaco-official | tak |
+| `pipeline-accounts.json` | sześć kont (UID 1400–1405), grupy `danaco-nexus-intake`, `nexus-releases-read`, członkostwa, katalogi domowe pod `/danaco-nexus/danaco-projects/danaco-nexus-2.0/`, znacznik runnera | danaco-official | tak |
+| `pipeline_accounts.py` | wczytanie opisu, kontrola kolizji z rejestrem składników i obecnym systemem, plan kont | danaco-official | tak |
+| `sudoers.py` | render, sprawdzenie `visudo -cf` i zapis `/etc/sudoers.d/danaco-nexus-pipeline` (0440) | danaco-official | tak |
+| `network.py` | render `/etc/nftables.d/danaco-nexus-runners.nft` (tabela `inet danaco_nexus_runners`) i jednostki `danaco-nexus-2-runners-nft.service` | danaco-official | tak |
+| `command.py` | podpolecenia `potok` i `registry` instalatora | danaco-official | tak |
+| `registry_layout.py` | katalogi `environments/pipeline/wydania/{incoming,apps,ecosystem,log,keys}`, `environments/pipeline/rejestry/{npm,python}` i `environments/pipeline/locks` z właścicielami, trybami i bez ACL; dziennik `events.jsonl` z `chattr +a`; zapis opisów katalogów | danaco-official | tak |
+| `registry_units.py` | `danaco-nexus-2-releases-intake.{path,service,timer}` i `danaco-nexus-2-releases-intake-cleanup.{service,timer}` | danaco-official | tak |
+| `seal.py` | nakładka `danaco-nexus-releases-seal` (root przez sudo): `--prepare <składnik>`, `<składnik> <wersja>`, `--ecosystem <wersja>`; dowiązania twarde do poprzedniej wersji, właściciel `root`, odebrany zapis, `rename(2)`; plik samodzielny kopiowany do `/usr/local/sbin` | danaco-official | tak |
+| `tool_install.py` | środowisko `environments/pipeline/tool/venv` z koła `../wydania`, wywołanie `/usr/local/bin/nexus-releases`, kopia nakładki i klucz publiczny w `environments/pipeline/wydania/keys/` | danaco-official | tak |
+| `registry-docs/` | treści `README.md` katalogów `incoming`, `log` i `keys` | danaco-official | tak |
 
 ## Polecenia
 - `python -m server.install potok` wypisuje polecenia kont i nic nie zmienia.
@@ -37,4 +37,4 @@ Konta, grupy, uprawnienia `sudo` i reguły sieci potoku wydań, kont kontroli ja
 Tabela jest własna i wczytywana bez `flush ruleset`, więc reguły ufw i innych tabel zostają. Usługa `nftables.service` pozostaje wyłączona.
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

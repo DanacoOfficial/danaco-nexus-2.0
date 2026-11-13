@@ -9,11 +9,11 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `domain/` | stałe i typy domeny (`nexus-audio-domain`) | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
-| `api/` | aplikacja HTTP (`nexus-audio-api`) | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
-| `ui/` | interfejs (`@nexus/audio-ui`) | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `domain/` | stałe i typy domeny (`nexus-audio-domain`) | danaco-official | tak |
+| `api/` | aplikacja HTTP (`nexus-audio-api`) | danaco-official | tak |
+| `ui/` | interfejs (`@nexus/audio-ui`) | danaco-official | tak |
 
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

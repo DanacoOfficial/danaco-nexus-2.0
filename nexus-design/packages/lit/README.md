@@ -26,13 +26,13 @@ import "@nexus/design-lit"; // rejestruje elementy nx-*
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `src/base/` | klasa `NxElement`, style współdzielone, dyrektywa `inlineStyle`, ruch, pomocniki szablonów, okno modalne | krok „@nexus/design-lit” | tak |
-| `src/elements/` | elementy `nx-*`, po jednym pliku na rodzinę | krok „@nexus/design-lit” | tak |
-| `src/components.ts` | wykaz parytetu z `@nexus/design-react` | krok „@nexus/design-lit” | tak |
-| `src/index.ts` | publiczny interfejs pakietu i rejestracja elementów | krok „@nexus/design-lit” | tak |
-| `scripts/webui-bundle.ts` | budowa pliku `webui` z Lit jako importem zewnętrznym | krok „@nexus/design-lit” | tak |
-| `scripts/build-webui.ts` | zapisuje `dist/webui/nexus-lit.webui.js` i sprawdza brak kodu Lit | krok „@nexus/design-lit” | tak |
-| `tests/` | testy jednostkowe (Vitest, happy-dom), parytetu i pliku `webui` | krok „@nexus/design-lit” | tak |
+| `src/base/` | klasa `NxElement`, style współdzielone, dyrektywa `inlineStyle`, ruch, pomocniki szablonów, okno modalne | danaco-official | tak |
+| `src/elements/` | elementy `nx-*`, po jednym pliku na rodzinę | danaco-official | tak |
+| `src/components.ts` | wykaz parytetu z `@nexus/design-react` | danaco-official | tak |
+| `src/index.ts` | publiczny interfejs pakietu i rejestracja elementów | danaco-official | tak |
+| `scripts/webui-bundle.ts` | budowa pliku `webui` z Lit jako importem zewnętrznym | danaco-official | tak |
+| `scripts/build-webui.ts` | zapisuje `dist/webui/nexus-lit.webui.js` i sprawdza brak kodu Lit | danaco-official | tak |
+| `tests/` | testy jednostkowe (Vitest, happy-dom), parytetu i pliku `webui` | danaco-official | tak |
 
 ## Sprzątanie
 `dist/` powstaje z budowy i nie wchodzi do repozytorium.

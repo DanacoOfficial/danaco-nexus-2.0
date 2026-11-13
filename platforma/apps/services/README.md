@@ -9,29 +9,29 @@ Instalator serwera, potok wydań (polecenie `nexus-platform services …`), `doc
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Szkielet nexus-platform” | tak |
-| `porty-zajete.json` | porty Nexusa 1.0 i usług serwera (stan z 2026-10-07), których rejestr nie może użyć; tylko do odczytu | audyt Nexusa 2.0 z 2026-10-07 | tak |
-| `components.json` | rejestr 26 składników: identyfikatory, konta i UID na środowisko, bazy i role PostgreSQL, użytkownicy Valkey, porty, jednostki z limitami i `OnFailure`, plik i hosty Caddy, nazwy sekretów, trwałe katalogi danych | krok „Szkielet nexus-platform” | tak |
-| `registry.py` | wczytanie rejestru, nazwy jednostek według konwencji środowisk, przeliczanie limitów pamięci, nazwy zajęte przez Nexusa 1.0 (`JEDNOSTKI_ZAJETE`), wykaz portów zajętych | krok „Szkielet nexus-platform” | tak |
-| `render.py` | polecenie `python -m services.render` (jednostki i pliki usług) | krok „Szkielet nexus-platform” | tak |
-| `units.py` | renderer jednostek systemd z szablonów `@NAZWA@` | krok „Szkielet nexus-platform” | tak |
-| `configs.py` | renderer plików usług z szablonów `{{NAZWA}}` | krok „Szkielet nexus-platform” | tak |
-| `values.py` | wczytywanie pliku wartości serwera | krok „Szkielet nexus-platform” | tak |
-| `files.py` | zapis atomowy i porównanie plików wynikowych | krok „Szkielet nexus-platform” | tak |
-| `errors.py` | wyjątek `BladSzablonu` | krok „Szkielet nexus-platform” | tak |
-| `environments.py` | środowiska `production`, `test`, `staging` (klucze rejestru, przyrostki jednostek), ścieżki elementów aplikacji, rejestru wydań i blokad (`NEXUS_ENVIRONMENTS_DIR`, `NEXUS_RELEASES_DIR`, `NEXUS_LOCKS_DIR`), nazwy celu i jednostki migracji | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
-| `release_check.py` | kontrola wydania przed przestawieniem: właściciel i brak zapisu, `cosign verify-blob` manifestu, sumy `MANIFEST.sha256` | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
-| `source_check.py` | źródło wersji: wpis w podpisanym zamku ekosystemu (test, production) albo kanał `staging` i zdarzenie `platform.release.accepted` | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
-| `environment_link.py` | dowiązanie `environments/<staging|production>/<element>/app` jednym `rename(2)`, punkty cofnięcia produkcji `releases/<element>/rollback/1…20` i `bazowy` | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
-| `component_units.py` | render i instalacja jednostek składnika (cel, migracje) z `templates/components/`, `systemctl`, ustawienia tymczasowe jednostki | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
-| `install.py` | `services switch`: kontrole, render, dowiązanie, instalacja jednostek, `daemon-reload`, restart celu, `nexus-doctor`; tryb `--ecosystem` i `--caddy` | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
-| `migrate.py` | `services migrate`: start jednostki migracji z wersją i fazą (`expand`, `data`, `contract`) | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
-| `migration_runner.py` | `services run-migration`: polecenie `[migrations] command` z `nexus-release.toml` wydania | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
-| `cli.py` | `python -m services.cli switch\|migrate\|run-migration` (kody wyjścia 0, 1, 2) | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” | tak |
-| `__init__.py` | oznaczenie pakietu | krok „Szkielet nexus-platform” | tak |
-| `valkey_acl.py` | użytkownicy `users.acl` Valkey ekosystemu z rejestru: prefiksy kluczy i kanałów, skróty haseł | krok „Valkey z ACL na środowisko” | tak |
-| `event_bus_acl.py` | `users.acl` szyny zdarzeń z `contracts/events/registry.json`: selektory ACL na publikację, odczyt, martwe wpisy i deduplikację | krok „Instancje szyny” | tak |
-| `templates/` | szablony jednostek systemd i plików usług (opis w `templates/README.md`) | krok „Szkielet nexus-platform” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `porty-zajete.json` | porty Nexusa 1.0 i usług serwera (stan z 2026-10-07), których rejestr nie może użyć; tylko do odczytu | danaco-official | tak |
+| `components.json` | rejestr 26 składników: identyfikatory, konta i UID na środowisko, bazy i role PostgreSQL, użytkownicy Valkey, porty, jednostki z limitami i `OnFailure`, plik i hosty Caddy, nazwy sekretów, trwałe katalogi danych | danaco-official | tak |
+| `registry.py` | wczytanie rejestru, nazwy jednostek według konwencji środowisk, przeliczanie limitów pamięci, nazwy zajęte przez Nexusa 1.0 (`JEDNOSTKI_ZAJETE`), wykaz portów zajętych | danaco-official | tak |
+| `render.py` | polecenie `python -m services.render` (jednostki i pliki usług) | danaco-official | tak |
+| `units.py` | renderer jednostek systemd z szablonów `@NAZWA@` | danaco-official | tak |
+| `configs.py` | renderer plików usług z szablonów `{{NAZWA}}` | danaco-official | tak |
+| `values.py` | wczytywanie pliku wartości serwera | danaco-official | tak |
+| `files.py` | zapis atomowy i porównanie plików wynikowych | danaco-official | tak |
+| `errors.py` | wyjątek `BladSzablonu` | danaco-official | tak |
+| `environments.py` | środowiska `production`, `test`, `staging` (klucze rejestru, przyrostki jednostek), ścieżki elementów aplikacji, rejestru wydań i blokad (`NEXUS_ENVIRONMENTS_DIR`, `NEXUS_RELEASES_DIR`, `NEXUS_LOCKS_DIR`), nazwy celu i jednostki migracji | danaco-official | tak |
+| `release_check.py` | kontrola wydania przed przestawieniem: właściciel i brak zapisu, `cosign verify-blob` manifestu, sumy `MANIFEST.sha256` | danaco-official | tak |
+| `source_check.py` | źródło wersji: wpis w podpisanym zamku ekosystemu (test, production) albo kanał `staging` i zdarzenie `platform.release.accepted` | danaco-official | tak |
+| `environment_link.py` | dowiązanie `environments/<staging|production>/<element>/app` jednym `rename(2)`, punkty cofnięcia produkcji `releases/<element>/rollback/1…20` i `bazowy` | danaco-official | tak |
+| `component_units.py` | render i instalacja jednostek składnika (cel, migracje) z `templates/components/`, `systemctl`, ustawienia tymczasowe jednostki | danaco-official | tak |
+| `install.py` | `services switch`: kontrole, render, dowiązanie, instalacja jednostek, `daemon-reload`, restart celu, `nexus-doctor`; tryb `--ecosystem` i `--caddy` | danaco-official | tak |
+| `migrate.py` | `services migrate`: start jednostki migracji z wersją i fazą (`expand`, `data`, `contract`) | danaco-official | tak |
+| `migration_runner.py` | `services run-migration`: polecenie `[migrations] command` z `nexus-release.toml` wydania | danaco-official | tak |
+| `cli.py` | `python -m services.cli switch\|migrate\|run-migration` (kody wyjścia 0, 1, 2) | danaco-official | tak |
+| `__init__.py` | oznaczenie pakietu | danaco-official | tak |
+| `valkey_acl.py` | użytkownicy `users.acl` Valkey ekosystemu z rejestru: prefiksy kluczy i kanałów, skróty haseł | danaco-official | tak |
+| `event_bus_acl.py` | `users.acl` szyny zdarzeń z `contracts/events/registry.json`: selektory ACL na publikację, odczyt, martwe wpisy i deduplikację | danaco-official | tak |
+| `templates/` | szablony jednostek systemd i plików usług (opis w `templates/README.md`) | danaco-official | tak |
 
 ## Przestawienie środowiska
 `nexus-platform services switch APLIKACJA --environment production|staging --version WERSJA [--lock PLIK] [--caddy]` jest jedynym poleceniem przestawiającym dowiązanie `environments/<production|staging>/<element>/app` (rozstrzygnięcie „Wydanie całej aplikacji”). Jednostką jest aplikacja: identyfikator części (np. `identity`) daje kod 2 ze wskazaniem aplikacji. Konto `danaco-nexus-pipeline` wywołuje polecenie przez `sudo -n` (reguła w `danaco-nexus-pipeline`).
@@ -52,4 +52,4 @@ Jednostka ma `nazwa` (produkcja; przyrostek środowiska dodaje `rejestr.nazwa_je
 Wartości limitów jednostek bez wartości podanej przez właściciela składnika (`architektura-platforma.md` 5.4) są początkowe i podlegają korekcie po pomiarze `MemoryPeak` w przedsionku.
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

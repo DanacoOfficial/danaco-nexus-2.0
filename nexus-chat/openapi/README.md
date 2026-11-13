@@ -9,8 +9,8 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `openapi.json` | opis API generowany z kodu; zaczyna się od pustych tras | szkielet repozytorium | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `openapi.json` | opis API generowany z kodu; zaczyna się od pustych tras | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

@@ -9,9 +9,9 @@ Nexus Home (wydawanie listy), aplikacje Nexus Desktop i Nexus Mobile, test `umow
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `native-modules.schema.json` | schemat ładunku listy modułów | krok pakietów kontraktowych klientów natywnych | tak |
-| `native-modules.example.json` | przykładowy ładunek (aplikacja Free i usługa Premium) | krok pakietów kontraktowych klientów natywnych | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `native-modules.schema.json` | schemat ładunku listy modułów | danaco-official | tak |
+| `native-modules.example.json` | przykładowy ładunek (aplikacja Free i usługa Premium) | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git.

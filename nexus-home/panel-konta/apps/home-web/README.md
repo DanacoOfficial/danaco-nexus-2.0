@@ -9,10 +9,10 @@ Agenci budowy Nexus 2.0.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Szkielet repozytorium nexus-home” | tak |
-| `src/` | kod interfejsu | krok „Szkielet repozytorium nexus-home” | tak |
-| `tests/` | testy komponentów (Vitest) | krok „Szkielet repozytorium nexus-home” | tak |
-| `index.html, vite.config.ts, tsconfig.json, package.json` | konfiguracja budowy | krok „Szkielet repozytorium nexus-home” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `src/` | kod interfejsu | danaco-official | tak |
+| `tests/` | testy komponentów (Vitest) | danaco-official | tak |
+| `index.html, vite.config.ts, tsconfig.json, package.json` | konfiguracja budowy | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

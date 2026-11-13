@@ -11,13 +11,13 @@ Właściciel (decyzje, kolejność prac), konto `danaco-official` przy realizacj
 |---|---|---|---|
 | `README.md` | ten opis katalogu | danaco-official | tak |
 | `ZLECENIE.md` | zlecenie właściciela z 2026-10-03 (wizja, struktura, wymagania) | danaco-official | tak |
-| `architektura-nexus.md` | architektura całego ekosystemu: składniki, rozstrzygnięcia wiążące (rozdział „Rozstrzygnięcia wiążące (2026-10-04)”), kontrakty wspólne (załącznik „Kontrakty wspólne — treść pełna”), porty (załącznik „Porty, konta i bazy 26 składników”), nazwy wycofane (rozdział „Kontrola zgodności dokumentacji i kodu”) | orkiestracja wf_617bf945-6aa, sprawdzenie i ukończenie: sesja `admin` a7cb2acc | tak |
+| `architektura-nexus.md` | architektura całego ekosystemu: składniki, rozstrzygnięcia wiążące (rozdział „Rozstrzygnięcia wiążące (2026-10-04)”), kontrakty wspólne (załącznik „Kontrakty wspólne — treść pełna”), porty (załącznik „Porty, konta i bazy 26 składników”), nazwy wycofane (rozdział „Kontrola zgodności dokumentacji i kodu”) | danaco-official | tak |
 | `struktura-ekosystemu.md` | struktura z perspektywy użytkownika i oferty Free/Premium | danaco-official | tak |
 | `plan-wykonawczy-nexus.md` | plan wykonania całości: etapy, harmonogram, kamienie, decyzje właściciela (rozdział „Decyzje właściciela”), załącznik „Oznaczenia kroków” z numeracją kroków | danaco-official | tak |
 | `architektura-<składnik>.md` | architektura pojedynczego składnika (26 plików: fundament, aplikacje Free, usługi Premium, `migracja`) | danaco-official | tak |
 | `plan-wykonawczy-<składnik>.md` | plan wykonawczy pojedynczego składnika: kroki `<składnik>.<nn>`, zależności, kryteria, nakład | danaco-official | tak |
-| `glossary-names.md` | wiążący słownik nazw w kodzie „polska → angielska” (rozstrzygnięcie „Nazwy w kodzie i układ wnętrza repozytoriów (05.10.2026, standard katalogów)”) | orkiestracja Nexus 2.0 | tak |
-| `solutions/` | 15 rozwiązań przekrojowych `NN-rNN.md` (od tematu „Jednolite logowanie i tożsamość” do tematu „Wsparcie i eksploatacja”) z krokami `rNN.<nn>` | orkiestracja wf_617bf945-6aa; `12-r12.md` i ujednolicenie pozostałych: sesja `admin` a7cb2acc | tak |
+| `glossary-names.md` | wiążący słownik nazw w kodzie „polska → angielska” (rozstrzygnięcie „Nazwy w kodzie i układ wnętrza repozytoriów (05.10.2026, standard katalogów)”) | danaco-official | tak |
+| `solutions/` | 15 rozwiązań przekrojowych `NN-rNN.md` (od tematu „Jednolite logowanie i tożsamość” do tematu „Wsparcie i eksploatacja”) z krokami `rNN.<nn>` | danaco-official | tak |
 
 ## Sprzątanie
 Pliki zostają jako dokumentacja projektu.

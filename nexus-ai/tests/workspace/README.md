@@ -9,8 +9,8 @@ Pełne testy repozytorium, kontrola jakości.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `db/` | migracje, ograniczenia schematu, RLS i uprawnienia ról | krok „Baza nexus_workspace” planu workspace | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `db/` | migracje, ograniczenia schematu, RLS i uprawnienia ról | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

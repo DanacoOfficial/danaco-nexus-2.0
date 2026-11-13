@@ -1,15 +1,15 @@
 # nexus-ai
 
-Nexus AI: czat, agent, pamięć, przestrzeń robocza, budowa stron, grafika, wideo i dźwięk (moduły niżej). Składnik ekosystemu Nexus 2.0, repozytorium wewnętrzne `kod/` elementu `nexus-ai` (kopia w `repozytorium/nexus-ai`).
+Nexus AI: czat, agent, pamięć, przestrzeń robocza, budowa stron, grafika, wideo i dźwięk (moduły niżej). Składnik ekosystemu Nexus 2.0: katalog `nexus-ai` repozytorium `danaco-nexus-2.0`.
 
 ## Cel
-Kod składnika według architektury `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/architektura-ai.md` i kroków planu `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/plan-wykonawczy-ai.md`.
+Kod składnika według architektury `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/architektura-ai.md`; plan wykonawczy: `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/dokumentacja/plan-wykonawczy-ai.md`.
 
 ## Układ
-Model Vercel/Turborepo (`architektura-nexus.md`, załącznik „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `contracts/`, `migrations/`, `extensions/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`. Katalogi powstają w krokach planu; szkielet zakłada `nexus-releases repository create` (`repozytorium/wydania`).
+Model Vercel/Turborepo (`dokumentacja/architektura-nexus.md`, załącznik „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”): `apps/` (programy), `packages/` (biblioteki), `openapi/`, `contracts/`, `migrations/`, `extensions/`, `config/`, `tests/`, `tools/`, `deploy/`, `docs/`.
 
 ## Zasady
-Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontroli jakości (rozstrzygnięcie „Wydanie całej aplikacji” z `architektura-nexus.md`: jednostką wydania jest aplikacja z jednym repozytorium wewnętrznym `kod/`); pliki ≤ 400 linii; ekrany z kontrolą jakości „działa i wygląda” (kontrola `ekrany`: przejście ekranów i działań, zrzuty ze wzorcem, konsola i odpowiedzi HTTP).
+Zmiany trafiają do `main` po zielonej kontroli jakości; jednostką wydania jest cała aplikacja `nexus-ai`; pliki ≤ 400 linii; ekrany z kontrolą jakości „działa i wygląda” (kontrola `ekrany`: przejście ekranów i działań, zrzuty ze wzorcem, konsola i odpowiedzi HTTP).
 
 ## Moduły
 - `packages/chat/` — czat, głos, analiza plików, OCR, tłumacz
@@ -23,7 +23,7 @@ Zmiany scala się do `main` repozytorium wewnętrznego `kod/` po zielonej kontro
 - `packages/audio/` — mowa, transkrypcja, dźwięk
 
 ## Kontrola jakości
-Kontrola jakości: `nexus-releases gate` z `repozytorium/wydania` (ruff, mypy, vulture, pytest z pokryciem, eslint, tsc, vitest, gitleaks, osv-scanner i pozostałe kontrole); przed scaleniem kroku uruchamia ją `repozytorium/wydania/budowa/kontrola-kroku.sh`. Zależności: `UV_PROJECT_ENVIRONMENT=<katalog> uv sync --python 3.12`, `pnpm install --frozen-lockfile`; `node_modules/.bin` i bin środowiska Pythona w `PATH`.
+Kontrola jakości: `nexus-releases gate` z katalogu `wydania` repozytorium (ruff, mypy, vulture, pytest z pokryciem, eslint, tsc, vitest, gitleaks, osv-scanner i pozostałe kontrole). Zależności: `UV_PROJECT_ENVIRONMENT=<katalog> uv sync --python 3.12`, `pnpm install --frozen-lockfile`; `node_modules/.bin` i bin środowiska Pythona w `PATH`.
 
 ## Pliki korzenia
 | Plik | Rola |

@@ -33,16 +33,16 @@ Migracje: `nexus_api_contracts.outbox_migration.upgrade(op)` (`event_outbox`, `p
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `pyproject.toml` | opis pakietu i polecenia `nexus-events` | krok biblioteki szyny zdarzeń w Pythonie | tak |
-| `src/nexus_events/config.py`, `streams.py`, `connection.py` | ustawienia, nazwy strumieni z prefiksem środowiska, klient Valkey | krok biblioteki szyny zdarzeń w Pythonie | tak |
-| `src/nexus_events/registry.py`, `envelope.py`, `encoding.py` | rejestr typów, budowa i odczyt koperty, pola wpisu strumienia | krok biblioteki szyny zdarzeń w Pythonie | tak |
-| `src/nexus_events/tables.py`, `outbox.py`, `relay.py`, `migrations.py` | tabele, zapis w outboksie, przekaźnik, migracja cyklu życia konta | krok biblioteki szyny zdarzeń w Pythonie | tak |
-| `src/nexus_events/consumer.py`, `monitoring.py` | konsument grupy, odczyt stanu grup | krok biblioteki szyny zdarzeń w Pythonie | tak |
-| `src/nexus_events/account_lifecycle.py`, `identity_receipts.py` | usunięcie i eksport konta, klient HTTP tras wewnętrznych `nexus-identity` | krok biblioteki szyny zdarzeń w Pythonie | tak |
-| `src/nexus_events/metrics.py`, `health.py` | metryki Prometheusa, kontrola gotowości | krok biblioteki szyny zdarzeń w Pythonie | tak |
-| `src/nexus_events/contract_check.py`, `contract_scan.py` | kontrola zgodności składnika z rejestrem typów (deklaracja `contracts/events.json`, skan AST wywołań `build_event` i `Consumer`, pola zakazane w schematach), używana przez `nexus-contract check-events` | krok polecenia `nexus-contract check-events` | tak |
-| `src/nexus_events/acl.py`, `operator_commands.py`, `cli.py` | uprawnienia z rejestru, polecenia operatora | krok biblioteki szyny zdarzeń w Pythonie | tak |
-| `tests/` | testy na prawdziwym Valkey 9.1.2 i PostgreSQL 18 (`bus_fixtures.py` uruchamia instancje na gniazdach w katalogu tymczasowym; fixtury nie leżą w `conftest.py`, bo nazwa koliduje z `conftest` potoku); testy oznaczone `slow` trwają ponad minutę | krok biblioteki szyny zdarzeń w Pythonie | tak |
+| `pyproject.toml` | opis pakietu i polecenia `nexus-events` | danaco-official | tak |
+| `src/nexus_events/config.py`, `streams.py`, `connection.py` | ustawienia, nazwy strumieni z prefiksem środowiska, klient Valkey | danaco-official | tak |
+| `src/nexus_events/registry.py`, `envelope.py`, `encoding.py` | rejestr typów, budowa i odczyt koperty, pola wpisu strumienia | danaco-official | tak |
+| `src/nexus_events/tables.py`, `outbox.py`, `relay.py`, `migrations.py` | tabele, zapis w outboksie, przekaźnik, migracja cyklu życia konta | danaco-official | tak |
+| `src/nexus_events/consumer.py`, `monitoring.py` | konsument grupy, odczyt stanu grup | danaco-official | tak |
+| `src/nexus_events/account_lifecycle.py`, `identity_receipts.py` | usunięcie i eksport konta, klient HTTP tras wewnętrznych `nexus-identity` | danaco-official | tak |
+| `src/nexus_events/metrics.py`, `health.py` | metryki Prometheusa, kontrola gotowości | danaco-official | tak |
+| `src/nexus_events/contract_check.py`, `contract_scan.py` | kontrola zgodności składnika z rejestrem typów (deklaracja `contracts/events.json`, skan AST wywołań `build_event` i `Consumer`, pola zakazane w schematach), używana przez `nexus-contract check-events` | danaco-official | tak |
+| `src/nexus_events/acl.py`, `operator_commands.py`, `cli.py` | uprawnienia z rejestru, polecenia operatora | danaco-official | tak |
+| `tests/` | testy na prawdziwym Valkey 9.1.2 i PostgreSQL 18 (`bus_fixtures.py` uruchamia instancje na gniazdach w katalogu tymczasowym; fixtury nie leżą w `conftest.py`, bo nazwa koliduje z `conftest` potoku); testy oznaczone `slow` trwają ponad minutę | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu. Instancje próbne testów znikają po teście.
+Zawartość zarządzana przez git. Instancje próbne testów znikają po teście.

@@ -9,9 +9,9 @@ Agenci budowy Nexus 2.0, właściciel serwera, testy kontraktowe w `../umowy/tes
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `releases-registry.md` | układ rejestru wydań i katalogów aplikacji, kontrola integralności, sprzątanie (rozstrzygnięcie „Wydanie całej aplikacji”) | krok „Kontrola cykliczna integralności rejestru” | tak |
-| `extension-slot-spec.md` | specyfikacja zachowania slotu punktów rozszerzeń sprawdzana testami kontraktowymi | krok „Specyfikacja zachowania slotu i testy kontraktowe slotu” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `releases-registry.md` | układ rejestru wydań i katalogów aplikacji, kontrola integralności, sprzątanie (rozstrzygnięcie „Wydanie całej aplikacji”) | danaco-official | tak |
+| `extension-slot-spec.md` | specyfikacja zachowania slotu punktów rozszerzeń sprawdzana testami kontraktowymi | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

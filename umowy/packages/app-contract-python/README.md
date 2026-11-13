@@ -9,11 +9,11 @@ Repozytoria aplikacji Free i `nexus-home` (kontrola jakości), budowa główna `
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `pyproject.toml` | opis pakietu, polecenie `nexus-contract`, dołączenie schematów z `contracts/` przy budowie | krok schematu deklaracji rozszerzeń Premium i generatora listy celów | tak |
-| `src/nexus_app_contract/` | kod biblioteki: `extensions.py` (walidacja deklaracji), `targets.py` (generator celów), `registry.py` (składanie rejestru), `catalog.py` (katalog lejka), `cli.py` (polecenie) | kroki schematu deklaracji rozszerzeń Premium i generatora listy celów oraz poleceń `validate-manifest` i `build-registry` | tak |
-| `src/nexus_app_contract/events_check.py` | podpolecenie `check-events` (flagi `--declaration`, `--source`, `--no-scan`, `--contracts-dir`, `--registry-only`); logika w `nexus_events.contract_check` | krok polecenia `nexus-contract check-events` | tak |
-| `src/nexus_app_contract/premium/` | strażnik wyjścia: tryb z `NEXUS_PREMIUM_EGRESS_GUARD`, dopasowanie celów, licznik naruszeń, wpięcie w `httpx`, aktywacja | krok strażnika wyjścia HTTP aplikacji Free | tak |
-| `tests/` | testy jednostkowe biblioteki, w tym strażnika na aplikacji wzorcowej FastAPI | kroki schematu deklaracji rozszerzeń Premium i generatora listy celów oraz strażnika wyjścia HTTP aplikacji Free | tak |
+| `pyproject.toml` | opis pakietu, polecenie `nexus-contract`, dołączenie schematów z `contracts/` przy budowie | danaco-official | tak |
+| `src/nexus_app_contract/` | kod biblioteki: `extensions.py` (walidacja deklaracji), `targets.py` (generator celów), `registry.py` (składanie rejestru), `catalog.py` (katalog lejka), `cli.py` (polecenie) | danaco-official | tak |
+| `src/nexus_app_contract/events_check.py` | podpolecenie `check-events` (flagi `--declaration`, `--source`, `--no-scan`, `--contracts-dir`, `--registry-only`); logika w `nexus_events.contract_check` | danaco-official | tak |
+| `src/nexus_app_contract/premium/` | strażnik wyjścia: tryb z `NEXUS_PREMIUM_EGRESS_GUARD`, dopasowanie celów, licznik naruszeń, wpięcie w `httpx`, aktywacja | danaco-official | tak |
+| `tests/` | testy jednostkowe biblioteki, w tym strażnika na aplikacji wzorcowej FastAPI | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

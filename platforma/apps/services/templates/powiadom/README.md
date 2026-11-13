@@ -13,8 +13,8 @@ Program `/usr/local/sbin/danaco-nexus-2-powiadom` (root, 0750) nie jest części
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | porządki prefiksu 2.0 | tak |
-| `danaco-nexus-2-powiadom@.service.template` | jednostka powiadomienia o awarii jednostek Nexusa 2.0 | porządki prefiksu 2.0 | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `danaco-nexus-2-powiadom@.service.template` | jednostka powiadomienia o awarii jednostek Nexusa 2.0 | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git.

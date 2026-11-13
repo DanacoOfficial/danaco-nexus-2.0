@@ -12,13 +12,13 @@ Zespoły aplikacji (Nexus AI, Nexus Mail, Nexus One) w krokach migracji; uruchom
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `src/cli.ts`, `src/main.ts` | wiersz poleceń | ręcznie | tak |
-| `src/codemods.ts` | rejestr codemodów (mapy z `@nexus/design-tokens/compat/*.json`) | ręcznie | tak |
-| `src/rename-variables.ts` | zamiana zmiennych według mapy (`nexus-ai-vars`, `nexus-mail-vars`) | ręcznie | tak |
-| `src/one-space.ts` | przenumerowanie odstępów Nexus One (`nexus-one-space`) | ręcznie | tak |
-| `src/theme-class.ts` | `.dark` → `data-theme` (`theme-class`) | ręcznie | tak |
-| `src/files.ts`, `src/types.ts` | przechodzenie po plikach, typy wspólne | ręcznie | tak |
-| `tests/` | testy codemodów | ręcznie | tak |
+| `src/cli.ts`, `src/main.ts` | wiersz poleceń | danaco-official | tak |
+| `src/codemods.ts` | rejestr codemodów (mapy z `@nexus/design-tokens/compat/*.json`) | danaco-official | tak |
+| `src/rename-variables.ts` | zamiana zmiennych według mapy (`nexus-ai-vars`, `nexus-mail-vars`) | danaco-official | tak |
+| `src/one-space.ts` | przenumerowanie odstępów Nexus One (`nexus-one-space`) | danaco-official | tak |
+| `src/theme-class.ts` | `.dark` → `data-theme` (`theme-class`) | danaco-official | tak |
+| `src/files.ts`, `src/types.ts` | przechodzenie po plikach, typy wspólne | danaco-official | tak |
+| `tests/` | testy codemodów | danaco-official | tak |
 
 ## Sprzątanie
 

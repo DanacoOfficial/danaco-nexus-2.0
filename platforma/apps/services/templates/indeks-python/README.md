@@ -9,8 +9,8 @@ Szablon jednostki systemd `danaco-nexus-2-indeks-python`: indeks pakietów Pytho
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | porządki platformy | tak |
-| `danaco-nexus-2-indeks-python.service.template` | serwer plików `python3 -m http.server` na koncie `nexus-pipeline`, `ReadOnlyPaths` na katalogu indeksu | krok „Rejestr pakietów (architektura-nexus.md, załącznik „Rejestr pakietów”)” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `danaco-nexus-2-indeks-python.service.template` | serwer plików `python3 -m http.server` na koncie `nexus-pipeline`, `ReadOnlyPaths` na katalogu indeksu | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

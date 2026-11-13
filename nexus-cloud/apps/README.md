@@ -9,10 +9,10 @@ Autorzy składnika, potok budowy artefaktu.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | szkielet repozytorium (`nexus-releases repository create`) | tak |
-| `api/` | usługa API Nexus Cloud | krok „Repozytorium nexus-cloud z szablonu i kontrola jakości” | tak |
-| `web/` | moduł interfejsu Nexus Cloud | krok „Repozytorium nexus-cloud z szablonu i kontrola jakości” | tak |
-| `nextcloud/` | instancja Nextcloud składnika | krok „Repozytorium nexus-cloud z szablonu i kontrola jakości” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `api/` | usługa API Nexus Cloud | danaco-official | tak |
+| `web/` | moduł interfejsu Nexus Cloud | danaco-official | tak |
+| `nextcloud/` | instancja Nextcloud składnika | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; nowy plik lub katalog dopisuje się do wykazu.

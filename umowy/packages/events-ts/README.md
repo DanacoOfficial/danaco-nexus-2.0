@@ -33,15 +33,15 @@ Procesy `api` i `worker` składników w TypeScripcie (nadawcy i konsumenci) oraz
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `package.json`, `tsconfig*.json`, `vitest.config.ts` | opis pakietu, kompilacja, testy | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
-| `src/config.ts`, `streams.ts`, `connection.ts`, `timing.ts`, `logger.ts`, `valkey-reply.ts` | ustawienia, nazwy strumieni, klient Valkey, pomocnicze | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
-| `src/registry.ts`, `envelope.ts` | rejestr typów, budowa i odczyt koperty | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
-| `src/sql.ts`, `transaction.ts`, `outbox.ts`, `relay.ts` | schemat, transakcja, zapis w outboksie, przekaźnik | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
-| `src/consumer.ts`, `monitoring.ts` | konsument grupy, odczyt stanu grup | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
-| `src/account-lifecycle.ts`, `identity-receipts.ts` | usunięcie i eksport konta, klient HTTP tras `nexus-identity` | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
-| `src/metrics.ts`, `health.ts` | metryki Prometheusa, kontrola gotowości | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
-| `test/` | testy modułów, scenariuszy awarii i test krzyżowy z Pythonem | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
-| `test/support/` | instancje Valkey i PostgreSQL, fixtury, partner Python `python/cross_peer.py` | krok biblioteki szyny zdarzeń w TypeScripcie | tak |
+| `package.json`, `tsconfig*.json`, `vitest.config.ts` | opis pakietu, kompilacja, testy | danaco-official | tak |
+| `src/config.ts`, `streams.ts`, `connection.ts`, `timing.ts`, `logger.ts`, `valkey-reply.ts` | ustawienia, nazwy strumieni, klient Valkey, pomocnicze | danaco-official | tak |
+| `src/registry.ts`, `envelope.ts` | rejestr typów, budowa i odczyt koperty | danaco-official | tak |
+| `src/sql.ts`, `transaction.ts`, `outbox.ts`, `relay.ts` | schemat, transakcja, zapis w outboksie, przekaźnik | danaco-official | tak |
+| `src/consumer.ts`, `monitoring.ts` | konsument grupy, odczyt stanu grup | danaco-official | tak |
+| `src/account-lifecycle.ts`, `identity-receipts.ts` | usunięcie i eksport konta, klient HTTP tras `nexus-identity` | danaco-official | tak |
+| `src/metrics.ts`, `health.ts` | metryki Prometheusa, kontrola gotowości | danaco-official | tak |
+| `test/` | testy modułów, scenariuszy awarii i test krzyżowy z Pythonem | danaco-official | tak |
+| `test/support/` | instancje Valkey i PostgreSQL, fixtury, partner Python `python/cross_peer.py` | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu. `dist/` i `node_modules/` powstają przy budowie i nie są w repozytorium. Instancje próbne testów znikają po teście.
+Zawartość zarządzana przez git. `dist/` i `node_modules/` powstają przy budowie i nie są w repozytorium. Instancje próbne testów znikają po teście.

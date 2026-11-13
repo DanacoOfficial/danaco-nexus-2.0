@@ -9,9 +9,9 @@ Moduł audio, potok wydań `nexus-releases`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Repozytorium nexus-audio z szablonem potoku” planu audio | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
 
 Konfigurację Alembic i rewizje schematów `media` i `app` zakłada krok „Transkrypcja plików w kolejce” planu audio.
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

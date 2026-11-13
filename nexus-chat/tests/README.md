@@ -9,12 +9,12 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `contract/` | testy kontraktów: OpenAPI i deklaracje składnika | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
-| `api/` | testy tras HTTP usługi | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
-| `unit/` | testy jednostkowe modułów usługi | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
-| `support/` | wspólne narzędzia testów | krok „szkielet repozytorium `nexus-chat` z szablonu” | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `contract/` | testy kontraktów: OpenAPI i deklaracje składnika | danaco-official | tak |
+| `api/` | testy tras HTTP usługi | danaco-official | tak |
+| `unit/` | testy jednostkowe modułów usługi | danaco-official | tak |
+| `support/` | wspólne narzędzia testów | danaco-official | tak |
 
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

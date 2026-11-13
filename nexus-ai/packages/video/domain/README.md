@@ -9,9 +9,9 @@ Domena modułu video: identyfikator modułu i prefiksy tras współdzielone prze
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `pyproject.toml` | pakiet `nexus-video-domain` | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
-| `src/nexus_video_domain/` | kod domeny | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
-| `tests/` | testy domeny | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
+| `pyproject.toml` | pakiet `nexus-video-domain` | danaco-official | tak |
+| `src/nexus_video_domain/` | kod domeny | danaco-official | tak |
+| `tests/` | testy domeny | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

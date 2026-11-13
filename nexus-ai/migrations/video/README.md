@@ -9,9 +9,9 @@ Moduł video, potok wydań `nexus-releases`.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | krok „Repozytorium nexus-video z szablonem potoku” planu video | tak |
-| `alembic.ini` | konfiguracja Alembic; środowisko i szablon rewizji w `nexus_video_api.migration_env` (adres bazy ze zmiennej `NEXUS_VIDEO_DATABASE_URL`), rewizje w `versions/` | krok „Schemat media” planu video, naprawa kontroli jakości | tak |
-| `versions/` | rewizje migracji schematów `media` i `app` | krok „Schemat media” planu video | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `alembic.ini` | konfiguracja Alembic; środowisko i szablon rewizji w `nexus_video_api.migration_env` (adres bazy ze zmiennej `NEXUS_VIDEO_DATABASE_URL`), rewizje w `versions/` | danaco-official | tak |
+| `versions/` | rewizje migracji schematów `media` i `app` | danaco-official | tak |
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu.
+Zawartość zarządzana przez git.

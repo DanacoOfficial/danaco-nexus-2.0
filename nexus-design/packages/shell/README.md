@@ -20,15 +20,15 @@ import { NexusShell } from "@nexus/design-shell/react";
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `src/core/` | źródło danych, pamięć podręczna, problemy RFC 9457, widok paska, widoczność punktów, lejek zaślepki, wykonanie działań, strumień wyników | krok „@nexus/design-shell” | tak |
-| `src/theme/` | `applyTheme`, `resolveTheme`, `applyReducedMotion`, nasłuch motywu systemu | krok „@nexus/design-shell” | tak |
-| `src/theme-boot.js` | skrypt motywu przed pierwszym malowaniem (kopiowany do `dist/`) | krok „@nexus/design-shell” | tak |
-| `src/messages/pl.ts` | słownik tekstów powłoki | krok „@nexus/design-shell” | tak |
-| `src/react/` | `NexusShell`, banery, `ExtensionSlot`, `ExtensionResultPanel` | krok „@nexus/design-shell” | tak |
-| `src/element/` | `<nexus-shell>` i elementy `nx-*` powłoki | krok „@nexus/design-shell” | tak |
-| `scripts/` | kopiowanie skryptu motywu, kontrola rozmiaru CSS tokenów | krok „@nexus/design-shell” | tak |
-| `.size-limit.json` | progi rozmiaru z rozdziału „Bezpieczeństwo i limity” architektury design (`pnpm size`) | krok „@nexus/design-shell” | tak |
-| `tests/` | testy jednostkowe (Vitest, happy-dom) | krok „@nexus/design-shell” | tak |
+| `src/core/` | źródło danych, pamięć podręczna, problemy RFC 9457, widok paska, widoczność punktów, lejek zaślepki, wykonanie działań, strumień wyników | danaco-official | tak |
+| `src/theme/` | `applyTheme`, `resolveTheme`, `applyReducedMotion`, nasłuch motywu systemu | danaco-official | tak |
+| `src/theme-boot.js` | skrypt motywu przed pierwszym malowaniem (kopiowany do `dist/`) | danaco-official | tak |
+| `src/messages/pl.ts` | słownik tekstów powłoki | danaco-official | tak |
+| `src/react/` | `NexusShell`, banery, `ExtensionSlot`, `ExtensionResultPanel` | danaco-official | tak |
+| `src/element/` | `<nexus-shell>` i elementy `nx-*` powłoki | danaco-official | tak |
+| `scripts/` | kopiowanie skryptu motywu, kontrola rozmiaru CSS tokenów | danaco-official | tak |
+| `.size-limit.json` | progi rozmiaru z rozdziału „Bezpieczeństwo i limity” architektury design (`pnpm size`) | danaco-official | tak |
+| `tests/` | testy jednostkowe (Vitest, happy-dom) | danaco-official | tak |
 
 ## Sprzątanie
 `dist/` powstaje z `pnpm build` i nie trafia do repozytorium.
