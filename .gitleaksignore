@@ -1,4 +1,4 @@
-# Odciski gitleaks dla danych testowych (fixtures i wartości w testach), sprawdzone przy audycie Nexus 2.0 07.10.2026.
+# Odciski gitleaks dla danych testowych (fixtures i wartości w testach); każdy odcisk dotyczy pliku testowego w wymienionej rewizji.
 # Każdy wpis to plik w katalogu testów; prawdziwych sekretów w historii nie stwierdzono. Nowe wpisy tylko po sprawdzeniu.
 1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:222
 1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:278
