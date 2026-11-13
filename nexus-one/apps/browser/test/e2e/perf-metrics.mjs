@@ -5,7 +5,7 @@
 //   nowa karta (poniżej 300 ms): First Contentful Paint strony chrome://newtab liczony od startu nawigacji;
 //   pamięć (mniej niż Microsoft Edge w tym samym scenariuszu): suma PSS wszystkich procesów przeglądarki po otwarciu 10 kart z lokalnego serwera stron.
 //
-// Wynik: JSON na stdout (do docs/performance/). Kod wyjścia 1, gdy mediana przekracza budżet zimnego startu lub nowej karty.
+// Wynik: JSON na stdout. Kod wyjścia 1, gdy mediana przekracza budżet zimnego startu lub nowej karty.
 // Użycie: node browser-metrics.mjs <binarka chrome> [liczba prób, domyślnie 7]
 
 import {spawn} from 'node:child_process';

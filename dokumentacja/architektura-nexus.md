@@ -470,7 +470,7 @@ Szczegóły: `architektura-platforma.md` (część „Usługi serwera, środowis
 | Serwer | Rola w Nexus 2.0 |
 |---|---|
 | `danaco-nexus` (125 GB RAM) | **wszystkie 26 składników** we wszystkich środowiskach; jedno wejście publiczne (Caddy 80/443 i Stalwart 25/465/587/993); jeden klaster PostgreSQL 18 na rodzaj środowiska; jeden Stalwart; jeden Nextcloud; runnery CI; rejestr artefaktów i pakietów |
-| `danaco-server` | brak roli do decyzji właściciela (kandydat: runner, kopie w ramach zatwierdzonej automatyzacji, drugi węzeł magazynów) |
+| `danaco-kvm-gra2` | brak roli do decyzji właściciela (kandydat: runner, kopie w ramach zatwierdzonej automatyzacji, drugi węzeł magazynów) |
 | `danaco-system`, `danaco-web`, `danaco-data` | do likwidacji; Nexus 2.0 niczego na nich nie umieszcza |
 
 Sieć prywatna docelowo: vRack 10.10.0.0/24 i WireGuard do komputera właściciela. Do potwierdzenia jej stanu panel operatora jest dostępny wyłącznie tunelem SSH (`ssh -L 9220:127.0.0.1:9220 danaco-nexus`).
@@ -983,7 +983,7 @@ Sprawy przekrojowe. Sprawy składnikowe z wariantami są w rejestrach decyzji pl
 | 7 | Konto GitHub `DanacoGroup`: organizacja z planem Team | tak | ochrona `main`, wspólne runnery | decyzja „Konto GitHub i repozytoria” |
 | 8 | Kopie zapasowe (dziś brak) | automatyzacja zatwierdzona przez właściciela przed oknami migracji | ryzyko utraty poczty i plików; punkty cofnięcia migracji | decyzje „Kopie zapasowe”, „kopia danych produkcji na przedsionek ekosystemu (próba B)”, „migawka magazynu Stalwarta” i „Rozmowy szyfrowane Nexus Chat” |
 | 9 | Obsada | 47 stanowisk w harmonogramie + 2 przekrojowe; rozważyć drugiego wykonawcę części E platformy i `ai` | terminy kamieni (`plan-wykonawczy-nexus.md`, rozdziały „Kolejność składników i harmonogram” i „Ścieżka krytyczna”) | decyzja „Obsada” |
-| 10 | Rola `danaco-server`; zawartość VPS przed likwidacją | brak roli do decyzji; spis przez właściciela | skala runnerów (krok „Runnery własne `nexus-ci`, `nexus-wydania`, `nexus-build`” planu platformy) | decyzja „Rola `danaco-server`” |
+| 10 | Rola `danaco-kvm-gra2`; zawartość VPS przed likwidacją | brak roli do decyzji; spis przez właściciela | skala runnerów (krok „Runnery własne `nexus-ci`, `nexus-wydania`, `nexus-build`” planu platformy) | decyzja „Rola `danaco-kvm-gra2`” |
 | 11 | Cofanie kluczy urządzeń przy zmianie hasła | wszystkie poza bieżącym | krok „Naprawy audytu 06 — 7 błędów logowania i sesji” planu tożsamości | decyzja „Cofanie kluczy urządzeń przy zmianie hasła” |
 | 12 | Repozytoria klientów natywnych (`nexus-mobile`, `nexus-desktop` czy `nexus-home/clients/*`) | osobne repozytoria (`nexus-mobile`, `nexus-desktop`) | kroki „Repozytorium nexus-mobile z potokiem rodzaju `client`”, „Repozytorium nexus-desktop z potokiem (Tauri 2)”, „Port agenta komputera w `nexus-desktop`” i „Budowa główna: wpisy `mobile` i `desktop` w zamku ekosystemu” | decyzja „Repozytoria klientów natywnych” |
 | 13 | Limity Free | **rozstrzygnięte 04.10.2026:** bez miejsca na pliki i zdjęcia, poczta 50 MB, bilety 10 MB, plik w czacie 10 MB (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); pozostałe wartości z `solutions/02-r02.md` | `nexus-billing` `tiers.yaml` (krok „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON” planu płatności) | decyzja „Limity Free” |

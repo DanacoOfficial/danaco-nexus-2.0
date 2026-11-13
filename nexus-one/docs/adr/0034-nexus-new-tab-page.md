@@ -8,8 +8,7 @@
 Wymaganie PRD „Strony wewnętrzne pod `nexus://`” obejmuje własną stronę New Tab. Wymaganie PRD „Otwarcie nowej karty” wymaga pierwszego wyrenderowania nowej karty w czasie
 poniżej 300 ms. Chromium wybiera stronę nowej karty w `search::NewTabURLDetails::ForProfile`:
 `chrome://new-tab-page` (moduły WebUI, doodle, karty zdalne) przy wyszukiwarce Google, w innym przypadku
-`chrome://new-tab-page-third-party` albo stronę nowej karty dostawcy wyszukiwania. Pomiar wydajności na budowie
-deweloperskiej: FCP 708 ms (`docs/performance/pomiary-f11.md`).
+`chrome://new-tab-page-third-party` albo stronę nowej karty dostawcy wyszukiwania.
 
 ## Decyzja
 

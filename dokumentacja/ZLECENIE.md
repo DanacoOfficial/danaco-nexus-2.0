@@ -1,6 +1,6 @@
 # Zlecenie właściciela: Nexus 2.0 — ekosystem pod kontem Nexus Home
 
-Data: 2026-10-03. Źródło: polecenie właściciela w sesji `admin` e4e75c3b.
+Źródło: polecenie Danaco Official.
 
 ## Cel
 Przeorganizować całą markę usługową Nexus (dziś osobne produkty: Nexus AI, Nexus One 1, Nexus One 2, Nexus Mail, chmura) w jeden ekosystem działający jak Google: fundamentem i punktem startowym klienta nie jest asystent AI, tylko konto użytkownika — **Nexus Home** (odpowiednik Google Account). Od konta zaczyna się dostęp do aplikacji, które dla użytkownika nie są odrębnymi produktami, lecz zespołem aplikacji połączonych („naczynia połączone”), a korzyść daje używanie całego pakietu.
@@ -78,5 +78,3 @@ Razem: Nexus Home, 10 aplikacji usługowych (Mail, One, Cloud, Photos, Calendar,
 
 ## Stan wyjściowy (do przeczytania, tylko odczyt)
 - Źródła z Nexusa 1.0 (ścieżki w `zrodla-z-nexus-1-0.md`): opis drzewa projektu; Nexus AI (backend FastAPI, frontend React PWA, Android, desktop, rozszerzenie, chmura Nextcloud, poczta Stalwart, wydania przez przedsionek: `deploy/wydania`); Nexus Mail (repozytoria `nexus-mail-*`); Nexus One linii 2; witryna rodziny produktów (Astro); działająca aplikacja (produkcja, przedsionek, wydania).
-- `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/nexus-one` (linia 1 `nexus-one-1`, przejęta 06.10.2026) — Nexus One (przeglądarka Chromium, konto, Sync, aktualizacje).
-- audyt 06 z 03.10.2026 (`AUDYT.md`, `PLAN-NAPRAWY.md`) — materiał nie jest już przechowywany na serwerze; ustalenia przeniesiono do architektur i planów (załącznik „Mapa błędów audytu 06 na składniki i kroki” w `architektura-nexus.md`).

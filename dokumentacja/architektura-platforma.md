@@ -129,7 +129,7 @@ Ról `nexus_app` (Z29) i `nexus_test_app` (Z30) nie ma.
 
 | Element | Stan |
 |---|---|
-| vRack OVH `10.10.0.0/24` (danaco-nexus `10.10.0.2`, danaco-server `10.10.0.1`) | wg wiedzy właściciela: docelowa sieć prywatna; na danaco-server interfejs wyłączony po restarcie 03.10 — **NIEZNANE, do potwierdzenia** |
+| vRack OVH `10.10.0.0/24` (danaco-nexus `10.10.0.2`, danaco-kvm-gra2 `10.10.0.1`) | wg wiedzy właściciela: docelowa sieć prywatna; na danaco-kvm-gra2 interfejs wyłączony po restarcie 03.10 — **NIEZNANE, do potwierdzenia** |
 | WireGuard dla komputera właściciela | wg pamięci właściciela: brak `wg-danaco` i `/etc/wireguard` na danaco-nexus; jednocześnie `ss` 03.10 ok. 23:15 pokazuje nasłuch `10.77.0.2:9180` (`danaco-diagnostyka`) — **NIEZNANE, sprzeczność do wyjaśnienia** |
 | WireGuard `10.66.0.0/24` VPS | do likwidacji z VPS; platforma się do niego nie wpina |
 
@@ -403,7 +403,7 @@ Zasady: wartości nigdy na ekranie i w dziennikach; kontrola `sekrety` sprawdza 
 
 ### 5.6 Sieć prywatna i dostępność panelu operatora
 
-Platforma nie wymaga sieci prywatnej do działania ekosystemu (wszystko na danaco-nexus, porty pętli zwrotnej). Sieć prywatna jest potrzebna do: docelowego dostępu właściciela i operatorów do panelu operatora i Grafany bez publikacji, wymiany diagnostyki z danaco-server. Stan vRack i WireGuard: **NIEZNANE — do potwierdzenia przez właściciela** (rozdział „Sieć prywatna”; `architektura-nexus.md`, rozdział „Serwery”: na danaco-nexus brak `wg-danaco` i `/etc/wireguard`).
+Platforma nie wymaga sieci prywatnej do działania ekosystemu (wszystko na danaco-nexus, porty pętli zwrotnej). Sieć prywatna jest potrzebna do: docelowego dostępu właściciela i operatorów do panelu operatora i Grafany bez publikacji, wymiany diagnostyki z danaco-kvm-gra2. Stan vRack i WireGuard: **NIEZNANE — do potwierdzenia przez właściciela** (rozdział „Sieć prywatna”; `architektura-nexus.md`, rozdział „Serwery”: na danaco-nexus brak `wg-danaco` i `/etc/wireguard`).
 
 **Panel nie jest wystawiany publicznie** (`architektura-nexus.md`, rozdział „Serwery”). Do potwierdzenia sieci prywatnej operator dochodzi do panelu wyłącznie tunelem SSH do `127.0.0.1:9220`; po potwierdzeniu vRack/WireGuard — przez blok `operator.danaco-nexus.internal` z `bind` na adresie prywatnym.
 
@@ -2022,7 +2022,7 @@ Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, 
 | —  | Instalacja Verdaccio jako usługi `danaco-nexus-npm` (nowy program, straż pakietów) | zgoda / brak zgody (pakiety `@nexus/*` tylko na gałęziach próbnych z `file:`) | zgoda — warunek kroku „Pakiety npm i Python (rodzaj package) w rejestrze pakietów” i pierwszych wydań repozytoriów z frontem |
 | D26 (otwarta, `README.md` w. 481–485) | Tryb pilny `--pilne` | (a) brak trybu pilnego; (b) tylko właściciel, omija wyłącznie obserwację, nigdy dymu, E2E i kontroli pochodzenia i kontroli jakości | (b) |
 | — | Podpisane commity na `main` | wymagane / niewymagane | niewymagane do czasu kluczy właściciela |
-| — | Miejsce kontroli jakości i budowy przy przeciążeniu danaco-nexus | danaco-nexus / danaco-server | danaco-nexus (programy serwera tylko tam — zasady serwera) |
+| — | Miejsce kontroli jakości i budowy przy przeciążeniu danaco-nexus | danaco-nexus / danaco-kvm-gra2 | danaco-nexus (programy serwera tylko tam — zasady serwera) |
 
 ---
 
