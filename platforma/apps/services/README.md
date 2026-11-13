@@ -10,7 +10,7 @@ Instalator serwera, potok wydań (polecenie `nexus-platform services …`), `doc
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | danaco-official | tak |
-| `porty-zajete.json` | porty Nexusa 1.0 i usług serwera (stan z 2026-10-07), których rejestr nie może użyć; tylko do odczytu | danaco-official | tak |
+| `porty-zajete.json` | porty Nexusa 1.0 i usług serwera, których rejestr nie może użyć; tylko do odczytu | danaco-official | tak |
 | `components.json` | rejestr 26 składników: identyfikatory, konta i UID na środowisko, bazy i role PostgreSQL, użytkownicy Valkey, porty, jednostki z limitami i `OnFailure`, plik i hosty Caddy, nazwy sekretów, trwałe katalogi danych | danaco-official | tak |
 | `registry.py` | wczytanie rejestru, nazwy jednostek według konwencji środowisk, przeliczanie limitów pamięci, nazwy zajęte przez Nexusa 1.0 (`JEDNOSTKI_ZAJETE`), wykaz portów zajętych | danaco-official | tak |
 | `render.py` | polecenie `python -m services.render` (jednostki i pliki usług) | danaco-official | tak |

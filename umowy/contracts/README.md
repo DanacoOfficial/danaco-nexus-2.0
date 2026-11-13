@@ -23,7 +23,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | `examples/app.manifest.json` | szablon manifestu repozytorium z interfejsem (wypełniony dla Nexus Mail) | danaco-official | tak |
 | `app-registry.example.json` | dowiązanie do `examples/apps.json` (nazwa używana w `architektura-platforma.md`, część W, rozdział „Składanie ekosystemu”) | danaco-official | tak |
 | `urls.schema.json` | schemat plików adresów etapu `urls.<etap>.json`: `issuer`, `website`, `apps.<id>`, `hosting.builder` (symbole `{wystawca}`, `{witryna}`, `{home}`, `{app:<id>}`, `{hosting:builder}`) | danaco-official | tak |
-| `examples/urls-subdomains/` | `urls.production.json` i `urls.preview.json` wariantu poddomen (decyzja 04.10.2026) | danaco-official | tak |
+| `examples/urls-subdomains/` | `urls.production.json` i `urls.preview.json` wariantu poddomen | danaco-official | tak |
 | `examples/urls-paths/` | `urls.production.json` i `urls.preview.json` wariantu ścieżek (zapis rozważanego wariantu) | danaco-official | tak |
 | `extensions/premium-extensions.schema.json` | schemat `extensions/premium.json` aplikacji Free i Nexus Home: punkty rozszerzeń Premium (`architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”) | danaco-official | tak |
 | `extensions/extensions.schema.json` | schemat `extensions.json` usługi Premium: rejestracja działań dla punktów (`architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”) | danaco-official | tak |
