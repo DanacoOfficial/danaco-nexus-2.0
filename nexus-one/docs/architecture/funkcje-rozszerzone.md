@@ -43,9 +43,9 @@ programu; brak dostępu agenta do haseł i danych płatniczych; dziennik czynno�
 | Funkcja | Uwagi |
 |---|---|
 | Zrzut ekranu z adnotacjami | narzędzie zrzutów Chromium + zapis do Cloud |
-| Notatki przypięte do strony | notatki Nexus (Cloud, etap Nexusa „Chmura WebDAV i zasady profilu”) powiązane z adresem |
+| Notatki przypięte do strony | notatki Nexus (Cloud, E2) powiązane z adresem |
 | Edytor PDF | adnotacje w przeglądarce PDF Chromium |
-| Zapis strony do Cloud jednym kliknięciem | PDF lub archiwum strony w `Nexus/Zapisane` (etap Nexusa „Chmura WebDAV i zasady profilu”) |
+| Zapis strony do Cloud jednym kliknięciem | PDF lub archiwum strony w `Nexus/Zapisane` (E2) |
 
 ## 5. Prywatność, wygoda, rozszerzenia, ustawienia
 

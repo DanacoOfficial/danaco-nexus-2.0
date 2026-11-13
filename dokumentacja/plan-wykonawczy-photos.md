@@ -49,10 +49,10 @@ Pozycje powyżej 10 osobodni: brak. Krok „Interfejs webowy Photos” (10 osobo
 
 | Nr | Co | Skąd | Dokąd | Kolejność / warunek |
 |---|---|---|---|---|
-| 1 | Zdjęcia klientów | brak istniejącej galerii; zdjęcia mogą leżeć w Cloud klientów (stan 2026-10-03: brak plików klientów w Nextcloud) | indeks `nexus-photos` | po M1–M4 (Cloud) w oknie przełączenia migracji: chmura, AI, strony, witryna (`migracja.20`): `POST /reindex` dla każdego konta z folderem `/Zdjęcia` |
-| 2 | Folder `Photos` konta `admin` (pliki przykładowe Nextcloud) | `uzytkownicy/chmura/admin/files/Photos` | usunięcie albo przeniesienie do `/Zdjęcia` właściciela — decyzja właściciela | razem z M2 |
-| 3 | Albumy Nextcloud Photos (`oc_photos_albums`) | baza Nextcloud | albumy `nexus_photos` | tylko jeśli istnieją przed wyłączeniem aplikacji `photos` (kontrola: `SELECT count(*) FROM oc_photos_albums` = 0, inaczej import nazw i pozycji przez DAV `photos/<uid>/albums`) |
-| 4 | Zdjęcia z modułu „Pliki” i rozmów Nexus AI | `uzytkownicy/pliki` | pliki rozmów trafiają do folderu `Nexus AI/` w Cloud (`plan-wykonawczy-cloud.md` M8), nie do folderu zdjęć | bez osobnego kroku — Photos indeksuje wyłącznie foldery źródłowe (domyślnie `/Zdjęcia`) |
+| P1 | Zdjęcia klientów | brak istniejącej galerii; zdjęcia mogą leżeć w Cloud klientów (stan 2026-10-03: brak plików klientów w Nextcloud) | indeks `nexus-photos` | po M1–M4 (Cloud) w oknie przełączenia migracji: chmura, AI, strony, witryna (`migracja.20`): `POST /reindex` dla każdego konta z folderem `/Zdjęcia` |
+| P2 | Folder `Photos` konta `admin` (pliki przykładowe Nextcloud) | `uzytkownicy/chmura/admin/files/Photos` | usunięcie albo przeniesienie do `/Zdjęcia` właściciela — decyzja właściciela | razem z M2 |
+| P3 | Albumy Nextcloud Photos (`oc_photos_albums`) | baza Nextcloud | albumy `nexus_photos` | tylko jeśli istnieją przed wyłączeniem aplikacji `photos` (kontrola: `SELECT count(*) FROM oc_photos_albums` = 0, inaczej import nazw i pozycji przez DAV `photos/<uid>/albums`) |
+| P4 | Zdjęcia z modułu „Pliki” i rozmów Nexus AI | `uzytkownicy/pliki` | pliki rozmów trafiają do folderu `Nexus AI/` w Cloud (`plan-wykonawczy-cloud.md` M8), nie do folderu zdjęć | bez osobnego kroku — Photos indeksuje wyłącznie foldery źródłowe (domyślnie `/Zdjęcia`) |
 
 ## 4. Ryzyka i blokady zewnętrzne
 
@@ -93,7 +93,7 @@ Pozycje powyżej 10 osobodni: brak. Krok „Interfejs webowy Photos” (10 osobo
 | kroki „Zakładanie kont i tabela cloud_accounts”, „Składowa cloud licznika”, „Kwota dynamiczna Nextclouda”, „Przesyłanie wznawialne”, „Trasy usługowe dla aplikacji”, „Most Nextclouda i zdarzenia cloud.*”, „Wydanie”, „Budowa główna” | `plan-wykonawczy-cloud.md` | konta Nextcloud; składowa licznika i `GET /quota`; kwota dynamiczna; przesyłanie wznawialne; trasy usługowe; zdarzenia `cloud.*`; wydania Cloud |
 | kroki „Rejestr typów”, „events-python”, „nexus-contract check-events w kontroli jakości nadawcy i konsumenta”, „Usunięcie”, „Eksport” | `solutions/04-r04.md`, rozdział „Kroki wdrożenia” | rejestr typów; biblioteka szyny Python; `check-events`; zestawy usuwania i eksportu |
 | kroki od „Schemat deklaracji premium-extensions.schema.json” do „Strażnik wyjścia HTTP”, „Zestaw zgodności conformance/service szkieletu usługi”, „Wpięcie kontraktu w szablon repozytorium” | `solutions/04-r04.md`, rozdział „Kontrakt aplikacji Free” | deklaracja i slot; `check-extensions`; generator E2E; strażnik wyjścia; `conformance/service`; szablon wpięcia kontraktu |
-| krok „Pakiet kontraktu dla aplikacji” | `plan-wykonawczy-search.md` | pakiet `search-contract` |
+| `search.08` | `plan-wykonawczy-search.md` | pakiet `search-contract` |
 
 ### 6.2 Kroki Nexus Photos, na które czekają inni
 

@@ -519,23 +519,23 @@ Pełne uzasadnienia i warianty odrzucone: `solutions/06-r06.md`, rozdział „De
 
 | Nr | Decyzja (skrót) |
 |---|---|
-| 1 | jeden indeks centralny w `nexus-search`, zasilany zdarzeniami i trasą `search-documents` |
-| 2 | silnik PostgreSQL 18 FTS; punkt rewizji: p95 `/suggest` > 120 ms albo słaba trafność literówek → podpowiedzi (tylko tytuły i kontakty) na Meilisearch z tokenami najemcy, pełne wyszukiwanie zostaje w PostgreSQL |
-| 3 | zdarzenie niesie tylko identyfikator; indeksator pobiera bieżący dokument; uzgadnianie nocne |
-| 4 | historia i zakładki Nexus One wyłącznie lokalnie (`<nexus-search-box>`); serwerowy indeks historii tylko po decyzji „historia Nexus One w indeksie” (krok „Indeks historii dla Nexus Search za zgodą”) |
-| 5 | wyłączenia: Password całkowicie; Wallet (przepustki do decyzji „indeksować przepustki”, dane finansowe zawsze); historia i zakładki One; treści E2E tylko `metadata_only`; współrzędne GPS zdjęć nigdy (najwyżej `place_name`); dane usług Premium poza indeksem Free; zawartość obrazów, audio i wideo poza Free |
-| 6 | wyszukiwanie w sieci przez adapter `WebSearchProvider`; rekomendacja: płatne API niezależnego indeksu z limitem dziennym na konto i budżetem miesięcznym z wyłącznikiem, przekierowanie jako rezerwa; SearXNG wyłącznie dev i przedsionki; dla agenta osobny licznik `search.web_agent_per_day` — **decyzja właściciela „Wyszukiwanie w sieci bez AI”** |
-| 7 | udostępnienia przez `acl` dokumentu właściciela i grupy udostępnień; odebranie natychmiast, nadanie po potwierdzeniu |
-| 8 | bez zapisu zapytań po stronie serwera i bez podpowiedzi z sieci; wyjątek: `query_id` 600 s w Premium |
-| 9 | `body_text` ≤ 16 000 znaków w indeksie |
-| 10 | jedna ekstrakcja tekstu w ekosystemie — `nexus-search`; Memory woła `/internal/extract` (`architektura-memory.md` D-08) |
-| 11 | indeks bez kopii zapasowej (dane pochodne); rekomendacja — decyzja o automatyzacji kopii należy do właściciela |
-| 12 | pobieranie stron (`web_fetch_page`) w rdzeniu `nexus-agent`, nie w Search (`architektura-agent-nexus.md`, decyzja „Przypisania sporne”) |
-| 13 | `deep_link` względny wobec korzenia aplikacji; adres z rejestru aplikacji Nexus Home |
-| 14 | zakresy: `nexus.search.write` (BFF strony Search), `nexus.search.read` (Nexus One bez `act`, Agent Nexus z `act`), `nexus.search.internal` (podpowiedzi powłoki, ekstrakcja), `nexus.<id>.internal` (indeksator wobec aplikacji); jeden klient `nexus-search-service` |
-| 15 | zdarzenia własne `search.*` tylko z odbiorcami w rejestrze (rozdział „Zdarzenia”) |
-| 16 | grupa `search.indexer` czyta wyłącznie strumienie aplikacji źródłowych; `search.events` — `identity`, `billing`, `home`, `memory` |
-| 17 | blokada zapisu po żądaniu usunięcia: `upsert` odrzuca dokument, gdy `sub` jest w `deletion_runs` albo w `search:deleted:<sub>` |
+| D-01 | jeden indeks centralny w `nexus-search`, zasilany zdarzeniami i trasą `search-documents` |
+| D-02 | silnik PostgreSQL 18 FTS; punkt rewizji: p95 `/suggest` > 120 ms albo słaba trafność literówek → podpowiedzi (tylko tytuły i kontakty) na Meilisearch z tokenami najemcy, pełne wyszukiwanie zostaje w PostgreSQL |
+| D-03 | zdarzenie niesie tylko identyfikator; indeksator pobiera bieżący dokument; uzgadnianie nocne |
+| D-04 | historia i zakładki Nexus One wyłącznie lokalnie (`<nexus-search-box>`); serwerowy indeks historii tylko po decyzji „historia Nexus One w indeksie” (krok „Indeks historii dla Nexus Search za zgodą”) |
+| D-05 | wyłączenia: Password całkowicie; Wallet (przepustki do decyzji „indeksować przepustki”, dane finansowe zawsze); historia i zakładki One; treści E2E tylko `metadata_only`; współrzędne GPS zdjęć nigdy (najwyżej `place_name`); dane usług Premium poza indeksem Free; zawartość obrazów, audio i wideo poza Free |
+| D-06 | wyszukiwanie w sieci przez adapter `WebSearchProvider`; rekomendacja: płatne API niezależnego indeksu z limitem dziennym na konto i budżetem miesięcznym z wyłącznikiem, przekierowanie jako rezerwa; SearXNG wyłącznie dev i przedsionki; dla agenta osobny licznik `search.web_agent_per_day` — **decyzja właściciela „Wyszukiwanie w sieci bez AI”** |
+| D-07 | udostępnienia przez `acl` dokumentu właściciela i grupy udostępnień; odebranie natychmiast, nadanie po potwierdzeniu |
+| D-08 | bez zapisu zapytań po stronie serwera i bez podpowiedzi z sieci; wyjątek: `query_id` 600 s w Premium |
+| D-09 | `body_text` ≤ 16 000 znaków w indeksie |
+| D-10 | jedna ekstrakcja tekstu w ekosystemie — `nexus-search`; Memory woła `/internal/extract` (`architektura-memory.md` D-08) |
+| D-11 | indeks bez kopii zapasowej (dane pochodne); rekomendacja — decyzja o automatyzacji kopii należy do właściciela |
+| D-12 | pobieranie stron (`web_fetch_page`) w rdzeniu `nexus-agent`, nie w Search (`architektura-agent-nexus.md`, decyzja „Przypisania sporne”) |
+| D-13 | `deep_link` względny wobec korzenia aplikacji; adres z rejestru aplikacji Nexus Home |
+| D-14 | zakresy: `nexus.search.write` (BFF strony Search), `nexus.search.read` (Nexus One bez `act`, Agent Nexus z `act`), `nexus.search.internal` (podpowiedzi powłoki, ekstrakcja), `nexus.<id>.internal` (indeksator wobec aplikacji); jeden klient `nexus-search-service` |
+| D-15 | zdarzenia własne `search.*` tylko z odbiorcami w rejestrze (rozdział „Zdarzenia”) |
+| D-16 | grupa `search.indexer` czyta wyłącznie strumienie aplikacji źródłowych; `search.events` — `identity`, `billing`, `home`, `memory` |
+| D-17 | blokada zapisu po żądaniu usunięcia: `upsert` odrzuca dokument, gdy `sub` jest w `deletion_runs` albo w `search:deleted:<sub>` |
 
 ### 10.3 Weryfikacja słownika polskiego (wykonana 2026-10-03)
 
@@ -604,25 +604,25 @@ Wspólny test: `nexus-search-contract test --base-url <aplikacja na przedsionku>
 
 | Krok aplikacji | Pozycja | Test |
 |---|---|---|
-| krok „Zdarzenia i trasy dla innych składników” | `?user_id=` obowiązkowy, element innego konta → 404; zakres `nexus.mail.internal`; `acl` pusty; `sensitivity=metadata_only` dla OpenPGP/S/MIME; `deep_link` względny; zdarzenie `mail.message.updated` | test kontraktowy; wiadomość zaszyfrowana → `body_text` pusty |
-| krok „Nexus Search w przeglądarce” | pozycja „Nexus Search” z adresem z rejestru aplikacji; `<nexus-search-box>` z `@nexus/search-ui` (Lit); żadne żądanie do API Search nie zawiera adresów ani tytułów z historii | `newtab.mjs` |
-| krok „Most Nextclouda i zdarzenia cloud.*” | usunięcie folderu → jedno `cloud.file.deleted` z `node_type = folder`; `cloud.share.deleted` z `file_id`, `share_type`, `recipient_user_id`, także przy wygaśnięciu udziału | wygaśnięcie udziału → `cloud.share.deleted` ≤ 60 s |
-| krok „Dokumenty dla indeksu Search” | `?user_id=`; `content_url` podpisany HMAC-SHA256, ważny 300 s, jednorazowy; lista `?path_prefix=` zwraca wyłącznie gałąź folderu; `acl.users` bez udziałów wygasłych | drugie użycie → 403, zmiana pliku → 409, plik w koszu → 404 |
-| krok „Zdarzenia photos.* i dokumenty Search” | `?user_id=`; dokument bez GPS (`place_name`); `photos.album.*` bez `title` | test kontraktowy |
+| `mail.05` | `?user_id=` obowiązkowy, element innego konta → 404; zakres `nexus.mail.internal`; `acl` pusty; `sensitivity=metadata_only` dla OpenPGP/S/MIME; `deep_link` względny; zdarzenie `mail.message.updated` | test kontraktowy; wiadomość zaszyfrowana → `body_text` pusty |
+| `one.19` | pozycja „Nexus Search” z adresem z rejestru aplikacji; `<nexus-search-box>` z `@nexus/search-ui` (Lit); żadne żądanie do API Search nie zawiera adresów ani tytułów z historii | `newtab.mjs` |
+| `cloud.13` | usunięcie folderu → jedno `cloud.file.deleted` z `node_type = folder`; `cloud.share.deleted` z `file_id`, `share_type`, `recipient_user_id`, także przy wygaśnięciu udziału | wygaśnięcie udziału → `cloud.share.deleted` ≤ 60 s |
+| `cloud.14` | `?user_id=`; `content_url` podpisany HMAC-SHA256, ważny 300 s, jednorazowy; lista `?path_prefix=` zwraca wyłącznie gałąź folderu; `acl.users` bez udziałów wygasłych | drugie użycie → 403, zmiana pliku → 409, plik w koszu → 404 |
+| `photos.10` | `?user_id=`; dokument bez GPS (`place_name`); `photos.album.*` bez `title` | test kontraktowy |
 | krok „Proces worker”, krok „Dokumenty wyszukiwania” | `calendar.calendar.unshared`; `search.indexer` w konsumentach `calendar.calendar.shared`; `acl.groups` = `calendar:calendar:<id>`; `search-acl-groups` | `DELETE /calendars/{id}/shares/{principal}` → `calendar.calendar.unshared` ≤ 60 s; test kontraktowy |
 | krok „Zdarzenia contacts.* i dokumenty wyszukiwania” | `?user_id=`; `acl` pusty | test kontraktowy |
-| krok „Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień” | `?user_id=` = autor wiadomości; `acl.groups` = `chat:conversation:<id>`; `search-acl-groups` = aktywni członkowie | test kontraktowy |
+| `chat.11` | `?user_id=` = autor wiadomości; `acl.groups` = `chat:conversation:<id>`; `search-acl-groups` = aktywni członkowie | test kontraktowy |
 
 ## 11. Rejestr decyzji i sprawy do decyzji właściciela
 
 | Id | Decyzja | Stan |
 |---|---|---|
 | 1–3, 7–10, 13–17 | rozdział „Decyzje” | przyjęte |
-| 4 | historia i zakładki Nexus One wyłącznie lokalnie | przyjęta do decyzji właściciela „historia Nexus One w indeksie” (rekomendacja: lokalnie) |
-| 5 | wyłączenia z indeksu | przyjęta; przepustki Wallet — decyzja właściciela „indeksować przepustki” (rekomendacja: poza indeksem) |
-| 6 | dostawca wyszukiwania w sieci, limity i budżet | **decyzja właściciela „Wyszukiwanie w sieci bez AI”** (rekomendacja: płatne API niezależnego indeksu + przekierowanie jako rezerwa) |
-| 11 | indeks poza kopiami zapasowymi | rekomendacja; decyzja właściciela |
-| 12 | pobieranie stron w `nexus-agent` | przyjęta (`architektura-agent-nexus.md`, decyzja „Przypisania sporne”) |
+| D-04 | historia i zakładki Nexus One wyłącznie lokalnie | przyjęta do decyzji właściciela „historia Nexus One w indeksie” (rekomendacja: lokalnie) |
+| D-05 | wyłączenia z indeksu | przyjęta; przepustki Wallet — decyzja właściciela „indeksować przepustki” (rekomendacja: poza indeksem) |
+| D-06 | dostawca wyszukiwania w sieci, limity i budżet | **decyzja właściciela „Wyszukiwanie w sieci bez AI”** (rekomendacja: płatne API niezależnego indeksu + przekierowanie jako rezerwa) |
+| D-11 | indeks poza kopiami zapasowymi | rekomendacja; decyzja właściciela |
+| D-12 | pobieranie stron w `nexus-agent` | przyjęta (`architektura-agent-nexus.md`, decyzja „Przypisania sporne”) |
 | — | koperta zdarzeń, protokół usuwania i eksportu, kontrola zdrowia, outbox, deklaracja punktów | według `architektura-nexus.md`, załącznik „Kontrakty wspólne — treść pełna” (rozstrzygnięcia od „Koperta zdarzeń” do „Punkty Premium w aplikacjach Free”) |
 
 ## Załącznik 1. Kontrakt wspólny — wiersze dotyczące Nexus Search (`solutions/04-r04.md` i kontrakt aplikacji Free)

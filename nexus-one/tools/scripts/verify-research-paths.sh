@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kontrola badań nad Chromium: każda ścieżka drzewa Chromium wymieniona w docs/research/*.md musi istnieć w przypiętej wersji.
+# Kontrola F1: każda ścieżka drzewa Chromium wymieniona w docs/research/*.md musi istnieć w przypiętej wersji.
 # Za ścieżkę Chromium uznawany jest tekst w `...` zaczynający się od katalogu głównego drzewa (np. `content/…`).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

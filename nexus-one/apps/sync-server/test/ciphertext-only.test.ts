@@ -41,7 +41,7 @@ async function clientWithCustomPassphrase(userId: string): Promise<SyncTestClien
   return client;
 }
 
-describe('KS9: w bazie tylko szyfrogramy danych wrażliwych', () => {
+describe('wymaganie kontraktu Sync: w bazie tylko szyfrogramy danych wrażliwych, zapis niezaszyfrowany przez API kończy się kodem 422', () => {
   it('odrzuca zapis jawny każdego typu wrażliwego i nie zostawia jego treści w bazie', async () => {
     const userId = randomUUID();
     const client = await clientWithCustomPassphrase(userId);

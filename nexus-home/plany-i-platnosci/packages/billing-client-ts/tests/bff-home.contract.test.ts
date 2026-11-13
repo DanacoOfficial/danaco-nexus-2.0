@@ -25,7 +25,7 @@ function createPlanBff(fakeFetch: typeof fetch): PlanBff {
   };
 }
 
-describe("kontrakt BFF Nexus Home (home.09) przeciw atrapie nexus-billing", () => {
+describe("kontrakt BFF Nexus Home (plan i płatności) przeciw atrapie nexus-billing", () => {
   const checkoutBody = {
     tier: "premium",
     period: "year",

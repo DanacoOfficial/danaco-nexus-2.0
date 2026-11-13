@@ -27,7 +27,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Tokeny | `aud` = `nexus-home`; zakresy `nexus.home.read`, `nexus.home.write`; zakres wewnętrzny `nexus.home.internal`; klienci `nexus-home-web`, `nexus-home-service` |
 | Zdarzenia | wydawca `home.*` (strumień `nexus:events:home`); grupy odbiorcze `home.events`, `home.notifier` |
 
-Numeracja rozdziałów jest wspólna dla pary plików: rozdziały „Rola, zakres Free/Premium i ochrona danych”, „Architektura”, „Rejestr decyzji i sprawy do decyzji właściciela” i „Styki” są w tym pliku, rozdział „Plan wykonawczy” — w `plan-wykonawczy-home.md`. Kroki planu są opisane tytułami w tabeli kroków tego planu; kroki innych planów zapisuje się tytułami (`architektura-nexus.md`, rozdział „Oznaczenia kroków planów”).
+Numeracja rozdziałów jest wspólna dla pary plików: rozdziały „Rola, zakres Free/Premium i ochrona danych”, „Architektura”, „Rejestr decyzji i sprawy do decyzji właściciela” i „Styki” są w tym pliku, rozdział „Plan wykonawczy” — w `plan-wykonawczy-home.md`. Kroki planu mają identyfikatory `home.01` … `home.17`; kroki innych planów zapisuje się `<składnik>.<numer>` (`architektura-nexus.md` rozdz. 0.5).
 
 ## 1. Rola, zakres Free/Premium i ochrona danych
 
@@ -708,9 +708,9 @@ Wymagania do `architektura-tozsamosc.md` wynikające z ekranu: obsługa `prompt=
 | `nexus-platform` (`architektura-platforma.md`, części „Usługi serwera, środowiska, izolacja, panel operatora” i „Potok repozytoriów i wydań, budowa główna”) | PostgreSQL, Valkey z ACL, Caddy z rejestru `skladniki.json`, sekrety (`LoadCredential`), jednostki systemd, porty; potok kontrola jakości → przedsionek repozytorium → produkcja wewnętrzna; `registry/apps.json` z budowy głównej; rejestr pakietów; pakiety `nexus-api-contracts`, `@nexus/api-contracts`; katalog problemów | rozwiązanie „Potok repozytoriów i wydań” |
 | `architektura-nexus.md` | schemat rejestru, `shell-context.schema.json`, katalog problemów, koperta zdarzeń, kontrakt punktu rozszerzenia, topologia adresów (`urls.<etap>.json`) | `architektura-nexus.md` |
 | (migracja z Nexusa 1.0 – poza planem 2.0) | przeniesienie `ustawienia_konta` i `portal_users.company` według rozdziału „Odwzorowanie `ustawienia_konta` i `portal_users.company` przy migracji”; przekierowania starych adresów na trasy Home | rozwiązanie „Start bez migracji danych z Nexusa 1.0” |
-| rozwiązanie „Wspólne dane i synchronizacja” | transport zdarzeń (biblioteka szyny, instancja Valkey szyny) | `solutions/04-r04.md` |
-| rozwiązanie „Powiadomienia w ekosystemie Nexus” | moduł `notifications` w tym samym repozytorium (rozdział „Centrum powiadomień”) | `solutions/07-r07.md` |
-| rozwiązanie „Bezpieczeństwo i RODO ekosystemu Nexus” | format części eksportu ze wszystkich aplikacji | `solutions/13-r13.md` |
+| r04 | transport zdarzeń (biblioteka szyny, instancja Valkey szyny) | `solutions/04-r04.md` |
+| r07 | moduł `notifications` w tym samym repozytorium (rozdział „Centrum powiadomień”) | `solutions/07-r07.md` |
+| r13 | format części eksportu ze wszystkich aplikacji | `solutions/13-r13.md` |
 
 #### 2.9.2 Wdrożenie na platformie (wejście dla `architektura-platforma.md`, części „Usługi serwera, środowiska, izolacja, panel operatora”)
 
@@ -853,10 +853,10 @@ Centrum powiadomień ekosystemu działa w repozytorium `nexus-home`; projekt szc
 | `nexus-one` | `start_app`, `theme`, `language` dla WebUI i strony startowej przeglądarki | odczyt preferencji przez API wewnętrzne Home (serwer Sync jako klient `nexus-one-service`) |
 | `nexus-calendar` | `time_zone`, `week_start`, `date_format` jako jedno źródło | odczyt z kontekstu albo zdarzenia; brak własnej kopii strefy w ustawieniach Calendar |
 | eksport i usunięcie (wszystkie aplikacje) | — | części eksportu do `PUT /api/identity/v1/internal/exports/{id}/parts/{skladnik}` po `identity.account.export_requested`; usunięcie danych po `identity.account.deleted` z potwierdzeniem `receipts/{skladnik}` w `nexus-identity` (`architektura-nexus.md`, załącznik „Usunięcie konta i eksport danych”); Nexus Home nie przyjmuje części innych składników |
-| rozwiązanie „Wspólne dane i synchronizacja” | `event_outbox` i koperty zdarzeń `home.*` (rozstrzygnięcia „Koperta zdarzeń” i „Tabela wychodząca”) | transport, gwarancje dostarczenia, nazwa strumienia dla kolumny `stream` |
-| rozwiązanie „Powiadomienia w ekosystemie Nexus” | `notifications` z rozdziału „Podział ustawień i właściciele” jako jedyne źródło preferencji powiadomień; przeniesienie `push_subscriptions` do centrum powiadomień (migracja z Nexusa 1.0 — poza planem 2.0) | komponent subskrypcji push tej przeglądarki do osadzenia w `NotificationsSection`; licznik nieprzeczytanych dla powłoki |
-| rozwiązanie „Cennik i lejek” | zdarzenia `home.onboarding.completed`, `home.premium_extension.viewed`, `home.premium_extension.activated`; punkty styku w panelu (przycisk „Zobacz plany”), banery propozycji planu przy limitach | treść i ceny planów (przez `nexus-billing`, załącznik „Oferta, ceny i limity planów”) |
-| rozwiązanie „Wsparcie i eksploatacja” | odsyłacz „Pomoc” w menu konta, strony typów problemów | adres centrum pomocy i strony stanu usług |
+| r04 | `event_outbox` i koperty zdarzeń `home.*` (rozstrzygnięcia „Koperta zdarzeń” i „Tabela wychodząca”) | transport, gwarancje dostarczenia, nazwa strumienia dla kolumny `stream` |
+| r07 | `notifications` z rozdziału „Podział ustawień i właściciele” jako jedyne źródło preferencji powiadomień; przeniesienie `push_subscriptions` do centrum powiadomień (migracja z Nexusa 1.0 — poza planem 2.0) | komponent subskrypcji push tej przeglądarki do osadzenia w `NotificationsSection`; licznik nieprzeczytanych dla powłoki |
+| r14 | zdarzenia `home.onboarding.completed`, `home.premium_extension.viewed`, `home.premium_extension.activated`; punkty styku w panelu (przycisk „Zobacz plany”), banery propozycji planu przy limitach | treść i ceny planów (przez `nexus-billing`, załącznik „Oferta, ceny i limity planów”) |
+| r15 | odsyłacz „Pomoc” w menu konta, strony typów problemów | adres centrum pomocy i strony stanu usług |
 
 ### 5.3 Z usługami Nexus Premium
 
@@ -866,5 +866,5 @@ Centrum powiadomień ekosystemu działa w repozytorium `nexus-home`; projekt szc
 | `nexus-ai`, `nexus-workspace` | `app_settings` dla `send_key`, `voice`, `code_editor` (przeniesione z `POLA` i `ustawienia/index.tsx`) | schematy ustawień tych aplikacji |
 | `nexus-workspace` | ekran `/organization/join` przekazujący przeglądarkę z tokenem zaproszenia | adres przyjęcia zaproszenia do organizacji Business; członkowie i role organizacji w Workspace |
 | `nexus-memory` | — | obsługa `identity.account.deleted` i `identity.account.export_requested` (część eksportu) |
-| rozwiązanie „Bezpieczeństwo i RODO ekosystemu Nexus” | przepływ interfejsu eksportu i usunięcia, część `home` eksportu | format części eksportu i procedura usunięcia we wszystkich aplikacjach (koordynacja `nexus-identity`) |
-| rozwiązanie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus” | ekran `/zaloguj` jako wspólny dla klientów natywnych (przeglądarka systemowa) | decyzja o kluczach urządzeń i aplikacjach natywnych (sprawa „Formularz wydawania kluczy urządzeń `nxd_`” z rozdziału „Sprawy do decyzji właściciela”) |
+| r13 | przepływ interfejsu eksportu i usunięcia, część `home` eksportu | format części eksportu i procedura usunięcia we wszystkich aplikacjach (koordynacja `nexus-identity`) |
+| r09 | ekran `/zaloguj` jako wspólny dla klientów natywnych (przeglądarka systemowa) | decyzja o kluczach urządzeń i aplikacjach natywnych (sprawa „Formularz wydawania kluczy urządzeń `nxd_`” z rozdziału „Sprawy do decyzji właściciela”) |

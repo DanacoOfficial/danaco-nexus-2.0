@@ -56,7 +56,7 @@ Kolejność wierszy tabel nie oznacza kolejności wykonania. **Kolejność wykon
 | 16 | Most przejściowy monolitu Nexus AI | 4 | 55 | 75,5–79,5 | warunek okna przełączenia migracji (tożsamość, płatności i profil Home) |
 | 17 | Obserwowalność i kontrole | 3 | 58 | 91,5–94,5 | po panelu operatora (krok „Panel operatora — API”) |
 | 18 | Wydanie składnika platnosci | 2 | 60 | 94,5–96,5 | wydanie wewnętrzne `nexus-billing` (`plan-wykonawczy-nexus.md`, rozdział „Terminy wydań wewnętrznych (wariant zalecany)”) |
-| 19 | Przełączenie produkcji (wykonuje plan `migracja`) | 2 | 62 | 96,5–98,5 | okno przełączenia migracji (tożsamość, płatności i profil Home) (krok okna migracji o numerze 18) |
+| 19 | Przełączenie produkcji (wykonuje plan `migracja`) | 2 | 62 | 96,5–98,5 | okno przełączenia migracji (tożsamość, płatności i profil Home) (`migracja.18`) |
 
 Kryteria uruchamia kontrola jakości CI `nexus-billing` z szablonu z kroku „Szkielet repozytorium” (runner własny, Python 3.12.14, pytest na PostgreSQL 18 klastra CI, ruff, mypy `--strict` dla `src/`, vitest dla `clients/typescript`, `oasdiff breaking`, `schemathesis`, gitleaks, osv-scanner). Kroki modułu `entitlements` (silnik, katalog, liczniki, rezerwacje limitów) są w części „Model uprawnień Free/Premium” — tu nie są liczone drugi raz.
 

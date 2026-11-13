@@ -73,4 +73,4 @@ format).
 
 - Nowy dostawca to jeden adapter i atrapa formatu przewodowego w testach.
 - Zmiana formatu API dostawcy wymaga zmiany adaptera. Testy na atrapach formatów wykrywają regresje po naszej
-  stronie, ale nie zmiany po stronie dostawcy. Test dymny z prawdziwymi kluczami trafia do fazy testów całości (E2E).
+  stronie, ale nie zmiany po stronie dostawcy. Test dymny z prawdziwymi kluczami trafia do F14.

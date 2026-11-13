@@ -39,7 +39,7 @@ function legacyValues(theme: Extract<Theme, "light" | "dark">): Map<string, stri
 describe.each(["light", "dark"] as const)(
   "zgodność z nexus-ai/design-tokens/dist/tokens.css, motyw %s",
   (theme) => {
-    it("każda zmienna Nexus AI ma odpowiednik z tą samą rozwiązaną wartością poza zmianami z tabeli 2.2.3", async () => {
+    it("każda zmienna Nexus AI ma odpowiednik z tą samą rozwiązaną wartością poza zmianami z tabeli „Konflikty wartości tokenów i rozstrzygnięcia”", async () => {
       const set = await tokenSet();
       const current = valuesByVariable([...set.core, ...set.themes[theme]]);
       const missing: string[] = [];

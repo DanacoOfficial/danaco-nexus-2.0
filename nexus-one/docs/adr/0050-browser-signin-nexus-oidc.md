@@ -74,7 +74,7 @@ Nexusa każde drugie równoległe odświeżenie albo pierwsze po restarcie uniew
 - Testy jednostkowe Chromium `OAuth2AccessTokenManager` z dowolnymi identyfikatorami konsumentów nie
   odpowiadają już zachowaniu nakładki (nie są uruchamiane w kontrolach jakości Nexus One).
 - Usługi Nexus Account, Cloud i Copilot z ADR-0020–0024 przestają być używane przez przeglądarkę; asystent
-  (ADR-0049), chmura i polityki rodzinne przechodzą na API Nexusa w kolejnych etapach Nexusa („Chmura WebDAV i zasady profilu”, logowanie dostawcami, „Organizacje, rodziny i zasady profilu”, „Następne wydarzenia”). Testy E2E
+  (ADR-0049), chmura i polityki rodzinne przechodzą na API Nexusa w kolejnych etapach (E2–E6). Testy E2E
   `assistant-panel`, `cloud-backup`, `family-policy` dotyczą starego układu i zostaną przepisane razem z nimi.
 - Cofnięcie urządzenia w Nexusie działa po wygaśnięciu tokenu dostępu (do 15 min).
 - Test `sync-two-profiles` sprawdza odmowę zgody, logowanie dwóch profili, synchronizację i ponowne

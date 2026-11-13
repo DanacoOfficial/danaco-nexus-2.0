@@ -1,11 +1,11 @@
 #!/bin/bash
-# Hook pre-push repozytorium projektu w układzie monorepo (wzorzec template-monorepo, rewizja c57f80ce z 14.10.2026;
-# ochrona `main` proceduralna — wariant bez reguł gałęzi, bo plan konta GitHub na nie nie pozwala). Instalacja w klonie: `git config core.hooksPath` na katalog
+# Hook pre-push repozytorium projektu w układzie monorepo (wzorzec template-monorepo; ochrona `main` proceduralna — R-14 wariant B,
+# bo plan konta GitHub nie pozwala na reguły gałęzi). Instalacja w klonie: `git config core.hooksPath` na katalog
 # z tym plikiem albo kopia do .git/hooks/pre-push (prawo wykonania).
 # Odrzuca: push do main z sesji nieodblokowanej, push nadpisujący historię (cel nie jest przodkiem wypychanego
 # commita — odpowiednik --force), usunięcie gałęzi main, wypchnięcie zakresu z trafieniem gitleaks. gitleaks działa tylko na danaco-nexus, więc na innym
 # serwerze zakres commitów jest skanowany `gitleaks git` (z .gitleaksignore repozytorium) na danaco-nexus, a bez klonu tam — strumieniem przez SSH (`gitleaks stdin --redact`; wartości nie wracają na ekran).
-# Obejście `--no-verify` jest dozwolone wyłącznie na polecenie Danaco Official (zasada planu o obejściu weryfikacji).
+# Obejście `--no-verify` jest dozwolone wyłącznie na polecenie Danaco Official (zasada 10 planu).
 # Procedura push (klucz deploy czyta tylko konto danaco-agent): `sudo danaco-git-push <katalog-klonu> [origin main]`
 # z sesji Code CLI — push jako danaco-agent w zakresie danaco-agent-danaco-official-git-push-<id>, którego znacznik
 # dziedziczy stan odblokowania wywołującego; repozytorium na drugim serwerze: `danaco-git-push --zdalnie <serwer> …`.
@@ -28,7 +28,7 @@ skan() { # zakres commitów -> kod 0, gdy gitleaks nie znalazł sekretów
 		git log -p --no-color "$1" | ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus 'gitleaks stdin --no-banner --redact' >/dev/null 2>&1
 	fi
 }
-# Push do main tylko z sesji odblokowanej (wzorzec template-monorepo, krok ochrony `main` przez sesję odblokowaną): znacznik /run/danaco-sessions/<zakres> sesji
+# Push do main tylko z sesji odblokowanej (plan P11.n krok 5): znacznik /run/danaco-sessions/<zakres> sesji
 # (zakres systemd danaco-agent-* procesu; zapis danaco-session-namespace) z `zawsze_odblokowane` albo ważnym
 # `odblokowana_do` — ta sama reguła co danaco-session-check i guards/session_marker.py.
 sesja_odblokowana() {

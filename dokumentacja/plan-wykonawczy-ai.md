@@ -13,7 +13,7 @@
 
 ## 0. Kontrakty wspólne i oznaczenia
 
-Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdział „Rozstrzygnięcia wiążące (2026-10-04)” i załącznik „Kontrakty wspólne — treść pełna”); wartości składnika podaje `architektura-ai.md`, rozdział „Kontrakty wspólne, wartości składnika i oznaczenia”. Kroki zapisano w tabeli kroków wykonawczych (od kroku „Szkielet repozytorium nexus-ai 2.0”); zależności od innych planów zapisano tytułami ich kroków, kroki rozwiązań przekrojowych — tytułami z ich dokumentów, np. krok „Schematy” (`solutions/04-r04.md`), krok „Warunek wejścia” (`solutions/12-r12.md`), krok „Kontrola 7 z migawką reguł i regułami własnymi” (`architektura-platforma.md`) (`architektura-nexus.md`, rozdział „Oznaczenia kroków planów”).
+Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdział „Rozstrzygnięcia wiążące (2026-10-04)” i załącznik „Kontrakty wspólne — treść pełna”); wartości składnika podaje `architektura-ai.md`, rozdział „Kontrakty wspólne, wartości składnika i oznaczenia”. Kroki mają identyfikatory `ai.01` …; zależności od innych planów zapisano tytułami ich kroków, kroki rozwiązań przekrojowych — tytułami z ich dokumentów, np. krok „Schematy” (`solutions/04-r04.md`), krok „Warunek wejścia” (`solutions/12-r12.md`), krok „Kontrola 7 z migawką reguł i regułami własnymi” (`architektura-platforma.md`) (`architektura-nexus.md`, rozdział „Oznaczenia kroków planów”).
 
 ## 1. Podsumowanie, etapy i kamienie milowe
 
@@ -116,15 +116,15 @@ Artefakt: koło `nexus_ai-<wersja>-py3-none-any.whl`, koło `nexus_ai_agent_tool
 
 | Nr | Wobec | Wymaganie | Stan |
 |---|---|---|---|
-| 1 | `architektura-agent-nexus.md` | `ToolContext.complete` — wywołanie modelu z narzędzia bez rozmowy, rozliczane w zadaniu; narzędzia `translate_text`, `quick_action` (ukryte) | przyjęte (`plan-wykonawczy-agent-nexus.md`, rozdział „Wkład do planu głównego i zależności między składnikami”) |
-| 2 | `architektura-agent-nexus.md` | typ `context_refs` `ai:page` z `content` (`url`, `title`, `text` ≤ 60 000) | przyjęte (`architektura-agent-nexus.md`, rozdział „Jedna postać context_refs”) |
-| 3 | `architektura-agent-nexus.md` | lista dozwolona `ai` → `sam3`, `florence2`, `moondream`; narzędzie `describe_image` | przyjęte (`architektura-agent-nexus.md`, rozdział „agent.service_program_allowlist”) |
-| 4 | `architektura-agent-nexus.md` | trasa eksportu rozmów dla części `ai` | odrzucone: rozmowy w części `agent/` eksportu konta (krok „Kontrakt prywatności” w `plan-wykonawczy-agent-nexus.md`) |
-| 5 | `architektura-agent-nexus.md` | `@nexus/sse-client` jako osobny artefakt | przyjęte (krok „Pakiety klienckie i biblioteka piaskownicy” w `plan-wykonawczy-agent-nexus.md`) |
-| 6 | `architektura-agent-nexus.md` | `@nexus/agent-conversation` z `Markdown.tsx` i testami; `_tworczy` jako kod wyjściowy `@nexus/agent-embed` | przyjęte (`architektura-agent-nexus.md`, rozdział „Pakiety klienckie clients/js”) |
-| 7 | `architektura-memory.md`, `architektura-audio.md`, `architektura-home.md` | ustawienia rozmowy głosowej jako ustawienia aplikacji `ai` w Nexus Home | przyjęte (`architektura-memory.md`, decyzja „Ustawienia głosu i rozmowy głosowej”, `architektura-audio.md`, decyzja „Głos wybrany przez użytkownika”, krok „Ustawienia aplikacji” w `plan-wykonawczy-home.md`) |
-| 8 | właściciel, `architektura-platforma.md`, część „Potok repozytoriów i wydań, budowa główna” | repozytoria klientów natywnych `nexus-mobile`, `nexus-desktop` (wariant C) | decyzja właściciela (`architektura-nexus.md`, rozdział „Sprawy do decyzji właściciela”, sprawa „Repozytoria klientów natywnych”) |
-| 9 | `architektura-agent-nexus.md` | trasa WebSocket przekaźnika `pc_*` i lista komputerów z wymaganiami bezpieczeństwa (token OIDC zamiast `nxd_`, zatwierdzenie `pc_powershell`, polityka, limity, odrzucenie Free); wywołanie `web_fetch_page` zadaniem `kind=tool` | przyjęte (`GET /api/agent/v1/devices/ws`, `GET /api/agent/v1/devices`) |
+| W-01 | `architektura-agent-nexus.md` | `ToolContext.complete` — wywołanie modelu z narzędzia bez rozmowy, rozliczane w zadaniu; narzędzia `translate_text`, `quick_action` (ukryte) | przyjęte (`plan-wykonawczy-agent-nexus.md`, rozdział „Wkład do planu głównego i zależności między składnikami”) |
+| W-02 | `architektura-agent-nexus.md` | typ `context_refs` `ai:page` z `content` (`url`, `title`, `text` ≤ 60 000) | przyjęte (`architektura-agent-nexus.md`, rozdział „Jedna postać context_refs”) |
+| W-03 | `architektura-agent-nexus.md` | lista dozwolona `ai` → `sam3`, `florence2`, `moondream`; narzędzie `describe_image` | przyjęte (`architektura-agent-nexus.md`, rozdział „agent.service_program_allowlist”) |
+| W-04 | `architektura-agent-nexus.md` | trasa eksportu rozmów dla części `ai` | odrzucone: rozmowy w części `agent/` eksportu konta (krok „Kontrakt prywatności” w `plan-wykonawczy-agent-nexus.md`) |
+| W-05 | `architektura-agent-nexus.md` | `@nexus/sse-client` jako osobny artefakt | przyjęte (krok „Pakiety klienckie i biblioteka piaskownicy” w `plan-wykonawczy-agent-nexus.md`) |
+| W-06 | `architektura-agent-nexus.md` | `@nexus/agent-conversation` z `Markdown.tsx` i testami; `_tworczy` jako kod wyjściowy `@nexus/agent-embed` | przyjęte (`architektura-agent-nexus.md`, rozdział „Pakiety klienckie clients/js”) |
+| W-07 | `architektura-memory.md`, `architektura-audio.md`, `architektura-home.md` | ustawienia rozmowy głosowej jako ustawienia aplikacji `ai` w Nexus Home | przyjęte (`architektura-memory.md`, decyzja „Ustawienia głosu i rozmowy głosowej”, `architektura-audio.md`, decyzja „Głos wybrany przez użytkownika”, krok „Ustawienia aplikacji” w `plan-wykonawczy-home.md`) |
+| W-08 | właściciel, `architektura-platforma.md`, część „Potok repozytoriów i wydań, budowa główna” | repozytoria klientów natywnych `nexus-mobile`, `nexus-desktop` (wariant C) | decyzja właściciela (`architektura-nexus.md`, rozdział „Sprawy do decyzji właściciela”, sprawa „Repozytoria klientów natywnych”) |
+| W-09 | `architektura-agent-nexus.md` | trasa WebSocket przekaźnika `pc_*` i lista komputerów z wymaganiami bezpieczeństwa (token OIDC zamiast `nxd_`, zatwierdzenie `pc_powershell`, polityka, limity, odrzucenie Free); wywołanie `web_fetch_page` zadaniem `kind=tool` | przyjęte (`GET /api/agent/v1/devices/ws`, `GET /api/agent/v1/devices`) |
 
 ## 3. Klienci natywni (`solutions/09-r09.md`)
 

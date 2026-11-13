@@ -76,7 +76,7 @@ def _count_notes(suite_run: SuiteRun) -> list[str]:
 def count_tests(context: Context) -> Outcome:
     all_items = suite_runs(context)
     if not all_items:
-        return Outcome.red("liczba testów", ["brak przebiegu testów (kontrola 16)"])
+        return Outcome.red("liczba testów", ["brak przebiegu testów (kontrola „Testy”)"])
     notes = [note for suite_run in all_items for note in _count_notes(suite_run)]
     return Outcome.from_notes(
         "liczba testów",

@@ -81,8 +81,8 @@ const EXAMPLE_FROM_ARCHITECTURE = {
   },
 };
 
-describe("schemat ShellContext v1 (kontrakt K02)", () => {
-  it("przykład z 2.4.2 (pole org_id, active true przy planie premium) przechodzi walidację", () => {
+describe("schemat ShellContext v1 (kontrakt schematu shell-context.schema.json)", () => {
+  it("przykład z rozdziału „Powłoka nawigacji — kontrakt” (pole org_id, active true przy planie premium) przechodzi walidację", () => {
     expect(contextErrors(EXAMPLE_FROM_ARCHITECTURE)).toEqual([]);
   });
 
@@ -119,7 +119,7 @@ describe("extensions/premium.json", () => {
     expect(premiumFileErrors(file)).toEqual([]);
   });
 
-  it("deklaruje punkt dla każdej z 6 wartości placement z rozdz. 2.4.3.1", () => {
+  it(`deklaruje punkt dla każdej z 6 wartości placement z rozdziału „Komponent slotu punktów rozszerzeń”`, () => {
     const placements = file.extensions.map((point) => point.place.placement).sort();
     expect(placements).toEqual(
       [
@@ -146,7 +146,7 @@ describe("extensions/premium.json", () => {
   });
 });
 
-describe("katalog problemów (kontrakt K01)", () => {
+describe("katalog problemów (kontrakt katalogu błędów RFC 9457)", () => {
   it("zna typy wymagany-premium i limit-planu oraz wartości reason używane przez baner", () => {
     for (const reason of [
       "plan_without_ai",

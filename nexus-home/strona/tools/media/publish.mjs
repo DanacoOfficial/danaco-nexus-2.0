@@ -15,7 +15,7 @@ const errors = [];
 
 for (const file of files) if (!bySha.has(file)) errors.push(`plik ${file} użyty na stronach nie ma wpisu w manifeście deploy/media.json`);
 for (const exceeded of przekroczenia(files.filter((file) => bySha.has(file)).map((file) => bySha.get(file)))) {
-  errors.push(`${exceeded.sciezka}: ${exceeded.rodzaj} ${exceeded.rozmiar} B przekracza budżet R9 ${exceeded.limit} B`);
+  errors.push(`${exceeded.sciezka}: ${exceeded.rodzaj} ${exceeded.rozmiar} B przekracza limit rozmiaru mediów ${exceeded.limit} B`);
 }
 
 if (!existsSync(mediaRoot)) {

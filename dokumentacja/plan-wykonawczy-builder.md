@@ -43,7 +43,7 @@ Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | 1. Strony z podglądem, publikacją i cofnięciem | „E2E stron”, „Domena hostingu” | publikacja pod `/s/` i subdomeną hostingu |
 | 2. Domeny własne z TLS | „Domeny własne” | strony klientów pod ich domenami |
 | 3. Builder na produkcji wewnętrznej | „Wydanie: przedsionek składnika → produkcja wewnętrzna” | wpis w `components.lock.json`; okno przełączenia migracji: chmura, AI, strony, witryna |
-| 4. Sklep i CRM dla klientów | „Pomocnik danaco-builder-instancja” po kroku „Zestaw tests/instances/test_izolacja.py w kontroli jakości na serwerze”, „Receptura sklepu shop_woocommerce i shop_medusa”, „Receptura CRM crm_espocrm”, „Aktualizacje instancji”, „Kontrakt prywatności” | instancje aplikacji biznesowych |
+| B4. Sklep i CRM dla klientów | „Pomocnik danaco-builder-instancja” po kroku „Zestaw tests/instances/test_izolacja.py w kontroli jakości na serwerze”, „Receptura sklepu shop_woocommerce i shop_medusa”, „Receptura CRM crm_espocrm”, „Aktualizacje instancji”, „Kontrakt prywatności” | instancje aplikacji biznesowych |
 
 ## 2. Kroki wykonawcze
 

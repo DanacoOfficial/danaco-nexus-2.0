@@ -19,7 +19,7 @@ z inną kompilacją Chromium.
 |---|---|---|---|
 | zimny start | 1282 ms | 1192–1363 ms | spełniony |
 | nowa karta (FCP) | 708 ms | 652–736 ms | przekroczony w tej konfiguracji |
-| pamięć, 10 kart | 1080 MB PSS | — | porównanie z Edge: blokada porównania z Microsoft Edge (brak zainstalowanego Edge) |
+| pamięć, 10 kart | 1080 MB PSS | — | porównanie z Edge: B10 |
 
 ## Wnioski
 
@@ -29,10 +29,10 @@ z inną kompilacją Chromium.
   i bez PGO bywają wolniejsze o kilkadziesiąt procent. Na tej podstawie nie wolno jednak deklarować spełnienia
   budżetu nowej karty. Rozstrzygają dwa działania:
   1. pomiar na budowie wydania (`linux_x64_official`: ThinLTO, PGO) z renderowaniem GPU na hoście z
-     wyświetlaczem — kontrola fazy testów całości (E2E);
-  2. własna strona nowej karty Nexus (faza stron Nexus WebUI; strony wewnętrzne pod `nexus://`): lekki szablon Lit bez modułów zdalnych, z budżetem
+     wyświetlaczem — kontrola F14;
+  2. własna strona nowej karty Nexus (F9, strony wewnętrzne pod `nexus://`): lekki szablon Lit bez modułów zdalnych, z budżetem
      wydajności w teście.
-- Pamięć: wynik bazowy do porównania z Microsoft Edge na tym samym scenariuszu (blokada porównania z Microsoft Edge).
+- Pamięć: wynik bazowy do porównania z Microsoft Edge na tym samym scenariuszu (B10).
 
 ## Porównanie z Microsoft Edge — 2026-09-30, host bez obciążenia (load 8–9)
 

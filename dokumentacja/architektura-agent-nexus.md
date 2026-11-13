@@ -1198,8 +1198,8 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 |---|---|---|---|
 | praca agenta | Praca Agenta Nexus (Premium) | `agent-nexus`, `ai`, `agents` | tylko Premium |
 | przekazanie do modelu | Przekazanie do dostawcy modelu (Premium) | `agent-nexus` | instrument z D19 |
-| — | **nowa czynność**: Sterowanie przeglądarką Nexus One przez agenta (Premium) | `agents` (`browser_tasks`, `browser_task_steps`), `agent-nexus` | dane: cel zadania, adresy i tytuły stron, tekst strony przekazywany do modelu (także dane osób trzecich widoczne na stronie), decyzje potwierdzeń; retencja kroków 30 dni; przekazanie do dostawcy modelu jak w czynności „przekazanie do modelu” |
-| — | **nowa czynność**: Generowanie treści AI z oznaczeniem pochodzenia | `studio`, `video`, `audio`, `agent-nexus` | dane wejściowe użytkownika (opisy, materiały), metadane pochodzenia w wynikach; bez danych osobowych w metadanych (`--disable-image-metadata`, usuwanie EXIF/GPS przy eksporcie) |
+| — | **nowe CZ-19**: Sterowanie przeglądarką Nexus One przez agenta (Premium) | `agents` (`browser_tasks`, `browser_task_steps`), `agent-nexus` | dane: cel zadania, adresy i tytuły stron, tekst strony przekazywany do modelu (także dane osób trzecich widoczne na stronie), decyzje potwierdzeń; retencja kroków 30 dni; przekazanie do dostawcy modelu jak w czynności „przekazanie do modelu” |
+| — | **nowe CZ-20**: Generowanie treści AI z oznaczeniem pochodzenia | `studio`, `video`, `audio`, `agent-nexus` | dane wejściowe użytkownika (opisy, materiały), metadane pochodzenia w wynikach; bez danych osobowych w metadanych (`--disable-image-metadata`, usuwanie EXIF/GPS przy eksporcie) |
 
 ### 17.11 Dokumenty prawne do aktualizacji (`solutions/13-r13.md`, rozdział „Dokumenty prawne 2.0”)
 

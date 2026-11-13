@@ -6,7 +6,7 @@ const document = JSON.parse(
   readFileSync(new URL("../../../contracts/examples/premium-targets.json", import.meta.url), "utf-8"),
 );
 
-describe("dopasowanie celów warstwy 3", () => {
+describe("dopasowanie celów usług Premium", () => {
   it.each([
     "https://agent.danaco-nexus.pl/api/agent/v1/actions",
     "https://AGENT.danaco-nexus.pl:8443/anything",

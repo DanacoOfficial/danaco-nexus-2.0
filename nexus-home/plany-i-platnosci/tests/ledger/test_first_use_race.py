@@ -1,4 +1,4 @@
-"""Scenariusz 50 równoległych pierwszych operacji świeżego konta: brak błędów 500, jeden wiersz salda, brak przydziału `start`."""
+"""K6: równoległe pierwsze operacje świeżego konta nie kończą się błędem ani drugim wierszem salda."""
 
 import asyncio
 import uuid

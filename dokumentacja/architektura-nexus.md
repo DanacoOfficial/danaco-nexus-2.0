@@ -1641,27 +1641,27 @@ Oznaczenia: ● zależność obowiązkowa, ○ zależność częściowa (opis w 
 | `platforma` | ● (panel operatora) | ● | — | ● (moduł panelu w powłoce) | — | — | — | ● | wł. | wł. (instancje szyny, pakiety) | ● (moduł `support`) | ● (narzędzie `nexus-migracje`) |
 | `platnosci` | ● | ● | — | ○ (ekrany w Nexus Home) | wł. | wł. | wł. (licznik) | ○ | ● | ● szyna | ● (anonimizacja klienta Stripe) | ● Stripe, plany (okno pierwsze) |
 | `design` | — | — | — | wł. (powłoka, slot rozszerzeń) | — | — | — | wł. | ● | ○ (komponent slotu) | — | — |
-| `witryna` | ○ (odnośniki logowania) | — | — | — | ○ (cennik z katalogu) | — | — | ● | ● | — | — | ● przełączenie 1:1 (okno trzecie) |
+| `witryna` | ○ (odnośniki logowania) | — | — | — | ○ (cennik z katalogu) | — | — | ● | ● | — | — | ● przełączenie 1:1 (O3) |
 | `migracja` | — | ● | — | — | — | — | — | — | ● | — | — | wł. |
-| `mail` | ● | ● | ○ | ● | ● limity | — | ● składowa `mail` | ● | ● | ● kontrakt Free | ● | ● poczta (okno drugie) |
+| `mail` | ● | ● | ○ | ● | ● limity | — | ● składowa `mail` | ● | ● | ● kontrakt Free | ● | ● poczta (O2) |
 | `one` | ● | ● | ○ | ○ (przeglądarka natywna, WebUI) | ● | — | ○ (kopia profilu w Cloud) | ● | ● | ● kontrakt Free | ● | ○ dane Sync (okno pierwsze, `migracja.13`) |
-| `cloud` | ● | ● | ○ | ● | ● limity | — | ● składowa `cloud`, kwota | ● | ● | ● kontrakt Free | ● | ● chmura (okno trzecie) |
+| `cloud` | ● | ● | ○ | ● | ● limity | — | ● składowa `cloud`, kwota | ● | ● | ● kontrakt Free | ● | ● chmura (O3) |
 | `photos` | ● | ● | ○ | ● | ● limity | — | ○ (zapis do Cloud) | ● | ● | ● kontrakt Free | ● | — |
-| `calendar` | ● | ● | ○ | ● | ● limity | — | ○ (rezerwacja obrazu notatki) | ● | ● | ● kontrakt Free | ● | ● kalendarze i notatki (okno drugie) |
-| `contacts` | ● | ● | ○ | ● | ● limity | — | ○ (rezerwacja zdjęcia) | ● | ● | ● kontrakt Free | ● | ○ (w `migracja.09`, okno drugie) |
+| `calendar` | ● | ● | ○ | ● | ● limity | — | ○ (rezerwacja obrazu notatki) | ● | ● | ● kontrakt Free | ● | ● kalendarze i notatki (O2) |
+| `contacts` | ● | ● | ○ | ● | ● limity | — | ○ (rezerwacja zdjęcia) | ● | ● | ● kontrakt Free | ● | ○ (w `migracja.09`, O2) |
 | `password` | ● | ● | ○ (wyłącznie `explicit_ref`) | ● (BFF bez CORS) | ● | — | — | ● | ● | ● kontrakt Free | ● | — |
 | `wallet` | ● | ● | ○ (wyłącznie `explicit_ref`) | ● | ● | — | ○ (PDF w Cloud) | ● | ● | ● kontrakt Free | ● | — |
 | `chat` | ● | ● | ○ | ● | ● limity | — | ○ (załączniki w Cloud) | ● | ● | ● kontrakt Free | ● | — |
 | `search` | ● | ● | ○ | ● | ● limity | — | — | ● | ● | ● kontrakt Free, grupa `search.indexer` | ● | — |
-| `agent-nexus` | ● zakres Premium | ● | ● | ● (BFF Agenta dla punktów rozszerzeń) | ● Premium | ● | ○ (wyniki w Cloud) | ● | ● (+ piaskownica) | ● szyna, `extensions.json` | ● (+ `stop-runs`) | ● rozmowy i przebiegi (okno trzecie) |
-| `ai` | ● zakres Premium | ● | ● | ● (+ proxy do Agenta i głosu) | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● (okno trzecie) |
-| `memory` | ● zakres Premium | ● | ● | ● | ● Premium | ○ | — | ● | ● (+ Qdrant) | ● szyna, grupa `memory.indexer` | ● | ● wiedza (okno trzecie) |
-| `workspace` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● (+ piaskownica terminala) | ● szyna | ● | ● kod (okno trzecie) |
-| `builder` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● strony (okno trzecie) |
+| `agent-nexus` | ● zakres Premium | ● | ● | ● (BFF Agenta dla punktów rozszerzeń) | ● Premium | ● | ○ (wyniki w Cloud) | ● | ● (+ piaskownica) | ● szyna, `extensions.json` | ● (+ `stop-runs`) | ● rozmowy i przebiegi (O3) |
+| `ai` | ● zakres Premium | ● | ● | ● (+ proxy do Agenta i głosu) | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● (O3) |
+| `memory` | ● zakres Premium | ● | ● | ● | ● Premium | ○ | — | ● | ● (+ Qdrant) | ● szyna, grupa `memory.indexer` | ● | ● wiedza (O3) |
+| `workspace` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● (+ piaskownica terminala) | ● szyna | ● | ● kod (O3) |
+| `builder` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● strony (O3) |
 | `studio` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | — |
 | `video` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | — |
 | `audio` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | — |
-| `agents` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna, grupy `agents.triggers`, `agents.events` | ● (+ `stop-runs`) | ● automatyzacje (okno trzecie) |
+| `agents` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna, grupy `agents.triggers`, `agents.events` | ● (+ `stop-runs`) | ● automatyzacje (O3) |
 
 ## Załącznik D. Mapa błędów audytu 06 na składniki i kroki
 

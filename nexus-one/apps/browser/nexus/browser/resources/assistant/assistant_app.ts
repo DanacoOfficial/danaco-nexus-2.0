@@ -1,5 +1,5 @@
 // Nexus One — panel boczny asystenta: rozmowy, odpowiedzi strumieniowe, podsumowanie i tłumaczenie bieżącej
-// strony na jawne żądanie (wymagania PRD „Czat ze streamingiem” i „Podsumowanie strony, analiza PDF i dokumentów, tłumaczenie”, ADR-0028); tryb lokalny z Ollamą na urządzeniu (wymaganie PRD „Tryb lokalny (Ollama) bez wysyłania danych poza urządzenie”, ADR-0030).
+// strony na jawne żądanie (PRD „Czat ze streamingiem”, „Podsumowanie strony”, ADR-0028); tryb lokalny z Ollamą na urządzeniu (PRD „Tryb lokalny (Ollama)”, ADR-0030).
 
 import {I18nMixinLit} from '//resources/cr_elements/i18n_mixin_lit.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';

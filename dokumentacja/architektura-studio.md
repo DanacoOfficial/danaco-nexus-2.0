@@ -574,7 +574,7 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 
 | Nr | Granica | Strona mniej zaufana → bardziej zaufana | Kanał |
 |---|---|---|---|
-| 1 | materiał osoby trzeciej → usługi twórcze | próbka głosu i oświadczenie użytkownika o zgodzie osoby nagranej (pole wyboru), zdjęcia twarzy → `audio`, `studio`, `video` | `POST /api/audio/v1/voices/clones`, renderowanie w kolejce `nexus-agent` (`architektura-audio.md`, decyzja „Klony głosu tylko z rekordem zgody `media.voice_consents`”) |
+| G16 | materiał osoby trzeciej → usługi twórcze | próbka głosu i oświadczenie użytkownika o zgodzie osoby nagranej (pole wyboru), zdjęcia twarzy → `audio`, `studio`, `video` | `POST /api/audio/v1/voices/clones`, renderowanie w kolejce `nexus-agent` (`architektura-audio.md`, decyzja „Klony głosu tylko z rekordem zgody `media.voice_consents`”) |
 
 ### 12.2 Model zagrożeń STRIDE (`solutions/13-r13.md`, rozdział „Model zagrożeń STRIDE”)
 
@@ -620,7 +620,7 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 | Czynność (dziś) | Nowa czynność | Składnik | Zmiana |
 |---|---|---|---|
 | wizerunek | Przetwarzanie wizerunku w usługach twórczych | `studio`, `video` (+ `photos` przy grupowaniu twarzy, wyłączonym do decyzji „wizerunek, modele twarzy”) | decyzja „wizerunek, modele twarzy” nadal otwarta; głos przeniesiony do osobnej czynności „Klony głosu” (inna kategoria danych, inna podstawa i inne zabezpieczenia) |
-| — | **nowa czynność**: Generowanie treści AI z oznaczeniem pochodzenia | `studio`, `video`, `audio`, `agent-nexus` | dane wejściowe użytkownika (opisy, materiały), metadane pochodzenia w wynikach; bez danych osobowych w metadanych (`--disable-image-metadata`, usuwanie EXIF/GPS przy eksporcie) |
+| — | **nowe CZ-20**: Generowanie treści AI z oznaczeniem pochodzenia | `studio`, `video`, `audio`, `agent-nexus` | dane wejściowe użytkownika (opisy, materiały), metadane pochodzenia w wynikach; bez danych osobowych w metadanych (`--disable-image-metadata`, usuwanie EXIF/GPS przy eksporcie) |
 
 ### 12.9 Naprawy z audytu 06 przypisane do składników (`solutions/13-r13.md`, rozdział „Naprawy z audytu 06”)
 
@@ -633,7 +633,7 @@ Wymagania z opracowania r13 (`solutions/13-r13.md`), odfiltrowane do wierszy dot
 
 | Nr | Wymaganie | Realizacja | Sprawdzenie |
 |---|---|---|---|
-| 1 | Modele o nieustalonej licencji (RealVisXL, wagi pomocnicze z `architektura-studio.md`: Real-ESRGAN, LaMa, InSPyReNet, BiRefNet, IS-Net, GFPGAN, Aesthetic Predictor) nie wchodzą do szablonów do czasu przeglądu | `commercial_ok=false` domyślnie dla nowych wpisów; przegląd w kroku „JobSpec i wykonawca renderów na kind=program” (`architektura-studio.md`) | raport `sprawdz-licencje-modeli.py --raport`: lista wpisów bez przeglądu = 0 przed wydaniem `studio` |
+| L3 | Modele o nieustalonej licencji (RealVisXL, wagi pomocnicze z `architektura-studio.md`: Real-ESRGAN, LaMa, InSPyReNet, BiRefNet, IS-Net, GFPGAN, Aesthetic Predictor) nie wchodzą do szablonów do czasu przeglądu | `commercial_ok=false` domyślnie dla nowych wpisów; przegląd w kroku „JobSpec i wykonawca renderów na kind=program” (`architektura-studio.md`) | raport `sprawdz-licencje-modeli.py --raport`: lista wpisów bez przeglądu = 0 przed wydaniem `studio` |
 
 ## 13. Obserwowalność — standard `solutions/12-r12.md` dla składnika
 

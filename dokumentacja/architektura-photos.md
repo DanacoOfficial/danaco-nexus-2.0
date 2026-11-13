@@ -380,15 +380,15 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 
 | Nr | Wymaganie |
 |---|---|
-| 1 | Przesyłanie przez `POST /api/photos/v1/uploads` → kawałki `PUT /api/cloud/v1/uploads/{id}/chunks/{n}` (rozmiar kawałka z odpowiedzi, domyślnie 8 MiB) → `POST /api/photos/v1/uploads/{id}/complete` |
-| 2 | Wznowienie po przerwaniu i zabiciu aplikacji: stan z `GET /api/cloud/v1/uploads/{id}`; kolejka trwała na urządzeniu |
-| 3 | Deduplikacja przed wysłaniem: `POST /api/photos/v1/uploads/check` z SHA-256 liczonym na urządzeniu |
-| 4 | Oryginał bez zmian (HEIC zostaje HEIC, EXIF zachowany w Cloud) |
-| 5 | Ustawienia użytkownika: tylko Wi-Fi, tylko podczas ładowania, wybór albumów urządzenia; tryb tła zgodny z ograniczeniami systemu (Android `WorkManager`, iOS `BGProcessingTask`); w Free kopia automatyczna niedostępna (brak miejsca), w Personal Standard **domyślnie wyłączona** (100 MB to kilkadziesiąt zdjęć) |
-| 6 | Uprawnienia: Android `READ_MEDIA_IMAGES`/`READ_MEDIA_VIDEO` (i `ACCESS_MEDIA_LOCATION`, żeby nie tracić EXIF GPS w oryginale), iOS `PHPhotoLibrary` z obsługą dostępu ograniczonego |
-| 7 | Obsługa 429 `limit-planu` (pola `limit`, `used`, `requested`, `manage_url`) i odczyt `GET /api/cloud/v1/quota` przed wznowieniem kolejki: wstrzymanie kolejki i komunikat z zajętością oraz odnośnikiem `/home/storage`; 413 `za-duze`: pominięcie pliku ponad limit pojedynczego pliku |
-| 8 | Folder docelowy z odpowiedzi API (`/Zdjęcia/Telefon/<RRRR>/<MM>`), nie wyliczany na urządzeniu |
-| 9 | Brak jakiegokolwiek przetwarzania AI na urządzeniu w Free |
+| T1 | Przesyłanie przez `POST /api/photos/v1/uploads` → kawałki `PUT /api/cloud/v1/uploads/{id}/chunks/{n}` (rozmiar kawałka z odpowiedzi, domyślnie 8 MiB) → `POST /api/photos/v1/uploads/{id}/complete` |
+| T2 | Wznowienie po przerwaniu i zabiciu aplikacji: stan z `GET /api/cloud/v1/uploads/{id}`; kolejka trwała na urządzeniu |
+| T3 | Deduplikacja przed wysłaniem: `POST /api/photos/v1/uploads/check` z SHA-256 liczonym na urządzeniu |
+| T4 | Oryginał bez zmian (HEIC zostaje HEIC, EXIF zachowany w Cloud) |
+| T5 | Ustawienia użytkownika: tylko Wi-Fi, tylko podczas ładowania, wybór albumów urządzenia; tryb tła zgodny z ograniczeniami systemu (Android `WorkManager`, iOS `BGProcessingTask`); w Free kopia automatyczna niedostępna (brak miejsca), w Personal Standard **domyślnie wyłączona** (100 MB to kilkadziesiąt zdjęć) |
+| T6 | Uprawnienia: Android `READ_MEDIA_IMAGES`/`READ_MEDIA_VIDEO` (i `ACCESS_MEDIA_LOCATION`, żeby nie tracić EXIF GPS w oryginale), iOS `PHPhotoLibrary` z obsługą dostępu ograniczonego |
+| T7 | Obsługa 429 `limit-planu` (pola `limit`, `used`, `requested`, `manage_url`) i odczyt `GET /api/cloud/v1/quota` przed wznowieniem kolejki: wstrzymanie kolejki i komunikat z zajętością oraz odnośnikiem `/home/storage`; 413 `za-duze`: pominięcie pliku ponad limit pojedynczego pliku |
+| T8 | Folder docelowy z odpowiedzi API (`/Zdjęcia/Telefon/<RRRR>/<MM>`), nie wyliczany na urządzeniu |
+| T9 | Brak jakiegokolwiek przetwarzania AI na urządzeniu w Free |
 
 ## 11. Dane do runbooka
 
@@ -412,11 +412,11 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 
 | Nr | Decyzja | Odwracalność | Do potwierdzenia przez |
 |---|---|---|---|
-| 1 | Wariant C: własny interfejs i usługa `nexus-photos` nad API Cloud; aplikacja `photos` Nextclouda wyłączona (rozdział „Decyzja: Nextcloud Photos / Memories czy własny interfejs”) | odwracalna przed krokiem „Interfejs webowy Photos” | — |
-| 2 | Miniatury i podglądy poza kontem Nextcloud i poza licznikiem `storage.bytes` (dane pochodne, rozdział „Miniatury i podglądy — miejsce i limit”) | odwracalna | `solutions/04-r04.md`, rozdział „Model” |
-| 3 | Photos w Free udostępnia wyłącznie linkami; udostępnianie między kontami — tylko w Cloud | odwracalna | `architektura-search.md` (pole `acl`) |
-| 4 | Część eksportu Photos bez oryginałów (są w części `cloud`) | odwracalna | `solutions/04-r04.md`, rozdział „Eksport (rozstrzygnięcie 5)” |
-| 5 | Nazwa miejsca ze współrzędnych przez lokalne dane GeoNames (bez usług zewnętrznych, bez AI) | odwracalna | — |
+| D-P1 | Wariant C: własny interfejs i usługa `nexus-photos` nad API Cloud; aplikacja `photos` Nextclouda wyłączona (rozdział „Decyzja: Nextcloud Photos / Memories czy własny interfejs”) | odwracalna przed krokiem „Interfejs webowy Photos” | — |
+| D-P2 | Miniatury i podglądy poza kontem Nextcloud i poza licznikiem `storage.bytes` (dane pochodne, rozdział „Miniatury i podglądy — miejsce i limit”) | odwracalna | `solutions/04-r04.md`, rozdział „Model” |
+| D-C5 | Photos w Free udostępnia wyłącznie linkami; udostępnianie między kontami — tylko w Cloud | odwracalna | `architektura-search.md` (pole `acl`) |
+| D-C7 | Część eksportu Photos bez oryginałów (są w części `cloud`) | odwracalna | `solutions/04-r04.md`, rozdział „Eksport (rozstrzygnięcie 5)” |
+| D-C8 | Nazwa miejsca ze współrzędnych przez lokalne dane GeoNames (bez usług zewnętrznych, bez AI) | odwracalna | — |
 
 ## Załącznik A. Sprawdzone ścieżki źródłowe
 

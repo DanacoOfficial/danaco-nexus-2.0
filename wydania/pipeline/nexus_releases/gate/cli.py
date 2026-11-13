@@ -19,7 +19,7 @@ DEFAULT_TEST_TIMEOUT_S = 900
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="nexus-releases gate", description=__doc__)
-    parser.add_argument("action", nargs="?", choices=["free-without-ai"], help="tylko kontrola 6")
+    parser.add_argument("action", nargs="?", choices=["free-without-ai"], help="tylko kontrola „Zależności Free bez AI”")
     parser.add_argument(
         "--directory", dest="directory", type=Path, default=Path.cwd(), help="katalog repozytorium"
     )

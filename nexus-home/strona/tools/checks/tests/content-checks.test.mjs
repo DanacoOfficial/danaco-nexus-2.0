@@ -43,7 +43,7 @@ describe("media", () => {
   it("odrzuca plik użyty na stronie bez wpisu w manifeście", () => {
     assert.equal(runCheck("media.mjs", withManifest((content) => { content.pliki = content.pliki.filter((entry) => entry.sciezka !== "film/nexus-60s.mp4"); })).code, 1);
   });
-  it("odrzuca plik użyty na stronie ponad budżet R9", () => {
+  it("odrzuca plik użyty na stronie ponad limit rozmiaru mediów", () => {
     assert.equal(runCheck("media.mjs", withManifest((content) => { content.pliki.find((entry) => entry.sciezka === "film/nexus-60s.mp4").rozmiar = 50 * 1024 * 1024; })).code, 1);
   });
   it("odrzuca brak pliku w katalogu mediów", () => {

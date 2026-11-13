@@ -1,4 +1,4 @@
-// Nexus One — test profilu rodzinnego (wymaganie PRD „Profile prywatne, biznesowe, rodzinne”, ADR-0037): rodzic zakłada rodzinę w Nexus Account, zaprasza
+// Nexus One — test profilu rodzinnego (BR-4, ADR-0037): rodzic zakłada rodzinę w Nexus Account, zaprasza
 // dziecko i ustawia tryb „tylko dozwolone strony”. Przeglądarka zalogowana kontem dziecka pobiera zasady
 // profilu: strona dozwolona się otwiera, inna jest zablokowana przez administratora.
 //

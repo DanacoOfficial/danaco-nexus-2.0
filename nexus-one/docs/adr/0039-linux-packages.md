@@ -5,7 +5,7 @@
 
 ## Kontekst
 
-Faza pakietów i wydań (CI) wymaga pakietów instalacyjnych przeglądarki. Chromium 154 buduje pakiety deb i rpm celami
+F12 wymaga pakietów instalacyjnych przeglądarki. Chromium 154 buduje pakiety deb i rpm celami
 `//chrome/installer/linux:<kanał>` (`stable`, `beta`, `unstable`). Tożsamość pakietu (nazwa, katalog instalacji,
 nazwa w menu, opis, opiekun, identyfikator RDN) pochodzi z pliku `common/chromium-browser.info` dla budowy bez
 marki Google. Nazwa pliku wynikowego jest zapisana w `BUILD.gn` na stałe (`chromium-browser`).
@@ -28,5 +28,5 @@ instalatorami pierwszej instalacji i pakietami dla dystrybucji zarządzanych prz
 
 - Adresy produktu w metadanych pakietu (`PRODUCTURL`, `HELPURL`) wskazują domenę wydania. Do czasu rozwiązania blokady „Hosting usług Nexus One” domena
   nie jest opublikowana.
-- Repozytorium apt/yum z podpisanymi metadanymi to osobny etap fazy pakietów i wydań (CI). Wymaga klucza podpisu repozytorium od
+- Repozytorium apt/yum z podpisanymi metadanymi to osobny etap F12. Wymaga klucza podpisu repozytorium od
   właściciela (jak w blokadach „Podpis Authenticode” i „Podpis i notaryzacja macOS” dla innych platform).

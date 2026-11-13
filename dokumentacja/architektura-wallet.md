@@ -490,22 +490,22 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 | Nr | Decyzja | Uzasadnienie | Odwracalna |
 |---|---|---|---|
-| 1 | Wallet bez własnego źródła prawdy płatności; jedyne źródło — `nexus-billing` | `architektura-platnosci.md`, część „Płatności, kredyty i rozliczenia”, rozdział „Styk z Nexus Wallet” | tak |
-| 2 | Zmiana karty przez Stripe Customer Portal + Checkout, nie Elements | SAQ A, gotowy kod `utworz_sesje_portalu` | tak |
-| 3 | Przepustki i karty lojalnościowe w Free, bez płatności zbliżeniowych i bez Apple/Google Wallet | rozdział „Decyzja: przepustki i karty lojalnościowe wchodzą do Free” | tak |
-| 4 | BFF Wallet przekazuje token użytkownika (`aud=nexus-billing`) do `nexus-billing`; brak poświadczeń działania w imieniu dowolnego konta | rozdział „Sposób wywołania nexus-billing” | tak |
-| 5 | Wallet tylko widok; operacje zapisu płatności na ekranie `{home}/billing` | `architektura-platnosci.md`, decyzja „Ekrany płatności wyłącznie w nexus-home” | tak (sprawa „Operacje płatności z ekranów Wallet”) |
-| 6 | Odrzucanie numerów kart płatniczych w przepustkach | utrzymanie Wallet poza PCI DSS | tak |
-| 7 | PDF biletu zapisuje backend Wallet trasą usługową Cloud (`/Wallet/`, krok „Trasy usługowe dla aplikacji (port wewnętrzny)”); rezerwację wykonuje Cloud | węższy skutek kompromitacji niż `nexus.cloud.write` w przeglądarce | tak |
-| 8 | Przypomnienia `wallet.pass.event_upcoming` i `wallet.pass.expiring` z polem `reminder_kind`; rodzaje powiadomień `wallet.*` z katalogu `solutions/07-r07.md` | jedno brzmienie w trzech dokumentach | tak |
-| 9 | Konsumenci szyny w procesie API; jedna jednostka długo działająca + zegar `oneshot` | jedna jednostka na składnik w części „Usługi serwera, środowiska, izolacja, panel operatora” | tak |
-| 10 | Historia transakcji z `GET /api/billing/v1/transactions` (z rodzajem `refund`), bez składania w Wallet | jedno źródło; zwroty i noty korygujące zna tylko `nexus-billing` | tak |
+| W-D1 | Wallet bez własnego źródła prawdy płatności; jedyne źródło — `nexus-billing` | `architektura-platnosci.md`, część „Płatności, kredyty i rozliczenia”, rozdział „Styk z Nexus Wallet” | tak |
+| W-D2 | Zmiana karty przez Stripe Customer Portal + Checkout, nie Elements | SAQ A, gotowy kod `utworz_sesje_portalu` | tak |
+| W-D3 | Przepustki i karty lojalnościowe w Free, bez płatności zbliżeniowych i bez Apple/Google Wallet | rozdział „Decyzja: przepustki i karty lojalnościowe wchodzą do Free” | tak |
+| W-D4 | BFF Wallet przekazuje token użytkownika (`aud=nexus-billing`) do `nexus-billing`; brak poświadczeń działania w imieniu dowolnego konta | rozdział „Sposób wywołania nexus-billing” | tak |
+| W-D5 | Wallet tylko widok; operacje zapisu płatności na ekranie `{home}/billing` | `architektura-platnosci.md`, decyzja „Ekrany płatności wyłącznie w nexus-home” | tak (sprawa „Operacje płatności z ekranów Wallet”) |
+| W-D6 | Odrzucanie numerów kart płatniczych w przepustkach | utrzymanie Wallet poza PCI DSS | tak |
+| W-D7 | PDF biletu zapisuje backend Wallet trasą usługową Cloud (`/Wallet/`, krok „Trasy usługowe dla aplikacji (port wewnętrzny)”); rezerwację wykonuje Cloud | węższy skutek kompromitacji niż `nexus.cloud.write` w przeglądarce | tak |
+| W-D8 | Przypomnienia `wallet.pass.event_upcoming` i `wallet.pass.expiring` z polem `reminder_kind`; rodzaje powiadomień `wallet.*` z katalogu `solutions/07-r07.md` | jedno brzmienie w trzech dokumentach | tak |
+| W-D9 | Konsumenci szyny w procesie API; jedna jednostka długo działająca + zegar `oneshot` | jedna jednostka na składnik w części „Usługi serwera, środowiska, izolacja, panel operatora” | tak |
+| W-D10 | Historia transakcji z `GET /api/billing/v1/transactions` (z rodzajem `refund`), bez składania w Wallet | jedno źródło; zwroty i noty korygujące zna tylko `nexus-billing` | tak |
 
 | Nr | Sprawa | Warianty | Rekomendacja |
 |---|---|---|---|
-| 1 | Przepustki Wallet w Nexus Search | (a) poza indeksem w etapie 1; (b) indeksowane bez kodu, numeru i notatek (krok „Dokumenty dla Nexus Search”, +1,5 osd) | (a) — zgodnie z `architektura-search.md`, decyzja „wyłączenia z indeksu” |
-| 2 | Operacje płatności z ekranów Wallet | (a) Wallet tylko widok, przyciski → `{home}/billing`; (b) formularze zapisu w Wallet | (a) na pierwsze wydanie; (b) po danych z lejka, jeśli przejście Wallet → Home obniża konwersję (koszt ok. 3 osd) |
-| 3 | Faktury w Nexus Search | (a) poza indeksem; (b) rodzaj `invoice` (numer, data, kwota) | (a) |
+| O-05 | Przepustki Wallet w Nexus Search | (a) poza indeksem w etapie 1; (b) indeksowane bez kodu, numeru i notatek (krok „Dokumenty dla Nexus Search”, +1,5 osd) | (a) — zgodnie z `architektura-search.md`, decyzja „wyłączenia z indeksu” |
+| W-1 | Operacje płatności z ekranów Wallet | (a) Wallet tylko widok, przyciski → `{home}/billing`; (b) formularze zapisu w Wallet | (a) na pierwsze wydanie; (b) po danych z lejka, jeśli przejście Wallet → Home obniża konwersję (koszt ok. 3 osd) |
+| W-5 | Faktury w Nexus Search | (a) poza indeksem; (b) rodzaj `invoice` (numer, data, kwota) | (a) |
 
 ## 11. Ścieżki źródłowe sprawdzone
 

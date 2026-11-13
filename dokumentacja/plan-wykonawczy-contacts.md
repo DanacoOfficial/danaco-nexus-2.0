@@ -85,7 +85,7 @@ Opis kroków składników `mail`, `search`, `tozsamosc`, `platnosci`, `design`, 
 
 | Odwołanie | Plan | Treść kroku | Do czego potrzebne |
 |---|---|---|---|
-| krok „Webmail w powłoce Nexus Home” | `plan-wykonawczy-mail.md` | webmail na `suggest-client` i `POST /suggestions/usage` | integracja podpowiedzi (krok „Zgodność CardDAV i integracja z Mail”) |
+| `mail.06` | `plan-wykonawczy-mail.md` | webmail na `suggest-client` i `POST /suggestions/usage` | integracja podpowiedzi (krok „Zgodność CardDAV i integracja z Mail”) |
 | kroki „Moderacja i ochrona przed spamem”, „Aplikacja web w powłoce @nexus/design-shell” | `plan-wykonawczy-chat.md` | podpowiedzi rozmówców w czacie | odbiorca `GET /suggestions?context=chat` |
 
 ### 6.2 Kroki Nexus Contacts, na które czekają inni

@@ -24,24 +24,27 @@ const REASONS = [
 ] as const;
 
 describe("bannerPropsFromProblem: wymagany-premium", () => {
-  it.each(REASONS)("reason %s daje tytuł i przycisk z tabeli 2.4.4.1", (reason, title, action) => {
-    const props = bannerPropsFromProblem(
-      {
-        type: "https://danaco-nexus.pl/problemy/wymagany-premium",
-        status: 402,
-        service: "agent",
-        reason,
-        upgrade_url: "https://home.danaco-nexus.pl/premium?from=mail",
-      },
-      premiumContext(),
-    );
-    expect(props).toMatchObject({
-      kind: "premium-required",
-      title,
-      actionLabel: action,
-      actionUrl: "https://home.danaco-nexus.pl/premium?from=mail",
-    });
-  });
+  it.each(REASONS)(
+    "reason %s daje tytuł i przycisk z tabeli „Teksty banera według `reason`” architektury design",
+    (reason, title, action) => {
+      const props = bannerPropsFromProblem(
+        {
+          type: "https://danaco-nexus.pl/problemy/wymagany-premium",
+          status: 402,
+          service: "agent",
+          reason,
+          upgrade_url: "https://home.danaco-nexus.pl/premium?from=mail",
+        },
+        premiumContext(),
+      );
+      expect(props).toMatchObject({
+        kind: "premium-required",
+        title,
+        actionLabel: action,
+        actionUrl: "https://home.danaco-nexus.pl/premium?from=mail",
+      });
+    },
+  );
 
   it("bez reason zachowuje się jak plan_without_ai, a bez upgrade_url używa links.premium", () => {
     const props = bannerPropsFromProblem(

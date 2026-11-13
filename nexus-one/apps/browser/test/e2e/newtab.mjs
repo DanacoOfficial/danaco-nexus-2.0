@@ -12,7 +12,7 @@ if (!chromeBinary) {
   console.error('Użycie: node newtab.mjs <chrome>');
   process.exit(2);
 }
-const NEW_TAB_BUDGET_MS = 300;
+const NF2_BUDGET_MS = 300;
 const RUNS = 7;
 
 await new Harness('newtab').run(async (harness) => {
@@ -96,8 +96,8 @@ await new Harness('newtab').run(async (harness) => {
   await input.press('Enter');
   console.log(`[newtab] wyszukiwanie → ${new URL((await searched).url()).origin}`);
 
-  if (median > NEW_TAB_BUDGET_MS) {
-    throw new Error(`FCP nowej karty ${median} ms przekracza budżet NF-2 (${NEW_TAB_BUDGET_MS} ms)`);
+  if (median > NF2_BUDGET_MS) {
+    throw new Error(`FCP nowej karty ${median} ms przekracza budżet otwarcia nowej karty (${NF2_BUDGET_MS} ms)`);
   }
-  console.log('WYNIK POZYTYWNY: strona nowej karty Nexus, FCP w budżecie NF-2, znak i godzina, „Zapytaj Nexus” otwiera panel, wyszukiwanie działa');
+  console.log('WYNIK POZYTYWNY: strona nowej karty Nexus, FCP w budżecie otwarcia nowej karty, znak i godzina, „Zapytaj Nexus” otwiera panel, wyszukiwanie działa');
 });

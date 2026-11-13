@@ -98,7 +98,7 @@ async function main() {
   }
   const lista = przekroczenia(manifest.pliki);
   lista.forEach((p) => console.error(`${p.rodzaj} ${p.sciezka}: ${p.rozmiar} B > ${p.limit} B`));
-  console.log(lista.length === 0 ? 'budżety R9 spełnione' : `przekroczenia R9: ${lista.length}`);
+  console.log(lista.length === 0 ? 'limity rozmiaru mediów spełnione' : `przekroczenia limitów rozmiaru mediów: ${lista.length}`);
   process.exit(lista.length === 0 ? 0 : 1);
 }
 

@@ -492,8 +492,8 @@ Katalog `action` w `workspace.audit_log` (`solutions/13-r13.md`, rozdział „Ka
 | `builder`, `studio`, `video`, `audio`, `agents` (`architektura-agents.md`–`architektura-audio.md`) | trasa sprawdzenia dostępu do zasobu (rozdział „Trasa sprawdzenia dostępu do zasobu”) i zdarzenia usunięcia | „Zasoby” (blokująca) |
 | `builder` (`architektura-builder.md`) | wykaz szablonów `GET /api/builder/v1/catalog/app-templates`, archiwum `GET /api/builder/v1/internal/app-templates/{template_id}/archive` (`tar.zst`, `Repr-Digest`), zakres `nexus.builder.internal` z klientem `nexus-workspace-service` na liście `x-nexus-clients` | „Projekt z szablonu aplikacji i pakiet narzędzi agenta” |
 | `solutions/13-r13.md` („Bezpieczeństwo i RODO ekosystemu Nexus”) | testy wymagań „`.git` bez zapisu” i „git w piaskownicy” oraz kontrakt prywatności; krok „Wymagania dla piaskownicy Agenta Nexus” (piaskownica w `nexus-agent`) jako warunek kroku „Piaskownica operacji kodu w Workspace” | „Kod — magazyn i odczyt/zapis”, „Sesje kodu”, „Kontrakt prywatności” |
-| `solutions/04-r04.md` („Wspólne dane i synchronizacja”) | szyna zdarzeń Valkey Streams | „Przestrzenie i członkowie” |
-| `solutions/07-r07.md` („Powiadomienia w ekosystemie Nexus”) | powiadomienia z zaproszeń dla kont istniejących; e-mail do adresu bez konta tylko po decyzji właściciela w sprawie „Zaproszenia do przestrzeni Workspace dla adresów bez konta Nexus” | „Zaproszenia do przestrzeni project” |
+| r04 | szyna zdarzeń Valkey Streams | „Przestrzenie i członkowie” |
+| r07 | powiadomienia z zaproszeń dla kont istniejących; e-mail do adresu bez konta tylko po decyzji właściciela w sprawie „Zaproszenia do przestrzeni Workspace dla adresów bez konta Nexus” | „Zaproszenia do przestrzeni project” |
 
 ### 6.1 Trasa sprawdzenia dostępu do zasobu — zależność blokująca kroku „Zasoby”
 

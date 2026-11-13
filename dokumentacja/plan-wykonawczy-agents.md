@@ -199,7 +199,7 @@ Reguła odliczania nakładu (polecenie właściciela 2026-10-04: piaskownica, ob
 
 | Krok | Składnik | Zakres szczególny | Zależności | Kryterium szczegółowe | Nakład |
 |---|---|---|---|---|---|
-| `r12.31` | `agents` | `danaco-nexus-agents` (9451) + `danaco-nexus-agents-scheduler` (9453: `scheduler_leader`, takt) + `danaco-nexus-agents-triggers` (9454: konsument); SLO wyzwalaczy; alerty `AgentsSchedulerLeader`, `AgentsTriggerLate`; rozbieżności z rozdziału „Stan ujednolicenia architektur składników” w `solutions/12-r12.md` (pozycje dotyczące `agents`; jedna z nich usunięta) | kroki „Moduł observability pakietu nexus-api-contracts (Python)” i „31 rodzin metryk Agenta Nexus”; wykonanie w kroku „Obserwowalność i kontrakt prywatności” | dwie instancje schedulera na przedsionku → `sum(nexus_agents_scheduler_leader) == 1`; zatrzymanie obu → alert w teście `promtool`; `danaco-nexus-agents-kontrola.timer` co 5 min | 2,5 |
+| `r12.31` | `agents` | `danaco-nexus-agents` (9451) + `danaco-nexus-agents-scheduler` (9453: `scheduler_leader`, takt) + `danaco-nexus-agents-triggers` (9454: konsument); SLO wyzwalaczy; alerty `AgentsSchedulerLeader`, `AgentsTriggerLate`; rozbieżności R5, R6, R10 (R8 usunięta) | kroki „Moduł observability pakietu nexus-api-contracts (Python)” i „31 rodzin metryk Agenta Nexus”; wykonanie w kroku „Obserwowalność i kontrakt prywatności” | dwie instancje schedulera na przedsionku → `sum(nexus_agents_scheduler_leader) == 1`; zatrzymanie obu → alert w teście `promtool`; `danaco-nexus-agents-kontrola.timer` co 5 min | 2,5 |
 
 ### 5.3 Reguła odliczania nakładu (pokrycie z planami `architektura-agent-nexus.md`–`architektura-video.md`) (`solutions/12-r12.md`)
 

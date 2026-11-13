@@ -10,7 +10,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `media/manifest.mjs` | budowa i weryfikacja manifestu sum SHA-256 mediów (`buduj`, `sprawdz`) oraz kontrola limitów rozmiaru mediów (`budzety`) | krok „Strony usług Premium” | tak |
+| `media/manifest.mjs` | budowa i weryfikacja manifestu sum SHA-256 mediów (`buduj`, `sprawdz`) oraz kontrola budżetów rozmiaru mediów (`budzety`) | krok „Strony usług Premium” | tak |
 | `build-both.mjs` | budowa obu wariantów i site-urls.json | krok „Potok kontroli jakości witryny” | tak |
 | `screenshots.mjs` | zrzuty ekranów w dwóch szerokościach i motywach | krok „Potok kontroli jakości witryny” | tak |
 | `checks/` | kontrole jakości i kontrola wersji | krok „Potok kontroli jakości witryny” | tak |

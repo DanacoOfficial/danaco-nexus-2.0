@@ -1,4 +1,4 @@
-// Nexus One — pomiary wydajności przeglądarki (wymagania PRD „Zimny start przeglądarki”, „Otwarcie nowej karty” i „Pamięć”) na zbudowanej binarce.
+// Nexus One — pomiary wydajności przeglądarki (F11, wymagania PRD „Zimny start przeglądarki”, „Otwarcie nowej karty” i „Pamięć”) na zbudowanej binarce.
 //
 //   zimny start (poniżej 2 s): od uruchomienia procesu do gotowości punktu CDP i załadowania pierwszej karty
 //         (mediana z N prób, każdy start na nowym profilu);
@@ -156,5 +156,5 @@ const result = {
 };
 console.log(JSON.stringify(result, null, 2));
 const failed = result.coldStartMs.median > BUDGET.coldStartMs || result.newTabMs.median > BUDGET.newTabMs;
-console.log(failed ? 'WYNIK NEGATYWNY: przekroczony budżet NF-1 lub NF-2' : 'WYNIK POZYTYWNY: budżety NF-1 i NF-2 spełnione');
+console.log(failed ? 'WYNIK NEGATYWNY: przekroczony budżet zimnego startu lub nowej karty' : 'WYNIK POZYTYWNY: budżety zimnego startu i nowej karty spełnione');
 process.exit(failed ? 1 : 0);

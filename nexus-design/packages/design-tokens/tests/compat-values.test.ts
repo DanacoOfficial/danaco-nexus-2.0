@@ -97,7 +97,7 @@ function aiValues(theme: "light" | "dark"): Map<string, string> {
 }
 
 describe.each(["light", "dark"] as const)("wartości aliasów Nexus AI, motyw %s", (theme) => {
-  it("alias daje starą wartość poza zmianami warstw z tabeli 2.2.3", async () => {
+  it("alias daje starą wartość poza zmianami warstw z tabeli „Konflikty wartości tokenów i rozstrzygnięcia”", async () => {
     const { aliases } = await compatLayer("nexus-ai");
     const set = await tokenSet();
     const current = valuesByVariable([...set.core, ...set.themes[theme]]);

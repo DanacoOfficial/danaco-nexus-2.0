@@ -50,7 +50,7 @@ class EgressGuard:
 
     def metrics_text(self) -> str:
         lines = [
-            f"# HELP {VIOLATIONS_METRIC} Żądania aplikacji Free do hostów i tras warstwy 3.",
+            f"# HELP {VIOLATIONS_METRIC} Żądania aplikacji Free do hostów i tras usług Premium.",
             f"# TYPE {VIOLATIONS_METRIC} counter",
         ]
         with self._lock:

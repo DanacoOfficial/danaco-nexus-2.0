@@ -301,12 +301,12 @@ Przepływy wyłącznie Premium (Agent Nexus jako „jedna inteligencja”):
 
 | Nr | Przepływ | Mechanizm |
 |---|---|---|
-| 1 | „Zapytaj Agenta Nexus” w kontekście obiektu dowolnej aplikacji | slot powłoki → `POST {agent}/api/agent/v1/actions` do BFF Agenta (`extension_id`, `context` z samymi identyfikatorami, `input`); Agent czyta treść przez API aplikacji tokenem delegowanym wydanym przez `nexus-identity` po decyzji `allow` w Memory |
-| 2 | Agent przygotowuje szkic odpowiedzi w Mail, wydarzenie w Calendar z wiadomości, zadania z notatki | wynik jako prośba do zatwierdzenia (`agent.interactions`, `kind=approval`); zapis wykonuje aplikacja po decyzji użytkownika |
-| 3 | jedna pamięć między aplikacjami | Memory składa kontekst `GET /api/memory/v1/context`; zgody per aplikacja w trybach `on_demand` i `indexed`; dziennik dostępu w Memory |
-| 4 | automatyzacje na zdarzeniach aplikacji | Nexus Agents konsumuje zdarzenia szyny tylko dla kont Premium (np. nowa faktura w Mail → przepustka w Wallet) |
-| 5 | film lub grafika z Photos i Cloud | działania `photos.*`, `cloud.*` rejestrowane przez Agenta; render w kolejce `nexus-agent`, wynik w `Nexus/Video` albo `Nexus/Studio` w Cloud użytkownika |
-| 6 | Agent w przeglądarce | panel boczny i karta „Zapytaj Nexus” w Nexus One; zadania w przeglądarce z potwierdzeniami (`one.browser.actor`, Nexus Agents) |
+| Q1 | „Zapytaj Agenta Nexus” w kontekście obiektu dowolnej aplikacji | slot powłoki → `POST {agent}/api/agent/v1/actions` do BFF Agenta (`extension_id`, `context` z samymi identyfikatorami, `input`); Agent czyta treść przez API aplikacji tokenem delegowanym wydanym przez `nexus-identity` po decyzji `allow` w Memory |
+| Q2 | Agent przygotowuje szkic odpowiedzi w Mail, wydarzenie w Calendar z wiadomości, zadania z notatki | wynik jako prośba do zatwierdzenia (`agent.interactions`, `kind=approval`); zapis wykonuje aplikacja po decyzji użytkownika |
+| Q3 | jedna pamięć między aplikacjami | Memory składa kontekst `GET /api/memory/v1/context`; zgody per aplikacja w trybach `on_demand` i `indexed`; dziennik dostępu w Memory |
+| Q4 | automatyzacje na zdarzeniach aplikacji | Nexus Agents konsumuje zdarzenia szyny tylko dla kont Premium (np. nowa faktura w Mail → przepustka w Wallet) |
+| Q5 | film lub grafika z Photos i Cloud | działania `photos.*`, `cloud.*` rejestrowane przez Agenta; render w kolejce `nexus-agent`, wynik w `Nexus/Video` albo `Nexus/Studio` w Cloud użytkownika |
+| Q6 | Agent w przeglądarce | panel boczny i karta „Zapytaj Nexus” w Nexus One; zadania w przeglądarce z potwierdzeniami (`one.browser.actor`, Nexus Agents) |
 
 ## 8. Ścieżki użytkownika
 

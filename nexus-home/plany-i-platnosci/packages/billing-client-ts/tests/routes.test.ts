@@ -34,7 +34,7 @@ const INVOCATIONS: Record<string, Invocation> = {
 describe("trasy klienta 2.4.1", () => {
   const operations = specOperations();
 
-  it("specyfikacja opisuje wszystkie 17 tras tabeli 2.4.1", () => {
+  it("specyfikacja opisuje wszystkie 17 tras tabeli „Trasy klienta”", () => {
     expect(operations).toHaveLength(17);
     expect(operations.map((operation) => operation.operationId).sort()).toEqual(
       Object.keys(INVOCATIONS).sort(),

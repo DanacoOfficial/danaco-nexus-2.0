@@ -13,7 +13,7 @@
 
 ## 0. Kontrakty wspólne i oznaczenia
 
-Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdział „Rozstrzygnięcia wiążące (2026-10-04)” i załącznik „Kontrakty wspólne — treść pełna”) oraz kontrakt aplikacji Free i transport zdarzeń z `solutions/04-r04.md`; wartości składnika podaje `architektura-calendar.md`, rozdział „Kontrakty wspólne, wartości składnika i oznaczenia”. Kroki zapisano w tabeli kroków (od kroku „Repozytorium nexus-calendar z szablonu”); zależności od innych planów zapisano tytułami ich kroków, kroki rozwiązań przekrojowych — tytułami z ich dokumentów, np. krok „Schematy envelope.schema.json, registry.schema.json i forbidden-fields.json”, krok „Schemat deklaracji premium-extensions.schema.json i generator listy celów premium-targets.json” (`solutions/04-r04.md`), krok „Schemat notifications” (`solutions/07-r07.md`) (`architektura-nexus.md`, rozdział „Oznaczenia kroków planów”).
+Plan stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-nexus.md` (rozdział „Rozstrzygnięcia wiążące (2026-10-04)” i załącznik „Kontrakty wspólne — treść pełna”) oraz kontrakt aplikacji Free i transport zdarzeń z `solutions/04-r04.md`; wartości składnika podaje `architektura-calendar.md`, rozdział „Kontrakty wspólne, wartości składnika i oznaczenia”. Kroki mają identyfikatory `calendar.01` …; zależności od innych planów zapisano tytułami ich kroków, kroki rozwiązań przekrojowych — tytułami z ich dokumentów, np. krok „Schematy envelope.schema.json, registry.schema.json i forbidden-fields.json”, krok „Schemat deklaracji premium-extensions.schema.json i generator listy celów premium-targets.json” (`solutions/04-r04.md`), krok „Schemat notifications” (`solutions/07-r07.md`) (`architektura-nexus.md`, rozdział „Oznaczenia kroków planów”).
 
 ## 1. Kroki
 
@@ -88,7 +88,7 @@ Kolejność migracji CalDAV z Nextclouda (migracja z Nexusa 1.0 — poza planem 
 | 7 | Odczyt CalDAV Nextclouda dostępny 30 dni (cofnięcie = powrót do Nextclouda, dane źródłowe nienaruszone) | `migracja.21` (obserwacja 14 dni) i do 30 dni od drugiego okna przełączenia migracji | brak ruchu zapisu do Nextclouda, uzgodnienie dobowe `nexus-migracje uzgodnij` bez różnic |
 | 8 | Całkowite wyłączenie CalDAV/CardDAV Nextclouda dla kont migrowanych i usunięcie kolekcji (kosz Nextclouda) | `migracja.22` (decyzja o usunięciu tabel źródłowych — migracja z Nexusa 1.0 – poza planem 2.0); w `architektura-cloud.md` — osobna czynność po `migracja.22` i po przełączeniu z Nexus AI (krok „Przełączenie z Nexus AI i wygaszenia” w `plan-wykonawczy-cloud.md`), nie w ramach tego kroku (wniosek: wymaganie wobec `architektura-cloud.md` o kolejności wyłączenia CalDAV i CardDAV) | `PROPFIND /remote.php/dav/calendars/` dla każdego konta → 404 |
 
-Drugie okno przełączenia migracji (`migracja.19`) poprzedza trzecie (`migracja.20`, przełączenie chmury z Nexus AI — krok „Przełączenie z Nexus AI i wygaszenia” w `plan-wykonawczy-cloud.md`), więc kalendarze opuszczają Nextcloud, zanim `nexus-cloud` przejmie instancję; notatki panelu Nexus One z Nextclouda (`Nexus/Notatki`) migrują w trzecim oknie razem z chmurą (architektura, rozdział „Migracja notatek z panelu Nexus One”).
+Okno O2 (`migracja.19`) poprzedza O3 (`migracja.20`, przełączenie chmury z Nexus AI — krok „Przełączenie z Nexus AI i wygaszenia” w `plan-wykonawczy-cloud.md`), więc kalendarze opuszczają Nextcloud, zanim `nexus-cloud` przejmie instancję; notatki panelu Nexus One z Nextclouda (`Nexus/Notatki`) migrują w O3 razem z chmurą (architektura, rozdział „Migracja notatek z panelu Nexus One”).
 
 ## 4. Ryzyka i blokady zewnętrzne
 
@@ -122,15 +122,15 @@ Drugie okno przełączenia migracji (`migracja.19`) poprzedza trzecie (`migracja
 
 | Odwołanie | Plan | Treść kroku | Do czego potrzebne |
 |---|---|---|---|
-| „Środowiska planu production, test, przedsionek w stalwart-plan” | `plan-wykonawczy-mail.md` | plan Stalwarta: katalog OIDC, wymagania `architektura-calendar.md`, rozdział „Wymagania do planu Stalwarta (realizuje mail)”, klucze usługowe | Stalwart z katalogiem OIDC; klucze `svc-calendar-reminders` (rozstrzygnięcie projektowe „Dostęp procesów w tle bez tokenu użytkownika”) i `svc-calendar-api` (rozstrzygnięcie projektowe „Dostęp usługi API do Stalwarta”) |
-| „Zdarzenia i trasy dla innych składników” | `plan-wykonawczy-mail.md` | moduł `events`, typy `mail.*`, filtr zdarzeń poczty pomijający skrzynkę `Notes` i typy kalendarza | brak zdarzeń poczty dla typów kalendarza i skrzynki `Notes` |
-| „Webmail w powłoce Nexus Home” | `plan-wykonawczy-mail.md` | webmail bez paneli Kalendarz, Zadania, Notatki | przejęcie paneli (krok „Aplikacja webowa”) |
-| „Publikacja @nexus/jmap-client w rejestrze pakietów platformy” | `plan-wykonawczy-mail.md` | publikacja `@nexus/jmap-client` | `CalendarApi`, `NotesApi`, `push`, `changes-feed` |
-| „Stos kontroli jakości” | `plan-wykonawczy-mail.md` | stos kontroli jakości z żywym Stalwartem w CI | testy integracyjne JMAP i CalDAV |
-| „deploy/” | `plan-wykonawczy-mail.md` | Caddy: publiczne JMAP, CalDAV, IMAP | zgodność z klientami zewnętrznymi (krok „Zgodność CalDAV z klientami zewnętrznymi”) |
+| `mail.03` | `plan-wykonawczy-mail.md` | plan Stalwarta: katalog OIDC, wymagania `architektura-calendar.md`, rozdział „Wymagania do planu Stalwarta (realizuje mail)”, klucze usługowe | Stalwart z katalogiem OIDC; klucze `svc-calendar-reminders` (rozstrzygnięcie projektowe „Dostęp procesów w tle bez tokenu użytkownika”) i `svc-calendar-api` (rozstrzygnięcie projektowe „Dostęp usługi API do Stalwarta”) |
+| `mail.05` | `plan-wykonawczy-mail.md` | moduł `events`, typy `mail.*`, filtr zdarzeń poczty pomijający skrzynkę `Notes` i typy kalendarza | brak zdarzeń poczty dla typów kalendarza i skrzynki `Notes` |
+| `mail.06` | `plan-wykonawczy-mail.md` | webmail bez paneli Kalendarz, Zadania, Notatki | przejęcie paneli (krok „Aplikacja webowa”) |
+| `mail.07` | `plan-wykonawczy-mail.md` | publikacja `@nexus/jmap-client` | `CalendarApi`, `NotesApi`, `push`, `changes-feed` |
+| `mail.08` | `plan-wykonawczy-mail.md` | stos kontroli jakości z żywym Stalwartem w CI | testy integracyjne JMAP i CalDAV |
+| `mail.12` | `plan-wykonawczy-mail.md` | Caddy: publiczne JMAP, CalDAV, IMAP | zgodność z klientami zewnętrznymi (krok „Zgodność CalDAV z klientami zewnętrznymi”) |
 | „Publikacja @nexus/bff” i „Uogólnienie packages/sync do JmapTypeBackend<T>” | `plan-wykonawczy-mail.md` | `@nexus/bff`, `@nexus/sync` | BFF i tryb offline (kroki „Rdzeń API i BFF” i „Aplikacja webowa”) |
-| „Konta Stalwarta dla wszystkich kont Nexus Home” | `plan-wykonawczy-mail.md` | konto Stalwarta dla każdego konta Nexus Home, trasa `GET /api/mail/v1/internal/stalwart-accounts/{sub}` | konta bez adresu, wyznaczanie konta w API (rozstrzygnięcia projektowe „Dostęp usługi API do Stalwarta” i „Domyślny kalendarz, lista zadań i skrzynka Notes zakładane leniwie”) |
-| „Pakiet kontraktu dla aplikacji” | `plan-wykonawczy-search.md` | pakiet `search-contract` | dokumenty wyszukiwania (krok „Dokumenty wyszukiwania”) |
+| `mail.21` | `plan-wykonawczy-mail.md` | konto Stalwarta dla każdego konta Nexus Home, trasa `GET /api/mail/v1/internal/stalwart-accounts/{sub}` | konta bez adresu, wyznaczanie konta w API (rozstrzygnięcia projektowe „Dostęp usługi API do Stalwarta” i „Domyślny kalendarz, lista zadań i skrzynka Notes zakładane leniwie”) |
+| `search.08` | `plan-wykonawczy-search.md` | pakiet `search-contract` | dokumenty wyszukiwania (krok „Dokumenty wyszukiwania”) |
 | „Podpowiedzi adresów” | `plan-wykonawczy-contacts.md` | API podpowiedzi | uczestnicy wydarzeń (krok „Aplikacja webowa”) |
 | „Notatki panelu bocznego przez API nexus-calendar” i „Chmura i kalendarz w przeglądarce na API aplikacji Free” | `plan-wykonawczy-one.md` | klient notatek i karty „Następne” w Nexus One | odbiorcy `/notes*` i `/upcoming` |
 | „Instancja Nextcloud w nextcloud/ i jednostki w miejscu składnika” i „Przełączenie z Nexus AI i wygaszenia” | `plan-wykonawczy-cloud.md` | instancja Nextcloud bez DAV dla nowych kont; przełączenie z Nexus AI | kolejność wyłączenia DAV Nextclouda (rozdział „Wymagania migracyjne (poza planem 2.0)”) |
@@ -141,7 +141,7 @@ Drugie okno przełączenia migracji (`migracja.19`) poprzedza trzecie (`migracja
 | „Biblioteka @nexus/entitlements” i „Reguła zakresów i przypadki oświadczeń dla nexus-identity” | `plan-wykonawczy-platnosci.md`, część „Model uprawnień Free/Premium” | `@nexus/entitlements` (TS); oświadczenia planu | limit `storage.bytes` (429), `calendar.calendars` |
 | „@nexus/design-styles i @nexus/design-react” i „@nexus/design-shell” | `plan-wykonawczy-design.md` | `@nexus/design-react`; `@nexus/design-shell` | aplikacja webowa w powłoce, sloty Premium |
 | „doctor/”, „Przedsionek repozytorium (środowisko przedsionek)”, „Miejsca dla aplikacji Free i usług Premium (19 składników), wyłącznie własne instancje Nexusa 2.0” oraz od „Szkielet repozytorium” do „Promocja publiczna i cofnięcie” | `plan-wykonawczy-platforma.md` | `doctor` i kontrakt gotowości; przedsionek repozytorium; miejsce składnika; potok wydań | środowiska, porty, wydania (rozdział „Wydanie: przedsionek repozytorium → produkcja wewnętrzna → produkcja publiczna”) |
-| „Rejestr, stan aplikacji i panel startowy” | `plan-wykonawczy-home.md` | rejestr aplikacji i panel startowy | `GET /upcoming` na panelu startowym |
+| `home.07` | `plan-wykonawczy-home.md` | rejestr aplikacji i panel startowy | `GET /upcoming` na panelu startowym |
 | „Konektory danych aplikacji Free” | `plan-wykonawczy-agent-nexus.md` | łączniki danych aplikacji Free | warunek kroku „Wygaszenie kalendarza Nexus AI” |
 
 ### 6.2 Kroki Nexus Calendar, na które czekają inni

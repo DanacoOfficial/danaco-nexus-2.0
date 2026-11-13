@@ -41,4 +41,4 @@ Nigori klienta (`NigoriSyncBridgeImpl` oczekuje kluczy Keystore przed migracją)
 
 - Dane wrażliwe na serwerze są wyłącznie szyfrogramami; test integracyjny sprawdza to na poziomie bazy.
 - Serwer działa z nowszymi klientami bez zmian schematu, dopóki nie zmieni się kontrakt `SyncEntity`.
-- Test zgodności z przeglądarką (dwa profile) wymaga łatek klienta z fazy budowy przeglądarki na platformy (adres serwera, token konta Nexus).
+- Test zgodności z przeglądarką (dwa profile) wymaga łatek klienta z F8 (adres serwera, token konta Nexus).

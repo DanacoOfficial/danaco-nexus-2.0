@@ -25,7 +25,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `architektura-ne
 | Hosty | dokumentacja komponentów wyłącznie w przedsionku składnika `https://design.przedsionek.danaco-nexus.pl/` (`noindex`) |
 | Tokeny i zdarzenia | brak (powłoka rozmawia wyłącznie z BFF aplikacji gospodarza; składnik nie publikuje zdarzeń) |
 
-Numeracja rozdziałów jest wspólna dla pary plików: rozdziały „Rola, zakres Free/Premium i ochrona danych”, „Architektura” oraz od „Rozwiązanie — system projektowy i nawigacja między aplikacjami” do „Styki” są w tym pliku, rozdział „Plan wykonawczy” — w `plan-wykonawczy-design.md`. Kroki planu mają w planie identyfikatory w postaci `<składnik>.<numer>`, zachowane jako klucze; w tym pliku kroki własne i kroki innych planów podaje się tytułem z tabeli kroków właściwego planu (rozdział „Oznaczenia kroków planów” w `architektura-nexus.md`). Pełny schemat kontekstu powłoki `ShellContext` v1 i rozstrzygnięcia od „Jeden schemat ShellContext v1” do „Menu konta” dotyczące powłoki ustala `solutions/08-r08.md` (rozdziały „Architektura pakietów i tokenów” i „Powłoka Nexus Home — kontrakt”); ten plik je stosuje.
+Numeracja rozdziałów jest wspólna dla pary plików: rozdziały „Rola, zakres Free/Premium i ochrona danych”, „Architektura” oraz od „Rozwiązanie — system projektowy i nawigacja między aplikacjami” do „Styki” są w tym pliku, rozdział „Plan wykonawczy” — w `plan-wykonawczy-design.md`. Kroki planu mają identyfikatory `design.01` … `design.23`; kroki innych planów zapisuje się `<składnik>.<numer>` (`architektura-nexus.md` rozdz. 0.5). Pełny schemat kontekstu powłoki `ShellContext` v1 i rozstrzygnięcia od „Jeden schemat ShellContext v1” do „Menu konta” dotyczące powłoki ustala `solutions/08-r08.md` (rozdziały „Architektura pakietów i tokenów” i „Powłoka Nexus Home — kontrakt”); ten plik je stosuje.
 
 ## 1. Rola, zakres Free/Premium i ochrona danych
 
@@ -470,9 +470,9 @@ Motyw — jedno miejsce kodu i jeden klucz (wspólnie z `architektura-home.md`):
 | `architektura-platnosci.md`, część „Model uprawnień Free/Premium” | `type` i `reason` problemu 402 (rozdział „Odpowiedzi 402 i pokrewne (`application/problem+json`)”), kontrakt banera (rozdział „Baner „brak usługi Premium” — kontrakt komponentu dla architektura-design.md”); lista usług dostępnych dla konta (`services`) | twarda jako kontrakt (przez krok „nexus-platform/contracts/”); działające API uprawnień niepotrzebne do kroku „@nexus/design-shell” |
 | `architektura-platforma.md`, część „Potok repozytoriów i wydań, budowa główna” | rejestr npm (rozdział „Rejestr pakietów npm”), przyjęcie składnika rodzaju `package`, kontrakt `design.shell`, `wersje-narzedzi.toml`, artefakt dokumentacji | twarda dla publikacji |
 | `architektura-platforma.md`, część „Usługi serwera, środowiska, izolacja, panel operatora” | jednostka `danaco-nexus-npm`, konto i magazyn `/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/pipeline/rejestry/npm/` | twarda dla publikacji |
-| rozstrzygnięcie „Powiadomienia w ekosystemie Nexus” | `unread_count` w kontekście, adres centrum powiadomień | miękka (licznik ukryty bez niej) |
-| rozstrzygnięcie „Wyszukiwanie przekrojowe (Nexus Search)” | adres Nexus Search z parametrem `q` | miękka |
-| rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus” | decyzja o stosie natywnym → wyjście `native` (React Native) albo `android` (Compose); wariant `amoled` w klientach natywnych | warunkowa |
+| r07 | `unread_count` w kontekście, adres centrum powiadomień | miękka (licznik ukryty bez niej) |
+| r06 | adres Nexus Search z parametrem `q` | miękka |
+| r09 | decyzja o stosie natywnym → wyjście `native` (React Native) albo `android` (Compose); wariant `amoled` w klientach natywnych | warunkowa |
 | Zewnętrzne | Style Dictionary 5, Lit 3, React 19, Tailwind CSS 4, Storybook 10, Playwright, `@axe-core/playwright`, `@resvg/resvg-js`, Verdaccio (usługa) | biblioteki — wersje z istniejących `package.json`; Verdaccio przypinany przy instalacji |
 
 ### 2.7 Przechodzi / wydzielić / zbudować / wygasić

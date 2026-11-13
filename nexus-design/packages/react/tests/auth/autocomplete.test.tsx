@@ -86,7 +86,7 @@ const CASES: readonly FieldCase[] = [
   },
 ];
 
-describe("autocomplete pól ekranów logowania (tabela 2.4.6)", () => {
+describe("autocomplete pól ekranów logowania (tabela „Komponenty ekranów logowania i MFA” architektury design)", () => {
   it.each(CASES)("$name", ({ element, selector, autocomplete }) => {
     mount(element());
     expect(q(selector).getAttribute("autocomplete")).toBe(autocomplete);

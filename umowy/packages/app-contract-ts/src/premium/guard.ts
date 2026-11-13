@@ -50,7 +50,7 @@ export class EgressGuard {
 
   metricsText(): string {
     const lines = [
-      `# HELP ${VIOLATIONS_METRIC} Żądania aplikacji Free do hostów i tras warstwy 3.`,
+      `# HELP ${VIOLATIONS_METRIC} Żądania aplikacji Free do hostów i tras usług Premium.`,
       `# TYPE ${VIOLATIONS_METRIC} counter`,
       ...[...this.counts.entries()]
         .sort(([left], [right]) => left.localeCompare(right))

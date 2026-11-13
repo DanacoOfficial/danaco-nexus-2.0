@@ -25,7 +25,7 @@ function withoutComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/(^|\s)\/\/.*$/gmu, "$1");
 }
 
-describe("granice powłoki (architektura design, rozdz. 2.8)", () => {
+describe("granice powłoki (architektura design, rozdział „Bezpieczeństwo i limity”)", () => {
   it("kod powłoki nie dotyka tokenów: brak Authorization, access_token, getAccessToken i userinfo", () => {
     expect(offenders(shellSources, /Authorization|access_token|getAccessToken|userinfo/u)).toEqual(
       [],
@@ -71,7 +71,7 @@ describe("granice powłoki (architektura design, rozdz. 2.8)", () => {
     expect(found).toEqual([]);
   });
 
-  it("pliki kodu powłoki mają do 400 linii, a testy do 600 (zał. A.13)", () => {
+  it("pliki kodu powłoki mają do 400 linii, a testy do 600 (załącznik „Układ repozytorium i struktura kodu” architektury Nexus)", () => {
     const tooLong = walk(join(root, "packages/shell"), [".ts", ".tsx"])
       .filter((file) => {
         const lines = readFileSync(file, "utf8").split("\n").length - 1;
@@ -81,7 +81,7 @@ describe("granice powłoki (architektura design, rozdz. 2.8)", () => {
     expect(tooLong).toEqual([]);
   });
 
-  it("funkcje w kodzie powłoki mają do 60 linii (zał. A.13)", () => {
+  it("funkcje w kodzie powłoki mają do 60 linii (załącznik „Układ repozytorium i struktura kodu” architektury Nexus)", () => {
     const tooLong: string[] = [];
     for (const file of shellSources.filter((path) => /\.tsx?$/u.test(path))) {
       const source = ts.createSourceFile(

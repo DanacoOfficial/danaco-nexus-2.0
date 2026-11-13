@@ -113,7 +113,7 @@ Blokady zewnętrzne: umowa i klucz API dostawcy wyszukiwania w sieci (decyzja w�
 | krok „@nexus/design-styles + @nexus/design-react”, krok „@nexus/design-lit”, krok „@nexus/design-shell” | `plan-wykonawczy-design.md` | komponenty React i Lit; powłoka z polem wyszukiwania i `ExtensionSlot` | krok „Interfejs: strona wyników w powłoce”, krok „Osadzenie w powłoce i w Nexus One” |
 | krok „Rejestr typów i schematy data”–krok „nexus-contract check-events w kontroli jakości nadawcy i konsumenta”, krok „Usunięcie: zestaw conformance/account-deletion”, krok „Eksport: zestaw conformance/account-export”, krok „Schemat deklaracji premium-extensions.schema.json”–krok „Wpięcie kontraktu w szablon repozytorium” | `solutions/04-r04.md` | rejestr typów, szyna, `nexus-events`, `check-events`, zestawy usuwania i eksportu; kontrakt aplikacji Free | krok „Repozytorium nexus-search z szablonu, szkielet FastAPI”, krok „Indeksator”, krok „Pakiet kontraktu dla aplikacji”, krok „Cykl życia konta”, krok „Wejście Premium” |
 | krok „Zdarzenia i trasy dla innych składników”, krok „Most Nextclouda i zdarzenia cloud.*”, krok „Dokumenty dla indeksu Search”, krok „Zdarzenia photos.* i dokumenty Search”, krok „Proces worker”, krok „Dokumenty wyszukiwania”, krok „Zdarzenia contacts.* i dokumenty wyszukiwania”, krok „Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień” | plany aplikacji | trasy `search-documents`, `search-acl-groups` i zdarzenia źródeł | krok „Ekstrakcja tekstu plików”, krok „Odwzorowania sześciu źródeł” |
-| krok „Nexus Search w przeglądarce” | `plan-wykonawczy-one.md` | pozycja „Nexus Search” i pole nowej karty | krok „Osadzenie w powłoce i w Nexus One” |
+| `one.19` | `plan-wykonawczy-one.md` | pozycja „Nexus Search” i pole nowej karty | krok „Osadzenie w powłoce i w Nexus One” |
 | krok „Zgody i punkt decyzji”, krok „Indeksowanie danych aplikacji Free po zgodzie mode=indexed” | `plan-wykonawczy-memory.md` | zgody i dziennik dostępu; indeksowanie semantyczne | krok „Wejście Premium” |
 | krok „Moduł observability pakietu nexus-api-contracts”, krok „Typ API i worker indeksowania” | `solutions/12-r12.md` | obserwowalność | krok „Obserwowalność i obciążenie” |
 
@@ -121,9 +121,9 @@ Blokady zewnętrzne: umowa i klucz API dostawcy wyszukiwania w sieci (decyzja w�
 
 | Kto czeka | Krok | Co dostarcza krok |
 |---|---|---|
-| krok „Zdarzenia i trasy dla innych składników”, krok „Dokumenty dla indeksu Search”, krok „Zdarzenia photos.* i dokumenty Search”, krok „Dokumenty wyszukiwania”, krok „Zdarzenia contacts.* i dokumenty wyszukiwania”, krok „Zdarzenia, rejestr, dokumenty dla Search i podglądy powiadomień” | krok „Pakiet kontraktu dla aplikacji” | pakiet `search-contract` z testem kontraktowym |
-| krok „Nexus Search w przeglądarce” | krok „Interfejs: strona wyników w powłoce” | `<nexus-search-box>` (Lit) i `/suggest` |
+| `mail.05`, `cloud.14`, `photos.10`, `calendar.10`, `contacts.08`, `chat.11` | krok „Pakiet kontraktu dla aplikacji” | pakiet `search-contract` z testem kontraktowym |
+| `one.19` | krok „Interfejs: strona wyników w powłoce” | `<nexus-search-box>` (Lit) i `/suggest` |
 | krok „@nexus/design-shell” (pole powłoki) | krok „Usługa zapytań” | trasa wewnętrzna podpowiedzi |
-| krok „Indeksowanie danych aplikacji Free po zgodzie mode=indexed” | krok „Ekstrakcja tekstu plików”, krok „Wejście Premium” | `/internal/extract`, `search.document.*`, `/documents/{id}/text` |
+| `memory.08` | krok „Ekstrakcja tekstu plików”, krok „Wejście Premium” | `/internal/extract`, `search.document.*`, `/documents/{id}/text` |
 | `agent-nexus` (konektor `search`) | krok „Wejście Premium” | trasy dla tokenu z wymiany |
 | krok „Procedura usunięcia konta” | krok „Cykl życia konta” | potwierdzenie `receipts/search`, część eksportu `search` |

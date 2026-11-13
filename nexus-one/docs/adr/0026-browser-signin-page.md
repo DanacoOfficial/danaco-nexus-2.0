@@ -11,7 +11,7 @@ ADR-0023 ustala, że przeglądarka dostaje poświadczenie urządzenia z Nexus Ac
 Ustalenia z Chromium 154:
 
 - Renderer strony WebUI z powiązaniami Mojo nie ma dostępu do sieci. `WebUIURLLoaderFactory` odrzuca inne
-  schematy niż `chrome://` i zabija renderer (`bad Mojo message: Incorrect scheme`). Potwierdził to test kontroli serwera Sync i współpracy z przeglądarką.
+  schematy niż `chrome://` i zabija renderer (`bad Mojo message: Incorrect scheme`). Potwierdził to test kontroli F5.
 - Włączenie Sync-the-feature na desktopie wymaga dwóch kroków (jak w `turn_sync_on_helper.cc`):
   1. `SetPrimaryAccount(…, ConsentLevel::kSync)`;
   2. `SetInitialSyncFeatureSetupComplete()`.
@@ -31,7 +31,7 @@ Ustalenia z Chromium 154:
 
 ## Decyzja
 
-Wariant „formularz WebUI, API Account wołane przez proces przeglądarki” teraz, wariant „przekazanie z karty portalu (przechwycenie nawigacji)” jako uzupełnienie w fazie stron Nexus (WebUI).
+Wariant „formularz WebUI, API Account wołane przez proces przeglądarki” teraz, wariant „przekazanie z karty portalu (przechwycenie nawigacji)” jako uzupełnienie w F9.
 
 - Strona `chrome://nexus-signin` (kod w `nexus/browser/…`) to formularz Lit bez dostępu do sieci. Metody Mojo:
   - `Login(identifier, password)` → `POST /v1/auth/login`;
@@ -55,9 +55,9 @@ Wariant „formularz WebUI, API Account wołane przez proces przeglądarki” te
 - Chromium bez klienta OAuth Google (ADR-0010) blokuje logowanie do przeglądarki (`prefs::kSigninAllowed`). Łatka
   0003 rozdziela te sprawy: logowanie kontem Nexus jest dozwolone, a brak klienta wyłącza wyłącznie spójność
   kont DICE z ciasteczkami Gaia (`AccountConsistencyMethod::kDisabled`).
-- Host `chrome://nexus-signin`; alias `nexus://` dla wszystkich stron Nexus powstaje w fazie stron Nexus (WebUI) (ADR-0002).
+- Host `chrome://nexus-signin`; alias `nexus://` dla wszystkich stron Nexus powstaje w F9 (ADR-0002).
 - Logowanie passkey i OAuth do przeglądarki (wariant „przekazanie z karty portalu”: karta portalu i przekazanie jednorazowego kodu
-  przechwycone przez przeglądarkę) — faza stron Nexus (WebUI).
+  przechwycone przez przeglądarkę) — F9.
 
 ## Konsekwencje
 

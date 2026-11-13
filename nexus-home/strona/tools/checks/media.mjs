@@ -25,4 +25,4 @@ if (existsSync(mediaRoot)) {
     }
   }
 }
-finish("media", errors, `${files.length} użytych plików mediów w manifeście i w budżetach R9, sumy sprawdzone dla ${verified}`);
+finish("media", errors, `${files.length} użytych plików mediów w manifeście i w limitach rozmiaru mediów, sumy sprawdzone dla ${verified}`);
