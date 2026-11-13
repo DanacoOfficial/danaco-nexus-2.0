@@ -1,10 +1,10 @@
 # wydania/pipeline
 
 ## Cel
-Pakiet `nexus_releases` (Python 3.12, polecenie `nexus-releases`): kontrola jakości, artefakt i przyjęcie wersji aplikacji, rejestr wydań (wersje niezmienne z manifestem SHA-256, kanały z blokadą, kontrola integralności, sprzątanie) oraz szkielet repozytoriów wewnętrznych `kod/`. Jednostką wydania jest aplikacja (rozstrzygnięcie „Wydanie całej aplikacji”); wydaje się ją bez PR i bez GitHuba, z `main` repozytorium wewnętrznego.
+Pakiet `nexus_releases` (Python 3.12, polecenie `nexus-releases`): kontrola jakości, artefakt i przyjęcie wersji aplikacji, rejestr wydań (wersje niezmienne z manifestem SHA-256, kanały z blokadą, kontrola integralności, sprzątanie) oraz szkielet repozytorium aplikacji. Jednostką wydania jest aplikacja; wydaje się ją z czystego, zatwierdzonego drzewa gałęzi `main`.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0 (`wydania/budowa/kontrola-kroku.sh`, `scal-krok.sh`), konta potoku na serwerze (`nexus-releases accept`), `nexus-platform services` (kanał `staging`, podpis, sumy), właściciel.
+Konto `danaco-official` i agenci budowy Nexus 2.0 (`nexus-releases gate`), konta potoku na serwerze (`nexus-releases accept`), `nexus-platform services` (kanał `staging`, podpis, sumy), właściciel.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -47,7 +47,7 @@ Agenci budowy Nexus 2.0 (`wydania/budowa/kontrola-kroku.sh`, `scal-krok.sh`), ko
 - Klucz podpisu w `/etc/danaco/secrets/danaco-nexus-2.0/pipeline/secrets/` (manifest: `../../platforma/apps/server/secrets_manifest.py`).
 
 ## Szkielet repozytorium
-- `nexus-releases repository create <id> [--directory <katalog>]` renderuje `../repository-template/files` dla wpisu z `../config/repositories.toml` w nowym albo istniejącym katalogu (np. `kod/` z samym README): dopisuje brakujące pliki szablonu, nie nadpisuje plików już obecnych, zakłada brakujące blokady `uv.lock` i `pnpm-lock.yaml`, w razie potrzeby `git init -b main` i zatwierdza tylko dopisane pliki jednym commitem. Repozytorium zostaje lokalne, bez zdalnego (rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0”). Id `trial` zakłada repozytorium próbne.
+- `nexus-releases repository create <id> [--directory <katalog>]` renderuje `../repository-template/files` dla wpisu z `../config/repositories.toml` w nowym albo istniejącym katalogu (np. `kod/` z samym README): dopisuje brakujące pliki szablonu, nie nadpisuje plików już obecnych, zakłada brakujące blokady `uv.lock` i `pnpm-lock.yaml`, w razie potrzeby `git init -b main` i zatwierdza tylko dopisane pliki jednym commitem. Repozytorium zostaje lokalne, bez zdalnego. Id `trial` zakłada repozytorium próbne.
 - `nexus-releases repository check [--directory <katalog>] [--fix]` zwraca kod 1, gdy na najwyższym poziomie jest katalog spoza załącznika „Układ repozytorium i struktura kodu (model Vercel / Turborepo)” (np. `backend/`, `.github/`), katalog układu nie ma `README.md`, `nexus-release.toml` różni się od rejestru albo plik zarządzany szkieletem różni się od szablonu; `--fix` dogrywa pliki szkieletu. To samo wykonuje kontrola jakości „Pliki szablonu”. Platforma (`id = "platform"`) jest źródłem szablonu, więc dryfu plików nie sprawdza się w niej samej.
 
 ## Sprzątanie
