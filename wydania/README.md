@@ -1,24 +1,24 @@
 # wydania
 
 ## Cel
-Potok wydań Nexus 2.0 (dawny `nexus-releases`, rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0”): kontrola jakości `nexus-releases gate`, artefakt i przyjęcie wersji aplikacji do rejestru, szablon repozytoriów wewnętrznych `kod/` oraz skrypty budowy kroków. Jednostką wydania jest aplikacja (rozstrzygnięcie „Wydanie całej aplikacji”).
+Potok wydań Nexus 2.0 (program `nexus-releases`): kontrola jakości `nexus-releases gate`, artefakt i przyjęcie wersji aplikacji do rejestru, szablon szkieletu repozytorium aplikacji oraz zestawienie stanu budowy. Jednostką wydania jest aplikacja.
 
 ## Kto korzysta
-Agenci budowy Nexus 2.0 (kontrola jakości i scalanie kroków), konta potoku na serwerze (`nexus-releases accept`), instalator platformy (`python -m server.install tool`), właściciel.
+Konto `danaco-official` i agenci budowy Nexus 2.0 (kontrola jakości), konta potoku na serwerze (`nexus-releases accept`), instalator platformy (`python -m server.install tool`).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | opis katalogu | budowa Nexus 2.0 | tak |
-| `pyproject.toml` | pakiet `nexus-releases` bez zależności zewnętrznych (koło z `pipeline/nexus_releases`, dane z `config/` i `repository-template/files`), ustawienia ruff | układ repozytorium (rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0”) | tak |
-| `.python-version` | wersja interpretera dla `uv` | układ repozytorium (rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0”) | tak |
-| `config/` | rejestr repozytoriów kontroli jakości i wersje narzędzi | kroki „Wspólna kontrola jakości” oraz „Szkielet repozytorium” | tak |
-| `pipeline/` | pakiet `nexus_releases` i jego testy | kroki od „Repozytorium nexus-platform, pakiet nexus_wydania” do „Szybka pętla i standard kodu w szkielecie” | tak |
-| `repository-template/` | szkielet repozytorium wewnętrznego `kod/` | krok „Szkielet repozytorium” | tak |
-| `budowa/` | skrypty budowy kroków: kontrola jakości, scalanie, przeniesienie do `repozytorium/`, zabezpieczenie pracy, stan budowy | budowa Nexus 2.0 | tak |
+| `README.md` | opis katalogu | danaco-official | tak |
+| `pyproject.toml` | pakiet `nexus-releases` bez zależności zewnętrznych (koło z `pipeline/nexus_releases`, dane z `config/` i `repository-template/files`), ustawienia ruff | danaco-official | tak |
+| `.python-version` | wersja interpretera dla `uv` | danaco-official | tak |
+| `config/` | rejestr repozytoriów kontroli jakości i wersje narzędzi | danaco-official | tak |
+| `pipeline/` | pakiet `nexus_releases` i jego testy | danaco-official | tak |
+| `repository-template/` | szkielet repozytorium aplikacji | danaco-official | tak |
+| `budowa/` | zestawienie stanu budowy (`status_budowy.py`); opis `budowa/README.md` | danaco-official | tak |
 
 ## Uruchamianie
-Testy pakietu uruchamia `pytest` w `../platforma` (ścieżka `../wydania/pipeline/tests` w jego konfiguracji). Lint: `uvx ruff check . && uvx ruff format --check .` w tym katalogu.
+Testy pakietu uruchamia `pytest` w `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0/platforma` (ścieżka `../wydania/pipeline/tests` w jego konfiguracji). Lint: `uvx ruff check . && uvx ruff format --check .` w tym katalogu.
 
 ## Sprzątanie
-Zawartość zarządzana przez git i kroki planu. Raport `pipeline/gate-report.json` z uruchomień lokalnych jest ignorowany przez git.
+Zawartość zarządzana przez git. Raport `pipeline/gate-report.json` z uruchomień lokalnych jest ignorowany przez git.
