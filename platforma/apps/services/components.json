@@ -45,7 +45,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "platforma", "id_kodu": "platform", "n": 2, "repozytorium": "repozytorium/platforma", "warstwa": 4, "blok_portow": [9220, 9229],
+    "id": "platforma", "id_kodu": "platform", "n": 2, "repozytorium": "platforma", "warstwa": 4, "blok_portow": [9220, 9229],
     "srodowiska": {
       "produkcja": {"konto": "nexus-platform", "uid": 1102, "baza": "nexus_platform", "rola_app": "nexus_platform_app", "rola_migrator": "nexus_platform_migrator", "valkey": "nexus_platform"},
       "test": {"konto": "danaco-nexus-platform-test", "uid": 1202, "baza": "nexus_platform_test", "rola_app": "nexus_platform_test_app", "rola_migrator": "nexus_platform_test_migrator", "valkey": "nexus_platform_test"},
@@ -127,7 +127,7 @@
     "katalogi_trwale": ["dane"]
   },
   {
-    "id": "migracja", "id_kodu": "migracja", "n": 6, "repozytorium": "repozytorium/platforma", "warstwa": 4, "blok_portow": [9260, 9269], "katalog_w_repozytorium": "migrations", "konto_uslugi": "nexus-platform",
+    "id": "migracja", "id_kodu": "migracja", "n": 6, "repozytorium": "platforma", "warstwa": 4, "blok_portow": [9260, 9269], "katalog_w_repozytorium": "migrations", "konto_uslugi": "nexus-platform",
     "srodowiska": {
     },
     "porty": {

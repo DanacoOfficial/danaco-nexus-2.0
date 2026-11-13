@@ -21,7 +21,7 @@ profiles = ["python", "node", "free"]
 
 [[repository]]
 id = "platform"
-repository = "repozytorium/platforma"
+repository = "platforma"
 layer = "foundation"
 kinds = ["tool", "service", "package"]
 profiles = ["python", "node", "shell", "free"]

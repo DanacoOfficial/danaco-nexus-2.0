@@ -27,7 +27,7 @@ def test_unit_is_hardened_and_independent_of_old_paths(unit: Path) -> None:
     assert "NoNewPrivileges=true" in text
     assert "CapabilityBoundingSet=\n" in text
     assert not re.search(r"(?<![\w-])/danaco/", text)
-    assert "/danaco-nexus/danaco-projects/danaco-nexus-2.0/nexus-ai/" in text
+    assert "/danaco-nexus/danaco-projects/danaco-nexus-2.0/environments/" in text
 
 
 def test_ports_are_unique_across_units() -> None:

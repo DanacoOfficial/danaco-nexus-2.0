@@ -19,7 +19,7 @@ APPLICATION_PARTS = {
         ("agent", "memory", "workspace", "builder", "studio", "video", "audio", "agents"),
         "nexus-ai",
     ),
-    "platform": "repozytorium/platforma",
+    "platform": "platforma",
 }
 DEFAULT_REGISTRY = binding_file(
     Path("config") / "repositories.toml", Path("data") / "repositories.toml"
