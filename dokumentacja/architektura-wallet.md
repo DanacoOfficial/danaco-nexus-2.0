@@ -509,7 +509,7 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 ## 11. Ścieżki źródłowe sprawdzone
 
-Ścieżki bez przedrostka są względne wobec kodu Nexusa AI 1.0; pozostałe korzenie oznaczono nazwą (`zrodla-z-nexus-1-0.md`).
+Ścieżki bez przedrostka są względne wobec kodu Nexusa AI 1.0; pozostałe korzenie oznaczono nazwą.
 
 | Ścieżka | Co potwierdza |
 |---|---|

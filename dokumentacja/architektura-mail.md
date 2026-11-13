@@ -62,7 +62,7 @@ Co dostaje użytkownik Free:
 |---|---|
 | Adres `@nexus.mail.pl` zakładany samoobsługowo, sprawdzanie dostępności na żywo, reguły adresów (RFC 5321, nazwy zarezerwowane, homoglify) | `nexus-mail-server/apps/control-plane/src/mailboxes/address-policy.ts`, `nexus-ai/backend/nexus/skrzynki/adresy.py` (propozycje bez polskich znaków) |
 | Konto danych w Stalwarcie dla kalendarzy, zadań, notatek i kontaktów od założenia konta Nexus Home, bez obowiązku zakładania adresu | nowe (decyzja „Konto Stalwarta dla każdego konta Nexus Home”); mechanizm zakładania kont `stalwart-client/src/client.ts` (`createUser`), konto przed pierwszym logowaniem OIDC (`tests/integration/oidc-directory.test.ts`) |
-| Webmail: lista wirtualna, wątki, wyszukiwanie z operatorami, bezpieczny czytnik HTML z proxy obrazów, redaktor z cofnięciem wysyłki i wysyłką planowaną, załączniki, podpisy, odpowiedź automatyczna, reguły Sieve, skróty klawiszowe, praca offline (IndexedDB) | `nexus-mail/apps/web`, `packages/domain`, `packages/sync` (F7, ADR-0020, ADR-0021, ADR-0003, ADR-0004 w `docs/adr` kodu Nexus Mail 1.0, `zrodla-z-nexus-1-0.md`) |
+| Webmail: lista wirtualna, wątki, wyszukiwanie z operatorami, bezpieczny czytnik HTML z proxy obrazów, redaktor z cofnięciem wysyłki i wysyłką planowaną, załączniki, podpisy, odpowiedź automatyczna, reguły Sieve, skróty klawiszowe, praca offline (IndexedDB) | `nexus-mail/apps/web`, `packages/domain`, `packages/sync` (F7, ADR-0020, ADR-0021, ADR-0003, ADR-0004 w `docs/adr` kodu Nexus Mail 1.0) |
 | Odświeżanie na żywo (JMAP push SSE) | `packages/jmap-client/src/push.ts` (F10, opóźnienie 0,3–0,45 s) |
 | Podpowiedzi adresatów z książki adresowej i ostatnio używanych | `nexus-contacts` (`architektura-contacts.md`) przez `suggest-client`, `GET /api/contacts/v1/suggestions` i `POST /api/contacts/v1/suggestions/usage` (`architektura-contacts.md`, decyzja „„Ostatnio używane” zasila trasa `POST /api/contacts/v1/suggestions/usage`”); dziś `apps/web/src/components/mail-app.tsx` `suggestAddresses` (wiersz 86) na `ContactsApi.search` |
 | Powiadomienia o nowej poczcie w tle | `notifier` (`architektura-chat.md`) zasilany zdarzeniem `mail.message.received`, wycofanie po `mail.message.updated` z `seen = true` |
@@ -387,7 +387,7 @@ Kwota konta jest ustawiana w Stalwarcie (`stalwart-client` `setQuota`) i odbijan
 
 ## 7. Tabela przejścia kodu
 
-Wszystkie ścieżki źródłowe sprawdzone 2026-10-03 (istnienie pliku lub katalogu). Przedrostek `nexus-mail/…` = katalog `aplikacja/…` kodu Nexus Mail 1.0 (dokumenty `docs/…` = katalog `docs/…` tego kodu), `nexus-ai/…` = kod Nexusa AI 1.0 (ścieżki: `zrodla-z-nexus-1-0.md`).
+Wszystkie ścieżki źródłowe sprawdzone 2026-10-03 (istnienie pliku lub katalogu). Przedrostek `nexus-mail/…` = katalog `aplikacja/…` kodu Nexus Mail 1.0 (dokumenty `docs/…` = katalog `docs/…` tego kodu), `nexus-ai/…` = kod Nexusa AI 1.0.
 
 ### 7.1 Co przechodzi
 

@@ -20,7 +20,6 @@ Konto `danaco-official` i agenci budowy Nexus 2.0.
 | `ZLECENIE.md` | zlecenie właściciela (wizja, struktura, wymagania); najwyższy w hierarchii źródeł | danaco-official | tak |
 | `architektura-nexus.md` | architektura całego ekosystemu: składniki, rozstrzygnięcia wiążące, kontrakty wspólne (załącznik „Kontrakty wspólne — treść pełna”), porty (załącznik „Porty, konta i bazy 26 składników”), nazwy wycofane (rozdział „Kontrola zgodności dokumentacji i kodu”) | danaco-official | tak |
 | `struktura-ekosystemu.md` | struktura z perspektywy użytkownika i oferty Free/Premium | danaco-official | tak |
-| `zrodla-z-nexus-1-0.md` | wykaz źródeł Nexusa 1.0, na które powołują się dokumenty | danaco-official | tak |
 | `plan-wykonawczy-nexus.md` | plan wykonania całości: harmonogram, kamienie, decyzje właściciela (rozdział „Decyzje właściciela”), załącznik „Oznaczenia kroków” | danaco-official | tak |
 | `architektura-<składnik>.md` | architektura pojedynczego składnika (fundament, aplikacje Free, usługi Premium, `migracja`) | danaco-official | tak |
 | `plan-wykonawczy-<składnik>.md` | plan wykonawczy pojedynczego składnika: kroki `<składnik>.<nn>`, zależności, kryteria, nakład; po zakończeniu budowy składnika plan usuwa się | danaco-official | tak |

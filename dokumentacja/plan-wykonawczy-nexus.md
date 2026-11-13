@@ -424,7 +424,7 @@ Zasady wspólne: wydania wyłącznie z `main` repozytorium wewnętrznego aplikac
 | `nexus-cloud` | 2 | `api/modules/cloud.py`, `cloud_service.py`, `chmura_konta.py`, `deploy/chmura` | nie istnieje |
 | `nexus-calendar`, `nexus-contacts` | 2 | Nexus Mail F8 (JMAP), `api/modules/kalendarz.py` | nie istnieją |
 | `nexus-photos`, `nexus-password`, `nexus-wallet`, `nexus-chat`, `nexus-search` | 2 | nowe (wzorce wskazane w planach) | nie istnieją |
-| `nexus-agent`, `nexus-ai`, `nexus-memory`, `nexus-workspace`, `nexus-agents`, `nexus-builder`, `nexus-studio`, `nexus-video`, `nexus-audio` | 3 | wydzielenie z `danaco-nexus` (źródło: `zrodla-z-nexus-1-0.md`) | nie istnieją |
+| `nexus-agent`, `nexus-ai`, `nexus-memory`, `nexus-workspace`, `nexus-agents`, `nexus-builder`, `nexus-studio`, `nexus-video`, `nexus-audio` | 3 | wydzielenie z `danaco-nexus` | nie istnieją |
 | `nexus-mobile`, `nexus-desktop` | — | decyzja „Repozytoria klientów natywnych” (wariant C) | — |
 
 Archiwizowane po przeniesieniu: `danaco-nexus` (monolit), `nexus-mail-accounts`, `nexus-mail-copilot`, `nexus-mail-admin`, `nexus-mail-infra` (tylko do odczytu; archiwizacja repozytoriów Nexusa 1.0 wymaga osobnej decyzji właściciela i nie należy do kroków planu); w `nexus-one` usuwane moduły `nexus-cloud`, `nexus-copilot`, `nexus-design-system` i funkcje kont `nexus-account`.
@@ -455,7 +455,7 @@ Poza planem (wyłącznie na polecenie właściciela, bo zmieniają obecny system
 | Nexus Mail — konta, copilot, admin, infra | `nexus-mail-accounts`, `nexus-mail-copilot`, `nexus-mail-admin`, `nexus-mail-infra` | wygaszenie; MFA i passkeys do `nexus-identity`, panel poczty do `nexus-platform` (krok „Przeniesienie funkcji poczty z nexus-mail-admin”), wzorce monitoringu do `platforma` | kroki „Wygaszenie nexus-mail-accounts i funkcji kont nexus-account”, „Wygaszenie nexus-mail-copilot”, „Przeniesienie funkcji poczty z nexus-mail-admin” i „Wygaszenie” (`plan-wykonawczy-mail.md`; po oknie przełączenia migracji: chmura, AI, strony, witryna) |
 | Nexus One (`nexus-one-1`, wiążąca; `nexus-one-2` jako źródło `dist/` i budowy Windows) | przeglądarka, serwer Sync, serwer aktualizacji | `nexus-one`; `nexus-copilot` → `nexus-agent` (wygaszenie — krok „Wygaszenie nexus-one/nexus-copilot”); `nexus-cloud` → `nexus-cloud` (wzorce tus, ClamAV); notatki panelu → API `nexus-calendar` (krok „Notatki panelu bocznego przez API nexus-calendar”) | kroki „Przebudowa repozytorium nexus-one/kod” i „Wydzielenie serwera Sync z nexus-account” (17–25), kroki od „Serwer aktualizacji na platformie” do „Windows” (98,5–127,5) |
 | Witryna `danaco-nexus-pl` | Astro, `cennik.json`, strony prawne, portal treści | `nexus-website`; ceny z `nexus-billing/config/catalog/cennik.json` | kroki „Porządek repozytorium”, „Potok” i „Dane” (10,5–98) |
-| Działająca aplikacja Nexusa 1.0 (`zrodla-z-nexus-1-0.md`) | układ wersji i dowiązań | `aplikacja/srodowiska/<srod>/<id>/biezaca` + rejestr; Nexus 1.0 działa dalej bez zmian | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” (3–6) |
+| Działająca aplikacja Nexusa 1.0 | układ wersji i dowiązań | `aplikacja/srodowiska/<srod>/<id>/biezaca` + rejestr; Nexus 1.0 działa dalej bez zmian | krok „Polecenia uslugi przelacz i uslugi migruj, układ aplikacja/srodowiska/<srod>/” (3–6) |
 
 ### 7.2 Dane klientów
 
@@ -529,7 +529,7 @@ Dane klientów Nexusa 1.0 nie są przenoszone. Nexus 2.0 zaczyna z pustymi bazam
 | 14 | Wspólne konto Stripe z innymi produktami | przypisanie cudzych zdarzeń | filtr `metadata.nexus_sub` i `client_reference_id` (UUID) | `platnosci` |
 | 15 | Sieć prywatna vRack po awarii 03.10 | panel operatora tylko tunelem SSH | decyzja „Sieć prywatna vRack i WireGuard”; etap 2 panelu po potwierdzeniu | właściciel |
 | 16 | Skala obsady (47 + 2 stanowiska) i 609 kroków | rozjazd kontraktów, kolizje w `nexus-platform` | jeden właściciel kontraktów (`nexus-platform/kontrakty`), zamrożenie po kroku „Potok pakietów kontraktu i szyny”, cotygodniowe przeliczenie harmonogramu (załącznik „Metoda harmonogramu”) | koordynator |
-| 17 | Nazwa `nexus-ai` (kod Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`, to repozytorium `danaco-nexus`) | pomyłki przy wydzieleniu | nowe repozytorium `nexus-ai/kod` zakładane dopiero w kroku „Szkielet repozytorium nexus-ai 2.0”; monolit zostaje `danaco-nexus` do archiwizacji | `ai` |
+| 17 | Nazwa `nexus-ai` (kod Nexusa AI 1.0 to repozytorium `danaco-nexus`) | pomyłki przy wydzieleniu | nowe repozytorium `nexus-ai/kod` zakładane dopiero w kroku „Szkielet repozytorium nexus-ai 2.0”; monolit zostaje `danaco-nexus` do archiwizacji | `ai` |
 | 18 | Dostawca wyszukiwania w sieci | koszt rośnie z liczbą kont Free | limit `search.web_per_day`, budżet z wyłącznikiem | właściciel |
 | 19 | Jeden wykonawca `ai` na ścieżce okna przełączenia migracji: chmura, AI, strony, witryna (63 osd od dnia 109) | każde opóźnienie `ai` przesuwa to okno | drugi wykonawca `ai` od dnia ok. 109 (to okno w dniu 152) | koordynator usług Premium |
 

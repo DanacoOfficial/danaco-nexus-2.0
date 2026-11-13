@@ -130,7 +130,7 @@ Miejsce w ekosystemie: Cloud jest magazynem prawdy plików i zdjęć (rozdział 
 | Interfejs | `frontend/src/modules/cloud/` (`CloudPage.tsx`, `ListaChmury.tsx`, `PodgladChmury.tsx`, `EdycjaObrazuChmury.tsx`, `SyncPanel.tsx`, `dialogs.tsx`, `api.ts`, `index.tsx`; 2334 wiersze) + testy `__tests__/` (`CloudPage.test.tsx`, `EdycjaObrazuChmury.test.ts`, `kontener.test.ts`, `udostepnianie.test.tsx`) | React PWA; edycja PNG/JPEG z zapisem `PUT /api/cloud/plik` z `If-Match` |
 | Testy zaplecza | `backend/tests/test_cloud.py`, `test_chmura_konta.py`, `test_chmura_klient.py`, `test_biuro_cloud.py` | podstawa testów kontraktowych nowego API |
 
-Stan danych w katalogu użytkowników produkcji Nexusa 1.0 (`zrodla-z-nexus-1-0.md`; odczyt 2026-10-03):
+Stan danych w katalogu użytkowników produkcji Nexusa 1.0 (odczyt 2026-10-03):
 
 | Katalog | Stan |
 |---|---|
@@ -735,7 +735,7 @@ Sprawy NIEZNANE — do decyzji: zakres `quota-used-bytes` Nextcloud 34 (kosz, we
 
 ## Załącznik — Sprawdzone ścieżki źródłowe
 
-Ścieżki bez przedrostka są względne wobec kodu Nexusa AI 1.0; pozostałe korzenie oznaczono nazwą (`zrodla-z-nexus-1-0.md`).
+Ścieżki bez przedrostka są względne wobec kodu Nexusa AI 1.0; pozostałe korzenie oznaczono nazwą.
 
 | Ścieżka | Sprawdzono |
 |---|---|

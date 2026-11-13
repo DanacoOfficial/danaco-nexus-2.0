@@ -64,8 +64,8 @@ Granice:
 | Co | Gdzie | Stan |
 |---|---|---|
 | **Publiczna strona pod `danaco-nexus.pl` (na żywo)** | Nexus AI: `frontend/src/landing/` (strona produktu `/`, 23 942 px przy 1440 px wg `05-witryna-spojnosc/PLAN.md` 1.1), `frontend/src/portal/` (strony `/portal/*`), wspólna nawigacja i stopka `frontend/src/witryna/` (`Nawigacja.tsx`, `Stopka.tsx`, `mapa-witryny.ts`), prerender `backend/nexus/portal/prerender.py`, Caddy `/etc/caddy/witryny/danaco-nexus.caddy` (`danaco-nexus.pl` → 127.0.0.1:8930) | działa; podawana przez aplikację |
-| Witryna Astro (etap 1) | kod witryny 1.0 (`zrodla-z-nexus-1-0.md`; Astro 7.3.5, `package.json` `danaco-nexus-witryna` 0.1.0, zależności `astro`, `marked` 18.0.14, `sanitize-html` 2.17.7, Node ≥ 24) | wdrożona 28.09.2026 23:12 UTC (Z31) i **cofnięta 29.09.2026 00:17 UTC na polecenie właściciela**: strona główna miała ok. 1/3 treści dawnej (5060 px wobec 15 659 px). Decyzja właściciela (pamięć „Rozdział witryny tylko 1:1”): nowej witryny Astro nie wdrażać bez porównania treści i akceptacji |
-| Wydania witryny | katalog wydań witryny 1.0 (`zrodla-z-nexus-1-0.md`): `wersje/` (7 wersji 20260928-145806-03200a8 … 20260928-231354-6f316db), `przedsionek/wersja` i `produkcja/biezaca` → `20260928-231354-6f316db`, `kontrola/<znacznik>`, `repozytorium` → `../danaco-nexus-pl` | dowiązanie `produkcja/biezaca` istnieje, ale Caddy go nie podaje (etap 4 nieprzełączony — cofnięty) |
+| Witryna Astro (etap 1) | kod witryny 1.0 (Astro 7.3.5, `package.json` `danaco-nexus-witryna` 0.1.0, zależności `astro`, `marked` 18.0.14, `sanitize-html` 2.17.7, Node ≥ 24) | wdrożona 28.09.2026 23:12 UTC (Z31) i **cofnięta 29.09.2026 00:17 UTC na polecenie właściciela**: strona główna miała ok. 1/3 treści dawnej (5060 px wobec 15 659 px). Decyzja właściciela (pamięć „Rozdział witryny tylko 1:1”): nowej witryny Astro nie wdrażać bez porównania treści i akceptacji |
+| Wydania witryny | katalog wydań witryny 1.0: `wersje/` (7 wersji 20260928-145806-03200a8 … 20260928-231354-6f316db), `przedsionek/wersja` i `produkcja/biezaca` → `20260928-231354-6f316db`, `kontrola/<znacznik>`, `repozytorium` → `../danaco-nexus-pl` | dowiązanie `produkcja/biezaca` istnieje, ale Caddy go nie podaje (etap 4 nieprzełączony — cofnięty) |
 
 Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest strona aplikacji (landing + portal), nie witryna Astro**. Witryna Astro daje szkielet techniczny (budowa, wydania, kontrole jakości, SEO), a nie treść.
 
@@ -148,7 +148,7 @@ Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest st
 
 ## 4. Repozytorium i moduły
 
-Repozytorium: część `strona/` repozytorium wewnętrznego `nexus-home/kod` (`architektura-nexus.md`, rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0”), gałąź wydań `main`, scalanie lokalne po zielonej kontroli jakości na serwerze (bez PR); stary kod witryny 1.0 (`zrodla-z-nexus-1-0.md`) tylko do odczytu (krok „Porządek repozytorium”).
+Repozytorium: część `strona/` repozytorium wewnętrznego `nexus-home/kod` (`architektura-nexus.md`, rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0”), gałąź wydań `main`, scalanie lokalne po zielonej kontroli jakości na serwerze (bez PR); stary kod witryny 1.0 tylko do odczytu (krok „Porządek repozytorium”).
 
 ```
 nexus-website/

@@ -435,7 +435,7 @@ Tabele dzisiejsze, które **nie** przechodzą do schematu `ai`: `conversations`,
 
 ### 6.1 Ścieżki dotyczące Nexus AI (czat, głos, OCR, pliki, tłumacz, tryb badawczy, wycinanie)
 
-| Ścieżka źródłowa (względem kodu Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`) | Miejsce docelowe | Rodzaj |
+| Ścieżka źródłowa (względem kodu Nexusa AI 1.0) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `frontend/src/shell/plikiDoRozmowy.ts`, `zalacznikDoRozmowy.ts`, `Incognito.tsx`, `TasksPanel.tsx`, `useEscZatrzymaj.ts`, `polecenia.ts` | `nexus-ai/frontend/src/chat/` | przenieść; adresy na `/api/ai/v1` (w tym proxy `/api/ai/v1/agent/*`); obsługa `429 zbyt-wiele-zadan` w pasku zadań |
 | `frontend/src/shell/WidokRozmowy.tsx`, `useChat.ts`, `useRozmowa.ts`, `turnDisplay.ts` | `nexus-agent/packages/agent-client/agent-conversation` (`@nexus/agent-conversation`, `architektura-agent-nexus.md`, rozdziały „Pakiety klienckie `clients/js`” i „Migracja kodu”, krok „Pakiety klienckie i biblioteka piaskownicy”); `nexus-ai/frontend/src/chat/` składa z nich widok czatu i dokłada własne akcje (załączniki, incognito, tryb głosowy, polecenia „/”) | wydzielić; obsługa `message.accepted`, `interaction.requested`, `auth.expired` w pakiecie |

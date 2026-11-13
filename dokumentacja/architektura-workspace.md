@@ -113,7 +113,7 @@ Nexus Workspace to przestrzenie projektowe Premium: jedna jednostka pracy, któr
 
 Źródła odczytane (narzędziem Read albo `wc`/`grep` po odczycie opisu programu):
 
-| Ścieżka (względem kodu Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`) | Co ustalono |
+| Ścieżka (względem kodu Nexusa AI 1.0) | Co ustalono |
 |---|---|
 | `backend/nexus/platnosci/grupy.py` (521 w.) | mechanika Grupy: `konto_rozliczeniowe`, `miejsca_grupy` (miejsca z subskrypcji Stripe, zastępczo `limity["konta"]`), `zaloz`, `zapros`, `podglad_zaproszenia`, `przyjmij`, `usun_czlonka`, `przekaz_zalozyciela`, `rozwiaz`, `rozwiaz_po_zmianie_planu`, `konta_wspolnego_limitu_zadan`; `PLAN_GRUPY = "zespol"`; odsyłacz `/m/platnosci#zaproszenie=<token>` |
 | `backend/nexus/models/grupy.py` | tabele `grupy`, `grupy_czlonkowie` (unikat `uzytkownik_id` — konto w najwyżej jednej grupie), `grupy_zaproszenia` (PK `token_hash` SHA-256, `wygasa_at`, `przyjete_at`); role `zalozyciel`, `czlonek`; ważność zaproszenia 14 dni; `MIEJSC_DOMYSLNIE = 5` |

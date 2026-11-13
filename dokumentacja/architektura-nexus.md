@@ -82,7 +82,7 @@ Identyfikator składnika (kolumna 2) służy nazwom plików dokumentacji; identy
 | 17 | `agent-nexus` | `agent` | `nexus-agent` | 3 — Nexus Premium |
 | 18–25 | `ai`, `memory`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents` | jak składnik | `nexus-<id>` | 3 |
 
-Razem 26 składników i 25 repozytoriów w organizacji GitHub `DanacoGroup` (migracja nie ma repozytorium). Uwaga nazewnicza: dzisiejszy kod Nexusa AI 1.0 (`zrodla-z-nexus-1-0.md`) to repozytorium `danaco-nexus` (cała aplikacja Nexus AI); w Nexus 2.0 nazwa **Nexus AI** oznacza wyłącznie usługę Premium (czat, głos, analiza plików, OCR, multimedia) w nowym repozytorium `nexus-ai`.
+Razem 26 składników i 25 repozytoriów w organizacji GitHub `DanacoGroup` (migracja nie ma repozytorium). Uwaga nazewnicza: dzisiejszy kod Nexusa AI 1.0 to repozytorium `danaco-nexus` (cała aplikacja Nexus AI); w Nexus 2.0 nazwa **Nexus AI** oznacza wyłącznie usługę Premium (czat, głos, analiza plików, OCR, multimedia) w nowym repozytorium `nexus-ai`.
 
 ### 0.4 Rozstrzygnięcia wiążące (2026-10-04)
 
@@ -904,12 +904,12 @@ Decyzja właściciela 04.10.2026: bieżący podgląd na `*.test.danaco-nexus.pl`
 
 | Projekt dziś | Przechodzi do | Wygasa |
 |---|---|---|
-| Nexus AI (`danaco-nexus`, kod Nexusa AI 1.0, `zrodla-z-nexus-1-0.md`) | rozpad na `nexus-identity` (oidc, auth, konta, urządzenia), `nexus-billing` (platnosci, lejek), `nexus-platform` (deploy, systemd, doctor, kontrole), `nexus-website` (portal treści), `nexus-design` (marka, tokeny), `nexus-home` (portal konta, ustawienia), `nexus-cloud`, `nexus-mail` (skrzynki, `deploy/poczta`), `nexus-calendar` (kalendarz), `nexus-agent` (agent, worker, kolejka, MCP, narzędzia), `nexus-ai` (czat, głos, OCR, tłumacz, research), `nexus-memory` (wiedza), `nexus-workspace` (grupy, kod), `nexus-builder` (strony), `nexus-studio`, `nexus-video`, `nexus-audio`, `nexus-agents` | repozytorium `danaco-nexus` archiwizowane po wydzieleniu ostatniego składnika; Electron desktop |
+| Nexus AI (`danaco-nexus`, kod Nexusa AI 1.0) | rozpad na `nexus-identity` (oidc, auth, konta, urządzenia), `nexus-billing` (platnosci, lejek), `nexus-platform` (deploy, systemd, doctor, kontrole), `nexus-website` (portal treści), `nexus-design` (marka, tokeny), `nexus-home` (portal konta, ustawienia), `nexus-cloud`, `nexus-mail` (skrzynki, `deploy/poczta`), `nexus-calendar` (kalendarz), `nexus-agent` (agent, worker, kolejka, MCP, narzędzia), `nexus-ai` (czat, głos, OCR, tłumacz, research), `nexus-memory` (wiedza), `nexus-workspace` (grupy, kod), `nexus-builder` (strony), `nexus-studio`, `nexus-video`, `nexus-audio`, `nexus-agents` | repozytorium `danaco-nexus` archiwizowane po wydzieleniu ostatniego składnika; Electron desktop |
 | Nexus Mail (6 repozytoriów `nexus-mail-*`) | `nexus-mail` (webmail, desktop i mobile do decyzji w temacie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”, pakiety `jmap-client`, `domain`, `sync`, `bff`, plan Stalwarta, `control-plane`); `nexus-calendar` i `nexus-contacts` (F8); `nexus-design` (design-system, brand); `nexus-platform` (wzorce monitoringu z `nexus-mail-infra`, RBAC z `nexus-mail-admin`) | `nexus-mail-accounts` (→ `nexus-identity`), `nexus-mail-copilot` (→ `nexus-agent`), Compose/Helm/Terraform tylko jako środowisko deweloperskie, Expo |
 | Nexus One linia 1 (`nexus-one-1`) | `nexus-one`: przeglądarka, serwer Sync, serwer aktualizacji; `nexus-design-system` → `nexus-design` | `nexus-account` jako serwer kont, `nexus-cloud` (S3; wzorce tus, ClamAV, wersje do oceny w Cloud), `nexus-copilot` (→ `nexus-agent`) |
 | Nexus One linia 2 (`nexus-one-2`) | `dist/` (pakiety, budowa Windows) jako wkład do pakowania `nexus-one` | kopia robocza po przeniesieniu |
-| Witryna (`danaco-nexus-pl`, Astro) | `nexus-website` (zmiana nazwy repozytorium — dotyczy zasobu 1.0 i wymaga osobnej decyzji właściciela; strona ekosystemu, `cennik.json` z artefaktu `billing`) | układ wydań witryny 1.0 (`zrodla-z-nexus-1-0.md`) → potok wspólny |
-| Działająca aplikacja 1.0 (`zrodla-z-nexus-1-0.md`) | wzorzec układu wydań; dane klientów nie są przenoszone (Nexus 2.0 startuje bez migracji danych z Nexusa 1.0) | układ monolitu po wydzieleniu |
+| Witryna (`danaco-nexus-pl`, Astro) | `nexus-website` (zmiana nazwy repozytorium — dotyczy zasobu 1.0 i wymaga osobnej decyzji właściciela; strona ekosystemu, `cennik.json` z artefaktu `billing`) | układ wydań witryny 1.0 → potok wspólny |
+| Działająca aplikacja 1.0 | wzorzec układu wydań; dane klientów nie są przenoszone (Nexus 2.0 startuje bez migracji danych z Nexusa 1.0) | układ monolitu po wydzieleniu |
 
 Start bez migracji (decyzja właściciela 07.10.2026): dane klientów Nexusa 1.0 nie są przenoszone; Nexus 2.0 zaczyna z pustymi danymi, a klienci zakładają konta w 2.0 w Nexus Home. Okien przełączenia, punktów bez powrotu ani punktów cofnięcia migracji nie ma (`solutions/10-r10.md`).
 

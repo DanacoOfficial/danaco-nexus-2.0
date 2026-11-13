@@ -77,4 +77,4 @@ Razem: Nexus Home, 10 aplikacji usługowych (Mail, One, Cloud, Photos, Calendar,
 - Opis katalogu, jeżeli powstaje, nazywa się `README.md` (nie `OPIS.md`).
 
 ## Stan wyjściowy (do przeczytania, tylko odczyt)
-- Źródła z Nexusa 1.0 (ścieżki w `zrodla-z-nexus-1-0.md`): opis drzewa projektu; Nexus AI (backend FastAPI, frontend React PWA, Android, desktop, rozszerzenie, chmura Nextcloud, poczta Stalwart, wydania przez przedsionek: `deploy/wydania`); Nexus Mail (repozytoria `nexus-mail-*`); Nexus One linii 2; witryna rodziny produktów (Astro); działająca aplikacja (produkcja, przedsionek, wydania).
+- Źródła z Nexusa 1.0: opis drzewa projektu; Nexus AI (backend FastAPI, frontend React PWA, Android, desktop, rozszerzenie, chmura Nextcloud, poczta Stalwart, wydania przez przedsionek: `deploy/wydania`); Nexus Mail (repozytoria `nexus-mail-*`); Nexus One linii 2; witryna rodziny produktów (Astro); działająca aplikacja (produkcja, przedsionek, wydania).
