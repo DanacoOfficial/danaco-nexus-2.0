@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cx, type BaseProps, type IconSlot } from "../types.ts";
 import { Badge } from "./badge.tsx";

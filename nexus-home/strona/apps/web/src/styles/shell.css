@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 .nav { position: fixed; inset: 0 0 auto; z-index: var(--z-sticky); height: var(--nav-height); background: var(--glass); backdrop-filter: blur(var(--blur-md)); border-bottom: var(--border-width-thin) solid var(--line); }
 .nav__inner { height: 100%; display: flex; align-items: center; gap: var(--space-6); }
 .nav__logo img { height: 24px; width: auto; }

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Sprzątanie magazynu blobów: oznaczanie osieroconych, kasowanie po karencji, pliki bez wiersza.
 
 Blob jest osierocony, gdy nie odwołuje się do niego żaden plik szkicu (`site_files`) ani wersji

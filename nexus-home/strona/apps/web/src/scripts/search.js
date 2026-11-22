@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 const INDEX_URL = "/pomoc/search-index.json";
 const FIELD_WEIGHTS = { title: 8, tags: 4, excerpt: 3, body: 1 };
 const MAX_RESULTS = 20;

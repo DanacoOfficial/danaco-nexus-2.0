@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Powierzchnia wewnętrzna usługi: port 9291 i `/metrics` poza Caddy, brak tras `healthz`/`readyz`."""
 
 import re

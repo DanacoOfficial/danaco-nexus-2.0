@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Klucz administratora i tokeny JWT Qdranta składnika `memory` (architektura-platforma.md 5.1.1, 5.5).
 
 Qdrant 1.19 sprawdza token JWT podpisany kluczem administratora instancji. Token wymienia kolekcje

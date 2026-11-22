@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — typy, stałe i funkcje czyste strony nowej karty (ADR-0034, ADR-0048): ustawienia z localStorage,
 // kategorie pogody i nazwy skrótów.
 

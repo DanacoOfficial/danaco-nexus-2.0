@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wspólny sposób uruchamiania narzędzi kontroli: lista poleceń, jedna uwaga na niepowodzenie."""
 
 from __future__ import annotations

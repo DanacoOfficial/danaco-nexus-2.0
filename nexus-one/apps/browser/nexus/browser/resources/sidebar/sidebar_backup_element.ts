@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — wspólna podstawa panelu bocznego: stan operacji, błędy, pobrania i kopie zapasowe w Nexus Cloud
 // (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”, ADR-0040). Sekcje historii, notatek i kolekcji dokłada NexusSidebarAppElement.
 

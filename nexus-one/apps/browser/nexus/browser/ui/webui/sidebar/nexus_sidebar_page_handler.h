@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — obsługa panelu Nexus: chmura, notatki i kolekcje w Nexus Cloud (ADR-0038). Wywołania usługi
 // wykonuje proces przeglądarki z tokenem konta (zakres `cloud`); strona dostaje wyłącznie dane.
 

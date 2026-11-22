@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — klient Open-Meteo dla plakietki pogody nowej karty (ADR-0048): wyszukanie miasta i bieżąca
 // pogoda z prognozy; odpowiedź prognozy w pamięci profilu przez 30 min, żeby kolejne karty nie pytały usługi.
 

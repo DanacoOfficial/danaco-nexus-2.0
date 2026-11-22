@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 const LIMITS = { name: 120, subject: 200, messageMin: 10, messageMax: 5000 };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const GENERAL_ERROR = "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę albo napisz na adres e-mail z tej strony.";

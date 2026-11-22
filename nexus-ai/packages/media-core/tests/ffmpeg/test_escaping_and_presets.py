@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 import pytest
 from nexus_media.ffmpeg.escaping import format_seconds, quote_option_value
 from nexus_media.ffmpeg.presets import PRESETS, get_preset

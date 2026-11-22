@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Package cup podpisuje odpowiedzi serwera protokołem Client Update Protocol (CUP-ECDSA), zgodnie z
 // //components/client_update_protocol/cup.cc Chromium: podpis ECDSA-SHA256 (DER) nad
 // SHA256(request) ‖ SHA256(response) ‖ cup2key, przekazany w nagłówku X-Cup-Server-Proof jako "sig:hreq".

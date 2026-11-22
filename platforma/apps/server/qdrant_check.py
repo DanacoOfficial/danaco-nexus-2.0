@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kontrola `qdrant`: instancja odrzuca żądania bez klucza, a token składnika nie sięga poza środowisko.
 
 Qdrant 1.19 odpowiada 401 na żądanie bez klucza albo z błędnym kluczem zwykłym, a na token JWT

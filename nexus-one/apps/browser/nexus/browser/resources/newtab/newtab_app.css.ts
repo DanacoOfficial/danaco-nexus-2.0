@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — style strony nowej karty według zatwierdzonego projektu okna (ADR-0047); barwy z @nexus/tokens
 // (motyw jasny i ciemny), znak i gradient Laguna z @nexus/brand (ADR-0046).
 

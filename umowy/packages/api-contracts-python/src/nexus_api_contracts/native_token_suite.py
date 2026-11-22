@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Test zgodności trybu tokenowego BFF (dokument „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”, rozdział „Tryb tokenowy BFF”), uruchamiany przez repozytorium na własnym API.
 
 Repozytorium podaje dwa żądania do trasy chronionej `authenticate()`: z tokenem klienta natywnego

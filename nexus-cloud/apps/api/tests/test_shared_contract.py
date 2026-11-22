@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Test kontraktowy wspólny uruchomiony na prawdziwej aplikacji usługi.
 
 Zgodnie z rozdziałem „Test kontraktowy wspólny” konwencji API w architektura-nexus.md.

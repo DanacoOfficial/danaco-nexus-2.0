@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — most strony chrome://nexus-signin do przeglądarki (Mojo, ADR-0026). Strona nie ma dostępu do sieci:
 // autoryzację w Nexusie (OIDC, ADR-0050) i zasilenie konta wykonuje proces przeglądarki.
 

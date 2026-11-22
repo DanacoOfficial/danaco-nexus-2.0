@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Walidator `cennik.json`: schemat JSON 2020-12 i reguły zgodności z `tiers.yaml` i `features.yaml`."""
 
 from __future__ import annotations

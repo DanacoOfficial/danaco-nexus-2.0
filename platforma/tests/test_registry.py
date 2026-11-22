@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rejestr składników: 26 wpisów, konwencja środowisk z architektura-platforma.md 5.1.1, porty i limity."""
 
 from __future__ import annotations

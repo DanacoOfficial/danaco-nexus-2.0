@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 .hero { position: relative; isolation: isolate; overflow: clip; padding-top: calc(var(--nav-height) + clamp(var(--space-12), 7vw, var(--space-24))); padding-bottom: clamp(var(--space-12), 6vw, var(--space-20)); }
 .hero::before { content: ""; position: absolute; inset: -20% -10% 10%; z-index: -1; pointer-events: none; opacity: calc(.6 * var(--aurora-opacity)); filter: blur(30px);
   background: radial-gradient(34% 55% at 18% 0%, color-mix(in oklab, var(--color-brand-apricot) 30%, transparent), transparent 70%), radial-gradient(34% 60% at 50% -10%, color-mix(in oklab, var(--color-brand-rose) 30%, transparent), transparent 70%), radial-gradient(36% 60% at 82% 0%, color-mix(in oklab, var(--color-brand-iris) 38%, transparent), transparent 72%); }

@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <svg xmlns="http://www.w3.org/2000/svg" hidden>
 <symbol id="nx-icon-agent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17.5v-6a5 5 0 0 1 10 0v6"/><circle cx="12" cy="11.5" r="2" fill="currentColor" stroke="none"/></symbol>
 <symbol id="nx-icon-agent-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 8v3.5M12 11.5 6.5 16M12 11.5l5.5 4.5"/></symbol>

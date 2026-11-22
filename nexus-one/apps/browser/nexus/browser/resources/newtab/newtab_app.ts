@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — strona nowej karty (BR-2, NF-2, ADR-0034, projekt okna ADR-0047). Pierwsze wyrenderowanie nie
 // czeka na dane: znak, pole i tryby są w szablonie, kafelki i karta workspace'u dochodzą po odpowiedzi
 // przeglądarki. Pogoda z Open-Meteo dopiero po wyborze miasta (ADR-0048); elementy bez źródła danych

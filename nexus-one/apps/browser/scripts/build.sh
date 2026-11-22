@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Buduje wariant przeglądarki. Użycie: scripts/build.sh <wariant> [cele...]
 #   wariant — nazwa pliku z nexus/build/args bez rozszerzenia .gn (np. linux_x64_dev, linux_x64_official)
 #   cele    — domyślnie: chrome

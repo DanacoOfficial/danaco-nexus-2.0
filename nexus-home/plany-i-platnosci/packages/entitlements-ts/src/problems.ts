@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 export const PREMIUM_REQUIRED_TYPE = "https://danaco-nexus.pl/problemy/wymagany-premium";
 export const PLAN_LIMIT_TYPE = "https://danaco-nexus.pl/problemy/limit-planu";
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Manifest nazw sekretów: które pliki leżą w katalogu `secrets/` składnika i kto je czyta.
 
 Źródłem nazw jest pole `sekrety` wpisów `apps/services/components.json`; tu dochodzą tylko właściciele

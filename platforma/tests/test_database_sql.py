@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zakładanie baz i ról składnika na prawdziwym klastrze próbnym: odmowy `pg_hba` i prawa DML/DDL."""
 
 from __future__ import annotations

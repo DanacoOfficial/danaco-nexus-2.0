@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { buildEnvelope, type Envelope, loadJson } from "@nexus/api-contracts";
 import { defaultRegistry, type EventRegistry } from "./registry.js";

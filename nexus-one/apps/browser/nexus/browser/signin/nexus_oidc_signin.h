@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — logowanie przeglądarki kontem Danaco Nexus (OIDC authorization code + PKCE, ADR-0050): karta
 // z autoryzacją Nexusa, przechwycenie powrotu (`OidcCallbackThrottle`) i wymiana kodu w procesie przeglądarki.
 // Wynik (konto i token odświeżania) czeka w pamięci profilu na frazę synchronizacji ze strony logowania.

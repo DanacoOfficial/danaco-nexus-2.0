@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { MountedSlot, SlotHarness, SlotScenario, SlotTab } from "./harness.js";
 import { NetworkRecorder } from "./network-recorder.js";
 import type { SlotShellContext } from "./slot-spec.js";

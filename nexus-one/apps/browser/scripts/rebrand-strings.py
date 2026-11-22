@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Nexus One: nazwa produktu w napisach interfejsu Chromium (ADR-0031).
 
 Napisy z nazwą produktu („Chromium”) pochodzą z plików GRIT *_chromium_strings.grd, a ich tłumaczenia

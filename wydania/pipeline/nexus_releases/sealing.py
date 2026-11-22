@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wywołanie nakładki `danaco-nexus-releases-seal` (utwardzenie wersji jako root przez `sudo -n`)."""
 
 from __future__ import annotations

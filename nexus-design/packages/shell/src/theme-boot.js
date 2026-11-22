@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /*
  * Skrypt motywu uruchamiany przed pierwszym malowaniem (zewnętrzny plik zgodny z script-src 'self').
  * Czyta nexus:preferences z localStorage i ustawia data-theme oraz data-reduced-motion. Przy

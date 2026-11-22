@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Aplikacje FastAPI: API na porcie 9290 (`/api/cloud/v1/*`, `/health/*`) i aplikacja
 wewnętrzna na porcie 9291 (`/api/cloud/v1/internal/*`, `/metrics`), współdzielące zasoby procesu."""
 

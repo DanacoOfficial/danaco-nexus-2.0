@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Plik `users.acl` instancji szyny zdarzeń Valkey, wyprowadzany z rejestru typów zdarzeń.
 
 Uprawnienia składnika wynikają z `contracts/events/registry.json` (solutions/04-r04.md, rozdziały „Instancje i środowiska” oraz „Strumienie i grupy konsumentów”):

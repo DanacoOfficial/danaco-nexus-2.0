@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — style panelu „Dostosuj” strony nowej karty (ADR-0047); ciąg dalszy arkusza z newtab_app.css.ts,
 // ładowany po nim.
 

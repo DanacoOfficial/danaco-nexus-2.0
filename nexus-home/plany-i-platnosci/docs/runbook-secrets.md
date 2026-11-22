@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Runbook: sekrety nexus-billing
 
 Sekrety składnika zapisuje wyłącznie platforma (`platforma/apps/server/secrets.py`) poleceniem `python -m server.secrets` (jako root, bez `sudo` w środku). Manifest `deploy/secrets.json` wskazuje nazwy plików, wzorce wartości i jednostki, które je ładują; jednostki dostają je przez `LoadCredential=` i czytają z `$CREDENTIALS_DIRECTORY`. Sekretów nie ma w `*.env`, w repozytorium ani w dzienniku. Wartość wpisuje się w terminalu bez echa albo przekazuje przez standardowe wejście; nie podaje się jej jako argumentu.

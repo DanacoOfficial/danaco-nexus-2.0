@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { IconSearch, IconClose } from "@nexus/design-icons/react";
 import { matchesSearchShortcut, pl } from "../core/index.ts";

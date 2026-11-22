@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { buildEvent, type Envelope } from "../../src/envelope.js";
 
 export const SUBJECT = "6f1d2c3b-4a59-4e8f-9b7a-0c1d2e3f4a5b";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — szablon strony nowej karty (ADR-0047; znak i napis są w nexus_newtab.html): godzina i data,
 // pole z trybami „Zapytaj Nexus” i „Szukaj w sieci”, podpowiedzi pytań, skróty z ikonami stron, karta
 // ostatniego workspace'u, „Dostosuj”.

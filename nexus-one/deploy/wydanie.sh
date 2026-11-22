@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Buduje niezmienne wydanie serwera Sync Nexus One (apps/sync-server, ADR-0042) i ustawia je na etapie.
 # Użycie: deploy/wydanie.sh <przedsionek|produkcja> [katalog repozytorium Nexus One]
 # Wydanie: /danaco-nexus/danaco-projects/danaco-nexus-2.0/releases/nexus-one/sync/wydania/<RRRRMMDD-GGMMSS-commit>, etap: dowiązanie

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wpięcie strażnika w klientów `httpx` (synchronicznego i asynchronicznego)."""
 
 from nexus_app_contract.premium.guard import EgressGuard
