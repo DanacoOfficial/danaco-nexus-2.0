@@ -5,6 +5,8 @@
 </picture>
 </p>
 
+> **About.** Danaco Nexus 2.0: main repository of the project — Nexus 2.0 applications, platform, contracts, end-to-end tests and documentation. Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
+
 # danaco-nexus-2.0 — repozytorium Nexus 2.0
 
 Jedyne repozytorium GitHub projektu Nexus 2.0 (`DanacoGroup/danaco-nexus-2.0`). Na serwerze: `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0`.
