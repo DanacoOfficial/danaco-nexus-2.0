@@ -1,3 +1,10 @@
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
+  <img src=".github/assets/banner.png" alt="Danaco Nexus 2.0" width="100%">
+</picture>
+</p>
+
 # danaco-nexus-2.0 — repozytorium Nexus 2.0
 
 Jedyne repozytorium GitHub projektu Nexus 2.0 (`DanacoGroup/danaco-nexus-2.0`). Na serwerze: `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0`.
