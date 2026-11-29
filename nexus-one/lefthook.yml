@@ -1,10 +1,12 @@
-# Hooki gita zarządzane szkieletem: szybka pętla przy commicie, jakość przy wypchnięciu.
-pre-commit:
+# Hooki gita zarządzane szkieletem. Commit i wypchnięcie nie uruchamiają kontroli
+# jakości: budowa i testy idą przy scaleniu gałęzi wydania do main. Kontrole
+# uruchamia się ręcznie: lefthook run quick-check albo lefthook run quality-check.
+quick-check:
   jobs:
     - name: quick-check
       run: danaco-quality-check
 
-pre-push:
+quality-check:
   jobs:
     - name: quality-check
       run: danaco-quality-check --quality
