@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { html, type TemplateResult } from "lit";
 import { defineElement } from "../base/nx-element.ts";
 import { NxTextField, type InputAttributes } from "./text-field.ts";

@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Specyfikacja zachowania slotu punktów rozszerzeń
 
 Dokument opisuje zachowanie komponentów `ExtensionSlot` (React) i `nx-extension-slot` (Lit) z pakietu `@nexus/design-shell`, które sprawdzają testy kontraktowe z `packages/app-contract-ts/src/testing/`. Źródła: `architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”, `architektura-design.md`, rozdział „Komponent slotu punktów rozszerzeń (`ExtensionSlot` / `nx-extension-slot`)”, `solutions/08-r08.md`, rozstrzygnięcie „`ExtensionSlot` ma trzy tryby”, `solutions/04-r04.md`, rozdział „Składniki kontraktu” (obowiązki „Wyłącznie komponent `ExtensionSlot`…” oraz „Lejek…”) i rozdział „Pięć warstw ochrony „Free bez AI”” (warstwa „Przeglądarka”). Implementację komponentów wykonuje krok „@nexus/design-shell”; ta specyfikacja i zestaw testów są od niej niezależne.

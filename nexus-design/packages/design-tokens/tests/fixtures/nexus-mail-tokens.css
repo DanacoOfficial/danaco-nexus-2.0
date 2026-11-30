@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Kopia nexus-mail/packages/design-system/dist/css/tokens.css: motyw jasny w całości, pozostałe motywy tylko role `--nm-theme-*` (prymitywy powtarzają się w każdym bloku, wartości te same). */
 
 :root, [data-theme='light'] {

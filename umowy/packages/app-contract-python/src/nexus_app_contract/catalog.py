@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zgodność deklaracji z katalogiem punktów styku lejka (dokument „Cennik i lejek”, rozdział „Punkty styku w aplikacjach”)."""
 
 import json

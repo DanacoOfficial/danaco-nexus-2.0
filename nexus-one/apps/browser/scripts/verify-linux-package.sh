@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Nexus One — test pakietu deb w czystym kontenerze Debiana (ADR-0039): instalacja przez apt z zależnościami,
 # polecenie w /usr/bin, wersja z marką Nexus One, plik .desktop i katalog instalacji.
 #

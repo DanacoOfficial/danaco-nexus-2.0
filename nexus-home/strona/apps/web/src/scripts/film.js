@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Plakaty i napisy filmów ładują się dopiero po załadowaniu strony (plakat) albo przy pierwszym odtworzeniu (napisy),
  * żeby nie konkurowały z arkuszami stylów i krojami pisma o pierwsze wyrenderowanie.

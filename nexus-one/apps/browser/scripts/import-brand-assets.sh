@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Przenosi assety marki z @nexus/brand (ADR-0019, znak z ADR-0046) do overrides/ nakładki: ikony produktu Chromium
 # (chrome/app/theme/chromium) w rozmiarach i formatach oczekiwanych przez drzewo przypiętej wersji.
 # Źródło: katalog assets z pakietu marki repozytorium nexus-design (zmienna NEXUS_BRAND_ASSETS).

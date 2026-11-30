@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Pary ról semantycznych, które występują w komponentach Nexus, z progami WCAG 2.2 AA:
  * 4,5:1 dla tekstu (1.4.3), 3:1 dla elementów interfejsu i fokusu (1.4.11).

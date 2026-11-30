@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Rejestr 28 składników i aplikacji Nexusa (architektura-platforma.md, rozdział „Aplikacje i miejsce kodu składników”; składnik migracja nie ma wpisu).
 # id jest identyfikatorem składnika z platforma/apps/services/components.json (pole id_kodu).
 # repository to aplikacja, czyli katalog elementu z repozytorium wewnętrznym kod/ (rozstrzygnięcie „Wydanie całej aplikacji”):

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Klaster PostgreSQL testowy CI (port 5435): pg_hba, pg_ident, rola `nexus_ci` i SQL sprzątania.
 
 Testy wydań tworzą bazy rolą `nexus_ci` z prawem `CREATEDB`; prawo to istnieje wyłącznie w tym

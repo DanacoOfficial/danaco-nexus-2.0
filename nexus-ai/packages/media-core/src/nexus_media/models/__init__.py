@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Modele SQLAlchemy schematu `media` (baza `nexus_video` i `nexus_audio`)."""
 
 from nexus_media.models.base import APP_SCHEMA, MEDIA_SCHEMA, SERVICES, Base

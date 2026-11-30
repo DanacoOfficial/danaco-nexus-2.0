@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /** Klient HTTP tras wewnętrznych `nexus-identity` dla potwierdzeń usunięcia i części eksportu. */
 import { requireSafeUrl } from "@nexus/api-contracts";
 import type { IdentityReceipts } from "./account-lifecycle.js";

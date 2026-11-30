@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Klient Stripe: protokół operacji używanych przez Nexus Billing i jego implementacja REST.
 
 Biblioteki `stripe` nie ma w zależnościach; Nexus rozmawia ze Stripe przez publiczne API REST

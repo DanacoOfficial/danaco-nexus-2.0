@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """`Idempotency-Key` (architektura-nexus.md, załącznik „Konwencje API”, rozdział „Idempotencja (`Idempotency-Key`)”) w tabeli `idempotency_requests`: odpowiedź zapisana na 24 h."""
 
 from __future__ import annotations

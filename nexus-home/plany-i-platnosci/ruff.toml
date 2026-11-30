@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Reguły rozmiaru kodu Pythona (zał. A.13): złożoność do 10, funkcja do 50 instrukcji; reguły bezpieczeństwa S, B i BLE należą do repozytorium.
 line-length = 100
 target-version = "py312"

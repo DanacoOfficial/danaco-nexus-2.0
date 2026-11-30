@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — obsługa strony nowej karty: kafelki z historii i wyszukiwanie domyślną wyszukiwarką (ADR-0034).
 
 #ifndef NEXUS_BROWSER_UI_WEBUI_NEWTAB_NEXUS_NEWTAB_PAGE_HANDLER_H_

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zakresy tokenów (architektura-nexus.md, załącznik „Tokeny użytkownika i oświadczenia planu”): zakres aplikacji, zakresy wąskie i aliasy okresu przejściowego."""
 
 from collections.abc import Iterable

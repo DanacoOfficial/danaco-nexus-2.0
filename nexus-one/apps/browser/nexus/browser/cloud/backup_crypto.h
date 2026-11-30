@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — szyfrowanie kopii zapasowej profilu (ADR-0040): format NXBK1, klucz AES-256-GCM z frazy
 // synchronizacji przez scrypt z losową solą.
 //

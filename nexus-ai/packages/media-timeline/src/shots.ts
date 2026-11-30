@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { CameraMove, Item, Timeline, Track } from "./generated/timeline.js";
 
 export type Aspect = "16:9" | "9:16" | "1:1" | "4:5";

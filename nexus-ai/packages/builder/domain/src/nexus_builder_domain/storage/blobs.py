@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Magazyn plików na dysku, adresowany treścią (SHA-256) w obrębie jednego konta.
 
 Układ: `<korzeń>/<user_id>/<sha[0:2]>/<sha[2:4]>/<sha256>`. Deduplikacja działa tylko w ramach

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Test kontraktowy wspólny (architektura-nexus.md, załącznik „Konwencje API”, sekcja „Test kontraktowy wspólny”), uruchamiany przez repozytorium na własnym API.
 
 Repozytorium opisuje swoje API obiektem `ContractTarget` (jak wywołać żądanie, dokument OpenAPI

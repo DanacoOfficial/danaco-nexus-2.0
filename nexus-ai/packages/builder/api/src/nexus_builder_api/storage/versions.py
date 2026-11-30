@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wersje strony jako manifesty (`site_versions`, `site_version_files`) bez kopiowania plików.
 
 Migawka zapisuje tylko listę ścieżek i sum treści; same pliki zostają w blobach. Wersji jest

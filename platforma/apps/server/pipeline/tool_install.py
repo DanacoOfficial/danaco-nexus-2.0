@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Instalacja `nexus-releases` i nakładki `danaco-nexus-releases-seal` na serwerze.
 
 Narzędzie działa z osobnego środowiska `pipeline/tool/venv` zbudowanego z koła repozytorium, a nie

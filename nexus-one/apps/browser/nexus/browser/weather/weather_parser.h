@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — odczyt odpowiedzi Open-Meteo dla plakietki pogody nowej karty (ADR-0048): miasta z wyszukiwarki
 // geokodowania i bieżąca pogoda z prognozy godzinowej. Funkcje bez sieci i stanu — testy w nexus_unittests.
 

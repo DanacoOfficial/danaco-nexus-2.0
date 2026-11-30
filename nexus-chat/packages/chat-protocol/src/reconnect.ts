@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 export const RESTART_CLOSE_CODE = 1012;
 export const SESSION_REJECTED_CLOSE_CODES: ReadonlySet<number> = new Set([4401, 4403]);
 

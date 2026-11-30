@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { SlotScenario } from "./harness.js";
 import { bodyOf, ensure, withTab, type Session, type SlotCheck } from "./check-support.js";
 import { eventsPath, premiumOfferUrl, serviceOrigins } from "./slot-spec.js";

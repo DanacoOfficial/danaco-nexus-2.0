@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { ProtocolError, decodeFrame, encodeFrame } from "./codec.ts";
 import { PROTOCOL_VERSION, type ClientFrame, type HelloFrame, type ServerFrame } from "./frames.ts";
 import { SESSION_REJECTED_CLOSE_CODES, reconnectDelay } from "./reconnect.ts";

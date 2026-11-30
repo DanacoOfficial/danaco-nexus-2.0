@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kontrole szyny zdarzeń: Valkey, wiek outboksu i opóźnienie grup składnika.
 
 Konto Valkey składnika ma w ACL tylko odczyt grup swoich strumieni, więc strumienie martwych

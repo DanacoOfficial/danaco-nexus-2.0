@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Strażnik wyjścia HTTP aplikacji Free (serwerowa warstwa ochrony „Free bez AI”, dokument „Wspólne dane i synchronizacja”, rozdział „Pięć warstw ochrony”)."""
 
 from nexus_app_contract.premium.activation import activate_egress_guard

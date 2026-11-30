@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Minimalny klient RESP2 przez gniazdo uniksowe: kontrola i przeładowanie ACL bez `valkey-cli`.
 
 Hasło idzie wyłącznie gniazdem (polecenie AUTH), nigdy w argumentach procesu.

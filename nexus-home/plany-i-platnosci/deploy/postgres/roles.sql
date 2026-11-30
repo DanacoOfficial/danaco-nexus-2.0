@@ -1,3 +1,6 @@
+-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+-- https://github.com/DanacoOfficial | support@danaco-group.pl
 -- Role i baza składnika billing w jednym środowisku. Wywołanie rolą administratora klastra:
 --   psql -X -v ON_ERROR_STOP=1 -v database=nexus_billing_test -v app_role=nexus_billing_test_app \
 --        -v migrator_role=nexus_billing_test_migrator -f deploy/postgres/roles.sql

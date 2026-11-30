@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Dostęp do plików kontraktów z `umowy/contracts/` repozytorium `danaco-nexus-2.0`.
 
 W zbudowanym pakiecie pliki leżą w katalogu `data/` obok kodu; w drzewie źródłowym

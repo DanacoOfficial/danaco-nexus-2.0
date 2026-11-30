@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nexus One — most panelu Nexus do przeglądarki (Mojo, ADR-0038). Strona nie ma dostępu do sieci ani tokenów.
 
 import {PageHandlerFactory, PageHandlerRemote} from './nexus_sidebar.mojom-webui.js';

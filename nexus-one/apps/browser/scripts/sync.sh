@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Pobiera drzewo Chromium w wersji przypiętej w CHROMIUM_VERSION (bez historii) i uruchamia hooki.
 # Wymaga depot_tools w PATH. Katalog drzewa: $CHROMIUM_ROOT (domyślnie ../chromium względem repozytorium).
 set -euo pipefail

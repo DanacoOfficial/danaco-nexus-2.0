@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Odtworzenie tabel `plans` i `entitlement_features` z plików katalogu przy starcie procesu.
 
 Plik katalogu jest jedynym źródłem liczb limitów i poziomów planów; baza je tylko kopiuje, więc
