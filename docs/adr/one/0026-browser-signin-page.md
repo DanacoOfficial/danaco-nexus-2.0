@@ -44,9 +44,9 @@ Ustalenia z Chromium 154:
 Wariant „formularz WebUI, API Account wołane przez proces przeglądarki” teraz, wariant „przekazanie z karty portalu (przechwycenie nawigacji)” jako uzupełnienie w F9.
 
 - Strona `chrome://nexus-signin` (kod w `nexus/browser/…`) to formularz Lit bez dostępu do sieci. Metody Mojo:
-  - `Login(identifier, password)` → `POST /v1/auth/login`;
-  - `SubmitMfaCode(code)` → `POST /v1/auth/mfa/totp` albo `mfa/recovery`;
-  - `CompleteSignIn(passphrase)` → `POST /v1/me/browser-credentials`, a następnie zasilenie profilu.
+  - `Login(identifier, password)` — `POST /v1/auth/login`;
+  - `SubmitMfaCode(code)` — `POST /v1/auth/mfa/totp` albo `mfa/recovery`;
+  - `CompleteSignIn(passphrase)` — `POST /v1/me/browser-credentials`, a następnie zasilenie profilu.
 
   Zapytania wysyła proces przeglądarki: `SimpleURLLoader` bez ciasteczek, JSON parsowany przez `JSONReader`
   (parser w Rust, bezpieczny pamięciowo — zgodny z zasadą dwóch Chromium). Token dostępowy i poświadczenie urządzenia nie trafiają do renderera. Account nie potrzebuje

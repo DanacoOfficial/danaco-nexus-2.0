@@ -34,13 +34,13 @@ Rozważone warianty:
 
 Wariant „Skrypt generujący zmianę”: `scripts/rebrand-strings.py`, wywoływany przez `scripts/apply-patches.sh` po łatkach.
 
-- W treści komunikatów „Chromium” → „Nexus One”. Wyjątkiem są komunikaty o autorach i prawach autorskich
+- W treści komunikatów „Chromium” — „Nexus One”. Wyjątkiem są komunikaty o autorach i prawach autorskich
   (`IDS_ABOUT_VERSION_COMPANY_NAME`, `IDS_ABOUT_VERSION_COPYRIGHT`, `IDS_ABOUT_TERMS_OF_SERVICE`), gdzie
-  „Chromium” → „Danaco”. „Chromium OS” (napisy ChromeOS) pozostaje bez zmian.
+  „Chromium” — „Danaco”. „Chromium OS” (napisy ChromeOS) pozostaje bez zmian.
 - Stare i nowe identyfikatory wylicza parser GRIT z drzewa Chromium, więc skrypt stosuje dokładnie tę
   samą normalizację tekstu co budowa. Do każdego pliku `.xtb` trafia tłumaczenie pod nowym identyfikatorem,
   z tą samą zamianą nazwy.
-- Skrypt kończy się błędem, gdy zmieni się lista komunikatów, np. po aktualizacji Chromium z nowym formatem
+- Skrypt kończy się błędem, gdy zmieni się lista komunikatów, na przykład po aktualizacji Chromium z nowym formatem
   `.grd`.
 
 ## Konsekwencje

@@ -21,7 +21,7 @@ w karcie, ikona w Docku/pasku zadań, tło jasne i ciemne).
 
 | Kierunek | Opis | Uzasadnienie koncepcji |
 |---|---|---|
-| Monogram | geometryczne N na zaokrąglonym kafelku; przekątna jako „wiązka” iris → cyan | inicjał marki; przekątna łączy dwa filary — „nexus” jako połączenie |
+| Monogram | geometryczne N na zaokrąglonym kafelku; przekątna jako „wiązka” iris — cyan | inicjał marki; przekątna łączy dwa filary — „nexus” jako połączenie |
 | Węzeł | trzy połączone punkty w okręgu | sieć, synchronizacja urządzeń |
 | Portal | pierścień przecięty skosem | wejście do sieci |
 | Wstęga | wstęga złożona w N (dwie płaszczyzny) | ciągłość, jedna nić przez urządzenia |
@@ -33,7 +33,7 @@ w karcie, ikona w Docku/pasku zadań, tło jasne i ciemne).
 | Rozpoznawalność w 16 px | 5 — N czytelne w obu motywach | 3 — linie zanikają, zostaje „trójkąt” | 4 | 2 — trzy pasy zlewają się |
 | Czytelność w monochromii | 5 — kafelek z wyciętym N | 4 | 4 | 2 — złożenie znika bez drugiego odcienia |
 | Unikalność wobec Edge, Chrome, Brave, Arc, Opera | 5 — żaden nie używa monogramu na kafelku | 2 — ikonografia „udostępnij/sieć” | 1 — pierścień jak Opera, skojarzenie ze znakiem zakazu | 4 |
-| Skalowalność (16 px → 1024 px, siatka Apple) | 5 — kafelek pasuje do siatki macOS i kafelków Windows | 4 | 4 | 3 — brak kafelka, osobne tło w siatce |
+| Skalowalność (16 px — 1024 px, siatka Apple) | 5 — kafelek pasuje do siatki macOS i kafelków Windows | 4 | 4 | 3 — brak kafelka, osobne tło w siatce |
 | **Suma** | **20** | 13 | 13 | 11 |
 
 ## Wynik decyzji

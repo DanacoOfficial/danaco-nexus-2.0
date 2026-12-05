@@ -46,7 +46,7 @@ bez zależności od usług Google poza aktualizacjami rozszerzeń z Chrome Web S
 | SY-1 | Sync | Typy: zakładki, hasła, historia, ustawienia, kolekcje, workspace'y, otwarte karty, rozszerzenia, profile | musi |
 | SY-2 | Sync | Hasła i dane wrażliwe szyfrowane po stronie klienta; serwer nie zna treści | musi |
 | CL-1 | Cloud | Upload wieloczęściowy wznawialny, wersje, kosz, udostępnianie linkiem z uprawnieniem i wygaśnięciem | musi |
-| CL-2 | Cloud | Skanowanie antywirusowe, szyfrowanie at rest, limity wg planu | musi |
+| CL-2 | Cloud | Skanowanie antywirusowe, szyfrowanie at rest, limity według planu | musi |
 | CL-3 | Cloud | Zapis pobrań do chmury, kopia zapasowa profilu | musi |
 | AS-1 | Asystent | Czat ze streamingiem, Markdown, kod z podświetlaniem, historia rozmów na koncie | musi |
 | AS-2 | Asystent | Dostawcy: OpenAI, Anthropic, Google Gemini, Ollama, OpenRouter; klucze serwerowe i własne | musi |

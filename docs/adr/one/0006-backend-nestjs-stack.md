@@ -24,7 +24,7 @@
 | Walidacja | `zod` (schematy żądań, konfiguracji środowiska) + `nestjs-zod` do OpenAPI | jeden schemat dla walidacji i kontraktu |
 | Błędy | RFC 9457 Problem Details | spójny format we wszystkich usługach |
 | Logi | `pino` (JSON) | strukturalne logi |
-| Telemetria | OpenTelemetry SDK (traces, metrics) → OTLP | niezależność od dostawcy |
+| Telemetria | OpenTelemetry SDK (traces, metrics) — OTLP | niezależność od dostawcy |
 | Brzeg | Nginx (TLS 1.3, nagłówki, limity) | |
 | Testy | Vitest (jednostkowe), Testcontainers (PostgreSQL, Redis, MinIO), Playwright (E2E) | |
 

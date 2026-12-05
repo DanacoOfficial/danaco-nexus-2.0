@@ -17,7 +17,7 @@ Opis rejestru wydań aplikacji Nexus 2.0 (rozstrzygnięcie „Wydanie całej apl
 Potok wydań (przyjęcie, przedsionek, produkcja, cofnięcie), kontrola cykliczna, właściciel serwera.
 
 ## Jednostka wydania
-Wydaje się całą aplikację, czyli element z jednym repozytorium wewnętrznym `kod/`: 16 aplikacji (`home`, `ai`, `mail`, `one`, `chat`, `cloud`, `calendar`, `contacts`, `photos`, `search`, `password`, `wallet`, `desktop`, `mobile`, `design`, `brand`), każda z jedną wersją `RRRRMMDD-GGMMSS-<skrót commita>`. Części aplikacji (np. `identity`, `billing`, `website` w `nexus-home`) mają wpisy w `../../wydania/config/repositories.toml` tylko dla kontroli jakości; wydawalny jest wpis o identyfikatorze aplikacji. Platforma nie jest aplikacją i nie przechodzi przez rejestr.
+Wydaje się całą aplikację, czyli element z jednym repozytorium wewnętrznym `kod/`: 16 aplikacji (`home`, `ai`, `mail`, `one`, `chat`, `cloud`, `calendar`, `contacts`, `photos`, `search`, `password`, `wallet`, `desktop`, `mobile`, `design`, `brand`), każda z jedną wersją `RRRRMMDD-GGMMSS-<skrót commita>`. Części aplikacji (na przykład `identity`, `billing`, `website` w `nexus-home`) mają wpisy w `../../wydania/config/repositories.toml` tylko dla kontroli jakości; wydawalny jest wpis o identyfikatorze aplikacji. Platforma nie jest aplikacją i nie przechodzi przez rejestr.
 
 ## Układ
 | Ścieżka | Zawartość |

@@ -15,7 +15,7 @@
 
 ## Kontekst i problem
 
-„Copilot” jest zarejestrowanym znakiem towarowym Microsoft (m.in. dla usług AI i oprogramowania,
+„Copilot” jest zarejestrowanym znakiem towarowym Microsoft (między innymi dla usług AI i oprogramowania,
 klasy 9 i 42) oraz używanym przez GitHub (Microsoft). Nexus One jest przeglądarką bezpośrednio konkurującą z
 Microsoft Edge, w którym asystent nosi nazwę Copilot — ryzyko konfuzji w tej samej klasie produktów jest wysokie.
 

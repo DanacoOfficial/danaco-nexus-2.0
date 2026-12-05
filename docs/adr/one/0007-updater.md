@@ -30,7 +30,7 @@ Chromium zawiera `//chrome/updater` — wieloplatformowy klient protokołu Omaha
 
 ## Wynik decyzji
 
-- Windows i macOS: `//chrome/updater` z brandingiem Nexus (`chrome/updater/branding.gni` → łatka ustawia
+- Windows i macOS: `//chrome/updater` z brandingiem Nexus (`chrome/updater/branding.gni` — łatka ustawia
   nazwę firmy, identyfikatory aplikacji, adresy `UPDATE_CHECK_URL`, `CRASH_UPLOAD_URL`) i własny serwer Omaha 4
   w `nexus-infra/update-server` (Go: endpoint `/service/update2/json`, podpisane odpowiedzi CUP-ECDSA,
   kanały przez atrybut `ap`, rollout procentowy przez `cohort`, rollback przez `targetversionprefix` + `rollback_allowed`).

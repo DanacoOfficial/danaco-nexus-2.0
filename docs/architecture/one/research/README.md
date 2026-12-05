@@ -18,7 +18,7 @@ sprawdza je ponownie po zmianie wersji.
 | Dokument | Zakres |
 |---|---|
 | [multiprocess-architecture.md](multiprocess-architecture.md) | procesy przeglądarki, renderera, GPU, sieci, narzędzi; Mojo |
-| [rendering-pipeline.md](rendering-pipeline.md) | Blink → cc → Viz |
+| [rendering-pipeline.md](rendering-pipeline.md) | Blink — cc — Viz |
 | [profiles.md](profiles.md) | profile, `BrowserContext`, usługi per profil |
 | [extensions.md](extensions.md) | system rozszerzeń, MV3, instalacja z Chrome Web Store |
 | [sync.md](sync.md) | silnik synchronizacji i protokół serwera |

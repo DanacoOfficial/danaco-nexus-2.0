@@ -71,9 +71,9 @@
 
 ## Profile: prywatny, firmowy, rodzinny
 
-- **Firmowy**: konto należy do organizacji. Organizacja może ustawić zasady przeglądarki, np. blokowane
+- **Firmowy**: konto należy do organizacji. Organizacja może ustawić zasady przeglądarki, na przykład blokowane
   adresy, tryb incognito, menedżer haseł albo rozszerzenia instalowane obowiązkowo z Chrome Web Store
-  (portal: Organizacje → Zasady przeglądarki). Strona nowej karty pokazuje „Profil firmowy” i nazwę organizacji.
+  (portal: Organizacje — Zasady przeglądarki). Strona nowej karty pokazuje „Profil firmowy” i nazwę organizacji.
 - **Rodzinny**: rodzic tworzy rodzinę w portalu (sekcja Rodzina) i zaprasza dziecko e-mailem. Dziecko przyjmuje
   zaproszenie na swoim koncie. Rodzic wybiera tryb „Tylko dozwolone strony” albo „Wszystkie strony poza
   zablokowanymi” i bezpieczne wyszukiwanie. W przeglądarce zalogowanej kontem dziecka zasady obowiązują od
@@ -87,7 +87,7 @@
 
 ## Prywatność
 
-- Portal Konto Nexus → Prywatność: eksport wszystkich danych konta i usunięcie konta (30 dni na anulowanie).
+- Portal Konto Nexus — Prywatność: eksport wszystkich danych konta i usunięcie konta (30 dni na anulowanie).
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

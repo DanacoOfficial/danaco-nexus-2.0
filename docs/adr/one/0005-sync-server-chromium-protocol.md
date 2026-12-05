@@ -41,7 +41,7 @@ osobne tabele, osobny limit zapytań), wydzielalny do osobnego wdrożenia tym sa
 zestawem modułów (`DANACO_NEXUS_2_MODULES=sync`).
 
 - Uwierzytelnianie: nagłówek `Authorization: Bearer <access token Nexus>` — przeglądarka dostaje token z logowania
-  kontem Nexus (łatka `IdentityManager` → dostawca kont Nexus zamiast Gaia).
+  kontem Nexus (łatka `IdentityManager` — dostawca kont Nexus zamiast Gaia).
 - Szyfrowanie: hasła i typy wrażliwe przesyłane jako `EntitySpecifics.encrypted` (`EncryptedData`),
   klucz z frazy (Custom Passphrase, `scrypt`) wyprowadzony po stronie klienta — natywny mechanizm Chromium.
   Serwer przechowuje `specifics` jako nieprzezroczyste bajty i odrzuca niezaszyfrowane hasła (`PASSWORD` bez `encrypted`).

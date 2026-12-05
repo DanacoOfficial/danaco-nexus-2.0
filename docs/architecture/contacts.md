@@ -81,13 +81,13 @@ Miejsce w ekosystemie: magazyn w Stalwarcie (`mail`); dostarcza podpowiedzi dla 
 | Klient kontaktów | `nexus-mail/nexus-mail/packages/jmap-client/src/contacts.ts` (106), klasa `ContactsApi`, funkcja `contactName` | `addressBooks`, `search(text, limit, scan)` (pobiera do 1000 kart i filtruje po stronie klienta — filtr `text` Stalwarta dopasowuje całe słowa i nie sortuje po nazwie, `PROGRESS.md` F8), `save`, `remove`; typ `ContactCard` (RFC 9553: `name`, `emails`, `phones`, `organizations`, `notes`, `updated`); 3 testy |
 | Uprawnienia sesji | `docs/plan-f8.md` „Weryfikacja przed kodem” | Stalwart ogłasza `urn:ietf:params:jmap:contacts` i `contacts:parse` (rozbiór vCard po stronie serwera) |
 | Panel „Kontakty” | `nexus-mail/nexus-mail/apps/web/src/components/contacts-panel.tsx` (149) + test | wyszukiwanie, dodawanie, usuwanie; bez importu, eksportu, grup i duplikatów |
-| Podpowiedzi adresów | `nexus-mail/nexus-mail/apps/web/src/components/mail-app.tsx` funkcja `suggestAddresses` (wiersze 86–97), przekazywana do redaktora jako `suggest` | `ContactsApi.search(text, 10)` → „Imię <adres>” |
+| Podpowiedzi adresów | `nexus-mail/nexus-mail/apps/web/src/components/mail-app.tsx` funkcja `suggestAddresses` (wiersze 86–97), przekazywana do redaktora jako `suggest` | `ContactsApi.search(text, 10)` — „Imię <adres>” |
 | Push | `mail-app.tsx` `COLLABORATION_TYPES` (`ContactCard`, `AddressBook`) | |
 | E2E | `nexus-mail/nexus-mail/tests/e2e/contacts.spec.ts` (2 testy: podpowiedź adresata, panel) | |
 | CardDAV | `nexus-mail/docs/api.md` (Stalwart: CardDAV), `nexus-mail-server/packages/dns-zone/src/records.ts` (SRV `_carddavs._tcp`) | brak testów CardDAV w repozytoriach Nexus Mail (przeszukane `nexus-mail-server`, `nexus-mail/tests`) |
 | Zaufanie filtra spamu | `nexus-mail-server/packages/stalwart-plan/src/plan.ts` `trustContacts: true` | kontakty obniżają ocenę spamu nadawcy — zmiana kontaktów wpływa na pocztę |
 | Nexus AI | przeszukane `backend/nexus`, `frontend/src` | brak modułu kontaktów i CardDAV |
-| Produkcja | `nexus-ai/deploy/poczta` | Stalwart produkcyjny bez publikacji JMAP/CardDAV (tylko `127.0.0.1:<port>`) — kontakty produkcyjne mogą istnieć tylko z dodawania przez Stalwart (np. automatyczne); sprawdzenie w inwentarzu (migracja z Nexusa 1.0 – poza planem 2.0) (2 karty vCard w Nextcloud) |
+| Produkcja | `nexus-ai/deploy/poczta` | Stalwart produkcyjny bez publikacji JMAP/CardDAV (tylko `127.0.0.1:<port>`) — kontakty produkcyjne mogą istnieć tylko z dodawania przez Stalwart (na przykład automatyczne); sprawdzenie w inwentarzu (migracja z Nexusa 1.0 – poza planem 2.0) (2 karty vCard w Nextcloud) |
 
 ## 3. Rozstrzygnięcia projektowe
 
@@ -146,10 +146,10 @@ Konwencje jak w `docs/architecture/calendar.md`, rozdział „API REST `/api/cal
 | GET | `/contacts` | lista: `cursor`, `limit`, `book_id`, `group_id`, `q` (prefiks imienia, nazwiska, adresu, telefonu — z indeksu), sortowanie `name` | `nexus.contacts.read` |
 | GET | `/contacts/{contact_id}` | pełna karta JSContact | `nexus.contacts.read` |
 | POST | `/contacts` | nowa karta (`Idempotency-Key`) | `nexus.contacts.write` |
-| PATCH | `/contacts/{contact_id}` | częściowa zmiana (JSON Merge Patch → `ContactCard/set` `update`), `If-Match` | `nexus.contacts.write` |
+| PATCH | `/contacts/{contact_id}` | częściowa zmiana (JSON Merge Patch — `ContactCard/set` `update`), `If-Match` | `nexus.contacts.write` |
 | DELETE | `/contacts/{contact_id}` | usunięcie (usuwa też z `members` grup) | `nexus.contacts.write` |
 | GET | `/contacts/{contact_id}/photo` | zdjęcie (blob JMAP) | `nexus.contacts.read` |
-| PUT | `/contacts/{contact_id}/photo` | zdjęcie kontaktu (JPEG, PNG, WebP; `CONTACTS_PHOTO_MAX_BYTES`, propozycja 1 MiB; serwer zmniejsza do 512 px i usuwa metadane EXIF); `If-Match` karty; gdy `used + rozmiar > limit` metryki `storage.bytes` (`GET /api/billing/v1/entitlements/{sub}` przez `@nexus/entitlements`) → `429 limit-planu` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Egzekwowanie”, decyzja o odpowiedzi 429: `limit_name`, `limit`, `used`, `requested`, `manage_url`) | `nexus.contacts.write` |
+| PUT | `/contacts/{contact_id}/photo` | zdjęcie kontaktu (JPEG, PNG, WebP; `CONTACTS_PHOTO_MAX_BYTES`, propozycja 1 MiB; serwer zmniejsza do 512 px i usuwa metadane EXIF); `If-Match` karty; gdy `used + rozmiar > limit` metryki `storage.bytes` (`GET /api/billing/v1/entitlements/{sub}` przez `@nexus/entitlements`) — `429 limit-planu` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Egzekwowanie”, decyzja o odpowiedzi 429: `limit_name`, `limit`, `used`, `requested`, `manage_url`) | `nexus.contacts.write` |
 | DELETE | `/contacts/{contact_id}/photo` | usunięcie zdjęcia (zawsze dozwolone) | `nexus.contacts.write` |
 | GET | `/groups` | grupy | `nexus.contacts.read` |
 | POST / PATCH / DELETE | `/groups`, `/groups/{group_id}` | grupy (`name`, `members`) | `nexus.contacts.write` |
@@ -158,12 +158,12 @@ Konwencje jak w `docs/architecture/calendar.md`, rozdział „API REST `/api/cal
 | GET | `/imports/{import_id}` | stan importu | `nexus.contacts.read` |
 | GET | `/exports.vcf` | eksport (`book_id`, `group_id`) do vCard 4.0 (domyślnie) lub 3.0 (`version=3.0` dla starszych klientów) | `nexus.contacts.read` |
 | GET | `/duplicates` | grupy kandydatów duplikatów (powód: ten sam e-mail, ten sam telefon, to samo imię i nazwisko + organizacja) | `nexus.contacts.read` |
-| POST | `/duplicates/merge` | scalenie: `{target_id, source_ids[], field_choices}` → karta docelowa zaktualizowana, źródła usunięte, członkostwa grup przeniesione — jedno żądanie JMAP | `nexus.contacts.write` |
+| POST | `/duplicates/merge` | scalenie: `{target_id, source_ids[], field_choices}` — karta docelowa zaktualizowana, źródła usunięte, członkostwa grup przeniesione — jedno żądanie JMAP | `nexus.contacts.write` |
 | POST | `/duplicates/dismiss` | oznaczenie pary jako różne osoby | `nexus.contacts.write` |
 | GET | `/suggestions` | podpowiedzi: `q` (≥ 1 znak), `limit` ≤ 20, `context` (`mail`, `calendar`, `chat`); wynik `[{display_name, address, contact_id, source, group_id}]`, `source`: `contact` albo `recent`; grupy zwracane jako jedna pozycja rozwijana do adresów; dla `context=chat` tylko adresy kont Nexus (pole `nexus_account: true`, sprawdzenie przez `Principal/query` z pamięcią 10 min) | `nexus.contacts.read` |
-| POST | `/suggestions/usage` | zgłoszenie użytych adresów po wysyłce `{"addresses": [{"address", "display_name"}] (≤ 100), "context": "mail"\|"calendar"}` → aktualizacja `address_suggestions` (źródło `recent`, `use_count`, `last_used_at`); 204; wywołuje BFF webmaila (`docs/architecture/mail.md`, decyzja „Brak zdarzenia `mail.message.sent`”) | `nexus.contacts.read` |
+| POST | `/suggestions/usage` | zgłoszenie użytych adresów po wysyłce `{"addresses": [{"address", "display_name"}] (≤ 100), "context": "mail"\|"calendar"}` — aktualizacja `address_suggestions` (źródło `recent`, `use_count`, `last_used_at`); 204; wywołuje BFF webmaila (`docs/architecture/mail.md`, decyzja „Brak zdarzenia `mail.message.sent`”) | `nexus.contacts.read` |
 | POST | `/contacts/from-address` | „Dodaj do kontaktów” z nagłówka wiadomości (`display_name`, `address`); idempotentne po adresie | `nexus.contacts.write` |
-| POST | `/premium-extension-events` | zdarzenie lejka `{extension_id, kind: viewed|activated, surface, session_id}` → `contacts.premium_extension.<kind>` (`docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”); `extension_id` spoza deklaracji → 422 `walidacja` | `nexus.contacts.read` |
+| POST | `/premium-extension-events` | zdarzenie lejka `{extension_id, kind: viewed|activated, surface, session_id}` — `contacts.premium_extension.<kind>` (`docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”); `extension_id` spoza deklaracji — 422 `walidacja` | `nexus.contacts.read` |
 | GET | `/sync-info` | adres CardDAV i instrukcja | `nexus.contacts.read` |
 
 Trasy usługowe (port wewnętrzny):
@@ -215,7 +215,7 @@ Nie konsumowane: `billing.usage.threshold_reached` (stan licznika z migawki `nex
 |---|---|---|---|
 | Książka adresowa | `AddressBook` | `id` | `name`, `isDefault`, `isSubscribed`, `sortOrder`, `shareWith`, `myRights` |
 | Kontakt | `ContactCard` (`kind: individual` lub `org`) | `id`, `uid` | `name` (`full`, `components`), `emails`, `phones`, `organizations`, `addresses`, `anniversaries`, `notes`, `media` (zdjęcie), `updated` |
-| Grupa | `ContactCard` `kind: group` | `id`, `uid` | `name`, `members` (`uid` → `true`) |
+| Grupa | `ContactCard` `kind: group` | `id`, `uid` | `name`, `members` (`uid` — `true`) |
 
 ### 6.2 Dane pomocnicze — PostgreSQL, baza `nexus_contacts`
 
@@ -275,8 +275,8 @@ Nie konsumowane: `billing.usage.threshold_reached` (stan licznika z migawki `nex
 |---|---|---|
 | `nexus-mail/packages/jmap-client/src/contacts.ts` | zostaje w `@nexus/jmap-client` (właściciel `mail`) | rozszerzenia przez PR do `mail`: `AddressBook/set`, `ContactCard/changes`, `ContactCard/parse`, pola `addresses`, `media`, `members`, `kind`; `search` zostaje dla trybu offline |
 | `nexus-mail/apps/web/src/components/contacts-panel.tsx` (+ test) | `nexus-contacts/apps/web` | punkt wyjścia widoku listy |
-| `nexus-mail/apps/web/src/components/mail-app.tsx` `suggestAddresses` | zastąpione `suggest-client` → `GET /api/contacts/v1/suggestions` w webmailu (zmienia `docs/architecture/mail.md`, decyzja „Podpowiedzi adresów w webmailu przechodzą na `suggest-client` i `GET /api/contacts/v1/suggestions`”, krok „Webmail w powłoce Nexus Home”) | wydzielić |
-| `nexus-mail/tests/e2e/contacts.spec.ts` | test panelu → `nexus-contacts/tests/e2e`; test podpowiedzi adresata zostaje w `nexus-mail` (sprawdza integrację) | rozdzielić |
+| `nexus-mail/apps/web/src/components/mail-app.tsx` `suggestAddresses` | zastąpione `suggest-client` — `GET /api/contacts/v1/suggestions` w webmailu (zmienia `docs/architecture/mail.md`, decyzja „Podpowiedzi adresów w webmailu przechodzą na `suggest-client` i `GET /api/contacts/v1/suggestions`”, krok „Webmail w powłoce Nexus Home”) | wydzielić |
+| `nexus-mail/tests/e2e/contacts.spec.ts` | test panelu — `nexus-contacts/tests/e2e`; test podpowiedzi adresata zostaje w `nexus-mail` (sprawdza integrację) | rozdzielić |
 
 Do zbudowania od nowa: `apps/api`, `apps/worker`, `packages/contacts-domain`, `packages/migration`, grupy, import i eksport vCard/CSV, wykrywanie i scalanie duplikatów, indeks podpowiedzi zasilany kontaktami i trasą `POST /suggestions/usage`, edycja pełnej karty (adresy, daty, zdjęcie z kontrolą przestrzeni), testy zgodności CardDAV, deklaracja `extensions/premium.json`, konsument usuwania konta, część eksportu `.vcf`. BFF i tryb offline — biblioteki `@nexus/bff`, `@nexus/sync` (kroki „Publikacja @nexus/bff”, „Uogólnienie packages/sync do JmapTypeBackend<T>”), nie kod `nexus-contacts`.
 
@@ -284,7 +284,7 @@ Do wygaszenia: panel „Kontakty” w webmailu (zastąpiony odnośnikiem do Nexu
 
 ## 10. Punkty rozszerzeń Premium (`docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”)
 
-Mechanizm jak w `docs/architecture/calendar.md`, rozdział „Punkty rozszerzeń Premium” (komponent `ExtensionSlot` z `@nexus/design-shell`, lejek `POST /api/contacts/v1/premium-extension-events` → `contacts.premium_extension.viewed` / `.activated`, przejście do `{home}/premium?from=<extension_id>`); źródłem prawdy jest `extensions/premium.json` w korzeniu `nexus-contacts`. `data` nie zawiera adresów ani tekstu swobodnego — adresy karty usługa Premium pobiera z API Contacts tokenem z wymiany.
+Mechanizm jak w `docs/architecture/calendar.md`, rozdział „Punkty rozszerzeń Premium” (komponent `ExtensionSlot` z `@nexus/design-shell`, lejek `POST /api/contacts/v1/premium-extension-events` — `contacts.premium_extension.viewed` / `.activated`, przejście do `{home}/premium?from=<extension_id>`); źródłem prawdy jest `extensions/premium.json` w korzeniu `nexus-contacts`. `data` nie zawiera adresów ani tekstu swobodnego — adresy karty usługa Premium pobiera z API Contacts tokenem z wymiany.
 
 | `id` | `place` (`view`, `placement`, `anchor`, `route`) | `trigger` | `action` | `data` | `required_scopes` | `free_behavior` | Uwagi |
 |---|---|---|---|---|---|---|---|
@@ -346,7 +346,7 @@ Fragment deklaracji:
 |---|---|
 | Uwierzytelnienie i izolacja | jak `docs/architecture/calendar.md`, rozdział „Bezpieczeństwo i limity Free” (klucz `svc-contacts-api` wyłącznie na koncie wyznaczonym z `sub`, kontrola `myRights`); `GET /suggestions` przyjmuje `nexus.contacts.read` (decyzja „Zakres podpowiedzi”); odpowiedź podpowiedzi celowo wąska: bez pełnych kart |
 | Wyliczanie kontaktów | `/suggestions` wymaga `q`, zwraca ≤ 20 pozycji, limit 30 żądań/s na użytkownika (pisanie w polu adresata), odpowiedź bez telefonów i notatek |
-| Przekroczenie przestrzeni (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Zachowanie aplikacji przy przekroczeniu”) | zapis kart, grup, import vCard bez zdjęć działa przy każdym stanie licznika; zdjęcie kontaktu (`PUT /contacts/{id}/photo` i zdjęcia `PHOTO` w imporcie `.vcf`) — odmowa `429 limit-planu`, gdy `used + rozmiar > limit` metryki `storage.bytes` (`GET /api/billing/v1/entitlements/{sub}` przez `@nexus/entitlements`, pamięć 60 s unieważniana przez `billing.entitlements.changed`); import przy przekroczeniu przyjmuje karty bez zdjęć i raportuje w `GET /imports/{id}` liczbę pominiętych zdjęć (`photos_skipped_quota`); niedostępność `nexus-billing` → zdjęcie przyjęte; usuwanie zawsze dozwolone |
+| Przekroczenie przestrzeni (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Zachowanie aplikacji przy przekroczeniu”) | zapis kart, grup, import vCard bez zdjęć działa przy każdym stanie licznika; zdjęcie kontaktu (`PUT /contacts/{id}/photo` i zdjęcia `PHOTO` w imporcie `.vcf`) — odmowa `429 limit-planu`, gdy `used + rozmiar > limit` metryki `storage.bytes` (`GET /api/billing/v1/entitlements/{sub}` przez `@nexus/entitlements`, pamięć 60 s unieważniana przez `billing.entitlements.changed`); import przy przekroczeniu przyjmuje karty bez zdjęć i raportuje w `GET /imports/{id}` liczbę pominiętych zdjęć (`photos_skipped_quota`); niedostępność `nexus-billing` — zdjęcie przyjęte; usuwanie zawsze dozwolone |
 | Import | limity konfiguracji `CONTACTS_IMPORT_MAX_BYTES`, `CONTACTS_IMPORT_MAX_CARDS` (propozycja 10 MiB, 10 000); zdjęcia z URL w vCard (`PHOTO;VALUE=uri`) pomijane — bez pobierania zasobów zewnętrznych (SSRF); CSV: ochrona przed wstrzyknięciem formuł w eksporcie CSV (prefiks `'` dla `=`, `+`, `-`, `@`) |
 | Scalanie | jedno żądanie JMAP (`update` + `destroy`), wynik zapisany w dzienniku `contacts.contact.merged`; brak cofnięcia w v1 — okno potwierdzenia z podglądem karty wynikowej |
 | Dane w zdarzeniach | bez imion, adresów i telefonów |
@@ -361,8 +361,8 @@ Fragment deklaracji:
 | Konta i baza | konto `nexus-contacts` (`-test`, `-przedsionek`); baza `nexus_contacts` / rola `nexus_contacts_app` (przedsionki `_test`, `_przedsionek`); użytkownik Valkey `nexus_contacts` z prawem `XADD nexus:events:contacts` |
 | Porty (`127.0.0.1`, n = 12; tabela miejsc `docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Tabela docelowa: 26 składników”) | według tabeli w rozdziale „Porty składnika”: `+0` 9320 (przedsionki 9325, 9327) — web i BFF, `/health/*`; `+1` 9321 (9326, 9328) — `api`, port wewnętrzny `/api/contacts/v1/internal/*`, `/metrics`; `+2` 9322 — `api` publiczne `/api/contacts/v1/*`, `/health/*`; `+3` 9323 — `worker`: `/health/*`, `/metrics`; `+2` i `+3` przedsionków z puli 9460–9499; nasłuch wyłącznie `127.0.0.1` |
 | Magazyny | Stalwart (prawda), PostgreSQL — baza `nexus_contacts` (rozszerzenie `pg_trgm`), Valkey środowiska, instancja szyny `danaco-nexus-valkey-events` |
-| Zimny start | PostgreSQL, Valkey, Valkey szyny, Stalwart, JWKS `nexus-identity` → `danaco-nexus-contacts-migracje` → `api` → `worker` (przekaźnik outboksu, nadrabia `ContactCard/changes`) → `web` |
-| Skutki awarii | `worker` zatrzymany → podpowiedzi z opóźnieniem (stary indeks), CRUD działa, zdarzenia czekają w `event_outbox`; PostgreSQL niedostępny → `POST /suggestions/usage` 503 (wysyłka poczty działa, zgłoszenie pominięte), a → `/suggestions` przełącza się na `ContactCard/query` z ograniczeniem do 200 kart (tryb awaryjny, metryka `contacts_suggest_fallback_total`); wysyłka poczty nie zależy od Contacts |
+| Zimny start | PostgreSQL, Valkey, Valkey szyny, Stalwart, JWKS `nexus-identity` — `danaco-nexus-contacts-migracje` — `api` — `worker` (przekaźnik outboksu, nadrabia `ContactCard/changes`) — `web` |
+| Skutki awarii | `worker` zatrzymany — podpowiedzi z opóźnieniem (stary indeks), CRUD działa, zdarzenia czekają w `event_outbox`; PostgreSQL niedostępny — `POST /suggestions/usage` 503 (wysyłka poczty działa, zgłoszenie pominięte), a — `/suggestions` przełącza się na `ContactCard/query` z ograniczeniem do 200 kart (tryb awaryjny, metryka `contacts_suggest_fallback_total`); wysyłka poczty nie zależy od Contacts |
 | Odtworzenie | `worker --rebuild` (pełny skan `ContactCard/query` kont, odbudowa `address_suggestions` ze źródłem `contact`; `recent` z kopii platformy według automatyzacji zatwierdzonej przez właściciela) |
 | Zależności zewnętrzne | brak |
 | Kontrole | `GET /health/live`, `GET /health/ready?rodzaj=lekka\|ciezka` (kontrakt `docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Kontrakt gotowości i kontrole `doctor`”, rozstrzygnięcie „Kontrola stanu i metryki”) na porcie usługi każdego procesu (`web` 9320, `api` 9322, `worker` 9323; Caddy nie wystawia `/health/*`), odpytywane przez `nexus-doctor`; próby dymne `nexus-release.toml`: logowanie, `GET /api/contacts/v1/suggestions?q=a` = 200, `PROPFIND /.well-known/carddav` = 301/207; metryki `contacts_suggest_latency_seconds` (p95 < 50 ms), `contacts_worker_lag_seconds`, `nexus_events_lag_seconds{group}` |
@@ -373,8 +373,8 @@ Fragment deklaracji:
 |---|---|
 | Usunięcie — wyzwalacz | zdarzenie `identity.account.deleted` (`subject` = `sub`, `data.deletion_id`) na `nexus:events:identity`, grupa `contacts.events`; koordynator `nexus-identity` (`docs/architecture/identity.md`, krok „Procedura usunięcia konta”) blokuje konto przed publikacją (rozstrzygnięcie wiążące „Usunięcie konta”) |
 | Usunięcie — zakres | z `nexus_contacts` wiersze `address_suggestions` (w tym `recent` — dane osobowe korespondentów), `duplicate_candidates`, `duplicate_dismissals`, `imports`, `search_changes`, `jmap_sync_state`, niewysłane wpisy `event_outbox`; sesje BFF `contacts:*`; karty w Stalwarcie znikają z kontem Stalwarta (odbiorca `nexus-mail`, `docs/adr/0004-shared-data-and-sync.md`, rozdział „Co usuwa każdy odbiorca”) |
-| Usunięcie — potwierdzenie | po zakończeniu `POST /api/identity/v1/internal/deletions/{sub}/receipts/contacts` (token `nexus-contacts-service`, zakres `nexus.identity.internal`) z `result=deleted` (także dla konta nieznanego), najpóźniej 15 min od zdarzenia; powtórzone zdarzenie z tym samym `deletion_id` → bez drugiego skutku; baza niedostępna → brak `XACK`, zdarzenie wraca do grupy; po usunięciu token tego `sub` → 401 `konto-nieaktywne` |
-| Eksport | po `identity.account.export_requested` (grupa `contacts.events`): `address-books/<nazwa książki>.vcf` — vCard 4.0 (RFC 6350) per książka, grupy jako karty `KIND:group` z `MEMBER`, zdjęcia osadzone (`PHOTO:data:`); `manifest.json` z sumami; konto bez kart → część pusta (ZIP z `README.txt`); przesłanie `PUT /api/identity/v1/internal/exports/{id}/parts/contacts` z `Repr-Digest: sha-256=:<base64>:` → 201 (powtórzenie z tym samym skrótem → 200); `.vcf` walidowany przez `vobject` (zestaw z kroku „Eksport”) |
+| Usunięcie — potwierdzenie | po zakończeniu `POST /api/identity/v1/internal/deletions/{sub}/receipts/contacts` (token `nexus-contacts-service`, zakres `nexus.identity.internal`) z `result=deleted` (także dla konta nieznanego), najpóźniej 15 min od zdarzenia; powtórzone zdarzenie z tym samym `deletion_id` — bez drugiego skutku; baza niedostępna — brak `XACK`, zdarzenie wraca do grupy; po usunięciu token tego `sub` — 401 `konto-nieaktywne` |
+| Eksport | po `identity.account.export_requested` (grupa `contacts.events`): `address-books/<nazwa książki>.vcf` — vCard 4.0 (RFC 6350) per książka, grupy jako karty `KIND:group` z `MEMBER`, zdjęcia osadzone (`PHOTO:data:`); `manifest.json` z sumami; konto bez kart — część pusta (ZIP z `README.txt`); przesłanie `PUT /api/identity/v1/internal/exports/{id}/parts/contacts` z `Repr-Digest: sha-256=:<base64>:` — 201 (powtórzenie z tym samym skrótem — 200); `.vcf` walidowany przez `vobject` (zestaw z kroku „Eksport”) |
 | Dostęp | odczyt kont kluczem usługowym `svc-contacts-indexer` (`docs/architecture/calendar.md`, decyzja „Dostęp procesów w tle”) |
 
 ---
@@ -391,7 +391,7 @@ Fragment deklaracji:
 
 | Typ danych | Zapis offline | Wykrycie konfliktu | Rozstrzygnięcie | Ziarnistość scalania |
 |---|---|---|---|---|
-| kontakty | tak | `ifInState` / `If-Match` | łatka JMAP na `ContactCard`; konflikt tej samej właściwości → późniejszy zapis serwera; scalanie duplikatów tylko na polecenie użytkownika (`contacts.contact.merged`) | właściwość |
+| kontakty | tak | `ifInState` / `If-Match` | łatka JMAP na `ContactCard`; konflikt tej samej właściwości — późniejszy zapis serwera; scalanie duplikatów tylko na polecenie użytkownika (`contacts.contact.merged`) | właściwość |
 
 **Rejestr typów zdarzeń (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Rejestr typów — stan na 2026-10-04 (nazwy nadawców)”)** — typy nadawcy `nexus-contacts`, ładunki i konsumenci: tabela w rozdziale „Zdarzenia” (jedno źródło).
 
@@ -428,10 +428,10 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Usługi | `contacts-web`, `contacts-api` (dwa nasłuchy), `contacts-worker` (jedna instancja z dzierżawą: `address_suggestions`, duplikaty, publikacja `contacts.*`), `contacts-migracje`, `danaco-nexus-contacts.target` |
 | Porty | według tabeli w rozdziale „Porty składnika”: `+0` 9320 (przedsionki 9325, 9327) — web i BFF, `/health/*`; `+1` 9321 (9326, 9328) — `api`, port wewnętrzny `/api/contacts/v1/internal/*`, `/metrics`; `+2` 9322 — `api` publiczne `/api/contacts/v1/*`, `/health/*`; `+3` 9323 — `worker`: `/health/*`, `/metrics`; `+2` i `+3` przedsionków z puli 9460–9499; nasłuch wyłącznie `127.0.0.1` |
 | Magazyny | prawda: Stalwart (`AddressBook`, `ContactCard`); pomocnicze: `nexus_contacts` (z `pg_trgm`) |
-| Zimny start | PostgreSQL, Valkey, Valkey szyny, Stalwart, JWKS → `-migracje` → `-api` → `-worker` (nadrabia `ContactCard/changes`) → `-web` |
+| Zimny start | PostgreSQL, Valkey, Valkey szyny, Stalwart, JWKS — `-migracje` — `-api` — `-worker` (nadrabia `ContactCard/changes`) — `-web` |
 | Rotacja sekretów | sekret klienta `nexus-contacts-web` (BFF), `nexus-contacts-service`; klucze kont usługowych Stalwarta `svc-contacts-indexer` i `svc-contacts-api` |
 | Odtworzenie | `worker --rebuild` (źródło `contact`); źródło `recent` nieodtwarzalne bez kopii |
-| Swoiste awarie | podpowiedzi wolne (`contacts_suggest_latency_seconds` p95 > 50 ms); PostgreSQL niedostępny → tryb awaryjny `ContactCard/query` (200 kart, `contacts_suggest_fallback_total`), `POST /suggestions/usage` → 503 (wysyłka poczty nie zależy od Contacts) |
+| Swoiste awarie | podpowiedzi wolne (`contacts_suggest_latency_seconds` p95 > 50 ms); PostgreSQL niedostępny — tryb awaryjny `ContactCard/query` (200 kart, `contacts_suggest_fallback_total`), `POST /suggestions/usage` — 503 (wysyłka poczty nie zależy od Contacts) |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

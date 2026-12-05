@@ -59,7 +59,7 @@ Nexusa każde drugie równoległe odświeżenie albo pierwsze po restarcie uniew
    oznaczonego jako nieważny nie wraca.
 7. **Tokeny wyłącznie dla usług Nexusa (łatka 0015).** `OAuth2AccessTokenManager` wydaje tokeny dostępu tylko
    konsumentom `sync`, `gaia_account_tracker` (profil przez warstwę zgodności), `force_signin_verifier`,
-   `nexus_assistant`, `nexus_cloud` i `nexus_policy`. Pozostali (m.in. `account_capabilities_fetcher`,
+   `nexus_assistant`, `nexus_cloud` i `nexus_policy`. Pozostali (między innymi `account_capabilities_fetcher`,
    sprawdzanie wycieków haseł, udostępnianie haseł, `chrome.identity`, ciasteczka Gaia) dostają od razu błąd
    `SCOPE_LIMITED_UNRECOVERABLE_ERROR` bez ruchu sieciowego — inaczej wysłaliby token Nexusa (odbiorcy
    `nexus-api`, `nexus-one-sync`) do serwerów Google. Błąd dotyczy żądania, nie oznacza konta jako nieważnego.

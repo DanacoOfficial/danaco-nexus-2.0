@@ -39,10 +39,10 @@ oznaczone „agent” wymagają asystenta Nexusa w przeglądarce (Agent Nexus, `
 |---|---|
 | Wykonywanie czynności na stronach | wypełnianie pól, klikanie, przewijanie, przeszukiwanie strony na polecenie użytkownika; podstawa: framework `chrome/browser/actor` Chromium 154 |
 | Polecenia głosowe | wymaga usługi rozpoznawania mowy bez Google (ADR-0010) — do decyzji: moduł głosowy Nexusa |
-| Automatyzacje i skrypty na żądanie | zapisane scenariusze (np. cykliczne pobieranie raportu), uruchamiane przez użytkownika |
+| Automatyzacje i skrypty na żądanie | zapisane scenariusze (na przykład cykliczne pobieranie raportu), uruchamiane przez użytkownika |
 | Pobieranie plików i instalacja pobranych programów | instalacja wyłącznie po potwierdzeniu użytkownika w oknie systemowym; bez cichej instalacji |
 | Porady optymalizacji | Nexus podpowiada ustawienia (pamięć, rozszerzenia, prywatność) |
-| Wyszukiwanie tańszych ofert w sklepach | porównanie ofert (np. Allegro) dla oglądanego produktu |
+| Wyszukiwanie tańszych ofert w sklepach | porównanie ofert (na przykład Allegro) dla oglądanego produktu |
 
 Zasady bezpieczeństwa agenta (do ADR przed wdrożeniem): każda czynność widoczna dla użytkownika i możliwa do
 przerwania; potwierdzenie przed płatnością, wysłaniem formularza z danymi osobowymi, pobraniem i uruchomieniem
@@ -62,7 +62,7 @@ programu; brak dostępu agenta do haseł i danych płatniczych; dziennik czynno�
 | Funkcja | Uwagi |
 |---|---|
 | Rozszerzenia i wtyczki | Chrome Web Store (ADR-0008) — strona rozszerzeń w wyglądzie Nexus, polecane rozszerzenia |
-| Wbudowane blokowanie reklam i śledzenia | listy filtrów (np. EasyList, EasyPrivacy) w silniku Chromium (`subresource_filter`) |
+| Wbudowane blokowanie reklam i śledzenia | listy filtrów (na przykład EasyList, EasyPrivacy) w silniku Chromium (`subresource_filter`) |
 | Panel prywatności strony | blokady, uprawnienia, ciasteczka strony w jednym miejscu |
 | Menedżer haseł z oceną siły | menedżer haseł Chromium (Sync z frazą, ADR-0014) w wyglądzie Nexus |
 | Tryb skupienia | ukrycie rozpraszaczy, blokada wybranych stron na czas pracy |

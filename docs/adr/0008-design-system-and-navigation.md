@@ -16,13 +16,13 @@
 |---|---|
 | Temat | Jeden pakiet tokenów W3C DTCG i komponentów (React oraz Lit dla WebUI Nexus One), motywy, znak i warianty na aplikację, powłoka Nexus Home (przełącznik aplikacji, konto, powiadomienia, wyszukiwarka), wspólne adresy, WCAG 2.2 AA, scalenie trzech obecnych systemów projektowych |
 | Warstwa | fundament |
-| Składnik wykonawczy | `design` → repozytorium `nexus-design/kod` (pakiety `@nexus/design-*`) |
+| Składnik wykonawczy | `design` — repozytorium `nexus-design/kod` (pakiety `@nexus/design-*`) |
 | Dokumenty bazowe (wiążące) | `docs/architecture/product-vision.md`; rozstrzygnięcia wiążące 2026-10-04 (`docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”); `docs/architecture/design.md`, plan wykonawczy `design` (poza repozytorium); `docs/architecture/overview.md`, rozdział „System projektowy, powłoka i rejestr aplikacji”; `docs/architecture/ecosystem-structure.md`, rozdziały od „Ścieżki użytkownika” do „Nazewnictwo”; `docs/architecture/home.md`, rozdział „Panel startowy i rejestr aplikacji”; `docs/architecture/one.md`, rozdział „Wymagania dla powłoki `nexus-design` — nawigacja z Nexus One” |
 | Rola dokumentu | jedno rozwiązanie gotowe do wdrożenia: rozstrzyga sprzeczności między plikami składników w sprawach powłoki, uzupełnia brakujące elementy (wyszukiwarka, licznik powiadomień, tryb `teaser` slotu, WebUI Nexus One, jednolity schemat kontekstu powłoki) i podaje kolejność wdrożenia z nakładem |
 | Stan kodu | odczyt 2026-10-04: `nexus-ai` `main` `1166b63a`, `nexus-one-1`, `nexus-mail/nexus-mail`, `danaco-nexus-pl` (tylko odczyt) |
 | Data | 2026-10-04 |
 
-Hierarchia źródeł: `docs/architecture/product-vision.md` → rozstrzygnięcia wiążące 2026-10-04 → `docs/architecture/design.md` → ten dokument. Stan ujednolicenia innych plików — rozdział „Stan ujednolicenia innych plików”.
+Hierarchia źródeł: `docs/architecture/product-vision.md` — rozstrzygnięcia wiążące 2026-10-04 — `docs/architecture/design.md` — ten dokument. Stan ujednolicenia innych plików — rozdział „Stan ujednolicenia innych plików”.
 
 ## Spis treści
 
@@ -87,7 +87,7 @@ Co przechodzi, co wydzielić, co zbudować, co wygasić (pełna tabela ścieżek
 | Działanie | Zakres |
 |---|---|
 | Przechodzi | tokeny Nexus AI (konwersja do DTCG 2025), generator i testy kontrastu Nexus One, komponenty Lit i React Nexus One, 26 komponentów `frontend/src/ui` Nexus AI, geometria znaku `packages/brand` Nexus One, zakres formatów znaku Nexus Mail, kroje, ikony, galeria i Storybook |
-| Wydzielić | `frontend/src/theme.ts` → `@nexus/design-shell/theme`; algorytm `podzialPaska` z `shell/ModuleNav.tsx` → `@nexus/design-shell/core/layout.ts`; widoki logowania z `portal/strony/Konto.tsx` w. 187–440 i `account-center/.../security-panel.tsx` → `@nexus/design-react/auth` (tylko warstwa prezentacji); tryby palety z `shell/Paleta.tsx` (`>`, `@`, `#`, `?`) → pole wyszukiwania powłoki (tylko tryb `>`) |
+| Wydzielić | `frontend/src/theme.ts` — `@nexus/design-shell/theme`; algorytm `podzialPaska` z `shell/ModuleNav.tsx` — `@nexus/design-shell/core/layout.ts`; widoki logowania z `portal/strony/Konto.tsx` w. 187–440 i `account-center/.../security-panel.tsx` — `@nexus/design-react/auth` (tylko warstwa prezentacji); tryby palety z `shell/Paleta.tsx` (`>`, `@`, `#`, `?`) — pole wyszukiwania powłoki (tylko tryb `>`) |
 | Zbudować od nowa | `@nexus/design-shell` (React i Lit), `@nexus/design-tailwind`, warstwy zgodności, codemody, 8 nowych znaków aplikacji, znaki Premium i 9 usług, schemat `ShellContext` v1, rejestr npm `danaco-nexus-npm` (Verdaccio, krok platformy) |
 | Wygasić | `nexus-ai/design-tokens` z `build.py`, `nexus-one/nexus-design-system`, `nexus-mail/packages/{design-system,brand}`, kopia `tokens.css` w witrynie, motyw `midnight`, klasa `.dark`, klucz `localStorage` `motyw` |
 
@@ -101,7 +101,7 @@ Decyzje od „Wartości tokenów z Nexus AI; mechanizmy z Nexus One i Mail” do
 | R2 | Wpisy `status=planned` w przełączniku aplikacji | pozycja „Wkrótce” albo pominięcie | **rozstrzygnięte 04.10.2026:** pominięcie — przełącznik i panel startowy pokazują wyłącznie produkty wydane (`docs/architecture/home.md`, sprawa „Kafelki aplikacji Free w stanie `planned` w panelu”) |
 | R3 | Skróty Ctrl/Cmd+K i `/` należą do powłoki we wszystkich aplikacjach; polecenia aplikacji dostępne w tym samym polu po znaku `>` przez właściwość `commands` | WCAG 3.2.3 (spójna nawigacja); dziś Ctrl/Cmd+K otwiera paletę Nexus AI (`ui/CommandPalette.tsx` w. 312), a wymaganie Search (`docs/architecture/search.md`, rozdział „Cel i miejsce w ekosystemie”) przypisuje Ctrl+K wyszukiwaniu — jeden skrót nie może znaczyć dwóch rzeczy | osobny skrót palety aplikacji (Ctrl+Shift+K koliduje z konsolą Firefoksa); paleta bez skrótu (utrata funkcji) |
 | R4 | Skrót jednoklawiszowy `/` można wyłączyć preferencją konta `shared_preferences.single_key_shortcuts` (bool, domyślnie `true`) | WCAG 2.1.4 (skróty jednoznakowe — wyłączenie albo zmiana przez użytkownika); preferencja dotyczy wszystkich aplikacji, więc należy do `shared_preferences` (zasada podziału `docs/architecture/home.md`, rozdział „Synchronizacja ustawień”) | ustawienie w każdej aplikacji osobno |
-| R5 | Podpowiedzi wyszukiwania przez BFF gospodarza: `GET /api/<id>/v1/shell/suggest?q=&app=` → `GET /api/search/v1/internal/accounts/{sub}/suggest?q=&app=` (zakres `nexus.search.internal`); komponent pola w `@nexus/design-shell`, nie `SearchBox` z `@nexus/search-ui` | zasada BFF: przeglądarka bez tokenów i bez żądań między pochodzeniami; `@nexus/search-ui` w powłoce odwróciłoby zależność (fundament zależny od aplikacji Free); brak potrzeby rozszerzania `connect-src` i CORS w Search | wywołanie `/suggest` Search z przeglądarki z `Authorization: Bearer` — wymaga tokenu w przeglądarce, sprzeczne z `docs/architecture/design.md`, rozdział „Bezpieczeństwo i limity” |
+| R5 | Podpowiedzi wyszukiwania przez BFF gospodarza: `GET /api/<id>/v1/shell/suggest?q=&app=` — `GET /api/search/v1/internal/accounts/{sub}/suggest?q=&app=` (zakres `nexus.search.internal`); komponent pola w `@nexus/design-shell`, nie `SearchBox` z `@nexus/search-ui` | zasada BFF: przeglądarka bez tokenów i bez żądań między pochodzeniami; `@nexus/search-ui` w powłoce odwróciłoby zależność (fundament zależny od aplikacji Free); brak potrzeby rozszerzania `connect-src` i CORS w Search | wywołanie `/suggest` Search z przeglądarki z `Authorization: Bearer` — wymaga tokenu w przeglądarce, sprzeczne z `docs/architecture/design.md`, rozdział „Bezpieczeństwo i limity” |
 | R6 | Licznik powiadomień: `unread_count` w kontekście; powłoka pobiera kontekst ponownie co 60 s, gdy karta jest widoczna, i przy powrocie do karty; Nexus Home i Nexus One podają licznik na żywo właściwością `unreadCount` | brak nowej trasy w 20 BFF; natychmiastowość zapewnia Web Push (rozstrzygnięcie „Powiadomienia w ekosystemie Nexus”); opóźnienie licznika ≤ 120 s (60 s pamięci BFF + 60 s odpytywania) jest akceptowalne dla plakietki | SSE `/api/home/v1/notifications/stream` z każdej aplikacji (między pochodzeniami, z tokenem) — sprzeczne z rozstrzygnięciem „Podpowiedzi wyszukiwania przez BFF gospodarza”; pośredniczenie SSE w każdym BFF — 20 długich połączeń na konto |
 | R7 | `ExtensionSlot` ma trzy tryby: aktywny (Premium, działanie w `context.extensions`), `teaser` (Free, deklaracja aplikacji z `free_behavior: teaser`), brak węzła (`hidden`) | `docs/architecture/ecosystem-structure.md`, rozdział „Zachowanie” (w rozdziale „Punkty rozszerzeń Premium w aplikacjach Free”) wymaga zaślepki `teaser` (23 działania), a `docs/architecture/design.md`, rozdział „Komponent slotu punktów rozszerzeń” opisuje tylko tryb aktywny i pusty; zaślepka korzysta wyłącznie z deklaracji własnego repozytorium (`extensions/premium.json`), więc nie ujawnia działań Premium i nie zawiera kodu AI | zaślepki pisane w każdej aplikacji osobno (10 implementacji tych samych zdarzeń lejka) |
 | R8 | Nexus One (WebUI) używa `<nexus-shell>` z Lit i własnego źródła danych `MojoShellDataSource` (interfejs `ShellDataSource` z `@nexus/design-shell/core`); proces przeglądarki pobiera `GET /api/one/v1/shell/context` tokenem klienta `nexus-one-desktop` (odbiorca `nexus-one`), serwis `nexus-one` składa odpowiedź z `GET /api/home/v1/internal/accounts/{sub}/shell-context` | WebUI nie ma sieci (ADR-0026 Nexus One), dane podaje proces przeglądarki przez Mojo; ta sama reguła „aplikacja wystawia `GET /api/<id>/v1/shell/context`” obowiązuje także One, różni się tylko uwierzytelnienie (token klienta natywnego zamiast ciasteczka BFF) | osobny statyczny rejestr w pakiecie `nexus-design` (wymaganie `docs/architecture/one.md`, rozdział „Wymagania dla powłoki `nexus-design` — nawigacja z Nexus One”) — rejestr należy do `nexus-home`, `nexus-design` nie zna listy aplikacji |
@@ -167,7 +167,7 @@ Reguły kontroli jakości `nexus-design`: 0 literałów koloru w `packages/{styl
 
 | Element | Jedyne miejsce |
 |---|---|
-| Kod: `applyTheme`, `resolveTheme`, `applyReducedMotion`, nasłuch `prefers-color-scheme`, `data-theme` na `<html>`, `meta[name=theme-color]` | `nexus-design/packages/shell/src/theme.ts` → `@nexus/design-shell/theme` |
+| Kod: `applyTheme`, `resolveTheme`, `applyReducedMotion`, nasłuch `prefers-color-scheme`, `data-theme` na `<html>`, `meta[name=theme-color]` | `nexus-design/packages/shell/src/theme.ts` — `@nexus/design-shell/theme` |
 | Skrypt przed pierwszym malowaniem | `@nexus/design-shell/theme-boot.js` (plik zewnętrzny, zgodny z `script-src 'self'`); czyta `localStorage["nexus:preferences"]`, przy błędzie `system` |
 | Zapis i synchronizacja między kartami | `@nexus/preferences-client` (`nexus-home`): `BroadcastChannel('nexus-preferences')`, ponowny eksport `applyTheme` |
 | Preferencja konta | `shared_preferences.theme` ∈ {`system`, `light`, `dark`} w `nexus_home`; zdarzenie `home.preferences.changed` |
@@ -203,15 +203,15 @@ Plik: `nexus-platform/contracts/shell-context.schema.json` (JSON Schema 2020-12,
 |---|---|---|---|---|
 | `context_version` | `1` | tak | stała | zmiana = wersja główna `@nexus/design-shell` |
 | `user.name` | napis | tak | `GET /api/identity/v1/me` | — |
-| `user.email` | napis | tak | jw. | nie trafia do pamięci podręcznej przeglądarki |
-| `user.email_verified` | bool | tak | jw. | — |
+| `user.email` | napis | tak | jak wyżej | nie trafia do pamięci podręcznej przeglądarki |
+| `user.email_verified` | bool | tak | jak wyżej | — |
 | `user.initials` | napis (1–2 znaki) | tak | wyliczane przez Home | — |
 | `user.picture_url` | ścieżka względna albo `null` | tak | `account_profile` | zawsze `/api/<id>/v1/shell/avatar` pochodzenia aplikacji; nazwa `picture` wycofana |
 | `plan` | `free` \| `premium` | tak | `GET /api/billing/v1/entitlements/{sub}` | reguła schematu: `plan=premium ⇒ active=true` |
-| `active` | bool | tak | jw. | powłoka nie rozgałęzia na nim logiki |
-| `tier` | napis | tak | jw. | np. `free`, `osobisty`, `pro`, `zespol` |
-| `org_id` | UUID albo `null` | tak | jw. | — |
-| `paid_state` | `none` \| `active` \| `grace` | tak | jw. | stan baneru płatności |
+| `active` | bool | tak | jak wyżej | powłoka nie rozgałęzia na nim logiki |
+| `tier` | napis | tak | jak wyżej | na przykład `free`, `osobisty`, `pro`, `zespol` |
+| `org_id` | UUID albo `null` | tak | jak wyżej | — |
+| `paid_state` | `none` \| `active` \| `grace` | tak | jak wyżej | stan baneru płatności |
 | `upgrade_to` | kod planu albo `null` | tak | katalog planów (`plans.upgrade_to`) | propozycja w banerach limitów |
 | `services` | lista identyfikatorów usług Premium | tak | uprawnienia | jedyne źródło widoczności elementów Premium |
 | `registry_version` | napis `<RRRRMMDD>-<GGMMSS>-<commit 8>` | tak | `registry/apps.json` | klucz unieważnienia pamięci podręcznej |
@@ -254,11 +254,11 @@ Wszystkie na pochodzeniu aplikacji, z ciasteczkiem `__Host-nexus_<id>_session`, 
 
 | Metoda i trasa | Przekazanie do | Zakres tokenu usługi | Pamięć podręczna BFF | Błędy |
 |---|---|---|---|---|
-| `GET /api/<id>/v1/shell/context` | `GET /api/home/v1/internal/accounts/{sub}/shell-context` | `nexus.home.internal` (klient `nexus-<id>-service`) | 60 s; unieważnienie po `billing.entitlements.changed`, `home.preferences.changed` dla `sub` (jeśli aplikacja subskrybuje szynę) | 401 `wymagane-logowanie`; 503 przy niedostępnym Home → powłoka stan `offline` z pamięci podręcznej |
+| `GET /api/<id>/v1/shell/context` | `GET /api/home/v1/internal/accounts/{sub}/shell-context` | `nexus.home.internal` (klient `nexus-<id>-service`) | 60 s; unieważnienie po `billing.entitlements.changed`, `home.preferences.changed` dla `sub` (jeśli aplikacja subskrybuje szynę) | 401 `wymagane-logowanie`; 503 przy niedostępnym Home — powłoka stan `offline` z pamięci podręcznej |
 | `PATCH /api/<id>/v1/shell/preferences` | `PATCH /api/home/v1/internal/accounts/{sub}/preferences` | `nexus.home.internal` | unieważnia kontekst | 412 (`If-Match`), 422 dla kluczy innych niż `theme`, `reduced_motion` |
 | `POST /api/<id>/v1/auth/logout` | sesja BFF + wylogowanie u dostawcy (`logout_url` w odpowiedzi) | — | czyści | — |
-| `GET /api/<id>/v1/shell/avatar` | `GET /api/home/v1/internal/accounts/{sub}/avatar` | `nexus.home.internal` | `Cache-Control: private, max-age=3600` | 404 → inicjały |
-| `GET /api/<id>/v1/shell/suggest?q=&app=` (od powłoki 1.1) | `GET /api/search/v1/internal/accounts/{sub}/suggest?q=&app=` | `nexus.search.internal` | brak | 429 `zbyt-wiele-zadan` (limit 10/s na sesję); 503 → pole działa bez podpowiedzi |
+| `GET /api/<id>/v1/shell/avatar` | `GET /api/home/v1/internal/accounts/{sub}/avatar` | `nexus.home.internal` | `Cache-Control: private, max-age=3600` | 404 — inicjały |
+| `GET /api/<id>/v1/shell/suggest?q=&app=` (od powłoki 1.1) | `GET /api/search/v1/internal/accounts/{sub}/suggest?q=&app=` | `nexus.search.internal` | brak | 429 `zbyt-wiele-zadan` (limit 10/s na sesję); 503 — pole działa bez podpowiedzi |
 
 Ochrona CSRF dla `PATCH` i `POST`: nagłówek `X-Nexus-Request: 1` i kontrola `Origin` = pochodzenie aplikacji (obowiązkowe przy poddomenach, bo `SameSite` nie chroni między poddomenami tej samej witryny).
 
@@ -302,8 +302,8 @@ Zdarzenia na szynie (rozstrzygnięcie „Wspólne dane i synchronizacja”): `ne
 
 | Gospodarz | Źródło licznika | Odświeżanie |
 |---|---|---|
-| Nexus Home | SSE `/api/home/v1/notifications/stream` (własne pochodzenie) → właściwość `unreadCount` | na żywo |
-| Nexus One (WebUI) | proces przeglądarki: SSE `/api/home/v1/notifications/stream` tokenem przeglądarki (krok „Centrum powiadomień w przeglądarce” planu `one`) → Mojo → `unreadCount` | na żywo |
+| Nexus Home | SSE `/api/home/v1/notifications/stream` (własne pochodzenie) — właściwość `unreadCount` | na żywo |
+| Nexus One (WebUI) | proces przeglądarki: SSE `/api/home/v1/notifications/stream` tokenem przeglądarki (krok „Centrum powiadomień w przeglądarce” planu `one`) — Mojo — `unreadCount` | na żywo |
 | pozostałe aplikacje | `unread_count` z kontekstu | co 60 s przy widocznej karcie (`visibilitychange`), opóźnienie ≤ 120 s |
 | natywne (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) | jak web; powiadomienia systemowe przez FCM/APNs (rozstrzygnięcie „Powiadomienia w ekosystemie Nexus”) | jak web |
 
@@ -322,7 +322,7 @@ Nowa właściwość `ExtensionSlot` / `nx-extension-slot`: `declaration` (wpis d
 
 | Nośnik | Komponent | Źródło danych | Teksty | Nawigacja |
 |---|---|---|---|---|
-| WebUI Nexus One (`newtab`, `sidebar`) | `<nexus-shell>` i `nx-*` z `nexus-lit.webui.js`; tokeny z `nexus_tokens.css` | `MojoShellDataSource` (`nexus-one/nexus/browser/resources/shared/shell_data_source.ts`) → handler C++ → `GET /api/one/v1/shell/context` tokenem `nexus-one-desktop` | `@nexus/design-shell/messages/pl.json` → `nexus_strings.grd` skryptem budowy (`update-translations.py`) | zdarzenie `nexus-app-switch` anulowane, otwarcie karty przez Mojo |
+| WebUI Nexus One (`newtab`, `sidebar`) | `<nexus-shell>` i `nx-*` z `nexus-lit.webui.js`; tokeny z `nexus_tokens.css` | `MojoShellDataSource` (`nexus-one/nexus/browser/resources/shared/shell_data_source.ts`) — handler C++ — `GET /api/one/v1/shell/context` tokenem `nexus-one-desktop` | `@nexus/design-shell/messages/pl.json` — `nexus_strings.grd` skryptem budowy (`update-translations.py`) | zdarzenie `nexus-app-switch` anulowane, otwarcie karty przez Mojo |
 | Pamięć rejestru One | ostatni kontekst w profilu przeglądarki + `registry/apps.json` z kanału ekosystemu `test`, kopiowany przy budowie skryptem `nexus-one/tools/pobierz-nexus-design.sh` (sprawdzenie SHA-256) | — | — | nowa karta bez sieci w budżecie FCP 300 ms (decyzja architektoniczna Nexus One o nowej karcie) |
 | Ramka przeglądarki (C++) | `nexus_theme_tokens.h` z wersji `nexus-design` przypiętej w `components.lock.json` | — | — | — |
 | Aplikacja „Nexus” (Capacitor 8), „Nexus na komputer” (Tauri 2) | `<NexusShell>` React | `createShellDataSource({ currentApp, fetch: nativeFetch })`, most `@nexus/native` | jak web | nawigacja wewnątrz powłoki natywnej (moduły) |
@@ -336,11 +336,11 @@ Rozstrzygnięcie wiążące „Poddomeny czy ścieżki dla aplikacji”: **decyz
 | Izolacja | pochodzenie na aplikację: XSS w Mail, Chat albo One nie sięga ciasteczek, `localStorage` ani IndexedDB Password i Wallet | jedno pochodzenie dla 20 aplikacji i witryny; ciasteczka `__Host-` wszystkich BFF w każdym żądaniu |
 | Service worker, PWA | własny SW `scope: "/"` i własna PWA z ikoną z `@nexus/design-brand` | SW Nexus AI (`scope: "/"`, `navigateFallback`) do przebudowy na `/ai/`; jedna wspólna pamięć Cache API |
 | CSP | polityka na aplikację, `connect-src 'self'` + pochodzenia usług Premium z punktów tej aplikacji | jedna polityka obejmująca API wszystkich aplikacji |
-| CSRF | obowiązkowe `Origin` + `X-Nexus-Request` (już w kontrakcie) | jw. (jedna witryna) |
+| CSRF | obowiązkowe `Origin` + `X-Nexus-Request` (już w kontrakcie) | jak wyżej (jedna witryna) |
 | Caddy, DNS, certyfikaty | blok na host; rekordy A/AAAA na aplikację i etap (`<id>.`, `<id>.test.`) albo wieloznaczny; HTTP-01 na nazwę | jeden blok, 20 przedrostków interfejsu obok tras witryny |
 | Stan dziś | `mail.` i `cloud.danaco-nexus.pl` działają; `test.` i `api.` też | `danaco-nexus.pl` podaje dziś aplikację Nexus AI |
 | Kod aplikacji | bez różnicy (prefiks API unikalny) | bez różnicy |
-| Odwracalność po wydaniu publicznym | praktycznie nieodwracalne (PWA, `redirect_uris`, zakładki) | jw. |
+| Odwracalność po wydaniu publicznym | praktycznie nieodwracalne (PWA, `redirect_uris`, zakładki) | jak wyżej |
 
 Rekomendacja: **poddomeny**. Ekosystem łączy aplikacje o skrajnie różnym profilu ryzyka (Password i Wallet obok aplikacji z treścią od osób trzecich), a tylko osobne pochodzenia dają izolację niezależną od braku błędów XSS w 20 repozytoriach. Koszt jest jednorazowy: rekordy DNS (właściciel), certyfikaty, kontrola `Origin` w każdym API zmieniającym.
 
@@ -354,7 +354,7 @@ Adresy przy poddomenach:
 | Nexus Home | `https://home.danaco-nexus.pl/` | `https://home.test.danaco-nexus.pl/` | `https://home.przedsionek.danaco-nexus.pl/` |
 | Aplikacja Free, usługa Premium | `https://<id>.danaco-nexus.pl/` | `https://<id>.test.danaco-nexus.pl/` | `https://<id>.przedsionek.danaco-nexus.pl/` |
 | Dokumentacja komponentów | — (bez wystawienia publicznego) | — | `https://design.przedsionek.danaco-nexus.pl/` (`X-Robots-Tag: noindex`) |
-| Przekierowania 301/308 | `app.danaco-nexus.pl/*`, ścieżki interfejsu `api.danaco-nexus.pl/*`, dzisiejsze ścieżki modułów `danaco-nexus.pl/<moduł>` → nowe hosty (mapa w `nexus-platform/migracje`, rozstrzygnięcie „Start bez migracji danych z Nexusa 1.0”) | — | — |
+| Przekierowania 301/308 | `app.danaco-nexus.pl/*`, ścieżki interfejsu `api.danaco-nexus.pl/*`, dzisiejsze ścieżki modułów `danaco-nexus.pl/<moduł>` — nowe hosty (mapa w `nexus-platform/migracje`, rozstrzygnięcie „Start bez migracji danych z Nexusa 1.0”) | — | — |
 
 Termin: decyzja przed dniem 60 harmonogramu (`docs/architecture/overview.md`, rozdział „Sprawy do decyzji właściciela”, sprawa „Adresy aplikacji: poddomeny czy ścieżki”) — od niej zależą `redirect_uris` klientów w `nexus-identity`, pliki `urls.production.json` i `urls.preview.json`, bloki Caddy i mapa przekierowań.
 
@@ -364,14 +364,14 @@ Rodzina (szczegóły geometrii: `docs/architecture/design.md`, rozdział „Znak
 
 | Rodzina barw | Aplikacje | Gradient 135° | Glif |
 |---|---|---|---|
-| Konto | Nexus Home | Aurora `#FF8A5B` → `#F2528F` → `#7B5CFF` → `#3BA7FF` | łuk „n” + punkt (istnieje) |
-| Komunikacja | Mail, Chat | `#E5603A` → `#D63A78` → `#9E3FD0` | Mail: dwa łuki „m” (istnieje, ADR-0013); Chat: łuk z ogonkiem dymka |
-| Internet | One, Search | Laguna `#16DDAB` → `#12A4C9` → `#1761FF` → `#5932FF` | One: pierścień + satelita (istnieje, decyzja architektoniczna Nexus One „Laguna”); Search: pierścień z trzonkiem |
-| Dane | Cloud, Photos | `#0A6FC2` → `#2C8FE8` → `#4F6BF0` | zarys chmury z dwóch łuków; horyzont w kadrze |
-| Organizacja | Calendar, Contacts | `#0B7A5C` → `#13996F` → `#2F8F3A` | spięta kartka; punkt nad łukiem odwróconym |
-| Bezpieczeństwo | Password | `#2A2540` → `#4928A5` | kabłąk nad prostokątem |
-| Finanse | Wallet | `#8C5A06` → `#B07A12` → `#7A4300` | klapka nad prostokątem |
-| Premium | Nexus Premium, Agent Nexus, 8 usług | kafel Night `#15131A` → `#2A2540`, glif w Aurora | Premium: łuk „n” bez punktu; Agent Nexus: punkt z poświatą; usługi według tej samej reguły |
+| Konto | Nexus Home | Aurora `#FF8A5B` — `#F2528F` — `#7B5CFF` — `#3BA7FF` | łuk „n” + punkt (istnieje) |
+| Komunikacja | Mail, Chat | `#E5603A` — `#D63A78` — `#9E3FD0` | Mail: dwa łuki „m” (istnieje, ADR-0013); Chat: łuk z ogonkiem dymka |
+| Internet | One, Search | Laguna `#16DDAB` — `#12A4C9` — `#1761FF` — `#5932FF` | One: pierścień + satelita (istnieje, decyzja architektoniczna Nexus One „Laguna”); Search: pierścień z trzonkiem |
+| Dane | Cloud, Photos | `#0A6FC2` — `#2C8FE8` — `#4F6BF0` | zarys chmury z dwóch łuków; horyzont w kadrze |
+| Organizacja | Calendar, Contacts | `#0B7A5C` — `#13996F` — `#2F8F3A` | spięta kartka; punkt nad łukiem odwróconym |
+| Bezpieczeństwo | Password | `#2A2540` — `#4928A5` | kabłąk nad prostokątem |
+| Finanse | Wallet | `#8C5A06` — `#B07A12` — `#7A4300` | klapka nad prostokątem |
+| Premium | Nexus Premium, Agent Nexus, 8 usług | kafel Night `#15131A` — `#2A2540`, glif w Aurora | Premium: łuk „n” bez punktu; Agent Nexus: punkt z poświatą; usługi według tej samej reguły |
 
 Warunki akceptacji (kryteria maszynowe kroku „`@nexus/design-brand`”): biały glif ≥ 3:1 na każdym przystanku gradientu (WCAG 1.4.11; przy Laguna — cień glifu `brand.glyph-shadow` zamiast zmiany zatwierdzonego gradientu); rozpoznawalność przy 16 px sprawdzana planszą 512/64/32/16 px na tle jasnym i ciemnym, akceptowaną przez właściciela przed generowaniem rastrów; `manifest.json` z kompletem plików dla 22 identyfikatorów.
 
@@ -433,7 +433,7 @@ flowchart LR
   E6 --> E8["Etap 8: 2.0.0, wygaszenie"]
 ```
 
-Wydanie: kontrola jakości (lint, typy, testy, kontrast, axe, zrzuty, `size-limit`, `gitleaks`, `osv-scanner`, kontrola `.npmrc`) → `nexus-wydania przyjmij` publikuje 9 pakietów do Verdaccio `<adres rejestru npm>` → przedsionek składnika (dokumentacja) → kanał `wewnetrzna` → aktualizacja wpisu aplikacji w zamku ekosystemu (`components.lock.json`, `package_constraints.same_major`) → przedsionek ekosystemu → produkcja. Zmiana pola `ShellContext` lub zdarzenia DOM = wersja główna z warstwą zgodności przez jedną wersję główną.
+Wydanie: kontrola jakości (lint, typy, testy, kontrast, axe, zrzuty, `size-limit`, `gitleaks`, `osv-scanner`, kontrola `.npmrc`) — `nexus-wydania przyjmij` publikuje 9 pakietów do Verdaccio `<adres rejestru npm>` — przedsionek składnika (dokumentacja) — kanał `wewnetrzna` — aktualizacja wpisu aplikacji w zamku ekosystemu (`components.lock.json`, `package_constraints.same_major`) — przedsionek ekosystemu — produkcja. Zmiana pola `ShellContext` lub zdarzenia DOM = wersja główna z warstwą zgodności przez jedną wersję główną.
 
 ## 10. Wpływ na aplikacje i usługi
 
@@ -443,12 +443,12 @@ Wydanie: kontrola jakości (lint, typy, testy, kontrast, axe, zrzuty, `size-limi
 | `tozsamosc` (`nexus-identity`) | `redirect_uris` według decyzji adresów; opcje WebAuthn w JSON dla `PasskeyButton`; przyjmowanie tokenu klienta natywnego Nexus Home w trasie kontekstu (rozstrzygnięcie „Klienci natywni”) | po decyzji adresów | test klientów `clients/clients.json` |
 | `platnosci` (`nexus-billing`) | `type`, `reason`, `upgrade_url` problemów 402/429 zgodne z tabelą banerów (`docs/architecture/design.md`, rozdział „Teksty banera według `reason`”); akceptacja tekstów `subscription_ended`, `plan_not_business`, `limit-planu` z propozycją planu | przed krokiem „@nexus/design-shell” (kontrakt z kroku „`nexus-platform/contracts/`” planu `platforma`) | migawki banerów |
 | `platforma` | Verdaccio `danaco-nexus-npm`; kontrola profilu `node` (`.npmrc`, nazwy wycofane); schemat K2 v1; pomocniki BFF w `nexus-api-contracts`; bloki Caddy według decyzji adresów; `connect-src` z pochodzeniem BFF Agenta generowane w budowie głównej | przed krokiem „Repozytorium `nexus-design/kod` z szablonu”; krok „Schemat rejestru aplikacji” planu `platforma` przed krokiem „@nexus/design-shell” | `nexus-wydania repozytorium sprawdz` |
-| `witryna` | tokeny, kroje, znaki z pakietów; `.dark` → `data-theme`; `trasy-zarezerwowane.json` z 20 identyfikatorami (tylko przy ścieżkach); strona `/premium` przyjmująca `z` i `from` | krok „Migracja witryny” | Lighthouse dostępność 100, wydajność ≥ 95 |
+| `witryna` | tokeny, kroje, znaki z pakietów; `.dark` — `data-theme`; `trasy-zarezerwowane.json` z 20 identyfikatorami (tylko przy ścieżkach); strona `/premium` przyjmująca `z` i `from` | krok „Migracja witryny” | Lighthouse dostępność 100, wydajność ≥ 95 |
 | 10 aplikacji Free | `<NexusShell currentApp="<id>">` w korzeniu interfejsu, `<main id="content">`, `lang="pl"`, `theme-boot.js` w `<head>`; 4 trasy BFF (rozdział „Trasy BFF wymagane w każdej aplikacji z interfejsem”); `ExtensionSlot` z `declaration` dla każdego punktu z `extensions/premium.json`; brak własnego paska, przełącznika i kodu motywu; `pa11y` na trasach manifestu | krok interfejsu każdej aplikacji (zależność od kroku „@nexus/design-shell”) | test kontraktowy `design.shell`; `free-no-ai`; axe 0 `serious`/`critical` |
 | `mail` | migracja z `@nexus-mail/design-system` (krok „Migracja Nexus Mail”); `MessageList`, `Avatar` do `packages/mail-ui`; BIMI z `@nexus/design-brand` | krok „Migracja Nexus Mail” | E2E 20/20 Nexus Mail |
 | `one` | WebUI na `nexus-lit.webui.js` i `nexus_tokens.css`; `MojoShellDataSource`; `GET /api/one/v1/shell/context` w serwisie; GRIT ze słownika powłoki; `amoled` z ustawienia przeglądarki | krok „Migracja Nexus One” oraz kroki „Nowa karta i panel boczny jako nośnik ekosystemu” i „Centrum powiadomień w przeglądarce” planu `one` | `browser_tests` WebUI; `a11y-webui.mjs` |
 | `search` | trasa wewnętrzna podpowiedzi zamiast CORS; `@nexus/search-ui` tylko na stronie wyników Search | krok „Osadzenie w powłoce i w Nexus One” | E2E podpowiedzi ≤ 300 ms |
-| `calendar`, `contacts`, `chat`, `wallet`, `password`, `photos`, `cloud` | jak „10 aplikacji Free”; Password i Wallet — osobne pochodzenie w każdym wariancie adresów | krok interfejsu | jw. |
+| `calendar`, `contacts`, `chat`, `wallet`, `password`, `photos`, `cloud` | jak „10 aplikacji Free”; Password i Wallet — osobne pochodzenie w każdym wariancie adresów | krok interfejsu | jak wyżej |
 | 9 usług Premium | powłoka jak Free; `shell.bar.agent` dostarcza `nexus-agent` (pakiet `@nexus/agent-embed` ładowany po `nexus-agent-open`); działania slotów przez BFF Agenta `{agent}/api/agent/v1/actions` (CORS z poświadczeniami wyłącznie w `nexus-agent`, `docs/architecture/agent-nexus.md`, rozdział „Pakiety klienckie `clients/js`”); `AgentStatus`, `BeforeAfterCompare` przejęte z `frontend/src/ui` do usług | po kroku „Wydanie 1.0.0” | E2E działania `agent.mail.summarize` na przedsionku ekosystemu |
 | `ai` (dawny `frontend` Nexus AI) | krok „Migracja Nexus AI `frontend`”; paleta `ui/CommandPalette.tsx` zastąpiona trybem `>` (właściwość `commands`); własny pasek `shell/ModuleNav.tsx` usunięty | krok „Migracja Nexus AI `frontend`” | `rg -n "ctrlKey.*\"k\"" frontend/src` = 0 poza powłoką |
 | klienci natywni (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) | `nativeFetch` w `@nexus/native`; wyjście tokenów `native` albo `android` według decyzji tego rozstrzygnięcia | po decyzji tego rozstrzygnięcia | E2E powłoki w emulatorze Android 15 |
@@ -467,7 +467,7 @@ Ustalenia tego rozwiązania są naniesione w plikach składników (2026-10-04):
 | numeracja kroków | powłoka = krok „@nexus/design-shell”; znaki = krok „`@nexus/design-brand`”; kroki tego rozwiązania = od „Schemat `ShellContext` v1” do „Menu konta” | plany składników |
 | pakiety i deklaracje | `@nexus/design-react`, `@nexus/design-lit`, `@nexus/design-shell`; `extensions/premium.json` (rozstrzygnięcie wiążące „Punkty Premium w aplikacjach Free”) | plany składników |
 | oferta Premium | `{home}/premium?from=shell` i `{home}/premium?from=<extension_id>` (rozstrzygnięcie „`links.premium`”) | `docs/architecture/design.md`, `docs/architecture/ecosystem-structure.md`, `docs/architecture/home.md` |
-| zgłoszenia wsparcia | przeglądarka → `POST /api/home/v1/support/tickets` (BFF) → moduł `support` w `nexus-platform` (`docs/adr/0015-support-and-operations.md`, decyzja „Zgłoszenie z Nexus Home przechodzi przez BFF”); powłoka korzysta tylko z `links.support` | `docs/adr/0015-support-and-operations.md`, `docs/architecture/home.md` |
+| zgłoszenia wsparcia | przeglądarka — `POST /api/home/v1/support/tickets` (BFF) — moduł `support` w `nexus-platform` (`docs/adr/0015-support-and-operations.md`, decyzja „Zgłoszenie z Nexus Home przechodzi przez BFF”); powłoka korzysta tylko z `links.support` | `docs/adr/0015-support-and-operations.md`, `docs/architecture/home.md` |
 | `ExtensionSlot` | trzy tryby (rozstrzygnięcie „ExtensionSlot ma trzy tryby”) | `docs/architecture/design.md`, rozdział „Komponent slotu punktów rozszerzeń” |
 | nakład `design` | 98 osd (z krokami od „Schemat `ShellContext` v1” do „Menu konta”); krok „Preferencja `single_key_shortcuts` w `shared_preferences`” w planie `home` | plan wykonawczy `design` (poza repozytorium), plan wykonawczy `overview` (poza repozytorium) |
 

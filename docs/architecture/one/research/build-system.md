@@ -16,7 +16,7 @@
 | Siso | domyślny wykonawca budowy (zastępuje Ninja, zgodny z plikami `.ninja`); lokalnie lub zdalnie (RBE) | `build/toolchain/siso.gni`, `build/config/siso/main.star` |
 | Ninja | nadal generowane `build.ninja`; `autoninja` wybiera siso albo ninja | `depot_tools/autoninja.py` |
 | Toolchain | clang/lld/rust z drzewa (`third_party/llvm-build`, `third_party/rust-toolchain`), sysroot Debiana | `build/toolchain/linux/BUILD.gn`, `build/toolchain/sysroot.gni` |
-| Argumenty | `declare_args()` w plikach `.gni`; `gn args --list` | np. `build/config/features.gni`, `third_party/widevine/cdm/widevine.gni` |
+| Argumenty | `declare_args()` w plikach `.gni`; `gn args --list` | na przykład `build/config/features.gni`, `third_party/widevine/cdm/widevine.gni` |
 | Branding | `chrome/app/theme/chromium/BRANDING` (nazwy produktu, identyfikator pakietu macOS) | `chrome/app/theme/chromium/BRANDING` |
 
 ## Pomiary na hoście (32 rdzenie, 125 GiB RAM)

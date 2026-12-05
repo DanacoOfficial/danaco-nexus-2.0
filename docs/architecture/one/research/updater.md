@@ -24,7 +24,7 @@
 - `branding.gni` ma gałąź `else` (Chromium) z adresem `update_check_url = "https://omaha-qa.sandbox.google.com/service/update2/json"`
   — łatka zastępuje ją importem `//nexus/updater/branding_nexus.gni` (nazwy Nexus, nowe GUID-y, adres serwera Nexus).
 - `enable_updater` jest powiązany z `is_chrome_branded` — łatka dodaje `|| is_nexus_branded` (nowa flaga w `//nexus/build/config/nexus.gni`).
-- Serwer (Go, `nexus-infra/update-server`) implementuje `/service/update2/json` wg `protocol_serializer_json.cc`
+- Serwer (Go, `nexus-infra/update-server`) implementuje `/service/update2/json` według `protocol_serializer_json.cc`
   i CUP-ECDSA (`components/client_update_protocol/`).
 - Linux: pakiety deb/rpm z `chrome/installer/linux/` (`debian/build.py`, `rpm/build.py`, szablony w `common/`) z brandingiem Nexus;
   repozytoria APT/RPM obsługuje system pakietów, a nie updater.

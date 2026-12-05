@@ -48,7 +48,7 @@ Tabela zawiera wyłącznie rozstrzygnięcia. Terminy, kroki blokowane i rekomend
 | D26 | Klony głosu | **rozstrzygnięte 04.10.2026 (właściciel):** od pierwszego wydania; zgoda polem wyboru przy rejestracji (regulamin obejmuje głos i wizerunek), dla głosu innej osoby pole wyboru oświadczenia |
 | D27 | Umowy powierzenia (Anthropic, Google, Stripe, dostawca serwera), IOD, DPIA Agent + Memory | **przyjęte 04.10.2026 według rekomendacji:** warunek sprzedaży Premium; po stronie właściciela pozostaje tylko czynność: podpisanie umów |
 | D28 | Płatność Premium w aplikacjach sklepowych | **rozstrzygnięte 04.10.2026 (właściciel):** sprzedaż Premium także w Google Play i App Store (zakup w aplikacji); start sprzedaży komercyjnej w sklepach; ceny brutto jak w witrynie, w App Store najbliższy próg cenowy nie niższy (kroki „Sprzedaż w Google Play”, „Sprzedaż w App Store”, „nexus-mobile” — zakup w aplikacji) |
-| D29 | Kolejność platform Nexus One, Widevine | **przyjęte 04.10.2026 według rekomendacji:** desktop Linux + Windows → Android → macOS; bez zmian w licencjach |
+| D29 | Kolejność platform Nexus One, Widevine | **przyjęte 04.10.2026 według rekomendacji:** desktop Linux + Windows — Android — macOS; bez zmian w licencjach |
 | D30 | Kopie zapasowe i punkt cofnięcia „zrzut `nexus`”, „stan Stripe” | **Usunięte z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) |
 | D31 | Kopia danych produkcji na przedsionek ekosystemu (punkt cofnięcia „kopia danych produkcji”, próba B) | **Usunięte z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) |
 | D32 | Migawka magazynu Stalwarta (punkt cofnięcia „migawka magazynu Stalwarta”) | **Usunięte z planu** decyzją właściciela 07.10.2026 (Nexus 2.0 bez migracji z 1.0) |

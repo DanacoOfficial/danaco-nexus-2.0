@@ -42,7 +42,7 @@ Opcja C.
   zasila konto: `AccountsMutator::AddOrUpdateAccount` (identyfikator konta = identyfikator użytkownika Nexus)
   i `PrimaryAccountMutator::SetPrimaryAccount`. Adres wymiany tokenów i adres serwera sync (`GetSyncServiceURL`)
   ustawia łatka nakładki na adresy Nexus z konfiguracji budowy.
-- Zakresy Google w żądaniu tokenu są mapowane na zakresy Nexus (`chromesync` → `sync`); nieznane zakresy są odrzucane.
+- Zakresy Google w żądaniu tokenu są mapowane na zakresy Nexus (`chromesync` — `sync`); nieznane zakresy są odrzucane.
 
 ## Konsekwencje
 

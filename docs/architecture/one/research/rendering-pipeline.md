@@ -8,11 +8,11 @@
 <!-- Author:           Danaco Official -->
 <!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
-# Pipeline renderowania: Blink → cc → Viz
+# Pipeline renderowania: Blink — cc — Viz
 
 | Etap | Co się dzieje | Ścieżki |
 |---|---|---|
-| Parsowanie, DOM, styl | HTML/CSS → DOM, obliczanie stylu | `third_party/blink/renderer/core/dom/`, `third_party/blink/renderer/core/css/` |
+| Parsowanie, DOM, styl | HTML/CSS — DOM, obliczanie stylu | `third_party/blink/renderer/core/dom/`, `third_party/blink/renderer/core/css/` |
 | Layout (LayoutNG) | geometria fragmentów | `third_party/blink/renderer/core/layout/layout_view.cc` |
 | Paint | lista operacji rysowania (`PaintArtifact`) | `third_party/blink/renderer/core/paint/paint_layer_painter.cc` |
 | Kompozycja w Blink | podział na warstwy, drzewa właściwości | `third_party/blink/renderer/platform/graphics/compositing/paint_artifact_compositor.cc` |

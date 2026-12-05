@@ -16,7 +16,7 @@
 | Instalacja CRX | weryfikacja podpisu CRX3, rozpakowanie w procesie utility, instalacja | `extensions/browser/crx_installer.cc` |
 | Instalacja ze sklepu | `webstorePrivate` API i instalator sklepu | `extensions/browser/webstore_installer.cc` |
 | MV3: service worker w tle | kolejka zadań do workera rozszerzenia | `extensions/browser/service_worker/service_worker_task_queue.cc`, `extensions/common/manifest_handlers/background_info.cc` |
-| Aktualizacje rozszerzeń | `ExtensionUpdater` → `update_client` (Omaha) na adres z manifestu (`update_url`) lub CWS | `chrome/browser/extensions/updater/` |
+| Aktualizacje rozszerzeń | `ExtensionUpdater` — `update_client` (Omaha) na adres z manifestu (`update_url`) lub CWS | `chrome/browser/extensions/updater/` |
 
 ## Zgodność z Chrome Web Store
 

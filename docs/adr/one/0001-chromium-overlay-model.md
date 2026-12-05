@@ -16,7 +16,7 @@
 ## Kontekst i problem
 
 Chromium wydaje nową wersję Stable co 4 tygodnie (Extended Stable co 8). Drzewo `src` ma ok. 40 mln linii
-i ponad 400 tys. plików. Przeglądarka Nexus One musi nadążać za poprawkami bezpieczeństwa Chromium w ciągu
+i ponad 400 tysięcy plików. Przeglądarka Nexus One musi nadążać za poprawkami bezpieczeństwa Chromium w ciągu
 dni, nie miesięcy. Trzeba wybrać sposób przechowywania zmian Nexus względem Chromium.
 
 ## Czynniki decyzji
@@ -42,7 +42,7 @@ Wariant „Nakładka”. Struktura `nexus-one-browser`:
 |---|---|
 | `CHROMIUM_VERSION` | przypięty tag Chromium |
 | `patches/` | łatki `git format-patch` nakładane w kolejności z `patches/series` |
-| `overrides/` | pliki kopiowane do drzewa 1:1 (np. zasoby brandingu `chrome/app/theme/nexus`) |
+| `overrides/` | pliki kopiowane do drzewa 1:1 (na przykład zasoby brandingu `chrome/app/theme/nexus`) |
 | `nexus/` | kod Nexus montowany jako `src/nexus` (własne cele GN, komponenty C++, WebUI) |
 | `build/args/` | `args.gn` dla platform |
 | `scripts/` | `sync.sh`, `apply-patches.sh`, `build.sh`, `package.sh` |

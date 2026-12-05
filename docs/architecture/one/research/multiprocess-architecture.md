@@ -18,12 +18,12 @@
 | Renderer | Blink + V8, jeden lub więcej na „site” (Site Isolation) | sandbox o najwyższej restrykcji | `content/renderer/renderer_main.cc`, `content/browser/renderer_host/render_process_host_impl.cc` |
 | GPU | rasteryzacja, kompozycja Viz, dekodowanie wideo sprzętowe | sandbox GPU | `content/gpu/gpu_main.cc`, `content/browser/gpu/gpu_process_host.cc` |
 | Network Service | cały ruch HTTP(S), cookies, cache HTTP | sandbox sieciowy (Windows, Linux) | `services/network/network_service.cc` |
-| Utility | usługi izolowane: audio, storage, dekodowanie danych, rozpakowywanie CRX | sandbox wg typu usługi | `content/utility/utility_main.cc` |
+| Utility | usługi izolowane: audio, storage, dekodowanie danych, rozpakowywanie CRX | sandbox według typu usługi | `content/utility/utility_main.cc` |
 | Plugin/PPAPI | usunięte w aktualnych wersjach | — | — |
 
 ## Komunikacja: Mojo
 
-- Interfejsy `.mojom` → generowane wiązania C++/TS/Java. Połączenia przez `mojo::Remote`/`mojo::Receiver`.
+- Interfejsy `.mojom` — generowane wiązania C++/TS/Java. Połączenia przez `mojo::Remote`/`mojo::Receiver`.
 - Przeglądarka rejestruje, które interfejsy może otworzyć dany proces (`BinderMap`):
   `content/browser/browser_interface_binders.cc`, dla `chrome/` — `chrome/browser/chrome_browser_interface_binders.cc`.
 - WebUI: `MojoWebUIController` i `WebUIConfig` (`chrome/browser/ui/webui/chrome_web_ui_configs.cc`) —
@@ -33,7 +33,7 @@
 
 | Potrzeba Nexus | Mechanizm | Plik |
 |---|---|---|
-| Własne zachowanie przeglądarki (URL-e, uprawnienia, polityki) | `ContentBrowserClient` → `ChromeContentBrowserClient`; Nexus nie tworzy podklasy, dopina się w miejscach delegowanych | `content/public/browser/content_browser_client.h`, `chrome/browser/chrome_content_browser_client.cc` |
+| Własne zachowanie przeglądarki (URL-e, uprawnienia, polityki) | `ContentBrowserClient` — `ChromeContentBrowserClient`; Nexus nie tworzy podklasy, dopina się w miejscach delegowanych | `content/public/browser/content_browser_client.h`, `chrome/browser/chrome_content_browser_client.cc` |
 | Strony `nexus://` | rejestracja `WebUIConfig` | `chrome/browser/ui/webui/chrome_web_ui_configs.cc` |
 | Interfejsy Mojo stron Nexus (asystent, chmura) | binder dla ramki WebUI | `chrome/browser/chrome_browser_interface_binders.cc` |
 
