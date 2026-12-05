@@ -169,7 +169,7 @@ def bazelrc(memory: Path | None) -> str:
 
     Domyślny (``~/.cache/bazel``) leży w katalogu domowym uruchomienia, a ten — wewnątrz katalogu
     roboczego albo projektu, i Bazel odmawia budowy („The repo contents cache … is inside the main
-    repo”). W pamięci budów konta, a bez niej w ``/tmp`` piaskownicy.
+    repo”). Katalog wyjściowy leży w pamięci budów konta, a bez niej w ``/tmp`` piaskownicy.
     """
     root = memory / "bazel" if memory else "/tmp/bazel"
     return f"startup --output_user_root={root}\n"

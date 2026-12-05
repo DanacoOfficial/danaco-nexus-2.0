@@ -24,7 +24,7 @@ from .gate.run import run_command
 
 SEAL_TIMEOUT_S = 1800
 
-#: (składnik albo `None` dla ekosystemu, wersja).
+#: Funkcja przyjmuje składnik albo `None` dla ekosystemu oraz wersję.
 Sealer = Callable[[str | None, str], None]
 Preparer = Callable[[str], None]
 

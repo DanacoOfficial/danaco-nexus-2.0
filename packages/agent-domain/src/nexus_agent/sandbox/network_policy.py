@@ -52,7 +52,7 @@ def ports(text: str) -> frozenset[int]:
 
 
 def network(text: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
-    """Funkcja zwraca adresy i sieci z ustawienia (``"5.39.69.152, 2001:41d0:8:8798::/64"``)."""
+    """Funkcja zwraca adresy i sieci z ustawienia (``"192.0.2.10, 2001:db8::/64"``)."""
     result: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
     for entry in re.split(r"[\s,;]+", text.strip()):
         if not entry:

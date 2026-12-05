@@ -140,7 +140,7 @@ def adjust_exposure(image: np.ndarray, stops: float) -> np.ndarray:
 
 
 def auto_exposure(image: np.ndarray, target_median: float = 118.0) -> np.ndarray:
-    """Automatyczna korekta ekspozycji do docelowej mediany jasności."""
+    """Funkcja koryguje ekspozycję automatycznie do docelowej mediany jasności."""
     gray = cv2.cvtColor(_downscale(image), cv2.COLOR_BGR2GRAY)
     median = max(float(np.median(gray)), 1.0)
     gamma = math.log(target_median / 255.0) / math.log(median / 255.0) if 0 < median < 255 else 1.0
@@ -161,7 +161,7 @@ def shadows_highlights(image: np.ndarray, shadows: float, highlights: float) -> 
 
 
 def local_contrast(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
-    """Kontrast lokalny (CLAHE na kanale jasności)."""
+    """Funkcja zwiększa kontrast lokalny metodą CLAHE na kanale jasności."""
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
     clahe = cv2.createCLAHE(clipLimit=1.0 + 1.5 * strength, tileGridSize=(8, 8))
     enhanced = clahe.apply(lab[:, :, 0])
@@ -172,7 +172,7 @@ def local_contrast(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
 
 
 def adjust_saturation(image: np.ndarray, factor: float) -> np.ndarray:
-    """Nasycenie z ochroną kolorów już nasyconych (vibrance)."""
+    """Funkcja zmienia nasycenie i chroni kolory już nasycone (vibrance)."""
     if abs(factor - 1.0) < 1e-3:
         return image
     hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV).astype(np.float32)

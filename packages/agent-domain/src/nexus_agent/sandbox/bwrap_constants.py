@@ -304,16 +304,19 @@ SIZE_MARKER = ".rozmiar-sprawdzony"
 # zakłada ``.gradle``, ``build`` i ``.kotlin`` w katalogu wtyczki Gradle
 # ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build” i wymaga zapisywalnego
 # katalogu — bez tego „The settings are not yet available for build.”); Lighthouse (``smokehouse``)
-# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela:
-# ``/danaco-nexus/danaco-programs``
-# bez zapisu i bez kopii programów w zadaniach):
+# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje, bo zasada właściciela zabrania zapisu
+# w katalogu programów serwera i kopiowania programów w zadaniach. Zapis umożliwiają dwa
+# sposoby.
 #
-# * plik zmieniany w miejscu (blokada) — pusty plik zadania podpięty na jego miejsce;
-# * katalog, w którym program zakłada nowe wpisy — warstwa overlay ``bwrap`` (``--overlay-src``):
-#   dolna warstwa to katalog programu tylko do odczytu, górna i robocza leżą w katalogu zadania.
-#   Program widzi swoje źródła i dopisuje obok nich; zapis ląduje w górnej warstwie zadania
-#   i znika razem z nim. Overlay bez roota nie skopiuje w górę wpisu należącego do roota
-#   (EOVERFLOW), dlatego punktem jest katalog, w którym program tylko dopisuje.
+# Pierwszy dotyczy pliku zmienianego w miejscu (blokady): na jego miejsce trafia pusty plik
+# zadania.
+#
+# Drugi dotyczy katalogu, w którym program zakłada nowe wpisy: działa tu warstwa overlay
+# ``bwrap`` (``--overlay-src``). Dolna warstwa to katalog programu tylko do odczytu, a górna
+# i robocza leżą w katalogu zadania. Program widzi swoje źródła i dopisuje obok nich, a zapis
+# ląduje w górnej warstwie zadania i znika razem z nim. Overlay bez roota nie skopiuje w górę
+# wpisu należącego do roota (EOVERFLOW), dlatego punktem jest katalog, w którym program tylko
+# dopisuje.
 
 # Warstwę zakłada zewnętrzny ``bwrap`` uruchamiany przez Nexusa: w piaskownicy zagnieżdżony
 # ``bwrap`` jest zabroniony (AppArmor ``unpriv_bwrap``), więc nakładki ``bin/`` widzą punkt już

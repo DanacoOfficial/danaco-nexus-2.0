@@ -103,7 +103,7 @@ def test_proxy_passes_traffic_to_allowed_addresses(
     )
 
 
-# Sekcja obejmuje reguły pośrednika: porty z listy i adresy samego serwera (KR-2).
+# Sekcja obejmuje reguły pośrednika: porty z listy i adresy samego serwera.
 
 
 SERVER_ADDRESSES = "5.39.69.152, 2001:41d0:8:8798::/64"

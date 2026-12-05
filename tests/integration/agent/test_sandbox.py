@@ -68,8 +68,8 @@ def test_other_server_projects_are_invisible(tmp_path: Path) -> None:
 
     Korzeń drzewa serwera wyznacza konfiguracja piaskownicy (katalog nad ``TOOLCHAIN``), a nie
     ścieżka zapisana w teście: układ katalogów różni się między serwerami, a test ma sprawdzać
-    na każdym, zamiast pomijać się po cichu. Z korzenia widać wyłącznie łańcuch narzędzi i drogę
-    do katalogu roboczego. Sama droga musi istnieć, więc jej kolejne człony są w piaskownicy
+    na każdym, zamiast pomijać się po cichu. Z korzenia widoczny jest wyłącznie łańcuch narzędzi
+    i droga do katalogu roboczego. Sama droga musi istnieć, więc jej kolejne człony są w piaskownicy
     widoczne jako puste katalogi. Liczy się to, że nic poza wskazanym katalogiem nie ma
     zawartości — i to sprawdza ten test.
     """

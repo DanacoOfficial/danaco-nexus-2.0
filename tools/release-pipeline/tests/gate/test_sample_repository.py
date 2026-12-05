@@ -76,7 +76,7 @@ CHECKS_RUN_IN_SAMPLE = {
     32,
 }
 Mutation = Callable[[dict[str, str], SampleBase, Environment], None]
-# (zmiana, kontrola właściwa, kontrole towarzyszące niezależne od zmiany pliku).
+# Każda krotka zawiera zmianę, kontrolę właściwą i kontrole towarzyszące niezależne od zmiany pliku.
 CASES: dict[str, tuple[Mutation, int, frozenset[int]]] = {
     "secret_leak": (secret_leak, 3, frozenset()),
     "podatna zależność w drugiej blokadzie": (

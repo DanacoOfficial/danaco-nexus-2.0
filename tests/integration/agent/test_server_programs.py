@@ -12,9 +12,9 @@
 """Programy serwera dla agenta: dziedziny na starcie, programy dziedziny na żądanie, ukryte
 narzędzia.
 
-Właściciel ustalił 28 września 2026, że agent nie dostaje gotowców robiących pracę za model:
-zna programy serwera i sam z nich korzysta przez run_program. Od 3 października 2026 wykaz
-programów nie stoi w instrukcji systemowej wcale (zakaz właściciela): na starcie agent dostaje
+Właściciel ustalił, że agent nie dostaje gotowców robiących pracę za model: zna programy
+serwera i sam z nich korzysta przez run_program. Wykaz programów nie stoi w instrukcji
+systemowej wcale (zakaz właściciela): na starcie agent dostaje
 drzewo dziedzin katalogu z opisem zawartości każdej — w instrukcji serwera narzędzi — a programy
 dziedziny z krótkim opisem dopiero po jej otwarciu (``server_programs``). Testy pilnują, że
 dziedziny i wykazy powstają z katalogu serwera (także z programu dopisanego przed chwilą), nie

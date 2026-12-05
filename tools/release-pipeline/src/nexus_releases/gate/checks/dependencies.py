@@ -26,7 +26,7 @@ from ..run import run_command, tool_version
 
 NO_PACKAGES_CODE = 128
 
-#: (profil, plik wskazujący katalog projektu, polecenie sprawdzające blokadę).
+#: Każda krotka zawiera profil, plik wskazujący katalog projektu i polecenie sprawdzające blokadę.
 LOCK_COMMANDS = (
     ("python", "uv.lock", ("uv", "lock", "--check")),
     ("node", "pnpm-lock.yaml", ("pnpm", "install", "--frozen-lockfile")),

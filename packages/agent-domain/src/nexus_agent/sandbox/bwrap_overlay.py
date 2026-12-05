@@ -74,7 +74,7 @@ def chrome_overlay(directory: Path) -> dict[str, str]:
     """Zakłada ``katalog/chrome`` (Chrome z ``--no-sandbox``) i zwraca zmienne, które go wskazują.
 
     ``katalog`` musi być widoczny w piaskownicy pod tą samą ścieżką i świeży (zasady jak w
-    ``zapis_sdk``). Bez Chrome na serwerze — nic.
+    ``zapis_sdk``). Gdy na serwerze nie ma Chrome, funkcja zwraca pusty słownik.
     """
     if not CHROME.exists():
         return {}
