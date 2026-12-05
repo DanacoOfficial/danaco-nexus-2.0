@@ -470,7 +470,7 @@ Wallet nie wykonuje operacji finansowych, więc nie wymaga świeżego logowania.
 
 | Limit | Cecha | Free | Premium |
 |---|---|---|---|
-| Liczba przepustek | `wallet.passes` | 100 (`docs/architecture/ecosystem-structure.md`, rozdział „Limity Free”, decyzja O-16) | 1000 |
+| Liczba przepustek | `wallet.passes` | 100 (`docs/architecture/ecosystem-structure.md`, rozdział „Limity Free”, decyzja sprawa 16) | 1000 |
 | Rozmiar pliku `.pkpass` i PDF biletu | `wallet.import_max_bytes` | 10 MiB | 10 MiB |
 | Pliki PDF biletów | `storage.bytes` (składowa `cloud`) | wspólny licznik | wspólny licznik |
 | Historia zakresu pracy | usługa `agent` | niedostępna (402) | dostępna |
@@ -513,9 +513,9 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 | Nr | Sprawa | Warianty | Rekomendacja |
 |---|---|---|---|
-| O-05 | Przepustki Wallet w Nexus Search | (a) poza indeksem w etapie 1; (b) indeksowane bez kodu, numeru i notatek (krok „Dokumenty dla Nexus Search”, +1,5 osd) | (a) — zgodnie z `docs/architecture/search.md`, decyzja „wyłączenia z indeksu” |
-| W-1 | Operacje płatności z ekranów Wallet | (a) Wallet tylko widok, przyciski — `{home}/billing`; (b) formularze zapisu w Wallet | (a) na pierwsze wydanie; (b) po danych z lejka, jeśli przejście Wallet — Home obniża konwersję (koszt ok. 3 osd) |
-| W-5 | Faktury w Nexus Search | (a) poza indeksem; (b) rodzaj `invoice` (numer, data, kwota) | (a) |
+| Sprawa 05 | Przepustki Wallet w Nexus Search | (a) poza indeksem w etapie 1; (b) indeksowane bez kodu, numeru i notatek (krok „Dokumenty dla Nexus Search”, +1,5 osd) | (a) — zgodnie z `docs/architecture/search.md`, decyzja „wyłączenia z indeksu” |
+| Sprawa 1 | Operacje płatności z ekranów Wallet | (a) Wallet tylko widok, przyciski — `{home}/billing`; (b) formularze zapisu w Wallet | (a) na pierwsze wydanie; (b) po danych z lejka, jeśli przejście Wallet — Home obniża konwersję (koszt ok. 3 osd) |
+| Sprawa 5 | Faktury w Nexus Search | (a) poza indeksem; (b) rodzaj `invoice` (numer, data, kwota) | (a) |
 
 ## 11. Ścieżki źródłowe sprawdzone
 

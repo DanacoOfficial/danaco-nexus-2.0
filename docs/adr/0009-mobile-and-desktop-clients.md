@@ -515,12 +515,12 @@ Kamienie milowe:
 
 | Nr | Sprawa | Warianty | Rekomendacja | Blokuje |
 |---|---|---|---|---|
-| D17 | Repozytoria powłok | C: `nexus-mobile` + `nexus-desktop` (27 repozytoriów); A: `nexus-home/clients/*` | C | kroki „`nexus-mobile`”, „`nexus-desktop`”, „Port agenta komputera” i „`nexus-home` (budowa główna)” |
-| D28 | Płatność Premium w aplikacjach sklepowych | IAP / wyłącznie witryna i Nexus Home | wyłącznie witryna i Nexus Home | krok „Karty sklepów” |
+| Sprawa 17 | Repozytoria powłok | C: `nexus-mobile` + `nexus-desktop` (27 repozytoriów); A: `nexus-home/clients/*` | C | kroki „`nexus-mobile`”, „`nexus-desktop`”, „Port agenta komputera” i „`nexus-home` (budowa główna)” |
+| Sprawa 28 | Płatność Premium w aplikacjach sklepowych | IAP / wyłącznie witryna i Nexus Home | wyłącznie witryna i Nexus Home | krok „Karty sklepów” |
 | R09-W3 | Podpis Windows | certyfikat OV na tokenie sprzętowym / usługa podpisu w chmurze / EV | usługa podpisu w chmurze (brak tokenu USB przy runnerze na serwerze) | produkcja wewnętrzna Windows |
 | R09-W4 | iOS w pierwszym wydaniu | tak (runner macOS i konto Apple przed dniem 100) / po wydaniu Free | po wydaniu Free; Android, Windows, Linux najpierw | krok „Powłoka iOS” |
 | R09-W5 | Firefox dla rozszerzenia | w pierwszym wydaniu / później | później | — |
-| D29 | Kolejność platform Nexus One | według planu całości | bez zmian (desktop — Android — macOS) | krok „Android (faza budowy Androida linii 1)” planu `one` |
+| Sprawa 29 | Kolejność platform Nexus One | według planu całości | bez zmian (desktop — Android — macOS) | krok „Android (faza budowy Androida linii 1)” planu `one` |
 
 ---
 

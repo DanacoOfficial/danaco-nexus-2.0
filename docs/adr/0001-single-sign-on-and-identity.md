@@ -586,13 +586,13 @@ Okres przejściowy: monolit Nexus AI jest odbiorcą `ai` (także w imieniu `agen
 
 | Nr | Warunek | Sprawdzenie maszynowe |
 |---|---|---|
-| W1 | Klienci Nexus Mail zarejestrowani w identity; E2E Nexus Mail na identity | `nexus-mail/tests/e2e` z `OIDC_ISSUER` = identity przedsionka: 20/20 `passed` |
-| W2 | Plan Stalwarta wskazuje identity (`issuerUrl`, `requireAudience` `nexus-mail`, `requireScopes`, `claimUsername` `nexus_mail_account`) | `nexus-mail-server/tests/integration/oidc-directory.test.ts` zielony z identity jako wystawcą, w tym przypadek konta bez skrzynki (`u<sub>@accounts.nexus.invalid`) i tokenu wymienionego |
-| W3 | Role `domain-admin`, `support`, `auditor` i `mail:admin` przeniesione do `operator_roles` w `nexus-platform`; płaszczyzna sterowania wołana przez `nexus-mail-service` | lista kontrolna `nexus-identity/docs/wygaszenie.md`, wszystkie pozycje z odnośnikiem do zielonego testu |
-| W4 | Funkcje `nexus-account` (MFA, passkeys, dostawcy, SSO, eksport, usunięcie) mają odpowiedniki z testami (kroki od „MFA” do „Procedura usunięcia konta” planu `tozsamosc`); rodziny i zasady profilu dzieci — `nexus-one` + rozstrzygnięcie „Model uprawnień Free/Premium”; subskrypcje — `nexus-billing`; awatar — `nexus-home` | odpowiedniki przypadków `nexus-account/service/test/{oauth,organizations-sso,passkeys,mfa-and-me,privacy}.test.ts` w `docs/wygaszenie.md` |
-| W5 | Tryb serwera Sync (`nexus-sync/*`, `sync-main.ts`) przeniesiony do `nexus-one`; potwierdza usunięcia jako `one` | E2E Sync `nexus-one` zielone; w teście dymnym `deletion_receipts` (`one`) z `confirmed_at` |
-| W6 | Brak danych produkcyjnych w obu systemach | skrypty `migracja` (`nexus-mail-konta`, `nexus-one`): konta = 0; wynik niezerowy — rozszerzenie `migrations/tozsamosc` przed wygaszeniem |
-| W7 | Klucze `nxd_`: klienci (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) w kanale `stable` i 30 dni bez użycia | `select count(*) from device_keys where revoked_at is null and last_seen_at > now() - interval '30 days'` — 0 |
+| Warunek 1 | Klienci Nexus Mail zarejestrowani w identity; E2E Nexus Mail na identity | `nexus-mail/tests/e2e` z `OIDC_ISSUER` = identity przedsionka: 20/20 `passed` |
+| Warunek 2 | Plan Stalwarta wskazuje identity (`issuerUrl`, `requireAudience` `nexus-mail`, `requireScopes`, `claimUsername` `nexus_mail_account`) | `nexus-mail-server/tests/integration/oidc-directory.test.ts` zielony z identity jako wystawcą, w tym przypadek konta bez skrzynki (`u<sub>@accounts.nexus.invalid`) i tokenu wymienionego |
+| Warunek 3 | Role `domain-admin`, `support`, `auditor` i `mail:admin` przeniesione do `operator_roles` w `nexus-platform`; płaszczyzna sterowania wołana przez `nexus-mail-service` | lista kontrolna `nexus-identity/docs/wygaszenie.md`, wszystkie pozycje z odnośnikiem do zielonego testu |
+| Warunek 4 | Funkcje `nexus-account` (MFA, passkeys, dostawcy, SSO, eksport, usunięcie) mają odpowiedniki z testami (kroki od „MFA” do „Procedura usunięcia konta” planu `tozsamosc`); rodziny i zasady profilu dzieci — `nexus-one` + rozstrzygnięcie „Model uprawnień Free/Premium”; subskrypcje — `nexus-billing`; awatar — `nexus-home` | odpowiedniki przypadków `nexus-account/service/test/{oauth,organizations-sso,passkeys,mfa-and-me,privacy}.test.ts` w `docs/wygaszenie.md` |
+| Warunek 5 | Tryb serwera Sync (`nexus-sync/*`, `sync-main.ts`) przeniesiony do `nexus-one`; potwierdza usunięcia jako `one` | E2E Sync `nexus-one` zielone; w teście dymnym `deletion_receipts` (`one`) z `confirmed_at` |
+| Warunek 6 | Brak danych produkcyjnych w obu systemach | skrypty `migracja` (`nexus-mail-konta`, `nexus-one`): konta = 0; wynik niezerowy — rozszerzenie `migrations/tozsamosc` przed wygaszeniem |
+| Warunek 7 | Klucze `nxd_`: klienci (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) w kanale `stable` i 30 dni bez użycia | `select count(*) from device_keys where revoked_at is null and last_seen_at > now() - interval '30 days'` — 0 |
 
 Po spełnieniu warunków 1–6 z powyższej tabeli: README obu repozytoriów z adnotacją „wygaszone”, `gh repo archive` po decyzji właściciela (nieodwracalne dla zapisu — do zgłoszenia przed wykonaniem). Część `nexus-account` niebędąca kontami (serwer Sync) żyje dalej w `nexus-one`.
 
@@ -689,7 +689,7 @@ Nakład pracy w innych składnikach (rozdział „Wpływ na aplikacje i usługi�
 | Serwer Sync produkcji bez trasy usuwania (drugi tor) | usunięcia `one` czekają | wpisy nie są porzucane; błąd gotowości po 48 h; sprawa „Serwer Sync produkcji jako odbiorca usunięć” |
 | Przełączenie katalogu Stalwarta produkcji | klienci IMAP tracą logowanie hasłem | tylko po migracji haseł aplikacji w oknie przełączenia poczty, kalendarzy i MX |
 | Biblioteki WebAuthn/SAML w Pythonie | luka albo brak funkcji | decyzja „Biblioteki Pythona dla MFA, WebAuthn i SAML”; testy przeniesione z dwóch implementacji referencyjnych jako kontrola jakości |
-| Brak kopii zapasowych (sprawa właściciela 8 w `docs/architecture/overview.md`) | utrata danych kont przy awarii w oknie przełączenia | punkt cofnięcia okna przełączenia wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela (plan wykonawczy `overview` (poza repozytorium), decyzja D30 — brak źródła definicji) |
+| Brak kopii zapasowych (sprawa właściciela 8 w `docs/architecture/overview.md`) | utrata danych kont przy awarii w oknie przełączenia | punkt cofnięcia okna przełączenia wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela (plan wykonawczy `overview` (poza repozytorium), decyzja decyzja 30 — brak źródła definicji) |
 | Niespójność plików składników (rozdział „Stan ujednolicenia plików składników”) | wykonawcy wdrożą różne warianty | pusty wynik kontroli dokumentacji z `docs/architecture/overview.md`, rozdział „Kontrola zgodności dokumentacji i kodu”, przed startem kroku „Rejestr klientów i serwerów zasobów w bazie” (warunek wejścia E1 w plan wykonawczy `overview` (poza repozytorium), rozdział „Stan ujednolicenia dokumentów” — brak źródła definicji E1) |
 
 ---
@@ -698,15 +698,15 @@ Nakład pracy w innych składnikach (rozdział „Wpływ na aplikacje i usługi�
 
 | Nr | Sprawa | Rekomendacja | Blokuje |
 |---|---|---|---|
-| S1 | Cofanie przy zmianie hasła: wszystkie klucze urządzeń i rodziny natywne poza bieżącym (zmiana świadomej decyzji z commita `29a007c1`) | tak, cofać; reset hasła cofa wszystko | krok „Naprawy audytu 06 — 7 błędów logowania i sesji” |
+| Sprawa 1 | Cofanie przy zmianie hasła: wszystkie klucze urządzeń i rodziny natywne poza bieżącym (zmiana świadomej decyzji z commita `29a007c1`) | tak, cofać; reset hasła cofa wszystko | krok „Naprawy audytu 06 — 7 błędów logowania i sesji” |
 | S3 | Usunięcie konta natychmiast czy z karencją; los opłacanej subskrypcji | karencja 14 dni z blokadą logowania i anulowaniem; do decyzji — natychmiast i `409` przy opłacanym planie | krok „Procedura usunięcia konta” |
-| S6 | Dostawca captcha przy rejestracji i resecie | Turnstile (wymaga konta i klucza) | krok „Rejestr klientów i serwerów zasobów w bazie” (ekran rejestracji) |
-| S8 | Serwer Sync produkcji jako odbiorca usunięć | tor, który zostaje w `nexus-one`; adres w `deletion_consumers` | krok „Procedura usunięcia konta” |
-| S9 | Konta deweloperskie Google Cloud, Microsoft Entra, Apple Developer, GitHub OAuth App | założyć przed krokiem „Dostawcy zewnętrzni Google, Microsoft, Apple, GitHub” | krok „Dostawcy zewnętrzni Google, Microsoft, Apple, GitHub” |
-| S10 | Docelowy wystawca | zostawić `danaco-nexus.pl` | — |
-| S12 | Wartości `home.devices` (Free 5, Premium 10) | zgodnie z `docs/architecture/billing.md`, sprawa „Liczba urządzeń Free / Premium” | krok „Rejestr klientów i serwerów zasobów w bazie” (wartości w `tiers.yaml`) |
+| Sprawa 6 | Dostawca captcha przy rejestracji i resecie | Turnstile (wymaga konta i klucza) | krok „Rejestr klientów i serwerów zasobów w bazie” (ekran rejestracji) |
+| Sprawa 8 | Serwer Sync produkcji jako odbiorca usunięć | tor, który zostaje w `nexus-one`; adres w `deletion_consumers` | krok „Procedura usunięcia konta” |
+| Sprawa 9 | Konta deweloperskie Google Cloud, Microsoft Entra, Apple Developer, GitHub OAuth App | założyć przed krokiem „Dostawcy zewnętrzni Google, Microsoft, Apple, GitHub” | krok „Dostawcy zewnętrzni Google, Microsoft, Apple, GitHub” |
+| Sprawa 10 | Docelowy wystawca | zostawić `danaco-nexus.pl` | — |
+| Sprawa 12 | Wartości `home.devices` (Free 5, Premium 10) | zgodnie z `docs/architecture/billing.md`, sprawa „Liczba urządzeń Free / Premium” | krok „Rejestr klientów i serwerów zasobów w bazie” (wartości w `tiers.yaml`) |
 | — | Adresy aplikacji: poddomeny czy ścieżki (rozstrzygnięcie wiążące „Poddomeny czy ścieżki dla aplikacji”) | poddomeny; wpływ na to rozwiązanie: wyłącznie `redirect_uris` w `clients.json` i lista pochodzeń CORS/CSRF | rejestr klientów (krok „Rejestr klientów i serwerów zasobów w bazie”); decyzja D2 najpóźniej w dniu 30 (brak źródła definicji D2) |
-| — | Archiwizacja repozytoriów `nexus-mail-accounts` i kont `nexus-account` na GitHubie | po spełnieniu W1–W6 | krok „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`” |
+| — | Archiwizacja repozytoriów `nexus-mail-accounts` i kont `nexus-account` na GitHubie | po spełnieniu warunek 1–warunek 6 | krok „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`” |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

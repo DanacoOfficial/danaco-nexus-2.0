@@ -56,7 +56,7 @@ Nexus Photos to galeria zdjęć i filmów użytkownika. Free dostaje:
 | Podgląd | miniatury i podglądy (także HEIC), odtwarzanie filmów z telefonu, metadane (aparat, data, wymiary), nazwa miejsca (miasto, kraj) widoczna wyłącznie dla właściciela |
 | Udostępnianie | link do albumu lub zdjęcia, hasło i wygaśnięcie; **dane lokalizacji usuwane zawsze** (także nazwa miejsca) |
 | Przesyłanie z telefonu | przez przeglądarkę (PWA) i powłokę natywną Nexus Home (`r09.02`, `r09.03`) do folderu zdjęć |
-| Przestrzeń | Free — brak miejsca: wejście do Photos pokazuje baner z propozycją planu Personal Standard (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); w planach płatnych oryginały w Nexus Cloud — ten sam limit `storage.bytes` i **ten sam licznik**: metryka `storage.bytes` w `nexus-billing`, składowa `cloud` mierzona przez `nexus-cloud` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Model”, D6); Photos nie raportuje zużycia — rozbicie „Zdjęcia” liczy Cloud z rozmiaru folderu `/Zdjęcia` (`GET /api/cloud/v1/quota`, `used_by_source.photos`) |
+| Przestrzeń | Free — brak miejsca: wejście do Photos pokazuje baner z propozycją planu Personal Standard (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); w planach płatnych oryginały w Nexus Cloud — ten sam limit `storage.bytes` i **ten sam licznik**: metryka `storage.bytes` w `nexus-billing`, składowa `cloud` mierzona przez `nexus-cloud` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Model”, decyzja 6); Photos nie raportuje zużycia — rozbicie „Zdjęcia” liczy Cloud z rozmiaru folderu `/Zdjęcia` (`GET /api/cloud/v1/quota`, `used_by_source.photos`) |
 
 **Free nie ma rozpoznawania treści**: brak rozpoznawania twarzy, obiektów, scen, tekstu na zdjęciach i automatycznych albumów (uprawnienie `photos.face_grouping` = nie w `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”; grupowanie twarzy dodatkowo blokuje decyzja „wizerunek, modele twarzy” w `docs/adr/0013-security-and-gdpr.md`). Odpowiednie funkcje są punktami rozszerzeń Premium (rozdział „Punkty rozszerzeń Premium”). Indeks zawiera wyłącznie dane z pliku (EXIF, wymiary, czas, typ), nazwę miejsca wyliczoną deterministycznie ze współrzędnych (rozdział „Moduły”) i działania użytkownika.
 
@@ -390,15 +390,15 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 
 | Nr | Wymaganie |
 |---|---|
-| T1 | Przesyłanie przez `POST /api/photos/v1/uploads` — kawałki `PUT /api/cloud/v1/uploads/{id}/chunks/{n}` (rozmiar kawałka z odpowiedzi, domyślnie 8 MiB) — `POST /api/photos/v1/uploads/{id}/complete` |
-| T2 | Wznowienie po przerwaniu i zabiciu aplikacji: stan z `GET /api/cloud/v1/uploads/{id}`; kolejka trwała na urządzeniu |
-| T3 | Deduplikacja przed wysłaniem: `POST /api/photos/v1/uploads/check` z SHA-256 liczonym na urządzeniu |
+| Wymaganie 1 | Przesyłanie przez `POST /api/photos/v1/uploads` — kawałki `PUT /api/cloud/v1/uploads/{id}/chunks/{n}` (rozmiar kawałka z odpowiedzi, domyślnie 8 MiB) — `POST /api/photos/v1/uploads/{id}/complete` |
+| Wymaganie 2 | Wznowienie po przerwaniu i zabiciu aplikacji: stan z `GET /api/cloud/v1/uploads/{id}`; kolejka trwała na urządzeniu |
+| Wymaganie 3 | Deduplikacja przed wysłaniem: `POST /api/photos/v1/uploads/check` z SHA-256 liczonym na urządzeniu |
 | T4 | Oryginał bez zmian (HEIC zostaje HEIC, EXIF zachowany w Cloud) |
 | T5 | Ustawienia użytkownika: tylko Wi-Fi, tylko podczas ładowania, wybór albumów urządzenia; tryb tła zgodny z ograniczeniami systemu (Android `WorkManager`, iOS `BGProcessingTask`); w Free kopia automatyczna niedostępna (brak miejsca), w Personal Standard **domyślnie wyłączona** (100 MB to kilkadziesiąt zdjęć) |
-| T6 | Uprawnienia: Android `READ_MEDIA_IMAGES`/`READ_MEDIA_VIDEO` (i `ACCESS_MEDIA_LOCATION`, żeby nie tracić EXIF GPS w oryginale), iOS `PHPhotoLibrary` z obsługą dostępu ograniczonego |
-| T7 | Obsługa 429 `limit-planu` (pola `limit`, `used`, `requested`, `manage_url`) i odczyt `GET /api/cloud/v1/quota` przed wznowieniem kolejki: wstrzymanie kolejki i komunikat z zajętością oraz odnośnikiem `/home/storage`; 413 `za-duze`: pominięcie pliku ponad limit pojedynczego pliku |
-| T8 | Folder docelowy z odpowiedzi API (`/Zdjęcia/Telefon/<RRRR>/<MM>`), nie wyliczany na urządzeniu |
-| T9 | Brak jakiegokolwiek przetwarzania AI na urządzeniu w Free |
+| Wymaganie 6 | Uprawnienia: Android `READ_MEDIA_IMAGES`/`READ_MEDIA_VIDEO` (i `ACCESS_MEDIA_LOCATION`, żeby nie tracić EXIF GPS w oryginale), iOS `PHPhotoLibrary` z obsługą dostępu ograniczonego |
+| Wymaganie 7 | Obsługa 429 `limit-planu` (pola `limit`, `used`, `requested`, `manage_url`) i odczyt `GET /api/cloud/v1/quota` przed wznowieniem kolejki: wstrzymanie kolejki i komunikat z zajętością oraz odnośnikiem `/home/storage`; 413 `za-duze`: pominięcie pliku ponad limit pojedynczego pliku |
+| Wymaganie 8 | Folder docelowy z odpowiedzi API (`/Zdjęcia/Telefon/<RRRR>/<MM>`), nie wyliczany na urządzeniu |
+| Wymaganie 9 | Brak jakiegokolwiek przetwarzania AI na urządzeniu w Free |
 
 ## 11. Dane do runbooka
 
