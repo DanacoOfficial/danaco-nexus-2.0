@@ -10,6 +10,7 @@
 // profilu A unieważnia jego token u dostawcy (warstwa zgodności `o/oauth2/revoke`).
 //
 // Użycie: node sync-two-profiles.mjs <ścieżka do binarki chrome> <katalog services/one-sync-server>
+// Wymaga zmiennej środowiska NEXUS_ONE_E2E_PASSWORD (hasło konta testowego).
 
 import {createServer} from 'node:http';
 import {randomBytes} from 'node:crypto';
@@ -65,7 +66,7 @@ await new Harness('f5').run(async (harness) => {
     await passwordsA.goto('chrome://password-manager/passwords');
     await passwordsA.evaluate(
         (username) => chrome.passwordsPrivate.addPassword({
-          url: 'https://konto.nexus-one.test/', username, password: 'Haslo-Testowe-1!', note: '', useAccountStore: false,
+          url: 'https://konto.nexus-one.test/', username, password: process.env.NEXUS_ONE_E2E_PASSWORD, note: '', useAccountStore: false,
         }), username);
     console.log('[A] zapisano hasło');
 

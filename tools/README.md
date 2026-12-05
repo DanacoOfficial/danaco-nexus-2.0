@@ -9,7 +9,7 @@ Narzędzia deweloperskie i generatory repozytorium, które nie należą do żadn
 
 ## Wymagania
 
-Wymagania zależą od narzędzia i są opisane w jego `README.md`. Skrypty powłoki wymagają bash w wersji 4 lub nowszej, skrypty Pythona wymagają Pythona 3.12 lub nowszego, skrypty Node.js wymagają Node.js 22 lub nowszego.
+Wymagania zależą od narzędzia i są opisane w jego `README.md`. Skrypty powłoki wymagają bash w wersji 4 lub nowszej, skrypty Pythona wymagają Pythona 3.12 lub nowszego, skrypty Node.js wymagają Node.js 26.
 
 ## Szybki start
 
@@ -19,7 +19,16 @@ Z korzenia repozytorium uruchamia się narzędzie ścieżką względną, na przy
 
 | Katalog | Rola |
 |---|---|
-| `tools/<nazwa>/` | narzędzie lub generator z własnym `README.md`; wykaz podkatalogów uzupełnia się razem z dodaniem narzędzia |
+| `release-pipeline/` | potok kontroli jakości, artefaktów i rejestru wydań (`nexus-releases`) |
+| `repository-template/` | szablon nowego repozytorium składnika używany przez `release-pipeline` |
+| `design-config/`, `design-codemods/` | wspólna konfiguracja narzędzi systemu wyglądu i kodemody |
+| `home-site-checks/`, `home-site-content/`, `home-site-downloads/`, `home-site-media/`, `home-site-schema/`, `home-site-screenshots/` | kontrole, treści, pobrania, media, schematy i zrzuty ekranu witryny Nexus Home |
+| `platform-check-retired-names/` | kontrola nazw wycofanych w kontraktach, platformie i potoku wydań |
+| `account-panel-export-openapi.py`, `chat-generate-openapi.py`, `cloud-generate-openapi.py` | generatory dokumentów OpenAPI usług |
+| `billing-eslint-rules.mjs`, `billing-gitleaks.toml`, `one-gitleaks.toml` | reguły kontroli kodu i sekretów składników |
+| `one-security-scan.sh`, `one-verify-mermaid.sh`, `one-verify-research-paths.sh` | kontrole bezpieczeństwa i dokumentacji Nexus One |
+| `run-tests.sh` | testy wszystkich składników albo wskazanych (`tools/run-tests.sh [fast] [składnik...]`) |
+| `secret-scan.sh`, `secret-patterns.txt` | kontrola wzorców sekretów w zmianach (hak `pre-commit`) |
 
 Hooki gita repozytorium leżą w katalogu `.githooks/` w korzeniu, a nie w tym katalogu.
 

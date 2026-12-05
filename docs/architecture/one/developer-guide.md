@@ -18,7 +18,6 @@ w `docs/architecture/one/external-blockers.md`, architektura i plan w `dokumenta
 
 ```bash
 export PATH=$DEPOT_TOOLS_DIR:$PATH DEPOT_TOOLS_METRICS=0
-. /etc/profile.d/51-danaco-cache.sh
 export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock TESTCONTAINERS_RYUK_DISABLED=true
 ```
 
