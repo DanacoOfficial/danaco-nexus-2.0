@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+[project]
+name = "nexus-ai-audio-api"
+version = "0.0.0"
+description = "Usługa API modułu audio aplikacji Nexus AI: synteza i rozpoznawanie mowy w procesie."
+requires-python = "==3.12.*"
+dependencies = [
+  "av>=18,<19",
+  "faster-whisper>=1.2,<2",
+  "fastapi>=0.115",
+  "httpx>=0.28",
+  "nexus-media-core==0.0.0",
+  "piper-tts>=1.3,<2",
+  "uvicorn>=0.30",
+]
+
+[project.scripts]
+audio-api = "audio_api.main:run"
+audio-doctor = "audio_api.doctor:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/audio_api", "src/nexus_audio_api", "src/nexus_audio_domain"]
+
+[tool.uv.sources]
+nexus-media-core = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-asyncio>=1.0", "pytest-cov>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[[tool.mypy.overrides]]
+module = "faster_whisper"
+ignore_missing_imports = true
