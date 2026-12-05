@@ -1,0 +1,305 @@
+{
+ "schema_version": 1,
+ "description": "Rejestr prefiksów tras /api/<id>/ i portów składników z HTTP (overview.md, załączniki „Konwencje API” (sekcja „Adresy, format, opis”), „Konwencja środowisk” oraz „Porty, konta i bazy 26 składników”). Host null: składnik bez publicznego hosta (panel operatora tylko na 127.0.0.1).",
+ "port_formula": {
+  "produkcja": {"http": "9200 + 10*n", "internal": "9201 + 10*n"},
+  "przedsionek": {"http": "9205 + 10*n", "internal": "9206 + 10*n"},
+  "test": {"http": "9207 + 10*n", "internal": "9208 + 10*n"}
+ },
+ "public_prefix": "/api/<id>/v1/",
+ "internal_prefix": "/api/<id>/v1/internal/",
+ "allowed_outside_prefix": [
+  "/.well-known/",
+  "/oauth/",
+  "/jmap/",
+  "/webdav/",
+  "/caldav/",
+  "/carddav/",
+  "/nexus-one/sync/",
+  "/health/",
+  "/zaloguj"
+ ],
+ "components": [
+  {
+   "id": "home",
+   "n": 0,
+   "layer": "free",
+   "prefix": "/api/home/",
+   "host": "home.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9200, "internal": 9201},
+    "test": {"http": 9207, "internal": 9208},
+    "przedsionek": {"http": 9205, "internal": 9206}
+   }
+  },
+  {
+   "id": "identity",
+   "n": 1,
+   "layer": "free",
+   "prefix": "/api/identity/",
+   "host": "identity.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9210, "internal": 9211},
+    "test": {"http": 9217, "internal": 9218},
+    "przedsionek": {"http": 9215, "internal": 9216}
+   }
+  },
+  {
+   "id": "platform",
+   "n": 2,
+   "layer": "free",
+   "prefix": "/api/platform/",
+   "host": null,
+   "environments": {
+    "produkcja": {"http": 9220, "internal": 9221},
+    "test": {"http": 9227, "internal": 9228},
+    "przedsionek": {"http": 9225, "internal": 9226}
+   }
+  },
+  {
+   "id": "billing",
+   "n": 3,
+   "layer": "free",
+   "prefix": "/api/billing/",
+   "host": "billing.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9230, "internal": 9231},
+    "test": {"http": 9237, "internal": 9238},
+    "przedsionek": {"http": 9235, "internal": 9236}
+   }
+  },
+  {
+   "id": "mail",
+   "n": 7,
+   "layer": "free",
+   "prefix": "/api/mail/",
+   "host": "mail.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9270, "internal": 9271},
+    "test": {"http": 9277, "internal": 9278},
+    "przedsionek": {"http": 9275, "internal": 9276}
+   }
+  },
+  {
+   "id": "one",
+   "n": 8,
+   "layer": "free",
+   "prefix": "/api/one/",
+   "host": "one.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9280, "internal": 9281},
+    "test": {"http": 9287, "internal": 9288},
+    "przedsionek": {"http": 9285, "internal": 9286}
+   }
+  },
+  {
+   "id": "cloud",
+   "n": 9,
+   "layer": "free",
+   "prefix": "/api/cloud/",
+   "host": "cloud.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9290, "internal": 9291},
+    "test": {"http": 9297, "internal": 9298},
+    "przedsionek": {"http": 9295, "internal": 9296}
+   }
+  },
+  {
+   "id": "photos",
+   "n": 10,
+   "layer": "free",
+   "prefix": "/api/photos/",
+   "host": "photos.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9300, "internal": 9301},
+    "test": {"http": 9307, "internal": 9308},
+    "przedsionek": {"http": 9305, "internal": 9306}
+   }
+  },
+  {
+   "id": "calendar",
+   "n": 11,
+   "layer": "free",
+   "prefix": "/api/calendar/",
+   "host": "calendar.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9310, "internal": 9311},
+    "test": {"http": 9317, "internal": 9318},
+    "przedsionek": {"http": 9315, "internal": 9316}
+   }
+  },
+  {
+   "id": "contacts",
+   "n": 12,
+   "layer": "free",
+   "prefix": "/api/contacts/",
+   "host": "contacts.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9320, "internal": 9321},
+    "test": {"http": 9327, "internal": 9328},
+    "przedsionek": {"http": 9325, "internal": 9326}
+   }
+  },
+  {
+   "id": "password",
+   "n": 13,
+   "layer": "free",
+   "prefix": "/api/password/",
+   "host": "password.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9330, "internal": 9331},
+    "test": {"http": 9337, "internal": 9338},
+    "przedsionek": {"http": 9335, "internal": 9336}
+   }
+  },
+  {
+   "id": "wallet",
+   "n": 14,
+   "layer": "free",
+   "prefix": "/api/wallet/",
+   "host": "wallet.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9340, "internal": 9341},
+    "test": {"http": 9347, "internal": 9348},
+    "przedsionek": {"http": 9345, "internal": 9346}
+   }
+  },
+  {
+   "id": "chat",
+   "n": 15,
+   "layer": "free",
+   "prefix": "/api/chat/",
+   "host": "chat.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9350, "internal": 9351},
+    "test": {"http": 9357, "internal": 9358},
+    "przedsionek": {"http": 9355, "internal": 9356}
+   }
+  },
+  {
+   "id": "search",
+   "n": 16,
+   "layer": "free",
+   "prefix": "/api/search/",
+   "host": "search.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9360, "internal": 9361},
+    "test": {"http": 9367, "internal": 9368},
+    "przedsionek": {"http": 9365, "internal": 9366}
+   }
+  },
+  {
+   "id": "agent",
+   "n": 17,
+   "layer": "premium",
+   "prefix": "/api/agent/",
+   "host": "agent.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9370, "internal": 9371},
+    "test": {"http": 9377, "internal": 9378},
+    "przedsionek": {"http": 9375, "internal": 9376}
+   }
+  },
+  {
+   "id": "ai",
+   "n": 18,
+   "layer": "premium",
+   "prefix": "/api/ai/",
+   "host": "ai.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9380, "internal": 9381},
+    "test": {"http": 9387, "internal": 9388},
+    "przedsionek": {"http": 9385, "internal": 9386}
+   }
+  },
+  {
+   "id": "memory",
+   "n": 19,
+   "layer": "premium",
+   "prefix": "/api/memory/",
+   "host": "memory.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9390, "internal": 9391},
+    "test": {"http": 9397, "internal": 9398},
+    "przedsionek": {"http": 9395, "internal": 9396}
+   }
+  },
+  {
+   "id": "workspace",
+   "n": 20,
+   "layer": "premium",
+   "prefix": "/api/workspace/",
+   "host": "workspace.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9400, "internal": 9401},
+    "test": {"http": 9407, "internal": 9408},
+    "przedsionek": {"http": 9405, "internal": 9406}
+   }
+  },
+  {
+   "id": "builder",
+   "n": 21,
+   "layer": "premium",
+   "prefix": "/api/builder/",
+   "host": "builder.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9410, "internal": 9411},
+    "test": {"http": 9417, "internal": 9418},
+    "przedsionek": {"http": 9415, "internal": 9416}
+   }
+  },
+  {
+   "id": "studio",
+   "n": 22,
+   "layer": "premium",
+   "prefix": "/api/studio/",
+   "host": "studio.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9420, "internal": 9421},
+    "test": {"http": 9427, "internal": 9428},
+    "przedsionek": {"http": 9425, "internal": 9426}
+   }
+  },
+  {
+   "id": "video",
+   "n": 23,
+   "layer": "premium",
+   "prefix": "/api/video/",
+   "host": "video.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9430, "internal": 9431},
+    "test": {"http": 9437, "internal": 9438},
+    "przedsionek": {"http": 9435, "internal": 9436}
+   }
+  },
+  {
+   "id": "audio",
+   "n": 24,
+   "layer": "premium",
+   "prefix": "/api/audio/",
+   "host": "audio.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9440, "internal": 9441},
+    "test": {"http": 9447, "internal": 9448},
+    "przedsionek": {"http": 9445, "internal": 9446}
+   }
+  },
+  {
+   "id": "agents",
+   "n": 25,
+   "layer": "premium",
+   "prefix": "/api/agents/",
+   "host": "agents.danaco-nexus.pl",
+   "environments": {
+    "produkcja": {"http": 9450, "internal": 9451},
+    "test": {"http": 9457, "internal": 9458},
+    "przedsionek": {"http": 9455, "internal": 9456}
+   }
+  }
+ ],
+ "reserved_blocks": [
+  {"id": "design", "n": 4, "range": "9240-9249"},
+  {"id": "website", "n": 5, "range": "9250-9259"},
+  {"id": "migracja", "n": 6, "range": "9260-9269"}
+ ]
+}
