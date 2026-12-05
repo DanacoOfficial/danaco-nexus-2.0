@@ -21,13 +21,11 @@ from .errors import ReleaseError
 from .manifest import SCHEMA_URL
 from .version import file_checksum
 
-#: Stała wymienia kontrole jakości, bez których wersja nie ma dowodu jakości (numery z.
-#: `gate/checks`)
+#: Stała wymienia kontrole jakości, bez których wersja nie ma dowodu jakości (numery z `gate/checks`).
 REQUIRED_CHECKS = {3: "sekrety", 5: "podatności", 16: "testy", 17: "liczba testów"}
 REQUIRED_PUSH_CHECKS = {25: "skan artefaktu", 26: "SBOM"}
 REGISTRY_FILES = ("app_manifest", "extension_points", "extensions")
-#: Aplikacje mają repozytoria wewnętrzne `<element>/kod` w projekcie danaco-nexus-2.0.
-#: (rozstrzygnięcie „Wydanie całej aplikacji”)
+#: Aplikacje mają repozytoria wewnętrzne `<element>/kod` w projekcie danaco-nexus-2.0 (rozstrzygnięcie „Wydanie całej aplikacji”).
 REPOSITORY_ROOT = "danaco-nexus-2.0"
 
 

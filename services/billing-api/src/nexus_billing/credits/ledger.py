@@ -80,9 +80,7 @@ class Posting:
     idempotency_key: uuid.UUID | None = None
     stripe_object_id: str | None = None
     details: dict[str, Any] = field(default_factory=dict)
-    #: Pole oznacza rozliczenie wywołania API już naliczonego przez Anthropic (reguła salda.
-    #: nieujemnego):
-    #: koszt ponad saldo księguje resztę salda zamiast odrzucenia
+    #: Pole oznacza rozliczenie wywołania API już naliczonego przez Anthropic: według reguły salda nieujemnego koszt ponad saldo księguje resztę salda zamiast odrzucenia.
     settlement: bool = False
 
 

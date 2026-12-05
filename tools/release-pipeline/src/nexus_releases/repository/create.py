@@ -83,8 +83,7 @@ def create_repository(
     added = written + _create_locks(directory, uses_python(entry))
     if added:
         _step(["git", "add", "--", *added], directory, "git add")
-        # Commit obejmuje tylko dopisane pliki: zmiany przygotowane wcześniej w indeksie zostają.
-        # poza commitem
+        # Commit obejmuje tylko dopisane pliki, a zmiany przygotowane wcześniej w indeksie zostają poza commitem.
         commit = ["git", "commit", "-q", "-m", COMMIT_MESSAGE, "--", *added]
         _step(commit, directory, "git commit")
     return added

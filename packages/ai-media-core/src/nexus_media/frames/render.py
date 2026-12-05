@@ -93,9 +93,9 @@ def _run_renderer(request: FrameRenderRequest, mode: str) -> dict[str, Any]:
     environment = {**os.environ, "NODE_PATH": find_playwright_modules(node)}
     try:
         with resources.as_file(script) as script_path:
-            # Reguła Django bierze parametr `request` za żądanie HTTP; tu to model zadania renderu,.
-            # program i argumenty są stałe, a konfiguracja idzie na stdin bez powłoki.
-            # nosemgrep: subprocess-injection
+            # Reguła Django bierze parametr `request` za żądanie HTTP; tu jest to model zadania renderu.
+            # Program i argumenty są stałe, a konfiguracja idzie na stdin bez powłoki.
+            # nosemgrep: subprocess-injection .
             completed = subprocess.run(
                 [node, str(script_path)],
                 input=json.dumps(_node_config(request, mode, chrome)),
