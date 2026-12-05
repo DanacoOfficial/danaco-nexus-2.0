@@ -18,4 +18,4 @@ Format według Keep a Changelog. Repozytorium ma własną numerację wydań; do 
 - Prywatne rejestry pakietów (indeks Pythona i rejestr npm) z plików konfiguracyjnych i blokad.
 
 ### Dodane
-- `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.editorconfig`, `.gitattributes`, `.env.example`, szablony zgłoszeń i pull requestów, `CODEOWNERS`, hooki `pre-commit` i `pre-push`, kontrola PR (`.github/workflows/`), `tools/run-tests.sh`.
+- `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.editorconfig`, `.gitattributes`, `.env.example`, szablony zgłoszeń i pull requestów, `CODEOWNERS`, hooki `pre-commit` i `pre-push`, `tools/run-tests.sh`.

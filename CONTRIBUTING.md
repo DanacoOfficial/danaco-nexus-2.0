@@ -43,7 +43,7 @@ Hak `pre-commit` sprawdza białe znaki, wykonuje analizę statyczną zmienionych
 zindeksowane zmiany programem gitleaks. Hak `pre-push` odrzuca push do `main` i nadpisanie historii oraz uruchamia
 gitleaks i testy szybkie.
 
-Kontrola pull requesta (`.github/workflows/`) powtarza te kontrole i buduje każdy składnik.
+Akcje GitHub są w tym repozytorium wyłączone: wszystkie kontrole wykonują lokalnie hooki `pre-commit` i `pre-push` (bez `--no-verify`) oraz `tools/run-tests.sh`.
 
 ## Zmiany kontraktów i migracji
 Zmiana w `contracts/` wymaga wygenerowania plików pochodnych (`tools/`) i zaktualizowania testów kontraktów.
