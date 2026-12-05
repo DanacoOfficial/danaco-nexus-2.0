@@ -61,7 +61,8 @@ class FakeReceipts:
 
 
 class AccountData:
-    """Dane konta składnika w bazie: tabela z wierszami konta i licznik wywołań usuwania."""
+    """Klasa przechowuje dane konta składnika w bazie: tabelę z wierszami konta i licznik wywołań
+    usuwania."""
 
     def __init__(self, sessions, fail: bool = False) -> None:
         self.sessions, self.calls, self.fail = sessions, 0, fail

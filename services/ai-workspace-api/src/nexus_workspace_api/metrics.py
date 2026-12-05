@@ -54,7 +54,8 @@ class Metrics:
         self.dependency_up.labels(dependency=name).set(1 if ok else 0)
 
     def asgi_app(self) -> FastAPI:
-        """Aplikacja serwowana na porcie wewnętrznym; wyłącznie `/metrics`."""
+        """Funkcja tworzy aplikację serwowaną na porcie wewnętrznym; udostępnia wyłącznie
+        `/metrics`."""
         app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
         @app.get("/metrics")

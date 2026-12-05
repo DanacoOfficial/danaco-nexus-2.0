@@ -25,7 +25,7 @@ export interface AccountMenuProps {
   onTheme: (theme: ThemePreference) => void;
 }
 
-/** Przycisk konta z awatarem lub inicjałami, znacznikiem „Bez połączenia” i menu. */
+/** Komponent renderuje przycisk konta z awatarem lub inicjałami, znacznikiem „Bez połączenia” i menu. */
 export function AccountMenu({ view, onAction, onTheme }: AccountMenuProps) {
   const name = view.user?.name ?? pl.shell.account;
   return (

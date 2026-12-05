@@ -19,7 +19,7 @@ import { formatModule, formatModuleDeclarations } from "./module.ts";
 import { loadTokenSet } from "./load.ts";
 import type { TokenSet } from "./types.ts";
 
-/** Ścieżki plików wynikowych względem katalogu `dist/` i ich treść. */
+/** Funkcja zwraca ścieżki plików wynikowych względem katalogu `dist/` i ich treść. */
 export function renderOutputs(
   set: TokenSet,
   compatLayers: readonly CompatLayer[],

@@ -32,7 +32,7 @@ from nexus_imaging.geometry import find_document_quad, warp_document
 
 @dataclass(frozen=True, slots=True)
 class ScanOptions:
-    """Ustawienia czyszczenia skanu dokumentu."""
+    """Klasa przechowuje ustawienia czyszczenia skanu dokumentu."""
 
     crop_document: bool = True
     deskew: bool = True

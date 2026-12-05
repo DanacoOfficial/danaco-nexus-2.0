@@ -8,10 +8,13 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Test sum kontrolnych migracji baz danych: treść zastosowanej migracji nie zmienia się (wykaz `databases/migration-checksums.tsv`).
+"""Test sum kontrolnych migracji baz danych: treść zastosowanej migracji nie zmienia się (wykaz
+`databases/migration-checksums.tsv`).
 
-Wykaz zawiera ścieżkę i sumę SHA-256 każdego pliku migracji (`versions/*.py`, migracje SQL i dziennik Drizzle). Zmiana treści migracji,
-która mogła zostać zastosowana w bazie, zmienia sumę i test zgłasza różnicę; nowa migracja wymaga dopisania wiersza do wykazu.
+Wykaz zawiera ścieżkę i sumę SHA-256 każdego pliku migracji (`versions/*.py`, migracje SQL i
+dziennik Drizzle). Zmiana treści migracji,
+która mogła zostać zastosowana w bazie, zmienia sumę i test zgłasza różnicę; nowa migracja wymaga
+dopisania wiersza do wykazu.
 Wykaz odtwarza polecenie `python3 tests/standard/test_migration_checksums.py --write`.
 """
 
@@ -27,7 +30,8 @@ MIGRATION_SUFFIXES = (".py", ".sql")
 
 
 def migration_files() -> list[Path]:
-    """Pliki migracji: rewizje Alembic (`versions/`), migracje SQL i dziennik z migawką Drizzle (`meta/`)."""
+    """Funkcja zwraca pliki migracji: rewizje Alembic (`versions/`), migracje SQL i dziennik z
+    migawką Drizzle (`meta/`)."""
     found = []
     for path in sorted(MIGRATIONS.rglob("*")):
         relative = path.relative_to(MIGRATIONS).as_posix()

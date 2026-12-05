@@ -214,10 +214,11 @@ def _agents(s: Session) -> int | None:
 
 
 def _usage(s: Session) -> int | None:
-    """Tura bez wyniku ze zużyciem w odpowiedziach modelu.
+    """Funkcja buduje turę bez wyniku ze zużyciem w odpowiedziach modelu.
 
     Ta sama odpowiedź przychodzi dwa razy (tak robi CLI), potem druga; razem 80 tysięcy żetonów
-    wejścia i 4 tysięcy wyjścia.
+    wejścia i 4 tysiące
+    wyjścia.
     """
     usage = {"input_tokens": 40_000, "output_tokens": 2_000, "cache_read_input_tokens": 0}
     for ident in ("msg_z1", "msg_z1", "msg_z2"):
@@ -240,7 +241,8 @@ def _usage(s: Session) -> int | None:
 
 
 def _background(s: Session) -> int | None:
-    """Wynik tury, a w tle zostaje zadanie (na przykład serwer podglądu); potem CLI już nic nie robi."""
+    """Wynik tury, a w tle zostaje zadanie (na przykład serwer podglądu); potem CLI już nic nie
+    robi."""
     out(
         {
             "type": "system",
@@ -309,7 +311,8 @@ def _guest_browser(s: Session) -> int | None:
 
 
 def _tool(s: Session) -> int | None:
-    """Rozumowanie, tekst i wywołanie narzędzia ``create_archive`` przez prawdziwy serwer MCP."""
+    """Scenariusz zawiera rozumowanie, tekst i wywołanie narzędzia ``create_archive`` przez
+    prawdziwy serwer MCP."""
     match = re.search(r"file_id: ([0-9a-f-]{36})", s.prompt)
     assert match, s.prompt
     session = s.id

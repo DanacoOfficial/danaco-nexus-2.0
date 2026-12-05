@@ -35,7 +35,7 @@ NAMESPACE = uuid.UUID("7d6a3f00-3c1d-4c6e-9e2a-5b0d8a1c4e21")
 
 @dataclass(slots=True)
 class TextChunk:
-    """Fragment tekstu dokumentu z numerem strony (jeśli znany)."""
+    """Klasa opisuje fragment tekstu dokumentu z numerem strony (jeśli znany)."""
 
     text: str
     page: int | None
@@ -66,14 +66,14 @@ def chunk_pages(pages: list[tuple[int | None, str]]) -> list[TextChunk]:
 
 
 class KnowledgeBase:
-    """Kolekcja Qdrant z fragmentami dokumentów."""
+    """Stała wskazuje kolekcję Qdrant z fragmentami dokumentów."""
 
     _model_lock = threading.Lock()
     _models: dict[str, Any] = {}
 
     def __init__(self, url: str, collection: str, model_name: str, cache_dir: Path) -> None:
         # Klucz API pochodzi z ustawień instalacji, więc miejsca tworzące bazę wiedzy go nie
-        # przekazują. Bez ustawienia połączenie idzie jak dotąd, bez klucza.
+        # przekazują. Bez ustawienia połączenie działa jak dotąd, bez klucza.
         key = get_settings().qdrant_api_key
         self._client = QdrantClient(
             url=url, timeout=60, check_compatibility=False, api_key=key or None
@@ -187,7 +187,7 @@ class KnowledgeBase:
         file_ids: list[str] | None = None,
         owner_id: uuid.UUID | None = None,
     ) -> list[dict[str, Any]]:
-        """Wyszukiwanie semantyczne w obrębie konta; opcjonalnie w wskazanych plikach.
+        """Funkcja wyszukuje semantycznie w obrębie konta; opcjonalnie w wskazanych plikach.
 
         Warunek na właściciela jest obowiązkowy w praktyce: kolekcja Qdranta jest jedna
         dla całej instalacji, więc bez niego zapytanie jednego konta trafia we fragmenty

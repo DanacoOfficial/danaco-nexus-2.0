@@ -20,7 +20,7 @@ export function readParams(): DemoParams {
   return { app: new URLSearchParams(location.search).get("app") ?? "mail" };
 }
 
-/** Deklaracje punktów galerii z `extensions/premium.json` galerii, w kształcie przyjmowanym przez slot. */
+/** Stała zawiera deklaracje punktów galerii z `extensions/premium.json` galerii, w kształcie przyjmowanym przez slot. */
 export const declarations: readonly ExtensionDeclaration[] = premium.extensions.map((entry) => ({
   id: entry.id,
   app: entry.app,

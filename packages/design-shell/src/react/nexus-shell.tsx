@@ -59,7 +59,7 @@ interface ClusterProps {
   account: ReturnType<typeof useAccountActions>;
 }
 
-/** Prawa strona paska: działania aplikacji, Agent, powiadomienia i konto. */
+/** Komponent renderuje prawą stronę paska: działania aplikacji, Agenta, powiadomienia i konto. */
 function BarCluster({ props, shell, actions, account }: ClusterProps) {
   const { view } = shell;
   const agent = (

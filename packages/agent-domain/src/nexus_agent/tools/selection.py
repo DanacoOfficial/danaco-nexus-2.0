@@ -109,7 +109,7 @@ def _sam3_command(name: str, video: bool, data: dict) -> str:
 
 
 def _image_size(file: Any, video: bool) -> tuple[int, int]:
-    """Wymiary obrazu albo pierwszej klatki filmu w pikselach."""
+    """Funkcja zwraca wymiary obrazu albo pierwszej klatki filmu w pikselach."""
     if video:
         return _video_dimensions(str(file.path))
     with Image.open(file.path) as image:
@@ -119,7 +119,7 @@ def _image_size(file: Any, video: bool) -> tuple[int, int]:
 def _selection_result(
     file: Any, width: int, height: int, video: bool, data: dict[str, Any]
 ) -> ToolResult:
-    """Współrzędne zaznaczenia i gotowe polecenie ``sam3`` dla ``run_program``."""
+    """Funkcja zwraca współrzędne zaznaczenia i gotowe polecenie ``sam3`` dla ``run_program``."""
     result = {
         "plik": file.name,
         "szerokosc": width,

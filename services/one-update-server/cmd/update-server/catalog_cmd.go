@@ -26,7 +26,7 @@ const catalogUsage = `update-server catalog publish  --catalog <plik> --app <app
 update-server catalog rollout  --catalog <plik> --app <appId> --channel <kanał> --version <wersja>
                                --platform <platforma> --arch <architektura> --rollout <0–100>`
 
-// catalogCommand obsługuje publikację wydań z potoku CI (runbook, sekcja „Wydania przeglądarki”): zmienia katalog
+// Funkcja catalogCommand obsługuje publikację wydań z potoku CI (runbook, sekcja „Wydania przeglądarki”): zmienia katalog
 // i zapisuje go atomowo. Zapisany plik trafia do ConfigMap `nexus-update-catalog`.
 func catalogCommand(args []string, out io.Writer) error {
 	if len(args) == 0 {

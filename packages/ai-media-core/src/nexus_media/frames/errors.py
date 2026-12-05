@@ -16,7 +16,8 @@ class FrameRenderError(Exception):
 
 
 class RenderEnvironmentError(FrameRenderError):
-    """Brak wymaganego programu (node, chrome, Playwright) albo zły katalog wyjściowy."""
+    """Wyjątek oznacza brak wymaganego programu (node, chrome, Playwright) albo zły katalog
+    wyjściowy."""
 
 
 class ChromeVersionMismatch(RenderEnvironmentError):

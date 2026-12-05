@@ -26,12 +26,13 @@ from nexus_agent.config import get_settings
 logger = logging.getLogger(__name__)
 
 
-#: Adres przekaźnika w piaskownicy — wartość zmiennych ``HTTP(S)_PROXY``.
+#: Stała zawiera adres przekaźnika w piaskownicy — wartość zmiennych ``HTTP(S)_PROXY``.
 PORT = 3128
 ADDRESS = f"http://127.0.0.1:{PORT}"
 
 
-#: Pliki jądra z adresami interfejsów hosta: IPv4 w drzewie tras, IPv6 w wykazie adresów.
+#: Stałe wskazują pliki jądra z adresami interfejsów hosta: IPv4 w drzewie tras, IPv6 w wykazie
+#: adresów.
 FIB_TRIE = Path("/proc/net/fib_trie")
 
 
@@ -51,7 +52,7 @@ def ports(text: str) -> frozenset[int]:
 
 
 def network(text: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
-    """Adresy i sieci z ustawienia (``"5.39.69.152, 2001:41d0:8:8798::/64"``)."""
+    """Funkcja zwraca adresy i sieci z ustawienia (``"192.0.2.10, 2001:db8::/64"``)."""
     result: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
     for entry in re.split(r"[\s,;]+", text.strip()):
         if not entry:
@@ -66,7 +67,8 @@ def network(text: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, .
 def interface_addresses(
     fib_trie: Path = FIB_TRIE, if_inet6: Path = IF_INET6
 ) -> set[ipaddress.IPv4Address | ipaddress.IPv6Address]:
-    """Publiczne adresy interfejsów hosta, odczytane z plików jądra (bez programu ``ip``).
+    """Funkcja zwraca publiczne adresy interfejsów hosta, odczytane z plików jądra (bez programu
+    ``ip``).
 
     IPv4: w drzewie tras każdy adres przypisany hostowi ma wpis ``/32 host LOCAL`` pod wierszem
     ``|-- adres``. IPv6: pierwsza kolumna wykazu to adres zapisany 32 cyframi szesnastkowymi.
@@ -111,7 +113,8 @@ def own_addresses() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]
 
 @functools.cache
 def allowed_ports() -> frozenset[int]:
-    """Porty z ustawienia ``DANACO_NEXUS_2_PROXY_PORTS`` — odczytane raz, przy starcie."""
+    """Funkcja zwraca porty z ustawienia ``DANACO_NEXUS_2_PROXY_PORTS`` — odczytane raz, przy
+    starcie."""
     return ports(get_settings().proxy_ports)
 
 
@@ -129,7 +132,7 @@ def allowed(address: str) -> bool:
 
 
 class Denial(Exception):
-    """Cel poza zasięgiem piaskownicy (port spoza listy, adres niepubliczny albo
+    """Wyjątek oznacza cel poza zasięgiem piaskownicy (port spoza listy, adres niepubliczny albo
     nierozwiązywalny)."""
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

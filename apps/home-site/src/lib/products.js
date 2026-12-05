@@ -40,7 +40,7 @@ export const entryPath = (entry) => {
 };
 export const appsInArea = (code) => freeApps.filter((entry) => entry.area === code);
 
-/** Identyfikator symbolu w sprite ikon: nazwa z treści albo jej zamiennik z icon-aliases.json. */
+/** Funkcja zwraca identyfikator symbolu w sprite ikon: nazwę z treści albo jej zamiennik z icon-aliases.json. */
 export const iconId = (name) => `nx-icon-${aliases[name] ?? name}`;
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

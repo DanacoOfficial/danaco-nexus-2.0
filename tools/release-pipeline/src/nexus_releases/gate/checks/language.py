@@ -51,7 +51,7 @@ class _TextExtractor(HTMLParser):
 
 
 def page_text(html: str) -> str:
-    """Widoczny tekst strony bez skryptów, stylów i bloków kodu."""
+    """Funkcja zwraca widoczny tekst strony bez skryptów, stylów i bloków kodu."""
     parser = _TextExtractor()
     parser.feed(html)
     return "\n".join(parser.fragments)

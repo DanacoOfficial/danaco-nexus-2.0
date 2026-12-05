@@ -29,7 +29,7 @@ import pytest
 
 @pytest.fixture
 def directory(tmp_path: Path) -> dict[str, str]:
-    """Rejestr z trzema programami (jeden bez pliku na dysku) i indeks skilli z
+    """Funkcja tworzy rejestr z trzema programami (jeden bez pliku na dysku) i indeks skilli z
     instrukcją jednego."""
     bin_ = tmp_path / "bin"
     bin_.mkdir()

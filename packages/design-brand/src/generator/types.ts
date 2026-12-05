@@ -11,7 +11,7 @@
 export type Distribution = "npm" | "release";
 
 export interface Asset {
-  /** Ścieżka względem katalogu wyjściowego, z ukośnikami. */
+  /** Pole zawiera ścieżkę względem katalogu wyjściowego, z ukośnikami. */
   readonly path: string;
   readonly content: Buffer | string;
   /** `npm` — wchodzi do paczki; `release` — tylko do katalogu wersji rejestru (rastry). */

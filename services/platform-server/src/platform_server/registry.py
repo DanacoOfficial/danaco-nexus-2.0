@@ -45,7 +45,7 @@ def wczytaj_rejestr(sciezka: Path = PLIK_REJESTRU) -> list[dict[str, Any]]:
 
 
 def nazwa_jednostki(jednostka: dict[str, Any], srodowisko: str) -> str:
-    """Nazwa jednostki w środowisku według konwencji z platform.md 5.1.1."""
+    """Funkcja zwraca nazwę jednostki w środowisku według konwencji z platform.md 5.1.1."""
     if jednostka.get("nazwa_niestandardowa"):
         return str(jednostka["nazwa"])
     return str(jednostka["nazwa"]) + PRZYROSTEK_SRODOWISKA[srodowisko]
@@ -56,7 +56,8 @@ def jednostki_srodowiska(skladnik: dict[str, Any], srodowisko: str) -> list[dict
 
 
 def nazwy_wszystkich_jednostek(rejestr: list[dict[str, Any]]) -> Iterator[tuple[str, str]]:
-    """Pary (składnik, nazwa jednostki) dla wszystkich środowisk, z `target` i `.timer`."""
+    """Funkcja zwraca pary (składnik, nazwa jednostki) dla wszystkich środowisk, z `target` i
+    `.timer`."""
     for skladnik in rejestr:
         for jednostka in skladnik["jednostki"]:
             for srodowisko in jednostka["srodowiska"]:
@@ -64,7 +65,7 @@ def nazwy_wszystkich_jednostek(rejestr: list[dict[str, Any]]) -> Iterator[tuple[
 
 
 def bajty(wartosc: str, pamiec_calkowita: int) -> int:
-    """Wartość `MemoryHigh`/`MemoryMax` (`512M`, `2G`, `40%`) w bajtach."""
+    """Funkcja zwraca wartość `MemoryHigh`/`MemoryMax` (`512M`, `2G`, `40%`) w bajtach."""
     procent = _PROCENT.fullmatch(wartosc)
     if procent:
         return pamiec_calkowita * int(procent.group(1)) // 100
@@ -75,7 +76,7 @@ def bajty(wartosc: str, pamiec_calkowita: int) -> int:
 
 
 def limity_przedsionkow(limity: dict[str, Any]) -> dict[str, Any]:
-    """Limity przedsionka: połowa wartości produkcji (platform.md 5.4)."""
+    """Funkcja zwraca limity przedsionka: połowę wartości produkcji (platform.md 5.4)."""
     wynik = dict(limity)
     for klucz in KLUCZE_PAMIECI:
         wartosc = limity[klucz]
@@ -94,7 +95,7 @@ def porty_produkcji(skladnik: dict[str, Any]) -> dict[str, int]:
 
 
 def wszystkie_porty(skladnik: dict[str, Any]) -> Iterator[int]:
-    """Każdy numer portu składnika: środowiska i porty lokalne."""
+    """Funkcja zwraca każdy numer portu składnika: środowiska i porty lokalne."""
     for porty in skladnik["porty"].values():
         if isinstance(porty, dict):
             yield from porty.values()

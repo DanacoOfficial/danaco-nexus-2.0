@@ -35,7 +35,7 @@ NOISE_SIGMA_THRESHOLD = 4.0
 
 
 class OrientationDetector(Protocol):
-    """Wykrywanie orientacji strony (0, 90, 180, 270 stopni)."""
+    """Funkcja wykrywa orientację strony (0, 90, 180, 270 stopni)."""
 
     def detect_rotation(self, image: np.ndarray, dpi: int) -> int:
         """Zwraca kąt obrotu zgodnie z ruchem wskazówek zegara prostujący stronę."""
@@ -44,7 +44,7 @@ class OrientationDetector(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class PreparedImage:
-    """Obraz gotowy do OCR wraz z danymi do odwzorowania współrzędnych.
+    """Klasa przechowuje obraz gotowy do OCR wraz z danymi do odwzorowania współrzędnych.
 
     ``to_upright`` to macierz 3x3 przekształcająca piksele obrazu OCR
     na piksele strony wyprostowanej (po obrocie o ``rotation``).
@@ -188,7 +188,7 @@ def normalize_background(gray: np.ndarray) -> np.ndarray:
 
 
 def adaptive_threshold(gray: np.ndarray, dpi: int) -> np.ndarray:
-    """Progowanie adaptacyjne z oknem dopasowanym do rozdzielczości."""
+    """Funkcja stosuje progowanie adaptacyjne z oknem dopasowanym do rozdzielczości."""
     block = max(15, int(dpi / 10)) | 1
     return cv2.adaptiveThreshold(
         gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, block, 12

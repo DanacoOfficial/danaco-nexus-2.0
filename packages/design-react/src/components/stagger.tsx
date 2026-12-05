@@ -25,7 +25,8 @@ export interface StaggerProps extends BaseProps {
   children: ReactNode;
 }
 
-/** Opóźnienie wejścia elementu o danym numerze: najwyżej `MAX_STAGGER_STEPS` kroków `--nx-stagger-step`. */
+/** Funkcja zwraca opóźnienie wejścia elementu o danym numerze: najwyżej `MAX_STAGGER_STEPS` kroków
+/** `--nx-stagger-step`. */
 export function staggerDelay(index: number): CSSProperties {
   const step = Math.min(index, MAX_STAGGER_STEPS);
   return {

@@ -40,14 +40,14 @@ def _json(path: Path) -> dict[str, Any]:
 
 
 def _directories(path: Path) -> list[Path]:
-    """Podkatalogi bez ukrytych i pomocniczych (``_tools``)."""
+    """Funkcja zwraca podkatalogi bez ukrytych i pomocniczych (``_tools``)."""
     if not path.is_dir():
         return []
     return [p for p in sorted(path.iterdir()) if p.is_dir() and not p.name.startswith((".", "_"))]
 
 
 def _count(value: int) -> str:
-    """Liczba z odstępem tysięcy, jak w polskim tekście (412 503)."""
+    """Funkcja zwraca liczbę z odstępem tysięcy, jak w polskim tekście (412 503)."""
     return f"{value:,}".replace(",", " ")
 
 

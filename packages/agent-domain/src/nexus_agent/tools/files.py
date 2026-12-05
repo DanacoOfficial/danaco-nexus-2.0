@@ -253,7 +253,8 @@ def view_pages(ctx: ToolContext, args: ViewInput) -> ToolResult:
 
 
 def _tika_text(ctx: ToolContext, file: FileRef) -> str:
-    """Tekst dokumentu przez Apache Tika: serwer (``tika_url``) albo tika-app w trybie wsadowym."""
+    """Funkcja zwraca tekst dokumentu przez Apache Tika: serwer (``tika_url``) albo tika-app w
+    trybie wsadowym."""
     settings = ctx.settings
     if not settings.tika_url:
         if not settings.tika_app_jar.is_file():

@@ -50,7 +50,8 @@ def user_with_scope(scope: str = CLIENT_SCOPE) -> Callable[[UserClaims], tokens.
 
 
 def service_caller(*allowed_clients: str) -> Callable[[UserClaims], tokens.TokenClaims]:
-    """Token usługi z zakresem wewnętrznym i klientem z listy `x-nexus-clients` trasy."""
+    """Funkcja wymaga tokenu usługi z zakresem wewnętrznym i klientem z listy `x-nexus-clients`
+    trasy."""
 
     def dependency(claims: UserClaims) -> tokens.TokenClaims:
         tokens.require_scope(claims, INTERNAL_SCOPE)

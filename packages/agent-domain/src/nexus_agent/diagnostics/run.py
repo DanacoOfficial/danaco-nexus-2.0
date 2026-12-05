@@ -30,7 +30,7 @@ ONLINE = "online"
 
 @dataclass(frozen=True, slots=True)
 class Probe:
-    """Kontrola do wykonania: funkcja ``(settings)``, rodzaj i miejsce na liście."""
+    """Klasa opisuje kontrolę do wykonania: funkcję ``(settings)``, rodzaj i miejsce na liście."""
 
     function: Callable[[Settings], Any]
     kind: str

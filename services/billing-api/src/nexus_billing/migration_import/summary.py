@@ -64,7 +64,8 @@ _COUNTS = {
 
 
 def history_digest(rows: list[tuple[str, int]]) -> str:
-    """Skrót sha256 wierszy `<source_id>:<delta>\\n` posortowanych po `source_id` jako tekście."""
+    """Funkcja zwraca skrót sha256 wierszy `<source_id>:<delta>\\n` posortowanych po `source_id`
+    jako tekście."""
     payload = "".join(f"{source_id}:{delta}\n" for source_id, delta in sorted(rows))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 

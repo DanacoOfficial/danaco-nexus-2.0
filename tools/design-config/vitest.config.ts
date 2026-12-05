@@ -11,7 +11,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-/** Ścieżka bezwzględna względem korzenia repozytorium (dwa poziomy nad tym plikiem). */
+/** Stała zawiera ścieżkę bezwzględną względem korzenia repozytorium (dwa poziomy nad tym plikiem). */
 const source = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
 export default defineConfig({

@@ -54,12 +54,12 @@ from nexus_agent.research.scholar_models import (
 )
 from nexus_agent.research.web_safety import USER_AGENT
 
-# --- Zapytania ------------------------------------------------------------------------------
+# Sekcja obejmuje Zapytania.
 
 
 @dataclass(slots=True)
 class Query:
-    """Parametry wyszukiwania prac."""
+    """Klasa przechowuje parametry wyszukiwania prac."""
 
     text: str
     year_from: int | None = None
@@ -71,7 +71,7 @@ class Query:
 
     @property
     def s2_field(self) -> str:
-        """Dziedzina w nazewnictwie Semantic Scholar (pusta, gdy nieznana)."""
+        """Funkcja zwraca dziedzinę w nazewnictwie Semantic Scholar (pustą, gdy nieznana)."""
         name = self.field.strip().lower()
         if not name:
             return ""
@@ -112,7 +112,7 @@ def _get(
 
 
 def search_openalex(client: httpx.Client, query: Query) -> list[Paper]:
-    """Wyszukiwanie w OpenAlex."""
+    """Funkcja wyszukuje w OpenAlex."""
     filters = []
     if query.year_from:
         filters.append(f"from_publication_date:{query.year_from}-01-01")
@@ -171,7 +171,7 @@ def _arxiv_text(client: httpx.Client, params: dict[str, Any]) -> str:
 
 
 def search_semantic_scholar(client: httpx.Client, query: Query) -> list[Paper]:
-    """Wyszukiwanie w Semantic Scholar (bez klucza – wspólny limit zapytań)."""
+    """Funkcja wyszukuje w Semantic Scholar (bez klucza obowiązuje wspólny limit zapytań)."""
     params: dict[str, Any] = {"query": query.text, "limit": query.limit, "fields": S2_FIELDS}
     if _year_range(query):
         params["year"] = _year_range(query)
@@ -199,7 +199,8 @@ def arxiv_query(query: Query) -> str:
 
 
 def search_arxiv(client: httpx.Client, query: Query) -> list[Paper]:
-    """Wyszukiwanie w arXiv (preprinty: fizyka, matematyka, informatyka, biologia ilościowa…)."""
+    """Funkcja wyszukuje w arXiv (preprinty: fizyka, matematyka, informatyka, biologia
+    ilościowa…)."""
     params = {
         "search_query": arxiv_query(query),
         "start": 0,
@@ -282,7 +283,7 @@ def merge_papers(groups: dict[str, list[Paper]]) -> list[Paper]:
 
 
 def scholar_client(timeout: float = 25) -> httpx.Client:
-    """Klient HTTP dla baz prac naukowych."""
+    """Klasa jest klientem HTTP dla baz prac naukowych."""
     return httpx.Client(
         timeout=httpx.Timeout(timeout, connect=10),
         headers={

@@ -16,7 +16,7 @@ from typing import Protocol
 
 
 class VoiceUnavailable(RuntimeError):
-    """Brak modelu rozpoznawania lub syntezy mowy."""
+    """Wyjątek oznacza brak modelu rozpoznawania lub syntezy mowy."""
 
 
 @dataclass(frozen=True, slots=True)

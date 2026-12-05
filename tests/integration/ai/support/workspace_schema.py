@@ -54,7 +54,8 @@ def empty_database(cluster: Cluster, name: str) -> Cluster:
 
 
 def as_migrator(cluster: Cluster) -> Cluster:
-    """Adresy połączenia do tej samej bazy w roli migratora (właściciela schematu)."""
+    """Funkcja zwraca adresy połączenia do tej samej bazy w roli migratora (właściciela
+    schematu)."""
     return Cluster(
         conninfo=cluster.conninfo.replace("user=builder", f"user={MIGRATOR}"),
         url=cluster.url.replace("builder@", f"{MIGRATOR}@", 1),

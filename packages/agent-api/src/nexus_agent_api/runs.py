@@ -106,7 +106,8 @@ async def run_events(
     last_event_id: str | None = Header(None),
     owner: uuid.UUID = Depends(current_owner),
 ) -> StreamingResponse:
-    """Strumień zdarzeń zadania; wznowienie od ``Last-Event-ID`` lub parametru ``after``."""
+    """Funkcja zwraca strumień zdarzeń zadania; wznawia go od ``Last-Event-ID`` lub parametru
+    ``after``."""
     await _run(request, run_id, owner)
     database: Database = request.app.state.database
     bus: EventBus = request.app.state.events

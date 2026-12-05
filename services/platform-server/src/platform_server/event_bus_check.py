@@ -55,7 +55,7 @@ EXPECTED_SETTINGS = {
     "maxmemory-policy": "noeviction",
     "port": "0",
 }
-# Środowisko wywołania doctora — instancja szyny i klucz środowiska rejestru.
+# Słownik mapuje środowisko wywołania doctora na instancję szyny i klucz środowiska rejestru.
 ENVIRONMENTS = {
     "production": ("production", "produkcja"),
     "test": ("staging", "test"),
@@ -173,7 +173,8 @@ def check_event_bus(
     socket: str | None = None,
     environment: str | None = None,
 ) -> list[str]:
-    """Wszystkie problemy kontroli; z ``socket`` także prawa gniazda, ustawienia i uprawnienia."""
+    """Funkcja zwraca wszystkie problemy kontroli; z ``socket`` także prawa gniazda, ustawienia i
+    uprawnienia."""
     components = wczytaj_rejestr()
     event_registry = load_event_registry()
     problems = check_file(

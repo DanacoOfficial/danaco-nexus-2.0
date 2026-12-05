@@ -52,7 +52,7 @@ def _downscale(image: np.ndarray, side: int = ANALYSIS_SIDE) -> np.ndarray:
 
 
 def analyze_image(image: np.ndarray) -> dict[str, Any]:
-    """Metryki jakości obrazu przydatne do doboru korekt.
+    """Funkcja zwraca metryki jakości obrazu przydatne do doboru korekt.
 
     Zwraca między innymi jasność, kontrast, przepalenia i niedoświetlenia, ostrość
     (wariancja Laplasjanu), poziom szumu, zafarb kolorystyczny (Lab)
@@ -88,7 +88,7 @@ def analyze_image(image: np.ndarray) -> dict[str, Any]:
 
 
 def _assessment(metrics: dict[str, Any]) -> list[str]:
-    """Słowne wnioski z metryk (pomocnicze dla modelu)."""
+    """Funkcja zwraca słowne wnioski z metryk (pomocnicze dla modelu)."""
     notes = []
     if metrics["brightness_median"] < 85:
         notes.append("obraz niedoświetlony")
@@ -120,7 +120,7 @@ def white_balance(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
 
 
 def auto_levels(image: np.ndarray, clip_percent: float = 0.5) -> np.ndarray:
-    """Rozciągnięcie zakresu jasności z odcięciem skrajnych percentyli."""
+    """Funkcja rozciąga zakres jasności z odcięciem skrajnych percentyli."""
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
     luminance = lab[:, :, 0].astype(np.float32)
     low, high = np.percentile(luminance, (clip_percent, 100 - clip_percent))
@@ -131,7 +131,7 @@ def auto_levels(image: np.ndarray, clip_percent: float = 0.5) -> np.ndarray:
 
 
 def adjust_exposure(image: np.ndarray, stops: float) -> np.ndarray:
-    """Zmiana ekspozycji o ``stops`` EV krzywą gamma chroniącą światła."""
+    """Funkcja zmienia ekspozycję o ``stops`` EV krzywą gamma chroniącą światła."""
     if abs(stops) < 1e-3:
         return image
     gamma = 2.0 ** (-stops * 0.6)
@@ -140,7 +140,7 @@ def adjust_exposure(image: np.ndarray, stops: float) -> np.ndarray:
 
 
 def auto_exposure(image: np.ndarray, target_median: float = 118.0) -> np.ndarray:
-    """Automatyczna korekta ekspozycji do docelowej mediany jasności."""
+    """Funkcja koryguje ekspozycję automatycznie do docelowej mediany jasności."""
     gray = cv2.cvtColor(_downscale(image), cv2.COLOR_BGR2GRAY)
     median = max(float(np.median(gray)), 1.0)
     gamma = math.log(target_median / 255.0) / math.log(median / 255.0) if 0 < median < 255 else 1.0
@@ -161,7 +161,7 @@ def shadows_highlights(image: np.ndarray, shadows: float, highlights: float) -> 
 
 
 def local_contrast(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
-    """Kontrast lokalny (CLAHE na kanale jasności)."""
+    """Funkcja zwiększa kontrast lokalny metodą CLAHE na kanale jasności."""
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
     clahe = cv2.createCLAHE(clipLimit=1.0 + 1.5 * strength, tileGridSize=(8, 8))
     enhanced = clahe.apply(lab[:, :, 0])
@@ -172,7 +172,7 @@ def local_contrast(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
 
 
 def adjust_saturation(image: np.ndarray, factor: float) -> np.ndarray:
-    """Nasycenie z ochroną kolorów już nasyconych (vibrance)."""
+    """Funkcja zmienia nasycenie i chroni kolory już nasycone (vibrance)."""
     if abs(factor - 1.0) < 1e-3:
         return image
     hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV).astype(np.float32)
@@ -183,7 +183,7 @@ def adjust_saturation(image: np.ndarray, factor: float) -> np.ndarray:
 
 
 def sharpen(image: np.ndarray, amount: float = 0.8, radius: float = 1.2) -> np.ndarray:
-    """Maska wyostrzająca na kanale jasności (bez przebarwień)."""
+    """Funkcja wyostrza obraz maską wyostrzającą na kanale jasności (bez przebarwień)."""
     if amount <= 0:
         return image
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
@@ -194,7 +194,7 @@ def sharpen(image: np.ndarray, amount: float = 0.8, radius: float = 1.2) -> np.n
 
 
 def denoise(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
-    """Odszumianie nielokalnymi średnimi, siła dopasowana do zmierzonego szumu."""
+    """Funkcja odszumia nielokalnymi średnimi, a siłę dopasowuje do zmierzonego szumu."""
     gray = cv2.cvtColor(_downscale(image, 1024), cv2.COLOR_BGR2GRAY)
     sigma = max(estimate_noise_sigma(gray), 2.0)
     h = float(np.clip(sigma * 0.9 * strength, 2, 15))
@@ -202,7 +202,7 @@ def denoise(image: np.ndarray, strength: float = 1.0) -> np.ndarray:
 
 
 def _vertical_tilts(small: np.ndarray) -> list[tuple[float, float, float]]:
-    """Odcinki Hougha bliskie pionowi: (kąt, położenie poziome 0–1, długość)."""
+    """Funkcja zwraca odcinki Hougha bliskie pionowi: (kąt, położenie poziome 0–1, długość)."""
     gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
     edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 50, 150)
     min_length = small.shape[0] // 8
@@ -224,7 +224,7 @@ def _vertical_tilts(small: np.ndarray) -> list[tuple[float, float, float]]:
 
 
 def _keystone_correction(image: np.ndarray, keystone_degrees: float) -> np.ndarray:
-    """Korekta zbieżności pionów: rzut perspektywiczny o zadany kąt."""
+    """Funkcja koryguje zbieżność pionów: rzut perspektywiczny o zadany kąt."""
     height, width = image.shape[:2]
     offset = min(math.tan(math.radians(abs(keystone_degrees))) * height, width * 0.12)
     if keystone_degrees > 0:
@@ -273,7 +273,7 @@ def straighten_verticals(
 
 
 def find_document_quad(image: np.ndarray) -> np.ndarray | None:
-    """Czworokąt dokumentu sfotografowanego na tle (lub ``None``)."""
+    """Funkcja zwraca czworokąt dokumentu sfotografowanego na tle (lub ``None``)."""
     small = _downscale(image, 1000)
     scale = image.shape[1] / small.shape[1]
     gray = cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (5, 5), 0)
@@ -314,7 +314,7 @@ def warp_document(image: np.ndarray, quad: np.ndarray) -> np.ndarray:
 
 
 def skin_mask(image: np.ndarray) -> np.ndarray:
-    """Miękka maska odcieni skóry (YCrCb), wartości 0–1."""
+    """Funkcja zwraca miękką maskę odcieni skóry (YCrCb), o wartościach 0–1."""
     ycrcb = cv2.cvtColor(image, cv2.COLOR_BGR2YCrCb)
     mask = cv2.inRange(ycrcb, (0, 135, 85), (255, 180, 135)).astype(np.float32) / 255.0
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
@@ -322,7 +322,7 @@ def skin_mask(image: np.ndarray) -> np.ndarray:
 
 
 def smooth_skin(image: np.ndarray, strength: float = 0.5) -> np.ndarray:
-    """Naturalne wygładzenie skóry z zachowaniem krawędzi i tekstury."""
+    """Funkcja wygładza skórę naturalnie, z zachowaniem krawędzi i tekstury."""
     strength = float(np.clip(strength, 0.0, 1.0))
     if strength == 0:
         return image
@@ -336,7 +336,7 @@ def smooth_skin(image: np.ndarray, strength: float = 0.5) -> np.ndarray:
 
 
 def warm_tone(image: np.ndarray, amount: float) -> np.ndarray:
-    """Delikatne ocieplenie (dodatnie) lub ochłodzenie (ujemne) tonacji."""
+    """Funkcja delikatnie ociepla (wartość dodatnia) lub ochładza (wartość ujemna) tonację."""
     if abs(amount) < 1e-3:
         return image
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB).astype(np.float32)

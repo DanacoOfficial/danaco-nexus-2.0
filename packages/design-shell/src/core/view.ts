@@ -226,7 +226,7 @@ function homeApp(url: string): ShellApp {
   };
 }
 
-/** Ikona aplikacji z `@nexus/design-brand` serwowana z pochodzenia aplikacji gospodarza. */
+/** Funkcja zwraca adres ikony aplikacji z `@nexus/design-brand`, serwowanej z pochodzenia aplikacji gospodarza. */
 export function defaultAppIconUrl(icon: string): string {
   return `/brand/icons/app/${icon.replace(/^app-/u, "")}.svg`;
 }

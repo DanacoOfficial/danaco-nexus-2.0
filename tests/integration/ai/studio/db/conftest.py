@@ -68,7 +68,7 @@ def cluster_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
 
 @pytest.fixture
 def database_url(cluster_url: str) -> Iterator[str]:
-    """Czysta baza na jeden test."""
+    """Fixture zwraca czystą bazę na jeden test."""
     name = f"studio_{uuid.uuid4().hex}"
     admin = create_engine(cluster_url, isolation_level="AUTOCOMMIT")
     with admin.connect() as connection:

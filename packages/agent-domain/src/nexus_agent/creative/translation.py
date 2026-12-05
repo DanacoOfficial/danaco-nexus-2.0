@@ -44,7 +44,7 @@ DOCUMENT_SUFFIXES = frozenset({".docx", ".pptx", ".pdf", ".txt", ".md"})
 
 
 class _Paragraph:
-    """Akapit dokumentu: grupy przebiegów o jednakowym formatowaniu i ich teksty."""
+    """Klasa opisuje akapit dokumentu: grupy przebiegów o jednakowym formatowaniu i ich teksty."""
 
     def __init__(
         self,
@@ -92,7 +92,7 @@ def _translate_paragraphs(paragraphs: list[_Paragraph], translate: Translate) ->
     return len(paragraphs)
 
 
-# --- DOCX -----------------------------------------------------------------------------------------
+# Sekcja obejmuje DOCX.
 
 
 def _docx_paragraphs(document: Any) -> list[_Paragraph]:
@@ -153,7 +153,7 @@ def translate_docx(source: Path, target: Path, translate: Translate) -> int:
     return count
 
 
-# --- PPTX -----------------------------------------------------------------------------------------
+# Sekcja obejmuje PPTX.
 
 
 def _pptx_text_frames(presentation: Any) -> Iterable[Any]:
@@ -161,7 +161,7 @@ def _pptx_text_frames(presentation: Any) -> Iterable[Any]:
         for shape in shapes:
             if getattr(shape, "shape_type", None) == 6 or hasattr(
                 shape, "shapes"
-            ):  # grupa kształtów
+            ):  # Ten fragment obsługuje grupę kształtów.
                 yield from from_shapes(shape.shapes)
                 continue
             if getattr(shape, "has_text_frame", False) and shape.has_text_frame:
@@ -202,7 +202,7 @@ def translate_pptx(source: Path, target: Path, translate: Translate) -> int:
     return count
 
 
-# --- PDF ------------------------------------------------------------------------------------------
+# Sekcja obejmuje PDF.
 
 
 def _join_lines(lines: list[str]) -> str:
@@ -219,7 +219,8 @@ def _join_lines(lines: list[str]) -> str:
 
 
 def pdf_blocks(page: Any) -> list[dict[str, Any]]:
-    """Bloki tekstu strony PDF z położeniem, wielkością, kolorem i grubością czcionki."""
+    """Funkcja zwraca bloki tekstu strony PDF z położeniem, wielkością, kolorem i grubością
+    czcionki."""
     blocks = []
     for block in page.get_text("dict")["blocks"]:
         if block.get("type") != 0:
@@ -265,7 +266,8 @@ def _css(block: dict[str, Any]) -> str:
 
 
 def available_rect(index: int, blocks: list[dict[str, Any]], page_rect: Any) -> Any:
-    """Prostokąt na tłumaczenie: blok poszerzony w prawo i w dół do sąsiednich bloków lub marginesu.
+    """Funkcja zwraca prostokąt na tłumaczenie: blok poszerzony w prawo i w dół do sąsiednich bloków
+    lub marginesu.
 
     Tłumaczenie bywa dłuższe od oryginału – wolne miejsce obok bloku pozwala zachować wielkość
     czcionki zamiast ją zmniejszać.
@@ -320,7 +322,7 @@ def translate_pdf(source: Path, target: Path, translate: Translate) -> int:
     return len(segments)
 
 
-# --- tekst ----------------------------------------------------------------------------------------
+# Sekcja obejmuje tekst.
 
 
 def translate_plain(source: Path, target: Path, translate: Translate) -> int:

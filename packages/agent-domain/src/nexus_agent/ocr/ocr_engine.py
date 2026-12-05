@@ -44,11 +44,11 @@ OSD_MIN_CONFIDENCE = 2.0
 
 
 class OcrEngineError(Exception):
-    """Błąd silnika OCR z komunikatem dla użytkownika."""
+    """Wyjątek oznacza błąd silnika OCR z komunikatem dla użytkownika."""
 
 
 class OcrEngine(ABC):
-    """Wspólny interfejs silników OCR."""
+    """Klasa jest wspólnym interfejsem silników OCR."""
 
     #: Czy silnik uzyskuje lepsze wyniki na obrazie po progowaniu.
     prefers_binary_input: bool = False
@@ -109,7 +109,7 @@ def find_tesseract(configured: str = "") -> Path:
 
 
 class TesseractOcrEngine(OcrEngine):
-    """Silnik Tesseract (LSTM) z wykrywaniem orientacji modułem OSD."""
+    """Klasa jest silnikiem Tesseract (LSTM) z wykrywaniem orientacji modułem OSD."""
 
     prefers_binary_input = True
 

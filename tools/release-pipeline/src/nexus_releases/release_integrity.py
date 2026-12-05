@@ -112,7 +112,7 @@ def _component_identifiers(registry: Path) -> list[str]:
 
 
 def check_registry(registry: Path, locks: Path) -> list[VersionCheck]:
-    """Kontrola wszystkich składników i ekosystemu: każda wersja wskazana kanałem."""
+    """Funkcja kontroluje wszystkie składniki i ekosystem: każdą wersję wskazaną kanałem."""
     results: list[VersionCheck] = []
     for identifier in _component_identifiers(registry):
         store = component_store(registry, identifier, locks)

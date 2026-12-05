@@ -48,28 +48,29 @@ POLL_SECONDS = 1.0
 
 
 class PcError(Exception):
-    """Błąd przekaźnika opisany dla modelu."""
+    """Wyjątek oznacza błąd przekaźnika opisany dla modelu."""
 
 
 class PcCancelled(Exception):
-    """Zadanie anulowane w trakcie oczekiwania na komputer."""
+    """Wyjątek oznacza zadanie anulowane w trakcie oczekiwania na komputer."""
 
 
 def request_channel(device_id: str) -> str:
-    """Kanał żądań dla komputera."""
+    """Funkcja zwraca kanał żądań dla komputera."""
     return f"nexus:pc:{device_id}:req"
 
 
 def response_channel(request_id: str) -> str:
-    """Kanał odpowiedzi na jedno żądanie."""
+    """Funkcja zwraca kanał odpowiedzi na jedno żądanie."""
     return f"nexus:pc:resp:{request_id}"
 
 
-# --- pośrednik w pamięci (testy, tryb bez Redisa) ---
+# Sekcja obejmuje pośrednik w pamięci (testy, tryb bez Redisa).
 
 
 class MemoryBroker:
-    """Publikacja/subskrypcja i rejestr komputerów w pamięci procesu (bezpieczne wątkowo)."""
+    """Klasa realizuje publikację/subskrypcję i rejestr komputerów w pamięci procesu (bezpiecznie
+    wątkowo)."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -155,11 +156,12 @@ class MemoryBroker:
 MEMORY_BROKER = MemoryBroker()
 
 
-# --- Redis (Valkey) ---
+# Sekcja obejmuje Redis (Valkey).
 
 
 class RedisAsyncBroker:
-    """Strona API: publikacja odpowiedzi, subskrypcja żądań, rejestr komputerów."""
+    """Klasa jest stroną API: publikuje odpowiedzi, subskrybuje żądania i prowadzi rejestr
+    komputerów."""
 
     def __init__(self, url: str) -> None:
         import redis.asyncio as redis
@@ -204,7 +206,7 @@ class RedisAsyncBroker:
 
 
 class RedisSyncBroker:
-    """Strona narzędzi (wątek puli serwera MCP): żądanie i oczekiwanie na odpowiedź."""
+    """Klasa jest stroną narzędzi (wątek puli serwera MCP): wysyła żądanie i czeka na odpowiedź."""
 
     def __init__(self, url: str) -> None:
         import redis
@@ -249,22 +251,23 @@ class RedisSyncBroker:
 
 
 def async_broker(settings: Settings) -> MemoryBroker | RedisAsyncBroker:
-    """Pośrednik dla API (Redis albo pamięć procesu)."""
+    """Funkcja zwraca pośrednika dla API (Redis albo pamięć procesu)."""
     return RedisAsyncBroker(settings.redis_url) if settings.redis_url else MEMORY_BROKER
 
 
 def sync_broker(settings: Settings) -> MemoryBroker | RedisSyncBroker:
-    """Pośrednik dla narzędzi (Redis albo pamięć procesu)."""
+    """Funkcja zwraca pośrednika dla narzędzi (Redis albo pamięć procesu)."""
     return RedisSyncBroker(settings.redis_url) if settings.redis_url else MEMORY_BROKER
 
 
-# --- wybór komputera i wywołanie narzędzia ---
+# Sekcja obejmuje wybór komputera i wywołanie narzędzia.
 
 
 def online_computers(
     broker: MemoryBroker | RedisSyncBroker, now: float | None = None, *, owner: str
 ) -> list[dict[str, Any]]:
-    """Podłączone komputery konta ``owner`` (najpierw najświeższe), bez nieaktualnych wpisów.
+    """Metoda zwraca podłączone komputery konta ``owner`` (najpierw najświeższe), bez nieaktualnych
+    wpisów.
 
     Konto podaje się zawsze: rejestr jest wspólny dla całej instalacji, a komputer należy
     do konta, które wydało klucz urządzenia. Bez zawężenia konto próbne sięgało narzędziami
@@ -307,7 +310,7 @@ uruchomienie "
 
 
 def decode_images(raw: Any) -> list[bytes]:
-    """Obrazy z odpowiedzi komputera (base64 JPEG/PNG) z kontrolą rozmiaru."""
+    """Funkcja zwraca obrazy z odpowiedzi komputera (base64 JPEG/PNG) z kontrolą rozmiaru."""
     images: list[bytes] = []
     for item in raw or []:
         if not isinstance(item, str):

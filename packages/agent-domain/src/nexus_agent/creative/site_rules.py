@@ -99,7 +99,7 @@ background:#f4f4f5;color:#52525b}}</style></head>
 
 
 class SiteError(ValueError):
-    """Nieprawidłowa operacja na stronie (komunikat dla użytkownika lub modelu)."""
+    """Wyjątek oznacza nieprawidłową operację na stronie (komunikat dla użytkownika lub modelu)."""
 
 
 def site_owner(meta: dict[str, Any]) -> uuid.UUID:
@@ -111,7 +111,7 @@ def site_owner(meta: dict[str, Any]) -> uuid.UUID:
 
 
 def now_iso() -> str:
-    """Bieżący czas UTC w formacie ISO 8601."""
+    """Funkcja zwraca bieżący czas UTC w formacie ISO 8601."""
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
@@ -152,7 +152,7 @@ def check_path(path: str, allow_empty: bool = False) -> str:
 
 
 def check_file_path(path: str) -> str:
-    """Ścieżka pliku z dozwolonym rozszerzeniem."""
+    """Funkcja zwraca ścieżkę pliku z dozwolonym rozszerzeniem."""
     normalized = check_path(path)
     suffix = PurePosixPath(normalized).suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:

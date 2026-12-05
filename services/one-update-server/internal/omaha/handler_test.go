@@ -101,7 +101,7 @@ func post(t *testing.T, h http.Handler, body []byte, query string) (*httptest.Re
 	return recorder, response
 }
 
-// verifyLikeChromium odtwarza Cup::ValidateResponse z //components/client_update_protocol/cup.cc.
+// Funkcja verifyLikeChromium odtwarza Cup::ValidateResponse z //components/client_update_protocol/cup.cc.
 func verifyLikeChromium(t *testing.T, key *ecdsa.PrivateKey, requestBody, responseBody []byte, cup2key, proof string) bool {
 	t.Helper()
 	sigHex, hashHex, ok := strings.Cut(proof, ":")
@@ -194,7 +194,7 @@ func TestRolloutPrefixRollbackAndChannels(t *testing.T) {
 	if !strings.HasPrefix(response.Response.Apps[0].Cohort, "nx1:") {
 		t.Fatalf("kohorta: %q", response.Response.Apps[0].Cohort)
 	}
-	// Sam ping bez sprawdzenia aktualizacji.
+	// Test wysyła sam ping bez sprawdzenia aktualizacji.
 	_, response = post(t, handler, request(map[string]any{"appid": appID, "version": "1.0", "event": []map[string]any{{"eventtype": 3}}}), "")
 	if response.Response.Apps[0].UpdateCheck != nil || response.Response.Apps[0].Ping.Status != "ok" {
 		t.Fatalf("ping: %+v", response.Response.Apps[0])

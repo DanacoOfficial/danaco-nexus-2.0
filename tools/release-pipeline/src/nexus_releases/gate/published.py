@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Wykaz pakietów wydanych `registries/published.jsonl` (platform.md, rozdział „Pakiety npm i Python (rodzaj artefaktu `package`)”)."""
+"""Wykaz pakietów wydanych `registries/published.jsonl` (platform.md, rozdział „Pakiety npm i Python
+(rodzaj artefaktu `package`)”)."""
 
 from __future__ import annotations
 
@@ -34,7 +35,7 @@ Key = tuple[str, str, str]
 
 
 def key(ecosystem: str, name: str, version: str) -> Key:
-    """Nazwy Pythona normalizowane jak w blokadzie `uv`."""
+    """Funkcja zwraca nazwy Pythona normalizowane jak w blokadzie `uv`."""
     return ecosystem, normalize_python_name(name) if ecosystem == "python" else name, version
 
 
@@ -62,7 +63,8 @@ def load_published(file: Path) -> dict[Key, PublishedRow]:
 
 
 def premium_layer_names(published: dict[Key, PublishedRow]) -> dict[str, set[str]]:
-    """Pakiety opublikowane z repozytoriów `layer = premium`, osobno dla ekosystemów."""
+    """Funkcja zwraca pakiety opublikowane z repozytoriów `layer = premium`, osobno dla
+    ekosystemów."""
     result: dict[str, set[str]] = {"python": set(), "npm": set()}
     for row in published.values():
         if row.layer == "premium":

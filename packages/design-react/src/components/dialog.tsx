@@ -159,7 +159,7 @@ interface DialogControl {
   handlers: Pick<DialogHTMLAttributes<HTMLDialogElement>, "onCancel" | "onClick" | "onKeyDown">;
 }
 
-/** Stan okna: zamykanie, fraza potwierdzenia oraz obsługa Esc, zasłony i Ctrl+Enter. */
+/** Hook przechowuje stan okna: zamykanie, frazę potwierdzenia oraz obsługę Esc, zasłony i Ctrl+Enter. */
 function useDialogControl(props: DialogProps): DialogControl {
   const {
     open,

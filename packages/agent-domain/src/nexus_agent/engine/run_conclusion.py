@@ -133,7 +133,7 @@ class RunConclusion(CliExecution):
         usage: dict[str, Any],
         balance_after: int | None,
     ) -> None:
-        """Zdarzenie końcowe i powiadomienie push o zakończeniu przebiegu."""
+        """Funkcja wysyła zdarzenie końcowe i powiadomienie push o zakończeniu przebiegu."""
         run_id = state.run_id
         final_type = {"done": "run.completed", "cancelled": "run.cancelled"}.get(
             outcome.status, "run.failed"

@@ -32,7 +32,7 @@ export interface NewPasswordFormProps extends BaseProps {
 
 const PASSWORD_RULES = `minlength: ${String(PASSWORD_MIN_LENGTH)};`;
 
-/** Ekran ustawiania nowego hasła po odnośniku z wiadomości. */
+/** Komponent jest ekranem ustawiania nowego hasła po odnośniku z wiadomości. */
 export function NewPasswordForm(props: NewPasswordFormProps) {
   const { status = "idle", error, headingLevel = 1, onSubmit } = props;
   const [password, setPassword] = useState("");

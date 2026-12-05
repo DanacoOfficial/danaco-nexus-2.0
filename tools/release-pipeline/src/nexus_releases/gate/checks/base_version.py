@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Wersja składnika z kanału `internal` jako punkt odniesienia kontroli „Pokrycie”, „Schematy kontraktów” i „Migracje wstecznie zgodne”."""
+"""Wersja składnika z kanału `internal` jako punkt odniesienia kontroli „Pokrycie”, „Schematy
+kontraktów” i „Migracje wstecznie zgodne”."""
 
 from __future__ import annotations
 
@@ -22,7 +23,8 @@ BASE_CHANNEL = "internal"
 
 
 def base_version_directory(context: Context) -> Path | None:
-    """Katalog wersji z kanału `internal`; `None` bez rejestru albo bez wydanej wersji."""
+    """Funkcja zwraca katalog wersji z kanału `internal`; bez rejestru albo bez wydanej wersji
+    zwraca `None`."""
     if context.releases_dir is None:
         return None
     storage = component_store(

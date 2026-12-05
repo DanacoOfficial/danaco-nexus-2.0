@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Trasy wewnętrzne i lista klientów `x-nexus-clients` (overview.md, załączniki „Konwencje API”, sekcja „Adresy, format, opis”, oraz „Uwierzytelnianie między usługami”)."""
+"""Trasy wewnętrzne i lista klientów `x-nexus-clients` (overview.md, załączniki „Konwencje API”,
+sekcja „Adresy, format, opis”, oraz „Uwierzytelnianie między usługami”)."""
 
 import re
 from collections.abc import Mapping, Sequence
@@ -41,7 +42,8 @@ def check_client_allowed(allowed_clients: Sequence[str], client_id: str | None) 
 
 
 def routes_without_clients(openapi: Mapping[str, Any]) -> list[str]:
-    """Trasy wewnętrzne OpenAPI bez niepustej listy `x-nexus-clients` (wynik: `METODA /ścieżka`)."""
+    """Funkcja zwraca trasy wewnętrzne OpenAPI bez niepustej listy `x-nexus-clients` (wynik: `METODA
+    /ścieżka`)."""
     violations = []
     for path, operations in openapi.get("paths", {}).items():
         for method in _HTTP_METHODS:

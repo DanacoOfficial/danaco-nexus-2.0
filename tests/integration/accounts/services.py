@@ -50,7 +50,8 @@ class Cluster(NamedTuple):
 
 @contextmanager
 def postgres_cluster(directory: Path) -> Iterator[Cluster]:
-    """Klaster na gnieździe uniksowym: napis połączenia libpq i adres SQLAlchemy."""
+    """Funkcja uruchamia klaster na gnieździe uniksowym i zwraca napis połączenia libpq oraz adres
+    SQLAlchemy."""
     data, sockets, port = directory / "data", directory / "sock", free_port()
     sockets.mkdir()
     _run([binary("initdb"), "-D", str(data), "-U", "identity", "-A", "trust", "-E", "UTF8"])

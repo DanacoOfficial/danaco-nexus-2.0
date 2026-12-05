@@ -39,7 +39,7 @@ TOKEN_FILE = "oauth-token"
 TOKEN_PATTERN = re.compile(r"sk" + r"-ant-oat01-[A-Za-z0-9_-]{60,}")
 PAUSE_LIMIT_S = 30 * 60
 LOGIN_PAUSE_S = 6 * 60 * 60
-#: Najdłuższa przerwa po limicie z podaną chwilą odnowienia (limit tygodniowy).
+#: Funkcja zwraca najdłuższą przerwę po limicie z podaną chwilą odnowienia (limit tygodniowy).
 PAUSE_LIMIT_MAX_S = 7 * 24 * 60 * 60
 
 LIMIT_PATTERNS = (
@@ -63,7 +63,7 @@ LOGIN = "logowanie"
 
 @dataclass(frozen=True)
 class Account:
-    """Jedno konto Claude: nazwa pliku z tokenem i sam token."""
+    """Klasa opisuje jedno konto Claude: nazwę pliku z tokenem i sam token."""
 
     name: str
     token: str
@@ -86,7 +86,7 @@ def _read(file: Path) -> str:
 
 
 def accounts(profile: Path) -> list[Account]:
-    """Konta profilu w kolejności użycia (puste pliki pominięte)."""
+    """Funkcja zwraca konta profilu w kolejności użycia (puste pliki pomija)."""
     directory = profile / ACCOUNTS_DIR
     result: list[Account] = []
     try:

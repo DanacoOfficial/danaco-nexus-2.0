@@ -20,7 +20,7 @@ class ReleaseError(Exception):
 
 
 class UsageError(ReleaseError):
-    """Niepoprawny argument albo ustawienie."""
+    """Wyjątek oznacza niepoprawny argument albo ustawienie."""
 
     exit_code = 2
 

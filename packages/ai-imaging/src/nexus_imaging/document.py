@@ -27,7 +27,7 @@ BACKGROUND_MEDIAN = 21
 
 
 def binarize_for_analysis(gray: Array) -> Array:
-    """Maska atramentu (tekst = 255) metodą Otsu."""
+    """Funkcja zwraca maskę atramentu (tekst = 255) wyznaczoną metodą Otsu."""
     _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)
     return mask
 
@@ -45,7 +45,7 @@ def estimate_noise_sigma(gray: Array) -> float:
 
 
 def estimate_skew_angle(ink_mask: Array) -> float:
-    """Kąt pochylenia tekstu metodą profilu projekcji.
+    """Funkcja wyznacza kąt pochylenia tekstu metodą profilu projekcji.
 
     Zwraca kąt w stopniach (przeciwnie do ruchu wskazówek zegara), o który należy
     obrócić obraz, aby wiersze tekstu były poziome.
@@ -110,7 +110,7 @@ def normalize_background(gray: Array) -> Array:
 
 
 def adaptive_threshold(gray: Array, dpi: int) -> Array:
-    """Progowanie adaptacyjne z oknem dopasowanym do rozdzielczości."""
+    """Funkcja stosuje progowanie adaptacyjne z oknem dopasowanym do rozdzielczości."""
     block = max(15, int(dpi / 10)) | 1
     return cv2.adaptiveThreshold(
         gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, block, 12

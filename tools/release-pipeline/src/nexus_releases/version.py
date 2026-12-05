@@ -34,7 +34,8 @@ def file_checksum(path: Path) -> str:
 
 
 def compute_checksums(files: Path) -> dict[str, str]:
-    """Sumy zwykłych plików drzewa (bez dowiązań i bez `.venv` w korzeniu) w kolejności bajtowej.
+    """Funkcja zwraca sumy zwykłych plików drzewa (bez dowiązań i bez `.venv` w korzeniu) w
+    kolejności bajtowej.
 
     `.venv` powstaje przy przyjęciu z blokady i ma bezwzględne ścieżki interpretera, więc nie
     należy do sum artefaktu; jego zgodność z blokadą sprawdza `venv.check_conformance`.

@@ -30,7 +30,8 @@ def _fail(program: str, code: int, output: str) -> ReleaseError:
 
 
 def locked_versions(requirements: Path) -> dict[str, str]:
-    """Przypięte wersje (`nazwa==wersja`) z `requirements.lock`, nazwy znormalizowane jak w `uv`."""
+    """Funkcja zwraca przypięte wersje (`nazwa==wersja`) z `requirements.lock`, z nazwami
+    znormalizowanymi jak w `uv`."""
     pins: dict[str, str] = {}
     for line in requirements.read_text(encoding="utf-8").splitlines():
         match = PIN.match(line.strip())
@@ -64,7 +65,8 @@ def check_conformance(files: Path) -> None:
 
 
 def build_venv(files: Path, python_version: str) -> None:
-    """`uv venv --relocatable` i `uv pip install --require-hashes --no-deps` z listy wymagań."""
+    """Funkcja uruchamia `uv venv --relocatable` i `uv pip install --require-hashes --no-deps` z
+    listy wymagań."""
     requirements = files / REQUIREMENTS_FILE
     venv = files / PYTHON_ENVIRONMENT_DIRECTORY
     created = run_command(

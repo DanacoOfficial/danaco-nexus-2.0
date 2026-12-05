@@ -45,7 +45,7 @@ class NxButtonBase extends NxElement {
   }
 }
 
-/** Przycisk z ikonami, skrótem, stanem ładowania i powodem wyłączenia (`disabled-reason`). */
+/** Element jest przyciskiem z ikonami, skrótem, stanem ładowania i powodem wyłączenia (`disabled-reason`). */
 export class NxButton extends NxButtonBase {
   static override properties = {
     variant: { type: String, reflect: true },
@@ -147,7 +147,7 @@ export class NxIconButton extends NxButtonBase {
   declare pressed: boolean | undefined;
   /** Stan rozwinięcia sterowanej sekcji (`aria-expanded`); brak atrybutu oznacza „nie dotyczy”. */
   declare expanded: boolean | undefined;
-  /** Identyfikator sterowanej sekcji (`aria-controls`). */
+  /** Pole zawiera identyfikator sterowanej sekcji (`aria-controls`). */
   declare controls: string;
   declare tooltipSide: "top" | "right" | "bottom" | "left";
   declare hideTooltip: boolean;

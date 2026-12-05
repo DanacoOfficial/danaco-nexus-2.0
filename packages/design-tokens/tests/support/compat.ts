@@ -25,7 +25,7 @@ export async function compatLayer(name: string): Promise<CompatLayer> {
   return layer;
 }
 
-/** Wszystkie nazwy zmiennych zadeklarowanych w arkuszu, bez powtórzeń. */
+/** Funkcja zwraca wszystkie nazwy zmiennych zadeklarowanych w arkuszu, bez powtórzeń. */
 export function declaredVariables(css: string): string[] {
   const names = [...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((match) => match[1] ?? "");
   return [...new Set(names)];

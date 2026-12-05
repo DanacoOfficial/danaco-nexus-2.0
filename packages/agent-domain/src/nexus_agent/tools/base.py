@@ -44,22 +44,22 @@ MAX_TEXT_RESULT = 60_000
 
 
 class ToolError(Exception):
-    """Błąd narzędzia opisany dla modelu (zwracany jako ``is_error``)."""
+    """Wyjątek oznacza błąd narzędzia opisany dla modelu (zwracany jako ``is_error``)."""
 
 
 class ToolCancelled(Exception):
-    """Zadanie anulowane przez użytkownika."""
+    """Wyjątek oznacza zadanie anulowane przez użytkownika."""
 
 
 class ToolInput(BaseModel):
-    """Bazowy model wejścia narzędzia (bez pól nadmiarowych)."""
+    """Klasa jest bazowym modelem wejścia narzędzia (bez pól nadmiarowych)."""
 
     model_config = ConfigDict(extra="forbid")
 
 
 @dataclass(slots=True)
 class FileRef:
-    """Plik dostępny dla narzędzia."""
+    """Klasa opisuje plik dostępny dla narzędzia."""
 
     id: uuid.UUID
     name: str
@@ -70,13 +70,13 @@ class FileRef:
 
     @property
     def suffix(self) -> str:
-        """Rozszerzenie nazwy pliku (małe litery)."""
+        """Metoda zwraca rozszerzenie nazwy pliku (małe litery)."""
         return Path(self.name).suffix.lower()
 
 
 @dataclass(slots=True)
 class OutputFile:
-    """Plik wynikowy przygotowany przez narzędzie (jeszcze poza magazynem)."""
+    """Klasa opisuje plik wynikowy przygotowany przez narzędzie (jeszcze poza magazynem)."""
 
     path: Path
     name: str
@@ -85,7 +85,7 @@ class OutputFile:
 
 @dataclass(slots=True)
 class ToolResult:
-    """Wynik narzędzia: dane dla modelu, podglądy obrazów i pliki wynikowe."""
+    """Klasa przechowuje wynik narzędzia: dane dla modelu, podglądy obrazów i pliki wynikowe."""
 
     data: dict[str, Any] | str
     summary: str
@@ -94,7 +94,7 @@ class ToolResult:
 
 
 class ToolContext:
-    """Środowisko wykonania narzędzia w ramach jednego przebiegu agenta."""
+    """Klasa przechowuje środowisko wykonania narzędzia w ramach jednego przebiegu agenta."""
 
     def __init__(
         self,
@@ -111,7 +111,7 @@ class ToolContext:
         description_before_use: bool = False,
     ) -> None:
         self.settings = settings
-        # Agent w rozmowie uruchamia program dopiero po pobraniu jego opisu w tym zadaniu
+        # Agent w rozmowie uruchamia program dopiero po pobraniu jego opisu podczas zadania
         # (``tools.programy``). Moduły okna i zadania w tle wołają programy same, bez modelu.
         self.description_before_use = description_before_use
         # Konto próbne bez rejestracji: narzędzia zarezerwowane dla planów z subskrypcją
@@ -137,7 +137,7 @@ class ToolContext:
         )
 
     def file(self, file_id: str) -> FileRef:
-        """Plik rozmowy o podanym identyfikatorze."""
+        """Metoda zwraca plik rozmowy o podanym identyfikatorze."""
         try:
             parsed = uuid.UUID(str(file_id))
         except ValueError as error:
@@ -145,7 +145,7 @@ class ToolContext:
         return self._resolve_file(parsed)
 
     def output_path(self, name: str) -> Path:
-        """Ścieżka nowego pliku wynikowego w katalogu roboczym przebiegu."""
+        """Metoda zwraca ścieżkę nowego pliku wynikowego w katalogu roboczym przebiegu."""
         directory = Path(tempfile.mkdtemp(dir=self.work_dir))
         return directory / name
 
@@ -154,7 +154,8 @@ class ToolContext:
         self._progress(message)
 
     def report(self, type_: str, data: dict[str, Any]) -> bool:
-        """Zdarzenie przebiegu dla okna rozmowy (na przykład prośba o zaznaczenie); ``False``
+        """Metoda wysyła zdarzenie przebiegu dla okna rozmowy (na przykład prośba o zaznaczenie);
+        ``False``
         poza rozmową."""
         if self._event is None:
             return False
@@ -243,7 +244,7 @@ ToolHandler = Callable[[ToolContext, Any], ToolResult]
 
 @dataclass(slots=True)
 class Tool:
-    """Definicja narzędzia."""
+    """Klasa opisuje definicję narzędzia."""
 
     name: str
     description: str
@@ -251,7 +252,7 @@ class Tool:
     handler: ToolHandler
 
     def definition(self) -> dict[str, Any]:
-        """Definicja narzędzia (nazwa, opis, schemat JSON parametrów)."""
+        """Klasa opisuje definicję narzędzia (nazwa, opis, schemat JSON parametrów)."""
         return {
             "name": self.name,
             "description": self.description,
@@ -282,7 +283,8 @@ def clean_schema(schema: dict[str, Any]) -> dict[str, Any]:
 
 
 class ToolRegistry:
-    """Zbiór narzędzi w stałej kolejności (stabilny prefiks pamięci podręcznej)."""
+    """Klasa przechowuje zbiór narzędzi w stałej kolejności (stabilny prefiks pamięci
+    podręcznej)."""
 
     def __init__(self) -> None:
         self._tools: dict[str, Tool] = {}
@@ -304,13 +306,13 @@ class ToolRegistry:
         return name in self._tools and name not in self._hidden
 
     def agent_names(self) -> list[str]:
-        """Nazwy narzędzi agenta (bez ukrytych)."""
+        """Funkcja zwraca nazwy narzędzi agenta (bez ukrytych)."""
         return sorted(name for name in self._tools if name not in self._hidden)
 
     def register(
         self, name: str, description: str, input_model: type[ToolInput]
     ) -> Callable[[ToolHandler], ToolHandler]:
-        """Dekorator rejestrujący funkcję jako narzędzie."""
+        """Dekorator rejestruje funkcję jako narzędzie."""
 
         def decorator(handler: ToolHandler) -> ToolHandler:
             if name in self._tools:
@@ -328,7 +330,7 @@ class ToolRegistry:
         return tool
 
     def names(self) -> list[str]:
-        """Nazwy narzędzi."""
+        """Funkcja zwraca nazwy narzędzi."""
         return sorted(self._tools)
 
     def definitions(self, for_agent: bool = False) -> list[dict[str, Any]]:
@@ -341,7 +343,7 @@ registry = ToolRegistry()
 
 
 def image_preview(image: Image.Image, max_side: int = PREVIEW_MAX_SIDE) -> bytes:
-    """Podgląd obrazu w formacie JPEG dla modelu."""
+    """Funkcja zwraca podgląd obrazu w formacie JPEG dla modelu."""
     preview = image.copy()
     if preview.mode not in ("RGB", "L"):
         preview = preview.convert("RGB")

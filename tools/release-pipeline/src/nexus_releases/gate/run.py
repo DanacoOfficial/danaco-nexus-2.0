@@ -39,7 +39,8 @@ class CommandResult(NamedTuple):
 
 
 def _kill_group(group: int) -> None:
-    """SIGKILL dla grupy i oczekiwanie, aż żaden jej członek nie działa (SIGKILL jest asynchroniczny)."""
+    """SIGKILL dla grupy i oczekiwanie, aż żaden jej członek nie działa (SIGKILL jest
+    asynchroniczny)."""
     try:
         os.killpg(group, signal.SIGKILL)
     except ProcessLookupError:
@@ -62,7 +63,7 @@ def _group_running(group: int) -> bool:
 
 
 def _children(parent: int) -> set[int]:
-    """Żyjące procesy potomne `parent` (z `/proc/<pid>/stat`, bez zombie)."""
+    """Funkcja zwraca żyjące procesy potomne `parent` (z `/proc/<pid>/stat`, bez zombie)."""
     found: set[int] = set()
     for stat in Path("/proc").glob("[0-9]*/stat"):
         try:
@@ -78,7 +79,8 @@ def _set_subreaper(enabled: bool) -> bool:
     """Linux: procesy osierocone w poddrzewie trafiają do procesu kontroli jakości zamiast do init.
 
     Serwer podglądu uruchamiany przez `pnpm` zakłada własną sesję i przeżywa zabicie grupy,
-    gdy `pnpm` już się zakończył; bez przejęcia zostaje na porcie i psuje kolejne przebiegi kontroli jakości.
+    gdy `pnpm` już się zakończył; bez przejęcia zostaje na porcie i psuje kolejne przebiegi kontroli
+    jakości.
     """
     try:
         libc = ctypes.CDLL(None, use_errno=True)
@@ -88,7 +90,8 @@ def _set_subreaper(enabled: bool) -> bool:
 
 
 def _kill_adopted(before: set[int]) -> None:
-    """SIGKILL dla procesów przejętych przez kontrolę jakości (z poddrzewami) i zebranie ich statusu."""
+    """Funkcja wysyła SIGKILL do procesów przejętych przez kontrolę jakości (z poddrzewami) i zbiera
+    ich status."""
     adopted = _children(os.getpid()) - before
     pending = list(adopted)
     victims: set[int] = set()
@@ -150,7 +153,8 @@ def terminate_processes() -> int:
 
 
 def tool_version(program: str, directory: Path, argument: str = "--version") -> str:
-    """Pierwszy wiersz wyjścia `program --version`; pusty, gdy programu brak."""
+    """Funkcja zwraca pierwszy wiersz wyjścia `program --version`; gdy programu brak, zwraca pusty
+    tekst."""
     result = run_command([program, argument], directory, limit_s=30)
     if not result.ok or not result.output.strip():
         return ""
@@ -162,7 +166,8 @@ def in_background(
     command: Sequence[str], directory: Path, *, env: Mapping[str, str] | None = None
 ) -> Iterator[subprocess.Popen[str]]:
     """Proces pomocniczy (serwer podglądu) w osobnej grupie; po bloku zabijana jest cała grupa
-    oraz procesy, które z niej uciekły do własnej sesji (przejęte dzięki `PR_SET_CHILD_SUBREAPER`)."""
+    oraz procesy, które z niej uciekły do własnej sesji (przejęte dzięki
+    `PR_SET_CHILD_SUBREAPER`)."""
     before = _children(os.getpid())
     adopting = _set_subreaper(True)
     try:

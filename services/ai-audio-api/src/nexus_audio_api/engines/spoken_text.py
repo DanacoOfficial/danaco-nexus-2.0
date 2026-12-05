@@ -21,7 +21,8 @@ URL_SPOKEN_FORM = "link"
 
 
 def spoken_text(text: str) -> str:
-    """Tekst do przeczytania: bez znaczników Markdown, adresów i nadmiarowych odstępów."""
+    """Funkcja zwraca tekst do przeczytania: bez znaczników Markdown, adresów i nadmiarowych
+    odstępów."""
     text = MARKDOWN.sub(lambda match: match.group(2) or "", text)
     text = URL.sub(URL_SPOKEN_FORM, text)
     text = text.replace("|", " ").replace("–", ", ").replace("—", ", ")

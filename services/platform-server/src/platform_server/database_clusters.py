@@ -55,7 +55,8 @@ class ComponentDatabase:
 
 
 def cluster_account(registry: list[dict[str, Any]], cluster: Cluster) -> str:
-    """Konto systemowe procesu klastra i jedyny superużytkownik z prawem logowania."""
+    """Funkcja zwraca konto systemowe procesu klastra i jedynego superużytkownika z prawem
+    logowania."""
     for component in registry:
         if component["id"] == SHARED_SERVICES_COMPONENT:
             return str(component["srodowiska"][cluster.account_environment]["konto"])

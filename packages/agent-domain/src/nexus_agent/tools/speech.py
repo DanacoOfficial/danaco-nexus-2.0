@@ -34,7 +34,7 @@ SCRIPT = Path(__file__).with_name("transkrypcja_proces.py")
 
 
 def timestamp(seconds: float, separator: str = ",") -> str:
-    """Znacznik czasu SRT/VTT, na przykład ``00:01:02,500``."""
+    """Funkcja zwraca znacznik czasu SRT/VTT, na przykład ``00:01:02,500``."""
     milliseconds = round(seconds * 1000)
     hours, milliseconds = divmod(milliseconds, 3_600_000)
     minutes, milliseconds = divmod(milliseconds, 60_000)
@@ -43,7 +43,7 @@ def timestamp(seconds: float, separator: str = ",") -> str:
 
 
 def to_srt(segments: list[dict[str, Any]], separator: str = ",") -> str:
-    """Napisy SRT (przecinek w czasie) albo treść WebVTT (kropka)."""
+    """Funkcja zwraca napisy SRT (przecinek w czasie) albo treść WebVTT (kropka)."""
     blocks = []
     for index, segment in enumerate(segments, 1):
         start, end = timestamp(segment["start"], separator), timestamp(segment["end"], separator)

@@ -24,7 +24,7 @@ from nexus_events.metrics import Metrics
 
 
 def entry_age_seconds(entry_id: str, now: float) -> float:
-    """Wiek wpisu z milisekund w jego identyfikatorze."""
+    """Funkcja zwraca wiek wpisu obliczony z milisekund w jego identyfikatorze."""
     return max(now - int(str(entry_id).split("-", 1)[0]) / 1000, 0.0)
 
 
@@ -51,7 +51,8 @@ async def _undelivered_anchor(valkey: Any, stream: str, row: dict[str, Any]) -> 
 
 
 async def stream_group_state(valkey: Any, stream: str, group: str, now: float) -> tuple[int, float]:
-    """Liczba wpisów niepotwierdzonych i wiek najstarszego z nich albo niedostarczonego."""
+    """Funkcja zwraca liczbę wpisów niepotwierdzonych i wiek najstarszego z nich albo
+    niedostarczonego."""
     row = await _group_row(valkey, stream, group)
     if row is None:
         return 0, 0.0

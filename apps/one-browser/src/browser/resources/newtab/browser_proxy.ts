@@ -50,7 +50,7 @@ export class NewTabBrowserProxy {
     this.handler.openWorkspace(id);
   }
 
-  // Pogoda z Open-Meteo pobierana przez przeglądarkę (ADR-0048).
+  // Metoda zwraca pogodę z Open-Meteo pobieraną przez przeglądarkę (ADR-0048).
   async searchCities(query: string): Promise<City[]> {
     return (await this.handler.searchCities(query)).cities;
   }

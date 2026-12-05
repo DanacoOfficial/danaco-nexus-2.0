@@ -23,7 +23,8 @@ KEY_VALUE = re.compile(r"^([^\s:#][^:]*?):(?:\s+(.*))?$")
 
 
 def parse_structured(name: str, text: str) -> Any | None:
-    """Drzewo danych pliku o znanej strukturze albo `None` dla tekstu bez struktury."""
+    """Funkcja zwraca drzewo danych pliku o znanej strukturze albo `None` dla tekstu bez
+    struktury."""
     suffix = PurePosixPath(name).suffix
     if suffix == ".toml":
         return tomllib.loads(text)
@@ -56,7 +57,8 @@ def missing_settings(expected: Any, actual: Any, path: str = "") -> list[str]:
 
 
 def structure_gaps(name: str, expected_text: str, actual_text: str) -> list[str] | None:
-    """Brakujące ustawienia szablonu; `None`, gdy plik nie ma struktury i wymaga porównania dokładnego."""
+    """Brakujące ustawienia szablonu; `None`, gdy plik nie ma struktury i wymaga porównania
+    dokładnego."""
     try:
         expected = parse_structured(name, expected_text)
         if expected is None:
@@ -67,7 +69,8 @@ def structure_gaps(name: str, expected_text: str, actual_text: str) -> list[str]
 
 
 def parse_yaml(text: str) -> Any:
-    """Podzbiór YAML używany w szablonach: mapy, listy i wartości skalarne w układzie blokowym."""
+    """Funkcja czyta podzbiór YAML używany w szablonach: mapy, listy i wartości skalarne w układzie
+    blokowym."""
     lines = []
     for raw in text.splitlines():
         content = raw.split(" #", 1)[0].rstrip()

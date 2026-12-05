@@ -28,7 +28,8 @@ REASON_UNVERIFIED = "unverified"
 
 
 class PriceLister(Protocol):
-    """Źródło aktywnych cen Stripe wskazanych kluczami wyszukiwania (`StripeClient.list_prices`)."""
+    """Metoda zwraca aktywne ceny Stripe wskazane kluczami wyszukiwania
+    (`StripeClient.list_prices`)."""
 
     async def list_prices(self, lookup_keys: Sequence[str]) -> list[dict[str, Any]]: ...
 
@@ -42,7 +43,8 @@ class PriceMismatch:
 
 @dataclass(frozen=True)
 class PriceVerification:
-    """Wynik sprawdzenia: niezgodności, sprzedawalność planów i identyfikatory zgodnych cen."""
+    """Klasa przechowuje wynik sprawdzenia: niezgodności, sprzedawalność planów i identyfikatory
+    zgodnych cen."""
 
     mismatches: tuple[PriceMismatch, ...]
     sellable: Mapping[str, bool]

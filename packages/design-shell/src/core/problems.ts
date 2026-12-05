@@ -38,7 +38,8 @@ export interface BannerProps {
 
 const PROBLEM_BASE_PATH = "/problems/";
 
-/** Końcowy segment typu problemu: `https://…/problemy/premium-required` → `premium-required`. */
+/** Funkcja zwraca końcowy segment typu problemu, na przykład z `https://…/problemy/premium-required` otrzymuje
+/** `premium-required`. */
 export function problemSlug(type: string): string {
   const index = type.lastIndexOf(PROBLEM_BASE_PATH);
   return index >= 0 ? type.slice(index + PROBLEM_BASE_PATH.length) : type;
@@ -111,7 +112,7 @@ function premiumTexts(reason: string | undefined, service: string): PremiumTexts
     case "plan_not_business":
       return { title: format(b.businessTitle, { usługa: service }), action: b.businessAction };
     default:
-      // Wartość nieznana albo brak: zgodność w przód, jak dla `plan_without_ai`.
+      // Wartość nieznana albo brak zachowuje się jak `plan_without_ai` (zgodność w przód).
       return { title: format(b.withoutAiTitle, { usługa: service }), action: b.premiumAction };
   }
 }
@@ -162,7 +163,7 @@ function limitBanner(
 }
 
 /**
- * Jedyne miejsce mapowania `type` i `reason` na tekst banera. Zwraca `null` dla problemów, które
+ * Funkcja jest jedynym miejscem mapowania `type` i `reason` na tekst banera. Zwraca `null` dla problemów, które
  * nie mają banera. Przycisk prowadzi na `upgrade_url`, a bez niego na `links.premium`.
  */
 export function bannerPropsFromProblem(

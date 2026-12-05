@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Uwierzytelnianie tokenami `nexus-identity`: odbiorca `nexus-cloud`, zakresy i klienci usługowi."""
+"""Uwierzytelnianie tokenami `nexus-identity`: odbiorca `nexus-cloud`, zakresy i klienci
+usługowi."""
 
 from collections.abc import Callable, Sequence
 from typing import Annotated
@@ -41,7 +42,8 @@ Caller = Annotated[tokens.TokenClaims, Depends(_claims)]
 
 
 def require_scope(scope: str) -> Callable[[tokens.TokenClaims], tokens.TokenClaims]:
-    """Zależność trasy użytkownika: token ważny i z zakresem `scope` (inaczej 401 albo 403)."""
+    """Funkcja tworzy zależność trasy użytkownika: token musi być ważny i mieć zakres `scope`
+    (inaczej 401 albo 403)."""
 
     def dependency(caller: Caller) -> tokens.TokenClaims:
         tokens.require_scope(caller, scope)
@@ -53,7 +55,8 @@ def require_scope(scope: str) -> Callable[[tokens.TokenClaims], tokens.TokenClai
 def internal_client(
     clients: Sequence[str],
 ) -> tuple[Callable[[tokens.TokenClaims], tokens.TokenClaims], dict[str, list[str]]]:
-    """Zależność trasy wewnętrznej i opis `x-nexus-clients` do `openapi_extra` tej samej trasy.
+    """Funkcja tworzy zależność trasy wewnętrznej i opis `x-nexus-clients` do `openapi_extra` tej
+    samej trasy.
 
     Jedna lista klientów służy kontroli w czasie żądania i kontroli kontraktu OpenAPI.
     """

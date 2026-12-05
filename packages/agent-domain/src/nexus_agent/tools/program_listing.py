@@ -71,7 +71,7 @@ def _position(entry: dict[str, Any]) -> dict[str, str]:
 
 
 def _area_listing(area: str, name: str, areas: dict[str, tuple[str, int]]) -> ToolResult:
-    """Programy jednej dziedziny z krótkimi opisami."""
+    """Funkcja zwraca programy jednej dziedziny z krótkimi opisami."""
     if area not in areas:
         raise ToolError(f"Nie ma dziedziny „{name}”. Dziedziny: {', '.join(areas)}.")
     description, _count = areas[area]
@@ -86,7 +86,7 @@ def _area_listing(area: str, name: str, areas: dict[str, tuple[str, int]]) -> To
 
 
 def _area_tree(areas: dict[str, tuple[str, int]], program_count: int) -> ToolResult:
-    """Drzewo dziedzin z liczbą programów (odpowiedź na wywołanie bez parametrów)."""
+    """Funkcja zwraca drzewo dziedzin z liczbą programów (odpowiedź na wywołanie bez parametrów)."""
     tree = {
         key: {"opis": description, "programow": count}
         for key, (description, count) in areas.items()

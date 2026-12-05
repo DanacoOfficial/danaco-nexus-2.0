@@ -21,7 +21,7 @@ from home_api.request_id import REQUEST_ID_HEADER, current_request_id
 PROBLEM_MEDIA_TYPE = "application/problem+json"
 TYPE_BASE_URL = "https://danaco-nexus.pl/problemy/"
 
-# Typy i tytuły według katalogu błędów platformy (contracts/problems.json).
+# Stała zawiera typy i tytuły według katalogu błędów platformy (contracts/problems.json).
 PROBLEM_TYPES: dict[int, tuple[str, str]] = {
     403: ("forbidden", "Brak uprawnienia do tej operacji"),
     404: ("not-found", "Nie znaleziono"),

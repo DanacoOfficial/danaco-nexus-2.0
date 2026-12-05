@@ -78,7 +78,8 @@ def _environment(source: Mapping[str, str]) -> str:
 
 
 def database_url(source: Mapping[str, str]) -> URL:
-    """Połączenie przez gniazdo uniksowe i zmienne libpq (`PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`)."""
+    """Funkcja buduje połączenie przez gniazdo uniksowe i zmienne libpq (`PGHOST`, `PGPORT`,
+    `PGDATABASE`, `PGUSER`)."""
     host = source.get("PGHOST")
     database = source.get("PGDATABASE")
     user = source.get("PGUSER")

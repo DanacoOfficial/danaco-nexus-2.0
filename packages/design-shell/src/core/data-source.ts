@@ -58,7 +58,7 @@ export interface ShellDataSource {
   readonly currentApp: string;
   readonly contextUrl: string;
   readonly preferencesUrl: string;
-  /** Trasa wylogowania: z kontekstu, a bez niego domyślna trasa BFF aplikacji. */
+  /** Metoda zwraca trasę wylogowania: z kontekstu, a bez niego domyślną trasę BFF aplikacji. */
   logoutUrl(): string;
   getState(): ShellState;
   loadContext(): Promise<ShellState>;
@@ -321,7 +321,7 @@ class Source implements ShellDataSource {
   }
 }
 
-/** Źródło danych powłoki: jedno żądanie do własnego pochodzenia aplikacji, bez tokenów. */
+/** Funkcja tworzy źródło danych powłoki: jedno żądanie do własnego pochodzenia aplikacji, bez tokenów. */
 export function createShellDataSource(options: ShellDataSourceOptions): ShellDataSource {
   return new Source(options);
 }

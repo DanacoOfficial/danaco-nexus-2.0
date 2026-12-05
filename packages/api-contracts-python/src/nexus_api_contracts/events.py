@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Koperta zdarzeń (overview.md, załącznik „Koperta zdarzeń i publikacja”): budowa, walidacja schematami z `contracts/events/` i pola zakazane."""
+"""Koperta zdarzeń (overview.md, załącznik „Koperta zdarzeń i publikacja”): budowa, walidacja
+schematami z `contracts/events/` i pola zakazane."""
 
 import json
 import os
@@ -42,7 +43,8 @@ class EnvelopeError(ValueError):
 
 
 def uuid7(*, unix_ms: int | None = None, random_bytes: bytes | None = None) -> str:
-    """UUIDv7 (RFC 9562): 48 bitów czasu w ms, wersja 7, wariant 10, reszta losowa."""
+    """Funkcja zwraca UUIDv7 (RFC 9562): 48 bitów czasu w ms, wersja 7, wariant 10, reszta
+    losowa."""
     milliseconds = unix_ms if unix_ms is not None else time.time_ns() // 1_000_000
     randomness = random_bytes if random_bytes is not None else os.urandom(10)
     value = (milliseconds & (2**48 - 1)) << 80
@@ -71,7 +73,8 @@ def _exception_applies(exception: Mapping[str, Any], event_type: str) -> bool:
 
 
 def find_forbidden_fields(event_type: str, data: Any) -> list[str]:
-    """Ścieżki pól `data` o nazwach z `forbidden-fields.json` (z wyjątkami per typ)."""
+    """Funkcja zwraca ścieżki pól `data` o nazwach z `forbidden-fields.json` (z wyjątkami per
+    typ)."""
     rules = load_json(FORBIDDEN_FIELDS_FILE)
     allowed = {e["field"] for e in rules["exceptions"] if _exception_applies(e, event_type)}
     forbidden = set(rules["fields"]) - allowed

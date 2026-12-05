@@ -12,9 +12,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "./use-reduced-motion.ts";
 
 export interface RevealOptions {
-  /** Numer w kaskadzie; opóźnienie = min(index, 4) × --nx-stagger-step. */
+  /** Pole zawiera numer w kaskadzie; opóźnienie wynosi min(index, 4) × --nx-stagger-step. */
   index?: number;
-  /** Część elementu widoczna przed pokazaniem, 0–1. */
+  /** Pole zawiera część elementu widoczną przed pokazaniem, 0–1. */
   threshold?: number;
   /** Pokazanie tylko raz; bez tego treść chowa się po wyjściu z kadru. */
   once?: boolean;
@@ -29,7 +29,7 @@ export interface RevealResult {
 const MAX_STAGGER_STEPS = 4;
 
 /**
- * Wejście przy przewijaniu z kaskadą. Bez IntersectionObserver i przy ograniczonym ruchu
+ * Hook uruchamia wejście przy przewijaniu z kaskadą. Bez IntersectionObserver i przy ograniczonym ruchu
  * treść jest widoczna od razu.
  */
 export function useReveal({

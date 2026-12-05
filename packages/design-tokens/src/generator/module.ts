@@ -45,7 +45,7 @@ function themeEntries(set: TokenSet): Map<Theme, Map<string, ResolvedToken>> {
   return new Map(THEMES.map((theme) => [theme, keyed(set.themes[theme], theme)]));
 }
 
-/** Moduł ESM z wartościami tokenów po rozwiązaniu odwołań i nazwami zmiennych CSS. */
+/** Funkcja zwraca moduł ESM z wartościami tokenów po rozwiązaniu odwołań i nazwami zmiennych CSS. */
 export function formatModule(set: TokenSet): string {
   const core = keyed(set.core, "core");
   const themes = themeEntries(set);
@@ -76,7 +76,7 @@ ${variables}
 `;
 }
 
-/** Deklaracje typów do `formatModule`. */
+/** Funkcja zwraca deklaracje typów do `formatModule`. */
 export function formatModuleDeclarations(set: TokenSet): string {
   const core = keyed(set.core, "core");
   const themes = themeEntries(set);

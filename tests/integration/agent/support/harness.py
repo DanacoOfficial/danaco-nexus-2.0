@@ -9,7 +9,7 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-"""Kontekst narzędzi z plikami rejestrowanymi w pamięci (bez bazy danych)."""
+"""Moduł dostarcza kontekst narzędzi z plikami rejestrowanymi w pamięci (bez bazy danych)."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from nexus_agent.tools.base import FileRef, ToolContext, ToolError
 
 
 class ToolHarness:
-    """Kontekst narzędzi z plikami rejestrowanymi w pamięci (bez bazy danych)."""
+    """Klasa jest kontekstem narzędzi z plikami rejestrowanymi w pamięci (bez bazy danych)."""
 
     def __init__(self, root: Path) -> None:
         self.settings = Settings(

@@ -48,7 +48,7 @@ export interface Mark {
   readonly productName: string;
   readonly wordmark: readonly WordPart[];
   readonly tile: Gradient;
-  /** Biel albo gradient (usługi Premium: Aurora na kaflu Night). */
+  /** Pole zawiera biel albo gradient (usługi Premium: Aurora na kaflu Night). */
   readonly glyphPaint: "white" | Gradient;
   /** Cień glifu pod kreską (`brand.glyph-shadow`) tam, gdzie biel nie daje 3:1 na przystankach gradientu. */
   readonly glyphShadow: boolean;

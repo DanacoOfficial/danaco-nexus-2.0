@@ -35,7 +35,8 @@ def _is_script(file: Path) -> bool:
 
 
 def shell_scripts(context: Context) -> list[Path]:
-    """Pliki `*.sh` i śledzone pliki bez rozszerzenia z linią `#!` wskazującą powłokę."""
+    """Funkcja zwraca pliki `*.sh` i śledzone pliki bez rozszerzenia z linią `#!` wskazującą
+    powłokę."""
     return [file for file in context.tracked() if _is_script(file)]
 
 

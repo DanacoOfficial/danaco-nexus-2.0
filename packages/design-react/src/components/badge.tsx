@@ -55,7 +55,7 @@ export function Badge({
 export interface TagProps extends BaseProps {
   label: string;
   icon?: IconSlot;
-  /** Filtr lub narzędzie włączone. */
+  /** Pole oznacza filtr lub narzędzie włączone. */
   active?: boolean;
   onClick?: () => void;
   onRemove?: () => void;
@@ -63,7 +63,7 @@ export interface TagProps extends BaseProps {
   disabled?: boolean;
 }
 
-/** Etykieta interaktywna: filtr z możliwością usunięcia. */
+/** Komponent jest etykietą interaktywną: filtrem z możliwością usunięcia. */
 export function Tag({
   label,
   icon,

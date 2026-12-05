@@ -45,7 +45,8 @@ from nexus_agent.tools.base import (
     registry,
 )
 
-#: Odmowa dla konta próbnego (decyzja właściciela 5). Ten sam tekst pokazuje panel przeglądarki na
+#: Stała zawiera odmowę dla konta próbnego (decyzja właściciela 5). Ten sam tekst pokazuje panel
+#: przeglądarki na
 #: żywo.
 GUEST_MESSAGE = (
     "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”."
@@ -64,7 +65,7 @@ FIELD_DUMP = Field(
 
 
 def _result(ctx: ToolContext, response: dict[str, Any], description: str, dump: str) -> ToolResult:
-    """Wspólna postać wyniku: stan strony dla modelu plus ewentualny zrzut okna."""
+    """Funkcja zwraca wspólną postać wyniku: stan strony dla modelu plus ewentualny zrzut okna."""
     elements = response.get("elements") or []
     data = {
         "address": response.get("address"),

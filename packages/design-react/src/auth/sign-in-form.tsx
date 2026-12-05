@@ -39,7 +39,7 @@ export interface SignInFormProps extends BaseProps {
   providers?: ReactNode;
 }
 
-/** Stan pól logowania i walidacja po stronie przeglądarki. */
+/** Hook przechowuje stan pól logowania i waliduje je po stronie przeglądarki. */
 function useSignInFields(props: SignInFormProps) {
   const [email, setEmail] = useState(props.initialEmail ?? "");
   const [password, setPassword] = useState("");
@@ -71,7 +71,7 @@ function useSignInFields(props: SignInFormProps) {
   };
 }
 
-/** Klucz dostępu, dostawcy zewnętrzni i odnośnik do rejestracji pod przyciskiem logowania. */
+/** Komponent pokazuje klucz dostępu, dostawców zewnętrznych i odnośnik do rejestracji pod przyciskiem logowania. */
 function SignInExtras({ passkey, providers, registerHref }: SignInFormProps) {
   return (
     <>
@@ -91,7 +91,7 @@ function SignInExtras({ passkey, providers, registerHref }: SignInFormProps) {
   );
 }
 
-/** Ekran logowania: adres, hasło, klucz dostępu i odnośniki do odzyskiwania hasła oraz rejestracji. */
+/** Komponent jest ekranem logowania: adres, hasło, klucz dostępu i odnośniki do odzyskiwania hasła oraz rejestracji. */
 export function SignInForm(props: SignInFormProps) {
   const { status = "idle", error, headingLevel = 1, forgotPasswordHref } = props;
   const fields = useSignInFields(props);

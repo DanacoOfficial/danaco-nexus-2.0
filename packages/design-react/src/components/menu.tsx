@@ -33,7 +33,7 @@ export interface MenuItemData {
   shortcut?: Shortcut;
   destructive?: boolean;
   disabled?: boolean;
-  /** Pozycja wyboru: rola `menuitemradio` z `aria-checked`. */
+  /** Pole zaznacza pozycję wyboru w roli `menuitemradio` z `aria-checked`. */
   checked?: boolean;
   onSelect?: () => void;
 }
@@ -123,7 +123,7 @@ function MenuItemRow({ item, index, active, register, onHover, onRun }: ItemRowP
   );
 }
 
-/** Indeks po przesunięciu o `delta` w liście zawijanej na końcach. */
+/** Funkcja zwraca indeks po przesunięciu o `delta` w liście zawijanej na końcach. */
 function wrap(index: number, delta: number, length: number): number {
   return (index + delta + length) % length;
 }
@@ -137,7 +137,8 @@ interface KeyContext {
   focusTrigger: () => void;
 }
 
-/** Klawiatura otwartego menu: strzałki, Home, End, Enter, Spacja, Esc, Tab i przejście po pierwszej literze. */
+/** Funkcja obsługuje klawiaturę otwartego menu: strzałki, Home, End, Enter, Spację, Esc, Tab i przejście po pierwszej
+/** literze. */
 function handleMenuKey(event: KeyboardEvent, ctx: KeyContext): void {
   if (event.key === "Tab") {
     ctx.setOpen(false);
@@ -194,7 +195,7 @@ interface MenuController {
   onKeyDown: (event: KeyboardEvent) => void;
 }
 
-/** Stan menu: otwarcie, pozycja aktywna, fokus na pozycji i klawiatura. */
+/** Hook przechowuje stan menu: otwarcie, pozycję aktywną, fokus na pozycji i klawiaturę. */
 function useMenuController(items: readonly MenuEntry[]): MenuController {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);

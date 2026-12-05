@@ -34,7 +34,8 @@ from .protocol import FRAME_NAME_DIGITS, READY_MARKER_NAME
 
 
 class FrameRenderRequest(BaseModel):
-    """Zlecenie renderu: adres strony, wymiary, liczba klatek na sekundę i liczba stron."""
+    """Klasa przechowuje zlecenie renderu: adres strony, wymiary, liczbę klatek na sekundę i liczbę
+    stron."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -52,7 +53,8 @@ class FrameRenderRequest(BaseModel):
 
 
 class FrameRenderResult(BaseModel):
-    """Wynik renderu zapisywany także w znaczniku `ready` katalogu klatek."""
+    """Klasa przechowuje wynik renderu, który zapisuje się także w znaczniku `ready` katalogu
+    klatek."""
 
     frames: int
     first_frame: int
@@ -91,7 +93,7 @@ def _run_renderer(request: FrameRenderRequest, mode: str) -> dict[str, Any]:
     environment = {**os.environ, "NODE_PATH": find_playwright_modules(node)}
     try:
         with resources.as_file(script) as script_path:
-            # Reguła Django bierze parametr `request` za żądanie HTTP; tu to model zadania renderu,
+            # Reguła Django bierze parametr `request` za żądanie HTTP; tu to model zadania renderu,.
             # program i argumenty są stałe, a konfiguracja idzie na stdin bez powłoki.
             # nosemgrep: subprocess-injection
             completed = subprocess.run(

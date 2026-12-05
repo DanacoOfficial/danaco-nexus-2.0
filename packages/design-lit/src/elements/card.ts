@@ -14,8 +14,8 @@ import { defineElement, NxElement } from "../base/nx-element.ts";
 import { flag } from "../base/template.ts";
 
 /**
- * Wspólna powierzchnia treści. Z `href` jest odsyłaczem, z `pressable` przyciskiem (`nx-press`),
- * w pozostałych przypadkach zwykłym blokiem. Nagłówek i stopka w gniazdach `header` i `footer`.
+ * Element jest wspólną powierzchnią treści. Z `href` jest odsyłaczem, z `pressable` przyciskiem (`nx-press`),
+ * w pozostałych przypadkach zwykłym blokiem. Nagłówek i stopka leżą w gniazdach `header` i `footer`.
  */
 export class NxCard extends NxElement {
   static override properties = {

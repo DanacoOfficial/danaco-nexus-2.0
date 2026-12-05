@@ -66,11 +66,12 @@ CONNECTION_TIME_S = 10
 
 
 class MachineEnvironmentError(ToolError):
-    """Odpowiedź usługi stref z odmową albo błędem (opis dla modelu)."""
+    """Wyjątek oznacza odpowiedź usługi stref z odmową albo błędem (opis dla modelu)."""
 
 
 class _Connection:
-    """Jedno żądanie do usługi: nagłówek JSON (+ dane), odpowiedź jako ramki JSON (+ dane)."""
+    """Funkcja wysyła jedno żądanie do usługi: nagłówek JSON (+ dane), odpowiedź przychodzi jako
+    ramki JSON (+ dane)."""
 
     def __init__(self, ctx: ToolContext) -> None:
         path = ctx.settings.environments_socket
@@ -202,7 +203,7 @@ def project_directory(ctx: ToolContext, name: str) -> Path:
 
 
 def pack_project(directory: Path, archive: Path) -> tuple[int, int]:
-    """Zwykłe pliki projektu do tar.gz: bez dowiązań, bez katalogów zależności i bez
+    """Funkcja pakuje do tar.gz zwykłe pliki projektu: bez dowiązań, bez katalogów zależności i bez
     wyników stref."""
     file_count = byte = 0
     with tarfile.open(archive, "w:gz", compresslevel=3) as tar:
@@ -247,7 +248,8 @@ def _relative(name: str) -> PurePosixPath:
 
 
 def extract_results(archive: Path, target: Path) -> list[str]:
-    """Wyniki do ``cel`` (w projekcie): tylko zwykłe pliki i katalogi, bez wyjścia poza ``cel``."""
+    """Funkcja rozpakowuje wyniki do ``cel`` (w projekcie): tylko zwykłe pliki i katalogi, bez
+    wyjścia poza ``cel``."""
     if target.is_symlink():
         raise ToolError(f"{target.name} w projekcie jest dowiązaniem — wyników tam nie zapiszę.")
     target.mkdir(exist_ok=True)
@@ -312,7 +314,8 @@ def _save_in_project(directory: Path, relative: str, data: bytes) -> str | None:
 
 
 def pack_chosen(directory: Path, paths: list[str], archive: Path) -> tuple[int, int]:
-    """Wskazane pliki i katalogi projektu (ścieżki względne) do tar.gz — bez dowiązań."""
+    """Funkcja pakuje do tar.gz wskazane pliki i katalogi projektu (ścieżki względne) — bez
+    dowiązań."""
     file_count = byte = 0
     with tarfile.open(archive, "w:gz", compresslevel=3) as tar:
         for text in paths:

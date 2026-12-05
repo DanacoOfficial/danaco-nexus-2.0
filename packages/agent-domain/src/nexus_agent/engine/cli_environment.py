@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 
 
 def read_oauth_token(profile: Path) -> str:
-    """Token OAuth konta Claude wybranego teraz do pracy (``nexus.agent.konta``;
+    """Funkcja zwraca token OAuth konta Claude wybranego teraz do pracy (``nexus.agent.konta``;
     pusty, gdy brak)."""
     account = accounts.choose(profile)
     return account.token if account else ""
@@ -96,7 +96,7 @@ def cli_environment(
     return env
 
 
-# --- konfiguracja CLI agenta (cli_profiles) i pliki przebiegu --------------------------------
+# Sekcja obejmuje konfiguracja CLI agenta (cli_profiles) i pliki przebiegu.
 
 #: Profile konfiguracji CLI: rozmowa (czat, research, strona) i praca na kodzie.
 CHAT_PROFILE = "chat"
@@ -150,7 +150,8 @@ def cli_variables(settings: Settings, profile: str) -> dict[str, str]:
 
 
 def run_effort(settings: Settings, options: RunOptions) -> str:
-    """Effort jawnie według trybu: głos > ``DANACO_NEXUS_2_CLAUDE_EFFORT`` > ``claude_effort_by_mode``."""
+    """Funkcja zwraca effort jawnie według trybu: głos > ``DANACO_NEXUS_2_CLAUDE_EFFORT`` >
+    ``claude_effort_by_mode``."""
     if options.voice and settings.claude_voice_effort:
         return settings.claude_voice_effort
     if settings.claude_effort:

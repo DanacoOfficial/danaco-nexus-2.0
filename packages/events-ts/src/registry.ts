@@ -12,7 +12,7 @@ import { loadJson } from "@nexus/api-contracts";
 
 const REGISTRY_FILE = "events/registry.json";
 
-/** Publikacja albo odczyt sprzeczne z rejestrem typów. */
+/** Błąd oznacza publikację albo odczyt sprzeczne z rejestrem typów. */
 export class RegistryViolationError extends Error {}
 
 export interface EventType {

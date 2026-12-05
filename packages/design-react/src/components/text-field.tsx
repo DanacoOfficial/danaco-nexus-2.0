@@ -28,14 +28,14 @@ export interface TextFieldProps extends BaseProps, NativeInputProps {
   error?: string | undefined;
   optional?: boolean;
   iconStart?: IconSlot;
-  /** Dodatkowa kontrolka po prawej stronie pola (na przykład przycisk „Pokaż hasło”). */
+  /** Pole zawiera dodatkową kontrolkę po prawej stronie pola (na przykład przycisk „Pokaż hasło”). */
   endAction?: ReactNode;
   clearable?: boolean;
   size?: "sm" | "md" | "lg";
   type?: "text" | "email" | "url" | "tel" | "number" | "search" | "password";
-  /** Znacznik kodu jednorazowego: krój kodu i cyfry tabelaryczne. */
+  /** Pole oznacza kod jednorazowy: włącza krój kodu i cyfry tabelaryczne. */
   code?: boolean;
-  /** Kod przekazywany do `describedBy` obok opisu i błędu. */
+  /** Pole zawiera kod przekazywany do `describedBy` obok opisu i błędu. */
   extraDescribedBy?: string;
 }
 
@@ -49,7 +49,7 @@ interface FrameProps {
   children: ReactNode;
 }
 
-/** Powierzchnia pola: obrys, ikona z lewej i kontrolki z prawej wokół natywnego `<input>`. */
+/** Komponent renderuje powierzchnię pola: obrys, ikonę z lewej i kontrolki z prawej wokół natywnego `<input>`. */
 function InputFrame({
   size,
   invalid,
@@ -81,7 +81,7 @@ interface TrailingProps {
   endAction: ReactNode;
 }
 
-/** Kontrolki po prawej stronie pola: przycisk czyszczenia i działanie dodatkowe. */
+/** Komponent renderuje kontrolki po prawej stronie pola: przycisk czyszczenia i działanie dodatkowe. */
 function Trailing({ label, canClear, onClear, endAction }: TrailingProps) {
   return (
     <>
@@ -162,7 +162,7 @@ const InputControl = forwardRef<HTMLInputElement, ControlProps>(function InputCo
 });
 
 /**
- * Pole jednowierszowe. Natywny `<input>` leży w drzewie światła (menedżery haseł),
+ * Komponent jest polem jednowierszowym. Natywny `<input>` leży w drzewie światła (menedżery haseł),
  * a `autocomplete`, `inputmode` i `enterkeyhint` trafiają bezpośrednio do niego.
  */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
@@ -197,7 +197,7 @@ export interface PasswordFieldProps extends Omit<
   passwordRules?: string;
 }
 
-/** Pole hasła z przyciskiem „Pokaż hasło”. Wklejanie jest dozwolone. */
+/** Komponent jest polem hasła z przyciskiem „Pokaż hasło”. Wklejanie jest dozwolone. */
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordField({ autoComplete = "current-password", passwordRules, ...rest }, ref) {
     const [visible, setVisible] = useState(false);
@@ -232,13 +232,14 @@ export interface OneTimeCodeFieldProps extends Omit<
   TextFieldProps,
   "type" | "clearable" | "endAction" | "code" | "maxLength" | "inputMode"
 > {
-  /** Liczba cyfr kodu. */
+  /** Pole zawiera liczbę cyfr kodu. */
   length?: number;
 }
 
 const NON_DIGITS = /\D/g;
 
-/** Pole kodu jednorazowego: same cyfry, podpowiedź `one-time-code`, wklejanie kodu ze spacjami. */
+/** Komponent jest polem kodu jednorazowego: przyjmuje same cyfry, ma podpowiedź `one-time-code` i akceptuje wklejanie
+/** kodu ze spacjami. */
 export const OneTimeCodeField = forwardRef<HTMLInputElement, OneTimeCodeFieldProps>(
   function OneTimeCodeField({ length = 6, onChange, className, ...rest }, ref) {
     return (

@@ -87,7 +87,7 @@ def cluster() -> Iterator[Cluster]:
 
 @pytest.fixture(scope="session")
 def migrated(cluster: Cluster) -> Cluster:
-    """Schemat po `alembic upgrade head` rolą migratora na pustej bazie."""
+    """Funkcja tworzy schemat przez `alembic upgrade head` rolą migratora na pustej bazie."""
     upgrade_head(cluster)
     return cluster
 
@@ -105,7 +105,7 @@ def alembic(cluster: Cluster, *arguments: str) -> subprocess.CompletedProcess[st
 
 
 def app_url(cluster: Cluster) -> URL:
-    """Adres bazy dla roli aplikacji na gnieździe uniksowym tymczasowego klastra."""
+    """Funkcja zwraca adres bazy dla roli aplikacji na gnieździe uniksowym tymczasowego klastra."""
     return URL.create(
         "postgresql+asyncpg",
         username=APP_ROLE,

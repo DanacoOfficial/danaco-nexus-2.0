@@ -30,7 +30,8 @@ LIBPQ_URL = "postgresql+psycopg://"
 
 
 def normalize_url(url: str) -> str:
-    """Adres `postgresql://` jako adres sterownika psycopg 3 używanego przez SQLAlchemy."""
+    """Funkcja zamienia adres `postgresql://` na adres sterownika psycopg 3 używanego przez
+    SQLAlchemy."""
     return (
         url.replace("postgresql://", "postgresql+psycopg://", 1)
         if url.startswith("postgresql://")

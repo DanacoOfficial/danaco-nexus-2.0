@@ -26,7 +26,7 @@ def cluster(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Cluster]:
 
 @pytest.fixture(scope="module")
 def schema_database(cluster: Cluster) -> Cluster:
-    """Baza z zastosowanymi wszystkimi migracjami, uruchomionymi przez migratora."""
+    """Fixture zwraca bazę z zastosowanymi wszystkimi migracjami, uruchomionymi przez migratora."""
     created = empty_database(cluster, "schema_check")
     command.upgrade(build_config(as_migrator(created).url, VERSIONS), "head")
     return created

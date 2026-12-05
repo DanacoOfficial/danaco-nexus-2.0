@@ -46,7 +46,7 @@ function reducedMotionDeclarations(core: readonly ResolvedToken[], indent: strin
 }
 
 /**
- * Jeden arkusz dla wszystkich motywów:
+ * Funkcja zwraca jeden arkusz dla wszystkich motywów:
  * `:root` (tokeny wspólne i motyw jasny), `prefers-color-scheme: dark` bez atrybutu `data-theme`,
  * `[data-theme]` dla motywu wybranego jawnie oraz wyzerowane czasy ruchu przy ograniczonym ruchu.
  */

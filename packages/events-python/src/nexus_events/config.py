@@ -39,7 +39,7 @@ class EventBusSettings:
 
     @classmethod
     def from_environment(cls) -> "EventBusSettings":
-        """Hasło wyłącznie z pliku wskazanego zmienną, nigdy wprost ze zmiennej."""
+        """Funkcja czyta hasło wyłącznie z pliku wskazanego zmienną, nigdy wprost ze zmiennej."""
         missing = [n for n in (ENVIRONMENT_VARIABLE, SOCKET_VARIABLE) if not os.environ.get(n)]
         if missing:
             raise SettingsError(f"brak zmiennych środowiska: {', '.join(missing)}")
@@ -56,7 +56,7 @@ class EventBusSettings:
 
 
 def consumer_name() -> str:
-    """Nazwa konsumenta w grupie: `<host>-<pid>`."""
+    """Funkcja zwraca nazwę konsumenta w grupie: `<host>-<pid>`."""
     return f"{socket.gethostname()}-{os.getpid()}"
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

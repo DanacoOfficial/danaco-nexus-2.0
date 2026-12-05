@@ -25,7 +25,7 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: [
         'src/**/*.test.ts',
-        // Punkt wejścia procesu — logika w usługach objętych testami.
+        // Punkt wejścia procesu jest wyłączony, bo logika leży w usługach objętych testami.
         'src/main.ts',
       ],
       reporter: ['text', 'lcov', 'json-summary'],

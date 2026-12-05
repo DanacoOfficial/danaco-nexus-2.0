@@ -85,7 +85,8 @@ def _optional_project(ctx: ToolContext, name: str) -> Path | None:
 
 
 def _without_paths(result: dict[str, Any]) -> dict[str, Any]:
-    """Opis strefy dla modelu bez ścieżek serwera i bez cudzych identyfikatorów zadań."""
+    """Funkcja zwraca opis strefy dla modelu bez ścieżek serwera i bez cudzych identyfikatorów
+    zadań."""
     clean = {k: v for k, v in result.items() if k not in ("katalog", "migawki")}
     session = clean.get("sesja")
     if isinstance(session, dict):
@@ -291,7 +292,7 @@ def _ui_tree(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any])
 
 Operation = Callable[[ToolContext, EnvironmentInput, dict[str, Any]], ToolResult]
 
-#: Operacje narzędzia według nazwy z parametru ``operacja``.
+#: Funkcja zwraca operacje narzędzia według nazwy z parametru ``operacja``.
 OPERATIONS: dict[str, Operation] = {
     "wykaz": _list,
     "instrukcja": _instructions,

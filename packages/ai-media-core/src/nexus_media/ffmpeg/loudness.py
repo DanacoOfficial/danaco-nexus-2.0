@@ -65,7 +65,8 @@ def parse_measurement(ffmpeg_stderr: str) -> LoudnessMeasurement:
 
 
 def normalize_filter(target: LoudnessTarget, measurement: LoudnessMeasurement) -> str:
-    """Filtr drugiego przebiegu: korekta liniowa z zapisanym pomiarem i powrót do 48 kHz."""
+    """Funkcja zwraca filtr drugiego przebiegu: korektę liniową z zapisanym pomiarem i powrót do 48
+    kHz."""
     return (
         f"{target._base()}:measured_I={measurement.input_i}:measured_TP={measurement.input_tp}"
         f":measured_LRA={measurement.input_lra}:measured_thresh={measurement.input_thresh}"

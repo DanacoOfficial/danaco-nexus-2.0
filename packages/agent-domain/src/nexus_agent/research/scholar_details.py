@@ -21,7 +21,7 @@ from urllib.parse import quote
 
 import httpx
 
-# --- Zapytania ------------------------------------------------------------------------------
+# Sekcja obejmuje Zapytania.
 from nexus_agent.research.scholar import (
     Query,
     _arxiv_text,
@@ -70,7 +70,7 @@ def classify_identifier(identifier: str) -> tuple[str, str]:
 
 
 def _resolve_title(value: str, client: httpx.Client, contact_email: str) -> tuple[str, str]:
-    """Rodzaj i wartość identyfikatora najlepszej pracy znalezionej po tytule."""
+    """Funkcja zwraca rodzaj i wartość identyfikatora najlepszej pracy znalezionej po tytule."""
     found = search(
         Query(value, limit=3, contact_email=contact_email), ["openalex", "crossref"], client
     )
@@ -118,7 +118,8 @@ def _semantic_scholar_details(
 def _collect_details(
     client: httpx.Client, kind: str, value: str, contact_email: str, s2_api_key: str
 ) -> tuple[dict[str, list[Paper]], dict[str, Any], dict[str, str]]:
-    """Dane pracy z kolejnych źródeł: prace według źródła, dodatkowe pola i błędy źródeł."""
+    """Funkcja zwraca dane pracy z kolejnych źródeł: prace według źródła, dodatkowe pola i błędy
+    źródeł."""
     groups: dict[str, list[Paper]] = {}
     extra: dict[str, Any] = {}
     errors: dict[str, str] = {}
@@ -153,7 +154,7 @@ def paper_details(
     contact_email: str = "",
     s2_api_key: str = "",
 ) -> dict[str, Any]:
-    """Szczegóły pracy (OpenAlex + Semantic Scholar, dla arXiv także arXiv)."""
+    """Funkcja zwraca szczegóły pracy (OpenAlex + Semantic Scholar, dla arXiv także arXiv)."""
     kind, value = classify_identifier(identifier)
     own_client = client is None
     client = client or scholar_client()

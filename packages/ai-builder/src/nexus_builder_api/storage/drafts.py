@@ -54,7 +54,7 @@ class DraftStore:
         self.limits = limits or SiteLimits()
 
     def usage(self, site: SiteRef) -> tuple[int, int]:
-        """Łączny rozmiar w bajtach i liczba plików szkicu."""
+        """Funkcja zwraca łączny rozmiar w bajtach i liczbę plików szkicu."""
         (row,) = self.connection.execute(
             "SELECT coalesce(sum(size), 0)::bigint, count(*) FROM builder.site_files"
             " WHERE site_id = %s",

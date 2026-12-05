@@ -21,7 +21,8 @@ PAGE_SIZE_NAME = "SC_PAGE_SIZE"
 
 
 def resident_memory_bytes() -> int:
-    """Pamięć rezydentna procesu w bajtach: ta sama wielkość co `process_resident_memory_bytes`."""
+    """Funkcja zwraca pamięć rezydentną procesu w bajtach: tę samą wielkość co
+    `process_resident_memory_bytes`."""
     fields = PROC_STATM.read_text(encoding="ascii").split()
     return int(fields[1]) * os.sysconf(PAGE_SIZE_NAME)
 

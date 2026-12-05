@@ -106,7 +106,7 @@ interface PaletteState {
   onKeyDown: (event: KeyboardEvent) => void;
 }
 
-/** Stan palety: pozycja aktywna, uruchamianie pozycji, tryby z przedrostków i klawiatura. */
+/** Hook przechowuje stan palety: pozycję aktywną, uruchamianie pozycji, tryby z przedrostków i klawiaturę. */
 function usePalette(props: CommandPaletteProps): PaletteState {
   const { open, onOpenChange, mode, onModeChange, query, onQueryChange, items } = props;
   const input = useRef<HTMLInputElement>(null);
@@ -249,7 +249,8 @@ function ResultList({ id, query, emptyDescription, onAskAssistant, state }: Resu
   );
 }
 
-/** Paleta poleceń (Ctrl K): combobox z listboxem, grupy, tryby `>` `@` `#` `?` i podgląd pozycji. */
+/** Komponent jest paletą poleceń (Ctrl K): comboboxem z listboxem, grupami, trybami `>` `@` `#` `?` i podglądem
+/** pozycji. */
 export function CommandPalette(props: CommandPaletteProps) {
   const { open, onOpenChange, query, onAskAssistant, showPreview = true, className } = props;
   const {
@@ -296,7 +297,7 @@ export function CommandPalette(props: CommandPaletteProps) {
   );
 }
 
-/** Skrót Ctrl K albo ⌘K otwierający paletę. */
+/** Hook rejestruje skrót Ctrl K albo ⌘K, który otwiera paletę. */
 export function useCommandPaletteShortcut(onOpen: () => void): void {
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {

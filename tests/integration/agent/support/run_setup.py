@@ -31,7 +31,7 @@ FAKE_CLAUDE = Path(__file__).resolve().parent.parent / "fake_claude.py"
 
 
 def make_fake_cli(directory: Path) -> Path:
-    """Plik wykonywalny ``claude`` uruchamiający atrapę interpreterem testów."""
+    """Funkcja tworzy plik wykonywalny ``claude``, który uruchamia atrapę interpreterem testów."""
     script = directory / "claude"
     script.write_text(
         f"#!/bin/sh\nexec '{sys.executable}' '{FAKE_CLAUDE}' \"$@\"\n", encoding="utf-8"

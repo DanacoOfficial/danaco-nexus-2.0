@@ -22,7 +22,7 @@ import { IconButton } from "./button.tsx";
 export interface SidePanelProps extends BaseProps {
   heading: string;
   open: boolean;
-  /** Szerokość w pikselach. */
+  /** Pole zawiera szerokość w pikselach. */
   width: number;
   minWidth?: number;
   maxWidth?: number;
@@ -88,7 +88,8 @@ function useResize(
   return { onKeyDown, onPointerDown };
 }
 
-/** Panel boczny z regulacją szerokości: przeciąganie albo strzałki na uchwycie (`role="separator"`). */
+/** Komponent jest panelem bocznym z regulacją szerokości: przeciąganie albo strzałki na uchwycie
+/** (`role="separator"`). */
 export function SidePanel({
   heading,
   open,

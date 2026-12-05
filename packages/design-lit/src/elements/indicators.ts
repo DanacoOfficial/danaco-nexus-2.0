@@ -86,7 +86,7 @@ export class NxProgress extends NxElement {
 
 const RING_STROKE = 3;
 
-/** Pierścień postępu 0–1 w rozmiarach 16, 20 i 24 px. */
+/** Element jest pierścieniem postępu 0–1 w rozmiarach 16, 20 i 24 px. */
 export class NxProgressRing extends NxElement {
   static override properties = {
     value: { type: Number },

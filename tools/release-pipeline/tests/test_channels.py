@@ -139,7 +139,8 @@ def test_automatic_rollback_inherits_promotion_lock(store: Store) -> None:
     path = store.lock_path("internal")
     with Lock(path, wait_s=0) as promotion:
         set_channel(store, "internal", VERSIONS[1], lock=promotion, wait_s=0)
-        # Test dymny nie przeszedł: cofnięcie w tym samym przebiegu, bez zakleszczenia.
+        # Gdy test dymny nie przejdzie, następuje cofnięcie w tym samym przebiegu, bez
+        # zakleszczenia.
         assert rollback(store, "internal", 1, lock=promotion, wait_s=0) == (VERSIONS[1], VERSIONS[0])
         assert promotion.held
         # Cały czas nikt inny nie wejdzie.

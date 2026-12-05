@@ -30,7 +30,7 @@ DIGEST_LENGTH = 32
 
 
 class BlobNotFoundError(FileNotFoundError):
-    """Brak pliku o podanej sumie w magazynie konta."""
+    """Wyjątek oznacza brak pliku o podanej sumie w magazynie konta."""
 
 
 @dataclass(frozen=True)

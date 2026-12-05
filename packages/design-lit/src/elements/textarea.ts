@@ -22,7 +22,7 @@ interface CounterState {
   message: string | undefined;
 }
 
-/** Poziom ostrzeżenia licznika i komunikat po przekroczeniu limitu. */
+/** Funkcja zwraca poziom ostrzeżenia licznika i komunikat po przekroczeniu limitu. */
 function counterState(length: number, max: number | undefined, error: string): CounterState {
   const overflow = max === undefined ? 0 : Math.max(0, length - max);
   const level =

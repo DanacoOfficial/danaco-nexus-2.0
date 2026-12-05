@@ -25,7 +25,7 @@ export interface TooltipProps extends BaseProps {
   content: string;
   shortcut?: Shortcut | undefined;
   side?: "top" | "right" | "bottom" | "left";
-  /** Zwłoka w milisekundach; domyślnie token `--nx-delay-tooltip`. */
+  /** Pole zawiera zwłokę w milisekundach; domyślnie używa tokenu `--nx-delay-tooltip`. */
   delayMs?: number;
   children: ReactNode;
 }
@@ -39,7 +39,7 @@ interface TooltipTimer {
   hide: () => void;
 }
 
-/** Zwłoka pokazania i wspólne okno „bez zwłoki” dla kolejnych dymków. */
+/** Hook zarządza zwłoką pokazania i wspólnym oknem „bez zwłoki” dla kolejnych dymków. */
 function useTooltipTimer(delayMs: number | undefined): TooltipTimer {
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

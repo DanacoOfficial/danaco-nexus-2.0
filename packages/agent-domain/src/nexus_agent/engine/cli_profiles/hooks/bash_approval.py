@@ -54,7 +54,7 @@ MAX_SHELL_DEPTH = 3
 
 
 def segments(command: str) -> list[list[str]]:
-    """Człony polecenia powłoki rozdzielone ``&&``, ``||``, ``;``, ``|``, nowym
+    """Funkcja zwraca człony polecenia powłoki rozdzielone ``&&``, ``||``, ``;``, ``|``, nowym
     wierszem i ``$(…)``."""
     text = re.sub(r"\$\(|`|\)", " ; ", command)
     result = []

@@ -44,7 +44,7 @@ def metered(settings: Settings, ledger: InMemoryCreditLedger) -> AccountServices
     return AccountServices(credits=ledger, plans=ConfiguredPlanPolicy(settings))
 
 
-# --- piaskownica w poleceniu CLI ----------------------------------------------------------
+# Sekcja obejmuje piaskownica w poleceniu CLI.
 
 
 def test_cli_command_is_wrapped_in_sandbox(tmp_path: Path) -> None:
@@ -103,7 +103,7 @@ def test_link_gives_process_proxy_instead_of_host_network(tmp_path: Path) -> Non
     )
     assert variables["NO_PROXY"] == "localhost,127.0.0.1,::1"
     assert str(join.directory) in wrapped, "katalog z gniazdem pośrednika zamontowany do zapisu"
-    # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
+    # Najpierw działa przekaźnik, potem uruchamia się program z niezmienionymi argumentami.
     end = wrapped[wrapped.index("--") + 1 :]
     if end[0] == bwrap_constants.PRLIMIT:
         # Twardy limit zrzutu pamięci obejmuje przekaźnik i program.
@@ -114,7 +114,8 @@ def test_link_gives_process_proxy_instead_of_host_network(tmp_path: Path) -> Non
 
 
 def test_host_network_only_on_explicit_request() -> None:
-    """``DANACO_NEXUS_2_SANDBOX_NETWORK=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
+    """``DANACO_NEXUS_2_SANDBOX_NETWORK=host`` to wyjście awaryjne; literówka nie otwiera pętli
+    zwrotnej."""
     from nexus_agent.sandbox.policy import host_network_enabled
 
     assert host_network_enabled(Settings()) is False
@@ -129,7 +130,7 @@ def test_setting_disables_sandbox_in_run() -> None:
     assert sandbox_active(Settings(sandbox_enabled=False)) is False
 
 
-# --- piaskownica zamknięta przy awarii ----------------------------------------------------
+# Sekcja obejmuje piaskownica zamknięta przy awarii.
 
 
 @pytest.fixture

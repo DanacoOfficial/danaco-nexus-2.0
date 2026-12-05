@@ -22,7 +22,8 @@ CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
 
 
 def render(report: dict[str, Any], price_mismatches: int | None = None) -> str:
-    """Informacja o wydaniu, wynik kontroli gotowości i liczba cen Stripe różnych od cennika (gauge)."""
+    """Funkcja zwraca informację o wydaniu, wynik kontroli gotowości i liczbę cen Stripe różnych od
+    cennika (gauge)."""
     labels = f'component="{COMPONENT}",environment="{report["environment"]}",version="{report["version"]}"'
     lines = [
         "# TYPE nexus_billing_info gauge",

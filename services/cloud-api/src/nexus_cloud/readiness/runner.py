@@ -54,7 +54,8 @@ async def _run_one(runtime: Runtime, name: str, function: CheckFunction, timeout
 
 
 async def run_checks(runtime: Runtime, kind: Kind) -> list[Check]:
-    """Kontrole lekkie zawsze; ciężkie dodatkowo dla `heavy`. Wykonywane równolegle."""
+    """Funkcja wykonuje kontrole lekkie zawsze, a ciężkie dodatkowo dla `heavy`. Kontrole biegną
+    równolegle."""
     selected = [(name, function, CHECK_TIMEOUT_SECONDS) for name, function in LIGHT_CHECKS]
     if kind is Kind.HEAVY:
         selected += [(n, f, HEAVY_CHECK_TIMEOUT_SECONDS) for n, f in HEAVY_CHECKS]

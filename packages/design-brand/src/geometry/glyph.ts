@@ -92,7 +92,7 @@ export const centerDot = (cy = ARCH_CENTER_Y): Dot => ({
   r: DOT_RADIUS,
 });
 
-/** Łuk „n”: oś R 19 wokół (42; 41), nogi w dół do `legEnd`; krawędzie R 25 i R 13. */
+/** Funkcja zwraca łuk „n”: oś R 19 wokół (42; 41), nogi w dół do `legEnd`; krawędzie mają R 25 i R 13. */
 export function archSegments(legEnd = 63): Segment[] {
   const left = ARCH_CENTER_X - ARCH_AXIS_RADIUS;
   const right = ARCH_CENTER_X + ARCH_AXIS_RADIUS;

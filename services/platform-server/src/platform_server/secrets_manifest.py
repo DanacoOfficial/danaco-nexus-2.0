@@ -11,8 +11,10 @@
 """Manifest nazw sekretów: które pliki leżą w katalogu `secrets/` składnika i kto je czyta.
 
 Źródłem nazw jest pole `sekrety` wpisów rejestru `components.json`; tu dochodzą tylko właściciele
-plików i okresy rotacji. Korzenie katalogów pochodzą ze zmiennych środowiska `DANACO_NEXUS_2_ENVIRONMENTS_DIR`
-(dane środowisk), `DANACO_NEXUS_2_SECRETS_DIR` (sekrety) i `DANACO_NEXUS_2_SOCKETS_DIR` (gniazda uniksowe).
+plików i okresy rotacji. Korzenie katalogów pochodzą ze zmiennych środowiska
+`DANACO_NEXUS_2_ENVIRONMENTS_DIR`
+(dane środowisk), `DANACO_NEXUS_2_SECRETS_DIR` (sekrety) i `DANACO_NEXUS_2_SOCKETS_DIR` (gniazda
+uniksowe).
 """
 
 from __future__ import annotations
@@ -26,16 +28,17 @@ from typing import Any
 
 from .registry import SRODOWISKA
 
-# Usługi wspólne środowisk (PostgreSQL, Qdrant, Valkey): dane w <środowiska>/<staging|production>/nexus-home/data.
+# Usługi wspólne środowisk (PostgreSQL, Qdrant, Valkey) trzymają dane w
+# <środowiska>/<staging|production>/nexus-home/data.
 KORZEN_SRODOWISK = Path(os.environ.get("DANACO_NEXUS_2_ENVIRONMENTS_DIR", "environments"))
-#: element, do którego należą usługi wspólne środowiska
+#: Stała wskazuje element, do którego należą usługi wspólne środowiska.
 ELEMENT_USLUG_WSPOLNYCH = "nexus-home"
 ETAP_SRODOWISKA = {"production": "production", "staging": "staging", "test": "test"}
 # Sekrety leżą poza katalogiem danych: ten sam układ katalogów, inny korzeń.
 KORZEN_SEKRETOW = Path(os.environ.get("DANACO_NEXUS_2_SECRETS_DIR", "secrets"))
-#: katalog gniazd uniksowych klastrów PostgreSQL, Valkey i szyny zdarzeń
+#: Stała wskazuje katalog gniazd uniksowych klastrów PostgreSQL, Valkey i szyny zdarzeń.
 KATALOG_GNIAZD = os.environ.get("DANACO_NEXUS_2_SOCKETS_DIR", "sockets")
-# Identyfikator środowiska w rejestrze — katalog środowiska.
+# Słownik mapuje identyfikator środowiska w rejestrze na katalog środowiska.
 KATALOG_SRODOWISKA = {"produkcja": "production", "test": "test", "przedsionek": "staging"}
 KATALOG_SEKRETOW = "secrets"
 WLASCICIEL_DOMYSLNY = "root"
@@ -73,7 +76,8 @@ def katalog_sekretow(korzen: Path, srodowisko: str, skladnik: str) -> Path:
 
 
 def katalog_danych_wspolnych(korzen: Path, instancja: str) -> Path:
-    """Dane usług wspólnych środowiska `instancja` (production, staging, test)."""
+    """Funkcja zwraca ścieżkę danych usług wspólnych środowiska `instancja` (production, staging,
+    test)."""
     return korzen / ETAP_SRODOWISKA[instancja] / ELEMENT_USLUG_WSPOLNYCH / "data"
 
 
@@ -106,7 +110,7 @@ def klucz_uslugi(nazwa: str) -> bool:
 def manifest(
     rejestr: Iterable[dict[str, Any]], srodowiska: Iterable[str] = SRODOWISKA
 ) -> Iterator[Sekret]:
-    """Wszystkie sekrety rejestru w kolejności składników, środowisk i nazw."""
+    """Funkcja zwraca wszystkie sekrety rejestru w kolejności składników, środowisk i nazw."""
     srodowiska = tuple(srodowiska)
     for skladnik in rejestr:
         for srodowisko in srodowiska:

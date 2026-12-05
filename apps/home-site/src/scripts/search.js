@@ -16,7 +16,7 @@ const MAX_RESULTS = 20;
 const normalize = (text) => text.toLocaleLowerCase("pl").replace(/ł/g, "l").normalize("NFD").replace(/[̀-ͯ]/g, "");
 const tokens = (query) => normalize(query).split(/[^a-z0-9]+/).filter(Boolean);
 
-/** Pozycje zawierające każde słowo zapytania, najlepiej dopasowane pierwsze. */
+/** Funkcja zwraca pozycje zawierające każde słowo zapytania, najlepiej dopasowane pierwsze. */
 export function search(index, query) {
   const words = tokens(query);
   if (words.length === 0) return [];

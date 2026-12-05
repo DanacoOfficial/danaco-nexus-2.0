@@ -45,7 +45,7 @@ PAGE_SEPARATOR = "\n\n----- Strona {number} -----\n\n"
 
 
 class PageSink(Protocol):
-    """Odbiorca stron dokumentu w kolejności ich występowania."""
+    """Klasa przyjmuje strony dokumentu w kolejności ich występowania."""
 
     def add_page(self, content: PageContent) -> None:
         """Przyjmuje kolejną stronę."""
@@ -61,7 +61,7 @@ class PageSink(Protocol):
 
 
 def _temporary_path(target: Path) -> Path:
-    """Ścieżka pliku tymczasowego w katalogu docelowym (podmiana atomowa)."""
+    """Funkcja zwraca ścieżkę pliku tymczasowego w katalogu docelowym (podmiana atomowa)."""
     target.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=f".{target.stem}.", suffix=".part", dir=target.parent)
     os.close(handle)
@@ -78,7 +78,7 @@ def _remove_quietly(path: Path) -> None:
 
 @dataclass(slots=True)
 class LayoutRow:
-    """Wiersz wizualny strony: fragmenty tekstu leżące na tej samej wysokości."""
+    """Klasa opisuje wiersz wizualny strony: fragmenty tekstu leżące na tej samej wysokości."""
 
     top: float
     bottom: float
@@ -86,7 +86,7 @@ class LayoutRow:
 
     @property
     def height(self) -> float:
-        """Wysokość wiersza w punktach."""
+        """Funkcja zwraca wysokość wiersza w punktach."""
         return self.bottom - self.top
 
 
@@ -114,13 +114,13 @@ def build_rows(lines: list[OcrLine]) -> list[LayoutRow]:
 
 
 def _char_width(rows: list[LayoutRow]) -> float:
-    """Mediana szerokości znaku na stronie (do odtwarzania odstępów)."""
+    """Funkcja zwraca medianę szerokości znaku na stronie (do odtwarzania odstępów)."""
     widths = [(x1 - x0) / len(text) for row in rows for x0, x1, text in row.segments if text]
     return statistics.median(widths) if widths else 5.0
 
 
 def page_text_with_layout(result: OcrPageResult) -> str:
-    """Tekst strony z odstępami odwzorowującymi położenie bloków."""
+    """Funkcja zwraca tekst strony z odstępami odwzorowującymi położenie bloków."""
     rows = build_rows(result.lines)
     if not rows:
         return ""
@@ -177,7 +177,7 @@ def page_paragraphs(result: OcrPageResult) -> list[tuple[float, list[str]]]:
 
 
 class TxtExporter:
-    """Eksport do pliku tekstowego UTF-8 z zachowaniem układu stron."""
+    """Funkcja eksportuje do pliku tekstowego UTF-8 z zachowaniem układu stron."""
 
     def __init__(self, target: Path) -> None:
         self._target = target
@@ -255,7 +255,7 @@ class DocxExporter:
 
 
 class SearchablePdfExporter:
-    """Eksport do PDF: oryginalne strony z nałożoną niewidoczną warstwą tekstu."""
+    """Funkcja eksportuje do PDF: oryginalne strony z nałożoną niewidoczną warstwą tekstu."""
 
     def __init__(self, base_pdf: Path, target: Path, font_path: Path, rotate_pages: bool) -> None:
         self._base = base_pdf

@@ -67,7 +67,8 @@ STOPPING_EVERY_S = 0.5
 async def list_conversations(
     request: Request, owner: uuid.UUID = Depends(current_owner)
 ) -> list[dict[str, Any]]:
-    """Rozmowy konta od najnowszej, z informacją o trwającym zadaniu (bez rozmów incognito)."""
+    """Funkcja zwraca rozmowy konta od najnowszej, z informacją o trwającym zadaniu (bez rozmów
+    incognito)."""
     async with database_of(request).session() as session:
         rows = (
             await session.scalars(
@@ -212,7 +213,7 @@ async def _stop_tasks(database: Database, conversation_id: uuid.UUID) -> bool:
 async def _load_history(
     database: Database, conversation_id: uuid.UUID
 ) -> tuple[list[Message], list[StoredFile], dict[uuid.UUID, Run], dict[str, ToolCall]]:
-    """Wiadomości, pliki, zadania i wywołania narzędzi rozmowy."""
+    """Funkcja zwraca wiadomości, pliki, zadania i wywołania narzędzi rozmowy."""
     async with database.session() as session:
         messages = (
             await session.scalars(
@@ -276,7 +277,7 @@ async def _incognito_attachments(
 async def get_conversation(
     conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(current_owner)
 ) -> dict[str, Any]:
-    """Rozmowa z historią tur, plikami i stanem bieżącego zadania."""
+    """Funkcja zwraca rozmowę z historią tur, plikami i stanem bieżącego zadania."""
     database = database_of(request)
     conversation = await owned_conversation(database, conversation_id, owner)
     messages, records, runs, calls = await _load_history(database, conversation_id)

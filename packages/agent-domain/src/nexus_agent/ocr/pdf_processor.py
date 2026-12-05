@@ -64,12 +64,12 @@ EXIF_ROTATION: dict[int, int] = {3: 180, 6: 90, 8: 270}
 
 
 class PdfProcessingError(Exception):
-    """Błąd przetwarzania dokumentu PDF z komunikatem dla użytkownika."""
+    """Wyjątek oznacza błąd przetwarzania dokumentu PDF z komunikatem dla użytkownika."""
 
 
 @dataclass(frozen=True, slots=True)
 class PageAnalysis:
-    """Wynik analizy strony pod kątem istniejącej warstwy tekstowej."""
+    """Klasa przechowuje wynik analizy strony pod kątem istniejącej warstwy tekstowej."""
 
     index: int
     needs_ocr: bool
@@ -94,7 +94,7 @@ def open_pdf(path: Path) -> pymupdf.Document:
 
 
 def _image_coverage(page: pymupdf.Page) -> float:
-    """Udział powierzchni strony zajętej przez największy obraz."""
+    """Funkcja zwraca udział powierzchni strony zajętej przez największy obraz."""
     page_area = abs(page.rect)
     if page_area <= 0:
         return 0.0
@@ -158,7 +158,7 @@ def strip_invisible_text(source: Path, pages: list[int], target: Path) -> None:
 
 
 def _frame_dpi(frame: Image.Image, default_dpi: int) -> float:
-    """Rozdzielczość klatki z metadanych albo wartość domyślna."""
+    """Funkcja zwraca rozdzielczość klatki z metadanych albo wartość domyślną."""
     dpi = frame.info.get("dpi")
     # Pillow podaje rozdzielczość TIFF jako IFDRational (numbers.Real, nie float).
     if isinstance(dpi, tuple) and dpi and isinstance(dpi[0], numbers.Real):
@@ -221,7 +221,8 @@ def build_image_container(image_path: Path, target: Path, default_dpi: int) -> l
 def find_text_layer_font(preferred: str = "") -> Path:
     """Wyszukuje czcionkę TrueType z polskimi znakami dla warstwy tekstowej.
 
-    Kolejność: wskazany plik, zmienna ``DANACO_NEXUS_2_TEXT_LAYER_FONT``, znane ścieżki,
+    Kolejność wyszukiwania obejmuje: wskazany plik, zmienna ``DANACO_NEXUS_2_TEXT_LAYER_FONT``,
+    znane ścieżki,
     a następnie przeszukanie katalogów czcionek pod kątem znanych nazw plików.
     """
     for configured in (preferred, os.environ.get("DANACO_NEXUS_2_TEXT_LAYER_FONT", "")):
@@ -260,7 +261,7 @@ class TextLayerWriter:
 
     @property
     def page_count(self) -> int:
-        """Liczba zapisanych stron warstwy."""
+        """Funkcja zwraca liczbę zapisanych stron warstwy."""
         return self._pages
 
     def add_page(self, result: OcrPageResult) -> int:
@@ -333,8 +334,8 @@ def _box(value: object) -> tuple[float, float, float, float]:
 def placement_matrix(
     crop: tuple[float, float, float, float], rotation: int, layer_size: tuple[float, float]
 ) -> tuple[float, ...]:
-    """Macierz ``cm`` umieszczająca warstwę (w układzie strony wyświetlanej)
-    w nieobróconej przestrzeni strony PDF z atrybutem /Rotate."""
+    """Funkcja zwraca macierz ``cm`` umieszczającą warstwę (w układzie strony wyświetlanej) w
+    nieobróconej przestrzeni strony PDF z atrybutem /Rotate."""
     x0, y0, x1, y1 = crop
     crop_width, crop_height = x1 - x0, y1 - y0
     displayed = (crop_width, crop_height) if rotation in (0, 180) else (crop_height, crop_width)
@@ -356,7 +357,7 @@ def _format_number(value: float) -> str:
 
 @dataclass(frozen=True, slots=True)
 class OverlayInstruction:
-    """Powiązanie strony dokumentu ze stroną warstwy tekstowej."""
+    """Klasa przechowuje powiązanie strony dokumentu ze stroną warstwy tekstowej."""
 
     page_index: int
     layer_page: int

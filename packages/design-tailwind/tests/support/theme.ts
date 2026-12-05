@@ -31,7 +31,7 @@ export function ensureTokensBuilt(): string {
   return readFileSync(TOKENS_CSS, "utf8");
 }
 
-/** Nazwy zmiennych `--nx-*` zadeklarowanych w tokens.css. */
+/** Funkcja zwraca nazwy zmiennych `--nx-*` zadeklarowanych w tokens.css. */
 export function declaredTokenNames(tokensCss: string): Set<string> {
   return new Set([...tokensCss.matchAll(/^\s*(--nx-[\w-]+)\s*:/gm)].map((match) => match[1] ?? ""));
 }
@@ -50,7 +50,7 @@ export async function compileClasses(classes: readonly string[]): Promise<string
   return compiler.build([...classes]);
 }
 
-/** Treść reguły dla klasy (bez wcięć), na przykład `background-color: var(--nx-app);`. */
+/** Funkcja zwraca treść reguły dla klasy (bez wcięć), na przykład `background-color: var(--nx-app);`. */
 export function ruleBody(css: string, selector: string): string {
   const start = css.indexOf(`${selector} {`);
   if (start < 0) throw new Error(`Brak reguły ${selector}`);

@@ -34,7 +34,7 @@ export interface PasskeyHandlers {
 }
 
 export interface PasskeyButtonProps extends BaseProps, PasskeyHandlers {
-  /** `sign-in`: logowanie bez hasła; `second-factor`: drugi składnik po haśle. */
+  /** Wariant `sign-in` służy do logowania bez hasła, a `second-factor` jest drugim składnikiem po haśle. */
   variant?: "sign-in" | "second-factor";
   label?: string;
   /** Podpowiedź klucza w polu adresu (`autocomplete="… webauthn"`), gdy przeglądarka ją obsługuje. */
@@ -107,7 +107,7 @@ interface PasskeyFlow {
   start: () => void;
 }
 
-/** Przebieg WebAuthn: żądanie modalne po kliknięciu i opcjonalne żądanie `conditional` od montowania. */
+/** Hook prowadzi przebieg WebAuthn: żądanie modalne po kliknięciu i opcjonalne żądanie `conditional` od montowania. */
 function usePasskeyFlow(handlers: PasskeyHandlers, conditional: boolean): PasskeyFlow {
   const [available, setAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -160,7 +160,7 @@ function usePasskeyFlow(handlers: PasskeyHandlers, conditional: boolean): Passke
 }
 
 /**
- * Przycisk logowania kluczem dostępu (WebAuthn). Ukryty, gdy przeglądarka nie ma
+ * Komponent jest przyciskiem logowania kluczem dostępu (WebAuthn). Ukryty, gdy przeglądarka nie ma
  * `window.PublicKeyCredential`. Anulowanie okna przeglądarki nie jest błędem widocznym dla użytkownika.
  */
 export function PasskeyButton({

@@ -164,7 +164,8 @@ async def call_tool(config_path: str, name: str, arguments: dict[str, Any]) -> d
 
 
 class Input:
-    """Wiadomości ze standardowego wejścia (JSON w wierszu), z czekaniem ograniczonym czasem."""
+    """Klasa czyta wiadomości ze standardowego wejścia (JSON w wierszu), z czekaniem ograniczonym
+    czasem."""
 
     def __init__(self) -> None:
         self.buffer = b""
@@ -189,7 +190,7 @@ class Input:
 
 
 def content(row: str) -> str:
-    """Tekst wiadomości użytkownika z wiersza stream-json."""
+    """Funkcja zwraca tekst wiadomości użytkownika z wiersza stream-json."""
     content = json.loads(row)["message"]["content"]
     if isinstance(content, str):
         return content

@@ -43,7 +43,7 @@ class FakeReceipts implements IdentityReceipts {
   }
 }
 
-/** Dane konta składnika w bazie: tabela z wierszami konta i licznik wywołań usuwania. */
+/** Klasa przechowuje dane konta składnika w bazie: tabelę z wierszami konta i licznik wywołań usuwania. */
 class AccountData {
   calls = 0;
 

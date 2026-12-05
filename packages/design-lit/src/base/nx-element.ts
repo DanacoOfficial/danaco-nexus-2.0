@@ -15,19 +15,19 @@ let counter = 0;
 
 const registered = new Set<string>();
 
-/** Nazwy elementów `nx-*` zarejestrowanych przez ten pakiet (bez `nx-icon` z pakietu ikon). */
+/** Funkcja zwraca nazwy elementów `nx-*` zarejestrowanych przez ten pakiet (bez `nx-icon` z pakietu ikon). */
 export function registeredElements(): readonly string[] {
   return [...registered];
 }
 
-/** Kolejny unikalny identyfikator do powiązań ARIA (`aria-labelledby`, `for`). */
+/** Funkcja zwraca kolejny unikalny identyfikator do powiązań ARIA (`aria-labelledby`, `for`). */
 export function nextId(prefix = "nx"): string {
   counter += 1;
   return `${prefix}-${String(counter)}`;
 }
 
 /**
- * Baza elementów `nx-*`. Znaczniki powstają w drzewie światła (bez Shadow DOM), więc powiązania
+ * Klasa jest bazą elementów `nx-*`. Znaczniki powstają w drzewie światła (bez Shadow DOM), więc powiązania
  * `for` i `aria-*` działają między elementami, a menedżery haseł widzą natywne pola. Dzieci
  * zapisane w znaczniku są przy pierwszym podłączeniu zbierane i wstawiane tam, gdzie szablon
  * wywoła `slotted()` (odpowiednik `<slot>`; nazwane przez atrybut `slot`).
@@ -61,7 +61,7 @@ export class NxElement extends LitElement {
     this.replaceChildren();
   }
 
-  /** Węzły przekazane w znaczniku elementu, w kolejności zapisu. */
+  /** Metoda zwraca węzły przekazane w znaczniku elementu, w kolejności zapisu. */
   protected slotted(name = ""): Node[] {
     return this.#slots.get(name) ?? [];
   }

@@ -65,7 +65,7 @@ interface RegistrationFields {
   submit: () => void;
 }
 
-/** Stan pól rejestracji i walidacja po stronie przeglądarki. */
+/** Hook przechowuje stan pól rejestracji i waliduje je po stronie przeglądarki. */
 function useRegistrationFields(props: RegistrationFormProps): RegistrationFields {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -182,7 +182,7 @@ function TermsField({ fields, termsHref }: { fields: RegistrationFields; termsHr
   );
 }
 
-/** Ekran rejestracji: adres, hasło ze wskaźnikiem długości i zgoda na regulamin. */
+/** Komponent jest ekranem rejestracji: adres, hasło ze wskaźnikiem długości i zgoda na regulamin. */
 export function RegistrationForm(props: RegistrationFormProps) {
   const {
     status = "idle",

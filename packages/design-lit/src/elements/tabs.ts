@@ -93,7 +93,7 @@ export class NxTabs extends NxElement {
     </button>`;
   }
 
-  /** Treść panelu aktywnej zakładki: gniazdo `panel-<wartość>`, a gdy go brak, gniazdo domyślne. */
+  /** Treść panelu aktywnej zakładki pochodzi z gniazda `panel-<wartość>`, a gdy go brak, z gniazda domyślnego. */
   #panel(): Node[] {
     return this.hasSlotted(`panel-${this.value}`)
       ? this.slotted(`panel-${this.value}`)

@@ -10,7 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Przydziały kredytów: plan, odnowienie, doładowanie i bilans otwarcia.
 
-Przydziału startowego nie ma (decyzja o braku przydziału startowego `start`): konto z planem z AI dostaje przydział `plan` za pierwszą
+Przydziału startowego nie ma (decyzja o braku przydziału startowego `start`): konto z planem z AI
+dostaje przydział `plan` za pierwszą
 opłaconą fakturę, a plan bez kredytów okresu (`credits_per_period` puste lub 0) nie księguje nic.
 Idempotencję daje identyfikator obiektu Stripe (`in_…` faktury, `cs_…` sesji płatności).
 """
@@ -29,7 +30,8 @@ DEFAULT_PLAN_CREDIT_CAP_PERIODS = 2
 
 
 def top_up_credits(amount_minor: int) -> int:
-    """Kredyty za doładowanie: `amount_minor × 30 / 100`, zaokrąglone w dół do całych kredytów."""
+    """Funkcja zwraca kredyty za doładowanie: `amount_minor × 30 / 100`, zaokrąglone w dół do całych
+    kredytów."""
     if amount_minor <= 0:
         raise ValueError("kwota doładowania musi być dodatnia")
     return amount_minor * CREDITS_PER_PLN // MINOR_UNITS_PER_PLN
@@ -69,7 +71,8 @@ async def grant_renewal(
     plan_code: str,
     cap_periods: int | None = DEFAULT_PLAN_CREDIT_CAP_PERIODS,
 ) -> Entry | None:
-    """Dopisuje przydział okresu; saldo po odnowieniu nie przekracza `cap_periods × credits_per_period`.
+    """Dopisuje przydział okresu; saldo po odnowieniu nie przekracza `cap_periods ×
+    credits_per_period`.
 
     Granica (kumulacja kredytów z planu) ogranicza tylko odnowienie; doładowania nie mają granicy.
     Powtórzenie tej samej faktury zwraca wpis bez zmian, także gdy granica obcięłaby przydział.

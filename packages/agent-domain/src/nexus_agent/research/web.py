@@ -143,11 +143,11 @@ def _page(
     return page
 
 
-# --- Wyszukiwanie w sieci (zapas, gdy wbudowane WebSearch jest niedostępne) ----------------
+# Sekcja obejmuje Wyszukiwanie w sieci (zapas, gdy wbudowane WebSearch jest niedostępne).
 
 
 class _DuckDuckGoParser(HTMLParser):
-    """Wyniki strony html.duckduckgo.com: tytuł, adres, fragment."""
+    """Funkcja zwraca wyniki strony html.duckduckgo.com: tytuł, adres, fragment."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -196,7 +196,7 @@ def web_search(
     searxng_url: str = "",
     timeout: float = 20,
 ) -> list[dict[str, str]]:
-    """Wyszukiwanie w sieci: SearXNG (jeśli skonfigurowany) albo DuckDuckGo w wersji HTML."""
+    """Funkcja wyszukuje w sieci: SearXNG (jeśli skonfigurowany) albo DuckDuckGo w wersji HTML."""
     own_client = client is None
     client = client or httpx.Client(
         timeout=timeout, headers={"User-Agent": USER_AGENT}, follow_redirects=True

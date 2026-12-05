@@ -44,7 +44,7 @@ ALL_CODES = tuple(range(256))
 REAL_RM = "/usr/bin/rm"
 
 
-#: Limit czasu jednego kroku oznaczania wyników jako treści AI (``pochodzenie``).
+#: Stała określa limit czasu jednego kroku oznaczania wyników jako treści AI (``pochodzenie``).
 MARKING_S = 120
 
 
@@ -57,14 +57,17 @@ SHELL_BINARY = "/usr/bin/bash"
 REDIRECT = 'exec "$0" "$@" >"$HOME/output.log" 2>"$HOME/errors.log"'
 
 
-#: Środowisko systemu (``sandbox_environment.program_environment``): pełny PATH i położenia SDK.
+#: Stała opisuje środowisko systemu (``sandbox_environment.program_environment``): pełny PATH i
+#: położenia SDK.
 #: Proces
-#: roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie między innymi pythona, javy, blendera
+#: roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie między innymi pythona, javy,
+#: blendera
 #: i narzędzi Rusta, a ``rustup`` bez ``RUSTUP_HOME`` nie wybierał wersji.
 _system_environment = sandbox_environment.system_environment
 
 
-#: Pamięci podręczne serwera (modele, moduły Go, wspólne zależności Gradle i Mavena) — do odczytu.
+#: Stała wymienia pamięci podręczne serwera (modele, moduły Go, wspólne zależności Gradle i Mavena)
+#: — tylko do odczytu.
 CACHE_MEMORY = bwrap_constants.SERVER_MEMORY
 
 
@@ -87,7 +90,7 @@ def _without_acl(directory: Path) -> None:
 
 @dataclass
 class ProgramRun:
-    """Wynik jednego uruchomienia programu w piaskownicy."""
+    """Klasa przechowuje wynik jednego uruchomienia programu w piaskownicy."""
 
     returncode: int
     stderr: str
@@ -106,7 +109,8 @@ def require_sandbox() -> None:
 
 
 def prepare_workdir(ctx: ToolContext) -> tuple[Path, Path]:
-    """Katalog roboczy zadania i ukryty katalog domowy programu (z ``rm`` i nakładkami nazw)."""
+    """Funkcja tworzy katalog roboczy zadania i ukryty katalog domowy programu (z ``rm`` i
+    nakładkami nazw)."""
     directory = ctx.output_path("work").parent / "work"
     home = directory / ".home"
     home.mkdir(parents=True)
@@ -125,7 +129,8 @@ def prepare_workdir(ctx: ToolContext) -> tuple[Path, Path]:
 
 
 def _program_variables(home: Path, memory: Path | None) -> dict[str, str]:
-    """Zmienne środowiska programu: katalog domowy, tryb offline modeli i PATH z ``.bin``."""
+    """Funkcja zwraca zmienne środowiska programu: katalog domowy, tryb offline modeli i PATH z
+    ``.bin``."""
     extra = {
         **sandbox_environment.program_environment(home, memory=memory),
         "HOME": str(home),
@@ -149,8 +154,8 @@ def _program_variables(home: Path, memory: Path | None) -> dict[str, str]:
 def _prepare_environment(
     ctx: ToolContext, home: Path
 ) -> tuple[Path | None, dict[str, str], tuple[Any, ...]]:
-    """Pamięć budów konta, zmienne środowiska programu i podpięcia zapisu SDK."""
-    # Konto próbne bez trwałej pamięci budów: zależności w katalogu zadania.
+    """Funkcja zwraca pamięć budów konta, zmienne środowiska programu i podpięcia zapisu SDK."""
+    # Konto próbne bez trwałej pamięci budów trzyma zależności w katalogu zadania.
     memory = (
         None
         if ctx.guest
@@ -160,8 +165,8 @@ def _prepare_environment(
     extra = _program_variables(home, memory)
     # Gradle bierze przekaźnik sieci z gradle.properties (network_proxy.JAVA_PROPERTIES).
     sandbox_environment.gradle_settings(Path(extra["GRADLE_USER_HOME"]))
-    # Zapis Fluttera (blokada, katalogi robocze wtyczki Gradle) do katalogu zadania — bez kopii
-    # programu.
+    # Funkcja kieruje zapis Fluttera (blokada, katalogi robocze wtyczki Gradle) do katalogu zadania
+    # — bez kopii programu.
     return memory, extra, bwrap_overlay.sdk_write(home)
 
 

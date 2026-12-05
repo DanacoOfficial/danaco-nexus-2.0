@@ -29,7 +29,7 @@ API = "https://danaco-nexus.pl"
 #: Publiczny adres serwera, na którym działa sprawdzana instalacja (ns341156).
 SERVER_ADDRESS = "5.39.69.152"
 H = {"X-Nexus-Request": "1"}
-#: Usługi serwera na pętli zwrotnej: API Nexusa, Qdrant, serwer chmury.
+#: Stała wymienia porty usług serwera na pętli zwrotnej: API Nexusa, Qdrant, serwer chmury.
 SERVER_SERVICES = (8930, 6335, 8940)
 CODE_PROJECT = "dym-izolacji-siec"
 #: Wyjście gita, gdy połączenie w ogóle nie powstało (pusta przestrzeń sieciowa piaskownicy).
@@ -55,7 +55,8 @@ async def account(name: str) -> tuple[httpx.AsyncClient, httpx.AsyncClient, str,
 
 
 async def code_sandbox(client: httpx.AsyncClient, server_address: str) -> list[tuple[str, bool]]:
-    """Terminal modułu Kod konta A: sieć piaskownicy tylko przez pośrednika, bez usług serwera."""
+    """Test sprawdza terminal modułu Kod konta A: sieć piaskownicy działa tylko przez pośrednika,
+    bez usług serwera."""
     results: list[tuple[str, bool]] = []
     r = await client.post("/api/kod/projekty", json={"name": CODE_PROJECT}, headers=H)
     if r.status_code != 201:
@@ -69,7 +70,8 @@ async def code_sandbox(client: httpx.AsyncClient, server_address: str) -> list[t
         r = await command("bash -c 'exec 3<>/dev/tcp/127.0.0.1/6335'")
         description = f"terminal Kod: bash -c /dev/tcp/127.0.0.1/6335 odrzucone ({r.status_code})"
         results.append((description, r.status_code != 200))
-        # git ls-remote to droga do sieci bez znaków powłoki: na sieci hosta dostałby odpowiedź
+        # Polecenie git ls-remote to droga do sieci bez znaków powłoki: na sieci hosta dostałby
+        # odpowiedź
         # HTTP usługi, w piaskownicy bez sieci hosta nie nawiązuje połączenia.
         for port in SERVER_SERVICES:
             r = await command(f"git ls-remote http://127.0.0.1:{port}/")
@@ -81,7 +83,8 @@ async def code_sandbox(client: httpx.AsyncClient, server_address: str) -> list[t
             output = r.json().get("wyjscie", "") if r.status_code == 200 else r.text
             ok = r.status_code == 200 and any(char in output for char in MISSING_CONNECTION)
             results.append((f"terminal Kod nie łączy się z 127.0.0.1:{port}", ok))
-        # Przez pośrednika (HTTPS_PROXY w piaskownicy): adres serwera i porty spoza listy — 403.
+        # Przez pośrednika (HTTPS_PROXY w piaskownicy) adres serwera i porty spoza listy dają
+        # odpowiedź 403.
         for target in (
             f"https://{server_address}/",
             f"https://{server_address}:993/",

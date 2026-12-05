@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import type { ShellContext } from "../../src/core/types.ts";
 
-/** Kontekst konta Free w Nexus Mail, zgodny ze schematem `shell-context.schema.json`. */
+/** Funkcja zwraca kontekst konta Free w Nexus Mail, zgodny ze schematem `shell-context.schema.json`. */
 export function freeContext(overrides: Partial<ShellContext> = {}): ShellContext {
   return {
     context_version: 1,

@@ -38,7 +38,7 @@ export interface AgentRun {
   state: "queued" | "running" | "done" | "error" | "stopped" | "awaiting-input";
   queuePosition?: number;
   steps: readonly AgentStepData[];
-  /** Znacznik czasu ISO początku pracy; źródło zegara. */
+  /** Pole zawiera znacznik czasu ISO początku pracy i służy jako źródło zegara. */
   startedAt?: string;
   durationMs?: number;
   question?: { text: string; options: readonly { label: string; value: string }[] };
@@ -95,7 +95,7 @@ const STEP_ICON: Record<Exclude<AgentStepState, "running">, string> = {
 };
 
 /**
- * Karta pracy agenta: plan kroków, krok bieżący, zegar, dziennik i zatrzymanie. Działania
+ * Element jest kartą pracy agenta: plan kroków, krok bieżący, zegar, dziennik i zatrzymanie. Działania
  * zgłaszają `nx-stop`, `nx-resume`, `nx-cancel`, `nx-retry-step`, `nx-skip-step` i `nx-answer`;
  * przyciski wznowienia, anulowania, ponowienia i pominięcia pokazują atrybuty `can-*`.
  */
@@ -111,7 +111,7 @@ export class NxAgentStatus extends NxElement {
   };
 
   declare run: AgentRun;
-  /** Własny stan zwinięcia: początkowo rozwinięty podczas pracy, błędu i pytania. */
+  /** Pole przechowuje własny stan zwinięcia: początkowo karta jest rozwinięta podczas pracy, błędu i pytania. */
   declare expanded: boolean | undefined;
   declare canResume: boolean;
   declare canCancel: boolean;

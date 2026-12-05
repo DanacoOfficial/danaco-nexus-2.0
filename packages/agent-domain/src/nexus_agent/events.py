@@ -32,19 +32,19 @@ logger = logging.getLogger(__name__)
 CHANNEL_PREFIX = "nexus:run:"
 # Nowe zadanie w kolejce – proces roboczy podejmuje je od razu, bez czekania na odpytanie bazy.
 QUEUE_CHANNEL = "nexus:queue"
-# Zakończone zadanie: JSON {"run_id", "conversation_id", "status", "title"}.
+# Zakończone zadanie opisuje JSON {"run_id", "conversation_id", "status", "title"}.
 FINISHED_CHANNEL = "nexus:run-finished"
 FALLBACK_POLL_SECONDS = 0.25
 RETRY_AFTER_ERROR_SECONDS = 30.0
 
 
 def channel(run_id: uuid.UUID) -> str:
-    """Kanał powiadomień zadania."""
+    """Funkcja zwraca kanał powiadomień zadania."""
     return f"{CHANNEL_PREFIX}{run_id}"
 
 
 class EventBus:
-    """Publikacja i oczekiwanie na powiadomienia o zdarzeniach zadań."""
+    """Klasa publikuje powiadomienia o zdarzeniach zadań i czeka na nie."""
 
     def __init__(self, redis_url: str) -> None:
         self._url = redis_url

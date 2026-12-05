@@ -54,11 +54,12 @@ from nexus_agent.tools.base import (
 DIRECTORY = "zewnetrzne"
 #: Ile najwyżej plików pobieramy w jednym wywołaniu.
 MAX_FILES = 60
-#: Limit jednego pliku. Biblioteki z CDN-ów mieszczą się w tym z zapasem.
+#: Stała określa limit jednego pliku. Biblioteki z CDN-ów mieszczą się w tym z zapasem.
 MAX_BYTES = 8 * 1024 * 1024
 DOWNLOAD_TIME_S = 25
 
-#: Adres zasobu wczytywanego przez stronę. Liczy się element, nie sam atrybut: ``href``
+#: Wzorzec wykrywa adres zasobu wczytywanego przez stronę. Liczy się element, nie sam atrybut:
+#: ``href``
 #: na ``<link>`` to arkusz do pobrania, ``href`` na ``<a>`` to odsyłacz w treści — tego
 #: drugiego nie wolno ściągać ani podmieniać, bo to cudza strona, a nie zasób.
 ADDRESS_IN_ATTRIBUTE = re.compile(
@@ -73,7 +74,8 @@ GOOGLE_FONTS = ("fonts.googleapis.com", "fonts.gstatic.com")
 
 
 def _addresses(content: str) -> list[str]:
-    """Adresy zasobów wczytywanych z sieci, w kolejności wystąpienia, bez powtórzeń."""
+    """Funkcja zwraca adresy zasobów wczytywanych z sieci, w kolejności wystąpienia, bez
+    powtórzeń."""
     result: list[str] = []
     from_attributes = [
         match.group(1) or match.group(2) for match in ADDRESS_IN_ATTRIBUTE.finditer(content)
@@ -89,7 +91,7 @@ def _addresses(content: str) -> list[str]:
 
 
 def _local_name(address: str) -> str:
-    """Ścieżka w szkicu dla pobranego pliku: ``zewnetrzne/<serwer>/<nazwa>``.
+    """Funkcja zwraca ścieżkę w szkicu dla pobranego pliku: ``zewnetrzne/<serwer>/<nazwa>``.
 
     Nazwa bierze się z adresu, ale przechodzi przez sito dozwolonych znaków — szkic strony
     nie przyjmie pliku z zapytaniem, ukośnikiem wstecznym ani polską literą w nazwie.

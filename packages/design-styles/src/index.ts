@@ -12,7 +12,7 @@ import { componentCss, type ComponentStyleName } from "./generated/component-css
 
 export { componentCss, type ComponentStyleName };
 
-/** Nazwy arkuszy w kolejności kaskady: reguły wspólne i ruch, potem komponenty alfabetycznie. */
+/** Stała zawiera nazwy arkuszy w kolejności kaskady: reguły wspólne i ruch, potem komponenty alfabetycznie. */
 export const componentStyleNames = Object.keys(componentCss) as ComponentStyleName[];
 
 /** Skleja wskazane arkusze (domyślnie wszystkie) w jeden tekst CSS. */
@@ -20,7 +20,7 @@ export function bundleCss(names: readonly ComponentStyleName[] = componentStyleN
   return names.map((name) => componentCss[name]).join("\n");
 }
 
-/** Arkusz do `adoptedStyleSheets` (Lit, cień DOM) albo `document.adoptedStyleSheets`. */
+/** Funkcja tworzy arkusz do `adoptedStyleSheets` (Lit, cień DOM) albo `document.adoptedStyleSheets`. */
 export function createStyleSheet(
   names: readonly ComponentStyleName[] = componentStyleNames,
 ): CSSStyleSheet {

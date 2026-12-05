@@ -69,7 +69,7 @@ OPENALEX_SELECT = (
 )
 
 
-# Dziedziny Semantic Scholar (fieldsOfStudy) i ich polskie nazwy.
+# Stała mapuje dziedziny Semantic Scholar (fieldsOfStudy) na ich polskie nazwy.
 FIELDS_OF_STUDY = {
     "informatyka": "Computer Science",
     "medycyna": "Medicine",
@@ -102,12 +102,12 @@ FIELDS_OF_STUDY = {
 
 
 class ScholarError(Exception):
-    """Błąd bazy prac naukowych."""
+    """Wyjątek oznacza błąd bazy prac naukowych."""
 
 
 @dataclass(slots=True)
 class Paper:
-    """Praca naukowa w ujednoliconej postaci."""
+    """Klasa opisuje pracę naukową w ujednoliconej postaci."""
 
     title: str
     authors: list[str] = field(default_factory=list)
@@ -125,7 +125,7 @@ class Paper:
     rank: float = 0.0
 
     def as_dict(self, abstract_chars: int = 1500) -> dict[str, Any]:
-        """Słownik wyniku (skrócony abstrakt, cytowanie APA)."""
+        """Metoda zwraca słownik wyniku (skrócony abstrakt, cytowanie APA)."""
         data = asdict(self)
         data.pop("rank")
         if abstract_chars and len(self.abstract) > abstract_chars:
@@ -171,7 +171,7 @@ def _author_apa(name: str) -> str:
 
 
 def apa_citation(paper: Paper) -> str:
-    """Cytowanie w stylu APA 7 (do listy źródeł raportu)."""
+    """Metoda zwraca cytowanie w stylu APA 7 (do listy źródeł raportu)."""
     authors = [_author_apa(name) for name in paper.authors if clean_text(name)]
     if len(authors) > 20:
         author_text = ", ".join(authors[:19]) + ", … " + authors[-1]
@@ -201,7 +201,7 @@ def _abstract_from_index(index: dict[str, list[int]] | None) -> str:
     return " ".join(positions[key] for key in sorted(positions))
 
 
-# --- Parsowanie odpowiedzi poszczególnych baz ---------------------------------------------
+# Sekcja obejmuje Parsowanie odpowiedzi poszczególnych baz.
 
 
 def parse_openalex(item: dict[str, Any]) -> Paper:

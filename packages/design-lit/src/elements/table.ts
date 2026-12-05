@@ -16,7 +16,7 @@ import { ariaTrue, attr, flag, renderIcon, type Renderable } from "../base/templ
 export interface TableColumn<T = unknown> {
   key: string;
   label: string;
-  /** Wyrównanie do prawej i cyfry tabelaryczne. */
+  /** Pole włącza wyrównanie do prawej i cyfry tabelaryczne. */
   numeric?: boolean;
   sortable?: boolean;
   width?: string;
@@ -35,7 +35,8 @@ function ariaSort(active: boolean, sort: TableSort | undefined, sortable: boolea
   return sortable ? "none" : undefined;
 }
 
-/** Tabela z sortowaniem i zaznaczaniem; kolumny liczbowe do prawej, wczytywanie przez szkielet. */
+/** Element jest tabelą z sortowaniem i zaznaczaniem; kolumny liczbowe wyrównuje do prawej, a wczytywanie pokazuje
+/** przez szkielet. */
 export class NxTable<T = unknown> extends NxElement {
   static override properties = {
     label: { type: String },
@@ -52,7 +53,7 @@ export class NxTable<T = unknown> extends NxElement {
   declare label: string;
   declare columns: readonly TableColumn<T>[];
   declare rows: readonly T[];
-  /** Identyfikator wiersza; domyślnie pole `id`. */
+  /** Funkcja zwraca identyfikator wiersza; domyślnie jest to pole `id`. */
   declare rowId: (row: T) => string;
   declare sort: TableSort | undefined;
   /** Lista zaznaczonych identyfikatorów włącza zaznaczanie wierszy. */

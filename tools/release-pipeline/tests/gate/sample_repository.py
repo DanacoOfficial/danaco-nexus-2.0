@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Wspólne elementy repozytorium próbnego kontroli jakości: pliki czystego repozytorium i celowe błędy."""
+"""Wspólne elementy repozytorium próbnego kontroli jakości: pliki czystego repozytorium i celowe
+błędy."""
 
 from __future__ import annotations
 
@@ -98,7 +99,8 @@ def pyproject(requires: str, dependencies: tuple[str, ...], url: str = INDEX) ->
 
 @dataclass
 class SampleBase:
-    """Zbudowane raz elementy repozytorium próbnego: koło z lokalnego indeksu i blokady z narzędzi."""
+    """Klasa przechowuje zbudowane raz elementy repozytorium próbnego: koło z lokalnego indeksu i
+    blokady z narzędzi."""
 
     server: Path
     wheel_checksum: str
@@ -109,7 +111,8 @@ class SampleBase:
     def uv_lock(
         self, requires: str = "==3.12.*", dependencies: tuple[str, ...] = ("nexus-api-contracts",)
     ) -> str:
-        """`uv.lock` wygenerowany przez `uv`; adres lokalnego indeksu zamieniony na docelowy."""
+        """Funkcja zwraca `uv.lock` wygenerowany przez `uv`; adres lokalnego indeksu zamienia na
+        docelowy."""
         port = free_port()
         server = subprocess.Popen(
             [
@@ -143,7 +146,8 @@ class SampleBase:
 
 
 def build_sample_base(directory: Path) -> SampleBase:
-    """Koło `nexus-api-contracts` w lokalnym indeksie i blokada `pnpm` budowane raz na moduł testów."""
+    """Fixture buduje raz na moduł testów koło `nexus-api-contracts` w lokalnym indeksie i blokadę
+    `pnpm`."""
     source = directory / "source"
     (source / "nexus_api_contracts").mkdir(parents=True)
     (source / "nexus_api_contracts" / "__init__.py").write_text("x = 1\n", encoding="utf-8")
@@ -185,7 +189,8 @@ def skeleton_files() -> dict[str, str]:
 
 
 def package_json() -> str:
-    """`package.json` szkieletu z polami próbki i zainstalowanym `pnpm` (jak `server_tool_versions`)."""
+    """Funkcja zwraca `package.json` szkieletu z polami próbki i zainstalowanym `pnpm` (jak
+    `server_tool_versions`)."""
     skeleton = json.loads(skeleton_files()["package.json"])
     installed = subprocess.run(
         ["pnpm", "--version"], check=True, capture_output=True, text=True
@@ -195,7 +200,8 @@ def package_json() -> str:
 
 
 def clean_files(sample_base: SampleBase) -> dict[str, str]:
-    """Szkielet repozytorium z kodem i blokadami pierwszego PR; kod leży w układzie z załącznika „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”."""
+    """Szkielet repozytorium z kodem i blokadami pierwszego PR; kod leży w układzie z załącznika
+    „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”."""
     return skeleton_files() | {
         ".env.example": "DANACO_NEXUS_2_URL=http://127.0.0.1:9201\n",
         "pyproject.toml": pyproject("==3.12.*", ("nexus-api-contracts",)),
@@ -216,7 +222,7 @@ def clean_files(sample_base: SampleBase) -> dict[str, str]:
 
 @dataclass
 class Environment:
-    """Dodatki zmieniające przebieg poza plikami repozytorium."""
+    """Pole zawiera dodatki zmieniające przebieg poza plikami repozytorium."""
 
     variables: dict[str, str] = field(default_factory=dict)
     checksum_in_register: str = ""

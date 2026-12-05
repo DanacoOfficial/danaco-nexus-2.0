@@ -13,7 +13,8 @@
 Biblioteki `stripe` nie ma w zależnościach; Nexus rozmawia ze Stripe przez publiczne API REST
 (`httpx`). Protokół `StripeClient` pozwala podstawić w testach atrapę bez sieci.
 Każda operacja zmieniająca stan wymaga deterministycznego klucza idempotencji
-(`nexus-billing:<operacja>:<identyfikator Nexusa>`), więc ponowienie po awarii nie tworzy drugiego obiektu.
+(`nexus-billing:<operacja>:<identyfikator Nexusa>`), więc ponowienie po awarii nie tworzy drugiego
+obiektu.
 """
 
 from __future__ import annotations
@@ -73,7 +74,8 @@ class StripeClient(Protocol):
         ...
 
     async def get_subscription(self, subscription_id: str) -> dict[str, Any]:
-        """Odpowiedź zawiera `RESPONSE_TIME_KEY`: chwilę według zegara Stripe (jak `created` zdarzeń)."""
+        """Odpowiedź zawiera `RESPONSE_TIME_KEY`: chwilę według zegara Stripe (jak `created`
+        zdarzeń)."""
         ...
 
     async def update_subscription(
@@ -106,13 +108,15 @@ class StripeClient(Protocol):
     async def list_credit_notes(self, invoice_id: str) -> list[dict[str, Any]]: ...
 
     async def find_promotion_code(self, code: str) -> dict[str, Any] | None:
-        """Aktywny kod promocyjny o danym zapisie z rozwiniętym kuponem albo `None`."""
+        """Metoda zwraca aktywny kod promocyjny o danym zapisie z rozwiniętym kuponem albo
+        `None`."""
         ...
 
     async def get_price(self, price_id: str) -> dict[str, Any]: ...
 
     async def list_prices(self, lookup_keys: Sequence[str]) -> list[dict[str, Any]]:
-        """Aktywne ceny o podanych kluczach wyszukiwania (zgodność z `pricing.json`)."""
+        """Metoda zwraca aktywne ceny o podanych kluczach wyszukiwania (zgodność z
+        `pricing.json`)."""
         ...
 
     async def list_payment_methods(self, customer_id: str) -> list[dict[str, Any]]: ...
@@ -132,7 +136,7 @@ class StripeClient(Protocol):
 
 
 class HttpStripeClient:
-    """Implementacja protokołu na API REST Stripe."""
+    """Klasa implementuje protokół na API REST Stripe."""
 
     def __init__(
         self,
@@ -259,7 +263,8 @@ class HttpStripeClient:
     async def preview_invoice(
         self, data: Mapping[str, Any], *, idempotency_key: str
     ) -> dict[str, Any]:
-        # Od wersji API 2025-03-31 podgląd nadchodzącej faktury to wyłącznie POST /invoices/create_preview.
+        # Od wersji API 2025-03-31 podgląd nadchodzącej faktury to wyłącznie POST
+        # /invoices/create_preview.
         return await self._http.request(
             "POST", "/invoices/create_preview", data, idempotency_key=idempotency_key
         )

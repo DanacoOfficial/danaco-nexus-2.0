@@ -49,7 +49,7 @@ export interface AgentRun {
   state: "queued" | "running" | "done" | "error" | "stopped" | "awaiting-input";
   queuePosition?: number;
   steps: readonly AgentStepData[];
-  /** Znacznik czasu ISO początku pracy; źródło zegara. */
+  /** Pole zawiera znacznik czasu ISO początku pracy i służy jako źródło zegara. */
   startedAt?: string;
   durationMs?: number;
   question?: { text: string; options: readonly { label: string; value: string }[] };
@@ -318,7 +318,7 @@ function QuestionOptions({
   );
 }
 
-/** Karta pracy agenta: plan kroków, krok bieżący, zegar, dziennik i zatrzymanie. */
+/** Komponent jest kartą pracy agenta: plan kroków, krok bieżący, zegar, dziennik i zatrzymanie. */
 export function AgentStatus(props: AgentStatusProps) {
   const { run, expanded, onExpandedChange, onRetryStep, onSkipStep, onAnswer, className } = props;
   const id = useId();

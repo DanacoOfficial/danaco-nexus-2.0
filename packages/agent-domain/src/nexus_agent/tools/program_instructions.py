@@ -66,7 +66,8 @@ Puste — główna "
 
 
 def _hidden_instructions(instructions: program_catalog.Skills) -> set[str]:
-    """Id instrukcji programów ukrytych przed agentem (silnik agenta, kosz, serwer poczty)."""
+    """Stała wymienia id instrukcji programów ukrytych przed agentem (silnik agenta, kosz, serwer
+    poczty)."""
     return {
         program_catalog.commands_key(name) for name in program_catalog.HIDDEN
     } | instructions.hidden
@@ -106,7 +107,8 @@ def _instructions_directory(instructions: program_catalog.Skills, name: str) -> 
 
 
 def _instructions_file(directory: Path, id_: str, file: str) -> Path:
-    """Plik .md wewnątrz katalogu skilla — ścieżka znormalizowana, bez wyjścia poza katalog."""
+    """Funkcja zwraca plik .md wewnątrz katalogu skilla — ścieżka jest znormalizowana, bez wyjścia
+    poza katalog."""
     file = file.strip()
     if "\x00" in file:
         raise ToolError("Nazwa pliku instrukcji nie może zawierać znaku NUL.")
@@ -136,7 +138,7 @@ def _instructions_file(directory: Path, id_: str, file: str) -> Path:
 
 
 def _skill_files(directory: Path, pattern: str) -> list[str]:
-    """Pliki skilla (ścieżki względne) bez ukrytych i bez próbek autora, najwyżej
+    """Funkcja zwraca pliki skilla (ścieżki względne) bez ukrytych i bez próbek autora, najwyżej
     ``MAX_DODATKOWYCH``."""
     root = directory.resolve()
     files = []

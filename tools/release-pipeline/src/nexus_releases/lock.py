@@ -29,7 +29,8 @@ _PROBE_STEP_S = 0.05
 
 
 def wait_time(environment: Mapping[str, str] | None = None) -> float:
-    """Limit oczekiwania na blokadę w sekundach, ze zmiennej DANACO_NEXUS_2_RELEASES_WAIT_S."""
+    """Funkcja zwraca limit oczekiwania na blokadę w sekundach, ze zmiennej
+    DANACO_NEXUS_2_RELEASES_WAIT_S."""
     value = (os.environ if environment is None else environment).get(WAIT_VARIABLE)
     if value is None or value == "":
         return DEFAULT_WAIT_S
@@ -43,7 +44,7 @@ def wait_time(environment: Mapping[str, str] | None = None) -> float:
 
 
 class Lock:
-    """Wyłączna blokada pliku (flock) z ograniczonym czasem oczekiwania."""
+    """Funkcja zakłada wyłączną blokadę pliku (flock) z ograniczonym czasem oczekiwania."""
 
     def __init__(self, path: Path, wait_s: float | None = None) -> None:
         self.path = path

@@ -32,7 +32,8 @@ Image.MAX_IMAGE_PIXELS = 400_000_000
 
 logger = logging.getLogger(__name__)
 
-#: Plik blokady ciężkich modeli. Procesy robocze produkcji i przedsionka mają prywatny
+#: Stała wskazuje plik blokady ciężkich modeli. Procesy robocze produkcji i przedsionka mają
+#: prywatny
 #: ``/tmp`` (``PrivateTmp``), a ``/dev/shm`` widzą oba — tylko tam blokada jest wspólna.
 #: Zmienna ``DANACO_NEXUS_2_MODEL_LOCK`` przestawia go (testy nie mogą czekać na produkcję).
 MODEL_LOCK = "/dev/shm/danaco-nexus-modele.lock"
@@ -145,7 +146,7 @@ def libreoffice_convert(ctx: ToolContext, source: Path, target_format: str) -> P
 
 
 def as_pdf(ctx: ToolContext, file: FileRef) -> Path:
-    """Ścieżka PDF dla pliku (PDF bez zmian, dokument biurowy po konwersji)."""
+    """Funkcja zwraca ścieżkę PDF dla pliku (PDF bez zmian, dokument biurowy po konwersji)."""
     kind = file_kind(file)
     if kind == "pdf":
         return file.path
@@ -157,7 +158,7 @@ def as_pdf(ctx: ToolContext, file: FileRef) -> Path:
 
 
 def unique_name(name: str, used: set[str]) -> str:
-    """Nazwa pliku niekolidująca z już użytymi (``nazwa (2).pdf``)."""
+    """Funkcja zwraca nazwę pliku niekolidującą z już użytymi (``nazwa (2).pdf``)."""
     candidate = name
     stem, suffix = Path(name).stem, Path(name).suffix
     counter = 2
@@ -169,7 +170,8 @@ def unique_name(name: str, used: set[str]) -> str:
 
 
 def with_suffix(name: str, suffix: str, tag: str = "") -> str:
-    """Nazwa wyniku na podstawie nazwy źródła, na przykład ``skan.jpg`` — ``skan_OCR.pdf``."""
+    """Funkcja zwraca nazwę wyniku na podstawie nazwy źródła, na przykład ``skan.jpg`` daje
+    ``skan_OCR.pdf``."""
     stem = Path(name).stem
     return f"{stem}{tag}{suffix}"
 

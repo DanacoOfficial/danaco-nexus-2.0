@@ -61,7 +61,7 @@ def trial(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _tool_versions(file: Path) -> Path:
-    """`tool-versions.toml` z wersją `pnpm` zainstalowaną w środowisku testu."""
+    """Funkcja tworzy `tool-versions.toml` z wersją `pnpm` zainstalowaną w środowisku testu."""
     installed = subprocess.run(
         ["pnpm", "--version"],
         check=True,

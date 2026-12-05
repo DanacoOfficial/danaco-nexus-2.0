@@ -16,7 +16,7 @@ import { AuthForm, useFocusInvalid } from "./auth-form.tsx";
 import { PasskeyButton, type PasskeyHandlers } from "./passkey-button.tsx";
 import { TOTP_LENGTH, type AuthFormStatus } from "./types.ts";
 
-/** Metody z odpowiedzi `{"next":"mfa","methods":[…]}` interfejsu logowania. */
+/** Typ wylicza metody z odpowiedzi `{"next":"mfa","methods":[…]}` interfejsu logowania. */
 export type MfaMethod = "totp" | "recovery_code" | "passkey";
 
 export interface MfaChallengeProps extends BaseProps {
@@ -55,7 +55,7 @@ interface MfaForm {
   submit: () => void;
 }
 
-/** Stan formularza drugiego składnika: aktywny widok, wpisany kod, walidacja i fokus. */
+/** Hook przechowuje stan formularza drugiego składnika: aktywny widok, wpisany kod, walidację i fokus. */
 function useMfaForm(props: MfaChallengeProps): MfaForm {
   const { methods, error, onSubmitTotp, onSubmitRecoveryCode } = props;
   const [view, setView] = useState<CodeView | null>(initialView(methods));
@@ -171,7 +171,7 @@ function Alternatives({ form, methods, passkey }: AlternativesProps) {
   );
 }
 
-/** Drugi składnik logowania: kod z aplikacji, kod zapasowy albo klucz dostępu. */
+/** Komponent obsługuje drugi składnik logowania: kod z aplikacji, kod zapasowy albo klucz dostępu. */
 export function MfaChallenge(props: MfaChallengeProps) {
   const { methods, status = "idle", error, headingLevel = 1, passkey } = props;
   const form = useMfaForm(props);

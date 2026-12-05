@@ -31,11 +31,12 @@ class Role(StrEnum):
 
 
 class SettingsError(ValueError):
-    """Brak albo błędna wartość ustawienia wymaganego przez proces."""
+    """Wyjątek oznacza brak albo błędną wartość ustawienia wymaganego przez proces."""
 
 
 def read_secret(name: str, file_name: str) -> str | None:
-    """Sekret ze zmiennej środowiska, a w jej braku z pliku w `CREDENTIALS_DIRECTORY`."""
+    """Funkcja czyta sekret ze zmiennej środowiska, a w jej braku z pliku w
+    `CREDENTIALS_DIRECTORY`."""
     direct = os.environ.get(name)
     if direct:
         return direct

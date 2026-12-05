@@ -23,7 +23,7 @@ from .storage import Store
 from .symlinks import version_name
 
 CHANNELS_DIRECTORY = "channels"
-#: punkty cofnięcia produkcji leżą obok wersji (`releases/<element>/rollback`) i nie są wersją
+#: Punkty cofnięcia produkcji leżą obok wersji (`releases/<element>/rollback`) i nie są wersją.
 ROLLBACKS_DIRECTORY = "rollback"
 
 RELEASE_MANIFEST_NAME = "manifest.json"
@@ -60,7 +60,8 @@ def version_list(version_directory: Path) -> list[str]:
 
 
 def channel_references(store: Store) -> dict[str, list[str]]:
-    """Dla każdej wersji wskazanej przez kanał albo listę poprzednich: nazwy tych wskazań."""
+    """Funkcja zwraca dla każdej wersji wskazanej przez kanał albo listę poprzednich nazwy tych
+    wskazań."""
     references: dict[str, list[str]] = {}
     for channel in store.allowed_channels:
         current = version_name(store.channel(channel))

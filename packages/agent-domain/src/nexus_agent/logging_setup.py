@@ -33,7 +33,8 @@ from pathlib import Path
 LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 NOISY_LOGGERS = ("httpx", "httpcore", "urllib3", "PIL", "multipart", "qdrant_client")
 
-#: Adres e-mail w dowolnym tekście. Ostatni człon domeny z samych liter (albo ``xn--``), żeby
+#: Wzorzec wykrywa adres e-mail w dowolnym tekście. Ostatni człon domeny z samych liter (albo
+#: ``xn--``), żeby
 #: ``pakiet@1.2.3`` nie wyglądał jak adres. Część lokalna zaczyna się literą albo cyfrą i nie ma
 #: znaków adresu URL (``=``, ``/``, ``?``): ``?email=jan@firma.pl`` i ``'jan@firma.pl'`` (zapis
 #: parametrów zapytania w błędzie bazy danych) zachowują nazwę parametru i cudzysłów.
@@ -41,8 +42,8 @@ EMAIL_ADDRESS = re.compile(r"\w[\w.+'-]*@(?:[\w-]+\.)+(?:[^\W\d_]{2,}|xn--[\w-]+
 
 
 def mask_address(address: str) -> str:
-    """``jan.kowalski@firma.pl`` — ``j***@firma.pl``; tekst bez części lokalnej albo domeny —
-    ``***``."""
+    """Funkcja maskuje adres: ``jan.kowalski@firma.pl`` daje ``j***@firma.pl``, a tekst bez części
+    lokalnej albo domeny daje ``***``."""
     local, at_sign, domain = (address or "").strip().rpartition("@")
     if not at_sign or not local or not domain:
         return "***"
@@ -50,17 +51,18 @@ def mask_address(address: str) -> str:
 
 
 def without_address(text: object) -> str:
-    """Tekst (błąd serwera poczty, wyjątek) z każdym adresem e-mail zamaskowanym."""
+    """Funkcja zwraca tekst (błąd serwera poczty, wyjątek) z każdym adresem e-mail zamaskowanym."""
     return EMAIL_ADDRESS.sub(lambda hit: mask_address(hit.group(0)), str(text))
 
 
 def trace_without_addresses(error: BaseException) -> str:
-    """Ślad wyjątku (wpis wieloliniowy) z zamaskowanymi adresami — zamiast ``logger.exception``."""
+    """Funkcja zapisuje ślad wyjątku (wpis wieloliniowy) z zamaskowanymi adresami — zamiast
+    ``logger.exception``."""
     return without_address("".join(traceback.format_exception(error)).rstrip())
 
 
 class FormatWithoutAddress(logging.Formatter):
-    """Wpis dziennika z zamaskowanymi adresami e-mail — także w śladzie wyjątku."""
+    """Funkcja zapisuje wpis dziennika z zamaskowanymi adresami e-mail — także w śladzie wyjątku."""
 
     def format(self, record: logging.LogRecord) -> str:
         return without_address(super().format(record))

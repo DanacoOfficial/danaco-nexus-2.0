@@ -10,7 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Zakładanie szkieletu repozytorium wewnętrznego `kod/` (`repository create`).
 
-Repozytorium jest lokalne, bez zdalnego (rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0” w `dokumentacja/overview.md`).
+Repozytorium jest lokalne, bez zdalnego (rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0” w
+`dokumentacja/overview.md`).
 Istniejący katalog, na przykład `kod/` z samym README, przyjmuje się z jego plikami: brakujące pliki
 szablonu są dopisywane, a pliki już obecne zostają bez zmian.
 """
@@ -27,7 +28,7 @@ from .template import render, skeleton_files, uses_python, variables
 
 STEP_LIMIT_S = 300
 COMMIT_MESSAGE = "Szkielet repozytorium z szablonu"
-#: blokady zależności zakładane tylko wtedy, gdy repozytorium ich nie ma
+#: Blokady zależności zakłada się tylko wtedy, gdy repozytorium ich nie ma.
 LOCK_STEPS = (
     ("uv.lock", ["uv", "lock"]),
     ("pnpm-lock.yaml", ["pnpm", "install", "--lockfile-only"]),
@@ -70,7 +71,8 @@ def create_repository(
     tool_versions: dict[str, Any],
     template: Path,
 ) -> list[str]:
-    """Dopisuje brakujące pliki szkieletu i blokady, zatwierdza je commitem; zwraca dopisane pliki."""
+    """Dopisuje brakujące pliki szkieletu i blokady, zatwierdza je commitem; zwraca dopisane
+    pliki."""
     if directory.exists() and not directory.is_dir():
         raise UsageError(f"{directory} nie jest katalogiem.")
     files = skeleton_files(entry, render(template, variables(entry, tool_versions)))
@@ -81,7 +83,8 @@ def create_repository(
     added = written + _create_locks(directory, uses_python(entry))
     if added:
         _step(["git", "add", "--", *added], directory, "git add")
-        # tylko dopisane pliki: zmiany przygotowane wcześniej w indeksie zostają poza commitem
+        # Commit obejmuje tylko dopisane pliki: zmiany przygotowane wcześniej w indeksie zostają.
+        # poza commitem
         commit = ["git", "commit", "-q", "-m", COMMIT_MESSAGE, "--", *added]
         _step(commit, directory, "git commit")
     return added

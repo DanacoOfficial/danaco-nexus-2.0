@@ -11,14 +11,19 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Nexus One: nazwa produktu w napisach interfejsu Chromium (ADR-0031).
 
-Napisy z nazwą produktu („Chromium”) pochodzą z plików GRIT *_chromium_strings.grd, a ich tłumaczenia
-z plików .xtb. Identyfikator tłumaczenia to odcisk treści komunikatu, więc zmiana tekstu w .grd odcina
+Napisy z nazwą produktu („Chromium”) pochodzą z plików GRIT *_chromium_strings.grd, a ich
+tłumaczenia
+z plików .xtb. Identyfikator tłumaczenia to odcisk treści komunikatu, więc zmiana tekstu w .grd
+odcina
 tłumaczenia. Skrypt:
   1. zamienia nazwę produktu w treści komunikatów .grd,
-  2. wyznacza (parserem GRIT z drzewa Chromium) stary i nowy identyfikator każdego zmienionego komunikatu,
-  3. dopisuje do każdego pliku .xtb tłumaczenie pod nowym identyfikatorem, z tą samą zamianą w treści.
+  2. wyznacza (parserem GRIT z drzewa Chromium) stary i nowy identyfikator każdego zmienionego
+  komunikatu,
+  3. dopisuje do każdego pliku .xtb tłumaczenie pod nowym identyfikatorem, z tą samą zamianą w
+  treści.
 
-Skrypt jest wywoływany przez scripts/apply-patches.sh na czystym drzewie (idempotentny względem tagu).
+Skrypt jest wywoływany przez scripts/apply-patches.sh na czystym drzewie (idempotentny względem
+tagu).
 """
 
 import os
@@ -56,9 +61,10 @@ def rebrand(text, name):
 
 
 def message_ids(grit_message, grd_reader, path):
-    """Identyfikatory komunikatów w kolejności dokumentu: [(nazwa, id)]."""
-    # Warunki <if> nie wpływają na identyfikatory; zmienne budowy (`_google_chrome`, `_chromium`…) muszą mieć
-    # jednak wartość, bo parser wylicza wyrażenia. Wartości jak w budowie Chromium.
+    """Funkcja zwraca identyfikatory komunikatów w kolejności dokumentu: [(nazwa, id)]."""
+    # Warunki <if> nie wpływają na identyfikatory; zmienne budowy (`_google_chrome`, `_chromium`…)
+    # muszą mieć
+    # jednak wartość, bo parser wylicza wyrażenia. Wartości są takie jak w budowie Chromium.
     names = set(re.findall(r'\b(_[a-z_]+)\b', ' '.join(re.findall(r'expr="([^"]*)"', pathlib.Path(path).read_text(encoding='utf-8')))))
     defines = {name: False for name in names}
     defines['_chromium'] = True
@@ -95,7 +101,7 @@ def main(src):
         after = message_ids(grit_message, grd_reader, path)
         if [name for name, _ in before] != [name for name, _ in after]:
             raise SystemExit(f'{relative}: zmieniła się lista komunikatów')
-        # Stary identyfikator — (nazwa komunikatu, nowy identyfikator).
+        # Słownik mapuje stary identyfikator na parę (nazwa komunikatu, nowy identyfikator).
         remap = {old: (name, new) for (name, old), (_, new) in zip(before, after) if old != new}
 
         translated = 0

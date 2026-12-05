@@ -17,7 +17,7 @@ export interface ExtensionResultPanelProps {
   /** Adres strumienia SSE z odpowiedzi 202; `null` pokazuje stan niepowodzenia. */
   eventsUrl: string | null;
   title?: string;
-  /** Poziom nagłówka (`aria-level`); domyślnie 2. */
+  /** Pole zawiera poziom nagłówka (`aria-level`); domyślnie wynosi 2. */
   headingLevel?: number;
   onClose?: () => void;
   /** Fabryka źródła zdarzeń; w testach zastępuje `EventSource`. */

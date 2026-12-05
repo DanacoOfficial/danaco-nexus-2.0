@@ -36,7 +36,7 @@ export function activeExtensions(
 }
 
 /**
- * Warunek pokazania punktu. Powłoka nie czyta `active`: jedynym źródłem dostępu jest `services`,
+ * Funkcja sprawdza warunek pokazania punktu. Powłoka nie czyta `active`: jedynym źródłem dostępu jest `services`,
  * wyliczane po stronie serwera z tej samej migawki co zakresy tokenu.
  */
 export function isExtensionVisible(point: string, context: VisibilityContext | null): boolean {

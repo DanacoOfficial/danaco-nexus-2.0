@@ -102,7 +102,7 @@ export interface ShellContext {
   degraded: ("billing" | "notifications" | "registry")[];
 }
 
-/** Zawartość pamięci podręcznej powłoki: bez adresu e-mail, identyfikatora konta i awatara. */
+/** Interfejs opisuje zawartość pamięci podręcznej powłoki: bez adresu e-mail, identyfikatora konta i awatara. */
 export interface ShellCache {
   version: 1;
   fetchedAt: number;
@@ -113,7 +113,7 @@ export interface ShellCache {
   services: string[];
 }
 
-/** Problem RFC 9457 z rozszerzeniami używanymi przez powłokę. */
+/** Interfejs opisuje problem RFC 9457 z rozszerzeniami używanymi przez powłokę. */
 export interface ProblemDetails {
   type: string;
   title?: string;

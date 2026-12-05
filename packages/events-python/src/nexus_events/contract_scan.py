@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Odczyt publikacji i grup konsumentów z kodu Pythona składnika (drzewo AST, bez uruchamiania kodu)."""
+"""Odczyt publikacji i grup konsumentów z kodu Pythona składnika (drzewo AST, bez uruchamiania
+kodu)."""
 
 import ast
 from collections.abc import Iterator
@@ -52,7 +53,8 @@ def _python_files(root: Path) -> Iterator[Path]:
 
 
 def scan_directory(root: Path) -> tuple[list[Publication], list[ConsumerGroup], list[str]]:
-    """Wywołania `build_event(<typ>, source=<źródło>)` i `Consumer(<grupa>, ...)` z literałami.
+    """Funkcja zwraca wywołania `build_event(<typ>, source=<źródło>)` i `Consumer(<grupa>, ...)` z
+    literałami.
 
     Trzeci element wyniku to pliki, których nie dało się przeczytać jako Python.
     """

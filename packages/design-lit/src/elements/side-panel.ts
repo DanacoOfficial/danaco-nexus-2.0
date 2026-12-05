@@ -15,8 +15,7 @@ import { defineElement, NxElement } from "../base/nx-element.ts";
 const RESIZE_STEP = 16;
 
 /**
- * Panel boczny z regulacją szerokości: przeciąganie albo strzałki na uchwycie
- * (`role="separator"`). Zmianę zgłasza `nx-resize`, zamknięcie `nx-close`; działania w gnieździe `actions`.
+ * Element jest panelem bocznym z regulacją szerokości: przeciąganie albo strzałki na uchwycie (`role="separator"`). Zmianę zgłasza `nx-resize`, zamknięcie `nx-close`; działania w gnieździe `actions`.
  */
 export class NxSidePanel extends NxElement {
   static override properties = {
@@ -29,7 +28,7 @@ export class NxSidePanel extends NxElement {
 
   declare heading: string;
   declare open: boolean;
-  /** Szerokość w pikselach. */
+  /** Pole zawiera szerokość w pikselach. */
   declare width: number;
   declare minWidth: number;
   declare maxWidth: number;

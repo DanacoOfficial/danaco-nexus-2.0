@@ -63,7 +63,8 @@ def _copy(source: Path, target: Path) -> None:
 def copy_artifact(
     directory: Path, release: dict[str, Any], tracked: list[Path], target: Path
 ) -> None:
-    """Zawartość artefaktu: ścieżki `[build] include` po budowie, a bez nich pliki śledzone."""
+    """Funkcja zwraca zawartość artefaktu: ścieżki `[build] include` po budowie, a bez nich pliki
+    śledzone."""
     entries = release.get("build", {}).get("include")
     if entries:
         for entry in entries:
@@ -77,7 +78,7 @@ def copy_artifact(
 
 
 def artifact(context: Context) -> Path:
-    """Katalog artefaktu zbudowany raz na przebieg kontroli jakości."""
+    """Funkcja buduje katalog artefaktu raz na przebieg kontroli jakości."""
     if ARTIFACT_KEY in context.shared:
         return context.shared[ARTIFACT_KEY]
     directory = context.work_dir / "artifact"

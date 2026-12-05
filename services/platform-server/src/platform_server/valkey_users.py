@@ -30,7 +30,9 @@ INSTANCJE: dict[str, tuple[str, ...]] = {
     "produkcja": ("produkcja",),
     "przedsionki": ("test", "przedsionek"),
 }
-# Instancja — katalog środowiska z danymi i sekretami instancji (rozstrzygnięcie „Układ projektu i katalogów”).
+# Słownik mapuje instancję na katalog środowiska z danymi i sekretami instancji (rozstrzygnięcie
+# „Układ projektu i
+# katalogów”).
 KATALOG_INSTANCJI = {"produkcja": "production", "przedsionki": "staging"}
 PREFIKS_KLUCZY = {"produkcja": "", "test": "test:", "przedsionek": "staging:"}
 PREFIKS_KANALOW = {"produkcja": "", "test": "test.", "przedsionek": "staging."}
@@ -106,7 +108,8 @@ def renderuj_acl(
     haslo_skladnika: Callable[[UzytkownikValkey], str],
     haslo_administratora: str,
 ) -> str:
-    """Treść `users.acl` (wyłącznie wiersze `user`); hasła podaje wywołujący, w wyniku są tylko ich skróty."""
+    """Treść `users.acl` (wyłącznie wiersze `user`); hasła podaje wywołujący, w wyniku są tylko ich
+    skróty."""
     # Valkey nie dopuszcza komentarzy w pliku ACL: każdy wiersz musi zaczynać się od `user`.
     wiersze = ["user default off", wiersz_administratora(haslo_administratora)]
     wiersze += [wiersz_skladnika(u, haslo_skladnika(u)) for u in uzytkownicy(rejestr, instancja)]

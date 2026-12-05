@@ -18,7 +18,8 @@ export type WeatherKind = 'clear'|'partly'|'cloudy'|'fog'|'drizzle'|'rain'|'snow
 export interface Shortcut {
   title: string;
   url: string;
-  // Ikona z zasobów strony (skrót wbudowany); brak — favicon strony z lokalnej bazy przeglądarki.
+  // Pole zawiera ikonę z zasobów strony (skrót wbudowany); gdy go brak, używany jest favicon strony z lokalnej bazy
+  // przeglądarki.
   icon?: string;
   custom?: boolean;
 }
@@ -35,7 +36,7 @@ export const CITY_KEY = 'nexus-newtab-city';
 export const SHORTCUTS_KEY = 'nexus-newtab-shortcuts';
 export const MAX_TILES = 8;
 
-// Skrót wbudowany: konto i usługi Nexusa (ADR-0042).
+// Stała opisuje skrót wbudowany: konto i usługi Nexusa (ADR-0042).
 export const DANACO_NEXUS_2_SHORTCUT: Shortcut = {
   title: 'Nexus',
   url: 'https://danaco-nexus.pl/',
@@ -63,7 +64,7 @@ export function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-// Kategorie kodów pogody WMO (https://open-meteo.com/en/docs, „WMO Weather interpretation codes”).
+// Funkcja zwraca kategorie kodów pogody WMO (https://open-meteo.com/en/docs, „WMO Weather interpretation codes”).
 export function weatherKind(code: number): WeatherKind {
   if (code === 0) {
     return 'clear';
@@ -86,8 +87,8 @@ export function weatherKind(code: number): WeatherKind {
   return code >= 95 ? 'storm' : 'rain';
 }
 
-// Krótka nazwa serwisu z tytułu strony: część przed separatorem („GitHub · Change is constant” — „GitHub”,
-// „LinkedIn: Zaloguj się” — „LinkedIn”); bez tytułu — host bez „www.”.
+// Funkcja zwraca krótką nazwę serwisu z tytułu strony: część przed separatorem („GitHub · Change is constant” daje
+// „GitHub”, „LinkedIn: Zaloguj się” daje „LinkedIn”); bez tytułu zwraca host bez „www.”.
 export function siteName(title: string, host: string): string {
   const name = title.split(/\s[·|–—-]\s|:\s|,\s/)[0]!.trim();
   return name || host.replace(/^www\./, '');

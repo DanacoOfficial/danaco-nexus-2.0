@@ -51,7 +51,7 @@ def _resource_addresses(content: str) -> list[str]:
     return result
 
 
-#: Adres własny szablonu wpisany w metadane strony: ``<link rel="canonical">`` oraz
+#: Wzorzec wykrywa adres własny szablonu wpisany w metadane strony: ``<link rel="canonical">`` oraz
 #: ``og:url``. To nie jest zasób do pobrania, tylko wskazanie „prawdziwy adres tej strony
 #: jest gdzie indziej” — zostawione, mówi wyszukiwarce, że strona użytkownika jest kopią.
 CANONICAL_ADDRESS = re.compile(
@@ -60,7 +60,8 @@ CANONICAL_ADDRESS = re.compile(
     re.IGNORECASE,
 )
 
-#: Adres od korzenia domeny w łańcuchu znaków skryptu — „/login”, „/panel/ustawienia”.
+#: Wzorzec wykrywa adres od korzenia domeny w łańcuchu znaków skryptu — „/login”,
+#: „/panel/ustawienia”.
 #: Wyłącznie do policzenia: przepisywać ścieżek w kodzie nie wolno, bo taki sam zapis bywa
 #: kluczem albo zwykłym tekstem.
 PATH_IN_SCRIPT = re.compile(r"""["'`]/[a-z][a-z0-9/_-]{2,60}["'`]""")
@@ -80,7 +81,7 @@ def _host(address: str) -> str:
 
 
 def _cdn_notes(source: Path) -> list[str]:
-    """Odwołania do zasobów z sieci (CDN) i kroje wczytywane z serwerów Google."""
+    """Wzorzec wykrywa odwołania do zasobów z sieci (CDN) i kroje wczytywane z serwerów Google."""
     from_network = 0
     servers: dict[str, int] = {}
     for content in _texts(source, "*.html"):
@@ -115,7 +116,7 @@ def _cdn_notes(source: Path) -> list[str]:
 
 
 def _canonical_notes(source: Path) -> list[str]:
-    """Podstrony wskazujące cudzy adres jako własny (``canonical`` i ``og:url``)."""
+    """Funkcja zwraca podstrony wskazujące cudzy adres jako własny (``canonical`` i ``og:url``)."""
     canonical: dict[str, int] = {}
     for content in _texts(source, "*.html"):
         for match in CANONICAL_ADDRESS.finditer(content):

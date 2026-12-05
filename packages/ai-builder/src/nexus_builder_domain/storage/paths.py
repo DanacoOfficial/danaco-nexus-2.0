@@ -107,7 +107,7 @@ def check_path(path: str, limits: SiteLimits | None = None, allow_empty: bool = 
 
 
 def check_file_path(path: str, limits: SiteLimits | None = None) -> str:
-    """Ścieżka pliku z dozwolonym rozszerzeniem."""
+    """Funkcja zwraca ścieżkę pliku z dozwolonym rozszerzeniem."""
     normalized = check_path(path, limits)
     suffix = PurePosixPath(normalized).suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
@@ -123,7 +123,7 @@ def is_text_path(path: str) -> bool:
 
 
 def media_type(path: str) -> str:
-    """Typ MIME pliku strony wyznaczony z rozszerzenia."""
+    """Funkcja wyznacza typ MIME pliku strony z rozszerzenia."""
     suffix = PurePosixPath(path).suffix.lower()
     return (
         EXTRA_MEDIA_TYPES.get(suffix) or mimetypes.guess_type(f"x{suffix}")[0] or DEFAULT_MEDIA_TYPE

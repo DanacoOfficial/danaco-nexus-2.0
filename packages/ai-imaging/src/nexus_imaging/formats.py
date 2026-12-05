@@ -73,7 +73,7 @@ def normalize_format(name: str) -> ImageFormat:
 
 
 def output_suffix(name: str, requested: str | None = None) -> str:
-    """Rozszerzenie wyniku: żądane albo źródłowe, a dla nieznanego ``.png``."""
+    """Funkcja zwraca rozszerzenie wyniku: żądane albo źródłowe, a dla nieznanego ``.png``."""
     if requested:
         return "." + requested.lower().lstrip(".")
     suffix = Path(name).suffix.lower()
@@ -90,7 +90,7 @@ def has_transparency(image: Image.Image) -> bool:
 
 
 def strip_metadata(image: Image.Image) -> Image.Image:
-    """Kopia obrazu z samymi pikselami: bez EXIF, GPS, profilu ICC i komentarzy."""
+    """Funkcja zwraca kopię obrazu z samymi pikselami: bez EXIF, GPS, profilu ICC i komentarzy."""
     clean = image.copy()
     clean.info = {}
     return clean
@@ -140,7 +140,7 @@ def convert(
 def thumbnail(
     image: Image.Image, side: int, image_format: str = "webp", quality: int = 80
 ) -> bytes:
-    """Miniatura o dłuższym boku co najwyżej ``side`` px (bez powiększania)."""
+    """Funkcja zwraca miniaturę o dłuższym boku co najwyżej ``side`` px (bez powiększania)."""
     if side < 1:
         raise ImageOperationError("Bok miniatury musi być dodatni.")
     return convert(image, image_format, max_side=side, quality=quality)

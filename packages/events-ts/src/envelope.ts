@@ -31,12 +31,12 @@ export interface BuildEventInput {
   registry?: EventRegistry;
 }
 
-/** JSON UTF-8 koperty w postaci identycznej z `encode_envelope` biblioteki Python. */
+/** Funkcja zwraca JSON UTF-8 koperty w postaci identycznej z `encode_envelope` biblioteki Python. */
 export function encodeEnvelope(envelope: Envelope): string {
   return JSON.stringify(envelope);
 }
 
-/** Koperta typu z rejestru; wersja `data` domyślnie bieżąca z rejestru. */
+/** Funkcja buduje kopertę typu z rejestru; wersja `data` jest domyślnie bieżącą wersją z rejestru. */
 export function buildEvent(input: BuildEventInput): Envelope {
   const entry = (input.registry ?? defaultRegistry()).checkPublication(input.type, input.source);
   if (entry.objectIdRequired && !("object_id" in input.data)) {

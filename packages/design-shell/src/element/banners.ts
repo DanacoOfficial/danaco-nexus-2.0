@@ -25,7 +25,7 @@ import { define } from "./define.ts";
 
 type Variant = "inline" | "page" | "dialog";
 
-/** Wspólna część banerów: tytuł, opis, zużycie, przycisk główny i zamknięcie. */
+/** Klasa jest wspólną częścią banerów: tytułem, opisem, zużyciem, przyciskiem głównym i zamknięciem. */
 abstract class NxBanner extends NxElement {
   static override properties = {
     problem: { attribute: false },
@@ -124,7 +124,7 @@ export class NxPremiumRequired extends NxBanner {
   protected readonly kind = "premium-required";
 }
 
-/** Baner 429 `plan-limit-exceeded` z paskiem zużycia i propozycją wyższego planu. */
+/** Element jest banerem 429 `plan-limit-exceeded` z paskiem zużycia i propozycją wyższego planu. */
 export class NxPlanLimit extends NxBanner {
   protected readonly kind = "plan-limit";
 }

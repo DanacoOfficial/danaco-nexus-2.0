@@ -126,7 +126,7 @@ function renderPanel(
   </div>`;
 }
 
-/** Przełącznik aplikacji: przycisk i okno `dialog` z sekcjami „Twoje aplikacje” i „Nexus Premium”. */
+/** Funkcja renderuje przełącznik aplikacji: przycisk i okno `dialog` z sekcjami „Twoje aplikacje” i „Nexus Premium”. */
 export function renderSwitcher(
   view: ShellView,
   state: SwitcherState,

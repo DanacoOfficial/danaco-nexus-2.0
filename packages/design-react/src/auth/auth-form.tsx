@@ -26,7 +26,7 @@ export interface FocusInvalid {
   requestFocus: () => void;
 }
 
-/** Fokus na pierwszym błędnym polu po nieudanej próbie wysłania albo po nowych błędach z serwera. */
+/** Hook ustawia fokus na pierwszym błędnym polu po nieudanej próbie wysłania albo po nowych błędach z serwera. */
 export function useFocusInvalid(serverSignal: unknown): FocusInvalid {
   const formRef = useRef<HTMLFormElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -46,14 +46,14 @@ export interface AuthFormProps extends BaseProps {
   title: string;
   description?: string | undefined;
   headingLevel?: 1 | 2 | 3;
-  /** Błąd całego formularza, na przykład „Nieprawidłowy adres lub hasło”; ogłaszany czytnikom ekranu. */
+  /** Pole zawiera błąd całego formularza, na przykład „Nieprawidłowy adres lub hasło”; czytniki ekranu go ogłaszają. */
   error?: string | undefined;
   formRef?: RefObject<HTMLFormElement | null>;
   onSubmit: () => void;
   children: ReactNode;
 }
 
-/** Wspólna oprawa ekranów logowania: nagłówek, opis, błąd formularza i treść. */
+/** Komponent jest wspólną oprawą ekranów logowania: nagłówkiem, opisem, błędem formularza i treścią. */
 export function AuthForm({
   title,
   description,
@@ -97,7 +97,7 @@ export function AuthForm({
   );
 }
 
-/** Odsyłacz w ekranach logowania. */
+/** Komponent renderuje odsyłacz w ekranach logowania. */
 export function AuthLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a className="nx-auth__link nx-focusable" href={href}>

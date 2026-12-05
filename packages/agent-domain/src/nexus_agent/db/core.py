@@ -59,16 +59,17 @@ _SQLITE_OWNER = f"TEXT NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
 # typ SQLite). create_all nie zmienia istniejących tabel – te kolumny dodaje create_schema.
 COLUMNS: list[tuple[str, str, str, str]] = [
     ("conversations", "meta", "JSONB NOT NULL DEFAULT '{}'::jsonb", "JSON NOT NULL DEFAULT '{}'"),
-    # Właściciel wpisu. Domyślna wartość to konto administratora: istniejące rozmowy,
+    # Pole zawiera właściciela wpisu. Domyślna wartość to konto administratora: istniejące rozmowy,
     # pliki powstały przed podziałem na konta i należą do niego.
     *(
         (table, "owner_id", _PG_OWNER, _SQLITE_OWNER)
         for table in ("conversations", "files", "pending_actions")
     ),
-    # Powód zakończenia przebiegu przez serwer (brak kredytów, bezczynny agent).
+    # Pole zawiera powód zakończenia przebiegu przez serwer (brak kredytów, bezczynny agent).
     ("runs", "end_reason", "VARCHAR(30)", "VARCHAR(30)"),
     ("runs", "attempt", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
-    # Rozmowa incognito (nexus.incognito): poza listą, eksportem i bazą wiedzy, kasowana po końcu.
+    # Pole oznacza rozmowę incognito (nexus.incognito): jest poza listą, eksportem i bazą wiedzy, a
+    # po końcu zostaje skasowana.
     ("conversations", "incognito", "BOOLEAN NOT NULL DEFAULT false", "BOOLEAN NOT NULL DEFAULT 0"),
 ]
 
@@ -89,7 +90,7 @@ def _existing_columns(connection: Any) -> dict[str, set[str]]:
 
 
 def utcnow() -> datetime:
-    """Bieżący czas UTC ze strefą."""
+    """Funkcja zwraca bieżący czas UTC ze strefą."""
     return datetime.now(UTC)
 
 
@@ -106,16 +107,16 @@ class UtcDateTime(TypeDecorator[datetime]):
 
 
 class Base(DeclarativeBase):
-    """Klasa bazowa modeli."""
+    """Klasa jest klasą bazową modeli."""
 
 
-# Konto administratora serwera. Stały identyfikator, bo administrator nie ma wpisu
+# Stała wskazuje konto administratora serwera. Stały identyfikator, bo administrator nie ma wpisu
 # w ``portal_users``, a jego rozmowy i pliki muszą mieć właściciela jak każde inne.
 ADMIN_OWNER = uuid.UUID(_ADMIN_OWNER_TEXT)
 
 
 class Setting(Base):
-    """Ustawienie klucz–wartość (na przykład skrót hasła administratora)."""
+    """Model przechowuje ustawienie klucz–wartość (na przykład skrót hasła administratora)."""
 
     __tablename__ = "settings"
 
@@ -125,7 +126,7 @@ class Setting(Base):
 
 
 class Conversation(Base):
-    """Rozmowa z asystentem."""
+    """Model opisuje rozmowę z asystentem."""
 
     __tablename__ = "conversations"
 
@@ -133,7 +134,8 @@ class Conversation(Base):
     owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=lambda: ADMIN_OWNER, index=True)
     title: Mapped[str] = mapped_column(String(200), default="Nowa rozmowa")
     claude_session_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    # Ustawienia rozmowy zależne od modułu, na przykład {"mode": "code", "workspace": "sklep"}.
+    # Pole zawiera ustawienia rozmowy zależne od modułu, na przykład {"mode": "code", "workspace":
+    # "sklep"}.
     meta: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     #: Rozmowa incognito: nie trafia na listę, do eksportu konta ani do bazy wiedzy, a po jawnym
     #: zakończeniu albo bezczynności znika razem z plikami (``nexus.incognito``).
@@ -143,7 +145,7 @@ class Conversation(Base):
 
 
 class Message(Base):
-    """Wiadomość w formacie Messages API (lista bloków treści).
+    """Model opisuje wiadomość w formacie Messages API (lista bloków treści).
 
     ``kind`` rozróżnia wiadomość użytkownika (``user``), odpowiedź asystenta
     (``assistant``) i wyniki narzędzi (``tool_results``, rola ``user``).
@@ -165,7 +167,7 @@ class Message(Base):
 
 
 class StoredFile(Base):
-    """Plik przesłany przez użytkownika albo wytworzony przez narzędzie."""
+    """Model opisuje plik przesłany przez użytkownika albo wytworzony przez narzędzie."""
 
     __tablename__ = "files"
 
@@ -181,7 +183,7 @@ class StoredFile(Base):
     size: Mapped[int] = mapped_column(BigInteger)
     sha256: Mapped[str] = mapped_column(String(64))
     storage_path: Mapped[str] = mapped_column(String(300))
-    # Katalog w przestrzeni plików konta (nexus/models/pliki.py) i własna nazwa nadana
+    # Pole zawiera katalog w przestrzeni plików konta (nexus/models/pliki.py) i własną nazwę nadaną
     # przez użytkownika. Puste znaczy „nieuporządkowany” — plik i tak jest widoczny.
     directory_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
     title: Mapped[str] = mapped_column(String(300), default="")
@@ -191,7 +193,7 @@ class StoredFile(Base):
 
 
 class Run(Base):
-    """Przebieg agenta obsługujący jedną wiadomość użytkownika (zadanie w kolejce)."""
+    """Model opisuje przebieg agenta obsługujący jedną wiadomość użytkownika (zadanie w kolejce)."""
 
     __tablename__ = "runs"
 
@@ -208,15 +210,16 @@ class Run(Base):
     started_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     heartbeat_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
-    #: Zakończenie przez serwer: „kredyty” (saldo wyczerpane) albo „bezczynnosc” (agent nic
-    #: nie robił). Po sprzątaniu stanu pracy: „kredyty_sesja_usunieta” albo „kredyty_doladowane”.
+    #: Pole opisuje zakończenie przez serwer: „kredyty” (saldo wyczerpane) albo „bezczynnosc” (agent
+    #: nic nie robił). Po sprzątaniu stanu pracy pole przyjmuje wartość „kredyty_sesja_usunieta”
+    #: albo „kredyty_doladowane”.
     end_reason: Mapped[str | None] = mapped_column(String(30), nullable=True)
     #: Ile razy przebieg wrócił do kolejki po restarcie procesu roboczego (wznowienie sesji).
     attempt: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class RunEvent(Base):
-    """Zdarzenie przebiegu przekazywane do interfejsu (strumień SSE)."""
+    """Model opisuje zdarzenie przebiegu przekazywane do interfejsu (strumień SSE)."""
 
     __tablename__ = "run_events"
     __table_args__ = (Index("ix_run_events_run_seq", "run_id", "id"),)
@@ -229,7 +232,7 @@ class RunEvent(Base):
 
 
 class ToolCall(Base):
-    """Wywołanie narzędzia przez agenta (historia zadań)."""
+    """Model opisuje wywołanie narzędzia przez agenta (historia zadań)."""
 
     __tablename__ = "tool_calls"
 
@@ -248,7 +251,7 @@ class ToolCall(Base):
 
 
 class Database:
-    """Silnik i fabryka sesji bazy danych."""
+    """Klasa przechowuje silnik i fabrykę sesji bazy danych."""
 
     def __init__(self, url: str) -> None:
         sqlite = url.startswith("sqlite")
@@ -280,7 +283,7 @@ class Database:
 
     @asynccontextmanager
     async def session(self) -> AsyncIterator[AsyncSession]:
-        """Sesja z automatycznym zatwierdzeniem albo wycofaniem."""
+        """Funkcja zwraca sesję z automatycznym zatwierdzeniem albo wycofaniem."""
         async with self.sessions() as session:
             try:
                 yield session

@@ -29,11 +29,12 @@ VERSIONS_VARIABLE = "DANACO_NEXUS_2_WORKSPACE_MIGRATIONS_PATH"
 
 
 class ConfigurationError(ValueError):
-    """Brak ustawienia wymaganego do uruchomienia migracji."""
+    """Wyjątek oznacza brak ustawienia wymaganego do uruchomienia migracji."""
 
 
 def normalize_url(url: str) -> str:
-    """Adres `postgresql://` jako adres sterownika psycopg 3 używanego przez SQLAlchemy."""
+    """Funkcja zamienia adres `postgresql://` na adres sterownika psycopg 3 używanego przez
+    SQLAlchemy."""
     return (
         url.replace("postgresql://", "postgresql+psycopg://", 1)
         if url.startswith("postgresql://")

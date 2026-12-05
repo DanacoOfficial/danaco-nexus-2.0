@@ -43,7 +43,7 @@ class SearchInput(ToolInput):
 
 
 def knowledge_base(ctx: ToolContext) -> KnowledgeBase:
-    """Klient bazy wiedzy dla bieżącej konfiguracji."""
+    """Funkcja zwraca klienta bazy wiedzy dla bieżącej konfiguracji."""
     settings = ctx.settings
     return KnowledgeBase(
         settings.qdrant_url,

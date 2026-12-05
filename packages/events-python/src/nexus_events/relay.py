@@ -46,13 +46,14 @@ def next_backoff(current: float) -> float:
 
 
 def listen_dsn(database_url: str) -> str:
-    """Adres libpq (sterownik `psycopg` bez przyrostka asynchronicznego) dla `LISTEN`."""
+    """Funkcja zwraca adres libpq (sterownik `psycopg` bez przyrostka asynchronicznego) dla
+    `LISTEN`."""
     url = make_url(database_url).set(drivername="postgresql")
     return url.render_as_string(hide_password=False)
 
 
 def _error_label(error: BaseException) -> str:
-    """Opis błędu bez treści danych: sama klasa wyjątku."""
+    """Funkcja zwraca opis błędu bez treści danych: samą klasę wyjątku."""
     return type(error).__name__
 
 
@@ -132,7 +133,8 @@ class OutboxRelay:
                 await asyncio.sleep(BACKOFF_START_SECONDS)
 
     async def publish_pending(self) -> int:
-        """Jedna partia: zwraca liczbę opublikowanych wierszy; błąd Valkey po stronie wywołującego."""
+        """Jedna partia: zwraca liczbę opublikowanych wierszy; błąd Valkey po stronie
+        wywołującego."""
         async with self._sessions() as session, session.begin():
             rows = (
                 await session.execute(

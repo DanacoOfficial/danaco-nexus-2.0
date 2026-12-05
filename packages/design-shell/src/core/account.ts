@@ -13,7 +13,8 @@ import type { AccountAction } from "./events.ts";
 import type { ThemePreference } from "./types.ts";
 import type { ShellView } from "./view.ts";
 
-/** Pozycja menu konta; kształt zgodny z `MenuItemData` z `@nexus/design-react` i `@nexus/design-lit`. */
+/** Interfejs opisuje pozycję menu konta; kształt jest zgodny z `MenuItemData` z `@nexus/design-react` i
+/** `@nexus/design-lit`. */
 export interface AccountMenuItem {
   id: string;
   label: string;
@@ -35,7 +36,7 @@ const THEME_LABELS: Readonly<Record<ThemePreference, string>> = {
 
 const THEMES: readonly ThemePreference[] = ["system", "light", "dark"];
 
-/** Pozycje menu konta: profil, bezpieczeństwo, urządzenia, pomoc, motyw i wylogowanie. */
+/** Funkcja zwraca pozycje menu konta: profil, bezpieczeństwo, urządzenia, pomoc, motyw i wylogowanie. */
 export function accountEntries(
   view: ShellView,
   onAction: (action: AccountAction) => void,

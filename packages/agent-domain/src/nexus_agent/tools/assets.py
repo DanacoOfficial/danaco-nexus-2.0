@@ -130,7 +130,7 @@ MATERIALS = frozenset(
         ".glsl",
         ".frag",
         ".vert",
-        # Materiały do renderu 3D (Blender): sceny, mapy oświetlenia, tekstury PBR.
+        # Funkcja zwraca materiały do renderu 3D (Blender): sceny, mapy oświetlenia, tekstury PBR.
         ".blend",
         ".hdr",
         ".exr",
@@ -148,7 +148,8 @@ def _directory(section: str) -> Path:
 
 
 def _manifest(directory: Path) -> list[dict[str, Any]]:
-    """Wykaz zestawów z ``manifest.json``; przy jego braku — same katalogi zestawów."""
+    """Funkcja zwraca wykaz zestawów z ``manifest.json``; przy jego braku zwraca same katalogi
+    zestawów."""
     file = directory / "manifest.json"
     if file.is_file():
         try:
@@ -182,7 +183,7 @@ def _shortened_set(position: dict[str, Any]) -> dict[str, Any]:
 
 
 def _files(directory: Path, needle: str, limit: int) -> list[dict[str, Any]]:
-    """Materiały pasujące do zapytania — ścieżki względem katalogu działu."""
+    """Funkcja zwraca materiały pasujące do zapytania — ścieżki względem katalogu działu."""
     result: list[dict[str, Any]] = []
     for file in sorted(directory.rglob("*")):
         if len(result) >= limit:

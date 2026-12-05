@@ -39,8 +39,8 @@ export class CoreModule {
 }
 
 /**
- * Serwer Sync Nexus One (ADR-0042): protokół Chromium Sync na tokenach Nexus Home, warstwa zgodności tokenów
- * Chromium z OIDC Nexusa (ADR-0050), wywołania wewnętrzne Nexusa i sondy zdrowia.
+ * Moduł zawiera serwer Sync Nexus One (ADR-0042): protokół Chromium Sync na tokenach Nexus Home, warstwę zgodności
+ * tokenów Chromium z OIDC Nexusa (ADR-0050), wywołania wewnętrzne Nexusa i sondy zdrowia.
  */
 @Module({})
 export class AppModule {

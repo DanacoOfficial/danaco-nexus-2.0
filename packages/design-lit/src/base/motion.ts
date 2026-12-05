@@ -40,7 +40,7 @@ export function observeReducedMotion(onChange: (reduced: boolean) => void): () =
 }
 const MAX_STAGGER_STEPS = 4;
 
-/** Opóźnienie wejścia elementu o danym numerze: najwyżej cztery kroki `--nx-stagger-step`. */
+/** Funkcja zwraca opóźnienie wejścia elementu o danym numerze: najwyżej cztery kroki `--nx-stagger-step`. */
 export function staggerDelayValue(index: number): string {
   return `calc(var(--nx-stagger-step) * ${String(Math.min(index, MAX_STAGGER_STEPS))})`;
 }

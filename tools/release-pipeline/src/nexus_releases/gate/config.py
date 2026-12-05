@@ -36,7 +36,8 @@ def _repository_root() -> Path | None:
 
 
 def binding_file(variable: str, in_repository: Path, in_package: Path) -> Path:
-    """Plik wiążący: ze zmiennej środowiska, z drzewa repozytorium albo z danych pakietu."""
+    """Funkcja znajduje plik wiążący: ze zmiennej środowiska, z drzewa repozytorium albo z danych
+    pakietu."""
     override = optional_path(variable)
     if override is not None:
         return override

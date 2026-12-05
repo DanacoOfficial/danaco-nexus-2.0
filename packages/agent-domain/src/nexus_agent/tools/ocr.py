@@ -118,7 +118,7 @@ def ocr_documents(ctx: ToolContext, args: OcrInput) -> ToolResult:
 def _ocr_file(
     ctx: ToolContext, args: OcrInput, file: Any, options: OcrOptions, used: set[str]
 ) -> tuple[dict[str, object], list[OutputFile]]:
-    """OCR jednego pliku: wpis raportu i pliki wynikowe."""
+    """Funkcja wykonuje OCR jednego pliku: zwraca wpis raportu i pliki wynikowe."""
     kind = file_kind(file)
     targets = {
         fmt: ctx.output_path(unique_name(with_suffix(file.name, f".{fmt.value}", "_OCR"), used))
@@ -160,7 +160,7 @@ def _ocr_file(
 
 
 def _pdf_text(paths: list[Path]) -> str:
-    """Tekst warstwy PDF wyniku OCR."""
+    """Funkcja zwraca tekst warstwy PDF wyniku OCR."""
 
     pdf = next((p for p in paths if p.suffix == ".pdf"), None)
     if pdf is None:

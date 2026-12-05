@@ -12,7 +12,7 @@ import type { CameraMove, Item, Timeline, Track } from "./generated/timeline.js"
 
 export type Aspect = "16:9" | "9:16" | "1:1" | "4:5";
 
-/** Ujęcie edytora montażu: plik z Nexus Cloud pokazywany przez `seconds` sekund. */
+/** Interfejs opisuje ujęcie edytora montażu: plik z Nexus Cloud pokazywany przez `seconds` sekund. */
 export interface Shot {
   clipId: string;
   seconds: number;

@@ -22,13 +22,13 @@ export interface SheetProps extends BaseProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   side?: SheetSide;
-  /** Szerokość panelu bocznego jako wartość CSS, na przykład `var(--nx-layout-panel-wide)`. */
+  /** Pole zawiera szerokość panelu bocznego jako wartość CSS, na przykład `var(--nx-layout-panel-wide)`. */
   width?: string;
   footer?: ReactNode;
   children?: ReactNode;
 }
 
-/** Panel wysuwany (szuflada) na natywnym `<dialog>`. */
+/** Komponent jest panelem wysuwanym (szufladą) na natywnym `<dialog>`. */
 export function Sheet({
   open,
   onOpenChange,

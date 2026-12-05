@@ -17,7 +17,7 @@ export type FixtureName =
 
 const GALLERY_POINTS = ["toolbar", "menu", "panel", "empty", "search", "dashboard"] as const;
 
-/** Wpisy `extensions` dla punktów galerii, w kształcie schematu `ShellContext`. */
+/** Funkcja zwraca wpisy `extensions` dla punktów galerii, w kształcie schematu `ShellContext`. */
 export function galleryExtensions(): Json[] {
   return GALLERY_POINTS.map((name) => ({
     id: `agent.gallery.${name}`,
@@ -29,7 +29,7 @@ export function galleryExtensions(): Json[] {
   }));
 }
 
-/** Kontekst z pliku wzorcowego przeniesiony do aplikacji `app` (trasy wylogowania, pomocy i awatara). */
+/** Funkcja zwraca kontekst z pliku wzorcowego przeniesiony do aplikacji `app` (trasy wylogowania, pomocy i awatara). */
 export function contextFor(app: string, name: FixtureName, patch: Json = {}): Json {
   const base = structuredClone(readFixture("valid", `${name}.json`)) as Json;
   const source = String((base["links"] as Json)["logout"]).split("/")[2] ?? "calendar";

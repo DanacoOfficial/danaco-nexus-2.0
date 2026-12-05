@@ -66,7 +66,7 @@ MESSAGE_TEXT_LAYER_PRESENT = "PDF zawiera już warstwę tekstową. Pominięto OC
 
 
 class ProcessingCancelled(Exception):
-    """Przetwarzanie przerwane na żądanie."""
+    """Wyjątek oznacza przetwarzanie przerwane na żądanie."""
 
 
 def _without_stale_layers(base: Path, analyses: list[PageAnalysis], temporary: Path) -> Path:
@@ -291,10 +291,10 @@ class DocumentProcessor:
             raise
 
     def _render_dpi(self, index: int, image_dpis: list[float] | None) -> int:
-        """Rozdzielczość renderowania strony.
+        """Funkcja zwraca rozdzielczość renderowania strony.
 
-        Dla plików graficznych: rozdzielczość natywna, podniesiona do
-        ustawionej minimalnej i ograniczona do ``MAX_IMAGE_RENDER_DPI``.
+        Dla plików graficznych jest to rozdzielczość natywna, podniesiona do ustawionej minimalnej i
+        ograniczona do ``MAX_IMAGE_RENDER_DPI``.
         """
         configured = self._options.render_dpi
         if image_dpis is None:

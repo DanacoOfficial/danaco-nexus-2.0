@@ -42,7 +42,7 @@ class Base(DeclarativeBase):
 
 
 def quoted(values: tuple[str, ...]) -> str:
-    """Lista wartości do ograniczenia CHECK ... IN (...)."""
+    """Funkcja zwraca listę wartości do ograniczenia CHECK ... IN (...)."""
     return ", ".join(f"'{value}'" for value in values)
 
 

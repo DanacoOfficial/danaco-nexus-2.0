@@ -31,7 +31,7 @@ KINDS = frozenset({"mail", "kalendarz_usun"})
 
 
 def payload(record: PendingAction) -> dict[str, Any]:
-    """Opis działania dla interfejsu."""
+    """Funkcja zwraca opis działania dla interfejsu."""
     return {
         "id": str(record.id),
         "kind": record.kind,
@@ -68,7 +68,7 @@ async def create(
 async def list_pending(
     database: Database, kind: str, owner: uuid.UUID, include_finished: bool = False
 ) -> list[PendingAction]:
-    """Działania danego rodzaju i konta, od najnowszego."""
+    """Funkcja zwraca działania danego rodzaju i konta, od najnowszego."""
     query = select(PendingAction).where(PendingAction.kind == kind, PendingAction.owner_id == owner)
     if not include_finished:
         query = query.where(PendingAction.status == "pending")
@@ -83,7 +83,7 @@ async def list_pending(
 async def get(
     database: Database, action_id: uuid.UUID, kind: str, owner: uuid.UUID
 ) -> PendingAction | None:
-    """Działanie o podanym identyfikatorze — tylko wskazanego rodzaju i konta."""
+    """Funkcja zwraca działanie o podanym identyfikatorze — tylko wskazanego rodzaju i konta."""
     async with database.session() as session:
         record = await session.get(PendingAction, action_id)
     return (

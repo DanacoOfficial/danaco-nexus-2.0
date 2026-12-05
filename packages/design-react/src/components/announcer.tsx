@@ -28,7 +28,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 /**
- * Jeden obszar `status` osadzony w interfejsie na stałe. Czytnik ekranu zna go od chwili
+ * Komponent jest jednym obszarem `status` osadzonym w interfejsie na stałe. Czytnik ekranu zna go od chwili
  * otwarcia strony, więc tekst wpisany później jest ogłaszany niezawodnie (WCAG 4.1.3).
  */
 export function Announcer() {

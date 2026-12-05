@@ -18,7 +18,7 @@ let lastClosedAt = 0;
 
 const FOCUSABLE = "button, a[href], input, textarea, select, [tabindex]";
 
-/** Dymek podpowiedzi wokół jednego elementu: `<nx-tooltip content="…"><button>…</button></nx-tooltip>`. */
+/** Element jest dymkiem podpowiedzi wokół jednego elementu: `<nx-tooltip content="…"><button>…</button></nx-tooltip>`. */
 export class NxTooltip extends NxElement {
   static override properties = {
     content: { type: String },

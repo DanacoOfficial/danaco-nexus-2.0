@@ -12,7 +12,8 @@
 """Polecenia „/” w rozmowie z agentem: jedna lista dla runnera, API i interfejsu.
 
 Treść wiadomości zaczynająca się od ``/nazwa`` trafia do Claude Code CLI jako polecenie: CLI
-wykonuje je u siebie (na przykład ``/config`` zapisuje ustawienia profilu) albo wstrzykuje instrukcję
+wykonuje je u siebie (na przykład ``/config`` zapisuje ustawienia profilu) albo wstrzykuje
+instrukcję
 skilla. Klient nie może więc wysyłać do CLI dowolnych poleceń. Każde polecenie, które CLI zna
 (inwentaryzacja próbą na CLI 2.1.283–2.1.287 w trybie ``-p`` ze ``stream-json``), ma tu jeden
 z trzech stanów:
@@ -25,7 +26,8 @@ z trzech stanów:
   albo przepisuje polecenie na zwykłą wiadomość (``/btw``, ``/plan``, ``/deep-research``).
 
 Polecenie spoza listy nie trafia do CLI (komunikat z podpowiedzią). Tekst, który tylko zaczyna
-się ukośnikiem, ale nie ma kształtu polecenia (na przykład ścieżka ``/usr/bin/python``), idzie dalej jako
+się ukośnikiem, ale nie ma kształtu polecenia (na przykład ścieżka ``/usr/bin/python``), idzie dalej
+jako
 zwykła wiadomość. Menu poleceń w polu wpisywania pokazuje polecenia ``dozwolone``
 i ``zastapione`` z tej samej listy (``GET /api/polecenia``).
 """
@@ -70,16 +72,16 @@ def for_menu(mode: str | None = None) -> list[dict[str, Any]]:
 
 @dataclass
 class Decision:
-    """Co zrobić z jedną wiadomością klienta."""
+    """Klasa opisuje, co zrobić z jedną wiadomością klienta."""
 
     #: Tekst dla CLI (bez zmian albo przepisany); ``None`` — nic nie trafia do CLI.
     to_cli: str | None
-    #: Rozpoznane polecenie (``None`` dla zwykłej wiadomości).
+    #: Pole zawiera rozpoznane polecenie (``None`` dla zwykłej wiadomości).
     command: Command | None = None
-    #: Nazwa wpisana przez klienta (także nieznana).
+    #: Pole zawiera nazwę wpisaną przez klienta (także nieznaną).
     name: str = ""
     arguments: str = ""
-    #: Gotowa odpowiedź dla klienta (blokada, nieznane polecenie, zły tryb).
+    #: Pole zawiera gotową odpowiedź dla klienta (blokada, nieznane polecenie, zły tryb).
     response: str = ""
     #: Odpowiedź liczy Nexus z danych rozmowy (``odpowiedz_lokalna``).
     local: bool = False

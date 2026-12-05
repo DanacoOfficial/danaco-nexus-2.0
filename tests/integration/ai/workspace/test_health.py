@@ -58,7 +58,7 @@ async def test_ready_lists_only_failed_check_names_and_recovers(running_cluster:
     async with _client(_settings(running_cluster.url)) as client:
         assert (await client.get("/health/ready")).status_code == 200
         running_cluster.stop()
-        assert (await client.get("/health/ready")).status_code == 200  # wynik z pamięci
+        assert (await client.get("/health/ready")).status_code == 200  # Wynik pochodzi z pamięci.
         await asyncio.sleep(CACHE_SECONDS + 0.1)
         response = await client.get("/health/ready")
         assert response.status_code == 503

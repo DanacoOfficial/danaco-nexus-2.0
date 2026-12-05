@@ -37,7 +37,7 @@ from nexus_releases.versions import version_list
 
 
 def prepare_channels(store: Store) -> None:
-    """Przedsionek Z[6]; wewnętrzna Z[7] z poprzednimi Z[3], Z[2], Z[1]."""
+    """Przedsionek stoi na Z[6]; wewnętrzna na Z[7] z poprzednimi Z[3], Z[2], Z[1]."""
     for version in VERSIONS[:7]:
         set_channel(store, "internal", version, wait_s=0)
     set_channel(store, "staging", VERSIONS[6], wait_s=0)

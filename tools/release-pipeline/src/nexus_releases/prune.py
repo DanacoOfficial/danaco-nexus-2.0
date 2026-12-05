@@ -32,7 +32,7 @@ DEFAULT_KEEP_LATEST = 20
 
 
 def lockfile_versions(lockfile: Path, identifier: str) -> set[str]:
-    """Wersja składnika przypięta w `components.lock.json` ekosystemu."""
+    """Klasa przechowuje wersję składnika przypiętą w `components.lock.json` ekosystemu."""
     try:
         entry = json.loads(lockfile.read_text(encoding="utf-8")).get("components", {})
     except json.JSONDecodeError as error:

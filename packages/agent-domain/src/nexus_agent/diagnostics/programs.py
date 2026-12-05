@@ -38,7 +38,7 @@ NON_COMMERCIAL_TOOLS: dict[str, str] = {
 
 
 def check_programs() -> list[Check]:
-    """Obecność programów narzędziowych i języków Tesseract."""
+    """Funkcja sprawdza obecność programów narzędziowych i języków Tesseract."""
     checks = []
     tesseract = shutil.which("tesseract")
     if tesseract:
@@ -114,7 +114,7 @@ def check_realesrgan(settings: Settings) -> Check:
 
 
 def check_font() -> Check:
-    """Czcionka warstwy tekstowej PDF."""
+    """Funkcja sprawdza czcionkę warstwy tekstowej PDF."""
     from nexus_agent.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 
     try:

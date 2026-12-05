@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrola `nexus-contract check-events`: deklaracja i kod składnika kontra rejestr typów zdarzeń."""
+"""Kontrola `nexus-contract check-events`: deklaracja i kod składnika kontra rejestr typów
+zdarzeń."""
 
 import json
 from collections.abc import Iterator
@@ -30,7 +31,8 @@ class ContractCheckError(Exception):
 
 @dataclass
 class EventContracts:
-    """Rejestr, lista pól zakazanych i schematy `data` z jednego katalogu `contracts/events`."""
+    """Klasa przechowuje rejestr, listę pól zakazanych i schematy `data` z jednego katalogu
+    `contracts/events`."""
 
     directory: Path
     groups: dict[str, str] = field(default_factory=dict)

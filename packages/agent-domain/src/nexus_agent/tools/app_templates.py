@@ -13,7 +13,8 @@
 
 W ``web/kit/apps`` programów serwera leżą kompletne aplikacje webowe z plikiem opisu
 ``danaco-szablon.json`` (marka, tokeny, kroje, polecenia dev/build). Narzędzia poniżej
-udostępniają je agentowi: na „zrób mi panel” bierze gotowy szablon i przebiera go w markę użytkownika
+udostępniają je agentowi: na „zrób mi panel” bierze gotowy szablon i przebiera go w markę
+użytkownika
 zamiast pisać aplikację od zera.
 
 Są dwa narzędzia:
@@ -54,10 +55,11 @@ from nexus_agent.tools.base import (
     registry,
 )
 
-#: Katalog szablonów aplikacji. Ze zmiennej otoczenia, żeby instalacja na innym serwerze
+#: Stała wskazuje katalog szablonów aplikacji. Ze zmiennej otoczenia, żeby instalacja na innym
+#: serwerze
 #: nie wymagała zmiany kodu.
 TEMPLATES = program_path("web", "kit", "apps", override=os.environ.get("DANACO_NEXUS_2_APP_TEMPLATES"))
-#: Kolekcja szablonów otwartych. Część z nich to nie witryny, tylko gotowe aplikacje
+#: Stała wskazuje kolekcję szablonów otwartych. Część z nich to nie witryny, tylko gotowe aplikacje
 #: (panele, dashboardy) — leżały tam od początku, ale narzędzie ich nie widziało, więc
 #: agent miał do dyspozycji dwa szablony zamiast kilkudziesięciu.
 COLLECTION = program_path("web", "kolekcja", override=os.environ.get("DANACO_NEXUS_2_WEB_COLLECTION"))
@@ -83,7 +85,7 @@ def _read_json(file: Path) -> dict[str, Any]:
 
 
 def _own() -> list[dict[str, Any]]:
-    """Aplikacje zestawu Danaco — katalog z ``danaco-szablon.json`` w środku."""
+    """Funkcja zwraca aplikacje zestawu Danaco — katalog z ``danaco-szablon.json`` w środku."""
     if not TEMPLATES.is_dir():
         return []
     result: list[dict[str, Any]] = []
@@ -112,7 +114,7 @@ def _own() -> list[dict[str, Any]]:
 
 
 def _from_collection() -> list[dict[str, Any]]:
-    """Aplikacje i panele z kolekcji szablonów otwartych (katalog ``zrodlo/``)."""
+    """Funkcja zwraca aplikacje i panele z kolekcji szablonów otwartych (katalog ``zrodlo/``)."""
     root = COLLECTION / "szablony"
     if not root.is_dir():
         return []
@@ -144,7 +146,8 @@ def _from_collection() -> list[dict[str, Any]]:
 
 
 def _templates() -> list[dict[str, Any]]:
-    """Wszystkie szablony aplikacji: zestaw Danaco i aplikacje z kolekcji otwartej."""
+    """Funkcja zwraca wszystkie szablony aplikacji: zestaw Danaco i aplikacje z kolekcji
+    otwartej."""
     return _own() + _from_collection()
 
 
@@ -209,7 +212,8 @@ def app_templates(ctx: ToolContext, args: AppListInput) -> ToolResult:
 
 
 def _template_directory(name: str) -> tuple[Path, dict[str, Any]]:
-    """Katalog z plikami szablonu i jego opis — z zestawu Danaco albo z kolekcji otwartej.
+    """Funkcja zwraca katalog z plikami szablonu i jego opis — z zestawu Danaco albo z kolekcji
+    otwartej.
 
     Ścieżka jest rozwiązywana wyłącznie wewnątrz katalogu, w którym szablon ma prawo leżeć;
     „..” i dowiązania odpadają razem z resztą.

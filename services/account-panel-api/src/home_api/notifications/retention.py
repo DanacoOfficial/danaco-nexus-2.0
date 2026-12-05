@@ -27,7 +27,8 @@ FINISHED_DELIVERY_STATES = ("sent", "failed", "dropped")
 
 @dataclass(frozen=True)
 class RetentionPolicy:
-    """Okresy przechowywania z rozdziału „Model danych” rozwiązania o powiadomieniach."""
+    """Stałe określają okresy przechowywania z rozdziału „Model danych” rozwiązania o
+    powiadomieniach."""
 
     read_notification: timedelta = timedelta(days=90)
     unread_notification: timedelta = timedelta(days=180)

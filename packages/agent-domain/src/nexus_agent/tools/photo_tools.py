@@ -72,7 +72,7 @@ def _output_suffix(name: str, requested: str | None) -> str:
     return suffix if suffix in {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"} else ".png"
 
 
-# --- Skany dokumentów ---------------------------------------------------------------------------
+# Sekcja obejmuje Skany dokumentów.
 
 
 class ScanInput(ToolInput):
@@ -143,7 +143,7 @@ def _clean_scan(
 
 
 def _unpaper(ctx: ToolContext, image: np.ndarray) -> np.ndarray:
-    """Czyszczenie artefaktów skanu programem unpaper (PGM/PPM)."""
+    """Funkcja czyści artefakty skanu programem unpaper (PGM/PPM)."""
     source = ctx.output_path("unpaper_in.pgm" if image.ndim == 2 else "unpaper_in.ppm")
     target = source.with_name("unpaper_out" + source.suffix)
     ok, encoded = cv2.imencode(source.suffix, image)
@@ -259,7 +259,7 @@ def _images_to_pdf(images: list[np.ndarray], target: Path, dpi: int) -> None:
         document.save(target, garbage=3, deflate=True)
 
 
-# --- Zdjęcia --------------------------------------------------------------------------------------
+# Sekcja obejmuje Zdjęcia.
 
 
 class PhotoInput(ToolInput):

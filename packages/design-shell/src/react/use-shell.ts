@@ -161,7 +161,7 @@ function useStateEvents(state: ShellState, emit: Emit): void {
   }, [state.status, state.problem, state.sessionExpired, emit]);
 }
 
-/** Wspólna logika paska React: dane, widok, motyw, zdarzenia. */
+/** Hook zawiera wspólną logikę paska React: dane, widok, motyw, zdarzenia. */
 export function useShell(props: NexusShellProps): ShellController {
   const { currentApp } = props;
   const allowLocalhost = props.allowLocalhost === true;

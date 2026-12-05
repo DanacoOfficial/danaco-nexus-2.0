@@ -18,7 +18,7 @@ const KEY_STEP = 0.05;
 const clamp = (value: number): number => Math.min(1, Math.max(0, value));
 
 /**
- * Porównanie przed i po. Uchwyt jest suwakiem: strzałki przesuwają o 5%, Home i End do krańców.
+ * Element jest porównaniem przed i po. Uchwyt jest suwakiem: strzałki przesuwają o 5%, Home i End do krańców.
  * Bez `position` element prowadzi własny stan; zmianę zgłasza `nx-position-change`.
  */
 export class NxBeforeAfterCompare extends NxElement {

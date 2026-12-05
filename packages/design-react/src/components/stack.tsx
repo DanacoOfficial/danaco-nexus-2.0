@@ -13,13 +13,14 @@ import { cx, type BaseProps } from "../types.ts";
 
 export interface StackProps extends BaseProps {
   as?: ElementType;
-  /** Odstęp jako nazwa tokenu `--nx-space-*` bez przedrostka, na przykład `4`; domyślnie rola `stack`. */
+  /** Pole zawiera odstęp jako nazwę tokenu `--nx-space-*` bez przedrostka, na przykład `4`; domyślnie przyjmuje rolę
+  /** `stack`. */
   gap?: string;
   align?: "start" | "center" | "end";
   children?: ReactNode;
 }
 
-/** Układ pionowy z jednolitym odstępem. */
+/** Komponent jest układem pionowym z jednolitym odstępem. */
 export function Stack({
   as: Element = "div",
   gap,
@@ -43,7 +44,7 @@ export interface ClusterProps extends BaseProps {
   children?: ReactNode;
 }
 
-/** Rząd elementów zawijany do kolejnych wierszy. */
+/** Komponent jest rzędem elementów zawijanym do kolejnych wierszy. */
 export function Cluster({
   as: Element = "div",
   gap,

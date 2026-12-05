@@ -48,7 +48,7 @@ MAX_SPEED = 2.0
 
 
 class GoogleSpeechError(RuntimeError):
-    """Błąd usługi mowy Google (klucz, uprawnienia, limit, sieć)."""
+    """Wyjątek oznacza błąd usługi mowy Google (klucz, uprawnienia, limit, sieć)."""
 
 
 def read_key(path: Path) -> str:
@@ -64,7 +64,7 @@ def _voice_label(voice: dict[str, Any]) -> str:
 
 
 class GoogleSpeech:
-    """Klient REST usług mowy Google Cloud."""
+    """Klasa jest klientem REST usług mowy Google Cloud."""
 
     def __init__(
         self, key_file: Path, ffmpeg: str = "ffmpeg", http: httpx.Client | None = None
@@ -102,7 +102,7 @@ class GoogleSpeech:
         return result
 
     def voices(self) -> list[Voice]:
-        """Polskie głosy (najlepsza dostępna rodzina), z pamięcią podręczną."""
+        """Metoda zwraca polskie głosy (najlepsza dostępna rodzina), z pamięcią podręczną."""
         with self._lock:
             if self._voices and time.monotonic() - self._voices_at < VOICES_TTL_SECONDS:
                 return self._voices

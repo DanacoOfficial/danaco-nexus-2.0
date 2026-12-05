@@ -14,7 +14,7 @@ import { installBff, type Bff, type BffOptions } from "./bff.ts";
 export type Library = "react" | "lit";
 export const LIBRARIES: readonly Library[] = ["react", "lit"];
 
-/** Zdarzenia naruszenia CSP zbierane na stronie od pierwszego skryptu. */
+/** Skrypt zbiera zdarzenia naruszenia CSP na stronie od pierwszego skryptu. */
 const CSP_COLLECTOR = `window.cspViolations = [];
 document.addEventListener("securitypolicyviolation", (event) => {
   window.cspViolations.push(event.violatedDirective + " " + event.blockedURI);

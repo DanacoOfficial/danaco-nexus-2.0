@@ -36,7 +36,7 @@ class Movement:
 
 @dataclass
 class InMemoryCreditLedger:
-    """Saldo kont, cennik jak w billingu i zapis każdej zmiany salda."""
+    """Klasa przechowuje saldo kont, cennik jak w billingu i zapis każdej zmiany salda."""
 
     min_order_balance: int = 1
     balances: dict[uuid.UUID, int] = field(default_factory=dict)

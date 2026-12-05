@@ -28,8 +28,8 @@ export function createLogger(level: string, destination?: DestinationStream): Lo
       censor: '[ukryte]',
     },
   };
-  // Domyślnie zapis buforowany: synchroniczny zapis każdej linii na stdout zajmował ok. 14% czasu CPU
-  // w teście obciążeniowym NF-7. Bufor opróżnia się co sekundę (przy małym ruchu linie nie czekają
+  // Domyślnie zapis buforowany: synchroniczny zapis każdej linii na stdout zajmował około 14% czasu CPU w teście
+  // obciążeniowym. Bufor opróżnia się co sekundę (przy małym ruchu linie nie czekają
   // na zapełnienie) i synchronicznie przy wyjściu procesu.
   return pino(
     options,
@@ -37,7 +37,7 @@ export function createLogger(level: string, destination?: DestinationStream): Lo
   );
 }
 
-/** Adapter logów frameworka Nest na pino (logi startu modułów i tras w tym samym formacie JSON). */
+/** Klasa jest adapterem logów frameworka Nest na pino (logi startu modułów i tras w tym samym formacie JSON). */
 export class PinoNestLogger implements LoggerService {
   constructor(private readonly logger: Logger) {}
   log(message: unknown, context?: string): void {

@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import type { ShellContext } from "./types.ts";
 
-/** Kontekst powłoki widoczny dla slotów i paneli osadzonych w aplikacji obok paska. */
+/** Interfejs opisuje kontekst powłoki widoczny dla slotów i paneli osadzonych w aplikacji obok paska. */
 export interface ShellSnapshot {
   currentApp: string | null;
   context: ShellContext | null;

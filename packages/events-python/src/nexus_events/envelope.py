@@ -39,7 +39,8 @@ def build_event(
     data_version: int | None = None,
     registry: EventRegistry | None = None,
 ) -> dict[str, Any]:
-    """Koperta typu z rejestru; wersja `data` domyślnie bieżąca z rejestru."""
+    """Funkcja buduje kopertę typu z rejestru; wersja `data` jest domyślnie bieżącą wersją z
+    rejestru."""
     registry = registry or default_registry()
     entry = registry.check_publication(event_type, source)
     if entry.object_id_required and "object_id" not in data:

@@ -8,10 +8,12 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrola `qdrant`: instancja odrzuca żądania bez klucza, a token składnika nie sięga poza środowisko.
+"""Kontrola `qdrant`: instancja odrzuca żądania bez klucza, a token składnika nie sięga poza
+środowisko.
 
 Qdrant 1.19 odpowiada 401 na żądanie bez klucza albo z błędnym kluczem zwykłym, a na token JWT
-z obcym podpisem i na kolekcję spoza tokenu odmawia dostępu (401 albo 403). Odrzucenie tokenu to więc
+z obcym podpisem i na kolekcję spoza tokenu odmawia dostępu (401 albo 403). Odrzucenie tokenu to
+więc
 401 albo 403, a kolekcja spoza tokenu musi dostać 403.
 """
 
@@ -45,7 +47,8 @@ from .secrets_write import TRYB_PLIKU, BladSekretu
 STATUS_UNAUTHENTICATED = 401
 STATUS_FORBIDDEN = 403
 REJECTED = (STATUS_UNAUTHENTICATED, STATUS_FORBIDDEN)
-# Odpowiedzi, po których wiadomo, że token przeszedł uwierzytelnienie (kolekcja może jeszcze nie istnieć).
+# Odpowiedzi, po których wiadomo, że token przeszedł uwierzytelnienie (kolekcja może jeszcze nie
+# istnieć).
 TOKEN_ACCEPTED = (200, 404)
 FOREIGN_PROBE = "access_check"
 ALLOWED_ACCESS = ("r", COLLECTION_ACCESS)
@@ -75,7 +78,9 @@ def _admin_key(path: Path, label: str) -> tuple[str | None, list[Wynik]]:
 
 
 def _token_scope(claims: dict[str, Any], prefix: str, label: str) -> tuple[list[str], list[Wynik]]:
-    """Kolekcje tokenu i ustalenia o jego zakresie: tylko kolekcje z prefiksem środowiska, `r` albo `rw`."""
+    """Funkcja zwraca kolekcje tokenu i ustalenia o jego zakresie: tylko kolekcje z prefiksem
+    środowiska, `r` albo
+    `rw`."""
     entries = claims.get("access")
     if not isinstance(entries, list) or not entries:
         return [], [_error(f"{label}: token nie wymienia kolekcji (dostęp globalny albo pusty)")]
@@ -105,7 +110,8 @@ def _token_expiry(claims: dict[str, Any], label: str, now: float) -> Iterator[Wy
 
 
 def _foreign_collections(port: int, key: str, component: str, environment: str) -> list[str]:
-    """Kolekcje spoza środowiska: istniejące na instancji i sondy z prefiksami pozostałych środowisk."""
+    """Funkcja zwraca kolekcje spoza środowiska: istniejące na instancji i sondy z prefiksami
+    pozostałych środowisk."""
     prefix = collection_prefix(environment, component)
     probes = {
         f"{collection_prefix(other, component)}{FOREIGN_PROBE}"
@@ -192,7 +198,7 @@ def _check_token(
 def _check_instance_access(
     instance: Instance, port: int, key_file: Path
 ) -> tuple[str | None, list[Wynik]]:
-    """Klucz administratora instancji po sprawdzeniu 401 bez klucza i 200 z kluczem."""
+    """Funkcja sprawdza klucz administratora instancji: 401 bez klucza i 200 z kluczem."""
     label = f"qdrant {instance.name}"
     status = request(port, "/collections")[0]
     if status != STATUS_UNAUTHENTICATED:

@@ -28,7 +28,7 @@ _EMPTY_IS_NONE_FIELDS = ("users_dir", "work_root", "cache_root", "qdrant_api_key
 
 
 class Settings(BaseSettings):
-    """Ustawienia wspólne dla API, procesu roboczego i serwera narzędzi."""
+    """Klasa przechowuje ustawienia wspólne dla API, procesu roboczego i serwera narzędzi."""
 
     model_config = SettingsConfigDict(env_prefix="DANACO_NEXUS_2_", extra="ignore")
 
@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
 
-    # Przebiegi i proces roboczy.
+    # Poniższe pola dotyczą przebiegów i procesu roboczego.
     run_timeout_minutes: int = 24 * 60
     run_timeout_research_minutes: int = 360
     guest_run_timeout_minutes: int = 0
@@ -82,7 +82,7 @@ class Settings(BaseSettings):
     plan_name: str = "Agent"
     parallel_runs_per_account: int = 4
 
-    # Wiedza i dokumenty.
+    # Poniższe pola dotyczą wiedzy i dokumentów.
     qdrant_url: str = "http://127.0.0.1:6335"
     qdrant_collection: str = "nexus_documents"
     qdrant_api_key_file: Path | None = None
@@ -95,7 +95,7 @@ class Settings(BaseSettings):
     whisper_python: str = str(program_path("mowa", "bin", "python"))
     whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/mowa")
 
-    # Research: pobieranie stron i wyszukiwanie.
+    # Poniższe pola dotyczą researchu: pobierania stron i wyszukiwania.
     research_page_max_mb: int = 8
     research_page_max_chars: int = 200_000
     research_fetch_timeout_s: int = 30
@@ -103,7 +103,7 @@ class Settings(BaseSettings):
     research_searxng_url: str = ""
     research_semantic_scholar_key_file: Path = Path("data/semantic-scholar-key")
 
-    # Przekaźnik komputera użytkownika (narzędzia pc_*).
+    # Poniższe pola dotyczą przekaźnika komputera użytkownika (narzędzia pc_*).
     desktop_timeout_s: int = 90
     desktop_confirm_timeout_s: int = 300
 
@@ -115,7 +115,7 @@ class Settings(BaseSettings):
     proxy_own_addresses: str = ""
     environments_socket: str = "/run/danaco-srodowiska/api.sock"
 
-    # Moduł Kod i strony.
+    # Poniższe pola dotyczą modułu Kod i stron.
     code_git_name: str = "Nexus Agent"
     code_git_email: str = "agent@nexus.invalid"
     clone_timeout_s: int = 600

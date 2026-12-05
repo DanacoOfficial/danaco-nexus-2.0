@@ -22,7 +22,7 @@ import {getHtml} from './signin_app.html.js';
 
 export type Step = 'loading'|'start'|'waiting'|'passphrase'|'working'|'done';
 
-// Kod błędu z przeglądarki — klucz napisu (loadTimeData).
+// Słownik mapuje kod błędu z przeglądarki na klucz napisu (loadTimeData).
 const MESSAGES: Record<string, string> = {
   access_denied: 'errorAccessDenied',
   authorization_failed: 'errorVerification',
@@ -66,7 +66,7 @@ export class NexusSigninAppElement extends NexusSigninAppElementBase {
 
   protected accessor step_: Step = 'loading';
   protected accessor error_: string = '';
-  // Konto po autoryzacji (krok frazy) albo konto zalogowane (krok końcowy).
+  // Pole zawiera konto po autoryzacji (krok frazy) albo konto zalogowane (krok końcowy).
   protected accessor email_: string = '';
   private readonly proxy_: SigninBrowserProxy =
       SigninBrowserProxyImpl.getInstance();

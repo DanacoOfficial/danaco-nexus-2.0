@@ -10,10 +10,10 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 export type AuthFormStatus = "idle" | "submitting";
 
-/** Minimalna długość hasła z polityki `identity.md`. */
+/** Stała określa minimalną długość hasła z polityki `identity.md`. */
 export const PASSWORD_MIN_LENGTH = 12;
 
-/** Liczba cyfr kodu z aplikacji uwierzytelniającej. */
+/** Stała określa liczbę cyfr kodu z aplikacji uwierzytelniającej. */
 export const TOTP_LENGTH = 6;
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

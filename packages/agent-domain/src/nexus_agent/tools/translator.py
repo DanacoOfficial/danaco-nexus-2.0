@@ -94,7 +94,7 @@ def translate_document(ctx: ToolContext, args: TranslateDocumentInput) -> ToolRe
     )
 
 
-# Fabryka tłumacza – w testach zastępowana atrapą.
+# Funkcja tworzy tłumacza – w testach zastępuje ją atrapa.
 tlumaczenie_factory = make_translator
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

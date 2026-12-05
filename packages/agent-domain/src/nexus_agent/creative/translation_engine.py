@@ -112,12 +112,12 @@ class TranslationError(RuntimeError):
 
 
 def language_name(code: str) -> str:
-    """Polska nazwa języka dla kodu (albo sam kod, gdy nieznany)."""
+    """Funkcja zwraca polską nazwę języka dla kodu (albo sam kod, gdy nieznany)."""
     return LANGUAGES.get(code.strip().lower(), code.strip())
 
 
 def check_language(code: str, allow_auto: bool = False) -> str:
-    """Kod języka z listy obsługiwanych."""
+    """Funkcja zwraca kod języka z listy obsługiwanych."""
     value = (code or "").strip().lower()
     if allow_auto and value in ("", "auto"):
         return "auto"
@@ -143,7 +143,7 @@ def batches(texts: list[str], max_chars: int, max_items: int = 80) -> list[list[
 
 
 def build_prompt(texts: list[str], target: str, source: str, style: str, glossary: str = "") -> str:
-    """Polecenie tłumaczenia partii segmentów (segmenty w JSON)."""
+    """Funkcja buduje polecenie tłumaczenia partii segmentów (segmenty w JSON)."""
     lines = [
         f"Przetłumacz każdy segment z listy na język: {language_name(target)} ({target}).",
         "Język źródłowy: "
@@ -165,7 +165,7 @@ adresów "
 
 
 def parse_cli_output(stdout: str, expected: int) -> tuple[list[str], str]:
-    """Tłumaczenia i wykryty język z wyniku ``claude -p --output-format json``."""
+    """Funkcja zwraca tłumaczenia i wykryty język z wyniku ``claude -p --output-format json``."""
     try:
         envelope = json.loads(stdout.strip().splitlines()[-1] if stdout.strip() else "")
     except (json.JSONDecodeError, IndexError) as error:
@@ -305,13 +305,13 @@ def translate_segments(
         except TranslationError:
             if len(chunk) == 1:
                 raise
-            # Niezgodna liczba segmentów w dużej partii – ponownie pojedynczo.
+            # Przy niezgodnej liczbie segmentów w dużej partii tłumaczenie powtarza się pojedynczo.
             results = [translate_batch([item])[0] for item in chunk]
         done.update(zip(chunk, results, strict=True))
     return [done.get(text, text) for text in texts]
 
 
-# --- znaczniki fragmentów akapitu ----------------------------------------------------------------
+# Sekcja obejmuje znaczniki fragmentów akapitu.
 
 
 def encode_parts(parts: list[str]) -> str:

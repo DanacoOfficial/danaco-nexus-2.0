@@ -40,7 +40,7 @@ def white_balance(image: Bgr, strength: float = 1.0) -> Bgr:
 
 
 def auto_levels(image: Bgr, clip_percent: float = 0.5) -> Bgr:
-    """Rozciągnięcie zakresu jasności z odcięciem skrajnych percentyli."""
+    """Funkcja rozciąga zakres jasności z odcięciem skrajnych percentyli."""
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
     luminance = lab[:, :, 0].astype(np.float32)
     low, high = np.percentile(luminance, (clip_percent, 100 - clip_percent))
@@ -51,14 +51,14 @@ def auto_levels(image: Bgr, clip_percent: float = 0.5) -> Bgr:
 
 
 def adjust_exposure(image: Bgr, stops: float) -> Bgr:
-    """Zmiana ekspozycji o ``stops`` EV krzywą gamma chroniącą światła."""
+    """Funkcja zmienia ekspozycję o ``stops`` EV krzywą gamma chroniącą światła."""
     if abs(stops) < 1e-3:
         return image
     return cv2.LUT(image, _gamma_table(2.0 ** (-stops * 0.6)))
 
 
 def auto_exposure(image: Bgr, target_median: float = 118.0) -> Bgr:
-    """Automatyczna korekta ekspozycji do docelowej mediany jasności."""
+    """Funkcja koryguje automatycznie ekspozycję do docelowej mediany jasności."""
     gray = cv2.cvtColor(downscale(image), cv2.COLOR_BGR2GRAY)
     median = max(float(np.median(gray)), 1.0)
     if 0 < median < 255:
@@ -80,7 +80,7 @@ def shadows_highlights(image: Bgr, shadows: float, highlights: float) -> Bgr:
 
 
 def local_contrast(image: Bgr, strength: float = 1.0) -> Bgr:
-    """Kontrast lokalny (CLAHE na kanale jasności)."""
+    """Funkcja zwiększa kontrast lokalny (CLAHE na kanale jasności)."""
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
     clahe = cv2.createCLAHE(clipLimit=1.0 + 1.5 * strength, tileGridSize=(8, 8))
     enhanced = clahe.apply(lab[:, :, 0])
@@ -90,7 +90,7 @@ def local_contrast(image: Bgr, strength: float = 1.0) -> Bgr:
 
 
 def adjust_saturation(image: Bgr, factor: float) -> Bgr:
-    """Nasycenie z ochroną kolorów już nasyconych (vibrance)."""
+    """Funkcja zwiększa nasycenie z ochroną kolorów już nasyconych (vibrance)."""
     if abs(factor - 1.0) < 1e-3:
         return image
     hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV).astype(np.float32)
@@ -101,7 +101,7 @@ def adjust_saturation(image: Bgr, factor: float) -> Bgr:
 
 
 def sharpen(image: Bgr, amount: float = 0.8, radius: float = 1.2) -> Bgr:
-    """Maska wyostrzająca na kanale jasności (bez przebarwień)."""
+    """Funkcja wyostrza obraz maską wyostrzającą na kanale jasności (bez przebarwień)."""
     if amount <= 0:
         return image
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
@@ -112,7 +112,7 @@ def sharpen(image: Bgr, amount: float = 0.8, radius: float = 1.2) -> Bgr:
 
 
 def denoise(image: Bgr, strength: float = 1.0) -> Bgr:
-    """Odszumianie nielokalnymi średnimi, siła dopasowana do zmierzonego szumu."""
+    """Funkcja odszumia nielokalnymi średnimi, a siłę dopasowuje do zmierzonego szumu."""
     gray = cv2.cvtColor(downscale(image, DENOISE_SIDE), cv2.COLOR_BGR2GRAY)
     sigma = max(estimate_noise_sigma(gray), 2.0)
     h = float(np.clip(sigma * 0.9 * strength, 2, 15))
@@ -120,7 +120,7 @@ def denoise(image: Bgr, strength: float = 1.0) -> Bgr:
 
 
 def warm_tone(image: Bgr, amount: float) -> Bgr:
-    """Delikatne ocieplenie (dodatnie) lub ochłodzenie (ujemne) tonacji."""
+    """Funkcja delikatnie ociepla (wartość dodatnia) lub ochładza (wartość ujemna) tonację."""
     if abs(amount) < 1e-3:
         return image
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB).astype(np.float32)

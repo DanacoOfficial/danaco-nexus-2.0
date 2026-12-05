@@ -54,7 +54,7 @@ def without_duplicates(wersje: Iterable[str | None]) -> list[str]:
 
 
 def previous(directory: Path, od: int = 1, ile: int = PREVIOUS_LIMIT) -> list[str]:
-    """Wersje z pozycji `od`…`ile` listy poprzednich w kolejności numerów."""
+    """Funkcja zwraca wersje z pozycji `od`…`ile` listy poprzednich w kolejności numerów."""
     names = (version_name(directory / str(nr)) for nr in range(od, ile + 1))
     return [name for name in names if name]
 

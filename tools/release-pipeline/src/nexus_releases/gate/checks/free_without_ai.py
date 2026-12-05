@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrola „Zależności Free bez AI”: zależności i konfiguracja Free bez AI (`contracts/free-without-ai.json`)."""
+"""Kontrola „Zależności Free bez AI”: zależności i konfiguracja Free bez AI
+(`contracts/free-without-ai.json`)."""
 
 from __future__ import annotations
 
@@ -35,7 +36,8 @@ LIST_FILE = "free-without-ai.json"
 
 
 def layer3_ports() -> set[int]:
-    """Bloki `9200 + 10·n` składników warstwy 3 (n = 17–25, rejestr składników platformy)."""
+    """Stała wymienia bloki `9200 + 10·n` składników warstwy 3 (n = 17–25, rejestr składników
+    platformy)."""
     return {
         PORT_BASE + PORT_BLOCK_SIZE * number + offset
         for number in range(FIRST_LAYER3_NUMBER, LAST_LAYER3_NUMBER + 1)
@@ -102,7 +104,8 @@ def _lockfile_notes(context: Context) -> tuple[list[str], int]:
 
 
 def config_files(context: Context) -> list[Path]:
-    """`*.env.example` oraz pliki ustawień w katalogu głównym, `config/` i `deploy/`."""
+    """Funkcja zwraca `*.env.example` oraz pliki ustawień w katalogu głównym, `config/` i
+    `deploy/`."""
     result = []
     for file in context.tracked():
         if file.name == LIST_FILE:

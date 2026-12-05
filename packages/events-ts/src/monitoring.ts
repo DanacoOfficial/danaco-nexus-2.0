@@ -19,7 +19,7 @@ import type { Valkey } from "iovalkey";
 import type { Metrics } from "./metrics.js";
 import { pairsToObject, run } from "./valkey-reply.js";
 
-/** Wiek wpisu z milisekund w jego identyfikatorze. */
+/** Funkcja zwraca wiek wpisu obliczony z milisekund w jego identyfikatorze. */
 export function entryAgeSeconds(entryId: string, nowSeconds: number): number {
   const milliseconds = Number((entryId.split("-", 1)[0] as string));
   return Math.max(nowSeconds - milliseconds / 1000, 0);
@@ -51,7 +51,7 @@ async function undeliveredAnchor(valkey: Valkey, stream: string, row: Record<str
   return first ? first[0] : last;
 }
 
-/** Liczba wpisów niepotwierdzonych i wiek najstarszego z nich albo niedostarczonego. */
+/** Funkcja zwraca liczbę wpisów niepotwierdzonych i wiek najstarszego z nich albo niedostarczonego. */
 export async function streamGroupState(
   valkey: Valkey,
   stream: string,

@@ -83,12 +83,12 @@ export class SseParser {
 
 export interface FetchStreamOptions {
   headers: Record<string, string>;
-  /** Sesja ciasteczkowa: `same-origin`; klucz urządzenia: `omit` (nagłówek Authorization). */
+  /** Sesja ciasteczkowa używa `same-origin`; klucz urządzenia używa `omit` (nagłówek Authorization). */
   credentials?: RequestCredentials;
   onMessage: (message: SseMessage) => void;
   /**
-   * Koniec śledzenia bez zdarzenia końcowego: 401, 403 albo 404 od razu (status odpowiedzi)
-   * albo po wyczerpaniu ponowień (status ostatniej odpowiedzi, 0 przy zerwanym połączeniu).
+   * Funkcja jest wywoływana na koniec śledzenia bez zdarzenia końcowego: 401, 403 albo 404 od razu (status
+   * odpowiedzi) albo po wyczerpaniu ponowień (status ostatniej odpowiedzi, 0 przy zerwanym połączeniu).
    */
   onFatal?: (status: number) => void;
   fetchImpl?: typeof fetch;
@@ -97,7 +97,7 @@ export interface FetchStreamOptions {
   maxRetryMs?: number;
   /**
    * Ile połączeń z rzędu może się nie udać (albo nic nie przynieść), zanim śledzenie się podda.
-   * Domyślnie 10 przy odstępach 1–15 s: ok. 2 min — dłużej niż okno wydania (ok. 55 s).
+   * Domyślna wartość wynosi 10 przy odstępach 1–15 s, czyli około 2 minut — dłużej niż okno wydania (około 55 s).
    */
   maxAttempts?: number;
 }
@@ -127,7 +127,7 @@ export function fetchEventStream(url: string, options: FetchStreamOptions): () =
   };
 
   const run = async () => {
-    // Nieudane połączenia z rzędu. Połączenie, które przyniosło choć jedno zdarzenie, zeruje
+    // Zmienna liczy nieudane połączenia z rzędu. Połączenie, które przyniosło choć jedno zdarzenie, zeruje
     // licznik — zwykłe zerwanie w trakcie długiego zadania nie zbliża do końca śledzenia.
     let nieudane = 0;
     while (!closed) {
@@ -161,7 +161,7 @@ export function fetchEventStream(url: string, options: FetchStreamOptions): () =
           }
         }
       } catch {
-        /* zerwane połączenie — ponowienie niżej */
+        /* Przy zerwanym połączeniu następuje ponowienie niżej. */
       }
       if (closed) return;
       nieudane = wiadomosci > 0 ? 0 : nieudane + 1;

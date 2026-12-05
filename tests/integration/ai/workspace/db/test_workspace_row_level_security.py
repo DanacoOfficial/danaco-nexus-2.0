@@ -33,7 +33,7 @@ ALICE, BOB, CAROL = (str(uuid4()) for _ in range(3))
 
 @pytest.fixture
 def data(schema_database: Cluster) -> Iterator[Cluster]:
-    """Dwie przestrzenie: Alicja i Bob w pierwszej, Karol sam w drugiej."""
+    """Fixture tworzy dwie przestrzenie: Alicja i Bob należą do pierwszej, Karol sam do drugiej."""
     owner = as_migrator(schema_database)
     with psycopg.connect(owner.conninfo) as connection:
         connection.execute("TRUNCATE workspace.workspaces CASCADE")

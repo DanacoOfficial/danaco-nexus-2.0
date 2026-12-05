@@ -47,7 +47,7 @@ HUE = re.compile(r"^(#[0-9A-Fa-f]{3,8}|currentColor|[A-Za-z]{3,20})$")
 ICON_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}:[a-z0-9][a-z0-9._-]{0,59}$")
 
 
-# --- ikony ------------------------------------------------------------------------------------
+# Sekcja obejmuje ikony.
 
 #: Zbiory o spójnym rysunku stawiamy wyżej w wynikach — inaczej wygrywają zbiory przypadkowe.
 FIRST_CHOICE_SETS = (
@@ -65,7 +65,7 @@ FIRST_CHOICE_SETS = (
 
 
 def _icon_matched(query: str, icon_set: str, limit: int) -> list[str]:
-    """Nazwy ikon (``zestaw:nazwa``) pasujące do wszystkich słów zapytania."""
+    """Funkcja zwraca nazwy ikon (``zestaw:nazwa``) pasujące do wszystkich słów zapytania."""
     if not ICONS_INDEX.is_file():
         raise ToolError("Zbiór ikon Iconify nie jest dostępny na tym serwerze.")
     words = [word for word in re.split(r"[^a-z0-9]+", query.lower()) if word]
@@ -108,7 +108,8 @@ def _icons_set(collection: str) -> dict[str, Any]:
 
 
 def _icon_drawing(data: dict[str, Any], name: str) -> tuple[str, int, int] | None:
-    """Treść ikony i jej pole rysunku (z rozwinięciem odsyłaczy do ikony źródłowej)."""
+    """Funkcja zwraca treść ikony i jej pole rysunku (z rozwinięciem odsyłaczy do ikony
+    źródłowej)."""
     icons = data.get("icons", {})
     aliases = data.get("aliases", {})
     current = name
@@ -128,7 +129,7 @@ def _icon_drawing(data: dict[str, Any], name: str) -> tuple[str, int, int] | Non
 
 
 def _icon_svg(content: str, width: int, height: int, color: str, size: int) -> str:
-    """Gotowy dokument SVG jednej ikony."""
+    """Funkcja zwraca gotowy dokument SVG jednej ikony."""
     dimension = f' width="{size}" height="{size}"' if size else ""
     style = f' style="color:{color}"' if color != "currentColor" else ""
     return (
@@ -286,7 +287,7 @@ def icon_find(ctx: ToolContext, args: IconInput) -> ToolResult:
     )
 
 
-# --- odchudzanie plików strony ----------------------------------------------------------------
+# Sekcja obejmuje odchudzanie plików strony.
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

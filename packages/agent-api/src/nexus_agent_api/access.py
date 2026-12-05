@@ -32,7 +32,8 @@ class Principal:
     """Uwierzytelniony wywołujący: konto, na którego zasobach pracuje."""
 
     owner_id: uuid.UUID
-    #: Nazwa aplikacji klienckiej, gdy wywołanie idzie tokenem delegowanym; pusta dla sesji.
+    #: Pole zawiera nazwę aplikacji klienckiej, gdy wywołanie idzie tokenem delegowanym; dla sesji
+    #: jest puste.
     client: str = ""
 
     @property

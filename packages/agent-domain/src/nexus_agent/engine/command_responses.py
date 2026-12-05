@@ -23,7 +23,7 @@ from nexus_agent.db import Conversation, Database, Message, Run, ToolCall, utcno
 from nexus_agent.engine.command_catalog import GROUP, NOT_IN_SERVICE
 from nexus_agent.engine.commands import Decision, for_menu
 
-# --- odpowiedzi liczone przez Nexusa -------------------------------------------------------
+# Sekcja obejmuje odpowiedzi liczone przez Nexusa.
 
 
 def _thousand(count: float) -> str:
@@ -39,7 +39,7 @@ async def local_response(
     credits: CreditAccounting,
     current: uuid.UUID | None = None,
 ) -> str:
-    """Odpowiedź Nexusa na polecenie zastąpione (Markdown po polsku).
+    """Funkcja zwraca odpowiedź Nexusa na polecenie zastąpione (Markdown po polsku).
 
     ``biezacy`` to przebieg, który odpowiada na polecenie — nie liczy się do zadań w toku.
     """

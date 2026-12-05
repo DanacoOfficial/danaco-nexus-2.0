@@ -24,7 +24,7 @@ LIMIT_CZASU_S = 5.0
 
 @dataclass(frozen=True)
 class BladOdpowiedzi:
-    """Odpowiedź błędu serwera, na przykład `NOAUTH …` albo `NOPERM …`."""
+    """Pole zawiera odpowiedź błędu serwera, na przykład `NOAUTH …` albo `NOPERM …`."""
 
     tekst: str
 

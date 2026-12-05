@@ -28,7 +28,7 @@ from nexus_agent.engine.cli_constants import (
 
 
 def strip_images(content: Any) -> Any:
-    """Treść wyniku narzędzia bez danych obrazów (do zapisu w historii)."""
+    """Funkcja zwraca treść wyniku narzędzia bez danych obrazów (do zapisu w historii)."""
     if not isinstance(content, list):
         return content
     stripped = []
@@ -41,7 +41,8 @@ def strip_images(content: Any) -> Any:
 
 
 def truncate_content(content: Any, limit: int = BUILTIN_RESULT_CHARS) -> Any:
-    """Skraca długie wyniki narzędzi wbudowanych (na przykład treść odczytanego pliku) przed zapisem."""
+    """Skraca długie wyniki narzędzi wbudowanych (na przykład treść odczytanego pliku) przed
+    zapisem."""
     if isinstance(content, str):
         return content if len(content) <= limit else content[:limit] + "…"
     if isinstance(content, list):
@@ -55,7 +56,7 @@ def truncate_content(content: Any, limit: int = BUILTIN_RESULT_CHARS) -> Any:
 
 
 def result_text(block: dict[str, Any]) -> str:
-    """Tekst bloku ``tool_result`` (pierwsza część tekstowa albo cały napis)."""
+    """Funkcja zwraca tekst bloku ``tool_result`` (pierwsza część tekstowa albo cały napis)."""
     content = block.get("content")
     if isinstance(content, str):
         return content
@@ -75,7 +76,8 @@ GUEST_DENIAL_CODE = "gosc"
 
 
 def denial_data(block: dict[str, Any]) -> dict[str, str] | None:
-    """Kod i cel przejścia z wyniku odmowy dla konta próbnego (``browser_*``), inaczej ``None``.
+    """Funkcja zwraca kod i cel przejścia z wyniku odmowy dla konta próbnego (``browser_*``),
+    inaczej ``None``.
 
     Czat pokazuje przy takim kroku przycisk „Zobacz plany”; reszta wyniku zostaje po stronie
     serwera.
@@ -93,7 +95,7 @@ def denial_data(block: dict[str, Any]) -> dict[str, str] | None:
 
 
 def parse_tool_result(block: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
-    """Podsumowanie i pliki wynikowe z bloku ``tool_result`` narzędzia Nexusa."""
+    """Funkcja zwraca podsumowanie i pliki wynikowe z bloku ``tool_result`` narzędzia Nexusa."""
     content = block.get("content")
     if isinstance(content, str):
         text = content
@@ -158,7 +160,7 @@ def agent_output(text: str) -> str:
 
 
 def friendly_error(text: str) -> str:
-    """Komunikat błędu pokazywany użytkownikowi.
+    """Funkcja zwraca komunikat błędu pokazywany użytkownikowi.
 
     Użytkownik ma widzieć wyłącznie to, co dotyczy jego accounts. Stan kont silnika, ich limity
     i sposób logowania są sprawą operatora: trafiają do dziennika, nie na ekran. Inaczej
@@ -173,7 +175,7 @@ def friendly_error(text: str) -> str:
 
 
 def input_preview(raw: Any) -> dict[str, Any]:
-    """Skrócony opis parametrów narzędzia do wyświetlenia w interfejsie."""
+    """Funkcja zwraca skrócony opis parametrów narzędzia do wyświetlenia w interfejsie."""
     if not isinstance(raw, dict):
         return {}
     preview: dict[str, Any] = {}
@@ -184,7 +186,8 @@ def input_preview(raw: Any) -> dict[str, Any]:
 
 
 def rate_limit_warning(info: dict[str, Any]) -> str:
-    """Ostrzeżenie o wyczerpywaniu limitu konta (pusty napis, gdy daleko do limitu)."""
+    """Funkcja zwraca ostrzeżenie o wyczerpywaniu limitu konta (pusty napis, gdy daleko do
+    limitu)."""
     windows = info.get("unifiedWindows") if isinstance(info.get("unifiedWindows"), dict) else {}
     labels = {"five_hour": "5-godzinnego", "seven_day": "tygodniowego"}
     worst: tuple[float, str, Any] | None = None

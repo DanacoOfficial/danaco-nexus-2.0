@@ -23,7 +23,8 @@ import {
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
 
-/** Stan synchronizacji konta: „urodziny” magazynu, licznik wersji encji i klucz Keystore (zaszyfrowany). */
+/** Tabela przechowuje stan synchronizacji konta: „urodziny” magazynu, licznik wersji encji i klucz Keystore
+/** (zaszyfrowany). */
 export const syncAccounts = pgTable('sync_accounts', {
   userId: uuid('user_id').primaryKey(),
   storeBirthday: text('store_birthday').notNull(),
@@ -33,7 +34,7 @@ export const syncAccounts = pgTable('sync_accounts', {
 });
 
 /**
- * Encje protokołu Chromium Sync. `specifics` i `unique_position` to nieprzezroczyste bajty protobuf —
+ * Tabela przechowuje encje protokołu Chromium Sync. `specifics` i `unique_position` to nieprzezroczyste bajty protobuf —
  * dla typów zaszyfrowanych (hasła) serwer nie ma klucza do ich treści.
  */
 export const syncEntities = pgTable(

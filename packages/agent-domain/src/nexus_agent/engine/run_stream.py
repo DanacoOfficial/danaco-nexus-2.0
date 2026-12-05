@@ -82,7 +82,8 @@ class StreamHandling(FollowUpDelivery):
         parent = event.get("parent_tool_use_id") or None
         state.last_event = time.monotonic()
         if kind == "user" and event.get("isReplay"):
-            # Echo wiadomości z wejścia (``--replay-user-messages``), nie wynik narzędzia.
+            # Zdarzenie jest echem wiadomości z wejścia (``--replay-user-messages``), a nie wynikiem
+            # narzędzia.
             await self._echo(state, event.get("message") or {})
             return
         if kind in ("assistant", "stream_event"):
@@ -207,7 +208,8 @@ class StreamHandling(FollowUpDelivery):
             # Przebieg przechodzi na inne konto albo kończy się błędem z ``friendly_error``.
             return
         if message.get("model") == "<synthetic>" and state.confirmation:
-            # Wynik lokalnego polecenia CLI (na przykład /compact) po angielsku — klient dostaje komunikat
+            # Wynik lokalnego polecenia CLI (na przykład /compact) po angielsku — klient dostaje
+            # komunikat
             # Nexusa.
             content = [{"type": "text", "text": state.confirmation}]
             await self.emit(state.run_id, "text.block", {})

@@ -15,7 +15,7 @@ export interface SkeletonProps extends BaseProps {
   shape?: "text" | "circle" | "rect";
   width?: string;
   height?: string;
-  /** Liczba wierszy dla kształtu „text”. */
+  /** Pole zawiera liczbę wierszy dla kształtu „text”. */
   lines?: number;
 }
 

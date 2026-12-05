@@ -30,7 +30,7 @@ QUEUE_ALARM_MIN = 5
 
 
 def check_data_dir(settings: Settings) -> Check:
-    """Katalog danych z prawem zapisu."""
+    """Funkcja sprawdza katalog danych z prawem zapisu."""
     try:
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=settings.data_dir):
@@ -41,7 +41,7 @@ def check_data_dir(settings: Settings) -> Check:
 
 
 async def check_database(settings: Settings, connection_only: bool = False) -> Check:
-    """Połączenie z bazą i schemat.
+    """Funkcja sprawdza połączenie z bazą i schemat.
 
     ``connection_only`` pyta bazę o ``SELECT 1``: uzgadnianie schematu to DDL pod blokadą doradczą,
     a nie coś, co ma się dziać co kilkanaście minut.
@@ -96,7 +96,7 @@ async def check_queue(settings: Settings) -> Check:
 
 
 def check_redis(settings: Settings) -> Check:
-    """Redis (Valkey) — powiadomienia o zdarzeniach zadań."""
+    """Funkcja sprawdza Redis (Valkey) — powiadomienia o zdarzeniach zadań."""
     if not settings.redis_url:
         return Check("redis", True, "wyłączony (strumienie odpytują bazę)")
     import redis
@@ -112,7 +112,7 @@ def check_redis(settings: Settings) -> Check:
 
 
 def check_http(name: str, url: str) -> Check:
-    """Dostępność usługi HTTP."""
+    """Funkcja sprawdza dostępność usługi HTTP."""
     try:
         response = httpx.get(url, timeout=10)
         return Check(name, response.status_code < 500, f"{url} → HTTP {response.status_code}")
@@ -146,7 +146,7 @@ def check_qdrant(settings: Settings) -> Check:
 
 
 def check_tika_app(settings: Settings) -> Check:
-    """Apache Tika w trybie wsadowym (tika-app)."""
+    """Funkcja sprawdza Apache Tika w trybie wsadowym (tika-app)."""
     if not settings.tika_app_jar.is_file():
         return Check("tika", False, f"brak {settings.tika_app_jar}")
     completed = run_program(

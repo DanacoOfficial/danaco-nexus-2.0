@@ -28,7 +28,7 @@ export function checkClientAllowed(allowedClients: readonly string[], clientId: 
   }
 }
 
-/** Trasy wewnętrzne OpenAPI bez niepustej listy `x-nexus-clients` (wynik: `METODA /ścieżka`). */
+/** Funkcja zwraca trasy wewnętrzne OpenAPI bez niepustej listy `x-nexus-clients` (wynik: `METODA /ścieżka`). */
 export function routesWithoutClients(openapi: OpenApiDocument): string[] {
   const violations: string[] = [];
   for (const [path, operations] of Object.entries(openapi.paths ?? {})) {

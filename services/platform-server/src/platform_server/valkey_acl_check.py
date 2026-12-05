@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrola `valkey acl`: plik użytkowników, prawa gniazda i odmowa połączenia bez uwierzytelnienia."""
+"""Kontrola `valkey acl`: plik użytkowników, prawa gniazda i odmowa połączenia bez
+uwierzytelnienia."""
 
 from __future__ import annotations
 
@@ -100,7 +101,8 @@ def kontrola_pliku(tekst: str, rejestr: list[dict[str, Any]], instancja: str) ->
 
 
 def kontrola_gniazda(gniazdo: str) -> list[str]:
-    """Prawa gniazda (najwyżej 0770) i odpowiedź `NOAUTH` na `PING` bez uwierzytelnienia."""
+    """Funkcja sprawdza prawa gniazda (najwyżej 0770) i odpowiedź `NOAUTH` na `PING` bez
+    uwierzytelnienia."""
     try:
         tryb = stat.S_IMODE(os.stat(gniazdo).st_mode)
     except OSError as blad:

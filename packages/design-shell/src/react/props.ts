@@ -27,7 +27,7 @@ export type ShellHandler<Name extends ShellEventName> = (
 ) => void;
 
 export interface NexusShellProps {
-  /** Aplikacja bieżąca: wyróżnienie w przełączniku, znak i nazwa w pasku. */
+  /** Pole wskazuje aplikację bieżącą: przełącznik ją wyróżnia, a pasek pokazuje jej znak i nazwę. */
   currentApp: string;
   /** Kontekst pobrany wcześniej przez aplikację; nie jest wymagany, gdy podano `dataSource`. */
   context?: ShellContext | null;
@@ -38,20 +38,20 @@ export interface NexusShellProps {
   theme?: ThemePreference;
   status?: ShellStatus;
   problem?: ProblemDetails | null;
-  /** Szablon adresu wyszukiwania z `{q}`. */
+  /** Pole zawiera szablon adresu wyszukiwania z `{q}`. */
   searchUrl?: string;
   /** Skrót ustawiający fokus w polu wyszukiwania; pusty napis go wyłącza. */
   searchShortcut?: string;
-  /** Identyfikator `<main>` dla odnośnika „Przejdź do treści”. */
+  /** Pole zawiera identyfikator `<main>` dla odnośnika „Przejdź do treści”. */
   mainId?: string;
   links?: Partial<ShellLinks>;
   /** Wymusza układ wąski; domyślnie decyduje punkt przełamania `md` (768 px). */
   compact?: boolean;
   /** Zawartość zastępująca domyślny przycisk Agenta; renderowana tylko, gdy punkt jest widoczny. */
   agentSlot?: ReactNode;
-  /** Przyciski aplikacji w pasku (maksymalnie trzy). */
+  /** Pole zawiera przyciski aplikacji w pasku (maksymalnie trzy). */
   actions?: ReactNode;
-  /** Adres ikony aplikacji dla identyfikatora `app-<id>`. */
+  /** Funkcja zwraca adres ikony aplikacji dla identyfikatora `app-<id>`. */
   appIconUrl?: (icon: string) => string;
   /** Środowisko `dev`: dopuszcza adresy `http://localhost`. */
   allowLocalhost?: boolean;

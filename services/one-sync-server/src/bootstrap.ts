@@ -20,7 +20,7 @@ import { ProblemDetailsFilter } from './common/problem.js';
 import type { AppConfig } from './config/config.js';
 import { SYNC_MAX_BODY_BYTES } from './sync/sync.controller.js';
 
-/** Aplikacja HTTP serwera Sync Nexus One — za Caddy hosta na pętli zwrotnej. */
+/** Funkcja tworzy aplikację HTTP serwera Sync Nexus One, która działa za Caddy hosta na pętli zwrotnej. */
 export async function createApp(
   config: AppConfig,
   logger: Logger,
@@ -48,7 +48,7 @@ export async function createApp(
     crossOriginResourcePolicy: { policy: 'same-site' },
     referrerPolicy: { policy: 'no-referrer' },
   });
-  // Protokół Chromium Sync: surowe bajty protobuf.
+  // Protokół Chromium Sync przekazuje surowe bajty protobuf.
   app
     .getHttpAdapter()
     .getInstance()

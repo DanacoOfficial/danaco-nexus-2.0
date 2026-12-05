@@ -56,12 +56,12 @@ export class AssistantBrowserProxy {
     this.handler.openSignIn();
   }
 
-  // Pytanie odłożone przez stronę nowej karty („Zapytaj Nexus”, ADR-0047).
+  // Metoda zwraca pytanie odłożone przez stronę nowej karty („Zapytaj Nexus”, ADR-0047).
   async takePendingPrompt(): Promise<string|null> {
     return (await this.handler.takePendingPrompt()).prompt ?? null;
   }
 
-  // Tryb lokalny (ADR-0030): modele i rozmowa z Ollamą na urządzeniu, bez konta Nexus.
+  // Tryb lokalny (ADR-0030) udostępnia modele i rozmowę z Ollamą na urządzeniu, bez konta Nexus.
   async getLocalModels(): Promise<{models: string[], error: string|null}> {
     return await this.handler.getLocalModels();
   }

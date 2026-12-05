@@ -61,13 +61,13 @@ export function coloredGlyph(mark: Mark): string {
   return mark.glyphShadow ? `<g filter="url(#glyph-shadow)">${markup}</g>` : markup;
 }
 
-/** Zawartość sygnetu pełnobarwnego bez elementu `svg`: definicje, kafel, blask i glif. */
+/** Funkcja zwraca zawartość sygnetu pełnobarwnego bez elementu `svg`: definicje, kafel, blask i glif. */
 export function symbolBody(mark: Mark): string {
   const tile = superellipsePath();
   return `${definitions(mark)}<path fill="url(#tile)" d="${tile}"/><path fill="url(#shine)" d="${tile}"/>${coloredGlyph(mark)}`;
 }
 
-/** Sygnet pełnobarwny: kafel z gradientem rodziny, blask i glif. */
+/** Funkcja zwraca sygnet pełnobarwny: kafel z gradientem rodziny, blask i glif. */
 export function colorSymbolSvg(mark: Mark): string {
   return `${svgOpen(mark, GRID_SIZE)}${symbolBody(mark)}</svg>\n`;
 }
@@ -82,14 +82,14 @@ export function smallSymbolSvg(mark: Mark): string {
   return `${svgOpen(mark, SMALL_GRID_SIZE)}${definitions(mark)}<path fill="url(#tile)" d="${tile}"/><path fill="url(#shine)" d="${tile}"/><g transform="scale(${scale})">${coloredGlyph(mark)}</g></svg>\n`;
 }
 
-/** Sygnet jednobarwny: kafel w `currentColor` z wyciętym glifem (druk, grawer, ikony systemowe). */
+/** Funkcja zwraca sygnet jednobarwny: kafel w `currentColor` z wyciętym glifem (druk, grawer, ikony systemowe). */
 export function monoSymbolSvg(mark: Mark): string {
   const size = n(GRID_SIZE);
   const cutout = glyphMarkup(mark.glyph, "#000000");
   return `${svgOpen(mark, GRID_SIZE)}<defs><mask id="cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="${size}" height="${size}"><rect width="${size}" height="${size}" fill="#FFFFFF"/>${cutout}</mask></defs><path fill="currentColor" mask="url(#cutout)" d="${superellipsePath()}"/></svg>\n`;
 }
 
-/** Sam glif w `currentColor`: warstwa jednobarwna Androida i szablon paska systemowego. */
+/** Funkcja zwraca sam glif w `currentColor`: warstwę jednobarwną Androida i szablon paska systemowego. */
 export function glyphOnlySvg(mark: Mark): string {
   return `${svgOpen(mark, GRID_SIZE)}${glyphMarkup(mark.glyph, "currentColor")}</svg>\n`;
 }

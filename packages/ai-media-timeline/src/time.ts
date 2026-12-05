@@ -32,7 +32,7 @@ export function parseTime(value: string): number | null {
   return parts.reduce((total, part) => total * 60 + part, 0);
 }
 
-/** Czas dla FFmpeg: „HH:MM:SS.s”. */
+/** Funkcja zwraca czas dla FFmpeg w postaci „HH:MM:SS.s”. */
 export function ffmpegTime(seconds: number): string {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);

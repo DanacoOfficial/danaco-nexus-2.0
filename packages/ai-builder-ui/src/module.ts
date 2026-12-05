@@ -18,7 +18,7 @@ export interface ShellModule {
   readonly requiredScope: string;
 }
 
-/** Opis modułu dla powłoki Nexus Home: nawigacja, trasy i zakres tokenu. */
+/** Stała opisuje moduł dla powłoki Nexus Home: nawigację, trasy i zakres tokenu. */
 export const builderModule: ShellModule = {
   id: "builder",
   label: "Strony i aplikacje",

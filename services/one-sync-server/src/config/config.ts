@@ -13,20 +13,20 @@ import { z } from 'zod';
 
 const base64Key = z.string().regex(/^[A-Za-z0-9+/]{43}=$/, 'klucz AES-256 w base64 (32 bajty)');
 const MIN_SECRET_LENGTH = 32;
-/** Ścieżka punktów OIDC dostawcy tokenów (token, userinfo, revoke) względem wystawcy. */
+/** Stała zawiera ścieżkę punktów OIDC dostawcy tokenów (token, userinfo, revoke) względem wystawcy. */
 const OIDC_PATH = '/oauth';
 
 /**
- * Konfiguracja serwera Sync wyłącznie ze zmiennych środowiskowych, walidowana przy starcie.
+ * Schemat opisuje konfigurację serwera Sync wyłącznie ze zmiennych środowiskowych, walidowaną przy starcie.
  * Tokeny wystawia dostawca OIDC Nexus Home, a konta i płatności należą do Nexusa, więc proces potrzebuje
  * tylko bazy Sync, kluczy szyfrowania pól, wystawcy tokenów i sekretu wywołań wewnętrznych.
  */
 export const configSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
-  /** Adres nasłuchu: za Caddy hosta wyłącznie pętla zwrotna. */
+  /** Adres nasłuchu: za Caddy hosta serwer słucha wyłącznie na pętli zwrotnej. */
   HOST: z.string().default('127.0.0.1'),
-  /** Baza Sync w klastrze PostgreSQL Nexusa. */
+  /** Pole zawiera adres bazy Sync w klastrze PostgreSQL Nexusa. */
   DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL: z.string().startsWith('postgres'),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(200).default(20),
   /** Klucze szyfrowania danych: `kid:base64,kid:base64`; pierwszy szyfruje, wszystkie deszyfrują (rotacja). */
@@ -47,22 +47,25 @@ export const configSchema = z.object({
     return keys;
   }),
   /**
-   * Interwał odpytywania serwera Sync przez przeglądarkę (`client_command.set_sync_poll_interval`,
+   * Pole zawiera interwał odpytywania serwera Sync przez przeglądarkę (`client_command.set_sync_poll_interval`,
    * ADR-0041). Nexus One nie używa powiadomień GCM/FCM, więc zmiany z innych urządzeń przychodzą
    * najpóźniej po tym czasie.
    */
   SYNC_POLL_INTERVAL_SECONDS: z.coerce.number().int().min(15).max(86_400).default(120),
-  /** Wystawca tokenów (`iss`): `https://danaco-nexus.pl` albo adres środowiska testowego. */
+  /** Pole zawiera wystawcę tokenów (`iss`): `https://danaco-nexus.pl` albo adres środowiska testowego. */
   DANACO_NEXUS_2_ISSUER: z.url(),
-  /** Klucze publiczne wystawcy; domyślnie `<DANACO_NEXUS_2_ISSUER>/.well-known/jwks.json`. */
+  /** Pole zawiera adres kluczy publicznych wystawcy; domyślnie jest to
+  /** `<DANACO_NEXUS_2_ISSUER>/.well-known/jwks.json`. */
   DANACO_NEXUS_2_JWKS_URL: z.url().optional(),
-  /** Punkty tokenów i profilu OIDC dla warstwy zgodności z Chromium; domyślnie `<DANACO_NEXUS_2_ISSUER>` + ścieżka OIDC. */
+  /** Pola zawierają adresy punktów tokenów i profilu OIDC dla warstwy zgodności z Chromium; domyślnie jest to
+  /** `<DANACO_NEXUS_2_ISSUER>` + ścieżka OIDC. */
   DANACO_NEXUS_2_TOKEN_URL: z.url().optional(),
   DANACO_NEXUS_2_USERINFO_URL: z.url().optional(),
   DANACO_NEXUS_2_REVOKE_URL: z.url().optional(),
-  /** Identyfikator klienta publicznego przeglądarki u dostawcy OIDC Nexusa. */
+  /** Pole zawiera identyfikator klienta publicznego przeglądarki u dostawcy OIDC Nexusa. */
   DANACO_NEXUS_2_CLIENT_ID: z.string().min(1).default('nexus-one-desktop'),
-  /** Plik ze współdzielonym sekretem nagłówka `X-Nexus-One-Secret` (wywołania Nexusa, na przykład usunięcie konta). */
+  /** Pole zawiera ścieżkę pliku ze współdzielonym sekretem nagłówka `X-Nexus-One-Secret` (wywołania Nexusa, na
+  /** przykład usunięcie konta). */
   DANACO_NEXUS_2_ONE_SYNC_SECRET_FILE: z.string().min(1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
@@ -80,7 +83,7 @@ export type AppConfig = Omit<
   DANACO_NEXUS_2_TOKEN_URL: string;
   DANACO_NEXUS_2_USERINFO_URL: string;
   DANACO_NEXUS_2_REVOKE_URL: string;
-  /** Treść pliku sekretu bez końcowych białych znaków. */
+  /** Pole zawiera treść pliku sekretu bez końcowych białych znaków. */
   DANACO_NEXUS_2_ONE_SYNC_SECRET: string;
 };
 

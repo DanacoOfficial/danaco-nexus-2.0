@@ -77,14 +77,16 @@ def session_branch(identifier: uuid.UUID) -> str:
 
 
 def session_tree(identifier: uuid.UUID) -> str:
-    """Ścieżka drzewa sesji względem katalogu projektu."""
+    """Funkcja zwraca ścieżkę drzewa sesji względem katalogu projektu."""
     return f"{SESSION_DIRECTORY}/{identifier}"
 
 
 def tree_path(root: Path, meta: Mapping[str, Any] | None) -> Path | None:
-    """Katalog drzewa roboczego sesji z metadanych rozmowy; ``None`` dla sesji we wspólnym drzewie.
+    """Funkcja zwraca katalog drzewa roboczego sesji z metadanych rozmowy; ``None`` dla sesji we
+    wspólnym drzewie.
 
-    Ścieżka idzie przez ``safe_path`` i musi leżeć w ``.nexus-sesje`` – uszkodzone albo podmienione
+    Ścieżka przechodzi przez ``safe_path`` i musi leżeć w ``.nexus-sesje`` – uszkodzone albo
+    podmienione
     metadane nie wskażą agentowi katalogu spoza projektu.
     """
     relative = str((meta or {}).get("drzewo") or "")
@@ -176,7 +178,8 @@ def _exclude_session_directory(root: Path) -> None:
 
 
 async def create_tree(settings: Settings, root: Path, identifier: uuid.UUID) -> dict[str, str]:
-    """``git worktree add`` z nową gałęzią sesji, startującą z bieżącego commitu projektu.
+    """Funkcja wykonuje ``git worktree add`` z nową gałęzią sesji, startującą z bieżącego commitu
+    projektu.
 
     Zmiany niezatwierdzone we wspólnym drzewie nie wchodzą do nowego drzewa – zaczyna ono od
     ostatniego commitu gałęzi projektu.

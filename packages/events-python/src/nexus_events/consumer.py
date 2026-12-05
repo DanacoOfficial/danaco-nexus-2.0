@@ -55,7 +55,8 @@ AfterCommit = Callable[[], Awaitable[None]]
 
 
 def after_commit(session: AsyncSession, callback: AfterCommit) -> None:
-    """Rejestruje wywołanie wykonywane po `COMMIT` skutku, a przed `XACK` (na przykład wysyłka potwierdzenia)."""
+    """Rejestruje wywołanie wykonywane po `COMMIT` skutku, a przed `XACK` (na przykład wysyłka
+    potwierdzenia)."""
     session.info.setdefault(AFTER_COMMIT_KEY, []).append(callback)
 
 
@@ -254,7 +255,8 @@ class Consumer:
         session: AsyncSession,
         envelope: dict[str, Any],
     ) -> None:
-        """Wywołania po `COMMIT` (na przykład potwierdzenie usunięcia). Gdy któreś zawiedzie, znacznik
+        """Metoda wykonuje wywołania po `COMMIT` (na przykład potwierdzenie usunięcia). Gdy któreś
+        zawiedzie, znacznik
         `processed_events` jest cofany, żeby ponowne dostarczenie wykonało je jeszcze raz."""
         try:
             for callback in session.info.get(AFTER_COMMIT_KEY, []):

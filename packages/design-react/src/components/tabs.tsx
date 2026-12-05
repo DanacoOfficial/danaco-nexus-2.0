@@ -74,7 +74,7 @@ function TabButton<V extends string>({
   );
 }
 
-/** Zakładki według wzorca WAI-ARIA tablist, tab i tabpanel. */
+/** Komponent renderuje zakładki według wzorca WAI-ARIA tablist, tab i tabpanel. */
 export function Tabs<V extends string>({
   label,
   items,

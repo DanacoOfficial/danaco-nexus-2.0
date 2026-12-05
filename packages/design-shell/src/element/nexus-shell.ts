@@ -50,7 +50,7 @@ import { define, nextId } from "./define.ts";
 import { EMPTY_STATE, nullableNumber, NOTICE_MS } from "./shell-state.ts";
 import { renderShell, type ShellUi } from "./shell-template.ts";
 
-/** Pasek górny Nexusa (Lit): ten sam kontrakt, logika danych i teksty co `<NexusShell>` w React. */
+/** Element jest paskiem górnym Nexusa (Lit): ma ten sam kontrakt, logikę danych i teksty co `<NexusShell>` w React. */
 export class NexusShellElement extends NxElement {
   static override properties = {
     currentApp: { type: String, attribute: "current-app" },
@@ -330,7 +330,7 @@ export class NexusShellElement extends NxElement {
     }
   }
 
-  /** Stan i wywołania zwrotne dla szablonu paska. */
+  /** Obiekt zawiera stan i wywołania zwrotne dla szablonu paska. */
   #ui(view: ShellView): ShellUi {
     return {
       view,

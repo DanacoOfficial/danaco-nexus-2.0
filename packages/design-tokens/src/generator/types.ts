@@ -14,18 +14,18 @@ export const CSS_PREFIX = "nx";
 
 export interface ResolvedToken {
   readonly path: readonly string[];
-  /** Typ DTCG tokenu, na przykład `color`, `dimension`, `shadow`. */
+  /** Pole zawiera typ DTCG tokenu, na przykład `color`, `dimension`, `shadow`. */
   readonly type: string;
-  /** Wartość po rozwiązaniu wszystkich odwołań. */
+  /** Pole zawiera wartość po rozwiązaniu wszystkich odwołań. */
   readonly value: string;
   /** Wartość z odwołaniami zapisanymi jako `var(--nx-…)`; równa `value`, gdy token nie jest odwołaniem. */
   readonly reference: string;
 }
 
 export interface TokenSet {
-  /** Tokeny niezależne od motywu: skale, typografia, ruch, układ, marka. */
+  /** Pole zawiera tokeny niezależne od motywu: skale, typografię, ruch, układ, markę. */
   readonly core: readonly ResolvedToken[];
-  /** Role semantyczne każdego motywu. */
+  /** Pole zawiera role semantyczne każdego motywu. */
   readonly themes: Readonly<Record<Theme, readonly ResolvedToken[]>>;
 }
 

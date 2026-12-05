@@ -53,7 +53,7 @@ def status_text(status: str) -> str:
 
 
 def messages_text(message: Message) -> str:
-    """Tekst wiadomości użytkownika (bloki tekstowe), bez dopisków runnera."""
+    """Funkcja zwraca tekst wiadomości użytkownika (bloki tekstowe), bez dopisków runnera."""
     return "\n".join(
         block.get("text", "")
         for block in message.content
@@ -110,7 +110,7 @@ def seconds_from(moment: datetime | None) -> float:
 
 
 def time_in_words(seconds: int) -> str:
-    """„6 h” albo „90 min” — do komunikatów dla użytkownika."""
+    """Funkcja zwraca zapis „6 h” albo „90 min” — do komunikatów dla użytkownika."""
     if seconds >= 3600 and seconds % 3600 == 0:
         return f"{seconds // 3600} h"
     return f"{max(1, seconds // 60)} min"
@@ -131,7 +131,8 @@ def remember_usage(state: RunState, message: dict[str, Any]) -> None:
 
 
 def run_usage(state: RunState) -> dict[str, Any]:
-    """Zużycie przebiegu razem z bieżącą, niedokończoną turą (przerwanie, zatrzymanie)."""
+    """Funkcja zwraca zużycie przebiegu razem z bieżącą, niedokończoną turą (przerwanie,
+    zatrzymanie)."""
     turns = list(state.results)
     if state.turn_usage:
         turn: dict[str, Any] = {}
@@ -173,7 +174,7 @@ def content_text(content: list[dict[str, Any]]) -> str:
 
 
 def renewal(info: dict[str, Any]) -> float | None:
-    """Najpóźniejsza chwila odnowienia limitu z ``rate_limit_event`` (sekundy epoki)
+    """Funkcja zwraca najpóźniejszą chwilę odnowienia limitu z ``rate_limit_event`` (sekundy epoki)
     albo ``None``."""
     moment = [info.get("resetsAt")]
     windows = info.get("unifiedWindows")

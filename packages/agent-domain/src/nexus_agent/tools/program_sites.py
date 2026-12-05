@@ -53,7 +53,8 @@ def _site_to_directory(ctx: ToolContext, address: str, directory: Path) -> dict[
 
 
 def _account_project(ctx: ToolContext, name: str, directory: Path) -> Path:
-    """Katalog projektu modułu Kod tego konta i pusty punkt montowania ``projekt/``."""
+    """Funkcja zwraca katalog projektu modułu Kod tego konta i pusty punkt montowania
+    ``projekt/``."""
     path = account_project(ctx.settings, name, ctx.owner_id)
     if path is None:
         raise ToolError(f"Projekt „{name}” nie istnieje w module Kod.")

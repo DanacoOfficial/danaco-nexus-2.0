@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Budowa plików cennika: `dist/catalog/pricing.json` dla witryny i `stripe-prices.<środowisko>.json`."""
+"""Budowa plików cennika: `dist/catalog/pricing.json` dla witryny i
+`stripe-prices.<środowisko>.json`."""
 
 from __future__ import annotations
 
@@ -27,7 +28,8 @@ TAX_BEHAVIOR = "exclusive"
 
 
 def build_document(document: Mapping[str, Any], tiers: Mapping[str, Tier]) -> dict[str, Any]:
-    """Dokument dla witryny: źródło plus `plany[].limity` wyłącznie z `tiers.yaml`, bez kredytów."""
+    """Funkcja zwraca dokument dla witryny: źródło plus `plany[].limity` wyłącznie z `tiers.yaml`,
+    bez kredytów."""
     compiled = copy.deepcopy(dict(document))
     for plan in compiled["plans"]:
         plan["limits"] = dict(sorted(tiers[plan["code"]].limits.items()))

@@ -25,7 +25,7 @@ import {
 export interface AuthState {
   id: string;
   title: string;
-  /** Stan wymagający przeglądarki bez `window.PublicKeyCredential`. */
+  /** Pole oznacza stan wymagający przeglądarki bez `window.PublicKeyCredential`. */
   withoutWebAuthn?: boolean;
   render: (report: (event: string) => void) => ReactElement;
 }

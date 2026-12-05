@@ -37,7 +37,8 @@ DEFAULT_AUDIO_SETTINGS = AudioSettings()
 
 @dataclass(frozen=True)
 class Issue:
-    """Pojedyncze naruszenie: ścieżka w dokumencie, kod maszynowy i opis dla człowieka."""
+    """Klasa opisuje pojedyncze naruszenie: ścieżkę w dokumencie, kod maszynowy i opis dla
+    człowieka."""
 
     path: str
     code: str

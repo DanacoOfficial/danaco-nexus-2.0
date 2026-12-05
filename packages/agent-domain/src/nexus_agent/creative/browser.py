@@ -62,14 +62,15 @@ class BrowserError(Exception):
 
 #: Najdłuższa ścieżka gniazda uniksowego (``sun_path`` ma 108 bajtów razem z zerem końcowym).
 SOCKET_PATH_LIMIT = 107
-#: Nazwa gniazda konta: 32 znaki szesnastkowe identyfikatora i rozszerzenie.
+#: Funkcja zwraca nazwę gniazda konta: 32 znaki szesnastkowe identyfikatora i rozszerzenie.
 SOCKET_NAMES_LENGTH = 32 + len(".sock")
 
 _warned_of_tmp = False
 
 
 def session_directory() -> Path:
-    """Katalog gniazd sesji przeglądarki, wspólny dla procesu API i serwera MCP zadania.
+    """Funkcja zwraca katalog gniazd sesji przeglądarki, wspólny dla procesu API i serwera MCP
+    zadania.
 
     Oba procesy muszą widzieć ten sam katalog: sterownik zakłada gniazdo w procesie serwera MCP
     (usługa robocza), a podgląd łączy się z nim z procesu API. Usługi mają ``PrivateTmp=true``,
@@ -109,7 +110,8 @@ SCREEN_VARIABLES = frozenset({"DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"})
 
 
 class Browser:
-    """Uchwyt do procesu sterownika; jeden na proces serwera MCP (czyli na zadanie)."""
+    """Klasa jest uchwytem do procesu sterownika; powstaje jeden na proces serwera MCP (czyli na
+    zadanie)."""
 
     def __init__(self, owner: uuid.UUID | None = None) -> None:
         self._owner = owner
@@ -121,7 +123,8 @@ class Browser:
 
     @property
     def owner(self) -> uuid.UUID:
-        """Konto sesji: jawne albo z ``DANACO_NEXUS_2_OWNER_ID`` serwera MCP zadania."""
+        """Funkcja zwraca konto sesji: jawne albo z ``DANACO_NEXUS_2_OWNER_ID`` serwera MCP
+        zadania."""
         if self._owner is not None:
             return self._owner
         text = os.environ.get("DANACO_NEXUS_2_OWNER_ID", "")
@@ -141,7 +144,8 @@ class Browser:
         }
 
     def _start_proxy(self) -> None:
-        """Pośrednik sieci z kontrolą adresu i lokalny przekaźnik TCP dla Chromium (bez SOCKS5).
+        """Funkcja uruchamia pośrednik sieci z kontrolą adresu i lokalny przekaźnik TCP dla Chromium
+        (bez SOCKS5).
 
         Pośrednik nasłuchuje na gnieździe uniksowym, a Chromium łączy się przez TCP; most
         (``Lacze.PRZEKAZNIK``) stoi na losowym porcie pętli zwrotnej hosta.
@@ -197,7 +201,7 @@ class Browser:
             raise BrowserError("Brak sterownika przeglądarki na serwerze.")
         if not Path(NODE).exists():
             raise BrowserError("Brak środowiska Node do uruchomienia przeglądarki.")
-        self._release_proxy()  # po padzie poprzedniego sterownika stary pośrednik nie może zostać
+        self._release_proxy()  # Po padzie poprzedniego sterownika stary pośrednik nie może zostać.
         self._start_proxy()
         try:
             return subprocess.Popen(

@@ -43,7 +43,8 @@ def wait_s(run: Run) -> float | None:
 
 
 async def position(database: Database, run: Run) -> int | None:
-    """Miejsce zadania w kolejce (1 — następne do podjęcia); ``None`` poza stanem ``queued``."""
+    """Funkcja zwraca miejsce zadania w kolejce (1 — następne do podjęcia); poza stanem ``queued``
+    zwraca ``None``."""
     if run.status != "queued":
         return None
     async with database.session() as session:
@@ -56,7 +57,8 @@ async def position(database: Database, run: Run) -> int | None:
 
 
 def _percentyl(values: list[float], share: float) -> float:
-    """Percentyl metodą najbliższej rangi (bez interpolacji) — dla listy posortowanej."""
+    """Funkcja zwraca percentyl metodą najbliższej rangi (bez interpolacji) — dla listy
+    posortowanej."""
     index = max(0, min(len(values) - 1, math.ceil(share * len(values)) - 1))
     return values[index]
 

@@ -34,9 +34,8 @@ const BIRTHDAY_BYTES = 12;
 const keystoreContext = (userId: string) => `sync-keystore:${userId}`;
 
 /**
- * Serwer protokołu Chromium Sync (ADR-0005) o semantyce `LoopbackServer` z Chromium 154
- * (`components/sync/engine/loopback_server/`), z wykrywaniem konfliktów wersji (tryb serwera
- * produkcyjnego). Wszystkie operacje konta są serializowane blokadą wiersza `sync_accounts`.
+ * Klasa jest serwerem protokołu Chromium Sync (ADR-0005) o semantyce `LoopbackServer` z Chromium 154
+ * (`components/sync/engine/loopback_server/`), z wykrywaniem konfliktów wersji (tryb serwera produkcyjnego). Wszystkie operacje konta są serializowane blokadą wiersza `sync_accounts`.
  */
 @Injectable()
 export class SyncService {
@@ -143,7 +142,8 @@ export class SyncService {
     return this.cipher.decrypt(envelope, keystoreContext(userId));
   }
 
-  /** Reset danych synchronizacji: nowe „urodziny”, nowy klucz Keystore, encje stałe od nowa. */
+  /** Metoda resetuje dane synchronizacji: nadaje nowe „urodziny” i nowy klucz Keystore oraz tworzy encje stałe od
+  nowa. */
   private async clear(tx: Transaction, userId: string, state: VersionState): Promise<string> {
     await tx.delete(syncEntities).where(eq(syncEntities.userId, userId));
     const storeBirthday = randomToken(BIRTHDAY_BYTES);

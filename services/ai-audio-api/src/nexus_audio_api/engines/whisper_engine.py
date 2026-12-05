@@ -37,7 +37,7 @@ class _Info(Protocol):
 
 
 class DecodingOptions(TypedDict):
-    """Ustawienia dekodowania przekazywane do `WhisperModel.transcribe`."""
+    """Klasa przechowuje ustawienia dekodowania przekazywane do `WhisperModel.transcribe`."""
 
     beam_size: int
     vad_filter: bool
@@ -65,7 +65,7 @@ def load_whisper_model(model_dir: Path, threads: int) -> SpeechRecognizer:
 
 
 class WhisperEngine:
-    """Rozpoznawanie krótkich wypowiedzi modelem faster-whisper (CPU, int8)."""
+    """Klasa rozpoznaje krótkie wypowiedzi modelem faster-whisper (CPU, int8)."""
 
     def __init__(
         self, model_dir: Path, threads: int, loader: RecognizerLoader = load_whisper_model

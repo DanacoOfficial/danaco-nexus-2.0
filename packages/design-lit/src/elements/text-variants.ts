@@ -14,7 +14,7 @@ import { NxTextField, type InputAttributes } from "./text-field.ts";
 
 const NON_DIGITS = /\D/g;
 
-/** Pole hasła z przyciskiem „Pokaż hasło”. Wklejanie jest dozwolone. */
+/** Element jest polem hasła z przyciskiem „Pokaż hasło”. Wklejanie jest dozwolone. */
 export class NxPasswordField extends NxTextField {
   static override properties = { ...NxTextField.properties, visible: { state: true } };
 
@@ -53,7 +53,8 @@ export class NxPasswordField extends NxTextField {
   }
 }
 
-/** Pole kodu jednorazowego: same cyfry, podpowiedź `one-time-code`, wklejanie kodu ze spacjami. */
+/** Element jest polem kodu jednorazowego: przyjmuje same cyfry, ma podpowiedź `one-time-code` i akceptuje wklejanie
+/** kodu ze spacjami. */
 export class NxOneTimeCodeField extends NxTextField {
   static override properties = { ...NxTextField.properties, length: { type: Number } };
 

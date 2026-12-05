@@ -8,12 +8,15 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Wiążące fakty o planach wyprowadzone z `pricing.json` i `tiers.yaml` oraz plik `docs/architecture/billing/pricing-facts.md`.
+"""Wiążące fakty o planach wyprowadzone z `pricing.json` i `tiers.yaml` oraz plik
+`docs/architecture/billing/pricing-facts.md`.
 
     python -m nexus_billing.catalog.facts            # lista faktów (Markdown)
     python -m nexus_billing.catalog.facts --json     # to samo jako JSON
-    python -m nexus_billing.catalog.facts --check  # cennik poprawny i docs/architecture/billing/pricing-facts.md aktualny
-    python -m nexus_billing.catalog.facts --write   # zapisuje docs/architecture/billing/pricing-facts.md
+    python -m nexus_billing.catalog.facts --check  # cennik poprawny i
+    docs/architecture/billing/pricing-facts.md aktualny
+    python -m nexus_billing.catalog.facts --write   # zapisuje
+    docs/architecture/billing/pricing-facts.md
 
 Fakty nie są wpisywane drugi raz: ceny pochodzą z `pricing.json`, liczby limitów z `tiers.yaml`.
 Powierzchnie renderują liczby z pliku `dist/catalog/pricing.json`, więc teksty innych repozytoriów
@@ -59,7 +62,7 @@ class PlanFacts:
 
 
 def gross_minor(net_minor: int, vat_rate: int) -> int:
-    """Kwota brutto w groszach, zaokrąglona do pełnego grosza (połowa w górę)."""
+    """Funkcja zwraca kwotę brutto w groszach, zaokrągloną do pełnego grosza (połowa w górę)."""
     gross = Decimal(net_minor) * (100 + vat_rate) / 100
     return int(gross.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 

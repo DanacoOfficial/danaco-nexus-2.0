@@ -30,7 +30,7 @@ function load() {
 }
 
 let cache;
-/** Typy problemów z tekstami pomocy w kolejności katalogu (wczytane raz na budowę). */
+/** Funkcja zwraca typy problemów z tekstami pomocy w kolejności katalogu (wczytane raz na budowę). */
 export const problemTypes = () => (cache ??= load());
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
