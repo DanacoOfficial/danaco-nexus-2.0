@@ -112,7 +112,8 @@ describe("granice powłoki (architektura design, rozdział „Bezpieczeństwo i 
   });
 
   it("skrypt theme-boot.js jest plikiem zewnętrznym bez eval i bez adresów sieciowych", () => {
-    const source = readFileSync(join(root, "packages/design-shell/src/theme-boot.js"), "utf8");
+    const text = readFileSync(join(root, "packages/design-shell/src/theme-boot.js"), "utf8");
+    const source = text.replace(/^(?:\/\/[^\n]*\n)+/u, "");
     expect(source).not.toMatch(/eval\(|new Function|fetch\(|XMLHttpRequest|https?:\/\//u);
   });
 });

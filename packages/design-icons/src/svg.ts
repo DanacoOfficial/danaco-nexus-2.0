@@ -10,6 +10,7 @@ export interface ParsedSvg {
   readonly nodes: readonly IconNode[];
 }
 
+const LEADING_COMMENTS_PATTERN = /^(?:\s*<!--[\s\S]*?-->)+/;
 const ROOT_PATTERN = /^<svg\s([^>]*)>(.*)<\/svg>\s*$/s;
 const ATTRIBUTE_PATTERN = /([A-Za-z-]+)="([^"]*)"/g;
 const CHILD_PATTERN = /<([a-z]+)((?:\s+[A-Za-z-]+="[^"]*")*)\s*\/>/y;
@@ -40,7 +41,7 @@ function isIconTag(tag: string): tag is IconTag {
 }
 
 export function parseSvg(source: string): ParsedSvg {
-  const root = ROOT_PATTERN.exec(source.trim());
+  const root = ROOT_PATTERN.exec(source.replace(LEADING_COMMENTS_PATTERN, "").trim());
   if (!root) {
     throw new Error("Plik SVG nie ma pojedynczego elementu głównego svg.");
   }
