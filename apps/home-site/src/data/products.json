@@ -1,0 +1,1889 @@
+{
+  "version": 2,
+  "areas": [
+    { "code": "identity", "name": "Tożsamość", "order": 1 },
+    { "code": "communication", "name": "Komunikacja", "order": 2 },
+    { "code": "internet", "name": "Internet", "order": 3 },
+    { "code": "data", "name": "Dane", "order": 4 },
+    { "code": "organization", "name": "Organizacja", "order": 5 },
+    { "code": "security", "name": "Bezpieczeństwo", "order": 6 },
+    { "code": "finance", "name": "Finanse", "order": 7 },
+    { "code": "community", "name": "Społeczność", "order": 8 },
+    { "code": "search", "name": "Wyszukiwanie", "order": 9 },
+    { "code": "photos", "name": "Zdjęcia", "order": 10 }
+  ],
+  "pages": {
+    "main": {
+      "heading": "Jedno konto na całą codzienną pracę z komputerem i telefonem",
+      "description": "Po założeniu konta Nexus Home dostajesz pocztę, przeglądarkę, kalendarz, kontakty, hasła, rozmowy i wyszukiwarkę. Wszystko w jednym miejscu, na jednym loginie.",
+      "callToAction": "Załóż konto",
+      "account": {
+        "heading": "Co dostajesz po założeniu konta",
+        "description": "Nexus Home jest początkiem wszystkiego. Tu zakładasz konto, zabezpieczasz je i stąd przechodzisz do każdej aplikacji.",
+        "points": [
+          { "title": "Jedno logowanie", "description": "Jedno hasło i jedno zabezpieczenie konta otwierają każdą aplikację Nexus, bez ponownego logowania." },
+          { "title": "Panel startowy", "description": "Wszystkie aplikacje na jednym ekranie, z przełącznikiem dostępnym w każdej z nich." },
+          { "title": "Ustawienia w jednym miejscu", "description": "Motyw, język, strefa czasowa i aplikacja startowa obowiązują wszędzie." },
+          { "title": "Bezpieczeństwo konta", "description": "Weryfikacja dwuetapowa, klucze dostępu i lista urządzeń, które możesz w każdej chwili wylogować." },
+          { "title": "Twoje dane są Twoje", "description": "Pobierzesz wszystkie dane konta albo usuniesz konto bezpośrednio w Nexus Home." }
+        ]
+      },
+      "apps": {
+        "heading": "Dziesięć aplikacji w dziesięciu obszarach",
+        "description": "Od poczty po zdjęcia: każda aplikacja robi jedno zadanie i dobrze współpracuje z pozostałymi."
+      },
+      "connected": {
+        "heading": "Aplikacje, które działają razem",
+        "description": "Nie musisz niczego łączyć ani przenosić. Dane z jednej aplikacji są pod ręką w drugiej, a decyzja, co jest widoczne, należy do Ciebie.",
+        "points": [
+          { "title": "Jedno konto", "description": "Ta sama tożsamość w poczcie, kalendarzu, rozmowach i przeglądarce." },
+          { "title": "Jedna synchronizacja", "description": "Zakładki, hasła, kontakty i wydarzenia są takie same na każdym Twoim urządzeniu." },
+          { "title": "Jedno miejsce na dane", "description": "Pliki, zdjęcia i bilety trafiają do jednego dysku, a załączniki pocztowe możesz zapisać w Nexus Cloud." },
+          { "title": "Jedno wyszukiwanie", "description": "Nexus Search przeszukuje pocztę, pliki, kontakty, wydarzenia, notatki i rozmowy jednym zapytaniem." }
+        ]
+      },
+      "premium": {
+        "heading": "Nexus Premium: jeden Agent Nexus we wszystkich aplikacjach",
+        "description": "Premium to nie większa skrzynka, tylko jeden asystent z jedną pamięcią, jednym kontekstem i jedną historią, który pracuje w każdej aplikacji."
+      },
+      "pricing": {
+        "heading": "Zacznij za darmo",
+        "description": "Nexus Home i dziesięć aplikacji nie kosztują nic. Aktualne plany z miejscem na pliki i zdjęcia znajdziesz w cenniku."
+      },
+      "downloads": {
+        "heading": "Na komputerze i w przeglądarce",
+        "description": "Aplikacje Nexus otwierają się w przeglądarce. Nexus One, własną przeglądarkę ekosystemu, pobierzesz na Linuxa i Windowsa."
+      },
+      "questions": [
+        {
+          "question": "Czy konto Nexus Home jest darmowe?",
+          "answer": "Tak. Nexus Home i dziesięć aplikacji działają bez opłat. Nexus Cloud i Nexus Photos potrzebują miejsca na pliki, które daje plan Personal Standard. Aktualne ceny są w cenniku."
+        },
+        {
+          "question": "Czy do każdej aplikacji muszę zakładać osobne konto?",
+          "answer": "Nie. Jedno konto Nexus Home otwiera wszystkie aplikacje, a przełączasz się między nimi z panelu startowego."
+        },
+        {
+          "question": "Na jakich urządzeniach mogę korzystać z Nexus?",
+          "answer": "Aplikacje działają w przeglądarce na komputerze i telefonie. Przeglądarkę Nexus One zainstalujesz na Linuxie i Windowsie."
+        },
+        {
+          "question": "Czy mogę zabrać swoje dane i odejść?",
+          "answer": "Tak. W Nexus Home pobierzesz dane konta oraz usuniesz konto razem z danymi aplikacji."
+        },
+        {
+          "question": "Czy Nexus Password widzi moje hasła?",
+          "answer": "Nie. Hasła są szyfrowane Twoją frazą synchronizacji i odszyfrowywane tylko w Twojej przeglądarce."
+        }
+      ],
+      "seo": {
+        "title": "Nexus: jedno konto, dziesięć aplikacji",
+        "description": "Poczta, przeglądarka, kalendarz, kontakty, hasła, czat i wyszukiwarka na jednym koncie Nexus Home. Załóż konto za darmo i zacznij."
+      }
+    },
+    "apps": {
+      "heading": "Aplikacje Nexus",
+      "description": "Dziesięć aplikacji dostępnych po założeniu konta Nexus Home, pogrupowanych według tego, do czego ich używasz.",
+      "callToAction": "Załóż konto i zacznij",
+      "seo": {
+        "title": "Aplikacje Nexus: poczta, przeglądarka, pliki",
+        "description": "Poznaj dziesięć aplikacji, z których korzystasz na jednym koncie: poczta, przeglądarka, pliki, zdjęcia, kalendarz, hasła, czat i wyszukiwarka."
+      }
+    }
+  },
+  "home": {
+    "id": "home",
+    "kind": "foundation",
+    "area": "identity",
+    "tagline": "Twoje konto i punkt startowy każdej aplikacji Nexus",
+    "description": "Nexus Home to konto, z którego zaczyna się cała reszta. Logujesz się raz, widzisz wszystkie aplikacje na jednym panelu i w jednym miejscu zarządzasz profilem, ustawieniami, urządzeniami i bezpieczeństwem.",
+    "features": [
+      { "title": "Rejestracja i logowanie", "description": "Zakładasz konto raz i używasz go we wszystkich aplikacjach Nexus, także w przeglądarce Nexus One.", "icon": "user" },
+      { "title": "Panel startowy", "description": "Kafle wszystkich aplikacji na jednym ekranie oraz przełącznik aplikacji dostępny z każdego miejsca.", "icon": "grid" },
+      { "title": "Profil i ustawienia wspólne", "description": "Motyw jasny, ciemny lub systemowy, język, strefa czasowa i aplikacja startowa ustawiasz raz dla wszystkich aplikacji.", "icon": "settings" },
+      { "title": "Bezpieczeństwo konta", "description": "Weryfikacja dwuetapowa, klucze dostępu i kody odzyskiwania chronią konto, a lista urządzeń pozwala je wylogować.", "icon": "shield" },
+      { "title": "Plan i płatności", "description": "Sprawdzasz swój plan, zmieniasz go i zarządzasz płatnościami bez opuszczania konta.", "icon": "credit-card" },
+      { "title": "Dane pod Twoją kontrolą", "description": "Pobierasz dane konta i aplikacji albo usuwasz konto razem z danymi. Usunięcie wymaga ponownego potwierdzenia tożsamości.", "icon": "download" }
+    ],
+    "connections": [
+      { "app": "one", "description": "Logowanie do przeglądarki Nexus One to logowanie kontem Nexus Home, a synchronizacja działa na tym samym koncie." },
+      { "app": "wallet", "description": "Plan, faktury i metody płatności zobaczysz w Nexus Wallet, a zmienisz je w Nexus Home." },
+      { "app": "search", "description": "Pole wyszukiwania w pasku każdej aplikacji prowadzi do Nexus Search." }
+    ],
+    "platforms": ["web"],
+    "availability": "available",
+    "questions": [
+      {
+        "question": "Czym różni się Nexus Home od pozostałych aplikacji?",
+        "answer": "Nexus Home jest kontem i panelem startowym. Nie przechowuje poczty ani plików, tylko łączy aplikacje i pilnuje, żeby Twoje konto było bezpieczne."
+      },
+      {
+        "question": "Czy mogę usunąć konto?",
+        "answer": "Tak. Usuwasz je w Nexus Home po ponownym potwierdzeniu tożsamości, a dane aplikacji są usuwane razem z kontem."
+      }
+    ],
+    "seo": {
+      "title": "Nexus Home: konto i panel startowy",
+      "description": "Nexus Home to jedno konto dla wszystkich aplikacji Nexus: panel startowy, ustawienia, urządzenia, bezpieczeństwo konta i płatności."
+    },
+    "order": 1
+  },
+  "apps": [
+    {
+      "id": "mail",
+      "kind": "free",
+      "area": "communication",
+      "tagline": "Własny adres e-mail @nexus.mail.pl w przeglądarce i w programie pocztowym",
+      "description": "Nexus Mail daje Ci skrzynkę z adresem @nexus.mail.pl. Czytasz i piszesz wiadomości w przeglądarce albo w ulubionym programie pocztowym, a nowa poczta pojawia się od razu.",
+      "features": [
+        { "title": "Własny adres", "description": "Wybierasz adres @nexus.mail.pl i od razu widzisz, czy jest wolny.", "icon": "mail" },
+        { "title": "Wygodna poczta w przeglądarce", "description": "Wątki, wyszukiwanie z operatorami, podpisy, odpowiedź automatyczna i skróty klawiszowe.", "icon": "inbox" },
+        { "title": "Cofnięcie i planowanie wysyłki", "description": "Cofniesz wiadomość tuż po wysłaniu albo zaplanujesz ją na później.", "icon": "clock" },
+        { "title": "Bezpieczny czytnik", "description": "Wiadomości HTML otwierają się w bezpiecznym widoku, a obrazy zewnętrzne ładują się przez serwer, więc nadawca nie pozna Twojego adresu IP.", "icon": "shield" },
+        { "title": "Programy pocztowe", "description": "Skonfigurujesz skrzynkę w Thunderbirdzie, Apple Mail i innych programach przez IMAP i SMTP, z hasłami aplikacji.", "icon": "link" },
+        { "title": "Reguły i praca bez sieci", "description": "Reguły porządkują pocztę za Ciebie, a ostatnie wiadomości przeczytasz także bez połączenia.", "icon": "filter" }
+      ],
+      "connections": [
+        { "app": "contacts", "description": "Podpowiada adresatów z Twojej książki adresowej i z ostatnio używanych." },
+        { "app": "calendar", "description": "Zaproszenia na spotkania wysyłasz z kalendarza, a odpowiedzi trafiają do skrzynki." },
+        { "app": "cloud", "description": "Całą korespondencję możesz wyeksportować do pliku albo zapisać w Nexus Cloud." }
+      ],
+      "freeLimits": ["mailMb", "mailboxes", "dailySends"],
+      "premiumPoints": [
+        { "title": "Streszczenie wątku", "description": "Agent Nexus streszcza długą korespondencję, żebyś nie musiał czytać całego wątku." },
+        { "title": "Pomoc w pisaniu", "description": "Agent Nexus podpowiada treść odpowiedzi i poprawia styl wiadomości, zanim ją wyślesz." },
+        { "title": "Działania na wiadomościach", "description": "Agent Nexus porządkuje, odpowiada i przygotowuje zadania na podstawie wybranych wiadomości." }
+      ],
+      "platforms": ["web"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Czy mogę korzystać z Nexus Mail w innym programie pocztowym?",
+          "answer": "Tak. Skrzynkę dodasz do programu obsługującego IMAP i SMTP, na przykład Thunderbirda. Logujesz się hasłem aplikacji, które utworzysz w ustawieniach."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Mail: skrzynka @nexus.mail.pl",
+        "description": "Nexus Mail to własny adres @nexus.mail.pl, wygodny webmail, bezpieczny czytnik i dostęp z programów pocztowych. Dostępny z kontem Nexus Home."
+      },
+      "order": 1
+    },
+    {
+      "id": "one",
+      "kind": "free",
+      "area": "internet",
+      "tagline": "Przeglądarka z synchronizacją, która zna Twoje konto",
+      "description": "Nexus One to przeglądarka ekosystemu Nexus na Linuxa i Windowsa. Logujesz się kontem Nexus Home, a zakładki, hasła i otwarte karty czekają na każdym urządzeniu.",
+      "features": [
+        { "title": "Logowanie kontem Nexus", "description": "Konto Nexus Home otwiera przeglądarkę i włącza synchronizację bez dodatkowej rejestracji.", "icon": "user" },
+        { "title": "Synchronizacja", "description": "Zakładki, hasła, ustawienia, grupy kart, lista czytelnicza i otwarte karty są takie same na wszystkich urządzeniach.", "icon": "refresh" },
+        { "title": "Szyfrowanie frazą", "description": "Synchronizowane hasła i inne poufne dane szyfrujesz własną frazą, której serwer nie zna.", "icon": "lock" },
+        { "title": "Strona startowa ekosystemu", "description": "Nowa karta pokazuje przełącznik aplikacji, pole Nexus Search, powiadomienia oraz najbliższe wydarzenia z kalendarza.", "icon": "grid" },
+        { "title": "Notatki w panelu bocznym", "description": "Notatki z Nexus Calendar masz pod ręką obok otwartej strony.", "icon": "note" },
+        { "title": "Profile i ochrona przed złośliwymi stronami", "description": "Osobne profile prywatne, firmowe i rodzinne oraz stale aktualizowana lista niebezpiecznych stron.", "icon": "shield" }
+      ],
+      "connections": [
+        { "app": "password", "description": "Hasła zapisane w przeglądarce widzisz i porządkujesz w Nexus Password." },
+        { "app": "calendar", "description": "Notatki i najbliższe wydarzenia pokazują się na stronie startowej i w panelu bocznym." },
+        { "app": "search", "description": "Pole wyszukiwania na nowej karcie łączy wyniki lokalne z Nexus Search." },
+        { "app": "cloud", "description": "Pobrane pliki i kopię profilu możesz zapisywać w Nexus Cloud." }
+      ],
+      "freeLimits": ["devices"],
+      "premiumPoints": [
+        { "title": "Zapytaj Nexus na nowej karcie", "description": "Z poziomu nowej karty zadajesz pytania Agentowi Nexus bez przechodzenia do innej aplikacji." },
+        { "title": "Agent Nexus w panelu bocznym", "description": "Agent Nexus pracuje obok otwartej strony i pomaga w tym, co właśnie czytasz." }
+      ],
+      "platforms": ["linux", "windows"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Czy muszę mieć konto, żeby używać Nexus One?",
+          "answer": "Przeglądarka działa także bez logowania. Konto Nexus Home włącza synchronizację zakładek, haseł i kart między urządzeniami."
+        }
+      ],
+      "seo": {
+        "title": "Nexus One: przeglądarka z synchronizacją",
+        "description": "Nexus One to przeglądarka na Linuxa i Windowsa z logowaniem kontem Nexus Home, synchronizacją szyfrowaną frazą i startową stroną ekosystemu."
+      },
+      "order": 2
+    },
+    {
+      "id": "cloud",
+      "kind": "free",
+      "area": "data",
+      "tagline": "Twoje pliki dostępne z przeglądarki, komputera i telefonu",
+      "description": "Nexus Cloud to dysk na pliki z kosza, wersjami i udostępnianiem. Miejsce na pliki daje plan Personal Standard albo wyższy, a dyski udostępnione przez inne konta otwierasz od razu.",
+      "features": [
+        { "title": "Pliki i foldery", "description": "Przeglądasz, przenosisz, kopiujesz i pobierasz pliki, a zaznaczone elementy pobierzesz jako jedną paczkę ZIP.", "icon": "folder" },
+        { "title": "Przesyłanie dużych plików", "description": "Duże pliki przesyłają się kawałkami i wznawiają po przerwaniu połączenia, także na telefonie.", "icon": "upload" },
+        { "title": "Kosz i wersje", "description": "Usunięte pliki przywrócisz z kosza, a poprzednie wersje pliku obejrzysz i przywrócisz.", "icon": "history" },
+        { "title": "Udostępnianie", "description": "Wysyłasz link z hasłem i datą wygaśnięcia albo udostępniasz folder innemu kontu Nexus do odczytu lub edycji.", "icon": "share" },
+        { "title": "Dostęp z komputera", "description": "Pliki zsynchronizujesz z komputerem przez WebDAV, na przykład w Nexus One albo aplikacji Nextcloud.", "icon": "monitor" },
+        { "title": "Skan antywirusowy", "description": "Każdy zapisany plik jest sprawdzany pod kątem złośliwego oprogramowania.", "icon": "shield" }
+      ],
+      "connections": [
+        { "app": "photos", "description": "Oryginały zdjęć leżą w Nexus Cloud i korzystają z tego samego miejsca." },
+        { "app": "mail", "description": "Skrzynkę możesz wyeksportować do plików w Nexus Cloud." },
+        { "app": "wallet", "description": "Bilety w formacie PDF z Nexus Wallet zapisują się w folderze Wallet." },
+        { "app": "chat", "description": "Załącznik otrzymany w rozmowie zapiszesz w swoim dysku." }
+      ],
+      "freeLimits": ["storageMb"],
+      "premiumPoints": [
+        { "title": "Działania na plikach", "description": "Agent Nexus przeszukuje wskazane pliki, odpowiada na pytania o ich treść i zapisuje wyniki pracy w Twoim dysku." }
+      ],
+      "platforms": ["web"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Ile miejsca na pliki daje konto bezpłatne?",
+          "answer": "Konto bezpłatne nie ma miejsca na własne pliki. Miejsce daje plan Personal Standard i wyższe, a dyski udostępnione Ci przez inne osoby otwierasz bez opłat. Szczegóły są w cenniku."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Cloud: pliki w jednym miejscu",
+        "description": "Nexus Cloud to dysk z wersjami plików, kosz, udostępnianie linkiem i dostęp przez WebDAV. Miejsce na pliki daje plan Personal Standard."
+      },
+      "order": 3
+    },
+    {
+      "id": "photos",
+      "kind": "free",
+      "area": "photos",
+      "tagline": "Zdjęcia i filmy uporządkowane według daty i albumów",
+      "description": "Nexus Photos to galeria zdjęć i filmów z osią czasu, albumami i udostępnianiem. Zdjęcia zapisują się w Nexus Cloud, więc potrzebujesz planu Personal Standard albo wyższego.",
+      "features": [
+        { "title": "Oś czasu", "description": "Wszystkie zdjęcia i filmy ułożone według daty wykonania, z grupowaniem na dni, miesiące i lata.", "icon": "calendar" },
+        { "title": "Albumy", "description": "Tworzysz albumy, wybierasz okładkę, dodajesz zdjęcia i ustawiasz ich kolejność.", "icon": "image" },
+        { "title": "Ulubione i ukryte", "description": "Ulubione zdjęcia znajdziesz od razu, a te, których nie chcesz oglądać na osi czasu, ukryjesz.", "icon": "star" },
+        { "title": "Podgląd i informacje", "description": "Miniatury, zdjęcia w formacie HEIC z telefonu, filmy oraz dane o aparacie, dacie i miejscu wykonania.", "icon": "eye" },
+        { "title": "Udostępnianie bez lokalizacji", "description": "Wysyłasz link do albumu lub zdjęcia z hasłem i datą wygaśnięcia. Informacja o miejscu wykonania zawsze jest z niego usuwana.", "icon": "share" },
+        { "title": "Przesyłanie z telefonu", "description": "Zdjęcia z telefonu przesyłasz przez przeglądarkę prosto do swojego folderu.", "icon": "upload" }
+      ],
+      "connections": [
+        { "app": "cloud", "description": "Oryginały zdjęć leżą w Nexus Cloud, a miejsce na nie jest wspólne z plikami." },
+        { "app": "search", "description": "Zdjęcia znajdziesz po nazwie, dacie, aparacie i miejscu wykonania." }
+      ],
+      "freeLimits": ["storageMb"],
+      "premiumPoints": [
+        { "title": "Rozpoznawanie zawartości", "description": "Agent Nexus rozpoznaje na zdjęciach sceny, przedmioty i tekst oraz pomaga wyszukiwać zdjęcia po tym, co na nich widać." }
+      ],
+      "platforms": ["web"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Czy z udostępnionego zdjęcia znika lokalizacja?",
+          "answer": "Tak. Dane o miejscu wykonania, także nazwa miejscowości, są usuwane z każdego udostępnianego zdjęcia."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Photos: galeria zdjęć i filmów",
+        "description": "Nexus Photos to galeria z osią czasu, albumami, ulubionymi i udostępnianiem bez lokalizacji. Zdjęcia zapisują się w Nexus Cloud."
+      },
+      "order": 4
+    },
+    {
+      "id": "calendar",
+      "kind": "free",
+      "area": "organization",
+      "tagline": "Kalendarz, zadania i notatki w jednym miejscu",
+      "description": "Nexus Calendar łączy kalendarze, listy zadań i notatki. Planujesz spotkania, zapraszasz innych i synchronizujesz wszystko z telefonem oraz z programami na komputerze.",
+      "features": [
+        { "title": "Kalendarze i widoki", "description": "Wiele kalendarzy w różnych kolorach, widok dnia, tygodnia, miesiąca i agenda, wydarzenia powtarzalne oraz strefy czasowe.", "icon": "calendar" },
+        { "title": "Zaproszenia", "description": "Zapraszasz osoby z Nexus i spoza niego, a odpowiedzi „przyjmuję”, „odrzucam” i „może” wracają do kalendarza.", "icon": "mail" },
+        { "title": "Udostępnianie i wolne terminy", "description": "Udostępniasz kalendarz innym kontom, publikujesz go do odczytu i sprawdzasz, kiedy ktoś jest wolny.", "icon": "share" },
+        { "title": "Zadania", "description": "Listy zadań z terminami i stanami, które synchronizują się z telefonem.", "icon": "check" },
+        { "title": "Notatki", "description": "Notatki w formacie Markdown z folderami, dostępne także w panelu bocznym Nexus One.", "icon": "note" },
+        { "title": "Przypomnienia i synchronizacja", "description": "Przypomnienia docierają jako powiadomienia, a kalendarz działa z Thunderbirdem, Apple Kalendarzem i DAVx5 przez CalDAV.", "icon": "bell" }
+      ],
+      "connections": [
+        { "app": "contacts", "description": "Uczestników spotkań wybierasz z książki adresowej." },
+        { "app": "mail", "description": "Zaproszenia do osób bez konta wysyła Nexus Mail." },
+        { "app": "one", "description": "Najbliższe wydarzenia i notatki widzisz na nowej karcie i w panelu bocznym przeglądarki." }
+      ],
+      "freeLimits": ["calendars"],
+      "premiumPoints": [
+        { "title": "Działania na wydarzeniach", "description": "Agent Nexus planuje, przesuwa i porządkuje wydarzenia na Twoje polecenie." }
+      ],
+      "platforms": ["web"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Czy mogę zobaczyć kalendarz w telefonie?",
+          "answer": "Tak. Kalendarz i zadania synchronizują się przez CalDAV z Apple Kalendarzem, DAVx5 na Androidzie i programami na komputerze."
+        },
+        {
+          "question": "Gdzie jest Nexus Notes?",
+          "answer": "Notatki są częścią Nexus Calendar. Znajdziesz je w tej samej aplikacji i w panelu bocznym przeglądarki Nexus One."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Calendar: kalendarz, zadania, notatki",
+        "description": "Nexus Calendar to kalendarze, zadania i notatki z zaproszeniami, udostępnianiem i synchronizacją CalDAV. Dostępny z kontem Nexus Home."
+      },
+      "order": 5
+    },
+    {
+      "id": "contacts",
+      "kind": "free",
+      "area": "organization",
+      "tagline": "Jedna książka adresowa dla poczty, kalendarza i rozmów",
+      "description": "Nexus Contacts to Twoja książka adresowa. Zapisujesz w niej osoby i grupy, importujesz kontakty z innych usług, a podpowiedzi z niej pojawiają się w poczcie, kalendarzu i czacie.",
+      "features": [
+        { "title": "Karty kontaktów", "description": "Imię i nazwisko, adresy e-mail, telefony, firma, adresy, daty, notatka i zdjęcie.", "icon": "user" },
+        { "title": "Książki adresowe i grupy", "description": "Kilka książek adresowych oraz grupy, na przykład rodzina albo zespół.", "icon": "users" },
+        { "title": "Import i eksport", "description": "Wczytujesz kontakty z plików vCard i CSV, na przykład z Google Kontakty czy Outlooka, i eksportujesz je z powrotem.", "icon": "download" },
+        { "title": "Łączenie duplikatów", "description": "Aplikacja znajduje karty z tym samym adresem lub numerem, a Ty wybierasz, które pola zachować.", "icon": "merge" },
+        { "title": "Synchronizacja", "description": "Kontakty synchronizują się z telefonem i programami na komputerze przez CardDAV.", "icon": "refresh" }
+      ],
+      "connections": [
+        { "app": "mail", "description": "Adresatów wiadomości wybierasz z podpowiedzi." },
+        { "app": "calendar", "description": "Uczestników wydarzeń dodajesz z książki adresowej." },
+        { "app": "chat", "description": "Rozmowę zaczynasz z osobą, którą masz w kontaktach." }
+      ],
+      "freeLimits": ["contacts"],
+      "platforms": ["web"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Czy mogę przenieść kontakty z innej usługi?",
+          "answer": "Tak. Nexus Contacts wczytuje pliki vCard (.vcf) oraz CSV z Google Kontakty i Outlooka."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Contacts: książka adresowa",
+        "description": "Nexus Contacts to książka adresowa z grupami, importem vCard i CSV, łączeniem duplikatów i synchronizacją CardDAV z telefonem."
+      },
+      "order": 6
+    },
+    {
+      "id": "password",
+      "kind": "free",
+      "area": "security",
+      "tagline": "Menedżer haseł, który nie zna Twoich haseł",
+      "description": "Nexus Password przechowuje hasła, notatki do haseł i klucze dostępu do serwisów zewnętrznych. Wszystko jest szyfrowane Twoją frazą i odszyfrowywane wyłącznie w Twojej przeglądarce.",
+      "features": [
+        { "title": "Sejf zaszyfrowany Twoją frazą", "description": "Hasła synchronizują się między Nexus One i aplikacją w przeglądarce. Serwer nie zna frazy.", "icon": "lock" },
+        { "title": "Generator haseł", "description": "Tworzysz silne hasła i frazy w przeglądarce, bez wysyłania ich na serwer.", "icon": "key" },
+        { "title": "Kontrola haseł", "description": "Aplikacja wskazuje hasła słabe, powtórzone i stare. Analiza odbywa się u Ciebie.", "icon": "check" },
+        { "title": "Sprawdzanie wycieków", "description": "Sprawdzasz, czy hasło pojawiło się w wycieku, wysyłając tylko krótki fragment jego skrótu.", "icon": "shield" },
+        { "title": "Import i eksport", "description": "Wczytujesz hasła z Chrome, Bitwardena i 1Password oraz eksportujesz je do pliku. Plik jest przetwarzany tylko w przeglądarce.", "icon": "download" },
+        { "title": "Kod odzyskiwania", "description": "Kod odzyskiwania pozwala wrócić do sejfu po utracie frazy, a serwer go nie zna.", "icon": "life-buoy" }
+      ],
+      "connections": [
+        { "app": "one", "description": "Przeglądarka Nexus One uzupełnia hasła automatycznie i korzysta z tego samego sejfu." }
+      ],
+      "freeLimits": [],
+      "premiumPoints": [
+        { "title": "Wyjaśnienie wyników kontroli", "description": "Agent Nexus tłumaczy, dlaczego hasło jest słabe, i podpowiada kolejność poprawek. Haseł nie widzi." }
+      ],
+      "platforms": ["web"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Co się stanie, jeśli zapomnę frazy?",
+          "answer": "Fraza nie jest znana serwerowi, więc nie da się jej odtworzyć. Możesz wrócić do sejfu za pomocą kodu odzyskiwania, który zapisujesz przy konfiguracji."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Password: menedżer haseł",
+        "description": "Nexus Password to sejf haseł i kluczy dostępu szyfrowany Twoją frazą, z generatorem, kontrolą słabych haseł i sprawdzaniem wycieków."
+      },
+      "order": 7
+    },
+    {
+      "id": "wallet",
+      "kind": "free",
+      "area": "finance",
+      "tagline": "Plan, faktury i przepustki w jednym miejscu",
+      "description": "Nexus Wallet pokazuje Twój plan, faktury i metody płatności oraz przechowuje karty lojalnościowe, kupony i bilety z kodem do okazania w telefonie.",
+      "features": [
+        { "title": "Plan i subskrypcja", "description": "Widzisz nazwę planu, okres rozliczeniowy, stan subskrypcji i datę następnego odnowienia.", "icon": "credit-card" },
+        { "title": "Faktury", "description": "Lista faktur ze szczegółami, pobieraniem w PDF i możliwością opłacenia otwartej faktury.", "icon": "file" },
+        { "title": "Metody płatności", "description": "Podgląd domyślnej karty z ostatnimi cyframi i datą ważności. Zmianę karty wykonasz w Nexus Home.", "icon": "wallet" },
+        { "title": "Karty lojalnościowe i kupony", "description": "Zapisujesz karty klubowe, kupony i bilety, a kod kreskowy albo QR pokazujesz w telefonie.", "icon": "ticket" },
+        { "title": "Bilety w PDF", "description": "Plik z biletem zostaje w Twoim dysku, a przypomnienie przypomni Ci o wydarzeniu i końcu ważności.", "icon": "bell" },
+        { "title": "Dodawanie przez zdjęcie lub plik", "description": "Kod odczytujesz ze zdjęcia, z pliku obrazu albo z pliku w formacie pkpass, a w ostateczności wpisujesz go ręcznie.", "icon": "camera" }
+      ],
+      "connections": [
+        { "app": "home", "description": "Zmiany planu i płatności wykonujesz w Nexus Home, a Wallet pokazuje ich skutki." },
+        { "app": "cloud", "description": "Bilety w formacie PDF zapisują się w folderze Wallet w Nexus Cloud." }
+      ],
+      "freeLimits": ["passes", "ticketsMb"],
+      "platforms": ["web"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Czy Nexus Wallet jest portfelem do płacenia?",
+          "answer": "Nie. Wallet nie przechowuje kart płatniczych ani pieniędzy. Pokazuje plan i faktury oraz przechowuje karty lojalnościowe, kupony i bilety."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Wallet: plan, faktury, przepustki",
+        "description": "Nexus Wallet pokazuje plan, faktury i płatności, a także przechowuje karty lojalnościowe, kupony i bilety z kodami QR i kreskowymi."
+      },
+      "order": 8
+    },
+    {
+      "id": "chat",
+      "kind": "free",
+      "area": "community",
+      "tagline": "Rozmowy i grupy z innymi użytkownikami Nexus",
+      "description": "Nexus Chat to komunikator tekstowy między kontami Nexus. Rozmawiasz jeden na jeden i w grupach, przesyłasz pliki i decydujesz, czy ktoś widzi, że jesteś dostępny.",
+      "features": [
+        { "title": "Rozmowy jeden na jeden", "description": "Piszesz do osoby znalezionej po adresie albo z Nexus Contacts. Nieznajomy najpierw wysyła prośbę o rozmowę.", "icon": "chat" },
+        { "title": "Grupy", "description": "Grupy z rolami właściciela, administratora i członka.", "icon": "users" },
+        { "title": "Pliki w rozmowie", "description": "Plik przesłany w rozmowie czeka na odbiorców do siedmiu dni i nie zajmuje miejsca w chmurze. Odbiorca zapisuje go na urządzeniu albo w Nexus Cloud.", "icon": "paperclip" },
+        { "title": "Potwierdzenia i obecność", "description": "Potwierdzenia odczytu i status „dostępny” możesz wyłączyć. Wtedy też nie widzisz ich u innych.", "icon": "eye" },
+        { "title": "Powiadomienia", "description": "Wyciszasz wybrane rozmowy i wybierasz, czy dostajesz wszystkie powiadomienia, tylko wzmianki, czy żadnych.", "icon": "bell" }
+      ],
+      "connections": [
+        { "app": "contacts", "description": "Rozmowę zaczynasz z osobą z książki adresowej." },
+        { "app": "search", "description": "Rozmowy przeszukujesz razem z pocztą, plikami i wydarzeniami." },
+        { "app": "cloud", "description": "Otrzymany plik możesz zapisać w swoim dysku." }
+      ],
+      "freeLimits": ["groupMembers", "chatFileMb"],
+      "platforms": ["web"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Czy mogę rozmawiać z osobami spoza Nexus?",
+          "answer": "Nie. Nexus Chat służy do rozmów między kontami Nexus. Do osób spoza Nexus napiszesz wiadomość e-mail w Nexus Mail."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Chat: rozmowy i grupy",
+        "description": "Nexus Chat to komunikator między kontami Nexus: rozmowy, grupy, pliki, potwierdzenia odczytu i powiadomienia ustawiane według Twoich potrzeb."
+      },
+      "order": 9
+    },
+    {
+      "id": "search",
+      "kind": "free",
+      "area": "search",
+      "tagline": "Jedno pole, w którym znajdziesz wszystko, co masz w Nexus",
+      "description": "Nexus Search przeszukuje Twoje dane we wszystkich aplikacjach jednym zapytaniem, a w osobnej zakładce także sieć. Wynik otwiera się od razu w aplikacji, z której pochodzi.",
+      "features": [
+        { "title": "Wszystkie Twoje dane", "description": "Poczta, pliki, zdjęcia, kontakty, wydarzenia, zadania, notatki i rozmowy w jednych wynikach.", "icon": "search" },
+        { "title": "Filtry i podpowiedzi", "description": "Zawężasz wyniki według aplikacji, daty, osoby i rodzaju, a podpowiedzi pojawiają się w trakcie pisania.", "icon": "filter" },
+        { "title": "Wyszukiwanie w sieci", "description": "Zakładka „Sieć” na stronie wyników i wyszukiwarka Nexus Search w przeglądarce Nexus One.", "icon": "globe" },
+        { "title": "Ustawienia i pomoc", "description": "Wpisz „zmień hasło” albo „urządzenia”, a od razu przejdziesz do właściwego ustawienia.", "icon": "settings" },
+        { "title": "Pole w każdej aplikacji", "description": "Wyszukiwarka jest w pasku każdej aplikacji Nexus, więc nie musisz wracać do osobnej strony.", "icon": "grid" }
+      ],
+      "connections": [
+        { "app": "mail", "description": "Wiadomości e-mail są w wynikach razem z innymi danymi." },
+        { "app": "one", "description": "Pole wyszukiwania na nowej karcie przeglądarki łączy wyniki lokalne z Nexus Search." },
+        { "app": "cloud", "description": "Pliki z dysku znajdujesz po nazwie i po treści." }
+      ],
+      "freeLimits": ["dailySearches"],
+      "premiumPoints": [
+        { "title": "Działania na wynikach", "description": "Agent Nexus wykonuje polecenia na znalezionych elementach, a wyniki łączy z wyszukiwaniem po znaczeniu w Nexus Memory." }
+      ],
+      "platforms": ["web"],
+      "availability": "available",
+      "questions": [
+        {
+          "question": "Czy Nexus Search przeszukuje moją historię przeglądania?",
+          "answer": "Tylko wtedy, gdy włączysz zgodę „Historia w Nexus Search”. Domyślnie jest wyłączona, a historia przeglądania jest przeszukiwana lokalnie w przeglądarce."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Search: wyszukiwarka Twoich danych",
+        "description": "Nexus Search to jedno wyszukiwanie w poczcie, plikach, kontaktach, wydarzeniach, notatkach i rozmowach oraz w sieci. Z kontem Nexus Home."
+      },
+      "order": 10
+    }
+  ],
+  "premium": {
+    "heading": "Nexus Premium: jeden Agent Nexus we wszystkich aplikacjach",
+    "description": "Agent Nexus to jeden asystent z jedną pamięcią, jednym kontekstem i jedną historią, który pracuje w każdej aplikacji.",
+    "agent": "agent",
+    "services": [
+      {
+        "id": "agent",
+        "name": "Agent Nexus",
+        "kind": "premium",
+        "tagline": "Jeden asystent, który pracuje we wszystkich aplikacjach Nexus",
+        "description": "Agent Nexus planuje zadanie, dobiera narzędzia i wykonuje pracę za Ciebie. Ma jedną historię rozmów i jedną pamięć, więc zna kontekst w poczcie, plikach, kalendarzu i każdej usłudze Premium.",
+        "features": [
+          {
+            "title": "Jedna historia rozmów",
+            "description": "Każda rozmowa trafia do tej samej historii, niezależnie od tego, z której aplikacji albo usługi ją zaczynasz.",
+            "icon": "chat"
+          },
+          {
+            "title": "Praca w tle",
+            "description": "Dłuższe zadania trwają, gdy zamkniesz kartę. Wynik czeka na Ciebie tam, gdzie go zostawił agent.",
+            "icon": "clock"
+          },
+          {
+            "title": "Katalog narzędzi",
+            "description": "Agent korzysta z gotowych narzędzi i specjalistycznych programów uruchamianych w odizolowanym środowisku.",
+            "icon": "tool"
+          },
+          {
+            "title": "Dane aplikacji za zgodą",
+            "description": "Pocztę, kalendarz, pliki i kontakty agent czyta lub zmienia tylko tam, gdzie wyraziłeś zgodę. Zgodę cofniesz w każdej chwili.",
+            "icon": "shield"
+          },
+          {
+            "title": "Prośba o potwierdzenie",
+            "description": "Przy ważnych krokach agent pyta Cię o zgodę albo prosi o wskazanie właściwego miejsca, zanim cokolwiek zrobi.",
+            "icon": "check"
+          },
+          {
+            "title": "Praca na komputerze",
+            "description": "Po Twoim zatwierdzeniu agent znajdzie pliki, odczyta je albo wykona polecenie na komputerze z aplikacją Nexus.",
+            "icon": "device-desktop"
+          }
+        ],
+        "connections": [
+          {
+            "app": "memory",
+            "description": "Agent pamięta projekty, dokumenty i preferencje dzięki Nexus Memory."
+          },
+          {
+            "app": "ai",
+            "description": "Rozmawiasz z agentem w czacie i głosem w Nexus AI."
+          },
+          {
+            "app": "agents",
+            "description": "Agent uruchamia specjalistycznych agentów i automatyzacje zdefiniowane w Nexus Agents."
+          }
+        ],
+        "platforms": [
+          "web",
+          "windows"
+        ],
+        "availability": "available",
+        "order": 1,
+        "questions": [
+          {
+            "question": "Czym różni się Agent Nexus od zwykłego czatu?",
+            "answer": "Czat odpowiada na pytania. Agent Nexus planuje zadanie, używa narzędzi i dostarcza gotowy rezultat, na przykład arkusz, dokument albo poprawione zdjęcie."
+          },
+          {
+            "question": "Czy agent może zrobić coś bez mojej wiedzy?",
+            "answer": "Nie. Widzisz każdy etap pracy i możesz ją zatrzymać w dowolnej chwili. Dostęp do danych aplikacji agent dostaje wyłącznie za Twoją zgodą."
+          }
+        ],
+        "seo": {
+          "title": "Agent Nexus: jeden asystent w całym Nexusie",
+          "description": "Agent Nexus to jeden asystent z jedną pamięcią i historią rozmów. Planuje zadania, używa narzędzi i pracuje we wszystkich aplikacjach Nexus."
+        },
+        "media": [
+          {
+            "kind": "video",
+            "file": "kampania/nexus-wszystko-16x9.mp4",
+            "poster": "kampania/okladki/nexus-wszystko-16x9.webp",
+            "description": "Film o Agencie Nexus: jeden agent pracujący we wszystkich aplikacjach"
+          }
+        ]
+      },
+      {
+        "id": "ai",
+        "kind": "premium",
+        "tagline": "Czat, rozmowa głosowa, analiza plików i tłumaczenia w jednym miejscu",
+        "description": "Nexus AI to interfejs rozmowy z Agentem Nexus. Piszesz albo mówisz po polsku, dołączasz pliki i zdjęcia, a w odpowiedzi dostajesz gotowy tekst, tabelę, tłumaczenie albo raport ze źródłami.",
+        "features": [
+          {
+            "title": "Czat tekstowy",
+            "description": "Opisz zadanie własnymi słowami, a agent poprowadzi je od początku do końca i pokaże każdy etap.",
+            "icon": "chat-new"
+          },
+          {
+            "title": "Rozmowa głosowa",
+            "description": "Mów po polsku i słuchaj odpowiedzi głosem, bez pisania.",
+            "icon": "microphone"
+          },
+          {
+            "title": "Analiza plików",
+            "description": "Dołącz dokument, arkusz albo zdjęcie, a agent odczyta zawartość i odpowie na pytania o nią.",
+            "icon": "file"
+          },
+          {
+            "title": "Odczytywanie skanów",
+            "description": "Tekst ze skanów i zdjęć dokumentów zamienia się w treść, w której da się szukać.",
+            "icon": "text-recognition"
+          },
+          {
+            "title": "Tłumaczenie",
+            "description": "Tłumaczysz teksty i dokumenty między językami, z zachowaniem układu pliku.",
+            "icon": "language"
+          },
+          {
+            "title": "Tryb badawczy",
+            "description": "Agent bada temat w sieci, zestawia wnioski i podaje źródła, które możesz sprawdzić.",
+            "icon": "search"
+          },
+          {
+            "title": "Wycinanie ze zdjęć",
+            "description": "Zaznaczasz obiekt na zdjęciu albo filmie, a agent usuwa go lub wycina.",
+            "icon": "background-remove"
+          }
+        ],
+        "connections": [
+          {
+            "app": "agent",
+            "description": "Za każdą odpowiedzią stoi Agent Nexus z jedną historią rozmów."
+          },
+          {
+            "app": "audio",
+            "description": "Rozmowa głosowa korzysta z mowy i rozpoznawania głosu z Nexus Audio."
+          },
+          {
+            "app": "studio",
+            "description": "Zmiany zdjęć z czatu wykonuje Nexus Studio."
+          }
+        ],
+        "platforms": [
+          "web",
+          "windows",
+          "android",
+          "ios"
+        ],
+        "availability": "available",
+        "order": 2,
+        "questions": [
+          {
+            "question": "Czy mogę rozmawiać głosem po polsku?",
+            "answer": "Tak. Nexus AI rozumie mowę po polsku i odpowiada głosem. Ustawienia głosu i tempa zmienisz w Nexus Home."
+          }
+        ],
+        "seo": {
+          "title": "Nexus AI: czat, głos i analiza plików",
+          "description": "Nexus AI to czat, rozmowa głosowa, analiza plików, odczytywanie skanów, tłumaczenia i tryb badawczy ze źródłami. Usługa Nexus Premium."
+        },
+        "media": [
+          {
+            "kind": "video",
+            "file": "kampania/nexus-funkcje-16x9.mp4",
+            "poster": "kampania/okladki/nexus-funkcje-16x9.webp",
+            "description": "Film o funkcjach Nexus AI: czat, głos i analiza plików"
+          }
+        ]
+      },
+      {
+        "id": "memory",
+        "kind": "premium",
+        "tagline": "Jedna pamięć agenta dla projektów, dokumentów i rozmów",
+        "description": "Nexus Memory przechowuje to, co agent ma wiedzieć o Tobie i Twojej pracy: projekty, dokumenty, rozmowy i preferencje. Ty decydujesz, do których danych agent ma dostęp.",
+        "features": [
+          {
+            "title": "Cztery rodzaje pamięci",
+            "description": "Projekty, dokumenty, rozmowy i preferencje trzymane osobno i łatwe do przeglądania.",
+            "icon": "knowledge"
+          },
+          {
+            "title": "Szukanie po znaczeniu",
+            "description": "Dokument odnajdziesz, opisując jego treść własnymi słowami, nawet gdy nie pamiętasz nazwy.",
+            "icon": "search"
+          },
+          {
+            "title": "Zgody na dane aplikacji",
+            "description": "Dla każdej aplikacji wybierasz, czy agent może czytać jej dane. Zgodę cofasz jednym kliknięciem.",
+            "icon": "lock"
+          },
+          {
+            "title": "Dziennik dostępu",
+            "description": "Widzisz, kiedy i w jakim celu agent skorzystał z Twoich danych.",
+            "icon": "history"
+          },
+          {
+            "title": "Przestrzenie wspólne",
+            "description": "Zespół ma wspólną pamięć przestrzeni z Nexus Workspace, dostępną dla jej członków.",
+            "icon": "user"
+          },
+          {
+            "title": "Powrót do rozmowy",
+            "description": "Rozmowę agenta możesz cofnąć do wcześniejszego momentu i kontynuować od tego miejsca.",
+            "icon": "retry"
+          }
+        ],
+        "connections": [
+          {
+            "app": "agent",
+            "description": "Agent czyta pamięć przy każdej rozmowie i zapisuje w niej to, co ważne."
+          },
+          {
+            "app": "workspace",
+            "description": "Przestrzenie projektowe mają własną, wspólną pamięć."
+          }
+        ],
+        "platforms": [
+          "web"
+        ],
+        "availability": "available",
+        "order": 3,
+        "questions": [
+          {
+            "question": "Czy agent ma dostęp do wszystkich moich danych?",
+            "answer": "Nie. Dostęp do danych każdej aplikacji agent dostaje dopiero po Twojej zgodzie, a po jej cofnięciu dane przestają być używane."
+          }
+        ],
+        "seo": {
+          "title": "Nexus Memory: pamięć Agenta Nexus",
+          "description": "Nexus Memory to jedna pamięć agenta: projekty, dokumenty, rozmowy i preferencje, z Twoimi zgodami na dostęp do danych aplikacji i dziennikiem użycia."
+        },
+        "media": [
+          {
+            "kind": "video",
+            "file": "kampania/nexus-wiedza-16x9.mp4",
+            "poster": "kampania/okladki/nexus-wiedza-16x9.webp",
+            "description": "Film o pamięci Agenta Nexus: odpowiedzi z własnych dokumentów"
+          }
+        ]
+      },
+      {
+        "id": "workspace",
+        "kind": "premium",
+        "tagline": "Wspólne przestrzenie projektowe dla zespołu, plików i agenta",
+        "description": "Nexus Workspace łączy w jednej przestrzeni członków zespołu, pliki, pamięć, rozmowy z agentem i projekty kodu. Wszyscy pracują na tych samych materiałach, a agent zna kontekst projektu.",
+        "features": [
+          {
+            "title": "Przestrzeń projektowa",
+            "description": "Jedno miejsce na zespół, pliki, pamięć i rozmowy dotyczące projektu.",
+            "icon": "folder"
+          },
+          {
+            "title": "Role członków",
+            "description": "Zapraszasz osoby do przestrzeni i nadajesz im role, także osobom spoza organizacji.",
+            "icon": "user"
+          },
+          {
+            "title": "Pliki w chmurze",
+            "description": "Materiały przestrzeni leżą w Nexus Cloud i są udostępnione jej członkom.",
+            "icon": "cloud"
+          },
+          {
+            "title": "Pamięć przestrzeni",
+            "description": "Agent korzysta z pamięci wspólnej projektu, dostępnej członkom przestrzeni.",
+            "icon": "knowledge"
+          },
+          {
+            "title": "Projekty kodu",
+            "description": "Repozytoria git i sesje pracy nad kodem razem z agentem, w tej samej przestrzeni.",
+            "icon": "code"
+          },
+          {
+            "title": "Zasoby innych usług",
+            "description": "Projekty Builder, Studio, Video i Audio podpinasz jako odnośniki, bez kopiowania.",
+            "icon": "link"
+          }
+        ],
+        "connections": [
+          {
+            "app": "memory",
+            "description": "Pamięć przestrzeni prowadzi Nexus Memory."
+          },
+          {
+            "app": "agent",
+            "description": "Rozmowy projektowe z agentem trzymasz razem z resztą przestrzeni."
+          }
+        ],
+        "platforms": [
+          "web"
+        ],
+        "availability": "available",
+        "order": 4,
+        "questions": [
+          {
+            "question": "Gdzie leżą pliki przestrzeni?",
+            "answer": "W Nexus Cloud, w folderze przestrzeni udostępnionym jej członkom. Workspace przechowuje tylko informację, kto ma do nich dostęp."
+          }
+        ],
+        "seo": {
+          "title": "Nexus Workspace: przestrzenie projektowe",
+          "description": "Nexus Workspace to wspólna przestrzeń zespołu: członkowie i role, pliki, pamięć, rozmowy z agentem i projekty kodu. Usługa Nexus Premium."
+        },
+        "media": [
+          {
+            "kind": "video",
+            "file": "kampania/nexus-firmy-16x9.mp4",
+            "poster": "kampania/okladki/nexus-firmy-16x9.webp",
+            "description": "Film o pracy zespołu w przestrzeni projektowej"
+          }
+        ]
+      },
+      {
+        "id": "builder",
+        "kind": "premium",
+        "tagline": "Strony internetowe i aplikacje biznesowe zbudowane w rozmowie",
+        "description": "W Nexus Builder opisujesz, czego potrzebujesz, a agent buduje stronę internetową albo uruchamia gotową aplikację, na przykład sklep czy system CRM. Podglądasz, poprawiasz i publikujesz.",
+        "features": [
+          {
+            "title": "Strony z opisu",
+            "description": "Opisujesz stronę, a agent buduje ją i pokazuje podgląd, który poprawiasz w rozmowie.",
+            "icon": "layout"
+          },
+          {
+            "title": "Wersje i publikacje",
+            "description": "Każda zmiana zapisuje się jako wersja, a do opublikowanej strony wracasz w dowolnym momencie.",
+            "icon": "history"
+          },
+          {
+            "title": "Gotowe aplikacje",
+            "description": "Sklep, CRM albo system obsługi obiektów uruchamiasz ze wzorca, w osobnej instancji tylko dla siebie.",
+            "icon": "app-install"
+          },
+          {
+            "title": "Własna domena",
+            "description": "Opublikowaną stronę podłączasz do własnej domeny z szyfrowanym połączeniem.",
+            "icon": "globe"
+          },
+          {
+            "title": "Biblioteka szablonów",
+            "description": "Agent wybiera z katalogu otwartych szablonów i bloków, które pasują do Twojej branży.",
+            "icon": "grid"
+          },
+          {
+            "title": "Eksport do chmury",
+            "description": "Wyniki pracy zapisują się w Nexus Cloud, w folderze Nexus Builder.",
+            "icon": "cloud"
+          }
+        ],
+        "connections": [
+          {
+            "app": "agent",
+            "description": "Treść i budowę stron prowadzi Agent Nexus."
+          },
+          {
+            "app": "workspace",
+            "description": "Projekty Builder możesz podpiąć do przestrzeni zespołu."
+          }
+        ],
+        "platforms": [
+          "web"
+        ],
+        "availability": "available",
+        "order": 5,
+        "questions": [
+          {
+            "question": "Czy opublikowaną stronę zobaczą osoby bez konta?",
+            "answer": "Tak. Opublikowane strony działają publicznie i są dostępne bez logowania."
+          }
+        ],
+        "seo": {
+          "title": "Nexus Builder: strony i aplikacje z rozmowy",
+          "description": "Nexus Builder buduje strony internetowe i uruchamia aplikacje biznesowe: sklep, CRM i inne. Podgląd, wersje, publikacja i własna domena."
+        },
+        "media": [
+          {
+            "kind": "video",
+            "file": "kampania/nexus-produktywnosc-16x9.mp4",
+            "poster": "kampania/okladki/nexus-produktywnosc-16x9.webp",
+            "description": "Film o budowaniu stron i aplikacji w rozmowie z agentem"
+          }
+        ]
+      },
+      {
+        "id": "studio",
+        "kind": "premium",
+        "tagline": "Grafika, logo i edycja obrazów z pomocą agenta",
+        "description": "Nexus Studio to praca graficzna od pomysłu do pliku do druku: projekty, logo i identyfikacja, generowanie obrazów, ikony oraz edycja zdjęć. Wyniki zapisują się w Twojej chmurze.",
+        "features": [
+          {
+            "title": "Projekty graficzne",
+            "description": "Plakaty, ulotki i wizytówki powstają jako projekty, do których wracasz i które poprawiasz.",
+            "icon": "image"
+          },
+          {
+            "title": "Logo i identyfikacja",
+            "description": "Znak, kolory i zestaw materiałów firmowych z jednego opisu.",
+            "icon": "pin"
+          },
+          {
+            "title": "Obrazy z opisu",
+            "description": "Opisujesz scenę albo produkt i wybierasz spośród kilku wariantów.",
+            "icon": "image-generate"
+          },
+          {
+            "title": "Edycja zdjęć",
+            "description": "Usuwanie tła, powiększanie, kadrowanie, gumka i zmiany opisane słowami.",
+            "icon": "background-remove"
+          },
+          {
+            "title": "Ikony",
+            "description": "Szukasz ikon w bibliotece i wstawiasz je do projektu.",
+            "icon": "puzzle"
+          },
+          {
+            "title": "Pliki do druku i na ekran",
+            "description": "Eksport w formatach ekranowych i drukarskich, w tym PDF dla drukarni.",
+            "icon": "file-pdf"
+          }
+        ],
+        "connections": [
+          {
+            "app": "ai",
+            "description": "Z czatu Nexus AI zlecasz zmiany zdjęć, które wykonuje Studio."
+          },
+          {
+            "app": "photos",
+            "description": "Zdjęcia z Nexus Photos poprawisz w Studio jednym poleceniem."
+          }
+        ],
+        "platforms": [
+          "web"
+        ],
+        "availability": "available",
+        "order": 6,
+        "questions": [
+          {
+            "question": "Gdzie zapisują się moje projekty graficzne?",
+            "answer": "W Twojej chmurze Nexus Cloud, w folderze Nexus Studio, razem z biblioteką zasobów."
+          }
+        ],
+        "seo": {
+          "title": "Nexus Studio: grafika, logo i edycja obrazów",
+          "description": "Nexus Studio to projekty graficzne, logo, obrazy z opisu, ikony i edycja zdjęć z eksportem do druku i na ekran. Usługa Nexus Premium."
+        },
+        "media": [
+          {
+            "kind": "video",
+            "file": "kampania/nexus-marka-16x9.mp4",
+            "poster": "kampania/okladki/nexus-marka-16x9.webp",
+            "description": "Film o tworzeniu marki i grafik z pomocą agenta"
+          }
+        ]
+      },
+      {
+        "id": "video",
+        "kind": "premium",
+        "tagline": "Filmy i animacje składane ze zdjęć, klipów i opisu",
+        "description": "Nexus Video składa film ze zdjęć i nagrań z Twojej chmury: z ruchem kamery, napisami, przejściami, lektorem i muzyką. Możesz też obrobić gotowe nagranie albo przygotować animację z szablonu.",
+        "features": [
+          {
+            "title": "Montaż z chmury",
+            "description": "Wskazujesz zdjęcia i klipy, a Nexus Video układa je na osi czasu.",
+            "icon": "film"
+          },
+          {
+            "title": "Napisy i lektor",
+            "description": "Dodajesz napisy oraz lektora, który czyta tekst po polsku.",
+            "icon": "audio-wave"
+          },
+          {
+            "title": "Muzyka i przejścia",
+            "description": "Podkład muzyczny, ruch kamery i przejścia między ujęciami.",
+            "icon": "play"
+          },
+          {
+            "title": "Obróbka nagrań",
+            "description": "Wycięcie fragmentu, konwersja, kompresja, kadr pionowy i wypalenie napisów.",
+            "icon": "edit"
+          },
+          {
+            "title": "Animacje z szablonów",
+            "description": "Animowane plansze i wykresy z gotowych szablonów.",
+            "icon": "workflow"
+          },
+          {
+            "title": "Film z opisu",
+            "description": "Opisujesz film agentowi, a on układa projekt. Ten sam projekt możesz potem poprawić ręcznie.",
+            "icon": "chat"
+          }
+        ],
+        "connections": [
+          {
+            "app": "audio",
+            "description": "Lektora i napisy do filmów dostarcza Nexus Audio."
+          },
+          {
+            "app": "photos",
+            "description": "Zdjęcia do filmu wskazujesz w Nexus Photos albo Nexus Cloud."
+          }
+        ],
+        "platforms": [
+          "web"
+        ],
+        "availability": "available",
+        "order": 7,
+        "questions": [
+          {
+            "question": "Gdzie znajdę gotowy film?",
+            "answer": "Wynik zapisuje się w Twojej chmurze Nexus Cloud, w folderze Nexus Video, w katalogu projektu."
+          }
+        ],
+        "seo": {
+          "title": "Nexus Video: filmy i animacje z opisu",
+          "description": "Nexus Video składa filmy ze zdjęć i klipów: ruch kamery, napisy, lektor, muzyka, obróbka nagrań i animacje z szablonów. Usługa Nexus Premium."
+        },
+        "media": [
+          {
+            "kind": "video",
+            "file": "kampania/nexus-czas-16x9.mp4",
+            "poster": "kampania/okladki/nexus-czas-16x9.webp",
+            "description": "Film o tym, jak agent oddaje czas na ważniejsze sprawy"
+          }
+        ]
+      },
+      {
+        "id": "audio",
+        "kind": "premium",
+        "tagline": "Lektor, transkrypcja, muzyka i obróbka dźwięku",
+        "description": "Nexus Audio zamienia tekst w mowę, nagrania w tekst z napisami, a pomysły w spoty i muzykę. Poprawia też głośność i jakość dźwięku. Mowa w Nexus AI i Nexus Video pochodzi z tej usługi.",
+        "features": [
+          {
+            "title": "Lektor",
+            "description": "Czytanie dłuższych tekstów po polsku, także całych dokumentów.",
+            "icon": "read-aloud"
+          },
+          {
+            "title": "Transkrypcja i napisy",
+            "description": "Nagranie zamieniasz w tekst z podziałem na mówców i znacznikami czasu.",
+            "icon": "voice-note"
+          },
+          {
+            "title": "Spoty i intro",
+            "description": "Lektor z podkładem muzycznym, który ścisza się pod głosem.",
+            "icon": "audio-wave"
+          },
+          {
+            "title": "Muzyka",
+            "description": "Biblioteka z jasnymi licencjami oraz generowanie nowych utworów.",
+            "icon": "play"
+          },
+          {
+            "title": "Obróbka dźwięku",
+            "description": "Wyrównanie głośności, konwersja, wycinanie, odszumianie i rozdzielanie ścieżek.",
+            "icon": "settings"
+          },
+          {
+            "title": "Głos na podstawie zgody",
+            "description": "Własny głos powstaje wyłącznie na podstawie udokumentowanej zgody osoby, do której należy.",
+            "icon": "microphone"
+          }
+        ],
+        "connections": [
+          {
+            "app": "ai",
+            "description": "Rozmowa głosowa w Nexus AI korzysta z mowy z tej usługi."
+          },
+          {
+            "app": "video",
+            "description": "Lektor i napisy do filmów pochodzą z Nexus Audio."
+          }
+        ],
+        "platforms": [
+          "web"
+        ],
+        "availability": "available",
+        "order": 8,
+        "questions": [
+          {
+            "question": "Czy mogę sklonować czyjś głos?",
+            "answer": "Tylko na podstawie udokumentowanej zgody osoby, do której głos należy. Bez zgody klon głosu nie powstaje."
+          }
+        ],
+        "seo": {
+          "title": "Nexus Audio: lektor, transkrypcja i muzyka",
+          "description": "Nexus Audio to lektor po polsku, transkrypcja z napisami, spoty, muzyka oraz obróbka dźwięku. Usługa Nexus Premium dla Nexus AI i Nexus Video."
+        }
+      },
+      {
+        "id": "agents",
+        "kind": "premium",
+        "tagline": "Agenci specjalistyczni i automatyzacje według własnych zasad",
+        "description": "W Nexus Agents definiujesz agentów do konkretnych zadań i uruchamiasz je ręcznie, według harmonogramu albo po zdarzeniu w aplikacji. Zlecasz też zadania w przeglądarce Nexus One z potwierdzeniami.",
+        "features": [
+          {
+            "title": "Własny agent",
+            "description": "Zapisujesz instrukcję, dozwolone narzędzia, źródła pamięci i limity dla agenta do jednego zadania.",
+            "icon": "agent"
+          },
+          {
+            "title": "Wersje definicji",
+            "description": "Każda zmiana agenta to nowa wersja, do której możesz wrócić.",
+            "icon": "history"
+          },
+          {
+            "title": "Harmonogram i zdarzenia",
+            "description": "Agent uruchamia się o ustalonej porze albo po zdarzeniu, na przykład po nowej wiadomości.",
+            "icon": "schedule"
+          },
+          {
+            "title": "Katalog gotowych agentów",
+            "description": "Zaczynasz od agentów z katalogu systemowego albo od agentów organizacji.",
+            "icon": "list"
+          },
+          {
+            "title": "Zadania w przeglądarce",
+            "description": "Agent wykonuje kroki w Nexus One, a Ty potwierdzasz każdy ważny ruch.",
+            "icon": "globe"
+          },
+          {
+            "title": "Historia uruchomień",
+            "description": "Każde uruchomienie ma zapis kroków, żebyś wiedział, co zostało zrobione.",
+            "icon": "list-checks"
+          }
+        ],
+        "connections": [
+          {
+            "app": "agent",
+            "description": "Agenci działają na silniku Agenta Nexus i jego narzędziach."
+          },
+          {
+            "app": "one",
+            "description": "Zadania w przeglądarce wykonują się w Nexus One."
+          }
+        ],
+        "platforms": [
+          "web"
+        ],
+        "availability": "available",
+        "order": 9,
+        "questions": [
+          {
+            "question": "Czy automatyzacja może działać bez mojej obecności?",
+            "answer": "Tak, według harmonogramu albo po zdarzeniu, w granicach narzędzi, danych i limitów, które zapisałeś w definicji agenta."
+          }
+        ],
+        "seo": {
+          "title": "Nexus Agents: agenci i automatyzacje",
+          "description": "Nexus Agents pozwala zdefiniować agentów specjalistycznych, uruchamiać ich z harmonogramu albo po zdarzeniu i zlecać zadania w przeglądarce Nexus One."
+        },
+        "media": [
+          {
+            "kind": "video",
+            "file": "kampania/nexus-automatyzacja-16x9.mp4",
+            "poster": "kampania/okladki/nexus-automatyzacja-16x9.webp",
+            "description": "Film o automatyzacji powtarzalnych zadań przez agentów"
+          }
+        ]
+      }
+    ],
+    "page": {
+      "brand": "Nexus.",
+      "variants": [
+        {
+          "primary": "Jedna aplikacja. Nieskończone możliwości.",
+          "secondary": "Technologia, która pracuje za Ciebie."
+        },
+        {
+          "primary": "Przyszłość zaczyna się teraz.",
+          "secondary": "Inteligencja dostępna na żądanie."
+        },
+        {
+          "primary": "Czas jest najcenniejszym zasobem.",
+          "secondary": "Wykorzystaj go na to, co naprawdę ważne."
+        }
+      ],
+      "callToAction": "Wybierz Nexus Premium",
+      "sections": [
+        {
+          "id": "przyklady",
+          "title": "Wszystko, czego potrzebujesz. W jednym miejscu",
+          "subtitle": "Jedna aplikacja. Nieskończone możliwości",
+          "paragraph": "Nexus został stworzony po to, aby uprościć codzienność i pracę. Tworzy grafiki, filmy, dokumenty i prezentacje, buduje strony internetowe, sklepy e-commerce, aplikacje oraz zaawansowane systemy biznesowe. Pomaga w realizacji projektów zawodowych, organizacji codziennych obowiązków i rozwiązywaniu problemów. Niezależnie od tego, czy prowadzisz firmę, rozwijasz własne pomysły czy organizujesz życie prywatne, Nexus dostarcza narzędzia i wsparcie w jednym miejscu."
+        },
+        {
+          "id": "funkcje",
+          "title": "Stworzony do pracy",
+          "subtitle": "Realizuj projekty szybciej niż kiedykolwiek wcześniej",
+          "paragraph": "Od pojedynczych dokumentów po rozbudowane projekty biznesowe. Nexus pomaga przygotowywać oferty, raporty, prezentacje, analizy i strategie. Buduje strony internetowe, sklepy internetowe, systemy CRM, platformy PMS oraz aplikacje dostosowane do konkretnych potrzeb. Dzięki wsparciu inteligentnych agentów możesz skupić się na rozwoju firmy, obsłudze klientów i podejmowaniu decyzji, podczas gdy Nexus zajmuje się realizacją zadań."
+        },
+        {
+          "id": "zycie",
+          "title": "Stworzony również do życia",
+          "subtitle": "Technologia, która wspiera każdego dnia",
+          "paragraph": "Nexus nie kończy pracy po zamknięciu biura. Pomaga organizować codzienne obowiązki, planować podróże, znajdować najlepsze oferty, przygotowywać harmonogramy i zarządzać czasem. Może wyszukać restaurację, zamówić jedzenie na dowóz, zaplanować wakacje lub pomóc rozwiązać problem, który od dawna odkładasz na później. To wsparcie dostępne zawsze wtedy, gdy go potrzebujesz."
+        },
+        {
+          "id": "tworczosc",
+          "title": "Twórczość bez granic",
+          "subtitle": "Od pomysłu do gotowego dzieła",
+          "paragraph": "Opisz efekt, który chcesz osiągnąć, a Nexus pomoże go zrealizować. Tworzy grafiki, montuje filmy, generuje muzykę, projektuje identyfikację wizualną i przygotowuje materiały promocyjne. Może stworzyć logo dla nowej marki, kampanię reklamową dla firmy lub film podsumowujący ważne wydarzenie. Dzięki temu proces tworzenia staje się szybszy, prostszy i dostępny dla każdego."
+        },
+        {
+          "id": "narzedzia",
+          "title": "Twój cyfrowy zespół ekspertów",
+          "subtitle": "Specjaliści dostępni zawsze, gdy ich potrzebujesz",
+          "paragraph": "Programista, grafik, analityk, copywriter, projektant, konsultant i osobisty asystent. Nexus łączy kompetencje wielu specjalistów w jednym środowisku. Zamiast szukać odpowiednich narzędzi i usług, możesz zlecić zadanie jednej platformie, która dobierze właściwe rozwiązania i przeprowadzi cały proces od początku do końca."
+        },
+        {
+          "id": "ruch",
+          "title": "Mniej obowiązków. Więcej czasu",
+          "subtitle": "Pozwól technologii przejąć rutynę",
+          "paragraph": "Wiele codziennych czynności nie wnosi wartości, a jednocześnie pochłania czas i energię. Nexus pomaga automatyzować powtarzalne zadania, organizować informacje, tworzyć dokumenty i realizować procesy, które wcześniej wymagały wielu godzin pracy. Dzięki temu możesz odzyskać czas i poświęcić go na rozwój, rodzinę, klientów lub odpoczynek."
+        },
+        {
+          "id": "roznice",
+          "title": "Więcej niż sztuczna inteligencja",
+          "subtitle": "Inteligencja, która działa",
+          "paragraph": "Większość narzędzi odpowiada na pytania. Nexus idzie o krok dalej. Analizuje sytuację, planuje działania, wykorzystuje odpowiednie narzędzia i realizuje zadania prowadzące do konkretnego rezultatu. Nie chodzi o zdobycie informacji. Chodzi o wykonanie pracy i osiągnięcie celu."
+        },
+        {
+          "id": "filmy",
+          "title": "Dla Ciebie, Twojej firmy i Twojej rodziny",
+          "subtitle": "Jedna platforma dla całego życia",
+          "paragraph": "Nexus wspiera zarówno przedsiębiorców, jak i osoby prywatne. Pomaga prowadzić firmę, rozwijać projekty, organizować codzienne obowiązki i wspierać edukację oraz rozwój najbliższych. Może przygotować prezentację biznesową rano, pomóc dziecku w nauce po południu, a wieczorem przeczytać bajkę na dobranoc. Wszystko w ramach jednego ekosystemu."
+        },
+        {
+          "id": "jak-dziala",
+          "title": "Czas jest najcenniejszym zasobem",
+          "subtitle": "Wykorzystaj go na to, co naprawdę ważne",
+          "paragraph": "Technologia powinna oddawać czas, a nie go zabierać. Nexus przejmuje obowiązki, analizuje informacje, wykonuje zadania i pomaga podejmować decyzje szybciej. Dzięki temu możesz więcej czasu poświęcić rodzinie, klientom, rozwojowi osobistemu, pasjom i wszystkim tym rzeczom, które mają realne znaczenie w Twoim życiu."
+        },
+        {
+          "id": "przyszlosc",
+          "title": "Przyszłość zaczyna się teraz",
+          "subtitle": "Inteligencja dostępna na żądanie",
+          "paragraph": "Jeszcze niedawno do realizacji wielu zadań potrzebny był cały zespół specjalistów oraz dziesiątki różnych narzędzi. Nexus łączy te możliwości w jednej platformie dostępnej zawsze wtedy, gdy jej potrzebujesz. Pomaga tworzyć, organizować, analizować, rozwijać pomysły i rozwiązywać problemy szybciej niż kiedykolwiek wcześniej. To nowy sposób pracy, tworzenia i codziennego funkcjonowania, zaprojektowany z myślą o przyszłości."
+        }
+      ],
+      "services": {
+        "heading": "Dziewięć usług, jeden agent",
+        "description": "Każda usługa Nexus Premium działa na tym samym Agencie Nexus, z jedną pamięcią i jedną historią rozmów."
+      },
+      "useCases": {
+        "heading": "Przykłady zastosowań",
+        "description": "Osiem zadań, które Agent Nexus wykonuje od początku do końca, z poleceniem i wynikiem.",
+        "items": [
+          {
+            "id": "faktury",
+            "title": "Trzysta skanów faktur w jednej tabeli",
+            "audience": "jednoosobowa działalność, biuro rachunkowe, wspólnota mieszkaniowa",
+            "problem": "Trzysta faktur w jednym katalogu. Część to zdjęcia z telefonu, część wydruki bez warstwy tekstowej. Zestawienie powstaje ręcznie, przez trzy wieczory.",
+            "command": "Pobierz z chmury katalog Faktury za trzeci kwartał, rozpoznaj kwoty i kontrahentów i zestaw wszystko w jednej tabeli XLSX z sumą według miesięcy.",
+            "result": "Arkusz XLSX z pozycjami, sumami miesięcznymi i odsyłaczem do pliku źródłowego przy każdej kwocie. Skany bez warstwy tekstowej przechodzą OCR po drodze – nie wskazujesz ich osobno."
+          },
+          {
+            "id": "spotkania",
+            "title": "Godzina nagrania to jedna strona ustaleń",
+            "audience": "kierownik projektu, prawnik, dziennikarz, student",
+            "problem": "Nagranie ze spotkania leży na dysku. Przesłuchanie zajmuje tyle, ile trwało spotkanie, a notatkę i tak trzeba napisać od zera.",
+            "command": "Przepisz to nagranie, wypisz ustalenia i zadania z terminami, a całość zapisz jako notatkę w DOCX.",
+            "result": "Transkrypcja ze znacznikami czasu, plik DOCX z ustaleniami do rozesłania oraz napisy SRT i VTT do nagrania."
+          },
+          {
+            "id": "grafika",
+            "title": "Logo, wizytówka i ulotka z jednego opisu",
+            "audience": "mała firma, warsztat, gabinet, stowarzyszenie bez własnego grafika",
+            "problem": "Firma potrzebuje znaku, wizytówki i ulotki na targi. Gotowce z sieci powtarzają się u konkurencji, a program graficzny wymaga tygodnia nauki.",
+            "command": "Zaprojektuj logo warsztatu – znak z nazwą, kolory ciemnozielone. Na tym znaku złóż wizytówkę i ulotkę A5 z cennikiem usług.",
+            "result": "Projekt w trzech postaciach: PNG do sieci, SVG do dalszej edycji i PDF gotowy do druku. Poprawkę zgłaszasz zdaniem, znak zostaje ten sam."
+          },
+          {
+            "id": "rodzina",
+            "title": "Zdjęcia z lat 90. wyglądają jak dzisiejsze",
+            "audience": "każdy, kto ma pudełko odbitek albo folder zeskanowanych zdjęć",
+            "problem": "Odbitki są wyblakłe, przekrzywione, z zagięciami i datownikiem w rogu. Program graficzny wymaga nauki, a zdjęć jest sto.",
+            "command": "Odśwież te zdjęcia: popraw kolory, usuń zagięcia i datownik, powiększ do jakości drukarskiej i złóż z najlepszych kartkę urodzinową.",
+            "result": "Poprawione pliki w oryginalnej rozdzielczości, wersje powiększone do druku i gotowy PDF kartki. Twarze na starych odbitkach Nexus odtwarza osobnym krokiem."
+          },
+          {
+            "id": "wiedza",
+            "title": "Własne dokumenty odpowiadają na pytania",
+            "audience": "biuro rachunkowe, kancelaria, zespół techniczny",
+            "problem": "Umowy, regulaminy, instrukcje i korespondencja leżą w kilkunastu katalogach. Wyszukiwanie po nazwie pliku działa tylko wtedy, gdy nazwę się pamięta.",
+            "command": "Dodaj te dokumenty do bazy wiedzy, a potem odpowiedz: jakie mamy terminy wypowiedzenia w umowach z dostawcami i gdzie to znaleźć.",
+            "result": "Odpowiedź zdaniami, każde z przypisem do dokumentu i strony. Baza zostaje – przy kolejnym pytaniu nie wskazujesz plików drugi raz."
+          },
+          {
+            "id": "poczta",
+            "title": "Odpowiedź na pismo gotowa do wysłania",
+            "audience": "każdy, kto prowadzi korespondencję zawodową",
+            "problem": "Wiadomość z załącznikiem i pytaniem o termin. Zanim cokolwiek napiszesz, trzeba zajrzeć w kalendarz, w umowę i w poprzednią korespondencję.",
+            "command": "Znajdź w poczcie ostatnią wiadomość od księgowej, sprawdź załącznik, zaproponuj termin, który mam wolny, i przygotuj odpowiedź.",
+            "result": "Szkic w folderze Szkice – z treścią, terminem wziętym z kalendarza i odwołaniem do załącznika. Wysyłkę zatwierdzasz samodzielnie."
+          },
+          {
+            "id": "strona",
+            "title": "Stronę firmową opisujesz zdaniami",
+            "audience": "mała firma, warsztat, gabinet, stowarzyszenie",
+            "problem": "Wizytówka w sieci czeka na swoją kolej od dwóch lat. Kreator wymaga abonamentu i wieczoru nauki, a agencja – budżetu.",
+            "command": "Zrób stronę warsztatu: usługi, cennik, godziny otwarcia, mapa dojazdu i formularz kontaktowy. Zdjęcia weź z tego katalogu.",
+            "result": "Strona pod adresem Nexusa, w postaci /s/nazwa-strony/, z zapisanymi wersjami. Publikację zatwierdzasz samodzielnie i wycofujesz ją jednym zdaniem."
+          },
+          {
+            "id": "research",
+            "title": "Rozeznanie przed decyzją, z przypisami do źródeł",
+            "audience": "każdy przed większym wydatkiem: remont, sprzęt, inwestycja, leczenie",
+            "problem": "Wyniki wyszukiwarki to reklamy i artykuły sprzed pięciu lat. Trudno odróżnić rzetelne źródło od treści sponsorowanej.",
+            "command": "Zbadaj temat pompy ciepła w domu z lat 90.: koszty, dotacje i warunki w Polsce w 2026 roku. Zrób z tego raport, w którym każde twierdzenie ma źródło.",
+            "result": "Raport w DOCX z sekcjami i przypisami – każdy z adresem i datą odczytu. Przy tematach naukowych Nexus sięga także do publikacji."
+          }
+        ]
+      },
+      "guarantees": {
+        "heading": "Ty decydujesz, co agent widzi",
+        "description": "Agent pracuje w wyznaczonych granicach i na Twoich zasadach.",
+        "points": [
+          {
+            "title": "Twoje pliki, tylko dla Ciebie",
+            "description": "Pliki, wyniki pracy i historię rozmów widzisz tylko Ty. Możesz je usunąć w dowolnej chwili."
+          },
+          {
+            "title": "Serwer w Unii Europejskiej",
+            "description": "Odczytywanie tekstu ze skanów, poprawianie zdjęć, spisywanie nagrań i wyszukiwanie w dokumentach odbywają się na serwerze Nexusa. Do silnika prowadzącego rozmowę trafia tylko to, czego wymaga bieżące zadanie: treść polecenia, historia bieżącej rozmowy, wyniki narzędzi i te fragmenty plików, które agent musi przeczytać. Reszta plików, baza wiedzy, hasła i dane rozliczeniowe zostają na Twoim koncie. Pełny wykaz odbiorców danych podaje polityka prywatności."
+          },
+          {
+            "title": "Nexus pracuje w wyznaczonych granicach",
+            "description": "Nexus korzysta wyłącznie z własnych narzędzi, uruchamianych w odizolowanym środowisku, i działa tylko na Twoim koncie. Do cudzych kont nie ma dostępu, a do internetu sięga wtedy, gdy poprosisz o zbadanie tematu."
+          },
+          {
+            "title": "Bezpieczne logowanie",
+            "description": "Hasło przechowujemy w postaci, z której nie da się go odczytać, a połączenie z Nexusem jest zawsze szyfrowane. Sesji logowania nie przejmie żaden obcy skrypt."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "question": "Co dostaję w Nexus Premium?",
+          "answer": "Agenta Nexus oraz dziewięć usług: Agent Nexus, Nexus AI, Nexus Memory, Nexus Workspace, Nexus Builder, Nexus Studio, Nexus Video, Nexus Audio i Nexus Agents. Wszystkie działają razem na jednym koncie Nexus Home."
+        },
+        {
+          "question": "Czy aplikacje Nexus działają bez Premium?",
+          "answer": "Tak. Nexus Home i dziesięć aplikacji działa bez Premium. Agent Nexus pojawia się w nich dopiero po aktywacji Premium."
+        },
+        {
+          "question": "Czy agent ma dostęp do wszystkich moich danych?",
+          "answer": "Nie. Dane każdej aplikacji agent czyta lub zmienia dopiero po Twojej zgodzie, a zgodę możesz cofnąć w dowolnej chwili."
+        },
+        {
+          "question": "Czy mogę zatrzymać pracę agenta?",
+          "answer": "Tak. Widzisz każdy etap zadania i przerwiesz je jednym kliknięciem, a na komputerze także klawiszem Esc."
+        },
+        {
+          "question": "Gdzie znajdę ceny planów?",
+          "answer": "Aktualne plany i ceny znajdziesz na stronie z cennikiem. Tam sprawdzisz, co zawiera każdy plan."
+        }
+      ],
+      "seo": {
+        "title": "Nexus Premium: Agent Nexus i dziewięć usług",
+        "description": "Nexus Premium to jeden Agent Nexus z jedną pamięcią i historią rozmów oraz dziewięć usług: czat, pamięć, grafika, filmy, dźwięk, strony i agenci."
+      },
+      "media": [
+        {
+          "kind": "video",
+          "file": "film/nexus-60s.mp4",
+          "poster": "film/okladka.webp",
+          "description": "Film „Jeden dzień z Nexusem”: od listy zakupów, przez odnowione zdjęcie, po bajkę na dobranoc"
+        }
+      ]
+    },
+    "agentPage": {
+      "steps": {
+        "heading": "Jedno zdanie, cztery kroki",
+        "description": "Tak wygląda praca agenta nad zleceniem: od oceny zadania do gotowego pliku.",
+        "items": [
+          {
+            "number": "1",
+            "title": "Nexus ocenia zdjęcie",
+            "description": "Wyblakła odbitka z 1974 roku. Nexus sprawdza, czego jej brakuje, i planuje kolejne kroki.",
+            "marker": "Oryginał: 800 × 800 pikseli"
+          },
+          {
+            "number": "2",
+            "title": "Kolory wracają do życia",
+            "description": "Nexus przywraca kolory, kontrast i ostrość. Nie potrzebujesz do tego żadnego programu graficznego.",
+            "marker": "Kolory, kontrast i ostrość poprawione"
+          },
+          {
+            "number": "3",
+            "title": "Cztery razy większe",
+            "description": "Nexus powiększa zdjęcie i odtwarza drobne szczegóły, więc obraz pozostaje ostry nawet na dużym wydruku.",
+            "marker": "Powiększenie z 800 do 3200 pikseli"
+          },
+          {
+            "number": "4",
+            "title": "Kartka na urodziny babci",
+            "description": "Odnowione zdjęcie trafia na kartkę A5 z życzeniami. Pobierasz plik PDF i od razu drukujesz.",
+            "marker": "Kartka A5 w PDF do wydruku"
+          }
+        ]
+      },
+      "commands": {
+        "heading": "Przykładowe polecenia",
+        "description": "Sześć tematów, w każdym trzy polecenia z krokami i wynikiem.",
+        "topics": [
+          {
+            "id": "zdjecia",
+            "name": "Zdjęcia",
+            "commands": [
+              {
+                "body": "Odśwież stare zdjęcie babci",
+                "steps": [
+                  "Przywracam kolory i ostrość",
+                  "Odtwarzam szczegóły twarzy",
+                  "Powiększam zdjęcie"
+                ],
+                "result": {
+                  "file": "babcia-1974-odnowione.jpg",
+                  "description": "Zdjęcie z odzyskanymi kolorami i ostrością"
+                }
+              },
+              {
+                "body": "Przygotuj zdjęcie z gór do wydruku 50 × 70 cm",
+                "steps": [
+                  "Powiększam zdjęcie bez utraty ostrości",
+                  "Przygotowuję plik dla drukarni"
+                ],
+                "result": {
+                  "file": "gory-50x70.pdf",
+                  "description": "Plik w jakości do dużego wydruku"
+                }
+              },
+              {
+                "body": "Zmniejsz zdjęcia z wakacji do wysłania rodzinie",
+                "steps": [
+                  "Zmniejszam zdjęcia do wysyłki",
+                  "Pakuję je w jedno archiwum"
+                ],
+                "result": {
+                  "file": "wakacje.zip",
+                  "description": "Wszystkie zdjęcia gotowe do wysłania"
+                }
+              }
+            ]
+          },
+          {
+            "id": "skany",
+            "name": "Skany i dokumenty",
+            "commands": [
+              {
+                "body": "Przepisz faktury ze skanów do arkusza",
+                "steps": [
+                  "Odczytuję tekst ze skanów",
+                  "Zbieram kwoty w jednej tabeli"
+                ],
+                "result": {
+                  "file": "faktury.xlsx",
+                  "description": "Arkusz z kwotami ze wszystkich faktur"
+                }
+              },
+              {
+                "body": "Streść mi umowę najmu",
+                "steps": [
+                  "Odczytuję umowę",
+                  "Wybieram najważniejsze zapisy"
+                ],
+                "result": {
+                  "file": "umowa-najmu-streszczenie.pdf",
+                  "description": "Najważniejsze zapisy na jednej stronie"
+                }
+              },
+              {
+                "body": "Wypisz terminy z pisma z urzędu i dodaj je do kalendarza",
+                "steps": [
+                  "Odczytuję pismo",
+                  "Wpisuję terminy do kalendarza"
+                ],
+                "result": {
+                  "file": "Terminy w kalendarzu",
+                  "description": "Każdy termin z przypomnieniem"
+                }
+              }
+            ]
+          },
+          {
+            "id": "pisma",
+            "name": "Pisma i tłumaczenia",
+            "commands": [
+              {
+                "body": "Napisz pismo do wspólnoty mieszkaniowej",
+                "steps": [
+                  "Piszę pismo w odpowiedniej formie"
+                ],
+                "result": {
+                  "file": "pismo-do-wspolnoty.docx",
+                  "description": "Pismo gotowe do podpisu"
+                }
+              },
+              {
+                "body": "Przetłumacz instrukcję z niemieckiego na polski",
+                "steps": [
+                  "Odczytuję instrukcję",
+                  "Tłumaczę z zachowaniem układu"
+                ],
+                "result": {
+                  "file": "instrukcja-pl.pdf",
+                  "description": "Instrukcja po polsku z zachowanym układem"
+                }
+              },
+              {
+                "body": "Przygotuj odpowiedź na wiadomość od księgowej",
+                "steps": [
+                  "Odszukuję wiadomość",
+                  "Czytam, o co prosi księgowa",
+                  "Piszę odpowiedź"
+                ],
+                "result": {
+                  "file": "Szkic odpowiedzi",
+                  "description": "Wyjdzie, gdy klikniesz „Wyślij”"
+                }
+              }
+            ]
+          },
+          {
+            "id": "grafika",
+            "name": "Grafika i druk",
+            "commands": [
+              {
+                "body": "Zaprojektuj logo i wizytówkę dla mojej firmy",
+                "steps": [
+                  "Projektuję logo i wizytówkę",
+                  "Przygotowuję pliki dla drukarni"
+                ],
+                "result": {
+                  "file": "logo-i-wizytowka.zip",
+                  "description": "Komplet plików do sieci, edycji i druku"
+                }
+              },
+              {
+                "body": "Przygotuj kartkę na 80. urodziny babci",
+                "steps": [
+                  "Odświeżam zdjęcie",
+                  "Projektuję kartkę z życzeniami",
+                  "Przygotowuję plik do druku"
+                ],
+                "result": {
+                  "file": "kartka-80-urodziny.pdf",
+                  "description": "Kartka A5 gotowa do wydruku"
+                }
+              },
+              {
+                "body": "Usuń tło z tego zdjęcia",
+                "steps": [
+                  "Wycinam postać z tła"
+                ],
+                "result": {
+                  "file": "zdjecie-bez-tla.png",
+                  "description": "Zdjęcie z przezroczystym tłem"
+                }
+              }
+            ]
+          },
+          {
+            "id": "dom",
+            "name": "Dom i rodzina",
+            "commands": [
+              {
+                "body": "Przeczytaj Zosi bajkę o smoku",
+                "steps": [
+                  "Piszę bajkę",
+                  "Czytam ją na głos"
+                ],
+                "result": {
+                  "file": "Bajka o smoku",
+                  "description": "Przeczytana na głos, po polsku"
+                }
+              },
+              {
+                "body": "Co ugotować z tego, co mam w lodówce?",
+                "steps": [
+                  "Układam przepis i listę zakupów"
+                ],
+                "result": {
+                  "file": "obiad.pdf",
+                  "description": "Przepis z listą brakujących zakupów"
+                }
+              },
+              {
+                "body": "Znajdź gwarancję na pralkę",
+                "steps": [
+                  "Przeszukuję Twoje dokumenty"
+                ],
+                "result": {
+                  "file": "gwarancja-pralka.pdf",
+                  "description": "Odnaleziona wśród Twoich plików"
+                }
+              }
+            ]
+          },
+          {
+            "id": "plany",
+            "name": "Plany i spotkania",
+            "commands": [
+              {
+                "body": "Zaplanuj nam sobotę w Kazimierzu",
+                "steps": [
+                  "Sprawdzam atrakcje i godziny otwarcia",
+                  "Układam plan dnia"
+                ],
+                "result": {
+                  "file": "sobota-kazimierz.pdf",
+                  "description": "Plan dnia z godzinami i adresami"
+                }
+              },
+              {
+                "body": "Przygotuj notatkę z zebrania",
+                "steps": [
+                  "Spisuję nagranie",
+                  "Streszczam ustalenia i zadania"
+                ],
+                "result": {
+                  "file": "notatka-z-zebrania.docx",
+                  "description": "Streszczenie i lista zadań"
+                }
+              },
+              {
+                "body": "Wpisz wizytę u dentysty do kalendarza",
+                "steps": [
+                  "Dopisuję wizytę do kalendarza"
+                ],
+                "result": {
+                  "file": "Wizyta w kalendarzu",
+                  "description": "Z przypomnieniem dzień wcześniej"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "privacy": {
+        "heading": "Prywatność i kontrola",
+        "description": "Agent działa na Twoim koncie i w granicach, które wyznaczasz.",
+        "points": [
+          {
+            "title": "Serwer w Unii Europejskiej",
+            "description": "Odczytywanie tekstu ze skanów, poprawianie zdjęć, spisywanie nagrań i wyszukiwanie w dokumentach odbywają się na serwerze Nexusa. Do silnika prowadzącego rozmowę trafia tylko to, czego wymaga bieżące zadanie: treść polecenia, historia bieżącej rozmowy, wyniki narzędzi i te fragmenty plików, które agent musi przeczytać. Reszta plików, baza wiedzy, hasła i dane rozliczeniowe zostają na Twoim koncie. Pełny wykaz odbiorców danych podaje polityka prywatności."
+          },
+          {
+            "title": "Nexus pracuje w wyznaczonych granicach",
+            "description": "Nexus korzysta wyłącznie z własnych narzędzi, uruchamianych w odizolowanym środowisku, i działa tylko na Twoim koncie. Do cudzych kont nie ma dostępu, a do internetu sięga wtedy, gdy poprosisz o zbadanie tematu."
+          },
+          {
+            "title": "Bezpieczne logowanie",
+            "description": "Hasło przechowujemy w postaci, z której nie da się go odczytać, a połączenie z Nexusem jest zawsze szyfrowane. Sesji logowania nie przejmie żaden obcy skrypt."
+          },
+          {
+            "title": "Zatrzymasz w każdej chwili",
+            "description": "Jedno kliknięcie, a na komputerze także klawisz Esc, przerywa każde zadanie."
+          }
+        ]
+      },
+      "tools": {
+        "heading": "Katalog narzędzi agenta",
+        "description": "Agent korzysta z gotowych narzędzi i specjalistycznych programów. Pełny katalog z przykładami poleceń jest na osobnej stronie.",
+        "callToAction": "Zobacz katalog narzędzi"
+      }
+    },
+    "aiPage": {
+      "heading": "Funkcje Nexus AI",
+      "description": "Siedem grup funkcji z przykładowym poleceniem i wynikiem. Każda funkcja jest dostępna w jednej rozmowie z agentem.",
+      "groups": [
+        {
+          "id": "papiery",
+          "section": "work",
+          "eyebrow": "Dokumenty i pisma",
+          "title": "Koniec z papierkową robotą",
+          "message": "Zamiast przepisywać i formatować, otrzymujesz dokument, który od razu wydrukujesz, wyślesz albo zachowasz na później.",
+          "task": "Odczytaj tę fakturę i wypisz kwotę oraz termin płatności.",
+          "steps": [
+            "Prostuję i oczyszczam skan",
+            "Odczytuję tekst faktury",
+            "Wypisuję kwotę i termin"
+          ],
+          "result": "Faktura w PDF z kwotą i terminem",
+          "cards": [
+            {
+              "heading": "Faktury bez przepisywania",
+              "description": "Wystarczy zdjęcie faktury zrobione telefonem, nawet krzywo. Nexus wyprostuje skan, odczyta polski tekst i wypisze kwotę z terminem płatności. Z setek takich zdjęć złoży jedną przejrzystą tabelę.",
+              "badge": "Skan → gotowy PDF",
+              "kind": "work"
+            },
+            {
+              "heading": "Pismo, które załatwia sprawę",
+              "description": "Dołącz dokumenty i opisz sprawę własnymi słowami. Nexus przygotuje rzeczowe pismo do ubezpieczyciela, gotowe do podpisu i wysłania, w formacie DOCX i PDF.",
+              "badge": "Opis sprawy → gotowe pismo",
+              "kind": "work"
+            }
+          ]
+        },
+        {
+          "id": "wiedza",
+          "section": "work",
+          "eyebrow": "Wiedza i spotkania",
+          "title": "Wiedza zawsze pod ręką",
+          "message": "Nexus odnajduje informacje w Twoich dokumentach, bada nowe tematy ze wskazaniem źródeł i zamienia długie spotkania w zwięzłe notatki.",
+          "task": "Zbadaj ten temat i przygotuj raport ze źródłami.",
+          "steps": [
+            "Przeglądam strony i publikacje",
+            "Zapisuję najważniejsze źródła",
+            "Piszę raport z przypisami"
+          ],
+          "result": "Raport z przypisami",
+          "cards": [
+            {
+              "heading": "Odpowiedzi prosto z Twoich dokumentów",
+              "description": "Zapytaj zwykłymi słowami, a Nexus przeszuka dokumenty z Twojej bazy wiedzy według sensu, nie tylko według słów. W odpowiedzi pokaże właściwy fragment i dokument, z którego pochodzi.",
+              "badge": "Pytanie → fragment ze źródłem",
+              "kind": "work"
+            },
+            {
+              "heading": "Raport, który sprawdzisz u źródła",
+              "description": "Nexus przegląda strony internetowe i prace naukowe, zapisuje zebrany materiał w bazie wiedzy i przygotowuje raport z przypisami. Każdy wniosek możesz sprawdzić w źródle.",
+              "badge": "Temat → raport z przypisami",
+              "kind": "work"
+            },
+            {
+              "heading": "Spotkanie streszczone na jednej stronie",
+              "description": "Nexus spisze nagranie spotkania, streści najważniejsze ustalenia i przygotuje listę zadań. Nikt nie musi już notować w trakcie rozmowy.",
+              "badge": "Nagranie → streszczenie i zadania",
+              "kind": "work"
+            }
+          ]
+        },
+        {
+          "id": "poczta",
+          "section": "work",
+          "eyebrow": "Poczta, chmura i komputer",
+          "title": "Codzienna administracja w dobrych rękach",
+          "message": "Nexus pomaga odpowiadać na wiadomości, pilnuje terminów i odnajduje pliki. Ostatnie słowo zawsze należy do Ciebie: wiadomość wysyłasz własnym kliknięciem.",
+          "task": "Odpowiedz klientowi i dopisz spotkanie do kalendarza.",
+          "steps": [
+            "Odszukuję wiadomość od klienta",
+            "Przygotowuję odpowiedź",
+            "Dopisuję spotkanie do kalendarza"
+          ],
+          "result": "Odpowiedź czeka na Twoje „Wyślij”",
+          "cards": [
+            {
+              "heading": "Skrzynka pod kontrolą",
+              "description": "Nexus przeczyta pocztę, odnajdzie właściwą sprawę i przygotuje odpowiedź, a ustalony termin wpisze do kalendarza. Wiadomość wyjdzie dopiero wtedy, gdy ją przeczytasz i klikniesz „Wyślij”.",
+              "badge": "Wiadomość → gotowa odpowiedź",
+              "kind": "work"
+            },
+            {
+              "heading": "Twoje pliki zawsze przy Tobie",
+              "description": "Pliki i gotowe wyniki pracy trafiają do Twojej chmury w Nexusie, dostępnej po jednym logowaniu.",
+              "badge": "Jedna chmura na wszystko",
+              "kind": "work"
+            },
+            {
+              "heading": "Twój komputer w zasięgu rozmowy",
+              "description": "Gdy połączysz komputer przez Nexus Desktop, Nexus znajdzie plik na dysku, sprawdzi stan sprzętu i zrobi zrzut okna. Każde polecenie, które coś zmienia, czeka na Twoją zgodę.",
+              "badge": "Zmiany tylko za Twoją zgodą",
+              "kind": "work"
+            }
+          ]
+        },
+        {
+          "id": "plany",
+          "section": "life",
+          "eyebrow": "Dom i codzienne plany",
+          "title": "Codzienne sprawy z głowy",
+          "message": "Nexus podpowie, co ugotować, przygotuje listę zakupów i zaplanuje weekend. Plan dostajesz w wygodnym pliku, gotowym do wydruku albo do telefonu.",
+          "task": "Zaplanuj rodzinną sobotę w Kazimierzu.",
+          "steps": [
+            "Sprawdzam atrakcje i godziny otwarcia",
+            "Układam plan dnia",
+            "Zapisuję plan w PDF"
+          ],
+          "result": "Plan dnia w PDF",
+          "cards": [
+            {
+              "heading": "Kolacja z tego, co masz w lodówce",
+              "description": "Napisz, co masz w lodówce, a Nexus zaproponuje przepis i listę brakujących zakupów. Możesz w każdej chwili zmienić zdanie, bo Nexus pamięta całą rozmowę.",
+              "badge": "Lodówka → przepis i zakupy",
+              "kind": "life"
+            },
+            {
+              "heading": "Weekend zaplanowany od rana do wieczora",
+              "description": "Wycieczka, przeprowadzka czy plan treningów: Nexus ułoży harmonogram z godzinami i zapisze go w PDF albo w arkuszu.",
+              "badge": "Pomysł → gotowy plan",
+              "kind": "life"
+            }
+          ]
+        },
+        {
+          "id": "glos",
+          "section": "life",
+          "eyebrow": "Głos i języki",
+          "title": "Wystarczy powiedzieć",
+          "message": "Rozmawiasz z Nexusem głosem, po polsku, a odpowiedź słyszysz na głos. Dokument w obcym języku przetłumaczy z zachowaniem oryginalnego układu.",
+          "task": "Przetłumacz tę instrukcję na polski i przeczytaj mi ją.",
+          "steps": [
+            "Tłumaczę z zachowaniem układu",
+            "Czytam tekst na głos"
+          ],
+          "result": "Instrukcja po polsku",
+          "cards": [
+            {
+              "heading": "Bajka na dobranoc czytana na głos",
+              "description": "Zamiast pisać, po prostu mów. Nexus słucha po polsku i odpowiada głosem, a wieczorem przeczyta dziecku bajkę o smoku, który bał się ciemności.",
+              "badge": "Rozmowa głosem po polsku",
+              "kind": "life"
+            },
+            {
+              "heading": "Obcy język przestaje być przeszkodą",
+              "description": "Nexus przetłumaczy dokument w formacie DOCX, PPTX albo PDF z zachowaniem układu. Tabele, podpisy i numeracja zostają dokładnie tam, gdzie były.",
+              "badge": "Tłumaczenie z zachowaniem układu",
+              "kind": "life"
+            }
+          ]
+        },
+        {
+          "id": "zdjecia",
+          "section": "creativity",
+          "eyebrow": "Zdjęcia i film",
+          "title": "Wspomnienia w pięknej oprawie",
+          "message": "Powiedz, co chcesz zmienić, a Nexus poprawi zdjęcia, wymieni tło i złoży z nich film z napisami dla całej rodziny.",
+          "task": "Popraw zdjęcia z wakacji i przygotuj je dla rodziny.",
+          "steps": [
+            "Poprawiam kolory i światło",
+            "Zmniejszam zdjęcia do wysyłki",
+            "Pakuję album dla rodziny",
+            "Zapisuję album w Twojej chmurze"
+          ],
+          "result": "Album z wakacji w archiwum ZIP",
+          "cards": [
+            {
+              "heading": "Cały album z wakacji jednym poleceniem",
+              "description": "Nexus poprawi wszystkie zdjęcia naraz, zmniejszy je do wysyłki, spakuje w archiwum ZIP i zapisze w Twojej chmurze.",
+              "badge": "Album gotowy dla rodziny",
+              "kind": "life"
+            },
+            {
+              "heading": "Zdjęcie dokładnie takie, jak chcesz",
+              "description": "Nexus wytnie tło, wstawi nowe albo usunie z kadru to, co przeszkadza. Powiedz tylko, co ma zniknąć.",
+              "badge": "Nowe tło bez programu graficznego",
+              "kind": "life"
+            },
+            {
+              "heading": "Film z wakacji gotowy do pokazania",
+              "description": "Wskaż zdjęcia i nagrania, a Nexus złoży z nich film z napisami i podkładem dźwiękowym. Obejrzysz go na telefonie i na dużym ekranie.",
+              "badge": "Zdjęcia → film z napisami",
+              "kind": "life"
+            }
+          ]
+        },
+        {
+          "id": "grafika",
+          "section": "creativity",
+          "eyebrow": "Grafika i strony",
+          "title": "Twój pomysł nabiera kształtu",
+          "message": "Opisz, czego potrzebujesz, a Nexus zaprojektuje logo, ulotkę albo całą stronę internetową. Projekt dostaniesz w pliku dla drukarni, a stronę opublikujesz, kiedy uznasz, że jest gotowa.",
+          "task": "Zaprojektuj ulotkę na festyn naszego klubu.",
+          "steps": [
+            "Projektuję grafikę",
+            "Dopasowuję tekst i kolory",
+            "Przygotowuję plik do drukarni"
+          ],
+          "result": "Ulotka w PDF dla drukarni",
+          "cards": [
+            {
+              "heading": "Grafika gotowa do druku",
+              "description": "Opisz logo, ulotkę albo plakat, a Nexus przygotuje projekt w trzech wersjach: PNG do sieci, SVG do dalszej edycji i PDF do druku.",
+              "badge": "Opis → projekt w trzech formatach",
+              "kind": "work"
+            },
+            {
+              "heading": "Strona internetowa jeszcze dziś",
+              "description": "Opisz, co ma się znaleźć na stronie, i oglądaj, jak powstaje. Gdy uznasz, że jest gotowa, opublikujesz ją pod adresem /s/nazwa-strony/.",
+              "badge": "Pomysł → strona w sieci",
+              "kind": "life"
+            }
+          ]
+        }
+      ]
+    },
+    "toolsPage": {
+      "seo": {
+        "title": "Katalog narzędzi Agenta Nexus",
+        "description": "Katalog narzędzi, z których korzysta Agent Nexus: grafika, dokumenty, badania, poczta, kalendarz, pliki i praca na komputerze, z przykładowymi poleceniami."
+      }
+    }
+  }
+}

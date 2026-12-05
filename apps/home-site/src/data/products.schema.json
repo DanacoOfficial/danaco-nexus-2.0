@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://danaco-nexus.pl/schemas/products.schema.json",
+  "title": "Treść marketingowa produktów Nexus (wersja 2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "areas", "pages", "home", "apps", "premium"],
+  "properties": {
+    "version": { "const": 2 },
+    "areas": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": { "$ref": "#/$defs/area" }
+    },
+    "pages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["main", "apps"],
+      "properties": {
+        "main": { "$ref": "#/$defs/mainPageDef" },
+        "apps": { "$ref": "#/$defs/overviewPageDef" }
+      }
+    },
+    "home": { "$ref": "#/$defs/item" },
+    "apps": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "premium": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "services"],
+      "properties": {
+        "heading": { "$ref": "#/$defs/text80" },
+        "description": { "$ref": "#/$defs/text300" },
+        "agent": { "$ref": "#/$defs/identifier" },
+        "services": {
+          "type": "array",
+          "maxItems": 9,
+          "items": { "$ref": "#/$defs/item" }
+        },
+        "page": { "$ref": "#/$defs/premiumPageDef" },
+        "agentPage": { "$ref": "#/$defs/agentPageDef" },
+        "aiPage": { "$ref": "#/$defs/aiPageDef" },
+        "toolsPage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["seo"],
+          "properties": { "seo": { "$ref": "#/$defs/seo" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": { "type": "string", "pattern": "^[a-z]+$" },
+    "areaCode": {
+      "enum": ["identity", "communication", "internet", "data", "organization", "security", "finance", "community", "search", "photos"]
+    },
+    "text80": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "text300": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "text": { "type": "string", "minLength": 1 },
+    "area": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name", "order"],
+      "properties": {
+        "code": { "$ref": "#/$defs/areaCode" },
+        "name": { "$ref": "#/$defs/text80" },
+        "order": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "seo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 70, "maxLength": 160 },
+        "ogImage": { "type": "string", "minLength": 1 }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "answer"],
+      "properties": {
+        "question": { "$ref": "#/$defs/text" },
+        "answer": { "$ref": "#/$defs/text" }
+      }
+    },
+    "longPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description"],
+      "properties": { "title": { "$ref": "#/$defs/text80" }, "description": { "$ref": "#/$defs/text" } }
+    },
+    "headingBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "description"],
+      "properties": { "heading": { "$ref": "#/$defs/text80" }, "description": { "$ref": "#/$defs/text300" }, "callToAction": { "$ref": "#/$defs/text80" } }
+    },
+    "premiumPageDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brand", "variants", "callToAction", "sections", "services", "useCases", "guarantees", "questions", "seo"],
+      "properties": {
+        "brand": { "$ref": "#/$defs/text80" },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["primary", "secondary"],
+            "properties": { "primary": { "$ref": "#/$defs/text" }, "secondary": { "$ref": "#/$defs/text" } }
+          }
+        },
+        "callToAction": { "$ref": "#/$defs/text80" },
+        "media": { "type": "array", "items": { "$ref": "#/$defs/medium" } },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "subtitle", "paragraph"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+              "title": { "$ref": "#/$defs/text80" },
+              "subtitle": { "$ref": "#/$defs/text80" },
+              "paragraph": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "services": { "$ref": "#/$defs/headingBlock" },
+        "useCases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "description", "items"],
+          "properties": {
+            "heading": { "$ref": "#/$defs/text80" },
+            "description": { "$ref": "#/$defs/text300" },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "title", "audience", "problem", "command", "result"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/identifier" },
+                  "title": { "$ref": "#/$defs/text80" },
+                  "audience": { "$ref": "#/$defs/text" },
+                  "problem": { "$ref": "#/$defs/text" },
+                  "command": { "$ref": "#/$defs/text" },
+                  "result": { "$ref": "#/$defs/text" }
+                }
+              }
+            }
+          }
+        },
+        "guarantees": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "description", "points"],
+          "properties": {
+            "heading": { "$ref": "#/$defs/text80" },
+            "description": { "$ref": "#/$defs/text300" },
+            "points": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/longPoint" } }
+          }
+        },
+        "questions": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/question" } },
+        "seo": { "$ref": "#/$defs/seo" }
+      }
+    },
+    "agentPageDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "commands", "privacy", "tools"],
+      "properties": {
+        "steps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "description", "items"],
+          "properties": {
+            "heading": { "$ref": "#/$defs/text80" },
+            "description": { "$ref": "#/$defs/text300" },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["number", "title", "description", "marker"],
+                "properties": {
+                  "number": { "type": "string", "pattern": "^[0-9]+$" },
+                  "title": { "$ref": "#/$defs/text80" },
+                  "description": { "$ref": "#/$defs/text300" },
+                  "marker": { "$ref": "#/$defs/text" }
+                }
+              }
+            }
+          }
+        },
+        "commands": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "description", "topics"],
+          "properties": {
+            "heading": { "$ref": "#/$defs/text80" },
+            "description": { "$ref": "#/$defs/text300" },
+            "topics": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "name", "commands"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/identifier" },
+                  "name": { "$ref": "#/$defs/text80" },
+                  "commands": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["body", "steps", "result"],
+                      "properties": {
+                        "body": { "$ref": "#/$defs/text" },
+                        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } },
+                        "result": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["file", "description"],
+                          "properties": { "file": { "$ref": "#/$defs/text" }, "description": { "$ref": "#/$defs/text" } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "privacy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "description", "points"],
+          "properties": {
+            "heading": { "$ref": "#/$defs/text80" },
+            "description": { "$ref": "#/$defs/text300" },
+            "points": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/longPoint" } }
+          }
+        },
+        "tools": { "$ref": "#/$defs/headingBlock" }
+      }
+    },
+    "aiPageDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "description", "groups"],
+      "properties": {
+        "heading": { "$ref": "#/$defs/text80" },
+        "description": { "$ref": "#/$defs/text300" },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "section", "eyebrow", "title", "message", "task", "steps", "result", "cards"],
+            "properties": {
+              "id": { "$ref": "#/$defs/identifier" },
+              "section": { "enum": ["work", "life", "creativity"] },
+              "eyebrow": { "$ref": "#/$defs/text80" },
+              "title": { "$ref": "#/$defs/text80" },
+              "message": { "$ref": "#/$defs/text300" },
+              "task": { "$ref": "#/$defs/text" },
+              "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } },
+              "result": { "$ref": "#/$defs/text" },
+              "cards": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["heading", "description", "badge", "kind"],
+                  "properties": {
+                    "heading": { "$ref": "#/$defs/text80" },
+                    "description": { "$ref": "#/$defs/text" },
+                    "badge": { "$ref": "#/$defs/text80" },
+                    "kind": { "enum": ["life", "work"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "titleDescription": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description"],
+      "properties": {
+        "title": { "$ref": "#/$defs/text80" },
+        "description": { "$ref": "#/$defs/text300" }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description", "icon"],
+      "properties": {
+        "title": { "$ref": "#/$defs/text80" },
+        "description": { "$ref": "#/$defs/text300" },
+        "icon": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" }
+      }
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app", "description"],
+      "properties": {
+        "app": { "$ref": "#/$defs/identifier" },
+        "description": { "$ref": "#/$defs/text300" }
+      }
+    },
+    "medium": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "file", "description"],
+      "properties": {
+        "kind": { "enum": ["image", "video", "loop"] },
+        "file": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "poster": { "$ref": "#/$defs/text" }
+      }
+    },
+    "limitKey": {
+      "enum": ["storageMb", "mailMb", "mailboxes", "dailySends", "devices", "calendars", "contacts", "passes", "ticketsMb", "chatFileMb", "groupMembers", "dailySearches"]
+    },
+    "mainSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "description"],
+      "properties": {
+        "heading": { "$ref": "#/$defs/text80" },
+        "description": { "$ref": "#/$defs/text300" }
+      }
+    },
+    "overviewPageDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "description", "seo"],
+      "properties": {
+        "heading": { "$ref": "#/$defs/text80" },
+        "description": { "$ref": "#/$defs/text300" },
+        "callToAction": { "$ref": "#/$defs/text80" },
+        "seo": { "$ref": "#/$defs/seo" }
+      }
+    },
+    "mainPageDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "description", "callToAction", "account", "apps", "connected", "premium", "pricing", "downloads", "questions", "seo"],
+      "properties": {
+        "heading": { "$ref": "#/$defs/text80" },
+        "description": { "$ref": "#/$defs/text300" },
+        "callToAction": { "$ref": "#/$defs/text80" },
+        "account": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "description", "points"],
+          "properties": {
+            "heading": { "$ref": "#/$defs/text80" },
+            "description": { "$ref": "#/$defs/text300" },
+            "points": { "type": "array", "minItems": 3, "maxItems": 6, "items": { "$ref": "#/$defs/titleDescription" } }
+          }
+        },
+        "apps": { "$ref": "#/$defs/mainSection" },
+        "connected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "description", "points"],
+          "properties": {
+            "heading": { "$ref": "#/$defs/text80" },
+            "description": { "$ref": "#/$defs/text300" },
+            "points": { "type": "array", "minItems": 3, "maxItems": 4, "items": { "$ref": "#/$defs/titleDescription" } }
+          }
+        },
+        "premium": { "$ref": "#/$defs/mainSection" },
+        "pricing": { "$ref": "#/$defs/mainSection" },
+        "downloads": { "$ref": "#/$defs/mainSection" },
+        "questions": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/question" } },
+        "seo": { "$ref": "#/$defs/seo" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "tagline", "description", "features", "platforms", "availability", "seo", "order"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "name": { "$ref": "#/$defs/text80" },
+        "kind": { "enum": ["foundation", "free", "premium"] },
+        "area": { "$ref": "#/$defs/areaCode" },
+        "tagline": { "$ref": "#/$defs/text80" },
+        "description": { "$ref": "#/$defs/text300" },
+        "features": { "type": "array", "minItems": 3, "maxItems": 8, "items": { "$ref": "#/$defs/feature" } },
+        "connections": { "type": "array", "items": { "$ref": "#/$defs/connection" } },
+        "freeLimits": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/limitKey" } },
+        "premiumPoints": { "type": "array", "items": { "$ref": "#/$defs/titleDescription" } },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["web", "android", "ios", "windows", "linux", "macos"] }
+        },
+        "availability": { "const": "dostepna" },
+        "media": { "type": "array", "items": { "$ref": "#/$defs/medium" } },
+        "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } },
+        "seo": { "$ref": "#/$defs/seo" },
+        "order": { "type": "integer", "minimum": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "free" } }, "required": ["kind"] },
+          "then": { "properties": { "area": true, "freeLimits": true }, "required": ["area", "freeLimits"] }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": ["foundation", "premium"] } }, "required": ["kind"] },
+          "then": { "properties": { "premiumPoints": false, "freeLimits": false } }
+        }
+      ]
+    }
+  }
+}

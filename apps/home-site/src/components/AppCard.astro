@@ -1,0 +1,13 @@
+
+import { entryPath } from "../lib/products.js";
+
+interface Props {
+  entry: { id: string; name: string; tagline: string };
+}
+const { entry } = Astro.props;
+---
+<a class="card card--link" href={entryPath(entry)}>
+  <h3>{entry.name}</h3>
+  <p>{entry.haslo}</p>
+  <span class="link-arrow">Zobacz aplikację</span>
+</a>

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Katalog narzędzi Agenta Nexus (eksport rejestru modułu agent nexus-ai dla witryny)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "programCount", "domains"],
+  "properties": {
+    "version": { "const": 1 },
+    "programCount": { "type": "integer", "minimum": 0 },
+    "domains": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "description", "tools"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "description": { "type": "string", "minLength": 1 },
+          "tools": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "description", "example"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+                "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                "description": { "type": "string", "minLength": 1 },
+                "example": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

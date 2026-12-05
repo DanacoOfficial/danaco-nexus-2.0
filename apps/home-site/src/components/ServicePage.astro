@@ -1,0 +1,87 @@
+
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import Icon from "./Icon.astro";
+import Film from "./Film.astro";
+import PremiumButton from "./PremiumButton.astro";
+import { entryPath, findEntry } from "../lib/products.js";
+import { breadcrumbs, faqPage, premiumService } from "../lib/seo.js";
+
+interface Props {
+  entry: any;
+}
+const { entry } = Astro.props;
+const path = entryPath(entry);
+const trail = [{ name: "Nexus", path: "/" }, { name: "Premium", path: "/premium" }, { name: entry.name }];
+const linked = (entry.connections ?? []).map((link: any) => ({ ...link, target: findEntry(link.z) }));
+const film = entry.media?.find((medium: any) => medium.kind === "film");
+const jsonLd = [
+  premiumService({ entry, path }),
+  breadcrumbs(trail.map((item) => ({ name: item.name, path: item.path ?? path }))),
+  ...(entry.questions?.length ? [faqPage(entry.questions)] : []),
+];
+---
+<Layout title={entry.seo.tytul} description={entry.seo.opis} path={path} jsonLd={jsonLd} section="premium">
+  <section class="hero">
+    <div class="container">
+      <Breadcrumbs items={trail} />
+      <p class="eyebrow">Nexus Premium</p>
+      <h1 class="title-xl">{entry.name}</h1>
+      <p class="lead">{entry.haslo}</p>
+      <p class="lead">{entry.opis}</p>
+      <div class="hero__actions">
+        <PremiumButton page={path} app={entry.id} label="Wybierz Nexus Premium" />
+        <a class="button button--secondary" href="/premium#uslugi">Wszystkie usługi Premium</a>
+      </div>
+      <ul class="hero__facts" aria-label="Dostępne platformy">
+        {entry.platformLabels.map((label: string) => <li class="chip">{label}</li>)}
+      </ul>
+    </div>
+  </section>
+  {film && (
+    <section class="section" aria-label="Film o usłudze">
+      <div class="container"><Film medium={film} /></div>
+    </section>
+  )}
+  <section class="section" aria-labelledby="features">
+    <div class="container">
+      <div class="section__head"><h2 class="title-lg" id="features">Co zyskujesz</h2></div>
+      <ul class="grid">
+        {entry.features.map((feature: any) => (
+          <li class="card"><span class="card__icon"><Icon name={feature.icon} /></span><h3>{feature.title}</h3><p>{feature.opis}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <slot />
+  {linked.length > 0 && (
+    <section class="section" aria-labelledby="connections">
+      <div class="container">
+        <div class="section__head"><h2 class="title-lg" id="connections">Działa razem z innymi usługami</h2></div>
+        <ul class="grid">
+          {linked.map((link: any) => (
+            <li class="card"><h3>{link.target.name}</h3><p>{link.opis}</p><a class="link-arrow" href={entryPath(link.target)}>{link.target.kind === "premium" ? "Przejdź do usługi" : "Przejdź do aplikacji"}</a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  {entry.questions?.length > 0 && (
+    <section class="section" aria-labelledby="questions">
+      <div class="container faq">
+        <div class="section__head"><h2 class="title-lg" id="questions">Pytania</h2></div>
+        {entry.questions.map((item: any) => <details><summary>{item.question}</summary><p>{item.odpowiedz}</p></details>)}
+      </div>
+    </section>
+  )}
+  <section class="section" aria-labelledby="start">
+    <div class="container premium-frame">
+      <h2 id="start">Zacznij z Nexus Premium</h2>
+      <p>Załóż konto Nexus Home i wybierz plan Premium. Cennik pokaże, co zawiera każdy plan.</p>
+      <div class="hero__actions">
+        <PremiumButton page={path} app={entry.id} label="Wybierz Nexus Premium" />
+        <a class="button button--secondary" href="/aplikacje">Zobacz aplikacje Nexus</a>
+      </div>
+    </div>
+  </section>
+</Layout>

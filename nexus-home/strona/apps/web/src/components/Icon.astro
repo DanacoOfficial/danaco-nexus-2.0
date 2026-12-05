@@ -1,9 +1,0 @@
----
-import { iconId } from "../lib/products.js";
-
-interface Props {
-  name: string;
-}
-const { name } = Astro.props;
----
-<svg class="icon" aria-hidden="true" focusable="false"><use href={`/sprites/icons.svg#${iconId(name)}`}></use></svg>

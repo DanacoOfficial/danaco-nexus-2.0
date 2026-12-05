@@ -1,0 +1,101 @@
+{
+ "schema_version": 1,
+ "type_base_url": "https://danaco-nexus.pl/problems/",
+ "types": [
+  {
+   "type": "bad-request",
+   "status": 400,
+   "title": "Nieprawidłowe żądanie"
+  },
+  {
+   "type": "authentication-required",
+   "status": 401,
+   "title": "Wymagane zalogowanie"
+  },
+  {
+   "type": "account-inactive",
+   "status": 401,
+   "title": "Konto jest nieaktywne"
+  },
+  {
+   "type": "premium-required",
+   "status": 402,
+   "title": "Ta funkcja wymaga wyższego planu"
+  },
+  {
+   "type": "insufficient-credits",
+   "status": 402,
+   "title": "Zakres pracy w tym okresie został wykorzystany"
+  },
+  {
+   "type": "forbidden",
+   "status": 403,
+   "title": "Brak uprawnienia do tej operacji"
+  },
+  {
+   "type": "consent-required",
+   "status": 403,
+   "title": "Wymagana zgoda na dostęp Agenta Nexus"
+  },
+  {
+   "type": "not-found",
+   "status": 404,
+   "title": "Nie znaleziono"
+  },
+  {
+   "type": "conflict",
+   "status": 409,
+   "title": "Konflikt stanu"
+  },
+  {
+   "type": "api-version-retired",
+   "status": 410,
+   "title": "Ta wersja API została wycofana"
+  },
+  {
+   "type": "precondition-failed",
+   "status": 412,
+   "title": "Zasób zmienił się w międzyczasie"
+  },
+  {
+   "type": "payload-too-large",
+   "status": 413,
+   "title": "Za duża treść"
+  },
+  {
+   "type": "unsupported-media-type",
+   "status": 415,
+   "title": "Nieobsługiwany typ treści"
+  },
+  {
+   "type": "validation-failed",
+   "status": 422,
+   "title": "Niepoprawne dane"
+  },
+  {
+   "type": "idempotency-key-reused",
+   "status": 422,
+   "title": "Ten klucz idempotencji użyto z inną treścią"
+  },
+  {
+   "type": "plan-limit-exceeded",
+   "status": 429,
+   "title": "Przekroczono limit planu"
+  },
+  {
+   "type": "too-many-requests",
+   "status": 429,
+   "title": "Zbyt wiele żądań"
+  },
+  {
+   "type": "internal-error",
+   "status": 500,
+   "title": "Wystąpił błąd. Spróbuj ponownie"
+  },
+  {
+   "type": "service-unavailable",
+   "status": 503,
+   "title": "Usługa chwilowo niedostępna"
+  }
+ ]
+}

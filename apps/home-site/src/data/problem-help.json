@@ -1,0 +1,78 @@
+{
+ "bad-request": {
+  "help_title": "Aplikacja nie zrozumiała tego żądania",
+  "help_action": "Odśwież stronę i spróbuj jeszcze raz. Jeśli błąd się powtarza, zaktualizuj aplikację do najnowszej wersji albo napisz do nas przez stronę kontaktu."
+ },
+ "authentication-required": {
+  "help_title": "Trzeba zalogować się ponownie",
+  "help_action": "Zaloguj się w Nexus Home i wróć do aplikacji. Przy czynnościach wrażliwych, na przykład zmianie hasła, aplikacja prosi o ponowne potwierdzenie tożsamości albo o drugi składnik logowania."
+ },
+ "account-inactive": {
+  "help_title": "Konto jest nieaktywne",
+  "help_action": "Konto mogło zostać wyłączone albo czeka na usunięcie. Sprawdź w poczcie wiadomość od Nexus, a jeśli nie znasz powodu, napisz do nas przez stronę kontaktu."
+ },
+ "premium-required": {
+  "help_title": "Ta funkcja wymaga wyższego planu",
+  "help_action": "Sprawdź w Nexus Home, co zawiera Twój plan. Funkcje Agenta Nexus i usług Premium włączysz, zmieniając plan w ustawieniach konta."
+ },
+ "insufficient-credits": {
+  "help_title": "Zakres pracy w tym okresie został wykorzystany",
+  "help_action": "Zakres pracy odnawia się na początku nowego okresu rozliczeniowego. Możesz też dokupić zakres albo zmienić plan w Nexus Home."
+ },
+ "forbidden": {
+  "help_title": "Brak uprawnienia do tej operacji",
+  "help_action": "Zaloguj się na konto, które ma dostęp do tego zasobu. Jeśli korzystasz z konta w organizacji, poproś administratora o nadanie uprawnienia."
+ },
+ "consent-required": {
+  "help_title": "Wymagana zgoda na dostęp Agenta Nexus",
+  "help_action": "Agent Nexus pracuje tylko na danych, do których wyrazisz zgodę. Włącz potrzebną zgodę w ustawieniach konta w Nexus Home; w każdej chwili możesz ją cofnąć."
+ },
+ "not-found": {
+  "help_title": "Nie znaleziono",
+  "help_action": "Element mógł zostać usunięty, przeniesiony albo należy do innego konta. Wróć do listy w aplikacji i wybierz go ponownie."
+ },
+ "conflict": {
+  "help_title": "Ten element jest właśnie zmieniany",
+  "help_action": "Ten element został zmieniony w tym samym czasie albo ta operacja już trwa. Odczekaj chwilę, odśwież widok i powtórz czynność."
+ },
+ "api-version-retired": {
+  "help_title": "Ta wersja aplikacji jest już nieobsługiwana",
+  "help_action": "Zaktualizuj aplikację albo program, który łączy się z Nexus, do najnowszej wersji."
+ },
+ "precondition-failed": {
+  "help_title": "Element zmienił się w międzyczasie",
+  "help_action": "Odśwież widok, sprawdź aktualną zawartość i wprowadź zmianę jeszcze raz."
+ },
+ "payload-too-large": {
+  "help_title": "Treść jest za duża",
+  "help_action": "Zmniejsz rozmiar wysyłanego pliku albo treści, albo podziel ją na mniejsze części."
+ },
+ "unsupported-media-type": {
+  "help_title": "Ten rodzaj treści nie jest obsługiwany",
+  "help_action": "Użyj pliku w innym formacie albo zaktualizuj aplikację do najnowszej wersji."
+ },
+ "validation-failed": {
+  "help_title": "Niepoprawne dane",
+  "help_action": "Sprawdź pola oznaczone w formularzu, popraw wpisane wartości i wyślij formularz ponownie."
+ },
+ "idempotency-key-reused": {
+  "help_title": "Ta operacja została już wysłana z innymi danymi",
+  "help_action": "Odśwież aplikację i powtórz czynność od początku. Jeśli błąd wraca, napisz do nas przez stronę kontaktu."
+ },
+ "plan-limit-exceeded": {
+  "help_title": "Przekroczono limit planu",
+  "help_action": "Zwolnij miejsce, usuwając niepotrzebne elementy, albo przejdź na plan z większym limitem w Nexus Home."
+ },
+ "too-many-requests": {
+  "help_title": "Zbyt wiele prób w krótkim czasie",
+  "help_action": "Odczekaj chwilę i spróbuj ponownie. Po wielu nieudanych próbach logowania poczekaj kilka minut."
+ },
+ "internal-error": {
+  "help_title": "Wystąpił błąd po naszej stronie",
+  "help_action": "Spróbuj ponownie za chwilę. Jeśli błąd się powtarza, napisz do nas i podaj godzinę, o której się pojawił."
+ },
+ "service-unavailable": {
+  "help_title": "Usługa jest chwilowo niedostępna",
+  "help_action": "Poczekaj kilka minut i spróbuj ponownie. Zwykle wystarcza chwila cierpliwości."
+ }
+}

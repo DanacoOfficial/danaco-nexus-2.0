@@ -1,0 +1,77 @@
+
+import Layout from "../layouts/Layout.astro";
+import ContentHero from "./ContentHero.astro";
+import EntryCard from "./EntryCard.astro";
+import { KINDS, allItems, formatDate, helpCategories, itemsOfKind, machineDate, readingMinutes } from "../lib/content.js";
+import { breadcrumbs, contentItem, metaDescription } from "../lib/seo.js";
+
+interface Props {
+  entry: any;
+}
+const { entry } = Astro.props;
+const kind = KINDS[entry.kind];
+const category = entry.kind === "pomoc" ? helpCategories().find((item) => item.id === entry.app) : undefined;
+const siblings = category ? category.articles : itemsOfKind(entry.kind);
+const index = siblings.findIndex((item: any) => item.id === entry.id);
+const previous = entry.kind === "pomoc" ? siblings[index - 1] : undefined;
+const next = entry.kind === "pomoc" ? siblings[index + 1] : undefined;
+const byId = new Map(allItems().map((item: any) => [item.id, item]));
+const linked = entry.related.map((id: string) => byId.get(id)).filter(Boolean);
+const seeAlso = (linked.length ? linked : entry.kind === "pomoc" ? [] : siblings.filter((item: any) => item.id !== entry.id)).slice(0, 3);
+const trail = [
+  { name: "Nexus", path: "/" },
+  ...(entry.kind === "page" ? [] : [{ name: kind.name, path: kind.path }]),
+  ...(category ? [{ name: category.name, path: category.path }] : []),
+  { name: entry.title, path: entry.path },
+];
+const showSide = entry.kind === "pomoc" || entry.headings.length >= 3;
+const modified = machineDate(entry.updatedAt) !== machineDate(entry.publishedAt);
+const jsonLd = [contentItem(entry), breadcrumbs(trail)];
+const description = metaDescription(entry.seo.description ?? entry.excerpt);
+---
+<Layout title={entry.seo.title ?? entry.title} description={description} path={entry.path} jsonLd={jsonLd} noindex={Boolean(entry.seo.noindex)} section={entry.kind === "page" ? "" : "help"} ogType={entry.kind === "page" ? "website" : "article"} image={entry.seo.og_image} publishedAt={entry.kind === "page" ? undefined : entry.publishedAt} updatedAt={entry.kind === "page" ? undefined : entry.updatedAt}>
+  <ContentHero compact trail={trail.map((item, position) => (position === trail.length - 1 ? { name: item.name } : item))} title={entry.title} eyebrow={entry.kind === "page" ? undefined : category?.name ?? kind.itemName}>
+    <p class="content-meta">
+      {entry.kind === "blog" && <span><time datetime={machineDate(entry.publishedAt)}>{formatDate(entry.publishedAt)}</time></span>}
+      {entry.kind !== "blog" && entry.kind !== "page" && modified && <span>Aktualizacja: <time datetime={machineDate(entry.updatedAt)}>{formatDate(entry.updatedAt)}</time></span>}
+      <span>{readingMinutes(entry)} min czytania</span>
+      {entry.author && <span>{entry.author}</span>}
+    </p>
+    {entry.tags.length > 0 && <ul class="tags" aria-label="Znaczniki">{entry.tags.map((tag: string) => <li class="chip">{tag}</li>)}</ul>}
+  </ContentHero>
+  <section class="section" aria-label="Treść">
+    <div class:list={["container", "article-layout", { "article-layout--side": showSide }]}>
+      {showSide && (
+        <aside class="article-side">
+          {category && (
+            <nav aria-label={category.name}>
+              <h2>{category.name}</h2>
+              {category.articles.map((item: any) => <a href={item.path} aria-current={item.id === entry.id ? "page" : undefined}>{item.title}</a>)}
+            </nav>
+          )}
+          {entry.headings.length >= 2 && (
+            <nav aria-label="Na tej stronie">
+              <h2>Na tej stronie</h2>
+              {entry.headings.map((heading: any) => <a href={`#${heading.id}`}>{heading.text}</a>)}
+            </nav>
+          )}
+        </aside>
+      )}
+      <article>
+        <div class="prose" set:html={entry.html} />
+        {(previous || next) && (
+          <nav class="neighbors" aria-label="Sąsiednie artykuły">
+            {previous ? <a href={previous.path}><small>Poprzedni</small><b>{previous.title}</b></a> : <span></span>}
+            {next && <a href={next.path}><small>Następny</small><b>{next.title}</b></a>}
+          </nav>
+        )}
+        {seeAlso.length > 0 && (
+          <section class="see-also" aria-labelledby="see-also">
+            <h2 id="see-also">Zobacz też</h2>
+            <div class="entry-list">{seeAlso.map((item: any) => <EntryCard entry={item} />)}</div>
+          </section>
+        )}
+      </article>
+    </div>
+  </section>
+</Layout>

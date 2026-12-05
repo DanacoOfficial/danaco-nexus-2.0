@@ -1,0 +1,28 @@
+
+import Layout from "../layouts/Layout.astro";
+import ContentHero from "./ContentHero.astro";
+import EntryCard from "./EntryCard.astro";
+import KindNav from "./KindNav.astro";
+import { KINDS, itemsOfKind, newestItems } from "../lib/content.js";
+import { breadcrumbs, collectionPage } from "../lib/seo.js";
+
+interface Props {
+  kind: "knowledge" | "blog";
+}
+const { kind } = Astro.props;
+const info = KINDS[kind];
+const entries = kind === "blog" ? newestItems(kind, 1000) : itemsOfKind(kind);
+const trail = [{ name: "Nexus", path: "/" }, { name: info.name, path: info.path }];
+const jsonLd = [collectionPage({ type: kind === "blog" ? "Blog" : "CollectionPage", name: info.name, path: info.path, items: entries }), breadcrumbs(trail)];
+---
+<Layout title={info.name} description={info.description} path={info.path} jsonLd={jsonLd} section="help">
+  <ContentHero trail={[trail[0], { name: info.name }]} title={info.name} lead={info.description}>
+    <KindNav current={kind} />
+    {kind === "blog" && <p class="note" style="margin-top: var(--space-4)"><a class="prose-link" href="/blog/atom.xml">Kanał Atom</a> i <a class="prose-link" href="/blog/rss.xml">kanał RSS</a></p>}
+  </ContentHero>
+  <section class="section" aria-label={`Lista: ${info.name}`}>
+    <div class="container">
+      {entries.length > 0 ? <div class="entry-list">{entries.map((entry: any) => <EntryCard entry={entry} />)}</div> : <p class="lead">Pierwsze items pojawią się tu wkrótce.</p>}
+    </div>
+  </section>
+</Layout>

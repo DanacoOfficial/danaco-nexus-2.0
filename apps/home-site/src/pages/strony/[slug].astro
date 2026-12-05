@@ -1,0 +1,10 @@
+
+import ArticlePage from "../../components/ArticlePage.astro";
+import { itemsOfKind } from "../../lib/content.js";
+
+export function getStaticPaths() {
+  return itemsOfKind("page").map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<ArticlePage entry={entry} />
