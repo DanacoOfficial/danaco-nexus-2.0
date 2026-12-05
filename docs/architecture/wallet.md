@@ -67,8 +67,8 @@ Co dostaje użytkownik Free (bez AI, bez opłaty):
 
 | Funkcja | Zakres w Free | Źródło danych |
 |---|---|---|
-| Plan i stan konta | nazwa planu (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”), okres (miesiąc albo rok), stan subskrypcji (tytuł, komunikat i działanie z `state`), data odnowienia lub końca, przycisk „Zobacz plany” → `{home}/premium?from=wallet` | `GET /api/billing/v1/wallet/summary`, `/subscription` |
-| Metody płatności | metoda domyślna (marka, cztery ostatnie cyfry, ważność); zmiana karty → `{home}/billing?action=payment_method_update`; bez zakupu — stan pusty z wyjaśnieniem | `GET /api/billing/v1/payment-methods` |
+| Plan i stan konta | nazwa planu (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”), okres (miesiąc albo rok), stan subskrypcji (tytuł, komunikat i działanie z `state`), data odnowienia lub końca, przycisk „Zobacz plany” — `{home}/premium?from=wallet` | `GET /api/billing/v1/wallet/summary`, `/subscription` |
+| Metody płatności | metoda domyślna (marka, cztery ostatnie cyfry, ważność); zmiana karty — `{home}/billing?action=payment_method_update`; bez zakupu — stan pusty z wyjaśnieniem | `GET /api/billing/v1/payment-methods` |
 | Faktury | lista, szczegół, pobranie PDF (przekierowanie 303 na świeży adres), przycisk „Zapłać” przy fakturze otwartej (strona faktury Stripe z `hosted_url`) | `GET /api/billing/v1/invoices`, `/invoices/{id}` |
 | Zakres pracy | w Free: informacja „Zakres pracy Agenta Nexus jest częścią Nexus Premium”; w Premium pasek udziału zużycia bez liczb (`docs/adr/0014-pricing-and-funnel.md`, rozdział „Kredyty”) | `GET /api/billing/v1/credits` |
 | Historia transakcji | opłaty subskrypcji, przedłużenia dostępu, zwroty, zmiany miejsc, nieudane płatności; w Free — stan pusty | `GET /api/billing/v1/transactions` |
@@ -177,8 +177,8 @@ Zasady wspólne (`docs/architecture/overview.md`, załącznik „Konwencje API�
 | GET | `/payment-methods` | metoda domyślna: `brand`, `last4`, `exp_month`, `exp_year`; nigdy pełny numer; `[]` bez zakupu | `nexus.wallet.read` | `GET /api/billing/v1/payment-methods` |
 | GET | `/invoices` | faktury: numer, data, kwota brutto, VAT, stan, rodzaj; `?refresh=1` przekazywane dalej | `nexus.wallet.read` | `GET /api/billing/v1/invoices` |
 | GET | `/invoices/{invoice_id}` | szczegół faktury bez adresów Stripe; pole `actions`: `download`, `pay` (gdy `status=open`) | `nexus.wallet.read` | `GET /api/billing/v1/invoices/{invoice_id}` |
-| GET | `/invoices/{invoice_id}/pdf` | `303 See Other` na świeży `pdf_url`; `Cache-Control: no-store`, `Referrer-Policy: no-referrer`; adres nie jest zapisywany ani buforowany | `nexus.wallet.read` | jw. |
-| GET | `/invoices/{invoice_id}/pay` | `303` na `hosted_url` faktury otwartej (płatność u Stripe); faktura nieotwarta → 409 `konflikt` | `nexus.wallet.read` | jw. |
+| GET | `/invoices/{invoice_id}/pdf` | `303 See Other` na świeży `pdf_url`; `Cache-Control: no-store`, `Referrer-Policy: no-referrer`; adres nie jest zapisywany ani buforowany | `nexus.wallet.read` | jak wyżej |
+| GET | `/invoices/{invoice_id}/pay` | `303` na `hosted_url` faktury otwartej (płatność u Stripe); faktura nieotwarta — 409 `konflikt` | `nexus.wallet.read` | jak wyżej |
 | GET | `/credits` | zakres pracy: w Premium `usage_share` (0–1), `exhausted`, `period_end`, bez liczby kredytów; w Free `{"available": false}` | `nexus.wallet.read` | `GET /api/billing/v1/credits` |
 | GET | `/credits/history` | historia zakresu (przydziały, przedłużenia, udział zużycia dzienny, bez liczb kredytów); w planach bez AI 402 `wymagany-premium` | `nexus.wallet.read` | `GET /api/billing/v1/credits/ledger` |
 | GET | `/transactions` | historia transakcji: `kind` ∈ {`subscription_payment`, `top_up`, `refund`, `plan_change`, `failed_payment`}, kwota, data, faktura; filtry `kind`, `from`, `to` | `nexus.wallet.read` | `GET /api/billing/v1/transactions` |
@@ -189,15 +189,15 @@ Zasady wspólne (`docs/architecture/overview.md`, załącznik „Konwencje API�
 | DELETE | `/passes/{pass_id}` | usunięcie miękkie, trwałe po 30 dniach; przy trwałym Wallet usuwa PDF biletu trasą usługową Cloud (`mode=permanent`, rozdział „Zapis PDF biletu do Nexus Cloud”) | `nexus.wallet.write` | — |
 | POST | `/passes/import` | import `.pkpass` (multipart, do `wallet.import_max_bytes`); zwraca przepustkę do zatwierdzenia | `nexus.wallet.write` | — |
 | PUT | `/passes/{pass_id}/ticket-pdf` | dodanie lub zastąpienie PDF biletu: `application/pdf`, `Content-Length` ≤ 10 MiB; zapis w Nexus Cloud `/Wallet/<pass_id>.pdf` (rozdział „Zapis PDF biletu do Nexus Cloud”) | `nexus.wallet.write` | — |
-| GET | `/passes/{pass_id}/ticket-pdf` | treść PDF strumieniowo z Nexus Cloud (`Content-Disposition: inline`, `Cache-Control: no-store`); plik usunięty w Cloud → 404 i wyczyszczenie `cloud_file_id` | `nexus.wallet.read` | — |
+| GET | `/passes/{pass_id}/ticket-pdf` | treść PDF strumieniowo z Nexus Cloud (`Content-Disposition: inline`, `Cache-Control: no-store`); plik usunięty w Cloud — 404 i wyczyszczenie `cloud_file_id` | `nexus.wallet.read` | — |
 | DELETE | `/passes/{pass_id}/ticket-pdf` | odłączenie PDF: plik do kosza użytkownika w Cloud (`mode=trash`) | `nexus.wallet.write` | — |
-| POST | `/premium-extension-events` | zdarzenie lejka (załącznik „Punkty rozszerzeń Premium”): `{extension_id, kind: "viewed"\|"activated", surface, session_id}` → `wallet.premium_extension.viewed` / `.activated` w `event_outbox`; `extension_id` spoza deklaracji → 422 `walidacja` | `nexus.wallet.read` | — |
+| POST | `/premium-extension-events` | zdarzenie lejka (załącznik „Punkty rozszerzeń Premium”): `{extension_id, kind: "viewed"\|"activated", surface, session_id}` — `wallet.premium_extension.viewed` / `.activated` w `event_outbox`; `extension_id` spoza deklaracji — 422 `walidacja` | `nexus.wallet.read` | — |
 
 Trasy wewnętrzne (port 9341, nigdy w Caddy):
 
 | Metoda | Trasa | Opis | Uwierzytelnienie |
 |---|---|---|---|
-| GET | `/api/wallet/v1/internal/notification-previews/{pass_id}?user_id=` | podgląd dla centrum powiadomień (kontrakt `docs/adr/0007-notifications.md`, krok „Kontrakt notification-previews”): tytuł przepustki (≤ 120 znaków) i czas wydarzenia; przepustka innego konta → 404 | `nexus-home-service`, zakres `nexus.wallet.internal` |
+| GET | `/api/wallet/v1/internal/notification-previews/{pass_id}?user_id=` | podgląd dla centrum powiadomień (kontrakt `docs/adr/0007-notifications.md`, krok „Kontrakt notification-previews”): tytuł przepustki (≤ 120 znaków) i czas wydarzenia; przepustka innego konta — 404 | `nexus-home-service`, zakres `nexus.wallet.internal` |
 | GET | `/api/wallet/v1/internal/search-documents/{pass_id}?user_id=`, `/api/wallet/v1/internal/search-documents?user_id=&cursor=&limit=` | **tylko po decyzji „indeksować przepustki”** (krok „Dokumenty dla Nexus Search”): dokument `SearchDocument` (rozdział „Nexus Search (warunkowo, decyzja „indeksować przepustki”)”) i lista do reindeksacji | `nexus-search-service`, zakres `nexus.wallet.internal` |
 | GET | `/metrics` | Prometheus | sieć wewnętrzna |
 
@@ -212,7 +212,7 @@ Operacje płatnicze z ekranów Wallet (wykonuje Nexus Home, krok „Plan i płat
 | „Zrezygnuj” | `{home}/billing?action=cancel&return={wallet}/plan` | `POST /api/billing/v1/portal-sessions` (`flow=cancel`) |
 | „Zmień kartę” | `{home}/billing?action=payment_method_update&return={wallet}/payment-methods` | `POST /api/billing/v1/portal-sessions` (`flow=payment_method_update`) |
 | „Przedłuż dostęp” (Premium) | `{home}/billing?action=top_up&return={wallet}/activity` | `POST /api/billing/v1/top-ups` |
-| „Zapłać” przy fakturze otwartej | `GET /api/wallet/v1/invoices/{id}/pay` → strona faktury Stripe | — (płatność u Stripe) |
+| „Zapłać” przy fakturze otwartej | `GET /api/wallet/v1/invoices/{id}/pay` — strona faktury Stripe | — (płatność u Stripe) |
 
 Odpowiedzi szczególne (katalog z załącznika „Katalog typów błędów (RFC 9457)”):
 
@@ -281,12 +281,12 @@ Uwierzytelnienie: token `client_credentials` (`private_key_jwt`) klienta `nexus-
 
 | Krok | Wywołanie | Wykonuje | Odpowiedzi błędne |
 |---|---|---|---|
-| 1. Przyjęcie pliku | `PUT /api/wallet/v1/passes/{pass_id}/ticket-pdf` z `application/pdf`; przed odczytem ciała: przepustka należy do `sub`, `Content-Length` ≤ `wallet.import_max_bytes` | przeglądarka → BFF Wallet | 404 `nie-znaleziono`; 413 `za-duze`; 415 `typ-nieobslugiwany` |
+| 1. Przyjęcie pliku | `PUT /api/wallet/v1/passes/{pass_id}/ticket-pdf` z `application/pdf`; przed odczytem ciała: przepustka należy do `sub`, `Content-Length` ≤ `wallet.import_max_bytes` | przeglądarka — BFF Wallet | 404 `nie-znaleziono`; 413 `za-duze`; 415 `typ-nieobslugiwany` |
 | 2. Wstępne sprawdzenie miejsca | `GET /api/cloud/v1/internal/users/{sub}/quota` — gdy wolne miejsce < `Content-Length`, Wallet odpowiada 429 `limit-planu` bez odczytu ciała | backend Wallet | 429 `limit-planu` |
 | 3. Bufor i skrót | ciało do `SpooledTemporaryFile` (≤ 10 MiB w pamięci, bez zapisu na dysk), równolegle SHA-256; pierwsze bajty muszą być `%PDF-` | backend Wallet | 422 `walidacja` „To nie jest plik PDF.” |
-| 4. Zapis | `POST /api/cloud/v1/internal/users/{sub}/files` z `X-Target-Path: <pass_id>.pdf` (względem `/Wallet/`), `Content-Length`, `X-Content-Sha256`, `X-Conflict: fail` (przy zastąpieniu najpierw `DELETE` poprzedniego pliku); Cloud: limit klienta, rezerwacja w liczniku, skan `zINSTREAM`, zapis do Nextcloud, zatwierdzenie rezerwacji; odpowiedź 201 `{file_id, path, etag, size_bytes, sha256}` | backend Wallet → Cloud | 413, 429 `limit-planu`, 422 `walidacja`, 503 `usluga-niedostepna` — przekazywane bez zmiany treści |
-| 5. Powiązanie | `UPDATE wallet_passes SET cloud_file_id, ticket_pdf_size`; niezgodny `sha256` w odpowiedzi → wycofanie i `DELETE …?mode=permanent` | backend Wallet | 503 `usluga-niedostepna` przy niezgodności |
-| 6. Odczyt, odłączenie, usunięcie | odczyt: `GET …/users/{sub}/files/{file_id}/content` strumieniowo (404 → `cloud_file_id = NULL`, komunikat „Plik biletu został usunięty z Nexus Cloud”); odłączenie: `DELETE …?mode=trash`; usunięcie trwałe przepustki (po 30 dniach): `DELETE …?mode=permanent` | backend Wallet → Cloud | 404 traktowane jako stan docelowy |
+| 4. Zapis | `POST /api/cloud/v1/internal/users/{sub}/files` z `X-Target-Path: <pass_id>.pdf` (względem `/Wallet/`), `Content-Length`, `X-Content-Sha256`, `X-Conflict: fail` (przy zastąpieniu najpierw `DELETE` poprzedniego pliku); Cloud: limit klienta, rezerwacja w liczniku, skan `zINSTREAM`, zapis do Nextcloud, zatwierdzenie rezerwacji; odpowiedź 201 `{file_id, path, etag, size_bytes, sha256}` | backend Wallet — Cloud | 413, 429 `limit-planu`, 422 `walidacja`, 503 `usluga-niedostepna` — przekazywane bez zmiany treści |
+| 5. Powiązanie | `UPDATE wallet_passes SET cloud_file_id, ticket_pdf_size`; niezgodny `sha256` w odpowiedzi — wycofanie i `DELETE …?mode=permanent` | backend Wallet | 503 `usluga-niedostepna` przy niezgodności |
+| 6. Odczyt, odłączenie, usunięcie | odczyt: `GET …/users/{sub}/files/{file_id}/content` strumieniowo (404 — `cloud_file_id = NULL`, komunikat „Plik biletu został usunięty z Nexus Cloud”); odłączenie: `DELETE …?mode=trash`; usunięcie trwałe przepustki (po 30 dniach): `DELETE …?mode=permanent` | backend Wallet — Cloud | 404 traktowane jako stan docelowy |
 
 Licznik przestrzeni: bajty PDF należą do składowej `cloud`; Wallet nie jest źródłem liczonym i nie raportuje zużycia; rezerwację wykonuje Cloud w kroku 4. Skutek kompromitacji Wallet: dostęp do biletów w `/Wallet/` wszystkich kont, nie do pozostałych plików — węższy niż token przeglądarki z `nexus.cloud.write`, którego Wallet nie żąda.
 
@@ -324,7 +324,7 @@ Magazyn prawdy przepustek: PostgreSQL `nexus_wallet`. Klucz konta: `user_id` = `
 | `wallet_passes` | PK `id` (UUIDv7); indeks `(user_id, deleted_at, sort_at)` | `user_id`, `kind` (`loyalty_card`, `membership_card`, `coupon`, `ticket`, `boarding_pass`), `title` varchar(120), `issuer` varchar(120), `barcode_format` (`qr`, `code128`, `ean13`, `pdf417`, `aztec`, `datamatrix`, `none`), `barcode_value_enc` bytea, `member_number_enc` bytea, `key_id` smallint, `valid_from`, `valid_until`, `event_at`, `location_text` varchar(200), `color` varchar(7), `notes` varchar(1000), `cloud_file_id` varchar(200), `ticket_pdf_size` bigint, `source` (`manual`, `image`, `pkpass`, `pdf`), `version` int (ETag), `sort_at`, `created_at`, `updated_at`, `deleted_at` | pola `_enc`: AES-256-GCM, klucz z `$CREDENTIALS_DIRECTORY/pass-encryption-key` (`LoadCredential`), `key_id` wskazuje klucz przy rotacji; numery kart lojalnościowych bywają identyfikatorem osoby u wydawcy |
 | `wallet_pass_reminders` | PK `(pass_id, reminder_kind, fire_at)`; FK `pass_id` ON DELETE CASCADE | `reminder_kind` (`event_24h`, `event_2h`, `expiry_7d`), `fire_at`, `emitted_at` | idempotencja zegara |
 | `wallet_preferences` | PK `user_id` | `pass_sort`, `reminders_enabled` bool, `updated_at` | ustawienia interfejsu; kanały powiadomień ustawia centrum powiadomień |
-| `event_outbox` | DDL `docs/architecture/overview.md`, załącznik „Koperta zdarzeń i publikacja” | koperta jsonb, strumień, czasy, liczba prób, ostatni błąd | wpisy opublikowane usuwane po 7 dniach; najstarszy nieopublikowany > 30 min → `ok=false` w `/health/ready` |
+| `event_outbox` | DDL `docs/architecture/overview.md`, załącznik „Koperta zdarzeń i publikacja” | koperta jsonb, strumień, czasy, liczba prób, ostatni błąd | wpisy opublikowane usuwane po 7 dniach; najstarszy nieopublikowany > 30 min — `ok=false` w `/health/ready` |
 | `processed_events` | PK `(group_name, event_id)` | `processed_at` | jedna grupa `wallet.events`; czyszczenie po 8 dniach |
 | `account_deletions` | PK `deletion_id` | `subject_hash`, `counts` jsonb, `completed_at` | idempotencja konsumenta usunięcia; bez `sub`; usuwane po 90 dniach |
 | `export_parts` | PK `export_id` | `subject_hash`, `sha256`, `size_bytes`, `sent_at` | idempotencja części eksportu; usuwane po 30 dniach |
@@ -351,12 +351,12 @@ Walidacja przepustek (`passes/validation.py`): wartość kodu i numer członkows
 | Wyzwalacz usunięcia | `identity.account.deleted` (`subject` = `sub`, `data.deletion_id`) na `nexus:events:identity`, grupa `wallet.events`; koordynator `nexus-identity` (krok „Procedura usunięcia konta”) |
 | Co usuwa | `wallet_passes` (także miękko usunięte), `wallet_pass_reminders` (kaskada), `wallet_preferences`, `export_parts` konta, klucze `wallet:summary:{sub}`, `wallet:session:*` konta, `wallet:ratelimit:{sub}:*`; nieopublikowane wpisy `event_outbox` konta |
 | Czego nie usuwa | pliki `/Wallet/*.pdf` (usuwa je `nexus-cloud` z kontem Nextcloud); dane rozliczeń (`nexus-billing`); dokumenty indeksu (`nexus-search`) |
-| Potwierdzenie | `POST /api/identity/v1/internal/deletions/{sub}/receipts/wallet` z `{"deletion_id", "result": "deleted"}` (token `nexus-wallet-service`, `Idempotency-Key` = `deletion_id`) — także dla konta nieznanego; najpóźniej 15 min od zdarzenia; baza niedostępna → brak `XACK`, zdarzenie wraca do grupy |
-| Po usunięciu | żądanie z tokenem tego `sub` → 401 `konto-nieaktywne` (`nexus-identity-client`) |
+| Potwierdzenie | `POST /api/identity/v1/internal/deletions/{sub}/receipts/wallet` z `{"deletion_id", "result": "deleted"}` (token `nexus-wallet-service`, `Idempotency-Key` = `deletion_id`) — także dla konta nieznanego; najpóźniej 15 min od zdarzenia; baza niedostępna — brak `XACK`, zdarzenie wraca do grupy |
+| Po usunięciu | żądanie z tokenem tego `sub` — 401 `konto-nieaktywne` (`nexus-identity-client`) |
 | Wyzwalacz eksportu | `identity.account.export_requested` `{export_id, deadline, required_parts}` w grupie `wallet.events` |
-| Część eksportu `wallet` | ZIP: `README.txt` (opis pól), `passes.json` — nieusunięte przepustki z **odszyfrowanymi** wartościami kodu i numerem członkowskim (art. 20 RODO) i ścieżką pliku PDF w Cloud (`/Wallet/<pass_id>.pdf`; plik jest w części `cloud`), `preferences.json`; konto bez przepustek → ZIP z samym `README.txt` |
+| Część eksportu `wallet` | ZIP: `README.txt` (opis pól), `passes.json` — nieusunięte przepustki z **odszyfrowanymi** wartościami kodu i numerem członkowskim (art. 20 RODO) i ścieżką pliku PDF w Cloud (`/Wallet/<pass_id>.pdf`; plik jest w części `cloud`), `preferences.json`; konto bez przepustek — ZIP z samym `README.txt` |
 | Czego część nie zawiera | faktur i historii transakcji — eksportuje je część `billing` |
-| Przesłanie | `PUT /api/identity/v1/internal/exports/{export_id}/parts/wallet` (`Content-Type: application/zip`, `Repr-Digest: sha-256=:<base64>:` — RFC 9530); 201 przy przyjęciu, powtórzenie z tym samym skrótem → 200 |
+| Przesłanie | `PUT /api/identity/v1/internal/exports/{export_id}/parts/wallet` (`Content-Type: application/zip`, `Repr-Digest: sha-256=:<base64>:` — RFC 9530); 201 przy przyjęciu, powtórzenie z tym samym skrótem — 200 |
 | Testy | `conformance/account-deletion` (krok „Usunięcie: zestaw conformance/account-deletion”), `conformance/account-export` (krok „Eksport: zestaw conformance/account-export”) w kontroli jakości; scenariusz przekrojowy na przedsionku ekosystemu (plan, rozdział „Wydanie: przedsionek repozytorium → produkcja wewnętrzna → budowa główna → produkcja publiczna”, etap „Przedsionek ekosystemu”) |
 
 ## 5. Zależności
@@ -375,7 +375,7 @@ Walidacja przepustek (`passes/validation.py`): wartość kodu i numer członkows
 | `notifier` (`docs/adr/0007-notifications.md`) | dostarcza dla | `wallet.pass.event_upcoming`, `wallet.pass.expiring`, trasa podglądu, adresy docelowe — krok „Kanał A, API /api/home/v1/notifications/*, SSE przez BFF, usunięcie konta i część eksportu”, krok „Pełny katalog źródeł”, krok „Kontrakt notification-previews” | krok „Przypomnienia przepustek i powiadomienia” | miękka |
 | `design` | korzysta z | `@nexus/design-react` (krok „@nexus/design-styles + @nexus/design-react”), `@nexus/design-shell` z `ExtensionSlot`, banerem 402 i `links.premium` (krok „@nexus/design-shell”) | krok „Pulpit, subskrypcja, plany (widok)”, krok „Punkty rozszerzeń Premium”, krok „Interfejs w powłoce, dostępność, E2E całości” | twarda |
 | `platforma` | korzysta z | kontrola jakości (krok „Wspólna kontrola jakości”), szablon (krok „Szkielet repozytorium”), artefakt i potok (krok „Artefakt i rejestr”–krok „Promocja publiczna i cofnięcie”); miejsce n = 14 (krok „Miejsca dla aplikacji Free i usług Premium”), `doctor` i kontrakt gotowości (krok „doctor/: kontrole platformy”), przedsionek repozytorium (krok „Przedsionek repozytorium (środowisko przedsionek)”) | krok „Szkielet repozytorium, kontrola jakości, szkielet usługi, BFF i weryfikacja tokenów”, krok „Wydanie: przedsionek repozytorium → produkcja wewnętrzna”, krok „Budowa główna, przedsionek ekosystemu, produkcja publiczna” | twarda |
-| `migracja` | korzysta z | przekierowanie `/m/platnosci` → `{home}/billing`, `/m/platnosci?widok=faktury` → `{wallet}/invoices` — `migracja.14` | krok „Budowa główna, przedsionek ekosystemu, produkcja publiczna” | miękka |
+| `migracja` | korzysta z | przekierowanie `/m/platnosci` — `{home}/billing`, `/m/platnosci?widok=faktury` — `{wallet}/invoices` — `migracja.14` | krok „Budowa główna, przedsionek ekosystemu, produkcja publiczna” | miękka |
 | `agent-nexus` | dostarcza dla | działania z rozdziału „Punkty rozszerzeń Premium” (aktywne tylko w Premium; rejestracja w `extensions.json` usługi) | krok „Punkty rozszerzeń Premium” | miękka |
 | `docs/adr/0014-pricing-and-funnel.md` | korzysta z | treść `cennik.json` (`GET /api/billing/v1/catalog`), parametr `from=wallet`, działania `teaser` Wallet w lejku | krok „Pulpit, subskrypcja, plany (widok)”, krok „Punkty rozszerzeń Premium” | miękka |
 
@@ -389,7 +389,7 @@ Walidacja przepustek (`passes/validation.py`): wartość kodu i numer członkows
 | `nexus-ai/frontend/src/platnosci/BrakKredytow.tsx`, `PasekPlanu.tsx`, `PasekDostepu.tsx`, `Grupa.tsx` | `nexus-ai` (Premium), powłoka `nexus-design`, Nexus Home, `nexus-workspace` | **nie** do Wallet; Wallet pokazuje tylko stan „Plan Grupa — opłaca założyciel …” z `group.billing_by` |
 | `nexus-ai/backend/nexus/platnosci/*`, `nexus-ai/backend/nexus/api/modules/platnosci.py` | `nexus-billing` (`docs/architecture/billing.md`, część „Płatności, kredyty i rozliczenia”) | **nie** do Wallet |
 | `nexus-ai/docs/platnosci/README.md`, rozdziały „Wykaz tras” i „Plan Grupa: miejsca, wspólny zakres pracy, zaproszenia, role” | `nexus-wallet/docs/README.md` (część o widokach) | opis widoków do Wallet; reszta w `nexus-billing` |
-| `nexus-ai/frontend/src/modules/platnosci/index.tsx` (moduł `/m/platnosci`) | — | wygasić; `/m/platnosci` → `{home}/billing`, `/m/platnosci?widok=faktury` → `{wallet}/invoices` (`migracja.14`) |
+| `nexus-ai/frontend/src/modules/platnosci/index.tsx` (moduł `/m/platnosci`) | — | wygasić; `/m/platnosci` — `{home}/billing`, `/m/platnosci?widok=faktury` — `{wallet}/invoices` (`migracja.14`) |
 
 Do zbudowania od nowa: BFF i widoki tylko do odczytu nad API `nexus-billing`, przepustki (model, szyfrowanie z rotacją, import `.pkpass`, zapis PDF trasą usługową Cloud, przypomnienia), cykl życia konta, punkty rozszerzeń Premium, interfejs w powłoce; warunkowo dokumenty dla Nexus Search.
 
@@ -457,7 +457,7 @@ Wallet nie wykonuje operacji finansowych, więc nie wymaga świeżego logowania.
 
 ### 8.3 Pozostałe zasady
 
-- Izolacja kont: każde zapytanie do `wallet_passes` z warunkiem `user_id = sub`; zasób innego konta → 404.
+- Izolacja kont: każde zapytanie do `wallet_passes` z warunkiem `user_id = sub`; zasób innego konta — 404.
 - Sesja: ciasteczko `__Host-nexus_wallet_session` (`HttpOnly`, `Secure`, `SameSite=Lax`); żądania zmieniające stan wymagają `X-Nexus-Request` i zgodnego `Origin`.
 - Limity szybkości (429 `zbyt-wiele-zadan` z `Retry-After`): trasy `GET` 60 żądań/min na konto; `/passes/import` i `PUT …/ticket-pdf` po 30 na godzinę; `/premium-extension-events` 120 na godzinę; równocześnie najwyżej 4 zapisy PDF na proces.
 - Import `.pkpass`: limit `wallet.import_max_bytes`, odczyt `zipfile` bez rozpakowania na dysk, odrzucenie wpisów z `..` i ścieżek absolutnych, najwyżej 50 wpisów i 20 MiB po rozpakowaniu.
@@ -482,15 +482,15 @@ Wallet nie wykonuje operacji finansowych, więc nie wymaga świeżego logowania.
 | Usługi systemd | `wallet` (uvicorn na 9340 i aplikacja wewnętrzna na 9341, przekaźnik `event_outbox`, konsument `wallet.events`), `wallet-reminders` + `.service` (`oneshot`, co 15 min), `wallet-migracje` (`oneshot`, wołana przez promocję); `danaco-nexus-wallet.target`; przyrostki: przedsionek ekosystemu `-test`, przedsionek składnika `-przedsionek` |
 | Konta systemowe | `nexus-wallet`, `nexus-wallet-test`, `nexus-wallet-przedsionek`; UID 1114, 1214, 1314 (`docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Konwencje (wiążące dla 26 składników)”) |
 | Porty | rozdział „Porty składnika”; nasłuch wyłącznie `127.0.0.1`; Caddy kieruje ruch tylko na port `+0` |
-| Caddy | `<katalog konfiguracji Caddy>/witryny/nexus-wallet.caddy`: host `wallet.danaco-nexus.pl`; `/api/wallet/v1/*` (bez `internal`) → 9340; reszta — statyczny `web/dist` |
+| Caddy | `<katalog konfiguracji Caddy>/witryny/nexus-wallet.caddy`: host `wallet.danaco-nexus.pl`; `/api/wallet/v1/*` (bez `internal`) — 9340; reszta — statyczny `web/dist` |
 | Magazyny | PostgreSQL 5436 `nexus_wallet` (przedsionki: klaster 5434); Valkey środowiska (`wallet:*`); Valkey szyny (strumień `nexus:events:wallet`; grupa `wallet.events` na `nexus:events:billing`, `nexus:events:identity`); Nexus Cloud `/Wallet/` |
 | Sekrety (`<katalog sekretów>/`, `LoadCredential`) | `pass-encryption-key`, `pass-encryption-key-previous` (w trakcie rotacji), klucz prywatny klienta `klucz-uslugi.pem` (`nexus-wallet-service` i `nexus-wallet-web`, `private_key_jwt`), klucz sesji BFF, hasła Valkey; brak sekretów Stripe |
-| Zimny start | PostgreSQL → Valkey środowiska → Valkey szyny → `nexus-identity` (JWKS) → `nexus-billing` → `danaco-nexus-wallet-migracje` → `danaco-nexus-wallet` → zegar przypomnień; brak `nexus-cloud` nie blokuje startu |
+| Zimny start | PostgreSQL — Valkey środowiska — Valkey szyny — `nexus-identity` (JWKS) — `nexus-billing` — `danaco-nexus-wallet-migracje` — `danaco-nexus-wallet` — zegar przypomnień; brak `nexus-cloud` nie blokuje startu |
 | Awaria `nexus-billing` | sekcje rozliczeń 503 z komunikatem, przepustki działają; kontrola `billing` z ostrzeżeniem, nie `ok=false` |
-| Awaria `nexus-cloud` | przepustki działają; PDF biletu → 503 „Pliki biletów są chwilowo niedostępne.”; kontrola `cloud` z ostrzeżeniem |
+| Awaria `nexus-cloud` | przepustki działają; PDF biletu — 503 „Pliki biletów są chwilowo niedostępne.”; kontrola `cloud` z ostrzeżeniem |
 | Awaria szyny | wpisy czekają w `event_outbox`; konsumenci ponawiają połączenie 1–30 s |
-| Rotacja klucza przepustek | nowy plik `pass-encryption-key` z nowym `key_id`, stary → `pass-encryption-key-previous`; `nexus-wallet-cli rotate-pass-key` przeszyfrowuje partiami po 500; po 0 wierszy ze starym `key_id` — usunięcie pliku poprzedniego |
-| Kontrola zdrowia | `GET 127.0.0.1:<port>/health/live`; `GET 127.0.0.1:<port>/health/ready?rodzaj=lekka\|ciezka` (`{skladnik, wersja, kontrole: [...]}`, 503 przy `ok=false`). `lekka`: `postgres`, `valkey`, `valkey-events`, `jwks`. `ciezka` dodatkowo: `outbox` (> 30 min → `ok=false`), `opoznienie-konsumentow` (`nexus_events_lag_seconds{group="wallet.events"}` > 300 s → ostrzeżenie, > 1800 s → `ok=false`), `martwe-zdarzenia` (> 0 → ostrzeżenie), `przypomnienia` (ostatnie uruchomienie zegara starsze niż 45 min → ostrzeżenie), `billing` i `cloud` (niedostępność → ostrzeżenie) |
+| Rotacja klucza przepustek | nowy plik `pass-encryption-key` z nowym `key_id`, stary — `pass-encryption-key-previous`; `nexus-wallet-cli rotate-pass-key` przeszyfrowuje partiami po 500; po 0 wierszy ze starym `key_id` — usunięcie pliku poprzedniego |
+| Kontrola zdrowia | `GET 127.0.0.1:<port>/health/live`; `GET 127.0.0.1:<port>/health/ready?rodzaj=lekka\|ciezka` (`{skladnik, wersja, kontrole: [...]}`, 503 przy `ok=false`). `lekka`: `postgres`, `valkey`, `valkey-events`, `jwks`. `ciezka` dodatkowo: `outbox` (> 30 min — `ok=false`), `opoznienie-konsumentow` (`nexus_events_lag_seconds{group="wallet.events"}` > 300 s — ostrzeżenie, > 1800 s — `ok=false`), `martwe-zdarzenia` (> 0 — ostrzeżenie), `przypomnienia` (ostatnie uruchomienie zegara starsze niż 45 min — ostrzeżenie), `billing` i `cloud` (niedostępność — ostrzeżenie) |
 | Metryki | `/metrics` na 9341: `http_requests_total`, `http_request_duration_seconds`, metryki szyny (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Biblioteka szyny”), `nexus_wallet_passes_total`, `nexus_wallet_billing_upstream_errors_total{route}`, `nexus_wallet_reminders_last_run_timestamp` |
 | Zależności zewnętrzne | Stripe pośrednio (przez `nexus-billing`) |
 
@@ -514,7 +514,7 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 | Nr | Sprawa | Warianty | Rekomendacja |
 |---|---|---|---|
 | O-05 | Przepustki Wallet w Nexus Search | (a) poza indeksem w etapie 1; (b) indeksowane bez kodu, numeru i notatek (krok „Dokumenty dla Nexus Search”, +1,5 osd) | (a) — zgodnie z `docs/architecture/search.md`, decyzja „wyłączenia z indeksu” |
-| W-1 | Operacje płatności z ekranów Wallet | (a) Wallet tylko widok, przyciski → `{home}/billing`; (b) formularze zapisu w Wallet | (a) na pierwsze wydanie; (b) po danych z lejka, jeśli przejście Wallet → Home obniża konwersję (koszt ok. 3 osd) |
+| W-1 | Operacje płatności z ekranów Wallet | (a) Wallet tylko widok, przyciski — `{home}/billing`; (b) formularze zapisu w Wallet | (a) na pierwsze wydanie; (b) po danych z lejka, jeśli przejście Wallet — Home obniża konwersję (koszt ok. 3 osd) |
 | W-5 | Faktury w Nexus Search | (a) poza indeksem; (b) rodzaj `invoice` (numer, data, kwota) | (a) |
 
 ## 11. Ścieżki źródłowe sprawdzone
@@ -545,7 +545,7 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 | Typ danych | Zapis offline | Wykrycie konfliktu | Rozstrzygnięcie | Ziarnistość scalania |
 |---|---|---|---|---|
-| przepustki | nie (odczyt z pamięci klienta) | `If-Match` → 412 | klient pobiera świeży zasób i ponawia zmianę pola | pole |
+| przepustki | nie (odczyt z pamięci klienta) | `If-Match` — 412 | klient pobiera świeży zasób i ponawia zmianę pola | pole |
 | płatności | nie | — | operacje płatnicze wyłącznie online | — |
 
 **Rejestr typów zdarzeń (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Rejestr typów — stan na 2026-10-04 (nazwy nadawców)”)** — typy nadawcy `nexus-wallet`, ładunki i konsumenci: tabela w rozdziale „Zdarzenia” (jedno źródło).
@@ -583,9 +583,9 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Usługi | `wallet` (API, BFF, przekaźnik outboksu, konsumenci `wallet.events`), `wallet-reminders` + `.service`, `wallet-migracje`, `danaco-nexus-wallet.target` |
 | Porty | rozdział „Porty składnika” |
 | Magazyny | płatności: `nexus-billing` (Wallet bez danych finansowych); przepustki: `nexus_wallet` (pola szyfrowane); Valkey `wallet:summary:{sub}` bez pola metody płatności; PDF biletów w Cloud `/Wallet/` |
-| Zimny start | PostgreSQL → Valkey → Valkey szyny → `nexus-identity` → `nexus-billing` → `-migracje` → `danaco-nexus-wallet` (`9340/health/ready`) → zegar przypomnień |
+| Zimny start | PostgreSQL — Valkey — Valkey szyny — `nexus-identity` — `nexus-billing` — `-migracje` — `danaco-nexus-wallet` (`9340/health/ready`) — zegar przypomnień |
 | Rotacja sekretów | klucz przepustek (rozdział „Model danych użytkownika”), klucz sesji BFF, klucz klienta usługi, hasła Valkey; brak sekretów Stripe |
-| Swoiste awarie | `nexus-billing` niedostępny → sekcje rozliczeń 503, przepustki działają; rozjazd stanu po webhooku → runbook `nexus-billing` (ponawianie webhooków); zegar przypomnień nie działa → kontrola `przypomnienia` z ostrzeżeniem, ręcznie `nexus-wallet-cli reminders-run` |
+| Swoiste awarie | `nexus-billing` niedostępny — sekcje rozliczeń 503, przepustki działają; rozjazd stanu po webhooku — runbook `nexus-billing` (ponawianie webhooków); zegar przypomnień nie działa — kontrola `przypomnienia` z ostrzeżeniem, ręcznie `nexus-wallet-cli reminders-run` |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

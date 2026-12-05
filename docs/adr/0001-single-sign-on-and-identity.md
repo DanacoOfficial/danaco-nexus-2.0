@@ -16,7 +16,7 @@
 |---|---|
 | Temat | jeden dostawca OIDC Nexus Home: OAuth 2.1, PKCE, ES256, JWKS; sesje przeglądarkowe, klucze urządzeń, tokeny aplikacji natywnych; MFA, passkeys, logowanie zewnętrzne, SSO organizacji; lista urządzeń i cofanie; SSO do Nextcloud i katalog OIDC Stalwarta; unieważnianie przy zmianie hasła (audyt 06); wygaszenie `nexus-mail-accounts` i kont `nexus-account` |
 | Warstwa | fundament |
-| Składnik wykonujący | `tozsamosc` → repozytorium `nexus-home/kod/konta` (identyfikator techniczny `identity`, `n = 1`, porty 9210–9219) |
+| Składnik wykonujący | `tozsamosc` — repozytorium `nexus-home/kod/konta` (identyfikator techniczny `identity`, `n = 1`, porty 9210–9219) |
 | Dokumenty źródłowe | `docs/architecture/product-vision.md`; `docs/architecture/overview.md`, rozdziały „Rozstrzygnięcia wiążące (2026-10-04)”, „Tożsamość: jeden dostawca OIDC”, „Kontrakty wspólne”, „Decyzje architektoniczne (ADR)”, „Kontrola zgodności dokumentacji i kodu” i „Sprawy do decyzji właściciela”; `docs/architecture/ecosystem-structure.md`, rozdziały „Ścieżki użytkownika” i „Stan ujednolicenia plików”; plan wykonawczy `overview` (poza repozytorium), rozdziały „Stan dokumentów i ustalenia obowiązujące”, „Etapy wykonania”, „Kolejność składników i harmonogram”, „Ścieżka krytyczna”, „Potok repozytoriów” i „Obecny system i start bez migracji”; `docs/architecture/identity.md`; plan wykonawczy `identity` (poza repozytorium); `docs/architecture/mail.md`, decyzje „Katalog OIDC Nexus Home”, „Nazwa użytkownika w Stalwarcie = oświadczenie `nexus_mail_account`” i „Konto Stalwarta dla każdego konta Nexus Home”; `docs/architecture/memory.md` (punkt decyzji zgód); `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”; audyt `materialy/audyt/06-audyt-2026-10-03/` |
 | Stan kodu źródłowego | `nexus-ai` `main` `1166b63a` (odczyt 2026-10-04); `nexus-one-1`; `nexus-mail/nexus-mail-accounts` |
 | Data | 2026-10-04 |
@@ -73,8 +73,8 @@ Kryterium całości: jedno konto Nexus Home otwiera Nexus Home, 10 aplikacji Fre
 | Hasła Argon2, licznik prób | `api/auth.py` (`LoginThrottle`), `portal/konta.py` | Argon2id, blokada po `LOGIN_MAX_FAILURES` | Argon2id, blokada 15 min po 10 próbach | kod Nexus AI + licznik w Valkey (audyt 06) |
 | MFA (TOTP, kody zapasowe) | brak | `mfa/` | `auth/totp*` | implementacja w Pythonie; testy obu źródeł jako specyfikacja |
 | Passkeys (WebAuthn L3) | brak | `mfa/webauthn*` | `auth/passkey*` | jak wyżej |
-| Google, Microsoft, Apple, GitHub | brak | brak | `oauth/providers.ts` | jw. |
-| Organizacje, SSO OIDC/SAML, domena DNS TXT | brak (`oidc/zasady.py` — etap organizacji i SSO) | schemat bez przepływu | `organizations/sso.service.ts` | jw. |
+| Google, Microsoft, Apple, GitHub | brak | brak | `oauth/providers.ts` | jak wyżej |
+| Organizacje, SSO OIDC/SAML, domena DNS TXT | brak (`oidc/zasady.py` — etap organizacji i SSO) | schemat bez przepływu | `organizations/sso.service.ts` | jak wyżej |
 | Klucze urządzeń `nxd_` | `device_tokens` (3 aktywne, wszystkie właściciela instalacji) | — | — | przeniesione 1:1, bez wydawania nowych |
 | Sync Chromium | — | — | `nexus-sync/*` (JWKS Nexusa) | zostaje w `nexus-one` jako serwer zasobów |
 
@@ -109,10 +109,10 @@ Dane produkcyjne do przeniesienia (migracja z Nexusa 1.0 — poza planem 2.0): 2
 | 4 | Rotacja kluczy ES256: klucz `next` w JWKS ≥ 24 h przed pierwszym podpisem; `retired` w JWKS 24 h po wycofaniu; rotacja planowa co 90 dni | Stalwart pobiera JWKS dla nieznanego `kid` dopiero po ≥ 300 s; 24 h pokrywa pamięć JWKS wszystkich serwerów zasobów i 15 min życia tokenu | podpis nowym kluczem od razu (dzisiejsze `oidc/klucze.py`) |
 | 5 | Ekrany `/zaloguj*` buduje `nexus-home`, podaje Caddy na hoście wystawcy; `nexus-identity` nie ma interfejsu, tylko API interakcji i ciasteczko `__Host-nexus_id` | jeden system interfejsu konta; to samo pochodzenie dla ciasteczka i API; zgodne z `docs/architecture/home.md` 2.8 | ekrany w `nexus-identity` (`/logowanie…`, wersja 2) |
 | 6 | Każda aplikacja przeglądarkowa jest poufnym klientem BFF `nexus-<id>-web` z `private_key_jwt`; tokeny tylko w backendzie; brak publicznych klientów SPA | tokeny poza magazynem przeglądarki (XSS); jednolite cofanie przez `identity.session.revoked` | klienci SPA z tokenami w pamięci przeglądarki |
-| 7 | Zakresy wewnętrzne: jeden `nexus.<id>.internal` na serwer zasobów; najmniejsze uprawnienie przez listę `x-nexus-clients` przy każdej trasie OpenAPI (klient spoza listy → `403 brak-uprawnien`, `reason=client_not_allowed`) | rozstrzygnięcie wiążące „Tokeny”; jedna reguła sprawdzana biblioteką `nexus-identity-client` | zakresy drobne `nexus.<id>.internal` (wycofane) |
+| 7 | Zakresy wewnętrzne: jeden `nexus.<id>.internal` na serwer zasobów; najmniejsze uprawnienie przez listę `x-nexus-clients` przy każdej trasie OpenAPI (klient spoza listy — `403 brak-uprawnien`, `reason=client_not_allowed`) | rozstrzygnięcie wiążące „Tokeny”; jedna reguła sprawdzana biblioteką `nexus-identity-client` | zakresy drobne `nexus.<id>.internal` (wycofane) |
 | 8 | **Oświadczenie konta pocztowego: `nexus_mail_account`** (adres skrzynki albo adres techniczny `u<sub bez myślników>@accounts.nexus.invalid`) w każdym tokenie z `aud` `nexus-mail`; `nexus_mailbox` (adres skrzynki, tylko gdy istnieje) zostaje oświadczeniem do wyświetlania; token z `aud` `nexus-mail` dostaje **każde aktywne konto** | zamyka sprawę N14 (`docs/architecture/overview.md`; brak źródła definicji) i uzgodnienie „oświadczenia adresu pocztowego” (`docs/architecture/ecosystem-structure.md`). Calendar i Contacts działają w Free bez skrzynki i łączą się ze Stalwartem tym samym kontem (`docs/architecture/mail.md`, decyzje „Nazwa użytkownika w Stalwarcie = oświadczenie `nexus_mail_account`” i „Konto Stalwarta dla każdego konta Nexus Home”); identity wylicza wartość z `accounts.mailbox_address` albo `sub` — bez nowej kolumny | `claimUsername` = `nexus_mailbox` z odmową `invalid_target` bez skrzynki — łamie działanie Calendar/Contacts w Free |
 | 9 | Zakres aplikacji `nexus.<id>` w tokenie użytkownika obejmuje zakresy wąskie: dla `aud` danej aplikacji identity wypisuje w `scope` także `nexus.<id>.read` i `nexus.<id>.write`; wymiana tokenu (warstwa 3) daje wyłącznie zakres wąski z decyzji zgody | Stalwart (`requireScopes` = [`nexus.mail.write`], `docs/architecture/mail.md`, decyzja „Katalog OIDC Nexus Home”) przyjmuje wtedy tokeny użytkownika i tokeny wymienione bez względu na to, czy lista oznacza „wszystkie”, czy „dowolny”; katalog zakresów `nexus-entitlements` bez zmian | osobny zestaw zakresów dla Stalwarta |
-| 10 | Limit urządzeń: przekroczenie `home.devices` → `429 limit-planu` (problem+json z `limit_name=home.devices`, `limit`, `used`, `requested`, `upgrade_url`, `devices`) | rozstrzygnięcie wiążące „Błędy HTTP” (`limit-planu` = 429); w plikach składnika jest 402 — do poprawy (rozdział „Stan ujednolicenia plików składników”) | 402 |
+| 10 | Limit urządzeń: przekroczenie `home.devices` — `429 limit-planu` (problem+json z `limit_name=home.devices`, `limit`, `used`, `requested`, `upgrade_url`, `devices`) | rozstrzygnięcie wiążące „Błędy HTTP” (`limit-planu` = 429); w plikach składnika jest 402 — do poprawy (rozdział „Stan ujednolicenia plików składników”) | 402 |
 | 11 | Wymiana tokenu: przed wydaniem identity woła punkt decyzji zgód `POST /api/memory/v1/internal/grants/authorize`; token zawiera `act.sub`, `run_id`, `grant_id`; do wydania `nexus-memory` — decyzja z tabeli `consents` | `docs/architecture/overview.md` 10.3 i ADR 9; Memory jest jedynym wystawcą zgód | zgody w identity na stałe |
 | 12 | Klucze `nxd_`: przeniesione 1:1, ważne do wygaszenia (warunek wygaszenia kluczy `nxd_`), **wygasają po 90 dniach bez użycia**; identity nie wydaje nowych | audyt 06 pkt 3 („termin ważności odnawiany przy użyciu, np. 90 dni bezczynności”); dziś wszystkie 3 klucze należą do właściciela instalacji | klucze bez terminu do wygaszenia kluczy `nxd_` |
 | 13 | Zmiana hasła cofa: sesje przeglądarkowe, rodziny tokenów (BFF i natywne), klucze `nxd_`, hasła aplikacji Nextcloud i Stalwarta — wszystko poza bieżącym oknem/urządzeniem; reset hasła cofa wszystko (rozdział „Unieważnianie przy zmianie hasła i innych zdarzeniach bezpieczeństwa”) | audyt 06 pkt 3; rekomendacja w sprawie „Cofanie przy zmianie hasła” | cofanie tylko kluczy z sesją okna (dzisiejsze zachowanie z commita `29a007c1`) |
@@ -200,7 +200,7 @@ flowchart LR
 | Klucze podpisu | `<srod>/identity/sekrety/oidc-klucze/<kid>.pem` (0600, katalog 0700) + `<kid>.state` | osobne | osobne |
 | Kolejność startu | identity przed Stalwartem (`After=identity` w jednostce Stalwarta) — Stalwart pobiera discovery przy starcie | — | — |
 
-Caddy (z rejestru `nexus-platform/uslugi/skladniki.json`, polecenie `nexus-platform caddy renderuj`): `/.well-known/openid-configuration`, `/.well-known/oauth-authorization-server`, `/.well-known/jwks.json`, `/.well-known/apple-developer-domain-association.txt`, `/oauth/*`, `/api/identity/v1/*` → 127.0.0.1:<port>; `/zaloguj*` → pliki `nexus-home`; port 9211 nie jest publikowany. Nagłówki: `Cache-Control: no-store` dla `/oauth/*` i `/api/identity/v1/*`, HSTS także na odpowiedziach 401.
+Caddy (z rejestru `nexus-platform/uslugi/skladniki.json`, polecenie `nexus-platform caddy renderuj`): `/.well-known/openid-configuration`, `/.well-known/oauth-authorization-server`, `/.well-known/jwks.json`, `/.well-known/apple-developer-domain-association.txt`, `/oauth/*`, `/api/identity/v1/*` — 127.0.0.1:<port>; `/zaloguj*` — pliki `nexus-home`; port 9211 nie jest publikowany. Nagłówki: `Cache-Control: no-store` dla `/oauth/*` i `/api/identity/v1/*`, HSTS także na odpowiedziach 401.
 
 ---
 
@@ -215,7 +215,7 @@ Pełna specyfikacja tras: `docs/architecture/identity.md` A.4. Poniżej obowiąz
 | GET | `/.well-known/openid-configuration` | dopisać `client_credentials`, `token-exchange`, `private_key_jwt`, `introspection_endpoint`, `claims_supported` (`nexus_plan`, `nexus_active`, `nexus_tier`, `nexus_org`, `nexus_ent_v`, `nexus_mail_account`, `nexus_mailbox`, `amr`, `acr`), `authorization_response_iss_parameter_supported=true` |
 | GET | `/.well-known/oauth-authorization-server` | nowe (RFC 8414) |
 | GET | `/.well-known/jwks.json` | klucze `next` + `current` + `retired`; `Cache-Control: max-age=300` |
-| GET | `/oauth/authorize` | `prompt` ∈ {`none`, `login`, `consent`, `create`}, `max_age`, `acr_values=urn:nexus:acr:mfa`, `resource`, `device_id`, `device_name`; brak sesji → `302 /zaloguj?interakcja=<id>` (`prompt=create` → `/zaloguj/rejestracja?interakcja=<id>`) |
+| GET | `/oauth/authorize` | `prompt` ∈ {`none`, `login`, `consent`, `create`}, `max_age`, `acr_values=urn:nexus:acr:mfa`, `resource`, `device_id`, `device_name`; brak sesji — `302 /zaloguj?interakcja=<id>` (`prompt=create` — `/zaloguj/rejestracja?interakcja=<id>`) |
 | POST | `/oauth/token` | dopisać `client_credentials`, `urn:ietf:params:oauth:grant-type:token-exchange`, uwierzytelnienie `private_key_jwt` (wyjątek `client_secret_basic` tylko `nexus-cloud-web`) |
 | GET, POST | `/oauth/userinfo` | CORS dla pochodzeń z rejestru aplikacji |
 | POST | `/oauth/revoke` | bez zmian (RFC 7009, unieważnia rodzinę) |
@@ -230,7 +230,7 @@ Błędy tras `/oauth/*`: RFC 6749 §5.2 (wymóg protokołu); pozostałe trasy: R
 | Grupa | Trasy |
 |---|---|
 | Interakcja | `GET /api/identity/v1/interactions/{id}` (kroki: `password`, `mfa`, `enroll_mfa`, `consent`, `device_limit`); `POST …/{id}/consent`, `…/{id}/continue`, `…/{id}/abort`, `…/{id}/devices/{device_id}/revoke` |
-| Rejestracja | `POST /api/identity/v1/registrations` (`Idempotency-Key` obowiązkowy; `source` → `signup_context`), `…/registrations/verify`, `…/registrations/verify/resend`, `POST /api/identity/v1/trial-accounts` |
+| Rejestracja | `POST /api/identity/v1/registrations` (`Idempotency-Key` obowiązkowy; `source` — `signup_context`), `…/registrations/verify`, `…/registrations/verify/resend`, `POST /api/identity/v1/trial-accounts` |
 | Logowanie | `POST /api/identity/v1/sessions` (hasło; zawsze dwie weryfikacje Argon2), `…/sessions/mfa/totp`, `…/sessions/mfa/recovery-code`, `…/sessions/mfa/passkey/options`, `…/sessions/mfa/passkey`, `…/sessions/passkey/options`, `…/sessions/passkey`, `…/sessions/mfa/enroll/totp`; `GET`/`DELETE /api/identity/v1/sessions/current` |
 | Zewnętrzni i SSO | `GET /api/identity/v1/external/providers`, `GET …/external/{provider}/start`, `GET|POST …/external/{provider}/callback`; `POST /api/identity/v1/sso/discover`, `GET …/sso/{connection_id}/start`, `GET …/sso/{connection_id}/oidc/callback`, `POST …/sso/{connection_id}/saml/acs`, `GET …/sso/{connection_id}/saml/metadata` |
 | Odzyskiwanie | `POST /api/identity/v1/password-resets` (odpowiedź przed wysyłką poczty), `…/password-resets/complete`, `POST /api/identity/v1/email-changes/confirm` |
@@ -242,7 +242,7 @@ Odpowiedź kroku: `200 {"next": "<krok>", …}` albo `200 {"redirect_to": "<adre
 
 | Obszar | Trasy | Świeże uwierzytelnienie (`auth_time` ≤ 600 s) |
 |---|---|---|
-| Tożsamość | `GET`, `PATCH /api/identity/v1/me` (`locale`, `time_zone`, `company` → `422`; właścicielem jest Nexus Home) | — |
+| Tożsamość | `GET`, `PATCH /api/identity/v1/me` (`locale`, `time_zone`, `company` — `422`; właścicielem jest Nexus Home) | — |
 | Hasło, adres | `POST /me/password`, `POST /me/email` | tak |
 | MFA | `GET /me/mfa`; `POST /me/mfa/totp`, `POST /me/mfa/totp/confirm`, `DELETE /me/mfa/totp`, `POST /me/mfa/recovery-codes` | tak (poza `GET` i `confirm`) |
 | Passkeys | `GET /me/passkeys`, `POST /me/passkeys/options`, `POST /me/passkeys`, `PATCH`/`DELETE /me/passkeys/{id}` | tak dla `options` i `DELETE` |
@@ -253,7 +253,7 @@ Odpowiedź kroku: `200 {"next": "<krok>", …}` albo `200 {"redirect_to": "<adre
 | Dziennik | `GET /me/security-events?limit=&cursor=` | — |
 | Eksport, usunięcie | `POST /me/exports`, `POST /me/deletion` (`USUWAM`, `Idempotency-Key`), `GET /me/deletion` | tak |
 
-Brak świeżego uwierzytelnienia → `401 wymagane-logowanie` z `reason=reauthentication`, `max_age: 600`, `login_url`; klient ponawia przez `/oauth/authorize?prompt=login&max_age=600`.
+Brak świeżego uwierzytelnienia — `401 wymagane-logowanie` z `reason=reauthentication`, `max_age: 600`, `login_url`; klient ponawia przez `/oauth/authorize?prompt=login&max_age=600`.
 
 ### 5.4 Organizacje (`aud` `nexus-identity`, zakres `nexus.identity`)
 
@@ -272,7 +272,7 @@ Brak świeżego uwierzytelnienia → `401 wymagane-logowanie` z `reason=reauthen
 | POST | `/oauth/introspect` | `nexus-ai-service`, `nexus-mail-service` |
 | `*` | `/api/identity/v1/internal/admin/*` (nagłówek `X-Nexus-Operator`, treść `{"reason"}`) | `nexus-platform-service` |
 | GET, POST | `/api/identity/v1/internal/queues*` (`deletion_receipts`, `event_outbox`) | `nexus-platform-service` |
-| GET | `/health/live`, `/health/ready?rodzaj=lekka|ciezka` (port HTTP usługi), `/metrics` (9211) | bez tokenu; nagłówki proxy → 403 |
+| GET | `/health/live`, `/health/ready?rodzaj=lekka|ciezka` (port HTTP usługi), `/metrics` (9211) | bez tokenu; nagłówki proxy — 403 |
 
 Trasy operatora: `GET …/admin/accounts?q=`, `GET …/admin/accounts/{sub}?include=devices,security_events,mfa`, `POST …/{sub}/disable`, `…/enable`, `…/revoke-sessions`, `…/mfa/reset`, `PUT …/{sub}/mailbox-address`, `POST …/{sub}/deletion`, `GET …/{sub}/security-events`, `GET …/admin/deletions?status=delivering&older_than=`, `GET|PUT …/admin/clients[/{client_id}]`, `POST …/admin/signing-keys/rotate`. Operator nie zresetuje własnego MFA ani nie zablokuje własnego konta (`403`).
 
@@ -281,10 +281,10 @@ Trasy operatora: `GET …/admin/accounts?q=`, `GET …/admin/accounts/{sub}?incl
 | Trasa | Składnik | Token (`client_id`, `aud`, zakres) | Kiedy |
 |---|---|---|---|
 | `GET /api/billing/v1/entitlements/{sub}` (port wewnętrzny 9231, `If-None-Match`) | `nexus-billing` | `nexus-identity-service`, `nexus-billing`, `nexus.billing.internal` | brak migawki w Valkey (TTL 300 s) |
-| `POST /api/billing/v1/internal/entitlements/lookups` | `nexus-billing` | jw. | rozgrzewanie po starcie, kontrola po oknie przełączenia tożsamości, płatności i profilu Home |
-| `POST /api/billing/v1/internal/entitlements/{sub}/reservations`, `…/{id}/commit`, `DELETE …/{id}` | `nexus-billing` | jw. | nowa instalacja (`home.devices`) |
-| `PUT /api/billing/v1/internal/entitlements/{sub}/usage/home.devices` | `nexus-billing` | jw. | po cofnięciu urządzenia lub klucza |
-| `GET /api/billing/v1/internal/org-subscriptions/{org_id}` | `nexus-billing` | jw. | rozwiązanie organizacji |
+| `POST /api/billing/v1/internal/entitlements/lookups` | `nexus-billing` | jak wyżej | rozgrzewanie po starcie, kontrola po oknie przełączenia tożsamości, płatności i profilu Home |
+| `POST /api/billing/v1/internal/entitlements/{sub}/reservations`, `…/{id}/commit`, `DELETE …/{id}` | `nexus-billing` | jak wyżej | nowa instalacja (`home.devices`) |
+| `PUT /api/billing/v1/internal/entitlements/{sub}/usage/home.devices` | `nexus-billing` | jak wyżej | po cofnięciu urządzenia lub klucza |
+| `GET /api/billing/v1/internal/org-subscriptions/{org_id}` | `nexus-billing` | jak wyżej | rozwiązanie organizacji |
 | `GET /api/home/v1/internal/accounts/{sub}/preferences` | `nexus-home` | `nexus-identity-service`, `nexus-home`, `nexus.home.internal` | brak kopii `locale`/`time_zone` |
 | `GET /api/platform/v1/internal/operator-roles/{sub}` | `nexus-platform` | `nexus-identity-service`, `nexus-platform`, `nexus.platform.internal` | zakres `nexus.platform` przy `/authorize`, wymianie kodu i odświeżeniu |
 | `POST /api/memory/v1/internal/grants/authorize` | `nexus-memory` | `nexus-identity-service`, `nexus-memory`, `nexus.memory.internal` | każda wymiana tokenu (decyzja „Wymiana tokenu”) |
@@ -332,7 +332,7 @@ Trasy operatora: `GET …/admin/accounts?q=`, `GET …/admin/accounts/{sub}?incl
 | Fundament | `nexus.home`, `nexus.identity`, `nexus.billing`; `nexus.platform` (operator) | `nexus.platform` tylko przy `amr` z `mfa`/`hwk` i wpisie `operator_roles` (bez pamięci podręcznej) |
 | Aplikacje Free | `nexus.<id>` (`nexus.mail`, `nexus.one`, `nexus.cloud`, `nexus.photos`, `nexus.calendar`, `nexus.contacts`, `nexus.password`, `nexus.wallet`, `nexus.chat`, `nexus.search`); wąskie `nexus.<id>.read`, `nexus.<id>.write`; Nexus One: `nexus.one.sync`, `nexus.one.policy` | dla `nexus_active=true`; identity rozwija `nexus.<id>` o wąskie w tokenie z `aud` `nexus-<id>` (decyzja „Zakres aplikacji w tokenie użytkownika obejmuje zakresy wąskie”) |
 | Premium | `nexus.agent`, `nexus.ai`, `nexus.memory`, `nexus.workspace`, `nexus.builder`, `nexus.studio`, `nexus.video`, `nexus.audio`, `nexus.agents` | tylko `nexus_plan=premium` |
-| Wewnętrzne | `nexus.<id>.internal` | tylko tokeny usług; w żądaniu klienta użytkownika → `invalid_scope` |
+| Wewnętrzne | `nexus.<id>.internal` | tylko tokeny usług; w żądaniu klienta użytkownika — `invalid_scope` |
 | Aliasy przejściowe (≥ 180 dni) | `nexus.sync` ≡ `nexus.one.sync`, `nexus.browser_policy` ≡ `nexus.one.policy`, `nexus.assistant` ≡ `nexus.agent`; `aud` `nexus-one-sync` i `nexus-api` | do wygaśnięcia ostatniej wersji Nexus One, która ich żąda |
 
 Wzór: `zakresy_tokenu = żądane ∩ allowed_scopes(klient) ∩ dozwolone(nexus_plan, nexus_active)`; liczony przy `/authorize`, wymianie kodu i **każdym odświeżeniu** — spadek planu zawęża zakres następnego access tokenu bez wylogowania. Katalog `dozwolone` jest w bibliotece `nexus-entitlements` (właściciel: `platnosci`, część „Model uprawnień Free/Premium”; temat: rozstrzygnięcie „Model uprawnień Free/Premium”).
@@ -342,7 +342,7 @@ Wzór: `zakresy_tokenu = żądane ∩ allowed_scopes(klient) ∩ dozwolone(nexus
 | Element | Wartość |
 |---|---|
 | Żądanie | `POST /oauth/token`, `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`, `subject_token` (access token użytkownika z `nexus.agent`), `actor_token` (token usługi Premium), `audience=nexus-<id aplikacji Free>`, `scope=nexus.<id>.read|write` |
-| Warunki | migawka `nexus_plan=premium` ∧ `nexus_active=true` (inaczej `400 invalid_target`); `POST /api/memory/v1/internal/grants/authorize` → `allow` (inaczej `400 invalid_scope`); klient aktora na liście `x-nexus-clients` (inaczej `400 unauthorized_client`); `audience` wyłącznie aplikacji Free |
+| Warunki | migawka `nexus_plan=premium` ∧ `nexus_active=true` (inaczej `400 invalid_target`); `POST /api/memory/v1/internal/grants/authorize` — `allow` (inaczej `400 invalid_scope`); klient aktora na liście `x-nexus-clients` (inaczej `400 unauthorized_client`); `audience` wyłącznie aplikacji Free |
 | Wynik | token z `aud` aplikacji, zakresem wąskim, `act: {"sub": "<client_id usługi>"}`, `run_id`, `grant_id`; dla `aud` `nexus-mail` także `nexus_mail_account` |
 | Dziennik | `security_events` `token.exchanged` (`act.sub`, `audience`, `scope`, `grant_id`) |
 
@@ -398,27 +398,27 @@ Przejście między aplikacjami: BFF drugiej aplikacji wykonuje `/oauth/authorize
 | Przepływ | kod + PKCE przez przeglądarkę systemową (RFC 8252): pętla zwrotna `http://127.0.0.1:<dowolny port>/oauth/callback` (desktop), App Links / schemat prywatny (Android, Expo), `chrome.identity` (rozszerzenie) |
 | Instalacja | parametr `device_id` (identyfikator instalacji) i `device_name`; para (`account_id`, `client_id`, `installation_id`) = jedno urządzenie; ponowne logowanie tej samej instalacji kończy jej poprzednią rodzinę i nie zajmuje nowego miejsca |
 | Limit `home.devices` | Free 5, Premium 10 (wartości do decyzji właściciela, `docs/architecture/billing.md`, sprawa „Liczba urządzeń Free / Premium”); liczą się urządzenia klientów z `counts_to_device_limit=true` i aktywne `device_keys`; sesje przeglądarkowe i BFF się nie liczą |
-| Rezerwacja | przy `continue` (albo `/authorize` z sesją) dla nowej instalacji: `POST …/entitlements/{sub}/reservations {feature:"home.devices", amount:1, ttl_s:900}`, `Idempotency-Key: identity:<interaction_id>`; przekroczenie → krok `device_limit`, `429 limit-planu` z listą `devices` do cofnięcia; klient natywny po rezygnacji dostaje `error=access_denied&error_description=device_limit` |
-| Zatwierdzenie | przy wymianie kodu: wiersz `devices` + rodzina, potem `…/reservations/{id}/commit`; `409` (rezerwacja wygasła) → `invalid_grant` |
+| Rezerwacja | przy `continue` (albo `/authorize` z sesją) dla nowej instalacji: `POST …/entitlements/{sub}/reservations {feature:"home.devices", amount:1, ttl_s:900}`, `Idempotency-Key: identity:<interaction_id>`; przekroczenie — krok `device_limit`, `429 limit-planu` z listą `devices` do cofnięcia; klient natywny po rezygnacji dostaje `error=access_denied&error_description=device_limit` |
+| Zatwierdzenie | przy wymianie kodu: wiersz `devices` + rodzina, potem `…/reservations/{id}/commit`; `409` (rezerwacja wygasła) — `invalid_grant` |
 | Zwolnienie | po cofnięciu worker wysyła `PUT …/usage/home.devices {value, measured_at}` |
-| Billing niedostępny | znane urządzenie loguje się; nowe → `503 usluga-niedostepna` (`dependency=billing`), w OAuth `temporarily_unavailable`; limit nie jest omijany |
+| Billing niedostępny | znane urządzenie loguje się; nowe — `503 usluga-niedostepna` (`dependency=billing`), w OAuth `temporarily_unavailable`; limit nie jest omijany |
 
 ### 7.3 Klucze `nxd_`
 
 | Etap | Działanie |
 |---|---|
-| O1 | `device_tokens` → `device_keys` 1:1 (skrót SHA-256 bajtowo, `sesja_hash` → `session_hash`) |
+| O1 | `device_tokens` — `device_keys` 1:1 (skrót SHA-256 bajtowo, `sesja_hash` — `session_hash`) |
 | Po oknie przełączenia | weryfikacja w Nexus AI przez `POST /oauth/introspect` (`token_type_hint=nxd`, klient `nexus-ai-service`, pamięć 60 s) albo przez `nexus-identity-client`; `active:false` dla klucza cofniętego, wygasłego lub konta nieaktywnego |
 | Wygasanie | worker co godzinę cofa klucze z `last_seen_at` starszym niż 90 dni (`identity.device.revoked`, `reason=retired`) |
 | Nowe klucze | nie powstają; trasa wydawania `nxd_` w Nexus AI zwraca `410` od okna przełączenia |
-| Wygaszenie kluczy `nxd_` | wydane klienty (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) na kod + PKCE i 30 dni bez użycia kluczy → cofnięcie pozostałych, usunięcie obsługi `token_type_hint=nxd` w następnym wydaniu |
+| Wygaszenie kluczy `nxd_` | wydane klienty (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) na kod + PKCE i 30 dni bez użycia kluczy — cofnięcie pozostałych, usunięcie obsługi `token_type_hint=nxd` w następnym wydaniu |
 
 ### 7.4 Cofanie i jego skutek u serwerów zasobów
 
 | Serwer zasobów | Sprawdzanie | Czas do skutku |
 |---|---|---|
 | Aplikacje na `nexus-identity-client` / `@nexus/identity-client` | podpis z JWKS + `identity:cofniete:<sid>` w Valkey (zapis przy każdym unieważnieniu, TTL 15 min; składniki mają ACL tylko do odczytu tego prefiksu) | natychmiast |
-| BFF aplikacji | jw. + usunięcie własnej sesji po `identity.session.revoked` (`session_id`) | natychmiast |
+| BFF aplikacji | jak wyżej + usunięcie własnej sesji po `identity.session.revoked` (`session_id`) | natychmiast |
 | Serwer Sync Nexus One | dziś tylko JWKS; po decyzji „Serwer Sync Nexus One przechodzi na `@nexus/identity-client`” — jak aplikacje | dziś ≤ 15 min, docelowo natychmiast |
 | Stalwart (katalog OIDC) | tylko JWKS | ≤ 15 min; hasła aplikacji cofa `nexus-mail` po zdarzeniu |
 | Nextcloud | sesja `user_oidc` + hasła aplikacji | hasła aplikacji po zdarzeniu; sesja webowa do wylogowania zwrotnego (sprawa „Wylogowanie zwrotne (back-channel logout) do Nextcloud i Stalwarta” z `docs/architecture/identity.md`) |
@@ -431,12 +431,12 @@ Przejście między aplikacjami: BFF drugiej aplikacji wykonuje `/oauth/authorize
 | Funkcja | Zachowanie | Specyfikacja (testy przenoszone 1:1) |
 |---|---|---|
 | TOTP (RFC 6238) | sekret szyfrowany AES-GCM kluczem z pliku 0600 (`DANACO_NEXUS_2_IDENTITY_DATA_KEY_FILE`, dane powiązane `tabela:kolumna:id`); ochrona przed ponownym użyciem kroku (`last_used_step`); potwierdzenie kodem wydaje 10 kodów zapasowych; wyłączenie kończy pozostałe sesje | `nexus-account/test/mfa-and-me.test.ts:46-165`; `nexus-mail-accounts/test/integration/services.test.ts:190,257` |
-| Kody zapasowe | 10, Argon2id, jednorazowe; regeneracja unieważnia stare | jw. |
-| Wymuszenie MFA | organizacja z `mfa_required`; klient `nexus-platform-operator` → krok `enroll_mfa` w interakcji | `organizations-sso.test.ts` |
+| Kody zapasowe | 10, Argon2id, jednorazowe; regeneracja unieważnia stare | jak wyżej |
+| Wymuszenie MFA | organizacja z `mfa_required`; klient `nexus-platform-operator` — krok `enroll_mfa` w interakcji | `organizations-sso.test.ts` |
 | Passkeys (WebAuthn L3) | RP ID `danaco-nexus.pl`, origin = host wystawcy (`DANACO_NEXUS_2_IDENTITY_WEBAUTHN_ORIGINS`); logowanie bez hasła z poświadczeniami odkrywalnymi i `userVerification=required`; drugi składnik; odrzucenie cofniętego licznika; wyzwanie jednorazowe 5 min | `nexus-account/test/passkeys.test.ts:53-210`; `nexus-mail-accounts/test/integration/passkeys.test.ts:37-174` |
 | Google, Apple | OIDC z `state`, `nonce`, PKCE; Apple `form_post`, `client_secret` jako JWT ES256 (rotacja co 5 mies.), plik domeny Apple; adres przekaźnika `privaterelay.appleid.com` nie łączy się z istniejącym kontem po adresie | `nexus-account/test/oauth.test.ts`, `oauth-idp.ts` |
-| Microsoft | punkt `common`, walidacja wystawcy z `tid`; identyfikator = `tid:oid` | jw. |
-| GitHub | OAuth 2 + API adresów (tylko główny potwierdzony adres) | jw. |
+| Microsoft | punkt `common`, walidacja wystawcy z `tid`; identyfikator = `tid:oid` | jak wyżej |
+| GitHub | OAuth 2 + API adresów (tylko główny potwierdzony adres) | jak wyżej |
 | Łączenie kont | tylko przy potwierdzonym adresie u dostawcy; konto z MFA wymaga drugiego składnika; dostawca bez kompletu konfiguracji jest wyłączony | `oauth.test.ts:219` |
 | SSO organizacji | OIDC i SAML 2.0 po domenie potwierdzonej rekordem DNS TXT; wykrycie po domenie adresu (`POST /sso/discover`); polityki `mfa_required`, `password_min_length`; zdarzenia `identity.organization.membership_changed`, `identity.organization.sso_changed` | `organizations-sso.test.ts:86-304`, `saml-idp.ts` |
 
@@ -450,10 +450,10 @@ Zakres Free/Premium: wszystkie metody logowania są w Free (bez AI); SSO organiz
 
 | Etap | Kontrakt |
 |---|---|
-| Dziś | Caddy `forward_auth` → `GET /api/auth/sso` Nexus AI, nagłówek `X-Nexus-User`, sekret z `<katalog konfiguracji serwera>/caddy/chmura-sso-sekret*` |
+| Dziś | Caddy `forward_auth` — `GET /api/auth/sso` Nexus AI, nagłówek `X-Nexus-User`, sekret z `<katalog konfiguracji serwera>/caddy/chmura-sso-sekret*` |
 | Od okna przełączenia (przejściowo) | `GET /api/identity/v1/sso/forward-auth` na 127.0.0.1:<port> (nie publikowana); ciasteczko domeny nadrzędnej `nexus_id_cloud` (HttpOnly, Secure, `Domain=danaco-nexus.pl`, osobny token związany z `browser_sessions.id`); odpowiedź `204` + `X-Nexus-User` (uid z `GET /api/cloud/v1/internal/accounts/{sub}`) albo `302 {home}/api/home/v1/auth/login?return_to=…` |
 | Docelowo (krok „Kontrakty SSO po stronie identity”) | `user_oidc` jako klient `nexus-cloud-web`: discovery `{issuer}/.well-known/openid-configuration`, identyfikator = `sub`, zakres `nexus.cloud`, wylogowanie przez `end_session_endpoint`; klienci WebDAV — hasła aplikacji wydawane przez `nexus-cloud` po okazaniu tokenu z `aud` `nexus-cloud`; Login Flow v2 dla programów Nextcloud; `nexus_id_cloud` i `forward_auth` usunięte |
-| Zdarzenia dla `nexus-cloud` | `identity.device.revoked`, `identity.session.revoked`, `identity.credentials.changed` → cofnięcie haseł aplikacji; `identity.account.deleted` → usunięcie konta Nextcloud i `receipts/cloud` |
+| Zdarzenia dla `nexus-cloud` | `identity.device.revoked`, `identity.session.revoked`, `identity.credentials.changed` — cofnięcie haseł aplikacji; `identity.account.deleted` — usunięcie konta Nextcloud i `receipts/cloud` |
 
 ### 9.2 Stalwart (Nexus Mail) — katalog OIDC
 
@@ -487,18 +487,18 @@ Jedna funkcja `revoke_account_credentials(account_id, scope, keep)` w `nexus-ide
 | Zdarzenie wyzwalające | Sesje `__Host-nexus_id` | Rodziny BFF | Rodziny natywne (Nexus One, aplikacje) | Klucze `nxd_` | Hasła aplikacji Nextcloud i Stalwarta | Zdarzenia |
 |---|---|---|---|---|---|---|
 | Zmiana hasła (`POST /me/password`, świeże uwierzytelnienie) | wszystkie poza bieżącą | wszystkie poza związanymi z bieżącą sesją | wszystkie poza bieżącym urządzeniem (gdy zmiana z aplikacji natywnej) | wszystkie poza bieżącym (gdy zmiana z klucza) | wszystkie (przez zdarzenie) | `identity.credentials.changed` (`kind=password`, `action=changed`, `revoked_sessions`, `revoked_device_keys`), `identity.session.revoked` (`reason=password`), `identity.device.revoked` (`reason=password`) |
-| Reset hasła (`POST /password-resets/complete`) | wszystkie | wszystkie | wszystkie | wszystkie | wszystkie | jw. |
+| Reset hasła (`POST /password-resets/complete`) | wszystkie | wszystkie | wszystkie | wszystkie | wszystkie | jak wyżej |
 | Wyłączenie TOTP, usunięcie passkey, odłączenie konta zewnętrznego | wszystkie poza bieżącą | poza bieżącą sesją | bez zmian | bez zmian | bez zmian | `identity.credentials.changed` |
 | Reset MFA przez operatora | wszystkie | wszystkie | wszystkie | wszystkie | bez zmian | `identity.credentials.changed` (`action=reset`), `identity.session.revoked` |
 | Blokada konta (`disable`) | wszystkie | wszystkie | wszystkie | wszystkie | wszystkie | `identity.account.disabled` + `session.revoked` + `device.revoked` (`reason=disabled`) |
-| „Wyloguj wszędzie” (`revoke-others`, operator `revoke-sessions`) | wszystkie poza bieżącą / wszystkie | jw. | wszystkie | bez zmian | bez zmian | `identity.session.revoked` (`reason=revoked`) |
+| „Wyloguj wszędzie” (`revoke-others`, operator `revoke-sessions`) | wszystkie poza bieżącą / wszystkie | jak wyżej | wszystkie | bez zmian | bez zmian | `identity.session.revoked` (`reason=revoked`) |
 | Cofnięcie urządzenia z listy | — | — | rodzina urządzenia | klucz | hasła urządzenia | `identity.device.revoked` (`reason=revoked`) |
 | Ponowne użycie refresh tokenu lub kodu | — | rodzina | rodzina | — | — | `identity.session.revoked` (`reason=reuse` / `code_reuse`) |
 | Żądanie usunięcia konta | wszystkie | wszystkie | wszystkie | wszystkie | wszystkie | `identity.account.deleted` + `session.revoked` + `device.revoked` (`reason=deleted`) |
 
-Dodatkowo przy zmianie i resecie hasła: wiadomość e-mail do właściciela konta z listą cofniętych urządzeń; wpis `security_events` `password.changed`; na ekranie Nexus Home lista cofniętych urządzeń (wymóg audytu 06). Weryfikacja tokenu i sesji zawsze sprawdza `konto_aktywne` → `401 konto-nieaktywne` z `reason` ∈ {`deleted`, `disabled`, `pending_deletion`} (audyt 06 pkt 7).
+Dodatkowo przy zmianie i resecie hasła: wiadomość e-mail do właściciela konta z listą cofniętych urządzeń; wpis `security_events` `password.changed`; na ekranie Nexus Home lista cofniętych urządzeń (wymóg audytu 06). Weryfikacja tokenu i sesji zawsze sprawdza `konto_aktywne` — `401 konto-nieaktywne` z `reason` ∈ {`deleted`, `disabled`, `pending_deletion`} (audyt 06 pkt 7).
 
-Testy wymagane (kroki „Naprawy audytu 06 — 7 błędów logowania i sesji” i „Tokeny aplikacji natywnych”): `tests/test_portal.py::test_zmiana_hasla_cofa_klucze_okien_i_klucze_innych_urzadzen`, `::test_zmiana_hasla_kluczem_urzadzenia_zostawia_tylko_ten_klucz`, `::test_nowe_haslo_administratora_cofa_jego_klucze_urzadzen`; `tests/test_cofanie.py::test_zmiana_hasla_cofa_rodziny_natywne_poza_biezacym_urzadzeniem`, `::test_reset_hasla_cofa_wszystko`, `::test_cofniecie_zapisuje_sid_w_valkey_przed_odpowiedzia`, `::test_credentials_changed_niesie_liczby_cofniec_bez_sekretow`; E2E na przedsionku: klucz rozszerzenia → zmiana hasła → żądanie z kluczem `401` (≤ 60 s), Nexus One → zmiana hasła w Nexus Home → odświeżenie Sync `invalid_grant`.
+Testy wymagane (kroki „Naprawy audytu 06 — 7 błędów logowania i sesji” i „Tokeny aplikacji natywnych”): `tests/test_portal.py::test_zmiana_hasla_cofa_klucze_okien_i_klucze_innych_urzadzen`, `::test_zmiana_hasla_kluczem_urzadzenia_zostawia_tylko_ten_klucz`, `::test_nowe_haslo_administratora_cofa_jego_klucze_urzadzen`; `tests/test_cofanie.py::test_zmiana_hasla_cofa_rodziny_natywne_poza_biezacym_urzadzeniem`, `::test_reset_hasla_cofa_wszystko`, `::test_cofniecie_zapisuje_sid_w_valkey_przed_odpowiedzia`, `::test_credentials_changed_niesie_liczby_cofniec_bez_sekretow`; E2E na przedsionku: klucz rozszerzenia — zmiana hasła — żądanie z kluczem `401` (≤ 60 s), Nexus One — zmiana hasła w Nexus Home — odświeżenie Sync `invalid_grant`.
 
 ---
 
@@ -554,14 +554,14 @@ Procedura według rozstrzygnięć 4 i 5 (pełny opis: `docs/architecture/identit
 
 | Krok | Działanie |
 |---|---|
-| 1 | `POST /api/identity/v1/me/deletion` (świeże uwierzytelnienie, `USUWAM`, `Idempotency-Key`); konto z własną opłacaną subskrypcją → `409 konflikt` (`conflict=state`) do decyzji w sprawie „Usunięcie konta natychmiast czy z karencją; los opłacanej subskrypcji” |
-| 2 | `POST /api/agent/v1/internal/accounts/{sub}/stop-runs` (do 20 s); `409` → procedura przerwana, konto bez zmian, klient dostaje `409 konflikt` (`conflict=runs_in_progress`, `running_runs`, `retry_after_seconds`) |
+| 1 | `POST /api/identity/v1/me/deletion` (świeże uwierzytelnienie, `USUWAM`, `Idempotency-Key`); konto z własną opłacaną subskrypcją — `409 konflikt` (`conflict=state`) do decyzji w sprawie „Usunięcie konta natychmiast czy z karencją; los opłacanej subskrypcji” |
+| 2 | `POST /api/agent/v1/internal/accounts/{sub}/stop-runs` (do 20 s); `409` — procedura przerwana, konto bez zmian, klient dostaje `409 konflikt` (`conflict=runs_in_progress`, `running_runs`, `retry_after_seconds`) |
 | 3 | jedna transakcja: `status=deleting`, cofnięcie wszystkiego (rozdział „Unieważnianie przy zmianie hasła i innych zdarzeniach bezpieczeństwa”), `deletions`, `deletion_receipts` dla odbiorców z `enabled_from` ≤ `requested_at`, `identity.account.deleted` w `event_outbox`; odpowiedź `202 {"deletion_id","status","status_url"}` |
 | 4 | odbiorcy usuwają dane i potwierdzają `POST /api/identity/v1/internal/deletions/{sub}/receipts/{skladnik}` `{"deletion_id","result":"deleted"}` (także dla nieznanego konta); kod odpowiedzi doręczenia nie jest potwierdzeniem |
 | 5 | ponowna publikacja dla odbiorców bez potwierdzenia: 1 min, 5 min, 30 min, 2 h, 8 h, potem co 24 h bez limitu; `doctor` ostrzega po 6 h, błąd po 48 h; ręczne porzucenie wyłącznie `discard` kolejki z wpisem `operator_audit` |
 | 6 | po komplecie: usunięcie danych tożsamości + `status=deleted` + `identity.account.purged` w jednej transakcji |
 
-Eksport: `POST /api/identity/v1/me/exports` → `identity.account.export_requested` → części `PUT /api/identity/v1/internal/exports/{id}/parts/{skladnik}` (termin 72 h) → `identity.account.export_ready`; archiwum 7 dni. Identity dostarcza własną część (konto, metody logowania bez sekretów, urządzenia, dziennik bezpieczeństwa).
+Eksport: `POST /api/identity/v1/me/exports` — `identity.account.export_requested` — części `PUT /api/identity/v1/internal/exports/{id}/parts/{skladnik}` (termin 72 h) — `identity.account.export_ready`; archiwum 7 dni. Identity dostarcza własną część (konto, metody logowania bez sekretów, urządzenia, dziennik bezpieczeństwa).
 
 Okres przejściowy: monolit Nexus AI jest odbiorcą `ai` (także w imieniu `agent`, `memory`, `workspace`, `builder`, `studio`, `home` do ich wydzielenia); serwer Sync — `one`; Nextcloud — `cloud` (dziś `_usun_chmure`).
 
@@ -572,13 +572,13 @@ Okres przejściowy: monolit Nexus AI jest odbiorcą `ai` (także w imieniu `agen
 | Element | Ustalenie |
 |---|---|
 | Skrypt | `nexus-platform/migrations/tozsamosc/{przenies,sprawdz}.py`, rola `nexus_identity_migrator` (`SELECT` na `nexus`, `INSERT` na `nexus_identity`), ważna tylko w oknie; uruchamia `migracja` (krok uruchamiający skrypt przeniesienia kont) |
-| Odwzorowanie | `portal_users` + konto operatora → `accounts` + `password_credentials` (`company` → `nexus-home`); `sessions` + `portal_sessions` → `browser_sessions` (`legacy_cookie`); `oidc_urzadzenia`/`oidc_rodziny`/`oidc_refresh` → `devices`/`token_families`/`refresh_tokens`; `device_tokens` → `device_keys`; `grupy` → `organizations` (`kind=group`) + `organization_members`; `portal_zgody`: zgody kasy → `subscriptions.consents` (`nexus-billing`), zgody regulaminu (dziś 0) blokują okno przy > 0 (R5 migracja z Nexusa 1.0 – poza planem 2.0); `nexus_one_usuniecia_sync` → `deletions` + `deletion_receipts` (`one`); `portal_users.active=false` → `status=disabled`; `identity.account.created` (`method=migration`) przez `event_outbox`; bez `identity.session.revoked` |
+| Odwzorowanie | `portal_users` + konto operatora — `accounts` + `password_credentials` (`company` — `nexus-home`); `sessions` + `portal_sessions` — `browser_sessions` (`legacy_cookie`); `oidc_urzadzenia`/`oidc_rodziny`/`oidc_refresh` — `devices`/`token_families`/`refresh_tokens`; `device_tokens` — `device_keys`; `grupy` — `organizations` (`kind=group`) + `organization_members`; `portal_zgody`: zgody kasy — `subscriptions.consents` (`nexus-billing`), zgody regulaminu (dziś 0) blokują okno przy > 0 (R5 migracja z Nexusa 1.0 – poza planem 2.0); `nexus_one_usuniecia_sync` — `deletions` + `deletion_receipts` (`one`); `portal_users.active=false` — `status=disabled`; `identity.account.created` (`method=migration`) przez `event_outbox`; bez `identity.session.revoked` |
 | Ciasteczka | pierwsze żądanie z `nexus_session`/`nexus_portal` bez `__Host-nexus_id` dostaje `__Host-nexus_id` z tą samą wartością, dawne ciasteczko `Max-Age=0`; obsługa do końca okna przełączenia + 30 dni |
-| Caddy | `/.well-known/*`, `/oauth/*`, `/api/identity/v1/*` → identity; `/api/auth/login`, `/api/portal/konto/*` w Nexus AI → `410` z `Location: /zaloguj` |
-| Blokada zapisu | ≤ 5 min (`/oauth/token` → 503; Chromium ponawia) |
+| Caddy | `/.well-known/*`, `/oauth/*`, `/api/identity/v1/*` — identity; `/api/auth/login`, `/api/portal/konto/*` w Nexus AI — `410` z `Location: /zaloguj` |
+| Blokada zapisu | ≤ 5 min (`/oauth/token` — 503; Chromium ponawia) |
 | Warunki wejścia | krok „Nexus AI jako klient OIDC `nexus-ai-web`” na produkcji; krok „Wydanie” planu `tozsamosc`; próby A i B na przedsionku z pomiarem czasu (`migracja.16`, `migracja.17`) |
 | Cofnięcie | Caddy wraca do Nexus AI, baza `nexus` nietknięta (skrypt tylko czyta źródło); po pierwszych zmianach kont w `nexus_identity` (okno przełączenia + ok. 1 h) — `nexus-migracje tozsamosc --odwrotnie` |
-| Kryterium | `sprawdz.py`: liczby wierszy źródło = cel, wszystkie `refresh_tokens.token_hash` obecne, suma `sha256` skrótów haseł zgodna; E2E: konto przeniesione loguje się starym hasłem → `id_token.sub` = `portal_users.id`; Nexus One odświeża token bez logowania; klucz `nxd_` → introspekcja `active:true`; `doctor --skladnik tozsamosc` → 0 |
+| Kryterium | `sprawdz.py`: liczby wierszy źródło = cel, wszystkie `refresh_tokens.token_hash` obecne, suma `sha256` skrótów haseł zgodna; E2E: konto przeniesione loguje się starym hasłem — `id_token.sub` = `portal_users.id`; Nexus One odświeża token bez logowania; klucz `nxd_` — introspekcja `active:true`; `doctor --skladnik tozsamosc` — 0 |
 
 ---
 
@@ -589,10 +589,10 @@ Okres przejściowy: monolit Nexus AI jest odbiorcą `ai` (także w imieniu `agen
 | W1 | Klienci Nexus Mail zarejestrowani w identity; E2E Nexus Mail na identity | `nexus-mail/tests/e2e` z `OIDC_ISSUER` = identity przedsionka: 20/20 `passed` |
 | W2 | Plan Stalwarta wskazuje identity (`issuerUrl`, `requireAudience` `nexus-mail`, `requireScopes`, `claimUsername` `nexus_mail_account`) | `nexus-mail-server/tests/integration/oidc-directory.test.ts` zielony z identity jako wystawcą, w tym przypadek konta bez skrzynki (`u<sub>@accounts.nexus.invalid`) i tokenu wymienionego |
 | W3 | Role `domain-admin`, `support`, `auditor` i `mail:admin` przeniesione do `operator_roles` w `nexus-platform`; płaszczyzna sterowania wołana przez `nexus-mail-service` | lista kontrolna `nexus-identity/docs/wygaszenie.md`, wszystkie pozycje z odnośnikiem do zielonego testu |
-| W4 | Funkcje `nexus-account` (MFA, passkeys, dostawcy, SSO, eksport, usunięcie) mają odpowiedniki z testami (kroki od „MFA” do „Procedura usunięcia konta” planu `tozsamosc`); rodziny i zasady profilu dzieci → `nexus-one` + rozstrzygnięcie „Model uprawnień Free/Premium”; subskrypcje → `nexus-billing`; awatar → `nexus-home` | odpowiedniki przypadków `nexus-account/service/test/{oauth,organizations-sso,passkeys,mfa-and-me,privacy}.test.ts` w `docs/wygaszenie.md` |
+| W4 | Funkcje `nexus-account` (MFA, passkeys, dostawcy, SSO, eksport, usunięcie) mają odpowiedniki z testami (kroki od „MFA” do „Procedura usunięcia konta” planu `tozsamosc`); rodziny i zasady profilu dzieci — `nexus-one` + rozstrzygnięcie „Model uprawnień Free/Premium”; subskrypcje — `nexus-billing`; awatar — `nexus-home` | odpowiedniki przypadków `nexus-account/service/test/{oauth,organizations-sso,passkeys,mfa-and-me,privacy}.test.ts` w `docs/wygaszenie.md` |
 | W5 | Tryb serwera Sync (`nexus-sync/*`, `sync-main.ts`) przeniesiony do `nexus-one`; potwierdza usunięcia jako `one` | E2E Sync `nexus-one` zielone; w teście dymnym `deletion_receipts` (`one`) z `confirmed_at` |
-| W6 | Brak danych produkcyjnych w obu systemach | skrypty `migracja` (`nexus-mail-konta`, `nexus-one`): konta = 0; wynik niezerowy → rozszerzenie `migrations/tozsamosc` przed wygaszeniem |
-| W7 | Klucze `nxd_`: klienci (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) w kanale `stable` i 30 dni bez użycia | `select count(*) from device_keys where revoked_at is null and last_seen_at > now() - interval '30 days'` → 0 |
+| W6 | Brak danych produkcyjnych w obu systemach | skrypty `migracja` (`nexus-mail-konta`, `nexus-one`): konta = 0; wynik niezerowy — rozszerzenie `migrations/tozsamosc` przed wygaszeniem |
+| W7 | Klucze `nxd_`: klienci (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) w kanale `stable` i 30 dni bez użycia | `select count(*) from device_keys where revoked_at is null and last_seen_at > now() - interval '30 days'` — 0 |
 
 Po spełnieniu warunków 1–6 z powyższej tabeli: README obu repozytoriów z adnotacją „wygaszone”, `gh repo archive` po decyzji właściciela (nieodwracalne dla zapisu — do zgłoszenia przed wykonaniem). Część `nexus-account` niebędąca kontami (serwer Sync) żyje dalej w `nexus-one`.
 
@@ -606,11 +606,11 @@ Po spełnieniu warunków 1–6 z powyższej tabeli: README obu repozytoriów z a
 | `platnosci` | migawka `GET /api/billing/v1/entitlements/{sub}`, `lookups`, rezerwacje i pomiar `home.devices`, `billing.entitlements.changed` z `version`, `free_snapshot`, katalog zakresów `nexus-entitlements`, odbiorca `membership_changed`, `receipts/billing` | kroki planu `platnosci`: „Silnik migawki dla stanów konta i subskrypcji”, od „API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py`” do „Biblioteka `nexus-entitlements`”, „Reguła zakresów i przypadki oświadczeń dla `nexus-identity`”, „Rezerwacja `home.devices` w `nexus-identity`”; „Zdarzenia, integracja z `entitlements` i usuwanie konta”, „Organizacje Business” |
 | `platforma` | szablon i kontrola jakości, konta/role/ACL Valkey (odczyt `identity:cofniete:*` dla każdego składnika), Caddy z `skladniki.json`, `GET /api/platform/v1/internal/operator-roles/{sub}`, panel na trasach `…/internal/admin/*`, rola `nexus_identity_migrator`, `After=` dla Stalwarta | kroki planu `platforma`: „Klaster PostgreSQL przedsionków 5434 i role per składnik i środowisko”, „Caddy”, „Panel operatora — API”, „Usługi per składnik fundamentu”, od „Runnery własne GitHuba” do „Promocja do produkcji wewnętrznej” |
 | `design` | komponenty `@nexus/design-react/auth` dla ekranów `/zaloguj` | krok „Komponenty ekranów logowania i MFA `@nexus/design-react/auth`” planu `design` |
-| `witryna` | przyciski „Zaloguj”, „Załóż konto” → `{home}/api/home/v1/auth/login[?screen=register&…]` | krok „Wezwania do działania” planu `witryna` |
+| `witryna` | przyciski „Zaloguj”, „Załóż konto” — `{home}/api/home/v1/auth/login[?screen=register&…]` | krok „Wezwania do działania” planu `witryna` |
 | `migracja` | uruchomienie skryptu w oknie przełączenia tożsamości, płatności i profilu Home, raport zgodności, mapa przekierowań na `/zaloguj` | kroki migracji (skrypt przeniesienia kont, raport zgodności, mapa przekierowań) |
 | `mail` | `nexus-mail-web`, `-desktop`, `-mobile`, `-service`; katalog OIDC Stalwarta (`nexus_mail_account`); konto Stalwarta dla każdego `identity.account.created`; `PUT …/accounts/{sub}/mailbox`; cofanie haseł aplikacji po `credentials.changed`/`device.revoked`; `receipts/mail` | kroki planu `mail`: „Środowiska planu `production`, `test`, `przedsionek` w `stalwart-plan`”, „Zdarzenia i trasy dla innych składników”, krok przełączenia produkcji poczty |
-| `one` | aliasy zakresów i `aud` przez ≥ 180 dni; odczyt `nexus_tier` przed zmianą `nexus_plan`; serwer Sync jako odbiorca `one` i na `@nexus/identity-client` (decyzja „Serwer Sync Nexus One przechodzi na `@nexus/identity-client`”); `nexus-one-service` zamiast sekretu HMAC; zasady profilu z danych organizacji (`oidc/zasady.py` → `nexus-one`) | plan `one` (Sync; warunek wygaszenia: tryb serwera Sync przeniesiony do `nexus-one`) |
-| `cloud` | `user_oidc` (`nexus-cloud-web`), hasła aplikacji (`oidc/chmura.py` → `nexus_cloud.app_passwords`), wylogowanie zwrotne (sprawa „Wylogowanie zwrotne (back-channel logout) do Nextcloud i Stalwarta”), `GET /api/cloud/v1/internal/accounts/{sub}`, `receipts/cloud` | kroki planu `cloud`: „Logowanie do Nextcloud przez `user_oidc` z klientem `nexus-cloud-web`; wyłączenie `user_saml`”, „Trasy usługowe dla aplikacji” |
+| `one` | aliasy zakresów i `aud` przez ≥ 180 dni; odczyt `nexus_tier` przed zmianą `nexus_plan`; serwer Sync jako odbiorca `one` i na `@nexus/identity-client` (decyzja „Serwer Sync Nexus One przechodzi na `@nexus/identity-client`”); `nexus-one-service` zamiast sekretu HMAC; zasady profilu z danych organizacji (`oidc/zasady.py` — `nexus-one`) | plan `one` (Sync; warunek wygaszenia: tryb serwera Sync przeniesiony do `nexus-one`) |
+| `cloud` | `user_oidc` (`nexus-cloud-web`), hasła aplikacji (`oidc/chmura.py` — `nexus_cloud.app_passwords`), wylogowanie zwrotne (sprawa „Wylogowanie zwrotne (back-channel logout) do Nextcloud i Stalwarta”), `GET /api/cloud/v1/internal/accounts/{sub}`, `receipts/cloud` | kroki planu `cloud`: „Logowanie do Nextcloud przez `user_oidc` z klientem `nexus-cloud-web`; wyłączenie `user_saml`”, „Trasy usługowe dla aplikacji” |
 | `photos`, `calendar`, `contacts`, `password`, `wallet`, `chat`, `search` | klient BFF `nexus-<id>-web` i `nexus-<id>-service`, `@nexus/identity-client`, odbiorca usunięcia i części eksportu; `password` — `max_age=600` przy odblokowaniu sejfu; `calendar`, `contacts` — token `aud` `nexus-mail` z `nexus_mail_account` | krok „logowanie i szkielet” każdego planu |
 | `agent-nexus` | `POST /api/agent/v1/internal/accounts/{sub}/stop-runs`; klient `nexus-agent-service` z prawem wymiany tokenu; odbiorca `receipts/agent` | plan `agent-nexus` |
 | `memory` | `POST /api/memory/v1/internal/grants/authorize` (prefiks do poprawy z `/api/memory/v1/…`); klient `nexus-memory-service` z prawem wymiany | plan `memory` |

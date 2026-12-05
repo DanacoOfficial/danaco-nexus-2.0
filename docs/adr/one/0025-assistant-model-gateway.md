@@ -33,7 +33,7 @@ Dostawcy mają cztery różne formaty strumieni:
 
 ## Rozważone opcje
 
-| Kryterium | A: SDK każdego dostawcy | B: biblioteka pośrednia (np. warstwa zgodności OpenAI) | C: własne adaptery na `fetch` |
+| Kryterium | A: SDK każdego dostawcy | B: biblioteka pośrednia (na przykład warstwa zgodności OpenAI) | C: własne adaptery na `fetch` |
 |---|---|---|---|
 | Zależności i łańcuch dostaw | 4 SDK, częste wydania | jedna, ale obca abstrakcja | brak |
 | Kontrola przerwań i limitów czasu | różna per SDK | ograniczona | pełna (`AbortSignal`, limit przerwy między fragmentami) |

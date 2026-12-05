@@ -50,7 +50,7 @@ Przedsionki działają na jednej instancji (`@1`); druga instancja istnieje tylk
 
 | Sprawa | Ustalenie |
 |---|---|
-| Magazyn załączników | **przekaz** w katalogu danych `nexus-chat` (`nexus-chat/<srod>/dane/przekaz/`): plik czeka na pobranie przez odbiorców najwyżej 7 dni, potem jest usuwany; nie trafia do Nexus Cloud nadawcy i nie liczy się do miejsca planu; rozmiar pliku wg `chat.attachment_max_bytes` (Free 10 MB, plany płatne 100 MB — `docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); odbiorca zapisuje plik na urządzeniu albo — gdy ma miejsce w planie — w swoim Nexus Cloud (rozdział „Załączniki — decyzja: przekaz z urządzenia na urządzenie (decyzja właściciela 04.10.2026)”) |
+| Magazyn załączników | **przekaz** w katalogu danych `nexus-chat` (`nexus-chat/<srod>/dane/przekaz/`): plik czeka na pobranie przez odbiorców najwyżej 7 dni, potem jest usuwany; nie trafia do Nexus Cloud nadawcy i nie liczy się do miejsca planu; rozmiar pliku według `chat.attachment_max_bytes` (Free 10 MB, plany płatne 100 MB — `docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); odbiorca zapisuje plik na urządzeniu albo — gdy ma miejsce w planie — w swoim Nexus Cloud (rozdział „Załączniki — decyzja: przekaz z urządzenia na urządzenie (decyzja właściciela 04.10.2026)”) |
 | Usunięcie konta i eksport | konsument `identity.account.deleted` i `identity.account.export_requested` w grupie `chat.events` (rozstrzygnięcia wiążące „Usunięcie konta” i „Eksport danych”, załącznik „Usunięcie konta i eksport danych”) |
 | Grupa konsumentów | jedna grupa `chat.events` |
 | Zgłoszenia nadużyć | kolejka i rozstrzygnięcia w panelu operatora przez trasy wewnętrzne czatu (`docs/adr/0015-support-and-operations.md`, rozdziały „Wejścia i przebieg” i „API panelu operatora”); zdarzenie `chat.report.created` dla grupy `platform.support` |
@@ -80,7 +80,7 @@ Czat **nie zawiera AI**: żadnych podpowiedzi odpowiedzi, streszczeń, tłumacze
 | Wariant | Opis | Tożsamość OIDC | Załączniki bez miejsca w chmurze | Zdarzenia i indeks Search | Punkty Premium | Koszt utrzymania i stos | Dojrzałość protokołu i klienty | Licencja | Ocena |
 |---|---|---|---|---|---|---|---|---|---|
 | A. Własna usługa `nexus-chat` (FastAPI, WebSocket, Valkey, PostgreSQL) | protokół własny opisany w rozdziale „Interfejsy”; wzorce z `pulpit.py`, `events.py` | pełne: JWKS `nexus-identity`, `sub` = użytkownik | pełne: przekaz w katalogu danych czatu z terminem 7 dni, skan `clamd`, bez licznika miejsca | pełne: zdarzenia w kopercie `docs/adr/0004-shared-data-and-sync.md`, `search-documents` | pełne | ten sam stos co Nexus AI, bez nowych pakietów systemowych | trzeba zbudować klienta web i moduł natywny (`docs/architecture/ai.md`, rozwiązanie `docs/adr/0009-mobile-and-desktop-clients.md`) | własna | **wybrany** |
-| B. Matrix Synapse | serwer Matrix (Python, PostgreSQL), delegacja logowania do OIDC | częściowe: Synapse prowadzi własną tabelę użytkowników i urządzeń, mapowanie `sub` → `@user:domena` | brak: własne repozytorium mediów, osobny limit, trzeba moduł zastępczy | częściowe: zdarzenia trzeba wyciągać przez Application Service API, przeszukiwanie własne | częściowe: przez boty Application Service | ciężki proces, model zdarzeń DAG i rozwiązywanie stanu pod federację, której nie potrzebujemy; nowy pakiet do zatwierdzenia przez właściciela | dojrzały protokół, klienty Element, domyślne E2E w rozmowach prywatnych | AGPL-3.0 od 2023 (Element) | odrzucony |
+| B. Matrix Synapse | serwer Matrix (Python, PostgreSQL), delegacja logowania do OIDC | częściowe: Synapse prowadzi własną tabelę użytkowników i urządzeń, mapowanie `sub` — `@user:domena` | brak: własne repozytorium mediów, osobny limit, trzeba moduł zastępczy | częściowe: zdarzenia trzeba wyciągać przez Application Service API, przeszukiwanie własne | częściowe: przez boty Application Service | ciężki proces, model zdarzeń DAG i rozwiązywanie stanu pod federację, której nie potrzebujemy; nowy pakiet do zatwierdzenia przez właściciela | dojrzały protokół, klienty Element, domyślne E2E w rozmowach prywatnych | AGPL-3.0 od 2023 (Element) | odrzucony |
 | C. Matrix Dendrite / pochodne (Conduit) | lżejsze serwery Matrix | jak B | jak B | jak B | jak B | lżejsze, ale rozwój spowolniony (Dendrite w trybie utrzymania), mniejsza zgodność ze specyfikacją | jak B, słabsze | AGPL / Apache | odrzucony |
 | D. XMPP ejabberd | Erlang, MUC, MAM (archiwum), push XEP-0357, OMEMO | częściowe: uwierzytelnienie zewnętrzne przez skrypt lub OAuth, własne JID i rostery | brak: HTTP Upload XEP-0363 na własny magazyn | częściowe: hooki modułów w Erlangu | częściowe | nowy język i środowisko uruchomieniowe (Erlang/OTP) poza kompetencjami i katalogiem programów; nowy pakiet | dojrzały, rozproszone klienty o różnej jakości | GPL-2.0 | odrzucony |
 
@@ -92,7 +92,7 @@ Uzasadnienie wyboru A: warianty B–D rozwiązują federację i otwarty ekosyste
 
 | Wariant | Skutek dla Search | Skutek dla Premium | Skutek dla moderacji i historii | Nakład | Decyzja |
 |---|---|---|---|---|---|
-| Bez E2E (wybrany) | serwerowy indeks `docs/architecture/search.md` działa: `chat.message.created` → pobranie treści przez `search-documents` → indeks z listą uprawnionych członków | `chat.thread.summarize`, `chat.message.translate` działają po stronie serwera dla konta Premium, po zgodzie (zakres `nexus.agent`, dziennik dostępu agenta — `docs/architecture/memory.md`) | zgłoszenie nadużycia zawiera treść zgłoszonych wiadomości z serwera; nowe urządzenie widzi pełną historię bez kopii kluczy | w planie | **wybrany** |
+| Bez E2E (wybrany) | serwerowy indeks `docs/architecture/search.md` działa: `chat.message.created` — pobranie treści przez `search-documents` — indeks z listą uprawnionych członków | `chat.thread.summarize`, `chat.message.translate` działają po stronie serwera dla konta Premium, po zgodzie (zakres `nexus.agent`, dziennik dostępu agenta — `docs/architecture/memory.md`) | zgłoszenie nadużycia zawiera treść zgłoszonych wiadomości z serwera; nowe urządzenie widzi pełną historię bez kopii kluczy | w planie | **wybrany** |
 | E2E dla wszystkich rozmów (MLS RFC 9420 albo Olm/Megolm) | serwer nie ma treści: wyszukiwanie tylko lokalne na urządzeniu, Nexus Search widzi wyłącznie metadane (rozmowa, nadawca, czas) | punkty Premium muszą działać po stronie klienta (agent dostaje treść od klienta po jawnej zgodzie na każdą rozmowę); Agent Nexus nie ma pamięci rozmów czatu | zgłoszenie wymaga przesłania treści przez zgłaszającego (podpisane franking), historia na nowym urządzeniu wymaga kopii kluczy chronionej hasłem; podgląd w powiadomieniu tylko po odszyfrowaniu na urządzeniu | +40–60 osobodni (biblioteka MLS w Rust/WASM dla web i natywnych, kopie kluczy, weryfikacja urządzeń) | odrzucony dla pierwszego wydania |
 | Opcjonalne „rozmowy szyfrowane” 1:1 (MLS), obok zwykłych | rozmowy szyfrowane wyłączone z Nexus Search (`docs/architecture/search.md`: dokument `metadata_only`) i z punktów Premium; zwykłe jak w wariancie „Bez E2E” | jak w zdaniu obok | jak w wariancie „E2E dla wszystkich rozmów” dla rozmów szyfrowanych; `notification-previews` zwraca dla nich wyłącznie nadawcę | ok. 30 osobodni (tylko 1:1, bez grup) | NIEZNANE — do decyzji właściciela; rekomendacja: drugi etap po wydaniu, jako funkcja Free (bezpieczeństwo nie jest płatne), z typem rozmowy `kind = direct_encrypted` przewidzianym już teraz w modelu danych |
 
@@ -161,10 +161,10 @@ Format według `docs/architecture/overview.md`, załącznik „Konwencje API”:
 | GET | `/conversations?cursor&limit&updated_since` | lista rozmów z liczbą nieprzeczytanych i ostatnią wiadomością | `nexus.chat.read` |
 | POST | `/conversations` | utworzenie: `direct` (pobierz albo utwórz po `direct_key`) lub `group` (tytuł, członkowie) | `nexus.chat.write` |
 | GET | `/conversations/{id}` | szczegóły rozmowy (członek) | `nexus.chat.read` |
-| PATCH | `/conversations/{id}` | tytuł, obraz grupy (właściciel, administrator); `If-Match` → 412 `warunek-niespelniony` | `nexus.chat.write` |
+| PATCH | `/conversations/{id}` | tytuł, obraz grupy (właściciel, administrator); `If-Match` — 412 `warunek-niespelniony` | `nexus.chat.write` |
 | DELETE | `/conversations/{id}` | ukrycie dla siebie; dla właściciela grupy — zamknięcie grupy | `nexus.chat.write` |
 | GET | `/conversations/{id}/members` | członkowie z rolami i stanem | `nexus.chat.read` |
-| POST | `/conversations/{id}/members` | dodanie członków (grupa); ponad limit `chat.group_members` → 429 `limit-planu` | `nexus.chat.write` |
+| POST | `/conversations/{id}/members` | dodanie członków (grupa); ponad limit `chat.group_members` — 429 `limit-planu` | `nexus.chat.write` |
 | PATCH | `/conversations/{id}/members/{user_id}` | zmiana roli | `nexus.chat.write` |
 | DELETE | `/conversations/{id}/members/{user_id}` | usunięcie członka albo wyjście (`user_id` = własny) | `nexus.chat.write` |
 | PATCH | `/conversations/{id}/membership` | własne ustawienia: `muted_until`, `notify_level`, archiwum | `nexus.chat.write` |
@@ -174,18 +174,18 @@ Format według `docs/architecture/overview.md`, załącznik „Konwencje API”:
 | PATCH | `/messages/{id}` | edycja w oknie czasu z konfiguracji (domyślnie 15 min) | `nexus.chat.write` |
 | DELETE | `/messages/{id}?scope=me\|all` | usunięcie u siebie albo u wszystkich (nadawca; administrator grupy dla `all`) | `nexus.chat.write` |
 | POST | `/conversations/{id}/read` | przesunięcie kursora odczytu (`seq`) | `nexus.chat.write` |
-| POST | `/attachments` | przesłanie pliku z urządzenia (`Content-Length` obowiązkowy, `X-Content-Sha256` opcjonalny): kontrola `chat.attachment_max_bytes` (pojedynczy plik; przekroczenie → 429 `limit-planu` z propozycją planu) → zapis strumieniowy do przekazu z równoległym skanem `clamd` (`zINSTREAM`) → wiersz `chat_attachments` (`state = stored`, `expires_at` = +7 dni) | `nexus.chat.write` |
-| GET | `/attachments/{id}` | pobranie z przekazu z kontrolą członkostwa, strumieniowo z obsługą `Range`; po pobraniu przez wszystkich odbiorców albo po 7 dniach plik znika (`state = expired`) → 404 `nie-znaleziono` z komunikatem „Plik nie jest już dostępny” | `nexus.chat.read` |
+| POST | `/attachments` | przesłanie pliku z urządzenia (`Content-Length` obowiązkowy, `X-Content-Sha256` opcjonalny): kontrola `chat.attachment_max_bytes` (pojedynczy plik; przekroczenie — 429 `limit-planu` z propozycją planu) — zapis strumieniowy do przekazu z równoległym skanem `clamd` (`zINSTREAM`) — wiersz `chat_attachments` (`state = stored`, `expires_at` = +7 dni) | `nexus.chat.write` |
+| GET | `/attachments/{id}` | pobranie z przekazu z kontrolą członkostwa, strumieniowo z obsługą `Range`; po pobraniu przez wszystkich odbiorców albo po 7 dniach plik znika (`state = expired`) — 404 `nie-znaleziono` z komunikatem „Plik nie jest już dostępny” | `nexus.chat.read` |
 | POST | `/attachments/{id}/save` | „Zapisz w Nexus Cloud”: kopia z przekazu do `/Nexus Chat/Zapisane/` odbiorcy trasą usługową `POST /api/cloud/v1/internal/users/{recipient_sub}/files` (miejsce planu odbiorcy; w Free i przy braku miejsca 429 `limit-planu` z banerem propozycji planu — wtedy zapis na urządzeniu) | `nexus.chat.write` |
-| GET | `/users/lookup?address=` | dokładny adres → `sub`, nazwa, awatar przez `POST /api/identity/v1/internal/accounts/lookup`; bez wyszukiwania częściowego, limit zapytań | `nexus.chat.read` |
+| GET | `/users/lookup?address=` | dokładny adres — `sub`, nazwa, awatar przez `POST /api/identity/v1/internal/accounts/lookup`; bez wyszukiwania częściowego, limit zapytań | `nexus.chat.read` |
 | GET | `/suggestions?q=` | podpowiedzi z Nexus Contacts: BFF przekazuje token `aud=nexus-contacts` z sesji do `GET /api/contacts/v1/suggestions?context=chat` (`docs/architecture/contacts.md`, rozdział „API REST /api/contacts/v1/”) | sesja (`nexus.contacts.read`) |
 | GET, POST, DELETE | `/blocks`, `/blocks/{user_id}` | blokowanie użytkowników | `nexus.chat.write` |
 | POST | `/reports` | zgłoszenie nadużycia (`conversation_id`, `message_ids`, `reason`, `comment`) | `nexus.chat.write` |
 | GET, PUT | `/settings` | potwierdzenia odczytu, widoczność obecności, kto może pisać | `nexus.chat.write` |
-| POST | `/premium-extension-events` | zdarzenie lejka (załącznik „Punkty rozszerzeń Premium”): `{extension_id, kind: "viewed"\|"activated", surface, session_id}` → `chat.premium_extension.viewed` / `.activated` w `event_outbox`; `extension_id` spoza deklaracji → 422 `walidacja` | `nexus.chat.write` |
+| POST | `/premium-extension-events` | zdarzenie lejka (załącznik „Punkty rozszerzeń Premium”): `{extension_id, kind: "viewed"\|"activated", surface, session_id}` — `chat.premium_extension.viewed` / `.activated` w `event_outbox`; `extension_id` spoza deklaracji — 422 `walidacja` | `nexus.chat.write` |
 | GET | `/ws` | WebSocket brokera (rozdział „Protokół brokera WebSocket”) | sesja albo token klienta natywnego |
 
-Kontrola stanu na porcie usługi (`+0`, `+2`): `GET /health/live`, `GET /health/ready?rodzaj=lekka|ciezka` (rozstrzygnięcie 10) — odpowiedź `{skladnik, wersja, kontrole: [{nazwa, ok, ostrzezenie, szczegoly}]}`; kontrole: `postgres`, `valkey` (ulotny), `valkey-events` (szyna), `jwks`, `nexus-cloud` (przy `ok=false` odmowa samych załączników, dlatego ostrzeżenie), `outbox` (najstarszy nieopublikowany wpis > 30 min → `ok=false`), `opoznienie-konsumentow` grupy `chat.events` (> 300 s ostrzeżenie, > 1800 s `ok=false`), `martwe-zdarzenia` (> 0 → ostrzeżenie); 503, gdy którakolwiek `ok=false`. Caddy nie wystawia `/health/*`.
+Kontrola stanu na porcie usługi (`+0`, `+2`): `GET /health/live`, `GET /health/ready?rodzaj=lekka|ciezka` (rozstrzygnięcie 10) — odpowiedź `{skladnik, wersja, kontrole: [{nazwa, ok, ostrzezenie, szczegoly}]}`; kontrole: `postgres`, `valkey` (ulotny), `valkey-events` (szyna), `jwks`, `nexus-cloud` (przy `ok=false` odmowa samych załączników, dlatego ostrzeżenie), `outbox` (najstarszy nieopublikowany wpis > 30 min — `ok=false`), `opoznienie-konsumentow` grupy `chat.events` (> 300 s ostrzeżenie, > 1800 s `ok=false`), `martwe-zdarzenia` (> 0 — ostrzeżenie); 503, gdy którakolwiek `ok=false`. Caddy nie wystawia `/health/*`.
 
 Trasy na porcie wewnętrznym (`+1`, `+3`; tylko `127.0.0.1`, nigdy w Caddy). Zakres `nexus.chat.internal` z listą `x-nexus-clients` na trasie:
 
@@ -205,18 +205,18 @@ Koperta (JSON, jeden obiekt na ramkę): `{"v": 1, "type": "<typ>", "id": "<id ko
 
 | Kierunek | Typ | Dane | Uwagi |
 |---|---|---|---|
-| klient → serwer | `hello` | `resume_from` (identyfikator wpisu strumienia skrzynki), `client` (nazwa, wersja); klient natywny dodatkowo `token` | pierwsza ramka, limit 10 s (wzorzec `AUTH_TIMEOUT_SECONDS`); przeglądarka jest uwierzytelniona ciasteczkiem sesji BFF przy `Upgrade` (kontrola `Origin`); token nigdy w adresie URL |
-| serwer → klient | `ready` | `connection_id`, `session_resumed: bool`, `heartbeat_s: 25` | po `hello` |
-| klient → serwer | `send` | `conversation_id`, `client_msg_id`, `body`, `reply_to_id`, `attachment_ids`, `mentions` | ta sama funkcja co POST `/messages` |
-| serwer → klient | `ack` | `client_msg_id`, `message_id`, `seq` | potwierdzenie zapisu w PostgreSQL |
-| serwer → klient | `event` | `stream_id`, `kind` (`message.sent`, `message.edited`, `message.deleted`, `member.added`, `member.removed`, `conversation.updated`, `receipt.updated`), `conversation_id`, `seq`, `payload` | każde zdarzenie z `stream_id` do wznowienia; nazwy `kind` są lokalne dla protokołu i nie są typami szyny `docs/adr/0004-shared-data-and-sync.md` |
-| klient → serwer | `read` | `conversation_id`, `seq` | kursor odczytu |
+| klient — serwer | `hello` | `resume_from` (identyfikator wpisu strumienia skrzynki), `client` (nazwa, wersja); klient natywny dodatkowo `token` | pierwsza ramka, limit 10 s (wzorzec `AUTH_TIMEOUT_SECONDS`); przeglądarka jest uwierzytelniona ciasteczkiem sesji BFF przy `Upgrade` (kontrola `Origin`); token nigdy w adresie URL |
+| serwer — klient | `ready` | `connection_id`, `session_resumed: bool`, `heartbeat_s: 25` | po `hello` |
+| klient — serwer | `send` | `conversation_id`, `client_msg_id`, `body`, `reply_to_id`, `attachment_ids`, `mentions` | ta sama funkcja co POST `/messages` |
+| serwer — klient | `ack` | `client_msg_id`, `message_id`, `seq` | potwierdzenie zapisu w PostgreSQL |
+| serwer — klient | `event` | `stream_id`, `kind` (`message.sent`, `message.edited`, `message.deleted`, `member.added`, `member.removed`, `conversation.updated`, `receipt.updated`), `conversation_id`, `seq`, `payload` | każde zdarzenie z `stream_id` do wznowienia; nazwy `kind` są lokalne dla protokołu i nie są typami szyny `docs/adr/0004-shared-data-and-sync.md` |
+| klient — serwer | `read` | `conversation_id`, `seq` | kursor odczytu |
 | obie strony | `typing` | `conversation_id`, `state` | ulotne, bez zapisu i bez wznowienia |
-| serwer → klient | `presence` | `user_id`, `state` (`online`, `away`, `offline`), `last_seen_at` | tylko dla osób ze wspólną rozmową i włączoną widocznością |
-| klient → serwer | `ping` / serwer → klient `pong` | — | co 25 s; brak `ping` przez 60 s → zamknięcie 4408 |
-| klient → serwer | `reauth` | `token` | tylko klient natywny: odświeżenie tokenu przed wygaśnięciem (w przeglądarce tokeny odświeża BFF); serwer co 60 s sprawdza ważność sesji (pakiet `nexus-identity-client`: wpis `identity:cofniete:<sid>`, `docs/architecture/identity.md` krok 7) i reaguje na `identity.session.revoked` / `identity.device.revoked` (wzorzec `REVALIDATE_SECONDS`) |
-| serwer → klient | `resync_required` | `reason` (`stream_trimmed`, `stream_lost`) | klient przechodzi na synchronizację REST |
-| serwer → klient | `error` | `code`, `detail` | błąd ramki, połączenie zostaje |
+| serwer — klient | `presence` | `user_id`, `state` (`online`, `away`, `offline`), `last_seen_at` | tylko dla osób ze wspólną rozmową i włączoną widocznością |
+| klient — serwer | `ping` / serwer — klient `pong` | — | co 25 s; brak `ping` przez 60 s — zamknięcie 4408 |
+| klient — serwer | `reauth` | `token` | tylko klient natywny: odświeżenie tokenu przed wygaśnięciem (w przeglądarce tokeny odświeża BFF); serwer co 60 s sprawdza ważność sesji (pakiet `nexus-identity-client`: wpis `identity:cofniete:<sid>`, `docs/architecture/identity.md` krok 7) i reaguje na `identity.session.revoked` / `identity.device.revoked` (wzorzec `REVALIDATE_SECONDS`) |
+| serwer — klient | `resync_required` | `reason` (`stream_trimmed`, `stream_lost`) | klient przechodzi na synchronizację REST |
+| serwer — klient | `error` | `code`, `detail` | błąd ramki, połączenie zostaje |
 
 Kody zamknięcia: `4401` brak sesji albo nieważny token (jak w `pulpit.py`), `4403` konto zawieszone w czacie albo w trakcie usuwania, `4408` brak `ping`, `4413` za duża ramka, `4429` przekroczony limit ramek, `1013` przeciążenie (przepełniona kolejka wysyłki), `1012` restart procesu (klient łączy się ponownie natychmiast, z losowym opóźnieniem 0–2 s).
 
@@ -244,12 +244,12 @@ klient A ──WS──┐                                  ┌──WS── kl
 | Numeracja sekwencyjna | w jednej transakcji: `UPDATE chat_conversations SET last_seq = last_seq + 1 WHERE id = :id RETURNING last_seq`, potem `INSERT chat_messages(seq = last_seq)` i `INSERT event_outbox` (`chat.message.created`); unikalność `(conversation_id, seq)` | numeracja bez luk i bez powtórzeń w obrębie rozmowy; blokada wiersza rozmowy szereguje tylko wiadomości tej samej rozmowy; zdarzenie nie zginie przy awarii po zatwierdzeniu (outbox `docs/adr/0004-shared-data-and-sync.md`, rozdział „Publikacja: event_outbox”) |
 | Idempotencja | unikalność `(sender_id, client_msg_id)`; ponowne `send` po zerwaniu zwraca ten sam `ack` | brak duplikatów przy ponowieniu z kolejki offline klienta (reguła `docs/adr/0004-shared-data-and-sync.md`, rozdział „Reguły offline i konfliktów”, dla czatu) |
 | Rozsyłanie na żywo | po zatwierdzeniu transakcji: `XADD chat:inbox:{sub}` dla każdego aktywnego członka (potok Valkey) i `PUBLISH chat.wake.{sub}` | proces trzymający połączenie odbiorcy budzi się z pub/sub (wzorzec `events.py`) i czyta strumień od ostatniego wysłanego `stream_id`; pub/sub wewnątrz aplikacji dopuszcza `docs/adr/0004-shared-data-and-sync.md`, rozdział „Architektura” |
-| Wznowienie | klient pamięta ostatni `stream_id`; `hello.resume_from` → proces czyta `XRANGE` od tego miejsca; gdy wpis został przycięty albo strumień zniknął po restarcie Valkey → `resync_required` i REST `GET /conversations?updated_since=` + `GET /messages?after_seq=` | Valkey ulotny nie jest źródłem prawdy (restarty z audytu 06); utrata strumienia kosztuje jedną synchronizację REST, nie utratę wiadomości |
-| Wykrywanie luk | klient pilnuje ciągłości `seq` w każdej rozmowie; luka → `GET /messages?after_seq=` | druga, niezależna gwarancja kompletności |
+| Wznowienie | klient pamięta ostatni `stream_id`; `hello.resume_from` — proces czyta `XRANGE` od tego miejsca; gdy wpis został przycięty albo strumień zniknął po restarcie Valkey — `resync_required` i REST `GET /conversations?updated_since=` + `GET /messages?after_seq=` | Valkey ulotny nie jest źródłem prawdy (restarty z audytu 06); utrata strumienia kosztuje jedną synchronizację REST, nie utratę wiadomości |
+| Wykrywanie luk | klient pilnuje ciągłości `seq` w każdej rozmowie; luka — `GET /messages?after_seq=` | druga, niezależna gwarancja kompletności |
 | Wiele urządzeń | każde połączenie czyta ten sam strumień skrzynki z własnym `stream_id`; nowe połączenie tego samego urządzenia nie zamyka innych urządzeń | inaczej niż `CLOSE_REPLACED` w `pulpit.py`, gdzie jeden komputer = jedno połączenie |
-| Przeciwciśnienie | kolejka wysyłki na połączenie do 1000 ramek; przepełnienie → zamknięcie `1013`, klient wznawia od `stream_id` | wolny klient nie zatrzymuje procesu |
+| Przeciwciśnienie | kolejka wysyłki na połączenie do 1000 ramek; przepełnienie — zamknięcie `1013`, klient wznawia od `stream_id` | wolny klient nie zatrzymuje procesu |
 | Rozkład obciążenia | Caddy `reverse_proxy` na instancje `danaco-nexus-chat@1..N`, `lb_policy least_conn`, kontrola zdrowia `/health/ready`; bez sesji przyklejonych | stan połączenia odtwarzalny z Valkey i PostgreSQL |
-| Restart procesu | `SIGTERM` → ramka zamknięcia `1012` do wszystkich klientów, opróżnienie kolejek do 5 s | wydanie bez utraty zdarzeń |
+| Restart procesu | `SIGTERM` — ramka zamknięcia `1012` do wszystkich klientów, opróżnienie kolejek do 5 s | wydanie bez utraty zdarzeń |
 | Brak Valkey ulotnego | broker WebSocket przechodzi na odpytywanie `GET /messages?after_seq` co 2 s przez klienta (`resync_required` z `reason = stream_lost`); zapis wiadomości działa | wzorzec zapasowego odpytywania z `events.py` |
 | Brak Valkey szyny | zapis wiadomości działa, zdarzenia czekają w `event_outbox` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Architektura”); `/health/ready` zgłasza degradację, nie awarię | brak cichego przejścia na pub/sub (`docs/adr/0004-shared-data-and-sync.md`) |
 
@@ -330,12 +330,12 @@ Przebieg:
 | Nr | Działanie | Odpowiedź przy błędzie |
 |---|---|---|
 | 1 | klient: `POST /api/chat/v1/attachments` z `Content-Length`; `nexus-chat` sprawdza `chat.attachment_max_bytes` z `nexus-entitlements` | 429 `limit-planu` (`limit_name=chat.attachment_max_bytes`, `upgrade_url`) — baner z propozycją planu |
-| 2 | zapis strumieniowy do `przekaz/<yyyy>/<mm>/<attachment_id>` (pliki 0600, właściciel `nexus-chat`) z równoległym skanem `clamd` (`zINSTREAM`, ten sam demon co `nexus-cloud`) | plik zainfekowany → 422 `walidacja` („Plik zawiera złośliwe oprogramowanie”), plik usunięty od razu; `clamd` niedostępny → 503 `usluga-niedostepna` z `Retry-After: 30` — wiadomości tekstowe działają |
+| 2 | zapis strumieniowy do `przekaz/<yyyy>/<mm>/<attachment_id>` (pliki 0600, właściciel `nexus-chat`) z równoległym skanem `clamd` (`zINSTREAM`, ten sam demon co `nexus-cloud`) | plik zainfekowany — 422 `walidacja` („Plik zawiera złośliwe oprogramowanie”), plik usunięty od razu; `clamd` niedostępny — 503 `usluga-niedostepna` z `Retry-After: 30` — wiadomości tekstowe działają |
 | 3 | wiersz `chat_attachments` (`state = stored`, `expires_at` = teraz + 7 dni) | — |
-| 4 | wysłanie wiadomości z `attachment_ids` → `state = attached` | — |
-| 5 | odbiorca: `GET /api/chat/v1/attachments/{id}` → kontrola członkostwa → strumień z przekazu (`Range`); zapis `downloaded_by` | stan `expired` albo `deleted` → 404 „Plik nie jest już dostępny”; nie-członek → 404 |
+| 4 | wysłanie wiadomości z `attachment_ids` — `state = attached` | — |
+| 5 | odbiorca: `GET /api/chat/v1/attachments/{id}` — kontrola członkostwa — strumień z przekazu (`Range`); zapis `downloaded_by` | stan `expired` albo `deleted` — 404 „Plik nie jest już dostępny”; nie-członek — 404 |
 | 6 | „Zapisz w Nexus Cloud” u odbiorcy: `POST /api/chat/v1/attachments/{id}/save` | kopia trasą usługową Cloud do `/Nexus Chat/Zapisane/` odbiorcy; w Free albo bez miejsca 429 `limit-planu` z propozycją planu (aplikacja proponuje zapis na urządzeniu) |
-| 7 | wygaszenie: proces roboczy `nexus-chat` co 15 min usuwa pliki, które pobrali wszyscy aktywni odbiorcy, i wszystkie po `expires_at` → `state = expired`; usunięcie wiadomości u wszystkich → plik usunięty od razu | — |
+| 7 | wygaszenie: proces roboczy `nexus-chat` co 15 min usuwa pliki, które pobrali wszyscy aktywni odbiorcy, i wszystkie po `expires_at` — `state = expired`; usunięcie wiadomości u wszystkich — plik usunięty od razu | — |
 
 Załącznik nie należy do żadnego magazynu konta: usunięcie konta nadawcy usuwa jego pliki z przekazu (konsument `identity.account.deleted`, krok 3 procedury rozdz. 7); eksport konta zawiera wyłącznie pliki jeszcze obecne w przekazu (część `chat`). Kopie zapisane przez odbiorcę należą do odbiorcy (Nexus Cloud).
 
@@ -418,15 +418,15 @@ Fragment deklaracji:
 
 | Obszar | Rozwiązanie |
 |---|---|
-| Izolacja | każde zapytanie filtruje po członkostwie `active`; rozmowa nie-członka → 404 (zasada „404 zamiast 403”, `docs/adr/0013-security-and-gdpr.md`) |
+| Izolacja | każde zapytanie filtruje po członkostwie `active`; rozmowa nie-członka — 404 (zasada „404 zamiast 403”, `docs/adr/0013-security-and-gdpr.md`) |
 | Nieznajomi | pierwsza wiadomość od osoby spoza Nexus Contacts adresata tworzy członkostwo `request`; do akceptacji: brak załączników, brak potwierdzeń odczytu, brak obecności, tylko jedna wiadomość; `who_can_message = contacts_only` odrzuca prośbę (bez ujawnienia nadawcy, że jest odrzucona) |
 | Blokady | blokada ukrywa obecność i odczyt, odrzuca nowe wiadomości 1:1, w grupach wiadomości zablokowanego są zwinięte u blokującego, blokujący nie jest odbiorcą powiadomień o wiadomościach zablokowanego (`recipient_ids`) |
-| Limity antyspamowe (wartości z konfiguracji i katalogu uprawnień, nie w kodzie) | wiadomości na minutę na konto; nowe rozmowy z nieznajomymi na dobę; konto młodsze niż 24 h ze ścisłymi limitami; liczba odnośników w wiadomości; ten sam tekst do wielu rozmów w krótkim czasie → wyciszenie czasowe i zgłoszenie do operatora; `users/lookup` z limitem zapytań na konto i adres IP (bez wyliczania kont); przekroczenie → 429 `zbyt-wiele-zadan` z `Retry-After` |
+| Limity antyspamowe (wartości z konfiguracji i katalogu uprawnień, nie w kodzie) | wiadomości na minutę na konto; nowe rozmowy z nieznajomymi na dobę; konto młodsze niż 24 h ze ścisłymi limitami; liczba odnośników w wiadomości; ten sam tekst do wielu rozmów w krótkim czasie — wyciszenie czasowe i zgłoszenie do operatora; `users/lookup` z limitem zapytań na konto i adres IP (bez wyliczania kont); przekroczenie — 429 `zbyt-wiele-zadan` z `Retry-After` |
 | Bez AI w moderacji | wyłącznie reguły i liczniki; żadnych klasyfikatorów modelowych |
 | Zgłoszenia | `chat_reports` z kopią zgłoszonych wiadomości; zdarzenie `chat.report.created` (grupa `platform.support`); kolejka i rozstrzygnięcia w panelu operatora przez trasy `/api/chat/v1/internal/reports*` (`docs/adr/0015-support-and-operations.md`, rozdział „API panelu operatora”, uprawnienia `chat.reports.read`, `chat.reports.resolve`); rozstrzygnięcie z uzasadnieniem dla zgłaszającego (wymogi prawne zgłaszania treści nielegalnych — `docs/adr/0013-security-and-gdpr.md`) |
-| Retencja | wiadomości bez limitu czasu do usunięcia przez użytkownika; usunięcie → `body` czyszczone od razu, nagrobek usuwany po 30 dniach; usunięcie „u siebie” = ukrycie; rozmowa bez aktywnych członków → usunięcie po 30 dniach (z załącznikami); nieprzypięte załączniki 24 h; strumienie Valkey 7 dni; zgłoszenia 180 dni od rozstrzygnięcia; sankcje do wygaśnięcia + 180 dni; `event_outbox` 7 dni, `processed_events` 8 dni |
+| Retencja | wiadomości bez limitu czasu do usunięcia przez użytkownika; usunięcie — `body` czyszczone od razu, nagrobek usuwany po 30 dniach; usunięcie „u siebie” = ukrycie; rozmowa bez aktywnych członków — usunięcie po 30 dniach (z załącznikami); nieprzypięte załączniki 24 h; strumienie Valkey 7 dni; zgłoszenia 180 dni od rozstrzygnięcia; sankcje do wygaśnięcia + 180 dni; `event_outbox` 7 dni, `processed_events` 8 dni |
 | Limity Free (z API uprawnień `nexus-billing`, biblioteka `nexus-entitlements`) | `chat.group_members` (50), `chat.attachment_max_bytes` (10 MB na plik w Free, 100 MB w planach płatnych); załączniki i tekst wiadomości nie liczą się do miejsca planu (przekaz, rozdział „Załączniki — decyzja: przekaz z urządzenia na urządzenie (decyzja właściciela 04.10.2026)”) |
-| Załączniki | przekaz z terminem 7 dni (rozdział „Załączniki — decyzja: przekaz z urządzenia na urządzenie (decyzja właściciela 04.10.2026)”); pobranie wyłącznie przez `GET /attachments/{id}` z kontrolą członkostwa i nagłówkami `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`; skan antywirusowy `clamd` przy przyjęciu; przekroczenie przestrzeni → 429 `limit-planu` |
+| Załączniki | przekaz z terminem 7 dni (rozdział „Załączniki — decyzja: przekaz z urządzenia na urządzenie (decyzja właściciela 04.10.2026)”); pobranie wyłącznie przez `GET /attachments/{id}` z kontrolą członkostwa i nagłówkami `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`; skan antywirusowy `clamd` przy przyjęciu; przekroczenie przestrzeni — 429 `limit-planu` |
 | Valkey | użytkownik ACL `nexus_chat` na instancji ulotnej (klucze `chat:*`, kanały `chat.*`) i `nexus-chat` na instancji szyny (tylko `XADD nexus:events:chat` i grupy czatu) — krok „Valkey z ACL na środowisko”, `docs/adr/0004-shared-data-and-sync.md`, rozdział „Instancje i środowiska”; naprawa z audytu 06 |
 | Sekrety | dane dostępowe do PostgreSQL i dwóch instancji Valkey, klucz prywatny klientów `nexus-chat-web` i `nexus-chat-service` (`private_key_jwt`), klucz sesji BFF, klucz HMAC kursorów (S4); pliki przez `LoadCredential` (krok „Sekrety”) |
 
@@ -434,8 +434,8 @@ Fragment deklaracji:
 
 | Krok | Działanie (grupa `chat.events`, zdarzenie `identity.account.deleted`) |
 |---|---|
-| 1 | wpis `chat_lifecycle_runs (deletion, deletion_id)`; ponowne zdarzenie z tym samym `deletion_id` → to samo potwierdzenie |
-| 2 | zamknięcie połączeń konta (4403), dalsze żądania z tym `sub` → 401 `konto-nieaktywne` |
+| 1 | wpis `chat_lifecycle_runs (deletion, deletion_id)`; ponowne zdarzenie z tym samym `deletion_id` — to samo potwierdzenie |
+| 2 | zamknięcie połączeń konta (4403), dalsze żądania z tym `sub` — 401 `konto-nieaktywne` |
 | 3 | wiadomości autora: `body` wyczyszczone, `sender_deleted = true` (w rozmowach grupowych widoczne jako „Wiadomość usunięta — konto usunięte”); załączniki autora: pliki usunięte z przekazu, wiersze `deleted`; rozmowy `direct` z usuniętym kontem: członkostwo usunięte, rozmowa zamknięta |
 | 4 | członkostwa (`chat.member.removed` z `reason = account_deleted`), kursory, ustawienia, blokady (w obu kierunkach) usunięte; `chat_reports.reporter_id` = NULL; sankcje usunięte |
 | 5 | — (załączniki należą do składowej `cloud` nadawcy; czat nie raportuje zużycia) |
@@ -443,7 +443,7 @@ Fragment deklaracji:
 
 ### 8.2 Eksport danych (załącznik „Usunięcie konta i eksport danych”)
 
-Po `identity.account.export_requested` czat buduje część `chat`: ZIP z `README.txt` (opis pól) i `conversations.json` (rozmowy, w których użytkownik uczestniczy, z wiadomościami widocznymi dla niego od `first_visible_seq`, nadawcy jako `sub` i nazwa wyświetlana; własne pliki załączników jeszcze obecne w przekazie dołączone do części `chat`). Część przesyła strumieniowo `PUT /api/identity/v1/internal/exports/{export_id}/parts/chat` z nagłówkiem `Repr-Digest: sha-256=:<base64>:` (RFC 9530); 201 przy przyjęciu, powtórzenie z tym samym skrótem → 200. Konto bez rozmów → ZIP z samym `README.txt`.
+Po `identity.account.export_requested` czat buduje część `chat`: ZIP z `README.txt` (opis pól) i `conversations.json` (rozmowy, w których użytkownik uczestniczy, z wiadomościami widocznymi dla niego od `first_visible_seq`, nadawcy jako `sub` i nazwa wyświetlana; własne pliki załączników jeszcze obecne w przekazie dołączone do części `chat`). Część przesyła strumieniowo `PUT /api/identity/v1/internal/exports/{export_id}/parts/chat` z nagłówkiem `Repr-Digest: sha-256=:<base64>:` (RFC 9530); 201 przy przyjęciu, powtórzenie z tym samym skrótem — 200. Konto bez rozmów — ZIP z samym `README.txt`.
 
 ## 9. Zależności
 
@@ -484,12 +484,12 @@ Do wydzielenia: nic (czat nie istnieje w żadnym projekcie). Do wygaszenia: nic 
 | Usługi systemd | `danaco-nexus-chat@.service` (szablon instancji; produkcja `@1`, `@2`; przedsionki `@1`), `chat-retencja/.timer` (raz na dobę, `nexus-chat retention run`), `chat-migracje`; przyrostki: przedsionek ekosystemu `-test`, przedsionek składnika `-przedsionek`; `OnFailure=danaco-powiadom@%n.service` |
 | Konta | `nexus-chat`, `nexus-chat-test`, `nexus-chat-przedsionek` (`docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Konwencje (wiążące dla 26 składników)”) |
 | Porty | rozdział „Porty składnika”; nasłuch wyłącznie `127.0.0.1`; Caddy kieruje ruch tylko na porty `+0` i `+2` |
-| Trasa publiczna | `chat.danaco-nexus.pl`: `/api/chat/v1/*` bez `internal` (z WebSocket `/api/chat/v1/ws`) → `least_conn` na instancje, kontrola `/health/ready`; reszta — statyczna aplikacja web |
+| Trasa publiczna | `chat.danaco-nexus.pl`: `/api/chat/v1/*` bez `internal` (z WebSocket `/api/chat/v1/ws`) — `least_conn` na instancje, kontrola `/health/ready`; reszta — statyczna aplikacja web |
 | Magazyny | PostgreSQL 5436 (przedsionki 5434), baza `nexus_chat`, role `nexus_chat_app`, `nexus_chat_migrator`; załączniki w przekazie (katalog danych, 7 dni); Valkey ulotny (ACL `nexus_chat`, `chat:*`); Valkey szyny (`nexus:events:chat`, grupa `chat.events`) |
-| Zależności przy starcie | PostgreSQL, Valkey ulotny i Valkey szyny (`After=`, `Wants=`; brak Valkey → tryb degradacji, nie awaria — rozdział „Wiele procesów, Valkey jako szyna procesów brokera, wznowienie, numeracja”), JWKS `nexus-identity`, `nexus-cloud` (brak → odmowa załączników 503, wiadomości tekstowe działają) |
-| Zimny start | 1) PostgreSQL → `danaco-nexus-chat-migracje`; 2) Valkey ulotny i Valkey szyny; 3) `systemctl start danaco-nexus-chat@1 danaco-nexus-chat@2`; 4) `curl -fsS 127.0.0.1:<port>/health/ready` i `127.0.0.1:<port>/health/ready`; 5) klienci łączą się sami i dostają `resync_required`, jeśli strumienie zniknęły; 6) przekaźnik outboksu wysyła zaległe zdarzenia |
+| Zależności przy starcie | PostgreSQL, Valkey ulotny i Valkey szyny (`After=`, `Wants=`; brak Valkey — tryb degradacji, nie awaria — rozdział „Wiele procesów, Valkey jako szyna procesów brokera, wznowienie, numeracja”), JWKS `nexus-identity`, `nexus-cloud` (brak — odmowa załączników 503, wiadomości tekstowe działają) |
+| Zimny start | 1) PostgreSQL — `danaco-nexus-chat-migracje`; 2) Valkey ulotny i Valkey szyny; 3) `systemctl start danaco-nexus-chat@1 danaco-nexus-chat@2`; 4) `curl -fsS 127.0.0.1:<port>/health/ready` i `127.0.0.1:<port>/health/ready`; 5) klienci łączą się sami i dostają `resync_required`, jeśli strumienie zniknęły; 6) przekaźnik outboksu wysyła zaległe zdarzenia |
 | Limity procesu | `LimitNOFILE=65536` (połączenia WebSocket); `MemoryHigh`/`MemoryMax` z rejestru (`docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Usługi wspólne (w posiadaniu platforma)”), korekta według pomiaru `MemoryPeak` z kroku „Testy obciążeniowe połączeń” |
-| Metryki | `/metrics` na `+1`, `+3`: liczba połączeń, wiadomości/s, opóźnienie zapis → doręczenie (p50/p95), `resync_required`/min, odrzucenia limitów, `nexus_events_*` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Biblioteka szyny”) |
+| Metryki | `/metrics` na `+1`, `+3`: liczba połączeń, wiadomości/s, opóźnienie zapis — doręczenie (p50/p95), `resync_required`/min, odrzucenia limitów, `nexus_events_*` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Biblioteka szyny”) |
 | Kontrole `doctor` | `chat-ready` (`/health/ready` obu instancji), `chat-valkey-acl` (użytkownik `nexus_chat` dostaje `NOPERM` na `GET home:x`), `chat-outbox-lag` (najstarszy nieopublikowany wpis < 60 s) |
 | Zależności zewnętrzne | brak (powiadomienia mobilne — centrum powiadomień) |
 
@@ -544,9 +544,9 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Usługi | `danaco-nexus-chat@.service` (produkcja `@1`, `@2`, rozkład `least_conn` w Caddy, `LimitNOFILE=65536`), `chat-retencja/.timer` (dobowo `nexus-chat retention run`), `chat-migracje` |
 | Porty | rozdział „Porty składnika” |
 | Magazyny | prawda: PostgreSQL `nexus_chat`; Valkey ulotny (`chat:*`): strumienie `chat:inbox:{sub}`, budzenie, obecność, sesje BFF — odtwarzalne; załączniki — przekaz w katalogu danych (7 dni, kopia zapasowa nie obejmuje przekazu) |
-| Zimny start | PostgreSQL → `-migracje` → Valkey ulotny i Valkey szyny → `danaco-nexus-chat@1`, `@2` → `ready` na 9350 i 9352; klienci łączą się sami i dostają `resync_required`, jeśli strumienie zniknęły |
+| Zimny start | PostgreSQL — `-migracje` — Valkey ulotny i Valkey szyny — `danaco-nexus-chat@1`, `@2` — `ready` na 9350 i 9352; klienci łączą się sami i dostają `resync_required`, jeśli strumienie zniknęły |
 | Rotacja sekretów | dane dostępowe PostgreSQL i Valkey, klucz klientów `nexus-chat-web` i `nexus-chat-service`, klucz sesji BFF, klucz HMAC kursorów |
-| Swoiste awarie | zerwane połączenia po restarcie — ramka `1012` i wznowienie od `stream_id`; spam i nadużycia — rozstrzygnięcia zgłoszeń i sankcje w panelu operatora (`docs/adr/0015-support-and-operations.md`, rozdział „API panelu operatora”); brak Valkey ulotnego → tryb odpytywania; utrata sesji BFF → ponowne logowanie; kontrole `doctor` `chat-ready`, `chat-valkey-acl`, `chat-outbox-lag` |
+| Swoiste awarie | zerwane połączenia po restarcie — ramka `1012` i wznowienie od `stream_id`; spam i nadużycia — rozstrzygnięcia zgłoszeń i sankcje w panelu operatora (`docs/adr/0015-support-and-operations.md`, rozdział „API panelu operatora”); brak Valkey ulotnego — tryb odpytywania; utrata sesji BFF — ponowne logowanie; kontrole `doctor` `chat-ready`, `chat-valkey-acl`, `chat-outbox-lag` |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

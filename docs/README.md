@@ -26,7 +26,7 @@ Architektura, rozstrzygnięcia i procedury Nexus 2.0: jeden ekosystem pod kontem
 | `architecture/overview.md` | architektura całego ekosystemu: składniki, rozstrzygnięcia wiążące, kontrakty wspólne, nazwy wycofane |
 | `architecture/ecosystem-structure.md` | struktura z perspektywy użytkownika i oferty Free/Premium |
 | `architecture/<składnik>.md` | architektura pojedynczego składnika (fundament, aplikacje Free, usługi Premium) |
-| `architecture/<składnik>/` | dokumenty składnika uzupełniające architekturę (np. `one/`, `design/`, `billing/`) |
+| `architecture/<składnik>/` | dokumenty składnika uzupełniające architekturę (na przykład `one/`, `design/`, `billing/`) |
 | `architecture/planned-apps/` | aplikacje planowane, bez kodu |
 | `architecture/naming-glossary.md` | wiążący słownik nazw w kodzie „polska → angielska” |
 | `adr/` | rozstrzygnięcia przekrojowe `NNNN-<temat>.md` oraz decyzje składników (`adr/one/`, `adr/design/`) |

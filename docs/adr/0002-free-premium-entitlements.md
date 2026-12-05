@@ -68,7 +68,7 @@ Zlecenie: Free = Nexus Home + 10 aplikacji **bez AI**; Premium odblokowuje 9 us�
 |---|---|---|---|
 | D1 | Jedna usługa uprawnień w `nexus-billing` (moduł `entitlements`); `nexus-identity` jest jej klientem przy wydawaniu tokenów | tam jest stan subskrypcji i kredytów; jedna baza `nexus_billing`, jedna tabela `event_outbox`; dostawca OIDC zostaje mały i nie dzieli awarii z zapisami zużycia; rozstrzygnięcie wiążące „Uprawnienia Free/Premium” | tak |
 | D2 | Dwa poziomy: `nexus_plan` ∈ {`free`, `premium`}. Plan handlowy (`nexus_tier`) zmienia tylko wartości limitów wewnątrz Premium, nigdy listę usług | „Premium nie jest większą skrzynką” (zlecenie); jedna reguła dostępu do 9 usług niezależna od liczby planów handlowych | tak |
-| D3 | `nexus_active` = konto potwierdzone, nie próbne i plan obowiązuje; Free potwierdzone → `true`; niezmiennik `nexus_plan=premium ⇒ nexus_active=true` | Nexus One w Free i Standard | tak |
+| D3 | `nexus_active` = konto potwierdzone, nie próbne i plan obowiązuje; Free potwierdzone — `true`; niezmiennik `nexus_plan=premium ⇒ nexus_active=true` | Nexus One w Free i Standard | tak |
 | D4 | Zakresy Premium w tokenie = zgoda ∩ zakresy klienta ∩ plan, liczone przy `/authorize`, wymianie kodu i każdym odświeżeniu | zakup Premium bez ponownego logowania; utrata Premium działa przy najbliższym odświeżeniu (≤ 15 min), nie po 30 dniach tokenu odświeżania | tak |
 | D5 | Liczby limitów wyłącznie w `entitlements/catalog/tiers.yaml`; aplikacje czytają je z migawki, nie mają ich w kodzie; `cennik.json` bez limitów | jedno miejsce każdej liczby; zmiana limitu = zmiana danych, nie kodu 26 repozytoriów | tak |
 | D6 | Egzekwowanie w trzech warstwach (token, API uprawnień, usługa docelowa), każda wystarczająca dla usług Premium | token jest ważny do 15 min po utracie Premium; usługa sama musi odrzucić żądanie | tak |
@@ -136,7 +136,7 @@ Klucz cechy: `<id>.<cecha>`; dla limitów ilościowych ten sam klucz jest nazwą
 
 Każda usługa Premium ma w `features.yaml` cechę dostępu z `premium_only: true`; plan poziomu `free` ma dla niej 0 / `false`.
 
-| Usługa | Repozytorium | Zakres | Limity Premium (wartości wg `nexus_tier`) |
+| Usługa | Repozytorium | Zakres | Limity Premium (wartości według `nexus_tier`) |
 |---|---|---|---|
 | Agent Nexus | `nexus-agent` | `nexus.agent` (alias `nexus.assistant` ≥ 180 dni) | kredyty (księga `nexus-billing`, część „Płatności, kredyty i rozliczenia”); bez limitu przebiegów i zadań w toku (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); pułap kredytów na przebieg |
 | Nexus AI | `nexus-ai` | `nexus.ai` | kredyty wspólne z Agentem; `ai.voice`, `ai.ocr` = tak |
@@ -214,10 +214,10 @@ Czas życia bez zmian: token dostępu i `id_token` 15 min, token odświeżania 3
 |---|---|---|---|
 | zakup albo zmiana planu | nowe oświadczenia i zakresy przy odświeżeniu; powłoka wymusza odświeżenie po `billing.entitlements.changed` (kanał z rozstrzygnięcia „Powiadomienia w ekosystemie Nexus”) | natychmiast | sekundy; bez szyny 15 min |
 | utrata Premium | zakresy Premium znikają przy odświeżeniu | usługi Premium odrzucają 402 mimo ważnego tokenu | sekundy |
-| potwierdzenie adresu, zamiana konta próbnego na zwykłe | `nexus_active` → `true` | natychmiast | sekundy |
-| blokada, żądanie usunięcia | brak nowych tokenów, sesje cofnięte (`tozsamosc`) | migawka `state=disabled` → 401 `konto-nieaktywne` | wg `tozsamosc` |
+| potwierdzenie adresu, zamiana konta próbnego na zwykłe | `nexus_active` — `true` | natychmiast | sekundy |
+| blokada, żądanie usunięcia | brak nowych tokenów, sesje cofnięte (`tozsamosc`) | migawka `state=disabled` — 401 `konto-nieaktywne` | według `tozsamosc` |
 
-Awaria `nexus-billing` widziana z `nexus-identity`: migawka nie starsza niż 24 h → jej wartości; starsza albo brak → `nexus_plan=free`, `nexus_active` z danych konta w `nexus-identity` (nie `false`, żeby nie odciąć Free od Nexus One).
+Awaria `nexus-billing` widziana z `nexus-identity`: migawka nie starsza niż 24 h — jej wartości; starsza albo brak — `nexus_plan=free`, `nexus_active` z danych konta w `nexus-identity` (nie `false`, żeby nie odciąć Free od Nexus One).
 
 ---
 
@@ -232,7 +232,7 @@ Zasada (rozstrzygnięcie wiążące 9): `aud` = `nexus-<id>`; zakres aplikacji `
 | Nexus Mail | `nexus-mail` | `nexus.mail` | `nexus.mail.read`, `nexus.mail.write` | `nexus_active=true` |
 | Nexus One | `nexus-one` | `nexus.one` | `nexus.one.sync`, `nexus.one.policy` (aliasy `nexus.sync`, `nexus.browser_policy` ≥ 180 dni) | `nexus_active=true` |
 | Cloud, Photos, Calendar, Contacts, Password, Wallet, Chat, Search | `nexus-<id>` | `nexus.<id>` | `nexus.<id>.read`, `nexus.<id>.write` | każde konto (także próbne i niepotwierdzone) |
-| 9 usług Premium | `nexus-<id>` | `nexus.agent`, `nexus.ai`, `nexus.memory`, `nexus.workspace`, `nexus.builder`, `nexus.studio`, `nexus.video`, `nexus.audio`, `nexus.agents` | wg architektur usług Premium | `nexus_plan=premium` |
+| 9 usług Premium | `nexus-<id>` | `nexus.agent`, `nexus.ai`, `nexus.memory`, `nexus.workspace`, `nexus.builder`, `nexus.studio`, `nexus.video`, `nexus.audio`, `nexus.agents` | według architektur usług Premium | `nexus_plan=premium` |
 
 Reguła `allowed_scopes(snapshot)`:
 
@@ -255,12 +255,12 @@ Działanie Agenta Nexus w imieniu konta: wymiana tokenu RFC 8693 (`subject_token
 | `trial_account` | `accounts.kind='trial'` | `free` | `false` | `free` | `none` | Nexus Home i aplikacje Free bez skrzynki i Nexus One; wygasa po 2 dniach; bez AI |
 | `unverified` | `kind='regular'`, adres niepotwierdzony | `free` | `false` | `free` | dowolny | jak wyżej; subskrypcja czeka na potwierdzenie |
 | `free` | potwierdzone, bez subskrypcji | `free` | `true` | `free` | `none` | Home + 10 aplikacji z limitami Free (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”) |
-| `plan_active` | `active` | `standard` albo `premium` (wg poziomu planu) | `true` | kod planu | `active` | poziom planu |
-| `plan_canceling` | `active` + `cancel_at_period_end` | jw. | `true` | kod planu | `active` | pełne do `current_period_end`, baner w Home |
-| `plan_grace` | `past_due` | jw. | `true` | kod planu | `grace` | pełne; baner „Płatność nie przeszła” |
+| `plan_active` | `active` | `standard` albo `premium` (według poziomu planu) | `true` | kod planu | `active` | poziom planu |
+| `plan_canceling` | `active` + `cancel_at_period_end` | jak wyżej | `true` | kod planu | `active` | pełne do `current_period_end`, baner w Home |
+| `plan_grace` | `past_due` | jak wyżej | `true` | kod planu | `grace` | pełne; baner „Płatność nie przeszła” |
 | `free` (po planie płatnym) | `canceled`, `incomplete` | `free` | `true` | `free` | `none` | Free; dane ponad limity Free tylko do odczytu i eksportu przez 90 dni, baner z propozycją planu |
 | członek organizacji Business | własny plan `business` + rola w `org_roles` | `premium` | `true` | `business` | własny | wspólne usługi organizacji; własne kredyty |
-| `disabled` | `accounts.status ∈ {disabled, deleting}` | — | — | — | — | brak tokenów; migawka `state=disabled` → 401 `konto-nieaktywne` |
+| `disabled` | `accounts.status ∈ {disabled, deleting}` | — | — | — | — | brak tokenów; migawka `state=disabled` — 401 `konto-nieaktywne` |
 
 ```mermaid
 stateDiagram-v2
@@ -281,7 +281,7 @@ stateDiagram-v2
     Free --> Zablokowane: identity.account.disabled / identity.account.deleted
 ```
 
-Pierwszeństwo źródeł: miejsce w organizacji z subskrypcją uprawniającą → własna subskrypcja → Free (jak dziś `roszczenia.py`). Dwa źródła Premium: `nexus_tier` i limity z wyższego `sort_order`, kredyty z puli organizacji. Nadpisania operatora (`entitlement_overrides`) nakładane na końcu, `source=override`. Każde przejście zwiększa `version` i zapisuje `billing.entitlements.changed` w `event_outbox` w tej samej transakcji.
+Pierwszeństwo źródeł: miejsce w organizacji z subskrypcją uprawniającą — własna subskrypcja — Free (jak dziś `roszczenia.py`). Dwa źródła Premium: `nexus_tier` i limity z wyższego `sort_order`, kredyty z puli organizacji. Nadpisania operatora (`entitlement_overrides`) nakładane na końcu, `source=override`. Każde przejście zwiększa `version` i zapisuje `billing.entitlements.changed` w `event_outbox` w tej samej transakcji.
 
 ---
 
@@ -328,14 +328,14 @@ Powłoka w przeglądarce nie woła tych tras bezpośrednio: czyta `GET /api/home
 |---|---|---|---|---|
 | `GET /api/billing/v1/entitlements/{sub}` | odczyt | — | 200 migawka | 404 |
 | `POST /api/billing/v1/internal/entitlements/lookups` | odczyt (tylko `nexus-identity-service`, `nexus-platform-migrations-service`) | `{subs: [...]}` ≤ 500 | 200 `{snapshots}` | 422 |
-| `POST /api/billing/v1/internal/entitlements/{sub}/reservations` | rezerwacje | `{metric, amount, ttl_s ≤ 900}` + `Idempotency-Key` | 201 `{reservation_id, expires_at, remaining}`; powtórzenie → 200 | 429 `limit-planu`, 402 `wymagany-premium`, 422 `klucz-idempotencji-uzyty`, 503 `usluga-niedostepna` |
+| `POST /api/billing/v1/internal/entitlements/{sub}/reservations` | rezerwacje | `{metric, amount, ttl_s ≤ 900}` + `Idempotency-Key` | 201 `{reservation_id, expires_at, remaining}`; powtórzenie — 200 | 429 `limit-planu`, 402 `wymagany-premium`, 422 `klucz-idempotencji-uzyty`, 503 `usluga-niedostepna` |
 | `POST …/reservations/{id}/commit` | rezerwacje | `{amount}` ≤ zarezerwowanej | 200 `{metric, used}` | 404, 409 `konflikt` |
 | `DELETE …/reservations/{id}` | rezerwacje | — | 204 | 404 |
 | `PUT /api/billing/v1/internal/entitlements/{sub}/usage/{metric}` | pomiary | `{component, value, measured_at}` | 204 | 409 (pomiar starszy) |
 | `POST …/usage/{metric}/increments` | pomiary | `{quantity, period_start, period_end}` + `Idempotency-Key` | 201 | 422 |
 | `PUT` / `DELETE /api/billing/v1/internal/entitlements/{sub}/overrides/{feature}` | operator (`nexus-platform-service`, `nexus-billing-cli`) | `{value, reason, expires_at?}` | 200 / 204; wpis `audit_log` | 422 / 404 |
 
-Lista klientów na grupę tras: `entitlements/callers.py` (sprawdzana po `client_id`; klient spoza listy → 403 `brak-uprawnien`, `client_not_allowed`):
+Lista klientów na grupę tras: `entitlements/callers.py` (sprawdzana po `client_id`; klient spoza listy — 403 `brak-uprawnien`, `client_not_allowed`):
 
 | Grupa | Klienci |
 |---|---|
@@ -346,7 +346,7 @@ Lista klientów na grupę tras: `entitlements/callers.py` (sprawdzana po `client
 
 Stan organizacji Business (członkowie, role, domena) czyta się z `nexus-identity`; `nexus-billing` nie prowadzi subskrypcji organizacji ani miejsc.
 
-Trasa zastępowana: Nexus AI `GET /api/nexus-one/uprawnienia` → adapter na `GET /api/billing/v1/entitlements/me` do wydania Nexus One na nowej trasie.
+Trasa zastępowana: Nexus AI `GET /api/nexus-one/uprawnienia` — adapter na `GET /api/billing/v1/entitlements/me` do wydania Nexus One na nowej trasie.
 
 ---
 
@@ -402,7 +402,7 @@ Koperta wiążąca: `id` (UUIDv7), `type`, `source` = `nexus-billing/api` albo `
 | `identity.account.deleted` (żądanie usunięcia) | `state=disabled`; usunięcie `usage_counters`, `limit_reservations`, `entitlement_overrides`; potwierdzenie `POST /api/identity/v1/internal/deletions/{sub}/receipts/billing` raz za składnik |
 | `identity.account.purged` | usunięcie `subject_entitlements`, `account_projection` |
 | `identity.device.revoked` | zwolnienie `home.devices` |
-| `identity.organization.membership_changed` | projekcja `org_roles` → przeliczenie członka |
+| `identity.organization.membership_changed` | projekcja `org_roles` — przeliczenie członka |
 
 ---
 
@@ -418,7 +418,7 @@ Koperta wiążąca: `id` (UUIDv7), `type`, `source` = `nexus-billing/api` albo `
 | `limit_reservations` | `id` UUID | `sub`, `metric`, `amount`, `state` (`held`\|`committed`\|`released`\|`expired`), `idempotency_key` (UNIQUE z `sub`), `expires_at`, `created_at` | wygaszanie co minutę w `danaco-nexus-billing-worker` |
 | `usage_counters` | (`sub`, `metric`, `component`, `period_start`) | `org_id`, `value numeric`, `period_end`, `measured_at`, `source_service`, `updated_at` | metryki stanu `period_start='-infinity'`; okresowe — doba albo okres rozliczeniowy |
 | `org_roles` | (`org_id`, `member_sub`) | `role` (`owner`\|`admin`\|`member`), `source_event_id`, `updated_at` | UNIQUE `member_sub` |
-| `event_outbox`, `processed_events`, `idempotency_requests` | wg rozstrzygnięć | — | mechanizm części P |
+| `event_outbox`, `processed_events`, `idempotency_requests` | według rozstrzygnięć | — | mechanizm części P |
 
 W `nexus-identity`: `entitlement_snapshots` (kopia migawki do wydawania tokenów, ≤ 24 h przy awarii), `consents`, `devices`.
 
@@ -451,7 +451,7 @@ Kolejność sprawdzeń (jedna dla 25 repozytoriów):
 | 3 | zakres `nexus.<id>` / wąski | 403 `brak-uprawnien` (`required_scope`) |
 | 4 | trasa usługi Premium: `require_service(<id>)` | 402 `wymagany-premium` |
 | 5 | zasób należy do konta albo organizacji z rolą | 404 `nie-znaleziono` |
-| 6 | działanie zwiększające zużycie: `reserve` → zapis → `commit` | 429 `limit-planu` |
+| 6 | działanie zwiększające zużycie: `reserve` — zapis — `commit` | 429 `limit-planu` |
 
 ```python
 # nexus-agent, FastAPI
@@ -487,7 +487,7 @@ Trasy aplikacji Free nie mają kroku 4.
 | `mail.bytes` (wariant b O-09, rekomendowany) | skrzynka Stalwarta | `nexus-mail` (control-plane, kwota skrzynki) | pomiar dobowy | kwota Stalwarta; poczta przychodząca nieodrzucana poniżej pełnego limitu |
 | `mail.mailboxes` | skrzynki `@nexus.mail.pl` | `nexus-mail` | rezerwacja przed `createForSelf` | 429 `limit-planu` (zastępuje 409 `mailbox-limit` i 402 z `skrzynki/uslugi.py`) |
 | `mail.send_per_day` | wysłane wiadomości | `nexus-mail` (licznik w Valkey) | raport co godzinę | lokalnie w ścieżce wysyłki; 429 z `Retry-After` do następnej doby UTC |
-| `home.devices` | urządzenia OIDC, klucze `nxd_`, instalacje natywne | `nexus-identity` (`devices`, `revoked_at IS NULL`) | rezerwacja przy rejestracji nowej instalacji, zwolnienie przy `identity.device.revoked` | 429 `limit-planu` → ekran listy urządzeń Nexus Home; ponowne logowanie tej samej instalacji nie zużywa limitu |
+| `home.devices` | urządzenia OIDC, klucze `nxd_`, instalacje natywne | `nexus-identity` (`devices`, `revoked_at IS NULL`) | rezerwacja przy rejestracji nowej instalacji, zwolnienie przy `identity.device.revoked` | 429 `limit-planu` — ekran listy urządzeń Nexus Home; ponowne logowanie tej samej instalacji nie zużywa limitu |
 | `search.web_per_day` | zapytania do wyszukiwarki sieciowej | `nexus-search` | licznik dobowy | lokalnie, 429 z `Retry-After` |
 | `calendar.calendars`, `contacts.entries`, `chat.group_members`, `wallet.passes` | obiekty aplikacji | aplikacja | sprawdzenie wartości z migawki przed utworzeniem | 429 `limit-planu` |
 
@@ -554,7 +554,7 @@ Teksty `title` i `detail` po polsku, bez nazw silnika, modelu i dostawcy (test j
 | Komponenty | React: `PremiumRequiredBanner`, `PlanLimitBanner`; Lit (WebUI Nexus One): `<nexus-premium-required>`, `<nexus-plan-limit>` |
 | Wejście | `problem` (obiekt `wymagany-premium` albo `limit-planu`) albo `service`, `reason`, `upgradeUrl`; `variant` ∈ {`inline`, `page`, `dialog`}; `source` (id aplikacji); `onDismiss?` |
 | Mapowanie | jedna funkcja `bannerPropsFromProblem(problem)` w `@nexus/entitlements/browser` |
-| Treść | nazwa usługi ze słownika zlecenia, jedno zdanie korzyści, przycisk z nazwą proponowanego planu („Zobacz plany” / „Przejdź na Personal Standard” …); `account_unverified` → „Potwierdź adres e-mail”; `account_trial` → „Załóż bezpłatne konto”; `plan_not_business` → „Przejdź na Business”; `limit-planu` → pasek `used/limit`, „Zwolnij miejsce” i propozycja wyższego planu (każdy plan, każdy limit) |
+| Treść | nazwa usługi ze słownika zlecenia, jedno zdanie korzyści, przycisk z nazwą proponowanego planu („Zobacz plany” / „Przejdź na Personal Standard” …); `account_unverified` — „Potwierdź adres e-mail”; `account_trial` — „Załóż bezpłatne konto”; `plan_not_business` — „Przejdź na Business”; `limit-planu` — pasek `used/limit`, „Zwolnij miejsce” i propozycja wyższego planu (każdy plan, każdy limit) |
 | Zakazy | baner nie wywołuje usług Premium, nie importuje `@nexus/agent*`, nie pokazuje cen |
 | Dostępność | `role="status"` dla `inline`; `role="dialog"` z pułapką fokusu dla `dialog`; WCAG 2.2 AA |
 | Test | migawka renderu dla każdego `reason` i obu typów; test braku zależności od `@nexus/agent*` |
@@ -614,18 +614,18 @@ Budowa główna scala oba pliki z przypiętych wersji (`components.lock.json`) w
 | Warunek pokazania (powłoka) | `plan="premium"` ∧ `active=true` ∧ `requires.service ∈ services` z `GET /api/home/v1/shell/context` |
 | Free i konto próbne | `hidden`: brak węzła DOM, brak zdarzenia; `teaser`: zaślepka z `PremiumRequiredBanner`, bez pobierania manifestu i skryptów Premium |
 | Komponent | `ExtensionSlot` (React) / `nx-extension-slot` (Lit) z `nexus-design`; aplikacja nie ma własnego komponentu |
-| Wywołanie | przeglądarka → `POST /api/agent/v1/actions` z `extension_id`, `context`, `Idempotency-Key` → 202 `run_id`, `status_url`, `events_url` (SSE), `presentation`; wynik w panelu Agenta powłoki, aplikacja Free go nie odbiera |
+| Wywołanie | przeglądarka — `POST /api/agent/v1/actions` z `extension_id`, `context`, `Idempotency-Key` — 202 `run_id`, `status_url`, `events_url` (SSE), `presentation`; wynik w panelu Agenta powłoki, aplikacja Free go nie odbiera |
 | Odmowy w usłudze Premium | 402 `wymagany-premium`, 403 `wymagana-zgoda`, 402 `brak-kredytow`, 429 `zbyt-wiele-zadan` |
 | Dostęp do danych | usługa Premium czyta dane aplikacji tokenem z wymiany (rozdział „Zakresy OIDC na aplikację”); serwer aplikacji Free nigdy nie woła usługi Premium |
-| Lejek | `POST /api/<id>/v1/premium-extension-events` `{extension_id, kind: "viewed"\|"activated", surface, session_id}` → `<id>.premium_extension.viewed` / `.activated`; przejście `<adres Nexus Home>/premium?from=<extension_id>` |
+| Lejek | `POST /api/<id>/v1/premium-extension-events` `{extension_id, kind: "viewed"\|"activated", surface, session_id}` — `<id>.premium_extension.viewed` / `.activated`; przejście `<adres Nexus Home>/premium?from=<extension_id>` |
 
 ### 14.4 Kontrola maszynowa „Free bez AI”
 
 | Poziom | Kontrola | Właściciel |
 |---|---|---|
 | zależności | profil kontroli jakości `free` według jednej listy `nexus-platform/contracts/free-bez-ai.json` w 16 repozytoriach warstw 1, 2, 4 | `platforma` |
-| tokeny | `contract/entitlements/cases/claims.json`: konto `free` prosi o `nexus.agent` → token bez zakresu; wymiana tokenu → `400 invalid_target` | `platnosci`, `tozsamosc` |
-| API | zadanie CI `entitlements-contract` w każdym repozytorium: `free` → 402 w warstwie 3 | `platnosci` |
+| tokeny | `contract/entitlements/cases/claims.json`: konto `free` prosi o `nexus.agent` — token bez zakresu; wymiana tokenu — `400 invalid_target` | `platnosci`, `tozsamosc` |
+| API | zadanie CI `entitlements-contract` w każdym repozytorium: `free` — 402 w warstwie 3 | `platnosci` |
 | sieć | jednostki usług Free bez dostępu do portów i baz warstwy 3 (`IPAddressDeny=`), kontrola `doctor` | `platforma` |
 | interfejs | zadanie `free-no-ai-e2e` na przedsionku ekosystemu: konto `free` i `trial_account` przez 10 aplikacji, 0 żądań do hostów i tras warstwy 3 | `platnosci` (przypadki), `platforma` (uruchomienie) |
 
@@ -638,11 +638,11 @@ Budowa główna scala oba pliki z przypiętych wersji (`components.lock.json`) w
 | Byt | organizacja `kind=business` — jedna na zweryfikowaną domenę poczty firmowej; plan grupowy i miejsca nie istnieją |
 | Własność danych | `nexus-identity`: `organizations`, `organization_members`, `sso_connections`; `nexus-workspace`: zaproszenia i przestrzeń `team`; `nexus-billing`: projekcja `org_roles` |
 | Role | `owner` (zakłada po weryfikacji domeny), `admin` (członkowie i wspólne usługi), `member` |
-| Członkostwo | wyłącznie konta z własnym planem `business` i adresem w domenie organizacji; każde konto płaci za siebie; inne konto → 402 `reason=plan_not_business` |
+| Członkostwo | wyłącznie konta z własnym planem `business` i adresem w domenie organizacji; każde konto płaci za siebie; inne konto — 402 `reason=plan_not_business` |
 | Dziedziczenie | brak: organizacja nie daje planu ani kredytów; daje wspólne usługi (dysk, czat firmowy, pokoje dyskusyjne, przestrzeń `team`, agenci organizacji) |
 | Przynależność | najwyżej jedna organizacja na konto (UNIQUE `org_roles.member_sub`) |
 | SSO | `nexus-identity`: weryfikacja domeny (DNS TXT), OIDC/SAML organizacji, wymuszenie SSO dla adresów domeny |
-| Zdarzenia | wejście `identity.organization.membership_changed` → projekcja `org_roles` i migawka z `org_id`; utrata `tier=business` → `nexus-identity` usuwa członkostwo |
+| Zdarzenia | wejście `identity.organization.membership_changed` — projekcja `org_roles` i migawka z `org_id`; utrata `tier=business` — `nexus-identity` usuwa członkostwo |
 
 ---
 
@@ -651,7 +651,7 @@ Budowa główna scala oba pliki z przypiętych wersji (`components.lock.json`) w
 | Rodzaj | Ustalenie |
 |---|---|
 | Konto próbne (`accounts.kind='trial'`) | jedna wartość w całym fundamencie (`guest`, `is_trial` wycofane); `nexus_plan=free`, `nexus_active=false`, `nexus_tier=free`, `state=trial_account`; dostęp: Nexus Home i aplikacje Free bez skrzynki i bez Nexus One; **bez AI** (brak rezerwacji kredytów, klucz `gosc` z `pulapy.py` wygasa); wygasa po 2 dniach, sprzątanie przez `identity.account.deleted`; zamiana na konto zwykłe zachowuje `sub` (`identity.account.updated`, `kind=regular`) |
-| Trasa | do decyzji „usunięcie kont próbnych bez rejestracji (`/wyprobuj`)”: `POST /api/identity/v1/trial-accounts` (dziś `POST /api/auth/gosc`; `/wyprobuj` zakłada konto dopiero po kliknięciu „Zacznij”), limit na adres IP; rekomendacja: wygasić, `/wyprobuj` → rejestracja Free (konto Free jest bezpłatne i natychmiastowe); okresu próbnego planów nie ma (decyzja właściciela 04.10.2026) |
+| Trasa | do decyzji „usunięcie kont próbnych bez rejestracji (`/wyprobuj`)”: `POST /api/identity/v1/trial-accounts` (dziś `POST /api/auth/gosc`; `/wyprobuj` zakłada konto dopiero po kliknięciu „Zacznij”), limit na adres IP; rekomendacja: wygasić, `/wyprobuj` — rejestracja Free (konto Free jest bezpłatne i natychmiastowe); okresu próbnego planów nie ma (decyzja właściciela 04.10.2026) |
 | Migracja | konta gościa nie migrują (`docs/architecture/ecosystem-structure.md`, mapowanie projektów) |
 | Gość bez konta | odbiorca linku udostępnienia Cloud, uczestnik zaproszenia Calendar, odwiedzający stronę Builder: brak tokenu, migawki i zakresów; dostęp sprawdza aplikacja według uprawnień zasobu; transfer i przestrzeń liczone na koncie właściciela zasobu; gość nigdy nie widzi punktów Premium; zaproszenie do organizacji Business wymaga konta z planem Business |
 
@@ -681,10 +681,10 @@ Wpięcie biblioteki w jedno repozytorium: 0,5–1,5 osobodnia (łącznie ok. 20,
 
 | Źródło (Nexus AI) | Miejsce docelowe | Działanie |
 |---|---|---|
-| `oidc/roszczenia.py` `plan_i_aktywnosc`, `PLANY_UPRAWNIAJACE`, `STATUSY_OPLACONE` | `nexus-billing/apps/api/src/nexus_billing/entitlements/engine.py`; `roszczenia_konta` → `nexus-identity` (odczyt migawki) | przechodzi z nową regułą `nexus_active` |
-| `platnosci/uprawnienia.py` (`limity_planu`, `limity_uzytkownika`, `LimitPrzekroczony`, `komunikat_braku_miejsca`) | `entitlements/engine.py`, `entitlements/problems.py`; `limit_stron` → `nexus-builder` | przechodzi; `LimitPrzekroczony` → 429 `limit-planu` |
-| `platnosci/plany.py` (`KATALOG`, `PLAN_BEZ_LIMITU`, `limity_pozycji`) | liczby → `tiers.yaml`; cechy → `features.yaml`; ceny → `catalog/cennik.json` | wydzielić liczby od cen; `bez_limitu` → plan `internal` albo nadpisania |
-| `platnosci/grupy.py`, `models/grupy.py` | członkostwo → `nexus-identity`; miejsca → `nexus-billing` (`org_*`); dziedziczenie → `engine.py` | wydzielić |
+| `oidc/roszczenia.py` `plan_i_aktywnosc`, `PLANY_UPRAWNIAJACE`, `STATUSY_OPLACONE` | `nexus-billing/apps/api/src/nexus_billing/entitlements/engine.py`; `roszczenia_konta` — `nexus-identity` (odczyt migawki) | przechodzi z nową regułą `nexus_active` |
+| `platnosci/uprawnienia.py` (`limity_planu`, `limity_uzytkownika`, `LimitPrzekroczony`, `komunikat_braku_miejsca`) | `entitlements/engine.py`, `entitlements/problems.py`; `limit_stron` — `nexus-builder` | przechodzi; `LimitPrzekroczony` — 429 `limit-planu` |
+| `platnosci/plany.py` (`KATALOG`, `PLAN_BEZ_LIMITU`, `limity_pozycji`) | liczby — `tiers.yaml`; cechy — `features.yaml`; ceny — `catalog/cennik.json` | wydzielić liczby od cen; `bez_limitu` — plan `internal` albo nadpisania |
+| `platnosci/grupy.py`, `models/grupy.py` | członkostwo — `nexus-identity`; miejsca — `nexus-billing` (`org_*`); dziedziczenie — `engine.py` | wydzielić |
 | `oidc/usluga.py` (`wymagaj_uslugi`, `OdmowaUslugi`) | `require_service`, problem `wymagany-premium` | zastąpić; alias `kod` przez 2 wydania Nexus One |
 | `api/files.py` `zajete_miejsce`, `_blokada_przestrzeni` | `usage_counters` + `limit_reservations` | zastąpić |
 | `skrzynki/uslugi.py` `powod_odmowy`, `limit_planu` | `nexus-mail` + rezerwacja `mail.mailboxes` | przechodzi do `nexus-mail` (plan `mail`) |
@@ -707,21 +707,21 @@ Kroki = część „Model uprawnień Free/Premium” w plan wykonawczy `billing`
 | `platnosci.U03a` | silnik migawki: stany bez organizacji, reguła `nexus_active`, nadpisania, wersje | kroki „Model danych”, „Subskrypcje” | `test_engine_states.py` ≥ 24 przypadki; niezmiennik `premium ⇒ active` w każdym | 3 |
 | `platnosci.U03b` | silnik: organizacje, miejsca, pierwszeństwo źródeł | kroki „Silnik migawki dla stanów konta i subskrypcji”, „Organizacje Business” | `test_engine_orgs.py` ≥ 10 przypadków | 1 |
 | `platnosci.U04` | API z rozdziału „API uprawnień”, `callers.py`, OpenAPI | kroki „Silnik migawki dla stanów konta i subskrypcji”, „Silnik migawki dla organizacji Business”; krok „Rejestr klientów i serwerów zasobów w bazie” planu `tozsamosc` | `schemathesis run contract/openapi.yaml`; 401/402/403/404/422/429 dla każdej trasy; każdy `type` w `problemy.json` | 4 |
-| `platnosci.U05` | rezerwacje limitów, liczniki, wygaszanie, progi 80/100% | krok „API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py`” | 50 równoległych rezerwacji `storage.bytes` nie przekracza limitu; idempotencja; pomiar starszy → 409; limit dobowy z `Retry-After` | 3 |
-| `platnosci.U06` | `billing.entitlements.changed`, `billing.usage.threshold_reached`, konsumpcja zdarzeń wejściowych | krok „Zdarzenia, integracja z `entitlements` i usuwanie konta”; rozstrzygnięcie „Wspólne dane i synchronizacja” | walidacja schematem; jedno zdarzenie na zmianę stanu konta z rosnącą `version`; `identity.account.deleted` → `disabled` i brak `usage_counters` | 1,5 |
+| `platnosci.U05` | rezerwacje limitów, liczniki, wygaszanie, progi 80/100% | krok „API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py`” | 50 równoległych rezerwacji `storage.bytes` nie przekracza limitu; idempotencja; pomiar starszy — 409; limit dobowy z `Retry-After` | 3 |
+| `platnosci.U06` | `billing.entitlements.changed`, `billing.usage.threshold_reached`, konsumpcja zdarzeń wejściowych | krok „Zdarzenia, integracja z `entitlements` i usuwanie konta”; rozstrzygnięcie „Wspólne dane i synchronizacja” | walidacja schematem; jedno zdarzenie na zmianę stanu konta z rosnącą `version`; `identity.account.deleted` — `disabled` i brak `usage_counters` | 1,5 |
 | `platnosci.U07` | `nexus-entitlements` (Python) | kroki od „API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py`” do „Treść i wyzwalacze `billing.entitlements.changed`” | pokrycie ≥ 90%; testy awarii; pakiet w rejestrze 4874 | 3 |
 | `platnosci.U08` | `@nexus/entitlements` (TS) | kroki od „API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py`” do „Treść i wyzwalacze `billing.entitlements.changed`” | `vitest` na wspólnych przypadkach = wynik Pythona; `tsc --noEmit`; pakiet w 4873 | 3 |
-| `platnosci.U09` | `allowed_scopes` + `contract/entitlements/cases/claims.json` | krok „Biblioteka `nexus-entitlements`”; wpięcie w krok „Oświadczenia planu” planu `tozsamosc` | `free` + `nexus.agent` → brak; `plan_active` z planem z AI → 9 zakresów; `standard` → brak zakresów Premium; `trial_account` bez `nexus.one*`, `nexus.mail*`; `*.internal` nigdy w tokenie | 1 |
-| `platnosci.U10` | migracja oświadczeń: etap A (`nexus_tier`, `nexus_org`, `nexus_ent_v`, stare znaczenia) → wydanie Nexus One → etap B (`free`/`premium`, nowe `nexus_active`) | krok „Oświadczenia planu” planu `tozsamosc`; plan `one`; decyzja „Nexus One w Free” | E2E `nexus-one-browser/test/e2e/nexus-oidc.mjs` na etapie A i B; konto Free na etapie B: przeglądarka i Sync działają, panel agenta pusty, 0 żądań do warstwy 3 | 2 |
+| `platnosci.U09` | `allowed_scopes` + `contract/entitlements/cases/claims.json` | krok „Biblioteka `nexus-entitlements`”; wpięcie w krok „Oświadczenia planu” planu `tozsamosc` | `free` + `nexus.agent` — brak; `plan_active` z planem z AI — 9 zakresów; `standard` — brak zakresów Premium; `trial_account` bez `nexus.one*`, `nexus.mail*`; `*.internal` nigdy w tokenie | 1 |
+| `platnosci.U10` | migracja oświadczeń: etap A (`nexus_tier`, `nexus_org`, `nexus_ent_v`, stare znaczenia) — wydanie Nexus One — etap B (`free`/`premium`, nowe `nexus_active`) | krok „Oświadczenia planu” planu `tozsamosc`; plan `one`; decyzja „Nexus One w Free” | E2E `nexus-one-browser/test/e2e/nexus-oidc.mjs` na etapie A i B; konto Free na etapie B: przeglądarka i Sync działają, panel agenta pusty, 0 żądań do warstwy 3 | 2 |
 | `platnosci.U11` | typy problemów i `bannerPropsFromProblem` | plan `design` (krok „Kontrakt banerów z `docs/architecture/design.md`” dotyczy tej pozycji) | migawki renderu dla każdego `reason`; brak zależności od `@nexus/agent*` | 1 |
-| `platnosci.U12` | generator testów kontraktowych i zadanie CI `entitlements-contract` dla 25 repozytoriów | kroki „Biblioteka `nexus-entitlements`”, „Biblioteka `@nexus/entitlements`”; kroki „Wspólna kontrola jakości” i „Szkielet repozytorium” planu `platforma` | w każdym repozytorium: `free` → Premium 402, Free 200; `trial_account` → One i Mail 403; plan z AI → 200; `standard` → Premium 402; limit → 429 | 4 |
+| `platnosci.U12` | generator testów kontraktowych i zadanie CI `entitlements-contract` dla 25 repozytoriów | kroki „Biblioteka `nexus-entitlements`”, „Biblioteka `@nexus/entitlements`”; kroki „Wspólna kontrola jakości” i „Szkielet repozytorium” planu `platforma` | w każdym repozytorium: `free` — Premium 402, Free 200; `trial_account` — One i Mail 403; plan z AI — 200; `standard` — Premium 402; limit — 429 | 4 |
 | `platnosci.U13` | przypadki `free-no-ai-e2e`, walidacja `extensions/premium.json` | krok „Testy kontraktowe uprawnień dla każdej aplikacji”; krok „Wspólna kontrola jakości” planu `platforma`; plan `design` | zadanie zielone na przedsionku ekosystemu; celowy punkt z kodem Premium w gałęzi testowej czerwieni zadanie | 1 |
-| `platnosci.U14` | rezerwacja `home.devices` w `nexus-identity` | kroki „Oświadczenia planu”, „Kontrakty SSO po stronie identity” planu `tozsamosc`; krok „Biblioteka `nexus-entitlements`” | szóste urządzenie Free → 429 `limit_name=home.devices`; ta sama instalacja nie zużywa limitu; cofnięcie zwalnia | 1 |
+| `platnosci.U14` | rezerwacja `home.devices` w `nexus-identity` | kroki „Oświadczenia planu”, „Kontrakty SSO po stronie identity” planu `tozsamosc`; krok „Biblioteka `nexus-entitlements`” | szóste urządzenie Free — 429 `limit_name=home.devices`; ta sama instalacja nie zużywa limitu; cofnięcie zwalnia | 1 |
 | `platnosci.U15` | adapter w Nexus AI na czas migracji | kroki „Biblioteka `nexus-entitlements`”, „Migracja oświadczeń bez zrywania Nexus One. Etap A” | dotychczasowe `backend/tests` przechodzą (zmiana tylko formatu 402/429) | 3 |
-| `platnosci.U16` | wydanie: przedsionek `billing.przedsionek.danaco-nexus.pl` → produkcja wewnętrzna razem z częścią P; migawki istniejących kont (`lookups`, `reason=migration`, skrypt w `nexus-platform/migracje`) | krok „Wydanie” (część „Płatności, kredyty i rozliczenia”); plan `migracja` | dym przedsionka: `/me` dla każdego stanu z danych próbnych; wiersze `subject_entitlements` = liczba aktywnych kont | 1 |
+| `platnosci.U16` | wydanie: przedsionek `billing.przedsionek.danaco-nexus.pl` — produkcja wewnętrzna razem z częścią P; migawki istniejących kont (`lookups`, `reason=migration`, skrypt w `nexus-platform/migracje`) | krok „Wydanie” (część „Płatności, kredyty i rozliczenia”); plan `migracja` | dym przedsionka: `/me` dla każdego stanu z danych próbnych; wiersze `subject_entitlements` = liczba aktywnych kont | 1 |
 | | **Razem (liczone w `platnosci`)** | | | **35,5** |
 
-Kolejność: „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” → „Modele SQLAlchemy tabel uprawnień” → „Silnik migawki dla stanów konta i subskrypcji” → „API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py`” → („Silnik migawki dla organizacji Business” po kroku „Organizacje Business”) → „Rezerwacje limitów i liczniki” → „Treść i wyzwalacze `billing.entitlements.changed`” → „Biblioteka `nexus-entitlements`” ∥ „Biblioteka `@nexus/entitlements`” → „Reguła zakresów i przypadki oświadczeń dla `nexus-identity`” → „Kontrakt banerów z `docs/architecture/design.md`” → „Testy kontraktowe uprawnień dla każdej aplikacji” → „Przypadki „Free bez AI” dla scenariusza E2E przedsionka ekosystemu” → „Rezerwacja `home.devices` w `nexus-identity`” → „Adapter w Nexus AI na czas migracji” → „Migracja oświadczeń bez zrywania Nexus One. Etap A” (etap A wcześnie, etap B po wydaniu Nexus One i decyzji „Nexus One w Free”) → „Wydanie”. Kamień plan wykonawczy `overview` (poza repozytorium) M3 „Płatności i uprawnienia”: zadanie CI `entitlements-contract` zielone w każdym repozytorium; limity Free i 402/429 w warstwie 3 działają na przedsionku ekosystemu `test`.
+Kolejność: „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” — „Modele SQLAlchemy tabel uprawnień” — „Silnik migawki dla stanów konta i subskrypcji” — „API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py`” — („Silnik migawki dla organizacji Business” po kroku „Organizacje Business”) — „Rezerwacje limitów i liczniki” — „Treść i wyzwalacze `billing.entitlements.changed`” — „Biblioteka `nexus-entitlements`” ∥ „Biblioteka `@nexus/entitlements`” — „Reguła zakresów i przypadki oświadczeń dla `nexus-identity`” — „Kontrakt banerów z `docs/architecture/design.md`” — „Testy kontraktowe uprawnień dla każdej aplikacji” — „Przypadki „Free bez AI” dla scenariusza E2E przedsionka ekosystemu” — „Rezerwacja `home.devices` w `nexus-identity`” — „Adapter w Nexus AI na czas migracji” — „Migracja oświadczeń bez zrywania Nexus One. Etap A” (etap A wcześnie, etap B po wydaniu Nexus One i decyzji „Nexus One w Free”) — „Wydanie”. Kamień plan wykonawczy `overview` (poza repozytorium) M3 „Płatności i uprawnienia”: zadanie CI `entitlements-contract` zielone w każdym repozytorium; limity Free i 402/429 w warstwie 3 działają na przedsionku ekosystemu `test`.
 
 Wydanie: artefakt `nexus-billing` `<RRRRMMDD>-<GGMMSS>-<commit>` przez kontrolę jakości i przedsionek składnika (baza `nexus_billing_przedsionek`, porty 9235/9236) do produkcji wewnętrznej (`rejestr/skladniki/billing/kanaly/wewnetrzna`); biblioteki w rejestrze pakietów, przypinane w `components.lock.json` (zamek ekosystemu).
 
@@ -764,7 +764,7 @@ Ustalenia naniesione w `docs/architecture/billing.md`, plan wykonawczy `billing`
 
 | Nr | Sprawa | Rekomendacja | Blokuje | Decyzja planu głównego |
 |---|---|---|---|---|
-| W1 | usunięcie kont próbnych bez rejestracji (`/wyprobuj`) | tak; `/wyprobuj` → rejestracja Free (okresu próbnego planów nie ma) | wygaszenie `trial-accounts` | D10, D13 |
+| W1 | usunięcie kont próbnych bez rejestracji (`/wyprobuj`) | tak; `/wyprobuj` — rejestracja Free (okresu próbnego planów nie ma) | wygaszenie `trial-accounts` | D10, D13 |
 | W9 | Nexus One w Free (zmiana decyzji z 30.09 w `oidc/roszczenia.py`) | wpuścić potwierdzone konta Free; konto próbne bez Nexus One | krok „Migracja oświadczeń bez zrywania Nexus One. Etap A” (etap B) | decyzja 10 z rozdziału „Decyzje projektowe” |
 | O-09 | poczta w Free | **rozstrzygnięte 04.10.2026:** osobny limit 50 MB z załącznikami; w planach płatnych poczta w miejscu planu | krok „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” | D14 |
 | O-10 | wersje plików Cloud w Free | do decyzji (warianty: nie / tak) | krok „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” | D14 |

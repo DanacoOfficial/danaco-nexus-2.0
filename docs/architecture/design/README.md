@@ -38,7 +38,7 @@ Pakiety mają nazwy npm `@nexus/design-*`; aplikacje i narzędzia: `@nexus/desig
 
 ## Zależności
 
-`design-tokens` → `design-styles`, `design-tailwind` → `design-react`, `design-lit` → `design-shell`; `design-icons` i `design-fonts` są używane przez komponenty i aplikacje; `design-brand` jest niezależny. Aplikacje `design-docs` i `design-gallery` korzystają ze wszystkich pakietów.
+`design-tokens` — `design-styles`, `design-tailwind` — `design-react`, `design-lit` — `design-shell`; `design-icons` i `design-fonts` są używane przez komponenty i aplikacje; `design-brand` jest niezależny. Aplikacje `design-docs` i `design-gallery` korzystają ze wszystkich pakietów.
 
 ## Zasady
 

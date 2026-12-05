@@ -52,7 +52,7 @@ PRD nie wymaga Web Push (BR-*, SY-*, AS-*).
   (Notifications API) działają. Web Push wymagałby własnej usługi push Nexus — to osobna decyzja, jeśli
   pojawi się wymaganie produktowe.
 - Obciążenie serwera Sync: przy N aktywnych przeglądarkach odpytywanie daje około N / 120 żądań GetUpdates na
-  sekundę (100 tys. przeglądarek ≈ 830 żądań/s). Interwał można zwiększyć zmienną bez wydania przeglądarki.
+  sekundę (100 tysięcy przeglądarek ≈ 830 żądań/s). Interwał można zwiększyć zmienną bez wydania przeglądarki.
   Pomiar wydajności API (p95 poniżej 200 ms przy 1000 żądań/s na instancję Account) obejmuje prostsze żądania, więc skalowanie Sync jest
   sprawdzane osobno przed wdrożeniem (blokada „Hosting usług Nexus One”).
 

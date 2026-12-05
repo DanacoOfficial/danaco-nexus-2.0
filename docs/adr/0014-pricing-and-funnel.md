@@ -20,7 +20,7 @@
 | Podstawa | `docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”, `docs/architecture/overview.md`, `docs/architecture/ecosystem-structure.md`, plan wykonawczy `overview` (poza repozytorium), `docs/architecture/billing.md` (części „Płatności, kredyty i rozliczenia” i „Model uprawnień Free/Premium”), `docs/architecture/home.md`, `docs/architecture/website.md`, `docs/architecture/wallet.md` |
 | Stan kodu sprawdzony | `nexus-ai/backend/nexus/platnosci/plany.py`, `nexus-ai/backend/nexus/lejek/*`, `nexus-ai/docs/lejek/*`, `danaco-nexus-pl/src/dane/cennik.json` (odczyt 2026-10-04) |
 | Data | 2026-10-04 |
-| Hierarchia przy sprzeczności | `docs/architecture/product-vision.md` → rozstrzygnięcia wiążące → `docs/architecture/overview.md` → ten dokument → pliki składników |
+| Hierarchia przy sprzeczności | `docs/architecture/product-vision.md` — rozstrzygnięcia wiążące — `docs/architecture/overview.md` — ten dokument — pliki składników |
 
 ## Spis treści
 
@@ -66,7 +66,7 @@
 
 1. Dziś istnieją trzy miejsca z cenami (`plany.py`, `DANACO_NEXUS_2_BILLING_AMOUNTS` + ceny Stripe, `cennik.json` witryny) i dwie rozbieżności (kod `zespol`/`grupa`, zadania naraz).
 2. Dzisiejsze plany są planami dostępu do AI bez wersji bezpłatnej. Nexus 2.0 ma ofertę z `docs/architecture/overview.md`, podrozdział „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”: Free (Nexus Home + 10 aplikacji, bez AI i bez miejsca na pliki), Personal Standard (miejsce bez AI) i cztery plany z Agentem Nexus (Personal Premium, Professional, Business, Ultra AI).
-3. Lejek mierzy dziś drogę „gość z AI → zakup”. Nowa droga: rejestracja Free → używanie aplikacji → zetknięcie z punktem rozszerzenia Premium albo z limitem planu → oferta → płatność (okresu próbnego nie ma). Punkty styku leżą w aplikacjach, które nie mogą wywoływać AI.
+3. Lejek mierzy dziś drogę „gość z AI — zakup”. Nowa droga: rejestracja Free — używanie aplikacji — zetknięcie z punktem rozszerzenia Premium albo z limitem planu — oferta — płatność (okresu próbnego nie ma). Punkty styku leżą w aplikacjach, które nie mogą wywoływać AI.
 4. Decyzja właściciela 04.10.2026 zastępuje zasadę ze zlecenia „Premium nie jest więcej GB”: plany różnią się miejscem i zakresem pracy Agenta, a przekroczenie dowolnego limitu prowadzi do propozycji wyższego planu.
 
 ---
@@ -118,16 +118,16 @@ Mapa `nexus-platform/migrations/mapy/plany.json` ma dwa wpisy (rozdział „`map
 
 ### 3.2 Plan z ceny, nie z metadanych
 
-`nexus-billing` wyznacza `plans.code` subskrypcji z identyfikatora ceny Stripe (mapa `stripeLookupKeys` z `cennik.json` → kod; dwie ceny na plan: `month`, `year`); `metadata.nexus_plan_code` jest kopią. Przy rozjeździe wygrywa cena, a `nexus-billing` zapisuje ostrzeżenie `nexus_billing_catalog_metadata_mismatch_total`. `nexus_tier` w tokenie = `plans.code`.
+`nexus-billing` wyznacza `plans.code` subskrypcji z identyfikatora ceny Stripe (mapa `stripeLookupKeys` z `cennik.json` — kod; dwie ceny na plan: `month`, `year`); `metadata.nexus_plan_code` jest kopią. Przy rozjeździe wygrywa cena, a `nexus-billing` zapisuje ostrzeżenie `nexus_billing_catalog_metadata_mismatch_total`. `nexus_tier` w tokenie = `plans.code`.
 
 ### 3.3 Konto gościa `/wyprobuj` — wygaszone
 
 | Wariant | Ocena |
 |---|---|
-| **A. Wygasić konto gościa z AI; `/wyprobuj` → 301 na rejestrację Free — wybrany** | Free jest bezpłatne, więc „wypróbowanie Nexusa” to założenie konta Free; okresu próbnego planów nie ma (decyzja właściciela 04.10.2026). Konto gościa daje AI anonimowo (koszt 300 kredytów na adres IP) i łamie zasadę „Free = środowisko, AI = Premium”. Od 20.09 żadne konto gościa nie przeszło do zakupu. |
+| **A. Wygasić konto gościa z AI; `/wyprobuj` — 301 na rejestrację Free — wybrany** | Free jest bezpłatne, więc „wypróbowanie Nexusa” to założenie konta Free; okresu próbnego planów nie ma (decyzja właściciela 04.10.2026). Konto gościa daje AI anonimowo (koszt 300 kredytów na adres IP) i łamie zasadę „Free = środowisko, AI = Premium”. Od 20.09 żadne konto gościa nie przeszło do zakupu. |
 | B. Zostawić gościa jako pokaz Agenta | Odrzucony: trzeci, anonimowy poziom z AI. |
 
-Skutki: `POST /api/auth/gosc`, `GOSC_*`, `LicznikKontGoscia` nie przechodzą do `nexus-identity` po oknie przełączenia migracji: tożsamość, płatności i profil Home (w okresie przejściowym konto `kind='trial'` bez AI, `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, decyzja „Konto próbne bez AI, bez skrzynki i bez Nexus One”); `/wyprobuj` → 301 `{home}/api/home/v1/auth/login?screen=register&plan=free&source=witryna-wyprobuj` (`docs/architecture/ecosystem-structure.md` 13.4); zdarzenie `wejscie_konto_probne` wygasa. Do wygaszenia badania produkcji nadal blokują na `/wyprobuj` żądania inne niż GET/HEAD.
+Skutki: `POST /api/auth/gosc`, `GOSC_*`, `LicznikKontGoscia` nie przechodzą do `nexus-identity` po oknie przełączenia migracji: tożsamość, płatności i profil Home (w okresie przejściowym konto `kind='trial'` bez AI, `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, decyzja „Konto próbne bez AI, bez skrzynki i bez Nexus One”); `/wyprobuj` — 301 `{home}/api/home/v1/auth/login?screen=register&plan=free&source=witryna-wyprobuj` (`docs/architecture/ecosystem-structure.md` 13.4); zdarzenie `wejscie_konto_probne` wygasa. Do wygaszenia badania produkcji nadal blokują na `/wyprobuj` żądania inne niż GET/HEAD.
 
 ---
 
@@ -140,11 +140,11 @@ Okresu próbnego nie ma w żadnym planie (decyzja właściciela 04.10.2026); tab
 | Ustalenie | Szczegół |
 |---|---|
 | Rola | wewnętrzna jednostka pracy Agenta Nexus, wyłącznie w planach z AI; kontrakt rezerwacji `credit-reservations` w `docs/architecture/billing.md` P 4 |
-| Free i Personal Standard | saldo nie istnieje; rezerwacja → `402 wymagany-premium`; Wallet i Nexus Home nie pokazują sekcji zakresu pracy |
+| Free i Personal Standard | saldo nie istnieje; rezerwacja — `402 wymagany-premium`; Wallet i Nexus Home nie pokazują sekcji zakresu pracy |
 | Prezentacja | liczby kredytów **nie są pokazywane**. `GET /api/billing/v1/credits` zwraca `usage_share` (0–1), `period_end`, `exhausted`, `top_up_available`; pola `balance`, `granted`, `used` tylko w trasie operatora `GET /api/billing/v1/internal/accounts/{sub}` |
 | Treść | pasek „Wykorzystany zakres pracy” w Nexus Home i Wallet; brak słowa „kredyt” |
-| Przelicznik | `DANACO_NEXUS_2_CREDITS_PER_1K_INPUT`, `_WYJSCIE`, `_MINIMUM`, `KOSZT_NARZEDZI` → `nexus-billing/apps/api/src/nexus_billing/credits/rates.py` bez zmian wartości |
-| Wartości okresowe | `tiers.yaml` (`credits_per_period`: 4 000 / 20 000 / 20 000 / 80 000) → kolumna `plans.credits_per_period`; `cennik.json` ich nie zawiera |
+| Przelicznik | `DANACO_NEXUS_2_CREDITS_PER_1K_INPUT`, `_WYJSCIE`, `_MINIMUM`, `KOSZT_NARZEDZI` — `nexus-billing/apps/api/src/nexus_billing/credits/rates.py` bez zmian wartości |
+| Wartości okresowe | `tiers.yaml` (`credits_per_period`: 4 000 / 20 000 / 20 000 / 80 000) — kolumna `plans.credits_per_period`; `cennik.json` ich nie zawiera |
 | Brak salda | `402 brak-kredytow` z `upgrade_url` (propozycja wyższego planu) i `top_up_url` = `{home}/billing?view=top-up`; zdarzenia `billing.credits.low` (≥ 85 %), `billing.credits.exhausted` |
 | Weryfikacja wartości | pomiar koszyka (`nexus-ai/docs/platnosci/pomiar-koszyka.md`, metoda gotowa, pomiaru brak) — kontrola kosztu planów przy wartościach z podrozdziału „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” (krok „Wpis decyzji właściciela o ofercie”) |
 
@@ -205,7 +205,7 @@ Klucze polskie jak w dzisiejszym pliku witryny (ciągłość `src/lib/cennik.js`
 }
 ```
 
-Miejsce i limity (np. „100 MB”, „1 GB”) nie są wpisane w `zawartosc`: trafiają do pliku skompilowanego z `tiers.yaml` jako `plany[].limity` i strony wyświetlają je z tego pola. Kwota roczna jest sprawdzana przez walidator (`rok` = 11 × `miesiac`).
+Miejsce i limity (na przykład „100 MB”, „1 GB”) nie są wpisane w `zawartosc`: trafiają do pliku skompilowanego z `tiers.yaml` jako `plany[].limity` i strony wyświetlają je z tego pola. Kwota roczna jest sprawdzana przez walidator (`rok` = 11 × `miesiac`).
 
 ### 5.3 Wartości `tiers.yaml`
 
@@ -225,7 +225,7 @@ Pełny plik — `docs/architecture/billing.md`, część „Model uprawnień Fre
 | `plany[].zawartosc` bez liczb kredytów i bez wartości limitów wpisanych ręcznie (limity tylko z `tiers.yaml`) | kod 1 |
 | cała treść bez „kredyt”, „żeton”, nazw silnika i dostawcy modelu | kod 1 |
 | `decyzja` ≠ szablon `<data>` w artefakcie promowanym do kanału `wewnetrzna` | kod 1 |
-| zgodność kwot ze Stripe: `GET /v1/prices?lookup_keys[]=…` → `unit_amount` = cena × 100, `currency=pln`, `recurring.interval`, `tax_behavior=exclusive` | przy starcie `nexus-billing`: plan `sellable=false`, `/health/ready?rodzaj=ciezka` → `catalog: degraded`, metryka `nexus_billing_catalog_price_mismatch` = 1; w teście dymnym przedsionka — błąd |
+| zgodność kwot ze Stripe: `GET /v1/prices?lookup_keys[]=…` — `unit_amount` = cena × 100, `currency=pln`, `recurring.interval`, `tax_behavior=exclusive` | przy starcie `nexus-billing`: plan `sellable=false`, `/health/ready?rodzaj=ciezka` — `catalog: degraded`, metryka `nexus_billing_catalog_price_mismatch` = 1; w teście dymnym przedsionka — błąd |
 
 ### 5.5 Przepływ katalogu przez potok
 
@@ -241,7 +241,7 @@ flowchart LR
   api --> wallet["Nexus Wallet /plan"]
 ```
 
-Warunek budowy głównej `website-cennik-zgodny`: `inputs.cennik.version` w manifeście artefaktu witryny = wersja `billing` w `components.lock.json` i `wersjaKatalogu` obu plików równa. Zmiana ceny = PR do `nexus-billing` → promocja → automatyczna przebudowa witryny → jeden PR zamka z obiema wersjami (plan wykonawczy `website` (poza repozytorium) ryzyko 107).
+Warunek budowy głównej `website-cennik-zgodny`: `inputs.cennik.version` w manifeście artefaktu witryny = wersja `billing` w `components.lock.json` i `wersjaKatalogu` obu plików równa. Zmiana ceny = PR do `nexus-billing` — promocja — automatyczna przebudowa witryny — jeden PR zamka z obiema wersjami (plan wykonawczy `website` (poza repozytorium) ryzyko 107).
 
 ---
 
@@ -253,20 +253,20 @@ Wyłącznie typy zdarzeń istniejące w katalogach składników (koperta z podro
 
 | Etap | Definicja | Sygnał | Rodzaj |
 |---|---|---|---|
-| Wejście | pierwsze wejście z witryny lub kampanii | `POST /api/billing/v1/funnel/source` (UTM + znacznik `z`; za `DANACO_NEXUS_2_BILLING_FUNNEL_SOURCE_ENABLED`) → `funnel_entry_sources` | zapis wewnętrzny |
+| Wejście | pierwsze wejście z witryny lub kampanii | `POST /api/billing/v1/funnel/source` (UTM + znacznik `z`; za `DANACO_NEXUS_2_BILLING_FUNNEL_SOURCE_ENABLED`) — `funnel_entry_sources` | zapis wewnętrzny |
 | Rejestracja Free | konto założone | `identity.account.created` (`signup_context`: `plan`, `app`, `tier`, `source`) | szyna |
 | Potwierdzenie adresu | warunek skrzynki i `nexus_active=true` | `identity.account.email_verified` | szyna |
 | Pierwsze kroki | lista „Pierwsze kroki” w Home | `home.onboarding.completed` | szyna |
 | Aktywacja Free | ≥ 2 różne aplikacje użyte w 7 dni od rejestracji | `mail.message.sent`, `one.device.registered`, `cloud.file.created`, `photos.photo.created`, `calendar.event.created` / `calendar.task.created` / `calendar.note.created`, `contacts.contact.created`, `password.vault.passphrase_set`, `wallet.pass.created`, `chat.message.created` (Search bez zdarzenia aktywności — zapytania nie trafiają na szynę) | szyna |
 | Zetknięcie z Premium | wyświetlenie zaślepki działania `teaser` (raz na sesję i działanie) | `<id>.premium_extension.viewed` (`plan=free`) | szyna |
 | Zainteresowanie | kliknięcie zaślepki | `<id>.premium_extension.activated` (`plan=free`, `target=offer`) | szyna |
-| Obejrzenie oferty | ekran `{home}/premium` | `POST /api/billing/v1/funnel/offer-views` z `from` → `funnel_events` `kind=internal`, `type=offer_viewed` | zapis wewnętrzny |
-| Kasa | sesja Checkout utworzona | `POST /api/billing/v1/checkout-sessions` (pole `from`) → `type=checkout_opened` | zapis wewnętrzny |
+| Obejrzenie oferty | ekran `{home}/premium` | `POST /api/billing/v1/funnel/offer-views` z `from` — `funnel_events` `kind=internal`, `type=offer_viewed` | zapis wewnętrzny |
+| Kasa | sesja Checkout utworzona | `POST /api/billing/v1/checkout-sessions` (pole `from`) — `type=checkout_opened` | zapis wewnętrzny |
 | Zetknięcie z limitem | odpowiedź `429 limit-planu` albo `402 brak-kredytow` z banerem propozycji planu | `POST /api/billing/v1/funnel/offer-views` z `from=limit:<limit_name>` po kliknięciu baneru | zapis wewnętrzny |
 | Pierwsza płatność | pierwsza opłacona faktura subskrypcji konta | `billing.invoice.paid` (`kind=subscription`), pierwsza dla `subject` | szyna |
 | Użycie Premium | pierwszy zakończony przebieg Agenta | `agent.run.completed`, pierwszy dla `subject` | szyna |
 | Utrzymanie | odnowienie po 1., 3., 6. okresie | kolejne `billing.invoice.paid` | szyna |
-| Ryzyko | nieudana płatność, rezygnacja, zakres 85 % / wyczerpany | `billing.payment.failed`, `billing.subscription.changed` (`cancel_at_period_end` false → true), `billing.credits.low`, `billing.credits.exhausted` | szyna |
+| Ryzyko | nieudana płatność, rezygnacja, zakres 85 % / wyczerpany | `billing.payment.failed`, `billing.subscription.changed` (`cancel_at_period_end` false — true), `billing.credits.low`, `billing.credits.exhausted` | szyna |
 | Rozszerzenie | przedłużenie dostępu, wyższy plan, dołączenie do organizacji Business | `billing.credits.topped_up` (`reason=top_up`), `billing.subscription.changed` (`tier` wyższy niż `tier_before`), `identity.organization.membership_changed` | szyna |
 
 Decyzja: osobnego zdarzenia otwarcia kasy na szynie **nie ma** — fakt zna tylko `nexus-billing`, a katalog `billing.*` (podrozdział „Katalog zdarzeń fundamentu”) nie ma odbiorcy dla niego poza lejkiem; zapis wewnętrzny w tej samej transakcji co utworzenie sesji wystarcza i nie zmienia kontraktu zdarzeń.
@@ -276,7 +276,7 @@ Decyzja: osobnego zdarzenia otwarcia kasy na szynie **nie ma** — fakt zna tylk
 | Element | Ustalenie |
 |---|---|
 | Deklaracja | `extensions/premium.json` w repozytorium aplikacji Free i `nexus-home`; pole `funnel` = `{"viewed": "<id>.premium_extension.viewed", "activated": "<id>.premium_extension.activated"}` |
-| Trasa w aplikacji | `POST /api/<id>/v1/premium-extension-events`, ciało `{"extension_id", "kind": "viewed"\|"activated", "surface", "session_id"}`; nagłówki CSRF `X-Nexus-Request: 1` + `Origin`; `extension_id` spoza deklaracji → `422 walidacja`; 202 bez treści; limit 1 `viewed` na (`sub`, `extension_id`, `session_id`), 60 żądań/min na konto → `429 zbyt-wiele-zadan` |
+| Trasa w aplikacji | `POST /api/<id>/v1/premium-extension-events`, ciało `{"extension_id", "kind": "viewed"\|"activated", "surface", "session_id"}`; nagłówki CSRF `X-Nexus-Request: 1` + `Origin`; `extension_id` spoza deklaracji — `422 walidacja`; 202 bez treści; limit 1 `viewed` na (`sub`, `extension_id`, `session_id`), 60 żądań/min na konto — `429 zbyt-wiele-zadan` |
 | Zdarzenia | `<id>.premium_extension.viewed`, `<id>.premium_extension.activated`; `data` (v1): `extension_id` (identyfikator działania `<id>.<miejsce>.<działanie>`), `plan` (`free`/`premium`), `surface` (`web`, `pwa`, `desktop`, `mobile`, `one_webui`), `session_id` (losowy identyfikator karty, bez związku z sesją BFF), `target` (`offer` dla Free, `service` dla Premium — tylko w `activated`) |
 | Nexus Home | te same nazwy z prefiksem `home.` (`home.premium_extension.viewed` / `.activated`) przez `POST /api/home/v1/premium-extension-events`; pole `point` z `docs/architecture/home.md` zastępuje `extension_id` (rozdz. 13 poz. 4); punkty `home.dashboard.agent` i sekcja „Nexus Premium” panelu (`home.dashboard.premium`) |
 | Przejście do oferty | `{home}/premium?from=<extension_id>` |
@@ -289,8 +289,8 @@ Odrzucenie zaślepki („Nie teraz”) nie jest osobnym zdarzeniem — rozstrzyg
 
 | Parametr | Znaczenie | Wartości | Gdzie zapisywany |
 |---|---|---|---|
-| `from` | skąd zalogowane konto weszło na ofertę Premium | identyfikator działania z `registry/extensions.json`; `banner:<app>` (baner 402); `dashboard` (panel Home); `wallet` (ekran planu Wallet); `shell` (menu konta, przełącznik aplikacji); `website:<strona>` (rejestracja z witryny z wybranym planem); `limit:<limit_name>` (baner przekroczenia limitu) | `funnel_events.from_ref` (`varchar(120)`, walidacja `^[a-z0-9_.:-]{1,120}$`, wartość spoza wzorca → `other`) |
-| `z` | znacznik wezwania wejścia z zewnątrz (dziś w kodzie lejka), przenoszony razem z UTM | dowolny znacznik kampanii, np. `wyprobuj`, `cennik-karta-premium` | `funnel_entry_sources.cta` (dziś kolumna `z` w `lejek_zrodla_wejscia`) |
+| `from` | skąd zalogowane konto weszło na ofertę Premium | identyfikator działania z `registry/extensions.json`; `banner:<app>` (baner 402); `dashboard` (panel Home); `wallet` (ekran planu Wallet); `shell` (menu konta, przełącznik aplikacji); `website:<strona>` (rejestracja z witryny z wybranym planem); `limit:<limit_name>` (baner przekroczenia limitu) | `funnel_events.from_ref` (`varchar(120)`, walidacja `^[a-z0-9_.:-]{1,120}$`, wartość spoza wzorca — `other`) |
+| `z` | znacznik wezwania wejścia z zewnątrz (dziś w kodzie lejka), przenoszony razem z UTM | dowolny znacznik kampanii, na przykład `wyprobuj`, `cennik-karta-premium` | `funnel_entry_sources.cta` (dziś kolumna `z` w `lejek_zrodla_wejscia`) |
 
 Oba parametry istnieją, bo mierzą różne rzeczy: `z` — wejście anonimowe z witryny i kampanii (przed rejestracją), `from` — punkt w ekosystemie, z którego zalogowane konto przeszło do oferty (`docs/architecture/overview.md`, podrozdział „Punkty rozszerzeń Premium”).
 
@@ -342,7 +342,7 @@ Przykład 402 (kontrakt `docs/architecture/overview.md` 10.2):
 
 Konto Premium nigdy nie widzi zaślepki ani `402 wymagany-premium`; jeśli je dostanie, powłoka zapisuje błąd w dzienniku z `request_id` (to błąd uprawnień, nie lejek).
 
-### 6.6 Przebieg Free → Premium (sekwencja)
+### 6.6 Przebieg Free — Premium (sekwencja)
 
 ```mermaid
 sequenceDiagram
@@ -374,14 +374,14 @@ sequenceDiagram
 | Powierzchnia | Adres (wariant poddomen) | Zawartość | Dane | Zdarzenia |
 |---|---|---|---|---|
 | Witryna `nexus-website` | `danaco-nexus.pl/cennik` | porównanie sześciu planów z podrozdziału „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” (Free, Personal Standard, Personal Premium, Professional, Business, Ultra AI): ceny netto z dopiskiem „+ 23% VAT”, przełącznik miesiąc / rok („12 miesięcy w cenie 11”), miejsce z `plany[].limity`, zakres pracy Agenta opisowo („×5”, „×20”), bez liczb kredytów; pytania: zakres pracy, przedłużenie, zmiana planu, rezygnacja, dane po rezygnacji; JSON-LD `Product` + `Offer` (`price` netto, `priceSpecification.valueAddedTaxIncluded=false`) | `wejscia/cennik.json` (artefakt `billing`) | wejście `z` przez `POST /api/billing/v1/funnel/source` po rejestracji (bez ciasteczek, migawka w pamięci karty jak dziś `frontend/src/lejek/wejscie.ts`) |
-| Witryna | `/premium`, `/premium/<id>` | Agent Nexus i 8 usług; przycisk „Wybierz plan” → `{home}/api/home/v1/auth/login?screen=register&plan=<kod>&source=witryna-premium` | `cennik.json` + treść | — |
+| Witryna | `/premium`, `/premium/<id>` | Agent Nexus i 8 usług; przycisk „Wybierz plan” — `{home}/api/home/v1/auth/login?screen=register&plan=<kod>&source=witryna-premium` | `cennik.json` + treść | — |
 | Witryna | `/` | „Cennik w skrócie”: Free 0 zł, plany od 8,50 zł netto miesięcznie | `cennik.json` | — |
 | Nexus Home | `{home}/premium` (nowa trasa SPA) | oferta po zalogowaniu: bieżący plan, porównanie planów, kontekst z `from` (działanie albo limit), propozycja `to`, wybór planu i okresu; **przed płatnością kwota z VAT** (netto + 23% VAT = brutto), zgody przed kasą (`ZgodyPrzedKasa.tsx`), „Kup plan” | `GET /api/home/v1/plan/catalog`, `GET /api/home/v1/plan` | `offer_viewed`, `checkout_opened` |
 | Nexus Home | `{home}/billing` | zarządzanie planem: subskrypcja, okres, zmiana planu z podglądem kosztu, rezygnacja (Portal), karta, faktury, przedłużenie, miejsce (`?view=storage`), zakres pracy (pasek bez liczb) | `/api/home/v1/plan/*` | — |
-| Nexus Wallet | `{wallet}/plan` | widok planu, faktur, transakcji; konto bez planu z AI: „Zobacz plany” → `{home}/premium?from=wallet`; zapis tylko przez `{home}/billing` | `GET /api/billing/v1/wallet/summary`, `/catalog` | `offer_viewed` z `from=wallet` |
-| Nexus AI dziś | `frontend/src/portal/strony/Cennik.tsx`, `GET /api/platnosci/cennik` | wygasają; `/portal/cennik` → 301 `/cennik` | — | — |
+| Nexus Wallet | `{wallet}/plan` | widok planu, faktur, transakcji; konto bez planu z AI: „Zobacz plany” — `{home}/premium?from=wallet`; zapis tylko przez `{home}/billing` | `GET /api/billing/v1/wallet/summary`, `/catalog` | `offer_viewed` z `from=wallet` |
+| Nexus AI dziś | `frontend/src/portal/strony/Cennik.tsx`, `GET /api/platnosci/cennik` | wygasają; `/portal/cennik` — 301 `/cennik` | — | — |
 
-Trasy Nexus Home po rejestracji z witryny (`docs/architecture/home.md` 2.8.3): `plan=<kod płatny>` → `{home}/premium?to=<kod>&from=website:<source bez prefiksu witryna->`; `plan=free` → panel albo aplikacja z `app`.
+Trasy Nexus Home po rejestracji z witryny (`docs/architecture/home.md` 2.8.3): `plan=<kod płatny>` — `{home}/premium?to=<kod>&from=website:<source bez prefiksu witryna->`; `plan=free` — panel albo aplikacja z `app`.
 
 Dostępność (WCAG 2.2 AA, test kontroli jakości `nexus-design`): tabela porównania jako `<table>` z nagłówkami wierszy, ceny jako tekst (nie grafika), przełącznik miesiąc / rok jako grupa przycisków z `aria-pressed`, baner w regionie `aria-live`, zamknięcie Esc i powrót fokusu.
 
@@ -397,9 +397,9 @@ Dostępność (WCAG 2.2 AA, test kontroli jakości `nexus-design`): tabela poró
 | Proces | konsument szyny w grupie `billing.funnel` (strumienie `nexus:events:identity`, `:billing`, `:home`, 10 aplikacji Free, `:agent`, `:workspace`) w procesie `danaco-nexus-billing-webhooks` (port wewnętrzny 9231); idempotencja `processed_events (group_name, event_id)` |
 | Baza | `nexus_billing` (przedsionek `nexus_billing_przedsionek`) |
 | Widoki | `funnel_accounts`, `funnel_events_all`, `margin_weekly` (z dzisiejszych `lejek/widoki.py`, `lejek/marza.py`) + widoki mierników `funnel_metric_<nazwa>` zakładane `nexus-billing-cli funnel views` |
-| Pulpit | Metabase „Lejek sprzedażowy” (`tools/lejek/metabase_pulpit.py` → `nexus-billing/tools/funnel_dashboard.py`), rola tylko do odczytu `lejek_analityka` z dostępem wyłącznie do widoków |
+| Pulpit | Metabase „Lejek sprzedażowy” (`tools/lejek/metabase_pulpit.py` — `nexus-billing/tools/funnel_dashboard.py`), rola tylko do odczytu `lejek_analityka` z dostępem wyłącznie do widoków |
 | Metryki Prometheus | `nexus_billing_funnel_events_total{type}`, `nexus_billing_funnel_unknown_events_total`, `nexus_billing_funnel_consumer_lag_seconds`, `nexus_billing_catalog_price_mismatch`, `nexus_billing_catalog_metadata_mismatch_total` |
-| Retencja | `funnel_events` 24 miesiące, potem agregaty tygodniowe; usunięcie konta → wiersze konta anonimizowane (`account_sub` → UUID losowy przypisany raz), potwierdzenie `receipts/billing` w ramach procedury `nexus-billing` |
+| Retencja | `funnel_events` 24 miesiące, potem agregaty tygodniowe; usunięcie konta — wiersze konta anonimizowane (`account_sub` — UUID losowy przypisany raz), potwierdzenie `receipts/billing` w ramach procedury `nexus-billing` |
 | Konta testowe | `funnel_test_accounts` (dziś `lejek_konta_testowe`) wyłączone ze wszystkich widoków |
 
 ### 8.2 Model danych
@@ -407,7 +407,7 @@ Dostępność (WCAG 2.2 AA, test kontroli jakości `nexus-design`): tabela poró
 | Tabela | Klucze | Kolumny |
 |---|---|---|
 | `funnel_events` | PK `id` (UUID: `id` koperty albo UUIDv7 zapisu wewnętrznego); indeks `(account_sub, type, time)`; indeks `(type, time)` | `account_sub uuid`, `kind` (`bus`/`internal`), `type varchar(80)` (zamknięta lista z 6.1: nazwa zdarzenia albo `entry`, `offer_viewed`, `checkout_opened`), `time timestamptz` (z `time` koperty), `source varchar(60)` (z `source` koperty albo `nexus-billing/api`), `extension_id varchar(80) null`, `from_ref varchar(120) null`, `plan varchar(10) null` (`free`/`standard`/`premium`), `tier varchar(40) null`, `amount_minor bigint null`, `currency char(3) null`, `request_id uuid null` |
-| `funnel_entry_sources` | PK `account_sub` | jak `lejek_zrodla_wejscia`; kolumna `z` → `cta` |
+| `funnel_entry_sources` | PK `account_sub` | jak `lejek_zrodla_wejscia`; kolumna `z` — `cta` |
 | `funnel_test_accounts` | PK `account_sub` | jak `lejek_konta_testowe` |
 | `margin_parameters` | PK `name` | jak `lejek_parametry_marzy` |
 
@@ -445,8 +445,8 @@ Zasada oceny bez zmian (`docs/lejek/zasada-oceny.md` przeniesiony do `nexus-bill
 |---|---|---|---|
 | `nexus-billing` | `GET /api/billing/v1/catalog` | bez tokenu | plany z `dist/catalog/cennik.json` + `sellable` (bez danych konta), ceny netto miesięczne i roczne, stawka VAT, limity pokazywane w ofercie, kwoty przedłużenia; bez `wewnetrzne` i bez liczb kredytów |
 | `nexus-billing` | `POST /api/billing/v1/checkout-sessions` | token użytkownika, `nexus.billing`, świeże uwierzytelnienie | rozszerzone o opcjonalne `from` (wzorzec z 6.3) i `period` (`month`/`year`) |
-| `nexus-billing` | `POST /api/billing/v1/funnel/offer-views` | token użytkownika, `nexus.billing` | nowa: `{from}` → `funnel_events` `offer_viewed`; 202; 1 zapis na (`sub`, `from`, dzień) |
-| `nexus-billing` | `POST /api/billing/v1/funnel/source` | sesja konta | bez zmian (dziś `POST /api/lejek/zrodlo`); pole `z` → kolumna `cta` |
+| `nexus-billing` | `POST /api/billing/v1/funnel/offer-views` | token użytkownika, `nexus.billing` | nowa: `{from}` — `funnel_events` `offer_viewed`; 202; 1 zapis na (`sub`, `from`, dzień) |
+| `nexus-billing` | `POST /api/billing/v1/funnel/source` | sesja konta | bez zmian (dziś `POST /api/lejek/zrodlo`); pole `z` — kolumna `cta` |
 | `nexus-billing` | `GET /api/billing/v1/credits` | token użytkownika | bez liczb kredytów (podrozdział „Kredyty”) |
 | `nexus-billing` | `GET /api/billing/v1/internal/funnel/metrics?name=&from=&to=` | `nexus.billing.internal`, klient `nexus-platform-service` | wartości mierników dla panelu operatora |
 | `nexus-home` | `GET /api/home/v1/plan/catalog`, `POST /api/home/v1/plan/checkout` | sesja BFF | `from` przekazywane do `nexus-billing`; trasa SPA `/premium` |
@@ -477,17 +477,17 @@ Klucze kroków mają postać `r14.<nn>`; kroki składników według załącznika
 
 | Nr | Krok | Kryterium ukończenia (maszynowe) | Zależność | Osd |
 |---|---|---|---|---|
-| `r14.01` | Inwentarz subskrybentów i rozbieżności | raport skryptu `inwentarz` zawiera `plan_kod × status` z wyłączeniem `lejek_konta_testowe` (`jsonschema` raportu zielony); lista rozbieżności `plany.py` ↔ `cennik.json` w rejestrze decyzji migracji | `migracja.02` | 1 |
+| `r14.01` | Inwentarz subskrybentów i rozbieżności | raport skryptu `inwentarz` zawiera `plan_kod × status` z wyłączeniem `lejek_konta_testowe` (`jsonschema` raportu zielony); lista rozbieżności `plany.py` — `cennik.json` w rejestrze decyzji migracji | `migracja.02` | 1 |
 | `r14.02` | Wpis decyzji właściciela o ofercie | decyzja z 04.10.2026 (`docs/architecture/overview.md`, podrozdział „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”) w `nexus-billing/docs/funnel/dziennik-decyzji.md`; pole `decyzja` w `cennik.json` ≠ szablon; wynik pomiaru koszyka dla 4 planów z AI dołączony | krok „Inwentarz subskrybentów i rozbieżności” | 1 |
-| `r14.03` | Schemat, walidator i kompilacja katalogu | `catalog/cennik.schema.json`, `catalog/validate.py`, `nexus-billing-cli catalog build\|check`; testy reguł z rozdziału „Walidator” zielone, w tym przypadki celowo błędne (liczba kredytów w `zawartosc`, pole `limity` w źródle, `rok` ≠ 11 × `miesiac`, słowo „kredyt”) → kod 1; `dist/catalog/cennik.json` zawiera `plany[].limity` z `tiers.yaml` | krok „Wpis decyzji właściciela o ofercie”, krok „Katalog” planu `platnosci` (część „Płatności, kredyty i rozliczenia”), krok „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON” planu `platnosci` (część „Model uprawnień Free/Premium”) | 3 |
-| `r14.04` | Katalog i kody planów w `nexus-billing` | `tiers.yaml` z kodami z podrozdziału „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”; `plans` wypełniane z obu plików; `GET /api/billing/v1/catalog` z 6 planami; test na 10 cenach trybu testowego (5 planów × miesiąc i rok) → właściwy `plans.code` i `period`; Checkout pokazuje kwotę z VAT (`tax_behavior=exclusive`); rozjazd kwoty → `sellable=false` i `catalog: degraded` | krok „Schemat, walidator i kompilacja katalogu”, krok „Katalog” planu `platnosci`, krok „Księga kredytów” planu `platnosci` | 2 |
-| `r14.05` | Cennik witryny z artefaktu | `/cennik`, `/premium`, `/` budowane z `wejscia/cennik.json`; test: zmiana kwoty w artefakcie → zmiana na stronie i w JSON-LD bez zmiany kodu stron; każda kwota z dopiskiem „+ 23% VAT”; przełącznik miesiąc / rok; brak liczb kredytów w HTML; Lighthouse 100/100 | krok „Schemat, walidator i kompilacja katalogu”, kroki „Dane” i „Premium” planu `witryna` | 3 |
+| `r14.03` | Schemat, walidator i kompilacja katalogu | `catalog/cennik.schema.json`, `catalog/validate.py`, `nexus-billing-cli catalog build\|check`; testy reguł z rozdziału „Walidator” zielone, w tym przypadki celowo błędne (liczba kredytów w `zawartosc`, pole `limity` w źródle, `rok` ≠ 11 × `miesiac`, słowo „kredyt”) — kod 1; `dist/catalog/cennik.json` zawiera `plany[].limity` z `tiers.yaml` | krok „Wpis decyzji właściciela o ofercie”, krok „Katalog” planu `platnosci` (część „Płatności, kredyty i rozliczenia”), krok „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON” planu `platnosci` (część „Model uprawnień Free/Premium”) | 3 |
+| `r14.04` | Katalog i kody planów w `nexus-billing` | `tiers.yaml` z kodami z podrozdziału „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”; `plans` wypełniane z obu plików; `GET /api/billing/v1/catalog` z 6 planami; test na 10 cenach trybu testowego (5 planów × miesiąc i rok) — właściwy `plans.code` i `period`; Checkout pokazuje kwotę z VAT (`tax_behavior=exclusive`); rozjazd kwoty — `sellable=false` i `catalog: degraded` | krok „Schemat, walidator i kompilacja katalogu”, krok „Katalog” planu `platnosci`, krok „Księga kredytów” planu `platnosci` | 2 |
+| `r14.05` | Cennik witryny z artefaktu | `/cennik`, `/premium`, `/` budowane z `wejscia/cennik.json`; test: zmiana kwoty w artefakcie — zmiana na stronie i w JSON-LD bez zmiany kodu stron; każda kwota z dopiskiem „+ 23% VAT”; przełącznik miesiąc / rok; brak liczb kredytów w HTML; Lighthouse 100/100 | krok „Schemat, walidator i kompilacja katalogu”, kroki „Dane” i „Premium” planu `witryna` | 3 |
 | `r14.06` | Oferta w Nexus Home | trasa SPA `/premium`; `from` przekazywane do `offer-views` i `checkout-sessions`; E2E przedsionka: konto Free z `?from=cloud.file.summarize` widzi kontekst, przechodzi do Checkout trybu testowego, ekran zakupu pokazuje kwotę z VAT przed płatnością, po webhooku token ma `nexus_plan=premium`; konto Free przy wejściu do Cloud widzi baner z propozycją Personal Standard | krok „Katalog i kody planów w `nexus-billing`”, kroki „Rejestr, stan aplikacji i panel startowy” i „Plan i płatności w `features/plan`” planu `home` | 2 |
-| `r14.07` | Punkty styku i odpowiedzi 402 | deklaracje-wzorce `extensions/premium.json` 10 aplikacji i Home zawierają działania `teaser` z rozdziału „Punkty styku w aplikacjach (działania `teaser`)” (`nexus-contract check-extensions --catalog` → każdy `app` ma ≥ 1 `teaser`, każde odwołanie z rozdziału „Punkty styku w aplikacjach (działania `teaser`)” istnieje); rejestr zdarzeń: `data` z rozdziału „Kontrakt zdarzeń punktów rozszerzeń” dla 11 wydawców; `rg -n "premium_prompt\|premium-prompt-events\|extensions/premium.json" nexus-platform/kontrakty` → 0; `bannerPropsFromProblem`: `upgrade_url` z `?from=`, test migawek dla `banner:<app>`; test warstwy 4: kliknięcie → zero żądań do warstwy 3, jedno `POST /api/<id>/v1/premium-extension-events` z `kind=activated`, nawigacja do `{home}/premium?from=` | krok „Wpis decyzji właściciela o ofercie”, kroki „Schemat deklaracji `premium-extensions.schema.json`”, „Specyfikacja zachowania slotu i testy kontraktowe slotu” i „`nexus-contract validate-manifest`, `build-registry` i `--catalog`” rozstrzygnięcia „Wspólne dane i synchronizacja”, krok „Kontrakt banerów z `docs/architecture/design.md`” planu `platnosci`, krok „Tryb `teaser` `ExtensionSlot` / `nx-extension-slot`” planu `design` | 2 |
-| `r14.08` | Moduł `funnel` | konsument `billing.funnel`; `funnel_events` idempotentna (podwójne dostarczenie → 1 wiersz); zapisy `offer_viewed`, `checkout_opened`; widoki z rozdziału „Mierniki” przez `nexus-billing-cli funnel views`; zestaw zdarzeń wzorcowych → oczekiwana wartość każdego miernika (test parametryzowany, 18 przypadków); metryki Prometheus z rozdziału „Moduł” na 9231; anonimizacja przy `identity.account.deleted` | krok „Katalog i kody planów w `nexus-billing`”, kroki „Zdarzenia, integracja z `entitlements` i usuwanie konta” i „Faktury, VAT, lejek i raport marży” planu `platnosci`, krok „`events-python`” rozstrzygnięcia „Wspólne dane i synchronizacja” | 5 |
-| `r14.09` | Pulpit i raport marży | pulpit Metabase na widokach `funnel_*`; raport marży według `tier`; rola `lejek_analityka`: `SELECT` na `funnel_events` → odmowa, na widokach → wynik | krok „Moduł `funnel`” | 2 |
-| `r14.10` | Wygaszenie konta gościa | po oknie przełączenia migracji: tożsamość, płatności i profil Home: brak `POST /api/auth/gosc` w `openapi/openapi.json` `nexus-identity`; `curl -sI danaco-nexus.pl/wyprobuj` → 301 na `{home}/api/home/v1/auth/login?screen=register&plan=free&source=witryna-wyprobuj` | `migracja.14`, `migracja.18`, krok „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`” planu `tozsamosc` | 1 |
-| `r14.11` | Mapa planów dla migracji | `nexus-platform/migrations/mapy/plany.json` (rozdział „`mapy/plany.json`”, dwa wpisy); `nexus-migracje platnosci --dry-run` na danych syntetycznych: konta klientów → `free`, konto właściciela → `internal_unlimited`; drugie uruchomienie bez zmian | krok „Katalog i kody planów w `nexus-billing`”, `migracja.03`, `migracja.07` | 1 |
+| `r14.07` | Punkty styku i odpowiedzi 402 | deklaracje-wzorce `extensions/premium.json` 10 aplikacji i Home zawierają działania `teaser` z rozdziału „Punkty styku w aplikacjach (działania `teaser`)” (`nexus-contract check-extensions --catalog` — każdy `app` ma ≥ 1 `teaser`, każde odwołanie z rozdziału „Punkty styku w aplikacjach (działania `teaser`)” istnieje); rejestr zdarzeń: `data` z rozdziału „Kontrakt zdarzeń punktów rozszerzeń” dla 11 wydawców; `rg -n "premium_prompt\|premium-prompt-events\|extensions/premium.json" nexus-platform/kontrakty` — 0; `bannerPropsFromProblem`: `upgrade_url` z `?from=`, test migawek dla `banner:<app>`; test warstwy 4: kliknięcie — zero żądań do warstwy 3, jedno `POST /api/<id>/v1/premium-extension-events` z `kind=activated`, nawigacja do `{home}/premium?from=` | krok „Wpis decyzji właściciela o ofercie”, kroki „Schemat deklaracji `premium-extensions.schema.json`”, „Specyfikacja zachowania slotu i testy kontraktowe slotu” i „`nexus-contract validate-manifest`, `build-registry` i `--catalog`” rozstrzygnięcia „Wspólne dane i synchronizacja”, krok „Kontrakt banerów z `docs/architecture/design.md`” planu `platnosci`, krok „Tryb `teaser` `ExtensionSlot` / `nx-extension-slot`” planu `design` | 2 |
+| `r14.08` | Moduł `funnel` | konsument `billing.funnel`; `funnel_events` idempotentna (podwójne dostarczenie — 1 wiersz); zapisy `offer_viewed`, `checkout_opened`; widoki z rozdziału „Mierniki” przez `nexus-billing-cli funnel views`; zestaw zdarzeń wzorcowych — oczekiwana wartość każdego miernika (test parametryzowany, 18 przypadków); metryki Prometheus z rozdziału „Moduł” na 9231; anonimizacja przy `identity.account.deleted` | krok „Katalog i kody planów w `nexus-billing`”, kroki „Zdarzenia, integracja z `entitlements` i usuwanie konta” i „Faktury, VAT, lejek i raport marży” planu `platnosci`, krok „`events-python`” rozstrzygnięcia „Wspólne dane i synchronizacja” | 5 |
+| `r14.09` | Pulpit i raport marży | pulpit Metabase na widokach `funnel_*`; raport marży według `tier`; rola `lejek_analityka`: `SELECT` na `funnel_events` — odmowa, na widokach — wynik | krok „Moduł `funnel`” | 2 |
+| `r14.10` | Wygaszenie konta gościa | po oknie przełączenia migracji: tożsamość, płatności i profil Home: brak `POST /api/auth/gosc` w `openapi/openapi.json` `nexus-identity`; `curl -sI danaco-nexus.pl/wyprobuj` — 301 na `{home}/api/home/v1/auth/login?screen=register&plan=free&source=witryna-wyprobuj` | `migracja.14`, `migracja.18`, krok „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`” planu `tozsamosc` | 1 |
+| `r14.11` | Mapa planów dla migracji | `nexus-platform/migrations/mapy/plany.json` (rozdział „`mapy/plany.json`”, dwa wpisy); `nexus-migracje platnosci --dry-run` na danych syntetycznych: konta klientów — `free`, konto właściciela — `internal_unlimited`; drugie uruchomienie bez zmian | krok „Katalog i kody planów w `nexus-billing`”, `migracja.03`, `migracja.07` | 1 |
 | `r14.12` | Wiadomości do klientów | szablon z rozdziału „Obecne konta (bez mapowania planów)” w zestawie komunikatów migracji; test renderowania; LanguageTool bez błędów; test słownikowy: brak „kredyt”; wysyłka ≥ 14 dni przed oknem przełączenia migracji: tożsamość, płatności i profil Home | krok „Mapa planów dla migracji”, `migracja.15`, krok „Pełny katalog źródeł” rozstrzygnięcia „Powiadomienia w ekosystemie Nexus” | 1 |
 | | **Razem** | | | **24** |
 
@@ -511,7 +511,7 @@ Cofnięcie: kody wracają przez odtworzenie poprzedniej wersji pliku i ponowne `
 
 ### 10.2 Wydanie
 
-Wszystkie zmiany trafiają do repozytoriów składników i przechodzą ich potok (rozstrzygnięcie „Potok repozytoriów i wydań”): PR do `main` → kontrola jakości → przedsionek składnika (`billing.przedsionek.danaco-nexus.pl` z trybem testowym Stripe, `website.przedsionek…`, `home.przedsionek…`) → kanał `wewnetrzna` → `components.lock.json` → przedsionek ekosystemu `test` (E2E lejka z kroków „Oferta w Nexus Home” i „Punkty styku i odpowiedzi 402”) → produkcja publiczna po akceptacji witryny przez właściciela (porównanie treści 1:1).
+Wszystkie zmiany trafiają do repozytoriów składników i przechodzą ich potok (rozstrzygnięcie „Potok repozytoriów i wydań”): PR do `main` — kontrola jakości — przedsionek składnika (`billing.przedsionek.danaco-nexus.pl` z trybem testowym Stripe, `website.przedsionek…`, `home.przedsionek…`) — kanał `wewnetrzna` — `components.lock.json` — przedsionek ekosystemu `test` (E2E lejka z kroków „Oferta w Nexus Home” i „Punkty styku i odpowiedzi 402”) — produkcja publiczna po akceptacji witryny przez właściciela (porównanie treści 1:1).
 
 ---
 
@@ -521,7 +521,7 @@ Wszystkie zmiany trafiają do repozytoriów składników i przechodzą ich potok
 |---|---|
 | `nexus-billing` (`platnosci`) | `catalog/cennik.json`, schemat, walidator, kompilacja z `tiers.yaml`; kody planów z podrozdziału „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”; ceny miesięczne i roczne netto; plan z ceny; `funnel/` z grupą `billing.funnel`, trasy `funnel/offer-views`, `internal/funnel/metrics`; `from` w `checkout-sessions`; `GET /credits` bez liczb |
 | `nexus-identity` (`tozsamosc`) | `nexus_tier` z kodów z podrozdziału „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”; organizacje Business; wygaszenie `POST /api/auth/gosc` po oknie przełączenia migracji: tożsamość, płatności i profil Home |
-| `nexus-home` | trasa SPA `/premium` (oferta, kwota z VAT przed zakupem), `/billing` (zarządzanie, `?view=storage`, `?view=top-up`); banery propozycji planu przy limitach; przekazanie `from`; `home.premium_extension.*` z polem `extension_id`; po rejestracji z `plan=premium` → `/premium?tier=` |
+| `nexus-home` | trasa SPA `/premium` (oferta, kwota z VAT przed zakupem), `/billing` (zarządzanie, `?view=storage`, `?view=top-up`); banery propozycji planu przy limitach; przekazanie `from`; `home.premium_extension.*` z polem `extension_id`; po rejestracji z `plan=premium` — `/premium?tier=` |
 | `nexus-design` | `bannerPropsFromProblem` z `upgrade_url` `?to=&from=`; zaślepka slotu z przyciskiem „Zobacz plany z Agentem Nexus”; `PlanLimitBanner` z propozycją planu `upgrade_to` |
 | `nexus-website` | `/cennik`, `/premium`, `/` z `wejscia/cennik.json`; usunięcie `src/dane/cennik.json` z gita; JSON-LD z ofertą sześciu planów; ceny netto z dopiskiem VAT |
 | `nexus-mail` | działania `teaser` z 6.4 w `extensions/premium.json`; trasa `premium-extension-events`; limit `mail.bytes` w Free; własna domena firmy w planie Business |
@@ -590,7 +590,7 @@ Ofertę rozstrzygnął właściciel 04.10.2026 (`docs/architecture/overview.md`,
 | 1 | Oferta sześciu planów z podrozdziału „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” | decyzja właściciela | tak |
 | 2 | `nexus_tier` ∈ {`free`, `standard`, `premium`, `professional`, `business`, `ultra`, `internal_unlimited`}; `nexus_plan` ∈ {`free`, `standard`, `premium`} | token rozróżnia poziom dostępu, kod — limity | tak |
 | 3 | Bez okresu próbnego (decyzja właściciela 04.10.2026) | decyzja właściciela | tak |
-| 4 | Przekroczenie dowolnego limitu → baner z propozycją wyższego planu (`plans.upgrade_to`) | decyzja właściciela 04.10.2026 | tak |
+| 4 | Przekroczenie dowolnego limitu — baner z propozycją wyższego planu (`plans.upgrade_to`) | decyzja właściciela 04.10.2026 | tak |
 | 5 | Liczby kredytów niepokazywane; `GET /credits` zwraca udział zużycia | decyzja właściciela 04.10.2026: liczby kredytów nigdy i nigdzie nie pokazywane klientowi | tak |
 | 6 | `cennik.json` w `nexus-billing/catalog` bez limitów; limity w `tiers.yaml`; plik skompilowany dla witryny | jedno miejsce zapisu każdej liczby (`docs/architecture/billing.md` D2, D16) | tak |
 | 7 | Plan subskrypcji wyznaczany z ceny Stripe | metadane mogą się rozjechać; cena jest faktem rozliczenia | tak |

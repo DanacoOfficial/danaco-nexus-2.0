@@ -70,7 +70,7 @@ Nexus Cloud udostępnia foldery, pliki z wersjami, kosz, udostępnianie, skan an
   fail-closed). Gdy skaner jest niedostępny, zapis się nie udaje (`scan_unavailable`), a panel pokazuje błąd i
   zachowuje treść w formularzu.
 - Zmiana tytułu istniejącej notatki zapisuje nową wersję pliku i zmienia jego nazwę (`PATCH /v1/nodes/:id`).
-- Użytkownik widzi pliki notatek i kolekcji w zwykłym widoku chmury (np. w portalu). Nazwy folderów są stałe
+- Użytkownik widzi pliki notatek i kolekcji w zwykłym widoku chmury (na przykład w portalu). Nazwy folderów są stałe
   i opisane w przewodniku użytkownika.
 - Test E2E panelu Nexus uruchamia Account i Cloud (PostgreSQL, MinIO z KMS, ClamAV) jak testy usługi Cloud.
 

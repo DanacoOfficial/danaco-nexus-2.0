@@ -22,7 +22,7 @@
 | Safe Browsing (Google) | domyślnie wyłączone zapytania do Google; lokalna lista blokad z serwera Nexus (format zgodny z `components/safe_browsing` V4 lokalny) — pełne zastąpienie opisane w przeglądzie bezpieczeństwa |
 | Wyszukiwarka domyślna | wybór przy pierwszym uruchomieniu (ekran wyboru), bez wstępnie wybranego Google |
 | Podpowiedzi omniboxa, tłumaczenia, sprawdzanie pisowni online | wyłączone domyślnie; tłumaczenia przez asystenta Nexus |
-| Raportowanie awarii | Crashpad → serwer Nexus (`nexus-infra`, minidump do S3) za zgodą użytkownika |
+| Raportowanie awarii | Crashpad — serwer Nexus (`nexus-infra`, minidump do S3) za zgodą użytkownika |
 | Field Trials / Variations | wyłączone (`--variations-server-url` puste, łatka `variations_service`) |
 | UMA / metryki | wyłączone; telemetria Nexus tylko za zgodą (OpenTelemetry) |
 | Aktualizacje rozszerzeń CWS | pozostawione (ADR-0008) |

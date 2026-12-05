@@ -19,8 +19,8 @@ Właściciel polecił (2026-09-29) opracować nowy logotyp Nexus One spójny z t
 (koncepcje logo i normatywny generator geometrii w katalogu marki repozytorium Nexusa 1.0).
 Monogram N z ADR-0015 (fiolet, zaokrąglony prostokąt, krój Inter) nie ma z nim wspólnego elementu.
 
-Tożsamość Danaco Nexus: kafel-superelipsa n = 4,6 (84 j. w siatce 96), gradient Aurora 135° (Apricot `#FF8A5B` →
-Rose `#F2528F` → Iris `#7B5CFF` → Sky `#3BA7FF`) z blaskiem, biały łuk o grubości 12 j. czytany jako „n”, punkt
+Tożsamość Danaco Nexus: kafel-superelipsa n = 4,6 (84 j. w siatce 96), gradient Aurora 135° (Apricot `#FF8A5B` —
+Rose `#F2528F` — Iris `#7B5CFF` — Sky `#3BA7FF`) z blaskiem, biały łuk o grubości 12 j. czytany jako „n”, punkt
 r 6,5 j. w środku okręgu łuku, logotyp Figtree małymi literami (Medium + Bold). Zakazy znaku (rozdział „Zakazy — tak i nie” w `znak.mdx`)
 obowiązują także znak produktu.
 

@@ -35,7 +35,7 @@ repozytorium na GitHubie.
 
 ## Konsekwencje
 
-- Jeden commit może obejmować zmiany wielu komponentów (np. przeglądarka i serwer Sync).
+- Jeden commit może obejmować zmiany wielu komponentów (na przykład przeglądarka i serwer Sync).
 - Zależność portalu konta od design systemu (`link:`) jest w obrębie repozytorium, bez drugiego pobierania w CI.
 - Pierwotne repozytoria nie są przechowywane osobno: ich pełna historia jest w tym repozytorium (kopie zapasowe
   sprzed połączenia usunięte 01.10.2026 decyzją właściciela).

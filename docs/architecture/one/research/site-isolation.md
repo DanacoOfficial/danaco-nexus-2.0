@@ -12,7 +12,7 @@
 
 | Element | Opis | Ścieżki |
 |---|---|---|
-| `SiteInstance` | przypisanie dokumentu do procesu wg „site” (schemat + eTLD+1) | `content/browser/site_instance_impl.cc` |
+| `SiteInstance` | przypisanie dokumentu do procesu według „site” (schemat + eTLD+1) | `content/browser/site_instance_impl.cc` |
 | Polityka uprawnień procesów | co proces może żądać (origin, pliki, schematy WebUI) | `content/browser/security/cpsp/child_process_security_policy_impl.cc` |
 | Blokowanie odpowiedzi cross-origin | ORB (następca CORB) w usłudze sieciowej | `services/network/orb/orb_impl.cc` |
 | Funkcje i flagi | `kSitePerProcess` i pokrewne | `content/public/common/content_features.cc` |

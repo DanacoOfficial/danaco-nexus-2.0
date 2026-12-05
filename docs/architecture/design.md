@@ -73,7 +73,7 @@ Zasada nadrzędna przeniesiona z `design-tokens/README.md` Nexus AI: wartość w
 |---|---|---|---|---|
 | Ścieżka źródeł | `nexus-ai/design-tokens/*.json` (9 plików: `colors`, `typography`, `spacing`, `radius`, `shadows`, `animation`, `effects`, `layout`, `icons`); `marka/design-tokens` to dowiązanie do tego katalogu | `nexus-one-1/nexus-design-system/packages/tokens/src/core/*.json` (5) + `src/themes/{light,dark,amoled,midnight}.json` | `nexus-mail/nexus-mail/packages/design-system/tokens/primitives.tokens.json` + `tokens/themes/*.tokens.json` (4) | brak źródeł — `src/style/tokens.css` to kopia `nexus-ai/design-tokens/dist/tokens.css` (identyczna treść, suma w `narzedzia/zasoby.sha256`, kopiuje `narzedzia/zasoby.sh`) |
 | Format | W3C DTCG z rozszerzeniem `$extensions.pl.danaco.oklch`; wymiary jako napisy (`"14px"`) | W3C DTCG 2025 (wymiary jako obiekty `{value, unit}`, cienie jako obiekty) | W3C DTCG 2025 (jak Nexus One), aliasy `{color.violet.600}` | — |
-| Budowa | `python3 design-tokens/build.py` → `dist/tokens.css`; kopia do `frontend/src/tokens.css` przez `frontend/scripts/zasoby.py` | `node scripts/build.ts` (Style Dictionary 5) → `dist/css/tokens.css`, `dist/ts/tokens.js`, `dist/chromium/nexus_theme_tokens.h` i `nexus_tokens.css` | `scripts/build-tokens.mjs` (Style Dictionary 5) → `dist/css/tokens.css`, `dist/ts/tokens.js`, `dist/native/tokens.js` (React Native, liczby) | `narzedzia/zasoby.sh` (kopiowanie, kontrola SHA-256) |
+| Budowa | `python3 design-tokens/build.py` — `dist/tokens.css`; kopia do `frontend/src/tokens.css` przez `frontend/scripts/zasoby.py` | `node scripts/build.ts` (Style Dictionary 5) — `dist/css/tokens.css`, `dist/ts/tokens.js`, `dist/chromium/nexus_theme_tokens.h` i `nexus_tokens.css` | `scripts/build-tokens.mjs` (Style Dictionary 5) — `dist/css/tokens.css`, `dist/ts/tokens.js`, `dist/native/tokens.js` (React Native, liczby) | `narzedzia/zasoby.sh` (kopiowanie, kontrola SHA-256) |
 | Przedrostek zmiennych CSS | brak (`--space-4`, `--fg`, `--accent`) | `--nx-` | `--nm-` | brak (jak Nexus AI) |
 | Liczba zmiennych CSS | 339 | 295 | 396 | 339 |
 | Przełączanie motywu | klasa `.dark` na `<html>` (`frontend/src/theme.ts`), domyślnie ciemny; kolor `theme-color` `#0D0F17`/`#F9FAFE` | atrybut `data-theme` + `prefers-color-scheme` bez atrybutu; domyślnie jasny | atrybut `data-theme`; jasny także na `:root` | klasa `.dark` (`witryna.css`: `:root:not(.dark)`) |
@@ -92,7 +92,7 @@ Zasada nadrzędna przeniesiona z `design-tokens/README.md` Nexus AI: wartość w
 |---|---|---|---|
 | Źródło | `marka/logo/` (`svg/` 28 plików: symbol, monogram, logo poziome i pionowe z hasłem i bez, mono, wordmark; `png/`, `pwa/`, `splash/`), `LOGO_CONCEPTS.md` | `packages/brand` (`src/logo-geometry.ts`, generatory `scripts/generate-*.ts`, `@resvg/resvg-js`), ADR-0046 „Laguna” | `packages/brand` (`scripts/build-logos.py`, `build-assets.py`, `rsvg-convert`), ADR-0013 |
 | Kafel | superelipsa n = 4,6 | ta sama | ta sama (ścieżki kopiowane ze źródła) |
-| Gradient | Aurora 135°: `#FF8A5B` → `#F2528F` → `#7B5CFF` → `#3BA7FF` | Laguna 135°: `#16DDAB` → `#12A4C9` → `#1761FF` → `#5932FF` | Aurora |
+| Gradient | Aurora 135°: `#FF8A5B` — `#F2528F` — `#7B5CFF` — `#3BA7FF` | Laguna 135°: `#16DDAB` — `#12A4C9` — `#1761FF` — `#5932FF` | Aurora |
 | Glif | łuk „n” (oś R 19, grubość 12 j.) + punkt r 6,5 w środku okręgu łuku | pierścień „o” (R 19, grubość 12) + punkt-satelita pod 45° | dwa łuki w „m”, **bez punktu** |
 | Napis | Figtree, „danaco” drugorzędne + „nexus” | „nexus” Bold 700 + „one” Medium 500 | „nexus” + „mail” Figtree 500, drugorzędny `#787B87` / `#9A9EA9` |
 | Zasoby | PWA, splash, favicon | ICO, ICNS, ikona macOS, rastry, sklepy | favicon, PWA, ICO/ICNS, Android adaptive, iOS, splash, BIMI (SVG Tiny PS) |
@@ -122,7 +122,7 @@ Zasada rozstrzygania: wygrywa wartość, która jest dziś na produkcji publiczn
 | Krój kodu | Cascadia Code, JetBrains Mono | JetBrains Mono, Cascadia Code | Cascadia Code | Cascadia Code, potem JetBrains Mono |
 | Stopnie pisma | 2xs 11, xs 12, sm 13, md 14, base 15, lg 18, xl 22, 2xl 28, 3xl 35, 4xl 44, 5xl 55, 6xl 69 (skala 1,25) | 12, 13, 14, 16, 18, 22, 28, 40 | 12, 13, 14, 16, 20, 24, 32 | skala Nexus AI; publiczne API to role `text-style-*` (body, body-sm, body-lg, caption, label, title, h1–h4, display, overline, code); 11 px dozwolone tylko dla `overline` (wersaliki) |
 | Interlinia | 1,1 / 1,25 / 1,5 / 1,65 | 1,2 / 1,45 / 1,6 | — | Nexus AI |
-| Odstępy | klucz × 4 px (`space-1` = 4, `space-3` = 12), `0-5` = 2 | klucz porządkowy (`space-1` = 2, `space-3` = 8, `space-4` = 12) | klucz × 4 px | klucz × 4 px (Nexus AI i Mail); Nexus One przechodzi przez codemod mapujący 1→0-5, 2→1, 3→2, 4→3, 5→4, 6→5, 7→6, 8→8, 9→10, 10→12, 11→16; role `space-role-*` z Nexus AI |
+| Odstępy | klucz × 4 px (`space-1` = 4, `space-3` = 12), `0-5` = 2 | klucz porządkowy (`space-1` = 2, `space-3` = 8, `space-4` = 12) | klucz × 4 px | klucz × 4 px (Nexus AI i Mail); Nexus One przechodzi przez codemod mapujący 1 — 0-5, 2 — 1, 3 — 2, 4 — 3, 5 — 4, 6 — 5, 7 — 6, 8 — 8, 9 — 10, 10 — 12, 11 — 16; role `space-role-*` z Nexus AI |
 | Promienie | xs 4, sm 6, md 10, lg 14, xl 20, 2xl 28, pill, `icon` 22,5% | sm 4, md 8, lg 12, xl 16, pill | sm 4, md 8, lg 12, xl 20, full | Nexus AI (księga marki, produkcja); dla Mail i One wizualna zmiana o 2 px na `md`/`lg`, aktualizacja wzorców zrzutów w kroku migracji |
 | Cienie | soft, medium, floating, hard, glass, glow-ai (osobno dla jasnego i ciemnego) | `shadow.1–4` + elewacja flat/raised/floating/modal | brak | nazwy elewacji z Nexus One (`--nx-elevation-flat|raised|floating|modal`) z wartościami Nexus AI (flat = soft, raised = medium, floating i modal = floating; modal dodatkowo `scrim`); `hard` i `glass` jako efekty; `glow-ai` przemianowany na `--nx-effect-glow-premium` i dozwolony tylko w elementach Premium (Free bez AI) |
 | Czasy ruchu | instant 80, fast 140, base 200, moderate 280, slow 420, slower 640, ambient 2400 | instant 0, fast 120, moderate 200, slow 280, page 360 | instant 80, fast 150, normal 240, slow 360 | Nexus AI (ta sama nazwa `moderate` znaczy dziś 280 i 200 — rozstrzyga produkcja); `prefers-reduced-motion: reduce` oraz preferencja konta `reduced_motion` (`home`) zerują czasy w tokenach (wzorzec Mail) |
@@ -150,7 +150,7 @@ Wszystkie pakiety mają zakres npm **`@nexus`** i przedrostek nazwy `design-` �
 | `@nexus/design-brand` (`packages/brand`) | znaki: Nexus, Nexus Home, Nexus Premium, 10 aplikacji, 9 usług Premium; geometria liczona w `src/geometry/*.ts` (z `nexus-design-system/packages/brand/src/logo-geometry.ts`), generator rastrów (`@resvg/resvg-js`) | `assets/<id>/`: `symbol.svg`, `symbol-16.svg`, `symbol-mono.svg`, `lockup-light.svg`, `lockup-dark.svg`, `favicon.svg`, `favicon.ico`, `pwa/*.png` (192, 512, maskable), `android/` (adaptive: tło, pierwszy plan, monochrom), `ios/AppIcon.appiconset`, `macos/*.icns`, `windows/*.ico`, `store/*.png`; Mail dodatkowo `bimi.svg`; `icons/app/<id>.svg` (ikona przełącznika; identyfikator w rejestrze `app-<id>` — `docs/architecture/overview.md`, załącznik „Rejestr aplikacji”); `manifest.json` (wykaz zasobów z sumami) | rejestr npm (SVG, `icons/app`, manifest); rastry (ok. 40 MB) wyłącznie w katalogu wersji rejestru `docs/architecture/platform.md`, część „Potok repozytoriów i wydań, budowa główna” (`pliki/brand/`), poza npm |
 | `apps/docs` | Storybook 10 (React + Web Components), strony zasad (z `marka/design-system/DESIGN_SYSTEM.md`, `MOTION_GUIDELINES.md`, `LOGO_CONCEPTS.md`), wzorce użycia powłoki | statyczny katalog HTML | artefakt wersjonowany do produkcji wewnętrznej (`docs/architecture/platform.md`, część „Potok repozytoriów i wydań, budowa główna”); wystawiony w przedsionku repozytorium pod `https://design.przedsionek.danaco-nexus.pl/` (host według konwencji środowisk `docs/architecture/overview.md`: `<id>.przedsionek.danaco-nexus.pl`) z `X-Robots-Tag: noindex`; bez wystawienia publicznego |
 | `apps/gallery` | strony testowe: każdy komponent w każdym stanie i motywie, osobno React i Lit; powłoka w stanach z rozdziału „Zachowanie offline i przy błędzie”; atrapa BFF `GET /api/<id>/v1/shell/context`, `PATCH /api/<id>/v1/shell/preferences`, `POST /api/<id>/v1/auth/logout` (Playwright `route`, odpowiedzi walidowane schematem `shell-context.schema.json` z kroku „Schemat rejestru aplikacji”, problemy z `problemy.json` z kroku „nexus-platform/contracts/”) | — | tylko CI |
-| `tools/codemods` | `nexus-ai-vars` (stare nazwy → `--nx-*`), `nexus-one-space` (przenumerowanie odstępów), `nexus-mail-vars` (`--nm-*` → `--nx-*`), `theme-class` (`.dark` → `[data-theme]`) | skrypty jscodeshift/postcss | w repozytorium, uruchamiane w krokach migracji od „Migracja witryny” do „Migracja Nexus One” |
+| `tools/codemods` | `nexus-ai-vars` (stare nazwy — `--nx-*`), `nexus-one-space` (przenumerowanie odstępów), `nexus-mail-vars` (`--nm-*` — `--nx-*`), `theme-class` (`.dark` — `[data-theme]`) | skrypty jscodeshift/postcss | w repozytorium, uruchamiane w krokach migracji od „Migracja witryny” do „Migracja Nexus One” |
 
 #### 2.3.1 Rejestr pakietów npm
 
@@ -201,7 +201,7 @@ Nie są nazwami pakietów i zostają: element `<nexus-shell>`, klucz `localStora
 | Plan i punkty rozszerzeń (pakiet `@nexus/design-shell`, podścieżki `/react` i `/element`; kontrakt `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, rozdział „Baner „brak usługi Premium” — kontrakt komponentu dla docs/architecture/design.md” i `docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”) | `PremiumRequiredBanner` / `nx-premium-required`, `PlanLimitBanner` / `nx-plan-limit` (warianty `inline`, `page`, `dialog`; treść z `bannerPropsFromProblem(problem)` w `@nexus/design-shell/core` — jedyne miejsce mapowania `type` i `reason` na tekst, tabela w rozdziale „Teksty banera według `reason`”), `ExtensionSlot` / `nx-extension-slot` (punkt rozszerzenia, rozdział „Komponent slotu punktów rozszerzeń (`ExtensionSlot` / `nx-extension-slot`)”), `ExtensionResultPanel` / `nx-extension-result` (panel wyników działania ze strumienia SSE `events_url`, `docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”) | nowe; nazwy Lit `nexus-premium-required` i `nexus-plan-limit` z `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, rozdział „Baner „brak usługi Premium” — kontrakt komponentu dla docs/architecture/design.md” zastąpione przedrostkiem `nx-` (jedna konwencja elementów) |
 | Premium (ładowane tylko przy usłudze `agent` w kontekście powłoki) | `AgentStatus` / `nx-agent-status`, `BeforeAfterCompare` | AI `AgentStatus`, `BeforeAfterCompare` (przenoszą właściciele usług Premium, jeśli okażą się dziedzinowe) |
 
-Komponenty dziedzinowe zostają w aplikacjach: `MessageList` i `Avatar` z kolorem nadawcy (Nexus Mail), `Composer`, `Turns`, `Markdown` (Nexus AI → usługa `ai`), `podglad` (Nexus AI).
+Komponenty dziedzinowe zostają w aplikacjach: `MessageList` i `Avatar` z kolorem nadawcy (Nexus Mail), `Composer`, `Turns`, `Markdown` (Nexus AI — usługa `ai`), `podglad` (Nexus AI).
 
 #### 2.4.2 Powłoka nawigacji — kontrakt
 
@@ -254,10 +254,10 @@ Zasady pól:
 
 | Pole | Zasada |
 |---|---|
-| `active` | wartość `nexus_active` według `docs/architecture/overview.md`: `true` dla każdego konta potwierdzonego, nie próbnego, z obowiązującym planem; niezmiennik `plan = "premium"` ⇒ `active = true` ; powłoka nie rozgałęzia na nim logiki (rozdział „Punkt rozszerzenia Agenta Nexus w pasku powłoki (`shell.bar.agent`)”) |
+| `active` | wartość `nexus_active` według `docs/architecture/overview.md`: `true` dla każdego konta potwierdzonego, nie próbnego, z obowiązującym planem; niezmiennik `plan = "premium"` — `active = true` ; powłoka nie rozgałęzia na nim logiki (rozdział „Punkt rozszerzenia Agenta Nexus w pasku powłoki (`shell.bar.agent`)”) |
 | `org_id` | identyfikator organizacji (UUID) albo jawny `null`; nazwa jak w migawce uprawnień i zdarzeniach |
 | `paid_state`, `upgrade_to` | stan opłacenia z migawki uprawnień i plan proponowany przy limicie — odznaka planu w menu konta i banery (`docs/adr/0008-design-system-and-navigation.md`, rozstrzygnięcie „Menu konta”) |
-| `degraded` | lista źródeł niedostępnych przy składaniu kontekstu (np. `billing`); powłoka pokazuje dane z pamięci i nie blokuje pracy |
+| `degraded` | lista źródeł niedostępnych przy składaniu kontekstu (na przykład `billing`); powłoka pokazuje dane z pamięci i nie blokuje pracy |
 | `user.picture_url` | ścieżka tego samego pochodzenia (`/api/<id>/v1/shell/avatar`, BFF pośredniczy w awatarze) albo `null` |
 | `services` | identyfikatory usług Premium, do których konto ma w tej chwili dostęp (wyliczone przez API uprawnień `nexus-billing`, `docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”) |
 | `extensions` | działania z `registry/extensions.json` (`docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”) dla punktów, których `requires.service` ∈ `services`; Nexus Home filtruje po stronie serwera, więc dla konta Free pole jest pustą listą i przeglądarka nie dostaje żadnego opisu działania Premium; pola: `id`, `point`, `service`, `label`, `icon`, `action` (`method`, `path`, `kind`) — `path` względna do `url` usługi z `apps[]`; pole w schemacie z kroku „Schemat rejestru aplikacji” i w trasie z kroku „Kontekst powłoki i API wewnętrzne powłoki” |
@@ -278,8 +278,8 @@ Zasady pól:
 | `icon` | `app-<id>` | rejestr | plik `icons/app/<id>.svg` z `@nexus/design-brand` |
 | `plan` | `free` \| `premium` | rejestr | minimalny plan |
 | `order` | liczba | rejestr | kolejność domyślna |
-| `status` | `available` \| `planned` | rejestr (ustawia budowa główna) | `planned` → pozycja pominięta (powłoka pokazuje wyłącznie `available`; decyzja właściciela 04.10.2026: nic „w przygotowaniu” — budujemy na gotowo; klient widzi wyłącznie produkty wydane) |
-| `state` | `available` \| `locked` \| `maintenance` \| `hidden` | konto (`docs/architecture/home.md`) | `locked` → pozycja nie jest pokazywana osobno (konto Free widzi jedną pozycję „Nexus Premium”, rozdział „Powłoka — kierunki wizualne i rekomendacja”); `maintenance` → nieaktywna z etykietą „Przerwa techniczna”; `hidden` → pominięta |
+| `status` | `available` \| `planned` | rejestr (ustawia budowa główna) | `planned` — pozycja pominięta (powłoka pokazuje wyłącznie `available`; decyzja właściciela 04.10.2026: nic „w przygotowaniu” — budujemy na gotowo; klient widzi wyłącznie produkty wydane) |
+| `state` | `available` \| `locked` \| `maintenance` \| `hidden` | konto (`docs/architecture/home.md`) | `locked` — pozycja nie jest pokazywana osobno (konto Free widzi jedną pozycję „Nexus Premium”, rozdział „Powłoka — kierunki wizualne i rekomendacja”); `maintenance` — nieaktywna z etykietą „Przerwa techniczna”; `hidden` — pominięta |
 | `position`, `pinned` | liczba, bool | konto (`docs/architecture/home.md`) | kolejność użytkownika i przypięcie w pasku wąskim |
 
 Trasa `GET /api/home/v1/apps` służy wyłącznie interfejsowi Nexus Home i nie jest źródłem powłoki.
@@ -294,12 +294,12 @@ Trasa `GET /api/home/v1/apps` służy wyłącznie interfejsowi Nexus Home i nie 
 | `unreadCount` | `unread-count` | `number \| null` | nie | nadpisuje `context.unread_count` (aplikacja z własnym kanałem na żywo); `null` = ukryty licznik |
 | `theme` | `theme` | `"system" \| "light" \| "dark"` | nie | preferencja bieżąca (wyświetlana w menu konta); domyślnie `context.preferences.theme` |
 | `status` | `status` | `"loading" \| "ready" \| "offline" \| "error"` | nie | stan danych powłoki; z `dataSource` ustawiany automatycznie |
-| `problem` | — (właściwość) | `ProblemDetails \| null` | nie | ostatni problem RFC 9457 do pokazania (402 → baner Premium) |
+| `problem` | — (właściwość) | `ProblemDetails \| null` | nie | ostatni problem RFC 9457 do pokazania (402 — baner Premium) |
 | `searchUrl` | `search-url` | szablon URL z `{q}` | nie | domyślnie `apps[id=search].url + "?q={q}"` z kontekstu |
 | `searchShortcut` | `search-shortcut` | `string` | nie | domyślnie `/`; pusty napis wyłącza skrót (aplikacje z własnym `/`) |
 | `mainId` | `main-id` | `string` | nie | identyfikator `<main>` dla odnośnika „Przejdź do treści”; domyślnie `content` |
 | `links` | — (właściwość) | `{ home, profile, security, devices, help, premium, notifications, logout }` | nie | nadpisuje `context.links` |
-| `compact` | `compact` | `boolean` | nie | wymusza układ wąski (domyślnie wg punktu przełamania `md` 768 px) |
+| `compact` | `compact` | `boolean` | nie | wymusza układ wąski (domyślnie według punktu przełamania `md` 768 px) |
 | `agentSlot` | slot `agent` | `ReactNode` / zawartość slotu | nie | zawartość zastępująca domyślny przycisk punktu `shell.bar.agent` (rozdział „Punkt rozszerzenia Agenta Nexus w pasku powłoki (`shell.bar.agent`)”); renderowana wyłącznie przy spełnionym warunku pokazania — przy niespełnionym powłoka nie tworzy węzła slotu nawet wtedy, gdy aplikacja go podała |
 | `actions` | slot `actions` | `ReactNode` / zawartość slotu | nie | przyciski aplikacji w pasku (maks. 3) |
 
@@ -336,7 +336,7 @@ Przykład użycia (React, Nexus Mail): `<NexusShell currentApp="mail" dataSource
 | `nexus-session-expired` | `{ source: "context" \| "preferences" \| "logout" }` | nie | `401` z BFF | brak — aplikacja kieruje do własnego logowania BFF (`/api/<id>/v1/auth/login?return_to=`, wzorzec `docs/architecture/home.md`) |
 | `nexus-shell-error` | `{ source, problem }` | nie | błąd źródła danych | stan `error` lub `offline`, dane z pamięci podręcznej |
 
-**Elementy paska** (od lewej): odnośnik „Przejdź do treści” (widoczny przy fokusie) → przycisk przełącznika aplikacji (kafel Nexus) → znak i nazwa bieżącej aplikacji → pole wyszukiwania (w trybie wąskim przycisk otwierający pole na całą szerokość) → slot `actions` → slot `agent` (warunek z rozdziału „Punkt rozszerzenia Agenta Nexus w pasku powłoki (`shell.bar.agent`)”) → przycisk powiadomień z licznikiem → przycisk konta (awatar lub inicjały). Pod paskiem: baner 402, gdy aktywny.
+**Elementy paska** (od lewej): odnośnik „Przejdź do treści” (widoczny przy fokusie) — przycisk przełącznika aplikacji (kafel Nexus) — znak i nazwa bieżącej aplikacji — pole wyszukiwania (w trybie wąskim przycisk otwierający pole na całą szerokość) — slot `actions` — slot `agent` (warunek z rozdziału „Punkt rozszerzenia Agenta Nexus w pasku powłoki (`shell.bar.agent`)”) — przycisk powiadomień z licznikiem — przycisk konta (awatar lub inicjały). Pod paskiem: baner 402, gdy aktywny.
 
 #### 2.4.3 Punkt rozszerzenia Agenta Nexus w pasku powłoki (`shell.bar.agent`)
 
@@ -362,7 +362,7 @@ Warunek jest równoważny warunkowi `docs/architecture/overview.md`, załącznik
 | Premium w okresie łaski (`premium_grace`) | `premium` | `true` | tak | widoczny |
 | Członek organizacji z miejscem Premium | `premium` | `true` | tak | widoczny |
 | Anulowane / wygasłe (`free`) i członek organizacji bez miejsca | `free` | `true` | nie | brak węzła |
-| Zablokowane (`disabled`) | — | — | — | brak powłoki (401 → `nexus-session-expired`) |
+| Zablokowane (`disabled`) | — | — | — | brak powłoki (401 — `nexus-session-expired`) |
 
 Kombinacja `plan = "premium"` i `active = false` nie występuje (niezmiennik); gdyby BFF ją zwrócił, test kontraktowy schematu `shell-context.schema.json` odrzuca odpowiedź (reguła `if plan = premium then active = true` w schemacie z kroku „Schemat rejestru aplikacji”).
 
@@ -414,15 +414,15 @@ Zachowanie — trzy tryby (`docs/adr/0008-design-system-and-navigation.md`, rozs
 
 `bannerPropsFromProblem(problem)` w `@nexus/design-shell/core` jest jedynym miejscem mapowania; teksty leżą w słowniku `packages/shell/src/messages/pl.ts`. `{usługa}` = `product_name` usługi `problem.service` z `context.apps`, a bez kontekstu — nazwa ze słownika zlecenia (Agent Nexus, Nexus AI, Nexus Memory, Nexus Workspace, Nexus Builder, Nexus Studio, Nexus Video, Nexus Audio, Nexus Agents). Banery nie pokazują cen (`docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, rozdział „Baner „brak usługi Premium” — kontrakt komponentu dla docs/architecture/design.md”).
 
-| Typ problemu | `reason` | Tytuł banera | Przycisk główny → cel |
+| Typ problemu | `reason` | Tytuł banera | Przycisk główny — cel |
 |---|---|---|---|
-| `wymagany-premium` | `plan_without_ai` | „{usługa} jest w planach z Agentem Nexus.” | „Zobacz plany” → `upgrade_url` |
-| `wymagany-premium` | `account_unverified` | „Potwierdź adres e-mail, aby korzystać z tej funkcji.” | „Potwierdź adres e-mail” → `upgrade_url` (ekran potwierdzenia w Nexus Home) |
-| `wymagany-premium` | `account_trial` | „Konto próbne nie obejmuje tej funkcji.” | „Załóż bezpłatne konto” → `upgrade_url` (`/zaloguj` z `prompt=create`) |
-| `wymagany-premium` | `subscription_ended` | „Twój plan wygasł. Twoje dane są zachowane.” | „Wznów plan” → `upgrade_url` (ekran planu w Nexus Home) |
-| `wymagany-premium` | `plan_not_business` | „{funkcja} jest w planie Business.” | „Przejdź na Business” → `upgrade_url` |
+| `wymagany-premium` | `plan_without_ai` | „{usługa} jest w planach z Agentem Nexus.” | „Zobacz plany” — `upgrade_url` |
+| `wymagany-premium` | `account_unverified` | „Potwierdź adres e-mail, aby korzystać z tej funkcji.” | „Potwierdź adres e-mail” — `upgrade_url` (ekran potwierdzenia w Nexus Home) |
+| `wymagany-premium` | `account_trial` | „Konto próbne nie obejmuje tej funkcji.” | „Załóż bezpłatne konto” — `upgrade_url` (`/zaloguj` z `prompt=create`) |
+| `wymagany-premium` | `subscription_ended` | „Twój plan wygasł. Twoje dane są zachowane.” | „Wznów plan” — `upgrade_url` (ekran planu w Nexus Home) |
+| `wymagany-premium` | `plan_not_business` | „{funkcja} jest w planie Business.” | „Przejdź na Business” — `upgrade_url` |
 | `wymagany-premium` | brak albo wartość nieznana | jak `plan_without_ai` (zgodność w przód; test migawki) | jak `plan_without_ai` |
-| `limit-planu` | — (każdy plan) | `detail` problemu; pasek zużycia `used` / `limit` w jednostce `unit` (`Progress` z etykietą tekstową) | „Przejdź na {plan z `upgrade_to`}” → `upgrade_url` (decyzja właściciela 04.10.2026: propozycja wyższego planu przy każdym limicie) |
+| `limit-planu` | — (każdy plan) | `detail` problemu; pasek zużycia `used` / `limit` w jednostce `unit` (`Progress` z etykietą tekstową) | „Przejdź na {plan z `upgrade_to`}” — `upgrade_url` (decyzja właściciela 04.10.2026: propozycja wyższego planu przy każdym limicie) |
 
 Teksty „Wznów Nexus Premium”, „Szczegóły planu” i „Zmień plan” uzupełniają kontrakt `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, rozdział „Baner „brak usługi Premium” — kontrakt komponentu dla docs/architecture/design.md”. Test kontraktowy: migawka renderu dla każdej z 5 wartości `reason`, wartości nieznanej i obu wariantów `limit-planu`, w React i Lit; test zależności: `@nexus/design-shell` nie zależy od `@nexus/agent*`.
 
@@ -482,7 +482,7 @@ Motyw — jedno miejsce kodu i jeden klucz (wspólnie z `docs/architecture/home.
 | `docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora” | jednostka `danaco-nexus-npm`, konto i magazyn `<katalog potoku>/rejestry/npm/` | twarda dla publikacji |
 | r07 | `unread_count` w kontekście, adres centrum powiadomień | miękka (licznik ukryty bez niej) |
 | r06 | adres Nexus Search z parametrem `q` | miękka |
-| r09 | decyzja o stosie natywnym → wyjście `native` (React Native) albo `android` (Compose); wariant `amoled` w klientach natywnych | warunkowa |
+| r09 | decyzja o stosie natywnym — wyjście `native` (React Native) albo `android` (Compose); wariant `amoled` w klientach natywnych | warunkowa |
 | Zewnętrzne | Style Dictionary 5, Lit 3, React 19, Tailwind CSS 4, Storybook 10, Playwright, `@axe-core/playwright`, `@resvg/resvg-js`, Verdaccio (usługa) | biblioteki — wersje z istniejących `package.json`; Verdaccio przypinany przy instalacji |
 
 ### 2.7 Przechodzi / wydzielić / zbudować / wygasić
@@ -494,12 +494,12 @@ Motyw — jedno miejsce kodu i jeden klucz (wspólnie z `docs/architecture/home.
 | `nexus-ai/design-tokens/README.md`, `marka/design-system/DESIGN_SYSTEM.md`, `marka/motion/MOTION_GUIDELINES.md`, `marka/ui-kit/COMPONENT_LIBRARY.md` | `nexus-design/apps/docs/zasady/*.mdx` | przechodzi (treść), nazwy produktu zmienione z „Danaco Nexus” na „Nexus” |
 | `nexus-ai/marka/logo/` (`svg/`, `zrodla/`, `LOGO_CONCEPTS.md`) | `packages/brand/src/marks/nexus.ts`, `home.ts`; dokumentacja w `apps/docs` | przechodzi; rastry generowane, nie kopiowane |
 | `nexus-ai/marka/{branding,landing,prezentacja,promocja,product}` | — | zostają w `nexus-ai`/`nexus-website` jako materiały marketingowe; poza pakietem |
-| `nexus-ai/frontend/src/ui/*.tsx` (28) | `packages/react/src/` | przechodzi (bez `AgentStatus`, `BeforeAfterCompare` → pakiet Premium); testy z `ui/__tests__` przechodzą |
+| `nexus-ai/frontend/src/ui/*.tsx` (28) | `packages/react/src/` | przechodzi (bez `AgentStatus`, `BeforeAfterCompare` — pakiet Premium); testy z `ui/__tests__` przechodzą |
 | `nexus-ai/frontend/src/ui/ruch.css`, `ruch/*.css` | `packages/styles/src/motion.css` | przechodzi (część ogólna); tła i animacje znaku zostają w witrynie |
-| `nexus-ai/frontend/src/theme.ts` | `packages/shell/src/theme.ts` (jedyne miejsce; `docs/architecture/home.md` `preferences-client` importuje) | wydzielić (zmiana `.dark` → `data-theme`, wartości `system`/`light`/`dark`, klucz `nexus:preferences`) |
+| `nexus-ai/frontend/src/theme.ts` | `packages/shell/src/theme.ts` (jedyne miejsce; `docs/architecture/home.md` `preferences-client` importuje) | wydzielić (zmiana `.dark` — `data-theme`, wartości `system`/`light`/`dark`, klucz `nexus:preferences`) |
 | `nexus-ai/frontend/src/shell/ModuleNav.tsx` (`podzialPaska`, `splitForBottomBar`) | `packages/shell/src/core/layout.ts` | wydzielić algorytm podziału pozycji na pasek i „więcej” |
-| `nexus-ai/frontend/src/portal/strony/Konto.tsx` w. 187–440 (widoki logowania, rejestracji, odzyskiwania, nowego hasła) | `packages/react/src/auth/` (wygląd i pola); logika żądań → `nexus-home` (`docs/architecture/home.md`) | wydzielić warstwę prezentacji |
-| `nexus-mail/apps/account-center/src/components/security-panel.tsx` (TOTP, kody zapasowe) | `packages/react/src/auth/TotpEnrollment.tsx`, `RecoveryCodesList.tsx`; testy `security-panel.test.tsx` jako specyfikacja | wydzielić warstwę prezentacji (ekran i logika → `docs/architecture/home.md`) |
+| `nexus-ai/frontend/src/portal/strony/Konto.tsx` w. 187–440 (widoki logowania, rejestracji, odzyskiwania, nowego hasła) | `packages/react/src/auth/` (wygląd i pola); logika żądań — `nexus-home` (`docs/architecture/home.md`) | wydzielić warstwę prezentacji |
+| `nexus-mail/apps/account-center/src/components/security-panel.tsx` (TOTP, kody zapasowe) | `packages/react/src/auth/TotpEnrollment.tsx`, `RecoveryCodesList.tsx`; testy `security-panel.test.tsx` jako specyfikacja | wydzielić warstwę prezentacji (ekran i logika — `docs/architecture/home.md`) |
 | `nexus-ai/frontend/src/ui/Icons.tsx`, `design-tokens/icons.json` | `packages/icons` | przechodzi |
 | `nexus-ai/frontend/public/kroje/*.woff2`, `danaco-nexus-pl/public/kroje/cascadia.woff2` | `packages/fonts` | przechodzi |
 | `nexus-one-1/nexus-design-system/packages/tokens/scripts/build.ts`, `src/formats/{css,typescript,chromium}.ts`, `src/contrast*.ts`, `src/resolve.ts` | `packages/tokens/scripts/`, `src/` | przechodzi (generator i testy kontrastu) |
@@ -539,7 +539,7 @@ Motyw — jedno miejsce kodu i jeden klucz (wspólnie z `docs/architecture/home.
 
 | Sprawa | Rozstrzygnięcie |
 |---|---|
-| Jeden system | `nexus-design`: tokeny DTCG 2025 (źródło) → CSS `--nx-*`, JS/TS, JSON, Chromium, Tailwind 4; komponenty React i Lit o wspólnym API; komponenty ekranów logowania; znaki; ikony; kroje; powłoka |
+| Jeden system | `nexus-design`: tokeny DTCG 2025 (źródło) — CSS `--nx-*`, JS/TS, JSON, Chromium, Tailwind 4; komponenty React i Lit o wspólnym API; komponenty ekranów logowania; znaki; ikony; kroje; powłoka |
 | Wartości | z Nexus AI (produkcja, księga marki); mechanizmy z Nexus One i Nexus Mail (tabela w rozdziale „Konflikty wartości tokenów i rozstrzygnięcia”) |
 | Motywy | tokeny `light`, `dark`, `amoled`; preferencja konta `theme` ∈ {`system`, `light`, `dark`}, domyślnie `system`; `amoled` jako wariant urządzenia |
 | Nawigacja | jedna powłoka (`@nexus/design-shell`), układ „kafel i obszary” (rozdział „Powłoka — kierunki wizualne i rekomendacja”); dane wyłącznie z BFF aplikacji gospodarza (`GET /api/<id>/v1/shell/context`, domyślnie `` `/api/${currentApp}/v1/shell/context` ``); punkt `shell.bar.agent` i komponent slotu dla wszystkich punktów rozszerzeń (rozdział „Punkt rozszerzenia Agenta Nexus w pasku powłoki (`shell.bar.agent`)”) |
@@ -573,11 +573,11 @@ Wspólne dla wszystkich wariantów (wiążące niezależnie od wyniku, `docs/arc
 | Kryterium | A. Ścieżki: `danaco-nexus.pl/<id>/` — aplikacje Free i usługi Premium bez podkatalogu `/premium/`, Nexus Home `danaco-nexus.pl/home/` | B. Wspólne pochodzenie aplikacji: `app.danaco-nexus.pl/<id>` (rozwinięcie `rozdzial-app.caddy.projekt`) | **C. Poddomena na aplikację: `<id>.danaco-nexus.pl` (rekomendacja)** |
 |---|---|---|---|
 | Ciasteczka sesji | sesja dostawcy `__Host-nexus_id` i sesje BFF aplikacji na tym samym hoście; ciasteczka `__Host-` mają `Path=/`, więc nazwy sesji BFF muszą się różnić (`__Host-nexus_<id>_session`) i każda aplikacja dostaje ciasteczka wszystkich pozostałych w każdym żądaniu | jak A na `app.`; sesja dostawcy na `danaco-nexus.pl` | każda aplikacja ma własne ciasteczko `__Host-nexus_<id>_session` po przepływie OIDC (kod + PKCE, `prompt=none` przy aktywnej sesji dostawcy `__Host-nexus_id` na hoście wystawcy); brak ciasteczka domeny nadrzędnej (wyjątek przejściowy: Nextcloud do czasu logowania OIDC — `docs/architecture/identity.md`/rozstrzygnięcie „Jednolite logowanie i tożsamość”) |
-| Izolacja | jedno pochodzenie: XSS w dowolnej aplikacji (np. treść czatu, podgląd poczty) wysyła żądania do BFF Password i Wallet z ich ciasteczkami i czyta wspólny `localStorage`/IndexedDB | jak A, bez witryny | pochodzenie na aplikację: przeglądarka oddziela pamięć, ciasteczka `__Host-` i skrypty; Password i Wallet izolowane od aplikacji z treścią od osób trzecich |
+| Izolacja | jedno pochodzenie: XSS w dowolnej aplikacji (na przykład treść czatu, podgląd poczty) wysyła żądania do BFF Password i Wallet z ich ciasteczkami i czyta wspólny `localStorage`/IndexedDB | jak A, bez witryny | pochodzenie na aplikację: przeglądarka oddziela pamięć, ciasteczka `__Host-` i skrypty; Password i Wallet izolowane od aplikacji z treścią od osób trzecich |
 | CSRF | jedno pochodzenie, `SameSite=Lax` + kontrola `Origin` | jak A | wszystkie poddomeny są tą samą witryną (`same-site`), więc `SameSite` nie chroni między aplikacjami — obowiązkowa kontrola nagłówka `Origin` i nagłówek `X-Nexus-Request` w każdym API zmieniającym (`docs/architecture/overview.md` jako kontrakt) |
 | CSP | jedna polityka dla wszystkich; `connect-src 'self'` obejmuje API wszystkich aplikacji (słabsza izolacja) | jak A | polityka na aplikację; `connect-src 'self'` (powłoka przez BFF) + pochodzenia usług Premium rejestrujących działania w punktach tej aplikacji (rozdział „Komponent slotu punktów rozszerzeń (`ExtensionSlot` / `nx-extension-slot`)”, z CORS po stronie usługi); `frame-ancestors 'none'` |
 | Service workers | jedno pochodzenie, zakresy `/<id>/`; obecny SW Nexus AI (`scope: "/"`, `navigateFallback: "/index.html"`) przechwytuje nawigacje innych aplikacji — wymaga przebudowy; pamięć Cache API wspólna | jak A | każda aplikacja ma własny SW z `scope: "/"`; bez kolizji; instalacja PWA każdej aplikacji osobno (osobne ikony z `@nexus/design-brand`) |
-| OIDC redirect URI (konwencja `docs/architecture/overview.md`, rozdział „Tożsamość: jeden dostawca OIDC”: `<adres aplikacji>/api/<id>/v1/auth/callback`) | `danaco-nexus.pl/api/<id>/v1/auth/callback` (np. `danaco-nexus.pl/api/agent/v1/auth/callback` — bez `/premium/`) | `https://app.danaco-nexus.pl/api/<id>/v1/auth/callback` | `https://<id>.danaco-nexus.pl/api/<id>/v1/auth/callback` (np. `https://home.danaco-nexus.pl/api/home/v1/auth/callback`, `docs/architecture/home.md`); we wszystkich wariantach klienci Nexus One bez zmian (`<wystawca>/oauth/nexus-one/*`) |
+| OIDC redirect URI (konwencja `docs/architecture/overview.md`, rozdział „Tożsamość: jeden dostawca OIDC”: `<adres aplikacji>/api/<id>/v1/auth/callback`) | `danaco-nexus.pl/api/<id>/v1/auth/callback` (na przykład `danaco-nexus.pl/api/agent/v1/auth/callback` — bez `/premium/`) | `https://app.danaco-nexus.pl/api/<id>/v1/auth/callback` | `https://<id>.danaco-nexus.pl/api/<id>/v1/auth/callback` (na przykład `https://home.danaco-nexus.pl/api/home/v1/auth/callback`, `docs/architecture/home.md`); we wszystkich wariantach klienci Nexus One bez zmian (`<wystawca>/oauth/nexus-one/*`) |
 | Wpływ na wystawcę | wystawca `danaco-nexus.pl` — bez zmiany | bez zmiany, jeśli trasy OIDC zostaną na `danaco-nexus.pl` | bez zmiany: `danaco-nexus.pl` kieruje `/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oauth/*`, `/userinfo`, `/api/identity/v1/*` do `nexus-identity` i `/zaloguj*` do punktu wejścia logowania Nexus Home; brak okresu podwójnego JWKS |
 | Caddy | jeden blok `danaco-nexus.pl`: `handle /<id>/*` (interfejs) i `handle /api/<id>/v1/*` (API) dla 20 identyfikatorów, trasy wystawcy, witryna jako ostatni `handle`; identyfikatory nie kolidują z prefiksami witryny (`/apps`, `/premium`, `/nexus-home`, `/cennik`, `/contact`, `/help`, `/blog`, `/wiedza`, `/pages`, `/problemy`, `/download`, `/prawne`) — kontrola przez `trasy-zarezerwowane.json` witryny (`docs/architecture/website.md`) | jeden blok `app.` + blok witryny | blok na host (import wspólnych fragmentów `danaco-nexus-naglowki`); certyfikat na nazwę (HTTP-01) albo wieloznaczny (DNS-01) — sprawa „Rekordy DNS hostów wariantu poddomen i przedsionków repozytoriów oraz sposób certyfikatów” w `docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”; `mail.` przejmuje webmail (certyfikat dla Stalwarta nadal odnawiany przez Caddy), `cloud.` zostaje |
 | DNS | produkcja i przedsionek ekosystemu bez zmian (`danaco-nexus.pl/<id>/`, `test.danaco-nexus.pl/<id>/`); przedsionki repozytoriów: rekord `*.przedsionek.danaco-nexus.pl` | 2 rekordy (`app.`, `test-app.`) + `*.przedsionek.danaco-nexus.pl` | rekord na aplikację i etap: `<id>.danaco-nexus.pl` (produkcja), `<id>.test.danaco-nexus.pl` (przedsionek ekosystemu), `*.przedsionek.danaco-nexus.pl` (przedsionki repozytoriów, `docs/architecture/overview.md`) — blokada zewnętrzna: zakłada właściciel przed dniem 60 harmonogramu |
@@ -586,7 +586,7 @@ Wspólne dla wszystkich wariantów (wiążące niezależnie od wyniku, `docs/arc
 
 **Rekomendacja: wariant C.** Uzasadnienie: ekosystem łączy aplikacje o skrajnie różnym profilu ryzyka (Password i Wallet obok Chat, Mail i One z treścią od osób trzecich); tylko oddzielne pochodzenia dają izolację bez polegania na braku błędów XSS w 20 repozytoriach. Koszt (CSRF przez `Origin`, rekordy DNS, certyfikaty) jest jednorazowy i opisywalny w kontraktach. Wystawca OIDC nie zmienia się, więc Nexus One i istniejące tokeny działają dalej.
 
-Adresy docelowe przy wariancie C: `danaco-nexus.pl` — witryna, dostawca OIDC i ekran logowania (trasy wyżej); `home.danaco-nexus.pl` — Nexus Home; `<id>.danaco-nexus.pl` dla `mail`, `one` (strona produktu przeglądarki i serwer Sync), `cloud`, `photos`, `calendar`, `contacts`, `password`, `wallet`, `chat`, `search` i usług Premium (`agent`, `ai`, `memory`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents`); przedsionek ekosystemu: `test.danaco-nexus.pl` (wystawca przedsionka) i `<id>.test.danaco-nexus.pl`; przedsionek repozytorium: `<id>.przedsionek.danaco-nexus.pl` (np. `mail.przedsionek.danaco-nexus.pl`, `design.przedsionek.danaco-nexus.pl` — dokumentacja komponentów, `docs/architecture/overview.md`, załącznik „Konwencja środowisk”). Adresy docelowe przy wariancie A: `danaco-nexus.pl/` — witryna; `danaco-nexus.pl/home/` — Nexus Home; `danaco-nexus.pl/<id>/` dla 10 aplikacji Free i 9 usług Premium (np. `danaco-nexus.pl/agent/`, nie `danaco-nexus.pl/premium/agent/` — ścieżka `/premium/<id>` należy do stron usług witryny, `docs/architecture/website.md`, decyzja „Strony aplikacji pod /apps/<id>, usług pod /premium/<id>, Nexus Home pod /nexus-home”); przedsionek ekosystemu `test.danaco-nexus.pl/<id>/`; przedsionek repozytorium jak w C. `app.danaco-nexus.pl` i ścieżki interfejsu `api.danaco-nexus.pl` — przekierowania 301/308 na nowe hosty (migracja z Nexusa 1.0 — poza planem 2.0).
+Adresy docelowe przy wariancie C: `danaco-nexus.pl` — witryna, dostawca OIDC i ekran logowania (trasy wyżej); `home.danaco-nexus.pl` — Nexus Home; `<id>.danaco-nexus.pl` dla `mail`, `one` (strona produktu przeglądarki i serwer Sync), `cloud`, `photos`, `calendar`, `contacts`, `password`, `wallet`, `chat`, `search` i usług Premium (`agent`, `ai`, `memory`, `workspace`, `builder`, `studio`, `video`, `audio`, `agents`); przedsionek ekosystemu: `test.danaco-nexus.pl` (wystawca przedsionka) i `<id>.test.danaco-nexus.pl`; przedsionek repozytorium: `<id>.przedsionek.danaco-nexus.pl` (na przykład `mail.przedsionek.danaco-nexus.pl`, `design.przedsionek.danaco-nexus.pl` — dokumentacja komponentów, `docs/architecture/overview.md`, załącznik „Konwencja środowisk”). Adresy docelowe przy wariancie A: `danaco-nexus.pl/` — witryna; `danaco-nexus.pl/home/` — Nexus Home; `danaco-nexus.pl/<id>/` dla 10 aplikacji Free i 9 usług Premium (na przykład `danaco-nexus.pl/agent/`, nie `danaco-nexus.pl/premium/agent/` — ścieżka `/premium/<id>` należy do stron usług witryny, `docs/architecture/website.md`, decyzja „Strony aplikacji pod /apps/<id>, usług pod /premium/<id>, Nexus Home pod /nexus-home”); przedsionek ekosystemu `test.danaco-nexus.pl/<id>/`; przedsionek repozytorium jak w C. `app.danaco-nexus.pl` i ścieżki interfejsu `api.danaco-nexus.pl` — przekierowania 301/308 na nowe hosty (migracja z Nexusa 1.0 — poza planem 2.0).
 
 Wpływ na wystawcę OIDC (styk `docs/architecture/identity.md`): bez zmiany wartości `iss`; zmiana dotyczy wyłącznie (1) pełnych `redirect_uris` na klienta (już w modelu `clients` `docs/architecture/identity.md`), (2) przeniesienia sesji dostawcy z `nexus_session` z `Domain` na `__Host-nexus_id` po przełączeniu Nextcloud na OIDC, (3) punktu wejścia ekranu `/zaloguj` na hoście wystawcy. CORS na `/userinfo` nie jest potrzebny (powłoka nie wywołuje `/userinfo`). Jeżeli `docs/architecture/identity.md` ustali, że produkcyjny wystawca to inny host niż `danaco-nexus.pl`, wybrany wariant adresów nadal obowiązuje, a zmiana wystawcy idzie jako krok migracji z podwójnym JWKS (`docs/architecture/identity.md`, sprawa „Docelowy wystawca (np. `https://konto.danaco-nexus.pl`)”).
 
@@ -609,7 +609,7 @@ Rozstrzyga właściciel (`docs/architecture/overview.md`, rozdział „Rozstrzyg
 
 ### 4.4 Znaki: warianty na Nexus Home, 10 aplikacji i Nexus Premium
 
-Stała reguła rodziny (z `LOGO_CONCEPTS.md`, `branding.md` Nexus One i ADR-0013 Nexus Mail): kafel superelipsa n = 4,6, siatka 96 j., grubość kreski 12 j., zakończenia półkoliste, blask biel 30% → 0%, napis Figtree „nexus” Bold + nazwa produktu Medium w barwie drugorzędnej.
+Stała reguła rodziny (z `LOGO_CONCEPTS.md`, `branding.md` Nexus One i ADR-0013 Nexus Mail): kafel superelipsa n = 4,6, siatka 96 j., grubość kreski 12 j., zakończenia półkoliste, blask biel 30% — 0%, napis Figtree „nexus” Bold + nazwa produktu Medium w barwie drugorzędnej.
 
 Znaczenie punktu wymaga nowego odczytania: w `LOGO_CONCEPTS.md` punkt = „Twoja AI”, a zlecenie mówi, że Nexus nie jest AI i Free nie ma AI. Propozycja: punkt = „Ty” — środek, wokół którego zbudowane jest środowisko (geometria bez zmian). Wtedy punkt zostaje w znaku Nexus Home, w Contacts (osoba) i w One (satelita, istniejący znak), a AI wyraża osobny znak Agenta Nexus (punkt w Aurora z poświatą na kaflu Night). Sprawa do decyzji właściciela (rozdział „Sprawy do decyzji właściciela”).
 
@@ -627,14 +627,14 @@ Gradienty rodzin barw (135°, propozycja do testu kontrastu: biały glif ≥ 3:1
 
 | Rodzina barw | Aplikacje (obszary ze zlecenia) | Gradient (przystanki) |
 |---|---|---|
-| Konto | Nexus Home (Tożsamość) | Aurora `#FF8A5B` → `#F2528F` → `#7B5CFF` → `#3BA7FF` (bez zmian) |
-| Komunikacja | Mail (Komunikacja), Chat (Społeczność) | `#E5603A` → `#D63A78` → `#9E3FD0` |
-| Internet | One (Internet), Search (Wyszukiwanie) | Laguna `#16DDAB` → `#12A4C9` → `#1761FF` → `#5932FF` (istniejący, ADR-0046) |
-| Dane | Cloud (Dane), Photos (Zdjęcia) | `#0A6FC2` → `#2C8FE8` → `#4F6BF0` |
-| Organizacja | Calendar, Contacts (Organizacja) | `#0B7A5C` → `#13996F` → `#2F8F3A` |
-| Bezpieczeństwo | Password (Bezpieczeństwo) | `#2A2540` → `#4928A5` |
-| Finanse | Wallet (Finanse) | `#8C5A06` → `#B07A12` → `#7A4300` |
-| Premium | Nexus Premium, 9 usług | kafel Night `#15131A` → `#2A2540`, glif w Aurora |
+| Konto | Nexus Home (Tożsamość) | Aurora `#FF8A5B` — `#F2528F` — `#7B5CFF` — `#3BA7FF` (bez zmian) |
+| Komunikacja | Mail (Komunikacja), Chat (Społeczność) | `#E5603A` — `#D63A78` — `#9E3FD0` |
+| Internet | One (Internet), Search (Wyszukiwanie) | Laguna `#16DDAB` — `#12A4C9` — `#1761FF` — `#5932FF` (istniejący, ADR-0046) |
+| Dane | Cloud (Dane), Photos (Zdjęcia) | `#0A6FC2` — `#2C8FE8` — `#4F6BF0` |
+| Organizacja | Calendar, Contacts (Organizacja) | `#0B7A5C` — `#13996F` — `#2F8F3A` |
+| Bezpieczeństwo | Password (Bezpieczeństwo) | `#2A2540` — `#4928A5` |
+| Finanse | Wallet (Finanse) | `#8C5A06` — `#B07A12` — `#7A4300` |
+| Premium | Nexus Premium, 9 usług | kafel Night `#15131A` — `#2A2540`, glif w Aurora |
 
 Uwaga: przystanki Laguna `#16DDAB` i `#12A4C9` (jasna mięta i cyjan) mogą nie spełnić 3:1 z białym glifem — test w kroku „@nexus/design-brand” rozstrzyga; jeśli nie, glif One dostaje cień wewnętrzny z tokenu `brand.glyph-shadow` zamiast zmiany gradientu (znak One jest już zatwierdzony).
 
@@ -670,7 +670,7 @@ Plansze kierunków 1–3 (każdy znak w 512, 64, 32 i 16 px na tle jasnym i ciem
 | 1.4.12 Odstępy w tekście | brak ucięcia treści przy odstępach z kryterium | Playwright wstrzykuje arkusz odstępów; test `overflow` elementów z tekstem | 0 |
 | 1.4.13 Treść przy najechaniu | `Tooltip` zamykany Esc, utrzymywany przy najechaniu na dymek | test jednostkowy React i Lit | zielony |
 | 2.1.1, 2.1.2 Klawiatura, brak pułapki | każdy element powłoki i komponent obsługiwany klawiaturą; okna z pułapką fokusu zamykane Esc z powrotem fokusu | testy Playwright: przejście Tab przez powłokę i galerię, Esc w `Dialog`, `Sheet`, `Menu`, panelu aplikacji | zielony |
-| 2.4.1 Pomijanie bloków | odnośnik „Przejdź do treści” pierwszym fokusowalnym elementem powłoki | test: pierwszy Tab → odnośnik; Enter → fokus na `#content` | zielony |
+| 2.4.1 Pomijanie bloków | odnośnik „Przejdź do treści” pierwszym fokusowalnym elementem powłoki | test: pierwszy Tab — odnośnik; Enter — fokus na `#content` | zielony |
 | 2.4.3 Kolejność fokusu | kolejność jak w rozdziale „Powłoka nawigacji — kontrakt” | test porównujący kolejność Tab z wykazem | zielony |
 | 2.4.7 Widoczny fokus | pierścień 2 px, odstęp 2 px (`--nx-border-width-focus`) | axe + zrzut stanu `:focus-visible` każdego komponentu | 0 różnic |
 | 2.4.11 Fokus niezasłonięty (minimum) | przyklejony pasek powłoki nie zasłania elementu z fokusem: powłoka ustawia `scroll-padding-top: var(--nx-shell-height)` | Playwright: Tab przez stronę aplikacji, `getBoundingClientRect.top >= shellHeight` dla każdego fokusowanego elementu | 0 zasłoniętych |

@@ -25,7 +25,7 @@ Potrzebne są portale: panel Nexus Account, webowy Nexus Cloud, webowy asystent 
 - Komponenty React z pakietu `@nexus/react` (ten sam kontrakt wizualny co `@nexus/lit`).
 - Klient API generowany z OpenAPI usług (`openapi-typescript` + `openapi-fetch`) — bez ręcznie pisanych klientów.
 - Portal Account, Cloud i asystenta to jedna aplikacja `nexus-account/portal` z sekcjami, uwierzytelniona
-  jednym logowaniem (jeden origin → brak CORS i współdzielenie ciasteczka sesji z flagami `Secure; HttpOnly; SameSite=Strict`).
+  jednym logowaniem (jeden origin — brak CORS i współdzielenie ciasteczka sesji z flagami `Secure; HttpOnly; SameSite=Strict`).
 
 ### Konsekwencje pozytywne
 

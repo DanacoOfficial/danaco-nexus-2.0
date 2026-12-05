@@ -69,7 +69,7 @@ Odczyt `backend/nexus/platnosci` w kodzie Nexusa AI 1.0 (`main` `1166b63a`). Szc
 | Obszar | Stan dziś | Co zostaje | Co jest słabe |
 |---|---|---|---|
 | Klient Stripe | `klient.py` (258 w.): protokół `KlientStripe` z 13 metodami, `KlientHttpStripe` na `httpx`, kodowanie formularza `koduj_formularz`, opcjonalny `Stripe-Version` (`konfiguracja.wersja_api`, domyślnie pusty), `Idempotency-Key` tylko gdy wywołujący poda | protokół, kodowanie, mapowanie błędów (`card_error` dla klienta, reszta ogólnie) | brak ponawiania przy 429/5xx; brak metod: anulowanie subskrypcji, usunięcie klienta, metody płatności, cena, faktura, noty, lista zdarzeń; wersja API zależna od konta |
-| Plany | `plany.py`: `osobisty`, `pro`, `zespol`, wewnętrzny `bez_limitu`; ceny w `DANACO_NEXUS_2_BILLING_AMOUNTS`/`DANACO_NEXUS_2_BILLING_PRICES`; witryna ma osobny `cennik.json` | — | dwa źródła liczb (np. zadania naraz 4/8/8 w kodzie, 1/4/8 na witrynie; `zespol` wobec `grupa`) |
+| Plany | `plany.py`: `osobisty`, `pro`, `zespol`, wewnętrzny `bez_limitu`; ceny w `DANACO_NEXUS_2_BILLING_AMOUNTS`/`DANACO_NEXUS_2_BILLING_PRICES`; witryna ma osobny `cennik.json` | — | dwa źródła liczb (na przykład zadania naraz 4/8/8 w kodzie, 1/4/8 na witrynie; `zespol` wobec `grupa`) |
 | Okres próbny | tryb planu `osobisty`: 7 dni, 300 kredytów, karta od razu (`payment_method_collection=always`, `uslugi.py:537–541`), raz na konto i klienta Stripe | mechanizm `trial_period_days` | nie chroni przed nowym kontem z tą samą kartą |
 | Kredyty | `kredyty.py` (475 w.): saldo `platnosci_kredyty`, księga `platnosci_kredyty_ruchy`, przelicznik 1/1000 żetonów wejścia, 5/1000 wyjścia, `KOSZT_NARZEDZI` (14 pozycji); obciążenie po przebiegu w `runner.py`; strażnik trwających przebiegów w pamięci procesu | księga, przelicznik, idempotencja przydziałów ze Stripe (`klucz_stripe`) | brak rezerwacji (audyt 06: moduły Obrazy/Tłumacz/Wycinanie bez obciążenia — nr 57, szybka akcja obciążana po fakcie — nr 59, podwójne naliczanie narzędzi po wznowieniu — nr 40, wyścig pierwszego przydziału) |
 | Odnowienie | `przydziel_z_planu` dopisuje pełny przydział okresu do salda (kredyty kumulują się bez wygasania) | zachowanie dla obecnych klientów | brak górnej granicy salda (sprawa „Kumulacja kredytów z planu”) |
@@ -102,7 +102,7 @@ Odczyt `backend/nexus/platnosci` w kodzie Nexusa AI 1.0 (`main` `1166b63a`). Szc
 | D16 | Sekrety Stripe przez `nexus-platform` `serwer/sekrety.py` i `LoadCredential`; klucz ograniczony `rk_*`; dwa sekrety webhooka do rotacji bez przerwy | naprawa audytu 06 („klucz Stripe zapisywany bez `umask 077`”); brak sekretów w środowisku procesów | `deploy/zapisz-stripe.sh` i `nexus.env` (dziś) |
 | D17 | Karty wyłącznie w Stripe Checkout i Customer Portal; w bazie Nexusa brak danych karty (marka i 4 cyfry tylko w odpowiedzi API, bez zapisu) | zakres PCI DSS SAQ A | własny formularz karty (Stripe Elements) — SAQ A-EP |
 | D18 | **Zmiana w tym rozwiązaniu:** most przejściowy — od okna przełączenia tożsamości, płatności i profilu Home do okna przełączenia chmury, AI, stron i witryny monolit Nexus AI rozlicza pracę agenta i modułów przez `nexus-billing` (`nexus-billing-client`) | jedna księga od chwili importu; naprawy audytu 57/59 działają też w monolicie | zamrożenie księgi monolitu i drugi import w oknie przełączenia chmury, AI, stron i witryny (dwie prawdy przez 66 dni, ręczne korekty) |
-| D19 | Kwoty `*_minor` (`bigint`, grosze) + `currency`; okresy `month`/`year` (import: `miesiac` → `month`, `rok` → `year`) | brak błędów zaokrągleń; nazwy w kodzie po angielsku | kwoty w złotych z przecinkiem |
+| D19 | Kwoty `*_minor` (`bigint`, grosze) + `currency`; okresy `month`/`year` (import: `miesiac` — `month`, `rok` — `year`) | brak błędów zaokrągleń; nazwy w kodzie po angielsku | kwoty w złotych z przecinkiem |
 
 ## 4. Architektura i procesy
 
@@ -192,11 +192,11 @@ Metody przeniesione z `platnosci/klient.py` (nazwy w kodzie po angielsku, zgodni
 | Zasada | Ustalenie |
 |---|---|
 | Uwierzytelnienie | `Authorization: Bearer` z `$CREDENTIALS_DIRECTORY/stripe-secret-key`; klucz ograniczony `rk_*` z uprawnieniami z `docs/architecture/billing.md`, część „Płatności, kredyty i rozliczenia”, rozdział „Architektura” (dopisane: Credit notes odczyt, Events odczyt, Payment methods odczyt) |
-| Wersja API | `Stripe-Version` z `DANACO_NEXUS_2_BILLING_STRIPE_API_VERSION` (obowiązkowa; brak → kod wyjścia 78) |
-| Idempotencja | każde `POST` i `DELETE` z `Idempotency-Key`; klucz deterministyczny: `nexus-billing:<operacja>:<identyfikator Nexusa>` (np. `nexus-billing:checkout:<request Idempotency-Key>`, `nexus-billing:cancel:<deletion_id>`), więc ponowienie po awarii nie tworzy drugiego obiektu |
+| Wersja API | `Stripe-Version` z `DANACO_NEXUS_2_BILLING_STRIPE_API_VERSION` (obowiązkowa; brak — kod wyjścia 78) |
+| Idempotencja | każde `POST` i `DELETE` z `Idempotency-Key`; klucz deterministyczny: `nexus-billing:<operacja>:<identyfikator Nexusa>` (na przykład `nexus-billing:checkout:<request Idempotency-Key>`, `nexus-billing:cancel:<deletion_id>`), więc ponowienie po awarii nie tworzy drugiego obiektu |
 | Ponawianie | `GET` i wywołania z `Idempotency-Key`: przy błędzie sieci, 409 `idempotency_error` z flagą ponowienia, 429 i 5xx — do 3 prób, przerwy 0,5 s, 2 s, 8 s z losowym rozrzutem; nagłówek `Retry-After` ma pierwszeństwo; `Stripe-Should-Retry: false` przerywa ponawianie |
 | Czas | połączenie 5 s, odpowiedź 20 s (`DANACO_NEXUS_2_BILLING_STRIPE_TIMEOUT_S`) |
-| Błędy | `card_error` → treść Stripe dla płacącego (`422 walidacja` z `detail`); pozostałe 4xx → `502 usluga-niedostepna` z `dependency=stripe` bez treści Stripe; treść błędu tylko w dzienniku z `request_id` |
+| Błędy | `card_error` — treść Stripe dla płacącego (`422 walidacja` z `detail`); pozostałe 4xx — `502 usluga-niedostepna` z `dependency=stripe` bez treści Stripe; treść błędu tylko w dzienniku z `request_id` |
 | Metryki | `nexus_billing_stripe_requests_total{method,path_template,status}`, `nexus_billing_stripe_request_duration_seconds` |
 | Testy | `httpx.MockTransport` (jednostkowe) i atrapa `FakeStripe` implementująca protokół (integracyjne); nagrane zdarzenia w przypiętej wersji API |
 
@@ -224,7 +224,7 @@ Pełny kształt pliku — `docs/adr/0014-pricing-and-funnel.md`, rozdział o pli
 
 ### 6.3 Kontrola cen przy starcie
 
-Dla każdego planu `sellable`: `get_price(id)` → `unit_amount` = cena netto z cennika, `currency` = `pln`, `recurring.interval` = `month`/`year`, `tax_behavior=exclusive`, `active=true`; cena roczna = 11 × miesięczna. Niezgodność → plan `sellable=false` w bazie, kontrola `ceny` w `/health/ready` = błąd, `POST /api/billing/v1/checkout-sessions` dla planu → `409 konflikt` (`conflict=state`). Zmiana ceny = PR w `nexus-billing` (treść z rozstrzygnięcia „Cennik i lejek”) + nowa cena w panelu Stripe + przypięcie wersji w `components.lock.json`.
+Dla każdego planu `sellable`: `get_price(id)` — `unit_amount` = cena netto z cennika, `currency` = `pln`, `recurring.interval` = `month`/`year`, `tax_behavior=exclusive`, `active=true`; cena roczna = 11 × miesięczna. Niezgodność — plan `sellable=false` w bazie, kontrola `ceny` w `/health/ready` = błąd, `POST /api/billing/v1/checkout-sessions` dla planu — `409 konflikt` (`conflict=state`). Zmiana ceny = PR w `nexus-billing` (treść z rozstrzygnięcia „Cennik i lejek”) + nowa cena w panelu Stripe + przypięcie wersji w `components.lock.json`.
 
 ## 7. Subskrypcje i okresy rozliczenia
 
@@ -233,8 +233,8 @@ Dla każdego planu `sellable`: `get_price(id)` → `unit_amount` = cena netto z 
 | `subscriptions.status` | Stan Stripe | `nexus_plan` / `nexus_active` | `state` (migawka z rozstrzygnięcia „Model uprawnień Free/Premium”) | Kredyty | Komunikat w Nexus Home |
 |---|---|---|---|---|---|
 | `none` | — | `free` / `true` | `free` | brak | sekcja planów „Zobacz plany” |
-| `active` | `active` | wg poziomu planu / `true` | `plan_active` | w planach z AI przydział `plan`, potem `renewal` | odznaka z nazwą planu |
-| `past_due` | `past_due`, `unpaid` | wg poziomu planu / `true` | `plan_grace` | bez nowego przydziału | „Płatność nie przeszła” + „Zmień kartę” |
+| `active` | `active` | według poziomu planu / `true` | `plan_active` | w planach z AI przydział `plan`, potem `renewal` | odznaka z nazwą planu |
+| `past_due` | `past_due`, `unpaid` | według poziomu planu / `true` | `plan_grace` | bez nowego przydziału | „Płatność nie przeszła” + „Zmień kartę” |
 | `canceled` | `canceled`, `incomplete_expired`, `paused` | `free` / `true` | `free` | saldo zostaje (używalne po powrocie do planu z AI) | „Plan wygasł” + propozycja planu |
 | `incomplete` | `incomplete` | `free` / `true` | `free` | brak | „Dokończ płatność” (strona faktury) |
 
@@ -247,7 +247,7 @@ Kolejność zdarzeń: zmiana stanu tylko, gdy `event.created` ≥ `subscriptions
 | Parametr Checkout | Wartość |
 |---|---|
 | `mode` | `subscription` (plan), `payment` (doładowanie) |
-| `customer` | istniejący `stripe_customers.stripe_customer_id`; brak → `create_customer` z `metadata.nexus_sub`, `nexus_source=nexus-billing` |
+| `customer` | istniejący `stripe_customers.stripe_customer_id`; brak — `create_customer` z `metadata.nexus_sub`, `nexus_source=nexus-billing` |
 | `client_reference_id` | `sub` |
 | `line_items` | cena planu (`month` albo `year`, netto, `tax_behavior=exclusive`) |
 | `subscription_data.metadata` | `nexus_sub`, `nexus_plan_code`, `nexus_period` |
@@ -259,25 +259,25 @@ Kolejność zdarzeń: zmiana stanu tylko, gdy `event.created` ≥ `subscriptions
 | `allow_promotion_codes` | `false`; kupon wyłącznie przez `discounts` po `POST /api/billing/v1/coupons/validate` |
 | `locale` | `pl` |
 
-Ciało żądania od klienta: `{tier, period, coupon?, accept_terms, immediate_performance}` (`period` ∈ {`month`, `year`}). Cena i adresy powrotu nigdy nie przychodzą od klienta. `immediate_performance=true` to zgoda konsumenta na rozpoczęcie świadczenia przed upływem terminu odstąpienia (zapis w `subscriptions.consents jsonb` z czasem i treścią — zmiana w tym rozwiązaniu). Powrót `?checkout=success` → BFF woła `POST /api/billing/v1/checkout-sessions/{session_id}/sync`, który pobiera sesję i subskrypcję ze Stripe i stosuje ten sam kod co webhook (idempotentnie po identyfikatorze subskrypcji).
+Ciało żądania od klienta: `{tier, period, coupon?, accept_terms, immediate_performance}` (`period` ∈ {`month`, `year`}). Cena i adresy powrotu nigdy nie przychodzą od klienta. `immediate_performance=true` to zgoda konsumenta na rozpoczęcie świadczenia przed upływem terminu odstąpienia (zapis w `subscriptions.consents jsonb` z czasem i treścią — zmiana w tym rozwiązaniu). Powrót `?checkout=success` — BFF woła `POST /api/billing/v1/checkout-sessions/{session_id}/sync`, który pobiera sesję i subskrypcję ze Stripe i stosuje ten sam kod co webhook (idempotentnie po identyfikatorze subskrypcji).
 
 ### 7.3 Okres rozliczenia, VAT i przydziały
 
 1. Okresu próbnego nie ma (decyzja właściciela 04.10.2026); `trial_usages`, `trial_period_days`, `billing.trial.ending` nie powstają.
 2. Okres `month` albo `year`; cena roczna = 11 × cena miesięczna (12 miesięcy w cenie 11). Zmiana okresu = zmiana planu z podglądem kosztu (7.4).
 3. Ceny netto, VAT 23 % doliczany przez Stripe (`tax_behavior=exclusive`); ekran zakupu w Nexus Home i Checkout pokazują kwotę netto, VAT i kwotę z VAT przed zapłatą.
-4. Pierwsza opłacona faktura planu z AI (`invoice.paid`) → przydział `plan` (zakres pracy planu z `tiers.yaml`); kolejne okresy → `renewal`. Plan `standard` nie dostaje kredytów.
+4. Pierwsza opłacona faktura planu z AI (`invoice.paid`) — przydział `plan` (zakres pracy planu z `tiers.yaml`); kolejne okresy — `renewal`. Plan `standard` nie dostaje kredytów.
 5. Konto, które przeszło migrację z saldem i bez planu z AI, nie dostaje przydziału `start` (Free i Standard nie mają AI); dzisiejszy `pierwszy_przydzial` znika dla nowych kont.
 
 ### 7.4 Zmiana planu, rezygnacja, nieudana płatność
 
 | Przepływ | Wykonanie |
 |---|---|
-| Zmiana planu albo okresu | `POST /api/billing/v1/plan-changes/preview` → `preview_invoice` z `subscription_details.items` i `proration_behavior=create_prorations` → `token` (3600 s, skrót ciała); `POST /api/billing/v1/plan-changes` z tokenem → `update_subscription`; zmiana bez ważnego tokenu → `409 konflikt` |
+| Zmiana planu albo okresu | `POST /api/billing/v1/plan-changes/preview` — `preview_invoice` z `subscription_details.items` i `proration_behavior=create_prorations` — `token` (3600 s, skrót ciała); `POST /api/billing/v1/plan-changes` z tokenem — `update_subscription`; zmiana bez ważnego tokenu — `409 konflikt` |
 | Przejście z `business` na inny plan | dozwolone; po zmianie konto wychodzi z organizacji Business (`nexus-identity` po `billing.entitlements.changed`); ekran podglądu ostrzega o utracie wspólnych usług |
-| Rezygnacja | Portal Stripe, przepływ `subscription_cancel` → `cancel_at_period_end=true` → do końca okresu plan działa (baner z datą) → `customer.subscription.deleted` → `canceled` |
-| Nieudana płatność | `invoice.payment_failed` → `past_due` (okres łaski, plan działa) → `billing.payment.failed` (powiadomienie: „Płatność nie przeszła”, przycisk „Zmień kartę”); ustawienia Stripe (panel, krok operatora): Smart Retries 4 próby w 14 dni, po ostatniej nieudanej — anulowanie subskrypcji → `canceled` |
-| 3-D Secure | `invoice.payment_action_required` → `billing.payment.failed` z `action_required=true` i `hosted_invoice_url` |
+| Rezygnacja | Portal Stripe, przepływ `subscription_cancel` — `cancel_at_period_end=true` — do końca okresu plan działa (baner z datą) — `customer.subscription.deleted` — `canceled` |
+| Nieudana płatność | `invoice.payment_failed` — `past_due` (okres łaski, plan działa) — `billing.payment.failed` (powiadomienie: „Płatność nie przeszła”, przycisk „Zmień kartę”); ustawienia Stripe (panel, krok operatora): Smart Retries 4 próby w 14 dni, po ostatniej nieudanej — anulowanie subskrypcji — `canceled` |
+| 3-D Secure | `invoice.payment_action_required` — `billing.payment.failed` z `action_required=true` i `hosted_invoice_url` |
 
 ## 8. Kredyty, rezerwacje i doładowania
 
@@ -307,7 +307,7 @@ Kontrakt wiążący: `docs/architecture/billing.md`, rozdział „Kontrakt kredy
 | obciążenie | `POST …/{reservation_id}/capture` `{usage?, tools?, tool_call_ids?, units?, rate_code?, description, final}` | `201 {ledger_entry_id, charged, unpaid, balance_after, reservation_status}` |
 | zwolnienie | `POST …/{reservation_id}/release` `{reason: not_started\|finished\|cancelled}` | `200 {status: released\|closed, charged}` |
 
-`kind` ∈ {`run`, `task`, `tool`, `quick_action`}; plan nie ogranicza liczby rezerwacji w trakcie (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”) — jedynym ograniczeniem jest saldo okresu. Rezerwacja bez sygnału 15 min → `expired` (pętla w `-webhooks`), późne obciążenie przyjmowane.
+`kind` ∈ {`run`, `task`, `tool`, `quick_action`}; plan nie ogranicza liczby rezerwacji w trakcie (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”) — jedynym ograniczeniem jest saldo okresu. Rezerwacja bez sygnału 15 min — `expired` (pętla w `-webhooks`), późne obciążenie przyjmowane.
 
 ### 8.3 Przelicznik (`credits/rates.py`, `GET /api/billing/v1/internal/credit-rates`)
 
@@ -338,7 +338,7 @@ Usługa, która nie ma `reservation_id`, nie raportuje zużycia — wpis `media.
 
 ### 8.4 Doładowania
 
-`POST /api/billing/v1/top-ups` `{amount_minor}` (tylko kwoty z `cennik.json`, inaczej `422 walidacja`) → Checkout `mode=payment`, `metadata.nexus_top_up_minor`, `nexus_credits`, `invoice_creation.enabled=true` (faktura za doładowanie) → `checkout.session.completed` → przydział `top_up` → `billing.credits.topped_up` (`reason=top_up`). Konto Free i Personal Standard → `402 wymagany-premium`. Doładowane kredyty nie wygasają.
+`POST /api/billing/v1/top-ups` `{amount_minor}` (tylko kwoty z `cennik.json`, inaczej `422 walidacja`) — Checkout `mode=payment`, `metadata.nexus_top_up_minor`, `nexus_credits`, `invoice_creation.enabled=true` (faktura za doładowanie) — `checkout.session.completed` — przydział `top_up` — `billing.credits.topped_up` (`reason=top_up`). Konto Free i Personal Standard — `402 wymagany-premium`. Doładowane kredyty nie wygasają.
 
 ### 8.5 Most przejściowy dla monolitu Nexus AI (zmiana w tym rozwiązaniu)
 
@@ -370,7 +370,7 @@ Zwrot pieniędzy robi operator w panelu Stripe (nota korygująca z `refund_amoun
 | Tryb | Kiedy | Checkout i faktura | Ceny w `cennik.json` |
 |---|---|---|---|
 | `exempt` | spółka poza rejestrem VAT (zwolnienie podmiotowe) | bez `automatic_tax`; faktura bez VAT ze stopką o podstawie zwolnienia (`invoice_settings.footer` klienta — tekst do akceptacji księgowości); `tax_minor=0` | kwoty końcowe |
-| `inclusive_fixed` | czynny podatnik VAT, sprzedaż tylko w Polsce | stawka podatkowa Stripe `tax_rates` 23 % `inclusive=true` na pozycjach; Checkout z `billing_address_collection=required`, adres spoza PL → odrzucenie przed płatnością (`shipping_address_collection` nie dotyczy; kontrola `customer_details.address.country` w `sync`) | brutto |
+| `inclusive_fixed` | czynny podatnik VAT, sprzedaż tylko w Polsce | stawka podatkowa Stripe `tax_rates` 23 % `inclusive=true` na pozycjach; Checkout z `billing_address_collection=required`, adres spoza PL — odrzucenie przed płatnością (`shipping_address_collection` nie dotyczy; kontrola `customer_details.address.country` w `sync`) | brutto |
 | `stripe_tax` | sprzedaż konsumentom w UE z rejestracją VAT OSS | `automatic_tax.enabled=true`, `customer_update.address=auto`, ceny `tax_behavior=inclusive`; rejestracje w panelu Stripe Tax | brutto (stała cena końcowa niezależnie od państwa) |
 | `exclusive_fixed` | **wybrany 04.10.2026:** czynny podatnik VAT, ceny netto + 23 % VAT | stawka podatkowa Stripe `tax_rates` 23 % `inclusive=false` na pozycjach (`tax_behavior=exclusive`); Checkout pokazuje netto, VAT i kwotę z VAT przed zapłatą; `billing_address_collection=required` | netto |
 
@@ -378,7 +378,7 @@ Prezentacja (decyzja właściciela 04.10.2026): witryna i banery podają cenę n
 
 ### 9.3 KSeF
 
-Od 2026 r. faktury B2B czynnego podatnika VAT w Polsce muszą przechodzić przez KSeF; faktury Stripe nie są fakturami ustrukturyzowanymi. Przy trybie `inclusive_fixed` albo `stripe_tax` i sprzedaży firmom (`customer_details.tax_ids` z typem `eu_vat`/`pl_nip` — dokładny typ według przypiętej wersji API) powstaje moduł `invoices/ksef.py`: po `invoice.paid` buduje fakturę FA w schemacie KSeF z danych faktury Stripe, wysyła ją przez API KSeF (`httpx`, token KSeF w sekretach `billing`), zapisuje numer KSeF w `invoices.ksef_number` i stan `ksef_status` (`pending`, `accepted`, `rejected`); odrzucenie → kontrola `ksef` w `/health/ready` i kolejka operatora. Faktura Stripe zostaje dokumentem dla konsumenta. Program `ksef` z `<katalog programów>` jest narzędziem operatora do weryfikacji, nie zależnością usługi. Nakład warunkowy (rozdział „Kroki wdrożenia, kryteria i nakład”).
+Od 2026 r. faktury B2B czynnego podatnika VAT w Polsce muszą przechodzić przez KSeF; faktury Stripe nie są fakturami ustrukturyzowanymi. Przy trybie `inclusive_fixed` albo `stripe_tax` i sprzedaży firmom (`customer_details.tax_ids` z typem `eu_vat`/`pl_nip` — dokładny typ według przypiętej wersji API) powstaje moduł `invoices/ksef.py`: po `invoice.paid` buduje fakturę FA w schemacie KSeF z danych faktury Stripe, wysyła ją przez API KSeF (`httpx`, token KSeF w sekretach `billing`), zapisuje numer KSeF w `invoices.ksef_number` i stan `ksef_status` (`pending`, `accepted`, `rejected`); odrzucenie — kontrola `ksef` w `/health/ready` i kolejka operatora. Faktura Stripe zostaje dokumentem dla konsumenta. Program `ksef` z `<katalog programów>` jest narzędziem operatora do weryfikacji, nie zależnością usługi. Nakład warunkowy (rozdział „Kroki wdrożenia, kryteria i nakład”).
 
 ## 10. Organizacje Business (bez miejsc)
 
@@ -395,11 +395,11 @@ Od 2026 r. faktury B2B czynnego podatnika VAT w Polsce muszą przechodzić przez
 
 | Krok | Ustalenie |
 |---|---|
-| Wejście | Caddy: `/api/billing/v1/webhooks/stripe` → 9232, `request_body { max_size 1MB }`, bez ciasteczek i tokenu |
-| Podpis | `Stripe-Signature` (`t`, `v1`), HMAC-SHA256 nad `t.treść` surową, okno 300 s, lista sekretów (`stripe-webhook-secret`, `stripe-webhook-secret-previous`); niezgodny → `400` bez zapisu |
-| Zapis | `INSERT … ON CONFLICT (id) DO NOTHING` do `stripe_events` (`status=received`, `payload`, `livemode`); niezgodność `livemode` ze środowiskiem → `skipped` (`reason=livemode`) |
+| Wejście | Caddy: `/api/billing/v1/webhooks/stripe` — 9232, `request_body { max_size 1MB }`, bez ciasteczek i tokenu |
+| Podpis | `Stripe-Signature` (`t`, `v1`), HMAC-SHA256 nad `t.treść` surową, okno 300 s, lista sekretów (`stripe-webhook-secret`, `stripe-webhook-secret-previous`); niezgodny — `400` bez zapisu |
+| Zapis | `INSERT … ON CONFLICT (id) DO NOTHING` do `stripe_events` (`status=received`, `payload`, `livemode`); niezgodność `livemode` ze środowiskiem — `skipped` (`reason=livemode`) |
 | Odpowiedź | `200` po zapisie (cel p95 < 200 ms); wybudzenie pętli `billing:webhooks:wake` w Valkey |
-| Obce zdarzenia (wspólne konto Stripe, sprawa „Konto Stripe”) | brak `metadata.nexus_sub` i `client_reference_id` niebędący UUID → `skipped` (`reason=foreign`) |
+| Obce zdarzenia (wspólne konto Stripe, sprawa „Konto Stripe”) | brak `metadata.nexus_sub` i `client_reference_id` niebędący UUID — `skipped` (`reason=foreign`) |
 
 ### 11.2 Przetwarzanie i ponawianie
 
@@ -410,14 +410,14 @@ Od 2026 r. faktury B2B czynnego podatnika VAT w Polsce muszą przechodzić przez
 | Typy obsługiwane (12) | `checkout.session.completed`, `customer.subscription.created`, `.updated`, `.deleted`, ``, `invoice.finalized`, `invoice.paid`, `invoice.payment_failed`, `invoice.payment_action_required`, `invoice.upcoming`, **`credit_note.created`** (zmiana w tym rozwiązaniu), **`charge.refunded`** (zmiana w tym rozwiązaniu); `invoice.voided`, `credit_note.voided` jako aktualizacja stanu w obsłudze faktur i not |
 | Skutek | w jednej transakcji: zmiana stanu, wpisy księgi, migawka uprawnień, wiersze `event_outbox`, `stripe_events.status='processed'`, `state_before` |
 | Operator | `GET /api/billing/v1/internal/queues` (kolejki `stripe-webhooks`, `outbox`), `…/items/{id}/retry`, `…/discard` z wpisem audytu |
-| Alarmy | `abandoned` > 0 → `/health/ready` 503 (kontrola `zdarzenia`); płatność bez przydziału > 60 min → kontrola `przydzial`; opóźnienie `event_outbox` > 5 min → kontrola `outbox` |
+| Alarmy | `abandoned` > 0 — `/health/ready` 503 (kontrola `zdarzenia`); płatność bez przydziału > 60 min — kontrola `przydzial`; opóźnienie `event_outbox` > 5 min — kontrola `outbox` |
 
 ### 11.3 Uzupełnianie luk i uzgadnianie (zmiana w tym rozwiązaniu)
 
 | Pętla | Częstotliwość | Działanie | Wynik |
 |---|---|---|---|
 | uzupełnianie luk | co 15 min | `list_events(created[gte]=teraz−72 h, types=12 typów)`; brakujące `id` w `stripe_events` zapisuje jako `received` z `source='poll'` | zdarzenie utracone po drodze przetworzone ≤ 15 min; metryka `nexus_billing_webhook_events_recovered_total` |
-| uzgadnianie subskrypcji | raz na dobę 03:30 UTC | `list_subscriptions` zmienionych w 48 h + wszystkie `active`/`past_due` z bazy: porównanie `status`, `current_period_end`, `cancel_at_period_end`, `period` | różnica → zastosowanie stanu Stripe tym samym kodem co webhook (`source='reconcile'`) i wpis w dzienniku; > 0 różnic dwa dni z rzędu → kontrola `uzgodnienie` = ostrzeżenie |
+| uzgadnianie subskrypcji | raz na dobę 03:30 UTC | `list_subscriptions` zmienionych w 48 h + wszystkie `active`/`past_due` z bazy: porównanie `status`, `current_period_end`, `cancel_at_period_end`, `period` | różnica — zastosowanie stanu Stripe tym samym kodem co webhook (`source='reconcile'`) i wpis w dzienniku; > 0 różnic dwa dni z rzędu — kontrola `uzgodnienie` = ostrzeżenie |
 | przydziały | razem z uzgadnianiem | `invoice.paid` z 7 dni bez wpisu `plan`/`renewal`/`top_up` w księdze | wpis przydziału (idempotentny po `in_…`) |
 
 Okno przełączenia tożsamości, płatności i profilu Home: po zmianie adresu webhooka w panelu Stripe zdarzenia z ostatnich 72 h dociąga pętla uzupełniania; import `stripe_events` z 90 dni (kontrakt migracji) rozpoznaje duplikaty.
@@ -452,7 +452,7 @@ Działania zapisu prowadzą na ekran Nexus Home z parametrem `action` (zmiana w 
 
 ### 13.1 Trasy
 
-Konwencje wspólne: błędy RFC 9457 (`danaco-nexus.pl/problemy/<kod>`), pola `snake_case`, kwoty `*_minor` + `currency`, paginacja `cursor` (`limit` ≤ 200), `X-Request-Id`, `Idempotency-Key` (UUID, 24 h) w każdym `POST`/`PUT` zmieniającym stan, cudze konto → 404.
+Konwencje wspólne: błędy RFC 9457 (`danaco-nexus.pl/problemy/<kod>`), pola `snake_case`, kwoty `*_minor` + `currency`, paginacja `cursor` (`limit` ≤ 200), `X-Request-Id`, `Idempotency-Key` (UUID, 24 h) w każdym `POST`/`PUT` zmieniającym stan, cudze konto — 404.
 
 | Przestrzeń | Port | Kto | Trasy |
 |---|---|---|---|
@@ -461,7 +461,7 @@ Konwencje wspólne: błędy RFC 9457 (`danaco-nexus.pl/problemy/<kod>`), pola `s
 | operacyjna | 9231 | `nexus-platform-service` | `/health/live`, `/health/ready?rodzaj=lekka\|ciezka`, `/metrics`, `/api/billing/v1/internal/queues*`, `GET /api/billing/v1/internal/accounts/{sub}` |
 | webhook | 9232 (Caddy) | Stripe | `POST /api/billing/v1/webhooks/stripe` |
 
-Trasy zapisu klienta (`checkout-sessions`, `plan-changes`, `portal-sessions`, `top-ups`) — świeże logowanie (decyzja 15 z rozdziału „Decyzje projektowe”), limit 10/min na konto; pozostałe 60/min; przekroczenie → `429 zbyt-wiele-zadan` (`limit_scope=account`).
+Trasy zapisu klienta (`checkout-sessions`, `plan-changes`, `portal-sessions`, `top-ups`) — świeże logowanie (decyzja 15 z rozdziału „Decyzje projektowe”), limit 10/min na konto; pozostałe 60/min; przekroczenie — `429 zbyt-wiele-zadan` (`limit_scope=account`).
 
 ### 13.2 Zdarzenia
 
@@ -641,10 +641,10 @@ Sprawy z `docs/architecture/billing.md`, rozdziału „Rejestr decyzji i sprawy 
 | Nr | Sprawa | Warianty | Rekomendacja |
 |---|---|---|---|
 | S1 | Konto Stripe | (a) osobne dla Nexusa; (b) wspólne z danaco-lex.pl i e-kancelaria.app | (a) — dziś 0 klientów Stripe Nexusa, przeniesienie nic nie kosztuje |
-| S2 | Status VAT spółki → `DANACO_NEXUS_2_BILLING_TAX_MODE` | `exempt` / `inclusive_fixed` / `stripe_tax` | decyzja z księgowością przed krokiem 12; kod obsługuje wszystkie trzy |
+| S2 | Status VAT spółki — `DANACO_NEXUS_2_BILLING_TAX_MODE` | `exempt` / `inclusive_fixed` / `stripe_tax` | decyzja z księgowością przed krokiem 12; kod obsługuje wszystkie trzy |
 | S3 | KSeF | (a) moduł `invoices/ksef.py`; (b) brak przy `exempt` | wynika ze sprawy „Status VAT spółki” |
 | S4 | Tryb live przed oknem przełączenia tożsamości, płatności i profilu Home | (a) tylko test do kroku 18; (b) wcześniej | (a) |
-| S7 | Anulowanie przy usunięciu konta i przechowywanie faktur/księgi | natychmiast bez zwrotu / na koniec okresu; okres przechowywania wg przepisów rachunkowych | natychmiast bez zwrotu za bieżący okres (konto i tak przestaje istnieć); okres — do potwierdzenia z księgowością |
+| S7 | Anulowanie przy usunięciu konta i przechowywanie faktur/księgi | natychmiast bez zwrotu / na koniec okresu; okres przechowywania według przepisów rachunkowych | natychmiast bez zwrotu za bieżący okres (konto i tak przestaje istnieć); okres — do potwierdzenia z księgowością |
 | S-r03-1 | Kody planów | — | **rozstrzygnięte 04.10.2026:** kody z `docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”; bez mapowania (brak płacących klientów) |
 | S-r03-2 | Okres próbny | — | **nie dotyczy:** bez okresu próbnego (decyzja właściciela 04.10.2026) |
 | S-r03-3 | Kumulacja kredytów z planu | (a) bez granicy (dziś); (b) saldo z przydziałów planu najwyżej 2 × `credits_per_period`, doładowania bez granicy | (b) — ogranicza zobowiązanie wobec klienta przy długich przerwach w pracy; obecni klienci: granica od pierwszego odnowienia po oknie przełączenia tożsamości, płatności i profilu Home z zawiadomieniem |
@@ -676,7 +676,7 @@ Jedna wersja każdej nazwy i trasy (polecenie właściciela 2026-10-04). Ustalen
 | Krok | Działanie | Kryterium |
 |---|---|---|
 | 1 | Klon roboczy Nexus 1.0 w katalogu potoku (`<katalog potoku>/runs/`), `git filter-repo` z zachowaniem historii ścieżek: `backend/nexus/platnosci/`, `backend/nexus/lejek/`, `backend/nexus/models/lejek.py`, `backend/nexus/models/grupy.py`, `backend/nexus/api/modules/platnosci.py`, `api/modules/lejek.py`, `kontrole/platnosci.py`, `kontrole/pulapy.py`, `backend/tests/test_platnosci*.py`, `test_kredyty.py`, `test_pulapy.py`, `test_lejek.py`, `test_grupy.py`, `docs/platnosci/`; `--path-rename backend/nexus/:apps/api/src/nexus_billing/legacy/`, `backend/tests/:tests/legacy/` | `git log --follow` na `apps/api/src/nexus_billing/legacy/platnosci/kredyty.py` pokazuje historię z Nexus 1.0 |
-| 2 | Wypchnięcie jako pierwszy commit `nexus-home/kod/plany-i-platnosci` na gałęzi `wydzielenie`, potem nałożenie szablonu repozytorium `nexus-platform/szablon-repozytorium/` (kontrola jakości, `pyproject.toml`, `.python-version` = `3.12`) | PR `wydzielenie` → `main` z zieloną kontrolą jakości (testy dziedziczone uruchomione na atrapie bazy) |
+| 2 | Wypchnięcie jako pierwszy commit `nexus-home/kod/plany-i-platnosci` na gałęzi `wydzielenie`, potem nałożenie szablonu repozytorium `nexus-platform/szablon-repozytorium/` (kontrola jakości, `pyproject.toml`, `.python-version` = `3.12`) | PR `wydzielenie` — `main` z zieloną kontrolą jakości (testy dziedziczone uruchomione na atrapie bazy) |
 | 3 | Przeniesienie modułów z `legacy/` do docelowego drzewa według tabeli w rozdziale „Plik po pliku” (jeden PR na moduł), z usunięciem `legacy/` po ostatnim | `legacy/` nie istnieje; 117 testów `test_platnosci.py` + `test_kredyty.py` + `test_platnosci_wyscig.py` + `test_pulapy.py` + `test_lejek.py` zielone na nowych trasach |
 | 4 | W Nexus 1.0 pliki `platnosci/` zostają do okna przełączenia tożsamości, płatności i profilu Home (monolit sprzedaje do tego okna); od tego okna most `zdalne.py` (rozdział „Most przejściowy dla monolitu Nexus AI”); usunięcie z monolitu z jego wygaszeniem | po tym oknie `grep -r 'platnosci_kredyty' backend/nexus` w monolicie = tylko ścieżki tylko do odczytu |
 
@@ -688,21 +688,21 @@ Jedna wersja każdej nazwy i trasy (polecenie właściciela 2026-10-04). Ustalen
 | `podpis.py` | 82 | przechodzi + lista sekretów | `stripe/signature.py` |
 | `konfiguracja.py` | 208 | przechodzi ze zmianami (`DANACO_NEXUS_2_BILLING_*`, `$CREDENTIALS_DIRECTORY`, kwoty z cennika) | `config.py` |
 | `model.py` | 142 | przechodzi (nazwy angielskie, tabele z rozdziału „Model danych — tabele kluczowe (DDL Alembic, PostgreSQL 18)”) | `models/` |
-| `plany.py` | 263 | wydzielić: ceny → `catalog/cennik.json`; limity → `entitlements/catalog/tiers.yaml`; `bez_limitu` → `internal_unlimited` z `source='operator'` | `catalog/` |
+| `plany.py` | 263 | wydzielić: ceny — `catalog/cennik.json`; limity — `entitlements/catalog/tiers.yaml`; `bez_limitu` — `internal_unlimited` z `source='operator'` | `catalog/` |
 | `stany.py` | 293 | przechodzi | `subscriptions/states.py` |
 | `uslugi.py` | 1 076 | przechodzi, podział | `subscriptions/{checkout,portal,plan_change,coupons}.py`, `invoices/service.py` |
 | `zdarzenia.py` | 739 | przechodzi ze zmianami (+3 typy, `nexus_sub`, uzupełnianie luk) | `webhooks/{intake,processor,retry,handlers,backfill,reconcile}.py` |
 | `kredyty.py` | 475 | przechodzi i rozbudować (rezerwacje, `units`, `unpaid`, wyścig) | `credits/{ledger,rates,reservations,top_ups}.py` |
 | `pulapy.py` | 88 | przechodzi | `credits/run_caps.py` |
 | `alarm_przydzialu.py` | 116 | przechodzi | `checks/payment_without_grant.py` |
-| `grupy.py` | 520 | wydzielić: miejsca i konto rozliczeniowe → `groups/`; zaproszenia i skład → `nexus-workspace`; organizacje → `nexus-identity` | `groups/` |
-| `uprawnienia.py` | 233 | wydzielić: limity → `entitlements/engine.py` (rozstrzygnięcie „Model uprawnień Free/Premium”); teksty komunikatów → aplikacje i `nexus-design` | `entitlements/` |
-| `powiadomienia.py` | 907 | wydzielić: dane do wiadomości → `events/payloads.py`; wysyłka i szablony → centrum powiadomień (rozstrzygnięcie „Powiadomienia w ekosystemie Nexus”) | `events/payloads.py` |
-| `fakty.py` | 1 298 | wydzielić: fakty planów → `catalog/facts.py`; skanowanie tekstów innych repozytoriów → wygasić | `catalog/facts.py` |
+| `grupy.py` | 520 | wydzielić: miejsca i konto rozliczeniowe — `groups/`; zaproszenia i skład — `nexus-workspace`; organizacje — `nexus-identity` | `groups/` |
+| `uprawnienia.py` | 233 | wydzielić: limity — `entitlements/engine.py` (rozstrzygnięcie „Model uprawnień Free/Premium”); teksty komunikatów — aplikacje i `nexus-design` | `entitlements/` |
+| `powiadomienia.py` | 907 | wydzielić: dane do wiadomości — `events/payloads.py`; wysyłka i szablony — centrum powiadomień (rozstrzygnięcie „Powiadomienia w ekosystemie Nexus”) | `events/payloads.py` |
+| `fakty.py` | 1 298 | wydzielić: fakty planów — `catalog/facts.py`; skanowanie tekstów innych repozytoriów — wygasić | `catalog/facts.py` |
 | `publikacja.py` | 231 | przenieść | `nexus-builder` (`limits.py`) |
 | `__init__.py` | 20 | wygasić | — |
 
-Poza katalogiem: `frontend/src/platnosci/*` → `nexus-home/nexus-home-app/apps/home-web/src/features/plan/` (`Grupa.tsx` wygasa; członkowie organizacji Business w `nexus-workspace`); `frontend/src/modules/platnosci/index.tsx` → wygasić; `deploy/zapisz-stripe.sh` → wygasić na rzecz `serwer/sekrety.py`; `api/modules/nexus_one.py:50–70` (saldo dla Nexus One) → wygasić, Nexus One czyta `GET /api/billing/v1/credits`; `danaco-nexus-pl/src/dane/cennik.json` → `nexus-billing/config/catalog/cennik.json`.
+Poza katalogiem: `frontend/src/platnosci/*` — `nexus-home/nexus-home-app/apps/home-web/src/features/plan/` (`Grupa.tsx` wygasa; członkowie organizacji Business w `nexus-workspace`); `frontend/src/modules/platnosci/index.tsx` — wygasić; `deploy/zapisz-stripe.sh` — wygasić na rzecz `serwer/sekrety.py`; `api/modules/nexus_one.py:50–70` (saldo dla Nexus One) — wygasić, Nexus One czyta `GET /api/billing/v1/credits`; `danaco-nexus-pl/src/dane/cennik.json` — `nexus-billing/config/catalog/cennik.json`.
 
 ## 17. Wpływ na aplikacje i usługi
 
@@ -720,7 +720,7 @@ Poza katalogiem: `frontend/src/platnosci/*` → `nexus-home/nexus-home-app/apps/
 | aplikacje Free z limitami (`cloud`, `mail`, `photos`, `chat`) | bez kredytów (Free bez AI) | tylko liczniki i rezerwacje limitów modułu `entitlements` (rozstrzygnięcie „Model uprawnień Free/Premium”) | — |
 | `nexus-platform` | sekrety, jednostki, Caddy, panel operatora | manifest `deploy/sekrety.json` (+ `ksef-token` przy sprawie „KSeF” = tak); wpis rejestru (porty 9230–9232); adaptery panelu na `GET /api/billing/v1/internal/accounts/{sub}`, kolejki | kroki „Sekrety” i „Usługi per składnik fundamentu” planu `platforma` |
 | centrum powiadomień (rozstrzygnięcie „Powiadomienia w ekosystemie Nexus”) | wiadomości o płatnościach | konsument `billing.*` z szablonami z `powiadomienia.py` (`okres-probny-konczy-sie`, `platnosc-wymaga-potwierdzenia`, `odnowienie-wkrotce`, `dostep-konczy-sie`, `dostep-wyczerpany`) + nowy `nota-korygujaca` | rozstrzygnięcie „Powiadomienia w ekosystemie Nexus” |
-| `migracja` | import i przełączenie | trasy `/api/billing/v1/internal/import/*`; mapa planów `bez_limitu→internal_unlimited`, pozostałe → `free` (brak płacących klientów); okresy `miesiac→month`, `rok→year`; włączenie `DANACO_NEXUS_2_REMOTE_CREDITS=1` w oknie przełączenia tożsamości, płatności i profilu Home | `migracja.18` |
+| `migracja` | import i przełączenie | trasy `/api/billing/v1/internal/import/*`; mapa planów `bez_limitu→internal_unlimited`, pozostałe — `free` (brak płacących klientów); okresy `miesiac→month`, `rok→year`; włączenie `DANACO_NEXUS_2_REMOTE_CREDITS=1` w oknie przełączenia tożsamości, płatności i profilu Home | `migracja.18` |
 | Nexus 1.0 (monolit, przejściowo) | most rozliczeń | moduł `platnosci/zdalne.py` (rozdział „Most przejściowy dla monolitu Nexus AI”) | krok „Most przejściowy monolitu Nexus AI” |
 
 ## 18. Kroki wdrożenia, kryteria i nakład
@@ -729,31 +729,31 @@ Kroki od „Szkielet `nexus-billing`” do „Most przejściowy monolitu Nexus A
 
 | Lp. | Krok | Zakres | Kryterium ukończenia (maszynowe) — skrót | Osobodni (bez tego rozwiązania) | Przyrost z tego rozwiązania (w planie) |
 |---|---|---|---|---|---|
-| 1 | `platnosci.P01` | szkielet, trzy aplikacje FastAPI, Alembic, jednostki w trzech środowiskach | CI zielone; `uslugi przelacz billing --srodowisko test\|przedsionek` kod 0; trasa usługi na porcie publicznym → 404; test idempotencji (replay, 422, 409) | 3 | — |
-| 2 | `platnosci.P02` | `KlientStripe`, podpis z dwoma sekretami | testy `MockTransport`; podpis starym i nowym sekretem przyjęty; `rk_live_` na `test`/`przedsionek` → kod 78; **zmiana w tym rozwiązaniu:** brak `DANACO_NEXUS_2_BILLING_STRIPE_API_VERSION` → kod 78; 429/503 ze Stripe ponowione 3 razy z tym samym `Idempotency-Key`; `Stripe-Should-Retry: false` → bez ponowienia | 2 | +0,5 |
-| 3 | `platnosci.P03` | katalog, `cennik.json`, kontrola cen, `dist/catalog/cennik.json` | `check-jsonschema`; cena niezgodna → `sellable=false` i `ready` błąd; brak liczb limitów w pliku źródłowym; **zmiana w tym rozwiązaniu:** kody planów z rozdziału „Katalog i plany”, `stripe-prices.<srod>.json` | 3 | — |
+| 1 | `platnosci.P01` | szkielet, trzy aplikacje FastAPI, Alembic, jednostki w trzech środowiskach | CI zielone; `uslugi przelacz billing --srodowisko test\|przedsionek` kod 0; trasa usługi na porcie publicznym — 404; test idempotencji (replay, 422, 409) | 3 | — |
+| 2 | `platnosci.P02` | `KlientStripe`, podpis z dwoma sekretami | testy `MockTransport`; podpis starym i nowym sekretem przyjęty; `rk_live_` na `test`/`przedsionek` — kod 78; **zmiana w tym rozwiązaniu:** brak `DANACO_NEXUS_2_BILLING_STRIPE_API_VERSION` — kod 78; 429/503 ze Stripe ponowione 3 razy z tym samym `Idempotency-Key`; `Stripe-Should-Retry: false` — bez ponowienia | 2 | +0,5 |
+| 3 | `platnosci.P03` | katalog, `cennik.json`, kontrola cen, `dist/catalog/cennik.json` | `check-jsonschema`; cena niezgodna — `sellable=false` i `ready` błąd; brak liczb limitów w pliku źródłowym; **zmiana w tym rozwiązaniu:** kody planów z rozdziału „Katalog i plany”, `stripe-prices.<srod>.json` | 3 | — |
 | 4 | `platnosci.P04` | model danych, trasy importu | import danych syntetycznych inwentarza (23/81/128) zgodny; drugi import bez zmian; `alembic heads` = 1; **zmiana w tym rozwiązaniu:** tabela `credit_notes`, kolumny z rozdziału „Interfejsy i model danych (wersja wiążąca)” | 3 | — (w ramach kroku) |
-| 5 | `platnosci.P06` | webhooki, dziennik, ponawianie, 10 typów | nagrane zdarzenia: każdy typ → oczekiwany stan; duplikat bez zmian; odwrotna kolejność → stan nowszy; obce → `skipped`; przerwanie procesu → jeden przydział | 4 | +1: **zmiana w tym rozwiązaniu** 12 typów; pętla uzupełniania: zdarzenie usunięte z ruchu webhooka (atrapa `list_events`) przetworzone ≤ 15 min, `source='poll'`; uzgadnianie: rozjazd `status` w atrapie → naprawiony i wpis w dzienniku |
-| 6 | `platnosci.P09` | subskrypcje, Checkout (miesiąc i rok), Portal, zmiana planu | 117 przeniesionych testów zielonych; cena i adres od klienta ignorowane; E2E zakupu na przedsionku (karta `4242…`) → `active` ≤ 30 s | 5 | +1: **zmiana w tym rozwiązaniu** `POST /checkout-sessions` z `auth_time` starszym niż 600 s → `401 wymagane-logowanie`, `reason=reauthentication`; `consents`; **04.10.2026** ceny roczne (11 × miesiąc) |
+| 5 | `platnosci.P06` | webhooki, dziennik, ponawianie, 10 typów | nagrane zdarzenia: każdy typ — oczekiwany stan; duplikat bez zmian; odwrotna kolejność — stan nowszy; obce — `skipped`; przerwanie procesu — jeden przydział | 4 | +1: **zmiana w tym rozwiązaniu** 12 typów; pętla uzupełniania: zdarzenie usunięte z ruchu webhooka (atrapa `list_events`) przetworzone ≤ 15 min, `source='poll'`; uzgadnianie: rozjazd `status` w atrapie — naprawiony i wpis w dzienniku |
+| 6 | `platnosci.P09` | subskrypcje, Checkout (miesiąc i rok), Portal, zmiana planu | 117 przeniesionych testów zielonych; cena i adres od klienta ignorowane; E2E zakupu na przedsionku (karta `4242…`) — `active` ≤ 30 s | 5 | +1: **zmiana w tym rozwiązaniu** `POST /checkout-sessions` z `auth_time` starszym niż 600 s — `401 wymagane-logowanie`, `reason=reauthentication`; `consents`; **04.10.2026** ceny roczne (11 × miesiąc) |
 | 7 | `platnosci.P05` | księga kredytów | Hypothesis 500 przykładów: `balance = Σ delta`, `balance ≥ 0`; test wyścigu (50 równoległych pierwszych przydziałów) | 3 | — |
-| 8 | `platnosci.P07` | rezerwacje, obciążenia, przelicznik, pułapy | testy kontraktowe kredytów zielone; `schemathesis` 0 błędów | 6 | +0,5: **zmiana w tym rozwiązaniu** `units` w `capture`/`heartbeat`; test: `capture` z `units.audio_s=61` → 2 kredyty, `details.rates_version` zapisane; `GET credit-rates?service=audio` zwraca `units.*`; bez limitu prac w trakcie |
+| 8 | `platnosci.P07` | rezerwacje, obciążenia, przelicznik, pułapy | testy kontraktowe kredytów zielone; `schemathesis` 0 błędów | 6 | +0,5: **zmiana w tym rozwiązaniu** `units` w `capture`/`heartbeat`; test: `capture` z `units.audio_s=61` — 2 kredyty, `details.rates_version` zapisane; `GET credit-rates?service=audio` zwraca `units.*`; bez limitu prac w trakcie |
 | 9 | `platnosci.P08` | paczka kontraktowa dla usług Premium | test kontraktowy `nexus-agent` przeciw atrapie zielony; **zmiana w tym rozwiązaniu:** scenariusze `units` w `contracts/credits/` | 2 | — |
 | 10 | `platnosci.P10` | zdarzenia, `entitlements`, usuwanie konta | K12; restart między zapisem a publikacją nie gubi zdarzenia; pełna migawka w `billing.entitlements.changed` | 4 | — |
-| 11 | `platnosci.P11` | organizacje Business (projekcja `org_roles`) | `membership_changed` → `org_roles` i migawka z `org_id`; konto innego planu → 402 `plan_not_business`; 0 zdarzeń `billing.seat.*` i `billing.group.*` | 1 | — |
-| 12 | `platnosci.P12` | faktury, VAT (konfiguracja Stripe dla Checkout i zmiany planu), lejek, raport marży | `test_lejek.py` zielony; timer `enabled` na `test` i produkcji | 3 | +2: **zmiana w tym rozwiązaniu** `credit_note.created` → wiersz `credit_notes` i `billing.credit_note.issued`; `charge.refunded` → `GET /transactions` z `kind=refund`; trzy tryby `DANACO_NEXUS_2_BILLING_TAX_MODE` — test parametrów Checkout dla każdego; +1 (04.10.2026): VAT 23 % `exclusive` — Checkout i podgląd zmiany planu z kwotą z VAT |
+| 11 | `platnosci.P11` | organizacje Business (projekcja `org_roles`) | `membership_changed` — `org_roles` i migawka z `org_id`; konto innego planu — 402 `plan_not_business`; 0 zdarzeń `billing.seat.*` i `billing.group.*` | 1 | — |
+| 12 | `platnosci.P12` | faktury, VAT (konfiguracja Stripe dla Checkout i zmiany planu), lejek, raport marży | `test_lejek.py` zielony; timer `enabled` na `test` i produkcji | 3 | +2: **zmiana w tym rozwiązaniu** `credit_note.created` — wiersz `credit_notes` i `billing.credit_note.issued`; `charge.refunded` — `GET /transactions` z `kind=refund`; trzy tryby `DANACO_NEXUS_2_BILLING_TAX_MODE` — test parametrów Checkout dla każdego; +1 (04.10.2026): VAT 23 % `exclusive` — Checkout i podgląd zmiany planu z kwotą z VAT |
 | 13 | `platnosci.P13` | `@nexus/billing-client`, przekazanie komponentów do Home | typy bez błędów; vitest każdej trasy; test kontraktowy BFF Home | 2 | — |
-| 14 | `platnosci.P14` | sekrety, manifest, runbook | 10 przypadków `sekrety.py`; `nexus-doctor --kontrola sekrety --skladnik billing` → `OK` | 2 | — |
-| 15 | `platnosci.P16` | obserwowalność, kontrole, widok konta operatora | `abandoned` → `ready` 503; metryki pod 9231; test kontraktowy panelu | 3 | — |
+| 14 | `platnosci.P14` | sekrety, manifest, runbook | 10 przypadków `sekrety.py`; `nexus-doctor --kontrola sekrety --skladnik billing` — `OK` | 2 | — |
+| 15 | `platnosci.P16` | obserwowalność, kontrole, widok konta operatora | `abandoned` — `ready` 503; metryki pod 9231; test kontraktowy panelu | 3 | — |
 | 16 | `platnosci.P15` | tryb cienia 7 dni | `shadow-compare` = 0 różnic przez 7 dni | 3 | — |
-| 17 | **`platnosci.P19`** | most przejściowy monolitu (rozdział „Most przejściowy dla monolitu Nexus AI”) w repozytorium Nexus 1.0 | E2E na przedsionku ekosystemu: przebieg monolitu obciąża `nexus_billing_test` raz na segment; 0 nowych wierszy `platnosci_kredyty_ruchy` po włączeniu przełącznika; testy kontraktowe kredytów na trasach monolitu; przełącznik wyłączony → zachowanie dzisiejsze (test regresji `test_kredyty.py` zielony) | — | +4 |
-| 18 | `platnosci.P17` | wydanie: przedsionek repozytorium → produkcja wewnętrzna → przedsionek ekosystemu | dym przedsionka; artefakt z SHA-256; witryna bierze `cennik.json` z artefaktu; E2E przez prawdziwy Nexus Home | 2 | — |
-| 19 | `platnosci.P18` | przełączenie produkcji w oknie przełączenia tożsamości, płatności i profilu Home (wykonuje `migracja`) | `shadow-compare` 0; 24 h: 0 `failed`/`abandoned`; webhook Nexus AI → 410; **zmiana w tym rozwiązaniu:** `DANACO_NEXUS_2_REMOTE_CREDITS=1` i pierwszy przebieg produkcji obciąża `credit_ledger` | 2 | — |
-| | | **Razem część „Płatności, kredyty i rozliczenia”** | | **53** | **+9 → 62 (wartość planu składnika)** |
-| warunkowo | `platnosci.P20` | KSeF (sprawa „KSeF” = tak): `invoices/ksef.py`, sekret `ksef-token`, kolejka operatora | faktura B2B testowa przyjęta w środowisku testowym KSeF, numer zapisany w `invoices.ksef_number`; odrzucenie → `ready` ostrzeżenie i pozycja w `queues` | — | +6 |
+| 17 | **`platnosci.P19`** | most przejściowy monolitu (rozdział „Most przejściowy dla monolitu Nexus AI”) w repozytorium Nexus 1.0 | E2E na przedsionku ekosystemu: przebieg monolitu obciąża `nexus_billing_test` raz na segment; 0 nowych wierszy `platnosci_kredyty_ruchy` po włączeniu przełącznika; testy kontraktowe kredytów na trasach monolitu; przełącznik wyłączony — zachowanie dzisiejsze (test regresji `test_kredyty.py` zielony) | — | +4 |
+| 18 | `platnosci.P17` | wydanie: przedsionek repozytorium — produkcja wewnętrzna — przedsionek ekosystemu | dym przedsionka; artefakt z SHA-256; witryna bierze `cennik.json` z artefaktu; E2E przez prawdziwy Nexus Home | 2 | — |
+| 19 | `platnosci.P18` | przełączenie produkcji w oknie przełączenia tożsamości, płatności i profilu Home (wykonuje `migracja`) | `shadow-compare` 0; 24 h: 0 `failed`/`abandoned`; webhook Nexus AI — 410; **zmiana w tym rozwiązaniu:** `DANACO_NEXUS_2_REMOTE_CREDITS=1` i pierwszy przebieg produkcji obciąża `credit_ledger` | 2 | — |
+| | | **Razem część „Płatności, kredyty i rozliczenia”** | | **53** | **+9 — 62 (wartość planu składnika)** |
+| warunkowo | `platnosci.P20` | KSeF (sprawa „KSeF” = tak): `invoices/ksef.py`, sekret `ksef-token`, kolejka operatora | faktura B2B testowa przyjęta w środowisku testowym KSeF, numer zapisany w `invoices.ksef_number`; odrzucenie — `ready` ostrzeżenie i pozycja w `queues` | — | +6 |
 
 Wpływ na harmonogram: przyrosty są w planie składnika i w harmonogramie planu głównego (część „Płatności, kredyty i rozliczenia” jednym wykonawcą w dniach 24,5–98,5; kontrakt kredytów, krok „Paczka kontraktowa dla usług Premium”, w dniu 49,5; plan wykonawczy `overview` (poza repozytorium), rozdział „Ścieżka krytyczna”). Drugi wykonawca tej części przyspiesza kontrakt kredytów do dnia 44 (plan wykonawczy `overview` (poza repozytorium), rozdział „Ścieżka krytyczna”). Krok „Most przejściowy monolitu Nexus AI” wykonuje w dniach 75,5–79,5 wykonawca monolitu (po kroku „Paczka kontraktowa dla usług Premium”); warunek okna przełączenia tożsamości, płatności i profilu Home: ten krok zielony na przedsionku ekosystemu przed `migracja.18`.
 
-**Wydanie:** gałąź kroku → kontrola jakości na serwerze → scalenie lokalne do `main` → artefakt `<RRRRMMDD>-<GGMMSS>-<commit>` (koło Pythona, `dist/catalog/cennik.json`, `openapi/openapi.json`, migracje, jednostki, `deploy/sekrety.json`) → przedsionek repozytorium `billing.przedsionek.danaco-nexus.pl` (Stripe test, własny punkt webhooka, porty 9235/9236) → produkcja wewnętrzna (`rejestr/skladniki/billing/kanaly/wewnetrzna`) → aktualizacja wpisu aplikacji w zamku ekosystemu (`components.lock.json`, `start_order` 20) → przedsionek ekosystemu `test` (9237/9238) → produkcja publiczna w oknie przełączenia tożsamości, płatności i profilu Home.
+**Wydanie:** gałąź kroku — kontrola jakości na serwerze — scalenie lokalne do `main` — artefakt `<RRRRMMDD>-<GGMMSS>-<commit>` (koło Pythona, `dist/catalog/cennik.json`, `openapi/openapi.json`, migracje, jednostki, `deploy/sekrety.json`) — przedsionek repozytorium `billing.przedsionek.danaco-nexus.pl` (Stripe test, własny punkt webhooka, porty 9235/9236) — produkcja wewnętrzna (`rejestr/skladniki/billing/kanaly/wewnetrzna`) — aktualizacja wpisu aplikacji w zamku ekosystemu (`components.lock.json`, `start_order` 20) — przedsionek ekosystemu `test` (9237/9238) — produkcja publiczna w oknie przełączenia tożsamości, płatności i profilu Home.
 
 ## 19. Ryzyka
 
@@ -761,7 +761,7 @@ Wpływ na harmonogram: przyrosty są w planie składnika i w harmonogramie planu
 |---|---|---|
 | Wspólne konto Stripe z danaco-lex.pl i e-kancelaria.app (sprawa „Konto Stripe”) | klucz ograniczony widzi cudze obiekty; obce zdarzenia; wspólny limit zapytań | decyzja w sprawie „Konto Stripe” przed krokiem „Wydanie”; do tego czasu filtr `skipped` (`reason=foreign`) i test na nagranym obcym zdarzeniu |
 | Nieustalony status VAT i KSeF (sprawy „Status VAT spółki” i „KSeF”) | sprzedaż B2B bez KSeF przy czynnym VAT — naruszenie obowiązku fakturowania | tryb `DANACO_NEXUS_2_BILLING_TAX_MODE` wybierany przed krokiem „Faktury, VAT (konfiguracja Stripe dla Checkout i zmiany planu), lejek, raport marży”; sprzedaż live dopiero po decyzji (sprawa „Tryb live przed oknem przełączenia tożsamości, płatności i profilu Home”) |
-| Zerowy zapas łańcucha `nexus-billing` → uprawnienia (kroki od „Silnik migawki dla stanów konta i subskrypcji” do „Reguła zakresów i przypadki oświadczeń dla `nexus-identity`”) → Nexus Home do okna przełączenia tożsamości, płatności i profilu Home | każde opóźnienie przesuwa to okno | codzienny raport kroków łańcucha; drugi wykonawca części „Płatności, kredyty i rozliczenia” (plan wykonawczy `overview` (poza repozytorium), rozdział „Ścieżka krytyczna”) |
+| Zerowy zapas łańcucha `nexus-billing` — uprawnienia (kroki od „Silnik migawki dla stanów konta i subskrypcji” do „Reguła zakresów i przypadki oświadczeń dla `nexus-identity`”) — Nexus Home do okna przełączenia tożsamości, płatności i profilu Home | każde opóźnienie przesuwa to okno | codzienny raport kroków łańcucha; drugi wykonawca części „Płatności, kredyty i rozliczenia” (plan wykonawczy `overview` (poza repozytorium), rozdział „Ścieżka krytyczna”) |
 | Rozjazd ksiąg monolitu i `nexus-billing` po oknie przełączenia | podwójne albo brakujące obciążenia | krok „Most przejściowy monolitu Nexus AI” jako warunek okna; kontrola `ksiega` i `shadow-compare` |
 | Utracone webhooki (konfiguracja punktu, awaria Caddy, okno przełączenia tożsamości, płatności i profilu Home) | brak przydziału po płatności, zły stan planu | uzupełnianie luk co 15 min, uzgadnianie dobowe, alarm „płatność bez przydziału” > 60 min |
 | Zmiana wersji API Stripe | inny kształt obiektów | przypięty `Stripe-Version`, nagrane zdarzenia w tej wersji, aktualizacja wersji tylko PR-em z nowym nagraniem |

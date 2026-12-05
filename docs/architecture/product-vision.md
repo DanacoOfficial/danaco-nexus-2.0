@@ -74,7 +74,7 @@ Razem: Nexus Home, 10 aplikacji usługowych (Mail, One, Cloud, Photos, Calendar,
 ## Wymagania wykonawcze
 - Każda aplikacja i każdy element struktury to **osobne repozytorium**, budowane pod głównym repozytorium **nexus-home**.
 - Każde repozytorium składowe przepuszcza gotowy produkt przez **przedsionek** i wypycha go na **produkcję wewnętrzną**: jako gotowy element składowy, który jest dla `nexus-home` składnikiem budowy głównej.
-- Budowa `nexus-home` buduje kompletny ekosystem końcowy, w tym całą platformę i witrynę: **przedsionek → produkcja końcowa publiczna**.
+- Budowa `nexus-home` buduje kompletny ekosystem końcowy, w tym całą platformę i witrynę: **przedsionek — produkcja końcowa publiczna**.
 - Plan ma nie tylko zaprojektować merytorycznie całe przedsięwzięcie, lecz także przygotować plan wykonania całości wraz z poszczególnymi aplikacjami i usługami — z konkretnymi krokami, a nie ogólnikami.
 
 ## Wymagane pliki wynikowe

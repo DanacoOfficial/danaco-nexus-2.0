@@ -36,9 +36,9 @@ Dziewięć szkiców „o” na gradientach Laguna i Borealis (wszystkie: kafel n
 
 ## Decyzja (właściciel, 2026-10-01)
 
-- Glif „satelita”: pierścień „o” na osi R 19 (krawędzie R 25 / R 13 jak łuk rodziny), przerwa na 45° (godz. 1:30),
+- Glif „satelita”: pierścień „o” na osi R 19 (krawędzie R 25 / R 13 jak łuk rodziny), przerwa na 45° (godzin 1:30),
   punkt r 6,5 na osi w przerwie, odstęp 3,5 j. Rysunek 16 px osobny (punkt odsunięty, odstęp 1,4 px).
-- Gradient **Laguna** (przyciemniony na prośbę właściciela): `#16DDAB` → `#12A4C9` → `#1761FF` → `#5932FF`, 135°,
+- Gradient **Laguna** (przyciemniony na prośbę właściciela): `#16DDAB` — `#12A4C9` — `#1761FF` — `#5932FF`, 135°,
   ten sam blask co w rodzinie. Iris na końcu wiąże go z Aurorą.
 - Napis jak w Nexus Mail: „**nexus**” Bold w barwie tekstu + „one” Medium w barwie drugorzędnej.
 - Źródło: `nexus-design-system/packages/brand/src/logo-geometry.ts` (`satellitePath`, `LAGUNA_STOPS`); assety

@@ -39,9 +39,9 @@ przeglądarki. Szczegóły decyzji są w ADR, a polecenia deweloperskie w `CLAUD
 3. Migracje baz uruchamiają się przy starcie usług (Drizzle, `drizzle/NNNN_*.sql`). Wdrożenie `atomic` wycofuje
    wydanie, gdy migracja albo sonda gotowości się nie powiedzie.
 4. Kontrola po wdrożeniu:
-   - `GET https://account.<domena>/health/ready` (i odpowiedniki usług) → 200;
-   - `GET https://account.<domena>/.well-known/jwks.json` → aktywny klucz podpisu;
-   - `POST https://updates.<domena>/service/update2/json` z żądaniem testowym → odpowiedź z nagłówkiem
+   - `GET https://account.<domena>/health/ready` (i odpowiedniki usług) — 200;
+   - `GET https://account.<domena>/.well-known/jwks.json` — aktywny klucz podpisu;
+   - `POST https://updates.<domena>/service/update2/json` z żądaniem testowym — odpowiedź z nagłówkiem
      `X-Cup-Server-Proof`.
 
 ## 3. Sekrety i rotacja kluczy
@@ -60,7 +60,7 @@ przeglądarki. Szczegóły decyzji są w ADR, a polecenia deweloperskie w `CLAUD
    SHA-256. Linux x64: kolejno `apps/one-browser/scripts/{sync,apply-patches,build,verify-linux-package}.sh` na hoście budowy (zmienne `DANACO_NEXUS_2_CHROMIUM_ROOT`, `DANACO_NEXUS_2_CUP_KEY_VERSION` i sekret `DANACO_NEXUS_2_CUP_PUBLIC_KEY`)
    budują pakiety deb i rpm `nexus-one`; deb jest przed publikacją instalowany w czystym kontenerze Debiana.
 2. Katalog wydań (`catalog.json`, format w `update-server/internal/catalog`) otrzymuje wydanie w kanale
-   `dev` → `beta` → `stable` z `rollout` 1–100. Zmianę wykonuje polecenie serwera aktualizacji, które waliduje
+   `dev` — `beta` — `stable` z `rollout` 1–100. Zmianę wykonuje polecenie serwera aktualizacji, które waliduje
    katalog i zapisuje go atomowo:
    `update-server catalog publish --catalog catalog.json --app <appId> --channel beta --version <wersja>
    --platform linux --arch x64 --url <adres pakietu> --file <pakiet CRX3> --run-path <instalator> --rollout 10`,
