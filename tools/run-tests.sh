@@ -38,7 +38,8 @@ MARKER=(--basetemp="${BASETEMP}")
 WYMAGAJACE_USLUG=(
   services/account-panel-api services/cloud-api services/one-sync-server
   packages/events-python packages/events-ts
-  tests/integration/accounts tests/integration/ai tests/integration/billing tests/integration/platform
+  tests/integration/accounts tests/integration/agent tests/integration/ai tests/integration/billing tests/integration/platform
+  tests/e2e/agent
 )
 
 if [ "${#ARGUMENTY[@]}" -gt 0 ]; then
