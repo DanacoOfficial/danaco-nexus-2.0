@@ -42,7 +42,7 @@ EVENT_REGISTRY_FILE = Path(
         Path(__file__).resolve().parents[4] / "contracts" / "schemas" / "events" / "registry.json",
     )
 )
-# Nazwa instancji szyny → instancja Valkey z kroku „Valkey z ACL na środowisko” (obsługiwane środowiska rejestru).
+# Nazwa instancji szyny — instancja Valkey z kroku „Valkey z ACL na środowisko” (obsługiwane środowiska rejestru).
 INSTANCES = {"production": "produkcja", "staging": "przedsionki"}
 # Wartości pliku wartości instancji; kontrola na żywo porównuje z nimi `CONFIG GET maxmemory`.
 MAXMEMORY_BYTES = {"production": 1536 * 1024**2, "staging": 384 * 1024**2}

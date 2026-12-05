@@ -25,7 +25,7 @@ type SignInErrors = { email?: string; password?: string };
 
 export interface SignInFormProps extends BaseProps {
   status?: AuthFormStatus;
-  /** Błąd formularza, np. „Nieprawidłowy adres e-mail lub hasło.”; nie wskazuje, które pole jest błędne. */
+  /** Błąd formularza, na przykład „Nieprawidłowy adres e-mail lub hasło.”; nie wskazuje, które pole jest błędne. */
   error?: string;
   fieldErrors?: SignInErrors;
   initialEmail?: string;

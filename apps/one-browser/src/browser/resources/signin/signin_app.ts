@@ -22,7 +22,7 @@ import {getHtml} from './signin_app.html.js';
 
 export type Step = 'loading'|'start'|'waiting'|'passphrase'|'working'|'done';
 
-// Kod błędu z przeglądarki → klucz napisu (loadTimeData).
+// Kod błędu z przeglądarki — klucz napisu (loadTimeData).
 const MESSAGES: Record<string, string> = {
   access_denied: 'errorAccessDenied',
   authorization_failed: 'errorVerification',

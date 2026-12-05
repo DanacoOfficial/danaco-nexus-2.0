@@ -93,7 +93,7 @@ def pytest_configure(config: pytest.Config) -> None:
     os.environ["DANACO_NEXUS_2_CLOUD_OCC"] = "/does-not-exist/occ.sh"
 
 
-# Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji
+# Ustawienia produkcyjne (na przykład z .env serwera), które zmieniają zachowanie aplikacji
 # w testach: domena ciasteczka, adresy publiczne, klucze usług zewnętrznych, katalog
 # dzienników (bez niego dzienniki idą za `data_dir` testu, czyli do katalogu tymczasowego).
 PRODUCTION_ONLY_SETTINGS = (

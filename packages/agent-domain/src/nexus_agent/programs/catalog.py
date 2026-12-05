@@ -176,7 +176,7 @@ def _placeholder(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 def server_directory(registry: Path | None = None) -> dict[str, str]:
-    """Polecenia katalogu serwera z programem na dysku: polecenie → dziedzina."""
+    """Polecenia katalogu serwera z programem na dysku: polecenie — dziedzina."""
     return {entry["polecenie"]: entry["dzial"] for entry in directory_entries(registry)}
 
 

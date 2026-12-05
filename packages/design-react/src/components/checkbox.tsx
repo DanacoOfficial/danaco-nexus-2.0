@@ -23,7 +23,7 @@ export interface CheckboxProps extends BaseProps {
   error?: string | undefined;
   /** Pole niepoprawne bez własnego komunikatu; komunikat stoi obok, wskazany przez `describedBy`. */
   invalid?: boolean;
-  /** Identyfikatory elementów opisujących pole (np. wspólny komunikat błędu formularza). */
+  /** Identyfikatory elementów opisujących pole (na przykład wspólny komunikat błędu formularza). */
   describedBy?: string;
 }
 

@@ -23,7 +23,7 @@ export function formatTime(seconds: number): string {
   return `${hours ? `${hours}:` : ""}${mm}:${String(secs).padStart(2, "0")}${fraction}`;
 }
 
-/** Czas „h:mm:ss”, „m:ss” albo sekundy → liczba sekund; `null`, gdy zapis jest błędny. */
+/** Czas „h:mm:ss”, „m:ss” albo sekundy — liczba sekund; `null`, gdy zapis jest błędny. */
 export function parseTime(value: string): number | null {
   const text = value.trim().replace(",", ".");
   if (!/^\d+(:\d{1,2}){0,2}(\.\d+)?$/.test(text)) return null;

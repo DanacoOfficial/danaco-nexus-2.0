@@ -50,7 +50,7 @@ export async function compileClasses(classes: readonly string[]): Promise<string
   return compiler.build([...classes]);
 }
 
-/** Treść reguły dla klasy (bez wcięć), np. `background-color: var(--nx-app);`. */
+/** Treść reguły dla klasy (bez wcięć), na przykład `background-color: var(--nx-app);`. */
 export function ruleBody(css: string, selector: string): string {
   const start = css.indexOf(`${selector} {`);
   if (start < 0) throw new Error(`Brak reguły ${selector}`);

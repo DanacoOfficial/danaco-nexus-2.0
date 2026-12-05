@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Przekaźnik `event_outbox` → Valkey Streams.
+"""Przekaźnik `event_outbox` — Valkey Streams.
 
 Wiersze są brane partiami `FOR UPDATE SKIP LOCKED`, publikowane `XADD … MINID ~` i oznaczane
 jako opublikowane w tej samej transakcji. Awaria po `XADD`, a przed `COMMIT` daje duplikat

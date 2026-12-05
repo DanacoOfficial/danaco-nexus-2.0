@@ -131,7 +131,7 @@ export class NxTextField extends NxElement {
     return this.type;
   }
 
-  /** Dodatkowa kontrolka po prawej stronie pola (np. przycisk „Pokaż hasło”). */
+  /** Dodatkowa kontrolka po prawej stronie pola (na przykład przycisk „Pokaż hasło”). */
   protected endAction(): Renderable {
     return nothing;
   }
@@ -144,7 +144,7 @@ export class NxTextField extends NxElement {
     return "";
   }
 
-  /** Przekształcenie wpisywanej wartości przed zapisaniem (np. same cyfry). */
+  /** Przekształcenie wpisywanej wartości przed zapisaniem (na przykład same cyfry). */
   protected sanitize(value: string): string {
     return value;
   }

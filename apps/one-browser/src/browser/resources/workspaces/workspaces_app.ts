@@ -19,7 +19,7 @@ import type {Workspace} from './nexus_workspaces.mojom-webui.js';
 import {getCss} from './workspaces_app.css.js';
 import {getHtml} from './workspaces_app.html.js';
 
-// Kod błędu z przeglądarki → klucz napisu.
+// Kod błędu z przeglądarki — klucz napisu.
 const ERRORS: Record<string, string> = {
   no_tabs: 'errorNoTabs',
 };

@@ -207,7 +207,7 @@ class StreamHandling(FollowUpDelivery):
             # Przebieg przechodzi na inne konto albo kończy się błędem z ``friendly_error``.
             return
         if message.get("model") == "<synthetic>" and state.confirmation:
-            # Wynik lokalnego polecenia CLI (np. /compact) po angielsku — klient dostaje komunikat
+            # Wynik lokalnego polecenia CLI (na przykład /compact) po angielsku — klient dostaje komunikat
             # Nexusa.
             content = [{"type": "text", "text": state.confirmation}]
             await self.emit(state.run_id, "text.block", {})

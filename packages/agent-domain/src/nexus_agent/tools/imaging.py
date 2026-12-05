@@ -39,7 +39,7 @@ def pil_to_bgr(image: Any) -> np.ndarray:
 
 
 def bgr_to_rgb(image: np.ndarray) -> np.ndarray:
-    """Konwersja BGR → RGB."""
+    """Konwersja BGR — RGB."""
     return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
 

@@ -77,7 +77,7 @@ def cli_in_sandbox(
     bo proces ``bwrap`` jest w piaskownicy procesem 1 i jego ``/proc/1/environ`` da się odczytać.
     """
     if command and command[0] == settings.claude_bin:
-        # Dowiązanie (np. /danaco/uslugi/claude/bin/claude-uslugi) prowadzi do katalogu wersji, a do
+        # Dowiązanie (na przykład /danaco/uslugi/claude/bin/claude-uslugi) prowadzi do katalogu wersji, a do
         # piaskownicy wchodzi tylko ten katalog (cli_directory) — w środku CLI startuje spod ścieżki
         # docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
         command = [str(cli_path(settings)), *command[1:]]

@@ -30,7 +30,7 @@ INSTANCJE: dict[str, tuple[str, ...]] = {
     "produkcja": ("produkcja",),
     "przedsionki": ("test", "przedsionek"),
 }
-# Instancja → katalog środowiska z danymi i sekretami instancji (rozstrzygnięcie „Układ projektu i katalogów”).
+# Instancja — katalog środowiska z danymi i sekretami instancji (rozstrzygnięcie „Układ projektu i katalogów”).
 KATALOG_INSTANCJI = {"produkcja": "production", "przedsionki": "staging"}
 PREFIKS_KLUCZY = {"produkcja": "", "test": "test:", "przedsionek": "staging:"}
 PREFIKS_KANALOW = {"produkcja": "", "test": "test.", "przedsionek": "staging."}

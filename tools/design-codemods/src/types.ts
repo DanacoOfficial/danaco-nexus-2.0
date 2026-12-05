@@ -20,7 +20,7 @@ export interface TransformResult {
 export interface TransformContext {
   /** Zmienia także deklaracje starych zmiennych, nie tylko odwołania `var(--…)`. */
   readonly declarations: boolean;
-  /** Rozszerzenie przekształcanego pliku z kropką, małymi literami, np. `.css`. */
+  /** Rozszerzenie przekształcanego pliku z kropką, małymi literami, na przykład `.css`. */
   readonly extension: string;
 }
 

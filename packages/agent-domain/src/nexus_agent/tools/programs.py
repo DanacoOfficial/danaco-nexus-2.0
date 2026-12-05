@@ -129,7 +129,7 @@ def _program(command: str) -> str:
                 continue
             if os.path.isfile(entry["sciezka"]) and os.access(entry["sciezka"], os.X_OK):
                 return str(entry["sciezka"])
-            # Wpis bez własnego polecenia (skrypt albo moduł w katalogu programu, np. ComfyUI,
+            # Wpis bez własnego polecenia (skrypt albo moduł w katalogu programu, na przykład ComfyUI,
             # MOSS-TTS): da się go uruchomić tylko tak, jak podaje wywołanie z wykazu.
             if entry.get("wywolanie") and not shutil.which(command, path=_program_path()):
                 raise ToolError(

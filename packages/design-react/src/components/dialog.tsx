@@ -27,7 +27,7 @@ export interface DialogProps extends BaseProps {
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm?: () => void | Promise<void>;
-  /** Wymusza wpisanie słowa przed potwierdzeniem, np. „usuń”. */
+  /** Wymusza wpisanie słowa przed potwierdzeniem, na przykład „usuń”. */
   confirmPhrase?: string;
   /** Formularz ze zmianami: kliknięcie w zasłonę nie zamyka okna. */
   dirty?: boolean;

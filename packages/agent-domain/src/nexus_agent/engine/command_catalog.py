@@ -51,7 +51,7 @@ class Command:
     description: str
     #: Uzasadnienie decyzji (raport, diagnostyka; nie trafia do klienta poza powodem blokady).
     justification: str
-    #: Podpowiedź argumentów w menu, np. ``<warunek>``.
+    #: Podpowiedź argumentów w menu, na przykład ``<warunek>``.
     arguments: str = ""
     #: Tryby rozmowy, w których polecenie ma sens; puste = każdy.
     modes: tuple[str, ...] = ()

@@ -95,7 +95,7 @@ def main(src):
         after = message_ids(grit_message, grd_reader, path)
         if [name for name, _ in before] != [name for name, _ in after]:
             raise SystemExit(f'{relative}: zmieniła się lista komunikatów')
-        # Stary identyfikator → (nazwa komunikatu, nowy identyfikator).
+        # Stary identyfikator — (nazwa komunikatu, nowy identyfikator).
         remap = {old: (name, new) for (name, old), (_, new) in zip(before, after) if old != new}
 
         translated = 0

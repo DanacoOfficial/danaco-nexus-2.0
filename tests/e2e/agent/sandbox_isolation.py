@@ -81,7 +81,7 @@ async def code_sandbox(client: httpx.AsyncClient, server_address: str) -> list[t
             output = r.json().get("wyjscie", "") if r.status_code == 200 else r.text
             ok = r.status_code == 200 and any(char in output for char in MISSING_CONNECTION)
             results.append((f"terminal Kod nie łączy się z 127.0.0.1:{port}", ok))
-        # Przez pośrednika (HTTPS_PROXY w piaskownicy): adres serwera i porty spoza listy → 403.
+        # Przez pośrednika (HTTPS_PROXY w piaskownicy): adres serwera i porty spoza listy — 403.
         for target in (
             f"https://{server_address}/",
             f"https://{server_address}:993/",

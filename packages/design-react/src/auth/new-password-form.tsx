@@ -24,7 +24,7 @@ export interface NewPasswordValues {
 
 export interface NewPasswordFormProps extends BaseProps {
   status?: AuthFormStatus;
-  /** Błąd formularza, np. wygasły odnośnik albo hasło odrzucone przez politykę. */
+  /** Błąd formularza, na przykład wygasły odnośnik albo hasło odrzucone przez politykę. */
   error?: string;
   headingLevel?: 1 | 2 | 3;
   onSubmit: (values: NewPasswordValues) => void;

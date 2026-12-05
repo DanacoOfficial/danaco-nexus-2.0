@@ -86,7 +86,7 @@ export function weatherKind(code: number): WeatherKind {
   return code >= 95 ? 'storm' : 'rain';
 }
 
-// Krótka nazwa serwisu z tytułu strony: część przed separatorem („GitHub · Change is constant” → „GitHub”,
+// Krótka nazwa serwisu z tytułu strony: część przed separatorem („GitHub · Change is constant” — „GitHub”,
 // „LinkedIn: Zaloguj się” → „LinkedIn”); bez tytułu — host bez „www.”.
 export function siteName(title: string, host: string): string {
   const name = title.split(/\s[·|–—-]\s|:\s|,\s/)[0]!.trim();

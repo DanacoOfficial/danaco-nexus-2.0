@@ -143,7 +143,7 @@ class AgentRunner(RunConclusion):
             )
         except RunInterrupted:
             if job.run.attempt < self._settings.run_resume_max:
-                # Restart procesu roboczego (np. wydanie): przebieg wraca do kolejki i po starcie
+                # Restart procesu roboczego (na przykład wydanie): przebieg wraca do kolejki i po starcie
                 # kontynuuje tę samą sesję CLI, zamiast przepaść w połowie pracy.
                 outcome.status, outcome.resume = "queued", True
             else:

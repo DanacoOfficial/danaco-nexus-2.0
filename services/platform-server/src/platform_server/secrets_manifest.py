@@ -35,7 +35,7 @@ ETAP_SRODOWISKA = {"production": "production", "staging": "staging", "test": "te
 KORZEN_SEKRETOW = Path(os.environ.get("DANACO_NEXUS_2_SECRETS_DIR", "secrets"))
 #: katalog gniazd uniksowych klastrów PostgreSQL, Valkey i szyny zdarzeń
 KATALOG_GNIAZD = os.environ.get("DANACO_NEXUS_2_SOCKETS_DIR", "sockets")
-# Identyfikator środowiska w rejestrze → katalog środowiska.
+# Identyfikator środowiska w rejestrze — katalog środowiska.
 KATALOG_SRODOWISKA = {"produkcja": "production", "test": "test", "przedsionek": "staging"}
 KATALOG_SEKRETOW = "secrets"
 WLASCICIEL_DOMYSLNY = "root"

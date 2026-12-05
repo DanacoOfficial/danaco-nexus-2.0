@@ -34,7 +34,7 @@ SCRIPT = Path(__file__).with_name("transkrypcja_proces.py")
 
 
 def timestamp(seconds: float, separator: str = ",") -> str:
-    """Znacznik czasu SRT/VTT, np. ``00:01:02,500``."""
+    """Znacznik czasu SRT/VTT, na przykład ``00:01:02,500``."""
     milliseconds = round(seconds * 1000)
     hours, milliseconds = divmod(milliseconds, 3_600_000)
     minutes, milliseconds = divmod(milliseconds, 60_000)

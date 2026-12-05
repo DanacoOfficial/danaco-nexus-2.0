@@ -144,7 +144,7 @@ func isKnownChannel(channel string) bool {
 	return false
 }
 
-// ChannelFromAP odczytuje kanał z atrybutu `ap` (np. "stable", "x64-beta", "arm64-dev"); domyślnie stable.
+// ChannelFromAP odczytuje kanał z atrybutu `ap` (na przykład "stable", "x64-beta", "arm64-dev"); domyślnie stable.
 func ChannelFromAP(ap string) string {
 	value := strings.ToLower(ap)
 	if i := strings.LastIndex(value, "-"); i >= 0 {

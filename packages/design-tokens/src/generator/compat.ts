@@ -26,7 +26,7 @@ export interface CompatLayerSpec {
 }
 
 export interface CompatLayer extends CompatLayerSpec {
-  /** Stara zmienna CSS → nowa zmienna `--nx-*`. */
+  /** Stara zmienna CSS — nowa zmienna `--nx-*`. */
   readonly aliases: Readonly<Record<string, string>>;
 }
 

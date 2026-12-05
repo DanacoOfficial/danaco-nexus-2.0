@@ -111,7 +111,7 @@ PRLIMIT = "/usr/bin/prlimit"
 HOST_NAME = "nexus"
 
 
-# ``/bin``, ``/lib`` itd. są na tym systemie dowiązaniami do ``/usr`` – odtwarzamy je.
+# ``/bin``, ``/lib`` i tak dalej są na tym systemie dowiązaniami do ``/usr`` – odtwarzamy je.
 SYSTEM_LINKS = (
     ("usr/bin", "/bin"),
     ("usr/sbin", "/sbin"),
@@ -226,7 +226,7 @@ ALLOWED_ENV_VARS = (
 SYSTEM_ENVIRONMENT = Path("/etc/environment")
 
 
-#: Zmienne ``/etc/environment`` wskazujące katalogi, do których program pisze → podkatalog
+#: Zmienne ``/etc/environment`` wskazujące katalogi, do których program pisze — podkatalog
 #: katalogu domowego uruchomienia. Podmieniane tylko wtedy, gdy ``/etc/environment`` je ustawia.
 TO_WRITE = {
     "CARGO_HOME": ".cargo",
@@ -240,7 +240,7 @@ TO_WRITE = {
 }
 
 
-#: Zależności budów → podkatalog pamięci budów (``program_environment(memory=…)``), a bez niej
+#: Zależności budów — podkatalog pamięci budów (``program_environment(memory=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
 #: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``,
 #: ``/danaco/cache/gradle``).
@@ -323,7 +323,7 @@ GRADLE_PLUGIN = FLUTTER / "packages" / "flutter_tools" / "gradle"
 LIGHTHOUSE_TMP = program_path("node", "lib", "node_modules", "lighthouse", ".tmp")
 
 
-#: Plik albo katalog programu → nazwa miejsca zapisu w katalogu zadania. Plik: podpięcie pustego
+#: Plik albo katalog programu — nazwa miejsca zapisu w katalogu zadania. Plik: podpięcie pustego
 #: pliku; katalog: warstwa overlay. Punkty muszą istnieć w programie (zakłada je instalacja).
 SDK_WRITE = (
     (FLUTTER / "bin" / "cache" / "lockfile", "flutter.lockfile"),

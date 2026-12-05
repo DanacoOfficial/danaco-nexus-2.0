@@ -70,7 +70,7 @@ class Account:
 
 
 _lock = threading.Lock()
-#: (profil, nazwa konta) → chwila (``time.time()``), do której konto odpoczywa.
+#: (profil, nazwa konta) — chwila (``time.time()``), do której konto odpoczywa.
 _pauses: dict[tuple[str, str], float] = {}
 
 

@@ -19,7 +19,7 @@ import { emailError } from "./types.ts";
 export interface PasswordResetFormProps extends BaseProps {
   /** `sent`: ten sam komunikat niezależnie od tego, czy konto istnieje. */
   status?: "idle" | "submitting" | "sent";
-  /** Błąd techniczny wysyłki (np. brak połączenia); nie ujawnia istnienia konta. */
+  /** Błąd techniczny wysyłki (na przykład brak połączenia); nie ujawnia istnienia konta. */
   error?: string;
   headingLevel?: 1 | 2 | 3;
   signInHref: string;

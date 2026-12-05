@@ -275,7 +275,7 @@ async def test_cancelled_run_pays_for_unfinished_turn(
     async with database.session() as session:
         await session.execute(update(Run).where(Run.id == run_id).values(cancel_requested=True))
     await asyncio.wait_for(task, 30)
-    # 80 tys. żetonów wejścia to 80 kredytów, 4 tys. wyjścia — 20.
+    # 80 tysięcy żetonów wejścia to 80 kredytów, 4 tysięcy wyjścia — 20.
     assert ledger.spent_by_run(run_id) == [-100]
 
 
@@ -320,7 +320,7 @@ async def test_idle_agent_stopped_with_its_processes(
 async def test_idle_after_result_ends_background_work_without_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Odpowiedź gotowa, w tle został tylko np. serwer podglądu: to koniec pracy, nie awaria.
+    # Odpowiedź gotowa, w tle został tylko na przykład serwer podglądu: to koniec pracy, nie awaria.
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "background"
     )

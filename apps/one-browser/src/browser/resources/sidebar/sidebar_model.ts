@@ -12,7 +12,7 @@
 
 export type Section = 'history'|'cloud'|'notes'|'collections';
 
-// Kod błędu z przeglądarki albo usługi → klucz napisu (loadTimeData).
+// Kod błędu z przeglądarki albo usługi — klucz napisu (loadTimeData).
 export const ERRORS: Record<string, string> = {
   not_signed_in: 'errorNotSignedIn',
   network: 'errorNetwork',

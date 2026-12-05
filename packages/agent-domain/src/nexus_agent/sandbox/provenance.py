@@ -93,7 +93,7 @@ _GENERATIVE_PATTERN = re.compile(
     + r")"
 )
 
-#: Uruchomienie polecenia w piaskownicy wyniku: lista argumentów → kod wyjścia.
+#: Uruchomienie polecenia w piaskownicy wyniku: lista argumentów — kod wyjścia.
 Start = Callable[[list[str]], int]
 
 

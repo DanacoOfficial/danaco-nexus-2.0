@@ -35,7 +35,7 @@ export interface ButtonProps extends BaseProps, NativeButtonProps {
   iconEnd?: IconSlot;
   shortcut?: Shortcut;
   loading?: boolean;
-  /** Etykieta w formie ciągłej podczas ładowania, np. „Zapisuję”. */
+  /** Etykieta w formie ciągłej podczas ładowania, na przykład „Zapisuję”. */
   loadingLabel?: string;
   disabled?: boolean;
   /** Powód wyłączenia; przycisk zostaje w kolejności tabulacji (aria-disabled) i dostaje dymek. */

@@ -87,7 +87,7 @@ class RunOutcome:
     status: str = "done"
     error: str = ""
     end_reason: str = ""
-    #: Odmowa przed startem (np. bez piaskownicy): praca się nie odbyła, więc nie kosztuje nic.
+    #: Odmowa przed startem (na przykład bez piaskownicy): praca się nie odbyła, więc nie kosztuje nic.
     denial: bool = False
     #: Przebieg wraca do kolejki po restarcie procesu roboczego i wznawia sesję CLI.
     resume: bool = False

@@ -18,13 +18,13 @@ export const TEXT_MIN_RATIO = 4.5;
 export const NON_TEXT_MIN_RATIO = 3;
 
 export interface ContrastPair {
-  /** Rola koloru pierwszoplanowego, np. `fg`. */
+  /** Rola koloru pierwszoplanowego, na przykład `fg`. */
   readonly foreground: string;
-  /** Rola tła, np. `raised`. */
+  /** Rola tła, na przykład `raised`. */
   readonly background: string;
   readonly minimum: number;
   readonly usage: string;
-  /** Rola powierzchni, na którą nakładane jest półprzezroczyste tło (np. `accent-soft` na `app`). */
+  /** Rola powierzchni, na którą nakładane jest półprzezroczyste tło (na przykład `accent-soft` na `app`). */
   readonly backdrop?: string;
 }
 

@@ -63,7 +63,7 @@ func TestPublishKeepsCatalogOnInvalidRelease(t *testing.T) {
 	if len(loaded.Apps[0].Channels) != 1 || len(loaded.Apps[0].Channels["stable"]) != 1 {
 		t.Fatalf("katalog zmieniony mimo błędu: %+v", loaded.Apps[0].Channels)
 	}
-	// Aplikacja bez mapy kanałów (np. z ręcznie zapisanego pliku) też przyjmuje wydanie.
+	// Aplikacja bez mapy kanałów (na przykład z ręcznie zapisanego pliku) też przyjmuje wydanie.
 	bare := &catalog.Catalog{Apps: []catalog.App{{AppID: "{bare}"}}}
 	if err := bare.Publish("{bare}", "dev", release("3.0.0", 100)); err != nil {
 		t.Fatal(err)
