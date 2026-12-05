@@ -21,7 +21,7 @@ async function writeSiteUrls() {
 }
 
 function publishMedia() {
-  const result = spawnSync("node", [join(webDirectory, "..", "..", "tools", "media", "publish.mjs")], { stdio: "inherit" });
+  const result = spawnSync("node", [join(webDirectory, "..", "..", "tools", "home-site-media", "publish.mjs")], { stdio: "inherit" });
   if (result.status !== 0) throw new Error(`Publikacja mediów zakończona kodem ${result.status}`);
 }
 

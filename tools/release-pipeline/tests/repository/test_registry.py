@@ -14,7 +14,7 @@ from nexus_releases.errors import UsageError
 from nexus_releases.repository.registry import DEFAULT_REGISTRY, load_registry
 
 COMPONENTS = (
-    Path(__file__).resolve().parents[4] / "platforma" / "apps" / "services" / "components.json"
+    Path(__file__).resolve().parents[4] / "services" / "platform-server" / "src" / "platform_server" / "components.json"
 )
 LAYER_OF_TIER = {1: "foundation", 2: "free", 3: "premium", 4: "foundation"}
 

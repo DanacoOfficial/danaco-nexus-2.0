@@ -15,7 +15,7 @@ const FREE_PAGES = (path) => path === "/" || path === "/nexus-home" || path.star
 
 /** Fragmenty premium (odpowiednik elementów `[data-premium]`) mogą nazywać Agenta Nexus. */
 const isPremiumPath = (path) =>
-  /(^|\.)punktyPremium(\[|$|\.)/.test(path) || path === "strony.glowna.premium" || path.startsWith("strony.glowna.premium.") || path.startsWith("premium");
+  /(^|\.)premiumPoints(\[|$|\.)/.test(path) || path === "pages.main.premium" || path.startsWith("pages.main.premium.") || path.startsWith("premium");
 
 const errors = collectStrings(readJson(productsPath), "", isPremiumPath)
   .filter(({ path }) => isCustomerText(path))

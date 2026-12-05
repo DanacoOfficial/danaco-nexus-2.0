@@ -5,7 +5,7 @@ import { loadPages } from "./html.mjs";
 
 const LOGIN_PATH = "/api/home/v1/auth/login";
 const ALLOWED = new Set(["screen", "plan", "app", "tier", "source", "return_to"]);
-const FORBIDDEN_NAMES = ["app", "sourceName", "powrot"];
+const FORBIDDEN_NAMES = ["aplikacja", "zrodlo", "powrot"];
 const SOURCE = /^witryna-[a-z0-9-]{1,72}$/;
 const EXTRA_IDS = ["agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"];
 

@@ -44,7 +44,7 @@ describe("reserved-routes", () => {
   it("odrzuca plik pod /icons/", () => assert.equal(runCheck("routes.mjs", workspace({ production: { "icons/sprite.svg": "<svg></svg>" } })).code, 1));
   it("odrzuca listę bez wiersza dla identyfikatora", () => {
     const routes = { version: 1, routes: [{ path: "/mail", match: "exact-and-prefix", owner: "mail" }] };
-    assert.equal(runCheck("routes.mjs", workspace({ extra: { "contracts/expectations/reserved-routes.json": routes } })).code, 1);
+    assert.equal(runCheck("routes.mjs", workspace({ extra: { "contracts/schemas/home-site/reserved-routes.json": routes } })).code, 1);
   });
 });
 

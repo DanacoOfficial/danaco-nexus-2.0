@@ -31,11 +31,11 @@ describe("data-schema katalog narzędzi", () => {
 });
 
 describe("media", () => {
-  const manifest = () => JSON.parse(readFileSync(join(repository, "deploy/media-manifest.json"), "utf8"));
+  const manifest = () => JSON.parse(readFileSync(join(repository, "apps/home-site/media-manifest.json"), "utf8"));
   const withManifest = (change) => {
     const content = manifest();
     change(content);
-    const workspace = createWorkspace({ extra: { "deploy/media-manifest.json": content } });
+    const workspace = createWorkspace({ extra: { "apps/home-site/media-manifest.json": content } });
     created.push(workspace);
     return workspace;
   };

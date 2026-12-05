@@ -48,6 +48,8 @@ Konfiguracja przychodzi wyłącznie ze zmiennych środowiska (wzór w `.env.exam
 | `NEXUS_RELEASES_TEST_TIMEOUT_S` | limit czasu testów w kontroli jakości |
 | `NEXUS_RELEASES_FREE_LIST` | lista aplikacji bez zależności od AI |
 | `NEXUS_RELEASES_TOOL_VERSIONS` | plik z wersjami narzędzi kontroli |
+| `NEXUS_RELEASES_TEMPLATE_DIR` | katalog szablonu repozytorium (domyślnie `tools/repository-template/files`) |
+| `NEXUS_RELEASES_PIPELINE_ACCOUNT` | konto potoku, któremu nakładka `seal` przekazuje własność wersji |
 | `NEXUS_RELEASES_LANGUAGETOOL_URL` | adres usługi LanguageTool dla kontroli języka |
 | `NEXUS_RELEASES_SEMGREP_CONFIGS` | lista reguł semgrep (po przecinku) |
 | `NEXUS_RELEASES_REPOSITORIES` | plik rejestru repozytoriów |

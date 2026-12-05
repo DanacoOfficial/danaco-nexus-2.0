@@ -6,13 +6,13 @@ import { isPlanLimitProblem, isPremiumRequiredProblem } from "../src/index.ts";
 import { PLAN_LIMIT_TYPE, PREMIUM_REQUIRED_TYPE } from "../src/index.ts";
 
 describe("strażnicy typów problemów", () => {
-  it("rozpoznają wymagany-premium", () => {
+  it("rozpoznają premium-required", () => {
     const problem = { type: PREMIUM_REQUIRED_TYPE, service: "agent", upgrade_url: "/premium" };
     expect(isPremiumRequiredProblem(problem)).toBe(true);
     expect(isPlanLimitProblem(problem)).toBe(false);
   });
 
-  it("rozpoznają limit-planu", () => {
+  it("rozpoznają plan-limit-exceeded", () => {
     const problem = {
       type: PLAN_LIMIT_TYPE,
       limit: 10,

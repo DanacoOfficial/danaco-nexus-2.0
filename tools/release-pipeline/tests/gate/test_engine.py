@@ -155,7 +155,7 @@ def test_run_via_module(create_repository: RepositoryFactory, tmp_path: Path) ->
             "999",
         ],
         Path(__file__).resolve().parents[2],
-        env={"PYTHONPATH": str(Path(__file__).resolve().parents[2])},
+        env={"PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src")},
     )
     assert result.code == 0, result.output
     assert "Kontrola jakości: zielona" in result.output

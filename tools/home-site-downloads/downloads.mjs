@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { validate } from "./schema.mjs";
+import { validate } from "../home-site-schema/schema.mjs";
 
-const schemaPath = fileURLToPath(new URL("../contracts/downloads.schema.json", import.meta.url));
+const schemaPath = fileURLToPath(new URL("../../contracts/schemas/home-site/downloads.schema.json", import.meta.url));
 
 export async function loadSchema() {
   return JSON.parse(await readFile(schemaPath, "utf8"));

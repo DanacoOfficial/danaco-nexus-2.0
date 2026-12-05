@@ -63,7 +63,7 @@ def test_build_python_package_from_workspace_member(tmp_path: Path) -> None:
     out = tmp_path / "packages"
     out.mkdir()
     entries = build_packages(
-        ROOT / "umowy", [{"ecosystem": "python", "path": "packages/events-python"}], out
+        ROOT, [{"ecosystem": "python", "path": "packages/events-python"}], out
     )
     assert entries[0]["name"] == "nexus-events"
     assert (tmp_path / "packages" / Path(entries[0]["file"]).name).is_file()

@@ -17,8 +17,10 @@ if [ "${1:-}" = fast ]; then
   TRYB=fast
   ARGUMENTY=()
 fi
-MARKER=()
-[ "${TRYB}" = fast ] && MARKER=(-m "not slow")
+# Krótka ścieżka katalogu tymczasowego testów: gniazda PostgreSQL i Valkey mają limit długości ścieżki (107 znaków).
+BASETEMP="${NEXUS_TEST_TMPDIR:-${TMPDIR:-/tmp}/nexus-tests}"
+MARKER=(--basetemp="${BASETEMP}")
+[ "${TRYB}" = fast ] && MARKER+=(-m "not slow")
 
 if [ "${#ARGUMENTY[@]}" -gt 0 ]; then
   SKLADNIKI=("${ARGUMENTY[@]%/}")
@@ -45,7 +47,7 @@ for dir in "${SKLADNIKI[@]}"; do
   if [ -f "${dir}/go.mod" ]; then
     uruchom "${dir}" bash -c "cd '${dir}' && go test ./..."
   elif [ -f "${dir}/pyproject.toml" ]; then
-    uruchom "${dir}" bash -c "cd '${dir}' && uv run --all-packages --frozen pytest ${MARKER[*]:-}"
+    uruchom "${dir}" bash -c "cd '${dir}' && uv run --all-packages --frozen pytest $(printf '%q ' "${MARKER[@]}")"
   elif [ -f "${dir}/package.json" ] && grep -q '"test"' "${dir}/package.json"; then
     uruchom "${dir}" pnpm --dir "${dir}" run test
   elif find "${dir}" -name 'test_*.py' -not -path '*/node_modules/*' | grep -q .; then

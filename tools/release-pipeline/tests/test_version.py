@@ -67,7 +67,7 @@ def test_verification_passes_for_untouched_version(version: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("zmiana", "oczekiwany_opis"),
+    ("change", "expected_description"),
     [
         (lambda files: (files / "app.py").write_text("zmiana"), "zmienione ['app.py']"),
         (lambda files: (files / "dist" / "index.html").unlink(), "brakuje ['dist/index.html']"),

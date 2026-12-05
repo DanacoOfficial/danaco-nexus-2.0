@@ -20,7 +20,7 @@ from nexus_releases.cli import LOCKS_VARIABLE, RELEASES_VARIABLE, main
 from nexus_releases.lock import WAIT_VARIABLE
 from nexus_releases.storage import Store
 
-PACKAGE_ROOT = str(Path(__file__).resolve().parents[1])
+PACKAGE_ROOT = str(Path(__file__).resolve().parents[1] / "src")
 
 
 def run(store: Store, *arguments: str) -> int:
@@ -65,7 +65,7 @@ def test_ecosystem_uses_own_channels(
 
 
 @pytest.mark.parametrize(
-    ("argumenty", "kod"),
+    ("arguments", "code"),
     [
         (["--component", "identity", "set", "internal", "20300101-000000-deadbeef"], 1),
         (["--component", "identity", "rollback", "internal"], 1),

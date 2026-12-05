@@ -34,8 +34,8 @@ export function createWorkspace({ production = {}, staging = null, data = {}, ex
   const dataDirectory = join(root, "apps/home-site/src/data");
   mkdirSync(dataDirectory, { recursive: true });
   for (const name of DATA_FILES) cpSync(join(repository, "apps/home-site/src/data", name), join(dataDirectory, name));
-  mkdirSync(join(root, "contracts/expectations"), { recursive: true });
-  cpSync(join(repository, "contracts/expectations/reserved-routes.json"), join(root, "contracts/expectations/reserved-routes.json"));
+  mkdirSync(join(root, "contracts/schemas/home-site"), { recursive: true });
+  cpSync(join(repository, "contracts/schemas/home-site/reserved-routes.json"), join(root, "contracts/schemas/home-site/reserved-routes.json"));
   const write = fileWriter(root);
   const distRoot = "apps/home-site/dist";
   const defaults = { "index.html": page(), "sitemap.xml": '<urlset><url><loc>https://danaco-nexus.pl/</loc></url></urlset>' };
@@ -48,7 +48,7 @@ export function createWorkspace({ production = {}, staging = null, data = {}, ex
 
 /** Uruchamia kontrolę jako proces; zwraca kod wyjścia i połączone wyjścia. */
 export function runCheck(script, workspace, args = [], env = {}) {
-  const result = spawnSync("node", [join(repository, "tools/checks", script), "--dist", workspace.dist, ...args], {
+  const result = spawnSync("node", [join(repository, "tools/home-site-checks", script), "--dist", workspace.dist, ...args], {
     encoding: "utf8",
     env: { ...process.env, NEXUS_WEBSITE_ROOT: workspace.root, GITHUB_EVENT_NAME: "pull_request", ...env },
   });

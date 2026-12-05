@@ -52,7 +52,7 @@ def test_interruption_between_symlink_and_replace_leaves_link(
         symlinks.przestaw(Path(sys.argv[2]), Path(sys.argv[3]))
         """
     )
-    package_root = str(Path(__file__).resolve().parents[1])
+    package_root = str(Path(__file__).resolve().parents[1] / "src")
     result = subprocess.run(
         [sys.executable, "-c", program, package_root, str(link), str(new)], check=False
     )

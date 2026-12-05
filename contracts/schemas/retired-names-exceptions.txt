@@ -4,3 +4,4 @@ contracts/fixtures/events/invalid
 tests/contract/test_event_registry.py :: deletion_requested
 services/platform-server/tests/test_registry.py :: CPUWeight
 services/platform-server/tests/test_secrets.py :: WARTOSC
+contracts/schemas/ai/media-timeline

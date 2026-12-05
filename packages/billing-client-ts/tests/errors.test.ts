@@ -48,7 +48,7 @@ describe("błędy i idempotencja", () => {
     const failure = await client
       .createTopUp({ amount_minor: 5000 }, { idempotencyKey: key })
       .catch((error: unknown) => error as BillingApiError);
-    expect((failure as BillingApiError).problem?.type).toMatch(/klucz-idempotencji-uzyty$/);
+    expect((failure as BillingApiError).problem?.type).toMatch(/idempotency-key-reused$/);
   });
 
   it("odrzuca klucz idempotencji, który nie jest UUID", async () => {

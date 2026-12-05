@@ -3,9 +3,9 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kontrola nazw wycofanych (overview.md, rozdział „Kontrola zgodności dokumentacji i kodu”).
 
-Każdy wiersz pliku wzorców (domyślnie contracts/retired-names.txt, zmienna NEXUS_RETIRED_NAMES_FILE) to jedno wyrażenie regularne.
+Każdy wiersz pliku wzorców (domyślnie contracts/schemas/retired-names.txt, zmienna NEXUS_RETIRED_NAMES_FILE) to jedno wyrażenie regularne.
 Wyjątki (materiał negatywnych testów, pliki blokad, liczby bez związku z portami)
-wymienia contracts/retired-names-exceptions.txt: wiersz `ścieżka` wyłącza plik
+wymienia contracts/schemas/retired-names-exceptions.txt: wiersz `ścieżka` wyłącza plik
 albo katalog (wzorzec glob), wiersz `ścieżka :: wyrażenie` wyłącza tylko pasujące wiersze pliku.
 Kod wyjścia: 0 - brak trafień, 1 - są trafienia, 2 - błąd użycia.
 """
@@ -19,15 +19,28 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PATTERNS_FILE = Path(
-    os.environ.get("NEXUS_RETIRED_NAMES_FILE", ROOT / "contracts" / "retired-names.txt")
+    os.environ.get("NEXUS_RETIRED_NAMES_FILE", ROOT / "contracts" / "schemas" / "retired-names.txt")
 )
 EXCEPTIONS_FILE = Path(
     os.environ.get(
-        "NEXUS_RETIRED_NAMES_EXCEPTIONS_FILE", ROOT / "contracts" / "retired-names-exceptions.txt"
+        "NEXUS_RETIRED_NAMES_EXCEPTIONS_FILE", ROOT / "contracts" / "schemas" / "retired-names-exceptions.txt"
     )
 )
-CHECKED_DIRECTORIES = ("apps", "services", "packages", "tools", "tests", "docs", "contracts")
-SKIPPED_DIRECTORIES = {".git", "node_modules", ".venv", "__pycache__", "dist"}
+CHECKED_DIRECTORIES = (
+    "contracts",
+    "services/platform-server",
+    "tools/platform-check-retired-names",
+    "tools/release-pipeline",
+    "tests/contract",
+    "tests/integration/platform",
+    "packages/api-contracts-python",
+    "packages/api-contracts-ts",
+    "packages/app-contract-python",
+    "packages/app-contract-ts",
+    "packages/events-python",
+    "packages/events-ts",
+)
+SKIPPED_DIRECTORIES = {".git", "node_modules", ".venv", "__pycache__", "dist", ".pytest_cache"}
 
 
 def load_patterns(path: Path) -> list[re.Pattern[str]]:

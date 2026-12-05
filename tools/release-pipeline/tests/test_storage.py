@@ -36,7 +36,7 @@ def test_ecosystem_store_has_lock_per_channel(tmp_path: Path) -> None:
     assert store.lock_path("production") == tmp_path / "locks" / "production.lock"
 
 
-@pytest.mark.parametrize("identyfikator", ["", "../x", "Identity", "a b", "1abc"])
+@pytest.mark.parametrize("identifier", ["", "../x", "Identity", "a b", "1abc"])
 def test_invalid_component_identifier(tmp_path: Path, identifier: str) -> None:
     with pytest.raises(UsageError):
         component_store(tmp_path, identifier, tmp_path)
@@ -48,7 +48,7 @@ def test_unknown_channel_is_usage_error(store: Store) -> None:
 
 
 @pytest.mark.parametrize(
-    ("nazwa", "poprawna"),
+    ("name", "valid"),
     [
         ("20261118-142233-9c0d11aa", True),
         ("20261118-142233-9c0d11a", True),

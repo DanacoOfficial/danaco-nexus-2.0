@@ -454,18 +454,9 @@ importers:
         specifier: 2.17.7
         version: 2.17.7
     devDependencies:
-      '@axe-core/playwright':
-        specifier: 4.13.0
-        version: 4.13.0(playwright-core@1.65.2)
       globals:
         specifier: 17.13.0
         version: 17.13.0
-      node-html-parser:
-        specifier: 9.0.4
-        version: 9.0.4
-      playwright:
-        specifier: 1.63.0
-        version: 1.63.0
 
   packages/account-panel-preferences-client:
     devDependencies:
@@ -915,6 +906,33 @@ importers:
       '@types/node':
         specifier: 26.6.4
         version: 26.6.4
+
+  tools/home-site-checks:
+    devDependencies:
+      '@axe-core/playwright':
+        specifier: 4.13.0
+        version: 4.13.0(playwright-core@1.65.2)
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
+      node-html-parser:
+        specifier: 9.0.4
+        version: 9.0.4
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
+
+  tools/home-site-content:
+    devDependencies:
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
+
+  tools/home-site-screenshots:
+    devDependencies:
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
 
 packages:
 

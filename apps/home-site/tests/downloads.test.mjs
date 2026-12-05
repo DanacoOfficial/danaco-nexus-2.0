@@ -39,7 +39,7 @@ test("schemat odrzuca zły skrót, brak pola, nieznane pole i pustą listę", as
   const valid = entry({ address: "https://downloads.example/one.msi" });
   assert.ok((await validateDownloads([{ ...valid, sha256: "xyz" }])).length);
   const withoutRequirements = Object.fromEntries(Object.entries(valid).filter(([key]) => key !== "requirements"));
-  assert.match((await validateDownloads([withoutRequirements]))[0], /brak pola wymagania/);
+  assert.match((await validateDownloads([withoutRequirements]))[0], /brak pola requirements/);
   assert.match((await validateDownloads([{ ...valid, extra: 1 }]))[0], /nieznane pole/);
   assert.ok((await validateDownloads([])).length);
   assert.ok((await validateDownloads([{ ...valid, address: "http://downloads.example/one.msi" }])).length);

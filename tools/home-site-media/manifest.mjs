@@ -54,8 +54,8 @@ export function sum(path) {
 export async function collect(root) {
   const files = [];
   for (const path of await allFiles(root)) {
-    const relative = relative(root, path).split(sep).join('/');
-    files.push({ path: relative, size: (await stat(path)).size, sha256: await sum(path) });
+    const relativePath = relative(root, path).split(sep).join('/');
+    files.push({ path: relativePath, size: (await stat(path)).size, sha256: await sum(path) });
   }
   return files.sort((a, b) => a.path.localeCompare(b.path));
 }

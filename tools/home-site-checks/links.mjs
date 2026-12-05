@@ -9,7 +9,7 @@ const dist = distDirectory();
 const pages = loadPages(dist);
 const files = new Set(listFiles(dist));
 /** Media leżą poza gitem; ich obecność gwarantuje manifest sum (kontrola media), więc odnośnik do pliku z manifestu jest poprawny. */
-const mediaManifestPath = join(root, "deploy/media-manifest.json");
+const mediaManifestPath = join(root, "apps/home-site/media-manifest.json");
 const mediaFiles = new Set(existsSync(mediaManifestPath) ? readJson(mediaManifestPath).files.map((entry) => `media/${entry.path}`) : []);
 const siteHost = new URL(urls.site).host;
 

@@ -11,6 +11,6 @@ export function collectUsedMedia(products) {
 
 export function readUsedMedia(root) {
   const products = JSON.parse(readFileSync(join(root, "apps/home-site/src/data/products.json"), "utf8"));
-  const manifest = JSON.parse(readFileSync(join(root, "deploy/media-manifest.json"), "utf8"));
+  const manifest = JSON.parse(readFileSync(join(root, "apps/home-site/media-manifest.json"), "utf8"));
   return { files: collectUsedMedia(products), manifest };
 }

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""`python -m nexus_billing.catalog.facts`: lista faktów, `--sprawdz` i zapis `docs/architecture/billing/pricing-facts.md`."""
+"""`python -m nexus_billing.catalog.facts`: lista faktów, `--check` i zapis `docs/architecture/billing/pricing-facts.md`."""
 
 from __future__ import annotations
 
@@ -28,13 +28,13 @@ def test_check_fails_when_file_is_stale(tmp_path: Path, capsys: pytest.CaptureFi
     stale = tmp_path / "FAKTY.md"
     stale.write_text("stare\n", encoding="utf-8")
     assert main(["--directory", str(CATALOG_DIRECTORY), "--file", str(stale), "--check"]) == 1
-    assert "--zapisz" in capsys.readouterr().err
+    assert "--write" in capsys.readouterr().err
 
 
 def test_write_then_check_passes(tmp_path: Path) -> None:
     target = tmp_path / "FAKTY.md"
     arguments = ["--directory", str(CATALOG_DIRECTORY), "--file", str(target)]
-    assert main([*arguments, "--zapisz"]) == 0
+    assert main([*arguments, "--write"]) == 0
     assert main([*arguments, "--check"]) == 0
     assert target.read_text(encoding="utf-8") == FACTS_FILE.read_text(encoding="utf-8")
 

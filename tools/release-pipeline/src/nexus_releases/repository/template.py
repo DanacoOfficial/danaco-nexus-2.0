@@ -10,12 +10,15 @@ import re
 from pathlib import Path
 from typing import Any
 
+from ..environment import TEMPLATE_VARIABLE
 from ..errors import UsageError
 from ..gate.config import binding_file
 from .registry import RepositoryEntry
 
 DEFAULT_TEMPLATE = binding_file(
-    Path("repository-template") / "files", Path("data") / "repository-template"
+    TEMPLATE_VARIABLE,
+    Path("tools") / "repository-template" / "files",
+    Path("data") / "repository-template",
 )
 SUFFIX = ".tmpl"
 PLACEHOLDER = re.compile(r"\{%([a-z_]+)%\}")

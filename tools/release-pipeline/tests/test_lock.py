@@ -27,7 +27,7 @@ def test_wait_time_default_and_from_variable() -> None:
     assert wait_time({WAIT_VARIABLE: "2.5"}) == 2.5
 
 
-@pytest.mark.parametrize("wartosc", ["abc", "-1"])
+@pytest.mark.parametrize("value", ["abc", "-1"])
 def test_wait_time_rejects_invalid_values(value: str) -> None:
     with pytest.raises(UsageError, match=WAIT_VARIABLE):
         wait_time({WAIT_VARIABLE: value})

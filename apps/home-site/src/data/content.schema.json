@@ -42,7 +42,7 @@
         "related": { "type": "array", "items": { "type": "string" } },
         "former_urls": { "type": "array", "items": { "type": "string", "pattern": "^/[^\\s]*$" } }
       },
-      "allOf": [{ "if": { "properties": { "kind": { "const": "pomoc" } } }, "then": { "properties": { "app": { "type": "string" } } } }]
+      "allOf": [{ "if": { "properties": { "kind": { "const": "help" } } }, "then": { "properties": { "app": { "type": "string" } } } }]
     }
   }
 }

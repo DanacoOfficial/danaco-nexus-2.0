@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-/** Media witryny leżą poza gitem, w katalogu mediów z manifestem sum (deploy/media-manifest.json); strony odwołują się do nich pod /media/. */
+/** Media witryny leżą poza gitem, w katalogu mediów z manifestem sum (apps/home-site/media-manifest.json); strony odwołują się do nich pod /media/. */
 export const MEDIA_PREFIX = "/media/";
 
 export const mediaUrl = (path) => `${MEDIA_PREFIX}${path}`;

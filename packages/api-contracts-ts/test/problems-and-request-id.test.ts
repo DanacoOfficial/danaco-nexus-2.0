@@ -37,7 +37,7 @@ describe("problem+json", () => {
     const error = new ProblemError("plan-limit-exceeded", "Limit planu.", { limit_name: "storage", plan: "free" });
     const document = error.document("/api/cloud/v1/files", "r-1");
     expect(document["status"]).toBe(429);
-    expect(String(document["type"])).toMatch(/\/limit-planu$/);
+    expect(String(document["type"])).toMatch(/\/plan-limit-exceeded$/);
     expect(document["limit_name"]).toBe("storage");
     expect(checkProblemDocument(document)).toEqual([]);
   });

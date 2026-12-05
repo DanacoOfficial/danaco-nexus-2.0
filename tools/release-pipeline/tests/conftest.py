@@ -24,6 +24,13 @@ def create_version(store: Store, wersje: list[str]) -> None:
         (store.wersje / version / "files").mkdir(parents=True)
 
 
+@pytest.fixture(autouse=True)
+def package_registries(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Adresy rejestrów pakietów wewnętrznych: kontrola `internal_packages` wymaga ich konfiguracji."""
+    monkeypatch.setenv("NEXUS_RELEASES_NPM_REGISTRY", "http://npm-registry.example.test/")
+    monkeypatch.setenv("NEXUS_RELEASES_PYTHON_INDEX", "http://python-index.example.test/simple/")
+
+
 @pytest.fixture
 def store(tmp_path: Path) -> Store:
     """Magazyn składnika `identity` z ośmioma wersjami i bez kanałów."""

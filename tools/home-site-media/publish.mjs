@@ -13,7 +13,7 @@ const { files, manifest } = readUsedMedia(root);
 const bySha = new Map(manifest.files.map((entry) => [entry.path, entry]));
 const errors = [];
 
-for (const file of files) if (!bySha.has(file)) errors.push(`plik ${file} użyty na stronach nie ma wpisu w manifeście deploy/media-manifest.json`);
+for (const file of files) if (!bySha.has(file)) errors.push(`plik ${file} użyty na stronach nie ma wpisu w manifeście apps/home-site/media-manifest.json`);
 for (const exceeded of exceedances(files.filter((file) => bySha.has(file)).map((file) => bySha.get(file)))) {
   errors.push(`${exceeded.path}: ${exceeded.kind} ${exceeded.size} B przekracza limit rozmiaru mediów ${exceeded.limit} B`);
 }

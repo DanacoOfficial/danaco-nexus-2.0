@@ -15,13 +15,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from server.pipeline import seal
 
 from nexus_releases import submission
 from nexus_releases.artifact import BuildRequest, build_artifact
 from nexus_releases.events import ReleaseLog
 from nexus_releases.intake import IntakeSettings, default_checks
 from nexus_releases.intake_checks import CheckSettings
+from nexus_releases.seal import seal
 
 from .helpers import PASSWORD, git
 

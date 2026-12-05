@@ -28,7 +28,7 @@ describe("adapter eksportu wersji 1 na 2", () => {
 
   it("przypisuje dokumentację portalu do pomocy Nexus AI", () => {
     const [item] = convertV1ToV2(exportV1({ documentation: [entry({ kind: "documentation", slug: "start" })] })).items;
-    assert.deepEqual([item.kind, item.app, item.former_urls[0]], ["pomoc", "ai", "/portal/dokumentacja/start"]);
+    assert.deepEqual([item.kind, item.app, item.former_urls[0]], ["help", "ai", "/portal/dokumentacja/start"]);
   });
 
   it("zapisuje dawny adres strony jako /portal/s/<adres>", () => {

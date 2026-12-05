@@ -7,8 +7,9 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-ROOT = Path(__file__).resolve().parents[2]
-PLATFORM_CONTRACTS = ROOT / "contracts" / "platform"
+REPOSITORY = Path(__file__).resolve().parents[3]
+ROOT = REPOSITORY / "apps" / "account-panel-web"
+PLATFORM_CONTRACTS = REPOSITORY / "contracts" / "schemas" / "account-panel"
 
 
 def load_json(path: Path) -> Any:
@@ -47,4 +48,4 @@ def test_invalid_manifest_is_rejected() -> None:
 
 
 def test_python_version_is_pinned_to_3_12() -> None:
-    assert (ROOT / ".python-version").read_text(encoding="utf-8").strip() == "3.12"
+    assert (REPOSITORY / ".python-version").read_text(encoding="utf-8").strip() == "3.12"

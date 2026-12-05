@@ -1,6 +1,6 @@
 # Fakty o planach
 
-Plik generowany poleceniem `python -m nexus_billing.catalog.facts --zapisz` z `pricing.json` i `tiers.yaml`. Nie edytuj go ręcznie.
+Plik generowany poleceniem `python -m nexus_billing.catalog.facts --write` z `pricing.json` i `tiers.yaml`. Nie edytuj go ręcznie.
 
 Wersja katalogu: 2026-10-04. Ceny netto; VAT 23%; płatność roczna to 11 × cena miesięczna.
 

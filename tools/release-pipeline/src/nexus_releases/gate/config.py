@@ -18,7 +18,7 @@ PROFILES = ("python", "node", "go", "rust", "shell", "web", "free", "package")
 LAYERS = ("foundation", "free", "premium")
 TOOL_VERSIONS_IN_REPOSITORY = Path("tools") / "release-pipeline" / "config" / "tool-versions.toml"
 TOOL_VERSIONS_IN_PACKAGE = Path("data") / "tool-versions.toml"
-FREE_LIST_IN_REPOSITORY = Path("contracts") / "free-without-ai.json"
+FREE_LIST_IN_REPOSITORY = Path("contracts") / "schemas" / "free-without-ai.json"
 FREE_LIST_IN_PACKAGE = Path("data") / "contracts" / "free-without-ai.json"
 
 

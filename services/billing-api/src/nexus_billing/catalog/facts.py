@@ -5,8 +5,8 @@
 
     python -m nexus_billing.catalog.facts            # lista faktów (Markdown)
     python -m nexus_billing.catalog.facts --json     # to samo jako JSON
-    python -m nexus_billing.catalog.facts --sprawdz  # cennik poprawny i docs/architecture/billing/pricing-facts.md aktualny
-    python -m nexus_billing.catalog.facts --zapisz   # zapisuje docs/architecture/billing/pricing-facts.md
+    python -m nexus_billing.catalog.facts --check  # cennik poprawny i docs/architecture/billing/pricing-facts.md aktualny
+    python -m nexus_billing.catalog.facts --write   # zapisuje docs/architecture/billing/pricing-facts.md
 
 Fakty nie są wpisywane drugi raz: ceny pochodzą z `pricing.json`, liczby limitów z `tiers.yaml`.
 Powierzchnie renderują liczby z pliku `dist/catalog/pricing.json`, więc teksty innych repozytoriów
@@ -149,7 +149,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _check(path: Path, expected: str) -> int:
     current = path.read_text(encoding="utf-8") if path.is_file() else None
     if current != expected:
-        print(f"{path} nie odpowiada cennikowi; uruchom --zapisz.", file=sys.stderr)
+        print(f"{path} nie odpowiada cennikowi; uruchom --write.", file=sys.stderr)
         return 1
     print(f"{path} aktualny.")
     return 0

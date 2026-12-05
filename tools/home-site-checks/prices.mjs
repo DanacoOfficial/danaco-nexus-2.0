@@ -43,11 +43,11 @@ function provenanceErrors(pricingPath) {
 function planErrors(pricing, pages) {
   const plans = pricing.premium?.plans ?? [];
   const html = pages.map((page) => visibleText(page.root)).join(" ");
-  const pricing = pages.some((page) => page.path === "/cennik");
+  const onPricingPage = pages.some((page) => page.path === "/cennik");
   return plans.flatMap((plan) => {
     const mentioned = html.includes(plan.name ?? plan.code);
     if (plan.internal && mentioned) return [`plan wewnętrzny ${plan.code} występuje w HTML`];
-    if (pricing && plan.sellable && !plan.internal && !mentioned) return [`plan ${plan.code} nie ma wiersza na /cennik`];
+    if (onPricingPage && plan.sellable && !plan.internal && !mentioned) return [`plan ${plan.code} nie ma wiersza na /cennik`];
     return [];
   });
 }

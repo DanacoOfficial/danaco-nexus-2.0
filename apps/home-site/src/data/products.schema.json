@@ -422,7 +422,7 @@
           "uniqueItems": true,
           "items": { "enum": ["web", "android", "ios", "windows", "linux", "macos"] }
         },
-        "availability": { "const": "dostepna" },
+        "availability": { "const": "available" },
         "media": { "type": "array", "items": { "$ref": "#/$defs/medium" } },
         "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } },
         "seo": { "$ref": "#/$defs/seo" },

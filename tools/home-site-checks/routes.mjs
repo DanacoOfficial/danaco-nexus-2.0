@@ -4,7 +4,7 @@ import { distDirectory, finish, inputsDirectory, readJson, root } from "./shared
 import { listFiles, pagePath } from "./html.mjs";
 
 const REQUIRED_IDS = ["home", "mail", "one", "cloud", "photos", "calendar", "contacts", "password", "wallet", "chat", "search", "agent", "ai", "memory", "workspace", "builder", "studio", "video", "audio", "agents"];
-const SOURCES = [join(root, "contracts/expectations/reserved-routes.json"), join(inputsDirectory, "reserved-routes.json")];
+const SOURCES = [join(root, "contracts/schemas/home-site/reserved-routes.json"), join(inputsDirectory, "reserved-routes.json")];
 
 function matches(route, urlPath) {
   const base = route.path.replace(/\/$/, "");

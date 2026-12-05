@@ -22,8 +22,8 @@ const areaCodes = new Set(products.areas.map((area) => area.code));
 for (const entry of entries) {
   if (entry.area && !areaCodes.has(entry.area)) errors.push(`${entry.id}: nieznany obszar ${entry.area}`);
   for (const link of entry.connections ?? []) {
-    if (!ids.includes(link.z)) errors.push(`${entry.id}: połączenie z nieznaną pozycją ${link.z}`);
-    if (link.z === entry.id) errors.push(`${entry.id}: połączenie z samą sobą`);
+    if (!ids.includes(link.app)) errors.push(`${entry.id}: połączenie z nieznaną pozycją ${link.app}`);
+    if (link.app === entry.id) errors.push(`${entry.id}: połączenie z samą sobą`);
   }
 }
 const orders = products.apps.map((entry) => entry.order);
