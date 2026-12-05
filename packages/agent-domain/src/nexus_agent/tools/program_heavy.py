@@ -52,13 +52,13 @@ HEAVY = (
 
 #: Środowiska Pythona z ciężkimi modelami: nazwy z katalogu (``python (lektor-chatterbox)``) i ze
 #: starego
-#: układu (``/danaco/programy/srodowiska/<nazwa>/bin/python``).
+#: układu (``/danaco-nexus/danaco-programs/srodowiska/<nazwa>/bin/python``).
 HEAVY_ENVIRONMENTS = (
     "awatar-", "lektor-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
 )  # fmt: skip
 
 
-#: Te same środowiska w układzie według dziedzin: katalog środowiska pod /danaco/programy.
+#: Te same środowiska w układzie według dziedzin: katalog środowiska pod /danaco-nexus/danaco-programs.
 HEAVY_DIRS = (
     "wideo/awatary/", "dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "obraz/ocena/",
     "3d/python-3d/", "obraz/python-obrazy/", "obraz/twarze/", "wideo/python-wideo/",
@@ -91,7 +91,7 @@ _HEAVY_PATTERN = re.compile(
     + "|".join(re.escape(name) for name in HEAVY_WHOLE_NAMES)
     + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(name) for name in HEAVY_ENVIRONMENTS)
-    + r")|/danaco/programy/(?:"
+    + r")|/danaco-nexus/danaco-programs/(?:"
     + "|".join(re.escape(directory) for directory in HEAVY_DIRS)
     + r")"
 )

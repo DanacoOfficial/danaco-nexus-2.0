@@ -73,14 +73,14 @@ def _sound_markers(file: Path) -> dict[str, str]:
 
 def test_recognizes_generative_programs() -> None:
     generative = provenance.generative
-    assert generative("sd-cpp") and generative("/danaco/programy/bin/acestep-ace-synth")
+    assert generative("sd-cpp") and generative("/danaco-nexus/danaco-programs/bin/acestep-ace-synth")
     assert generative("bash", "gen.sh", "acestep-ace-lm --models m --request podklad.json")
     assert generative("python (lektor-chatterbox)") and generative("python (stable-audio)")
-    assert generative("/danaco/programy/dzwiek/lektor/f5/srodowisko/bin/python")
-    assert generative("/danaco/programy/dzwiek/muzyka/acestep-cpp/program/src/build/ace-synth")
+    assert generative("/danaco-nexus/danaco-programs/dzwiek/lektor/f5/srodowisko/bin/python")
+    assert generative("/danaco-nexus/danaco-programs/dzwiek/muzyka/acestep-cpp/program/src/build/ace-synth")
     assert generative("piper", "--model", "pl.onnx")
     assert generative(
-        "bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu"
+        "bash", "run.sh", "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu"
     )
     # Bez fałszywych trafień: obróbka bez modelu, słowa zawierające nazwę programu.
     assert not generative("magick", "a.png", "b.jpg") and not generative(

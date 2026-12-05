@@ -24,7 +24,7 @@ Co widać w środku:
 * z ``/etc`` wyłącznie wykaz ``ETC_DOZWOLONE`` (certyfikaty, kroje, konsolidator, DNS, klucze
   darmowych API w ``/etc/danaco/klucze``) oraz generowane ``passwd``, ``group`` i ``hosts`` —
   konfiguracji serwera i jego usług nie widać;
-* ``/danaco/programy`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
+* ``/danaco-nexus/danaco-programs`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
   linters), bez którego moduł Kod nie miałby czym budować ani testować; pliki z sekretami
   w nim (``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestrów) są zasłonięte
   pustym plikiem (``pliki_sekretow``);

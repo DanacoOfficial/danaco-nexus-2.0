@@ -28,7 +28,7 @@ from nexus_agent.programs.catalog import _ENGINE, SKILL_NAME, areas_for_instruct
 #: usługi stref, ``WZORZEC-NARZEDZIA.md`` i frontmattera skilli maszyn — jedno źródło prawdy dla
 #: sesji
 #: kont serwera (serwer MCP ``danaco-programy``) i dla Nexusa.
-MACHINE = Path(os.environ.get("NEXUS_MACHINES", "/danaco/programy/katalog/maszyny.json"))
+MACHINE = Path(os.environ.get("NEXUS_MACHINES", "/danaco-nexus/danaco-programs/katalog/maszyny.json"))
 
 #: Role usługi stref, w których pracuje Nexus (produkcja i przedsionek) — tylko ich limity widzi
 #: agent.

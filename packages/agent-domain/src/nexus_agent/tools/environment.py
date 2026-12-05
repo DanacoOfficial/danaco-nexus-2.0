@@ -16,7 +16,7 @@ Maszyny stoją poza Nexusem: usługa ``danaco-srodowiska`` (konto techniczne z d
 i KVM) trzyma w każdej strefie jeden wzorzec, stałą liczbę gniazd (maszyn) i kolejkę z priorytetami
 (produkcja Nexusa przed pracą właściciela i agentów) — każda sesja startuje z czystego obrazu
 wzorcowego na własnej warstwie różnicowej, a po końcu sesji warstwa i katalog wymiany znikają.
-Program z ``/danaco/programy``, który projekt musi przerobić, trafia do maszyny operacją
+Program z ``/danaco-nexus/danaco-programs``, który projekt musi przerobić, trafia do maszyny operacją
 ``przeslij_program`` — katalog programów zostaje tylko do odczytu. Nexus łączy się z usługą
 gniazdem uniksowym (``Settings.environments_socket``) z serwera
 MCP, który działa poza piaskownicą — piaskownica nie dostaje ani tego gniazda, ani Dockera, ani KVM,

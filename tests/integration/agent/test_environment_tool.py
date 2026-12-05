@@ -376,13 +376,13 @@ def test_log_saves_logcat_in_project(context: ToolContext, service: ServicesStub
 def test_upload_program_to_machine(context: ToolContext, service: ServicesStub) -> None:
     service.response["przeslij-program"] = {
         "ok": True,
-        "wynik": {"program": "kod/scrcpy", "w_maszynie": "/home/danaco/programy/scrcpy"},
+        "wynik": {"program": "kod/scrcpy", "w_maszynie": "/home/danaco-nexus/danaco-programs/scrcpy"},
     }
     result = _call(context, operation="przeslij_program", zone="linux", program="scrcpy")
     assert (
         service.tasks[-1]["op"] == "przeslij-program" and service.tasks[-1]["program"] == "scrcpy"
     )
-    assert "/home/danaco/programy/scrcpy" in result.summary
+    assert "/home/danaco-nexus/danaco-programs/scrcpy" in result.summary
     with pytest.raises(ToolError):
         _call(context, operation="przeslij_program", zone="linux")
 

@@ -11,7 +11,7 @@
 
 """Wszystkie programy serwera w rozmowie: spis i uruchamianie w piaskownicy.
 
-Na serwerze stoi ponad 500 programów (``/danaco/programy``). Nexus ma do użycia wszystkie,
+Na serwerze stoi ponad 500 programów (``/danaco-nexus/danaco-programs``). Nexus ma do użycia wszystkie,
 nie tylko te z własnym narzędziem, a agent nie dostaje gotowców robiących pracę za model:
 drzewo dziedzin ma w instrukcji serwera narzędzi (``program_catalog.dziedziny_dla_instrukcji``)
 i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
@@ -93,7 +93,7 @@ from nexus_agent.tools.program_sites import (
 )
 
 #: Katalogi, z których ``run_program`` przyjmuje program podany pełną ścieżką.
-PROGRAM_DIRECTORIES = ("/danaco/programy/", "/usr/bin/", "/usr/local/bin/")
+PROGRAM_DIRECTORIES = ("/danaco-nexus/danaco-programs/", "/usr/bin/", "/usr/local/bin/")
 
 
 MAX_RESULTS = 40
@@ -112,10 +112,10 @@ def _program(command: str) -> str:
         raise ToolError(f"{command}: {reason}.")
     if "/" in command:
         # Środowiska Pythona i skrypty programów nie mają własnej nazwy w PATH
-        # (np. /danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python).
+        # (np. /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python).
         path = os.path.normpath(command)
         if not path.startswith(PROGRAM_DIRECTORIES):
-            raise ToolError("Program podany ścieżką musi leżeć w /danaco/programy albo /usr/bin.")
+            raise ToolError("Program podany ścieżką musi leżeć w /danaco-nexus/danaco-programs albo /usr/bin.")
         if not (os.path.isfile(path) and os.access(path, os.X_OK)):
             raise ToolError(f"Nie ma programu {path} — sprawdź ścieżkę w program_instrukcja.")
         if program_catalog.nexus_service(path):

@@ -93,7 +93,7 @@ class Settings(BaseSettings):
     languagetool_url: str = "http://127.0.0.1:8010"
     realesrgan_dir: Path = program_path("realesrgan")
     whisper_python: str = str(program_path("mowa", "bin", "python"))
-    whisper_model_dir: Path = Path("/danaco/programy/modele/mowa")
+    whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/mowa")
 
     # Research: pobieranie stron i wyszukiwanie.
     research_page_max_mb: int = 8
@@ -120,7 +120,7 @@ class Settings(BaseSettings):
     code_git_email: str = "agent@nexus.invalid"
     clone_timeout_s: int = 600
     site_max_mb: int = 200
-    rembg_bin: str = "/danaco/programy/bin/rembg"
+    rembg_bin: str = "/danaco-nexus/danaco-programs/bin/rembg"
     rembg_model: str = ""
     rembg_fast_model: str = "isnet-general-use"
     translate_model: str = "claude-sonnet-5"

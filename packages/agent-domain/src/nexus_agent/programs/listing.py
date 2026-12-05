@@ -29,9 +29,9 @@ import sys
 import unicodedata
 from typing import Any
 
-PROGRAMS_DIR = os.environ.get("DANACO_PROGRAMY", "/danaco/programy")
-REGISTRY_DIR = os.environ.get("DANACO_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr")
-SKILLS_DIR = os.environ.get("DANACO_SKILLE_PROGRAMOW", "/danaco/programy/katalog/skille")
+PROGRAMS_DIR = os.environ.get("DANACO_PROGRAMY", "/danaco-nexus/danaco-programs")
+REGISTRY_DIR = os.environ.get("DANACO_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr")
+SKILLS_DIR = os.environ.get("DANACO_SKILLE_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/skille")
 CATEGORIES = {
     "kod": "Kod i języki",
     "web": "Web",

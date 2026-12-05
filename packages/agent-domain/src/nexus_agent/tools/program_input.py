@@ -27,7 +27,7 @@ class StartInput(ToolInput):
         description="Nazwa programu z dziedziny (server_programs), np. lilypond, darktable-cli, \
 openscad, "
         "bash, środowisko Pythona, np. python-dzwiek, albo pełna ścieżka, np. "
-        "/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python.",
+        "/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python.",
     )
     arguments: list[str] = Field(
         default_factory=list,

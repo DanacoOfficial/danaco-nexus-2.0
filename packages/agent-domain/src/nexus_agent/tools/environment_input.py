@@ -148,7 +148,7 @@ projektu tylko '
         description="przeslij_program: program z katalogu programów serwera — ścieżka (np. \
 kod/bundletool) "
         "albo nazwa polecenia (np. scrcpy). Trafia do maszyny (linux: \
-/home/danaco/programy/<nazwa>, "
+/home/danaco-nexus/danaco-programs/<nazwa>, "
         "windows: C:\\praca\\programy\\<nazwa>, android: /data/local/tmp/programy/<nazwa>); tam go "
         "przerabiasz i budujesz.",
     )

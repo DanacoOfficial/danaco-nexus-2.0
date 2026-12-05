@@ -27,7 +27,7 @@ import { pathToFileURL } from "node:url";
 
 // Playwright stoi we wspólnych modułach serwera, a nie obok tego pliku — ESM nie czyta
 // NODE_PATH, więc ścieżkę podaje serwer (NEXUS_PLAYWRIGHT) i importujemy ją wprost. Bez niej:
-// moduły globalne tego Node'a (<node>/lib/node_modules), w każdym układzie /danaco/programy.
+// moduły globalne tego Node'a (<node>/lib/node_modules), w każdym układzie /danaco-nexus/danaco-programs.
 const PLAYWRIGHT =
   process.env.NEXUS_PLAYWRIGHT ||
   path.join(path.dirname(process.execPath), "..", "lib", "node_modules", "playwright");

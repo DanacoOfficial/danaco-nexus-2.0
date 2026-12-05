@@ -253,18 +253,18 @@ def test_secrets_preparation_does_not_block_event_loop(
 
 
 @pytest.mark.skipif(
-    not Path("/danaco/programy/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
+    not Path("/danaco-nexus/danaco-programs/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
 )
 def test_toolchain_programs_work_with_masking(tmp_path: Path) -> None:
     """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,
     a plik ``tokenizer.json`` modelu i ``go.env`` zostają czytelne."""
     bwrap_secrets.forget_secrets()
-    tokenizer = next(Path("/danaco/programy/modele").glob("*/tokenizer.json"), None)
+    tokenizer = next(Path("/danaco-nexus/danaco-programs/modele").glob("*/tokenizer.json"), None)
     commands = [
-        "/danaco/programy/kod/go/go/bin/go version",
-        "/danaco/programy/kod/node/bin/node --version",
-        "/danaco/programy/kod/python/srodowiska/narzedzia/bin/python3 --version",
-        "test -s /danaco/programy/kod/go/go/go.env && echo GO-ENV",
+        "/danaco-nexus/danaco-programs/kod/go/go/bin/go version",
+        "/danaco-nexus/danaco-programs/kod/node/bin/node --version",
+        "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3 --version",
+        "test -s /danaco-nexus/danaco-programs/kod/go/go/go.env && echo GO-ENV",
     ]
     if tokenizer is not None:
         commands.append(f"test -s {tokenizer} && echo TOKENIZER")

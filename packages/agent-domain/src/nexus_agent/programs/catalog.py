@@ -9,7 +9,7 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-"""Programy serwera a agent: katalog ``/danaco/programy`` i droga do każdego programu.
+"""Programy serwera a agent: katalog ``/danaco-nexus/danaco-programs`` i droga do każdego programu.
 
 Na serwerze stoi ponad tysiąc programów. Agent, który widzi tylko programy z własnym narzędziem
 w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (np. tworzyć muzyki),
@@ -41,13 +41,13 @@ from typing import Any
 
 from nexus_agent.programs import paths as program_paths
 
-REGISTRY = Path(os.environ.get("NEXUS_PROGRAM_REGISTRY", "/danaco/programy/katalog/rejestr"))
+REGISTRY = Path(os.environ.get("NEXUS_PROGRAM_REGISTRY", "/danaco-nexus/danaco-programs/katalog/rejestr"))
 
 
 #: Instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/`` oraz mapa
 #: polecenie → id w ``indeks.json`` (``deploy/serwer/indeks-skilli.py``). Na starym serwerze
 #: katalogu nie ma — indeks instrukcji nie ma wtedy znaczników, a narzędzie mówi to wprost.
-SKILLS = Path(os.environ.get("NEXUS_PROGRAM_SKILLS", "/danaco/programy/katalog/skille"))
+SKILLS = Path(os.environ.get("NEXUS_PROGRAM_SKILLS", "/danaco-nexus/danaco-programs/katalog/skille"))
 
 
 SKILL_INDEX = "indeks.json"

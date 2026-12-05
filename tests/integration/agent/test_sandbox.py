@@ -96,7 +96,7 @@ def test_other_server_projects_are_invisible(tmp_path: Path) -> None:
 
 def test_toolchain_stays_available(tmp_path: Path) -> None:
     """Bez programów serwera moduł Kod nie miałby czym budować ani testować."""
-    assert "bin" in in_sandbox("ls /danaco/programy", tmp_path)
+    assert "bin" in in_sandbox("ls /danaco-nexus/danaco-programs", tmp_path)
 
 
 def test_write_outside_given_directory_is_impossible(tmp_path: Path) -> None:
@@ -255,7 +255,7 @@ SERVER_VARIABLE = ("NEXUS_SERVER_PROBE_VARIABLE", "wartosc-serwera-w216")
 VIEW_SCRIPT = (
     "for p in " + " ".join(HIDDEN) + "; do "
     '[ -e "$p" ] && echo "WIDAC $p: $(ls -A "$p" 2>&1 | tr "\\n" " ")"; done; '
-    "touch /danaco/programy/proba-w216 2>/dev/null && echo ZAPIS-W-PROGRAMACH; "
+    "touch /danaco-nexus/danaco-programs/proba-w216 2>/dev/null && echo ZAPIS-W-PROGRAMACH; "
     "cat /etc/ssl/certs/ca-certificates.crt >/dev/null && echo CERTYFIKATY; "
     "grep -l wartosc-serwera-w21[6] /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null; "
     "echo KONIEC"
@@ -267,7 +267,7 @@ def _check_view(output: str, *mounted: Path) -> None:
     mounted = (*mounted, API_KEYS)
     assert "KONIEC" in output and "CERTYFIKATY" in output, output
     assert "ZAPIS-W-PROGRAMACH" not in output, "łańcuch narzędzi musi być tylko do odczytu"
-    assert not Path("/danaco/programy/proba-w216").exists()
+    assert not Path("/danaco-nexus/danaco-programs/proba-w216").exists()
     assert "/proc/" not in output, f"środowisko serwera widać w procesie piaskownicy: {output}"
     for row in output.splitlines():
         if not row.startswith("WIDAC "):

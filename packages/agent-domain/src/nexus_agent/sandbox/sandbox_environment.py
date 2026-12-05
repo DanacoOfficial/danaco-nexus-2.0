@@ -38,7 +38,7 @@ def base_environment(extra: dict[str, str] | None = None, *, home: str = "") -> 
     uzupełniać przy każdej nowej zmiennej, a zapomnienie kończy się wyciekiem.
     """
     clean = {name: os.environ[name] for name in ALLOWED_ENV_VARS if name in os.environ}
-    clean.setdefault("PATH", "/danaco/programy/bin:/usr/local/bin:/usr/bin:/bin")
+    clean.setdefault("PATH", "/danaco-nexus/danaco-programs/bin:/usr/local/bin:/usr/bin:/bin")
     if home:
         clean["HOME"] = home
         clean["TMPDIR"] = home

@@ -88,7 +88,7 @@ _GENERATIVE_PATTERN = re.compile(
     + "|".join(re.escape(name) for name in GENERATIVE_WHOLE_NAMES)
     + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(name) for name in GENERATIVE_ENVIRONMENT)
-    + r")|/danaco/programy/(?:"
+    + r")|/danaco-nexus/danaco-programs/(?:"
     + "|".join(re.escape(directory) for directory in GENERATIVE_DIRECTORIES)
     + r")"
 )

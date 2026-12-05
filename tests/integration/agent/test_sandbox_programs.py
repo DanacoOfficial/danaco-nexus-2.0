@@ -42,12 +42,12 @@ def test_programs_environment_redirects_writes_outside_toolchain(
     zależności budów — pamięć konta; sekrety nie wchodzą wcale."""
     system = tmp_path / "environment"
     system.write_text(
-        'PATH="/danaco/programy/bin:/usr/bin"\n'
-        "CARGO_HOME=/danaco/programy/kod/rust/cargo\n"
-        "PNPM_CONFIG_STORE_DIR=/danaco/programy/zasoby/pnpm/store\n"
+        'PATH="/danaco-nexus/danaco-programs/bin:/usr/bin"\n'
+        "CARGO_HOME=/danaco-nexus/danaco-programs/kod/rust/cargo\n"
+        "PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-programs/zasoby/pnpm/store\n"
         "GRADLE_USER_HOME=/danaco/cache/gradle\n"
         "GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches\n"
-        "JAVA_HOME=/danaco/programy/kod/java/jdk-21\n"
+        "JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21\n"
         "STRIPE_API_KEY=sk_live_nie\n",
         encoding="utf-8",
     )
@@ -55,7 +55,7 @@ def test_programs_environment_redirects_writes_outside_toolchain(
     home, memory = tmp_path / "dom", tmp_path / "pamiec"
 
     variables = sandbox_environment.program_environment(home, memory=memory)
-    assert variables["PATH"] == "/danaco/programy/bin:/usr/bin"
+    assert variables["PATH"] == "/danaco-nexus/danaco-programs/bin:/usr/bin"
     assert variables["CARGO_HOME"] == str(home / ".cargo")
     assert variables["GRADLE_USER_HOME"] == str(memory / "gradle")
     assert variables["PNPM_CONFIG_STORE_DIR"] == str(memory / "pnpm" / "store")
@@ -64,7 +64,7 @@ def test_programs_environment_redirects_writes_outside_toolchain(
     assert variables["MAVEN_OPTS"] == maven
     # Wspólne pamięci tylko do odczytu i położenia SDK zostają.
     assert variables["GRADLE_RO_DEP_CACHE"] == "/danaco/cache/gradle/caches"
-    assert variables["JAVA_HOME"] == "/danaco/programy/kod/java/jdk-21"
+    assert variables["JAVA_HOME"] == "/danaco-nexus/danaco-programs/kod/java/jdk-21"
     assert "STRIPE_API_KEY" not in variables
     # Bez pamięci konta (konto próbne) zależności zostają w katalogu uruchomienia.
     without_memory = sandbox_environment.program_environment(home)

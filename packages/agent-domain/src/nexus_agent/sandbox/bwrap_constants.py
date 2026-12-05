@@ -121,7 +121,7 @@ SYSTEM_LINKS = (
 
 
 # Łańcuch narzędzi serwera: programy, nie dane. Bez tego moduł Kod nie ma czym pracować.
-TOOLCHAIN = Path("/danaco/programy")
+TOOLCHAIN = Path("/danaco-nexus/danaco-programs")
 
 
 # --- pliki z sekretami w łańcuchu narzędzi -------------------------------------------------
@@ -216,7 +216,7 @@ ALLOWED_ENV_VARS = (
 # --- środowisko programów serwera ----------------------------------------------------------
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
-# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco/programy`` i
+# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs`` i
 # ``/danaco/cache``
 # są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
@@ -300,7 +300,7 @@ SIZE_MARKER = ".rozmiar-sprawdzony"
 # zakłada ``.gradle``, ``build`` i ``.kotlin`` w katalogu wtyczki Gradle
 # ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build” i wymaga zapisywalnego
 # katalogu — bez tego „The settings are not yet available for build.”); Lighthouse (``smokehouse``)
-# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: ``/danaco/programy``
+# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: ``/danaco-nexus/danaco-programs``
 # bez zapisu i bez kopii programów w zadaniach):
 #
 # * plik zmieniany w miejscu (blokada) — pusty plik zadania podpięty na jego miejsce;

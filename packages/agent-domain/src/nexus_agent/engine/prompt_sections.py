@@ -140,7 +140,7 @@ plików wynikowych, ograniczenia."""
 
 LIBRARIES_SECTION = """
 ## Biblioteki materiałów serwera
-Wszystko poniżej leży w /danaco/programy i programy w run_program czytają to wprost, bez \
+Wszystko poniżej leży w /danaco-nexus/danaco-programs i programy w run_program czytają to wprost, bez \
 kopiowania. \
 Nic nie jest narzucone: przeglądasz, porównujesz i wybierasz sam. Przy materiałach pilnujesz \
 licencji (jest w opisie każdej pozycji) i mówisz użytkownikowi, gdy wymaga wskazania autora.
@@ -152,7 +152,7 @@ licencji (jest w opisie każdej pozycji) i mówisz użytkownikowi, gdy wymaga ws
 ENVIRONMENT_SECTION = """
 ## Środowisko pracy
 - run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog, \
-do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami, \
+do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami, \
 modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. Z parametrem \
 `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do \
 odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu serwera \

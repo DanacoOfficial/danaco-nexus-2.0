@@ -193,34 +193,34 @@ def test_text_file_names_without_paths(harness: ToolHarness) -> None:
 def test_heavy_programs_go_through_queue() -> None:
     from nexus_agent.tools.program_heavy import _heavy
 
-    assert _heavy("sd-cpp") and _heavy("blender") and _heavy("/danaco/programy/bin/whisperx")
-    assert _heavy("ocr-vlm") and _heavy("/danaco/programy/bin/bielik-minitron") and _heavy("pllum")
+    assert _heavy("sd-cpp") and _heavy("blender") and _heavy("/danaco-nexus/danaco-programs/bin/whisperx")
+    assert _heavy("ocr-vlm") and _heavy("/danaco-nexus/danaco-programs/bin/bielik-minitron") and _heavy("pllum")
     assert _heavy("moondream") and _heavy("bash", "t.sh", "madlad --tekst plik.txt")
-    assert _heavy("/danaco/programy/srodowiska/awatar-musetalk/bin/python")
+    assert _heavy("/danaco-nexus/danaco-programs/srodowiska/awatar-musetalk/bin/python")
     # Ciężki model wołany ze skryptu bash też idzie przez kolejkę.
-    assert _heavy("bash", "run.sh", "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu")
+    assert _heavy("bash", "run.sh", "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu")
     assert _heavy(
-        "/danaco/programy/srodowiska/wideo/bin/python", "/danaco/programy/practical-rife/x.py"
+        "/danaco-nexus/danaco-programs/srodowiska/wideo/bin/python", "/danaco-nexus/danaco-programs/practical-rife/x.py"
     )
     assert not _heavy("typst") and not _heavy("bash", "echo raport > wynik.txt")
-    assert not _heavy("/danaco/programy/srodowiska/dzwiek/bin/python", "glosnosc.py")
+    assert not _heavy("/danaco-nexus/danaco-programs/srodowiska/dzwiek/bin/python", "glosnosc.py")
     # Układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
-    assert _heavy("/danaco/programy/wideo/awatary/musetalk/srodowisko/bin/python")
-    assert _heavy("/danaco/programy/dzwiek/lektor/f5/srodowisko/bin/python")
+    assert _heavy("/danaco-nexus/danaco-programs/wideo/awatary/musetalk/srodowisko/bin/python")
+    assert _heavy("/danaco-nexus/danaco-programs/dzwiek/lektor/f5/srodowisko/bin/python")
     assert _heavy("acestep-ace-lm", "--request", "podklad.json")
-    assert _heavy("/danaco/programy/bin/acestep-ace-synth")
+    assert _heavy("/danaco-nexus/danaco-programs/bin/acestep-ace-synth")
     assert _heavy("python (lektor-chatterbox)") and _heavy("python (obrazy)")
     assert _heavy(
-        "bash", "skrypt.sh", "/danaco/programy/obraz/twarze/srodowisko/bin/python napraw.py"
+        "bash", "skrypt.sh", "/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/python napraw.py"
     )
-    assert not _heavy("/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
+    assert not _heavy("/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
     assert not _heavy("python (dzwiek)") and not _heavy("python (narzedzia)")
     # Modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja katalogu 28.09.2026).
-    assert _heavy("florence2") and _heavy("/danaco/programy/bin/pycaps") and _heavy("easyocr")
+    assert _heavy("florence2") and _heavy("/danaco-nexus/danaco-programs/bin/pycaps") and _heavy("easyocr")
     assert _heavy("paddleocr", "pp_structurev3", "-i", "skan.png") and _heavy("python-paddleocr")
     assert _heavy("bash", "ocr.sh", "paddleocr ocr -i strona.png --lang pl")
     assert _heavy("pbrt", "scena.pbrt") and _heavy("python-bpy") and _heavy("NatronRenderer")
-    assert _heavy("/danaco/programy/bin/sonarqube", "start")
+    assert _heavy("/danaco-nexus/danaco-programs/bin/sonarqube", "start")
     # Bez fałszywych trafień: lekki program o tym samym przedrostku, klient SonarQube, nazwy plików.
     assert not _heavy("pbrt-imgtool", "convert", "a.exr") and not _heavy("sonar-scanner")
     assert not _heavy("bash", "skrypt.sh", "cat wynik_easyocr.json raport-pycaps.txt")
@@ -283,14 +283,14 @@ def test_catalog_entry_with_descriptive_name(registry_dir: Path, tmp_path: Path)
          "do_czego": "Dźwięk.", "kiedy_uzywac": ["dzwiek"]},
         {"polecenie": "comfyui (main.py)", "sciezka": str(tmp_path / "main.py"), "dzial": "grafika",
          "do_czego": "Przepływy obrazu.", "kiedy_uzywac": ["obraz"],
-         "wywolanie": "cd /danaco/programy/comfyui && .venv/bin/python main.py --cpu"},
+         "wywolanie": "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu"},
     ]  # fmt: skip
     (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
     (registry_dir / "srodowiska.json").write_text(
         json.dumps({"dzial": "x", "narzedzia": entries}), encoding="utf-8"
     )
     assert _program("python (dzwiek)") == str(srodowisko)
-    with pytest.raises(ToolError, match="bash -c: cd /danaco/programy/comfyui"):
+    with pytest.raises(ToolError, match="bash -c: cd /danaco-nexus/danaco-programs/comfyui"):
         _program("comfyui (main.py)")
 
 
@@ -299,14 +299,14 @@ def test_program_given_by_full_path(harness: ToolHarness) -> None:
     script = ["-c", "echo $DISPLAY. > e.txt"]
     result = call(harness, "run_program", command="/usr/bin/bash", arguments=script)
     assert result.files[0].path.read_text(encoding="utf-8").strip() == "."
-    with pytest.raises(ToolError, match="/danaco/programy"):
+    with pytest.raises(ToolError, match="/danaco-nexus/danaco-programs"):
         call(
             harness,
             "run_program",
             command="/danaco/nexus/aplikacja/produkcja/konfiguracja/nexus.env",
         )
     with pytest.raises(ToolError, match="Nie ma programu"):
-        call(harness, "run_program", command="/danaco/programy/nie-ma-takiego")
+        call(harness, "run_program", command="/danaco-nexus/danaco-programs/nie-ma-takiego")
 
 
 def test_symlink_to_nexus_service_unavailable_by_path_and_name(

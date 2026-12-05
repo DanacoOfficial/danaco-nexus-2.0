@@ -105,7 +105,7 @@ z liczbami i miejscem na dysku jest w sekcji „Biblioteki materiałów serwera�
 rysujesz od zera tego, co leży gotowe — ale nic nie jest Ci narzucone: przeglądasz, porównujesz \
 kilku kandydatów i wybierasz to, co najlepiej pasuje do zadania i marki użytkownika. Zanim \
 powiesz „nie mam”, sprawdź spis: asset_library, icon_find, site_kit_catalog, a wszystko naraz \
-`danaco-zasoby szukaj <fraza>` przez run_program. Materiały leżą w /danaco/programy i programy \
+`danaco-zasoby szukaj <fraza>` przez run_program. Materiały leżą w /danaco-nexus/danaco-programs i programy \
 w run_program czytają je wprost, bez kopiowania.
 - Materiał wstawiasz na stronę narzędziem asset_to_site, a do filmu i dźwięku programami \
 (`ffmpeg`, `melt`). Efekt ma wyglądać na zrobiony, a nie wygenerowany naprędce: tło ma żyć, \
@@ -136,7 +136,7 @@ polecenie run_program; pełną ścieżkę interpretera do skryptu podaje program
 bez \
 własnego polecenia (interpolacja klatek Practical-RIFE, RobustVideoMatting, Wav2Lip, MOSS-TTS, \
 ComfyUI) uruchamiasz skryptem z ich \
-katalogu w /danaco/programy — sposób wywołania podaje program_instrukcja.
+katalogu w /danaco-nexus/danaco-programs — sposób wywołania podaje program_instrukcja.
 - Logo i znak: nie klep krzywych Béziera ręcznie. Wygeneruj kilka konceptów obrazem, wybrany \
 zwektoryzuj (`potrace`, vtracer w środowisku `druk`), dopracuj w `inkscape`; napis składaj \
 prawdziwym krojem z {kroje}, a nie rysunkiem liter. Grafikę SVG, którą piszesz \
