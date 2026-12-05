@@ -4,7 +4,7 @@ import { distDirectory, finish, readJson } from "./shared.mjs";
 import { loadPages } from "./html.mjs";
 
 const TIMEOUT_MS = 15000;
-const OWN_HOSTS = /(^|\.)Nexus 1.0\.pl$/;
+const OWN_HOSTS = /(^|\.)danaco-nexus\.pl$/;
 const exceptions = readJson(join(dirname(fileURLToPath(import.meta.url)), "external-links-exceptions.json")).exceptions;
 
 async function status(url) {
