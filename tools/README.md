@@ -1,21 +1,41 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
-# repositories/danaco-nexus-2.0/tools — narzędzia pracy z repozytorium
+# tools
 
 ## Cel
-Narzędzia obsługi repozytorium Nexusa 2.0, które nie są częścią żadnego elementu ani wydania: hooki gita
-uruchamiane przy pracy z klonem (`core.hooksPath = tools/git-hooks`).
 
-## Kto korzysta
-Git w klonie `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0` (hook `pre-push` przy
-każdym push, także przez `sudo danaco-git-push`), sesje Danaco Agent prowadzące rozwój.
+Narzędzia deweloperskie i generatory repozytorium, które nie należą do żadnej aplikacji, usługi ani pakietu i nie trafiają do wydania. Każde narzędzie leży we własnym podkatalogu `tools/<nazwa>/` z plikiem `README.md` opisującym cel, wymagania, uruchomienie i zmienne środowiska.
+
+## Wymagania
+
+Wymagania zależą od narzędzia i są opisane w jego `README.md`. Skrypty powłoki wymagają bash w wersji 4 lub nowszej, skrypty Pythona wymagają Pythona 3.12 lub nowszego, skrypty Node.js wymagają Node.js 26.
+
+## Szybki start
+
+Z korzenia repozytorium uruchamia się narzędzie ścieżką względną, na przykład `tools/<nazwa>/<skrypt>`. Narzędzia nie czytają niczego spoza repozytorium poza zmiennymi środowiska wymienionymi w ich opisach.
 
 ## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten opis | danaco-official | tak |
-| `git-hooks/` | hooki gita repozytorium (`core.hooksPath`); `pre-push` według wzorca `/danaco-nexus/danaco-config/danaco-server-config/projects/template-monorepo/repository/pre-push`: push do `main` tylko z sesji odblokowanej, bez nadpisywania historii, gitleaks = 0 | danaco-official | tak |
 
-## Sprzątanie
-Nic nie przyrasta; zmiany przez commit w repozytorium.
+| Katalog | Rola |
+|---|---|
+| `release-pipeline/` | potok kontroli jakości, artefaktów i rejestru wydań (`nexus-releases`) |
+| `repository-template/` | szablon nowego repozytorium składnika używany przez `release-pipeline` |
+| `design-config/`, `design-codemods/` | wspólna konfiguracja narzędzi systemu wyglądu i kodemody |
+| `home-site-checks/`, `home-site-content/`, `home-site-downloads/`, `home-site-media/`, `home-site-schema/`, `home-site-screenshots/` | kontrole, treści, pobrania, media, schematy i zrzuty ekranu witryny Nexus Home |
+| `platform-check-retired-names/` | kontrola nazw wycofanych w kontraktach, platformie i potoku wydań |
+| `account-panel-export-openapi.py`, `chat-generate-openapi.py`, `cloud-generate-openapi.py` | generatory dokumentów OpenAPI usług |
+| `billing-eslint-rules.mjs`, `billing-gitleaks.toml`, `one-gitleaks.toml` | reguły kontroli kodu i sekretów składników |
+| `one-security-scan.sh`, `one-verify-mermaid.sh`, `one-verify-research-paths.sh` | kontrole bezpieczeństwa i dokumentacji Nexus One |
+| `run-tests.sh` | testy wszystkich składników albo wskazanych (`tools/run-tests.sh [fast] [składnik...]`) |
+| `secret-scan.sh`, `secret-patterns.txt` | kontrola wzorców sekretów w zmianach (hak `pre-commit`) |
+
+Hooki gita repozytorium leżą w katalogu `.githooks/` w korzeniu, a nie w tym katalogu.
+
+## Polecenia budowy i testów
+
+Narzędzia mają testy w `tools/<nazwa>/tests/`; polecenie testów podaje `README.md` narzędzia.
+
+## Zmienne środowiska
+
+Zmienne środowiska narzędzia, ich wartości domyślne i znaczenie opisuje `README.md` narzędzia; wzór wartości leży w pliku `.env.example` w korzeniu repozytorium.

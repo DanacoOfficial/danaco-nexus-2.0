@@ -1,0 +1,50 @@
+
+import Icon from "./icon.astro";
+import { agentPage } from "../lib/products.js";
+
+const { steps, commands, privacy, tools } = agentPage;
+---
+<section class="section" aria-labelledby="steps">
+  <div class="container">
+    <div class="section__head"><h2 class="title-lg" id="steps">{kroki.naglowek}</h2><p class="lead">{kroki.opis}</p></div>
+    <ol class="steps">
+      {steps.items.map((step: any) => (
+        <li class="card"><span class="steps__number" aria-hidden="true">{step.number}</span><h3>{step.tytul}</h3><p>{step.description}</p><p class="note">{step.znacznik}</p></li>
+      ))}
+    </ol>
+  </div>
+</section>
+<section class="section" aria-labelledby="commands">
+  <div class="container">
+    <div class="section__head"><h2 class="title-lg" id="commands">{polecenia.naglowek}</h2><p class="lead">{polecenia.opis}</p></div>
+    {commands.topics.map((theme: any) => (
+      <div class="area">
+        <h3>{theme.name}</h3>
+        <ul class="grid">
+          {theme.commands.map((command: any) => (
+            <li class="card command">
+              <p class="command__prompt">{command.body}</p>
+              <ol class="command__steps">{command.steps.map((step: string) => <li>{step}</li>)}</ol>
+              <p class="chip"><Icon name="file" />{command.result.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+<section class="section" aria-labelledby="privacy">
+  <div class="container">
+    <div class="section__head"><h2 class="title-lg" id="privacy">{prywatnosc.naglowek}</h2><p class="lead">{prywatnosc.opis}</p></div>
+    <ul class="checklist">
+      {privacy.points.map((point: any) => <li><Icon name="check" /><span><strong>{point.title}.</strong> {point.opis}</span></li>)}
+    </ul>
+  </div>
+</section>
+<section class="section" aria-labelledby="tools">
+  <div class="container premium-frame">
+    <h2 id="tools">{narzedzia.naglowek}</h2>
+    <p>{tools.opis}</p>
+    <div class="hero__actions"><a class="button button--secondary" href="/premium/agent/tools">{narzedzia.wezwanie}</a></div>
+  </div>
+</section>

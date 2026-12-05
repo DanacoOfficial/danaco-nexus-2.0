@@ -1,7 +1,0 @@
-# Windows x64 — budowa deweloperska z Linuksa (MSVC i Windows SDK z /danaco-nexus/danaco-programs/kod/msvc, ADR-0051):
-# szybka kompilacja do weryfikacji nakładki i testów na maszynie Windows 11. Nie jest artefaktem wydania.
-import("//nexus/build/args/common.gni")
-target_os = "win"
-target_cpu = "x64"
-is_official_build = false
-symbol_level = 0

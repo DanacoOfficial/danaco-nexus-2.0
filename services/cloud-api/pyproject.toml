@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+[project]
+name = "nexus-cloud-api"
+version = "0.0.0"
+description = "Usługa API Nexus Cloud (/api/cloud/v1)"
+requires-python = "==3.12.*"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.34",
+  "httpx>=0.28",
+  "sqlalchemy[asyncio]>=2.0",
+  "psycopg[binary]>=3.2",
+  "nexus-api-contracts",
+  "nexus-events",
+  "alembic>=1.18",
+]
+
+[project.scripts]
+nexus-cloud-api = "nexus_cloud.server:main"
+nexus-cloud-worker = "nexus_cloud.worker:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexus_cloud"]
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-cov>=7", "ruff>=0.15", "mypy>=1.19"]
+
+# Pakiety kontraktów leżą w korzeniu repozytorium (packages/*) i należą do obszaru roboczego uv.
+[tool.uv.sources]
+nexus-api-contracts = { workspace = true }
+nexus-events = { workspace = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+
+[tool.coverage.run]
+branch = true
+parallel = true
+patch = ["subprocess"]
+source = ["nexus_cloud"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
+
+[tool.mypy]
+strict = true
+mypy_path = "src:tests"
+files = ["src", "tests"]
+explicit_package_bases = true
+
+# Pakiety kontraktów nie dostarczają znacznika py.typed; analiza ich źródeł zastępuje stuby.
+[[tool.mypy.overrides]]
+module = ["nexus_api_contracts.*", "nexus_events.*", "valkey.*"]
+follow_untyped_imports = true

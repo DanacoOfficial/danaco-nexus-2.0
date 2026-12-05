@@ -1,0 +1,32 @@
+
+import sitemap from "../data/sitemap.json";
+import { loginUrl, signupUrl } from "../lib/urls.js";
+import Icon from "./icon.astro";
+
+interface Props {
+  section?: string;
+  path: string;
+}
+const { section = "", path } = Astro.props;
+const current = (key: string) => (key === section ? "page" : undefined);
+---
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="nav__logo" href="/"><img src="/marka/logo/logo-horizontal-on-dark.svg" alt="Nexus, strona główna" width="152" height="24" data-logo></a>
+    <nav class="nav__links" aria-label="Główna">
+      {sitemap.navigation.map((item) => <a href={item.path} aria-current={current(item.key)}>{item.label}</a>)}
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__login" href={loginUrl()}>Zaloguj się</a>
+      <a class="button button--primary button--small nav__signup" href={signupUrl({ page: path })}>Załóż konto</a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <Icon name="menu" /><span class="visually-hidden">Menu</span>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Menu" hidden>
+    {sitemap.navigation.map((item) => <a href={item.path} aria-current={current(item.key)}>{item.label}</a>)}
+    <a href={loginUrl()}>Zaloguj się</a>
+    <a class="button button--primary" href={signupUrl({ page: path })}>Załóż konto</a>
+  </nav>
+</header>

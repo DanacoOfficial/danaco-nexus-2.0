@@ -1,0 +1,1093 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guidelines/Motion" />
+
+# Wytyczne ruchu
+
+Wzorzec przeniesiony z systemu marki Nexusa 1.0. W Nexusie 2.0 wartości ruchu są w `packages/design-tokens/tokens/`, a nagrania znaku w mediach witryny (`materialy/budowa/media/witryna/ruch/`).
+
+## 1. Czym jest ruch w Nexus
+
+Ruch w Nexus jest językiem zmiany stanu. Mówi użytkownikowi, skąd coś przyszło, dokąd
+poszło, co jest w toku i co się właśnie skończyło. Nie jest ozdobnikiem ani sposobem na
+„ożywienie” ekranu. Charakter marki C3 „Przestrzeń” przekłada się na trzy cechy ruchu:
+
+| Cecha          | Znaczenie w ruchu                                                                                                                     | Tak                                                                               | Nie                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **Spokojny**   | krótkie odległości, hamowanie na końcu, brak odbić i sprężystych przeskoków; jedna rzecz rusza się naraz tam, gdzie patrzy użytkownik | dymek wiadomości podnosi się o 6 px i wyhamowuje w 200 ms                         | dymek wlatuje z dołu ekranu z odbiciem            |
+| **Ciepły**     | oddech zamiast mechanicznego obrotu; znak „żyje” podczas pracy agenta                                                                 | punkt ze znaku oddycha pod łukiem w pętli 2400 ms                                 | kręcący się pierścień ładowania                   |
+| **Precyzyjny** | każdy czas, krzywa i odległość pochodzą z tokenów; ruchy powiązane mają wspólną krzywą i czas                                         | pasek boczny i treść przesuwają się tą samą krzywą, krawędzie nie rozjeżdżają się | pasek boczny 280 ms, treść 350 ms „dla płynności” |
+
+Ruch obsługuje cztery rodzaje zdarzeń. Każde zdarzenie w interfejsie należy do dokładnie
+jednego z nich — rodzaj rozstrzyga krzywą i przedział czasu.
+
+```
+┌──────────────────┬──────────────────────┬──────────────────────┬──────────────────────┐
+│  ODPOWIEDŹ       │  WEJŚCIE / WYJŚCIE   │  PRZEMIESZCZENIE     │  STAN CIĄGŁY         │
+│  na działanie    │  elementu            │  w obrębie ekranu    │  (praca, postęp)     │
+├──────────────────┼──────────────────────┼──────────────────────┼──────────────────────┤
+│  instant · fast  │  base · slow         │  base · moderate     │  ambient · linear    │
+│  standard        │  enter / exit        │  standard            │  pętla lub postęp    │
+│                  │  emphasized (znak,   │                      │                      │
+├──────────────────┼──────────────────────┼──────────────────────┼──────────────────────┤
+│                  │  powiadomienie, AI)  │                      │                      │
+│  wciśnięcie,     │  wiadomość, okno,    │  pasek boczny,       │  oddech wskaźnika,   │
+│  kolor pod       │  dymek powiadomienia,│  podświetlenie       │  pasek postępu,      │
+│  kursorem        │  paleta poleceń      │  wyboru, przewijanie │  błysk szkieletu     │
+└──────────────────┴──────────────────────┴──────────────────────┴──────────────────────┘
+```
+
+Legenda: górny wiersz — rodzaj zdarzenia; środkowy — tokeny czasu i krzywej; dolny — przykłady.
+
+---
+
+## 2. Zasady ruchu
+
+| Zasada                                                                                                                                                    | Uzasadnienie                                                                       | Tak                                                                                    | Nie                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Ruch tłumaczy zmianę stanu.** Animujemy wyłącznie to, co się zmieniło, i tylko wtedy, gdy zmiana wymaga wyjaśnienia (skąd, dokąd, co teraz).            | Ruch bez znaczenia odciąga wzrok od treści.                                        | karta pliku przelatuje ze strefy upuszczenia do kompozytora — widać, gdzie trafił plik | cała lista rozmów „przepływa” przy każdym odświeżeniu danych |
+| **Ruch nie opóźnia pracy.** Interfejs przyjmuje kolejne działanie w trakcie animacji; nic nie czeka na koniec przejścia.                                  | Użytkownik pracuje szybciej niż animacja; blokada to odczuwalne opóźnienie.        | paleta poleceń przyjmuje wpisywanie od pierwszej klatki wejścia                        | pole wpisywania aktywuje się dopiero po 200 ms animacji      |
+| **Wyjście jest krótsze od wejścia.** Wyjście trwa o jeden stopień skali czasów mniej niż wejście.                                                         | Znikający element nie wymaga uwagi; ważne jest to, co zostaje.                     | paleta wchodzi w `base` (200 ms), wychodzi w `fast` (140 ms)                           | okno zamyka się wolniej, niż się otwierało                   |
+| **Ruchy powiązane dzielą czas i krzywą.** Elementy poruszane jedną przyczyną animują się jednym tokenem czasu i jedną krzywą.                             | Rozjazd krawędzi zdradza dwa niezależne ruchy i wygląda jak usterka.               | pasek boczny i kolumna rozmowy: `moderate` + `enter`                                   | pasek `moderate`, kolumna `slow`                             |
+| **Krótka droga.** Elementy wewnątrz ekranu przesuwają się o `small` (6 px) albo `medium` (16 px); pełna szerokość tylko dla paneli wysuwanych z krawędzi. | Mała odległość wystarcza, by wskazać kierunek, i nie męczy oka.                    | dymek powiadomienia wchodzi o 16 px od dołu                                            | dymek wjeżdża spoza ekranu                                   |
+| **Tylko `transform` i `opacity`.** Ruch układu (szerokość, wysokość, marginesy) zastępuje technika FLIP.                                                  | Właściwości układu wymuszają przeliczenie strony w każdej klatce i gubią 60 kl./s. | zwinięcie dziennika: `clip-path` na karcie i `translate` na treści poniżej             | animacja `height: auto` → `0`                                |
+| **Aurora oznacza pracę AI.** Poświata, oddech i gradient w ruchu pojawiają się tylko przy pracy agenta i znaku.                                           | Ruch w gradiencie marki jest sygnałem „Nexus działa”; nadużyty przestaje nim być.  | poświata `AgentStatus` gaśnie po zakończeniu kroku                                     | pulsujący gradient na przycisku „Prześlij”                   |
+| **Pętla tylko dla stanu ciągłego.** Animacja bez końca jest dopuszczalna wyłącznie dla trwającej pracy i zatrzymuje się wraz z nią.                       | Nieskończony ruch bez przyczyny rozprasza i narusza WCAG 2.2.2.                    | oddech wskaźnika trwa, dopóki agent pracuje                                            | wiecznie pulsujący znak w nagłówku                           |
+| **Ograniczenie ruchu jest pełnoprawnym trybem.** Przy `prefers-reduced-motion: reduce` interfejs zachowuje całą informację o stanie.                      | Użytkownik z zaburzeniami przedsionkowymi nie może tracić informacji.              | szuflada pojawia się przez zmianę krycia w `fast`, stan pracy opisuje tekst            | wyłączenie animacji wyłącza też informację „Pracuję…”        |
+
+---
+
+## 3. Czasy, odległości i sprężyna
+
+### 3.1 Czasy
+
+Źródło: `design-tokens/animation.json`, grupa `duration`; zmienne CSS `--duration-*`.
+
+| Token      | Zmienna CSS           | Wartość | Zastosowania wiążące                                                                                                                                                                |
+| ---------- | --------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `instant`  | `--duration-instant`  | 80 ms   | zmiana koloru pod kursorem, wciśnięcie przycisku, podkład pozycji wskazanej                                                                                                         |
+| `fast`     | `--duration-fast`     | 140 ms  | przełącznik, dymek podpowiedzi, podmiana ikony (kopiuj → skopiowano), podświetlenie w palecie, wyjście drobnych elementów, wejście tokenu strumienia, pierścień fokusu              |
+| `base`     | `--duration-base`     | 200 ms  | wejście wiadomości w rozmowie, menu, paleta poleceń, rozwinięcie elementu, nakładka upuszczania, znacznik sukcesu, wyjście okna, zamknięcie paska bocznego, wygładzenie przewijania |
+| `moderate` | `--duration-moderate` | 280 ms  | otwarcie paska bocznego, okno dialogowe, zwinięcie dziennika, lot karty pliku, dymek powiadomienia, łącznik kroków `AgentStatus`                                                    |
+| `slow`     | `--duration-slow`     | 420 ms  | zmiana widoku, wejście ekranu powitalnego, wejście karty `AgentStatus`                                                                                                              |
+| `slower`   | `--duration-slower`   | 640 ms  | animacja znaku, ekran startowy, przelot ikony do nagłówka                                                                                                                           |
+| `ambient`  | `--duration-ambient`  | 2400 ms | okres oddechu wskaźnika pracy agenta, okres błysku szkieletu                                                                                                                        |
+
+Skala czasów, proporcjonalnie (jeden znak `▇` ≈ 20 ms):
+
+```
+instant   ▇▇▇▇                                   80 ms
+fast      ▇▇▇▇▇▇▇                               140 ms
+base      ▇▇▇▇▇▇▇▇▇▇                            200 ms
+moderate  ▇▇▇▇▇▇▇▇▇▇▇▇▇▇                        280 ms
+slow      ▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇                 420 ms
+slower    ▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇     640 ms
+ambient   (pętla) 2400 ms — poza skalą
+```
+
+**Reguła górnej granicy.** Odpowiedź na działanie użytkownika (kliknięcie, klawisz, gest,
+wysłanie wiadomości) mieści się w `base`. Czasy `slow` i `slower` przysługują wyłącznie
+zdarzeniom, które nie są bezpośrednią odpowiedzią na działanie: zmianie widoku, ekranowi
+powitalnemu, karcie pracy agenta, znakowi.
+
+**Opóźnienia** (grupa `delay`): `--delay-tooltip` 500 ms (zwłoka dymka podpowiedzi),
+`--delay-tooltip-skip` 300 ms (kolejny dymek bez zwłoki), `--delay-skeleton` 300 ms (szkielet
+dopiero po tym czasie), `--delay-copied` 2000 ms (stan „Skopiowano”), `--delay-toast` 5000 ms
+i `--delay-toast-long` 8000 ms (czas pokazu dymka powiadomienia), `--delay-load-timeout`
+10 000 ms (szkielet ustępuje komunikatowi „Spróbuj ponownie”).
+
+### 3.2 Skalowanie czasu z odległością i rozmiarem
+
+Czas rośnie z drogą i powierzchnią elementu, ale wolniej niż one — duży panel porusza się
+szybciej w pikselach na sekundę niż mały dymek. Stopień skali wybiera się z tabeli; wartości
+pośrednich nie stosuje się.
+
+| Droga elementu                  | Powierzchnia elementu | Wejście                             | Wyjście            | Przykład                                                                       |
+| ------------------------------- | --------------------- | ----------------------------------- | ------------------ | ------------------------------------------------------------------------------ |
+| 0 px (samo krycie, skala ≤ 4%)  | dowolna               | `fast`                              | `instant` / `fast` | pierścień fokusu, podmiana ikony                                               |
+| do 6 px (`small`)               | do 1/10 ekranu        | `base`                              | `fast`             | menu, podpowiedź, element listy                                                |
+| do 16 px (`medium`)             | do 1/4 ekranu         | `moderate`                          | `base`             | dymek powiadomienia, okno dialogowe                                            |
+| wiadomość w strumieniu rozmowy  | kolumna rozmowy       | `base` (karta pracy agenta: `slow`) | —                  | dymek użytkownika; karta `AgentStatus`                                         |
+| pełna szerokość panelu (272 px) | pas krawędziowy       | `moderate`                          | `base`             | pasek boczny, panel Plan                                                       |
+| przelot przez pół ekranu        | ikona, karta          | `moderate` / `slower`               | —                  | karta pliku do kompozytora (`moderate`), ikona startowa do nagłówka (`slower`) |
+
+Na telefonie (szerokość poniżej `md`) czasy `moderate` i wyższe skraca się o jeden stopień,
+bo droga w pikselach jest krótsza; wyjątkiem jest sprężyna gestu (rozdział „Sprężyna”), której czas
+wynika z fizyki.
+
+### 3.3 Odległości
+
+| Token    | Zmienna CSS         | Wartość | Zastosowania                                                                                                             |
+| -------- | ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `nudge`  | `--distance-nudge`  | 2 px    | uniesienie karty pod kursorem, drganie pola z błędem, przesunięcie listy wyników palety                                  |
+| `small`  | `--distance-small`  | 6 px    | wejście wiadomości i karty, wejście podpowiedzi, wysunięcie etykiety czasu kroku, wejście hasła logotypu                 |
+| `medium` | `--distance-medium` | 16 px   | wejście dymka powiadomienia, wejście okna i panelu, wysunięcie logotypu spod znaku, wejście elementów ekranu powitalnego |
+
+Skale (grupa `scale`): `--scale-press` 0,97 (wciśnięcie przycisku, karty, pozycji),
+`--scale-press-strong` 0,94 (wciśnięcie przycisku wysyłki), `--scale-enter` 0,98 (wejście
+palety, okna, nakładki upuszczania), `--scale-pop` 0,6 (wejście znacznika sukcesu i błędu,
+punktu kroku, podmiana ikony), `--scale-dot-min` 0,85 (dolna granica oddechu punktu). Innych
+wartości skali w interfejsie nie stosuje się; wyjątkiem są materiały znaku (rozdział „Znak i ekran startowy”).
+
+### 3.4 Sprężyna
+
+Źródło: `design-tokens/animation.json`, `spring.default`; w CSS `--spring-default-stiffness`
+380, `--spring-default-damping` 34, `--spring-default-mass` 1.
+Współczynnik tłumienia ζ = 34 / (2·√380) ≈ 0,87 — ruch jest lekko niedotłumiony, przebieg
+poniżej 0,3% drogi, niewidoczny. Czas ustalenia wynosi około 250 ms, czyli mieści się między
+`base` a `moderate`.
+
+| Zasada                                                                                     | Tak                                                                                  | Nie                                                       |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| Sprężyna wyłącznie po geście: element puszczony palcem kontynuuje ruch z prędkością palca. | szuflada puszczona w 59% z prędkością 410 px/s dojeżdża sprężyną do pełnego otwarcia | sprężyna przy otwarciu szuflady przyciskiem menu          |
+| Działanie bez gestu (stuknięcie, klawisz) używa krzywej z tokenów.                         | stuknięcie w zasłonę zamyka szufladę w `moderate` + `exit`                           | stuknięcie uruchamia sprężynę z zerową prędkością         |
+| Parametry tylko z tokenu `spring.default`.                                                 | jedna sprężyna w całym produkcie                                                     | osobna, „bardziej sprężysta” sprężyna dla arkusza dolnego |
+
+Warstwa kliencka czyta trzy zmienne sprężyny z `getComputedStyle` i liczy ruch w JavaScripcie
+(wzór w rozdziale „Czasy, odległości i sprężyna”). Progi decyzji po puszczeniu:
+`--gesture-drawer-distance` 0,4 i `--gesture-drawer-velocity` 500 px/s (rozdział „Telefon: szuflada z gestem i sprężyną”).
+
+---
+
+## 4. Krzywe ruchu
+
+### 4.1 Pięć krzywych
+
+Wykres każdej krzywej pokazuje postęp w czasie (oś pozioma — czas, oś pionowa — postęp) oraz pas
+położeń w równych odstępach czasu: gęste punkty oznaczają wolny ruch, rzadkie — szybki.
+
+| Krzywa         | Zmienna CSS           | Wartość                         | Charakter                                                        | Kiedy stosować                                                                                                                         | Tak                                                           | Nie                                                    |
+| -------------- | --------------------- | ------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ |
+| **standard**   | `--easing-standard`   | `cubic-bezier(0.2, 0, 0, 1)`    | łagodny start, długie hamowanie                                  | element pozostaje na ekranie i zmienia położenie albo wielkość: podświetlenie, łącznik kroków, przelot karty, przewijanie, FLIP treści | podświetlenie w palecie przesuwa się o jedną pozycję w `fast` | wejście nowego elementu z zerowego krycia              |
+| **enter**      | `--easing-enter`      | `cubic-bezier(0, 0, 0, 1)`      | pełna prędkość od pierwszej klatki, mocne hamowanie              | element pojawia się: okno, paleta, karta, pasek boczny przy otwieraniu, tokeny strumienia                                              | karta `AgentStatus` wchodzi w `slow` z 6 px                   | zamknięcie okna                                        |
+| **exit**       | `--easing-exit`       | `cubic-bezier(0.3, 0, 1, 1)`    | powolny start, przyspieszenie do końca                           | element znika albo opuszcza ekran: zamknięcie palety, szuflady, dymka, wygaszenie poświaty                                             | szuflada chowa się w `moderate` po stuknięciu w zasłonę       | przesunięcie elementu, który zostaje na ekranie        |
+| **emphasized** | `--easing-emphasized` | `cubic-bezier(0.2, 0, 0, 1.25)` | jak standard, ze spokojnym przebiegiem ok. 3,3% przed ustaleniem | wyłącznie: znak, dymek powiadomienia, elementy pracy AI (punkt i znaczniki `AgentStatus`)                                              | znacznik ✓ kroku agenta wchodzi ze skali 0,6 w `base`         | wiadomość w rozmowie, lista, menu, przycisk kopiowania |
+| **linear**     | `--easing-linear`     | `cubic-bezier(0, 0, 1, 1)`      | stała prędkość                                                   | postęp i pętle: pasek postępu, oddech (na klatkach sinusoidy), błysk szkieletu, podmiana krycia w pętli                                | pasek przesyłania rośnie liniowo między próbkami postępu      | wejście okna albo przesunięcie panelu                  |
+
+**Uwaga o `emphasized`.** Wcześniejsza wartość `y2 = 1.1` dawała przebieg 0,65%, niewidoczny;
+zespół „Design System” podniósł ją do 1.25 (przebieg ok. 3,3%, widoczny na wykresie) i zawęził
+zakres użycia. Wiadomość w rozmowie wchodzi krzywą `enter`.
+
+### 4.2 Wybór krzywej
+
+```
+                       ┌─────────────────────────────┐
+                       │  Czy ruch trwa bez końca     │
+                       │  albo odwzorowuje postęp?    │
+                       └──────────────┬──────────────┘
+                          tak │               │ nie
+                              ▼               ▼
+                        ┌──────────┐   ┌─────────────────────────────┐
+                        │  linear  │   │  Czy element pojawia się?   │
+                        └──────────┘   └──────────────┬──────────────┘
+                                          tak │               │ nie
+                                              ▼               ▼
+                        ┌─────────────────────────────┐ ┌─────────────────────────────┐
+                        │ Czy to znak, powiadomienie   │ │ Czy element znika albo      │
+                        │ albo element pracy AI?       │ │ opuszcza ekran?             │
+                        └──────────────┬──────────────┘ └──────────────┬──────────────┘
+                          tak │               │ nie        tak │               │ nie
+                              ▼               ▼                ▼               ▼
+                        ┌────────────┐  ┌──────────┐     ┌──────────┐   ┌────────────┐
+                        │ emphasized │  │  enter   │     │   exit   │   │  standard  │
+                        └────────────┘  └──────────┘     └──────────┘   └────────────┘
+```
+
+Legenda: każde pytanie rozstrzyga się na podstawie zdarzenia, nie wyglądu elementu. Gest
+palcem jest poza drzewem — po puszczeniu obowiązuje sprężyna (rozdział „Sprężyna”).
+
+---
+
+## 5. Choreografia
+
+Choreografia ustala kolejność i odstępy, gdy wiele elementów rusza się w jednym zdarzeniu.
+
+| Reguła                     | Wartość                                                                                                   | Tak                                                                   | Nie                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Kolejność**              | od elementu, który wywołał zmianę, na zewnątrz: najpierw kontener, potem jego treść od góry do dołu       | ekran powitalny: nagłówek → powitanie → wiersze listy → kompozytor    | wiersze listy przed nagłówkiem                                                            |
+| **Krok kaskady**           | `--stagger-step` (80 ms) między kolejnymi elementami                                                      | wiersze listy ostatnich rozmów wchodzą co 80 ms                       | kaskada co 30 ms (zlewa się) albo co 200 ms (wlecze się)                                  |
+| **Długość kaskady**        | `--stagger-max` = 4 elementy (240 ms opóźnienia ostatniego); elementy od piątego wchodzą razem z czwartym | lista 12 plików: pozycje 1–4 kaskadą, 5–12 razem z 4.                 | każdy z 12 plików osobno — ostatni po 960 ms                                              |
+| **Jednoczesność**          | najwyżej 3 grupy ruchu naraz w polu widzenia; ruch ciągły (oddech) liczy się jako jedna grupa             | wejście palety: zasłona + panel; oddech wskaźnika pracy trwa w tle    | paleta wchodzi, dymek powiadomienia wchodzi, pasek boczny się otwiera, lista się przesuwa |
+| **Wyjście przed wejściem** | przy podmianie treści stara treść wychodzi w `fast` i dopiero od połowy wyjścia wchodzi nowa              | wyniki palety: stara lista gaśnie, nowa wchodzi 60 ms później         | dwie listy nałożone w pełnym kryciu                                                       |
+| **Nakładanie czasu**       | wejście kolejnego elementu może zacząć się przed końcem poprzedniego, nie wcześniej niż po jego połowie   | tytuł „Zakończono” wchodzi po wyjściu „Pracuję nad zadaniem” (140 ms) | oba tytuły w pełnym kryciu jednocześnie                                                   |
+
+Oś czasu przykładowej choreografii — zakończenie pracy agenta (`agent-status.mp4`, od 7,5 s):
+
+```
+czas [ms]      0        140      280      420      560      700      840
+               │        │        │        │        │        │        │
+punkt stanu    ██████ fast exit
+znacznik ✓     ████████████ base emphasized
+tytuł stary    ██████ fast exit
+tytuł nowy              ███████████ base enter
+poświata       ██████████████ moderate exit
+kroki+dziennik                            ██████ fast exit (od 600 ms)
+przycięcie karty                          ████████████ moderate standard
+wynik                                                   ████████████████████ slow enter
+```
+
+Legenda: każdy wiersz to jeden element; długość paska odpowiada czasowi animacji w skali osi.
+
+---
+
+## 6. Pasek boczny
+
+Szerokość paska: `--layout-sidebar` (272 px), kolumna ikon w trybie zwiniętym:
+`--layout-sidebar-rail` (56 px). Wzorce: `przyklady/pasek-paleta.mp4`, `przyklady/pasek-telefon.mp4`.
+
+### 6.1 Komputer
+
+Układ przełącza się raz, na początku przejścia. Ruch oddaje technika FLIP: każdy element, który
+w nowym układzie stoi gdzie indziej, dostaje przesunięcie odwrotne i wraca do zera tym samym
+czasem i krzywą co pasek.
+
+| Element                         | Właściwość               | Otwarcie                                     | Zamknięcie                                           |
+| ------------------------------- | ------------------------ | -------------------------------------------- | ---------------------------------------------------- |
+| pasek boczny                    | `translate` X            | −272 px → 0, `moderate`, `enter`             | 0 → −272 px, `base`, `exit`                          |
+| kolumna rozmowy i kompozytor    | `translate` X (FLIP)     | −136 px → 0, `moderate`, `enter`             | +136 px → 0, `base`, `exit`                          |
+| tytuł w pasku górnym            | `translate` X (FLIP)     | −(272 − szerokość przycisku rozwinięcia) → 0 | +(272 − szerokość przycisku) → 0                     |
+| przycisk rozwinięcia ze znakiem | `opacity`, `translate` X | 1 → 0, `fast`, `exit`                        | 0 → 1 i −6 px → 0, `base`, `enter`, opóźnienie 80 ms |
+| przycisk zwinięcia              | `scale`                  | wciśnięcie 1 → `--scale-press` → 1           | jak obok                                             |
+
+| Zasada                                                                                                | Tak                                                  | Nie                                                                      |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------ |
+| Przesunięcie kolumny wynosi połowę szerokości paska, bo kolumna jest wyśrodkowana w obszarze głównym. | kolumna 768 px przesuwa się o 136 px razem z paskiem | kolumna przeskakuje po zakończeniu animacji paska                        |
+| Nowa szerokość obszaru głównego obowiązuje od pierwszej klatki; tekst przełamuje się raz.             | przełamanie wierszy ukryte pod przesunięciem         | animacja `width` obszaru głównego — tekst przełamuje się w każdej klatce |
+
+### 6.2 Telefon: szuflada z gestem i sprężyną
+
+```
+            dotknięcie krawędzi (≤ 16 px)
+                       │
+                       ▼
+        ┌──────────────────────────────┐
+        │  PALEC PROWADZI              │  translate X = −272 + przesunięcie palca (1:1)
+        │  zasłona: opacity = otwarcie │  bez krzywej, bez opóźnienia
+        └──────────────┬───────────────┘
+                       │ puszczenie
+                       ▼
+        ┌──────────────────────────────┐
+        │ otwarcie > 40 % albo         │── tak ──► sprężyna do 0 (otwarta), v0 = prędkość palca
+        │ prędkość > 500 px/s?         │
+        └──────────────┬───────────────┘
+                       │ nie
+                       ▼
+             sprężyna do −272 (zamknięta), v0 = prędkość palca
+```
+
+Legenda: prostokąty to stany gestu; strzałki opisują warunek przejścia; progi pochodzą z
+`--gesture-drawer-distance` (0,4) i `--gesture-drawer-velocity` (500 px/s).
+
+| Zdarzenie                                     | Ruch szuflady                             | Zasłona `--scrim`                 |
+| --------------------------------------------- | ----------------------------------------- | --------------------------------- |
+| przeciąganie                                  | 1:1 z palcem, ograniczone do 0            | krycie proporcjonalne do otwarcia |
+| puszczenie powyżej progu                      | sprężyna 380 / 34 / 1 do pozycji otwartej | dąży do 1 razem ze sprężyną       |
+| puszczenie poniżej progu, mała prędkość       | sprężyna do pozycji zamkniętej            | dąży do 0                         |
+| stuknięcie w zasłonę, klawisz `Esc`, przycisk | `moderate`, `exit`                        | `moderate`, `exit`                |
+| przycisk menu (bez gestu)                     | `moderate`, `enter`                       | `moderate`, `enter`               |
+
+| Zasada                                                            | Tak                                                                  | Nie                                                              |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Szuflada nie wyprzedza palca ani się za nim nie opóźnia.          | przesunięcie ustawiane w tej samej klatce co zdarzenie `pointermove` | przejście CSS `transition` na `transform` w trakcie przeciągania |
+| Prędkość do sprężyny liczy się z ostatnich 50–100 ms ruchu palca. | szybkie machnięcie na 37% otwiera szufladę                           | prędkość ze średniej całego gestu                                |
+
+---
+
+## 7. Przesyłanie plików
+
+Wzorzec: `przyklady/upuszczanie-pliku.mp4`. Przebieg obejmuje dwa poziomy odbioru: nad oknem
+(aplikacja przyjmie plik) i nad strefą (tu plik trafi).
+
+```
+ poza oknem ──dragenter okna──► NAD OKNEM ──wejście nad strefę──► NAD STREFĄ
+     ▲                             │    ▲                             │
+     └────────dragleave okna───────┘    └────wyjście ze strefy────────┤
+                                                                      │ drop
+                                                                      ▼
+                        BŁĄD ◄──── przerwanie ──── WYSYŁANIE ◄── LOT KARTY
+                          │                            │
+                    „Ponów” ──────────────────────►    ▼
+                                                     GOTOWE
+```
+
+Legenda: wersaliki oznaczają stany widoczne; strzałki — zdarzenia przeglądarki albo wynik wysyłania.
+
+| Stan              | Element                                                                                             | Właściwość               | Od → do                                                  | Czas                  | Krzywa                   | Opóźnienie |
+| ----------------- | --------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------- | --------------------- | ------------------------ | ---------- |
+| nad oknem         | nakładka (zasłona `--scrim` + obramowanie przerywane)                                               | `opacity`                | 0 → 1                                                    | `base`                | `standard`               | 0          |
+| nad oknem         | strefa upuszczenia                                                                                  | `opacity`, `scale`       | 0 → 1, `--scale-enter` → 1                               | `base`                | `enter`                  | 0          |
+| nad strefą        | podkład `--accent-soft` i obrys `--accent` strefy                                                   | `opacity`                | 0 → 1                                                    | `fast`                | `standard`               | 0          |
+| nad strefą        | ikona strefy                                                                                        | `translate` Y, `scale`   | 0 → −4 px, 1 → 1,06                                      | `base`                | `standard`               | 0          |
+| wyjście ze strefy | podkład, obrys, ikona                                                                               | odwrotnie                | —                                                        | `fast`                | `exit`                   | 0          |
+| upuszczenie       | nakładka                                                                                            | `opacity`                | 1 → 0                                                    | `base`                | `exit`                   | 0          |
+| lot karty         | karta-duch pliku                                                                                    | `translate`, `rotate`    | punkt upuszczenia → miejsce w tacy kompozytora, −3° → 0° | `moderate`            | `standard`               | 0          |
+| lot karty         | karta w tacy                                                                                        | `opacity`                | 0 → 1 (podmiana z duchem)                                | `instant`             | `linear`                 | 240 ms     |
+| wysyłanie         | pasek postępu (`--accent-fill`)                                                                     | `transform: scaleX`      | postęp 0 → 1                                             | wg zdarzeń `progress` | `linear` między próbkami | 0          |
+| gotowe            | procent → znacznik ✓ `--success`                                                                    | `opacity`, `scale`       | procent 1 → 0; ✓ `--scale-pop` → 1                       | `fast` / `base`       | `exit` / `enter`         | ✓ +60 ms   |
+| gotowe            | pasek postępu                                                                                       | `opacity`                | 1 → 0                                                    | `base`                | `exit`                   | 600 ms     |
+| błąd              | znacznik × `--danger` (`--scale-pop` → 1, `base`, `enter`), pasek `--danger-fill`, obrys `--danger` | `opacity`                | 0 → 1                                                    | `fast`                | `standard`               | 0          |
+| błąd              | karta                                                                                               | `translate` X            | 0, −2, 2, −2, 2, 0 px                                    | `base`                | `linear`                 | 0          |
+| błąd              | przycisk ponowienia                                                                                 | `opacity`, `translate` X | 0 → 1, 6 px → 0                                          | `base`                | `enter`                  | 760 ms     |
+
+| Zasada                                                                                   | Tak                                          | Nie                                                |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------- |
+| Karta ducha jest identyczna z kartą docelową; przelot kończy się podmianą bez skoku.     | ten sam komponent `FileCard` w obu miejscach | ikona pliku zamienia się w kartę po wylądowaniu    |
+| Wysokość kompozytora zmienia się natychmiast w chwili upuszczenia, pod gasnącą nakładką. | taca zajmuje miejsce od pierwszej klatki     | animacja `height` kompozytora                      |
+| Postęp nie udaje płynności: pasek odwzorowuje rzeczywiste próbki.                        | skok od 46% do 50% po chwilowym zastoju      | pasek jadący stałą prędkością niezależnie od sieci |
+| Drganie błędu wykonuje się raz i nie powtarza przy kolejnych odświeżeniach.              | jedno drganie o `nudge`                      | drganie co sekundę do czasu reakcji                |
+
+---
+
+## 8. Rozmowa
+
+Wzorce: `przyklady/czat-strumien.mp4` (plan weekendu — akapit, lista, akcje pod odpowiedzią) i
+`przyklady/czat-strumien-kod.mp4` (odpowiedź z blokiem kodu i przyciskiem „Kopiuj” w pasku bloku).
+
+### 8.1 Wiadomość użytkownika
+
+| Element                                     | Właściwość               | Od → do                                     | Czas   | Krzywa           | Opóźnienie |
+| ------------------------------------------- | ------------------------ | ------------------------------------------- | ------ | ---------------- | ---------- |
+| przycisk wysyłki — stan aktywny (Aurora)    | `opacity` warstwy Aurora | 0 → 1 przy pierwszym znaku                  | `fast` | `standard`       | 0          |
+| przycisk wysyłki — wciśnięcie               | `scale`                  | 1 → `--scale-press-strong` (0,94) → 1       | `base` | `standard`       | 0          |
+| ikona wysyłki → ikona zatrzymania           | `opacity`, `scale`       | strzałka 1 → 0 i 1 → 0,6; kwadrat odwrotnie | `fast` | `exit` / `enter` | 0          |
+| dymek wiadomości                            | `opacity`, `translate` Y | 0 → 1, 6 px → 0                             | `base` | `enter`          | 0          |
+| nagłówek odpowiedzi ze wskaźnikiem „Myślę…” | `opacity`, `translate` Y | 0 → 1, 6 px → 0                             | `base` | `enter`          | 400 ms     |
+
+| Zasada                                                              | Tak                        | Nie                                         |
+| ------------------------------------------------------------------- | -------------------------- | ------------------------------------------- |
+| Pole kompozytora czyści się w chwili wysłania, bez animacji tekstu. | tekst znika, dymek wchodzi | tekst „wylatuje” z pola do dymka            |
+| Dymek pojawia się na swoim docelowym miejscu, bez przebiegu.        | 6 px drogi, krzywa `enter` | dymek jedzie od kompozytora do góry kolumny |
+
+### 8.2 Strumieniowanie odpowiedzi
+
+| Element                               | Właściwość | Od → do                | Czas      | Krzywa   | Uwagi                                                   |
+| ------------------------------------- | ---------- | ---------------------- | --------- | -------- | ------------------------------------------------------- |
+| „Myślę…”                              | `opacity`  | 1 → 0                  | `fast`    | `exit`   | przy pierwszym tokenie                                  |
+| wskaźnik w nagłówku odpowiedzi        | oddech     | rozdział „Wczytywanie” | `ambient` | `linear` | trwa do końca strumienia, potem punkt zostaje statyczny |
+| token (słowo)                         | `opacity`  | 0 → 1                  | `fast`    | `enter`  | bez przesunięcia; tempo narzuca serwer                  |
+| akcje pod odpowiedzią (kopiuj, ponów) | `opacity`  | 0 → 1                  | `base`    | `enter`  | po zakończeniu strumienia                               |
+
+| Zasada                                                                                        | Tak                                             | Nie                                       |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------- |
+| Tekst wchodzi słowami, nie znakami.                                                           | każde słowo przechodzi z krycia 0 do 1 w 140 ms | efekt „maszyny do pisania” znak po znaku  |
+| Tempo strumienia jest tempem serwera; interfejs go nie spowalnia ani nie buforuje dla efektu. | 40 słów na sekundę, gdy tyle przychodzi         | sztuczne wyrównanie do 10 słów na sekundę |
+| Paczka wielu słów w jednym zdarzeniu wchodzi jednym przejściem krycia.                        | 30 słów z bufora pojawia się razem              | 30 osobnych przejść rozłożonych w czasie  |
+| Punkt listy pojawia się razem z pierwszym słowem, bez własnej animacji.                       | punktor i „Sobota rano:” w tej samej klatce     | pusty punktor czekający na tekst          |
+
+### 8.3 Kursor tekstu i blok kodu
+
+| Element                            | Właściwość               | Wartość                                                           | Uwagi                                           |
+| ---------------------------------- | ------------------------ | ----------------------------------------------------------------- | ----------------------------------------------- |
+| kursor tekstu                      | kształt                  | pionowa kreska 2 px, wysokość 1,1 em, `--color-brand-aurora-cool` | element pracy AI                                |
+| kursor tekstu                      | położenie                | za ostatnim widocznym słowem, także wewnątrz bloku kodu           | przestawiany w klatce dodania słowa             |
+| kursor tekstu                      | miganie                  | brak w trakcie strumienia                                         | ruch daje sam przyrost tekstu                   |
+| kursor tekstu                      | koniec                   | `opacity` 1 → 0, `fast`, `exit`                                   | w chwili zakończenia                            |
+| blok kodu (ramka z paskiem języka) | `opacity`, `translate` Y | 0 → 1, 6 px → 0, `base`, `enter`                                  | ramka wchodzi, zanim pojawi się pierwszy wiersz |
+| wiersz kodu                        | `opacity`                | 0 → 1, `fast`, `enter`                                            | wiersz za wierszem, tempem serwera              |
+| „Kopiuj” → „Skopiowano”            | rozdz. „Mikrointerakcje” | powrót po `--delay-copied` (2000 ms)                              | —                                               |
+
+### 8.4 Przewijanie
+
+Kolumna rozmowy jest przyklejona do dołu, dopóki użytkownik nie przewinie jej w górę. Każdy
+przyrost wysokości treści (nowy wiersz tekstu, blok kodu) przewija kolumnę o ten przyrost w
+`base` z krzywą `standard`. Nowy przyrost w trakcie trwającego przewijania startuje z bieżącej
+pozycji — ruch nie zatrzymuje się i nie szarpie.
+
+| Zasada                                                                                                                                       | Tak                                                     | Nie                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- |
+| Przewijanie automatyczne zatrzymuje się, gdy użytkownik przewinie w górę; pojawia się przycisk „Na dół”.                                     | czytanie wcześniejszej części odpowiedzi bez przeskoków | kolumna ściąga czytelnika na dół przy każdym słowie |
+| Przewijanie wygładzone realizuje `transform` na zawartości albo `scrollTo` w pętli klatek, nie `scroll-behavior: smooth` przy każdym słowie. | jedna animacja przejmuje kolejne przyrosty              | dziesiątki nakładających się animacji `smooth`      |
+
+---
+
+## 9. Praca agenta — AgentStatus
+
+Wzorce: `przyklady/agent-status-zdjecie.mp4` (osobisty: „Odnawiam stare zdjęcie…” → „Rekonstruuję
+twarze…” → „Powiększam 4×…” → wynik z porównaniem przed/po), `przyklady/agent-status.mp4` (dokument:
+analiza, OCR, Real-ESRGAN) i `przyklady/agent-status-blad.mp4` (błąd w kroku trzecim). Maszyna stanów karty jest opisana w Architekturze UX,
+rozdział „AgentStatus i stopniowanie autonomii”; ten rozdział ustala ruch przejść.
+
+```
+             ┌──────────┐  start   ┌──────────┐  krok ok  ┌──────────────┐
+  wysłanie ─►│ KOLEJKA  │─────────►│ W TOKU   │──────────►│ ZAKOŃCZONY   │
+             │ pierścień│          │ oddech + │           │ ✓ + czas     │
+             │ krycie   │          │ poświata │           │ kroku        │
+             │ 0,45     │          └────┬─────┘           └──────────────┘
+             └──────────┘               │ błąd
+                                        ▼
+                                  ┌──────────┐
+                                  │ BŁĄD     │  × + drganie + „Ponów”
+                                  └──────────┘
+```
+
+Legenda: stan kroku na liście; w ramce — elementy wizualne stanu. Stany „Czeka na zgodę”,
+„Wstrzymane” i „Przejęte” używają ruchu stanu „W toku” bez oddechu (punkt statyczny) i bez
+poświaty.
+
+| Przejście                     | Element                                                                              | Właściwość                            | Od → do                                        | Czas            | Krzywa           | Opóźnienie            |
+| ----------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------- | ---------------------------------------------- | --------------- | ---------------- | --------------------- |
+| wejście karty                 | karta                                                                                | `opacity`, `translate` Y              | 0 → 1, 6 px → 0                                | `slow`          | `enter`          | 0                     |
+| wejście karty                 | poświata (`--shadow-glow-ai` + linia `--color-brand-aurora-cool`)                    | `opacity`                             | 0 → 1                                          | `moderate`      | `standard`       | 200 ms                |
+| praca trwa                    | poświata                                                                             | `opacity` (oddech)                    | 0,5 ↔ 1                                        | `ambient`       | `linear`         | pętla                 |
+| kolejka → w toku              | etykieta kroku                                                                       | `opacity`                             | 0,45 → 1                                       | `fast`          | `standard`       | 0                     |
+| kolejka → w toku              | punkt kroku (Aurora chłodna)                                                         | `opacity`, `scale`                    | 0 → 1, `--scale-pop` → 1                       | `base`          | `emphasized`     | 0                     |
+| w toku                        | punkt kroku                                                                          | `scale` (oddech)                      | `--scale-dot-min` ↔ 1                          | `ambient`       | `linear`         | pętla                 |
+| w toku                        | dziennik (jedna linia, krój kodu)                                                    | `opacity` nowego wpisu                | 0 → 1                                          | `fast`          | `enter`          | przy każdym wpisie    |
+| w toku → zakończony           | punkt i pierścień kroku                                                              | `opacity`                             | 1 → 0                                          | `fast`          | `exit`           | 0                     |
+| w toku → zakończony           | znacznik ✓ (`--success` na `--success-soft`)                                         | `opacity`, `scale`                    | 0 → 1, 0,6 → 1                                 | `base`          | `emphasized`     | 0                     |
+| w toku → zakończony           | etykieta kroku                                                                       | `opacity`                             | 1 → 0,7                                        | `fast`          | `standard`       | 0                     |
+| w toku → zakończony           | czas kroku („2,2 s”)                                                                 | `opacity`, `translate` X              | 0 → 1, 6 px → 0                                | `fast`          | `enter`          | 60 ms                 |
+| przejście do następnego kroku | łącznik między punktami                                                              | `transform: scaleY` (początek u góry) | 0 → 1                                          | `moderate`      | `standard`       | 0                     |
+| w toku → błąd                 | znacznik × (`--danger` na `--danger-soft`)                                           | `opacity`, `scale`                    | 0 → 1, 0,6 → 1                                 | `base`          | `emphasized`     | 0                     |
+| w toku → błąd                 | wiersz kroku                                                                         | `translate` X                         | 0, −2, 2, −2, 2, 0 px                          | `base`          | `linear`         | 0                     |
+| w toku → błąd                 | działania „Ponów” i wariant alternatywny                                             | `opacity`, `translate` Y              | 0 → 1, 6 px → 0                                | `slow`          | `enter`          | 280 ms                |
+| koniec pracy                  | wskaźnik w nagłówku                                                                  | `opacity`, `scale`                    | 1 → 0, 1 → 0,6                                 | `fast`          | `exit`           | 100 ms                |
+| koniec pracy                  | ✓ albo × w nagłówku                                                                  | `opacity`, `scale`                    | 0 → 1, 0,6 → 1                                 | `base`          | `emphasized`     | 100 ms                |
+| koniec pracy                  | tytuł „Pracuję nad zadaniem” → „Zakończono · 3 kroki”                                | `opacity`, `translate` Y              | stary: 1 → 0, 0 → −6 px; nowy: 0 → 1, 6 px → 0 | `fast` / `base` | `exit` / `enter` | nowy +140 ms          |
+| koniec pracy                  | poświata                                                                             | `opacity`                             | 1 → 0                                          | `moderate`      | `exit`           | 100 ms                |
+| zwinięcie dziennika           | lista kroków, dziennik, zegar                                                        | `opacity`                             | 1 → 0                                          | `fast`          | `exit`           | 600 ms po zakończeniu |
+| zwinięcie dziennika           | karta                                                                                | `clip-path: inset()` od dołu          | pełna → wysokość nagłówka                      | `moderate`      | `standard`       | 600 ms                |
+| zwinięcie dziennika           | treść poniżej karty                                                                  | `translate` Y (FLIP)                  | 0 → −różnica wysokości                         | `moderate`      | `standard`       | 600 ms                |
+| zwinięcie dziennika           | „Pokaż kroki”                                                                        | `opacity`, `translate` X              | 0 → 1, 6 px → 0                                | `base`          | `enter`          | 740 ms                |
+| wynik                         | odpowiedź i karta pliku                                                              | `opacity`, `translate` Y              | 0 → 1, 6 px → 0                                | `slow`          | `enter`          | 960 ms                |
+| wynik — porównanie przed/po   | odsłona „przed” (kontener i obraz w przeciwnych kierunkach) oraz dzielnik z uchwytem | `translate` X                         | cała szerokość → połowa                        | `slower`        | `standard`       | 1600 ms               |
+
+Po zakończeniu przycięcia układ przełącza się jednorazowo (lista kroków `display: none`,
+`clip-path` i przesunięcie usunięte) — kolejna klatka jest identyczna z ostatnią klatką animacji.
+
+| Zasada                                                                                                    | Tak                                                          | Nie                                                      |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------- |
+| Zawsze widać, który krok trwa: jedyny oddychający punkt na liście.                                        | punkt kroku trzeciego oddycha, dwa pierwsze mają ✓           | wszystkie punkty pulsują jednocześnie                    |
+| Poświata Aurora chłodna świeci tylko w czasie pracy.                                                      | gaśnie w `moderate` po ostatnim kroku                        | poświata zostaje na zakończonej karcie                   |
+| Dziennik to jedna linia, której treść się podmienia; kroki nie przesuwają się przy zmianie wpisu.         | stała wysokość 34 px                                         | każdy wpis dopisuje wiersz i przesuwa kartę w dół        |
+| Zegar pracy liczy w cyfrach tabelarycznych i nie animuje cyfr.                                            | „6,1 s” z `font-variant-numeric: tabular-nums`               | przewijane cyfry licznika                                |
+| Błąd nie gasi informacji: krok z błędem zostaje widoczny wraz z przyczyną w dzienniku.                    | „błąd: za mało pamięci (wymagane 3,1 GB, wolne 1,2 GB)”      | karta zwija się po błędzie                               |
+| Porównanie przed/po odsłania się raz, jako podpowiedź suwaka; dalej suwak prowadzi palec albo kursor 1:1. | dzielnik jedzie z prawej krawędzi do połowy w `slower`       | dzielnik kołysze się w pętli, zachęcając do przesunięcia |
+| Porównanie realizuje `transform`, nie `clip-path` ani `width`.                                            | kontener przesunięty w lewo, obraz w nim o tyle samo w prawo | animacja `width` warstwy „przed”                         |
+
+---
+
+## 10. Wczytywanie
+
+Wzorce: `przyklady/wskaznik-pracy.mp4` (pętla zamknięta, 4,8 s), `przyklady/znak-pwa.mp4` (szkielet).
+
+**Wskaźnik pracy agenta.** Łuk ze znaku w gradiencie Aurora i punkt w wycinku chłodnym
+(Iris → Sky) z poświatą. Punkt „oddycha” pod łukiem: przebieg sinusoidalny próbkowany w 25
+klatkach kluczowych, między nimi krzywa `linear`, okres `--duration-ambient`.
+
+| Warstwa         | Właściwość | Zakres                       | Okres   | Uwagi                          |
+| --------------- | ---------- | ---------------------------- | ------- | ------------------------------ |
+| punkt           | `scale`    | `--scale-dot-min` (0,85) ↔ 1 | 2400 ms | faza zerowa = 0,85             |
+| punkt           | `opacity`  | 0,7 ↔ 1                      | 2400 ms | w fazie z `scale`              |
+| poświata punktu | `opacity`  | 0 ↔ 0,55                     | 2400 ms | w fazie z `scale`              |
+| łuk             | —          | statyczny                    | —       | łuk jest dachem, nie rusza się |
+
+Rozmiary: 14 px (w wierszu tekstu, „Myślę…”), 20 px (nagłówek odpowiedzi, `AgentStatus`),
+32 px (pusty stan pracy długotrwałej). Wskaźnik zawsze stoi obok tekstu opisującego czynność.
+
+**Szkielet i błysk.** Szkielet ma kształt docelowej treści (wiersze listy, karta), wypełnienie
+`--raised`. Błysk jest pasem gradientu `transparent → --line-strong → transparent` o kryciu 0,55,
+przesuwanym przez `translate` X od −50% do +50% szerokości w `ambient`, krzywa `linear`. Treść
+zastępuje szkielet przez przenikanie: szkielet `opacity` 1 → 0 w `base` (`exit`), treść
+0 → 1 w `base` (`enter`), kaskada co `--stagger-step`. Szkielet pojawia się dopiero po
+`--delay-skeleton` (300 ms); po `--delay-load-timeout` ustępuje komunikatowi „Spróbuj ponownie”.
+
+| Sytuacja                                                    | Wzorzec                           | Tak                                          | Nie                                        |
+| ----------------------------------------------------------- | --------------------------------- | -------------------------------------------- | ------------------------------------------ |
+| agent myśli, pracuje, narzędzie działa                      | wskaźnik pracy z opisem czynności | „Analizuję dokument…” z oddychającym punktem | sam punkt bez tekstu                       |
+| wczytywanie danych o znanym kształcie (lista rozmów, pliki) | szkielet z błyskiem               | trzy wiersze-szkielety w miejscu listy       | pusty ekran przez 1,5 s                    |
+| wysyłanie pliku, eksport                                    | pasek postępu z procentem         | „46%” i pasek                                | nieokreślony wskaźnik przy znanym postępie |
+| operacja krótsza niż 300 ms                                 | nic                               | wynik pojawia się od razu                    | mignięcie szkieletu na 120 ms              |
+
+**Kręcący się wskaźnik jest zakazany** w interfejsie Nexus. Jedyny wyjątek: przycisk,
+w którym zabrakło miejsca na tekst (ikona 16 px w polu 36 px), w czasie oczekiwania dłuższego
+niż 300 ms na odpowiedź serwera nieobsługiwaną przez agenta (zapis ustawień, wylogowanie). Wtedy
+dopuszcza się łuk znaku obracany w `ambient` z krzywą `linear`; uzasadnienie: brak miejsca na
+wskaźnik z opisem, a stan przycisku musi być widoczny.
+
+---
+
+## 11. Mikrointerakcje
+
+Wzorzec: `przyklady/mikrointerakcje.mp4` (pętla zamknięta 3,6 s, osiem komórek).
+
+| Mikrointerakcja                   | Element                                    | Właściwość                        | Od → do                               | Czas                     | Krzywa           | Opóźnienie                                                                                         | Tak                                                       | Nie                                                  |
+| --------------------------------- | ------------------------------------------ | --------------------------------- | ------------------------------------- | ------------------------ | ---------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------- |
+| **przycisk — wskazanie kursorem** | warstwa `--accent-fill-hover`              | `opacity`                         | 0 → 1                                 | `instant`                | `linear`         | 0                                                                                                  | kolor zmienia się od razu                                 | powolne 300 ms przejście koloru                      |
+| **przycisk — wciśnięcie**         | przycisk                                   | `scale`                           | 1 → `--scale-press`; powrót → 1       | `instant`; powrót `fast` | `standard`       | 0                                                                                                  | wciśnięcie odczuwalne pod palcem                          | przycisk „podskakuje” po kliknięciu                  |
+| **przełącznik**                   | gałka                                      | `translate` X                     | 0 → 20 px                             | `fast`                   | `standard`       | 0                                                                                                  | gałka i wypełnienie w jednym czasie                       | gałka z odbiciem sprężyny                            |
+| **przełącznik**                   | wypełnienie `--accent-fill`                | `opacity`                         | 0 → 1                                 | `fast`                   | `standard`       | 0                                                                                                  | —                                                         | animacja `background-color` toru                     |
+| **kopiuj → skopiowano**           | ikona kopiowania, napis „Kopiuj”           | `opacity`, `scale`                | 1 → 0, 1 → `--scale-pop`              | `fast`                   | `exit`           | 40 ms                                                                                              | napis zmienia się w miejscu, szerokość przycisku stała    | przycisk rozszerza się, bo „Skopiowano” jest dłuższe |
+| **kopiuj → skopiowano**           | ✓ `--success`, napis „Skopiowano”          | `opacity`, `scale`                | 0 → 1, `--scale-pop` → 1              | `base`                   | `enter`          | 100 ms                                                                                             | powrót do stanu wyjściowego po `--delay-copied` (2000 ms) | stan „Skopiowano” zostaje na stałe                   |
+| **przypnij**                      | ikona pełna `--accent`                     | `opacity`, `rotate`, `scale`      | 0 → 1, −30° → 0°, `--scale-pop` → 1   | `base`                   | `enter`          | 0                                                                                                  | pinezka „wbija się” jednym ruchem                         | obrót o 360°                                         |
+| **przypnij**                      | podkład `--accent-soft`                    | `opacity`                         | 0 → 1                                 | `fast`                   | `standard`       | 0                                                                                                  | —                                                         | —                                                    |
+| **karta — wskazanie kursorem**    | karta                                      | `translate` Y                     | 0 → −2 px                             | `base`                   | `standard`       | 0                                                                                                  | uniesienie o `nudge`                                      | powiększenie karty o 5%                              |
+| **karta — wskazanie kursorem**    | warstwa cienia `--shadow-floating`         | `opacity`                         | 0 → 1                                 | `base`                   | `standard`       | 0                                                                                                  | cień przez krycie osobnej warstwy                         | animacja `box-shadow`                                |
+| **fokus z klawiatury**            | pierścień `--focus-ring` 2 px, odstęp 2 px | `opacity`, `scale`                | 0 → 1, 1,04 → 1                       | `fast`                   | `enter`          | 0                                                                                                  | pierścień „dosiada” do pola                               | pierścień pulsuje                                    |
+| **dymek podpowiedzi**             | dymek                                      | `opacity`, `translate` Y          | 0 → 1, 6 px → 0                       | `fast`                   | `enter`          | zwłoka `--delay-tooltip` (500 ms); kolejne dymki bez zwłoki przez `--delay-tooltip-skip` (300 ms)  | podpowiedź po zatrzymaniu kursora                         | podpowiedź przy każdym przejeździe kursora           |
+| **dymek podpowiedzi — wyjście**   | dymek                                      | `opacity`                         | 1 → 0                                 | `instant`                | `exit`           | 0                                                                                                  | znika od razu po zjechaniu kursora                        | wygasa 300 ms, zasłaniając sąsiedni przycisk         |
+| **dymek powiadomienia**           | dymek, szerokość `--layout-toast`          | `opacity`, `translate` Y          | 0 → 1, 16 px → 0                      | `moderate`               | `emphasized`     | 0                                                                                                  | wchodzi od dołu nad kompozytorem                          | wjeżdża z prawej krawędzi ekranu                     |
+| **dymek powiadomienia — wyjście** | dymek                                      | `opacity`, `translate` Y          | 1 → 0, 0 → 6 px                       | `base`                   | `exit`           | po `--delay-toast` (5000 ms; ostrzeżenie i „Cofnij”: `--delay-toast-long` 8000 ms) albo zamknięciu | czas widoczności wstrzymany pod kursorem                  | znika w trakcie czytania                             |
+| **paleta poleceń — wejście**      | zasłona `--scrim`                          | `opacity`                         | 0 → 1                                 | `base`                   | `standard`       | 0                                                                                                  | —                                                         | rozmycie tła animowane `backdrop-filter`             |
+| **paleta poleceń — wejście**      | panel `--layout-command`                   | `opacity`, `scale`, `translate` Y | 0 → 1, `--scale-enter` → 1, −6 px → 0 | `base`                   | `enter`          | 0                                                                                                  | pole wyszukiwania ma fokus od pierwszej klatki            | pole aktywne po zakończeniu animacji                 |
+| **paleta — wybór**                | podświetlenie pozycji                      | `translate` Y                     | pozycja → pozycja                     | `fast`                   | `standard`       | 0                                                                                                  | jedno podświetlenie przesuwane między pozycjami           | tło każdej pozycji zmieniane osobno                  |
+| **paleta — filtrowanie**          | lista                                      | `opacity`, `translate` Y          | stara 1 → 0; nowa 0 → 1, 2 px → 0     | `fast`                   | `exit` / `enter` | nowa +60 ms                                                                                        | wysokość panelu stała                                     | panel kurczy się przy każdej literze                 |
+| **paleta — wykonanie**            | panel; zasłona                             | `opacity`, `scale`; `opacity`     | 1 → 0, 1 → `--scale-enter`; 1 → 0     | `fast`; `base`           | `exit`           | 0                                                                                                  | zamknięcie natychmiast po `Enter`                         | panel czeka na wynik polecenia                       |
+
+---
+
+## 12. Znak i ekran startowy
+
+> Rozdział zastępuje dotychczasową wersję rozdziału „Znak i ekran startowy” (intro znaku z pierwszego etapu specyfikacji, odrzucone przez właściciela).
+> Pełna specyfikacja, storyboardy klatka po klatce, kod referencyjny i rendery:
+> Animacja znaku i startu.
+
+Znak porusza się jak przedmiot z ciężarem. Łuk jest dachem i drzwiami, punkt — Twoją AI. Każdy
+gest znaku opowiada to znaczenie: iskra rysuje dach, wraca do środka i zapala w nim lampę; po
+zalogowaniu dach otwiera się jak drzwi do przestrzeni; w pracy punkt krąży pod dachem.
+
+### 12.1 Uruchomienie aplikacji
+
+Kod: `motion/start/kod/uruchomienie.html`, funkcja wspólna `ZnakRuch.startZnaku`. Pierwsza klatka
+jest tożsama z obrazem ekranu startowego z `logo/splash/` (sprawdzone porównaniem pikseli).
+
+| Faza              | Czas [ms] | Ruch                                                                                             | Krzywa              |
+| ----------------- | --------- | ------------------------------------------------------------------------------------------------ | ------------------- |
+| Zgaszenie         | 0–240     | logotyp i Aurora gasną, łuk zostaje jako ślad 14%, punkt zapada się, kafel robi wdech (0,94)     | `exit`              |
+| Iskra             | 200–340   | u lewej stopy zapala się iskra o promieniu zakończenia łuku                                      | `emphasized`        |
+| Pociągnięcie      | 300–820   | iskra rysuje łuk (`stroke-dashoffset`), grubość 7 → 12 j., kafel przechyla się −1,2° → +1,4°     | `pociagniecie`      |
+| Uderzenie i lot   | 820–1215  | ściśnięcie 30% na prawej stopie, rzut ukośny nad dachem z rozciągnięciem wzdłuż prędkości        | fizyka              |
+| Lądowanie i lampa | 1215–1695 | ściśnięcie 26%, odbicie 3 j.; Aurora rozlewa się od punktu maską o miękkiej krawędzi             | `lampa`             |
+| Oddech            | 1480–1880 | jeden oddech punktu 1 → 1,1 → 1                                                                  | sinusoida           |
+| Przejście         | 1800–2400 | kafel przelatuje w miejsce awatara asystenta (FLIP), powłoka wchodzi kaskadą co `--stagger-step` | `standard`, `enter` |
+
+| Wariant          | Czas    | Ruch                                                                           |
+| ---------------- | ------- | ------------------------------------------------------------------------------ |
+| pełny            | 2400 ms | jak w tabeli; pierwsze uruchomienie i powrót po ponad 24 h                     |
+| krótki           | 820 ms  | przysiad, podskok punktu o 4 j., smuga światła przez kafel, przelot do awatara |
+| ograniczony ruch | 200 ms  | przenikanie ekranu startowego i powłoki w `--duration-base`                    |
+
+Interfejs przyjmuje wpisywanie od chwili przelotu kafla (1800 ms w wersji pełnej, 380 ms w krótkiej).
+
+### 12.2 Po zalogowaniu
+
+Kod: `motion/start/kod/logowanie.html`, 1440 ms. Kafel oddaje światło znakowi (łuk i punkt
+przechodzą w Aurorę), łuk przysiada, rośnie jako półokrąg (`drzwi-rozbieg`) i rozchodzi się
+w ramę panelu roboczego (`drzwi-dojscie`, morfing `d`); punkt po łuku ruchu przelatuje w miejsce
+awatara i zapala wokół siebie kafel (`lampa`). Kompozytor ma fokus od pierwszej klatki.
+
+### 12.3 Momenty znaku
+
+| Moment          | Czas          | Ruch                                                                            |
+| --------------- | ------------- | ------------------------------------------------------------------------------- |
+| agent myśli     | pętla 2400 ms | punkt krąży pod łukiem po orbicie w perspektywie, iskra biegnie po łuku         |
+| sukces          | 900 ms        | przysiad, podskok do sklepienia, rozbłysk łuku                                  |
+| błąd            | 800 ms        | punkt kręci „nie” gasnącym drganiem, łuk przygasa i zostaje przygaszony         |
+| brak połączenia | 1000 ms       | dach pęka w szczycie i opada, punkt przygasa i osiada                           |
+| wylogowanie     | 1100 ms       | odwrócenie startu: lampa gaśnie do punktu, punkt zwija łuk, gaśnie              |
+| instalacja      | 1200 ms       | kafel leci po łuku do docku, sąsiednie ikony ustępują, lądowanie ze ściśnięciem |
+
+### 12.4 Krzywe znaku
+
+Poza pięcioma krzywymi z tokenów znak używa czterech krzywych własnych (`ZnakRuch.KRZYWE_ZNAKU`):
+`pociagniecie` `cubic-bezier(0.5, 0, 0.7, 0.55)`, `lampa` `cubic-bezier(0.12, 0.6, 0.2, 1)`,
+`drzwi-rozbieg` `cubic-bezier(0.6, 0, 0.9, 0.6)`, `drzwi-dojscie` `cubic-bezier(0.1, 0.4, 0.2, 1)`.
+Wolno ich używać wyłącznie w animacji znaku.
+
+| Zasada                                                                                                                    | Tak                                                           | Nie                                                 |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------- |
+| Punkt porusza się po torach fizycznych: rzut ukośny, ściśnięcie przy uderzeniu, rozciągnięcie w locie z zachowaniem pola. | punkt w wierzchołku paraboli okrągły, przy stopie spłaszczony | punkt przesuwa się po prostej z `ease-in-out`       |
+| Aurora zapala się od punktu jak lampa.                                                                                    | maska radialna od środka punktu                               | gradient przenika się w całości albo wjeżdża z boku |
+| Znak nie blokuje pracy.                                                                                                   | fokus w kompozytorze w trakcie kaskady                        | ekran startowy trzymany minimalnie 2 s              |
+| Pętla tylko dla stanu ciągłego.                                                                                           | orbita punktu, dopóki agent pracuje                           | znak w nagłówku oddycha bez końca                   |
+
+Materiały marki: intro 2D (`motion/start/wideo/intro-znaku.mp4`, z kanałem alfa
+`intro-znaku-alfa.webm`), Lottie (`motion/start/lottie/intro-znaku.json`, sprawdzone w lottie-web),
+intro 3D (`motion/start/wideo/intro-3d.mp4`, Blender).
+
+---
+
+## 13. Przejścia między widokami
+
+Widoki główne (Rozmowa, Pliki, Wiedza, Automatyzacje, Ustawienia) dzielą pasek boczny i pasek
+górny; zmienia się wyłącznie obszar treści.
+
+| Przejście                                              | Stary widok                                       | Nowy widok                                                                           | Czas                           | Krzywa           |
+| ------------------------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------ | ---------------- |
+| widok główny → widok główny (pasek boczny)             | `opacity` 1 → 0                                   | `opacity` 0 → 1, `translate` Y 6 px → 0, start po połowie wyjścia                    | wyjście `fast`, wejście `slow` | `exit` / `enter` |
+| lista → szczegół (plik, rozmowa z listy)               | zostaje pod spodem                                | panel `--layout-panel` wysuwa się z prawej: `translate` X 16 px → 0, `opacity` 0 → 1 | `moderate`                     | `enter`          |
+| szczegół → lista                                       | panel: `translate` X 0 → 16 px, `opacity` 1 → 0   | —                                                                                    | `base`                         | `exit`           |
+| otwarcie okna dialogowego                              | zasłona `--scrim` `opacity` 0 → 1                 | okno `opacity` 0 → 1, `scale` `--scale-enter` → 1                                    | `moderate`                     | `enter`          |
+| zamknięcie okna dialogowego                            | okno `opacity` 1 → 0, `scale` 1 → `--scale-enter` | —                                                                                    | `base`                         | `exit`           |
+| przejście w nowej rozmowie (ekran powitalny → rozmowa) | powitanie `opacity` 1 → 0                         | pierwsza wiadomość wg rozdziału „Wiadomość użytkownika”                              | `fast` / `base`                | `exit` / `enter` |
+
+| Zasada                                                                                                                                                                  | Tak                                                                 | Nie                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Kierunek ruchu wynika z hierarchii: głębiej = z prawej, na tym samym poziomie = bez kierunku, samo krycie z 6 px.                                                       | szczegół pliku wysuwa się z prawej                                  | przejście między Plikami a Wiedzą przesuwa ekran w bok jak karuzela |
+| Przewinięcie i zaznaczenie w widoku, do którego się wraca, są zachowane — powrót nie jest animacją ładowania.                                                           | powrót do listy plików na tym samym wierszu                         | lista wczytuje się od nowa ze szkieletem                            |
+| Gdy przeglądarka obsługuje View Transitions API, przejście między widokami realizuje ono z tymi samymi tokenami; w przeciwnym razie przejście CSS na kontenerze treści. | `::view-transition-old(root)` z `--duration-fast` i `--easing-exit` | domyślne przenikanie 250 ms przeglądarki                            |
+
+---
+
+## 14. Ograniczenie ruchu
+
+Źródło reguły: opis grupy w `animation.json` — przy `prefers-reduced-motion: reduce` czasy
+dłuższe niż 200 ms skraca się do 0 ms, pozostają zmiany przezroczystości. Rozwinięcie:
+
+| Element                                        | Pełny ruch                           | Ograniczony ruch                                                                            |
+| ---------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| wszystkie przesunięcia (`--distance-*`)        | 2 / 6 / 16 px                        | 0 px — elementy pojawiają się na miejscu                                                    |
+| wszystkie skale (`--scale-*` oraz 1,04 i 1,06) | jak w tabelach                       | 1 — bez zmian wielkości                                                                     |
+| czasy `moderate`, `slow`, `slower`             | 280 / 420 / 640 ms                   | 0 ms                                                                                        |
+| czasy `instant`, `fast`, `base`                | 80 / 140 / 200 ms                    | bez zmian, wyłącznie dla `opacity`                                                          |
+| oddech wskaźnika pracy, poświata `AgentStatus` | pętla `ambient`                      | brak; punkt statyczny w skali 1, poświata statyczna o kryciu 0,6, tekst czynności bez zmian |
+| błysk szkieletu                                | pętla `ambient`                      | brak; szkielet statyczny                                                                    |
+| wejście wiadomości, karty, okna                | krycie + przesunięcie                | samo krycie w `fast`                                                                        |
+| strumieniowanie                                | każde słowo przez krycie w `fast`    | słowa pojawiają się bez przejścia                                                           |
+| przewijanie za strumieniem                     | wygładzone w `base`                  | natychmiastowe                                                                              |
+| pasek boczny i szuflada (bez gestu)            | przesunięcie `moderate`              | krycie w `fast`                                                                             |
+| szuflada prowadzona palcem                     | 1:1 z palcem, sprężyna po puszczeniu | 1:1 z palcem (bezpośrednia manipulacja zostaje), po puszczeniu natychmiastowe domknięcie    |
+| lot karty pliku do kompozytora                 | `moderate`                           | brak; karta pojawia się w tacy przez krycie `fast`                                          |
+| drganie przy błędzie                           | 6 klatek po 2 px                     | brak; obrys `--danger` i komunikat                                                          |
+| intro znaku                                    | 5,2 s                                | stan końcowy logotypu od pierwszej klatki                                                   |
+| ekran startowy PWA                             | oddech + przelot ikony               | ikona i powłoka przenikają się w `base`                                                     |
+| kursor tekstu                                  | kreska Aurora, wygaszana w `fast`    | kreska bez wygaszania, usuwana w chwili końca                                               |
+
+Implementacja — nadpisanie tokenów w jednym miejscu, bez rozgałęzień w komponentach:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-moderate: 0ms;
+    --duration-slow: 0ms;
+    --duration-slower: 0ms;
+    --distance-nudge: 0px;
+    --distance-small: 0px;
+    --distance-medium: 0px;
+  }
+  .ruch-oddech,
+  .ruch-blysk {
+    animation: none;
+  }
+}
+```
+
+Komponent, który animuje `scale`, odczytuje flagę z `matchMedia("(prefers-reduced-motion: reduce)")`
+i podstawia skalę 1; animacje sterowane skryptem (sprężyna, przewijanie) sprawdzają tę samą flagę.
+
+---
+
+## 15. Wydajność
+
+| Reguła                  | Wymóg                                                                                                                                                                     | Tak                                                                                       | Nie                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Właściwości**         | animuje się wyłącznie `transform` (w tym `translate`, `scale`, `rotate`) i `opacity`                                                                                      | cień karty jako osobna warstwa z animowanym `opacity`                                     | animacja `box-shadow`, `width`, `height`, `top`, `left`, `margin`  |
+| **Wyjątki dopuszczone** | `stroke-dashoffset` (rysowanie łuku w intro znaku, jednorazowo); `clip-path: inset()` (zwinięcie dziennika, jeden element); zmiana koloru ikony 16 px w przycisku wysyłki | wyjątek na jednym elemencie w danej chwili                                                | `clip-path` na liście 50 wierszy                                   |
+| **Budżet klatki**       | 60 kl./s, 16,7 ms na klatkę; skrypt w klatce animacji do 4 ms                                                                                                             | przesunięcie szuflady ustawiane w `requestAnimationFrame`                                 | odczyt `getBoundingClientRect` i zapis stylu naprzemiennie w pętli |
+| **`will-change`**       | ustawiane na czas animacji i zdejmowane po niej; nigdy w arkuszu na stałe                                                                                                 | `will-change: transform` dodane przy `pointerdown` szuflady, zdjęte po ustaleniu sprężyny | `* { will-change: transform }`                                     |
+| **Warstwy**             | jednocześnie promowanych warstw najwyżej 12 na ekranie                                                                                                                    | tokeny strumienia nie dostają własnych warstw — animują tylko `opacity` bez `will-change` | każda z 300 wyrazów odpowiedzi jako osobna warstwa                 |
+| **Układ**               | zmiana układu raz na przejście (FLIP): pomiar → przełączenie → przesunięcie odwrotne → animacja do zera                                                                   | pasek boczny (rozdział „Pasek boczny”, podrozdział „Komputer”)                            | przeliczanie układu w każdej klatce                                |
+| **Rozmycie**            | `backdrop-filter` (`--blur-*`) nie jest animowane; zasłona z rozmyciem wchodzi przez `opacity`                                                                            | rozmycie stałe, animowane krycie warstwy                                                  | animacja `blur(0)` → `blur(20px)`                                  |
+| **Pętle poza widokiem** | oddech i błysk zatrzymują się, gdy element jest poza obszarem widocznym albo karta przeglądarki jest ukryta                                                               | `IntersectionObserver` pauzuje animację                                                   | 40 oddychających wskaźników w historii rozmowy                     |
+| **Pomiar**              | każdy nowy wzorzec ruchu sprawdzony nagraniem wydajności w Chrome na urządzeniu o 4× spowolnionym procesorze                                                              | brak klatek dłuższych niż 16,7 ms w przebiegu                                             | ocena płynności „na oko” na stacji roboczej                        |
+
+---
+
+## 16. Specyfikacja przekazania
+
+Nazwy zmiennych są nazwami z `design-tokens/dist/tokens.css`. Kolumna „Opóźnienie” liczy się od
+zdarzenia wyzwalającego wiersz. Wartości pochodzą z makiet ruchu Nexus AI 1.0.
+
+| Element                                   | Właściwość                            | Od                         | Do                                                                                          | Czas                          | Krzywa                             | Opóźnienie                                            |
+| ----------------------------------------- | ------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------- | ----------------------------------------------------- |
+| przycisk — podkład wskazania              | `opacity`                             | 0                          | 1                                                                                           | `--duration-instant`          | `--easing-linear`                  | 0                                                     |
+| przycisk — wciśnięcie                     | `scale`                               | 1                          | `--scale-press`                                                                             | `--duration-instant`          | `--easing-standard`                | 0                                                     |
+| przycisk — puszczenie                     | `scale`                               | `--scale-press`            | 1                                                                                           | `--duration-fast`             | `--easing-standard`                | 0                                                     |
+| przełącznik — gałka                       | `translate`                           | 0                          | 20px 0                                                                                      | `--duration-fast`             | `--easing-standard`                | 0                                                     |
+| przełącznik — wypełnienie                 | `opacity`                             | 0                          | 1                                                                                           | `--duration-fast`             | `--easing-standard`                | 0                                                     |
+| pierścień fokusu                          | `opacity`, `scale`                    | 0, 1,04                    | 1, 1                                                                                        | `--duration-fast`             | `--easing-enter`                   | 0                                                     |
+| dymek podpowiedzi — wejście               | `opacity`, `translate`                | 0, 0 6px                   | 1, 0                                                                                        | `--duration-fast`             | `--easing-enter`                   | `--delay-tooltip` (w oknie `--delay-tooltip-skip`: 0) |
+| dymek podpowiedzi — wyjście               | `opacity`                             | 1                          | 0                                                                                           | `--duration-instant`          | `--easing-exit`                    | 0                                                     |
+| dymek powiadomienia — wejście             | `opacity`, `translate`                | 0, 0 16px                  | 1, 0                                                                                        | `--duration-moderate`         | `--easing-emphasized`              | 0                                                     |
+| dymek powiadomienia — wyjście             | `opacity`, `translate`                | 1, 0                       | 0, 0 6px                                                                                    | `--duration-base`             | `--easing-exit`                    | `--delay-toast`                                       |
+| kopiuj — ikona i napis wyjście            | `opacity`, `scale`                    | 1, 1                       | 0, `--scale-pop`                                                                            | `--duration-fast`             | `--easing-exit`                    | 40 ms                                                 |
+| kopiuj — ✓ i „Skopiowano”                 | `opacity`, `scale`                    | 0, `--scale-pop`           | 1, 1                                                                                        | `--duration-base`             | `--easing-enter`                   | 100 ms                                                |
+| kopiuj — powrót                           | odwrotnie                             | —                          | —                                                                                           | `--duration-fast`             | `--easing-exit` / `--easing-enter` | `--delay-copied`                                      |
+| przypnij — ikona pełna                    | `opacity`, `rotate`, `scale`          | 0, −30deg, `--scale-pop`   | 1, 0, 1                                                                                     | `--duration-base`             | `--easing-enter`                   | 0                                                     |
+| karta — wskazanie                         | `translate`                           | 0                          | 0 −2px                                                                                      | `--duration-base`             | `--easing-standard`                | 0                                                     |
+| karta — cień                              | `opacity` warstwy `--shadow-floating` | 0                          | 1                                                                                           | `--duration-base`             | `--easing-standard`                | 0                                                     |
+| menu rozwijane                            | `opacity`, `translate`                | 0, 0 −6px                  | 1, 0                                                                                        | `--duration-base`             | `--easing-enter`                   | 0                                                     |
+| menu — zamknięcie                         | `opacity`                             | 1                          | 0                                                                                           | `--duration-fast`             | `--easing-exit`                    | 0                                                     |
+| paleta — zasłona                          | `opacity`                             | 0                          | 1                                                                                           | `--duration-base`             | `--easing-standard`                | 0                                                     |
+| paleta — panel                            | `opacity`, `scale`, `translate`       | 0, `--scale-enter`, 0 −6px | 1, 1, 0                                                                                     | `--duration-base`             | `--easing-enter`                   | 0                                                     |
+| paleta — podświetlenie                    | `translate`                           | 0 y₁                       | 0 y₂                                                                                        | `--duration-fast`             | `--easing-standard`                | 0                                                     |
+| paleta — nowa lista                       | `opacity`, `translate`                | 0, 0 2px                   | 1, 0                                                                                        | `--duration-fast`             | `--easing-enter`                   | 60 ms                                                 |
+| paleta — zamknięcie                       | `opacity`, `scale`                    | 1, 1                       | 0, `--scale-enter`                                                                          | `--duration-fast`             | `--easing-exit`                    | 0                                                     |
+| okno dialogowe — wejście                  | `opacity`, `scale`                    | 0, `--scale-enter`         | 1, 1                                                                                        | `--duration-moderate`         | `--easing-enter`                   | 0                                                     |
+| okno dialogowe — wyjście                  | `opacity`, `scale`                    | 1, 1                       | 0, `--scale-enter`                                                                          | `--duration-base`             | `--easing-exit`                    | 0                                                     |
+| pasek boczny — otwarcie                   | `translate`                           | −`--layout-sidebar` 0      | 0                                                                                           | `--duration-moderate`         | `--easing-enter`                   | 0                                                     |
+| pasek boczny — zamknięcie                 | `translate`                           | 0                          | −`--layout-sidebar` 0                                                                       | `--duration-base`             | `--easing-exit`                    | 0                                                     |
+| kolumna rozmowy (FLIP)                    | `translate`                           | ∓`--layout-sidebar` / 2    | 0                                                                                           | jak pasek                     | jak pasek                          | 0                                                     |
+| szuflada — gest                           | `translate`                           | pozycja palca              | —                                                                                           | klatka zdarzenia              | brak                               | 0                                                     |
+| szuflada — po puszczeniu                  | `translate`                           | pozycja puszczenia         | 0 albo −`--layout-sidebar` (progi `--gesture-drawer-distance`, `--gesture-drawer-velocity`) | sprężyna `--spring-default-*` | sprężyna                           | 0                                                     |
+| szuflada — stuknięcie w zasłonę           | `translate`, `opacity` zasłony        | 0, 1                       | −`--layout-sidebar`, 0                                                                      | `--duration-moderate`         | `--easing-exit`                    | 0                                                     |
+| wiadomość użytkownika                     | `opacity`, `translate`                | 0, 0 6px                   | 1, 0                                                                                        | `--duration-base`             | `--easing-enter`                   | 0                                                     |
+| przycisk wysyłki — wciśnięcie             | `scale`                               | 1 → `--scale-press-strong` | 1                                                                                           | `--duration-base` (cały cykl) | `--easing-standard`                | 0                                                     |
+| nagłówek odpowiedzi „Myślę…”              | `opacity`, `translate`                | 0, 0 6px                   | 1, 0                                                                                        | `--duration-base`             | `--easing-enter`                   | 400 ms                                                |
+| token strumienia                          | `opacity`                             | 0                          | 1                                                                                           | `--duration-fast`             | `--easing-enter`                   | 0                                                     |
+| blok kodu — ramka                         | `opacity`, `translate`                | 0, 0 6px                   | 1, 0                                                                                        | `--duration-base`             | `--easing-enter`                   | 0                                                     |
+| kursor tekstu — koniec                    | `opacity`                             | 1                          | 0                                                                                           | `--duration-fast`             | `--easing-exit`                    | 0                                                     |
+| przewijanie za strumieniem                | `transform` zawartości                | bieżące                    | nowe dno                                                                                    | `--duration-base`             | `--easing-standard`                | 0                                                     |
+| wskaźnik pracy — punkt                    | `scale`, `opacity`                    | `--scale-dot-min`, 0,7     | 1, 1 (pętla)                                                                                | `--duration-ambient`          | `--easing-linear` na sinusoidzie   | 0                                                     |
+| wskaźnik pracy — poświata                 | `opacity`                             | 0                          | 0,55 (pętla)                                                                                | `--duration-ambient`          | `--easing-linear` na sinusoidzie   | 0                                                     |
+| `AgentStatus` — karta                     | `opacity`, `translate`                | 0, 0 6px                   | 1, 0                                                                                        | `--duration-slow`             | `--easing-enter`                   | 0                                                     |
+| `AgentStatus` — poświata                  | `opacity`                             | 0                          | 1                                                                                           | `--duration-moderate`         | `--easing-standard`                | 200 ms                                                |
+| `AgentStatus` — punkt kroku               | `opacity`, `scale`                    | 0, `--scale-pop`           | 1, 1                                                                                        | `--duration-base`             | `--easing-emphasized`              | 0                                                     |
+| `AgentStatus` — ✓ / × kroku               | `opacity`, `scale`                    | 0, `--scale-pop`           | 1, 1                                                                                        | `--duration-base`             | `--easing-emphasized`              | 0                                                     |
+| `AgentStatus` — łącznik                   | `scale`                               | 1 0                        | 1 1                                                                                         | `--duration-moderate`         | `--easing-standard`                | 0                                                     |
+| `AgentStatus` — drganie błędu             | `translate`                           | 0                          | ±`--distance-nudge` × 2                                                                     | `--duration-base`             | `--easing-linear`                  | 0                                                     |
+| `AgentStatus` — przycięcie przy zwinięciu | `clip-path`                           | `inset(0)`                 | `inset(0 0 Δh 0 round var(--radius-lg))`                                                    | `--duration-moderate`         | `--easing-standard`                | 600 ms                                                |
+| `AgentStatus` — treść poniżej (FLIP)      | `translate`                           | 0                          | 0 −Δh                                                                                       | `--duration-moderate`         | `--easing-standard`                | 600 ms                                                |
+| nakładka upuszczania                      | `opacity`                             | 0                          | 1                                                                                           | `--duration-base`             | `--easing-standard`                | 0                                                     |
+| strefa upuszczania — aktywna              | `opacity` podkładu i obrysu           | 0                          | 1                                                                                           | `--duration-fast`             | `--easing-standard`                | 0                                                     |
+| karta pliku — lot                         | `translate`, `rotate`                 | punkt upuszczenia, −3deg   | taca, 0                                                                                     | `--duration-moderate`         | `--easing-standard`                | 0                                                     |
+| pasek postępu                             | `scale` (oś X, początek z lewej)      | 0                          | postęp                                                                                      | próbki `progress`             | `--easing-linear`                  | 0                                                     |
+| szkielet — błysk                          | `translate`                           | −50% 0                     | 50% 0 (pętla)                                                                               | `--duration-ambient`          | `--easing-linear`                  | 0                                                     |
+| szkielet → treść                          | `opacity`                             | 1 / 0                      | 0 / 1                                                                                       | `--duration-base`             | `--easing-exit` / `--easing-enter` | kaskada `--stagger-step`, najwyżej `--stagger-max`    |
+| widok — wejście                           | `opacity`, `translate`                | 0, 0 6px                   | 1, 0                                                                                        | `--duration-slow`             | `--easing-enter`                   | 70 ms                                                 |
+| widok — wyjście                           | `opacity`                             | 1                          | 0                                                                                           | `--duration-fast`             | `--easing-exit`                    | 0                                                     |
+
+Specyfikacja pomocnicza dla warstwy klienckiej (interfejsy TypeScript; implementacja poza pierwszym etapem specyfikacji):
+
+```ts
+/** Nazwy tokenów czasu i krzywej — jedno źródło z design-tokens/animation.json. */
+type CzasRuchu = "instant" | "fast" | "base" | "moderate" | "slow" | "slower" | "ambient";
+type KrzywaRuchu = "standard" | "enter" | "exit" | "emphasized" | "linear";
+type OdlegloscRuchu = "nudge" | "small" | "medium";
+
+interface RuchWejscia {
+  czas: CzasRuchu; // domyślnie "slow" dla wiadomości, "base" dla menu
+  krzywa: KrzywaRuchu; // domyślnie "enter"
+  odleglosc?: OdlegloscRuchu; // kierunek: z dołu; pominięcie = samo krycie
+  skala?: "press" | "press-strong" | "enter" | "pop"; // zmienne --scale-*
+  opoznienie?: number; // ms; wielokrotność --stagger-step, najwyżej --stagger-max kroków
+}
+
+/** Wartości czytane z tokens.css: --spring-default-*, --gesture-drawer-*. */
+interface SprezynaGestu {
+  sztywnosc: number; // --spring-default-stiffness (380)
+  tlumienie: number; // --spring-default-damping (34)
+  masa: number; // --spring-default-mass (1)
+  progOtwarcia: number; // --gesture-drawer-distance (0,4 drogi)
+  progPredkosci: number; // --gesture-drawer-velocity (500 px/s)
+}
+
+interface StanRuchu {
+  ograniczony: boolean; // matchMedia("(prefers-reduced-motion: reduce)")
+}
+```
+
+---
+
+## 18. Braki w tokenach i sprawy otwarte
+
+Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamknął w
+`design-tokens/animation.json`; makiety i nagrania przebudowano na nowe tokeny.
+
+| Brak albo sprawa                                                                         | Rozstrzygnięcie                                                                                                        | Stan      |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------- |
+| sprężyna poza `dist/tokens.css`                                                          | `--spring-default-stiffness`, `--spring-default-damping`, `--spring-default-mass`; `silnik.js` czyta je z CSS          | zamknięte |
+| brak tokenów skali                                                                       | `--scale-press` 0,97 · `--scale-press-strong` 0,94 · `--scale-enter` 0,98 · `--scale-pop` 0,6 · `--scale-dot-min` 0,85 | zamknięte |
+| brak kroku kaskady                                                                       | `--stagger-step` 80 ms, `--stagger-max` 4                                                                              | zamknięte |
+| brak zwłoki dymka podpowiedzi                                                            | `--delay-tooltip` 500 ms, `--delay-tooltip-skip` 300 ms (nie `--duration-slow`)                                        | zamknięte |
+| brak progów gestu                                                                        | `--gesture-drawer-distance` 0,4, `--gesture-drawer-velocity` 500 px/s                                                  | zamknięte |
+| `emphasized` z przebiegiem 0,65%                                                         | `cubic-bezier(0.2, 0, 0, 1.25)`, przebieg ok. 3,3%; tylko znak, dymek powiadomienia, elementy pracy AI                 | zamknięte |
+| wejście wiadomości: `slow` + `emphasized` czy `base` + `enter`                           | `base` + `enter`, zgodnie z Architekturą UX, rozdział „Ruch”; `slow` — zmiana widoku i ekran powitalny                 | zamknięte |
+| czas pokazu dymka powiadomienia i stanu „Skopiowano”                                     | `--delay-toast` 5000 ms, `--delay-toast-long` 8000 ms, `--delay-copied` 2000 ms                                        | zamknięte |
+| skala oddechu znaku (1–1,12 w intro, 1–1,14 na ekranie startowym) poza `--scale-dot-min` | wyjątek materiału marki — do potwierdzenia przez zespół „Design System”                                                | otwarte   |
+| wersja 3D intro znaku                                                                    | nie wykonano (opcjonalna; serwer bez GPU); drugi etap specyfikacji, po zatwierdzeniu intro 2D                          | otwarte   |
+| rozdzielczość nagrania ekranu startowego                                                 | 786 × 1704 (2×), bo 1179 px (3×) jest nieparzyste dla H.264; przy potrzebie 3× — dopełnienie do 1180 px                | otwarte   |
+
+---
+
+## 19. Kryteria odbioru
+
+| Kryterium                                                                                                                                                                                                    | Sposób sprawdzenia                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Każdy czas, krzywa, odległość, skala i opóźnienie w kodzie ruchu pochodzi ze zmiennej `--duration-*`, `--easing-*`, `--distance-*`, `--scale-*`, `--delay-*`, `--stagger-*`, `--spring-*` albo `--gesture-*` | przeszukanie arkuszy i komponentów pod kątem `ms`, `cubic-bezier(` i `px` w deklaracjach `transition` i `animation` — zero trafień poza `tokens.css` |
+| Animowane są wyłącznie `transform` i `opacity` poza trzema wyjątkami z rozdziału „Wydajność”                                                                                                                 | przegląd kodu i nagranie wydajności Chrome: brak etapów „Layout” w klatkach animacji                                                                 |
+| 60 kl./s na urządzeniu o 4× spowolnionym procesorze dla: paska bocznego, palety, strumienia, `AgentStatus`                                                                                                   | nagranie wydajności, zero klatek dłuższych niż 16,7 ms                                                                                               |
+| `prefers-reduced-motion: reduce` realizuje tabelę z rozdziału „Ograniczenie ruchu” w całości                                                                                                                 | emulacja w narzędziach deweloperskich; każdy wiersz tabeli sprawdzony                                                                                |
+| Żadna pętla nie trwa po zakończeniu stanu, który ją uruchomił                                                                                                                                                | test: po zakończeniu pracy agenta `document.getAnimations()` nie zawiera animacji oddechu                                                            |
+| Interfejs przyjmuje działanie w trakcie każdej animacji                                                                                                                                                      | test: wpisanie znaku w paletę w 50 ms od `Ctrl K` trafia do pola                                                                                     |
+| Każda zasada ma parę „tak / nie”                                                                                                                                                                             | rozdziały „Zasady ruchu”, od „Krzywe ruchu” do „Przejścia między widokami” oraz „Wydajność”                                                          |
+| Odsyłacze rozwiązywalne                                                                                                                                                                                      | kontrola odsyłaczy standardu redakcyjnego                                                                                                            |
+
+---
+
+## 20. Praca agenta według narzędzia
+
+Rozdział uzupełnia rozdziały „Praca agenta — AgentStatus” i „Wczytywanie”:
+wskaźnik pracy (oddychający punkt) zostaje wskaźnikiem ogólnym („Myślę…”, „Planuję kolejne
+kroki…”), a gdy krok ma narzędzie, głowa `AgentStatus` pokazuje mikroanimację tego narzędzia.
+
+```
+ ┌ AgentStatus ─────────────────────────────────────────────────────────────┐
+ │ [mikro 24 px]  Wykonuję OCR…                                     5,0 s    │  ◄── pętla 2400 ms
+ │                tesseract · język polski · strona 2 z 3                    │
+ │ ┌ pusty obszar wyniku ─────────────────────────────────────────────────┐ │
+ │ │                     [duża 160–240 px]                                 │ │  ◄── pętla 4800 ms
+ │ │                  Wynik pojawi się tutaj                               │ │
+ │ └───────────────────────────────────────────────────────────────────────┘ │
+ └───────────────────────────────────────────────────────────────────────────┘
+```
+
+Legenda: obie wersje pochodzą z jednego identyfikatora (`NexusRuch.utworz("ocr", …)`) i
+tego samego zegara; wersja duża znika, gdy przychodzi wynik (rozdział „Praca agenta — AgentStatus”, wiersz „wynik”).
+
+| Narzędzie                     | Id              | Ruch rozpoznawczy                                                              | Pętla                  |
+| ----------------------------- | --------------- | ------------------------------------------------------------------------------ | ---------------------- |
+| OCR                           | `ocr`           | linia skanu schodzi po stronie, paski tekstu wskakują za nią                   | mikro 2400 · duża 4800 |
+| odnawianie zdjęcia            | `odnawianie`    | pędzel światła po trzech łukach odsłania ostry obraz spod rozmytego            | jak wyżej              |
+| powiększanie                  | `powiekszanie`  | pikselowy obraz rośnie z antycypacją, fala światła stapia piksele              | jak wyżej              |
+| usuwanie tła                  | `tlo`           | światło obiega kontur, tło odpływa jak mgła, odsłania przezroczystość          | jak wyżej              |
+| transkrypcja, notatka głosowa | `transkrypcja`  | fala dźwięku przechodzi w wiersze tekstu (cząstki łukiem, obrót słupków o 90°) | jak wyżej              |
+| czytanie na głos `*`          | `czytanie`      | punkt skacze łukami po słowach, tekst obraca się w falę                        | jak wyżej              |
+| ilustracja z opisu `*`        | `ilustracja`    | odbitka w kuwecie, obraz wywołuje się w trzech warstwach                       | jak wyżej              |
+| wyszukiwanie w wiedzy         | `wiedza`        | lupa przeczesuje łukiem punkty-dokumenty, trafienia są przyciągane             | jak wyżej              |
+| plan wycieczki                | `wycieczka`     | postoje opadają, trasa rysuje się od postoju do postoju                        | jak wyżej              |
+| automatyzacja                 | `automatyzacja` | łańcuch kroków, punkt wraca na początek pod łukiem; bez kół zębatych           | jak wyżej              |
+
+`*` — czynność bez narzędzia w produkcie (księga marki, rozdział „Słownik statusów agenta”); animacji nie pokazuje
+się w materiałach promocyjnych jako funkcji dostępnej dziś.
+
+| Zasada                                                                                                         | Tak                                                                      | Nie                                          |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------- |
+| Fazy pętli są ułamkami i wielokrotnościami `--duration-ambient`, ruchy wewnątrz faz — tokenami.                | przejazd linii skanu = 1 × ambient, wskakiwanie litery = `fast` + `fast` | przejazd 1730 ms „na oko”                    |
+| Mikro i duża mają wspólny zegar i wspólny motyw ruchu.                                                         | w obu OCR linia skanu i wiersze dopisywane za nią                        | mikro kręci się w kółko, duża rysuje skan    |
+| Obrys ma 2 px w każdym rozmiarze.                                                                              | 24, 32, 48 px — ta sama grubość jak w ikonach                            | obrys skalowany do 4 px w 48 px              |
+| Wersja mikro ma jeden ruch główny i najwyżej trzy elementy.                                                    | ramka strony, trzy wiersze, linia skanu                                  | pomniejszona ilustracja z poświatą i paskami |
+| Pętla trwa, dopóki trwa krok; koniec kroku zastępuje ją znacznikiem ✓ (rozdział „Praca agenta — AgentStatus”). | `zniszcz()` po zdarzeniu końca kroku                                     | pętla dokręca cykl do końca                  |
+
+---
+
+## 21. Stany aplikacji
+
+Znaczniki stanu (sukces, błąd, ostrzeżenie) obsługują dymki powiadomień, kroki i karty;
+momenty samego znaku marki (sukces, błąd, brak połączenia w nagłówku i awatarze) opisuje
+rozdział „Momenty znaku” — nie należy ich zamieniać miejscami.
+
+| Stan                  | Id                      | Czas                            | Ruch                                                                                                                                                                                         |
+| --------------------- | ----------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| sukces                | `sukces`                | 1000 ms                         | kropla opada (`exit`), spłaszcza się, rozlewa w tarczę; koło i ✓ rysują się obrysem; jedna fala                                                                                              |
+| błąd                  | `blad`                  | 1000 ms                         | ośmiokąt rysuje się, „!” opada ze spłaszczeniem, jedno drganie o `--distance-nudge`                                                                                                          |
+| ostrzeżenie           | `ostrzezenie`           | 1000 ms                         | trójkąt rysuje się, „!” opada, jedna fala `--warning`                                                                                                                                        |
+| offline → online      | `polaczenie`            | 2800 ms (znak), 4600 ms (pasek) | szary punkt pod przerywanym łukiem ponawia próbę falą; po powrocie przysiada, podrywa się i nabiera światła, łuk domyka się Aurorą; pasek offline zmienia się w „Połączono ponownie” i chowa |
+| synchronizacja chmury | `synchronizacja`        | pętla 2400 ms                   | cząstka wznosi się łukiem do chmury, chmura nabiera powietrza, druga cząstka wraca łukiem                                                                                                    |
+| przesyłanie           | `przesylanie`           | 4200 ms                         | postęp między próbkami, błysk czoła, strzałka podskakuje przy paczce; po osiągnięciu 100% energia paska wraca łukiem do kafla, wskakuje ✓                                                    |
+| upuszczanie nad oknem | `upuszczanie`           | 2600 ms                         | karta goni kursor z przechyłem, w polu przyciągania przyspiesza do kafla, kafel ją połyka i odpowiada falą                                                                                   |
+| pusta rozmowa         | `pusta-rozmowa`         | 1600 ms + oddech                | okno wynurza się, kula opada łukiem i odbija się; kaskada; kula oddycha                                                                                                                      |
+| brak wyników          | `brak-wynikow`          | 3000 ms                         | lupa przeczesuje puste sloty łukiem, „kręci głową”, zostawia kreskę                                                                                                                          |
+| pierwsze uruchomienie | `pierwsze-uruchomienie` | 8600 ms (3 kroki)               | Co potrafię · Twoje dane · Ty decydujesz; wskaźnik strony rozciąga się w ruchu                                                                                                               |
+| powiadomienie         | `powiadomienie`         | 3400 ms                         | dymek wchodzi, punkt leci łukiem do dzwonka, dzwonek kołysze się z malejącą amplitudą                                                                                                        |
+| „Skopiowano”          | `skopiowano`            | 3000 ms                         | kartki łączą się, gasną, ✓ rysuje się, napis zmienia się w miejscu, powrót po `--delay-copied`                                                                                               |
+| przypięcie            | `przypiecie`            | 2000 ms                         | pinezka z antycypacją −24°, wbicie ze spłaszczeniem, przelot wiersza do „Przypięte” (FLIP)                                                                                                   |
+
+| Zasada                                                         | Tak                                                                  | Nie                                                      |
+| -------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
+| Znacznik stanu mówi wynik kształtem i ruchem, nie tylko barwą. | błąd: ośmiokąt i drganie; ostrzeżenie: trójkąt i fala                | ta sama tarcza w trzech kolorach                         |
+| Błąd jest spokojny: jedno drganie, bez powtarzania.            | drganie 2 px raz, przy wejściu                                       | pulsująca czerwień do czasu reakcji                      |
+| Przyciąganie przy upuszczaniu jest wyraźne, ale krótkie.       | przyspieszenie `exit` w polu kafla, 420 ms                           | karta „przykleja się” do kafla już przy wejściu nad okno |
+| Powiadomienie zostawia ślad tam, gdzie się go szuka.           | punkt ląduje na dzwonku jako znacznik nieprzeczytanego powiadomienia | dymek znika bez śladu                                    |
+| Pusty stan oddycha, ale nie domaga się uwagi.                  | skala 1 ↔ 1,06 i unoszenie 2 px w okresie ambient                    | kula podskakuje co sekundę                               |
+| Wskaźnik strony w pierwszym uruchomieniu rozciąga się w ruchu. | pigułka 1 → 1,6 → 1 w `moderate`                                     | kropka przeskakuje bez ruchu                             |
+
+---
+
+## 22. Przejścia widoków — rozszerzenie
+
+Rozdział uzupełnia rozdziały „Telefon: szuflada z gestem i sprężyną” i „Przejścia między widokami”.
+
+```
+ KARTA W SIATCE                                   PANEL PODGLĄDU
+ ┌──────────┐     oś X: standard ───────────►     ┌───────────────────┐
+ │ miniatura│ ╮                                   │   miniatura (cel) │
+ └──────────┘  ╰──╮  oś Y: enter                  │                   │
+                  ╰─────────────── łuk ──────────►│ tytuł · meta      │ ◄ kaskada 80 ms
+                                                  │ działania         │   po lądowaniu
+                                                  └───────────────────┘
+```
+
+Legenda: element współdzielony stoi w miejscu docelowym i startuje z geometrii miniatury
+(FLIP); różne krzywe osi X i Y dają tor po łuku; panel wsuwa się o 16 px równolegle z lotem.
+
+| Przejście                | Id              | Ruch                                                                                                                                                                                    |
+| ------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rozmowa ↔ Pliki ↔ Wiedza | `widoki`        | podświetlenie nawigacji przesuwa się (`moderate`, `standard`) i rozciąga do 1,3 wysokości; stary widok `fast` `exit`, nowy po połowie wyjścia `slow` `enter` z 6 px, kaskada co 80 ms   |
+| otwarcie podglądu pliku  | `podglad-pliku` | miniatura przelatuje do panelu w `slow` (X `standard`, Y `enter`), panel 16 px w `moderate` `enter`, treść kaskadą po lądowaniu; zamknięcie odwrotne w `moderate`                       |
+| szuflada na telefonie    | `szuflada`      | palec prowadzi 1:1, zasłona proporcjonalna; po puszczeniu sprężyna z prędkością palca; pozycje menu z opóźnieniem proporcjonalnym do odległości; stuknięcie w zasłonę `moderate` `exit` |
+
+| Zasada                                                             | Tak                                              | Nie                                           |
+| ------------------------------------------------------------------ | ------------------------------------------------ | --------------------------------------------- |
+| Widoki tego samego poziomu nie przesuwają się w bok.               | Pliki → Wiedza: przenikanie z 6 px               | karuzela w poziomie                           |
+| Element współdzielony prowadzi wzrok; oryginał znika na czas lotu. | miniatura w karcie ma krycie 0 do chwili powrotu | dwie miniatury widoczne jednocześnie          |
+| Treść panelu czeka na lądowanie elementu współdzielonego.          | tytuł wchodzi 340 ms po starcie lotu             | tytuł i lot startują razem                    |
+| Nakładanie ruchów w szufladzie jest subtelne.                      | pozycje menu opóźnione najwyżej o 35% drogi      | pozycje wjeżdżają osobno po otwarciu szuflady |
+
+---
+
+## 23. Tabela przekazania — animacje stanów
+
+Konwencje: czasy i krzywe — nazwy tokenów (`--duration-*`, `--easing-*`); `A` =
+`--duration-ambient`; `K` = `--stagger-step`; `C` = długość cyklu (mikro `A`, duża `2A`);
+jednostki przesunięć w ilustracjach to jednostki viewBox (mikro 24, duża 240, pusty stan 320 × 240),
+w elementach HTML — piksele CSS. Opóźnienie liczy się od początku cyklu albo zdarzenia.
+Pełne klatki kluczowe odczytuje się z kodu: `komponent.animacje[i].effect.getKeyframes()`.
+
+### 23.1 Praca agenta — wersja mikro (C = A = 2400 ms)
+
+| Element                    | Właściwość                              | Od                 | Do                   | Czas                | Krzywa                    | Opóźnienie                              |
+| -------------------------- | --------------------------------------- | ------------------ | -------------------- | ------------------- | ------------------------- | --------------------------------------- |
+| OCR — linia skanu          | `opacity`, `translate` Y                | 0, 4,5             | 1, 4                 | `fast`              | `enter`                   | 0                                       |
+| OCR — linia skanu          | `translate` Y                           | 4                  | 20                   | 0,55 A              | `linear`                  | `fast`                                  |
+| OCR — wiersz               | `scale` X (od lewej)                    | 0                  | 1                    | `base`              | `enter`                   | chwila przejścia skanu                  |
+| OCR — wiersze              | `opacity`                               | 1                  | 0                    | `base`              | `exit`                    | C − `slow` − `base`                     |
+| odnawianie — odsłona       | `translate` X maski                     | −20                | 0                    | 0,55 A              | `standard`                | `base`                                  |
+| odnawianie — punkt         | ruch po łuku                            | lewa krawędź       | prawa krawędź        | 0,55 A              | `standard`                | `base`                                  |
+| powiększanie — piksele     | `scale` (narożnik)                      | 1 → 0,9            | 2,25                 | `fast` + `slower`   | `standard` / `emphasized` | `slow`                                  |
+| powiększanie — kadr, grot  | `opacity`, `translate`                  | 0, (−2, 2)         | 1, 0                 | `base`              | `enter` / `emphasized`    | `slow` + `fast` + `moderate`            |
+| tło — kropki mgły          | `translate`, `scale`, `opacity`         | 0, 1, 0,55         | ±3, 1,6, 0           | `fast` + `slower`   | `standard` / `exit`       | `base` + i·K                            |
+| transkrypcja — słupek      | `rotate`, `translate`                   | 0°, 0              | 90°, pozycja wiersza | `moderate`          | `standard`                | 0,38 A + i·K                            |
+| czytanie — światło wiersza | `scale` X (od lewej)                    | 0                  | 1                    | `moderate`          | `standard`                | `base` + i·(`moderate` + K)             |
+| czytanie — łuk dźwięku     | `opacity`, `translate` X                | 0,25, −1           | 1, 0                 | `base`              | `enter`                   | co A/2, łuk 2: + 2K                     |
+| ilustracja — treść         | `opacity`                               | 0 → 0,3 → 0,65 → 1 | —                    | 3 × `moderate`      | `standard`                | `base`, co `slow`                       |
+| ilustracja — iskra         | `scale`, `rotate`                       | 0,8, 0°            | 1,15 → 1, 45° → 90°  | `base` + `moderate` | `emphasized` / `standard` | `base` + 2·`slow` + `moderate`          |
+| wiedza — punkt-dokument    | ruch po łuku do środka soczewki         | krawędź            | środek               | `slow`              | `exit`                    | `base` + i·(`moderate` + K)             |
+| wycieczka — postój         | `translate` Y, `scale`                  | −2, 1,2 × 0,8      | 0, 1                 | `fast` + `base`     | `exit` / `emphasized`     | i·K                                     |
+| wycieczka — odcinek trasy  | `stroke-dashoffset`                     | 1                  | 0                    | `slower`            | `standard`                | 2K + `moderate` + i·(`slower` + `fast`) |
+| automatyzacja — punkt      | ruch po łuku między ogniwami            | ogniwo i           | ogniwo i + 1         | `moderate`          | `standard`                | i·(`base` + `moderate`) + `base`        |
+| automatyzacja — powrót     | ruch po łuku-dachu, `stroke-dashoffset` | ogniwo 3, 1        | ogniwo 1, 0          | `slower`            | `standard`                | 2·(`base` + `moderate`) + `base`        |
+
+### 23.2 Praca agenta — wersja duża (C = 2A = 4800 ms)
+
+| Element                          | Właściwość                                     | Od                   | Do                  | Czas                        | Krzywa                    | Opóźnienie                                                         |
+| -------------------------------- | ---------------------------------------------- | -------------------- | ------------------- | --------------------------- | ------------------------- | ------------------------------------------------------------------ |
+| OCR — linia skanu                | `translate` Y                                  | 40                   | 196                 | A                           | `linear`                  | `base` + `fast`                                                    |
+| OCR — linia skanu, koniec        | `translate` Y, `opacity`                       | 196 → 199, 1         | 196, 0              | `fast` + `base`             | `enter` / `exit`          | `base` + `fast` + A                                                |
+| OCR — pasek ostry                | `opacity`, `scale`, `translate` Y              | 0, 0,6, 3            | 1, 1,06, −1,5       | `fast`                      | `enter`                   | przejście skanu + 40 ms + j·K                                      |
+| OCR — pasek ostry                | `scale`, `translate` Y                         | 1,06, −1,5           | 1, 0                | `fast`                      | `standard`                | jak wyżej + `fast`                                                 |
+| OCR — pasek rozmyty              | `opacity`                                      | 0,6                  | 0                   | `fast`                      | `exit`                    | przejście skanu                                                    |
+| odnawianie — pędzel (maska)      | `stroke-dashoffset`                            | 1                    | 0                   | A + `slow`                  | `linear`                  | `slow`                                                             |
+| odnawianie — punkt, smuga        | ruch po torze pędzla                           | początek             | koniec              | A + `slow`                  | `linear`                  | `slow`; smuga + K                                                  |
+| odnawianie — iskra               | `opacity`, `scale`, `rotate`                   | 0, 0,6, −30°         | 1, 1, 0°            | `moderate`                  | `emphasized`              | `slow` + A + `slow`                                                |
+| powiększanie — obraz             | `scale`                                        | 0,42 → 0,395         | 1                   | `fast` + `slower`           | `standard` / `emphasized` | `slow`                                                             |
+| powiększanie — piksel            | `opacity`, `scale`                             | 1, 1                 | 0, 0,6              | `base`                      | `exit`                    | 2·`slow` + `slower` + d·0,55 A                                     |
+| powiększanie — fala (maska)      | `scale`                                        | 0                    | 1                   | 0,55 A + `base`             | `linear`                  | 2·`slow` + `slower`                                                |
+| tło — obrys konturu              | `stroke-dashoffset`; punkt po konturze         | 1                    | 0                   | 0,6 A                       | `standard`                | `base`                                                             |
+| tło — plama mgły                 | `translate`, `scale`                           | 0, 1                 | −4·kierunek, 0,94   | `moderate`                  | `standard`                | `base` + 0,6 A + `base` + i·K                                      |
+| tło — plama mgły                 | `translate`, `scale`, `opacity`                | −4·kierunek, 0,94, 1 | 46·kierunek, 1,5, 0 | `slower` + `slow`           | `exit`                    | jak wyżej + `moderate`                                             |
+| tło — obiekt                     | `translate` Y                                  | 0                    | −5                  | `slow`                      | `emphasized`              | po odpłynięciu mgły                                                |
+| transkrypcja — słupek fali       | `scale` Y, `opacity`                           | 1, 1                 | 0,12, 0,45          | `base`                      | `exit`                    | `slow` + i·A/12                                                    |
+| transkrypcja — cząstka           | ruch po łuku do słowa                          | słupek               | początek słowa      | `slow`                      | `standard`                | jak słupek                                                         |
+| transkrypcja — słowo             | `scale` X (od lewej)                           | 0                    | 1                   | `moderate`                  | `enter`                   | przylot cząstki − `fast`                                           |
+| czytanie — punkt                 | ruch po łuku między słowami; lądowanie `scale` | 1 → 1,3 × 0,75 → 1   | —                   | `base`; lądowanie `instant` | `standard`                | `slow` + i·`base`                                                  |
+| czytanie — słowo w falę          | `rotate`, `translate`                          | 0°, 0                | 90°, pozycja słupka | `slower`                    | `standard`                | koniec czytania + `fast` + wiersz·K                                |
+| ilustracja — warstwa 1–3         | `opacity`                                      | 0                    | 1                   | `slower` + `base`           | `standard`                | `slow` + n·(`slower` + `base`)                                     |
+| ilustracja — odbitka             | `rotate`, `translate` Y (oddech)               | −1,5°, −1,2          | 1,5°, 1,2           | A (sinusoida)               | `linear`                  | 0, pętla                                                           |
+| wiedza — lupa                    | ruch po łuku (przeczesywanie)                  | 0                    | ±22                 | 0,3 A; 0,42 A; 0,3 A        | `standard`                | `base`                                                             |
+| wiedza — trafienie               | ruch po łuku do slotu soczewki, `scale`        | 1,3                  | 0,85                | `slow`                      | `exit` / `emphasized`     | 1,02 A + `base` + i·K + `fast`                                     |
+| wycieczka — postój               | `translate` Y, `scale`                         | −12, 1,15 × 0,82     | 0, 1                | `base` + `moderate`         | `exit` / `emphasized`     | `base` + i·K                                                       |
+| wycieczka — odcinek trasy, punkt | `stroke-dashoffset`; ruch po trasie            | 1                    | 0                   | `slower` + `base`           | `standard`                | `base` + 3K + `base` + `moderate` + i·(`slower` + `base` + `fast`) |
+| automatyzacja — ogniwo           | `scale`                                        | 1 → 0,97             | 1                   | `instant` + `moderate`      | `standard` / `emphasized` | `base` + i·(`slow` + `moderate`)                                   |
+| automatyzacja — punkt, powrót    | ruch po łuku-dachu                             | ogniwo 4             | ogniwo 1            | `slower` + `slow`           | `standard`                | `base` + 3·(`slow` + `moderate`) + `slow`                          |
+
+### 23.3 Stany
+
+| Element                          | Właściwość                                         | Od                      | Do                          | Czas                                  | Krzywa                                 | Opóźnienie                         |
+| -------------------------------- | -------------------------------------------------- | ----------------------- | --------------------------- | ------------------------------------- | -------------------------------------- | ---------------------------------- |
+| sukces — kropla                  | `translate` Y, `scale`                             | −10, 1                  | 0, 0,85 × 1,2               | `base`                                | `exit`                                 | 0                                  |
+| sukces — kropla, lądowanie       | `scale`                                            | 0,85 × 1,2              | 1,35 × 0,7 → 4 (krycie → 0) | `instant` + `base`                    | `standard` / `enter`                   | `base`                             |
+| sukces — tarcza                  | `opacity`, `scale`                                 | 0, `--scale-pop`        | 1, 1                        | `base`                                | `emphasized`                           | `base` + `instant`                 |
+| sukces — koło, ✓                 | `stroke-dashoffset`                                | 1                       | 0                           | `moderate`                            | `standard`                             | `base` + `instant`; ✓ + `fast`     |
+| sukces — fala                    | `opacity`, `scale`                                 | 0,55, 1                 | 0, 1,45                     | `slow`                                | `exit`                                 | `base` + `instant` + `fast`        |
+| błąd, ostrzeżenie — tarcza       | `opacity`, `scale`                                 | 0, `--scale-pop`        | 1, 1                        | `base`                                | `emphasized`                           | 0                                  |
+| błąd, ostrzeżenie — obrys        | `stroke-dashoffset`                                | 1                       | 0                           | `moderate`                            | `standard`                             | 0                                  |
+| błąd, ostrzeżenie — kreska „!”   | `translate` Y, `scale` Y                           | −6, 1                   | 0, 1,15 → 0,8 → 1           | `base` + `instant` + `fast`           | `exit` / `standard` / `emphasized`     | `fast`                             |
+| błąd, ostrzeżenie — kropka       | `opacity`, `scale`                                 | 0, `--scale-pop`        | 1, 1                        | `base`                                | `emphasized`                           | `fast` + `base` + `instant`        |
+| błąd — znacznik                  | `translate` X                                      | 0, −2, 2, −2, 2         | 0                           | `base`                                | `linear`                               | 620 ms                             |
+| ostrzeżenie — fala               | `opacity`, `scale`                                 | 0,6, 1                  | 0, 1,3                      | `slower`                              | `exit`                                 | 560 ms                             |
+| połączenie — ponowienie          | `opacity`, `scale` pierścienia                     | 0,7, 1                  | 0, 2,6                      | `slower`                              | `exit`                                 | 300 ms, 1300 ms                    |
+| połączenie — punkt               | `translate` Y                                      | 1,5 → 2,3 → −1,2        | 0                           | `fast` + `base` + `moderate`          | `standard` / `emphasized` / `standard` | chwila powrotu łączności           |
+| połączenie — łuk                 | `stroke-dashoffset` (Aurora)                       | 1                       | 0                           | `slower`                              | `standard`                             | powrót + `fast`                    |
+| połączenie — pasek               | `translate` Y, `opacity`; treść `translate` Y      | 0, 1; 0                 | −36, 0; −36                 | `moderate`                            | `standard`                             | powrót + `fast` + `base` + 1400 ms |
+| synchronizacja — cząstka         | ruch po łuku, `opacity`                            | dół, 0                  | chmura, 0                   | `slow` + `base`                       | `standard`                             | 0 i A/2                            |
+| synchronizacja — chmura          | `scale` (od dołu)                                  | 1 → 1,06                | 1                           | `instant` + `moderate`                | `standard` / `emphasized`              | przylot cząstki                    |
+| przesyłanie — pasek              | `scale` X (od lewej)                               | próbka n                | próbka n + 1                | odstęp próbek                         | `linear`                               | zdarzenie `progress`               |
+| przesyłanie — strzałka           | `translate` Y                                      | 0 → −3                  | 0                           | `fast` + `base`                       | `enter` / `standard`                   | skok próbki − `fast`               |
+| przesyłanie — powrót             | `scale` X paska (od lewej); błysk po łuku do kafla | 1; czoło                | 0; kafel                    | `moderate`; `moderate` + `slow`       | `exit`                                 | 100% + `instant`                   |
+| przesyłanie — ✓ w kaflu          | `opacity`, `scale`                                 | 0, `--scale-pop`        | 1, 1                        | `base`                                | `emphasized`                           | lądowanie błysku                   |
+| upuszczanie — nakładka           | `opacity`, `scale`                                 | 0, `--scale-enter`      | 1, 1                        | `base`                                | `enter`                                | `dragenter` okna                   |
+| upuszczanie — karta              | `translate` (za kursorem)                          | pozycja kursora         | —                           | —                                     | —                                      | K (80 ms)                          |
+| upuszczanie — przyciąganie       | ruch po łuku do kafla, `rotate`, `scale`           | −3°, 1                  | 0°, 0,82                    | `slow`                                | `exit` / `standard`                    | wejście w pole kafla               |
+| upuszczanie — kafel              | `scale`                                            | 1 → 1,1 → 0,92          | 1                           | `slow` + `instant` + `base`           | `standard` / `emphasized`              | jak wyżej                          |
+| upuszczanie — fala               | `opacity`, `scale`                                 | 0,7, 1                  | 0, 1,9                      | `slow`                                | `exit`                                 | `drop` + `instant`                 |
+| pusta rozmowa — okno             | `opacity`, `translate` Y                           | 0, 16                   | 1, 0                        | `slow`                                | `enter`                                | 0                                  |
+| pusta rozmowa — kula             | ruch po łuku, lądowanie `scale`                    | (−26, −58), 0,88 × 1,14 | 0, 1,25 × 0,78 → 1          | `slow`; `instant` + 2·`base`          | `exit`; `standard` / `emphasized`      | `base`                             |
+| pusta rozmowa — oddech           | `scale`; `translate` Y                             | 1; 0                    | 1,06; −2                    | A (sinusoida)                         | `linear`                               | 1600 ms; + A/4                     |
+| brak wyników — lupa              | ruch po łuku; `rotate`                             | 0; 0°                   | −130; 9°, −7°, 3°           | `slower` + `base`, `slower`; 4·`base` | `standard`; `emphasized` na końcu      | 500 ms; 2120 ms                    |
+| pierwsze uruchomienie — krok     | `opacity`, `translate` X                           | 1, 0 / 0, 16            | 0, −16 / 1, 0               | `fast` / `slow`                       | `exit` / `enter`                       | kliknięcie „Dalej”                 |
+| pierwsze uruchomienie — wskaźnik | `translate` X, `scale` X                           | 0, 1                    | 16, 1,6 → 1                 | `moderate` + `base`                   | `standard` / `emphasized`              | jak wyżej                          |
+| powiadomienie — dymek            | `opacity`, `translate` Y                           | 0, 16                   | 1, 0                        | `moderate`                            | `emphasized`                           | 0                                  |
+| powiadomienie — punkt            | ruch po łuku do dzwonka                            | kafel dymka             | dzwonek                     | `slow` + `base`                       | `standard`                             | zniknięcie dymka                   |
+| powiadomienie — dzwonek          | `rotate` (od góry)                                 | 0°                      | 14°, −10°, 6°, −3°, 0°      | 5 × `fast`                            | `standard`                             | lądowanie punktu                   |
+| skopiowano — przednia kartka     | `translate`                                        | 0                       | −3,3 px, −3,3 px            | `fast`                                | `standard`                             | kliknięcie + `instant`             |
+| skopiowano — kartki              | `opacity`, `scale`                                 | 1, 1                    | 0, `--scale-pop`            | `fast`                                | `exit`                                 | + `fast` + 40 ms                   |
+| skopiowano — ✓                   | `stroke-dashoffset`                                | 1                       | 0                           | `base`                                | `enter`                                | + `fast` + 100 ms                  |
+| skopiowano — powrót              | odwrotnie                                          | —                       | —                           | `fast` / `base`                       | `exit` / `enter`                       | `--delay-copied`                   |
+| przypięcie — pinezka             | `rotate`, `translate` Y                            | 0°, 0 → −24°, −3        | 0°, 0                       | `fast` + `base`                       | `standard` / `exit`                    | kliknięcie + `instant`             |
+| przypięcie — wbicie              | `scale` (od dołu)                                  | 1,12 × 0,84             | 1                           | `instant` + `fast`                    | `emphasized`                           | + `fast` + `base`                  |
+| przypięcie — wiersz (FLIP)       | `translate` Y, `scale`                             | 0, 1 → 1,02             | Δy, 1                       | `moderate`                            | `standard`                             | + `slow`; pozostałe + K/2          |
+
+### 23.4 Przejścia widoków
+
+| Element                         | Właściwość                                          | Od                           | Do                     | Czas                                               | Krzywa                    | Opóźnienie               |
+| ------------------------------- | --------------------------------------------------- | ---------------------------- | ---------------------- | -------------------------------------------------- | ------------------------- | ------------------------ |
+| widok stary                     | `opacity`                                           | 1                            | 0                      | `fast`                                             | `exit`                    | 0                        |
+| widok nowy                      | `opacity`, `translate` Y                            | 0, 6                         | 1, 0                   | `slow`                                             | `enter`                   | `fast` / 2               |
+| treść widoku nowego             | `opacity`, `translate` Y                            | 0, 6                         | 1, 0                   | `slow`                                             | `enter`                   | `fast` / 2 + i·K (i ≤ 3) |
+| tytuł paska górnego             | `opacity`, `translate` Y                            | 0, 6                         | 1, 0                   | `base`                                             | `enter`                   | `fast` / 2               |
+| podświetlenie nawigacji         | `translate` Y, `scale` Y                            | pozycja, 1 → 1,3             | pozycja nowa, 1        | `moderate` + `base`                                | `standard` / `emphasized` | 0                        |
+| podgląd — miniatura (oś X)      | `translate` X                                       | Δx                           | 0                      | `slow`                                             | `standard`                | kliknięcie + `instant`   |
+| podgląd — miniatura (oś Y)      | `translate` Y                                       | Δy                           | 0                      | `slow`                                             | `enter`                   | jak wyżej                |
+| podgląd — miniatura             | `scale` (od lewego górnego rogu)                    | szer. karty / szer. panelu   | 1                      | `slow`                                             | `standard`                | jak wyżej                |
+| podgląd — panel                 | `opacity`, `translate` X                            | 0, 16                        | 1, 0                   | `moderate`                                         | `enter`                   | jak wyżej                |
+| podgląd — treść panelu          | `opacity`, `translate` Y                            | 0, 6                         | 1, 0                   | `base`                                             | `enter`                   | `slow` − K + i·K         |
+| podgląd — zamknięcie            | miniatura odwrotnie; panel `opacity`, `translate` X | 1, 0                         | 0, 16                  | `moderate`; `base`                                 | `standard`; `exit`        | 0; `fast`                |
+| szuflada — gest                 | `translate` X                                       | pozycja palca                | —                      | klatka zdarzenia                                   | brak                      | 0                        |
+| szuflada — puszczenie           | `translate` X                                       | pozycja puszczenia           | 0                      | sprężyna `--spring-default-*`, v₀ = prędkość palca | sprężyna                  | 0                        |
+| szuflada — pozycja menu         | `translate` X względem szuflady                     | x·0,35·i/n (najwyżej −60 px) | 0                      | jak szuflada                                       | jak szuflada              | 0                        |
+| szuflada — zasłona              | `opacity`                                           | 0                            | stopień otwarcia       | jak szuflada                                       | jak szuflada              | 0                        |
+| szuflada — stuknięcie w zasłonę | `translate` X, `opacity` zasłony                    | 0, 1                         | −`--layout-sidebar`, 0 | `moderate`                                         | `exit`                    | `instant`                |
+
+---
+
+## 24. Ograniczenie ruchu — animacje stanów
+
+Wszystkie komponenty rodziny realizują ograniczenie w jednym miejscu: `Komponent.odtworz()`
+przy `prefers-reduced-motion: reduce` wywołuje `statyczny()` — kadr `poza` i jedno przejście
+krycia w `--duration-fast`. Pętle nie startują; tekst statusu, procent i komunikaty zostają.
+
+| Animacja                    | Pełny ruch                               | Ograniczony ruch (kadr `poza`)                                                                           |
+| --------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| narzędzia — mikro           | pętla 2400 ms                            | ikona czynności w stanie „w toku” (np. strona z trzema wierszami, lupa z punktem w soczewce), nieruchoma |
+| narzędzia — duża            | pętla 4800 ms                            | kadr wyniku w toku (tekst odczytany, zdjęcie odsłonięte, trasa narysowana); bez oddechu i smug           |
+| sukces, błąd, ostrzeżenie   | kropla, rysowanie, drganie, fala         | znacznik końcowy przez krycie `fast`; bez drgania                                                        |
+| offline → online            | ponowienie, zryw punktu, domknięcie łuku | stan końcowy; pasek zmienia tekst i znika przez krycie                                                   |
+| synchronizacja              | pętla cząstek                            | chmura bez cząstek; tekst „Synchronizuję z chmurą…”                                                      |
+| przesyłanie                 | błysk, podskok strzałki, powrót łukiem   | pasek przeskakuje do próbek, ✓ przez krycie                                                              |
+| upuszczanie                 | pościg, przyciąganie, połknięcie         | nakładka przez krycie; karta pojawia się w tacy kompozytora                                              |
+| pusta rozmowa, brak wyników | spadek kuli, przeczesywanie, oddech      | ilustracja i tekst przez krycie `fast`                                                                   |
+| pierwsze uruchomienie       | przeloty kafli, rozciąganie wskaźnika    | kroki zmieniają się przez krycie `fast`; wskaźnik przeskakuje                                            |
+| powiadomienie               | lot punktu, kołysanie dzwonka            | dymek przez krycie; znacznik na dzwonku bez lotu                                                         |
+| „Skopiowano”, przypięcie    | łączenie kartek, wbicie, FLIP            | podmiana ikony i napisu przez krycie; wiersz od razu w nowym miejscu                                     |
+| przejścia widoków           | przesunięcia, lot miniatury              | krycie `fast`; szuflada: 1:1 z palcem, natychmiastowe domknięcie                                         |

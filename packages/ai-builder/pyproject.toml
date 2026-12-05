@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+[project]
+name = "nexus-ai-builder"
+version = "0.1.0"
+description = "Biblioteka modułu builder: ustawienia, kontrole zdrowia, metryki, aplikacje HTTP procesów i migracje."
+requires-python = "==3.12.*"
+dependencies = [
+  "alembic>=1.18",
+  "fastapi>=0.130",
+  "httpx>=0.28",
+  "prometheus-client>=0.23",
+  "psycopg[binary]>=3.2",
+  "sqlalchemy>=2.0",
+  "uvicorn>=0.40",
+  "valkey>=6.1",
+]
+
+[project.scripts]
+nexus-builder-migrate = "nexus_builder_api.migrate:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexus_builder_api", "src/nexus_builder_domain"]
+
+[dependency-groups]
+dev = ["import-linter>=2.9", "pytest>=9", "pytest-asyncio>=1.0", "pytest-cov>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.importlinter]
+root_packages = ["nexus_builder_domain", "nexus_builder_api"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Domena nie importuje warstwy HTTP"
+type = "forbidden"
+source_modules = ["nexus_builder_domain"]
+forbidden_modules = ["nexus_builder_api", "fastapi", "starlette", "uvicorn", "psycopg"]

@@ -1,0 +1,324 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "nexus-billing-client-routes",
+    "version": "0.1.0",
+    "description": "Trasy klienta nexus-billing (billing.md, rozdział „Trasy klienta”), z których korzystają BFF Nexus Home i BFF Nexus Wallet."
+  },
+  "servers": [{"url": "/"}],
+  "security": [{"bearer": []}],
+  "paths": {
+    "/api/billing/v1/catalog": {
+      "get": {
+        "operationId": "getCatalog",
+        "summary": "Publiczny cennik",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Catalog"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}},
+        "security": []
+      }
+    },
+    "/api/billing/v1/subscription": {
+      "get": {
+        "operationId": "getSubscription",
+        "summary": "Subskrypcja konta",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Subscription"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/checkout-sessions": {
+      "post": {
+        "operationId": "createCheckoutSession",
+        "summary": "Sesja zakupu planu",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"$ref": "#/components/parameters/IdempotencyKeyRequired"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CheckoutRequest"}}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CheckoutResponse"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/checkout-sessions/{session_id}/sync": {
+      "post": {
+        "operationId": "syncCheckoutSession",
+        "summary": "Uzgodnienie po powrocie z płatności",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"name": "session_id", "in": "path", "required": true, "schema": {"type": "string"}}, {"$ref": "#/components/parameters/IdempotencyKeyRequired"}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CheckoutSyncResponse"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/plan-changes/preview": {
+      "post": {
+        "operationId": "previewPlanChange",
+        "summary": "Podgląd kosztu zmiany planu",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"$ref": "#/components/parameters/IdempotencyKeyOptional"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PlanChangePreviewRequest"}}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PlanChangePreview"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/plan-changes": {
+      "post": {
+        "operationId": "changePlan",
+        "summary": "Zmiana planu",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"$ref": "#/components/parameters/IdempotencyKeyRequired"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PlanChangeRequest"}}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Subscription"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/portal-sessions": {
+      "post": {
+        "operationId": "createPortalSession",
+        "summary": "Sesja portalu płatności",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"$ref": "#/components/parameters/IdempotencyKeyRequired"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PortalSessionRequest"}}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/coupons/validate": {
+      "post": {
+        "operationId": "validateCoupon",
+        "summary": "Sprawdzenie kuponu",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"$ref": "#/components/parameters/IdempotencyKeyOptional"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CouponValidateRequest"}}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Coupon"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/invoices": {
+      "get": {
+        "operationId": "listInvoices",
+        "summary": "Faktury konta",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"name": "cursor", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "limit", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 1, "maximum": 200}}, {"name": "refresh", "in": "query", "required": false, "schema": {"type": "integer", "enum": [0, 1]}}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InvoiceList"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/invoices/{invoice_id}": {
+      "get": {
+        "operationId": "getInvoice",
+        "summary": "Jedna faktura",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"name": "invoice_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Invoice"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/transactions": {
+      "get": {
+        "operationId": "listTransactions",
+        "summary": "Historia transakcji",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"name": "cursor", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "limit", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 1, "maximum": 200}}, {"name": "kind", "in": "query", "required": false, "schema": {"$ref": "#/components/schemas/TransactionKind"}}, {"name": "from", "in": "query", "required": false, "schema": {"type": "string", "format": "date-time"}}, {"name": "to", "in": "query", "required": false, "schema": {"type": "string", "format": "date-time"}}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TransactionList"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/credits": {
+      "get": {
+        "operationId": "getCredits",
+        "summary": "Stan zakresu pracy",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Credits"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/credits/ledger": {
+      "get": {
+        "operationId": "listCreditLedger",
+        "summary": "Historia pracy",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"name": "cursor", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "limit", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 1, "maximum": 200}}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreditLedger"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/top-ups": {
+      "post": {
+        "operationId": "createTopUp",
+        "summary": "Przedłużenie dostępu",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"$ref": "#/components/parameters/IdempotencyKeyRequired"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TopUpRequest"}}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/payment-methods": {
+      "get": {
+        "operationId": "listPaymentMethods",
+        "summary": "Metody płatności",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaymentMethodList"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/wallet/summary": {
+      "get": {
+        "operationId": "getWalletSummary",
+        "summary": "Podsumowanie dla Nexus Wallet",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}],
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/WalletSummary"}}}}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    },
+    "/api/billing/v1/funnel/source": {
+      "post": {
+        "operationId": "recordFunnelSource",
+        "summary": "Źródło pierwszego wejścia",
+        "parameters": [{"$ref": "#/components/parameters/RequestId"}, {"$ref": "#/components/parameters/IdempotencyKeyRequired"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FunnelSourceRequest"}}}},
+        "responses": {"204": {"description": "Brak treści"}, "default": {"description": "Błąd RFC 9457", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}}
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}},
+    "parameters": {
+      "RequestId": {"name": "X-Request-Id", "in": "header", "required": false, "schema": {"type": "string"}},
+      "IdempotencyKeyRequired": {"name": "Idempotency-Key", "in": "header", "required": true, "schema": {"type": "string", "format": "uuid"}},
+      "IdempotencyKeyOptional": {"name": "Idempotency-Key", "in": "header", "required": false, "schema": {"type": "string", "format": "uuid"}}
+    },
+    "schemas": {
+      "Tier": {"type": "string", "enum": ["free", "standard", "premium", "professional", "business", "ultra"]},
+      "Period": {"type": "string", "enum": ["month", "year"]},
+      "Problem": {
+        "type": "object",
+        "properties": {"type": {"type": "string"}, "title": {"type": "string"}, "status": {"type": "integer"}, "detail": {"type": "string"}, "instance": {"type": "string"}, "request_id": {"type": "string"}, "code": {"type": "string"}},
+        "additionalProperties": true,
+        "required": ["type", "title", "status"]
+      },
+      "Price": {
+        "type": "object",
+        "properties": {"net_minor": {"type": "integer"}, "gross_minor": {"type": "integer"}},
+        "additionalProperties": false,
+        "required": ["net_minor", "gross_minor"]
+      },
+      "CatalogPlan": {
+        "type": "object",
+        "properties": {"tier": {"$ref": "#/components/schemas/Tier"}, "name": {"type": "string"}, "purchasable": {"type": "boolean"}, "month": {"anyOf": [{"$ref": "#/components/schemas/Price"}, {"type": "null"}]}, "year": {"anyOf": [{"$ref": "#/components/schemas/Price"}, {"type": "null"}]}},
+        "additionalProperties": false,
+        "required": ["tier", "name", "purchasable", "month", "year"]
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {"currency": {"type": "string"}, "vat_rate": {"type": "number"}, "plans": {"type": "array", "items": {"$ref": "#/components/schemas/CatalogPlan"}}, "top_up_amounts_minor": {"type": "array", "items": {"type": "integer"}}},
+        "additionalProperties": false,
+        "required": ["currency", "vat_rate", "plans", "top_up_amounts_minor"]
+      },
+      "StateAction": {
+        "type": "object",
+        "properties": {"kind": {"type": "string"}, "label": {"type": "string"}, "url": {"type": "string"}},
+        "additionalProperties": false,
+        "required": ["kind", "label"]
+      },
+      "SubscriptionState": {
+        "type": "object",
+        "properties": {"code": {"type": "string"}, "title": {"type": "string"}, "message": {"type": "string"}, "action": {"anyOf": [{"$ref": "#/components/schemas/StateAction"}, {"type": "null"}]}},
+        "additionalProperties": false,
+        "required": ["code", "title", "message", "action"]
+      },
+      "InvoiceStatus": {"type": "string", "enum": ["draft", "open", "paid", "uncollectible", "void"]},
+      "Invoice": {
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "number": {"anyOf": [{"type": "string"}, {"type": "null"}]}, "status": {"$ref": "#/components/schemas/InvoiceStatus"}, "amount_minor": {"type": "integer"}, "currency": {"type": "string"}, "created_at": {"type": "string", "format": "date-time"}, "hosted_url": {"anyOf": [{"type": "string"}, {"type": "null"}]}, "pdf_url": {"anyOf": [{"type": "string"}, {"type": "null"}]}},
+        "additionalProperties": false,
+        "required": ["id", "number", "status", "amount_minor", "currency", "created_at", "hosted_url", "pdf_url"]
+      },
+      "Subscription": {
+        "type": "object",
+        "properties": {"tier": {"$ref": "#/components/schemas/Tier"}, "period": {"anyOf": [{"$ref": "#/components/schemas/Period"}, {"type": "null"}]}, "status": {"type": "string"}, "state": {"$ref": "#/components/schemas/SubscriptionState"}, "current_period_end": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]}, "cancel_at_period_end": {"type": "boolean"}, "invoice_due": {"anyOf": [{"$ref": "#/components/schemas/Invoice"}, {"type": "null"}]}, "upgrade_tier": {"anyOf": [{"$ref": "#/components/schemas/Tier"}, {"type": "null"}]}},
+        "additionalProperties": false,
+        "required": ["tier", "period", "status", "state", "current_period_end", "cancel_at_period_end", "invoice_due", "upgrade_tier"]
+      },
+      "CheckoutRequest": {
+        "type": "object",
+        "properties": {"tier": {"$ref": "#/components/schemas/Tier"}, "period": {"$ref": "#/components/schemas/Period"}, "coupon": {"type": "string"}, "accept_terms": {"type": "boolean"}, "immediate_performance": {"type": "boolean"}},
+        "additionalProperties": false,
+        "required": ["tier", "period", "accept_terms", "immediate_performance"]
+      },
+      "CheckoutResponse": {
+        "type": "object",
+        "properties": {"url": {"type": "string"}, "mode": {"type": "string", "enum": ["checkout", "portal"]}},
+        "additionalProperties": false,
+        "required": ["url", "mode"]
+      },
+      "CheckoutSyncResponse": {
+        "type": "object",
+        "properties": {"synced": {"type": "boolean"}, "subscription": {"$ref": "#/components/schemas/Subscription"}},
+        "additionalProperties": false,
+        "required": ["synced", "subscription"]
+      },
+      "PlanChangePreviewRequest": {
+        "type": "object",
+        "properties": {"tier": {"$ref": "#/components/schemas/Tier"}, "period": {"$ref": "#/components/schemas/Period"}},
+        "additionalProperties": false,
+        "required": ["tier", "period"]
+      },
+      "PlanChangePreview": {
+        "type": "object",
+        "properties": {"net_minor": {"type": "integer"}, "gross_minor": {"type": "integer"}, "currency": {"type": "string"}, "token": {"type": "string"}, "expires_in": {"type": "integer"}},
+        "additionalProperties": false,
+        "required": ["net_minor", "gross_minor", "currency", "token", "expires_in"]
+      },
+      "PlanChangeRequest": {
+        "type": "object",
+        "properties": {"tier": {"$ref": "#/components/schemas/Tier"}, "period": {"$ref": "#/components/schemas/Period"}, "token": {"type": "string"}},
+        "additionalProperties": false,
+        "required": ["tier", "period", "token"]
+      },
+      "PortalSessionRequest": {
+        "type": "object",
+        "properties": {"flow": {"anyOf": [{"type": "string", "enum": ["subscription_cancel", "payment_method_update"]}, {"type": "null"}]}},
+        "additionalProperties": false,
+        "required": ["flow"]
+      },
+      "UrlResponse": {"type": "object", "properties": {"url": {"type": "string"}}, "additionalProperties": false, "required": ["url"]},
+      "CouponValidateRequest": {"type": "object", "properties": {"code": {"type": "string"}}, "additionalProperties": false, "required": ["code"]},
+      "Coupon": {
+        "type": "object",
+        "properties": {"code": {"type": "string"}, "percent_off": {"type": "number"}, "amount_off_minor": {"type": "integer"}, "currency": {"type": "string"}, "duration": {"type": "string"}},
+        "additionalProperties": false,
+        "required": ["code"]
+      },
+      "InvoiceList": {
+        "type": "object",
+        "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/Invoice"}}, "next_cursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}},
+        "additionalProperties": false,
+        "required": ["items", "next_cursor"]
+      },
+      "TransactionKind": {"type": "string", "enum": ["subscription_payment", "top_up", "refund", "plan_change", "failed_payment"]},
+      "Transaction": {
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "kind": {"$ref": "#/components/schemas/TransactionKind"}, "amount_minor": {"type": "integer"}, "currency": {"type": "string"}, "occurred_at": {"type": "string", "format": "date-time"}, "invoice_id": {"anyOf": [{"type": "string"}, {"type": "null"}]}},
+        "additionalProperties": false,
+        "required": ["id", "kind", "amount_minor", "currency", "occurred_at", "invoice_id"]
+      },
+      "TransactionList": {
+        "type": "object",
+        "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/Transaction"}}, "next_cursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}},
+        "additionalProperties": false,
+        "required": ["items", "next_cursor"]
+      },
+      "Credits": {
+        "type": "object",
+        "properties": {"available": {"type": "boolean"}, "usage_share": {"type": "number"}, "period_end": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]}, "exhausted": {"type": "boolean"}},
+        "additionalProperties": false,
+        "required": ["available"]
+      },
+      "CreditLedgerEntry": {
+        "type": "object",
+        "properties": {"occurred_at": {"type": "string", "format": "date-time"}, "service": {"type": "string"}, "description": {"type": "string"}, "usage_share": {"type": "number"}},
+        "additionalProperties": false,
+        "required": ["occurred_at", "service", "description", "usage_share"]
+      },
+      "CreditLedger": {
+        "type": "object",
+        "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/CreditLedgerEntry"}}, "next_cursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}},
+        "additionalProperties": false,
+        "required": ["items", "next_cursor"]
+      },
+      "TopUpRequest": {"type": "object", "properties": {"amount_minor": {"type": "integer"}}, "additionalProperties": false, "required": ["amount_minor"]},
+      "PaymentMethod": {
+        "type": "object",
+        "properties": {"brand": {"type": "string"}, "last4": {"type": "string"}, "exp_month": {"type": "integer"}, "exp_year": {"type": "integer"}, "default": {"type": "boolean"}},
+        "additionalProperties": false,
+        "required": ["brand", "last4", "exp_month", "exp_year", "default"]
+      },
+      "PaymentMethodList": {
+        "type": "object",
+        "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/PaymentMethod"}}},
+        "additionalProperties": false,
+        "required": ["items"]
+      },
+      "WalletSummary": {
+        "type": "object",
+        "properties": {"plan": {"type": "object", "properties": {"tier": {"$ref": "#/components/schemas/Tier"}, "name": {"type": "string"}, "period": {"anyOf": [{"$ref": "#/components/schemas/Period"}, {"type": "null"}]}, "status": {"type": "string"}, "current_period_end": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]}, "cancel_at_period_end": {"type": "boolean"}}, "additionalProperties": false, "required": ["tier", "name", "period", "status", "current_period_end", "cancel_at_period_end"]}, "next_payment": {"anyOf": [{"type": "object", "properties": {"amount_minor": {"type": "integer"}, "currency": {"type": "string"}, "date": {"type": "string", "format": "date-time"}}, "additionalProperties": false, "required": ["amount_minor", "currency", "date"]}, {"type": "null"}]}, "credits": {"type": "object", "properties": {"available": {"type": "boolean"}, "usage_share": {"type": "number"}, "exhausted": {"type": "boolean"}, "period_end": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]}}, "additionalProperties": false, "required": ["available"]}, "payment_method": {"anyOf": [{"type": "object", "properties": {"brand": {"type": "string"}, "last4": {"type": "string"}, "exp_month": {"type": "integer"}, "exp_year": {"type": "integer"}}, "additionalProperties": false, "required": ["brand", "last4", "exp_month", "exp_year"]}, {"type": "null"}]}, "invoice_due": {"anyOf": [{"$ref": "#/components/schemas/Invoice"}, {"type": "null"}]}, "organization": {"anyOf": [{"type": "object", "properties": {"org_id": {"type": "string"}, "name": {"type": "string"}, "role": {"type": "string"}}, "additionalProperties": false, "required": ["org_id", "name", "role"]}, {"type": "null"}]}, "manage_url": {"type": "string"}},
+        "additionalProperties": false,
+        "required": ["plan", "next_payment", "credits", "payment_method", "invoice_due", "organization", "manage_url"]
+      },
+      "FunnelSourceRequest": {"type": "object", "properties": {"source": {"type": "string"}}, "additionalProperties": false, "required": ["source"]}
+    }
+  }
+}

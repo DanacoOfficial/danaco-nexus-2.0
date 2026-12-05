@@ -1,9 +1,0 @@
-# Linux x64 — kandydat wydania: zachowanie zbliżone do wydania bez kosztu ThinLTO i PGO (44-54 h CPU
-# profilu oficjalnego). Do pomiarów, E2E i budów kontrolnych w maszynie — nie jest artefaktem wydania.
-import("//nexus/build/args/common.gni")
-target_os = "linux"
-target_cpu = "x64"
-is_official_build = false
-symbol_level = 0
-v8_symbol_level = 0
-dcheck_always_on = false

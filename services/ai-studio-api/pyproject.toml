@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+[project]
+name = "nexus-ai-studio-api"
+version = "0.0.0"
+description = "Usługa API modułu studio aplikacji Nexus AI."
+requires-python = "==3.12.*"
+dependencies = [
+  "alembic>=1.13",
+  "fastapi>=0.115",
+  "sqlalchemy>=2.0",
+  "uvicorn>=0.30",
+]
+
+[project.scripts]
+studio-api = "studio_api.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/studio_api", "src/nexus_studio_api", "src/nexus_studio_domain"]
+
+[dependency-groups]
+dev = ["httpx>=0.28", "pytest>=9", "pytest-asyncio>=1.0", "pytest-cov>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

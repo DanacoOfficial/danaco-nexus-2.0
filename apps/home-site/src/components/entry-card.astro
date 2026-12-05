@@ -1,0 +1,17 @@
+
+import { KINDS, formatDate, machineDate } from "../lib/content.js";
+
+interface Props {
+  entry: any;
+  showKind?: boolean;
+}
+const { entry, showKind = false } = Astro.props;
+---
+<a class="entry" href={entry.path}>
+  <h2>{entry.title}</h2>
+  <p>{entry.excerpt}</p>
+  <p class="entry__meta">
+    {showKind && <span>{KINDS[entry.kind].name} · </span>}
+    <time datetime={machineDate(entry.publishedAt)}>{formatDate(entry.publishedAt)}</time>
+  </p>
+</a>

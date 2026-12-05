@@ -1,0 +1,63 @@
+
+import Layout from "../layouts/layout.astro";
+import Icon from "../components/icon.astro";
+import AppCard from "../components/app-card.astro";
+import { appsInArea, areas, homePage, premiumSection } from "../lib/products.js";
+import { faqPage } from "../lib/seo.js";
+import { signupUrl } from "../lib/urls.js";
+
+const { seo } = homePage;
+---
+<Layout title={seo.tytul} description={seo.opis} path="/" jsonLd={[faqPage(homePage.pytania)]}>
+  <section class="hero">
+    <div class="container">
+      <h1 class="title-xl">{homePage.naglowek}</h1>
+      <p class="lead">{homePage.opis}</p>
+      <div class="hero__actions">
+        <a class="button button--primary" href={signupUrl({ page: "/" })}>{homePage.wezwanie}</a>
+        <a class="button button--secondary" href="/apps">Zobacz aplikacje</a>
+      </div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="account">
+    <div class="container">
+      <div class="section__head"><h2 class="title-lg" id="account">{homePage.konto.naglowek}</h2><p class="lead">{homePage.konto.opis}</p></div>
+      <ul class="grid">
+        {homePage.account.points.map((point: any) => <li class="card"><h3>{point.title}</h3><p>{point.opis}</p></li>)}
+      </ul>
+      <p class="hero__actions"><a class="link-arrow" href="/nexus-home">Poznaj Nexus Home</a></p>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="apps">
+    <div class="container">
+      <div class="section__head"><h2 class="title-lg" id="apps">{homePage.aplikacje.naglowek}</h2><p class="lead">{homePage.aplikacje.opis}</p></div>
+      {areas.map((area) => appsInArea(area.code).length > 0 && (
+        <div class="area">
+          <h3>{area.name}</h3>
+          <div class="grid">{appsInArea(area.code).map((entry) => <AppCard entry={entry} />)}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="section" aria-labelledby="connected">
+    <div class="container">
+      <div class="section__head"><h2 class="title-lg" id="connected">{homePage.polaczone.naglowek}</h2><p class="lead">{homePage.polaczone.opis}</p></div>
+      <ul class="checklist">
+        {homePage.connected.points.map((point: any) => <li><Icon name="check" /><span><strong>{point.title}.</strong> {point.opis}</span></li>)}
+      </ul>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="premium" data-premium>
+    <div class="container premium-frame">
+      <h2 id="premium">{premiumSection.naglowek}</h2>
+      <p>{premiumSection.opis}</p>
+      <p class="hero__actions"><a class="link-arrow" href="/premium">Poznaj Nexus Premium</a></p>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="questions">
+    <div class="container faq">
+      <div class="section__head"><h2 class="title-lg" id="questions">Najczęstsze pytania</h2></div>
+      {homePage.questions.map((item: any) => <details><summary>{item.question}</summary><p>{item.odpowiedz}</p></details>)}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,35 @@
+
+import Layout from "../../layouts/layout.astro";
+import Breadcrumbs from "../../components/breadcrumbs.astro";
+import AppCard from "../../components/app-card.astro";
+import { appsInArea, appsPage, areas } from "../../lib/products.js";
+import { breadcrumbs } from "../../lib/seo.js";
+import { absoluteUrl, signupUrl } from "../../lib/urls.js";
+import { freeApps } from "../../lib/products.js";
+
+const trail = [{ name: "Nexus", path: "/" }, { name: "Aplikacje" }];
+const itemList = {
+  "@type": "ItemList",
+  itemListElement: freeApps.map((app, index) => ({ "@type": "ListItem", position: index + 1, name: app.name, url: absoluteUrl(`/apps/${app.id}`) })),
+};
+---
+<Layout title={appsPage.seo.tytul} description={appsPage.seo.opis} path="/apps" section="apps" jsonLd={[itemList, breadcrumbs([{ name: "Nexus", path: "/" }, { name: "Aplikacje", path: "/apps" }])]}>
+  <section class="hero">
+    <div class="container">
+      <Breadcrumbs items={trail} />
+      <h1 class="title-xl">{appsPage.naglowek}</h1>
+      <p class="lead">{appsPage.opis}</p>
+      <div class="hero__actions"><a class="button button--primary" href={signupUrl({ page: "/apps" })}>{appsPage.wezwanie}</a></div>
+    </div>
+  </section>
+  <section class="section" aria-label="Lista aplikacji">
+    <div class="container">
+      {areas.map((area) => appsInArea(area.code).length > 0 && (
+        <div class="area">
+          <h2 class="title-lg">{area.name}</h2>
+          <div class="grid">{appsInArea(area.code).map((entry) => <AppCard entry={entry} />)}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>

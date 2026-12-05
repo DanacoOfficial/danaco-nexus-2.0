@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+[project]
+name = "nexus-events"
+version = "1.0.0"
+description = "Szyna zdarzeń Nexus: outbox, przekaźnik do Valkey Streams, konsument z idempotencją, cykl życia konta, metryki i polecenie operatora"
+requires-python = "==3.12.*"
+dependencies = [
+  "nexus-api-contracts",
+  "valkey>=6.1",
+  "sqlalchemy[asyncio]>=2.0",
+  "psycopg[binary]>=3.2",
+  "prometheus-client>=0.21",
+  "httpx>=0.28.1",
+]
+
+[project.scripts]
+nexus-events = "nexus_events.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexus_events"]
+
+[tool.uv.sources]
+nexus-api-contracts = { workspace = true }

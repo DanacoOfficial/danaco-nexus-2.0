@@ -1,6 +1,0 @@
-# sekrety lokalne
-.env
-.env.*
-!.env.example
-*.pem
-*.key

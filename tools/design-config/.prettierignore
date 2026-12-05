@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+coverage/
+dist/
+**/*.md
+packages/icons/src/generated/
+packages/design-tokens/tests/fixtures/
+packages/styles/src/generated/
+test-results/
+contracts/schemas/design/
+contracts/fixtures/design/

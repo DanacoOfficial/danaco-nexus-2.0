@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Reguły rozmiaru kodu Pythona (zał. A.13): złożoność do 10, funkcja do 50 instrukcji; plik zarządzany szkieletem.
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "B", "C901", "PLR0915", "UP", "S", "BLE"]
+extend-select = ["C901", "PLR0915", "I"]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "S607", "S608"]
+"../../deploy/accounts/test_*.py" = ["S101"]
+"../../deploy/accounts/build_artifact.py" = ["S603", "S607"]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.pylint]
+max-statements = 50

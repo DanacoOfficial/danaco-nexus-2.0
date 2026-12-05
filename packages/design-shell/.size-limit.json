@@ -1,0 +1,50 @@
+[
+  {
+    "name": "@nexus/design-shell/element (z Lit)",
+    "path": "dist/element/index.js",
+    "limit": "30 kB",
+    "ignore": ["@nexus/design-lit", "@nexus/design-icons"],
+    "gzip": true
+  },
+  {
+    "name": "@nexus/design-shell/react (bez React, bez wspólnego core i theme)",
+    "path": "dist/react/index.js",
+    "limit": "12 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "@nexus/design-react",
+      "@nexus/design-icons",
+      "../core/index.js",
+      "../core/dom.js",
+      "../theme/index.js"
+    ],
+    "gzip": true
+  },
+  {
+    "name": "@nexus/design-shell/core",
+    "path": "dist/core/index.js",
+    "limit": "10 kB",
+    "gzip": true
+  },
+  {
+    "name": "@nexus/design-shell/theme",
+    "path": "dist/theme/index.js",
+    "limit": "3 kB",
+    "gzip": true
+  },
+  {
+    "name": "@nexus/design-lit",
+    "path": "../design-lit/dist/index.js",
+    "limit": "45 kB",
+    "ignore": ["lit"],
+    "gzip": true
+  },
+  {
+    "name": "@nexus/design-react/auth",
+    "path": "../design-react/dist/auth/index.js",
+    "limit": "15 kB",
+    "ignore": ["react", "react-dom", "@nexus/design-icons"],
+    "gzip": true
+  }
+]

@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Korzeń przestrzeni roboczej uv: jedna blokada zależności (uv.lock) dla wszystkich składników Pythona.
+# Każdy składnik ma własny pyproject.toml i testuje się niezależnie: `uv run --package <nazwa> pytest`.
+[project]
+name = "danaco-nexus-2-0"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+nexus-ai-builder = { workspace = true }
+nexus-api-contracts = { workspace = true }
+nexus-app-contract = { workspace = true }
+nexus-events = { workspace = true }
+nexus-imaging = { workspace = true }
+nexus-media-core = { workspace = true }
+nexus-releases = { workspace = true }
+
+[tool.uv.workspace]
+members = [
+  "packages/ai-builder",
+  "packages/ai-imaging",
+  "packages/ai-media-core",
+  "packages/api-contracts-python",
+  "packages/app-contract-python",
+  "packages/events-python",
+  "services/account-panel-api",
+  "services/accounts-api",
+  "services/ai-audio-api",
+  "services/ai-builder-api",
+  "services/ai-builder-hosting",
+  "services/ai-builder-worker",
+  "services/ai-studio-api",
+  "services/ai-video-api",
+  "services/ai-workspace-api",
+  "services/billing-api",
+  "services/chat-api",
+  "services/cloud-api",
+  "services/platform-server",
+  "tools/release-pipeline",
+]

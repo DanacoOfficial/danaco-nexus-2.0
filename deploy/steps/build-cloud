@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Budowa elementu cloud: usługa cloud-api (koła Pythona), aplikacja webowa cloud-web i migracje bazy dysku.
+# Użycie: deploy/steps/build-cloud ŹRÓDŁO WYJŚCIE
+# Krok działa z konta wydającego (nie root) z korzenia drzewa ŹRÓDŁO; zmienną DANACO_COMMIT ustawia danaco-release.
+set -euo pipefail
+
+source="${1:?brak katalogu źródła}"
+output="${2:?brak katalogu wyjścia}"
+cd "${source}"
+# shellcheck source=deploy/steps/lib.sh
+. deploy/steps/lib.sh
+require_tools uv python3 pnpm
+python_artifact "${output}" cloud-api
+pnpm install --frozen-lockfile
+web_dist "${output}" apps/cloud-web cloud-web
+copy_paths "${output}" databases/migrations/cloud
+finish_build "${output}" cloud

@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+name: Błąd
+description: Zgłoszenie błędu w aplikacji, usłudze, pakiecie albo przepisie budowy.
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Składnik
+      options:
+        - apps
+        - services
+        - packages
+        - contracts
+        - databases
+        - deploy
+        - tools
+        - inny
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Opis błędu
+      description: Zachowanie obserwowane i zachowanie oczekiwane.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Kroki odtworzenia
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Wersja lub commit

@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+"""Zapisuje `contracts/schemas/chat/openapi.json` wygenerowany z kodu usługi (bez połączeń z zależnościami)."""
+
+from pathlib import Path
+
+from nexus_chat.config import Settings
+from nexus_chat.openapi import build_document, render
+from nexus_chat.runtime import Runtime
+
+TARGET = Path(__file__).resolve().parents[1] / "contracts" / "schemas" / "chat" / "openapi.json"
+
+
+def offline_settings() -> Settings:
+    """Silnik bazy łączy się leniwie, więc adres zastępczy wystarczy do zbudowania aplikacji."""
+    return Settings(
+        environment="test",
+        version="0.0.0",
+        api_port=9350,
+        internal_port=9351,
+        database_url="postgresql+psycopg://offline@/offline",
+    )
+
+
+def main() -> None:
+    TARGET.write_text(render(build_document(Runtime.open(offline_settings()))), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

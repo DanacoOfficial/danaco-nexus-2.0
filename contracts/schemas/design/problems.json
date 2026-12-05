@@ -1,0 +1,319 @@
+{
+ "schema_version": 1,
+ "type_base_url": "https://danaco-nexus.pl/problems/",
+ "media_type": "application/problem+json",
+ "common_fields": [
+  "type",
+  "title",
+  "status",
+  "detail",
+  "instance",
+  "request_id"
+ ],
+ "open_types": [
+  {
+   "type": "malware-detected",
+   "status": 422
+  },
+  {
+   "type": "resource-gone",
+   "status": 410
+  }
+ ],
+ "types": [
+  {
+   "type": "bad-request",
+   "status": 400,
+   "title": "Nieprawidłowe żądanie",
+   "extensions": {}
+  },
+  {
+   "type": "authentication-required",
+   "status": 401,
+   "title": "Wymagane zalogowanie",
+   "extensions": {
+    "login_url": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string",
+     "enum": [
+      "session_missing",
+      "token_invalid",
+      "reauthentication",
+      "mfa"
+     ],
+     "required": true
+    },
+    "max_age": {
+     "type": "integer"
+    }
+   }
+  },
+  {
+   "type": "account-inactive",
+   "status": 401,
+   "title": "Konto jest nieaktywne",
+   "extensions": {
+    "reason": {
+     "type": "string",
+     "enum": [
+      "deleted",
+      "disabled",
+      "pending_deletion"
+     ],
+     "required": true
+    }
+   }
+  },
+  {
+   "type": "premium-required",
+   "status": 402,
+   "title": "Ta funkcja wymaga wyższego planu",
+   "extensions": {
+    "service": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string",
+     "enum": [
+      "plan_without_ai",
+      "plan_not_business",
+      "account_unverified",
+      "account_trial",
+      "subscription_ended"
+     ],
+     "required": true
+    },
+    "required_tier": {
+     "type": "string"
+    },
+    "upgrade_url": {
+     "type": "string"
+    }
+   }
+  },
+  {
+   "type": "insufficient-credits",
+   "status": 402,
+   "title": "Zakres pracy w tym okresie został wykorzystany",
+   "extensions": {
+    "upgrade_url": {
+     "type": "string"
+    },
+    "top_up_url": {
+     "type": "string"
+    },
+    "required": {
+     "type": "integer",
+     "internal_only": true
+    },
+    "balance": {
+     "type": "integer",
+     "internal_only": true
+    },
+    "reserved": {
+     "type": "integer",
+     "internal_only": true
+    }
+   }
+  },
+  {
+   "type": "forbidden",
+   "status": 403,
+   "title": "Brak uprawnienia do tej operacji",
+   "extensions": {
+    "required_scope": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string",
+     "enum": [
+      "scope",
+      "client_not_allowed",
+      "operator_role",
+      "csrf"
+     ],
+     "required": true
+    }
+   }
+  },
+  {
+   "type": "consent-required",
+   "status": 403,
+   "title": "Wymagana zgoda na dostęp Agenta Nexus",
+   "extensions": {
+    "consent": {
+     "type": "string"
+    },
+    "consent_url": {
+     "type": "string"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "missing",
+      "revoked"
+     ],
+     "required": true
+    },
+    "scopes": {
+     "type": "array"
+    }
+   }
+  },
+  {
+   "type": "not-found",
+   "status": 404,
+   "title": "Nie znaleziono",
+   "extensions": {}
+  },
+  {
+   "type": "conflict",
+   "status": 409,
+   "title": "Konflikt stanu",
+   "extensions": {
+    "conflict": {
+     "type": "string",
+     "enum": [
+      "state",
+      "idempotency_in_progress",
+      "runs_in_progress",
+      "active_subscription"
+     ],
+     "required": true
+    },
+    "retry_after_seconds": {
+     "type": "integer"
+    },
+    "running_runs": {
+     "type": "integer"
+    }
+   }
+  },
+  {
+   "type": "version-retired",
+   "status": 410,
+   "title": "Ta wersja API została wycofana",
+   "extensions": {
+    "successor": {
+     "type": "string"
+    }
+   }
+  },
+  {
+   "type": "precondition-failed",
+   "status": 412,
+   "title": "Zasób zmienił się w międzyczasie",
+   "extensions": {
+    "current_etag": {
+     "type": "string"
+    }
+   }
+  },
+  {
+   "type": "payload-too-large",
+   "status": 413,
+   "title": "Za duża treść",
+   "extensions": {
+    "max_bytes": {
+     "type": "integer"
+    }
+   }
+  },
+  {
+   "type": "unsupported-media-type",
+   "status": 415,
+   "title": "Nieobsługiwany typ treści",
+   "extensions": {
+    "supported": {
+     "type": "array"
+    }
+   }
+  },
+  {
+   "type": "validation-failed",
+   "status": 422,
+   "title": "Niepoprawne dane",
+   "extensions": {
+    "errors": {
+     "type": "array",
+     "required": true
+    }
+   }
+  },
+  {
+   "type": "idempotency-key-reused",
+   "status": 422,
+   "title": "Ten klucz idempotencji użyto z inną treścią",
+   "extensions": {}
+  },
+  {
+   "type": "plan-limit-exceeded",
+   "status": 429,
+   "title": "Przekroczono limit planu",
+   "extensions": {
+    "limit_name": {
+     "type": "string",
+     "required": true
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "used": {
+     "type": "integer"
+    },
+    "requested": {
+     "type": "integer"
+    },
+    "unit": {
+     "type": "string"
+    },
+    "plan": {
+     "type": "string"
+    },
+    "upgrade_url": {
+     "type": "string"
+    }
+   }
+  },
+  {
+   "type": "too-many-requests",
+   "status": 429,
+   "title": "Zbyt wiele żądań",
+   "extensions": {
+    "retry_after_seconds": {
+     "type": "integer"
+    },
+    "limit_scope": {
+     "type": "string",
+     "enum": [
+      "ip",
+      "account",
+      "login"
+     ],
+     "required": true
+    }
+   }
+  },
+  {
+   "type": "internal-error",
+   "status": 500,
+   "title": "Wystąpił błąd. Spróbuj ponownie",
+   "extensions": {}
+  },
+  {
+   "type": "service-unavailable",
+   "status": 503,
+   "title": "Usługa chwilowo niedostępna",
+   "extensions": {
+    "retry_after_seconds": {
+     "type": "integer"
+    },
+    "dependency": {
+     "type": "string"
+    }
+   }
+  }
+ ]
+}

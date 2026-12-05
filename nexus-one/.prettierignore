@@ -1,9 +1,0 @@
-dist/
-coverage/
-pnpm-lock.yaml
-apps/sync-server/drizzle/meta/
-apps/browser/
-docs/
-*.md
-tools/scripts/
-eslint.rules.mjs

@@ -1,0 +1,18 @@
+
+import { filmFiles, mediaUrl } from "../lib/media.js";
+
+interface Props {
+  medium: { file: string; poster: string; description: string };
+}
+const { medium } = Astro.props;
+const film = filmFiles(medium);
+---
+<figure class="film">
+  <video controls preload="none" playsinline width="1280" height="720" data-poster={mediaUrl(film.poster)} data-captions={JSON.stringify(film.captions.map((caption) => ({ lang: caption.lang, label: caption.label, src: mediaUrl(caption.file) })))}>
+    {film.sources.map((file) => <source src={mediaUrl(file)} type={file.endsWith(".webm") ? "video/webm" : "video/mp4"} />)}
+  </video>
+  <figcaption class="note">{medium.opis}</figcaption>
+</figure>
+<script>
+  import "../scripts/film.js";
+</script>

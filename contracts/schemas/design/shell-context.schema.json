@@ -1,0 +1,247 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://danaco-nexus.pl/schematy/shell-context.schema.json",
+ "title": "ShellContext v1",
+ "description": "Kontekst powłoki zwracany przez GET /api/<id>/v1/shell/context i GET /api/home/v1/internal/accounts/{sub}/shell-context.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "context_version",
+  "user",
+  "plan",
+  "active",
+  "tier",
+  "org_id",
+  "paid_state",
+  "upgrade_to",
+  "services",
+  "registry_version",
+  "apps",
+  "extensions",
+  "preferences",
+  "unread_count",
+  "links",
+  "degraded"
+ ],
+ "properties": {
+  "context_version": {"const": 1},
+  "user": {
+   "type": "object",
+   "properties": {
+    "name": {"type": "string"},
+    "email": {"type": "string"},
+    "email_verified": {"type": "boolean"},
+    "initials": {"type": "string", "minLength": 1, "maxLength": 2},
+    "picture_url": {"anyOf": [{"type": "string", "pattern": "^/api/[a-z]+/v1/shell/avatar$"}, {"type": "null"}]}
+   },
+   "required": ["name", "email", "email_verified", "initials", "picture_url"],
+   "additionalProperties": false
+  },
+  "plan": {"type": "string", "enum": ["free", "standard", "premium"]},
+  "active": {"type": "boolean"},
+  "tier": {"type": "string"},
+  "org_id": {
+   "anyOf": [
+    {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    {"type": "null"}
+   ]
+  },
+  "paid_state": {"type": "string", "enum": ["none", "active", "grace"]},
+  "upgrade_to": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+  "services": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+  "registry_version": {"type": "string", "pattern": "^\\d{8}-\\d{6}-[0-9a-f]{8}$"},
+  "apps": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {"type": "string"},
+     "product_name": {"type": "string"},
+     "kind": {"type": "string", "enum": ["home", "free", "premium"]},
+     "category": {"type": "string"},
+     "summary": {"type": "string"},
+     "url": {"type": "string", "pattern": "^https://"},
+     "icon": {"type": "string", "pattern": "^app-[a-z]+$"},
+     "plan": {"type": "string", "enum": ["free", "standard", "premium"]},
+     "order": {"type": "integer"},
+     "status": {"type": "string", "enum": ["available", "planned"]},
+     "state": {"type": "string", "enum": ["available", "locked", "maintenance"]},
+     "maintenance_message": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+     "position": {"type": "integer", "minimum": 0},
+     "pinned": {"type": "boolean"}
+    },
+    "required": [
+     "id",
+     "product_name",
+     "kind",
+     "category",
+     "summary",
+     "url",
+     "icon",
+     "plan",
+     "order",
+     "status",
+     "state",
+     "maintenance_message",
+     "position",
+     "pinned"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "extensions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {"type": "string"},
+     "point": {"type": "string"},
+     "service": {"type": "string"},
+     "label": {"type": "string"},
+     "icon": {"type": "string"},
+     "action": {
+      "type": "object",
+      "properties": {"method": {"type": "string"}, "path": {"type": "string"}, "kind": {"type": "string"}},
+      "required": ["method", "path", "kind"],
+      "additionalProperties": false
+     }
+    },
+    "required": ["id", "point", "service", "label", "icon", "action"],
+    "additionalProperties": false
+   }
+  },
+  "preferences": {
+   "type": "object",
+   "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "theme": {"type": "string", "enum": ["system", "light", "dark"]},
+    "reduced_motion": {"type": "boolean"},
+    "language": {"type": "string"},
+    "time_zone": {"type": "string"},
+    "start_app": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+    "date_format": {"type": "string"},
+    "week_start": {"type": "integer", "minimum": 0, "maximum": 7},
+    "single_key_shortcuts": {"type": "boolean"}
+   },
+   "required": [
+    "version",
+    "theme",
+    "reduced_motion",
+    "language",
+    "time_zone",
+    "start_app",
+    "date_format",
+    "week_start",
+    "single_key_shortcuts"
+   ],
+   "additionalProperties": false
+  },
+  "unread_count": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+  "links": {
+   "type": "object",
+   "properties": {
+    "home": {"type": "string", "pattern": "^https://"},
+    "profile": {"type": "string", "pattern": "^https://"},
+    "security": {"type": "string", "pattern": "^https://"},
+    "devices": {"type": "string", "pattern": "^https://"},
+    "billing": {"type": "string", "pattern": "^https://"},
+    "help": {"type": "string", "pattern": "^https://"},
+    "support": {"type": "string", "pattern": "^https://"},
+    "notifications": {"type": "string", "pattern": "^https://"},
+    "premium": {"type": "string", "pattern": "^https://"},
+    "logout": {"type": "string", "pattern": "^/api/[a-z]+/v1/auth/logout$"}
+   },
+   "required": ["home", "profile", "security", "devices", "billing", "help", "support", "notifications", "premium", "logout"],
+   "additionalProperties": false
+  },
+  "degraded": {
+   "type": "array",
+   "items": {"type": "string", "enum": ["billing", "notifications", "registry"]},
+   "uniqueItems": true
+  }
+ },
+ "allOf": [
+  {"if": {"properties": {"plan": {"const": "premium"}}}, "then": {"properties": {"active": {"const": true}}}},
+  {"if": {"properties": {"services": {"maxItems": 0}}}, "then": {"properties": {"extensions": {"maxItems": 0}}}}
+ ],
+ "examples": [
+  {
+   "context_version": 1,
+   "user": {
+    "name": "Jan Kowalski",
+    "email": "jan@nexus.mail.pl",
+    "email_verified": true,
+    "initials": "JK",
+    "picture_url": null
+   },
+   "plan": "free",
+   "active": true,
+   "tier": "free",
+   "org_id": null,
+   "paid_state": "none",
+   "upgrade_to": "standard",
+   "services": [],
+   "registry_version": "20261210-091500-5e6f7a8b",
+   "apps": [
+    {
+     "id": "home",
+     "product_name": "Nexus Home",
+     "kind": "home",
+     "category": "Tożsamość",
+     "summary": "Konto, profil i ustawienia",
+     "url": "https://home.danaco-nexus.pl/",
+     "icon": "app-home",
+     "plan": "free",
+     "order": 0,
+     "status": "available",
+     "state": "available",
+     "maintenance_message": null,
+     "position": 0,
+     "pinned": true
+    },
+    {
+     "id": "calendar",
+     "product_name": "Nexus Calendar",
+     "kind": "free",
+     "category": "Organizacja",
+     "summary": "Kalendarz, zadania i notatki",
+     "url": "https://calendar.danaco-nexus.pl/",
+     "icon": "app-calendar",
+     "plan": "free",
+     "order": 50,
+     "status": "available",
+     "state": "available",
+     "maintenance_message": null,
+     "position": 4,
+     "pinned": false
+    }
+   ],
+   "extensions": [],
+   "preferences": {
+    "version": 7,
+    "theme": "system",
+    "reduced_motion": false,
+    "language": "pl",
+    "time_zone": "Europe/Warsaw",
+    "start_app": "home",
+    "date_format": "dd.mm.yyyy",
+    "week_start": 1,
+    "single_key_shortcuts": true
+   },
+   "unread_count": 2,
+   "links": {
+    "home": "https://home.danaco-nexus.pl/",
+    "profile": "https://home.danaco-nexus.pl/account",
+    "security": "https://home.danaco-nexus.pl/security",
+    "devices": "https://home.danaco-nexus.pl/devices",
+    "billing": "https://home.danaco-nexus.pl/billing",
+    "help": "https://danaco-nexus.pl/help/calendar",
+    "support": "https://home.danaco-nexus.pl/support?from=calendar",
+    "notifications": "https://home.danaco-nexus.pl/notifications",
+    "premium": "https://home.danaco-nexus.pl/premium?from=shell",
+    "logout": "/api/calendar/v1/auth/logout"
+   },
+   "degraded": []
+  }
+ ]
+}

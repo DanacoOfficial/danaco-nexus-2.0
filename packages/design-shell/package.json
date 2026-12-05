@@ -1,0 +1,84 @@
+{
+  "name": "@nexus/design-shell",
+  "version": "0.1.0",
+  "description": "Powłoka nawigacji Nexusa: źródło danych z BFF, motyw, pasek aplikacji w React i Lit, banery planu i punkty rozszerzeń",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "sideEffects": [
+    "./dist/element/*.js",
+    "./dist/theme-boot.js"
+  ],
+  "exports": {
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "default": "./dist/theme/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./element": {
+      "types": "./dist/element/index.d.ts",
+      "default": "./dist/element/index.js"
+    },
+    "./theme-boot.js": "./dist/theme-boot.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/sync-theme-boot.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "size": "size-limit && node scripts/check-css-size.ts"
+  },
+  "dependencies": {
+    "@nexus/design-icons": "workspace:*",
+    "@nexus/design-styles": "workspace:*"
+  },
+  "peerDependencies": {
+    "@nexus/design-lit": "workspace:^",
+    "@nexus/design-react": "workspace:^",
+    "lit": "^3.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@nexus/design-lit": {
+      "optional": true
+    },
+    "@nexus/design-react": {
+      "optional": true
+    },
+    "lit": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@nexus/design-lit": "workspace:*",
+    "@nexus/design-react": "workspace:*",
+    "@nexus/design-tokens": "workspace:*",
+    "@size-limit/preset-small-lib": "14.1.0",
+    "@types/node": "26.6.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "20.14.5",
+    "lit": "^3.3.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "size-limit": "14.1.0"
+  }
+}

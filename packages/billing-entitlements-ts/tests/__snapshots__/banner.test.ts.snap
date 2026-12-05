@@ -1,0 +1,179 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`limit-planu > mapuje limit liczbowy w planie Premium z propozycją wyższego planu 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:cloud",
+    "label": "Przejdź na Professional",
+  },
+  "kind": "plan-limit",
+  "title": "Przekroczono limit planu",
+  "usage": {
+    "label": "5 szt. z 5 szt.",
+    "limit": 5,
+    "unit": "szt.",
+    "used": 5,
+  },
+}
+`;
+
+exports[`limit-planu > mapuje limit miejsca w planie Free 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:cloud",
+    "label": "Przejdź na Personal Standard",
+  },
+  "kind": "plan-limit",
+  "title": "Brak miejsca na koncie. Usuń niepotrzebne pliki.",
+  "usage": {
+    "label": "49,7 MB z 100 MB",
+    "limit": 104857600,
+    "unit": "B",
+    "used": 52101120,
+  },
+}
+`;
+
+exports[`plan-limit-exceeded > mapuje limit liczbowy w planie Premium z propozycją wyższego planu 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:cloud",
+    "label": "Przejdź na Professional",
+  },
+  "kind": "plan-limit",
+  "title": "Przekroczono limit planu",
+  "usage": {
+    "label": "5 szt. z 5 szt.",
+    "limit": 5,
+    "unit": "szt.",
+    "used": 5,
+  },
+}
+`;
+
+exports[`plan-limit-exceeded > mapuje limit miejsca w planie Free 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:cloud",
+    "label": "Przejdź na Personal Standard",
+  },
+  "kind": "plan-limit",
+  "title": "Brak miejsca na koncie. Usuń niepotrzebne pliki.",
+  "usage": {
+    "label": "49,7 MB z 100 MB",
+    "limit": 104857600,
+    "unit": "B",
+    "used": 52101120,
+  },
+}
+`;
+
+exports[`premium-required > mapuje reason account_trial 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Załóż bezpłatne konto",
+  },
+  "kind": "premium-required",
+  "title": "Konto próbne nie obejmuje tej funkcji.",
+}
+`;
+
+exports[`premium-required > mapuje reason account_unverified 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Potwierdź adres e-mail",
+  },
+  "kind": "premium-required",
+  "title": "Potwierdź adres e-mail, aby korzystać z tej funkcji.",
+}
+`;
+
+exports[`premium-required > mapuje reason plan_not_business 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Przejdź na Business",
+  },
+  "kind": "premium-required",
+  "title": "Agent Nexus jest w planie Business.",
+}
+`;
+
+exports[`premium-required > mapuje reason plan_without_ai 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Zobacz plany",
+  },
+  "kind": "premium-required",
+  "title": "Agent Nexus jest w planach z Agentem Nexus.",
+}
+`;
+
+exports[`premium-required > mapuje reason subscription_ended 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Wznów plan",
+  },
+  "kind": "premium-required",
+  "title": "Twój plan wygasł. Twoje dane są zachowane.",
+}
+`;
+
+exports[`wymagany-premium > mapuje reason account_trial 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Załóż bezpłatne konto",
+  },
+  "kind": "premium-required",
+  "title": "Konto próbne nie obejmuje tej funkcji.",
+}
+`;
+
+exports[`wymagany-premium > mapuje reason account_unverified 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Potwierdź adres e-mail",
+  },
+  "kind": "premium-required",
+  "title": "Potwierdź adres e-mail, aby korzystać z tej funkcji.",
+}
+`;
+
+exports[`wymagany-premium > mapuje reason plan_not_business 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Przejdź na Business",
+  },
+  "kind": "premium-required",
+  "title": "Agent Nexus jest w planie Business.",
+}
+`;
+
+exports[`wymagany-premium > mapuje reason plan_without_ai 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Zobacz plany",
+  },
+  "kind": "premium-required",
+  "title": "Agent Nexus jest w planach z Agentem Nexus.",
+}
+`;
+
+exports[`wymagany-premium > mapuje reason subscription_ended 1`] = `
+{
+  "action": {
+    "href": "https://home.danaco-nexus.pl/premium?from=banner:mail",
+    "label": "Wznów plan",
+  },
+  "kind": "premium-required",
+  "title": "Twój plan wygasł. Twoje dane są zachowane.",
+}
+`;

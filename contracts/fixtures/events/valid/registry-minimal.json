@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "groups": {
+  "home.notifier": "home"
+ },
+ "types": [
+  {
+   "type": "home.profile.changed",
+   "owner": "home",
+   "source": [
+    "nexus-home/api"
+   ],
+   "data_version": 1,
+   "data_schema": "home.profile.changed.v1.json",
+   "object_id_required": false,
+   "consumers": [
+    "home.notifier"
+   ],
+   "status": "active",
+   "defined_in": "overview.md zał. A.6"
+  }
+ ]
+}
