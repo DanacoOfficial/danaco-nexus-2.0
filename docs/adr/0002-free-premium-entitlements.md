@@ -66,20 +66,20 @@ Zlecenie: Free = Nexus Home + 10 aplikacji **bez AI**; Premium odblokowuje 9 us�
 
 | Nr | Decyzja | Uzasadnienie | Odwracalna |
 |---|---|---|---|
-| D1 | Jedna usługa uprawnień w `nexus-billing` (moduł `entitlements`); `nexus-identity` jest jej klientem przy wydawaniu tokenów | tam jest stan subskrypcji i kredytów; jedna baza `nexus_billing`, jedna tabela `event_outbox`; dostawca OIDC zostaje mały i nie dzieli awarii z zapisami zużycia; rozstrzygnięcie wiążące „Uprawnienia Free/Premium” | tak |
+| Decyzja 1 | Jedna usługa uprawnień w `nexus-billing` (moduł `entitlements`); `nexus-identity` jest jej klientem przy wydawaniu tokenów | tam jest stan subskrypcji i kredytów; jedna baza `nexus_billing`, jedna tabela `event_outbox`; dostawca OIDC zostaje mały i nie dzieli awarii z zapisami zużycia; rozstrzygnięcie wiążące „Uprawnienia Free/Premium” | tak |
 | D2 | Dwa poziomy: `nexus_plan` ∈ {`free`, `premium`}. Plan handlowy (`nexus_tier`) zmienia tylko wartości limitów wewnątrz Premium, nigdy listę usług | „Premium nie jest większą skrzynką” (zlecenie); jedna reguła dostępu do 9 usług niezależna od liczby planów handlowych | tak |
-| D3 | `nexus_active` = konto potwierdzone, nie próbne i plan obowiązuje; Free potwierdzone — `true`; niezmiennik `nexus_plan=premium ⇒ nexus_active=true` | Nexus One w Free i Standard | tak |
-| D4 | Zakresy Premium w tokenie = zgoda ∩ zakresy klienta ∩ plan, liczone przy `/authorize`, wymianie kodu i każdym odświeżeniu | zakup Premium bez ponownego logowania; utrata Premium działa przy najbliższym odświeżeniu (≤ 15 min), nie po 30 dniach tokenu odświeżania | tak |
-| D5 | Liczby limitów wyłącznie w `entitlements/catalog/tiers.yaml`; aplikacje czytają je z migawki, nie mają ich w kodzie; `cennik.json` bez limitów | jedno miejsce każdej liczby; zmiana limitu = zmiana danych, nie kodu 26 repozytoriów | tak |
-| D6 | Egzekwowanie w trzech warstwach (token, API uprawnień, usługa docelowa), każda wystarczająca dla usług Premium | token jest ważny do 15 min po utracie Premium; usługa sama musi odrzucić żądanie | tak |
-| D7 | Błędy wyłącznie RFC 9457 z katalogu `nexus-platform/contracts/problemy.json`: 402 `wymagany-premium`, 402 `brak-kredytow`, 429 `limit-planu`, 429 `zbyt-wiele-zadan`, 403 `brak-uprawnien`, 403 `wymagana-zgoda`, 401 `wymagane-logowanie`, 401 `konto-nieaktywne` | rozstrzygnięcie wiążące „Błędy HTTP”; ujednolica trzy obecne kształty | tak |
-| D8 | Twarde limity ilościowe przez rezerwacje (`limit_reservations`) z `Idempotency-Key`; liczniki stanu przez pomiary z systemów źródłowych | blokada procesu nie działa między repozytoriami; magazyny prawdy (Nextcloud, Stalwart) zostają u aplikacji | tak |
-| D9 | Konto próbne (`accounts.kind='trial'`) bez AI, bez skrzynki i bez Nexus One; rekomendacja: wygasić konta próbne, `/wyprobuj` prowadzi do rejestracji Free | „brak ścieżki, w której Free uruchamia AI”; okresu próbnego planów nie ma (decyzja właściciela 04.10.2026) | tak — decyzja właściciela „usunięcie kont próbnych bez rejestracji (`/wyprobuj`)” |
-| D10 | Gość bez konta nie ma migawki ani tokenu; dostęp do udostępnionych zasobów (link Cloud, zaproszenie Calendar, strona Builder) jest rozliczany na koncie właściciela zasobu | limit i plan zawsze należą do konta, które coś udostępnia; brak nowego rodzaju konta | tak |
-| D11 | Organizacja jako jeden byt (`group`, `business`); organizacje Business (jedna na domenę) w `nexus-identity`, bez miejsc w `nexus-billing` | SSO i role są tożsamością; każde konto płaci własny plan | tak |
-| D12 | Aplikacja Free tylko **deklaruje** punkt rozszerzenia (`extensions/premium.json`); działanie dostarcza usługa Premium (`extensions.json`), uruchamia przeglądarka konta `premium` bezpośrednio wobec API warstwy 3 | serwer aplikacji Free nigdy nie woła AI (rozstrzygnięcia wiążące „Aplikacje Free bez AI” i „Punkty Premium w aplikacjach Free”) | tak |
-| D13 | Przy awarii `nexus-billing` aplikacje Free działają na podstawie tokenu, usługi Premium na podstawie `nexus_plan` z tokenu, rezerwacje zwracają 503 | awaria płatności nie może odciąć Free; bez rezerwacji nie da się przekroczyć limitu | tak |
-| D14 | Adres oferty z odpowiedzi 402/429 i z punktów: `<adres Nexus Home>/premium?from=<id aplikacji albo id działania>`; parametr `z` tylko dla wejść z witryny | jedna taksonomia lejka z rozstrzygnięcia „Cennik i lejek” (`docs/adr/0014-pricing-and-funnel.md`); adres Nexus Home zależy od rozstrzygnięcia wiążącego „Poddomeny czy ścieżki dla aplikacji” | tak |
+| Decyzja 3 | `nexus_active` = konto potwierdzone, nie próbne i plan obowiązuje; Free potwierdzone — `true`; niezmiennik `nexus_plan=premium ⇒ nexus_active=true` | Nexus One w Free i Standard | tak |
+| Decyzja 4 | Zakresy Premium w tokenie = zgoda ∩ zakresy klienta ∩ plan, liczone przy `/authorize`, wymianie kodu i każdym odświeżeniu | zakup Premium bez ponownego logowania; utrata Premium działa przy najbliższym odświeżeniu (≤ 15 min), nie po 30 dniach tokenu odświeżania | tak |
+| Decyzja 5 | Liczby limitów wyłącznie w `entitlements/catalog/tiers.yaml`; aplikacje czytają je z migawki, nie mają ich w kodzie; `cennik.json` bez limitów | jedno miejsce każdej liczby; zmiana limitu = zmiana danych, nie kodu 26 repozytoriów | tak |
+| Decyzja 6 | Egzekwowanie w trzech warstwach (token, API uprawnień, usługa docelowa), każda wystarczająca dla usług Premium | token jest ważny do 15 min po utracie Premium; usługa sama musi odrzucić żądanie | tak |
+| Decyzja 7 | Błędy wyłącznie RFC 9457 z katalogu `nexus-platform/contracts/problemy.json`: 402 `wymagany-premium`, 402 `brak-kredytow`, 429 `limit-planu`, 429 `zbyt-wiele-zadan`, 403 `brak-uprawnien`, 403 `wymagana-zgoda`, 401 `wymagane-logowanie`, 401 `konto-nieaktywne` | rozstrzygnięcie wiążące „Błędy HTTP”; ujednolica trzy obecne kształty | tak |
+| Decyzja 8 | Twarde limity ilościowe przez rezerwacje (`limit_reservations`) z `Idempotency-Key`; liczniki stanu przez pomiary z systemów źródłowych | blokada procesu nie działa między repozytoriami; magazyny prawdy (Nextcloud, Stalwart) zostają u aplikacji | tak |
+| Decyzja 9 | Konto próbne (`accounts.kind='trial'`) bez AI, bez skrzynki i bez Nexus One; rekomendacja: wygasić konta próbne, `/wyprobuj` prowadzi do rejestracji Free | „brak ścieżki, w której Free uruchamia AI”; okresu próbnego planów nie ma (decyzja właściciela 04.10.2026) | tak — decyzja właściciela „usunięcie kont próbnych bez rejestracji (`/wyprobuj`)” |
+| Decyzja 10 | Gość bez konta nie ma migawki ani tokenu; dostęp do udostępnionych zasobów (link Cloud, zaproszenie Calendar, strona Builder) jest rozliczany na koncie właściciela zasobu | limit i plan zawsze należą do konta, które coś udostępnia; brak nowego rodzaju konta | tak |
+| Decyzja 11 | Organizacja jako jeden byt (`group`, `business`); organizacje Business (jedna na domenę) w `nexus-identity`, bez miejsc w `nexus-billing` | SSO i role są tożsamością; każde konto płaci własny plan | tak |
+| Decyzja 12 | Aplikacja Free tylko **deklaruje** punkt rozszerzenia (`extensions/premium.json`); działanie dostarcza usługa Premium (`extensions.json`), uruchamia przeglądarka konta `premium` bezpośrednio wobec API warstwy 3 | serwer aplikacji Free nigdy nie woła AI (rozstrzygnięcia wiążące „Aplikacje Free bez AI” i „Punkty Premium w aplikacjach Free”) | tak |
+| Decyzja 13 | Przy awarii `nexus-billing` aplikacje Free działają na podstawie tokenu, usługi Premium na podstawie `nexus_plan` z tokenu, rezerwacje zwracają 503 | awaria płatności nie może odciąć Free; bez rezerwacji nie da się przekroczyć limitu | tak |
+| Decyzja 14 | Adres oferty z odpowiedzi 402/429 i z punktów: `<adres Nexus Home>/premium?from=<id aplikacji albo id działania>`; parametr `z` tylko dla wejść z witryny | jedna taksonomia lejka z rozstrzygnięcia „Cennik i lejek” (`docs/adr/0014-pricing-and-funnel.md`); adres Nexus Home zależy od rozstrzygnięcia wiążącego „Poddomeny czy ścieżki dla aplikacji” | tak |
 
 ---
 
@@ -125,12 +125,12 @@ Klucz cechy: `<id>.<cecha>`; dla limitów ilościowych ten sam klucz jest nazwą
 | Nexus One | `nexus-one` | `one.sync` = tak; urządzenia liczone w `home.devices` | ze zlecenia; wymaga decyzji „Nexus One w Free” |
 | Nexus Cloud | `nexus-cloud` | `storage.bytes` = 0 w Free (bez plików; wejście pokazuje baner z propozycją planu Personal Standard); plany płatne — miejsce z `docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”; `cloud.desktop_sync`, `cloud.share_links`, `cloud.versions` w planach płatnych | decyzja właściciela 04.10.2026 |
 | Nexus Photos | `nexus-photos` | zdjęcia w `storage.bytes`; `photos.face_grouping` = nie (działanie Premium) | wynika z „Free bez AI” |
-| Nexus Calendar (z Notes) | `nexus-calendar` | `calendar.calendars` = 10; `calendar.shared_calendars` = tak | O-16 |
+| Nexus Calendar (z Notes) | `nexus-calendar` | `calendar.calendars` = 10; `calendar.shared_calendars` = tak | Sprawa 16 |
 | Nexus Contacts | `nexus-contacts` | `contacts.entries` = 5 000 | sprawa „limity Calendar, Contacts, Password (współdzielenie), Chat, Wallet, Search” |
 | Nexus Password | `nexus-password` | `password.entries` = -1; `password.sharing` = do decyzji | sprawa „limity Calendar, Contacts, Password (współdzielenie), Chat, Wallet, Search” |
-| Nexus Wallet | `nexus-wallet` | `wallet.passes` = 100; saldo kredytów w Free = 0 | O-16 |
-| Nexus Chat | `nexus-chat` | `chat.group_members` = 50; załączniki w `storage.bytes` | O-16 |
-| Nexus Search | `nexus-search` | `search.web_per_day` = 200; indeks własnych danych bez limitu | O-16, O-07 |
+| Nexus Wallet | `nexus-wallet` | `wallet.passes` = 100; saldo kredytów w Free = 0 | Sprawa 16 |
+| Nexus Chat | `nexus-chat` | `chat.group_members` = 50; załączniki w `storage.bytes` | Sprawa 16 |
+| Nexus Search | `nexus-search` | `search.web_per_day` = 200; indeks własnych danych bez limitu | Sprawa 16, sprawa 07 |
 
 ### 4.2 Usługi Premium
 
@@ -483,8 +483,8 @@ Trasy aplikacji Free nie mają kroku 4.
 
 | Metryka | Składowe | Kto mierzy | Jak trafia do licznika | Egzekwowanie |
 |---|---|---|---|---|
-| `storage.bytes` (jeden licznik na konto) | `cloud` (pliki, zdjęcia Photos, załączniki Chat, bilety Wallet, kopie profilu One), `mail` (tylko gdy O-09 = wariant a), `agent_files` (Premium) | `nexus-cloud`, `nexus-mail`, `nexus-agent`, `nexus-chat` | `PUT …/usage/storage.bytes` po zmianie > 1 MB + uzgodnienie dobowe | rezerwacja przed zapisem (REST 429 `limit-planu`); kwota Nextcloud ustawiona na limit (WebDAV zachowuje 507 protokołu); stan „nad limitem” blokuje zapis, nie usuwa danych |
-| `mail.bytes` (wariant b O-09, rekomendowany) | skrzynka Stalwarta | `nexus-mail` (control-plane, kwota skrzynki) | pomiar dobowy | kwota Stalwarta; poczta przychodząca nieodrzucana poniżej pełnego limitu |
+| `storage.bytes` (jeden licznik na konto) | `cloud` (pliki, zdjęcia Photos, załączniki Chat, bilety Wallet, kopie profilu One), `mail` (tylko gdy sprawa 09 = wariant a), `agent_files` (Premium) | `nexus-cloud`, `nexus-mail`, `nexus-agent`, `nexus-chat` | `PUT …/usage/storage.bytes` po zmianie > 1 MB + uzgodnienie dobowe | rezerwacja przed zapisem (REST 429 `limit-planu`); kwota Nextcloud ustawiona na limit (WebDAV zachowuje 507 protokołu); stan „nad limitem” blokuje zapis, nie usuwa danych |
+| `mail.bytes` (wariant b sprawa 09, rekomendowany) | skrzynka Stalwarta | `nexus-mail` (control-plane, kwota skrzynki) | pomiar dobowy | kwota Stalwarta; poczta przychodząca nieodrzucana poniżej pełnego limitu |
 | `mail.mailboxes` | skrzynki `@nexus.mail.pl` | `nexus-mail` | rezerwacja przed `createForSelf` | 429 `limit-planu` (zastępuje 409 `mailbox-limit` i 402 z `skrzynki/uslugi.py`) |
 | `mail.send_per_day` | wysłane wiadomości | `nexus-mail` (licznik w Valkey) | raport co godzinę | lokalnie w ścieżce wysyłki; 429 z `Retry-After` do następnej doby UTC |
 | `home.devices` | urządzenia OIDC, klucze `nxd_`, instalacje natywne | `nexus-identity` (`devices`, `revoked_at IS NULL`) | rezerwacja przy rejestracji nowej instalacji, zwolnienie przy `identity.device.revoked` | 429 `limit-planu` — ekran listy urządzeń Nexus Home; ponowne logowanie tej samej instalacji nie zużywa limitu |
@@ -755,8 +755,8 @@ Ustalenia naniesione w `docs/architecture/billing.md`, plan wykonawczy `billing`
 | adres oferty | `<adres Nexus Home>/premium?from=<id>`; parametr `z` tylko z witryny |
 | rodzaje zdarzeń lejka | `viewed` / `activated` (rozstrzygnięcie wiążące „Punkty Premium w aplikacjach Free”) |
 | komponent slotu i kontekst powłoki | `ExtensionSlot` / `nx-extension-slot`; `GET /api/home/v1/shell/context` (rozstrzygnięcie wiążące „Prefiks tras”) |
-| `cloud.versions` w Free | decyzja właściciela o wersjach plików Cloud w Free (plan główny, decyzja D14 — brak źródła definicji) |
-| przechowanie danych Premium po utracie planu | 90 dni (plan główny, decyzja D24 — brak źródła definicji) |
+| `cloud.versions` w Free | decyzja właściciela o wersjach plików Cloud w Free (plan główny, decyzja decyzja 14 — brak źródła definicji) |
+| przechowanie danych Premium po utracie planu | 90 dni (plan główny, decyzja decyzja 24 — brak źródła definicji) |
 | oświadczenia skrzynki | `nexus_mail_account` w każdym tokenie `aud` = `nexus-mail`, `nexus_mailbox` opcjonalne (`docs/adr/0001-single-sign-on-and-identity.md`, decyzja „Oświadczenie konta pocztowego: `nexus_mail_account`”) |
 | tabela wychodząca | `event_outbox` (rozstrzygnięcie wiążące „Tabela wychodząca”) |
 
@@ -764,17 +764,17 @@ Ustalenia naniesione w `docs/architecture/billing.md`, plan wykonawczy `billing`
 
 | Nr | Sprawa | Rekomendacja | Blokuje | Decyzja planu głównego |
 |---|---|---|---|---|
-| W1 | usunięcie kont próbnych bez rejestracji (`/wyprobuj`) | tak; `/wyprobuj` — rejestracja Free (okresu próbnego planów nie ma) | wygaszenie `trial-accounts` | D10, D13 |
-| W9 | Nexus One w Free (zmiana decyzji z 30.09 w `oidc/roszczenia.py`) | wpuścić potwierdzone konta Free; konto próbne bez Nexus One | krok „Migracja oświadczeń bez zrywania Nexus One. Etap A” (etap B) | decyzja 10 z rozdziału „Decyzje projektowe” |
-| O-09 | poczta w Free | **rozstrzygnięte 04.10.2026:** osobny limit 50 MB z załącznikami; w planach płatnych poczta w miejscu planu | krok „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” | D14 |
-| O-10 | wersje plików Cloud w Free | do decyzji (warianty: nie / tak) | krok „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” | D14 |
-| W3 | urządzenia Free / Premium | 5 / 10 | kroki „Katalog cech…” i „Rezerwacja `home.devices` w `nexus-identity`” | D14 |
-| W4 | wysyłka poczty Free; domeny własne w Premium | 100/dobę (konto < 14 dni: 20); domeny własne w Premium | krok „Katalog cech…” | D14 |
-| W5 | synchronizacja chmury z komputerem w Free | tak | plan `cloud` | D14 |
-| W6, O-16 | limity Calendar, Contacts, Password (współdzielenie), Chat, Wallet, Search | wartości z tabeli „Nexus Home i aplikacje Free” | krok „Katalog cech…” | D14 |
-| W7 | limity Memory, Workspace, Studio, Video, Audio | ustalić w rozstrzygnięciu „Cennik i lejek” razem z kredytami | krok „Katalog cech…” (Premium) | decyzja 13 (brak źródła definicji decyzji planu głównego) |
-| W8 | organizacja `business` bez Premium | tak, jako ścieżka sprzedaży do firm | krok „Silnik migawki dla organizacji Business” | decyzja 41 (brak źródła definicji decyzji planu głównego) |
-| O-22 | kody i wartości planów | **rozstrzygnięte 04.10.2026:** `docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” | `tiers.yaml` | decyzja 13 (brak źródła definicji decyzji planu głównego) |
+| Sprawa 1 | usunięcie kont próbnych bez rejestracji (`/wyprobuj`) | tak; `/wyprobuj` — rejestracja Free (okresu próbnego planów nie ma) | wygaszenie `trial-accounts` | Decyzja 10, decyzja 13 |
+| Sprawa 9 | Nexus One w Free (zmiana decyzji z 30.09 w `oidc/roszczenia.py`) | wpuścić potwierdzone konta Free; konto próbne bez Nexus One | krok „Migracja oświadczeń bez zrywania Nexus One. Etap A” (etap B) | decyzja 10 z rozdziału „Decyzje projektowe” |
+| Sprawa 09 | poczta w Free | **rozstrzygnięte 04.10.2026:** osobny limit 50 MB z załącznikami; w planach płatnych poczta w miejscu planu | krok „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” | Decyzja 14 |
+| Sprawa 10 | wersje plików Cloud w Free | do decyzji (warianty: nie / tak) | krok „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” | Decyzja 14 |
+| Sprawa 3 | urządzenia Free / Premium | 5 / 10 | kroki „Katalog cech…” i „Rezerwacja `home.devices` w `nexus-identity`” | Decyzja 14 |
+| Sprawa 4 | wysyłka poczty Free; domeny własne w Premium | 100/dobę (konto < 14 dni: 20); domeny własne w Premium | krok „Katalog cech…” | Decyzja 14 |
+| Sprawa 5 | synchronizacja chmury z komputerem w Free | tak | plan `cloud` | Decyzja 14 |
+| Sprawa 6, sprawa 16 | limity Calendar, Contacts, Password (współdzielenie), Chat, Wallet, Search | wartości z tabeli „Nexus Home i aplikacje Free” | krok „Katalog cech…” | Decyzja 14 |
+| Sprawa 7 | limity Memory, Workspace, Studio, Video, Audio | ustalić w rozstrzygnięciu „Cennik i lejek” razem z kredytami | krok „Katalog cech…” (Premium) | decyzja 13 (brak źródła definicji decyzji planu głównego) |
+| Sprawa 8 | organizacja `business` bez Premium | tak, jako ścieżka sprzedaży do firm | krok „Silnik migawki dla organizacji Business” | decyzja 41 (brak źródła definicji decyzji planu głównego) |
+| Sprawa 22 | kody i wartości planów | **rozstrzygnięte 04.10.2026:** `docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” | `tiers.yaml` | decyzja 13 (brak źródła definicji decyzji planu głównego) |
 | 12 | poddomeny czy ścieżki (adres Nexus Home w `upgrade_url`) | poddomeny | budowa `upgrade_url`, `redirect_uris` | decyzja 2 (brak źródła definicji decyzji planu głównego) |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

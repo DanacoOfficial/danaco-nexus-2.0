@@ -592,7 +592,7 @@ Ofertę rozstrzygnął właściciel 04.10.2026 (`docs/architecture/overview.md`,
 | 3 | Bez okresu próbnego (decyzja właściciela 04.10.2026) | decyzja właściciela | tak |
 | 4 | Przekroczenie dowolnego limitu — baner z propozycją wyższego planu (`plans.upgrade_to`) | decyzja właściciela 04.10.2026 | tak |
 | 5 | Liczby kredytów niepokazywane; `GET /credits` zwraca udział zużycia | decyzja właściciela 04.10.2026: liczby kredytów nigdy i nigdzie nie pokazywane klientowi | tak |
-| 6 | `cennik.json` w `nexus-billing/catalog` bez limitów; limity w `tiers.yaml`; plik skompilowany dla witryny | jedno miejsce zapisu każdej liczby (`docs/architecture/billing.md` D2, D16) | tak |
+| 6 | `cennik.json` w `nexus-billing/catalog` bez limitów; limity w `tiers.yaml`; plik skompilowany dla witryny | jedno miejsce zapisu każdej liczby (`docs/architecture/billing.md` decyzja 2, decyzja 16) | tak |
 | 7 | Plan subskrypcji wyznaczany z ceny Stripe | metadane mogą się rozjechać; cena jest faktem rozliczenia | tak |
 | 8 | Konto gościa `/wyprobuj` wygaszone; 301 na rejestrację Free | Free bezpłatne; AI tylko w Premium | tak |
 | 9 | Nazwy lejka z rozstrzygnięcia „Punkty Premium w aplikacjach Free”: `<id>.premium_extension.viewed/.activated`, `premium-extension-events`, `extensions/premium.json`, przejście `{home}/premium?from=` | rozstrzygnięcie wiążące i `docs/architecture/overview.md` 10.5; jedna wersja nazw lejka w całym ekosystemie | nie bez nowej wersji głównej kontraktu |
