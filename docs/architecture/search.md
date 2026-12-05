@@ -74,7 +74,7 @@ W Premium ten sam indeks obsługuje Agenta Nexus (token z wymiany z oświadczeni
 
 ## 2. Repozytorium `nexus-search` i moduły
 
-Technologia: Python 3.12 + FastAPI + SQLAlchemy 2 (async, `asyncpg`) + Alembic — ten sam stos co backend Nexus AI i Nexus Memory, co pozwala przenieść kod `research/web.py` i `research/store.extract_file_text` bez przepisywania; biblioteka szyny `nexus-events` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Biblioteka szyny”), pakiet `nexus-app-contract` (szkielet S1–S15, zestawy zgodności), BFF według wzorca `home-api` (moduł `auth`, `docs/architecture/home.md`). Interfejs: React + TypeScript + Vite, komponenty i tokeny z `nexus-design`; komponent pola wyszukiwania także jako element Lit dla WebUI Nexus One.
+Technologia: Python 3.12 + FastAPI + SQLAlchemy 2 (async, `asyncpg`) + Alembic — ten sam stos co backend Nexus AI i Nexus Memory, co pozwala przenieść kod `research/web.py` i `research/store.extract_file_text` bez przepisywania; biblioteka szyny `nexus-events` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Biblioteka szyny”), pakiet `nexus-app-contract` (szkielet usługi, zestawy zgodności), BFF według wzorca `home-api` (moduł `auth`, `docs/architecture/home.md`). Interfejs: React + TypeScript + Vite, komponenty i tokeny z `nexus-design`; komponent pola wyszukiwania także jako element Lit dla WebUI Nexus One.
 
 ```
 nexus-search/
@@ -470,7 +470,7 @@ Każde wywołanie z tokenem z wymiany (`/search`, `/web`, `/queries/{id}`, `/doc
 | Dane szyfrowane E2E | tylko `metadata_only`; treść nigdy nie trafia do indeksu |
 | `deep_link` | wyłącznie ścieżki względne wobec korzenia aplikacji; adres bezwzględny składany z rejestru aplikacji (brak otwartego przekierowania); wyniki z sieci nie są zapisywane |
 | Ekstrakcja tekstu | pliki ≤ 10 MB, tekst ≤ 200 000 znaków (`DANACO_NEXUS_2_SEARCH_EXTRACT_MAX_MB`, wartość wspólna z Memory; w Nexus AI `research_page_max_mb = 8`), Tika w osobnym procesie z `MemoryMax` jednostki i limitem czasu 60 s; obrazy, audio i wideo — tylko metadane (OCR i transkrypcja to Premium) |
-| Limity Free | wartości wyłącznie z API uprawnień `nexus-billing`: `search.web_per_day` (`docs/architecture/ecosystem-structure.md`, rozdział „Limity Free”, decyzja O-16); indeks własnych danych bez limitu liczby dokumentów — ochrona techniczna przez `body_text` ≤ 16 000 znaków; limit zapytań API na minutę jako konfiguracja usługi (`DANACO_NEXUS_2_SEARCH_RATE_LIMIT_PER_MINUTE`) |
+| Limity Free | wartości wyłącznie z API uprawnień `nexus-billing`: `search.web_per_day` (`docs/architecture/ecosystem-structure.md`, rozdział „Limity Free”); indeks własnych danych bez limitu liczby dokumentów — ochrona techniczna przez `body_text` ≤ 16 000 znaków; limit zapytań API na minutę jako konfiguracja usługi (`DANACO_NEXUS_2_SEARCH_RATE_LIMIT_PER_MINUTE`) |
 | Wyszukiwanie w sieci | zapytanie do dostawcy wysyłane przez serwer bez identyfikatora użytkownika, adresu IP klienta i ciasteczek; adresy wyników bezpośrednie |
 | Dzienniki | bez tekstu zapytań i treści dokumentów; `request_id`, czas, liczba wyników, źródła |
 | Sesja i tokeny | BFF z ciasteczkiem `__Host-`; tokeny tylko po stronie serwera; podpowiedzi z innych aplikacji przez ich BFF (bez CORS) |
@@ -503,8 +503,8 @@ Każde wywołanie z tokenem z wymiany (`/search`, `/web`, `/queries/{id}`, `/doc
 | Wyszukiwanie semantyczne | Qdrant, jedna kolekcja na instalację; filtr `owner_id` opcjonalny — bez niego wyniki wszystkich kont | `knowledge.py:163–189` |
 | Pliki | WebDAV `SEARCH` z `d:like` po `displayname` (tylko nazwa) | `cloud_service.py:53–62, 304–323` |
 | Poczta (Nexus AI) | IMAP `SEARCH` na żywo, jeden folder, limit 100 | `api/modules/poczta.py:350–364`, `mail.py:722` |
-| Poczta (Nexus Mail) | JMAP `Email/query` z operatorami (`domain/search.ts`); dla wiadomości E2E wyszukiwanie serwerowe niemożliwe | `PROGRESS.md` F7, `docs/adr/0011-szyfrowanie.md:14, 24` |
-| Kontakty (Nexus Mail F8) | filtr `text` kart JMAP dopasowuje całe słowa, bez prefiksu | `PROGRESS.md` F8 |
+| Poczta (Nexus Mail) | JMAP `Email/query` z operatorami (`domain/search.ts`); dla wiadomości E2E wyszukiwanie serwerowe niemożliwe | `PROGRESS.md`, wiersz o szyfrowaniu, `docs/adr/0011-szyfrowanie.md:14, 24` |
+| Kontakty (Nexus Mail, kontakty) | filtr `text` kart JMAP dopasowuje całe słowa, bez prefiksu | `PROGRESS.md`, wiersz o kontaktach |
 | Zdarzenia Stalwarta | webhooki `delivery.*`, `queue.*`, `smtp.*`, `auth.*` (ślad wiadomości), nie zmiany zawartości skrzynek | Nexus Mail ADR-0019 |
 | Nexus One — zakładki i historia | serwer Sync przechowuje `specifics` jako nieprzezroczyste bajty; ADR-0014 wymusza `CUSTOM_PASSPHRASE`; w Chromium typ `HISTORY` nie synchronizuje się przy włączonym szyfrowaniu | `nexus-account/service/drizzle/0002_sync_protocol.sql`, ADR-0014, `data_type.cc:101–108, 735–744` |
 | Nexus One — wybór wyszukiwarki | łatka 0009 włącza ekran wyboru; podpowiedzi omniboksu domyślnie wyłączone (ADR-0010, ADR-0036) | `patches/0009-nexus-privacy-defaults.patch` |

@@ -135,7 +135,7 @@ flowchart LR
 | `search-indexer` | konsument grup `search.indexer` i `search.events`, ponowienia `index_failures`, przekaźnik `event_outbox`; własne `/health/*` i `/metrics` | 9362 / z puli 9460–9499 (przydział w rejestrze portów `nexus-platform`) / jak wyżej |
 | `search-reconcile` + `.service` | uzgadnianie nocne (03:30 UTC): listy `search-documents` i `search-acl-groups` wobec indeksu, sieroty, członkostwa | bez portu |
 
-Nasłuch wyłącznie `127.0.0.1`. Caddy kieruje ruch tylko na port API; trasy `internal` nigdy nie przechodzą przez Caddy. Warianty środowisk: przyrostek `-przedsionek` (przedsionek składnika, host `search.przedsionek.danaco-nexus.pl`, baza `nexus_search_przedsionek`) i `-test` (przedsionek ekosystemu, host `search.test.danaco-nexus.pl`, baza `nexus_search_test`), zgodnie z `docs/architecture/overview.md` (tabela środowisk i N10).
+Nasłuch wyłącznie `127.0.0.1`. Caddy kieruje ruch tylko na port API; trasy `internal` nigdy nie przechodzą przez Caddy. Warianty środowisk: przyrostek `-przedsionek` (przedsionek składnika, host `search.przedsionek.danaco-nexus.pl`, baza `nexus_search_przedsionek`) i `-test` (przedsionek ekosystemu, host `search.test.danaco-nexus.pl`, baza `nexus_search_test`), zgodnie z `docs/architecture/overview.md` (tabela środowisk).
 
 ### 4.2 Repozytorium `nexus-search`
 

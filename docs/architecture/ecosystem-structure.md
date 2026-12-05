@@ -583,7 +583,7 @@ Płacących klientów nie ma, więc planów nie mapuje się i nie ma praw nabyty
 | `/portal/*` treści, `/nexus` | strony witryny (`/blog`, `/wiedza`, `/help`, `/premium`) | chmura, AI, strony, witryna |
 | `/api/*`, `/oauth/*`, `/.well-known/*`, Sync Nexus One | bez przekierowań (proxy) | — |
 
-Okna przełączenia (migracja z Nexusa 1.0 — poza planem 2.0): O1 — tożsamość, płatności, profil Home; O2 — poczta, kalendarze, MX `nexus.mail.pl`; O3 — chmura, AI, strony, witryna. Rekomendacja: niedziele 03:00–05:00 co 7 dni (sprawa „Okna w niedziele”). Klienci dostają wiadomość co najmniej 14 dni przed zmianą warunków umowy.
+Okna przełączenia (migracja z Nexusa 1.0 — poza planem 2.0): okno tożsamości i płatności — tożsamość, płatności, profil Home; okno poczty — poczta, kalendarze, MX `nexus.mail.pl`; okno chmury i AI — chmura, AI, strony, witryna. Rekomendacja: niedziele 03:00–05:00 co 7 dni (sprawa „Okna w niedziele”). Klienci dostają wiadomość co najmniej 14 dni przed zmianą warunków umowy.
 
 ## 14. Stan ujednolicenia plików
 

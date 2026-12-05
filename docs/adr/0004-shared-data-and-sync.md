@@ -720,7 +720,7 @@ Niezgodności wykryte przy opracowaniu tego rozwiązania (publikacja z pominięc
 | 5 | Prefiks metryk biblioteki szyny | `nexus_events_*` z etykietą `skladnik` / `nexus_<id>_events_*` | `nexus_events_*` — jedna biblioteka, jeden pulpit Grafany | `docs/adr/0012-observability.md` (`platforma`) | krok „events-python” |
 | 6 | Historia Nexus One w Nexus Search (decyzja właściciela „Historia Nexus One w Search”) | lokalnie / indeks serwerowy za zgodą | lokalnie; `one.history.changed` pozostaje `proposed` | właściciel | krok „Indeks historii dla Nexus Search za zgodą” planu `one` |
 | 7 | Przepustki Wallet w Nexus Search (decyzja właściciela „Przepustki Wallet w Nexus Search”) | poza indeksem / bez kodów i numerów | poza indeksem w pierwszym wydaniu | właściciel | krok „Dokumenty dla Nexus Search” planu `wallet` |
-| 8 | Historia wersji notatek (O-21) | brak w pierwszym wydaniu / wersje w Stalwarcie | brak | właściciel | `calendar` |
+| 8 | Historia wersji notatek | brak w pierwszym wydaniu / wersje w Stalwarcie | brak | właściciel | `calendar` |
 | 9 | Kopie zapasowe magazynów prawdy (decyzja właściciela „Kopie zapasowe”) | brak / automatyzacja właściciela (RocksDB Stalwarta przy wstrzymaniu zapisu, bazy, pliki Nextcloud) | decyzja wyłącznie właściciela przed oknami przełączenia migracji: poczty, kalendarzy i MX oraz chmury, AI, stron i witryny | właściciel | okna migracji (rozstrzygnięcie „Start bez migracji danych z Nexusa 1.0”) |
 
 ---

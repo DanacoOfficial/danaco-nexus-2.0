@@ -166,7 +166,7 @@ nexus-password/
 │   │   ├── src/passkeys/        wykaz i usuwanie passkeys
 │   │   ├── src/recovery/        kod odzyskiwania, zmiana frazy, wykrycie zmiany klucza
 │   │   └── src/premium/         kotwice `ExtensionSlot` z `@nexus/design-shell` (krok „`@nexus/design-shell`” w plan wykonawczy `design` (poza repozytorium)) dla punktów z deklaracji
-│   ├── api/                     `nexus-password-api`: NestJS + Fastify + Drizzle (PostgreSQL); szkielet S1–S15 `docs/adr/0004-shared-data-and-sync.md`
+│   ├── api/                     `nexus-password-api`: NestJS + Fastify + Drizzle (PostgreSQL); szkielet usługi z `docs/adr/0004-shared-data-and-sync.md`
 │   │   ├── src/bff/             `@nexus/bff`: logowanie OIDC, sesja `__Host-`, CSRF, proxy `/api/password/v1/sync/*` → `/api/one/v1/sync/*`, kontekst powłoki
 │   │   ├── src/account-lifecycle/  konsument `identity.account.deleted` (grupa `password.events`), `delete_user_data`, `export_user_data`
 │   │   ├── src/events/          konsument grupy `password.events`: `identity.account.deleted` (wyzwalacz usunięcia), `identity.credentials.changed`, `identity.account.export_requested`, `one.sync.reset`, `one.sync.keys_changed` (wymaganie „zdarzenia po zapisie NIGORI i resecie”)
@@ -226,7 +226,7 @@ Wymagania wobec `docs/architecture/one.md` — rozdział „Wymagania wobec `doc
 
 ### 5.2 API REST `/api/password/v1/` (`nexus-password-api`)
 
-Zasada: API nie przyjmuje i nie zwraca żadnej jawnej treści sejfu (hasło, nazwa użytkownika, adres serwisu, notatka, klucz passkey, fraza, kod odzyskiwania). Wszystkie pola sekretne są szyfrogramami wytworzonymi u klienta. Przeglądarka uwierzytelnia się sesją BFF (ciasteczko `__Host-nexus_password_session`); BFF sprawdza token `aud=nexus-password` z sesji (S1 `docs/adr/0004-shared-data-and-sync.md`); kolumna „Zakres” podaje zakres tego tokenu. Prefiks `/api/password/v1/` (rozstrzygnięcie 6).
+Zasada: API nie przyjmuje i nie zwraca żadnej jawnej treści sejfu (hasło, nazwa użytkownika, adres serwisu, notatka, klucz passkey, fraza, kod odzyskiwania). Wszystkie pola sekretne są szyfrogramami wytworzonymi u klienta. Przeglądarka uwierzytelnia się sesją BFF (ciasteczko `__Host-nexus_password_session`); BFF sprawdza token `aud=nexus-password` z sesji (obowiązek uwierzytelnienia tokenem `aud`, `docs/adr/0004-shared-data-and-sync.md`); kolumna „Zakres” podaje zakres tego tokenu. Prefiks `/api/password/v1/` (rozstrzygnięcie 6).
 
 | Metoda | Trasa | Opis | Zakres |
 |---|---|---|---|
@@ -238,7 +238,7 @@ Zasada: API nie przyjmuje i nie zwraca żadnej jawnej treści sejfu (hasło, naz
 | GET | `/api/password/v1/shell/suggest`, `/api/password/v1/shell/avatar` | podpowiedzi pola wyszukiwania powłoki (przez `GET /api/search/v1/internal/accounts/{sub}/suggest`, `nexus.search.internal`) i awatar konta (`docs/adr/0008-design-system-and-navigation.md`, rozdział „Powłoka Nexus Home — kontrakt”) | sesja |
 | GET, PUT, POST | `/api/password/v1/sync/keys`, `/sync/credentials`, `/sync/credentials:commit`, `/sync/status` | proxy do `/api/one/v1/sync/*` (rozdział „Dostęp do magazynu prawdy: BFF Nexus Password i kontrakt REST `nexus-one` (właściciel `docs/architecture/one.md`)”) | token `nexus-one` z sesji |
 | GET | `/api/password/v1/settings` | ustawienia: sprawdzanie wycieków włączone, domyślne parametry generatora, czas blokady | `nexus.password.read` |
-| PUT | `/api/password/v1/settings` | zapis ustawień (`If-Match`, S5) | `nexus.password.write` |
+| PUT | `/api/password/v1/settings` | zapis ustawień (`If-Match`) | `nexus.password.write` |
 | GET | `/api/password/v1/recovery-envelopes` | metadane kopert (id, `key_name_hash`, `state`, `created_at`, `revoked_at`) | `nexus.password.read` |
 | GET | `/api/password/v1/recovery-envelopes/{id}` | koperta (szyfrogram) — po świeżym uwierzytelnieniu z MFA (`auth_time` ≤ 300 s, `amr` z drugim składnikiem; inaczej 401 z `WWW-Authenticate: Bearer error="insufficient_user_authentication", max_age=300` — RFC 9470) | `nexus.password.write` |
 | POST | `/api/password/v1/recovery-envelopes` | zapis nowej koperty (szyfrogram + parametry); poprzednia oznaczana `revoked` (`replaced`) | `nexus.password.write` |
@@ -253,16 +253,16 @@ Zasada: API nie przyjmuje i nie zwraca żadnej jawnej treści sejfu (hasło, naz
 | GET | `/api/password/v1/agent-shares/{id}` | odczyt udziału przez usługę Premium tokenem z wymiany (krok „Wymiana tokenu RFC 8693” w plan wykonawczy `identity` (poza repozytorium), `act.sub` usługi `nexus-agent`): domeny wskazane przez użytkownika, kody kategorii; nigdy nazwy użytkowników, hasła, notatki | `nexus.password.agent_shares` (wyłącznie) |
 | DELETE | `/api/password/v1/agent-shares/{id}` | cofnięcie udziału przed upływem 24 h | `nexus.password.write` |
 
-Trasy wewnętrzne (tylko `127.0.0.1`, nigdy w Caddy; `docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Kontrakt gotowości i kontrole `doctor`”, rozstrzygnięcie „Kontrola stanu i metryki” i S7, S8, S11):
+Trasy wewnętrzne (tylko `127.0.0.1`, nigdy w Caddy; `docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Kontrakt gotowości i kontrole `doctor`”, rozstrzygnięcie „Kontrola stanu i metryki”):
 
 | Port | Trasa | Uwierzytelnienie | Opis |
 |---|---|---|---|
 | 9330 | `GET /health/live` | brak | `200 {"status":"ok"}`; jednostka systemd czeka na 200 w `ExecStartPost` |
 | 9330 | `GET /health/ready?rodzaj=lekka\|ciezka` | brak | kształt `docs/architecture/platform.md` część E 6.3 (`skladnik: "password"`, `kontrole[]`); kontrole: `baza` (PostgreSQL), `szyna` (Valkey szyny), `jwks` (wiek pamięci JWKS), `opoznienie-konsumentow` (`nexus_events_lag_seconds{group="password.events"}` > 300 s — ostrzeżenie, > 1800 s — `ok=false`), `wiek-outboksu` (> 30 min — `ok=false`), `martwe-zdarzenia` (wpisy w `nexus:events:dead:password.events` > 0 — ostrzeżenie), `indeks-wyciekow` (`nexus-password-breach` `ready` = 200); tylko w `ciezka`: `serwer-sync` (osiągalność `sync-server` `/health/live` — **ostrzeżenie**, nie `ok=false`: bez Sync działają trasy niezwiązane z sejfem, a trasy `/sync/*` zwracają 503 `usluga-niedostepna`) |
 | 9332 | `GET /health/live`, `GET /health/ready` | brak | `nexus-password-breach`; `ready` = 200 po weryfikacji SHA-256 indeksu z `manifest.json` |
-| 9331 | `GET /metrics` | brak | Prometheus (`docs/adr/0004-shared-data-and-sync.md` S8): `http_requests_total{route,method,status}`, `http_request_duration_seconds`, metryki szyny; bez prefiksów SHA-1 i `sub` w etykietach |
+| 9331 | `GET /metrics` | brak | Prometheus (`docs/adr/0004-shared-data-and-sync.md`, obowiązek metryk): `http_requests_total{route,method,status}`, `http_request_duration_seconds`, metryki szyny; bez prefiksów SHA-1 i `sub` w etykietach |
 
-Konwencje według `docs/architecture/overview.md`, rozdział „Reguła „Free bez AI””, i załącznik „Kontrakty wspólne — treść pełna”, oraz `docs/adr/0004-shared-data-and-sync.md`, rozdział „Wymagania dla usług Premium jako dostawców działań”: błędy z katalogu `nexus-platform/contracts/problemy.json` (S3), kursor `{items, next_cursor}` podpisany HMAC (S4), UUIDv7, znaczniki RFC 3339 UTC z `Z` (S6). Ograniczenie częstości: `breach/range` 60 zapytań/min na `sub`, koperty 10/h na `sub`, `agent-shares` 20/dobę na `sub`, `vault-events` 30/h na `sub`.
+Konwencje według `docs/architecture/overview.md`, rozdział „Reguła „Free bez AI””, i załącznik „Kontrakty wspólne — treść pełna”, oraz `docs/adr/0004-shared-data-and-sync.md`, rozdział „Wymagania dla usług Premium jako dostawców działań”: błędy z katalogu `nexus-platform/contracts/problemy.json` (S3), kursor `{items, next_cursor}` podpisany HMAC, UUIDv7, znaczniki RFC 3339 UTC z `Z`. Ograniczenie częstości: `breach/range` 60 zapytań/min na `sub`, koperty 10/h na `sub`, `agent-shares` 20/dobę na `sub`, `vault-events` 30/h na `sub`.
 
 ### 5.3 Zdarzenia (szyna `docs/adr/0004-shared-data-and-sync.md`)
 
@@ -527,7 +527,7 @@ Wymóg świeżego MFA przy zapisie `NIGORI` egzekwuje serwer `nexus-one` (wymaga
 | Platforma | Mechanizm | Wymaganie |
 |---|---|---|
 | Nexus One (Linux, Windows) | natywny menedżer haseł Chromium | bez zmian; dane z Sync |
-| Nexus One Android (F15, krok „Android” w plan wykonawczy `one` (poza repozytorium)) | natywny menedżer haseł Chromium Android | zależne od kroku „Android” |
+| Nexus One Android (faza Androida, krok „Android” w plan wykonawczy `one` (poza repozytorium)) | natywny menedżer haseł Chromium Android | zależne od kroku „Android” |
 | Android (aplikacje i inne przeglądarki) | `AutofillService` (Android Autofill Framework) i `CredentialProviderService` (Credential Manager, Android 14+) | moduł natywny (Kotlin) w powłoce mobilnej (krok „`nexus-mobile`” (Android) w `docs/adr/0009-mobile-and-desktop-clients.md`, możliwość `passwords.autofill`): Nigori zgodne z `test-vectors/`, klient kontraktu REST `GET /api/one/v1/sync/{keys,credentials}` (dekodowanie `specifics` kodem generowanym `protoc` z plików `.proto` przypiętej wersji Chromium); odbiorca `nexus-one`, zakres `nexus.password.read`; dopasowanie aplikacji przez Digital Asset Links; klucze w Android Keystore odblokowywane biometrią |
 | iOS | rozszerzenie `ASCredentialProviderViewController` (AutoFill Credential Provider) | moduł natywny (Swift) w powłoce iOS (krok „`nexus-mobile`” (iOS) w `docs/adr/0009-mobile-and-desktop-clients.md`), te same wektory i ten sam kontrakt; limit pamięci rozszerzenia — scrypt 32 MiB mieści się, do pomiaru |
 | Przeglądarki inne niż Nexus One | poza etapem 1 | punkt na później (rozszerzenie MV3 z kontraktem REST) |
@@ -747,7 +747,7 @@ Odrzucone punkty rozszerzeń:
 | `nexus-account/service/src/nexus-sync/nexus-token.guard.ts` | `apps/api` strażnik JWKS (przez `@nexus/identity-client`, krok „Pakiety klienckie `nexus-identity-client`” w plan wykonawczy `identity` (poza repozytorium)) | wzorzec |
 | `nexus-account/service/src/common/problem.ts` | `apps/api` błędy RFC 9457 (katalog `problemy.json`, `docs/adr/0004-shared-data-and-sync.md` S3) | wzorzec |
 | `nexus-ai/backend/nexus/oidc/klienci.py` (`ZAKRESY`, mapa odbiorców) | `nexus-identity`: dopisanie zakresów z rozdziału „Zakresy OIDC i odbiorcy”, klient `nexus-password-web`, serwer zasobów `nexus-password` | wymaganie wobec kroku „Rejestr klientów i serwerów zasobów w bazie” |
-| wzorce szkieletu z `docs/adr/0004-shared-data-and-sync.md`, rozdział „Wymagania dla usług Premium jako dostawców działań” (S1–S15) | `apps/api` przez pakiet `@nexus/app-contract` | wymaganie wobec kroku „Zestaw zgodności `conformance/service` szkieletu usługi” |
+| wzorce szkieletu z `docs/adr/0004-shared-data-and-sync.md`, rozdział „Wymagania dla usług Premium jako dostawców działań” (wszystkie obowiązki szkieletu usługi) | `apps/api` przez pakiet `@nexus/app-contract` | wymaganie wobec kroku „Zestaw zgodności `conformance/service` szkieletu usługi” |
 
 ### 10.2 Wymagania wobec `docs/architecture/one.md` (kontrakt dostępu do Sync)
 
@@ -778,13 +778,13 @@ Reguła: Nexus Password nie wyświetla ani nie usuwa passkeys logowania do Nexus
 
 Stan: `WEBAUTHN_CREDENTIAL` jest typem wrażliwym w serwerze Sync, ale Chromium tworzy synchronizowane passkeys przez uwierzytelniacz enklawy Google (`device/fido/enclave/constants.cc`, `kEnclaveUrl`), a Nexus One wyłącza usługi Google (ADR-0010). W etapie 1 Nexus Password **wyświetla i usuwa** passkeys obecne w Sync oraz pokazuje passkeys jako „przechowywane na urządzeniu” (platformowe i klucze sprzętowe nie trafiają do Sync).
 
-NIEZNANE — do decyzji (ADR w `nexus-password` po audycie, nie w etapie 1; po stronie `docs/architecture/one.md` — sprawa S-2):
+NIEZNANE — do decyzji (ADR w `nexus-password` po audycie, nie w etapie 1; po stronie `docs/architecture/one.md` — sprawa passkeys synchronizowanych):
 
 | Wariant | Opis | Nakład | Ocena |
 |---|---|---|---|
 | 1 | własna usługa enklawy Nexus zgodna z protokołem `device/fido/enclave` (adres przez `--enclave-url`/łatkę) | bardzo wysoki; wymaga środowiska zaufanego wykonania | odrzucić na teraz |
-| 2 | łatka Nexus One: lokalny uwierzytelniacz zapisujący klucz prywatny w `WEBAUTHN_CREDENTIAL` zaszyfrowany kluczem pochodnym z pęku Nigori; Android `CredentialProviderService`, iOS `ASCredentialProviderViewController` | wysoki (łatka C++ + moduły natywne) | **rekomendacja** — jeden magazyn, wiedza zerowa zachowana; `docs/architecture/one.md` wersji 2 przyjmuje ją jako S-2 (b) po ADR |
-| 3 | tylko passkeys platformowe i sprzętowe, bez synchronizacji | zerowy | stan etapu 1 (`docs/architecture/one.md` S-2 (a)) |
+| 2 | łatka Nexus One: lokalny uwierzytelniacz zapisujący klucz prywatny w `WEBAUTHN_CREDENTIAL` zaszyfrowany kluczem pochodnym z pęku Nigori; Android `CredentialProviderService`, iOS `ASCredentialProviderViewController` | wysoki (łatka C++ + moduły natywne) | **rekomendacja** — jeden magazyn, wiedza zerowa zachowana; `docs/architecture/one.md` wersji 2 przyjmuje ją jako wariant (b) sprawy passkeys po ADR |
+| 3 | tylko passkeys platformowe i sprzętowe, bez synchronizacji | zerowy | stan etapu 1 (`docs/architecture/one.md`, wariant (a) sprawy passkeys) |
 | 4 | propozycja `docs/architecture/one.md` wersji 1: Nexus Password jako własny dostawca poświadczeń z osobnym magazynem passkeys, `WEBAUTHN_CREDENTIAL` tylko do odczytu metadanych i usuwania | wysoki; drugi magazyn obok Sync | odrzucone — łamie decyzję 3 (jeden magazyn prawdy); `docs/architecture/one.md` wersji 2 wycofało propozycję |
 
 Wejście do decyzji: wynik testu passkeys w kroku „Passkeys: wykaz i usuwanie” (czy klucz prywatny w `encrypted_data` wymaga klucza domeny bezpieczeństwa — pola 9/12/19 `webauthn_credential_specifics.proto:188–200`, `docs/architecture/one.md` 3.1 — czy wystarcza klucz Nigori).
@@ -818,7 +818,7 @@ Uzasadnienie: serwer nie zna treści (wiedza zerowa), więc nie ma czego indekso
 | Aplikacja webowa | statyczny artefakt podawany przez Caddy (`<katalog konfiguracji Caddy>/witryny/nexus-password.caddy`) pod `password.danaco-nexus.pl`, `password.test.danaco-nexus.pl`, `password.przedsionek.danaco-nexus.pl` (rozdział „Osobne źródło aplikacji webowej (wymaganie do `docs/architecture/design.md` i `docs/architecture/ecosystem-structure.md`)”) |
 | Kontrola zdrowia | `curl -fsS 127.0.0.1:<port>/health/live`; `curl -fsS '127.0.0.1:<port>/health/ready?rodzaj=ciezka'`; `curl -fsS 127.0.0.1:<port>/health/ready`; platforma: `nexus-doctor` — `GET 127.0.0.1:<port>/health/ready?rodzaj=lekka` (`docs/architecture/platform.md` część E 6.3); test dymny potoku: `smoke.health` = `/health/ready` w `nexus-release.toml` |
 | Magazyny | PostgreSQL produkcji (5436), baza `nexus_password`, rola `nexus_password_app`, migracje rolą `nexus_password_migrator`; przedsionek ekosystemu `nexus_password_test` (klaster 5434), przedsionek repozytorium `nexus_password_przedsionek`; Valkey szyny — użytkownik ACL `nexus-password` (`XADD nexus:events:password`, odczyt `nexus:events:identity`, `nexus:events:one`, grupa `password.events`); pliki `hashes.bin`, `index.bin` w katalogu danych usługi (rozmiar do pomiaru); dane sejfu — w serwerze Sync (`nexus-one`) |
-| Sekrety | klucz HMAC kursorów (S4), klucz prywatny klienta usługi `klucz-uslugi.pem` (`nexus-password-service`, `private_key_jwt` — `docs/architecture/platform.md` część E 5.5), hasło Valkey — `LoadCredential=` z `<katalog sekretów>/` (`docs/architecture/platform.md` część E 5.1); klucz szyfrowania sesji BFF; brak kluczy kryptograficznych sejfu na serwerze |
+| Sekrety | klucz HMAC kursorów, klucz prywatny klienta usługi `klucz-uslugi.pem` (`nexus-password-service`, `private_key_jwt` — `docs/architecture/platform.md` część E 5.5), hasło Valkey — `LoadCredential=` z `<katalog sekretów>/` (`docs/architecture/platform.md` część E 5.1); klucz szyfrowania sesji BFF; brak kluczy kryptograficznych sejfu na serwerze |
 | Zależności | `nexus-identity` (JWKS, logowanie BFF, klient usługi, koordynator usunięcia i eksportu), serwer Sync `nexus-one` (`/api/one/v1/sync/*` wołane przez BFF), `nexus-home` (kontekst powłoki), Valkey szyny (`docs/adr/0004-shared-data-and-sync.md`) |
 | Zimny start | PostgreSQL — Valkey szyny — `nexus-identity` — `danaco-nexus-password-migracje` — `danaco-nexus-password-breach` (wczytanie indeksu, `ready` po weryfikacji SHA-256 z `manifest.json`) — `danaco-nexus-password` (`/health/ready` 200) — Caddy; serwer Sync nie jest warunkiem startu API (kontrola `serwer-sync` daje tylko ostrzeżenie; aplikacja webowa pokazuje stan „Synchronizacja jest chwilowo niedostępna”) |
 | Zależności zewnętrzne | pobranie zbioru Pwned Passwords (tylko timer aktualizacji; brak w ścieżce żądań użytkownika) |

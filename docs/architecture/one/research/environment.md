@@ -31,13 +31,13 @@ Data pomiaru: 29.09.2026. Host: Nexus 1.0.
 | ninja | 1.13.2 | Chromium używa własnego `ninja`/`siso` z depot_tools |
 | clang | systemowy | Chromium używa własnego clang pobieranego przez `gclient runhooks` |
 | docker | brak | zastąpiony bezrootowym podmanem (ADR-0012) |
-| actionlint | 1.7.12 | kontrola F12 |
+| actionlint | 1.7.12 | kontrola wydań |
 | trivy | 0.74.0 | skan kontenerów |
 | gitleaks | 8.30.1 | skan sekretów |
 | osv-scanner | 2.6.0 | SCA |
 | semgrep, codeql, zap, axe | dostępne w `PATH` | przegląd bezpieczeństwa |
 | psql, valkey-server | dostępne | lokalne bazy poza kontenerami |
-| ollama | brak | instalacja w F7 |
+| ollama | brak | instalacja w fazie asystenta lokalnego |
 | Microsoft Edge | brak | porównanie wydajności w pomiarach wydajności |
 
 ## Wersja Chromium

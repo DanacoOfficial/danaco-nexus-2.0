@@ -156,7 +156,7 @@ Okresu próbnego nie ma w żadnym planie (decyzja właściciela 04.10.2026); tab
 
 | Wariant | Ocena |
 |---|---|
-| **A. `nexus-billing/config/catalog/cennik.json` + `cennik.schema.json`; artefakt `nexus-billing` zawiera skompilowany `dist/catalog/cennik.json`; witryna, Nexus Home i Wallet czytają ten sam katalog — wybrany** | jedno źródło dla kodu, który pobiera pieniądze, i stron, które je obiecują (`docs/architecture/billing.md`, decyzja „Ceny planów” z rejestru tego opracowania i decyzja U2 części „Model uprawnień Free/Premium”); usuwa `KATALOG` z `plany.py`, `DANACO_NEXUS_2_BILLING_AMOUNTS` i ręczną kontrolę zgodności ze Stripe |
+| **A. `nexus-billing/config/catalog/cennik.json` + `cennik.schema.json`; artefakt `nexus-billing` zawiera skompilowany `dist/catalog/cennik.json`; witryna, Nexus Home i Wallet czytają ten sam katalog — wybrany** | jedno źródło dla kodu, który pobiera pieniądze, i stron, które je obiecują (`docs/architecture/billing.md`, decyzja „Ceny planów” z rejestru tego opracowania i decyzja o katalogu planów części „Model uprawnień Free/Premium”); usuwa `KATALOG` z `plany.py`, `DANACO_NEXUS_2_BILLING_AMOUNTS` i ręczną kontrolę zgodności ze Stripe |
 | B. Plik w witrynie | odrzucony: `nexus-billing` nie może zależeć od witryny; dziś skutkiem są rozbieżności z 1.1 |
 | C. Ceny tylko w Stripe, strony z API | odrzucony: witryna jest statyczna (Astro, Lighthouse 100/100) i nie zależy od API przy budowie; opisy planów nie mieszkają w Stripe |
 

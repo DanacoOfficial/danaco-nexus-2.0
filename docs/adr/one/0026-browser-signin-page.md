@@ -41,7 +41,7 @@ Ustalenia z Chromium 154:
 
 ## Decyzja
 
-Wariant „formularz WebUI, API Account wołane przez proces przeglądarki” teraz, wariant „przekazanie z karty portalu (przechwycenie nawigacji)” jako uzupełnienie w F9.
+Wariant „formularz WebUI, API Account wołane przez proces przeglądarki” teraz, wariant „przekazanie z karty portalu (przechwycenie nawigacji)” jako uzupełnienie w etapie stron `nexus://`.
 
 - Strona `chrome://nexus-signin` (kod w `nexus/browser/…`) to formularz Lit bez dostępu do sieci. Metody Mojo:
   - `Login(identifier, password)` — `POST /v1/auth/login`;
@@ -65,9 +65,9 @@ Wariant „formularz WebUI, API Account wołane przez proces przeglądarki” te
 - Chromium bez klienta OAuth Google (ADR-0010) blokuje logowanie do przeglądarki (`prefs::kSigninAllowed`). Łatka
   0003 rozdziela te sprawy: logowanie kontem Nexus jest dozwolone, a brak klienta wyłącza wyłącznie spójność
   kont DICE z ciasteczkami Gaia (`AccountConsistencyMethod::kDisabled`).
-- Host `chrome://nexus-signin`; alias `nexus://` dla wszystkich stron Nexus powstaje w F9 (ADR-0002).
+- Host `chrome://nexus-signin`; alias `nexus://` dla wszystkich stron Nexus powstaje w etapie stron `nexus://` (ADR-0002).
 - Logowanie passkey i OAuth do przeglądarki (wariant „przekazanie z karty portalu”: karta portalu i przekazanie jednorazowego kodu
-  przechwycone przez przeglądarkę) — F9.
+  przechwycone przez przeglądarkę) — etap stron `nexus://`.
 
 ## Konsekwencje
 

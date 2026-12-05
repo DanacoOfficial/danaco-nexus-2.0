@@ -43,7 +43,7 @@ ADR-0007 wybrał `//chrome/updater` z własnym serwerem Omaha 4 (`nexus-infra/up
     weryfikacji, więc aktualizacje są wyłączone (fail-closed), a nie przyjmowane bez podpisu.
   - Podpis ML-DSA (`kPqcCupSigning`) pozostaje dla klucza Chromium. Serwer Nexus podpisuje ECDSA.
 - **Raporty awarii i telemetria updatera.** Adresy są puste (`crash_upload_url`, `updater_event_logging_url`) —
-  brak usług Google, a serwer raportów Nexus to decyzja F10/F12.
+  brak usług Google, a serwer raportów Nexus to decyzja etapów kontroli bezpieczeństwa i wydań.
 
 ## Konsekwencje
 

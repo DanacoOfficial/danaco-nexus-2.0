@@ -17,7 +17,7 @@
 | Temat | Bezpieczeństwo i RODO całego ekosystemu |
 | Klasa dokumentu | rozwiązanie przekrojowe portfolio Nexus |
 | Zlecenie | `docs/architecture/product-vision.md` (właściciel, 2026-10-03) |
-| Podstawa | `docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”, rozdziały „Cykl życia konta”, „Kontrakty wspólne”, „Bezpieczeństwo i RODO”, podrozdziały załącznika „Kontrakty wspólne — treść pełna” od „Katalog typów błędów (RFC 9457)” do „Usunięcie konta i eksport danych”, załącznik „Mapa błędów audytu 06 na składniki i kroki”; `docs/architecture/platform.md` (rozdziały „Konwencje (wiążące dla 26 składników)”, „Sekrety: miejsca i rotacja”, „Wspólna kontrola jakości”); `docs/architecture/identity.md` (A.8); `docs/architecture/agent-nexus.md`; plan wykonawczy `overview` (poza repozytorium) (M9, M14, kryterium „Bezpieczeństwo”) |
+| Podstawa | `docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”, rozdziały „Cykl życia konta”, „Kontrakty wspólne”, „Bezpieczeństwo i RODO”, podrozdziały załącznika „Kontrakty wspólne — treść pełna” od „Katalog typów błędów (RFC 9457)” do „Usunięcie konta i eksport danych”, załącznik „Mapa błędów audytu 06 na składniki i kroki”; `docs/architecture/platform.md` (rozdziały „Konwencje (wiążące dla 26 składników)”, „Sekrety: miejsca i rotacja”, „Wspólna kontrola jakości”); `docs/architecture/identity.md` (A.8); `docs/architecture/agent-nexus.md`; plan wykonawczy `overview` (poza repozytorium) (kamienie „wejście Premium do produkcji wewnętrznej” i „sprzedaż Premium”, kryterium „Bezpieczeństwo”) |
 | Stan kodu źródłowego | kod Nexusa AI 1.0 `main` `1166b63a`; `materialy/audyt/06-audyt-2026-10-03/` (`AUDYT.md`, `PLAN-NAPRAWY.md`) — tylko odczyt |
 | Data | 2026-10-04 |
 | Hierarchia przy sprzeczności | `docs/architecture/product-vision.md` — rozstrzygnięcia wiążące 2026-10-04 — `docs/architecture/overview.md` — ten dokument — pliki składników |
@@ -96,7 +96,7 @@ Jeden model bezpieczeństwa i ochrony danych dla 26 składników, egzekwowany ma
 | Obszar | Stan w Nexus AI (`1166b63a`) | Skutek dla Nexus 2.0 |
 |---|---|---|
 | Piaskownica | `agent/piaskownica.py`: `bwrap --unshare-all --clearenv --die-with-parent`, własne `/proc`, `/dev`, `tmpfs` na `/tmp` i `/run`, `/usr` i `<katalog programów>` tylko do odczytu, `/etc` z wykazu `ETC_DOZWOLONE`, pliki sekretów łańcucha przykryte pustym plikiem, sieć tylko przez `proxy_sieci.Lacze`, `prlimit --core=0:0`. Brak seccomp, brak limitów pamięci i procesów na przebieg (tylko terminal Kod ma `systemd-run --user --scope`, `api/modules/terminal.py:355`), proces piaskownicy ma UID usługi | podstawa `nexus-agent`; braki to wymagania „limity per przebieg i zadanie”, „seccomp: `EPERM` dla `keyctl`, `add_key`, `request_key`” i „procesy na koncie `nexus-sandbox`” (rozdział „Wymagania piaskownicy”) |
-| Kod obcy poza piaskownicą | audyt 06: `.git` zapisywalny wpływa na montowania (nr 53), git serwera z `diff.external` wykonuje program z prawami usługi (nr 54), przeglądarka agenta poza `bwrap` z `--no-sandbox` (nr 55), most MCP bez limitu (nr 56) | trzy z czterech to KRYTYCZNE/WYSOKIE — warunek wejścia Premium do produkcji wewnętrznej (M9) |
+| Kod obcy poza piaskownicą | audyt 06: `.git` zapisywalny wpływa na montowania (nr 53), git serwera z `diff.external` wykonuje program z prawami usługi (nr 54), przeglądarka agenta poza `bwrap` z `--no-sandbox` (nr 55), most MCP bez limitu (nr 56) | trzy z czterech to KRYTYCZNE/WYSOKIE — warunek wejścia Premium do produkcji wewnętrznej |
 | OIDC | OAuth 2.1, PKCE S256, kod 60 s, access i ID token 15 min, refresh 30 dni z rotacją i unieważnieniem rodziny przy ponownym użyciu, ES256 z rotacją (`oidc/serwis.py`, `tokeny.py`, `klucze.py`) | przechodzi do `nexus-identity` (rozstrzygnięcie „Jednolite logowanie i tożsamość”) |
 | `audit_log` | nie istnieje; są `portal_zgody`, `platnosci_zdarzenia`, `platnosci_kredyty_ruchy`, `lejek_zdarzenia`; Nexus Mail ma audyt administratora z odmowami (ADR-0025) | budowa od nowa, pola z ADR-0025 |
 | Izolacja kont | `owner_id` w tabelach, przegląd `docs/zgodnosc/IZOLACJA-KONT.md` (24.09), cudze zasoby — 404 od 28.09; domyślny właściciel `ADMIN_OWNER` w `ToolContext`, `FileService`, `KnowledgeBase` (nr 61) | 404 i obowiązkowy właściciel stają się kontraktem wszystkich API |
@@ -330,7 +330,7 @@ Zestaw `nexus-platform/testy-kontraktowe/` uruchamiany kontrolą jakości 34 (ro
 | Wymaganie 4 | niewidoczne: kod usług, `<katalog projektów>`, `/root`, domy kont, `/etc` poza wykazem, dane innych kont | `stat` — `ENOENT` dla wykazu | `ETC_DOZWOLONE` |
 | Wymaganie 5 | pliki sekretów łańcucha przykryte | rozmiar 0 dla każdego pliku z `pliki_sekretow()` | `piaskownica.py:904` |
 | Wymaganie 6 | zapis tylko: projekt, zapis sesji Agent SDK projektu, katalog przebiegu, gniazdo proxy | zapis do `/usr`, `<katalog programów>`, `/etc`, `$HOME` serwera — `EROFS`/`ENOENT` | — |
-| Wymaganie 7 | `.git` przez `--bind-fd` z `O_PATH|O_NOFOLLOW` | podmiana dowiązaniem między sesjami nie zmienia celu (test T1 łatki) | nr 53 |
+| Wymaganie 7 | `.git` przez `--bind-fd` z `O_PATH|O_NOFOLLOW` | podmiana dowiązaniem między sesjami nie zmienia celu (test podmiany dowiązaniem w łatce) | nr 53 |
 | Wymaganie 8 | git na repozytorium użytkownika w `bwrap`: `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `core.hooksPath=/dev/null`, `core.attributesFile=/dev/null`, `core.fsmonitor=false`, `core.pager=cat`, `--no-ext-diff`, `--no-textconv`; zapis i odczyt `.git` z `O_NOFOLLOW` | `.git/config` z `diff.external=<skrypt tworzący plik znacznik>` — po `status`/`diff` brak pliku znacznika poza piaskownicą (w `nexus-agent` i `nexus-workspace`) | nr 54 |
 | Wymaganie 9 | przeglądarka agenta (sterownik i Chromium) w `bwrap`, profil w katalogu przebiegu | `NSpid` z dwoma poziomami; `environ` bez `DANACO_NEXUS_2_*` | nr 55 |
 | Wymaganie 10 | most MCP: ≤ 4 połączenia, ≤ 32 uruchomienia na przebieg | 5. połączenie zamknięte, 33. uruchomienie odrzucone | nr 56 |
@@ -635,15 +635,15 @@ Trasy eksportu dla użytkownika w aplikacjach (na przykład `.ics` kalendarza, `
 
 | Nr | Wymaganie | Miejsce | Składnik |
 |---|---|---|---|
-| O1 | Free: polityka i interfejs stwierdzają, że aplikacje Free nie przekazują danych do modelu językowego; brak wzmianki o dostawcy modelu w ścieżkach Free | polityka, „Dane i prywatność” w Nexus Home | `witryna`, `home` |
-| O2 | Przed zakupem Premium: dostawca (Anthropic PBC, USA), zakres danych, przekazanie poza EOG i instrument z umowy, czego nie przekazujemy, odnośnik do polityki — potwierdzenie zapoznania jako część zakupu | ekran „Plan i płatności” Nexus Home; `nexus-billing` przyjmuje `POST /api/billing/v1/checkout-sessions` wyłącznie z `legal_ack_version` = bieżąca wersja (`422 walidacja`) | `home`, `platnosci` |
-| O3 | Pierwsze uruchomienie Agenta Nexus i pierwsza zgoda na dane aplikacji (na przykład `nexus.mail.read`): które dane tej aplikacji trafią do modelu | dialog w panelu Agenta powłoki; API agenta zwraca `403 wymagana-zgoda` (`consent=agent-model-info`, `consent_url`) do czasu potwierdzenia | `agent-nexus`, `memory`, `design` |
-| O4 | Stała informacja w ustawieniach Premium i w panelu Memory: dostawca, zakres, odnośnik do dziennika dostępu | Nexus Home „Dane i prywatność” | `home`, `memory` |
-| O5 | Klienci natywni: ekran przed pierwszym przekazaniem ekranu, SMS, nagrania | Android, desktop | `ai` (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) |
-| O6 | Zmiana dostawcy lub zakresu: nowa wersja polityki, powiadomienie 14 dni wcześniej, ponowne potwierdzenie przy następnym uruchomieniu agenta | od „Przed zakupem Premium” do „Stała informacja w ustawieniach Premium i w panelu Memory” | `witryna`, `home` |
-| O7 | Przed pierwszym zadaniem agenta w przeglądarce Nexus One: treść stron trafia do modelu, wartości pól nie trafiają do dziennika, lista działań z potwierdzeniem | panel asystenta Nexus One (`kind=browser-agent-info`) | `agents`, `one`, `home` |
-| O8 | Przed utworzeniem klonu głosu: obowiązek zgody osoby nagranej, oznaczanie wyników, zakaz podszywania się, retencja rekordu zgody | formularz Nexus Audio | `audio` |
-| O9 | Wyniki generowane: oznaczenie w interfejsie i informacja o znaczniku w metadanych (AI Act art. 50 ust. 2); dla klonu głosu i wideo z wizerunkiem — przypomnienie o ujawnieniu deepfake (art. 50 ust. 4) | widoki wyników | `studio`, `video`, `audio` |
+| Free bez przekazania do modelu | Free: polityka i interfejs stwierdzają, że aplikacje Free nie przekazują danych do modelu językowego; brak wzmianki o dostawcy modelu w ścieżkach Free | polityka, „Dane i prywatność” w Nexus Home | `witryna`, `home` |
+| Informacja przed zakupem Premium | Przed zakupem Premium: dostawca (Anthropic PBC, USA), zakres danych, przekazanie poza EOG i instrument z umowy, czego nie przekazujemy, odnośnik do polityki — potwierdzenie zapoznania jako część zakupu | ekran „Plan i płatności” Nexus Home; `nexus-billing` przyjmuje `POST /api/billing/v1/checkout-sessions` wyłącznie z `legal_ack_version` = bieżąca wersja (`422 walidacja`) | `home`, `platnosci` |
+| Pierwsze uruchomienie Agenta Nexus | Pierwsze uruchomienie Agenta Nexus i pierwsza zgoda na dane aplikacji (na przykład `nexus.mail.read`): które dane tej aplikacji trafią do modelu | dialog w panelu Agenta powłoki; API agenta zwraca `403 wymagana-zgoda` (`consent=agent-model-info`, `consent_url`) do czasu potwierdzenia | `agent-nexus`, `memory`, `design` |
+| Stała informacja w ustawieniach Premium | Stała informacja w ustawieniach Premium i w panelu Memory: dostawca, zakres, odnośnik do dziennika dostępu | Nexus Home „Dane i prywatność” | `home`, `memory` |
+| Klienci natywni | Klienci natywni: ekran przed pierwszym przekazaniem ekranu, SMS, nagrania | Android, desktop | `ai` (rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”) |
+| Zmiana dostawcy lub zakresu | Zmiana dostawcy lub zakresu: nowa wersja polityki, powiadomienie 14 dni wcześniej, ponowne potwierdzenie przy następnym uruchomieniu agenta | od „Przed zakupem Premium” do „Stała informacja w ustawieniach Premium i w panelu Memory” | `witryna`, `home` |
+| Agent w przeglądarce Nexus One | Przed pierwszym zadaniem agenta w przeglądarce Nexus One: treść stron trafia do modelu, wartości pól nie trafiają do dziennika, lista działań z potwierdzeniem | panel asystenta Nexus One (`kind=browser-agent-info`) | `agents`, `one`, `home` |
+| Klon głosu | Przed utworzeniem klonu głosu: obowiązek zgody osoby nagranej, oznaczanie wyników, zakaz podszywania się, retencja rekordu zgody | formularz Nexus Audio | `audio` |
+| Wyniki generowane | Wyniki generowane: oznaczenie w interfejsie i informacja o znaczniku w metadanych (AI Act art. 50 ust. 2); dla klonu głosu i wideo z wizerunkiem — przypomnienie o ujawnieniu deepfake (art. 50 ust. 4) | widoki wyników | `studio`, `video`, `audio` |
 
 ### 12.2 Interfejsy
 
@@ -692,7 +692,7 @@ Rejestr staje się plikiem danych `nexus-home/docs/zgodnosc/rejestr-czynnosci.ya
 | — | **CZ-28** Dziennik audytu | `platforma`, wszystkie | art. 6 ust. 1 lit. f, 24 miesiące |
 | — | **CZ-29** Portfel (przepustki) | `wallet` | — |
 
-Otwarte decyzje przenoszone: „wizerunek, modele twarzy”; „umowy powierzenia, IOD i DPIA” (umowy powierzenia Anthropic, Google, Stripe, dostawca serwera; IOD; DPIA). DPIA: Agent Nexus + Memory przed sprzedażą Premium (M14), CZ-18 przed `audio.10`, CZ-19 przed `agents.11`; pliki `nexus-home/docs/zgodnosc/dpia/{agent-i-pamiec,klony-glosu,sterowanie-przegladarka}.md`.
+Otwarte decyzje przenoszone: „wizerunek, modele twarzy”; „umowy powierzenia, IOD i DPIA” (umowy powierzenia Anthropic, Google, Stripe, dostawca serwera; IOD; DPIA). DPIA: Agent Nexus + Memory przed sprzedażą Premium, CZ-18 przed `audio.10`, CZ-19 przed `agents.11`; pliki `nexus-home/docs/zgodnosc/dpia/{agent-i-pamiec,klony-glosu,sterowanie-przegladarka}.md`.
 
 ### 13.2 Dokumenty prawne 2.0
 
@@ -837,10 +837,10 @@ Mapa 62 błędów audytu 06 na składniki, kroki i kryteria regresji jest prowad
 
 | Nr | Reguła |
 |---|---|
-| O1 | Wymaganie tego dokumentu wykonywane przez krok składnika jest tylko kryterium tego kroku (nakład w planie składnika, w tym dokumencie = 0). |
-| O2 | Do planu głównego wchodzi wyłącznie część wspólna i praca, której żaden plan składnika nie zawiera („nakład netto”). |
-| O3 | Scalający dopisuje kryteria tego dokumentu do kolumny kryteriów kroków składnikowych; ich nakład się nie zmienia. |
-| O4 | Gdy plan składnika nie przewiduje kroku wskazanego jako realizujący, nakład wraca do tego dokumentu (kolumna „przed odliczeniem” — 172 osd). |
+| Wymaganie wykonywane przez krok składnika | Wymaganie tego dokumentu wykonywane przez krok składnika jest tylko kryterium tego kroku (nakład w planie składnika, w tym dokumencie = 0). |
+| Nakład netto | Do planu głównego wchodzi wyłącznie część wspólna i praca, której żaden plan składnika nie zawiera („nakład netto”). |
+| Kryteria w krokach składnikowych | Scalający dopisuje kryteria tego dokumentu do kolumny kryteriów kroków składnikowych; ich nakład się nie zmienia. |
+| Brak kroku realizującego | Gdy plan składnika nie przewiduje kroku wskazanego jako realizujący, nakład wraca do tego dokumentu (kolumna „przed odliczeniem” — 172 osd). |
 
 Piaskownica liczona wyłącznie w krokach od „Zadania w tle” do „Rejestr narzędzi z pakietów składników” oraz „Pakiety klienckie i biblioteka piaskownicy” planu `agent-nexus` (krok „piaskownica agenta: test braku tokenu po przebiegu” = 1 osobodzień za wymaganie „token konta modelu nie zostaje w katalogach zapisywalnych”); obserwowalność w `platforma`; moduły płatności w `platnosci`.
 
@@ -901,14 +901,14 @@ Piaskownica liczona wyłącznie w krokach od „Zadania w tle” do „Rejestr n
 
 | Kamień | Warunek z tego dokumentu | Odniesienie |
 |---|---|---|
-| przed pierwszą promocją do `wewnetrzna` dowolnego repozytorium (M1, dzień 56,5) | kroki „kontrola 7 z migawką reguł i regułami własnymi”, „pakiet `nexus-security` / `@nexus/security`” i „izolacja środowisk i składników” | szablon repozytorium |
-| razem z procedurą usunięcia (krok „Procedura usunięcia konta” planu `tozsamosc`) | kroki „`auth_time` ≤ 600 s dla katalogu działań” i „uzupełnienia kontraktu identity” | M5 |
-| przed włączeniem odbiorcy w `deletion_consumers` | krok „dostosowanie do rozdziałów „Usunięcie konta we wszystkich aplikacjach — jedna procedura” i „Eksport danych”” (10 aplikacji Free) albo „jw. dla warstwy 3” (9 usług Premium) dla tego odbiorcy | M5–M13 |
-| przed wejściem Premium do produkcji wewnętrznej (M9, dzień 107) | krok „piaskownica agenta: test braku tokenu po przebiegu” (piaskownica 23/23) | plan wykonawczy `overview` (poza repozytorium) M9 |
+| przed pierwszą promocją do `wewnetrzna` dowolnego repozytorium (dzień 56,5) | kroki „kontrola 7 z migawką reguł i regułami własnymi”, „pakiet `nexus-security` / `@nexus/security`” i „izolacja środowisk i składników” | szablon repozytorium |
+| razem z procedurą usunięcia (krok „Procedura usunięcia konta” planu `tozsamosc`) | kroki „`auth_time` ≤ 600 s dla katalogu działań” i „uzupełnienia kontraktu identity” | kamień „procedura usunięcia konta” |
+| przed włączeniem odbiorcy w `deletion_consumers` | krok „dostosowanie do rozdziałów „Usunięcie konta we wszystkich aplikacjach — jedna procedura” i „Eksport danych”” (10 aplikacji Free) albo „jw. dla warstwy 3” (9 usług Premium) dla tego odbiorcy | kamienie „odbiorcy usunięcia konta” w aplikacjach Free i warstwie 3 |
+| przed wejściem Premium do produkcji wewnętrznej (dzień 107) | krok „piaskownica agenta: test braku tokenu po przebiegu” (piaskownica 23/23) | plan wykonawczy `overview` (poza repozytorium), kamień „wejście Premium do produkcji wewnętrznej” |
 | przed instancjami klientów Builder | krok „testy izolacji instancji klientów Builder w serwerowej kontroli jakości” | `builder` (instancje) |
 | przy wydaniu klonów głosu | krok składników `audio` i `home` dla klonów głosu (DPIA jako dokument; zgoda z pola wyboru przy rejestracji) | krok „Klony głosu za zgodą” planu `audio` |
-| przed produkcją publiczną fundamentu (M7) | krok „projekty dokumentów 2.0” (dokumenty 2.0 po przeglądzie), krok „obowiązek informacyjny o dostawcy modelu: dialogi pierwszego użycia” w części obowiązków „Free: polityka i interfejs stwierdzają, że aplikacje Free nie przekazują danych do modelu” i „Przed zakupem Premium” | obowiązek „Free: polityka i interfejs stwierdzają, że aplikacje Free nie przekazują danych do modelu” |
-| przed sprzedażą Premium (M14) | kroki „`rejestr-czynnosci.yaml`” (DPIA Agent + Memory), „E2E usunięcia konta i eksportu na całym ekosystemie” i „test penetracyjny przed produkcją publiczną”, decyzja „umowy powierzenia, IOD i DPIA” | kryterium całości „Bezpieczeństwo” |
+| przed produkcją publiczną fundamentu | krok „projekty dokumentów 2.0” (dokumenty 2.0 po przeglądzie), krok „obowiązek informacyjny o dostawcy modelu: dialogi pierwszego użycia” w części obowiązków „Free: polityka i interfejs stwierdzają, że aplikacje Free nie przekazują danych do modelu” i „Przed zakupem Premium” | obowiązek „Free: polityka i interfejs stwierdzają, że aplikacje Free nie przekazują danych do modelu” |
+| przed sprzedażą Premium | kroki „`rejestr-czynnosci.yaml`” (DPIA Agent + Memory), „E2E usunięcia konta i eksportu na całym ekosystemie” i „test penetracyjny przed produkcją publiczną”, decyzja „umowy powierzenia, IOD i DPIA” | kryterium całości „Bezpieczeństwo” |
 
 ---
 
@@ -916,10 +916,10 @@ Piaskownica liczona wyłącznie w krokach od „Zadania w tle” do „Rejestr n
 
 | Ryzyko | Skutek | Przeciwdziałanie |
 |---|---|---|
-| Decyzja „umowy powierzenia, IOD i DPIA” nierozstrzygnięta (umowy powierzenia Anthropic, Google, Stripe, dostawca serwera; IOD; DPIA) | sprzedaż Premium narusza art. 28 i rozdz. V RODO | warunek M14; decyzja właściciela |
+| Decyzja „umowy powierzenia, IOD i DPIA” nierozstrzygnięta (umowy powierzenia Anthropic, Google, Stripe, dostawca serwera; IOD; DPIA) | sprzedaż Premium narusza art. 28 i rozdz. V RODO | warunek sprzedaży Premium; decyzja właściciela |
 | Licencja CodeQL dla repozytoriów prywatnych (bezpłatny tylko dla open source; kod zamknięty wymaga licencji GitHub) | kontrola 32 bez podstawy licencyjnej | decyzja właściciela „CodeQL dla repozytoriów prywatnych”; wariant zastępczy: reguły przepływu danych `opengrep`/Semgrep (bez CodeQL) |
 | Wymagania „procesy na koncie `nexus-sandbox`” i „seccomp: `EPERM` dla `keyctl`, `add_key`, `request_key`” (wiązanie `libseccomp` przez straż pakietów) niewykonalne na `bwrap` 0.11.1 | słabsza izolacja procesu od plików usługi | prototyp w kroku „Jednostki przejściowe `nexus-agent-run-*` i `nexus-agent-task-*`” planu `agent-nexus`; wariant: UID usługi z `InaccessiblePaths=` w jednostce przejściowej |
-| Przegląd radcy (retencje 3 i 6 lat, klauzule AI, umowa powierzenia dla klientów biznesowych) | opóźnienie dokumentów 2.0 i obowiązku „Free: polityka i interfejs stwierdzają, że aplikacje Free nie przekazują danych do modelu” | projekty gotowe przed M6; wersja 1.3 obowiązuje do akceptacji |
+| Przegląd radcy (retencje 3 i 6 lat, klauzule AI, umowa powierzenia dla klientów biznesowych) | opóźnienie dokumentów 2.0 i obowiązku „Free: polityka i interfejs stwierdzają, że aplikacje Free nie przekazują danych do modelu” | projekty gotowe przed opublikowaniem dokumentów 2.0; wersja 1.3 obowiązuje do akceptacji |
 | Decyzja „wizerunek, modele twarzy” | grupowanie twarzy w `photos`, funkcje twarzy w `studio`/`video` wyłączone | flagi wyłączone domyślnie |
 | C2PA bez certyfikatu | tylko IPTC | wystarcza technicznie dla art. 50 ust. 2 („maszynowo czytelne”); potwierdzenie radcy |
 | Domena hostingu Builder niekupiona | zagrożenie „strona klienta czyta ciasteczka Nexus Home” zależy od braku `Domain=` w ciasteczkach | reguła semgrep `Domain=`; zakup przed krokiem „Domena hostingu” planu `builder` |
@@ -934,7 +934,7 @@ Piaskownica liczona wyłącznie w krokach od „Zadania w tle” do „Rejestr n
 
 | Nr | Sprawa | Rekomendacja | Blokuje |
 |---|---|---|---|
-| 1 | Umowy powierzenia, IOD, DPIA Agent + Memory (decyzja „umowy powierzenia, IOD i DPIA”) | warunek sprzedaży Premium | M14 |
+| 1 | Umowy powierzenia, IOD, DPIA Agent + Memory (decyzja „umowy powierzenia, IOD i DPIA”) | warunek sprzedaży Premium | sprzedaż Premium |
 | 2 | Retencje nowe (dzienniki 14/30 dni, `audit_log` 24 miesiące, dane Premium 90 dni, potwierdzenia 6 lat, rekord zgody na klon 3 lata) | jak w rozdziale „Retencja danych” | dokumenty 2.0 (krok „projekty dokumentów 2.0”) |
 | 3 | Usuwanie nieaktywnych kont Free | 24 miesiące bez logowania, powiadomienia 30 i 7 dni wcześniej, ta sama procedura z `reason=inactive` | ograniczenie przechowywania; bez decyzji konta trwają do usunięcia przez użytkownika |
 | 4 | Karencja usunięcia konta | bez karencji (zgodnie z polityką 1.3) | — |

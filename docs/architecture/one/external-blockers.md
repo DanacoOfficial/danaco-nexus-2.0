@@ -16,11 +16,11 @@ jedyny brakujący krok. Stan pozycji „gotowe” aktualizowany wraz z postępem
 | # | Element | Brakujący zasób | Stan przygotowania | Jedyny brakujący krok |
 |---|---|---|---|---|
 | Blokada 1 | Buildy Windows x64 / ARM64 | — (budowa krzyżowa na Nexus 1.0) | przygotowane na serwerze 30.09: MSVC 14.51 + Windows SDK 10.0.28000.2270 z pakietem dla Chromium (katalog wskazany zmienną `DANACO_NEXUS_2_MSVC_ROOT`) i maszyna testowa Windows 11; 01.10: drzewo z `target_os = ["linux", "win"]` zsynchronizowane (`DANACO_NEXUS_2_TARGET_OS="linux win" scripts/sync.sh`), narzędzia MSVC rozpakowane, wariant `win_x64_dev`, tożsamość instalacji Danaco Group\Nexus One (łatka 0018, ADR-0051), ikony Windows; `gn gen` przechodzi | budowa `win_x64_dev` (`chrome mini_installer`, przerwana 01.10 decyzją właściciela) i test na maszynie Windows; podpis — blokada „Podpis Authenticode” |
-| Blokada 2 | Buildy macOS x64 / arm64 | host macOS z Xcode | w przygotowaniu (F8/F12) | rejestracja self-hosted runnera macOS |
-| Blokada 3 | Podpis Authenticode | certyfikat EV Authenticode | w przygotowaniu (F12) | wgranie certyfikatu do sekretów CI |
-| Blokada 4 | Podpis i notaryzacja macOS | Apple Developer ID, konto notaryzacji | w przygotowaniu (F12) | wgranie certyfikatu i danych `notarytool` do sekretów CI |
+| Blokada 2 | Buildy macOS x64 / arm64 | host macOS z Xcode | w przygotowaniu (fazy klienta i wydań) | rejestracja self-hosted runnera macOS |
+| Blokada 3 | Podpis Authenticode | certyfikat EV Authenticode | w przygotowaniu (faza wydań) | wgranie certyfikatu do sekretów CI |
+| Blokada 4 | Podpis i notaryzacja macOS | Apple Developer ID, konto notaryzacji | w przygotowaniu (faza wydań) | wgranie certyfikatu i danych `notarytool` do sekretów CI |
 | Blokada 5 | Klucze dostawców AI | — | nieaktualne (ADR-0042): asystent przeglądarki to agent Nexusa; tryb „własny klucz” i Ollama bez zmian | — |
-| Blokada 6 | OAuth / SSO | przeniesione do Nexusa (ADR-0042, etapy E4–E5) | implementacja referencyjna i testy w `nexus-account` przekazane zespołowi Nexusa | rejestracja aplikacji u dostawców po wdrożeniu E4 w Nexusie |
+| Blokada 6 | OAuth / SSO | przeniesione do Nexusa (ADR-0042, etapy logowania OAuth i SSO) | implementacja referencyjna i testy w `nexus-account` przekazane zespołowi Nexusa | rejestracja aplikacji u dostawców po wdrożeniu etapu logowania OAuth w Nexusie |
 | Blokada 7 | Widevine, kodeki własnościowe | licencja Widevine, licencje kodeków | build bez nich jest domyślny (ADR-0013) | uzyskanie licencji i przełączenie flag GN |
 | Blokada 8 | Hosting usług Nexus One | trasy Caddy `api.danaco-nexus.pl/nexus-one/*` i baza `nexus_one_sync` (Nexus, etap „Dostawca OIDC i API Nexusa”) | decyzja: Nexus 1.0, konwencja Nexusa (ADR-0042); porty 8960/8961 (przedsionek 8970/8971) | jednostki systemd Sync i serwera aktualizacji po etapie „Dostawca OIDC i API Nexusa” |
 | Blokada 9 | Płatności | — | nieaktualne (ADR-0042): plany i Stripe Nexusa | — |

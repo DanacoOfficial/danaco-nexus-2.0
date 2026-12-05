@@ -78,7 +78,7 @@ Miejsce w ekosystemie: magazyn w Stalwarcie (`mail`); dostarcza podpowiedzi dla 
 
 | Element | Ścieżka | Fakty |
 |---|---|---|
-| Klient kontaktów | `nexus-mail/nexus-mail/packages/jmap-client/src/contacts.ts` (106), klasa `ContactsApi`, funkcja `contactName` | `addressBooks`, `search(text, limit, scan)` (pobiera do 1000 kart i filtruje po stronie klienta — filtr `text` Stalwarta dopasowuje całe słowa i nie sortuje po nazwie, `PROGRESS.md` F8), `save`, `remove`; typ `ContactCard` (RFC 9553: `name`, `emails`, `phones`, `organizations`, `notes`, `updated`); 3 testy |
+| Klient kontaktów | `nexus-mail/nexus-mail/packages/jmap-client/src/contacts.ts` (106), klasa `ContactsApi`, funkcja `contactName` | `addressBooks`, `search(text, limit, scan)` (pobiera do 1000 kart i filtruje po stronie klienta — filtr `text` Stalwarta dopasowuje całe słowa i nie sortuje po nazwie, `PROGRESS.md`, wiersz o kontaktach), `save`, `remove`; typ `ContactCard` (RFC 9553: `name`, `emails`, `phones`, `organizations`, `notes`, `updated`); 3 testy |
 | Uprawnienia sesji | `docs/plan-f8.md` „Weryfikacja przed kodem” | Stalwart ogłasza `urn:ietf:params:jmap:contacts` i `contacts:parse` (rozbiór vCard po stronie serwera) |
 | Panel „Kontakty” | `nexus-mail/nexus-mail/apps/web/src/components/contacts-panel.tsx` (149) + test | wyszukiwanie, dodawanie, usuwanie; bez importu, eksportu, grup i duplikatów |
 | Podpowiedzi adresów | `nexus-mail/nexus-mail/apps/web/src/components/mail-app.tsx` funkcja `suggestAddresses` (wiersze 86–97), przekazywana do redaktora jako `suggest` | `ContactsApi.search(text, 10)` — „Imię <adres>” |

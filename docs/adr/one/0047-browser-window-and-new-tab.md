@@ -42,7 +42,7 @@ wariant „centrum dowodzenia” z siatką widżetów jako przeładowany.
 |---|---|---|
 | rama, pasek narzędzi, znak, zegar, tryby pola, Szukaj w sieci, skróty, karta Workspace, Dostosuj | lokalne | teraz |
 | Zapytaj Nexus, szybkie akcje | klient asystenta w procesie przeglądarki; odpowiedź w polu i baner 402 po przełączeniu na agenta Nexusa | teraz / po etapie Nexusa „Dostawca OIDC i API Nexusa” |
-| Szukaj w Cloud, karty Notatka i Cloud | klient chmury; Nextcloud po E2 | po E2 |
+| Szukaj w Cloud, karty Notatka i Cloud | klient chmury; Nextcloud po etapie przejścia na chmurę Nexusa | po tym etapie |
 | karta „Następne” (kalendarz) | API kalendarza Nexusa — nowy etap kontraktu | po wdrożeniu w Nexusie |
 | plakietka pogody | wymaga decyzji o źródle (propozycja: punkt Nexus One pośredniczący do Open-Meteo, bez IP użytkownika) | po decyzji |
 
@@ -62,15 +62,15 @@ Element bez źródła danych nie jest wyświetlany (brak atrap).
 - Nowa karta: „Zapytaj Nexus” odkłada pytanie dla panelu asystenta (`AssistantPromptQueue`) i otwiera panel;
   odpowiedź w polu po etapie Nexusa „Dostawca OIDC i API Nexusa”. Podpowiedzi wstawiają początek pytania do pola: „Streść tekst”, „Przetłumacz”,
   „Napisz e-mail”, „Zaplanuj dzień” (zamiast „Streść kartę” i „Nowa notatka” z makiety — na nowej karcie nie ma
-  strony do streszczenia, a notatki przechodzą na chmurę Nexusa w E2). Pogoda z Open-Meteo po wyborze miasta
+  strony do streszczenia, a notatki przechodzą na chmurę Nexusa w etapie przejścia na chmurę). Pogoda z Open-Meteo po wyborze miasta
   w „Dostosuj” (ADR-0048). Skróty: wbudowany „Nexus”, własne skróty („Dodaj”, usuwanie), potem najczęściej
   odwiedzane z krótką nazwą serwisu i faviconą. „Szukaj w Cloud”, karty Notatka, Cloud i „Następne” — nie są
-  wyświetlane do czasu E2/E6. Fokus startowy ma pole strony, nie omniboks. Znak i napis w statycznym HTML
+  wyświetlane do czasu etapów integracji z API Nexusa. Fokus startowy ma pole strony, nie omniboks. Znak i napis w statycznym HTML
   (pierwsze wyrenderowanie bez czekania na skrypt).
 - Panele: asystent (dymki, pole wiadomości z „Streść stronę”/„Przetłumacz stronę” i przyciskiem Laguna, karta
   logowania, tryb lokalny jako przełącznik pod polem) i Panel Nexus (segmenty sekcji, wiersze z ikonami)
   na barwach tokenów; tytuły „Asystent Nexus” i „Panel Nexus”.
-- Do zrobienia wraz z etapem Nexusa „Dostawca OIDC i API Nexusa”: awatar z inicjałami w obwódce Laguna (Nexus nie przekazuje zdjęcia konta), kredyty
+- Wymagają etapu Nexusa „Dostawca OIDC i API Nexusa”: awatar z inicjałami w obwódce Laguna (Nexus nie przekazuje zdjęcia konta), kredyty
   planu w panelu, baner 402, załączniki w polu Nexusa; mikrofon — po wyborze usługi rozpoznawania mowy (Web
   Speech API Chromium wysyła dźwięk do Google, ADR-0010). Skrót „Nexus Mail” — gdy poczta będzie miała
   publiczny adres.

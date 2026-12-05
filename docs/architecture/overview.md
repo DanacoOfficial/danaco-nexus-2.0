@@ -255,8 +255,8 @@ flowchart TB
 | 8 | `nexus-one` | `client` + `service` | `nexus-one-1` (wiążąca linia), `nexus-one-2/dist` | `docs/architecture/one.md` | 143 (110 bez macOS i Androida) |
 | 9 | `nexus-cloud` | `service` + `web` | Nexus AI `cloud.py`, `cloud_service.py`, `chmura_konta.py`, `deploy/chmura` | `docs/architecture/cloud.md` | 73,5 |
 | 10 | `nexus-photos` | `service` + `web` | nowe (wzorzec miniatur z `tools/imaging.py`) | `docs/architecture/photos.md` | 54,5 |
-| 11 | `nexus-calendar` | `service` + `web` | Nexus Mail F8 (`CalendarApi`, `Task`, `Notes`), Nexus AI `kalendarz.py` | `docs/architecture/calendar.md` | 80 |
-| 12 | `nexus-contacts` | `service` + `web` | Nexus Mail F8 (`ContactsApi`) | `docs/architecture/contacts.md` | 47 |
+| 11 | `nexus-calendar` | `service` + `web` | Nexus Mail, kalendarz (`CalendarApi`, `Task`, `Notes`), Nexus AI `kalendarz.py` | `docs/architecture/calendar.md` | 80 |
+| 12 | `nexus-contacts` | `service` + `web` | Nexus Mail, kontakty (`ContactsApi`) | `docs/architecture/contacts.md` | 47 |
 | 13 | `nexus-password` | `service` + `web` | nowe; dane haseł z serwera Sync Nexus One | `docs/architecture/password.md` | 82 + zewnętrzny audyt kryptograficzny |
 | 14 | `nexus-wallet` | `web` (+ API przepustek) | nowe; widok nad `nexus-billing` | `docs/architecture/wallet.md` | 35,5 |
 | 15 | `nexus-chat` | `service` + `web` | nowe; wzorce WebSocket i Web Push | `docs/architecture/chat.md` | 60 |
@@ -630,7 +630,7 @@ Reguła: składnik nie czyta cudzej bazy — tylko API i zdarzenia (decyzja arch
 | `wymagana-zgoda` (`consent`, `consent_url`, `state`) | 403 | `zbyt-wiele-zadan` (`Retry-After`) | 429 |
 | `nie-znaleziono` (także zasób innego konta) | 404 | `blad-wewnetrzny` / `usluga-niedostepna` | 500 / 503 |
 
-Pola wspólne: `type`, `title` i `detail` po polsku bez danych technicznych, `status`, `instance`, `request_id`. Nowy typ tylko przez PR do `problemy.json`; otwarte typy `zlosliwe-oprogramowanie` (422), `zasob-usuniety` (410) — decyzja O-08.
+Pola wspólne: `type`, `title` i `detail` po polsku bez danych technicznych, `status`, `instance`, `request_id`. Nowy typ tylko przez PR do `problemy.json`; otwarte typy `zlosliwe-oprogramowanie` (422), `zasob-usuniety` (410) — decyzja właściciela o typach błędów.
 
 ### 10.3 Tokeny i zakresy
 
@@ -913,7 +913,7 @@ Decyzja właściciela 04.10.2026: bieżący podgląd na `*.test.danaco-nexus.pl`
 | Projekt dziś | Przechodzi do | Wygasa |
 |---|---|---|
 | Nexus AI (Nexus 1.0, kod Nexusa AI 1.0) | rozpad na `nexus-identity` (oidc, auth, konta, urządzenia), `nexus-billing` (platnosci, lejek), `nexus-platform` (deploy, systemd, doctor, kontrole), `nexus-website` (portal treści), `nexus-design` (marka, tokeny), `nexus-home` (portal konta, ustawienia), `nexus-cloud`, `nexus-mail` (skrzynki, `deploy/poczta`), `nexus-calendar` (kalendarz), `nexus-agent` (agent, worker, kolejka, MCP, narzędzia), `nexus-ai` (czat, głos, OCR, tłumacz, research), `nexus-memory` (wiedza), `nexus-workspace` (grupy, kod), `nexus-builder` (strony), `nexus-studio`, `nexus-video`, `nexus-audio`, `nexus-agents` | repozytorium Nexus 1.0 archiwizowane po wydzieleniu ostatniego składnika; Electron desktop |
-| Nexus Mail (6 repozytoriów `nexus-mail-*`) | `nexus-mail` (webmail, desktop i mobile do decyzji w temacie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”, pakiety `jmap-client`, `domain`, `sync`, `bff`, plan Stalwarta, `control-plane`); `nexus-calendar` i `nexus-contacts` (F8); `nexus-design` (design-system, brand); `nexus-platform` (wzorce monitoringu z `nexus-mail-infra`, RBAC z `nexus-mail-admin`) | `nexus-mail-accounts` ( — `nexus-identity`), `nexus-mail-copilot` ( — `nexus-agent`), Compose/Helm/Terraform tylko jako środowisko deweloperskie, Expo |
+| Nexus Mail (6 repozytoriów `nexus-mail-*`) | `nexus-mail` (webmail, desktop i mobile do decyzji w temacie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”, pakiety `jmap-client`, `domain`, `sync`, `bff`, plan Stalwarta, `control-plane`); `nexus-calendar` i `nexus-contacts` (kalendarz i kontakty Nexus Mail); `nexus-design` (design-system, brand); `nexus-platform` (wzorce monitoringu z `nexus-mail-infra`, RBAC z `nexus-mail-admin`) | `nexus-mail-accounts` ( — `nexus-identity`), `nexus-mail-copilot` ( — `nexus-agent`), Compose/Helm/Terraform tylko jako środowisko deweloperskie, Expo |
 | Nexus One linia 1 (`nexus-one-1`) | `nexus-one`: przeglądarka, serwer Sync, serwer aktualizacji; `nexus-design-system` — `nexus-design` | `nexus-account` jako serwer kont, `nexus-cloud` (S3; wzorce tus, ClamAV, wersje do oceny w Cloud), `nexus-copilot` ( — `nexus-agent`) |
 | Nexus One linia 2 (`nexus-one-2`) | `dist/` (pakiety, budowa Windows) jako wkład do pakowania `nexus-one` | kopia robocza po przeniesieniu |
 | Witryna (`danaco-nexus-pl`, Astro) | `nexus-website` (zmiana nazwy repozytorium — dotyczy zasobu 1.0 i wymaga osobnej decyzji właściciela; strona ekosystemu, `cennik.json` z artefaktu `billing`) | układ wydań witryny 1.0 — potok wspólny |
@@ -1160,7 +1160,7 @@ Adres typu: `danaco-nexus.pl/problemy/<typ>`. Pola wspólne każdej odpowiedzi: 
 | `blad-wewnetrzny` | 500 | Wystąpił błąd. Spróbuj ponownie | — | wszyscy |
 | `usluga-niedostepna` | 503 | Usługa chwilowo niedostępna | `retry_after_seconds`, `dependency` (identyfikator składnika) | wszyscy |
 
-Zasady: nowy typ dodaje wyłącznie PR do `nexus-platform/contracts/problemy.json` z wpisem w rejestrze decyzji `nexus-platform/docs/decyzje/`; kontrola jakości odrzuca typ spoza katalogu. Pod adresem typu witryna publikuje stronę pomocy z opisem. Odpowiedzi OIDC (`/oauth/*`) zachowują format OAuth 2.1 (`error`, `error_description`). Typy otwarte do decyzji O-08: `zlosliwe-oprogramowanie` (422), `zasob-usuniety` (410).
+Zasady: nowy typ dodaje wyłącznie PR do `nexus-platform/contracts/problemy.json` z wpisem w rejestrze decyzji `nexus-platform/docs/decyzje/`; kontrola jakości odrzuca typ spoza katalogu. Pod adresem typu witryna publikuje stronę pomocy z opisem. Odpowiedzi OIDC (`/oauth/*`) zachowują format OAuth 2.1 (`error`, `error_description`). Typy otwarte do decyzji właściciela: `zlosliwe-oprogramowanie` (422), `zasob-usuniety` (410).
 
 ### A.3 Tokeny użytkownika i oświadczenia planu
 
@@ -1649,27 +1649,27 @@ Oznaczenia: ● zależność obowiązkowa, ○ zależność częściowa (opis w 
 | `platforma` | ● (panel operatora) | ● | — | ● (moduł panelu w powłoce) | — | — | — | ● | wł. | wł. (instancje szyny, pakiety) | ● (moduł `support`) | ● (narzędzie `nexus-migracje`) |
 | `platnosci` | ● | ● | — | ○ (ekrany w Nexus Home) | wł. | wł. | wł. (licznik) | ○ | ● | ● szyna | ● (anonimizacja klienta Stripe) | ● Stripe, plany (okno pierwsze) |
 | `design` | — | — | — | wł. (powłoka, slot rozszerzeń) | — | — | — | wł. | ● | ○ (komponent slotu) | — | — |
-| `witryna` | ○ (odnośniki logowania) | — | — | — | ○ (cennik z katalogu) | — | — | ● | ● | — | — | ● przełączenie 1:1 (O3) |
+| `witryna` | ○ (odnośniki logowania) | — | — | — | ○ (cennik z katalogu) | — | — | ● | ● | — | — | ● przełączenie 1:1 (okno chmury i AI) |
 | `migracja` | — | ● | — | — | — | — | — | — | ● | — | — | wł. |
-| `mail` | ● | ● | ○ | ● | ● limity | — | ● składowa `mail` | ● | ● | ● kontrakt Free | ● | ● poczta (O2) |
+| `mail` | ● | ● | ○ | ● | ● limity | — | ● składowa `mail` | ● | ● | ● kontrakt Free | ● | ● poczta (okno poczty) |
 | `one` | ● | ● | ○ | ○ (przeglądarka natywna, WebUI) | ● | — | ○ (kopia profilu w Cloud) | ● | ● | ● kontrakt Free | ● | ○ dane Sync (okno pierwsze, `migracja.13`) |
-| `cloud` | ● | ● | ○ | ● | ● limity | — | ● składowa `cloud`, kwota | ● | ● | ● kontrakt Free | ● | ● chmura (O3) |
+| `cloud` | ● | ● | ○ | ● | ● limity | — | ● składowa `cloud`, kwota | ● | ● | ● kontrakt Free | ● | ● chmura (okno chmury i AI) |
 | `photos` | ● | ● | ○ | ● | ● limity | — | ○ (zapis do Cloud) | ● | ● | ● kontrakt Free | ● | — |
-| `calendar` | ● | ● | ○ | ● | ● limity | — | ○ (rezerwacja obrazu notatki) | ● | ● | ● kontrakt Free | ● | ● kalendarze i notatki (O2) |
-| `contacts` | ● | ● | ○ | ● | ● limity | — | ○ (rezerwacja zdjęcia) | ● | ● | ● kontrakt Free | ● | ○ (w `migracja.09`, O2) |
+| `calendar` | ● | ● | ○ | ● | ● limity | — | ○ (rezerwacja obrazu notatki) | ● | ● | ● kontrakt Free | ● | ● kalendarze i notatki (okno poczty) |
+| `contacts` | ● | ● | ○ | ● | ● limity | — | ○ (rezerwacja zdjęcia) | ● | ● | ● kontrakt Free | ● | ○ (w `migracja.09`, okno poczty) |
 | `password` | ● | ● | ○ (wyłącznie `explicit_ref`) | ● (BFF bez CORS) | ● | — | — | ● | ● | ● kontrakt Free | ● | — |
 | `wallet` | ● | ● | ○ (wyłącznie `explicit_ref`) | ● | ● | — | ○ (PDF w Cloud) | ● | ● | ● kontrakt Free | ● | — |
 | `chat` | ● | ● | ○ | ● | ● limity | — | ○ (załączniki w Cloud) | ● | ● | ● kontrakt Free | ● | — |
 | `search` | ● | ● | ○ | ● | ● limity | — | — | ● | ● | ● kontrakt Free, grupa `search.indexer` | ● | — |
-| `agent-nexus` | ● zakres Premium | ● | ● | ● (BFF Agenta dla punktów rozszerzeń) | ● Premium | ● | ○ (wyniki w Cloud) | ● | ● (+ piaskownica) | ● szyna, `extensions.json` | ● (+ `stop-runs`) | ● rozmowy i przebiegi (O3) |
-| `ai` | ● zakres Premium | ● | ● | ● (+ proxy do Agenta i głosu) | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● (O3) |
-| `memory` | ● zakres Premium | ● | ● | ● | ● Premium | ○ | — | ● | ● (+ Qdrant) | ● szyna, grupa `memory.indexer` | ● | ● wiedza (O3) |
-| `workspace` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● (+ piaskownica terminala) | ● szyna | ● | ● kod (O3) |
-| `builder` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● strony (O3) |
+| `agent-nexus` | ● zakres Premium | ● | ● | ● (BFF Agenta dla punktów rozszerzeń) | ● Premium | ● | ○ (wyniki w Cloud) | ● | ● (+ piaskownica) | ● szyna, `extensions.json` | ● (+ `stop-runs`) | ● rozmowy i przebiegi (okno chmury i AI) |
+| `ai` | ● zakres Premium | ● | ● | ● (+ proxy do Agenta i głosu) | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● (okno chmury i AI) |
+| `memory` | ● zakres Premium | ● | ● | ● | ● Premium | ○ | — | ● | ● (+ Qdrant) | ● szyna, grupa `memory.indexer` | ● | ● wiedza (okno chmury i AI) |
+| `workspace` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● (+ piaskownica terminala) | ● szyna | ● | ● kod (okno chmury i AI) |
+| `builder` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | ● strony (okno chmury i AI) |
 | `studio` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | — |
 | `video` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | — |
 | `audio` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna | ● | — |
-| `agents` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna, grupy `agents.triggers`, `agents.events` | ● (+ `stop-runs`) | ● automatyzacje (O3) |
+| `agents` | ● zakres Premium | ● | ● | ● | ● Premium | ● | ○ | ● | ● | ● szyna, grupy `agents.triggers`, `agents.events` | ● (+ `stop-runs`) | ● automatyzacje (okno chmury i AI) |
 
 ## Załącznik D. Mapa błędów audytu 06 na składniki i kroki
 
