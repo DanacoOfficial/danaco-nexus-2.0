@@ -49,7 +49,7 @@ def messages(src):
 
 
 def render(text, placeholders):
-    """Tekst tłumaczenia z `$NAZWA` → XML .xtb z elementami <ph name="NAZWA"/>."""
+    """Tekst tłumaczenia z `$NAZWA` — XML .xtb z elementami <ph name="NAZWA"/>."""
     def replace(match):
         name = match.group(1)
         if name not in placeholders:

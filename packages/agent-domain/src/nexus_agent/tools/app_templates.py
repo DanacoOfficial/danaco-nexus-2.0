@@ -12,11 +12,11 @@
 """Szablony aplikacji serwera: wykaz i założenie projektu z gotowego szablonu.
 
 W ``web/kit/apps`` programów serwera leżą kompletne aplikacje webowe z plikiem opisu
-``danaco-szablon.json`` (marka, tokeny, kroje, polecenia dev/build). Do tej pory nie było
-do nich żadnego narzędzia, więc dla agenta nie istniały: na „zrób mi panel” pisał aplikację
-od zera, zamiast wziąć gotową i przebrać ją w markę użytkownika.
+``danaco-szablon.json`` (marka, tokeny, kroje, polecenia dev/build). Narzędzia poniżej
+udostępniają je agentowi: na „zrób mi panel” bierze gotowy szablon i przebiera go w markę użytkownika
+zamiast pisać aplikację od zera.
 
-Dwa narzędzia domykają lukę:
+Są dwa narzędzia:
 
 * ``app_templates`` — co jest do wzięcia (z zawężaniem po nazwie i opisie),
 * ``app_from_template`` — kopia szablonu jako nowy projekt w module Kod.

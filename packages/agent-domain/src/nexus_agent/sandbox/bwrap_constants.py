@@ -220,7 +220,7 @@ ALLOWED_ENV_VARS = (
 # ``/danaco/cache``
 # są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
-# file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
+# file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów).
 
 #: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
 SYSTEM_ENVIRONMENT = Path("/etc/environment")
@@ -276,7 +276,7 @@ LIBRARY_MEMORY = {"NUMBA_CACHE_DIR": ".cache/numba", "MPLCONFIGDIR": ".cache/mat
 #: pamięci Nexusa (``Settings.cache_dir``). Budowa aplikacji Android pobiera ok. 1,4 GB, a katalog
 #: zadania znika razem z nim; bez tej pamięci każda budowa pobierałaby wszystko od nowa (audyt
 #: zapisu
-#: programów, N3). Wspólnej między kontami nie ma: zależność podłożona przez jedno konto trafiałaby
+#: programów). Wspólnej między kontami nie ma: zależność podłożona przez jedno konto trafiałaby
 #: do budów innych. Znika z danymi konta (``usuwanie_konta``).
 BUILD_MEMORY = "budowy-kont"
 
@@ -309,7 +309,7 @@ SIZE_MARKER = ".rozmiar-sprawdzony"
 #   Program widzi swoje źródła i dopisuje obok nich; zapis ląduje w górnej warstwie zadania
 #   i znika razem z nim. Overlay bez roota nie skopiuje w górę wpisu należącego do roota
 #   (EOVERFLOW), dlatego punktem jest katalog, w którym program tylko dopisuje.
-#
+
 # Warstwę zakłada zewnętrzny ``bwrap`` uruchamiany przez Nexusa: w piaskownicy zagnieżdżony
 # ``bwrap`` jest zabroniony (AppArmor ``unpriv_bwrap``), więc nakładki ``bin/`` widzą punkt już
 # zapisywalny i uruchamiają program wprost.

@@ -36,7 +36,7 @@ Wyniki zbiera proces roboczy, już poza piaskownicą, więc bierze wyłącznie z
 dowiązanie symboliczne utworzone przez program wskazywałoby na pliki serwera widziane
 stąd, a nie z piaskownicy.
 
-Narzędzie może uruchomić modele o licencji niekomercyjnej (m.in. F5-TTS, InsightFace, Wav2Lip),
+Narzędzie może uruchomić modele o licencji niekomercyjnej (między innymi F5-TTS, InsightFace, Wav2Lip),
 dlatego stoi w ``doctor.NARZEDZIA_NIEKOMERCYJNE``. Kolejka ciężkich modeli widzi tylko programy
 wywołane wprost; model uruchomiony ze skryptu ``bash`` omija ją.
 """
@@ -112,7 +112,7 @@ def _program(command: str) -> str:
         raise ToolError(f"{command}: {reason}.")
     if "/" in command:
         # Środowiska Pythona i skrypty programów nie mają własnej nazwy w PATH
-        # (np. /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python).
+        # (na przykład /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python).
         path = os.path.normpath(command)
         if not path.startswith(PROGRAM_DIRECTORIES):
             raise ToolError("Program podany ścieżką musi leżeć w /danaco-nexus/danaco-programs albo /usr/bin.")

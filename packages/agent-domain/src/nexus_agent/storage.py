@@ -107,7 +107,7 @@ class FileStorage:
         return file_id, relative, size, digest.hexdigest()
 
     def import_file(self, source: Path, name: str) -> tuple[uuid.UUID, str, int, str]:
-        """Przenosi gotowy plik (np. wynik narzędzia) do magazynu."""
+        """Przenosi gotowy plik (na przykład wynik narzędzia) do magazynu."""
         file_id = uuid.uuid4()
         target, relative = self._new_location(file_id, name)
         digest = hashlib.sha256()

@@ -115,7 +115,7 @@ ADMIN_OWNER = uuid.UUID(_ADMIN_OWNER_TEXT)
 
 
 class Setting(Base):
-    """Ustawienie klucz–wartość (np. skrót hasła administratora)."""
+    """Ustawienie klucz–wartość (na przykład skrót hasła administratora)."""
 
     __tablename__ = "settings"
 

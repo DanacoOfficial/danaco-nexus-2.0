@@ -41,7 +41,7 @@ EMAIL_ADDRESS = re.compile(r"\w[\w.+'-]*@(?:[\w-]+\.)+(?:[^\W\d_]{2,}|xn--[\w-]+
 
 
 def mask_address(address: str) -> str:
-    """``jan.kowalski@firma.pl`` → ``j***@firma.pl``; tekst bez części lokalnej albo domeny →
+    """``jan.kowalski@firma.pl`` — ``j***@firma.pl``; tekst bez części lokalnej albo domeny —
     ``***``."""
     local, at_sign, domain = (address or "").strip().rpartition("@")
     if not at_sign or not local or not domain:

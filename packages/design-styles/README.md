@@ -19,7 +19,7 @@ Jeden zestaw CSS komponentów Nexusa, wspólny dla `@nexus/design-react` i `@nex
 ## Użycie
 - Aplikacja przeglądarkowa: `import "@nexus/design-styles/styles.css"` albo pojedynczy arkusz `@nexus/design-styles/css/button.css`. Tokeny (`@nexus/design-tokens/css/tokens.css`) ładuje się osobno.
 - Cień DOM (Lit): `import { createStyleSheet } from "@nexus/design-styles"` zwraca `CSSStyleSheet` do `adoptedStyleSheets`.
-- Kontrakt znaczników: klasy `.nx-<komponent>`, `.nx-<komponent>__<część>`, warianty w atrybutach `data-*` (np. `data-variant`, `data-size`) i stany w atrybutach ARIA.
+- Kontrakt znaczników: klasy `.nx-<komponent>`, `.nx-<komponent>__<część>`, warianty w atrybutach `data-*` (na przykład `data-variant`, `data-size`) i stany w atrybutach ARIA.
 
 ## Wykaz
 | Plik/katalog | Rola |

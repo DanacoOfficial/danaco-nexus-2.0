@@ -115,7 +115,7 @@ class ToolContext:
         # (``tools.programy``). Moduły okna i zadania w tle wołają programy same, bez modelu.
         self.description_before_use = description_before_use
         # Konto próbne bez rejestracji: narzędzia zarezerwowane dla planów z subskrypcją
-        # (np. przeglądarka agenta) odmawiają od razu. Flagę podaje serwer MCP z ustawienia
+        # (na przykład przeglądarka agenta) odmawiają od razu. Flagę podaje serwer MCP z ustawienia
         # runnera, który ustalił ją raz na przebieg.
         self.guest = guest
         self.run_id = run_id
@@ -154,7 +154,7 @@ class ToolContext:
         self._progress(message)
 
     def report(self, type_: str, data: dict[str, Any]) -> bool:
-        """Zdarzenie przebiegu dla okna rozmowy (np. prośba o zaznaczenie); ``False``
+        """Zdarzenie przebiegu dla okna rozmowy (na przykład prośba o zaznaczenie); ``False``
         poza rozmową."""
         if self._event is None:
             return False
@@ -189,7 +189,7 @@ class ToolContext:
         Proces jest przerywany także po anulowaniu zadania — razem z procesami, które
         uruchomił: nakładka ``danaco-*`` to skrypt, a model liczy jej proces potomny
         (``sd-cli``, ``ace-synth``). ``accepted_codes`` to kody wyjścia, które nie są
-        błędem — programy kontrolne zwracają np. 2, gdy raport ma uwagi, a plik powstał.
+        błędem — programy kontrolne zwracają na przykład 2, gdy raport ma uwagi, a plik powstał.
         """
         self.check_cancelled()
         executable = shutil.which(arguments[0]) or arguments[0]

@@ -23,7 +23,7 @@ i łączy się wyłącznie z adresem publicznym (``is_global``) na porcie z list
 (``DANACO_NEXUS_2_PROXY_PORTS``, domyślnie 80 i 443). Pętla, sieci prywatne, adresy lokalne łącza
 (w tym metadane chmury), CGNAT i adresy zarezerwowane dostają odmowę, a tak samo adresy samego
 serwera (``DANACO_NEXUS_2_PROXY_OWN_ADDRESSES`` i adresy interfejsów): są publiczne, a słuchają na
-nich usługi otwarte na wszystkich adresach, m.in. poczta na 25, 465, 587 i 993. Adres sprawdzany
+nich usługi otwarte na wszystkich adresach, między innymi poczta na 25, 465, 587 i 993. Adres sprawdzany
 jest po rozwiązaniu nazwy, a połączenie idzie do sprawdzonego adresu, więc podmiana DNS między
 sprawdzeniem a połączeniem niczego nie daje.
 

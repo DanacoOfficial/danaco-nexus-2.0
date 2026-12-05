@@ -26,7 +26,7 @@ Zespoły aplikacji (Nexus AI, Nexus Mail, Nexus One) w krokach migracji; uruchom
 | `src/codemods.ts` | rejestr codemodów (mapy z `@nexus/design-tokens/compat/*.json`) |
 | `src/rename-variables.ts` | zamiana zmiennych według mapy (`nexus-ai-vars`, `nexus-mail-vars`) |
 | `src/one-space.ts` | przenumerowanie odstępów Nexus One (`nexus-one-space`) |
-| `src/theme-class.ts` | `.dark` → `data-theme` (`theme-class`) |
+| `src/theme-class.ts` | `.dark` — `data-theme` (`theme-class`) |
 | `src/files.ts`, `src/types.ts` | przechodzenie po plikach, typy wspólne |
 | `tests/` | testy codemodów |
 

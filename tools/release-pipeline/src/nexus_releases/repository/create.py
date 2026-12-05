@@ -11,7 +11,7 @@
 """Zakładanie szkieletu repozytorium wewnętrznego `kod/` (`repository create`).
 
 Repozytorium jest lokalne, bez zdalnego (rozstrzygnięcie „Układ projektu i repozytoriów Nexus 2.0” w `dokumentacja/overview.md`).
-Istniejący katalog, np. `kod/` z samym README, przyjmuje się z jego plikami: brakujące pliki
+Istniejący katalog, na przykład `kod/` z samym README, przyjmuje się z jego plikami: brakujące pliki
 szablonu są dopisywane, a pliki już obecne zostają bez zmian.
 """
 

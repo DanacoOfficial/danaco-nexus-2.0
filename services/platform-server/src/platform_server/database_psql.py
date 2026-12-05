@@ -29,7 +29,7 @@ class PsqlError(BladInstalacji):
 
 @dataclass(frozen=True)
 class Connection:
-    """Adres klastra, rola logowania i opcjonalny przedrostek polecenia (np. `sudo -n -u konto`)."""
+    """Adres klastra, rola logowania i opcjonalny przedrostek polecenia (na przykład `sudo -n -u konto`)."""
 
     socket_dir: str
     port: int

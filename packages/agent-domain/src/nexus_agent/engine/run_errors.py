@@ -44,7 +44,7 @@ class CliFailure(Exception):
 class JobError(CliFailure):
     """Powód niepowodzenia, który dotyczy zlecenia użytkownika, a nie silnika.
 
-    Taki komunikat trafia do użytkownika bez zmian: mówi, co poprawić (np. brakujący
+    Taki komunikat trafia do użytkownika bez zmian: mówi, co poprawić (na przykład brakujący
     projekt w module Kod). Wszystko, co pochodzi z silnika, przechodzi przez
     ``friendly_error`` i jest zastępowane komunikatem ogólnym.
     """

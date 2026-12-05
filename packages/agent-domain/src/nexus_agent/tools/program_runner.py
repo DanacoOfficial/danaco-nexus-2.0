@@ -59,7 +59,7 @@ REDIRECT = 'exec "$0" "$@" >"$HOME/output.log" 2>"$HOME/errors.log"'
 
 #: Środowisko systemu (``sandbox_environment.program_environment``): pełny PATH i położenia SDK.
 #: Proces
-#: roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie m.in. pythona, javy, blendera
+#: roboczy ma krótszy PATH, więc skrypt nie znajdował po nazwie między innymi pythona, javy, blendera
 #: i narzędzi Rusta, a ``rustup`` bez ``RUSTUP_HOME`` nie wybierał wersji.
 _system_environment = sandbox_environment.system_environment
 

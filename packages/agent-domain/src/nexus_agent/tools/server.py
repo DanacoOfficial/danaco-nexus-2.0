@@ -54,7 +54,7 @@ PROGRESS_MIN_INTERVAL = 0.7
 #: Zmienna środowiska serwera MCP: „1” = konto próbne (gość). Ustawia ją runner.
 TRIAL_ACCOUNT_VARIABLE = "DANACO_NEXUS_2_TRIAL_ACCOUNT"
 # Claude Code przekazuje identyfikator wywołania narzędzia w ``_meta`` żądania MCP – dzięki
-# niemu postęp równoległych wywołań (np. kilku podagentów) trafia do właściwego elementu.
+# niemu postęp równoległych wywołań (na przykład kilku podagentów) trafia do właściwego elementu.
 TOOL_USE_ID_META = "claudecode/toolUseId"
 
 
@@ -241,7 +241,7 @@ def main() -> None:
     """Punkt wejścia serwera MCP."""
     settings = get_settings()
     # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
-    # DANACO_NEXUS_2_MCP_LOG_DAYS dniach (retencja dzienników — decyzja D18).
+    # DANACO_NEXUS_2_MCP_LOG_DAYS dniach (retencja dzienników).
     configure_logging(
         settings.logs_dir,
         "mcp",

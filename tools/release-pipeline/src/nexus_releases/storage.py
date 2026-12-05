@@ -61,7 +61,7 @@ class Store:
             raise UsageError(f"Nieznany kanał {name!r}; dozwolone: {allowed}.")
 
     def verify_version(self, version: str) -> Path:
-        """Ścieżka istniejącej wersji; odrzuca nazwy spoza formatu (np. z `..`)."""
+        """Ścieżka istniejącej wersji; odrzuca nazwy spoza formatu (na przykład z `..`)."""
         if not valid_version(version):
             raise UsageError(f"Niepoprawna nazwa wersji: {version!r}.")
         path = self.wersje / version

@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Wyniki programów generatywnych oznaczone jako treść AI (IPTC ``DigitalSourceType``,
-etap 1 Z41)."""
+etap 1)."""
 
 from __future__ import annotations
 

@@ -165,7 +165,7 @@ def render_event_bus_acl(
 
 
 def parse_acl(text: str) -> dict[str, list[str]]:
-    """Użytkownik → reguły; selektory w nawiasach zostają jednym elementem."""
+    """Użytkownik — reguły; selektory w nawiasach zostają jednym elementem."""
     entries: dict[str, list[str]] = {}
     for line in text.splitlines():
         tokens = _SELECTOR.findall(line)

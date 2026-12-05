@@ -12,8 +12,8 @@
 """Testy przebiegu agenta przez Claude Code CLI (atrapa ``tests/fake_claude.py``).
 
 Atrapa wypisuje zdarzenia w formacie ``stream-json`` i uruchamia prawdziwy
-serwer MCP narzędzi, więc testy obejmują całą ścieżkę: kolejkę → CLI → MCP
-→ narzędzie → zapis plików, historii i zdarzeń.
+serwer MCP narzędzi, więc testy obejmują całą ścieżkę: kolejkę — CLI — MCP
+ — narzędzie — zapis plików, historii i zdarzeń.
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ def _assert_cli_invocation(
     (invocation,) = calls(log)
     args = invocation["args"]
     assert invocation["token"] == "token-testowy" and not invocation["api_key_present"]
-    # Każde konto Nexusa ma własny katalog konfiguracji CLI i katalog sesji (G16).
+    # Każde konto Nexusa ma własny katalog konfiguracji CLI i katalog sesji.
     account = f"k{ADMIN_OWNER.hex}"
     assert invocation["config_dir"] == str(settings.claude_profile_dir / "konta" / account)
     assert invocation["project_dir_name"] == account

@@ -20,7 +20,7 @@ Testy end-to-end zbudowanej binarki przeglądarki Nexus One (Playwright przez CD
 - zbudowana binarka przeglądarki (`apps/one-browser/scripts/build.sh`, wariant `linux_x64_dev`);
 - Node 26 i pnpm; PostgreSQL w kontenerze (podman albo Docker, zmienne w `deploy/one/env.example`);
 - zbudowany serwer Sync (`pnpm --filter @nexus/one-sync-server build`), którego katalog podajesz jako argument;
-- dla testów z oknem: wyświetlacz (`DISPLAY`), np. `xvfb-run -a -s "-screen 0 1600x1000x24"`.
+- dla testów z oknem: wyświetlacz (`DISPLAY`), na przykład `xvfb-run -a -s "-screen 0 1600x1000x24"`.
 
 ## Szybki start
 

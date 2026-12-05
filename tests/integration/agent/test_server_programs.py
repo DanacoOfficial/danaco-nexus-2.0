@@ -178,7 +178,7 @@ def test_mail_server_is_hidden_from_agent(registry_dir: Path) -> None:
 def test_hidden_skill_does_not_leak_through_invalid_mapping(
     registry_dir: Path, programs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Mapowanie w indeks.json na skill programu ukrytego (np. node → claude) nie wydaje jego
+    """Mapowanie w indeks.json na skill programu ukrytego (na przykład node — claude) nie wydaje jego
     treści;
     sam program zostaje widoczny w dziedzinie."""
     skills = tmp_path / "skille"
@@ -211,7 +211,7 @@ def test_nexus_services_are_not_agent_programs(
     registry_dir: Path, programs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Program w /danaco/uslugi (infrastruktura Nexusa) znika z wykazów bez względu na nazwę —
-    także gdy katalog programów wskazuje go dowiązaniem, np. z bin/."""
+    także gdy katalog programów wskazuje go dowiązaniem, na przykład z bin/."""
     services = tmp_path / "uslugi"
     postgres = _program(services / "postgresql" / "bin" / "postgres")
     symlink = programs / "bin" / "pg_dump"

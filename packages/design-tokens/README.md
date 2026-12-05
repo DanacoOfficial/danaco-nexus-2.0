@@ -21,7 +21,7 @@ Pakiety `@nexus/design-*`, interfejsy Nexusa, witryna, przeglądarka Nexus One (
 |---|---|
 | `README.md` | opis pakietu |
 | `package.json`, `tsconfig.json`, `tsconfig.build.json` | konfiguracja pakietu i budowy |
-| `compat/` | mapy warstw zgodności: `nexus-ai.json`, `nexus-mail.json` (stara zmienna CSS → zmienna `--nx-*`); źródło arkuszy `dist/css/compat/*.css` i narzędzi `tools/design-codemods` |
+| `compat/` | mapy warstw zgodności: `nexus-ai.json`, `nexus-mail.json` (stara zmienna CSS — zmienna `--nx-*`); źródło arkuszy `dist/css/compat/*.css` i narzędzi `tools/design-codemods` |
 | `tokens/` | źródła tokenów DTCG: `base/`, `brand/`, `themes/` |
 | `src/` | `index.ts` (motywy), `contrast.ts`, `contrast-pairs.ts`, `generator/` (Style Dictionary, formaty wyjść i warstwy zgodności `compat.ts`) |
 | `scripts/build.ts` | uruchomienie generatora (`pnpm --filter @nexus/design-tokens build`) |

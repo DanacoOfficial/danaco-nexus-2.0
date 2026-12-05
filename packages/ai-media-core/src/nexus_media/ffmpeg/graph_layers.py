@@ -40,7 +40,7 @@ def add_overlay(
     media: MediaFile,
     canvas: Canvas,
 ) -> str:
-    """Nakłada klip lub obraz (np. PNG z przezroczystością) na wideo w oknie czasu elementu."""
+    """Nakłada klip lub obraz (na przykład PNG z przezroczystością) na wideo w oknie czasu elementu."""
     if media.kind == "audio":
         raise MontageError(f"Nakładka {item.id} wskazuje plik dźwiękowy.")
     index = builder.add_input(media)

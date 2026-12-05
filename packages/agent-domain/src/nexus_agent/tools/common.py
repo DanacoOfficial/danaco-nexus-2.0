@@ -72,7 +72,7 @@ def file_kind(file: FileRef) -> str:
 
 
 def parse_pages(spec: str | None, page_count: int) -> list[int]:
-    """Zamienia opis stron (np. ``"1-3,5,8-"``) na indeksy od zera.
+    """Zamienia opis stron (na przykład ``"1-3,5,8-"``) na indeksy od zera.
 
     Pusty opis oznacza wszystkie strony.
     """

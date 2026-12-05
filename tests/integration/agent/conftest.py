@@ -108,7 +108,7 @@ PRODUCTION_ONLY_SETTINGS = (
     "DANACO_NEXUS_2_WORK_ROOT",
     "DANACO_NEXUS_2_CACHE_DIR",
     "DANACO_NEXUS_2_DOWNLOADS_DIR",
-    # /pobierz z klientów wersji (Z53) — test przełącznika włącza go sam.
+    # /pobierz z klientów wersji — test przełącznika włącza go sam.
     "DANACO_NEXUS_2_DOWNLOADS_FROM_RELEASE",
 )
 

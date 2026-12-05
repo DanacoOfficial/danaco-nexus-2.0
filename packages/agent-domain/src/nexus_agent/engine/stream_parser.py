@@ -41,7 +41,7 @@ def strip_images(content: Any) -> Any:
 
 
 def truncate_content(content: Any, limit: int = BUILTIN_RESULT_CHARS) -> Any:
-    """Skraca długie wyniki narzędzi wbudowanych (np. treść odczytanego pliku) przed zapisem."""
+    """Skraca długie wyniki narzędzi wbudowanych (na przykład treść odczytanego pliku) przed zapisem."""
     if isinstance(content, str):
         return content if len(content) <= limit else content[:limit] + "…"
     if isinstance(content, list):

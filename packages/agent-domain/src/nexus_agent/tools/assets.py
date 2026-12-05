@@ -14,9 +14,9 @@
 Na serwerze leżą gotowe materiały, po które agent ma sięgać zamiast rysować wszystko kodem:
 ilustracje SVG, wzory i tekstury teł, gradienty, makiety urządzeń, animowane tła WebGL,
 biblioteki animacji CSS, shadery, dźwięki, podkłady muzyczne, LUT-y i przejścia wideo.
-Do tej pory nie było ich w rejestrze, więc dla agenta nie istniały.
+Rejestr udostępnia je agentowi.
 
-Dwa narzędzia domykają lukę:
+Są dwa narzędzia:
 
 * ``asset_library`` — co jest w bibliotece (z zawężaniem po nazwie i dziale),
 * ``asset_to_site`` — wstawienie wybranego pliku do szkicu strony użytkownika.

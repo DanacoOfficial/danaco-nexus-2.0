@@ -14,7 +14,7 @@ export type AfterCommit = () => Promise<void>;
 
 /**
  * Transakcja bazy składnika przekazywana handlerowi konsumenta: skutek i znacznik
- * `processed_events` zatwierdzają się razem. Wywołania z `afterCommit` (np. potwierdzenie
+ * `processed_events` zatwierdzają się razem. Wywołania z `afterCommit` (na przykład potwierdzenie
  * usunięcia) działają po `COMMIT`, a przed `XACK`.
  */
 export class Transaction implements SqlExecutor {

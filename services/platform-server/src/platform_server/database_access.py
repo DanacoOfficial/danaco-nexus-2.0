@@ -11,7 +11,7 @@
 """Pliki `pg_hba.conf` i `pg_ident.conf` klastra renderowane z rejestru składników.
 
 Reguła: baza składnika przyjmuje tylko własną rolę aplikacji i rolę migracji, logowanie `peer`
-przez mapę konto → rola. Pozostałe pary nie mają wpisu, więc PostgreSQL odpowiada
+przez mapę konto — rola. Pozostałe pary nie mają wpisu, więc PostgreSQL odpowiada
 `no pg_hba.conf entry`.
 """
 

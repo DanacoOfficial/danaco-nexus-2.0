@@ -163,7 +163,7 @@ class SiteStore:
         return target
 
     def resolve(self, address: str, path: str, published: bool) -> Path | None:
-        """Plik do wyświetlenia (``""`` i katalogi → ``index.html``); ``None``, gdy brak."""
+        """Plik do wyświetlenia (``""`` i katalogi — ``index.html``); ``None``, gdy brak."""
         try:
             normalized = check_path(path, allow_empty=True)
             base = self.published_dir(address) if published else self.draft_dir(address)

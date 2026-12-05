@@ -232,10 +232,6 @@ def command(
     w środku jako pusty, zapisywalny ``tmpfs`` — przed katalogami zapisu, więc katalog zapisu
     wewnątrz nich zostaje (profil CLI: zapisy sesji tylko tego projektu, bez tokenu i cudzych
     rozmów).
-
-    Całe drzewo procesów ma twardy limit zrzutu pamięci 0: ``core_pattern`` serwera to ``core``,
-    więc zrzut procesu CLI wylądowałby w katalogu projektu razem z tokenem z jego pamięci,
-    a miękki limit polecenie agenta podniesie sobie przez ``prlimit --pid``.
     """
     if network and proxy is not None:
         # Przekaźnik w sieci hosta zająłby port pętli zwrotnej serwera i niczego by nie chronił.
@@ -257,6 +253,9 @@ def command(
     if proxy is not None:
         cli_command = proxy.command(cli_command)
     args += ["--chdir", str(cwd.resolve()), "--"]
+    # Całe drzewo procesów ma twardy limit zrzutu pamięci 0: ``core_pattern`` serwera to ``core``,
+    # więc zrzut procesu CLI wylądowałby w katalogu projektu razem z tokenem z jego pamięci,
+    # a miękki limit polecenie agenta podniesie sobie przez ``prlimit --pid``.
     if Path(PRLIMIT).is_file():
         args += [PRLIMIT, "--core=0:0", "--"]
     return [*args, *cli_command]
