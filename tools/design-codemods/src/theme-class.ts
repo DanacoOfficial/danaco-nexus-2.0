@@ -19,8 +19,8 @@ const OTHER_CLASS_USE = /\bclassList\.(?:contains|replace)\(|className\b[^\n]*["
 
 /**
  * Zamienia mechanizm klasy `.dark` na atrybut `data-theme`:
- * selektory `.dark` w arkuszach stylów → `[data-theme="dark"]` oraz wywołania `classList.add|remove|toggle("dark")`
- * na elemencie głównym → `setAttribute` i `removeAttribute`. Pozostałe użycia klasy zgłasza.
+ * selektory `.dark` w arkuszach stylów — `[data-theme="dark"]` oraz wywołania `classList.add|remove|toggle("dark")`
+ * na elemencie głównym — `setAttribute` i `removeAttribute`. Pozostałe użycia klasy zgłasza.
  */
 const STYLESHEET_EXTENSIONS = [".css", ".scss", ".pcss"];
 

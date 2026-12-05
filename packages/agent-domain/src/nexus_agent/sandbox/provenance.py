@@ -23,7 +23,7 @@ wyniki ``run_program`` z programów generatywnych dostają znacznik IPTC
   z tą samą informacją (WAV — pole ICMT) przez ``ffmpeg`` bez przekodowania.
 
 Etap 2 — podpisany manifest C2PA (asercja ``c2pa.actions``) własnym certyfikatem — czeka na
-decyzję D20 i opinię prawną: testowy certyfikat ``c2patool`` nie jest uznawany.
+decyzję właściciela i opinię prawną: testowy certyfikat ``c2patool`` nie jest uznawany.
 
 Oba programy działają w piaskownicy wyniku (``agent.piaskownica``), tak jak program, który
 plik zapisał: plik pochodzi od programu sterowanego przez model, a parser metadanych nie
@@ -93,7 +93,7 @@ _GENERATIVE_PATTERN = re.compile(
     + r")"
 )
 
-#: Uruchomienie polecenia w piaskownicy wyniku: lista argumentów → kod wyjścia.
+#: Uruchomienie polecenia w piaskownicy wyniku: lista argumentów — kod wyjścia.
 Start = Callable[[list[str]], int]
 
 

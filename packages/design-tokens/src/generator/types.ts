@@ -14,7 +14,7 @@ export const CSS_PREFIX = "nx";
 
 export interface ResolvedToken {
   readonly path: readonly string[];
-  /** Typ DTCG tokenu, np. `color`, `dimension`, `shadow`. */
+  /** Typ DTCG tokenu, na przykład `color`, `dimension`, `shadow`. */
   readonly type: string;
   /** Wartość po rozwiązaniu wszystkich odwołań. */
   readonly value: string;

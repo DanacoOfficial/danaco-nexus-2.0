@@ -55,7 +55,7 @@ EXPECTED_SETTINGS = {
     "maxmemory-policy": "noeviction",
     "port": "0",
 }
-# Środowisko wywołania doctora → instancja szyny i klucz środowiska rejestru.
+# Środowisko wywołania doctora — instancja szyny i klucz środowiska rejestru.
 ENVIRONMENTS = {
     "production": ("production", "produkcja"),
     "test": ("staging", "test"),

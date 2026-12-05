@@ -33,7 +33,7 @@ from .graph_video import build_video_track, clip_media_key
 
 
 def media_key(item: Item) -> str:
-    """Klucz pliku wejściowego elementu: klip i podkład wg identyfikatora, lektor wg elementu."""
+    """Klucz pliku wejściowego elementu: klip i podkład według identyfikatora, lektor według elementu."""
     source = item.source
     if isinstance(source, VoiceLineSource):
         return item.id

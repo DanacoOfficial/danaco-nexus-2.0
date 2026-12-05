@@ -78,7 +78,7 @@ def zaloz_hasla(
 ) -> list[Path]:
     """Zakłada brakujące hasła (48 znaków szesnastkowych); istniejących nie rusza.
 
-    ``administrator`` wskazuje plik hasła administratora innej instancji (np. szyny zdarzeń).
+    ``administrator`` wskazuje plik hasła administratora innej instancji (na przykład szyny zdarzeń).
     """
     cele = [
         (_sciezka_hasla(rejestr, korzen, u), _wlasciciel(u, rejestr))

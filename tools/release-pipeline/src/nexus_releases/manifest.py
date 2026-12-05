@@ -78,7 +78,7 @@ CONSUMED_ENTRY = {
 }
 
 #: Schemat 1. Każdy klucz jest wymagany (brak wartości zapisuje się jako `null`); klucz spoza
-#: schematu, np. `caddy_fragment` albo `smoke.ready`, odrzuca walidacja.
+#: schematu, na przykład `caddy_fragment` albo `smoke.ready`, odrzuca walidacja.
 SCHEMA: dict[str, Any] = {
     "schema": OneOf((SCHEMA_URL,)),
     "component": STRING,

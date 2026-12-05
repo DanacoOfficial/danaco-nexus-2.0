@@ -51,7 +51,7 @@ export class FieldCipher {
     ]);
   }
 
-  /** `associatedData` wiąże szyfrogram z właścicielem (np. `sync-keystore:<userId>`) — przeniesienie wartości do innego rekordu nie przejdzie weryfikacji. */
+  /** `associatedData` wiąże szyfrogram z właścicielem (na przykład `sync-keystore:<userId>`) — przeniesienie wartości do innego rekordu nie przejdzie weryfikacji. */
   decrypt(envelope: Buffer, associatedData: string): Buffer {
     if (envelope[0] !== ENVELOPE_VERSION) throw new Error('Nieznana wersja koperty szyfrowania');
     const kidLength = envelope[1] ?? 0;

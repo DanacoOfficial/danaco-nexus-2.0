@@ -111,7 +111,7 @@ def analyze_page(page: pymupdf.Page, force_ocr: bool) -> PageAnalysis:
     Strona z tekstem wyłącznie niewidocznym ma już warstwę OCR – jest
     pomijana, chyba że wymuszono OCR. Strona z widocznym tekstem cyfrowym
     jest pomijana zawsze, z wyjątkiem skanu z niewielką wstawką tekstową
-    (np. stopką drukarki), który wymaga OCR.
+    (na przykład stopką drukarki), który wymaga OCR.
     """
     text = page.get_text("text")
     char_count = sum(1 for char in text if not char.isspace())

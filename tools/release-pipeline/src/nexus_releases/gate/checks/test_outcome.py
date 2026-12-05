@@ -57,7 +57,7 @@ def xdist_workers() -> int:
 
 
 def sum_counts(text: str, names: tuple[str, ...]) -> dict[str, int]:
-    """Z fragmentu `3 passed, 1 failed` buduje słownik nazwa -> liczba (sumuje powtórzenia)."""
+    """Z fragmentu `3 passed, 1 failed` buduje słownik nazwa — liczba (sumuje powtórzenia)."""
     counts: dict[str, int] = {}
     for count, name in re.findall(r"(\d+) ([a-z]+)", text):
         if name in names:

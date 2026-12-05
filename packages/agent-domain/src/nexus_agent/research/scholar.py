@@ -13,7 +13,7 @@
 
 Źródła: OpenAlex, Semantic Scholar, arXiv i Crossref. Wyniki są scalane po DOI
 (lub znormalizowanym tytule), a pola uzupełniane z kolejnych baz. Każda baza może
-być chwilowo niedostępna (np. limit zapytań Semantic Scholar) – wtedy jej błąd
+być chwilowo niedostępna (na przykład limit zapytań Semantic Scholar) – wtedy jej błąd
 trafia do listy ``errors``, a pozostałe wyniki są zwracane normalnie.
 """
 
@@ -244,7 +244,7 @@ SEARCHERS: dict[str, Callable[[httpx.Client, Query], list[Paper]]] = {
 
 
 def merge_papers(groups: dict[str, list[Paper]]) -> list[Paper]:
-    """Scala wyniki baz (DOI lub tytuł), uzupełnia brakujące pola i porządkuje wg trafności."""
+    """Scala wyniki baz (DOI lub tytuł), uzupełnia brakujące pola i porządkuje według trafności."""
     merged: dict[str, Paper] = {}
     for papers in groups.values():
         for position, paper in enumerate(papers):

@@ -129,7 +129,7 @@ def cli_settings(settings: Settings, profile: str) -> dict[str, Any]:
 def cli_variables(settings: Settings, profile: str) -> dict[str, str]:
     """Zmienne procesu CLI z ``nexus-<profil>.variables.txt`` (bez wartości ``<…>``).
 
-    Brak pliku nie zatrzymuje pracy (np. testy bez katalogu wydania) — zostaje sama część
+    Brak pliku nie zatrzymuje pracy (na przykład testy bez katalogu wydania) — zostaje sama część
     ustalana przez runner; diagnostyka (``doctor``) zgłasza go jako błąd.
     """
     file = cli_config_directory(settings) / f"nexus-{profile}.variables.txt"

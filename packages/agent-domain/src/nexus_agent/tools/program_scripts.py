@@ -76,7 +76,7 @@ def _tokens(script: str) -> list[str]:
     try:
         return list(lekser)
     except ValueError:
-        # Niedomknięty cudzysłów (np. apostrof w tekście heredoc): słowa odcinków między
+        # Niedomknięty cudzysłów (na przykład apostrof w tekście heredoc): słowa odcinków między
         # separatorami.
         return [
             word for segment in re.split(r"[;&|()\n]", script) for word in [*segment.split(), ";"]

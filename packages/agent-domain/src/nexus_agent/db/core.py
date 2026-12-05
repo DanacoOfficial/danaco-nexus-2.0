@@ -115,7 +115,7 @@ ADMIN_OWNER = uuid.UUID(_ADMIN_OWNER_TEXT)
 
 
 class Setting(Base):
-    """Ustawienie klucz–wartość (np. skrót hasła administratora)."""
+    """Ustawienie klucz–wartość (na przykład skrót hasła administratora)."""
 
     __tablename__ = "settings"
 
@@ -133,7 +133,7 @@ class Conversation(Base):
     owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=lambda: ADMIN_OWNER, index=True)
     title: Mapped[str] = mapped_column(String(200), default="Nowa rozmowa")
     claude_session_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    # Ustawienia rozmowy zależne od modułu, np. {"mode": "code", "workspace": "sklep"}.
+    # Ustawienia rozmowy zależne od modułu, na przykład {"mode": "code", "workspace": "sklep"}.
     meta: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     #: Rozmowa incognito: nie trafia na listę, do eksportu konta ani do bazy wiedzy, a po jawnym
     #: zakończeniu albo bezczynności znika razem z plikami (``nexus.incognito``).

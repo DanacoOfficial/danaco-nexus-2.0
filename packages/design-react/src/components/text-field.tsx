@@ -28,7 +28,7 @@ export interface TextFieldProps extends BaseProps, NativeInputProps {
   error?: string | undefined;
   optional?: boolean;
   iconStart?: IconSlot;
-  /** Dodatkowa kontrolka po prawej stronie pola (np. przycisk „Pokaż hasło”). */
+  /** Dodatkowa kontrolka po prawej stronie pola (na przykład przycisk „Pokaż hasło”). */
   endAction?: ReactNode;
   clearable?: boolean;
   size?: "sm" | "md" | "lg";

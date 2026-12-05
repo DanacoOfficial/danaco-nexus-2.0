@@ -37,16 +37,16 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   (`strefa: android`, profil `telefon` albo `tablet`) i Debian 13 (`strefa: linux`, sudo bez hasła).
   Nigdy nie twierdź, że brak środowiska Windows albo Androida ani że aplikacji nie da się tu
   zbudować lub sprawdzić.
-- Kolejność: `start` → `przeslij` (projekt albo wskazane `sciezki` projektu) → `polecenie`
+- Kolejność: `start` — `przeslij` (projekt albo wskazane `sciezki` projektu) — `polecenie`
   (Windows: PowerShell w `C:\praca`; Linux: bash w `/home/danaco/praca`; Android: powłoka
-  urządzenia) → `pobierz` (wyniki wracają do `wyniki-<strefa>/` w projekcie) → `ekran`
-  i `sterowanie` (test interfejsu) → `koniec`. Sesja startuje z czystego systemu i po `koniec`
+  urządzenia) — `pobierz` (wyniki wracają do `wyniki-<strefa>/` w projekcie) — `ekran`
+  i `sterowanie` (test interfejsu) — `koniec`. Sesja startuje z czystego systemu i po `koniec`
   znika cała: wyniki pobierz przed końcem.
 - Każda strefa ma dwie maszyny i kolejkę; gdy obie pracują, `start` czeka. Nie stawiaj własnych
   maszyn wirtualnych ani emulatorów (Docker, QEMU, KVM są poza piaskownicą).
 - **Programów z `/danaco-nexus/danaco-programs` nigdy nie zmieniasz na miejscu ani nie kopiujesz do projektu,
   żeby je przerobić.** Gdy projekt wymaga łatki, przebudowy albo innej wersji programu,
-  `przeslij_program` (np. `program: "kod/scrcpy"` albo nazwa polecenia) kopiuje go do maszyny —
+  `przeslij_program` (na przykład `program: "kod/scrcpy"` albo nazwa polecenia) kopiuje go do maszyny —
   zwykle `strefa: linux` (`/home/danaco-nexus/danaco-programs/<nazwa>`) — i tam go przerabiasz, budujesz
   i testujesz; gotowy wynik pobierasz do projektu.
 - Mapa budowy — Windows:
@@ -64,11 +64,11 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
     (klik, `wklej` dla tekstu z polskimi znakami, `klawisz`).
 - Mapa budowy — Android:
   - APK albo AAB budujesz na serwerze (`run_program`: `flutter build apk`, `flutter build
-    appbundle`, `./gradlew assembleDebug`), potem `przeslij` z `sciezki` (sam plik, np.
-    `build/app/outputs/flutter-apk/app-release.apk`) → `instaluj` (`plik`; AAB przez bundletool)
-    → `uruchom` (`pakiet`; wraca zrzut ekranu).
-  - Test interfejsu: `ui` (drzewo elementów ze środkami do kliknięcia) → `sterowanie` (`klik`,
-    `dlugi`, `przesun`, `pisz` — tylko ASCII, `klawisz`: `wstecz`, `home`, `enter`) → `ekran`.
+    appbundle`, `./gradlew assembleDebug`), potem `przeslij` z `sciezki` (sam plik, na przykład
+    `build/app/outputs/flutter-apk/app-release.apk`) — `instaluj` (`plik`; AAB przez bundletool)
+ — `uruchom` (`pakiet`; wraca zrzut ekranu).
+  - Test interfejsu: `ui` (drzewo elementów ze środkami do kliknięcia) — `sterowanie` (`klik`,
+    `dlugi`, `przesun`, `pisz` — tylko ASCII, `klawisz`: `wstecz`, `home`, `enter`) — `ekran`.
   - Błędy i awarie: `dziennik` (logcat aplikacji, `pakiet`; bufor awarii osobno). Testy
     instrumentacyjne: `polecenie` z `am instrument -w <pakiet testów>/<runner>`.
   - Tablet: `start` z `profil: tablet` (1600×2560, 320 dpi) — ten sam system, inny ekran.

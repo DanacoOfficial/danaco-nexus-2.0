@@ -58,7 +58,7 @@ def _is_test_file(path: str) -> bool:
 
 
 def variables_from_code(context: Context) -> dict[str, str]:
-    """Zmienna -> pierwszy plik, który ją czyta (pliki testowe pomijane)."""
+    """Zmienna — pierwszy plik, który ją czyta (pliki testowe pomijane)."""
     variables: dict[str, str] = {}
     for file in context.tracked():
         path = context.relative(file)

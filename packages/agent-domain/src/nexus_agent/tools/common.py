@@ -72,7 +72,7 @@ def file_kind(file: FileRef) -> str:
 
 
 def parse_pages(spec: str | None, page_count: int) -> list[int]:
-    """Zamienia opis stron (np. ``"1-3,5,8-"``) na indeksy od zera.
+    """Zamienia opis stron (na przykład ``"1-3,5,8-"``) na indeksy od zera.
 
     Pusty opis oznacza wszystkie strony.
     """
@@ -169,7 +169,7 @@ def unique_name(name: str, used: set[str]) -> str:
 
 
 def with_suffix(name: str, suffix: str, tag: str = "") -> str:
-    """Nazwa wyniku na podstawie nazwy źródła, np. ``skan.jpg`` → ``skan_OCR.pdf``."""
+    """Nazwa wyniku na podstawie nazwy źródła, na przykład ``skan.jpg`` — ``skan_OCR.pdf``."""
     stem = Path(name).stem
     return f"{stem}{tag}{suffix}"
 

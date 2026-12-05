@@ -40,7 +40,7 @@ PASSTHROUGHS_NAME = "most-mcp.mjs"
 # montowanie pod tą samą ścieżką.
 SOCKETS_DIRECTORY = Path(tempfile.gettempdir()) / "nexus-mcp"
 
-# Przelotka: stdin → gniazdo, gniazdo → stdout. Nic więcej; żadnego dostępu do plików.
+# Przelotka: stdin — gniazdo, gniazdo — stdout. Nic więcej; żadnego dostępu do plików.
 PASSTHROUGH = """\
 import net from "node:net";
 

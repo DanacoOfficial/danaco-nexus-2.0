@@ -55,7 +55,7 @@ def guess_mime(name: str) -> str:
 
 def safe_filename(name: str, default: str = "plik") -> str:
     """Bezpieczna nazwa pliku (bez ścieżek i znaków sterujących), z polskimi literami."""
-    # Ukośniki (np. „FV 1/2026”) zamieniane są na „_” – nazwa nigdy nie wskazuje katalogu.
+    # Ukośniki (na przykład „FV 1/2026”) zamieniane są na „_” – nazwa nigdy nie wskazuje katalogu.
     name = unicodedata.normalize("NFC", name.replace("/", "_").replace("\\", "_"))
     name = re.sub(r"[\x00-\x1f<>:\"/\\|?*]+", "_", name).strip(" .")
     if not name:
@@ -107,7 +107,7 @@ class FileStorage:
         return file_id, relative, size, digest.hexdigest()
 
     def import_file(self, source: Path, name: str) -> tuple[uuid.UUID, str, int, str]:
-        """Przenosi gotowy plik (np. wynik narzędzia) do magazynu."""
+        """Przenosi gotowy plik (na przykład wynik narzędzia) do magazynu."""
         file_id = uuid.uuid4()
         target, relative = self._new_location(file_id, name)
         digest = hashlib.sha256()

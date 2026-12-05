@@ -9,7 +9,7 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-"""Most do serwera MCP: przelotka w piaskownicy ↔ gniazdo ↔ serwer narzędzi na zewnątrz.
+"""Most do serwera MCP: przelotka w piaskownicy — gniazdo — serwer narzędzi na zewnątrz.
 
 Ten moduł jest jedynym wejściem agenta do narzędzi, kiedy działa piaskownica — i był
 jedynym plikiem w `nexus/agent/`, którego żaden test nie dotykał. Testy w `test_agent.py`

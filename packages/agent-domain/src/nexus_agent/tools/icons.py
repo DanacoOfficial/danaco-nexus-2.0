@@ -9,7 +9,7 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-"""Ikony Iconify dla projektów i stron: ponad 400 tys. znaków jako gotowy SVG.
+"""Ikony Iconify dla projektów i stron: ponad 400 tysięcy znaków jako gotowy SVG.
 
 Kontrolę kodu, audyt, zrzut i odchudzanie plików strony agent robi sam programami serwera
 przez ``run_program``, z plikami strony w katalogu roboczym. Ikony mają własne narzędzie,

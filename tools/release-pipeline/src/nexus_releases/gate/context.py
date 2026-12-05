@@ -36,7 +36,7 @@ class Context:
     temporary_before: frozenset[str] = frozenset()
     releases_dir: Path | None = None
     platform_contracts: Path | None = None
-    #: wyniki wspólne kontroli jednego przebiegu (np. kontrola „Testy” dla kontroli „Liczba testów” i „Pokrycie”)
+    #: wyniki wspólne kontroli jednego przebiegu (na przykład kontrola „Testy” dla kontroli „Liczba testów” i „Pokrycie”)
     shared: dict[str, Any] = field(default_factory=dict)
 
     @property

@@ -268,7 +268,7 @@ export class Consumer {
     }
   }
 
-  /** Wywołania po `COMMIT` (np. potwierdzenie usunięcia). Gdy któreś zawiedzie, znacznik
+  /** Wywołania po `COMMIT` (na przykład potwierdzenie usunięcia). Gdy któreś zawiedzie, znacznik
    * `processed_events` jest cofany, żeby ponowne dostarczenie wykonało je jeszcze raz. */
   private async runAfterCommit(pool: pg.Pool, tx: Transaction, envelope: Envelope): Promise<void> {
     try {

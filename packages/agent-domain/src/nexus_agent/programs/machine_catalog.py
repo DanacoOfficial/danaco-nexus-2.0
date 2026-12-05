@@ -45,7 +45,7 @@ srodowisko odrzuca operację."""
 
 
 def machine(file: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Maszyny z ``maszyny.json``: strefa → opis; pusty słownik, gdy wykazu nie ma albo jest
+    """Maszyny z ``maszyny.json``: strefa — opis; pusty słownik, gdy wykazu nie ma albo jest
     nieczytelny."""
     try:
         data = json.loads((file or MACHINE).read_text(encoding="utf-8"))

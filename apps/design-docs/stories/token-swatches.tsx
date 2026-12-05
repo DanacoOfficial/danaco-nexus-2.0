@@ -11,7 +11,7 @@
 import tokens from "@nexus/design-tokens/json/tokens.resolved.json" with { type: "json" };
 
 interface TokenSwatchesProps {
-  /** Początek nazwy zmiennej, np. `--nx-color-primary`; puste wybiera role motywu. */
+  /** Początek nazwy zmiennej, na przykład `--nx-color-primary`; puste wybiera role motywu. */
   prefix?: string;
 }
 

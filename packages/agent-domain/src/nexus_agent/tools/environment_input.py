@@ -41,7 +41,7 @@ WITHOUT_INPUT = frozenset({"stan", "wykaz", "instrukcja"})
 MAX_INSTRUCTIONS = 40_000
 
 
-#: Maszyny, których instrukcję agent pobrał w danym zadaniu: identyfikator przebiegu → strefy.
+#: Maszyny, których instrukcję agent pobrał w danym zadaniu: identyfikator przebiegu — strefy.
 #: Serwer
 #: narzędzi to jeden proces na zadanie, jak przy obowiązku opisu programów (``tools.programy``).
 _KNOWN: dict[uuid.UUID, set[str]] = {}

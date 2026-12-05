@@ -89,7 +89,7 @@ def registry_entries() -> list[Entry]:
 
 
 def skill_files() -> dict[str, str]:
-    """Nazwa polecenia → plik SKILL.md z pełną instrukcją (indeks skilli)."""
+    """Nazwa polecenia — plik SKILL.md z pełną instrukcją (indeks skilli)."""
     try:
         with open(os.path.join(SKILLS_DIR, "indeks.json"), encoding="utf-8") as handle:
             skills = json.load(handle).get("skille", {})

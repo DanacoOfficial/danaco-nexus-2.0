@@ -161,7 +161,7 @@ async def start_tool_job(
 ) -> Job:
     """Uruchamia narzędzie agenta jako zadanie modułu; pliki wynikowe trafiają do magazynu.
 
-    ``extra_files`` to pliki pomocnicze spoza magazynu (np. maska gumki) – usuwane po zadaniu.
+    ``extra_files`` to pliki pomocnicze spoza magazynu (na przykład maska gumki) – usuwane po zadaniu.
     """
     from nexus_agent.tools import registry
 

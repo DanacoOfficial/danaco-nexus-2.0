@@ -139,7 +139,7 @@ class ResourcesInput(ToolInput):
 def _download_all(
     ctx: ToolContext, store: Any, site: str, queue: list[str], limit: int
 ) -> tuple[dict[str, str], list[dict[str, str]]]:
-    """Pobiera zasoby do strony; zwraca odwzorowanie adres → plik w stronie i pominięte pozycje."""
+    """Pobiera zasoby do strony; zwraca odwzorowanie adres — plik w stronie i pominięte pozycje."""
     mapping: dict[str, str] = {}
     skipped: list[dict[str, str]] = []
     for address in queue[:limit]:

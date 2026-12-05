@@ -31,7 +31,7 @@ PROGRAMS = Path("/danaco-nexus/danaco-programs")
 #: Usługi infrastruktury Nexusa — poza katalogiem programów, niewidoczne dla agenta.
 SERVICES = Path("/danaco/uslugi")
 
-#: Pozycja → katalog względem ``PROGRAMY`` albo bezwzględnie w ``USLUGI``. ``java`` to JDK agenta
+#: Pozycja — katalog względem ``PROGRAMY`` albo bezwzględnie w ``USLUGI``. ``java`` to JDK agenta
 #: i narzędzi (Tika), ``java-uslugi`` — własny JDK usług Nexusa (LanguageTool).
 LAYOUT: dict[str, str] = {
     "postgresql": "/danaco/uslugi/postgresql",

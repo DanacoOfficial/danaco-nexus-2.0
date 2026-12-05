@@ -111,7 +111,7 @@ PRLIMIT = "/usr/bin/prlimit"
 HOST_NAME = "nexus"
 
 
-# ``/bin``, ``/lib`` itd. są na tym systemie dowiązaniami do ``/usr`` – odtwarzamy je.
+# ``/bin``, ``/lib`` i tak dalej są na tym systemie dowiązaniami do ``/usr`` – odtwarzamy je.
 SYSTEM_LINKS = (
     ("usr/bin", "/bin"),
     ("usr/sbin", "/sbin"),
@@ -220,13 +220,13 @@ ALLOWED_ENV_VARS = (
 # ``/danaco/cache``
 # są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
-# file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
+# file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów).
 
 #: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
 SYSTEM_ENVIRONMENT = Path("/etc/environment")
 
 
-#: Zmienne ``/etc/environment`` wskazujące katalogi, do których program pisze → podkatalog
+#: Zmienne ``/etc/environment`` wskazujące katalogi, do których program pisze — podkatalog
 #: katalogu domowego uruchomienia. Podmieniane tylko wtedy, gdy ``/etc/environment`` je ustawia.
 TO_WRITE = {
     "CARGO_HOME": ".cargo",
@@ -240,7 +240,7 @@ TO_WRITE = {
 }
 
 
-#: Zależności budów → podkatalog pamięci budów (``program_environment(memory=…)``), a bez niej
+#: Zależności budów — podkatalog pamięci budów (``program_environment(memory=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
 #: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``,
 #: ``/danaco/cache/gradle``).
@@ -276,7 +276,7 @@ LIBRARY_MEMORY = {"NUMBA_CACHE_DIR": ".cache/numba", "MPLCONFIGDIR": ".cache/mat
 #: pamięci Nexusa (``Settings.cache_dir``). Budowa aplikacji Android pobiera ok. 1,4 GB, a katalog
 #: zadania znika razem z nim; bez tej pamięci każda budowa pobierałaby wszystko od nowa (audyt
 #: zapisu
-#: programów, N3). Wspólnej między kontami nie ma: zależność podłożona przez jedno konto trafiałaby
+#: programów). Wspólnej między kontami nie ma: zależność podłożona przez jedno konto trafiałaby
 #: do budów innych. Znika z danymi konta (``usuwanie_konta``).
 BUILD_MEMORY = "budowy-kont"
 
@@ -309,7 +309,7 @@ SIZE_MARKER = ".rozmiar-sprawdzony"
 #   Program widzi swoje źródła i dopisuje obok nich; zapis ląduje w górnej warstwie zadania
 #   i znika razem z nim. Overlay bez roota nie skopiuje w górę wpisu należącego do roota
 #   (EOVERFLOW), dlatego punktem jest katalog, w którym program tylko dopisuje.
-#
+
 # Warstwę zakłada zewnętrzny ``bwrap`` uruchamiany przez Nexusa: w piaskownicy zagnieżdżony
 # ``bwrap`` jest zabroniony (AppArmor ``unpriv_bwrap``), więc nakładki ``bin/`` widzą punkt już
 # zapisywalny i uruchamiają program wprost.
@@ -323,7 +323,7 @@ GRADLE_PLUGIN = FLUTTER / "packages" / "flutter_tools" / "gradle"
 LIGHTHOUSE_TMP = program_path("node", "lib", "node_modules", "lighthouse", ".tmp")
 
 
-#: Plik albo katalog programu → nazwa miejsca zapisu w katalogu zadania. Plik: podpięcie pustego
+#: Plik albo katalog programu — nazwa miejsca zapisu w katalogu zadania. Plik: podpięcie pustego
 #: pliku; katalog: warstwa overlay. Punkty muszą istnieć w programie (zakłada je instalacja).
 SDK_WRITE = (
     (FLUTTER / "bin" / "cache" / "lockfile", "flutter.lockfile"),

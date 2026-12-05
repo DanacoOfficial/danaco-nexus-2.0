@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Proces roboczy: przekaźnik `event_outbox` → Valkey Streams (`nexus:events:cloud`)."""
+"""Proces roboczy: przekaźnik `event_outbox` — Valkey Streams (`nexus:events:cloud`)."""
 
 import asyncio
 import logging

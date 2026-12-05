@@ -46,7 +46,7 @@ export interface AuthFormProps extends BaseProps {
   title: string;
   description?: string | undefined;
   headingLevel?: 1 | 2 | 3;
-  /** Błąd całego formularza, np. „Nieprawidłowy adres lub hasło”; ogłaszany czytnikom ekranu. */
+  /** Błąd całego formularza, na przykład „Nieprawidłowy adres lub hasło”; ogłaszany czytnikom ekranu. */
   error?: string | undefined;
   formRef?: RefObject<HTMLFormElement | null>;
   onSubmit: () => void;

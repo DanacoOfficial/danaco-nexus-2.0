@@ -20,7 +20,7 @@ import {getHtml} from './assistant_app.html.js';
 import {Task} from './nexus_assistant.mojom-webui.js';
 import type {ChatMessage, Conversation} from './nexus_assistant.mojom-webui.js';
 
-// Kod błędu z przeglądarki albo usługi → klucz napisu (loadTimeData).
+// Kod błędu z przeglądarki albo usługi — klucz napisu (loadTimeData).
 const ERRORS: Record<string, string> = {
   not_signed_in: 'errorNotSignedIn',
   quota_exceeded: 'errorQuota',

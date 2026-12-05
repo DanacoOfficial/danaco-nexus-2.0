@@ -18,7 +18,7 @@ import { useClipboardCopy } from "./use-clipboard.ts";
 import { TOTP_LENGTH, type AuthFormStatus } from "./types.ts";
 
 export interface TotpEnrollmentProps extends BaseProps {
-  /** Adres obrazu kodu QR (np. `data:image/svg+xml…`) z `otpauth://` zbudowanego przez Nexus Home. */
+  /** Adres obrazu kodu QR (na przykład `data:image/svg+xml…`) z `otpauth://` zbudowanego przez Nexus Home. */
   qrCodeSrc: string;
   /** Sekret w zapisie tekstowym (Base32) dla ręcznego wpisania w aplikacji. */
   secret: string;

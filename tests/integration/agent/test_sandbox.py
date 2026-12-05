@@ -217,7 +217,7 @@ def test_cli_environment_passes_only_cli_settings() -> None:
     assert not [name for name in clean if name.startswith("DANACO_NEXUS_2_")]
 
 
-# --- wgląd w system i konfigurację serwera (W2-16) -----------------------------------------
+# --- wgląd w system i konfigurację serwera -----------------------------------------
 
 #: Ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług, dane kont,
 #: katalogi domowe i dzienniki. ``/danaco/nexus`` poza przestrzenią zadania też nie.

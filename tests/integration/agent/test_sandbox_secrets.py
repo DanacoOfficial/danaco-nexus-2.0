@@ -27,11 +27,11 @@ from support.sandbox import in_sandbox, required_sandbox, sandbox_mark  # noqa: 
 pytestmark = sandbox_mark
 
 
-# --- sekrety łańcucha narzędzi (Z24) ------------------------------------------------------
+# --- sekrety łańcucha narzędzi ------------------------------------------------------
 
 
 def _chain_with_secrets(directory: Path) -> dict[str, str]:
-    """Atrapa łańcucha narzędzi: pliki z sekretami i pliki potrzebne programom (ścieżka → treść)."""
+    """Atrapa łańcucha narzędzi: pliki z sekretami i pliki potrzebne programom (ścieżka — treść)."""
     files = {
         "web/sklep/program/.env": "APP_SECRET=tajne\n",
         "web/sklep/program/.env.example": "APP_SECRET=\n",
@@ -123,7 +123,7 @@ def test_first_secrets_scan_runs_once_for_parallel_calls(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Po starcie workera wiele zadań naraz pyta o listę sekretów: łańcuch przeszukuje się raz,
-    a pozostałe wywołania czekają na ten wynik (przegląd P1 — skan idzie w wątku, nie w pętli)."""
+    a pozostałe wywołania czekają na ten wynik (skan idzie w wątku, nie w pętli)."""
     import threading
     import time
 
@@ -216,7 +216,7 @@ def test_secrets_preparation_does_not_block_event_loop(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Pierwsze przeszukanie w kodzie asynchronicznym (terminal modułu Kod, przebieg CLI) idzie
-    w wątku: w tym czasie pętla zdarzeń obsługuje inne zadania (przegląd P1, V3)."""
+    w wątku: w tym czasie pętla zdarzeń obsługuje inne zadania."""
     import asyncio
     import time
 

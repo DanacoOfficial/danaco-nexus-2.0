@@ -19,7 +19,7 @@ Test `tests/contract/test_shell_context.py`, galeria i testy powłoki `nexus-des
 | `valid/personal-premium.json` | konto indywidualne z planem Premium, usługi `agent` i `ai`, rozszerzenie punktu `mail.thread.summarize`, awatar | danaco-official | tak |
 | `valid/business-member.json` | członek organizacji Business (`org_id`, `paid_state=grace`, motyw ciemny) | danaco-official | tak |
 | `valid/degraded-billing.json` | `degraded: ["billing"]` (rozliczenia niedostępne, powłoka bez odznaki planu) | danaco-official | tak |
-| `invalid/*.json` | konteksty odrzucane; nazwa pliku opisuje wadę (pole `sub`, `org`, `picture`, `limits`, `plan=premium` z `active=false`, adres inny niż `https:`, wylogowanie poza pochodzeniem aplikacji, rozszerzenia bez usług, brak `degraded` itd.) | danaco-official | tak |
+| `invalid/*.json` | konteksty odrzucane; nazwa pliku opisuje wadę (pole `sub`, `org`, `picture`, `limits`, `plan=premium` z `active=false`, adres inny niż `https:`, wylogowanie poza pochodzeniem aplikacji, rozszerzenia bez usług, brak `degraded` i tak dalej) | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git. Nowa reguła schematu dostaje co najmniej jeden plik w `valid/` albo `invalid/`.

@@ -77,7 +77,7 @@ class EventBus:
     async def notify_finished(
         self, run_id: uuid.UUID, conversation_id: uuid.UUID, status: str, title: str
     ) -> None:
-        """Ogłasza zakończenie zadania (kanał ``FINISHED_CHANNEL``, np. dla
+        """Ogłasza zakończenie zadania (kanał ``FINISHED_CHANNEL``, na przykład dla
         powiadomień Web Push)."""
         client = self._redis()
         if client is None:

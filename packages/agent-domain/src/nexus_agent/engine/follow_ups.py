@@ -63,7 +63,7 @@ def from_state(meta: dict[str, Any] | None, new: str) -> dict[str, Any]:
 
 
 def forward(current: str | None, new: str) -> bool:
-    """Czy zmiana stanu idzie naprzód (``oczekuje`` → ``przekazana`` → ``odebrana``)."""
+    """Czy zmiana stanu idzie naprzód (``oczekuje`` — ``przekazana`` — ``odebrana``)."""
     return ORDER.get(new, -1) > ORDER.get(current or "", -1)
 
 

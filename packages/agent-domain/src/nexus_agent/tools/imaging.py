@@ -39,7 +39,7 @@ def pil_to_bgr(image: Any) -> np.ndarray:
 
 
 def bgr_to_rgb(image: np.ndarray) -> np.ndarray:
-    """Konwersja BGR → RGB."""
+    """Konwersja BGR — RGB."""
     return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
 
@@ -54,7 +54,7 @@ def _downscale(image: np.ndarray, side: int = ANALYSIS_SIDE) -> np.ndarray:
 def analyze_image(image: np.ndarray) -> dict[str, Any]:
     """Metryki jakości obrazu przydatne do doboru korekt.
 
-    Zwraca m.in. jasność, kontrast, przepalenia i niedoświetlenia, ostrość
+    Zwraca między innymi jasność, kontrast, przepalenia i niedoświetlenia, ostrość
     (wariancja Laplasjanu), poziom szumu, zafarb kolorystyczny (Lab)
     oraz dla dokumentów udział tła i pochylenie tekstu.
     """

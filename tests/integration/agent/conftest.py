@@ -93,7 +93,7 @@ def pytest_configure(config: pytest.Config) -> None:
     os.environ["DANACO_NEXUS_2_CLOUD_OCC"] = "/does-not-exist/occ.sh"
 
 
-# Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji
+# Ustawienia produkcyjne (na przykład z .env serwera), które zmieniają zachowanie aplikacji
 # w testach: domena ciasteczka, adresy publiczne, klucze usług zewnętrznych, katalog
 # dzienników (bez niego dzienniki idą za `data_dir` testu, czyli do katalogu tymczasowego).
 PRODUCTION_ONLY_SETTINGS = (
@@ -108,7 +108,7 @@ PRODUCTION_ONLY_SETTINGS = (
     "DANACO_NEXUS_2_WORK_ROOT",
     "DANACO_NEXUS_2_CACHE_DIR",
     "DANACO_NEXUS_2_DOWNLOADS_DIR",
-    # /pobierz z klientów wersji (Z53) — test przełącznika włącza go sam.
+    # /pobierz z klientów wersji — test przełącznika włącza go sam.
     "DANACO_NEXUS_2_DOWNLOADS_FROM_RELEASE",
 )
 

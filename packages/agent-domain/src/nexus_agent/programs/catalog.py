@@ -12,7 +12,7 @@
 """Programy serwera a agent: katalog ``/danaco-nexus/danaco-programs`` i droga do każdego programu.
 
 Na serwerze stoi ponad tysiąc programów. Agent, który widzi tylko programy z własnym narzędziem
-w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (np. tworzyć muzyki),
+w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (na przykład tworzyć muzyki),
 choć program do tego stoi na serwerze. Dlatego Nexus ma do użycia wszystkie programy serwera,
 a agent nie dostaje gotowców robiących pracę za model: sam z nich korzysta przez ``run_program``.
 
@@ -45,7 +45,7 @@ REGISTRY = Path(os.environ.get("DANACO_NEXUS_2_PROGRAM_REGISTRY", "/danaco-nexus
 
 
 #: Instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/`` oraz mapa
-#: polecenie → id w ``indeks.json`` (``deploy/serwer/indeks-skilli.py``). Na starym serwerze
+#: polecenie — id w ``indeks.json`` (``deploy/serwer/indeks-skilli.py``). Na starym serwerze
 #: katalogu nie ma — indeks instrukcji nie ma wtedy znaczników, a narzędzie mówi to wprost.
 SKILLS = Path(os.environ.get("DANACO_NEXUS_2_PROGRAM_SKILLS", "/danaco-nexus/danaco-programs/katalog/skille"))
 
@@ -176,7 +176,7 @@ def _placeholder(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 def server_directory(registry: Path | None = None) -> dict[str, str]:
-    """Polecenia katalogu serwera z programem na dysku: polecenie → dziedzina."""
+    """Polecenia katalogu serwera z programem na dysku: polecenie — dziedzina."""
     return {entry["polecenie"]: entry["dzial"] for entry in directory_entries(registry)}
 
 
@@ -200,7 +200,7 @@ def commands_key(name: str) -> str:
 
 @dataclass(frozen=True)
 class Skills:
-    """Instrukcje programów na dysku: polecenie (``klucz_polecenia``) → id katalogu skilla."""
+    """Instrukcje programów na dysku: polecenie (``klucz_polecenia``) — id katalogu skilla."""
 
     directory: Path
     commands: dict[str, str]
@@ -262,7 +262,7 @@ SECTIONS_DESCRIPTIONS = "dzialy.json"
 
 
 #: Nazwy silników modeli (własnego i obcych), których instrukcja agenta nie wymienia — także
-#: w nazwach poleceń programów (np. klient API innego modelu). Znany taki program ma nazwę
+#: w nazwach poleceń programów (na przykład klient API innego modelu). Znany taki program ma nazwę
 #: zastępczą (``ZASTEPCZE``); nowy, jeszcze bez niej, nie trafia do wykazu dziedziny.
 _ENGINE = re.compile(
     r"claude|anthropic|chatgpt|openai|gemini|deepseek|opus 5|sonnet 5", re.IGNORECASE
@@ -334,7 +334,7 @@ def sections_descriptions(registry: Path | None = None) -> dict[str, str]:
 
 
 def areas(registry: Path | None = None) -> dict[str, tuple[str, int]]:
-    """Dziedziny z programami dla agenta: klucz → (opis bez nazw silników, liczba programów).
+    """Dziedziny z programami dla agenta: klucz — (opis bez nazw silników, liczba programów).
 
     Kolejność z ``dzialy.json``; dziedzina z rejestru bez opisu stoi na końcu. Dziedziny bez
     żadnego programu, który ``run_program`` uruchomi, nie ma.
@@ -383,7 +383,7 @@ def areas_for_instructions(registry: Path | None = None) -> str:
 
 
 def agent_programs(registry: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Programy z wykazów agenta pod nazwą i pod każdym aliasem z rejestru (``python3.13`` →
+    """Programy z wykazów agenta pod nazwą i pod każdym aliasem z rejestru (``python3.13`` —
     ``python3``).
 
     Nazwa główna wygrywa z aliasem innego programu. Pusty słownik, gdy katalogu serwera nie ma.

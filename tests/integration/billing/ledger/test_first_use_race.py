@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""K6: równoległe pierwsze operacje świeżego konta nie kończą się błędem ani drugim wierszem salda."""
+"""Równoległe pierwsze operacje świeżego konta nie kończą się błędem ani drugim wierszem salda."""
 
 import asyncio
 import uuid

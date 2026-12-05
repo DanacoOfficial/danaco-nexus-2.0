@@ -13,7 +13,7 @@ import { cx, type BaseProps } from "../types.ts";
 
 export interface StackProps extends BaseProps {
   as?: ElementType;
-  /** Odstęp jako nazwa tokenu `--nx-space-*` bez przedrostka, np. `4`; domyślnie rola `stack`. */
+  /** Odstęp jako nazwa tokenu `--nx-space-*` bez przedrostka, na przykład `4`; domyślnie rola `stack`. */
   gap?: string;
   align?: "start" | "center" | "end";
   children?: ReactNode;

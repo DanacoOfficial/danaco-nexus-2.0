@@ -24,7 +24,7 @@ export interface BffOptions {
   app: string;
   /** Odpowiedź kontekstu; funkcja pozwala zmieniać ją między żądaniami. */
   context?: Json | ((count: number) => Json);
-  /** Status różny od 200 (np. 401, 500) zamiast kontekstu. */
+  /** Status różny od 200 (na przykład 401, 500) zamiast kontekstu. */
   contextStatus?: number;
   /** Czeka na rozwiązanie, zanim odpowie na kontekst (stan `loading`). */
   hold?: Promise<void>;

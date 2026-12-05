@@ -88,7 +88,7 @@ def _results(
         relative = str(path.relative_to(directory))
         if relative.split("/", 1)[0] in (SITE_DIRECTORY, PROJECT_DIRECTORY):
             continue
-        # Baza SQLite „w pamięci” zapisana przez bibliotekę programu jako plik (np. „:memory:.ses”)
+        # Baza SQLite „w pamięci” zapisana przez bibliotekę programu jako plik (na przykład „:memory:.ses”)
         # — nigdy nie jest wynikiem, a w rozmowie wyglądała na zepsuty plik użytkownika.
         if path.name.startswith(":memory:"):
             continue

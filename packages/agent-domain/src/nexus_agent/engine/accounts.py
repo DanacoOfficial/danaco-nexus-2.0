@@ -12,7 +12,7 @@
 """Konta Claude, na których pracuje CLI, i przełączanie między nimi.
 
 Tokeny OAuth kont leżą w profilu CLI, po jednym w pliku: ``<profil>/oauth-tokens/<nazwa>``
-(np. ``konto-1``, ``konto-2``). Kolejność kont to kolejność nazw (``konto-2`` przed
+(na przykład ``konto-1``, ``konto-2``). Kolejność kont to kolejność nazw (``konto-2`` przed
 ``konto-10``). Profil bez katalogu kont pracuje na jednym tokenie ``<profil>/oauth-token``,
 jak dotąd.
 
@@ -70,7 +70,7 @@ class Account:
 
 
 _lock = threading.Lock()
-#: (profil, nazwa konta) → chwila (``time.time()``), do której konto odpoczywa.
+#: (profil, nazwa konta) — chwila (``time.time()``), do której konto odpoczywa.
 _pauses: dict[tuple[str, str], float] = {}
 
 

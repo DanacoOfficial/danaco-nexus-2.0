@@ -129,7 +129,7 @@ def _add_runs(paragraph: Any, text: str) -> None:
 
 
 def markdown_to_docx(content: str) -> DocxDocument:
-    """Prosty konwerter Markdown → DOCX (nagłówki, listy, pogrubienia, akapity)."""
+    """Prosty konwerter Markdown — DOCX (nagłówki, listy, pogrubienia, akapity)."""
     document = DocxDocument()
     document.styles["Normal"].font.name = "Calibri"
     document.styles["Normal"].font.size = Pt(11)

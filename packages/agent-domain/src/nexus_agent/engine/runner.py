@@ -143,7 +143,7 @@ class AgentRunner(RunConclusion):
             )
         except RunInterrupted:
             if job.run.attempt < self._settings.run_resume_max:
-                # Restart procesu roboczego (np. wydanie): przebieg wraca do kolejki i po starcie
+                # Restart procesu roboczego (na przykład wydanie): przebieg wraca do kolejki i po starcie
                 # kontynuuje tę samą sesję CLI, zamiast przepaść w połowie pracy.
                 outcome.status, outcome.resume = "queued", True
             else:
@@ -203,7 +203,7 @@ class AgentRunner(RunConclusion):
             await self._confirm_local_command(state)
 
     async def _confirm_local_command(self, state: RunState) -> None:
-        """Polecenie lokalne CLI (np. /compact) skończyło się bez komunikatu — Nexus mówi, co
+        """Polecenie lokalne CLI (na przykład /compact) skończyło się bez komunikatu — Nexus mówi, co
         zrobił."""
         await self.emit(state.run_id, "text.block", {})
         await self.emit(state.run_id, "text.delta", {"text": state.confirmation})

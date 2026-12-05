@@ -12,8 +12,8 @@
 """Testy przebiegu agenta przez Claude Code CLI (atrapa ``tests/fake_claude.py``).
 
 Atrapa wypisuje zdarzenia w formacie ``stream-json`` i uruchamia prawdziwy
-serwer MCP narzędzi, więc testy obejmują całą ścieżkę: kolejkę → CLI → MCP
-→ narzędzie → zapis plików, historii i zdarzeń.
+serwer MCP narzędzi, więc testy obejmują całą ścieżkę: kolejkę — CLI — MCP
+ — narzędzie — zapis plików, historii i zdarzeń.
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ def _assert_cli_invocation(
     (invocation,) = calls(log)
     args = invocation["args"]
     assert invocation["token"] == "token-testowy" and not invocation["api_key_present"]
-    # Każde konto Nexusa ma własny katalog konfiguracji CLI i katalog sesji (G16).
+    # Każde konto Nexusa ma własny katalog konfiguracji CLI i katalog sesji.
     account = f"k{ADMIN_OWNER.hex}"
     assert invocation["config_dir"] == str(settings.claude_profile_dir / "konta" / account)
     assert invocation["project_dir_name"] == account
@@ -275,7 +275,7 @@ async def test_cancelled_run_pays_for_unfinished_turn(
     async with database.session() as session:
         await session.execute(update(Run).where(Run.id == run_id).values(cancel_requested=True))
     await asyncio.wait_for(task, 30)
-    # 80 tys. żetonów wejścia to 80 kredytów, 4 tys. wyjścia — 20.
+    # 80 tysięcy żetonów wejścia to 80 kredytów, 4 tysięcy wyjścia — 20.
     assert ledger.spent_by_run(run_id) == [-100]
 
 
@@ -320,7 +320,7 @@ async def test_idle_agent_stopped_with_its_processes(
 async def test_idle_after_result_ends_background_work_without_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Odpowiedź gotowa, w tle został tylko np. serwer podglądu: to koniec pracy, nie awaria.
+    # Odpowiedź gotowa, w tle został tylko na przykład serwer podglądu: to koniec pracy, nie awaria.
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "background"
     )

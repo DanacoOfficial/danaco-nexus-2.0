@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Ustawienia usługi ze zmiennych środowiska, walidowane przy starcie (S14).
+"""Ustawienia usługi ze zmiennych środowiska, walidowane przy starcie.
 
 Sekrety nie trafiają do zmiennych wprost: zmienna `*_FILE` wskazuje plik, a ścieżka względna
 jest liczona od `$CREDENTIALS_DIRECTORY` (systemd `LoadCredential`).

@@ -77,8 +77,8 @@ def _section_count() -> int:
 def _sections(needle: str, limit: int) -> list[dict[str, Any]]:
     """Gotowe sekcje po nazwie i opisie — to, czym agent może obłożyć podstronę.
 
-    Do tej pory spis podawał wyłącznie nazwy rodzin („hero”, „pricing”), więc sto
-    kilkadziesiąt gotowych sekcji było dla agenta bezimienne i nie dało się żadnej wskazać.
+    Spis podaje nie tylko nazwy rodzin („hero”, „pricing”), lecz także nazwę i opis każdej
+    ze stu kilkudziesięciu gotowych sekcji, więc agent może wskazać konkretną.
     Katalog bez składnika (``Section.astro``) pomijamy — taka pozycja obiecuje sekcję,
     której nie ma.
     """

@@ -14,7 +14,7 @@ Testy pakietu `nexus-app-contract`, kontrola jakości repozytoriów, autorzy dek
 |---|---|---|---|
 | `README.md` | opis katalogu | danaco-official | tak |
 | `valid/*.json` | deklaracje przyjęte: punkt `teaser`, pięć punktów Nexus Mail, powierzchnia `browser`, dane typu `enum`, dane puste, miejsce bez `route` i `trigger`, status `active`, dostawca `memory` | danaco-official | tak |
-| `invalid/*.json` | deklaracje odrzucone; nazwa pliku opisuje wadę (pole spoza schematu w korzeniu, punkcie, miejscu, danej i lejku, brak pola, identyfikator obcej aplikacji, zakresy bez `nexus.agent`, wartość spoza listy, lejek obcej aplikacji, dana typu `string` itd.) | danaco-official | tak |
+| `invalid/*.json` | deklaracje odrzucone; nazwa pliku opisuje wadę (pole spoza schematu w korzeniu, punkcie, miejscu, danej i lejku, brak pola, identyfikator obcej aplikacji, zakresy bez `nexus.agent`, wartość spoza listy, lejek obcej aplikacji, dana typu `string` i tak dalej) | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git. Nowa reguła schematu dostaje co najmniej jeden plik w `valid/` albo `invalid/` i wpis oczekiwanego komunikatu w teście.

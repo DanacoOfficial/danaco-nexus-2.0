@@ -62,7 +62,7 @@ export const configSchema = z.object({
   DANACO_NEXUS_2_REVOKE_URL: z.url().optional(),
   /** Identyfikator klienta publicznego przeglądarki u dostawcy OIDC Nexusa. */
   DANACO_NEXUS_2_CLIENT_ID: z.string().min(1).default('nexus-one-desktop'),
-  /** Plik ze współdzielonym sekretem nagłówka `X-Nexus-One-Secret` (wywołania Nexusa, np. usunięcie konta). */
+  /** Plik ze współdzielonym sekretem nagłówka `X-Nexus-One-Secret` (wywołania Nexusa, na przykład usunięcie konta). */
   DANACO_NEXUS_2_ONE_SYNC_SECRET_FILE: z.string().min(1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });

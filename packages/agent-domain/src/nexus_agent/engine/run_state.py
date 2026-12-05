@@ -80,7 +80,7 @@ class RunState:
     #: Ostatnia tura skończyła się wynikiem, a nowa jeszcze nie ruszyła.
     after_result: bool = False
     last_event: float = field(default_factory=time.monotonic)
-    #: Zużycie wywołań modelu w trwającej turze (id odpowiedzi → usage); wynik tury je zastępuje.
+    #: Zużycie wywołań modelu w trwającej turze (id odpowiedzi — usage); wynik tury je zastępuje.
     turn_usage: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: Konto, z którego schodzą kredyty (w grupie — założyciela); ustala je strażnik.
     account: uuid.UUID | None = None
@@ -95,7 +95,7 @@ class RunState:
     mode: str = "chat"
     #: Wysłano żądanie przerwania tury (anulowanie, zatrzymanie, restart, limit czasu).
     interruption: bool = False
-    #: Polski komunikat zamiast odpowiedzi lokalnego polecenia CLI (np. po /compact).
+    #: Polski komunikat zamiast odpowiedzi lokalnego polecenia CLI (na przykład po /compact).
     confirmation: str = ""
     #: Kontekst głównego agenta po ostatnim wywołaniu modelu (wejście z cache) — dla /context.
     context: int = 0

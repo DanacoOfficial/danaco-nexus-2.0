@@ -20,7 +20,7 @@ export interface FieldParts {
   optional?: boolean | undefined;
   description?: string | undefined;
   error?: string | undefined;
-  /** Dodatek po prawej w wierszu etykiety, np. licznik znaków. */
+  /** Dodatek po prawej w wierszu etykiety, na przykład licznik znaków. */
   labelAside?: Renderable;
   width?: "full" | "auto" | undefined;
   className?: string | undefined;

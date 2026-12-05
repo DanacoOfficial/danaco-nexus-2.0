@@ -11,7 +11,7 @@
 import type { Transform } from "./types.ts";
 import { unchanged } from "./types.ts";
 
-/** Numer odstępu Nexus One → klucz skali `@nexus/design-tokens` (te same wartości w pikselach). */
+/** Numer odstępu Nexus One — klucz skali `@nexus/design-tokens` (te same wartości w pikselach). */
 export const ONE_SPACE_KEYS: Readonly<Record<string, string>> = {
   "0": "0",
   "1": "0-5",

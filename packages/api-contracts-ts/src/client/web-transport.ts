@@ -15,7 +15,7 @@ import type { SocketConnection, StreamEvent, StreamHandle, Transport } from "./t
 const CSRF_HEADER = "X-Nexus-Request";
 
 export interface WebTransportOptions {
-  /** Adres bazowy BFF aplikacji, np. `https://mail.danaco-nexus.pl`; bez końcowego ukośnika. */
+  /** Adres bazowy BFF aplikacji, na przykład `https://mail.danaco-nexus.pl`; bez końcowego ukośnika. */
   baseUrl: (appId: string) => string;
   fetchImplementation?: typeof fetch;
   createSocket?: (url: string) => WebSocket;

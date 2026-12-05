@@ -52,7 +52,7 @@ SCAN_DPI = 300
 
 
 def _save_bgr(image: np.ndarray, path: Path, dpi: float | None = None) -> None:
-    """Zapisuje obraz BGR (JPEG/PNG/TIFF/WEBP wg rozszerzenia) z zachowaniem DPI."""
+    """Zapisuje obraz BGR (JPEG/PNG/TIFF/WEBP według rozszerzenia) z zachowaniem DPI."""
     pil = Image.fromarray(imaging.bgr_to_rgb(image) if image.ndim == 3 else image)
     params: dict[str, Any] = {}
     if dpi:

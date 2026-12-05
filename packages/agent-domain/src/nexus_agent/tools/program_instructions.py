@@ -262,7 +262,7 @@ po jego nazwie — run_program wymaga go przed pierwszym użyciem programu w zad
     return ToolResult(data, f"{title}: {file}")
 
 
-#: Programy, których opis agent pobrał w danym zadaniu: identyfikator przebiegu → nazwy z rejestru.
+#: Programy, których opis agent pobrał w danym zadaniu: identyfikator przebiegu — nazwy z rejestru.
 #: Serwer narzędzi to jeden proces na zadanie (``nexus.mcp_server``), więc pamięć procesu wystarcza,
 #: a klucz przebiegu oddziela zadania także wtedy, gdy proces obsłużyłby ich kilka.
 _DESCRIBED: dict[uuid.UUID, set[str]] = {}

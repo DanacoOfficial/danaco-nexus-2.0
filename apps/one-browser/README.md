@@ -74,7 +74,7 @@ Nowa łatka powstaje z różnicy w drzewie po nałożeniu nakładki:
 - `--sync-url=<serwer Sync>/v1/sync` — serwer Sync;
 - `--gaia-config=<plik JSON>` — wszystkie adresy Gaia naraz.
 
-Środowisko testowe: te same trzy argumenty z adresem środowiska testowego, np. `--google-apis-url=<adres>/nexus-one/sync/` i `--sync-url=<adres>/nexus-one/sync/v1/sync`.
+Środowisko testowe: te same trzy argumenty z adresem środowiska testowego, na przykład `--google-apis-url=<adres>/nexus-one/sync/` i `--sync-url=<adres>/nexus-one/sync/v1/sync`.
 
 Testy E2E: `tests/e2e/one/README.md`.
 
