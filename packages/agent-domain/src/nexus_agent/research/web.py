@@ -143,7 +143,7 @@ def _page(
     return page
 
 
-# --- Wyszukiwanie w sieci (zapas, gdy wbudowane WebSearch jest niedostępne) ----------------
+# Sekcja obejmuje Wyszukiwanie w sieci (zapas, gdy wbudowane WebSearch jest niedostępne).
 
 
 class _DuckDuckGoParser(HTMLParser):

@@ -36,7 +36,8 @@ class Context:
     temporary_before: frozenset[str] = frozenset()
     releases_dir: Path | None = None
     platform_contracts: Path | None = None
-    #: wyniki wspólne kontroli jednego przebiegu (na przykład kontrola „Testy” dla kontroli „Liczba testów” i „Pokrycie”)
+    #: Pole zawiera wyniki wspólne kontroli jednego przebiegu (na przykład kontrola „Testy” dla
+    #: kontroli „Liczba testów” i „Pokrycie”)
     shared: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -52,7 +53,7 @@ class Context:
         return str(self.release.get("repository", f"nexus-{self.release['id']}"))
 
     def tracked(self, *patterns: str) -> list[Path]:
-        """Pliki śledzone przez git pasujące do wzorców (składnia `git ls-files`)."""
+        """Funkcja zwraca pliki śledzone przez git pasujące do wzorców (składnia `git ls-files`)."""
         result = run_command(["git", "ls-files", "-z", "--", *patterns], self.directory, limit_s=60)
         return [self.directory / name for name in result.output.split("\0") if name]
 

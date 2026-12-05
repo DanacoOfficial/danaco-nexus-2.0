@@ -34,7 +34,8 @@ requires_program = pytest.mark.skipif(
     not (Path(provenance.EXIFTOOL).is_file() and FFMPEG.is_file() and FFPROBE.is_file()),
     reason="Brak exiftool albo ffmpeg",
 )
-#: Atrapa programu generatywnego: nazwa programu w komentarzu skryptu, pliki z ffmpeg.
+#: Stała zawiera atrapę programu generatywnego: nazwa programu leży w komentarzu skryptu, pliki
+#: pochodzą z ffmpeg.
 STUB = f"""# atrapa programu generatywnego (sd-cpp): obraz, film i dźwięk
 FF={FFMPEG}
 $FF -v error -f lavfi -i color=c=red:s=16x16 -frames:v 1 obraz.png

@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Pliki szkieletu spoza pełnego zarządzania: luki w `package.json` i `eslint.config.mjs` oraz ich naprawa."""
+"""Pliki szkieletu spoza pełnego zarządzania: luki w `package.json` i `eslint.config.mjs` oraz ich
+naprawa."""
 
 from __future__ import annotations
 
@@ -25,7 +26,8 @@ from .template_match import structure_gaps
 PACKAGE_FILE = "package.json"
 ESLINT_FILE = "eslint.config.mjs"
 ESLINT_RULES_FILE = "eslint.rules.mjs"
-#: pliki, które ESLint czyta przed `eslint.config.mjs`, przez co reguły szablonu przestają działać
+#: Stała wymienia pliki, które ESLint czyta przed `eslint.config.mjs`, przez co reguły szablonu
+#: przestają działać
 ESLINT_SHADOWING_FILES = ("eslint.config.js", "eslint.config.cjs", "eslint.config.ts")
 ESLINT_IMPORT = f'import {{ sizeRules }} from "./{ESLINT_RULES_FILE}";\n'
 ESLINT_EXPORT_START = "export default ["
@@ -38,7 +40,8 @@ def _read_package(directory: Path) -> dict[str, Any] | None:
 
 
 def package_gaps(directory: Path, expected_text: str) -> list[str]:
-    """Zadania Turborepo, `packageManager` i `turbo`, których `package.json` składnika jeszcze nie ma."""
+    """Zadania Turborepo, `packageManager` i `turbo`, których `package.json` składnika jeszcze nie
+    ma."""
     actual = _read_package(directory)
     if actual is None:
         return [f"szablon: brak pliku {PACKAGE_FILE}"]

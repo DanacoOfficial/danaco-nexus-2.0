@@ -63,7 +63,7 @@ class PageContent:
         return asdict(self)
 
 
-# --- Wydobywanie tekstu z HTML -------------------------------------------------------------
+# Sekcja obejmuje Wydobywanie tekstu z HTML.
 
 SKIP_TAGS = frozenset(
     {

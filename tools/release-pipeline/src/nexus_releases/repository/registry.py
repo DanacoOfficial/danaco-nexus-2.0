@@ -22,7 +22,8 @@ from ..gate.config import LAYERS, PROFILES, binding_file, load_toml
 
 KINDS = ("service", "web", "package", "client", "tool", "ecosystem")
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
-#: składniki będące częścią innej aplikacji (rozstrzygnięcie „Wydanie całej aplikacji”): wydaje się aplikację jako całość
+#: Składniki będące częścią innej aplikacji (rozstrzygnięcie „Wydanie całej aplikacji”): wydaje się
+#: aplikację jako całość
 APPLICATION_PARTS = {
     **dict.fromkeys(("identity", "billing", "website"), "nexus-home"),
     **dict.fromkeys(
@@ -49,7 +50,8 @@ class RepositoryEntry:
 
     @property
     def releasable(self) -> bool:
-        """Deklaracja wydania aplikacji: składnik o nazwie aplikacji (rozstrzygnięcie „Wydanie całej aplikacji”)."""
+        """Deklaracja wydania aplikacji: składnik o nazwie aplikacji (rozstrzygnięcie „Wydanie całej
+        aplikacji”)."""
         return self.repository == f"nexus-{self.id}"
 
 
@@ -91,7 +93,7 @@ def _entry(raw: dict[str, Any], position: int) -> RepositoryEntry:
     )
 
 
-#: repozytorium próbne: tylko lokalne, poza rejestrem składników
+#: Repozytorium próbne jest tylko lokalne, poza rejestrem składników
 TRIAL = RepositoryEntry(
     "trial",
     "nexus-trial",

@@ -38,7 +38,8 @@ def compose_lockfile(ecosystem: Store, ecosystem_version: str, component_version
 
 @pytest.fixture
 def ecosystem(store: Store) -> Store:
-    """Produkcja ekosystemu: zamek 6 — wersja Z[5], poprzednie 1-5 — Z[4], Z[3], Z[2], Z[1], Z[0].
+    """Produkcja ekosystemu stoi na zamku 6 — wersja Z[5], poprzednie 1-5 — Z[4], Z[3], Z[2], Z[1],
+    Z[0].
 
     Kanał `test` stoi na pierwszym zamku (Z[0]); wersje Z[6] i Z[7] nie są w żadnym zamku.
     """

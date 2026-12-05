@@ -50,13 +50,13 @@ def required_path(argument: Path | None, variable: str, description: str) -> Pat
 
 
 def npm_registry() -> str | None:
-    """Adres rejestru pakietów npm przestrzeni `@nexus`, z końcowym ukośnikiem."""
+    """Funkcja zwraca adres rejestru pakietów npm przestrzeni `@nexus`, z końcowym ukośnikiem."""
     value = os.environ.get(NPM_REGISTRY_VARIABLE)
     return value.rstrip("/") + "/" if value else None
 
 
 def python_index() -> str | None:
-    """Adres indeksu pakietów Pythona (PEP 503), z końcowym ukośnikiem."""
+    """Funkcja zwraca adres indeksu pakietów Pythona (PEP 503), z końcowym ukośnikiem."""
     value = os.environ.get(PYTHON_INDEX_VARIABLE)
     return value.rstrip("/") + "/" if value else None
 

@@ -34,7 +34,7 @@ export interface FileReport {
   readonly warnings: readonly string[];
 }
 
-/** Pliki źródłowe pod ścieżką (plik albo katalog), bez katalogów zależności i wyników budowy. */
+/** Funkcja zwraca pliki źródłowe pod ścieżką (plik albo katalog), bez katalogów zależności i wyników budowy. */
 export async function collectFiles(path: string): Promise<string[]> {
   if (!(await stat(path)).isDirectory()) return [path];
   const files: string[] = [];

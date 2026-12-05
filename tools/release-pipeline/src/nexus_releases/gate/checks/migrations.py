@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrola „Migracje wstecznie zgodne”: migracje fazy `expand` są wyłącznie addące (wsteczna zgodność schematu)."""
+"""Kontrola „Migracje wstecznie zgodne”: migracje fazy `expand` są wyłącznie addące (wsteczna
+zgodność schematu)."""
 
 from __future__ import annotations
 
@@ -43,7 +44,8 @@ DEFAULT = re.compile(r"\bDEFAULT\s+(?!NULL\b)\S")
 
 
 def statements(content: str) -> list[str]:
-    """Instrukcje SQL bez komentarzy i literałów, wielkimi literami, z jedną spacją."""
+    """Funkcja zwraca instrukcje SQL bez komentarzy i literałów, wielkimi literami, z jedną
+    spacją."""
     clean = LINE_COMMENT.sub("", BLOCK_COMMENT.sub("", content))
     clean = LITERAL.sub("''", clean)
     return [" ".join(entry.split()).upper() for entry in clean.split(";") if entry.strip()]
@@ -81,7 +83,7 @@ def _is_true(node: ast.expr | None) -> bool:
 
 
 def _operation(node: ast.AST) -> tuple[ast.Call, str] | None:
-    """Wywołanie `op.<nazwa>(...)` z modułu Alembica."""
+    """Funkcja zwraca wywołanie `op.<nazwa>(...)` z modułu Alembica."""
     if not isinstance(node, ast.Call):
         return None
     target = node.func
@@ -95,7 +97,8 @@ def _operation(node: ast.AST) -> tuple[ast.Call, str] | None:
 
 
 def _table_reference(call: ast.Call, keyword: str, position: int) -> tuple[str | None, str | None]:
-    """Nazwa tabeli (z argumentu pozycyjnego albo nazwanego) i schemat; None, gdy nie jest literałem."""
+    """Nazwa tabeli (z argumentu pozycyjnego albo nazwanego) i schemat; None, gdy nie jest
+    literałem."""
     value = call.args[position] if len(call.args) > position else _keyword(call, keyword)
     return _text(value), _text(_keyword(call, "schema"))
 
@@ -204,9 +207,10 @@ def _changed_in_pull_request(context: Context) -> set[str] | None:
 @check(20, "Migracje wstecznie zgodne", kinds={"service"})
 def migrations(context: Context) -> Outcome:
     files = [p for p in context.tracked(f"{DIRECTORY}/*") if p.suffix in (".sql", ".py")]
-    # env.py to konfiguracja Alembica, nie migracja
+    # Plik env.py to konfiguracja Alembica, nie migracja
     files = [p for p in files if p.name not in ("__init__.py", "env.py")]
-    # W PR sprawdzane są migracje tego PR; migracje już na main zostały sprawdzone przy ich scaleniu.
+    # W PR sprawdzane są migracje tego PR; migracje już na main zostały sprawdzone przy ich
+    # scaleniu.
     changed = _changed_in_pull_request(context) if context.event == "pr" else None
     if changed is not None:
         files = [p for p in files if context.relative(p) in changed]

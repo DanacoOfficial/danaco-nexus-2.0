@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Repozytorium próbne: czyste przechodzi kontrolę jakości, a każdy z 11 błędów ją zatrzymuje właściwą kontrolą."""
+"""Repozytorium próbne: czyste przechodzi kontrolę jakości, a każdy z 11 błędów ją zatrzymuje
+właściwą kontrolą."""
 
 from __future__ import annotations
 
@@ -103,7 +104,8 @@ def semgrep_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def server_tool_versions(file: Path) -> Path:
-    """Kopia `tool-versions.toml` z wersją `pnpm` zainstalowaną w środowisku testu."""
+    """Funkcja tworzy kopię `tool-versions.toml` z wersją `pnpm` zainstalowaną w środowisku
+    testu."""
     installed = subprocess.run(
         ["pnpm", "--version"], check=True, capture_output=True, text=True
     ).stdout.strip()

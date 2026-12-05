@@ -108,7 +108,7 @@ def test_write_outside_given_directory_is_impossible(tmp_path: Path) -> None:
 # Sekcja obejmuje sieć (KR-2).
 
 
-#: Usługi serwera na pętli zwrotnej: API Nexusa, Qdrant, serwer chmury.
+#: Stała wymienia porty usług serwera na pętli zwrotnej: API Nexusa, Qdrant, serwer chmury.
 SERVER_SERVICES = (8930, 6335, 8940)
 
 
@@ -130,7 +130,7 @@ def test_server_loopback_is_out_of_reach(tmp_path: Path) -> None:
     """Domyślna piaskownica nie ma sieci hosta: API, Qdrant i chmura są nieosiągalne."""
     with _listen() as port:
         with socket.create_connection(("127.0.0.1", port), timeout=5):
-            pass  # z hosta port jest osiągalny — inaczej test niczego by nie dowodził
+            pass  # Z hosta port jest osiągalny — inaczej test niczego by nie dowodził
         ports = (port, *SERVER_SERVICES)
         output = in_sandbox("; ".join(_trial(p) for p in ports), tmp_path)
     assert output.split() == [f"{p}:brak" for p in ports]
@@ -219,8 +219,9 @@ def test_cli_environment_passes_only_cli_settings() -> None:
 
 # Sekcja obejmuje wgląd w system i konfigurację serwera.
 
-#: Ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług, dane kont,
-#: katalogi domowe i dzienniki. ``/danaco/nexus`` poza przestrzenią zadania też nie.
+#: Stała wymienia ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług,
+#: dane kont, katalogi domowe i dzienniki. Ścieżka ``/danaco/nexus`` poza przestrzenią zadania też
+#: nie jest widoczna.
 HIDDEN = (
     "/etc/danaco",
     "/etc/caddy/Caddyfile",
@@ -242,8 +243,8 @@ HIDDEN = (
 )
 
 
-#: Jedyny katalog z ``/etc/danaco`` widoczny w piaskownicy: klucze darmowych API (decyzja
-#: właściciela). Wchodzi do ``_sprawdz_wglad`` jak katalog zamontowany, więc
+#: Stała wskazuje jedyny katalog z ``/etc/danaco`` widoczny w piaskownicy: klucze darmowych API
+#: (decyzja właściciela). Wchodzi do ``_sprawdz_wglad`` jak katalog zamontowany, więc
 #: ``/etc/danaco`` może pokazać wyłącznie ten podkatalog.
 API_KEYS = Path("/etc/danaco/klucze")
 
@@ -404,7 +405,8 @@ def test_only_cli_versions_directory_visible_from_services_in_cli_sandbox(tmp_pa
 
 
 def test_system_not_visible_from_code_terminal(tmp_path: Path, monkeypatch) -> None:
-    """Terminal modułu Kod: polecenie i środowisko z ``project_sandbox_command``."""
+    """Test sprawdza terminal modułu Kod: polecenie i środowisko pochodzą z
+    ``project_sandbox_command``."""
     from nexus_agent.sandbox.project_command import project_sandbox_command
 
     monkeypatch.setenv(*SERVER_VARIABLE)
@@ -422,7 +424,7 @@ def test_system_not_visible_from_code_terminal(tmp_path: Path, monkeypatch) -> N
 
 
 def test_system_not_visible_from_run_program(harness, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    """``run_program``: prawdziwe narzędzie, z pośrednikiem sieci jak w rozmowie."""
+    """Test uruchamia ``run_program``: prawdziwe narzędzie, z pośrednikiem sieci jak w rozmowie."""
     from nexus_agent.tools.base import registry
 
     monkeypatch.setenv(*SERVER_VARIABLE)

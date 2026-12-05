@@ -33,14 +33,15 @@ def create_version(store: Store, wersje: list[str]) -> None:
 
 @pytest.fixture(autouse=True)
 def package_registries(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Adresy rejestrów pakietów wewnętrznych: kontrola `internal_packages` wymaga ich konfiguracji."""
+    """Adresy rejestrów pakietów wewnętrznych: kontrola `internal_packages` wymaga ich
+    konfiguracji."""
     monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_NPM_REGISTRY", "http://npm-registry.example.test/")
     monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_PYTHON_INDEX", "http://python-index.example.test/simple/")
 
 
 @pytest.fixture
 def store(tmp_path: Path) -> Store:
-    """Magazyn składnika `identity` z ośmioma wersjami i bez kanałów."""
+    """Fixture zwraca magazyn składnika `identity` z ośmioma wersjami i bez kanałów."""
     store = component_store(tmp_path / "releases", "identity", tmp_path / "locks")
     create_version(store, WERSJE)
     return store
@@ -50,7 +51,8 @@ MISSING = "20991231-000000-abcdef0"
 
 
 def build_version(store: Store, version: str, *, with_checksum: bool = True) -> Path:
-    """Wersja z plikiem, manifestem sum i (opcjonalnie) sumą manifestu w manifest.json."""
+    """Funkcja tworzy wersję z plikiem, manifestem sum i (opcjonalnie) sumą manifestu w
+    manifest.json."""
     root = store.wersje / version
     files = root / "files"
     files.mkdir(parents=True, exist_ok=True)
@@ -63,7 +65,8 @@ def build_version(store: Store, version: str, *, with_checksum: bool = True) -> 
 
 @pytest.fixture
 def registry(store: Store) -> Store:
-    """Składnik `identity`: trzy zbudowane wersje, przedsionek i wewnętrzna z poprzednią."""
+    """Fixture tworzy składnik `identity`: trzy zbudowane wersje, przedsionek i wewnętrzna z
+    poprzednią."""
     for version in WERSJE[:3]:
         build_version(store, version)
     for version in WERSJE[:3]:

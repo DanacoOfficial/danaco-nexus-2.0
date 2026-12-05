@@ -67,7 +67,7 @@ def cluster_with_roles(cluster: Cluster) -> Cluster:
 
 @pytest.fixture(scope="module")
 def schema_database(cluster_with_roles: Cluster) -> Cluster:
-    """Baza z zastosowanymi wszystkimi migracjami modułu."""
+    """Fixture zwraca bazę z zastosowanymi wszystkimi migracjami modułu."""
     created = database(cluster_with_roles, "schema_check")
     command.upgrade(build_config(created.url, VERSIONS), "head")
     return created
@@ -80,7 +80,8 @@ def user_id() -> uuid.UUID:
 
 @pytest.fixture
 def connection(schema_database: Cluster, user_id: uuid.UUID) -> Iterator[Connection]:
-    """Transakcja w roli aplikacji z ustawionym podmiotem; wycofywana po teście."""
+    """Fixture otwiera transakcję w roli aplikacji z ustawionym podmiotem i wycofuje ją po
+    teście."""
     with psycopg.connect(schema_database.conninfo) as opened:
         opened.execute("SET LOCAL ROLE builder_app")
         opened.execute("SELECT set_config('app.sub', %s, true)", (str(user_id),))

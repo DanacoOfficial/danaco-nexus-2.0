@@ -80,7 +80,7 @@ def _host(address: str) -> str:
 
 
 def _cdn_notes(source: Path) -> list[str]:
-    """Odwołania do zasobów z sieci (CDN) i kroje wczytywane z serwerów Google."""
+    """Wzorzec wykrywa odwołania do zasobów z sieci (CDN) i kroje wczytywane z serwerów Google."""
     from_network = 0
     servers: dict[str, int] = {}
     for content in _texts(source, "*.html"):
@@ -115,7 +115,7 @@ def _cdn_notes(source: Path) -> list[str]:
 
 
 def _canonical_notes(source: Path) -> list[str]:
-    """Podstrony wskazujące cudzy adres jako własny (``canonical`` i ``og:url``)."""
+    """Funkcja zwraca podstrony wskazujące cudzy adres jako własny (``canonical`` i ``og:url``)."""
     canonical: dict[str, int] = {}
     for content in _texts(source, "*.html"):
         for match in CANONICAL_ADDRESS.finditer(content):

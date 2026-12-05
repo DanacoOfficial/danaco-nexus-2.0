@@ -25,7 +25,7 @@ from nexus_releases.symlinks import (
     without_duplicates,
 )
 
-#: Wersje w kolejności budowy.
+#: Funkcja zwraca wersje w kolejności budowy.
 WERSJE = [f"2026010{numer}-120000-abc{numer:04d}" for numer in range(1, 9)]
 
 

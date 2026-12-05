@@ -29,7 +29,8 @@ DEFAULT_TEMPLATE = binding_file(
 )
 SUFFIX = ".tmpl"
 PLACEHOLDER = re.compile(r"\{%([a-z_]+)%\}")
-#: pliki, których treść jest w całości zarządzana szablonem (kontrola jakości „Pliki szablonu”)
+#: Stała wymienia pliki, których treść jest w całości zarządzana szablonem (kontrola jakości „Pliki
+#: szablonu”)
 MANAGED_FILES = (
     ".npmrc",
     ".quality-check.toml",
@@ -38,7 +39,7 @@ MANAGED_FILES = (
     "ruff.toml",
     "eslint.rules.mjs",
 )
-#: pliki Pythona szkieletu; repozytorium bez profilu `python` ich nie ma
+#: Stała wymienia pliki Pythona szkieletu; repozytorium bez profilu `python` ich nie ma
 PYTHON_FILES = ("pyproject.toml", ".python-version", "ruff.toml")
 
 
@@ -47,7 +48,7 @@ def uses_python(entry: RepositoryEntry) -> bool:
 
 
 def managed_files(entry: RepositoryEntry) -> tuple[str, ...]:
-    """Pliki zarządzane szablonem w repozytorium tego wpisu rejestru."""
+    """Funkcja zwraca pliki zarządzane szablonem w repozytorium tego wpisu rejestru."""
     if uses_python(entry):
         return MANAGED_FILES
     return tuple(name for name in MANAGED_FILES if name not in PYTHON_FILES)
@@ -79,7 +80,8 @@ def variables(entry: RepositoryEntry, tool_versions: dict[str, Any]) -> dict[str
 
 
 def render(template: Path, values: dict[str, str]) -> dict[str, str]:
-    """Pliki szkieletu jako ścieżka względna (bez `.tmpl`) i treść po podstawieniu wartości."""
+    """Funkcja zwraca pliki szkieletu jako ścieżkę względną (bez `.tmpl`) i treść po podstawieniu
+    wartości."""
     if not template.is_dir():
         raise UsageError(f"Brak katalogu szablonu {template}.")
     files: dict[str, str] = {}

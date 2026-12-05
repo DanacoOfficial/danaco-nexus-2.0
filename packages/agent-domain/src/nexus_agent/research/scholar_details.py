@@ -21,7 +21,7 @@ from urllib.parse import quote
 
 import httpx
 
-# --- Zapytania ------------------------------------------------------------------------------
+# Sekcja obejmuje Zapytania.
 from nexus_agent.research.scholar import (
     Query,
     _arxiv_text,

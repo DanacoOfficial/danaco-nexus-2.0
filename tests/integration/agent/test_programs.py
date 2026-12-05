@@ -44,7 +44,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 @pytest.fixture
 def registry_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Katalog serwera w miniaturze: programy z wywołaniem, bez niego i ukryte."""
+    """Funkcja buduje katalog serwera w miniaturze: programy z wywołaniem, bez niego i ukryte."""
     directory = tmp_path / "rejestr"
     directory.mkdir()
     program = tmp_path / "program"
@@ -197,14 +197,14 @@ def test_heavy_programs_go_through_queue() -> None:
     assert _heavy("ocr-vlm") and _heavy("/danaco-nexus/danaco-programs/bin/bielik-minitron") and _heavy("pllum")
     assert _heavy("moondream") and _heavy("bash", "t.sh", "madlad --tekst plik.txt")
     assert _heavy("/danaco-nexus/danaco-programs/srodowiska/awatar-musetalk/bin/python")
-    # Ciężki model wołany ze skryptu bash też idzie przez kolejkę.
+    # Ciężki model wołany ze skryptu bash też trafia do kolejki.
     assert _heavy("bash", "run.sh", "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu")
     assert _heavy(
         "/danaco-nexus/danaco-programs/srodowiska/wideo/bin/python", "/danaco-nexus/danaco-programs/practical-rife/x.py"
     )
     assert not _heavy("typst") and not _heavy("bash", "echo raport > wynik.txt")
     assert not _heavy("/danaco-nexus/danaco-programs/srodowiska/dzwiek/bin/python", "glosnosc.py")
-    # Układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
+    # Test sprawdza układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
     assert _heavy("/danaco-nexus/danaco-programs/wideo/awatary/musetalk/srodowisko/bin/python")
     assert _heavy("/danaco-nexus/danaco-programs/dzwiek/lektor/f5/srodowisko/bin/python")
     assert _heavy("acestep-ace-lm", "--request", "podklad.json")
@@ -215,13 +215,15 @@ def test_heavy_programs_go_through_queue() -> None:
     )
     assert not _heavy("/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
     assert not _heavy("python (dzwiek)") and not _heavy("python (narzedzia)")
-    # Modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja katalogu 28.09.2026).
+    # Test obejmuje modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja
+    # katalogu 28.09.2026).
     assert _heavy("florence2") and _heavy("/danaco-nexus/danaco-programs/bin/pycaps") and _heavy("easyocr")
     assert _heavy("paddleocr", "pp_structurev3", "-i", "skan.png") and _heavy("python-paddleocr")
     assert _heavy("bash", "ocr.sh", "paddleocr ocr -i strona.png --lang pl")
     assert _heavy("pbrt", "scena.pbrt") and _heavy("python-bpy") and _heavy("NatronRenderer")
     assert _heavy("/danaco-nexus/danaco-programs/bin/sonarqube", "start")
-    # Bez fałszywych trafień: lekki program o tym samym przedrostku, klient SonarQube, nazwy plików.
+    # Test pilnuje braku fałszywych trafień: lekki program o tym samym przedrostku, klient
+    # SonarQube, nazwy plików.
     assert not _heavy("pbrt-imgtool", "convert", "a.exr") and not _heavy("sonar-scanner")
     assert not _heavy("bash", "skrypt.sh", "cat wynik_easyocr.json raport-pycaps.txt")
     assert not _heavy("python (dzwiek)", "florence2_opis.py")
@@ -461,7 +463,7 @@ def test_real_openscad_program_produces_stl(harness: ToolHarness) -> None:
 
 
 def test_writable_file_covers_toolchain(tmp_path: Path) -> None:
-    """Blokada Fluttera: jeden plik do zapisu w katalogu tylko do odczytu — podpięty po nim."""
+    """Blokada Fluttera to jeden plik do zapisu w katalogu tylko do odczytu — podpięty po nim."""
     source = tmp_path / "blokada"
     source.touch()
     target = tmp_path / "sdk" / "lockfile"

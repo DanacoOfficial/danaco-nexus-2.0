@@ -30,7 +30,7 @@ SUMMARY_COUNTS = re.compile(
 
 
 def interpreter(context: Context) -> str:
-    """Środowisko repozytorium (`.venv`) albo pytest serwera."""
+    """Funkcja zwraca środowisko repozytorium (`.venv`) albo pytest serwera."""
     local = context.directory / ".venv" / "bin" / "python"
     return str(local) if local.is_file() else "python3"
 
@@ -52,7 +52,7 @@ def collected_count(output: str) -> int | None:
 
 
 def summary(output: str) -> dict[str, int]:
-    """Liczby z ostatniego wiersza podsumowania pytest (`-q` i zwykłego)."""
+    """Funkcja zwraca liczby z ostatniego wiersza podsumowania pytest (`-q` i zwykłego)."""
     for line in reversed(output.splitlines()):
         line = line.strip()
         if " in " in line and SUMMARY_COUNTS.search(line):
@@ -68,7 +68,8 @@ def _options(context: Context, python: str) -> list[str]:
 
 
 def failed_tests(output: str) -> list[str]:
-    """Identyfikatory niezaliczonych testów z krótkiego podsumowania pytest (-rfE)."""
+    """Funkcja zwraca identyfikatory niezaliczonych testów z krótkiego podsumowania pytest
+    (-rfE)."""
     return list(dict.fromkeys(FAILED_LINE.findall(output)))
 
 

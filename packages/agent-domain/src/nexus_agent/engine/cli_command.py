@@ -77,7 +77,8 @@ def cli_in_sandbox(
     bo proces ``bwrap`` jest w piaskownicy procesem 1 i jego ``/proc/1/environ`` da się odczytać.
     """
     if command and command[0] == settings.claude_bin:
-        # Dowiązanie (na przykład /danaco/uslugi/claude/bin/claude-uslugi) prowadzi do katalogu wersji, a do
+        # Dowiązanie (na przykład /danaco/uslugi/claude/bin/claude-uslugi) prowadzi do katalogu
+        # wersji, a do
         # piaskownicy wchodzi tylko ten katalog (cli_directory) — w środku CLI startuje spod ścieżki
         # docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
         command = [str(cli_path(settings)), *command[1:]]
@@ -119,7 +120,8 @@ def cli_in_sandbox(
 
 
 def cli_path(settings: Settings) -> Path:
-    """Binarka Claude Code CLI po rozwiązaniu dowiązań (``DANACO_NEXUS_2_CLAUDE_BIN`` bywa dowiązaniem)."""
+    """Binarka Claude Code CLI po rozwiązaniu dowiązań (``DANACO_NEXUS_2_CLAUDE_BIN`` bywa
+    dowiązaniem)."""
     return Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve()
 
 
@@ -139,7 +141,7 @@ def node_bin(settings: Settings) -> str:
 
 
 def _tool_rules(settings: Settings, options: RunOptions) -> tuple[list[str], list[str], list[str]]:
-    """Narzędzia sesji oraz listy ``--allowed-tools`` i ``--disallowed-tools``."""
+    """Funkcja zwraca narzędzia sesji oraz listy ``--allowed-tools`` i ``--disallowed-tools``."""
     tools = session_tools(settings, options)
     allowed = [
         *ALLOWED_TOOLS,
@@ -165,7 +167,7 @@ def build_command(
     options: RunOptions | None = None,
     files: RunFiles | None = None,
 ) -> list[str]:
-    """Polecenie ``claude -p`` (treść zadania przekazywana na stdin).
+    """Funkcja buduje polecenie ``claude -p`` (treść zadania przekazywana na stdin).
 
     Wszystko, co wiąże agenta, idzie mechanizmami CLI: instrukcja i fragment trybu w plikach,
     plik ``--settings`` profilu (``cli_profiles``), definicje podagentów, jawny tryb uprawnień
@@ -214,8 +216,8 @@ def build_command(
 
 
 def _optional_flags(settings: Settings, options: RunOptions, files: RunFiles) -> list[str]:
-    """Flagi zależne od konfiguracji i trybu: dopisek trybu, podagenci, model zapasowy, effort,
-    limit tur."""
+    """Funkcja zwraca flagi zależne od konfiguracji i trybu: dopisek trybu, podagenci, model
+    zapasowy, effort, limit tur."""
     command: list[str] = []
     if files.mode.is_file():
         command += ["--append-system-prompt-file", str(files.mode)]

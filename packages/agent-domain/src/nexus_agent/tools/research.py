@@ -29,7 +29,7 @@ from nexus_agent.tools.base import (
 )
 from nexus_agent.tools.research_support import fetch_source, s2_key
 
-# --- Strony WWW i wyszukiwanie ----------------------------------------------------------------
+# Sekcja obejmuje Strony WWW i wyszukiwanie.
 
 
 class FetchPageInput(ToolInput):
@@ -92,7 +92,7 @@ def web_search_tool(ctx: ToolContext, args: WebSearchInput) -> ToolResult:
     )
 
 
-# --- Prace naukowe ----------------------------------------------------------------------------
+# Sekcja obejmuje Prace naukowe.
 
 
 class ScholarSearchInput(ToolInput):

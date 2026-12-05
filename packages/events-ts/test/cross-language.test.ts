@@ -31,7 +31,8 @@ function pythonCommand(): string[] | null {
   const uv = spawnSync("sh", ["-c", "command -v uv"]).stdout.toString().trim();
   if (uv === "") return null;
   const command = [uv, "run", "--python", "3.12", "--no-sync", "python"];
-  // bez zsynchronizowanego środowiska platforma/ partner nie zaimportuje nexus_events: test pomijany, nie czerwony
+  // Bez zsynchronizowanego środowiska platforma/ partner nie zaimportuje nexus_events: test jest pomijany, nie
+  // czerwony
   const probe = spawnSync(command[0] as string, [...command.slice(1), "-c", "import nexus_events"], {
     cwd: PYTHON_PROJECT,
     timeout: 60_000,
@@ -40,7 +41,7 @@ function pythonCommand(): string[] | null {
 }
 
 const python = pythonCommand();
-// pełna kontrola jakości ustawia DANACO_NEXUS_2_EVENTS_TEST_REQUIRE_PYTHON=1: brak partnera Pythona jest wtedy błędem, nie pominięciem
+// Pełna kontrola jakości ustawia DANACO_NEXUS_2_EVENTS_TEST_REQUIRE_PYTHON=1: brak partnera Pythona jest wtedy błędem, nie pominięciem
 if (python === null && process.env["DANACO_NEXUS_2_EVENTS_TEST_REQUIRE_PYTHON"] === "1") {
   throw new Error("test krzyżowy wymaga interpretera z nexus_events (DANACO_NEXUS_2_EVENTS_TEST_PYTHON albo uv sync w platforma/)");
 }

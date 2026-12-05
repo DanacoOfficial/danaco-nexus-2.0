@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Podpis i weryfikacja manifestu wersji: `cosign sign-blob` kluczem rejestru, bez dziennika przejrzystości."""
+"""Podpis i weryfikacja manifestu wersji: `cosign sign-blob` kluczem rejestru, bez dziennika
+przejrzystości."""
 
 from __future__ import annotations
 
@@ -27,7 +28,8 @@ def _tail(output: str) -> str:
 
 
 def sign(manifest: Path, key: Path, password_file: Path) -> Path:
-    """Zapisuje `manifest.json.bundle` obok manifestu; hasło klucza trafia tylko do środowiska cosign."""
+    """Zapisuje `manifest.json.bundle` obok manifestu; hasło klucza trafia tylko do środowiska
+    cosign."""
     bundle = manifest.with_name(BUNDLE_FILE)
     try:
         password = password_file.read_text(encoding="utf-8").strip()
@@ -58,7 +60,8 @@ def sign(manifest: Path, key: Path, password_file: Path) -> Path:
 
 
 def verify(manifest: Path, public_key: Path) -> None:
-    """`cosign verify-blob` kluczem publicznym; odmowa przy każdym kodzie różnym od 0."""
+    """Funkcja wywołuje `cosign verify-blob` kluczem publicznym; odmawia przy każdym kodzie różnym
+    od 0."""
     bundle = manifest.with_name(BUNDLE_FILE)
     result = run_command(
         [

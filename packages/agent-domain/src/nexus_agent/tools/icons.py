@@ -47,7 +47,7 @@ HUE = re.compile(r"^(#[0-9A-Fa-f]{3,8}|currentColor|[A-Za-z]{3,20})$")
 ICON_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}:[a-z0-9][a-z0-9._-]{0,59}$")
 
 
-# --- ikony ------------------------------------------------------------------------------------
+# Sekcja obejmuje ikony.
 
 #: Zbiory o spójnym rysunku stawiamy wyżej w wynikach — inaczej wygrywają zbiory przypadkowe.
 FIRST_CHOICE_SETS = (
@@ -286,7 +286,7 @@ def icon_find(ctx: ToolContext, args: IconInput) -> ToolResult:
     )
 
 
-# --- odchudzanie plików strony ----------------------------------------------------------------
+# Sekcja obejmuje odchudzanie plików strony.
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

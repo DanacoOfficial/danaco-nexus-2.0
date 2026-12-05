@@ -59,7 +59,7 @@ def programs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _entry(command: str, path: Path, area: str, **fields: str) -> dict[str, str]:
-    """Wpis rejestru programów serwera: polecenie, ścieżka, dziedzina i opisy."""
+    """Funkcja zwraca wpis rejestru programów serwera: polecenie, ścieżka, dziedzina i opisy."""
     return {"polecenie": command, "sciezka": str(path), "dzial": area, **fields}
 
 
@@ -145,7 +145,7 @@ def test_open_area_lists_all_programs_with_short_description(
         )
     (registry_dir / "rozne.json").write_text(json.dumps(entries), encoding="utf-8")
     areas_programs = program_catalog.areas_programs("dzwiek")
-    # Wszystkie, bez skrótów „i N innych” i bez ucinania opisu.
+    # Wykaz zawiera wszystkie pozycje, bez skrótów „i N innych” i bez ucinania opisu.
     assert len(areas_programs) == 31
     assert areas_programs[0] == ("efekt-00", "Efekt numer 0.")
     assert ("lilypond", "Składa nuty z zapisu tekstowego do PDF i MIDI.") in areas_programs
@@ -155,7 +155,8 @@ def test_open_area_lists_all_programs_with_short_description(
 
 
 def test_program_without_working_mode_has_denial_reason_and_deleted_entries_leave_lists() -> None:
-    """linkicc nie buduje device linku w tej kompilacji — odmowa z powodem; wpisy usunięte z \
+    """Program linkicc nie buduje device linku w tej kompilacji — odmowa z powodem; wpisy usunięte z
+    \
     rejestru
     (rust-gdbgui, ct2-openai-gpt2-converter) nie zostawiają śladu w wykazach odmów i nazw \
     zastępczych."""
@@ -398,8 +399,8 @@ def test_missing_server_directory_does_not_break_instructions_or_diagnostics(
     not program_catalog.REGISTRY.is_dir(), reason="katalog programów serwera tylko na serwerze"
 )
 def test_real_catalog_lists_all_areas_at_start_without_programs() -> None:
-    """Wszystkie dziedziny z dzialy.json (dziś 15) z opisem; instrukcja systemowa bez
-    wykazu i mała."""
+    """Test sprawdza wszystkie dziedziny z dzialy.json (dziś 15) z opisem; instrukcja systemowa jest
+    bez wykazu i mała."""
     descriptions = program_catalog.sections_descriptions()
     areas = program_catalog.areas()
     assert set(areas) == set(descriptions), "każda dziedzina katalogu ma programy dla agenta"

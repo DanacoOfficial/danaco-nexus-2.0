@@ -10,8 +10,10 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Nakładka utwardzająca `nexus-releases-seal`: utwardza wersję rejestru wydań po przyjęciu.
 
-Uruchamia ją administrator środowiska (uprawnienia wyższe niż konto potoku) dla konta wskazanego zmienną
-`DANACO_NEXUS_2_RELEASES_PIPELINE_ACCOUNT`; katalog rejestru wskazuje `DANACO_NEXUS_2_RELEASES_DIR`. Plik jest samodzielny
+Uruchamia ją administrator środowiska (uprawnienia wyższe niż konto potoku) dla konta wskazanego
+zmienną
+`DANACO_NEXUS_2_RELEASES_PIPELINE_ACCOUNT`; katalog rejestru wskazuje `DANACO_NEXUS_2_RELEASES_DIR`.
+Plik jest samodzielny
 (tylko biblioteka standardowa), więc można go zainstalować poza repozytorium, które nie jest zaufane
 dla uprzywilejowanego konta. Jedna operacja: katalog `<wersja>.tmp` składnika
 (albo wersji ekosystemu) dostaje dowiązania twarde do niezmienionych plików poprzedniej wersji,
@@ -87,7 +89,8 @@ def _same_content(candidate: Path, descriptor: int, size: int) -> bool:
 
 
 def _link_unchanged(name: str, dir_fd: int, previous: Path) -> None:
-    """Zastępuje plik dowiązaniem twardym do pliku poprzedniej wersji o tej samej treści i trybie."""
+    """Zastępuje plik dowiązaniem twardym do pliku poprzedniej wersji o tej samej treści i
+    trybie."""
     if not stat.S_ISREG(os.stat(name, dir_fd=dir_fd, follow_symlinks=False).st_mode):
         return
     descriptor = _open_regular(name, dir_fd)
@@ -116,7 +119,8 @@ def _lock_entry(name: str, dir_fd: int, owner: tuple[int, int] | None) -> None:
 
 
 def _take_directory(dir_fd: int, owner: tuple[int, int] | None) -> None:
-    """Zmienia właściciela i odbiera zapis grupie i innym; zapis roota zostaje do końca przejścia."""
+    """Zmienia właściciela i odbiera zapis grupie i innym; zapis roota zostaje do końca
+    przejścia."""
     if owner is not None:
         os.fchown(dir_fd, *owner)
     os.fchmod(dir_fd, stat.S_IMODE(os.fstat(dir_fd).st_mode) & ~(stat.S_IWGRP | stat.S_IWOTH))
@@ -127,7 +131,8 @@ def _lock_directory(dir_fd: int) -> None:
 
 
 def harden(top: Path, previous: Path | None, *, owner: tuple[int, int] | None) -> None:
-    """Dwa przejścia: z góry na dół (blokada katalogu, potem wpisy), z dołu do góry (zapis off)."""
+    """Funkcja wykonuje dwa przejścia: z góry na dół (blokada katalogu, potem wpisy), z dołu do góry
+    (zapis off)."""
     for directory, _, files, dir_fd in os.fwalk(top, topdown=True, follow_symlinks=False):
         relative = Path(directory).relative_to(top)
         _take_directory(dir_fd, owner)

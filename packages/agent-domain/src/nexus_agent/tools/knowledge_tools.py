@@ -35,7 +35,7 @@ from nexus_agent.tools.base import (
 )
 from nexus_agent.tools.documents_index import knowledge_base
 
-# --- Baza wiedzy ------------------------------------------------------------------------------
+# Sekcja obejmuje Baza wiedzy.
 from nexus_agent.tools.research_support import (
     account_entry,
     fetch_source,

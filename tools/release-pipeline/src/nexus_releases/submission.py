@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Przesyłka w skrzynce przyjęć: sumy plików i przeniesienie `work/` — `ready/` jednym `rename(2)`."""
+"""Przesyłka w skrzynce przyjęć: sumy plików i przeniesienie `work/` — `ready/` jednym
+`rename(2)`."""
 
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ def submission_name(repository: str, version: str) -> str:
 
 
 def list_files(directory: Path) -> list[str]:
-    """Ścieżki względne plików przesyłki (bez `SHA256SUMS`) w kolejności bajtowej."""
+    """Funkcja zwraca ścieżki względne plików przesyłki (bez `SHA256SUMS`) w kolejności bajtowej."""
     names = [
         file.relative_to(directory).as_posix()
         for file in directory.rglob("*")

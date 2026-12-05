@@ -124,7 +124,7 @@ SYSTEM_LINKS = (
 TOOLCHAIN = Path("/danaco-nexus/danaco-programs")
 
 
-# --- pliki z sekretami w łańcuchu narzędzi -------------------------------------------------
+# Sekcja obejmuje pliki z sekretami w łańcuchu narzędzi.
 #
 # Łańcuch narzędzi jest montowany w całości, a leżą w nim wydania wzorcowe aplikacji z plikami
 # ``.env`` (hasła baz, klucze aplikacji), tokeny (``gh.env``) i dane logowania do rejestrów —
@@ -213,7 +213,7 @@ ALLOWED_ENV_VARS = (
 )
 
 
-# --- środowisko programów serwera ----------------------------------------------------------
+# Sekcja obejmuje środowisko programów serwera.
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
 # (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs`` i
@@ -292,7 +292,7 @@ BUILD_MEMORY_CHECK_S = 3600.0
 SIZE_MARKER = ".rozmiar-sprawdzony"
 
 
-# --- programy piszące we własnej instalacji ------------------------------------------------
+# Sekcja obejmuje programy piszące we własnej instalacji.
 #
 # Łańcuch narzędzi jest w piaskownicy tylko do odczytu, a kilka programów pisze przy pracy we
 # własnej instalacji, czego nie da się przekierować zmienną (audyt programów tylko do odczytu,
@@ -300,7 +300,8 @@ SIZE_MARKER = ".rozmiar-sprawdzony"
 # zakłada ``.gradle``, ``build`` i ``.kotlin`` w katalogu wtyczki Gradle
 # ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build” i wymaga zapisywalnego
 # katalogu — bez tego „The settings are not yet available for build.”); Lighthouse (``smokehouse``)
-# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: ``/danaco-nexus/danaco-programs``
+# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela:
+# ``/danaco-nexus/danaco-programs``
 # bez zapisu i bez kopii programów w zadaniach):
 #
 # * plik zmieniany w miejscu (blokada) — pusty plik zadania podpięty na jego miejsce;

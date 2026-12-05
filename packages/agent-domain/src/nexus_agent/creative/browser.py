@@ -62,7 +62,7 @@ class BrowserError(Exception):
 
 #: Najdłuższa ścieżka gniazda uniksowego (``sun_path`` ma 108 bajtów razem z zerem końcowym).
 SOCKET_PATH_LIMIT = 107
-#: Nazwa gniazda konta: 32 znaki szesnastkowe identyfikatora i rozszerzenie.
+#: Funkcja zwraca nazwę gniazda konta: 32 znaki szesnastkowe identyfikatora i rozszerzenie.
 SOCKET_NAMES_LENGTH = 32 + len(".sock")
 
 _warned_of_tmp = False
@@ -109,7 +109,8 @@ SCREEN_VARIABLES = frozenset({"DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"})
 
 
 class Browser:
-    """Uchwyt do procesu sterownika; jeden na proces serwera MCP (czyli na zadanie)."""
+    """Klasa jest uchwytem do procesu sterownika; powstaje jeden na proces serwera MCP (czyli na
+    zadanie)."""
 
     def __init__(self, owner: uuid.UUID | None = None) -> None:
         self._owner = owner
@@ -121,7 +122,8 @@ class Browser:
 
     @property
     def owner(self) -> uuid.UUID:
-        """Konto sesji: jawne albo z ``DANACO_NEXUS_2_OWNER_ID`` serwera MCP zadania."""
+        """Funkcja zwraca konto sesji: jawne albo z ``DANACO_NEXUS_2_OWNER_ID`` serwera MCP
+        zadania."""
         if self._owner is not None:
             return self._owner
         text = os.environ.get("DANACO_NEXUS_2_OWNER_ID", "")
@@ -197,7 +199,7 @@ class Browser:
             raise BrowserError("Brak sterownika przeglądarki na serwerze.")
         if not Path(NODE).exists():
             raise BrowserError("Brak środowiska Node do uruchomienia przeglądarki.")
-        self._release_proxy()  # po padzie poprzedniego sterownika stary pośrednik nie może zostać
+        self._release_proxy()  # Po padzie poprzedniego sterownika stary pośrednik nie może zostać
         self._start_proxy()
         try:
             return subprocess.Popen(

@@ -32,11 +32,11 @@ INPAINT_WORK_SIDE = 640
 
 
 class ImageOpError(ValueError):
-    """Nieprawidłowe parametry obróbki obrazu."""
+    """Wyjątek oznacza nieprawidłowe parametry obróbki obrazu."""
 
 
 def parse_color(value: str) -> tuple[int, int, int, int]:
-    """Kolor ``#rgb``, ``#rrggbb`` lub ``#rrggbbaa`` jako RGBA."""
+    """Funkcja zamienia kolor ``#rgb``, ``#rrggbb`` lub ``#rrggbbaa`` na RGBA."""
     match = HEX_COLOR.fullmatch((value or "").strip())
     if not match:
         raise ImageOpError(f"Nieprawidłowy kolor: {value!r} (oczekiwano np. #ffffff).")
@@ -68,7 +68,8 @@ def linear_gradient(
     end: tuple[int, int, int, int],
     angle: float,
 ) -> Image.Image:
-    """Gradient liniowy RGBA; kąt w stopniach (0 = z lewej do prawej, 90 = z góry na dół)."""
+    """Funkcja tworzy gradient liniowy RGBA; kąt podaje się w stopniach (0 = z lewej do prawej, 90 =
+    z góry na dół)."""
     width, height = size
     radians = np.deg2rad(angle)
     direction = np.array([np.cos(radians), np.sin(radians)])
@@ -81,7 +82,8 @@ def linear_gradient(
 
 
 def _subject_free_background(original: Image.Image, alpha: np.ndarray) -> Image.Image:
-    """Tło bez obiektu: obszar obiektu wypełniony inpaintingiem (mniej poświaty po rozmyciu)."""
+    """Funkcja zwraca tło bez obiektu: obszar obiektu wypełnia inpaintingiem (mniej poświaty po
+    rozmyciu)."""
     rgb = np.asarray(original.convert("RGB"))
     height, width = alpha.shape
     scale = min(1.0, INPAINT_WORK_SIDE / max(width, height))
@@ -160,7 +162,8 @@ def erase_with_mask(
 def regions_mask(
     size: tuple[int, int], regions: list[tuple[float, float, float, float]]
 ) -> Image.Image:
-    """Maska z prostokątów podanych ułamkami wymiarów obrazu (x, y, szerokość, wysokość)."""
+    """Funkcja buduje maskę z prostokątów podanych ułamkami wymiarów obrazu (x, y, szerokość,
+    wysokość)."""
     width, height = size
     mask = np.zeros((height, width), np.uint8)
     for x, y, w, h in regions:

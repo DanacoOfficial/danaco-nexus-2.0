@@ -129,7 +129,7 @@ def test_existing_files_are_not_overwritten(tmp_path: Path) -> None:
     status = subprocess.run(
         ["git", "status", "--porcelain"], cwd=directory, capture_output=True, text=True, check=True
     ).stdout
-    # pliki kodu spoza szkieletu nie trafiają do commita szkieletu
+    # Pliki kodu spoza szkieletu nie trafiają do commita szkieletu
     assert status.splitlines() == ["?? apps/"]
 
 

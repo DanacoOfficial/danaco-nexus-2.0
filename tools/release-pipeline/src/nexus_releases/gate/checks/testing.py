@@ -98,7 +98,7 @@ def count_tests(context: Context) -> Outcome:
 
 
 def base_coverage(context: Context, language: str) -> float | None:
-    """Pokrycie wersji z kanału `internal`: `gate.coverage.<język>` jej manifestu."""
+    """Funkcja zwraca pokrycie wersji z kanału `internal`: `gate.coverage.<język>` jej manifestu."""
     version = base_version_directory(context)
     if version is None:
         return None

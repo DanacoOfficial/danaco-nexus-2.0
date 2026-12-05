@@ -31,7 +31,8 @@ pytestmark = sandbox_mark
 
 
 def _chain_with_secrets(directory: Path) -> dict[str, str]:
-    """Atrapa łańcucha narzędzi: pliki z sekretami i pliki potrzebne programom (ścieżka — treść)."""
+    """Funkcja tworzy atrapę łańcucha narzędzi: pliki z sekretami i pliki potrzebne programom
+    (ścieżka — treść)."""
     files = {
         "web/sklep/program/.env": "APP_SECRET=tajne\n",
         "web/sklep/program/.env.example": "APP_SECRET=\n",

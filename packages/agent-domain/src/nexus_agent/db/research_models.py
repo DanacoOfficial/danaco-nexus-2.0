@@ -29,7 +29,8 @@ from nexus_agent.db import ADMIN_OWNER, Base, JsonType, UtcDateTime, utcnow
 
 
 class KnowledgeCollection(Base):
-    """Kolekcja bazy wiedzy (odpowiednik „Wisebase”): zbiór źródeł i notatek na jeden temat."""
+    """Model opisuje kolekcję bazy wiedzy (odpowiednik „Wisebase”): zbiór źródeł i notatek na jeden
+    temat."""
 
     __tablename__ = "research_collections"
 
@@ -44,7 +45,7 @@ class KnowledgeCollection(Base):
 
 
 class KnowledgeSource(Base):
-    """Źródło w kolekcji: strona WWW, plik, praca naukowa albo wklejony tekst."""
+    """Model opisuje źródło w kolekcji: stronę WWW, plik, pracę naukową albo wklejony tekst."""
 
     __tablename__ = "research_sources"
 
@@ -52,7 +53,7 @@ class KnowledgeSource(Base):
     collection_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("research_collections.id", ondelete="CASCADE"), index=True
     )
-    # strona | plik | praca | tekst
+    # Pole przyjmuje wartości: strona, plik, praca, tekst.
     kind: Mapped[str] = mapped_column(String(20), default="strona")
     url: Mapped[str] = mapped_column(String(2000), default="")
     title: Mapped[str] = mapped_column(String(500), default="")
@@ -69,7 +70,7 @@ class KnowledgeSource(Base):
 
 
 class KnowledgeNote(Base):
-    """Notatka w kolekcji (własna albo agenta), opcjonalnie powiązana ze źródłem."""
+    """Model opisuje notatkę w kolekcji (własną albo agenta), opcjonalnie powiązaną ze źródłem."""
 
     __tablename__ = "research_notes"
 
@@ -88,7 +89,7 @@ class KnowledgeNote(Base):
 
 
 class ResearchReport(Base):
-    """Badanie (Deep Research / Scholar Research) prowadzone w osobnej rozmowie.
+    """Model opisuje badanie (Deep Research / Scholar Research) prowadzone w osobnej rozmowie.
 
     Treścią raportu jest odpowiedź agenta w rozmowie ``conversation_id``.
     """
@@ -99,10 +100,10 @@ class ResearchReport(Base):
     conversation_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("conversations.id", ondelete="CASCADE"), index=True
     )
-    # deep | scholar
+    # Pole przyjmuje wartości: deep, scholar.
     kind: Mapped[str] = mapped_column(String(20), default="deep")
     question: Mapped[str] = mapped_column(Text)
-    # quick | standard | deep
+    # Pole przyjmuje wartości: quick, standard, deep.
     depth: Mapped[str] = mapped_column(String(20), default="standard")
     collection_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("research_collections.id", ondelete="SET NULL"), nullable=True

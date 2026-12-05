@@ -337,7 +337,7 @@ async def _attach_to_ongoing(
 ) -> dict[str, Any] | None:
     """Wiadomość do rozmowy z trwającym zadaniem; ``None``, gdy rozmowa jest wolna.
 
-    * zadanie pracuje — wiadomość staje się dopiskiem, który agent dostaje po bieżącym
+    * Gdy zadanie pracuje, wiadomość staje się dopiskiem, który agent dostaje po bieżącym
       kroku (``engine.follow_ups``); odpowiedź niesie ``dopisek`` z jego identyfikatorem,
     * zadanie czeka w kolejce — wiadomość dołącza do jego treści (``dolaczona``),
     * zadanie właśnie się zatrzymuje — wiadomość otwiera następne, które ruszy zaraz po nim.

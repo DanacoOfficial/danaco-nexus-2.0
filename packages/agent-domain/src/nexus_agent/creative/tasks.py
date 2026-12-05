@@ -41,7 +41,7 @@ FINISHED_TTL_SECONDS = 6 * 3600
 
 @dataclass
 class Job:
-    """Zadanie modułu: stan, postęp, wynik albo błąd."""
+    """Klasa opisuje zadanie modułu: stan, postęp, wynik albo błąd."""
 
     kind: str
     owner: uuid.UUID | None = None
@@ -67,7 +67,7 @@ class Job:
 
 
 class JobRegistry:
-    """Zadania w tle jednego procesu API."""
+    """Klasa zarządza zadaniami w tle jednego procesu API."""
 
     def __init__(self) -> None:
         self._jobs: dict[str, Job] = {}
@@ -143,7 +143,7 @@ class JobRegistry:
 
 
 def job_registry(app: FastAPI) -> JobRegistry:
-    """Rejestr zadań aplikacji (tworzony przy pierwszym użyciu)."""
+    """Funkcja zwraca rejestr zadań aplikacji (tworzony przy pierwszym użyciu)."""
     registry = getattr(app.state, "creative_jobs", None)
     if registry is None:
         registry = JobRegistry()
@@ -161,7 +161,8 @@ async def start_tool_job(
 ) -> Job:
     """Uruchamia narzędzie agenta jako zadanie modułu; pliki wynikowe trafiają do magazynu.
 
-    ``extra_files`` to pliki pomocnicze spoza magazynu (na przykład maska gumki) – usuwane po zadaniu.
+    ``extra_files`` to pliki pomocnicze spoza magazynu (na przykład maska gumki) – usuwane po
+    zadaniu.
     """
     from nexus_agent.tools import registry
 

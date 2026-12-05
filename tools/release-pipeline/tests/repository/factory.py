@@ -39,7 +39,7 @@ def git(directory: Path, *arguments: str) -> None:
 
 
 def skeleton_repository(directory: Path, entry: RepositoryEntry | None = None) -> Path:
-    """Repozytorium git z plikami szkieletu zatwierdzonymi jednym commitem."""
+    """Funkcja tworzy repozytorium git z plikami szkieletu zatwierdzonymi jednym commitem."""
     entry = entry or load_registry()["identity"]
     values = variables(entry, load_tool_versions(DEFAULT_TOOL_VERSIONS))
     for name, text in skeleton_files(entry, render(DEFAULT_TEMPLATE, values)).items():

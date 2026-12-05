@@ -63,7 +63,7 @@ class SiteStore:
         self.max_site_bytes = max_site_mb * 1024 * 1024
         self.owner = owner
 
-    # --- katalogi i metadane ---------------------------------------------------------------------
+    # Sekcja obejmuje katalogi i metadane.
 
     def draft_dir(self, address: str) -> Path:
         return self.root / check_address(address)
@@ -129,7 +129,7 @@ class SiteStore:
         return self._save_meta(address, meta)
 
     def list_sites(self) -> list[dict[str, Any]]:
-        """Metadane wszystkich stron (od ostatnio zmienianej)."""
+        """Metoda zwraca metadane wszystkich stron (od ostatnio zmienianej)."""
         folder = self.root / ".meta"
         sites = []
         if folder.is_dir():
@@ -153,7 +153,7 @@ class SiteStore:
             shutil.rmtree(folder, ignore_errors=True)
         self._meta_file(address).unlink(missing_ok=True)
 
-    # --- pliki szkicu ----------------------------------------------------------------------------
+    # Sekcja obejmuje pliki szkicu.
 
     def _file(self, address: str, path: str, published: bool = False) -> Path:
         base = self.published_dir(address) if published else self.draft_dir(address)
@@ -163,7 +163,8 @@ class SiteStore:
         return target
 
     def resolve(self, address: str, path: str, published: bool) -> Path | None:
-        """Plik do wyświetlenia (``""`` i katalogi — ``index.html``); ``None``, gdy brak."""
+        """Metoda zwraca plik do wyświetlenia (``""`` i katalogi — ``index.html``); ``None``, gdy
+        brak."""
         try:
             normalized = check_path(path, allow_empty=True)
             base = self.published_dir(address) if published else self.draft_dir(address)
@@ -220,7 +221,7 @@ class SiteStore:
         return self.write_bytes(address, normalized, data)
 
     def read_text(self, address: str, path: str) -> str:
-        """Treść pliku tekstowego szkicu."""
+        """Metoda zwraca treść pliku tekstowego szkicu."""
         self.meta(address)
         target = self._file(address, check_file_path(path))
         if not target.is_file():
@@ -230,7 +231,7 @@ class SiteStore:
         return target.read_text(encoding="utf-8", errors="replace")
 
     def list_files(self, address: str, published: bool = False) -> list[dict[str, Any]]:
-        """Pliki strony: ścieżka, rozmiar, czas modyfikacji."""
+        """Metoda zwraca pliki strony: ścieżkę, rozmiar, czas modyfikacji."""
         self.meta(address)
         base = self.published_dir(address) if published else self.draft_dir(address)
         files = []
@@ -263,7 +264,7 @@ class SiteStore:
             parent = parent.parent
         self.update_meta(address)
 
-    # --- wersje ----------------------------------------------------------------------------------
+    # Sekcja obejmuje wersje.
 
     def snapshot(self, address: str, note: str = "") -> dict[str, Any]:
         """Zapisuje migawkę szkicu jako nową wersję (najstarsze ponad limit są usuwane)."""
@@ -306,7 +307,7 @@ class SiteStore:
         staging.rename(draft)
         return self.update_meta(address)
 
-    # --- publikacja ------------------------------------------------------------------------------
+    # Sekcja obejmuje publikacja.
 
     def request_publish(self, address: str, note: str = "") -> dict[str, Any]:
         """Prośba agenta o publikację – wymaga potwierdzenia użytkownika w interfejsie."""

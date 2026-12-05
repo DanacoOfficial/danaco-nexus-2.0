@@ -65,7 +65,7 @@ def response_channel(request_id: str) -> str:
     return f"nexus:pc:resp:{request_id}"
 
 
-# --- pośrednik w pamięci (testy, tryb bez Redisa) ---
+# Sekcja obejmuje pośrednik w pamięci (testy, tryb bez Redisa).
 
 
 class MemoryBroker:
@@ -155,7 +155,7 @@ class MemoryBroker:
 MEMORY_BROKER = MemoryBroker()
 
 
-# --- Redis (Valkey) ---
+# Sekcja obejmuje Redis (Valkey).
 
 
 class RedisAsyncBroker:
@@ -258,7 +258,7 @@ def sync_broker(settings: Settings) -> MemoryBroker | RedisSyncBroker:
     return RedisSyncBroker(settings.redis_url) if settings.redis_url else MEMORY_BROKER
 
 
-# --- wybór komputera i wywołanie narzędzia ---
+# Sekcja obejmuje wybór komputera i wywołanie narzędzia.
 
 
 def online_computers(

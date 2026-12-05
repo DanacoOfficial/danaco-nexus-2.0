@@ -35,7 +35,7 @@ def valid_identifier(name: str) -> bool:
 
 @dataclass(frozen=True)
 class Store:
-    """Miejsce wersji i kanałów jednego składnika albo ekosystemu."""
+    """Klasa wskazuje miejsce wersji i kanałów jednego składnika albo ekosystemu."""
 
     wersje: Path
     channels: Path
@@ -85,7 +85,8 @@ def component_store(registry: Path, identifier: str, locks: Path) -> Store:
 
 
 def ecosystem_store(registry: Path, locks: Path) -> Store:
-    """Wersje w `wydania/ecosystem/`, kanały w `wydania/ecosystem/channels/`; każdy kanał ma blokadę `<kanał>.lock`."""
+    """Wersje w `wydania/ecosystem/`, kanały w `wydania/ecosystem/channels/`; każdy kanał ma blokadę
+    `<kanał>.lock`."""
     return Store(
         wersje=registry / "ecosystem",
         channels=registry / "ecosystem" / "channels",

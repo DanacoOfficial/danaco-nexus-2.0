@@ -36,14 +36,14 @@ class PublicationLimitExceeded(Exception):
 
 @dataclass(frozen=True, slots=True)
 class PlanLimits:
-    """Limity planu użytkownika potrzebne agentowi."""
+    """Klasa przechowuje limity planu użytkownika potrzebne agentowi."""
 
     plan_name: str
     parallel_runs: int
 
 
 class CreditAccounting(Protocol):
-    """Rozliczanie pracy agenta w kredytach."""
+    """Klasa opisuje rozliczanie pracy agenta w kredytach."""
 
     #: Najmniejsze saldo, przy którym przyjmowane jest nowe zlecenie.
     min_order_balance: int
@@ -67,7 +67,7 @@ class CreditAccounting(Protocol):
 
 
 class PlanPolicy(Protocol):
-    """Limity zależne od planu konta."""
+    """Klasa opisuje limity zależne od planu konta."""
 
     async def limits(self, owner_id: uuid.UUID) -> PlanLimits: ...
 
@@ -79,7 +79,7 @@ class PlanPolicy(Protocol):
 
 
 class UnmeteredCredits:
-    """Praca bez rozliczania: koszt zerowy, saldo bez ograniczeń, brak pułapu."""
+    """Klasa opisuje pracę bez rozliczania: koszt zerowy, saldo bez ograniczeń, brak pułapu."""
 
     min_order_balance = 0
 
@@ -108,7 +108,7 @@ class UnmeteredCredits:
 
 
 class ConfiguredPlanPolicy:
-    """Jeden limit przebiegów naraz dla wszystkich kont, z ustawień procesu."""
+    """Klasa zwraca jeden limit przebiegów naraz dla wszystkich kont, z ustawień procesu."""
 
     def __init__(self, settings: Settings) -> None:
         self._limits = PlanLimits(
@@ -130,14 +130,15 @@ class ConfiguredPlanPolicy:
 
 @dataclass(frozen=True, slots=True)
 class AccountServices:
-    """Dostawcy rozliczeń i limitów planu używani przez silnik, API i serwer narzędzi."""
+    """Klasa przechowuje dostawców rozliczeń i limitów planu używanych przez silnik, API i serwer
+    narzędzi."""
 
     credits: CreditAccounting
     plans: PlanPolicy
 
 
 def default_account_services(settings: Settings) -> AccountServices:
-    """Usługi bez rozliczania kredytów i z jednym limitem przebiegów z ustawień."""
+    """Funkcja zwraca usługi bez rozliczania kredytów i z jednym limitem przebiegów z ustawień."""
     return AccountServices(credits=UnmeteredCredits(), plans=ConfiguredPlanPolicy(settings))
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

@@ -24,7 +24,8 @@ from nexus_agent.db import ADMIN_OWNER, Base, JsonType, UtcDateTime, utcnow
 
 
 class PendingAction(Base):
-    """Działanie przygotowane przez agenta, wykonywane dopiero po zatwierdzeniu w interfejsie.
+    """Model opisuje działanie przygotowane przez agenta, wykonywane dopiero po zatwierdzeniu w
+    interfejsie.
 
     ``kind``: ``mail`` (wiadomość do wysłania) albo ``kalendarz_usun`` (usunięcie wydarzenia).
     ``status``: ``pending``, ``done``, ``cancelled`` albo ``failed``.

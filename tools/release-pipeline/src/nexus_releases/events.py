@@ -27,7 +27,8 @@ TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 
 
 def uuid7(moment_ms: int | None = None) -> str:
-    """UUIDv7 (RFC 9562): 48 bitów czasu w ms, wersja 7, wariant 10, reszta losowa."""
+    """Funkcja zwraca UUIDv7 (RFC 9562): 48 bitów czasu w ms, wersja 7, wariant 10, reszta
+    losowa."""
     moment_ms = int(time.time() * 1000) if moment_ms is None else moment_ms
     random = int.from_bytes(os.urandom(10))
     value = (moment_ms & (2**48 - 1)) << 80

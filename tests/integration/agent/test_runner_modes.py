@@ -50,7 +50,8 @@ def metered(settings: Settings, ledger: InMemoryCreditLedger) -> AccountServices
 
 
 def _assert_nested_events(evts: list[Any], results: list[Any]) -> None:
-    """Zdarzenia podagentów: zagnieżdżenie, postęp, pliki i brak stanu limitów kont silnika."""
+    """Test sprawdza zdarzenia podagentów: zagnieżdżenie, postęp, pliki i brak stanu limitów kont
+    silnika."""
     started = [e.data for e in evts if e.type == "tool.started"]
     assert started[0]["agent"] == {
         "description": "Konwersja skanu",

@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrole „Dostępność”, „Lighthouse” i „Język tekstów publicznych”: dostępność, Lighthouse i język na stronach z serwera podglądu."""
+"""Kontrole „Dostępność”, „Lighthouse” i „Język tekstów publicznych”: dostępność, Lighthouse i język
+na stronach z serwera podglądu."""
 
 from __future__ import annotations
 
@@ -46,7 +47,8 @@ def free_port() -> int:
 
 
 def serve_pages(pages: dict[str, str], paths: list[str]) -> tuple[dict[str, str], str]:
-    """Pliki witryny w `site/` i fragment `nexus-release.toml` z serwerem podglądu."""
+    """Funkcja zwraca pliki witryny w `site/` i fragment `nexus-release.toml` z serwerem
+    podglądu."""
     port = free_port()
     files = {f"site/{name}": content for name, content in pages.items()}
     items = ", ".join(f'"{s}"' for s in paths)

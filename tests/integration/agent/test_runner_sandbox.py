@@ -103,7 +103,7 @@ def test_link_gives_process_proxy_instead_of_host_network(tmp_path: Path) -> Non
     )
     assert variables["NO_PROXY"] == "localhost,127.0.0.1,::1"
     assert str(join.directory) in wrapped, "katalog z gniazdem pośrednika zamontowany do zapisu"
-    # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
+    # Najpierw działa przekaźnik, potem uruchamia się program z niezmienionymi argumentami.
     end = wrapped[wrapped.index("--") + 1 :]
     if end[0] == bwrap_constants.PRLIMIT:
         # Twardy limit zrzutu pamięci obejmuje przekaźnik i program.

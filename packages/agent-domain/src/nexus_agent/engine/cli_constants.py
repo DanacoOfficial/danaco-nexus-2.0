@@ -150,7 +150,8 @@ FOLLOW_UPS_EVERY_S = 1.0
 SILENCE_AFTER_RESULT_S = 60.0
 
 
-#: Treść dla przebiegu, który wrócił do kolejki po restarcie procesu roboczego: CLI wznawia
+#: Stała zawiera treść dla przebiegu, który wrócił do kolejki po restarcie procesu roboczego: CLI
+#: wznawia
 #: tę samą sesję i ma dokończyć pracę, a nie zaczynać zadania od nowa.
 #: Treść dla przebiegu przeniesionego na inne konto Claude po limicie albo błędzie logowania.
 #: Sesja jest ta sama, więc model ma kontekst; polecenie powtarzamy na wypadek, gdyby

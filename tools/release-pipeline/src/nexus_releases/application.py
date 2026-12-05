@@ -8,11 +8,13 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Aplikacja jako jednostka wydania (rozstrzygnięcie „Wydanie całej aplikacji”): deklaracja z korzenia `kod/` i jej części.
+"""Aplikacja jako jednostka wydania (rozstrzygnięcie „Wydanie całej aplikacji”): deklaracja z
+korzenia `kod/` i jej części.
 
 Aplikacja ma jedno repozytorium wewnętrzne `<element>/kod` i jedną wersję. `nexus-release.toml`
 w korzeniu `kod/` deklaruje wydanie; gdy ma pole `parts`, każda część (podkatalog z własnym
-`nexus-release.toml` i własną kontrolą jakości) trafia do artefaktu w podkatalogu o tej samej nazwie.
+`nexus-release.toml` i własną kontrolą jakości) trafia do artefaktu w podkatalogu o tej samej
+nazwie.
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ from .errors import ReleaseError
 from .gate.config import load_release
 
 GATE_REPORT = "gate-report.json"
-#: pola deklaracji, które w aplikacji z częściami składa się z deklaracji części
+#: Pola deklaracji, które w aplikacji z częściami składa się z deklaracji części
 MERGED_LISTS = ("kinds", "profiles")
 
 
@@ -74,7 +76,8 @@ def _merged_release(root: dict[str, Any], parts: list[Part]) -> dict[str, Any]:
 
 
 def load_application(directory: Path) -> Application:
-    """Deklaracja wydania z korzenia `kod/`; bez `parts` aplikacja jest jedną częścią (korzeniem)."""
+    """Deklaracja wydania z korzenia `kod/`; bez `parts` aplikacja jest jedną częścią
+    (korzeniem)."""
     directory = directory.resolve()
     root = load_release(directory)
     names = root.get("parts")
@@ -105,7 +108,8 @@ def _number_counts(entries: list[dict[str, Any]]) -> dict[str, Any]:
 def combine_reports(reports: list[dict[str, Any]]) -> dict[str, Any]:
     """Jeden raport aplikacji z raportów części: zielony, gdy zielone są wszystkie części.
 
-    Kontrola jest zielona, gdy jest zielona w każdej części, w której wystąpiła; liczniki się sumuje.
+    Kontrola jest zielona, gdy jest zielona w każdej części, w której wystąpiła; liczniki się
+    sumuje.
     """
     if len(reports) == 1:
         return reports[0]

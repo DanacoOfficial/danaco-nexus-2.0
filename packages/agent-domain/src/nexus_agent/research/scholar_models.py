@@ -201,7 +201,7 @@ def _abstract_from_index(index: dict[str, list[int]] | None) -> str:
     return " ".join(positions[key] for key in sorted(positions))
 
 
-# --- Parsowanie odpowiedzi poszczególnych baz ---------------------------------------------
+# Sekcja obejmuje Parsowanie odpowiedzi poszczególnych baz.
 
 
 def parse_openalex(item: dict[str, Any]) -> Paper:

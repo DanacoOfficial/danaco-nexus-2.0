@@ -21,7 +21,7 @@ from typing import Any
 from nexus_agent.programs import catalog
 from nexus_agent.programs.catalog import _ENGINE, SKILL_NAME, areas_for_instructions
 
-# --- maszyny (strefy środowisk) ---------------------------------------------------------------
+# Sekcja obejmuje maszyny (strefy środowisk).
 
 #: Wykaz maszyn stref środowisk generowany przez ``zbuduj_indeks.py`` katalogu serwera z
 #: konfiguracji

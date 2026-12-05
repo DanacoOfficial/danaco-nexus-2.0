@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrola repozytorium (`repository check`, kontrola jakości „Pliki szablonu”): układ, deklaracja i dryf szablonu."""
+"""Kontrola repozytorium (`repository check`, kontrola jakości „Pliki szablonu”): układ, deklaracja
+i dryf szablonu."""
 
 from __future__ import annotations
 
@@ -43,7 +44,7 @@ SOURCE_REPOSITORY = "platform"
 
 
 def tracked_files(directory: Path) -> list[str]:
-    """Pliki śledzone przez git jako ścieżki względne."""
+    """Funkcja zwraca pliki śledzone przez git jako ścieżki względne."""
     result = run_command(["git", "ls-files", "-z"], directory, limit_s=60)
     if not result.ok:
         raise UsageError(f"{directory} nie jest repozytorium git: {result.output.strip()}")
@@ -51,7 +52,8 @@ def tracked_files(directory: Path) -> list[str]:
 
 
 def check_layout(tracked: list[str]) -> list[str]:
-    """Na najwyższym poziomie wyłącznie katalogi z załącznika „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”, każdy z `README.md`."""
+    """Na najwyższym poziomie leżą wyłącznie katalogi z załącznika „Układ repozytorium i struktura
+    kodu (model Vercel / Turborepo)”, każdy z `README.md`."""
     top = {name.split("/", 1)[0] for name in tracked if "/" in name}
     findings = [
         f"układ: katalog `{name}/` na najwyższym poziomie jest niedozwolony (zał. A.13)"
@@ -66,7 +68,7 @@ def check_layout(tracked: list[str]) -> list[str]:
 
 
 def check_declaration(directory: Path, registry: dict[str, RepositoryEntry]) -> list[str]:
-    """`nexus-release.toml` zgodny z wpisem rejestru repozytoriów."""
+    """Funkcja sprawdza, czy `nexus-release.toml` jest zgodny z wpisem rejestru repozytoriów."""
     try:
         release = load_release(directory)
     except UsageError as error:
@@ -98,7 +100,8 @@ def _uv_index(directory: Path) -> dict[str, Any] | None:
 
 
 def managed_file_gaps(name: str, expected_text: str, actual_text: str) -> list[str]:
-    """Uwagi o pliku zarządzanym: plik ze strukturą może dodawać własne ustawienia, tekst musi być identyczny."""
+    """Uwagi o pliku zarządzanym: plik ze strukturą może dodawać własne ustawienia, tekst musi być
+    identyczny."""
     gaps = structure_gaps(name, expected_text, actual_text)
     if gaps is None:
         gaps = [] if actual_text == expected_text else [""]
@@ -112,7 +115,7 @@ def managed_file_gaps(name: str, expected_text: str, actual_text: str) -> list[s
 def check_template(
     directory: Path, entry: RepositoryEntry, tool_versions: dict[str, Any], template: Path
 ) -> list[str]:
-    """Dryf plików zarządzanych szablonem.
+    """Funkcja wykrywa dryf plików zarządzanych szablonem.
 
     Platforma (`platform`) jest źródłem szablonu, więc sama dryfu nie podlega.
     """

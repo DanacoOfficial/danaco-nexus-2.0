@@ -12,7 +12,8 @@
 """Programy serwera a agent: katalog ``/danaco-nexus/danaco-programs`` i droga do każdego programu.
 
 Na serwerze stoi ponad tysiąc programów. Agent, który widzi tylko programy z własnym narzędziem
-w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (na przykład tworzyć muzyki),
+w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (na przykład tworzyć
+muzyki),
 choć program do tego stoi na serwerze. Dlatego Nexus ma do użycia wszystkie programy serwera,
 a agent nie dostaje gotowców robiących pracę za model: sam z nich korzysta przez ``run_program``.
 
@@ -180,7 +181,7 @@ def server_directory(registry: Path | None = None) -> dict[str, str]:
     return {entry["polecenie"]: entry["dzial"] for entry in directory_entries(registry)}
 
 
-# --- instrukcje programów (skille) ------------------------------------------------------------
+# Sekcja obejmuje instrukcje programów (skille).
 
 #: Nazwa katalogu skilla — jedyna postać, pod którą narzędzie sięga na dysk.
 SKILL_NAME = re.compile(r"^[a-z0-9][a-z0-9_.+-]{0,99}$")
@@ -255,7 +256,7 @@ def skills(directory: Path | None = None) -> Skills | None:
     return Skills(directory, commands, hidden)
 
 
-# --- dziedziny i programy dziedziny -----------------------------------------------------------
+# Sekcja obejmuje dziedziny i programy dziedziny.
 
 #: Opisy dziedzin katalogu (klucz = pole ``dzial`` rejestru) — obok katalogu ``rejestr``.
 SECTIONS_DESCRIPTIONS = "dzialy.json"

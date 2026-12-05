@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Składanie manifestu wersji z `nexus-release.toml`, raportu kontroli jakości i zbudowanych plików."""
+"""Składanie manifestu wersji z `nexus-release.toml`, raportu kontroli jakości i zbudowanych
+plików."""
 
 from __future__ import annotations
 
@@ -20,11 +21,13 @@ from .errors import ReleaseError
 from .manifest import SCHEMA_URL
 from .version import file_checksum
 
-#: kontrole jakości, bez których wersja nie ma dowodu jakości (numery z `gate/checks`)
+#: Stała wymienia kontrole jakości, bez których wersja nie ma dowodu jakości (numery z
+#: `gate/checks`)
 REQUIRED_CHECKS = {3: "sekrety", 5: "podatności", 16: "testy", 17: "liczba testów"}
 REQUIRED_PUSH_CHECKS = {25: "skan artefaktu", 26: "SBOM"}
 REGISTRY_FILES = ("app_manifest", "extension_points", "extensions")
-#: aplikacje mają repozytoria wewnętrzne `<element>/kod` w projekcie danaco-nexus-2.0 (rozstrzygnięcie „Wydanie całej aplikacji”)
+#: Aplikacje mają repozytoria wewnętrzne `<element>/kod` w projekcie danaco-nexus-2.0
+#: (rozstrzygnięcie „Wydanie całej aplikacji”)
 REPOSITORY_ROOT = "danaco-nexus-2.0"
 
 

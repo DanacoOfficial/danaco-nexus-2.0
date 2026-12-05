@@ -161,7 +161,7 @@ export function fetchEventStream(url: string, options: FetchStreamOptions): () =
           }
         }
       } catch {
-        /* zerwane połączenie — ponowienie niżej */
+        /* Przy zerwanym połączeniu następuje ponowienie niżej */
       }
       if (closed) return;
       nieudane = wiadomosci > 0 ? 0 : nieudane + 1;

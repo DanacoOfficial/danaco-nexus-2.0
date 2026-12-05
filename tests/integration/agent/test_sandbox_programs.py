@@ -82,7 +82,7 @@ def test_build_memory_separate_per_account_and_cleared_after_limit(
     assert (one.stat().st_mode & 0o777) == 0o700
     (one / "gradle").mkdir()
     (one / "gradle" / "duzy.bin").write_bytes(b"x" * 4096)
-    (one / "dowiazanie").symlink_to("/usr/bin")  # nie liczone, nie śledzone
+    (one / "dowiazanie").symlink_to("/usr/bin")  # Dowiązanie nie jest liczone ani śledzone
     # W limicie albo przed upływem okna sprawdzania — pamięć zostaje.
     monkeypatch.setattr(bwrap_constants, "BUILD_MEMORY_LIMIT_B", 1024)
     assert (sandbox_environment.build_memory(tmp_path, "konto-a") / "gradle" / "duzy.bin").is_file()
@@ -133,7 +133,7 @@ def test_sdk_write_redirects_without_program_copy(tmp_path: Path) -> None:
     result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
     expected = ["BLOKADA", "WTYCZKA", "SKRYPTY", "ZRODLA_TYLKO_ODCZYT", "LIGHTHOUSE"]
     assert result.stdout.split() == expected, result.stdout + result.stderr
-    # Program w łańcuchu bez zmian, zapis w górnych warstwach zadania.
+    # Program w łańcuchu zostaje bez zmian, a zapis trafia do górnych warstw zadania.
     assert sorted(p.name for p in plugin.iterdir()) == przed
     assert sorted(p.name for p in lighthouse.iterdir()) == before_lh
     assert (overlays[plugin].upper / "build" / "proba").is_dir()
@@ -211,7 +211,7 @@ def test_java_gets_network_relay(tmp_path: Path) -> None:
         and "systemProp.https.proxyPort=3128" in content
     )
     (gradle / "gradle.properties").write_text("org.gradle.jvmargs=-Xmx1g\n", encoding="utf-8")
-    sandbox_environment.gradle_settings(gradle)  # plik użytkownika zostaje
+    sandbox_environment.gradle_settings(gradle)  # Plik użytkownika zostaje
     assert (gradle / "gradle.properties").read_text(
         encoding="utf-8"
     ) == "org.gradle.jvmargs=-Xmx1g\n"

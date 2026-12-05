@@ -54,7 +54,7 @@ from nexus_agent.research.scholar_models import (
 )
 from nexus_agent.research.web_safety import USER_AGENT
 
-# --- Zapytania ------------------------------------------------------------------------------
+# Sekcja obejmuje Zapytania.
 
 
 @dataclass(slots=True)

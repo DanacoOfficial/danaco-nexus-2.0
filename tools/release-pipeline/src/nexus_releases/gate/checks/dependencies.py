@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrole „Blokady zależności aktualne” i „Podatności zależności”: aktualność blokad zależności i podatności z bazy OSV."""
+"""Kontrole „Blokady zależności aktualne” i „Podatności zależności”: aktualność blokad zależności i
+podatności z bazy OSV."""
 
 from __future__ import annotations
 
@@ -92,7 +93,7 @@ def _vulnerability_count(report: Path) -> int:
 
 
 def _no_packages(output: str, code: int) -> bool:
-    """osv-scanner kończy się kodem 128, gdy wszystkie blokady są puste (brak pakietów)."""
+    """Program osv-scanner kończy się kodem 128, gdy wszystkie blokady są puste (brak pakietów)."""
     return code == NO_PACKAGES_CODE and "No package sources found" in output
 
 

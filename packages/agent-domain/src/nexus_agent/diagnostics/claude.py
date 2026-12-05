@@ -80,7 +80,7 @@ async def _list_mcp_tools() -> list[str]:
 
 
 def check_mcp_server() -> Check:
-    """Serwer MCP narzędzi: uruchomienie i lista narzędzi."""
+    """Funkcja sprawdza serwer MCP narzędzi: uruchomienie i listę narzędzi."""
     from nexus_agent.tools import registry
 
     try:

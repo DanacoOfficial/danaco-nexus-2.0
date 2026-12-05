@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Rozmiar kodu (kontrola jakości „Układ i rozmiar kodu”, załącznik „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”): pliki, pliki zbiorcze i rozmiar PR."""
+"""Rozmiar kodu (kontrola jakości „Układ i rozmiar kodu”, załącznik „Układ repozytorium i struktura
+kodu (model Vercel / Turborepo)”): pliki, pliki zbiorcze i rozmiar PR."""
 
 from __future__ import annotations
 
@@ -37,7 +38,8 @@ GENERATED_NAME = re.compile(r"(\.min\.[a-z]+$|\.generated\.[a-z]+$|\.d\.ts$)")
 
 
 def is_code(name: str) -> bool:
-    """Plik źródłowy podlegający limitom: nie generowany, nie z katalogów zależności."""
+    """Funkcja rozpoznaje plik źródłowy podlegający limitom: nie generowany, nie z katalogów
+    zależności."""
     path = PurePosixPath(name)
     if path.suffix not in CODE_SUFFIXES or GENERATED_NAME.search(path.name):
         return False
@@ -60,7 +62,8 @@ def line_count(file: Path) -> int:
 
 
 def check_file_sizes(directory: Path, tracked: list[str]) -> list[str]:
-    """Pliki ≤ 400 linii, testy ≤ 600, pliki zbiorcze (`utils`, `helpers`, …) ≤ 150."""
+    """Limity wynoszą: pliki ≤ 400 linii, testy ≤ 600, pliki zbiorcze (`utils`, `helpers`, …) ≤
+    150."""
     findings = []
     for name in sorted(tracked):
         file = directory / name
@@ -84,7 +87,8 @@ def merge_base(directory: Path, base: str) -> str | None:
 
 
 def pull_request_code_lines(directory: Path, base_commit: str) -> int:
-    """Zmienione linie kodu (dodane i usunięte) od `base_commit`, bez testów, plików generowanych i plików szablonu."""
+    """Funkcja zwraca zmienione linie kodu (dodane i usunięte) od `base_commit`, bez testów, plików
+    generowanych i plików szablonu."""
     result = run_command(
         ["git", "diff", "--relative", "--numstat", "-z", base_commit, "HEAD"],
         directory,
@@ -102,7 +106,8 @@ def pull_request_code_lines(directory: Path, base_commit: str) -> int:
 
 
 def check_pull_request_size(directory: Path, base: str) -> list[str]:
-    """PR ≤ 400 zmienionych linii kodu (kontrola „Układ i rozmiar kodu”); brak gałęzi bazowej jest uwagą."""
+    """PR ≤ 400 zmienionych linii kodu (kontrola „Układ i rozmiar kodu”); brak gałęzi bazowej jest
+    uwagą."""
     commit = merge_base(directory, base)
     if commit is None:
         return [f"rozmiar PR: nie można ustalić wspólnego przodka z `{base}`"]
